@@ -46,6 +46,13 @@
   .icon-btn{width:48px;height:48px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;font-size:21px;
     display:grid;place-items:center;padding:0;box-shadow:0 3px 0 #e3d7b8}
   .icon-btn:active{transform:translateY(2px);box-shadow:none}
+  .home-btn{flex:0 0 auto;min-height:48px;display:inline-flex;align-items:center;gap:5px;
+    padding:0 13px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;color:#21351f;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;line-height:1;
+    text-decoration:none;box-shadow:0 3px 0 #e3d7b8}
+  .home-btn:active{transform:translateY(2px);box-shadow:none}
+  .home-btn:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
+  @media (max-width:400px){.topbar{gap:6px}.home-btn{padding:0 10px;font-size:16px}}
   .share-btn{color:#2e7d32}
   .share-btn svg{width:23px;height:23px;display:block}
   .share-fallback{position:absolute;inset:0;z-index:40;display:grid;place-items:center;
@@ -969,6 +976,7 @@ function topBar(opts){
   if(opts.dots){dots="<div class='dots'>"+PAGES.map(function(_,i){
     return "<span class='dot"+(i===S.pageIdx?" on":i<S.pageIdx?" done":"")+"'></span>";}).join("")+"</div>";}
   return "<div class='topbar'>"
+    +"<a class='home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu'>🏠 Home</a>"
     +(opts.back?"<button class='icon-btn' id='backBtn' aria-label='Back'>‹</button>":"")
     +(opts.left||"")
     +(opts.leaderboard?"<button class='icon-btn' id='lbBtn' aria-label='Family leaderboard'>🏆</button>":"")

@@ -30,7 +30,18 @@
   body{font-family:"Comic Sans MS","Chalkboard SE","Segoe UI Rounded",system-ui,sans-serif;
     background:#7ec8f7;color:#17324f;overflow:hidden}
   #app{height:100dvh;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;
-    padding:8px 10px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 78px)}
+    padding:calc(max(env(safe-area-inset-top,0px),0px) + 64px) 10px
+      calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 78px)}
+  /* JJHQ Home: back to the family games/books splash — visible on the
+     grown-up setup steps and the scene, in its own row clear of the
+     scene, TALK button, picture cards and the Grown-ups gear */
+  .jjhq-home{position:fixed;z-index:60;min-height:48px;min-width:44px;
+    top:calc(max(env(safe-area-inset-top,0px),0px) + 8px);left:10px;
+    display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:999px;
+    background:rgba(255,255,255,.96);color:#17324f;text-decoration:none;
+    font-weight:900;font-size:17px;line-height:1;border:3px solid #fff;
+    box-shadow:0 6px 16px rgba(10,50,90,.35);-webkit-tap-highlight-color:transparent}
+  .jjhq-home:active{transform:translateY(2px);box-shadow:0 2px 8px rgba(10,50,90,.35)}
   #scene{position:relative;flex:1;min-height:220px;border-radius:26px;overflow:hidden;
     border:5px solid #fff;box-shadow:0 10px 30px rgba(10,50,90,.35);
     background:linear-gradient(#8fd8ff,#dff6ff 62%,#b8ecb0 62.2%,#7ed37e)}
@@ -188,7 +199,8 @@
   /* explanations + grown-up settings live behind small buttons, in sheets */
   .overlay{position:fixed;inset:0;z-index:30;background:rgba(10,40,75,.5);
     display:flex;align-items:flex-end;justify-content:center;
-    padding:14px 12px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
+    padding:calc(max(env(safe-area-inset-top,0px),0px) + 68px) 12px
+      calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px)}
   .overlay[hidden]{display:none}
   .sheet{position:relative;width:100%;max-width:540px;max-height:88dvh;overflow:auto;
     background:#fff;border-radius:28px;border:5px solid #fff;padding:20px 20px 18px;
@@ -255,7 +267,7 @@
   #setupOverlay{position:fixed;inset:0;z-index:50;overflow:auto;
     background:linear-gradient(#8fd8ff,#dff6ff 58%,#b8ecb0 58.2%,#7ed37e);
     display:flex;align-items:center;justify-content:center;
-    padding:calc(max(env(safe-area-inset-top,0px),0px) + 16px) 14px
+    padding:calc(max(env(safe-area-inset-top,0px),0px) + 68px) 14px
       calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
   #setupOverlay[hidden]{display:none}
   .setupCard{width:100%;max-width:560px;margin:auto;background:rgba(255,255,255,.97);
@@ -332,6 +344,8 @@
 </style>
 </head>
 <body>
+<a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/"
+   aria-label="Home — back to JJHQ Games main menu">🏠 Home</a>
 <div id="app">
   <div id="inapp" role="note">
     <span id="inappText">🎤 Talking may not work inside this app. Open Talk &amp; Draw in your browser to use the microphone.</span>

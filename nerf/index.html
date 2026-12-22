@@ -53,6 +53,34 @@
   .screen.on{display:block}
   .wrap{max-width:1080px;margin:0 auto;padding:18px 16px calc(var(--bottom-reserve) + var(--safe-bottom))}
 
+  /* ---------- JJHQ Home: back to the family games/books splash ----------
+     One fixed pill, top-left, visible on the stepped setup, the phone
+     referee, mirror setup and during play. Every screen reserves clear
+     space for it (top row on landing/phone, left of the scorebar on the
+     wall, above the rectangle in mirror setup) so it never covers the
+     HUD, the gear, or calibration corner 1. Below the leaderboard modal
+     (z 40) and update toast (z 60). */
+  .jjhq-home{position:fixed;z-index:35;
+    top:max(10px,env(safe-area-inset-top,0px));
+    left:max(12px,env(safe-area-inset-left,0px));
+    min-height:48px;min-width:44px;padding:0 16px;
+    display:inline-flex;align-items:center;gap:6px;border-radius:999px;
+    background:rgba(10,16,48,.85);color:var(--ink);text-decoration:none;
+    font-weight:900;font-size:17px;line-height:1;border:2px solid var(--line);
+    box-shadow:0 6px 16px #00000066;backdrop-filter:blur(6px);
+    -webkit-backdrop-filter:blur(6px);-webkit-tap-highlight-color:transparent}
+  .jjhq-home:active{transform:scale(.97)}
+  .jjhq-home:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  #landing .wrap,#phoneScreen .wrap{
+    padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 52px)}
+  #wallScreen .scorebar{padding-left:124px}
+  #wallScreen.mirror-setup-mode{
+    padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 60px)}
+  @media(max-width:560px){
+    #wallScreen .scorebar{padding-left:0;
+      padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 52px)}
+  }
+
   /* ---------- Landing ---------- */
   .hero{position:relative;text-align:center;padding:14px 10px 2px;overflow:hidden}
   .hero .rings{width:52px;height:52px;border-radius:50%;margin:2px auto 2px;pointer-events:none;
@@ -307,7 +335,7 @@
   @keyframes cornerPulse{from{scale:1}to{scale:1.22}}
   @media(prefers-reduced-motion:reduce){.corner-handle.highlight{animation:none}}
   @media(max-width:560px){
-    .hero{padding-top:4px}.hero .rings{width:34px;height:34px}
+    .hero{padding-top:2px}.hero .rings{width:22px;height:22px}
     .hero h1{font-size:27px;margin-top:4px}.hero p{font-size:14px;margin-top:4px}
     .wizard{margin-top:10px;padding:14px 14px 12px}
     #mirrorSetup h2{font-size:24px}
@@ -412,6 +440,7 @@
 </style>
 </head>
 <body>
+<a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
 
 <!-- ================= LANDING ================= -->
 <main id="landing" class="screen on">

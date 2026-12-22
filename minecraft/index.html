@@ -38,6 +38,7 @@
 
   /* Reserve room at the bottom for the Muse phone menu overlay. */
   #app {
+    position: relative;
     height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -55,13 +56,20 @@
   header#hud {
     position: relative; z-index: 20;
     border-bottom: 4px solid #000;
-    padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0;
+    /* left padding reserves the top-left corner for the 🏠 Home link,
+       so it never covers the score, combo, time or chips */
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0 calc(96px + env(safe-area-inset-left, 0px));
     color: #fff;
     background-size: auto, 36px 36px;
     image-rendering: pixelated;
   }
   .hud-row { display: flex; align-items: stretch; gap: 8px; max-width: 768px; margin: 0 auto; }
   .hud-cell { flex: 1; min-width: 0; }
+  .hud-row .hud-cell:first-child { flex: 1.25; }
+  @media (max-width: 420px) {
+    .hud-value { font-size: 21px; }
+    .hud-label { letter-spacing: .08em; }
+  }
   .hud-cell.center { text-align: center; }
   .hud-cell.right { text-align: right; }
   .hud-label { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-shadow: 2px 2px 0 #000; }
@@ -86,6 +94,19 @@
   .mc-btn:active { box-shadow: inset -2px -2px 0 rgba(255,255,255,.35), inset 2px 2px 0 rgba(0,0,0,.45); transform: translateY(1px); }
   .mc-btn-green { background: linear-gradient(to bottom, #6fc24f 0%, #4e9a34 45%, #3e7d2a 100%); }
   .mc-btn:disabled { opacity: .5; cursor: default; }
+  /* 🏠 Home — back to the JJHQ main menu. Always visible (splash, stepped
+     setup and during play), top-left clear of the HUD; it lives outside
+     #arena so tapping it mid-game can never count as a block hit. */
+  .jjhq-home {
+    position: absolute; z-index: 260;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    left: calc(8px + env(safe-area-inset-left, 0px));
+    display: inline-flex; align-items: center; gap: 4px;
+    min-width: 44px; min-height: 48px; padding: 0 10px;
+    font-size: 14px; line-height: 1; text-decoration: none;
+    touch-action: manipulation;
+  }
+  .jjhq-home:focus-visible { outline: 3px solid #ffd83d; outline-offset: 2px; }
   .mc-panel {
     background: #c6c6c6; border: 3px solid #000;
     box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555, 6px 6px 0 rgba(0,0,0,.45);
@@ -338,6 +359,7 @@
 </head>
 <body>
 <div id="app">
+  <a class="mc-btn jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
   <header id="hud" hidden>
     <div class="hud-row">
       <div class="hud-cell">

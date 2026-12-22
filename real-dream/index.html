@@ -314,6 +314,15 @@
     border:1px solid rgba(255,248,234,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     box-shadow:0 6px 16px rgba(20,16,52,.38)}
   .pages-toggle:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  /* JJHQ Home: back to the family games/books splash, every page */
+  .jjhq-home{position:absolute;top:68px;left:12px;z-index:6;min-height:48px;min-width:44px;
+    display:inline-flex;align-items:center;gap:6px;padding:0 16px;border-radius:999px;
+    background:rgba(20,16,52,.52);color:#fff8ea;text-decoration:none;
+    font-family:"Fredoka",sans-serif;font-weight:600;font-size:17px;line-height:1;
+    border:1px solid rgba(255,248,234,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    box-shadow:0 6px 16px rgba(20,16,52,.38);-webkit-tap-highlight-color:transparent}
+  .jjhq-home:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .jjhq-home:focus-visible{outline:3px solid #8be9e2;outline-offset:3px}
   .picker-backdrop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
     padding:16px;background:rgba(18,14,46,.68)}
   .picker-backdrop[hidden]{display:none}
@@ -489,6 +498,7 @@
     <button id="pagesToggle" class="pages-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker-panel" aria-label="Choose a page">
       <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg>
     </button>
+    <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
   </section>
   <nav aria-label="Book pages">
     <button id="prev" class="ghost" type="button">← Back</button>
