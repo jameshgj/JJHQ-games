@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>JJHQ Games &amp; Books</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root{
+    --bg:#fff7e8; --ink:#2b2140; --muted:#6f6486; --card:#ffffff;
+    --shadow:0 6px 0 rgba(43,33,64,.14);
+    --badge-bg:rgba(255,255,255,.82); --badge-ink:#3a2f55;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#17122b; --ink:#f6f1ff; --muted:#b9aede; --card:#241b42;
+      --shadow:0 6px 0 rgba(0,0,0,.45); --badge-bg:rgba(20,14,40,.55); --badge-ink:#fff; }
+  }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,sans-serif;
+    /* Clear zone so nothing sits behind Muse's bottom menu on phones */
+    padding-bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 104px);
+  }
+  .wrap{ max-width:860px; margin:0 auto; padding:22px 16px 8px; }
+
+  header{ text-align:center; padding:6px 0 2px; }
+  h1{
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:clamp(30px,8.5vw,46px); line-height:1.05; margin:0;
+    letter-spacing:.2px;
+  }
+  h1 .amp{ color:#e85d9e; }
+  .tagline{ margin:6px 0 0; font-size:17px; font-weight:800; color:var(--muted); }
+  .legend{
+    margin:10px auto 0; max-width:540px; padding:7px 14px; border-radius:999px;
+    background:rgba(122,95,208,.12); color:var(--muted);
+    font-size:13px; font-weight:800; line-height:1.35;
+  }
+  .share-btn{
+    margin-top:12px; padding:10px 24px; border:0; border-radius:999px;
+    background:var(--ink); color:var(--bg);
+    font-family:inherit; font-size:15px; font-weight:800;
+    cursor:pointer; box-shadow:var(--shadow);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .share-btn:active{ transform:translateY(3px) scale(.98); box-shadow:0 2px 0 rgba(0,0,0,.22); }
+  .tile:focus-visible, .share-btn:focus-visible{ outline:3px solid #4aa8ff; outline-offset:3px; }
+  .toast{
+    position:fixed; left:50%;
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px);
+    transform:translate(-50%,16px);
+    background:var(--ink); color:var(--bg);
+    font-size:14px; font-weight:800; padding:10px 18px; border-radius:999px;
+    max-width:calc(100vw - 32px); text-align:center;
+    opacity:0; pointer-events:none; z-index:10;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+  h2{
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:24px; margin:26px 2px 12px; display:flex; align-items:center; gap:10px;
+  }
+  h2::after{ content:""; flex:1; height:4px; border-radius:99px; background:currentColor; opacity:.18; }
+  h2.games{ color:#e2574c; } h2.books{ color:#7a5fd0; }
+
+  .grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (min-width:700px){ .grid{ grid-template-columns:repeat(3,1fr); } }
+
+  .tile{
+    display:flex; flex-direction:column; gap:6px;
+    min-height:168px; padding:16px 14px 14px;
+    border-radius:24px; text-decoration:none; color:#fff;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+    transition:transform .08s ease, box-shadow .08s ease;
+    font-family:inherit; text-align:left; border:0; cursor:pointer; width:100%;
+  }
+  .tile::before{
+    content:""; position:absolute; width:130px; height:130px; border-radius:50%;
+    background:rgba(255,255,255,.16); top:-58px; right:-42px;
+  }
+  .tile:active{ transform:translateY(4px) scale(.98); box-shadow:0 2px 0 rgba(0,0,0,.22); }
+  .art{ font-size:44px; line-height:1; filter:drop-shadow(0 3px 0 rgba(0,0,0,.18)); position:relative; }
+  .tile .title{
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:20px; line-height:1.12; position:relative;
+  }
+  .tile .desc{ font-size:13.5px; font-weight:700; line-height:1.35; opacity:.96; position:relative; }
+  .badges{ display:flex; flex-wrap:wrap; gap:6px; margin-top:auto; padding-top:6px; position:relative; }
+  .badge{
+    background:var(--badge-bg); color:var(--badge-ink);
+    font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .tile .badge.badge-soon{
+    background:var(--ink); color:var(--bg);
+    font-size:12.5px; line-height:1.3; padding:6px 11px; white-space:normal;
+  }
+  .tile .badge.badge-jjhq{
+    background:#f5b942; color:#2b2140;
+    font-size:12px; line-height:1.3; padding:6px 10px; white-space:normal;
+  }
+
+  .t-humbird{ background:linear-gradient(150deg,#35a7e8,#1d6fd1); }
+  .t-xmas{ background:linear-gradient(150deg,#2e9e5b,#14663a); }
+  .t-minecraft{ background:linear-gradient(150deg,#8a5a33,#5d3a1e); }
+  .t-dream{ background:linear-gradient(150deg,#3d4fa8,#232c6e); }
+  .t-rawr{ background:linear-gradient(150deg,#e2574c,#b02a20); }
+
+  /* Coming soon: dashed + muted, click shows the note instead of opening */
+  .tile.coming-soon{
+    background:var(--card); color:var(--ink);
+    border:3px dashed #a68fe0; box-shadow:none; cursor:pointer;
+  }
+  .tile.coming-soon::before{ background:rgba(122,95,208,.12); }
+  .tile.coming-soon .art{ opacity:.75; }
+  .tile.coming-soon .desc{ color:var(--muted); opacity:1; }
+  .tile.coming-soon .badge{ background:rgba(127,127,160,.16); color:inherit; }
+  .tile.coming-soon .badge.badge-soon{ background:var(--ink); color:var(--bg); }
+  .tile.coming-soon .badge.badge-jjhq{ background:#f5b942; color:#2b2140; }
+  .t-nerf.coming-soon{ border-color:#e08a3c; }
+  .t-nerf.coming-soon::before{ background:rgba(240,138,36,.14); }
+  .t-rlgl.coming-soon{ border-color:#8a8aa3; }
+  .t-rlgl.coming-soon::before{ background:rgba(90,90,120,.14); }
+  .tile .soon-note{
+    display:none; font-size:14px; font-weight:800; color:#7a5fd0;
+    background:rgba(122,95,208,.14); border-radius:12px; padding:8px 10px; position:relative;
+  }
+  .tile.coming-soon.open .soon-note{ display:block; }
+  @media (prefers-color-scheme: dark){ .tile .soon-note{ color:#c9b8ff; } }
+
+  footer{
+    text-align:center; color:var(--muted); font-weight:700; font-size:13.5px;
+    line-height:1.45; margin:28px 12px 0;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; } html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>JJHQ Games <span class="amp">&amp;</span> Books</h1>
+    <p class="tagline">Pick a game or a book!</p>
+    <p class="legend">🚧 Coming soon tiles aren't ready yet · JJHQ only tiles stay in the family — everything else opens from the shared link.</p>
+    <button class="share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button>
+  </header>
+
+  <h2 class="games">🎮 Games</h2>
+  <div class="grid">
+    <a class="tile t-humbird" target="_top" href="https://jameshgj.github.io/JJHQ-games/humbird/">
+      <span class="art" aria-hidden="true">🐦</span>
+      <span class="title">HumBird Arena</span>
+      <span class="desc">Hum higher to climb, lower to sink</span>
+      <span class="badges"><span class="badge">🎤 voice</span><span class="badge">🏆 leaderboard</span></span>
+    </a>
+
+    <a class="tile t-xmas" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=christmas-lights-out">
+      <span class="art" aria-hidden="true">🎄</span>
+      <span class="title">Christmas Lights Out!</span>
+      <span class="desc">Tap the gold bauble, dodge the red ones</span>
+      <span class="badges"><span class="badge">🏆 leaderboard</span></span>
+    </a>
+
+    <a class="tile t-minecraft" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=minecraft-block-bash">
+      <span class="art" aria-hidden="true">⛏️</span>
+      <span class="title">Minecraft Block Bash</span>
+      <span class="desc">Smash the weak spots, never click TNT</span>
+      <span class="badges"><span class="badge">🏆 leaderboard</span></span>
+    </a>
+    <button class="tile t-rlgl coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Red Light Green Light — coming soon">
+      <span class="art" aria-hidden="true">🚦</span>
+      <span class="title">Red Light Green Light</span>
+      <span class="desc">Creep on green, freeze on red — the camera judges</span>
+      <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">📷 camera</span></span>
+      <span class="soon-note">Coming soon! 🚧</span>
+    </button>
+    <button class="tile t-draw coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Talk and Draw — coming soon">
+      <span class="art" aria-hidden="true">🎨</span>
+      <span class="title">Talk &amp; Draw</span>
+      <span class="desc">Tell Pip what to draw</span>
+      <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🎤 voice</span></span>
+      <span class="soon-note">Coming soon! 🚧</span>
+    </button>
+    <button class="tile t-nerf coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Projector Nerf Targets — coming soon, JJHQ only">
+      <span class="art" aria-hidden="true">🎯</span>
+      <span class="title">Projector Nerf Targets</span>
+      <span class="desc">Foam darts at the wall, phone camera scores</span>
+      <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-jjhq">JJHQ only</span><span class="badge">🎯 projector</span></span>
+      <span class="soon-note">Coming soon! 🚧</span>
+    </button>
+  </div>
+
+  <h2 class="books">📚 Books</h2>
+  <div class="grid">
+    <a class="tile t-dream" target="_top" href="https://muse.ai/s/making-your-dream-a-reality-xsl6xbxm9xcxv9xyo/Tv8BT31kqMhXwZMfuYqmbsCJrCsWn5DZumAGiqem36A">
+      <span class="art" aria-hidden="true">🐼</span>
+      <span class="title">The Real Dream</span>
+      <span class="desc">Quentin, cloud boots and the can-do thoughts</span>
+      <span class="badges"><span class="badge">🌙 bedtime</span></span>
+    </a>
+
+    <a class="tile t-rawr" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=the-rawr-burger">
+      <span class="art" aria-hidden="true">🐉</span>
+      <span class="title">The RAWR Burger</span>
+      <span class="desc">Dewi the Welsh dragon cooks by roaring</span>
+      <span class="badges"><span class="badge">🎤 roar or hold</span></span>
+    </a>
+
+    <button class="tile t-adventure coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Harvey and Quentin's Adventure — coming soon, JJHQ only">
+      <span class="art" aria-hidden="true">🗺️</span>
+      <span class="title">Harvey &amp; Quentin's Adventure</span>
+      <span class="desc">Choose where they travel: space, China, Singapore, London, Wales</span>
+      <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-jjhq">JJHQ only</span></span>
+      <span class="soon-note">Coming soon! 🚧</span>
+    </button>
+  </div>
+
+  <footer>Scores post to the family leaderboard under the name you choose in each game.</footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+  function copyLink(url){
+    function done(){ showToast('Link copied — send it to family!'); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url, done); });
+    } else {
+      fallbackCopy(url, done);
+    }
+  }
+  function fallbackCopy(url, done){
+    var ta = document.createElement('textarea');
+    ta.value = url;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); }
+    catch (e) { showToast(url); }
+    document.body.removeChild(ta);
+  }
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var url = window.location.href;
+    if (navigator.share){
+      navigator.share({
+        title: document.title,
+        text: 'JJHQ Games & Books — pick a game or a book!',
+        url: url
+      }).catch(function(err){
+        if (err && err.name === 'AbortError') return;
+        copyLink(url);
+      });
+    } else {
+      copyLink(url);
+    }
+  });
+
+  var soonTiles = document.querySelectorAll('[data-coming-soon]');
+  Array.prototype.forEach.call(soonTiles, function(tile){
+    tile.addEventListener('click', function(){
+      var open = tile.classList.toggle('open');
+      tile.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>HumBird Arena</title>
+    <style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #8fd8f2; color: #173042;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  }
+  @media (prefers-color-scheme: dark) { body { background: #101c33; color: #eef4ff; } }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* ---------- HUD ---------- */
+  .hud { position: fixed; inset: 0; pointer-events: none; z-index: 3; }
+  #score {
+    position: absolute; top: max(10px, env(safe-area-inset-top));
+    left: 50%; transform: translateX(-50%);
+    font-size: clamp(48px, 10vw, 80px); font-weight: 900; line-height: 1;
+    color: #fff; letter-spacing: .01em; transition: transform .12s;
+    text-shadow: 0 3px 0 rgba(23,48,66,.35), 0 6px 18px rgba(23,48,66,.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip {
+    background: rgba(255,255,255,.85); color: #173042; border-radius: 999px;
+    padding: 6px 13px; font-weight: 800; font-size: 13.5px; white-space: nowrap;
+    box-shadow: 0 2px 10px rgba(23,48,66,.18); backdrop-filter: blur(6px);
+  }
+  @media (prefers-color-scheme: dark) { .chip { background: rgba(24,38,64,.88); color: #eef4ff; } }
+  #best-chip { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 14px; padding: 7px 13px; font-size: 14px; }
+  #combo-chip, #wind-chip {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    opacity: 0; transition: opacity .25s;
+  }
+  #combo-chip { top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px)); background: rgba(255,183,3,.92); color: #3a2a00; }
+  #combo-chip.show, #wind-chip.show { opacity: 1; }
+  #wind-chip { top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px) + 72px); background: rgba(186,230,253,.94); color: #075985; }
+  #tempo-chip {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px) + 36px);
+    display: none; align-items: center; gap: 8px;
+  }
+  #tempo-chip.show { display: inline-flex; }
+  #tempo-chip.boost { background: rgba(255,138,92,.95); color: #431407; }
+  #tempo-chip.slow { background: rgba(147,197,253,.95); color: #172554; }
+  #slow-meter { width: 52px; height: 8px; border-radius: 999px; background: rgba(23,48,66,.22); overflow: hidden; flex: none; }
+  #slow-fill { height: 100%; width: 100%; border-radius: 999px; background: #2563eb; }
+  .hud-btn {
+    pointer-events: auto; border: 0; cursor: pointer; min-width: 44px; min-height: 44px;
+    border-radius: 999px; padding: 8px 14px; background: rgba(255,255,255,.85); color: #173042;
+    font: inherit; font-weight: 800; font-size: 14px;
+    box-shadow: 0 2px 10px rgba(23,48,66,.18); backdrop-filter: blur(6px);
+    display: inline-flex; align-items: center; gap: 7px; justify-content: center;
+  }
+  @media (prefers-color-scheme: dark) { .hud-btn { background: rgba(24,38,64,.88); color: #eef4ff; } }
+  #mic-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 14px; min-width: 98px; }
+  #mute-btn { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 120px; padding: 8px 11px; }
+  #mic-dot { width: 10px; height: 10px; border-radius: 50%; background: #b7c4ce; flex: none; }
+  #mic-btn.on #mic-dot { background: #2fbf71; box-shadow: 0 0 0 4px rgba(47,191,113,.25); }
+  #mic-btn.err #mic-dot { background: #ef5350; }
+  #recal-btn { position: absolute; top: calc(max(14px, env(safe-area-inset-top)) + 50px); left: 14px; }
+  #recal-btn[hidden], #warm-end[hidden] { display: none; }
+  #warm-end {
+    position: absolute; right: 14px;
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: rgba(255,255,255,.92);
+  }
+
+  /* pitch meter */
+  #meter {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    height: min(48dvh, 420px); width: 34px;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    opacity: 0; transition: opacity .35s;
+  }
+  #meter.show { opacity: 1; }
+  #meter .cap { font-size: 10px; font-weight: 900; letter-spacing: .12em; color: #fff; text-shadow: 0 1px 4px rgba(23,48,66,.55); }
+  #meter-track {
+    position: relative; flex: 1; width: 14px; border-radius: 999px;
+    background: linear-gradient(to top, #3d7bd9, #35c4a0 38%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.65), 0 3px 12px rgba(23,48,66,.3);
+  }
+  #meter-hover {
+    position: absolute; left: -5px; right: -5px; bottom: 45%; height: 10%;
+    background: rgba(255,255,255,.38); border-top: 2px dashed rgba(255,255,255,.95);
+    border-bottom: 2px dashed rgba(255,255,255,.95); border-radius: 4px;
+  }
+  #meter-target {
+    position: absolute; left: -9px; right: -9px; bottom: 65%; height: 15%;
+    background: rgba(168,85,247,.45); border: 2px solid #a855f7; border-radius: 6px;
+    display: none; place-items: center; color: #fff; font-size: 10px; font-weight: 900;
+    text-shadow: 0 1px 3px rgba(0,0,0,.5); z-index: 1;
+  }
+  #meter-target.show { display: grid; }
+  #meter-marker {
+    position: absolute; left: 50%; bottom: 50%; width: 30px; height: 30px; border-radius: 50%;
+    transform: translate(-50%, 50%); background: #fff; border: 3px solid #173042;
+    box-shadow: 0 3px 10px rgba(23,48,66,.4); display: grid; place-items: center;
+    font-size: 14px; transition: opacity .15s; z-index: 2;
+  }
+  #meter.silent #meter-marker { opacity: .35; }
+  #mic-level {
+    position: absolute; right: 40px; top: 0; bottom: 0; width: 20px;
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+  }
+  #level-track {
+    position: relative; flex: 1; width: 9px; border-radius: 999px;
+    background: rgba(23,48,66,.38);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 3px 12px rgba(23,48,66,.3);
+  }
+  #level-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; border-radius: 999px; background: #ffd94d; }
+  #level-fill.hot { background: #2fbf71; }
+  #level-gate {
+    position: absolute; left: -4px; right: -4px; bottom: 11%; height: 3px;
+    border-radius: 2px; background: #fff; box-shadow: 0 1px 4px rgba(23,48,66,.6);
+  }
+  #pitch-readout {
+    position: absolute; left: 14px;
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: rgba(23,48,66,.72); color: #fff; border-radius: 14px; padding: 9px 13px;
+    font-weight: 700; font-size: 14px; backdrop-filter: blur(6px);
+    max-width: min(54vw, 320px); opacity: 0; transition: opacity .35s; font-variant-numeric: tabular-nums;
+  }
+  #pitch-readout.show { opacity: 1; }
+  #pitch-readout b { font-size: 17px; }
+  #hint {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(88px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    opacity: 0; transition: opacity .4s; max-width: 92vw; white-space: normal; text-align: center;
+  }
+  #hint.show { opacity: 1; }
+
+  /* ---------- Overlays ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 5; display: flex; overflow-y: auto;
+    -webkit-overflow-scrolling: touch; padding: 14px;
+    padding-bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: rgba(18,42,64,.28);
+  }
+  .overlay-stack {
+    margin: auto; width: min(450px, 100%);
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .overlay[hidden] { display: none; }
+  .panel {
+    width: 100%;
+    background: rgba(255,255,255,.95); color: #173042; border-radius: 26px;
+    padding: 20px 22px 18px; text-align: center;
+    box-shadow: 0 18px 50px rgba(10,32,52,.35); backdrop-filter: blur(10px);
+  }
+  @media (prefers-color-scheme: dark) { .panel { background: rgba(22,35,59,.95); color: #eef4ff; } }
+  .panel h1 { margin: 0 0 6px; font-size: clamp(28px, 7.5vw, 38px); font-weight: 900; line-height: 1.05; }
+  .panel p { margin: 0 auto 10px; font-size: 15px; line-height: 1.42; max-width: 38ch; }
+  .how { display: grid; gap: 6px; margin: 12px 0 14px; text-align: left; }
+  .how div {
+    display: flex; gap: 10px; align-items: center; background: rgba(63,166,214,.12);
+    border-radius: 13px; padding: 7px 11px; font-size: 14.5px; font-weight: 650; line-height: 1.32;
+  }
+  @media (prefers-color-scheme: dark) { .how div { background: rgba(120,180,255,.13); } }
+  .how .ic { font-size: 20px; flex: none; width: 27px; text-align: center; }
+  .range-label { font-size: 12px; font-weight: 900; letter-spacing: .07em; opacity: .72; margin-bottom: 6px; }
+  .ranges { display: flex; gap: 7px; justify-content: center; margin-bottom: 13px; }
+  .ranges button {
+    font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; flex: 1;
+    min-height: 43px; padding: 8px 6px; border-radius: 999px;
+    border: 2px solid rgba(23,48,66,.22); background: transparent; color: inherit;
+  }
+  @media (prefers-color-scheme: dark) { .ranges button { border-color: rgba(238,244,255,.3); } }
+  .ranges button[aria-pressed="true"] { background: #ffb703; border-color: #ffb703; color: #3a2a00; }
+  #profiles button { font-size: 13.5px; padding: 8px 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn {
+    display: block; width: 100%; font: inherit; cursor: pointer; border: 0;
+    min-height: 54px; border-radius: 16px; padding: 13px 18px; font-size: 17.5px; font-weight: 900;
+  }
+  .btn[hidden] { display: none; }
+  .btn-primary { background: #2fbf71; color: #fff; box-shadow: 0 6px 0 #1e8f52, 0 12px 24px rgba(30,143,82,.35); }
+  .btn-primary:active { transform: translateY(4px); box-shadow: 0 2px 0 #1e8f52; }
+  .btn-primary:disabled { opacity: .6; cursor: wait; }
+  .btn-ghost { margin-top: 10px; background: transparent; color: inherit; border: 2px solid rgba(23,48,66,.22); min-height: 48px; font-size: 15.5px; }
+  @media (prefers-color-scheme: dark) { .btn-ghost { border-color: rgba(238,244,255,.3); } }
+  .btn-row { display: flex; gap: 9px; }
+  .btn-row .btn { flex: 1; }
+  .panel p.fineprint { margin-top: 14px; margin-bottom: 0; font-size: 12.5px; line-height: 1.42; opacity: .75; }
+  .mic-error {
+    display: none; margin: 0 0 12px; padding: 11px 13px; border-radius: 14px;
+    background: rgba(239,83,80,.14); font-size: 14.5px; font-weight: 650; line-height: 1.4;
+  }
+  .mic-error.show { display: block; }
+  .mic-error p { margin: 0; max-width: none; font-size: 14.5px; }
+  .mic-error p.mic-error-steps { margin-top: 4px; font-weight: 600; }
+  .mic-retry {
+    margin-top: 10px; min-height: 44px; padding: 9px 20px; cursor: pointer;
+    font: inherit; font-weight: 900; font-size: 15px; color: #fff;
+    border: 0; border-radius: 999px; background: #c62828;
+    box-shadow: 0 3px 0 #8e1b1b;
+  }
+  .mic-retry:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
+  .mic-retry:disabled { opacity: .6; cursor: wait; }
+  .centre-line { font-weight: 800; font-size: 14px; margin: 0 0 9px; }
+  .cal-note { font-size: 42px; font-weight: 900; line-height: 1.1; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+  .cal-bar-wrap { height: 16px; border-radius: 999px; overflow: hidden; background: rgba(63,166,214,.18); margin: 15px 0 16px; }
+  #cal-bar { height: 100%; width: 0%; border-radius: 999px; background: #2fbf71; transition: width .12s linear; }
+  .final-score { font-size: 62px; font-weight: 900; line-height: 1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+  .final-best { font-weight: 800; opacity: .78; margin-bottom: 13px; }
+  .new-best { color: #e07b00; font-weight: 900; }
+  .stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 0 0 14px; text-align: left;
+  }
+  .stats div { background: rgba(63,166,214,.12); border-radius: 13px; padding: 8px 12px; font-size: 13.5px; font-weight: 650; }
+  @media (prefers-color-scheme: dark) { .stats div { background: rgba(120,180,255,.13); } }
+  .stats b { display: block; font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  @media (max-height: 880px) {
+    .panel { padding: 15px 18px 14px; }
+    .panel h1 { font-size: 26px; }
+    .panel p { font-size: 14px; margin-bottom: 7px; }
+    .how { gap: 5px; margin: 9px 0 10px; }
+    .how div { padding: 5px 10px; font-size: 13.5px; }
+    .ranges { margin-bottom: 9px; }
+    .ranges button { min-height: 39px; }
+    .btn { min-height: 49px; padding: 11px 14px; font-size: 16.5px; }
+    .final-score { font-size: 48px; }
+    .stats div { padding: 6px 10px; }
+    .stats b { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+  /* ---------- Arena: name editor + leaderboard ---------- */
+  .name-row { display: flex; gap: 8px; align-items: stretch; margin-bottom: 4px; }
+  .name-row input {
+    flex: 1; min-width: 0; font: inherit; font-weight: 800; font-size: 16px;
+    min-height: 46px; padding: 9px 14px; border-radius: 999px; text-align: center;
+    border: 2px solid rgba(23,48,66,.25); background: rgba(255,255,255,.65); color: inherit;
+  }
+  @media (prefers-color-scheme: dark) {
+    .name-row input { border-color: rgba(238,244,255,.35); background: rgba(10,20,38,.55); }
+  }
+  .name-row input:focus { outline: 3px solid rgba(255,183,3,.65); outline-offset: 1px; }
+  .name-hint { font-size: 12.5px; font-weight: 650; opacity: .75; margin: 0 0 11px; }
+  .name-hint.err { color: #d32f2f; opacity: 1; }
+  @media (prefers-color-scheme: dark) { .name-hint.err { color: #ff8a80; } }
+  .board { text-align: left; }
+  .board h2 { margin: 0 0 10px; font-size: 21px; font-weight: 900; text-align: center; }
+  .board .ranges { margin-bottom: 8px; }
+  .board .ranges button { min-height: 39px; font-size: 13.5px; }
+  .board-rows { list-style: none; margin: 4px 0 2px; padding: 0; display: grid; gap: 5px; }
+  .board-rows li {
+    display: flex; align-items: baseline; gap: 9px; padding: 7px 12px;
+    border-radius: 12px; background: rgba(63,166,214,.11); font-weight: 700; font-size: 14.5px;
+  }
+  @media (prefers-color-scheme: dark) { .board-rows li { background: rgba(120,180,255,.12); } }
+  .board-rows li.mine { background: rgba(255,183,3,.4); box-shadow: inset 0 0 0 2px #ffb703; }
+  .board-rows .rk { font-weight: 900; min-width: 30px; font-variant-numeric: tabular-nums; }
+  .board-rows .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board-rows .meta { font-size: 12px; opacity: .7; font-weight: 650; white-space: nowrap; }
+  .board-rows .sc { font-weight: 900; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .sync-tag { font-size: 11px; font-weight: 800; opacity: .75; white-space: nowrap; }
+  .board-empty { text-align: center; font-weight: 700; opacity: .8; padding: 12px 6px; margin: 0; }
+  .submit-line {
+    margin: 0 0 12px; padding: 10px 13px; border-radius: 14px; font-weight: 800;
+    font-size: 15px; line-height: 1.4; background: rgba(47,191,113,.16);
+  }
+  .submit-line.err { background: rgba(239,83,80,.15); }
+  .submit-line button {
+    font: inherit; font-weight: 900; cursor: pointer; margin-left: 8px;
+    border: 0; border-radius: 999px; padding: 6px 14px; min-height: 36px;
+    background: #2fbf71; color: #fff;
+  }
+
+  @media (max-height: 880px) {
+    .name-hint:not(.err) { display: none; }
+    .name-row { margin-bottom: 10px; }
+    .name-row input { min-height: 42px; }
+  }
+
+  /* ---------- Simplified splash + Profile/Settings/Leaderboard panels ---------- */
+  .splash { padding: 16px 20px 18px; }
+  .splash-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .profile-chip, .gear-btn {
+    font: inherit; font-weight: 800; cursor: pointer; color: inherit;
+    border: 2px solid rgba(23,48,66,.22); background: rgba(63,166,214,.12);
+    min-height: 44px; border-radius: 999px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .profile-chip, .gear-btn { border-color: rgba(238,244,255,.3); background: rgba(120,180,255,.13); }
+  }
+  .profile-chip {
+    padding: 8px 16px; font-size: 14.5px; max-width: calc(100% - 58px);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .gear-btn { width: 44px; flex: none; padding: 0; font-size: 20px; display: grid; place-items: center; }
+  .splash-top-right { display: flex; gap: 8px; flex: none; }
+  .profile-chip { max-width: calc(100% - 108px); }
+  .splash h1 { font-size: clamp(34px, 9vw, 44px); }
+  .humberd-mark { width: 1.08em; height: 1.08em; vertical-align: -0.2em; margin-right: .06em; }
+  .humberd-word { color: #0d9488; }
+  @media (prefers-color-scheme: dark) { .humberd-word { color: #2dd4bf; } }
+  .panel p.splash-line { font-size: 16.5px; font-weight: 650; margin-bottom: 14px; }
+
+  /* Hover-note calibration card — the prominent step before Play */
+  .cal-card {
+    border: 2.5px solid #ffb703; background: rgba(255,183,3,.16);
+    border-radius: 20px; padding: 14px 16px 15px; margin-bottom: 14px;
+  }
+  @media (prefers-color-scheme: dark) { .cal-card { background: rgba(255,183,3,.13); } }
+  .cal-card.done {
+    border-color: rgba(47,191,113,.65); background: rgba(47,191,113,.13);
+    padding: 11px 16px 12px;
+  }
+  .cal-step { font-size: 18.5px; font-weight: 900; line-height: 1.2; margin-bottom: 5px; }
+  .panel p.cal-why { font-size: 14.5px; font-weight: 650; margin-bottom: 12px; }
+  .btn-calibrate {
+    background: #ffb703; color: #3a2a00; min-height: 56px; font-size: 18px;
+    box-shadow: 0 5px 0 #d99a00, 0 10px 20px rgba(217,154,0,.35);
+  }
+  .btn-calibrate:active { transform: translateY(3px); box-shadow: 0 2px 0 #d99a00; }
+  .btn-calibrate:disabled { opacity: .6; cursor: wait; }
+  .cal-done { font-size: 16.5px; font-weight: 800; }
+  .cal-recal-link {
+    font: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer;
+    background: none; border: 0; color: inherit; opacity: .75;
+    text-decoration: underline; text-underline-offset: 3px;
+    min-height: 32px; padding: 4px 10px; margin-top: 1px;
+  }
+  .cal-card .mic-error { margin: 12px 0 0; text-align: left; }
+  .splash-diff { margin-bottom: 12px; }
+  .btn-play:disabled {
+    background: #9fb3c0; box-shadow: none; opacity: .8; cursor: not-allowed;
+  }
+  @media (prefers-color-scheme: dark) { .btn-play:disabled { background: #3d4f63; } }
+  .play-pulse { animation: play-pulse 1.1s ease-in-out 4; }
+  @keyframes play-pulse {
+    0%, 100% { box-shadow: 0 6px 0 #1e8f52, 0 0 0 0 rgba(47,191,113,.55); }
+    50% { box-shadow: 0 6px 0 #1e8f52, 0 0 0 14px rgba(47,191,113,0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .play-pulse { animation: none; } }
+  .panel p.play-hint, .panel p.play-tiny {
+    font-size: 12.5px; font-weight: 650; opacity: .78; margin: 10px auto 0;
+    max-width: 44ch;
+  }
+  /* Live mic level on the calibration screen */
+  .cal-level {
+    display: flex; align-items: center; gap: 9px; margin: 2px 0 4px;
+  }
+  .cal-level-cap { font-size: 10px; font-weight: 900; letter-spacing: .12em; opacity: .65; }
+  .cal-level-track {
+    flex: 1; height: 12px; border-radius: 999px; overflow: hidden;
+    background: rgba(63,166,214,.18);
+  }
+  #cal-level-fill { height: 100%; width: 0%; border-radius: 999px; background: #ffd94d; }
+  #cal-level-fill.hot { background: #2fbf71; }
+  .splash-name { margin-bottom: 14px; }
+  .splash-name label {
+    display: block; font-size: 12px; font-weight: 900; letter-spacing: .07em;
+    opacity: .72; margin-bottom: 6px; text-transform: uppercase;
+  }
+  .splash-name .name-row { margin-bottom: 0; }
+  .splash-name .name-hint { margin: 6px 0 0; }
+  .btn-play { min-height: 66px; font-size: 24px; border-radius: 20px; }
+  .teaser {
+    display: block; width: 100%; font: inherit; cursor: pointer; color: inherit;
+    margin-top: 14px; min-height: 48px; padding: 10px 14px; border-radius: 999px;
+    border: 2px solid rgba(255,183,3,.75); background: rgba(255,183,3,.18);
+    font-weight: 800; font-size: 15px; line-height: 1.35;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .teaser-row { display: flex; gap: 9px; margin-top: 14px; }
+  .teaser-row .teaser {
+    flex: 1; min-width: 0; width: auto; margin-top: 0;
+    padding-left: 10px; padding-right: 10px; font-size: 14px;
+  }
+  .share-btn {
+    flex: none; font: inherit; cursor: pointer; color: inherit;
+    min-height: 48px; padding: 10px 16px; border-radius: 999px;
+    border: 2px solid rgba(47,191,113,.8); background: rgba(47,191,113,.16);
+    font-weight: 800; font-size: 15px; line-height: 1.35; white-space: nowrap;
+  }
+  .panel p.share-fallback {
+    margin: 10px auto 0; font-size: 13px; font-weight: 650; line-height: 1.45;
+    max-width: 100%; overflow-wrap: anywhere;
+  }
+  .share-fallback span { user-select: all; -webkit-user-select: all; font-weight: 800; }
+  .sheet-overlay { z-index: 8; background: rgba(18,42,64,.45); }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 14px;
+  }
+  .panel-head h2 { margin: 0; font-size: 24px; font-weight: 900; text-align: left; }
+  .board .panel-head { margin-bottom: 10px; }
+  .close-btn {
+    font: inherit; font-weight: 900; font-size: 16px; cursor: pointer; color: inherit;
+    width: 44px; height: 44px; flex: none; border-radius: 50%;
+    border: 2px solid rgba(23,48,66,.22); background: rgba(63,166,214,.12);
+    display: grid; place-items: center;
+  }
+  @media (prefers-color-scheme: dark) {
+    .close-btn { border-color: rgba(238,244,255,.3); background: rgba(120,180,255,.13); }
+  }
+  .sheet { text-align: center; }
+  .sheet .how { margin-top: 0; }
+  .sheet-note { font-size: 13.5px; font-weight: 650; opacity: .8; margin: 8px auto 14px; }
+  .profile-best { font-weight: 800; font-size: 15px; margin: 0 0 4px; }
+  .btn-done { margin-top: 12px; }
+  .sheet .fineprint { text-align: center; }
+
+
+  /* ---- Shareable static version: small additions over the Arena CSS ---- */
+  [hidden] { display: none !important; }
+  /* Keep every overlay's buttons clear of the phone host's bottom menu:
+     at least 112px of reserve, more when the host reports its bar. */
+  .overlay {
+    padding-bottom: max(112px, calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))));
+  }
+  .board-sub {
+    text-align: center; font-size: 12.5px; font-weight: 800;
+    letter-spacing: .04em; opacity: .68; margin: -4px 0 10px;
+  }
+  .board .panel-head { margin-bottom: 4px; }
+  /* Splash fits a phone viewport without scrolling, above the reserve. */
+  @media (max-height: 920px) {
+    .splash { padding: 13px 18px 14px; }
+    .splash-top { margin-bottom: 9px; }
+    .splash h1 { font-size: clamp(30px, 8vw, 38px); }
+    .panel p.splash-line { font-size: 15.5px; margin-bottom: 10px; }
+    .cal-card { padding: 11px 14px 12px; margin-bottom: 10px; }
+    .cal-card.done { padding: 9px 14px 10px; }
+    .cal-step { font-size: 17px; }
+    .panel p.cal-why { margin-bottom: 9px; }
+    .btn-calibrate { min-height: 50px; font-size: 16.5px; }
+    .splash-name { margin-bottom: 10px; }
+    .splash-diff { margin-bottom: 9px; }
+    .btn-play { min-height: 58px; font-size: 22px; }
+    .panel p.play-hint, .panel p.play-tiny { margin-top: 8px; }
+    .teaser-row { margin-top: 10px; }
+    .teaser, .share-btn { min-height: 44px; }
+  }
+  @media (max-height: 740px) {
+    .splash-top { margin-bottom: 6px; }
+    .splash h1 { font-size: 27px; }
+    .panel p.splash-line { margin-bottom: 8px; }
+    .cal-card { margin-bottom: 8px; }
+    .splash-name label { display: none; }
+    .btn-play { min-height: 52px; }
+    .teaser-row { margin-top: 8px; }
+  }
+
+    </style>
+  </head>
+  <body>
+<canvas id="game" aria-label="HumBird Arena game"></canvas>
+
+<div class="hud">
+  <div id="score" aria-live="polite">0</div>
+  <div id="best-chip" class="chip">Best&nbsp;0</div>
+  <div id="combo-chip" class="chip" aria-live="polite"></div>
+  <div id="tempo-chip" class="chip">
+    <span id="tempo-label">🎤 Comfy volume</span>
+    <span id="slow-meter" title="Slow-mo meter"><span id="slow-fill" style="display:block"></span></span>
+  </div>
+  <div id="wind-chip" class="chip" aria-live="polite"></div>
+  <button id="mic-btn" class="hud-btn" type="button" aria-label="Turn microphone on or off">
+    <span id="mic-dot"></span><span id="mic-label">Mic off</span>
+  </button>
+  <button id="mute-btn" class="hud-btn" type="button" aria-label="Mute game sounds" aria-pressed="false">🔊</button>
+  <button id="recal-btn" class="hud-btn" type="button" hidden>🎵 Recalibrate</button>
+  <button id="warm-end" class="hud-btn" type="button" hidden>⏹ End warm-up</button>
+  <div id="meter" aria-hidden="true">
+    <div id="mic-level">
+      <span class="cap">MIC</span>
+      <div id="level-track"><div id="level-fill"></div><div id="level-gate"></div></div>
+      <span class="cap">♪</span>
+    </div>
+    <span class="cap">CLIMB</span>
+    <div id="meter-track">
+      <div id="meter-hover"></div>
+      <div id="meter-target"></div>
+      <div id="meter-marker">♪</div>
+    </div>
+    <span class="cap">SINK</span>
+  </div>
+  <div id="pitch-readout">Listening…</div>
+  <div id="hint" class="chip"></div>
+</div>
+
+<!-- Splash: title, calibration, Play, profile chip, gear, teaser -->
+<div class="overlay" id="start-overlay">
+  <div class="overlay-stack">
+    <div class="panel splash" role="dialog" aria-labelledby="start-title">
+      <div class="splash-top">
+        <button type="button" class="profile-chip" id="profile-chip" aria-label="Open profile">👤 Player 1 · Easy ›</button>
+        <div class="splash-top-right">
+          <button type="button" class="gear-btn" id="splash-mute" aria-label="Mute game sounds" aria-pressed="false">🔊</button>
+          <button type="button" class="gear-btn" id="open-settings" aria-label="Open settings">⚙️</button>
+        </div>
+      </div>
+      <h1 id="start-title"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span class="humberd-word">HumBird</span> Arena</h1>
+      <p class="splash-line">Hum higher to climb, lower to sink.</p>
+      <div class="cal-card" id="cal-card">
+        <div id="cal-card-uncal">
+          <div class="cal-step">Step 1 — Set your hover note</div>
+          <p class="cal-why">Hum a comfy note for 2 seconds; that’s the pitch that keeps the bird level.</p>
+          <button type="button" class="btn btn-calibrate" id="splash-calibrate">🎵 Calibrate my hover note</button>
+        </div>
+        <div id="cal-card-done" hidden>
+          <div class="cal-done">🎵 Your hover note: <b id="centre-label"></b> ✓</div>
+          <button type="button" class="cal-recal-link" id="splash-recal">Recalibrate</button>
+        </div>
+        <div class="mic-error" id="mic-error" role="alert">
+          <p id="mic-error-line"></p>
+          <p class="mic-error-steps" id="mic-error-steps" hidden></p>
+          <button type="button" class="mic-retry" id="mic-retry" hidden>Try again</button>
+        </div>
+      </div>
+      <div class="splash-name" id="splash-name-wrap">
+        <label for="splash-name">Your leaderboard name</label>
+        <div class="name-row">
+          <input id="splash-name" aria-label="Your leaderboard name" placeholder="Your leaderboard name" maxlength="16" autocomplete="off" autocapitalize="words">
+        </div>
+        <p class="name-hint err" id="splash-name-err" role="alert" hidden></p>
+      </div>
+      <div class="ranges difficulty-group splash-diff" role="group" aria-label="Difficulty">
+        <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
+        <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
+        <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
+      </div>
+      <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>🎤 Play</button>
+      <p class="play-hint" id="play-note">Calibrate your hover note first — then Play unlocks.</p>
+      <p class="play-tiny">Scores post to the family leaderboard · calibration stays on your device.</p>
+      <div class="teaser-row">
+        <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Be the first score! ›</button>
+        <button type="button" class="share-btn" id="share-game" aria-label="Share this game">↗ Share</button>
+      </div>
+      <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- Profile panel -->
+<div class="overlay sheet-overlay" id="profile-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel sheet" role="dialog" aria-labelledby="profile-title">
+      <div class="panel-head">
+        <h2 id="profile-title">👤 Profile</h2>
+        <button type="button" class="close-btn" data-close-panel aria-label="Close profile">✕</button>
+      </div>
+      <div class="range-label">WHO’S PLAYING?</div>
+      <div class="ranges" id="profiles">
+        <button type="button" data-profile="Player 1" aria-pressed="true">Player 1</button>
+        <button type="button" data-profile="Player 2" aria-pressed="false">Player 2</button>
+        <button type="button" data-profile="Player 3" aria-pressed="false">Player 3</button>
+        <button type="button" data-profile="Player 4" aria-pressed="false">Player 4</button>
+      </div>
+      <div class="range-label">YOUR NAME ON THE LEADERBOARD</div>
+      <div class="name-row">
+        <input id="profile-name" aria-label="Your leaderboard name" placeholder="Your leaderboard name" maxlength="16" autocomplete="off" autocapitalize="words">
+      </div>
+      <p class="name-hint err" id="profile-name-err" role="alert" hidden></p>
+      <p class="name-hint">Put your own name in — it's how you'll show up on the board.</p>
+      <div class="range-label" id="profile-diff-label">DIFFICULTY FOR PLAYER 1</div>
+      <div class="ranges difficulty-group">
+        <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
+        <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
+        <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
+      </div>
+      <p class="centre-line" id="centre-line" hidden></p>
+      <p class="profile-best" id="profile-best">🏅 Player 1’s best score: <b>0</b></p>
+      <button class="btn btn-ghost" id="start-recal" type="button">🎵 Recalibrate my hover note</button>
+      <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings panel -->
+<div class="overlay sheet-overlay" id="settings-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel sheet" role="dialog" aria-labelledby="settings-title">
+      <div class="panel-head">
+        <h2 id="settings-title">⚙️ Settings</h2>
+        <button type="button" class="close-btn" data-close-panel aria-label="Close settings">✕</button>
+      </div>
+      <div class="range-label">DIFFICULTY</div>
+      <div class="ranges difficulty-group">
+        <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
+        <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
+        <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
+      </div>
+      <div class="range-label">MIC SENSITIVITY</div>
+      <div class="ranges sensitivity">
+        <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
+        <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
+      </div>
+      <div class="range-label">SOUND</div>
+      <div class="ranges">
+        <button type="button" class="mute-toggle" aria-pressed="false">🔊 Sound on</button>
+      </div>
+      <button class="btn btn-ghost" id="settings-warmup" type="button">🌊 Warm-up mode</button>
+      <p class="sheet-note">No pipes — just follow the wavy line with your pitch for 45 seconds.</p>
+      <div class="range-label">HOW TO PLAY</div>
+      <div class="how">
+        <div><span class="ic">🎵</span><span>Comfy note <b>hovers</b> · higher <b>climbs</b> · lower <b>sinks</b> · quiet drifts down</span></div>
+        <div><span class="ic">🚀</span><span>Hum <b>louder</b> to boost (+bonus) · <b>softer</b> for slow-mo</span></div>
+        <div><span class="ic">⭕</span><span>Fly through <b>golden rings</b>, skim pipes for “Close!”, sing the <b>note-gate</b> pitch</span></div>
+      </div>
+      <p class="fineprint">Profiles and calibration stay on this device. Scores (name + score only) post to the shared family leaderboard; offline, they queue here and sync later. Your microphone is processed on-device only — your voice is never recorded or sent.</p>
+      <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- Full leaderboard panel -->
+<div class="overlay sheet-overlay" id="leaderboard-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel board" aria-label="Shared family leaderboard">
+      <div class="panel-head">
+        <h2 id="board-title">🏆 Leaderboard</h2>
+        <button type="button" class="close-btn" data-close-panel aria-label="Close leaderboard">✕</button>
+      </div>
+      <p class="board-sub">Shared family leaderboard</p>
+      <div class="ranges" role="group" aria-label="Leaderboard difficulty">
+        <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
+        <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
+        <button type="button" data-board-diff="normal" aria-pressed="false">Normal</button>
+      </div>
+      <div class="ranges" role="group" aria-label="Leaderboard period">
+        <button type="button" data-board-period="allTime" aria-pressed="true">All-time</button>
+        <button type="button" data-board-period="today" aria-pressed="false">Today</button>
+      </div>
+      <div data-board-rows></div>
+      <button type="button" class="btn btn-ghost" data-close-panel>Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="over-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel" role="dialog" aria-labelledby="over-title">
+      <h1 id="over-title">💥 Bonk!</h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="final-best" id="final-best">Best 0</div>
+      <p class="submit-line" id="submit-line" hidden></p>
+      <div class="stats" id="over-stats"></div>
+      <div class="mic-error" id="mic-error-2" role="alert"></div>
+      <button class="btn btn-primary" id="again" type="button">Play again</button>
+      <button class="btn btn-ghost" id="again-mic" type="button" hidden>🎤 Enable microphone &amp; play</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="over-warm" type="button">🌊 Warm-up</button>
+        <button class="btn btn-ghost" id="over-menu" type="button">Menu</button>
+      </div>
+      <button class="btn btn-ghost" id="again-recal" type="button" hidden>🎵 Recalibrate my hover note</button>
+      <p class="centre-line" id="over-centre" hidden></p>
+      <p class="fineprint" id="over-tip">Tip: hum your comfy note to hover — just a little higher or lower steers the bird.</p>
+    </div>
+    <div class="panel board" aria-label="Shared family leaderboard">
+      <h2>🏆 Leaderboard</h2>
+      <p class="board-sub">Shared family leaderboard</p>
+      <div class="ranges" role="group" aria-label="Leaderboard difficulty">
+        <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
+        <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
+        <button type="button" data-board-diff="normal" aria-pressed="false">Normal</button>
+      </div>
+      <div class="ranges" role="group" aria-label="Leaderboard period">
+        <button type="button" data-board-period="allTime" aria-pressed="true">All-time</button>
+        <button type="button" data-board-period="today" aria-pressed="false">Today</button>
+      </div>
+      <div data-board-rows></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="warm-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel" role="dialog" aria-labelledby="warm-title">
+      <h1 id="warm-title">🌊 Warm-up done</h1>
+      <div class="final-score" id="warm-score">0%</div>
+      <div class="final-best" id="warm-verdict">on the wavy line</div>
+      <div class="stats" id="warm-stats"></div>
+      <button class="btn btn-primary" id="warm-again" type="button">🌊 Warm up again</button>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="warm-play" type="button">🐦 Play the game</button>
+        <button class="btn btn-ghost" id="warm-menu" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="cal-overlay" hidden>
+  <div class="overlay-stack">
+    <div class="panel" role="dialog" aria-labelledby="cal-title">
+      <h1 id="cal-title">🎵 Find your comfy note</h1>
+      <p>Hum a comfortable <b>“ahhh”</b> at your normal volume — not high, not low, just easy — and hold it steady. That sets your hover note <i>and</i> your comfy volume for boost / slow-mo.</p>
+      <div class="cal-note" id="cal-note">—</div>
+      <p id="cal-status">Hum a comfortable “ahhh”…</p>
+      <div class="cal-level" aria-hidden="true">
+        <span class="cal-level-cap">MIC</span>
+        <div class="cal-level-track"><div id="cal-level-fill"></div></div>
+      </div>
+      <div class="cal-bar-wrap"><div id="cal-bar"></div></div>
+      <div class="range-label">MIC SENSITIVITY</div>
+      <div class="ranges sensitivity">
+        <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
+        <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
+      </div>
+      <button class="btn btn-ghost" id="cal-skip" type="button">Skip — use a default note</button>
+      <button class="btn btn-ghost" id="cal-cancel" type="button" hidden>Cancel</button>
+      <p class="fineprint">Your voice is processed on this device only — nothing is recorded or sent anywhere.</p>
+    </div>
+  </div>
+</div>
+
+    <script>
+/* =====================================================================
+   HumBird Arena — shareable static version.
+
+   Same game as the fullstack Arena (game code below, ported faithfully),
+   publishable as a share link, with the shared family leaderboard in
+   a Google Sheet: every score is queued in a localStorage outbox
+   first, posted immediately, and retried (load / online / board open /
+   backoff) until the sheet confirms — so offline scores sync later.
+   Profiles, calibration and settings stay on this device. The
+   microphone is processed on-device only (pitch/loudness); your voice
+   is never recorded or sent — only name + score post to the board.
+   ===================================================================== */
+'use strict';
+
+/* ---------------- this-device leaderboard ---------------- */
+// __LB_START__
+var LB_KEY = 'voiceFlappyArena.localLeaderboard.v1';
+var DIFF_PLAIN = { kid: 'Kid', easy: 'Easy', normal: 'Normal' };
+var NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} _.'-]*$/u;
+var BLOCKED_WORDS = [
+  'fuck', 'shit', 'bitch', 'bastard', 'dick', 'pussy', 'cock', 'cunt',
+  'whore', 'slut', 'nigger', 'nigga', 'faggot', 'retard', 'wanker'
+];
+
+function localDateString(d) {
+  d = d || new Date();
+  function pad(n) { return String(n).padStart(2, '0'); }
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+
+function nameProblem(raw) {
+  var name = String(raw || '').trim();
+  if (!name) return null; // empty falls back to the slot name on blur
+  if (name.length > 16) return 'Names can be at most 16 characters.';
+  if (!NAME_PATTERN.test(name)) return "Letters, numbers, spaces and - _ . ' only.";
+  var squashed = name.toLowerCase().replace(/[^a-z]/g, '');
+  for (var i = 0; i < BLOCKED_WORDS.length; i++) {
+    if (squashed.indexOf(BLOCKED_WORDS[i]) >= 0) return 'Pick a friendlier name.';
+  }
+  return null;
+}
+
+/* The score must be exactly what the game's scoring rules produce:
+   1 per pipe + 1 per near-miss + 1 per boosted pipe + ring/gate bonuses
+   (rings pay 2xcombo up to 10, gates 3xcombo up to 15). Same sanity
+   checks the shared board used, now applied locally. */
+function runProblem(a) {
+  var bad = "That score doesn't add up, so it wasn't posted.";
+  if (a.score < 1 || a.score > 5000) return bad;
+  if (a.pipes > 500) return bad;
+  if (a.nearMisses > a.pipes || a.boostPipes > a.pipes) return bad;
+  if (a.rings > a.pipes + 1) return bad;
+  if (a.gatesSeen > a.pipes + 1 || a.gatesHit > a.gatesSeen) return bad;
+  if (a.maxCombo > a.pipes) return bad;
+  var bonusMin = 2 * a.rings + 3 * a.gatesHit;
+  var bonusMax = 10 * a.rings + 15 * a.gatesHit;
+  if (a.bonusPoints < bonusMin || a.bonusPoints > bonusMax) return bad;
+  if (a.score !== a.pipes + a.nearMisses + a.boostPipes + a.bonusPoints) return bad;
+  var np = nameProblem(a.name);
+  if (np) return np;
+  if (!String(a.name || '').trim()) return 'Enter a name for the leaderboard.';
+  return null;
+}
+
+function loadEntries() {
+  try {
+    var raw = window.localStorage.getItem(LB_KEY);
+    var parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return []; }
+}
+
+function saveEntries(entries) {
+  try { window.localStorage.setItem(LB_KEY, JSON.stringify(entries)); } catch (e) {}
+}
+
+function rankAndAbove(entries, diff, entry) {
+  var ahead = 0, above = null;
+  entries.forEach(function (e) {
+    if (e.difficulty !== diff) return;
+    if (e.score > entry.score || (e.score === entry.score && e.id < entry.id)) ahead++;
+    if (e.score > entry.score &&
+        (!above || e.score < above.score || (e.score === above.score && e.id < above.id))) {
+      above = e;
+    }
+  });
+  return {
+    rank: ahead + 1,
+    aboveName: above ? above.name : null,
+    aboveScore: above ? above.score : null
+  };
+}
+
+function topTen(entries, diff, localDate) {
+  return entries
+    .filter(function (e) {
+      return e.difficulty === diff && (!localDate || e.localDate === localDate);
+    })
+    .sort(function (a, b) {
+      return b.score - a.score || a.createdAt - b.createdAt || a.id - b.id;
+    })
+    .slice(0, 10);
+}
+
+/* Post one finished run to this device's board. The same run id posted
+   again returns the original entry instead of double-posting. */
+function submitLocalRun(run) {
+  var entries = loadEntries();
+  if (run.runId) {
+    for (var i = 0; i < entries.length; i++) {
+      if (entries[i].runId === run.runId) {
+        var dup = rankAndAbove(entries, entries[i].difficulty, entries[i]);
+        return { status: 'duplicate', entryId: entries[i].id, rank: dup.rank,
+                 aboveName: dup.aboveName, aboveScore: dup.aboveScore, reason: null };
+      }
+    }
+  }
+  var problem = runProblem(run);
+  if (problem) {
+    return { status: 'rejected', entryId: null, rank: null,
+             aboveName: null, aboveScore: null, reason: problem };
+  }
+  var nextId = entries.reduce(function (m, e) { return Math.max(m, e.id || 0); }, 0) + 1;
+  var entry = {
+    id: nextId,
+    runId: run.runId || ('run-' + Date.now().toString(36)),
+    name: String(run.name).trim().slice(0, 16),
+    difficulty: run.difficulty,
+    score: run.score, pipes: run.pipes, rings: run.rings,
+    nearMisses: run.nearMisses, gatesHit: run.gatesHit, gatesSeen: run.gatesSeen,
+    maxCombo: run.maxCombo, boostPipes: run.boostPipes, bonusPoints: run.bonusPoints,
+    localDate: localDateString(),
+    createdAt: Date.now()
+  };
+  entries.push(entry);
+  saveEntries(entries);
+  var r = rankAndAbove(entries, entry.difficulty, entry);
+  return { status: 'ok', entryId: entry.id, rank: r.rank,
+           aboveName: r.aboveName, aboveScore: r.aboveScore, reason: null };
+}
+// __LB_END__
+
+/* ---------------- shared family leaderboard sync (Google Sheet) ----------------
+   Same pattern as all of James's games: scores queue in a localStorage
+   outbox first, POST immediately, and retry on load / 'online' / board
+   open / backoff until the sheet confirms. Game key differentiates this
+   board from the other games in the one store; board = difficulty. */
+// __SYNC_START__
+var LB_API = 'https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
+var LB_GAME = 'voice-flappy-bird-arena';
+var OUTBOX_KEY = 'voiceFlappyArena.outbox.v1';
+var CACHE_KEY = 'voiceFlappyArena.serverCache.v1';
+var serverOnline = null; /* null = not checked yet */
+var flushing = false, retryTimer = null, retryDelay = 5000;
+var fetchingBoards = {};
+var lastSubmit = null; /* {runId, difficulty, score} for the game-over line */
+
+function loadOutbox() {
+  try {
+    var parsed = JSON.parse(window.localStorage.getItem(OUTBOX_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) { return []; }
+}
+function saveOutbox(q) {
+  try { window.localStorage.setItem(OUTBOX_KEY, JSON.stringify(q)); } catch (e) {}
+}
+function loadCache() {
+  try {
+    var parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) { return {}; }
+}
+function saveCache(c) {
+  try { window.localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch (e) {}
+}
+function cacheKey(diff, period) { return diff + '|' + period; }
+
+function normServerEntry(s) {
+  return {
+    name: s.name, score: s.score, runId: s.run_id, playedAt: s.played_at,
+    pipes: s.meta && typeof s.meta.pipes === 'number' ? s.meta.pipes : null,
+    queued: false
+  };
+}
+function localAsEntry(e) {
+  return {
+    id: e.id, name: e.name, score: e.score, runId: e.runId,
+    playedAt: new Date(e.createdAt || Date.now()).toISOString(),
+    localDate: e.localDate, pipes: e.pipes, queued: false
+  };
+}
+function queuedAsEntry(payload) {
+  return {
+    name: payload.name, score: payload.score, runId: payload.run_id,
+    playedAt: payload.played_at,
+    pipes: payload.meta && typeof payload.meta.pipes === 'number' ? payload.meta.pipes : null,
+    queued: true
+  };
+}
+function playedLocalDate(iso) {
+  var d = new Date(iso);
+  return isNaN(d) ? '' : localDateString(d);
+}
+
+/* Server scores (cached copy) merged with still-queued local scores,
+   deduped by run_id. Before the first successful fetch — or offline
+   with no cached board — falls back to this device's local entries. */
+function mergedEntries(diff, period) {
+  var cached = loadCache()[cacheKey(diff, period)];
+  var base;
+  if (cached && (cached.fetched || serverOnline !== false)) {
+    base = cached.entries.slice();
+  } else {
+    base = loadEntries()
+      .filter(function (e) {
+        return e.difficulty === diff &&
+          (period !== 'today' || e.localDate === localDateString());
+      })
+      .map(localAsEntry);
+  }
+  var seen = {};
+  base.forEach(function (e) { if (e.runId) seen[e.runId] = e; });
+  loadOutbox().forEach(function (payload) {
+    if (payload.board !== diff) return;
+    if (seen[payload.run_id]) { seen[payload.run_id].queued = true; return; }
+    if (period === 'today' && playedLocalDate(payload.played_at) !== localDateString()) return;
+    var entry = queuedAsEntry(payload);
+    seen[payload.run_id] = entry;
+    base.push(entry);
+  });
+  return base.sort(function (a, b) {
+    return b.score - a.score ||
+      String(a.playedAt).localeCompare(String(b.playedAt));
+  });
+}
+
+function mergedRank(diff, runId, score) {
+  var entries = mergedEntries(diff, 'allTime');
+  var rank = null, above = null;
+  entries.forEach(function (e, i) {
+    if (e.runId === runId) rank = i + 1;
+    if (e.score > score &&
+        (!above || e.score < above.score)) above = e;
+  });
+  if (rank === null) {
+    rank = entries.filter(function (e) { return e.score > score; }).length + 1;
+  }
+  return {
+    rank: rank,
+    aboveName: above ? above.name : null,
+    aboveScore: above ? above.score : null
+  };
+}
+
+function fetchWithTimeout(url, options) {
+  if (typeof AbortController === 'undefined') return fetch(url, options);
+  var ctrl = new AbortController();
+  var timer = setTimeout(function () { ctrl.abort(); }, 8000);
+  options = options || {};
+  options.signal = ctrl.signal;
+  return fetch(url, options).then(function (res) {
+    clearTimeout(timer); return res;
+  }, function (err) { clearTimeout(timer); throw err; });
+}
+
+function fetchBoard(diff, period) {
+  var key = cacheKey(diff, period);
+  if (fetchingBoards[key]) return Promise.resolve();
+  fetchingBoards[key] = true;
+  var url = LB_API + '?game=' + LB_GAME + '&board=' + diff + '&limit=50' +
+    (period === 'today' ? '&since=' + localDateString() : '');
+  return fetchWithTimeout(url, {}).then(function (res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  }).then(function (data) {
+    var cache = loadCache();
+    cache[key] = {
+      fetched: true,
+      entries: (data.scores || []).map(normServerEntry)
+    };
+    saveCache(cache);
+    serverOnline = true;
+  }).catch(function () {
+    serverOnline = false;
+  }).then(function () {
+    fetchingBoards[key] = false;
+    renderBoards();
+    updateSubmitLine();
+  });
+}
+
+/* Remember a just-synced score in the cached board so it never
+   vanishes between POST success and the refresh fetch landing. */
+function addToCache(payload) {
+  var cache = loadCache();
+  ['allTime', 'today'].forEach(function (period) {
+    if (period === 'today' &&
+        playedLocalDate(payload.played_at) !== localDateString()) return;
+    var key = cacheKey(payload.board, period);
+    var slot = cache[key] || { fetched: false, entries: [] };
+    if (!slot.entries.some(function (e) { return e.runId === payload.run_id; })) {
+      slot.entries.push(normServerEntry({
+        name: payload.name, score: payload.score, run_id: payload.run_id,
+        played_at: payload.played_at, meta: payload.meta
+      }));
+      slot.entries.sort(function (a, b) { return b.score - a.score; });
+      slot.entries = slot.entries.slice(0, 50);
+    }
+    cache[key] = slot;
+  });
+  saveCache(cache);
+}
+
+function scheduleRetry() {
+  if (retryTimer) clearTimeout(retryTimer);
+  retryTimer = setTimeout(function () { flushOutbox(); }, retryDelay);
+  retryDelay = Math.min(retryDelay * 2, 120000);
+}
+
+function flushOutbox() {
+  if (flushing) return;
+  var queue = loadOutbox();
+  if (!queue.length) return;
+  flushing = true;
+  var item = queue[0];
+  fetchWithTimeout(LB_API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(item)
+  }).then(function (res) {
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json().catch(function () { return { ok: true }; });
+  }).then(function (data) {
+    if (data && data.ok === false) throw new Error('rejected');
+    /* inserted or duplicate — either way the sheet has it: synced */
+    saveOutbox(loadOutbox().filter(function (p) { return p.run_id !== item.run_id; }));
+    retryDelay = 5000;
+    serverOnline = true;
+    addToCache(item);
+    flushing = false;
+    renderBoards();
+    updateSubmitLine();
+    flushOutbox();
+    fetchBoard(item.board, 'allTime');
+    fetchBoard(item.board, 'today');
+  }).catch(function () {
+    flushing = false;
+    serverOnline = false;
+    scheduleRetry();
+    renderBoards();
+    updateSubmitLine();
+  });
+}
+
+function enqueueScore(payload) {
+  var queue = loadOutbox();
+  if (!queue.some(function (p) { return p.run_id === payload.run_id; })) {
+    queue.push(payload);
+    saveOutbox(queue);
+  }
+}
+// __SYNC_END__
+
+
+/* ---------------- shell state (the old React panels, in vanilla JS) ---------------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function prettyDate(localDate) {
+  var parts = String(localDate).split('-').map(Number);
+  return new Date(parts[0] || 1970, (parts[1] || 1) - 1, parts[2] || 1)
+    .toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
+var slot = 'Player 1';
+var displayName = 'Player 1';
+var showSplashName = true;
+var profileDiff = 'easy';
+var bestScore = 0;
+var calibrated = false;
+var centreLabel = null;
+var boardDiff = 'easy';
+var boardPeriod = 'allTime';
+var highlightId = null;
+var highlightRunId = null;
+var submittedRuns = {};
+var gameHandle = null;
+var pulseTimer = null;
+
+function renderProfileChip() {
+  var chip = $('profile-chip');
+  chip.textContent = '👤 ' + displayName + ' · ' + DIFF_PLAIN[profileDiff] + ' ›';
+  chip.setAttribute('aria-label',
+    'Open profile. Current player ' + displayName + ', ' + DIFF_PLAIN[profileDiff] + ' difficulty');
+  $('profile-diff-label').textContent = 'DIFFICULTY FOR ' + slot.toUpperCase();
+  $('profile-best').innerHTML =
+    '🏅 ' + esc(displayName) + '’s best score: <b>' + bestScore + '</b>';
+}
+
+function renderCalCard() {
+  $('cal-card').classList.toggle('done', calibrated);
+  $('cal-card-uncal').hidden = calibrated;
+  $('cal-card-done').hidden = !calibrated;
+  if (calibrated) $('centre-label').textContent = centreLabel || '';
+  var note = $('play-note');
+  note.hidden = calibrated;
+  if (!calibrated) {
+    note.textContent = 'Calibrate your hover note first — then Play unlocks.';
+  }
+}
+
+function renderSplashName() {
+  $('splash-name-wrap').hidden = !showSplashName;
+}
+
+function setNameInputs(value) {
+  $('splash-name').value = value;
+  $('profile-name').value = value;
+}
+function setNameError(msg) {
+  ['splash-name-err', 'profile-name-err'].forEach(function (id) {
+    var el = $(id);
+    el.textContent = msg || '';
+    el.hidden = !msg;
+  });
+}
+
+function boardRowsHtml(entries) {
+  if (!entries.length) {
+    return '<p class="board-empty">' +
+      (boardPeriod === 'today'
+        ? 'No scores yet today — be the first!'
+        : 'No scores yet — be the first!') + '</p>';
+  }
+  var html = '<ol class="board-rows">';
+  entries.forEach(function (e, i) {
+    var meta = [];
+    if (typeof e.pipes === 'number') meta.push(e.pipes + ' pipe' + (e.pipes === 1 ? '' : 's'));
+    meta.push(prettyDate(e.localDate || playedLocalDate(e.playedAt)));
+    html += '<li' + ((e.id != null && e.id === highlightId) ||
+        (e.runId && e.runId === highlightRunId) ? ' class="mine"' : '') + '>' +
+      '<span class="rk">' + (i === 0 ? '👑' : '#' + (i + 1)) + '</span>' +
+      '<span class="nm">' + esc(e.name) + '</span>' +
+      '<span class="meta">' + meta.join(' · ') + '</span>' +
+      (e.queued ? '<span class="sync-tag">syncing…</span>' : '') +
+      '<span class="sc">' + e.score + '</span></li>';
+  });
+  return html + '</ol>';
+}
+
+function renderBoards() {
+  document.querySelectorAll('[data-board-diff]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.boardDiff === boardDiff ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-board-period]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.boardPeriod === boardPeriod ? 'true' : 'false');
+  });
+  var rows = boardRowsHtml(mergedEntries(boardDiff, boardPeriod).slice(0, 10));
+  document.querySelectorAll('.board-sub').forEach(function (el) {
+    el.textContent = serverOnline === false
+      ? 'Offline — scores will sync later'
+      : 'Shared family leaderboard';
+  });
+  document.querySelectorAll('[data-board-rows]').forEach(function (el) {
+    el.innerHTML = rows;
+  });
+  var champion = mergedEntries(profileDiff, 'allTime')[0] || null;
+  $('teaser').innerHTML = champion
+    ? '🏆 ' + DIFF_PLAIN[profileDiff] + ' champion: <b>' +
+      esc(champion.name) + '</b> · ' + champion.score + ' ›'
+    : '🏆 Be the first score! ›';
+}
+
+function renderSubmit(state) {
+  var el = $('submit-line');
+  if (!state || state.kind === 'idle') { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.className = 'submit-line' + (state.kind === 'error' ? ' err' : '');
+  if (state.kind === 'zero') {
+    el.textContent = 'No score to post this time — clear a pipe to join the leaderboard!';
+    el.removeAttribute('role');
+  } else if (state.kind === 'error') {
+    el.setAttribute('role', 'alert');
+    el.innerHTML = esc(state.message) +
+      ' <button type="button" id="submit-retry">Retry</button>';
+    $('submit-retry').addEventListener('click', function () { submitRun(state.run, true); });
+  } else if (state.kind === 'done') {
+    el.setAttribute('role', 'status');
+    var behind = '';
+    if (state.aboveName !== null && state.aboveScore !== null) {
+      var pts = state.aboveScore - state.score;
+      behind = ' — ' + pts + ' point' + (pts === 1 ? '' : 's') + ' behind ' + state.aboveName;
+    } else if (state.rank === 1) {
+      behind = ' — top of the board! 👑';
+    }
+    var syncNote = state.syncState === 'queued'
+      ? (serverOnline === false
+          ? ' · saved on this device — will sync later'
+          : ' · syncing…')
+      : '';
+    el.textContent = '🏆 You’re #' + state.rank + ' on ' +
+      DIFF_PLAIN[state.difficulty] + behind + syncNote;
+  }
+}
+
+function updateSubmitLine() {
+  if (!lastSubmit) return;
+  var r = mergedRank(lastSubmit.difficulty, lastSubmit.runId, lastSubmit.score);
+  var queued = loadOutbox().some(function (p) { return p.run_id === lastSubmit.runId; });
+  renderSubmit({
+    kind: 'done', rank: r.rank, score: lastSubmit.score,
+    difficulty: lastSubmit.difficulty, aboveName: r.aboveName,
+    aboveScore: r.aboveScore, syncState: queued ? 'queued' : 'synced'
+  });
+}
+
+function submitRun(run, isRetry) {
+  if (run.score <= 0) { renderSubmit({ kind: 'zero' }); return; }
+  if (run.runId && submittedRuns[run.runId] && !isRetry) return;
+  if (run.runId) submittedRuns[run.runId] = true;
+  var res = submitLocalRun(run);
+  if (res.status === 'rejected' || res.entryId === null || res.rank === null) {
+    if (run.runId) delete submittedRuns[run.runId];
+    renderSubmit({ kind: 'error', message: res.reason || "Your score couldn't be posted.", run: run });
+    return;
+  }
+  highlightId = res.entryId;
+  highlightRunId = run.runId;
+  boardDiff = run.difficulty;
+  /* Outbox first, then POST immediately; failure stays queued and
+     retries until the sheet confirms (duplicate counts as synced). */
+  enqueueScore({
+    game: LB_GAME,
+    board: run.difficulty,
+    name: String(run.name).trim().slice(0, 16),
+    score: run.score,
+    run_id: run.runId,
+    played_at: new Date().toISOString(),
+    meta: { profile: slot, pipes: run.pipes }
+  });
+  lastSubmit = { runId: run.runId, difficulty: run.difficulty, score: run.score };
+  updateSubmitLine();
+  renderBoards();
+  flushOutbox();
+}
+
+/* Panels */
+var panelOverlays = {
+  profile: 'profile-overlay', settings: 'settings-overlay', leaderboard: 'leaderboard-overlay'
+};
+function openPanel(name) {
+  Object.keys(panelOverlays).forEach(function (k) {
+    $(panelOverlays[k]).hidden = k !== name;
+  });
+  if (name === 'leaderboard') { renderBoards(); flushOutbox(); fetchBoard(boardDiff, boardPeriod); }
+}
+function closePanels() {
+  Object.keys(panelOverlays).forEach(function (k) { $(panelOverlays[k]).hidden = true; });
+  /* A name set inside Profile takes the splash field away; a profile
+     still on its default name keeps it. */
+  showSplashName = displayName.trim() === slot;
+  renderSplashName();
+}
+
+$('profile-chip').addEventListener('click', function () { openPanel('profile'); });
+$('open-settings').addEventListener('click', function () { openPanel('settings'); });
+$('teaser').addEventListener('click', function () {
+  boardDiff = profileDiff;
+  openPanel('leaderboard');
+});
+/* Share from inside the app: share the GitHub Pages copy directly —
+   same game, same board, and the mic works in Android Chrome there.
+   Native share sheet where available, else copy to clipboard, else
+   show the link in-page to copy by hand (native dialogs don't work
+   in the app's sandboxed frame). */
+var SHARE_DATA = {
+  title: 'HumBird Arena',
+  text: 'HumBird Arena — hum to fly! Beat my score 🐦',
+  url: 'https://jameshgj.github.io/JJHQ-games/humbird/'
+};
+var shareResetTimer = null;
+function shareCopied() {
+  var btn = $('share-game');
+  btn.textContent = '✓ Link copied!';
+  if (shareResetTimer) clearTimeout(shareResetTimer);
+  shareResetTimer = setTimeout(function () { btn.textContent = '↗ Share'; }, 2200);
+}
+function shareFallbackCopy() {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(SHARE_DATA.url).then(shareCopied, function () {
+      $('share-fallback').hidden = false;
+    });
+  } else {
+    $('share-fallback').hidden = false;
+  }
+}
+$('share-game').addEventListener('click', function () {
+  $('share-fallback').hidden = true;
+  if (navigator.share) {
+    navigator.share(SHARE_DATA).catch(function (err) {
+      /* User dismissed the sheet — leave it; anything else, copy. */
+      if (!err || err.name !== 'AbortError') shareFallbackCopy();
+    });
+  } else {
+    shareFallbackCopy();
+  }
+});
+document.querySelectorAll('[data-close-panel]').forEach(function (b) {
+  b.addEventListener('click', closePanels);
+});
+Object.keys(panelOverlays).forEach(function (k) {
+  var overlay = $(panelOverlays[k]);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closePanels();
+  });
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closePanels();
+});
+/* Recalibrate / warm-up leave the sheet first; the game handles the rest. */
+$('start-recal').addEventListener('click', closePanels);
+$('settings-warmup').addEventListener('click', closePanels);
+
+document.querySelectorAll('[data-board-diff]').forEach(function (b) {
+  b.addEventListener('click', function () { boardDiff = b.dataset.boardDiff; renderBoards(); fetchBoard(boardDiff, boardPeriod); });
+});
+document.querySelectorAll('[data-board-period]').forEach(function (b) {
+  b.addEventListener('click', function () { boardPeriod = b.dataset.boardPeriod; renderBoards(); fetchBoard(boardDiff, boardPeriod); });
+});
+
+/* Leaderboard name editors (splash + profile, kept in sync) */
+function onNameInput(source) {
+  var value = source.value;
+  var other = source.id === 'splash-name' ? $('profile-name') : $('splash-name');
+  other.value = value;
+  var problem = nameProblem(value);
+  setNameError(problem);
+  if (!problem && value.trim()) {
+    if (gameHandle) gameHandle.setDisplayName(value);
+    displayName = value.trim().slice(0, 16);
+    renderProfileChip();
+  }
+}
+function onNameBlur(source) {
+  var value = source.value;
+  if (!value.trim() || nameProblem(value)) {
+    if (gameHandle) gameHandle.setDisplayName(slot);
+    displayName = slot;
+    setNameInputs(slot);
+    setNameError(null);
+    showSplashName = true;
+  } else {
+    setNameInputs(value.trim());
+    if (value.trim() !== slot) showSplashName = false;
+  }
+  renderSplashName();
+  renderProfileChip();
+}
+['splash-name', 'profile-name'].forEach(function (id) {
+  var input = $(id);
+  input.addEventListener('input', function () { onNameInput(input); });
+  input.addEventListener('blur', function () { onNameBlur(input); });
+});
+
+/* Play: clear the post-calibration pulse (the game starts the run). */
+$('start-mic').addEventListener('click', function () {
+  $('start-mic').classList.remove('play-pulse');
+  if (displayName.trim() !== slot) { showSplashName = false; renderSplashName(); }
+});
+
+renderBoards();
+
+/* Sync triggers: on load, back online, back in view, and a periodic
+   nudge while the page is open (flush itself backs off on failure). */
+window.addEventListener('online', function () {
+  retryDelay = 5000;
+  flushOutbox();
+  fetchBoard(boardDiff, boardPeriod);
+  fetchBoard(profileDiff, 'allTime');
+});
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden && loadOutbox().length) flushOutbox();
+});
+setInterval(function () { if (loadOutbox().length) flushOutbox(); }, 60000);
+flushOutbox();
+fetchBoard(profileDiff, 'allTime');
+fetchBoard(boardDiff, 'today');
+
+/* The HumBird Arena game itself — same tuning, mechanics and feel as
+   before — with hooks for display names per profile slot, a
+   run id per game, and a game-over callback carrying the score
+   breakdown. Warm-up never fires onGameOver, so warm-up scores never
+   submit. It drives the DOM ids rendered above; the shell script owns
+   the name editor, submit status and leaderboard cards. */
+
+let started = false;
+
+function initGame(hooks) {
+  if (started) return null;
+  started = true;
+
+  'use strict';
+
+  function $(id) { return document.getElementById(id); }
+  var canvas = $('game'), ctx = canvas.getContext('2d');
+  var scoreEl = $('score'), bestChip = $('best-chip'), comboChip = $('combo-chip');
+  var tempoChip = $('tempo-chip'), tempoLabel = $('tempo-label'), slowFill = $('slow-fill');
+  var windChip = $('wind-chip');
+  var micBtn = $('mic-btn'), micLabel = $('mic-label'), muteBtn = $('mute-btn');
+  var meter = $('meter'), meterMarker = $('meter-marker'), meterTarget = $('meter-target');
+  var levelFill = $('level-fill'), levelGate = $('level-gate');
+  var readout = $('pitch-readout'), hint = $('hint');
+  var startOverlay = $('start-overlay'), overOverlay = $('over-overlay');
+  var warmOverlay = $('warm-overlay'), calOverlay = $('cal-overlay');
+  var startMicBtn = $('start-mic'), againBtn = $('again'), againMicBtn = $('again-mic');
+  var micError = $('mic-error'), micError2 = $('mic-error-2');
+  var micErrorLine = $('mic-error-line'), micErrorSteps = $('mic-error-steps');
+  var micRetryBtn = $('mic-retry');
+  var finalScore = $('final-score'), finalBest = $('final-best'), overTip = $('over-tip');
+  var overStats = $('over-stats'), warmStats = $('warm-stats');
+  var recalBtn = $('recal-btn'), warmEndBtn = $('warm-end');
+  var centreLine = $('centre-line'), overCentre = $('over-centre');
+  var startRecalBtn = $('start-recal'), againRecalBtn = $('again-recal');
+  var calNote = $('cal-note'), calStatus = $('cal-status'), calBar = $('cal-bar');
+  var calLevelFill = $('cal-level-fill');
+  var calSkipBtn = $('cal-skip'), calCancelBtn = $('cal-cancel');
+
+  var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /* ---------------- profiles (remembered on this device) ---------------- */
+  var PROFILE_NAMES = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
+  var store = { active: 'Player 1', muted: false, sensitivity: 'high', profiles: {} };
+  PROFILE_NAMES.forEach(function (n, idx) {
+    store.profiles[n] = {
+      centre: null, volume: null, best: 0, displayName: n,
+      difficulty: idx >= 2 ? 'kid' : 'easy'
+    };
+  });
+  try {
+    var saved = JSON.parse(window.localStorage.getItem('voiceFlappyBird.v2') || 'null');
+    if (saved && saved.profiles) {
+      /* Older saves used different slot names; carry each saved slot over
+         to the generic name in the same position. */
+      var savedKeys = Object.keys(saved.profiles);
+      PROFILE_NAMES.forEach(function (n, idx) {
+        var p = saved.profiles[n] || saved.profiles[savedKeys[idx]];
+        if (p) {
+          var d = store.profiles[n];
+          if (typeof p.centre === 'number') d.centre = p.centre;
+          if (typeof p.volume === 'number') d.volume = p.volume;
+          if (typeof p.best === 'number') d.best = p.best;
+          if (p.difficulty) d.difficulty = p.difficulty;
+          if (typeof p.displayName === 'string' && p.displayName.trim()) {
+            d.displayName = p.displayName.trim().slice(0, 16);
+          }
+        }
+      });
+      if (PROFILE_NAMES.indexOf(saved.active) >= 0) store.active = saved.active;
+      else if (savedKeys.indexOf(saved.active) >= 0) {
+        store.active = PROFILE_NAMES[savedKeys.indexOf(saved.active)];
+      }
+      store.muted = !!saved.muted;
+      if (saved.sensitivity) store.sensitivity = saved.sensitivity;
+    }
+  } catch (e) { /* storage unavailable: profiles live for this session only */ }
+  function displayName() {
+    var n = store.profiles[store.active].displayName;
+    return (typeof n === 'string' && n.trim()) ? n.trim() : store.active;
+  }
+  function persist() {
+    try { window.localStorage.setItem('voiceFlappyBird.v2', JSON.stringify(store)); } catch (e) {}
+  }
+
+  /* ---------------- game state ---------------- */
+  var state = 'ready';   // ready | getready | playing | over | calibrating | warmup | warmdone
+  var mode = 'play';     // play | warmup
+  var score = 0, best = 0;
+  var bird = { x: 120, y: 300, vy: 0, r: 15, wing: 0, rot: 0 };
+  var pipes = [], pipeTimer = 0, elapsed = 0, graceUntil = 0, hintUntil = 0, getReadyUntil = 0;
+  var clouds = [], hillsOffset = 0, groundOffset = 0, stars = [];
+  var i;
+  for (i = 0; i < 7; i++) clouds.push({ x: Math.random(), y: 0.06 + Math.random() * 0.34, s: 0.6 + Math.random() * 0.9, v: 4 + Math.random() * 7 });
+  for (i = 0; i < 90; i++) stars.push({ x: Math.random(), y: Math.random() * 0.65, r: Math.random() * 1.6 + 0.4, tw: Math.random() * 6.28 });
+
+  var DIFFS = {
+    kid:    { speed: 95,  per: 1.2, cap: 140, gapFrac: 0.44,  gapMin: 250, gapMax: 360,
+              spacingMin: 420, spacingMax: 520, spacingFrac: 1.05, firstDelay: 2.6 },
+    easy:   { speed: 115, per: 1.6, cap: 175, gapFrac: 0.38,  gapMin: 216, gapMax: 330,
+              spacingMin: 370, spacingMax: 460, spacingFrac: 0.95, firstDelay: 2.2 },
+    normal: { speed: 150, per: 2.2, cap: 205, gapFrac: 0.325, gapMin: 190, gapMax: 278,
+              spacingMin: 330, spacingMax: 420, spacingFrac: 0.86, firstDelay: 1.6 }
+  };
+  var difficulty = 'easy';
+  function diff() { return DIFFS[difficulty] || DIFFS.easy; }
+
+  /* run stats + effects */
+  var pipesCleared = 0, spawnCount = 0, ringsGot = 0, nearMisses = 0;
+  var gatesHit = 0, gatesSeen = 0, combo = 0, maxCombo = 0, lastGateSpawn = -10;
+  var boostPipes = 0, bonusPoints = 0, currentRunId = null;
+  var humTime = 0, longestHum = 0, silenceTime = 0, highFreq = 0, lowFreq = 0;
+  var floaters = [], particles = [], trail = [], trailTimer = 0;
+  var dayT = 0;                       // 0 day → 0.5 sunset → 1 night
+  var wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
+  var distraction = null, nextDistractionAt = Infinity;
+  var warmTime = 0, warmScroll = 0, warmIn = 0, warmTotal = 0;
+  var WARM_LEN = 45;
+
+  /* tempo (volume control) */
+  var tempoState = 'normal';          // normal | boost | slow
+  var tempoFactor = 1, slowMeter = 1, slowLocked = false, volumeRatio = 1;
+
+  var W = 0, H = 0, groundH = 64;
+  function resize() {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    groundH = Math.max(48, Math.min(84, H * 0.09));
+    bird.x = Math.max(84, Math.min(W * 0.30, 340));
+    if (bird.y > H - groundH - 20) bird.y = H - groundH - 20;
+  }
+  function pipeGap() {
+    var d = diff();
+    return Math.max(d.gapMin, Math.min(d.gapMax, (H - groundH) * d.gapFrac));
+  }
+  function pipeSpeed() {
+    var d = diff();
+    return Math.min(d.cap, d.speed + pipesCleared * d.per) * tempoFactor;
+  }
+  function comboMult() { return combo > 0 ? Math.min(combo, 5) : 1; }
+
+  /* ---------------- microphone + pitch ---------------- */
+  var micOn = false, micBusy = false;
+  var audioCtx = null, analyser = null, micStream = null, timeBuf = null;
+  var centreFreq = 150, centreSet = false, comfyVolume = 0.025;
+  var currentSt = null, currentFreq = 0, currentRms = 0, smoothRms = 0;
+  var calReturn = 'play', calSamples = [], calVolSamples = [], calVoiced = 0;
+  var calStarted = 0, calPhase = 'listen', calDoneAt = 0;
+  var smoothLogF = null, lastVoicedAt = 0, freqHistory = [];
+  var sensitivity = store.sensitivity === 'normal' ? 'normal' : 'high';
+  var noiseFloor = 0.0025, levelShown = 0;
+  var muted = !!store.muted;
+
+  /* Mic-failure help lives in the splash calibration card: one plain
+     line saying what went wrong, short steps for this platform, and a
+     Try again button that re-runs whatever the player just tapped. */
+  var micRetryIntent = { kind: 'calibrate', arg: 'ready' };
+  function setMicError(msg, steps, showRetry) {
+    micErrorLine.textContent = msg || '';
+    micErrorSteps.textContent = steps || '';
+    micErrorSteps.hidden = !steps;
+    micRetryBtn.hidden = !showRetry;
+    micError.classList.toggle('show', !!msg);
+    micError2.textContent = msg || '';
+    micError2.classList.toggle('show', !!msg);
+  }
+  function micPlatform() {
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+    return 'desktop';
+  }
+  function micPermissionSteps() {
+    var platform = micPlatform();
+    if (platform === 'android') {
+      return 'Tap the tune/lock icon by the address bar → Permissions → Microphone → Allow, then tap Try again. If you opened this inside WhatsApp/Facebook, open it in Chrome instead.';
+    }
+    if (platform === 'ios') {
+      return 'Tap aA by the address bar → Website Settings → Microphone → Allow, then Try again.';
+    }
+    return 'Click the lock/tune icon by the address bar and allow Microphone, then Try again.';
+  }
+  function showMicFailure(err) {
+    var name = err && err.name;
+    if (!window.isSecureContext) {
+      setMicError(
+        '🎤 This page isn’t on a secure connection, so the browser won’t allow the microphone.',
+        'Open the game from its https link, then tap Try again.', true);
+    } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError' ||
+               name === 'OverconstrainedError') {
+      setMicError(
+        '🎤 No microphone was found on this device.',
+        'Plug in or unmute a microphone, then tap Try again.', true);
+    } else if (name === 'NotAllowedError' || name === 'SecurityError' ||
+               name === 'PermissionDeniedError') {
+      setMicError(
+        '🎤 Microphone blocked — the bird can’t hear you.',
+        micPermissionSteps(), true);
+    } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+      setMicError(
+        '🎤 The microphone is busy or couldn’t start.',
+        'Close other apps using the mic, then tap Try again.', true);
+    } else if (!err) {
+      /* getUserMedia itself is missing: an in-app browser or old browser. */
+      var platform = micPlatform();
+      setMicError(
+        '🎤 This browser or app can’t use the microphone here.',
+        platform === 'android' ? micPermissionSteps()
+          : platform === 'ios' ? 'Open this link in Safari instead, then tap Try again.'
+          : 'Try Chrome or Edge instead, then tap Try again.', true);
+    } else {
+      setMicError(
+        '🎤 The microphone couldn’t be started.',
+        micPermissionSteps(), true);
+    }
+  }
+  function updateMicUI() {
+    micBtn.classList.toggle('on', micOn);
+    micBtn.classList.toggle('err', !micOn && micError.classList.contains('show'));
+    micLabel.textContent = micBusy ? 'Starting…' : (micOn ? 'Mic on' : 'Mic off');
+    var flying = state === 'playing' || state === 'getready' || state === 'warmup';
+    /* In-game HUD only while flying — the splash/panels stay uncluttered
+       (no score, Best, Mic or duplicate mute peeking around them). */
+    scoreEl.hidden = !flying;
+    bestChip.hidden = !flying;
+    micBtn.hidden = !flying;
+    muteBtn.hidden = !flying;
+    recalBtn.hidden = !(micOn && state === 'playing');
+    warmEndBtn.hidden = state !== 'warmup';
+    meter.classList.toggle('show', micOn && flying);
+    readout.classList.toggle('show', micOn && flying);
+    tempoChip.classList.toggle('show', micOn && state === 'playing');
+    if (state !== 'playing') { comboChip.classList.remove('show'); windChip.classList.remove('show'); }
+    updateMuteUI();
+    updateStartButton();
+  }
+  function updateMuteUI() {
+    muteBtn.textContent = muted ? '🔇' : '🔊';
+    muteBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute game sounds' : 'Mute game sounds');
+    document.querySelectorAll('.mute-toggle').forEach(function (b) {
+      b.textContent = muted ? '🔇 Muted' : '🔊 Sound on';
+      b.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    });
+    var splashMute = $('splash-mute');
+    if (splashMute) {
+      splashMute.textContent = muted ? '🔇' : '🔊';
+      splashMute.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      splashMute.setAttribute('aria-label', muted ? 'Unmute game sounds' : 'Mute game sounds');
+    }
+  }
+  function updateStartButton() {
+    /* Play unlocks once the current profile has a hover note; until then
+       the splash calibration card is the way in. */
+    startMicBtn.disabled = micBusy || !centreSet;
+    if (!micBusy) startMicBtn.textContent = '🎤 Play';
+  }
+  function updateCentreLines() {
+    var text = centreSet
+      ? '🎵 ' + displayName() + '’s hover note: ' + noteName(centreFreq) + ' (' + Math.round(centreFreq) + ' Hz)'
+      : '🎵 ' + displayName() + ' hasn’t calibrated yet — a two-second hum sets the hover note.';
+    centreLine.textContent = text; centreLine.hidden = false;
+    overCentre.textContent = centreSet ? text : ''; overCentre.hidden = !centreSet;
+    startRecalBtn.hidden = false;
+    startRecalBtn.textContent = centreSet
+      ? '🎵 Recalibrate my hover note'
+      : '🎵 Calibrate my hover note';
+    hooks.onCalibration({
+      calibrated: centreSet,
+      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+    });
+    updateStartButton();
+  }
+
+  /* ---------------- profiles ---------------- */
+  function saveProfile() {
+    var p = store.profiles[store.active];
+    p.centre = centreSet ? centreFreq : null;
+    p.volume = centreSet ? comfyVolume : null;
+    p.difficulty = difficulty;
+    p.best = best;
+    store.muted = muted; store.sensitivity = sensitivity;
+    persist();
+  }
+  function loadProfile(name) {
+    store.active = name;
+    var p = store.profiles[name];
+    centreSet = typeof p.centre === 'number' && p.centre > 0;
+    centreFreq = centreSet ? p.centre : 150;
+    comfyVolume = (typeof p.volume === 'number' && p.volume > 0) ? p.volume : 0.025;
+    difficulty = DIFFS[p.difficulty] ? p.difficulty : 'easy';
+    best = p.best || 0;
+    bestChip.innerHTML = 'Best&nbsp;' + best;
+    smoothLogF = null; freqHistory = []; currentSt = null;
+    document.querySelectorAll('#profiles button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.profile === name ? 'true' : 'false');
+      var slot = store.profiles[b.dataset.profile];
+      b.textContent = (slot && slot.displayName) || b.dataset.profile;
+    });
+    document.querySelectorAll('[data-diff]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.dataset.diff === difficulty ? 'true' : 'false');
+    });
+    persist();
+    updateCentreLines();
+    hooks.onProfile({
+      slot: name, displayName: displayName(), difficulty: difficulty, best: best,
+      calibrated: centreSet,
+      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+    });
+  }
+
+  function enableMic(intent) {
+    if (intent) micRetryIntent = intent;
+    if (micOn) return Promise.resolve(true);
+    if (micBusy) return Promise.resolve(false);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMicFailure(null);
+      updateMicUI();
+      return Promise.resolve(false);
+    }
+    micBusy = true; setMicError(''); updateMicUI();
+    /* The wait shows on Play only when Play started this (calibrated);
+       from the calibration card, disable its buttons instead — a denial
+       then reports back into the card. */
+    if (centreSet) startMicBtn.textContent = '🎤 Waiting for permission…';
+    ['splash-calibrate', 'splash-recal'].forEach(function (id) {
+      var b = $(id); if (b) b.disabled = true;
+    });
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+    }).then(function (stream) {
+      micStream = stream;
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!audioCtx) audioCtx = new AC();
+      return audioCtx.resume().then(function () {
+        var source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        timeBuf = new Float32Array(analyser.fftSize);
+        micOn = true; micBusy = false;
+        smoothLogF = null; freqHistory = []; lastVoicedAt = 0;
+        noiseFloor = 0.0025; levelShown = 0; currentRms = 0; smoothRms = 0;
+        stream.getAudioTracks().forEach(function (t) {
+          t.addEventListener('ended', function () { disableMic(); });
+        });
+        updateMicUI();
+        return true;
+      });
+    }).catch(function (err) {
+      micBusy = false;
+      showMicFailure(err);
+      updateMicUI();
+      return false;
+    }).then(function (ok) {
+      ['splash-calibrate', 'splash-recal'].forEach(function (id) {
+        var b = $(id); if (b) b.disabled = false;
+      });
+      updateStartButton();
+      return ok;
+    });
+  }
+
+  function disableMic() {
+    if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+    micStream = null; analyser = null; micOn = false;
+    smoothLogF = null; currentFreq = 0; currentSt = null; freqHistory = []; currentRms = 0;
+    if (state === 'playing' || state === 'getready' || state === 'warmup' || state === 'calibrating') {
+      state = 'ready';
+      resetRunStats();
+      resetWorld();
+      overOverlay.hidden = true; warmOverlay.hidden = true; calOverlay.hidden = true;
+      startOverlay.hidden = false;
+      hint.classList.remove('show');
+      setMicError('The microphone is off, and this game is flown by voice — enable the microphone to play.');
+      updateCentreLines();
+    }
+    updateMicUI();
+  }
+
+  function volumeGate() {
+    return sensitivity === 'high'
+      ? Math.max(0.0022, noiseFloor * 1.7)
+      : Math.max(0.0045, noiseFloor * 2.6);
+  }
+  function noteNoise(rms) {
+    var target = Math.min(rms, 0.01);
+    noiseFloor += (target - noiseFloor) * (target > noiseFloor ? 0.0025 : 0.02);
+  }
+  function levelPct(rms) { return Math.min(100, Math.sqrt(Math.max(rms, 0)) * 230); }
+
+  /* Autocorrelation pitch detection (classic ACF with parabolic interpolation). */
+  function detectPitch(buf, sampleRate) {
+    var SIZE = buf.length, rms = 0, i;
+    for (i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / SIZE);
+    currentRms = rms;
+    if (rms < volumeGate()) {
+      if (rms < noiseFloor) noiseFloor += (rms - noiseFloor) * 0.03;
+      return -1;
+    }
+    var r1 = 0, r2 = SIZE - 1, thres = 0.2;
+    for (i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
+    for (i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
+    var trimmed = buf.slice(r1, r2), n = trimmed.length;
+    if (n < 64) { noteNoise(rms); return -1; }
+    var correlations = new Float32Array(n), lag;
+    for (lag = 0; lag < n; lag++) {
+      var sum = 0;
+      for (i = 0; i < n - lag; i++) sum += trimmed[i] * trimmed[i + lag];
+      correlations[lag] = sum;
+    }
+    var d = 0;
+    while (d < n - 1 && correlations[d] > correlations[d + 1]) d++;
+    var maxVal = -1, maxPos = -1;
+    for (i = d; i < n; i++) {
+      if (correlations[i] > maxVal) { maxVal = correlations[i]; maxPos = i; }
+    }
+    if (maxPos <= 0) return -1;
+    if (correlations[0] <= 0 || maxVal / correlations[0] < 0.45) { noteNoise(rms); return -1; }
+    var T0 = maxPos;
+    var x1 = correlations[T0 - 1] || 0, x2 = correlations[T0], x3 = correlations[T0 + 1] || 0;
+    var a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
+    if (a) T0 = T0 - b / (2 * a);
+    var freq = sampleRate / T0;
+    if (freq < 55 || freq > 1100) { noteNoise(rms); return -1; }
+    return freq;
+  }
+
+  var NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  function noteName(freq) {
+    var midi = Math.round(69 + 12 * Math.log2(freq / 440));
+    return NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  }
+  function foldToCentre(freq, centre) {
+    var f = freq, guard = 0;
+    while (f > centre * 1.7 && guard++ < 3) f /= 2;
+    while (f < centre * 0.58 && guard++ < 6) f *= 2;
+    return f;
+  }
+
+  /* Semitones from the centre note, or null when silent. Also tracks volume. */
+  function pitchDeviation(now) {
+    if (!micOn || !analyser) return null;
+    analyser.getFloatTimeDomainData(timeBuf);
+    var freq = detectPitch(timeBuf, audioCtx.sampleRate);
+    smoothRms += (currentRms - smoothRms) * 0.22;
+    if (freq > 0) {
+      freq = foldToCentre(freq, centreFreq);
+      freqHistory.push(freq);
+      if (freqHistory.length > 3) freqHistory.shift();
+      var sorted = freqHistory.slice().sort(function (a, b) { return a - b; });
+      var logF = Math.log(sorted[Math.floor(sorted.length / 2)]);
+      if (smoothLogF === null) smoothLogF = logF;
+      else smoothLogF += (logF - smoothLogF) * 0.45;
+      currentFreq = Math.exp(smoothLogF);
+      lastVoicedAt = now;
+    }
+    var voiced = now - lastVoicedAt < 280 && smoothLogF !== null;
+    if (!voiced) { currentFreq = 0; currentSt = null; freqHistory = []; return null; }
+    volumeRatio = comfyVolume > 0 ? smoothRms / comfyVolume : 1;
+    currentSt = 12 * Math.log2(currentFreq / centreFreq);
+    return clamp(currentSt, -6, 6);
+  }
+
+  function activeGate() {
+    for (var k = 0; k < pipes.length; k++) {
+      var p = pipes[k];
+      if (p.gate && !p.gate.judged && p.x + p.w > bird.x - 10) return p;
+    }
+    return null;
+  }
+  function updatePitchUI(st) {
+    if (!micOn) return;
+    var pct = levelPct(currentRms);
+    levelShown += (pct - levelShown) * (pct > levelShown ? 0.55 : 0.18);
+    levelFill.style.height = levelShown.toFixed(1) + '%';
+    levelFill.classList.toggle('hot', st !== null);
+    levelGate.style.bottom = levelPct(volumeGate()).toFixed(1) + '%';
+    var gatePipe = state === 'playing' ? activeGate() : null;
+    if (gatePipe) {
+      var t = gatePipe.gate.target;
+      meterTarget.style.bottom = ((clamp(t, -5, 5) + 5) / 10 * 100 - 7.5) + '%';
+      meterTarget.textContent = (t > 0 ? '+' : '') + t;
+      meterTarget.classList.add('show');
+    } else meterTarget.classList.remove('show');
+    if (st === null) {
+      meter.classList.add('silent');
+      readout.innerHTML = currentRms >= volumeGate()
+        ? '🎧 Hearing sound, but no clear note — hum a steady “ahhh”.'
+        : '🤫 Quiet — drifting down gently. Hum to hover!';
+    } else {
+      meter.classList.remove('silent');
+      var clamped = clamp(st, -5, 5);
+      meterMarker.style.bottom = ((clamped + 5) / 10 * 100).toFixed(1) + '%';
+      var what = Math.abs(st) <= 0.5 ? 'hovering 🎵' : (st > 0 ? 'climbing ⬆' : 'sinking ⬇');
+      var gateNote = gatePipe
+        ? '<br><span style="color:#d8b4fe;font-weight:900">♪ Note gate ahead: sing ' +
+          (gatePipe.gate.target > 0 ? '+' : '') + gatePipe.gate.target + ' semitones</span>'
+        : '';
+      readout.innerHTML = '♪ <b>' + noteName(currentFreq) + '</b> · ' + Math.round(currentFreq) +
+        ' Hz — ' + what + '<br><span style="opacity:.75;font-size:12.5px">hover note ' +
+        noteName(centreFreq) + ' · dashed band = hover</span>' + gateNote;
+    }
+  }
+
+  /* ---------------- game sounds (short, quiet — won't fool the pitch detector) ---------------- */
+  var tuneIndex = 0;
+  var TUNE = [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
+              523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33];
+  function playTone(freq, dur, type, gain, delay, slideTo) {
+    if (muted || !audioCtx) return;
+    try {
+      var t0 = audioCtx.currentTime + (delay || 0);
+      var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(gain || 0.07, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+    } catch (e) {}
+  }
+  function playPipeNote(milestone) {
+    var f = TUNE[tuneIndex % TUNE.length];
+    tuneIndex++;
+    playTone(f, 0.38, 'triangle', 0.075, 0);
+    if (milestone) { playTone(f * 1.5, 0.5, 'sine', 0.06, 0.02); playTone(f * 2, 0.55, 'sine', 0.045, 0.06); }
+  }
+
+  /* ---------------- calibration (pitch + comfy volume) ---------------- */
+  function medianOf(arr) {
+    var sorted = arr.slice().sort(function (a, b) { return a - b; });
+    return sorted[Math.floor(sorted.length / 2)];
+  }
+  function startCalibration(returnTo) {
+    calReturn = returnTo;
+    calSamples = []; calVolSamples = []; calVoiced = 0; calPhase = 'listen';
+    calStarted = performance.now();
+    state = 'calibrating';
+    startOverlay.hidden = true; overOverlay.hidden = true; warmOverlay.hidden = true;
+    calOverlay.hidden = false;
+    calNote.textContent = '—';
+    calStatus.textContent = 'Hum a comfortable “ahhh” at your normal volume…';
+    calBar.style.width = '0%';
+    if (calLevelFill) calLevelFill.style.width = '0%';
+    calSkipBtn.textContent = centreSet ? 'Keep my current note' : 'Skip — use a default note';
+    calCancelBtn.hidden = (returnTo === 'play' || returnTo === 'warmup');
+    hint.classList.remove('show');
+    updateMicUI();
+  }
+  function finishCalibration(fromSkip) {
+    if (!fromSkip && calSamples.length >= 10) {
+      centreFreq = medianOf(calSamples);
+      if (calVolSamples.length >= 10) comfyVolume = clamp(medianOf(calVolSamples), 0.004, 0.12);
+    } else if (!centreSet) { centreFreq = 150; comfyVolume = 0.025; }
+    centreSet = true;
+    saveProfile();
+    smoothLogF = null; freqHistory = []; currentSt = null; smoothRms = 0;
+    calOverlay.hidden = true;
+    updateCentreLines();
+    if (calReturn === 'play') { startGame(); return; }
+    if (calReturn === 'warmup') { startWarmup(); return; }
+    if (calReturn === 'resume') {
+      state = 'playing';
+      graceUntil = performance.now() + 1100;
+      hint.textContent = 'Hum your comfy note to hover 🎵';
+      hint.classList.add('show');
+      hintUntil = performance.now() + 3600;
+    } else if (calReturn === 'over') {
+      state = 'over'; overOverlay.hidden = false;
+    } else {
+      /* Back to the splash — no auto-start; Play is highlighted and
+         tapped when they're ready. */
+      state = 'ready'; startOverlay.hidden = false;
+      hooks.onCalibrated();
+    }
+    updateMicUI();
+  }
+  function cancelCalibration() {
+    calOverlay.hidden = true;
+    if (calReturn === 'resume') {
+      state = 'playing'; graceUntil = performance.now() + 900;
+    } else if (calReturn === 'over') {
+      state = 'over'; overOverlay.hidden = false;
+    } else {
+      state = 'ready'; startOverlay.hidden = false;
+    }
+    updateMicUI();
+  }
+  function updateCalibration(dt, now) {
+    if (calPhase === 'done') {
+      if (now - calDoneAt > 850) finishCalibration(false);
+      return;
+    }
+    if (!analyser) {
+      calStatus.textContent = 'The microphone turned off — skip to use a default note.';
+      return;
+    }
+    analyser.getFloatTimeDomainData(timeBuf);
+    var freq = detectPitch(timeBuf, audioCtx.sampleRate);
+    if (calLevelFill) {
+      calLevelFill.style.width = levelPct(currentRms).toFixed(0) + '%';
+      calLevelFill.classList.toggle('hot', freq > 55 && freq < 750);
+    }
+    if (freq > 55 && freq < 750) {
+      if (calSamples.length > 12) freq = foldToCentre(freq, medianOf(calSamples));
+      calSamples.push(freq);
+      calVolSamples.push(currentRms);
+      calVoiced += dt;
+      calNote.textContent = noteName(freq) + ' · ' + Math.round(freq) + ' Hz';
+      calStatus.textContent = calVoiced < 0.5
+        ? 'That’s it — keep holding steady at comfy volume…'
+        : 'Keep holding… nearly there';
+    } else if (now - calStarted > 3000 && calSamples.length < 12) {
+      calStatus.textContent = 'We can’t hear a hum yet — try a little louder, closer to the mic, with Mic sensitivity on High.';
+    }
+    calBar.style.width = Math.min(100, calVoiced / 1.8 * 100).toFixed(0) + '%';
+    var enough = calVoiced >= 1.8 && calSamples.length >= 25;
+    var timedOut = now - calStarted > 25000 && calSamples.length >= 15;
+    if (enough || timedOut) {
+      calPhase = 'done'; calDoneAt = now;
+      var c = medianOf(calSamples);
+      calNote.textContent = noteName(c) + ' · ' + Math.round(c) + ' Hz';
+      calStatus.textContent = 'Got it! That’s ' + store.active + '’s hover note 🎵';
+      calBar.style.width = '100%';
+    }
+  }
+
+  /* ---------------- run control + effects ---------------- */
+  function resetRunStats() {
+    score = 0; pipesCleared = 0; spawnCount = 0; ringsGot = 0; nearMisses = 0;
+    gatesHit = 0; gatesSeen = 0; combo = 0; maxCombo = 0; lastGateSpawn = -10;
+    boostPipes = 0; bonusPoints = 0;
+    humTime = 0; longestHum = 0; silenceTime = 0; highFreq = 0; lowFreq = 0;
+    floaters = []; particles = []; trail = []; tuneIndex = 0;
+    tempoState = 'normal'; tempoFactor = 1; slowMeter = 1; slowLocked = false; volumeRatio = 1;
+    wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
+    distraction = null; nextDistractionAt = Infinity;
+    dayT = darkQuery.matches ? 0.55 : 0;
+    scoreEl.textContent = '0';
+    updateComboChip(); updateTempoChip();
+  }
+  function resetWorld() {
+    pipes = []; elapsed = 0; pipeTimer = diff().firstDelay;
+    bird.y = H * 0.46; bird.vy = 0; bird.rot = 0;
+  }
+  function hideOverlays() {
+    startOverlay.hidden = true; overOverlay.hidden = true;
+    warmOverlay.hidden = true; calOverlay.hidden = true;
+  }
+  function startGame() {
+    mode = 'play';
+    currentRunId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    hooks.onRunStart();
+    resetRunStats(); resetWorld();
+    state = 'getready';
+    getReadyUntil = performance.now() + 1700;
+    graceUntil = 0;
+    hideOverlays();
+    hint.textContent = 'Get ready — hum your comfy note to hover 🎵';
+    hint.classList.add('show');
+    hintUntil = getReadyUntil + 2800;
+    if (audioCtx) audioCtx.resume();
+    updateMicUI();
+  }
+  function startWarmup() {
+    mode = 'warmup';
+    resetRunStats(); resetWorld();
+    state = 'warmup';
+    warmTime = 0; warmScroll = 0; warmIn = 0; warmTotal = 0;
+    hideOverlays();
+    hint.textContent = '🌊 Follow the wavy line with your pitch — no pipes, no bonking';
+    hint.classList.add('show');
+    hintUntil = performance.now() + 4200;
+    scoreEl.textContent = '0%';
+    if (audioCtx) audioCtx.resume();
+    updateMicUI();
+  }
+  function showMenu() {
+    state = 'ready'; mode = 'play';
+    resetRunStats(); resetWorld();
+    hideOverlays();
+    startOverlay.hidden = false;
+    hint.classList.remove('show');
+    updateCentreLines();
+    /* Refresh React's profile chip / best / splash name field after a run. */
+    hooks.onProfile({
+      slot: store.active, displayName: displayName(), difficulty: difficulty, best: best,
+      calibrated: centreSet,
+      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+    });
+    updateMicUI();
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function statCell(label, value) {
+    return '<div>' + label + '<b>' + value + '</b></div>';
+  }
+  function noteRangeText() {
+    return highFreq > 0 ? noteName(lowFreq) + ' – ' + noteName(highFreq) : '—';
+  }
+  function gameOver() {
+    state = 'over';
+    playTone(392, 0.65, 'sawtooth', 0.045, 0, 98);   // sad descending slide
+    var isBest = score > best;
+    if (isBest) { best = score; saveProfile(); }
+    bestChip.innerHTML = 'Best&nbsp;' + best;
+    finalScore.textContent = score;
+    finalBest.innerHTML = (isBest && score > 0)
+      ? '<span class="new-best">★ New best for ' + escapeHtml(displayName()) + '!</span>'
+      : escapeHtml(displayName()) + '’s best ' + best;
+    overStats.innerHTML =
+      statCell('🐦 Pipes cleared', pipesCleared) +
+      statCell('⭕ Rings', ringsGot) +
+      statCell('😬 Close! near-misses', nearMisses) +
+      statCell('♪ Note gates', gatesHit + ' / ' + gatesSeen) +
+      statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
+      statCell('🎤 Longest hum', longestHum.toFixed(1) + 's') +
+      statCell('🎼 Notes sung', noteRangeText()) +
+      statCell('🏆 Score', score);
+    overTip.textContent = micOn
+      ? 'Tip: louder hum = boost bonus, softer = slow-mo. If hovering feels off, recalibrate.'
+      : 'This game is flown by voice, so a microphone is needed to play.';
+    againBtn.hidden = !micOn;
+    againMicBtn.hidden = micOn;
+    againRecalBtn.hidden = !micOn;
+    updateCentreLines();
+    hint.classList.remove('show');
+    updateMicUI();
+    hooks.onGameOver({
+      runId: currentRunId, name: displayName(), difficulty: difficulty,
+      score: score, pipes: pipesCleared, rings: ringsGot,
+      nearMisses: nearMisses, gatesHit: gatesHit, gatesSeen: gatesSeen,
+      maxCombo: maxCombo, boostPipes: boostPipes, bonusPoints: bonusPoints
+    });
+    setTimeout(function () { if (state === 'over') overOverlay.hidden = false; }, 450);
+  }
+  function endWarmup() {
+    state = 'warmdone';
+    var pct = warmTotal > 0 ? Math.round(warmIn / warmTotal * 100) : 0;
+    $('warm-score').textContent = pct + '%';
+    $('warm-verdict').textContent = pct >= 75 ? 'beautifully on the line 🎵'
+      : pct >= 50 ? 'on the wavy line — lovely control'
+      : pct >= 25 ? 'finding the line — keep humming'
+      : 'the line wins this round — try again';
+    warmStats.innerHTML =
+      statCell('🌊 Time on the line', pct + '%') +
+      statCell('⏱ Warm-up length', Math.round(warmTime) + 's') +
+      statCell('🎤 Longest hum', longestHum.toFixed(1) + 's') +
+      statCell('🎼 Notes sung', noteRangeText());
+    hint.classList.remove('show');
+    warmOverlay.hidden = false;
+    playTone(523.25, 0.4, 'triangle', 0.07, 0);
+    playTone(659.25, 0.45, 'triangle', 0.07, 0.12);
+    playTone(783.99, 0.55, 'triangle', 0.07, 0.24);
+    updateMicUI();
+  }
+
+  function addScore(points, x, y, label, color) {
+    score += points;
+    scoreEl.textContent = score;
+    scoreEl.style.transform = 'translateX(-50%) scale(1.16)';
+    setTimeout(function () { scoreEl.style.transform = 'translateX(-50%)'; }, 130);
+    if (label) floaters.push({ x: x, y: y, text: label, color: color || '#fff', life: 1 });
+  }
+  function sparkle(x, y, color, n) {
+    if (reducedMotion) n = Math.min(n, 4);
+    for (var k = 0; k < n; k++) {
+      var ang = Math.random() * Math.PI * 2, sp = 40 + Math.random() * 130;
+      particles.push({
+        x: x, y: y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 30,
+        life: 1, decay: 1.4 + Math.random(), size: 2 + Math.random() * 3.5,
+        color: color, leaf: false
+      });
+    }
+  }
+  function updateComboChip() {
+    if (state === 'playing' && combo >= 2) {
+      comboChip.textContent = '🔥 ×' + comboMult() + ' combo · ' + combo + ' pipes';
+      comboChip.classList.add('show');
+    } else if (state === 'warmup') {
+      var left = Math.max(0, Math.ceil(WARM_LEN - warmTime));
+      comboChip.textContent = '🌊 Warm-up · ' + left + 's left';
+      comboChip.classList.add('show');
+    } else comboChip.classList.remove('show');
+  }
+  function updateTempoChip() {
+    tempoChip.classList.toggle('boost', tempoState === 'boost');
+    tempoChip.classList.toggle('slow', tempoState === 'slow');
+    tempoLabel.textContent = tempoState === 'boost' ? '🚀 BOOST'
+      : tempoState === 'slow' ? '🐌 Slow-mo'
+      : slowLocked ? '🎤 Comfy volume · slow-mo recharging'
+      : '🎤 Comfy volume';
+    slowFill.style.width = Math.round(slowMeter * 100) + '%';
+  }
+
+  /* Volume → tempo, with hysteresis so it never flickers. */
+  function updateTempo(dt, voiced) {
+    if (slowLocked && slowMeter > 0.3) slowLocked = false;
+    if (!voiced) tempoState = 'normal';
+    else if (tempoState === 'boost') { if (volumeRatio < 1.45) tempoState = 'normal'; }
+    else if (tempoState === 'slow') {
+      if (volumeRatio > 0.72 || slowMeter <= 0) tempoState = 'normal';
+    } else if (volumeRatio > 1.8) tempoState = 'boost';
+    else if (volumeRatio < 0.55 && !slowLocked && slowMeter > 0.02) tempoState = 'slow';
+
+    if (tempoState === 'slow') {
+      slowMeter -= dt / 6;                       // ~6 seconds of slow-mo
+      if (slowMeter <= 0) { slowMeter = 0; slowLocked = true; tempoState = 'normal'; }
+    } else {
+      slowMeter = Math.min(1, slowMeter + dt / 10);   // refills over ~10s
+    }
+    var target = tempoState === 'boost' ? 1.35 : tempoState === 'slow' ? 0.55 : 1;
+    tempoFactor += (target - tempoFactor) * Math.min(1, dt * 4);
+    updateTempoChip();
+  }
+
+  function trackVoiceStats(dt, st) {
+    if (st !== null) {
+      humTime += dt; silenceTime = 0;
+      if (humTime > longestHum) longestHum = humTime;
+      if (currentFreq > 0) {
+        if (highFreq === 0 || currentFreq > highFreq) highFreq = currentFreq;
+        if (lowFreq === 0 || currentFreq < lowFreq) lowFreq = currentFreq;
+      }
+    } else {
+      silenceTime += dt;
+      if (silenceTime > 0.35) humTime = 0;
+    }
+  }
+  function voiceTargetV(st) {
+    var mag = Math.abs(st);
+    return mag <= 0.5 ? 0 : -Math.sign(st) * Math.min(1, (mag - 0.5) / 2.5) * H * 0.38;
+  }
+  function flyBird(dt, now, st, gentle) {
+    if (st !== null) {
+      bird.vy += (voiceTargetV(st) - bird.vy) * Math.min(1, dt * 5);
+      graceUntil = 0;
+    } else if (now < graceUntil) {
+      bird.vy *= Math.pow(0.001, dt);
+      bird.y += Math.sin(now / 300) * 14 * dt;
+    } else {
+      bird.vy += (H * 0.22 - bird.vy) * Math.min(1, dt * 1.9);   // silence: gentle drift down
+    }
+    bird.y += bird.vy * dt;
+    bird.wing += dt * (st !== null ? 26 : (bird.vy < 0 ? 30 : 9));
+    var targetRot = clamp(bird.vy / 620, -0.45, 1.15);
+    bird.rot += (targetRot - bird.rot) * Math.min(1, dt * 10);
+    if (bird.y < bird.r + 2) { bird.y = bird.r + 2; bird.vy = Math.max(bird.vy, 0); }
+    if (gentle && bird.y > H - groundH - bird.r) {
+      bird.y = H - groundH - bird.r; bird.vy = Math.min(bird.vy, 0);
+    }
+  }
+  function updateTrail(dt, speed, voiced) {
+    trailTimer -= dt;
+    if ((state === 'playing' || state === 'warmup') && trailTimer <= 0) {
+      trailTimer = 0.09;
+      trail.push({ x: bird.x - 16, y: bird.y + 4, life: 1, voiced: voiced,
+                   note: trail.length % 2 ? '♫' : '♪' });
+      if (trail.length > 42) trail.shift();
+    }
+    for (var k = trail.length - 1; k >= 0; k--) {
+      trail[k].x -= speed * dt;
+      trail[k].life -= dt / 1.5;
+      if (trail[k].life <= 0 || trail[k].x < -30) trail.splice(k, 1);
+    }
+  }
+  function updateEffects(dt, speed) {
+    var k;
+    for (k = floaters.length - 1; k >= 0; k--) {
+      floaters[k].y -= 44 * dt;
+      floaters[k].x -= speed * 0.35 * dt;
+      floaters[k].life -= dt / 1.15;
+      if (floaters[k].life <= 0) floaters.splice(k, 1);
+    }
+    for (k = particles.length - 1; k >= 0; k--) {
+      var p = particles[k];
+      p.x += (p.vx - speed * 0.55) * dt;
+      p.y += p.vy * dt;
+      p.vy += (p.leaf ? 26 : 190) * dt;
+      p.life -= dt * p.decay;
+      if (p.life <= 0) particles.splice(k, 1);
+    }
+  }
+
+  /* ---------------- spawning: pipes, rings, gates, wind, distractions ---------------- */
+  function spawnPipe() {
+    spawnCount++;
+    var gap = pipeGap(), margin = 64, horizon = H - groundH;
+    var maxY = Math.max(10, horizon - margin * 2 - gap);
+    var gapY = margin + Math.random() * maxY;
+    var p = {
+      x: W + 60, w: 76, gap: gap, gapY: gapY, baseGapY: gapY,
+      passed: false, minClear: Infinity, ring: null, gate: null, moving: null
+    };
+    if (spawnCount >= 2 && Math.random() < 0.45) {
+      p.ring = { offset: 0.28 + Math.random() * 0.44, got: false };
+    }
+    if (spawnCount >= 5 && spawnCount - lastGateSpawn >= 3 && Math.random() < 0.34) {
+      var mag = pipesCleared >= 12 && Math.random() < 0.4 ? 3 : 2;
+      p.gate = { target: (Math.random() < 0.5 ? -mag : mag), judged: false };
+      lastGateSpawn = spawnCount;
+      p.ring = null;                       // one bonus target per gap
+    }
+    if (pipesCleared >= 8 && Math.random() < 0.42) {
+      p.moving = { amp: 24 + Math.random() * 18, phase: Math.random() * 6.28,
+                   speed: 0.9 + Math.random() * 0.5 };
+      p.baseGapY = clamp(gapY, margin + p.moving.amp, horizon - margin - gap - p.moving.amp);
+      p.gapY = p.baseGapY;
+    }
+    pipes.push(p);
+  }
+  function updateWind(dt) {
+    if (wind.phase === 'idle') {
+      if (pipesCleared >= 5 && elapsed >= wind.nextAt) {
+        wind.phase = 'warn'; wind.timer = 1;
+        wind.dir = Math.random() < 0.5 ? -1 : 1;    // -1 pushes up, +1 pushes down
+      }
+    } else if (wind.phase === 'warn') {
+      wind.timer -= dt;
+      if (wind.timer <= 0) { wind.phase = 'gust'; wind.timer = 3; }
+    } else if (wind.phase === 'gust') {
+      wind.timer -= dt;
+      bird.y += wind.dir * H * 0.105 * dt;           // gentle push
+      if (wind.timer <= 0) {
+        wind.phase = 'idle';
+        wind.nextAt = elapsed + 10 + Math.random() * 6;
+      }
+    }
+    if (wind.phase !== 'idle') {
+      var arrow = wind.dir < 0 ? '⬆' : '⬇';
+      windChip.textContent = wind.phase === 'warn'
+        ? '💨 Wind coming ' + arrow + ' — get ready'
+        : '💨 Wind ' + arrow;
+      windChip.classList.add('show');
+      if (!reducedMotion && Math.random() < 0.55) {
+        particles.push({
+          x: W + 14, y: Math.random() * (H - groundH),
+          vx: -90 - Math.random() * 90, vy: wind.dir * (36 + Math.random() * 46),
+          life: 1, decay: 0.32, size: 4 + Math.random() * 4,
+          color: '#65a30d', leaf: true
+        });
+      }
+    } else windChip.classList.remove('show');
+  }
+  function updateDistraction(dt, speed) {
+    if (!distraction) {
+      if (pipesCleared >= 2 && elapsed >= nextDistractionAt) {
+        var types = ['bird', 'plane', 'cloud'];
+        var type = types[Math.floor(Math.random() * types.length)];
+        var horizon = H - groundH;
+        distraction = {
+          type: type, x: W + 130, phase: Math.random() * 6.28,
+          y: type === 'cloud'
+            ? (Math.random() < 0.5 ? 58 + Math.random() * 70 : horizon - 70 - Math.random() * 40)
+            : 70 + Math.random() * 150,
+          vx: type === 'plane' ? 72 : type === 'cloud' ? speed * 1.55 + 55 : speed + 95,
+          s: 0.85 + Math.random() * 0.5
+        };
+      }
+      return;
+    }
+    distraction.x -= distraction.vx * dt;
+    distraction.phase += dt * 9;
+    if (distraction.x < -190) {
+      distraction = null;
+      nextDistractionAt = elapsed + 16 + Math.random() * 10;
+    }
+  }
+
+  /* ---------------- update ---------------- */
+  function update(dt, now) {
+    if (state === 'calibrating') { updateCalibration(dt, now); return; }
+    var speed = state === 'playing' ? pipeSpeed()
+      : state === 'warmup' ? 118
+      : state === 'getready' ? 55 : 26;
+
+    clouds.forEach(function (c) {
+      c.x -= (c.v + speed * 0.12) * dt / Math.max(W, 1);
+      if (c.x < -0.25) { c.x = 1.15; c.y = 0.06 + Math.random() * 0.34; }
+    });
+    hillsOffset = (hillsOffset + speed * 0.35 * dt) % 240;
+    groundOffset = (groundOffset + speed * dt) % 48;
+    updateEffects(dt, speed);
+
+    /* day → sunset → night by progress */
+    var dayTarget = state === 'warmup' ? clamp(warmTime / 60, 0, 0.75)
+      : clamp(pipesCleared / 14, 0, 1);
+    if (darkQuery.matches) dayTarget = Math.max(dayTarget, 0.55);
+    dayT += (dayTarget - dayT) * Math.min(1, dt * 0.45);
+
+    if (state === 'ready' || state === 'warmdone') {
+      bird.y = H * 0.46 + (reducedMotion ? 0 : Math.sin(now / 420) * 10);
+      bird.rot = Math.sin(now / 420 + 0.6) * 0.08;
+      bird.wing += dt * 14;
+      return;
+    }
+    if (state === 'getready') {
+      var gst = micOn ? pitchDeviation(now) : null;
+      if (micOn) updatePitchUI(gst);
+      flyBird(dt, now, gst, true);
+      updateTrail(dt, speed, gst !== null);
+      if (now >= getReadyUntil) {
+        state = 'playing';
+        graceUntil = now + 700;
+        hint.textContent = 'Hum your comfy note to hover 🎵';
+        hint.classList.add('show');
+        hintUntil = now + 3200;
+        updateMicUI();
+      }
+      return;
+    }
+    if (state === 'warmup') {
+      warmTime += dt;
+      warmScroll += speed * dt;
+      if (now > hintUntil) hint.classList.remove('show');
+      var wst = micOn ? pitchDeviation(now) : null;
+      if (micOn) updatePitchUI(wst);
+      trackVoiceStats(dt, wst);
+      flyBird(dt, now, wst, true);
+      updateTrail(dt, speed, wst !== null);
+      var targetY = warmTargetY(bird.x);
+      warmTotal += dt;
+      if (Math.abs(bird.y - targetY) <= 48) warmIn += dt;
+      scoreEl.textContent = (warmTotal > 0 ? Math.round(warmIn / warmTotal * 100) : 0) + '%';
+      updateComboChip();
+      if (warmTime >= WARM_LEN) endWarmup();
+      return;
+    }
+    if (state !== 'playing') {
+      if (bird.y < H - groundH - bird.r) {
+        bird.vy += 1900 * dt;
+        bird.y = Math.min(H - groundH - bird.r, bird.y + bird.vy * dt);
+        bird.rot = Math.min(1.35, bird.rot + dt * 5);
+      }
+      return;
+    }
+
+    /* playing */
+    elapsed += dt;
+    if (now > hintUntil) hint.classList.remove('show');
+    var st = micOn ? pitchDeviation(now) : null;
+    if (micOn) updatePitchUI(st);
+    trackVoiceStats(dt, st);
+    updateTempo(dt, st !== null);
+    speed = pipeSpeed();
+    flyBird(dt, now, st, false);
+    updateWind(dt);
+    updateDistraction(dt, speed);
+    updateTrail(dt, speed, st !== null);
+    updateComboChip();
+
+    if (bird.y >= H - groundH - bird.r) {
+      bird.y = H - groundH - bird.r;
+      gameOver();
+      return;
+    }
+
+    var d = diff();
+    var spacing = clamp(W * d.spacingFrac, d.spacingMin, d.spacingMax);
+    pipeTimer -= dt * tempoFactor;
+    if (pipeTimer <= 0) {
+      spawnPipe();
+      pipeTimer = spacing / Math.max(1, pipeSpeed() / tempoFactor);
+    }
+
+    var horizon = H - groundH;
+    for (var k = pipes.length - 1; k >= 0; k--) {
+      var p = pipes[k];
+      var prevCentre = p.x + p.w / 2;
+      p.x -= speed * dt;
+      if (p.moving) {
+        p.gapY = clamp(p.baseGapY + Math.sin(elapsed * p.moving.speed + p.moving.phase) * p.moving.amp,
+                       40, horizon - 40 - p.gap);
+      }
+      var centreX = p.x + p.w / 2;
+
+      /* golden ring */
+      if (p.ring && !p.ring.got) {
+        var ringY = p.gapY + p.gap * p.ring.offset;
+        var rdx = bird.x - centreX, rdy = bird.y - ringY;
+        if (rdx * rdx + rdy * rdy < 34 * 34) {
+          p.ring.got = true; ringsGot++;
+          var ringPts = 2 * comboMult(); bonusPoints += ringPts;
+          addScore(ringPts, centreX, ringY - 34, '⭕ +' + ringPts, '#ffd94d');
+          sparkle(centreX, ringY, '#ffd94d', 16);
+          playTone(1318.5, 0.3, 'sine', 0.06, 0);
+          playTone(1760, 0.38, 'sine', 0.05, 0.07);
+        }
+      }
+      /* note gate: judged as the bird crosses the gate line */
+      if (p.gate && !p.gate.judged && prevCentre > bird.x && centreX <= bird.x) {
+        p.gate.judged = true; gatesSeen++;
+        if (st !== null && Math.abs(st - p.gate.target) <= 0.75) {
+          gatesHit++;
+          var gatePts = 3 * comboMult(); bonusPoints += gatePts;
+          addScore(gatePts, bird.x + 30, bird.y - 40, '♪ Gate +' + gatePts, '#d8b4fe');
+          sparkle(bird.x + 18, bird.y, '#c084fc', 18);
+          playTone(659.25, 0.4, 'sine', 0.06, 0);
+          playTone(987.77, 0.5, 'sine', 0.055, 0.08);
+        } else {
+          floaters.push({ x: bird.x + 30, y: bird.y - 40, text: '♪ gate missed', color: 'rgba(255,255,255,.85)', life: 0.8 });
+        }
+      }
+      /* near-miss clearance while alongside the pipe */
+      var hr = bird.r * 0.7;
+      if (bird.x + hr > p.x && bird.x - hr < p.x + p.w) {
+        var clear = Math.min(bird.y - hr - p.gapY, p.gapY + p.gap - (bird.y + hr));
+        if (clear < p.minClear) p.minClear = clear;
+      }
+      /* cleared the pipe */
+      if (!p.passed && p.x + p.w < bird.x - bird.r) {
+        p.passed = true;
+        pipesCleared++; combo++;
+        if (combo > maxCombo) maxCombo = combo;
+        if (pipesCleared === 5 && wind.nextAt === Infinity) wind.nextAt = elapsed + 6;
+        if (pipesCleared === 2 && nextDistractionAt === Infinity) nextDistractionAt = elapsed + 7;
+        var milestone = combo % 5 === 0;
+        addScore(1, bird.x + 34, bird.y - 34, null);
+        playPipeNote(milestone);
+        if (milestone) {
+          floaters.push({ x: W / 2, y: H * 0.3, text: '🔥 ×' + comboMult() + ' combo!', color: '#ffd94d', life: 1.25 });
+          sparkle(bird.x, bird.y, '#ffb703', 20);
+        }
+        if (tempoState === 'boost') {
+          boostPipes++;
+          addScore(1, bird.x + 34, bird.y + 44, '🚀 Boost +1', '#fdba74');
+        }
+        if (p.minClear > -12 && p.minClear < 26) {
+          nearMisses++;
+          addScore(1, bird.x + 34, bird.y - 62, '😬 Close! +1', '#bae6fd');
+          playTone(1567.98, 0.18, 'sine', 0.045, 0);
+        }
+        updateComboChip();
+      }
+      if (p.x + p.w < -90) { pipes.splice(k, 1); continue; }
+      /* forgiving collision */
+      var cx = clamp(bird.x, p.x, p.x + p.w);
+      var hitTop = circleHits(bird.x, bird.y, hr, cx, Math.min(bird.y, p.gapY));
+      var hitBot = circleHits(bird.x, bird.y, hr, cx, Math.max(bird.y, p.gapY + p.gap));
+      var inX = bird.x + hr > p.x && bird.x - hr < p.x + p.w;
+      if (inX && (bird.y - hr < p.gapY || bird.y + hr > p.gapY + p.gap)) {
+        if (hitTop || hitBot || (bird.x > p.x && bird.x < p.x + p.w)) {
+          sparkle(bird.x, bird.y, '#ffffff', 14);
+          gameOver();
+          return;
+        }
+      }
+    }
+  }
+  function circleHits(x1, y1, r, x2, y2) {
+    var dx = x1 - x2, dy = y1 - y2;
+    return dx * dx + dy * dy < r * r;
+  }
+  function warmTargetY(x) {
+    var horizon = H - groundH;
+    var y = horizon * 0.5
+      + Math.sin((x + warmScroll) * 0.0075) * horizon * 0.17
+      + Math.sin((x + warmScroll) * 0.021 + 1.3) * horizon * 0.05;
+    return clamp(y, 70, horizon - 60);
+  }
+
+  /* ---------------- drawing ---------------- */
+  function hexRgb(hex) {
+    return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+  }
+  function mixHex(a, b, t, alpha) {
+    var ca = hexRgb(a), cb = hexRgb(b);
+    var r = Math.round(lerp(ca[0], cb[0], t));
+    var g = Math.round(lerp(ca[1], cb[1], t));
+    var bl = Math.round(lerp(ca[2], cb[2], t));
+    return alpha === undefined ? 'rgb(' + r + ',' + g + ',' + bl + ')'
+      : 'rgba(' + r + ',' + g + ',' + bl + ',' + alpha + ')';
+  }
+  var PALETTES = [
+    { skyTop: '#6ecdf0', skyBot: '#cdeffd', hill: '#8fd694', hill2: '#6cc47c',
+      ground: '#e8d189', groundTop: '#57b95e', stripe: '#a07828', stripeA: 0.18,
+      cloud: '#ffffff', cloudA: 0.92, pipe: '#3fbf5f', pipeDark: '#2a9c47', pipeEdge: '#1e7a36' },
+    { skyTop: '#7e6bb5', skyBot: '#ffb26b', hill: '#5f8f5a', hill2: '#4c7a52',
+      ground: '#d9b878', groundTop: '#4da35a', stripe: '#8a6420', stripeA: 0.2,
+      cloud: '#ffd6be', cloudA: 0.9, pipe: '#35a856', pipeDark: '#247a3e', pipeEdge: '#1a5f30' },
+    { skyTop: '#0d1830', skyBot: '#274a73', hill: '#1d3a2e', hill2: '#26503c',
+      ground: '#3d5a3a', groundTop: '#4c7a4a', stripe: '#ffffff', stripeA: 0.07,
+      cloud: '#d2e2ff', cloudA: 0.2, pipe: '#2e9e5b', pipeDark: '#1f7040', pipeEdge: '#155c33' }
+  ];
+  function palette() {
+    var t = clamp(dayT, 0, 1) * 2;
+    var a = PALETTES[Math.min(1, Math.floor(t))], b = PALETTES[Math.min(2, Math.floor(t) + 1)];
+    var f = t - Math.floor(t);
+    if (t >= 2) { a = b = PALETTES[2]; f = 0; }
+    var out = {};
+    ['skyTop', 'skyBot', 'hill', 'hill2', 'ground', 'groundTop', 'pipe', 'pipeDark', 'pipeEdge']
+      .forEach(function (k) { out[k] = mixHex(a[k], b[k], f); });
+    out.stripe = mixHex(a.stripe, b.stripe, f, lerp(a.stripeA, b.stripeA, f));
+    out.cloud = mixHex(a.cloud, b.cloud, f, lerp(a.cloudA, b.cloudA, f));
+    return out;
+  }
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawPipe(x, y, w, h, isTop, pal) {
+    if (h <= 0) return;
+    var lipH = 30, lipOver = 5;
+    ctx.fillStyle = pal.pipe;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    ctx.fillRect(x + 8, y, 12, h);
+    ctx.fillStyle = pal.pipeDark;
+    ctx.fillRect(x + w - 14, y, 14, h);
+    ctx.strokeStyle = pal.pipeEdge; ctx.lineWidth = 2.5;
+    ctx.strokeRect(x + 1, y - 4, w - 2, h + 8);
+    var lipY = isTop ? y + h - lipH : y;
+    ctx.fillStyle = pal.pipe;
+    roundRect(x - lipOver, lipY, w + lipOver * 2, lipH, 5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    ctx.fillRect(x - lipOver + 8, lipY + 3, 12, lipH - 6);
+    ctx.fillStyle = pal.pipeDark;
+    ctx.fillRect(x + w + lipOver - 14, lipY + 3, 14, lipH - 6);
+    ctx.strokeStyle = pal.pipeEdge;
+    roundRect(x - lipOver, lipY, w + lipOver * 2, lipH, 5); ctx.stroke();
+  }
+  function drawRingAndGate(p, now) {
+    var centreX = p.x + p.w / 2;
+    if (p.gate) {
+      var target = p.gate.target;
+      var col = target > 0 ? '#a855f7' : '#38bdf8';
+      var gy = p.gapY + 8, gh = p.gap - 16;
+      ctx.save();
+      ctx.globalAlpha = p.gate.judged ? 0.25 : 0.85;
+      ctx.fillStyle = target > 0 ? 'rgba(168,85,247,.16)' : 'rgba(56,189,248,.16)';
+      roundRect(centreX - 19, gy, 38, gh, 14); ctx.fill();
+      ctx.strokeStyle = col; ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -now / 40;
+      roundRect(centreX - 19, gy, 38, gh, 14); ctx.stroke();
+      ctx.setLineDash([]);
+      /* label pill */
+      var label = '♪ ' + (target > 0 ? '+' : '') + target;
+      ctx.font = '900 15px ui-rounded, system-ui, sans-serif';
+      var tw = ctx.measureText(label).width + 18;
+      ctx.fillStyle = col;
+      roundRect(centreX - tw / 2, gy + 6, tw, 26, 13); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, centreX, gy + 20);
+      ctx.restore();
+    }
+    if (p.ring && !p.ring.got) {
+      var ringY = p.gapY + p.gap * p.ring.offset;
+      var pulse = reducedMotion ? 0 : Math.sin(now / 260) * 2.5;
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.arc(centreX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(centreX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,217,77,.16)';
+      ctx.beginPath(); ctx.arc(centreX, ringY, 21 + pulse, 0, Math.PI * 2); ctx.fill();
+      if (!reducedMotion) {
+        ctx.fillStyle = '#fff7cc';
+        for (var s = 0; s < 3; s++) {
+          var ang = now / 420 + s * 2.1;
+          ctx.beginPath();
+          ctx.arc(centreX + Math.cos(ang) * (25 + pulse), ringY + Math.sin(ang) * (25 + pulse), 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+  }
+  function drawDistraction(now) {
+    if (!distraction) return;
+    var d = distraction;
+    ctx.save();
+    ctx.translate(d.x, d.y + Math.sin(d.phase * 0.55) * 5);
+    ctx.scale(d.s, d.s);
+    if (d.type === 'bird') {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.ellipse(0, 0, 17, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath(); ctx.ellipse(-3, 5, 9, 5.5, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.save();
+      ctx.translate(2, 0); ctx.rotate(Math.sin(d.phase) * 0.8);
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath(); ctx.ellipse(6, 2, 11, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath(); ctx.moveTo(-15, -2); ctx.lineTo(-25, 1); ctx.lineTo(-15, 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#173042';
+      ctx.beginPath(); ctx.arc(-8, -4, 2.8, 0, Math.PI * 2); ctx.fill();
+    } else if (d.type === 'plane') {
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath(); ctx.ellipse(0, 0, 30, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(23,48,66,.35)'; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath(); ctx.moveTo(24, -3); ctx.lineTo(38, -15); ctx.lineTo(38, 2); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(2, 7, 16, 4.5, 0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      for (var wnd = -16; wnd <= 14; wnd += 9) {
+        ctx.beginPath(); ctx.arc(wnd, -2, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      /* banner trailing behind (to the right, since it flies left) */
+      ctx.strokeStyle = 'rgba(23,48,66,.5)'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(36, 0); ctx.lineTo(58, 3); ctx.stroke();
+      ctx.fillStyle = '#fff7cc';
+      roundRect(58, -9, 76, 24, 5); ctx.fill();
+      ctx.strokeStyle = 'rgba(146,90,0,.5)'; ctx.stroke();
+      ctx.fillStyle = '#92400e';
+      ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('HUM! ♪', 96, 4);
+    }
+    ctx.restore();
+  }
+  function drawForegroundCloud() {
+    if (!distraction || distraction.type !== 'cloud') return;
+    var d = distraction;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = dayT > 0.7 ? '#c7d7f5' : '#ffffff';
+    [[0, 0, 62, 24], [-42, 8, 42, 18], [44, 8, 46, 19], [4, -16, 40, 21]].forEach(function (e) {
+      ctx.beginPath();
+      ctx.ellipse(d.x + e[0] * d.s, d.y + e[1] * d.s, e[2] * d.s, e[3] * d.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+  function drawTrail() {
+    if (trail.length < 2) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (var k = 1; k < trail.length; k++) {
+      var a = trail[k - 1], b = trail[k];
+      ctx.globalAlpha = Math.max(0, b.life) * 0.4;
+      ctx.strokeStyle = b.voiced ? '#ffd94d' : '#bae6fd';
+      ctx.lineWidth = 2 + b.life * 5;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.font = '700 15px ui-rounded, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (var n = 0; n < trail.length; n += 4) {
+      var t = trail[n];
+      if (!t.voiced) continue;
+      ctx.globalAlpha = Math.max(0, t.life) * 0.8;
+      ctx.fillStyle = dayT > 0.6 ? '#ffe45c' : '#0e7490';
+      ctx.fillText(t.note, t.x, t.y - 10 - (1 - t.life) * 16);
+    }
+    ctx.restore();
+  }
+  function drawBird(now) {
+    ctx.save();
+    ctx.translate(bird.x, bird.y);
+    ctx.rotate(bird.rot);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.moveTo(-14, 2); ctx.lineTo(-24, -5); ctx.lineTo(-22, 6); ctx.closePath(); ctx.fill();
+    var bodyGrad = ctx.createRadialGradient(-4, -8, 4, 0, 0, 22);
+    bodyGrad.addColorStop(0, '#ffe45c');
+    bodyGrad.addColorStop(1, '#ffb703');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath(); ctx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(146,90,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff3c4';
+    ctx.beginPath(); ctx.ellipse(4, 7, 10, 6.5, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.translate(-4, 1); ctx.rotate(Math.sin(bird.wing) * 0.75 - 0.15);
+    ctx.fillStyle = '#fb8500';
+    ctx.beginPath(); ctx.ellipse(-6, 2, 12, 7, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(146,64,0,.4)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = 'rgba(255,120,110,.55)';
+    ctx.beginPath(); ctx.ellipse(9, 4, 4.6, 3.4, 0, 0, Math.PI * 2); ctx.fill();
+    if (state === 'over') {
+      ctx.strokeStyle = '#173042'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(6, -9); ctx.lineTo(13, -2); ctx.moveTo(13, -9); ctx.lineTo(6, -2);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.ellipse(9, -5, 6.4, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#173042';
+      ctx.beginPath(); ctx.arc(11, -5, 3.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(12.2, -6.4, 1.2, 0, Math.PI * 2); ctx.fill();
+    }
+    var singing = micOn && currentFreq > 0 && (state === 'playing' || state === 'warmup');
+    var open = singing ? 3.6 + Math.sin(now / 70) * 1.1 : 0.8;
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(15, -2); ctx.lineTo(26, 0.5); ctx.lineTo(15, 2.4); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(15, 2.4); ctx.lineTo(24, 2.4 + open); ctx.lineTo(14, 5.6); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#fb8500'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-3, -13); ctx.quadraticCurveTo(-5, -21, -10, -22);
+    ctx.moveTo(2, -14); ctx.quadraticCurveTo(2, -22, -2, -25);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw(now) {
+    var pal = palette();
+    var horizon = H - groundH;
+    var sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, pal.skyTop);
+    sky.addColorStop(1, pal.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    /* stars + moon fade in; sun lowers and sets */
+    var nightA = clamp((dayT - 0.55) / 0.45, 0, 1);
+    if (nightA > 0) {
+      stars.forEach(function (s) {
+        ctx.globalAlpha = nightA * (0.45 + 0.4 * Math.sin(now / 700 + s.tw));
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = nightA;
+      var moonY = lerp(horizon - 60, 92, nightA);
+      ctx.fillStyle = '#f5f0d8';
+      ctx.beginPath(); ctx.arc(W - 76, moonY, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.skyTop;
+      ctx.beginPath(); ctx.arc(W - 64, moonY - 8, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    var sunA = clamp(1 - dayT * 1.25, 0, 1);
+    if (sunA > 0) {
+      var sunY = 92 + dayT * Math.max(60, horizon - 190);
+      ctx.globalAlpha = sunA;
+      ctx.fillStyle = mixHex('#ffd640', '#ff8a5c', clamp(dayT * 2, 0, 1), 0.35);
+      ctx.beginPath(); ctx.arc(W - 76, sunY, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = mixHex('#ffd94d', '#ff7b47', clamp(dayT * 2, 0, 1));
+      ctx.beginPath(); ctx.arc(W - 76, sunY, 30, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.fillStyle = pal.cloud;
+    clouds.forEach(function (c) {
+      var cx = c.x * W, cy = c.y * H, s = c.s;
+      [[cx, cy, 42, 17], [cx - 28 * s, cy + 5 * s, 28, 13],
+       [cx + 30 * s, cy + 5 * s, 30, 14], [cx + 2 * s, cy - 11 * s, 27, 15]
+      ].forEach(function (e) {
+        ctx.beginPath();
+        ctx.ellipse(e[0], e[1], e[2] * s, e[3] * s, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    });
+
+    [[pal.hill, 0.55, 320, 74], [pal.hill2, 1, 260, 48]].forEach(function (layer) {
+      ctx.fillStyle = layer[0];
+      var off = (hillsOffset * layer[1]) % layer[2];
+      for (var x = -layer[2]; x < W + layer[2]; x += layer[2]) {
+        ctx.beginPath();
+        ctx.ellipse(x - off + layer[2] / 2, horizon + 4, layer[2] / 2, layer[3], 0, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.fillRect(0, horizon - 2, W, 4);
+    });
+
+    drawDistraction(now);
+
+    if (state === 'warmup' || state === 'warmdone') {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.setLineDash([2, 14]);
+      ctx.beginPath();
+      for (var wx = 0; wx <= W; wx += 8) {
+        var wy = warmTargetY(wx);
+        if (wx === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      var ty = warmTargetY(bird.x);
+      var inBand = Math.abs(bird.y - ty) <= 48;
+      ctx.strokeStyle = inBand ? '#2fbf71' : 'rgba(255,255,255,.85)';
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(bird.x, ty, 30, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = inBand ? '#2fbf71' : 'rgba(255,255,255,.85)';
+      ctx.font = '900 16px ui-rounded, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('♪', bird.x, ty + 6);
+      ctx.restore();
+    }
+
+    pipes.forEach(function (p) {
+      drawPipe(p.x, -6, p.w, p.gapY + 6, true, pal);
+      drawPipe(p.x, p.gapY + p.gap, p.w, horizon - (p.gapY + p.gap) + 6, false, pal);
+      drawRingAndGate(p, now);
+    });
+
+    ctx.fillStyle = pal.ground;
+    ctx.fillRect(0, horizon, W, groundH);
+    ctx.fillStyle = pal.stripe;
+    for (var gx = -48; gx < W + 48; gx += 48) {
+      ctx.save();
+      ctx.translate(gx - groundOffset, horizon);
+      ctx.transform(1, 0, -0.5, 1, 0, 0);
+      ctx.fillRect(0, 14, 22, groundH);
+      ctx.restore();
+    }
+    ctx.fillStyle = pal.groundTop;
+    ctx.fillRect(0, horizon, W, 14);
+    ctx.fillStyle = 'rgba(255,255,255,.28)';
+    ctx.fillRect(0, horizon, W, 4);
+
+    drawTrail();
+    drawBird(now);
+    drawForegroundCloud();
+
+    /* particles (sparkles + wind leaves) */
+    particles.forEach(function (p) {
+      ctx.save();
+      ctx.globalAlpha = clamp(p.life, 0, 1);
+      ctx.fillStyle = p.color;
+      if (p.leaf) {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.x / 40);
+        ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.45, 0.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    /* boost speed lines / slow-mo edge tint */
+    if (state === 'playing' && tempoState === 'boost' && !reducedMotion) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (var li = 0; li < 9; li++) {
+        var ly = ((li * 173) % Math.max(1, horizon - 40)) + 24;
+        var lx = W - ((now * 0.9 + li * 211) % (W + 220)) + 110;
+        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 64, ly); ctx.stroke();
+      }
+      ctx.restore();
+    }
+    if (state === 'playing' && tempoState === 'slow') {
+      var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.34, W / 2, H / 2, Math.max(W, H) * 0.72);
+      vg.addColorStop(0, 'rgba(37,99,235,0)');
+      vg.addColorStop(1, 'rgba(37,99,235,.38)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    /* floating score text */
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    floaters.forEach(function (f) {
+      ctx.globalAlpha = clamp(f.life, 0, 1);
+      ctx.font = '900 23px ui-rounded, system-ui, sans-serif';
+      ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(23,48,66,.55)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    });
+    ctx.restore();
+  }
+
+  /* ---------------- main loop ---------------- */
+  var lastT = performance.now();
+  function frame(now) {
+    var dt = Math.min(0.033, (now - lastT) / 1000);
+    lastT = now;
+    update(dt, now);
+    draw(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- controls ---------------- */
+  function pressGroup(id, attr, fn) {
+    $(id).addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn || !btn.dataset[attr]) return;
+      fn(btn.dataset[attr]);
+    });
+  }
+  pressGroup('profiles', 'profile', function (name) {
+    if (name !== store.active) { saveProfile(); loadProfile(name); }
+  });
+  /* Difficulty pickers live in both Profile and Settings; keep every
+     [data-diff] button in sync and save per profile as before. */
+  document.querySelectorAll('[data-diff]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      difficulty = btn.dataset.diff;
+      document.querySelectorAll('[data-diff]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.diff === difficulty ? 'true' : 'false');
+      });
+      saveProfile();
+      hooks.onDifficulty(difficulty);
+    });
+  });
+  document.querySelectorAll('.sensitivity').forEach(function (group) {
+    group.addEventListener('click', function (e) {
+      var btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.classList.contains('mute-toggle')) { toggleMute(); return; }
+      if (!btn.dataset.sens) return;
+      sensitivity = btn.dataset.sens;
+      document.querySelectorAll('[data-sens]').forEach(function (b) {
+        b.setAttribute('aria-pressed', b.dataset.sens === sensitivity ? 'true' : 'false');
+      });
+      saveProfile();
+    });
+  });
+  function toggleMute() {
+    muted = !muted;
+    saveProfile();
+    updateMuteUI();
+    if (!muted && audioCtx) { audioCtx.resume(); playTone(783.99, 0.25, 'triangle', 0.06, 0); }
+  }
+  muteBtn.addEventListener('click', toggleMute);
+  document.querySelectorAll('.mute-toggle').forEach(function (b) {
+    b.addEventListener('click', toggleMute);
+  });
+
+  function micThenStart(which) {
+    enableMic({ kind: 'start', arg: which }).then(function (ok) {
+      if (!ok) return;
+      if (!centreSet) startCalibration(which);
+      else if (which === 'warmup') startWarmup();
+      else startGame();
+    });
+  }
+  startMicBtn.addEventListener('click', function () { micThenStart('play'); });
+  $('settings-warmup').addEventListener('click', function () { micThenStart('warmup'); });
+  againBtn.addEventListener('click', startGame);
+  againMicBtn.addEventListener('click', function () { micThenStart('play'); });
+  $('over-warm').addEventListener('click', function () { micThenStart('warmup'); });
+  $('over-menu').addEventListener('click', showMenu);
+  $('warm-again').addEventListener('click', function () { micThenStart('warmup'); });
+  $('warm-play').addEventListener('click', function () { micThenStart('play'); });
+  $('warm-menu').addEventListener('click', showMenu);
+  warmEndBtn.addEventListener('click', function () { if (state === 'warmup') endWarmup(); });
+  micBtn.addEventListener('click', function () {
+    if (micOn) { disableMic(); return; }
+    micThenStart(mode);
+  });
+  recalBtn.addEventListener('click', function () {
+    if (state === 'playing' && micOn) startCalibration('resume');
+  });
+  againRecalBtn.addEventListener('click', function () {
+    if (micOn) startCalibration('over');
+  });
+  startRecalBtn.addEventListener('click', function () {
+    if (micOn) startCalibration('ready');
+    else enableMic({ kind: 'calibrate', arg: 'ready' })
+      .then(function (ok) { if (ok) startCalibration('ready'); });
+  });
+  /* Splash calibration card buttons are React-rendered conditionally
+     (Calibrate vs Recalibrate), so listen by delegation. Calibrating
+     from the splash returns to the splash — Play is then highlighted,
+     never auto-started. */
+  startOverlay.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn || (btn.id !== 'splash-calibrate' && btn.id !== 'splash-recal')) return;
+    if (micOn) startCalibration('ready');
+    else enableMic({ kind: 'calibrate', arg: 'ready' })
+      .then(function (ok) { if (ok) startCalibration('ready'); });
+  });
+  /* Try again in the calibration card re-runs the tap that failed —
+     calibrate, Play or warm-up — once permission is sorted. */
+  micRetryBtn.addEventListener('click', function () {
+    if (micBusy) return;
+    var intent = micRetryIntent;
+    enableMic(intent).then(function (ok) {
+      if (!ok) return;
+      if (intent.kind === 'calibrate') startCalibration(intent.arg || 'ready');
+      else if (!centreSet) startCalibration(intent.arg);
+      else if (intent.arg === 'warmup') startWarmup();
+      else startGame();
+    });
+  });
+  var splashMuteBtn = $('splash-mute');
+  if (splashMuteBtn) splashMuteBtn.addEventListener('click', toggleMute);
+  calSkipBtn.addEventListener('click', function () { finishCalibration(true); });
+  calCancelBtn.addEventListener('click', cancelCalibration);
+
+  /* Voice is the only flight control: touches and keys never flap. */
+  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
+  });
+  document.addEventListener('visibilitychange', function () {
+    lastT = performance.now();
+    if (!document.hidden && audioCtx && micOn) audioCtx.resume();
+  });
+  window.addEventListener('resize', resize);
+
+  /* ---------------- init ---------------- */
+  document.querySelectorAll('[data-sens]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.sens === sensitivity ? 'true' : 'false');
+  });
+  resize();
+  loadProfile(store.active);
+  resetRunStats();
+  resetWorld();
+  updateMicUI();
+  updateCentreLines();
+  requestAnimationFrame(frame);
+
+  return {
+    setDisplayName: function (name) {
+      var clean = String(name || '').trim().slice(0, 16);
+      store.profiles[store.active].displayName = clean || store.active;
+      persist();
+      document.querySelectorAll('#profiles button').forEach(function (b) {
+        var slot = store.profiles[b.dataset.profile];
+        b.textContent = (slot && slot.displayName) || b.dataset.profile;
+      });
+      updateCentreLines();
+    }
+  };
+}
+
+
+/* ---------------- start the game ---------------- */
+gameHandle = initGame({
+  onProfile: function (info) {
+    slot = info.slot;
+    displayName = info.displayName;
+    setNameInputs(info.displayName);
+    setNameError(null);
+    showSplashName = info.displayName.trim() === info.slot;
+    profileDiff = info.difficulty;
+    boardDiff = info.difficulty;
+    bestScore = info.best;
+    calibrated = info.calibrated;
+    centreLabel = info.centreLabel;
+    renderProfileChip();
+    renderCalCard();
+    renderSplashName();
+    renderBoards();
+    fetchBoard(info.difficulty, 'allTime');
+  },
+  onCalibration: function (info) {
+    calibrated = info.calibrated;
+    centreLabel = info.centreLabel;
+    renderCalCard();
+  },
+  onCalibrated: function () {
+    var play = $('start-mic');
+    play.classList.add('play-pulse');
+    if (pulseTimer) clearTimeout(pulseTimer);
+    pulseTimer = setTimeout(function () { play.classList.remove('play-pulse'); }, 6000);
+  },
+  onDifficulty: function (d) {
+    profileDiff = d;
+    boardDiff = d;
+    renderProfileChip();
+    renderBoards();
+    fetchBoard(d, 'allTime');
+  },
+  onRunStart: function () { renderSubmit({ kind: 'idle' }); },
+  onGameOver: function (run) { submitRun(run); }
+});
+
+    </script>
+  </body>
+</html>
