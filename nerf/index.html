@@ -275,6 +275,19 @@
     .banner .btns{margin-top:14px}.banner .btns button{font-size:17px;padding:10px 18px}
     .guard-progress{margin-top:10px}
   }
+  /* Phone finish: kicker + winner + results + buttons + progress must all
+     fit inside the play rectangle without scrolling. */
+  @media(max-width:560px){
+    .banner{padding:12px}
+    .banner-kicker{font-size:16px;padding:3px 16px;margin-bottom:6px}
+    .banner.finished .big{font-size:34px}
+    .banner.finished .sub{font-size:17px;margin-top:4px}
+    .banner .scores{margin-top:10px;gap:6px}
+    .banner .srow{padding:6px 14px;font-size:19px}.banner .srow .sc{font-size:26px}
+    .banner .btns{margin-top:12px;gap:8px}
+    .banner .btns button{font-size:16px;padding:10px 12px;flex:1 1 42%}
+    .guard-progress{margin-top:10px}.guard-label{font-size:13px}
+  }
   #confettiCanvas{position:absolute;inset:0;z-index:10;pointer-events:none;display:none}
   /* ---------- Punchy hit feedback (WAIT only; READY stays frozen) ---------- */
   .target-ghost{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
