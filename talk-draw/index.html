@@ -247,6 +247,73 @@
   #homeHint{margin:10px 2px 0;font-weight:700;font-size:13px;color:#5a7694;
     line-height:1.4;text-align:center}
   #versionStamp{margin:12px 2px 0;font-weight:700;font-size:12px;color:#93a9c0;text-align:center}
+  #setupAgain{width:100%;margin-top:14px;height:56px;border-radius:20px;border:0;cursor:pointer;
+    background:linear-gradient(#37d67a,#0da34e);color:#fff;font:inherit;font-weight:900;font-size:19px;
+    box-shadow:0 5px 0 #087a38}
+  #setupAgain:active{transform:translateY(3px);box-shadow:none}
+  /* stepped grown-up setup — one whole page, one job at a time */
+  #setupOverlay{position:fixed;inset:0;z-index:50;overflow:auto;
+    background:linear-gradient(#8fd8ff,#dff6ff 58%,#b8ecb0 58.2%,#7ed37e);
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(max(env(safe-area-inset-top,0px),0px) + 16px) 14px
+      calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px)}
+  #setupOverlay[hidden]{display:none}
+  .setupCard{width:100%;max-width:560px;margin:auto;background:rgba(255,255,255,.97);
+    border:5px solid #fff;border-radius:30px;padding:18px 22px 16px;text-align:center;
+    box-shadow:0 16px 44px rgba(10,50,90,.4)}
+  .setupPip{width:92px;height:92px;margin:0 auto}
+  .setupPip svg{width:100%;height:100%;display:block}
+  .setupStep{display:inline-block;margin:6px 0 4px;background:#e7f5ff;color:#14507e;
+    border-radius:999px;padding:5px 14px;font-weight:900;font-size:13.5px}
+  .setupCard h2{margin:6px 0 8px;font-size:clamp(29px,7vw,38px);line-height:1.12;color:#17324f}
+  .setupCard h2:focus{outline:none}
+  .setupLead{margin:0 auto;max-width:46ch;font-weight:700;font-size:17px;line-height:1.45;color:#33536e}
+  #setupBars{display:none;gap:5px;justify-content:center;align-items:flex-end;height:26px;margin-top:14px}
+  #setupBars.on{display:flex}
+  #setupBars span{width:9px;border-radius:5px;background:#e01e3c;height:8px;
+    animation:bar .55s ease-in-out infinite alternate}
+  #setupBars span:nth-child(2){animation-delay:.12s}#setupBars span:nth-child(3){animation-delay:.24s}
+  #setupBars span:nth-child(4){animation-delay:.36s}#setupBars span:nth-child(5){animation-delay:.48s}
+  #setupStatus{display:none;margin:14px 0 0;border-radius:18px;padding:12px 14px;
+    font-weight:800;font-size:15.5px;line-height:1.4;text-align:left}
+  #setupStatus.on{display:block}
+  #setupStatus.ok{background:#e6fcf5;border:3px solid #0da34e;color:#087a38}
+  #setupStatus.warn{background:#fff9db;border:3px solid #f08c00;color:#7a4a00}
+  #setupStatus.error{background:#fff5f5;border:3px solid #e01e3c;color:#8f1d1d}
+  .setupPrimary{width:100%;min-height:68px;margin-top:16px;border-radius:24px;border:5px solid #fff;
+    cursor:pointer;color:#fff;background:linear-gradient(#37d67a,#0da34e);font:inherit;
+    font-weight:900;font-size:23px;line-height:1.15;box-shadow:0 6px 0 #087a38;padding:10px 14px}
+  .setupPrimary.listening{background:linear-gradient(#ff5d73,#e01e3c);box-shadow:0 6px 0 #9c1030;
+    animation:pulse .8s ease-in-out infinite}
+  .setupPrimary:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .setupStart{min-height:76px;font-size:28px}
+  .setupSecondary{margin-top:10px;border:0;background:none;cursor:pointer;font:inherit;
+    font-weight:900;font-size:16px;color:#1971c2;padding:10px 14px;min-height:48px;
+    text-decoration:underline;text-underline-offset:3px}
+  .setupDots{display:flex;gap:8px;justify-content:center;margin-top:8px}
+  .setupDots span{width:11px;height:11px;border-radius:50%;background:#c3d9ec}
+  .setupDots span.on{background:#0da34e;transform:scale(1.25)}
+  .kidSteps{display:grid;gap:10px;margin-top:14px;text-align:left}
+  .kidStep{display:flex;align-items:center;gap:13px;border-radius:22px;padding:12px 14px;
+    border:3px solid #fff;box-shadow:0 4px 0 rgba(10,50,90,.14)}
+  .kidStep:nth-child(1){background:#e6fcf5}.kidStep:nth-child(2){background:#fff3bf}
+  .kidStep:nth-child(3){background:#e7f5ff}
+  .kidNum{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#0da34e;color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
+  .kidStep:nth-child(2) .kidNum{background:#f08c00}.kidStep:nth-child(3) .kidNum{background:#1971c2}
+  .kidText{flex:1;min-width:0;font-weight:800;font-size:16.5px;line-height:1.32;color:#17324f}
+  .kidText small{display:block;font-weight:700;color:#5a7694;font-size:13.5px;margin-top:1px}
+  .kidTalk{flex:0 0 auto;background:linear-gradient(#37d67a,#0da34e);color:#fff;border:3px solid #fff;
+    border-radius:16px;padding:10px 13px;font-weight:900;font-size:19px;box-shadow:0 4px 0 #087a38}
+  .kidPic{flex:0 0 auto;width:62px;height:62px}
+  .kidPic svg{width:100%;height:100%;display:block}
+  .kidCards{flex:0 0 auto;display:flex;gap:6px}
+  .kidCards span{width:40px;height:46px;background:#fff;border-radius:13px;border:3px solid #fff;
+    box-shadow:0 3px 0 rgba(10,50,90,.2);padding:3px}
+  .kidCards svg{width:100%;height:100%;display:block}
+  .setupCard.step2 .setupPip{width:60px;height:60px}
+  .setupCard.step2 .kidStep{padding:9px 12px}
+  .setupCard.step2 .kidPic{width:54px;height:54px}
   @media (max-width:560px){
     #sunmoon{width:38px;height:38px}.cloud{width:56px}
     #bubble{max-width:56%}
@@ -255,7 +322,8 @@
     .picbtn{height:78px}.picbtn .pic{width:42px;height:42px}
   }
   @media (prefers-reduced-motion:reduce){
-    #talk.listening,#bars span,#choices.nudge .bigchoice,.cloud,.star,.drop,.flake,
+    #talk.listening,#bars span,#setupBars span,.setupPrimary.listening,
+    #choices.nudge .bigchoice,.cloud,.star,.drop,.flake,
     .leaf,.zzz,.splat,.thing.pop .glyph,.thing.pop:after,.thing.dancing .glyph,
     .thing.jumping .glyph,.thing.spinning .glyph,.thing.wiggling .glyph,
     .thing.flying .glyph,.thing.sleeping .glyph{animation:none}
@@ -375,11 +443,55 @@
              placeholder="Type what to draw…" aria-label="Type what to draw">
       <button id="go" type="button">GO!</button>
     </div>
+    <button id="setupAgain" type="button">Microphone setup &amp; how to play</button>
     <button id="shareBtn" type="button">Share Talk &amp; Draw</button>
     <p id="shareStatus" aria-live="polite"><a href="https://jameshgj.github.io/JJHQ-games/talk-draw/">jameshgj.github.io/JJHQ-games/talk-draw/</a></p>
     <p id="homeHint">Tip: add Talk &amp; Draw to your home screen from your browser’s Share / ⋯ menu — it opens like an app and keeps working offline after the first visit.</p>
     <p id="diag"></p>
     <p id="versionStamp">Talk &amp; Draw · Updated Dec 22, 2026</p>
+  </div>
+</div>
+
+<div id="setupOverlay" hidden>
+  <div class="setupCard" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="setupPip" id="setupPip" aria-hidden="true"></div>
+    <p class="setupStep" id="setupStepLabel">For grown-ups · Step 1 of 2</p>
+
+    <section id="setupStep1">
+      <h2 id="setupTitle" tabindex="-1">First, allow the microphone</h2>
+      <p class="setupLead">Pip only listens when your child taps <b>TALK</b>.
+        Tap below, choose <b>Allow</b> if your browser asks, then say
+        <b>“Add a dragon!”</b> so we can check it works.</p>
+      <div id="setupBars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <p id="setupStatus" role="status" aria-live="polite"></p>
+      <button class="setupPrimary" id="setupTest" type="button">Allow microphone &amp; test</button>
+      <button class="setupSecondary" id="setupSkipMic" type="button">Continue without talking</button>
+    </section>
+
+    <section id="setupStep2" hidden>
+      <h2 id="setupTitle2" tabindex="-1">How kids play</h2>
+      <div class="kidSteps">
+        <div class="kidStep">
+          <span class="kidNum">1</span>
+          <span class="kidText">Tap the big green button<small>It listens for a few seconds.</small></span>
+          <span class="kidTalk" aria-hidden="true">TALK</span>
+        </div>
+        <div class="kidStep">
+          <span class="kidNum">2</span>
+          <span class="kidText">Say a thing to draw<small>“Add a Welsh dragon!” · “Make it rain!” · “Everyone dance!”</small></span>
+          <span class="kidPic" id="setupDragonPic" aria-hidden="true"></span>
+        </div>
+        <div class="kidStep">
+          <span class="kidNum">3</span>
+          <span class="kidText">Or tap the picture cards<small>Add something, change the scene, or try a silly surprise.</small></span>
+          <span class="kidCards" id="setupCardPics" aria-hidden="true"></span>
+        </div>
+      </div>
+      <button class="setupPrimary setupStart" id="setupStart" type="button">Start drawing!</button>
+      <button class="setupSecondary" id="setupBack" type="button">← Back to microphone</button>
+    </section>
+
+    <div class="setupDots" aria-hidden="true"><span id="setupDot1" class="on"></span><span id="setupDot2"></span></div>
   </div>
 </div>
 
@@ -2122,9 +2234,231 @@ items.forEach(function(it){it.fresh=false});
 lastItem=null;
 render();updateTalkPrompt();updateDiag();
 say("Hi! I am Pip.",null,false);
+/* ============ stepped grown-up setup ============
+   First visit: one whole page at a time — Step 1 allow + test the
+   microphone (with an honest error if it cannot work here), Step 2
+   how kids play, then one big Start drawing. Returning visits go
+   straight to the scene; the Grown-ups gear re-enters setup any
+   time without touching the drawing. */
+var SETUP_KEY="talk-draw-setup-v1";
+var setupEl=document.getElementById("setupOverlay"),
+ setupTestBtn=document.getElementById("setupTest"),
+ setupSkipBtn=document.getElementById("setupSkipMic"),
+ setupStatusEl=document.getElementById("setupStatus"),
+ setupBarsEl=document.getElementById("setupBars");
+var setupState="idle",setupRecog=null,setupSeq=0,setupTimer=null,
+ setupHeard="",setupStarted=false,setupSettled=true;
+function setupIsDone(){
+ try{return window.localStorage.getItem(SETUP_KEY)==="done"}catch(e){return false}
+}
+function markSetupDone(){
+ try{window.localStorage.setItem(SETUP_KEY,"done")}catch(e){}
+}
+function setSetupStatus(kind,msg){
+ setupStatusEl.className="on "+kind;
+ setupStatusEl.textContent=msg;
+}
+function clearSetupStatus(){setupStatusEl.className="";setupStatusEl.textContent=""}
+function showSetupStep(n){
+ document.getElementById("setupStep1").hidden=n!==1;
+ document.getElementById("setupStep2").hidden=n!==2;
+ document.getElementById("setupStepLabel").textContent=
+  "For grown-ups · Step "+n+" of 2";
+ document.getElementById("setupDot1").className=n===1?"on":"";
+ document.getElementById("setupDot2").className=n===2?"on":"";
+ var card=setupEl.querySelector(".setupCard");
+ card.setAttribute("aria-labelledby",n===1?"setupTitle":"setupTitle2");
+ card.classList.toggle("step2",n===2);
+ var h=document.getElementById(n===1?"setupTitle":"setupTitle2");
+ if(h)h.focus();
+}
+function stopSetupTest(){
+ setupSeq++;setupSettled=true;clearTimeout(setupTimer);
+ setupBarsEl.className="";
+ setupTestBtn.classList.remove("listening");
+ if(setupRecog){try{setupRecog.abort()}catch(e){}setupRecog=null}
+ if(setupState==="listening")setupState="idle";
+}
+function openSetup(step){
+ /* never run setup over a live listening session */
+ if(listening||thinking){
+  sessionSeq++;processed=true;
+  try{if(recog)recog.abort()}catch(e){}
+  idleTalk();
+ }
+ setupEl.hidden=false;
+ if(!SR||window.isSecureContext===false){
+  setupState="unsupported";
+  setSetupStatus("warn","Talking does not work in this browser or app — "+
+   "it has no speech recognition. The picture cards work everywhere, "+
+   "or open Talk & Draw in Safari or Chrome to talk.");
+  setupTestBtn.textContent="Next: how kids play →";
+  setupSkipBtn.style.display="none";
+ }else if(setupState==="idle"&&
+   document.getElementById("inapp").className==="on"){
+  setSetupStatus("warn","You are inside another app, which often blocks "+
+   "the microphone. If the test fails, open Talk & Draw in your browser.");
+ }
+ showSetupStep(step||1);
+}
+function closeSetup(markDone){
+ stopSetupTest();
+ setupEl.hidden=true;
+ if(markDone)markSetupDone();
+}
+function setupTestOk(heard){
+ if(setupSettled)return;setupSettled=true;
+ clearTimeout(setupTimer);setupBarsEl.className="";
+ setupTestBtn.classList.remove("listening");
+ setupState="ok";
+ voiceSupported=true;
+ diag.state="ready";diag.lastError="none";diag.lastTranscript=heard;
+ updateDiag();idleTalk();
+ setSetupStatus("ok","✓ It works! I heard “"+heard+"”. The microphone is ready.");
+ setupTestBtn.textContent="Next: how kids play →";
+ setupSkipBtn.style.display="none";
+ playSound("fanfare");
+}
+function setupTestFail(kind){
+ if(setupSettled)return;setupSettled=true;
+ clearTimeout(setupTimer);setupBarsEl.className="";
+ setupTestBtn.classList.remove("listening");
+ setupState="error";
+ diag.state="error";diag.lastError="setup test: "+kind;updateDiag();
+ var msg={
+  "not-allowed":"The microphone is blocked — that is the browser's "+
+   "permission, not Pip. Allow the microphone for this site in your "+
+   "browser or app settings, then try again. Or continue below and "+
+   "play by tapping the picture cards.",
+  "service-not-allowed":"The speech service refused to listen. Open "+
+   "Talk & Draw in Safari or Chrome to talk, or continue below and "+
+   "play by tapping the picture cards.",
+  "audio-capture":"I cannot find a microphone on this device. Check "+
+   "nothing else is using it, then try again — or continue below and "+
+   "play by tapping the picture cards.",
+  "network":"My ears need the internet in this browser, and the "+
+   "connection failed. Check the connection and try again, or "+
+   "continue below and play by tapping the picture cards.",
+  "no-speech":"The microphone seems allowed, but I did not hear any "+
+   "words. Try again, closer and nice and loud: “Add a dragon!”",
+  "timeout":setupStarted?
+   "The microphone seems allowed, but I did not hear any words. "+
+   "Try again, closer and nice and loud: “Add a dragon!”":
+   "The browser never answered — the permission prompt may be hidden, "+
+   "or this app blocks the microphone. Open Talk & Draw in Safari or "+
+   "Chrome, or continue below and play by tapping the picture cards.",
+  "aborted":"Listening stopped before I heard you. Tap below to try again."
+ }[kind]||"My ears went wobbly (error: "+kind+"). Tap below to try "+
+   "again, or continue and play by tapping the picture cards.";
+ setSetupStatus(kind==="no-speech"||kind==="aborted"?"warn":"error",msg);
+ setupTestBtn.textContent="Try microphone again";
+ setupSkipBtn.style.display="";
+ if(kind==="not-allowed"||kind==="service-not-allowed"){
+  voiceSupported=false;
+  setTalk("tapmode","TAP TO DRAW!","Tap a big picture below!");
+ }
+}
+function startSetupTest(){
+ if("speechSynthesis" in window){try{speechSynthesis.cancel()}catch(e){}}
+ clearSetupStatus();
+ setupHeard="";setupStarted=false;setupSettled=false;
+ setupState="listening";
+ var mySeq=++setupSeq,r;
+ try{r=new SR()}catch(e){
+  setupTestFail("service-not-allowed");return;
+ }
+ setupRecog=r;
+ r.lang=navigator.language||"en-GB";
+ r.continuous=false;r.interimResults=true;r.maxAlternatives=1;
+ setupBarsEl.className="on";
+ setupTestBtn.classList.add("listening");
+ setupTestBtn.textContent="Listening… say “Add a dragon!”";
+ setSetupStatus("warn","Listening… if your browser asks, tap Allow, "+
+  "then say “Add a dragon!”");
+ r.onstart=function(){
+  if(mySeq!==setupSeq)return;
+  setupStarted=true;
+ };
+ r.onresult=function(e){
+  if(mySeq!==setupSeq||setupSettled)return;
+  var text="";
+  for(var i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+" ";
+  text=text.trim();
+  if(text){
+   setupHeard=text;
+   setSetupStatus("warn","I can hear you: “"+text+"”…");
+   if(e.results[e.results.length-1].isFinal)setupTestOk(text);
+  }
+ };
+ r.onerror=function(e){
+  if(mySeq!==setupSeq||setupSettled)return;
+  if(setupHeard){setupTestOk(setupHeard);return}
+  setupTestFail(e&&e.error?e.error:"unknown");
+ };
+ r.onend=function(){
+  if(mySeq!==setupSeq||setupSettled)return;
+  if(setupHeard)setupTestOk(setupHeard);
+  else setupTestFail("no-speech");
+ };
+ clearTimeout(setupTimer);
+ setupTimer=setTimeout(function(){
+  if(mySeq!==setupSeq||setupSettled)return;
+  try{r.abort()}catch(e){}
+  if(setupHeard)setupTestOk(setupHeard);
+  else setupTestFail("timeout");
+ },9000);
+ try{r.start()}catch(e){
+  setupTestFail("not-allowed");
+ }
+}
+setupTestBtn.addEventListener("click",function(){
+ ac();
+ if(setupState==="ok"||setupState==="unsupported"){showSetupStep(2);return}
+ if(setupState==="listening"){
+  /* tap again to stop: keep any words already heard */
+  if(setupHeard){setupTestOk(setupHeard);return}
+  stopSetupTest();
+  setupState="idle";
+  clearSetupStatus();
+  setupTestBtn.textContent="Allow microphone & test";
+  return;
+ }
+ playSound("pop");
+ startSetupTest();
+});
+setupSkipBtn.addEventListener("click",function(){
+ ac();playSound("pop");stopSetupTest();showSetupStep(2);
+});
+document.getElementById("setupBack").addEventListener("click",function(){
+ ac();playSound("pop");showSetupStep(1);
+});
+document.getElementById("setupStart").addEventListener("click",function(){
+ ac();closeSetup(true);
+ say("Hi! I am Pip.",voiceSupported?
+  "Tap TALK and say what to draw!":"Tap a big picture below!");
+ playSound("fanfare");
+ talkBtn.focus();
+});
+document.getElementById("setupAgain").addEventListener("click",function(){
+ closeSheet("grownOverlay");
+ openSetup(1);
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&!setupEl.hidden)closeSetup(true);
+});
+document.getElementById("setupPip").innerHTML=artSVG("welsh dragon",0,null);
+document.getElementById("setupDragonPic").innerHTML=artSVG("welsh dragon",0,null);
+document.getElementById("setupCardPics").innerHTML=
+ ["cat","rocket","castle"].map(function(n){
+  return "<span>"+artSVG(n,0,null)+"</span>";
+ }).join("");
+/* first visit gets the steps; returning visits go straight to drawing */
+if(!setupIsDone())openSetup(1);
+
 /* small handle so the page can be driven and checked in tests */
 window.TalkDraw={interpret:interpret,addThing:addThing,render:render,
- voiceFail:voiceFail,items:function(){return items}};
+ voiceFail:voiceFail,openSetup:openSetup,closeSetup:closeSetup,
+ items:function(){return items}};
 </script>
 </body>
 </html>

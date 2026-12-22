@@ -466,6 +466,140 @@
     .teaser-row { margin-top: 8px; }
   }
 
+  /* ---------- Stepped setup wizard (one thing per page) ---------- */
+  .splash {
+    min-height: min(680px, calc(100dvh - 150px));
+    display: flex; flex-direction: column;
+  }
+  body.inapp-banner .splash { min-height: calc(100dvh - 150px - var(--inapp-h, 0px)); }
+  .wizard-brand {
+    display: flex; align-items: center; gap: 2px;
+    font-size: 19px; font-weight: 900; min-height: 44px;
+  }
+  .wizard-brand .humberd-mark { width: 30px; height: 30px; }
+  .wizard-progress {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    margin: 2px 0 10px; font-size: 13.5px; font-weight: 900; letter-spacing: .04em;
+  }
+  .wizard-progress[hidden] { display: none; }
+  .wizard-dot {
+    width: 36px; height: 36px; border: 0; background: transparent; cursor: pointer;
+    display: grid; place-items: center; padding: 0;
+  }
+  .wizard-dot span {
+    width: 13px; height: 13px; border-radius: 50%;
+    background: rgba(23,48,66,.22); transition: transform .18s, background .18s;
+  }
+  @media (prefers-color-scheme: dark) { .wizard-dot span { background: rgba(238,244,255,.28); } }
+  .wizard-dot.done span { background: #2fbf71; }
+  .wizard-dot.active span { background: #ffb703; transform: scale(1.35); box-shadow: 0 0 0 4px rgba(255,183,3,.3); }
+  .wizard-dot:disabled { cursor: not-allowed; opacity: .45; }
+  .wizard-step-label { margin-left: 8px; opacity: .78; }
+  .wizard-step { flex: 1; display: flex; flex-direction: column; }
+  .wizard-step[hidden] { display: none; }
+  .step-icon { font-size: 52px; line-height: 1; margin: 8px 0 8px; }
+  .step-title {
+    margin: 0 0 10px; font-size: clamp(34px, 9vw, 44px);
+    font-weight: 900; line-height: 1.05; outline: none;
+  }
+  .panel p.step-lede { font-size: 18px; font-weight: 650; line-height: 1.45; margin-bottom: 18px; }
+  .pitch-scale { margin: 4px 2px 20px; }
+  .pitch-scale-bar {
+    height: 18px; border-radius: 999px; position: relative;
+    background: linear-gradient(to right, #3d7bd9, #35c4a0 42%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.65);
+  }
+  .pitch-scale-bar::after {
+    content: "♪"; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; border: 3px solid #173042; color: #173042;
+    display: grid; place-items: center; font-size: 16px; font-weight: 900;
+    box-shadow: 0 3px 10px rgba(23,48,66,.35);
+  }
+  .pitch-scale-labels {
+    display: flex; justify-content: space-between; margin-top: 9px;
+    font-size: 13px; font-weight: 900;
+  }
+  .pitch-scale-labels .hover-label { color: #0d9488; }
+  @media (prefers-color-scheme: dark) { .pitch-scale-labels .hover-label { color: #2dd4bf; } }
+  .wizard-step .cal-card { margin-bottom: 14px; }
+  .wizard-step .btn-calibrate { min-height: 64px; font-size: 20px; border-radius: 18px; }
+  .cal-done-note { font-size: clamp(30px, 9vw, 38px); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .panel p.cal-done-why { font-size: 15.5px; font-weight: 650; margin: 6px auto 4px; }
+  .wizard-step .cal-recal-link { font-size: 15px; min-height: 40px; }
+  .step-nav { display: flex; gap: 10px; margin-top: auto; padding-top: 14px; }
+  .step-nav .btn { margin-top: 0; }
+  .step-nav .btn-back { flex: 0 0 112px; min-height: 58px; font-size: 17px; }
+  .step-nav .btn-next { flex: 1; min-height: 58px; font-size: 19px; }
+  .btn-next:disabled { background: #9fb3c0; box-shadow: none; opacity: .8; cursor: not-allowed; }
+  @media (prefers-color-scheme: dark) { .btn-next:disabled { background: #3d4f63; } }
+  .panel p.step-hint { font-size: 13.5px; font-weight: 650; opacity: .75; margin: 10px auto 0; }
+  .wizard-step .splash-name { text-align: left; margin-bottom: 20px; }
+  .wizard-step .splash-name label { font-size: 13px; margin-bottom: 8px; }
+  .wizard-step .name-row input {
+    min-height: 60px; font-size: 21px; border-radius: 18px; padding: 12px 16px;
+  }
+  .step-diff-label {
+    text-align: left; font-size: 13px; font-weight: 900; letter-spacing: .07em;
+    opacity: .72; margin-bottom: 8px; text-transform: uppercase;
+  }
+  .ranges.step-diff { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 6px; }
+  .ranges.step-diff button {
+    width: 100%; min-height: 60px; border-radius: 18px; padding: 10px 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 19px; text-align: left;
+  }
+  .ranges.step-diff button small { font-size: 13.5px; font-weight: 700; opacity: .75; text-align: right; }
+  .summary { display: grid; gap: 8px; margin: 0 0 14px; text-align: left; }
+  .summary-row {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    font: inherit; cursor: pointer; color: inherit; text-align: left;
+    min-height: 50px; padding: 9px 15px; border-radius: 16px;
+    border: 2px solid rgba(23,48,66,.16); background: rgba(63,166,214,.11);
+    font-size: 15.5px; font-weight: 750;
+  }
+  @media (prefers-color-scheme: dark) {
+    .summary-row { border-color: rgba(238,244,255,.22); background: rgba(120,180,255,.12); }
+  }
+  .summary-row > span:first-child { white-space: nowrap; }
+  .summary-row .summary-value {
+    margin-left: auto; font-weight: 900; white-space: nowrap;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+  #wizard-step-3 .btn-play { min-height: 72px; font-size: 26px; }
+  .summary-row .summary-action { font-size: 13.5px; font-weight: 900; opacity: .75; white-space: nowrap; }
+  .panel p.how-line { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .link-row { display: flex; gap: 10px; margin-top: 12px; }
+  .link-row button {
+    flex: 1; font: inherit; cursor: pointer; color: inherit;
+    min-height: 48px; padding: 10px 12px; border-radius: 999px;
+    border: 2px solid rgba(23,48,66,.22); background: transparent;
+    font-weight: 850; font-size: 15px;
+  }
+  @media (prefers-color-scheme: dark) { .link-row button { border-color: rgba(238,244,255,.3); } }
+  .wizard-step .mic-error { margin: 0 0 14px; text-align: left; }
+  .cal-progress { margin-bottom: 8px; }
+  #start-title { outline: none; }
+  .wizard-step .link-row { margin-top: auto; padding-top: 14px; }
+  #wizard-nav-3 { margin-top: 10px; padding-top: 0; }
+  #wizard-nav-3 .btn-back { flex: 1; }
+  @media (max-height: 740px) {
+    .splash { min-height: calc(100dvh - 150px); }
+    .step-icon { font-size: 38px; margin: 2px 0 4px; }
+    .step-title { font-size: 30px; margin-bottom: 7px; }
+    .panel p.step-lede { font-size: 16px; margin-bottom: 12px; }
+    .pitch-scale { margin-bottom: 14px; }
+    .wizard-step .btn-calibrate { min-height: 54px; font-size: 18px; }
+    .ranges.step-diff button { min-height: 50px; font-size: 17px; }
+    .wizard-step .name-row input { min-height: 50px; font-size: 18px; }
+    .wizard-step .splash-name { margin-bottom: 13px; }
+    .summary-row { min-height: 44px; padding: 7px 13px; }
+    #wizard-step-3 .btn-play { min-height: 56px; font-size: 22px; }
+    .summary { margin-bottom: 10px; }
+    .panel p.how-line { margin-bottom: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wizard-dot span { transition: none; } }
+
   /* ---------- In-app-browser escape banner ---------- */
   #inapp-banner {
     position: fixed; top: 0; left: 0; right: 0; z-index: 20;
@@ -595,55 +729,116 @@
   <div id="hint" class="chip"></div>
 </div>
 
-<!-- Splash: title, calibration, Play, profile chip, gear, teaser -->
+<!-- Splash: stepped setup wizard (calibrate -> name/difficulty -> Play).
+     First run walks the steps; a returning calibrated player lands
+     straight on the Play page (step 3, no progress/back). -->
 <div class="overlay" id="start-overlay">
   <div class="overlay-stack">
-    <div class="panel splash" role="dialog" aria-labelledby="start-title">
+    <div class="panel splash" role="dialog" aria-label="HumBird Arena setup">
       <div class="splash-top">
-        <button type="button" class="profile-chip" id="profile-chip" aria-label="Open profile">👤 Player 1 · Easy ›</button>
+        <div class="wizard-brand" id="wizard-brand"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span><span class="humberd-word">HumBird</span> Arena</span></div>
+        <button type="button" class="profile-chip" id="profile-chip" aria-label="Open profile" hidden>👤 Player 1 · Easy ›</button>
         <div class="splash-top-right">
           <button type="button" class="gear-btn" id="splash-mute" aria-label="Mute game sounds" aria-pressed="false">🔊</button>
           <button type="button" class="gear-btn" id="open-settings" aria-label="Open settings">⚙️</button>
         </div>
       </div>
-      <h1 id="start-title"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span class="humberd-word">HumBird</span> Arena</h1>
-      <p class="splash-line">Hum higher to climb, lower to sink.</p>
-      <div class="cal-card" id="cal-card">
-        <div id="cal-card-uncal">
-          <div class="cal-step">Step 1 — Set your hover note</div>
-          <p class="cal-why">Hum a comfy note for 2 seconds; that’s the pitch that keeps the bird level.</p>
-          <button type="button" class="btn btn-calibrate" id="splash-calibrate">🎵 Calibrate my hover note</button>
-        </div>
-        <div id="cal-card-done" hidden>
-          <div class="cal-done">🎵 Your hover note: <b id="centre-label"></b> ✓</div>
-          <button type="button" class="cal-recal-link" id="splash-recal">Recalibrate</button>
-        </div>
-        <div class="mic-error" id="mic-error" role="alert">
-          <p id="mic-error-line"></p>
-          <p class="mic-error-steps" id="mic-error-steps" hidden></p>
-          <button type="button" class="mic-retry" id="mic-retry" hidden>Try again</button>
-        </div>
+      <div class="wizard-progress" id="wizard-progress" hidden>
+        <button type="button" class="wizard-dot" data-wizard-dot="1" aria-label="Go to step 1: calibrate your hover note"><span></span></button>
+        <button type="button" class="wizard-dot" data-wizard-dot="2" aria-label="Go to step 2: name and difficulty"><span></span></button>
+        <button type="button" class="wizard-dot" data-wizard-dot="3" aria-label="Go to step 3: play"><span></span></button>
+        <span class="wizard-step-label" id="wizard-step-label">Step 1 of 3</span>
       </div>
-      <div class="splash-name" id="splash-name-wrap">
-        <label for="splash-name">Your leaderboard name</label>
-        <div class="name-row">
-          <input id="splash-name" aria-label="Your leaderboard name" placeholder="Your leaderboard name" maxlength="16" autocomplete="off" autocapitalize="words">
+
+      <!-- Step 1: calibrate ONLY -->
+      <section class="wizard-step" id="wizard-step-1" aria-labelledby="step1-title">
+        <div class="step-icon" aria-hidden="true">🎵</div>
+        <h1 class="step-title" id="step1-title" tabindex="-1">Set your hover note</h1>
+        <p class="step-lede">Hum a comfy note for <b>2 seconds</b> — not high, not low, just easy. That pitch keeps the bird level.</p>
+        <div class="pitch-scale" aria-hidden="true">
+          <div class="pitch-scale-bar"></div>
+          <div class="pitch-scale-labels"><span>⬇ lower sinks</span><span class="hover-label">♪ hover</span><span>higher climbs ⬆</span></div>
         </div>
-        <p class="name-hint err" id="splash-name-err" role="alert" hidden></p>
-      </div>
-      <div class="ranges difficulty-group splash-diff" role="group" aria-label="Difficulty">
-        <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
-        <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
-        <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
-      </div>
-      <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>🎤 Play</button>
-      <p class="play-hint" id="play-note">Calibrate your hover note first — then Play unlocks.</p>
-      <p class="play-tiny">Scores post to the family leaderboard · calibration stays on your device.</p>
-      <div class="teaser-row">
-        <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Be the first score! ›</button>
-        <button type="button" class="share-btn" id="share-game" aria-label="Share this game">↗ Share</button>
-      </div>
-      <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
+        <div class="cal-card" id="cal-card">
+          <div id="cal-card-uncal">
+            <button type="button" class="btn btn-calibrate" id="splash-calibrate">🎵 Calibrate my hover note</button>
+          </div>
+          <div id="cal-card-done" hidden>
+            <div class="cal-done-note">🎵 <span id="centre-label"></span> ✓</div>
+            <p class="cal-done-why">That’s your hover note — hum it to stay level.</p>
+            <button type="button" class="cal-recal-link" id="splash-recal">Recalibrate</button>
+          </div>
+        </div>
+        <div class="mic-error-slot" data-error-slot="1">
+          <div class="mic-error" id="mic-error" role="alert">
+            <p id="mic-error-line"></p>
+            <p class="mic-error-steps" id="mic-error-steps" hidden></p>
+            <button type="button" class="mic-retry" id="mic-retry" hidden>Try again</button>
+          </div>
+        </div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-primary btn-next" id="wizard-continue" disabled>Continue →</button>
+        </div>
+        <p class="step-hint" id="cal-continue-hint">Calibrate first — then Continue unlocks. Your voice stays on this device.</p>
+      </section>
+
+      <!-- Step 2: name + difficulty ONLY -->
+      <section class="wizard-step" id="wizard-step-2" aria-labelledby="step2-title" hidden>
+        <div class="step-icon" aria-hidden="true">👤</div>
+        <h1 class="step-title" id="step2-title" tabindex="-1">Who’s flying?</h1>
+        <p class="step-lede">Your name goes on the family leaderboard.</p>
+        <div class="splash-name" id="splash-name-wrap">
+          <label for="splash-name">Your leaderboard name</label>
+          <div class="name-row">
+            <input id="splash-name" aria-label="Your leaderboard name" placeholder="Your leaderboard name" maxlength="16" autocomplete="off" autocapitalize="words">
+          </div>
+          <p class="name-hint err" id="splash-name-err" role="alert" hidden></p>
+        </div>
+        <div class="step-diff-label" id="step-diff-label">Difficulty</div>
+        <div class="ranges difficulty-group step-diff" role="group" aria-labelledby="step-diff-label">
+          <button type="button" data-diff="kid" aria-pressed="false"><span>🧒 Kid</span><small>gentler gaps, slower</small></button>
+          <button type="button" data-diff="easy" aria-pressed="true"><span>😌 Easy</span><small>relaxed pace</small></button>
+          <button type="button" data-diff="normal" aria-pressed="false"><span>Normal</span><small>faster, tighter gaps</small></button>
+        </div>
+        <div class="mic-error-slot" data-error-slot="2"></div>
+        <div class="step-nav">
+          <button type="button" class="btn btn-ghost btn-back" id="wizard-back-2">← Back</button>
+          <button type="button" class="btn btn-primary btn-next" id="wizard-next-2">Next →</button>
+        </div>
+      </section>
+
+      <!-- Step 3 / returning landing: Play -->
+      <section class="wizard-step" id="wizard-step-3" aria-labelledby="start-title" hidden>
+        <h1 id="start-title" tabindex="-1"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span class="humberd-word">HumBird</span> Arena</h1>
+        <p class="splash-line">Hum higher to climb, lower to sink.</p>
+        <div class="summary" aria-label="Your setup">
+          <button type="button" class="summary-row" id="summary-recal" aria-label="Recalibrate your hover note">
+            <span>🎵 Hover note</span><span class="summary-value" id="summary-hover">Not set yet</span><span class="summary-action">Recalibrate</span>
+          </button>
+          <button type="button" class="summary-row" id="summary-name-btn" aria-label="Change your leaderboard name">
+            <span>👤 Name</span><span class="summary-value" id="summary-name">Player 1</span><span class="summary-action">Change ›</span>
+          </button>
+          <button type="button" class="summary-row" id="summary-diff-btn" aria-label="Change difficulty">
+            <span>🎚️ Difficulty</span><span class="summary-value" id="summary-diff">Easy</span><span class="summary-action">Change ›</span>
+          </button>
+        </div>
+        <div class="mic-error-slot" data-error-slot="3"></div>
+        <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>🎤 Play</button>
+        <p class="play-hint" id="play-note">Calibrate your hover note first — then Play unlocks.</p>
+        <p class="play-tiny">Louder hum = boost · softer = slow-mo · quiet drifts down. Scores post to the family leaderboard.</p>
+        <div class="teaser-row">
+          <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Be the first score! ›</button>
+          <button type="button" class="share-btn" id="share-game" aria-label="Share this game">↗ Share</button>
+        </div>
+        <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
+        <div class="link-row">
+          <button type="button" id="redo-setup">↺ Redo setup</button>
+          <button type="button" id="how-to-play">❓ How to play</button>
+        </div>
+        <div class="step-nav" id="wizard-nav-3" hidden>
+          <button type="button" class="btn btn-ghost btn-back" id="wizard-back-3">← Back</button>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -691,7 +886,11 @@
         <h2 id="settings-title">⚙️ Settings</h2>
         <button type="button" class="close-btn" data-close-panel aria-label="Close settings">✕</button>
       </div>
-      <div class="range-label">DIFFICULTY</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="settings-redo" type="button">↺ Redo setup</button>
+        <button class="btn btn-ghost" id="settings-how" type="button">❓ How to play</button>
+      </div>
+      <div class="range-label" style="margin-top:14px">DIFFICULTY</div>
       <div class="ranges difficulty-group">
         <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
         <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
@@ -799,6 +998,12 @@
 <div class="overlay" id="cal-overlay" hidden>
   <div class="overlay-stack">
     <div class="panel" role="dialog" aria-labelledby="cal-title">
+      <div class="wizard-progress cal-progress" id="cal-progress" hidden aria-hidden="true">
+        <span class="wizard-dot active"><span></span></span>
+        <span class="wizard-dot"><span></span></span>
+        <span class="wizard-dot"><span></span></span>
+        <span class="wizard-step-label">Step 1 of 3</span>
+      </div>
       <h1 id="cal-title">🎵 Find your comfy note</h1>
       <p>Hum a comfortable <b>“ahhh”</b> at your normal volume — not high, not low, just easy — and hold it steady. That sets your hover note <i>and</i> your comfy volume for boost / slow-mo.</p>
       <div class="cal-note" id="cal-note">—</div>
@@ -1213,6 +1418,12 @@ var highlightRunId = null;
 var submittedRuns = {};
 var gameHandle = null;
 var pulseTimer = null;
+/* Stepped setup: first run (or Redo setup / How to play) walks
+   calibrate -> name/difficulty -> Play, one thing per page. A returning
+   calibrated player lands on the Play page with no forced wizard. */
+var wizardMode = false;
+var wizardStep = 3;
+var wizardInitialised = false;
 
 function renderProfileChip() {
   var chip = $('profile-chip');
@@ -1222,6 +1433,8 @@ function renderProfileChip() {
   $('profile-diff-label').textContent = 'DIFFICULTY FOR ' + slot.toUpperCase();
   $('profile-best').innerHTML =
     '🏅 ' + esc(displayName) + '’s best score: <b>' + bestScore + '</b>';
+  $('summary-name').textContent = displayName;
+  $('summary-diff').textContent = DIFF_PLAIN[profileDiff];
 }
 
 function renderCalCard() {
@@ -1229,15 +1442,65 @@ function renderCalCard() {
   $('cal-card-uncal').hidden = calibrated;
   $('cal-card-done').hidden = !calibrated;
   if (calibrated) $('centre-label').textContent = centreLabel || '';
+  $('summary-hover').textContent = calibrated
+    ? (centreLabel || '') + ' ✓' : 'Not set yet';
+  $('wizard-continue').disabled = !calibrated;
+  $('cal-continue-hint').hidden = calibrated;
   var note = $('play-note');
   note.hidden = calibrated;
   if (!calibrated) {
     note.textContent = 'Calibrate your hover note first — then Play unlocks.';
   }
+  renderWizard();
 }
 
 function renderSplashName() {
-  $('splash-name-wrap').hidden = !showSplashName;
+  /* Step 2 always shows the name field (prefilled), even for a
+     returning player redoing setup. */
+  $('splash-name-wrap').hidden = false;
+}
+
+function renderWizard() {
+  [1, 2, 3].forEach(function (n) {
+    $('wizard-step-' + n).hidden = n !== wizardStep;
+  });
+  /* The mic-failure help (with Try again) lives on whichever page
+     the player is looking at. */
+  var slotEl = document.querySelector('[data-error-slot="' + wizardStep + '"]');
+  var errEl = $('mic-error');
+  if (slotEl && errEl && errEl.parentNode !== slotEl) slotEl.appendChild(errEl);
+  $('wizard-progress').hidden = !wizardMode;
+  $('wizard-step-label').textContent = 'Step ' + wizardStep + ' of 3';
+  document.querySelectorAll('[data-wizard-dot]').forEach(function (dot) {
+    var n = Number(dot.dataset.wizardDot);
+    dot.classList.toggle('active', n === wizardStep);
+    dot.classList.toggle('done', n < wizardStep);
+    dot.disabled = !calibrated && n > 1;
+    if (n === wizardStep) dot.setAttribute('aria-current', 'step');
+    else dot.removeAttribute('aria-current');
+  });
+  $('wizard-brand').hidden = wizardStep === 3;
+  $('profile-chip').hidden = wizardStep !== 3;
+  $('wizard-nav-3').hidden = !wizardMode;
+}
+function showWizardStep(n, focus) {
+  wizardStep = n;
+  renderWizard();
+  if (focus) {
+    var heading = $(n === 1 ? 'step1-title' : n === 2 ? 'step2-title' : 'start-title');
+    if (heading) heading.focus({ preventScroll: true });
+  }
+}
+function enterWizard(step) {
+  wizardMode = true;
+  closePanels();
+  $('start-overlay').hidden = false;
+  showWizardStep(step || 1, true);
+}
+function showLanding() {
+  wizardMode = false;
+  wizardStep = 3;
+  renderWizard();
 }
 
 function setNameInputs(value) {
@@ -1400,6 +1663,38 @@ $('teaser').addEventListener('click', function () {
   boardDiff = profileDiff;
   openPanel('leaderboard');
 });
+/* Wizard navigation */
+$('wizard-continue').addEventListener('click', function () {
+  if (calibrated) showWizardStep(2, true);
+});
+$('wizard-back-2').addEventListener('click', function () { showWizardStep(1, true); });
+$('wizard-next-2').addEventListener('click', function () {
+  var input = $('splash-name');
+  var problem = nameProblem(input.value);
+  if (problem) { setNameError(problem); input.focus(); return; }
+  onNameBlur(input);
+  showWizardStep(3, true);
+});
+$('wizard-back-3').addEventListener('click', function () { showWizardStep(2, true); });
+document.querySelectorAll('[data-wizard-dot]').forEach(function (dot) {
+  dot.addEventListener('click', function () {
+    var n = Number(dot.dataset.wizardDot);
+    if (n > 1 && !calibrated) return;
+    showWizardStep(n, true);
+  });
+});
+/* Landing summary rows jump to their step; Redo / How to play
+   re-enter the stepped guide from step 1. */
+$('summary-name-btn').addEventListener('click', function () {
+  wizardMode = true; showWizardStep(2, true);
+});
+$('summary-diff-btn').addEventListener('click', function () {
+  wizardMode = true; showWizardStep(2, true);
+});
+$('redo-setup').addEventListener('click', function () { enterWizard(1); });
+$('how-to-play').addEventListener('click', function () { enterWizard(1); });
+$('settings-redo').addEventListener('click', function () { enterWizard(1); });
+$('settings-how').addEventListener('click', function () { enterWizard(1); });
 /* In-app-browser escape banner. WhatsApp/Facebook/etc. open links in
    their own browser, which blocks the microphone — and no page can
    stop that. So detect it (known in-app user agents, generic Android
@@ -1621,9 +1916,14 @@ function onNameBlur(source) {
   input.addEventListener('input', function () { onNameInput(input); });
   input.addEventListener('blur', function () { onNameBlur(input); });
 });
+$('splash-name').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); $('wizard-next-2').click(); }
+});
 
 /* Play: clear the post-calibration pulse (the game starts the run). */
 $('start-mic').addEventListener('click', function () {
+  wizardMode = false;
+  renderWizard();
   $('start-mic').classList.remove('play-pulse');
   if (displayName.trim() !== slot) { showSplashName = false; renderSplashName(); }
 });
@@ -2047,7 +2347,7 @@ function initGame(hooks) {
        from the calibration card, disable its buttons instead — a denial
        then reports back into the card. */
     if (centreSet) startMicBtn.textContent = '🎤 Waiting for permission…';
-    ['splash-calibrate', 'splash-recal'].forEach(function (id) {
+    ['splash-calibrate', 'splash-recal', 'summary-recal'].forEach(function (id) {
       var b = $(id); if (b) b.disabled = true;
     });
     return navigator.mediaDevices.getUserMedia({
@@ -2077,7 +2377,7 @@ function initGame(hooks) {
       updateMicUI();
       return false;
     }).then(function (ok) {
-      ['splash-calibrate', 'splash-recal'].forEach(function (id) {
+      ['splash-calibrate', 'splash-recal', 'summary-recal'].forEach(function (id) {
         var b = $(id); if (b) b.disabled = false;
       });
       updateStartButton();
@@ -2090,6 +2390,7 @@ function initGame(hooks) {
     micStream = null; analyser = null; micOn = false;
     smoothLogF = null; currentFreq = 0; currentSt = null; freqHistory = []; currentRms = 0;
     if (state === 'playing' || state === 'getready' || state === 'warmup' || state === 'calibrating') {
+      var wasFlying = state !== 'calibrating';
       state = 'ready';
       resetRunStats();
       resetWorld();
@@ -2098,6 +2399,7 @@ function initGame(hooks) {
       hint.classList.remove('show');
       setMicError('The microphone is off, and this game is flown by voice — enable the microphone to play.');
       updateCentreLines();
+      if (wasFlying && hooks.onMenu) hooks.onMenu();
     }
     updateMicUI();
   }
@@ -2266,6 +2568,11 @@ function initGame(hooks) {
     state = 'calibrating';
     startOverlay.hidden = true; overOverlay.hidden = true; warmOverlay.hidden = true;
     calOverlay.hidden = false;
+    var calProgress = $('cal-progress');
+    if (calProgress) {
+      calProgress.hidden = !(returnTo === 'ready' &&
+        typeof wizardMode !== 'undefined' && wizardMode && wizardStep === 1);
+    }
     calNote.textContent = '—';
     calStatus.textContent = 'Hum a comfortable “ahhh” at your normal volume…';
     calBar.style.width = '0%';
@@ -2421,6 +2728,7 @@ function initGame(hooks) {
       calibrated: centreSet,
       centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
     });
+    if (hooks.onMenu) hooks.onMenu();
     updateMicUI();
   }
   function escapeHtml(s) {
@@ -3392,7 +3700,8 @@ function initGame(hooks) {
      never auto-started. */
   startOverlay.addEventListener('click', function (e) {
     var btn = e.target.closest('button');
-    if (!btn || (btn.id !== 'splash-calibrate' && btn.id !== 'splash-recal')) return;
+    if (!btn || (btn.id !== 'splash-calibrate' && btn.id !== 'splash-recal' &&
+        btn.id !== 'summary-recal')) return;
     if (micOn) startCalibration('ready');
     else enableMic({ kind: 'calibrate', arg: 'ready' })
       .then(function (ok) { if (ok) startCalibration('ready'); });
@@ -3480,15 +3789,29 @@ gameHandle = initGame({
     renderProfileChip();
     renderCalCard();
     renderSplashName();
+    /* First run (or switching to a profile that has never calibrated)
+       starts at step 1; a returning calibrated player lands on Play. */
+    if (!info.calibrated) { wizardMode = true; wizardStep = 1; }
+    else if (!wizardInitialised || !wizardMode) { wizardMode = false; wizardStep = 3; }
+    wizardInitialised = true;
+    renderWizard();
     renderBoards();
     fetchBoard(info.difficulty, 'allTime');
   },
+  onMenu: function () { showLanding(); },
   onCalibration: function (info) {
     calibrated = info.calibrated;
     centreLabel = info.centreLabel;
     renderCalCard();
   },
   onCalibrated: function () {
+    renderCalCard();
+    if (wizardMode && wizardStep === 1) {
+      /* Success stays on step 1: note shown, Continue is the way on. */
+      renderWizard();
+      $('wizard-continue').focus({ preventScroll: true });
+      return;
+    }
     var play = $('start-mic');
     play.classList.add('play-pulse');
     if (pulseTimer) clearTimeout(pulseTimer);

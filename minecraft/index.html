@@ -193,12 +193,53 @@
   .close-btn { padding: 6px 12px; font-size: 15px; }
   .dim-text { color: #4a4a4a; }
   .small { font-size: 12px; font-weight: 700; }
-  .feature-grid { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1.25; }
-  .feature-grid li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
-  .feature-grid img { width: 32px; height: 32px; flex: none; }
-  .never-grid { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .never-grid li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 11px; font-weight: 700; line-height: 1.25; }
-  .never-grid img { width: 32px; height: 32px; flex: none; }
+  /* stepped first-run guide: one thing per whole page */
+  #onboardOverlay { display: flex; z-index: 60; background: rgba(0,0,0,.45); }
+  #onboardOverlay[hidden] { display: none; }
+  .onboard-panel { margin: auto; width: 100%; max-width: 448px; padding: 22px 18px 18px; text-align: center; }
+  .step-kicker { font-size: 12px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #4a4a4a; }
+  .step-dots { margin-top: 8px; display: flex; justify-content: center; gap: 8px; }
+  .step-dots span { width: 12px; height: 12px; border: 2px solid #000; background: #8b8b8b; }
+  .step-dots span.on { background: #ffd83d; }
+  .onboard-panel h2 { margin: 12px 0 0; font-size: 32px; font-weight: 900; text-transform: uppercase; line-height: 1.05; }
+  .onboard-panel p { margin: 12px auto 0; max-width: 340px; font-size: 17px; font-weight: 700; line-height: 1.45; }
+  .big-visual { position: relative; width: min(58vw, 210px, 32dvh); height: min(58vw, 210px, 32dvh); margin: 20px auto 4px; }
+  .big-visual > img { width: 100%; height: 100%; display: block; filter: drop-shadow(5px 6px 0 rgba(10,6,2,.3)); }
+  .big-ring { position: absolute; left: 50%; top: 50%; width: 46%; height: 46%; border-radius: 50%;
+    border: 11px solid #ffd83d; box-shadow: 0 0 0 3px rgba(10,6,2,.8), inset 0 0 0 3px rgba(10,6,2,.55);
+    transform: translate(-50%,-50%); animation: weak-pulse 650ms steps(4) infinite; pointer-events: none; }
+  .big-ring.red { border-color: #ff3b30; animation: none; }
+  .big-x { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: 150px; font-weight: 900; line-height: 1; color: #ff3b30; pointer-events: none;
+    text-shadow: 4px 4px 0 rgba(10,6,2,.85), -2px -2px 0 rgba(10,6,2,.85), 2px -2px 0 rgba(10,6,2,.85), -2px 2px 0 rgba(10,6,2,.85); }
+  .trap-row { margin-top: 16px; display: flex; justify-content: center; gap: 8px; }
+  .trap-row .mc-slot-dark { position: relative; width: 52px; height: 52px; padding: 3px; display: block; }
+  .trap-row img { width: 100%; height: 100%; display: block; }
+  .trap-row .ring-dot { position: absolute; right: -5px; top: -5px; margin: 0; }
+  .hearts-row { margin-top: 14px; display: flex; justify-content: center; gap: 6px; }
+  .hearts-row img { width: 32px; height: 32px; }
+  .onboard-char { width: min(110px, 18dvh); height: min(110px, 18dvh); margin: 18px auto 2px; display: block; filter: drop-shadow(4px 5px 0 rgba(10,6,2,.3)); }
+  /* short phones: keep each step on one whole page, no scrolling */
+  @media (max-height: 900px) {
+    .onboard-panel { padding: 14px 16px 12px; }
+    .onboard-panel h2 { margin-top: 10px; font-size: 28px; }
+    .onboard-panel p { margin-top: 8px; font-size: 15px; }
+    .big-visual { width: min(46vw, 170px, 24dvh); height: min(46vw, 170px, 24dvh); margin-top: 12px; }
+    .hearts-row { margin-top: 8px; }
+    .hearts-row img { width: 28px; height: 28px; }
+    .trap-row { margin-top: 10px; }
+    .trap-row .mc-slot-dark { width: 44px; height: 44px; }
+    .onboard-next { margin-top: 14px; padding: 12px 8px; font-size: 20px; }
+    .onboard-foot { margin-top: 8px; }
+    .name-input { margin-top: 12px; padding: 10px; font-size: 19px; }
+  }
+  .onboard-next { margin-top: 18px; width: 100%; padding: 16px 8px; font-size: 24px; }
+  .onboard-foot { margin-top: 12px; display: flex; justify-content: space-between; gap: 8px; }
+  .onboard-foot .mc-btn { padding: 9px 18px; font-size: 14px; }
+  .onboard-foot .spacer { flex: 1; }
+  .name-input { margin-top: 18px; width: 100%; padding: 14px 10px; font: inherit; font-size: 22px; font-weight: 900; text-align: center; outline: none; }
+  .name-input:focus { background: #fff3b0; }
+  .name-error { margin-top: 8px !important; font-size: 14px !important; color: #8f1d14; }
   .char-row { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
   .char-row .lbl { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
   .char-btn { display: flex; align-items: center; gap: 4px; border: 3px solid rgba(0,0,0,.4); background: #8b8b8b; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.55); padding: 4px 8px; font-weight: 900; text-transform: capitalize; cursor: pointer; }
@@ -229,7 +270,7 @@
   .sync-badge { font-size: 11px; font-weight: 900; color: #b56d22; white-space: nowrap; }
 
   /* results */
-  #resultsOverlay, #settingsOverlay, #howOverlay, #boardOverlay { background: rgba(0,0,0,.5); }
+  #resultsOverlay, #settingsOverlay, #boardOverlay { background: rgba(0,0,0,.5); }
   .results-panel { margin: 8px auto; width: 100%; max-width: 448px; padding: 16px; }
   .res-kicker { text-align: center; font-size: 12px; font-weight: 900; letter-spacing: .14em; color: #8f1d14; }
   .res-biome { margin-top: 4px; text-align: center; font-size: 14px; font-weight: 900; }
@@ -288,7 +329,7 @@
   @keyframes star-twinkle { 0%,100% { transform: scale(1); } 50% { transform: scale(1.7); } }
   @keyframes xp-orb { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
   @media (prefers-reduced-motion: reduce) {
-    .cloud, .ring, .sparkle-mark, .leaf, .banner-pop,
+    .cloud, .ring, .big-ring, .sparkle-mark, .leaf, .banner-pop,
     .char-bob, .char-hurt, .char-celebrate, .vein-border,
     .enchant-shimmer, .star, .orb, .target-pop, .target-shake,
     .blink-hard { animation: none; }
@@ -377,27 +418,55 @@
       </div>
     </div>
 
-    <!-- how to play sheet -->
-    <div class="overlay" id="howOverlay" hidden>
-      <div class="mc-panel sheet-panel">
-        <div class="sheet-head">
-          <h2>How to play</h2>
-          <button type="button" class="mc-btn close-btn" data-close-sheet>✕ Close</button>
-        </div>
-        <p class="howto-line" style="margin-top:12px">
-          <span class="ring-dot gold" aria-hidden="true"></span>
-          <span><strong>Gold ring = smash it!</strong> Tap the ring on blocks, mobs and ores — body hits just shake it and break your combo. Small, fast and rare = more points. Golden apple +2 seconds and a heart back. Creepers flash faster and faster, then explode — smash them first (last-second = clutch bonus)!</span>
-        </p>
-        <ul class="feature-grid" id="featureGrid"></ul>
-        <p class="small" style="margin-top:10px;text-align:center;font-weight:900">
-          Every game rolls a biome: 🌳 Plains · 🏜️ Desert x1.1 · ❄️ Snow x1.2 · 🌌 End x1.4 · 🔥 Nether x1.5 points
-        </p>
-        <p class="howto-line" style="margin-top:12px">
-          <span class="ring-dot red" aria-hidden="true"></span>
-          <span><strong style="color:#8f1d14">Red ring = NEVER click.</strong> TNT blows up everything around it — those points are lost, and your combo too. Real diamond sparkles cyan; the fake is dull grey.</span>
-        </p>
-        <ul class="never-grid" id="neverGrid"></ul>
-        <p class="small" style="margin-top:12px;text-align:center;font-weight:900">❤️ You have 3 hearts — lose them all and it's game over!</p>
+    <!-- stepped first-run guide: one thing per whole page.
+         First-timers (no saved name) land here; returning players go
+         straight to the splash, and How to play re-enters these steps. -->
+    <div class="overlay" id="onboardOverlay" hidden>
+      <div class="mc-panel onboard-panel" role="dialog" aria-label="How to play">
+        <div class="step-kicker" id="onboardKicker">Step 1 of 3</div>
+        <div class="step-dots" id="onboardDots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+
+        <section data-onboard-step="1">
+          <div class="big-visual" aria-hidden="true">
+            <img id="onboardGoldImg" class="pixelated" alt="" />
+            <span class="big-ring"></span>
+          </div>
+          <h2>Smash the<br />gold ring!</h2>
+          <p>Tap right on the gold weak spot. You have <strong>30 seconds</strong> — smash as many as you can!</p>
+          <button type="button" class="mc-btn mc-btn-green onboard-next" data-onboard-next>Next ▶</button>
+          <div class="onboard-foot"><span class="spacer"></span><button type="button" class="mc-btn" data-onboard-skip>Skip</button></div>
+        </section>
+
+        <section data-onboard-step="2" hidden>
+          <div class="big-visual" aria-hidden="true">
+            <img id="onboardTntImg" class="pixelated" alt="" />
+            <span class="big-ring red"></span>
+            <span class="big-x">✕</span>
+          </div>
+          <h2 style="color:#8f1d14">Never click<br />red!</h2>
+          <p>TNT and traps cost you a heart. Lose all 3 hearts and it's game over.</p>
+          <div class="hearts-row" id="onboardHearts" aria-hidden="true"></div>
+          <div class="trap-row" id="onboardTraps" aria-hidden="true"></div>
+          <button type="button" class="mc-btn mc-btn-green onboard-next" data-onboard-next>Next ▶</button>
+          <div class="onboard-foot">
+            <button type="button" class="mc-btn" data-onboard-back>◀ Back</button>
+            <button type="button" class="mc-btn" data-onboard-skip>Skip</button>
+          </div>
+        </section>
+
+        <section data-onboard-step="3" hidden>
+          <img id="onboardCharImg" class="pixelated onboard-char char-bob" alt="" aria-hidden="true" />
+          <h2>What's your<br />name?</h2>
+          <p>For the family leaderboard — every JJHQ game will use it.</p>
+          <input id="onboardName" class="mc-slot name-input" maxlength="16" autocomplete="off"
+                 placeholder="Your name" aria-label="Your name for the leaderboard" />
+          <p class="name-error" id="onboardNameError" role="alert" hidden>Type your name first, then play!</p>
+          <button type="button" class="mc-btn mc-btn-green onboard-next" id="onboardPlay">▶ Play · 30 seconds</button>
+          <div class="onboard-foot">
+            <button type="button" class="mc-btn" data-onboard-back>◀ Back</button>
+            <button type="button" class="mc-btn" data-onboard-skip>Not yet</button>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -2317,7 +2386,7 @@ function setPhase(p) {
   $("hud").hidden = p === "menu";
   $("menuOverlay").hidden = p !== "menu";
   $("resultsOverlay").hidden = p !== "over";
-  if (p !== "menu") { $("settingsOverlay").hidden = true; $("howOverlay").hidden = true; $("boardOverlay").hidden = true; }
+  if (p !== "menu") { $("settingsOverlay").hidden = true; $("onboardOverlay").hidden = true; $("boardOverlay").hidden = true; }
   renderHud();
   renderCharacter();
   renderMenu();
@@ -2919,15 +2988,6 @@ window.MBB_LEADERBOARD = {
 };
 
 /* ---------------- screens ---------------- */
-var NEVER_CLICK = [
-  ["tnt", "Blows up nearby points! −1 heart"],
-  ["villager", "−75, −1 heart. He's friendly!"],
-  ["bedrock", "Unbreakable (combo only)"],
-  ["lava", "−50, −1 heart. Hot!"],
-  ["cactus", "−40, −1 heart. Spiky!"],
-  ["potato", "Poison! −2s, −1 heart"],
-  ["fakeDiamond", "Dull grey fake (combo only)"]
-];
 function renderMenu() {
   $("menuSprites").innerHTML = ["creeper", "pig", "diamond", "apple", "spider", "emerald"].map(function (k) {
     return '<span class="mc-slot-dark"><img class="pixelated" alt="" src="' + sprites.targets[k] + '"></span>';
@@ -2937,25 +2997,72 @@ function renderMenu() {
   else bestEl.hidden = true;
 }
 function renderSettings() {
-  var features = [
-    [sprites.pickaxes[3], "<strong>Pickaxe upgrades.</strong> Smash to level up wood→netherite: wider ring, tough blocks crack in fewer hits."],
-    [sprites.targets.book, "<strong>Enchanted books.</strong> Fortune = double points, Efficiency = slow-mo, Silk Touch = next trap doesn't count."],
-    [sprites.targets.diamond, "<strong>Ore veins.</strong> Clear a whole diamond/gold cluster before it vanishes for +300."],
-    [sprites.targets.zombie, "<strong>Night falls.</strong> Last 10s go dark, mobs swarm, zombie horde at 5s!"]
-  ];
-  $("featureGrid").innerHTML = features.map(function (f) {
-    return '<li class="mc-slot"><img class="pixelated" alt="" src="' + f[0] + '"><span>' + f[1] + "</span></li>";
-  }).join("");
-  $("neverGrid").innerHTML = NEVER_CLICK.map(function (n) {
-    return '<li class="mc-slot"><img class="pixelated" alt="" src="' + sprites.targets[n[0]] + '"><span><strong>' +
-      KINDS[n[0]].label + ".</strong> " + n[1] + "</span></li>";
-  }).join("");
   $("charSteve").querySelector("img").src = sprites.characters.steve.happy;
   $("charAlex").querySelector("img").src = sprites.characters.alex.happy;
   $("charSteve").setAttribute("aria-pressed", String(character === "steve"));
   $("charAlex").setAttribute("aria-pressed", String(character === "alex"));
   $("soundBtn").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
 }
+
+/* Stepped first-run guide (one thing per page). Shown automatically only
+   when no name is saved yet; returning players land on the splash Play
+   button, and How to play re-enters the steps from step 1. */
+var onboardStep = 1;
+function renderOnboardSprites() {
+  $("onboardGoldImg").src = sprites.targets.diamond;
+  $("onboardTntImg").src = sprites.targets.tnt;
+  $("onboardCharImg").src = sprites.characters[character].happy;
+  $("onboardHearts").innerHTML = heartImgs(MAX_HEARTS, 38);
+  $("onboardTraps").innerHTML = ["lava", "cactus", "potato", "villager"].map(function (k) {
+    return '<span class="mc-slot-dark"><img class="pixelated" alt="" src="' + sprites.targets[k] +
+      '"><span class="ring-dot red"></span></span>';
+  }).join("");
+}
+function showOnboard(step) {
+  onboardStep = Math.max(1, Math.min(3, step));
+  renderOnboardSprites();
+  document.querySelectorAll("[data-onboard-step]").forEach(function (sec) {
+    sec.hidden = Number(sec.getAttribute("data-onboard-step")) !== onboardStep;
+  });
+  $("onboardKicker").textContent = "Step " + onboardStep + " of 3";
+  $("onboardDots").querySelectorAll("span").forEach(function (dot, i) {
+    dot.className = i === onboardStep - 1 ? "on" : "";
+  });
+  if (onboardStep === 3) {
+    var input = $("onboardName");
+    if (!input.value) input.value = playerName || "";
+    $("onboardNameError").hidden = true;
+  }
+  $("onboardOverlay").hidden = false;
+  $("onboardOverlay").scrollTop = 0;
+}
+var onboardSeen = lsGet("mbb-onboard-seen", false) === true;
+function hideOnboard() {
+  $("onboardOverlay").hidden = true;
+  onboardSeen = true;
+  lsSet("mbb-onboard-seen", true); // skipped/finished once = returning player next time
+}
+document.querySelectorAll("[data-onboard-next]").forEach(function (btn) {
+  btn.addEventListener("click", function () { showOnboard(onboardStep + 1); });
+});
+document.querySelectorAll("[data-onboard-back]").forEach(function (btn) {
+  btn.addEventListener("click", function () { showOnboard(onboardStep - 1); });
+});
+document.querySelectorAll("[data-onboard-skip]").forEach(function (btn) {
+  btn.addEventListener("click", hideOnboard);
+});
+function onboardPlay() {
+  var name = $("onboardName").value.trim().slice(0, 16);
+  if (!name) { $("onboardNameError").hidden = false; $("onboardName").focus(); return; }
+  playerName = name;
+  sharedNameSet(name); // shared jjhq_player_name, same as posting a score
+  hideOnboard();
+  startGame();
+}
+$("onboardPlay").addEventListener("click", onboardPlay);
+$("onboardName").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); onboardPlay(); }
+});
 function renderResults() {
   if (!finalStats) return;
   var f = finalStats;
@@ -3107,10 +3214,7 @@ document.addEventListener("visibilitychange", function () {
     if (phase === "playing") acquireWakeLock(); // lock drops when tab hides
   }
 });
-$("howBtn").addEventListener("click", function () {
-  renderSettings();
-  $("howOverlay").hidden = false;
-});
+$("howBtn").addEventListener("click", function () { showOnboard(1); });
 $("settingsBtn").addEventListener("click", function () {
   renderSettings();
   $("settingsOverlay").hidden = false;
@@ -3118,7 +3222,6 @@ $("settingsBtn").addEventListener("click", function () {
 document.querySelectorAll("[data-close-sheet]").forEach(function (btn) {
   btn.addEventListener("click", function () {
     $("settingsOverlay").hidden = true;
-    $("howOverlay").hidden = true;
     $("boardOverlay").hidden = true;
   });
 });
@@ -3141,6 +3244,7 @@ migrateLegacyScores();
 renderBoards();
 renderMute();
 setPhase("menu");
+if (!playerName && !onboardSeen && !(best > 0)) showOnboard(1); // first run only: stepped guide, one thing per page; returning players land on the splash
 refreshBoard(); // sync anything queued from an earlier session + load the family board
 
 /* Offline support on the GitHub Pages copy: register the site service

@@ -93,6 +93,7 @@
     font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(28px,8vw,36px);letter-spacing:.5px;
     box-shadow:0 7px 0 #17451c,0 12px 20px rgba(30,100,40,.35);touch-action:none;user-select:none;-webkit-user-select:none}
   .big-btn:active{transform:translateY(4px);box-shadow:0 3px 0 #17451c}
+  .big-btn:disabled{opacity:.72;cursor:wait}
   .bottom-zone{flex:0 0 auto}
   /* choice */
   .choice-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:8px 16px 4px;min-height:0}
@@ -100,8 +101,33 @@
     align-items:center;justify-content:center;gap:8px;font-family:"Baloo 2",sans-serif;font-weight:800;
     font-size:clamp(28px,8vw,38px);color:#1b5e20;box-shadow:0 7px 0 #b9d8ba;padding:12px}
   .choice-card:active{transform:scale(.97)}
-  .choice-card.voice{border-color:#b39ddb;color:#4527a0;box-shadow:0 7px 0 #b39ddb}
+  .choice-card.voice{border-color:#b39ddb;color:#4527a0;box-shadow:0 7px 0 #b39ddb;background:#f3efff}
+  .choice-grid .choice-card:not(.voice){background:#eaf7ec}
   .choice-card svg{width:min(34vw,150px,26dvh);height:auto;min-height:0}
+  /* stepped first-run: one thing per whole page */
+  .step-head{flex:0 0 auto;text-align:center;padding:10px 20px 2px}
+  .step-kicker{font-weight:900;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#8a7d55}
+  .step-title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(32px,9vw,42px);
+    line-height:1.08;color:#1b5e20;margin-top:2px}
+  .step-sub{font-weight:900;font-size:17px;color:#5d3a1a;margin-top:4px;line-height:1.3}
+  .choice-card .big-ico{font-size:clamp(72px,22vw,104px);line-height:1.05}
+  .choice-card small{font-family:"Nunito",sans-serif;font-weight:900;font-size:16px;color:#5d3a1a;line-height:1.25}
+  .step-pill{position:absolute;left:10px;top:10px;z-index:6;background:#fff;border:2.5px solid #2e7d32;
+    color:#1b5e20;border-radius:99px;padding:5px 13px;font-family:"Baloo 2",sans-serif;
+    font-weight:800;font-size:15px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .mic-meter-zone{flex:0 0 auto;padding:14px 22px 0}
+  .mic-track{position:relative;height:38px;border-radius:99px;border:3.5px solid #d9c99b;
+    background:#fff;overflow:hidden}
+  .mic-fill{position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,#ffd23f,#ff8c1a 55%,#e4572e 85%,#b3271e);transition:width .06s linear}
+  .mic-goal{position:absolute;top:-2px;bottom:-2px;width:5px;background:#2e7d32;border-radius:3px;z-index:2}
+  .mic-status{min-height:40px;text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;
+    font-size:clamp(20px,6vw,25px);line-height:1.2;padding:10px 18px 0;color:#2e7d32}
+  .mic-status.try{color:#e4572e}
+  .hold-fallback{display:flex;align-items:center;justify-content:center;width:calc(100% - 36px);
+    margin:12px 18px 0;min-height:62px;border:3.5px solid #b9d8ba;border-radius:20px;background:#fff;
+    color:#1b5e20;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:23px;box-shadow:0 5px 0 #b9d8ba}
+  .hold-fallback:active{transform:translateY(3px);box-shadow:none}
   /* per-cook choice: Roar (short) or Hold (long), same slot as the big button */
   .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;
     width:calc(100% - 36px);margin:8px 18px 0}
@@ -917,8 +943,9 @@ var S={screen:"cover",pageIdx:0,order:null,phase:"idle",kind:"cook",side:1,power
   rushRunId:null,rushSubmitted:false,rushLbStatus:"",topBunOn:false,buildDone:false,cookedPower:0,practiceReturn:"story",
   windAt:-1,windDir:1,windUntil:0,hiccupAt:-1,hiccupDone:false,hiccupSince:0,sputtered:false,
   resume:false,perfect:false,holding:false,rescueHold:false,
-  cookMode:null,attemptElapsed:0};
-var timers=[],tickRaf=null,voiceRaf=null,lastT=0;
+  cookMode:null,attemptElapsed:0,firstRun:false,micTestReturn:"first",micTestPrevScreen:"cover",
+  micTestDone:false};
+var timers=[],tickRaf=null,voiceRaf=null,lastT=0,micTestRaf=null;
 function later(fn,ms){var id=setTimeout(fn,ms);timers.push(id);return id;}
 function clearTimers(){timers.forEach(clearTimeout);timers=[];}
 function stopTick(){if(tickRaf)cancelAnimationFrame(tickRaf);tickRaf=null;}
@@ -1018,7 +1045,7 @@ function showShareFallback(){
    cut off by the phone dimming. Released everywhere else. */
 var wakeLockSentinel=null,wakeLockPending=false,wakeLockWanted=false;
 function wakeLockDesired(){
-  return S.screen==="rush"||S.screen==="practice"
+  return S.screen==="rush"||S.screen==="practice"||S.screen==="mictest"
     ||(S.screen==="page"&&PAGES[S.pageIdx]&&PAGES[S.pageIdx].type==="order");}
 function wakeLockRelease(){
   var s=wakeLockSentinel;wakeLockSentinel=null;
@@ -1083,7 +1110,7 @@ function inAppBrowser(){
     .test(navigator.userAgent||"");}
 var inAppDismissed=false;
 try{inAppDismissed=localStorage.getItem("jjhqInAppBannerDismissed")==="1";}catch(e){}
-function setScreen(name){clearTimers();stopLoop();sizzleStop();roarStop();toastEl.style.display="none";
+function setScreen(name){clearTimers();stopLoop();stopMicTestLoop();sizzleStop();roarStop();toastEl.style.display="none";
   S.screen=name;S.phase="idle";S.holding=false;S.rescueHold=false;wakeLockSync();}
 
 /* ================= shared family leaderboard (Burger Rush) =================
@@ -1272,14 +1299,162 @@ function renderCover(){
     renderCover();});
   document.getElementById("startBtn").addEventListener("click",function(){
     audio();sndPop();
-    S.practiceReturn="story";renderDemo();
+    S.practiceReturn="story";
+    if(isReturningPlayer()){
+      /* returning players skip the steps: cover Start goes to the story,
+         Roar-or-Hold is still chosen at every cook as before */
+      save.firstRunDone=true;persist();S.firstRun=false;S.pageIdx=0;renderPage();
+    }else{
+      S.firstRun=true;renderFirstRunChoice();
+    }
   });}
+/* Anyone who has cooked before (or finished the steps) is returning.
+   A brand-new player gets one thing per whole page: Step 1 choose
+   Roar or Hold (with a quick mic test if Roar), Step 2 the existing
+   demo + practice, then the story. */
+function isReturningPlayer(){
+  return !!(save.firstRunDone||save.modeChosen||save.totalServed>0
+    ||(save.stamps&&save.stamps.length));}
+function renderFirstRunChoice(){
+  setScreen("firstrun");
+  S.firstRun=true;
+  var d=cookDurations();
+  app.innerHTML=topBar({back:true})
+    +"<div class='step-head'><div class='step-kicker'>Step 1 of 2</div>"
+    +"<div class='step-title'>How will you RAWR?</div></div>"
+    +"<div class='choice-grid'>"
+    +"<button class='choice-card voice' id='firstRoarBtn' aria-label='Roar with your voice'>"
+    +"<span class='big-ico'>🎤</span>Roar<small>🔥 short · "+d.roar+"s<br>with your voice</small></button>"
+    +"<button class='choice-card' id='firstHoldBtn' aria-label='Press and hold'>"
+    +"<span class='big-ico'>👆</span>Hold<small>🔥🔥 long · "+d.hold+"s<br>press &amp; hold</small></button>"
+    +"</div><div class='bottom-zone pad-b'><div style='height:6px'></div></div>";
+  bindTopBar(function(){S.firstRun=false;renderCover();});
+  document.getElementById("firstRoarBtn").addEventListener("click",function(){
+    audio();sndPop();save.mode="roar";persist();renderMicTest("first");});
+  document.getElementById("firstHoldBtn").addEventListener("click",function(){
+    audio();sndPop();save.mode="hold";persist();renderDemo();});}
+/* Quick roar test: its own whole page. Allow the mic, roar, watch the
+   meter cross the green line, Continue. Hold is always one tap away.
+   Same detection as cooking: sound on/off only, length is what counts,
+   pitch and loudness never matter beyond being heard. */
+function renderMicTest(returnTo){
+  setScreen("mictest");
+  S.micTestReturn=returnTo||"first";
+  S.micTestDone=false;
+  var first=S.micTestReturn==="first";
+  app.innerHTML=topBar({back:true})
+    +"<div class='step-head'><div class='step-kicker'>"+(first?"Step 1 of 2 · ":"")+"Microphone test</div>"
+    +"<div class='step-title'>🎤 Roar test</div>"
+    +"<div class='step-sub'>Any roar works — Dewi just needs to hear you!</div></div>"
+    +"<div class='scene-wrap' id='sceneWrap'>"+sceneSVG({customer:"sheep",patty:"#8d4a2f"})+"</div>"
+    +"<div class='mic-meter-zone'><div class='mic-track'>"
+    +"<div class='mic-fill' id='micTestFill'></div>"
+    +"<div class='mic-goal' id='micTestGoal' style='left:22%'></div></div></div>"
+    +"<div class='mic-status' id='micTestStatus'>Tap Allow, then roar! 🐲</div>"
+    +"<div class='bottom-zone pad-b'>"
+    +"<button class='big-btn pulse' id='micTestMainBtn'>🎤 Allow microphone</button>"
+    +"<button class='hold-fallback' id='micTestHoldBtn'>👆 Use Hold instead</button>"
+    +"</div>";
+  bindTopBar(exitMicTest);
+  document.getElementById("micTestMainBtn").addEventListener("click",function(){
+    audio();sndPop();
+    if(S.micTestDone)finishMicTest(true);
+    else startMicTest();});
+  document.getElementById("micTestHoldBtn").addEventListener("click",function(){
+    audio();sndPop();finishMicTest(false);});}
+function stopMicTestLoop(){
+  if(micTestRaf)cancelAnimationFrame(micTestRaf);micTestRaf=null;}
+function micTestStatus(msg,tryAgain){
+  var el=document.getElementById("micTestStatus");
+  if(el){el.textContent=msg;el.classList.toggle("try",!!tryAgain);}}
+function startMicTest(){
+  S.micTestDone=false;
+  var btn=document.getElementById("micTestMainBtn");
+  if(btn){btn.disabled=true;btn.textContent="🎤 Listening…";btn.classList.remove("pulse");}
+  micTestStatus("Tap Allow, then roar! 🐲");
+  ensureMic(function(ok){
+    if(S.screen!=="mictest"){teardownMic();return;}
+    if(!ok){
+      micTestStatus("🎤✕ Mic blocked — Hold works great! 👆",true);
+      if(btn){btn.disabled=false;btn.textContent="🎤 Try mic again";}
+      return;
+    }
+    micTestStatus("Roar! 🎤🔥");
+    var samples=[],threshold=0.008,started=performance.now(),soundSince=0,lastEase=started;
+    function watch(t){
+      if(S.screen!=="mictest")return;
+      var lvl=micLevel(),score=lvl.score;
+      var fill=document.getElementById("micTestFill"),goal=document.getElementById("micTestGoal");
+      var heard=score>(t-started<800?0.03:threshold);
+      if(fill)fill.style.width=Math.min(100,score/0.06*100)+"%";
+      /* Dewi flames along with the meter, so being heard is visible */
+      var wrap=document.getElementById("sceneWrap"),mo=document.getElementById("mouthOpen");
+      if(wrap)wrap.classList.toggle("roaring",heard);
+      if(mo)mo.setAttribute("opacity",heard?"1":"0");
+      aimFlame(heard?Math.min(100,score/0.06*100):0,false,242);
+      if(t-started<800){
+        samples.push(score);
+        /* already roaring? don't make them wait */
+        if(score>0.03){if(!soundSince)soundSince=t;
+          if(t-soundSince>=200){micTestSuccess();return;}}
+        else soundSince=0;
+      }else{
+        if(samples.length){threshold=thresholdFromSamples(samples);samples=[];}
+        if(goal)goal.style.left=Math.min(96,threshold/0.06*100)+"%";
+        if(score>threshold){
+          if(!soundSince)soundSince=t;
+          if(t-soundSince>=250){micTestSuccess();return;}
+        }else soundSince=0;
+        /* same easing as cooking: never demand a shout */
+        if(t-lastEase>=700){lastEase=t;
+          threshold=Math.max(MIC_FLOOR,threshold*0.78);}
+        if(t-started>=7000)micTestStatus("A bit louder — or use Hold 👆",true);
+      }
+      micTestRaf=requestAnimationFrame(watch);
+    }
+    micTestRaf=requestAnimationFrame(watch);
+  });}
+function micTestSuccess(){
+  stopMicTestLoop();
+  S.micTestDone=true;
+  micThreshold=Math.min(micThreshold,MIC_CAP);
+  var fill=document.getElementById("micTestFill");
+  if(fill)fill.style.width="100%";
+  micTestStatus("✓ I can hear you! 🎉");
+  sndWin();burst();
+  var btn=document.getElementById("micTestMainBtn");
+  if(btn){btn.disabled=false;btn.classList.add("pulse");btn.textContent="Continue ▶";}
+  var wrap=document.getElementById("sceneWrap"),mo=document.getElementById("mouthOpen");
+  if(wrap)wrap.classList.add("roaring");
+  if(mo)mo.setAttribute("opacity","1");
+  aimFlame(100,false,242);}
+/* Back out of the test without changing the saved Roar/Hold favourite */
+function exitMicTest(){
+  stopMicTestLoop();teardownMic();
+  if(S.micTestReturn==="settings"){
+    S.screen=S.micTestPrevScreen||"cover";
+    closeSettings(); /* rebuilds whatever was underneath, progress kept */
+  }else{
+    renderFirstRunChoice();
+  }}
+function finishMicTest(roarOk){
+  stopMicTestLoop();
+  if(roarOk){save.mode="roar";}
+  else{save.mode="hold";teardownMic();}
+  persist();
+  if(S.micTestReturn==="settings"){
+    S.screen=S.micTestPrevScreen||"cover";
+    closeSettings(); /* rebuilds whatever was underneath, progress kept */
+  }else{
+    renderDemo(); /* Step 2 */
+  }}
 function renderDemo(){
   setScreen("demo");
   collectWelsh("Ymarfer");
   app.innerHTML=topBar()
     +"<div class='scene-wrap' id='sceneWrap'>"+sceneSVG({customer:"sheep",order:PRACTICE,patty:pattyColour(PRACTICE,0),toppingsGot:[],topBun:false})
     +"<button class='skip-btn' id='skipBtn' aria-label='Skip'>⏭</button>"
+    +(S.firstRun?"<div class='step-pill'>Step 2 of 2</div>":"")
     +"<div class='caption-pill' id='demoCaption'>👀 Watch Dewi…</div></div>"
     +"<div class='bottom-zone pad-b'><div style='height:18px'></div></div>";
   bindTopBar();
@@ -1378,10 +1553,15 @@ function renderPractice(){
   S.order=PRACTICE;S.orderCount=0;startOrder();
   app.innerHTML=topBar()+cookScreenHTML();
   bindTopBar();bindCook();
+  if(S.firstRun&&S.practiceReturn==="story"){
+    var wrap=document.getElementById("sceneWrap");
+    if(wrap){var pill=document.createElement("div");pill.className="step-pill";
+      pill.textContent="Step 2 of 2 · Your turn!";wrap.appendChild(pill);}}
   var skip=document.getElementById("skipBtn");
   if(skip)skip.addEventListener("click",function(){sndPop();afterPractice();});
   setReadyState();}
 function afterPractice(){
+  save.firstRunDone=true;S.firstRun=false;persist();
   if(S.practiceReturn==="cert")renderCert();
   else if(S.practiceReturn==="cover")renderCover();
   else{S.pageIdx=0;renderPage();}}
@@ -2164,7 +2344,8 @@ function startVoiceWatch(){
   voiceRaf=requestAnimationFrame(watch);}
 /* small test surface for synthetic-audio verification */
 window.RAWR={scoreSamples:scoreSamples,thresholdFromSamples:thresholdFromSamples,lbMerge:lbMerge,
-  state:function(){return {phase:S.phase,mode:save.mode,cookMode:S.cookMode,
+  state:function(){return {screen:S.screen,firstRun:S.firstRun,
+    firstRunDone:!!save.firstRunDone,phase:S.phase,mode:save.mode,cookMode:S.cookMode,
     power:S.power,attemptElapsed:S.attemptElapsed,limitSecs:attemptLimitSecs(),
     durations:cookDurations(),muted:save.muted,
     threshold:micThreshold,level:voice.level,rescueShown:voice.rescueShown,
@@ -2281,7 +2462,7 @@ function isEquipped(id){
   if(id==="apron-purple")return save.equipped.apron==="purple";
   return false;}
 function openSettings(){
-  stopLoop();sizzleStop();roarStop();wakeLockRelease();
+  stopLoop();stopMicTestLoop();sizzleStop();roarStop();wakeLockRelease();
   if(S.phase==="roaring"||S.phase==="quiet"||S.phase==="wait"||S.phase==="roarnow"||S.phase==="hiccup"){
     S.phase="ready";S.resume=S.power>0;}
   renderSettings();
@@ -2290,6 +2471,8 @@ function closeSettings(){
   settingsEl.classList.remove("open");
   var wasTopping=S.phase==="topping";
   if(S.screen==="cover")renderCover();
+  else if(S.screen==="firstrun")renderFirstRunChoice();
+  else if(S.screen==="mictest")renderMicTest(S.micTestReturn||"first");
   else if(S.screen==="demo")renderDemo();
   else if(S.screen==="cert")renderCert();
   else if(S.screen==="rushResults")renderRushResults();
@@ -2299,6 +2482,10 @@ function closeSettings(){
     clearTimers();stopLoop();sizzleStop();roarStop();
     if(S.screen==="practice"){
       app.innerHTML=topBar()+cookScreenHTML();bindTopBar();
+      if(S.firstRun&&S.practiceReturn==="story"){
+        var pwrap=document.getElementById("sceneWrap");
+        if(pwrap){var ppill=document.createElement("div");ppill.className="step-pill";
+          ppill.textContent="Step 2 of 2 · Your turn!";pwrap.appendChild(ppill);}}
       var skip=document.getElementById("skipBtn");
       if(skip)skip.addEventListener("click",function(){sndPop();afterPractice();});
     }else if(S.screen==="rush"){
@@ -2345,6 +2532,8 @@ function renderSettings(){
     +"<div class='set-label'>Play</div><div class='set-actions'>"
     +"<button class='btn-practise' id='setPractise'>🎯 Practise</button>"
     +"<button class='btn-rush' id='setRush'>🍔💨 Burger Rush</button></div>"
+    +"<div class='set-label'>Microphone</div><div class='set-actions' style='grid-template-columns:1fr'>"
+    +"<button class='btn-practise' id='setMicTest'>🎤 Test microphone</button></div>"
     +"<div class='set-label'>Dewi's outfits · ⭐ "+save.totalPerfect+"</div>"+unlocks
     +"<div class='set-label'>Welsh words</div><div class='welsh-grid'>"+welsh+"</div>"
     +(deferredInstall
@@ -2367,6 +2556,11 @@ function renderSettings(){
     settingsEl.classList.remove("open");S.practiceReturn="cover";renderPractice();});
   document.getElementById("setRush").addEventListener("click",function(){
     settingsEl.classList.remove("open");renderRush();});
+  document.getElementById("setMicTest").addEventListener("click",function(){
+    settingsEl.classList.remove("open");
+    if(S.screen==="mictest"){renderMicTest(S.micTestReturn||"first");return;}
+    S.micTestPrevScreen=S.screen;
+    renderMicTest("settings");});
   settingsEl.querySelectorAll("[data-equip]").forEach(function(b){
     b.addEventListener("click",function(){
       var id=b.getAttribute("data-equip");

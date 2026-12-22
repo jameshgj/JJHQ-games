@@ -273,7 +273,7 @@
   .wiz-extra{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px;margin:12px auto 0}
   .wiz-extra button{flex:1 1 160px;min-height:54px;font-size:17px;border-radius:16px}
   .wiz-body{max-width:640px;margin:0 auto}
-  .wiz-body .cam-box{max-height:46dvh}
+  .wiz-body .cam-box{max-height:26dvh}
   .wiz-status{background:#0a1030;border:2px solid var(--line);border-radius:14px;padding:11px 14px;
     font-weight:900;line-height:1.45;margin:12px 0 0;text-align:center}
   .wiz-status.good{border-color:var(--green);color:var(--green)}
@@ -306,6 +306,12 @@
     animation:cornerPulse .8s ease-in-out infinite alternate;z-index:6}
   @keyframes cornerPulse{from{scale:1}to{scale:1.22}}
   @media(prefers-reduced-motion:reduce){.corner-handle.highlight{animation:none}}
+  @media(max-width:560px){
+    .hero{padding-top:4px}.hero .rings{width:34px;height:34px}
+    .hero h1{font-size:27px;margin-top:4px}.hero p{font-size:14px;margin-top:4px}
+    .wizard{margin-top:10px;padding:14px 14px 12px}
+    #mirrorSetup h2{font-size:24px}
+  }
 </style>
 <style>
   /* ---------- Phone referee ---------- */
@@ -375,7 +381,7 @@
   }
   #mirrorSetup h2{margin:0 0 8px;font-size:27px}
   #mirrorSetup p{color:var(--muted);font-weight:800;line-height:1.55;margin:6px 0}
-  #mirrorSetup .cam-box{max-height:44dvh}
+  #mirrorSetup .cam-box{max-height:27dvh}
   .setup-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
   .setup-btns button{flex:1 1 150px;font-size:18px;padding:14px;border-radius:16px}
   /* ---------- Leaderboard modal ---------- */
@@ -1077,7 +1083,7 @@ function setSharedPlayerName(name){
 }
 const savedSettings=store('nerf-settings-v1');
 const settings=Object.assign(
-  {names:['Harvey','Quentin'],rounds:3,still:false,sound:true,speech:false,syncLeaderboard:true},
+  {names:['Harvey','Quentin'],rounds:3,still:false,sound:true,speech:false,syncLeaderboard:true,setupDone:null},
   savedSettings||{});
 if(!Array.isArray(settings.names)||!settings.names.length)settings.names=['Harvey','Quentin'];
 function saveSettings(){store('nerf-settings-v1',settings);}
@@ -2252,7 +2258,7 @@ function cleanupSession(){
 }
 function exitToLanding(){
   cleanupSession();showScreen('landing');
-  try{wiz.step=0;wiz.corner=0;renderWizard();}catch(e){}
+  try{wiz.step=0;wiz.corner=0;wiz.summary=!!settings.setupDone;renderWizard();}catch(e){}
   if(typeof showUpdateToastIfLanding==='function')showUpdateToastIfLanding();
 }
 function makeEngine(){
@@ -2362,11 +2368,12 @@ function mirrorSetupUI(){
   const title=$('mirrorSetupTitle'),text=$('mirrorSetupText'),
         primary=$('mirrorLockBtn'),skip=$('mirrorSkipBtn'),retest=$('mirrorRetestBtn');
   $('mirrorSensBlock').hidden=mirrorPhase!=='test';
-  $('mirrorSetupCamBox').style.display=(mirrorPhase==='ready'&&mirrorNoCamera)?'none':'';
+  $('mirrorSetupCamBox').style.display=mirrorPhase==='ready'?'none':'';
+  $('mirrorSetupStatus').style.display=mirrorPhase==='ready'?'none':'';
   skip.hidden=mirrorPhase!=='test';
   retest.hidden=mirrorPhase!=='test';
   $('mirrorNoCamBtn').hidden=!(mirrorPhase==='corners');
-  if(mirrorGuided)mirrorDots(mirrorPhase==='corners'?4:mirrorPhase==='test'?5:6,7);
+  if(mirrorGuided)mirrorDots(mirrorPhase==='ready'?4:3,5);
   else{$('mirrorDots').innerHTML='';$('mirrorStepLabel').textContent='';}
   if(mirrorPhase==='corners'){
     if(mirrorGuided){
@@ -2386,10 +2393,11 @@ function mirrorSetupUI(){
       '<b>Stand to the side so your shadow isn\'t on the wall.</b>';
     primary.textContent='Next →';
   }else{ /* ready */
-    title.textContent='You\'re ready!';
-    text.innerHTML='Shoot <b>only when it says READY</b>. <b>3 shots each</b>, then swap. '+
-      'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
-    primary.textContent='▶ Start game';
+    title.textContent='Foam darts only — you\'re ready!';
+    text.innerHTML='<b>Soft foam darts only</b>, eye protection is a good idea, nobody between phone and wall. '+
+      'Shoot <b>only when it says READY</b> — <b>3 shots each</b>, then swap. '+
+      'Don\'t shoot the bomb (−20). Missed a dart? Tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
+    primary.textContent='▶ Play';
   }
   if(mirrorRig){
     mirrorRig.highlightCorner=(mirrorGuided&&mirrorPhase==='corners')?mirrorCorner:-1;
@@ -2446,9 +2454,24 @@ function startMirror(opts){
   mirrorRig.handlesVisible=true;mirrorRig.tapEnabled=false;mirrorRig.setLocked(false);
   mirrorRig.attachTo($('mirrorSetupCamBox'));
   mirrorSetupLayout(true);
+  if(opts.savedPlay&&mirrorNoCamera){
+    mirrorPhase='ready';mirrorSetupUI();mirrorLock();return;
+  }
   if(mirrorNoCamera){
     mirrorPhase='ready';
     $('mirrorSetupStatus').textContent='No camera — you\'ll tap the wall where each dart lands, or use Miss.';
+  }else if(opts.savedPlay){
+    /* Returning player: reuse saved corners/sensitivity, straight to play.
+       If the camera won't start, fall back to guided corners. */
+    mirrorPhase='ready';
+    $('mirrorSetupStatus').textContent='Starting camera with your saved corners…';
+    mirrorSetupUI();
+    mirrorRig.start().then(ok=>{
+      if(mode!=='mirror')return;
+      if(ok&&mirrorRig.stream){mirrorLock();}
+      else{mirrorPhase='corners';mirrorCorner=0;mirrorSetupUI();}
+    });
+    return;
   }else{
     mirrorPhase='corners';
     mirrorRig.start();
@@ -2468,6 +2491,7 @@ function mirrorPrimary(){
     playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
     mirrorPhase='ready';mirrorSetupUI();return;
   }
+  if(mirrorGuided&&!mirrorStarted)saveSetupDone('mirror','phone',mirrorNoCamera);
   mirrorLock(); /* ready -> start (or recal resume) */
 }
 function mirrorBack(){
@@ -2491,6 +2515,7 @@ function mirrorBack(){
     cleanupSession();showScreen('landing');
     wizRig=rig;wiz.cameraOn=!!(rig&&rig.stream);wiz.noCamera=false;
     if(wiz.cameraOn)requestWakeLock();
+    wiz.summary=false;wiz.corner=0;
     wiz.step=wizSteps().indexOf('prop');renderWizard();
     return;
   }
@@ -2782,18 +2807,28 @@ async function shareGame(){
   }
 }
 /* ================= guided setup wizard =================
-   Default path: one instruction per screen, big Next, progress dots.
-   Mirror mode hands off to the split-screen setup (corners/test/ready)
-   because the white rectangle must stay projected while aligning. */
+   Five steps, one thing per whole page, big Next, progress dots:
+   1 mode · 2 players (room code on the phone) · 3 prop phone + allow
+   camera · 4 corner calibration (+ one test dart) · 5 foam-darts
+   safety + Play. Mirror mode hands step 4/5 to the split-screen setup
+   because the white rectangle must stay projected while aligning.
+   Returning players with a saved setup get a compact summary + Play,
+   with Redo setup to re-enter the guide. Practice tapping lives in
+   Expert options (gear). */
 let wizRig=null,wizTestActive=false;
-const wiz={step:0,mode:'mirror',device:'phone',code:'',cameraOn:false,noCamera:false,corner:0,testSeen:null};
-function wizSteps(){
-  if(wiz.mode==='mirror')return ['mode','players','wall','prop','corners','test','ready'];
-  if(wiz.mode==='practice')return ['mode','players','ready'];
-  return wiz.device==='projector'
-    ?['mode','device','players','wall','ready']
-    :['mode','device','code','wall','prop','corners','test','ready'];
+const wiz={step:0,mode:'mirror',device:'phone',code:'',cameraOn:false,noCamera:false,corner:0,sub:'corners',testSeen:null,summary:false};
+function wizSteps(){return ['mode','players','prop','corners','ready'];}
+function saveSetupDone(mode,device,noCamera){
+  settings.setupDone={mode:mode,device:device,noCamera:!!noCamera,at:Date.now()};
+  saveSettings();
 }
+(function initWizFromSaved(){
+  const d=settings.setupDone;
+  if(d&&(d.mode==='mirror'||d.mode==='two')){
+    wiz.mode=d.mode;wiz.device=d.device==='projector'?'projector':'phone';
+    wiz.noCamera=!!d.noCamera;wiz.summary=true;
+  }
+})();
 function ensureWizRig(){
   if(!wizRig)wizRig=new CameraRig({});
   wizRig.opts.onShot=(x,y)=>wizTestShot(x,y);
@@ -2863,6 +2898,10 @@ function wizChoice(title,desc,sel,onclick){
   b.onclick=onclick;
   return b;
 }
+function wizModeLabel(){
+  if(wiz.mode==='mirror')return 'Phone + projector (mirror)';
+  return wiz.device==='projector'?'Projector screen (two-device)':'Phone camera (two-device)';
+}
 function renderWizard(){
   const steps=wizSteps();
   wiz.step=clamp(wiz.step,0,steps.length-1);
@@ -2870,49 +2909,79 @@ function renderWizard(){
   const dots=$('wizDots');dots.innerHTML='';
   steps.forEach((_,i)=>{
     const d=document.createElement('span');
-    d.className=i<wiz.step?'done':i===wiz.step?'now':'';
+    d.className=wiz.summary?'done':i<wiz.step?'done':i===wiz.step?'now':'';
     dots.appendChild(d);
   });
-  $('wizStepLabel').textContent='Step '+(wiz.step+1)+' of '+steps.length;
+  $('wizStepLabel').textContent=wiz.summary?'Saved setup':'Step '+(wiz.step+1)+' of '+steps.length;
   const ins=$('wizInstruction'),sub=$('wizSub'),body=$('wizBody'),extra=$('wizExtra');
   body.innerHTML='';extra.innerHTML='';
   const next=$('wizNextBtn'),back=$('wizBackBtn');
-  back.disabled=wiz.step===0;
+  back.disabled=wiz.summary||wiz.step===0;back.style.visibility=wiz.summary?'hidden':'';
   next.disabled=false;next.textContent='Next →';
   const statusBox=(text,good)=>{
     const d=document.createElement('div');
     d.className='wiz-status'+(good?' good':'');d.id='wizStatus';d.textContent=text;
     body.appendChild(d);return d;
   };
+  if(wiz.summary){
+    ins.textContent='Ready to play?';
+    const names=settings.names.map((n,i)=>(n||'').trim()||('Player '+(i+1))).join(' vs ');
+    sub.innerHTML='Your saved setup — tap <b>Play</b> and you\u2019re in.';
+    statusBox(wizModeLabel()+' · '+
+      (wiz.mode==='two'&&wiz.device==='phone'?'players set on the projector':names)+
+      (wiz.mode==='two'&&wiz.device==='projector'?' · room code shows on Play':
+       wiz.noCamera?' · no camera, tap to score':' · saved corners & sensitivity')+
+      ' · foam darts only',true);
+    if(wiz.mode==='two'&&wiz.device==='phone'){
+      const input=document.createElement('input');
+      input.className='wiz-code';input.maxLength=6;input.value=wiz.code;
+      input.placeholder='ABC123';input.autocomplete='off';
+      input.setAttribute('autocapitalize','characters');input.spellcheck=false;
+      input.setAttribute('aria-label','Room code from the wall');
+      input.style.marginTop='12px';
+      input.oninput=()=>{wiz.code=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');input.value=wiz.code;};
+      body.appendChild(input);
+      const note=document.createElement('p');note.className='note';
+      note.textContent='Type the new room code showing on the wall, then tap Play.';
+      body.appendChild(note);
+    }
+    const redo=document.createElement('button');
+    redo.type='button';redo.textContent='↻ Redo setup';
+    redo.onclick=()=>{wiz.summary=false;wiz.step=0;wiz.corner=0;renderWizard();};
+    extra.appendChild(redo);
+    next.textContent='▶ Play';
+    return;
+  }
   if(key==='mode'){
     ins.textContent='How are you playing?';
-    sub.innerHTML='Pick one — I\'ll walk you through it.';
+    sub.innerHTML='Pick one — I\u2019ll walk you through it, one step at a time.';
     const box=document.createElement('div');box.className='wiz-choices';
     box.append(
       wizChoice('Phone + projector (easiest)',
         'Mirror this phone to the projector. Its camera watches the wall.',
-        wiz.mode==='mirror',()=>{wiz.mode='mirror';renderWizard();}),
-      wizChoice('Projector + phone camera',
-        'Projector shows the targets; a phone camera watches the wall.',
-        wiz.mode==='two',()=>{wiz.mode='two';renderWizard();}),
-      wizChoice('Practice tapping',
-        'No projector, no camera — tap targets here.',
-        wiz.mode==='practice',()=>{wiz.mode='practice';renderWizard();}));
+        wiz.mode==='mirror',()=>{wiz.mode='mirror';wiz.device='phone';renderWizard();}),
+      wizChoice('Two devices — this is the projector',
+        'This screen shows the targets on the wall and gives you a room code.',
+        wiz.mode==='two'&&wiz.device==='projector',
+        ()=>{wiz.mode='two';wiz.device='projector';renderWizard();}),
+      wizChoice('Two devices — this is the phone camera',
+        'This phone watches the wall and spots the darts. Do the projector first.',
+        wiz.mode==='two'&&wiz.device==='phone',
+        ()=>{wiz.mode='two';wiz.device='phone';renderWizard();}));
     body.appendChild(box);
-  }else if(key==='device'){
-    ins.textContent='Which is this device?';
-    sub.innerHTML='Do the <b>projector first</b>, then the phone. You\'ll run this guide on both.';
-    const box=document.createElement('div');box.className='wiz-choices';
-    box.append(
-      wizChoice('This is the projector screen',
-        'This device shows the targets on the wall and gives you a room code.',
-        wiz.device==='projector',()=>{wiz.device='projector';renderWizard();}),
-      wizChoice('This is the phone camera',
-        'This phone watches the wall and spots the darts. You\'ll type in the room code.',
-        wiz.device==='phone',()=>{wiz.device='phone';renderWizard();}));
-    body.appendChild(box);
+  }else if(key==='players'&&wiz.mode==='two'&&wiz.device==='phone'){
+    ins.textContent='Type the room code from the wall';
+    sub.innerHTML='The projector screen is showing a <b>6-character code</b>. Players and scores are set on the projector — nothing else to type here.';
+    const input=document.createElement('input');
+    input.className='wiz-code';input.maxLength=6;input.value=wiz.code;
+    input.placeholder='ABC123';input.autocomplete='off';
+    input.setAttribute('autocapitalize','characters');input.spellcheck=false;
+    input.setAttribute('aria-label','Room code');
+    input.oninput=()=>{wiz.code=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');input.value=wiz.code;};
+    body.appendChild(input);
+    statusBox('No code on the wall yet? Run this guide on the projector first and pick \u201cTwo devices — this is the projector\u201d.');
   }else if(key==='players'){
-    ins.textContent='Who\'s playing?';
+    ins.textContent='Who\u2019s playing?';
     sub.innerHTML='One tap for the usual line-ups, or tap a name to change it. '+
       '<b>3 shots each</b>, then the turn passes — biggest score at the end wins the trophy.';
     const presets=document.createElement('div');presets.className='chips';
@@ -2951,53 +3020,34 @@ function renderWizard(){
       add.onclick=()=>{settings.names.push('');saveSettings();renderPlayerRows();renderWizard();};
       extra.appendChild(add);
     }
-  }else if(key==='code'){
-    ins.textContent='Type the room code from the wall';
-    sub.innerHTML='The projector screen is showing a <b>6-character code</b>. Names and scores are set on the projector — nothing else to type here.';
-    const input=document.createElement('input');
-    input.className='wiz-code';input.maxLength=6;input.value=wiz.code;
-    input.placeholder='ABC123';input.autocomplete='off';
-    input.setAttribute('autocapitalize','characters');input.spellcheck=false;
-    input.setAttribute('aria-label','Room code');
-    input.oninput=()=>{wiz.code=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');input.value=wiz.code;};
-    body.appendChild(input);
-    statusBox('No code on the wall yet? Run this guide on the projector first and pick “Projector + phone camera”.');
-  }else if(key==='wall'){
+  }else if(key==='prop'&&wiz.mode==='two'&&wiz.device==='projector'){
     ins.textContent='Point the projector at a plain wall';
-    if(wiz.mode==='mirror'){
-      sub.innerHTML='Make the picture <b>as big as you can</b>. Now mirror this phone to the projector '+
-        '(AirPlay, Chromecast or HDMI cable) and turn the phone <b>sideways</b> if you can. '+
-        'Dim the room lights — it helps the camera a lot.';
-    }else if(wiz.device==='projector'){
-      sub.innerHTML='Make the picture <b>as big as you can</b> on a plain wall. Dim the room lights — '+
-        'it helps the phone camera a lot. The targets will appear on a bright white rectangle.';
-    }else{
-      sub.innerHTML='Check the wall: you should see a <b>big bright white rectangle</b> with targets and the room code. '+
-        'Dim the room lights — it helps the camera a lot.';
-    }
-    statusBox('Plain wall, big picture, dim room. That\'s the whole trick.');
+    sub.innerHTML='Make the picture <b>as big as you can</b> on a plain wall, and dim the room lights — '+
+      'it helps the phone camera a lot. The targets will appear on a bright white rectangle.';
+    statusBox('Plain wall, big picture, dim room. That\u2019s the whole trick.');
   }else if(key==='prop'){
     ins.textContent='Prop your phone facing the wall';
-    sub.innerHTML='Put it <b>front-on to the wall, centred</b>, and <b>as close as you can while the whole picture is still visible</b>. '+
-      'Slightly to the side or below the projector beam is perfect, so nobody\'s shadow crosses the wall. '+
-      'Prop it steady — <b>don\'t hold it</b> — and turn it <b>sideways (landscape)</b>.<br><br>'+
-      'Next, your phone will ask permission to use the camera. The picture <b>never leaves this phone</b> — '+
-      'it only works out where each dart landed.';
+    sub.innerHTML=(wiz.mode==='mirror'
+      ?'Mirror this phone to the projector, picture <b>big on a plain wall</b>, room dim. Then prop it '
+      :'Prop the phone ')+
+      '<b>front-on, centred, sideways, steady — don\u2019t hold it</b>, close enough that the whole picture fits, '+
+      'out of the projector beam so shadows stay off the wall.<br><br>'+
+      'Then tap <b>Allow camera</b> and say yes. The picture <b>never leaves this phone</b>.';
     const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
     body.appendChild(camBox);
     if(wiz.cameraOn&&wizRig){
       ensureWizRig();
       wizRig.handlesVisible=false;wizRig.tapEnabled=false;
       wizRig.attachTo(camBox);
-      statusBox('✓ Camera on. Make sure the whole white rectangle is in the picture, then tap Next.',true);
+      statusBox('✓ Camera on — whole rectangle in the picture? Tap Next.',true);
     }else if(wiz.noCamera){
-      statusBox('No camera — you\'ll tap where each dart lands to score it by hand. Tap Next.');
+      statusBox('No camera — you\u2019ll tap where each dart lands to score it by hand. Tap Next.');
     }else{
-      statusBox('Prop the phone first, then tap “Turn camera on”.');
+      statusBox('Prop the phone first, then tap \u201cAllow camera\u201d.');
       next.disabled=true;
     }
     const camBtn=document.createElement('button');
-    camBtn.className='warn';camBtn.textContent=wiz.cameraOn?'📷 Camera is on':'📷 Turn camera on';
+    camBtn.className='warn';camBtn.textContent=wiz.cameraOn?'📷 Camera is on':'📷 Allow camera';
     camBtn.disabled=wiz.cameraOn;
     camBtn.onclick=async()=>{
       Sound.ensure();
@@ -3010,7 +3060,7 @@ function renderWizard(){
       renderWizard();
       if(!wiz.cameraOn){
         const s=$('wizStatus');
-        if(s)s.textContent='Camera didn\'t start. Check the permission, or tap “Continue without camera” — you can score shots by tapping.';
+        if(s)s.textContent='Camera didn\u2019t start. Check the permission, or tap \u201cContinue without camera\u201d — you can score shots by tapping.';
       }
     };
     const noBtn=document.createElement('button');
@@ -3020,22 +3070,17 @@ function renderWizard(){
       wiz.cameraOn=false;wiz.noCamera=true;renderWizard();
     };
     extra.append(camBtn,noBtn);
-  }else if(key==='corners'){
-    ins.textContent='Drag corner '+(wiz.corner+1)+' onto the wall';
-    sub.innerHTML='In the camera picture, drag the glowing <b>'+(wiz.corner+1)+'</b> onto the <b>'+
-      CORNER_NAMES[wiz.corner]+'</b> corner of the white rectangle. Then tap Next.';
-    const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
-    body.appendChild(camBox);
-    const rig=ensureWizRig();
-    rig.handlesVisible=true;rig.tapEnabled=false;rig.highlightCorner=wiz.corner;
-    rig.attachTo(camBox);
-    statusBox('One corner at a time — '+(wiz.corner+1)+' of 4.');
-    next.textContent=wiz.corner<3?'Next corner →':'Lock corners →';
-  }else if(key==='test'){
+  }else if(key==='corners'&&wiz.mode==='two'&&wiz.device==='projector'){
+    ins.textContent='The phone lines up the corners';
+    sub.innerHTML='When you tap Play, the wall shows the white rectangle and room code. '+
+      'On the phone, drag corners <b>1–4</b> onto the matching coloured corners of the rectangle, '+
+      'shoot one test dart, and lock them. Nothing to do on this screen.';
+    statusBox('Keep this picture big and the room dim while the phone calibrates.');
+  }else if(key==='corners'&&wiz.corner>=4){
     ins.textContent='Shoot one dart at the wall';
-    sub.innerHTML='Anywhere inside the white rectangle. It will bounce off — that\'s fine, '+
-      'I watch for the moment it hits. I\'ll tell you if I saw it, and where. '+
-      '<b>Stand to the side so your shadow isn\'t on the wall.</b>';
+    sub.innerHTML='Anywhere inside the white rectangle. It will bounce off — that\u2019s fine, '+
+      'I watch for the moment it hits. I\u2019ll tell you if I saw it, and where. '+
+      '<b>Stand to the side so your shadow isn\u2019t on the wall.</b>';
     const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
     body.appendChild(camBox);
     const rig=ensureWizRig();
@@ -3053,7 +3098,7 @@ function renderWizard(){
     range.oninput=()=>{val.textContent=range.value;rig.setSensitivity(Number(range.value));};
     row.append(range,val);body.appendChild(row);
     const labels=document.createElement('div');labels.className='sens-labels';
-    labels.innerHTML='<span>Seeing things that aren\'t darts? Slide left.</span>'+
+    labels.innerHTML='<span>Seeing things that aren\u2019t darts? Slide left.</span>'+
       '<span>Not seeing darts? Slide right.</span>';
     body.appendChild(labels);
     const retest=document.createElement('button');retest.textContent='↻ Retest';
@@ -3061,28 +3106,56 @@ function renderWizard(){
     const skip=document.createElement('button');skip.textContent='Skip test';
     skip.onclick=()=>wizNext();
     extra.append(retest,skip);
+  }else if(key==='corners'){
+    ins.textContent='Drag corner '+(wiz.corner+1)+' onto the wall';
+    sub.innerHTML='In the camera picture, drag the glowing <b>'+(wiz.corner+1)+'</b> onto the <b>'+
+      CORNER_NAMES[wiz.corner]+'</b> corner of the white rectangle. Then tap Next.';
+    const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
+    body.appendChild(camBox);
+    const rig=ensureWizRig();
+    rig.handlesVisible=true;rig.tapEnabled=false;rig.highlightCorner=wiz.corner;
+    rig.attachTo(camBox);
+    statusBox('One corner at a time — '+(wiz.corner+1)+' of 4.');
+    next.textContent=wiz.corner<3?'Next corner →':'Lock corners →';
   }else if(key==='ready'){
-    ins.textContent='You\'re ready!';
-    if(wiz.mode==='practice'){
-      sub.innerHTML='Tap the targets to shoot. <b>3 shots each</b>, then swap. '+
-        'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
-    }else if(wiz.mode==='two'&&wiz.device==='projector'){
-      sub.innerHTML='Tap Start and the wall will show a <b>room code</b>. Then run this guide on the phone, '+
-        'pick “Projector + phone camera” → “This is the phone camera”, and type the code in. '+
+    ins.textContent='Foam darts only — you\u2019re ready!';
+    if(wiz.mode==='two'&&wiz.device==='projector'){
+      sub.innerHTML='Tap Play and the wall will show a <b>room code</b>. Then run this guide on the phone, '+
+        'pick \u201cTwo devices — this is the phone camera\u201d, and type the code in. '+
         'Shoot <b>only when it says READY</b> — <b>3 shots each</b>, then swap.';
     }else{
-      sub.innerHTML='Shoot <b>only when it says READY</b>. <b>3 shots each</b>, then the banner names who\'s next. '+
-        'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. '+
-        'Biggest score at the end gets the trophy celebration. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
+      sub.innerHTML='Shoot <b>only when it says READY</b>. <b>3 shots each</b>, then the banner names who\u2019s next. '+
+        'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\u2019t shoot the bomb (−20)</b>. '+
+        'Biggest score at the end gets the trophy celebration. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\u2019re the referee.';
     }
-    if(wiz.mode!=='practice')statusBox('Stay safe: soft foam darts only, eye protection is a good idea, and nobody between the phone and the wall while it says READY.');
-    next.textContent=wiz.mode==='two'&&wiz.device==='projector'?'▶ Start — show room code':'▶ Start game';
+    statusBox('Stay safe: soft foam darts only, eye protection is a good idea, and nobody between the phone and the wall while it says READY.');
+    next.textContent=wiz.mode==='two'&&wiz.device==='projector'?'▶ Play — show room code':'▶ Play';
   }
+}
+function wizPlay(fromSummary){
+  saveSetupDone(wiz.mode,wiz.device,wiz.noCamera);
+  if(wiz.mode==='mirror'){
+    /* Returning player: reuse saved corners, straight to play (guided
+       corners return only if the camera won't start). */
+    startMirror({guided:true,rig:wizRig,noCamera:wiz.noCamera,savedPlay:!!fromSummary});
+    return;
+  }
+  if(wiz.mode==='two'&&wiz.device==='projector'){startProjector();return;}
+  startPhone(wiz.code,{rig:wizRig,noCamera:wiz.noCamera,
+    locked:!wiz.noCamera&&(!!fromSummary||!!(wizRig&&wizRig.locked))});
 }
 function wizNext(){
   const steps=wizSteps(),key=steps[wiz.step];
   Sound.ensure();
-  if(key==='code'){
+  if(wiz.summary){
+    if(wiz.mode==='two'&&wiz.device==='phone'&&wiz.code.length!==6){
+      const el=$('wizStatus');
+      if(el){el.className='wiz-status';el.textContent='Room codes are 6 characters — check the code on the wall.';}
+      return;
+    }
+    wizPlay(true);return;
+  }
+  if(key==='players'&&wiz.mode==='two'&&wiz.device==='phone'){
     if(wiz.code.length!==6){
       const el=$('wizStatus');
       if(el){el.className='wiz-status';el.textContent='Room codes are 6 characters — check the code on the wall.';}
@@ -3095,40 +3168,38 @@ function wizNext(){
       startMirror({guided:true,rig:wizRig,noCamera:wiz.noCamera});
       return;
     }
-    if(wiz.noCamera){wiz.step=wizSteps().indexOf('ready');renderWizard();return;}
+    if(wiz.mode==='two'&&wiz.device==='phone'&&wiz.noCamera){
+      wiz.step=wizSteps().indexOf('ready');renderWizard();return;
+    }
     wiz.step++;wiz.corner=0;
     if(wizRig)wizRig.setLocked(false);
     renderWizard();return;
   }
   if(key==='corners'){
+    if(wiz.mode==='two'&&wiz.device==='projector'){wiz.step++;renderWizard();return;}
     if(wiz.corner<3){wiz.corner++;renderWizard();return;}
-    if(wizRig)wizRig.setLocked(true);
-    wiz.step++;renderWizard();wizEnterTest();return;
-  }
-  if(key==='test'){
+    if(wiz.corner===3){
+      if(wizRig)wizRig.setLocked(true);
+      wiz.corner=4;renderWizard();wizEnterTest();return;
+    }
     wizTestActive=false;clearTimeout(wiz.testTimer);if(wizRig)wizRig.disarm();
     wiz.step++;renderWizard();return;
   }
-  if(key==='ready'){
-    if(wiz.mode==='practice')startPractice();
-    else if(wiz.mode==='two'&&wiz.device==='projector')startProjector();
-    else if(wiz.mode==='two')startPhone(wiz.code,{
-      rig:wizRig,noCamera:wiz.noCamera,
-      locked:!wiz.noCamera&&!!(wizRig&&wizRig.locked)});
-    return;
-  }
+  if(key==='ready'){wizPlay();return;}
   wiz.step++;renderWizard();
 }
 function wizBack(){
   const steps=wizSteps(),key=steps[wiz.step];
-  if(key==='corners'&&wiz.corner>0){wiz.corner--;renderWizard();return;}
-  if(key==='test'){
-    wizTestActive=false;clearTimeout(wiz.testTimer);if(wizRig){wizRig.disarm();wizRig.setLocked(false);}
-    wiz.step--;wiz.corner=0;renderWizard();return;
+  if(wiz.summary)return;
+  if(key==='corners'&&wiz.corner>0&&wiz.corner<4){wiz.corner--;renderWizard();return;}
+  if(key==='corners'&&wiz.corner>=4){
+    wizTestActive=false;clearTimeout(wiz.testTimer);
+    if(wizRig){wizRig.disarm();wizRig.setLocked(false);}
+    wiz.corner=0;renderWizard();return;
   }
   if(key==='ready'&&wiz.mode==='two'&&wiz.device==='phone'){
     if(wiz.noCamera){wiz.step=wizSteps().indexOf('prop');renderWizard();return;}
-    wiz.step--;renderWizard();wizEnterTest();return;
+    wiz.step--;wiz.corner=4;renderWizard();wizEnterTest();return;
   }
   if(wiz.step>0){wiz.step--;renderWizard();}
 }

@@ -144,6 +144,39 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 .empty{color:#a9c6f5;text-align:center;padding:26px 10px;line-height:1.5;font-weight:700}
 #updateToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;display:none;background:#ffd54f;color:#4e2c00;font-weight:900;font-size:16px;border-radius:99px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.45);white-space:nowrap}
 #updateToast.show{display:block}
+/* stepped first-run guide: one thing per whole page */
+#onboard{position:fixed;inset:0;z-index:30;display:none;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);padding:calc(14px + env(safe-area-inset-top,0px)) 20px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#onboard.open{display:flex}
+.obInner{max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column}
+.obTop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.obDots{display:flex;gap:8px}
+.obDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.obDots i.on{background:#ffd54f}
+#obSkip{color:#a9c6f5;font-weight:800;font-size:16px;padding:10px 4px}
+.obStep{display:none;flex:1;flex-direction:column;justify-content:center;text-align:center}
+.obStep.on{display:flex}
+.obStep h2{font-size:34px;line-height:1.15;margin:0 0 10px}
+.obStep .obSub{color:#cfe3ff;font-size:17px;line-height:1.5;margin:0}
+.obBalls{display:flex;justify-content:center;gap:40px;margin:34px 0 8px}
+.obBallWrap{text-align:center;font-weight:900;letter-spacing:.08em}
+.obBall{width:118px;height:118px;border-radius:50%;margin:0 auto 12px;position:relative;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.obBall::after{content:"";position:absolute;left:20%;top:12%;width:34%;height:24%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
+.obBall.gold{background:radial-gradient(circle at 35% 30%,#fffde7,#ffe082 35%,#ffb300 75%,#ff8f00);box-shadow:0 0 34px 12px rgba(255,193,7,.85);animation:pulse .55s ease-in-out infinite alternate}
+.obBall.red{background:radial-gradient(circle at 35% 30%,#ffcdd2,#e53935 55%,#8e0000);box-shadow:0 0 16px 5px rgba(229,57,53,.7)}
+.obBallWrap.goldLbl{color:#ffd54f}.obBallWrap.redLbl{color:#ff8a80}
+.obNote{color:#a9c6f5;font-size:15px;line-height:1.55;margin:22px 0 0}
+.obBtns{margin-top:34px}
+.obNext{display:block;width:100%;padding:17px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900,0 12px 26px rgba(255,179,0,.35)}
+.obNext:active{transform:translateY(4px);box-shadow:0 2px 0 #c17900}
+.obBack{display:block;width:100%;margin-top:10px;padding:12px;color:#a9c6f5;font-weight:800;font-size:16px}
+.obStep.left{text-align:left;justify-content:flex-start;padding-top:4vh}
+.obStep.left h2{text-align:center}
+.obStep h3{margin:24px 0 9px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#a9c6f5}
+#obName{font-size:18px;padding:16px}
+#onboard .seg button{padding:15px 4px;font-size:17px}
+#obSummary{color:#cfe3ff;font-size:19px;font-weight:800;line-height:1.6;margin:6px 0 0}
+#obPlay{font-size:34px;padding:24px;margin-top:8px}
+@media(prefers-reduced-motion:reduce){.obBall.gold{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.bauble.gold .ball,#star,#tree.shake,.cameo{animation:none!important}}
 </style>
 </head>
@@ -230,6 +263,46 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 
 <button id="updateToast" type="button">⬆️ Update ready — tap to refresh</button>
 
+<div id="onboard" role="dialog" aria-label="Getting started">
+  <div class="obInner">
+    <div class="obTop">
+      <div class="obDots" aria-hidden="true"><i></i><i></i><i></i></div>
+      <button id="obSkip">Skip</button>
+    </div>
+    <section class="obStep" id="obStep1">
+      <h2>Tap gold.<br>Dodge red.</h2>
+      <div class="obBalls">
+        <div class="obBallWrap goldLbl"><div class="obBall gold">✓</div>TAP</div>
+        <div class="obBallWrap redLbl"><div class="obBall red">✕</div>DODGE</div>
+      </div>
+      <p class="obSub">The gold bauble jumps somewhere new every tap.<br>Red breaks your streak.</p>
+      <p class="obNote">🎵 Good taps play Jingle Bells — finish the chorus for +5.<br>🌟 Grab the rare golden star for +3. ⚡ Final seconds: Frenzy!</p>
+      <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
+    </section>
+    <section class="obStep left" id="obStep2">
+      <h2>Make it yours</h2>
+      <h3>Your leaderboard name</h3>
+      <input class="textInput" id="obName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
+      <h3>Round length</h3>
+      <div class="seg" id="obSecs"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
+      <h3>Difficulty</h3>
+      <div class="seg" id="obDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+      <div class="obBtns">
+        <button class="obNext" id="obNext2">Next →</button>
+        <button class="obBack" id="obBack2">← Back</button>
+      </div>
+    </section>
+    <section class="obStep" id="obStep3">
+      <h2>🎄 Ready?</h2>
+      <p id="obSummary"></p>
+      <div class="obBtns">
+        <button class="obNext" id="obPlay">▶&nbsp; Play</button>
+        <button class="obBack" id="obBack3">← Back</button>
+      </div>
+    </section>
+  </div>
+</div>
+
 <div class="sheetWrap" id="settingsWrap" role="dialog" aria-label="Settings">
   <div class="sheet">
     <h2>⚙️ Settings</h2>
@@ -246,20 +319,6 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
     <div class="toggleRow"><span>📳 Haptics</span><button class="switch" id="tglHaptics" aria-label="Haptics"></button></div>
     <div class="toggleRow"><span>🎅 Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
     <button class="doneBtn" id="settingsDone">Done</button>
-  </div>
-</div>
-
-<div class="sheetWrap" id="howWrap" role="dialog" aria-label="How to play">
-  <div class="sheet">
-    <h2>❓ How to play</h2>
-    <ul class="howSteps">
-      <li><span class="ic">🟡</span><span>Tap the <b>gold bauble</b> as fast as you can. It jumps somewhere new every time.</span></li>
-      <li><span class="ic">🔴</span><span>Dodge the <b>red ✕</b> baubles — they break your streak and knock the song back.</span></li>
-      <li><span class="ic">🎵</span><span>Every good tap plays the next note of <b>Jingle Bells</b>. Finish the chorus for <b>+5</b>.</span></li>
-      <li><span class="ic">🌟</span><span>Grab the rare <b>golden star</b> for <b>+3</b>.</span></li>
-      <li><span class="ic">⚡</span><span>In the final seconds it's <b>Frenzy</b>: two gold baubles at once!</span></li>
-    </ul>
-    <button class="doneBtn" id="howDone">Got it — play!</button>
   </div>
 </div>
 
@@ -976,7 +1035,7 @@ $("settingsName").addEventListener("change",function(){
 });
 tglWire("tglSound","sound");tglWire("tglHaptics","haptics");tglWire("tglDistract","distractions");
 function syncSettings(){
- [["segMode",settings.mode],["segSecs",String(settings.seconds)],["segDiff",settings.difficulty]].forEach(function(pair){
+ [["segMode",settings.mode],["segSecs",String(settings.seconds)],["segDiff",settings.difficulty],["obSecs",String(settings.seconds)],["obDiff",settings.difficulty]].forEach(function(pair){
   document.querySelectorAll("#"+pair[0]+" button").forEach(function(b){b.className=b.dataset.v===pair[1]?"on":""});
  });
  $("tglSound").className="switch"+(settings.sound?" on":"");
@@ -991,8 +1050,34 @@ $("gearBtn").addEventListener("click",function(){syncSettings();openSheet("setti
 $("resGearBtn").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
 $("setupChip").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
 $("settingsDone").addEventListener("click",function(){closeSheet("settingsWrap")});
-$("howBtn").addEventListener("click",function(){openSheet("howWrap")});
-$("howDone").addEventListener("click",function(){closeSheet("howWrap")});
+/* ---------- stepped first-run guide ---------- */
+segWire("obSecs","seconds",Number);segWire("obDiff","difficulty");
+function obShow(n){
+ [1,2,3].forEach(function(i){$("obStep"+i).className="obStep"+(i===2?" left":"")+(i===n?" on":"")});
+ document.querySelectorAll(".obDots i").forEach(function(d,i){d.className=i===n-1?"on":""});
+}
+function obSaveName(){
+ var n=$("obName").value.trim();
+ if(n){setSharedName(n);lsSet("clo-name",n)}
+}
+function obSync(){
+ var nm=$("obName");
+ if(document.activeElement!==nm)nm.value=getSharedName()||lsGet("clo-name","");
+ syncSettings();
+ var name=nm.value.trim();
+ $("obSummary").textContent=(name?name+" · ":"")+(settings.mode==="practice"
+  ?"🌲 Practice · "+DIFF[settings.difficulty].label
+  :settings.seconds+"s · "+DIFF[settings.difficulty].label);
+}
+function openOnboard(){obSync();obShow(1);$("onboard").classList.add("open")}
+function closeOnboard(){lsSet("clo-onboarded",true);$("onboard").classList.remove("open")}
+$("obNext1").addEventListener("click",function(){obSync();obShow(2)});
+$("obNext2").addEventListener("click",function(){obSaveName();obSync();obShow(3)});
+$("obBack2").addEventListener("click",function(){obShow(1)});
+$("obBack3").addEventListener("click",function(){obSync();obShow(2)});
+$("obSkip").addEventListener("click",closeOnboard);
+$("obPlay").addEventListener("click",function(){obSaveName();closeOnboard();startGame()});
+$("howBtn").addEventListener("click",openOnboard);
 $("boardBtn").addEventListener("click",function(){openBoard(settings.seconds)});
 $("resBoardBtn").addEventListener("click",function(){openBoard(cfg?cfg.seconds:settings.seconds)});
 $("boardDone").addEventListener("click",function(){closeSheet("boardWrap")});
@@ -1036,7 +1121,7 @@ document.querySelectorAll("#segBoard button").forEach(function(b){
 document.querySelectorAll("#segBoardDiff button").forEach(function(b){
  b.addEventListener("click",function(){boardDiff=b.dataset.v;renderBoard()});
 });
-["settingsWrap","boardWrap","shareWrap","howWrap"].forEach(function(id){
+["settingsWrap","boardWrap","shareWrap"].forEach(function(id){
  $(id).addEventListener("click",function(e){if(e.target===$(id))closeSheet(id)});
 });
 
@@ -1052,6 +1137,8 @@ $("muteBtn").addEventListener("click",function(){settings.sound=!settings.sound;
 /* idle tree: a few soft baubles lit */
 hits=8;renderBaubles();hits=0;
 syncSettings();refreshStart();setScreen("start");
+if(!lsGet("clo-onboarded",false)&&!getSharedName()&&!lsGet("clo-settings",null)
+   &&!lsGet("clo-name","")&&!board().length)openOnboard();
 /* leaderboard sync: retry queued scores now, when back online, when the
    page becomes visible again, and periodically (backoff timer) while open */
 migrateLegacyScores();
