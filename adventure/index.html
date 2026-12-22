@@ -1,0 +1,1513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="A bedtime choose-your-own-adventure with Harvey and Quentin: a glowing map, five kind little quests, and keepsakes to bring home." />
+<meta property="og:title" content="Harvey &amp; Quentin's Adventure" />
+<meta property="og:description" content="A glowing map, five destinations, kind choices and keepsakes — a bedtime adventure for Harvey and Quentin." />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=2" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=2" />
+<link rel="icon" href="data:," />
+<title>Harvey &amp; Quentin's Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#141b3d; --bg2:#1d2757; --card:#fff8ec; --card2:#ffefcf;
+    --ink:#23204a; --ink-soft:#5a5480; --line:#e8d9b8;
+    --blue:#2f7fe0; --coral:#ff7a59; --gold:#ffb703; --teal:#12b5a5;
+    --pill:rgba(255,248,236,.14); --pill-ink:#fff3d6; --title-ink:#fff3d6;
+    --slot:rgba(255,248,236,.13); --slot-line:rgba(255,243,214,.35);
+    --shadow:0 18px 44px rgba(4,6,26,.45);
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#fdf3dc; --bg2:#ffe9bd; --card:#ffffff; --card2:#fff6e3;
+      --ink:#23204a; --ink-soft:#5f5a86; --line:#f0dfba;
+      --pill:#23204a; --pill-ink:#fff3d6; --title-ink:#23204a;
+      --slot:#fff6e3; --slot-line:#ecd9ac;
+      --shadow:0 18px 40px rgba(120,84,10,.20);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 520px at 85% -80px, rgba(255,183,3,.20), transparent 60%),
+      radial-gradient(800px 600px at -10% 20%, rgba(47,127,224,.22), transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    color:var(--ink); min-height:100dvh;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:10px 14px calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  /* ---- title row: Home pill inline, no dedicated bar ---- */
+  .titlerow{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+  .home-pill{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    background:var(--pill);color:var(--pill-ink);text-decoration:none;
+    font-weight:900;font-size:.86rem;line-height:1;
+    padding:9px 12px;border-radius:999px;border:1.5px solid var(--slot-line);
+    min-height:36px;
+  }
+  .home-pill:active{transform:scale(.96)}
+  h1.title{
+    flex:1 1 auto;text-align:center;margin:0;color:var(--title-ink);
+    font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;
+    font-size:clamp(1.05rem,4.6vw,1.5rem);font-weight:800;line-height:1.12;letter-spacing:.01em;
+  }
+  .gear{
+    flex:0 0 auto;width:40px;height:40px;border-radius:999px;cursor:pointer;
+    background:var(--pill);color:var(--pill-ink);border:1.5px solid var(--slot-line);
+    font-size:1.15rem;line-height:1;display:grid;place-items:center;
+  }
+  .gear:active{transform:scale(.94)}
+  /* ---- keepsakes row ---- */
+  .keepsakes{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 2px 12px;flex-wrap:wrap}
+  .keepsakes .klabel{color:var(--title-ink);font-weight:900;font-size:.82rem;opacity:.85;margin-right:2px}
+  .slot{
+    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;
+    background:var(--slot);border:2px dashed var(--slot-line);filter:grayscale(1);opacity:.45;
+    transition:all .35s ease;
+  }
+  .slot.got{filter:none;opacity:1;border-style:solid;border-color:var(--gold);background:rgba(255,183,3,.20);transform:translateY(-2px)}
+  .slot.pop{animation:pop .55s ease}
+  @keyframes pop{0%{transform:scale(.6)}55%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1) translateY(-2px)}}
+  /* ---- story card ---- */
+  .card{background:var(--card);border-radius:28px;box-shadow:var(--shadow);overflow:hidden;border:3px solid var(--line)}
+  .scene{line-height:0;background:#1b2450}
+  .scene svg{width:100%;height:auto;display:block}
+  .page{padding:20px 22px 24px}
+  .kicker{font-weight:900;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin:0 0 6px}
+  h2.ptitle{font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;font-size:clamp(1.7rem,6.4vw,2.3rem);line-height:1.08;margin:0 0 12px;color:var(--ink)}
+  .story{font-size:1.32rem;line-height:1.5;font-weight:700;color:var(--ink)}
+  .story p{margin:0 0 14px}
+  .story p:last-child{margin-bottom:0}
+  .story .say{color:var(--blue)}
+  body.bigtext .story{font-size:1.58rem}
+  body.bigtext .choice .clabel{font-size:1.42rem}
+  .fact{
+    margin-top:16px;background:var(--card2);border:2px solid var(--line);border-radius:18px;
+    padding:13px 16px;font-size:1.08rem;line-height:1.45;font-weight:800;color:var(--ink);
+  }
+  .fact b{color:var(--coral)}
+  .banner{
+    margin-top:16px;border-radius:18px;padding:14px 16px;text-align:center;
+    background:linear-gradient(135deg,#ffe29a,#ffc94d);color:#5c3d00;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.28rem;line-height:1.25;
+    border:2.5px solid #f0a500;
+  }
+  /* ---- choices ---- */
+  .choices{display:grid;gap:12px;margin-top:20px}
+  .choice{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
+    min-height:68px;padding:14px 18px;border-radius:20px;border:3px solid var(--line);
+    background:var(--card2);color:var(--ink);font-family:inherit;
+    transition:transform .12s ease,border-color .12s ease;
+  }
+  .choice:active{transform:scale(.975)}
+  @media (hover:hover){.choice:hover{border-color:var(--gold);transform:translateY(-2px)}}
+  .choice .cicon{font-size:1.9rem;line-height:1;flex:0 0 auto}
+  .choice .ctext{flex:1 1 auto;min-width:0}
+  .choice .clabel{display:block;font-size:1.24rem;font-weight:900;line-height:1.25}
+  .choice .csub{display:block;font-size:.98rem;font-weight:700;color:var(--ink-soft);line-height:1.3;margin-top:2px}
+  .tag{
+    flex:0 0 auto;font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
+    padding:5px 9px;border-radius:999px;color:#fff;
+  }
+  .tag.brave{background:var(--blue)} .tag.kind{background:#e75480} .tag.silly{background:var(--teal)}
+  .tag.go{background:var(--coral)}
+  .choice.primary{
+    background:linear-gradient(135deg,var(--coral),#ff9d3c);border-color:#e85d3d;color:#fff;
+    justify-content:center;text-align:center;min-height:78px;
+  }
+  .choice.primary .clabel{font-family:"Baloo 2",sans-serif;font-size:1.65rem}
+  .choice.dest{border-color:var(--line)}
+  .choice.dest .done{flex:0 0 auto;font-size:1.3rem}
+  /* ---- nav row ---- */
+  .navrow{display:flex;gap:10px;margin-top:18px}
+  .navbtn{
+    flex:1;min-height:52px;border-radius:16px;cursor:pointer;font-family:inherit;
+    font-size:1.05rem;font-weight:900;color:var(--ink);
+    background:transparent;border:2.5px solid var(--line);
+  }
+  .navbtn:active{transform:scale(.97)}
+  .navbtn[disabled]{opacity:.35;cursor:default}
+  .hint{text-align:center;color:var(--ink-soft);font-weight:800;font-size:1rem;margin-top:14px;line-height:1.4}
+  /* ---- parent corner ---- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(10,12,36,.62);z-index:60;
+    display:none;align-items:flex-end;justify-content:center;padding:16px;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .overlay.open{display:flex}
+  .sheet{background:var(--card);color:var(--ink);border-radius:24px;max-width:460px;width:100%;padding:22px;box-shadow:var(--shadow)}
+  .sheet h3{font-family:"Baloo 2",sans-serif;margin:0 0 4px;font-size:1.45rem}
+  .sheet p{margin:0 0 16px;color:var(--ink-soft);font-weight:700;line-height:1.4}
+  .sheet .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:2px solid var(--line);font-weight:900;font-size:1.08rem}
+  .toggle{
+    min-width:76px;min-height:44px;border-radius:999px;border:2.5px solid var(--line);cursor:pointer;
+    background:var(--card2);color:var(--ink);font-family:inherit;font-weight:900;font-size:1rem;padding:8px 14px;
+  }
+  .toggle[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+  .sheet .wide{width:100%;margin-top:14px}
+  /* ---- update toast ---- */
+  .toast{
+    position:fixed;left:50%;transform:translate(-50%,140%);z-index:70;
+    bottom:calc(18px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    background:#23204a;color:#fff3d6;border:2px solid var(--gold);border-radius:999px;
+    padding:8px 8px 8px 20px;display:flex;align-items:center;gap:10px;
+    font-weight:900;font-size:1rem;box-shadow:var(--shadow);transition:transform .35s ease;
+    max-width:calc(100vw - 28px);
+  }
+  .toast.show{transform:translate(-50%,0)}
+  .toast .tmain{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:8px 2px;min-height:40px;text-align:left}
+  .toast .tx{
+    width:40px;height:40px;border-radius:999px;border:0;cursor:pointer;flex:0 0 auto;
+    background:rgba(255,243,214,.16);color:#fff3d6;font-size:1rem;font-weight:900;
+  }
+  /* ---- SVG gentle animation ---- */
+  .floaty{animation:floaty 3.6s ease-in-out infinite}
+  .bob{animation:bob 2.8s ease-in-out infinite}
+  .twinkle{animation:twinkle 2.2s ease-in-out infinite}
+  .wiggle{animation:wiggle 3s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+  .glowpulse{animation:glowpulse 2.6s ease-in-out infinite}
+  .drift{animation:drift 7s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+  @keyframes wiggle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  @keyframes glowpulse{0%,100%{opacity:.55}50%{opacity:1}}
+  @keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(14px)}}
+  .fadein{animation:fadein .38s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+  /* ---- speech bubbles & introductions ---- */
+  .bubbles{display:grid;gap:10px;margin-top:16px}
+  .bubble{display:flex;gap:11px;align-items:flex-start}
+  .bubble .bface{flex:0 0 auto;width:46px;height:46px;border-radius:999px;background:var(--card2);border:2.5px solid var(--line);display:grid;place-items:center;font-size:1.45rem}
+  .bubble .bbody{position:relative;background:var(--card2);border:2.5px solid var(--line);border-radius:18px;padding:10px 14px;flex:1 1 auto;min-width:0}
+  .bubble .bbody::before{content:"";position:absolute;left:-9px;top:16px;width:14px;height:14px;background:var(--card2);border-left:2.5px solid var(--line);border-bottom:2.5px solid var(--line);transform:rotate(45deg)}
+  .bubble .bname{display:block;font-weight:900;font-size:.86rem;letter-spacing:.04em;color:var(--coral);text-transform:uppercase}
+  .bubble .bline{display:block;font-size:1.14rem;font-weight:800;line-height:1.4;color:var(--ink)}
+  .intro{display:flex;gap:13px;align-items:center;margin-top:16px;background:linear-gradient(135deg,var(--card2),var(--card));border:2.5px dashed var(--gold);border-radius:18px;padding:13px 16px}
+  .intro .iface{font-size:2.3rem;line-height:1;flex:0 0 auto}
+  .intro .itext{font-size:1.08rem;font-weight:800;line-height:1.4;color:var(--ink)}
+  .intro .itext b{font-family:"Baloo 2",sans-serif;font-size:1.22rem}
+  .note{margin-top:16px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:13px 16px;font-size:1.12rem;line-height:1.45;font-weight:800}
+  /* ---- silliness ---- */
+  .sillymeter{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border:1.5px solid var(--slot-line);border-radius:999px;padding:7px 13px;font-weight:900;font-size:.88rem;min-height:36px}
+  .scene{position:relative;overflow:hidden}
+  .hotspot{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-size:1.25rem;line-height:1;display:grid;place-items:center;opacity:.85;z-index:3}
+  .hotspot:active{transform:scale(1.25)}
+  .hotspot.secret{width:40px;height:40px;margin:-20px 0 0 -20px;font-size:.8rem;opacity:.5}
+  .particle{position:absolute;z-index:4;pointer-events:none;font-size:1.7rem;line-height:1;animation:fall 1.6s ease-in forwards}
+  @keyframes fall{0%{transform:translateY(-30px) rotate(0deg);opacity:1}100%{transform:translateY(300px) rotate(260deg);opacity:0}}
+  .burst{position:absolute;z-index:4;pointer-events:none;font-size:2rem;line-height:1;animation:burst 1s ease-out forwards}
+  @keyframes burst{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.9) translateY(-46px);opacity:0}}
+  .scenebubble{position:absolute;z-index:5;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#23204a;border:3px solid #23204a;border-radius:18px;padding:9px 15px;font-weight:900;font-size:1.05rem;line-height:1.3;max-width:88%;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:pop .4s ease}
+  .wobble{animation:wobble .7s ease}
+  @keyframes wobble{0%,100%{transform:scale(1,1)}25%{transform:scale(1.06,.9)}55%{transform:scale(.94,1.07)}80%{transform:scale(1.03,.97)}}
+  .flipped{transform:rotate(180deg)}
+  .scene svg{transition:transform .55s ease}
+  .dancing svg{animation:dance .45s ease-in-out infinite alternate}
+  @keyframes dance{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-12px) rotate(1.2deg)}}
+  .spinning svg{animation:spinonce .8s ease}
+  @keyframes spinonce{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .sillybar{margin-top:20px;border-top:2.5px dashed var(--line);padding-top:16px}
+  .sillybar .slabel{font-weight:900;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;text-align:center}
+  .sillybtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .sillybtn{min-height:56px;padding:10px 16px;border-radius:999px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
+  .sillybtn:active{transform:scale(.93) rotate(-2deg)}
+  @media (max-width:420px){
+    .page{padding:18px 17px 22px}
+    .story{font-size:1.24rem}
+    body.bigtext .story{font-size:1.48rem}
+    .choice{padding:13px 15px;gap:11px}
+    .choice .cicon{font-size:1.65rem}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="titlerow">
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Back to JJHQ Games home">🏠 Home</a>
+    <h1 class="title">Harvey &amp; Quentin's Adventure Map</h1>
+    <button class="gear" id="gearBtn" type="button" aria-label="Parent corner: restart, bigger text and sound">⚙️</button>
+  </div>
+  <div class="keepsakes" id="keepsakesRow" aria-label="Keepsakes collected"></div>
+  <main class="card" id="card" aria-live="polite"></main>
+</div>
+
+<div class="overlay" id="parentOverlay" role="dialog" aria-modal="true" aria-labelledby="parentTitle">
+  <div class="sheet">
+    <h3 id="parentTitle">⚙️ Parent corner</h3>
+    <p>Reading helpers for grown-ups. The story always works out kindly — there are no wrong choices and no dead ends.</p>
+    <div class="row"><span>🔠 Bigger text</span><button class="toggle" id="bigTextBtn" type="button" aria-pressed="false">Off</button></div>
+    <div class="row"><span>🔔 Page chimes</span><button class="toggle" id="muteBtn" type="button" aria-pressed="true">On</button></div>
+    <div class="row"><span>↩️ Start the story again</span><button class="toggle" id="restartBtn" type="button">Restart</button></div>
+    <button class="navbtn wide" id="closeParentBtn" type="button">Done</button>
+  </div>
+</div>
+
+<div class="toast" id="updateToast" role="status">
+  <button class="tmain" id="updateTap" type="button">✨ Update ready — tap to refresh</button>
+  <button class="tx" id="updateDismiss" type="button" aria-label="Dismiss update message">✕</button>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   Harvey & Quentin's Adventure — static branching storybook.
+   Pre-written pages, inline SVG scenes, no live AI.
+   ============================================================ */
+var state = {
+  page: "cover",
+  history: [],
+  keepsakes: {},      // id -> true
+  visited: {},        // destination id -> true
+  bigText: false,
+  muted: false,
+  tomorrow: ""
+};
+try { state.muted = localStorage.getItem("jjhq_adventure_muted") === "1"; } catch (e) {}
+state.companion = "";   // chosen travelling friend: bao | bolt | pippa | granny
+state.metCast = {};     // characters already introduced this read-through
+
+
+/* ============================================================
+   CONTENT DATA (kept separate from scenes on purpose:
+   every page is { id, scene, text[], say[], choices[] } so a
+   later version can add voice narration or AI panels per page
+   without touching the story text or the artwork.)
+   ============================================================ */
+
+/* ---- recurring cast ---- */
+var CAST = {
+  harvey:  { icon:"💙", name:"Harvey",        trait:"the calm big brother in the blue hoodie" },
+  quentin: { icon:"🧡", name:"Quentin",       trait:"the small, spiky-haired brother in the coral-and-gold hoodie" },
+  bao:     { icon:"🐼", name:"Bao",           trait:"their panda cousin, who packs snacks for every emergency" },
+  bolt:    { icon:"🤖", name:"Bolt",          trait:"a kind little robot whose tummy beeps when someone needs help" },
+  pippa:   { icon:"🧭", name:"Pippa",         trait:"the talking compass who lives in the Adventure Map" },
+  granny:  { icon:"👵", name:"Granny Explorer", trait:"who has been everywhere twice and always brings a torch" },
+  luna:    { icon:"🌙", name:"Mrs Luna",      trait:"keeper of the moonbeams and the star-lanterns" },
+  dewi:    { icon:"🐉", name:"Dewi",          trait:"a small Welsh dragon whose roar has gone squeaky" },
+  merlion: { icon:"🦁", name:"Merly the Merlion", trait:"half lion, half fish, all hiccups" },
+  crane:   { icon:"🪽", name:"Old Crane",     trait:"who conducts the musical statues of the Great Wall" },
+  prudence:{ icon:"🕊️", name:"Prudence",      trait:"a very polite London pigeon in a bowler hat" },
+  pip:     { icon:"🐭", name:"Pip",           trait:"the tiny toy mouse who lives under the bed" }
+};
+
+/* companions the reader can choose; the choice changes their lines */
+var COMPANIONS = ["bao","bolt","pippa","granny"];
+
+/* one line per companion per destination — shown on the meet page,
+   plus a bedtime line at the end. This is where the choice matters. */
+var COMPANION_LINES = {
+  space: {
+    bao:"Bao unpacks a moon-cake. “Snacks first. Bravery second.”",
+    bolt:"Bolt beeps softly. “Darkness detected. Cuddles recommended.”",
+    pippa:"Pippa spins happily. “North is… up! Probably!”",
+    granny:"Granny Explorer nods. “I once had tea on this moon. Lovely.”"
+  },
+  wales: {
+    bao:"Bao tries to say it too. “Bore da, Dewi!”",
+    bolt:"Bolt records the squeak. “Beep! That is a very small roar.”",
+    pippa:"Pippa points at the castle. “Dragons that way. Obviously.”",
+    granny:"Granny Explorer smiles. “Dewi's grandad once toasted my crumpets.”"
+  },
+  singapore: {
+    bao:"Bao holds up a bamboo umbrella. “Hiccups bounce off bamboo. Probably.”",
+    bolt:"Bolt counts. “Hiccup… hiccup… that is eleven hiccups.”",
+    pippa:"Pippa giggles as a bubble lands on her needle. “I'm a snow globe!”",
+    granny:"Granny Explorer waves. “Merly! Still hiccuping, I see.”"
+  },
+  china: {
+    bao:"Bao's cousin lives near here. “She says the statues love a good hum.”",
+    bolt:"Bolt hums exactly one note. “Beep. I am musical now.”",
+    pippa:"Pippa's needle dances to the stone music. “Left, right, wiggle!”",
+    granny:"Granny Explorer taps her walking stick in time. “Lovely tempo.”"
+  },
+  london: {
+    bao:"Bao shakes rain off his ears. “London rain tastes like puddles.”",
+    bolt:"Bolt puts a tiny umbrella over his antenna. “Beep. Dry robot.”",
+    pippa:"Pippa points at a pigeon. “That way to the hat emergency!”",
+    granny:"Granny Explorer knows every pigeon here by name. “Morning, Prudence!”"
+  },
+  home: {
+    bao:"Bao yawns the biggest panda yawn. “Home. Snacks. Bed.”",
+    bolt:"Bolt's lights go dim and cosy. “Beep… sleep mode soon…”",
+    pippa:"Pippa folds herself into the map. “Same time tomorrow?”",
+    granny:"Granny Explorer tucks the blanket in. “Best explorers I know.”"
+  }
+};
+
+/* ---- destinations & keepsakes ---- */
+var DESTS = [
+  { id:"space",     icon:"🚀", name:"Space",     teaser:"Mrs Luna and the dim star-lanterns", start:"space1", keepsake:"lantern" },
+  { id:"wales",     icon:"🐉", name:"Wales",     teaser:"Dewi the dragon has lost his roar",  start:"wales1", keepsake:"heartjar" },
+  { id:"singapore", icon:"🦁", name:"Singapore", teaser:"Merly the Merlion can't stop hiccuping", start:"sing1", keepsake:"bubble" },
+  { id:"china",     icon:"🧱", name:"China",     teaser:"The Great Wall statues forgot their tune", start:"china1", keepsake:"chime" },
+  { id:"london",    icon:"☂️", name:"London",    teaser:"A pigeon, the rain and a bowler hat", start:"london1", keepsake:"hat" }
+];
+var KEEPSAKES = {
+  lantern:  { icon:"⭐", name:"Star Lantern",    from:"Mrs Luna",  dest:"space" },
+  heartjar: { icon:"💗", name:"Heart-Smoke Jar", from:"Dewi",      dest:"wales" },
+  bubble:   { icon:"🫧", name:"Merlion Bubble",  from:"Merly",     dest:"singapore" },
+  chime:    { icon:"🔔", name:"Stone Chime",     from:"Old Crane", dest:"china" },
+  hat:      { icon:"🎩", name:"Tiny Bowler Hat", from:"Prudence",  dest:"london" }
+};
+function destOf(pageId){
+  for (var i=0;i<DESTS.length;i++) if (pageId.indexOf(DESTS[i].start.replace("1",""))===0) return DESTS[i].id;
+  return "";
+}
+function keepsakeCount(){ var n=0; for (var k in state.keepsakes) if (state.keepsakes[k]) n++; return n; }
+
+/* ---- story pages: text data only; `scene` keys point at SCENES ---- */
+var PAGES = {
+
+cover:{ scene:"cover", kicker:"A bedtime adventure", title:"Harvey & Quentin's Adventure Map",
+  text:["Two brothers. One glowing map. Five places to help, giggle and explore — all before bedtime."],
+  say:[{who:"pippa",line:"Psst! Tap Start. I know a shortcut to the Moon!"}],
+  choices:[{icon:"🌟",label:"Start the adventure!",tag:"go",primary:true,next:"home1"}] },
+
+home1:{ scene:"home", kicker:"California, bedtime", title:"The map is glowing!",
+  text:["Harvey and Quentin are in their pyjamas. Teeth brushed. Teddy found. Nearly bedtime in California.",
+        "Then — glow, glow, glow — the Adventure Map under the pillow lights up like a tiny sunrise!"],
+  say:[{who:"quentin",line:"Harvey… the map is awake again!"},
+       {who:"harvey",line:"Then we had better see who needs help tonight."}],
+  choices:[
+    {icon:"🗺️",label:"Unroll the glowing map",tag:"brave",next:"companion"},
+    {icon:"🔦",label:"Peek under the pillow first",tag:"silly",next:"companion",
+     note:"Under the pillow: one sock, three crumbs, and the glowing map. Quentin eats a crumb. Adventure fuel."},
+    {icon:"🧸",label:"Ask Teddy if he wants to come",tag:"kind",next:"companion",
+     note:"Teddy says yes by falling over happily. He will guard the bed."}] },
+
+companion:{ scene:"companion", kicker:"Choose a travelling friend", title:"Who comes with us?",
+  text:["The map unrolls all by itself. Pippa the talking compass pops up with a grin.",
+        "“Every adventure needs a travelling friend,” she says. “Who shall it be tonight?”"],
+  say:[{who:"pippa",line:"Pick me and I will point at EVERYTHING. Even snacks."}],
+  choices:[
+    {icon:"🐼",label:"Bao the panda cousin",sub:"Packs snacks for every emergency",tag:"kind",next:"map",companion:"bao"},
+    {icon:"🤖",label:"Bolt the little robot",sub:"Beeps when someone needs help",tag:"brave",next:"map",companion:"bolt"},
+    {icon:"🧭",label:"Pippa the talking compass",sub:"Knows every shortcut. Allegedly",tag:"silly",next:"map",companion:"pippa"},
+    {icon:"👵",label:"Granny Explorer",sub:"Has been everywhere twice",tag:"brave",next:"map",companion:"granny"}] },
+
+map:{ scene:"map", type:"map", kicker:"The Adventure Map", title:"Where shall we go?",
+  text:["The bed stretches, wiggles and waits to transform. Tap a place on the glowing map!"] },
+
+/* ================= SPACE ================= */
+space1:{ scene:"space1", kicker:"Space", title:"The bed is a rocket!",
+  text:["WHOOSH! The bed sprouts rocket fins and zooms past the stars, all the way to the Moon.",
+        "A tiny lady with moonbeam hair is polishing a lantern. It has gone very dim."],
+  intro:"luna",
+  say:[{who:"luna",line:"Oh, boys. My star-lanterns have gone sleepy-dim, and the baby stars are scared of the dark."}],
+  fact:"The Moon does not make its own light. It reflects sunlight, like a giant mirror in the sky.",
+  choices:[{icon:"🌙",label:"“We can help, Mrs Luna!”",tag:"kind",next:"space2"}] },
+
+space2:{ scene:"space2", kicker:"Space", title:"Baby stars, big dark",
+  text:["All around the Moon, baby stars are hiding behind clouds. The lanterns flicker: blink… blink… nearly out."],
+  companionLine:"space",
+  say:[{who:"harvey",line:"One small light at a time. That is how we start."}],
+  choices:[
+    {icon:"🚀",label:"Fly the bed-rocket to the darkest corner",tag:"brave",next:"space3a"},
+    {icon:"🤲",label:"Hold Mrs Luna's hand and walk with her",tag:"kind",next:"space3b"},
+    {icon:"☁️",label:"Tickle a cloud until it giggles light",tag:"silly",next:"space3c"}] },
+
+space3a:{ scene:"space3a", kicker:"Space", title:"Into the darkest corner",
+  text:["Harvey steers. Quentin holds the torch. In the darkest corner they find the littlest baby star, shivering.",
+        "“You came all the way here for me?” she squeaks. Her light pops back on — POP! — and the next star lights up too."],
+  say:[{who:"quentin",line:"See? Brave is just kind, but with zooming."}],
+  choices:[{icon:"⭐",label:"Light the next lantern",tag:"go",next:"space4"}] },
+
+space3b:{ scene:"space3b", kicker:"Space", title:"Hand in hand",
+  text:["Mrs Luna's hand is warm as toast. Step by step, lantern by lantern, the boys walk with her around the Moon.",
+        "Each lantern she touches remembers how to glow. “Nobody had walked with me in ages,” she says, smiling."],
+  say:[{who:"luna",line:"Kindness is the best moonbeam of all."}],
+  choices:[{icon:"⭐",label:"Light the next lantern",tag:"go",next:"space4"}] },
+
+space3c:{ scene:"space3c", kicker:"Space", title:"The giggling cloud",
+  text:["Quentin tickles the nearest cloud. The cloud snorts. Then giggles. Then laughs so hard it shakes out a shower of sparkles!",
+        "The sparkles land in the lanterns — twinkle, twinkle — and the baby stars come out to see the funny cloud."],
+  say:[{who:"harvey",line:"Silly… but it worked. Again!"}],
+  choices:[{icon:"⭐",label:"Light the next lantern",tag:"go",next:"space4"}] },
+
+space4:{ scene:"space4", kicker:"Space", title:"The biggest lantern",
+  text:["One lantern is left: the biggest, oldest, sleepiest lantern on the Moon. It needs something special to wake up."],
+  say:[{who:"luna",line:"It wakes for warmth, or music, or a really good bounce."}],
+  choices:[
+    {icon:"🎵",label:"Sing it a bedtime song",tag:"kind",next:"space5a"},
+    {icon:"🛏️",label:"Wrap it in the bed blanket",tag:"kind",next:"space5b"},
+    {icon:"🌕",label:"Bounce a moonbeam off the bed",tag:"silly",next:"space5c"}] },
+
+space5a:{ scene:"space5", kicker:"Space", title:"A song for a lantern", keepsake:"lantern", dest:"space",
+  text:["Harvey hums low. Quentin hums high. The lantern hums back — and blooms into the warmest light on the Moon.",
+        "Mrs Luna presses a small star-lantern into Harvey's hands. “For your bedroom,” she says. “It never goes out.”"],
+  say:[{who:"luna",line:"Keep it packed. You never know who might need a light."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+space5b:{ scene:"space5", kicker:"Space", title:"Blanket warmth", keepsake:"lantern", dest:"space",
+  text:["They wrap the big lantern in their blanket, snug as a bug. Warmth spreads through it like hot chocolate.",
+        "WHOOMPH — it glows! Mrs Luna gives Quentin a small star-lantern of their very own. “It never goes out.”"],
+  say:[{who:"luna",line:"Keep it packed. You never know who might need a light."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+space5c:{ scene:"space5", kicker:"Space", title:"Boing goes the moonbeam", keepsake:"lantern", dest:"space",
+  text:["Quentin bounces on the bed. BOING! A moonbeam bounces off the mattress, off a cloud, and straight into the lantern.",
+        "It bursts into golden light! Mrs Luna laughs and gives them a small star-lantern. “It never goes out.”"],
+  say:[{who:"luna",line:"Keep it packed. You never know who might need a light."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+/* ================= WALES ================= */
+wales1:{ scene:"wales1", kicker:"Wales", title:"The bed has dragon wings!",
+  text:["FLAP-FLAP! The bed sprouts dragon wings and glides over green hills to a castle in Wales.",
+        "A small red dragon is practising his morning roar. It comes out as a squeak."],
+  intro:"dewi",
+  say:[{who:"dewi",line:"Bore da! That means good morning. Well… it would, if I could roar it properly. Squeak."}],
+  fact:"The red dragon on the Welsh flag is called Y Ddraig Goch — that means “the red dragon” in Welsh.",
+  choices:[{icon:"🐉",label:"“Bore da, Dewi! We can help.”",tag:"kind",next:"wales2"}] },
+
+wales2:{ scene:"wales2", kicker:"Wales", title:"The squeaky roar",
+  text:["Every morning Dewi roars “bore da” to wake the sheep gently. Today: squeak, squeak, squeak. The sheep are still asleep. One is snoring in a bush."],
+  companionLine:"wales",
+  say:[{who:"dewi",line:"A dragon without a roar is just a lizard with wings. Squeak."}],
+  choices:[
+    {icon:"⛰️",label:"Climb the hill and roar together",tag:"brave",next:"wales3a"},
+    {icon:"👂",label:"Sit and listen to the squeak properly",tag:"kind",next:"wales3b"},
+    {icon:"🎤",label:"Teach the squeak to sing",tag:"silly",next:"wales3c"}] },
+
+wales3a:{ scene:"wales3a", kicker:"Wales", title:"Roaring on the hill",
+  text:["Up the hill they climb. Harvey roars. Quentin roars. Dewi takes the biggest breath in Wales…",
+        "ROOOAAAR-squeak! Half roar, half squeak. The sheep wake up giggling. Dewi grins. “Getting warmer!”"],
+  say:[{who:"quentin",line:"That roar had a squeak hat on it!"}],
+  choices:[{icon:"💗",label:"One more try, Dewi",tag:"go",next:"wales4"}] },
+
+wales3b:{ scene:"wales3b", kicker:"Wales", title:"Listening to a squeak",
+  text:["Harvey sits down in the grass. “Do the squeak again. Slowly.” Dewi squeaks. And squeaks. And then — hiccup — out pops a tiny heart-shaped puff of smoke!",
+        "“My roar is not broken,” Dewi whispers. “It is just small today. Like me.”"],
+  say:[{who:"harvey",line:"Small is fine, Dewi. Small still counts."}],
+  choices:[{icon:"💗",label:"One more try, Dewi",tag:"go",next:"wales4"}] },
+
+wales3c:{ scene:"wales3c", kicker:"Wales", title:"The squeak song",
+  text:["Quentin conducts with a daffodil. “Squeak-squeak, squeaky-squeak!” Dewi sings his squeak like a song.",
+        "The sheep tap their hooves. A lamb does a backflip. Dewi's chest feels warm and rumbly…"],
+  say:[{who:"dewi",line:"My tummy is doing the rumble thing! Squeak!"}],
+  choices:[{icon:"💗",label:"One more try, Dewi",tag:"go",next:"wales4"}] },
+
+wales4:{ scene:"wales4", kicker:"Wales", title:"The warm rumble",
+  text:["Dewi's chest glows warm. The roar is in there — it just needs a gentle push. What will help it out?"],
+  say:[{who:"dewi",line:"Quick! It is coming! Probably! Squeak!"}],
+  choices:[
+    {icon:"🗣️",label:"Shout “BORE DA!” all together",tag:"brave",next:"wales5a"},
+    {icon:"🤗",label:"Give Dewi a big dragon hug",tag:"kind",next:"wales5b"},
+    {icon:"🪶",label:"Tickle his nose with a feather",tag:"silly",next:"wales5c"}] },
+
+wales5a:{ scene:"wales5", kicker:"Wales", title:"BORE DA!", keepsake:"heartjar", dest:"wales",
+  text:["“BORE DA!” they shout together — and Dewi's roar bursts out like sunshine, with heart-shaped smoke curling from his nose!",
+        "Dewi catches the heart-smoke in a jar. “For you. Open it when someone feels small.”"],
+  say:[{who:"dewi",line:"Diolch! That means thank you. ROAR!"}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+wales5b:{ scene:"wales5", kicker:"Wales", title:"The dragon hug", keepsake:"heartjar", dest:"wales",
+  text:["Harvey and Quentin hug Dewi's warm tummy. The rumble grows… and out rolls a happy roar, with heart-shaped smoke curling from his nose!",
+        "Dewi catches the heart-smoke in a jar. “For you. Open it when someone feels small.”"],
+  say:[{who:"dewi",line:"Diolch! That means thank you. ROAR!"}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+wales5c:{ scene:"wales5", kicker:"Wales", title:"Achoo-ROAR!", keepsake:"heartjar", dest:"wales",
+  text:["Tickle, tickle… Dewi's nose wrinkles… “Ah… ah… ACHOO-ROOOAAAR!” Heart-shaped smoke curls everywhere!",
+        "Dewi catches some in a jar, still giggling. “For you. Open it when someone feels small.”"],
+  say:[{who:"dewi",line:"Diolch! That means thank you. ROAR!"}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+/* ================= SINGAPORE ================= */
+sing1:{ scene:"sing1", kicker:"Singapore", title:"The bed is a bubble boat!",
+  text:["POP-POP-POP! The bed blows a giant bubble around itself and floats to warm, sparkly Singapore.",
+        "By the water sits a statue with a lion's head and a fish's tail. He is hiccuping bubbles."],
+  intro:"merlion",
+  say:[{who:"merlion",line:"Hic! Excuse me. Hic! I am Merly. I have had the hiccups since breakfast. Hic!"}],
+  fact:"Singapore is both a city and a country at the same time.",
+  choices:[{icon:"🫧",label:"“We can help, Merly!”",tag:"kind",next:"sing2"}] },
+
+sing2:{ scene:"sing2", kicker:"Singapore", title:"Hiccup bubbles everywhere",
+  text:["Every hiccup blows a bubble. Bubbles bounce off boats. Bubbles land on hats. A duck is wearing one as a helmet."],
+  companionLine:"singapore",
+  say:[{who:"quentin",line:"That duck looks FABULOUS."}],
+  choices:[
+    {icon:"🎈",label:"Ride a hiccup bubble up high",tag:"brave",next:"sing3a"},
+    {icon:"🌬️",label:"Breathe slowly with Merly",tag:"kind",next:"sing3b"},
+    {icon:"💃",label:"Do the hiccup dance",tag:"silly",next:"sing3c"}] },
+
+sing3a:{ scene:"sing3a", kicker:"Singapore", title:"Bubble ride!",
+  text:["Quentin climbs onto a bubble. UP he floats, waving at the whole harbour! Harvey steers the bubble-boat underneath, just in case.",
+        "From up high, Quentin spots the problem: a tiny fish is stuck inside the biggest bubble, looking dizzy."],
+  say:[{who:"harvey",line:"Good spotting. Now we rescue the fish — gently."}],
+  choices:[{icon:"🐠",label:"Help the tiny fish",tag:"go",next:"sing4"}] },
+
+sing3b:{ scene:"sing3b", kicker:"Singapore", title:"Slow breaths",
+  text:["“Breathe in… and out…” says Harvey. Merly breathes. The hiccups slow down: hic… hic… hic.",
+        "But one enormous bubble is still floating by, and inside it — a tiny dizzy fish!"],
+  say:[{who:"merlion",line:"Oh no. Hic. That is Gerald. He gets travel-sick."}],
+  choices:[{icon:"🐠",label:"Help Gerald the fish",tag:"go",next:"sing4"}] },
+
+sing3c:{ scene:"sing3c", kicker:"Singapore", title:"The hiccup dance",
+  text:["Hic-hop! Hic-twirl! Quentin invents the hiccup dance and Merly laughs so hard that bubbles pour out like a fountain.",
+        "Then Harvey points: “Look — a tiny fish is stuck in the biggest bubble!”"],
+  say:[{who:"quentin",line:"Gerald needs us. Hic-hop to the rescue!"}],
+  choices:[{icon:"🐠",label:"Help Gerald the fish",tag:"go",next:"sing4"}] },
+
+sing4:{ scene:"sing4", kicker:"Singapore", title:"Gerald in a bubble",
+  text:["Gerald the tiny fish floats inside his bubble, going round and round. He needs to get back to the water — without a big splash."],
+  say:[{who:"merlion",line:"Gently, please. Gerald is very small and very dizzy."}],
+  choices:[
+    {icon:"🛏️",label:"Catch the bubble on the soft bed",tag:"brave",next:"sing5a"},
+    {icon:"🫧",label:"Blow the bubble slowly down to the water",tag:"kind",next:"sing5b"},
+    {icon:"👉",label:"Poke the bubble with one careful finger",tag:"silly",next:"sing5c"}] },
+
+sing5a:{ scene:"sing5", kicker:"Singapore", title:"A soft landing", keepsake:"bubble", dest:"singapore",
+  text:["The bubble lands on the bed with a soft boing. POP — Gerald flip-flops happily back into the water. Merly's hiccups stop with one last tiny hic.",
+        "Merly blows one perfect bubble that never pops. “For you. It can lift small things, very gently.”"],
+  say:[{who:"merlion",line:"No more hiccups! Thank you, friends."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+sing5b:{ scene:"sing5", kicker:"Singapore", title:"Down, down, gently", keepsake:"bubble", dest:"singapore",
+  text:["Harvey and Quentin blow — puff, puff — and the bubble drifts down to the water. POP! Gerald swims away doing loop-the-loops. Merly's hiccups melt away.",
+        "Merly blows one perfect bubble that never pops. “For you. It can lift small things, very gently.”"],
+  say:[{who:"merlion",line:"No more hiccups! Thank you, friends."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+sing5c:{ scene:"sing5", kicker:"Singapore", title:"One careful poke", keepsake:"bubble", dest:"singapore",
+  text:["Quentin raises one careful finger… poke. POP! Gerald plops into the water with a tiny splash and a huge grin. Merly laughs — and the hiccups are gone!",
+        "Merly blows one perfect bubble that never pops. “For you. It can lift small things, very gently.”"],
+  say:[{who:"merlion",line:"No more hiccups! Thank you, friends."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+/* ================= CHINA ================= */
+china1:{ scene:"china1", kicker:"China", title:"The bed is a kite-cart!",
+  text:["WHIRRR! The bed grows kite wings and a little cart, and swoops along the Great Wall of China, which winds over the hills like a sleeping dragon.",
+        "Stone statues stand along the wall, frozen mid-song. An old crane is waving a wing at them."],
+  intro:"crane",
+  say:[{who:"crane",line:"The statues have forgotten their tune, little friends. The wall has gone quiet."}],
+  fact:"Some parts of the Great Wall were stuck together with mortar made with sticky rice!",
+  choices:[{icon:"🎵",label:"“We can help find the tune!”",tag:"kind",next:"china2"}] },
+
+china2:{ scene:"china2", kicker:"China", title:"Stones that hum",
+  text:["Harvey steps on a stone: HUMMM. Quentin steps on another: DING! Every stone on the wall sings a different note."],
+  companionLine:"china",
+  say:[{who:"harvey",line:"The tune is hiding in the stones. We just have to play them in order."}],
+  choices:[
+    {icon:"🥁",label:"March and stomp the tune out",tag:"brave",next:"china3a"},
+    {icon:"👂",label:"Listen to each statue, one by one",tag:"kind",next:"china3b"},
+    {icon:"🦘",label:"Hopscotch on the singing stones",tag:"silly",next:"china3c"}] },
+
+china3a:{ scene:"china3a", kicker:"China", title:"The marching tune",
+  text:["STOMP-hum, STOMP-ding! The boys march along the wall and the statues begin to sway. One statue wiggles its stone toes.",
+        "“Nearly!” cries Old Crane. “But the last note is missing!”"],
+  say:[{who:"crane",line:"Every tune needs its final note, like a story needs its ending."}],
+  choices:[{icon:"🔔",label:"Find the last note",tag:"go",next:"china4"}] },
+
+china3b:{ scene:"china3b", kicker:"China", title:"Listening statues",
+  text:["Harvey puts his ear to each statue. “Hum…” says one. “Ding…” says another. Slowly, the tune comes back to them, note by note.",
+        "“Nearly!” cries Old Crane. “But the last note is missing!”"],
+  say:[{who:"crane",line:"Every tune needs its final note, like a story needs its ending."}],
+  choices:[{icon:"🔔",label:"Find the last note",tag:"go",next:"china4"}] },
+
+china3c:{ scene:"china3c", kicker:"China", title:"Hopscotch music",
+  text:["Hop-ding! Skip-hum! Quentin hopscotches the stones and the statues giggle gravelly giggles. Their stone shoulders shake with laughter.",
+        "“Nearly!” cries Old Crane. “But the last note is missing!”"],
+  say:[{who:"crane",line:"Every tune needs its final note, like a story needs its ending."}],
+  choices:[{icon:"🔔",label:"Find the last note",tag:"go",next:"china4"}] },
+
+china4:{ scene:"china4", kicker:"China", title:"The missing note",
+  text:["The statues hum the tune and stop. Hum-ding-hum… silence. The last note could be anywhere. Where will it come from?"],
+  say:[{who:"quentin",line:"I can feel a note in my spiky hair. It is tingling!"}],
+  choices:[
+    {icon:"🎤",label:"Hum the last note all together",tag:"kind",next:"china5a"},
+    {icon:"🪨",label:"Tap the oldest stone three times",tag:"brave",next:"china5b"},
+    {icon:"💇",label:"Let Quentin conduct with his spiky hair",tag:"silly",next:"china5c"}] },
+
+china5a:{ scene:"china5", kicker:"China", title:"The tune comes home", keepsake:"chime", dest:"china",
+  text:["Everyone hums together — boys, crane, statues — and the last note lands like a snowflake: DIIIING! The whole wall sings!",
+        "Old Crane gives Harvey a small stone chime. “Ring it when someone needs to find their way.”"],
+  say:[{who:"crane",line:"The wall remembers. And so will you."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+china5b:{ scene:"china5", kicker:"China", title:"Tap, tap, DING!", keepsake:"chime", dest:"china",
+  text:["Tap. Tap. Tap — DIIIING! The oldest stone rings out the last note and the whole Great Wall bursts into song!",
+        "Old Crane gives Quentin a small stone chime. “Ring it when someone needs to find their way.”"],
+  say:[{who:"crane",line:"The wall remembers. And so will you."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+china5c:{ scene:"china5", kicker:"China", title:"Conductor Quentin", keepsake:"chime", dest:"china",
+  text:["Quentin waves his arms and his spiky hair wiggles in time. The statues follow him — hum, ding, hum — DIIIING! The wall sings from end to end!",
+        "Old Crane bows and gives them a small stone chime. “Ring it when someone needs to find their way.”"],
+  say:[{who:"crane",line:"The wall remembers. And so will you."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+/* ================= LONDON ================= */
+london1:{ scene:"london1", kicker:"London", title:"The bed is a red bus!",
+  text:["DING DING! The bed grows wheels and a big umbrella roof and trundles into rainy London as a red bus.",
+        "Pigeons hurry through the puddles. One very polite pigeon is staring up at a bus-stop sign, looking soggy and sad."],
+  intro:"prudence",
+  say:[{who:"prudence",line:"Oh dear. Oh dear. The wind has stolen my bowler hat and put it up there."}],
+  fact:"Big Ben is really the name of the big bell inside London's clock tower — not the tower itself.",
+  choices:[{icon:"🎩",label:"“We can help, Prudence!”",tag:"kind",next:"london2"}] },
+
+london2:{ scene:"london2", kicker:"London", title:"A hat, high up",
+  text:["Prudence's tiny bowler hat sits on top of the bus-stop sign. Rain drips. Pigeons gather. Somewhere above the clouds, a small dragon flies past on holiday."],
+  companionLine:"london",
+  say:[{who:"dewi",line:"Bore da from London! Lovely rain! ROAR!"},
+       {who:"harvey",line:"That was Dewi. Focus, Quentin. Hat rescue first."}],
+  choices:[
+    {icon:"💦",label:"Splash through the puddle to the sign",tag:"brave",next:"london3a"},
+    {icon:"☂️",label:"Share the umbrella with Prudence",tag:"kind",next:"london3b"},
+    {icon:"🕊️",label:"Ask the pigeons to make a staircase",tag:"silly",next:"london3c"}] },
+
+london3a:{ scene:"london3a", kicker:"London", title:"Splash, splash, splash!",
+  text:["Harvey splashes through the puddle — SPLASH! — and reaches the sign. Quentin climbs onto his shoulders and stretches… fingertips… nearly…",
+        "“Careful!” coos Prudence. “And mind the bus — here it comes!”"],
+  say:[{who:"quentin",line:"I can almost tickle the hat!"}],
+  choices:[{icon:"🚌",label:"Watch out for the bus!",tag:"go",next:"london4"}] },
+
+london3b:{ scene:"london3b", kicker:"London", title:"Under the umbrella",
+  text:["Quentin holds the umbrella over Prudence. She shakes the rain off her feathers and stands up straighter.",
+        "“A dry pigeon is a thinking pigeon,” she says. “Now — the hat. And mind the bus, here it comes!”"],
+  say:[{who:"prudence",line:"Kindness first. Then hat. That is the London way."}],
+  choices:[{icon:"🚌",label:"Watch out for the bus!",tag:"go",next:"london4"}] },
+
+london3c:{ scene:"london3c", kicker:"London", title:"The pigeon staircase",
+  text:["“One, two, three — staircase!” coos Prudence. The pigeons stack themselves into wobbly steps. Quentin climbs: pigeon, pigeon, pigeon…",
+        "He is nearly at the hat when — DING DING — a big red bus rolls towards the puddle!"],
+  say:[{who:"harvey",line:"Hold on, everyone! Bus splash incoming!"}],
+  choices:[{icon:"🚌",label:"Watch out for the bus!",tag:"go",next:"london4"}] },
+
+london4:{ scene:"london4", kicker:"London", title:"The big splash is coming",
+  text:["The bus is heading straight for the biggest puddle in London. If it splashes, everyone gets soaked — and the hat will wash away!"],
+  say:[{who:"prudence",line:"Oh dear, oh dear! My hat!"}],
+  choices:[
+    {icon:"🖐️",label:"Wave the bus to slow down",tag:"brave",next:"london5a"},
+    {icon:"☂️",label:"Shield everyone with the big umbrella",tag:"kind",next:"london5b"},
+    {icon:"🪽",label:"All pigeons flap together — whoosh!",tag:"silly",next:"london5c"}] },
+
+london5a:{ scene:"london5", kicker:"London", title:"Slow down, bus!", keepsake:"hat", dest:"london",
+  text:["Harvey waves both arms. The bus driver waves back and slows right down — no splash! Quentin grabs the hat and pops it onto Prudence's head.",
+        "Prudence bows. “I keep a spare.” She gives them a tiny bowler hat. “For someone small who needs to feel brave.”"],
+  say:[{who:"prudence",line:"Splendid. Simply splendid."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+london5b:{ scene:"london5", kicker:"London", title:"The umbrella shield", keepsake:"hat", dest:"london",
+  text:["The bed-bus opens its umbrella roof wide. SPLASH! The wave hits the umbrella and rains down harmlessly. Everyone stays dry, and Quentin rescues the hat.",
+        "Prudence bows. “I keep a spare.” She gives them a tiny bowler hat. “For someone small who needs to feel brave.”"],
+  say:[{who:"prudence",line:"Splendid. Simply splendid."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+london5c:{ scene:"london5", kicker:"London", title:"The great pigeon whoosh", keepsake:"hat", dest:"london",
+  text:["FLAP-FLAP-FLAP! Every pigeon flaps at once and blows the splash backwards — and blows the hat straight down onto Prudence's head!",
+        "Prudence bows. “I keep a spare.” She gives them a tiny bowler hat. “For someone small who needs to feel brave.”"],
+  say:[{who:"prudence",line:"Splendid. Simply splendid."}],
+  choices:[{icon:"🗺️",label:"Back to the Adventure Map",tag:"go",next:"map"}] },
+
+/* ================= HOME FINALE ================= */
+final1:{ scene:"final1", type:"finalChoice", kicker:"Home again", title:"Someone small needs help",
+  text:["The bed lands softly back in California. The map folds itself up with a happy sigh.",
+        "But wait — a tiny sniffle comes from under the bed. Pip the toy mouse is stuck in the dark, and Teddy has rolled away where nobody can find him.",
+        "Good thing the boys packed their keepsakes. Which one will help Pip?"] },
+
+final_lantern:{ scene:"final_lantern", kicker:"Home", title:"Light under the bed",
+  text:["Harvey holds up Mrs Luna's Star Lantern. Warm light spills under the bed — and there is Pip, and there is Teddy!",
+        "Pip rides Teddy home like a horse. Quentin hugs them both. Nobody is scared of the dark now."],
+  say:[{who:"pip",line:"You came back for me. Squeak of happiness!"}],
+  choices:[{icon:"🛏️",label:"Time for bed",tag:"go",next:"bed"}] },
+
+final_heartjar:{ scene:"final_heartjar", kicker:"Home", title:"Hearts in the dark",
+  text:["Quentin opens Dewi's Heart-Smoke Jar. Pink heart-smoke curls under the bed, one heart at a time, like a trail of hugs.",
+        "Pip follows the hearts out, giggling, and bumps straight into Teddy. Found!"],
+  say:[{who:"pip",line:"The hearts showed me the way. Squeak!"}],
+  choices:[{icon:"🛏️",label:"Time for bed",tag:"go",next:"bed"}] },
+
+final_bubble:{ scene:"final_bubble", kicker:"Home", title:"A gentle bubble lift",
+  text:["Merly's bubble floats under the bed and scoops Pip up, soft as a pillow. Up, up, over the rug mountain, down onto the blanket.",
+        "And look — the bubble's shine shows Teddy hiding behind the slippers. Found!"],
+  say:[{who:"pip",line:"I flew! Did you see? I flew!"}],
+  choices:[{icon:"🛏️",label:"Time for bed",tag:"go",next:"bed"}] },
+
+final_chime:{ scene:"final_chime", kicker:"Home", title:"Follow the music",
+  text:["Harvey rings Old Crane's Stone Chime: ding… ding… ding. Under the bed, little feet start to dance.",
+        "Pip dances out following the music — and dances straight into Teddy. Found!"],
+  say:[{who:"pip",line:"I could not help dancing. Squeak-ding!"}],
+  choices:[{icon:"🛏️",label:"Time for bed",tag:"go",next:"bed"}] },
+
+final_hat:{ scene:"final_hat", kicker:"Home", title:"A very brave hat",
+  text:["Quentin puts Prudence's Tiny Bowler Hat on Pip. Pip stands up straighter. A mouse in a bowler hat is a brave mouse.",
+        "Pip marches out from under the bed — and marches straight into Teddy. Found!"],
+  say:[{who:"pip",line:"Splendid. Simply splendid. Squeak!"}],
+  choices:[{icon:"🛏️",label:"Time for bed",tag:"go",next:"bed"}] },
+
+bed:{ scene:"bed", kicker:"Bedtime", title:"Tucked in tight",
+  text:["Harvey and Quentin climb into bed. Teddy is safe. Pip is safe. The keepsakes sit in a row, glowing softly.",
+        "One last thing before sleep: a tomorrow idea. What shall tomorrow hold?"],
+  companionLine:"home",
+  choices:[
+    {icon:"🎨",label:"Draw a brand-new map",tag:"silly",next:"goodnight",
+     note:"Tomorrow, they will draw a brand-new map — with a wobbly island nobody has ever visited."},
+    {icon:"🏰",label:"Build a blanket castle",tag:"brave",next:"goodnight",
+     note:"Tomorrow, they will build the biggest blanket castle in California. Teddy will be king."},
+    {icon:"💌",label:"Say thank you to a friend",tag:"kind",next:"goodnight",
+     note:"Tomorrow, they will say thank you to someone kind. Bore da to that."}] },
+
+goodnight:{ scene:"goodnight", type:"goodnight", kicker:"The end", title:"Goodnight, explorers",
+  text:["The Adventure Map glows once, softly, like it is saying goodnight too."] }
+};
+
+/* ============================================================
+   SCENES — inline SVG artwork, separate from story text.
+   Every page key maps to a different picture.
+   ============================================================ */
+function rnd(seed){ var s=seed; return function(){ s=(s*9301+49297)%233280; return s/233280; }; }
+function stars(n,seed,yMax){
+  var r=rnd(seed), out="";
+  for(var i=0;i<n;i++){
+    var x=Math.round(r()*780+10), y=Math.round(r()*(yMax||300)+12), rad=(r()*2.6+1.4).toFixed(1);
+    out+='<circle class="twinkle" style="animation-delay:'+(r()*2).toFixed(2)+'s" cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="#ffe9a8"/>';
+  }
+  return out;
+}
+function cloud(x,y,s,fill,cls){
+  return '<g class="'+(cls||"drift")+'" transform="translate('+x+','+y+') scale('+(s||1)+')" fill="'+(fill||"#ffffff")+'" opacity=".92">'
+    +'<ellipse cx="0" cy="0" rx="52" ry="26"/><ellipse cx="-34" cy="8" rx="36" ry="20"/><ellipse cx="36" cy="8" rx="38" ry="21"/></g>';
+}
+function emoji(x,y,size,ch,cls){
+  return '<text class="'+(cls||"")+'" x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle">'+ch+'</text>';
+}
+/* Harvey: taller, calm, blue hoodie. Quentin: smaller, spiky hair, coral/gold hoodie. */
+function harvey(x,y,s,arm){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<rect x="-17" y="-6" width="13" height="46" rx="6" fill="#33415e"/><rect x="5" y="-6" width="13" height="46" rx="6" fill="#33415e"/>'
+    +'<ellipse cx="-11" cy="43" rx="11" ry="6" fill="#23204a"/><ellipse cx="12" cy="43" rx="11" ry="6" fill="#23204a"/>'
+    +'<path d="M-26,-64 Q0,-76 26,-64 L22,-2 Q0,6 -22,-2 Z" fill="#2f7fe0"/>'
+    +'<rect x="-13" y="-34" width="26" height="20" rx="7" fill="#1f63b8"/>'
+    +(arm==="up"
+      ? '<path d="M24,-58 Q46,-84 52,-104" stroke="#2f7fe0" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="53" cy="-106" r="9" fill="#f2c49b"/>'
+      : '<path d="M24,-56 Q40,-34 38,-14" stroke="#2f7fe0" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="38" cy="-12" r="9" fill="#f2c49b"/>')
+    +'<path d="M-24,-56 Q-40,-34 -38,-14" stroke="#2f7fe0" stroke-width="15" stroke-linecap="round" fill="none"/><circle cx="-38" cy="-12" r="9" fill="#f2c49b"/>'
+    +'<circle cx="0" cy="-92" r="27" fill="#f2c49b"/>'
+    +'<path d="M-27,-96 Q-24,-124 0,-124 Q24,-124 27,-96 Q14,-110 0,-108 Q-14,-110 -27,-96Z" fill="#4a3220"/>'
+    +'<circle cx="-9" cy="-92" r="3.2" fill="#23204a"/><circle cx="10" cy="-92" r="3.2" fill="#23204a"/>'
+    +'<path d="M-8,-79 Q1,-73 10,-79" stroke="#23204a" stroke-width="3" stroke-linecap="round" fill="none"/>'
+    +'<circle cx="-18" cy="-83" r="5" fill="#ffb59e" opacity=".8"/><circle cx="19" cy="-83" r="5" fill="#ffb59e" opacity=".8"/></g>';
+}
+function quentin(x,y,s,arm){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<rect x="-14" y="-4" width="11" height="36" rx="5" fill="#5b3a8e"/><rect x="4" y="-4" width="11" height="36" rx="5" fill="#5b3a8e"/>'
+    +'<ellipse cx="-9" cy="35" rx="10" ry="5.5" fill="#23204a"/><ellipse cx="10" cy="35" rx="10" ry="5.5" fill="#23204a"/>'
+    +'<path d="M-23,-54 Q0,-64 23,-54 L19,-2 Q0,5 -19,-2 Z" fill="#ff7a59"/>'
+    +'<path d="M-19,-20 L19,-20 L19,-2 Q0,5 -19,-2 Z" fill="#ffb703"/>'
+    +(arm==="up"
+      ? '<path d="M21,-48 Q42,-70 46,-90" stroke="#ff7a59" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="47" cy="-92" r="8" fill="#f7cf9f"/>'
+      : '<path d="M21,-46 Q35,-28 33,-10" stroke="#ff7a59" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="33" cy="-8" r="8" fill="#f7cf9f"/>')
+    +'<path d="M-21,-46 Q-35,-28 -33,-10" stroke="#ff7a59" stroke-width="13" stroke-linecap="round" fill="none"/><circle cx="-33" cy="-8" r="8" fill="#f7cf9f"/>'
+    +'<circle cx="0" cy="-78" r="24" fill="#f7cf9f"/>'
+    +'<path d="M-22,-86 L-26,-112 L-12,-96 L-8,-120 L2,-98 L12,-118 L16,-95 L26,-106 L22,-84 Q0,-96 -22,-86Z" fill="#2b2118"/>'
+    +'<circle cx="-8" cy="-78" r="3.2" fill="#23204a"/><circle cx="9" cy="-78" r="3.2" fill="#23204a"/>'
+    +'<path d="M-9,-65 Q0,-57 10,-66" stroke="#23204a" stroke-width="3" stroke-linecap="round" fill="none"/>'
+    +'<circle cx="-16" cy="-69" r="5" fill="#ffb59e"/><circle cx="17" cy="-69" r="5" fill="#ffb59e"/></g>';
+}
+function companionFigure(x,y){
+  if(!state.companion) return "";
+  var c=CAST[state.companion];
+  return '<g class="bob"><circle cx="'+x+'" cy="'+(y-34)+'" r="34" fill="#fff8ec" opacity=".92"/>'
+    +'<circle cx="'+x+'" cy="'+(y-34)+'" r="34" fill="none" stroke="#ffb703" stroke-width="4"/>'
+    +emoji(x,y-18,44,c.icon)+'</g>';
+}
+function bedVehicle(kind,x,y){
+  var extra="";
+  if(kind==="rocket") extra='<path d="M-118,6 L-168,-34 L-160,26 Z" fill="#ff7a59"/><path d="M118,6 L168,-34 L160,26 Z" fill="#ff7a59"/><path d="M-26,34 Q0,92 26,34 Q0,52 -26,34Z" fill="#ffb703" class="glowpulse"/>';
+  if(kind==="wings") extra='<g class="wiggle"><path d="M-110,-6 Q-190,-78 -196,-24 Q-150,-30 -150,4 Q-128,-12 -110,10Z" fill="#e75480"/><path d="M110,-6 Q190,-78 196,-24 Q150,-30 150,4 Q128,-12 110,10Z" fill="#e75480"/></g>';
+  if(kind==="bubble") extra='<circle cx="0" cy="-46" r="128" fill="#bdeaff" opacity=".34"/><circle cx="0" cy="-46" r="128" fill="none" stroke="#e6f7ff" stroke-width="5" opacity=".8"/><ellipse cx="-52" cy="-118" rx="34" ry="15" fill="#ffffff" opacity=".65" transform="rotate(-24 -52 -118)"/>';
+  if(kind==="kite") extra='<path d="M0,-168 L86,-84 L0,-8 L-86,-84Z" fill="#ffb703" opacity=".92"/><path d="M0,-168 L0,-8 M-86,-84 L86,-84" stroke="#e85d3d" stroke-width="4"/><path d="M-70,-60 L-96,10 M70,-60 L96,10" stroke="#fff3d6" stroke-width="4"/>';
+  if(kind==="bus") extra='<rect x="-128" y="-104" width="256" height="112" rx="26" fill="#d92b2b"/><rect x="-108" y="-88" width="52" height="42" rx="9" fill="#bdeaff"/><rect x="-42" y="-88" width="52" height="42" rx="9" fill="#bdeaff"/><rect x="24" y="-88" width="52" height="42" rx="9" fill="#bdeaff"/><circle cx="-82" cy="14" r="24" fill="#23204a"/><circle cx="82" cy="14" r="24" fill="#23204a"/><circle cx="-82" cy="14" r="10" fill="#cfd6e4"/><circle cx="82" cy="14" r="10" fill="#cfd6e4"/><path d="M-150,-104 Q0,-196 150,-104 Q76,-128 0,-104 Q-76,-128 -150,-104Z" fill="#2f7fe0"/>';
+  return '<g class="floaty" transform="translate('+x+','+y+')">'+extra
+    +(kind==="bus"?"":'<rect x="-122" y="-38" width="244" height="58" rx="18" fill="#8a5a33"/><rect x="-122" y="-58" width="244" height="42" rx="18" fill="#fff3d6"/><path d="M-122,-44 Q0,-70 122,-44 L122,-16 L-122,-16Z" fill="#12b5a5"/><rect x="-118" y="-86" width="66" height="40" rx="14" fill="#ffffff"/>')
+    +'</g>';
+}
+function lantern(x,y,lit,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +(lit?'<circle class="glowpulse" cx="0" cy="0" r="34" fill="#ffd66e" opacity=".55"/>':"")
+    +'<rect x="-15" y="-22" width="30" height="44" rx="12" fill="'+(lit?"#ffb703":"#8d94b8")+'"/>'
+    +'<rect x="-9" y="-30" width="18" height="9" rx="4" fill="#5a5480"/>'
+    +emoji(0,9,24,"⭐")+'</g>';
+}
+function sheep(x,y,s,zzz){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<ellipse cx="0" cy="0" rx="34" ry="24" fill="#ffffff"/><circle cx="-24" cy="-12" r="15" fill="#ffffff"/><circle cx="4" cy="-18" r="17" fill="#ffffff"/><circle cx="26" cy="-8" r="14" fill="#ffffff"/>'
+    +'<ellipse cx="38" cy="2" rx="13" ry="11" fill="#4a3b30"/><circle cx="42" cy="-1" r="2.4" fill="#fff"/>'
+    +'<rect x="-20" y="18" width="7" height="16" fill="#4a3b30"/><rect x="12" y="18" width="7" height="16" fill="#4a3b30"/>'
+    +(zzz?'<text x="48" y="-22" font-size="22" font-weight="900" fill="#5a5480">z z</text>':"")+'</g>';
+}
+function castle(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')" fill="#9aa3c7">'
+    +'<rect x="-70" y="-70" width="140" height="96"/><rect x="-96" y="-116" width="44" height="142"/><rect x="52" y="-116" width="44" height="142"/>'
+    +'<path d="M-96,-116 L-74,-152 L-52,-116Z" fill="#e75480"/><path d="M52,-116 L74,-152 L96,-116Z" fill="#e75480"/>'
+    +'<rect x="-16" y="-34" width="32" height="60" rx="15" fill="#4a3b30"/><rect x="-82" y="-92" width="16" height="24" rx="7" fill="#ffe9a8"/><rect x="66" y="-92" width="16" height="24" rx="7" fill="#ffe9a8"/>'
+    +'<path d="M0,-70 L0,-112 L34,-100 L0,-88Z" fill="#d92b2b"/></g>';
+}
+function bubbleAt(x,y,r,inner){
+  return '<g class="bob"><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#bdeaff" opacity=".38"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="none" stroke="#e6f7ff" stroke-width="4"/>'
+    +'<ellipse cx="'+(x-r*.36)+'" cy="'+(y-r*.42)+'" rx="'+(r*.3)+'" ry="'+(r*.14)+'" fill="#fff" opacity=".7" transform="rotate(-24 '+(x-r*.36)+' '+(y-r*.42)+')"/>'
+    +(inner?emoji(x,y+r*.34,r*1.05,inner):"")+'</g>';
+}
+function statue(x,y,s,note){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<rect x="-24" y="-96" width="48" height="96" rx="16" fill="#8d94b8"/>'
+    +'<circle cx="0" cy="-112" r="22" fill="#a7aecb"/>'
+    +'<circle cx="-7" cy="-114" r="3" fill="#3c4066"/><circle cx="8" cy="-114" r="3" fill="#3c4066"/>'
+    +'<path d="M-8,-100 Q0,-94 9,-100" stroke="#3c4066" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    +'<rect x="-32" y="-4" width="64" height="14" rx="5" fill="#6d7396"/>'
+    +(note?'<text class="floaty" x="34" y="-118" font-size="34" fill="#ffb703">♪</text>':"")+'</g>';
+}
+function wallScene(notes){
+  var out='<path d="M-20,470 L180,330 L360,392 L540,300 L820,380 L820,540 L-20,540Z" fill="#5f9e6e"/>'
+    +'<path d="M-20,430 L180,300 L360,360 L540,272 L820,348 L820,420 L540,344 L360,430 L180,372 L-20,500Z" fill="#b08968"/>'
+    +'<path d="M-20,430 L180,300 L360,360 L540,272 L820,348" stroke="#8a5a33" stroke-width="12" fill="none"/>';
+  var pts=[[120,318],[300,352],[470,306],[650,322]];
+  for(var i=0;i<pts.length;i++) out+=statue(pts[i][0],pts[i][1],.92,notes&&i<notes);
+  out+='<rect x="700" y="196" width="74" height="110" fill="#a67c52"/><path d="M692,196 L737,158 L782,196Z" fill="#7c4a26"/>';
+  return out;
+}
+function pigeon(x,y,s,hat){
+  return '<g class="bob" transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<ellipse cx="0" cy="0" rx="30" ry="22" fill="#9aa3c7"/><circle cx="26" cy="-18" r="15" fill="#7d86ad"/>'
+    +'<path d="M40,-18 L56,-13 L40,-8Z" fill="#ffb703"/><circle cx="30" cy="-21" r="3" fill="#23204a"/>'
+    +'<path d="M-28,-4 L-56,-20 L-50,8Z" fill="#6d7396"/><ellipse cx="-2" cy="-2" rx="17" ry="11" fill="#7d86ad"/>'
+    +'<path d="M-6,20 L-6,32 M10,20 L10,32" stroke="#ff7a59" stroke-width="4" stroke-linecap="round"/>'
+    +(hat?'<g transform="translate(24,-38)"><rect x="-17" y="-24" width="34" height="24" rx="5" fill="#23204a"/><ellipse cx="0" cy="0" rx="27" ry="6" fill="#23204a"/></g>':"")
+    +'</g>';
+}
+function rain(n,seed){
+  var r=rnd(seed), out='<g stroke="#9fd4ff" stroke-width="4" stroke-linecap="round" opacity=".75">';
+  for(var i=0;i<n;i++){ var x=Math.round(r()*780+8), y=Math.round(r()*360+10); out+='<line x1="'+x+'" y1="'+y+'" x2="'+(x-9)+'" y2="'+(y+24)+'"/>'; }
+  return out+"</g>";
+}
+function glowingMap(x,y,s){
+  return '<g transform="translate('+x+','+y+') scale('+(s||1)+')">'
+    +'<circle class="glowpulse" cx="0" cy="0" r="150" fill="#ffd66e" opacity=".4"/>'
+    +'<path d="M-150,-96 Q-76,-124 0,-96 Q76,-124 150,-96 L150,96 Q76,124 0,96 Q-76,124 -150,96Z" fill="#fff3d6" stroke="#e8b64c" stroke-width="6"/>'
+    +'<path d="M0,-96 L0,96" stroke="#e8b64c" stroke-width="4"/>'
+    +'<path d="M-118,58 Q-58,-38 8,22 Q70,78 116,-46" stroke="#ff7a59" stroke-width="6" stroke-dasharray="13 11" fill="none" stroke-linecap="round"/>'
+    +emoji(-104,-46,44,"🚀")+emoji(-44,58,44,"🐉")+emoji(38,-52,44,"🦁")+emoji(104,44,44,"🧱")+emoji(96,-58,40,"🎩")
+    +'<text x="118" y="16" font-size="40" fill="#d92b2b">✕</text></g>';
+}
+
+/* scene key -> {sky:[top,bottom], ground, draw(): svg fragment, boys:[hx,qx,arm], label} */
+var SCENES = {
+cover:{sky:["#141b3d","#3a2a6e"],ground:"#232a5e",label:"Harvey and Quentin with the glowing Adventure Map under the stars",
+  draw:function(){return stars(46,7,340)+cloud(120,96,.9,"#2c3570")+cloud(690,80,1.05,"#2c3570")+glowingMap(400,238,1.06);},boys:[196,612,"up"]},
+home:{sky:["#2a2a5e","#4a3a7e"],ground:"#6b4a8e",label:"Bedtime at home in California, the map glowing under the pillow",
+  draw:function(){return stars(20,11,180)+'<rect x="556" y="52" width="168" height="188" rx="16" fill="#141b3d" stroke="#fff3d6" stroke-width="8"/>'
+    +emoji(660,150,74,"🌙")+stars(12,13,150)
+    +'<rect x="52" y="96" width="120" height="150" rx="12" fill="#3a2a6e"/><text x="112" y="168" font-size="62" text-anchor="middle">🌴</text>'
+    +bedVehicle("plain",400,404)+emoji(596,382,58,"🧸");},boys:[262,452,"up"]},
+companion:{sky:["#1d2757","#5a3a8e"],ground:"#2c3570",label:"Bao, Bolt, Pippa and Granny Explorer waiting by the glowing map",
+  draw:function(){return stars(36,17,320)+glowingMap(400,214,.92)
+    +emoji(108,428,92,"🐼")+emoji(268,428,88,"🤖")+emoji(532,428,88,"🧭")+emoji(692,428,92,"👵");},boys:[352,452,"up"]},
+map:{sky:["#141b3d","#43307a"],ground:"#232a5e",label:"The glowing Adventure Map with five places to visit",
+  draw:function(){return stars(42,19,340)+glowingMap(400,252,1.22);},boys:[118,682,"up"]},
+
+space1:{sky:["#070b2a","#2a2a6e"],ground:"#c9cede",label:"The bed-rocket landing on the Moon where Mrs Luna polishes a dim lantern",
+  draw:function(){return stars(60,23,360)+emoji(648,138,150,"🌙")+bedVehicle("rocket",300,330)+lantern(560,392,false,1.15)+emoji(560,332,66,"👵");},boys:[470,452,"up"]},
+space2:{sky:["#070b2a","#232a5e"],ground:"#c9cede",label:"Baby stars hiding behind clouds around dim lanterns",
+  draw:function(){return stars(34,29,300)+cloud(150,130,1.1,"#3c4478")+cloud(640,110,1.25,"#3c4478")+emoji(150,140,40,"⭐")+emoji(648,120,40,"⭐")
+    +lantern(120,408,false)+lantern(268,428,false)+lantern(540,428,false)+lantern(684,404,false)+emoji(400,300,96,"🌙");},boys:[330,452,""]},
+space3a:{sky:["#04061e","#1a1f4a"],ground:"#aab2cc",label:"Flying to the darkest corner to find the littlest baby star",
+  draw:function(){return stars(22,31,300)+bedVehicle("rocket",250,300)+'<circle class="glowpulse" cx="612" cy="252" r="86" fill="#ffd66e" opacity=".5"/>'
+    +emoji(612,282,96,"⭐")+cloud(612,168,1,"#2c3570");},boys:[452,452,"up"]},
+space3b:{sky:["#0a1038","#33337a"],ground:"#c9cede",label:"Walking hand in hand with Mrs Luna, lighting lanterns one by one",
+  draw:function(){return stars(44,37,320)+emoji(112,124,104,"🌙")+lantern(150,420,true)+lantern(300,440,true)+lantern(560,440,true)+lantern(700,418,false)
+    +emoji(452,398,72,"👵");},boys:[330,452,""]},
+space3c:{sky:["#0a1038","#43307a"],ground:"#c9cede",label:"Tickling a cloud until it giggles sparkles into the lanterns",
+  draw:function(){return stars(48,41,340)+cloud(400,190,1.7,"#ffffff","wiggle")+emoji(400,212,64,"😂")
+    +lantern(140,424,true)+lantern(660,424,true)+emoji(268,300,36,"✨")+emoji(540,300,36,"✨")+emoji(400,330,40,"✨");},boys:[318,452,"up"]},
+space4:{sky:["#070b2a","#2a2a6e"],ground:"#c9cede",label:"The biggest, sleepiest lantern on the Moon",
+  draw:function(){return stars(52,43,330)+emoji(132,128,110,"🌙")+lantern(400,300,false,2.5)+lantern(128,432,true)+lantern(676,432,true)+emoji(612,404,64,"👵");},boys:[238,452,"up"]},
+space5:{sky:["#10164a","#5a3a8e"],ground:"#d8deee",label:"The Moon glowing warm, Mrs Luna giving the boys a star lantern",
+  draw:function(){return stars(56,47,340)+emoji(400,158,130,"🌙")+lantern(400,352,true,1.7)+lantern(120,428,true)+lantern(680,428,true)
+    +emoji(560,420,72,"👵")+emoji(238,250,40,"⭐")+emoji(566,250,40,"⭐");},boys:[262,452,"up"]},
+
+wales1:{sky:["#8fd4ff","#dff6ff"],ground:"#5f9e6e",label:"The winged bed gliding over green Welsh hills to a castle, Dewi the dragon below",
+  draw:function(){return cloud(130,92,1)+cloud(676,76,.9)+castle(640,392,1.05)+bedVehicle("wings",292,300)+emoji(470,452,110,"🐉")+sheep(150,452,1,true);},boys:[330,470,"up"]},
+wales2:{sky:["#8fd4ff","#e8fbff"],ground:"#67ad74",label:"Dewi squeaking while sheep sleep in the grass",
+  draw:function(){return cloud(150,88,.95)+cloud(650,104,1.1)+castle(112,368,.8)+emoji(430,420,150,"🐉")+sheep(620,452,1,true)+sheep(706,478,.8,true)
+    +'<text x="516" y="316" font-size="34" font-weight="900" fill="#5a5480">squeak!</text>';},boys:[222,462,""]},
+wales3a:{sky:["#7ec8ff","#dff6ff"],ground:"#5f9e6e",label:"Roaring together on top of the hill",
+  draw:function(){return cloud(140,84,1)+cloud(660,120,.9)+'<path d="M-20,520 L260,330 L540,520Z" fill="#4c8a5c"/><path d="M300,520 L580,360 L820,520Z" fill="#67ad74"/>'
+    +emoji(560,430,128,"🐉")+sheep(150,470,.9,false)+'<text x="628" y="330" font-size="36" font-weight="900" fill="#d92b2b">ROAR-squeak!</text>';},boys:[330,452,"up"]},
+wales3b:{sky:["#a5ddff","#f2fbff"],ground:"#74ba80",label:"Sitting in the grass listening to Dewi, heart smoke curling up",
+  draw:function(){return cloud(640,92,1)+castle(120,372,.75)+emoji(500,436,138,"🐉")+emoji(560,300,52,"💗")+emoji(606,252,38,"💗")+sheep(688,462,.9,false);},boys:[272,462,""]},
+wales3c:{sky:["#8fd4ff","#fff6d8"],ground:"#67ad74",label:"Quentin conducting Dewi's squeak song with a daffodil while sheep dance",
+  draw:function(){return cloud(150,90,1)+emoji(520,430,142,"🐉")+emoji(636,320,44,"♪")+emoji(690,268,36,"♫")
+    +sheep(130,458,1,false)+sheep(668,466,.9,false)+emoji(392,330,48,"🌼");},boys:[268,462,"up"]},
+wales4:{sky:["#7ec8ff","#ffeec9"],ground:"#5f9e6e",label:"Dewi's chest glowing warm, the roar about to burst out",
+  draw:function(){return cloud(140,88,.95)+cloud(668,96,1)+castle(688,380,.85)+emoji(430,424,168,"🐉")
+    +'<circle class="glowpulse" cx="430" cy="404" r="52" fill="#ffb703" opacity=".55"/>'+sheep(140,464,.95,false);},boys:[222,462,"up"]},
+wales5:{sky:["#8fd4ff","#fff3d6"],ground:"#67ad74",label:"Dewi roaring happily with heart-shaped smoke, giving the boys a jar",
+  draw:function(){return cloud(140,86,1)+cloud(664,84,.9)+castle(120,374,.8)+emoji(470,430,156,"🐉")
+    +emoji(566,286,58,"💗")+emoji(626,232,44,"💗")+emoji(680,186,34,"💗")+emoji(356,452,64,"🫙")+sheep(688,466,.9,false);},boys:[238,462,"up"]},
+
+sing1:{sky:["#ffb36b","#ffe9c9"],ground:"#2a9db8",label:"The bubble boat floating into Singapore where Merly the Merlion hiccups",
+  draw:function(){return cloud(140,86,.9,"#fff3e0")+cloud(668,74,.85,"#fff3e0")+bedVehicle("bubble",268,330)
+    +'<path d="M470,470 L470,330 Q470,270 540,262 L640,262 Q700,262 700,330 L700,470Z" fill="#e8e2d4"/>'
+    +emoji(586,352,128,"🦁")+emoji(586,470,86,"🐟")+bubbleAt(486,196,34,"")+bubbleAt(676,168,26,"")+bubbleAt(596,116,20,"");},boys:[352,470,"up"]},
+sing2:{sky:["#ffc98a","#fff3d6"],ground:"#35b5cc",label:"Hiccup bubbles bouncing everywhere, a duck wearing one as a helmet",
+  draw:function(){return emoji(596,386,150,"🦁")+bubbleAt(140,170,44,"")+bubbleAt(300,110,32,"")+bubbleAt(470,190,38,"")+bubbleAt(700,150,30,"")
+    +bubbleAt(196,330,52,"🦆")+emoji(110,462,64,"⛵");},boys:[330,470,"up"]},
+sing3a:{sky:["#ffb36b","#ffe9c9"],ground:"#2a9db8",label:"Quentin riding a hiccup bubble high above the harbour",
+  draw:function(){return cloud(150,300,.9,"#fff3e0")+cloud(660,330,1,"#fff3e0")+bubbleAt(470,190,86,"")
+    +emoji(640,420,104,"🦁")+bubbleAt(196,150,36,"🐠");},boys:[300,470,"up"]},
+sing3b:{sky:["#ffc98a","#fff8e6"],ground:"#35b5cc",label:"Breathing slowly with Merly while a bubble with a fish drifts by",
+  draw:function(){return emoji(560,392,146,"🦁")+bubbleAt(238,208,64,"🐠")+bubbleAt(120,120,26,"")+bubbleAt(700,140,30,"")
+    +'<text x="470" y="252" font-size="32" font-weight="900" fill="#5a5480">hic… hic…</text>';},boys:[330,470,""]},
+sing3c:{sky:["#ffb36b","#ffeec9"],ground:"#2a9db8",label:"The hiccup dance, bubbles pouring out like a fountain",
+  draw:function(){return emoji(586,392,146,"🦁")+bubbleAt(150,150,38,"")+bubbleAt(300,96,28,"")+bubbleAt(452,150,34,"")+bubbleAt(700,120,26,"")
+    +emoji(196,420,58,"🦆")+emoji(420,300,44,"♪");},boys:[322,470,"up"]},
+sing4:{sky:["#ffc98a","#fff3d6"],ground:"#2a9db8",label:"Gerald the tiny fish floating in a bubble above the water",
+  draw:function(){return emoji(640,410,120,"🦁")+bubbleAt(400,238,96,"🐠")+bubbleAt(150,140,30,"")+bubbleAt(680,140,26,"")
+    +'<path d="M0,486 Q100,462 200,486 Q300,510 400,486 Q500,462 600,486 Q700,510 800,486 L800,540 L0,540Z" fill="#1f7f9e"/>';},boys:[238,470,"up"]},
+sing5:{sky:["#ffb36b","#fff3d6"],ground:"#35b5cc",label:"Merly giving the boys a perfect bubble that never pops",
+  draw:function(){return cloud(140,84,.9,"#fff3e0")+emoji(586,392,148,"🦁")+bubbleAt(400,300,62,"🫧")+emoji(196,452,66,"🐠")+emoji(700,462,58,"🦆");},boys:[262,470,"up"]},
+
+china1:{sky:["#ffd9a0","#fff3d6"],ground:"#5f9e6e",label:"The kite-cart swooping along the Great Wall past musical statues",
+  draw:function(){return cloud(140,80,.9,"#fff8e6")+wallScene(1)+bedVehicle("kite",300,268)+emoji(620,250,84,"🪽");},boys:[452,470,"up"]},
+china2:{sky:["#ffe3b3","#fff8e6"],ground:"#5f9e6e",label:"Singing stones along the Great Wall, statues listening",
+  draw:function(){return cloud(650,78,.9,"#fff8e6")+wallScene(2)+emoji(120,240,76,"🪽")
+    +'<text x="330" y="240" font-size="40" fill="#e85d3d">♪</text><text x="520" y="210" font-size="34" fill="#2f7fe0">♫</text>';},boys:[330,470,""]},
+china3a:{sky:["#ffd9a0","#fff3d6"],ground:"#67ad74",label:"Marching along the wall, statues swaying to the stomping tune",
+  draw:function(){return wallScene(3)+emoji(660,232,80,"🪽")+emoji(180,220,44,"🥁");},boys:[330,470,"up"]},
+china3b:{sky:["#ffe9c4","#fffaf0"],ground:"#67ad74",label:"Listening to each statue one by one",
+  draw:function(){return wallScene(2)+emoji(140,236,78,"🪽")+emoji(560,196,42,"👂");},boys:[352,470,""]},
+china3c:{sky:["#ffd9a0","#fff3d6"],ground:"#5f9e6e",label:"Hopscotch on the singing stones, statues giggling",
+  draw:function(){return wallScene(4)+emoji(660,232,80,"🪽")+emoji(210,214,46,"😂")+emoji(520,190,40,"♪");},boys:[330,470,"up"]},
+china4:{sky:["#ffc98a","#ffeec9"],ground:"#5f9e6e",label:"The statues humming and stopping, one note missing",
+  draw:function(){return wallScene(3)+emoji(400,168,88,"🪽")+'<text x="470" y="150" font-size="54" font-weight="900" fill="#e85d3d">?</text>';},boys:[330,470,"up"]},
+china5:{sky:["#ffb36b","#fff3d6"],ground:"#67ad74",label:"The whole Great Wall singing, Old Crane giving a stone chime",
+  draw:function(){return wallScene(4)+emoji(620,228,88,"🪽")+emoji(400,300,72,"🔔")
+    +'<text x="150" y="180" font-size="46" fill="#e85d3d">♪</text><text x="560" y="140" font-size="40" fill="#2f7fe0">♫</text><text x="300" y="130" font-size="36" fill="#12b5a5">♪</text>';},boys:[262,470,"up"]},
+
+london1:{sky:["#7d9cc4","#c9d9ee"],ground:"#5a6b8a",label:"The bed-bus trundling into rainy London, Prudence the pigeon by a sign",
+  draw:function(){return rain(26,53)+'<rect x="596" y="120" width="86" height="300" fill="#8a6a4a"/><path d="M586,120 L639,66 L692,120Z" fill="#5a4030"/>'
+    +'<circle cx="639" cy="176" r="30" fill="#fff8ec"/><path d="M639,176 L639,154 M639,176 L656,184" stroke="#23204a" stroke-width="5" stroke-linecap="round"/>'
+    +bedVehicle("bus",300,392)+pigeon(560,462,1.05,false);},boys:[520,470,""]},
+london2:{sky:["#7d9cc4","#d6e4f4"],ground:"#5a6b8a",label:"Prudence's bowler hat on top of the bus-stop sign, Dewi flying past",
+  draw:function(){return rain(24,59)+emoji(648,110,74,"🐉")
+    +'<rect x="452" y="190" width="14" height="280" fill="#3c4066"/><circle cx="459" cy="156" r="46" fill="#d92b2b"/><circle cx="459" cy="156" r="30" fill="#fff8ec"/>'
+    +'<g transform="translate(459,96)"><rect x="-20" y="-28" width="40" height="28" rx="6" fill="#23204a"/><ellipse cx="0" cy="0" rx="32" ry="7" fill="#23204a"/></g>'
+    +pigeon(580,462,1.1,false)+pigeon(676,478,.85,true)+pigeon(150,470,.9,false);},boys:[268,470,"up"]},
+london3a:{sky:["#86a8cc","#d6e4f4"],ground:"#64779c",label:"Splashing through a huge puddle towards the sign",
+  draw:function(){return rain(22,61)+'<ellipse cx="400" cy="486" rx="270" ry="36" fill="#9fd4ff" opacity=".8"/>'
+    +'<rect x="612" y="190" width="14" height="280" fill="#3c4066"/><circle cx="619" cy="156" r="46" fill="#d92b2b"/><circle cx="619" cy="156" r="30" fill="#fff8ec"/>'
+    +pigeon(150,466,1,false)+emoji(330,430,44,"💦")+emoji(470,446,38,"💦");},boys:[352,462,"up"]},
+london3b:{sky:["#86a8cc","#e2edf8"],ground:"#64779c",label:"Sharing a big umbrella with Prudence",
+  draw:function(){return rain(24,67)+'<path d="M180,300 Q400,150 620,300 Q510,258 400,300 Q290,258 180,300Z" fill="#e75480"/><path d="M400,222 L400,420" stroke="#5a4030" stroke-width="9" stroke-linecap="round"/>'
+    +pigeon(540,462,1.1,false)+pigeon(150,474,.85,true);},boys:[322,470,""]},
+london3c:{sky:["#7d9cc4","#d6e4f4"],ground:"#5a6b8a",label:"Pigeons stacked into a wobbly staircase",
+  draw:function(){return rain(20,71)+pigeon(520,478,1.05,false)+pigeon(520,420,1,false)+pigeon(520,364,.95,true)+pigeon(150,470,.9,false)+pigeon(676,474,.9,false)
+    +'<rect x="612" y="190" width="14" height="280" fill="#3c4066"/><circle cx="619" cy="156" r="42" fill="#d92b2b"/><circle cx="619" cy="156" r="27" fill="#fff8ec"/>';},boys:[300,470,"up"]},
+london4:{sky:["#7494bc","#c9d9ee"],ground:"#54668a",label:"A big red bus heading for the biggest puddle in London",
+  draw:function(){return rain(26,73)+'<ellipse cx="300" cy="492" rx="240" ry="34" fill="#9fd4ff" opacity=".85"/>'
+    +bedVehicle("bus",600,384)+pigeon(150,466,1.05,false);},boys:[300,470,"up"]},
+london5:{sky:["#9dbede","#e8f2fc"],ground:"#64779c",label:"Prudence wearing her hat again, giving the boys a tiny spare",
+  draw:function(){return rain(10,79)+cloud(150,90,1,"#eef4fc")+pigeon(540,452,1.25,true)+pigeon(676,474,.9,false)+pigeon(140,470,.9,false)
+    +emoji(400,430,62,"🎩")+emoji(612,330,40,"💗");},boys:[268,470,"up"]},
+
+final1:{sky:["#2a2a5e","#4a3a7e"],ground:"#6b4a8e",label:"Home again, Pip the toy mouse sniffing under the bed",
+  draw:function(){return stars(16,83,170)+'<rect x="556" y="52" width="168" height="188" rx="16" fill="#141b3d" stroke="#fff3d6" stroke-width="8"/>'
+    +emoji(660,150,74,"🌙")+bedVehicle("plain",420,392)+emoji(420,478,54,"🐭")
+    +'<text x="470" y="452" font-size="30" font-weight="900" fill="#fff3d6">sniff…</text>';},boys:[210,462,""]},
+final_lantern:{sky:["#2a2a5e","#5a4490"],ground:"#7a58a0",label:"The star lantern lighting under the bed, Pip and Teddy found",
+  draw:function(){return bedVehicle("plain",470,384)+lantern(330,420,true,1.5)+emoji(470,472,56,"🐭")+emoji(566,462,72,"🧸");},boys:[196,462,"up"]},
+final_heartjar:{sky:["#33265e","#6b4490"],ground:"#7a58a0",label:"Heart smoke curling under the bed in a trail of hugs",
+  draw:function(){return bedVehicle("plain",500,384)+emoji(300,440,66,"🫙")+emoji(392,416,46,"💗")+emoji(470,442,40,"💗")+emoji(540,416,34,"💗")
+    +emoji(596,470,56,"🐭")+emoji(676,458,70,"🧸");},boys:[196,462,"up"]},
+final_bubble:{sky:["#2a2a5e","#4a5a9e"],ground:"#6b6ba8",label:"Pip floating home in Merly's gentle bubble",
+  draw:function(){return bedVehicle("plain",520,392)+bubbleAt(360,330,74,"🐭")+emoji(640,462,74,"🧸")+emoji(150,150,40,"🫧");},boys:[196,462,"up"]},
+final_chime:{sky:["#33265e","#5a4490"],ground:"#7a58a0",label:"Pip dancing out from under the bed following the chime",
+  draw:function(){return bedVehicle("plain",520,384)+emoji(310,410,76,"🔔")+emoji(430,330,42,"♪")+emoji(510,386,36,"♫")
+    +emoji(580,468,58,"🐭")+emoji(668,458,72,"🧸");},boys:[196,462,"up"]},
+final_hat:{sky:["#2a2a5e","#54407e"],ground:"#6b4a8e",label:"Pip marching bravely in the tiny bowler hat",
+  draw:function(){return bedVehicle("plain",520,384)+pigeon(150,150,.9,true)+emoji(470,468,62,"🐭")
+    +'<g transform="translate(470,428)"><rect x="-19" y="-27" width="38" height="27" rx="6" fill="#23204a"/><ellipse cx="0" cy="0" rx="30" ry="7" fill="#23204a"/></g>'
+    +emoji(612,458,74,"🧸");},boys:[216,462,"up"]},
+bed:{sky:["#1d2450","#43307a"],ground:"#54407e",label:"Tucked into bed with Teddy, Pip and the keepsakes glowing in a row",
+  draw:function(){return stars(30,89,260)+emoji(660,130,86,"🌙")+bedVehicle("plain",400,404)
+    +emoji(520,388,62,"🧸")+emoji(596,430,48,"🐭")+lantern(140,452,true,.85)+emoji(216,466,44,"💗")+emoji(292,466,44,"🫧")+emoji(368,466,44,"🔔");},boys:[262,452,""]},
+goodnight:{sky:["#10164a","#33265e"],ground:"#3a2f66",label:"Goodnight under a sky full of stars, the map glowing softly",
+  draw:function(){return stars(64,97,380)+emoji(400,190,140,"🌙")+cloud(150,300,1.1,"#2c3570")+cloud(660,320,1.2,"#2c3570")
+    +bedVehicle("plain",400,420)+emoji(560,404,58,"🧸");},boys:[300,462,""]}
+};
+
+function sceneSVG(key){
+  var sc=SCENES[key]||SCENES.cover;
+  var gid="sky"+key.replace(/[^a-z0-9]/gi,"");
+  var boys="";
+  if(sc.boys){
+    boys=harvey(sc.boys[0],sc.boys[1],1.02,sc.boys[2])+quentin(sc.boys[0]+86,sc.boys[1]+6,.92,sc.boys[2]);
+    /* on the cover/companion/map pages the boys flank the picture instead */
+    if(key==="cover"||key==="map") boys=harvey(sc.boys[0],452,1.02,"up")+quentin(sc.boys[1],458,.92,"up");
+  }
+  return '<svg viewBox="0 0 800 520" role="img" aria-label="'+sc.label+'" xmlns="http://www.w3.org/2000/svg">'
+    +'<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="'+sc.sky[0]+'"/><stop offset="1" stop-color="'+sc.sky[1]+'"/></linearGradient></defs>'
+    +'<rect width="800" height="520" fill="url(#'+gid+')"/>'
+    +'<path d="M0,452 Q200,420 400,448 Q600,476 800,444 L800,520 L0,520Z" fill="'+sc.ground+'"/>'
+    +sc.draw()+boys+((key==='cover'||key==='map'||key==='companion')?'':companionFigure(724,470))+'</svg>';
+}
+
+/* ============================================================
+   SILLY SFX — tiny synth, no audio files. Mute is persisted.
+   ============================================================ */
+var audioCtx=null;
+function ac(){
+  if(state.muted) return null;
+  try{
+    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }catch(e){ return null; }
+}
+function tone(freq,dur,type,vol,slideTo,delay){
+  var ctx=ac(); if(!ctx) return;
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),t+dur);
+  g.gain.setValueAtTime(vol||.16,t);
+  g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g); g.connect(ctx.destination);
+  o.start(t); o.stop(t+dur+.02);
+}
+function chime(kind){
+  if(kind==="keepsake"){ [523,659,784,1047].forEach(function(f,i){ tone(f,.34,"sine",.15,null,i*.09); }); }
+  else if(kind==="choice"){ tone(659,.16,"sine",.13); tone(880,.22,"sine",.13,null,.08); }
+  else { tone(523,.18,"sine",.10); tone(659,.2,"sine",.10,null,.07); }
+}
+function sillySfx(kind){
+  if(kind==="honk"){ tone(392,.16,"square",.12); tone(392,.22,"square",.12,null,.18); }
+  else if(kind==="boing"){ tone(180,.42,"sine",.2,720); }
+  else if(kind==="slide"){ tone(900,.5,"sine",.15,180); }
+  else if(kind==="pop"){ tone(520,.09,"sine",.2,90); }
+  else if(kind==="burp"){ tone(110,.34,"sawtooth",.14,60); tone(90,.2,"sawtooth",.1,55,.1); }
+  else if(kind==="giggle"){ [880,1047,880,1175,1047].forEach(function(f,i){ tone(f,.11,"sine",.13,null,i*.09); }); }
+  else if(kind==="fanfare"){ [523,523,523,659,784].forEach(function(f,i){ tone(f,.2,"triangle",.16,null,i*.11); }); }
+  else if(kind==="sparkle"){ [1319,1568,2093].forEach(function(f,i){ tone(f,.22,"sine",.11,null,i*.07); }); }
+  else if(kind==="drum"){ tone(150,.14,"sine",.24,60); tone(150,.14,"sine",.24,60,.16); tone(200,.2,"sine",.24,70,.32); }
+  else { tone(700,.18,"triangle",.14,990); }
+}
+
+/* ============================================================
+   SILLINESS — hotspots + crazy buttons. Never blocks the story.
+   ============================================================ */
+state.silly=0;
+var reducedMotion=false;
+try{ reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+var SILLY=[
+  {id:"honk",    icon:"📯", label:"Honk the horn!",      sfx:"honk",    fx:"burst",  burst:"📯", line:"HONK HONK! The bed says hello!"},
+  {id:"tickle",  icon:"🪶", label:"Tickle somebody!",    sfx:"giggle",  fx:"bubble", burst:"😂", line:"Hee hee hee! Stop it! (Don't stop!)"},
+  {id:"confetti",icon:"🎉", label:"Confetti cannon!",    sfx:"fanfare", fx:"rain",   rain:["🎉","🎊","⭐","💗","🫧"], line:"CONFETTI EVERYWHERE!"},
+  {id:"jelly",   icon:"🍮", label:"Jelly wobble!",       sfx:"boing",   fx:"wobble", burst:"🍮", line:"Wibble-wobble-wibble!"},
+  {id:"banana",  icon:"🍌", label:"Banana slip!",        sfx:"slide",   fx:"spin",   burst:"🍌", line:"Whoa-whoa-whoa — phew! Still standing!"},
+  {id:"burp",    icon:"🫧", label:"Burp button",         sfx:"burp",    fx:"burst",  burst:"🫧", line:"Buuurp! …Excuse me. That was the map."},
+  {id:"dance",   icon:"🕺", label:"Dance party!",        sfx:"drum",    fx:"dance",  burst:"🎵", line:"Everybody dance! Even the statues!"},
+  {id:"flip",    icon:"🙃", label:"Upside-down flip!",   sfx:"boing",   fx:"flip",   burst:"🙃", line:"Everything is upside down! Hello, ceiling floor!"},
+  {id:"socks",   icon:"🧦", label:"Rain of socks!",      sfx:"sparkle", fx:"rain",   rain:["🧦","🧦","🧦","👟","🧦"], line:"It's raining socks! Somebody check the laundry!"},
+  {id:"giggle",  icon:"😂", label:"Giggle button",       sfx:"giggle",  fx:"bubble", burst:"😂", line:"Tee hee! Snort! Ha ha ha!"},
+  {id:"boing",   icon:"🌀", label:"Boing-o-tron",        sfx:"boing",   fx:"wobble", burst:"🌀", line:"BOING! The bed is a trampoline now."},
+  {id:"sparkle", icon:"✨", label:"Sparkle shower!",     sfx:"sparkle", fx:"rain",   rain:["✨","⭐","✨","💫","✨"], line:"Sparkles! So many sparkles!"}
+];
+var GIGGLES=[
+  "Tee hee hee!","That tickles!","Do it again! Do it again!","Snort! Ha!",
+  "The map is giggling too!","Quentin is laughing so hard his hair wiggles!",
+  "Harvey is trying not to laugh. He is failing.","Even Teddy is giggling. Probably."
+];
+function sillyById(id){ for(var i=0;i<SILLY.length;i++) if(SILLY[i].id===id) return SILLY[i]; return SILLY[0]; }
+function bumpSilly(sceneEl){
+  state.silly++;
+  var m=document.getElementById("sillyMeter");
+  if(m) m.textContent="🤪 Silly-o-meter: "+state.silly;
+  if(state.silly===10) showSceneBubble(sceneEl,"🎉 10 sillies! Officially very silly!");
+  if(state.silly===25) showSceneBubble(sceneEl,"🏆 25 sillies! Silliness champions!");
+  if(state.silly===50) showSceneBubble(sceneEl,"👑 50 sillies! Royalty of ridiculous!");
+}
+function showSceneBubble(sceneEl,text){
+  if(!sceneEl) return;
+  var old=sceneEl.querySelector(".scenebubble"); if(old) old.remove();
+  var b=document.createElement("div"); b.className="scenebubble"; b.textContent=text;
+  sceneEl.appendChild(b);
+  setTimeout(function(){ if(b.parentNode) b.remove(); },2600);
+}
+function spawnRain(sceneEl,items){
+  if(!sceneEl) return;
+  for(var i=0;i<16;i++){
+    var p=document.createElement("span"); p.className="particle";
+    p.textContent=items[i%items.length];
+    p.style.left=(4+Math.random()*90)+"%"; p.style.top="-8%";
+    p.style.animationDelay=(Math.random()*.5)+"s";
+    if(reducedMotion){ p.style.animation="none"; p.style.top=(8+Math.random()*50)+"%"; }
+    sceneEl.appendChild(p);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.remove(); },2400); })(p);
+  }
+}
+function spawnBurst(sceneEl,ch){
+  if(!sceneEl) return;
+  for(var i=0;i<7;i++){
+    var p=document.createElement("span"); p.className="burst"; p.textContent=ch;
+    p.style.left=(12+Math.random()*74)+"%"; p.style.top=(18+Math.random()*48)+"%";
+    sceneEl.appendChild(p);
+    (function(el){ setTimeout(function(){ if(el.parentNode) el.remove(); },1100); })(p);
+  }
+}
+function doSilly(id,sceneEl){
+  var s=sillyById(id);
+  sillySfx(s.sfx);
+  bumpSilly(sceneEl);
+  if(!sceneEl) return;
+  var svg=sceneEl.querySelector("svg");
+  if(s.fx==="rain") spawnRain(sceneEl,s.rain||["✨"]);
+  else if(s.fx==="wobble"&&svg&&!reducedMotion){ svg.classList.remove("wobble"); void svg.getBoundingClientRect(); svg.classList.add("wobble"); spawnBurst(sceneEl,s.burst); }
+  else if(s.fx==="spin"&&svg&&!reducedMotion){ svg.classList.remove("spinning"); void svg.getBoundingClientRect(); svg.classList.add("spinning"); setTimeout(function(){svg.classList.remove("spinning");},850); spawnBurst(sceneEl,s.burst); }
+  else if(s.fx==="flip"&&svg&&!reducedMotion){ svg.classList.toggle("flipped"); }
+  else if(s.fx==="dance"&&!reducedMotion){
+    sceneEl.classList.add("dancing"); spawnBurst(sceneEl,"🎵");
+    setTimeout(function(){ sceneEl.classList.remove("dancing"); },2600);
+  }
+  else spawnBurst(sceneEl,s.burst||"✨");
+  if(s.fx==="bubble"||s.fx==="flip"||Math.random()<.45)
+    showSceneBubble(sceneEl, s.fx==="bubble" ? GIGGLES[Math.floor(Math.random()*GIGGLES.length)] : s.line);
+}
+/* three silly buttons per page, rotating so every page feels different */
+function sillyForPage(pageId){
+  var h=0; for(var i=0;i<pageId.length;i++) h=(h*31+pageId.charCodeAt(i))%997;
+  var picks=[], used={};
+  for(var j=0;j<3;j++){ var idx=(h+j*5)%SILLY.length; while(used[idx]) idx=(idx+1)%SILLY.length; used[idx]=1; picks.push(SILLY[idx]); }
+  return picks;
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function tagLabel(tag){
+  return tag==="brave"?"Brave":tag==="kind"?"Kind":tag==="silly"?"Silly-clever":"Go";
+}
+function renderKeepsakes(popId){
+  var row=document.getElementById("keepsakesRow");
+  var html='<span class="klabel">Keepsakes</span>';
+  DESTS.forEach(function(d){
+    var k=KEEPSAKES[d.keepsake], got=!!state.keepsakes[d.keepsake];
+    html+='<span class="slot'+(got?" got":"")+(popId===d.keepsake?" pop":"")+'" title="'+esc(k.name)+(got?" — collected!":" — not yet")+'" aria-label="'+esc(k.name)+(got?" collected":" not collected yet")+'">'+k.icon+'</span>';
+  });
+  html+='<span class="sillymeter" id="sillyMeter">🤪 Silly-o-meter: '+state.silly+'</span>';
+  row.innerHTML=html;
+}
+function bubbleHTML(who,line){
+  var c=CAST[who]||CAST.pippa;
+  return '<div class="bubble"><span class="bface" aria-hidden="true">'+c.icon+'</span>'
+    +'<span class="bbody"><span class="bname">'+esc(c.name)+'</span>'
+    +'<span class="bline">“'+esc(line)+'”</span></span></div>';
+}
+function choiceHTML(c,i){
+  return '<button type="button" class="choice'+(c.primary?" primary":"")+'" data-choice="'+i+'">'
+    +'<span class="cicon" aria-hidden="true">'+c.icon+'</span>'
+    +'<span class="ctext"><span class="clabel">'+esc(c.label)+'</span>'
+    +(c.sub?'<span class="csub">'+esc(c.sub)+'</span>':"")+'</span>'
+    +(c.primary?"":'<span class="tag '+c.tag+'">'+tagLabel(c.tag)+'</span>')
+    +'</button>';
+}
+function mapChoicesHTML(){
+  var html="";
+  DESTS.forEach(function(d){
+    var done=!!state.visited[d.id];
+    html+='<button type="button" class="choice dest" data-dest="'+d.id+'">'
+      +'<span class="cicon" aria-hidden="true">'+d.icon+'</span>'
+      +'<span class="ctext"><span class="clabel">'+esc(d.name)+'</span>'
+      +'<span class="csub">'+esc(d.teaser)+'</span></span>'
+      +(done?'<span class="done" aria-label="visited">✅</span>':"")
+      +'</button>';
+  });
+  var n=keepsakeCount();
+  if(n>=2){
+    html+='<button type="button" class="choice primary" data-finish="1">'
+      +'<span class="cicon" aria-hidden="true">🏠</span>'
+      +'<span class="ctext"><span class="clabel">Fly home to bed</span></span></button>';
+  }
+  return html;
+}
+function finalChoicesHTML(){
+  var html="";
+  DESTS.forEach(function(d){
+    if(!state.keepsakes[d.keepsake]) return;
+    var k=KEEPSAKES[d.keepsake];
+    html+='<button type="button" class="choice" data-keepsake="'+d.keepsake+'">'
+      +'<span class="cicon" aria-hidden="true">'+k.icon+'</span>'
+      +'<span class="ctext"><span class="clabel">Use the '+esc(k.name)+'</span>'
+      +'<span class="csub">Given by '+esc(k.from)+'</span></span>'
+      +'<span class="tag kind">Kind</span></button>';
+  });
+  return html;
+}
+function render(note){
+  var page=PAGES[state.page]||PAGES.cover;
+  var card=document.getElementById("card");
+  var html='<div class="scene" id="sceneEl">'+sceneSVG(page.scene);
+  /* tappable hotspots packed into every scene + one secret button */
+  var spots=[[16,34],[50,20],[84,36]];
+  var sillies=sillyForPage(state.page);
+  spots.forEach(function(pos,i){
+    html+='<button type="button" class="hotspot" data-silly="'+sillies[i].id+'" style="left:'+pos[0]+'%;top:'+pos[1]+'%" aria-label="Silly surprise: '+esc(sillies[i].label)+'">✨</button>';
+  });
+  html+='<button type="button" class="hotspot secret" data-silly="confetti" style="left:94%;top:88%" aria-label="Secret silly button">⭐</button>';
+  html+='</div><div class="page fadein">';
+  if(page.kicker) html+='<p class="kicker">'+esc(page.kicker)+'</p>';
+  if(page.title) html+='<h2 class="ptitle">'+esc(page.title)+'</h2>';
+  html+='<div class="story">';
+  (page.text||[]).forEach(function(p){ html+='<p>'+esc(p)+'</p>'; });
+  if(state.page==="map"){
+    var n=keepsakeCount();
+    if(n===0) html+='<p>Someone small needs help in every place. Where first?</p>';
+    else if(n<2) html+='<p>One keepsake packed! Visit at least one more place, then you can fly home.</p>';
+    else if(n<5) html+='<p>'+n+' keepsakes packed. You can fly home now — or visit all five places first!</p>';
+    else html+='<p>All five keepsakes packed! Time to fly home to bed. 🏠</p>';
+  }
+  if(state.page==="goodnight"&&state.tomorrow) html+='<p>'+esc(state.tomorrow)+'</p>';
+  if(state.page==="goodnight"){
+    var kn=keepsakeCount();
+    html+='<p>They helped '+kn+' '+(kn===1?"friend":"friends")+' tonight, collected '+kn+' '+(kn===1?"keepsake":"keepsakes")
+      +', and pressed the silly buttons '+state.silly+' '+(state.silly===1?"time":"times")+'. A very good adventure.</p>';
+  }
+  html+='</div>';
+  if(note) html+='<div class="note">'+esc(note)+'</div>';
+  if(page.intro&&CAST[page.intro]){
+    var c=CAST[page.intro];
+    html+='<div class="intro"><span class="iface" aria-hidden="true">'+c.icon+'</span>'
+      +'<span class="itext">Meet <b>'+esc(c.name)+'</b> — '+esc(c.trait)+'.</span></div>';
+  }
+  var bubbles="";
+  if(page.companionLine&&state.companion&&COMPANION_LINES[page.companionLine]){
+    var line=COMPANION_LINES[page.companionLine][state.companion];
+    if(line) bubbles+=bubbleHTML(state.companion,line.replace(/^[^“]*/,"").replace(/[”"]$/,""));
+  }
+  (page.say||[]).forEach(function(s){ bubbles+=bubbleHTML(s.who,s.line); });
+  if(bubbles) html+='<div class="bubbles">'+bubbles+'</div>';
+  if(page.fact) html+='<div class="fact"><b>🌍 Tiny true fact:</b> '+esc(page.fact)+'</div>';
+  if(page.keepsake&&KEEPSAKES[page.keepsake]){
+    var k=KEEPSAKES[page.keepsake];
+    html+='<div class="banner">'+k.icon+' Keepsake collected: '+esc(k.name)+'!<br><span style="font-size:1rem">Given by '+esc(k.from)+' — packed for later.</span></div>';
+  }
+  /* choices */
+  html+='<div class="choices">';
+  if(page.type==="map") html+=mapChoicesHTML();
+  else if(page.type==="finalChoice") html+=finalChoicesHTML();
+  else if(page.type==="goodnight"){
+    if(keepsakeCount()<5)
+      html+='<button type="button" class="choice" data-goto="map"><span class="cicon">🗺️</span><span class="ctext"><span class="clabel">Visit more places</span><span class="csub">There are still friends to help</span></span><span class="tag go">Go</span></button>';
+    html+='<button type="button" class="choice primary" data-restart="1"><span class="cicon">🌟</span><span class="ctext"><span class="clabel">Read it again!</span></span></button>';
+  }
+  else (page.choices||[]).forEach(function(c,i){ html+=choiceHTML(c,i); });
+  html+='</div>';
+  /* silly buttons */
+  html+='<div class="sillybar"><p class="slabel">🤪 Silly buttons — tap everything!</p><div class="sillybtns">';
+  sillies.forEach(function(s){
+    html+='<button type="button" class="sillybtn" data-silly="'+s.id+'">'+s.icon+' '+esc(s.label)+'</button>';
+  });
+  html+='</div></div>';
+  /* back + map navigation (not on the cover) */
+  if(state.page!=="cover"){
+    html+='<div class="navrow">'
+      +'<button type="button" class="navbtn" id="backBtn" '+(state.history.length?"":"disabled")+'>⬅️ Back</button>'
+      +(state.page!=="map"?'<button type="button" class="navbtn" id="mapBtn">🗺️ Map</button>':"")
+      +'</div>';
+  }
+  html+='</div>';
+  card.innerHTML=html;
+  wirePage(page);
+  renderKeepsakes(page.keepsake||null);
+}
+function goTo(next,note){
+  if(!PAGES[next]) next="map";
+  state.history.push(state.page);
+  state.page=next;
+  var page=PAGES[next];
+  if(page.keepsake){
+    var isNew=!state.keepsakes[page.keepsake];
+    state.keepsakes[page.keepsake]=true;
+    if(page.dest) state.visited[page.dest]=true;
+    chime(isNew?"keepsake":"page");
+  } else chime("page");
+  render(note||"");
+  window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+}
+function restart(){
+  state.page="cover"; state.history=[]; state.keepsakes={}; state.visited={};
+  state.companion=""; state.tomorrow=""; state.silly=0; state.metCast={};
+  chime("page"); render("");
+  window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+}
+function wirePage(page){
+  var card=document.getElementById("card");
+  var sceneEl=document.getElementById("sceneEl");
+  card.querySelectorAll("[data-silly]").forEach(function(btn){
+    btn.addEventListener("click",function(){ doSilly(btn.getAttribute("data-silly"),sceneEl); });
+  });
+  card.querySelectorAll("[data-choice]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var c=(page.choices||[])[Number(btn.getAttribute("data-choice"))];
+      if(!c) return;
+      if(c.companion) state.companion=c.companion;
+      if(c.next==="goodnight"&&c.note){ state.tomorrow=c.note; chime("choice"); goTo("goodnight",""); return; }
+      chime("choice");
+      goTo(c.next,c.note||"");
+    });
+  });
+  card.querySelectorAll("[data-dest]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=btn.getAttribute("data-dest");
+      for(var i=0;i<DESTS.length;i++) if(DESTS[i].id===id){ chime("choice"); goTo(DESTS[i].start,""); }
+    });
+  });
+  card.querySelectorAll("[data-keepsake]").forEach(function(btn){
+    btn.addEventListener("click",function(){ chime("keepsake"); goTo("final_"+btn.getAttribute("data-keepsake"),""); });
+  });
+  card.querySelectorAll("[data-finish]").forEach(function(btn){
+    btn.addEventListener("click",function(){ chime("choice"); goTo("final1",""); });
+  });
+  card.querySelectorAll("[data-goto]").forEach(function(btn){
+    btn.addEventListener("click",function(){ goTo(btn.getAttribute("data-goto"),""); });
+  });
+  card.querySelectorAll("[data-restart]").forEach(function(btn){
+    btn.addEventListener("click",restart);
+  });
+  var back=document.getElementById("backBtn");
+  if(back) back.addEventListener("click",function(){
+    if(!state.history.length) return;
+    state.page=state.history.pop();
+    chime("page"); render("");
+    window.scrollTo({top:0,behavior:reducedMotion?"auto":"smooth"});
+  });
+  var mapBtn=document.getElementById("mapBtn");
+  if(mapBtn) mapBtn.addEventListener("click",function(){
+    if(!state.companion){ goTo("companion",""); return; }
+    goTo("map","");
+  });
+}
+
+/* ---- parent corner ---- */
+function syncParent(){
+  var big=document.getElementById("bigTextBtn");
+  big.textContent=state.bigText?"On":"Off";
+  big.setAttribute("aria-pressed",state.bigText?"true":"false");
+  document.body.classList.toggle("bigtext",state.bigText);
+  var mute=document.getElementById("muteBtn");
+  mute.textContent=state.muted?"Off":"On";
+  mute.setAttribute("aria-pressed",state.muted?"false":"true");
+}
+document.getElementById("gearBtn").addEventListener("click",function(){
+  syncParent(); document.getElementById("parentOverlay").classList.add("open");
+});
+document.getElementById("closeParentBtn").addEventListener("click",function(){
+  document.getElementById("parentOverlay").classList.remove("open");
+});
+document.getElementById("parentOverlay").addEventListener("click",function(e){
+  if(e.target===this) this.classList.remove("open");
+});
+document.getElementById("bigTextBtn").addEventListener("click",function(){
+  state.bigText=!state.bigText; syncParent(); chime("page");
+});
+document.getElementById("muteBtn").addEventListener("click",function(){
+  state.muted=!state.muted;
+  try{ localStorage.setItem("jjhq_adventure_muted",state.muted?"1":"0"); }catch(e){}
+  syncParent(); if(!state.muted) chime("keepsake");
+});
+document.getElementById("restartBtn").addEventListener("click",function(){
+  document.getElementById("parentOverlay").classList.remove("open");
+  restart();
+});
+render("");
+
+/* ============================================================
+   JJHQ standards: service-worker update toast + visit ping.
+   Both only run on the live GitHub Pages site.
+   ============================================================ */
+(function(){
+  var onSite = location.hostname === "jameshgj.github.io";
+  if(!onSite) return;
+
+  /* --- service worker: /JJHQ-games/sw.js, scope /JJHQ-games/ --- */
+  if("serviceWorker" in navigator){
+    var toast=document.getElementById("updateToast");
+    var waitingWorker=null, reloading=false, dismissed=false;
+    try{ dismissed=sessionStorage.getItem("jjhq_update_dismissed")==="1"; }catch(e){}
+    function showToast(worker){
+      waitingWorker=worker;
+      if(!dismissed) toast.classList.add("show");
+    }
+    document.getElementById("updateTap").addEventListener("click",function(){
+      toast.classList.remove("show");
+      if(waitingWorker) waitingWorker.postMessage({type:"SKIP_WAITING"});
+    });
+    document.getElementById("updateDismiss").addEventListener("click",function(){
+      toast.classList.remove("show");
+      try{ sessionStorage.setItem("jjhq_update_dismissed","1"); }catch(e){}
+    });
+    navigator.serviceWorker.addEventListener("controllerchange",function(){
+      if(reloading) return; reloading=true; location.reload();
+    });
+    navigator.serviceWorker.register("/JJHQ-games/sw.js",{scope:"/JJHQ-games/"}).then(function(reg){
+      if(reg.waiting && navigator.serviceWorker.controller) showToast(reg.waiting);
+      reg.addEventListener("updatefound",function(){
+        var nw=reg.installing; if(!nw) return;
+        nw.addEventListener("statechange",function(){
+          if(nw.state==="installed" && navigator.serviceWorker.controller) showToast(nw);
+        });
+      });
+    }).catch(function(){});
+  }
+
+  /* --- visit ping: one per device + page + day --- */
+  try{
+    var page="adventure";
+    var deviceId=localStorage.getItem("jjhq_device_id");
+    if(!deviceId){
+      deviceId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID()
+        :"id-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      localStorage.setItem("jjhq_device_id",deviceId);
+    }
+    var now=new Date();
+    var day=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0");
+    var seenKey="jjhq_visit_"+page+"_"+day;
+    if(localStorage.getItem(seenKey)) return;
+    localStorage.setItem(seenKey,"1");
+    var ua=navigator.userAgent||"";
+    var device=/iPad|Tablet/i.test(ua)?"tablet":/Mobi|iPhone|Android/i.test(ua)?"mobile":"desktop";
+    var browser=/Edg\//.test(ua)?"edge":/CriOS|Chrome\//.test(ua)?"chrome":/FxiOS|Firefox\//.test(ua)?"firefox":/Safari\//.test(ua)?"safari":"other";
+    var player=localStorage.getItem("jjhq_player_name")||"anonymous";
+    var body=JSON.stringify({
+      game:"progressive-drawing-game",
+      board:"visit-adventure",
+      player:player,
+      score:0,
+      run_id:deviceId+"-adventure-"+day,
+      meta:{ device_id:deviceId, page:page, ua_coarse:device+"/"+browser, kind:"visit" }
+    });
+    fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{
+      method:"POST", mode:"no-cors", keepalive:true,
+      headers:{"Content-Type":"text/plain"}, body:body
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
