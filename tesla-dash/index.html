@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="JJHQ Drive — dodge the traffic in your white EV. Freeway, city, coast, mountain, night and rain. How far can you go?">
+<meta property="og:title" content="JJHQ Drive">
+<meta property="og:description" content="Dodge the traffic. How far can you go?">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3">
+<link rel="icon" href="data:,">
+<title>JJHQ Drive</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;background:#79b8e8;color:#17324a;
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+    user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  #app{position:relative;height:100%;max-width:540px;margin:0 auto;display:flex;flex-direction:column}
+  .screen{flex:1;display:none;flex-direction:column;min-height:0}
+  .screen.on{display:flex}
+
+  /* ---------- shared bits ---------- */
+  .title-row{display:flex;align-items:center;gap:10px}
+  .title-row h1{margin:0;font-size:clamp(25px,7.6vw,40px);white-space:nowrap;letter-spacing:-.5px;font-weight:900;color:#102a40;text-shadow:0 2px 0 rgba(255,255,255,.55)}
+  .home-pill{
+    margin-left:auto;display:inline-flex;align-items:center;gap:5px;min-height:38px;padding:7px 14px;
+    background:rgba(255,255,255,.92);color:#17324a;text-decoration:none;font-weight:800;font-size:15px;
+    border-radius:999px;box-shadow:0 2px 8px rgba(16,42,64,.25);white-space:nowrap;
+  }
+  .home-pill:active{transform:scale(.96)}
+  .gear-btn{
+    width:42px;height:42px;min-height:42px;border:0;border-radius:50%;font-size:21px;line-height:1;
+    background:rgba(255,255,255,.92);color:#17324a;box-shadow:0 2px 8px rgba(16,42,64,.25);flex:none;
+  }
+  .gear-btn:active{transform:scale(.94)}
+
+  /* ---------- entry ---------- */
+  #screen-entry{
+    background:linear-gradient(180deg,#5fa8e0 0%,#9fd3f2 34%,#bfe6c8 55%,#7ec98a 100%);
+    padding:14px 18px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow:hidden;
+  }
+  .tagline{margin:4px 2px 0;font-size:17px;font-weight:700;color:#1d4564}
+  .hero{flex:1;min-height:90px;display:flex;align-items:center;justify-content:center;padding-top:8px;overflow:hidden}
+  .hero svg{width:min(100%,430px);height:auto;max-height:100%}
+  .panel{padding-top:10px}
+  .q{font-size:clamp(24px,7vw,32px);font-weight:900;text-align:center;margin:6px 0 14px;color:#102a40}
+  .choice{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:0 0 10px;padding:12px 18px;
+    border:3px solid transparent;border-radius:20px;background:rgba(255,255,255,.95);color:#17324a;
+    font-size:21px;font-weight:900;text-align:left;box-shadow:0 3px 10px rgba(16,42,64,.18);
+  }
+  .choice small{display:block;font-size:14px;font-weight:700;color:#5b7a92}
+  .choice .emo{font-size:30px}
+  .choice:active{transform:scale(.98)}
+  .choice.sel{border-color:#ffb703;background:#fff8e6}
+  .name-input{
+    width:100%;min-height:64px;border:3px solid #fff;border-radius:20px;padding:12px 18px;
+    font-size:24px;font-weight:900;text-align:center;color:#17324a;background:rgba(255,255,255,.97);
+    box-shadow:0 3px 10px rgba(16,42,64,.18);outline:none;user-select:text;-webkit-user-select:text;
+  }
+  .name-input:focus{border-color:#ffb703}
+  .big-btn{
+    width:100%;min-height:76px;border:0;border-radius:24px;padding:16px;
+    background:linear-gradient(180deg,#37c978,#1da355);color:#fff;
+    font-size:32px;font-weight:900;letter-spacing:.5px;
+    box-shadow:0 6px 0 #14703a,0 10px 22px rgba(16,42,64,.3);
+  }
+  .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #14703a}
+  .next-btn{min-height:64px;font-size:24px;margin-top:12px}
+  .chip-row{display:flex;justify-content:center;margin:0 0 12px}
+  .chip{
+    min-height:40px;border:0;border-radius:999px;padding:8px 16px;background:rgba(255,255,255,.92);
+    color:#17324a;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(16,42,64,.2);
+  }
+  .chip:active{transform:scale(.96)}
+  .link-row{display:flex;justify-content:center;gap:10px;margin-top:12px}
+  .ghost-btn{
+    min-height:44px;border:0;border-radius:999px;padding:9px 18px;background:rgba(16,42,64,.28);
+    color:#fff;font-weight:800;font-size:16px;
+  }
+  .ghost-btn:active{transform:scale(.96)}
+  .best-line{text-align:center;margin:12px 0 0;font-weight:800;color:#1d4564;font-size:15px;min-height:20px}
+  .step{display:none}
+  .step.on{display:block}
+
+  /* ---------- game ---------- */
+  #screen-game{background:#0d2233}
+  #frame{position:relative;flex:1;min-height:0;overflow:hidden}
+  #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  .hud{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;display:flex;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+  .hud .home-pill{margin-left:0;pointer-events:auto;min-height:36px;padding:6px 12px;font-size:14px}
+  .hud-pills{margin-left:auto;display:flex;gap:5px;flex-wrap:nowrap;justify-content:flex-end}
+  .pill{
+    background:rgba(10,28,44,.62);color:#fff;border-radius:999px;padding:5px 9px;
+    font-weight:900;font-size:13.5px;line-height:1.25;backdrop-filter:blur(3px);white-space:nowrap;
+  }
+  .pill small{font-weight:700;opacity:.75;font-size:11px;display:block;line-height:1}
+  #pause-btn{pointer-events:auto;width:38px;height:38px;min-height:38px;border:0;border-radius:50%;background:rgba(10,28,44,.62);color:#fff;font-size:16px;flex:none}
+  #banner{
+    position:absolute;top:16%;left:50%;transform:translate(-50%,-8px) scale(.94);z-index:6;
+    background:rgba(10,28,44,.72);color:#fff;border-radius:20px;padding:12px 26px;text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;
+  }
+  #banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  #banner .b-name{font-size:30px;font-weight:900}
+  #banner .b-sub{font-size:15px;font-weight:700;opacity:.85}
+  .chev{
+    position:absolute;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:4;pointer-events:none;
+    width:52px;height:52px;border-radius:50%;background:rgba(10,28,44,.35);color:rgba(255,255,255,.9);
+    display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;
+  }
+  #chev-l{left:14px}#chev-r{right:14px}
+  #honk-btn{
+    position:absolute;right:14px;bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:6;
+    width:58px;height:58px;min-height:58px;border:3px solid rgba(255,255,255,.85);border-radius:50%;
+    background:#ffb703;font-size:27px;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  #honk-btn:active{transform:scale(.92)}
+  .popup{
+    position:absolute;z-index:7;transform:translate(-50%,-50%);pointer-events:none;
+    font-size:30px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(10,28,44,.55),0 0 18px rgba(255,183,3,.8);
+    animation:popfloat 1s ease-out forwards;white-space:nowrap;
+  }
+  @keyframes popfloat{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}18%{opacity:1;transform:translate(-50%,-55%) scale(1.15)}35%{transform:translate(-50%,-70%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+  #countdown{
+    position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;pointer-events:none;
+    font-size:110px;font-weight:900;color:#fff;text-shadow:0 6px 0 rgba(10,28,44,.5);
+  }
+  #countdown.show{display:flex}
+
+  /* ---------- overlays / modals ---------- */
+  .overlay{
+    position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+    background:rgba(8,24,40,.55);padding:18px;
+  }
+  .overlay.on{display:flex}
+  .card{
+    width:100%;max-width:420px;max-height:100%;overflow-y:auto;background:#fff;border-radius:28px;
+    padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.4);
+  }
+  .card .title-row h2{margin:0;font-size:30px;font-weight:900;color:#102a40}
+  .card .home-pill{box-shadow:none;background:#eef5fb}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+  .stat{background:#eef5fb;border-radius:18px;padding:12px;text-align:center}
+  .stat .v{font-size:28px;font-weight:900;color:#102a40}
+  .stat .k{font-size:13px;font-weight:800;color:#5b7a92}
+  .new-best{text-align:center;font-size:19px;font-weight:900;color:#e08a00;margin:0 0 6px;min-height:24px}
+  .menu-btn{
+    display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin:0 0 10px;padding:12px 16px;
+    border:0;border-radius:18px;background:#eef5fb;color:#17324a;font-size:19px;font-weight:900;text-align:left;
+  }
+  .menu-btn:active{transform:scale(.98)}
+  .menu-btn .emo{font-size:24px}
+  .guard-wrap{height:8px;border-radius:99px;background:#e3edf5;overflow:hidden;margin:14px 0 4px;display:none}
+  .guard-wrap.on{display:block}
+  .guard-bar{height:100%;width:0;background:#ffb703;border-radius:99px}
+  .guarded .guardable{opacity:.35;pointer-events:none}
+  .sparkle{position:absolute;z-index:30;pointer-events:none;color:#ffb703;font-size:26px;transform:translate(-50%,-50%);animation:spark .7s ease-out forwards}
+  @keyframes spark{0%{opacity:1;transform:translate(-50%,-50%) scale(.5) rotate(0)}100%{opacity:0;transform:translate(-50%,-160%) scale(1.5) rotate(70deg)}}
+  .howto p{font-size:17px;font-weight:650;line-height:1.45;margin:10px 0;color:#2c4d68}
+  .tabs{display:flex;gap:8px;margin:14px 0}
+  .tab{flex:1;min-height:44px;border:0;border-radius:999px;background:#eef5fb;color:#17324a;font-weight:900;font-size:16px}
+  .tab.sel{background:#ffb703;color:#3a2a00}
+  .lb-row{display:flex;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid #e3edf5;font-weight:800;font-size:17px}
+  .lb-row .rank{width:34px;text-align:center;font-size:19px}
+  .lb-row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .lb-empty{text-align:center;color:#5b7a92;font-weight:700;padding:18px 0}
+  #toast{
+    position:absolute;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px) + var(--bottom-padding,0px));
+    transform:translateX(-50%) translateY(80px);z-index:40;display:none;align-items:center;gap:10px;
+    background:#102a40;color:#fff;border-radius:999px;padding:10px 10px 10px 20px;font-weight:800;font-size:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .3s,opacity .3s,visibility .3s;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;
+  }
+  #toast.show{display:flex;transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;pointer-events:auto}
+  #toast button{min-height:38px;border:0;border-radius:999px;padding:7px 14px;background:#ffb703;color:#3a2a00;font-weight:900}
+  #toast .dismiss{background:transparent;color:#fff;padding:7px 8px}
+  @media (prefers-reduced-motion:reduce){
+    .popup{animation-duration:.01s}
+    #banner{transition:none}
+    #toast{transition:none}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ ENTRY ============ -->
+  <section class="screen on" id="screen-entry">
+    <div class="title-row">
+      <h1>🚗 JJHQ Drive</h1>
+      <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+      <button class="gear-btn" id="gear-entry" aria-label="Settings">⚙️</button>
+    </div>
+    <p class="tagline">Dodge the traffic. How far can you go?</p>
+
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 360 300" role="img" aria-label="White car driving down a road">
+        <circle cx="306" cy="44" r="26" fill="#ffd93b"/>
+        <ellipse cx="70" cy="52" rx="42" ry="16" fill="#ffffff" opacity=".9"/>
+        <ellipse cx="250" cy="80" rx="34" ry="13" fill="#ffffff" opacity=".8"/>
+        <path d="M0 150 Q90 105 180 138 T360 128 V300 H0 Z" fill="#5cb56e"/>
+        <path d="M128 138 L232 138 L330 300 L30 300 Z" fill="#3d4a57"/>
+        <path d="M128 138 L140 138 L72 300 L30 300 Z" fill="#f4f6f8"/>
+        <path d="M220 138 L232 138 L330 300 L288 300 Z" fill="#f4f6f8"/>
+        <path d="M177 142 L183 142 L186 300 L174 300 Z" fill="#ffd93b"/>
+        <!-- distant cars -->
+        <g><rect x="146" y="150" width="26" height="16" rx="5" fill="#e4572e"/><rect x="151" y="143" width="16" height="10" rx="4" fill="#c7431f"/></g>
+        <g><rect x="196" y="158" width="30" height="18" rx="5" fill="#4a7fc9"/><rect x="202" y="150" width="18" height="11" rx="4" fill="#38639e"/></g>
+        <!-- player car, rear view -->
+        <g>
+          <rect x="104" y="252" width="20" height="34" rx="8" fill="#22282e"/>
+          <rect x="236" y="252" width="20" height="34" rx="8" fill="#22282e"/>
+          <path d="M96 262 Q96 222 128 214 L140 192 Q144 182 160 181 L200 181 Q216 182 220 192 L232 214 Q264 222 264 262 Q264 278 248 278 L112 278 Q96 278 96 262Z" fill="#ffffff"/>
+          <path d="M140 214 L150 194 Q153 188 162 188 L198 188 Q207 188 210 194 L220 214 Q180 206 140 214Z" fill="#2b3f52"/>
+          <rect x="104" y="238" width="152" height="9" rx="4.5" fill="#e63946"/>
+          <rect x="156" y="254" width="48" height="18" rx="4" fill="#fff" stroke="#b9c6d2" stroke-width="2"/>
+          <text x="180" y="268" text-anchor="middle" font-size="13" font-weight="900" fill="#17324a" font-family="inherit">JJHQ</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="panel">
+      <!-- Q1 -->
+      <div class="step" id="step-hard">
+        <p class="q">How hard?</p>
+        <button class="choice" data-hard="kid"><span class="emo">🐣</span><span>Kid<small>Slow and gentle, lots of room</small></span></button>
+        <button class="choice" data-hard="easy"><span class="emo">😊</span><span>Easy<small>A nice cruise that speeds up</small></span></button>
+        <button class="choice" data-hard="normal"><span class="emo">🏎️</span><span>Normal<small>Fast freeway, busy traffic</small></span></button>
+      </div>
+
+      <!-- Q2 -->
+      <div class="step" id="step-name">
+        <p class="q">Who's driving?</p>
+        <input class="name-input" id="name-input" maxlength="16" autocomplete="off" placeholder="Your name">
+        <button class="big-btn next-btn" id="name-next">Next ▶</button>
+      </div>
+
+      <!-- Play -->
+      <div class="step" id="step-play">
+        <div class="chip-row"><button class="chip" id="change-chip">😊 Easy · Player ✎ Change</button></div>
+        <button class="big-btn" id="play-btn">▶ Play</button>
+        <div class="link-row">
+          <button class="ghost-btn" id="howto-btn">❓ How to play</button>
+          <button class="ghost-btn" id="lb-btn">🏆 Best drivers</button>
+        </div>
+        <p class="best-line" id="best-line"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen" id="screen-game">
+    <div id="frame">
+      <canvas id="cv"></canvas>
+      <div class="hud">
+        <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+        <div class="hud-pills">
+          <div class="pill"><small>SCORE</small><span id="hud-score">0</span></div>
+          <div class="pill"><small>DIST</small><span id="hud-dist">0 m</span></div>
+          <div class="pill"><small>KM/H</small><span id="hud-speed">0</span></div>
+        </div>
+        <button id="pause-btn" aria-label="Pause">⏸</button>
+      </div>
+      <div id="banner"><div class="b-name">🛣️ Freeway</div><div class="b-sub">Here we go!</div></div>
+      <div id="countdown">3</div>
+      <div class="chev" id="chev-l">‹</div>
+      <div class="chev" id="chev-r">›</div>
+      <button id="honk-btn" aria-label="Honk">📯</button>
+
+      <!-- pause -->
+      <div class="overlay" id="pause-overlay">
+        <div class="card">
+          <div class="title-row"><h2>⏸ Paused</h2><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
+          <div style="height:14px"></div>
+          <button class="big-btn" id="resume-btn" style="min-height:64px;font-size:26px">▶ Keep driving</button>
+          <div style="height:10px"></div>
+          <button class="menu-btn" id="quit-btn"><span class="emo">🏁</span>End this drive</button>
+        </div>
+      </div>
+
+      <!-- game over -->
+      <div class="overlay" id="over-overlay">
+        <div class="card" id="over-card">
+          <div class="title-row"><h2>💥 Crash!</h2><a class="home-pill guardable" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
+          <p class="new-best" id="new-best"></p>
+          <div class="stat-grid">
+            <div class="stat"><div class="v" id="ov-score">0</div><div class="k">SCORE</div></div>
+            <div class="stat"><div class="v" id="ov-dist">0 m</div><div class="k">DISTANCE</div></div>
+            <div class="stat"><div class="v" id="ov-close">0</div><div class="k">CLOSE ONES 😅</div></div>
+            <div class="stat"><div class="v" id="ov-coins">0</div><div class="k">COINS 🪙</div></div>
+          </div>
+          <div class="guard-wrap" id="guard-wrap"><div class="guard-bar" id="guard-bar"></div></div>
+          <button class="big-btn guardable" id="again-btn" style="min-height:68px;font-size:28px">▶ Drive again</button>
+          <div style="height:10px"></div>
+          <button class="menu-btn guardable" id="over-lb-btn"><span class="emo">🏆</span>Best drivers</button>
+          <button class="menu-btn guardable" id="over-change-btn"><span class="emo">✎</span>Change driver / difficulty</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GEAR ============ -->
+  <div class="overlay" id="gear-overlay">
+    <div class="card">
+      <div class="title-row"><h2>⚙️ Settings</h2><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
+      <div style="height:14px"></div>
+      <button class="menu-btn" id="mute-btn"><span class="emo" id="mute-emo">🔊</span><span id="mute-label">Sound on</span></button>
+      <button class="menu-btn" id="redo-btn"><span class="emo">✎</span>Redo the questions</button>
+      <button class="menu-btn" id="gear-lb-btn"><span class="emo">🏆</span>Best drivers</button>
+      <button class="menu-btn" id="gear-howto-btn"><span class="emo">❓</span>How to play</button>
+      <button class="big-btn" id="gear-close" style="min-height:60px;font-size:24px">Done</button>
+    </div>
+  </div>
+
+  <!-- ============ HOW TO ============ -->
+  <div class="overlay" id="howto-overlay">
+    <div class="card howto">
+      <div class="title-row"><h2>❓ How to play</h2><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
+      <p>👆 <b>Tap the left or right side</b> of the road to change lanes. You can also <b>swipe</b>, or use the <b>← →</b> arrow keys (or A and D).</p>
+      <p>🚗 Dodge the cars, trucks, cones and barriers. Squeeze past for a <b>“Close!” bonus</b>.</p>
+      <p>🪙 Grab coins and 🔋 batteries for extra points.</p>
+      <p>🛣️ The road keeps changing — freeway, city, coast, mountains, night, rain — and you keep getting faster. How far can you go?</p>
+      <p>📯 Tap the horn. Just because.</p>
+      <button class="big-btn" id="howto-close" style="min-height:60px;font-size:24px">Got it!</button>
+    </div>
+  </div>
+
+  <!-- ============ LEADERBOARD ============ -->
+  <div class="overlay" id="lb-overlay">
+    <div class="card">
+      <div class="title-row"><h2>🏆 Best drivers</h2><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
+      <div class="tabs">
+        <button class="tab" data-board="kid">🐣 Kid</button>
+        <button class="tab" data-board="easy">😊 Easy</button>
+        <button class="tab" data-board="normal">🏎️ Normal</button>
+      </div>
+      <div id="lb-list"><p class="lb-empty">Loading…</p></div>
+      <div style="height:12px"></div>
+      <button class="big-btn" id="lb-close" style="min-height:60px;font-size:24px">Done</button>
+    </div>
+  </div>
+
+  <div id="toast"><span>✨ Update ready</span><button id="toast-go">Refresh</button><button class="dismiss" id="toast-x" aria-label="Dismiss">✕</button></div>
+</div>
+
+<script>
+"use strict";
+/* ================= JJHQ Drive ================= */
+var $ = function(id){ return document.getElementById(id); };
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var ON_GITHUB = location.hostname === "jameshgj.github.io";
+var LB_URL = "https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+
+function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+function uuid(){
+  if(window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);
+  });
+}
+function deviceId(){
+  var id = store("jjhq_device_id");
+  if(!id){ id = uuid(); store("jjhq_device_id", id); }
+  return id;
+}
+
+/* ---------- settings / identity ---------- */
+var HARD = {
+  kid:    {label:"Kid",    emo:"🐣", start:52,  max:105, ramp:0.55, spawn:1.55, minSpawn:1.05, laneTime:0.16},
+  easy:   {label:"Easy",   emo:"😊", start:68,  max:138, ramp:0.75, spawn:1.25, minSpawn:0.82, laneTime:0.19},
+  normal: {label:"Normal", emo:"🏎️", start:84,  max:172, ramp:0.95, spawn:1.02, minSpawn:0.64, laneTime:0.22}
+};
+var difficulty = store("jjhq_drive_difficulty") || "";
+var playerName = store("jjhq_player_name") || "";
+var muted = store("jjhq_drive_muted") === "1";
+
+function bestFor(d){ return parseInt(store("jjhq_drive_best_"+d)||"0",10)||0; }
+
+/* ---------- entry flow ---------- */
+function showStep(id){
+  ["step-hard","step-name","step-play"].forEach(function(s){ $(s).classList.toggle("on", s===id); });
+  if(id==="step-play") refreshPlayStep();
+  if(id==="step-name"){ $("name-input").value = playerName; }
+}
+function refreshPlayStep(){
+  var h = HARD[difficulty] || HARD.easy;
+  $("change-chip").textContent = h.emo+" "+h.label+" · "+(playerName||"Player")+" ✎ Change";
+  var b = bestFor(difficulty||"easy");
+  $("best-line").textContent = b>0 ? "🏆 Your best: "+b.toLocaleString() : "";
+  document.querySelectorAll(".choice").forEach(function(c){
+    c.classList.toggle("sel", c.getAttribute("data-hard")===difficulty);
+  });
+}
+document.querySelectorAll(".choice").forEach(function(c){
+  c.addEventListener("click", function(){
+    difficulty = c.getAttribute("data-hard");
+    store("jjhq_drive_difficulty", difficulty);
+    blip(660);
+    showStep("step-name");
+  });
+});
+$("name-next").addEventListener("click", function(){
+  playerName = $("name-input").value.trim().slice(0,16) || "Player";
+  store("jjhq_player_name", playerName);
+  blip(880);
+  showStep("step-play");
+});
+$("name-input").addEventListener("keydown", function(e){ if(e.key==="Enter") $("name-next").click(); });
+$("change-chip").addEventListener("click", function(){ showStep("step-hard"); });
+$("play-btn").addEventListener("click", function(){ startGame(); });
+
+/* returning players go straight to Play */
+if(difficulty && HARD[difficulty] && playerName) showStep("step-play");
+else showStep("step-hard");
+
+/* ---------- overlays ---------- */
+function openOv(id){ $(id).classList.add("on"); }
+function closeOv(id){ $(id).classList.remove("on"); }
+function refreshMute(){
+  $("mute-emo").textContent = muted ? "🔇" : "🔊";
+  $("mute-label").textContent = muted ? "Sound off" : "Sound on";
+}
+$("gear-entry").addEventListener("click", function(){ refreshMute(); openOv("gear-overlay"); });
+$("gear-close").addEventListener("click", function(){ closeOv("gear-overlay"); });
+$("mute-btn").addEventListener("click", function(){
+  muted = !muted; store("jjhq_drive_muted", muted?"1":"0"); refreshMute();
+  if(muted) stopEngine(); else if(G.playing && !G.paused) startEngine();
+  if(!muted) blip(880);
+});
+$("redo-btn").addEventListener("click", function(){ closeOv("gear-overlay"); showStep("step-hard"); });
+$("howto-btn").addEventListener("click", function(){ openOv("howto-overlay"); });
+$("gear-howto-btn").addEventListener("click", function(){ closeOv("gear-overlay"); openOv("howto-overlay"); });
+$("howto-close").addEventListener("click", function(){ closeOv("howto-overlay"); });
+$("lb-btn").addEventListener("click", function(){ openLeaderboard(difficulty||"easy"); });
+$("gear-lb-btn").addEventListener("click", function(){ closeOv("gear-overlay"); openLeaderboard(difficulty||"easy"); });
+$("lb-close").addEventListener("click", function(){ closeOv("lb-overlay"); });
+
+/* ---------- leaderboard ---------- */
+function lbPost(payload){
+  return fetch(LB_URL, {method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain"}, body:JSON.stringify(payload)});
+}
+function queueOrSend(payload){
+  if(!ON_GITHUB) return; /* preview copies don't write to the family board */
+  lbPost(payload).catch(function(){
+    var box = [];
+    try{ box = JSON.parse(store("jjhq_drive_outbox")||"[]"); }catch(e){}
+    box.push(payload);
+    store("jjhq_drive_outbox", JSON.stringify(box.slice(-20)));
+  });
+}
+function flushOutbox(){
+  if(!ON_GITHUB) return;
+  var box = [];
+  try{ box = JSON.parse(store("jjhq_drive_outbox")||"[]"); }catch(e){}
+  if(!box.length) return;
+  store("jjhq_drive_outbox","[]");
+  box.forEach(function(p){
+    lbPost(p).catch(function(){
+      var b=[]; try{ b=JSON.parse(store("jjhq_drive_outbox")||"[]"); }catch(e){}
+      b.push(p); store("jjhq_drive_outbox", JSON.stringify(b.slice(-20)));
+    });
+  });
+}
+window.addEventListener("online", flushOutbox);
+flushOutbox();
+
+function submitScore(score, distance){
+  if(score<=0) return;
+  queueOrSend({
+    game:"progressive-drawing-game",
+    board:"drive-"+(difficulty||"easy"),
+    name:playerName||"Player",
+    score:score,
+    run_id:uuid(),
+    played_at:new Date().toISOString(),
+    meta:{device_id:deviceId(), mode:"drive", distance:Math.round(distance)}
+  });
+}
+function openLeaderboard(board){
+  openOv("lb-overlay");
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.classList.toggle("sel", t.getAttribute("data-board")===board);
+  });
+  var list = $("lb-list");
+  list.innerHTML = "";
+  var loading = document.createElement("p");
+  loading.className="lb-empty"; loading.textContent="Loading…";
+  list.appendChild(loading);
+  fetch(LB_URL+"?game=progressive-drawing-game&board=drive-"+board+"&limit=10")
+    .then(function(r){ return r.json(); })
+    .then(function(data){
+      var rows = Array.isArray(data) ? data : (data.rows || data.scores || data.data || []);
+      list.innerHTML = "";
+      if(!rows.length){
+        var e=document.createElement("p"); e.className="lb-empty";
+        e.textContent="No drivers yet — be the first! 🚗";
+        list.appendChild(e); return;
+      }
+      var medals=["🥇","🥈","🥉"];
+      rows.slice(0,10).forEach(function(row,i){
+        var div=document.createElement("div"); div.className="lb-row";
+        var rank=document.createElement("span"); rank.className="rank";
+        rank.textContent = medals[i] || (i+1)+".";
+        var nm=document.createElement("span"); nm.className="nm";
+        nm.textContent = row.name || "Player";
+        var sc=document.createElement("span");
+        sc.textContent = (parseInt(row.score,10)||0).toLocaleString();
+        div.appendChild(rank); div.appendChild(nm); div.appendChild(sc);
+        list.appendChild(div);
+      });
+    })
+    .catch(function(){
+      list.innerHTML="";
+      var e=document.createElement("p"); e.className="lb-empty";
+      var b=bestFor(board);
+      e.textContent = b>0 ? "Can't reach the board right now. Your best: "+b.toLocaleString()
+                          : "Can't reach the board right now.";
+      list.appendChild(e);
+    });
+}
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click", function(){ openLeaderboard(t.getAttribute("data-board")); });
+});
+
+/* ---------- visit ping (GitHub only, once per device per local day) ---------- */
+(function visitPing(){
+  if(!ON_GITHUB) return;
+  var d = new Date();
+  var day = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  var key = "jjhq_visit_tesla-dash_"+day;
+  if(store(key)) return;
+  store(key,"1");
+  var ua = /iPhone|iPad/.test(navigator.userAgent) ? "iOS" :
+           /Android/.test(navigator.userAgent) ? "Android" :
+           /Mac/.test(navigator.userAgent) ? "Mac" :
+           /Windows/.test(navigator.userAgent) ? "Windows" : "other";
+  lbPost({
+    game:"progressive-drawing-game", board:"visit-tesla-dash", name:playerName||"Player",
+    score:0, run_id:uuid(), played_at:new Date().toISOString(),
+    meta:{device_id:deviceId(), name:playerName||"Player", ua:ua, mode:"visit"}
+  }).catch(function(){});
+})();
+
+/* ---------- service worker update toast (GitHub only) ---------- */
+(function sw(){
+  if(!ON_GITHUB || !("serviceWorker" in navigator)) return;
+  var reloaded = false, waiting = null;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if(reloaded) return; reloaded = true; location.reload();
+  });
+  navigator.serviceWorker.register("../sw.js", {scope:"../"}).then(function(reg){
+    function watch(w){
+      if(!w) return;
+      w.addEventListener("statechange", function(){
+        if(w.state==="installed" && navigator.serviceWorker.controller){
+          waiting = w; $("toast").classList.add("show");
+        }
+      });
+    }
+    if(reg.waiting && navigator.serviceWorker.controller){ waiting=reg.waiting; $("toast").classList.add("show"); }
+    reg.addEventListener("updatefound", function(){ watch(reg.installing); });
+  }).catch(function(){});
+  $("toast-go").addEventListener("click", function(){
+    $("toast").classList.remove("show");
+    if(waiting) waiting.postMessage({type:"SKIP_WAITING"});
+  });
+  $("toast").addEventListener("click", function(e){
+    if(e.target.id==="toast-x") return;
+    $("toast").classList.remove("show");
+    if(waiting) waiting.postMessage({type:"SKIP_WAITING"});
+  });
+  $("toast-x").addEventListener("click", function(e){
+    e.stopPropagation(); $("toast").classList.remove("show");
+  });
+})();
+
+/* ================= audio (synth) ================= */
+var AC = null, engineOsc = null, engineGain = null;
+function audio(){
+  if(!AC){
+    try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  if(AC.state==="suspended") AC.resume();
+  return AC;
+}
+function blip(freq){
+  if(muted) return;
+  var ac = audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type="sine"; o.frequency.value=freq||660;
+  g.gain.setValueAtTime(0.12, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.15);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.16);
+}
+function noiseBurst(dur, freq, vol, type){
+  if(muted) return;
+  var ac = audio(); if(!ac) return;
+  var len = Math.floor(ac.sampleRate*dur);
+  var buf = ac.createBuffer(1,len,ac.sampleRate);
+  var ch = buf.getChannelData(0);
+  for(var i=0;i<len;i++) ch[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ac.createBufferSource(); src.buffer=buf;
+  var f=ac.createBiquadFilter(); f.type=type||"bandpass"; f.frequency.value=freq;
+  var g=ac.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(ac.destination); src.start();
+}
+function whoosh(){ noiseBurst(0.22, 900, 0.16); }
+function coinSound(){ blip(1180); setTimeout(function(){ blip(1560); },70); }
+function honk(){
+  if(muted) return;
+  var ac = audio(); if(!ac) return;
+  [392,494].forEach(function(fr){
+    var o=ac.createOscillator(), g=ac.createGain();
+    o.type="square"; o.frequency.value=fr;
+    g.gain.setValueAtTime(0.07, ac.currentTime);
+    g.gain.setValueAtTime(0.07, ac.currentTime+0.28);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.36);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.38);
+  });
+}
+function crashSound(){
+  noiseBurst(0.5, 220, 0.5, "lowpass");
+  if(muted) return;
+  var ac = audio(); if(!ac) return;
+  var o=ac.createOscillator(), g=ac.createGain();
+  o.type="sine";
+  o.frequency.setValueAtTime(120, ac.currentTime);
+  o.frequency.exponentialRampToValueAtTime(38, ac.currentTime+0.45);
+  g.gain.setValueAtTime(0.4, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+0.5);
+  o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+0.5);
+}
+function startEngine(){
+  if(muted) return;
+  var ac = audio(); if(!ac || engineOsc) return;
+  engineOsc = ac.createOscillator(); engineGain = ac.createGain();
+  engineOsc.type="sawtooth"; engineOsc.frequency.value=55;
+  var f=ac.createBiquadFilter(); f.type="lowpass"; f.frequency.value=320;
+  engineGain.gain.value=0.035;
+  engineOsc.connect(f); f.connect(engineGain); engineGain.connect(ac.destination);
+  engineOsc.start();
+}
+function stopEngine(){
+  if(engineOsc){ try{ engineOsc.stop(); }catch(e){} engineOsc=null; engineGain=null; }
+}
+
+/* ================= game ================= */
+var THEMES = [
+  {name:"Freeway",  emo:"🛣️", sub:"Here we go!",        sky:["#4f9ede","#bfe3f7"], ground:"#69b873", road:"#3d4a57", edge:"#f4f6f8", dash:"#ffffff", dark:false},
+  {name:"City",     emo:"🏙️", sub:"Watch the traffic!", sky:["#7fb2dd","#d9ecf8"], ground:"#9aa7b1", road:"#454f59", edge:"#ffd93b", dash:"#ffffff", dark:false},
+  {name:"Coast",    emo:"🏖️", sub:"Sea breeze!",        sky:["#43b6e8","#c9f0fb"], ground:"#f2ddab", road:"#4a5560", edge:"#ffffff", dash:"#ffffff", dark:false},
+  {name:"Mountain", emo:"⛰️", sub:"Up and over!",       sky:["#6fa8d8","#dceefb"], ground:"#5d8a68", road:"#424c56", edge:"#ffffff", dash:"#ffd93b", dark:false},
+  {name:"Night",    emo:"🌙", sub:"Headlights on!",     sky:["#0b1e3a","#274b73"], ground:"#1d3a2e", road:"#232c36", edge:"#cfe3f2", dash:"#ffe9a8", dark:true},
+  {name:"Rain",     emo:"🌧️", sub:"Slippery! Careful…", sky:["#5b7186","#9db4c6"], ground:"#4e7a5c", road:"#333e49", edge:"#e8f1f8", dash:"#ffffff", dark:false, rain:true}
+];
+var CAR_COLORS = ["#e4572e","#4a7fc9","#f2b705","#7c5cbf","#2ea36b","#d64570","#8a97a5","#3aa6a0"];
+
+var cv = $("cv"), ctx = cv.getContext("2d");
+var W=0,H=0,DPR=1;
+function resize(){
+  var r = $("frame").getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio||1);
+  W = Math.max(280,r.width); H = Math.max(400,r.height);
+  cv.width = W*DPR; cv.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener("resize", resize);
+
+var G = {
+  playing:false, paused:false, over:false, counting:false,
+  lane:1, lanePos:1, laneFrom:1, laneT:1,
+  speed:0, distance:0, bonus:0, coins:0, close:0,
+  obstacles:[], pickups:[], particles:[],
+  spawnIn:1, pickupIn:5, themeIdx:0, themeT:0, elapsed:0,
+  milestone:1000, shake:0, roadOffset:0, guarded:false, wakeLock:null
+};
+function cfg(){ return HARD[difficulty] || HARD.easy; }
+function score(){ return Math.floor(G.distance/4) + G.bonus; }
+function fmtDist(m){ return m<1000 ? Math.floor(m)+" m" : (m/1000).toFixed(2)+" km"; }
+
+function showScreen(game){
+  $("screen-entry").classList.toggle("on", !game);
+  $("screen-game").classList.toggle("on", game);
+  if(game) resize();
+}
+
+function startGame(){
+  if(!difficulty) difficulty="easy";
+  if(!playerName) playerName="Player";
+  showScreen(true);
+  closeOv("over-overlay"); closeOv("pause-overlay");
+  G.playing=true; G.paused=false; G.over=false;
+  G.lane=1; G.lanePos=1; G.laneFrom=1; G.laneT=1;
+  G.speed=cfg().start*0.55; G.distance=0; G.bonus=0; G.coins=0; G.close=0;
+  G.obstacles=[]; G.pickups=[]; G.particles=[];
+  G.spawnIn=1.4; G.pickupIn=6;
+  /* pre-seed traffic so the road is alive from GO (never centre-lane close) */
+  [0.34,0.56,0.76].forEach(function(z,i){
+    var lane=Math.floor(Math.random()*3);
+    if(z>0.7 && lane===1) lane=Math.random()<0.5?0:2;
+    var type=pickType();
+    var cand={lane:lane,z:z,type:type,factor:factorOf(type)};
+    var u=uOf(cand), near={};
+    G.obstacles.forEach(function(o){ if(Math.abs(uOf(o)-u)<0.24) near[o.lane]=true; });
+    near[lane]=true;
+    if(near[0]&&near[1]&&near[2]) return;
+    G.obstacles.push({lane:lane,z:z,type:type,
+      color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],
+      factor:factorOf(type),passed:false});
+  }); G.themeIdx=0; G.themeT=0; G.elapsed=0;
+  G.milestone=1000; G.shake=0; G.roadOffset=0;
+  audio(); /* unlock on the Play tap */
+  banner(THEMES[0]);
+  requestWakeLock();
+  /* quick 3-2-1-GO while already rolling gently */
+  G.counting=true;
+  var steps=["3","2","1","GO!"], i=0, cd=$("countdown");
+  cd.classList.add("show"); cd.textContent=steps[0]; blip(520);
+  var iv=setInterval(function(){
+    i++;
+    if(i>=steps.length){ clearInterval(iv); cd.classList.remove("show"); G.counting=false; startEngine(); return; }
+    cd.textContent=steps[i]; blip(i===3?980:520);
+  }, REDUCED?320:450);
+  lastT=performance.now();
+  requestAnimationFrame(loop);
+}
+function requestWakeLock(){
+  try{
+    if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ G.wakeLock=w; }).catch(function(){});
+  }catch(e){}
+}
+function releaseWakeLock(){
+  try{ if(G.wakeLock) G.wakeLock.release(); }catch(e){}
+  G.wakeLock=null;
+}
+
+function banner(theme){
+  var b=$("banner");
+  b.querySelector(".b-name").textContent = theme.emo+" "+theme.name;
+  b.querySelector(".b-sub").textContent = theme.sub;
+  b.classList.add("show");
+  clearTimeout(banner._t);
+  banner._t=setTimeout(function(){ b.classList.remove("show"); }, 2200);
+}
+function popup(text,x,y,color){
+  var p=document.createElement("div");
+  p.className="popup"; p.textContent=text;
+  p.style.left=x+"px"; p.style.top=y+"px";
+  if(color) p.style.color=color;
+  $("frame").appendChild(p);
+  setTimeout(function(){ p.remove(); },1050);
+}
+
+/* ----- spawning: always leave a survivable gap ----- */
+function uOf(o){ return (1-o.z)/(1-o.factor); } /* arrival-time units: differences never change as speed ramps */
+function spawnBlocked(lane, factor){
+  var uNew = 1/(1-factor);
+  var lanesNear = {};
+  for(var i=0;i<G.obstacles.length;i++){
+    var o=G.obstacles[i], du=Math.abs(uOf(o)-uNew);
+    if(o.lane===lane && du<0.30) return true;      /* don't stack same lane */
+    if(du<0.24) lanesNear[o.lane]=true;           /* arriving at ~the same moment */
+  }
+  lanesNear[lane]=true;
+  return !!(lanesNear[0]&&lanesNear[1]&&lanesNear[2]); /* never wall all 3 lanes */
+}
+function pickType(){
+  var roll=Math.random();
+  return roll<0.58 ? "car" : roll<0.74 ? "truck" : roll<0.88 ? "cone" : "barrier";
+}
+function factorOf(type){ return type==="car"?0.45 : type==="truck"?0.34 : 0; }
+function spawnObstacle(){
+  var type=pickType(), factor=factorOf(type);
+  var lanes=[0,1,2].sort(function(){ return Math.random()-0.5; });
+  for(var i=0;i<3;i++){
+    var lane=lanes[i];
+    if(spawnBlocked(lane,factor)) continue;
+    G.obstacles.push({
+      lane:lane, z:0, type:type,
+      color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],
+      factor:factor, passed:false
+    });
+    return true;
+  }
+  return false; /* every lane would wall the road — skip this spawn */
+}
+function spawnPickup(){
+  var lane=Math.floor(Math.random()*3);
+  for(var i=0;i<G.obstacles.length;i++){
+    if(G.obstacles[i].lane===lane && G.obstacles[i].z<0.2) return;
+  }
+  G.pickups.push({lane:lane, z:0, type:Math.random()<0.7?"coin":"battery", got:false});
+}
+
+/* ----- movement ----- */
+function move(dir){
+  if(!G.playing || G.paused || G.over) return;
+  var target=Math.max(0,Math.min(2,G.lane+dir));
+  if(target===G.lane) return;
+  G.laneFrom=G.lanePos; G.lane=target; G.laneT=0;
+  whoosh();
+}
+
+/* ----- main loop ----- */
+var lastT=0;
+function loop(now){
+  if(!G.playing) return;
+  var dt=Math.min(0.05,(now-lastT)/1000||0.016);
+  lastT=now;
+  if(!G.paused && !G.over) update(dt);
+  draw();
+  if(G.playing) requestAnimationFrame(loop);
+}
+function update(dt){
+  var c=cfg();
+  G.elapsed+=dt;
+  /* speed: ease up to start speed during countdown, then slowly faster */
+  var target = G.counting ? c.start : Math.min(c.max, c.start + c.ramp*G.elapsed);
+  G.speed += (target-G.speed)*Math.min(1,dt*0.7);
+  var mps=G.speed/3.6;
+  G.distance += mps*dt;
+  G.roadOffset = (G.roadOffset + mps*dt/9) % 1;
+
+  /* lane change easing */
+  if(G.laneT<1){
+    G.laneT=Math.min(1,G.laneT+dt/c.laneTime);
+    var t=G.laneT, e=1-Math.pow(1-t,3);
+    G.lanePos=G.laneFrom+(G.lane-G.laneFrom)*e;
+  }
+
+  /* road rotation every ~28s */
+  G.themeT+=dt;
+  if(G.themeT>=28){
+    G.themeT=0;
+    G.themeIdx=(G.themeIdx+1)%THEMES.length;
+    banner(THEMES[G.themeIdx]);
+    blip(740);
+  }
+
+  /* spawning — denser as speed climbs */
+  G.spawnIn-=dt;
+  if(G.spawnIn<=0){
+    spawnObstacle();
+    var density=Math.min(1,(G.speed-c.start)/Math.max(1,(c.max-c.start)));
+    var base=c.spawn-(c.spawn-c.minSpawn)*density;
+    G.spawnIn=base*(0.75+Math.random()*0.6);
+  }
+  G.pickupIn-=dt;
+  if(G.pickupIn<=0){ spawnPickup(); G.pickupIn=5+Math.random()*5; }
+
+  /* obstacles approach */
+  var VIEW=112; /* metres of visible road */
+  G.obstacles.forEach(function(o){
+    o.z += (mps*(1-o.factor)/VIEW)*dt;
+  });
+  G.pickups.forEach(function(p){ p.z += (mps/VIEW)*dt; });
+
+  /* collisions, near misses, pickups */
+  for(var i=0;i<G.obstacles.length;i++){
+    var o=G.obstacles[i];
+    var laneDiff=Math.abs(G.lanePos-o.lane);
+    if(o.z>0.855 && o.z<0.985 && laneDiff<0.52){
+      crash(o); return;
+    }
+    if(!o.passed && o.z>=0.985){
+      o.passed=true;
+      if(laneDiff<1.25){
+        G.close++; G.bonus+=25;
+        popup("Close! +25", W/2+(G.lanePos-1)*W*0.3, H*0.62, "#ffd93b");
+        whoosh();
+      } else {
+        G.bonus+=5;
+      }
+    }
+  }
+  G.obstacles=G.obstacles.filter(function(o){ return o.z<1.12; });
+  G.pickups.forEach(function(p){
+    if(!p.got && p.z>0.86 && p.z<1.0 && Math.abs(G.lanePos-p.lane)<0.55){
+      p.got=true;
+      if(p.type==="coin"){ G.coins++; G.bonus+=50; popup("🪙 +50", W/2+(G.lanePos-1)*W*0.3, H*0.6); }
+      else { G.bonus+=75; popup("🔋 +75", W/2+(G.lanePos-1)*W*0.3, H*0.6, "#8ef0b3"); }
+      coinSound();
+    }
+  });
+  G.pickups=G.pickups.filter(function(p){ return p.z<1.1 && !p.got; });
+
+  /* milestones */
+  if(G.distance>=G.milestone){
+    popup("🎉 "+(G.milestone/1000)+" km!", W/2, H*0.4, "#ffd93b");
+    G.bonus+=100;
+    confetti();
+    G.milestone+=1000;
+  }
+
+  /* engine pitch follows speed */
+  if(engineOsc) engineOsc.frequency.value=42+G.speed*0.55;
+  if(G.shake>0) G.shake=Math.max(0,G.shake-dt*2.2);
+
+  /* particles */
+  G.particles.forEach(function(p){
+    p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=520*dt; p.rot+=p.vr*dt; p.life-=dt;
+  });
+  G.particles=G.particles.filter(function(p){ return p.life>0; });
+
+  /* HUD */
+  $("hud-score").textContent=score().toLocaleString();
+  $("hud-dist").textContent=fmtDist(G.distance);
+  $("hud-speed").textContent=Math.round(G.speed);
+}
+function confetti(){
+  if(REDUCED) return;
+  var colors=["#ffb703","#37c978","#4a7fc9","#d64570","#ffffff"];
+  for(var i=0;i<60;i++){
+    G.particles.push({
+      x:W/2+(Math.random()-0.5)*W*0.5, y:H*0.35,
+      vx:(Math.random()-0.5)*340, vy:-160-Math.random()*260,
+      rot:Math.random()*6.28, vr:(Math.random()-0.5)*14,
+      life:1.1+Math.random()*0.6, color:colors[i%colors.length], s:5+Math.random()*6
+    });
+  }
+}
+
+/* ----- crash / game over with tap-through guard ----- */
+function crash(){
+  G.over=true;
+  stopEngine(); crashSound();
+  if(!REDUCED) G.shake=1;
+  releaseWakeLock();
+  var s=score(), d=difficulty||"easy";
+  var prevBest=bestFor(d), isBest=s>prevBest;
+  if(isBest) store("jjhq_drive_best_"+d, String(s));
+  submitScore(s, G.distance);
+  $("ov-score").textContent=s.toLocaleString();
+  $("ov-dist").textContent=fmtDist(G.distance);
+  $("ov-close").textContent=G.close;
+  $("ov-coins").textContent=G.coins;
+  $("new-best").textContent=isBest&&s>0 ? "🎉 New best!" : (prevBest>0 ? "Best: "+prevBest.toLocaleString() : "");
+  draw();
+  setTimeout(function(){
+    openOv("over-overlay");
+    /* 1.5s guard: buttons faded + disabled, taps sparkle instead */
+    var card=$("over-card"), wrap=$("guard-wrap"), bar=$("guard-bar");
+    card.classList.add("guarded");
+    wrap.classList.add("on");
+    bar.style.transition="none"; bar.style.width="0";
+    requestAnimationFrame(function(){
+      bar.style.transition="width 1.5s linear"; bar.style.width="100%";
+    });
+    G.guarded=true;
+    setTimeout(function(){
+      G.guarded=false;
+      card.classList.remove("guarded");
+      wrap.classList.remove("on");
+    },1500);
+  }, REDUCED?250:650);
+}
+$("over-overlay").addEventListener("pointerdown", function(e){
+  if(G.guarded){
+    var r=$("frame").getBoundingClientRect();
+    var sp=document.createElement("div");
+    sp.className="sparkle"; sp.textContent="✦";
+    sp.style.left=(e.clientX-r.left)+"px"; sp.style.top=(e.clientY-r.top)+"px";
+    $("frame").appendChild(sp);
+    setTimeout(function(){ sp.remove(); },720);
+  }
+});
+$("again-btn").addEventListener("click", function(){ if(!G.guarded) startGame(); });
+$("over-lb-btn").addEventListener("click", function(){ if(!G.guarded) openLeaderboard(difficulty||"easy"); });
+$("over-change-btn").addEventListener("click", function(){
+  if(G.guarded) return;
+  endToEntry(); showStep("step-hard");
+});
+function endToEntry(){
+  G.playing=false; G.over=false; G.paused=false;
+  stopEngine(); releaseWakeLock();
+  closeOv("over-overlay"); closeOv("pause-overlay");
+  showScreen(false);
+  showStep("step-play");
+}
+
+/* ----- pause ----- */
+$("pause-btn").addEventListener("click", function(e){
+  e.stopPropagation();
+  if(!G.playing||G.over) return;
+  G.paused=true; stopEngine(); openOv("pause-overlay");
+});
+$("resume-btn").addEventListener("click", function(){
+  closeOv("pause-overlay"); G.paused=false; lastT=performance.now(); startEngine();
+});
+$("quit-btn").addEventListener("click", function(){ closeOv("pause-overlay"); crash(); });
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden && G.playing && !G.over && !G.paused){
+    G.paused=true; stopEngine(); openOv("pause-overlay");
+  }
+});
+
+/* ----- controls: tap halves, swipe, keys ----- */
+var touch=null;
+cv.addEventListener("pointerdown", function(e){
+  touch={x:e.clientX, y:e.clientY, t:performance.now(), swiped:false};
+});
+cv.addEventListener("pointermove", function(e){
+  if(!touch || touch.swiped) return;
+  var dx=e.clientX-touch.x;
+  if(Math.abs(dx)>28){ move(dx>0?1:-1); touch.swiped=true; }
+});
+cv.addEventListener("pointerup", function(e){
+  if(!touch) return;
+  if(!touch.swiped && performance.now()-touch.t<500){
+    var r=cv.getBoundingClientRect();
+    move((e.clientX-r.left) < r.width/2 ? -1 : 1);
+  }
+  touch=null;
+});
+cv.addEventListener("pointercancel", function(){ touch=null; });
+$("honk-btn").addEventListener("pointerdown", function(e){ e.stopPropagation(); });
+$("honk-btn").addEventListener("click", function(e){
+  e.stopPropagation(); honk();
+  popup("📯 Beep!", W/2+(G.lanePos-1)*W*0.3, H*0.66);
+});
+document.addEventListener("keydown", function(e){
+  if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A"){ move(-1); e.preventDefault(); }
+  else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D"){ move(1); e.preventDefault(); }
+  else if(e.key==="h"||e.key==="H"){ if(G.playing&&!G.over) honk(); }
+  else if(e.key===" "){ if(G.playing&&!G.over&&!G.paused){ honk(); e.preventDefault(); } }
+  else if(e.key==="Escape"||e.key==="p"||e.key==="P"){
+    if(G.playing&&!G.over&&!G.paused) $("pause-btn").click();
+  }
+});
+
+/* ================= drawing ================= */
+function horizonY(){ return H*0.30; }
+function roadHalf(z){ /* half road width at depth z (0 far, 1 near) */
+  var t=Math.pow(z,1.6);
+  return W*(0.085+0.40*t);
+}
+function yAt(z){ return horizonY()+(H-horizonY())*Math.pow(z,1.85); }
+function laneX(lane,z){ return W/2+(lane-1)*(roadHalf(z)*2/3); }
+function scaleAt(z){ return 0.14+0.92*Math.pow(z,1.5); }
+
+function rr(x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+
+function draw(){
+  var theme=THEMES[G.themeIdx];
+  ctx.save();
+  if(G.shake>0 && !REDUCED){
+    ctx.translate((Math.random()-0.5)*16*G.shake,(Math.random()-0.5)*12*G.shake);
+  }
+  /* sky */
+  var sky=ctx.createLinearGradient(0,0,0,horizonY()*1.15);
+  sky.addColorStop(0,theme.sky[0]); sky.addColorStop(1,theme.sky[1]);
+  ctx.fillStyle=sky; ctx.fillRect(-20,-20,W+40,horizonY()+24);
+  drawScenery(theme);
+  /* ground */
+  ctx.fillStyle=theme.ground;
+  ctx.fillRect(-20,horizonY(),W+40,H-horizonY()+20);
+  if(G.themeIdx===2){ /* coast: sea on the right, sand shoulder */
+    ctx.fillStyle="#2fa8d8";
+    ctx.beginPath();
+    ctx.moveTo(W/2+roadHalf(0)+6,horizonY());
+    ctx.lineTo(W+20,horizonY()); ctx.lineTo(W+20,H);
+    ctx.lineTo(W/2+roadHalf(1)+W*0.06,H);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.75)";
+    for(var wi=0;wi<5;wi++){
+      var wz=((wi/5)+G.roadOffset*0.4)%1;
+      var wy=yAt(wz), wx=W/2+roadHalf(wz)+W*0.05+ (W*0.16)*wz;
+      ctx.fillRect(wx,wy,W*0.05*(0.3+wz),2.5);
+    }
+  }
+  drawRoad(theme);
+  /* pickups + obstacles far→near */
+  var items=[];
+  G.pickups.forEach(function(p){ items.push({z:p.z,kind:"pickup",o:p}); });
+  G.obstacles.forEach(function(o){ items.push({z:o.z,kind:"ob",o:o}); });
+  items.sort(function(a,b){ return a.z-b.z; });
+  items.forEach(function(it){
+    if(it.kind==="pickup") drawPickup(it.o);
+    else drawObstacle(it.o,theme);
+  });
+  drawPlayer(theme);
+  if(theme.rain) drawRain();
+  /* confetti */
+  G.particles.forEach(function(p){
+    ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.fillStyle=p.color; ctx.globalAlpha=Math.min(1,p.life);
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.62);
+    ctx.restore();
+  });
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
+function drawScenery(theme){
+  var hy=horizonY(), idx=G.themeIdx;
+  if(idx===4){ /* night: moon + stars */
+    ctx.fillStyle="#f6eeda";
+    ctx.beginPath(); ctx.arc(W*0.8,hy*0.38,20,0,6.29); ctx.fill();
+    ctx.fillStyle=theme.sky[0];
+    ctx.beginPath(); ctx.arc(W*0.8+11,hy*0.32,17,0,6.29); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.9)";
+    for(var i=0;i<46;i++){
+      var sx=((i*137.5)%W), sy=((i*61.3)%(hy*0.85));
+      ctx.fillRect(sx,sy,i%5===0?2.4:1.4,i%5===0?2.4:1.4);
+    }
+  } else if(idx!==5){
+    ctx.fillStyle="#ffd93b";
+    ctx.beginPath(); ctx.arc(W*0.82,hy*0.36,24,0,6.29); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    [[0.16,0.3,44],[0.55,0.18,34]].forEach(function(c){
+      var cx=((c[0]*W - G.distance*0.6)%(W+160)+W+160)%(W+160)-80;
+      ctx.beginPath();
+      ctx.ellipse(cx,hy*c[1],c[2],c[2]*0.36,0,0,6.29);
+      ctx.ellipse(cx+c[2]*0.5,hy*c[1]+4,c[2]*0.7,c[2]*0.3,0,0,6.29);
+      ctx.fill();
+    });
+  }
+  if(idx===1){ /* city skyline */
+    for(var b=0;b<9;b++){
+      var bw=W/8, bh=hy*(0.42+((b*53)%40)/100);
+      var bx=b*bw-((G.distance*2.2)%bw);
+      ctx.fillStyle=["#7d94a8","#93a9bc","#6b8499"][b%3];
+      ctx.fillRect(bx,hy-bh,bw-5,bh);
+      ctx.fillStyle="rgba(255,236,170,.95)";
+      for(var wy2=0;wy2<4;wy2++) for(var wx2=0;wx2<3;wx2++){
+        if((b+wy2+wx2)%3!==0) ctx.fillRect(bx+6+wx2*(bw/3.4),hy-bh+8+wy2*(bh/4.4),6,8);
+      }
+    }
+  } else if(idx===3){ /* mountains */
+    ctx.fillStyle="#7d9bb5";
+    [[-0.1,0.95],[0.28,1.25],[0.62,0.9],[0.9,1.15]].forEach(function(m){
+      var mx=m[0]*W, mh=hy*m[1]*0.72, mw=W*0.52;
+      ctx.beginPath();
+      ctx.moveTo(mx-mw/2,hy); ctx.lineTo(mx,hy-mh); ctx.lineTo(mx+mw/2,hy);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(mx-mw*0.085,hy-mh*0.82); ctx.lineTo(mx,hy-mh); ctx.lineTo(mx+mw*0.085,hy-mh*0.82);
+      ctx.lineTo(mx+mw*0.03,hy-mh*0.76); ctx.lineTo(mx,hy-mh*0.83); ctx.lineTo(mx-mw*0.03,hy-mh*0.76);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#7d9bb5";
+    });
+  } else if(idx===0||idx===4||idx===5){ /* rolling hills */
+    ctx.fillStyle=idx===4?"#173528":idx===5?"#46695a":"#57a866";
+    ctx.beginPath();
+    ctx.moveTo(-20,hy);
+    ctx.quadraticCurveTo(W*0.22,hy-H*0.075,W*0.48,hy);
+    ctx.quadraticCurveTo(W*0.74,hy-H*0.06,W+20,hy);
+    ctx.closePath(); ctx.fill();
+  }
+}
+
+function drawRoad(theme){
+  var hy=horizonY();
+  /* road surface */
+  ctx.fillStyle=theme.road;
+  ctx.beginPath();
+  ctx.moveTo(W/2-roadHalf(0),hy); ctx.lineTo(W/2+roadHalf(0),hy);
+  ctx.lineTo(W/2+roadHalf(1),H+10); ctx.lineTo(W/2-roadHalf(1),H+10);
+  ctx.closePath(); ctx.fill();
+  /* edge lines */
+  ctx.fillStyle=theme.edge;
+  [-1,1].forEach(function(s){
+    ctx.beginPath();
+    ctx.moveTo(W/2+s*roadHalf(0),hy);
+    ctx.lineTo(W/2+s*(roadHalf(0)+3),hy);
+    ctx.lineTo(W/2+s*(roadHalf(1)+W*0.016),H+10);
+    ctx.lineTo(W/2+s*roadHalf(1),H+10);
+    ctx.closePath(); ctx.fill();
+  });
+  /* rumble strips on freeway/coast/mountain */
+  if(G.themeIdx!==1){
+    for(var i=0;i<12;i++){
+      var z=((i/12)+G.roadOffset)%1;
+      if(z<0.03) continue;
+      var y=yAt(z), h=Math.max(2,H*0.02*z), wdt=W*0.02*z+1;
+      ctx.fillStyle=i%2?"#e63946":"#ffffff";
+      ctx.fillRect(W/2-roadHalf(z)-wdt-2,y,wdt,h);
+      ctx.fillRect(W/2+roadHalf(z)+2,y,wdt,h);
+    }
+  }
+  /* lane dashes (2 dividers for 3 lanes) */
+  ctx.fillStyle=theme.dash;
+  [-1/3,1/3].forEach(function(off){
+    for(var i=0;i<10;i++){
+      var z=((i/10)+G.roadOffset)%1;
+      var z2=Math.min(1,z+0.045);
+      if(z<0.02) continue;
+      var wTop=Math.max(1,W*0.008*z), wBot=Math.max(1.6,W*0.012*z2);
+      var xTop=W/2+off*roadHalf(z)*2, xBot=W/2+off*roadHalf(z2)*2;
+      ctx.beginPath();
+      ctx.moveTo(xTop-wTop/2,yAt(z)); ctx.lineTo(xTop+wTop/2,yAt(z));
+      ctx.lineTo(xBot+wBot/2,yAt(z2)); ctx.lineTo(xBot-wBot/2,yAt(z2));
+      ctx.closePath(); ctx.fill();
+    }
+  });
+  /* roadside posts / lamps / trees scrolling past */
+  for(var j=0;j<7;j++){
+    var pz=((j/7)+G.roadOffset*0.85)%1;
+    if(pz<0.04) continue;
+    var py=yAt(pz), ps=scaleAt(pz);
+    [-1,1].forEach(function(s){
+      if(G.themeIdx===2 && s>0) return; /* sea side */
+      var px=W/2+s*(roadHalf(pz)+W*0.045*ps+6);
+      if(G.themeIdx===1||G.themeIdx===4){ /* lamp posts */
+        ctx.strokeStyle=G.themeIdx===4?"#3c4c5c":"#6b7c8c";
+        ctx.lineWidth=Math.max(1.5,4*ps);
+        ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py-H*0.13*ps);
+        ctx.lineTo(px-s*W*0.035*ps,py-H*0.13*ps); ctx.stroke();
+        if(G.themeIdx===4){
+          ctx.fillStyle="rgba(255,233,168,.95)";
+          ctx.beginPath(); ctx.arc(px-s*W*0.035*ps,py-H*0.125*ps,Math.max(2,5*ps),0,6.29); ctx.fill();
+          ctx.fillStyle="rgba(255,233,168,.14)";
+          ctx.beginPath(); ctx.arc(px-s*W*0.035*ps,py-H*0.1*ps,W*0.09*ps,0,6.29); ctx.fill();
+        }
+      } else { /* trees / pines */
+        ctx.fillStyle="#6d4c2f";
+        ctx.fillRect(px-2*ps,py-H*0.035*ps,4*ps,H*0.035*ps);
+        ctx.fillStyle=G.themeIdx===5?"#38624a":G.themeIdx===3?"#2f6b4a":"#3e9e57";
+        ctx.beginPath();
+        ctx.arc(px,py-H*0.075*ps,W*0.035*ps+2,0,6.29);
+        ctx.arc(px-W*0.022*ps,py-H*0.05*ps,W*0.026*ps+1.5,0,6.29);
+        ctx.arc(px+W*0.022*ps,py-H*0.05*ps,W*0.026*ps+1.5,0,6.29);
+        ctx.fill();
+      }
+    });
+  }
+  /* freeway sign */
+  if(G.themeIdx===0){
+    var sz=(G.distance%420)/420;
+    if(sz>0.05&&sz<0.98){
+      var sy=yAt(sz), ss=scaleAt(sz), sx=W/2+roadHalf(sz)+W*0.07*ss;
+      ctx.fillStyle="#8a97a5"; ctx.fillRect(sx,sy-H*0.11*ss,Math.max(2,4*ss),H*0.11*ss);
+      ctx.fillStyle="#1d7a4c";
+      rr(sx-W*0.055*ss,sy-H*0.165*ss,W*0.11*ss,H*0.06*ss,4*ss); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.font="900 "+Math.max(6,13*ss)+"px system-ui";
+      ctx.textAlign="center"; ctx.fillText("JJHQ →",sx,sy-H*0.125*ss);
+    }
+  }
+}
+
+function shadow(x,y,w){
+  ctx.fillStyle="rgba(0,0,0,.28)";
+  ctx.beginPath(); ctx.ellipse(x,y,w*0.52,w*0.11,0,0,6.29); ctx.fill();
+}
+function drawCarRear(x,y,w,color,isPlayer){
+  var h=w*0.72;
+  shadow(x,y,w);
+  /* wheels */
+  ctx.fillStyle="#1c2126";
+  rr(x-w*0.5,y-h*0.34,w*0.13,h*0.34,w*0.05); ctx.fill();
+  rr(x+w*0.37,y-h*0.34,w*0.13,h*0.34,w*0.05); ctx.fill();
+  /* body */
+  var grad=ctx.createLinearGradient(x,y-h,x,y);
+  grad.addColorStop(0,color); grad.addColorStop(1,shade(color,-28));
+  ctx.fillStyle=grad;
+  ctx.beginPath();
+  ctx.moveTo(x-w*0.5,y-h*0.08);
+  ctx.quadraticCurveTo(x-w*0.52,y-h*0.52,x-w*0.34,y-h*0.6);
+  ctx.lineTo(x-w*0.27,y-h*0.92);
+  ctx.quadraticCurveTo(x-w*0.24,y-h,x-w*0.13,y-h);
+  ctx.lineTo(x+w*0.13,y-h);
+  ctx.quadraticCurveTo(x+w*0.24,y-h,x+w*0.27,y-h*0.92);
+  ctx.lineTo(x+w*0.34,y-h*0.6);
+  ctx.quadraticCurveTo(x+w*0.52,y-h*0.52,x+w*0.5,y-h*0.08);
+  ctx.quadraticCurveTo(x+w*0.5,y,x+w*0.4,y);
+  ctx.lineTo(x-w*0.4,y);
+  ctx.quadraticCurveTo(x-w*0.5,y,x-w*0.5,y-h*0.08);
+  ctx.closePath(); ctx.fill();
+  /* rear window */
+  ctx.fillStyle="#22374a";
+  ctx.beginPath();
+  ctx.moveTo(x-w*0.26,y-h*0.62);
+  ctx.lineTo(x-w*0.2,y-h*0.9);
+  ctx.quadraticCurveTo(x,y-h*0.96,x+w*0.2,y-h*0.9);
+  ctx.lineTo(x+w*0.26,y-h*0.62);
+  ctx.quadraticCurveTo(x,y-h*0.56,x-w*0.26,y-h*0.62);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.22)";
+  ctx.beginPath();
+  ctx.moveTo(x-w*0.2,y-h*0.9); ctx.lineTo(x-w*0.05,y-h*0.92);
+  ctx.lineTo(x-w*0.14,y-h*0.63); ctx.lineTo(x-w*0.24,y-h*0.64);
+  ctx.closePath(); ctx.fill();
+  /* taillight bar */
+  ctx.fillStyle="#e63946";
+  rr(x-w*0.46,y-h*0.44,w*0.92,Math.max(2,h*0.075),h*0.04); ctx.fill();
+  ctx.fillStyle="rgba(255,120,130,.85)";
+  rr(x-w*0.46,y-h*0.44,w*0.92,Math.max(1,h*0.03),h*0.02); ctx.fill();
+  /* plate */
+  if(w>34){
+    ctx.fillStyle="#ffffff";
+    rr(x-w*0.17,y-h*0.3,w*0.34,h*0.19,3); ctx.fill();
+    ctx.strokeStyle="#b9c6d2"; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle="#17324a";
+    ctx.font="900 "+Math.max(7,h*0.14)+"px system-ui";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText(isPlayer?"JJHQ":"• • •",x,y-h*0.2);
+    ctx.textBaseline="alphabetic";
+  }
+  /* mirrors */
+  ctx.fillStyle=shade(color,-18);
+  rr(x-w*0.57,y-h*0.66,w*0.09,h*0.11,w*0.03); ctx.fill();
+  rr(x+w*0.48,y-h*0.66,w*0.09,h*0.11,w*0.03); ctx.fill();
+}
+function shade(hex,amt){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.max(0,Math.min(255,(n>>16)+amt));
+  var g=Math.max(0,Math.min(255,((n>>8)&255)+amt));
+  var b=Math.max(0,Math.min(255,(n&255)+amt));
+  return "rgb("+r+","+g+","+b+")";
+}
+function drawObstacle(o,theme){
+  var x=laneX(o.lane,o.z), y=yAt(o.z), s=scaleAt(o.z);
+  if(o.type==="car"){
+    drawCarRear(x,y,W*0.235*s,o.color,false);
+  } else if(o.type==="truck"){
+    var w=W*0.26*s, h=w*1.06;
+    shadow(x,y,w);
+    ctx.fillStyle="#1c2126";
+    rr(x-w*0.5,y-h*0.2,w*0.14,h*0.2,3); ctx.fill();
+    rr(x+w*0.36,y-h*0.2,w*0.14,h*0.2,3); ctx.fill();
+    var grad=ctx.createLinearGradient(x,y-h,x,y);
+    grad.addColorStop(0,"#f2f4f6"); grad.addColorStop(1,"#c3ccd4");
+    ctx.fillStyle=grad;
+    rr(x-w*0.5,y-h,w,h*0.92,w*0.045); ctx.fill();
+    ctx.strokeStyle="#9fb0be"; ctx.lineWidth=Math.max(1,2*s);
+    ctx.strokeRect(x-w*0.42,y-h*0.92,w*0.84,h*0.66);
+    ctx.beginPath(); ctx.moveTo(x,y-h*0.92); ctx.lineTo(x,y-h*0.26); ctx.stroke();
+    ctx.fillStyle=o.color;
+    ctx.fillRect(x-w*0.5,y-h*0.3,w,h*0.09);
+    ctx.fillStyle="#e63946";
+    rr(x-w*0.47,y-h*0.17,w*0.16,Math.max(2,h*0.06),2); ctx.fill();
+    rr(x+w*0.31,y-h*0.17,w*0.16,Math.max(2,h*0.06),2); ctx.fill();
+    if(w>52){
+      ctx.fillStyle="#5b7a92"; ctx.font="900 "+h*0.13+"px system-ui"; ctx.textAlign="center";
+      ctx.fillText("JJHQ",x,y-h*0.52);
+      ctx.font="700 "+h*0.075+"px system-ui";
+      ctx.fillText("deliveries",x,y-h*0.4);
+    }
+  } else if(o.type==="cone"){
+    var cw=W*0.11*s, ch=cw*1.25;
+    shadow(x,y,cw);
+    ctx.fillStyle="#e4572e";
+    ctx.beginPath();
+    ctx.moveTo(x-cw*0.42,y); ctx.lineTo(x-cw*0.1,y-ch);
+    ctx.quadraticCurveTo(x,y-ch*1.06,x+cw*0.1,y-ch);
+    ctx.lineTo(x+cw*0.42,y); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#ffffff";
+    ctx.beginPath();
+    ctx.moveTo(x-cw*0.27,y-ch*0.42); ctx.lineTo(x+cw*0.27,y-ch*0.42);
+    ctx.lineTo(x+cw*0.2,y-ch*0.66); ctx.lineTo(x-cw*0.2,y-ch*0.66);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#c7431f";
+    rr(x-cw*0.52,y-ch*0.09,cw*1.04,ch*0.09,2); ctx.fill();
+  } else { /* barrier */
+    var bw=W*0.27*s, bh=bw*0.42;
+    shadow(x,y,bw);
+    ctx.fillStyle="#5b6b78";
+    ctx.fillRect(x-bw*0.42,y-bh*0.55,bw*0.07,bh*0.55);
+    ctx.fillRect(x+bw*0.35,y-bh*0.55,bw*0.07,bh*0.55);
+    rr(x-bw/2,y-bh,bw,bh*0.52,bh*0.1);
+    ctx.save(); ctx.clip();
+    for(var i=-2;i<7;i++){
+      ctx.fillStyle=i%2?"#ffffff":"#e4572e";
+      ctx.beginPath();
+      var bx=x-bw/2+i*bw*0.22;
+      ctx.moveTo(bx,y-bh); ctx.lineTo(bx+bw*0.13,y-bh);
+      ctx.lineTo(bx+bw*0.13-bh*0.3,y-bh*0.48); ctx.lineTo(bx-bh*0.3,y-bh*0.48);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.strokeStyle="rgba(0,0,0,.18)"; ctx.lineWidth=Math.max(1,1.6*s);
+    rr(x-bw/2,y-bh,bw,bh*0.52,bh*0.1); ctx.stroke();
+  }
+  if(theme.dark){ /* tail-light glow at night */
+    ctx.fillStyle="rgba(230,57,70,.16)";
+    ctx.beginPath(); ctx.ellipse(x,y,W*0.16*s,W*0.045*s,0,0,6.29); ctx.fill();
+  }
+}
+function drawPickup(p){
+  var x=laneX(p.lane,p.z), s=scaleAt(p.z);
+  var bob=REDUCED?0:Math.sin(performance.now()/280+p.lane*2)*4*s;
+  var y=yAt(p.z)-H*0.045*s+bob;
+  var r=Math.max(4,W*0.042*s);
+  ctx.fillStyle="rgba(255,217,59,.3)";
+  ctx.beginPath(); ctx.arc(x,y,r*1.7,0,6.29); ctx.fill();
+  if(p.type==="coin"){
+    ctx.fillStyle="#ffd93b";
+    ctx.beginPath(); ctx.arc(x,y,r,0,6.29); ctx.fill();
+    ctx.strokeStyle="#e0a800"; ctx.lineWidth=Math.max(1.5,r*0.16); ctx.stroke();
+    ctx.fillStyle="#b97e00"; ctx.font="900 "+r*1.15+"px system-ui";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("★",x,y+r*0.06); ctx.textBaseline="alphabetic";
+  } else {
+    ctx.fillStyle="#2ea36b";
+    rr(x-r*0.95,y-r*0.62,r*1.9,r*1.24,r*0.28); ctx.fill();
+    ctx.fillStyle="#237a4e";
+    rr(x+r*0.95,y-r*0.3,r*0.34,r*0.6,2); ctx.fill();
+    ctx.fillStyle="#ffffff"; ctx.font="900 "+r*1.2+"px system-ui";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.fillText("⚡",x,y+r*0.05); ctx.textBaseline="alphabetic";
+  }
+}
+function drawPlayer(theme){
+  var x=W/2+(G.lanePos-1)*(roadHalf(0.94)*2/3);
+  var y=H*0.955;
+  var w=Math.min(W*0.30,150);
+  if(theme.dark||theme.rain){ /* headlight beams */
+    var grad=ctx.createLinearGradient(x,y-w*0.5,x,horizonY());
+    grad.addColorStop(0,"rgba(255,240,190,.34)");
+    grad.addColorStop(1,"rgba(255,240,190,0)");
+    ctx.fillStyle=grad;
+    ctx.beginPath();
+    ctx.moveTo(x-w*0.34,y-w*0.42); ctx.lineTo(x+w*0.34,y-w*0.42);
+    ctx.lineTo(x+w*0.75,horizonY()+H*0.06); ctx.lineTo(x-w*0.75,horizonY()+H*0.06);
+    ctx.closePath(); ctx.fill();
+  }
+  /* lean into lane changes */
+  ctx.save();
+  ctx.translate(x,y);
+  if(!REDUCED) ctx.rotate((G.lane-G.lanePos)*-0.045);
+  ctx.translate(-x,-y);
+  drawCarRear(x,y,w,"#ffffff",true);
+  ctx.restore();
+}
+function drawRain(){
+  ctx.strokeStyle="rgba(220,238,250,.55)";
+  ctx.lineWidth=1.6;
+  ctx.beginPath();
+  var t=performance.now()/6;
+  for(var i=0;i<70;i++){
+    var rx=((i*97.3+t*0.7)%(W+40))-20;
+    var ry=((i*151.7+t*2.6)%(H+40))-20;
+    ctx.moveTo(rx,ry); ctx.lineTo(rx-5,ry+15);
+  }
+  ctx.stroke();
+}
+
+/* idle frame behind entry (so first Play paint is instant) */
+resize();
+draw();
+
+/* test hooks for sim verification */
+window.JJHQDrive={
+  G:G, THEMES:THEMES, start:startGame, move:move,
+  spawnObstacle:spawnObstacle, spawnBlocked:spawnBlocked,
+  setTheme:function(i){ G.themeIdx=i; G.themeT=0; draw(); },
+  crash:function(){ if(G.playing&&!G.over) crash(); },
+  score:score
+};
+</script>
+</body>
+</html>
