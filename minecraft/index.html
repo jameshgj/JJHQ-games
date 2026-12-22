@@ -1582,14 +1582,69 @@ function sharedNameGet() {
     return v;
   } catch (e) { return ""; }
 }
+/* Identity correlation for the visit logger: this device's stable id
+   (shared with the visit ping at the bottom of the page), created on
+   first use. No IP lookup — correlation is by device id only. */
+function jjhqDeviceId() {
+  try {
+    var id = localStorage.getItem("jjhq_device_id");
+    if (!id) {
+      id = (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() :
+        "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("jjhq_device_id", id);
+    }
+    return id;
+  } catch (e) { return ""; }
+}
+function jjhqUaCoarse() {
+  var ua = navigator.userAgent || "";
+  var device = /iPhone/.test(ua) ? "iPhone" : /iPad/.test(ua) ? "iPad" :
+    /Android/.test(ua) ? "Android" : "desktop";
+  var browser = /Firefox\//.test(ua) ? "Firefox" :
+    /Edg\/|Chrome\//.test(ua) ? "Chrome" :
+    /Safari\//.test(ua) ? "Safari" : "other";
+  return device + " " + browser;
+}
+/* When the player names themselves (or renames — shared devices follow
+   the latest leaderboard name), tell the logger which device that name
+   belongs to, so its earlier anonymous visits can be attributed. Same
+   endpoint/board as the visit ping, score 0 so no leaderboard shows it.
+   GitHub Pages copy only, matching the visit ping's hostname gate. */
+function jjhqIdentityPing(name) {
+  try {
+    if (location.hostname !== "jameshgj.github.io") return;
+    var clean = String(name || "").trim();
+    if (!clean) return;
+    var id = jjhqDeviceId();
+    if (!id) return;
+    fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec", {
+      method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true,
+      body: JSON.stringify({
+        game: "progressive-drawing-game", board: "visit-minecraft",
+        name: clean, score: 0,
+        run_id: id + "-name-" + Date.now().toString(36),
+        played_at: new Date().toISOString(),
+        meta: { device_id: id, page: "minecraft", ua_coarse: jjhqUaCoarse(), kind: "name-set", event: "name-set" }
+      })
+    }).catch(function () {});
+  } catch (e) {}
+}
 function sharedNameSet(name) {
+  var prev = sharedNameGet();
   try { localStorage.setItem("jjhq_player_name", name); } catch (e) {}
   lsSet("mbb-name", name);
+  // Only an actual change pings; re-posting under the same name doesn't.
+  if (String(name || "").trim() && prev.trim() !== String(name).trim()) jjhqIdentityPing(name);
 }
 var playerName = sharedNameGet() || String(lsGet("mbb-name", "") || "");
 if (playerName && !sharedNameGet()) sharedNameSet(playerName); // seed the shared key
 window.addEventListener("storage", function (e) {
-  if (e.key === "jjhq_player_name" && e.newValue) playerName = sharedNameGet() || playerName;
+  if (e.key === "jjhq_player_name" && e.newValue) {
+    var newName = sharedNameGet() || playerName;
+    // Name changed in another tab/game on this device: follow the latest.
+    if (newName && newName.trim() !== String(playerName || "").trim()) jjhqIdentityPing(newName);
+    playerName = newName;
+  }
 });
 
 function loadScores() {
@@ -2784,7 +2839,7 @@ function migrateLegacyScores() {
       queue.push({
         run_id: r.run_id, name: r.name, score: r.score, board: "all",
         played_at: r.played_at,
-        meta: { cleared: r.cleared, accuracy: r.accuracy, bestCombo: r.bestCombo }
+        meta: { cleared: r.cleared, accuracy: r.accuracy, bestCombo: r.bestCombo, device_id: jjhqDeviceId() }
       });
       queuedIds[r.run_id] = true;
     }
@@ -2865,7 +2920,11 @@ function flushOutbox() {
     body: JSON.stringify({
       game: LB_GAME, board: entry.board || "all", name: entry.name,
       score: entry.score, run_id: entry.run_id,
-      played_at: entry.played_at, meta: entry.meta || {}
+      played_at: entry.played_at,
+      // Merge device_id into the existing meta (scores queued before it
+      // was recorded get this device's id; a recorded one is kept).
+      meta: Object.assign({}, entry.meta || {},
+        (entry.meta && entry.meta.device_id) ? {} : { device_id: jjhqDeviceId() })
     })
   }, 8000).then(function (res) {
     if (!res.ok) throw new Error("scores post " + res.status);
@@ -2982,7 +3041,8 @@ function postScore(name) {
       cleared: finalStats.cleared, accuracy: finalStats.accuracy,
       bestCombo: finalStats.bestCombo, traps: finalStats.traps,
       biome: finalStats.biome, pickaxeTier: finalStats.pickaxeTier,
-      veinsCleared: finalStats.veinsCleared, enchantsUsed: finalStats.enchantsUsed
+      veinsCleared: finalStats.veinsCleared, enchantsUsed: finalStats.enchantsUsed,
+      device_id: jjhqDeviceId()
     }
   };
   // Outbox first, persisted before any network attempt: if the POST fails

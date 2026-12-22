@@ -631,7 +631,7 @@
     <button class="install-close" id="installClose" type="button" aria-label="Dismiss install hint">✕</button>
   </div>
 
-  <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026<br><span style="font-size:12px">Visits counted anonymously to see who's playing.</span></footer>
+  <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026<br><span style="font-size:12px">Visits counted with your player name + a random device number to see who's playing; visits from the same device are grouped under its latest name. No IP or location.</span></footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="update-toast" id="updateToast" hidden role="status">
@@ -883,11 +883,42 @@
         setRow.hidden = true;
       }
     }
+    /* Tell the family log this device's latest name, so its earlier
+       (possibly anonymous) visits group under it. Fire-and-forget, only
+       on the live site, only when the name actually changes on Save. */
+    function pingNameSet(name){
+      try {
+        if (location.hostname !== 'jameshgj.github.io') return;
+        var ls = window.localStorage;
+        var id = ls.getItem('jjhq_device_id');
+        if (!id){
+          id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() :
+            'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+          ls.setItem('jjhq_device_id', id);
+        }
+        var ua = navigator.userAgent || '';
+        var device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' :
+          /Android/.test(ua) ? 'Android' : 'desktop';
+        var browser = /Firefox\//.test(ua) ? 'Firefox' :
+          /Edg\/|Chrome\//.test(ua) ? 'Chrome' :
+          /Safari\//.test(ua) ? 'Safari' : 'other';
+        fetch('https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec', {
+          method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
+          body: JSON.stringify({ game: 'progressive-drawing-game', board: 'visit-splash',
+            name: name, score: 0, run_id: id + '-name-' + Date.now().toString(36),
+            played_at: new Date().toISOString(),
+            meta: { device_id: id, page: 'splash', ua_coarse: device + ' ' + browser,
+              kind: 'name-set', event: 'name-set' } })
+        }).catch(function(){});
+      } catch (e) {}
+    }
     form.addEventListener('submit', function(ev){
       ev.preventDefault();
       var name = input.value.trim();
       if (!name){ input.focus(); return; }
+      var previous = readName();
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
+      if (name !== previous) pingNameSet(name);
       render();
       play('sparkle');
       showToast('Saved — hi, ' + name + '! 🏆');
@@ -1028,7 +1059,8 @@
   })();
 })();
 </script>
-<!-- JJHQ Family log (settings, deep at bottom): names/device counts only, no PIN -->
+<!-- JJHQ Family log (settings, deep at bottom): grouped by device
+     under its latest name, no IP/location, no PIN -->
 <style>
   .gear-btn{ padding:10px 16px; border:0; border-radius:999px; background:rgba(122,95,208,.16);
     color:var(--ink); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
@@ -1054,7 +1086,20 @@
   .fl-stat span{ font-size:12.5px; font-weight:800; color:var(--muted); }
   .fl-row{ display:flex; justify-content:space-between; gap:12px; padding:7px 2px;
     border-bottom:1px solid rgba(122,95,208,.14); }
+  .fl-row>span:first-child{ flex:1; min-width:0; overflow-wrap:anywhere; }
   .fl-row .r{ text-align:right; color:var(--muted); font-weight:700; white-space:nowrap; }
+  .fl-person{ padding:10px 0 2px; border-bottom:1px solid rgba(122,95,208,.14); }
+  .fl-person-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+  .fl-person-head b{ font-size:16.5px; overflow-wrap:anywhere; }
+  .fl-note{ margin:4px 0 0; }
+  .fl-device{ background:rgba(122,95,208,.08); border-radius:14px; padding:9px 12px; margin:8px 0; }
+  .fl-device-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
+  .fl-device-head b{ overflow-wrap:anywhere; }
+  .fl-tag{ background:rgba(122,95,208,.16); border-radius:999px; padding:1px 8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px; font-weight:700;
+    white-space:nowrap; }
+  .fl-device-meta{ color:var(--muted); font-size:13.5px; font-weight:700; margin-top:3px;
+    overflow-wrap:anywhere; }
   .fl-new{ background:rgba(46,158,91,.16); border-radius:8px; padding:1px 7px;
     font-size:12px; font-weight:800; }
   .fl-flag{ background:rgba(226,87,76,.13); border-radius:14px; padding:10px 12px; margin:8px 0; }
@@ -1067,8 +1112,8 @@
     <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>Settings</h2></div>
     <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page. The Sound button at the top does the same thing.</p>
       <button class="fl-btn" id="settingsSound" type="button">Toggle sound</button></div>
-    <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Set at the top of this page. Games use it for scores, and visits are counted under it.</p></div>
-    <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits counted anonymously to see who's playing — player name, a random device number and rough device type (like “iPhone Safari”) only. No location, no tracking across other sites.</p></div>
+    <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Set at the top of this page. Games use it for scores, and visits are counted under it. Changing it updates this device's earlier visits to the new name too.</p></div>
+    <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits are counted with your player name, a random device number and rough device type (like “iPhone Safari”) to see who's playing. Visits from the same device are grouped under the latest name used on it. No IP address, no location, no tracking across other sites.</p></div>
     <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
       <button class="fl-btn primary" id="familyLogBtn" type="button">📋 Family log</button>
       <p class="fl-muted" style="text-align:center">Who's been playing, recent scores, changes, and a quick anything-odd check.</p>
@@ -1079,7 +1124,7 @@
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="familyLogBack" type="button">‹ Back</button><h2>📋 Family log</h2>
       <button class="fl-btn" id="familyLogRefresh" type="button">↻ Refresh</button></div>
-    <p class="fl-muted" id="familyLogUpdated">Names and device counts only.</p>
+    <p class="fl-muted" id="familyLogUpdated">Grouped by device, under each device's latest name. No IP or location.</p>
     <div id="familyLogBody"><p class="fl-muted">Loading…</p></div>
   </div>
 </div>
@@ -1114,68 +1159,314 @@
   function isTest(r){return r.name==="Muse test"||
     (r.meta&&(r.meta.device_id==="test-device-0001"));}
 
+  /* Identity resolution: correlate rows by device_id only (no IP is
+     logged). A device's label is the LATEST non-anonymous name used on
+     it — from name-set pings, named visits and device-tagged scores —
+     so earlier anonymous visits group under that name, and a rename on
+     a shared device relabels the whole device. Anonymous only when a
+     device has never been named. */
+  function cleanName(n){return String(n==null?"":n).trim();}
+  function isAnonymousName(n){var c=cleanName(n);
+    return !c||c.toLowerCase()==="anonymous";}
+  function displayOriginal(n){return isAnonymousName(n)?"anonymous":cleanName(n);}
+  function deviceIdOf(r){return (r&&r.meta&&r.meta.device_id)?String(r.meta.device_id):"";}
+  function timeOf(r){var t=new Date(r&&r.played_at).getTime();
+    return isNaN(t)?null:t;}
+  function isNameSet(r){return !!(r&&r.meta&&
+    (r.meta.kind==="name-set"||r.meta.event==="name-set"));}
+  function pageOf(v){return (v.meta&&v.meta.page)||
+    String(v.board||"").replace(/^visit-/,"");}
+  function earlierISO(a,b){if(!a)return b;if(!b)return a;
+    var ta=timeOf({played_at:a}),tb=timeOf({played_at:b});
+    if(ta===null)return b;if(tb===null)return a;return ta<=tb?a:b;}
+  function laterISO(a,b){if(!a)return b;if(!b)return a;
+    var ta=timeOf({played_at:a}),tb=timeOf({played_at:b});
+    if(ta===null)return b;if(tb===null)return a;return ta>=tb?a:b;}
+
+  function resolveIdentities(visits,scores){
+    visits=visits||[];scores=scores||[];
+    var byDevice={},entries=[];
+    visits.forEach(function(r,i){
+      entries.push({row:r,kind:isNameSet(r)?"name-set":"visit",order:i});});
+    scores.forEach(function(r,i){
+      entries.push({row:r,kind:"score",order:visits.length+i});});
+    entries.sort(function(a,b){
+      var ta=timeOf(a.row),tb=timeOf(b.row);
+      if(ta===null&&tb===null)return a.order-b.order;
+      if(ta===null)return -1;
+      if(tb===null)return 1;
+      return ta===tb?a.order-b.order:ta-tb;});
+    entries.forEach(function(e){
+      var r=e.row,id=deviceIdOf(r);
+      if(!id)return;
+      var d=byDevice[id];
+      if(!d)d=byDevice[id]={device_id:id,id:id,short_id:id.slice(0,6),
+        tag:id.slice(0,6),name:"anonymous",resolvedName:"anonymous",
+        displayName:"anonymous",anonymous:true,aliases:[],previousNames:[],
+        names:[],history:[],nameHistory:[],firstSeen:null,lastSeen:null,
+        first_seen:null,last_seen:null,latestNameAt:null,visitCount:0,
+        scoreCount:0,pages:[],pageCounts:{},scoreGames:[],ua_coarse:"",
+        _events:[],_pageSeen:{},_gameSeen:{}};
+      if(r.played_at){
+        d.firstSeen=earlierISO(d.firstSeen,r.played_at);
+        d.lastSeen=laterISO(d.lastSeen,r.played_at);}
+      if(e.kind==="visit"){
+        d.visitCount++;
+        var p=pageOf(r);
+        if(p){d.pageCounts[p]=(d.pageCounts[p]||0)+1;
+          if(!d._pageSeen[p]){d._pageSeen[p]=1;d.pages.push(p);}}}
+      if(e.kind==="score"){
+        d.scoreCount++;
+        var g=r.label||r.game;
+        if(g&&!d._gameSeen[g]){d._gameSeen[g]=1;d.scoreGames.push(g);}}
+      if(r.meta&&r.meta.ua_coarse)d.ua_coarse=String(r.meta.ua_coarse);
+      if(!isAnonymousName(r.name))
+        d._events.push({name:cleanName(r.name),
+          played_at:r.played_at||null,kind:e.kind,order:e.order});
+    });
+    Object.keys(byDevice).forEach(function(id){
+      var d=byDevice[id],events=d._events;
+      if(events.length){
+        var latest=events[events.length-1];
+        d.name=d.resolvedName=d.displayName=latest.name;
+        d.anonymous=false;
+        d.latestNameAt=latest.played_at;
+        var nameIndex={},lastUse={};
+        events.forEach(function(ev){
+          var k=ev.name.toLowerCase();
+          if(!(k in nameIndex)){nameIndex[k]=d.names.length;
+            d.names.push(ev.name);}
+          else d.names[nameIndex[k]]=ev.name;
+          lastUse[k]=ev;});
+        d.previousNames=Object.keys(lastUse)
+          .filter(function(k){return k!==latest.name.toLowerCase();})
+          .sort(function(a,b){
+            var ta=timeOf(lastUse[a]),tb=timeOf(lastUse[b]);
+            if(ta===null&&tb===null)return lastUse[b].order-lastUse[a].order;
+            if(ta===null)return 1;
+            if(tb===null)return -1;
+            return ta===tb?lastUse[b].order-lastUse[a].order:tb-ta;})
+          .map(function(k){return lastUse[k].name;});
+        d.aliases=d.previousNames.slice();
+        events.forEach(function(ev){
+          var last=d.history[d.history.length-1];
+          if(!last||last.name.toLowerCase()!==ev.name.toLowerCase())
+            d.history.push({name:ev.name,played_at:ev.played_at,
+              kind:ev.kind});});
+        d.nameHistory=d.history;
+      }
+      d.first_seen=d.firstSeen;
+      d.last_seen=d.lastSeen;
+      delete d._events;delete d._pageSeen;delete d._gameSeen;
+    });
+    return byDevice;
+  }
+
+  function resolvedInfo(row,identities){
+    var original=displayOriginal(row&&row.name),id=deviceIdOf(row);
+    var ident=(id&&identities)?identities[id]:null;
+    var name=ident?ident.name:original;
+    return {name:name,original:original,device_id:id,
+      tag:id?id.slice(0,6):"",
+      differs:name.toLowerCase()!==original.toLowerCase(),
+      identity:ident||null};
+  }
+  function resolvedLabel(row,identities){
+    var i=resolvedInfo(row,identities),s=i.name;
+    if(i.tag)s+=" · device "+i.tag;
+    if(i.differs)s+=" (as "+i.original+")";
+    return s;
+  }
+
+  /* People for display: named devices group under their resolved name
+     (several devices can share one name); each anonymous device stands
+     alone, since anonymous devices can't be told apart as one person.
+     Visits with no device tag group by their raw name, flagged as
+     unconfirmable. Untagged scores never join a person. */
+  function buildPeople(visits,scores,identities){
+    var people={},order=[];
+    function personFor(key,name,anonymous){
+      if(!people[key]){
+        people[key]={key:key,name:name,anonymous:!!anonymous,devices:[],
+          deviceCount:0,visitCount:0,scoreCount:0,firstSeen:null,
+          lastSeen:null,hasUntagged:false};
+        order.push(people[key]);}
+      return people[key];
+    }
+    Object.keys(identities).forEach(function(id){
+      var d=identities[id],pageCounts={};
+      Object.keys(d.pageCounts).forEach(function(p){
+        pageCounts[p]=d.pageCounts[p];});
+      var key=d.anonymous?("anonymous-device:"+id)
+        :("name:"+d.name.toLowerCase());
+      personFor(key,d.name,d.anonymous).devices.push({
+        device_id:id,short_id:d.short_id,tag:d.tag,name:d.name,
+        anonymous:d.anonymous,previousNames:d.previousNames.slice(),
+        visitCount:d.visitCount,scoreCount:d.scoreCount,
+        pages:d.pages.slice(),pageCounts:pageCounts,
+        scoreGames:d.scoreGames.slice(),firstSeen:d.firstSeen,
+        lastSeen:d.lastSeen,ua_coarse:d.ua_coarse,untagged:false});
+    });
+    var untagged={};
+    (visits||[]).forEach(function(v){
+      if(deviceIdOf(v)||isNameSet(v))return;
+      var name=displayOriginal(v.name),k=name.toLowerCase(),u=untagged[k];
+      if(!u)u=untagged[k]={device_id:"",short_id:"",tag:"no device tag",
+        name:name,anonymous:isAnonymousName(v.name),previousNames:[],
+        visitCount:0,scoreCount:0,pages:[],pageCounts:{},scoreGames:[],
+        firstSeen:null,lastSeen:null,ua_coarse:"",untagged:true,
+        _pageSeen:{},_uaAt:null};
+      u.visitCount++;
+      var p=pageOf(v);
+      if(p){u.pageCounts[p]=(u.pageCounts[p]||0)+1;
+        if(!u._pageSeen[p]){u._pageSeen[p]=1;u.pages.push(p);}}
+      if(v.played_at){
+        u.firstSeen=earlierISO(u.firstSeen,v.played_at);
+        u.lastSeen=laterISO(u.lastSeen,v.played_at);}
+      if(v.meta&&v.meta.ua_coarse&&
+          laterISO(u._uaAt,v.played_at)===v.played_at){
+        u._uaAt=v.played_at;u.ua_coarse=String(v.meta.ua_coarse);}
+    });
+    Object.keys(untagged).forEach(function(k){
+      var u=untagged[k];
+      delete u._pageSeen;delete u._uaAt;
+      var p=personFor(u.anonymous?"anonymous-untagged":("name:"+k),
+        u.name,u.anonymous);
+      p.hasUntagged=true;
+      p.devices.push(u);
+    });
+    order.forEach(function(p){
+      p.devices.sort(function(a,b){
+        if(a.untagged!==b.untagged)return a.untagged?1:-1;
+        var la=timeOf({played_at:a.lastSeen}),
+            lb=timeOf({played_at:b.lastSeen});
+        if(la===null&&lb===null)return 0;
+        if(la===null)return 1;
+        if(lb===null)return -1;
+        return lb-la;});
+      p.devices.forEach(function(d){
+        if(!d.untagged)p.deviceCount++;
+        p.visitCount+=d.visitCount;
+        p.scoreCount+=d.scoreCount;
+        p.firstSeen=earlierISO(p.firstSeen,d.firstSeen);
+        p.lastSeen=laterISO(p.lastSeen,d.lastSeen);});
+    });
+    order.sort(function(a,b){
+      var la=timeOf({played_at:a.lastSeen}),
+          lb=timeOf({played_at:b.lastSeen});
+      if(la===null&&lb===null)return a.name<b.name?-1:1;
+      if(la===null)return 1;
+      if(lb===null)return -1;
+      return lb-la;});
+    return order;
+  }
+
   function computeFlags(visits,scores,now){
+    visits=visits||[];scores=scores||[];
     now=now||Date.now(); var flags=[];
+    var identities=resolveIdentities(visits,scores);
+    var realVisits=visits.filter(function(v){return !isNameSet(v);});
     scores.forEach(function(s){var cap=CAPS[s.game];
-      if(cap&&s.score>cap)flags.push("Huge score: "+s.name+" scored "+s.score+" on "+
-        (s.label||s.game)+" ("+when(s.played_at)+") — over the sensible cap of "+cap+".");});
-    var byNameHour={};
-    scores.forEach(function(s){var k=s.name+"|"+String(s.played_at).slice(0,13);
-      byNameHour[k]=(byNameHour[k]||0)+1;});
-    Object.keys(byNameHour).forEach(function(k){if(byNameHour[k]>20)
-      flags.push("Score burst: "+k.split("|")[0]+" posted "+byNameHour[k]+
-        " scores within one hour ("+k.split("|")[1].replace("T"," ")+":00).");});
-    var firstDevice={},firstName={};
-    visits.slice().sort(function(a,b){return a.played_at<b.played_at?-1:1;}).forEach(function(v){
-      var id=v.meta&&v.meta.device_id; if(id&&!firstDevice[id])firstDevice[id]=v.played_at;
-      if(v.name&&v.name!=="anonymous"&&!firstName[v.name])firstName[v.name]=v.played_at;});
+      if(cap&&s.score>cap)flags.push("Huge score: "+
+        resolvedLabel(s,identities)+" scored "+s.score+" on "+
+        (s.label||s.game)+" ("+when(s.played_at)+
+        ") — over the sensible cap of "+cap+".");});
+    var burst={};
+    scores.forEach(function(s){
+      var id=deviceIdOf(s);
+      var who=id?("device:"+id)
+        :("name:"+displayOriginal(s.name).toLowerCase());
+      var k=who+"|"+String(s.played_at).slice(0,13);
+      if(!burst[k])burst[k]={count:0,row:s};
+      burst[k].count++;});
+    Object.keys(burst).forEach(function(k){var b=burst[k];
+      if(b.count>20){
+        var info=resolvedInfo(b.row,identities);
+        var label=info.name+(info.tag?" · device "+info.tag:"");
+        flags.push("Score burst: "+label+" posted "+b.count+
+          " scores within one hour ("+
+          k.split("|")[1].replace("T"," ")+":00).");}});
+    var firstDevice={};
+    realVisits.slice().sort(function(a,b){
+      return a.played_at<b.played_at?-1:1;}).forEach(function(v){
+      var id=deviceIdOf(v);
+      if(id&&!firstDevice[id])firstDevice[id]=v.played_at;});
     var newPerDay={};
     Object.keys(firstDevice).forEach(function(id){var d=dayOf(firstDevice[id]);
       newPerDay[d]=(newPerDay[d]||0)+1;});
     Object.keys(newPerDay).forEach(function(d){if(newPerDay[d]>10)
       flags.push("Many new devices: "+newPerDay[d]+" first seen on "+d+".");});
     var visitsPerDay={};
-    visits.forEach(function(v){var d=dayOf(v.played_at);
+    realVisits.forEach(function(v){var d=dayOf(v.played_at);
       visitsPerDay[d]=(visitsPerDay[d]||0)+1;});
     Object.keys(visitsPerDay).forEach(function(d){if(visitsPerDay[d]>100)
       flags.push("Visit spike: "+visitsPerDay[d]+" visits on "+d+".");});
-    var nameCount={};
-    visits.concat(scores).forEach(function(r){if(r.name)
-      nameCount[r.name]=(nameCount[r.name]||0)+1;});
+    /* Resolved-name history: a device's anonymous rows count towards
+       the name it later takes, so a known device naming itself and
+       topping a board isn't flagged as a stranger. */
+    var nameCount={},firstResolved={};
+    visits.concat(scores).forEach(function(r){
+      var info=resolvedInfo(r,identities);
+      if(info.name==="anonymous")return;
+      var k=info.name.toLowerCase();
+      nameCount[k]=(nameCount[k]||0)+1;
+      if(r.played_at)
+        firstResolved[k]=earlierISO(firstResolved[k],r.played_at);});
     var topByGame={};
     scores.forEach(function(s){if(!topByGame[s.game]||s.score>topByGame[s.game].score)
       topByGame[s.game]=s;});
     Object.keys(topByGame).forEach(function(g){var s=topByGame[g];
-      var seen=firstName[s.name];
-      if(nameCount[s.name]<=1&&(!seen||now-new Date(seen).getTime()<7*864e5)&&
+      var info=resolvedInfo(s,identities),k=info.name.toLowerCase();
+      var seen=firstResolved[k];
+      if((nameCount[k]||0)<=1&&
+         (!seen||now-new Date(seen).getTime()<7*864e5)&&
          now-new Date(s.played_at).getTime()<7*864e5)
-        flags.push("New name at the top: "+s.name+" holds the top "+(s.label||g)+
-          " score ("+s.score+") and hasn't been seen before.");});
+        flags.push("New name at the top: "+resolvedLabel(s,identities)+
+          " holds the top "+(s.label||g)+" score ("+s.score+
+          ") and hasn't been seen before.");});
     return flags;
   }
 
-  function summarize(visits,now){
+  function summarize(visits,now,scores){
+    visits=visits||[];scores=scores||[];
     now=now||Date.now();
-    var devices={},today={},week={},perPage={},names={},mix={},firstDevice={},firstName={};
+    var identities=resolveIdentities(visits,scores);
+    var realVisits=visits.filter(function(v){return !isNameSet(v);});
+    var devices={},today={},week={},perPage={},names={},mix={},
+        firstDevice={},firstName={};
     var todayStr=dayOf(new Date(now).toISOString());
-    visits.forEach(function(v){
-      var id=(v.meta&&v.meta.device_id)||"unknown";
+    /* Device presence counts every correlated row (visits, name-set
+       pings, device-tagged scores) so the totals match the grouped
+       list; page/visit counts below stay real visits only. */
+    function presence(r,countUntagged){
+      var id=deviceIdOf(r);
+      if(!id&&!countUntagged)return;
+      id=id||"unknown";
       devices[id]=1;
-      if(dayOf(v.played_at)===todayStr)today[id]=1;
-      if(now-new Date(v.played_at).getTime()<7*864e5)week[id]=1;
-      var page=(v.meta&&v.meta.page)||v.board.replace(/^visit-/,"");
-      perPage[page]=(perPage[page]||0)+1;
-      if(v.name&&v.name!=="anonymous"){
-        if(!names[v.name]||v.played_at>names[v.name])names[v.name]=v.played_at;
-        if(!firstName[v.name]||v.played_at<firstName[v.name])firstName[v.name]=v.played_at;}
-      var ua=(v.meta&&v.meta.ua_coarse)||"unknown"; mix[ua]=(mix[ua]||0)+1;
-      if(!firstDevice[id]||v.played_at<firstDevice[id])firstDevice[id]=v.played_at;
+      if(dayOf(r.played_at)===todayStr)today[id]=1;
+      if(now-new Date(r.played_at).getTime()<7*864e5)week[id]=1;
+      if(id!=="unknown")
+        firstDevice[id]=earlierISO(firstDevice[id],r.played_at);
+    }
+    visits.forEach(function(r){presence(r,true);});
+    scores.forEach(function(r){presence(r,false);});
+    realVisits.forEach(function(v){
+      var page=pageOf(v);
+      if(page)perPage[page]=(perPage[page]||0)+1;
+      var info=resolvedInfo(v,identities);
+      if(info.name!=="anonymous"){
+        names[info.name]=laterISO(names[info.name],v.played_at);
+        firstName[info.name]=earlierISO(firstName[info.name],v.played_at);}
+      var ua=(v.meta&&v.meta.ua_coarse)||"unknown";mix[ua]=(mix[ua]||0)+1;
     });
-    return {devices:Object.keys(devices).length,today:Object.keys(today).length,
-      week:Object.keys(week).length,perPage:perPage,names:names,mix:mix,
-      firstDevice:firstDevice,firstName:firstName,total:visits.length};
+    return {devices:Object.keys(devices).length,
+      today:Object.keys(today).length,week:Object.keys(week).length,
+      perPage:perPage,names:names,mix:mix,firstDevice:firstDevice,
+      firstName:firstName,total:realVisits.length,
+      identities:identities,people:buildPeople(visits,scores,identities)};
   }
-  window.__jjhqFamilyLog={computeFlags:computeFlags,summarize:summarize};
+  window.__jjhqFamilyLog={computeFlags:computeFlags,summarize:summarize,
+    resolveIdentities:resolveIdentities};
 
   var body=document.getElementById("familyLogBody");
   if(!body)return;
@@ -1198,24 +1489,73 @@
     "&board="+encodeURIComponent(board)+"&limit=100";}
 
   function render(visits,scores,commits,staleNote){
-    var now=Date.now(), s=summarize(visits,now), flags=computeFlags(visits,scores,now);
+    var now=Date.now(), s=summarize(visits,now,scores),
+        flags=computeFlags(visits,scores,now), identities=s.identities;
     var h="";
     h+="<h3>👀 Who's coming in</h3>";
-    if(!visits.length)h+='<p class="fl-muted">No visits counted yet — they start from today.</p>';
+    if(!s.total)h+='<p class="fl-muted">No visits counted yet — they start from today.</p>';
     h+='<div class="fl-stats"><div class="fl-stat"><b>'+s.devices+'</b><span>devices total</span></div>'+
        '<div class="fl-stat"><b>'+s.today+'</b><span>devices today</span></div>'+
        '<div class="fl-stat"><b>'+s.week+'</b><span>devices last 7 days</span></div></div>';
     PAGES.forEach(function(p){if(s.perPage[p])
       h+='<div class="fl-row"><span>'+esc(PAGE_LABEL[p]||p)+'</span><span class="r">'+
         s.perPage[p]+(s.perPage[p]===1?" visit":" visits")+"</span></div>";});
-    var nameList=Object.keys(s.names).sort(function(a,b){return s.names[b]<s.names[a]?-1:1;});
-    if(nameList.length){h+="<h3>🏷️ Player names seen</h3>";
-      nameList.forEach(function(n){
-        var isNew=now-new Date(s.firstName[n]).getTime()<7*864e5;
-        h+='<div class="fl-row"><span>'+esc(n)+(isNew?' <span class="fl-new">new</span>':"")+
-          '</span><span class="r">last '+esc(when(s.names[n]))+"</span></div>";});}
+    /* Grouped by device under each device's latest name; the same name
+       on several devices groups under one person heading. */
+    s.people.forEach(function(p){
+      var isNew=p.firstSeen&&
+        now-new Date(p.firstSeen).getTime()<7*864e5;
+      var grouped=p.devices.length>1;
+      h+='<div class="fl-person">';
+      if(grouped){
+        h+='<div class="fl-person-head"><b>'+
+          esc(p.anonymous?"Anonymous":p.name)+"</b>"+
+          (isNew?' <span class="fl-new">new</span>':"")+
+          '<span class="fl-muted">'+
+          (p.deviceCount?p.deviceCount+
+            (p.deviceCount===1?" device":" devices"):"no device tag")+
+          " · "+p.visitCount+(p.visitCount===1?" visit":" visits")+
+          (p.scoreCount?" · "+p.scoreCount+
+            (p.scoreCount===1?" score":" scores"):"")+
+          (p.lastSeen?" · last "+esc(when(p.lastSeen)):"")+
+          "</span></div>";
+        if(p.deviceCount>1)
+          h+='<p class="fl-muted fl-note">Same name on '+p.deviceCount+
+            " devices — could be one person on several devices, or "+
+            "different people using the same name.</p>";
+        if(p.hasUntagged&&p.deviceCount>0)
+          h+='<p class="fl-muted fl-note">Plus visits with no device '+
+            "tag under this name — those can't be confirmed as the "+
+            "same device.</p>";
+      }
+      p.devices.forEach(function(d){
+        var pageText=d.pages.map(function(pg){
+          return (PAGE_LABEL[pg]||pg)+
+            (d.pageCounts[pg]>1?" ×"+d.pageCounts[pg]:"");}).join(", ");
+        h+='<div class="fl-device"><div class="fl-device-head"><b>'+
+          esc(d.anonymous?"Anonymous":d.name)+"</b>"+
+          (!grouped&&isNew?' <span class="fl-new">new</span>':"")+
+          ' <span class="fl-tag">'+
+          esc(d.untagged?"no device tag":"device "+d.tag)+"</span>"+
+          (d.previousNames.length?
+            ' <span class="fl-muted">previously: '+
+            esc(d.previousNames.join(", "))+"</span>":"")+
+          "</div>"+
+          '<div class="fl-device-meta">'+
+          d.visitCount+(d.visitCount===1?" visit":" visits")+
+          (pageText?" · "+esc(pageText):" · no visits counted")+
+          (d.scoreGames.length?
+            " · scored on "+esc(d.scoreGames.join(", ")):"")+
+          (d.ua_coarse?" · "+esc(d.ua_coarse):"")+
+          (d.firstSeen?" · first "+esc(when(d.firstSeen)):"")+
+          (d.lastSeen?" · last "+esc(when(d.lastSeen)):"")+
+          "</div></div>";
+      });
+      h+="</div>";
+    });
     var newDevices=Object.keys(s.firstDevice).filter(function(id){
-      return now-new Date(s.firstDevice[id]).getTime()<7*864e5;});
+      return id!=="unknown"&&
+        now-new Date(s.firstDevice[id]).getTime()<7*864e5;});
     if(newDevices.length)h+='<p class="fl-muted">'+newDevices.length+
       " new device"+(newDevices.length===1?"":"s")+" first seen in the last 7 days.</p>";
     var mixList=Object.keys(s.mix).sort(function(a,b){return s.mix[b]-s.mix[a];});
@@ -1225,9 +1565,13 @@
 
     h+="<h3>🕒 Recent activity</h3>";
     var activity=visits.map(function(v){return {t:v.played_at,
-        text:"👀 "+(v.name||"anonymous")+" visited "+(PAGE_LABEL[(v.meta&&v.meta.page)]||"a page")};})
+        text:isNameSet(v)
+          ?"✏️ "+resolvedLabel(v,identities)+" set their name"
+          :"👀 "+resolvedLabel(v,identities)+" visited "+
+            (PAGE_LABEL[pageOf(v)]||pageOf(v)||"a page")};})
       .concat(scores.map(function(sc){return {t:sc.played_at,
-        text:"🏆 "+sc.name+" scored "+sc.score+" on "+(sc.label||sc.game)};}))
+        text:"🏆 "+resolvedLabel(sc,identities)+" scored "+sc.score+
+          " on "+(sc.label||sc.game)};}))
       .sort(function(a,b){return a.t<b.t?1:-1;}).slice(0,40);
     if(!activity.length)h+='<p class="fl-muted">Nothing yet.</p>';
     activity.forEach(function(a){h+='<div class="fl-row"><span>'+esc(a.text)+
@@ -1243,10 +1587,11 @@
     if(!flags.length)h+='<div class="fl-ok">All quiet ✓</div>';
     flags.forEach(function(f){h+='<div class="fl-flag">⚠️ '+esc(f)+"</div>";});
     h+='<p class="fl-muted">This spots odd patterns after the fact — it doesn\'t block anyone. '+
-       "Names and device counts only; no location or tracking.</p>";
+       "Grouped by device under its latest name; no IP, location or tracking.</p>";
     body.innerHTML=h;
     updated.textContent="Last updated "+when(new Date(now).toISOString())+
-      (staleNote?" · "+staleNote:"")+" · names and device counts only";
+      (staleNote?" · "+staleNote:"")+
+      " · grouped by device under its latest name · no IP or location";
   }
 
   var loading=false;
@@ -1281,7 +1626,7 @@
           "offline — showing last saved copy");return;}
         body.innerHTML='<p class="fl-muted">Couldn\'t load the log — you may be offline. '+
           "Tap Refresh to try again.</p>";
-        updated.textContent="Names and device counts only.";
+        updated.textContent="Grouped by device, under each device's latest name. No IP or location.";
         return;
       }
       var visits=[].concat.apply([],visitChunks.map(function(c){return c||[];}))
@@ -1297,11 +1642,14 @@
 })();
 </script>
 <script>
-/* JJHQ visit ping: one anonymous count per device + page + local day.
+/* JJHQ visit ping: one count per device + page + local day, under
+   the player name if set (anonymous until then).
    Stored via the existing leaderboard endpoint under the unused
    progressive-drawing-game slug, board "visit-<page>", score 0, so no
    leaderboard ever shows it (the endpoint rejects unknown game slugs).
-   Names/device counts only: no IP, location, full UA or fingerprint. */
+   Name + random device number only: no IP, location, full UA or
+   fingerprint. The family log groups a device's visits under the
+   latest name used on it. */
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;

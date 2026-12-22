@@ -462,11 +462,54 @@ function getSharedName(){
   try{var parsed=JSON.parse(v);if(typeof parsed==="string")v=parsed}catch(e){}
   return String(v).trim()}catch(e){return ""}
 }
+/* Device identity for the logger: a stable per-device id (shared across
+   JJHQ games via jjhq_device_id) so a name can be correlated to this
+   device — and, on a shared device, the latest name wins. No IP lookup. */
+function getDeviceId(){
+ try{
+  var id=localStorage.getItem("jjhq_device_id");
+  if(!id){
+   id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+    "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+   localStorage.setItem("jjhq_device_id",id);
+  }
+  return id;
+ }catch(e){return ""}
+}
+function uaCoarse(){
+ var ua=navigator.userAgent||"";
+ var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+  /Android/.test(ua)?"Android":"desktop";
+ var browser=/Firefox\//.test(ua)?"Firefox":
+  /Edg\/|Chrome\//.test(ua)?"Chrome":
+  /Safari\//.test(ua)?"Safari":"other";
+ return device+" "+browser;
+}
+/* Identity ping on an actual name set/change, via the same endpoint/board
+   as the visit ping, so the logger can name this device's anonymous
+   visits — and follow the latest name if it changes again. */
+function pingNameSet(name){
+ try{
+  if(location.hostname!=="jameshgj.github.io")return;
+  var id=getDeviceId();
+  if(!id)return;
+  fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{
+   method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+   body:JSON.stringify({game:"progressive-drawing-game",board:"visit-christmas",
+    name:name,score:0,run_id:id+"-name-"+Date.now().toString(36),
+    played_at:new Date().toISOString(),
+    meta:{device_id:id,page:"christmas",ua_coarse:uaCoarse(),
+     kind:"name-set",event:"name-set"}})
+  }).catch(function(){});
+ }catch(e){}
+}
 function setSharedName(name){
  name=String(name||"").trim();
  if(!name||name.toLowerCase()==="player")return;
+ var prev=getSharedName();
  try{localStorage.setItem("jjhq_player_name",name)}catch(e){}
  lsSet("clo-name",name);
+ if(prev!==name&&getSharedName()===name)pingNameSet(name);
 }
 (function seedSharedName(){
  if(getSharedName())return;
@@ -966,7 +1009,9 @@ function queueScore(entry){
  var q=outbox();
  if(q.some(function(i){return i.run_id===entry.run_id}))return;
  q.push({game:GAME_ID,board:entry.board,name:entry.name,score:entry.score,
-  run_id:entry.run_id,played_at:entry.played_at,meta:entry.meta,
+  run_id:entry.run_id,played_at:entry.played_at,
+  meta:Object.assign({},entry.meta||{},
+   {device_id:(entry.meta&&entry.meta.device_id)||getDeviceId()}),
   queued_at:new Date().toISOString(),attempts:0,next_retry_at:0});
  saveOutbox(q);
 }
@@ -992,7 +1037,11 @@ function markSynced(runId){
 }
 function postScore(item){
  var body={game:item.game,board:item.board,name:item.name,score:item.score,
-  run_id:item.run_id,played_at:item.played_at,meta:item.meta||{}};
+  run_id:item.run_id,played_at:item.played_at,
+  /* merge device_id in (covers scores queued before this existed),
+     preserving hits/bonus/etc already in meta */
+  meta:Object.assign({},item.meta||{},
+   {device_id:(item.meta&&item.meta.device_id)||getDeviceId()})};
  var ctrl=("AbortController" in window)?new AbortController():null;
  var timer=ctrl?setTimeout(function(){ctrl.abort()},8000):null;
  return fetch(LB_ENDPOINT,{method:"POST",
@@ -1145,7 +1194,7 @@ $("saveBtn").addEventListener("click",function(){
   seconds:cfg.seconds,date:new Date().toISOString(),
   run_id:newRunId(),board:boardKey(cfg.seconds,cfg.difficulty),
   played_at:new Date().toISOString(),
-  meta:{hits:hits,bonus:bonus,
+  meta:{hits:hits,bonus:bonus,device_id:getDeviceId(),
    accuracy:taps?Math.round(hits/taps*100):100,
    reaction_ms:reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):null},
   synced:false};
