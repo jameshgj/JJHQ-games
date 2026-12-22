@@ -1,4 +1,4 @@
-const CACHE='jjhq-games-v2026-12-22-8';
+const CACHE='jjhq-games-v2026-12-22-9';
 const CORE=['./','index.html','humbird/','christmas/','minecraft/','rawr/','real-dream/','og.svg','icon.svg','manifest.webmanifest','404.html'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -10,4 +10,4 @@ self.addEventListener('fetch',e=>{
     return hit||net;
   }));
 });
-self.addEventListener('message',e=>{if(e.data==='SKIP_WAITING')self.skipWaiting()});
+self.addEventListener('message',e=>{const t=e.data&&(e.data.type||e.data);if(t==='SKIP_WAITING')self.skipWaiting()});
