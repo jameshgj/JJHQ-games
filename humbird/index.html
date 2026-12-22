@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#232a6e" />
-    <meta name="description" content="HumBird Arena — make a sound — louder to climb, quieter to sink. Fly the bird with your voice!" />
+    <meta name="description" content="HumBird Arena — fly by voice (louder climbs, quieter sinks) or tap to flap. Two modes, separate leaderboards!" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="HumBird Arena" />
-    <meta property="og:description" content="Make a sound — louder to climb, quieter to sink — fly the bird with your voice!" />
+    <meta property="og:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Separate leaderboards!" />
     <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/humbird/" />
     <meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HumBird Arena" />
-    <meta name="twitter:description" content="Make a sound — louder to climb, quieter to sink — fly the bird with your voice!" />
+    <meta name="twitter:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Separate leaderboards!" />
     <meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
     <link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
     <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
@@ -689,6 +689,7 @@
     .jjhq-home-inline { background: rgba(120,180,255,.12); border-color: rgba(238,244,255,.24); }
   }
   @media (max-width: 420px) {
+    .profile-chip { font-size: 13px; padding: 8px 11px; }
     .wizard-brand { font-size: 17px; }
     .wizard-brand .humberd-mark { width: 26px; height: 26px; }
   }
@@ -718,6 +719,33 @@
     box-shadow: 0 8px 24px rgba(10,32,52,.45);
   }
 
+  /* ---------- Voice / Tap mode picker ---------- */
+  .mode-picker { display: flex; gap: 9px; margin: 0 0 14px; }
+  .mode-picker button {
+    flex: 1; font: inherit; cursor: pointer; color: inherit;
+    min-height: 58px; padding: 9px 8px; border-radius: 18px;
+    border: 2.5px solid rgba(23,48,66,.22); background: transparent;
+    font-weight: 900; font-size: 18px; line-height: 1.15;
+  }
+  .mode-picker button small { display: block; font-size: 12.5px; font-weight: 700; opacity: .75; margin-top: 2px; }
+  @media (prefers-color-scheme: dark) { .mode-picker button { border-color: rgba(238,244,255,.3); } }
+  .mode-picker button[aria-pressed="true"] {
+    background: #ffb703; border-color: #ffb703; color: #3a2a00;
+    box-shadow: 0 4px 0 #d99a00;
+  }
+  .mode-picker button[aria-pressed="true"] small { opacity: .85; }
+  .step3-mode { margin-bottom: 12px; }
+  .step3-mode button { min-height: 52px; font-size: 17px; }
+  body.tap-mode .voice-only { display: none !important; }
+  body.tap-mode #mute-btn { right: 14px; }
+  .tap-step-card { text-align: left; margin-bottom: 14px; }
+  .tap-step-card .how { margin: 0; }
+  @media (max-height: 740px) {
+    .mode-picker { margin-bottom: 10px; }
+    .mode-picker button { min-height: 50px; font-size: 16px; }
+    .step3-mode button { min-height: 46px; }
+    .step3-mode button small { display: none; }
+  }
     </style>
   </head>
   <body>
@@ -801,12 +829,23 @@
         <span class="wizard-step-label" id="wizard-step-label">Step 1 of 3</span>
       </div>
 
-      <!-- Step 1: calibrate ONLY -->
+      <!-- Step 1: choose Voice (calibrate) or Tap (no mic, no calibration) -->
       <section class="wizard-step" id="wizard-step-1" aria-labelledby="step1-title">
-        <div class="step-icon" aria-hidden="true">🔊</div>
+        <div class="step-icon" id="step1-icon" aria-hidden="true">🔊</div>
         <h1 class="step-title" id="step1-title" tabindex="-1">Set your hover volume</h1>
-        <p class="step-lede">Make a comfy, steady sound for <b>2 seconds</b> — any sound at all. That volume keeps the bird level.</p>
-        <div class="volume-scale" aria-hidden="true">
+        <div class="mode-picker" role="group" aria-label="How do you want to fly?">
+          <button type="button" data-mode="voice" aria-pressed="true">🎤 Voice<small>louder climbs · quieter sinks</small></button>
+          <button type="button" data-mode="tap" aria-pressed="false">👆 Tap<small>tap to flap · faster &amp; tighter</small></button>
+        </div>
+        <p class="step-lede" id="step1-lede">Make a comfy, steady sound for <b>2 seconds</b> — any sound at all. That volume keeps the bird level.</p>
+        <div class="tap-step-card" id="tap-step-card" hidden>
+          <div class="how">
+            <div><span class="ic">👆</span><span><b>Tap anywhere</b> (or click, or press Space) to flap — gravity does the rest</span></div>
+            <div><span class="ic">💨</span><span>Tap mode is <b>faster with narrower gaps</b> than Voice, and counted on its <b>own leaderboard</b></span></div>
+            <div><span class="ic">⭕</span><span>Golden rings, combos, “Close!”, wind and drifting gaps all still count</span></div>
+          </div>
+        </div>
+        <div class="volume-scale" id="volume-scale" aria-hidden="true">
           <div class="volume-scale-bar"></div>
           <div class="volume-scale-labels"><span>🔈 quieter sinks</span><span class="hover-label">hover volume</span><span>louder climbs 🔊</span></div>
         </div>
@@ -847,9 +886,9 @@
         </div>
         <div class="step-diff-label" id="step-diff-label">Difficulty</div>
         <div class="ranges difficulty-group step-diff" role="group" aria-labelledby="step-diff-label">
-          <button type="button" data-diff="kid" aria-pressed="false"><span>🧒 Kid</span><small>gentler gaps, slower</small></button>
-          <button type="button" data-diff="easy" aria-pressed="true"><span>😌 Easy</span><small>relaxed pace</small></button>
-          <button type="button" data-diff="normal" aria-pressed="false"><span>Normal</span><small>faster, tighter gaps</small></button>
+          <button type="button" data-diff="kid" aria-pressed="false"><span>🧒 Kid</span><small data-diff-desc="kid">gentler gaps, slower</small></button>
+          <button type="button" data-diff="easy" aria-pressed="true"><span>😌 Easy</span><small data-diff-desc="easy">relaxed pace</small></button>
+          <button type="button" data-diff="normal" aria-pressed="false"><span>Normal</span><small data-diff-desc="normal">faster, tighter gaps</small></button>
         </div>
         <div class="mic-error-slot" data-error-slot="2"></div>
         <div class="step-nav">
@@ -861,7 +900,11 @@
       <!-- Step 3 / returning landing: Play -->
       <section class="wizard-step" id="wizard-step-3" aria-labelledby="start-title" hidden>
         <h1 id="start-title" tabindex="-1"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span class="humberd-word">HumBird</span> Arena</h1>
-        <p class="splash-line">Make a sound — louder to climb, quieter to sink.</p>
+        <p class="splash-line" id="splash-line">Make a sound — louder to climb, quieter to sink.</p>
+        <div class="mode-picker step3-mode" role="group" aria-label="How do you want to fly?">
+          <button type="button" data-mode="voice" aria-pressed="true">🎤 Voice<small>its own leaderboard</small></button>
+          <button type="button" data-mode="tap" aria-pressed="false">👆 Tap<small>faster · own leaderboard</small></button>
+        </div>
         <div class="summary" aria-label="Your setup">
           <button type="button" class="summary-row" id="summary-recal" aria-label="Recalibrate your hover volume">
             <span>🔊 Hover volume</span><span class="summary-value" id="summary-hover">Not set yet</span><span class="summary-action">Recalibrate</span>
@@ -876,7 +919,7 @@
         <div class="mic-error-slot" data-error-slot="3"></div>
         <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>🎤 Play</button>
         <p class="play-hint" id="play-note">Set your hover volume first — then Play unlocks.</p>
-        <p class="play-tiny">Hover volume stays level · quiet drifts down gently. Scores post to the family leaderboard.</p>
+        <p class="play-tiny" id="play-tiny">Hover volume stays level · quiet drifts down gently. Scores post to the family leaderboard.</p>
         <div class="teaser-row">
           <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Be the first score! ›</button>
           <button type="button" class="share-btn" id="share-game" aria-label="Share this game">↗ Share</button>
@@ -921,9 +964,9 @@
         <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
         <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
       </div>
-      <p class="hover-line" id="hover-line" hidden></p>
+      <p class="hover-line voice-only" id="hover-line" hidden></p>
       <p class="profile-best" id="profile-best">🏅 Player 1’s best score: <b>0</b></p>
-      <button class="btn btn-ghost" id="start-recal" type="button">🔊 Recalibrate my hover volume</button>
+      <button class="btn btn-ghost voice-only" id="start-recal" type="button">🔊 Recalibrate my hover volume</button>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
     </div>
   </div>
@@ -947,8 +990,8 @@
         <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
         <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
       </div>
-      <div class="range-label">MIC SENSITIVITY</div>
-      <div class="ranges sensitivity">
+      <div class="range-label voice-only">MIC SENSITIVITY (VOICE MODE)</div>
+      <div class="ranges sensitivity voice-only">
         <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
         <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
       </div>
@@ -956,15 +999,16 @@
       <div class="ranges">
         <button type="button" class="mute-toggle" aria-pressed="false">🔊 Sound on</button>
       </div>
-      <button class="btn btn-ghost" id="settings-warmup" type="button">🌊 Warm-up mode</button>
-      <p class="sheet-note">No pipes — just follow the wavy line with your volume for 45 seconds.</p>
+      <button class="btn btn-ghost voice-only" id="settings-warmup" type="button">🌊 Warm-up mode</button>
+      <p class="sheet-note voice-only">No pipes — just follow the wavy line with your volume for 45 seconds.</p>
       <div class="range-label">HOW TO PLAY</div>
       <div class="how">
-        <div><span class="ic">🔊</span><span>Make a sound — <b>louder</b> climbs · <b>quieter</b> sinks</span></div>
-        <div><span class="ic">🔉</span><span>Your <b>hover volume</b> stays level · quiet drifts down gently</span></div>
-        <div><span class="ic">⭕</span><span>Fly through <b>golden rings</b>, skim pipes for “Close!”, hit the <b>volume-gate</b> loudness</span></div>
+        <div><span class="ic">🎤</span><span><b>Voice mode:</b> make a sound — <b>louder</b> climbs · <b>quieter</b> sinks. Your <b>hover volume</b> stays level; quiet drifts down gently</span></div>
+        <div><span class="ic">👆</span><span><b>Tap mode:</b> tap anywhere, click, or press <b>Space</b> to flap. No microphone — but faster, with narrower gaps</span></div>
+        <div><span class="ic">⭕</span><span>Both modes: fly through <b>golden rings</b>, skim pipes for “Close!”, ride out wind gusts and drifting gaps. Voice mode adds <b>volume gates</b></span></div>
+        <div><span class="ic">🏆</span><span>Voice and Tap are <b>counted separately</b> — each mode and difficulty has its own leaderboard and best score</span></div>
       </div>
-      <p class="fineprint">Profiles and calibration stay on this device. Scores (name + score only) post to the shared family leaderboard; offline, they queue here and sync later. Your microphone is processed on-device only — your voice is never recorded or sent.</p>
+      <p class="fineprint">Profiles and calibration stay on this device. Scores post to the shared family leaderboard with your name, score, mode and an anonymous device ID (so the family log can tell devices apart); setting your name sends the same device ID with the new name. Offline, scores queue here and sync later. Your microphone is processed on-device only — your voice is never recorded or sent.</p>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
     </div>
   </div>
@@ -979,6 +1023,10 @@
         <button type="button" class="close-btn" data-close-panel aria-label="Close leaderboard">✕</button>
       </div>
       <p class="board-sub">Shared family leaderboard</p>
+      <div class="ranges" role="group" aria-label="Leaderboard mode">
+        <button type="button" data-board-mode="voice" aria-pressed="true">🎤 Voice</button>
+        <button type="button" data-board-mode="tap" aria-pressed="false">👆 Tap</button>
+      </div>
       <div class="ranges" role="group" aria-label="Leaderboard difficulty">
         <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
         <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
@@ -1016,6 +1064,10 @@
     <div class="panel board" aria-label="Shared family leaderboard">
       <h2>🏆 Leaderboard</h2>
       <p class="board-sub">Shared family leaderboard</p>
+      <div class="ranges" role="group" aria-label="Leaderboard mode">
+        <button type="button" data-board-mode="voice" aria-pressed="true">🎤 Voice</button>
+        <button type="button" data-board-mode="tap" aria-pressed="false">👆 Tap</button>
+      </div>
       <div class="ranges" role="group" aria-label="Leaderboard difficulty">
         <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
         <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
@@ -1088,7 +1140,8 @@
    backoff) until the sheet confirms — so offline scores sync later.
    Profiles, calibration and settings stay on this device. The
    microphone is processed on-device only (loudness only); your voice
-   is never recorded or sent — only name + score post to the board.
+   is never recorded or sent — name, score, mode and an anonymous
+   device ID post to the board.
    ===================================================================== */
 'use strict';
 
@@ -1096,6 +1149,29 @@
 // __LB_START__
 var LB_KEY = 'voiceFlappyArena.localLeaderboard.v1';
 var DIFF_PLAIN = { kid: 'Kid', easy: 'Easy', normal: 'Normal' };
+var MODE_PLAIN = { voice: '🎤 Voice', tap: '👆 Tap' };
+/* Leaderboard boards: Voice keeps the original board names
+   (kid/easy/normal, untouched); Tap gets its own tap-* boards so the
+   two modes are always counted separately. */
+function boardKeyFor(mode, diff) { return mode === 'tap' ? 'tap-' + diff : diff; }
+function boardLabel(mode, diff) {
+  return MODE_PLAIN[mode === 'tap' ? 'tap' : 'voice'] + ' · ' + DIFF_PLAIN[diff];
+}
+/* Anonymous per-device id shared by the JJHQ games (same key the
+   visit ping uses), so a leaderboard name can be correlated to a
+   device in the family log. No IP, location or fingerprint. */
+function jjhqDeviceId() {
+  try {
+    var id = window.localStorage.getItem('jjhq_device_id');
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+        : 'dev-' + Date.now().toString(36) + '-' +
+          Math.random().toString(36).slice(2, 10);
+      window.localStorage.setItem('jjhq_device_id', id);
+    }
+    return id;
+  } catch (e) { return ''; }
+}
 var NAME_PATTERN = /^[\p{L}\p{N}][\p{L}\p{N} _.'-]*$/u;
 var BLOCKED_WORDS = [
   'fuck', 'shit', 'bitch', 'bastard', 'dick', 'pussy', 'cock', 'cunt',
@@ -1132,6 +1208,7 @@ function runProblem(a) {
   if (a.rings > a.pipes + 1) return bad;
   if (a.gatesSeen > a.pipes + 1 || a.gatesHit > a.gatesSeen) return bad;
   if (a.maxCombo > a.pipes) return bad;
+  if (a.mode === 'tap' && (a.gatesSeen > 0 || a.gatesHit > 0)) return bad;
   var bonusMin = 2 * a.rings + 3 * a.gatesHit;
   var bonusMax = 10 * a.rings + 15 * a.gatesHit;
   if (a.bonusPoints < bonusMin || a.bonusPoints > bonusMax) return bad;
@@ -1205,7 +1282,10 @@ function submitLocalRun(run) {
     id: nextId,
     runId: run.runId || ('run-' + Date.now().toString(36)),
     name: String(run.name).trim().slice(0, 16),
-    difficulty: run.difficulty,
+    /* Local entries key on the board name, so Tap scores never mix
+       into the Voice boards (voice entries keep kid/easy/normal). */
+    difficulty: boardKeyFor(run.mode, run.difficulty),
+    mode: run.mode === 'tap' ? 'tap' : 'voice',
     score: run.score, pipes: run.pipes, rings: run.rings,
     nearMisses: run.nearMisses, gatesHit: run.gatesHit, gatesSeen: run.gatesSeen,
     maxCombo: run.maxCombo, bonusPoints: run.bonusPoints,
@@ -1460,10 +1540,12 @@ var slot = 'Player 1';
 var displayName = 'Player 1';
 var showSplashName = true;
 var profileDiff = 'easy';
+var profileMode = 'voice';
 var bestScore = 0;
 var calibrated = false;
 var hoverLabel = null;
 var boardDiff = 'easy';
+var boardMode = 'voice';
 var boardPeriod = 'allTime';
 var highlightId = null;
 var highlightRunId = null;
@@ -1479,26 +1561,70 @@ var wizardInitialised = false;
 
 function renderProfileChip() {
   var chip = $('profile-chip');
-  chip.textContent = '👤 ' + displayName + ' · ' + DIFF_PLAIN[profileDiff] + ' ›';
+  chip.textContent = '👤 ' + displayName + ' · ' +
+    (profileMode === 'tap' ? '👆' : '🎤') + ' ' + DIFF_PLAIN[profileDiff] + ' ›';
   chip.setAttribute('aria-label',
-    'Open profile. Current player ' + displayName + ', ' + DIFF_PLAIN[profileDiff] + ' difficulty');
+    'Open profile. Current player ' + displayName + ', ' +
+    (profileMode === 'tap' ? 'Tap' : 'Voice') + ' mode, ' + DIFF_PLAIN[profileDiff] + ' difficulty');
   $('profile-diff-label').textContent = 'DIFFICULTY FOR ' + slot.toUpperCase();
   $('profile-best').innerHTML =
-    '🏅 ' + esc(displayName) + '’s best score: <b>' + bestScore + '</b>';
+    '🏅 ' + esc(displayName) + '’s ' + boardLabel(profileMode, profileDiff) +
+    ' best: <b>' + bestScore + '</b>';
   $('summary-name').textContent = displayName;
   $('summary-diff').textContent = DIFF_PLAIN[profileDiff];
 }
 
+/* Voice/Tap picker + every mode-dependent label on the splash.
+   Tap skips calibration entirely: no hover-volume step, no mic. */
+function renderModeUI() {
+  var tap = profileMode === 'tap';
+  document.body.classList.toggle('tap-mode', tap);
+  document.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.mode === profileMode ? 'true' : 'false');
+  });
+  $('step1-icon').textContent = tap ? '👆' : '🔊';
+  $('step1-title').textContent = tap ? 'Tap to fly' : 'Set your hover volume';
+  $('step1-lede').innerHTML = tap
+    ? 'The classic way — <b>tap to flap</b>, no microphone needed. It’s faster and tighter than Voice, and counted separately.'
+    : 'Make a comfy, steady sound for <b>2 seconds</b> — any sound at all. That volume keeps the bird level.';
+  $('tap-step-card').hidden = !tap;
+  $('volume-scale').hidden = tap;
+  $('cal-card').hidden = tap;
+  $('splash-line').textContent = tap
+    ? 'Tap anywhere to flap — faster, narrower gaps, its own leaderboard.'
+    : 'Make a sound — louder to climb, quieter to sink.';
+  $('summary-recal').hidden = tap;
+  $('play-tiny').textContent = tap
+    ? 'Tap, click or Space to flap. Tap scores post to the Tap leaderboard — Voice scores stay separate.'
+    : 'Hover volume stays level · quiet drifts down gently. Scores post to the family leaderboard.';
+  var desc = tap
+    ? { kid: 'tap · gentler, still brisk', easy: 'tap · faster, narrower', normal: 'tap · fastest, tightest' }
+    : { kid: 'gentler gaps, slower', easy: 'relaxed pace', normal: 'faster, tighter gaps' };
+  document.querySelectorAll('[data-diff-desc]').forEach(function (el) {
+    el.textContent = desc[el.dataset.diffDesc] || '';
+  });
+  if (tap) {
+    var banner = $('inapp-banner');
+    if (banner && !banner.hidden) {
+      banner.hidden = true;
+      document.body.classList.remove('inapp-banner');
+      document.documentElement.style.setProperty('--inapp-h', '0px');
+    }
+  }
+  $('cal-continue-hint').textContent = tap
+    ? 'No microphone needed in Tap mode.'
+    : 'Set your hover volume first — then Continue unlocks. Your voice stays on this device.';
+}
 function renderCalCard() {
   $('cal-card').classList.toggle('done', calibrated);
   $('cal-card-uncal').hidden = calibrated;
   $('cal-card-done').hidden = !calibrated;
   if (calibrated) $('hover-label').textContent = hoverLabel || 'Set';
   $('summary-hover').textContent = calibrated ? 'Set ✓' : 'Not set yet';
-  $('wizard-continue').disabled = !calibrated;
-  $('cal-continue-hint').hidden = calibrated;
+  $('wizard-continue').disabled = profileMode !== 'tap' && !calibrated;
+  $('cal-continue-hint').hidden = profileMode !== 'tap' && calibrated;
   var note = $('play-note');
-  note.hidden = calibrated;
+  note.hidden = profileMode === 'tap' || calibrated;
   if (!calibrated) {
     note.textContent = 'Set your hover volume first — then Play unlocks.';
   }
@@ -1526,7 +1652,7 @@ function renderWizard() {
     var n = Number(dot.dataset.wizardDot);
     dot.classList.toggle('active', n === wizardStep);
     dot.classList.toggle('done', n < wizardStep);
-    dot.disabled = !calibrated && n > 1;
+    dot.disabled = profileMode !== 'tap' && !calibrated && n > 1;
     if (n === wizardStep) dot.setAttribute('aria-current', 'step');
     else dot.removeAttribute('aria-current');
   });
@@ -1592,27 +1718,31 @@ function boardRowsHtml(entries) {
 }
 
 function renderBoards() {
+  document.querySelectorAll('[data-board-mode]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.boardMode === boardMode ? 'true' : 'false');
+  });
   document.querySelectorAll('[data-board-diff]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.boardDiff === boardDiff ? 'true' : 'false');
   });
   document.querySelectorAll('[data-board-period]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.boardPeriod === boardPeriod ? 'true' : 'false');
   });
-  var boardEntries = mergedEntries(boardDiff, boardPeriod);
+  var boardEntries = mergedEntries(boardKeyFor(boardMode, boardDiff), boardPeriod);
   var rows = boardRowsHtml(boardEntries.slice(0, 10));
   document.querySelectorAll('.board-sub').forEach(function (el) {
-    el.textContent = serverOnline === false
-      ? (boardEntries.length
-          ? 'Offline — showing saved scores · new scores sync later'
-          : 'Offline — scores will sync later')
-      : 'Shared family leaderboard';
+    el.textContent = boardLabel(boardMode, boardDiff) + ' — ' +
+      (serverOnline === false
+        ? (boardEntries.length
+            ? 'offline, showing saved scores · new scores sync later'
+            : 'offline — scores will sync later')
+        : 'shared family leaderboard');
   });
   document.querySelectorAll('[data-board-rows]').forEach(function (el) {
     el.innerHTML = rows;
   });
-  var champion = mergedEntries(profileDiff, 'allTime')[0] || null;
+  var champion = mergedEntries(boardKeyFor(profileMode, profileDiff), 'allTime')[0] || null;
   $('teaser').innerHTML = champion
-    ? '🏆 ' + DIFF_PLAIN[profileDiff] + ' champion: <b>' +
+    ? '🏆 ' + boardLabel(profileMode, profileDiff) + ' champion: <b>' +
       esc(champion.name) + '</b> · ' + champion.score + ' ›'
     : '🏆 Be the first score! ›';
 }
@@ -1645,17 +1775,17 @@ function renderSubmit(state) {
           : ' · syncing…')
       : '';
     el.textContent = '🏆 You’re #' + state.rank + ' on ' +
-      DIFF_PLAIN[state.difficulty] + behind + syncNote;
+      boardLabel(state.mode, state.difficulty) + behind + syncNote;
   }
 }
 
 function updateSubmitLine() {
   if (!lastSubmit) return;
-  var r = mergedRank(lastSubmit.difficulty, lastSubmit.runId, lastSubmit.score);
+  var r = mergedRank(lastSubmit.board, lastSubmit.runId, lastSubmit.score);
   var queued = loadOutbox().some(function (p) { return p.run_id === lastSubmit.runId; });
   renderSubmit({
     kind: 'done', rank: r.rank, score: lastSubmit.score,
-    difficulty: lastSubmit.difficulty, aboveName: r.aboveName,
+    mode: lastSubmit.mode, difficulty: lastSubmit.difficulty, aboveName: r.aboveName,
     aboveScore: r.aboveScore, syncState: queued ? 'queued' : 'synced'
   });
 }
@@ -1672,19 +1802,25 @@ function submitRun(run, isRetry) {
   }
   highlightId = res.entryId;
   highlightRunId = run.runId;
+  boardMode = run.mode === 'tap' ? 'tap' : 'voice';
   boardDiff = run.difficulty;
   /* Outbox first, then POST immediately; failure stays queued and
      retries until the sheet confirms (duplicate counts as synced). */
   enqueueScore({
     game: LB_GAME,
-    board: run.difficulty,
+    board: boardKeyFor(run.mode, run.difficulty),
     name: String(run.name).trim().slice(0, 16),
     score: run.score,
     run_id: run.runId,
     played_at: new Date().toISOString(),
-    meta: { profile: slot, pipes: run.pipes }
+    meta: { profile: slot, pipes: run.pipes, mode: run.mode === 'tap' ? 'tap' : 'voice',
+            device_id: jjhqDeviceId() }
   });
-  lastSubmit = { runId: run.runId, difficulty: run.difficulty, score: run.score };
+  lastSubmit = {
+    runId: run.runId, mode: run.mode === 'tap' ? 'tap' : 'voice',
+    difficulty: run.difficulty, board: boardKeyFor(run.mode, run.difficulty),
+    score: run.score
+  };
   updateSubmitLine();
   renderBoards();
   flushOutbox();
@@ -1698,9 +1834,10 @@ function openPanel(name) {
   Object.keys(panelOverlays).forEach(function (k) {
     $(panelOverlays[k]).hidden = k !== name;
   });
-  if (name === 'leaderboard') { renderBoards(); flushOutbox(); fetchBoard(boardDiff, boardPeriod); }
+  if (name === 'leaderboard') { renderBoards(); flushOutbox(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); }
 }
 function closePanels() {
+  if (gameHandle && gameHandle.flushNamePing) gameHandle.flushNamePing();
   Object.keys(panelOverlays).forEach(function (k) { $(panelOverlays[k]).hidden = true; });
   /* A name set inside Profile takes the splash field away; a profile
      still on its default name keeps it. */
@@ -1711,12 +1848,19 @@ function closePanels() {
 $('profile-chip').addEventListener('click', function () { openPanel('profile'); });
 $('open-settings').addEventListener('click', function () { openPanel('settings'); });
 $('teaser').addEventListener('click', function () {
+  boardMode = profileMode;
   boardDiff = profileDiff;
   openPanel('leaderboard');
 });
+/* Mode picker (step 1 + Play page): remembered per profile by the game. */
+document.querySelectorAll('[data-mode]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (gameHandle && gameHandle.setMode) gameHandle.setMode(b.dataset.mode);
+  });
+});
 /* Wizard navigation */
 $('wizard-continue').addEventListener('click', function () {
-  if (calibrated) showWizardStep(2, true);
+  if (profileMode === 'tap' || calibrated) showWizardStep(2, true);
 });
 $('wizard-back-2').addEventListener('click', function () { showWizardStep(1, true); });
 $('wizard-next-2').addEventListener('click', function () {
@@ -1730,7 +1874,7 @@ $('wizard-back-3').addEventListener('click', function () { showWizardStep(2, tru
 document.querySelectorAll('[data-wizard-dot]').forEach(function (dot) {
   dot.addEventListener('click', function () {
     var n = Number(dot.dataset.wizardDot);
-    if (n > 1 && !calibrated) return;
+    if (n > 1 && profileMode !== 'tap' && !calibrated) return;
     showWizardStep(n, true);
   });
 });
@@ -1755,6 +1899,13 @@ $('settings-how').addEventListener('click', function () { enterWizard(1); });
    hands the URL to the default browser; iPhone allows no such
    hand-off, so there the button honestly copies the link for Safari. */
 (function initInAppBanner() {
+  /* A remembered Tap player needs no microphone, so no banner. */
+  try {
+    var savedStore = JSON.parse(window.localStorage.getItem('voiceFlappyBird.v2') || 'null');
+    var savedProfile = savedStore && savedStore.profiles &&
+      savedStore.profiles[savedStore.active];
+    if (savedProfile && savedProfile.mode === 'tap') return;
+  } catch (e) {}
   var ua = navigator.userAgent || '';
   var inAppUA = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|\bLine\/|Twitter|Snapchat|Messenger|;\s*wv[);]|\bWebView\b/i.test(ua);
   var noMicApi = !navigator.mediaDevices ||
@@ -1921,7 +2072,7 @@ $('settings-how').addEventListener('click', function () { enterWizard(1); });
    in the app's sandboxed frame). */
 var SHARE_DATA = {
   title: 'HumBird Arena',
-  text: 'HumBird Arena — make a sound to fly! Louder climbs, quieter sinks. Beat my score 🐦',
+  text: 'HumBird Arena — fly by voice (louder climbs, quieter sinks) or tap to flap. Beat my score 🐦',
   url: 'https://jameshgj.github.io/JJHQ-games/humbird/'
 };
 var shareResetTimer = null;
@@ -1967,11 +2118,14 @@ document.addEventListener('keydown', function (e) {
 $('start-recal').addEventListener('click', closePanels);
 $('settings-warmup').addEventListener('click', closePanels);
 
+document.querySelectorAll('[data-board-mode]').forEach(function (b) {
+  b.addEventListener('click', function () { boardMode = b.dataset.boardMode; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
+});
 document.querySelectorAll('[data-board-diff]').forEach(function (b) {
-  b.addEventListener('click', function () { boardDiff = b.dataset.boardDiff; renderBoards(); fetchBoard(boardDiff, boardPeriod); });
+  b.addEventListener('click', function () { boardDiff = b.dataset.boardDiff; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
 });
 document.querySelectorAll('[data-board-period]').forEach(function (b) {
-  b.addEventListener('click', function () { boardPeriod = b.dataset.boardPeriod; renderBoards(); fetchBoard(boardDiff, boardPeriod); });
+  b.addEventListener('click', function () { boardPeriod = b.dataset.boardPeriod; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
 });
 
 /* Leaderboard name editors (splash + profile, kept in sync) */
@@ -1988,6 +2142,7 @@ function onNameInput(source) {
   }
 }
 function onNameBlur(source) {
+  if (gameHandle && gameHandle.flushNamePing) gameHandle.flushNamePing();
   var value = source.value;
   if (!value.trim() || nameProblem(value)) {
     if (gameHandle) gameHandle.setDisplayName(slot);
@@ -2026,8 +2181,8 @@ renderBoards();
 window.addEventListener('online', function () {
   retryDelay = 5000;
   flushOutbox();
-  fetchBoard(boardDiff, boardPeriod);
-  fetchBoard(profileDiff, 'allTime');
+  fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod);
+  fetchBoard(boardKeyFor(profileMode, profileDiff), 'allTime');
 });
 window.addEventListener('offline', function () {
   serverOnline = false;
@@ -2039,8 +2194,8 @@ document.addEventListener('visibilitychange', function () {
 });
 setInterval(function () { if (loadOutbox().length) flushOutbox(); }, 60000);
 flushOutbox();
-fetchBoard(profileDiff, 'allTime');
-fetchBoard(boardDiff, 'today');
+fetchBoard(boardKeyFor(profileMode, profileDiff), 'allTime');
+fetchBoard(boardKeyFor(boardMode, boardDiff), 'today');
 
 /* The HumBird Arena game itself — same tuning, mechanics and feel as
    before — with hooks for display names per profile slot, a
@@ -2091,7 +2246,7 @@ function initGame(hooks) {
   PROFILE_NAMES.forEach(function (n, idx) {
     store.profiles[n] = {
       centre: null, volume: null, best: 0, displayName: n,
-      difficulty: idx >= 2 ? 'kid' : 'easy'
+      difficulty: idx >= 2 ? 'kid' : 'easy', mode: 'voice', bests: null
     };
   });
   try {
@@ -2108,6 +2263,8 @@ function initGame(hooks) {
           if (typeof p.volume === 'number') d.volume = p.volume;
           if (typeof p.best === 'number') d.best = p.best;
           if (p.difficulty) d.difficulty = p.difficulty;
+          if (p.mode === 'tap' || p.mode === 'voice') d.mode = p.mode;
+          if (p.bests && typeof p.bests === 'object') d.bests = p.bests;
           if (typeof p.displayName === 'string' && p.displayName.trim()) {
             d.displayName = p.displayName.trim().slice(0, 16);
           }
@@ -2128,6 +2285,33 @@ function initGame(hooks) {
   function persist() {
     try { window.localStorage.setItem('voiceFlappyBird.v2', JSON.stringify(store)); } catch (e) {}
   }
+  /* Bests are kept per mode + difficulty. Migration: a profile from
+     before Tap mode has one Voice best; it lands intact on the Voice
+     difficulty that profile was playing, Tap bests start at 0. */
+  function emptyBests() {
+    return { voice: { kid: 0, easy: 0, normal: 0 },
+             tap: { kid: 0, easy: 0, normal: 0 } };
+  }
+  var DIFFS_LIKE = { kid: 1, easy: 1, normal: 1 };
+  function migrateBests(profile) {
+    var out = emptyBests();
+    var saved = profile && profile.bests;
+    if (saved && typeof saved === 'object') {
+      ['voice', 'tap'].forEach(function (m) {
+        ['kid', 'easy', 'normal'].forEach(function (d) {
+          var v = saved[m] && saved[m][d];
+          if (typeof v === 'number' && v > 0) out[m][d] = Math.floor(v);
+        });
+      });
+      return out;
+    }
+    var legacyDiff = profile && DIFFS_LIKE[profile.difficulty]
+      ? profile.difficulty : 'easy';
+    if (profile && typeof profile.best === 'number' && profile.best > 0) {
+      out.voice[legacyDiff] = Math.floor(profile.best);
+    }
+    return out;
+  }
 
   /* Shared JJHQ player name: one name across the family games on this
      device. It is the default leaderboard name here — applied only
@@ -2143,8 +2327,50 @@ function initGame(hooks) {
       return (v && !nameProblem(v)) ? v : '';
     } catch (e) { return ''; }
   }
+  /* Identity ping for the family log: when the shared player name
+     actually changes, tell the existing endpoint (same shape as the
+     visit ping) so the latest leaderboard name correlates to this
+     device. Debounced so typing a name pings once, with the final
+     name; flushed early on blur/panel close. GitHub Pages copy only.
+     Names/device counts only: no IP, location, full UA or fingerprint. */
+  var namePingTimer = null, pendingNamePing = null;
+  function fireNamePing() {
+    if (namePingTimer) { clearTimeout(namePingTimer); namePingTimer = null; }
+    var name = pendingNamePing;
+    pendingNamePing = null;
+    if (!name) return;
+    if (window.location.hostname !== 'jameshgj.github.io') return;
+    var id = jjhqDeviceId();
+    var ua = navigator.userAgent || '';
+    var device = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad'
+      : /Android/.test(ua) ? 'Android' : 'desktop';
+    var browser = /Firefox\//.test(ua) ? 'Firefox'
+      : /Edg\/|Chrome\//.test(ua) ? 'Chrome'
+      : /Safari\//.test(ua) ? 'Safari' : 'other';
+    try {
+      fetch(LB_API, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
+        body: JSON.stringify({
+          game: 'progressive-drawing-game', board: 'visit-humbird',
+          name: name, score: 0,
+          run_id: id + '-name-' + Date.now().toString(36),
+          played_at: new Date().toISOString(),
+          meta: { device_id: id, page: 'humbird',
+                  ua_coarse: device + ' ' + browser,
+                  kind: 'name-set', event: 'name-set' }
+        })
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function writeSharedName(name) {
-    try { window.localStorage.setItem(SHARED_NAME_KEY, name); } catch (e) {}
+    try {
+      var prev = window.localStorage.getItem(SHARED_NAME_KEY) || '';
+      window.localStorage.setItem(SHARED_NAME_KEY, name);
+      if (prev.trim() === name) return; // only on actual change
+      pendingNamePing = name;
+      if (namePingTimer) clearTimeout(namePingTimer);
+      namePingTimer = setTimeout(fireNamePing, 900);
+    } catch (e) {}
   }
   (function applySharedName() {
     var shared = readSharedName();
@@ -2162,7 +2388,9 @@ function initGame(hooks) {
   /* ---------------- game state ---------------- */
   var state = 'ready';   // ready | getready | playing | over | calibrating | warmup | warmdone
   var mode = 'play';     // play | warmup
-  var score = 0, best = 0;
+  var playMode = 'voice'; // voice | tap — remembered per profile
+  var bests = emptyBests();
+  var score = 0, best = 0, flaps = 0;
   var bird = { x: 120, y: 300, vy: 0, r: 15, wing: 0, rot: 0 };
   var pipes = [], pipeTimer = 0, elapsed = 0, graceUntil = 0, hintUntil = 0, getReadyUntil = 0;
   var clouds = [], hillsOffset = 0, groundOffset = 0, stars = [];
@@ -2178,8 +2406,26 @@ function initGame(hooks) {
     normal: { speed: 150, per: 2.2, cap: 205, gapFrac: 0.325, gapMin: 190, gapMax: 278,
               spacingMin: 330, spacingMax: 420, spacingFrac: 0.86, firstDelay: 1.6 }
   };
+  /* Tap mode is deliberately harder than the Voice equivalent at
+     every difficulty: ~35% faster scroll, ~18% narrower gaps, and
+     gravity/flap physics instead of gentle loudness drift. */
+  var TAP_DIFFS = {
+    kid:    { speed: 130, per: 1.6, cap: 185, gapFrac: 0.36,  gapMin: 205, gapMax: 300,
+              spacingMin: 400, spacingMax: 500, spacingFrac: 1.00, firstDelay: 2.2,
+              gravityFrac: 1.85, flapFrac: 0.58, maxFallFrac: 0.85 },
+    easy:   { speed: 155, per: 2.0, cap: 230, gapFrac: 0.31,  gapMin: 178, gapMax: 272,
+              spacingMin: 350, spacingMax: 440, spacingFrac: 0.90, firstDelay: 1.9,
+              gravityFrac: 2.05, flapFrac: 0.62, maxFallFrac: 0.92 },
+    normal: { speed: 195, per: 2.8, cap: 265, gapFrac: 0.27,  gapMin: 158, gapMax: 232,
+              spacingMin: 315, spacingMax: 405, spacingFrac: 0.82, firstDelay: 1.4,
+              gravityFrac: 2.25, flapFrac: 0.66, maxFallFrac: 1.00 }
+  };
   var difficulty = 'easy';
-  function diff() { return DIFFS[difficulty] || DIFFS.easy; }
+  function diff() {
+    var table = playMode === 'tap' ? TAP_DIFFS : DIFFS;
+    return table[difficulty] || table.easy;
+  }
+  function currentBest() { return bests[playMode][difficulty] || 0; }
 
   /* Wake Lock: keep the screen awake during active play where the
      browser supports it. Requested on play start, released when the
@@ -2335,12 +2581,12 @@ function initGame(hooks) {
        (no score, Best, Mic or duplicate mute peeking around them). */
     scoreEl.hidden = !flying;
     bestChip.hidden = !flying;
-    micBtn.hidden = !flying;
+    micBtn.hidden = !flying || playMode === 'tap';
     muteBtn.hidden = !flying;
-    recalBtn.hidden = !(micOn && state === 'playing');
+    recalBtn.hidden = !(playMode === 'voice' && micOn && state === 'playing');
     warmEndBtn.hidden = state !== 'warmup';
-    meter.classList.toggle('show', micOn && flying);
-    readout.classList.toggle('show', micOn && flying);
+    meter.classList.toggle('show', playMode === 'voice' && micOn && flying);
+    readout.classList.toggle('show', playMode === 'voice' && micOn && flying);
     if (state !== 'playing') { comboChip.classList.remove('show'); windChip.classList.remove('show'); }
     updateMuteUI();
     updateStartButton();
@@ -2361,8 +2607,13 @@ function initGame(hooks) {
     }
   }
   function updateStartButton() {
-    /* Play unlocks once the current profile has a hover volume; until
-       then the splash calibration card is the way in. */
+    /* Voice: Play unlocks once the profile has a hover volume.
+       Tap: always ready — no calibration, no microphone. */
+    if (playMode === 'tap') {
+      startMicBtn.disabled = false;
+      startMicBtn.textContent = '👆 Play';
+      return;
+    }
     startMicBtn.disabled = micBusy || !hoverSet;
     if (!micBusy) startMicBtn.textContent = '🎤 Play';
   }
@@ -2370,8 +2621,9 @@ function initGame(hooks) {
     var text = hoverSet
       ? '🔊 ' + displayName() + '’s hover volume is set — that volume keeps the bird level.'
       : '🔊 ' + displayName() + ' hasn’t set a hover volume yet — a two-second steady sound sets it.';
-    hoverLine.textContent = text; hoverLine.hidden = false;
-    overHover.textContent = hoverSet ? text : ''; overHover.hidden = !hoverSet;
+    hoverLine.textContent = text; hoverLine.hidden = playMode === 'tap';
+    overHover.textContent = hoverSet ? text : '';
+    overHover.hidden = playMode === 'tap' || !hoverSet;
     startRecalBtn.hidden = false;
     startRecalBtn.textContent = hoverSet
       ? '🔊 Recalibrate my hover volume'
@@ -2390,7 +2642,12 @@ function initGame(hooks) {
        old control scheme is left exactly as found, never wiped. */
     p.volume = hoverSet ? hoverVolume : null;
     p.difficulty = difficulty;
-    p.best = best;
+    p.mode = playMode;
+    bests[playMode][difficulty] = Math.max(bests[playMode][difficulty] || 0, best);
+    p.bests = bests;
+    /* Legacy single best mirrors the best Voice score, so an older
+       copy of the game still shows the Voice best it always did. */
+    p.best = Math.max(bests.voice.kid, bests.voice.easy, bests.voice.normal);
     store.muted = muted; store.sensitivity = sensitivity;
     persist();
   }
@@ -2403,7 +2660,9 @@ function initGame(hooks) {
     hoverSet = typeof p.volume === 'number' && p.volume >= 0.0025 && p.volume <= 0.2;
     hoverVolume = hoverSet ? clamp(p.volume, 0.003, 0.12) : 0.025;
     difficulty = DIFFS[p.difficulty] ? p.difficulty : 'easy';
-    best = p.best || 0;
+    playMode = p.mode === 'tap' ? 'tap' : 'voice';
+    bests = migrateBests(p);
+    best = currentBest();
     bestChip.innerHTML = 'Best&nbsp;' + best;
     resetVolumeState();
     document.querySelectorAll('#profiles button').forEach(function (b) {
@@ -2418,12 +2677,29 @@ function initGame(hooks) {
     updateHoverLines();
     hooks.onProfile({
       slot: name, displayName: displayName(), difficulty: difficulty, best: best,
-      calibrated: hoverSet,
+      mode: playMode, calibrated: hoverSet,
       hoverLabel: hoverSet ? 'Set' : null
     });
   }
+  /* Switch Voice <-> Tap for the active profile (remembered).
+     Switching to Tap stops the microphone; switching back never
+     starts it — Play / calibration ask as usual. */
+  function setMode(next) {
+    next = next === 'tap' ? 'tap' : 'voice';
+    if (next === playMode) return;
+    playMode = next;
+    best = currentBest();
+    bestChip.innerHTML = 'Best&nbsp;' + best;
+    if (playMode === 'tap' && micOn) disableMic();
+    setMicError('');
+    saveProfile();
+    updateHoverLines();
+    updateMicUI();
+    if (hooks.onMode) hooks.onMode({ mode: playMode, best: best });
+  }
 
   function enableMic(intent) {
+    if (playMode === 'tap') return Promise.resolve(false); // Tap never asks for the mic
     if (intent) micRetryIntent = intent;
     if (micOn) return Promise.resolve(true);
     if (micBusy) return Promise.resolve(false);
@@ -2482,6 +2758,7 @@ function initGame(hooks) {
     if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
     micStream = null; analyser = null; micOn = false;
     resetVolumeState();
+    if (playMode === 'tap') { updateMicUI(); return; }
     if (state === 'playing' || state === 'getready' || state === 'warmup' || state === 'calibrating') {
       var wasFlying = state !== 'calibrating';
       state = 'ready';
@@ -2495,6 +2772,17 @@ function initGame(hooks) {
       if (wasFlying && hooks.onMenu) hooks.onMenu();
     }
     updateMicUI();
+  }
+
+  /* Game sounds without the mic (Tap mode): create/resume the audio
+     context from a tap/click gesture so musical pipes still play. */
+  function ensureAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
   }
 
   /* Loudness mapping. Ratio = smoothed RMS / hover volume.
@@ -2837,7 +3125,7 @@ function initGame(hooks) {
   function resetRunStats() {
     score = 0; pipesCleared = 0; spawnCount = 0; ringsGot = 0; nearMisses = 0;
     gatesHit = 0; gatesSeen = 0; combo = 0; maxCombo = 0; lastGateSpawn = -10;
-    bonusPoints = 0;
+    bonusPoints = 0; flaps = 0;
     soundTime = 0; longestSound = 0; silenceTime = 0; loudestRatio = 0;
     floaters = []; particles = []; trail = []; tuneIndex = 0;
     wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
@@ -2860,14 +3148,19 @@ function initGame(hooks) {
       ? crypto.randomUUID()
       : 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
     hooks.onRunStart();
+    if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
     resetRunStats(); resetWorld();
     state = 'getready';
     getReadyUntil = performance.now() + 1700;
     graceUntil = 0;
     hideOverlays();
-    hint.textContent = 'Get ready — make a sound at your hover volume 🔉';
+    hint.textContent = playMode === 'tap'
+      ? '👆 Tap anywhere to start flapping!'
+      : 'Get ready — make a sound at your hover volume 🔉';
     hint.classList.add('show');
-    hintUntil = getReadyUntil + 2800;
+    hintUntil = playMode === 'tap' ? performance.now() + 60000 : getReadyUntil + 2800;
     if (audioCtx) audioCtx.resume();
     requestWakeLock();
     updateMicUI();
@@ -2897,7 +3190,7 @@ function initGame(hooks) {
     /* Refresh React's profile chip / best / splash name field after a run. */
     hooks.onProfile({
       slot: store.active, displayName: displayName(), difficulty: difficulty, best: best,
-      calibrated: hoverSet,
+      mode: playMode, calibrated: hoverSet,
       hoverLabel: hoverSet ? 'Set' : null
     });
     if (hooks.onMenu) hooks.onMenu();
@@ -2919,32 +3212,48 @@ function initGame(hooks) {
     state = 'over';
     playTone(392, 0.65, 'sawtooth', 0.045, 0, 98);   // sad descending slide
     var isBest = score > best;
-    if (isBest) { best = score; saveProfile(); }
+    if (isBest) { best = score; }
+    bests[playMode][difficulty] = Math.max(bests[playMode][difficulty] || 0, best);
+    saveProfile();
     bestChip.innerHTML = 'Best&nbsp;' + best;
     finalScore.textContent = score;
+    var modeLabel = (playMode === 'tap' ? '👆 Tap' : '🎤 Voice') + ' · ' +
+      ({ kid: 'Kid', easy: 'Easy', normal: 'Normal' })[difficulty];
     finalBest.innerHTML = (isBest && score > 0)
-      ? '<span class="new-best">★ New best for ' + escapeHtml(displayName()) + '!</span>'
-      : escapeHtml(displayName()) + '’s best ' + best;
-    overStats.innerHTML =
-      statCell('🐦 Pipes cleared', pipesCleared) +
-      statCell('⭕ Rings', ringsGot) +
-      statCell('😬 Close! near-misses', nearMisses) +
-      statCell('🔊 Volume gates', gatesHit + ' / ' + gatesSeen) +
-      statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
-      statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
-      statCell('🔊 Loudest moment', loudestText()) +
-      statCell('🏆 Score', score);
-    overTip.textContent = micOn
-      ? 'Tip: louder climbs, quieter sinks, hover volume stays level. If it feels off, recalibrate.'
-      : 'This game is flown by voice, so a microphone is needed to play.';
-    againBtn.hidden = !micOn;
-    againMicBtn.hidden = micOn;
-    againRecalBtn.hidden = !micOn;
+      ? '<span class="new-best">★ New ' + modeLabel + ' best for ' + escapeHtml(displayName()) + '!</span>'
+      : escapeHtml(displayName()) + '’s ' + modeLabel + ' best ' + best;
+    overStats.innerHTML = playMode === 'tap'
+      ? statCell('🐦 Pipes cleared', pipesCleared) +
+        statCell('⭕ Rings', ringsGot) +
+        statCell('😬 Close! near-misses', nearMisses) +
+        statCell('👆 Flaps', flaps) +
+        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
+        statCell('🎚️ Mode', modeLabel) +
+        statCell('🏅 Best', best) +
+        statCell('🏆 Score', score)
+      : statCell('🐦 Pipes cleared', pipesCleared) +
+        statCell('⭕ Rings', ringsGot) +
+        statCell('😬 Close! near-misses', nearMisses) +
+        statCell('🔊 Volume gates', gatesHit + ' / ' + gatesSeen) +
+        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
+        statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
+        statCell('🔊 Loudest moment', loudestText()) +
+        statCell('🏆 Score', score);
+    overTip.textContent = playMode === 'tap'
+      ? 'Tip: short, steady taps keep you level — Tap mode is faster with narrower gaps than Voice.'
+      : micOn
+        ? 'Tip: louder climbs, quieter sinks, hover volume stays level. If it feels off, recalibrate.'
+        : 'Voice mode is flown by sound, so a microphone is needed — or switch to 👆 Tap on the menu.';
+    againBtn.hidden = playMode === 'voice' && !micOn;
+    againMicBtn.hidden = playMode === 'tap' || micOn;
+    againRecalBtn.hidden = playMode === 'tap' || !micOn;
+    $('over-warm').hidden = playMode === 'tap';
     updateHoverLines();
     hint.classList.remove('show');
     updateMicUI();
     hooks.onGameOver({
       runId: currentRunId, name: displayName(), difficulty: difficulty,
+      mode: playMode,
       score: score, pipes: pipesCleared, rings: ringsGot,
       nearMisses: nearMisses, gatesHit: gatesHit, gatesSeen: gatesSeen,
       maxCombo: maxCombo, bonusPoints: bonusPoints
@@ -3032,16 +3341,48 @@ function initGame(hooks) {
       bird.y = H - groundH - bird.r; bird.vy = Math.min(bird.vy, 0);
     }
   }
-  /* Volume trail: colour, width and glyph follow loudness. */
+  /* Tap flight: classic flap physics. Gravity and flap strength are
+     fractions of screen height per difficulty (see TAP_DIFFS), so the
+     feel is the same on phone and desktop. */
+  function tapGravity() { return H * diff().gravityFrac; }
+  function tapFlapVelocity() { return -H * diff().flapFrac; }
+  function flyBirdTap(dt) {
+    bird.vy = Math.min(bird.vy + tapGravity() * dt, H * diff().maxFallFrac);
+    bird.y += bird.vy * dt;
+    bird.wing += dt * (bird.vy < 0 ? 34 : 10);
+    var targetRot = clamp(bird.vy / 700, -0.45, 1.25);
+    bird.rot += (targetRot - bird.rot) * Math.min(1, dt * 10);
+    if (bird.y < bird.r + 2) { bird.y = bird.r + 2; bird.vy = Math.max(bird.vy, 0); }
+  }
+  function flap(now) {
+    if (playMode !== 'tap') return;
+    if (state !== 'playing' && state !== 'getready') return;
+    ensureAudio();
+    if (state === 'getready') {
+      state = 'playing';
+      graceUntil = 0;
+      hint.textContent = 'Tap! Tap! Tap! 👆';
+      hint.classList.add('show');
+      hintUntil = now + 2200;
+      updateMicUI();
+    }
+    bird.vy = tapFlapVelocity();
+    flaps++;
+    playTone(660, 0.09, 'sine', 0.035, 0, 880);
+  }
+  /* Volume trail: colour, width and glyph follow loudness
+     (Tap mode leaves a 👆 trail instead). */
   function updateTrail(dt, speed, ctrl) {
     trailTimer -= dt;
     if ((state === 'playing' || state === 'warmup') && trailTimer <= 0) {
       trailTimer = 0.09;
       var sounding = !!(ctrl && ctrl.mode === 'sound');
       var ratio = ctrl ? ctrl.ratio : 0;
+      var tapTrail = playMode === 'tap' && state === 'playing';
       trail.push({ x: bird.x - 16, y: bird.y + 4, life: 1,
-                   sounding: sounding, ratio: ratio,
-                   glyph: ratio > VOL.deadHigh ? '🔊'
+                   sounding: sounding || tapTrail, ratio: tapTrail ? 1 : ratio,
+                   glyph: tapTrail ? '👆'
+                     : ratio > VOL.deadHigh ? '🔊'
                      : ratio < VOL.deadLow ? '🔈' : '🔉' });
       if (trail.length > 42) trail.shift();
     }
@@ -3082,7 +3423,8 @@ function initGame(hooks) {
     if (spawnCount >= 2 && Math.random() < 0.45) {
       p.ring = { offset: 0.28 + Math.random() * 0.44, got: false };
     }
-    if (spawnCount >= 5 && spawnCount - lastGateSpawn >= 3 && Math.random() < 0.34) {
+    if (playMode === 'voice' && spawnCount >= 5 &&
+        spawnCount - lastGateSpawn >= 3 && Math.random() < 0.34) {
       /* Volume gate: bonus only, for crossing at the asked loudness. */
       p.gate = { kind: Math.random() < 0.5 ? 'quiet' : 'loud', judged: false };
       lastGateSpawn = spawnCount;
@@ -3182,6 +3524,15 @@ function initGame(hooks) {
       return;
     }
     if (state === 'getready') {
+      if (playMode === 'tap') {
+        /* Hover bobbing until the first tap starts the run. */
+        bird.y = H * 0.46 + (reducedMotion ? 0 : Math.sin(now / 420) * 10);
+        bird.vy = 0;
+        bird.rot = Math.sin(now / 420 + 0.6) * 0.08;
+        bird.wing += dt * 14;
+        updateTrail(dt, speed, null);
+        return;
+      }
       var gctrl = micOn ? volumeControl(now, dt) : null;
       if (micOn) updateVolumeUI(gctrl);
       flyBird(dt, now, gctrl, true);
@@ -3225,11 +3576,12 @@ function initGame(hooks) {
     /* playing */
     elapsed += dt;
     if (now > hintUntil) hint.classList.remove('show');
-    var ctrl = micOn ? volumeControl(now, dt) : null;
-    if (micOn) updateVolumeUI(ctrl);
+    var ctrl = (playMode === 'voice' && micOn) ? volumeControl(now, dt) : null;
+    if (ctrl) updateVolumeUI(ctrl);
     trackVoiceStats(dt, ctrl);
     speed = pipeSpeed();
-    flyBird(dt, now, ctrl, false);
+    if (playMode === 'tap') flyBirdTap(dt);
+    else flyBird(dt, now, ctrl, false);
     updateWind(dt);
     updateDistraction(dt, speed);
     updateTrail(dt, speed, ctrl);
@@ -3496,7 +3848,7 @@ function initGame(hooks) {
       ctx.fillStyle = '#92400e';
       ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('SOUND ON! 🔊', 110, 4);
+      ctx.fillText(playMode === 'tap' ? 'TAP TAP! 👆' : 'SOUND ON! 🔊', 110, 4);
     }
     ctx.restore();
   }
@@ -3576,7 +3928,7 @@ function initGame(hooks) {
       (state === 'playing' || state === 'warmup' || state === 'getready');
     var open = sounding
       ? 2.2 + clamp(currentCtrl.ratio, 0, 2.2) * 1.8 + Math.sin(now / 70) * 0.8
-      : 0.8;
+      : (playMode === 'tap' && state === 'playing' && bird.vy < 0 ? 2.6 : 0.8);
     ctx.fillStyle = '#f97316';
     ctx.beginPath();
     ctx.moveTo(15, -2); ctx.lineTo(26, 0.5); ctx.lineTo(15, 2.4); ctx.closePath(); ctx.fill();
@@ -3757,8 +4109,10 @@ function initGame(hooks) {
       document.querySelectorAll('[data-diff]').forEach(function (b) {
         b.setAttribute('aria-pressed', b.dataset.diff === difficulty ? 'true' : 'false');
       });
+      best = currentBest();
+      bestChip.innerHTML = 'Best&nbsp;' + best;
       saveProfile();
-      hooks.onDifficulty(difficulty);
+      hooks.onDifficulty(difficulty, best);
     });
   });
   document.querySelectorAll('.sensitivity').forEach(function (group) {
@@ -3786,6 +4140,13 @@ function initGame(hooks) {
   });
 
   function micThenStart(which) {
+    if (playMode === 'tap') {
+      /* Tap: straight into the game — no mic request, no calibration.
+         Warm-up is a Voice exercise, so it starts a Tap run instead. */
+      ensureAudio();
+      startGame();
+      return;
+    }
     enableMic({ kind: 'start', arg: which }).then(function (ok) {
       if (!ok) return;
       if (!hoverSet) startCalibration(which);
@@ -3848,10 +4209,28 @@ function initGame(hooks) {
   calSkipBtn.addEventListener('click', function () { finishCalibration(true); });
   calCancelBtn.addEventListener('click', cancelCalibration);
 
-  /* Voice is the only flight control: touches and keys never flap. */
+  /* Voice mode: touches and keys never flap — loudness is the control.
+     Tap mode: pointerdown anywhere (tap or click) or Space/ArrowUp
+     flaps. Pointerdown only (never click) and primary pointer only,
+     so one tap can never double-fire; taps on buttons/links/overlays
+     (Home, mute, menus) never flap. */
   canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+  document.addEventListener('pointerdown', function (e) {
+    if (playMode !== 'tap') return;
+    if (state !== 'playing' && state !== 'getready') return;
+    if (e.isPrimary === false) return;
+    if (e.target && e.target.closest &&
+        e.target.closest('button, a, input, .overlay, #update-toast, #inapp-banner')) return;
+    e.preventDefault();
+    flap(performance.now());
+  });
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
+    if (playMode !== 'tap' || e.repeat) return;
+    if (e.code !== 'Space' && e.code !== 'ArrowUp') return;
+    if (e.target && e.target.closest &&
+        e.target.closest('button, a, input, textarea, select')) return;
+    flap(performance.now());
   });
   document.addEventListener('visibilitychange', function () {
     lastT = performance.now();
@@ -3878,6 +4257,8 @@ function initGame(hooks) {
   requestAnimationFrame(frame);
 
   return {
+    setMode: setMode,
+    flushNamePing: fireNamePing,
     setDisplayName: function (name) {
       var clean = String(name || '').trim().slice(0, 16);
       store.profiles[store.active].displayName = clean || store.active;
@@ -3906,21 +4287,26 @@ gameHandle = initGame({
     setNameError(null);
     showSplashName = info.displayName.trim() === info.slot;
     profileDiff = info.difficulty;
+    profileMode = info.mode === 'tap' ? 'tap' : 'voice';
+    boardMode = profileMode;
     boardDiff = info.difficulty;
     bestScore = info.best;
     calibrated = info.calibrated;
     hoverLabel = info.hoverLabel;
+    renderModeUI();
     renderProfileChip();
     renderCalCard();
     renderSplashName();
-    /* First run (or switching to a profile that has never calibrated)
-       starts at step 1; a returning calibrated player lands on Play. */
-    if (!info.calibrated) { wizardMode = true; wizardStep = 1; }
+    /* First Voice run (or a profile that has never calibrated) starts
+       at step 1; Tap skips calibration entirely and lands on Play,
+       as does a returning calibrated Voice player. */
+    if (profileMode !== 'tap' && !info.calibrated) { wizardMode = true; wizardStep = 1; }
     else if (!wizardInitialised || !wizardMode) { wizardMode = false; wizardStep = 3; }
     wizardInitialised = true;
     renderWizard();
     renderBoards();
-    fetchBoard(info.difficulty, 'allTime');
+    fetchBoard(boardKeyFor(profileMode, info.difficulty), 'allTime');
+    fetchBoard(boardKeyFor(profileMode, info.difficulty), 'today');
   },
   onMenu: function () { showLanding(); },
   onCalibration: function (info) {
@@ -3941,12 +4327,32 @@ gameHandle = initGame({
     if (pulseTimer) clearTimeout(pulseTimer);
     pulseTimer = setTimeout(function () { play.classList.remove('play-pulse'); }, 6000);
   },
-  onDifficulty: function (d) {
+  onMode: function (info) {
+    profileMode = info.mode === 'tap' ? 'tap' : 'voice';
+    boardMode = profileMode;
+    bestScore = info.best;
+    renderModeUI();
+    renderProfileChip();
+    renderCalCard();
+    renderBoards();
+    fetchBoard(boardKeyFor(profileMode, profileDiff), 'allTime');
+    fetchBoard(boardKeyFor(profileMode, profileDiff), 'today');
+    /* Picking Voice without a hover volume goes to the calibration
+       step; picking Tap on step 1 stays there with Continue unlocked. */
+    if (profileMode === 'voice' && !calibrated && wizardStep === 3) {
+      enterWizard(1);
+    } else {
+      renderWizard();
+    }
+  },
+  onDifficulty: function (d, best) {
     profileDiff = d;
+    boardMode = profileMode;
     boardDiff = d;
+    if (typeof best === 'number') bestScore = best;
     renderProfileChip();
     renderBoards();
-    fetchBoard(d, 'allTime');
+    fetchBoard(boardKeyFor(profileMode, d), 'allTime');
   },
   onRunStart: function () { renderSubmit({ kind: 'idle' }); },
   onGameOver: function (run) { submitRun(run); }
