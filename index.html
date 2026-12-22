@@ -184,6 +184,11 @@
   .t-drive .face{ border-color:#35a7e8 !important; }
   .t-drive .face::before{ background:rgba(53,167,232,.13); }
   .t-drive .soon-big{ color:#1d6fd1; }
+  .t-seagull .face{ border-color:#00a6c7 !important; }
+  .t-seagull .face::before{ background:rgba(0,166,199,.13); }
+  .t-seagull .soon-big{ color:#0077b6; }
+  .t-seagull .face-back .scene{ height:42px; flex-basis:42px; }
+  .t-seagull .soon-sub{ font-size:12.5px; }
   .scene .swing{ animation:swing 2.8s ease-in-out infinite; transform-box:fill-box; transform-origin:8% 92%; }
   @keyframes swing{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(5deg); } }
   .scene .blink{ animation:blink 3.4s steps(1,end) infinite; }
@@ -569,6 +574,66 @@
         </span>
       </span>
     </button>
+    <button class="tile t-seagull coming-soon" type="button" data-coming-soon data-soon-sound="squawk" aria-expanded="false" aria-label="Brighton Seagull — coming soon. Tap for more.">
+      <span class="flip-inner">
+        <span class="face face-front">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <circle cx="22" cy="18" r="11" fill="#ffe066" class="glowpulse"/>
+            <g class="drift" fill="#eaf6ff">
+              <ellipse cx="52" cy="16" rx="17" ry="7"/><ellipse cx="66" cy="12" rx="12" ry="6"/>
+            </g>
+            <path d="M118 20 q5-6 10 0 q5-6 10 0 M138 34 q4-5 8 0 q4-5 8 0" fill="none" stroke="#7d8aa0" stroke-width="2.6" stroke-linecap="round"/>
+            <g>
+              <circle cx="172" cy="40" r="27" fill="none" stroke="#7a5fd0" stroke-width="3.4"/>
+              <path d="M172 13 v54 M145 40 h54 M153 21 l38 38 M191 21 l-38 38" stroke="#b7a6ea" stroke-width="2.2"/>
+              <circle cx="172" cy="13" r="4.4" fill="#e85d9e" class="twinkle"/>
+              <circle cx="199" cy="40" r="4.4" fill="#f5b942" class="twinkle d1"/>
+              <circle cx="172" cy="67" r="4.4" fill="#35a7e8" class="twinkle d2"/>
+              <circle cx="145" cy="40" r="4.4" fill="#2e9e5b" class="twinkle d3"/>
+              <circle cx="172" cy="40" r="4" fill="#7a5fd0"/>
+              <path d="M172 44 L158 84 M172 44 L186 84" stroke="#7a5fd0" stroke-width="3.4" stroke-linecap="round"/>
+            </g>
+            <path d="M0 92 Q16 84 32 92 T64 92 T96 92 T128 92 T160 92 T192 92 L200 92 L200 110 L0 110 Z" fill="#7fd4f7"/>
+            <path class="march" d="M4 100 Q20 94 36 100 T68 100 T100 100 T132 100 T164 100 T196 100" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/>
+            <g>
+              <path d="M12 64 L24 52 L36 64 Z" fill="#e2574c"/><rect x="15" y="64" width="18" height="20" fill="#ffb3a3"/><rect x="21" y="70" width="7" height="14" fill="#fff"/>
+              <path d="M40 64 L52 52 L64 64 Z" fill="#35a7e8"/><rect x="43" y="64" width="18" height="20" fill="#bfe6ff"/><rect x="49" y="70" width="7" height="14" fill="#fff"/>
+              <path d="M68 64 L80 52 L92 64 Z" fill="#f5b942"/><rect x="71" y="64" width="18" height="20" fill="#ffe9a8"/><rect x="77" y="70" width="7" height="14" fill="#fff"/>
+            </g>
+            <rect x="4" y="84" width="150" height="7" rx="3" fill="#a9743f"/>
+            <path d="M16 91 v12 M48 91 v12 M80 91 v12 M112 91 v12 M142 91 v12" stroke="#7a4a21" stroke-width="4.4" stroke-linecap="round"/>
+            <path d="M104 84 l4-7 4 5 6-3-2 6 6 2-7 2-1 6-4-5-6 3 2-6-6-2 6-2z" fill="#fff" stroke="#c9d4e0" stroke-width="1.6"/>
+            <g class="bob">
+              <path d="M52 44 L30 34 L38 50 L26 52 L44 60 Z" fill="#c9d4e0"/>
+              <ellipse cx="78" cy="50" rx="30" ry="16" fill="#fff" stroke="#c9d4e0" stroke-width="2.4" transform="rotate(-10 78 50)"/>
+              <path class="wing" d="M70 42 Q52 12 24 10 Q44 34 62 50 Z" fill="#eef3f8" stroke="#c9d4e0" stroke-width="2.4"/>
+              <circle cx="106" cy="40" r="13" fill="#fff" stroke="#c9d4e0" stroke-width="2.4"/>
+              <path d="M117 42 L140 48 L118 52 Z" fill="#f08a24"/>
+              <circle cx="109" cy="37" r="2.8" fill="#2b2140"/>
+              <circle cx="100" cy="46" r="4.4" fill="#ffb3d1" opacity=".8"/>
+              <path d="M76 64 l-3 10 M88 63 l1 10" stroke="#f08a24" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+            <g class="wiggle">
+              <rect x="126" y="52" width="6" height="17" rx="2.4" fill="#ffd166" transform="rotate(-14 129 60)"/>
+              <rect x="134" y="50" width="6" height="18" rx="2.4" fill="#ffe29a" transform="rotate(4 137 59)"/>
+              <rect x="142" y="53" width="6" height="16" rx="2.4" fill="#ffd166" transform="rotate(18 145 61)"/>
+              <path d="M122 66 L150 66 L138 94 Z" fill="#fff" stroke="#e2574c" stroke-width="2.6" stroke-linejoin="round"/>
+              <path d="M128 74 L144 74 L141 82 L131 82 Z" fill="#e2574c"/>
+            </g>
+          </svg></span>
+          <span class="title">Brighton Seagull</span>
+          <span class="desc">Splat! Steal the chips!</span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🐦 seaside</span></span>
+        </span>
+        <span class="face face-back">
+          <span class="scene" data-scene-clone aria-hidden="true"></span>
+          <span class="soon-big">🚧 Coming soon!</span>
+          <span class="soon-line">The seagulls are circling the pier… 🐦</span>
+          <span class="soon-sub">Swoop over Brighton, splat the promenade and steal fish &amp; chips and ice creams.</span>
+          <span class="soon-back-hint">↩ Tap to go back</span>
+        </span>
+      </span>
+    </button>
     <button class="tile t-pal coming-soon" type="button" data-coming-soon data-soon-sound="beep" aria-expanded="false" aria-label="Pocket Pal — coming soon. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
@@ -898,6 +963,8 @@
     beepBack: function(){ tone(1318, .09, 'square', .035); tone(987, .12, 'square', .035, null, .1); },
     horn: function(){ tone(370, .22, 'sawtooth', .045); tone(466, .22, 'sawtooth', .04); tone(370, .3, 'sawtooth', .045, null, .28); tone(466, .3, 'sawtooth', .04, null, .28); },
     hornBack: function(){ tone(466, .16, 'sawtooth', .035); tone(370, .2, 'sawtooth', .035, null, .14); },
+    squawk: function(){ tone(1450, .16, 'sawtooth', .045, 720); tone(1650, .15, 'sawtooth', .04, 820, .15); noise(.12, .02, 2600); },
+    squawkBack: function(){ tone(820, .13, 'sawtooth', .035, 1400); },
     wave: function(){ tone(880, .16, 'sine', .06); tone(1174, .24, 'sine', .05, null, .13); }
   };
   function play(name){ if (sounds[name]) sounds[name](); }

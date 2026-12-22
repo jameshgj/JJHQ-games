@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Rock Paper Scissors — throw with your front camera against Bao Panda, Bolt Robot, Dewi Dragon and a very cheeky seagull. Tap mode too.">
+<meta name="theme-color" content="#4f46e5">
+<meta property="og:title" content="Rock Paper Scissors — JJHQ Games">
+<meta property="og:description" content="Show your hand to the camera: Rock… Paper… Scissors… SHOOT! Beat the panda, robot, dragon and seagull.">
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rock Paper Scissors — JJHQ Games">
+<meta name="twitter:description" content="Camera-judged Rock Paper Scissors vs silly opponents.">
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3">
+<link rel="icon" href="data:,">
+<title>Rock Paper Scissors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2ff; --bg2:#dbeafe; --card:#ffffff; --ink:#1e1b4b; --muted:#5b5f8a;
+  --accent:#4f46e5; --accent2:#f59e0b; --good:#16a34a; --bad:#dc2626; --line:#c7d2fe;
+  --shadow:0 10px 28px rgba(49,46,129,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#14122e;--bg2:#1e1b4b;--card:#25224d;--ink:#f5f3ff;--muted:#b8b5e0;--accent:#818cf8;--accent2:#fbbf24;--line:#433f7d;--shadow:0 10px 28px rgba(0,0,0,.45)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:Nunito,system-ui,sans-serif;color:var(--ink);
+  background:radial-gradient(120% 70% at 50% 0%,var(--bg2),var(--bg) 60%);
+  min-height:100dvh;
+  padding:10px 14px calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.wrap{max-width:560px;margin:0 auto}
+button{font-family:inherit;cursor:pointer;border:none;color:inherit}
+button:disabled{opacity:.45;cursor:default}
+h1,h2,.display{font-family:Fredoka,Nunito,sans-serif}
+.toprow{display:flex;align-items:center;gap:10px;min-height:48px}
+.homepill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:900;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);font-size:16px}
+.toprow .ttl{font-family:Fredoka,sans-serif;font-weight:700;font-size:clamp(14px,4.4vw,19px);flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gear{width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--line);font-size:21px;box-shadow:var(--shadow);flex:none}
+.screen{display:none}
+.screen.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:14px 4px 4px}
+.hero h1{font-size:clamp(38px,10vw,56px);line-height:1.02;margin:6px 0 4px}
+.hero h1 .r{color:#4f46e5}.hero h1 .p{color:#0891b2}.hero h1 .s{color:#d97706}
+@media(prefers-color-scheme:dark){.hero h1 .r{color:#a5b4fc}.hero h1 .p{color:#67e8f9}.hero h1 .s{color:#fcd34d}}
+.hero p{color:var(--muted);font-weight:800;font-size:17px;margin:4px 0 10px}
+.hands-hero{display:flex;justify-content:center;gap:10px;margin:10px 0 16px}
+.hands-hero .hh{width:92px;height:92px;border-radius:28px;background:var(--card);box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:46px;animation:bounce 1.6s ease-in-out infinite}
+.hands-hero .hh small{font-size:13px;font-weight:900;color:var(--muted)}
+.hands-hero .hh:nth-child(2){animation-delay:.18s}.hands-hero .hh:nth-child(3){animation-delay:.36s}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+.bigplay{display:block;width:100%;min-height:76px;border-radius:24px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-family:Fredoka,sans-serif;font-size:32px;font-weight:700;box-shadow:0 14px 30px rgba(79,70,229,.4)}
+.bigplay:active{transform:scale(.98)}
+.chip{display:block;margin:14px auto 0;min-height:44px;padding:8px 18px;border-radius:999px;background:var(--card);border:2px dashed var(--line);font-weight:900;color:var(--muted);font-size:15px}
+.smallrow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.smallrow button{min-height:44px;padding:8px 16px;border-radius:999px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:15px}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0 4px}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.done{background:var(--accent)}
+.q{text-align:center;font-size:clamp(27px,7vw,36px);margin:12px 0 6px;line-height:1.15}
+.qsub{text-align:center;color:var(--muted);font-weight:800;margin:0 0 16px;font-size:16px}
+.choices{display:grid;gap:12px}
+.choices.two{grid-template-columns:1fr 1fr}
+.choice{min-height:104px;border-radius:24px;background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow);padding:14px 10px;font-size:19px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.choice .em{font-size:44px;line-height:1}
+.choice small{color:var(--muted);font-weight:800;font-size:13px}
+.choice:active{transform:scale(.97)}
+.choice.sel{border-color:var(--accent);outline:3px solid var(--accent2)}
+.backrow{display:flex;justify-content:center;margin-top:18px}
+.backbtn{min-height:44px;padding:8px 22px;border-radius:999px;background:transparent;border:2px solid var(--line);font-weight:900;color:var(--muted)}
+input[type=text]{width:100%;min-height:64px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:900 24px Nunito,sans-serif;text-align:center;padding:10px}
+.primary{display:block;width:100%;min-height:64px;margin-top:14px;border-radius:20px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-family:Fredoka,sans-serif;font-size:24px;font-weight:700;box-shadow:0 10px 24px rgba(79,70,229,.35)}
+.ghost{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:18px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:16px}
+.privacy{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;font-weight:800;color:var(--muted);text-align:center;line-height:1.45}
+.cambox{position:relative;border-radius:26px;overflow:hidden;background:#111827;aspect-ratio:4/3;box-shadow:var(--shadow);border:3px solid var(--line)}
+.cambox video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cambox .guide{position:absolute;inset:9% 22%;border:4px dashed rgba(255,255,255,.9);border-radius:28px;pointer-events:none}
+.cambox .guide::after{content:"✋";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:.35}
+.camlabel{position:absolute;left:10px;bottom:10px;background:rgba(17,24,39,.82);color:#fff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:15px}
+.camplaceholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e5e7eb;font-weight:900;gap:6px;text-align:center;padding:16px}
+.camplaceholder .em{font-size:56px}
+.testtarget{text-align:center;font-family:Fredoka,sans-serif;font-size:30px;margin:14px 0 4px}
+.teststatus{text-align:center;font-weight:900;color:var(--muted);min-height:26px;font-size:17px}
+.teststatus.ok{color:var(--good)}
+/* play */
+.scoreboard{display:flex;align-items:stretch;gap:10px;margin:10px 0}
+.side{flex:1;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:8px 6px;text-align:center;box-shadow:var(--shadow)}
+.side .who{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .pips{font-size:20px;letter-spacing:2px;min-height:28px}
+.midscore{display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:var(--muted);min-width:74px}
+.midscore .round{font-family:Fredoka,sans-serif;font-size:17px;color:var(--ink)}
+.streak{font-size:15px;min-height:22px}
+.arena{background:var(--card);border:2px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:16px 12px;text-align:center;position:relative;overflow:hidden}
+.versus{display:flex;align-items:center;justify-content:space-around;gap:6px}
+.fighter{flex:1}
+.fighter .face{font-size:52px;line-height:1.1}
+.fighter .hand{font-size:84px;line-height:1.15;min-height:98px}
+.fighter .hname{font-weight:900;color:var(--muted);min-height:22px}
+.vs{font-family:Fredoka,sans-serif;font-size:26px;color:var(--accent2)}
+.shaking .hand{animation:shake .45s ease-in-out infinite}
+@keyframes shake{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-20px) rotate(6deg)}}
+.countword{font-family:Fredoka,sans-serif;font-size:clamp(34px,9vw,48px);min-height:58px;margin:4px 0}
+.banner{font-family:Fredoka,sans-serif;font-size:clamp(24px,6.5vw,34px);min-height:42px;line-height:1.15}
+.banner.win{color:var(--good)}.banner.lose{color:var(--bad)}
+.speech{display:inline-block;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:8px 16px;font-weight:900;margin-top:8px;max-width:92%}
+.prompt{text-align:center;font-family:Fredoka,sans-serif;font-size:26px;margin:16px 0 10px}
+.throwrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.throwbtn{min-height:118px;border-radius:24px;background:var(--card);border:3px solid var(--line);box-shadow:var(--shadow);font-size:18px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.throwbtn .em{font-size:54px;line-height:1}
+.throwbtn:active{transform:scale(.95)}
+.playcam{margin-top:12px}
+.playcam .cambox{aspect-ratio:16/10}
+.cover{text-align:center;padding:34px 10px}
+.cover .em{font-size:76px}
+.cover h2{font-size:32px;margin:8px 0}
+.cover p{color:var(--muted);font-weight:800}
+.finish{text-align:center;padding-top:10px}
+.finish .trophy{font-size:96px;animation:bounce 1.4s ease-in-out infinite}
+.finish h2{font-size:clamp(32px,9vw,44px);margin:4px 0}
+.finish .final{font-family:Fredoka,sans-serif;font-size:26px;color:var(--muted)}
+.guardbar{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px 0 4px}
+.guardbar i{display:block;height:100%;width:0;background:var(--accent2);border-radius:99px}
+.guardnote{font-weight:900;color:var(--muted);min-height:24px}
+.sparkle{position:fixed;pointer-events:none;font-size:24px;z-index:60;animation:spark .7s ease-out forwards}
+@keyframes spark{to{transform:translateY(-56px) scale(1.5) rotate(40deg);opacity:0}}
+.confetti{position:fixed;top:-14px;z-index:55;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(720deg)}}
+.sheetwrap{position:fixed;inset:0;background:rgba(15,13,40,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.sheetwrap.on{display:flex}
+.sheet{background:var(--card);color:var(--ink);width:min(560px,100%);max-height:86dvh;overflow:auto;border-radius:28px 28px 0 0;padding:20px 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet h2{margin:2px 0 10px;font-size:28px}
+.sheet p,.sheet li{font-weight:700;color:var(--muted);line-height:1.5}
+.sheet label{font-weight:900;display:block;margin:12px 0 4px}
+.boardrow{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:2px solid var(--line);font-weight:900}
+.boardrow .rk{font-size:22px;width:40px;text-align:center}
+.boardrow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));background:var(--ink);color:var(--bg);border-radius:999px;padding:12px 20px;font-weight:900;z-index:70;display:none;box-shadow:var(--shadow);max-width:92vw;text-align:center}
+.toast.on{display:block}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="toprow">
+    <a class="homepill" id="homePill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+    <div class="ttl">Rock Paper Scissors</div>
+    <button class="gear" id="gearBtn" aria-label="Settings">⚙️</button>
+  </div>
+
+  <!-- ENTRY / PLAY PAGE -->
+  <section class="screen on" id="scr-entry">
+    <div class="hero">
+      <h1><span class="r">Rock</span> <span class="p">Paper</span><br><span class="s">Scissors</span></h1>
+      <p>Show your hand to the camera.<br>Rock… Paper… Scissors… SHOOT!</p>
+      <div class="hands-hero" aria-hidden="true">
+        <div class="hh">✊<small>Rock</small></div>
+        <div class="hh">✋<small>Paper</small></div>
+        <div class="hh">✌️<small>Scissors</small></div>
+      </div>
+      <button class="bigplay" id="playBtn">▶ Play</button>
+      <button class="chip" id="setupChip" style="display:none"></button>
+      <div class="smallrow">
+        <button id="howBtn">❓ How to play</button>
+        <button id="boardBtn">🏆 Streaks</button>
+        <button id="soundBtn">🔊 Sound on</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SETUP -->
+  <section class="screen" id="scr-setup">
+    <div class="dots" id="dots"></div>
+    <div id="setupBody"></div>
+    <div class="backrow"><button class="backbtn" id="backBtn">← Back</button></div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="scr-play">
+    <div class="scoreboard">
+      <div class="side"><div class="who" id="whoA">You</div><div class="pips" id="pipsA"></div></div>
+      <div class="midscore"><div class="round" id="roundLbl">Round 1</div><div class="streak" id="streakLbl"></div></div>
+      <div class="side"><div class="who" id="whoB">Opponent</div><div class="pips" id="pipsB"></div></div>
+    </div>
+    <div class="arena" id="arena">
+      <div class="versus" id="versus">
+        <div class="fighter"><div class="face" id="faceA">😀</div><div class="hand" id="handA">✊</div><div class="hname" id="hnameA"></div></div>
+        <div class="vs">VS</div>
+        <div class="fighter"><div class="face" id="faceB">🐼</div><div class="hand" id="handB">✊</div><div class="hname" id="hnameB"></div></div>
+      </div>
+      <div class="countword" id="countWord"></div>
+      <div class="banner" id="banner"></div>
+      <div><span class="speech" id="speech" style="display:none"></span></div>
+    </div>
+    <div id="playControls"></div>
+  </section>
+
+  <!-- FINISH -->
+  <section class="screen" id="scr-finish">
+    <div class="finish">
+      <div class="trophy" id="finTrophy">🏆</div>
+      <h2 id="finTitle">You win!</h2>
+      <div class="final" id="finScore"></div>
+      <p class="qsub" id="finStreak" style="margin-top:8px"></p>
+      <div class="guardbar" id="guardBarWrap"><i id="guardBar"></i></div>
+      <div class="guardnote" id="guardNote">✨</div>
+      <button class="primary" id="againBtn">▶ Play again</button>
+      <button class="ghost" id="changeBtn">🔀 Change setup</button>
+      <button class="ghost" id="finHomeBtn">🏠 Home</button>
+    </div>
+  </section>
+</div>
+
+<div class="sheetwrap" id="sheetWrap"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ============ pure game logic (tested) ============ */
+var THROWS=["rock","paper","scissors"];
+var EMOJI={rock:"✊",paper:"✋",scissors:"✌️"};
+var LABEL={rock:"Rock",paper:"Paper",scissors:"Scissors"};
+var BEATS={rock:"scissors",paper:"rock",scissors:"paper"};
+var PHRASE={"paper>rock":"Paper covers Rock!","rock>scissors":"Rock smashes Scissors!","scissors>paper":"Scissors cut Paper!"};
+function judge(a,b){ if(a===b)return "tie"; return BEATS[a]===b?"a":"b"; }
+function majority(bestOf){ return Math.floor(bestOf/2)+1; }
+function matchWinner(winsA,winsB,bestOf){
+  var m=majority(bestOf);
+  if(winsA>=m)return "a"; if(winsB>=m)return "b"; return null;
+}
+var OPPONENTS={
+  panda:{name:"Bao Panda",face:"🐼",blurb:"Gentle. Loves Paper 📄",
+    weights:{rock:.25,paper:.55,scissors:.20},
+    lines:{win:["Bao munches a bamboo shoot happily 🎋","Ooh, soft paws win!"],lose:["Bao does a slow panda roll 🐼","Well played, friend."],tie:["Bao blinks slowly. Again!","Same paws!"]}},
+  robot:{name:"Bolt Robot",face:"🤖",blurb:"Cycles Rock→Paper→Scissors… mostly",
+    weights:null,
+    lines:{win:["BEEP. VICTORY.EXE 🤖","Pattern complete."],lose:["ERROR… rebooting dignity 🤖","You broke my pattern!"],tie:["MATCH DETECTED. REPEAT.","Bzzzt. Same throw!"]}},
+  dragon:{name:"Dewi Dragon",face:"🐲",blurb:"Bold. Loves Rock 🪨 Roars a lot",
+    weights:{rock:.55,paper:.20,scissors:.25},
+    lines:{win:["RAWR! Dewi roars! 🐲🔥","Dragon power!"],lose:["Dewi puffs a tiny smoke ring 💨","Hmph. Again, tiny human!"],tie:["Two mighty throws collide!","RAWR— I mean, tie!"]}},
+  seagull:{name:"Seagull",face:"🕊️",blurb:"Chaotic. Will steal your chips 🍟",
+    weights:{rock:1/3,paper:1/3,scissors:1/3},
+    lines:{win:["SQUAWK! Chips are mine! 🍟","Mine! Mine! Mine!"],lose:["The seagull pretends it meant that.","SQUAWK?!"],tie:["The seagull stares at your chips.","Same! Now about those chips…"]}}
+};
+function opponentPick(oppId,rng,roundIndex){
+  rng=rng||Math.random; roundIndex=roundIndex||0;
+  var opp=OPPONENTS[oppId]||OPPONENTS.panda;
+  if(oppId==="robot"){
+    if(rng()<0.15){ return THROWS[Math.floor(rng()*3)]; } /* glitch */
+    return THROWS[roundIndex%3];
+  }
+  var w=opp.weights,r=rng();
+  if(r<w.rock)return "rock";
+  if(r<w.rock+w.paper)return "paper";
+  return "scissors";
+}
+/* Hand classifier from 21 MediaPipe landmarks. Thumb ignored.
+   Finger extended when tip is clearly farther from wrist than its PIP joint. */
+function classifyLandmarks(lm){
+  if(!lm||lm.length<21)return {throw:null,confidence:0,extended:[]};
+  var wrist=lm[0];
+  function d(p){var dx=p.x-wrist.x,dy=p.y-wrist.y;return Math.sqrt(dx*dx+dy*dy);}
+  var fingers=[[8,6],[12,10],[16,14],[20,18]]; /* index middle ring pinky: tip,pip */
+  var ratios=fingers.map(function(f){var pip=d(lm[f[1]]);return pip>0?d(lm[f[0]])/pip:0;});
+  var ext=ratios.map(function(r){return r>1.08;});
+  var t=null;
+  var n=ext.filter(Boolean).length;
+  if(ext[0]&&ext[1]&&!ext[2]&&!ext[3])t="scissors";
+  else if(n>=4)t="paper";
+  else if(n<=1&&!ext[0]&&!ext[1])t="rock";
+  else if(n===0)t="rock";
+  /* confidence: how decisively each finger is extended (ratio>=1.3) or folded (ratio<=0.85) */
+  var scores=ratios.map(function(r,i){
+    if(ext[i])return Math.max(0,Math.min(1,(r-1.0)/0.35));
+    return Math.max(0,Math.min(1,(1.12-r)/0.3));
+  });
+  var conf=scores.reduce(function(a,b){return a+b;},0)/scores.length;
+  if(!t)conf=Math.min(conf,0.4);
+  return {throw:t,confidence:Math.round(conf*100)/100,extended:ext,ratios:ratios};
+}
+window.__rpsTest={judge:judge,matchWinner:matchWinner,majority:majority,opponentPick:opponentPick,classifyLandmarks:classifyLandmarks,OPPONENTS:OPPONENTS};
+
+/* ============ storage / identity ============ */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var deviceId=lsGet("jjhq_device_id");
+if(!deviceId){deviceId="dev-"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);lsSet("jjhq_device_id",deviceId);}
+var ENDPOINT="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+function outbox(){try{return JSON.parse(lsGet("rps_outbox")||"[]");}catch(e){return[];}}
+function queuePost(payload){
+  var q=outbox().filter(function(p){return !(p.meta&&payload.meta&&p.meta.kind===payload.meta.kind&&p.board===payload.board);});
+  q.push(payload); lsSet("rps_outbox",JSON.stringify(q)); flushOutbox();
+}
+function flushOutbox(){
+  var q=outbox(); if(!q.length||!navigator.onLine)return;
+  var item=q[0];
+  fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(item)})
+    .then(function(){var rest=outbox().slice(1);lsSet("rps_outbox",JSON.stringify(rest));flushOutbox();})
+    .catch(function(){/* stays queued, retry online */});
+}
+window.addEventListener("online",flushOutbox);
+function onJJHQ(){return location.hostname==="jameshgj.github.io";}
+function visitPing(){
+  if(!onJJHQ())return;
+  var today=new Date().toDateString();
+  if(lsGet("rps_visit_day")===today)return;
+  lsSet("rps_visit_day",today);
+  queuePost({game:"progressive-drawing-game",board:"visit-rock-paper-scissors",
+    name:lsGet("jjhq_player_name")||"anonymous",score:1,meta:{device_id:deviceId,kind:"visit"}});
+}
+function nameSetPing(name){
+  if(!onJJHQ())return;
+  queuePost({game:"progressive-drawing-game",board:"visit-rock-paper-scissors",
+    name:name,score:1,meta:{device_id:deviceId,kind:"name-set"}});
+}
+function postStreak(best){
+  queuePost({game:"progressive-drawing-game",board:"rps-streak",
+    name:lsGet("jjhq_player_name")||"anonymous",score:best,
+    meta:{device_id:deviceId,kind:"rps-score"}});
+}
+
+/* ============ state ============ */
+var setup=null;
+try{setup=JSON.parse(lsGet("rps_setup")||"null");}catch(e){}
+var draft={throwMode:"camera",who:"computer",opponent:"panda",bestOf:3,name:lsGet("jjhq_player_name")||""};
+if(setup)Object.assign(draft,setup);
+var muted=lsGet("rps_muted")==="1";
+var p1Name=lsGet("rps_p1")||"Player 1", p2Name=lsGet("rps_p2")||"Player 2";
+var match=null, wakeLock=null;
+
+function $(id){return document.getElementById(id);}
+function show(id){
+  ["scr-entry","scr-setup","scr-play","scr-finish"].forEach(function(s){$(s).classList.toggle("on",s===id);});
+  window.scrollTo(0,0);
+}
+function toast(msg,ms){
+  var t=$("toast");t.textContent=msg;t.classList.add("on");
+  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on");},ms||2600);
+}
+
+/* ============ sound ============ */
+var AC=null;
+function audio(){ if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}} if(AC&&AC.state==="suspended")AC.resume(); return AC; }
+function tone(freq,dur,type,vol,when,slideTo){
+  if(muted)return; var ac=audio(); if(!ac)return;
+  var t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+  g.gain.setValueAtTime(vol||.18,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+var SFX={
+  thump:function(){tone(120,.16,"sine",.3,0,60);},
+  shoot:function(){tone(300,.28,"sawtooth",.1,0,1100);},
+  win:function(){[523,659,784,1047].forEach(function(f,i){tone(f,.22,"triangle",.2,i*.11);});},
+  lose:function(){tone(392,.5,"triangle",.18,0,196);},
+  tie:function(){tone(440,.3,"sine",.2,0,880);tone(880,.25,"sine",.15,.16,440);},
+  tick:function(){tone(880,.12,"triangle",.18);tone(1320,.2,"triangle",.18,.1);}
+};
+function updateSoundBtn(){$("soundBtn").textContent=muted?"🔇 Sound off":"🔊 Sound on";}
+$("soundBtn").onclick=function(){muted=!muted;lsSet("rps_muted",muted?"1":"0");updateSoundBtn();if(!muted)SFX.tick();};
+updateSoundBtn();
+
+/* ============ confetti / sparkles ============ */
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function confetti(n){
+  if(reduced)n=Math.min(n,8);
+  var colors=["#4f46e5","#f59e0b","#06b6d4","#ec4899","#22c55e"];
+  for(var i=0;i<n;i++){
+    var c=document.createElement("div");c.className="confetti";
+    var s=7+Math.random()*8;
+    c.style.cssText="left:"+(Math.random()*100)+"vw;width:"+s+"px;height:"+(s*.6)+"px;background:"+colors[i%colors.length]+";animation-duration:"+(1.6+Math.random()*1.4)+"s";
+    document.body.appendChild(c);
+    (function(el){setTimeout(function(){el.remove();},3400);})(c);
+  }
+}
+function sparkleAt(x,y){
+  var s=document.createElement("div");s.className="sparkle";s.textContent="✨";
+  s.style.left=(x-12)+"px";s.style.top=(y-12)+"px";document.body.appendChild(s);
+  setTimeout(function(){s.remove();},750);
+}
+
+/* ============ camera + MediaPipe ============ */
+var camStream=null, hands=null, handsReady=false, camLoopOn=false;
+var latestDetection=null, detectionLog=[];
+var videoEl=document.createElement("video");
+videoEl.setAttribute("playsinline","");videoEl.muted=true;videoEl.autoplay=true;
+function stopCamera(){
+  camLoopOn=false;
+  if(camStream){camStream.getTracks().forEach(function(t){t.stop();});camStream=null;}
+  videoEl.srcObject=null; latestDetection=null;
+}
+function loadScript(src){
+  return new Promise(function(res,rej){
+    var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+function ensureHands(){
+  if(handsReady)return Promise.resolve(true);
+  if(hands)return hands._p;
+  var p=loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js").then(function(){
+    if(typeof Hands==="undefined")throw new Error("no Hands");
+    hands=new Hands({locateFile:function(f){return "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/"+f;}});
+    hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+    hands.onResults(function(results){
+      if(results.multiHandLandmarks&&results.multiHandLandmarks[0]){
+        var c=classifyLandmarks(results.multiHandLandmarks[0]);
+        latestDetection={throw:c.throw,confidence:c.confidence,at:Date.now()};
+        detectionLog.push(latestDetection);
+        if(detectionLog.length>40)detectionLog.shift();
+      }else{
+        latestDetection={throw:null,confidence:0,at:Date.now()};
+      }
+      if(window._onDetection)window._onDetection(latestDetection);
+    });
+    handsReady=true; return true;
+  });
+  hands={_p:p};
+  p.catch(function(){hands=null;});
+  return p;
+}
+function startCameraInto(box){
+  /* box: element that should contain the video (before guide overlay) */
+  var ph=box.querySelector(".camplaceholder"); if(ph)ph.remove();
+  box.insertBefore(videoEl,box.firstChild);
+  if(camStream){videoEl.srcObject=camStream;videoEl.play().catch(function(){});runCamLoop();return Promise.resolve(true);}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    return Promise.reject(new Error("no-getusermedia"));
+  }
+  return navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})
+    .then(function(stream){
+      camStream=stream;videoEl.srcObject=stream;
+      return videoEl.play().catch(function(){}).then(function(){runCamLoop();return true;});
+    });
+}
+var sending=false;
+function runCamLoop(){
+  if(camLoopOn)return; camLoopOn=true;
+  function frame(){
+    if(!camLoopOn)return;
+    if(handsReady&&hands&&hands.send&&videoEl.readyState>=2&&!sending){
+      sending=true;
+      hands.send({image:videoEl}).then(function(){sending=false;}).catch(function(){sending=false;});
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+function camBoxHTML(label){
+  return '<div class="cambox" id="camBox"><div class="camplaceholder"><div class="em">📷</div><div>Camera preview</div></div><div class="guide"></div><div class="camlabel" id="camLabel">'+label+'</div></div>';
+}
+function detectionLabel(det){
+  if(!det||Date.now()-det.at>1200)return "Show your hand in the box ✋";
+  if(!det.throw||det.confidence<0.55)return "Hmm, not sure… 🤔";
+  return EMOJI[det.throw]+" "+LABEL[det.throw]+" · "+Math.round(det.confidence*100)+"%";
+}
+
+/* ============ entry ============ */
+function chipText(){
+  if(!setup)return "";
+  var mode=setup.throwMode==="camera"?"📷 Camera":"👆 Tap";
+  var who=setup.who==="2p"?"2 players":OPPONENTS[setup.opponent].face+" "+OPPONENTS[setup.opponent].name;
+  return mode+" · "+who+" · Best of "+setup.bestOf+(setup.name?" · "+setup.name:"")+" — tap to change";
+}
+function renderEntry(){
+  var chip=$("setupChip");
+  if(setup){chip.style.display="block";chip.textContent=chipText();}
+  else chip.style.display="none";
+  show("scr-entry");
+}
+$("setupChip").onclick=function(){startSetup();};
+$("playBtn").onclick=function(){
+  audio();
+  if(!setup){startSetup();return;}
+  startMatch();
+};
+
+/* ============ setup flow ============ */
+var steps=[], stepIdx=0;
+function buildSteps(){
+  steps=["throw"];
+  if(draft.throwMode==="camera")steps.push("allow","guide","test");
+  else steps.push("who");
+  if(draft.who==="computer"||draft.throwMode==="camera")steps.push("opponent");
+  steps.push("rounds","name");
+}
+function startSetup(){
+  stopCamera(); window._onDetection=null;
+  draft.name=lsGet("jjhq_player_name")||draft.name||"";
+  buildSteps(); stepIdx=0; show("scr-setup"); renderStep();
+}
+$("backBtn").onclick=function(){
+  window._onDetection=null;
+  if(stepIdx===0){stopCamera();renderEntry();return;}
+  stepIdx--; buildSteps(); if(stepIdx>=steps.length)stepIdx=steps.length-1; renderStep();
+};
+function nextStep(){
+  window._onDetection=null;
+  buildSteps(); stepIdx++;
+  if(stepIdx>=steps.length){finishSetup();return;}
+  renderStep();
+}
+function renderDots(){
+  buildSteps();
+  $("dots").innerHTML=steps.map(function(_,i){return '<i class="'+(i<=stepIdx?"done":"")+'"></i>';}).join("");
+}
+function choiceBtn(em,title,sub,fn,sel){
+  return '<button class="choice'+(sel?" sel":"")+'" data-fn="'+fn+'"><span class="em">'+em+'</span>'+title+(sub?"<small>"+sub+"</small>":"")+"</button>";
+}
+var stepActions={};
+function renderStep(){
+  renderDots();
+  var step=steps[stepIdx], b=$("setupBody");
+  stepActions={};
+  if(step==="throw"){
+    b.innerHTML='<h2 class="q">How do you want to throw?</h2><p class="qsub">One question at a time — easy.</p><div class="choices">'
+      +choiceBtn("📷","Camera","Show your real hand — recommended!","cam",draft.throwMode==="camera")
+      +choiceBtn("👆","Tap instead","Tap Rock, Paper or Scissors on screen","tap",draft.throwMode==="tap")
+      +"</div>";
+    stepActions.cam=function(){draft.throwMode="camera";draft.who="computer";nextStep();};
+    stepActions.tap=function(){draft.throwMode="tap";stopCamera();nextStep();};
+  }
+  else if(step==="allow"){
+    b.innerHTML='<h2 class="q">Let the camera see your hand 📷</h2>'
+      +'<div class="privacy">🔒 Your video stays on this device — nothing is uploaded, recorded or stored. The game just looks at your hand shape.</div>'
+      +'<button class="primary" data-fn="allow">📷 Allow camera</button>'
+      +'<button class="ghost" data-fn="tapinstead">👆 Use tap instead</button>'
+      +'<div id="allowHelp"></div>';
+    stepActions.allow=function(){
+      var help=$("allowHelp");
+      help.innerHTML='<p class="qsub" style="margin-top:14px">Starting camera… first time it downloads the hand-spotter, give it a few seconds ⏳</p>';
+      Promise.all([ensureHands(),navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?Promise.resolve(true):Promise.reject(new Error("no-getusermedia"))])
+      .then(function(){nextStep();})
+      .catch(function(err){showCamFallback(help,err);});
+    };
+    stepActions.tapinstead=function(){draft.throwMode="tap";stopCamera();stepIdx=0;buildSteps();stepIdx=1;renderStep();};
+  }
+  else if(step==="guide"){
+    b.innerHTML='<h2 class="q">Hold your hand in the box ✋</h2><p class="qsub">Front camera, mirrored like a selfie.</p>'
+      +camBoxHTML("Starting…")
+      +'<button class="primary" data-fn="ok">Looks good →</button>'
+      +'<button class="ghost" data-fn="tapinstead">👆 Use tap instead</button>';
+    startCameraInto($("camBox")).then(function(){
+      window._onDetection=function(det){var l=$("camLabel");if(l)l.textContent=detectionLabel(det);};
+    }).catch(function(err){showCamFallback($("setupBody"),err,true);});
+    stepActions.ok=function(){nextStep();};
+    stepActions.tapinstead=function(){draft.throwMode="tap";stopCamera();window._onDetection=null;stepIdx=1;buildSteps();renderStep();};
+  }
+  else if(step==="test"){
+    var targets=["rock","paper","scissors"], ti=0, hold=0;
+    b.innerHTML='<h2 class="q">Quick test throw!</h2>'
+      +camBoxHTML("Show your hand in the box ✋")
+      +'<div class="testtarget" id="testTarget"></div>'
+      +'<div class="teststatus" id="testStatus"></div>'
+      +'<button class="ghost" data-fn="skip">Skip test →</button>';
+    function setTarget(){
+      $("testTarget").textContent="Show me "+LABEL[targets[ti]].toUpperCase()+" "+EMOJI[targets[ti]];
+      $("testStatus").textContent="Hold it steady…";$("testStatus").className="teststatus";hold=0;
+    }
+    setTarget();
+    startCameraInto($("camBox")).then(function(){
+      window._onDetection=function(det){
+        var l=$("camLabel");if(l)l.textContent=detectionLabel(det);
+        if(det.throw===targets[ti]&&det.confidence>=0.55){
+          hold++;
+          if(hold>=4){
+            SFX.tick();
+            $("testStatus").textContent="✅ Yes! "+LABEL[targets[ti]]+" spotted!";
+            $("testStatus").className="teststatus ok";
+            ti++;hold=0;
+            if(ti>=targets.length){window._onDetection=null;setTimeout(nextStep,700);}
+            else setTimeout(setTarget,650);
+          }
+        }else hold=0;
+      };
+    }).catch(function(err){showCamFallback($("setupBody"),err,true);});
+    stepActions.skip=function(){window._onDetection=null;nextStep();};
+  }
+  else if(step==="who"){
+    b.innerHTML='<h2 class="q">Who are you playing?</h2><p class="qsub">Pick one.</p><div class="choices">'
+      +choiceBtn("🤖","Computer","Silly opponents, streaks on the board","cpu",draft.who==="computer")
+      +choiceBtn("👥","2 players","Pass-and-play on this screen","2p",draft.who==="2p")
+      +"</div>";
+    stepActions.cpu=function(){draft.who="computer";nextStep();};
+    stepActions["2p"]=function(){draft.who="2p";nextStep();};
+  }
+  else if(step==="opponent"){
+    var cards=Object.keys(OPPONENTS).map(function(id){
+      var o=OPPONENTS[id];
+      return choiceBtn(o.face,o.name,o.blurb,"opp:"+id,draft.opponent===id);
+    }).join("");
+    b.innerHTML='<h2 class="q">Pick your opponent</h2><p class="qsub">Each one has a favourite throw… spot the pattern!</p><div class="choices two">'+cards+"</div>";
+    Object.keys(OPPONENTS).forEach(function(id){
+      stepActions["opp:"+id]=function(){draft.opponent=id;nextStep();};
+    });
+  }
+  else if(step==="rounds"){
+    b.innerHTML='<h2 class="q">How many rounds?</h2><p class="qsub">First to win most of them takes the match. Ties replay.</p><div class="choices">'
+      +choiceBtn("⚡","Best of 3","First to 2 — speedy","r3",draft.bestOf===3)
+      +choiceBtn("⭐","Best of 5","First to 3 — classic","r5",draft.bestOf===5)
+      +choiceBtn("🏆","Best of 10","First to 6 — epic","r10",draft.bestOf===10)
+      +"</div>";
+    stepActions.r3=function(){draft.bestOf=3;nextStep();};
+    stepActions.r5=function(){draft.bestOf=5;nextStep();};
+    stepActions.r10=function(){draft.bestOf=10;nextStep();};
+  }
+  else if(step==="name"){
+    b.innerHTML='<h2 class="q">What\'s your name?</h2><p class="qsub">For the streak leaderboard 🏆</p>'
+      +'<input type="text" id="nameInput" maxlength="20" autocomplete="off" placeholder="Your name">'
+      +'<button class="primary" data-fn="cont">Continue →</button>';
+    var inp=$("nameInput"); inp.value=draft.name||lsGet("jjhq_player_name")||"";
+    stepActions.cont=function(){
+      draft.name=(inp.value||"").trim()||"Player";
+      lsSet("jjhq_player_name",draft.name); nameSetPing(draft.name);
+      nextStep();
+    };
+  }
+  b.querySelectorAll("[data-fn]").forEach(function(el){
+    el.onclick=function(){audio();var f=stepActions[el.getAttribute("data-fn")];if(f)f();};
+  });
+}
+function showCamFallback(container,err,replace){
+  var noGM=!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia;
+  var msg=noGM
+    ?"This browser can't use the camera here. Try opening the game in Safari or Chrome — or just tap to throw, it works great too! 👆"
+    :(err&&err.name==="NotAllowedError")
+      ?"Camera was blocked. On iPhone: Settings → Safari → Camera → Allow, then reload. On Android: tap the 🔒 in the address bar → Permissions → Camera. Or just tap to throw! 👆"
+      :"The camera or hand-spotter couldn't start (maybe offline — it needs a download the first time). Tap mode works fully! 👆";
+  var html='<div class="privacy" style="margin-top:14px">📷 '+msg+'</div>'
+    +'<button class="primary" id="fbTap">👆 Play with tap instead</button>'
+    +'<button class="ghost" id="fbRetry">↻ Try camera again</button>';
+  if(replace){container.innerHTML='<h2 class="q">Camera hiccup</h2>'+html;}
+  else container.innerHTML=html;
+  $("fbTap").onclick=function(){
+    draft.throwMode="tap";stopCamera();window._onDetection=null;
+    buildSteps();stepIdx=1;show("scr-setup");renderStep();
+  };
+  $("fbRetry").onclick=function(){buildSteps();stepIdx=steps.indexOf("allow");if(stepIdx<0)stepIdx=1;show("scr-setup");renderStep();};
+}
+function finishSetup(){
+  setup={throwMode:draft.throwMode,who:draft.throwMode==="camera"?"computer":draft.who,
+    opponent:draft.opponent,bestOf:draft.bestOf,name:draft.name};
+  lsSet("rps_setup",JSON.stringify(setup));
+  stopCamera(); window._onDetection=null;
+  renderEntry(); toast("Ready, "+setup.name+"! Tap Play ▶");
+}
+
+/* ============ match ============ */
+function names(){
+  if(setup.who==="2p")return {a:p1Name,b:p2Name,faceA:"😀",faceB:"😎"};
+  return {a:setup.name||"You",b:OPPONENTS[setup.opponent].name,faceA:"😀",faceB:OPPONENTS[setup.opponent].face};
+}
+function startMatch(){
+  audio();
+  match={winsA:0,winsB:0,round:1,throws:0,streak:0,bestStreak:0,tieStreak:0,busy:false,p1Pick:null,turn:"a"};
+  var n=names();
+  $("whoA").textContent=n.a;$("whoB").textContent=n.b;
+  $("faceA").textContent=n.faceA;$("faceB").textContent=n.faceB;
+  show("scr-play");
+  if(navigator.wakeLock&&navigator.wakeLock.request){
+    navigator.wakeLock.request("screen").then(function(w){wakeLock=w;}).catch(function(){});
+  }
+  updateScore(); roundPrompt();
+}
+function updateScore(){
+  var m=majority(setup.bestOf);
+  function pips(w){var s="";for(var i=0;i<m;i++)s+=i<w?"⭐":"☆";return s;}
+  $("pipsA").textContent=pips(match.winsA);
+  $("pipsB").textContent=pips(match.winsB);
+  $("roundLbl").textContent="Round "+match.round;
+  $("streakLbl").textContent=match.streak>=2?"🔥 x"+match.streak:"";
+}
+function resetArena(msg){
+  $("handA").textContent="✊";$("handB").textContent="✊";
+  $("hnameA").textContent="";$("hnameB").textContent="";
+  $("countWord").textContent="";$("banner").textContent=msg||"";$("banner").className="banner";
+  $("speech").style.display="none";
+  $("versus").classList.remove("shaking");
+}
+function throwButtonsHTML(prompt){
+  return '<div class="prompt">'+prompt+'</div><div class="throwrow">'
+    +THROWS.map(function(t){return '<button class="throwbtn" data-throw="'+t+'"><span class="em">'+EMOJI[t]+'</span>'+LABEL[t]+"</button>";}).join("")
+    +"</div>";
+}
+function roundPrompt(){
+  match.busy=false; match.p1Pick=null; match.turn="a";
+  var sudden=(match.winsA===majority(setup.bestOf)-1&&match.winsB===majority(setup.bestOf)-1);
+  resetArena(sudden?"⚡ SUDDEN DEATH — next win takes it!":"");
+  var c=$("playControls");
+  if(setup.throwMode==="camera"){
+    c.innerHTML='<div class="playcam">'+camBoxHTML("Show your hand in the box ✋")+"</div>"
+      +'<button class="primary" id="readyBtn">✊ Ready — countdown!</button>'
+      +'<button class="ghost" id="tapInsteadBtn">👆 Tap instead this match</button>';
+    startCameraInto($("camBox")).then(function(){
+      window._onDetection=function(det){var l=$("camLabel");if(l)l.textContent=detectionLabel(det);};
+    }).catch(function(){
+      toast("Camera couldn't start — tap mode it is! 👆");
+      setup.throwMode="tap";lsSet("rps_setup",JSON.stringify(setup));roundPrompt();
+    });
+    ensureHands().catch(function(){
+      toast("Hand-spotter couldn't load (offline?) — tap mode! 👆");
+      setup.throwMode="tap";lsSet("rps_setup",JSON.stringify(setup));stopCamera();roundPrompt();
+    });
+    $("readyBtn").onclick=function(){if(!match.busy)countdown(null);};
+    $("tapInsteadBtn").onclick=function(){
+      setup.throwMode="tap";lsSet("rps_setup",JSON.stringify(setup));
+      stopCamera();window._onDetection=null;roundPrompt();
+    };
+  }else if(setup.who==="2p"){
+    c.innerHTML=throwButtonsHTML(p1Name+", pick your throw 🙈");
+    c.querySelectorAll("[data-throw]").forEach(function(el){
+      el.onclick=function(){
+        match.p1Pick=el.getAttribute("data-throw");
+        /* cover screen: pick lives only in JS, never rendered */
+        c.innerHTML='<div class="cover"><div class="em">🙈</div><h2>Pass to '+p2Name+"!</h2><p>No peeking… "+p1Name+" has chosen.</p>"
+          +'<button class="primary" id="p2Ready">I\'m '+p2Name+" — ready!</button></div>";
+        resetArena("");
+        $("p2Ready").onclick=function(){
+          c.innerHTML=throwButtonsHTML(p2Name+", pick your throw!");
+          c.querySelectorAll("[data-throw]").forEach(function(el2){
+            el2.onclick=function(){countdown({a:match.p1Pick,b:el2.getAttribute("data-throw")});};
+          });
+        };
+      };
+    });
+  }else{
+    c.innerHTML=throwButtonsHTML("Tap your throw!");
+    c.querySelectorAll("[data-throw]").forEach(function(el){
+      el.onclick=function(){countdown({a:el.getAttribute("data-throw")});};
+    });
+  }
+}
+function countdown(picks){
+  if(match.busy)return; match.busy=true;
+  $("playControls").innerHTML="";
+  resetArena("");
+  $("versus").classList.add("shaking");
+  var words=["Rock…","Paper…","Scissors…","SHOOT!"];
+  var i=0;
+  function stepWord(){
+    $("countWord").textContent=words[i];
+    if(i<3)SFX.thump(); else SFX.shoot();
+    i++;
+    if(i<words.length){setTimeout(stepWord,450);return;}
+    /* SHOOT: resolve */
+    if(setup.throwMode==="camera"){
+      var t0=Date.now();
+      setTimeout(function(){
+        var recent=detectionLog.filter(function(d){return d.at>=t0-100&&d.throw&&d.confidence>=0.55;});
+        var counts={};recent.forEach(function(d){counts[d.throw]=(counts[d.throw]||0)+1;});
+        var best=null,bn=0;
+        Object.keys(counts).forEach(function(k){if(counts[k]>bn){bn=counts[k];best=k;}});
+        if(!best&&latestDetection&&latestDetection.throw&&latestDetection.confidence>=0.55&&Date.now()-latestDetection.at<900)best=latestDetection.throw;
+        if(!best){
+          $("versus").classList.remove("shaking");
+          $("countWord").textContent="";
+          $("banner").textContent="Hmm, not sure — show again! 🤔";
+          SFX.tie(); match.busy=false;
+          setTimeout(roundPrompt,1100);
+          return;
+        }
+        reveal(best,opponentPick(setup.opponent,Math.random,match.throws));
+      },350);
+    }else if(setup.who==="2p"){
+      setTimeout(function(){reveal(picks.a,picks.b);},250);
+    }else{
+      setTimeout(function(){reveal(picks.a,opponentPick(setup.opponent,Math.random,match.throws));},250);
+    }
+  }
+  stepWord();
+}
+function reveal(a,b){
+  match.throws++;
+  $("versus").classList.remove("shaking");
+  $("countWord").textContent="";
+  $("handA").textContent=EMOJI[a];$("handB").textContent=EMOJI[b];
+  $("hnameA").textContent=LABEL[a];$("hnameB").textContent=LABEL[b];
+  var res=judge(a,b), n=names(), banner=$("banner"), speech=$("speech");
+  if(res==="tie"){
+    match.tieStreak++;
+    banner.textContent=match.tieStreak>=2?"Tie again! Sudden-death energy ⚡":"Tie! Again! 🤝";
+    banner.className="banner"; SFX.tie();
+    if(setup.who!=="2p"){speech.textContent=OPPONENTS[setup.opponent].face+" "+pickLine("tie");speech.style.display="inline-block";}
+  }else{
+    match.tieStreak=0;
+    var phrase=PHRASE[a+">"+b]||PHRASE[b+">"+a]||"";
+    if(res==="a"){match.winsA++;match.streak++;match.bestStreak=Math.max(match.bestStreak,match.streak);}
+    else{match.winsB++;match.streak=0;}
+    if(setup.who==="2p"){
+      banner.textContent=phrase+" "+(res==="a"?p1Name:p2Name)+" wins the round! 🎉";
+      banner.className="banner win"; SFX.win(); confetti(26);
+    }else if(res==="a"){
+      banner.textContent=phrase+" You win! 🎉";banner.className="banner win";SFX.win();confetti(34);
+      speech.textContent=OPPONENTS[setup.opponent].face+" "+pickLine("lose");speech.style.display="inline-block";
+    }else{
+      banner.textContent=phrase+" "+OPPONENTS[setup.opponent].name+" wins!";banner.className="banner lose";SFX.lose();
+      speech.textContent=OPPONENTS[setup.opponent].face+" "+pickLine("win");speech.style.display="inline-block";
+    }
+  }
+  updateScore();
+  var winner=matchWinner(match.winsA,match.winsB,setup.bestOf);
+  var c=$("playControls");
+  c.innerHTML='<button class="primary" id="nextBtn" disabled>'+(winner?"🏆 See the result":"Next round →")+"</button>";
+  /* tap-through guard on reveal */
+  setTimeout(function(){var nb=$("nextBtn");if(nb)nb.disabled=false;},750);
+  $("nextBtn").onclick=function(){
+    if(winner){finishMatch(winner);return;}
+    if(res!=="tie")match.round++;
+    roundPrompt();
+  };
+}
+function pickLine(kind){
+  var lines=OPPONENTS[setup.opponent].lines[kind];
+  return lines[Math.floor(Math.random()*lines.length)];
+}
+var guardUntil=0;
+function finishMatch(winner){
+  stopCamera();window._onDetection=null;
+  if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}
+  var n=names();
+  var allTime=parseInt(lsGet("rps_best_streak")||"0",10)||0;
+  if(setup.who!=="2p"&&match.bestStreak>allTime){allTime=match.bestStreak;lsSet("rps_best_streak",String(allTime));}
+  if(setup.who!=="2p"&&allTime>0)postStreak(allTime);
+  if(setup.who==="2p"){
+    $("finTrophy").textContent="🏆";
+    $("finTitle").textContent=(winner==="a"?p1Name:p2Name)+" wins the match! 🎉";
+  }else if(winner==="a"){
+    $("finTrophy").textContent="🏆";
+    $("finTitle").textContent="You beat "+OPPONENTS[setup.opponent].name+"! 🎉";
+  }else{
+    $("finTrophy").textContent=OPPONENTS[setup.opponent].face;
+    $("finTitle").textContent=OPPONENTS[setup.opponent].name+" wins this time!";
+  }
+  $("finScore").textContent=n.a+" "+match.winsA+" — "+match.winsB+" "+n.b+" · Best of "+setup.bestOf;
+  $("finStreak").textContent=setup.who==="2p"?"Great game, both of you! 👏"
+    :"Best win streak this match: 🔥 x"+match.bestStreak+" · All-time best: 🔥 x"+allTime;
+  show("scr-finish");
+  if(winner==="a"||setup.who==="2p"){confetti(90);SFX.win();}
+  /* GAME-OVER TAP GUARD: 1.5s, buttons disabled+faded, progress fills, taps sparkle */
+  guardUntil=Date.now()+1500;
+  var btns=[$("againBtn"),$("changeBtn"),$("finHomeBtn"),$("homePill"),$("gearBtn")];
+  btns.forEach(function(b){b.disabled=true;if(b.tagName==="A")b.style.opacity=".45";});
+  $("guardNote").textContent="✨✨✨";
+  var bar=$("guardBar"),t0=Date.now();
+  (function fill(){
+    var p=Math.min(1,(Date.now()-t0)/1500);
+    bar.style.width=(p*100)+"%";
+    if(p<1)requestAnimationFrame(fill);
+    else{
+      btns.forEach(function(b){b.disabled=false;b.style.opacity="";});
+      $("guardNote").textContent="";
+      setTimeout(function(){bar.style.width="0";},300);
+    }
+  })();
+}
+document.addEventListener("pointerdown",function(e){
+  if(Date.now()<guardUntil&&$("scr-finish").classList.contains("on")){
+    sparkleAt(e.clientX,e.clientY);
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
+document.addEventListener("click",function(e){
+  if(Date.now()<guardUntil&&$("scr-finish").classList.contains("on")){
+    e.preventDefault();e.stopPropagation();
+  }
+},true);
+$("againBtn").onclick=function(){startMatch();};
+$("changeBtn").onclick=function(){startSetup();};
+$("finHomeBtn").onclick=function(){location.href="https://jameshgj.github.io/JJHQ-games/";};
+
+/* ============ sheets: gear / how / leaderboard ============ */
+function openSheet(html){
+  $("sheet").innerHTML=html+'<button class="primary" id="sheetClose">Done</button>';
+  $("sheetWrap").classList.add("on");
+  $("sheetClose").onclick=closeSheet;
+}
+function closeSheet(){$("sheetWrap").classList.remove("on");}
+$("sheetWrap").addEventListener("click",function(e){if(e.target===$("sheetWrap"))closeSheet();});
+function howHTML(){
+  return "<h2>❓ How to play</h2>"
+  +"<p><b>✊ Rock</b> smashes Scissors · <b>✋ Paper</b> covers Rock · <b>✌️ Scissors</b> cut Paper.</p>"
+  +"<p><b>📷 Camera mode:</b> hold your hand in the box, tap Ready, and throw on <b>SHOOT!</b> Fist = Rock, flat open hand = Paper, two fingers = Scissors. If the game isn't sure, it asks you to show again — it never guesses a loss.</p>"
+  +"<p>🔒 Your video stays on this device — nothing is uploaded, recorded or stored.</p>"
+  +"<p><b>Opponents:</b> 🐼 Bao Panda loves Paper · 🤖 Bolt Robot cycles Rock→Paper→Scissors (with the odd glitch) · 🐲 Dewi Dragon loves Rock · 🕊️ Seagull is pure chaos. Picking a trickier opponent <i>is</i> the difficulty setting!</p>"
+  +"<p>Ties replay the round and don't count. First to win most of the best-of takes the match. Win streaks 🔥 go on the family leaderboard (computer mode).</p>"
+  +"<p><b>👥 2 players:</b> tap mode, pass-and-play — Player 1 picks in secret, passes the screen, Player 2 picks.</p>";
+}
+$("howBtn").onclick=function(){openSheet(howHTML());};
+$("boardBtn").onclick=openBoard;
+function openBoard(){
+  openSheet("<h2>🏆 Best win streaks 🔥</h2><div id='boardBody'><p>Loading…</p></div>");
+  fetch(ENDPOINT+"?game=progressive-drawing-game&board=rps-streak")
+    .then(function(r){return r.json();})
+    .then(function(data){
+      var rows=(data&&(data.rows||data.scores||data.data))||(Array.isArray(data)?data:[]);
+      rows=rows.slice().sort(function(x,y){return (y.score||0)-(x.score||0);}).slice(0,10);
+      var medals=["🥇","🥈","🥉"];
+      $("boardBody").innerHTML=rows.length?rows.map(function(r,i){
+        return '<div class="boardrow"><span class="rk">'+(medals[i]||(i+1))+'</span><span class="nm">'+escapeHtml(r.name||"Player")+'</span><span>🔥 x'+(r.score||0)+"</span></div>";
+      }).join(""):"<p>No streaks yet — be the first! Play the computer and win rounds in a row 🔥</p>";
+    })
+    .catch(function(){
+      var el=$("boardBody");if(el)el.innerHTML="<p>Couldn't load the board (offline?). Your streaks are saved and will post when you're back online. 📴</p>";
+    });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+$("gearBtn").onclick=function(){
+  openSheet("<h2>⚙️ Settings</h2>"
+    +'<button class="ghost" id="gHow">❓ How to play</button>'
+    +'<button class="ghost" id="gBoard">🏆 Streak leaderboard</button>'
+    +'<button class="ghost" id="gSound">'+(muted?"🔇 Sound off — tap to turn on":"🔊 Sound on — tap to mute")+"</button>"
+    +'<button class="ghost" id="gSetup">🔀 Change setup</button>'
+    +"<label>Player 1 name (2-player)</label><input type='text' id='gP1' maxlength='20'>"
+    +"<label>Player 2 name (2-player)</label><input type='text' id='gP2' maxlength='20'>"
+    +"<p>📷 Camera video stays on this device — nothing is uploaded.</p>");
+  $("gP1").value=p1Name;$("gP2").value=p2Name;
+  $("gP1").onchange=function(){p1Name=this.value.trim()||"Player 1";lsSet("rps_p1",p1Name);};
+  $("gP2").onchange=function(){p2Name=this.value.trim()||"Player 2";lsSet("rps_p2",p2Name);};
+  $("gHow").onclick=function(){openSheet(howHTML());};
+  $("gBoard").onclick=openBoard;
+  $("gSound").onclick=function(){muted=!muted;lsSet("rps_muted",muted?"1":"0");updateSoundBtn();closeSheet();};
+  $("gSetup").onclick=function(){closeSheet();stopCamera();startSetup();};
+};
+
+/* ============ service worker update toast (JJHQ pattern) ============ */
+if(onJJHQ()&&"serviceWorker" in navigator){
+  navigator.serviceWorker.register("../sw.js").then(function(reg){
+    function watch(worker){
+      if(!worker)return;
+      worker.addEventListener("statechange",function(){
+        if(worker.state==="installed"&&navigator.serviceWorker.controller&&!sessionStorage.getItem("rps_sw_dismissed")){
+          var t=$("toast");
+          t.innerHTML="✨ Update ready — tap to refresh";
+          t.classList.add("on");
+          t.onclick=function(){
+            t.onclick=null;
+            var reloaded=false;
+            navigator.serviceWorker.addEventListener("controllerchange",function(){
+              if(!reloaded){reloaded=true;location.reload();}
+            });
+            worker.postMessage({type:"SKIP_WAITING"});
+            setTimeout(function(){if(!reloaded){reloaded=true;location.reload();}},1500);
+          };
+          setTimeout(function(){t.classList.remove("on");sessionStorage.setItem("rps_sw_dismissed","1");},9000);
+        }
+      });
+    }
+    if(reg.waiting)watch(reg.waiting);
+    reg.addEventListener("updatefound",function(){watch(reg.installing);});
+  }).catch(function(){});
+}
+
+/* ============ boot ============ */
+visitPing();
+flushOutbox();
+renderEntry();
+</script>
+</body>
+</html>
