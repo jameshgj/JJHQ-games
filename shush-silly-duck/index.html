@@ -1,0 +1,1433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#232a5e" />
+<meta name="description" content="Shush, Silly Duck! Pet, brush, feed, cuddle and sing to the upset duck to keep him quiet — don't wake the sleeper!" />
+<meta property="og:title" content="Shush, Silly Duck!" />
+<meta property="og:description" content="Pet, brush and cuddle the silly duck quiet — don't wake the baby!" />
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="data:," />
+<title>Shush, Silly Duck!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    color-scheme:light dark;
+    --ink:#232a5e; --ink-soft:#4a548c; --card:#ffffff; --sunny:#ffd93d; --coral:#ff7a59;
+    --pink:#ff8fb2; --mint:#5fd68b; --sky:#57b8ff; --gold:#ffb703;
+    --shadow:0 6px 0 rgba(16,20,60,.22),0 16px 32px rgba(16,20,60,.25);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{ --ink:#f2f4ff; --ink-soft:#b9c2ee; --card:#2a3168; }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(180deg,#141b47 0%,#232a5e 45%,#3d2c6e 78%,#5b3a72 100%);
+    color:#fff; min-height:100dvh; overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font-family:inherit;cursor:pointer;min-height:2.75rem;}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sunny);outline-offset:2px;}
+  .screen{display:none;max-width:560px;margin:0 auto;padding:14px 16px 18px;min-height:100dvh;flex-direction:column;}
+  .screen.on{display:flex;}
+  @media(min-width:700px){ .screen{max-width:640px;} }
+
+  /* ---------- shared bits ---------- */
+  .toprow{display:flex;align-items:center;gap:10px;}
+  .home-pill{
+    display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;
+    background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-weight:900;font-size:15px;
+    border:2px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);white-space:nowrap;
+  }
+  .home-pill:active{transform:scale(.96);}
+  h1.title{
+    font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-size:clamp(30px,8.4vw,44px);line-height:1.02;
+    margin:0;letter-spacing:.2px;text-shadow:0 3px 0 rgba(16,20,60,.45);
+  }
+  h1.title .duck-word{color:var(--sunny);}
+  .tagline{font-size:17px;font-weight:800;color:#dfe5ff;margin:10px 2px 0;line-height:1.35;}
+  .play-btn{
+    display:block;width:100%;border:0;border-radius:26px;padding:20px;font-size:30px;font-weight:900;
+    font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;color:#4a2c00;
+    background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 8px 0 #c47f02,0 18px 30px rgba(0,0,0,.35);
+  }
+  .play-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #c47f02;}
+  .chip{
+    border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;
+    padding:10px 16px;font-weight:900;font-size:15px;min-height:44px;
+  }
+  .chip:active{transform:scale(.96);}
+  .setup-chip{width:100%;text-align:center;font-size:15px;}
+  .chip-row{display:flex;gap:10px;justify-content:center;margin-top:12px;}
+  .best-line{text-align:center;font-weight:900;color:#ffe9a8;margin-top:12px;font-size:15px;min-height:20px;}
+
+  /* ---------- scene ---------- */
+  .scene{
+    position:relative;flex:1;min-height:300px;border-radius:28px;overflow:hidden;margin:14px 0;
+    background:linear-gradient(180deg,#1c2560 0%,#2c3577 52%,#274b6b 78%,#1d5c5a 100%);
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.14),var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  .scene .moon{position:absolute;top:16px;right:20px;font-size:44px;filter:drop-shadow(0 0 14px rgba(255,240,180,.8));}
+  .scene .star{position:absolute;color:#fff;opacity:.85;animation:twinkle 2.6s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.35;transform:scale(.8);}50%{opacity:1;transform:scale(1.15);}}
+  .pond{position:absolute;left:0;right:0;bottom:0;height:23%;
+    background:linear-gradient(180deg,rgba(87,184,255,.5),rgba(23,90,140,.85));border-top:3px solid rgba(255,255,255,.35);}
+  .pond::after{content:"";position:absolute;inset:8px 0 auto;height:10px;
+    background:repeating-linear-gradient(90deg,transparent 0 26px,rgba(255,255,255,.35) 26px 44px);border-radius:99px;}
+  .duck-wrap{position:absolute;left:4%;bottom:9%;width:56%;max-width:300px;z-index:3;}
+  .duck-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .duck-shake{animation:duckShake var(--shake-dur,0s) ease-in-out infinite;}
+  @keyframes duckShake{0%,100%{transform:translate(0,0) rotate(0);}25%{transform:translate(calc(var(--shake-amt,0px)*-1),1px) rotate(-1.6deg);}
+    75%{transform:translate(var(--shake-amt,0px),-1px) rotate(1.6deg);}}
+  .duck-bob{animation:duckBob 2.4s ease-in-out infinite;transform-origin:50% 85%;}
+  @keyframes duckBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+  .duck-squish{animation:squish .45s ease;}
+  @keyframes squish{0%{transform:scale(1,1);}35%{transform:scale(1.07,.9);}70%{transform:scale(.97,1.05);}100%{transform:scale(1,1);}}
+  .duck-wiggle{animation:wiggle .7s ease;}
+  @keyframes wiggle{0%,100%{transform:rotate(0);}20%{transform:rotate(-5deg);}45%{transform:rotate(5deg);}70%{transform:rotate(-3deg);}}
+  .sleeper-wrap{position:absolute;right:2%;bottom:12%;width:42%;max-width:220px;z-index:2;}
+  .sleeper-wrap svg{width:100%;height:auto;display:block;overflow:visible;}
+  .zzz{position:absolute;right:23%;bottom:52%;font-family:"Baloo 2",sans-serif;font-weight:800;color:#cfe0ff;z-index:4;pointer-events:none;}
+  .zzz span{position:absolute;animation:zFloat 3s ease-in infinite;opacity:0;}
+  .zzz span:nth-child(1){font-size:18px;animation-delay:0s;}
+  .zzz span:nth-child(2){font-size:26px;left:16px;animation-delay:1s;}
+  .zzz span:nth-child(3){font-size:36px;left:36px;animation-delay:2s;}
+  @keyframes zFloat{0%{transform:translateY(8px);opacity:0;}30%{opacity:1;}100%{transform:translateY(-34px);opacity:0;}}
+  .bubble{
+    position:absolute;z-index:6;background:#fff;color:var(--ink);border-radius:20px;padding:8px 14px;
+    font-family:"Baloo 2",sans-serif;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.3);
+    transform-origin:20% 100%;transition:transform .18s ease,font-size .18s ease,background .18s;pointer-events:none;white-space:nowrap;
+  }
+  .bubble::after{content:"";position:absolute;left:22px;bottom:-9px;border:6px solid transparent;border-top:10px solid #fff;border-bottom:0;}
+  .quack-bubble{left:6%;top:9%;font-size:18px;}
+  .quack-bubble.loud{background:#ffe3d9;color:#8a2b00;}
+  .quack-bubble.opera{background:#ffd93d;color:#6b3d00;}
+  .thought{
+    position:absolute;z-index:6;right:6%;top:6%;background:#fff;color:var(--ink);border-radius:999px;
+    padding:8px 14px;font-weight:900;font-size:17px;box-shadow:0 6px 16px rgba(0,0,0,.3);pointer-events:none;
+    animation:thoughtBob 2s ease-in-out infinite;
+  }
+  .thought::after{content:"";position:absolute;left:14px;bottom:-13px;width:12px;height:12px;background:#fff;border-radius:50%;
+    box-shadow:-9px 9px 0 -3px #fff;}
+  @keyframes thoughtBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+  .thought .want-label{font-size:13px;color:var(--ink-soft);display:block;text-align:center;line-height:1;}
+  .tool-badge{position:absolute;z-index:7;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));display:none;}
+  .floaty{position:absolute;z-index:8;pointer-events:none;font-size:24px;animation:floatUp 1.15s ease-out forwards;}
+  @keyframes floatUp{0%{transform:translateY(0) scale(.7);opacity:0;}18%{opacity:1;transform:translateY(-10px) scale(1.15);}
+    100%{transform:translateY(-78px) scale(1) rotate(10deg);opacity:0;}}
+  .popup{
+    position:absolute;z-index:9;left:50%;top:34%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:24px;max-width:94%;color:#fff;text-shadow:0 3px 0 rgba(16,20,60,.6);
+    opacity:0;white-space:nowrap;
+  }
+  .popup.show{animation:popupPop 1.25s ease forwards;}
+  @keyframes popupPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6);}18%{opacity:1;transform:translate(-50%,-55%) scale(1.12);}
+    32%{transform:translate(-50%,-62%) scale(1);}78%{opacity:1;}100%{opacity:0;transform:translate(-50%,-95%) scale(1);}}
+  .banner{
+    position:absolute;z-index:9;left:50%;top:30%;transform:translateX(-50%);background:rgba(255,217,61,.96);color:#5a3800;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:21px;padding:10px 20px;border-radius:999px;
+    box-shadow:0 8px 20px rgba(0,0,0,.35);opacity:0;pointer-events:none;white-space:nowrap;
+  }
+  .banner.show{animation:bannerIn 2.2s ease forwards;}
+  @keyframes bannerIn{0%{opacity:0;transform:translateX(-50%) translateY(-16px) scale(.8);}15%{opacity:1;transform:translateX(-50%) scale(1.05);}
+    25%{transform:translateX(-50%) scale(1);}82%{opacity:1;}100%{opacity:0;}}
+  .sparkle{position:absolute;z-index:10;pointer-events:none;font-size:20px;animation:spark .7s ease-out forwards;}
+  @keyframes spark{0%{transform:scale(.4) rotate(0);opacity:1;}100%{transform:scale(1.5) translateY(-26px) rotate(50deg);opacity:0;}}
+
+  /* ---------- questions ---------- */
+  .dots{display:flex;gap:8px;justify-content:center;margin:16px 0 6px;}
+  .dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.3);}
+  .dots i.on{background:var(--sunny);transform:scale(1.25);}
+  .q-title{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,8vw,40px);text-align:center;margin:14px 0 6px;line-height:1.1;}
+  .q-sub{text-align:center;color:#dfe5ff;font-weight:800;margin:0 0 18px;font-size:16px;}
+  .opt{
+    display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;border-radius:24px;padding:18px 20px;
+    margin:0 0 14px;background:var(--card);color:var(--ink);box-shadow:var(--shadow);font-size:22px;font-weight:900;
+    font-family:"Baloo 2",sans-serif;min-height:76px;
+  }
+  .opt .big{font-size:42px;line-height:1;}
+  .opt small{display:block;font-family:"Nunito",sans-serif;font-size:14px;font-weight:800;color:var(--ink-soft);}
+  .opt:active{transform:scale(.98);}
+  .opt.picked{outline:4px solid var(--sunny);}
+  .back-btn{align-self:flex-start;}
+  .name-input{
+    width:100%;font-size:26px;font-weight:900;text-align:center;padding:18px;border-radius:24px;border:3px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.95);color:#232a5e;font-family:"Baloo 2",sans-serif;margin-bottom:16px;min-height:72px;
+  }
+  .spacer{flex:1;}
+
+  /* ---------- game HUD ---------- */
+  .hud{display:flex;align-items:center;gap:8px;}
+  .hud .score-pill{
+    flex:1;text-align:center;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.3);
+    border-radius:999px;padding:8px 6px;font-weight:900;font-size:17px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .icon-btn{
+    width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);
+    color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .meters{margin-top:10px;display:grid;gap:8px;}
+  .meter-row{display:flex;align-items:center;gap:10px;}
+  .meter-label{width:118px;font-weight:900;font-size:14px;line-height:1.15;}
+  .meter-label small{display:block;color:#c9d3ff;font-size:11px;font-weight:800;}
+  .meter{flex:1;height:24px;border-radius:999px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);overflow:hidden;position:relative;}
+  .meter .fill{height:100%;width:0%;border-radius:999px;transition:width .15s linear;}
+  #upsetFill{background:linear-gradient(90deg,#5fd68b,#ffd93d 55%,#ff7a59 82%,#e63946);}
+  #wakeFill{background:linear-gradient(90deg,#57b8ff,#b388ff 60%,#ff4d6d);}
+  .meter.danger{animation:meterPulse .5s ease-in-out infinite alternate;}
+  @keyframes meterPulse{from{box-shadow:0 0 0 0 rgba(255,77,109,.0);}to{box-shadow:0 0 0 5px rgba(255,77,109,.55);}}
+  .meter-face{font-size:26px;width:34px;text-align:center;}
+  .streak-row{display:flex;gap:8px;margin-top:9px;}
+  .streak-row .pill{
+    flex:1;text-align:center;background:rgba(255,255,255,.13);border-radius:999px;padding:7px 4px;
+    font-weight:900;font-size:14px;border:2px solid rgba(255,255,255,.22);
+  }
+  .hint-line{text-align:center;font-weight:900;font-size:16px;color:#ffe9a8;min-height:24px;margin:8px 0 2px;text-shadow:0 2px 0 rgba(16,20,60,.5);}
+
+  /* ---------- action bar ---------- */
+  .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px;}
+  .act{
+    position:relative;border:0;border-radius:20px;padding:10px 2px 8px;min-height:84px;color:#232a5e;
+    background:linear-gradient(180deg,#ffffff,#e6ecff);box-shadow:0 5px 0 rgba(16,20,60,.35);
+    font-weight:900;font-size:13px;line-height:1.15;overflow:hidden;
+  }
+  .act .ic{font-size:32px;display:block;line-height:1.15;}
+  .act:active{transform:translateY(3px);}
+  .act.want{outline:4px solid var(--gold);animation:wantPulse .8s ease-in-out infinite alternate;}
+  @keyframes wantPulse{from{box-shadow:0 5px 0 rgba(16,20,60,.35),0 0 0 0 rgba(255,183,3,.0);}
+    to{box-shadow:0 5px 0 rgba(16,20,60,.35),0 0 0 7px rgba(255,183,3,.45);}}
+  .act.tool-on{background:linear-gradient(180deg,#ffe066,#ffb703);}
+  .act .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(35,42,94,.38);height:0%;pointer-events:none;}
+  .act.cooling{filter:saturate(.45);}
+  .act .holdring{position:absolute;inset:0;background:rgba(255,143,178,.45);height:0%;top:auto;pointer-events:none;}
+
+  /* ---------- sheets ---------- */
+  .sheet-card{background:var(--card);color:var(--ink);border-radius:28px;padding:22px;box-shadow:var(--shadow);margin-top:14px;}
+  .sheet-card h2{font-family:"Baloo 2",sans-serif;margin:0 0 12px;font-size:30px;}
+  .board-list{list-style:none;margin:0;padding:0;}
+  .board-list li{display:flex;align-items:center;gap:12px;padding:11px 6px;border-bottom:2px dashed rgba(127,140,200,.35);font-weight:900;font-size:17px;}
+  .board-list li:last-child{border-bottom:0;}
+  .board-list .rank{width:38px;text-align:center;font-size:20px;}
+  .board-list .who{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .gear-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:2px dashed rgba(127,140,200,.35);font-weight:900;font-size:17px;}
+  .gear-row:last-child{border-bottom:0;}
+  .gear-row .grow{flex:1;}
+  .gear-row small{display:block;color:var(--ink-soft);font-size:13px;font-weight:800;}
+  .toggle{border:0;border-radius:999px;padding:10px 18px;font-weight:900;font-size:15px;background:#e6ecff;color:#232a5e;min-height:44px;}
+  .toggle[aria-pressed="true"]{background:var(--mint);color:#07331a;}
+  .gear-name{flex:1;font-size:18px;font-weight:900;padding:12px;border-radius:16px;border:2px solid rgba(127,140,200,.5);
+    background:#fff;color:#232a5e;font-family:inherit;min-height:48px;min-width:0;}
+  .how-step{display:flex;gap:14px;align-items:flex-start;padding:10px 0;font-weight:800;font-size:16px;line-height:1.4;}
+  .how-step .ic{font-size:32px;line-height:1.1;}
+  .wide-btn{width:100%;border:0;border-radius:20px;padding:16px;font-size:19px;font-weight:900;margin-top:14px;
+    background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;box-shadow:0 5px 0 #c47f02;font-family:"Baloo 2",sans-serif;}
+  .wide-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c47f02;}
+  .wide-btn.ghost{background:rgba(255,255,255,.16);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.4);}
+
+  /* ---------- game over ---------- */
+  .over-card{text-align:center;}
+  .over-emoji{font-size:54px;line-height:1.1;}
+  .over-title{font-family:"Baloo 2",sans-serif;font-size:34px;margin:4px 0 2px;line-height:1.05;}
+  .over-sub{font-weight:800;color:#dfe5ff;margin:0 0 6px;font-size:16px;}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+  .stat{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.25);border-radius:20px;padding:9px 6px;}
+  .stat b{display:block;font-size:24px;font-family:"Baloo 2",sans-serif;}
+  .stat span{font-size:13px;font-weight:900;color:#c9d3ff;}
+  .guard-wrap{margin-top:16px;}
+  .guard-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden;}
+  .guard-bar i{display:block;height:100%;width:0%;background:var(--sunny);border-radius:99px;}
+  .guard-note{text-align:center;font-weight:900;color:#ffe9a8;margin:8px 0 0;font-size:15px;min-height:20px;}
+  .over-btns{transition:opacity .3s;}
+  .over-btns.guarded{opacity:.35;pointer-events:none;}
+  .over-btns.guarded button{filter:saturate(.4);}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(80px);z-index:60;background:#fff;color:#232a5e;border-radius:999px;
+    padding:10px 12px 10px 20px;font-weight:900;font-size:15px;box-shadow:0 14px 34px rgba(0,0,0,.4);
+    display:flex;align-items:center;gap:10px;transition:transform .3s ease;max-width:92vw;
+  }
+  #toast.on{transform:translateX(-50%) translateY(0);}
+  #toast[hidden]{display:none;}
+  #toast button{border:0;border-radius:999px;background:#e6ecff;color:#232a5e;font-weight:900;padding:8px 14px;min-height:40px;font-size:14px;}
+  #toast .toast-x{background:transparent;font-size:17px;padding:8px 10px;}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ ENTRY ============ -->
+<section class="screen" id="screen-entry">
+  <div class="toprow">
+    <h1 class="title" style="flex:1;">Shush, Silly <span class="duck-word">Duck!</span></h1>
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+  </div>
+  <p class="tagline" id="entryTagline">Pet, brush and cuddle the upset duck quiet — don't wake the baby!</p>
+  <div class="scene" id="entryScene" aria-hidden="true"></div>
+  <button class="chip setup-chip" id="setupChip" type="button"></button>
+  <div style="height:12px;"></div>
+  <button class="play-btn" id="playBtn" type="button">▶ Play</button>
+  <div class="chip-row">
+    <button class="chip" id="boardBtn" type="button">🏆 Board</button>
+    <button class="chip" id="gearBtn" type="button">⚙️ Gear</button>
+  </div>
+  <div class="best-line" id="bestLine"></div>
+</section>
+
+<!-- ============ QUESTIONS ============ -->
+<section class="screen" id="screen-q">
+  <div class="toprow">
+    <button class="chip back-btn" id="qBack" type="button">‹ Back</button>
+    <h1 class="title" style="flex:1;font-size:23px;">Shush, Silly <span class="duck-word">Duck!</span></h1>
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+  </div>
+  <div class="dots" id="qDots"><i></i><i></i><i></i></div>
+  <div id="qBody"></div>
+  <div class="scene" id="qScene" style="min-height:190px;" aria-hidden="true"></div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section class="screen" id="screen-game">
+  <div class="hud">
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+    <div class="score-pill"><span>⭐ <span id="hudScore">0</span></span><span style="color:#c9d3ff;">·</span><span id="hudRound">Round 1</span></div>
+    <button class="icon-btn" id="muteBtn" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
+  </div>
+  <div class="meters">
+    <div class="meter-row">
+      <div class="meter-label">🦆 Duck upset<small id="upsetWord">calm…</small></div>
+      <div class="meter" id="upsetMeter"><div class="fill" id="upsetFill"></div></div>
+      <div class="meter-face" id="upsetFace">😌</div>
+    </div>
+    <div class="meter-row">
+      <div class="meter-label"><span id="wakeLabel">👶 Wake-up</span><small id="wakeWord">fast asleep</small></div>
+      <div class="meter" id="wakeMeter"><div class="fill" id="wakeFill"></div></div>
+      <div class="meter-face" id="wakeFace">😴</div>
+    </div>
+  </div>
+  <div class="streak-row">
+    <div class="pill">💛 Calm streak <span id="streakVal">0s</span></div>
+    <div class="pill">✨ Combo <span id="comboVal">×1</span></div>
+    <div class="pill">🏆 Best <span id="bestVal">0</span></div>
+  </div>
+  <div class="scene" id="gameScene"></div>
+  <div class="hint-line" id="hintLine">Stroke the duck to pet him! ✋</div>
+  <div class="actions" id="actionBar"></div>
+</section>
+
+<!-- ============ GAME OVER ============ -->
+<section class="screen" id="screen-over">
+  <div class="toprow">
+    <h1 class="title" style="flex:1;font-size:30px;">Shush, Silly <span class="duck-word">Duck!</span></h1>
+    <a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+  </div>
+  <div class="scene" id="overScene" style="min-height:150px;flex:0 1 auto;height:19dvh;" aria-hidden="true"></div>
+  <div class="over-card">
+    <div class="over-emoji" id="overEmoji">🦆💨</div>
+    <div class="over-title" id="overTitle">Oops! Too loud!</div>
+    <p class="over-sub" id="overSub">The baby woke up. Gentle hands — try again!</p>
+    <div class="stat-grid">
+      <div class="stat"><b id="statScore">0</b><span>⭐ Score</span></div>
+      <div class="stat"><b id="statBest">0</b><span>🏆 Best</span></div>
+      <div class="stat"><b id="statRound">1</b><span>🌙 Round reached</span></div>
+      <div class="stat"><b id="statCombo">×1</b><span>✨ Best combo</span></div>
+    </div>
+    <div class="guard-wrap" id="guardWrap">
+      <div class="guard-bar"><i id="guardFill"></i></div>
+      <p class="guard-note" id="guardNote">🤫 Shhh… settling the duck…</p>
+    </div>
+    <div class="over-btns guarded" id="overBtns">
+      <button class="play-btn" id="againBtn" type="button" disabled>▶ Play again</button>
+      <div class="chip-row">
+        <button class="chip" id="overBoardBtn" type="button" disabled>🏆 Board</button>
+        <a class="chip" id="overHomeBtn" href="https://jameshgj.github.io/JJHQ-games/" style="text-decoration:none;display:inline-flex;align-items:center;">🏠 Home</a>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section class="screen" id="screen-board">
+  <div class="toprow">
+    <button class="chip back-btn" data-back type="button">‹ Back</button>
+    <div style="flex:1;"></div>
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+  </div>
+  <div class="sheet-card">
+    <h2>🏆 Quietest duck-keepers</h2>
+    <ul class="board-list" id="boardList"><li>Loading… 🦆</li></ul>
+    <button class="wide-btn" id="boardRefresh" type="button">↻ Refresh</button>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<!-- ============ GEAR ============ -->
+<section class="screen" id="screen-gear">
+  <div class="toprow">
+    <button class="chip back-btn" data-back type="button">‹ Back</button>
+    <div style="flex:1;"></div>
+    <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+  </div>
+  <div class="sheet-card">
+    <h2>⚙️ Gear</h2>
+    <div class="gear-row">
+      <div class="grow">🔊 Sound<small>Quacks, purrs and opera</small></div>
+      <button class="toggle" id="gearMute" type="button" aria-pressed="true">On</button>
+    </div>
+    <div class="gear-row">
+      <div class="grow">✏️ Your name<small>Shared with the other JJHQ games</small></div>
+    </div>
+    <div class="gear-row" style="border-bottom:0;padding-top:0;">
+      <input class="gear-name" id="gearName" maxlength="24" autocomplete="off" placeholder="Your name" />
+      <button class="toggle" id="gearSaveName" type="button">Save</button>
+    </div>
+    <div class="gear-row">
+      <div class="grow">🦆 Change sleeper or bravery<small>Answer the questions again</small></div>
+      <button class="toggle" id="gearRedo" type="button">Redo</button>
+    </div>
+  </div>
+  <div class="sheet-card">
+    <h2>❓ How to play</h2>
+    <div class="how-step"><span class="ic">🦆</span><span>The duck gets <b>upset</b> and quacks louder and sillier — honks, trumpet, even opera!</span></div>
+    <div class="how-step"><span class="ic">💭</span><span>His <b>thought bubble</b> shows what he wants. Doing that nice thing calms him <b>extra</b> and builds your combo ✨</span></div>
+    <div class="how-step"><span class="ic">✋</span><span><b>Stroke</b> him to pet, tap 🪮 then stroke to brush, tap 🍞 for a snack, <b>hold</b> 🤗 to cuddle, tap 🎵 to sing.</span></div>
+    <div class="how-step"><span class="ic">😴</span><span>Any nice thing helps a bit. But if he stays super loud, the <b>wake-up meter</b> fills… and the sleeper wakes!</span></div>
+    <div class="how-step"><span class="ic">💛</span><span>Keep him calm for a streak, survive the rounds — he gets upset faster each round!</span></div>
+  </div>
+  <div class="spacer"></div>
+</section>
+
+<div id="toast" hidden><span id="toastText"></span><button id="toastAction" type="button" hidden></button><button class="toast-x" id="toastX" type="button" aria-label="Dismiss">✕</button></div>
+
+<script>
+"use strict";
+/* ================= storage ================= */
+function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function $(id){ return document.getElementById(id); }
+var reducedMotion = false;
+try{ reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+
+var SLEEPERS = {
+  baby:   {icon:"👶", label:"Baby",   wake:"The baby woke up!"},
+  farmer: {icon:"🧑‍🌾", label:"Farmer", wake:"The farmer woke up!"},
+  bear:   {icon:"🐻", label:"Bear",   wake:"The bear woke up!"}
+};
+var DIFFS = {
+  cosy:   {icon:"🌱", label:"Cosy",   rise:2.1, wakeRate:4.2, surge:6,  scoreMul:1},
+  normal: {icon:"⭐", label:"Normal", rise:3.1, wakeRate:6.0, surge:8,  scoreMul:1.25},
+  wild:   {icon:"🔥", label:"Wild",   rise:4.4, wakeRate:8.0, surge:11, scoreMul:1.6}
+};
+var ACTIONS = {
+  pet:    {icon:"✋", label:"Pet",    calm:4,   cd:0.45},
+  brush:  {icon:"🪮", label:"Brush",  calm:5,   cd:0.45},
+  snack:  {icon:"🍞", label:"Snack",  calm:13,  cd:6},
+  cuddle: {icon:"🤗", label:"Cuddle", calm:13,  cd:5},
+  sing:   {icon:"🎵", label:"Sing",   calm:11,  cd:8}
+};
+var ACTION_ORDER = ["pet","brush","snack","cuddle","sing"];
+var WANT_HINT = {
+  pet:"Duck wants pets! Stroke him ✋",
+  brush:"Duck wants a brush! Tap 🪮 then stroke him",
+  snack:"Duck wants a snack! Tap 🍞",
+  cuddle:"Duck wants a cuddle! Hold 🤗",
+  sing:"Duck wants a song! Tap 🎵"
+};
+
+var setup = {sleeper:"baby", difficulty:"normal", done:false};
+try{
+  var savedSetup = JSON.parse(storeGet("shush_setup")||"null");
+  if(savedSetup && SLEEPERS[savedSetup.sleeper] && DIFFS[savedSetup.difficulty]) setup = savedSetup;
+}catch(e){}
+var muted = storeGet("shush_muted")==="1";
+var best = parseInt(storeGet("shush_best")||"0",10)||0;
+
+function playerName(){ return (storeGet("jjhq_player_name")||"").trim(); }
+function saveSetup(){ storeSet("shush_setup", JSON.stringify(setup)); }
+
+/* ================= scene art (inline SVG) ================= */
+function duckSVG(){
+  return '<svg viewBox="0 0 260 220" role="img" aria-label="Silly duck">'
+  + '<ellipse cx="118" cy="202" rx="86" ry="13" fill="rgba(10,20,60,.35)"/>'
+  + '<g class="duck-body-g">'
+  +   '<path class="tail" d="M38 128 Q8 108 14 84 Q34 92 44 104 Q30 84 44 66 Q58 88 62 112 Z" fill="#f4b942"/>'
+  +   '<ellipse cx="118" cy="146" rx="82" ry="56" fill="#ffd93d"/>'
+  +   '<ellipse cx="128" cy="162" rx="58" ry="38" fill="#ffe89a"/>'
+  +   '<path class="wing" d="M78 128 Q128 104 162 134 Q132 172 88 162 Q66 146 78 128Z" fill="#f4b942"/>'
+  +   '<circle cx="188" cy="78" r="47" fill="#ffd93d"/>'
+  +   '<path class="tuft" d="M172 38 Q166 14 150 10 Q168 26 170 34 Q176 12 192 8 Q184 26 186 36 Q198 18 210 20 Q196 32 196 42" fill="none" stroke="#f4b942" stroke-width="7" stroke-linecap="round"/>'
+  +   '<g class="beak"><path d="M222 72 Q258 66 262 82 Q244 94 222 90Z" fill="#ff8c42"/>'
+  +   '<path class="beak-low" d="M224 90 Q246 92 254 98 Q238 108 222 100Z" fill="#f97316"/></g>'
+  +   '<circle class="cheek" cx="196" cy="98" r="13" fill="#ff8fb2" opacity=".55"/>'
+  +   '<g class="eye-open"><circle cx="198" cy="70" r="8" fill="#232a5e"/><circle cx="201" cy="67" r="2.8" fill="#fff"/></g>'
+  +   '<path class="eye-happy" d="M188 72 Q198 60 208 72" fill="none" stroke="#232a5e" stroke-width="5" stroke-linecap="round" style="display:none"/>'
+  +   '<path class="brow" d="M184 52 L210 60" stroke="#8a5a00" stroke-width="6" stroke-linecap="round" opacity="0"/>'
+  +   '<path d="M96 198 l-8 12 M140 198 l8 12" stroke="#ff8c42" stroke-width="8" stroke-linecap="round"/>'
+  + '</g></svg>';
+}
+function sleeperSVG(kind){
+  if(kind==="farmer"){
+    return '<svg viewBox="0 0 220 190" role="img" aria-label="Sleeping farmer">'
+    + '<rect x="8" y="52" width="20" height="112" rx="8" fill="#8a5a33"/><rect x="192" y="84" width="20" height="80" rx="8" fill="#8a5a33"/>'
+    + '<rect x="8" y="128" width="204" height="22" rx="10" fill="#a9713f"/>'
+    + '<rect x="24" y="102" width="62" height="30" rx="14" fill="#fff"/>'
+    + '<rect x="70" y="104" width="128" height="34" rx="16" fill="#5b8c5a"/>'
+    + '<rect x="70" y="104" width="128" height="13" rx="6" fill="#7ab87a"/>'
+    + '<circle cx="58" cy="98" r="24" fill="#f2c49b"/>'
+    + '<path class="sleeper-eye" d="M46 98 Q52 103 58 98" stroke="#5a3a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M30 84 Q58 62 88 84 L94 92 Q58 80 24 92Z" fill="#e9c46a"/>'
+    + '<path d="M44 82 Q58 58 74 82Z" fill="#d9a441"/>'
+    + '<circle cx="44" cy="108" r="6" fill="#ff8fb2" opacity=".6"/></svg>';
+  }
+  if(kind==="bear"){
+    return '<svg viewBox="0 0 220 190" role="img" aria-label="Sleeping bear">'
+    + '<path d="M14 178 L14 96 Q14 22 110 22 Q206 22 206 96 L206 178Z" fill="#4a4e69"/>'
+    + '<path d="M38 178 L38 104 Q38 46 110 46 Q182 46 182 104 L182 178Z" fill="#22223b"/>'
+    + '<ellipse cx="112" cy="150" rx="62" ry="34" fill="#8a5a33"/>'
+    + '<circle cx="70" cy="112" r="34" fill="#a9713f"/>'
+    + '<circle cx="46" cy="86" r="13" fill="#a9713f"/><circle cx="46" cy="86" r="6" fill="#d9a97a"/>'
+    + '<circle cx="94" cy="84" r="13" fill="#a9713f"/><circle cx="94" cy="84" r="6" fill="#d9a97a"/>'
+    + '<ellipse cx="82" cy="124" rx="17" ry="12" fill="#e8c39a"/><ellipse cx="88" cy="118" rx="7" ry="5" fill="#3a2410"/>'
+    + '<path class="sleeper-eye" d="M54 108 Q61 113 68 108" stroke="#3a2410" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<ellipse cx="150" cy="168" rx="20" ry="11" fill="#a9713f"/></svg>';
+  }
+  return '<svg viewBox="0 0 220 190" role="img" aria-label="Sleeping baby">'
+  + '<rect x="16" y="66" width="188" height="86" rx="18" fill="#f7cad9"/>'
+  + '<g fill="#fff"><rect x="34" y="78" width="10" height="62" rx="5"/><rect x="62" y="78" width="10" height="62" rx="5"/>'
+  + '<rect x="90" y="78" width="10" height="62" rx="5"/><rect x="118" y="78" width="10" height="62" rx="5"/>'
+  + '<rect x="146" y="78" width="10" height="62" rx="5"/><rect x="174" y="78" width="10" height="62" rx="5"/></g>'
+  + '<rect x="16" y="66" width="188" height="16" rx="8" fill="#ff8fb2"/>'
+  + '<rect x="16" y="138" width="188" height="16" rx="8" fill="#ff8fb2"/>'
+  + '<rect x="30" y="154" width="12" height="24" rx="5" fill="#c97b9a"/><rect x="178" y="154" width="12" height="24" rx="5" fill="#c97b9a"/>'
+  + '<circle cx="66" cy="92" r="25" fill="#ffd9b8"/>'
+  + '<path d="M52 72 Q66 58 80 72 Q66 66 52 72Z" fill="#8a5a33"/>'
+  + '<path class="sleeper-eye" d="M54 92 Q60 97 66 92" stroke="#7a4a21" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+  + '<circle cx="52" cy="102" r="6" fill="#ff8fb2" opacity=".75"/>'
+  + '<path d="M88 104 Q140 88 184 104 L184 138 L88 138Z" fill="#a8dadc"/>'
+  + '<circle cx="150" cy="66" r="10" fill="#ffd93d"/><path d="M150 56 l3 7 7 1 -5 5 1 7 -6-3 -6 3 1-7 -5-5 7-1Z" fill="#ffb703"/></svg>';
+}
+function buildScene(el, opts){
+  opts = opts||{};
+  var stars = "";
+  var starPos = [[8,12],[22,6],[38,16],[55,8],[70,14],[86,26],[14,30],[48,26],[64,34]];
+  for(var i=0;i<starPos.length;i++){
+    stars += '<span class="star" style="left:'+starPos[i][0]+'%;top:'+starPos[i][1]+'%;font-size:'+(10+(i%3)*5)+'px;animation-delay:'+(i*0.35)+'s;">✦</span>';
+  }
+  el.innerHTML =
+    stars
+    + '<div class="moon">🌙</div>'
+    + '<div class="pond"></div>'
+    + '<div class="sleeper-wrap">'+sleeperSVG(setup.sleeper)+'</div>'
+    + '<div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>'
+    + '<div class="duck-wrap"><div class="duck-shake"><div class="duck-bob" id="'+(opts.duckId||"")+'">'+duckSVG()+'</div></div></div>'
+    + (opts.bubbles
+        ? '<div class="bubble quack-bubble" id="quackBubble">peep…</div>'
+          + '<div class="thought" id="thoughtBubble">💭 <span id="wantIcon">✋</span><span class="want-label" id="wantLabel">pet me</span></div>'
+          + '<div class="tool-badge" id="toolBadge">🪮</div>'
+          + '<div class="popup" id="popup"></div><div class="banner" id="banner"></div>'
+        : opts.sorry
+          ? '<div class="bubble quack-bubble" style="font-size:17px;">sorry… 💛</div>'
+          : '<div class="bubble quack-bubble" style="font-size:17px;">quack… 🦆</div>'
+            + '<div class="thought">💭 🪮<span class="want-label">brush me</span></div>');
+}
+/* ================= audio (synth) ================= */
+var AC = null, masterGain = null;
+function audio(){
+  if(muted) return null;
+  try{
+    if(!AC){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return null;
+      AC = new Ctx();
+      masterGain = AC.createGain(); masterGain.gain.value = 0.55; masterGain.connect(AC.destination);
+    }
+    if(AC.state === "suspended") AC.resume();
+    return AC;
+  }catch(e){ return null; }
+}
+function tone(freqA, freqB, dur, type, vol, delay, vibrato){
+  var ac = audio(); if(!ac) return;
+  var t0 = ac.currentTime + (delay||0);
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type||"sine";
+  o.frequency.setValueAtTime(freqA, t0);
+  o.frequency.exponentialRampToValueAtTime(Math.max(30,freqB), t0+dur);
+  if(vibrato){
+    var lfo = ac.createOscillator(), lg = ac.createGain();
+    lfo.frequency.value = 6.5; lg.gain.value = freqA*0.045;
+    lfo.connect(lg); lg.connect(o.frequency); lfo.start(t0); lfo.stop(t0+dur);
+  }
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.25, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(masterGain); o.start(t0); o.stop(t0+dur+0.05);
+}
+function noiseBurst(dur, filterFreq, vol, delay, type){
+  var ac = audio(); if(!ac) return;
+  var t0 = ac.currentTime + (delay||0);
+  var len = Math.max(1, Math.floor(ac.sampleRate*dur));
+  var buf = ac.createBuffer(1, len, ac.sampleRate);
+  var d = buf.getChannelData(0);
+  for(var i=0;i<len;i++) d[i] = (Math.random()*2-1) * (1-i/len);
+  var src = ac.createBufferSource(); src.buffer = buf;
+  var f = ac.createBiquadFilter(); f.type = type||"bandpass"; f.frequency.value = filterFreq; f.Q.value = 0.9;
+  var g = ac.createGain(); g.gain.value = vol||0.2;
+  src.connect(f); f.connect(g); g.connect(masterGain); src.start(t0);
+}
+function sndQuack(stage){
+  if(stage<=0){ tone(520,340,0.13,"sawtooth",0.07); }
+  else if(stage===1){ tone(430,240,0.17,"sawtooth",0.15); noiseBurst(0.1,900,0.05); }
+  else if(stage===2){ tone(480,210,0.22,"sawtooth",0.24); tone(240,140,0.22,"square",0.1); noiseBurst(0.14,750,0.09); }
+  else if(stage===3){ tone(196,185,0.3,"square",0.26); tone(392,370,0.3,"square",0.14); } /* honk */
+  else if(stage===4){ tone(466,932,0.34,"sawtooth",0.2); tone(466,932,0.34,"square",0.08); noiseBurst(0.2,1800,0.05); } /* trumpet */
+  else { /* opera */
+    var notes=[523,659,784,1047];
+    for(var i=0;i<notes.length;i++) tone(notes[i],notes[i]*1.01,0.26,"sine",0.22,i*0.17,true);
+  }
+}
+function sndAction(kind, matched){
+  if(kind==="pet"){ tone(140,110,0.28,"sine",0.16,0,true); noiseBurst(0.16,500,0.05,0,"lowpass"); }
+  else if(kind==="brush"){ noiseBurst(0.22,2400,0.1,0,"highpass"); noiseBurst(0.18,3000,0.07,0.12,"highpass"); }
+  else if(kind==="snack"){ noiseBurst(0.09,700,0.2); noiseBurst(0.09,600,0.2,0.16); noiseBurst(0.11,800,0.22,0.33); }
+  else if(kind==="cuddle"){ tone(262,262,0.5,"sine",0.14); tone(330,330,0.5,"sine",0.12,0.05); tone(392,392,0.55,"sine",0.12,0.1); }
+  else if(kind==="sing"){ var n=[392,440,523,440,392]; for(var i=0;i<n.length;i++) tone(n[i],n[i],0.24,"triangle",0.16,i*0.2); }
+  if(matched){ tone(880,880,0.16,"sine",0.16,0.08); tone(1319,1319,0.24,"sine",0.16,0.2); }
+}
+function sndWake(){ tone(880,660,0.3,"square",0.16); tone(660,880,0.3,"square",0.16,0.28); sndQuack(2); }
+function sndClick(){ tone(700,520,0.08,"triangle",0.12); }
+function sndRound(){ var n=[523,659,784]; for(var i=0;i<n.length;i++) tone(n[i],n[i],0.2,"triangle",0.16,i*0.13); }
+
+/* ================= core game logic =================
+   Pure-ish state machine: stepGame + applyAction drive both the live
+   game and the headless simulation tests (window.__shushTest). */
+function stageOf(upset){
+  if(upset<25) return 0; if(upset<45) return 1; if(upset<65) return 2;
+  if(upset<82) return 3; if(upset<93) return 4; return 5;
+}
+var STAGE_WORD = ["calm…","a bit cross","upset!","very upset!","super loud!","OPERA!!"];
+var STAGE_FACE = ["😌","🙂","😠","😡","🤯","🎭"];
+var STAGE_BUBBLE = ["peep… 💛","quack","QUACK!","HONK!!","🎺 TOOT!!!","🎭 LA LA LAAA!!!!"];
+function newGame(diffKey, sleeperKey, rng){
+  return {
+    difficulty:diffKey, sleeper:sleeperKey, rng:rng||Math.random,
+    t:0, upset:22, wake:0, score:0, round:1, combo:1, maxCombo:1,
+    calmStreak:0, bestStreak:0, calmTime:0,
+    want:"pet", wantT:0, surgeT:14+ (rng?rng():Math.random())*8,
+    quackT:1.2, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
+    channel:null, over:false, events:[], matched:0, actions:0
+  };
+}
+function pickWant(g){
+  var pool = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
+  if(!pool.length) pool = ACTION_ORDER.filter(function(a){ return a!==g.want; });
+  g.want = pool[Math.floor(g.rng()*pool.length)];
+  g.wantT = 0;
+}
+function applyAction(g, kind){
+  if(g.over || !ACTIONS[kind]) return null;
+  if(g.cds[kind] > 0) return null;
+  var matched = (kind === g.want);
+  var calm = ACTIONS[kind].calm * (matched ? 1.9 : 1);
+  g.upset = Math.max(0, g.upset - calm);
+  g.actions++;
+  if(matched){
+    g.combo = Math.min(5, g.combo + 1);
+    g.maxCombo = Math.max(g.maxCombo, g.combo);
+    g.matched++;
+    g.score += Math.round(10 * g.combo * DIFFS[g.difficulty].scoreMul);
+    pickWant(g);
+  } else {
+    g.score += 5;
+  }
+  if(ACTIONS[kind].cd) g.cds[kind] = ACTIONS[kind].cd;
+  var ev = {type:"action", kind:kind, matched:matched, calm:calm};
+  g.events.push(ev);
+  return ev;
+}
+function stepGame(g, dt){
+  if(g.over) return g;
+  var diff = DIFFS[g.difficulty];
+  g.t += dt;
+  var newRound = 1 + Math.floor(g.t/30);
+  if(newRound !== g.round){
+    g.round = newRound;
+    g.events.push({type:"round", round:g.round});
+  }
+  /* upset rises, faster each round and faster when already cross */
+  var rise = diff.rise * (1 + 0.13*(g.round-1)) * (1 + g.upset/260);
+  g.upset = Math.min(100, g.upset + rise*dt);
+  /* silly surge: duck suddenly remembers something upsetting */
+  g.surgeT -= dt;
+  if(g.surgeT <= 0){
+    g.surgeT = 15 + g.rng()*9;
+    g.upset = Math.min(100, g.upset + diff.surge);
+    g.events.push({type:"surge"});
+  }
+  /* want expires after a while (no penalty, he just fancies something else) */
+  g.wantT += dt;
+  if(g.wantT > 13) pickWant(g);
+  /* cooldowns */
+  for(var k in g.cds) if(g.cds[k]>0) g.cds[k] = Math.max(0, g.cds[k]-dt);
+  /* channelled kindness (cuddle hold / singing) calms over time */
+  if(g.channel){
+    g.channel.t += dt;
+    g.upset = Math.max(0, g.upset - g.channel.rate*dt);
+    if(g.channel.t >= g.channel.dur) g.channel = null;
+  }
+  /* wake meter only fills while really loud; drains when quiet */
+  if(g.upset > 72){
+    g.wake += diff.wakeRate * ((g.upset-72)/28) * dt;
+  } else if(g.upset < 55){
+    g.wake = Math.max(0, g.wake - 3.2*dt);
+  }
+  /* score: calm time pays best */
+  var rate = g.upset<40 ? 5 : (g.upset<70 ? 2.5 : 1);
+  g.score += rate * diff.scoreMul * dt;
+  if(g.upset < 50){
+    g.calmStreak += dt; g.calmTime += dt;
+    g.bestStreak = Math.max(g.bestStreak, g.calmStreak);
+  } else {
+    g.calmStreak = 0;
+    if(g.upset > 88 && g.combo > 1){ g.combo = 1; g.events.push({type:"comboLost"}); }
+  }
+  /* quack cadence gets faster/louder with upset */
+  g.quackT -= dt;
+  if(g.quackT <= 0){
+    var st = stageOf(g.upset);
+    g.quackT = [3.4,2.6,1.9,1.35,1.0,0.85][st] * (0.85 + g.rng()*0.3);
+    g.events.push({type:"quack", stage:st});
+  }
+  if(g.wake >= 100){
+    g.wake = 100; g.over = true;
+    g.events.push({type:"woke"});
+  }
+  return g;
+}
+
+/* ================= leaderboard / visit / outbox ================= */
+var LB_ENDPOINT = "https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+function deviceId(){
+  var id = storeGet("jjhq_device_id");
+  if(!id){
+    id = "dev-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+    storeSet("jjhq_device_id", id);
+  }
+  return id;
+}
+function outboxLoad(){ try{ return JSON.parse(storeGet("shush_outbox")||"[]"); }catch(e){ return []; } }
+function outboxSave(list){ storeSet("shush_outbox", JSON.stringify(list.slice(-20))); }
+var flushing = false;
+function flushOutbox(){
+  if(flushing) return;
+  var box = outboxLoad();
+  if(!box.length || !navigator.onLine) return;
+  flushing = true;
+  fetch(LB_ENDPOINT, {
+    method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(box[0])
+  }).then(function(){
+    flushing = false;
+    var rest = outboxLoad(); rest.shift(); outboxSave(rest);
+    if(rest.length) flushOutbox();
+  }).catch(function(){ flushing = false; /* stays queued, retried next load/online */ });
+}
+function queuePayload(payload){
+  var box = outboxLoad(); box.push(payload); outboxSave(box); flushOutbox();
+}
+window.addEventListener("online", flushOutbox);
+function postScore(g){
+  var name = playerName();
+  if(!name || g.score <= 0) return;
+  queuePayload({
+    game:"progressive-drawing-game", board:"shush-duck-all",
+    name:name, score:Math.round(g.score),
+    run_id:"shush-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
+    played_at:new Date().toISOString(),
+    meta:{device_id:deviceId(), kind:"score", sleeper:g.sleeper, difficulty:g.difficulty, combo:g.maxCombo, round:g.round}
+  });
+}
+function visitPing(){
+  if(location.hostname !== "jameshgj.github.io") return;
+  var today = new Date().toISOString().slice(0,10);
+  if(storeGet("shush_visit_date") === today) return;
+  storeSet("shush_visit_date", today);
+  queuePayload({
+    game:"progressive-drawing-game", board:"visit-shush-silly-duck",
+    name:playerName()||"anonymous", score:0,
+    run_id:"visit-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
+    played_at:new Date().toISOString(),
+    meta:{device_id:deviceId(), kind:"visit"}
+  });
+}
+function nameSetPing(){
+  if(location.hostname !== "jameshgj.github.io") return;
+  queuePayload({
+    game:"progressive-drawing-game", board:"visit-shush-silly-duck",
+    name:playerName()||"anonymous", score:0,
+    run_id:"name-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
+    played_at:new Date().toISOString(),
+    meta:{device_id:deviceId(), kind:"name-set", event:"name-set"}
+  });
+}
+function loadBoard(){
+  var list = $("boardList");
+  list.innerHTML = "<li>Loading… 🦆</li>";
+  var url = LB_ENDPOINT + "?game=" + encodeURIComponent("progressive-drawing-game")
+          + "&board=" + encodeURIComponent("shush-duck-all");
+  fetch(url).then(function(r){ return r.json(); }).then(function(data){
+    var raw = Array.isArray(data) ? data : (data.scores||data.rows||data.data||data.leaderboard||[]);
+    var rows = [];
+    raw.forEach(function(row){
+      if(Array.isArray(row)) rows.push({name:String(row[0]||"?"), score:Number(row[1])||0});
+      else if(row && typeof row==="object")
+        rows.push({name:String(row.name||row.player||row.who||"?"), score:Number(row.score!=null?row.score:row.total)||0});
+    });
+    rows = rows.filter(function(r){ return r.score>0; })
+               .sort(function(a,b){ return b.score-a.score; }).slice(0,10);
+    if(!rows.length){
+      list.innerHTML = "<li>No quiet ducks yet — be the first! 🦆💛</li>";
+      return;
+    }
+    var medals = ["🥇","🥈","🥉"];
+    list.innerHTML = rows.map(function(r,i){
+      return "<li><span class='rank'>"+(medals[i]||(i+1))+"</span><span class='who'></span><span>⭐ "+r.score+"</span></li>";
+    }).join("");
+    Array.prototype.forEach.call(list.querySelectorAll(".who"), function(el,i){ el.textContent = rows[i].name; });
+  }).catch(function(){
+    list.innerHTML = "<li>🏆 The board is offline right now — your best is safe on this device.</li>";
+  });
+}
+
+/* ================= toast + service worker ================= */
+var toastTimer = null;
+function toast(msg, ms, actionLabel, onAction){
+  var t = $("toast");
+  $("toastText").textContent = msg;
+  var btn = $("toastAction");
+  if(actionLabel){
+    btn.hidden = false; btn.textContent = actionLabel;
+    btn.onclick = function(){ hideToast(); if(onAction) onAction(); };
+  } else { btn.hidden = true; btn.onclick = null; }
+  t.hidden = false;
+  requestAnimationFrame(function(){ t.classList.add("on"); });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms||3600);
+}
+function hideToast(){
+  var t = $("toast"); t.classList.remove("on");
+  setTimeout(function(){ t.hidden = true; }, 320);
+}
+$("toastX").onclick = function(){
+  try{ sessionStorage.setItem("shush_sw_dismissed","1"); }catch(e){}
+  hideToast();
+};
+function registerSW(){
+  if(location.hostname !== "jameshgj.github.io") return;
+  if(!("serviceWorker" in navigator)) return;
+  var dismissed = false;
+  try{ dismissed = sessionStorage.getItem("shush_sw_dismissed")==="1"; }catch(e){}
+  if(dismissed) return;
+  navigator.serviceWorker.register("../sw.js").then(function(reg){
+    var reloaded = false;
+    function offer(worker){
+      if(!worker) return;
+      toast("✨ Update ready!", 14000, "Tap to refresh", function(){
+        try{ sessionStorage.setItem("shush_sw_dismissed","1"); }catch(e){}
+        try{ worker.postMessage({type:"SKIP_WAITING"}); }catch(e){}
+        try{ worker.postMessage("SKIP_WAITING"); }catch(e){}
+        setTimeout(function(){ if(!reloaded){ reloaded = true; location.reload(); } }, 700);
+      });
+    }
+    if(reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener("updatefound", function(){
+      var w = reg.installing;
+      if(w) w.addEventListener("statechange", function(){
+        if(w.state==="installed" && navigator.serviceWorker.controller) offer(w);
+      });
+    });
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if(!reloaded){ reloaded = true; location.reload(); }
+    });
+  }).catch(function(){});
+}
+/* ================= screens ================= */
+var G = null, rafId = null, lastFrame = 0, wakeLock = null, tool = "pet";
+var guardUntil = 0, guardStart = 0;
+function showScreen(name){
+  ["entry","q","game","over","board","gear"].forEach(function(s){
+    $("screen-"+s).classList.toggle("on", s===name);
+  });
+  if(name !== "game"){ stopLoop(); releaseWake(); }
+  window.scrollTo(0,0);
+}
+function refreshEntry(){
+  buildScene($("entryScene"), {});
+  var s = SLEEPERS[setup.sleeper], d = DIFFS[setup.difficulty];
+  $("entryTagline").textContent = "Pet, brush and cuddle the upset duck quiet — don't wake the " + s.label.toLowerCase() + "!";
+  $("setupChip").textContent = s.icon+" "+s.label+" · "+d.icon+" "+d.label+" · "+(playerName()||"no name yet")+" — tap to change";
+  $("bestLine").textContent = best>0 ? "🏆 Your best: "+best : "";
+}
+function refreshMute(){
+  $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  $("muteBtn").setAttribute("aria-pressed", muted?"true":"false");
+  var gm = $("gearMute");
+  gm.textContent = muted ? "Off" : "On";
+  gm.setAttribute("aria-pressed", muted?"false":"true");
+}
+function setMuted(m){
+  muted = m; storeSet("shush_muted", m?"1":"0"); refreshMute();
+  if(!m) sndClick();
+}
+
+/* ================= questions ================= */
+var qStep = 0;
+function startQuestions(){
+  qStep = 0; buildScene($("qScene"), {}); showScreen("q"); renderQuestion();
+}
+function renderQuestion(){
+  buildScene($("qScene"), {});
+  var dots = $("qDots").children;
+  for(var i=0;i<3;i++) dots[i].classList.toggle("on", i===qStep);
+  $("qBack").style.display = qStep===0 ? "none" : "";
+  var body = $("qBody");
+  if(qStep===0){
+    body.innerHTML = '<div class="q-title">Who must stay asleep?</div>'
+      + '<p class="q-sub">The duck is getting upset right next to them… 🦆</p>'
+      + Object.keys(SLEEPERS).map(function(k){
+          var s = SLEEPERS[k];
+          return '<button class="opt'+(setup.sleeper===k?" picked":"")+'" data-sleeper="'+k+'" type="button">'
+            + '<span class="big">'+s.icon+'</span><span>'+s.label+'<small>'
+            + (k==="baby"?"Shhh… tiny ears!":k==="farmer"?"He's up at dawn for the cows":"You do NOT want to wake a bear")
+            + '</small></span></button>';
+        }).join("");
+    Array.prototype.forEach.call(body.querySelectorAll("[data-sleeper]"), function(b){
+      b.onclick = function(){ setup.sleeper = b.getAttribute("data-sleeper"); sndClick(); qStep=1; renderQuestion(); };
+    });
+  } else if(qStep===1){
+    body.innerHTML = '<div class="q-title">How brave are you?</div>'
+      + '<p class="q-sub">Braver = duck gets upset faster (and scores more!)</p>'
+      + Object.keys(DIFFS).map(function(k){
+          var d = DIFFS[k];
+          return '<button class="opt'+(setup.difficulty===k?" picked":"")+'" data-diff="'+k+'" type="button">'
+            + '<span class="big">'+d.icon+'</span><span>'+d.label+'<small>'
+            + (k==="cosy"?"Gentle duck, cosy cuddles":k==="normal"?"A properly silly duck":"OPERA duck. Good luck!")
+            + '</small></span></button>';
+        }).join("");
+    Array.prototype.forEach.call(body.querySelectorAll("[data-diff]"), function(b){
+      b.onclick = function(){ setup.difficulty = b.getAttribute("data-diff"); sndClick(); qStep=2; renderQuestion(); };
+    });
+  } else {
+    body.innerHTML = '<div class="q-title">What\'s your name?</div>'
+      + '<p class="q-sub">For the 🏆 quietest duck-keepers board</p>'
+      + '<input class="name-input" id="qName" maxlength="24" autocomplete="off" placeholder="Your name" />'
+      + '<button class="play-btn" id="qDone" type="button">✓ Done</button>';
+    var input = $("qName");
+    input.value = playerName();
+    $("qDone").onclick = function(){
+      var name = input.value.trim().slice(0,24);
+      if(name && name !== playerName()){ storeSet("jjhq_player_name", name); nameSetPing(); }
+      setup.done = true; saveSetup(); sndClick();
+      refreshEntry(); showScreen("entry");
+    };
+    input.addEventListener("keydown", function(e){ if(e.key==="Enter") $("qDone").click(); });
+  }
+}
+$("qBack").onclick = function(){ if(qStep>0){ qStep--; renderQuestion(); } };
+
+/* ================= game rendering ================= */
+function buildActionBar(){
+  $("actionBar").innerHTML = ACTION_ORDER.map(function(k){
+    var a = ACTIONS[k];
+    return '<button class="act" id="act-'+k+'" data-act="'+k+'" type="button" aria-label="'+a.label+'">'
+      + '<span class="ic">'+a.icon+'</span>'+a.label
+      + '<span class="holdring"></span><span class="cd"></span></button>';
+  }).join("");
+  ACTION_ORDER.forEach(function(k){
+    var btn = $("act-"+k);
+    if(k==="cuddle"){
+      btn.addEventListener("pointerdown", function(e){ e.preventDefault(); startCuddle(); });
+      ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+        btn.addEventListener(ev, function(){ endCuddle(); });
+      });
+    } else {
+      btn.addEventListener("click", function(){ tapAction(k); });
+    }
+  });
+}
+function duckEls(){
+  var scene = $("gameScene");
+  return {
+    wrap: scene.querySelector(".duck-wrap"),
+    shake: scene.querySelector(".duck-shake"),
+    bob: scene.querySelector(".duck-bob"),
+    brow: scene.querySelector(".brow"),
+    eyeOpen: scene.querySelector(".eye-open"),
+    eyeHappy: scene.querySelector(".eye-happy"),
+    beakLow: scene.querySelector(".beak-low"),
+    tail: scene.querySelector(".tail"),
+    cheek: scene.querySelector(".cheek"),
+    zzz: scene.querySelector(".zzz")
+  };
+}
+var lastStage = -1, lastWant = "";
+function renderGame(){
+  if(!G) return;
+  var st = stageOf(G.upset);
+  $("hudScore").textContent = Math.round(G.score);
+  $("hudRound").textContent = "Round " + G.round;
+  $("upsetFill").style.width = G.upset + "%";
+  $("wakeFill").style.width = G.wake + "%";
+  $("upsetWord").textContent = STAGE_WORD[st];
+  $("upsetFace").textContent = STAGE_FACE[st];
+  $("wakeLabel").textContent = SLEEPERS[G.sleeper].icon + " Wake-up";
+  $("wakeWord").textContent = G.wake<25 ? "fast asleep" : G.wake<55 ? "stirring…" : G.wake<82 ? "nearly awake!" : "WAKING UP!!";
+  $("wakeFace").textContent = G.wake<25 ? "😴" : G.wake<55 ? "🥱" : G.wake<82 ? "😣" : "😱";
+  $("wakeMeter").classList.toggle("danger", G.upset>72 && G.wake>40);
+  $("streakVal").textContent = Math.floor(G.calmStreak) + "s";
+  $("comboVal").textContent = "×" + G.combo;
+  $("bestVal").textContent = Math.max(best, Math.round(G.score));
+
+  var els = duckEls();
+  if(els.shake){
+    var amt = reducedMotion ? 0 : Math.max(0, (G.upset-38)/62) * 5;
+    els.shake.style.setProperty("--shake-amt", amt.toFixed(1)+"px");
+    els.shake.style.setProperty("--shake-dur", amt>0.4 ? (0.42 - amt*0.045).toFixed(2)+"s" : "0s");
+    els.brow.setAttribute("opacity", G.upset>42 ? Math.min(1,(G.upset-42)/30).toFixed(2) : "0");
+    var happy = G.upset < 30;
+    els.eyeOpen.style.display = happy ? "none" : "";
+    els.eyeHappy.style.display = happy ? "" : "none";
+    els.beakLow.setAttribute("transform", "translate(0," + (st*2.6).toFixed(1) + ") rotate(" + (st*3) + " 224 94)");
+    els.tail.setAttribute("transform", "rotate(" + (-(G.upset/100)*16).toFixed(1) + " 52 116)");
+    els.cheek.setAttribute("opacity", G.upset>60 ? "0.95" : "0.55");
+    els.zzz.style.opacity = G.wake>82 ? "0" : "1";
+  }
+  var bubble = $("quackBubble");
+  if(bubble && st !== lastStage){
+    lastStage = st;
+    bubble.textContent = STAGE_BUBBLE[st];
+    bubble.className = "bubble quack-bubble" + (st>=5 ? " opera" : st>=3 ? " loud" : "");
+    bubble.style.fontSize = [16,18,21,24,26,27][st] + "px";
+    bubble.style.transform = "scale(" + [0.9,1,1.04,1.08,1.1,1.12][st] + ") rotate(" + (st>=3?-3:0) + "deg)";
+  }
+  if(G.want !== lastWant){
+    lastWant = G.want;
+    $("wantIcon").textContent = ACTIONS[G.want].icon;
+    $("wantLabel").textContent = {pet:"pet me",brush:"brush me",snack:"snack please",cuddle:"cuddle me",sing:"sing to me"}[G.want];
+    $("hintLine").textContent = WANT_HINT[G.want];
+    ACTION_ORDER.forEach(function(k){ $("act-"+k).classList.toggle("want", k===G.want); });
+  }
+  ACTION_ORDER.forEach(function(k){
+    var btn = $("act-"+k), cd = G.cds[k], full = ACTIONS[k].cd;
+    btn.querySelector(".cd").style.height = (full && cd>0) ? (cd/full*100)+"%" : "0%";
+    btn.classList.toggle("cooling", cd>0);
+    btn.classList.toggle("tool-on", k==="brush" && tool==="brush");
+  });
+  var ring = $("act-cuddle").querySelector(".holdring");
+  ring.style.height = (G.channel && G.channel.kind==="cuddle")
+    ? Math.min(100, G.channel.t/G.channel.dur*100)+"%" : "0%";
+}
+function floaty(emoji, xPct, yPct, sceneEl){
+  var scene = sceneEl || $("gameScene");
+  var s = document.createElement("span");
+  s.className = "floaty"; s.textContent = emoji;
+  s.style.left = xPct+"%"; s.style.top = yPct+"%";
+  if(!reducedMotion) s.style.transform = "rotate(" + (Math.random()*24-12) + "deg)";
+  scene.appendChild(s);
+  setTimeout(function(){ s.remove(); }, 1250);
+}
+function popup(text, color){
+  var p = $("popup"); if(!p) return;
+  p.textContent = text;
+  p.style.color = color || "#fff";
+  p.classList.remove("show"); void p.offsetWidth; p.classList.add("show");
+}
+function banner(text){
+  var b = $("banner"); if(!b) return;
+  b.textContent = text;
+  b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
+}
+function duckReact(kind, matched){
+  var els = duckEls(); if(!els.bob) return;
+  els.bob.classList.remove("duck-squish","duck-wiggle"); void els.bob.offsetWidth;
+  els.bob.classList.add(kind==="snack"||kind==="sing" ? "duck-wiggle" : "duck-squish");
+  var icons = {pet:"💛", brush:"✨", snack:"🍞", cuddle:"💗", sing:"🎵"};
+  var n = matched ? 5 : 3;
+  for(var i=0;i<n;i++)
+    floaty(icons[kind], 18+Math.random()*26, 34+Math.random()*22);
+  if(kind==="brush") floaty("🪶", 14, 40);
+  if(kind==="snack" && Math.random()<0.4)
+    setTimeout(function(){ popup("hic! 🫧", "#ffe9a8"); tone(900,1400,0.09,"sine",0.14); }, 650);
+  if(kind==="pet" && Math.random()<0.35)
+    setTimeout(function(){ popup("purrr… 💛", "#ffd6e7"); }, 300);
+}
+
+/* ================= actions from the player ================= */
+function doAction(kind){
+  if(!G || G.over) return null;
+  var ev = applyAction(G, kind);
+  if(!ev){
+    if(G.cds[kind]>0.6) popup("Wait a moment… ⏳", "#dfe5ff");
+    return null;
+  }
+  sndAction(kind, ev.matched);
+  duckReact(kind, ev.matched);
+  if(ev.matched) popup("Just what he wanted! ✨ ×"+G.combo, "#ffe066");
+  renderGame();
+  return ev;
+}
+function tapAction(kind){
+  audio(); /* unlock on tap */
+  if(kind==="pet"){ doAction("pet"); return; }
+  if(kind==="brush"){
+    tool = tool==="brush" ? "pet" : "brush";
+    sndClick();
+    $("hintLine").textContent = tool==="brush"
+      ? "Brush on! Stroke the duck 🪮" : WANT_HINT[G ? G.want : "pet"];
+    if(tool==="brush") doAction("brush"); /* one friendly brush stroke right away */
+    renderGame();
+    return;
+  }
+  if(kind==="snack"){ doAction("snack"); return; }
+  if(kind==="sing"){
+    var ev = doAction("sing");
+    if(ev && G) G.channel = {kind:"sing", t:0, dur:2.4, rate:1.8};
+    return;
+  }
+}
+var cuddleHeld = false;
+function startCuddle(){
+  audio();
+  if(!G || G.over || cuddleHeld) return;
+  var ev = doAction("cuddle");
+  if(ev){
+    cuddleHeld = true;
+    G.channel = {kind:"cuddle", t:0, dur:2.0, rate:3};
+    $("hintLine").textContent = "Hold… cuddling 🤗💗";
+  }
+}
+function endCuddle(){
+  if(!cuddleHeld) return;
+  cuddleHeld = false;
+  if(G && G.channel && G.channel.kind==="cuddle") G.channel = null;
+  if(G) $("hintLine").textContent = WANT_HINT[G.want];
+}
+
+/* stroking the duck: pet (hand) or groom (brush tool) */
+function wireStroking(){
+  var scene = $("gameScene");
+  var down = false, lastX = 0, lastY = 0, dist = 0, downAt = 0, moved = 0, longTimer = null;
+  function pos(e){
+    var r = scene.getBoundingClientRect();
+    return {x:e.clientX-r.left, y:e.clientY-r.top, w:r.width, h:r.height};
+  }
+  function onDuck(p){ return p.x < p.w*0.66 && p.y > p.h*0.28; }
+  scene.addEventListener("pointerdown", function(e){
+    if(!G || G.over) return;
+    audio();
+    var p = pos(e);
+    if(!onDuck(p)) return;
+    down = true; lastX = p.x; lastY = p.y; dist = 0; moved = 0; downAt = Date.now();
+    try{ scene.setPointerCapture(e.pointerId); }catch(err){}
+    clearTimeout(longTimer);
+    longTimer = setTimeout(function(){
+      if(down && moved < 14) startCuddle(); /* press-and-hold the duck = cuddle */
+    }, 480);
+  });
+  scene.addEventListener("pointermove", function(e){
+    var badge = $("toolBadge");
+    var p = pos(e);
+    if(badge){
+      badge.style.display = (tool==="brush") ? "block" : "none";
+      badge.style.left = (p.x-14)+"px"; badge.style.top = (p.y-30)+"px";
+    }
+    if(!down || !G || G.over) return;
+    var dx = p.x-lastX, dy = p.y-lastY;
+    var step = Math.sqrt(dx*dx+dy*dy);
+    lastX = p.x; lastY = p.y; moved += step;
+    if(moved > 14){ clearTimeout(longTimer); if(cuddleHeld) endCuddle(); }
+    dist += step;
+    if(dist >= 130){
+      dist = 0;
+      var ev = doAction(tool==="brush" ? "brush" : "pet");
+      if(ev) floaty(tool==="brush" ? "✨" : "💛", p.x/p.w*100, p.y/p.h*100);
+    }
+  });
+  function up(e){
+    clearTimeout(longTimer);
+    if(down && moved < 14 && Date.now()-downAt < 420 && G && !G.over){
+      doAction(tool==="brush" ? "brush" : "pet"); /* a gentle tap still counts */
+    }
+    down = false;
+    if(cuddleHeld) endCuddle();
+  }
+  scene.addEventListener("pointerup", up);
+  scene.addEventListener("pointercancel", up);
+}
+
+/* ================= loop ================= */
+function requestWake(){
+  try{
+    if(navigator.wakeLock) navigator.wakeLock.request("screen").then(function(w){ wakeLock = w; }).catch(function(){});
+  }catch(e){}
+}
+function releaseWake(){ try{ if(wakeLock){ wakeLock.release(); wakeLock = null; } }catch(e){} }
+function handleEvents(){
+  if(!G) return;
+  G.events.forEach(function(ev){
+    if(ev.type==="quack"){
+      sndQuack(ev.stage);
+      var bubble = $("quackBubble");
+      if(bubble && !reducedMotion){
+        bubble.style.transform += "";
+        bubble.animate(
+          [{scale:"1"},{scale:String(1.06+ev.stage*0.03)},{scale:"1"}],
+          {duration:260, easing:"ease-out"});
+      }
+    }
+    else if(ev.type==="surge"){
+      popup("!! 🦆💢", "#ffb3a0");
+      banner("Duck remembered something upsetting! 💢");
+      sndQuack(Math.min(5, stageOf(G.upset)));
+    }
+    else if(ev.type==="round"){
+      banner("🌙 Round " + ev.round + " — duck gets sillier!");
+      sndRound();
+    }
+    else if(ev.type==="comboLost"){ popup("Too loud! Combo lost 💨", "#ffb3a0"); }
+    else if(ev.type==="woke"){ gameOver(); }
+  });
+  G.events.length = 0;
+}
+function loop(ts){
+  if(!G) return;
+  var dt = Math.min(0.05, (ts-lastFrame)/1000 || 0.016);
+  lastFrame = ts;
+  stepGame(G, dt);
+  handleEvents();
+  renderGame();
+  if(G && !G.over) rafId = requestAnimationFrame(loop);
+}
+function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId = null; }
+function startGame(){
+  audio();
+  G = newGame(setup.difficulty, setup.sleeper);
+  tool = "pet"; lastStage = -1; lastWant = ""; cuddleHeld = false;
+  buildScene($("gameScene"), {bubbles:true, duckId:"gameDuck"});
+  buildActionBar();
+  wireStroking();
+  showScreen("game");
+  renderGame();
+  banner("Shush the silly duck! 🤫🦆");
+  requestWake();
+  stopLoop();
+  lastFrame = performance.now();
+  rafId = requestAnimationFrame(loop);
+}
+document.addEventListener("visibilitychange", function(){
+  if(document.hidden){ lastFrame = performance.now(); }
+  else if(G && !G.over && $("screen-game").classList.contains("on")) requestWake();
+});
+
+/* ================= game over + tap guard ================= */
+function gameOver(){
+  stopLoop(); releaseWake(); endCuddle();
+  sndWake();
+  var score = Math.round(G.score);
+  var isBest = score > best;
+  if(isBest){ best = score; storeSet("shush_best", String(best)); }
+  postScore(G);
+  buildScene($("overScene"), {sorry:true});
+  var els = $("overScene").querySelector(".zzz");
+  if(els) els.style.opacity = "0";
+  var eye = $("overScene").querySelector(".sleeper-eye");
+  if(eye) eye.setAttribute("d", "M54 88 Q60 82 66 88"); /* eyes open-ish */
+  $("overEmoji").textContent = SLEEPERS[G.sleeper].icon + "👀";
+  $("overTitle").textContent = "Oops! Too loud!";
+  $("overSub").textContent = SLEEPERS[G.sleeper].wake + " Gentle hands — try again!"
+    + (isBest && score>0 ? " 🎉 New best!" : "");
+  $("statScore").textContent = score;
+  $("statBest").textContent = best;
+  $("statRound").textContent = G.round;
+  $("statCombo").textContent = "×" + G.maxCombo;
+  showScreen("over");
+  /* 1.5s tap guard: frantic stroking must not tap through the results */
+  guardStart = Date.now();
+  guardUntil = guardStart + 1500;
+  var btns = $("overBtns");
+  btns.classList.add("guarded");
+  $("againBtn").disabled = true;
+  $("overBoardBtn").disabled = true;
+  $("overHome").style.pointerEvents = "none";
+  $("overHome").style.opacity = ".35";
+  $("guardWrap").style.display = "";
+  var tick = function(){
+    var left = guardUntil - Date.now();
+    var pct = Math.min(100, (Date.now()-guardStart)/1500*100);
+    $("guardFill").style.width = pct + "%";
+    if(left > 0){ requestAnimationFrame(tick); return; }
+    $("guardFill").style.width = "100%";
+    $("guardNote").textContent = "💛 Duck is sorry. Play again?";
+    btns.classList.remove("guarded");
+    $("againBtn").disabled = false;
+    $("overBoardBtn").disabled = false;
+    $("overHome").style.pointerEvents = "";
+    $("overHome").style.opacity = "";
+    setTimeout(function(){ $("guardWrap").style.display = "none"; }, 900);
+  };
+  requestAnimationFrame(tick);
+}
+/* taps during the guard sparkle, never queue */
+document.addEventListener("pointerdown", function(e){
+  if(!$("screen-over").classList.contains("on")) return;
+  if(Date.now() >= guardUntil) return;
+  var s = document.createElement("span");
+  s.className = "sparkle"; s.textContent = "✨";
+  s.style.left = (e.clientX-10)+"px"; s.style.top = (e.clientY-10)+"px";
+  s.style.position = "fixed"; s.style.zIndex = "70";
+  document.body.appendChild(s);
+  setTimeout(function(){ s.remove(); }, 750);
+}, true);
+$("againBtn").onclick = function(){
+  if(Date.now() < guardUntil) return; /* click born in the guard is ignored */
+  sndClick(); startGame();
+};
+$("overBoardBtn").onclick = function(){
+  if(Date.now() < guardUntil) return;
+  showScreen("board"); loadBoard();
+};
+
+/* ================= wiring ================= */
+$("playBtn").onclick = function(){ sndClick(); startGame(); };
+$("setupChip").onclick = function(){ sndClick(); startQuestions(); };
+$("boardBtn").onclick = function(){ sndClick(); showScreen("board"); loadBoard(); };
+$("gearBtn").onclick = function(){
+  sndClick(); $("gearName").value = playerName(); refreshMute(); showScreen("gear");
+};
+$("boardRefresh").onclick = loadBoard;
+Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(b){
+  b.onclick = function(){ refreshEntry(); showScreen("entry"); };
+});
+$("muteBtn").onclick = function(){ setMuted(!muted); };
+$("gearMute").onclick = function(){ setMuted(!muted); };
+$("gearSaveName").onclick = function(){
+  var name = $("gearName").value.trim().slice(0,24);
+  if(!name){ toast("Type a name first! ✏️"); return; }
+  if(name !== playerName()){ storeSet("jjhq_player_name", name); nameSetPing(); }
+  toast("Hello, " + name + "! 👋");
+  refreshEntry();
+};
+$("gearRedo").onclick = function(){ sndClick(); startQuestions(); };
+document.addEventListener("keydown", function(e){
+  if(!$("screen-game").classList.contains("on") || !G || G.over) return;
+  var map = {"1":"pet","2":"brush","3":"snack","4":"cuddle","5":"sing"," ":"pet"};
+  var k = map[e.key];
+  if(k){ e.preventDefault(); if(k==="cuddle"){ startCuddle(); setTimeout(endCuddle, 900); } else tapAction(k); }
+});
+
+/* ================= simulation tests ================= */
+function seededRng(seed){
+  var s = seed>>>0;
+  return function(){ s = (s*1664525 + 1013904223)>>>0; return s/4294967296; };
+}
+window.__shushTest = function(){
+  var results = {};
+  /* 1. neglect: duck wakes the sleeper, wake only fills at high upset */
+  (function(){
+    var g = newGame("normal","baby",seededRng(7));
+    var wakeWhileCalm = 0;
+    for(var t=0;t<300 && !g.over;t+=1/30){
+      var before = g.wake;
+      stepGame(g,1/30);
+      if(g.upset<=72 && g.wake>before) wakeWhileCalm++;
+    }
+    results.neglect = {over:g.over, seconds:Math.round(g.t), wakeWhileCalm:wakeWhileCalm,
+      ok:g.over && wakeWhileCalm===0};
+  })();
+  /* 2. kindness policy: match the want, stroke between — survives 3 minutes */
+  (function(){
+    var g = newGame("normal","bear",seededRng(11));
+    var actT = 0;
+    for(var t=0;t<180 && !g.over;t+=1/30){
+      actT -= 1/30;
+      if(actT<=0){
+        actT = 1.6;
+        var ev = applyAction(g, g.want);
+        if(!ev) applyAction(g, "pet");
+        if(g.want==="cuddle"||g.want==="sing") g.channel = {kind:g.want,t:0,dur:2,rate:4};
+      }
+      stepGame(g,1/30); g.events.length = 0;
+    }
+    results.kind = {over:g.over, seconds:Math.round(g.t), score:Math.round(g.score),
+      round:g.round, matched:g.matched, maxCombo:g.maxCombo,
+      ok:!g.over && g.score>500 && g.round>=6};
+  })();
+  /* 3. matched want calms much more than unmatched; any kindness still helps */
+  (function(){
+    var g1 = newGame("normal","baby",seededRng(3)); g1.upset = 80; g1.want = "snack";
+    var e1 = applyAction(g1,"snack");
+    var g2 = newGame("normal","baby",seededRng(3)); g2.upset = 80; g2.want = "sing";
+    var e2 = applyAction(g2,"snack");
+    results.match = {matchedCalm:Math.round(e1.calm), unmatchedCalm:Math.round(e2.calm),
+      ok:e1.calm > e2.calm*1.8 && e2.calm>0 && g1.combo===2};
+  })();
+  /* 4. snack spam is cooldown-blocked */
+  (function(){
+    var g = newGame("wild","farmer",seededRng(5)); g.upset = 90;
+    var first = applyAction(g,"snack");
+    var second = applyAction(g,"snack");
+    results.cooldown = {first:!!first, second:!!second, ok:!!first && !second};
+  })();
+  /* 5. stages escalate quack -> honk -> trumpet -> opera */
+  results.stages = {labels:[10,35,55,75,88,97].map(stageOf),
+    bubbles:[10,35,55,75,88,97].map(function(u){ return STAGE_BUBBLE[stageOf(u)]; }),
+    ok:stageOf(10)===0 && stageOf(75)===3 && stageOf(88)===4 && stageOf(97)===5};
+  /* 6. wild is harder than cosy under neglect */
+  (function(){
+    function neglectTime(diff){
+      var g = newGame(diff,"baby",seededRng(9));
+      for(var t=0;t<600 && !g.over;t+=1/30) stepGame(g,1/30);
+      return g.t;
+    }
+    var cosy = neglectTime("cosy"), wild = neglectTime("wild");
+    results.difficulty = {cosy:Math.round(cosy), wild:Math.round(wild), ok:wild<cosy};
+  })();
+  results.allOk = Object.keys(results).every(function(k){ return results[k].ok; });
+  return results;
+};
+/* debug hooks for screenshot verification */
+window.__shush = {
+  state:function(){ return G; },
+  start:startGame,
+  setUpset:function(v){ if(G){ G.upset=v; renderGame(); } },
+  setWake:function(v){ if(G){ G.wake=v; renderGame(); } },
+  want:function(k){ if(G){ G.want=k; G.wantT=0; lastWant=""; renderGame(); } },
+  act:function(k){ return doAction(k); },
+  over:function(){ if(G){ G.wake=100; G.over=true; gameOver(); } },
+  entry:function(){ refreshEntry(); showScreen("entry"); },
+  questions:startQuestions
+};
+
+/* ================= init ================= */
+refreshMute();
+refreshEntry();
+flushOutbox();
+visitPing();
+registerSW();
+if(setup.done){ showScreen("entry"); }
+else { startQuestions(); }
+</script>
+</body>
+</html>
