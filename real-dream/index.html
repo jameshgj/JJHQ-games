@@ -137,11 +137,9 @@
     box-shadow:0 8px 18px rgba(20,16,52,.32);animation:bubbleFloat .95s ease forwards}
   @keyframes bubbleFloat{0%{opacity:0;translate:0 6px}18%{opacity:1}100%{opacity:0;translate:0 -26px}}
   @media (prefers-reduced-motion:reduce){.sound-bubble{animation:none;opacity:1}}
-  .sound-toggle{position:absolute;top:12px;right:12px;z-index:6;width:48px;height:48px;min-height:48px;padding:0;
-    display:grid;place-items:center;border-radius:50%;background:rgba(20,16,52,.52);color:#fff8ea;
-    border:1px solid rgba(255,248,234,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    box-shadow:0 6px 16px rgba(20,16,52,.38)}
-  .sound-toggle:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  /* sound lives in Settings now, beside Bigger words / Calm motion */
+  #soundToggle{display:inline-flex;align-items:center;gap:8px}
+  #soundToggle svg{flex:0 0 auto}
   .dedication{font-size:15px;line-height:1.4;font-weight:800;color:#5c5578;margin:0}
   /* tappable things inside the pictures: toys, moon, boots, rainbow */
   .art .tap-thing{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -308,9 +306,10 @@
     animation:destBanner .7s cubic-bezier(.34,1.45,.64,1)}
   @keyframes destBanner{from{opacity:0;transform:translateX(-50%) translateY(-12px) scale(.9)}
     to{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
-  /* page picker + gentle settings */
+  /* settings gear + gentle settings / page picker */
   .pages-toggle{position:absolute;top:12px;left:12px;z-index:6;width:48px;height:48px;min-height:48px;padding:0;
     display:grid;place-items:center;border-radius:50%;background:rgba(20,16,52,.52);color:#fff8ea;
+    font-size:24px;line-height:1;
     border:1px solid rgba(255,248,234,.24);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     box-shadow:0 6px 16px rgba(20,16,52,.38)}
   .pages-toggle:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
@@ -338,7 +337,8 @@
   .picker-item:active{box-shadow:0 1px 0 #c9b8ef}
   .picker-item svg{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:11px;margin-bottom:6px;pointer-events:none}
   .picker-item[aria-current="page"]{background:#ffd166;color:#3a2a00;box-shadow:0 3px 0 #c9932b}
-  .picker-settings{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+  .picker-settings{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 18px}
+  .picker-sub{font-family:"Fredoka",sans-serif;font-size:19px;margin:0 0 10px;color:#3d2c6e}
   .picker-settings button{min-height:48px;padding:10px 17px;font-size:16.5px;background:#efe7ff;color:#3d2c6e;
     box-shadow:0 4px 0 #c9b8ef}
   .picker-settings button[aria-pressed="true"]{background:#ffd166;color:#3a2a00;box-shadow:0 4px 0 #c9932b}
@@ -404,6 +404,8 @@
   .story .say-george{color:var(--c-george)}
   .w-pop{color:#d95d39;font-size:1.18em}
   nav{display:flex;align-items:center;gap:14px;margin-top:18px}
+  body.is-cover #prev,body.is-cover #count{display:none}
+  body.is-cover .progress{visibility:hidden}
   button{white-space:nowrap;
     font-family:"Fredoka",sans-serif;font-weight:600;font-size:19px;letter-spacing:.01em;cursor:pointer;
     border:0;border-radius:18px;min-height:56px;padding:12px 26px;
@@ -491,16 +493,13 @@
   }
 </style>
 </head>
-<body>
+<body class="is-cover">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <main>
   <section class="book" id="book" aria-label="Picture book">
     <div class="art" id="art" role="group" aria-label=""></div>
     <div class="words" id="words" aria-live="polite"></div>
-    <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true" aria-label="Sound on. Tap to turn sound off"></button>
-    <button id="pagesToggle" class="pages-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker-panel" aria-label="Choose a page">
-      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg>
-    </button>
+    <button id="pagesToggle" class="pages-toggle" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker-panel" aria-label="Settings and choose a page">⚙️</button>
     <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
   </section>
   <nav aria-label="Book pages">
@@ -516,12 +515,14 @@
 <div class="picker-backdrop" id="picker-panel" hidden>
   <div class="picker-card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
     <button class="lucid-close-x" type="button" data-picker-close aria-label="Close">×</button>
-    <h2 id="picker-title">Choose a page</h2>
-    <div class="picker-grid" id="picker-grid"></div>
+    <h2 id="picker-title">Settings</h2>
     <div class="picker-settings">
+      <button type="button" id="soundToggle" aria-pressed="true" aria-label="Sound on. Tap to turn sound off"></button>
       <button type="button" id="textToggle" aria-pressed="false">Bigger words</button>
       <button type="button" id="motionToggle" aria-pressed="false">Calm motion</button>
     </div>
+    <h3 class="picker-sub">Choose a page</h3>
+    <div class="picker-grid" id="picker-grid"></div>
   </div>
 </div>
 
@@ -2714,6 +2715,7 @@ function go(n,withSound){
     el.classList.remove("fade","turn-next","turn-prev");
     void el.offsetWidth; el.classList.add(dir);
   });
+  document.body.classList.toggle("is-cover",page===0);
   count.textContent = page===0 ? "Cover" : "Page "+page+" of "+(PAGES.length-1);
   prev.disabled = page===0;
   next.textContent = page===PAGES.length-1 ? "↺ Read again" : (page===0 ? "Start the story →" : "Next →");
@@ -3008,7 +3010,7 @@ function playPageSound(scene){
     crickets(d,0.3,2);
   }
 }
-/* speaker button: mutes page + animal sounds together, session only */
+/* sound pill in Settings: mutes page + animal sounds together, session only */
 var soundToggle=document.getElementById("soundToggle");
 function drawSoundToggle(){
   soundToggle.setAttribute("aria-pressed",soundOn?"true":"false");
@@ -3018,7 +3020,7 @@ function drawSoundToggle(){
     +(soundOn
       ? '<path d="M15 9.2a4 4 0 0 1 0 5.6M17.4 6.8a7.4 7.4 0 0 1 0 10.4" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/>'
       : '<path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round"/>')
-    +'</svg>';
+    +'</svg><span>'+(soundOn?"Sound on":"Sound off")+'</span>';
 }
 soundToggle.addEventListener("click",function(){
   soundOn=!soundOn;
@@ -3560,7 +3562,7 @@ document.addEventListener("click",function(e){
   decoratePage(true);
 });
 
-/* ---------- page picker + gentle settings ---------- */
+/* ---------- settings gear: gentle settings + page picker ---------- */
 var PAGE_TITLES=["Cover","Five cousins","Bedtime","Pop! Pop!","Everyone flies","Squish",
   "Rain-cloud boots","Plop!","Sad rain","Heavy thoughts","I am dreaming!","Can-do thoughts",
   "Shake the boots","A tiny rainbow","Light feet","Try again","Whoosh!","See you in the dream!",

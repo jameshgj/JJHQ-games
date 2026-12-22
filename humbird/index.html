@@ -746,6 +746,78 @@
     .step3-mode button { min-height: 46px; }
     .step3-mode button small { display: none; }
   }
+
+  /* ---------- Finished! tap-through guard ----------
+     For 1.2s after a crash every button is disabled and taps / Space /
+     Enter are swallowed (feather burst), so frantic flapping can never
+     tap through into Play again / Home / Menu. Results animate in and
+     the buttons fade back as the guard bar fills. */
+  .panel p.finish-line {
+    font-size: 17px; font-weight: 900; margin: 2px auto 8px; color: #0d9488;
+  }
+  @media (prefers-color-scheme: dark) { .panel p.finish-line { color: #2dd4bf; } }
+  .finish-guard {
+    height: 8px; border-radius: 999px; overflow: hidden; margin: 0 auto 12px;
+    max-width: 280px; background: rgba(63,166,214,.18);
+    opacity: 1; transition: opacity .35s;
+  }
+  .finish-guard.done { opacity: 0; }
+  #finish-guard-bar {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(to right, #2fbf71, #ffb703);
+  }
+  #over-overlay .btn, #over-overlay .ranges button, #over-overlay .submit-line button {
+    transition: opacity .4s;
+  }
+  #over-overlay.guarding .btn,
+  #over-overlay.guarding .ranges button,
+  #over-overlay.guarding .submit-line button {
+    opacity: .32; filter: saturate(.55); cursor: wait;
+  }
+  #over-overlay button:disabled { color: inherit; }
+  .jjhq-home.guarding, .jjhq-home-inline.guarding { opacity: .4; cursor: wait; }
+  #over-overlay.finish-in .panel { animation: finish-pop .5s cubic-bezier(.2,1.4,.4,1) both; }
+  #over-overlay.finish-in .panel.board { animation-delay: .09s; }
+  #over-overlay.finish-in .final-score { animation: finish-score .55s .1s cubic-bezier(.2,1.6,.4,1) both; }
+  #over-overlay.finish-in .stats div { animation: finish-stat .45s both; }
+  #over-overlay.finish-in .stats div:nth-child(2) { animation-delay: .05s; }
+  #over-overlay.finish-in .stats div:nth-child(3) { animation-delay: .1s; }
+  #over-overlay.finish-in .stats div:nth-child(4) { animation-delay: .15s; }
+  #over-overlay.finish-in .stats div:nth-child(5) { animation-delay: .2s; }
+  #over-overlay.finish-in .stats div:nth-child(6) { animation-delay: .25s; }
+  #over-overlay.finish-in .stats div:nth-child(7) { animation-delay: .3s; }
+  #over-overlay.finish-in .stats div:nth-child(8) { animation-delay: .35s; }
+  @keyframes finish-pop {
+    from { opacity: 0; transform: translateY(22px) scale(.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes finish-score {
+    from { opacity: 0; transform: scale(.55); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes finish-stat {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .guard-burst {
+    position: fixed; z-index: 40; pointer-events: none;
+    font-size: 21px; line-height: 1;
+    transform: translate(-50%, -50%);
+    animation: guard-burst .75s ease-out forwards;
+  }
+  @keyframes guard-burst {
+    0% { opacity: 1; transform: translate(-50%, -50%) rotate(0deg) scale(.7); }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -46px)))
+        rotate(var(--rot, 40deg)) scale(1.25);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #over-overlay.finish-in .panel, #over-overlay.finish-in .final-score,
+    #over-overlay.finish-in .stats div, .guard-burst { animation: none; }
+    .guard-burst { opacity: 0; }
+  }
     </style>
   </head>
   <body>
@@ -1046,6 +1118,8 @@
   <div class="overlay-stack">
     <div class="panel" role="dialog" aria-labelledby="over-title">
       <h1 id="over-title">💥 Bonk!</h1>
+      <p class="finish-line" id="finish-line" role="status">🎉 Finished! Catch your breath…</p>
+      <div class="finish-guard" id="finish-guard" aria-hidden="true"><div id="finish-guard-bar"></div></div>
       <div class="final-score" id="final-score">0</div>
       <div class="final-best" id="final-best">Best 0</div>
       <p class="submit-line" id="submit-line" hidden></p>
@@ -1559,6 +1633,200 @@ var wizardMode = false;
 var wizardStep = 3;
 var wizardInitialised = false;
 
+/* ---------------- Finished! tap-through guard ----------------
+   Frantic tapping at the crash used to carry straight into the
+   game-over screen and hit Play again / Home / Menu by accident.
+   For FINISH_GUARD_MS after the crash (both Voice and Tap modes)
+   EVERY button is disabled and taps, clicks, Space and Enter are
+   swallowed in the capture phase — never queued, never a flap,
+   never a restart — with a little feather burst so the tap still
+   feels answered. Input timestamped inside the guard window is
+   ignored even if it is delivered late, and a press that started
+   inside the guard cannot click through when it is released after
+   the guard expires. Play again is also debounced so a double-tap
+   cannot restart-and-flap. */
+var FINISH_GUARD_MS = 1200;
+var finishGuardUntil = 0;      /* performance.now() timestamp */
+var finishGuardTimer = null;
+var finishGuardDisabled = [];  /* buttons WE disabled, to re-enable */
+var swallowClickUntil = 0;     /* press began inside the guard */
+var guardedKeyDown = false;    /* Space/Enter began inside the guard */
+var lastBurstAt = 0;
+var playAgainLockUntil = 0;    /* double-tap debounce after Play again */
+
+function finishGuarding(e) {
+  var now = performance.now();
+  if (now < finishGuardUntil) return true;
+  /* Delivered late but timestamped inside the guard: still ignore. */
+  if (e && typeof e.timeStamp === 'number' && e.timeStamp > 0 &&
+      e.timeStamp < finishGuardUntil &&
+      finishGuardUntil - e.timeStamp < FINISH_GUARD_MS + 5000) return true;
+  return false;
+}
+function guardBurst(x, y) {
+  var now = performance.now();
+  if (now - lastBurstAt < 70) return; /* tap storm: one burst at a time */
+  lastBurstAt = now;
+  if (typeof x !== 'number' || !isFinite(x)) x = window.innerWidth / 2;
+  if (typeof y !== 'number' || !isFinite(y)) y = window.innerHeight * 0.36;
+  var glyphs = ['🪶', '✨', '🪶', '⭐', '✨', '🪶'];
+  for (var i = 0; i < glyphs.length; i++) {
+    var s = document.createElement('span');
+    s.className = 'guard-burst';
+    s.textContent = glyphs[i];
+    s.setAttribute('aria-hidden', 'true');
+    var ang = (i / glyphs.length) * Math.PI * 2 + Math.random() * 0.7;
+    var dist = 34 + Math.random() * 42;
+    s.style.left = x + 'px';
+    s.style.top = y + 'px';
+    s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+    s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist - 34) + 'px');
+    s.style.setProperty('--rot', Math.round(Math.random() * 140 - 70) + 'deg');
+    document.body.appendChild(s);
+    (function (el) { setTimeout(function () { el.remove(); }, 820); })(s);
+  }
+}
+function setFinishGuardUI(active) {
+  var over = $('over-overlay');
+  if (over) over.classList.toggle('guarding', active);
+  document.querySelectorAll('.jjhq-home, .jjhq-home-inline').forEach(function (a) {
+    a.classList.toggle('guarding', active);
+    if (active) a.setAttribute('aria-disabled', 'true');
+    else a.removeAttribute('aria-disabled');
+  });
+  if (active) {
+    finishGuardDisabled = [];
+    document.querySelectorAll('button').forEach(function (b) {
+      if (!b.disabled) { b.disabled = true; finishGuardDisabled.push(b); }
+    });
+  } else {
+    finishGuardDisabled.forEach(function (b) { b.disabled = false; });
+    finishGuardDisabled = [];
+  }
+}
+function endFinishGuard() {
+  finishGuardUntil = 0;
+  if (finishGuardTimer) { clearTimeout(finishGuardTimer); finishGuardTimer = null; }
+  setFinishGuardUI(false);
+  var track = $('finish-guard'), line = $('finish-line'), bar = $('finish-guard-bar');
+  if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; }
+  if (track) track.classList.add('done');
+  if (line && !$('over-overlay').hidden) line.textContent = '🎉 Finished! Great flying!';
+}
+function startFinishGuard() {
+  var now = performance.now();
+  if (now < finishGuardUntil) return; /* one guard per crash */
+  finishGuardUntil = now + FINISH_GUARD_MS;
+  swallowClickUntil = 0;
+  guardedKeyDown = false;
+  if (document.activeElement && document.activeElement.blur) {
+    document.activeElement.blur();
+  }
+  var track = $('finish-guard'), line = $('finish-line'), bar = $('finish-guard-bar');
+  if (track) track.classList.remove('done');
+  if (line) line.textContent = '🎉 Finished! Catch your breath…';
+  if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
+  setFinishGuardUI(true);
+  if (finishGuardTimer) clearTimeout(finishGuardTimer);
+  finishGuardTimer = setTimeout(endFinishGuard, FINISH_GUARD_MS);
+}
+/* Called when the results panel actually appears (a beat after the
+   crash): animate it in and run the guard bar for whatever is left
+   of the 1.2s, so the buttons visibly wake up. */
+function showFinishResults() {
+  var over = $('over-overlay');
+  over.hidden = false;
+  over.classList.remove('finish-in');
+  void over.offsetWidth; /* restart the entrance animation */
+  over.classList.add('finish-in');
+  var now = performance.now();
+  var remaining = finishGuardUntil - now;
+  var bar = $('finish-guard-bar');
+  if (bar && remaining > 0) {
+    var doneFrac = Math.min(1, Math.max(0, 1 - remaining / FINISH_GUARD_MS));
+    bar.style.transition = 'none';
+    bar.style.width = (doneFrac * 100).toFixed(1) + '%';
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + remaining + 'ms linear';
+    bar.style.width = '100%';
+  } else if (remaining <= 0 && finishGuardUntil !== 0) {
+    endFinishGuard();
+  }
+  guardBurst(window.innerWidth / 2, window.innerHeight * 0.3);
+}
+function clearFinishGuard() {
+  if (finishGuardTimer) { clearTimeout(finishGuardTimer); finishGuardTimer = null; }
+  finishGuardUntil = 0;
+  swallowClickUntil = 0;
+  guardedKeyDown = false;
+  setFinishGuardUI(false);
+  var over = $('over-overlay');
+  if (over) over.classList.remove('finish-in');
+}
+function swallowGuardEvent(e, x, y) {
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  guardBurst(x, y);
+}
+document.addEventListener('pointerdown', function (e) {
+  if (finishGuarding(e)) {
+    swallowClickUntil = performance.now() + 2000;
+    swallowGuardEvent(e, e.clientX, e.clientY);
+    return;
+  }
+  if (performance.now() < playAgainLockUntil) {
+    /* Second half of a Play-again double-tap: not a flap. */
+    swallowClickUntil = performance.now() + 2000;
+    swallowGuardEvent(e, e.clientX, e.clientY);
+    return;
+  }
+  swallowClickUntil = 0; /* a fresh press after the guard clicks normally */
+}, true);
+document.addEventListener('touchstart', function (e) {
+  if (finishGuarding(e) || performance.now() < playAgainLockUntil) {
+    var t = e.touches && e.touches[0];
+    swallowClickUntil = performance.now() + 2000;
+    swallowGuardEvent(e, t && t.clientX, t && t.clientY);
+  }
+}, { capture: true, passive: false });
+document.addEventListener('click', function (e) {
+  var now = performance.now();
+  if (finishGuarding(e) || now < swallowClickUntil) {
+    swallowClickUntil = 0;
+    swallowGuardEvent(e, e.clientX, e.clientY);
+    return;
+  }
+  var btn = e.target && e.target.closest &&
+    e.target.closest('#again, #again-mic');
+  if (btn) {
+    if (now < playAgainLockUntil) { swallowGuardEvent(e, e.clientX, e.clientY); return; }
+    playAgainLockUntil = now + 450; /* debounce the double-tap */
+  }
+}, true);
+document.addEventListener('keydown', function (e) {
+  var actionKey = e.code === 'Space' || e.code === 'Enter' ||
+    e.key === ' ' || e.key === 'Enter';
+  if (!actionKey && e.code !== 'ArrowUp') return;
+  if (finishGuarding(e)) {
+    if (actionKey) guardedKeyDown = true;
+    swallowGuardEvent(e);
+    return;
+  }
+  if (performance.now() < playAgainLockUntil &&
+      (e.code === 'Space' || e.code === 'ArrowUp')) {
+    swallowGuardEvent(e); /* double-tap Space is not a flap either */
+  }
+}, true);
+document.addEventListener('keyup', function (e) {
+  if (!guardedKeyDown) return;
+  if (e.code === 'Space' || e.code === 'Enter' || e.key === ' ' || e.key === 'Enter') {
+    guardedKeyDown = false;
+    swallowClickUntil = performance.now() + 500;
+    swallowGuardEvent(e);
+  }
+}, true);
+
 function renderProfileChip() {
   var chip = $('profile-chip');
   chip.textContent = '👤 ' + displayName + ' · ' +
@@ -1760,6 +2028,11 @@ function renderSubmit(state) {
     el.innerHTML = esc(state.message) +
       ' <button type="button" id="submit-retry">Retry</button>';
     $('submit-retry').addEventListener('click', function () { submitRun(state.run, true); });
+    /* Created mid-guard: it joins the disabled set like every button. */
+    if (finishGuarding()) {
+      $('submit-retry').disabled = true;
+      finishGuardDisabled.push($('submit-retry'));
+    }
   } else if (state.kind === 'done') {
     el.setAttribute('role', 'status');
     var behind = '';
@@ -3026,6 +3299,7 @@ function initGame(hooks) {
       hint.classList.add('show');
       hintUntil = performance.now() + 3600;
     } else if (calReturn === 'over') {
+      clearFinishGuard();
       state = 'over'; overOverlay.hidden = false;
     } else {
       /* Back to the splash — no auto-start; Play is highlighted and
@@ -3040,6 +3314,7 @@ function initGame(hooks) {
     if (calReturn === 'resume') {
       state = 'playing'; graceUntil = performance.now() + 900;
     } else if (calReturn === 'over') {
+      clearFinishGuard();
       state = 'over'; overOverlay.hidden = false;
     } else {
       state = 'ready'; startOverlay.hidden = false;
@@ -3143,6 +3418,7 @@ function initGame(hooks) {
     warmOverlay.hidden = true; calOverlay.hidden = true;
   }
   function startGame() {
+    clearFinishGuard();
     mode = 'play';
     currentRunId = (window.crypto && crypto.randomUUID)
       ? crypto.randomUUID()
@@ -3180,6 +3456,7 @@ function initGame(hooks) {
     updateMicUI();
   }
   function showMenu() {
+    clearFinishGuard();
     releaseWakeLock();
     state = 'ready'; mode = 'play';
     resetRunStats(); resetWorld();
@@ -3210,6 +3487,10 @@ function initGame(hooks) {
   function gameOver() {
     releaseWakeLock();
     state = 'over';
+    /* Tap-through guard starts at the crash itself, so taps still
+       flying in during the beat before the results appear (and for
+       1.2s in total) can never hit a button. Both modes. */
+    startFinishGuard();
     playTone(392, 0.65, 'sawtooth', 0.045, 0, 98);   // sad descending slide
     var isBest = score > best;
     if (isBest) { best = score; }
@@ -3258,7 +3539,7 @@ function initGame(hooks) {
       nearMisses: nearMisses, gatesHit: gatesHit, gatesSeen: gatesSeen,
       maxCombo: maxCombo, bonusPoints: bonusPoints
     });
-    setTimeout(function () { if (state === 'over') overOverlay.hidden = false; }, 450);
+    setTimeout(function () { if (state === 'over') showFinishResults(); }, 450);
   }
   function endWarmup() {
     releaseWakeLock();

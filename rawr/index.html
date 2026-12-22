@@ -43,12 +43,16 @@
   /* top icons */
   .topbar{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;flex:0 0 auto;z-index:6}
   .topbar .spacer{flex:1}
-  .icon-btn{width:48px;height:48px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;font-size:21px;
+  .icon-btn{width:48px;height:48px;min-width:44px;min-height:44px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;font-size:21px;
     display:grid;place-items:center;padding:0;box-shadow:0 3px 0 #e3d7b8}
   .icon-btn:active{transform:translateY(2px);box-shadow:none}
-  /* Home: a small house icon in line with the other top icons / the
-     screen title — same circle, same tap size, no wide pill. */
+  /* Home: an inline text pill in the top bar / sheet heads, so it is
+     always obvious where it goes. Top bar is Home + back/dots + gear
+     only; leaderboard/share/sound live in Settings. */
   .home-btn{flex:0 0 auto;text-decoration:none;color:#21351f;line-height:1}
+  .home-pill{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;
+    border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;box-shadow:0 3px 0 #e3d7b8;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;white-space:nowrap}
   .home-btn:active{transform:translateY(2px);box-shadow:none}
   .home-btn:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
   @media (max-width:400px){.topbar{gap:6px}}
@@ -65,9 +69,9 @@
   .share-close{width:100%;min-height:56px;margin-top:14px;border:none;border-radius:18px;color:#fff;
     background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 5px 0 #17451c;
     font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px}
-  .dots{display:flex;gap:4px;align-items:center;justify-content:center;flex:1;min-width:0;overflow:hidden}
-  .dot{width:6px;height:6px;border-radius:99px;background:#ddd2b2;flex:0 0 auto}
-  .dot.on{background:#e4572e;width:16px}
+  .dots{display:flex;gap:3px;align-items:center;justify-content:center;flex:1;min-width:0;overflow:hidden}
+  .dot{width:5px;height:5px;border-radius:99px;background:#ddd2b2;flex:0 0 auto}
+  .dot.on{background:#e4572e;width:14px}
   .dot.done{background:#58a05c}
   /* scene */
   .scene-wrap{flex:1 1 auto;min-height:84px;position:relative;margin:4px 12px 0;border-radius:24px;overflow:hidden;
@@ -268,6 +272,35 @@
   .btn-read{background:linear-gradient(180deg,#66bb6a,#2e7d32);box-shadow:0 5px 0 #17451c}
   .btn-rush{background:linear-gradient(180deg,#ef6c00,#bf360c);box-shadow:0 5px 0 #7a2400}
   .btn-practise{background:linear-gradient(180deg,#7e57c2,#5e35b1);box-shadow:0 5px 0 #311b92}
+  /* finish tap-through guard: celebration first, buttons wake after 1.2s */
+  .finished-pill{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;
+    background:#fff;border:3.5px solid #f9a825;color:#b3271e;border-radius:99px;padding:7px 20px;
+    white-space:nowrap;font-family:"Baloo 2",sans-serif;font-weight:800;
+    font-size:clamp(22px,6.4vw,29px);box-shadow:0 6px 16px rgba(0,0,0,.2);
+    animation:finishedpop .55s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes finishedpop{0%{transform:translateX(-50%) translateY(-16px) scale(.6);opacity:0}
+    100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+  .cert-in{animation:certin .6s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes certin{0%{transform:translateY(18px) scale(.96);opacity:0}
+    100%{transform:translateY(0) scale(1);opacity:1}}
+  .guard-note{text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;
+    font-size:17px;color:#8a7d55;padding:12px 18px 0}
+  .guard-track{height:12px;margin:7px 18px 0;border-radius:99px;border:2.5px solid #e3d7b8;
+    background:#fff;overflow:hidden}
+  .guard-fill{height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,#ffd23f,#ff8c1a,#e4572e);
+    animation:guardfill 1.2s linear forwards}
+  @keyframes guardfill{from{width:0%}to{width:100%}}
+  .cert-btns button{transition:opacity .35s ease,filter .35s ease,transform .35s ease}
+  .guard-wait .cert-btns button,.guard-wait .topbar .icon-btn,
+  .guard-wait .topbar .home-pill,.guard-wait .lb-save-btn{
+    opacity:.32;filter:saturate(.35);transform:translateY(5px)}
+  .finish-shield{position:absolute;inset:0;z-index:45;background:transparent;
+    touch-action:none;cursor:wait}
+  .guard-puff{position:absolute;z-index:46;pointer-events:none;font-size:30px;line-height:1;
+    transform:translate(-50%,-50%);animation:guardpuff .7s ease-out forwards}
+  @keyframes guardpuff{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}
+    100%{transform:translate(-50%,-160%) scale(1.5) rotate(24deg);opacity:0}}
   /* family leaderboard (Burger Rush, synced via Google Sheet) */
   #leaderboard{position:absolute;inset:0;z-index:25;background:#fffdf4;display:none;flex-direction:column;
     padding-bottom:var(--bottom-reserve)}
@@ -303,7 +336,7 @@
     padding-bottom:var(--bottom-reserve)}
   #settings.open{display:flex}
   .settings-head{display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
-  .settings-head h2{font-family:"Baloo 2",sans-serif;margin:0;font-size:27px;color:#21351f;flex:1}
+  .settings-head h2{font-family:"Baloo 2",sans-serif;margin:0;font-size:clamp(21px,6vw,27px);line-height:1.1;color:#21351f;flex:1;min-width:0}
   .settings-scroll{flex:1;overflow-y:auto;padding:6px 18px 24px;min-height:0}
   .set-label{font-size:13px;font-weight:900;color:#8a7d55;text-transform:uppercase;letter-spacing:.7px;margin:18px 0 7px}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -313,6 +346,10 @@
   .set-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .set-actions button{min-height:58px;border:none;border-radius:16px;color:#fff;
     font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px}
+  .btn-share{background:linear-gradient(180deg,#ffb300,#ef6c00);box-shadow:0 5px 0 #a64a00}
+  .howto{background:#fff;border:2.5px solid #e3d7b8;border-radius:18px;padding:12px 16px;
+    font-weight:800;font-size:16px;line-height:1.45;color:#33512f}
+  .howto p{margin:0 0 8px}.howto p:last-child{margin-bottom:0}
   .unlock-row{display:flex;align-items:center;gap:10px;background:#fff;border:2.5px solid #e3d7b8;border-radius:15px;
     padding:8px 12px;margin-bottom:7px;font-weight:900;font-size:16px;color:#5d3a1a}
   .unlock-row .u-ico{font-size:27px}
@@ -466,7 +503,7 @@
   }
   @media (max-height:720px){
     .topbar{padding:6px 12px 2px}
-    .icon-btn{width:40px;height:40px;font-size:18px}
+    .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px;font-size:18px}
     .order-pill{padding:5px 12px}
     .order-pill .cust-ico{font-size:28px}
     .order-pill .what{font-size:21px}
@@ -495,7 +532,8 @@
     .state-btn.st-roarnow,.state-btn.st-roaring,.gauge .zone,
     .scene-wrap.waiting #dragonAnim,.scene-wrap.waiting #cheek,.scene-wrap.hiccup #dragonAnim,
     .flame-stream,.fp,.spark,.shimmer,.bubbles circle,.impact-glow,.guide-finger,
-    .tray.hint .top-btn,#custG.headshake,#custG.happy,.top-layer.pop,.top-bun.bun-drop{animation:none !important}
+    .tray.hint .top-btn,#custG.headshake,#custG.happy,.top-layer.pop,.top-bun.bun-drop,
+    .finished-pill,.cert-in,.guard-puff{animation:none !important}
   }
 </style>
 </head>
@@ -974,28 +1012,94 @@ function topBar(opts){
   var dots="";
   if(opts.dots){dots="<div class='dots'>"+PAGES.map(function(_,i){
     return "<span class='dot"+(i===S.pageIdx?" on":i<S.pageIdx?" done":"")+"'></span>";}).join("")+"</div>";}
+  /* Simplistic top bar on every screen: 🏠 Home pill, back/dots (or
+     rush stats), gear. Leaderboard, share and sound live in Settings. */
   return "<div class='topbar'>"
-    +"<a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a>"
+    +"<a class='home-btn home-pill' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠 Home</a>"
     +(opts.back?"<button class='icon-btn' id='backBtn' aria-label='Back'>‹</button>":"")
     +(opts.left||"")
-    +(opts.leaderboard?"<button class='icon-btn' id='lbBtn' aria-label='Family leaderboard'>🏆</button>":"")
-    +(opts.share?"<button class='icon-btn share-btn' id='shareBtn' aria-label='Share game link' title='Share'>"
-      +"<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3v12M7.5 7.5 12 3l4.5 4.5"
-      +"M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7' fill='none' stroke='currentColor' "
-      +"stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg></button>":"")
     +(dots||"<div class='spacer'></div>")
-    +"<button class='icon-btn' id='muteBtn' aria-label='Sound on or off'>"+(save.muted?"🔇":"🔊")+"</button>"
     +"<button class='icon-btn' id='gearBtn' aria-label='Settings'>⚙️</button></div>";}
 function bindTopBar(backFn){
-  var m=document.getElementById("muteBtn"),g=document.getElementById("gearBtn"),b=document.getElementById("backBtn"),
-      lb=document.getElementById("lbBtn"),sh=document.getElementById("shareBtn");
-  if(lb)lb.addEventListener("click",function(){audio();sndPop();openLeaderboard();});
-  if(sh)sh.addEventListener("click",shareGame);
-  if(m)m.addEventListener("click",function(){audio();save.muted=!save.muted;persist();
-    if(save.muted){sizzleStop();roarStop();}
-    m.textContent=save.muted?"🔇":"🔊";if(!save.muted)sndPop();});
+  var g=document.getElementById("gearBtn"),b=document.getElementById("backBtn");
   if(g)g.addEventListener("click",function(){audio();openSettings();});
   if(b&&backFn)b.addEventListener("click",function(){sndPage();backFn();});}
+
+/* ================= finish tap-through guard =================
+   Excited tapping/roaring at the end must not carry into the finish
+   screen and fire Read again / Home / gear by accident. For 1.2s the
+   celebration plays, every button is disabled + faded, a progress
+   bar fills, and taps are swallowed with a flame/sparkle puff —
+   never queued. Clicks timestamped inside the guard are ignored
+   even if delivered after it expires. */
+var FINISH_GUARD_MS=1200;
+var guardUntil=0,guardTimer=null,guardBlocker=null,guardPuffAt=0,guardPuffFlip=false;
+function guardActive(){return performance.now()<guardUntil;}
+function guardPuff(x,y){
+  var book=document.querySelector(".book");if(!book)return;
+  var r=book.getBoundingClientRect();
+  var el=document.createElement("div");el.className="guard-puff";
+  guardPuffFlip=!guardPuffFlip;
+  el.textContent=guardPuffFlip?"🔥":"✨";
+  el.style.left=((x||r.left+r.width/2)-r.left)+"px";
+  el.style.top=((y||r.top+r.height/2)-r.top)+"px";
+  book.appendChild(el);
+  setTimeout(function(){el.remove();},750);}
+function armFinishGuard(ms){
+  var dur=ms||FINISH_GUARD_MS;
+  guardUntil=performance.now()+dur;
+  if(guardTimer)clearTimeout(guardTimer);
+  if(guardBlocker)document.removeEventListener("click",guardBlocker,true);
+  /* capture-phase click blocker: stops Home/gear/buttons (incl.
+     keyboard + synthetic clicks the shield can't see) while active,
+     and any click timestamped inside the guard whenever it lands */
+  guardBlocker=function(ev){
+    if(ev.timeStamp<guardUntil){
+      ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+      if(performance.now()-guardPuffAt>160){
+        guardPuffAt=performance.now();
+        guardPuff(ev.clientX,ev.clientY);}
+    }};
+  document.addEventListener("click",guardBlocker,true);
+  /* shield over the whole book: swallows the tap storm itself */
+  var book=document.querySelector(".book");
+  var old=book.querySelector(".finish-shield");if(old)old.remove();
+  var shield=document.createElement("div");
+  shield.className="finish-shield";shield.setAttribute("aria-hidden","true");
+  shield.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();ev.stopPropagation();
+    guardPuffAt=performance.now();
+    guardPuff(ev.clientX,ev.clientY);});
+  shield.addEventListener("click",function(ev){
+    ev.preventDefault();ev.stopPropagation();});
+  book.appendChild(shield);
+  app.classList.add("guard-wait");
+  app.querySelectorAll(".cert-btns button,.lb-save-btn,.topbar button,.name-row input")
+    .forEach(function(el){if(el.disabled)return;
+      el.disabled=true;el.setAttribute("data-guard-disabled","1");});
+  var home=app.querySelector(".home-pill");
+  if(home)home.setAttribute("aria-disabled","true");
+  guardTimer=setTimeout(function(){
+    guardTimer=null;
+    shield.remove();
+    app.classList.remove("guard-wait");
+    app.querySelectorAll("[data-guard-disabled]").forEach(function(el){
+      el.disabled=false;el.removeAttribute("data-guard-disabled");});
+    var h=app.querySelector(".home-pill");
+    if(h)h.removeAttribute("aria-disabled");
+    var note=document.getElementById("guardNote");
+    if(note)note.remove();
+    /* keep the timestamp blocker a little longer for queued clicks */
+    setTimeout(function(){
+      if(guardBlocker&&performance.now()>=guardUntil){
+        document.removeEventListener("click",guardBlocker,true);
+        guardBlocker=null;}
+    },2500);
+  },dur);}
+function guardNoteHTML(){
+  return "<div id='guardNote' aria-live='polite'>"
+    +"<div class='guard-note'>✨ Finished! Buttons wake up in a moment…</div>"
+    +"<div class='guard-track'><div class='guard-fill'></div></div></div>";}
 /* Sharing from inside the app: this button shares the GitHub Pages copy
    of the book, where the voice-roar microphone can work — same game,
    same Burger Rush leaderboard. Native share, clipboard copy, and the
@@ -1145,6 +1249,8 @@ function inAppBrowser(){
 var inAppDismissed=false;
 try{inAppDismissed=localStorage.getItem("jjhqInAppBannerDismissed")==="1";}catch(e){}
 function setScreen(name){clearTimers();stopLoop();stopMicTestLoop();sizzleStop();roarStop();toastEl.style.display="none";
+  var staleShield=document.querySelector(".finish-shield");if(staleShield)staleShield.remove();
+  app.classList.remove("guard-wait");
   S.screen=name;S.phase="idle";S.holding=false;S.rescueHold=false;wakeLockSync();}
 
 /* ================= shared family leaderboard (Burger Rush) =================
@@ -1268,7 +1374,7 @@ function renderLeaderboard(){
         +"<div class='lb-score'>🍔 "+r.score+"</div></div>";}).join("")
     :"<div class='lb-empty'>🍔💨<br>No Burger Rush scores yet!<br>Finish a Rush to get on the board.</div>";
   leaderboardEl.innerHTML=
-    "<div class='settings-head'><a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a><h2>🏆 Family leaderboard</h2>"
+    "<div class='settings-head'><a class='home-btn home-pill' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠 Home</a><h2>🏆 Family leaderboard</h2>"
     +"<button class='icon-btn' id='lbClose' aria-label='Close leaderboard'>✕</button></div>"
     +"<div class='lb-sub'>Burger Rush · shared family leaderboard</div>"
     +(lbState.loading?"<div class='lb-note'>Checking for the latest scores…</div>":"")
@@ -1310,7 +1416,7 @@ function renderCover(){
       +"<button class='inapp-copy' id='inAppCopyBtn'>Copy link</button>"
       +"<button class='inapp-close' id='inAppCloseBtn' aria-label='Dismiss'>✕</button></div></div>"
     :"";
-  app.innerHTML=topBar({leaderboard:true,share:true})+banner
+  app.innerHTML=topBar()+banner
     +"<div class='scene-wrap' id='sceneWrap'>"+sceneSVG({big:true,customer:"sheep",patty:"#8d4a2f"})
     +"<div class='cover-title'><div class='the'>THE</div><h1>RAWR<span class='burger-word'>BURGER</span></h1></div></div>"
     +"<div class='bottom-zone pad-b'><button class='big-btn pulse' id='startBtn'>▶ Start</button></div>";
@@ -1629,7 +1735,7 @@ function renderPage(){
     if(nb)nb.addEventListener("click",function(){sndPage();S.pageIdx--;renderPage();});
     document.getElementById("navNext").addEventListener("click",function(){
       audio();sndPage();
-      if(S.pageIdx>=PAGES.length-1)renderCert();
+      if(S.pageIdx>=PAGES.length-1)renderCert(true); /* finish guard */
       else{S.pageIdx++;renderPage();}});
     document.getElementById("sceneWrap").addEventListener("click",function(){audio();sndPop();burst();});
   }else{
@@ -2135,7 +2241,7 @@ function completeOrder(perfect){
     var nb2=document.getElementById("nextBtn");
     if(nb2)nb2.addEventListener("click",function(){
       sndPage();
-      if(S.pageIdx>=PAGES.length-1)renderCert();
+      if(S.pageIdx>=PAGES.length-1)renderCert(true); /* finish guard */
       else{S.pageIdx++;renderPage();}});
   },1400);}
 
@@ -2378,6 +2484,7 @@ function startVoiceWatch(){
   voiceRaf=requestAnimationFrame(watch);}
 /* small test surface for synthetic-audio verification */
 window.RAWR={scoreSamples:scoreSamples,thresholdFromSamples:thresholdFromSamples,lbMerge:lbMerge,
+  finishGuardMs:FINISH_GUARD_MS,finishGuardActive:guardActive,
   state:function(){return {screen:S.screen,firstRun:S.firstRun,
     firstRunDone:!!save.firstRunDone,phase:S.phase,mode:save.mode,cookMode:S.cookMode,
     power:S.power,attemptElapsed:S.attemptElapsed,limitSecs:attemptLimitSecs(),
@@ -2388,15 +2495,16 @@ window.RAWR={scoreSamples:scoreSamples,thresholdFromSamples:thresholdFromSamples
 /* ================= Burger Rush results + leaderboard save ================= */
 function finishRush(){
   if(!S.rushRunId)S.rushRunId=lbUuid();
-  renderRushResults();}
-function renderRushResults(){
+  renderRushResults(true); /* finish guard */}
+function renderRushResults(guarded){
   setScreen("rushResults");
   refreshPlayerName();
   var score=S.rushServed;
-  app.innerHTML=topBar({leaderboard:true})
+  app.innerHTML=topBar()
     +"<div class='scene-wrap' id='sceneWrap' style='flex:0 1 19%'>"
-    +sceneSVG({customer:"all",patty:"#8d4a2f"})+"</div>"
-    +"<div class='cert-scroll'><div class='cert' style='padding-top:10px'>"
+    +sceneSVG({customer:"all",patty:"#8d4a2f"})
+    +(guarded?"<div class='finished-pill'>🏁 Finished! 🍔</div>":"")+"</div>"
+    +"<div class='cert-scroll'><div class='cert cert-in' style='padding-top:10px'>"
     +"<div class='medal' style='font-size:38px'>🍔💨</div><h2>Burger Rush!</h2>"
     +"<div class='rush-score'>"+score+"<small>"+(score===1?"burger served":"burgers served")+"</small></div>"
     +"<div class='cert-stats'><div>🔥 "+S.streak+"</div><div>⭐ "+S.rushPerfect+"</div></div>"
@@ -2408,6 +2516,7 @@ function renderRushResults(){
         +"<div class='lb-status' id='lbStatus' aria-live='polite'>"+esc(S.rushLbStatus)+"</div>"
       :"<div class='lb-status'>Serve a burger in the Rush to get on the family leaderboard!</div>")
     +"</div></div>"
+    +(guarded?guardNoteHTML():"")
     +"<div class='cert-btns pad-b'>"
     +"<button class='btn-rush' id='rushAgainBtn'><span class='ico'>🍔💨</span>Rush again</button>"
     +"<button class='btn-practise' id='lbViewBtn'><span class='ico'>🏆</span>Leaderboard</button>"
@@ -2440,32 +2549,37 @@ function renderRushResults(){
       var st2=document.getElementById("lbStatus");
       if(st2&&S.screen==="rushResults")st2.textContent=S.rushLbStatus;
     });});
-  document.getElementById("rushAgainBtn").addEventListener("click",function(){
-    audio();sndPop();renderRush();});
+  document.getElementById("rushAgainBtn").addEventListener("click",function(ev){
+    if(ev.currentTarget.dataset.fired)return;ev.currentTarget.dataset.fired="1";
+    audio();sndPop();renderRush();armFinishGuard(650);});
   document.getElementById("lbViewBtn").addEventListener("click",function(){
     audio();sndPop();openLeaderboard();});
-  document.getElementById("rushCertBtn").addEventListener("click",function(){
-    audio();sndPage();renderCert();});
+  document.getElementById("rushCertBtn").addEventListener("click",function(ev){
+    if(ev.currentTarget.dataset.fired)return;ev.currentTarget.dataset.fired="1";
+    audio();sndPage();renderCert();armFinishGuard(650);});
+  if(guarded)armFinishGuard(FINISH_GUARD_MS);
   if(score>0)burst();}
 
 /* ================= certificate ================= */
-function renderCert(){
+function renderCert(guarded){
   setScreen("cert");
   refreshPlayerName();
   var stampKinds=["bunny","hedgehog","goat","fox","princess","babydragon","sheepcust"];
   var stamps=stampKinds.map(function(k){
     var got=save.stamps.indexOf(k)>=0;
     return "<span class='"+(got?"":"dim")+"'>"+CUST_ICON[k]+"</span>";}).join("");
-  app.innerHTML=topBar({leaderboard:true})
+  app.innerHTML=topBar()
     +"<div class='scene-wrap' id='sceneWrap' style='flex:0 1 34%'>"
-    +sceneSVG({customer:"all",patty:"#8d4a2f"})+"</div>"
-    +"<div class='cert-scroll'><div class='cert'>"
+    +sceneSVG({customer:"all",patty:"#8d4a2f"})
+    +(guarded?"<div class='finished-pill'>🎉 Finished! 🍔</div>":"")+"</div>"
+    +"<div class='cert-scroll'><div class='cert cert-in'>"
     +"<div class='medal'>🏅</div><h2>Official RAWR Chef!</h2>"
     +"<div class='name-row'><input id='chefName' maxlength='24' placeholder='Your name' value='"+esc(save.name||"")+"' aria-label='Your name'></div>"
     +"<div class='stamps'>"+stamps+"</div>"
     +"<div class='cert-stats'><div>⭐ "+save.totalPerfect+"</div><div>🍔 "+save.totalServed+"</div>"
     +"<div>🔥 "+save.bestStreak+"</div></div>"
     +"</div></div>"
+    +(guarded?guardNoteHTML():"")
     +"<div class='cert-btns pad-b'>"
     +"<button class='btn-read' id='againBtn'><span class='ico'>📖</span>Read again</button>"
     +"<button class='btn-rush' id='rushBtn'><span class='ico'>🍔💨</span>Burger Rush</button>"
@@ -2474,12 +2588,19 @@ function renderCert(){
   bindTopBar();
   var name=document.getElementById("chefName");
   if(name)name.addEventListener("input",function(){setPlayerName(name.value);});
-  document.getElementById("againBtn").addEventListener("click",function(){
-    audio();sndPage();S.pageIdx=0;S.orderCount=0;renderPage();});
-  document.getElementById("rushBtn").addEventListener("click",function(){
-    audio();sndPop();renderRush();});
-  document.getElementById("practiseBtn").addEventListener("click",function(){
-    audio();sndPop();S.practiceReturn="cert";renderPractice();});
+  /* once-only + a short tap shield on the next screen, so a double-tap
+     on Read again (or Rush/Practise) can't tap through into page 2 /
+     a cook choice */
+  document.getElementById("againBtn").addEventListener("click",function(ev){
+    if(ev.currentTarget.dataset.fired)return;ev.currentTarget.dataset.fired="1";
+    audio();sndPage();S.pageIdx=0;S.orderCount=0;renderPage();armFinishGuard(650);});
+  document.getElementById("rushBtn").addEventListener("click",function(ev){
+    if(ev.currentTarget.dataset.fired)return;ev.currentTarget.dataset.fired="1";
+    audio();sndPop();renderRush();armFinishGuard(650);});
+  document.getElementById("practiseBtn").addEventListener("click",function(ev){
+    if(ev.currentTarget.dataset.fired)return;ev.currentTarget.dataset.fired="1";
+    audio();sndPop();S.practiceReturn="cert";renderPractice();armFinishGuard(650);});
+  if(guarded)armFinishGuard(FINISH_GUARD_MS);
   sndCert();burst();}
 
 /* ================= settings: everything else lives here ================= */
@@ -2551,9 +2672,18 @@ function renderSettings(){
     return "<button class='welsh-card"+(got?"":" locked")+"' data-welsh='"+esc(w)+"'>"
       +(got?esc(w)+" 🔊":"？")+"<small>"+(got?WELSH[w].meaning:"not found yet")+"</small></button>";}).join("");
   settingsEl.innerHTML=
-    "<div class='settings-head'><a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a><h2>⚙️ Settings</h2>"
+    "<div class='settings-head'><a class='home-btn home-pill' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠 Home</a><h2>⚙️ Settings</h2>"
     +"<button class='icon-btn' id='settingsClose' aria-label='Close settings'>✕</button></div>"
     +"<div class='settings-scroll'>"
+    +"<div class='set-label'>How to play</div>"
+    +"<div class='howto'>"
+    +"<p>👀 <b>Listen to the order</b> — rare is a short roar, well done is a long roar!</p>"
+    +"<p>🎤 <b>Roar</b> with your voice, or 👆 <b>Hold</b> the button. Stop in the green ✓ zone — just right!</p>"
+    +"<p>🍔 Tap the toppings on the ticket, melt the cheese with a gentle roar, and serve!</p>"
+    +"<p>🏠 Tap <b>Home</b> any time to go back to JJHQ Games.</p></div>"
+    +"<div class='set-label'>Family</div><div class='set-actions'>"
+    +"<button class='btn-practise' id='setLeaderboard'>🏆 Leaderboard</button>"
+    +"<button class='btn-share' id='setShare'>↗ Share game</button></div>"
     +"<div class='set-label'>Players</div><div class='seg'>"
     +"<button class='seg-btn"+(save.players===1?" on":"")+"' data-players='1'>🧒 1 player</button>"
     +"<button class='seg-btn"+(save.players===2?" on":"")+"' data-players='2'>🧒🧒 2 players</button></div>"
@@ -2577,6 +2707,9 @@ function renderSettings(){
     +"<div class='version-line'>The RAWR Burger · updated 22 Dec 2026</div>"
     +"</div>";
   document.getElementById("settingsClose").addEventListener("click",function(){sndPop();closeSettings();});
+  document.getElementById("setLeaderboard").addEventListener("click",function(){
+    audio();sndPop();openLeaderboard();});
+  document.getElementById("setShare").addEventListener("click",shareGame);
   settingsEl.querySelectorAll("[data-players]").forEach(function(b){
     b.addEventListener("click",function(){save.players=parseInt(b.getAttribute("data-players"),10);
       persist();sndPop();renderSettings();});});

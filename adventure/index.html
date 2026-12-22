@@ -52,7 +52,7 @@
     background:var(--pill);color:var(--pill-ink);text-decoration:none;
     font-weight:900;font-size:.86rem;line-height:1;
     padding:9px 12px;border-radius:999px;border:1.5px solid var(--slot-line);
-    min-height:36px;
+    min-height:44px;
   }
   .home-pill:active{transform:scale(.96)}
   h1.title{
@@ -61,7 +61,7 @@
     font-size:clamp(1.05rem,4.6vw,1.5rem);font-weight:800;line-height:1.12;letter-spacing:.01em;
   }
   .gear{
-    flex:0 0 auto;width:40px;height:40px;border-radius:999px;cursor:pointer;
+    flex:0 0 auto;width:44px;height:44px;border-radius:999px;cursor:pointer;
     background:var(--pill);color:var(--pill-ink);border:1.5px solid var(--slot-line);
     font-size:1.15rem;line-height:1;display:grid;place-items:center;
   }
@@ -249,6 +249,7 @@
   <div class="sheet">
     <h3 id="parentTitle">⚙️ Parent corner</h3>
     <p>Reading helpers for grown-ups. The story always works out kindly — there are no wrong choices and no dead ends.</p>
+    <p><b>How to play:</b> Tap Start, then choose — there are no wrong choices.</p>
     <div class="row"><span>🔠 Bigger text</span><button class="toggle" id="bigTextBtn" type="button" aria-pressed="false">Off</button></div>
     <div class="row"><span>🔔 Page chimes</span><button class="toggle" id="muteBtn" type="button" aria-pressed="true">On</button></div>
     <div class="row"><span>↩️ Start the story again</span><button class="toggle" id="restartBtn" type="button">Restart</button></div>
@@ -1205,6 +1206,8 @@ function tagLabel(tag){
 }
 function renderKeepsakes(popId){
   var row=document.getElementById("keepsakesRow");
+  /* keepsakes + silly-o-meter return from the first story page onward */
+  row.style.display=state.page==="cover"?"none":"";
   var html='<span class="klabel">Keepsakes</span>';
   DESTS.forEach(function(d){
     var k=KEEPSAKES[d.keepsake], got=!!state.keepsakes[d.keepsake];
@@ -1261,15 +1264,18 @@ function finalChoicesHTML(){
 }
 function render(note){
   var page=PAGES[state.page]||PAGES.cover;
+  var isCover=state.page==="cover";
   var card=document.getElementById("card");
   var html='<div class="scene" id="sceneEl">'+sceneSVG(page.scene);
-  /* tappable hotspots packed into every scene + one secret button */
-  var spots=[[16,34],[50,20],[84,36]];
+  /* tappable hotspots + secret star on story pages only — cover stays simple */
   var sillies=sillyForPage(state.page);
-  spots.forEach(function(pos,i){
-    html+='<button type="button" class="hotspot" data-silly="'+sillies[i].id+'" style="left:'+pos[0]+'%;top:'+pos[1]+'%" aria-label="Silly surprise: '+esc(sillies[i].label)+'">✨</button>';
-  });
-  html+='<button type="button" class="hotspot secret" data-silly="confetti" style="left:94%;top:88%" aria-label="Secret silly button">⭐</button>';
+  if(!isCover){
+    var spots=[[16,34],[50,20],[84,36]];
+    spots.forEach(function(pos,i){
+      html+='<button type="button" class="hotspot" data-silly="'+sillies[i].id+'" style="left:'+pos[0]+'%;top:'+pos[1]+'%" aria-label="Silly surprise: '+esc(sillies[i].label)+'">✨</button>';
+    });
+    html+='<button type="button" class="hotspot secret" data-silly="confetti" style="left:94%;top:88%" aria-label="Secret silly button">⭐</button>';
+  }
   html+='</div><div class="page fadein">';
   if(page.kicker) html+='<p class="kicker">'+esc(page.kicker)+'</p>';
   if(page.title) html+='<h2 class="ptitle">'+esc(page.title)+'</h2>';
@@ -1318,12 +1324,14 @@ function render(note){
   }
   else (page.choices||[]).forEach(function(c,i){ html+=choiceHTML(c,i); });
   html+='</div>';
-  /* silly buttons */
-  html+='<div class="sillybar"><p class="slabel">🤪 Silly buttons — tap everything!</p><div class="sillybtns">';
-  sillies.forEach(function(s){
-    html+='<button type="button" class="sillybtn" data-silly="'+s.id+'">'+s.icon+' '+esc(s.label)+'</button>';
-  });
-  html+='</div></div>';
+  /* silly buttons (story pages only — cover is just Home + gear + Start) */
+  if(!isCover){
+    html+='<div class="sillybar"><p class="slabel">🤪 Silly buttons — tap everything!</p><div class="sillybtns">';
+    sillies.forEach(function(s){
+      html+='<button type="button" class="sillybtn" data-silly="'+s.id+'">'+s.icon+' '+esc(s.label)+'</button>';
+    });
+    html+='</div></div>';
+  }
   /* back + map navigation (not on the cover) */
   if(state.page!=="cover"){
     html+='<div class="navrow">'

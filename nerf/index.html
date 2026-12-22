@@ -61,28 +61,27 @@
      heading and wall scorebar indent just enough to clear it, and only
      mirror setup keeps a slim top gap so it never covers calibration
      corner 1. Below the leaderboard modal (z 40) and update toast (z 60). */
-  .jjhq-home{position:fixed;z-index:35;
+  .jjhq-home{position:fixed;z-index:45;
     top:max(10px,env(safe-area-inset-top,0px));
     left:max(12px,env(safe-area-inset-left,0px));
-    min-height:38px;padding:0 12px;
+    min-height:44px;min-width:44px;padding:0 13px;
     display:inline-flex;align-items:center;gap:5px;border-radius:999px;
-    background:rgba(10,16,48,.55);color:var(--muted);text-decoration:none;
-    font-weight:800;font-size:14px;line-height:1;border:1px solid var(--line);
+    background:rgba(10,16,48,.92);color:#f2f6ff;text-decoration:none;
+    font-weight:900;font-size:14.5px;line-height:1;border:1px solid rgba(242,246,255,.55);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     -webkit-tap-highlight-color:transparent}
   .jjhq-home:hover,.jjhq-home:focus-visible{color:var(--ink);background:rgba(10,16,48,.9)}
   .jjhq-home:active{transform:scale(.97)}
   .jjhq-home:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-  #phoneScreen .phone-head{padding-left:88px;min-height:38px}
-  @media(min-width:561px){#wallScreen .scorebar{padding-left:92px}}
-  /* Phone widths: icon-only so it never crowds the centred title. */
+  #phoneScreen .phone-head{padding-left:106px;min-height:44px}
+  @media(min-width:561px){#wallScreen .scorebar{padding-left:106px;min-height:44px}}
+  /* Phone widths: the word stays — 🏠 Home, never icon-only. The hero
+     drops below the pill so the centred title never collides with it. */
   @media(max-width:560px){
-    .jjhq-home{padding:0;width:38px;justify-content:center;font-size:17px}
-    .jjhq-home .home-word{display:none}
-    #phoneScreen .phone-head{padding-left:48px}
+    .hero{padding-top:44px}
   }
   #wallScreen.mirror-setup-mode{
-    padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 44px)}
+    padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 52px)}
 
   /* ---------- Landing ---------- */
   .hero{position:relative;text-align:center;padding:14px 10px 2px;overflow:hidden}
@@ -223,9 +222,16 @@
   .hit-ring{position:absolute;z-index:4;border:5px solid #fff;border-radius:50%;pointer-events:none;
     transform:translate(-50%,-50%);animation:ringOut .7s ease-out forwards}
   @keyframes ringOut{from{width:18px;height:18px;opacity:1}to{width:190px;height:190px;opacity:0}}
-  .banner{position:absolute;inset:0;z-index:9;display:none;place-items:center;text-align:center;
-    background:#05081add;padding:20px}
-  .banner.on{display:grid}
+  .banner{position:absolute;inset:0;z-index:9;display:none;text-align:center;
+    background:#05081add;padding:20px;overflow-y:auto}
+  .banner.on{display:flex;align-items:center;justify-content:center}
+  .banner>div{margin:auto;width:100%}
+  .banner-kicker{display:inline-block;background:linear-gradient(180deg,#ffd34d,#f59e0b);
+    color:#241300;font-family:"Fredoka",sans-serif;font-weight:700;letter-spacing:1.5px;
+    font-size:clamp(17px,4.4vw,24px);border-radius:999px;padding:5px 22px;margin-bottom:10px;
+    border:3px solid #fff3;box-shadow:0 8px 22px #00000077;animation:kickerPop .6s cubic-bezier(.2,1.8,.4,1)}
+  .banner-kicker[hidden]{display:none}
+  @keyframes kickerPop{0%{scale:.4;rotate:-7deg;opacity:0}60%{scale:1.14;rotate:2deg;opacity:1}100%{scale:1;rotate:0}}
   .banner .big{font-family:"Fredoka",sans-serif;font-size:clamp(42px,10vw,96px);font-weight:700;line-height:1.05}
   .banner .sub{font-size:clamp(18px,4vw,30px);font-weight:900;color:var(--muted);margin-top:8px}
   .banner .scores{margin:18px auto 0;display:grid;gap:8px;max-width:480px;width:100%}
@@ -233,7 +239,42 @@
     border-radius:16px;padding:10px 18px;font-size:24px;font-weight:900}
   .banner .srow .sc{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:34px}
   .banner .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-  .banner .btns button{font-size:20px;padding:14px 26px;border-radius:18px}
+  .banner .btns button{font-size:20px;padding:14px 26px;border-radius:18px;
+    transition:opacity .35s ease,transform .35s ease,filter .35s ease}
+  .banner .srow{animation:rowIn .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--row-delay,0ms)}
+  @keyframes rowIn{from{opacity:0;translate:0 22px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+  /* ---------- Finish guard: excited taps can't blow through the results ----------
+     For 1.5s after a round ends every button is faded/disabled and taps are
+     swallowed with a target-ring sparkle (see armUiGuard). The progress bar
+     fills as the buttons wake up, then they pop in. */
+  body.guarding .wall-sub,body.guarding .jjhq-home{opacity:.4;transition:opacity .3s ease}
+  .wall-sub,.jjhq-home{transition:opacity .3s ease}
+  .banner .btns button.guard-off,#phonePlayAgainBtn.guard-off{
+    opacity:.32;filter:saturate(.35);transform:scale(.96);cursor:default}
+  .banner .btns button.guard-ready{animation:guardReady .5s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes guardReady{0%{scale:.94}55%{scale:1.09}100%{scale:1}}
+  .guard-progress{max-width:420px;margin:16px auto 0}
+  .guard-progress[hidden]{display:none}
+  .guard-track{height:14px;border-radius:999px;background:#0a1030;border:2px solid var(--line);overflow:hidden}
+  .guard-fill{height:100%;width:0%;border-radius:999px;
+    background:repeating-linear-gradient(90deg,var(--red) 0 18px,#fff 18px 36px,var(--red) 36px 54px)}
+  .guard-label{margin-top:7px;color:var(--muted);font-weight:900;font-size:15px}
+  .guard-sparkle{position:fixed;z-index:80;width:64px;height:64px;margin:-32px 0 0 -32px;
+    pointer-events:none;border-radius:50%;
+    background:radial-gradient(circle,#fff 0 10%,var(--red) 10% 26%,#fff 26% 42%,var(--red) 42% 58%,#fff 58% 74%,var(--red) 74% 90%,#fff 90% 100%);
+    box-shadow:0 6px 18px #00000088;animation:sparklePop .7s cubic-bezier(.2,1.6,.4,1) forwards}
+  .guard-sparkle i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px;
+    border-radius:2px;background:var(--gold);animation:sparkleFly .7s ease-out forwards}
+  @keyframes sparklePop{0%{scale:.3;rotate:-14deg;opacity:0}35%{scale:1.15;rotate:6deg;opacity:1}
+    100%{scale:1.5;rotate:16deg;opacity:0}}
+  @keyframes sparkleFly{from{translate:0 0;opacity:1}
+    to{translate:var(--dx,40px) var(--dy,-40px);rotate:220deg;opacity:0}}
+  @media(max-height:640px){
+    .banner .big{font-size:36px}.banner .scores{margin-top:10px;gap:6px}
+    .banner .srow{padding:6px 14px;font-size:19px}.banner .srow .sc{font-size:26px}
+    .banner .btns{margin-top:14px}.banner .btns button{font-size:17px;padding:10px 18px}
+    .guard-progress{margin-top:10px}
+  }
   #confettiCanvas{position:absolute;inset:0;z-index:10;pointer-events:none;display:none}
   /* ---------- Punchy hit feedback (WAIT only; READY stays frozen) ---------- */
   .target-ghost{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
@@ -274,7 +315,8 @@
   @media(prefers-reduced-motion:reduce){
     .target .bob{animation:none}.float-pts{animation-duration:.01s}
     #playRect.shake,#playRect.shake-big,.banner.on,.banner.on .big,
-    .target-ghost,.hit-flash{animation:none}
+    .target-ghost,.hit-flash,.banner-kicker,.banner .srow,
+    .banner .btns button.guard-ready,.guard-sparkle,.guard-sparkle i{animation:none}
   }
 </style>
 <style>
@@ -317,7 +359,7 @@
   .landing-actions button{min-height:54px;border-radius:16px;font-size:16px;padding:8px 10px;white-space:nowrap}
   .landing-actions #howToBtn{flex:1}
   .landing-actions #leaderboardBtn{flex:1}
-  .landing-actions .gear{flex:0 0 56px;padding:0;font-size:26px;line-height:1}
+  .landing-actions .gear{flex:1;padding:8px 10px;font-size:16px;line-height:1.2}
   .landing-actions .gear[aria-expanded="true"]{border-color:var(--gold);color:var(--gold)}
   .landing-actions #howToBtn[aria-expanded="true"]{border-color:var(--blue)}
   #lbQueueNote{text-align:center;margin:10px auto 0;max-width:640px}
@@ -331,9 +373,11 @@
   @keyframes cornerPulse{from{scale:1}to{scale:1.22}}
   @media(prefers-reduced-motion:reduce){.corner-handle.highlight{animation:none}}
   @media(max-width:560px){
-    .hero{padding-top:2px}.hero .rings{width:22px;height:22px}
+    .hero{padding-top:46px}.hero .rings{width:22px;height:22px}
     .hero h1{font-size:27px;margin-top:4px}.hero p{font-size:14px;margin-top:4px}
-    .wizard{margin-top:10px;padding:14px 14px 12px}
+    .wizard{margin-top:8px;padding:12px 14px 12px}
+    .wiz-choices{gap:9px}.wiz-choice{padding:10px 14px}
+    .landing-actions{margin-top:10px}.landing-actions button{min-height:48px}
     #mirrorSetup h2{font-size:24px}
   }
 </style>
@@ -428,7 +472,7 @@
     .pcard{flex-basis:calc(50% - 5px);padding:6px 10px;gap:8px}
     .pcard .turn-tag{display:none!important}
     .pcard .pname{font-size:19px}
-    .status-pill{flex:1 1 auto;order:-1;flex-direction:row;gap:16px;padding:6px 16px;margin-left:50px;min-height:38px}
+    .status-pill{flex:1 1 auto;order:-1;flex-direction:row;gap:16px;padding:6px 16px;margin-left:106px;min-height:44px}
     .shot-dots{margin-top:0}
     .wall-sub{font-size:13px}
     .wall-sub button{min-height:40px;font-size:13px;padding:5px 10px}
@@ -460,17 +504,19 @@
       </div>
     </section>
     <div class="landing-actions">
-      <button id="howToBtn" type="button" aria-expanded="false" aria-controls="howToPanel">? How to play</button>
-      <button class="warn" id="leaderboardBtn" type="button">🏆 Leaderboard</button>
       <button class="gear" id="expertToggle" type="button" aria-expanded="false" aria-controls="expertPanel"
-              aria-label="Expert options and settings" title="Expert options &amp; settings">⚙</button>
+              aria-label="Settings, how to play and leaderboard">⚙ Settings &amp; more</button>
     </div>
     <p class="note" id="lbQueueNote"></p>
     <p class="version-stamp">Updated Dec 22, 2026</p>
 
     <div id="expertPanel" hidden>
-    <p class="expert-heading">⚙ Expert options &amp; settings</p>
-    <p class="expert-sub">Skip the guide and jump straight in.</p>
+    <p class="expert-heading">⚙ Settings &amp; more</p>
+    <p class="expert-sub">How to play, the leaderboard, and expert options — or skip the guide and jump straight in.</p>
+    <div class="landing-actions" style="margin-top:10px">
+      <button id="howToBtn" type="button" aria-expanded="false" aria-controls="howToPanel">? How to play</button>
+      <button class="warn" id="leaderboardBtn" type="button">🏆 Leaderboard</button>
+    </div>
 
     <div class="share-row">
       <button class="share-btn" id="shareBtn" type="button">↗ Share game link</button>
@@ -607,10 +653,17 @@
     <div class="corner-tag c3">3</div><div class="corner-tag c4">4</div>
     <canvas id="fxCanvas"></canvas>
     <div class="banner" id="banner"><div>
+      <div class="banner-kicker" id="bannerKicker" hidden>🎯 FINISHED!</div>
       <div class="big" id="bannerBig"></div>
       <div class="sub" id="bannerSub"></div>
       <div class="scores" id="bannerScores"></div>
       <div class="btns" id="bannerBtns"></div>
+      <div class="guard-progress" id="wallGuardProgress" hidden>
+        <div class="guard-track" role="progressbar" aria-label="Buttons waking up">
+          <div class="guard-fill"></div>
+        </div>
+        <div class="guard-label">Hold your darts — buttons wake up in a moment…</div>
+      </div>
     </div></div>
     <canvas id="confettiCanvas"></canvas>
     <div id="mirrorCam">
@@ -685,6 +738,12 @@
       <span id="sensVal">5</span>
     </div>
     <div class="status-line" id="phoneStatus">Enter the room code on the first screen, then line up the corners.</div>
+    <div class="guard-progress" id="phoneGuardProgress" hidden>
+      <div class="guard-track" role="progressbar" aria-label="Buttons waking up">
+        <div class="guard-fill"></div>
+      </div>
+      <div class="guard-label">🎯 Finished! Hold your darts — buttons wake up in a moment…</div>
+    </div>
     <div class="ref-bar">
       <button id="recaptureBtn">Recapture background</button>
       <button id="phonePlayAgainBtn" hidden>▶ Play again</button>
@@ -1318,6 +1377,103 @@ const SPLAT_SVG=`<svg width="74" height="74" viewBox="0 0 100 100" aria-hidden="
 
 /* ================= wall rendering + FX ================= */
 let mode=null,engine=null,wallState=null,lastFxSeq=-1,confettiSeq=-1;
+/* ================= finish guard (tap-through protection) =================
+   Excited tapping at round end used to carry straight through the results
+   into Play again / Home / setup. When a round finishes, ALL buttons are
+   disabled/ignored for FINISH_GUARD_MS while the results animate in; taps
+   in that window are swallowed (never queued) with a target-ring sparkle,
+   and the progress bar shows the buttons waking up. Shorter guards after
+   Play again / Change setup / Leaderboard stop a double-tap landing on
+   whatever screen appears next. Clicks timestamped inside a guard window
+   are ignored even if the browser delivers them after it expires. */
+const FINISH_GUARD_MS=1500;
+let uiGuardStart=0,uiGuardUntil=0,uiGuardTimer=null,uiGuardRaf=null;
+let finishGuardKey=null,lastPlayAgainAt=0,lastSparkleAt=0;
+function guardActive(){return performance.now()<uiGuardUntil;}
+function guardSparkle(x,y){
+  lastSparkleAt=performance.now();
+  const el=document.createElement('div');el.className='guard-sparkle';
+  el.style.left=x+'px';el.style.top=y+'px';
+  const cols=['#ffc531','#2ee66b','#38bdf8','#f472b6','#ffffff','#ff4d5e'];
+  for(let i=0;i<6;i++){
+    const dot=document.createElement('i'),a=(i/6)*Math.PI*2+Math.random()*0.5,
+          d=44+Math.random()*30;
+    dot.style.background=cols[i];
+    dot.style.setProperty('--dx',(Math.cos(a)*d)+'px');
+    dot.style.setProperty('--dy',(Math.sin(a)*d)+'px');
+    el.appendChild(dot);
+  }
+  document.body.appendChild(el);setTimeout(()=>el.remove(),760);
+}
+function paintGuard(){
+  const active=guardActive(),now=performance.now();
+  const frac=uiGuardUntil>uiGuardStart
+    ?clamp((now-uiGuardStart)/(uiGuardUntil-uiGuardStart),0,1):1;
+  /* aria-disabled + class, not the disabled attribute: a truly disabled
+     button swallows pointer events before they reach the document, so the
+     tap would get no sparkle feedback. The capture listeners above do the
+     actual ignoring. */
+  document.querySelectorAll('#bannerBtns button').forEach(b=>{
+    b.setAttribute('aria-disabled',String(active));
+    b.classList.toggle('guard-off',active);
+  });
+  const again=$('phonePlayAgainBtn');
+  if(again){again.setAttribute('aria-disabled',String(active));
+    again.classList.toggle('guard-off',active);}
+  const wallProg=$('wallGuardProgress'),phoneProg=$('phoneGuardProgress');
+  if(wallProg){
+    wallProg.hidden=!(active&&$('banner').classList.contains('finished'));
+    wallProg.querySelector('.guard-fill').style.width=(frac*100)+'%';
+  }
+  if(phoneProg){
+    phoneProg.hidden=!(active&&again&&!again.hidden);
+    phoneProg.querySelector('.guard-fill').style.width=(frac*100)+'%';
+  }
+}
+function endUiGuard(){
+  if(guardActive())return; /* extended since this was scheduled */
+  document.body.classList.remove('guarding');
+  paintGuard();
+  document.querySelectorAll('#bannerBtns button').forEach(b=>{
+    b.classList.remove('guard-ready');void b.offsetWidth;b.classList.add('guard-ready');
+  });
+}
+function armUiGuard(ms){
+  const now=performance.now();
+  if(now+ms<=uiGuardUntil){paintGuard();return;}
+  uiGuardStart=now;uiGuardUntil=now+ms;
+  document.body.classList.add('guarding');
+  paintGuard();
+  clearTimeout(uiGuardTimer);
+  uiGuardTimer=setTimeout(endUiGuard,ms+30);
+  if(uiGuardRaf)cancelAnimationFrame(uiGuardRaf);
+  const step=()=>{paintGuard();if(guardActive())uiGuardRaf=requestAnimationFrame(step);};
+  uiGuardRaf=requestAnimationFrame(step);
+}
+function clearUiGuard(){
+  clearTimeout(uiGuardTimer);
+  if(uiGuardRaf)cancelAnimationFrame(uiGuardRaf);
+  uiGuardStart=0;uiGuardUntil=0;finishGuardKey=null;lastPlayAgainAt=0;
+  document.body.classList.remove('guarding');
+  paintGuard();
+}
+/* Swallow taps during a guard: pointerdown gets the sparkle feedback and
+   never reaches buttons/links/inputs; the click that follows (or a queued
+   click timestamped inside the guard) is dropped, never replayed. */
+document.addEventListener('pointerdown',e=>{
+  if(!guardActive())return;
+  guardSparkle(e.clientX,e.clientY);
+  /* Buttons, links, inputs and the practice playfield alike: nothing
+     activates until the guard expires. */
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+},true);
+document.addEventListener('click',e=>{
+  const ts=e.timeStamp||performance.now();
+  if(!guardActive()&&!(uiGuardUntil&&ts<uiGuardUntil))return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  if(performance.now()-lastSparkleAt>120&&e.clientX)
+    guardSparkle(e.clientX,e.clientY);
+},true);
 const targetEls=new Map();
 const displayedScores=new Map(),scoreAnimIds=new Map();
 let prevShotsUsedRender=0;
@@ -1505,6 +1661,8 @@ function renderWall(state){
   const banner=$('banner'),big=$('bannerBig'),sub=$('bannerSub'),
         scores=$('bannerScores'),btns=$('bannerBtns');
   scores.innerHTML='';btns.innerHTML='';
+  $('bannerKicker').hidden=state.phase!=='over';
+  banner.classList.toggle('finished',state.phase==='over');
   if(state.phase==='banner'){
     const p=state.players[state.current];
     big.textContent=p.name+"'s turn!";big.style.color=p.color;
@@ -1521,18 +1679,24 @@ function renderWall(state){
     big.textContent=names.length>1?'🤝 It\'s a tie!':'🏆 '+names[0]+' wins!';
     big.style.color=names.length>1?'var(--gold)':state.players[state.winners[0]].color;
     sub.textContent=names.length>1?names.join(' and ')+' share the trophy!':'Great shooting!';
-    [...state.players].sort((a,b)=>b.score-a.score).forEach(p=>{
+    [...state.players].sort((a,b)=>b.score-a.score).forEach((p,i)=>{
       const row=document.createElement('div');row.className='srow';
+      row.style.setProperty('--row-delay',(150+i*130)+'ms');
       row.innerHTML=`<span style="width:20px;height:20px;border-radius:50%;background:${safeColor(p.color)}"></span><span class="nm"></span><span class="sc">${safeNum(p.score)}</span>`;
       row.querySelector('.nm').textContent=p.name;scores.appendChild(row);
     });
     btns.innerHTML='<button class="primary" id="againBtn">▶ Play again</button><button class="warn" id="boardBtn">🏆 Leaderboard</button><button id="setupBtn">Change setup</button>';
     banner.classList.add('on');
     $('againBtn').onclick=()=>localControl('playAgain');
-    $('boardBtn').onclick=()=>openLeaderboard();
+    $('boardBtn').onclick=()=>{openLeaderboard();armUiGuard(600);};
     $('setupBtn').onclick=()=>exitToLanding();
     if(confettiSeq!==state.seq){confettiSeq=state.seq;runConfetti();setTimeout(runConfetti,850);}
+    /* First sight of this finish: lock every button for the celebration. */
+    const guardKey='wall:'+state.seq;
+    if(finishGuardKey!==guardKey){finishGuardKey=guardKey;armUiGuard(FINISH_GUARD_MS);}
+    else paintGuard();
   }else banner.classList.remove('on');
+  if(state.phase!=='over')paintGuard();
   /* FX for new events */
   const ev=state.lastEvent;
   if(ev&&ev.seq>lastFxSeq){
@@ -2259,6 +2423,7 @@ function showScreen(which){
   window.scrollTo(0,0);
 }
 function cleanupSession(){
+  clearUiGuard();
   releaseWakeLock();
   if(relay){relay.stop();relay=null;}
   if(phoneRig)phoneRig.stop();
@@ -2280,6 +2445,7 @@ function cleanupSession(){
 function exitToLanding(){
   cleanupSession();showScreen('landing');
   try{wiz.step=0;wiz.corner=0;wiz.summary=!!settings.setupDone;renderWizard();}catch(e){}
+  armUiGuard(700); /* tap-through guard: stray taps can't hit the setup wizard */
 }
 function makeEngine(){
   engine=createEngine(
@@ -2346,10 +2512,15 @@ function startProjector(){
           String(msg.source||'phone').slice(0,24),String(msg.clientShotId||'').slice(0,64));
       }else if(type==='miss'){
         engine.shoot(-1,-1,'miss-button',String(msg.clientShotId||'').slice(0,64));
+      }else if(guardActive()){
+        /* Finish guard on the wall: remote control taps are swallowed too. */
       }else if(type==='undo')engine.undo();
       else if(type==='pause')engine.pause();
       else if(type==='resume')engine.resume();
-      else if(type==='playAgain')engine.reset(true);
+      else if(type==='playAgain'){
+        const now=performance.now();
+        if(now-lastPlayAgainAt>=900){lastPlayAgainAt=now;engine.reset(true);armUiGuard(700);}
+      }
       else if(type==='end')engine.endGame();
     }
   });
@@ -2687,6 +2858,11 @@ function renderPhoneState(state){
   });
   $('phonePauseBtn').textContent=state.phase==='paused'?'▶ Resume':'⏸ Pause';
   $('phonePlayAgainBtn').hidden=state.phase!=='over';
+  if(state.phase==='over'){
+    const guardKey='phone:'+state.seq;
+    if(finishGuardKey!==guardKey){finishGuardKey=guardKey;armUiGuard(FINISH_GUARD_MS);}
+    else paintGuard();
+  }else paintGuard();
   const ev=state.lastEvent;
   if(ev&&(ev.kind==='hit'||ev.kind==='miss')){
     if(ev.x>=0&&ev.x<=1&&ev.y>=0&&ev.y<=1&&phoneRig)phoneRig.showWallPoint(ev.x,ev.y);
@@ -2720,16 +2896,23 @@ function sendPhoneShot(x,y,source){
   return true;
 }
 function sendPhoneControl(kind){
+  if(guardActive())return; /* finish guard: taps are swallowed, never queued */
+  if(kind==='playAgain'){
+    const now=performance.now();
+    if(now-lastPlayAgainAt<900)return; /* double-tap debounce */
+    lastPlayAgainAt=now;
+  }
   if(!relay||!relay.reachable){
     phoneStatus('Mac mini unreachable — try again once reconnected, or use mirror mode.');return;
   }
+  if(kind==='playAgain')armUiGuard(700);
   const payload={};
   if(kind==='miss')payload.clientShotId=uid('shot-');
   relay.post(kind,payload);
 }
 /* ---------- local controls ---------- */
 function localControl(action){
-  if(!engine)return;
+  if(!engine||guardActive())return; /* finish guard swallows stray taps/keys */
   if(action==='pauseToggle'){
     if(engine.phase==='ready')engine.pause();
     else if(engine.phase==='paused')engine.resume();
@@ -2738,7 +2921,13 @@ function localControl(action){
   else if(action==='miss')engine.shoot(-1,-1,'miss-button');
   else if(action==='undo')engine.undo();
   else if(action==='end')engine.endGame();
-  else if(action==='playAgain')engine.reset(mode!=='practice');
+  else if(action==='playAgain'){
+    const now=performance.now();
+    if(now-lastPlayAgainAt<900)return; /* double-tap debounce */
+    lastPlayAgainAt=now;
+    engine.reset(mode!=='practice');
+    armUiGuard(700); /* second tap of the double-tap lands nowhere */
+  }
 }
 </script>
 <script>
@@ -2936,7 +3125,7 @@ function renderWizard(){
   const ins=$('wizInstruction'),sub=$('wizSub'),body=$('wizBody'),extra=$('wizExtra');
   body.innerHTML='';extra.innerHTML='';
   const next=$('wizNextBtn'),back=$('wizBackBtn');
-  back.disabled=wiz.summary||wiz.step===0;back.style.visibility=wiz.summary?'hidden':'';
+  back.disabled=wiz.summary||wiz.step===0;back.style.display=(wiz.summary||wiz.step===0)?'none':'';
   next.disabled=false;next.textContent='Next →';
   const statusBox=(text,good)=>{
     const d=document.createElement('div');

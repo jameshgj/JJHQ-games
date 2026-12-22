@@ -321,6 +321,37 @@
   #againBtn { margin-top: 16px; width: 100%; padding: 12px 8px; font-size: 20px; }
   #backBtn { margin-top: 8px; width: 100%; padding: 9px 8px; font-size: 15px; }
 
+  /* ---------- finish guard (anti tap-through) ----------
+     Frantic end-of-round tapping used to carry straight into Play
+     again / Home / menu. For 1.8s after a round ends every button is
+     disabled and a shield swallows taps (sparkles, never queued),
+     while the XP-style bar fills to show when buttons wake up. */
+  .finish-title { text-align: center; font-size: 36px; font-weight: 900; text-transform: uppercase; line-height: 1.05; color: #2e7d32;
+    text-shadow: 3px 3px 0 rgba(0,0,0,.25); animation: banner-pop 380ms steps(5) both; }
+  .finish-title.dead { color: #8f1d14; }
+  .results-panel.results-in { animation: results-pop 360ms steps(5) both; }
+  @keyframes results-pop { 0% { transform: translateY(26px) scale(.94); opacity: 0; } 60% { transform: translateY(-4px) scale(1.015); opacity: 1; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+  #guardWrap { margin-top: 16px; text-align: center; }
+  #guardWrap[hidden] { display: none; }
+  #guardLabel { font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #4a4a4a; }
+  #guardBar { margin-top: 6px; height: 14px; border: 2px solid #000; background: rgba(0,0,0,.55); box-shadow: inset 2px 2px 0 rgba(0,0,0,.6); overflow: hidden; }
+  #guardFill { display: block; height: 100%; width: 0;
+    background: repeating-linear-gradient(to right, #7be382 0 12px, #57b84a 12px 14px); }
+  /* duration must match GUARD_MS (1800) in the script */
+  #guardFill.run { animation: guard-fill 1800ms linear forwards; }
+  @keyframes guard-fill { from { width: 0; } to { width: 100%; } }
+  @keyframes guard-fade { from { opacity: .35; filter: grayscale(.7); } to { opacity: 1; filter: none; } }
+  body.guarding #againBtn, body.guarding #backBtn,
+  body.guarding #postHost button, body.guarding #boardResultsHost button,
+  body.guarding .jjhq-home, body.guarding #muteBtn {
+    animation: guard-fade 1800ms linear forwards; cursor: default;
+  }
+  #againBtn.ready-pop { animation: banner-pop 320ms steps(5) both; }
+  /* transparent shield over EVERYTHING (Home, HUD, update toast too):
+     taps land here during the guard and turn into sparkles instead */
+  #tapShield { position: fixed; inset: 0; z-index: 400; display: none; touch-action: none; background: transparent; }
+  body.guarding #tapShield { display: block; }
+
   /* scenery bits */
   .star { position: absolute; background: #fff; animation: star-twinkle 1.6s steps(3) infinite; }
   .cloud { position: absolute; left: 0; animation: cloud-drift linear infinite; }
@@ -357,7 +388,8 @@
     .cloud, .ring, .big-ring, .sparkle-mark, .leaf, .banner-pop,
     .char-bob, .char-hurt, .char-celebrate, .vein-border,
     .enchant-shimmer, .star, .orb, .target-pop, .target-shake,
-    .blink-hard { animation: none; }
+    .blink-hard, .finish-title, .results-panel.results-in,
+    #againBtn.ready-pop { animation: none; }
   }
 </style>
 </head>
@@ -528,7 +560,8 @@
 
     <!-- results -->
     <div class="overlay" id="resultsOverlay" hidden>
-      <div class="mc-panel results-panel">
+      <div class="mc-panel results-panel" id="resultsPanel">
+        <div class="finish-title" id="finishTitle" role="status">🎉 Finished!</div>
         <div class="res-kicker" id="resKicker">TIME'S UP!</div>
         <div class="res-biome" id="resBiome"></div>
         <div class="res-score" id="resScore">0</div>
@@ -544,12 +577,17 @@
         <p class="res-note" id="resExtras" hidden></p>
         <div id="postHost"></div>
         <div id="boardResultsHost"></div>
+        <div id="guardWrap" hidden aria-live="polite">
+          <div id="guardLabel">⏳ Hold on — buttons unlocking…</div>
+          <div id="guardBar" aria-hidden="true"><i id="guardFill"></i></div>
+        </div>
         <button type="button" class="mc-btn mc-btn-green" id="againBtn">▶ Play again</button>
         <button type="button" class="mc-btn" id="backBtn">Back to start</button>
       </div>
     </div>
   </main>
 </div>
+<div id="tapShield" aria-hidden="true"></div>
 <button type="button" class="mc-btn mc-btn-green" id="updateToast" hidden>⬆️ Update ready — tap to refresh</button>
 
 <script>
@@ -1681,6 +1719,15 @@ var clock = 0, startAt = 0, endAt = 0, lastSpawn = 0, lastBeep = 99;
 var nextVeinAt = 0, nextBookAt = 0, hordeDone = false, nightAnnounced = false;
 var lastNoteAt = 0, noteIdx = 0, dyingAt = 0, shakeAt = -9999, flashState = { at: -9999, color: "#fff" };
 var xpPulseAt = -9999, rafId = 0, lastTick = 0, boardRange = "all";
+/* Finish guard: for GUARD_MS after a round ends, ALL buttons/links are
+   disabled/ignored so frantic tapping can't tap through the results
+   into Play again / Home / menu. guardUntil stays set after expiry so
+   any click/pointer event *timestamped* inside the window is still
+   ignored even if it is dispatched late; finishGuarding is the live
+   on/off for the shield, disabled state and visuals. */
+var GUARD_MS = 1800;
+var guardUntil = 0, finishGuarding = false, guardTimer = null, guardHideTimer = null;
+var lastStartAt = -9999, transitionTap = null, lastSparkleSfxAt = -9999;
 
 function freshStats() {
   return { score: 0, combo: 0, bestCombo: 0, cleared: 0, clicks: 0, hits: 0, traps: 0, veinsCleared: 0, enchantsUsed: 0 };
@@ -2461,6 +2508,93 @@ arenaEl.addEventListener("pointerdown", function (e) {
 });
 $("hotbar").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
 
+/* ---------------- finish guard (anti tap-through) ---------------- */
+function setGuardedControlsEnabled(enabled) {
+  document.querySelectorAll("#resultsOverlay button, #resultsOverlay input").forEach(function (el) {
+    el.disabled = !enabled;
+  });
+  $("muteBtn").disabled = !enabled;
+  $("quitBtn").disabled = !enabled;
+  var home = document.querySelector(".jjhq-home");
+  if (home) {
+    if (enabled) { home.removeAttribute("aria-disabled"); home.removeAttribute("tabindex"); }
+    else { home.setAttribute("aria-disabled", "true"); home.setAttribute("tabindex", "-1"); }
+  }
+}
+function guardSparkle(clientX, clientY) {
+  var rect = arenaEl.getBoundingClientRect();
+  var x = Math.min(Math.max(clientX - rect.left, 12), Math.max(12, rect.width - 12));
+  var y = Math.min(Math.max(clientY - rect.top, 12), Math.max(12, rect.height - 12));
+  var kinds = ["gold", "diamond", "emerald", "apple"];
+  burst(x, y, kinds[Math.floor(Math.random() * kinds.length)], 14, 300);
+  floater(x, y - 26, "✦", "#ffd83d", true);
+  var now = performance.now();
+  if (now - lastSparkleSfxAt > 110) { lastSparkleSfxAt = now; sfx.pop(4); }
+}
+/* Capture-phase swallow: runs before any button/link/target handler.
+   - Finish guard: every pointer/click timestamped inside the 1.8s
+     window is dropped (never queued), with sparkles at the tap point.
+   - Transition tap: a second tap within 650ms at (nearly) the same
+     spot as Play / Play again / Back to start is the accidental
+     double-tap — dropped the same way, so it can't smash/miss a
+     block or hit the menu button underneath. */
+function swallowGuardedTap(e) {
+  var ts = typeof e.timeStamp === "number" && e.timeStamp > 0 ? e.timeStamp : performance.now();
+  var inFinishGuard = guardUntil > 0 && ts < guardUntil;
+  var inTransition = transitionTap !== null && ts < transitionTap.until &&
+    typeof e.clientX === "number" &&
+    Math.hypot(e.clientX - transitionTap.x, e.clientY - transitionTap.y) < 110;
+  if (!inFinishGuard && !inTransition) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+  if (e.type === "pointerdown" && typeof e.clientX === "number") guardSparkle(e.clientX, e.clientY);
+}
+["pointerdown", "pointerup", "click"].forEach(function (type) {
+  document.addEventListener(type, swallowGuardedTap, true);
+});
+function noteTransitionTap(e) {
+  if (e && typeof e.clientX === "number") {
+    transitionTap = { x: e.clientX, y: e.clientY, until: performance.now() + 650 };
+  }
+}
+function startFinishGuard() {
+  finishGuarding = true;
+  guardUntil = performance.now() + GUARD_MS;
+  document.body.classList.add("guarding");
+  setGuardedControlsEnabled(false);
+  var wrap = $("guardWrap"), fill = $("guardFill");
+  wrap.hidden = false;
+  $("guardLabel").textContent = "⏳ Hold on — buttons unlocking…";
+  fill.classList.remove("run");
+  void fill.offsetWidth; // restart the fill animation
+  fill.classList.add("run");
+  if (guardHideTimer) { clearTimeout(guardHideTimer); guardHideTimer = null; }
+  if (guardTimer) clearTimeout(guardTimer);
+  guardTimer = setTimeout(endFinishGuard, GUARD_MS);
+  /* celebration burst over the results as they pop in */
+  var size = arenaSize();
+  burst(size.w / 2, Math.min(size.h * 0.3, 220), "gold", 26, 380);
+  burst(size.w / 2, Math.min(size.h * 0.3, 220), "diamond", 18, 320);
+  spawnOrbs(size.w / 2, Math.min(size.h * 0.3, 220), 6);
+}
+function endFinishGuard() {
+  if (!finishGuarding) return;
+  finishGuarding = false;
+  guardTimer = null;
+  document.body.classList.remove("guarding");
+  setGuardedControlsEnabled(true);
+  $("guardLabel").textContent = "✅ Ready!";
+  var again = $("againBtn");
+  again.classList.remove("ready-pop");
+  void again.offsetWidth;
+  again.classList.add("ready-pop");
+  if (guardHideTimer) clearTimeout(guardHideTimer);
+  guardHideTimer = setTimeout(function () {
+    if (!finishGuarding) $("guardWrap").hidden = true;
+  }, 700);
+}
+
 /* ---------------- game flow ---------------- */
 function setPhase(p) {
   phase = p;
@@ -2487,7 +2621,15 @@ function releaseWakeLock() {
   var lock = wakeLock; wakeLock = null;
   try { lock.release().catch(function () {}); } catch (e) {}
 }
-function startGame() {
+function startGame(e) {
+  /* Play-again double-tap debounce: a second start landing while the
+     new round is already running (or inside the finish guard) is
+     dropped, never a restart. Legit starts from menu/results pass. */
+  var nowMs = performance.now();
+  if (finishGuarding) return;
+  if (phase === "playing" && nowMs - lastStartAt < 800) return;
+  lastStartAt = nowMs;
+  noteTransitionTap(e);
   acquireWakeLock();
   sfx.ensure();
   sfx.start();
@@ -2547,12 +2689,20 @@ function endGame(reason) {
   bannerEl.style.display = "none";
   renderResults();
   setPhase("over");
+  var panel = $("resultsPanel");
+  panel.classList.remove("results-in");
+  void panel.offsetWidth; // restart the pop-in
+  panel.classList.add("results-in");
+  $("resultsOverlay").scrollTop = 0;
+  startFinishGuard(); // 1.8s: Finished!/YOU DIED, buttons fade in, taps sparkle
   refreshBoard();
   lastTick = clock;
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(overTick);
 }
-function quitToMenu() {
+function quitToMenu(e) {
+  if (finishGuarding) return; // results buttons are locked during the guard
+  noteTransitionTap(e);
   releaseWakeLock();
   clearAllTargets();
   clearFx();
@@ -2698,7 +2848,9 @@ function overTick(now) {
   var dt = Math.min(50, Math.max(0, now - lastTick)) / 1000;
   lastTick = now;
   updateFx(now, dt);
-  if (particles.length > 0 || orbs.length > 0 || floaters.length > 0) {
+  /* keep ticking through the finish guard so swallowed-tap sparkles
+     animate even after the end-of-round bursts have drained */
+  if (particles.length > 0 || orbs.length > 0 || floaters.length > 0 || finishGuarding) {
     rafId = requestAnimationFrame(overTick);
   }
 }
@@ -3032,6 +3184,8 @@ function renderBoards() {
       refreshBoard();
     });
   });
+  /* board may re-render mid-guard (async refresh): keep its buttons locked */
+  if (finishGuarding) setGuardedControlsEnabled(false);
 }
 function postScore(name) {
   var entry = {
@@ -3137,13 +3291,13 @@ document.querySelectorAll("[data-onboard-back]").forEach(function (btn) {
 document.querySelectorAll("[data-onboard-skip]").forEach(function (btn) {
   btn.addEventListener("click", hideOnboard);
 });
-function onboardPlay() {
+function onboardPlay(e) {
   var name = $("onboardName").value.trim().slice(0, 16);
   if (!name) { $("onboardNameError").hidden = false; $("onboardName").focus(); return; }
   playerName = name;
   sharedNameSet(name); // shared jjhq_player_name, same as posting a score
   hideOnboard();
-  startGame();
+  startGame(e);
 }
 $("onboardPlay").addEventListener("click", onboardPlay);
 $("onboardName").addEventListener("keydown", function (e) {
@@ -3152,7 +3306,11 @@ $("onboardName").addEventListener("keydown", function (e) {
 function renderResults() {
   if (!finalStats) return;
   var f = finalStats;
-  $("resKicker").textContent = f.reason === "hearts" ? "💀 YOU DIED!" : "TIME'S UP!";
+  var died = f.reason === "hearts";
+  var title = $("finishTitle");
+  title.textContent = died ? "💀 YOU DIED!" : "🎉 Finished!";
+  title.className = "finish-title" + (died ? " dead" : "");
+  $("resKicker").textContent = died ? "GAME OVER" : "TIME'S UP!";
   $("resBiome").textContent = BIOMES[f.biome].emoji + " " + BIOMES[f.biome].label + " · ⛏️ " + PICKAXES[f.pickaxeTier].label;
   $("resScore").textContent = f.score.toLocaleString();
   $("resRank").textContent = rankTitle(f.score);
@@ -3203,6 +3361,7 @@ function renderPostHost() {
     '<p class="form-error" id="postError" role="alert" hidden></p></form>';
   $("postForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    if (finishGuarding) return; // locked during the finish guard
     var name = $("playerName").value.trim().slice(0, 16);
     if (!name) {
       var err = $("postError");
@@ -3216,6 +3375,7 @@ function renderPostHost() {
     renderPostHost();
     renderBoards();
   });
+  if (finishGuarding) setGuardedControlsEnabled(false);
 }
 
 /* ---------------- wiring ---------------- */

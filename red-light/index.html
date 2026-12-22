@@ -71,6 +71,11 @@
 
   /* ---------- HUD ---------- */
   #hud { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 14px 2px; }
+  /* The start/results overlays cover the HUD in these states (each has
+     its own Home/buttons), so take it out of reach entirely rather
+     than leaving covered controls focusable underneath. */
+  body[data-state="idle"] #hud, body[data-state="won"] #hud,
+  body[data-state="lost"] #hud { display: none; }
   .pill, .hud-btn {
     background: rgba(10,14,17,.82); border: 1px solid var(--line); border-radius: 6px;
     padding: 4px 12px; font-family: "IBM Plex Mono", monospace; font-weight: 600;
@@ -94,19 +99,21 @@
      hit despite the small footprint. */
   .jjhq-home {
     position: relative;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    min-height: 32px; padding: 0 9px; flex: none;
-    border-radius: 999px; background: rgba(10,14,17,.55); border: 1px solid rgba(139,152,163,.32);
-    color: #c7d2da; text-decoration: none; white-space: nowrap;
-    font-family: "IBM Plex Mono", monospace; font-weight: 600;
-    font-size: 12.5px; letter-spacing: .06em; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    min-height: 44px; min-width: 44px; padding: 0 13px; flex: none;
+    border-radius: 999px; background: rgba(10,14,17,.88); border: 1px solid rgba(232,238,242,.55);
+    color: #f2f7fa; text-decoration: none; white-space: nowrap;
+    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    font-size: 13.5px; letter-spacing: .06em; line-height: 1;
   }
-  .jjhq-home::after { content: ""; position: absolute; inset: -7px -4px; }
   .jjhq-home:hover, .jjhq-home:active { border-color: var(--signal); color: var(--ink); background: rgba(10,14,17,.85); }
   .jjhq-home:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .top-left { display: flex; align-items: center; gap: 8px; justify-self: start; }
-  .card > .jjhq-home { position: absolute; top: 7px; left: 0; z-index: 2; }
-  #endOverlay .card, #lbOverlay .card { padding-top: 44px; }
+  .card > .jjhq-home { position: absolute; top: 0; left: 0; z-index: 2; }
+  /* One Home at a time: overlays carry their own, so the play HUD
+     (with its Home + mute) steps aside while any overlay is open. */
+  body:has(.overlay:not([hidden])) #hud { visibility: hidden; }
+  #endOverlay .card, #lbOverlay .card { padding-top: 58px; }
 
   /* ---------- Stage ---------- */
   #stage {
@@ -389,6 +396,13 @@
     background: rgba(10,14,17,.85); border: 1px solid var(--line);
   }
   .icon-btn:hover { border-color: var(--signal); }
+  .settings-extras { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 18px; }
+  .settings-extras button {
+    min-height: 52px; border-radius: 8px; font-size: 14px; padding: 8px 4px;
+    background: rgba(10,14,17,.85); border: 1px solid var(--line); color: var(--ink);
+    font-family: "IBM Plex Mono", monospace; font-weight: 700; letter-spacing: .04em;
+  }
+  .settings-extras button:hover { border-color: var(--signal); }
   #shareStatus {
     position: absolute; top: 54px; right: 0; z-index: 3; max-width: min(320px, 86vw);
     background: rgba(6,26,16,.95); border: 1px solid var(--green); border-radius: 8px;
@@ -621,6 +635,73 @@
     font-weight: 700; letter-spacing: .2em; font-size: 16px;
   }
   #confetti { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
+  /* ---------- End-of-game tap-through guard ----------
+     Excited finishing taps must never carry into the results buttons.
+     For 1.5s after the game ends a transparent shield swallows every
+     tap (with a traffic-light sparkle), the results animate in, and
+     the buttons sit greyed out until the light turns green. */
+  #endGuard {
+    position: fixed; inset: 0; z-index: 66; touch-action: none;
+    background: transparent;
+  }
+  #endGuardPill {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; flex-direction: column; align-items: center; gap: 7px;
+    background: rgba(5,8,10,.92); border: 2px solid var(--amber); border-radius: 12px;
+    padding: 10px 20px 12px; pointer-events: none; white-space: nowrap;
+    max-width: calc(100vw - 24px); text-align: center;
+    box-shadow: 0 14px 40px rgba(0,0,0,.75), 0 0 30px rgba(255,179,0,.25);
+    font-family: "IBM Plex Mono", monospace; font-weight: 700;
+    font-size: clamp(11.5px, 3.6vw, 14px); letter-spacing: .14em; text-indent: .14em; color: var(--ink);
+  }
+  #endGuardDots { display: flex; gap: 10px; }
+  #endGuardDots span {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #232d35; border: 2px solid #39434c; opacity: .45;
+  }
+  #endGuard.on #gdRed   { animation: gdLight .01s linear 0s forwards; background: var(--red);   border-color: var(--red);   box-shadow: 0 0 16px var(--red); }
+  #endGuard.on #gdAmber { animation: gdLight .01s linear .45s forwards; }
+  #endGuard.on #gdGreen { animation: gdLight .01s linear .95s forwards; }
+  #endGuard.on #gdAmber { --gd: var(--amber); }
+  #endGuard.on #gdGreen { --gd: var(--green); }
+  @keyframes gdLight {
+    to { opacity: 1; background: var(--gd, var(--red)); border-color: var(--gd, var(--red));
+         box-shadow: 0 0 16px var(--gd, var(--red)); }
+  }
+  #endGuardTrack {
+    width: 190px; height: 7px; border-radius: 4px; overflow: hidden;
+    background: rgba(255,255,255,.14); border: 1px solid var(--line);
+  }
+  #endGuardBar { height: 100%; width: 0%; background: var(--green); border-radius: 4px; }
+  #endGuard.on #endGuardBar { animation: gdFill 1.5s linear forwards; }
+  @keyframes gdFill { from { width: 0%; } to { width: 100%; } }
+  .guard-spark {
+    position: absolute; transform: translate(-50%,-50%); pointer-events: none;
+    font-size: 30px; line-height: 1; font-weight: 700;
+    animation: guardSpark .65s ease-out forwards;
+    text-shadow: 0 0 14px currentColor;
+  }
+  @keyframes guardSpark {
+    0% { opacity: 1; transform: translate(-50%,-50%) scale(.5) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%,-130%) scale(1.5) rotate(50deg); }
+  }
+  /* Results animate in; buttons fade up only when the guard lifts */
+  #endOverlay.results-in .card { animation: resultsIn .45s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes resultsIn {
+    from { opacity: 0; transform: translateY(34px) scale(.94); }
+    to { opacity: 1; transform: none; }
+  }
+  #endOverlay .row-btns, #endOverlay #winEntry, #endOverlay .jjhq-home {
+    transition: opacity .35s ease, filter .35s ease;
+  }
+  #endOverlay.guarding .row-btns, #endOverlay.guarding #winEntry {
+    opacity: .32; filter: grayscale(.65);
+  }
+  #endOverlay.guarding .jjhq-home { opacity: .35; }
+  @media (prefers-reduced-motion: reduce) {
+    #endOverlay.results-in .card, .guard-spark { animation: none !important; }
+  }
   /* ---------- Family leaderboard ---------- */
   #lbOverlay { z-index: 40; }
   .lb-list { margin: 16px 0 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
@@ -672,7 +753,7 @@
     #hud { gap: 5px; padding: 8px 10px 0; flex-wrap: wrap; }
     .pill, .hud-btn { font-size: 12px; padding: 3px 7px; min-height: 34px; letter-spacing: .05em; }
     #hearts { font-size: 15px; letter-spacing: 2px; }
-    .jjhq-home { min-height: 30px; padding: 0 8px; font-size: 12px; }
+    .jjhq-home { min-height: 44px; padding: 0 12px; font-size: 13px; }
     #setupCamBtn { font-size: 11.5px; padding: 4px 7px; letter-spacing: .08em; }
     .step-dots { gap: 8px; }
     .step-dots .sdot { width: 14px; height: 14px; }
@@ -837,10 +918,7 @@
   <div class="card">
     <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
     <div class="corner-btns">
-      <button class="icon-btn" id="lbBtn" aria-label="Family leaderboard" title="Family leaderboard">🏆</button>
-      <button class="icon-btn" id="shareBtn" aria-label="Share game" title="Share game">↗</button>
-      <button class="icon-btn" id="splashMuteBtn" aria-label="Toggle sound">🔊</button>
-      <button class="icon-btn" id="settingsBtn" aria-label="Settings" aria-expanded="false">⚙</button>
+      <button class="icon-btn" id="settingsBtn" aria-label="Settings, leaderboard, share and sound" aria-expanded="false">⚙</button>
     </div>
     <div id="shareStatus" role="status" aria-live="polite" hidden></div>
     <div id="startRobot" aria-hidden="true"></div>
@@ -862,6 +940,11 @@
     <button class="text-link" id="redoSetupBtn" hidden>Redo setup</button>
 
     <div id="settingsPanel" hidden>
+      <div class="settings-extras">
+        <button id="lbBtn" aria-label="Family leaderboard">🏆 Board</button>
+        <button id="shareBtn" aria-label="Share game">↗ Share</button>
+        <button id="splashMuteBtn" aria-label="Toggle sound">🔊 Sound</button>
+      </div>
       <div class="setting">
         <div class="lbl">WOBBLE</div>
         <div class="seg" id="sensSeg" role="group" aria-label="Sensitivity">
@@ -987,6 +1070,15 @@
   </div>
 </div>
 
+
+<!-- Tap-through shield: covers everything for 1.5s at game end -->
+<div id="endGuard" hidden aria-hidden="true">
+  <div id="endGuardPill">
+    <div id="endGuardDots"><span id="gdRed"></span><span id="gdAmber"></span><span id="gdGreen"></span></div>
+    <div id="endGuardText">WAIT FOR GREEN…</div>
+    <div id="endGuardTrack"><div id="endGuardBar"></div></div>
+  </div>
+</div>
 
 <canvas id="confetti"></canvas>
 <script>
@@ -1286,6 +1378,127 @@
     t.innerHTML = html; t.style.borderColor = color || "#fff"; t.hidden = false;
     clearTimeout(S.toastTimer);
     S.toastTimer = setTimeout(function () { t.hidden = true; }, ms || 1700);
+  }
+
+  /* ---------------- End-of-game tap-through guard ----------------
+     The moment a game ends (finished OR caught out), excited taps are
+     still landing. For END_GUARD_MS every tap anywhere is swallowed —
+     never queued — while the results animate in and the traffic light
+     counts red → amber → green. Play again / Leaderboard / Settings /
+     Home / menu are disabled underneath a transparent shield, and a
+     capture-phase backstop also ignores any click timestamped inside
+     the guard window, so even a queued or synthetic click that is
+     delivered late cannot activate a results button. */
+  var END_GUARD_MS = 1500;
+  var endGuard = { startedAt: 0, until: 0, timer: null };
+  function endGuardActive() { return performance.now() < endGuard.until; }
+  function guardSparkle(x, y) {
+    var shield = $("endGuard");
+    if (!shield || shield.hidden) return;
+    var colours = ["#ff2233", "#ffb300", "#00e676"];
+    for (var i = 0; i < 3; i++) {
+      var s = document.createElement("span");
+      s.className = "guard-spark";
+      s.textContent = "✦";
+      s.style.color = colours[i];
+      s.style.left = (x + (i - 1) * 26) + "px";
+      s.style.top = (y + (i % 2) * 14 - 7) + "px";
+      shield.appendChild(s);
+      (function (el) { setTimeout(function () { el.remove(); }, 700); })(s);
+    }
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+  function guardEventPoint(e) {
+    if (e && typeof e.clientX === "number" && (e.clientX || e.clientY))
+      return { x: e.clientX, y: e.clientY };
+    var t = e && e.target;
+    if (t && t.getBoundingClientRect) {
+      var r = t.getBoundingClientRect();
+      if (r.width || r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return { x: innerWidth / 2, y: innerHeight / 2 };
+  }
+  /* True when this event must be swallowed: it arrived during the guard,
+     or it was timestamped inside the guard window but delivered late. */
+  function guardBlocksEvent(e) {
+    if (!endGuard.until) return false;
+    var now = performance.now();
+    if (now < endGuard.until) return true;
+    var ts = e && typeof e.timeStamp === "number" ? e.timeStamp : now;
+    if (ts > now + 5000) ts = now; /* ancient epoch-based timeStamp */
+    return ts >= endGuard.startedAt && ts < endGuard.until &&
+      (S.state === "won" || S.state === "lost" || !$("endOverlay").hidden);
+  }
+  ["pointerdown", "click"].forEach(function (type) {
+    document.addEventListener(type, function (e) {
+      if (!guardBlocksEvent(e)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      var p = guardEventPoint(e);
+      guardSparkle(p.x, p.y);
+    }, true);
+  });
+  function setEndControlsEnabled(enabled) {
+    var els = [$("againBtn"), $("lbBtnEnd"), $("endMenuBtn"),
+               $("menuBtn"), $("flipBtn"), $("muteBtn")];
+    document.querySelectorAll("#winRows input, #winRows button")
+      .forEach(function (el) { els.push(el); });
+    els.forEach(function (el) {
+      if (!el) return;
+      if (!enabled) {
+        if (el.dataset.guardWasDisabled == null)
+          el.dataset.guardWasDisabled = el.disabled ? "1" : "";
+        el.disabled = true;
+      } else {
+        el.disabled = el.dataset.guardWasDisabled === "1";
+        delete el.dataset.guardWasDisabled;
+      }
+    });
+    document.querySelectorAll("#endOverlay .jjhq-home, #hud .jjhq-home")
+      .forEach(function (a) {
+        if (!enabled) {
+          a.setAttribute("aria-disabled", "true");
+          a.dataset.guardTab = a.getAttribute("tabindex") || "";
+          a.setAttribute("tabindex", "-1");
+        } else {
+          a.removeAttribute("aria-disabled");
+          if (a.dataset.guardTab) a.setAttribute("tabindex", a.dataset.guardTab);
+          else a.removeAttribute("tabindex");
+          delete a.dataset.guardTab;
+        }
+      });
+  }
+  function armEndGuard(label) {
+    endGuard.startedAt = performance.now();
+    endGuard.until = endGuard.startedAt + END_GUARD_MS;
+    clearTimeout(endGuard.timer);
+    $("endGuardText").textContent = label || "WAIT FOR GREEN…";
+    var shield = $("endGuard");
+    shield.hidden = false;
+    shield.classList.remove("on"); void shield.offsetWidth; /* restart dots + bar */
+    shield.classList.add("on");
+    $("endOverlay").classList.add("guarding");
+    setEndControlsEnabled(false);
+    endGuard.timer = setTimeout(liftEndGuard, END_GUARD_MS);
+  }
+  function liftEndGuard() {
+    clearTimeout(endGuard.timer); endGuard.timer = null;
+    var shield = $("endGuard");
+    shield.hidden = true;
+    shield.classList.remove("on");
+    shield.querySelectorAll(".guard-spark").forEach(function (el) { el.remove(); });
+    $("endOverlay").classList.remove("guarding");
+    setEndControlsEnabled(true);
+  }
+  /* Show the results and arm the guard in the same tick, so there is
+     never a frame where a finishing tap can land on a live button. */
+  function showEndResults(label) {
+    var ov = $("endOverlay");
+    ov.hidden = false;
+    ov.classList.remove("results-in"); void ov.offsetWidth;
+    ov.classList.add("results-in");
+    armEndGuard(label);
   }
 
   /* ---------------- Wake Lock: screen stays awake during camera play ----------------
@@ -1869,6 +2082,7 @@
   }
   function startGame() {
     audio();
+    liftEndGuard();
     clearPause(); hideX();
     S.level = 1; S.maxHearts = settings.lives; S.hearts = settings.lives;
     S.freezes = 0; S.streak = 0; S.score = 0; S.lastFakeout = false;
@@ -2088,12 +2302,14 @@
     stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX();
     S.score += 50 + S.hearts * 20;
     setState("won"); face(true);
-    say("YOU MADE IT", "");
+    say("FINISHED!", "");
     sndFanfare(); confettiBurst(null); updateHUD(); endStats(); updateButtons();
-    $("endTitle").textContent = "YOU MADE IT";
+    $("endTitle").textContent = "🏁 FINISHED!";
     $("endTitle").style.color = "#00e676";
-    $("endMsg").textContent = "THE EYE NEVER SAW YOU.";
-    setTimeout(function () { $("endOverlay").hidden = false; }, 1000);
+    $("endMsg").textContent = "YOU MADE IT — THE EYE NEVER SAW YOU.";
+    /* Results straight in under the tap-through guard: the finishing
+       tap storm lands on the shield, not on Play again / Home. */
+    showEndResults("FINISHED! WAIT FOR GREEN…");
   }
   function lose() {
     releaseWakeLock();
@@ -2104,9 +2320,10 @@
     $("endTitle").textContent = "GAME OVER";
     $("endTitle").style.color = "#ff2233";
     $("endMsg").textContent = "THE EYE SAW EVERYTHING.";
-    $("endOverlay").hidden = false;
+    showEndResults("GAME OVER — WAIT FOR GREEN…");
   }
   function toMenu(openSettings) {
+    liftEndGuard();
     stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX();
     cancelSnap();
     setState("idle"); face(true);
@@ -2770,7 +2987,8 @@
       note.textContent = "SHARED FAMILY LEADERBOARD…";
     }
   }
-  function openLeaderboard() {
+  function openLeaderboard(e) {
+    if (e && guardBlocksEvent(e)) return;
     $("lbOverlay").hidden = false;
     renderLeaderboard();
     fetchBoard();
@@ -2872,7 +3090,7 @@
 
   function paintMute() {
     $("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
-    $("splashMuteBtn").textContent = settings.muted ? "🔇" : "🔊";
+    $("splashMuteBtn").textContent = settings.muted ? "🔇 Sound" : "🔊 Sound";
     if (master) master.gain.value = settings.muted ? 0 : 0.9;
   }
   $("muteBtn").addEventListener("click", function () {
@@ -2996,7 +3214,14 @@
   $("setupCancelBtn").addEventListener("click", function () { toMenu(false); });
   $("setupCamBtn").addEventListener("click", flipCamera);
   $("flipBtn").addEventListener("click", flipCamera);
-  $("againBtn").addEventListener("click", function () {
+  var lastAgainAt = 0;
+  $("againBtn").addEventListener("click", function (e) {
+    /* Guard backstop + double-tap debounce: one Play again per results
+       screen, however excited the tapping. */
+    if (guardBlocksEvent(e)) return;
+    var now = performance.now();
+    if (now - lastAgainAt < 1000) return;
+    lastAgainAt = now;
     unlockSpeech();
     if (S.mode === "camera") {
       if (S.stream && S.bgReady) startGame();          /* straight back in */
@@ -3005,8 +3230,14 @@
       else toMenu(false);
     } else startGame();
   });
-  $("endMenuBtn").addEventListener("click", function () { toMenu(true); });
-  $("menuBtn").addEventListener("click", function () { toMenu(false); });
+  $("endMenuBtn").addEventListener("click", function (e) {
+    if (guardBlocksEvent(e)) return;
+    toMenu(true);
+  });
+  $("menuBtn").addEventListener("click", function (e) {
+    if (guardBlocksEvent(e)) return;
+    toMenu(false);
+  });
 
   document.addEventListener("keydown", function (e) {
     if (e.repeat) return;
@@ -3051,6 +3282,12 @@
           };
         }),
         bigWord: $("bigWord").textContent,
+        endGuardMs: END_GUARD_MS,
+        endGuardActive: endGuardActive(),
+        endGuardRemainingMs: Math.max(0, Math.round(endGuard.until - performance.now())),
+        endOverlayVisible: !$("endOverlay").hidden,
+        endTitle: $("endTitle").textContent,
+        againDisabled: $("againBtn").disabled,
         alertVisible: !$("alertBanner").hidden,
         caughtBannerVisible: !$("caughtBanner").hidden,
         setupStep: S.setupStep, setupPhase: S.setupPhase, guideStep: guideStep,
