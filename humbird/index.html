@@ -645,32 +645,58 @@
   }
 
   /* ---------- JJHQ Home: back to the family games/books splash ----------
-     One fixed pill, top-left, above the setup/game-over overlays (z 5)
-     and below the sheet panels (z 8) and in-app banner (z 20). Panels
-     shift down to clear it; in play, Best/Recalibrate stack below it,
-     clear of the centred score and the mute/mic buttons top-right. */
+     Subtle, and never on its own line: on the setup pages a small round
+     🏠 sits inline in the title row, next to the HumBird Arena brand
+     (no extra height, panels no longer shift down to clear it). During
+     play / game-over / warm-up / calibration a small fixed pill shares
+     the top HUD row with the mic/mute buttons; Best/Recalibrate stack
+     just below it. The fixed pill hides while setup is up so there is
+     only ever one Home on screen. */
   .jjhq-home {
     position: fixed; z-index: 6;
-    top: max(12px, env(safe-area-inset-top)); left: 14px;
-    min-height: 48px; min-width: 44px; padding: 0 16px;
-    display: inline-flex; align-items: center; gap: 6px;
+    top: max(12px, env(safe-area-inset-top)); left: 12px;
+    min-height: 38px; padding: 0 11px;
+    display: inline-flex; align-items: center; gap: 5px;
     border-radius: 999px; text-decoration: none;
-    background: rgba(255,255,255,.88); color: #173042;
-    font: inherit; font-weight: 800; font-size: 15px; line-height: 1;
-    box-shadow: 0 2px 10px rgba(23,48,66,.18); backdrop-filter: blur(6px);
+    background: rgba(255,255,255,.78); color: #173042;
+    border: 1px solid rgba(23,48,66,.14);
+    font: inherit; font-weight: 800; font-size: 13.5px; line-height: 1;
+    box-shadow: 0 1px 6px rgba(23,48,66,.14); backdrop-filter: blur(6px);
     -webkit-tap-highlight-color: transparent;
   }
-  @media (prefers-color-scheme: dark) { .jjhq-home { background: rgba(24,38,64,.88); color: #eef4ff; } }
-  .jjhq-home:focus-visible { outline: 3px solid #ffb703; outline-offset: 3px; }
-  #best-chip { top: calc(max(12px, env(safe-area-inset-top)) + 58px); }
-  #recal-btn { top: calc(max(12px, env(safe-area-inset-top)) + 104px); }
-  .overlay:not(.sheet-overlay) { padding-top: calc(max(12px, env(safe-area-inset-top)) + 60px); }
-  .splash { min-height: min(680px, calc(100dvh - 210px)); }
+  @media (prefers-color-scheme: dark) {
+    .jjhq-home { background: rgba(24,38,64,.78); color: #eef4ff; border-color: rgba(238,244,255,.2); }
+  }
+  body:has(#start-overlay:not([hidden])) .jjhq-home { display: none; }
+  .jjhq-home:focus-visible, .jjhq-home-inline:focus-visible {
+    outline: 3px solid #ffb703; outline-offset: 2px;
+  }
+  .splash-top-left {
+    display: flex; align-items: center; gap: 8px;
+    flex: 1 1 auto; min-width: 0;
+  }
+  .splash-top-left .profile-chip { max-width: 100%; min-width: 0; }
+  .wizard-brand { white-space: nowrap; }
+  .jjhq-home-inline {
+    flex: none; width: 38px; height: 38px; border-radius: 50%;
+    display: grid; place-items: center; text-decoration: none;
+    font-size: 17px; line-height: 1;
+    background: rgba(63,166,214,.10); color: inherit;
+    border: 1.5px solid rgba(23,48,66,.16);
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-color-scheme: dark) {
+    .jjhq-home-inline { background: rgba(120,180,255,.12); border-color: rgba(238,244,255,.24); }
+  }
+  @media (max-width: 420px) {
+    .wizard-brand { font-size: 17px; }
+    .wizard-brand .humberd-mark { width: 26px; height: 26px; }
+  }
+  #best-chip { top: calc(max(12px, env(safe-area-inset-top)) + 56px); left: 12px; }
+  #recal-btn { top: calc(max(12px, env(safe-area-inset-top)) + 96px); left: 12px; }
   body.inapp-banner .jjhq-home { top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 6px); }
-  body.inapp-banner #best-chip { top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 64px); }
-  body.inapp-banner #recal-btn { top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 110px); }
-  body.inapp-banner .overlay:not(.sheet-overlay) { padding-top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 66px); }
-  body.inapp-banner .splash { min-height: calc(100dvh - 210px - var(--inapp-h, 0px)); }
+  body.inapp-banner #best-chip { top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 52px); }
+  body.inapp-banner #recal-btn { top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 92px); }
 
   /* ---------- Service-worker update toast ---------- */
   #update-toast {
@@ -697,8 +723,10 @@
   <body>
 <canvas id="game" aria-label="HumBird Arena game"></canvas>
 
-<!-- Home: back to the JJHQ games/books main menu. Always visible (setup
-     pages and during play); a plain same-tab link, no confirm mid-game. -->
+<!-- Home: back to the JJHQ games/books main menu. This small fixed pill
+     covers play / game-over / warm-up / calibration; the setup pages use
+     the inline 🏠 in their title row instead (this one hides then).
+     A plain same-tab link, no confirm mid-game. -->
 <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
 
 <!-- Shown only inside an in-app browser (WhatsApp/Facebook/…) or when
@@ -756,8 +784,11 @@
   <div class="overlay-stack">
     <div class="panel splash" role="dialog" aria-label="HumBird Arena setup">
       <div class="splash-top">
+        <div class="splash-top-left">
+        <a class="jjhq-home-inline" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books" title="Home — JJHQ games and books">🏠</a>
         <div class="wizard-brand" id="wizard-brand"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span><span class="humberd-word">HumBird</span> Arena</span></div>
         <button type="button" class="profile-chip" id="profile-chip" aria-label="Open profile" hidden>👤 Player 1 · Easy ›</button>
+        </div>
         <div class="splash-top-right">
           <button type="button" class="gear-btn" id="splash-mute" aria-label="Mute game sounds" aria-pressed="false">🔊</button>
           <button type="button" class="gear-btn" id="open-settings" aria-label="Open settings">⚙️</button>
@@ -1789,15 +1820,38 @@ $('settings-how').addEventListener('click', function () { enterWizard(1); });
   if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
   if (window.location.hostname !== 'jameshgj.github.io') return;
   var waitingWorker = null;
-  var toastDismissed = false;
   var refreshing = false;
+  var reloaded = false;
   var toastTimer = null;
+  /* Once the toast is tapped (refresh or ✕) it must stay gone for the
+     rest of this tab session, across reloads and page changes: the
+     reload can land before the new worker takes over (or another
+     update can land meanwhile), and re-showing it then reads as
+     "the button doesn't go away". The flag clears on a load where no
+     update is waiting, so the next real update still gets its toast.
+     sessionStorage is shared by every JJHQ page in the tab, so
+     dismissing on one page silences it on the others too. */
+  var HANDLED_KEY = 'jjhqUpdateToastHandled';
+  function toastHandled() {
+    try { return window.sessionStorage.getItem(HANDLED_KEY) === '1'; }
+    catch (e) { return false; }
+  }
+  function markToastHandled() {
+    try { window.sessionStorage.setItem(HANDLED_KEY, '1'); } catch (e) {}
+  }
+  function clearToastHandled() {
+    try { window.sessionStorage.removeItem(HANDLED_KEY); } catch (e) {}
+  }
+  function hideToast() {
+    $('update-toast').hidden = true;
+    if (toastTimer) { clearInterval(toastTimer); toastTimer = null; }
+  }
   function safeToShowToast() {
     return !$('start-overlay').hidden || !$('over-overlay').hidden ||
       !$('warm-overlay').hidden;
   }
   function maybeShowToast() {
-    if (!waitingWorker || toastDismissed) return;
+    if (!waitingWorker || toastHandled()) return;
     if (safeToShowToast()) {
       $('update-toast').hidden = false;
       if (toastTimer) { clearInterval(toastTimer); toastTimer = null; }
@@ -1808,31 +1862,48 @@ $('settings-how').addEventListener('click', function () { enterWizard(1); });
   function updateReady(worker) {
     if (!worker || !navigator.serviceWorker.controller) return;
     waitingWorker = worker;
+    /* If another tab applies the update, take the toast down here too. */
+    worker.addEventListener('statechange', function () {
+      if (worker.state === 'activated' || worker.state === 'redundant') {
+        if (waitingWorker === worker) waitingWorker = null;
+        hideToast();
+      }
+    });
     maybeShowToast();
   }
+  function reloadOnce() {
+    if (reloaded) return;
+    reloaded = true;
+    window.location.reload();
+  }
   $('update-dismiss').addEventListener('click', function () {
-    toastDismissed = true;
-    $('update-toast').hidden = true;
-    if (toastTimer) { clearInterval(toastTimer); toastTimer = null; }
+    markToastHandled();
+    hideToast();
   });
   $('update-refresh').addEventListener('click', function () {
     if (refreshing) return;
     refreshing = true;
-    $('update-refresh').textContent = 'Refreshing…';
+    /* Gone the instant it's tapped — no lingering "Refreshing…" toast. */
+    markToastHandled();
+    hideToast();
     if (waitingWorker) {
       try { waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
     }
-    /* controllerchange reloads below; this covers workers that
-       activate without one, so the tap always refreshes. */
-    setTimeout(function () { window.location.reload(); }, 1200);
+    /* controllerchange reloads below as soon as the new worker takes
+       over; this slower fallback covers browsers that activate
+       without firing it. (The old 1.2s unconditional reload could
+       beat the activation, land back on the old version, and the
+       toast popped straight back up.) */
+    setTimeout(reloadOnce, 3000);
   });
   navigator.serviceWorker.addEventListener('controllerchange', function () {
-    if (refreshing) window.location.reload();
+    if (refreshing) reloadOnce();
   });
   navigator.serviceWorker.register(
     'https://jameshgj.github.io/JJHQ-games/sw.js', { scope: '/JJHQ-games/' }
   ).then(function (reg) {
     if (reg.waiting) updateReady(reg.waiting);
+    else clearToastHandled(); /* up to date: next update may toast again */
     reg.addEventListener('updatefound', function () {
       var installing = reg.installing;
       if (!installing) return;

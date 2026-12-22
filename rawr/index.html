@@ -46,13 +46,12 @@
   .icon-btn{width:48px;height:48px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;font-size:21px;
     display:grid;place-items:center;padding:0;box-shadow:0 3px 0 #e3d7b8}
   .icon-btn:active{transform:translateY(2px);box-shadow:none}
-  .home-btn{flex:0 0 auto;min-height:48px;display:inline-flex;align-items:center;gap:5px;
-    padding:0 13px;border-radius:99px;border:2.5px solid #e3d7b8;background:#fff;color:#21351f;
-    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:17px;line-height:1;
-    text-decoration:none;box-shadow:0 3px 0 #e3d7b8}
+  /* Home: a small house icon in line with the other top icons / the
+     screen title — same circle, same tap size, no wide pill. */
+  .home-btn{flex:0 0 auto;text-decoration:none;color:#21351f;line-height:1}
   .home-btn:active{transform:translateY(2px);box-shadow:none}
   .home-btn:focus-visible{outline:4px solid #ffd23f;outline-offset:2px}
-  @media (max-width:400px){.topbar{gap:6px}.home-btn{padding:0 10px;font-size:16px}}
+  @media (max-width:400px){.topbar{gap:6px}}
   .share-btn{color:#2e7d32}
   .share-btn svg{width:23px;height:23px;display:block}
   .share-fallback{position:absolute;inset:0;z-index:40;display:grid;place-items:center;
@@ -303,7 +302,7 @@
   #settings{position:absolute;inset:0;z-index:20;background:#fffdf4;display:none;flex-direction:column;
     padding-bottom:var(--bottom-reserve)}
   #settings.open{display:flex}
-  .settings-head{display:flex;align-items:center;padding:12px 14px 4px}
+  .settings-head{display:flex;align-items:center;gap:8px;padding:12px 14px 4px}
   .settings-head h2{font-family:"Baloo 2",sans-serif;margin:0;font-size:27px;color:#21351f;flex:1}
   .settings-scroll{flex:1;overflow-y:auto;padding:6px 18px 24px;min-height:0}
   .set-label{font-size:13px;font-weight:900;color:#8a7d55;text-transform:uppercase;letter-spacing:.7px;margin:18px 0 7px}
@@ -976,7 +975,7 @@ function topBar(opts){
   if(opts.dots){dots="<div class='dots'>"+PAGES.map(function(_,i){
     return "<span class='dot"+(i===S.pageIdx?" on":i<S.pageIdx?" done":"")+"'></span>";}).join("")+"</div>";}
   return "<div class='topbar'>"
-    +"<a class='home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu'>🏠 Home</a>"
+    +"<a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a>"
     +(opts.back?"<button class='icon-btn' id='backBtn' aria-label='Back'>‹</button>":"")
     +(opts.left||"")
     +(opts.leaderboard?"<button class='icon-btn' id='lbBtn' aria-label='Family leaderboard'>🏆</button>":"")
@@ -1076,17 +1075,44 @@ function wakeLockSync(){
    Muse copy / any other host simply skips it. A new version never
    reloads by itself: the toast waits for a tap. */
 var swWaiting=null,swUpdateAccepted=false,swReloading=false;
+var SW_ACCEPT_KEY="jjhqUpdateAcceptedAt";
+function swAcceptedRecently(){
+  try{var t=parseInt(sessionStorage.getItem(SW_ACCEPT_KEY)||"0",10);
+    return t>0&&(Date.now()-t)<120000;}catch(e){return false;}}
+function swActivate(worker){
+  if(!worker)return;
+  try{worker.postMessage("SKIP_WAITING");}catch(e){}
+  try{worker.postMessage({type:"SKIP_WAITING"});}catch(e){}}
 function showUpdateToast(worker){
   if(worker)swWaiting=worker;
+  if(swAcceptedRecently()){
+    /* Just refreshed for an update and one is waiting again — the same
+       update re-reported, or a newer one landed moments later. Activate
+       it quietly instead of nagging again: the next reload/navigation
+       picks it up and this page is not interrupted. */
+    swActivate(swWaiting);
+    return;}
   var b=document.getElementById("updateToast");
-  if(b)b.classList.add("show");}
+  if(b){b.disabled=false;b.textContent="✨ Update ready — tap to refresh";
+    b.classList.add("show");}}
 function acceptUpdate(){
+  if(swUpdateAccepted)return;
   swUpdateAccepted=true;
+  try{sessionStorage.setItem(SW_ACCEPT_KEY,String(Date.now()));}catch(e){}
+  /* Go away the instant it is tapped, whatever the worker does next. */
   var b=document.getElementById("updateToast");
-  if(b)b.textContent="✨ Refreshing…";
-  if(swWaiting){try{swWaiting.postMessage("SKIP_WAITING");}catch(e){}}
+  if(b){b.classList.remove("show");b.disabled=true;b.textContent="✨ Refreshing…";}
+  swActivate(swWaiting);
+  /* swWaiting can be stale if a newer worker superseded it while the
+     toast sat there, so also activate the registration's current waiter. */
+  if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistration){
+    try{navigator.serviceWorker.getRegistration().then(function(reg){
+      if(reg&&reg.waiting&&reg.waiting!==swWaiting)swActivate(reg.waiting);
+    }).catch(function(){});}catch(e){}}
+  /* controllerchange normally reloads first; this is the backstop so a
+     stalled handover can never leave the toast sitting there. */
   setTimeout(function(){
-    if(!swReloading){swReloading=true;location.reload();}},2500);}
+    if(!swReloading){swReloading=true;location.reload();}},1200);}
 function registerServiceWorker(){
   if(!("serviceWorker" in navigator))return;
   if(location.origin!=="https://jameshgj.github.io")return;
@@ -1242,7 +1268,7 @@ function renderLeaderboard(){
         +"<div class='lb-score'>🍔 "+r.score+"</div></div>";}).join("")
     :"<div class='lb-empty'>🍔💨<br>No Burger Rush scores yet!<br>Finish a Rush to get on the board.</div>";
   leaderboardEl.innerHTML=
-    "<div class='settings-head'><h2>🏆 Family leaderboard</h2>"
+    "<div class='settings-head'><a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a><h2>🏆 Family leaderboard</h2>"
     +"<button class='icon-btn' id='lbClose' aria-label='Close leaderboard'>✕</button></div>"
     +"<div class='lb-sub'>Burger Rush · shared family leaderboard</div>"
     +(lbState.loading?"<div class='lb-note'>Checking for the latest scores…</div>":"")
@@ -2525,7 +2551,7 @@ function renderSettings(){
     return "<button class='welsh-card"+(got?"":" locked")+"' data-welsh='"+esc(w)+"'>"
       +(got?esc(w)+" 🔊":"？")+"<small>"+(got?WELSH[w].meaning:"not found yet")+"</small></button>";}).join("");
   settingsEl.innerHTML=
-    "<div class='settings-head'><h2>⚙️ Settings</h2>"
+    "<div class='settings-head'><a class='icon-btn home-btn' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠</a><h2>⚙️ Settings</h2>"
     +"<button class='icon-btn' id='settingsClose' aria-label='Close settings'>✕</button></div>"
     +"<div class='settings-scroll'>"
     +"<div class='set-label'>Players</div><div class='seg'>"

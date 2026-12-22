@@ -88,20 +88,25 @@
   .spacer { flex: 1; }
   /* JJHQ Home: back to the family games/books splash. A plain same-tab
      link in every top bar (splash, stepped setup, play) — no JS, so a
-     tap can never feed the camera movement judge. */
+     tap can never feed the camera movement judge. Deliberately a small,
+     quiet chip in line with whatever else shares its row — never its
+     own line — with an invisible padded tap area so it stays easy to
+     hit despite the small footprint. */
   .jjhq-home {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    min-width: 44px; min-height: 46px; padding: 0 14px; flex: none;
-    border-radius: 8px; background: rgba(10,14,17,.85); border: 1px solid var(--line);
-    color: var(--ink); text-decoration: none; white-space: nowrap;
-    font-family: "IBM Plex Mono", monospace; font-weight: 700;
-    font-size: 15px; letter-spacing: .08em;
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 32px; padding: 0 9px; flex: none;
+    border-radius: 999px; background: rgba(10,14,17,.55); border: 1px solid rgba(139,152,163,.32);
+    color: #c7d2da; text-decoration: none; white-space: nowrap;
+    font-family: "IBM Plex Mono", monospace; font-weight: 600;
+    font-size: 12.5px; letter-spacing: .06em; line-height: 1;
   }
-  .jjhq-home:hover { border-color: var(--signal); }
+  .jjhq-home::after { content: ""; position: absolute; inset: -7px -4px; }
+  .jjhq-home:hover, .jjhq-home:active { border-color: var(--signal); color: var(--ink); background: rgba(10,14,17,.85); }
   .jjhq-home:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
   .top-left { display: flex; align-items: center; gap: 8px; justify-self: start; }
-  .card > .jjhq-home { position: absolute; top: 0; left: 0; z-index: 2; }
-  #endOverlay .card, #lbOverlay .card { padding-top: 58px; }
+  .card > .jjhq-home { position: absolute; top: 7px; left: 0; z-index: 2; }
+  #endOverlay .card, #lbOverlay .card { padding-top: 44px; }
 
   /* ---------- Stage ---------- */
   #stage {
@@ -389,7 +394,7 @@
     box-shadow: 0 14px 34px rgba(0,0,0,.7);
   }
   #startRobot {
-    width: min(58vw, 300px); margin: 58px auto 0; line-height: 0;
+    width: min(58vw, 300px); margin: 52px auto 0; line-height: 0;
     filter: drop-shadow(0 18px 44px rgba(0,0,0,.9)) drop-shadow(0 0 36px rgba(255,34,51,.22));
   }
   .card h1 {
@@ -657,29 +662,13 @@
     margin: 20px 0 0; font-family: "IBM Plex Mono", monospace; font-size: 11px;
     letter-spacing: .22em; color: var(--dim); opacity: .75;
   }
-  /* Service-worker update: shown, never auto-applied — tap to refresh */
-  #updateToast {
-    position: fixed; left: 50%; transform: translateX(-50%); z-index: 70;
-    bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    display: flex; align-items: stretch; max-width: calc(100vw - 24px);
-    background: #232a6e; border: 1px solid rgba(255,255,255,.45); border-radius: 999px;
-    box-shadow: 0 14px 38px rgba(0,0,0,.75); overflow: hidden;
-  }
-  #updateToastBtn {
-    background: none; border: none; color: #fff; padding: 12px 6px 12px 20px;
-    font-weight: 700; font-size: 16px; letter-spacing: .06em; white-space: nowrap;
-  }
-  #updateToastClose {
-    background: none; border: none; color: rgba(255,255,255,.8);
-    padding: 12px 16px 12px 8px; font-size: 15px;
-  }
 
   @media (max-width: 520px) {
     #scorePill { display: none; }
     #hud { gap: 5px; padding: 8px 10px 0; flex-wrap: wrap; }
     .pill, .hud-btn { font-size: 12px; padding: 3px 7px; min-height: 34px; letter-spacing: .05em; }
     #hearts { font-size: 15px; letter-spacing: 2px; }
-    .jjhq-home { min-height: 46px; padding: 0 10px; font-size: 14px; }
+    .jjhq-home { min-height: 30px; padding: 0 8px; font-size: 12px; }
     #setupCamBtn { font-size: 11.5px; padding: 4px 7px; letter-spacing: .08em; }
     .step-dots { gap: 8px; }
     .step-dots .sdot { width: 14px; height: 14px; }
@@ -993,10 +982,6 @@
   </div>
 </div>
 
-<div id="updateToast" hidden>
-  <button id="updateToastBtn" type="button">⬆ Update ready — tap to refresh</button>
-  <button id="updateToastClose" type="button" aria-label="Dismiss update">✕</button>
-</div>
 
 <canvas id="confetti"></canvas>
 <script>
@@ -2739,61 +2724,6 @@
     }
   })();
 
-  /* ---------------- Offline (service worker) + update toast ----------------
-     The shared JJHQ service worker caches the splash and every game after
-     the first online visit, so this plays with no connection. Registered
-     only on the real GitHub Pages home (guarded) — never in previews.
-     An update is offered, never forced: the toast reloads only on tap,
-     so a game in progress is never interrupted. */
-  (function registerServiceWorker() {
-    if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    if (location.hostname !== "jameshgj.github.io" ||
-        location.pathname.indexOf("/JJHQ-games/") !== 0) return;
-    var waitingWorker = null, reloading = false;
-    function showUpdateToast(worker) {
-      waitingWorker = worker || waitingWorker;
-      $("updateToast").hidden = false;
-    }
-    $("updateToastClose").addEventListener("click", function () {
-      $("updateToast").hidden = true;
-    });
-    $("updateToastBtn").addEventListener("click", function () {
-      if (reloading) return;
-      reloading = true;
-      $("updateToastBtn").textContent = "Updating…";
-      if (waitingWorker) {
-        try { waitingWorker.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
-        /* If the worker doesn't claim the page promptly, reload anyway —
-           the tap was the user's go-ahead. */
-        setTimeout(function () { location.reload(); }, 2000);
-      } else {
-        location.reload();
-      }
-    });
-    navigator.serviceWorker.addEventListener("controllerchange", function () {
-      if (reloading) location.reload();
-    });
-    navigator.serviceWorker.register(
-      "https://jameshgj.github.io/JJHQ-games/sw.js",
-      { scope: "/JJHQ-games/" }
-    ).then(function (registration) {
-      if (registration.waiting && navigator.serviceWorker.controller)
-        showUpdateToast(registration.waiting);
-      registration.addEventListener("updatefound", function () {
-        var installing = registration.installing;
-        if (!installing) return;
-        installing.addEventListener("statechange", function () {
-          if (installing.state === "installed" && navigator.serviceWorker.controller)
-            showUpdateToast(installing);
-        });
-      });
-      document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") {
-          try { registration.update(); } catch (e) {}
-        }
-      });
-    }).catch(function () { /* offline support is a bonus, never a blocker */ });
-  })();
 
   /* ---------------- Wiring ---------------- */
   function wireSeg(id, key, cast, afterChange) {
@@ -3090,6 +3020,91 @@
         meta:{device_id:id,page:page,ua_coarse:device+" "+browser,kind:"visit"}})
     }).catch(function(){});
   }catch(e){}
+})();
+</script>
+<script>
+/* JJHQ update toast — identical in every game. */
+(function () {
+  if (!("serviceWorker" in navigator) || location.hostname !== "jameshgj.github.io") return;
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  var waiting = null, registration = null, reloaded = false, acted = false;
+  var style = document.createElement("style");
+  style.textContent =
+    "#jjhqUpdateToast{position:fixed;left:50%;transform:translateX(-50%);" +
+    "bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9999;display:none;" +
+    "align-items:stretch;max-width:calc(100vw - 24px);background:#232a6e;color:#fff;" +
+    "border:1px solid rgba(255,255,255,.45);border-radius:999px;overflow:hidden;" +
+    "box-shadow:0 14px 38px rgba(0,0,0,.55);font-family:inherit}" +
+    "#jjhqUpdateToast.show{display:flex}" +
+    "#jjhqUpdateBtn{background:none;border:0;color:#fff;min-height:44px;" +
+    "padding:12px 6px 12px 20px;font:inherit;font-weight:800;font-size:16px;white-space:nowrap;cursor:pointer}" +
+    "#jjhqUpdateDismiss{background:none;border:0;color:rgba(255,255,255,.85);" +
+    "min-width:44px;min-height:44px;padding:12px 16px 12px 8px;font:inherit;font-size:15px;cursor:pointer}";
+  document.head.appendChild(style);
+  var toast = document.createElement("div");
+  toast.id = "jjhqUpdateToast";
+  toast.setAttribute("role", "status");
+  toast.innerHTML = '<button id="jjhqUpdateBtn" type="button">✨ Update ready — tap to refresh</button>' +
+    '<button id="jjhqUpdateDismiss" type="button" aria-label="Dismiss update">✕</button>';
+  document.body.appendChild(toast);
+  function show(worker) {
+    if (acted || !worker || !navigator.serviceWorker.controller) return;
+    if (ssGet("jjhq-update-dismissed") === "1") return;
+    waiting = worker;
+    toast.classList.add("show");
+  }
+  toast.querySelector("#jjhqUpdateDismiss").addEventListener("click", function () {
+    acted = true;
+    toast.classList.remove("show");
+    ssSet("jjhq-update-dismissed", "1");
+  });
+  toast.querySelector("#jjhqUpdateBtn").addEventListener("click", function () {
+    if (acted) return;
+    acted = true;
+    toast.classList.remove("show");
+    /* Keep this same pending update from re-prompting after the reload
+       below if activation somehow fails. Cleared on controllerchange
+       (success), so a later, genuinely new update can still prompt. */
+    ssSet("jjhq-update-dismissed", "1");
+    ssSet("jjhq-updating", "1");
+    var worker = (registration && registration.waiting) || waiting;
+    if (worker) {
+      /* sw.js checks e.data === "SKIP_WAITING" — a plain string. Sending
+         only { type: "SKIP_WAITING" } never activated the waiting worker,
+         so the reload landed back on the old version and this toast
+         reappeared every time. Send the string it expects, plus the
+         object form in case the worker is ever updated to match. */
+      try { worker.postMessage("SKIP_WAITING"); } catch (e) {}
+      try { worker.postMessage({ type: "SKIP_WAITING" }); } catch (e) {}
+    }
+    /* controllerchange normally reloads within moments; this is only a
+       fallback, so give activation time to finish first. */
+    setTimeout(function () {
+      if (!reloaded && ssGet("jjhq-updating") === "1") { reloaded = true; ssDel("jjhq-updating"); location.reload(); }
+    }, worker ? 3000 : 300);
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (reloaded || ssGet("jjhq-updating") !== "1") return;
+    reloaded = true;
+    ssDel("jjhq-updating");
+    ssDel("jjhq-update-dismissed");
+    location.reload();
+  });
+  navigator.serviceWorker.register("https://jameshgj.github.io/JJHQ-games/sw.js", { scope: "/JJHQ-games/" })
+    .then(function (reg) {
+      registration = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) show(reg.waiting);
+      reg.addEventListener("updatefound", function () {
+        var installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", function () {
+          if (installing.state === "installed" && navigator.serviceWorker.controller)
+            show(reg.waiting || installing);
+        });
+      });
+    }).catch(function () {});
 })();
 </script>
 </body>

@@ -212,13 +212,16 @@
   .name-save:active{ transform:translateY(3px) scale(.98); box-shadow:0 2px 0 rgba(0,0,0,.22); }
   .name-set{ font-size:14px; font-weight:800; color:var(--muted); }
   .name-edit{ margin-left:6px; padding:5px 13px; border:0; border-radius:999px; background:rgba(122,95,208,.16); color:inherit; font-family:inherit; font-size:13px; font-weight:800; cursor:pointer; }
-  .name-save:focus-visible, .name-edit:focus-visible, .install-btn:focus-visible, .install-close:focus-visible, .update-toast:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
+  .name-save:focus-visible, .name-edit:focus-visible, .install-btn:focus-visible, .install-close:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
   .install-hint{ position:relative; margin:22px auto 0; max-width:520px; display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; background:rgba(122,95,208,.13); border-radius:999px; padding:10px 44px 10px 18px; font-size:14px; font-weight:800; }
   .install-hint[hidden]{ display:none; }
   .install-btn{ padding:7px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--bg); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
   .install-close{ position:absolute; right:8px; top:50%; transform:translateY(-50%); width:30px; height:30px; border:0; border-radius:50%; background:rgba(122,95,208,.18); color:inherit; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; line-height:1; }
-  .update-toast{ position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px); transform:translateX(-50%); z-index:11; background:#2e9e5b; color:#fff; border:0; border-radius:999px; font-family:inherit; font-size:15px; font-weight:800; padding:12px 22px; cursor:pointer; box-shadow:var(--shadow); max-width:calc(100vw - 32px); white-space:nowrap; }
+  .update-toast{ position:fixed; left:50%; bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px); transform:translateX(-50%); z-index:11; display:flex; align-items:center; gap:4px; background:#2e9e5b; color:#fff; border-radius:999px; box-shadow:var(--shadow); max-width:calc(100vw - 32px); padding:5px 6px 5px 10px; }
   .update-toast[hidden]{ display:none; }
+  .update-toast-main{ background:none; border:0; color:inherit; font-family:inherit; font-size:15px; font-weight:800; padding:8px 10px; cursor:pointer; white-space:nowrap; border-radius:999px; }
+  .update-toast-close{ flex:0 0 auto; width:30px; height:30px; border:0; border-radius:50%; background:rgba(255,255,255,.22); color:#fff; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; line-height:1; }
+  .update-toast-main:focus-visible, .update-toast-close:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
   footer{ text-align:center; color:var(--muted); font-weight:700; font-size:13.5px; line-height:1.45; margin:28px 12px 0; }
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
@@ -631,7 +634,10 @@
   <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026<br><span style="font-size:12px">Visits counted anonymously to see who's playing.</span></footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<button class="update-toast" id="updateToast" type="button" hidden>✨ Update ready — tap to refresh</button>
+<div class="update-toast" id="updateToast" hidden role="status">
+  <button class="update-toast-main" id="updateToastBtn" type="button">✨ Update ready — tap to refresh</button>
+  <button class="update-toast-close" id="updateToastClose" type="button" aria-label="Dismiss update message">✕</button>
+</div>
 
 <script>
 (function(){
@@ -922,29 +928,85 @@
   })();
 
   /* Offline: register the GitHub Pages service worker. Silent no-op anywhere
-     it can't run (e.g. inside Muse). Updates wait for a tap — never forced. */
+     it can't run (e.g. inside Muse). Updates wait for a tap — never forced.
+     Once tapped (or dismissed with ✕) the prompt stays gone for this session:
+     a newer update landing minutes later applies quietly instead of
+     re-nagging, which is what made it look like the button never went away. */
   (function(){
     if (!('serviceWorker' in navigator)) return;
-    var toastBtn = document.getElementById('updateToast');
+    var toast = document.getElementById('updateToast');
+    var toastBtn = document.getElementById('updateToastBtn');
+    var toastClose = document.getElementById('updateToastClose');
     var waitingWorker = null;
     var reloading = false;
+    var updateArmed = false; /* user tapped, or a quiet follow-up apply is running */
+    var CLICKED_KEY = 'jjhq_update_clicked_at';
+    var DISMISSED_KEY = 'jjhq_update_dismissed';
+    var QUIET_KEY = 'jjhq_update_quiet_reloaded_for';
+    function store(key, value){
+      try {
+        if (value === undefined) return window.sessionStorage.getItem(key);
+        window.sessionStorage.setItem(key, value);
+      } catch (e) {}
+      return null;
+    }
+    function recentlyClicked(){
+      var at = parseInt(store(CLICKED_KEY) || '0', 10);
+      return at > 0 && (Date.now() - at) < 3 * 60 * 1000;
+    }
+    function reloadOnce(){
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    }
+    /* Always message the freshest waiting worker: the one captured when the
+       prompt appeared may already be superseded by a newer update, and
+       posting to a redundant worker silently does nothing. */
+    function applyUpdate(){
+      updateArmed = true;
+      var fallback = setTimeout(reloadOnce, 1500);
+      function post(worker){
+        if (worker){
+          try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+        } else {
+          clearTimeout(fallback);
+          reloadOnce();
+        }
+      }
+      if (navigator.serviceWorker.getRegistration){
+        navigator.serviceWorker.getRegistration().then(function(reg){
+          post((reg && reg.waiting) || waitingWorker);
+        }).catch(function(){ post(waitingWorker); });
+      } else {
+        post(waitingWorker);
+      }
+    }
     function offerUpdate(worker){
       waitingWorker = worker;
-      toastBtn.hidden = false;
+      if (store(DISMISSED_KEY) === '1') return;
+      if (recentlyClicked()){
+        /* They just tapped for an update and another landed straight after:
+           apply it quietly, once, instead of showing the prompt again. */
+        var clickedAt = store(CLICKED_KEY);
+        if (store(QUIET_KEY) !== clickedAt){
+          store(QUIET_KEY, clickedAt);
+          applyUpdate();
+        }
+        return;
+      }
+      toast.hidden = false;
     }
     toastBtn.addEventListener('click', function(){
-      if (!waitingWorker){ toastBtn.hidden = true; return; }
-      toastBtn.hidden = true;
-      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
-      setTimeout(function(){
-        if (!reloading){ reloading = true; window.location.reload(); }
-      }, 2000);
+      toast.hidden = true;
+      store(CLICKED_KEY, String(Date.now()));
+      applyUpdate();
+    });
+    toastClose.addEventListener('click', function(){
+      toast.hidden = true;
+      store(DISMISSED_KEY, '1');
     });
     navigator.serviceWorker.addEventListener('controllerchange', function(){
-      if (waitingWorker && !reloading){
-        reloading = true;
-        window.location.reload();
-      }
+      if (updateArmed) reloadOnce();
     });
     navigator.serviceWorker.register('https://jameshgj.github.io/JJHQ-games/sw.js', { scope: '/JJHQ-games/' })
       .then(function(reg){
@@ -955,6 +1017,9 @@
           installing.addEventListener('statechange', function(){
             if (installing.state === 'installed' && navigator.serviceWorker.controller){
               offerUpdate(reg.waiting || installing);
+            } else if (installing.state === 'redundant' && waitingWorker === installing){
+              waitingWorker = reg.waiting || null;
+              if (!waitingWorker) toast.hidden = true;
             }
           });
         });
