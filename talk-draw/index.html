@@ -2460,5 +2460,44 @@ window.TalkDraw={interpret:interpret,addThing:addThing,render:render,
  voiceFail:voiceFail,openSetup:openSetup,closeSetup:closeSetup,
  items:function(){return items}};
 </script>
+<script>
+/* JJHQ visit ping: one anonymous count per device + page + local day.
+   Stored via the existing leaderboard endpoint under the unused
+   progressive-drawing-game slug, board "visit-<page>", score 0, so no
+   leaderboard ever shows it (the endpoint rejects unknown game slugs).
+   Names/device counts only: no IP, location, full UA or fingerprint. */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    var page="talk-draw";
+    var ls=window.localStorage;
+    var d=new Date();
+    function pad(n){return (n<10?"0":"")+n;}
+    var day=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    if(ls.getItem("jjhq_visit_"+page)===day)return;
+    var id=ls.getItem("jjhq_device_id");
+    if(!id){
+      id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      ls.setItem("jjhq_device_id",id);
+    }
+    var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+    var ua=navigator.userAgent||"";
+    var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+      /Android/.test(ua)?"Android":"desktop";
+    var browser=/Firefox\//.test(ua)?"Firefox":
+      /Edg\/|Chrome\//.test(ua)?"Chrome":
+      /Safari\//.test(ua)?"Safari":"other";
+    ls.setItem("jjhq_visit_"+page,day);
+    fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{
+      method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+      body:JSON.stringify({game:"progressive-drawing-game",board:"visit-"+page,
+        name:name,score:0,run_id:id+"-"+page+"-"+day,
+        played_at:new Date().toISOString(),
+        meta:{device_id:id,page:page,ua_coarse:device+" "+browser,kind:"visit"}})
+    }).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>

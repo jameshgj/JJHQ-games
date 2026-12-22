@@ -248,6 +248,7 @@
     <div class="header-btns">
       <button class="share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button>
+      <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings">⚙️</button>
     </div>
     <div class="name-box">
       <form class="name-form" id="nameForm">
@@ -528,7 +529,7 @@
     <button class="install-close" id="installClose" type="button" aria-label="Dismiss install hint">✕</button>
   </div>
 
-  <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026</footer>
+  <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026<br><span style="font-size:12px">Visits counted anonymously to see who's playing.</span></footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="update-toast" id="updateToast" type="button" hidden>✨ Update ready — tap to refresh</button>
@@ -861,6 +862,313 @@
       })
       .catch(function(){ /* offline is a bonus, never an error */ });
   })();
+})();
+</script>
+<!-- JJHQ Family log (settings, deep at bottom): names/device counts only, no PIN -->
+<style>
+  .gear-btn{ padding:10px 16px; border:0; border-radius:999px; background:rgba(122,95,208,.16);
+    color:var(--ink); font-family:inherit; font-size:15px; font-weight:800; cursor:pointer; }
+  .gear-btn:focus-visible,.fl-btn:focus-visible,.fl-back:focus-visible{ outline:3px solid #4aa8ff; outline-offset:3px; }
+  .fl-overlay{ position:fixed; inset:0; z-index:40; background:rgba(20,14,40,.55);
+    display:none; align-items:flex-end; justify-content:center; }
+  .fl-overlay.open{ display:flex; }
+  .fl-card{ background:var(--card); color:var(--ink); width:100%; max-width:640px;
+    max-height:92dvh; overflow-y:auto; border-radius:24px 24px 0 0; padding:18px 18px 28px;
+    font-size:15px; line-height:1.45; }
+  @media (min-width:700px){ .fl-overlay{ align-items:center; } .fl-card{ border-radius:24px; } }
+  .fl-head{ display:flex; align-items:center; gap:10px; }
+  .fl-head h2{ margin:0; font-size:22px; flex:1; }
+  .fl-head h2::after{ content:none; }
+  .fl-back,.fl-btn{ border:0; border-radius:999px; padding:9px 16px; font-family:inherit;
+    font-weight:800; font-size:14px; cursor:pointer; background:rgba(122,95,208,.16); color:var(--ink); }
+  .fl-btn.primary{ background:var(--ink); color:var(--bg); width:100%; padding:14px; font-size:16px; }
+  .fl-card h3{ font-family:"Baloo 2",system-ui,sans-serif; font-size:18px; margin:22px 0 8px; }
+  .fl-muted{ color:var(--muted); font-size:13.5px; }
+  .fl-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
+  .fl-stat{ background:rgba(122,95,208,.10); border-radius:16px; padding:12px 8px; text-align:center; }
+  .fl-stat b{ display:block; font-size:24px; font-family:"Baloo 2",system-ui,sans-serif; }
+  .fl-stat span{ font-size:12.5px; font-weight:800; color:var(--muted); }
+  .fl-row{ display:flex; justify-content:space-between; gap:12px; padding:7px 2px;
+    border-bottom:1px solid rgba(122,95,208,.14); }
+  .fl-row .r{ text-align:right; color:var(--muted); font-weight:700; white-space:nowrap; }
+  .fl-new{ background:rgba(46,158,91,.16); border-radius:8px; padding:1px 7px;
+    font-size:12px; font-weight:800; }
+  .fl-flag{ background:rgba(226,87,76,.13); border-radius:14px; padding:10px 12px; margin:8px 0; }
+  .fl-ok{ background:rgba(46,158,91,.14); border-radius:14px; padding:10px 12px; margin:8px 0; font-weight:800; }
+  .fl-settings-item{ padding:12px 2px; border-bottom:1px solid rgba(122,95,208,.14); }
+  @media (prefers-reduced-motion: reduce){ .fl-overlay,.fl-card{ transition:none !important; animation:none !important; } }
+</style>
+<div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+  <div class="fl-card">
+    <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>Settings</h2></div>
+    <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page. The Sound button at the top does the same thing.</p>
+      <button class="fl-btn" id="settingsSound" type="button">Toggle sound</button></div>
+    <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Set at the top of this page. Games use it for scores, and visits are counted under it.</p></div>
+    <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits counted anonymously to see who's playing — player name, a random device number and rough device type (like “iPhone Safari”) only. No location, no tracking across other sites.</p></div>
+    <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
+      <button class="fl-btn primary" id="familyLogBtn" type="button">📋 Family log</button>
+      <p class="fl-muted" style="text-align:center">Who's been playing, recent scores, changes, and a quick anything-odd check.</p>
+    </div>
+  </div>
+</div>
+<div class="fl-overlay" id="familyLogOverlay" role="dialog" aria-modal="true" aria-label="Family log" hidden>
+  <div class="fl-card">
+    <div class="fl-head"><button class="fl-back" id="familyLogBack" type="button">‹ Back</button><h2>📋 Family log</h2>
+      <button class="fl-btn" id="familyLogRefresh" type="button">↻ Refresh</button></div>
+    <p class="fl-muted" id="familyLogUpdated">Names and device counts only.</p>
+    <div id="familyLogBody"><p class="fl-muted">Loading…</p></div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+  var PAGES=["splash","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf"];
+  var PAGE_LABEL={splash:"Splash page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
+    minecraft:"Minecraft Block Bash",rawr:"The RAWR Burger","real-dream":"The Real Dream",
+    "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets"};
+  var SCORE_BOARDS=[];
+  ["15","30","60"].forEach(function(s){["easy","normal","hard"].forEach(function(d){
+    SCORE_BOARDS.push({game:"christmas-lights-out",board:s+"s-"+d,label:"Christmas Lights Out!"});});});
+  ["kid","easy","normal"].forEach(function(d){
+    SCORE_BOARDS.push({game:"voice-flappy-bird-arena",board:d,label:"HumBird Arena"});});
+  SCORE_BOARDS.push({game:"minecraft-block-bash",board:"all",label:"Minecraft Block Bash"});
+  SCORE_BOARDS.push({game:"the-rawr-burger",board:"burger-rush",label:"The RAWR Burger (Rush)"});
+  SCORE_BOARDS.push({game:"projector-nerf-targets",board:"all",label:"Projector Nerf Targets"});
+  SCORE_BOARDS.push({game:"red-light-green-light",board:"wins",label:"Red Light Green Light"});
+  var CAPS={"christmas-lights-out":200,"minecraft-block-bash":10000,
+    "voice-flappy-bird-arena":200,"the-rawr-burger":10000};
+
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function when(iso){var d=new Date(iso);if(isNaN(d))return "";
+    return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+
+      d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});}
+  function dayOf(iso){var d=new Date(iso);if(isNaN(d))return "";
+    function p(n){return (n<10?"0":"")+n;}
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+  function isTest(r){return r.name==="Muse test"||
+    (r.meta&&(r.meta.device_id==="test-device-0001"));}
+
+  function computeFlags(visits,scores,now){
+    now=now||Date.now(); var flags=[];
+    scores.forEach(function(s){var cap=CAPS[s.game];
+      if(cap&&s.score>cap)flags.push("Huge score: "+s.name+" scored "+s.score+" on "+
+        (s.label||s.game)+" ("+when(s.played_at)+") — over the sensible cap of "+cap+".");});
+    var byNameHour={};
+    scores.forEach(function(s){var k=s.name+"|"+String(s.played_at).slice(0,13);
+      byNameHour[k]=(byNameHour[k]||0)+1;});
+    Object.keys(byNameHour).forEach(function(k){if(byNameHour[k]>20)
+      flags.push("Score burst: "+k.split("|")[0]+" posted "+byNameHour[k]+
+        " scores within one hour ("+k.split("|")[1].replace("T"," ")+":00).");});
+    var firstDevice={},firstName={};
+    visits.slice().sort(function(a,b){return a.played_at<b.played_at?-1:1;}).forEach(function(v){
+      var id=v.meta&&v.meta.device_id; if(id&&!firstDevice[id])firstDevice[id]=v.played_at;
+      if(v.name&&v.name!=="anonymous"&&!firstName[v.name])firstName[v.name]=v.played_at;});
+    var newPerDay={};
+    Object.keys(firstDevice).forEach(function(id){var d=dayOf(firstDevice[id]);
+      newPerDay[d]=(newPerDay[d]||0)+1;});
+    Object.keys(newPerDay).forEach(function(d){if(newPerDay[d]>10)
+      flags.push("Many new devices: "+newPerDay[d]+" first seen on "+d+".");});
+    var visitsPerDay={};
+    visits.forEach(function(v){var d=dayOf(v.played_at);
+      visitsPerDay[d]=(visitsPerDay[d]||0)+1;});
+    Object.keys(visitsPerDay).forEach(function(d){if(visitsPerDay[d]>100)
+      flags.push("Visit spike: "+visitsPerDay[d]+" visits on "+d+".");});
+    var nameCount={};
+    visits.concat(scores).forEach(function(r){if(r.name)
+      nameCount[r.name]=(nameCount[r.name]||0)+1;});
+    var topByGame={};
+    scores.forEach(function(s){if(!topByGame[s.game]||s.score>topByGame[s.game].score)
+      topByGame[s.game]=s;});
+    Object.keys(topByGame).forEach(function(g){var s=topByGame[g];
+      var seen=firstName[s.name];
+      if(nameCount[s.name]<=1&&(!seen||now-new Date(seen).getTime()<7*864e5)&&
+         now-new Date(s.played_at).getTime()<7*864e5)
+        flags.push("New name at the top: "+s.name+" holds the top "+(s.label||g)+
+          " score ("+s.score+") and hasn't been seen before.");});
+    return flags;
+  }
+
+  function summarize(visits,now){
+    now=now||Date.now();
+    var devices={},today={},week={},perPage={},names={},mix={},firstDevice={},firstName={};
+    var todayStr=dayOf(new Date(now).toISOString());
+    visits.forEach(function(v){
+      var id=(v.meta&&v.meta.device_id)||"unknown";
+      devices[id]=1;
+      if(dayOf(v.played_at)===todayStr)today[id]=1;
+      if(now-new Date(v.played_at).getTime()<7*864e5)week[id]=1;
+      var page=(v.meta&&v.meta.page)||v.board.replace(/^visit-/,"");
+      perPage[page]=(perPage[page]||0)+1;
+      if(v.name&&v.name!=="anonymous"){
+        if(!names[v.name]||v.played_at>names[v.name])names[v.name]=v.played_at;
+        if(!firstName[v.name]||v.played_at<firstName[v.name])firstName[v.name]=v.played_at;}
+      var ua=(v.meta&&v.meta.ua_coarse)||"unknown"; mix[ua]=(mix[ua]||0)+1;
+      if(!firstDevice[id]||v.played_at<firstDevice[id])firstDevice[id]=v.played_at;
+    });
+    return {devices:Object.keys(devices).length,today:Object.keys(today).length,
+      week:Object.keys(week).length,perPage:perPage,names:names,mix:mix,
+      firstDevice:firstDevice,firstName:firstName,total:visits.length};
+  }
+  window.__jjhqFamilyLog={computeFlags:computeFlags,summarize:summarize};
+
+  var body=document.getElementById("familyLogBody");
+  if(!body)return;
+  var updated=document.getElementById("familyLogUpdated");
+  function open(id){var el=document.getElementById(id);el.hidden=false;el.classList.add("open");}
+  function close(id){var el=document.getElementById(id);el.classList.remove("open");el.hidden=true;}
+  document.getElementById("settingsBtn").addEventListener("click",function(){open("settingsOverlay");});
+  document.getElementById("settingsBack").addEventListener("click",function(){close("settingsOverlay");});
+  document.getElementById("settingsSound").addEventListener("click",function(){
+    var b=document.getElementById("soundBtn"); if(b)b.click();});
+  document.getElementById("familyLogBtn").addEventListener("click",function(){
+    close("settingsOverlay"); open("familyLogOverlay"); load(false);});
+  document.getElementById("familyLogBack").addEventListener("click",function(){
+    close("familyLogOverlay"); open("settingsOverlay");});
+  document.getElementById("familyLogRefresh").addEventListener("click",function(){load(true);});
+
+  function getJSON(url){return fetch(url).then(function(r){
+    if(!r.ok)throw new Error(r.status); return r.json();});}
+  function boardURL(game,board){return EP+"?game="+encodeURIComponent(game)+
+    "&board="+encodeURIComponent(board)+"&limit=100";}
+
+  function render(visits,scores,commits,staleNote){
+    var now=Date.now(), s=summarize(visits,now), flags=computeFlags(visits,scores,now);
+    var h="";
+    h+="<h3>👀 Who's coming in</h3>";
+    if(!visits.length)h+='<p class="fl-muted">No visits counted yet — they start from today.</p>';
+    h+='<div class="fl-stats"><div class="fl-stat"><b>'+s.devices+'</b><span>devices total</span></div>'+
+       '<div class="fl-stat"><b>'+s.today+'</b><span>devices today</span></div>'+
+       '<div class="fl-stat"><b>'+s.week+'</b><span>devices last 7 days</span></div></div>';
+    PAGES.forEach(function(p){if(s.perPage[p])
+      h+='<div class="fl-row"><span>'+esc(PAGE_LABEL[p]||p)+'</span><span class="r">'+
+        s.perPage[p]+(s.perPage[p]===1?" visit":" visits")+"</span></div>";});
+    var nameList=Object.keys(s.names).sort(function(a,b){return s.names[b]<s.names[a]?-1:1;});
+    if(nameList.length){h+="<h3>🏷️ Player names seen</h3>";
+      nameList.forEach(function(n){
+        var isNew=now-new Date(s.firstName[n]).getTime()<7*864e5;
+        h+='<div class="fl-row"><span>'+esc(n)+(isNew?' <span class="fl-new">new</span>':"")+
+          '</span><span class="r">last '+esc(when(s.names[n]))+"</span></div>";});}
+    var newDevices=Object.keys(s.firstDevice).filter(function(id){
+      return now-new Date(s.firstDevice[id]).getTime()<7*864e5;});
+    if(newDevices.length)h+='<p class="fl-muted">'+newDevices.length+
+      " new device"+(newDevices.length===1?"":"s")+" first seen in the last 7 days.</p>";
+    var mixList=Object.keys(s.mix).sort(function(a,b){return s.mix[b]-s.mix[a];});
+    if(mixList.length){h+="<h3>📱 Devices</h3>";
+      mixList.forEach(function(m){h+='<div class="fl-row"><span>'+esc(m)+
+        '</span><span class="r">'+s.mix[m]+"</span></div>";});}
+
+    h+="<h3>🕒 Recent activity</h3>";
+    var activity=visits.map(function(v){return {t:v.played_at,
+        text:"👀 "+(v.name||"anonymous")+" visited "+(PAGE_LABEL[(v.meta&&v.meta.page)]||"a page")};})
+      .concat(scores.map(function(sc){return {t:sc.played_at,
+        text:"🏆 "+sc.name+" scored "+sc.score+" on "+(sc.label||sc.game)};}))
+      .sort(function(a,b){return a.t<b.t?1:-1;}).slice(0,40);
+    if(!activity.length)h+='<p class="fl-muted">Nothing yet.</p>';
+    activity.forEach(function(a){h+='<div class="fl-row"><span>'+esc(a.text)+
+      '</span><span class="r">'+esc(when(a.t))+"</span></div>";});
+
+    h+="<h3>🧾 Changes log</h3>";
+    if(commits&&commits.length)commits.slice(0,30).forEach(function(c){
+      h+='<div class="fl-row"><span>'+esc(c.message)+'</span><span class="r">'+
+        esc(when(c.date))+"</span></div>";});
+    else h+='<p class="fl-muted">Change list unavailable right now (offline?).</p>';
+
+    h+="<h3>🛡️ Anything odd?</h3>";
+    if(!flags.length)h+='<div class="fl-ok">All quiet ✓</div>';
+    flags.forEach(function(f){h+='<div class="fl-flag">⚠️ '+esc(f)+"</div>";});
+    h+='<p class="fl-muted">This spots odd patterns after the fact — it doesn\'t block anyone. '+
+       "Names and device counts only; no location or tracking.</p>";
+    body.innerHTML=h;
+    updated.textContent="Last updated "+when(new Date(now).toISOString())+
+      (staleNote?" · "+staleNote:"")+" · names and device counts only";
+  }
+
+  var loading=false;
+  function load(force){
+    if(loading)return; loading=true;
+    body.innerHTML='<p class="fl-muted">Loading…</p>';
+    var visitsP=Promise.all(PAGES.map(function(p){
+      return getJSON(boardURL("progressive-drawing-game","visit-"+p))
+        .then(function(d){return d.scores||[];}).catch(function(){return null;});}));
+    var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
+      return getJSON(boardURL(b.game,b.board)).then(function(d){
+        return (d.scores||[]).map(function(s){s.label=b.label;return s;});
+      }).catch(function(){return null;});}));
+    var commitsP=getJSON("https://api.github.com/repos/jameshgj/JJHQ-games/commits?per_page=30")
+      .then(function(list){
+        var commits=list.map(function(c){return {
+          message:String(c.commit.message||"").split("\n")[0],
+          date:c.commit.author.date};});
+        try{localStorage.setItem("jjhq_family_log_commits",JSON.stringify(commits));}catch(e){}
+        return commits;
+      }).catch(function(){
+        try{return JSON.parse(localStorage.getItem("jjhq_family_log_commits")||"null");}
+        catch(e){return null;}});
+    Promise.all([visitsP,scoresP,commitsP]).then(function(res){
+      loading=false;
+      var visitChunks=res[0],scoreChunks=res[1],commits=res[2];
+      var anyOk=visitChunks.concat(scoreChunks).some(function(c){return c!==null;});
+      if(!anyOk){
+        var cached=null;
+        try{cached=JSON.parse(localStorage.getItem("jjhq_family_log_cache")||"null");}catch(e){}
+        if(cached){render(cached.visits,cached.scores,commits||cached.commits,
+          "offline — showing last saved copy");return;}
+        body.innerHTML='<p class="fl-muted">Couldn\'t load the log — you may be offline. '+
+          "Tap Refresh to try again.</p>";
+        updated.textContent="Names and device counts only.";
+        return;
+      }
+      var visits=[].concat.apply([],visitChunks.map(function(c){return c||[];}))
+        .filter(function(v){return !isTest(v);});
+      var scores=[].concat.apply([],scoreChunks.map(function(c){return c||[];}))
+        .filter(function(s){return !isTest(s);});
+      try{localStorage.setItem("jjhq_family_log_cache",
+        JSON.stringify({visits:visits,scores:scores,commits:commits}));}catch(e){}
+      render(visits,scores,commits,null);
+    }).catch(function(){loading=false;
+      body.innerHTML='<p class="fl-muted">Couldn\'t load the log. Tap Refresh to try again.</p>';});
+  }
+})();
+</script>
+<script>
+/* JJHQ visit ping: one anonymous count per device + page + local day.
+   Stored via the existing leaderboard endpoint under the unused
+   progressive-drawing-game slug, board "visit-<page>", score 0, so no
+   leaderboard ever shows it (the endpoint rejects unknown game slugs).
+   Names/device counts only: no IP, location, full UA or fingerprint. */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    var page="splash";
+    var ls=window.localStorage;
+    var d=new Date();
+    function pad(n){return (n<10?"0":"")+n;}
+    var day=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+    if(ls.getItem("jjhq_visit_"+page)===day)return;
+    var id=ls.getItem("jjhq_device_id");
+    if(!id){
+      id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      ls.setItem("jjhq_device_id",id);
+    }
+    var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+    var ua=navigator.userAgent||"";
+    var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+      /Android/.test(ua)?"Android":"desktop";
+    var browser=/Firefox\//.test(ua)?"Firefox":
+      /Edg\/|Chrome\//.test(ua)?"Chrome":
+      /Safari\//.test(ua)?"Safari":"other";
+    ls.setItem("jjhq_visit_"+page,day);
+    fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{
+      method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+      body:JSON.stringify({game:"progressive-drawing-game",board:"visit-"+page,
+        name:name,score:0,run_id:id+"-"+page+"-"+day,
+        played_at:new Date().toISOString(),
+        meta:{device_id:id,page:page,ua_coarse:device+" "+browser,kind:"visit"}})
+    }).catch(function(){});
+  }catch(e){}
 })();
 </script>
 </body>
