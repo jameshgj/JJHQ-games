@@ -64,6 +64,28 @@
   h1.celebrate{ animation:celebrate .7s ease; }
   @keyframes celebrate{ 0%{ transform:scale(1); } 35%{ transform:scale(1.09) rotate(-1.5deg); } 65%{ transform:scale(1.05) rotate(1.5deg); } 100%{ transform:scale(1); } }
   .tagline{ margin:6px 0 0; font-size:17px; font-weight:800; color:var(--muted); }
+  .presence-strip{ display:inline-block; margin:10px auto 0; padding:5px 12px;
+    border-radius:999px; background:rgba(122,95,208,.12); color:var(--muted);
+    font-size:13px; font-weight:800; max-width:94vw; overflow-wrap:anywhere; }
+  .presence-strip[hidden]{ display:none; }
+  .wave-btn{ border:0; border-radius:999px; background:rgba(122,95,208,.20);
+    color:inherit; font-family:inherit; font-size:12.5px; font-weight:800;
+    line-height:1.35; padding:1px 6px; margin-left:3px; cursor:pointer;
+    vertical-align:baseline; }
+  .wave-btn:disabled{ opacity:.55; cursor:default; font-size:11.5px; }
+  .wave-btn:focus-visible,.wave-back-btn:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
+  .wave-toast{ position:fixed; left:50%; z-index:12;
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px);
+    transform:translateX(-50%); display:flex; align-items:center; gap:10px;
+    background:var(--ink); color:var(--bg); border-radius:999px;
+    box-shadow:var(--shadow); max-width:calc(100vw - 32px);
+    padding:6px 6px 6px 16px; font-size:14.5px; font-weight:800;
+    white-space:nowrap; }
+  .wave-toast[hidden]{ display:none; }
+  .wave-back-btn{ border:0; border-radius:999px; background:rgba(122,95,208,.5);
+    color:inherit; font-family:inherit; font-size:14px; font-weight:800;
+    padding:8px 14px; cursor:pointer; white-space:nowrap; }
+  .wave-back-btn:disabled{ opacity:.6; cursor:default; }
   .header-btns{ display:flex; gap:10px; justify-content:center; align-items:center; margin-top:12px; flex-wrap:wrap; }
   .share-btn, .sound-btn{
     padding:10px 24px; border:0; border-radius:999px;
@@ -253,6 +275,7 @@
   <header>
     <h1 id="mainTitle" aria-label="JJHQ Games and Books"><span aria-hidden="true"><span class="hl" style="--i:0">J</span><span class="hl" style="--i:1">J</span><span class="hl" style="--i:2">H</span><span class="hl" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span> <span class="hl amp" style="--i:9">&amp;</span> <span class="hl" style="--i:10">B</span><span class="hl" style="--i:11">o</span><span class="hl" style="--i:12">o</span><span class="hl" style="--i:13">k</span><span class="hl" style="--i:14">s</span></span></h1>
     <p class="tagline">Pick a game or a book!</p>
+    <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="header-btns">
       <button class="share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button>
       <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button>
@@ -634,6 +657,10 @@
   <footer>Made with ❤️ at JJHQ<br>Updated 22 Dec 2026<br><span style="font-size:12px">Visits counted with your player name + a random device number to see who's playing; visits from the same device are grouped under its latest name. No IP or location.</span></footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="wave-toast" id="waveToast" hidden role="status" aria-live="polite">
+  <span id="waveToastText"></span>
+  <button class="wave-back-btn" id="waveBackBtn" type="button">👋 Wave back</button>
+</div>
 <div class="update-toast" id="updateToast" hidden role="status">
   <button class="update-toast-main" id="updateToastBtn" type="button">✨ Update ready — tap to refresh</button>
   <button class="update-toast-close" id="updateToastClose" type="button" aria-label="Dismiss update message">✕</button>
@@ -710,9 +737,12 @@
     flipBack: function(){ tone(640, .22, 'sine', .07, 300); },
     sparkle: function(){ [1046, 1318, 1568, 2093].forEach(function(f, i){ tone(f, .3, 'triangle', .06, null, i * .07); }); },
     celebrate: function(){ [523, 659, 784, 1046, 784, 1046].forEach(function(f, i){ tone(f, .32, 'triangle', .08, null, i * .11); }); },
-    pop: function(){ tone(520, .12, 'sine', .07, 860); }
+    pop: function(){ tone(520, .12, 'sine', .07, 860); },
+    wave: function(){ tone(880, .16, 'sine', .06); tone(1174, .24, 'sine', .05, null, .13); }
   };
   function play(name){ if (sounds[name]) sounds[name](); }
+  /* Lets the wave toast chime through the same mute toggle. */
+  window.__jjhqPlaySound = play;
   soundBtn.addEventListener('click', function(){
     soundOff = !soundOff;
     try { window.localStorage.setItem('jjhq_sound_off', soundOff ? '1' : '0'); } catch (e) {}
@@ -1132,14 +1162,14 @@
 (function(){
   "use strict";
   var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
-  var PAGES=["splash","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf"];
+  var PAGES=["splash","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure"];
   var PAGE_LABEL={splash:"Splash page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
     minecraft:"Minecraft Block Bash",rawr:"The RAWR Burger","real-dream":"The Real Dream",
-    "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets"};
+    "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets",adventure:"Harvey & Quentin's Adventure"};
   var SCORE_BOARDS=[];
   ["15","30","60"].forEach(function(s){["easy","normal","hard"].forEach(function(d){
     SCORE_BOARDS.push({game:"christmas-lights-out",board:s+"s-"+d,label:"Christmas Lights Out!"});});});
-  ["kid","easy","normal"].forEach(function(d){
+  ["kid","easy","normal","tap-kid","tap-easy","tap-normal"].forEach(function(d){
     SCORE_BOARDS.push({game:"voice-flappy-bird-arena",board:d,label:"HumBird Arena"});});
   SCORE_BOARDS.push({game:"minecraft-block-bash",board:"all",label:"Minecraft Block Bash"});
   SCORE_BOARDS.push({game:"the-rawr-burger",board:"burger-rush",label:"The RAWR Burger (Rush)"});
@@ -1174,6 +1204,7 @@
     return isNaN(t)?null:t;}
   function isNameSet(r){return !!(r&&r.meta&&
     (r.meta.kind==="name-set"||r.meta.event==="name-set"));}
+  function isWave(r){return !!(r&&r.meta&&r.meta.kind==="wave");}
   function pageOf(v){return (v.meta&&v.meta.page)||
     String(v.board||"").replace(/^visit-/,"");}
   function earlierISO(a,b){if(!a)return b;if(!b)return a;
@@ -1361,6 +1392,115 @@
     return order;
   }
 
+  /* Unique players by resolved name: named devices group under the
+     device's latest name; untagged score/visit names join by name.
+     Anonymous never appears as a player. */
+  function buildUniquePlayers(visits,scores,identities){
+    visits=visits||[];scores=scores||[];
+    identities=identities||resolveIdentities(visits,scores);
+    var byKey={},list=[];
+    function player(name){
+      var k=name.toLowerCase();
+      if(!byKey[k]){byKey[k]={name:name,games:[],_gameSeen:{},
+        visitCount:0,scoreCount:0,bests:{},devices:{},deviceCount:0,
+        firstSeen:null,lastSeen:null,aliases:[],_aliasSeen:{}};
+        list.push(byKey[k]);}
+      return byKey[k];
+    }
+    function note(p,r,gameLabel,skipTime){
+      var id=deviceIdOf(r);
+      if(id&&!p.devices[id]){p.devices[id]=1;p.deviceCount++;}
+      if(gameLabel&&!p._gameSeen[gameLabel]){
+        p._gameSeen[gameLabel]=1;p.games.push(gameLabel);}
+      if(r.played_at&&!skipTime){
+        p.firstSeen=earlierISO(p.firstSeen,r.played_at);
+        p.lastSeen=laterISO(p.lastSeen,r.played_at);}
+      var ident=id?identities[id]:null;
+      var aliasNames=ident?ident.previousNames.slice():[];
+      if(!isAnonymousName(r.name)&&
+          cleanName(r.name).toLowerCase()!==p.name.toLowerCase())
+        aliasNames.push(cleanName(r.name));
+      aliasNames.forEach(function(a){
+        var k=a.toLowerCase();
+        if(k!==p.name.toLowerCase()&&!p._aliasSeen[k]){
+          p._aliasSeen[k]=1;p.aliases.push(a);}});
+    }
+    visits.forEach(function(v){
+      if(isTest(v)||isWave(v))return;
+      var info=resolvedInfo(v,identities);
+      if(isAnonymousName(info.name)||
+          info.name.toLowerCase()==="muse test")return;
+      var p=player(info.name);
+      /* Name-set pings establish identity only — never activity time. */
+      if(isNameSet(v)){note(p,v,null,true);return;}
+      p.visitCount++;
+      var pg=pageOf(v);
+      note(p,v,pg==="splash"?null:(PAGE_LABEL[pg]||pg||null));
+    });
+    scores.forEach(function(sc){
+      if(isTest(sc))return;
+      var info=resolvedInfo(sc,identities);
+      if(isAnonymousName(info.name)||
+          info.name.toLowerCase()==="muse test")return;
+      var p=player(info.name),label=sc.label||sc.game;
+      p.scoreCount++;
+      if(typeof sc.score==="number"&&
+          (p.bests[label]==null||sc.score>p.bests[label]))
+        p.bests[label]=sc.score;
+      note(p,sc,label);
+    });
+    list=list.filter(function(p){
+      return p.visitCount+p.scoreCount>0;});
+    list.forEach(function(p){delete p._gameSeen;delete p._aliasSeen;});
+    list.sort(function(a,b){
+      var la=timeOf({played_at:a.lastSeen}),
+          lb=timeOf({played_at:b.lastSeen});
+      if(la===null&&lb===null)return a.name<b.name?-1:1;
+      if(la===null)return 1;
+      if(lb===null)return -1;
+      return lb-la;});
+    return list;
+  }
+
+  /* Presence for the splash strip: latest activity per resolved name
+     (visits + scores, name-set pings excluded). Anyone active in the
+     last 15 minutes is "Playing now"; otherwise names from the last
+     24 hours are "Recently played". Anonymous/test never shown. */
+  function presenceFrom(visits,scores,now){
+    visits=visits||[];scores=scores||[];now=now||Date.now();
+    var identities=resolveIdentities(visits,scores),latest={};
+    function note(r){
+      if(isTest(r))return;
+      var t=timeOf(r);if(t===null)return;
+      var info=resolvedInfo(r,identities);
+      if(isAnonymousName(info.name)||
+          info.name.toLowerCase()==="muse test")return;
+      var k=info.name.toLowerCase(),e=latest[k];
+      if(!e)e=latest[k]={name:info.name,t:t,device_id:"",device_t:-1};
+      if(t>=e.t){e.name=info.name;e.t=t;}
+      /* Wave target: latest device seen for this resolved name. */
+      if(info.device_id&&t>=e.device_t){
+        e.device_id=info.device_id;e.device_t=t;}
+    }
+    visits.forEach(function(v){if(!isNameSet(v)&&!isWave(v))note(v);});
+    scores.forEach(note);
+    var recent=Object.keys(latest).map(function(k){return latest[k];})
+      .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
+      .sort(function(a,b){return b.t-a.t;});
+    var playingNow=recent.filter(function(x){
+      return now-x.t<=15*60*1000;});
+    var chosen=playingNow.length?playingNow:recent;
+    function entries(list){return list.map(function(x){
+      return {name:x.name,device_id:x.device_id||"",t:x.t};});}
+    return {label:playingNow.length?"Playing now":"Recently played",
+      names:chosen.map(function(x){return x.name;}),
+      entries:entries(chosen),
+      playingNow:playingNow.map(function(x){return x.name;}),
+      playingNowEntries:entries(playingNow),
+      recent:recent.map(function(x){return x.name;}),
+      recentEntries:entries(recent)};
+  }
+
   function computeFlags(visits,scores,now){
     visits=visits||[];scores=scores||[];
     now=now||Date.now(); var flags=[];
@@ -1466,7 +1606,8 @@
       identities:identities,people:buildPeople(visits,scores,identities)};
   }
   window.__jjhqFamilyLog={computeFlags:computeFlags,summarize:summarize,
-    resolveIdentities:resolveIdentities};
+    resolveIdentities:resolveIdentities,
+    buildUniquePlayers:buildUniquePlayers,presenceFrom:presenceFrom};
 
   var body=document.getElementById("familyLogBody");
   if(!body)return;
@@ -1485,8 +1626,10 @@
 
   function getJSON(url){return fetch(url).then(function(r){
     if(!r.ok)throw new Error(r.status); return r.json();});}
+  /* Generous limit so presence/unique players don't lose recent rows
+     as boards grow past 100 (visits come back oldest-first). */
   function boardURL(game,board){return EP+"?game="+encodeURIComponent(game)+
-    "&board="+encodeURIComponent(board)+"&limit=100";}
+    "&board="+encodeURIComponent(board)+"&limit=500";}
 
   function render(visits,scores,commits,staleNote){
     var now=Date.now(), s=summarize(visits,now,scores),
@@ -1500,6 +1643,33 @@
     PAGES.forEach(function(p){if(s.perPage[p])
       h+='<div class="fl-row"><span>'+esc(PAGE_LABEL[p]||p)+'</span><span class="r">'+
         s.perPage[p]+(s.perPage[p]===1?" visit":" visits")+"</span></div>";});
+    var uniquePlayers=buildUniquePlayers(visits,scores,identities);
+    var anonDevices=Object.keys(identities).filter(function(id){
+      return identities[id].anonymous;}).length;
+    h+="<h3>👥 Unique players ("+uniquePlayers.length+")</h3>";
+    if(!uniquePlayers.length)
+      h+='<p class="fl-muted">No named players yet.</p>';
+    uniquePlayers.forEach(function(p){
+      var bestText=Object.keys(p.bests).map(function(g){
+        return g+" best "+p.bests[g];}).join(" · ");
+      h+='<div class="fl-device"><div class="fl-device-head"><b>'+
+        esc(p.name)+"</b>"+
+        (p.aliases.length?' <span class="fl-muted">previously: '+
+          esc(p.aliases.join(", "))+"</span>":"")+
+        (p.lastSeen?' <span class="fl-muted">last '+
+          esc(when(p.lastSeen))+"</span>":"")+"</div>"+
+        '<div class="fl-device-meta">'+
+        (p.games.length?esc(p.games.join(", ")):"no games counted yet")+
+        " · "+p.scoreCount+(p.scoreCount===1?" score":" scores")+
+        (bestText?" · "+esc(bestText):"")+
+        " · "+(p.deviceCount?p.deviceCount+
+          (p.deviceCount===1?" device":" devices"):"no device tag")+
+        (p.firstSeen?" · first "+esc(when(p.firstSeen)):"")+
+        "</div></div>";
+    });
+    if(anonDevices)h+='<p class="fl-muted">Plus '+anonDevices+
+      " anonymous device"+(anonDevices===1?"":"s")+
+      " that never set a name.</p>";
     /* Grouped by device under each device's latest name; the same name
        on several devices groups under one person heading. */
     s.people.forEach(function(p){
@@ -1592,6 +1762,226 @@
     updated.textContent="Last updated "+when(new Date(now).toISOString())+
       (staleNote?" · "+staleNote:"")+
       " · grouped by device under its latest name · no IP or location";
+  }
+
+  /* Subtle presence strip under the splash tagline: one muted line,
+     resolved names only, hidden when nobody recent or data
+     unavailable. Cached 5 minutes; stale cache renders instantly,
+     then refreshes. People playing now (not you) get a tiny inline
+     👋 wave button; "Recently played" is plain text. */
+  var presenceEl=document.getElementById("presenceStrip");
+  function lsGet(key){try{return localStorage.getItem(key);}catch(e){return null;}}
+  function lsSet(key,val){try{localStorage.setItem(key,val);}catch(e){}}
+  function ownName(){return (lsGet("jjhq_player_name")||"").trim();}
+  function ownDevice(create){
+    var id=lsGet("jjhq_device_id")||"";
+    if(!id&&create){
+      id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+
+        Math.random().toString(36).slice(2,10);
+      lsSet("jjhq_device_id",id);}
+    return id;
+  }
+  var WAVE_COOLDOWN_MS=60*1000;
+  function waveCooldowns(){
+    try{return JSON.parse(lsGet("jjhq_wave_cooldowns")||"{}")||{};}
+    catch(e){return {};}
+  }
+  function waveKey(toName,toDevice){
+    return toDevice||String(toName||"").toLowerCase();}
+  function canWave(toName,toDevice,now,cooldowns){
+    var last=(cooldowns||waveCooldowns())[waveKey(toName,toDevice)]||0;
+    return (now||Date.now())-last>=WAVE_COOLDOWN_MS;
+  }
+  function waveRowFor(toName,toDevice,fromName,fromDevice,now,rand){
+    now=now||Date.now();
+    return {game:"progressive-drawing-game",board:"wave",
+      name:fromName||"Someone",score:0,
+      run_id:"wave-"+fromDevice+"-"+now.toString(36)+"-"+
+        (rand||Math.random().toString(36).slice(2,8)),
+      played_at:new Date(now).toISOString(),
+      meta:{kind:"wave",from_device:fromDevice,
+        from_name:fromName||"Someone",to_name:toName,
+        to_device:toDevice||""}};
+  }
+  function sendWave(toName,toDevice,btn){
+    var now=Date.now();
+    if(!canWave(toName,toDevice,now))return false;
+    var cooldowns=waveCooldowns();
+    cooldowns[waveKey(toName,toDevice)]=now;
+    Object.keys(cooldowns).forEach(function(k){
+      if(now-cooldowns[k]>=WAVE_COOLDOWN_MS)delete cooldowns[k];});
+    lsSet("jjhq_wave_cooldowns",JSON.stringify(cooldowns));
+    var row=waveRowFor(toName,toDevice,ownName(),ownDevice(true),now);
+    try{
+      fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,body:JSON.stringify(row)}).catch(function(){});
+    }catch(e){}
+    if(btn){
+      btn.disabled=true;btn.textContent="👋 sent";
+      btn.setAttribute("aria-label","Wave sent to "+toName);
+      setTimeout(function(){
+        if(btn.isConnected){btn.disabled=false;btn.textContent="👋";
+          btn.setAttribute("aria-label","Wave at "+toName);}
+      },WAVE_COOLDOWN_MS);
+    }
+    return true;
+  }
+  function renderPresence(visits,scores){
+    if(!presenceEl)return;
+    var pres=presenceFrom(visits,scores,Date.now());
+    if(!pres.entries.length){presenceEl.hidden=true;return;}
+    var shown=pres.entries.slice(0,4),
+        extra=pres.entries.length-shown.length;
+    var me=ownName().toLowerCase(),myDevice=ownDevice(false);
+    presenceEl.textContent="";
+    presenceEl.appendChild(document.createTextNode(
+      "👋 "+pres.label+": "));
+    shown.forEach(function(entry,i){
+      if(i)presenceEl.appendChild(document.createTextNode(" · "));
+      presenceEl.appendChild(document.createTextNode(entry.name));
+      var isMe=entry.name.toLowerCase()===me||
+        (myDevice&&entry.device_id===myDevice);
+      if(pres.label==="Playing now"&&!isMe){
+        var btn=document.createElement("button");
+        btn.type="button";btn.className="wave-btn";
+        if(canWave(entry.name,entry.device_id)){
+          btn.textContent="👋";
+          btn.setAttribute("aria-label","Wave at "+entry.name);
+        }else{
+          btn.textContent="👋 sent";btn.disabled=true;
+          btn.setAttribute("aria-label","Wave sent to "+entry.name);
+        }
+        btn.addEventListener("click",function(){
+          sendWave(entry.name,entry.device_id,btn);});
+        presenceEl.appendChild(btn);
+      }
+    });
+    if(extra>0)presenceEl.appendChild(
+      document.createTextNode(" +"+extra+" more"));
+    presenceEl.hidden=false;
+  }
+  function loadPresence(){
+    if(!presenceEl)return;
+    var cached=null;
+    try{cached=JSON.parse(localStorage.getItem(
+      "jjhq_presence_cache")||"null");}catch(e){}
+    if(cached&&cached.visits&&cached.scores)
+      renderPresence(cached.visits,cached.scores);
+    if(cached&&Date.now()-(cached.at||0)<5*60*1000)return;
+    var visitsP=Promise.all(PAGES.map(function(pg){
+      return getJSON(boardURL("progressive-drawing-game","visit-"+pg))
+        .then(function(d){return d.scores||[];})
+        .catch(function(){return null;});}));
+    var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
+      return getJSON(boardURL(b.game,b.board)).then(function(d){
+        return (d.scores||[]).map(function(sc){
+          sc.label=b.label;return sc;});
+      }).catch(function(){return null;});}));
+    Promise.all([visitsP,scoresP]).then(function(res){
+      var anyOk=res[0].concat(res[1]).some(function(c){
+        return c!==null;});
+      if(!anyOk)return; /* keep cached strip, or stay hidden offline */
+      var visits=[].concat.apply([],res[0].map(function(c){
+        return c||[];})).filter(function(v){return !isTest(v);});
+      var scores=[].concat.apply([],res[1].map(function(c){
+        return c||[];})).filter(function(sc){return !isTest(sc);});
+      try{localStorage.setItem("jjhq_presence_cache",
+        JSON.stringify({at:Date.now(),visits:visits,scores:scores}));}
+      catch(e){}
+      renderPresence(visits,scores);
+    }).catch(function(){});
+  }
+  loadPresence();
+
+  /* Receiving waves: poll the wave board while the splash is open.
+     First poll seeds the seen set silently; after that, a fresh
+     (≤10 min) wave to this device — or to your player name as a
+     fallback — shows one small toast with Wave back. Waves live on
+     their own board, never fetched by the Family log or presence. */
+  function wavesForMe(rows,myDevice,myName,seen,now,firstPoll){
+    now=now||Date.now();
+    var seenSet={};(seen||[]).forEach(function(id){seenSet[id]=1;});
+    var show=[],newSeen=(seen||[]).slice(),shownIds={};
+    (rows||[]).forEach(function(r){
+      var id=r&&r.run_id,alreadySeen=!!(id&&seenSet[id]);
+      if(id&&!alreadySeen){seenSet[id]=1;newSeen.push(id);}
+      if(firstPoll||!r||!isWave(r))return;
+      if(alreadySeen||(id&&shownIds[id]))return; /* dedupe */
+      if(id)shownIds[id]=1;
+      var m=r.meta||{},t=timeOf(r);
+      if(t===null||now-t>10*60*1000||t>now+5*60*1000)return;
+      if(myDevice&&m.from_device===myDevice)return; /* own wave */
+      var toMe=(myDevice&&m.to_device===myDevice)||
+        (myName&&String(m.to_name||"").toLowerCase()===
+          myName.toLowerCase());
+      if(toMe)show.push(r);
+    });
+    return {show:show,seen:newSeen.slice(-500)};
+  }
+  var waveToastEl=document.getElementById("waveToast");
+  var waveToastText=document.getElementById("waveToastText");
+  var waveBackBtn=document.getElementById("waveBackBtn");
+  var waveQueue=[],waveShowing=false,waveTimer=null;
+  function showNextWave(){
+    if(waveShowing||!waveQueue.length||!waveToastEl)return;
+    waveShowing=true;
+    var r=waveQueue.shift(),m=r.meta||{};
+    var from=m.from_name||r.name||"Someone";
+    waveToastText.textContent="👋 "+from+" waved at you!";
+    if(canWave(from,m.from_device)){
+      waveBackBtn.textContent="👋 Wave back";waveBackBtn.disabled=false;
+    }else{
+      waveBackBtn.textContent="👋 sent";waveBackBtn.disabled=true;
+    }
+    waveBackBtn.onclick=function(){
+      if(sendWave(from,m.from_device,waveBackBtn)){
+        clearTimeout(waveTimer);
+        waveTimer=setTimeout(hideWaveToast,1200);
+      }
+    };
+    waveToastEl.hidden=false;
+    if(window.__jjhqPlaySound)window.__jjhqPlaySound("wave");
+    clearTimeout(waveTimer);
+    waveTimer=setTimeout(hideWaveToast,8000);
+  }
+  function hideWaveToast(){
+    if(waveToastEl)waveToastEl.hidden=true;
+    waveShowing=false;
+    showNextWave();
+  }
+  var waveFirstPoll=true,wavePolling=false;
+  function pollWaves(){
+    if(wavePolling)return Promise.resolve();
+    wavePolling=true;
+    var url=boardURL("progressive-drawing-game","wave")+
+      "&t="+Date.now();
+    return getJSON(url).then(function(d){
+      var seen=[];
+      try{seen=JSON.parse(lsGet("jjhq_waves_seen")||"[]")||[];}
+      catch(e){}
+      var res=wavesForMe(d.scores||[],ownDevice(false),ownName(),
+        seen,Date.now(),waveFirstPoll);
+      waveFirstPoll=false;
+      lsSet("jjhq_waves_seen",JSON.stringify(res.seen));
+      res.show.forEach(function(r){waveQueue.push(r);});
+      showNextWave();
+    }).catch(function(){}).then(function(){wavePolling=false;});
+  }
+  pollWaves();
+  setInterval(function(){
+    if(!document.hidden)pollWaves();
+  },20000);
+  if(document.addEventListener)
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden)pollWaves();});
+  if(window.__jjhqFamilyLog){
+    window.__jjhqFamilyLog.sendWave=sendWave;
+    window.__jjhqFamilyLog.waveRowFor=waveRowFor;
+    window.__jjhqFamilyLog.wavesForMe=wavesForMe;
+    window.__jjhqFamilyLog.canWave=canWave;
+    window.__jjhqFamilyLog.pollWaves=pollWaves;
+    window.__jjhqFamilyLog.renderPresence=renderPresence;
   }
 
   var loading=false;
