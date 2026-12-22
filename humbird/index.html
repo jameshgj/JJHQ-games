@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#232a6e" />
-    <meta name="description" content="HumBird Arena — hum higher to climb, lower to sink. Fly the bird with your voice!" />
+    <meta name="description" content="HumBird Arena — make a sound — louder to climb, quieter to sink. Fly the bird with your voice!" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="HumBird Arena" />
-    <meta property="og:description" content="Hum higher to climb, lower to sink — fly the bird with your voice!" />
+    <meta property="og:description" content="Make a sound — louder to climb, quieter to sink — fly the bird with your voice!" />
     <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/humbird/" />
     <meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HumBird Arena" />
-    <meta name="twitter:description" content="Hum higher to climb, lower to sink — fly the bird with your voice!" />
+    <meta name="twitter:description" content="Make a sound — louder to climb, quieter to sink — fly the bird with your voice!" />
     <meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
     <link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
     <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
@@ -54,17 +54,7 @@
   }
   #combo-chip { top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px)); background: rgba(255,183,3,.92); color: #3a2a00; }
   #combo-chip.show, #wind-chip.show { opacity: 1; }
-  #wind-chip { top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px) + 72px); background: rgba(186,230,253,.94); color: #075985; }
-  #tempo-chip {
-    position: absolute; left: 50%; transform: translateX(-50%);
-    top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px) + 36px);
-    display: none; align-items: center; gap: 8px;
-  }
-  #tempo-chip.show { display: inline-flex; }
-  #tempo-chip.boost { background: rgba(255,138,92,.95); color: #431407; }
-  #tempo-chip.slow { background: rgba(147,197,253,.95); color: #172554; }
-  #slow-meter { width: 52px; height: 8px; border-radius: 999px; background: rgba(23,48,66,.22); overflow: hidden; flex: none; }
-  #slow-fill { height: 100%; width: 100%; border-radius: 999px; background: #2563eb; }
+  #wind-chip { top: calc(max(10px, env(safe-area-inset-top)) + clamp(54px, 11vw, 88px) + 36px); background: rgba(186,230,253,.94); color: #075985; }
   .hud-btn {
     pointer-events: auto; border: 0; cursor: pointer; min-width: 44px; min-height: 44px;
     border-radius: 999px; padding: 8px 14px; background: rgba(255,255,255,.85); color: #173042;
@@ -86,63 +76,54 @@
     background: rgba(255,255,255,.92);
   }
 
-  /* pitch meter */
+  /* volume meter: fill + marker show loudness vs the hover band */
   #meter {
     position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
-    height: min(48dvh, 420px); width: 34px;
+    height: min(48dvh, 420px); width: 46px;
     display: flex; flex-direction: column; align-items: center; gap: 7px;
     opacity: 0; transition: opacity .35s;
   }
   #meter.show { opacity: 1; }
   #meter .cap { font-size: 10px; font-weight: 900; letter-spacing: .12em; color: #fff; text-shadow: 0 1px 4px rgba(23,48,66,.55); }
   #meter-track {
-    position: relative; flex: 1; width: 14px; border-radius: 999px;
-    background: linear-gradient(to top, #3d7bd9, #35c4a0 38%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
+    position: relative; flex: 1; width: 16px; border-radius: 999px; overflow: visible;
+    background: linear-gradient(to top, #3d7bd9, #35c4a0 39%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.65), 0 3px 12px rgba(23,48,66,.3);
   }
+  #meter-fill {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+    border-radius: 999px; background: rgba(255,255,255,.45);
+    box-shadow: inset 0 3px 0 rgba(255,255,255,.95);
+  }
   #meter-hover {
-    position: absolute; left: -5px; right: -5px; bottom: 45%; height: 10%;
-    background: rgba(255,255,255,.38); border-top: 2px dashed rgba(255,255,255,.95);
-    border-bottom: 2px dashed rgba(255,255,255,.95); border-radius: 4px;
+    position: absolute; left: -6px; right: -6px; bottom: 39.4%; height: 21.2%;
+    background: rgba(255,255,255,.30); border-top: 2.5px dashed rgba(255,255,255,.98);
+    border-bottom: 2.5px dashed rgba(255,255,255,.98); border-radius: 5px; z-index: 1;
+    box-shadow: 0 0 0 1.5px rgba(23,48,66,.35);
   }
   #meter-target {
-    position: absolute; left: -9px; right: -9px; bottom: 65%; height: 15%;
+    position: absolute; left: -10px; right: -10px; bottom: 65%; height: 15%;
     background: rgba(168,85,247,.45); border: 2px solid #a855f7; border-radius: 6px;
-    display: none; place-items: center; color: #fff; font-size: 10px; font-weight: 900;
+    display: none; place-items: center; color: #fff; font-size: 11px; font-weight: 900;
     text-shadow: 0 1px 3px rgba(0,0,0,.5); z-index: 1;
   }
   #meter-target.show { display: grid; }
   #meter-marker {
-    position: absolute; left: 50%; bottom: 50%; width: 30px; height: 30px; border-radius: 50%;
+    position: absolute; left: 50%; bottom: 50%; width: 32px; height: 32px; border-radius: 50%;
     transform: translate(-50%, 50%); background: #fff; border: 3px solid #173042;
     box-shadow: 0 3px 10px rgba(23,48,66,.4); display: grid; place-items: center;
-    font-size: 14px; transition: opacity .15s; z-index: 2;
+    font-size: 15px; transition: opacity .15s; z-index: 2;
   }
   #meter.silent #meter-marker { opacity: .35; }
-  #mic-level {
-    position: absolute; right: 40px; top: 0; bottom: 0; width: 20px;
-    display: flex; flex-direction: column; align-items: center; gap: 7px;
-  }
-  #level-track {
-    position: relative; flex: 1; width: 9px; border-radius: 999px;
-    background: rgba(23,48,66,.38);
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55), 0 3px 12px rgba(23,48,66,.3);
-  }
-  #level-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 0%; border-radius: 999px; background: #ffd94d; }
-  #level-fill.hot { background: #2fbf71; }
-  #level-gate {
-    position: absolute; left: -4px; right: -4px; bottom: 11%; height: 3px;
-    border-radius: 2px; background: #fff; box-shadow: 0 1px 4px rgba(23,48,66,.6);
-  }
-  #pitch-readout {
+  #volume-readout {
     position: absolute; left: 14px;
     bottom: calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     background: rgba(23,48,66,.72); color: #fff; border-radius: 14px; padding: 9px 13px;
     font-weight: 700; font-size: 14px; backdrop-filter: blur(6px);
     max-width: min(54vw, 320px); opacity: 0; transition: opacity .35s; font-variant-numeric: tabular-nums;
   }
-  #pitch-readout.show { opacity: 1; }
-  #pitch-readout b { font-size: 17px; }
+  #volume-readout.show { opacity: 1; }
+  #volume-readout b { font-size: 16px; }
   #hint {
     position: absolute; left: 50%; transform: translateX(-50%);
     bottom: calc(88px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -216,8 +197,8 @@
   }
   .mic-retry:active { transform: translateY(2px); box-shadow: 0 1px 0 #8e1b1b; }
   .mic-retry:disabled { opacity: .6; cursor: wait; }
-  .centre-line { font-weight: 800; font-size: 14px; margin: 0 0 9px; }
-  .cal-note { font-size: 42px; font-weight: 900; line-height: 1.1; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+  .hover-line { font-weight: 800; font-size: 14px; margin: 0 0 9px; }
+  .cal-big { font-size: 42px; font-weight: 900; line-height: 1.1; margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
   .cal-bar-wrap { height: 16px; border-radius: 999px; overflow: hidden; background: rgba(63,166,214,.18); margin: 15px 0 16px; }
   #cal-bar { height: 100%; width: 0%; border-radius: 999px; background: #2fbf71; transition: width .12s linear; }
   .final-score { font-size: 62px; font-weight: 900; line-height: 1; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
@@ -319,7 +300,7 @@
   @media (prefers-color-scheme: dark) { .humberd-word { color: #2dd4bf; } }
   .panel p.splash-line { font-size: 16.5px; font-weight: 650; margin-bottom: 14px; }
 
-  /* Hover-note calibration card — the prominent step before Play */
+  /* Hover-volume calibration card — the prominent step before Play */
   .cal-card {
     border: 2.5px solid #ffb703; background: rgba(255,183,3,.16);
     border-radius: 20px; padding: 14px 16px 15px; margin-bottom: 14px;
@@ -360,17 +341,27 @@
     font-size: 12.5px; font-weight: 650; opacity: .78; margin: 10px auto 0;
     max-width: 44ch;
   }
-  /* Live mic level on the calibration screen */
+  /* Live volume meter on the calibration screen, with target band */
   .cal-level {
     display: flex; align-items: center; gap: 9px; margin: 2px 0 4px;
   }
   .cal-level-cap { font-size: 10px; font-weight: 900; letter-spacing: .12em; opacity: .65; }
   .cal-level-track {
-    flex: 1; height: 12px; border-radius: 999px; overflow: hidden;
-    background: rgba(63,166,214,.18);
+    position: relative; flex: 1; height: 18px; border-radius: 999px;
+    background: linear-gradient(to right, #3d7bd9, #35c4a0 40%, #2fbf71 55%, #ffd94d 75%, #ff8a5c);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.55);
   }
-  #cal-level-fill { height: 100%; width: 0%; border-radius: 999px; background: #ffd94d; }
-  #cal-level-fill.hot { background: #2fbf71; }
+  #cal-level-band {
+    position: absolute; top: -4px; bottom: -4px; left: 32%; width: 44%;
+    background: rgba(255,255,255,.18); border: 2.5px dashed #0f766e;
+    border-radius: 8px; z-index: 3;
+  }
+  #cal-level-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+    border-radius: 999px; background: rgba(255,255,255,.5);
+    box-shadow: inset -3px 0 0 rgba(255,255,255,.95); z-index: 2;
+  }
+  #cal-level-fill.hot { background: rgba(47,191,113,.55); }
   .splash-name { margin-bottom: 14px; }
   .splash-name label {
     display: block; font-size: 12px; font-weight: 900; letter-spacing: .07em;
@@ -503,28 +494,33 @@
     font-weight: 900; line-height: 1.05; outline: none;
   }
   .panel p.step-lede { font-size: 18px; font-weight: 650; line-height: 1.45; margin-bottom: 18px; }
-  .pitch-scale { margin: 4px 2px 20px; }
-  .pitch-scale-bar {
+  .volume-scale { margin: 4px 2px 20px; }
+  .volume-scale-bar {
     height: 18px; border-radius: 999px; position: relative;
-    background: linear-gradient(to right, #3d7bd9, #35c4a0 42%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
+    background: linear-gradient(to right, #3d7bd9, #35c4a0 39%, #2fbf71 50%, #ffd94d 68%, #ff8a5c);
     box-shadow: inset 0 0 0 2px rgba(255,255,255,.65);
   }
-  .pitch-scale-bar::after {
-    content: "♪"; position: absolute; left: 50%; top: 50%;
-    transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%;
-    background: #fff; border: 3px solid #173042; color: #173042;
-    display: grid; place-items: center; font-size: 16px; font-weight: 900;
+  .volume-scale-bar::before {
+    content: ""; position: absolute; left: 39.4%; width: 21.2%; top: -4px; bottom: -4px;
+    background: rgba(255,255,255,.30); border: 2.5px dashed rgba(255,255,255,.95);
+    border-radius: 7px;
+  }
+  .volume-scale-bar::after {
+    content: "🔉"; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%;
+    background: #fff; border: 3px solid #173042;
+    display: grid; place-items: center; font-size: 16px;
     box-shadow: 0 3px 10px rgba(23,48,66,.35);
   }
-  .pitch-scale-labels {
-    display: flex; justify-content: space-between; margin-top: 9px;
+  .volume-scale-labels {
+    display: flex; justify-content: space-between; margin-top: 11px;
     font-size: 13px; font-weight: 900;
   }
-  .pitch-scale-labels .hover-label { color: #0d9488; }
-  @media (prefers-color-scheme: dark) { .pitch-scale-labels .hover-label { color: #2dd4bf; } }
+  .volume-scale-labels .hover-label { color: #0d9488; }
+  @media (prefers-color-scheme: dark) { .volume-scale-labels .hover-label { color: #2dd4bf; } }
   .wizard-step .cal-card { margin-bottom: 14px; }
   .wizard-step .btn-calibrate { min-height: 64px; font-size: 20px; border-radius: 18px; }
-  .cal-done-note { font-size: clamp(30px, 9vw, 38px); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cal-done-big { font-size: clamp(30px, 9vw, 38px); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .panel p.cal-done-why { font-size: 15.5px; font-weight: 650; margin: 6px auto 4px; }
   .wizard-step .cal-recal-link { font-size: 15px; min-height: 40px; }
   .step-nav { display: flex; gap: 10px; margin-top: auto; padding-top: 14px; }
@@ -588,7 +584,7 @@
     .step-icon { font-size: 38px; margin: 2px 0 4px; }
     .step-title { font-size: 30px; margin-bottom: 7px; }
     .panel p.step-lede { font-size: 16px; margin-bottom: 12px; }
-    .pitch-scale { margin-bottom: 14px; }
+    .volume-scale { margin-bottom: 14px; }
     .wizard-step .btn-calibrate { min-height: 54px; font-size: 18px; }
     .ranges.step-diff button { min-height: 50px; font-size: 17px; }
     .wizard-step .name-row input { min-height: 50px; font-size: 18px; }
@@ -700,37 +696,29 @@
   <div id="score" aria-live="polite">0</div>
   <div id="best-chip" class="chip">Best&nbsp;0</div>
   <div id="combo-chip" class="chip" aria-live="polite"></div>
-  <div id="tempo-chip" class="chip">
-    <span id="tempo-label">🎤 Comfy volume</span>
-    <span id="slow-meter" title="Slow-mo meter"><span id="slow-fill" style="display:block"></span></span>
-  </div>
   <div id="wind-chip" class="chip" aria-live="polite"></div>
   <button id="mic-btn" class="hud-btn" type="button" aria-label="Turn microphone on or off">
     <span id="mic-dot"></span><span id="mic-label">Mic off</span>
   </button>
   <button id="mute-btn" class="hud-btn" type="button" aria-label="Mute game sounds" aria-pressed="false">🔊</button>
-  <button id="recal-btn" class="hud-btn" type="button" hidden>🎵 Recalibrate</button>
+  <button id="recal-btn" class="hud-btn" type="button" hidden>🔊 Recalibrate</button>
   <button id="warm-end" class="hud-btn" type="button" hidden>⏹ End warm-up</button>
-  <div id="meter" aria-hidden="true">
-    <div id="mic-level">
-      <span class="cap">MIC</span>
-      <div id="level-track"><div id="level-fill"></div><div id="level-gate"></div></div>
-      <span class="cap">♪</span>
-    </div>
-    <span class="cap">CLIMB</span>
+  <div id="meter" aria-hidden="true" title="Volume meter — dashed band is your hover volume">
+    <span class="cap">LOUD</span>
     <div id="meter-track">
+      <div id="meter-fill"></div>
       <div id="meter-hover"></div>
       <div id="meter-target"></div>
-      <div id="meter-marker">♪</div>
+      <div id="meter-marker">🔉</div>
     </div>
-    <span class="cap">SINK</span>
+    <span class="cap">QUIET</span>
   </div>
-  <div id="pitch-readout">Listening…</div>
+  <div id="volume-readout">Listening…</div>
   <div id="hint" class="chip"></div>
 </div>
 
 <!-- Splash: stepped setup wizard (calibrate -> name/difficulty -> Play).
-     First run walks the steps; a returning calibrated player lands
+     First run walks the steps; a returning player with a hover volume lands
      straight on the Play page (step 3, no progress/back). -->
 <div class="overlay" id="start-overlay">
   <div class="overlay-stack">
@@ -744,7 +732,7 @@
         </div>
       </div>
       <div class="wizard-progress" id="wizard-progress" hidden>
-        <button type="button" class="wizard-dot" data-wizard-dot="1" aria-label="Go to step 1: calibrate your hover note"><span></span></button>
+        <button type="button" class="wizard-dot" data-wizard-dot="1" aria-label="Go to step 1: set your hover volume"><span></span></button>
         <button type="button" class="wizard-dot" data-wizard-dot="2" aria-label="Go to step 2: name and difficulty"><span></span></button>
         <button type="button" class="wizard-dot" data-wizard-dot="3" aria-label="Go to step 3: play"><span></span></button>
         <span class="wizard-step-label" id="wizard-step-label">Step 1 of 3</span>
@@ -752,20 +740,20 @@
 
       <!-- Step 1: calibrate ONLY -->
       <section class="wizard-step" id="wizard-step-1" aria-labelledby="step1-title">
-        <div class="step-icon" aria-hidden="true">🎵</div>
-        <h1 class="step-title" id="step1-title" tabindex="-1">Set your hover note</h1>
-        <p class="step-lede">Hum a comfy note for <b>2 seconds</b> — not high, not low, just easy. That pitch keeps the bird level.</p>
-        <div class="pitch-scale" aria-hidden="true">
-          <div class="pitch-scale-bar"></div>
-          <div class="pitch-scale-labels"><span>⬇ lower sinks</span><span class="hover-label">♪ hover</span><span>higher climbs ⬆</span></div>
+        <div class="step-icon" aria-hidden="true">🔊</div>
+        <h1 class="step-title" id="step1-title" tabindex="-1">Set your hover volume</h1>
+        <p class="step-lede">Make a comfy, steady sound for <b>2 seconds</b> — any sound at all. That volume keeps the bird level.</p>
+        <div class="volume-scale" aria-hidden="true">
+          <div class="volume-scale-bar"></div>
+          <div class="volume-scale-labels"><span>🔈 quieter sinks</span><span class="hover-label">hover volume</span><span>louder climbs 🔊</span></div>
         </div>
         <div class="cal-card" id="cal-card">
           <div id="cal-card-uncal">
-            <button type="button" class="btn btn-calibrate" id="splash-calibrate">🎵 Calibrate my hover note</button>
+            <button type="button" class="btn btn-calibrate" id="splash-calibrate">🔊 Set my hover volume</button>
           </div>
           <div id="cal-card-done" hidden>
-            <div class="cal-done-note">🎵 <span id="centre-label"></span> ✓</div>
-            <p class="cal-done-why">That’s your hover note — hum it to stay level.</p>
+            <div class="cal-done-big">🔊 <span id="hover-label"></span> ✓</div>
+            <p class="cal-done-why">That volume keeps the bird level — louder climbs, quieter sinks.</p>
             <button type="button" class="cal-recal-link" id="splash-recal">Recalibrate</button>
           </div>
         </div>
@@ -779,7 +767,7 @@
         <div class="step-nav">
           <button type="button" class="btn btn-primary btn-next" id="wizard-continue" disabled>Continue →</button>
         </div>
-        <p class="step-hint" id="cal-continue-hint">Calibrate first — then Continue unlocks. Your voice stays on this device.</p>
+        <p class="step-hint" id="cal-continue-hint">Set your hover volume first — then Continue unlocks. Your voice stays on this device.</p>
       </section>
 
       <!-- Step 2: name + difficulty ONLY -->
@@ -810,10 +798,10 @@
       <!-- Step 3 / returning landing: Play -->
       <section class="wizard-step" id="wizard-step-3" aria-labelledby="start-title" hidden>
         <h1 id="start-title" tabindex="-1"><svg class="humberd-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/><ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/><ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/><path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/><path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/><path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/><path d="M47 26 L63 21 L48 31 Z" fill="#173042"/><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></svg><span class="humberd-word">HumBird</span> Arena</h1>
-        <p class="splash-line">Hum higher to climb, lower to sink.</p>
+        <p class="splash-line">Make a sound — louder to climb, quieter to sink.</p>
         <div class="summary" aria-label="Your setup">
-          <button type="button" class="summary-row" id="summary-recal" aria-label="Recalibrate your hover note">
-            <span>🎵 Hover note</span><span class="summary-value" id="summary-hover">Not set yet</span><span class="summary-action">Recalibrate</span>
+          <button type="button" class="summary-row" id="summary-recal" aria-label="Recalibrate your hover volume">
+            <span>🔊 Hover volume</span><span class="summary-value" id="summary-hover">Not set yet</span><span class="summary-action">Recalibrate</span>
           </button>
           <button type="button" class="summary-row" id="summary-name-btn" aria-label="Change your leaderboard name">
             <span>👤 Name</span><span class="summary-value" id="summary-name">Player 1</span><span class="summary-action">Change ›</span>
@@ -824,8 +812,8 @@
         </div>
         <div class="mic-error-slot" data-error-slot="3"></div>
         <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>🎤 Play</button>
-        <p class="play-hint" id="play-note">Calibrate your hover note first — then Play unlocks.</p>
-        <p class="play-tiny">Louder hum = boost · softer = slow-mo · quiet drifts down. Scores post to the family leaderboard.</p>
+        <p class="play-hint" id="play-note">Set your hover volume first — then Play unlocks.</p>
+        <p class="play-tiny">Hover volume stays level · quiet drifts down gently. Scores post to the family leaderboard.</p>
         <div class="teaser-row">
           <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Be the first score! ›</button>
           <button type="button" class="share-btn" id="share-game" aria-label="Share this game">↗ Share</button>
@@ -870,9 +858,9 @@
         <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
         <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
       </div>
-      <p class="centre-line" id="centre-line" hidden></p>
+      <p class="hover-line" id="hover-line" hidden></p>
       <p class="profile-best" id="profile-best">🏅 Player 1’s best score: <b>0</b></p>
-      <button class="btn btn-ghost" id="start-recal" type="button">🎵 Recalibrate my hover note</button>
+      <button class="btn btn-ghost" id="start-recal" type="button">🔊 Recalibrate my hover volume</button>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
     </div>
   </div>
@@ -906,12 +894,12 @@
         <button type="button" class="mute-toggle" aria-pressed="false">🔊 Sound on</button>
       </div>
       <button class="btn btn-ghost" id="settings-warmup" type="button">🌊 Warm-up mode</button>
-      <p class="sheet-note">No pipes — just follow the wavy line with your pitch for 45 seconds.</p>
+      <p class="sheet-note">No pipes — just follow the wavy line with your volume for 45 seconds.</p>
       <div class="range-label">HOW TO PLAY</div>
       <div class="how">
-        <div><span class="ic">🎵</span><span>Comfy note <b>hovers</b> · higher <b>climbs</b> · lower <b>sinks</b> · quiet drifts down</span></div>
-        <div><span class="ic">🚀</span><span>Hum <b>louder</b> to boost (+bonus) · <b>softer</b> for slow-mo</span></div>
-        <div><span class="ic">⭕</span><span>Fly through <b>golden rings</b>, skim pipes for “Close!”, sing the <b>note-gate</b> pitch</span></div>
+        <div><span class="ic">🔊</span><span>Make a sound — <b>louder</b> climbs · <b>quieter</b> sinks</span></div>
+        <div><span class="ic">🔉</span><span>Your <b>hover volume</b> stays level · quiet drifts down gently</span></div>
+        <div><span class="ic">⭕</span><span>Fly through <b>golden rings</b>, skim pipes for “Close!”, hit the <b>volume-gate</b> loudness</span></div>
       </div>
       <p class="fineprint">Profiles and calibration stay on this device. Scores (name + score only) post to the shared family leaderboard; offline, they queue here and sync later. Your microphone is processed on-device only — your voice is never recorded or sent.</p>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
@@ -958,9 +946,9 @@
         <button class="btn btn-ghost" id="over-warm" type="button">🌊 Warm-up</button>
         <button class="btn btn-ghost" id="over-menu" type="button">Menu</button>
       </div>
-      <button class="btn btn-ghost" id="again-recal" type="button" hidden>🎵 Recalibrate my hover note</button>
-      <p class="centre-line" id="over-centre" hidden></p>
-      <p class="fineprint" id="over-tip">Tip: hum your comfy note to hover — just a little higher or lower steers the bird.</p>
+      <button class="btn btn-ghost" id="again-recal" type="button" hidden>🔊 Recalibrate my hover volume</button>
+      <p class="hover-line" id="over-hover" hidden></p>
+      <p class="fineprint" id="over-tip">Tip: louder climbs, quieter sinks, hover volume stays level.</p>
     </div>
     <div class="panel board" aria-label="Shared family leaderboard">
       <h2>🏆 Leaderboard</h2>
@@ -1004,13 +992,14 @@
         <span class="wizard-dot"><span></span></span>
         <span class="wizard-step-label">Step 1 of 3</span>
       </div>
-      <h1 id="cal-title">🎵 Find your comfy note</h1>
-      <p>Hum a comfortable <b>“ahhh”</b> at your normal volume — not high, not low, just easy — and hold it steady. That sets your hover note <i>and</i> your comfy volume for boost / slow-mo.</p>
-      <div class="cal-note" id="cal-note">—</div>
-      <p id="cal-status">Hum a comfortable “ahhh”…</p>
+      <h1 id="cal-title">🔊 Set your hover volume</h1>
+      <p>Make a comfortable, steady sound — <b>any sound at all</b> — and hold that volume for <b>2 seconds</b>. Louder than it climbs, quieter sinks.</p>
+      <div class="cal-big" id="cal-big">🎤</div>
+      <p id="cal-status">Wait a moment — listening to the room first…</p>
       <div class="cal-level" aria-hidden="true">
-        <span class="cal-level-cap">MIC</span>
-        <div class="cal-level-track"><div id="cal-level-fill"></div></div>
+        <span class="cal-level-cap">QUIET</span>
+        <div class="cal-level-track"><div id="cal-level-band"></div><div id="cal-level-fill"></div></div>
+        <span class="cal-level-cap">LOUD</span>
       </div>
       <div class="cal-bar-wrap"><div id="cal-bar"></div></div>
       <div class="range-label">MIC SENSITIVITY</div>
@@ -1018,7 +1007,7 @@
         <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
         <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
       </div>
-      <button class="btn btn-ghost" id="cal-skip" type="button">Skip — use a default note</button>
+      <button class="btn btn-ghost" id="cal-skip" type="button">Skip — use a default volume</button>
       <button class="btn btn-ghost" id="cal-cancel" type="button" hidden>Cancel</button>
       <p class="fineprint">Your voice is processed on this device only — nothing is recorded or sent anywhere.</p>
     </div>
@@ -1035,7 +1024,7 @@
    first, posted immediately, and retried (load / online / board open /
    backoff) until the sheet confirms — so offline scores sync later.
    Profiles, calibration and settings stay on this device. The
-   microphone is processed on-device only (pitch/loudness); your voice
+   microphone is processed on-device only (loudness only); your voice
    is never recorded or sent — only name + score post to the board.
    ===================================================================== */
 'use strict';
@@ -1069,21 +1058,21 @@ function nameProblem(raw) {
 }
 
 /* The score must be exactly what the game's scoring rules produce:
-   1 per pipe + 1 per near-miss + 1 per boosted pipe + ring/gate bonuses
+   1 per pipe + 1 per near-miss + ring/gate bonuses
    (rings pay 2xcombo up to 10, gates 3xcombo up to 15). Same sanity
    checks the shared board used, now applied locally. */
 function runProblem(a) {
   var bad = "That score doesn't add up, so it wasn't posted.";
   if (a.score < 1 || a.score > 5000) return bad;
   if (a.pipes > 500) return bad;
-  if (a.nearMisses > a.pipes || a.boostPipes > a.pipes) return bad;
+  if (a.nearMisses > a.pipes) return bad;
   if (a.rings > a.pipes + 1) return bad;
   if (a.gatesSeen > a.pipes + 1 || a.gatesHit > a.gatesSeen) return bad;
   if (a.maxCombo > a.pipes) return bad;
   var bonusMin = 2 * a.rings + 3 * a.gatesHit;
   var bonusMax = 10 * a.rings + 15 * a.gatesHit;
   if (a.bonusPoints < bonusMin || a.bonusPoints > bonusMax) return bad;
-  if (a.score !== a.pipes + a.nearMisses + a.boostPipes + a.bonusPoints) return bad;
+  if (a.score !== a.pipes + a.nearMisses + a.bonusPoints) return bad;
   var np = nameProblem(a.name);
   if (np) return np;
   if (!String(a.name || '').trim()) return 'Enter a name for the leaderboard.';
@@ -1156,7 +1145,7 @@ function submitLocalRun(run) {
     difficulty: run.difficulty,
     score: run.score, pipes: run.pipes, rings: run.rings,
     nearMisses: run.nearMisses, gatesHit: run.gatesHit, gatesSeen: run.gatesSeen,
-    maxCombo: run.maxCombo, boostPipes: run.boostPipes, bonusPoints: run.bonusPoints,
+    maxCombo: run.maxCombo, bonusPoints: run.bonusPoints,
     localDate: localDateString(),
     createdAt: Date.now()
   };
@@ -1410,7 +1399,7 @@ var showSplashName = true;
 var profileDiff = 'easy';
 var bestScore = 0;
 var calibrated = false;
-var centreLabel = null;
+var hoverLabel = null;
 var boardDiff = 'easy';
 var boardPeriod = 'allTime';
 var highlightId = null;
@@ -1419,8 +1408,8 @@ var submittedRuns = {};
 var gameHandle = null;
 var pulseTimer = null;
 /* Stepped setup: first run (or Redo setup / How to play) walks
-   calibrate -> name/difficulty -> Play, one thing per page. A returning
-   calibrated player lands on the Play page with no forced wizard. */
+   hover volume -> name/difficulty -> Play, one thing per page. A
+   returning player with a hover volume lands on the Play page. */
 var wizardMode = false;
 var wizardStep = 3;
 var wizardInitialised = false;
@@ -1441,15 +1430,14 @@ function renderCalCard() {
   $('cal-card').classList.toggle('done', calibrated);
   $('cal-card-uncal').hidden = calibrated;
   $('cal-card-done').hidden = !calibrated;
-  if (calibrated) $('centre-label').textContent = centreLabel || '';
-  $('summary-hover').textContent = calibrated
-    ? (centreLabel || '') + ' ✓' : 'Not set yet';
+  if (calibrated) $('hover-label').textContent = hoverLabel || 'Set';
+  $('summary-hover').textContent = calibrated ? 'Set ✓' : 'Not set yet';
   $('wizard-continue').disabled = !calibrated;
   $('cal-continue-hint').hidden = calibrated;
   var note = $('play-note');
   note.hidden = calibrated;
   if (!calibrated) {
-    note.textContent = 'Calibrate your hover note first — then Play unlocks.';
+    note.textContent = 'Set your hover volume first — then Play unlocks.';
   }
   renderWizard();
 }
@@ -1830,7 +1818,7 @@ $('settings-how').addEventListener('click', function () { enterWizard(1); });
    in the app's sandboxed frame). */
 var SHARE_DATA = {
   title: 'HumBird Arena',
-  text: 'HumBird Arena — hum to fly! Beat my score 🐦',
+  text: 'HumBird Arena — make a sound to fly! Louder climbs, quieter sinks. Beat my score 🐦',
   url: 'https://jameshgj.github.io/JJHQ-games/humbird/'
 };
 var shareResetTimer = null;
@@ -1969,12 +1957,11 @@ function initGame(hooks) {
   function $(id) { return document.getElementById(id); }
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var scoreEl = $('score'), bestChip = $('best-chip'), comboChip = $('combo-chip');
-  var tempoChip = $('tempo-chip'), tempoLabel = $('tempo-label'), slowFill = $('slow-fill');
   var windChip = $('wind-chip');
   var micBtn = $('mic-btn'), micLabel = $('mic-label'), muteBtn = $('mute-btn');
   var meter = $('meter'), meterMarker = $('meter-marker'), meterTarget = $('meter-target');
-  var levelFill = $('level-fill'), levelGate = $('level-gate');
-  var readout = $('pitch-readout'), hint = $('hint');
+  var meterFill = $('meter-fill'), meterHover = $('meter-hover');
+  var readout = $('volume-readout'), hint = $('hint');
   var startOverlay = $('start-overlay'), overOverlay = $('over-overlay');
   var warmOverlay = $('warm-overlay'), calOverlay = $('cal-overlay');
   var startMicBtn = $('start-mic'), againBtn = $('again'), againMicBtn = $('again-mic');
@@ -1984,10 +1971,10 @@ function initGame(hooks) {
   var finalScore = $('final-score'), finalBest = $('final-best'), overTip = $('over-tip');
   var overStats = $('over-stats'), warmStats = $('warm-stats');
   var recalBtn = $('recal-btn'), warmEndBtn = $('warm-end');
-  var centreLine = $('centre-line'), overCentre = $('over-centre');
+  var hoverLine = $('hover-line'), overHover = $('over-hover');
   var startRecalBtn = $('start-recal'), againRecalBtn = $('again-recal');
-  var calNote = $('cal-note'), calStatus = $('cal-status'), calBar = $('cal-bar');
-  var calLevelFill = $('cal-level-fill');
+  var calBig = $('cal-big'), calStatus = $('cal-status'), calBar = $('cal-bar');
+  var calLevelFill = $('cal-level-fill'), calLevelBand = $('cal-level-band');
   var calSkipBtn = $('cal-skip'), calCancelBtn = $('cal-cancel');
 
   var darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -2128,18 +2115,14 @@ function initGame(hooks) {
   /* run stats + effects */
   var pipesCleared = 0, spawnCount = 0, ringsGot = 0, nearMisses = 0;
   var gatesHit = 0, gatesSeen = 0, combo = 0, maxCombo = 0, lastGateSpawn = -10;
-  var boostPipes = 0, bonusPoints = 0, currentRunId = null;
-  var humTime = 0, longestHum = 0, silenceTime = 0, highFreq = 0, lowFreq = 0;
+  var bonusPoints = 0, currentRunId = null;
+  var soundTime = 0, longestSound = 0, silenceTime = 0, loudestRatio = 0;
   var floaters = [], particles = [], trail = [], trailTimer = 0;
   var dayT = 0;                       // 0 day → 0.5 sunset → 1 night
   var wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
   var distraction = null, nextDistractionAt = Infinity;
   var warmTime = 0, warmScroll = 0, warmIn = 0, warmTotal = 0;
   var WARM_LEN = 45;
-
-  /* tempo (volume control) */
-  var tempoState = 'normal';          // normal | boost | slow
-  var tempoFactor = 1, slowMeter = 1, slowLocked = false, volumeRatio = 1;
 
   var W = 0, H = 0, groundH = 64;
   function resize() {
@@ -2158,20 +2141,22 @@ function initGame(hooks) {
   }
   function pipeSpeed() {
     var d = diff();
-    return Math.min(d.cap, d.speed + pipesCleared * d.per) * tempoFactor;
+    return Math.min(d.cap, d.speed + pipesCleared * d.per);
   }
   function comboMult() { return combo > 0 ? Math.min(combo, 5) : 1; }
 
-  /* ---------------- microphone + pitch ---------------- */
+  /* ---------------- microphone + loudness ----------------
+     Loudness only: altitude comes from mic volume (RMS) vs the
+     player's hover volume. Any sound works. */
   var micOn = false, micBusy = false;
   var audioCtx = null, analyser = null, micStream = null, timeBuf = null;
-  var centreFreq = 150, centreSet = false, comfyVolume = 0.025;
-  var currentSt = null, currentFreq = 0, currentRms = 0, smoothRms = 0;
-  var calReturn = 'play', calSamples = [], calVolSamples = [], calVoiced = 0;
-  var calStarted = 0, calPhase = 'listen', calDoneAt = 0;
-  var smoothLogF = null, lastVoicedAt = 0, freqHistory = [];
+  var hoverVolume = 0.025, hoverSet = false;
+  var currentCtrl = null, currentRatio = 0, currentRms = 0, smoothRms = 0;
+  var calReturn = 'play', calSamples = [], calProgress = 0;
+  var calStarted = 0, calPhase = 'baseline', calDoneAt = 0, calBaselineUntil = 0;
+  var lastSoundAt = 0, lastTargetFrac = 0, readoutShown = '';
   var sensitivity = store.sensitivity === 'normal' ? 'normal' : 'high';
-  var noiseFloor = 0.0025, levelShown = 0;
+  var noiseFloor = 0.0025;
   var muted = !!store.muted;
 
   /* Mic-failure help lives in the splash calibration card: one plain
@@ -2253,7 +2238,6 @@ function initGame(hooks) {
     warmEndBtn.hidden = state !== 'warmup';
     meter.classList.toggle('show', micOn && flying);
     readout.classList.toggle('show', micOn && flying);
-    tempoChip.classList.toggle('show', micOn && state === 'playing');
     if (state !== 'playing') { comboChip.classList.remove('show'); windChip.classList.remove('show'); }
     updateMuteUI();
     updateStartButton();
@@ -2274,24 +2258,24 @@ function initGame(hooks) {
     }
   }
   function updateStartButton() {
-    /* Play unlocks once the current profile has a hover note; until then
-       the splash calibration card is the way in. */
-    startMicBtn.disabled = micBusy || !centreSet;
+    /* Play unlocks once the current profile has a hover volume; until
+       then the splash calibration card is the way in. */
+    startMicBtn.disabled = micBusy || !hoverSet;
     if (!micBusy) startMicBtn.textContent = '🎤 Play';
   }
-  function updateCentreLines() {
-    var text = centreSet
-      ? '🎵 ' + displayName() + '’s hover note: ' + noteName(centreFreq) + ' (' + Math.round(centreFreq) + ' Hz)'
-      : '🎵 ' + displayName() + ' hasn’t calibrated yet — a two-second hum sets the hover note.';
-    centreLine.textContent = text; centreLine.hidden = false;
-    overCentre.textContent = centreSet ? text : ''; overCentre.hidden = !centreSet;
+  function updateHoverLines() {
+    var text = hoverSet
+      ? '🔊 ' + displayName() + '’s hover volume is set — that volume keeps the bird level.'
+      : '🔊 ' + displayName() + ' hasn’t set a hover volume yet — a two-second steady sound sets it.';
+    hoverLine.textContent = text; hoverLine.hidden = false;
+    overHover.textContent = hoverSet ? text : ''; overHover.hidden = !hoverSet;
     startRecalBtn.hidden = false;
-    startRecalBtn.textContent = centreSet
-      ? '🎵 Recalibrate my hover note'
-      : '🎵 Calibrate my hover note';
+    startRecalBtn.textContent = hoverSet
+      ? '🔊 Recalibrate my hover volume'
+      : '🔊 Set my hover volume';
     hooks.onCalibration({
-      calibrated: centreSet,
-      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+      calibrated: hoverSet,
+      hoverLabel: hoverSet ? 'Set' : null
     });
     updateStartButton();
   }
@@ -2299,8 +2283,9 @@ function initGame(hooks) {
   /* ---------------- profiles ---------------- */
   function saveProfile() {
     var p = store.profiles[store.active];
-    p.centre = centreSet ? centreFreq : null;
-    p.volume = centreSet ? comfyVolume : null;
+    /* Only the hover volume is written; a legacy stored field from the
+       old control scheme is left exactly as found, never wiped. */
+    p.volume = hoverSet ? hoverVolume : null;
     p.difficulty = difficulty;
     p.best = best;
     store.muted = muted; store.sensitivity = sensitivity;
@@ -2309,13 +2294,15 @@ function initGame(hooks) {
   function loadProfile(name) {
     store.active = name;
     var p = store.profiles[name];
-    centreSet = typeof p.centre === 'number' && p.centre > 0;
-    centreFreq = centreSet ? p.centre : 150;
-    comfyVolume = (typeof p.volume === 'number' && p.volume > 0) ? p.volume : 0.025;
+    /* Migration: a stored comfortable volume from before becomes the
+       hover volume, so returning players skip recalibration and land
+       straight on Play. No stored volume -> Step 1 once. */
+    hoverSet = typeof p.volume === 'number' && p.volume >= 0.0025 && p.volume <= 0.2;
+    hoverVolume = hoverSet ? clamp(p.volume, 0.003, 0.12) : 0.025;
     difficulty = DIFFS[p.difficulty] ? p.difficulty : 'easy';
     best = p.best || 0;
     bestChip.innerHTML = 'Best&nbsp;' + best;
-    smoothLogF = null; freqHistory = []; currentSt = null;
+    resetVolumeState();
     document.querySelectorAll('#profiles button').forEach(function (b) {
       b.setAttribute('aria-pressed', b.dataset.profile === name ? 'true' : 'false');
       var slot = store.profiles[b.dataset.profile];
@@ -2325,11 +2312,11 @@ function initGame(hooks) {
       b.setAttribute('aria-pressed', b.dataset.diff === difficulty ? 'true' : 'false');
     });
     persist();
-    updateCentreLines();
+    updateHoverLines();
     hooks.onProfile({
       slot: name, displayName: displayName(), difficulty: difficulty, best: best,
-      calibrated: centreSet,
-      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+      calibrated: hoverSet,
+      hoverLabel: hoverSet ? 'Set' : null
     });
   }
 
@@ -2346,12 +2333,15 @@ function initGame(hooks) {
     /* The wait shows on Play only when Play started this (calibrated);
        from the calibration card, disable its buttons instead — a denial
        then reports back into the card. */
-    if (centreSet) startMicBtn.textContent = '🎤 Waiting for permission…';
+    if (hoverSet) startMicBtn.textContent = '🎤 Waiting for permission…';
     ['splash-calibrate', 'splash-recal', 'summary-recal'].forEach(function (id) {
       var b = $(id); if (b) b.disabled = true;
     });
+    /* Loudness is the control, so auto-gain stays OFF: it would squash
+       the louder/quieter difference the bird flies on. Calibration
+       absorbs each device's raw mic level instead. */
     return navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true }
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
     }).then(function (stream) {
       micStream = stream;
       var AC = window.AudioContext || window.webkitAudioContext;
@@ -2363,8 +2353,8 @@ function initGame(hooks) {
         source.connect(analyser);
         timeBuf = new Float32Array(analyser.fftSize);
         micOn = true; micBusy = false;
-        smoothLogF = null; freqHistory = []; lastVoicedAt = 0;
-        noiseFloor = 0.0025; levelShown = 0; currentRms = 0; smoothRms = 0;
+        resetVolumeState();
+        noiseFloor = 0.0025;
         stream.getAudioTracks().forEach(function (t) {
           t.addEventListener('ended', function () { disableMic(); });
         });
@@ -2388,7 +2378,7 @@ function initGame(hooks) {
   function disableMic() {
     if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
     micStream = null; analyser = null; micOn = false;
-    smoothLogF = null; currentFreq = 0; currentSt = null; freqHistory = []; currentRms = 0;
+    resetVolumeState();
     if (state === 'playing' || state === 'getready' || state === 'warmup' || state === 'calibrating') {
       var wasFlying = state !== 'calibrating';
       state = 'ready';
@@ -2398,95 +2388,118 @@ function initGame(hooks) {
       startOverlay.hidden = false;
       hint.classList.remove('show');
       setMicError('The microphone is off, and this game is flown by voice — enable the microphone to play.');
-      updateCentreLines();
+      updateHoverLines();
       if (wasFlying && hooks.onMenu) hooks.onMenu();
     }
     updateMicUI();
   }
 
-  function volumeGate() {
-    return sensitivity === 'high'
-      ? Math.max(0.0022, noiseFloor * 1.7)
-      : Math.max(0.0045, noiseFloor * 2.6);
-  }
-  function noteNoise(rms) {
-    var target = Math.min(rms, 0.01);
-    noiseFloor += (target - noiseFloor) * (target > noiseFloor ? 0.0025 : 0.02);
-  }
-  function levelPct(rms) { return Math.min(100, Math.sqrt(Math.max(rms, 0)) * 230); }
+  /* Loudness mapping. Ratio = smoothed RMS / hover volume.
+     Deadband 0.80-1.25x hover holds altitude; above climbs and below
+     sinks, proportional in log-ratio, capped at 0.38 screen-heights/s
+     (full climb at 2.2x hover, full sink at 0.42x). Silence falls
+     gently at 0.20 screen-heights/s. A 280ms dropout hold keeps the
+     last target through brief gaps between sounds. */
+  var VOL = {
+    deadLow: 0.80, deadHigh: 1.25,
+    fullClimb: 2.2, fullSink: 0.42,
+    maxFrac: 0.38, silenceFrac: 0.20,
+    holdMs: 280, smoothTau: 0.09
+  };
+  var GATE_BANDS = { loud: [1.5, 2.6], quiet: [0.42, 0.72] };
 
-  /* Autocorrelation pitch detection (classic ACF with parabolic interpolation). */
-  function detectPitch(buf, sampleRate) {
-    var SIZE = buf.length, rms = 0, i;
-    for (i = 0; i < SIZE; i++) rms += buf[i] * buf[i];
-    rms = Math.sqrt(rms / SIZE);
-    currentRms = rms;
-    if (rms < volumeGate()) {
-      if (rms < noiseFloor) noiseFloor += (rms - noiseFloor) * 0.03;
-      return -1;
+  function volumeTargetFrac(ratio) {
+    if (!(ratio > 0)) return VOL.silenceFrac;
+    if (ratio >= VOL.deadLow && ratio <= VOL.deadHigh) return 0;
+    if (ratio > VOL.deadHigh) {
+      var up = (Math.log(ratio) - Math.log(VOL.deadHigh)) /
+               (Math.log(VOL.fullClimb) - Math.log(VOL.deadHigh));
+      return -VOL.maxFrac * clamp(up, 0, 1);
     }
-    var r1 = 0, r2 = SIZE - 1, thres = 0.2;
-    for (i = 0; i < SIZE / 2; i++) if (Math.abs(buf[i]) < thres) { r1 = i; break; }
-    for (i = 1; i < SIZE / 2; i++) if (Math.abs(buf[SIZE - i]) < thres) { r2 = SIZE - i; break; }
-    var trimmed = buf.slice(r1, r2), n = trimmed.length;
-    if (n < 64) { noteNoise(rms); return -1; }
-    var correlations = new Float32Array(n), lag;
-    for (lag = 0; lag < n; lag++) {
-      var sum = 0;
-      for (i = 0; i < n - lag; i++) sum += trimmed[i] * trimmed[i + lag];
-      correlations[lag] = sum;
-    }
-    var d = 0;
-    while (d < n - 1 && correlations[d] > correlations[d + 1]) d++;
-    var maxVal = -1, maxPos = -1;
-    for (i = d; i < n; i++) {
-      if (correlations[i] > maxVal) { maxVal = correlations[i]; maxPos = i; }
-    }
-    if (maxPos <= 0) return -1;
-    if (correlations[0] <= 0 || maxVal / correlations[0] < 0.45) { noteNoise(rms); return -1; }
-    var T0 = maxPos;
-    var x1 = correlations[T0 - 1] || 0, x2 = correlations[T0], x3 = correlations[T0 + 1] || 0;
-    var a = (x1 + x3 - 2 * x2) / 2, b = (x3 - x1) / 2;
-    if (a) T0 = T0 - b / (2 * a);
-    var freq = sampleRate / T0;
-    if (freq < 55 || freq > 1100) { noteNoise(rms); return -1; }
-    return freq;
+    var down = (Math.log(VOL.deadLow) - Math.log(ratio)) /
+               (Math.log(VOL.deadLow) - Math.log(VOL.fullSink));
+    return VOL.maxFrac * clamp(down, 0, 1);
   }
-
-  var NOTE_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-  function noteName(freq) {
-    var midi = Math.round(69 + 12 * Math.log2(freq / 440));
-    return NOTE_NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+  /* Meter scale: log-ratio, 0.35x at the bottom, 2.85x at the top,
+     hover (1x) dead centre. */
+  function ratioPct(ratio) {
+    var lo = Math.log(0.35), hi = Math.log(2.85);
+    return clamp((Math.log(Math.max(ratio, 0.01)) - lo) / (hi - lo) * 100, 0, 100);
   }
-  function foldToCentre(freq, centre) {
-    var f = freq, guard = 0;
-    while (f > centre * 1.7 && guard++ < 3) f /= 2;
-    while (f < centre * 0.58 && guard++ < 6) f *= 2;
-    return f;
+  function gateParams(sens) {
+    return sens === 'high' ? { min: 0.0022, mult: 1.7 } : { min: 0.0045, mult: 2.6 };
   }
-
-  /* Semitones from the centre note, or null when silent. Also tracks volume. */
-  function pitchDeviation(now) {
-    if (!micOn || !analyser) return null;
+  /* Sound counts only above this gate. The cap at 0.62x hover means
+     the hover volume itself always counts, however noisy the room. */
+  function volumeGateFor(floor, sens, hover) {
+    var g = gateParams(sens);
+    return Math.min(Math.max(g.min, floor * g.mult), hover * 0.62);
+  }
+  /* Adaptive noise floor: learns from frames quiet relative to hover
+     (the caller checks), falls fast, rises slowly — faster when the
+     frame is far below hover (room noise), slower near sink volume
+     so a sustained quiet sound keeps counting. Capped at 0.4x hover
+     so room noise sits under the gate and can never climb. */
+  function updateNoiseFloor(floor, rms, hover, dt) {
+    var tau = rms < floor ? 0.7 : (rms < hover * 0.35 ? 1.2 : 10);
+    var next = floor + (rms - floor) * (1 - Math.exp(-dt / tau));
+    return clamp(next, 0.0004, Math.max(0.0012, hover * 0.4));
+  }
+  function soundModeAt(now, lastSound, isSound) {
+    if (isSound) return 'sound';
+    if (lastSound && now - lastSound < VOL.holdMs) return 'hold';
+    return 'silence';
+  }
+  function resetVolumeState() {
+    currentCtrl = null; currentRatio = 0; currentRms = 0; smoothRms = 0;
+    lastSoundAt = 0; lastTargetFrac = 0; readoutShown = '';
+  }
+  /* Read one RMS frame, smooth it (90ms time constant), and let quiet
+     frames teach the noise floor. floorGate is the level under
+     which frames count as quiet for learning; baseline forces
+     fast room learning. */
+  function readMicLevel(dt, floorGate, baseline) {
+    if (!analyser) { currentRms = 0; return 0; }
     analyser.getFloatTimeDomainData(timeBuf);
-    var freq = detectPitch(timeBuf, audioCtx.sampleRate);
-    smoothRms += (currentRms - smoothRms) * 0.22;
-    if (freq > 0) {
-      freq = foldToCentre(freq, centreFreq);
-      freqHistory.push(freq);
-      if (freqHistory.length > 3) freqHistory.shift();
-      var sorted = freqHistory.slice().sort(function (a, b) { return a - b; });
-      var logF = Math.log(sorted[Math.floor(sorted.length / 2)]);
-      if (smoothLogF === null) smoothLogF = logF;
-      else smoothLogF += (logF - smoothLogF) * 0.45;
-      currentFreq = Math.exp(smoothLogF);
-      lastVoicedAt = now;
+    var sum = 0;
+    for (var k = 0; k < timeBuf.length; k++) sum += timeBuf[k] * timeBuf[k];
+    var rms = Math.sqrt(sum / timeBuf.length);
+    currentRms = rms;
+    var alpha = 1 - Math.exp(-Math.max(dt, 0.001) / VOL.smoothTau);
+    smoothRms += (rms - smoothRms) * alpha;
+    if (baseline) {
+      noiseFloor += (Math.min(rms, 0.03) - noiseFloor) *
+        (1 - Math.exp(-Math.max(dt, 0.001) / 0.25));
+      noiseFloor = clamp(noiseFloor, 0.0004, 0.03);
+    } else if (rms < floorGate) {
+      noiseFloor = updateNoiseFloor(noiseFloor, rms, hoverVolume, dt);
     }
-    var voiced = now - lastVoicedAt < 280 && smoothLogF !== null;
-    if (!voiced) { currentFreq = 0; currentSt = null; freqHistory = []; return null; }
-    volumeRatio = comfyVolume > 0 ? smoothRms / comfyVolume : 1;
-    currentSt = 12 * Math.log2(currentFreq / centreFreq);
-    return clamp(currentSt, -6, 6);
+    return rms;
+  }
+  /* One control step: { mode: sound|hold|silence, ratio, vyFrac }
+     where vyFrac is vertical velocity in screen-heights/s
+     (negative = climb). */
+  function volumeControl(now, dt) {
+    var gate = volumeGateFor(noiseFloor, sensitivity, hoverVolume);
+    /* Frames under 0.55x hover teach the noise floor, so steady room
+       noise ends up under the gate (silence) instead of sinking. */
+    readMicLevel(dt, Math.max(gate * 1.15, hoverVolume * 0.55), false);
+    var ratio = hoverVolume > 0 ? smoothRms / hoverVolume : 0;
+    var isSound = smoothRms >= gate;
+    var mode = soundModeAt(now, lastSoundAt, isSound);
+    var vyFrac;
+    if (mode === 'sound') {
+      lastSoundAt = now;
+      vyFrac = volumeTargetFrac(ratio);
+      lastTargetFrac = vyFrac;
+    } else if (mode === 'hold') {
+      vyFrac = lastTargetFrac;
+    } else {
+      vyFrac = VOL.silenceFrac;
+    }
+    currentRatio = ratio;
+    currentCtrl = { mode: mode, ratio: ratio, vyFrac: vyFrac };
+    return currentCtrl;
   }
 
   function activeGate() {
@@ -2496,41 +2509,54 @@ function initGame(hooks) {
     }
     return null;
   }
-  function updatePitchUI(st) {
-    if (!micOn) return;
-    var pct = levelPct(currentRms);
-    levelShown += (pct - levelShown) * (pct > levelShown ? 0.55 : 0.18);
-    levelFill.style.height = levelShown.toFixed(1) + '%';
-    levelFill.classList.toggle('hot', st !== null);
-    levelGate.style.bottom = levelPct(volumeGate()).toFixed(1) + '%';
+  function updateVolumeUI(ctrl) {
+    if (!micOn || !ctrl) return;
+    var pct = ratioPct(ctrl.ratio);
+    meterFill.style.height = pct.toFixed(1) + '%';
+    meterMarker.style.bottom = pct.toFixed(1) + '%';
+    meterHover.style.bottom = ratioPct(VOL.deadLow).toFixed(1) + '%';
+    meterHover.style.height =
+      (ratioPct(VOL.deadHigh) - ratioPct(VOL.deadLow)).toFixed(1) + '%';
+    meterMarker.textContent = ctrl.mode !== 'sound' ? '🎤'
+      : ctrl.ratio > VOL.deadHigh ? '🔊'
+      : ctrl.ratio < VOL.deadLow ? '🔈' : '🔉';
+    meter.classList.toggle('silent', ctrl.mode === 'silence');
     var gatePipe = state === 'playing' ? activeGate() : null;
     if (gatePipe) {
-      var t = gatePipe.gate.target;
-      meterTarget.style.bottom = ((clamp(t, -5, 5) + 5) / 10 * 100 - 7.5) + '%';
-      meterTarget.textContent = (t > 0 ? '+' : '') + t;
+      var band = GATE_BANDS[gatePipe.gate.kind];
+      meterTarget.style.bottom = ratioPct(band[0]).toFixed(1) + '%';
+      meterTarget.style.height = (ratioPct(band[1]) - ratioPct(band[0])).toFixed(1) + '%';
+      meterTarget.textContent = gatePipe.gate.kind === 'loud' ? '🔊' : '🔉';
       meterTarget.classList.add('show');
     } else meterTarget.classList.remove('show');
-    if (st === null) {
-      meter.classList.add('silent');
-      readout.innerHTML = currentRms >= volumeGate()
-        ? '🎧 Hearing sound, but no clear note — hum a steady “ahhh”.'
-        : '🤫 Quiet — drifting down gently. Hum to hover!';
+    var html;
+    if (ctrl.mode === 'silence') {
+      html = '🤫 <b>Quiet</b> — drifting down gently.<br>' +
+        '<span style="opacity:.8;font-size:12.5px">Make a sound — louder climbs, quieter sinks</span>';
+    } else if (ctrl.mode === 'hold') {
+      html = '🎤 <b>Listening…</b>';
+    } else if (ctrl.ratio > VOL.deadHigh) {
+      html = '🔊 <b>Louder</b> — climbing ⬆';
+    } else if (ctrl.ratio < VOL.deadLow) {
+      html = '🔈 <b>Quieter</b> — sinking ⬇';
     } else {
-      meter.classList.remove('silent');
-      var clamped = clamp(st, -5, 5);
-      meterMarker.style.bottom = ((clamped + 5) / 10 * 100).toFixed(1) + '%';
-      var what = Math.abs(st) <= 0.5 ? 'hovering 🎵' : (st > 0 ? 'climbing ⬆' : 'sinking ⬇');
-      var gateNote = gatePipe
-        ? '<br><span style="color:#d8b4fe;font-weight:900">♪ Note gate ahead: sing ' +
-          (gatePipe.gate.target > 0 ? '+' : '') + gatePipe.gate.target + ' semitones</span>'
-        : '';
-      readout.innerHTML = '♪ <b>' + noteName(currentFreq) + '</b> · ' + Math.round(currentFreq) +
-        ' Hz — ' + what + '<br><span style="opacity:.75;font-size:12.5px">hover note ' +
-        noteName(centreFreq) + ' · dashed band = hover</span>' + gateNote;
+      html = '🔉 <b>Hover volume</b> — staying level';
     }
+    if (gatePipe) {
+      html += '<br><span style="color:#d8b4fe;font-weight:900">' +
+        (gatePipe.gate.kind === 'loud'
+          ? '🔊 Volume gate ahead: go LOUD'
+          : '🔉 Volume gate ahead: go quiet') + '</span>';
+    }
+    if (html !== readoutShown) { readoutShown = html; readout.innerHTML = html; }
+  }
+  /* Calibration meter scale: log RMS from 0.002 (left) to 0.16. */
+  function calLevelPct(rms) {
+    var lo = Math.log(0.002), hi = Math.log(0.16);
+    return clamp((Math.log(Math.max(rms, 0.0005)) - lo) / (hi - lo) * 100, 0, 100);
   }
 
-  /* ---------------- game sounds (short, quiet — won't fool the pitch detector) ---------------- */
+  /* ---------------- game sounds (musical pipes keep their tune) ---------------- */
   var tuneIndex = 0;
   var TUNE = [523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
               523.25, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33];
@@ -2549,55 +2575,63 @@ function initGame(hooks) {
       osc.start(t0); osc.stop(t0 + dur + 0.05);
     } catch (e) {}
   }
-  function playPipeNote(milestone) {
+  function playPipeTone(milestone) {
     var f = TUNE[tuneIndex % TUNE.length];
     tuneIndex++;
     playTone(f, 0.38, 'triangle', 0.075, 0);
     if (milestone) { playTone(f * 1.5, 0.5, 'sine', 0.06, 0.02); playTone(f * 2, 0.55, 'sine', 0.045, 0.06); }
   }
 
-  /* ---------------- calibration (pitch + comfy volume) ---------------- */
+  /* ---------------- calibration (hover volume) ---------------- */
   function medianOf(arr) {
     var sorted = arr.slice().sort(function (a, b) { return a - b; });
     return sorted[Math.floor(sorted.length / 2)];
   }
+  function calBandShow(loRms, hiRms) {
+    if (!calLevelBand) return;
+    var left = calLevelPct(loRms);
+    calLevelBand.style.left = left.toFixed(1) + '%';
+    calLevelBand.style.width = Math.max(4, calLevelPct(hiRms) - left).toFixed(1) + '%';
+  }
   function startCalibration(returnTo) {
     calReturn = returnTo;
-    calSamples = []; calVolSamples = []; calVoiced = 0; calPhase = 'listen';
+    calSamples = []; calProgress = 0; calPhase = 'baseline';
     calStarted = performance.now();
+    calBaselineUntil = calStarted + 700;
+    resetVolumeState();
     state = 'calibrating';
     startOverlay.hidden = true; overOverlay.hidden = true; warmOverlay.hidden = true;
     calOverlay.hidden = false;
-    var calProgress = $('cal-progress');
-    if (calProgress) {
-      calProgress.hidden = !(returnTo === 'ready' &&
+    var calProgressEl = $('cal-progress');
+    if (calProgressEl) {
+      calProgressEl.hidden = !(returnTo === 'ready' &&
         typeof wizardMode !== 'undefined' && wizardMode && wizardStep === 1);
     }
-    calNote.textContent = '—';
-    calStatus.textContent = 'Hum a comfortable “ahhh” at your normal volume…';
+    calBig.textContent = '🎤';
+    calStatus.textContent = 'Wait a moment — listening to the room first…';
     calBar.style.width = '0%';
     if (calLevelFill) calLevelFill.style.width = '0%';
-    calSkipBtn.textContent = centreSet ? 'Keep my current note' : 'Skip — use a default note';
+    calBandShow(0.008, 0.055);
+    calSkipBtn.textContent = hoverSet ? 'Keep my current volume' : 'Skip — use a default volume';
     calCancelBtn.hidden = (returnTo === 'play' || returnTo === 'warmup');
     hint.classList.remove('show');
     updateMicUI();
   }
   function finishCalibration(fromSkip) {
     if (!fromSkip && calSamples.length >= 10) {
-      centreFreq = medianOf(calSamples);
-      if (calVolSamples.length >= 10) comfyVolume = clamp(medianOf(calVolSamples), 0.004, 0.12);
-    } else if (!centreSet) { centreFreq = 150; comfyVolume = 0.025; }
-    centreSet = true;
+      hoverVolume = clamp(medianOf(calSamples), 0.003, 0.12);
+    } else if (!hoverSet) { hoverVolume = 0.025; }
+    hoverSet = true;
     saveProfile();
-    smoothLogF = null; freqHistory = []; currentSt = null; smoothRms = 0;
+    resetVolumeState();
     calOverlay.hidden = true;
-    updateCentreLines();
+    updateHoverLines();
     if (calReturn === 'play') { startGame(); return; }
     if (calReturn === 'warmup') { startWarmup(); return; }
     if (calReturn === 'resume') {
       state = 'playing';
       graceUntil = performance.now() + 1100;
-      hint.textContent = 'Hum your comfy note to hover 🎵';
+      hint.textContent = 'Make a sound at your hover volume to stay level 🔉';
       hint.classList.add('show');
       hintUntil = performance.now() + 3600;
     } else if (calReturn === 'over') {
@@ -2623,39 +2657,75 @@ function initGame(hooks) {
   }
   function updateCalibration(dt, now) {
     if (calPhase === 'done') {
-      if (now - calDoneAt > 850) finishCalibration(false);
+      if (now - calDoneAt > 950) finishCalibration(false);
       return;
     }
     if (!analyser) {
-      calStatus.textContent = 'The microphone turned off — skip to use a default note.';
+      calStatus.textContent = 'The microphone turned off — skip to use a default volume.';
       return;
     }
-    analyser.getFloatTimeDomainData(timeBuf);
-    var freq = detectPitch(timeBuf, audioCtx.sampleRate);
+    if (calPhase === 'baseline') {
+      /* Learn the room first so steady room noise is never mistaken
+         for the player's sound. */
+      readMicLevel(dt, 0, true);
+      if (calLevelFill) calLevelFill.style.width = calLevelPct(smoothRms).toFixed(0) + '%';
+      if (now >= calBaselineUntil) {
+        calPhase = 'listen';
+        calStarted = now;
+        resetVolumeState();
+        calStatus.textContent = 'Now make a comfy, steady sound — any sound at all…';
+      }
+      return;
+    }
+    var g = gateParams(sensitivity);
+    var calGate = Math.max(g.min, noiseFloor * g.mult);
+    var threshold = Math.max(calGate * 1.35, noiseFloor * 2.1, 0.003);
+    readMicLevel(dt, calGate * 1.15, false);
     if (calLevelFill) {
-      calLevelFill.style.width = levelPct(currentRms).toFixed(0) + '%';
-      calLevelFill.classList.toggle('hot', freq > 55 && freq < 750);
+      calLevelFill.style.width = calLevelPct(smoothRms).toFixed(0) + '%';
+      calLevelFill.classList.toggle('hot', smoothRms >= threshold);
     }
-    if (freq > 55 && freq < 750) {
-      if (calSamples.length > 12) freq = foldToCentre(freq, medianOf(calSamples));
-      calSamples.push(freq);
-      calVolSamples.push(currentRms);
-      calVoiced += dt;
-      calNote.textContent = noteName(freq) + ' · ' + Math.round(freq) + ' Hz';
-      calStatus.textContent = calVoiced < 0.5
-        ? 'That’s it — keep holding steady at comfy volume…'
+    if (calSamples.length >= 8) {
+      var med = medianOf(calSamples);
+      calBandShow(med * VOL.deadLow, med * VOL.deadHigh);
+    }
+    var steady = smoothRms >= threshold && smoothRms <= 0.16 &&
+      (calSamples.length < 8 ||
+       (smoothRms >= med * 0.6 && smoothRms <= med * 1.65));
+    if (steady) {
+      calSamples.push(smoothRms);
+      calProgress += dt;
+      calBig.textContent = '🔊';
+      calStatus.textContent = calProgress < 0.5
+        ? 'That’s it — keep that volume steady…'
         : 'Keep holding… nearly there';
-    } else if (now - calStarted > 3000 && calSamples.length < 12) {
-      calStatus.textContent = 'We can’t hear a hum yet — try a little louder, closer to the mic, with Mic sensitivity on High.';
+    } else {
+      calProgress = Math.max(0, calProgress - dt * 0.5);
+      if (smoothRms > 0.16) {
+        calBig.textContent = '🔊';
+        calStatus.textContent = 'That’s very loud — ease off a bit for your hover volume…';
+      } else if (smoothRms >= calGate && calSamples.length >= 8) {
+        calBig.textContent = '🔉';
+        calStatus.textContent = 'Keep it steady at one comfy volume…';
+      } else if (smoothRms >= calGate) {
+        calBig.textContent = '🔈';
+        calStatus.textContent = 'We can hear you — a little louder, closer to the mic…';
+      } else {
+        calBig.textContent = '🎤';
+        if (now - calStarted > 3000 && calSamples.length < 12) {
+          calStatus.textContent = 'We can’t hear a sound yet — try a little louder, closer to the mic, with Mic sensitivity on High.';
+        }
+      }
     }
-    calBar.style.width = Math.min(100, calVoiced / 1.8 * 100).toFixed(0) + '%';
-    var enough = calVoiced >= 1.8 && calSamples.length >= 25;
+    calBar.style.width = Math.min(100, calProgress / 1.8 * 100).toFixed(0) + '%';
+    var enough = calProgress >= 1.8 && calSamples.length >= 25;
     var timedOut = now - calStarted > 25000 && calSamples.length >= 15;
     if (enough || timedOut) {
       calPhase = 'done'; calDoneAt = now;
-      var c = medianOf(calSamples);
-      calNote.textContent = noteName(c) + ' · ' + Math.round(c) + ' Hz';
-      calStatus.textContent = 'Got it! That’s ' + store.active + '’s hover note 🎵';
+      var m = medianOf(calSamples);
+      calBandShow(m * VOL.deadLow, m * VOL.deadHigh);
+      calBig.textContent = '✓';
+      calStatus.textContent = 'Got it! Hover volume set for ' + displayName() + ' 🔊';
       calBar.style.width = '100%';
     }
   }
@@ -2664,15 +2734,14 @@ function initGame(hooks) {
   function resetRunStats() {
     score = 0; pipesCleared = 0; spawnCount = 0; ringsGot = 0; nearMisses = 0;
     gatesHit = 0; gatesSeen = 0; combo = 0; maxCombo = 0; lastGateSpawn = -10;
-    boostPipes = 0; bonusPoints = 0;
-    humTime = 0; longestHum = 0; silenceTime = 0; highFreq = 0; lowFreq = 0;
+    bonusPoints = 0;
+    soundTime = 0; longestSound = 0; silenceTime = 0; loudestRatio = 0;
     floaters = []; particles = []; trail = []; tuneIndex = 0;
-    tempoState = 'normal'; tempoFactor = 1; slowMeter = 1; slowLocked = false; volumeRatio = 1;
     wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
     distraction = null; nextDistractionAt = Infinity;
     dayT = darkQuery.matches ? 0.55 : 0;
     scoreEl.textContent = '0';
-    updateComboChip(); updateTempoChip();
+    updateComboChip();
   }
   function resetWorld() {
     pipes = []; elapsed = 0; pipeTimer = diff().firstDelay;
@@ -2693,7 +2762,7 @@ function initGame(hooks) {
     getReadyUntil = performance.now() + 1700;
     graceUntil = 0;
     hideOverlays();
-    hint.textContent = 'Get ready — hum your comfy note to hover 🎵';
+    hint.textContent = 'Get ready — make a sound at your hover volume 🔉';
     hint.classList.add('show');
     hintUntil = getReadyUntil + 2800;
     if (audioCtx) audioCtx.resume();
@@ -2706,7 +2775,7 @@ function initGame(hooks) {
     state = 'warmup';
     warmTime = 0; warmScroll = 0; warmIn = 0; warmTotal = 0;
     hideOverlays();
-    hint.textContent = '🌊 Follow the wavy line with your pitch — no pipes, no bonking';
+    hint.textContent = '🌊 Follow the wavy line with your volume — louder climbs, quieter sinks';
     hint.classList.add('show');
     hintUntil = performance.now() + 4200;
     scoreEl.textContent = '0%';
@@ -2721,12 +2790,12 @@ function initGame(hooks) {
     hideOverlays();
     startOverlay.hidden = false;
     hint.classList.remove('show');
-    updateCentreLines();
+    updateHoverLines();
     /* Refresh React's profile chip / best / splash name field after a run. */
     hooks.onProfile({
       slot: store.active, displayName: displayName(), difficulty: difficulty, best: best,
-      calibrated: centreSet,
-      centreLabel: centreSet ? noteName(centreFreq) + ' · ' + Math.round(centreFreq) + ' Hz' : null
+      calibrated: hoverSet,
+      hoverLabel: hoverSet ? 'Set' : null
     });
     if (hooks.onMenu) hooks.onMenu();
     updateMicUI();
@@ -2739,8 +2808,8 @@ function initGame(hooks) {
   function statCell(label, value) {
     return '<div>' + label + '<b>' + value + '</b></div>';
   }
-  function noteRangeText() {
-    return highFreq > 0 ? noteName(lowFreq) + ' – ' + noteName(highFreq) : '—';
+  function loudestText() {
+    return loudestRatio > 0 ? '×' + loudestRatio.toFixed(1) + ' hover' : '—';
   }
   function gameOver() {
     releaseWakeLock();
@@ -2757,25 +2826,25 @@ function initGame(hooks) {
       statCell('🐦 Pipes cleared', pipesCleared) +
       statCell('⭕ Rings', ringsGot) +
       statCell('😬 Close! near-misses', nearMisses) +
-      statCell('♪ Note gates', gatesHit + ' / ' + gatesSeen) +
+      statCell('🔊 Volume gates', gatesHit + ' / ' + gatesSeen) +
       statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
-      statCell('🎤 Longest hum', longestHum.toFixed(1) + 's') +
-      statCell('🎼 Notes sung', noteRangeText()) +
+      statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
+      statCell('🔊 Loudest moment', loudestText()) +
       statCell('🏆 Score', score);
     overTip.textContent = micOn
-      ? 'Tip: louder hum = boost bonus, softer = slow-mo. If hovering feels off, recalibrate.'
+      ? 'Tip: louder climbs, quieter sinks, hover volume stays level. If it feels off, recalibrate.'
       : 'This game is flown by voice, so a microphone is needed to play.';
     againBtn.hidden = !micOn;
     againMicBtn.hidden = micOn;
     againRecalBtn.hidden = !micOn;
-    updateCentreLines();
+    updateHoverLines();
     hint.classList.remove('show');
     updateMicUI();
     hooks.onGameOver({
       runId: currentRunId, name: displayName(), difficulty: difficulty,
       score: score, pipes: pipesCleared, rings: ringsGot,
       nearMisses: nearMisses, gatesHit: gatesHit, gatesSeen: gatesSeen,
-      maxCombo: maxCombo, boostPipes: boostPipes, bonusPoints: bonusPoints
+      maxCombo: maxCombo, bonusPoints: bonusPoints
     });
     setTimeout(function () { if (state === 'over') overOverlay.hidden = false; }, 450);
   }
@@ -2784,15 +2853,15 @@ function initGame(hooks) {
     state = 'warmdone';
     var pct = warmTotal > 0 ? Math.round(warmIn / warmTotal * 100) : 0;
     $('warm-score').textContent = pct + '%';
-    $('warm-verdict').textContent = pct >= 75 ? 'beautifully on the line 🎵'
+    $('warm-verdict').textContent = pct >= 75 ? 'beautifully on the line 🔊'
       : pct >= 50 ? 'on the wavy line — lovely control'
-      : pct >= 25 ? 'finding the line — keep humming'
+      : pct >= 25 ? 'finding the line — keep sounding'
       : 'the line wins this round — try again';
     warmStats.innerHTML =
       statCell('🌊 Time on the line', pct + '%') +
       statCell('⏱ Warm-up length', Math.round(warmTime) + 's') +
-      statCell('🎤 Longest hum', longestHum.toFixed(1) + 's') +
-      statCell('🎼 Notes sung', noteRangeText());
+      statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
+      statCell('🔊 Loudest moment', loudestText());
     hint.classList.remove('show');
     warmOverlay.hidden = false;
     playTone(523.25, 0.4, 'triangle', 0.07, 0);
@@ -2829,66 +2898,30 @@ function initGame(hooks) {
       comboChip.classList.add('show');
     } else comboChip.classList.remove('show');
   }
-  function updateTempoChip() {
-    tempoChip.classList.toggle('boost', tempoState === 'boost');
-    tempoChip.classList.toggle('slow', tempoState === 'slow');
-    tempoLabel.textContent = tempoState === 'boost' ? '🚀 BOOST'
-      : tempoState === 'slow' ? '🐌 Slow-mo'
-      : slowLocked ? '🎤 Comfy volume · slow-mo recharging'
-      : '🎤 Comfy volume';
-    slowFill.style.width = Math.round(slowMeter * 100) + '%';
-  }
-
-  /* Volume → tempo, with hysteresis so it never flickers. */
-  function updateTempo(dt, voiced) {
-    if (slowLocked && slowMeter > 0.3) slowLocked = false;
-    if (!voiced) tempoState = 'normal';
-    else if (tempoState === 'boost') { if (volumeRatio < 1.45) tempoState = 'normal'; }
-    else if (tempoState === 'slow') {
-      if (volumeRatio > 0.72 || slowMeter <= 0) tempoState = 'normal';
-    } else if (volumeRatio > 1.8) tempoState = 'boost';
-    else if (volumeRatio < 0.55 && !slowLocked && slowMeter > 0.02) tempoState = 'slow';
-
-    if (tempoState === 'slow') {
-      slowMeter -= dt / 6;                       // ~6 seconds of slow-mo
-      if (slowMeter <= 0) { slowMeter = 0; slowLocked = true; tempoState = 'normal'; }
-    } else {
-      slowMeter = Math.min(1, slowMeter + dt / 10);   // refills over ~10s
-    }
-    var target = tempoState === 'boost' ? 1.35 : tempoState === 'slow' ? 0.55 : 1;
-    tempoFactor += (target - tempoFactor) * Math.min(1, dt * 4);
-    updateTempoChip();
-  }
-
-  function trackVoiceStats(dt, st) {
-    if (st !== null) {
-      humTime += dt; silenceTime = 0;
-      if (humTime > longestHum) longestHum = humTime;
-      if (currentFreq > 0) {
-        if (highFreq === 0 || currentFreq > highFreq) highFreq = currentFreq;
-        if (lowFreq === 0 || currentFreq < lowFreq) lowFreq = currentFreq;
-      }
-    } else {
+  function trackVoiceStats(dt, ctrl) {
+    if (!ctrl) return;
+    if (ctrl.mode === 'sound') {
+      soundTime += dt; silenceTime = 0;
+      if (soundTime > longestSound) longestSound = soundTime;
+      if (ctrl.ratio > loudestRatio) loudestRatio = Math.min(ctrl.ratio, 9);
+    } else if (ctrl.mode === 'silence') {
       silenceTime += dt;
-      if (silenceTime > 0.35) humTime = 0;
+      if (silenceTime > 0.35) soundTime = 0;
     }
+    /* 'hold' (brief dropout) pauses both clocks. */
   }
-  function voiceTargetV(st) {
-    var mag = Math.abs(st);
-    return mag <= 0.5 ? 0 : -Math.sign(st) * Math.min(1, (mag - 0.5) / 2.5) * H * 0.38;
-  }
-  function flyBird(dt, now, st, gentle) {
-    if (st !== null) {
-      bird.vy += (voiceTargetV(st) - bird.vy) * Math.min(1, dt * 5);
-      graceUntil = 0;
+  function flyBird(dt, now, ctrl, gentle) {
+    if (ctrl && !(now < graceUntil && ctrl.mode !== 'sound')) {
+      bird.vy += (ctrl.vyFrac * H - bird.vy) * Math.min(1, dt * 5);
+      if (ctrl.mode === 'sound') graceUntil = 0;
     } else if (now < graceUntil) {
       bird.vy *= Math.pow(0.001, dt);
       bird.y += Math.sin(now / 300) * 14 * dt;
     } else {
-      bird.vy += (H * 0.22 - bird.vy) * Math.min(1, dt * 1.9);   // silence: gentle drift down
+      bird.vy += (H * VOL.silenceFrac - bird.vy) * Math.min(1, dt * 1.9);
     }
     bird.y += bird.vy * dt;
-    bird.wing += dt * (st !== null ? 26 : (bird.vy < 0 ? 30 : 9));
+    bird.wing += dt * (ctrl && ctrl.mode === 'sound' ? 26 : (bird.vy < 0 ? 30 : 9));
     var targetRot = clamp(bird.vy / 620, -0.45, 1.15);
     bird.rot += (targetRot - bird.rot) * Math.min(1, dt * 10);
     if (bird.y < bird.r + 2) { bird.y = bird.r + 2; bird.vy = Math.max(bird.vy, 0); }
@@ -2896,12 +2929,17 @@ function initGame(hooks) {
       bird.y = H - groundH - bird.r; bird.vy = Math.min(bird.vy, 0);
     }
   }
-  function updateTrail(dt, speed, voiced) {
+  /* Volume trail: colour, width and glyph follow loudness. */
+  function updateTrail(dt, speed, ctrl) {
     trailTimer -= dt;
     if ((state === 'playing' || state === 'warmup') && trailTimer <= 0) {
       trailTimer = 0.09;
-      trail.push({ x: bird.x - 16, y: bird.y + 4, life: 1, voiced: voiced,
-                   note: trail.length % 2 ? '♫' : '♪' });
+      var sounding = !!(ctrl && ctrl.mode === 'sound');
+      var ratio = ctrl ? ctrl.ratio : 0;
+      trail.push({ x: bird.x - 16, y: bird.y + 4, life: 1,
+                   sounding: sounding, ratio: ratio,
+                   glyph: ratio > VOL.deadHigh ? '🔊'
+                     : ratio < VOL.deadLow ? '🔈' : '🔉' });
       if (trail.length > 42) trail.shift();
     }
     for (var k = trail.length - 1; k >= 0; k--) {
@@ -2942,8 +2980,8 @@ function initGame(hooks) {
       p.ring = { offset: 0.28 + Math.random() * 0.44, got: false };
     }
     if (spawnCount >= 5 && spawnCount - lastGateSpawn >= 3 && Math.random() < 0.34) {
-      var mag = pipesCleared >= 12 && Math.random() < 0.4 ? 3 : 2;
-      p.gate = { target: (Math.random() < 0.5 ? -mag : mag), judged: false };
+      /* Volume gate: bonus only, for crossing at the asked loudness. */
+      p.gate = { kind: Math.random() < 0.5 ? 'quiet' : 'loud', judged: false };
       lastGateSpawn = spawnCount;
       p.ring = null;                       // one bonus target per gap
     }
@@ -3041,14 +3079,14 @@ function initGame(hooks) {
       return;
     }
     if (state === 'getready') {
-      var gst = micOn ? pitchDeviation(now) : null;
-      if (micOn) updatePitchUI(gst);
-      flyBird(dt, now, gst, true);
-      updateTrail(dt, speed, gst !== null);
+      var gctrl = micOn ? volumeControl(now, dt) : null;
+      if (micOn) updateVolumeUI(gctrl);
+      flyBird(dt, now, gctrl, true);
+      updateTrail(dt, speed, gctrl);
       if (now >= getReadyUntil) {
         state = 'playing';
         graceUntil = now + 700;
-        hint.textContent = 'Hum your comfy note to hover 🎵';
+        hint.textContent = 'Make a sound — louder climbs, quieter sinks 🔊';
         hint.classList.add('show');
         hintUntil = now + 3200;
         updateMicUI();
@@ -3059,11 +3097,11 @@ function initGame(hooks) {
       warmTime += dt;
       warmScroll += speed * dt;
       if (now > hintUntil) hint.classList.remove('show');
-      var wst = micOn ? pitchDeviation(now) : null;
-      if (micOn) updatePitchUI(wst);
-      trackVoiceStats(dt, wst);
-      flyBird(dt, now, wst, true);
-      updateTrail(dt, speed, wst !== null);
+      var wctrl = micOn ? volumeControl(now, dt) : null;
+      if (micOn) updateVolumeUI(wctrl);
+      trackVoiceStats(dt, wctrl);
+      flyBird(dt, now, wctrl, true);
+      updateTrail(dt, speed, wctrl);
       var targetY = warmTargetY(bird.x);
       warmTotal += dt;
       if (Math.abs(bird.y - targetY) <= 48) warmIn += dt;
@@ -3084,15 +3122,14 @@ function initGame(hooks) {
     /* playing */
     elapsed += dt;
     if (now > hintUntil) hint.classList.remove('show');
-    var st = micOn ? pitchDeviation(now) : null;
-    if (micOn) updatePitchUI(st);
-    trackVoiceStats(dt, st);
-    updateTempo(dt, st !== null);
+    var ctrl = micOn ? volumeControl(now, dt) : null;
+    if (micOn) updateVolumeUI(ctrl);
+    trackVoiceStats(dt, ctrl);
     speed = pipeSpeed();
-    flyBird(dt, now, st, false);
+    flyBird(dt, now, ctrl, false);
     updateWind(dt);
     updateDistraction(dt, speed);
-    updateTrail(dt, speed, st !== null);
+    updateTrail(dt, speed, ctrl);
     updateComboChip();
 
     if (bird.y >= H - groundH - bird.r) {
@@ -3103,48 +3140,51 @@ function initGame(hooks) {
 
     var d = diff();
     var spacing = clamp(W * d.spacingFrac, d.spacingMin, d.spacingMax);
-    pipeTimer -= dt * tempoFactor;
+    pipeTimer -= dt;
     if (pipeTimer <= 0) {
       spawnPipe();
-      pipeTimer = spacing / Math.max(1, pipeSpeed() / tempoFactor);
+      pipeTimer = spacing / Math.max(1, pipeSpeed());
     }
 
     var horizon = H - groundH;
     for (var k = pipes.length - 1; k >= 0; k--) {
       var p = pipes[k];
-      var prevCentre = p.x + p.w / 2;
+      var prevMid = p.x + p.w / 2;
       p.x -= speed * dt;
       if (p.moving) {
         p.gapY = clamp(p.baseGapY + Math.sin(elapsed * p.moving.speed + p.moving.phase) * p.moving.amp,
                        40, horizon - 40 - p.gap);
       }
-      var centreX = p.x + p.w / 2;
+      var midX = p.x + p.w / 2;
 
       /* golden ring */
       if (p.ring && !p.ring.got) {
         var ringY = p.gapY + p.gap * p.ring.offset;
-        var rdx = bird.x - centreX, rdy = bird.y - ringY;
+        var rdx = bird.x - midX, rdy = bird.y - ringY;
         if (rdx * rdx + rdy * rdy < 34 * 34) {
           p.ring.got = true; ringsGot++;
           var ringPts = 2 * comboMult(); bonusPoints += ringPts;
-          addScore(ringPts, centreX, ringY - 34, '⭕ +' + ringPts, '#ffd94d');
-          sparkle(centreX, ringY, '#ffd94d', 16);
+          addScore(ringPts, midX, ringY - 34, '⭕ +' + ringPts, '#ffd94d');
+          sparkle(midX, ringY, '#ffd94d', 16);
           playTone(1318.5, 0.3, 'sine', 0.06, 0);
           playTone(1760, 0.38, 'sine', 0.05, 0.07);
         }
       }
-      /* note gate: judged as the bird crosses the gate line */
-      if (p.gate && !p.gate.judged && prevCentre > bird.x && centreX <= bird.x) {
+      /* volume gate: judged as the bird crosses the gate line */
+      if (p.gate && !p.gate.judged && prevMid > bird.x && midX <= bird.x) {
         p.gate.judged = true; gatesSeen++;
-        if (st !== null && Math.abs(st - p.gate.target) <= 0.75) {
+        var band = GATE_BANDS[p.gate.kind];
+        if (ctrl && ctrl.mode === 'sound' &&
+            ctrl.ratio >= band[0] && ctrl.ratio <= band[1]) {
           gatesHit++;
           var gatePts = 3 * comboMult(); bonusPoints += gatePts;
-          addScore(gatePts, bird.x + 30, bird.y - 40, '♪ Gate +' + gatePts, '#d8b4fe');
+          addScore(gatePts, bird.x + 30, bird.y - 40,
+            (p.gate.kind === 'loud' ? '🔊' : '🔉') + ' Gate +' + gatePts, '#d8b4fe');
           sparkle(bird.x + 18, bird.y, '#c084fc', 18);
           playTone(659.25, 0.4, 'sine', 0.06, 0);
           playTone(987.77, 0.5, 'sine', 0.055, 0.08);
         } else {
-          floaters.push({ x: bird.x + 30, y: bird.y - 40, text: '♪ gate missed', color: 'rgba(255,255,255,.85)', life: 0.8 });
+          floaters.push({ x: bird.x + 30, y: bird.y - 40, text: 'gate missed', color: 'rgba(255,255,255,.85)', life: 0.8 });
         }
       }
       /* near-miss clearance while alongside the pipe */
@@ -3162,14 +3202,10 @@ function initGame(hooks) {
         if (pipesCleared === 2 && nextDistractionAt === Infinity) nextDistractionAt = elapsed + 7;
         var milestone = combo % 5 === 0;
         addScore(1, bird.x + 34, bird.y - 34, null);
-        playPipeNote(milestone);
+        playPipeTone(milestone);
         if (milestone) {
           floaters.push({ x: W / 2, y: H * 0.3, text: '🔥 ×' + comboMult() + ' combo!', color: '#ffd94d', life: 1.25 });
           sparkle(bird.x, bird.y, '#ffb703', 20);
-        }
-        if (tempoState === 'boost') {
-          boostPipes++;
-          addScore(1, bird.x + 34, bird.y + 44, '🚀 Boost +1', '#fdba74');
         }
         if (p.minClear > -12 && p.minClear < 26) {
           nearMisses++;
@@ -3271,28 +3307,28 @@ function initGame(hooks) {
     roundRect(x - lipOver, lipY, w + lipOver * 2, lipH, 5); ctx.stroke();
   }
   function drawRingAndGate(p, now) {
-    var centreX = p.x + p.w / 2;
+    var midX = p.x + p.w / 2;
     if (p.gate) {
-      var target = p.gate.target;
-      var col = target > 0 ? '#a855f7' : '#38bdf8';
+      var loud = p.gate.kind === 'loud';
+      var col = loud ? '#a855f7' : '#38bdf8';
       var gy = p.gapY + 8, gh = p.gap - 16;
       ctx.save();
       ctx.globalAlpha = p.gate.judged ? 0.25 : 0.85;
-      ctx.fillStyle = target > 0 ? 'rgba(168,85,247,.16)' : 'rgba(56,189,248,.16)';
-      roundRect(centreX - 19, gy, 38, gh, 14); ctx.fill();
+      ctx.fillStyle = loud ? 'rgba(168,85,247,.16)' : 'rgba(56,189,248,.16)';
+      roundRect(midX - 19, gy, 38, gh, 14); ctx.fill();
       ctx.strokeStyle = col; ctx.lineWidth = 3;
       ctx.setLineDash([8, 6]);
       ctx.lineDashOffset = -now / 40;
-      roundRect(centreX - 19, gy, 38, gh, 14); ctx.stroke();
+      roundRect(midX - 19, gy, 38, gh, 14); ctx.stroke();
       ctx.setLineDash([]);
       /* label pill */
-      var label = '♪ ' + (target > 0 ? '+' : '') + target;
+      var label = loud ? '🔊 LOUD' : '🔉 QUIET';
       ctx.font = '900 15px ui-rounded, system-ui, sans-serif';
       var tw = ctx.measureText(label).width + 18;
       ctx.fillStyle = col;
-      roundRect(centreX - tw / 2, gy + 6, tw, 26, 13); ctx.fill();
+      roundRect(midX - tw / 2, gy + 6, tw, 26, 13); ctx.fill();
       ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(label, centreX, gy + 20);
+      ctx.fillText(label, midX, gy + 20);
       ctx.restore();
     }
     if (p.ring && !p.ring.got) {
@@ -3300,17 +3336,17 @@ function initGame(hooks) {
       var pulse = reducedMotion ? 0 : Math.sin(now / 260) * 2.5;
       ctx.save();
       ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 7;
-      ctx.beginPath(); ctx.arc(centreX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(midX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = '#ffd94d'; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(centreX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(midX, ringY, 25 + pulse, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = 'rgba(255,217,77,.16)';
-      ctx.beginPath(); ctx.arc(centreX, ringY, 21 + pulse, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(midX, ringY, 21 + pulse, 0, Math.PI * 2); ctx.fill();
       if (!reducedMotion) {
         ctx.fillStyle = '#fff7cc';
         for (var s = 0; s < 3; s++) {
           var ang = now / 420 + s * 2.1;
           ctx.beginPath();
-          ctx.arc(centreX + Math.cos(ang) * (25 + pulse), ringY + Math.sin(ang) * (25 + pulse), 2.6, 0, Math.PI * 2);
+          ctx.arc(midX + Math.cos(ang) * (25 + pulse), ringY + Math.sin(ang) * (25 + pulse), 2.6, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -3352,12 +3388,12 @@ function initGame(hooks) {
       ctx.strokeStyle = 'rgba(23,48,66,.5)'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(36, 0); ctx.lineTo(58, 3); ctx.stroke();
       ctx.fillStyle = '#fff7cc';
-      roundRect(58, -9, 76, 24, 5); ctx.fill();
+      roundRect(58, -9, 104, 24, 5); ctx.fill();
       ctx.strokeStyle = 'rgba(146,90,0,.5)'; ctx.stroke();
       ctx.fillStyle = '#92400e';
       ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('HUM! ♪', 96, 4);
+      ctx.fillText('SOUND ON! 🔊', 110, 4);
     }
     ctx.restore();
   }
@@ -3381,18 +3417,19 @@ function initGame(hooks) {
     for (var k = 1; k < trail.length; k++) {
       var a = trail[k - 1], b = trail[k];
       ctx.globalAlpha = Math.max(0, b.life) * 0.4;
-      ctx.strokeStyle = b.voiced ? '#ffd94d' : '#bae6fd';
-      ctx.lineWidth = 2 + b.life * 5;
+      ctx.strokeStyle = !b.sounding ? '#bae6fd'
+        : b.ratio > VOL.deadHigh ? '#ff8a5c'
+        : b.ratio < VOL.deadLow ? '#38bdf8' : '#ffd94d';
+      ctx.lineWidth = 2 + b.life * (2 + Math.min(b.ratio, 2.2) * 2.5);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
-    ctx.font = '700 15px ui-rounded, system-ui, sans-serif';
+    ctx.font = '700 13px ui-rounded, system-ui, sans-serif';
     ctx.textAlign = 'center';
     for (var n = 0; n < trail.length; n += 4) {
       var t = trail[n];
-      if (!t.voiced) continue;
-      ctx.globalAlpha = Math.max(0, t.life) * 0.8;
-      ctx.fillStyle = dayT > 0.6 ? '#ffe45c' : '#0e7490';
-      ctx.fillText(t.note, t.x, t.y - 10 - (1 - t.life) * 16);
+      if (!t.sounding) continue;
+      ctx.globalAlpha = Math.max(0, t.life) * 0.85;
+      ctx.fillText(t.glyph, t.x, t.y - 10 - (1 - t.life) * 16);
     }
     ctx.restore();
   }
@@ -3432,8 +3469,11 @@ function initGame(hooks) {
       ctx.fillStyle = '#fff';
       ctx.beginPath(); ctx.arc(12.2, -6.4, 1.2, 0, Math.PI * 2); ctx.fill();
     }
-    var singing = micOn && currentFreq > 0 && (state === 'playing' || state === 'warmup');
-    var open = singing ? 3.6 + Math.sin(now / 70) * 1.1 : 0.8;
+    var sounding = micOn && currentCtrl && currentCtrl.mode === 'sound' &&
+      (state === 'playing' || state === 'warmup' || state === 'getready');
+    var open = sounding
+      ? 2.2 + clamp(currentCtrl.ratio, 0, 2.2) * 1.8 + Math.sin(now / 70) * 0.8
+      : 0.8;
     ctx.fillStyle = '#f97316';
     ctx.beginPath();
     ctx.moveTo(15, -2); ctx.lineTo(26, 0.5); ctx.lineTo(15, 2.4); ctx.closePath(); ctx.fill();
@@ -3527,7 +3567,7 @@ function initGame(hooks) {
       ctx.fillStyle = inBand ? '#2fbf71' : 'rgba(255,255,255,.85)';
       ctx.font = '900 16px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('♪', bird.x, ty + 6);
+      ctx.fillText('🔉', bird.x, ty + 6);
       ctx.restore();
     }
 
@@ -3570,25 +3610,6 @@ function initGame(hooks) {
       }
       ctx.restore();
     });
-
-    /* boost speed lines / slow-mo edge tint */
-    if (state === 'playing' && tempoState === 'boost' && !reducedMotion) {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      for (var li = 0; li < 9; li++) {
-        var ly = ((li * 173) % Math.max(1, horizon - 40)) + 24;
-        var lx = W - ((now * 0.9 + li * 211) % (W + 220)) + 110;
-        ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 64, ly); ctx.stroke();
-      }
-      ctx.restore();
-    }
-    if (state === 'playing' && tempoState === 'slow') {
-      var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.34, W / 2, H / 2, Math.max(W, H) * 0.72);
-      vg.addColorStop(0, 'rgba(37,99,235,0)');
-      vg.addColorStop(1, 'rgba(37,99,235,.38)');
-      ctx.fillStyle = vg;
-      ctx.fillRect(0, 0, W, H);
-    }
 
     /* floating score text */
     ctx.save();
@@ -3664,7 +3685,7 @@ function initGame(hooks) {
   function micThenStart(which) {
     enableMic({ kind: 'start', arg: which }).then(function (ok) {
       if (!ok) return;
-      if (!centreSet) startCalibration(which);
+      if (!hoverSet) startCalibration(which);
       else if (which === 'warmup') startWarmup();
       else startGame();
     });
@@ -3714,7 +3735,7 @@ function initGame(hooks) {
     enableMic(intent).then(function (ok) {
       if (!ok) return;
       if (intent.kind === 'calibrate') startCalibration(intent.arg || 'ready');
-      else if (!centreSet) startCalibration(intent.arg);
+      else if (!hoverSet) startCalibration(intent.arg);
       else if (intent.arg === 'warmup') startWarmup();
       else startGame();
     });
@@ -3750,7 +3771,7 @@ function initGame(hooks) {
   resetRunStats();
   resetWorld();
   updateMicUI();
-  updateCentreLines();
+  updateHoverLines();
   requestAnimationFrame(frame);
 
   return {
@@ -3767,7 +3788,7 @@ function initGame(hooks) {
         var slot = store.profiles[b.dataset.profile];
         b.textContent = (slot && slot.displayName) || b.dataset.profile;
       });
-      updateCentreLines();
+      updateHoverLines();
     }
   };
 }
@@ -3785,7 +3806,7 @@ gameHandle = initGame({
     boardDiff = info.difficulty;
     bestScore = info.best;
     calibrated = info.calibrated;
-    centreLabel = info.centreLabel;
+    hoverLabel = info.hoverLabel;
     renderProfileChip();
     renderCalCard();
     renderSplashName();
@@ -3801,13 +3822,13 @@ gameHandle = initGame({
   onMenu: function () { showLanding(); },
   onCalibration: function (info) {
     calibrated = info.calibrated;
-    centreLabel = info.centreLabel;
+    hoverLabel = info.hoverLabel;
     renderCalCard();
   },
   onCalibrated: function () {
     renderCalCard();
     if (wizardMode && wizardStep === 1) {
-      /* Success stays on step 1: note shown, Continue is the way on. */
+      /* Success stays on step 1: volume set, Continue is the way on. */
       renderWizard();
       $('wizard-continue').focus({ preventScroll: true });
       return;
