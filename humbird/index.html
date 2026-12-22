@@ -4,7 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#232a6e" />
+    <meta name="description" content="HumBird Arena — hum higher to climb, lower to sink. Fly the bird with your voice!" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="HumBird Arena" />
+    <meta property="og:description" content="Hum higher to climb, lower to sink — fly the bird with your voice!" />
+    <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/humbird/" />
+    <meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="HumBird Arena" />
+    <meta name="twitter:description" content="Hum higher to climb, lower to sink — fly the bird with your voice!" />
+    <meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+    <link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
+    <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
     <title>HumBird Arena</title>
     <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -454,10 +466,101 @@
     .teaser-row { margin-top: 8px; }
   }
 
+  /* ---------- In-app-browser escape banner ---------- */
+  #inapp-banner {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
+    background: #173042; color: #fff;
+    box-shadow: 0 6px 24px rgba(10,32,52,.4);
+    padding: calc(11px + env(safe-area-inset-top, 0px)) 14px 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    #inapp-banner { background: #0b1626; border-bottom: 1px solid rgba(255,255,255,.2); }
+  }
+  .inapp-inner { position: relative; max-width: 560px; margin: 0 auto; }
+  .inapp-title {
+    margin: 0 44px 9px 0; font-size: 16.5px; font-weight: 900; line-height: 1.25;
+  }
+  .inapp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .inapp-btn {
+    font: inherit; font-weight: 900; font-size: 15px; cursor: pointer;
+    min-height: 44px; padding: 10px 17px; border-radius: 999px;
+    border: 2px solid rgba(255,255,255,.55); background: transparent; color: #fff;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .inapp-primary { background: #ffb703; border-color: #ffb703; color: #3a2a00; }
+  .inapp-close {
+    position: absolute; top: -3px; right: 0; width: 40px; height: 40px;
+    font: inherit; font-weight: 900; font-size: 15px; cursor: pointer;
+    border: 0; border-radius: 50%; background: rgba(255,255,255,.15); color: #fff;
+    display: grid; place-items: center;
+  }
+  .inapp-hint { margin: 8px 0 0; font-size: 13.5px; font-weight: 650; line-height: 1.35; opacity: .9; }
+  .inapp-link {
+    margin: 8px 0 0; font-size: 13px; font-weight: 800; line-height: 1.4;
+    overflow-wrap: anywhere; user-select: all; -webkit-user-select: all;
+  }
+  /* While the banner is up, keep menus and the HUD clear of it. */
+  body.inapp-banner .overlay { padding-top: calc(14px + var(--inapp-h, 0px)); }
+  body.inapp-banner #score {
+    top: calc(max(10px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 6px);
+  }
+  body.inapp-banner #best-chip {
+    top: calc(max(14px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 6px);
+  }
+  body.inapp-banner #mic-btn, body.inapp-banner #mute-btn {
+    top: calc(max(12px, env(safe-area-inset-top)) + var(--inapp-h, 0px) + 6px);
+  }
+  body.inapp-banner #recal-btn {
+    top: calc(max(14px, env(safe-area-inset-top)) + 50px + var(--inapp-h, 0px) + 6px);
+  }
+
+  /* ---------- Service-worker update toast ---------- */
+  #update-toast {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 30;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; align-items: stretch; gap: 6px;
+    max-width: calc(100vw - 24px);
+  }
+  #update-refresh {
+    font: inherit; font-weight: 900; font-size: 15px; cursor: pointer;
+    min-height: 48px; padding: 11px 18px; border-radius: 999px; border: 0;
+    background: #232a6e; color: #fff; white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(10,32,52,.45);
+  }
+  #update-dismiss {
+    font: inherit; font-weight: 900; font-size: 14px; cursor: pointer;
+    width: 48px; min-height: 48px; border-radius: 50%; border: 0; flex: none;
+    background: rgba(23,48,66,.85); color: #fff;
+    box-shadow: 0 8px 24px rgba(10,32,52,.45);
+  }
+
     </style>
   </head>
   <body>
 <canvas id="game" aria-label="HumBird Arena game"></canvas>
+
+<!-- Shown only inside an in-app browser (WhatsApp/Facebook/…) or when
+     this browser has no microphone API: those block the mic, so offer
+     the way out to the real browser. Hidden in normal Chrome/Safari. -->
+<div id="inapp-banner" role="region" aria-label="Open in your browser" hidden>
+  <div class="inapp-inner">
+    <p class="inapp-title">🎤 For the microphone games, open this in your browser</p>
+    <button type="button" class="inapp-close" id="inapp-close" aria-label="Dismiss">✕</button>
+    <div class="inapp-actions">
+      <a class="inapp-btn inapp-primary" id="inapp-open" hidden
+         href="intent://jameshgj.github.io/JJHQ-games/humbird/#Intent;scheme=https;end">Open in browser</a>
+      <button type="button" class="inapp-btn" id="inapp-copy">Copy link</button>
+    </div>
+    <p class="inapp-hint" id="inapp-hint"></p>
+    <p class="inapp-link" id="inapp-link" hidden>https://jameshgj.github.io/JJHQ-games/humbird/</p>
+  </div>
+</div>
+
+<!-- Service-worker update: tap-to-refresh only, never shown mid-game. -->
+<div id="update-toast" role="status" hidden>
+  <button type="button" id="update-refresh">✨ Update ready — tap to refresh</button>
+  <button type="button" id="update-dismiss" aria-label="Dismiss update">✕</button>
+</div>
 
 <div class="hud">
   <div id="score" aria-live="polite">0</div>
@@ -870,7 +973,8 @@ var LB_API = 'https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCD
 var LB_GAME = 'voice-flappy-bird-arena';
 var OUTBOX_KEY = 'voiceFlappyArena.outbox.v1';
 var CACHE_KEY = 'voiceFlappyArena.serverCache.v1';
-var serverOnline = null; /* null = not checked yet */
+var serverOnline = (typeof navigator !== 'undefined' && navigator.onLine === false)
+  ? false : null; /* null = not checked yet; known-offline shows the note at once */
 var flushing = false, retryTimer = null, retryDelay = 5000;
 var fetchingBoards = {};
 var lastSubmit = null; /* {runId, difficulty, score} for the game-over line */
@@ -1151,9 +1255,11 @@ function setNameError(msg) {
 function boardRowsHtml(entries) {
   if (!entries.length) {
     return '<p class="board-empty">' +
-      (boardPeriod === 'today'
-        ? 'No scores yet today — be the first!'
-        : 'No scores yet — be the first!') + '</p>';
+      (serverOnline === false
+        ? 'You’re offline — the leaderboard will appear here once you’re back online. Scores you get meanwhile are saved and sync later.'
+        : boardPeriod === 'today'
+          ? 'No scores yet today — be the first!'
+          : 'No scores yet — be the first!') + '</p>';
   }
   var html = '<ol class="board-rows">';
   entries.forEach(function (e, i) {
@@ -1178,10 +1284,13 @@ function renderBoards() {
   document.querySelectorAll('[data-board-period]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.boardPeriod === boardPeriod ? 'true' : 'false');
   });
-  var rows = boardRowsHtml(mergedEntries(boardDiff, boardPeriod).slice(0, 10));
+  var boardEntries = mergedEntries(boardDiff, boardPeriod);
+  var rows = boardRowsHtml(boardEntries.slice(0, 10));
   document.querySelectorAll('.board-sub').forEach(function (el) {
     el.textContent = serverOnline === false
-      ? 'Offline — scores will sync later'
+      ? (boardEntries.length
+          ? 'Offline — showing saved scores · new scores sync later'
+          : 'Offline — scores will sync later')
       : 'Shared family leaderboard';
   });
   document.querySelectorAll('[data-board-rows]').forEach(function (el) {
@@ -1291,6 +1400,134 @@ $('teaser').addEventListener('click', function () {
   boardDiff = profileDiff;
   openPanel('leaderboard');
 });
+/* In-app-browser escape banner. WhatsApp/Facebook/etc. open links in
+   their own browser, which blocks the microphone — and no page can
+   stop that. So detect it (known in-app user agents, generic Android
+   WebView, or a missing getUserMedia as the fallback signal) and
+   offer the way out. Normal Chrome/Safari matches none of these and
+   never sees the banner. Android gets a generic intent link that
+   hands the URL to the default browser; iPhone allows no such
+   hand-off, so there the button honestly copies the link for Safari. */
+(function initInAppBanner() {
+  var ua = navigator.userAgent || '';
+  var inAppUA = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|\bLine\/|Twitter|Snapchat|Messenger|;\s*wv[);]|\bWebView\b/i.test(ua);
+  var noMicApi = !navigator.mediaDevices ||
+    typeof navigator.mediaDevices.getUserMedia !== 'function';
+  if (!inAppUA && !noMicApi) return;
+  var banner = $('inapp-banner');
+  if (!banner) return;
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isAndroid) {
+    $('inapp-open').hidden = false;
+    $('inapp-hint').textContent = 'or tap ⋮ / … → Open in browser';
+  } else if (isIOS) {
+    $('inapp-copy').textContent = 'Copy link for Safari';
+    $('inapp-hint').textContent =
+      'Then paste it into Safari — iPhone won’t let this app open Safari for you.';
+  } else {
+    $('inapp-hint').textContent = 'or tap ⋮ / … → Open in browser, then paste the link.';
+  }
+  function syncBannerHeight() {
+    document.documentElement.style.setProperty(
+      '--inapp-h', banner.hidden ? '0px' : banner.offsetHeight + 'px');
+  }
+  banner.hidden = false;
+  document.body.classList.add('inapp-banner');
+  syncBannerHeight();
+  window.addEventListener('resize', syncBannerHeight);
+  $('inapp-close').addEventListener('click', function () {
+    banner.hidden = true;
+    document.body.classList.remove('inapp-banner');
+    syncBannerHeight();
+  });
+  var copyBtn = $('inapp-copy');
+  var copyLabel = copyBtn.textContent;
+  var copyResetTimer = null;
+  function inAppCopied() {
+    copyBtn.textContent = '✓ Link copied!';
+    if (copyResetTimer) clearTimeout(copyResetTimer);
+    copyResetTimer = setTimeout(function () { copyBtn.textContent = copyLabel; }, 2200);
+  }
+  copyBtn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText('https://jameshgj.github.io/JJHQ-games/humbird/')
+        .then(inAppCopied, function () {
+          $('inapp-link').hidden = false;
+          syncBannerHeight();
+        });
+    } else {
+      $('inapp-link').hidden = false;
+      syncBannerHeight();
+    }
+  });
+})();
+
+/* Offline support (GitHub Pages copy only): register the shared
+   JJHQ service worker so the game loads offline. Guarded — anywhere
+   else (inside the Muse app, local files) this is a silent no-op.
+   When an update is waiting, offer a tap-to-refresh toast; it never
+   refreshes by itself and never appears mid-game (or mid-calibration):
+   it waits until the splash, game-over or warm-up screen is up. */
+(function initServiceWorker() {
+  if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+  if (window.location.hostname !== 'jameshgj.github.io') return;
+  var waitingWorker = null;
+  var toastDismissed = false;
+  var refreshing = false;
+  var toastTimer = null;
+  function safeToShowToast() {
+    return !$('start-overlay').hidden || !$('over-overlay').hidden ||
+      !$('warm-overlay').hidden;
+  }
+  function maybeShowToast() {
+    if (!waitingWorker || toastDismissed) return;
+    if (safeToShowToast()) {
+      $('update-toast').hidden = false;
+      if (toastTimer) { clearInterval(toastTimer); toastTimer = null; }
+    } else if (!toastTimer) {
+      toastTimer = setInterval(maybeShowToast, 2000);
+    }
+  }
+  function updateReady(worker) {
+    if (!worker || !navigator.serviceWorker.controller) return;
+    waitingWorker = worker;
+    maybeShowToast();
+  }
+  $('update-dismiss').addEventListener('click', function () {
+    toastDismissed = true;
+    $('update-toast').hidden = true;
+    if (toastTimer) { clearInterval(toastTimer); toastTimer = null; }
+  });
+  $('update-refresh').addEventListener('click', function () {
+    if (refreshing) return;
+    refreshing = true;
+    $('update-refresh').textContent = 'Refreshing…';
+    if (waitingWorker) {
+      try { waitingWorker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    }
+    /* controllerchange reloads below; this covers workers that
+       activate without one, so the tap always refreshes. */
+    setTimeout(function () { window.location.reload(); }, 1200);
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (refreshing) window.location.reload();
+  });
+  navigator.serviceWorker.register(
+    'https://jameshgj.github.io/JJHQ-games/sw.js', { scope: '/JJHQ-games/' }
+  ).then(function (reg) {
+    if (reg.waiting) updateReady(reg.waiting);
+    reg.addEventListener('updatefound', function () {
+      var installing = reg.installing;
+      if (!installing) return;
+      installing.addEventListener('statechange', function () {
+        if (installing.state === 'installed') updateReady(installing);
+      });
+    });
+  }).catch(function () { /* offline support is a bonus, never a blocker */ });
+})();
+
 /* Share from inside the app: share the GitHub Pages copy directly —
    same game, same board, and the mic works in Android Chrome there.
    Native share sheet where available, else copy to clipboard, else
@@ -1401,6 +1638,11 @@ window.addEventListener('online', function () {
   fetchBoard(boardDiff, boardPeriod);
   fetchBoard(profileDiff, 'allTime');
 });
+window.addEventListener('offline', function () {
+  serverOnline = false;
+  renderBoards();
+  updateSubmitLine();
+});
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && loadOutbox().length) flushOutbox();
 });
@@ -1497,6 +1739,36 @@ function initGame(hooks) {
     try { window.localStorage.setItem('voiceFlappyBird.v2', JSON.stringify(store)); } catch (e) {}
   }
 
+  /* Shared JJHQ player name: one name across the family games on this
+     device. It is the default leaderboard name here — applied only
+     while the active profile still has its default slot name, so
+     per-profile names (and calibration, bests, the score outbox)
+     are never clobbered. Changing the name in-game writes it back;
+     a non-default profile name seeds it when it was never set. */
+  var SHARED_NAME_KEY = 'jjhq_player_name';
+  function readSharedName() {
+    try {
+      var v = window.localStorage.getItem(SHARED_NAME_KEY);
+      v = typeof v === 'string' ? v.trim().slice(0, 16) : '';
+      return (v && !nameProblem(v)) ? v : '';
+    } catch (e) { return ''; }
+  }
+  function writeSharedName(name) {
+    try { window.localStorage.setItem(SHARED_NAME_KEY, name); } catch (e) {}
+  }
+  (function applySharedName() {
+    var shared = readSharedName();
+    var current = displayName();
+    if (shared) {
+      if (current === store.active) {
+        store.profiles[store.active].displayName = shared;
+        persist();
+      }
+    } else if (current !== store.active) {
+      writeSharedName(current);
+    }
+  })();
+
   /* ---------------- game state ---------------- */
   var state = 'ready';   // ready | getready | playing | over | calibrating | warmup | warmdone
   var mode = 'play';     // play | warmup
@@ -1518,6 +1790,40 @@ function initGame(hooks) {
   };
   var difficulty = 'easy';
   function diff() { return DIFFS[difficulty] || DIFFS.easy; }
+
+  /* Wake Lock: keep the screen awake during active play where the
+     browser supports it. Requested on play start, released when the
+     run ends; every failure is silent (unsupported, denied, hidden). */
+  var wakeLock = null;
+  var wakeLockWanted = false;
+  function requestWakeLock() {
+    wakeLockWanted = true;
+    if (wakeLock || !navigator.wakeLock || !navigator.wakeLock.request) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (sentinel) {
+        if (!wakeLockWanted) {
+          try { sentinel.release().catch(function () {}); } catch (e) {}
+          return;
+        }
+        wakeLock = sentinel;
+        if (sentinel.addEventListener) {
+          sentinel.addEventListener('release', function () {
+            if (wakeLock === sentinel) wakeLock = null;
+          });
+        }
+      }).catch(function () {});
+    } catch (e) { /* silent */ }
+  }
+  function releaseWakeLock() {
+    wakeLockWanted = false;
+    if (!wakeLock) return;
+    var sentinel = wakeLock;
+    wakeLock = null;
+    try {
+      var p = sentinel.release();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) { /* silent */ }
+  }
 
   /* run stats + effects */
   var pipesCleared = 0, spawnCount = 0, ringsGot = 0, nearMisses = 0;
@@ -2084,6 +2390,7 @@ function initGame(hooks) {
     hint.classList.add('show');
     hintUntil = getReadyUntil + 2800;
     if (audioCtx) audioCtx.resume();
+    requestWakeLock();
     updateMicUI();
   }
   function startWarmup() {
@@ -2097,9 +2404,11 @@ function initGame(hooks) {
     hintUntil = performance.now() + 4200;
     scoreEl.textContent = '0%';
     if (audioCtx) audioCtx.resume();
+    requestWakeLock();
     updateMicUI();
   }
   function showMenu() {
+    releaseWakeLock();
     state = 'ready'; mode = 'play';
     resetRunStats(); resetWorld();
     hideOverlays();
@@ -2126,6 +2435,7 @@ function initGame(hooks) {
     return highFreq > 0 ? noteName(lowFreq) + ' – ' + noteName(highFreq) : '—';
   }
   function gameOver() {
+    releaseWakeLock();
     state = 'over';
     playTone(392, 0.65, 'sawtooth', 0.045, 0, 98);   // sad descending slide
     var isBest = score > best;
@@ -2162,6 +2472,7 @@ function initGame(hooks) {
     setTimeout(function () { if (state === 'over') overOverlay.hidden = false; }, 450);
   }
   function endWarmup() {
+    releaseWakeLock();
     state = 'warmdone';
     var pct = warmTotal > 0 ? Math.round(warmIn / warmTotal * 100) : 0;
     $('warm-score').textContent = pct + '%';
@@ -3112,6 +3423,12 @@ function initGame(hooks) {
   document.addEventListener('visibilitychange', function () {
     lastT = performance.now();
     if (!document.hidden && audioCtx && micOn) audioCtx.resume();
+    /* The browser drops the wake lock when hidden; re-take it if a
+       run is still in progress when the page comes back. */
+    if (!document.hidden && wakeLockWanted &&
+        (state === 'playing' || state === 'getready' || state === 'warmup')) {
+      requestWakeLock();
+    }
   });
   window.addEventListener('resize', resize);
 
@@ -3132,6 +3449,11 @@ function initGame(hooks) {
       var clean = String(name || '').trim().slice(0, 16);
       store.profiles[store.active].displayName = clean || store.active;
       persist();
+      /* Write a real name back to the shared JJHQ name; resetting to
+         the default slot name leaves the shared name untouched. */
+      if (clean && clean !== store.active && !nameProblem(clean)) {
+        writeSharedName(clean);
+      }
       document.querySelectorAll('#profiles button').forEach(function (b) {
         var slot = store.profiles[b.dataset.profile];
         b.textContent = (slot && slot.displayName) || b.dataset.profile;

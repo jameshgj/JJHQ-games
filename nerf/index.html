@@ -1,0 +1,3420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="description" content="Projector Nerf Targets — projector targets you shoot with a Nerf gun, phone camera keeps score. 3 shots each." />
+<meta name="theme-color" content="#232a6e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Nerf Targets" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JJHQ Games &amp; Books" />
+<meta property="og:title" content="Projector Nerf Targets" />
+<meta property="og:description" content="Projector targets you shoot with a Nerf gun — the phone camera keeps score. 3 shots each, don't shoot the bomb!" />
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/nerf/" />
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+<meta property="og:image:alt" content="JJHQ Games &amp; Books" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Projector Nerf Targets" />
+<meta name="twitter:description" content="Projector targets you shoot with a Nerf gun — the phone camera keeps score. 3 shots each, don't shoot the bomb!" />
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+<link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
+<link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
+<title>Nerf Target Wall</title>
+<style>
+  :root{
+    --bg:#070b1d; --bg2:#0d1430; --panel:#141d42; --panel2:#1a2654;
+    --ink:#f4f7ff; --muted:#a9b6dd; --line:#2b3a75;
+    --green:#2ee66b; --gold:#ffc531; --red:#ff4d5e; --blue:#38bdf8; --pink:#f472b6;
+    --bottom-reserve:104px;
+    --safe-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Nunito",ui-rounded,system-ui,-apple-system,"Segoe UI",sans-serif}
+  body{min-height:100dvh;overflow-x:hidden}
+  h1,h2,h3,.display{font-family:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif}
+  button{font-family:inherit;cursor:pointer;border:none;border-radius:16px;
+    min-height:48px;padding:10px 18px;font-weight:900;font-size:16px;color:var(--ink);
+    background:var(--panel2);border:2px solid var(--line)}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  button.primary{background:linear-gradient(180deg,#35e06f,#16a34a);color:#04150a;border-color:#4ade80}
+  button.warn{background:linear-gradient(180deg,#ffd34d,#f59e0b);color:#241300;border-color:#fbbf24}
+  button.danger{background:linear-gradient(180deg,#ff6473,#e11d48);color:#fff;border-color:#fb7185}
+  button.ghost{background:transparent}
+  input,select{font-family:inherit;font-weight:800;color:var(--ink);background:#0a1030;
+    border:2px solid var(--line);border-radius:14px;min-height:48px;padding:8px 12px;font-size:17px}
+  input:focus,select:focus,button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .screen{display:none}
+  .screen.on{display:block}
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px calc(var(--bottom-reserve) + var(--safe-bottom))}
+
+  /* ---------- Landing ---------- */
+  .hero{position:relative;text-align:center;padding:14px 10px 2px;overflow:hidden}
+  .hero .rings{width:52px;height:52px;border-radius:50%;margin:2px auto 2px;pointer-events:none;
+    box-shadow:0 14px 34px #00000088;
+    background:radial-gradient(circle,#fff 0 10%,var(--red) 10% 26%,#fff 26% 42%,var(--red) 42% 58%,#fff 58% 74%,var(--red) 74% 90%,#fff 90% 100%)}
+  .hero h1{position:relative;margin:8px 0 2px;font-size:clamp(29px,8.2vw,54px);line-height:1;white-space:nowrap;
+    letter-spacing:.5px;text-shadow:0 4px 0 #00000055}
+  .hero h1 .y{color:var(--gold)} .hero h1 .g{color:var(--green)}
+  .hero p{position:relative;color:var(--muted);font-weight:800;font-size:clamp(14px,4vw,18px);white-space:nowrap;
+    max-width:640px;margin:8px auto 0}
+  .share-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px 0 2px}
+  .share-btn{background:linear-gradient(180deg,#ffd34d,#f59e0b);color:#241300;border-color:#fbbf24;
+    font-size:18px;padding:12px 26px;border-radius:999px;box-shadow:0 6px 18px #00000066}
+  .share-row .share-hint{color:var(--muted);font-weight:800;font-size:14px}
+  .share-fallback{max-width:640px;margin:12px auto 2px;text-align:center}
+  .share-fallback p{margin:0 0 8px;font-weight:900;color:var(--green)}
+  .share-fallback input{width:100%;text-align:center;font-size:14px}
+  .mode-grid{display:grid;grid-template-columns:1fr;gap:14px;margin:22px 0 8px}
+  @media(min-width:760px){.mode-grid{grid-template-columns:1fr 1fr}}
+  .mode-card{text-align:left;display:flex;gap:14px;align-items:flex-start;padding:18px;
+    border-radius:22px;background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:2px solid var(--line);width:100%}
+  .mode-card:hover{border-color:var(--blue)}
+  .mode-card .ic{flex:0 0 58px;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;
+    background:#0a1030;border:2px solid var(--line)}
+  .mode-card h3{margin:0 0 4px;font-size:23px}
+  .mode-card p{margin:0;color:var(--muted);font-weight:700;font-size:15px;line-height:1.45}
+  .badge{display:inline-block;background:var(--green);color:#04150a;font-size:12px;font-weight:900;
+    border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:3px;letter-spacing:.4px}
+  .badge.alt{background:var(--gold);color:#241300}
+  .panel{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:18px;margin:16px 0}
+  .panel h2{margin:0 0 12px;font-size:24px}
+  .panel p{color:var(--muted);font-weight:700;line-height:1.55}
+  .player-row{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+  .player-row .dot{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:3px solid #ffffffcc}
+  .player-row input{flex:1 1 150px;min-width:0}
+  .player-row .rm{flex:0 0 48px;padding:0;font-size:20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+  .chip{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px}
+  .settings-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:700px){.settings-grid{grid-template-columns:1fr 1fr}}
+  .setting{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    background:#0a1030;border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+  .setting label{font-weight:900;font-size:16px}
+  .setting small{display:block;color:var(--muted);font-weight:700}
+  .toggle{flex:0 0 auto;min-width:74px}
+  .toggle[aria-pressed="true"]{background:var(--green);color:#04150a;border-color:#4ade80}
+  .steps{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
+  @media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .steps li{background:#0a1030;border:2px solid var(--line);border-radius:16px;padding:14px;font-weight:700;color:var(--muted);line-height:1.5}
+  .steps b{color:var(--ink);display:block;font-size:17px;margin-bottom:3px}
+  .steps .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;
+    background:var(--gold);color:#241300;font-weight:900;margin-right:8px}
+  .safety{border-color:#7c2d12;background:#2a1408}
+  .safety p{color:#fed7aa;margin:0}
+  .code-entry{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .code-entry input{flex:1 1 180px;text-transform:uppercase;letter-spacing:4px;font-size:24px;text-align:center}
+  .note{font-size:14px;color:var(--muted);font-weight:700;line-height:1.55}
+  .err{color:#fda4af;font-weight:900}
+  .ok{color:var(--green);font-weight:900}
+
+  /* ---------- Wall (projector / mirror / practice) ---------- */
+  #wallScreen{position:fixed;inset:0;background:radial-gradient(120% 100% at 50% 0%,#101a45 0%,var(--bg) 70%);
+    display:none;flex-direction:column;padding:10px 12px calc(var(--bottom-reserve) + var(--safe-bottom))}
+  #wallScreen.on{display:flex}
+  #wallScreen.full{padding-bottom:14px}
+  .scorebar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+  .pcard{flex:1 1 130px;background:#0a1030cc;border:3px solid var(--line);border-radius:18px;
+    padding:6px 14px;display:flex;align-items:center;gap:12px;min-width:0}
+  .pcard.active{border-color:var(--pc,#fff);box-shadow:0 0 0 3px #ffffff22,0 0 22px var(--pc,#fff)55}
+  .pcard .pdot{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:var(--pc,#fff)}
+  .pcard .pname{font-family:"Fredoka",sans-serif;font-size:clamp(19px,3.4vw,30px);font-weight:600;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .pscore{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:clamp(26px,4.6vw,42px);font-weight:700}
+  .pcard .turn-tag{display:none;background:var(--pc,#fff);color:#0a1030;font-size:12px;font-weight:900;
+    border-radius:999px;padding:2px 9px;letter-spacing:.5px}
+  .pcard.active .turn-tag{display:inline-block}
+  .status-pill{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border-radius:18px;padding:4px 18px;border:3px solid var(--line);background:#0a1030cc;min-width:150px}
+  .status-pill .ready-word{font-family:"Fredoka",sans-serif;font-size:clamp(22px,4vw,34px);font-weight:700;line-height:1.05}
+  .status-pill.ready{border-color:var(--green)} .status-pill.ready .ready-word{color:var(--green)}
+  .status-pill.wait{border-color:var(--red)} .status-pill.wait .ready-word{color:var(--red)}
+  .status-pill.paused{border-color:var(--gold)} .status-pill.paused .ready-word{color:var(--gold)}
+  .shot-dots{display:flex;gap:7px;margin-top:3px}
+  .shot-dots span{width:16px;height:16px;border-radius:50%;border:3px solid var(--muted);background:transparent}
+  .shot-dots span.used{background:var(--gold);border-color:var(--gold)}
+  .wall-sub{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 2px 0;
+    color:var(--muted);font-weight:900;font-size:15px}
+  .wall-sub .spacer{flex:1}
+  .wall-sub button{min-height:42px;padding:6px 14px;font-size:15px;border-radius:12px}
+  .room-code{font-family:"Fredoka",sans-serif;font-size:22px;color:var(--gold);letter-spacing:3px}
+  /* Bright-wall playfield: near-white inside the rectangle so a dart landing
+     is a clear, dark change for the camera. Score/turn UI lives outside it. */
+  #playRect{position:relative;flex:1;margin-top:10px;border:5px solid #17203a;border-radius:14px;
+    background:radial-gradient(90% 90% at 50% 40%,#ffffff 0%,#f4f6ee 78%,#e9eddf 100%);overflow:hidden;
+    touch-action:manipulation;min-height:220px}
+  #playRect.calibrating{border-width:6px;border-color:#17203a;box-shadow:0 0 0 5px var(--gold)}
+  .corner-tag{position:absolute;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:19px;color:#0a1030;z-index:12;
+    border:3px solid #fff;pointer-events:none}
+  .corner-tag.c1{left:6px;top:6px;background:#ff4d5e;color:#fff}
+  .corner-tag.c2{right:6px;top:6px;background:#2ee66b}
+  .corner-tag.c3{right:6px;bottom:6px;background:#38bdf8}
+  .corner-tag.c4{left:6px;bottom:6px;background:#ffc531}
+  #playRect:not(.show-corners) .corner-tag{display:none}
+  .grid-lines{position:absolute;inset:0;pointer-events:none;display:none;
+    background:
+      linear-gradient(90deg,transparent calc(50% - 1px),#17203a33 calc(50% - 1px),#17203a33 calc(50% + 1px),transparent calc(50% + 1px)),
+      linear-gradient(0deg,transparent calc(50% - 1px),#17203a33 calc(50% - 1px),#17203a33 calc(50% + 1px),transparent calc(50% + 1px))}
+  #playRect.calibrating .grid-lines{display:block}
+  .target{position:absolute;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+    filter:drop-shadow(0 5px 6px #17203a33)}
+  .target svg{display:block;width:100%;height:100%}
+  .target .bob{animation:bob 2.6s ease-in-out infinite alternate}
+  #playRect.still .target .bob{animation:none}
+  @keyframes bob{from{transform:translateY(-4%) rotate(-2deg)}to{transform:translateY(4%) rotate(2deg)}}
+  .target.spawn{animation:spawn .45s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes spawn{from{scale:.2;opacity:0}to{scale:1;opacity:1}}
+  .target .pts{position:absolute;left:50%;bottom:-4px;transform:translate(-50%,100%);
+    background:#ffffff;border:2.5px solid #17203a;color:#17203a;font-weight:900;font-size:15px;
+    border-radius:999px;padding:0 10px;white-space:nowrap}
+  .target .pts.bomb{background:#dc2626;border-color:#7f1d1d;color:#fff;font-size:14px;letter-spacing:.3px}
+  .target .pts.mystery{background:#7c3aed;border-color:#17203a;color:#fff}
+  .test-marker{position:absolute;z-index:8;width:34px;height:34px;margin:-17px 0 0 -17px;
+    border:5px solid #dc2626;border-radius:50%;pointer-events:none;background:#ffffff55}
+  #fxCanvas{position:absolute;inset:0;z-index:5;pointer-events:none}
+  .float-pts{position:absolute;z-index:7;transform:translate(-50%,-50%);pointer-events:none;
+    font-family:"Fredoka",sans-serif;font-weight:700;font-size:clamp(34px,7vw,64px);color:#d97706;
+    text-shadow:0 3px 0 #17203a,0 0 18px #ffffff;animation:floatUp 1.15s ease-out forwards;white-space:nowrap}
+  .float-pts.miss{color:#dc2626}
+  .float-pts.bomb{color:#dc2626}
+  @keyframes floatUp{0%{opacity:0;translate:0 14px;scale:.7}18%{opacity:1;scale:1.12}
+    32%{scale:1}100%{opacity:0;translate:0 -84px}}
+  .splat{position:absolute;z-index:4;transform:translate(-50%,-50%);pointer-events:none;
+    animation:splatIn .3s ease-out}
+  @keyframes splatIn{from{scale:1.8;opacity:0}to{scale:1;opacity:1}}
+  .hit-ring{position:absolute;z-index:4;border:5px solid #fff;border-radius:50%;pointer-events:none;
+    transform:translate(-50%,-50%);animation:ringOut .7s ease-out forwards}
+  @keyframes ringOut{from{width:18px;height:18px;opacity:1}to{width:190px;height:190px;opacity:0}}
+  .banner{position:absolute;inset:0;z-index:9;display:none;place-items:center;text-align:center;
+    background:#05081add;padding:20px}
+  .banner.on{display:grid}
+  .banner .big{font-family:"Fredoka",sans-serif;font-size:clamp(42px,10vw,96px);font-weight:700;line-height:1.05}
+  .banner .sub{font-size:clamp(18px,4vw,30px);font-weight:900;color:var(--muted);margin-top:8px}
+  .banner .scores{margin:18px auto 0;display:grid;gap:8px;max-width:480px;width:100%}
+  .banner .srow{display:flex;align-items:center;gap:12px;background:#0a1030;border:2px solid var(--line);
+    border-radius:16px;padding:10px 18px;font-size:24px;font-weight:900}
+  .banner .srow .sc{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:34px}
+  .banner .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+  .banner .btns button{font-size:20px;padding:14px 26px;border-radius:18px}
+  #confettiCanvas{position:absolute;inset:0;z-index:10;pointer-events:none;display:none}
+  /* ---------- Punchy hit feedback (WAIT only; READY stays frozen) ---------- */
+  .target-ghost{position:absolute;transform:translate(-50%,-50%);z-index:6;pointer-events:none;
+    animation:squashPop .48s cubic-bezier(.2,1.4,.4,1) forwards}
+  .target-ghost svg{display:block;width:100%;height:100%}
+  @keyframes squashPop{
+    0%{scale:1 1;rotate:0deg;opacity:1}
+    30%{scale:1.35 .72;rotate:-5deg;opacity:1}
+    55%{scale:.82 1.3;rotate:6deg;opacity:1}
+    100%{scale:1.9 1.9;rotate:14deg;opacity:0}}
+  .hit-flash{position:absolute;inset:0;z-index:6;pointer-events:none;
+    background:radial-gradient(circle at var(--fx,50%) var(--fy,50%),#ffffffee 0%,#ffc53188 26%,transparent 58%);
+    animation:flashOut .32s ease-out forwards}
+  @keyframes flashOut{from{opacity:1}to{opacity:0}}
+  #playRect.shake{animation:shakeIt .42s ease-in-out}
+  #playRect.shake-big{animation:shakeBig .55s ease-in-out}
+  @keyframes shakeIt{0%,100%{translate:0 0}20%{translate:-7px 3px}40%{translate:6px -4px}
+    60%{translate:-5px -2px}80%{translate:4px 2px}}
+  @keyframes shakeBig{0%,100%{translate:0 0}15%{translate:-14px 6px}32%{translate:12px -8px}
+    50%{translate:-10px -5px}68%{translate:8px 5px}85%{translate:-4px 2px}}
+  .float-pts{font-size:clamp(42px,8.5vw,78px)}
+  @keyframes floatUp{0%{opacity:0;translate:0 16px;scale:.45}16%{opacity:1;scale:1.38}
+    30%{scale:1.05}45%{scale:1.14}100%{opacity:0;translate:0 -96px;scale:1}}
+  .float-pts.combo{color:#dc2626;font-size:clamp(30px,6vw,52px)}
+  .pcard .pscore{display:inline-block}
+  .pcard .pscore.counting{animation:scorePop .55s cubic-bezier(.2,1.8,.4,1)}
+  .pcard .pscore.counting.down{color:#fda4af}
+  @keyframes scorePop{0%{scale:1}35%{scale:1.45}100%{scale:1}}
+  .shot-dots span.just-used{animation:pipPop .45s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes pipPop{0%{scale:1;background:transparent}40%{scale:1.9}100%{scale:1}}
+  .combo-badge{background:#dc2626;color:#fff;font-weight:900;font-size:13px;border-radius:999px;
+    padding:2px 10px;letter-spacing:.4px;animation:scorePop .45s cubic-bezier(.2,1.8,.4,1)}
+  .banner.on{animation:bannerSweep .45s cubic-bezier(.2,1.2,.3,1)}
+  @keyframes bannerSweep{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .banner.on .big{animation:bannerBigPop .55s cubic-bezier(.2,1.7,.4,1)}
+  @keyframes bannerBigPop{0%{scale:.55;translate:-60px 0;opacity:0}60%{scale:1.12;opacity:1}100%{scale:1;translate:0 0}}
+  .splat svg{width:104px;height:104px}
+  @media(prefers-reduced-motion:reduce){
+    .target .bob{animation:none}.float-pts{animation-duration:.01s}
+    #playRect.shake,#playRect.shake-big,.banner.on,.banner.on .big,
+    .target-ghost,.hit-flash{animation:none}
+  }
+</style>
+<style>
+  /* ---------- Guided setup wizard ---------- */
+  .wizard{background:linear-gradient(165deg,var(--panel2),var(--panel));border:2px solid var(--line);
+    border-radius:26px;padding:18px 18px 16px;margin:14px 0 0;box-shadow:0 16px 40px #00000055}
+  .wiz-dots{display:flex;gap:7px;justify-content:center;margin:2px 0 9px}
+  .wiz-dots span{width:11px;height:11px;border-radius:50%;background:#0a1030;border:2px solid var(--line)}
+  .wiz-dots span.done{background:var(--green);border-color:var(--green)}
+  .wiz-dots span.now{background:var(--gold);border-color:var(--gold);transform:scale(1.35)}
+  .wiz-step-label{text-align:center;color:var(--muted);font-weight:900;font-size:14px;margin:-6px 0 8px}
+  .wiz-instruction{font-family:"Fredoka","Nunito",sans-serif;font-size:clamp(24px,6vw,36px);
+    font-weight:600;line-height:1.18;text-align:center;margin:0 auto 10px;max-width:640px}
+  .wiz-sub{color:var(--muted);font-weight:800;font-size:clamp(15px,4vw,18px);line-height:1.45;
+    text-align:center;max-width:620px;margin:0 auto 11px}
+  .wiz-sub b{color:var(--ink)}
+  .wiz-choices{display:grid;gap:12px;max-width:640px;margin:0 auto}
+  .wiz-choice{text-align:left;display:block;width:100%;padding:13px 16px;border-radius:20px;
+    background:#0a1030;border:3px solid var(--line)}
+  .wiz-choice .t{font-family:"Fredoka",sans-serif;font-size:21px;font-weight:600;display:block}
+  .wiz-choice .d{color:var(--muted);font-weight:700;font-size:15px;line-height:1.45;display:block;margin-top:3px}
+  .wiz-choice.sel{border-color:var(--green);background:#0c2b1a;box-shadow:0 0 0 3px #2ee66b44}
+  .wiz-nav{display:flex;gap:12px;max-width:640px;margin:18px auto 0}
+  .wiz-nav button{min-height:56px;font-size:20px;border-radius:18px;padding:12px 18px}
+  .wiz-nav .back{flex:0 0 118px}
+  .wiz-nav .next{flex:1}
+  .wiz-extra{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px;margin:12px auto 0}
+  .wiz-extra button{flex:1 1 160px;min-height:54px;font-size:17px;border-radius:16px}
+  .wiz-body{max-width:640px;margin:0 auto}
+  .wiz-body .cam-box{max-height:46dvh}
+  .wiz-status{background:#0a1030;border:2px solid var(--line);border-radius:14px;padding:11px 14px;
+    font-weight:900;line-height:1.45;margin:12px 0 0;text-align:center}
+  .wiz-status.good{border-color:var(--green);color:var(--green)}
+  .wiz-code{width:100%;text-transform:uppercase;letter-spacing:6px;font-size:32px;text-align:center;
+    padding:14px;border-radius:18px}
+  .sens-labels{display:flex;justify-content:space-between;gap:10px;color:var(--muted);
+    font-weight:800;font-size:13.5px;line-height:1.35;margin-top:2px}
+  .sens-labels span:last-child{text-align:right}
+  .landing-actions{display:flex;gap:10px;max-width:640px;margin:14px auto 0}
+  .landing-actions button{min-height:54px;border-radius:16px;font-size:16px;padding:8px 10px;white-space:nowrap}
+  .landing-actions #howToBtn{flex:1}
+  .landing-actions #leaderboardBtn{flex:1}
+  .landing-actions .gear{flex:0 0 56px;padding:0;font-size:26px;line-height:1}
+  .landing-actions .gear[aria-expanded="true"]{border-color:var(--gold);color:var(--gold)}
+  .landing-actions #howToBtn[aria-expanded="true"]{border-color:var(--blue)}
+  #lbQueueNote{text-align:center;margin:10px auto 0;max-width:640px}
+  #lbQueueNote:empty{display:none}
+  .version-stamp{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin:16px auto 0}
+  .update-toast{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(14px + var(--safe-bottom));z-index:60;display:none;gap:8px;align-items:stretch;
+    max-width:calc(100vw - 24px)}
+  .update-toast.on{display:flex}
+  .update-toast #updateToastBtn{background:linear-gradient(180deg,#ffd34d,#f59e0b);color:#241300;
+    border-color:#fbbf24;border-radius:999px;box-shadow:0 10px 28px #00000088;white-space:nowrap}
+  .update-toast #updateToastDismiss{border-radius:999px;padding:10px 14px;box-shadow:0 10px 28px #00000088}
+  .expert-heading{font-family:"Fredoka","Nunito",sans-serif;font-size:24px;font-weight:600;
+    text-align:center;margin:22px 0 2px}
+  .expert-sub{text-align:center;color:var(--muted);font-weight:800;margin:0 0 4px}
+  .corner-handle.highlight{box-shadow:0 0 0 6px #ffffff,0 0 0 12px var(--gold),0 4px 14px #000a;
+    animation:cornerPulse .8s ease-in-out infinite alternate;z-index:6}
+  @keyframes cornerPulse{from{scale:1}to{scale:1.22}}
+  @media(prefers-reduced-motion:reduce){.corner-handle.highlight{animation:none}}
+</style>
+<style>
+  /* ---------- Phone referee ---------- */
+  .phone-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+  .phone-head h2{margin:0;font-size:28px}
+  .conn-pill{border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px;background:#0a1030}
+  .conn-pill.ok{border-color:var(--green);color:var(--green)}
+  .conn-pill.bad{border-color:var(--red);color:#fda4af}
+  .mini-scores{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .mini-scores .ms{flex:1 1 110px;background:#0a1030;border:3px solid var(--line);border-radius:14px;
+    padding:6px 12px;display:flex;align-items:center;gap:8px;font-weight:900;min-width:0}
+  .mini-scores .ms.active{border-color:var(--pc,#fff)}
+  .mini-scores .ms .sc{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:26px}
+  .cam-box{position:relative;background:#000;border:3px solid var(--line);border-radius:18px;overflow:hidden;
+    aspect-ratio:4/3;max-height:52dvh;margin:0 auto;width:100%}
+  .cam-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+  .cam-box .cam-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+    padding:22px;color:var(--muted);font-weight:900;font-size:17px;line-height:1.55;background:#0a1030}
+  .quad-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  .corner-handle{position:absolute;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+    display:grid;place-items:center;font-family:"Fredoka",sans-serif;font-weight:700;font-size:22px;
+    color:#0a1030;border:4px solid #fff;z-index:5;touch-action:none;cursor:grab;
+    box-shadow:0 4px 14px #000a}
+  .corner-handle.c1{background:#ff4d5e;color:#fff}.corner-handle.c2{background:#2ee66b}
+  .corner-handle.c3{background:#38bdf8}.corner-handle.c4{background:#ffc531}
+  .corner-handle.locked{opacity:.55}
+  .last-point{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border:4px solid #fff;
+    border-radius:50%;z-index:4;pointer-events:none;display:none;
+    box-shadow:0 0 0 3px var(--red),0 0 18px var(--red)}
+  .ref-bar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .ref-bar button{flex:1 1 100px;font-size:18px;padding:14px 10px;border-radius:18px}
+  .meter-row{display:flex;align-items:center;gap:12px;margin:10px 0;font-weight:900}
+  .meter{flex:1;height:20px;background:#0a1030;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .meter .fill{height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+    transition:width .12s linear}
+  input[type="range"]{flex:1;accent-color:var(--gold);min-height:44px;padding:0;border:none;background:transparent}
+  .status-line{background:#0a1030;border:2px solid var(--line);border-radius:14px;padding:10px 14px;
+    font-weight:900;min-height:52px;display:flex;align-items:center;line-height:1.4}
+  .big-ready{font-family:"Fredoka",sans-serif;font-size:34px;font-weight:700;text-align:center;
+    border-radius:18px;padding:10px;border:3px solid var(--line);background:#0a1030;margin:10px 0}
+  .big-ready.ready{color:var(--green);border-color:var(--green)}
+  .big-ready.wait{color:var(--red);border-color:var(--red)}
+  .big-ready.paused{color:var(--gold);border-color:var(--gold)}
+
+  /* ---------- Mirror overlay ---------- */
+  #mirrorCam{position:absolute;left:14px;bottom:14px;z-index:12;width:min(300px,44vw);
+    background:#000;border:3px solid var(--line);border-radius:16px;overflow:hidden;display:none}
+  #mirrorCam.on{display:block}
+  #mirrorCam.small{width:118px}
+  #mirrorCam .cam-box{border:none;border-radius:0;max-height:none}
+  #mirrorCam .mirror-bar{display:flex;gap:6px;padding:7px;background:#0a1030;flex-wrap:wrap}
+  #mirrorCam .mirror-bar button{min-height:40px;padding:5px 11px;font-size:14px;border-radius:11px;flex:1}
+  #mirrorSetup{display:none;overflow:auto}
+  /* Setup splits the screen: wall rectangle (with corners 1-4) stays visible
+     beside the camera preview, since mirroring projects both. */
+  #wallScreen.mirror-setup-mode{flex-direction:row;gap:12px}
+  #wallScreen.mirror-setup-mode .scorebar,
+  #wallScreen.mirror-setup-mode .wall-sub{display:none}
+  #wallScreen.mirror-setup-mode #playRect{flex:1.45;margin-top:0}
+  #wallScreen.mirror-setup-mode #mirrorSetup{display:block;flex:1;min-width:280px}
+  #mirrorSetup .card{width:100%;background:var(--panel);border:2px solid var(--line);
+    border-radius:22px;padding:18px}
+  @media(max-width:700px){
+    #wallScreen.mirror-setup-mode{flex-direction:column}
+    #wallScreen.mirror-setup-mode #playRect{flex:0 0 34%}
+    #wallScreen.mirror-setup-mode #mirrorSetup{min-width:0}
+  }
+  #mirrorSetup h2{margin:0 0 8px;font-size:27px}
+  #mirrorSetup p{color:var(--muted);font-weight:800;line-height:1.55;margin:6px 0}
+  #mirrorSetup .cam-box{max-height:44dvh}
+  .setup-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .setup-btns button{flex:1 1 150px;font-size:18px;padding:14px;border-radius:16px}
+  /* ---------- Leaderboard modal ---------- */
+  #lbModal{position:fixed;inset:0;z-index:40;display:none;place-items:center;
+    background:#05081ad9;padding:16px}
+  #lbModal.on{display:grid}
+  #lbModal .card{max-width:560px;width:100%;max-height:86dvh;overflow:auto;
+    background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:20px;
+    margin-bottom:var(--bottom-reserve)}
+  #lbModal h2{margin:0;font-size:clamp(24px,7vw,30px);white-space:nowrap}
+  .lb-row{display:flex;align-items:center;gap:12px;background:#0a1030;border:2px solid var(--line);
+    border-radius:14px;padding:9px 14px;margin:8px 0;font-weight:900}
+  .lb-row .rank{font-family:"Fredoka",sans-serif;font-size:22px;color:var(--gold);flex:0 0 34px}
+  .lb-row .who{min-width:0}
+  .lb-row .who .nm{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-row .who .meta{color:var(--muted);font-size:13px;font-weight:800}
+  .lb-row .sc{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:30px}
+  .lb-syncing{color:var(--gold);font-size:12px;font-weight:900}
+  @media(max-width:560px){
+    .pcard{flex-basis:calc(50% - 5px);padding:6px 10px;gap:8px}
+    .pcard .turn-tag{display:none!important}
+    .pcard .pname{font-size:19px}
+    .status-pill{flex:1 1 100%;order:-1;flex-direction:row;gap:16px;padding:6px 16px}
+    .shot-dots{margin-top:0}
+    .wall-sub{font-size:13px}
+    .wall-sub button{min-height:40px;font-size:13px;padding:5px 10px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LANDING ================= -->
+<main id="landing" class="screen on">
+  <div class="wrap">
+    <div class="hero">
+      <div class="rings" aria-hidden="true"></div>
+      <h1>NERF <span class="y">TARGET</span> <span class="g">WALL</span></h1>
+      <p>Shoot the wall targets — 3 shots each.</p>
+    </div>
+
+    <section class="wizard" id="wizard" aria-label="Guided setup">
+      <div class="wiz-dots" id="wizDots" aria-hidden="true"></div>
+      <div class="wiz-step-label" id="wizStepLabel"></div>
+      <h2 class="wiz-instruction" id="wizInstruction"></h2>
+      <p class="wiz-sub" id="wizSub"></p>
+      <div class="wiz-body" id="wizBody"></div>
+      <div class="wiz-extra" id="wizExtra"></div>
+      <div class="wiz-nav">
+        <button class="back" id="wizBackBtn" type="button">← Back</button>
+        <button class="next primary" id="wizNextBtn" type="button">Next →</button>
+      </div>
+    </section>
+    <div class="landing-actions">
+      <button id="howToBtn" type="button" aria-expanded="false" aria-controls="howToPanel">? How to play</button>
+      <button class="warn" id="leaderboardBtn" type="button">🏆 Leaderboard</button>
+      <button class="gear" id="expertToggle" type="button" aria-expanded="false" aria-controls="expertPanel"
+              aria-label="Expert options and settings" title="Expert options &amp; settings">⚙</button>
+    </div>
+    <p class="note" id="lbQueueNote"></p>
+    <p class="version-stamp">Updated Dec 22, 2026</p>
+
+    <div id="expertPanel" hidden>
+    <p class="expert-heading">⚙ Expert options &amp; settings</p>
+    <p class="expert-sub">Skip the guide and jump straight in.</p>
+
+    <div class="share-row">
+      <button class="share-btn" id="shareBtn" type="button">↗ Share game link</button>
+      <span class="share-hint">Send it to the projector or another phone</span>
+    </div>
+    <div class="share-fallback" id="shareFallback" hidden>
+      <p id="shareMsg" role="status" aria-live="polite"></p>
+      <input id="shareUrlBox" readonly hidden aria-label="Game link to copy">
+    </div>
+
+    <div class="mode-grid" role="group" aria-label="Choose how to play">
+      <button class="mode-card" id="modeMirror">
+        <span class="ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2ee66b" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="8" r="2.4"/><path d="M4 21h16"/></svg></span>
+        <span>
+          <h3>One phone + mirror<span class="badge">EASIEST</span></h3>
+          <p>This phone does everything: its rear camera watches the wall while you mirror its screen to the projector (AirPlay, Chromecast or HDMI cable). No syncing, most reliable.</p>
+        </span>
+      </button>
+      <button class="mode-card" id="modeProjector">
+        <span class="ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#ffc531" stroke-width="2"><rect x="2" y="5" width="20" height="13" rx="2"/><circle cx="12" cy="11.5" r="3.4"/><circle cx="12" cy="11.5" r="0.6" fill="#ffc531"/><path d="M8 21h8"/></svg></span>
+        <span>
+          <h3>Projector (wall)</h3>
+          <p>Open this page in the projector's browser and pick this. It shows the targets and a room code your phone joins with.</p>
+        </span>
+      </button>
+      <button class="mode-card" id="modePhone">
+        <span class="ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="0.6" fill="#38bdf8"/></svg></span>
+        <span>
+          <h3>Phone camera</h3>
+          <p>Prop this phone facing the wall, enter the projector's room code, line up the four corners — it spots the darts and sends each hit to the wall.</p>
+        </span>
+      </button>
+      <button class="mode-card" id="modePractice">
+        <span class="ic" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2"><path d="M9 11.5V6a1.8 1.8 0 0 1 3.6 0v4.5l4.6 1.2c1 .3 1.6 1.3 1.3 2.3l-.9 3.6A4 4 0 0 1 13.7 21h-2.4a4.6 4.6 0 0 1-3.6-1.7L4.6 15a1.9 1.9 0 0 1 2.8-2.4L9 14z"/></svg></span>
+        <span>
+          <h3>Practice on this screen</h3>
+          <p>No projector, no camera — just tap the targets to see the explosions, scoring and turn-switching.</p>
+        </span>
+      </button>
+    </div>
+
+    <section class="panel" id="phoneJoinPanel" hidden>
+      <h2>Join the projector</h2>
+      <p>Type the 6-letter room code showing on the wall:</p>
+      <div class="code-entry">
+        <input id="roomCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" placeholder="ABC123" aria-label="Room code">
+        <button class="primary" id="joinBtn">Join game</button>
+      </div>
+      <p class="note" id="joinMsg"></p>
+      <p class="note">The two devices sync through the family Mac mini using only shot positions and scores — never video, and no third-party services. Anyone who knows the room code could join that session, so codes are random every game.</p>
+    </section>
+
+    <section class="panel" aria-label="Players and game settings">
+      <h2>Players &amp; game</h2>
+      <div id="playerRows"></div>
+      <div class="chips" id="nameChips" aria-label="Quick names"></div>
+      <div class="setup-btns">
+        <button id="addPlayerBtn">＋ Add player</button>
+      </div>
+      <div class="settings-grid" style="margin-top:16px">
+        <div class="setting">
+          <label for="roundsSel">Turns each<small>3 shots per turn</small></label>
+          <select id="roundsSel">
+            <option value="1">1 turn</option>
+            <option value="2">2 turns</option>
+            <option value="3" selected>3 turns</option>
+            <option value="5">5 turns</option>
+            <option value="0">Endless</option>
+          </select>
+        </div>
+        <div class="setting">
+          <label>Still targets<small>Best for camera spotting</small></label>
+          <button class="toggle" id="stillToggle" aria-pressed="false">Off</button>
+        </div>
+        <div class="setting">
+          <label>Sound effects<small>Booms &amp; pops</small></label>
+          <button class="toggle" id="soundToggle" aria-pressed="true">On</button>
+        </div>
+        <div class="setting">
+          <label>Spoken turns<small>“Harvey, your turn!”</small></label>
+          <button class="toggle" id="speechToggle" aria-pressed="false">Off</button>
+        </div>
+        <div class="setting">
+          <label>Leaderboard sync<small>Names &amp; scores to the family leaderboard</small></label>
+          <button class="toggle" id="syncToggle" aria-pressed="true">On</button>
+        </div>
+      </div>
+      <p class="note">Targets always freeze while it says READY, so the game itself never fools the camera. Big targets (balloon, duck, cupcake, pumpkin) are worth 10, smaller ones (robot, UFO, snowman, pirate ship, dragon) 20, the golden star 50, the mystery target is a surprise — and the bomb is −20. Don't shoot the bomb!</p>
+    </section>
+    </div><!-- /expertPanel -->
+
+    <div id="howToPanel" hidden>
+    <section class="panel" aria-label="How it works">
+      <h2>How a game runs</h2>
+      <ol class="steps">
+        <li><b><span class="n">1</span>Line up the corners</b>On the phone preview, drag corners 1–4 onto the matching coloured corners of the bright white rectangle, then lock them.</li>
+        <li><b><span class="n">2</span>Wait for READY</b>Prop the phone still, facing the wall. Green READY means shoot. Red WAIT means the last explosion is playing — nobody shoots, nobody walks in front.</li>
+        <li><b><span class="n">3</span>Three shots, swap</b>Hits and misses both count. After 3 shots the turn passes with a big banner. Use Pause to collect darts safely.</li>
+      </ol>
+    </section>
+
+    <section class="panel safety">
+      <p><b>Stay safe:</b> soft foam darts only, eye protection is a good idea, nobody stands between the phone and the wall while it says READY, and keep the phone propped still. A dimmer room makes the projection — and the camera spotting — work much better. Regular foam darts are fine — they bounce off, and the camera watches for the moment of impact. Stand to the side so your shadow isn't on the wall.</p>
+    </section>
+    <section class="panel" aria-label="Family leaderboard">
+      <h2>🏆 Family leaderboard</h2>
+      <p>Finished matches (mirror and two-device — not practice) sync each player's name, score and hits/shots to the family leaderboard (a Google Sheet). No video, no location. If it can't be reached during play, scores queue on this device and sync later automatically. Offline, the leaderboard shows the last saved board.</p>
+    </section>
+    </div><!-- /howToPanel -->
+  </div>
+</main>
+
+<!-- ================= WALL ================= -->
+<section id="wallScreen" aria-label="Target wall">
+  <div class="scorebar" id="scorebar"></div>
+  <div class="wall-sub">
+    <span id="wallModeLabel">Practice</span>
+    <span class="room-code" id="roomCodeLabel" hidden></span>
+    <span id="connLabel"></span>
+    <span class="spacer"></span>
+    <button id="soundBtn" aria-label="Toggle sound">🔊 Sound</button>
+    <button id="pauseBtn">⏸ Pause</button>
+    <button id="missBtn">Miss</button>
+    <button id="undoBtn">↩ Undo</button>
+    <button id="calibBtn" hidden>◎ Corners</button>
+    <button id="fullBtn">⛶ Full screen</button>
+    <button id="endBtn">End game</button>
+    <button id="exitWallBtn">✕ Exit</button>
+  </div>
+  <div id="playRect">
+    <div class="grid-lines"></div>
+    <div class="corner-tag c1">1</div><div class="corner-tag c2">2</div>
+    <div class="corner-tag c3">3</div><div class="corner-tag c4">4</div>
+    <canvas id="fxCanvas"></canvas>
+    <div class="banner" id="banner"><div>
+      <div class="big" id="bannerBig"></div>
+      <div class="sub" id="bannerSub"></div>
+      <div class="scores" id="bannerScores"></div>
+      <div class="btns" id="bannerBtns"></div>
+    </div></div>
+    <canvas id="confettiCanvas"></canvas>
+    <div id="mirrorCam">
+      <div class="cam-box" id="mirrorCamBox"></div>
+      <div class="mirror-bar">
+        <button id="mirrorShrinkBtn">Shrink</button>
+        <button id="mirrorRecalibBtn">Corners</button>
+        <button id="mirrorMissBtn">Miss</button>
+      </div>
+    </div>
+  </div>
+  <div id="mirrorSetup">
+    <div class="card">
+      <div class="wiz-dots" id="mirrorDots" aria-hidden="true"></div>
+      <div class="wiz-step-label" id="mirrorStepLabel"></div>
+      <h2 id="mirrorSetupTitle">📱 Mirror mode setup</h2>
+      <p id="mirrorSetupText">Drag corners <b>1–4</b> below onto the matching coloured corners of the white rectangle on the wall.</p>
+      <div class="cam-box" id="mirrorSetupCamBox"></div>
+      <p class="note" id="mirrorSetupStatus">Starting camera… Video never leaves this phone.</p>
+      <div id="mirrorSensBlock" hidden>
+        <div class="meter-row">
+          <label for="mirrorSensRange">Sensitivity</label>
+          <input type="range" id="mirrorSensRange" min="1" max="10" step="1" value="5">
+          <span id="mirrorSensVal">5</span>
+        </div>
+        <div class="sens-labels">
+          <span>Seeing things that aren't darts? Slide left.</span>
+          <span>Not seeing darts? Slide right.</span>
+        </div>
+      </div>
+      <div class="setup-btns">
+        <button class="ghost" id="mirrorCancelBtn">← Back</button>
+        <button id="mirrorSkipBtn" hidden>Skip test</button>
+        <button id="mirrorRetestBtn" hidden>↻ Retest</button>
+        <button class="primary" id="mirrorLockBtn">Lock corners &amp; play</button>
+      </div>
+      <div class="setup-btns">
+        <button class="ghost" id="mirrorNoCamBtn">Play without camera</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PHONE REFEREE ================= -->
+<section id="phoneScreen" class="screen" aria-label="Phone camera referee">
+  <div class="wrap">
+    <div class="phone-head">
+      <h2>📷 Phone camera</h2>
+      <span class="conn-pill" id="phoneConn">Not connected</span>
+      <span class="room-code" id="phoneRoomLabel"></span>
+      <span style="flex:1"></span>
+      <button id="exitPhoneBtn">✕ Exit</button>
+    </div>
+    <div class="big-ready wait" id="phoneReady">WAIT — connecting…</div>
+    <div class="mini-scores" id="phoneScores"></div>
+    <div class="cam-box" id="phoneCamBox"></div>
+    <p class="note" style="margin:10px 2px">Drag corners <b>1–4</b> onto the matching coloured corners on the wall, then lock. Video never leaves this phone — only shot positions are sent. You can also tap the preview to score a shot by hand.</p>
+    <div class="ref-bar">
+      <button class="primary" id="lockBtn">🔒 Lock corners</button>
+      <button class="warn" id="phoneMissBtn">MISS</button>
+      <button id="phoneUndoBtn">↩ Undo</button>
+      <button id="phonePauseBtn">⏸ Pause</button>
+    </div>
+    <div class="meter-row">
+      <span>Motion</span>
+      <div class="meter"><div class="fill" id="motionFill"></div></div>
+      <span id="motionPct">0%</span>
+    </div>
+    <div class="meter-row">
+      <label for="sensRange">Sensitivity</label>
+      <input type="range" id="sensRange" min="1" max="10" step="1" value="5">
+      <span id="sensVal">5</span>
+    </div>
+    <div class="status-line" id="phoneStatus">Enter the room code on the first screen, then line up the corners.</div>
+    <div class="ref-bar">
+      <button id="recaptureBtn">Recapture background</button>
+      <button id="phonePlayAgainBtn" hidden>▶ Play again</button>
+    </div>
+  </div>
+</section>
+<div id="updateToast" class="update-toast" role="status">
+  <button id="updateToastBtn" type="button">✨ Update ready — tap to refresh</button>
+  <button id="updateToastDismiss" type="button" aria-label="Dismiss update note">✕</button>
+</div>
+<!-- ================= LEADERBOARD ================= -->
+<div id="lbModal" role="dialog" aria-modal="true" aria-label="Family leaderboard">
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>🏆 Leaderboard</h2><span style="flex:1"></span>
+      <button id="lbRefreshBtn">↻ Refresh</button>
+      <button id="lbCloseBtn">✕ Close</button>
+    </div>
+    <p class="note" id="lbNote">Match scores from the family leaderboard. Entries marked “syncing…” are queued on this device and will upload automatically.</p>
+    <div id="lbList"></div>
+    <p class="note" id="lbBests"></p>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================= utilities ================= */
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const PLAYER_COLORS=['#2ee66b','#ffc531','#38bdf8','#f472b6'];
+const BALLOON_COLORS=['#ff4d5e','#38bdf8','#a78bfa','#2ee66b','#fb923c','#f472b6'];
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
+function uid(p){return (p||'')+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);}
+/* Synced state is untrusted: never interpolate it into markup raw. */
+function safeColor(c,fallback){return /^#[0-9a-fA-F]{6}$/.test(String(c))?c:(fallback||'#ffffff');}
+function safeNum(v,fallback){const n=Number(v);return isFinite(n)?n:(fallback||0);}
+
+/* ================= homography (quad -> unit square) ================= */
+function solveLinear(A,b){
+  const n=b.length,M=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){
+    let piv=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[piv][c]))piv=r;
+    if(Math.abs(M[piv][c])<1e-12)return null;
+    [M[c],M[piv]]=[M[piv],M[c]];
+    for(let r=0;r<n;r++){if(r===c)continue;const f=M[r][c]/M[c][c];
+      for(let k=c;k<=n;k++)M[r][k]-=f*M[c][k];}
+  }
+  return M.map((r,i)=>r[n]/r[i]);
+}
+function homographyFrom(src,dst){ /* src,dst: 4 {x,y} in TL,TR,BR,BL order */
+  const A=[],b=[];
+  for(let i=0;i<4;i++){const {x,y}=src[i],{x:u,y:v}=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);
+    A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  const h=solveLinear(A,b);return h?[...h,1]:null;
+}
+const UNIT_SQUARE=[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}];
+function applyH(H,x,y){
+  const d=H[6]*x+H[7]*y+H[8];
+  return {x:(H[0]*x+H[1]*y+H[2])/d,y:(H[3]*x+H[4]*y+H[5])/d};
+}
+function pointInPoly(x,y,poly){
+  let inside=false;
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+    const xi=poly[i].x,yi=poly[i].y,xj=poly[j].x,yj=poly[j].y;
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function buildQuadMasks(w,h,corners){
+  const mask=new Uint8Array(w*h),edge=new Uint8Array(w*h);let area=0;
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+    if(pointInPoly((xx+.5)/w,(yy+.5)/h,corners)){mask[yy*w+xx]=1;area++;}
+  }
+  for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++){
+    if(!mask[yy*w+xx])continue;
+    if(xx===0||yy===0||xx===w-1||yy===h-1||!mask[yy*w+xx-1]||!mask[yy*w+xx+1]||
+       !mask[(yy-1)*w+xx]||!mask[(yy+1)*w+xx])edge[yy*w+xx]=1;
+  }
+  return {mask,edge,area};
+}
+
+/* ================= frame analysis (pure, testable) ================= */
+function findBlobs(bin,w,h,edge,vals){
+  const seen=new Uint8Array(w*h),blobs=[],stack=[];
+  for(let i=0;i<w*h;i++){
+    if(!bin[i]||seen[i])continue;
+    let area=0,sx=0,sy=0,minx=w,miny=h,maxx=0,maxy=0,edgeTouch=false,sumVal=0,edgeSum=0,edgeCount=0;
+    stack.length=0;stack.push(i);seen[i]=1;
+    while(stack.length){
+      const p=stack.pop(),px=p%w,py=(p/w)|0;
+      area++;sx+=px;sy+=py;
+      if(px<minx)minx=px;if(px>maxx)maxx=px;if(py<miny)miny=py;if(py>maxy)maxy=py;
+      if(edge[p])edgeTouch=true;
+      if(vals){
+        sumVal+=vals[p];
+        if(px===0||py===0||px===w-1||py===h-1||!bin[p-1]||!bin[p+1]||!bin[p-w]||!bin[p+w]){
+          edgeSum+=vals[p];edgeCount++;
+        }
+      }
+      if(px>0&&bin[p-1]&&!seen[p-1]){seen[p-1]=1;stack.push(p-1);}
+      if(px<w-1&&bin[p+1]&&!seen[p+1]){seen[p+1]=1;stack.push(p+1);}
+      if(py>0&&bin[p-w]&&!seen[p-w]){seen[p-w]=1;stack.push(p-w);}
+      if(py<h-1&&bin[p+w]&&!seen[p+w]){seen[p+w]=1;stack.push(p+w);}
+    }
+    if(area>=3){
+      const bw=maxx-minx+1,bh=maxy-miny+1;
+      blobs.push({area,cx:(sx/area+.5)/w,cy:(sy/area+.5)/h,
+        minx,miny,maxx,maxy,edgeTouch,width:bw,height:bh,
+        aspect:Math.max(bw,bh)/Math.max(1,Math.min(bw,bh)),
+        fill:area/(bw*bh),
+        /* sharp-edged dart: boundary change ~ interior change (softness~1);
+           soft shadow gradient: boundary barely over threshold (softness low) */
+        softness:(vals&&edgeCount&&sumVal>0)?(edgeSum/edgeCount)/(sumVal/area):1});
+    }
+  }
+  return blobs.sort((a,b)=>b.area-a.area).slice(0,12);
+}
+function analyzeFrame(rgba,w,h,bg,prev,masks,threshold){
+  const {mask,edge,area:quadArea}=masks;
+  const onset=new Uint8Array(w*h),bgDiff=new Uint8Array(w*h);
+  const onsetVals=new Uint8Array(w*h),bgVals=new Uint8Array(w*h);
+  let onsetCount=0,bgCount=0,lumDelta=0,haloCount=0,satCount=0;
+  for(let p=0;p<w*h;p++){
+    if(!mask[p])continue;
+    const i=p*4;
+    if(prev){
+      const d=Math.max(Math.abs(rgba[i]-prev[i]),Math.abs(rgba[i+1]-prev[i+1]),Math.abs(rgba[i+2]-prev[i+2]));
+      if(d>threshold){onset[p]=1;onsetCount++;onsetVals[p]=Math.min(255,d);}
+    }
+    if(bg){
+      const d=Math.max(Math.abs(rgba[i]-bg[i]),Math.abs(rgba[i+1]-bg[i+1]),Math.abs(rgba[i+2]-bg[i+2]));
+      if(d>threshold){
+        bgDiff[p]=1;bgCount++;bgVals[p]=Math.min(255,d);
+        /* saturated foam-dart colours (blue/orange) vs grey shadow */
+        if(Math.max(rgba[i],rgba[i+1],rgba[i+2])-Math.min(rgba[i],rgba[i+1],rgba[i+2])>80)satCount++;
+      }
+      else if(d>threshold*0.35)haloCount++;
+      lumDelta+=((rgba[i]+rgba[i+1]+rgba[i+2])-(bg[i]+bg[i+1]+bg[i+2]))/3;
+    }
+  }
+  return {
+    motionFrac:quadArea?onsetCount/quadArea:0,
+    changedFrac:quadArea?bgCount/quadArea:0,
+    meanShift:(bg&&quadArea)?lumDelta/quadArea:0,haloCount,
+    satFrac:bgCount?satCount/bgCount:0,
+    onsetBlobs:findBlobs(onset,w,h,edge,onsetVals),
+    bgBlobs:bg?findBlobs(bgDiff,w,h,edge,bgVals):[]
+  };
+}
+/* Dart vs shadow: a dart is compact, roughly round, sudden, and vanishes
+   quickly as it bounces away. A shadow is large, elongated, wispy
+   (soft edges), touches an edge, sweeps/grows gradually, or shifts the
+   whole picture's brightness. Reject anything shadow-shaped. */
+function classifyBlob(b,quadArea){
+  const minA=Math.max(6,quadArea*0.0004),maxA=quadArea*0.08;
+  if(b.area<minA)return {ok:false,reason:'too-small'};
+  if(b.area>maxA)return {ok:false,reason:'too-large'};
+  if(b.edgeTouch)return {ok:false,reason:'edge'};
+  if(b.aspect>4.5)return {ok:false,reason:'elongated'};
+  if(b.fill<0.28)return {ok:false,reason:'wispy'};
+  if(b.softness!=null&&b.softness<0.55)return {ok:false,reason:'soft-edged'};
+  return {ok:true,reason:'dart-like'};
+}
+function qualifyingBlob(blobs,quadArea,saturated){
+  for(const b of blobs)if(classifyBlob(b,quadArea).ok)return b;
+  /* Colour confidence boost (not a gate): a strongly saturated change is
+     likely a blue/orange foam dart even if motion blur stretched it. */
+  if(saturated){
+    for(const b of blobs){
+      const v=classifyBlob(b,quadArea);
+      if(!v.ok&&(v.reason==='elongated'||v.reason==='wispy')&&
+         b.aspect<=6.5&&b.fill>=0.16&&!b.edgeTouch&&b.area<=quadArea*0.08)return b;
+    }
+  }
+  return null;
+}
+/* Regular foam darts bounce off: the impact is a sudden compact blob that
+   vanishes within a few frames. Anything persistent, or growing/sweeping
+   in gradually over hundreds of ms, is a shadow or a person. */
+function transientVerdict(track){
+  if(!track)return {accept:false,reason:'none'};
+  const dur=(track.tLast!=null&&track.t0!=null)?track.tLast-track.t0:(track.durMs||0);
+  const growth=track.firstArea>0?(track.maxArea||track.firstArea)/track.firstArea:1;
+  if(dur>420)return {accept:false,reason:'persistent'};
+  if(growth>2.8&&dur>240)return {accept:false,reason:'growing'};
+  if((track.travel||0)>0.14&&dur>300)return {accept:false,reason:'sweeping'};
+  return {accept:true,reason:'transient'};
+}
+function trackIsShadow(track){return !transientVerdict(track).accept;}
+/* A soft shadow has a wide halo of faint darkening around its core;
+   a dart's edge is sharp, so its halo is tiny. */
+function shadowHalo(res,blob){
+  if(!res||!blob)return false;
+  const halo=res.haloCount||0;
+  return halo>450&&halo>blob.area*1.8;
+}
+
+/* ================= game engine (pure logic, timers injectable) ================= */
+/* Fun random cast. Common = 10, smaller = 20, golden star = 50,
+   bomb = -20 (don't shoot!), mystery = surprise points revealed on hit. */
+const TARGET_TYPES={
+  balloon:{points:10,r:0.084,kind:'common'},
+  duck:{points:10,r:0.084,kind:'common'},
+  cupcake:{points:10,r:0.08,kind:'common'},
+  pumpkin:{points:10,r:0.084,kind:'common'},
+  robot:{points:20,r:0.072,kind:'small'},
+  ufo:{points:20,r:0.074,kind:'small'},
+  snowman:{points:20,r:0.07,kind:'small'},
+  pirate:{points:20,r:0.076,kind:'small'},
+  dragon:{points:20,r:0.074,kind:'small'},
+  star:{points:50,r:0.046,kind:'rare'},
+  bomb:{points:-20,r:0.064,kind:'bomb'},
+  mystery:{points:20,r:0.064,kind:'mystery'} /* actual value rolled at spawn */
+};
+const COMMON_TYPES=Object.keys(TARGET_TYPES).filter(t=>TARGET_TYPES[t].kind==='common');
+const SMALL_TYPES=Object.keys(TARGET_TYPES).filter(t=>TARGET_TYPES[t].kind==='small');
+function createEngine(config,hooks){
+  hooks=hooks||{};
+  const schedule=config.schedule||((fn,ms)=>setTimeout(fn,ms));
+  const cancel=config.cancel||(id=>clearTimeout(id));
+  const rng=config.rng||Math.random;
+  const waitMs=config.waitMs==null?1400:config.waitMs;
+  const bannerMs=config.bannerMs==null?1900:config.bannerMs;
+  let aspect=config.aspect||1.6;
+  let timer=null,targetSeq=0;
+  const seenShotIds=new Set();
+  let history=[];
+  const S={
+    players:config.players.map((p,i)=>({name:p.name,color:p.color||PLAYER_COLORS[i%4],score:0,shots:0,hits:0})),
+    current:0,shotsUsed:0,shotsPerTurn:config.shotsPerTurn||3,
+    turnsTaken:config.players.map(()=>0),
+    rounds:config.rounds==null?3:config.rounds, /* 0 = endless */
+    phase:'ready',targets:[],seq:0,lastEvent:null,winners:null,streak:0
+  };
+  function spawnPos(r,others){
+    const ry=r*aspect;
+    let best=null,bestScore=-1;
+    for(let tries=0;tries<900;tries++){
+      const x=r+0.025+rng()*Math.max(0.01,1-2*r-0.05);
+      const y=ry+0.035+rng()*Math.max(0.01,1-2*ry-0.07);
+      let minRatio=1e9;
+      for(const t of others){
+        const dx=(x-t.x)*aspect,dy=y-t.y,need=(r+t.r)*aspect+0.03;
+        minRatio=Math.min(minRatio,Math.sqrt(dx*dx+dy*dy)/need);
+      }
+      if(minRatio>=1)return {x,y};
+      if(minRatio>bestScore){bestScore=minRatio;best={x,y};}
+    }
+    return best||{x:0.5,y:0.5};
+  }
+  function pick(list){return list[(rng()*list.length)|0];}
+  function makeTarget(type,others){
+    const def=TARGET_TYPES[type],pos=spawnPos(def.r,others);
+    let points=def.points;
+    if(type==='mystery')points=pick([10,20,20,30,50]);
+    return {id:'t'+(++targetSeq),type,x:pos.x,y:pos.y,r:def.r,points,
+      color:BALLOON_COLORS[(rng()*BALLOON_COLORS.length)|0],
+      bobDelay:-(rng()*2.6),bobDur:2.2+rng()*1.4};
+  }
+  function freshTargets(){
+    const commons=[...COMMON_TYPES].sort(()=>rng()-0.5);
+    const smalls=[...SMALL_TYPES].sort(()=>rng()-0.5);
+    const roll=rng();
+    const special=roll<0.5?'star':roll<0.75?'bomb':'mystery';
+    const types=[...commons,...smalls.slice(0,2),special],out=[];
+    for(const t of types)out.push(makeTarget(t,out));
+    return out;
+  }
+  function respawnType(){
+    const has=t=>S.targets.some(x=>x.type===t),roll=rng();
+    if(roll<0.52)return pick(COMMON_TYPES);
+    if(roll<0.82)return pick(SMALL_TYPES);
+    if(roll<0.89&&!has('star'))return 'star';
+    if(roll<0.95&&!has('bomb'))return 'bomb';
+    if(!has('mystery'))return 'mystery';
+    return pick(COMMON_TYPES);
+  }
+  function snapshot(){
+    return JSON.stringify({scores:S.players.map(p=>p.score),
+      stats:S.players.map(p=>({shots:p.shots,hits:p.hits})),current:S.current,
+      shotsUsed:S.shotsUsed,turnsTaken:S.turnsTaken,targets:S.targets,streak:S.streak});
+  }
+  function emit(event){
+    if(event)S.lastEvent=event;
+    if(hooks.onChange)hooks.onChange(getState(),S.lastEvent);
+  }
+  function getState(){
+    return JSON.parse(JSON.stringify({
+      players:S.players,current:S.current,shotsUsed:S.shotsUsed,
+      shotsPerTurn:S.shotsPerTurn,turnsTaken:S.turnsTaken,rounds:S.rounds,
+      round:S.rounds?Math.min(S.rounds,Math.min(...S.turnsTaken)+1):Math.min(...S.turnsTaken)+1,
+      phase:S.phase,targets:S.targets,seq:S.seq,lastEvent:S.lastEvent,streak:S.streak,
+      winners:S.winners,aspect
+    }));
+  }
+  function finish(){
+    const best=Math.max(...S.players.map(p=>p.score));
+    S.winners=S.players.map((p,i)=>p.score===best?i:-1).filter(i=>i>=0);
+    S.phase='over';S.seq++;
+    emit({seq:S.seq,kind:'over',winners:S.winners});
+  }
+  function afterWait(){
+    timer=null;
+    if(S.shotsUsed>=S.shotsPerTurn){
+      S.turnsTaken[S.current]++;
+      if(S.rounds>0&&S.turnsTaken.every(t=>t>=S.rounds)){finish();return;}
+      S.current=(S.current+1)%S.players.length;S.shotsUsed=0;S.streak=0;
+      S.phase='banner';S.seq++;
+      emit({seq:S.seq,kind:'turn',playerIdx:S.current});
+      timer=schedule(()=>{timer=null;S.phase='ready';S.seq++;
+        emit({seq:S.seq,kind:'ready',playerIdx:S.current});},bannerMs);
+    }else{
+      S.phase='ready';S.seq++;
+      emit({seq:S.seq,kind:'ready',playerIdx:S.current});
+    }
+  }
+  function shoot(x,y,source,clientShotId){
+    if(clientShotId){
+      if(seenShotIds.has(clientShotId))return {ignored:'duplicate'};
+      seenShotIds.add(clientShotId);
+      if(seenShotIds.size>400){const first=seenShotIds.values().next().value;seenShotIds.delete(first);}
+    }
+    if(S.phase!=='ready')return {ignored:S.phase};
+    history.push(snapshot());if(history.length>60)history.shift();
+    let hit=null,bestRatio=1e9;
+    for(const t of S.targets){
+      const dx=(x-t.x)*aspect,dy=y-t.y;
+      /* Generous margin: a bouncing dart's impact point is approximate.
+         The bomb keeps its exact radius — near misses there are safe. */
+      const R=t.r*aspect*(t.type==='bomb'?1:1.4);
+      const ratio=Math.sqrt(dx*dx+dy*dy)/R;
+      if(ratio<=1&&ratio<bestRatio){bestRatio=ratio;hit=t;}
+    }
+    const playerIdx=S.current;S.shotsUsed++;S.seq++;
+    S.players[playerIdx].shots++;
+    let event;
+    if(hit){
+      S.streak=hit.points>0?S.streak+1:0;
+      if(hit.points>0)S.players[playerIdx].hits++;
+      S.players[playerIdx].score+=hit.points;
+      S.targets=S.targets.filter(t=>t.id!==hit.id);
+      S.targets.push(makeTarget(respawnType(),S.targets));
+      event={seq:S.seq,kind:'hit',x,y,points:hit.points,playerIdx,streak:S.streak,
+        targetType:hit.type,targetId:hit.id,targetColor:hit.color,targetR:hit.r,
+        source:source||'tap'};
+    }else{
+      S.streak=0;
+      event={seq:S.seq,kind:'miss',x,y,points:0,playerIdx,streak:0,source:source||'tap'};
+    }
+    S.phase='wait';
+    emit(event);
+    timer=schedule(afterWait,waitMs);
+    return event;
+  }
+  function undo(){
+    if(!history.length)return false;
+    if(timer){cancel(timer);timer=null;}
+    const s=JSON.parse(history.pop());
+    s.scores.forEach((sc,i)=>S.players[i].score=sc);
+    if(s.stats)s.stats.forEach((st,i)=>{S.players[i].shots=st.shots;S.players[i].hits=st.hits;});
+    S.current=s.current;S.shotsUsed=s.shotsUsed;S.turnsTaken=s.turnsTaken;
+    S.targets=s.targets;S.streak=s.streak||0;S.winners=null;S.phase='ready';S.seq++;
+    emit({seq:S.seq,kind:'undo',playerIdx:S.current});
+    return true;
+  }
+  function pause(){
+    if(S.phase!=='ready')return false;
+    S.phase='paused';S.seq++;emit({seq:S.seq,kind:'paused',playerIdx:S.current});return true;
+  }
+  function resume(){
+    if(S.phase!=='paused')return false;
+    S.phase='ready';S.seq++;emit({seq:S.seq,kind:'ready',playerIdx:S.current});return true;
+  }
+  function endGame(){
+    if(S.phase==='over')return false;
+    if(timer){cancel(timer);timer=null;}
+    finish();return true;
+  }
+  function reset(startBanner){
+    if(timer){cancel(timer);timer=null;}
+    S.players.forEach(p=>{p.score=0;p.shots=0;p.hits=0;});
+    S.current=0;S.shotsUsed=0;S.turnsTaken=S.players.map(()=>0);
+    S.winners=null;S.streak=0;S.targets=freshTargets();history=[];S.seq++;
+    if(startBanner){
+      S.phase='banner';
+      emit({seq:S.seq,kind:'turn',playerIdx:0,first:true});
+      timer=schedule(()=>{timer=null;S.phase='ready';S.seq++;
+        emit({seq:S.seq,kind:'ready',playerIdx:0});},bannerMs);
+    }else{
+      S.phase='ready';
+      emit({seq:S.seq,kind:'ready',playerIdx:0,first:true});
+    }
+  }
+  S.targets=freshTargets();
+  return {shoot,undo,pause,resume,endGame,reset,getState,
+    setAspect(a){if(a>0.2&&a<5)aspect=a;},
+    get phase(){return S.phase;}};
+}
+</script>
+<script>
+/* ================= settings ================= */
+/* Shared JJHQ player name: set once (e.g. on the family splash) and every
+   game on this origin uses it. Stored as a plain string under
+   jjhq_player_name; existing nerf-settings / outbox / calibration /
+   rooms-relay state is left exactly as it was. */
+const SHARED_NAME_KEY='jjhq_player_name';
+function sharedPlayerName(){
+  try{
+    let v=localStorage.getItem(SHARED_NAME_KEY);
+    if(!v)return '';
+    v=String(v).trim();
+    if(v.startsWith('"')){try{v=String(JSON.parse(v)||'').trim();}catch(e){}}
+    return v.slice(0,16);
+  }catch(e){return '';}
+}
+function setSharedPlayerName(name){
+  const v=String(name||'').trim().slice(0,16);
+  if(!v)return;
+  try{localStorage.setItem(SHARED_NAME_KEY,v);}catch(e){}
+}
+const savedSettings=store('nerf-settings-v1');
+const settings=Object.assign(
+  {names:['Harvey','Quentin'],rounds:3,still:false,sound:true,speech:false,syncLeaderboard:true},
+  savedSettings||{});
+if(!Array.isArray(settings.names)||!settings.names.length)settings.names=['Harvey','Quentin'];
+function saveSettings(){store('nerf-settings-v1',settings);}
+/* Seed player 1 from the shared name only while the line-up is still the
+   untouched default — a line-up someone chose here is never clobbered. */
+(function seedSharedName(){
+  const shared=sharedPlayerName();
+  if(!shared||settings.sharedNameSeeded)return;
+  const isDefault=JSON.stringify(settings.names.map(n=>String(n).trim()))===
+    JSON.stringify(['Harvey','Quentin']);
+  const alreadyPlaying=settings.names.some(
+    n=>String(n).trim().toLowerCase()===shared.toLowerCase());
+  if((!savedSettings||isDefault)&&!alreadyPlaying){
+    settings.names[0]=shared;
+    settings.sharedNameSeeded=true;
+    saveSettings();
+  }
+})();
+
+/* ================= screen wake lock =================
+   Keep the screen awake while the camera is watching / a game is on the
+   wall, so the phone never sleeps mid-turn. Best-effort: browsers
+   without Wake Lock just carry on as before. */
+let wakeLockSentinel=null,wakeLockWanted=false;
+async function requestWakeLock(){
+  wakeLockWanted=true;
+  if(!('wakeLock' in navigator)||wakeLockSentinel)return;
+  if(document.visibilityState&&document.visibilityState!=='visible')return;
+  try{
+    const sentinel=await navigator.wakeLock.request('screen');
+    wakeLockSentinel=sentinel;
+    sentinel.addEventListener('release',()=>{
+      if(wakeLockSentinel===sentinel)wakeLockSentinel=null;
+    });
+    if(!wakeLockWanted)releaseWakeLock();
+  }catch(e){/* unsupported / denied: carry on */}
+}
+function releaseWakeLock(){
+  wakeLockWanted=false;
+  if(wakeLockSentinel){
+    const sentinel=wakeLockSentinel;wakeLockSentinel=null;
+    try{sentinel.release();}catch(e){}
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  /* Wake locks are dropped when the page hides; take it back on return. */
+  if(document.visibilityState==='visible'&&wakeLockWanted)requestWakeLock();
+});
+
+/* ================= sound (synthesised, no files) ================= */
+const Sound={
+  ctx:null,
+  ensure(){
+    if(!settings.sound)return null;
+    try{
+      if(!this.ctx)this.ctx=new (window.AudioContext||window.webkitAudioContext)();
+      if(this.ctx.state==='suspended')this.ctx.resume();
+      return this.ctx;
+    }catch(e){return null;}
+  },
+  tone(freq,dur,type,vol,slideTo,delay){
+    const ctx=this.ensure();if(!ctx)return;
+    const t0=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
+    o.type=type||'sine';o.frequency.setValueAtTime(freq,t0);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t0+dur);
+    g.gain.setValueAtTime(vol||0.25,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    o.connect(g).connect(ctx.destination);o.start(t0);o.stop(t0+dur+0.05);
+  },
+  noise(dur,vol,filterFreq,delay){
+    const ctx=this.ensure();if(!ctx)return;
+    const t0=ctx.currentTime+(delay||0),len=Math.max(1,(ctx.sampleRate*dur)|0);
+    const buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=ctx.createBufferSource();src.buffer=buf;
+    const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=filterFreq||900;
+    const g=ctx.createGain();g.gain.setValueAtTime(vol||0.5,t0);
+    g.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+    src.connect(f).connect(g).connect(ctx.destination);src.start(t0);
+  },
+  pop(){this.noise(0.16,0.6,2600);this.tone(520,0.16,'sine',0.3,90);},
+  boom(){this.noise(0.55,0.75,700);this.tone(150,0.55,'sine',0.55,38);this.noise(0.25,0.4,2400,0.02);},
+  star(){this.boom();[880,1174,1568,2093].forEach((f,i)=>this.tone(f,0.32,'triangle',0.22,null,0.06*i));},
+  miss(){this.tone(220,0.28,'sine',0.25,110);this.noise(0.14,0.3,420);
+    this.tone(88,0.34,'sine',0.55,42);}, /* splat + thud */
+  combo(streak){const base=660*Math.pow(1.122,Math.min(6,streak));
+    this.tone(base,0.2,'triangle',0.26);this.tone(base*1.335,0.28,'triangle',0.26,null,0.09);},
+  bomb(){this.boom();this.tone(392,0.4,'sawtooth',0.18,98,0.05);this.tone(196,0.5,'square',0.12,65,0.12);},
+  mystery(){this.pop();[659,880,1318].forEach((f,i)=>this.tone(f,0.26,'triangle',0.22,null,0.07*i));},
+  turn(){this.tone(659,0.16,'triangle',0.28);this.tone(988,0.24,'triangle',0.28,null,0.15);},
+  fanfare(){[523,659,784,1046,784,1046].forEach((f,i)=>this.tone(f,0.34,'triangle',0.3,null,0.16*i));}
+};
+function speak(text){
+  if(!settings.speech||!window.speechSynthesis)return;
+  try{speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);u.rate=1.02;speechSynthesis.speak(u);}catch(e){}
+}
+document.addEventListener('pointerdown',()=>{if(settings.sound)Sound.ensure();},{passive:true});
+
+/* ================= target artwork ================= */
+function targetSVG(t){
+  const col=safeColor(t.color,'#ff4d5e'),O='#17203a';
+  const eye=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r||4}" fill="${O}"/>`;
+  switch(t.type){
+  case 'duck':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <ellipse cx="46" cy="66" rx="38" ry="27" fill="#ffd21f" stroke="${O}" stroke-width="4"/>
+    <path d="M14 58 q-10-14 4-20 q4 12 12 16z" fill="#ffd21f" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="70" cy="34" r="24" fill="#ffd21f" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="92" cy="42" rx="11" ry="7" fill="#f97316" stroke="${O}" stroke-width="3.5"/>
+    <path d="M30 66 q16-14 32 0 q-16 12-32 0z" fill="#f5b301" stroke="${O}" stroke-width="3.5"/>
+    ${eye(74,30,4.4)}<circle cx="60" cy="44" r="5" fill="#fb923c" opacity=".8"/></svg>`;
+  case 'cupcake':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M24 52 h52 l-7 42 a5 5 0 0 1-5 4 H36 a5 5 0 0 1-5-4z" fill="#38bdf8" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M36 56 l3 36 M50 56 v38 M64 56 l-3 36" stroke="${O}" stroke-width="3" opacity=".45"/>
+    <path d="M18 52 q-6-16 12-18 q-2-14 14-14 q4-12 16-6 q14-4 16 10 q16 2 10 16 q10 8-2 12z"
+      fill="${col}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="50" cy="10" r="8" fill="#dc2626" stroke="${O}" stroke-width="3.5"/>
+    ${eye(40,40,3.6)}${eye(60,40,3.6)}
+    <path d="M42 47 q8 6 16 0" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  case 'pumpkin':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M46 16 q2-12 14-12 q-2 8-6 12z" fill="#16a34a" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="58" rx="42" ry="36" fill="#f97316" stroke="${O}" stroke-width="4"/>
+    <path d="M32 28 q-12 30 0 60 M68 28 q12 30 0 60" fill="none" stroke="#c2410c" stroke-width="3.5"/>
+    <polygon points="32,48 42,48 37,58" fill="${O}"/><polygon points="58,48 68,48 63,58" fill="${O}"/>
+    <path d="M28 68 q8 10 14 2 q6 10 12 0 q6 8 14-2 q-4 16-22 16 q-16 0-18-16z" fill="${O}"/></svg>`;
+  case 'ufo':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M28 44 a22 20 0 0 1 44 0z" fill="#7dd3fc" stroke="${O}" stroke-width="4"/>
+    <circle cx="50" cy="34" r="9" fill="#2ee66b" stroke="${O}" stroke-width="3.5"/>
+    ${eye(46,32,2.4)}${eye(54,32,2.4)}
+    <ellipse cx="50" cy="58" rx="47" ry="18" fill="#8b5cf6" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="50" cy="52" rx="34" ry="11" fill="#a78bfa"/>
+    <circle cx="24" cy="60" r="5.5" fill="#ffc531" stroke="${O}" stroke-width="3"/>
+    <circle cx="50" cy="66" r="5.5" fill="#ff4d5e" stroke="${O}" stroke-width="3"/>
+    <circle cx="76" cy="60" r="5.5" fill="#2ee66b" stroke="${O}" stroke-width="3"/>
+    <path d="M36 76 l-6 16 M64 76 l6 16" stroke="${O}" stroke-width="4" stroke-linecap="round"/></svg>`;
+  case 'snowman':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M22 52 L6 38 M78 52 L94 38" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="50" cy="72" r="26" fill="#ffffff" stroke="${O}" stroke-width="4"/>
+    <circle cx="50" cy="34" r="20" fill="#ffffff" stroke="${O}" stroke-width="4"/>
+    <rect x="34" y="4" width="32" height="8" rx="3" fill="${O}"/>
+    <rect x="39" y="-2" width="22" height="10" rx="3" fill="#dc2626" stroke="${O}" stroke-width="3"/>
+    <path d="M32 50 q18 8 36 0 l-2 10 q-16 6-32 0z" fill="#dc2626" stroke="${O}" stroke-width="3.5"/>
+    <polygon points="50,34 72,39 50,43" fill="#f97316" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    ${eye(42,30,3.4)}${eye(56,28,3.4)}
+    <circle cx="50" cy="70" r="3.6" fill="${O}"/><circle cx="50" cy="82" r="3.6" fill="${O}"/></svg>`;
+  case 'pirate':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <line x1="50" y1="6" x2="50" y2="70" stroke="#92400e" stroke-width="5"/>
+    <polygon points="50,8 78,16 50,26" fill="#17203a"/>
+    <path d="M52 28 q26 8 20 30 H52z" fill="#ffffff" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M48 32 q-22 6-17 24 h17z" fill="#ff4d5e" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M12 64 h76 l-10 24 a6 6 0 0 1-6 4 H30 a6 6 0 0 1-6-4z" fill="#b45309" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="34" cy="76" r="5" fill="#ffc531" stroke="${O}" stroke-width="3"/>
+    <circle cx="52" cy="76" r="5" fill="#ffc531" stroke="${O}" stroke-width="3"/>
+    <circle cx="70" cy="76" r="5" fill="#ffc531" stroke="${O}" stroke-width="3"/></svg>`;
+  case 'dragon':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M58 30 q26-22 36-6 q-14 4-14 14 q10 0 12 8 q-18 8-34-4z" fill="#f472b6" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M20 78 q-16 2-14-14 q10 6 18 2z" fill="#16a34a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    <ellipse cx="46" cy="66" rx="30" ry="27" fill="#22c55e" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="46" cy="74" rx="16" ry="17" fill="#fef08a" stroke="${O}" stroke-width="3"/>
+    <circle cx="34" cy="34" r="23" fill="#22c55e" stroke="${O}" stroke-width="4"/>
+    <polygon points="20,16 26,4 32,15" fill="#ffc531" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <polygon points="38,13 46,3 50,14" fill="#ffc531" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="20" cy="44" rx="13" ry="10" fill="#86efac" stroke="${O}" stroke-width="3.5"/>
+    ${eye(14,42,2.6)}${eye(38,30,4.4)}
+    <path d="M14 50 q8 6 16 2" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/>
+    <polygon points="24,52 28,52 26,59" fill="#ffffff" stroke="${O}" stroke-width="2"/></svg>`;
+  case 'bomb':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M56 26 q4-16 20-16" fill="none" stroke="#92400e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M78 2 l3 8 8-3-6 7 7 5-9 1 2 9-7-6-6 7-1-9-9 1 6-7-7-5 9-1-2-9 7 6z"
+      fill="#ffc531" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
+    <rect x="42" y="20" width="18" height="12" rx="3" fill="#64748b" stroke="${O}" stroke-width="3.5"/>
+    <circle cx="50" cy="62" r="36" fill="#1f2937" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="36" cy="46" rx="10" ry="14" fill="#ffffff" opacity=".28" transform="rotate(-20 36 46)"/>
+    <text x="50" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="30" fill="#ffffff">NO!</text></svg>`;
+  case 'mystery':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="12" y="12" width="76" height="76" rx="20" fill="#7c3aed" stroke="${O}" stroke-width="4"/>
+    <rect x="22" y="22" width="56" height="56" rx="14" fill="#8b5cf6"/>
+    <text x="50" y="74" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700"
+      font-size="58" fill="#ffffff">?</text>
+    <circle cx="24" cy="24" r="4" fill="#ffc531"/><circle cx="78" cy="30" r="3.4" fill="#ffc531"/>
+    <circle cx="74" cy="78" r="4" fill="#ffc531"/></svg>`;
+  case 'robot':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <line x1="50" y1="8" x2="50" y2="20" stroke="${O}" stroke-width="4"/>
+    <circle cx="50" cy="8" r="6.5" fill="#ff4d5e" stroke="${O}" stroke-width="3"/>
+    <rect x="3" y="42" width="11" height="20" rx="4" fill="#f59e0b" stroke="${O}" stroke-width="3.5"/>
+    <rect x="86" y="42" width="11" height="20" rx="4" fill="#f59e0b" stroke="${O}" stroke-width="3.5"/>
+    <rect x="14" y="20" width="72" height="62" rx="14" fill="#38bdf8" stroke="${O}" stroke-width="4"/>
+    <rect x="22" y="30" width="56" height="30" rx="10" fill="#17203a"/>
+    <circle cx="38" cy="45" r="6" fill="#2ee66b"/><circle cx="62" cy="45" r="6" fill="#2ee66b"/>
+    <rect x="34" y="68" width="32" height="7" rx="3.5" fill="#17203a"/>
+    <circle cx="50" cy="90" r="5.5" fill="#ffc531" stroke="${O}" stroke-width="3"/></svg>`;
+  case 'star':return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon points="50,4 61,37 96,37 68,58 78,92 50,71 22,92 32,58 4,37 39,37"
+      fill="#ffc531" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+    ${eye(42,48,3.6)}${eye(58,48,3.6)}
+    <path d="M42 59 q8 6 16 0" fill="none" stroke="${O}" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+  default:return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M50 84 q-6 6 0 10 q6 3 0 6" fill="none" stroke="${O}" stroke-width="2.6"/>
+    <polygon points="44,78 56,78 50,88" fill="${col}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
+    <ellipse cx="50" cy="42" rx="36" ry="40" fill="${col}" stroke="${O}" stroke-width="4"/>
+    <ellipse cx="36" cy="26" rx="10" ry="16" fill="#ffffff" opacity=".55" transform="rotate(-18 36 26)"/>
+    ${eye(63,44)}${eye(40,44)}
+    <path d="M40 58 q10 8 20 0" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+  }
+}
+const SPLAT_SVG=`<svg width="74" height="74" viewBox="0 0 100 100" aria-hidden="true">
+  <path d="M50 14 L58 34 L80 24 L68 44 L90 50 L68 58 L80 78 L58 66 L50 88 L42 66 L20 78 L32 58 L10 50 L32 44 L20 24 L42 34 Z"
+    fill="#fb923c" stroke="#ffedd5" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="50" cy="50" r="13" fill="#ea580c"/></svg>`;
+
+/* ================= wall rendering + FX ================= */
+let mode=null,engine=null,wallState=null,lastFxSeq=-1,confettiSeq=-1;
+const targetEls=new Map();
+const displayedScores=new Map(),scoreAnimIds=new Map();
+let prevShotsUsedRender=0;
+function animateScore(el,idx,to){
+  const from=displayedScores.has(idx)?displayedScores.get(idx):to;
+  displayedScores.set(idx,to);
+  if(from===to){el.textContent=to;return;}
+  if(scoreAnimIds.has(idx))cancelAnimationFrame(scoreAnimIds.get(idx));
+  el.classList.add('counting');
+  if(to<from)el.classList.add('down');
+  const t0=performance.now(),dur=620;
+  const step=now=>{
+    const k=clamp((now-t0)/dur,0,1),e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e);
+    if(k<1)scoreAnimIds.set(idx,requestAnimationFrame(step));
+    else{el.textContent=to;scoreAnimIds.delete(idx);
+      setTimeout(()=>el.classList.remove('counting','down'),80);}
+  };
+  scoreAnimIds.set(idx,requestAnimationFrame(step));
+}
+const playRect=$('playRect'),fxCanvas=$('fxCanvas'),fxCtx=fxCanvas.getContext('2d');
+let particles=[],fxRunning=false;
+function sizeFx(){
+  const r=playRect.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  fxCanvas.width=Math.max(2,r.width*dpr);fxCanvas.height=Math.max(2,r.height*dpr);
+  const cc=$('confettiCanvas');cc.width=fxCanvas.width;cc.height=fxCanvas.height;
+  if(engine)engine.setAspect(r.width/Math.max(1,r.height));
+}
+window.addEventListener('resize',()=>{if(mode&&mode!=='phone')sizeFx();});
+function explode(x,y,color,big){
+  const W=fxCanvas.width,H=fxCanvas.height,cx=x*W,cy=y*H;
+  const cols=[color||'#ffc531','#ffffff','#ffc531','#ff4d5e','#38bdf8','#2ee66b'];
+  const n=big?220:130;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2,sp=(0.3+Math.random()*1.9)*(big?W*0.013:W*0.0095);
+    particles.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-H*0.0025,
+      life:1,decay:0.02+Math.random()*0.025,size:2.5+Math.random()*(big?8:6),
+      rot:Math.random()*Math.PI,vr:-0.3+Math.random()*0.6,
+      rect:Math.random()<0.45,
+      color:cols[(Math.random()*cols.length)|0]});
+  }
+  /* double shockwave ring */
+  [0,110].forEach(delay=>{
+    setTimeout(()=>{
+      const ring=document.createElement('div');ring.className='hit-ring';
+      ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
+      if(big)ring.style.borderColor='#ffc531';
+      playRect.appendChild(ring);setTimeout(()=>ring.remove(),720);
+    },delay);
+  });
+  if(!fxRunning){fxRunning=true;requestAnimationFrame(fxStep);}
+}
+function hitFlash(x,y){
+  const f=document.createElement('div');f.className='hit-flash';
+  f.style.setProperty('--fx',(x*100)+'%');f.style.setProperty('--fy',(y*100)+'%');
+  playRect.appendChild(f);setTimeout(()=>f.remove(),340);
+}
+function screenShake(big){
+  playRect.classList.remove('shake','shake-big');
+  void playRect.offsetWidth; /* restart animation */
+  playRect.classList.add(big?'shake-big':'shake');
+  setTimeout(()=>playRect.classList.remove('shake','shake-big'),big?580:460);
+}
+function squashGhost(ev){
+  if(!ev.targetType)return;
+  const g=document.createElement('div');g.className='target-ghost';
+  g.innerHTML=targetSVG({type:ev.targetType,color:ev.targetColor});
+  const r=clamp(safeNum(ev.targetR,0.07),0.03,0.12);
+  g.style.left=(ev.x*100)+'%';g.style.top=(ev.y*100)+'%';
+  g.style.width=(r*200)+'%';g.style.aspectRatio='1';
+  playRect.appendChild(g);setTimeout(()=>g.remove(),520);
+}
+function fxStep(){
+  fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);
+  particles=particles.filter(p=>p.life>0);
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=fxCanvas.height*0.00035;p.vx*=0.985;p.life-=p.decay;
+    fxCtx.globalAlpha=Math.max(0,p.life);fxCtx.fillStyle=p.color;
+    if(p.rect){
+      p.rot=(p.rot||0)+(p.vr||0);
+      fxCtx.save();fxCtx.translate(p.x,p.y);fxCtx.rotate(p.rot);
+      fxCtx.fillRect(-p.size,-p.size*0.62,p.size*2,p.size*1.24);fxCtx.restore();
+    }else{
+      fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.size,0,Math.PI*2);fxCtx.fill();
+    }
+  }
+  fxCtx.globalAlpha=1;
+  if(particles.length)requestAnimationFrame(fxStep);
+  else{fxRunning=false;fxCtx.clearRect(0,0,fxCanvas.width,fxCanvas.height);}
+}
+function floatText(x,y,text,cls){
+  const el=document.createElement('div');
+  el.className='float-pts'+(cls?' '+cls:'');el.textContent=text;
+  el.style.left=(clamp(x,0.08,0.92)*100)+'%';el.style.top=(clamp(y,0.1,0.9)*100)+'%';
+  playRect.appendChild(el);setTimeout(()=>el.remove(),1180);
+}
+function showSplat(x,y){
+  const el=document.createElement('div');el.className='splat';el.innerHTML=SPLAT_SVG;
+  el.style.left=(x*100)+'%';el.style.top=(y*100)+'%';
+  /* Remove before READY returns so nothing changes inside the rectangle then. */
+  playRect.appendChild(el);setTimeout(()=>el.remove(),1180);
+}
+function runConfetti(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const cc=$('confettiCanvas'),ctx=cc.getContext('2d');
+  cc.style.display='block';
+  const cols=['#ff4d5e','#ffc531','#2ee66b','#38bdf8','#f472b6','#ffffff'];
+  const bits=Array.from({length:170},()=>({x:Math.random()*cc.width,y:-30-Math.random()*cc.height*0.5,
+    w:6+Math.random()*8,h:9+Math.random()*12,vy:2+Math.random()*3.6,vx:-1.4+Math.random()*2.8,
+    rot:Math.random()*Math.PI,vr:-0.12+Math.random()*0.24,
+    color:cols[(Math.random()*cols.length)|0]}));
+  const t0=performance.now();
+  (function step(now){
+    ctx.clearRect(0,0,cc.width,cc.height);
+    for(const b of bits){
+      b.y+=b.vy;b.x+=b.vx+Math.sin(now/240+b.rot)*0.8;b.rot+=b.vr;
+      ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);
+      ctx.fillStyle=b.color;ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h);ctx.restore();
+    }
+    if(now-t0<4200)requestAnimationFrame(step);
+    else{cc.style.display='none';ctx.clearRect(0,0,cc.width,cc.height);}
+  })(t0);
+}
+function phaseLabel(phase){
+  return phase==='ready'?'READY':phase==='paused'?'PAUSED':phase==='over'?'GAME OVER':'WAIT';
+}
+function renderWall(state){
+  wallState=state;
+  if(state.lastEvent&&state.lastEvent.first){displayedScores.clear();prevShotsUsedRender=0;}
+  const bar=$('scorebar');bar.innerHTML='';
+  state.players.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='pcard'+(i===state.current&&state.phase!=='over'?' active':'');
+    d.style.setProperty('--pc',safeColor(p.color));
+    d.innerHTML=`<span class="pdot"></span><span class="pname"></span>
+      <span class="turn-tag">SHOOTING</span><span class="pscore"></span>`;
+    d.querySelector('.pname').textContent=p.name;
+    bar.appendChild(d);
+    animateScore(d.querySelector('.pscore'),i,safeNum(p.score));
+  });
+  const pill=document.createElement('div');
+  pill.className='status-pill '+(state.phase==='ready'?'ready':state.phase==='paused'?'paused':'wait');
+  let dots='';
+  const pipJustUsed=state.shotsUsed>prevShotsUsedRender?state.shotsUsed-1:-1;
+  for(let i=0;i<state.shotsPerTurn;i++)
+    dots+=`<span class="${i<state.shotsUsed?'used':''}${i===pipJustUsed?' just-used':''}"></span>`;
+  prevShotsUsedRender=state.shotsUsed;
+  const combo=(state.phase==='wait'&&safeNum(state.streak)>=2)
+    ?`<span class="combo-badge">🔥 ${safeNum(state.streak)} IN A ROW!</span>`:'';
+  pill.innerHTML=`<span class="ready-word">${phaseLabel(state.phase)}</span>
+    <span class="shot-dots" aria-label="${state.shotsUsed} of ${state.shotsPerTurn} shots used">${dots}</span>${combo}`;
+  bar.appendChild(pill);
+  $('wallModeLabel').textContent=
+    (mode==='practice'?'🎯 Practice':mode==='mirror'?'📱 Mirror mode':'📽 Projector')+
+    (state.rounds?` · Turn ${state.round} of ${state.rounds}`:' · Endless')+
+    ` · ${state.players[state.current].name} to shoot`;
+  $('pauseBtn').textContent=state.phase==='paused'?'▶ Resume':'⏸ Pause';
+  $('pauseBtn').disabled=!(state.phase==='ready'||state.phase==='paused');
+  /* Freeze everything inside the rectangle while READY (and paused/over):
+     bobbing/spawn animation only runs during WAIT and turn banners, when
+     detection is disarmed, so the game can never trigger itself. */
+  playRect.classList.toggle('still',
+    effectiveStill()||state.phase==='ready'||state.phase==='paused'||state.phase==='over');
+  playRect.classList.toggle('show-corners',mode==='projector'||mode==='mirror');
+  /* targets diff */
+  const seen=new Set();
+  for(const t of state.targets){
+    seen.add(t.id);
+    let el=targetEls.get(t.id);
+    if(!el){
+      el=document.createElement('div');
+      /* No entrance animation if we are already READY — it must finish first. */
+      el.className='target'+(state.phase==='ready'?'':' spawn');
+      const ptsLabel=t.type==='bomb'?"DON'T SHOOT −20":t.type==='mystery'?'?':safeNum(t.points);
+      const ptsCls=t.type==='bomb'?' bomb':t.type==='mystery'?' mystery':'';
+      el.innerHTML=`<div class="bob" style="animation-delay:${safeNum(t.bobDelay)}s;animation-duration:${clamp(safeNum(t.bobDur,2.6),0.5,8)}s">${targetSVG(t)}</div><span class="pts${ptsCls}">${ptsLabel}</span>`;
+      playRect.appendChild(el);targetEls.set(t.id,el);
+      setTimeout(()=>el.classList.remove('spawn'),500);
+    }
+    el.style.left=(t.x*100)+'%';el.style.top=(t.y*100)+'%';
+    el.style.width=(t.r*200)+'%';el.style.aspectRatio='1';
+  }
+  for(const [id,el] of [...targetEls])if(!seen.has(id)){el.remove();targetEls.delete(id);}
+  /* banner */
+  const banner=$('banner'),big=$('bannerBig'),sub=$('bannerSub'),
+        scores=$('bannerScores'),btns=$('bannerBtns');
+  scores.innerHTML='';btns.innerHTML='';
+  if(state.phase==='banner'){
+    const p=state.players[state.current];
+    big.textContent=p.name+"'s turn!";big.style.color=p.color;
+    sub.textContent='3 shots — wait for READY…';
+    banner.classList.add('on');
+  }else if(state.phase==='paused'){
+    big.textContent='⏸ PAUSED';big.style.color='var(--gold)';
+    sub.textContent='Collect your darts, then resume.';
+    btns.innerHTML='<button class="primary" id="bannerResumeBtn">▶ Resume</button>';
+    banner.classList.add('on');
+    $('bannerResumeBtn').onclick=()=>localControl('resume');
+  }else if(state.phase==='over'){
+    const names=state.winners.map(i=>state.players[i].name);
+    big.textContent=names.length>1?'🤝 It\'s a tie!':'🏆 '+names[0]+' wins!';
+    big.style.color=names.length>1?'var(--gold)':state.players[state.winners[0]].color;
+    sub.textContent=names.length>1?names.join(' and ')+' share the trophy!':'Great shooting!';
+    [...state.players].sort((a,b)=>b.score-a.score).forEach(p=>{
+      const row=document.createElement('div');row.className='srow';
+      row.innerHTML=`<span style="width:20px;height:20px;border-radius:50%;background:${safeColor(p.color)}"></span><span class="nm"></span><span class="sc">${safeNum(p.score)}</span>`;
+      row.querySelector('.nm').textContent=p.name;scores.appendChild(row);
+    });
+    btns.innerHTML='<button class="primary" id="againBtn">▶ Play again</button><button class="warn" id="boardBtn">🏆 Leaderboard</button><button id="setupBtn">Change setup</button>';
+    banner.classList.add('on');
+    $('againBtn').onclick=()=>localControl('playAgain');
+    $('boardBtn').onclick=()=>openLeaderboard();
+    $('setupBtn').onclick=()=>exitToLanding();
+    if(confettiSeq!==state.seq){confettiSeq=state.seq;runConfetti();setTimeout(runConfetti,850);}
+  }else banner.classList.remove('on');
+  /* FX for new events */
+  const ev=state.lastEvent;
+  if(ev&&ev.seq>lastFxSeq){
+    const firstRender=lastFxSeq===-1;lastFxSeq=ev.seq;
+    if(!firstRender){
+      if(ev.kind==='hit'){
+        const big=['star','mystery','bomb'].includes(ev.targetType);
+        const col=ev.targetType==='star'?'#ffc531':ev.targetType==='bomb'?'#1f2937':
+          ev.targetType==='mystery'?'#7c3aed':'#ff4d5e';
+        /* Everything fires immediately on detection, all inside WAIT. */
+        squashGhost(ev);
+        explode(ev.x,ev.y,col,big);
+        hitFlash(ev.x,ev.y);
+        screenShake(big);
+        if(ev.targetType==='bomb')floatText(ev.x,ev.y,'−20 BOMB!','bomb');
+        else if(ev.targetType==='mystery')floatText(ev.x,ev.y,'? = +'+ev.points+'!');
+        else floatText(ev.x,ev.y,'+'+ev.points);
+        if(safeNum(ev.streak)>=2){
+          setTimeout(()=>floatText(ev.x,clamp(ev.y+0.14,0.12,0.92),
+            '🔥 x'+ev.streak+' COMBO!','combo'),180);
+          Sound.combo(ev.streak);
+        }
+        if(ev.targetType==='star')Sound.star();
+        else if(ev.targetType==='bomb')Sound.bomb();
+        else if(ev.targetType==='mystery')Sound.mystery();
+        else if(['robot','ufo','dragon','pirate','snowman'].includes(ev.targetType))Sound.boom();
+        else Sound.pop();
+      }else if(ev.kind==='miss'){
+        if(ev.x>=0&&ev.x<=1&&ev.y>=0&&ev.y<=1)showSplat(ev.x,ev.y);
+        floatText(ev.x<0?0.5:clamp(ev.x,0.15,0.85),ev.y<0?0.45:clamp(ev.y,0.2,0.8),'MISS','miss');
+        screenShake(false);
+        Sound.miss();
+      }else if(ev.kind==='turn'){
+        Sound.turn();
+        speak(state.players[ev.playerIdx].name+', your turn. Three shots.');
+      }else if(ev.kind==='over'){
+        Sound.fanfare();
+        const names=state.winners.map(i=>state.players[i].name);
+        speak(names.length>1?'It is a tie!':names[0]+' wins!');
+      }else if(ev.kind==='undo'){
+        playRect.querySelectorAll('.splat,.float-pts').forEach(e=>e.remove());
+      }
+    }
+  }
+}
+</script>
+<script>
+/* ================= camera rig: calibration + dart detection ================= */
+const DEFAULT_CORNERS=[{x:.12,y:.12},{x:.88,y:.12},{x:.88,y:.88},{x:.12,y:.88}];
+class CameraRig{
+  constructor(opts){
+    this.opts=opts;
+    const saved=store('nerf-cal-v1')||{};
+    this.corners=(saved.corners&&saved.corners.length===4)?saved.corners:JSON.parse(JSON.stringify(DEFAULT_CORNERS));
+    this.sensitivity=saved.sensitivity||5;
+    this.locked=false;this.armed=false;this.wantArmed=false;
+    this.stream=null;this.raf=null;this.lastFrame=0;
+    this.bg=null;this.prev=null;this.masks=null;this.maskKey='';
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.ring=[];this.persistentSince=0;
+    this.capturing=false;this.clearFrames=0;this.captureFrames=[];
+    this.tapEnabled=true;this.handlesVisible=true;this.lastStatus='';
+    this.highlightCorner=-1;
+    this.canvas=document.createElement('canvas');
+    this.buildDom();
+  }
+  buildDom(){
+    this.video=document.createElement('video');
+    this.video.playsInline=true;this.video.muted=true;this.video.autoplay=true;
+    this.msg=document.createElement('div');this.msg.className='cam-msg';
+    this.msg.textContent='Camera not started yet.';
+    this.svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    this.svg.setAttribute('class','quad-svg');
+    this.svg.setAttribute('viewBox','0 0 100 100');
+    this.svg.setAttribute('preserveAspectRatio','none');
+    this.poly=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+    this.poly.setAttribute('fill','rgba(46,230,107,0.08)');
+    this.poly.setAttribute('stroke','#ffffff');this.poly.setAttribute('stroke-width','0.7');
+    this.poly.setAttribute('stroke-dasharray','2.4 1.6');
+    this.svg.appendChild(this.poly);
+    this.marker=document.createElement('div');this.marker.className='last-point';
+    this.handles=this.corners.map((c,i)=>{
+      const h=document.createElement('div');
+      h.className='corner-handle c'+(i+1);h.textContent=i+1;
+      h.setAttribute('role','slider');h.setAttribute('aria-label','Calibration corner '+(i+1));
+      h.addEventListener('pointerdown',e=>this.dragStart(e,i));
+      return h;
+    });
+  }
+  attachTo(box){
+    this.box=box;box.innerHTML='';
+    box.append(this.video,this.msg,this.svg,this.marker,...this.handles);
+    box.onpointerdown=e=>this.tapStart(e);
+    box.onpointerup=e=>this.tapEnd(e);
+    this.layout();
+  }
+  layout(){
+    if(!this.box)return;
+    this.poly.setAttribute('points',this.corners.map(c=>(c.x*100)+','+(c.y*100)).join(' '));
+    this.handles.forEach((h,i)=>{
+      h.style.left=(this.corners[i].x*100)+'%';
+      h.style.top=(this.corners[i].y*100)+'%';
+      h.style.display=this.handlesVisible?'grid':'none';
+      h.classList.toggle('locked',this.locked);
+      h.classList.toggle('highlight',i===this.highlightCorner);
+    });
+    this.svg.style.display=this.handlesVisible?'block':'none';
+  }
+  status(msg){
+    if(msg===this.lastStatus)return;this.lastStatus=msg;
+    if(this.opts.onStatus)this.opts.onStatus(msg);
+  }
+  saveCal(){store('nerf-cal-v1',{corners:this.corners,sensitivity:this.sensitivity});}
+  setSensitivity(v){this.sensitivity=v;this.saveCal();}
+  dragStart(e,i){
+    e.preventDefault();e.stopPropagation();
+    if(this.locked){this.setLocked(false);this.status('Corners unlocked — drag 1–4 onto the wall corners, then lock again.');}
+    const move=ev=>{
+      const r=this.box.getBoundingClientRect();
+      this.corners[i]={x:clamp((ev.clientX-r.left)/r.width,0.01,0.99),
+                       y:clamp((ev.clientY-r.top)/r.height,0.01,0.99)};
+      this.maskKey='';this.layout();
+    };
+    const up=()=>{window.removeEventListener('pointermove',move);
+      window.removeEventListener('pointerup',up);this.saveCal();};
+    window.addEventListener('pointermove',move);
+    window.addEventListener('pointerup',up);
+  }
+  tapStart(e){
+    if(e.target.classList.contains('corner-handle'))return;
+    this.tapDown={x:e.clientX,y:e.clientY,t:performance.now()};
+  }
+  tapEnd(e){
+    if(!this.tapDown||!this.tapEnabled)return;
+    const dt=performance.now()-this.tapDown.t;
+    const dist=Math.hypot(e.clientX-this.tapDown.x,e.clientY-this.tapDown.y);
+    this.tapDown=null;
+    if(dt>550||dist>14)return;
+    const r=this.box.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+    const H=homographyFrom(this.corners,UNIT_SQUARE);
+    if(!H)return;
+    const p=applyH(H,px,py);
+    if(p.x<-0.06||p.x>1.06||p.y<-0.06||p.y>1.06){
+      this.status('That tap was outside corners 1–4 — tap inside the rectangle to score a shot by hand.');
+      return;
+    }
+    this.showMarker(px,py);
+    this.fire(clamp(p.x,0,1),clamp(p.y,0,1),'tap');
+  }
+  showMarker(px,py){
+    this.marker.style.display='block';
+    this.marker.style.left=(px*100)+'%';this.marker.style.top=(py*100)+'%';
+    clearTimeout(this.markerTimer);
+    this.markerTimer=setTimeout(()=>this.marker.style.display='none',2600);
+  }
+  showWallPoint(x,y){
+    const H=homographyFrom(UNIT_SQUARE,this.corners);
+    if(!H)return;const p=applyH(H,x,y);this.showMarker(p.x,p.y);
+  }
+  async start(){
+    if(this.stream){requestWakeLock();return true;}
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      this.msg.textContent='No camera available in this browser. Manual refereeing still works: tap the preview where the dart landed, or use MISS / Undo.';
+      this.status('No camera here — tap the preview to score shots by hand.');
+      return false;
+    }
+    try{
+      /* Highest frame rate available: a bouncing dart is only visible
+         for a few frames, so fps matters more than resolution. */
+      this.stream=await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720},
+               frameRate:{ideal:60,min:24}},
+        audio:false});
+      this.video.srcObject=this.stream;
+      await this.video.play().catch(()=>{});
+      await this.lockCameraSettings();
+      this.msg.style.display='none';
+      const vw=this.video.videoWidth,vh=this.video.videoHeight;
+      if(vw&&vh&&this.box)this.box.style.aspectRatio=vw+'/'+vh;
+      this.status('Camera on. Drag corners 1–4 onto the matching wall corners, then lock.');
+      requestWakeLock();
+      this.loop();
+      return true;
+    }catch(err){
+      this.msg.textContent='Camera permission was denied or no camera was found. Manual refereeing still works: tap the preview where the dart landed, or use MISS / Undo.';
+      this.status('Camera unavailable — tap the preview to score shots by hand.');
+      return false;
+    }
+  }
+  async lockCameraSettings(){
+    /* Lock exposure/focus/white-balance so the bright wall doesn't make
+       the camera hunt mid-shot. Best-effort: unsupported = carry on. */
+    try{
+      const track=this.stream&&this.stream.getVideoTracks()[0];
+      if(!track||!track.applyConstraints)return;
+      const caps=track.getCapabilities?track.getCapabilities():{};
+      const advanced=[];
+      if(caps.exposureMode&&caps.exposureMode.includes('manual'))advanced.push({exposureMode:'manual'});
+      if(caps.focusMode&&caps.focusMode.includes('manual'))advanced.push({focusMode:'manual'});
+      if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual'))advanced.push({whiteBalanceMode:'manual'});
+      if(advanced.length)await track.applyConstraints({advanced});
+    }catch(e){/* graceful fallback: auto settings */}
+  }
+  stop(){
+    if(this.raf)cancelAnimationFrame(this.raf);this.raf=null;
+    if(this.stream){this.stream.getTracks().forEach(t=>t.stop());this.stream=null;}
+    this.armed=false;this.wantArmed=false;
+  }
+  setLocked(v){
+    this.locked=v;this.layout();
+    if(v)this.beginCapture();
+  }
+  arm(){ /* game says READY */
+    this.wantArmed=true;
+    if(this.locked&&!this.armed)this.beginCapture();
+  }
+  disarm(){
+    this.wantArmed=false;this.armed=false;this.capturing=false;
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.ring=[];this.persistentSince=0;
+  }
+  beginCapture(){
+    if(!this.stream){this.armed=false;return;}
+    this.capturing=true;this.armed=false;this.clearFrames=0;this.captureFrames=[];
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.status('Learning the empty wall… keep everyone clear of the rectangle.');
+  }
+  recapture(){if(this.locked)this.beginCapture();}
+  testArm(){ /* guided test shot: same detection, callback decides what it means */
+    this.wantArmed=true;
+    if(this.locked)this.beginCapture();
+  }
+  fire(x,y,source){
+    this.armed=false;this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    const accepted=this.opts.onShot?this.opts.onShot(x,y,source):false;
+    if(!accepted&&this.wantArmed&&this.locked)this.beginCapture();
+    return accepted;
+  }
+  loop(){
+    if(!this.stream)return;
+    this.raf=requestAnimationFrame(()=>this.loop());
+    const now=performance.now();
+    if(now-this.lastFrame<14)return; /* process at camera rate (up to ~60fps) */
+    this.lastFrame=now;
+    const vw=this.video.videoWidth,vh=this.video.videoHeight;
+    if(!vw||!vh)return;
+    const W=192,H=Math.max(72,Math.round(192*vh/vw));
+    if(this.canvas.width!==W||this.canvas.height!==H){
+      this.canvas.width=W;this.canvas.height=H;this.maskKey='';this.prev=null;this.bg=null;
+      if(this.locked&&this.wantArmed)this.beginCapture();
+    }
+    const ctx=this.canvas.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(this.video,0,0,W,H);
+    let frame;
+    try{frame=ctx.getImageData(0,0,W,H).data;}catch(e){return;}
+    const key=W+'x'+H+this.corners.map(c=>c.x.toFixed(3)+','+c.y.toFixed(3)).join('|');
+    if(key!==this.maskKey){this.maskKey=key;this.masks=buildQuadMasks(W,H,this.corners);}
+    const threshold=68-this.sensitivity*4.4;
+    const res=analyzeFrame(frame,W,H,this.bg,this.prev,this.masks,threshold);
+    if(this.opts.onMotion)this.opts.onMotion(res.motionFrac);
+    const prevCopy=new Uint8ClampedArray(frame);
+    /* --- background capture: only from a clear, still wall --- */
+    if(this.capturing){
+      if(res.motionFrac<0.02){
+        this.clearFrames++;
+        this.captureFrames.push(new Uint8ClampedArray(frame));
+        if(this.captureFrames.length>=8){
+          const bg=new Uint8ClampedArray(frame.length);
+          for(let i=0;i<frame.length;i++){
+            let s=0;for(const f of this.captureFrames)s+=f[i];
+            bg[i]=s/this.captureFrames.length;
+          }
+          this.bg=bg;this.capturing=false;this.captureFrames=[];
+          if(this.wantArmed){this.armed=true;this.status('READY — camera is watching for darts.');}
+          else this.status('Background learned. Waiting for the game to say READY.');
+        }
+      }else{
+        this.clearFrames=0;this.captureFrames=[];
+        this.status('Waiting for a clear view of the wall… (someone or something is moving in front of it)');
+      }
+      this.prev=prevCopy;return;
+    }
+    if(!this.armed||!this.bg){this.prev=prevCopy;return;}
+    /* --- armed detection: transient bounce impact only ---
+       Regular foam darts hit and fall: look for a sudden compact blob
+       that vanishes within a few frames, locate it from the peak-
+       difference frame in the ring buffer, and fire immediately.
+       Persistent or gradually growing/sweeping change = shadow/person. */
+    if(res.changedFrac>0.22||(res.changedFrac>0.12&&Math.abs(res.meanShift)>16)){
+      this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.ring=[];
+      this.status('Too much changed at once — that looks like a person, a shadow, or a lighting change, not a dart. Ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+      this.prev=prevCopy;return;
+    }
+    const saturated=res.satFrac>0.45;
+    let bgBlob=qualifyingBlob(res.bgBlobs,this.masks.area,saturated);
+    let onsetBlob=qualifyingBlob(res.onsetBlobs,this.masks.area,saturated);
+    /* ignore the thin bottom strip where bounced darts fall through */
+    const Hwall=homographyFrom(this.corners,UNIT_SQUARE);
+    const inBottomStrip=b=>{
+      if(!b||!Hwall)return false;
+      const pt=applyH(Hwall,b.cx,b.cy);
+      return pt.y>0.97;
+    };
+    if(inBottomStrip(bgBlob))bgBlob=null;
+    if(inBottomStrip(onsetBlob))onsetBlob=null;
+    if((bgBlob&&shadowHalo(res,bgBlob))||(onsetBlob&&shadowHalo(res,onsetBlob))){
+      /* wide faint halo around the core = soft shadow, not a sharp dart */
+      bgBlob=null;onsetBlob=null;
+      this.status('That looked like a soft shadow, not a dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+    }
+    const Hm=homographyFrom(this.corners,UNIT_SQUARE);
+    /* ring buffer of recent frames for peak-frame location */
+    this.ring.push({t:now,frame:prevCopy,blob:onsetBlob||bgBlob});
+    if(this.ring.length>16)this.ring.shift();
+    if(onsetBlob&&Hm){
+      if(!this.onsetTrack){
+        this.onsetTrack={t0:now,tLast:now,cx:onsetBlob.cx,cy:onsetBlob.cy,
+          peakCx:onsetBlob.cx,peakCy:onsetBlob.cy,peakArea:onsetBlob.area,
+          firstArea:onsetBlob.area,maxArea:onsetBlob.area,travel:0,frames:1};
+      }else{
+        const tr=this.onsetTrack;
+        tr.travel=(tr.travel||0)+Math.hypot(onsetBlob.cx-tr.cx,onsetBlob.cy-tr.cy);
+        tr.maxArea=Math.max(tr.maxArea||0,onsetBlob.area);
+        tr.cx=onsetBlob.cx;tr.cy=onsetBlob.cy;tr.tLast=now;tr.frames++;
+        if(onsetBlob.area>tr.peakArea){
+          tr.peakArea=onsetBlob.area;tr.peakCx=onsetBlob.cx;tr.peakCy=onsetBlob.cy;
+        }
+      }
+      /* still changing after ~0.45s: persistent = shadow/person, give up */
+      if(now-this.onsetTrack.t0>450){
+        this.status('That change is hanging around like a shadow, not bouncing like a dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+        this.onsetTrack=null;this.ring=[];
+      }
+    }else if(this.onsetTrack){
+      /* blob vanished: bounce verdict from the whole transient */
+      const tr=this.onsetTrack;this.onsetTrack=null;
+      const verdict=transientVerdict(tr);
+      if(verdict.accept&&Hm){
+        /* peak-difference frame from the ring buffer = impact location */
+        let peak={cx:tr.peakCx,cy:tr.peakCy,area:tr.peakArea};
+        for(const entry of this.ring){
+          if(entry.t>=tr.t0&&entry.blob&&entry.blob.area>peak.area)
+            peak={cx:entry.blob.cx,cy:entry.blob.cy,area:entry.blob.area};
+        }
+        const pt=applyH(Hm,peak.cx,peak.cy);
+        this.showMarker(peak.cx,peak.cy);
+        this.status('Dart impact spotted!');
+        this.ring=[];this.prev=prevCopy;
+        this.fire(clamp(pt.x,0,1),clamp(pt.y,0,1),'camera');
+        return;
+      }
+      this.status('That looked like a shadow ('+verdict.reason+'), not a bouncing dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+      this.ring=[];
+    }
+    /* a blob that just sits there (no onset) is never a dart */
+    if(bgBlob&&!onsetBlob){
+      if(!this.persistentSince)this.persistentSince=now;
+      else if(now-this.persistentSince>600)
+        this.status('Something is sitting in front of the wall — a shadow or a person, not a dart. Stand to the side so your shadow isn\'t on the wall.');
+    }else this.persistentSince=0;
+    /* Background is refreshed only when arming for a new READY (between
+       turns, after WAIT settles) — never adapted mid-READY, so a slow
+       shadow can never be absorbed into the background. */
+    this.prev=prevCopy;
+  }
+}
+</script>
+<script>
+/* ================= Mac mini rooms relay =================
+   Two-device sync goes through James's own Mac mini — no third-party
+   brokers. (The leaderboard lives elsewhere; see below.) The projector
+   can't run Tailscale, so when this page is served by the mini itself —
+   over home-Wi-Fi LAN http or tailnet https — the relay is same-origin
+   (location.origin + /api/rooms/...), and both devices reach the same
+   relay. Inside Muse (not served from the mini) it falls back to the
+   tailnet address. The projector posts game state, the phone posts
+   shots/intents, both poll for new messages. Payloads are only shot
+   positions and scores; video never leaves the phone. */
+const MINI_BASE='https://macmini-exit.tail8cb1e1.ts.net:8443';
+function roomsBase(loc){
+  loc=loc||window.location;
+  const host=String(loc.hostname||'').toLowerCase();
+  const origin=String(loc.origin||'');
+  if(!/^https?:\/\//.test(origin))return MINI_BASE;
+  const servedByMini=
+    host==='macmini-exit.tail8cb1e1.ts.net'||
+    host.endsWith('.ts.net')||
+    host.endsWith('.local')||
+    /^127\./.test(host)||
+    /^10\./.test(host)||
+    /^192\.168\./.test(host)||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(host)||
+    /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host)||
+    String(loc.pathname||'').includes('/games/projector-nerf-targets');
+  return servedByMini?origin.replace(/\/+$/,''):MINI_BASE;
+}
+class RoomRelay{
+  constructor(opts){
+    this.code=opts.code;this.role=opts.role; /* 'projector' | 'phone' */
+    this.onMessage=opts.onMessage||(()=>{});
+    this.onStatus=opts.onStatus||(()=>{});
+    this.fetchFn=opts.fetchFn||((...a)=>fetch(...a));
+    this.pollMs=opts.pollMs||300;
+    this.lastSeq=0;this.active=false;this.reachable=false;
+    this.failStreak=0;this.timer=null;this.polling=false;
+    this.url=(opts.base||roomsBase())+'/api/rooms/projector-nerf-targets/'+
+      encodeURIComponent(this.code)+'/messages';
+  }
+  setReachable(v){
+    this.reachable=v;
+    const s=v?'connected':'unreachable';
+    if(this.statusState===s)return;
+    this.statusState=s;
+    this.onStatus(s);
+  }
+  start(){
+    this.active=true;this.lastSeq=0;this.statusState='connecting';
+    this.onStatus('connecting');
+    this.poll();
+  }
+  stop(){
+    this.active=false;clearTimeout(this.timer);this.timer=null;
+  }
+  schedule(delay){
+    if(!this.active)return;
+    clearTimeout(this.timer);
+    this.timer=setTimeout(()=>this.poll(),delay);
+  }
+  async poll(){
+    if(!this.active||this.polling)return;
+    this.polling=true;
+    try{
+      const res=await this.fetchFn(this.url+'?since='+this.lastSeq);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const data=await res.json();
+      if(!data||data.ok===false)throw new Error('bad response');
+      this.failStreak=0;this.setReachable(true);
+      const msgs=Array.isArray(data.messages)?data.messages:[];
+      for(const m of msgs){
+        if(typeof m.seq==='number'&&m.seq>this.lastSeq)this.lastSeq=m.seq;
+        if(m.sender===this.role)continue; /* ignore own messages */
+        this.onMessage(m.type,m.payload||{},m);
+      }
+      if(typeof data.latest==='number'&&data.latest>this.lastSeq)
+        this.lastSeq=data.latest;
+      this.schedule(this.pollMs);
+    }catch(e){
+      this.failStreak++;
+      this.setReachable(false);
+      this.schedule(Math.min(5000,this.pollMs*Math.pow(2,this.failStreak)));
+    }finally{this.polling=false;}
+  }
+  async post(type,payload){
+    try{
+      const res=await this.fetchFn(this.url,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({sender:this.role,type,payload})});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const data=await res.json().catch(()=>({}));
+      this.failStreak=0;this.setReachable(true);
+      return data.ok!==false;
+    }catch(e){
+      this.setReachable(false);
+      return false;
+    }
+  }
+}
+function makeRoomCode(){
+  const abc='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';
+  const buf=new Uint32Array(6);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(buf);
+  else for(let i=0;i<6;i++)buf[i]=(Math.random()*1e9)|0;
+  for(let i=0;i<6;i++)s+=abc[buf[i]%abc.length];
+  return s;
+}
+</script>
+<script>
+/* ================= Google Sheet leaderboard sync =================
+   Outbox-first: entries land in localStorage before any network attempt,
+   then POST immediately and retry on load / online / leaderboard open /
+   periodically with backoff. Server dedupes by run_id, so a duplicate
+   response counts as synced. Only name, score, shots/hits leave the device.
+   POSTs use Content-Type text/plain to avoid a CORS preflight against the
+   Apps Script endpoint; fetch follows its redirect. */
+const LB={
+  base:'https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec',
+  game:'projector-nerf-targets',board:'all',
+  outboxKey:'nerf-leaderboard-outbox-v1',bestsKey:'nerf-leaderboard-bests-v1',
+  cacheKey:'nerf-leaderboard-cache-v1',
+  fetchFn:(...a)=>fetch(...a),
+  syncing:false,retryDelay:5000,retryTimer:null,
+  outbox(){const v=store(this.outboxKey);return Array.isArray(v)?v:[];},
+  saveOutbox(list){store(this.outboxKey,list);updateLbQueueNote();},
+  bests(){const v=store(this.bestsKey);return v&&typeof v==='object'?v:{};},
+  /* Last board the server gave us, so the leaderboard still opens
+     offline (plane mode, dead zone) instead of showing an empty list. */
+  cachedBoard(){
+    const v=store(this.cacheKey);
+    if(!v||!Array.isArray(v.entries))return {at:'',entries:[]};
+    return {at:String(v.at||''),entries:v.entries};
+  },
+  cacheBoard(serverEntries){
+    store(this.cacheKey,{at:new Date().toISOString(),
+      entries:(serverEntries||[]).map(e=>this.normalize(e,false)).slice(0,50)});
+  },
+  fetchWithTimeout(url,opts,ms){
+    if(typeof AbortController==='undefined')return this.fetchFn(url,opts);
+    const ctl=new AbortController();
+    const timer=setTimeout(()=>ctl.abort(),ms||12000);
+    let result;
+    try{result=this.fetchFn(url,Object.assign({},opts,{signal:ctl.signal}));}
+    catch(e){clearTimeout(timer);throw e;}
+    return Promise.resolve(result).finally(()=>clearTimeout(timer));
+  },
+  recordBests(entries){
+    const b=this.bests();let changed=false;
+    for(const e of entries){
+      if(!(e.name in b)||e.score>b[e.name]){b[e.name]=e.score;changed=true;}
+    }
+    if(changed)store(this.bestsKey,b);
+  },
+  enqueue(entries){
+    this.recordBests(entries);
+    if(!settings.syncLeaderboard)return 0;
+    const box=this.outbox();let added=0;
+    for(const e of entries){
+      if(!box.some(x=>x.run_id===e.run_id)){box.push(e);added++;}
+    }
+    this.saveOutbox(box);
+    this.sync();
+    return added;
+  },
+  scheduleRetry(){
+    if(this.retryTimer)return;
+    const delay=this.retryDelay;
+    this.retryDelay=Math.min(60000,this.retryDelay*2);
+    this.retryTimer=setTimeout(()=>{this.retryTimer=null;this.sync();},delay);
+  },
+  async sync(){
+    if(this.syncing||!settings.syncLeaderboard)return;
+    if(!this.outbox().length)return;
+    this.syncing=true;
+    try{
+      while(settings.syncLeaderboard){
+        const box=this.outbox();
+        if(!box.length)break;
+        const entry=box[0];
+        if(!entry.run_id){entry.run_id=uid('run-');this.saveOutbox(box);}
+        let res;
+        try{
+          res=await this.fetchWithTimeout(this.base,{
+            method:'POST',headers:{'Content-Type':'text/plain'},
+            body:JSON.stringify(entry)},15000);
+        }catch(e){this.scheduleRetry();break;}
+        if(!res.ok){this.scheduleRetry();break;}
+        let data={};try{data=await res.json();}catch(e){}
+        if(data.ok||data.inserted||data.duplicate){
+          /* Re-read the outbox before removing: a match finished while
+             this POST was in flight enqueued new entries, and writing
+             back a stale list would silently delete them. Server
+             dedupes by run_id, so re-posting is always safe. */
+          const fresh=this.outbox().filter(x=>x.run_id!==entry.run_id);
+          this.saveOutbox(fresh);
+          this.retryDelay=5000;
+          if(fresh.length>=box.length){this.scheduleRetry();break;} /* storage stuck: don't spin */
+        }else{this.scheduleRetry();break;}
+      }
+    }finally{this.syncing=false;updateLbQueueNote();}
+  },
+  normalize(e,queued){
+    let meta=e&&e.meta;
+    if(typeof meta==='string'){try{meta=JSON.parse(meta);}catch(err){meta=null;}}
+    return {
+      name:String((e&&e.name)||'Player').slice(0,24),
+      score:safeNum(e&&e.score),
+      played_at:String((e&&e.played_at)||''),
+      run_id:String((e&&e.run_id)||''),
+      meta:meta&&typeof meta==='object'?meta:null,
+      queued:!!queued
+    };
+  },
+  merged(serverEntries){
+    const server=(serverEntries||[]).map(e=>this.normalize(e,false));
+    const serverIds=new Set(server.map(e=>e.run_id).filter(Boolean));
+    const queued=this.outbox().map(e=>this.normalize(e,true))
+      .filter(e=>!serverIds.has(e.run_id));
+    return [...server,...queued].sort((a,b)=>
+      b.score-a.score||String(b.played_at).localeCompare(String(a.played_at)));
+  },
+  async fetchBoard(){
+    const url=this.base+'?game='+encodeURIComponent(this.game)+
+      '&board='+encodeURIComponent(this.board)+'&limit=50';
+    const res=await this.fetchWithTimeout(url,undefined,10000);
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    if(Array.isArray(data))return data;
+    return Array.isArray(data&&data.scores)?data.scores:[];
+  }
+};
+function updateLbQueueNote(){
+  const n=LB.outbox().length,el=$('lbQueueNote');
+  if(el)el.textContent=n
+    ?n+' score'+(n===1?'':'s')+' queued on this device — '+
+      (navigator.onLine===false
+        ?'you are offline, so they will sync to the leaderboard automatically when you are back online.'
+        :'will sync to the leaderboard automatically when it is reachable.')
+    :'';
+}
+function renderLbList(entries,note){
+  const list=$('lbList');list.innerHTML='';
+  if(note)$('lbNote').textContent=note;
+  if(!entries.length){
+    list.innerHTML='<p class="note">No scores yet — finish a mirror or two-device match and the first entries will appear here.</p>';
+  }
+  entries.slice(0,50).forEach((e,i)=>{
+    const row=document.createElement('div');row.className='lb-row';
+    const when=e.played_at&&!isNaN(Date.parse(e.played_at))
+      ?new Date(e.played_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
+      :'';
+    const hits=e.meta&&e.meta.shots!=null
+      ?safeNum(e.meta.hits)+'/'+safeNum(e.meta.shots)+' hits':'';
+    const crown=e.meta&&e.meta.winner?' 👑':'';
+    row.innerHTML='<span class="rank"></span><span class="who"><div class="nm"></div><div class="meta"></div></span><span class="sc"></span>';
+    row.querySelector('.rank').textContent=(i+1)+'.';
+    row.querySelector('.nm').textContent=e.name+crown;
+    row.querySelector('.meta').textContent=
+      [when,hits].filter(Boolean).join(' · ')+(e.queued?'  ':'');
+    if(e.queued){
+      const s=document.createElement('span');s.className='lb-syncing';
+      s.textContent='syncing…';row.querySelector('.meta').appendChild(s);
+    }
+    row.querySelector('.sc').textContent=e.score;
+    list.appendChild(row);
+  });
+  const bests=LB.bests(),names=Object.keys(bests);
+  $('lbBests').textContent=names.length
+    ?'Best on this device: '+names.sort((a,b)=>bests[b]-bests[a])
+      .map(n=>n+' '+bests[n]).join(' · ')
+    :'';
+}
+async function openLeaderboard(){
+  $('lbModal').classList.add('on');
+  const cached=LB.cachedBoard();
+  const savedWhen=cached.at&&!isNaN(Date.parse(cached.at))
+    ?new Date(cached.at).toLocaleString(undefined,
+      {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
+    :'';
+  const offline=navigator.onLine===false;
+  if(cached.entries.length){
+    renderLbList(LB.merged(cached.entries),offline
+      ?'You are offline — showing the last saved leaderboard'+(savedWhen?' (saved '+savedWhen+')':'')+
+        '. Queued scores on this device will sync automatically when you are back online.'
+      :'Showing the last saved leaderboard'+(savedWhen?' (saved '+savedWhen+')':'')+
+        ' while checking for new scores…');
+  }else{
+    renderLbList(LB.merged([]),offline
+      ?'You are offline and there is no saved leaderboard on this device yet — showing scores stored here. Queued scores will sync automatically when you are back online.'
+      :'Match scores from the family leaderboard. Entries marked “syncing…” are queued on this device and will upload automatically.');
+  }
+  LB.sync();
+  if(offline)return;
+  try{
+    const server=await LB.fetchBoard();
+    LB.cacheBoard(server);
+    renderLbList(LB.merged(server),
+      'Match scores from the family leaderboard. Entries marked “syncing…” are queued on this device and will upload automatically.');
+  }catch(e){
+    renderLbList(LB.merged(cached.entries),
+      'Could not reach the family leaderboard right now — showing '+
+      (cached.entries.length
+        ?'the last saved leaderboard'+(savedWhen?' (saved '+savedWhen+')':'')+' plus scores stored on this device.'
+        :'scores stored on this device.')+
+      ' Queued scores will sync automatically later.');
+  }
+}
+let matchPosted=false;
+function maybePostMatch(state){
+  if(matchPosted)return;
+  if(mode!=='mirror'&&mode!=='projector')return; /* authority device only; practice never posts */
+  matchPosted=true;
+  const playedAt=new Date().toISOString();
+  const entries=state.players.map((p,i)=>({
+    game:LB.game,board:LB.board,name:p.name,score:p.score,
+    run_id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():uid('run-'),
+    played_at:playedAt,
+    meta:{shots:safeNum(p.shots),hits:safeNum(p.hits),
+      turns_per_player:state.rounds||Math.max(...state.turnsTaken),
+      players:state.players.map(q=>q.name),
+      winner:state.winners.includes(i),
+      mode:mode==='mirror'?'mirror':'two-device'}
+  }));
+  LB.enqueue(entries);
+}
+window.addEventListener('online',()=>{
+  LB.sync();
+  if($('lbModal').classList.contains('on'))openLeaderboard();
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&LB.outbox().length)LB.sync();
+});
+setInterval(()=>{if(LB.outbox().length)LB.sync();},45000);
+setTimeout(()=>LB.sync(),1200);
+</script>
+<script>
+/* ================= app flow ================= */
+let relay=null,roomCode=null,phoneRig=null,mirrorRig=null;
+let phoneRemoteState=null,lastPhoneSeq=-1,joinTimer=null,mirrorStarted=false;
+let mirrorCamState='hidden',projectorConnTimer=null,heartbeatTimer=null,helloTimer=null;
+let mirrorPhase='corners',mirrorCorner=0,mirrorGuided=false,mirrorTestActive=false,mirrorNoCamera=false,mirrorTestTimer=null;
+
+function effectiveStill(){
+  if(settings.stillTouched)return settings.still;
+  return mode==='mirror'||mode==='projector'?true:settings.still;
+}
+function playersFromSettings(){
+  return settings.names.map((n,i)=>({
+    name:(n||'').trim()||('Player '+(i+1)),color:PLAYER_COLORS[i%4]}));
+}
+function showScreen(which){
+  $('landing').classList.toggle('on',which==='landing');
+  $('wallScreen').classList.toggle('on',which==='wall');
+  $('phoneScreen').classList.toggle('on',which==='phone');
+  window.scrollTo(0,0);
+}
+function cleanupSession(){
+  releaseWakeLock();
+  if(relay){relay.stop();relay=null;}
+  if(phoneRig)phoneRig.stop();
+  if(mirrorRig)mirrorRig.stop();
+  clearTimeout(joinTimer);clearTimeout(projectorConnTimer);
+  clearInterval(heartbeatTimer);clearInterval(helloTimer);
+  engine=null;mode=null;roomCode=null;phoneRemoteState=null;lastPhoneSeq=-1;
+  mirrorStarted=false;mirrorTestActive=false;mirrorGuided=false;mirrorPhase='corners';
+  targetEls.forEach(el=>el.remove());targetEls.clear();
+  playRect.querySelectorAll('.splat,.float-pts,.hit-ring').forEach(e=>e.remove());
+  playRect.classList.remove('calibrating');
+  $('banner').classList.remove('on');
+  $('mirrorSetup').classList.remove('on');
+  $('mirrorCam').classList.remove('on');
+  $('wallScreen').classList.remove('mirror-setup-mode');
+  $('roomCodeLabel').hidden=true;$('connLabel').textContent='';
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+}
+function exitToLanding(){
+  cleanupSession();showScreen('landing');
+  try{wiz.step=0;wiz.corner=0;renderWizard();}catch(e){}
+  if(typeof showUpdateToastIfLanding==='function')showUpdateToastIfLanding();
+}
+function makeEngine(){
+  engine=createEngine(
+    {players:playersFromSettings(),rounds:settings.rounds,shotsPerTurn:3},
+    {onChange:(state,ev)=>{
+      if(ev&&ev.first)matchPosted=false;
+      renderWall(state);
+      if(state.phase==='over')maybePostMatch(state);
+      if(mode==='projector')broadcastState(state);
+      if(mode==='mirror'&&mirrorRig){
+        if(state.phase==='ready')mirrorRig.arm();else mirrorRig.disarm();
+      }
+    }});
+  return engine;
+}
+function prepareWall(m){
+  cleanupSession();mode=m;lastFxSeq=-1;confettiSeq=-1;
+  requestWakeLock(); /* wall / camera play: screen stays awake */
+  showScreen('wall');sizeFx();
+  $('calibBtn').hidden=!(m==='projector'||m==='mirror');
+  $('calibBtn').textContent=m==='mirror'?'📷 Camera':'◎ Corners';
+  $('soundBtn').textContent=settings.sound?'🔊 Sound':'🔇 Muted';
+  makeEngine();sizeFx();
+}
+function startPractice(){
+  prepareWall('practice');
+  engine.reset(false);
+}
+function startProjector(){
+  prepareWall('projector');
+  startProjector.phoneSeen=false;
+  roomCode=makeRoomCode();
+  const lbl=$('roomCodeLabel');lbl.hidden=false;lbl.textContent='Code '+roomCode;
+  playRect.classList.add('calibrating');
+  $('connLabel').textContent='Connecting… then on the phone: Phone camera → enter code '+roomCode;
+  engine.reset(true);
+  relay=new RoomRelay({
+    code:roomCode,role:'projector',
+    onStatus:(s)=>{
+      if(mode!=='projector')return;
+      if(s==='connected'){
+        clearTimeout(projectorConnTimer);
+        if(!startProjector.phoneSeen)
+          $('connLabel').textContent='📷 Waiting for phone — Phone camera → code '+roomCode;
+        if(engine)broadcastState(engine.getState());
+      }else if(s==='connecting'){
+        $('connLabel').textContent='Connecting to the Mac mini…';
+      }else{
+        $('connLabel').textContent='⚠ Mac mini unreachable — retrying. Mirror mode needs no sync.';
+      }
+    },
+    onMessage:(type,msg)=>{
+      if(!engine||!msg||typeof msg!=='object')return;
+      if(type==='hello'){
+        if(!startProjector.phoneSeen){
+          startProjector.phoneSeen=true;
+          $('connLabel').textContent='📷 Phone connected — line up corners 1–4, then lock.';
+          playRect.classList.add('calibrating');
+        }
+        broadcastState(engine.getState());
+      }else if(type==='shot'){
+        const x=Number(msg.x),y=Number(msg.y);
+        if(isFinite(x)&&isFinite(y))engine.shoot(clamp(x,-0.2,1.2),clamp(y,-0.2,1.2),
+          String(msg.source||'phone').slice(0,24),String(msg.clientShotId||'').slice(0,64));
+      }else if(type==='miss'){
+        engine.shoot(-1,-1,'miss-button',String(msg.clientShotId||'').slice(0,64));
+      }else if(type==='undo')engine.undo();
+      else if(type==='pause')engine.pause();
+      else if(type==='resume')engine.resume();
+      else if(type==='playAgain')engine.reset(true);
+      else if(type==='end')engine.endGame();
+    }
+  });
+  relay.start();
+  /* Heartbeat state re-post: helps a phone that joined late or reconnected. */
+  clearInterval(heartbeatTimer);
+  heartbeatTimer=setInterval(()=>{
+    if(mode==='projector'&&engine&&relay&&relay.reachable)broadcastState(engine.getState());
+  },10000);
+  projectorConnTimer=setTimeout(()=>{
+    if(mode==='projector'&&relay&&!relay.reachable)
+      $('connLabel').textContent='⚠ Could not reach the Mac mini. Check it is awake, or use One phone + mirror mode (no sync needed).';
+  },16000);
+}
+function broadcastState(state){
+  if(!relay||!roomCode)return;
+  relay.post('state',Object.assign({app:'nerf-target-wall',v:1,roomCode},state));
+}
+/* ---------- mirror mode ---------- */
+function mirrorSetupLayout(on){
+  $('wallScreen').classList.toggle('mirror-setup-mode',on);
+  $('mirrorSetup').classList.toggle('on',on);
+  sizeFx();
+}
+const CORNER_NAMES=['top-left','top-right','bottom-right','bottom-left'];
+function mirrorDots(stepIdx,total){
+  const box=$('mirrorDots');box.innerHTML='';
+  for(let i=0;i<total;i++){
+    const d=document.createElement('span');
+    d.className=i<stepIdx?'done':i===stepIdx?'now':'';
+    box.appendChild(d);
+  }
+  $('mirrorStepLabel').textContent='Step '+(stepIdx+1)+' of '+total;
+}
+function mirrorSetupUI(){
+  const title=$('mirrorSetupTitle'),text=$('mirrorSetupText'),
+        primary=$('mirrorLockBtn'),skip=$('mirrorSkipBtn'),retest=$('mirrorRetestBtn');
+  $('mirrorSensBlock').hidden=mirrorPhase!=='test';
+  $('mirrorSetupCamBox').style.display=(mirrorPhase==='ready'&&mirrorNoCamera)?'none':'';
+  skip.hidden=mirrorPhase!=='test';
+  retest.hidden=mirrorPhase!=='test';
+  $('mirrorNoCamBtn').hidden=!(mirrorPhase==='corners');
+  if(mirrorGuided)mirrorDots(mirrorPhase==='corners'?4:mirrorPhase==='test'?5:6,7);
+  else{$('mirrorDots').innerHTML='';$('mirrorStepLabel').textContent='';}
+  if(mirrorPhase==='corners'){
+    if(mirrorGuided){
+      title.textContent='Drag corner '+(mirrorCorner+1)+' onto the wall';
+      text.innerHTML='In the camera picture below, drag the glowing <b>'+(mirrorCorner+1)+
+        '</b> onto the <b>'+CORNER_NAMES[mirrorCorner]+'</b> corner of the white rectangle on the wall. Then tap Next.';
+      primary.textContent=mirrorCorner<3?'Next corner →':'Lock corners →';
+    }else{
+      title.textContent='📱 Mirror mode setup';
+      text.innerHTML='Mirror this phone to the projector, prop it so its <b>rear camera</b> sees the whole white rectangle, drag corners <b>1–4</b> onto the matching wall corners, then lock. The camera picture never leaves this phone.';
+      primary.textContent='Lock corners & play';
+    }
+  }else if(mirrorPhase==='test'){
+    title.textContent='Shoot one dart at the wall';
+    text.innerHTML='Anywhere inside the white rectangle. It will bounce off — that\'s fine, '+
+      'I watch for the moment it hits. I\'ll tell you if I saw it, and where. '+
+      '<b>Stand to the side so your shadow isn\'t on the wall.</b>';
+    primary.textContent='Next →';
+  }else{ /* ready */
+    title.textContent='You\'re ready!';
+    text.innerHTML='Shoot <b>only when it says READY</b>. <b>3 shots each</b>, then swap. '+
+      'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
+    primary.textContent='▶ Start game';
+  }
+  if(mirrorRig){
+    mirrorRig.highlightCorner=(mirrorGuided&&mirrorPhase==='corners')?mirrorCorner:-1;
+    mirrorRig.layout();
+  }
+}
+function mirrorTestShot(x,y){
+  mirrorTestActive=false;clearTimeout(mirrorTestTimer);
+  if(mirrorRig)mirrorRig.disarm();
+  playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
+  const m=document.createElement('div');m.className='test-marker';
+  m.style.left=(x*100)+'%';m.style.top=(y*100)+'%';
+  playRect.appendChild(m);
+  $('mirrorSetupStatus').textContent='✓ Saw it! The red ring on the wall is where I think it landed. Sensitivity '+
+    (mirrorRig?mirrorRig.sensitivity:'')+' looks right. Wrong place? Drag the corners again (Back).';
+  Sound.pop();
+  return true;
+}
+function mirrorArmTest(){
+  mirrorTestActive=true;
+  clearTimeout(mirrorTestTimer);
+  mirrorTestTimer=setTimeout(()=>{
+    if(!mirrorTestActive)return;
+    $('mirrorSetupStatus').textContent='I haven\'t seen a dart yet. If you already shot one, '+
+      'slide sensitivity right, tap Retest, and shoot again. Also check nobody\'s shadow is on the wall.';
+  },12000);
+  playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
+  $('mirrorSetupStatus').textContent='Watching… shoot one dart at the white rectangle.';
+  if(mirrorRig){
+    $('mirrorSensRange').value=mirrorRig.sensitivity;
+    $('mirrorSensVal').textContent=mirrorRig.sensitivity;
+    mirrorRig.testArm();
+  }
+}
+function startMirror(opts){
+  opts=opts||{};
+  if(opts.rig&&mirrorRig===opts.rig)mirrorRig=null;
+  if(opts.rig&&phoneRig===opts.rig)phoneRig=null;
+  prepareWall('mirror');
+  mirrorStarted=false;mirrorGuided=!!opts.guided;mirrorTestActive=false;
+  mirrorNoCamera=!!opts.noCamera;mirrorCorner=0;
+  engine.reset(false); /* targets visible for alignment; real game starts on lock */
+  if(opts.rig)mirrorRig=opts.rig;
+  if(!mirrorRig)mirrorRig=new CameraRig({});
+  mirrorRig.opts.onShot=(x,y,source)=>{
+    if(mirrorTestActive)return mirrorTestShot(x,y);
+    return engine?!!engine.shoot(x,y,source).kind:false;
+  };
+  mirrorRig.opts.onStatus=msg=>{
+    if(mirrorPhase==='test'&&mirrorTestActive&&/READY/.test(msg))
+      msg='Watching… shoot one dart at the white rectangle.';
+    $('mirrorSetupStatus').textContent=msg+' Video never leaves this phone.';
+  };
+  mirrorRig.handlesVisible=true;mirrorRig.tapEnabled=false;mirrorRig.setLocked(false);
+  mirrorRig.attachTo($('mirrorSetupCamBox'));
+  mirrorSetupLayout(true);
+  if(mirrorNoCamera){
+    mirrorPhase='ready';
+    $('mirrorSetupStatus').textContent='No camera — you\'ll tap the wall where each dart lands, or use Miss.';
+  }else{
+    mirrorPhase='corners';
+    mirrorRig.start();
+  }
+  mirrorSetupUI();
+}
+function mirrorPrimary(){
+  if(!mirrorRig)return;
+  if(mirrorPhase==='corners'){
+    if(mirrorGuided&&mirrorCorner<3){mirrorCorner++;mirrorSetupUI();return;}
+    mirrorRig.setLocked(true);mirrorRig.highlightCorner=-1;mirrorRig.layout();
+    if(mirrorGuided){mirrorPhase='test';mirrorSetupUI();mirrorArmTest();return;}
+    mirrorLock();return;
+  }
+  if(mirrorPhase==='test'){
+    mirrorTestActive=false;clearTimeout(mirrorTestTimer);mirrorRig.disarm();
+    playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
+    mirrorPhase='ready';mirrorSetupUI();return;
+  }
+  mirrorLock(); /* ready -> start (or recal resume) */
+}
+function mirrorBack(){
+  if(mirrorPhase==='test'){
+    mirrorTestActive=false;clearTimeout(mirrorTestTimer);if(mirrorRig)mirrorRig.disarm();
+    playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
+    mirrorPhase='corners';mirrorCorner=0;
+    if(mirrorRig)mirrorRig.setLocked(false);
+    mirrorSetupUI();return;
+  }
+  if(mirrorPhase==='ready'&&mirrorGuided&&!mirrorNoCamera){
+    mirrorPhase='test';mirrorSetupUI();mirrorArmTest();return;
+  }
+  if(mirrorPhase==='corners'&&mirrorGuided&&mirrorCorner>0){
+    mirrorCorner--;mirrorSetupUI();return;
+  }
+  if(mirrorStarted&&mirrorPhase==='corners'){mirrorLock();return;} /* recal: resume */
+  if(mirrorGuided){
+    /* back to the wizard's prop-the-phone step, keeping the camera stream */
+    const rig=mirrorRig;mirrorRig=null;
+    cleanupSession();showScreen('landing');
+    wizRig=rig;wiz.cameraOn=!!(rig&&rig.stream);wiz.noCamera=false;
+    if(wiz.cameraOn)requestWakeLock();
+    wiz.step=wizSteps().indexOf('prop');renderWizard();
+    return;
+  }
+  exitToLanding();
+}
+function mirrorLock(){
+  if(!mirrorRig)return;
+  mirrorTestActive=false;
+  mirrorRig.setLocked(true);mirrorRig.highlightCorner=-1;
+  mirrorSetupLayout(false);
+  mirrorRig.handlesVisible=false;mirrorRig.tapEnabled=false;
+  /* Camera preview hidden during play: a live preview inside the rectangle
+     would itself be a moving change for detection. ◎ Camera brings it back. */
+  setMirrorCam('hidden');
+  if(!mirrorStarted){
+    mirrorStarted=true;engine.reset(true);
+    if(mirrorNoCamera||!mirrorRig.stream)
+      $('connLabel').textContent='No camera — tap the wall where each dart lands, or use Miss.';
+  }
+  else if(engine.phase==='paused')engine.resume();
+  else if(engine.phase==='ready')mirrorRig.arm();
+  sizeFx();
+}
+function setMirrorCam(state){
+  mirrorCamState=state;
+  const box=$('mirrorCam');
+  box.classList.toggle('on',state!=='hidden');
+  box.classList.toggle('small',state==='small');
+  $('mirrorShrinkBtn').textContent=state==='small'?'Bigger':'Shrink';
+  if(state==='hidden'&&mirrorRig){
+    /* keep the video element in the page (tiny) so detection frames keep flowing */
+    let holder=$('hiddenCamHolder');
+    if(!holder){
+      holder=document.createElement('div');holder.id='hiddenCamHolder';
+      holder.style.cssText='position:absolute;left:0;bottom:0;width:2px;height:2px;opacity:0.01;overflow:hidden;pointer-events:none';
+      $('wallScreen').appendChild(holder); /* outside the rectangle, so it can't trigger detection */
+    }
+    mirrorRig.attachTo(holder);
+  }else if(mirrorRig){
+    mirrorRig.attachTo($('mirrorCamBox'));
+  }
+  if(mirrorRig)mirrorRig.layout();
+}
+/* ---------- phone mode ---------- */
+function phoneStatus(msg){$('phoneStatus').textContent=msg;}
+function startPhone(code,opts){
+  opts=opts||{};
+  const keepRig=opts.rig||null;
+  if(phoneRig&&phoneRig===keepRig)phoneRig=null;
+  if(mirrorRig&&mirrorRig===keepRig)mirrorRig=null;
+  cleanupSession();mode='phone';roomCode=code;lastPhoneSeq=-1;phoneRemoteState=null;
+  showScreen('phone');
+  requestWakeLock(); /* camera referee: screen stays awake */
+  $('phoneRoomLabel').textContent='Code '+code;
+  $('phoneReady').className='big-ready wait';
+  $('phoneReady').textContent='WAIT — connecting…';
+  $('phoneScores').innerHTML='';
+  $('phonePlayAgainBtn').hidden=true;
+  if(keepRig)phoneRig=keepRig;
+  if(!phoneRig)phoneRig=new CameraRig({});
+  phoneRig.opts.onShot=(x,y,source)=>sendPhoneShot(x,y,source);
+  phoneRig.opts.onStatus=msg=>phoneStatus(msg);
+  phoneRig.opts.onMotion=frac=>{
+    $('motionFill').style.width=clamp(frac*220,0,100)+'%';
+    $('motionPct').textContent=Math.round(frac*100)+'%';
+  };
+  phoneRig.handlesVisible=true;phoneRig.tapEnabled=true;phoneRig.highlightCorner=-1;
+  if(opts.locked){phoneRig.locked=true;}
+  else phoneRig.setLocked(false);
+  phoneRig.attachTo($('phoneCamBox'));
+  $('lockBtn').textContent=phoneRig.locked?'🔓 Unlock corners':'🔒 Lock corners';
+  $('sensRange').value=phoneRig.sensitivity;
+  $('sensVal').textContent=phoneRig.sensitivity;
+  if(!opts.noCamera&&!phoneRig.stream)phoneRig.start();
+  else if(opts.noCamera)phoneStatus('No camera — tap the preview where each dart lands, or use MISS / Undo.');
+  phoneStatus('Connecting to the projector game… line up corners 1–4 while you wait.');
+  relay=new RoomRelay({
+    code:roomCode,role:'phone',
+    onStatus:(s)=>{
+      const pill=$('phoneConn');
+      if(s==='connected'){
+        pill.textContent='Connected via Mac mini';pill.className='conn-pill ok';
+        relay.post('hello',{});
+      }else if(s==='connecting'){pill.textContent='Connecting to Mac mini…';pill.className='conn-pill';}
+      else{pill.textContent='Mac mini unreachable — retrying';pill.className='conn-pill bad';}
+    },
+    onMessage:(type,payload)=>{
+      if(type!=='state')return;
+      const state=sanitizeRemoteState(payload);
+      if(!state)return;
+      if(state.seq<lastPhoneSeq)return;
+      lastPhoneSeq=state.seq;phoneRemoteState=state;
+      renderPhoneState(state);
+    }
+  });
+  relay.start();
+  clearInterval(helloTimer);
+  helloTimer=setInterval(()=>{
+    if(mode==='phone'&&relay&&relay.reachable)relay.post('hello',{});
+  },12000);
+  clearTimeout(joinTimer);
+  joinTimer=setTimeout(()=>{
+    if(mode==='phone'&&!phoneRemoteState){
+      phoneStatus('No game heard from code '+code+' yet. Check the code matches the wall, the projector page is still open, and the Mac mini is awake and reachable. One phone + mirror mode needs no sync at all.');
+      $('phoneReady').textContent='WAIT — no game found yet';
+    }
+  },14000);
+}
+function sanitizeRemoteState(raw){
+  if(!raw||raw.app!=='nerf-target-wall'||!Array.isArray(raw.players)||!raw.players.length)return null;
+  const players=raw.players.slice(0,4).map((p,i)=>({
+    name:String((p&&p.name)||('Player '+(i+1))).slice(0,16),
+    color:safeColor(p&&p.color,PLAYER_COLORS[i%4]),
+    score:clamp(safeNum(p&&p.score),-9999,99999)}));
+  const phases=['ready','wait','banner','paused','over'];
+  const ev=raw.lastEvent&&typeof raw.lastEvent==='object'?{
+    kind:['hit','miss','turn','ready','paused','over','undo'].includes(raw.lastEvent.kind)?raw.lastEvent.kind:'ready',
+    x:safeNum(raw.lastEvent.x,-1),y:safeNum(raw.lastEvent.y,-1),
+    points:clamp(safeNum(raw.lastEvent.points),-99,999),
+    playerIdx:clamp(safeNum(raw.lastEvent.playerIdx)|0,0,players.length-1),
+    targetType:Object.keys(TARGET_TYPES).includes(raw.lastEvent.targetType)?raw.lastEvent.targetType:'target'
+  }:null;
+  return {
+    players,
+    current:clamp(safeNum(raw.current)|0,0,players.length-1),
+    shotsUsed:clamp(safeNum(raw.shotsUsed)|0,0,9),
+    shotsPerTurn:clamp(safeNum(raw.shotsPerTurn,3)|0,1,9),
+    phase:phases.includes(raw.phase)?raw.phase:'wait',
+    seq:safeNum(raw.seq,-1),
+    winners:Array.isArray(raw.winners)
+      ?raw.winners.map(w=>safeNum(w)|0).filter(w=>w>=0&&w<players.length):[],
+    lastEvent:ev
+  };
+}
+function renderPhoneState(state){
+  const ready=$('phoneReady');
+  ready.className='big-ready '+(state.phase==='ready'?'ready':state.phase==='paused'?'paused':'wait');
+  const cur=state.players[state.current];
+  ready.textContent=state.phase==='over'?'GAME OVER':
+    phaseLabel(state.phase)+(state.phase==='ready'?' — '+cur.name+' shoot!':
+    state.phase==='paused'?' — collect darts':' — hold on…');
+  const box=$('phoneScores');box.innerHTML='';
+  state.players.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='ms'+(i===state.current&&state.phase!=='over'?' active':'');
+    d.style.setProperty('--pc',safeColor(p.color));
+    d.innerHTML=`<span style="width:16px;height:16px;border-radius:50%;background:${safeColor(p.color)};flex:0 0 16px"></span><span class="nm"></span><span class="sc">${safeNum(p.score)}</span>`;
+    d.querySelector('.nm').textContent=p.name;box.appendChild(d);
+  });
+  $('phonePauseBtn').textContent=state.phase==='paused'?'▶ Resume':'⏸ Pause';
+  $('phonePlayAgainBtn').hidden=state.phase!=='over';
+  const ev=state.lastEvent;
+  if(ev&&(ev.kind==='hit'||ev.kind==='miss')){
+    if(ev.x>=0&&ev.x<=1&&ev.y>=0&&ev.y<=1&&phoneRig)phoneRig.showWallPoint(ev.x,ev.y);
+    phoneStatus(ev.kind==='hit'
+      ?(ev.targetType==='bomb'
+        ?'💣 '+state.players[ev.playerIdx].name+' hit the bomb — −20!'
+        :'💥 '+state.players[ev.playerIdx].name+' hit a '+ev.targetType+' for +'+ev.points+'!')
+      :'Miss — that one counts too. '+(state.shotsPerTurn-state.shotsUsed)+' shot(s) left this turn.');
+  }else if(ev&&ev.kind==='turn'){
+    phoneStatus('🔄 '+cur.name+"'s turn — 3 shots. Everyone clear of the wall!");
+  }else if(ev&&ev.kind==='over'){
+    const names=state.winners.map(i=>state.players[i].name);
+    phoneStatus(names.length>1?'🤝 Tie between '+names.join(' and ')+'!':'🏆 '+names[0]+' wins!');
+  }
+  if(phoneRig){
+    if(state.phase==='ready')phoneRig.arm();else phoneRig.disarm();
+  }
+}
+function sendPhoneShot(x,y,source){
+  if(!phoneRemoteState){phoneStatus('Not in a game yet — wait for the projector state to arrive.');return false;}
+  if(phoneRemoteState.phase!=='ready'){
+    phoneStatus('WAIT — the wall is not ready for the next shot yet.');return false;
+  }
+  if(!relay||!relay.reachable){
+    phoneStatus('Mac mini unreachable — shot not sent. Mirror mode needs no sync.');return false;
+  }
+  relay.post('shot',{x,y,source,clientShotId:uid('shot-')}).then(ok=>{
+    if(!ok)phoneStatus('⚠ That shot may not have reached the wall — check the score, Undo if needed.');
+  });
+  phoneStatus('Shot sent to the wall…');
+  return true;
+}
+function sendPhoneControl(kind){
+  if(!relay||!relay.reachable){
+    phoneStatus('Mac mini unreachable — try again once reconnected, or use mirror mode.');return;
+  }
+  const payload={};
+  if(kind==='miss')payload.clientShotId=uid('shot-');
+  relay.post(kind,payload);
+}
+/* ---------- local controls ---------- */
+function localControl(action){
+  if(!engine)return;
+  if(action==='pauseToggle'){
+    if(engine.phase==='ready')engine.pause();
+    else if(engine.phase==='paused')engine.resume();
+  }
+  else if(action==='resume')engine.resume();
+  else if(action==='miss')engine.shoot(-1,-1,'miss-button');
+  else if(action==='undo')engine.undo();
+  else if(action==='end')engine.endGame();
+  else if(action==='playAgain')engine.reset(mode!=='practice');
+}
+</script>
+<script>
+/* ================= landing setup UI ================= */
+function renderPlayerRows(){
+  const box=$('playerRows');box.innerHTML='';
+  settings.names.forEach((name,i)=>{
+    const row=document.createElement('div');row.className='player-row';
+    row.innerHTML=`<span class="dot" style="background:${PLAYER_COLORS[i%4]}"></span>`;
+    const input=document.createElement('input');
+    input.value=name;input.maxLength=16;input.placeholder='Player '+(i+1);
+    input.setAttribute('aria-label','Player '+(i+1)+' name');
+    input.oninput=()=>{settings.names[i]=input.value;saveSettings();
+      if(i===0)setSharedPlayerName(input.value);};
+    row.appendChild(input);
+    if(settings.names.length>2){
+      const rm=document.createElement('button');rm.className='rm';rm.textContent='✕';
+      rm.setAttribute('aria-label','Remove player '+(i+1));
+      rm.onclick=()=>{settings.names.splice(i,1);saveSettings();renderPlayerRows();};
+      row.appendChild(rm);
+    }
+    box.appendChild(row);
+  });
+  $('addPlayerBtn').disabled=settings.names.length>=4;
+  $('addPlayerBtn').textContent=settings.names.length>=4?'4 players max':'＋ Add player';
+}
+function renderChips(){
+  const box=$('nameChips');box.innerHTML='';
+  ['Harvey','Quentin','James','Jinyu'].forEach(name=>{
+    const b=document.createElement('button');b.className='chip';b.textContent=name;
+    b.onclick=()=>{
+      if(settings.names.some(n=>n.trim().toLowerCase()===name.toLowerCase()))return;
+      if(settings.names.length<4)settings.names.push(name);
+      else settings.names[settings.names.length-1]=name;
+      saveSettings();renderPlayerRows();
+    };
+    box.appendChild(b);
+  });
+}
+function wireToggle(id,key){
+  const b=$(id);
+  const paint=()=>{b.setAttribute('aria-pressed',String(!!settings[key]));
+    b.textContent=settings[key]?'On':'Off';};
+  paint();
+  b.onclick=()=>{
+    settings[key]=!settings[key];
+    if(key==='still')settings.stillTouched=true;
+    saveSettings();paint();
+    if(key==='syncLeaderboard'&&settings.syncLeaderboard)LB.sync();
+    if(key==='sound')$('soundBtn').textContent=settings.sound?'🔊 Sound':'🔇 Muted';
+  };
+}
+/* Always the GitHub Pages copy, wherever this page is running — that is
+   the link a projector browser or another phone can open without Muse.
+   Every update to this game is pushed to the JJHQ-games repo (nerf/)
+   so this link stays the single, synchronized copy. */
+const SHARE_URL='https://jameshgj.github.io/JJHQ-games/nerf/';
+async function shareGame(){
+  const box=$('shareFallback'),msg=$('shareMsg'),urlBox=$('shareUrlBox');
+  if(typeof navigator.share==='function'){
+    try{
+      await navigator.share({
+        title:'Projector Nerf Targets',
+        text:'Projector Nerf Targets — projector targets you shoot with a Nerf gun, phone camera keeps score',
+        url:SHARE_URL
+      });
+      return;
+    }catch(err){
+      if(err&&err.name==='AbortError')return; /* user cancelled the sheet */
+      /* share failed for another reason: fall through to copy */
+    }
+  }
+  try{
+    if(!navigator.clipboard||typeof navigator.clipboard.writeText!=='function')
+      throw new Error('clipboard unavailable');
+    await navigator.clipboard.writeText(SHARE_URL);
+    urlBox.hidden=true;
+    msg.textContent='✓ Link copied — paste it wherever you like.';
+    box.hidden=false;
+  }catch(err){
+    msg.textContent='Copy this link:';
+    urlBox.value=SHARE_URL;
+    urlBox.hidden=false;
+    box.hidden=false;
+    urlBox.focus();urlBox.select();
+  }
+}
+/* ================= guided setup wizard =================
+   Default path: one instruction per screen, big Next, progress dots.
+   Mirror mode hands off to the split-screen setup (corners/test/ready)
+   because the white rectangle must stay projected while aligning. */
+let wizRig=null,wizTestActive=false;
+const wiz={step:0,mode:'mirror',device:'phone',code:'',cameraOn:false,noCamera:false,corner:0,testSeen:null};
+function wizSteps(){
+  if(wiz.mode==='mirror')return ['mode','players','wall','prop','corners','test','ready'];
+  if(wiz.mode==='practice')return ['mode','players','ready'];
+  return wiz.device==='projector'
+    ?['mode','device','players','wall','ready']
+    :['mode','device','code','wall','prop','corners','test','ready'];
+}
+function ensureWizRig(){
+  if(!wizRig)wizRig=new CameraRig({});
+  wizRig.opts.onShot=(x,y)=>wizTestShot(x,y);
+  wizRig.opts.onStatus=msg=>{
+    const el=$('wizStatus');
+    if(!el)return;
+    if(wizTestActive&&/READY/.test(msg))msg='Watching… shoot one dart at the white rectangle.';
+    el.textContent=msg;
+  };
+  wizRig.opts.onMotion=null;
+  return wizRig;
+}
+function wizWhere(x,y){
+  const horiz=x<0.34?'left':x>0.66?'right':'centre';
+  const vert=y<0.34?'top':y>0.66?'bottom':'middle';
+  return vert==='middle'&&horiz==='centre'?'dead centre':vert+' '+horiz;
+}
+function wizTestShot(x,y){
+  wizTestActive=false;wiz.testSeen={x,y};
+  clearTimeout(wiz.testTimer);
+  if(wizRig){wizRig.disarm();wizRig.showWallPoint(x,y);}
+  const el=$('wizStatus');
+  if(el){
+    el.className='wiz-status good';
+    el.textContent='✓ Saw it — '+wizWhere(x,y)+' of the rectangle (red ring). Sensitivity '+
+      (wizRig?wizRig.sensitivity:'')+' looks right. '+
+      'Wrong place? Go Back and drag the corners again. Happy? Tap Next.';
+  }
+  Sound.pop();
+  return true;
+}
+function wizEnterTest(){
+  wiz.testSeen=null;wizTestActive=true;
+  clearTimeout(wiz.testTimer);
+  wiz.testTimer=setTimeout(()=>{
+    if(!wizTestActive)return;
+    const el=$('wizStatus');
+    if(el){
+      el.className='wiz-status';
+      el.textContent='I haven\'t seen a dart yet. If you already shot one, sensitivity is probably too low — '+
+        'tap “Turn sensitivity up”, then shoot again. Also check nobody\'s shadow is on the wall.';
+    }
+    const extra=$('wizExtra');
+    if(extra&&!$('wizSensUpBtn')){
+      const b=document.createElement('button');
+      b.id='wizSensUpBtn';b.className='warn';b.textContent='⬆ Turn sensitivity up';
+      b.onclick=()=>{
+        const rig=ensureWizRig();
+        rig.setSensitivity(Math.min(10,rig.sensitivity+2));
+        renderWizard();wizEnterTest();
+      };
+      extra.prepend(b);
+    }
+  },12000);
+  const rig=ensureWizRig();
+  const el=$('wizStatus');
+  if(el){el.className='wiz-status';el.textContent='Watching… shoot one dart at the white rectangle.';}
+  rig.testArm();
+}
+function wizChoice(title,desc,sel,onclick){
+  const b=document.createElement('button');
+  b.type='button';b.className='wiz-choice'+(sel?' sel':'');
+  b.setAttribute('aria-pressed',String(!!sel));
+  b.innerHTML='<span class="t"></span><span class="d"></span>';
+  b.querySelector('.t').textContent=title;
+  b.querySelector('.d').textContent=desc;
+  b.onclick=onclick;
+  return b;
+}
+function renderWizard(){
+  const steps=wizSteps();
+  wiz.step=clamp(wiz.step,0,steps.length-1);
+  const key=steps[wiz.step];
+  const dots=$('wizDots');dots.innerHTML='';
+  steps.forEach((_,i)=>{
+    const d=document.createElement('span');
+    d.className=i<wiz.step?'done':i===wiz.step?'now':'';
+    dots.appendChild(d);
+  });
+  $('wizStepLabel').textContent='Step '+(wiz.step+1)+' of '+steps.length;
+  const ins=$('wizInstruction'),sub=$('wizSub'),body=$('wizBody'),extra=$('wizExtra');
+  body.innerHTML='';extra.innerHTML='';
+  const next=$('wizNextBtn'),back=$('wizBackBtn');
+  back.disabled=wiz.step===0;
+  next.disabled=false;next.textContent='Next →';
+  const statusBox=(text,good)=>{
+    const d=document.createElement('div');
+    d.className='wiz-status'+(good?' good':'');d.id='wizStatus';d.textContent=text;
+    body.appendChild(d);return d;
+  };
+  if(key==='mode'){
+    ins.textContent='How are you playing?';
+    sub.innerHTML='Pick one — I\'ll walk you through it.';
+    const box=document.createElement('div');box.className='wiz-choices';
+    box.append(
+      wizChoice('Phone + projector (easiest)',
+        'Mirror this phone to the projector. Its camera watches the wall.',
+        wiz.mode==='mirror',()=>{wiz.mode='mirror';renderWizard();}),
+      wizChoice('Projector + phone camera',
+        'Projector shows the targets; a phone camera watches the wall.',
+        wiz.mode==='two',()=>{wiz.mode='two';renderWizard();}),
+      wizChoice('Practice tapping',
+        'No projector, no camera — tap targets here.',
+        wiz.mode==='practice',()=>{wiz.mode='practice';renderWizard();}));
+    body.appendChild(box);
+  }else if(key==='device'){
+    ins.textContent='Which is this device?';
+    sub.innerHTML='Do the <b>projector first</b>, then the phone. You\'ll run this guide on both.';
+    const box=document.createElement('div');box.className='wiz-choices';
+    box.append(
+      wizChoice('This is the projector screen',
+        'This device shows the targets on the wall and gives you a room code.',
+        wiz.device==='projector',()=>{wiz.device='projector';renderWizard();}),
+      wizChoice('This is the phone camera',
+        'This phone watches the wall and spots the darts. You\'ll type in the room code.',
+        wiz.device==='phone',()=>{wiz.device='phone';renderWizard();}));
+    body.appendChild(box);
+  }else if(key==='players'){
+    ins.textContent='Who\'s playing?';
+    sub.innerHTML='One tap for the usual line-ups, or tap a name to change it. '+
+      '<b>3 shots each</b>, then the turn passes — biggest score at the end wins the trophy.';
+    const presets=document.createElement('div');presets.className='chips';
+    presets.style.justifyContent='center';presets.style.marginBottom='12px';
+    [['Harvey vs Quentin',['Harvey','Quentin']],
+     ['Harvey, James & Quentin',['Harvey','James','Quentin']]].forEach(([label,names])=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='chip';b.textContent=label;
+      b.style.minHeight='48px';b.style.fontSize='16px';
+      if(JSON.stringify(settings.names)===JSON.stringify(names)){
+        b.style.background='var(--green)';b.style.color='#04150a';b.style.borderColor='#4ade80';
+      }
+      b.onclick=()=>{settings.names=[...names];saveSettings();renderPlayerRows();renderWizard();};
+      presets.appendChild(b);
+    });
+    body.appendChild(presets);
+    settings.names.forEach((name,i)=>{
+      const row=document.createElement('div');row.className='player-row';
+      row.innerHTML=`<span class="dot" style="background:${PLAYER_COLORS[i%4]}"></span>`;
+      const input=document.createElement('input');
+      input.value=name;input.maxLength=16;input.placeholder='Player '+(i+1);
+      input.setAttribute('aria-label','Player '+(i+1)+' name');
+      input.oninput=()=>{settings.names[i]=input.value;saveSettings();renderPlayerRows();
+        if(i===0)setSharedPlayerName(input.value);};
+      row.appendChild(input);
+      if(settings.names.length>2){
+        const rm=document.createElement('button');rm.className='rm';rm.textContent='✕';
+        rm.setAttribute('aria-label','Remove player '+(i+1));
+        rm.onclick=()=>{settings.names.splice(i,1);saveSettings();renderPlayerRows();renderWizard();};
+        row.appendChild(rm);
+      }
+      body.appendChild(row);
+    });
+    if(settings.names.length<4){
+      const add=document.createElement('button');add.textContent='＋ Add player';
+      add.onclick=()=>{settings.names.push('');saveSettings();renderPlayerRows();renderWizard();};
+      extra.appendChild(add);
+    }
+  }else if(key==='code'){
+    ins.textContent='Type the room code from the wall';
+    sub.innerHTML='The projector screen is showing a <b>6-character code</b>. Names and scores are set on the projector — nothing else to type here.';
+    const input=document.createElement('input');
+    input.className='wiz-code';input.maxLength=6;input.value=wiz.code;
+    input.placeholder='ABC123';input.autocomplete='off';
+    input.setAttribute('autocapitalize','characters');input.spellcheck=false;
+    input.setAttribute('aria-label','Room code');
+    input.oninput=()=>{wiz.code=input.value.toUpperCase().replace(/[^A-Z0-9]/g,'');input.value=wiz.code;};
+    body.appendChild(input);
+    statusBox('No code on the wall yet? Run this guide on the projector first and pick “Projector + phone camera”.');
+  }else if(key==='wall'){
+    ins.textContent='Point the projector at a plain wall';
+    if(wiz.mode==='mirror'){
+      sub.innerHTML='Make the picture <b>as big as you can</b>. Now mirror this phone to the projector '+
+        '(AirPlay, Chromecast or HDMI cable) and turn the phone <b>sideways</b> if you can. '+
+        'Dim the room lights — it helps the camera a lot.';
+    }else if(wiz.device==='projector'){
+      sub.innerHTML='Make the picture <b>as big as you can</b> on a plain wall. Dim the room lights — '+
+        'it helps the phone camera a lot. The targets will appear on a bright white rectangle.';
+    }else{
+      sub.innerHTML='Check the wall: you should see a <b>big bright white rectangle</b> with targets and the room code. '+
+        'Dim the room lights — it helps the camera a lot.';
+    }
+    statusBox('Plain wall, big picture, dim room. That\'s the whole trick.');
+  }else if(key==='prop'){
+    ins.textContent='Prop your phone facing the wall';
+    sub.innerHTML='Put it <b>front-on to the wall, centred</b>, and <b>as close as you can while the whole picture is still visible</b>. '+
+      'Slightly to the side or below the projector beam is perfect, so nobody\'s shadow crosses the wall. '+
+      'Prop it steady — <b>don\'t hold it</b> — and turn it <b>sideways (landscape)</b>.<br><br>'+
+      'Next, your phone will ask permission to use the camera. The picture <b>never leaves this phone</b> — '+
+      'it only works out where each dart landed.';
+    const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
+    body.appendChild(camBox);
+    if(wiz.cameraOn&&wizRig){
+      ensureWizRig();
+      wizRig.handlesVisible=false;wizRig.tapEnabled=false;
+      wizRig.attachTo(camBox);
+      statusBox('✓ Camera on. Make sure the whole white rectangle is in the picture, then tap Next.',true);
+    }else if(wiz.noCamera){
+      statusBox('No camera — you\'ll tap where each dart lands to score it by hand. Tap Next.');
+    }else{
+      statusBox('Prop the phone first, then tap “Turn camera on”.');
+      next.disabled=true;
+    }
+    const camBtn=document.createElement('button');
+    camBtn.className='warn';camBtn.textContent=wiz.cameraOn?'📷 Camera is on':'📷 Turn camera on';
+    camBtn.disabled=wiz.cameraOn;
+    camBtn.onclick=async()=>{
+      Sound.ensure();
+      const rig=ensureWizRig();
+      rig.handlesVisible=false;rig.tapEnabled=false;
+      rig.attachTo($('wizCamBox'));
+      const el=$('wizStatus');if(el)el.textContent='Asking for camera permission…';
+      const ok=await rig.start();
+      wiz.cameraOn=ok&&!!rig.stream;wiz.noCamera=false;
+      renderWizard();
+      if(!wiz.cameraOn){
+        const s=$('wizStatus');
+        if(s)s.textContent='Camera didn\'t start. Check the permission, or tap “Continue without camera” — you can score shots by tapping.';
+      }
+    };
+    const noBtn=document.createElement('button');
+    noBtn.textContent='Continue without camera';
+    noBtn.onclick=()=>{
+      if(wizRig)wizRig.stop();
+      wiz.cameraOn=false;wiz.noCamera=true;renderWizard();
+    };
+    extra.append(camBtn,noBtn);
+  }else if(key==='corners'){
+    ins.textContent='Drag corner '+(wiz.corner+1)+' onto the wall';
+    sub.innerHTML='In the camera picture, drag the glowing <b>'+(wiz.corner+1)+'</b> onto the <b>'+
+      CORNER_NAMES[wiz.corner]+'</b> corner of the white rectangle. Then tap Next.';
+    const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
+    body.appendChild(camBox);
+    const rig=ensureWizRig();
+    rig.handlesVisible=true;rig.tapEnabled=false;rig.highlightCorner=wiz.corner;
+    rig.attachTo(camBox);
+    statusBox('One corner at a time — '+(wiz.corner+1)+' of 4.');
+    next.textContent=wiz.corner<3?'Next corner →':'Lock corners →';
+  }else if(key==='test'){
+    ins.textContent='Shoot one dart at the wall';
+    sub.innerHTML='Anywhere inside the white rectangle. It will bounce off — that\'s fine, '+
+      'I watch for the moment it hits. I\'ll tell you if I saw it, and where. '+
+      '<b>Stand to the side so your shadow isn\'t on the wall.</b>';
+    const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
+    body.appendChild(camBox);
+    const rig=ensureWizRig();
+    rig.handlesVisible=true;rig.tapEnabled=false;rig.highlightCorner=-1;
+    rig.attachTo(camBox);
+    statusBox(wiz.testSeen
+      ?'✓ Saw it — '+wizWhere(wiz.testSeen.x,wiz.testSeen.y)+' of the rectangle. Happy? Tap Next.'
+      :'Watching… shoot one dart at the white rectangle.',!!wiz.testSeen);
+    const row=document.createElement('div');row.className='meter-row';
+    row.innerHTML='<label for="wizSensRange">Sensitivity</label>';
+    const range=document.createElement('input');
+    range.type='range';range.id='wizSensRange';range.min=1;range.max=10;range.step=1;
+    range.value=rig.sensitivity;
+    const val=document.createElement('span');val.textContent=rig.sensitivity;
+    range.oninput=()=>{val.textContent=range.value;rig.setSensitivity(Number(range.value));};
+    row.append(range,val);body.appendChild(row);
+    const labels=document.createElement('div');labels.className='sens-labels';
+    labels.innerHTML='<span>Seeing things that aren\'t darts? Slide left.</span>'+
+      '<span>Not seeing darts? Slide right.</span>';
+    body.appendChild(labels);
+    const retest=document.createElement('button');retest.textContent='↻ Retest';
+    retest.onclick=()=>{renderWizard();wizEnterTest();};
+    const skip=document.createElement('button');skip.textContent='Skip test';
+    skip.onclick=()=>wizNext();
+    extra.append(retest,skip);
+  }else if(key==='ready'){
+    ins.textContent='You\'re ready!';
+    if(wiz.mode==='practice'){
+      sub.innerHTML='Tap the targets to shoot. <b>3 shots each</b>, then swap. '+
+        'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
+    }else if(wiz.mode==='two'&&wiz.device==='projector'){
+      sub.innerHTML='Tap Start and the wall will show a <b>room code</b>. Then run this guide on the phone, '+
+        'pick “Projector + phone camera” → “This is the phone camera”, and type the code in. '+
+        'Shoot <b>only when it says READY</b> — <b>3 shots each</b>, then swap.';
+    }else{
+      sub.innerHTML='Shoot <b>only when it says READY</b>. <b>3 shots each</b>, then the banner names who\'s next. '+
+        'Big targets 10, small ones 20, golden star 50, mystery is a surprise — and <b>don\'t shoot the bomb (−20)</b>. '+
+        'Biggest score at the end gets the trophy celebration. If I ever miss a dart, tap <b>Miss</b> or <b>Undo</b> — you\'re the referee.';
+    }
+    if(wiz.mode!=='practice')statusBox('Stay safe: soft foam darts only, eye protection is a good idea, and nobody between the phone and the wall while it says READY.');
+    next.textContent=wiz.mode==='two'&&wiz.device==='projector'?'▶ Start — show room code':'▶ Start game';
+  }
+}
+function wizNext(){
+  const steps=wizSteps(),key=steps[wiz.step];
+  Sound.ensure();
+  if(key==='code'){
+    if(wiz.code.length!==6){
+      const el=$('wizStatus');
+      if(el){el.className='wiz-status';el.textContent='Room codes are 6 characters — check the code on the wall.';}
+      return;
+    }
+    wiz.step++;renderWizard();return;
+  }
+  if(key==='prop'){
+    if(wiz.mode==='mirror'){
+      startMirror({guided:true,rig:wizRig,noCamera:wiz.noCamera});
+      return;
+    }
+    if(wiz.noCamera){wiz.step=wizSteps().indexOf('ready');renderWizard();return;}
+    wiz.step++;wiz.corner=0;
+    if(wizRig)wizRig.setLocked(false);
+    renderWizard();return;
+  }
+  if(key==='corners'){
+    if(wiz.corner<3){wiz.corner++;renderWizard();return;}
+    if(wizRig)wizRig.setLocked(true);
+    wiz.step++;renderWizard();wizEnterTest();return;
+  }
+  if(key==='test'){
+    wizTestActive=false;clearTimeout(wiz.testTimer);if(wizRig)wizRig.disarm();
+    wiz.step++;renderWizard();return;
+  }
+  if(key==='ready'){
+    if(wiz.mode==='practice')startPractice();
+    else if(wiz.mode==='two'&&wiz.device==='projector')startProjector();
+    else if(wiz.mode==='two')startPhone(wiz.code,{
+      rig:wizRig,noCamera:wiz.noCamera,
+      locked:!wiz.noCamera&&!!(wizRig&&wizRig.locked)});
+    return;
+  }
+  wiz.step++;renderWizard();
+}
+function wizBack(){
+  const steps=wizSteps(),key=steps[wiz.step];
+  if(key==='corners'&&wiz.corner>0){wiz.corner--;renderWizard();return;}
+  if(key==='test'){
+    wizTestActive=false;clearTimeout(wiz.testTimer);if(wizRig){wizRig.disarm();wizRig.setLocked(false);}
+    wiz.step--;wiz.corner=0;renderWizard();return;
+  }
+  if(key==='ready'&&wiz.mode==='two'&&wiz.device==='phone'){
+    if(wiz.noCamera){wiz.step=wizSteps().indexOf('prop');renderWizard();return;}
+    wiz.step--;renderWizard();wizEnterTest();return;
+  }
+  if(wiz.step>0){wiz.step--;renderWizard();}
+}
+function initWizard(){
+  $('wizNextBtn').onclick=wizNext;
+  $('wizBackBtn').onclick=wizBack;
+  renderWizard();
+}
+function initLanding(){
+  renderPlayerRows();renderChips();
+  $('expertToggle').onclick=()=>{
+    const panel=$('expertPanel'),open=panel.hidden;
+    panel.hidden=!open;
+    $('expertToggle').setAttribute('aria-expanded',String(open));
+    if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  $('howToBtn').onclick=()=>{
+    const panel=$('howToPanel'),open=panel.hidden;
+    panel.hidden=!open;
+    $('howToBtn').setAttribute('aria-expanded',String(open));
+    if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  $('shareBtn').onclick=shareGame;
+  $('addPlayerBtn').onclick=()=>{
+    if(settings.names.length<4){settings.names.push('');saveSettings();renderPlayerRows();}
+  };
+  $('roundsSel').value=String(settings.rounds);
+  $('roundsSel').onchange=e=>{settings.rounds=Number(e.target.value);saveSettings();};
+  wireToggle('stillToggle','still');
+  wireToggle('soundToggle','sound');
+  wireToggle('speechToggle','speech');
+  wireToggle('syncToggle','syncLeaderboard');
+  $('leaderboardBtn').onclick=()=>openLeaderboard();
+  $('lbCloseBtn').onclick=()=>$('lbModal').classList.remove('on');
+  $('lbRefreshBtn').onclick=()=>openLeaderboard();
+  $('lbModal').addEventListener('pointerdown',e=>{
+    if(e.target===$('lbModal'))$('lbModal').classList.remove('on');
+  });
+  updateLbQueueNote();
+  $('modeMirror').onclick=()=>{Sound.ensure();startMirror();};
+  $('modeProjector').onclick=()=>{Sound.ensure();startProjector();};
+  $('modePractice').onclick=()=>{Sound.ensure();startPractice();};
+  $('modePhone').onclick=()=>{
+    const p=$('phoneJoinPanel');p.hidden=false;
+    p.scrollIntoView({behavior:'smooth',block:'center'});
+    setTimeout(()=>$('roomCodeInput').focus(),350);
+  };
+  const join=()=>{
+    const code=$('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+    if(code.length!==6){
+      $('joinMsg').innerHTML='<span class="err">Room codes are 6 characters — check the code on the wall.</span>';
+      return;
+    }
+    $('joinMsg').textContent='';
+    Sound.ensure();startPhone(code);
+  };
+  $('joinBtn').onclick=join;
+  $('roomCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')join();});
+}
+/* ================= controls wiring ================= */
+function initControls(){
+  $('pauseBtn').onclick=()=>localControl('pauseToggle');
+  $('missBtn').onclick=()=>localControl('miss');
+  $('undoBtn').onclick=()=>localControl('undo');
+  $('endBtn').onclick=()=>localControl('end');
+  $('exitWallBtn').onclick=()=>exitToLanding();
+  $('exitPhoneBtn').onclick=()=>exitToLanding();
+  $('soundBtn').onclick=()=>{
+    settings.sound=!settings.sound;saveSettings();
+    $('soundBtn').textContent=settings.sound?'🔊 Sound':'🔇 Muted';
+    const t=$('soundToggle');
+    t.setAttribute('aria-pressed',String(settings.sound));
+    t.textContent=settings.sound?'On':'Off';
+    if(settings.sound)Sound.pop();
+  };
+  $('fullBtn').onclick=()=>{
+    if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+    else document.documentElement.requestFullscreen().catch(()=>{
+      $('connLabel').textContent='Full screen was blocked by this browser — zooming the page works too.';
+    });
+  };
+  document.addEventListener('fullscreenchange',()=>{
+    $('wallScreen').classList.toggle('full',!!document.fullscreenElement);
+    setTimeout(sizeFx,60);
+  });
+  $('calibBtn').onclick=()=>{
+    if(mode==='projector'){
+      playRect.classList.toggle('calibrating');
+    }else if(mode==='mirror'){
+      setMirrorCam(mirrorCamState==='hidden'?'small':'hidden');
+    }
+  };
+  playRect.addEventListener('pointerdown',e=>{
+    if(!engine||mode==='phone')return;
+    if($('wallScreen').classList.contains('mirror-setup-mode'))return;
+    if(e.target.closest('.banner,#mirrorCam,button'))return;
+    const r=playRect.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+    engine.shoot(x,y,'tap-wall');
+  });
+  document.addEventListener('keydown',e=>{
+    if(mode==='phone'||!engine)return;
+    if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+    const k=e.key.toLowerCase();
+    if(k==='m')localControl('miss');
+    else if(k==='u')localControl('undo');
+    else if(k==='p')localControl('pauseToggle');
+  });
+  /* mirror */
+  $('mirrorLockBtn').onclick=mirrorPrimary;
+  $('mirrorCancelBtn').onclick=mirrorBack;
+  $('mirrorSkipBtn').onclick=mirrorPrimary; /* test -> ready */
+  $('mirrorRetestBtn').onclick=()=>{if(mirrorPhase==='test')mirrorArmTest();};
+  $('mirrorSensRange').addEventListener('input',e=>{
+    $('mirrorSensVal').textContent=e.target.value;
+    if(mirrorRig)mirrorRig.setSensitivity(Number(e.target.value));
+  });
+  $('mirrorNoCamBtn').onclick=()=>{
+    mirrorNoCamera=true;
+    if(mirrorRig){mirrorRig.stop();mirrorRig.setLocked(false);}
+    if(mirrorGuided){
+      mirrorPhase='ready';mirrorSetupUI();
+      $('mirrorSetupStatus').textContent='No camera — you\'ll tap the wall where each dart lands, or use Miss.';
+    }else{
+      mirrorSetupLayout(false);
+      setMirrorCam('hidden');
+      if(!mirrorStarted){mirrorStarted=true;engine.reset(true);}
+      $('connLabel').textContent='No camera — tap the wall where each dart lands, or use Miss.';
+      sizeFx();
+    }
+  };
+  $('mirrorRecalibBtn').onclick=()=>{
+    if(engine&&engine.phase==='ready')engine.pause();
+    if(mirrorRig)mirrorRig.disarm();
+    mirrorGuided=false;mirrorPhase='corners';mirrorTestActive=false;
+    mirrorSetupLayout(true);
+    if(mirrorRig){
+      mirrorRig.handlesVisible=true;mirrorRig.tapEnabled=false;
+      mirrorRig.setLocked(false);
+      mirrorRig.attachTo($('mirrorSetupCamBox'));
+      mirrorRig.start();
+    }
+    mirrorSetupUI();
+    $('mirrorSetupTitle').textContent='Line up the corners again';
+    $('mirrorLockBtn').textContent='Lock corners & resume';
+  };
+  $('mirrorShrinkBtn').onclick=()=>
+    setMirrorCam(mirrorCamState==='small'?'pip':'small');
+  $('mirrorMissBtn').onclick=()=>localControl('miss');
+  /* phone */
+  $('lockBtn').onclick=()=>{
+    if(!phoneRig)return;
+    const next=!phoneRig.locked;
+    phoneRig.setLocked(next);
+    $('lockBtn').textContent=next?'🔓 Unlock corners':'🔒 Lock corners';
+    if(next&&phoneRemoteState&&phoneRemoteState.phase==='ready')phoneRig.arm();
+    if(next)phoneStatus('Corners locked. Prop the phone still — detection arms when the wall says READY.');
+  };
+  $('phoneMissBtn').onclick=()=>sendPhoneControl('miss');
+  $('phoneUndoBtn').onclick=()=>sendPhoneControl('undo');
+  $('phonePauseBtn').onclick=()=>{
+    if(phoneRemoteState&&phoneRemoteState.phase==='paused')sendPhoneControl('resume');
+    else sendPhoneControl('pause');
+  };
+  $('phonePlayAgainBtn').onclick=()=>sendPhoneControl('playAgain');
+  $('recaptureBtn').onclick=()=>{
+    if(phoneRig&&phoneRig.locked){phoneRig.recapture();phoneStatus('Re-learning the empty wall… keep it clear.');}
+    else phoneStatus('Lock the corners first, then recapture the background.');
+  };
+  $('sensRange').addEventListener('input',e=>{
+    $('sensVal').textContent=e.target.value;
+    if(phoneRig)phoneRig.setSensitivity(Number(e.target.value));
+  });
+}
+/* ================= offline copy + update toast =================
+   The family copy lives on GitHub Pages under /JJHQ-games/ with a shared
+   service worker there, so after one online visit the game opens and
+   plays offline. Registration is guarded to that exact origin/path:
+   inside Muse (or anywhere else) this is a no-op. Updates never reload
+   the page by themselves — a toast appears on the landing screen and
+   only a tap refreshes, so a game in progress is never interrupted. */
+let swRegistration=null,pendingUpdateWorker=null;
+let updateToastDismissed=false,updateReloadArmed=false;
+function showUpdateToastIfLanding(){
+  if(pendingUpdateWorker&&!updateToastDismissed&&
+     $('landing').classList.contains('on'))
+    $('updateToast').classList.add('on');
+}
+function noteUpdateReady(worker){
+  pendingUpdateWorker=worker||pendingUpdateWorker||true;
+  showUpdateToastIfLanding();
+}
+function initServiceWorker(){
+  $('updateToastBtn').onclick=()=>{
+    updateReloadArmed=true;
+    $('updateToast').classList.remove('on');
+    const worker=pendingUpdateWorker;
+    if(worker&&typeof worker.postMessage==='function'){
+      try{worker.postMessage({type:'SKIP_WAITING'});}catch(e){}
+    }
+    /* If the new worker takes over, controllerchange reloads below.
+       If it doesn't (older worker), the tap still refreshes. */
+    setTimeout(()=>{if(updateReloadArmed)location.reload();},1200);
+  };
+  $('updateToastDismiss').onclick=()=>{
+    updateToastDismissed=true;
+    $('updateToast').classList.remove('on');
+  };
+  if(!('serviceWorker' in navigator))return;
+  try{
+    if(location.origin!=='https://jameshgj.github.io'||
+       !location.pathname.startsWith('/JJHQ-games/'))return;
+  }catch(e){return;}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(updateReloadArmed)location.reload(); /* only ever after a tap */
+  });
+  navigator.serviceWorker.register(
+    'https://jameshgj.github.io/JJHQ-games/sw.js',{scope:'/JJHQ-games/'})
+  .then(reg=>{
+    swRegistration=reg;
+    if(reg.waiting&&navigator.serviceWorker.controller)noteUpdateReady(reg.waiting);
+    reg.addEventListener('updatefound',()=>{
+      const worker=reg.installing;
+      if(!worker)return;
+      worker.addEventListener('statechange',()=>{
+        if(worker.state==='installed'&&navigator.serviceWorker.controller)
+          noteUpdateReady(reg.waiting||worker);
+      });
+    });
+  }).catch(()=>{/* offline copy is a bonus, never a blocker */});
+  const checkForUpdate=()=>{
+    if(swRegistration)swRegistration.update().catch(()=>{});
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible')checkForUpdate();
+  });
+  window.addEventListener('online',checkForUpdate);
+}
+/* Shared name changed in another tab (e.g. the family splash): adopt it
+   for player 1 unless this device's line-up was chosen here. */
+window.addEventListener('storage',e=>{
+  if(e.key!==SHARED_NAME_KEY||!e.newValue)return;
+  const name=sharedPlayerName();
+  if(!name)return;
+  const oldName=String(e.oldValue||'').trim();
+  const isDefault=JSON.stringify(settings.names.map(n=>String(n).trim()))===
+    JSON.stringify(['Harvey','Quentin']);
+  const player1IsOldShared=oldName&&
+    String(settings.names[0]).trim().toLowerCase()===oldName.toLowerCase();
+  const alreadyPlaying=settings.names.slice(1).some(
+    n=>String(n).trim().toLowerCase()===name.toLowerCase());
+  if((isDefault||player1IsOldShared)&&!alreadyPlaying){
+    settings.names[0]=name;settings.sharedNameSeeded=true;saveSettings();
+    try{
+      renderPlayerRows();
+      if(wizSteps()[wiz.step]==='players')renderWizard();
+    }catch(err){}
+  }
+});
+/* ================= init ================= */
+initLanding();initControls();initWizard();initServiceWorker();
+(function hashRoute(){
+  const h=(location.hash||'').toLowerCase();
+  if(h==='#practice')startPractice();
+  else if(h==='#projector')startProjector();
+  else if(h==='#mirror')startMirror();
+  else if(h.startsWith('#code=')||h==='#phone'){
+    $('expertPanel').hidden=false;
+    $('expertToggle').setAttribute('aria-expanded','true');
+    $('phoneJoinPanel').hidden=false;
+    if(h.startsWith('#code='))$('roomCodeInput').value=h.slice(6).toUpperCase();
+  }
+})();
+/* hooks for automated verification */
+window.__nerf={createEngine,homographyFrom,applyH,analyzeFrame,buildQuadMasks,
+  qualifyingBlob,RoomRelay,roomsBase,MINI_BASE,makeRoomCode,CameraRig,UNIT_SQUARE,
+  get engine(){return engine;},get mode(){return mode;},
+  get roomCode(){return roomCode;},get wallState(){return wallState;},
+  get phoneRemoteState(){return phoneRemoteState;},
+  startPractice,startProjector,startMirror,startPhone,localControl,exitToLanding,
+  sendPhoneShot,settings,LB,openLeaderboard,maybePostMatch,shareGame,SHARE_URL,
+  TARGET_TYPES,targetSVG,wiz,wizSteps,renderWizard,wizNext,wizBack,
+  classifyBlob,trackIsShadow,transientVerdict,shadowHalo,findBlobs,
+  get wizRig(){return wizRig;},get mirrorPhase(){return mirrorPhase;},
+  sharedPlayerName,setSharedPlayerName,requestWakeLock,releaseWakeLock,
+  get wakeLockWanted(){return wakeLockWanted;}};
+</script>
+</body>
+</html>

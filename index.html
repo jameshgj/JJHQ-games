@@ -4,7 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#232a6e">
+<meta name="description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="JJHQ Games &amp; Books">
+<meta property="og:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/">
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JJHQ Games &amp; Books">
+<meta name="twitter:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.svg">
+<link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
+<link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest">
 <title>JJHQ Games &amp; Books</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -134,22 +147,131 @@
   .tile.coming-soon.open .soon-note{ display:block; }
   @media (prefers-color-scheme: dark){ .tile .soon-note{ color:#c9b8ff; } }
 
+  .iab-banner{
+    position:relative; margin:0 0 16px; padding:14px 44px 14px 16px;
+    background:#ffe9a8; color:#2b2140; border-radius:20px;
+    box-shadow:var(--shadow); text-align:left;
+  }
+  .iab-banner[hidden]{ display:none; }
+  .iab-title{ font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:18px; line-height:1.2; }
+  .iab-hint{ margin:4px 0 0; font-size:13.5px; font-weight:700; line-height:1.35; }
+  .iab-actions{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+  .iab-btn{
+    display:inline-block; padding:9px 16px; border:0; border-radius:999px;
+    background:#2b2140; color:#fff7e8; text-decoration:none;
+    font-family:inherit; font-size:14px; font-weight:800; cursor:pointer;
+  }
+  .iab-btn.secondary{ background:rgba(43,33,64,.14); color:#2b2140; }
+  .iab-btn[hidden]{ display:none; }
+  .iab-btn:focus-visible, .iab-close:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
+  .iab-close{
+    position:absolute; top:8px; right:8px; width:32px; height:32px;
+    border:0; border-radius:50%; background:rgba(43,33,64,.12); color:#2b2140;
+    font-family:inherit; font-size:16px; font-weight:800; cursor:pointer; line-height:1;
+  }
+
+  .name-box{ margin:14px auto 0; max-width:440px; }
+  .name-form{
+    background:rgba(122,95,208,.13); border-radius:20px; padding:14px 16px;
+  }
+  .name-form[hidden], .name-set[hidden]{ display:none; }
+  .name-label{
+    display:block; font-family:"Baloo 2",system-ui,sans-serif; font-weight:800;
+    font-size:18px; line-height:1.2;
+  }
+  .name-hint{ margin:3px 0 10px; font-size:13px; font-weight:700; color:var(--muted); line-height:1.35; }
+  .name-row{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+  .name-input{
+    flex:1 1 180px; min-width:0; max-width:260px; padding:10px 16px;
+    border:2px solid rgba(122,95,208,.45); border-radius:999px;
+    background:var(--card); color:var(--ink);
+    font-family:inherit; font-size:16px; font-weight:800; text-align:center;
+  }
+  .name-input:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
+  .name-save{
+    padding:10px 20px; border:0; border-radius:999px;
+    background:var(--ink); color:var(--bg);
+    font-family:inherit; font-size:15px; font-weight:800; cursor:pointer;
+    box-shadow:var(--shadow);
+  }
+  .name-save:active{ transform:translateY(3px) scale(.98); box-shadow:0 2px 0 rgba(0,0,0,.22); }
+  .name-set{ font-size:14px; font-weight:800; color:var(--muted); }
+  .name-edit{
+    margin-left:6px; padding:5px 13px; border:0; border-radius:999px;
+    background:rgba(122,95,208,.16); color:inherit;
+    font-family:inherit; font-size:13px; font-weight:800; cursor:pointer;
+  }
+  .name-save:focus-visible, .name-edit:focus-visible,
+  .install-btn:focus-visible, .install-close:focus-visible,
+  .update-toast:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
+
+  .install-hint{
+    position:relative; margin:22px auto 0; max-width:520px;
+    display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;
+    background:rgba(122,95,208,.13); border-radius:999px; padding:10px 44px 10px 18px;
+    font-size:14px; font-weight:800;
+  }
+  .install-hint[hidden]{ display:none; }
+  .install-btn{
+    padding:7px 16px; border:0; border-radius:999px;
+    background:var(--ink); color:var(--bg);
+    font-family:inherit; font-size:14px; font-weight:800; cursor:pointer;
+  }
+  .install-close{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    width:30px; height:30px; border:0; border-radius:50%;
+    background:rgba(122,95,208,.18); color:inherit;
+    font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; line-height:1;
+  }
+  .update-toast{
+    position:fixed; left:50%;
+    bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px);
+    transform:translateX(-50%); z-index:11;
+    background:#2e9e5b; color:#fff; border:0; border-radius:999px;
+    font-family:inherit; font-size:15px; font-weight:800;
+    padding:12px 22px; cursor:pointer; box-shadow:var(--shadow);
+    max-width:calc(100vw - 32px); white-space:nowrap;
+  }
+  .update-toast[hidden]{ display:none; }
+
   footer{
     text-align:center; color:var(--muted); font-weight:700; font-size:13.5px;
     line-height:1.45; margin:28px 12px 0;
   }
   @media (prefers-reduced-motion: reduce){
-    *{ transition:none !important; } html{ scroll-behavior:auto; }
+    *{ transition:none !important; animation:none !important; }
+    html{ scroll-behavior:auto; }
+    .tile:active, .share-btn:active, .name-save:active{ transform:none; }
   }
 </style>
 </head>
 <body>
 <main class="wrap">
+  <div class="iab-banner" id="iabBanner" hidden role="note" aria-label="Open in your browser for the microphone games">
+    <div class="iab-title" id="iabTitle">🎤 For the microphone games, open this in your browser</div>
+    <p class="iab-hint" id="iabHint">or tap ⋮ / … → Open in browser</p>
+    <div class="iab-actions">
+      <a class="iab-btn" id="iabOpenBrowser" href="intent://jameshgj.github.io/JJHQ-games/#Intent;scheme=https;end">Open in browser</a>
+      <button class="iab-btn secondary" id="iabCopy" type="button">Copy link</button>
+    </div>
+    <button class="iab-close" id="iabClose" type="button" aria-label="Dismiss">✕</button>
+  </div>
   <header>
     <h1>JJHQ Games <span class="amp">&amp;</span> Books</h1>
     <p class="tagline">Pick a game or a book!</p>
     <p class="legend">🚧 Coming soon tiles aren't ready yet · JJHQ only tiles stay in the family — everything else opens from the shared link.</p>
     <button class="share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button>
+    <div class="name-box">
+      <form class="name-form" id="nameForm">
+        <label class="name-label" for="nameInput">🏆 Your leaderboard name</label>
+        <p class="name-hint">Scores in every game post under this name.</p>
+        <div class="name-row">
+          <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Harvey" aria-label="Your leaderboard name">
+          <button class="name-save" type="submit">Save</button>
+        </div>
+      </form>
+      <p class="name-set" id="nameSet" hidden>🏆 Playing as <span id="nameShown"></span><button class="name-edit" id="nameEdit" type="button">✏️ Edit</button></p>
+    </div>
   </header>
 
   <h2 class="games">🎮 Games</h2>
@@ -161,14 +283,14 @@
       <span class="badges"><span class="badge">🎤 voice</span><span class="badge">🏆 leaderboard</span></span>
     </a>
 
-    <a class="tile t-xmas" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=christmas-lights-out">
+    <a class="tile t-xmas" target="_top" href="https://jameshgj.github.io/JJHQ-games/christmas/">
       <span class="art" aria-hidden="true">🎄</span>
       <span class="title">Christmas Lights Out!</span>
       <span class="desc">Tap the gold bauble, dodge the red ones</span>
       <span class="badges"><span class="badge">🏆 leaderboard</span></span>
     </a>
 
-    <a class="tile t-minecraft" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=minecraft-block-bash">
+    <a class="tile t-minecraft" target="_top" href="https://jameshgj.github.io/JJHQ-games/minecraft/">
       <span class="art" aria-hidden="true">⛏️</span>
       <span class="title">Minecraft Block Bash</span>
       <span class="desc">Smash the weak spots, never click TNT</span>
@@ -199,14 +321,14 @@
 
   <h2 class="books">📚 Books</h2>
   <div class="grid">
-    <a class="tile t-dream" target="_top" href="https://muse.ai/s/making-your-dream-a-reality-xsl6xbxm9xcxv9xyo/Tv8BT31kqMhXwZMfuYqmbsCJrCsWn5DZumAGiqem36A">
+    <a class="tile t-dream" target="_top" href="https://jameshgj.github.io/JJHQ-games/real-dream/">
       <span class="art" aria-hidden="true">🐼</span>
       <span class="title">The Real Dream</span>
       <span class="desc">Quentin, cloud boots and the can-do thoughts</span>
       <span class="badges"><span class="badge">🌙 bedtime</span></span>
     </a>
 
-    <a class="tile t-rawr" target="_top" href="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?play=the-rawr-burger">
+    <a class="tile t-rawr" target="_top" href="https://jameshgj.github.io/JJHQ-games/rawr/">
       <span class="art" aria-hidden="true">🐉</span>
       <span class="title">The RAWR Burger</span>
       <span class="desc">Dewi the Welsh dragon cooks by roaring</span>
@@ -222,9 +344,16 @@
     </button>
   </div>
 
-  <footer>Scores post to the family leaderboard under the name you choose in each game.</footer>
+  <div class="install-hint" id="installHint" hidden>
+    <span>📲 Add JJHQ Games to your home screen</span>
+    <button class="install-btn" id="installBtn" type="button">Install</button>
+    <button class="install-close" id="installClose" type="button" aria-label="Dismiss install hint">✕</button>
+  </div>
+
+  <footer>Scores post to the family leaderboard under the name you choose in each game.<br>Updated 22 Dec 2026</footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="update-toast" id="updateToast" type="button" hidden>✨ Update ready — tap to refresh</button>
 
 <script>
 (function(){
@@ -236,8 +365,8 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
   }
-  function copyLink(url){
-    function done(){ showToast('Link copied — send it to family!'); }
+  function copyLink(url, msg){
+    function done(){ showToast(msg || 'Link copied — send it to family!'); }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(url).then(done, function(){ fallbackCopy(url, done); });
     } else {
@@ -256,6 +385,32 @@
     catch (e) { showToast(url); }
     document.body.removeChild(ta);
   }
+  /* In-app browsers (Facebook, Instagram, WhatsApp…) block the microphone.
+     Nudge people out to their real browser; never shows in normal Chrome/Safari. */
+  (function(){
+    var ua = navigator.userAgent || '';
+    var inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Twitter|Snapchat|Messenger|; wv\)|; wv;/i.test(ua);
+    if (!inApp) return;
+    var banner = document.getElementById('iabBanner');
+    var isIOS = /iPhone|iPad|iPod/i.test(ua);
+    if (isIOS){
+      /* iOS gives pages no way to force Safari open — be honest about it. */
+      document.getElementById('iabOpenBrowser').hidden = true;
+      document.getElementById('iabHint').textContent = 'Copy the link, then paste it into Safari.';
+      var copyBtn = document.getElementById('iabCopy');
+      copyBtn.textContent = 'Copy link for Safari';
+      copyBtn.classList.remove('secondary');
+    }
+    banner.hidden = false;
+    document.getElementById('iabCopy').addEventListener('click', function(){
+      copyLink('https://jameshgj.github.io/JJHQ-games/',
+        isIOS ? 'Link copied — paste it into Safari!' : 'Link copied — paste it into your browser!');
+    });
+    document.getElementById('iabClose').addEventListener('click', function(){
+      banner.hidden = true;
+    });
+  })();
+
   document.getElementById('shareBtn').addEventListener('click', function(){
     var url = window.location.href;
     if (navigator.share){
@@ -279,6 +434,112 @@
       tile.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
   });
+
+  /* Leaderboard name: prominent until set, then a small editable control.
+     Shared with the games via the jjhq_player_name key. */
+  (function(){
+    var form = document.getElementById('nameForm');
+    var input = document.getElementById('nameInput');
+    var setRow = document.getElementById('nameSet');
+    var shown = document.getElementById('nameShown');
+    function readName(){
+      try { return (window.localStorage.getItem('jjhq_player_name') || '').trim(); }
+      catch (e) { return ''; }
+    }
+    function render(){
+      var name = readName();
+      if (name){
+        shown.textContent = name;
+        form.hidden = true;
+        setRow.hidden = false;
+      } else {
+        form.hidden = false;
+        setRow.hidden = true;
+      }
+    }
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
+      render();
+      showToast('Saved — hi, ' + name + '! 🏆');
+    });
+    document.getElementById('nameEdit').addEventListener('click', function(){
+      input.value = readName();
+      setRow.hidden = true;
+      form.hidden = false;
+      input.focus();
+      input.select();
+    });
+    render();
+  })();
+
+  /* Install hint: only when the browser offers it, dismissible, never nagging. */
+  (function(){
+    var hint = document.getElementById('installHint');
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function(ev){
+      ev.preventDefault();
+      deferred = ev;
+      hint.hidden = false;
+    });
+    document.getElementById('installBtn').addEventListener('click', function(){
+      if (!deferred){ hint.hidden = true; return; }
+      deferred.prompt();
+      if (deferred.userChoice){
+        deferred.userChoice.then(function(){ hint.hidden = true; deferred = null; });
+      } else {
+        hint.hidden = true;
+        deferred = null;
+      }
+    });
+    document.getElementById('installClose').addEventListener('click', function(){
+      hint.hidden = true;
+    });
+    window.addEventListener('appinstalled', function(){ hint.hidden = true; });
+  })();
+
+  /* Offline: register the GitHub Pages service worker. Silent no-op anywhere
+     it can't run (e.g. inside Muse). Updates wait for a tap — never forced. */
+  (function(){
+    if (!('serviceWorker' in navigator)) return;
+    var toastBtn = document.getElementById('updateToast');
+    var waitingWorker = null;
+    var reloading = false;
+    function offerUpdate(worker){
+      waitingWorker = worker;
+      toastBtn.hidden = false;
+    }
+    toastBtn.addEventListener('click', function(){
+      if (!waitingWorker){ toastBtn.hidden = true; return; }
+      toastBtn.hidden = true;
+      waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+      setTimeout(function(){
+        if (!reloading){ reloading = true; window.location.reload(); }
+      }, 2000);
+    });
+    navigator.serviceWorker.addEventListener('controllerchange', function(){
+      if (waitingWorker && !reloading){
+        reloading = true;
+        window.location.reload();
+      }
+    });
+    navigator.serviceWorker.register('https://jameshgj.github.io/JJHQ-games/sw.js', { scope: '/JJHQ-games/' })
+      .then(function(reg){
+        if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+        reg.addEventListener('updatefound', function(){
+          var installing = reg.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', function(){
+            if (installing.state === 'installed' && navigator.serviceWorker.controller){
+              offerUpdate(reg.waiting || installing);
+            }
+          });
+        });
+      })
+      .catch(function(){ /* offline is a bonus, never an error */ });
+  })();
 })();
 </script>
 </body>

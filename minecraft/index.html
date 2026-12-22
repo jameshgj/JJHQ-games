@@ -1,0 +1,3184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="30 seconds to smash gold-ringed blocks, mobs and ores — dodge the red-ring traps and beat the family leaderboard!" />
+<meta name="theme-color" content="#232a6e" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JJHQ Games &amp; Books" />
+<meta property="og:title" content="Minecraft Block Bash" />
+<meta property="og:description" content="30 seconds to smash gold-ringed blocks, mobs and ores — dodge the red-ring traps and beat the family leaderboard!" />
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/minecraft/" />
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Minecraft Block Bash" />
+<meta name="twitter:description" content="30 seconds to smash gold-ringed blocks, mobs and ores — dodge the red-ring traps and beat the family leaderboard!" />
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.svg" />
+<link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
+<link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Block Bash" />
+<title>Minecraft Block Bash</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: ui-monospace, "Courier New", Courier, monospace;
+    background: #1a2b4a;
+    color: #1a1208;
+    overflow: hidden;
+  }
+  button { font-family: inherit; min-height: 2.25rem; }
+  img.pixelated { image-rendering: pixelated; }
+
+  /* Reserve room at the bottom for the Muse phone menu overlay. */
+  #app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 960px;
+    margin: 0 auto;
+    padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: repeating-linear-gradient(45deg, #5d3a1e 0 16px, #4f3018 16px 32px);
+    box-shadow: 0 0 0 4px #000;
+  }
+  @media (min-height: 900px) {
+    #app { padding-bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+
+  /* ---------- HUD ---------- */
+  header#hud {
+    position: relative; z-index: 20;
+    border-bottom: 4px solid #000;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 0;
+    color: #fff;
+    background-size: auto, 36px 36px;
+    image-rendering: pixelated;
+  }
+  .hud-row { display: flex; align-items: stretch; gap: 8px; max-width: 768px; margin: 0 auto; }
+  .hud-cell { flex: 1; min-width: 0; }
+  .hud-cell.center { text-align: center; }
+  .hud-cell.right { text-align: right; }
+  .hud-label { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-shadow: 2px 2px 0 #000; }
+  .hud-value { font-size: 24px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 #000; white-space: nowrap; overflow: hidden; }
+  .hud-sub { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.82); text-shadow: 1px 1px 0 #000; }
+  .hud-btns { display: flex; flex-direction: column; gap: 4px; }
+  .hud-btns button { min-height: 28px; padding: 0 9px; font-size: 14px; font-weight: 900; line-height: 1; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 768px; margin: 0 auto; padding: 6px 0 8px; font-size: 11px; font-weight: 900; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid #000; background: rgba(0,0,0,.55); padding: 2px 6px; color: #fff; }
+  .chip img { width: 16px; height: 16px; }
+  .chip .dim { color: rgba(255,255,255,.75); }
+  .chip.enchant { color: #1a1208; }
+
+  /* ---------- Minecraft-style widgets ---------- */
+  .mc-btn {
+    background: linear-gradient(to bottom, #8b8b8b 0%, #6f6f6f 45%, #5c5c5c 100%);
+    border: 2px solid #000;
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,.45), inset -2px -2px 0 rgba(0,0,0,.45);
+    color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.55);
+    cursor: pointer; font-weight: 900; text-transform: uppercase;
+  }
+  .mc-btn:active { box-shadow: inset -2px -2px 0 rgba(255,255,255,.35), inset 2px 2px 0 rgba(0,0,0,.45); transform: translateY(1px); }
+  .mc-btn-green { background: linear-gradient(to bottom, #6fc24f 0%, #4e9a34 45%, #3e7d2a 100%); }
+  .mc-btn:disabled { opacity: .5; cursor: default; }
+  .mc-panel {
+    background: #c6c6c6; border: 3px solid #000;
+    box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555, 6px 6px 0 rgba(0,0,0,.45);
+    color: #1a1208;
+  }
+  .mc-slot {
+    background: #8b8b8b; border: 2px solid #373737;
+    box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;
+    color: #1a1208;
+  }
+  .mc-slot-dark {
+    background: rgba(20,14,8,.55); border: 2px solid rgba(0,0,0,.75);
+    box-shadow: inset 2px 2px 0 rgba(0,0,0,.6), inset -1px -1px 0 rgba(255,255,255,.35);
+  }
+
+  /* ---------- arena ---------- */
+  #arena { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #scenery, #night, #slowmo, #flash { position: absolute; inset: 0; pointer-events: none; }
+  #night { background: linear-gradient(to bottom, rgba(5,8,40,.9), rgba(10,10,50,.55)); opacity: 0; z-index: 5; }
+  #slowmo { background: rgba(77,232,224,.10); z-index: 6; display: none; }
+  #flash { opacity: 0; z-index: 190; }
+  .target-wrap { position: absolute; left: 0; top: 0; will-change: transform; }
+  .target-btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: none; cursor: crosshair; min-height: 0; }
+  .target-btn img.sprite { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .ring {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px rgba(10,6,2,.8), inset 0 0 0 2px rgba(10,6,2,.55);
+    animation: weak-pulse 650ms steps(4) infinite;
+  }
+  .ring .dot { position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%,-50%); box-shadow: 0 0 0 2px rgba(10,6,2,.8); }
+  .sparkle-mark { position: absolute; left: 72%; top: 8%; font-weight: 900; color: #fff; pointer-events: none; text-shadow: 1px 1px 0 rgba(10,6,2,.7); animation: sparkle-twinkle 700ms steps(3) infinite; }
+  .crack-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .pips { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); display: flex; gap: 2px; pointer-events: none; }
+  .pips span { display: block; width: 8px; height: 8px; border: 1px solid #000; }
+  .vein-border { position: absolute; inset: -6px; border: 3px dashed #4de8e0; pointer-events: none; animation: vein-pulse 700ms steps(3) infinite; }
+  .creeper-bar { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); width: 92%; height: 10px; border: 2px solid #000; background: rgba(0,0,0,.6); pointer-events: none; }
+  .creeper-bar i { display: block; height: 100%; }
+  .particle { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 200; will-change: transform, opacity; }
+  .orb { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; z-index: 205;
+    background: radial-gradient(circle at 35% 35%, #d8ffb0, #7be382 55%, #2e7d32);
+    box-shadow: 0 0 10px 3px rgba(123,227,130,.75); animation: xp-orb 300ms steps(2) infinite; }
+  .floater { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 900; font-size: 18px; pointer-events: none; z-index: 210;
+    text-shadow: 2px 2px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208; will-change: transform, opacity; }
+  .floater.big { font-size: 20px; }
+  #banner { position: absolute; left: 12px; right: 12px; top: 16%; z-index: 220; text-align: center; pointer-events: none; display: none; }
+  #banner span { display: inline-block; border: 3px solid #000; background: rgba(0,0,0,.7); padding: 6px 12px; font-size: 18px; font-weight: 900; text-transform: uppercase; line-height: 1.15; text-shadow: 2px 2px 0 #000; }
+  #character { position: absolute; left: 6px; bottom: 86px; z-index: 150; pointer-events: none; display: none; flex-direction: column; align-items: flex-start; }
+  #speech { margin-bottom: 4px; max-width: 150px; border: 2px solid #000; background: #fff; padding: 2px 6px; font-size: 11px; font-weight: 900; line-height: 1.2; display: none; }
+  #character img { width: 76px; height: 76px; filter: drop-shadow(3px 4px 0 rgba(10,6,2,.35)); }
+
+  /* hotbar */
+  #hotbar { position: absolute; left: 0; right: 0; bottom: 4px; z-index: 30; display: flex; justify-content: center; }
+  #hotbar .inner { width: min(94vw, 360px); }
+  .hb-top { position: relative; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2px; margin-bottom: 2px; }
+  .hb-hearts { display: flex; gap: 2px; }
+  .hb-hearts img { width: 20px; height: 20px; }
+  .hb-seconds { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; color: #7be382; text-shadow: 2px 2px 0 #14300a; }
+  .hb-hunger { display: flex; }
+  .hb-hunger img { width: 16px; height: 16px; margin-left: -2px; }
+  .hb-hunger img:first-child { margin-left: 0; }
+  #xpbar { height: 7px; border: 1px solid #000; background: rgba(0,0,0,.6); }
+  #xpfill { height: 100%; width: 100%; background: repeating-linear-gradient(to right, #7be382 0 10px, #57b84a 10px 12px); }
+  .hb-slots { margin-top: 4px; display: flex; border: 2px solid #000; background: rgba(0,0,0,.45); padding: 3px; }
+  .hb-slot { position: relative; flex: 1; aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
+  .hb-slot img { width: 82%; height: 82%; }
+
+  /* ---------- overlays ---------- */
+  .overlay { position: absolute; inset: 0; z-index: 40; overflow-x: hidden; overflow-y: auto; padding: 12px; }
+  [hidden] { display: none !important; }
+  #menuOverlay { display: flex; }
+  #menuOverlay[hidden] { display: none; }
+  .menu-col { margin: auto; width: 100%; max-width: 448px; display: flex; flex-direction: column; justify-content: center; padding: 4px 0; }
+  h1.title { margin: 0; text-align: center; font-size: 40px; font-weight: 900; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; color: #fff;
+    text-shadow: 4px 4px 0 #2b2b2b, -2px -2px 0 #2b2b2b, 2px -2px 0 #2b2b2b, -2px 2px 0 #2b2b2b, 0 6px 0 rgba(0,0,0,.35); }
+  h1.title .green { display: block; color: #7be382; }
+  @media (min-width: 420px) { h1.title { font-size: 42px; } }
+  .menu-panel { margin-top: 16px; padding: 14px; }
+  .splash-rule { justify-content: center; text-align: center; }
+  .howto-line { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; font-weight: 700; line-height: 1.35; margin: 0; }
+  .ring-dot { margin-top: 2px; width: 16px; height: 16px; flex: none; border-radius: 50%; }
+  .ring-dot.gold { border: 3px solid #e0a81e; background: #ffd83d; }
+  .ring-dot.red { border: 3px solid #8f1d14; background: #ff3b30; }
+  .sprite-row { margin-top: 10px; display: flex; justify-content: center; gap: 6px; }
+  .sprite-row .mc-slot-dark { width: 40px; height: 40px; padding: 2px; display: block; }
+  .sprite-row img { width: 100%; height: 100%; }
+  #playBtn { margin-top: 14px; width: 100%; padding: 14px 8px; font-size: 24px; }
+  .menu-row { margin-top: 10px; display: flex; gap: 8px; }
+  .menu-row .mc-btn { flex: 1; min-width: 0; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
+  .menu-row .gear-btn { flex: 0 0 56px; font-size: 20px; }
+  .menu-row.small-row { margin-top: 8px; }
+  .menu-row.small-row .mc-btn { padding: 7px 4px; font-size: 13px; }
+  .menu-row.small-row .gear-btn { font-size: 17px; }
+  .best-line { margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 900; }
+  .version-line { margin: 8px 0 0; text-align: center; font-size: 11px; font-weight: 700; color: #4a4a4a; }
+  #updateToast {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 300;
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    padding: 12px 18px; font-size: 15px; white-space: nowrap;
+  }
+
+  .sheet-panel { margin: 8px auto; width: 100%; max-width: 448px; padding: 16px; }
+  .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sheet-head h2 { margin: 0; font-size: 20px; font-weight: 900; text-transform: uppercase; }
+  .close-btn { padding: 6px 12px; font-size: 15px; }
+  .dim-text { color: #4a4a4a; }
+  .small { font-size: 12px; font-weight: 700; }
+  .feature-grid { margin: 12px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 11px; font-weight: 700; line-height: 1.25; }
+  .feature-grid li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
+  .feature-grid img { width: 32px; height: 32px; flex: none; }
+  .never-grid { margin: 6px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .never-grid li { display: flex; align-items: center; gap: 6px; padding: 4px 6px; font-size: 11px; font-weight: 700; line-height: 1.25; }
+  .never-grid img { width: 32px; height: 32px; flex: none; }
+  .char-row { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  .char-row .lbl { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  .char-btn { display: flex; align-items: center; gap: 4px; border: 3px solid rgba(0,0,0,.4); background: #8b8b8b; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.55); padding: 4px 8px; font-weight: 900; text-transform: capitalize; cursor: pointer; }
+  .char-btn[aria-pressed="true"] { border-color: #000; background: #ffd83d; color: #1a1208; text-shadow: none; }
+  .char-btn img { width: 32px; height: 32px; }
+  .sound-row { margin-top: 14px; text-align: center; }
+  .sound-row .mc-btn { padding: 9px 16px; font-size: 14px; }
+
+  /* leaderboard */
+  .board { margin-top: 14px; }
+  .board-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .board-title { flex: 1; min-width: 0; font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; }
+  .board-tabs { display: flex; }
+  .board-tabs button { white-space: nowrap; border: 2px solid #000; padding: 3px 8px; min-height: 30px; font-size: 12px; font-weight: 900; text-transform: uppercase; cursor: pointer; background: #8b8b8b; color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,.55); }
+  .board-tabs button[aria-pressed="true"] { background: #ffd83d; color: #1a1208; text-shadow: none; }
+  .board ol { margin: 4px 0 0; padding: 0; list-style: none; }
+  .board li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-weight: 700; }
+  .board li + li { border-top: 2px dashed rgba(0,0,0,.2); }
+  .board li.you-row { background: #fff3b0; }
+  .board .rank { width: 28px; flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .board .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board .psmashed { font-size: 12px; color: #4a4a4a; display: none; }
+  @media (min-width: 420px) { .board .psmashed { display: inline; } }
+  .board .pscore { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .board-empty { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: #4a4a4a; }
+  .board-status { margin: 6px 0 0; font-size: 12px; font-weight: 900; color: #4a4a4a; }
+  .board-status.offline { color: #8f1d14; }
+  .sync-badge { font-size: 11px; font-weight: 900; color: #b56d22; white-space: nowrap; }
+
+  /* results */
+  #resultsOverlay, #settingsOverlay, #howOverlay, #boardOverlay { background: rgba(0,0,0,.5); }
+  .results-panel { margin: 8px auto; width: 100%; max-width: 448px; padding: 16px; }
+  .res-kicker { text-align: center; font-size: 12px; font-weight: 900; letter-spacing: .14em; color: #8f1d14; }
+  .res-biome { margin-top: 4px; text-align: center; font-size: 14px; font-weight: 900; }
+  .res-score { margin-top: 4px; text-align: center; font-size: 48px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 3px 3px 0 rgba(0,0,0,.25); }
+  .res-rank { margin-top: 6px; text-align: center; }
+  .res-rank span { display: inline-block; border: 2px solid #000; background: #ffd83d; padding: 2px 8px; font-size: 14px; font-weight: 900; text-transform: uppercase; }
+  .res-best { margin-top: 8px; text-align: center; font-size: 14px; font-weight: 900; color: #2e7d32; }
+  .stat-grid { margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; text-align: center; }
+  .stat { padding: 8px 4px; }
+  .stat .v { font-size: 18px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: #4a4a4a; }
+  .res-note { margin-top: 8px; text-align: center; font-size: 14px; font-weight: 900; }
+  .saved-box { margin-top: 16px; border: 3px solid #000; background: #dff2d2; padding: 8px 12px; text-align: center; font-weight: 900; }
+  .saved-box .sub { display: block; font-size: 14px; font-weight: 700; }
+  form.post-form { margin-top: 16px; }
+  form.post-form label { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
+  form.post-form p { margin: 2px 0 0; font-size: 12px; font-weight: 700; color: #4a4a4a; }
+  .post-row { margin-top: 6px; display: flex; gap: 8px; }
+  .post-row input { flex: 1; min-width: 0; padding: 8px; font: inherit; font-weight: 700; outline: none; }
+  .post-row input:focus { background: #fff3b0; }
+  .post-row button { padding: 8px 12px; }
+  .form-error { margin-top: 4px; font-size: 14px; font-weight: 700; color: #8f1d14; }
+  #againBtn { margin-top: 16px; width: 100%; padding: 12px 8px; font-size: 20px; }
+  #backBtn { margin-top: 8px; width: 100%; padding: 9px 8px; font-size: 15px; }
+
+  /* scenery bits */
+  .star { position: absolute; background: #fff; animation: star-twinkle 1.6s steps(3) infinite; }
+  .cloud { position: absolute; left: 0; animation: cloud-drift linear infinite; }
+  .leaf { position: absolute; top: 0; width: 10px; height: 10px; animation: leaf-fall linear infinite; }
+  .hills { position: absolute; left: 0; right: 0; display: flex; align-items: flex-end; opacity: .8; }
+  .terrain { position: absolute; left: 0; right: 0; bottom: 0; }
+  .tile-bg { image-rendering: pixelated; }
+
+  /* animations (from the original game) */
+  @keyframes target-pop { 0% { transform: scale(.3); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+  .target-pop { animation: target-pop 180ms steps(3) both; }
+  @keyframes target-shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
+  .target-shake { animation: target-shake 220ms steps(4) both; }
+  @keyframes weak-pulse { 0%,100% { transform: translate(-50%,-50%) scale(1); opacity: 1; } 50% { transform: translate(-50%,-50%) scale(1.22); opacity: .75; } }
+  @keyframes cloud-drift { from { transform: translateX(-12%); } to { transform: translateX(112vw); } }
+  @keyframes blink-hard { 0%,55% { opacity: 1; } 56%,100% { opacity: .25; } }
+  .blink-hard { animation: blink-hard 500ms steps(1) infinite; }
+  @keyframes sparkle-twinkle { 0%,100% { opacity: .15; transform: scale(.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(25deg); } }
+  @keyframes leaf-fall { 0% { transform: translate(0,-4vh) rotate(0); opacity: 0; } 8% { opacity: .9; } 50% { transform: translate(26px,46vh) rotate(180deg); } 92% { opacity: .9; } 100% { transform: translate(-14px,96vh) rotate(360deg); opacity: 0; } }
+  @keyframes banner-pop { 0% { transform: scale(.6) rotate(-2deg); } 55% { transform: scale(1.12) rotate(1deg); } 100% { transform: scale(1) rotate(0); } }
+  .banner-pop { animation: banner-pop 320ms steps(5) both; }
+  @keyframes char-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  .char-bob { animation: char-bob 900ms steps(4) infinite; }
+  @keyframes char-hurt { 0%,100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-5px) rotate(-4deg); } 75% { transform: translateX(5px) rotate(4deg); } }
+  .char-hurt { animation: char-hurt 300ms steps(4) 2; }
+  @keyframes char-celebrate { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-12px) rotate(-3deg); } 60% { transform: translateY(-2px) rotate(3deg); } }
+  .char-celebrate { animation: char-celebrate 480ms steps(5) infinite; }
+  @keyframes vein-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+  @keyframes enchant-shimmer { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+  .enchant-shimmer { animation: enchant-shimmer 600ms steps(3) infinite; }
+  @keyframes star-twinkle { 0%,100% { transform: scale(1); } 50% { transform: scale(1.7); } }
+  @keyframes xp-orb { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.5); } }
+  @media (prefers-reduced-motion: reduce) {
+    .cloud, .ring, .sparkle-mark, .leaf, .banner-pop,
+    .char-bob, .char-hurt, .char-celebrate, .vein-border,
+    .enchant-shimmer, .star, .orb, .target-pop, .target-shake,
+    .blink-hard { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hud" hidden>
+    <div class="hud-row">
+      <div class="hud-cell">
+        <div class="hud-label" style="color:#ffd83d">SCORE</div>
+        <div class="hud-value" id="hudScore" aria-label="Score 0">0</div>
+      </div>
+      <div class="hud-cell center">
+        <div class="hud-label" style="color:#7be382">COMBO</div>
+        <div class="hud-value" id="hudCombo">—</div>
+        <div class="hud-sub" id="hudSmashed">0 smashed</div>
+      </div>
+      <div class="hud-cell right">
+        <div class="hud-label" style="color:#4de8e0">TIME</div>
+        <div class="hud-value" id="hudTime" aria-label="30 seconds left">30</div>
+        <div class="hud-sub" id="hudBest">best 0</div>
+      </div>
+      <div class="hud-btns">
+        <button type="button" class="mc-btn" id="muteBtn" aria-label="Turn sound off">🔊</button>
+        <button type="button" class="mc-btn" id="quitBtn" aria-label="Quit game" hidden>✕</button>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip" id="biomeChip"></span>
+      <span class="chip" id="pickChip"></span>
+      <span class="chip" id="heartsChip"></span>
+      <span class="chip enchant enchant-shimmer" id="enchantChip" hidden></span>
+      <span id="enchantNote" style="text-shadow:1px 1px 0 #000"></span>
+    </div>
+  </header>
+
+  <main id="arena" aria-label="Game arena">
+    <div id="scenery" aria-hidden="true"></div>
+    <div id="night" aria-hidden="true"></div>
+    <div id="slowmo" aria-hidden="true"></div>
+    <div id="targets"></div>
+    <div id="fx"></div>
+    <div id="flash" aria-hidden="true"></div>
+    <div id="banner" aria-live="polite"><span id="bannerText"></span></div>
+    <div id="character" aria-hidden="true">
+      <div id="speech"></div>
+      <img id="characterImg" class="pixelated char-bob" alt="" />
+    </div>
+    <div id="hotbar" aria-hidden="true">
+      <div class="inner">
+        <div class="hb-top">
+          <div class="hb-hearts" id="hbHearts"></div>
+          <div class="hb-seconds" id="hbSeconds">30</div>
+          <div class="hb-hunger" id="hbHunger"></div>
+        </div>
+        <div id="xpbar"><div id="xpfill"></div></div>
+        <div class="hb-slots" id="hbSlots"></div>
+      </div>
+    </div>
+
+    <!-- start screen -->
+    <div class="overlay" id="menuOverlay">
+      <div class="menu-col">
+        <h1 class="title">Minecraft<span class="green">Block Bash</span></h1>
+        <div class="mc-panel menu-panel">
+          <p class="howto-line splash-rule">
+            <span class="ring-dot gold" aria-hidden="true"></span>
+            <span><strong>Gold ring = smash it.</strong> <span style="color:#8f1d14"><strong>Red ring = never click!</strong></span></span>
+          </p>
+          <div class="sprite-row" id="menuSprites" aria-hidden="true"></div>
+          <button type="button" class="mc-btn mc-btn-green" id="playBtn">▶ Play · 30 seconds</button>
+          <div class="menu-row">
+            <button type="button" class="mc-btn" id="boardBtn">🏆 Leaderboard</button>
+            <button type="button" class="mc-btn" id="shareBtn">📤 Share</button>
+          </div>
+          <div class="menu-row small-row">
+            <button type="button" class="mc-btn" id="howBtn">❓ How to play</button>
+            <button type="button" class="mc-btn gear-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+          </div>
+          <p class="best-line" id="shareStatus" role="status" aria-live="polite" hidden></p>
+          <p class="best-line" id="menuBest" hidden></p>
+          <p class="version-line">Updated Dec 22, 2026</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- how to play sheet -->
+    <div class="overlay" id="howOverlay" hidden>
+      <div class="mc-panel sheet-panel">
+        <div class="sheet-head">
+          <h2>How to play</h2>
+          <button type="button" class="mc-btn close-btn" data-close-sheet>✕ Close</button>
+        </div>
+        <p class="howto-line" style="margin-top:12px">
+          <span class="ring-dot gold" aria-hidden="true"></span>
+          <span><strong>Gold ring = smash it!</strong> Tap the ring on blocks, mobs and ores — body hits just shake it and break your combo. Small, fast and rare = more points. Golden apple +2 seconds and a heart back. Creepers flash faster and faster, then explode — smash them first (last-second = clutch bonus)!</span>
+        </p>
+        <ul class="feature-grid" id="featureGrid"></ul>
+        <p class="small" style="margin-top:10px;text-align:center;font-weight:900">
+          Every game rolls a biome: 🌳 Plains · 🏜️ Desert x1.1 · ❄️ Snow x1.2 · 🌌 End x1.4 · 🔥 Nether x1.5 points
+        </p>
+        <p class="howto-line" style="margin-top:12px">
+          <span class="ring-dot red" aria-hidden="true"></span>
+          <span><strong style="color:#8f1d14">Red ring = NEVER click.</strong> TNT blows up everything around it — those points are lost, and your combo too. Real diamond sparkles cyan; the fake is dull grey.</span>
+        </p>
+        <ul class="never-grid" id="neverGrid"></ul>
+        <p class="small" style="margin-top:12px;text-align:center;font-weight:900">❤️ You have 3 hearts — lose them all and it's game over!</p>
+      </div>
+    </div>
+
+    <!-- settings sheet -->
+    <div class="overlay" id="settingsOverlay" hidden>
+      <div class="mc-panel sheet-panel">
+        <div class="sheet-head">
+          <h2>Settings</h2>
+          <button type="button" class="mc-btn close-btn" data-close-sheet>✕ Close</button>
+        </div>
+        <div class="char-row" role="group" aria-label="Choose your character">
+          <span class="lbl">Play as</span>
+          <button type="button" class="char-btn" id="charSteve" aria-pressed="true" aria-label="Play as Steve"><img class="pixelated" alt="" />Steve</button>
+          <button type="button" class="char-btn" id="charAlex" aria-pressed="false" aria-label="Play as Alex"><img class="pixelated" alt="" />Alex</button>
+        </div>
+        <div class="sound-row">
+          <button type="button" class="mc-btn" id="soundBtn">🔊 Sound on</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- leaderboard sheet -->
+    <div class="overlay" id="boardOverlay" hidden>
+      <div class="mc-panel sheet-panel">
+        <div class="sheet-head">
+          <h2>Leaderboard</h2>
+          <button type="button" class="mc-btn close-btn" data-close-sheet>✕ Close</button>
+        </div>
+        <div id="boardSheetHost"></div>
+        <p class="small dim-text" style="margin-top:10px;text-align:center">Shared family leaderboard — everyone with the game link sees the same scores. Offline scores sync later automatically.</p>
+      </div>
+    </div>
+
+    <!-- results -->
+    <div class="overlay" id="resultsOverlay" hidden>
+      <div class="mc-panel results-panel">
+        <div class="res-kicker" id="resKicker">TIME'S UP!</div>
+        <div class="res-biome" id="resBiome"></div>
+        <div class="res-score" id="resScore">0</div>
+        <div class="res-rank"><span id="resRank"></span></div>
+        <div class="res-best" id="resBest" hidden>★ NEW PERSONAL BEST ★</div>
+        <div class="stat-grid">
+          <div class="mc-slot stat"><div class="v" id="statSmashed">0</div><div class="l">Smashed</div></div>
+          <div class="mc-slot stat"><div class="v" id="statAccuracy">100%</div><div class="l">Accuracy</div></div>
+          <div class="mc-slot stat"><div class="v" id="statCombo">x0</div><div class="l">Best combo</div></div>
+          <div class="mc-slot stat"><div class="v" id="statTraps">0</div><div class="l">Traps hit</div></div>
+        </div>
+        <p class="res-note" id="resFlawless" style="color:#2e7d32" hidden>Flawless — not one trap touched!</p>
+        <p class="res-note" id="resExtras" hidden></p>
+        <div id="postHost"></div>
+        <div id="boardResultsHost"></div>
+        <button type="button" class="mc-btn mc-btn-green" id="againBtn">▶ Play again</button>
+        <button type="button" class="mc-btn" id="backBtn">Back to start</button>
+      </div>
+    </div>
+  </main>
+</div>
+<button type="button" class="mc-btn mc-btn-green" id="updateToast" hidden>⬆️ Update ready — tap to refresh</button>
+
+<script>
+"use strict";
+const KINDS = {
+  dirt:     { label: "Dirt block",    points: 10,  weight: 9,   size: [76, 110], speed: [0, 35],    life: [3400, 4600] },
+  grass:    { label: "Grass block",   points: 15,  weight: 9,   size: [76, 110], speed: [0, 40],    life: [3400, 4600] },
+  leaves:   { label: "Leaves",        points: 15,  weight: 6,   size: [72, 104], speed: [15, 55],   life: [3200, 4400] },
+  stone:    { label: "Stone block",   points: 20,  weight: 7,   size: [72, 104], speed: [10, 55],   life: [3200, 4400] },
+  log:      { label: "Oak log",       points: 20,  weight: 6,   size: [72, 104], speed: [10, 50],   life: [3200, 4400] },
+  chicken:  { label: "Chicken",       points: 20,  weight: 6,   size: [50, 70],  speed: [80, 140],  life: [2800, 3800] },
+  pig:      { label: "Pig",           points: 25,  weight: 8,   size: [64, 92],  speed: [45, 90],   life: [3200, 4400] },
+  sheep:    { label: "Sheep",         points: 25,  weight: 7,   size: [64, 92],  speed: [40, 85],   life: [3200, 4400] },
+  coal:     { label: "Coal ore",      points: 30,  weight: 6,   size: [64, 92],  speed: [25, 65],   life: [3000, 4200] },
+  zombie:   { label: "Zombie",        points: 35,  weight: 7,   size: [62, 88],  speed: [40, 75],   life: [3000, 4200] },
+  skeleton: { label: "Skeleton",      points: 40,  weight: 6,   size: [58, 82],  speed: [70, 115],  life: [2800, 4000] },
+  spider:   { label: "Spider",        points: 50,  weight: 5,   size: [46, 64],  speed: [130, 195], life: [2600, 3600] },
+  creeper:  { label: "Creeper",       points: 60,  weight: 6,   size: [62, 88],  speed: [55, 100],  life: [3000, 4000] },
+  redstone: { label: "Redstone ore",  points: 60,  weight: 4,   size: [58, 80],  speed: [40, 85],   life: [2800, 3800] },
+  lapis:    { label: "Lapis ore",     points: 70,  weight: 4,   size: [56, 78],  speed: [45, 90],   life: [2800, 3800] },
+  gold:     { label: "Gold ore",      points: 80,  weight: 4,   size: [56, 76],  speed: [35, 80],   life: [2800, 3800] },
+  enderman: { label: "Enderman",      points: 100, weight: 3,   size: [66, 88],  speed: [15, 40],   life: [3400, 4400] },
+  emerald:  { label: "Emerald ore",   points: 120, weight: 2.5, size: [48, 64],  speed: [70, 120],  life: [2500, 3500] },
+  diamond:  { label: "Diamond ore",   points: 150, weight: 2.5, size: [44, 60],  speed: [85, 145],  life: [2400, 3400] },
+  apple:    { label: "Golden apple",  points: 50,  weight: 2,   size: [50, 62],  speed: [30, 60],   life: [2600, 3600] },
+  sand:       { label: "Sand block",   points: 10,  weight: 0.3, size: [76, 110], speed: [0, 35],    life: [3400, 4600] },
+  snow:       { label: "Snow block",   points: 15,  weight: 0.3, size: [76, 110], speed: [0, 40],    life: [3400, 4600] },
+  netherrack: { label: "Netherrack",   points: 20,  weight: 0.2, size: [72, 104], speed: [10, 50],   life: [3200, 4400] },
+  quartz:     { label: "Nether quartz ore", points: 70, weight: 0.2, size: [56, 78], speed: [45, 90], life: [2800, 3800] },
+  glowstone:  { label: "Glowstone",    points: 90,  weight: 0.2, size: [54, 74],  speed: [40, 85],   life: [2800, 3800] },
+  blaze:      { label: "Blaze",        points: 90,  weight: 0.1, size: [58, 82],  speed: [75, 125],  life: [2800, 3800] },
+  endStone:   { label: "End stone",    points: 25,  weight: 0.2, size: [72, 104], speed: [10, 50],   life: [3200, 4400] },
+  shulker:    { label: "Shulker",      points: 110, weight: 0.1, size: [58, 80],  speed: [25, 60],   life: [3000, 4200] },
+  // Enchanted books only arrive on their own schedule, never by weight.
+  book:       { label: "Enchanted book", points: 25, weight: 0, size: [54, 66],  speed: [30, 60],   life: [4200, 5200] },
+  // hazards — red ring, do not click
+  tnt:         { label: "TNT",            points: 0,  weight: 5,   size: [66, 92], speed: [0, 35],   life: [3600, 5000], hazard: true },
+  villager:    { label: "Villager",       points: 75, weight: 3,   size: [62, 88], speed: [35, 70],  life: [3200, 4400], hazard: true },
+  bedrock:     { label: "Bedrock",        points: 0,  weight: 3,   size: [72, 104], speed: [0, 25],  life: [4000, 5500], hazard: true },
+  lava:        { label: "Lava",           points: 50, weight: 2.5, size: [62, 88], speed: [10, 45],  life: [3200, 4400], hazard: true },
+  cactus:      { label: "Cactus",         points: 40, weight: 2.5, size: [58, 84], speed: [10, 45],  life: [3200, 4400], hazard: true },
+  potato:      { label: "Poisonous potato", points: 0, weight: 2,  size: [48, 60], speed: [30, 60],  life: [2600, 3600], hazard: true },
+  fakeDiamond: { label: "Fake diamond",   points: 0,  weight: 2.5, size: [46, 62], speed: [70, 120], life: [2500, 3500], hazard: true },
+};
+
+const KIND_LIST = Object.keys(KINDS);
+const GAME_MS = 30_000;
+const GROUND_H = 74; // px of terrain + hotbar reserved at the bottom
+const MAX_HEARTS = 3;
+
+/* ---------------- biomes, pickaxe tiers, enchantments ---------------- */
+
+
+const BIOMES = {
+  plains: {
+    label: "Plains", emoji: "🌳", scoreMult: 1,
+    sky: "linear-gradient(to bottom, #6ea8ff 0%, #8fc0ff 45%, #bfe0ff 72%, #d8f0ff 100%)",
+    hillA: "#4a8f3a", hillB: "#3e7d2a",
+    groundTop: "grassSide", groundMid: "dirt", groundDeep: "stone",
+    cloud: "#ffffff", ambient: "#4da33a",
+    weights: {},
+    scale: [523, 587, 659, 784, 880], noteEvery: 1700,
+  },
+  desert: {
+    label: "Desert", emoji: "🏜️", scoreMult: 1.1,
+    sky: "linear-gradient(to bottom, #7ec8ff 0%, #a8dcff 40%, #ffe3ae 78%, #ffedb8 100%)",
+    hillA: "#e0c078", hillB: "#d4ae5e",
+    groundTop: "sand", groundMid: "sand", groundDeep: "sandstone",
+    cloud: "#fff6e0", ambient: "#e8d29a",
+    weights: { sand: 26, cactus: 3.2, grass: 0.15, leaves: 0.1, pig: 0.4, sheep: 0.3, chicken: 0.4, log: 0.25, zombie: 1.3, skeleton: 1.3 },
+    scale: [440, 466, 587, 659, 880], noteEvery: 1900,
+  },
+  snow: {
+    label: "Snowy Tundra", emoji: "❄️", scoreMult: 1.2,
+    sky: "linear-gradient(to bottom, #8fb8e8 0%, #bcd8f5 45%, #e8f4ff 78%, #ffffff 100%)",
+    hillA: "#dceefb", hillB: "#c4def2",
+    groundTop: "snow", groundMid: "dirt", groundDeep: "stone",
+    cloud: "#ffffff", ambient: "#ffffff",
+    weights: { snow: 26, skeleton: 2, spider: 1.4, grass: 0.2, leaves: 0.5, pig: 0.5, cactus: 0.05, lava: 0.4 },
+    scale: [784, 880, 1046, 1174, 1318], noteEvery: 2100,
+  },
+  nether: {
+    label: "The Nether", emoji: "🔥", scoreMult: 1.5,
+    sky: "linear-gradient(to bottom, #2b0a08 0%, #57150d 45%, #8f2410 78%, #c33d12 100%)",
+    hillA: "#6e1f14", hillB: "#57150d",
+    groundTop: "netherrack", groundMid: "netherrack", groundDeep: "basalt",
+    cloud: "#5a2015", ambient: "#ffb03a",
+    weights: {
+      netherrack: 30, quartz: 16, glowstone: 14, blaze: 30, lava: 3.4,
+      grass: 0.03, dirt: 0.1, leaves: 0.03, pig: 0.15, sheep: 0.05, chicken: 0.05,
+      log: 0.1, cactus: 0.05, villager: 0.3, zombie: 1.2, gold: 2,
+    },
+    scale: [196, 233, 277, 392, 466], noteEvery: 1500,
+  },
+  end: {
+    label: "The End", emoji: "🌌", scoreMult: 1.4,
+    sky: "linear-gradient(to bottom, #07050f 0%, #140e2b 50%, #241545 82%, #33205e 100%)",
+    hillA: "#2c2145", hillB: "#1e1633",
+    groundTop: "endStone", groundMid: "endStone", groundDeep: "obsidian",
+    cloud: "#241545", ambient: "#c86bff",
+    weights: {
+      endStone: 30, shulker: 30, enderman: 5, grass: 0.03, dirt: 0.08, leaves: 0.03,
+      pig: 0.05, sheep: 0.05, chicken: 0.05, log: 0.05, cactus: 0.03, villager: 0.2,
+      diamond: 1.8, emerald: 1.6,
+    },
+    scale: [1046, 1244, 1568, 2093], noteEvery: 2400,
+  },
+};
+const BIOME_LIST = Object.keys(BIOMES);
+
+
+const PICKAXES = [
+  { label: "Wooden pickaxe", color: "#b08a4e", atCleared: 0 },
+  { label: "Stone pickaxe", color: "#9c9c9c", atCleared: 8 },
+  { label: "Iron pickaxe", color: "#e8ecec", atCleared: 18 },
+  { label: "Diamond pickaxe", color: "#4de8e0", atCleared: 30 },
+  { label: "Netherite pickaxe", color: "#4a3a3f", atCleared: 45 },
+];
+function tierForCleared(cleared) {
+  let tier = 0;
+  PICKAXES.forEach((p, i) => {
+    if (cleared >= p.atCleared) tier = i;
+  });
+  return tier;
+}
+
+/* Block hardness: 1 = one hit, 2 = cracks first with a wooden pickaxe,
+   3 = toughest ores, one hit only from diamond up. Mobs/items are 1. */
+const HARDNESS = {
+  stone: 2, log: 2, coal: 2, lapis: 2, redstone: 2, gold: 2, quartz: 2, endStone: 2,
+  diamond: 3, emerald: 3, glowstone: 3,
+};
+function hitsNeeded(kind, tier) {
+  const hard = HARDNESS[kind] ?? 1;
+  if (hard <= 1) return 1;
+  if (hard === 2) return tier >= 1 ? 1 : 2;
+  return tier >= 3 ? 1 : tier >= 1 ? 2 : 3;
+}
+
+const ENCHANTS = {
+  fortune: { label: "Fortune III", blurb: "Double points for 5 seconds!", color: "#ffd83d" },
+  efficiency: { label: "Efficiency V", blurb: "Everything slows down for 5 seconds!", color: "#4de8e0" },
+  silk: { label: "Silk Touch", blurb: "The next trap you hit doesn't count!", color: "#c86bff" },
+};
+
+function rand(min, max) {
+  return min + Math.random() * (max - min);
+}
+const MOB_KINDS = new Set(["creeper", "zombie", "skeleton", "spider", "enderman", "blaze", "shulker"]);
+function pickKind(ramp, hazardCount, biome, night) {
+  // Hazards get more common as the game goes on, but never flood the screen.
+  const hazardBoost = hazardCount >= 4 ? 0 : 0.65 + ramp * 0.95;
+  const biomeWeights = BIOMES[biome].weights;
+  const weightOf = (k) =>
+    KINDS[k].weight *
+    (KINDS[k].hazard ? hazardBoost : 1) *
+    (biomeWeights[k] ?? 1) *
+    (night && MOB_KINDS.has(k) ? 2.4 : 1);
+  const total = KIND_LIST.reduce((s, k) => s + weightOf(k), 0);
+  let r = Math.random() * total;
+  for (const k of KIND_LIST) {
+    r -= weightOf(k);
+    if (r <= 0) return k;
+  }
+  return "dirt";
+}
+
+/* ---------------- pixel textures (drawn in code, 16x16) ---------------- */
+
+function seeded(seed) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+
+function noise(palette) {
+  return (px, rnd) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++)
+        px(x, y, 1, 1, palette[Math.floor(rnd() * palette.length)] ?? palette[0] ?? "#888");
+  };
+}
+function over(base, extra) {
+  return (px, rnd) => {
+    base(px, rnd);
+    extra(px, rnd);
+  };
+}
+function ore(gem, dark, spots) {
+  return over(noise(STONE), (px) => {
+    for (const [x, y] of spots) {
+      px(x, y, 2, 2, gem);
+      px(x + 1, y + 2, 1, 1, dark);
+      px(x - 1, y + 1, 1, 1, dark);
+    }
+  });
+}
+function mapPainter(rows, palette) {
+  return (px) => {
+    rows.forEach((row, y) => {
+      row.split("").forEach((ch, x) => {
+        const c = palette[ch];
+        if (c) px(x, y, 1, 1, c);
+      });
+    });
+  };
+}
+
+const GREENS = ["#4da33a", "#3e8f2e", "#5cb84a", "#357a26", "#6cc75a"];
+const LEAF_GREENS = ["#2e6b1e", "#357a26", "#265c18", "#3e8f2e", "#1e4a12"];
+const DIRT = ["#8a5a33", "#79502c", "#9a683c", "#6b4525", "#a5744a"];
+const STONE = ["#8d8d8d", "#7d7d7d", "#9c9c9c", "#6f6f6f", "#848484"];
+const BARK = ["#6b5433", "#5d482a", "#7a613c", "#4f3c22"];
+
+const PAINTERS = {
+  creeper: over(noise(GREENS), (px) => {
+    px(3, 4, 3, 3, "#101408"); px(10, 4, 3, 3, "#101408");
+    px(7, 7, 2, 3, "#101408");
+    px(5, 9, 2, 4, "#101408"); px(9, 9, 2, 4, "#101408");
+    px(7, 10, 2, 2, "#101408");
+  }),
+  pig: over(noise(["#f2a7b8", "#eda0b1", "#f7b5c4", "#e895a9"]), (px) => {
+    px(1, 0, 3, 2, "#e895a9"); px(12, 0, 3, 2, "#e895a9");
+    px(3, 5, 2, 2, "#ffffff"); px(11, 5, 2, 2, "#ffffff");
+    px(4, 6, 1, 1, "#1a1208"); px(11, 6, 1, 1, "#1a1208");
+    px(5, 9, 6, 4, "#e5839c");
+    px(6, 10, 1, 2, "#b5526e"); px(9, 10, 1, 2, "#b5526e");
+  }),
+  zombie: over(noise(["#4e7d4a", "#446f40", "#5a8c55", "#3a6136"]), (px) => {
+    px(0, 0, 16, 3, "#1f3a3a");
+    px(3, 6, 3, 2, "#0d1a0d"); px(10, 6, 3, 2, "#0d1a0d");
+    px(6, 12, 4, 2, "#0d1a0d");
+    px(7, 12, 1, 1, "#d8d8c8"); px(9, 12, 1, 1, "#d8d8c8");
+  }),
+  skeleton: over(noise(["#d9d9d9", "#c9c9c9", "#e6e6e6", "#b8b8b8"]), (px) => {
+    px(2, 5, 4, 4, "#141414"); px(10, 5, 4, 4, "#141414");
+    px(7, 9, 2, 2, "#141414");
+    for (let x = 4; x < 12; x += 2) px(x, 13, 1, 3, "#141414");
+    px(4, 12, 8, 1, "#141414");
+  }),
+  spider: (px, rnd) => {
+    const body = ["#3a2c22", "#2e2119", "#46362a"];
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = (x - 7.5) / 7.5, dy = (y - 8) / 6.5;
+        if (dx * dx + dy * dy < 1) px(x, y, 1, 1, body[Math.floor(rnd() * body.length)] ?? "#3a2c22");
+      }
+    px(0, 3, 3, 2, "#2e2119"); px(13, 3, 3, 2, "#2e2119");
+    px(0, 11, 3, 2, "#2e2119"); px(13, 11, 3, 2, "#2e2119");
+    px(4, 6, 2, 2, "#e23b2e"); px(10, 6, 2, 2, "#e23b2e");
+    px(7, 5, 2, 1, "#e23b2e");
+    px(6, 11, 1, 2, "#e8e8e8"); px(9, 11, 1, 2, "#e8e8e8");
+  },
+  sheep: over(noise(["#f2f2f2", "#e4e4e4", "#ffffff", "#d6d6d6"]), (px, rnd) => {
+    for (let y = 4; y < 14; y++)
+      for (let x = 4; x < 12; x++) {
+        const c = ["#c9a689", "#bd9a7a", "#d4b294"][Math.floor(rnd() * 3)] ?? "#c9a689";
+        px(x, y, 1, 1, c);
+      }
+    px(5, 7, 2, 2, "#ffffff"); px(9, 7, 2, 2, "#ffffff");
+    px(6, 8, 1, 1, "#1a1208"); px(9, 8, 1, 1, "#1a1208");
+    px(7, 11, 2, 1, "#8a6a4d");
+  }),
+  chicken: over(noise(["#f4f4f4", "#e8e8e8", "#ffffff", "#dedede"]), (px) => {
+    px(7, 0, 2, 2, "#e23b2e"); // comb
+    px(3, 5, 2, 2, "#1a1208"); px(11, 5, 2, 2, "#1a1208"); // eyes
+    px(6, 8, 4, 3, "#f5a623"); // beak
+    px(7, 11, 2, 3, "#e23b2e"); // wattle
+  }),
+  grass: (px, rnd) => {
+    noise(DIRT)(px, rnd);
+    for (let x = 0; x < 16; x++) {
+      const depth = 4 + Math.floor(rnd() * 3);
+      for (let y = 0; y < depth; y++)
+        px(x, y, 1, 1, GREENS[Math.floor(rnd() * GREENS.length)] ?? "#4da33a");
+    }
+  },
+  dirt: over(noise(DIRT), (px, rnd) => {
+    for (let i = 0; i < 7; i++) px(Math.floor(rnd() * 14), Math.floor(rnd() * 14), 2, 2, "#5d3a1e");
+  }),
+  stone: over(noise(STONE), (px) => {
+    px(2, 4, 5, 1, "#5f5f5f"); px(9, 9, 5, 1, "#5f5f5f"); px(4, 12, 4, 1, "#5f5f5f");
+  }),
+  log: (px, rnd) => {
+    for (let x = 0; x < 16; x++) {
+      const stripe = x % 4 === 3;
+      for (let y = 0; y < 16; y++)
+        px(x, y, 1, 1, stripe ? "#4f3c22" : BARK[Math.floor(rnd() * BARK.length)] ?? "#6b5433");
+    }
+  },
+  leaves: over(noise(LEAF_GREENS), (px, rnd) => {
+    for (let i = 0; i < 26; i++) px(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1, "#122b08");
+    for (let i = 0; i < 10; i++) px(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1, "#5cb84a");
+  }),
+  coal: ore("#1c1c1c", "#000000", [[3, 3], [10, 6], [5, 11], [12, 12]]),
+  lapis: ore("#2456c8", "#173a8a", [[3, 4], [10, 3], [6, 10], [12, 11]]),
+  redstone: ore("#e01e14", "#8f100a", [[3, 3], [10, 6], [5, 11], [12, 12], [8, 2]]),
+  diamond: ore("#4de8e0", "#2bb8b0", [[3, 3], [10, 6], [5, 11], [12, 12]]),
+  emerald: ore("#17c964", "#0d8a44", [[4, 4], [10, 8], [6, 12]]),
+  gold: ore("#ffd83d", "#e0a81e", [[3, 4], [10, 3], [6, 10], [12, 11]]),
+  // Dull grey-blue specks, no sparkle — the lookalike you must learn to skip.
+  fakeDiamond: ore("#7d8f96", "#57676e", [[3, 3], [10, 6], [5, 11], [12, 12]]),
+  tnt: (px, rnd) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const band = y >= 6 && y <= 10;
+        const c = band
+          ? ["#f0e6d2", "#e6dbc2"][Math.floor(rnd() * 2)] ?? "#f0e6d2"
+          : ["#e23b2e", "#cf2f23", "#ef5545"][Math.floor(rnd() * 3)] ?? "#e23b2e";
+        px(x, y, 1, 1, c);
+      }
+    px(0, 5, 16, 1, "#8f1d14"); px(0, 11, 16, 1, "#8f1d14");
+    const letters = {
+      T: ["111", "010", "010", "010", "010"],
+      N: ["101", "111", "111", "101", "101"],
+    };
+    const draw = (ch, ox) => {
+      (letters[ch] ?? []).forEach((row, ry) => {
+        row.split("").forEach((bit, rx) => {
+          if (bit === "1") px(ox + rx, 6 + ry, 1, 1, "#1a1208");
+        });
+      });
+    };
+    draw("T", 1); draw("N", 6); draw("T", 11);
+  },
+  villager: over(noise(["#c9a689", "#bd9a7a", "#d4b294", "#b08a68"]), (px) => {
+    px(0, 0, 16, 2, "#5d482a"); // hairline
+    px(2, 4, 4, 1, "#3a2a18"); px(10, 4, 4, 1, "#3a2a18"); // brows
+    px(3, 5, 3, 2, "#ffffff"); px(10, 5, 3, 2, "#ffffff");
+    px(4, 5, 2, 2, "#2e7d32"); px(10, 5, 2, 2, "#2e7d32"); // green eyes
+    px(7, 6, 2, 6, "#b08a68"); // big nose
+    px(6, 12, 4, 1, "#8a6a4d");
+    px(0, 14, 16, 2, "#6b5433"); // robe collar
+  }),
+  bedrock: (px, rnd) => {
+    noise(["#3a3a3a", "#2b2b2b", "#4a4a4a", "#1e1e1e"])(px, rnd);
+    for (let i = 0; i < 9; i++) {
+      const x = Math.floor(rnd() * 12), y = Math.floor(rnd() * 12);
+      px(x, y, 4, 3, rnd() > 0.5 ? "#141414" : "#5a5a5a");
+    }
+  },
+  lava: (px, rnd) => {
+    noise(["#e85d04", "#f48c06", "#dc2f02", "#faa307"])(px, rnd);
+    for (let i = 0; i < 14; i++) px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), 2, 1, "#ffea00");
+    for (let i = 0; i < 8; i++) px(Math.floor(rnd() * 14), Math.floor(rnd() * 14), 2, 2, "#9d0208");
+  },
+  cactus: (px, rnd) => {
+    for (let x = 0; x < 16; x++) {
+      const rib = x % 4 === 0;
+      for (let y = 0; y < 16; y++)
+        px(x, y, 1, 1, rib ? "#1e5c2a" : ["#2e7d32", "#388e3c", "#27692c"][Math.floor(rnd() * 3)] ?? "#2e7d32");
+    }
+    for (let i = 0; i < 22; i++) px(Math.floor(rnd() * 16), Math.floor(rnd() * 16), 1, 1, "#d8e8c8");
+  },
+  apple: (px, rnd) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = (x - 7.5) / 6.8, dy = (y - 9) / 6.2;
+        if (dx * dx + dy * dy < 1)
+          px(x, y, 1, 1, ["#ffd83d", "#f5c81e", "#ffe36b"][Math.floor(rnd() * 3)] ?? "#ffd83d");
+      }
+    px(7, 1, 2, 3, "#6b4525");
+    px(9, 1, 4, 2, "#4da33a"); px(11, 3, 2, 1, "#3e8f2e");
+    px(4, 6, 2, 3, "#fff3b0");
+  },
+  potato: (px, rnd) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const dx = (x - 7.5) / 6.8, dy = (y - 9) / 6.2;
+        if (dx * dx + dy * dy < 1)
+          px(x, y, 1, 1, ["#c9a689", "#bd9a7a", "#d4b294"][Math.floor(rnd() * 3)] ?? "#c9a689");
+      }
+    px(7, 1, 2, 3, "#6b4525");
+    px(9, 1, 4, 2, "#7a9a3a"); // sickly leaf — same silhouette as the apple
+    for (let i = 0; i < 9; i++) px(3 + Math.floor(rnd() * 10), 5 + Math.floor(rnd() * 9), 2, 2, "#6a9a2e");
+    px(4, 6, 2, 3, "#e8dcc8");
+  },
+  enderman: over(noise(["#17121f", "#100c17", "#1f1830", "#0b0812"]), (px) => {
+    px(2, 6, 5, 2, "#c86bff"); px(9, 6, 5, 2, "#c86bff");
+    px(3, 7, 3, 1, "#e8b8ff"); px(10, 7, 3, 1, "#e8b8ff");
+    px(6, 12, 4, 1, "#3a2a55");
+  }),
+  sand: over(noise(["#e8d9a0", "#dfcc8d", "#f2e3b0", "#d4bd7d"]), (px, rnd) => {
+    for (let i = 0; i < 8; i++) px(Math.floor(rnd() * 15), Math.floor(rnd() * 15), 2, 1, "#c9ae6a");
+  }),
+  snow: over(noise(["#ffffff", "#f2f8ff", "#e4f0fa", "#ffffff"]), (px, rnd) => {
+    for (let i = 0; i < 6; i++) px(Math.floor(rnd() * 14), Math.floor(rnd() * 14), 2, 2, "#cfe4f5");
+  }),
+  netherrack: over(noise(["#6e2720", "#5d1f18", "#7d3226", "#4f1810"]), (px, rnd) => {
+    for (let i = 0; i < 9; i++) px(Math.floor(rnd() * 13), Math.floor(rnd() * 13), 3, 2, "#3d120c");
+    for (let i = 0; i < 5; i++) px(Math.floor(rnd() * 14), Math.floor(rnd() * 14), 2, 1, "#a84a30");
+  }),
+  quartz: over(noise(["#6e2720", "#5d1f18", "#7d3226", "#4f1810"]), (px) => {
+    for (const [x, y] of [[3, 3], [10, 6], [5, 11], [12, 12]]) {
+      px(x, y, 2, 2, "#f5efe2");
+      px(x + 1, y + 2, 1, 1, "#d8cdb4");
+    }
+  }),
+  glowstone: (px, rnd) => {
+    noise(["#c47b2a", "#b56d22", "#d48c36", "#a35f1c"])(px, rnd);
+    for (let i = 0; i < 12; i++) {
+      const x = Math.floor(rnd() * 13), y = Math.floor(rnd() * 13);
+      px(x, y, 3, 3, "#ffcf5e");
+      px(x + 1, y + 1, 1, 1, "#fff3b0");
+    }
+  },
+  blaze: (px, rnd) => {
+    noise(["#3a2410", "#2e1c0c", "#463012"])(px, rnd);
+    // glowing head
+    for (let y = 2; y < 10; y++)
+      for (let x = 4; x < 12; x++)
+        px(x, y, 1, 1, ["#ffd83d", "#f5b81e", "#ffe36b"][Math.floor(rnd() * 3)] ?? "#ffd83d");
+    px(5, 5, 2, 2, "#1a1208"); px(9, 5, 2, 2, "#1a1208");
+    px(7, 8, 2, 1, "#8f5a10");
+    // spinning rods
+    px(1, 6, 2, 5, "#f5b81e"); px(13, 6, 2, 5, "#f5b81e");
+    px(3, 11, 2, 4, "#e89a10"); px(11, 11, 2, 4, "#e89a10");
+    px(7, 12, 2, 4, "#ffd83d");
+  },
+  endStone: over(noise(["#dde39a", "#d0d68a", "#e8eeae", "#c2c97a"]), (px, rnd) => {
+    for (let i = 0; i < 8; i++) px(Math.floor(rnd() * 13), Math.floor(rnd() * 13), 3, 2, "#b4bc6e");
+  }),
+  shulker: (px, rnd) => {
+    noise(["#8a6aa8", "#7a5c96", "#9a7ab8"])(px, rnd);
+    px(0, 0, 16, 3, "#6a4c84"); px(0, 13, 16, 3, "#6a4c84");
+    px(3, 5, 10, 6, "#e8dcc8"); // pale face peeking out
+    px(5, 7, 2, 2, "#1a1208"); px(9, 7, 2, 2, "#1a1208");
+    px(7, 10, 2, 1, "#8a6a4d");
+  },
+  book: (px) => {
+    px(3, 2, 10, 12, "#5a2a8a"); // purple cover
+    px(3, 2, 2, 12, "#3f1c63"); // spine
+    px(5, 3, 7, 10, "#f0e6d2"); // pages
+    px(6, 5, 5, 1, "#8a6a4d"); px(6, 7, 5, 1, "#8a6a4d"); px(6, 9, 3, 1, "#8a6a4d");
+    px(11, 7, 2, 2, "#ffd83d"); // gold clasp
+    px(1, 1, 2, 2, "#c86bff"); px(13, 3, 2, 2, "#e8b8ff"); px(12, 12, 2, 2, "#c86bff");
+  },
+};
+
+/* Top faces for the isometric cubes */
+const TOP_PAINTERS = {
+  grass: noise(GREENS),
+  leaves: PAINTERS.leaves,
+  creeper: noise(GREENS),
+  pig: noise(["#f2a7b8", "#eda0b1", "#f7b5c4"]),
+  sheep: noise(["#f2f2f2", "#e4e4e4", "#ffffff"]),
+  chicken: noise(["#f4f4f4", "#e8e8e8", "#ffffff"]),
+  zombie: noise(["#1f3a3a", "#18302f", "#264545"]),
+  skeleton: noise(["#d9d9d9", "#c9c9c9", "#e6e6e6"]),
+  villager: noise(["#5d482a", "#4f3c22", "#6b5433"]),
+  enderman: noise(["#17121f", "#100c17", "#1f1830"]),
+  cactus: noise(["#2e7d32", "#388e3c", "#27692c"]),
+  log: (px, rnd) => {
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const ring = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+        const edge = x === 0 || y === 0 || x === 15 || y === 15;
+        px(x, y, 1, 1, edge ? "#4f3c22" : Math.floor(ring) % 2 === 0 ? "#c9a86a" : "#a8844e");
+        void rnd;
+      }
+  },
+  tnt: over(noise(["#e23b2e", "#cf2f23", "#ef5545"]), (px) => {
+    px(5, 5, 6, 6, "#1a1208");
+    px(7, 7, 2, 2, "#f0e6d2");
+  }),
+  blaze: noise(["#ffd83d", "#f5b81e", "#ffe36b"]),
+  shulker: noise(["#8a6aa8", "#7a5c96", "#9a7ab8"]),
+};
+
+const FLAT_KINDS = new Set(["spider", "apple", "potato", "book"]);
+
+function textureCanvas(painter, seed) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 16;
+  canvas.height = 16;
+  const g = canvas.getContext("2d");
+  if (g) {
+    painter(
+      (x, y, w, h, c) => {
+        g.fillStyle = c;
+        g.fillRect(x, y, w, h);
+      },
+      seeded(seed),
+    );
+  }
+  return canvas;
+}
+
+/* Draw a Minecraft-style isometric cube: top, left and right faces. */
+function cubeSprite(kind, seed) {
+  const size = 48;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const g = canvas.getContext("2d");
+  if (!g) return "";
+  g.imageSmoothingEnabled = false;
+  const front = textureCanvas(PAINTERS[kind], seed);
+  const top = textureCanvas(TOP_PAINTERS[kind] ?? PAINTERS[kind], seed + 31);
+  // [texture, originX, originY, uX, uY, vX, vY, shade]
+  const faces = [
+    [front, 2, 13, 22, 11, 0, 22, 0.16], // left
+    [front, 24, 24, 22, -11, 0, 22, 0.34], // right (darker)
+    [top, 2, 13, 22, -11, 22, 11, 0], // top (brightest)
+  ];
+  for (const [tex, ox, oy, ux, uy, vx, vy, shade] of faces) {
+    g.setTransform(ux / 16, uy / 16, vx / 16, vy / 16, ox, oy);
+    g.drawImage(tex, 0, 0);
+    if (shade > 0) {
+      g.fillStyle = `rgba(8,4,0,${shade})`;
+      g.fillRect(0, 0, 16, 16);
+    }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.strokeStyle = "rgba(10,6,2,0.55)";
+  g.lineWidth = 1.4;
+  g.beginPath();
+  const pts = [[24, 2], [46, 13], [46, 35], [24, 46], [2, 35], [2, 13]];
+  pts.forEach(([x, y], i) => (i === 0 ? g.moveTo(x, y) : g.lineTo(x, y)));
+  g.closePath();
+  g.stroke();
+  g.beginPath();
+  g.moveTo(2, 13); g.lineTo(24, 24); g.lineTo(46, 13);
+  g.moveTo(24, 24); g.lineTo(24, 46);
+  g.stroke();
+  return canvas.toDataURL();
+}
+
+const PLANKS = (px, rnd) => {
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const seam = y % 4 === 3 || (y < 4 && x === 7) || (y >= 4 && y < 8 && x === 12) || (y >= 8 && y < 12 && x === 3) || (y >= 12 && x === 10);
+      px(x, y, 1, 1, seam ? "#6b5433" : ["#b08a4e", "#a37c42", "#bd9757"][Math.floor(rnd() * 3)] ?? "#b08a4e");
+    }
+};
+const COBBLE = (px, rnd) => {
+  noise(STONE)(px, rnd);
+  for (let i = 0; i < 10; i++) {
+    const x = Math.floor(rnd() * 12), y = Math.floor(rnd() * 12);
+    px(x, y, 4, 1, "#4a4a4a"); px(x, y, 1, 4, "#4a4a4a");
+    px(x + 1, y + 1, 2, 2, "#a8a8a8");
+  }
+};
+
+const SANDSTONE = (px, rnd) => {
+  noise(["#e0d09c", "#d4c28c", "#eaddac"])(px, rnd);
+  px(0, 3, 16, 1, "#b8a26a"); px(0, 11, 16, 1, "#b8a26a");
+  px(4, 6, 8, 1, "#c9b078"); px(4, 8, 8, 1, "#c9b078");
+};
+const BASALT = (px, rnd) => {
+  for (let x = 0; x < 16; x++) {
+    const stripe = x % 4 === 3;
+    for (let y = 0; y < 16; y++)
+      px(x, y, 1, 1, stripe ? "#2e2a2c" : ["#4a4448", "#3d383c", "#554e52"][Math.floor(rnd() * 3)] ?? "#4a4448");
+  }
+};
+const OBSIDIAN = over(noise(["#1a1226", "#120c1c", "#241838", "#0d0816"]), (px, rnd) => {
+  for (let i = 0; i < 7; i++) px(Math.floor(rnd() * 14), Math.floor(rnd() * 14), 2, 2, "#3a2660");
+});
+
+function pickaxePainter(head) {
+  return mapPainter(
+    [
+      ".....dddddd.....",
+      "...dd......dd...",
+      "..d..........d..",
+      ".d.....ww.....d.",
+      ".......ww.......",
+      "......ww........",
+      ".....ww.........",
+      "....ww..........",
+      "...ww...........",
+      "..ww............",
+      ".ww.............",
+      "ww..............",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+    { d: head, w: "#8a5a33" },
+  );
+}
+
+/* Steve / Alex, drawn in code with a face for every mood. */
+function characterPainter(who, mood) {
+  return (px) => {
+    const skin = who === "steve" ? "#c98e5f" : "#e8b48a";
+    const skinDark = who === "steve" ? "#b57a4d" : "#d69c70";
+    const hair = who === "steve" ? "#3a2410" : "#d4691e";
+    const top = who === "steve" ? "#1e9a9a" : "#5a8f3a";
+    const topDark = who === "steve" ? "#177878" : "#48742e";
+    const legs = who === "steve" ? "#3a4a8f" : "#6b5433";
+    const dead = mood === "dead";
+    const armsUp = mood === "celebrate";
+    // legs + shoes
+    px(5, 12, 3, 3, legs); px(8, 12, 3, 3, legs);
+    px(5, 15, 3, 1, "#5a5a5a"); px(8, 15, 3, 1, "#5a5a5a");
+    // torso
+    px(4, 8, 8, 4, top);
+    px(4, 11, 8, 1, topDark);
+    // arms (raised when celebrating, drooping when hurt/dead)
+    if (armsUp) {
+      px(1, 3, 3, 5, top); px(12, 3, 3, 5, top);
+      px(1, 2, 3, 1, skin); px(12, 2, 3, 1, skin);
+    } else if (mood === "hurt" || dead) {
+      px(2, 9, 2, 5, top); px(12, 9, 2, 5, top);
+      px(2, 14, 2, 1, skin); px(12, 14, 2, 1, skin);
+    } else {
+      px(2, 8, 2, 4, top); px(12, 8, 2, 4, top);
+      px(2, 12, 2, 1, skin); px(12, 12, 2, 1, skin);
+    }
+    // head
+    px(4, 0, 8, 8, skin);
+    px(4, 6, 8, 2, skinDark);
+    // hair: Steve's flat top, Alex's longer sides
+    px(4, 0, 8, who === "steve" ? 2 : 3, hair);
+    if (who === "alex") {
+      px(3, 0, 1, 7, hair); px(12, 0, 1, 7, hair);
+    } else {
+      px(4, 2, 1, 2, hair); px(11, 2, 1, 2, hair);
+    }
+    // eyes
+    if (dead) {
+      for (const ex of [5, 9]) {
+        px(ex, 3, 1, 1, "#1a1208"); px(ex + 1, 4, 1, 1, "#1a1208");
+        px(ex + 1, 3, 1, 1, "#1a1208"); px(ex, 4, 1, 1, "#1a1208");
+      }
+    } else if (mood === "happy" || mood === "celebrate") {
+      px(5, 4, 2, 1, "#1a1208"); px(9, 4, 2, 1, "#1a1208"); // happy closed eyes
+    } else if (mood === "scared") {
+      px(5, 3, 2, 2, "#ffffff"); px(9, 3, 2, 2, "#ffffff");
+      px(6, 4, 1, 1, "#1a1208"); px(9, 4, 1, 1, "#1a1208");
+      px(5, 2, 2, 1, hair); px(9, 2, 2, 1, hair); // raised brows
+    } else if (mood === "hurt") {
+      px(5, 4, 2, 1, "#1a1208"); px(9, 4, 2, 1, "#1a1208");
+      px(5, 3, 1, 1, hair); px(10, 3, 1, 1, hair); // wince
+    } else {
+      px(5, 3, 2, 2, "#ffffff"); px(9, 3, 2, 2, "#ffffff");
+      px(5, 4, 1, 1, "#3a2a6b"); px(10, 4, 1, 1, "#3a2a6b");
+    }
+    // nose + mouth
+    px(7, 5, 2, 1, skinDark);
+    if (mood === "happy" || mood === "celebrate") {
+      px(6, 6, 4, 1, "#7a3a2a"); px(7, 7, 2, 1, "#7a3a2a");
+    } else if (mood === "scared") {
+      px(7, 6, 2, 2, "#4a2015"); // O mouth
+    } else if (mood === "hurt" || dead) {
+      px(6, 7, 4, 1, "#7a3a2a"); px(6, 6, 1, 1, "#7a3a2a"); px(9, 6, 1, 1, "#7a3a2a");
+    } else {
+      px(7, 7, 2, 1, "#7a3a2a");
+    }
+  };
+}
+
+const ICON_PAINTERS = {
+  heart: mapPainter(
+    [
+      "................",
+      "..rrr....rrr....",
+      ".rwwrr..rrrrr...",
+      ".rwrrrrrrrrrr...",
+      ".rrrrrrrrrrrr...",
+      "..rrrrrrrrrr....",
+      "..rrrrrrrrrr....",
+      "...rrrrrrrr.....",
+      "....rrrrrr......",
+      ".....rrrr.......",
+      "......rr........",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+    { r: "#e23b2e", w: "#ffb3ab" },
+  ),
+  drumstick: mapPainter(
+    [
+      "................",
+      "....bbbb........",
+      "..bbbbbbbb......",
+      ".bbbbbbbbbb.....",
+      ".bbbbbbbbbb.....",
+      "..bbbbbbbb......",
+      "...bbbbbb.......",
+      "....bbbb........",
+      ".....ww.........",
+      "....wwww........",
+      "...ww..ww.......",
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+    { b: "#a85a2a", w: "#f0e6d2" },
+  ),
+  pickaxe: mapPainter(
+    [
+      ".....dddddd.....",
+      "...dd......dd...",
+      "..d..........d..",
+      ".d.....ww.....d.",
+      ".......ww.......",
+      "......ww........",
+      ".....ww.........",
+      "....ww..........",
+      "...ww...........",
+      "..ww............",
+      ".ww.............",
+      "ww..............",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+    { d: "#4de8e0", w: "#8a5a33" },
+  ),
+  sword: mapPainter(
+    [
+      "..............dd",
+      ".............ddd",
+      "............dd..",
+      "...........dd...",
+      "..........dd....",
+      ".........dd.....",
+      "........dd......",
+      ".g.....dd.......",
+      "..gg..dd........",
+      "...gggg.........",
+      "..ww.gg.........",
+      ".ww.............",
+      "ww..............",
+      "................",
+      "................",
+      "................",
+    ],
+    { d: "#d9e6e8", g: "#ffd83d", w: "#8a5a33" },
+  ),
+  torch: mapPainter(
+    [
+      ".......yy.......",
+      "......yooy......",
+      "......oooo......",
+      ".......oo.......",
+      "......wwww......",
+      "......wwww......",
+      ".......ww.......",
+      ".......ww.......",
+      ".......ww.......",
+      ".......ww.......",
+      ".......ww.......",
+      ".......ww.......",
+      "................",
+      "................",
+      "................",
+      "................",
+    ],
+    { y: "#ffea00", o: "#f48c06", w: "#8a5a33" },
+  ),
+  bee: (px) => {
+    px(3, 6, 10, 7, "#f5c81e");
+    px(6, 6, 2, 7, "#1a1208"); px(10, 6, 2, 7, "#1a1208");
+    px(5, 3, 6, 3, "rgba(255,255,255,0.85)"); // wing
+    px(3, 8, 2, 2, "#1a1208"); // eye
+    px(13, 8, 2, 2, "#1a1208"); // stinger
+  },
+  bat: (px) => {
+    px(6, 6, 4, 6, "#3a2c22");
+    px(0, 4, 6, 3, "#2e2119"); px(10, 4, 6, 3, "#2e2119"); // wings
+    px(1, 7, 4, 2, "#2e2119"); px(11, 7, 4, 2, "#2e2119");
+    px(6, 4, 1, 2, "#3a2c22"); px(9, 4, 1, 2, "#3a2c22"); // ears
+    px(6, 8, 1, 1, "#e23b2e"); px(9, 8, 1, 1, "#e23b2e"); // eyes
+    px(7, 11, 1, 1, "#ffffff"); px(8, 11, 1, 1, "#ffffff"); // fangs
+  },
+};
+
+
+function makeSprites() {
+  const targets = {};
+  KIND_LIST.forEach((kind, i) => {
+    targets[kind] = FLAT_KINDS.has(kind)
+      ? textureCanvas(PAINTERS[kind], 1234 + i * 777).toDataURL()
+      : cubeSprite(kind, 1234 + i * 777);
+  });
+  const tilePainters = {
+    dirt: PAINTERS.dirt,
+    grassSide: PAINTERS.grass,
+    grassTop: noise(GREENS),
+    stone: PAINTERS.stone,
+    leaves: PAINTERS.leaves,
+    logSide: PAINTERS.log,
+    planks: PLANKS,
+    cobble: COBBLE,
+    sand: PAINTERS.sand,
+    sandstone: SANDSTONE,
+    snow: PAINTERS.snow,
+    netherrack: PAINTERS.netherrack,
+    basalt: BASALT,
+    endStone: PAINTERS.endStone,
+    obsidian: OBSIDIAN,
+  };
+  const tiles = {};
+  Object.entries(tilePainters).forEach(([name, painter], i) => {
+    tiles[name] = textureCanvas(painter, 555 + i * 333).toDataURL();
+  });
+  const icons = {};
+  Object.entries(ICON_PAINTERS).forEach(([name, painter], i) => {
+    icons[name] = textureCanvas(painter, 999 + i * 111).toDataURL();
+  });
+  icons.apple = targets.apple;
+  icons.book = targets.book;
+  const pickaxes = PICKAXES.map((p, i) => textureCanvas(pickaxePainter(p.color), 4242 + i).toDataURL());
+  const moods = ["idle", "happy", "hurt", "scared", "celebrate", "dead"];
+  const characters = {};
+  for (const who of ["steve", "alex"]) {
+    characters[who] = {};
+    for (const mood of moods) {
+      characters[who][mood] = textureCanvas(characterPainter(who, mood), 777).toDataURL();
+    }
+  }
+  return { targets, tiles, icons, pickaxes, characters };
+}
+
+class Sfx {
+  ctx = null;
+  muted = false;
+
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx?.state === "suspended") void this.ctx.resume();
+    return this.ctx;
+  }
+
+  tone(freq, dur, type, vol, slideTo, delay = 0) {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  noise(dur, vol, filterFreq, delay = 0) {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime + delay;
+    const len = Math.floor(ctx.sampleRate * dur);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(filterFreq, t);
+    filter.frequency.exponentialRampToValueAtTime(60, t + dur);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start(t);
+  }
+
+  pop(combo) {
+    const base = 420 + Math.min(combo, 24) * 28;
+    this.tone(base, 0.09, "square", 0.12, base * 1.9);
+    this.noise(0.05, 0.1, 3200);
+  }
+  thud() {
+    this.tone(110, 0.12, "sine", 0.22, 55);
+    this.noise(0.07, 0.08, 500);
+  }
+  miss() {
+    this.tone(180, 0.1, "triangle", 0.1, 90);
+  }
+  boom() {
+    this.noise(0.6, 0.55, 1400);
+    this.tone(90, 0.55, "sine", 0.45, 30);
+    this.noise(0.35, 0.25, 500, 0.08);
+  }
+  hiss() {
+    this.noise(0.45, 0.16, 6000);
+  }
+  chime() {
+    [880, 1174, 1568].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.14, undefined, i * 0.07));
+  }
+  teleport() {
+    this.tone(1200, 0.14, "sine", 0.08, 240);
+  }
+  clang() {
+    this.tone(1244, 0.22, "square", 0.1, 1180);
+    this.tone(1866, 0.16, "square", 0.06, 1700);
+    this.noise(0.05, 0.08, 6000);
+  }
+  hurt() {
+    this.tone(320, 0.16, "square", 0.14, 180);
+    this.tone(240, 0.2, "square", 0.12, 130, 0.12);
+  }
+  burn() {
+    this.noise(0.4, 0.22, 3000);
+    this.tone(200, 0.3, "sawtooth", 0.1, 70);
+  }
+  prick() {
+    this.tone(1400, 0.07, "square", 0.12, 700);
+    this.hurt();
+  }
+  sick() {
+    this.tone(400, 0.35, "sine", 0.14, 140);
+    this.tone(300, 0.3, "sine", 0.1, 110, 0.15);
+  }
+  fake() {
+    this.tone(660, 0.12, "triangle", 0.12, 440);
+    this.tone(440, 0.18, "triangle", 0.1, 330, 0.1);
+  }
+  beep(final) {
+    this.tone(final ? 1320 : 880, final ? 0.35 : 0.12, "square", 0.12);
+  }
+  fanfare() {
+    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.28, "square", 0.11, undefined, i * 0.13));
+    this.noise(0.3, 0.06, 5000, 0.5);
+  }
+  start() {
+    [392, 523, 659].forEach((f, i) => this.tone(f, 0.14, "square", 0.11, undefined, i * 0.08));
+  }
+  crack(tier) {
+    this.noise(0.06, 0.16, 2200 + tier * 500);
+    this.tone(240 + tier * 70, 0.07, "square", 0.1, 140);
+  }
+  upgrade() {
+    [392, 523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, "square", 0.11, undefined, i * 0.07));
+    this.clang();
+  }
+  enchant() {
+    [1568, 1174, 1568, 2093].forEach((f, i) => this.tone(f, 0.22, "sine", 0.12, undefined, i * 0.09));
+    this.noise(0.3, 0.05, 7000);
+  }
+  vein() {
+    [784, 988, 1174, 1568].forEach((f, i) => this.tone(f, 0.2, "triangle", 0.14, undefined, i * 0.08));
+  }
+  oof() {
+    this.tone(300, 0.14, "square", 0.16, 170);
+    this.tone(210, 0.18, "square", 0.14, 120, 0.1);
+  }
+  groan() {
+    this.tone(120, 0.5, "sawtooth", 0.1, 80);
+    this.tone(95, 0.55, "sawtooth", 0.09, 65, 0.18);
+    this.tone(140, 0.4, "sawtooth", 0.08, 90, 0.36);
+  }
+  hissShort() {
+    this.noise(0.18, 0.13, 6500);
+  }
+  note(freq) {
+    this.tone(freq, 0.7, "triangle", 0.045);
+    this.tone(freq * 2, 0.4, "sine", 0.015);
+  }
+  heart() {
+    [659, 880].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.13, undefined, i * 0.09));
+  }
+}
+
+/* ---------------- game state types ---------------- */
+
+const PARTICLE_COLORS = {
+  creeper: GREENS, pig: ["#f2a7b8", "#e5839c"], zombie: ["#4e7d4a", "#1f3a3a"],
+  skeleton: ["#d9d9d9", "#8d8d8d"], spider: ["#3a2c22", "#e23b2e"], sheep: ["#f2f2f2", "#c9a689"],
+  chicken: ["#ffffff", "#f5a623", "#e23b2e"],
+  grass: [...GREENS, ...DIRT], dirt: DIRT, stone: STONE, log: BARK, leaves: LEAF_GREENS,
+  coal: ["#1c1c1c", ...STONE], lapis: ["#2456c8", ...STONE], redstone: ["#e01e14", ...STONE],
+  diamond: ["#4de8e0", ...STONE], emerald: ["#17c964", ...STONE],
+  gold: ["#ffd83d", ...STONE], tnt: ["#e23b2e", "#f0e6d2", "#ffb03a", "#1a1208"],
+  apple: ["#ffd83d", "#fff3b0"], enderman: ["#17121f", "#c86bff"],
+  villager: ["#c9a689", "#6b5433", "#2e7d32"], bedrock: ["#3a3a3a", "#141414", "#5a5a5a"],
+  lava: ["#e85d04", "#ffea00", "#9d0208"], cactus: ["#2e7d32", "#d8e8c8"],
+  potato: ["#c9a689", "#6a9a2e"], fakeDiamond: ["#7d8f96", ...STONE],
+  sand: ["#e8d9a0", "#d4bd7d"], snow: ["#ffffff", "#cfe4f5"],
+  netherrack: ["#6e2720", "#3d120c", "#a84a30"], quartz: ["#f5efe2", "#6e2720"],
+  glowstone: ["#ffcf5e", "#c47b2a", "#fff3b0"], blaze: ["#ffd83d", "#f5b81e", "#3a2410"],
+  endStone: ["#dde39a", "#b4bc6e"], shulker: ["#8a6aa8", "#e8dcc8"],
+  book: ["#5a2a8a", "#c86bff", "#ffd83d", "#f0e6d2"],
+};
+
+function rankTitle(score) {
+  if (score >= 6000) return "Nether Legend";
+  if (score >= 4000) return "Diamond Hunter";
+  if (score >= 2500) return "Gold Rusher";
+  if (score >= 1500) return "Iron Miner";
+  if (score >= 800) return "Stone Smasher";
+  return "Dirt Digger";
+}
+
+let nextId = 1;
+
+/* ---------------- local storage (settings, best, score outbox) ---------------- */
+function lsGet(key, fallback) {
+  try { var v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+  catch (e) { return fallback; }
+}
+function lsSet(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+
+var sprites = makeSprites();
+var sfx = new Sfx();
+var muted = lsGet("mbb-muted", false) === true;
+sfx.muted = muted;
+var best = Number(lsGet("mbb-best", 0)) || 0;
+var character = lsGet("mbb-character", "steve") === "alex" ? "alex" : "steve";
+/* Shared family name: set once (e.g. on the JJHQ splash) and every game
+   uses it. Stored as a plain string under jjhq_player_name; tolerate a
+   JSON-quoted value too. Seeds from this game's old mbb-name, and posting
+   writes back to both, so existing names/bests/outbox are preserved. */
+function sharedNameGet() {
+  try {
+    var v = localStorage.getItem("jjhq_player_name");
+    if (!v) return "";
+    if (v.charAt(0) === '"') { try { return String(JSON.parse(v) || ""); } catch (e) {} }
+    return v;
+  } catch (e) { return ""; }
+}
+function sharedNameSet(name) {
+  try { localStorage.setItem("jjhq_player_name", name); } catch (e) {}
+  lsSet("mbb-name", name);
+}
+var playerName = sharedNameGet() || String(lsGet("mbb-name", "") || "");
+if (playerName && !sharedNameGet()) sharedNameSet(playerName); // seed the shared key
+window.addEventListener("storage", function (e) {
+  if (e.key === "jjhq_player_name" && e.newValue) playerName = sharedNameGet() || playerName;
+});
+
+function loadScores() {
+  var rows = lsGet("mbb-scores", []);
+  if (!Array.isArray(rows)) return [];
+  return rows.filter(function (r) { return r && typeof r.score === "number" && typeof r.name === "string"; })
+    .sort(function (a, b) { return b.score - a.score; });
+}
+function todayLocal() {
+  var d = new Date(), pad = function (n) { return String(n).padStart(2, "0"); };
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+/* ---------------- dom refs ---------------- */
+function $(id) { return document.getElementById(id); }
+var arenaEl = $("arena"), sceneryEl = $("scenery"), nightEl = $("night"), slowmoEl = $("slowmo"),
+  targetsEl = $("targets"), fxEl = $("fx"), flashEl = $("flash"), bannerEl = $("banner"),
+  bannerText = $("bannerText"), characterEl = $("character"), characterImg = $("characterImg"),
+  speechEl = $("speech");
+
+/* ---------------- game state ---------------- */
+var phase = "menu"; // menu | playing | over
+var biome = "plains";
+var hearts = MAX_HEARTS;
+var enchant = null; // {id, until}
+var targets = [], particles = [], floaters = [], orbs = [];
+var veins = new Map();
+var stats = freshStats();
+var finalStats = null;
+var savedEntry = null;
+var mood = { mood: "idle", speech: "", until: 0 };
+var banner = null;
+var clock = 0, startAt = 0, endAt = 0, lastSpawn = 0, lastBeep = 99;
+var nextVeinAt = 0, nextBookAt = 0, hordeDone = false, nightAnnounced = false;
+var lastNoteAt = 0, noteIdx = 0, dyingAt = 0, shakeAt = -9999, flashState = { at: -9999, color: "#fff" };
+var xpPulseAt = -9999, rafId = 0, lastTick = 0, boardRange = "all";
+
+function freshStats() {
+  return { score: 0, combo: 0, bestCombo: 0, cleared: 0, clicks: 0, hits: 0, traps: 0, veinsCleared: 0, enchantsUsed: 0 };
+}
+function arenaSize() { return { w: Math.max(200, arenaEl.clientWidth), h: Math.max(200, arenaEl.clientHeight) }; }
+function timeLeftMs() { return phase === "playing" ? Math.max(0, endAt - clock) : GAME_MS; }
+
+/* ---------------- scenery ---------------- */
+var sunEl = null, moonEl = null, starEls = [];
+function tileBg(name, size) {
+  return "background-image:url(" + sprites.tiles[name] + ");background-size:" + size + "px " + size + "px;";
+}
+function div(cls, style, parent) {
+  var d = document.createElement("div");
+  if (cls) d.className = cls;
+  if (style) d.setAttribute("style", style);
+  (parent || sceneryEl).appendChild(d);
+  return d;
+}
+function buildScenery() {
+  var spec = BIOMES[biome];
+  var dark = biome === "nether" || biome === "end";
+  arenaEl.style.background = spec.sky;
+  sceneryEl.innerHTML = "";
+  sunEl = moonEl = null; starEls = [];
+  var stars = [[6,8,3],[16,20,2],[27,6,3],[38,15,2],[49,9,3],[58,22,2],[67,7,2],[76,17,3],[85,10,2],[93,24,3],[12,34,2],[44,30,2],[71,33,2],[90,38,2],[33,38,3],[55,42,2]];
+  stars.forEach(function (s, i) {
+    var el = div("star", "left:" + s[0] + "%;top:" + s[1] + "%;width:" + s[2] + "px;height:" + s[2] + "px;opacity:0;animation-delay:" + (i * 0.23) + "s");
+    starEls.push(el);
+  });
+  if (!dark) {
+    sunEl = div("", "position:absolute;right:9%;top:5%");
+    div("", "width:64px;height:64px;background:rgba(255,247,174,.4)", sunEl);
+    div("", "position:absolute;left:8px;top:8px;width:48px;height:48px;background:#fffbe0;box-shadow:0 0 34px 14px rgba(255,247,174,.65)", sunEl);
+    moonEl = div("", "position:absolute;left:10%;top:6%;opacity:0");
+    div("", "width:44px;height:44px;background:#e8ecf5;box-shadow:0 0 26px 8px rgba(200,214,255,.5), inset -8px -6px 0 #c4cede", moonEl);
+  }
+  if (biome === "nether") {
+    div("", "position:absolute;right:12%;top:7%;width:56px;height:56px;background:rgba(255,176,58,.7);box-shadow:0 0 44px 20px rgba(255,120,40,.45)");
+  }
+  [7, 20, 36].forEach(function (top, i) {
+    var c = div("cloud", "top:" + top + "%;animation-duration:" + (60 + i * 26) + "s;animation-delay:" + (-i * 21) + "s;opacity:" + (dark ? 0.55 : 1));
+    c.dataset.cloud = "1";
+    div("", "margin-left:32px;width:80px;height:16px;background:" + spec.cloud, c);
+    div("", "width:144px;height:16px;background:" + spec.cloud, c);
+    div("", "margin-left:20px;width:96px;height:16px;background:" + spec.cloud + ";filter:brightness(.92)", c);
+  });
+  if (biome === "plains") {
+    var bee = div("cloud", "top:24%;animation-duration:26s;animation-delay:-9s");
+    bee.innerHTML = '<img class="pixelated" alt="" style="width:36px;height:36px" src="' + sprites.icons.bee + '">';
+    var bat = div("cloud", "top:13%;animation-duration:38s;animation-delay:-24s");
+    bat.innerHTML = '<img class="pixelated" alt="" style="width:36px;height:36px;opacity:.8" src="' + sprites.icons.bat + '">';
+  }
+  [12, 34, 55, 76, 90].forEach(function (left, i) {
+    div("leaf", "left:" + left + "%;background:" + spec.ambient + ";opacity:" + (biome === "desert" ? 0.5 : 0.9) +
+      ";animation-duration:" + (7 + i * 1.7) + "s;animation-delay:" + (-i * 2.3) + "s");
+  });
+  var hills = div("hills", "bottom:" + (GROUND_H - 4) + "px");
+  div("", "height:80px;width:25%;background:" + spec.hillA + ";clip-path:polygon(0 100%,0 50%,30% 50%,30% 25%,65% 25%,65% 55%,100% 55%,100% 100%)", hills);
+  div("", "height:128px;width:33%;background:" + spec.hillB + ";clip-path:polygon(0 100%,0 65%,22% 65%,22% 38%,48% 38%,48% 12%,72% 12%,72% 45%,100% 45%,100% 100%)", hills);
+  div("", "height:64px;flex:1;background:" + spec.hillA + ";clip-path:polygon(0 100%,0 40%,38% 40%,38% 68%,72% 68%,72% 28%,100% 28%,100% 100%)", hills);
+
+  if (biome === "plains" || biome === "snow") {
+    var filt = biome === "snow" ? "filter:brightness(1.5) saturate(.35);" : "";
+    [[-14, 56, 56, 80, 48], [null, 48, 48, 72, 40]].forEach(function (t) {
+      var tree = div("", "position:absolute;bottom:" + (GROUND_H - 6) + "px;" + (t[0] === null ? "right:-18px" : "left:" + t[0] + "px"));
+      div("tile-bg", "margin-left:12px;width:" + t[1] + "px;height:" + t[2] + "px;" + filt + tileBg("leaves", 28), tree);
+      div("tile-bg", "margin-top:-12px;width:" + t[3] + "px;height:" + t[2] + "px;" + filt + tileBg("leaves", 28), tree);
+      div("tile-bg", "margin:0 auto;width:20px;height:" + t[4] + "px;" + tileBg("logSide", 20), tree);
+    });
+  }
+  if (biome === "desert") {
+    [[10, 80, 20], [null, 56, 16]].forEach(function (c) {
+      var wrap = div("", "position:absolute;bottom:" + (GROUND_H - 4) + "px;" + (c[0] === null ? "right:16px" : "left:" + c[0] + "px"));
+      div("", "margin:0 auto;width:" + c[2] + "px;height:" + c[1] + "px;background:#2e7d32;box-shadow:inset 3px 0 0 #1e5c2a", wrap);
+      div("", "position:absolute;left:-12px;top:24px;width:12px;height:32px;background:#2e7d32", wrap);
+      div("", "position:absolute;right:-12px;top:40px;width:12px;height:32px;background:#2e7d32", wrap);
+    });
+  }
+  if (biome === "nether") {
+    [8, 88].forEach(function (left) {
+      div("", "position:absolute;top:0;left:" + left + "%;width:16px;height:46%;opacity:.9;" +
+        "background:repeating-linear-gradient(to bottom,#f48c06 0 14px,#e85d04 14px 28px,#ffea00 28px 34px);" +
+        "box-shadow:0 0 18px 4px rgba(244,140,6,.55)");
+    });
+    var rock = div("", "position:absolute;left:6px;bottom:" + (GROUND_H - 6) + "px");
+    div("tile-bg", "width:48px;height:48px;" + tileBg("netherrack", 24), rock);
+    div("", "margin-left:32px;margin-top:-16px;width:36px;height:36px;image-rendering:pixelated;background-image:url(" + sprites.targets.glowstone + ");background-size:36px 36px", rock);
+  }
+  if (biome === "end") {
+    [[8, 144, 28], [null, 96, 24]].forEach(function (p) {
+      var wrap = div("", "position:absolute;bottom:" + (GROUND_H - 4) + "px;" + (p[0] === null ? "right:12px" : "left:" + p[0] + "px"));
+      div("tile-bg", "width:" + p[2] + "px;height:" + p[1] + "px;" + tileBg("obsidian", p[2]), wrap);
+      div("", "margin-left:-4px;width:" + (p[2] + 8) + "px;height:16px;background:#c86bff;box-shadow:0 0 16px 5px rgba(200,107,255,.6)", wrap);
+    });
+  }
+  var terrain = div("terrain", "");
+  div("tile-bg", "height:32px;" + tileBg(spec.groundTop, 32), terrain);
+  div("tile-bg", "height:24px;" + tileBg(spec.groundMid, 32), terrain);
+  div("tile-bg", "height:" + (GROUND_H - 56) + "px;" + tileBg(spec.groundDeep, 32), terrain);
+  if (biome === "plains") {
+    [16, 38, 63, 84].forEach(function (left, i) {
+      var f = div("", "position:absolute;left:" + left + "%;bottom:" + (GROUND_H - 4) + "px");
+      div("", "margin:0 auto;width:10px;height:10px;background:" + ["#e23b2e", "#ffd83d", "#ff8ac2", "#ffffff"][i] + ";box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)", f);
+      div("", "margin:0 auto;width:3px;height:12px;background:#2e7d32", f);
+    });
+    var mush = div("", "position:absolute;left:26%;bottom:" + (GROUND_H - 4) + "px");
+    div("", "width:20px;height:10px;background:#c0392b;box-shadow:inset 3px 2px 0 #fff, inset -6px 1px 0 #fff", mush);
+    div("", "margin:0 auto;width:10px;height:10px;background:#f0e6d2", mush);
+  }
+  updateSky(0);
+}
+function updateSky(nightFrac) {
+  var dark = biome === "nether" || biome === "end";
+  nightEl.style.opacity = String(nightFrac * (dark ? 0.35 : 0.62));
+  var starOpacity = biome === "end" ? 0.9 : nightFrac;
+  starEls.forEach(function (el) { el.style.opacity = String(starOpacity); });
+  if (sunEl) { sunEl.style.transform = "translateY(" + nightFrac * 130 + "px)"; sunEl.style.opacity = String(1 - nightFrac); }
+  if (moonEl) { moonEl.style.transform = "translateY(" + (1 - nightFrac) * 70 + "px)"; moonEl.style.opacity = String(nightFrac); }
+  if (!dark) {
+    sceneryEl.querySelectorAll("[data-cloud]").forEach(function (c) { c.style.opacity = String(1 - nightFrac * 0.5); });
+  }
+}
+
+/* ---------------- HUD ---------------- */
+function heartImgs(count, size) {
+  var html = "";
+  for (var i = 0; i < MAX_HEARTS; i++) {
+    html += '<img class="pixelated" alt="" style="width:' + size + 'px;height:' + size + 'px' +
+      (i < count ? "" : ";filter:grayscale(1) brightness(.35)") + '" src="' + sprites.icons.heart + '">';
+  }
+  return html;
+}
+function renderHotbar() {
+  $("hbHearts").innerHTML = heartImgs(hearts, 20);
+  var hunger = "";
+  for (var i = 0; i < 10; i++) hunger += '<img class="pixelated" alt="" src="' + sprites.icons.drumstick + '" style="filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6))">';
+  $("hbHunger").innerHTML = hunger;
+  var tier = tierForCleared(stats.cleared);
+  var slots = [null, "sword", "torch", "apple", enchant ? "book" : null, null, null, null, null];
+  $("hbSlots").innerHTML = slots.map(function (icon, i) {
+    var shadow = i === 0 ? "box-shadow:inset 0 0 0 2px #fff" :
+      (icon === "book" && enchant ? "box-shadow:inset 0 0 0 2px " + ENCHANTS[enchant.id].color : "");
+    var img = i === 0 ? sprites.pickaxes[tier] : (icon ? sprites.icons[icon] : null);
+    return '<div class="mc-slot-dark hb-slot" style="' + shadow + '">' +
+      (img ? '<img class="pixelated" alt="" src="' + img + '">' : "") + "</div>";
+  }).join("");
+}
+function renderHud() {
+  var spec = BIOMES[biome];
+  var tier = tierForCleared(stats.cleared);
+  var pick = PICKAXES[tier], next = PICKAXES[tier + 1];
+  var seconds = phase === "menu" ? 30 : Math.ceil(timeLeftMs() / 1000);
+  $("hudScore").textContent = stats.score.toLocaleString();
+  $("hudScore").setAttribute("aria-label", "Score " + stats.score);
+  var comboMult = (1 + Math.min(stats.combo, 20) * 0.1).toFixed(1);
+  var comboEl = $("hudCombo");
+  comboEl.textContent = stats.combo > 1 ? "x" + comboMult : "—";
+  comboEl.style.color = stats.combo >= 5 ? "#ffb03a" : "";
+  $("hudSmashed").textContent = stats.cleared + " smashed";
+  var timeEl = $("hudTime");
+  timeEl.textContent = String(seconds);
+  timeEl.setAttribute("aria-label", seconds + " seconds left");
+  timeEl.className = "hud-value" + (seconds <= 5 && phase === "playing" ? " blink-hard" : "");
+  timeEl.style.color = seconds <= 5 && phase === "playing" ? "#ff5545" : "";
+  $("hudBest").textContent = "best " + Math.max(best, stats.score).toLocaleString();
+  $("biomeChip").innerHTML = spec.emoji + " " + spec.label +
+    (spec.scoreMult > 1 ? ' <span style="color:#ffd83d">x' + spec.scoreMult + " pts</span>" : "");
+  $("biomeChip").setAttribute("aria-label", "Biome: " + spec.label);
+  $("pickChip").innerHTML = '<img class="pixelated" alt="" src="' + sprites.pickaxes[tier] + '">' +
+    '<span style="color:' + pick.color + '">' + pick.label.replace(" pickaxe", "") + "</span>" +
+    '<span class="dim">' + (next ? stats.cleared + "/" + next.atCleared : "MAX") + "</span>";
+  $("heartsChip").innerHTML = heartImgs(hearts, 16);
+  $("heartsChip").setAttribute("aria-label", hearts + " of " + MAX_HEARTS + " hearts left");
+  var chip = $("enchantChip");
+  if (enchant) {
+    var left = Number.isFinite(enchant.until) ? Math.max(0, Math.ceil((enchant.until - clock) / 1000)) : null;
+    chip.hidden = false;
+    chip.style.background = ENCHANTS[enchant.id].color;
+    chip.textContent = "✨ " + ENCHANTS[enchant.id].label + (left !== null ? " " + left + "s" : " 🛡️");
+    $("enchantNote").textContent = enchant.id === "fortune" ? "DOUBLE POINTS!" : enchant.id === "efficiency" ? "SLOW-MO!" : "";
+    $("enchantNote").style.color = enchant.id === "fortune" ? "#ffd83d" : "#4de8e0";
+  } else {
+    chip.hidden = true;
+    $("enchantNote").textContent = "";
+  }
+  $("quitBtn").hidden = phase !== "playing";
+  $("hotbar").style.display = phase === "menu" ? "none" : "flex";
+  $("hbSeconds").textContent = String(seconds);
+  $("hbSeconds").className = "hb-seconds" + (seconds <= 5 && phase === "playing" ? " blink-hard" : "");
+  $("hbSeconds").style.color = seconds <= 5 && phase === "playing" ? "#ff5545" : "";
+  $("xpfill").style.width = (phase === "menu" ? 100 : Math.max(0, Math.min(1, timeLeftMs() / GAME_MS)) * 100) + "%";
+  $("xpbar").style.boxShadow = clock - xpPulseAt < 260 ? "0 0 10px 3px rgba(123,227,130,.85)" : "";
+  renderHotbar();
+  slowmoEl.style.display = enchant && enchant.id === "efficiency" && phase === "playing" ? "block" : "none";
+}
+function renderCharacter() {
+  characterEl.style.display = phase === "menu" ? "none" : "flex";
+  var current = phase === "over" && finalStats && finalStats.reason === "hearts" ? "dead" :
+    clock < mood.until ? mood.mood :
+    stats.combo >= 8 && phase === "playing" ? "happy" : "idle";
+  var src = sprites.characters[character][current];
+  if (characterImg.getAttribute("src") !== src) characterImg.src = src;
+  characterImg.className = "pixelated " + (current === "hurt" || current === "dead" ? "char-hurt" :
+    current === "celebrate" ? "char-celebrate" : "char-bob");
+  if (clock < mood.until && mood.speech) {
+    speechEl.style.display = "block";
+    speechEl.textContent = mood.speech;
+  } else speechEl.style.display = "none";
+}
+function react(m, speech, ms) {
+  mood = { mood: m, speech: speech, until: clock + (ms || 1400) };
+  renderCharacter();
+}
+function showBanner(text, color) {
+  banner = { text: text, color: color || "#fff", at: clock };
+  bannerText.textContent = text;
+  bannerText.style.color = banner.color;
+  bannerEl.style.display = "block";
+  bannerEl.style.opacity = "1";
+  bannerEl.classList.remove("banner-pop");
+  void bannerEl.offsetWidth;
+  bannerEl.classList.add("banner-pop");
+}
+function renderBanner() {
+  if (!banner || phase !== "playing" || clock - banner.at >= 1900) { bannerEl.style.display = "none"; return; }
+  bannerEl.style.display = "block";
+  bannerEl.style.opacity = String(1 - Math.max(0, clock - banner.at - 1400) / 500);
+}
+
+/* ---------------- targets ---------------- */
+var CRACK_SVG = '<svg class="crack-svg" viewBox="0 0 100 100" aria-hidden="true"><g stroke="rgba(10,6,2,.85)" fill="none">' +
+  '<polyline points="50,8 44,34 58,52 46,78 54,96"/><polyline points="12,30 38,44 30,66 8,84"/><polyline points="88,24 64,42 76,64 92,82"/></g></svg>';
+var CRACK_SVG2 = '<svg class="crack-svg" viewBox="0 0 100 100" aria-hidden="true"><g stroke="rgba(10,6,2,.85)" stroke-width="1.6" fill="none">' +
+  '<polyline points="50,8 44,34 58,52 46,78 54,96"/><polyline points="12,30 38,44 30,66 8,84"/><polyline points="88,24 64,42 76,64 92,82"/>' +
+  '<polyline points="20,8 34,30 22,52 36,74"/><polyline points="80,6 68,32 84,54 70,90"/><polyline points="6,52 30,56 52,48 78,58 96,50"/></g></svg>';
+
+function makeTargetEl(t) {
+  var spec = KINDS[t.kind];
+  var wrap = document.createElement("div");
+  wrap.className = "target-wrap";
+  wrap.style.width = t.size + "px";
+  wrap.style.height = t.size + "px";
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.tabIndex = -1;
+  btn.className = "target-btn target-pop";
+  btn.setAttribute("aria-label", spec.hazard ? spec.label + " — do not click!" :
+    t.kind === "book" ? "Enchanted book — smash it for a random enchantment" :
+    spec.label + " target, " + spec.points + " points");
+  var img = document.createElement("img");
+  img.className = "sprite pixelated";
+  img.alt = "";
+  img.draggable = false;
+  img.src = sprites.targets[t.kind];
+  btn.appendChild(img);
+  t.imgEl = img;
+  if (t.kind === "diamond" || t.kind === "emerald" || t.kind === "apple" || t.kind === "book") {
+    var sp = document.createElement("span");
+    sp.className = "sparkle-mark";
+    sp.setAttribute("aria-hidden", "true");
+    sp.textContent = "✦";
+    sp.style.fontSize = Math.max(13, t.size * 0.3) + "px";
+    btn.appendChild(sp);
+  }
+  t.crackEl = document.createElement("span");
+  btn.appendChild(t.crackEl);
+  t.pipsEl = document.createElement("span");
+  t.pipsEl.className = "pips";
+  t.pipsEl.setAttribute("aria-hidden", "true");
+  btn.appendChild(t.pipsEl);
+  if (t.veinId !== null) {
+    var vb = document.createElement("span");
+    vb.className = "vein-border";
+    vb.setAttribute("aria-hidden", "true");
+    btn.appendChild(vb);
+  }
+  if (t.kind === "creeper") {
+    t.barEl = document.createElement("span");
+    t.barEl.className = "creeper-bar";
+    t.barEl.setAttribute("aria-hidden", "true");
+    t.barEl.style.display = "none";
+    t.barFill = document.createElement("i");
+    t.barEl.appendChild(t.barFill);
+    btn.appendChild(t.barEl);
+  }
+  var ring = document.createElement("span");
+  ring.className = "ring";
+  ring.setAttribute("aria-hidden", "true");
+  ring.style.left = t.wx * 100 + "%";
+  ring.style.top = t.wy * 100 + "%";
+  var ringColor = spec.hazard ? "#ff3b30" : "#ffd83d";
+  ring.style.border = "3px solid " + ringColor;
+  var dot = document.createElement("span");
+  dot.className = "dot";
+  dot.style.background = ringColor;
+  ring.appendChild(dot);
+  btn.appendChild(ring);
+  t.ringEl = ring;
+  btn.addEventListener("pointerdown", function (e) {
+    e.stopPropagation();
+    onTargetPointer(t, e);
+  });
+  btn.addEventListener("click", function (e) {
+    if (e.detail === 0 && phase === "playing" && dyingAt === 0) {
+      stats.clicks += 1;
+      if (spec.hazard) triggerHazard(t);
+      else { stats.hits += 1; weakHit(t); }
+    }
+  });
+  wrap.appendChild(btn);
+  t.el = wrap;
+  t.btnEl = btn;
+  targetsEl.appendChild(wrap);
+  updateTargetEl(t);
+}
+function ringSize(t) {
+  var tier = tierForCleared(stats.cleared);
+  return t.size * (0.52 + tier * 0.045);
+}
+function updateTargetEl(t) {
+  var now = clock;
+  var lifeLeft = t.expiresAt - now;
+  t.el.style.transform = "translate(" + t.x + "px," + t.y + "px) translate(-50%,-50%)";
+  t.el.style.zIndex = String(10 + Math.round(t.y));
+  t.el.style.opacity = lifeLeft < 420 && t.kind !== "creeper" ? String(Math.max(0.25, lifeLeft / 420)) : "1";
+  var rs = ringSize(t);
+  t.ringEl.style.width = rs + "px";
+  t.ringEl.style.height = rs + "px";
+  var stage = t.kind === "creeper" ? (lifeLeft < 550 ? 3 : lifeLeft < 1200 ? 2 : lifeLeft < 2100 ? 1 : 0) : 0;
+  var flashEvery = stage === 3 ? 70 : stage === 2 ? 130 : 240;
+  var creeperFlash = stage > 0 && Math.floor(now / flashEvery) % 2 === 0;
+  var swell = t.kind === "creeper" && lifeLeft < 2100 ? 1 + (1 - lifeLeft / 2100) * 0.16 : 1;
+  t.imgEl.style.filter = creeperFlash ? "brightness(2.4) saturate(.15)" :
+    t.kind === "book" ? "drop-shadow(0 0 10px rgba(200,107,255,.95))" :
+    t.veinId !== null ? "drop-shadow(0 0 8px rgba(77,232,224,.8))" :
+    "drop-shadow(4px 5px 0 rgba(10,6,2,.30))";
+  t.imgEl.style.transform = "rotate(" + Math.sin(now / 300 + t.phase) * 2.5 + "deg) scale(" + swell + ")";
+  if (t.barEl) {
+    t.barEl.style.display = stage > 0 ? "block" : "none";
+    if (stage > 0) {
+      t.barFill.style.width = Math.max(0, Math.min(100, lifeLeft / 2100 * 100)) + "%";
+      t.barFill.style.background = stage === 3 ? "#ff3b30" : stage === 2 ? "#ffb03a" : "#7be382";
+    }
+  }
+  var needed = hitsNeeded(t.kind, tierForCleared(stats.cleared));
+  var hitsLeft = needed - t.hitsTaken;
+  if (needed > 1) {
+    var pips = "";
+    for (var i = 0; i < needed; i++) pips += '<span style="background:' + (i < hitsLeft ? "#ffb03a" : "rgba(0,0,0,.45)") + '"></span>';
+    if (t.pipsEl.innerHTML !== pips) t.pipsEl.innerHTML = pips;
+  } else if (t.pipsEl.innerHTML) t.pipsEl.innerHTML = "";
+  var crack = t.hitsTaken > 1 ? CRACK_SVG2 : t.hitsTaken > 0 ? CRACK_SVG : "";
+  if (t.crackEl.innerHTML !== crack) t.crackEl.innerHTML = crack;
+  var shaking = now < t.shakeUntil;
+  var want = "target-btn " + (shaking ? "target-shake" : "target-pop");
+  if (t.btnEl.className !== want) t.btnEl.className = want;
+}
+function removeTarget(t) {
+  targets = targets.filter(function (o) { return o.id !== t.id; });
+  if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el);
+}
+function clearAllTargets() {
+  targets.forEach(function (t) { if (t.el && t.el.parentNode) t.el.parentNode.removeChild(t.el); });
+  targets = [];
+}
+
+function spawn(now, ramp, opts) {
+  opts = opts || {};
+  var size2 = arenaSize(), w = size2.w, h = size2.h;
+  var hazardCount = targets.filter(function (t) { return KINDS[t.kind].hazard; }).length;
+  var kind = opts.kind || pickKind(ramp, hazardCount, biome, !!opts.night);
+  var spec = KINDS[kind];
+  var size = opts.size || rand(spec.size[0], spec.size[1]);
+  var margin = size / 2 + 6;
+  var angle = Math.random() * Math.PI * 2;
+  var speed = rand(spec.speed[0], spec.speed[1]) * (1 + ramp * 0.35) * (opts.speedScale || 1);
+  var clampX = function (v) { return Math.min(Math.max(v, margin), Math.max(margin, w - margin)); };
+  var clampY = function (v) { return Math.min(Math.max(v, margin + 4), Math.max(margin + 4, h - GROUND_H - margin)); };
+  var t = {
+    id: nextId++, kind: kind,
+    x: clampX(opts.x !== undefined ? opts.x : rand(margin, Math.max(margin + 1, w - margin))),
+    y: clampY(opts.y !== undefined ? opts.y : rand(margin + 8, Math.max(margin + 9, h - GROUND_H - margin))),
+    size: size,
+    vx: Math.cos(angle) * speed,
+    vy: Math.sin(angle) * speed * 0.75,
+    wx: rand(0.38, 0.62), wy: rand(0.4, 0.62),
+    bornAt: now,
+    expiresAt: now + (opts.life || rand(spec.life[0], spec.life[1])),
+    shakeUntil: 0, teleportAt: now + rand(900, 1500),
+    hissed: false, countedTrap: false,
+    phase: Math.random() * Math.PI * 2,
+    hitsTaken: 0, veinId: opts.veinId !== undefined ? opts.veinId : null, hissStage: 0
+  };
+  targets.push(t);
+  makeTargetEl(t);
+  return t;
+}
+function spawnVein(now, ramp) {
+  var size2 = arenaSize(), w = size2.w, h = size2.h;
+  var veinId = nextId++;
+  var count = 3 + Math.floor(Math.random() * 3);
+  var cx = rand(w * 0.28, w * 0.72);
+  var cy = rand(h * 0.3, Math.max(h * 0.32, h - GROUND_H - 130));
+  var rich = Math.random() < 0.55;
+  veins.set(veinId, { total: count, cleared: 0, broken: false });
+  for (var i = 0; i < count; i++) {
+    var a = (i / count) * Math.PI * 2 + rand(-0.3, 0.3);
+    var d = i === 0 ? 0 : rand(52, 78);
+    spawn(now, ramp, {
+      kind: rich ? (i % 2 === 0 ? "diamond" : "gold") : (i % 2 === 0 ? "gold" : "emerald"),
+      x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.8,
+      size: rand(52, 66), life: 6500, veinId: veinId, speedScale: 0.35
+    });
+  }
+  showBanner("⛏️ ORE VEIN! Clear it all!", "#4de8e0");
+  sfx.vein();
+  react("happy", "A vein!", 1200);
+}
+function breakVein(t) {
+  if (t.veinId === null) return;
+  var vein = veins.get(t.veinId);
+  if (vein && !vein.broken && vein.cleared < vein.total) {
+    vein.broken = true;
+    floater(t.x, t.y - 40, "VEIN BROKEN!", "#9fb4bc", true);
+  }
+}
+
+/* ---------------- fx ---------------- */
+function burst(x, y, kind, count, power) {
+  count = count || 16; power = power || 260;
+  var colors = PARTICLE_COLORS[kind];
+  for (var i = 0; i < count; i++) {
+    var a = Math.random() * Math.PI * 2;
+    var v = rand(power * 0.3, power);
+    var el = document.createElement("div");
+    el.className = "particle";
+    var size = rand(5, 12);
+    el.style.width = size + "px"; el.style.height = size + "px";
+    el.style.background = colors[Math.floor(Math.random() * colors.length)] || "#fff";
+    fxEl.appendChild(el);
+    particles.push({
+      id: nextId++, x: x, y: y,
+      vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120,
+      size: size, bornAt: clock, life: rand(420, 800),
+      rot: Math.random() * 360, vr: rand(-540, 540), el: el
+    });
+  }
+}
+function floater(x, y, text, color, big) {
+  var el = document.createElement("div");
+  el.className = "floater" + (big ? " big" : "");
+  el.textContent = text;
+  el.style.color = color || "#fff";
+  fxEl.appendChild(el);
+  floaters.push({ id: nextId++, x: x, y: y, bornAt: clock, el: el });
+}
+function spawnOrbs(x, y, count) {
+  for (var i = 0; i < count; i++) {
+    var el = document.createElement("div");
+    el.className = "orb";
+    fxEl.appendChild(el);
+    orbs.push({
+      id: nextId++, sx: x + rand(-16, 16), sy: y + rand(-16, 16),
+      x: x, y: y, bornAt: clock, delay: i * 70, sway: rand(-46, 46), el: el
+    });
+  }
+}
+function updateFx(now, dt) {
+  var w = arenaSize().w;
+  particles = particles.filter(function (p) {
+    if (now - p.bornAt >= p.life) { p.el.remove(); return false; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 900 * dt; p.rot += p.vr * dt;
+    p.el.style.transform = "translate(" + p.x + "px," + p.y + "px) translate(-50%,-50%) rotate(" + p.rot + "deg)";
+    p.el.style.opacity = String(1 - (now - p.bornAt) / p.life);
+    return true;
+  });
+  floaters = floaters.filter(function (f) {
+    var age = now - f.bornAt;
+    if (age >= 950) { f.el.remove(); return false; }
+    var fx = Math.min(Math.max(f.x, 70), Math.max(70, w - 70));
+    f.el.style.transform = "translate(" + fx + "px," + (f.y - age * 0.055) + "px) translate(-50%,-50%)";
+    f.el.style.opacity = String(1 - age / 950);
+    return true;
+  });
+  var size2 = arenaSize();
+  var tx = size2.w / 2, ty = size2.h - 58;
+  orbs = orbs.filter(function (o) {
+    var t01 = (now - o.bornAt - o.delay) / 620;
+    if (t01 >= 1) { xpPulseAt = now; o.el.remove(); return false; }
+    if (t01 > 0) {
+      var e = t01 * t01;
+      o.x = o.sx + (tx - o.sx) * e + Math.sin(t01 * Math.PI) * o.sway;
+      o.y = o.sy + (ty - o.sy) * e - Math.sin(t01 * Math.PI) * 34;
+    }
+    o.el.style.transform = "translate(" + o.x + "px," + o.y + "px) translate(-50%,-50%)";
+    return true;
+  });
+  var flashAge = now - flashState.at;
+  if (flashAge < 200 && phase === "playing") {
+    flashEl.style.background = flashState.color;
+    flashEl.style.opacity = String(0.32 * (1 - flashAge / 200));
+  } else flashEl.style.opacity = "0";
+  if (now - shakeAt < 340) {
+    arenaEl.style.transform = "translate(" + rand(-7, 7) + "px," + rand(-6, 6) + "px)";
+  } else arenaEl.style.transform = "";
+}
+function clearFx() {
+  particles.forEach(function (p) { p.el.remove(); });
+  floaters.forEach(function (f) { f.el.remove(); });
+  orbs.forEach(function (o) { o.el.remove(); });
+  particles = []; floaters = []; orbs = [];
+}
+
+/* ---------------- scoring & hazards ---------------- */
+function potentialPoints(t) {
+  var sizeFactor = Math.min(1.7, Math.max(0.75, 92 / t.size));
+  return Math.max(5, Math.round(KINDS[t.kind].points * sizeFactor * BIOMES[biome].scoreMult / 5) * 5);
+}
+function award(t) {
+  var comboFactor = 1 + Math.min(stats.combo, 20) * 0.1;
+  var fortune = enchant && enchant.id === "fortune" ? 2 : 1;
+  var pts = Math.round(potentialPoints(t) * comboFactor * fortune / 5) * 5;
+  stats.score += pts;
+  stats.cleared += 1;
+  floater(t.x, t.y - t.size / 2, "+" + pts,
+    t.kind === "diamond" ? "#4de8e0" : (t.kind === "gold" || t.kind === "apple") ? "#ffd83d" :
+    t.kind === "emerald" ? "#17c964" : "#ffffff");
+  return pts;
+}
+function loseHeart(speech) {
+  if (dyingAt > 0) return;
+  hearts = Math.max(0, hearts - 1);
+  sfx.oof();
+  if (hearts <= 0) {
+    dyingAt = clock + 850;
+    react("dead", "Oof…", 2000);
+    showBanner("YOU DIED!", "#ff5545");
+  } else react("hurt", speech, 1500);
+  renderHud();
+}
+/* TNT: everything nearby is blown up and its points are LOST — no award,
+   combo wiped. Nearby TNT chain-reacts. Bedrock survives (unbreakable). */
+function explodeTnt(origin) {
+  sfx.boom();
+  shakeAt = clock;
+  flashState = { at: clock, color: "#ffb03a" };
+  var radius = 178;
+  var exploded = new Set([origin.id]);
+  var victims = new Set();
+  var queue = [origin];
+  while (queue.length > 0) {
+    var boom = queue.pop();
+    burst(boom.x, boom.y, "tnt", 38, 460);
+    targets.forEach(function (o) {
+      if (exploded.has(o.id) || victims.has(o.id) || o.kind === "bedrock") return;
+      if (Math.hypot(o.x - boom.x, o.y - boom.y) < radius + o.size / 2) {
+        if (o.kind === "tnt") { exploded.add(o.id); queue.push(o); }
+        else victims.add(o.id);
+      }
+    });
+  }
+  var lost = 0;
+  targets.slice().forEach(function (o) {
+    if (victims.has(o.id)) {
+      burst(o.x, o.y, o.kind, 14, 320);
+      breakVein(o);
+      if (!KINDS[o.kind].hazard) lost += potentialPoints(o);
+    }
+  });
+  targets.slice().forEach(function (o) {
+    if (victims.has(o.id) || exploded.has(o.id)) removeTarget(o);
+  });
+  stats.combo = 0;
+  floater(origin.x, origin.y - 54, lost > 0 ? "BOOM! −" + lost + " PTS LOST" : "BOOM!", "#ff5545", true);
+  if (exploded.size > 1) floater(origin.x, origin.y - 86, "CHAIN x" + exploded.size + "!", "#ffb03a", true);
+  if (navigator.vibrate) navigator.vibrate([60, 40, 80]);
+}
+function triggerHazard(t) {
+  // Silk Touch: the next trap simply doesn't count.
+  if (enchant && enchant.id === "silk") {
+    enchant = null;
+    sfx.enchant();
+    burst(t.x, t.y, "book", 20, 300);
+    floater(t.x, t.y - t.size / 2, "SILK TOUCH SAVED YOU!", "#c86bff", true);
+    react("celebrate", "Phew!", 1300);
+    if (t.kind === "bedrock") t.shakeUntil = clock + 280;
+    else removeTarget(t);
+    renderHud();
+    return;
+  }
+  if (!t.countedTrap) { t.countedTrap = true; stats.traps += 1; }
+  stats.combo = 0;
+  function penalize(label) {
+    var pts = KINDS[t.kind].points;
+    stats.score = Math.max(0, stats.score - pts);
+    floater(t.x, t.y - t.size / 2, "−" + pts + " " + label, "#ff5545", true);
+  }
+  switch (t.kind) {
+    case "tnt":
+      removeTarget(t);
+      explodeTnt(t);
+      loseHeart("Oof! TNT!");
+      break;
+    case "bedrock":
+      t.shakeUntil = clock + 280;
+      sfx.clang();
+      floater(t.x, t.y - t.size / 2, "UNBREAKABLE!", "#c9c9c9", true);
+      react("hurt", "Can't break it!", 1100);
+      burst(t.x, t.y, "bedrock", 8, 180);
+      if (navigator.vibrate) navigator.vibrate(30);
+      break;
+    case "villager":
+      removeTarget(t);
+      burst(t.x, t.y, "villager", 18, 280);
+      sfx.hurt();
+      flashState = { at: clock, color: "#e23b2e" };
+      penalize("VILLAGER!");
+      loseHeart("Sorry!");
+      if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      break;
+    case "lava":
+      removeTarget(t);
+      burst(t.x, t.y, "lava", 26, 340);
+      sfx.burn();
+      flashState = { at: clock, color: "#f48c06" };
+      penalize("BURNED!");
+      loseHeart("Hot hot hot!");
+      if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      break;
+    case "cactus":
+      removeTarget(t);
+      burst(t.x, t.y, "cactus", 18, 280);
+      sfx.prick();
+      flashState = { at: clock, color: "#2e7d32" };
+      penalize("OUCH!");
+      loseHeart("Spiky!");
+      if (navigator.vibrate) navigator.vibrate(35);
+      break;
+    case "potato":
+      removeTarget(t);
+      burst(t.x, t.y, "potato", 18, 280);
+      sfx.sick();
+      flashState = { at: clock, color: "#6a9a2e" };
+      endAt = Math.max(clock + 400, endAt - 2000);
+      floater(t.x, t.y - t.size / 2, "POISON! −2 SECONDS", "#a8e063", true);
+      loseHeart("Yuck!");
+      if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      break;
+    case "fakeDiamond":
+      removeTarget(t);
+      burst(t.x, t.y, "fakeDiamond", 14, 240);
+      sfx.fake();
+      floater(t.x, t.y - t.size / 2, "FAKE DIAMOND!", "#9fb4bc", true);
+      react("hurt", "Fake!", 1100);
+      if (navigator.vibrate) navigator.vibrate(30);
+      break;
+  }
+  renderHud();
+}
+function clearTarget(t) {
+  var tierBefore = tierForCleared(stats.cleared);
+  removeTarget(t);
+  stats.combo += 1;
+  stats.bestCombo = Math.max(stats.bestCombo, stats.combo);
+  burst(t.x, t.y, t.kind, 22);
+  award(t);
+  spawnOrbs(t.x, t.y, (t.kind === "diamond" || t.kind === "emerald" || t.kind === "book") ? 6 : 4);
+  if (t.kind === "creeper" && t.expiresAt - clock < 1000) {
+    var bonus = Math.round(50 * BIOMES[biome].scoreMult);
+    stats.score += bonus;
+    floater(t.x, t.y - t.size / 2 - 28, "CLUTCH! +" + bonus, "#7be382", true);
+    react("celebrate", "Phew, close!", 1300);
+  }
+  if (t.veinId !== null) {
+    var vein = veins.get(t.veinId);
+    if (vein && !vein.broken) {
+      vein.cleared += 1;
+      if (vein.cleared >= vein.total) {
+        stats.veinsCleared += 1;
+        var fortune = enchant && enchant.id === "fortune" ? 2 : 1;
+        var vbonus = Math.round(300 * BIOMES[biome].scoreMult * fortune);
+        stats.score += vbonus;
+        floater(t.x, t.y - 64, "VEIN CLEARED! +" + vbonus, "#4de8e0", true);
+        showBanner("⛏️ VEIN CLEARED! +" + vbonus, "#4de8e0");
+        sfx.vein();
+        react("celebrate", "Whole vein!", 1600);
+      } else {
+        floater(t.x, t.y - t.size / 2 - 28, "VEIN " + vein.cleared + "/" + vein.total, "#4de8e0");
+      }
+    }
+  }
+  if (t.kind === "book") {
+    var ids = ["fortune", "efficiency", "silk"];
+    var id = ids[Math.floor(Math.random() * ids.length)];
+    stats.enchantsUsed += 1;
+    enchant = { id: id, until: id === "silk" ? Number.POSITIVE_INFINITY : clock + 5000 };
+    showBanner("✨ " + ENCHANTS[id].label + "! " + ENCHANTS[id].blurb, ENCHANTS[id].color);
+    sfx.enchant();
+    react("celebrate", ENCHANTS[id].label + "!", 1600);
+  } else if (t.kind === "apple") {
+    endAt += 2000;
+    floater(t.x, t.y - t.size / 2 - 26, "+2 SECONDS!", "#7be382", true);
+    if (hearts < MAX_HEARTS) {
+      hearts += 1;
+      floater(t.x, t.y - t.size / 2 - 54, "+1 HEART!", "#ff8a9a", true);
+      sfx.heart();
+      react("happy", "Yum!", 1200);
+    }
+    sfx.chime();
+  } else if (["diamond", "gold", "emerald", "enderman", "glowstone", "shulker"].indexOf(t.kind) >= 0) {
+    sfx.chime();
+    sfx.pop(stats.combo);
+  } else {
+    sfx.pop(stats.combo);
+  }
+  var tierAfter = tierForCleared(stats.cleared);
+  if (tierAfter > tierBefore) {
+    var tier = PICKAXES[tierAfter];
+    showBanner("⛏️ " + tier.label.toUpperCase() + "! Wider ring, faster cracking", tier.color);
+    sfx.upgrade();
+    react("celebrate", tier.label + "!", 1700);
+  } else if (stats.combo > 0 && stats.combo % 10 === 0) {
+    react("happy", stats.combo + " combo!", 1200);
+  }
+  if (navigator.vibrate) navigator.vibrate(12);
+  renderHud();
+}
+function crackTarget(t) {
+  var tier = tierForCleared(stats.cleared);
+  t.hitsTaken += 1;
+  t.shakeUntil = clock + 160;
+  burst(t.x, t.y, t.kind, 8, 200);
+  sfx.crack(tier);
+  var left = hitsNeeded(t.kind, tier) - t.hitsTaken;
+  floater(t.x, t.y - t.size / 2, left > 0 ? "CRACK! " + left + " more" : "CRACK!", "#ffb03a");
+  if (navigator.vibrate) navigator.vibrate(10);
+  updateTargetEl(t);
+}
+function weakHit(t) {
+  var tier = tierForCleared(stats.cleared);
+  if (t.hitsTaken + 1 >= hitsNeeded(t.kind, tier)) clearTarget(t);
+  else crackTarget(t);
+}
+function registerMiss(x, y, bodyHit) {
+  stats.combo = 0;
+  if (bodyHit) {
+    bodyHit.shakeUntil = clock + 240;
+    floater(x, y - 18, "HIT THE GOLD RING!", "#ffb03a");
+    sfx.thud();
+    updateTargetEl(bodyHit);
+  } else {
+    floater(x, y - 14, "MISS", "#ffffff");
+    sfx.miss();
+  }
+  if (navigator.vibrate) navigator.vibrate(25);
+  renderHud();
+}
+function onTargetPointer(t, e) {
+  if (phase !== "playing" || dyingAt > 0) return;
+  stats.clicks += 1;
+  if (KINDS[t.kind].hazard) { triggerHazard(t); return; }
+  var rect = t.btnEl.getBoundingClientRect();
+  var lx = e.clientX - rect.left, ly = e.clientY - rect.top;
+  var weakX = t.wx * rect.width, weakY = t.wy * rect.height;
+  var ringRadius = 0.31 + tierForCleared(stats.cleared) * 0.022;
+  if (Math.hypot(lx - weakX, ly - weakY) <= rect.width * ringRadius) {
+    stats.hits += 1;
+    weakHit(t);
+  } else registerMiss(t.x, t.y, t);
+}
+arenaEl.addEventListener("pointerdown", function (e) {
+  if (phase !== "playing" || dyingAt > 0) return;
+  if (e.target !== arenaEl && e.target !== sceneryEl && !sceneryEl.contains(e.target)) return;
+  var rect = arenaEl.getBoundingClientRect();
+  stats.clicks += 1;
+  registerMiss(e.clientX - rect.left, e.clientY - rect.top, null);
+});
+$("hotbar").addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+
+/* ---------------- game flow ---------------- */
+function setPhase(p) {
+  phase = p;
+  $("hud").hidden = p === "menu";
+  $("menuOverlay").hidden = p !== "menu";
+  $("resultsOverlay").hidden = p !== "over";
+  if (p !== "menu") { $("settingsOverlay").hidden = true; $("howOverlay").hidden = true; $("boardOverlay").hidden = true; }
+  renderHud();
+  renderCharacter();
+  renderMenu();
+}
+/* Keep the screen awake while playing (best-effort, silent if unsupported). */
+var wakeLock = null;
+function acquireWakeLock() {
+  if (!("wakeLock" in navigator) || wakeLock || document.hidden) return;
+  navigator.wakeLock.request("screen").then(function (lock) {
+    wakeLock = lock;
+    lock.addEventListener("release", function () { if (wakeLock === lock) wakeLock = null; });
+    if (phase !== "playing") releaseWakeLock();
+  }).catch(function () {});
+}
+function releaseWakeLock() {
+  if (!wakeLock) return;
+  var lock = wakeLock; wakeLock = null;
+  try { lock.release().catch(function () {}); } catch (e) {}
+}
+function startGame() {
+  acquireWakeLock();
+  sfx.ensure();
+  sfx.start();
+  biome = BIOME_LIST[Math.floor(Math.random() * BIOME_LIST.length)] || "plains";
+  buildScenery();
+  stats = freshStats();
+  clearAllTargets();
+  clearFx();
+  veins.clear();
+  hearts = MAX_HEARTS;
+  enchant = null;
+  hordeDone = false;
+  nightAnnounced = false;
+  dyingAt = 0;
+  lastBeep = 99;
+  finalStats = null;
+  savedEntry = null;
+  clock = performance.now();
+  startAt = clock;
+  endAt = clock + GAME_MS;
+  lastSpawn = clock;
+  lastNoteAt = clock;
+  nextVeinAt = clock + 6500;
+  nextBookAt = clock + rand(4500, 7500);
+  noteIdx = 0;
+  setPhase("playing");
+  var spec = BIOMES[biome];
+  showBanner(spec.emoji + " " + spec.label + "!" + (spec.scoreMult > 1 ? " Points x" + spec.scoreMult : ""), "#ffffff");
+  react("happy", "Let's bash!", 1500);
+  for (var i = 0; i < 7; i++) spawn(clock, 0);
+  lastTick = clock;
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(tick);
+}
+function endGame(reason) {
+  releaseWakeLock();
+  targets.slice().forEach(function (t) { burst(t.x, t.y, t.kind, 10, 220); });
+  clearAllTargets();
+  var accuracy = stats.clicks > 0 ? Math.round(stats.hits / stats.clicks * 100) : 100;
+  var isNewBest = stats.score > best && stats.score > 0;
+  finalStats = {
+    score: stats.score, cleared: stats.cleared, accuracy: accuracy,
+    bestCombo: stats.bestCombo, traps: stats.traps, reason: reason,
+    biome: biome, pickaxeTier: tierForCleared(stats.cleared),
+    veinsCleared: stats.veinsCleared, enchantsUsed: stats.enchantsUsed,
+    isNewBest: isNewBest
+  };
+  if (stats.score > best) { best = stats.score; lsSet("mbb-best", best); }
+  if (reason === "hearts") {
+    sfx.sick();
+    mood = { mood: "dead", speech: "", until: Number.POSITIVE_INFINITY };
+  } else {
+    sfx.fanfare();
+    mood = { mood: "celebrate", speech: "Great bashing!", until: Number.POSITIVE_INFINITY };
+  }
+  if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
+  bannerEl.style.display = "none";
+  renderResults();
+  setPhase("over");
+  refreshBoard();
+  lastTick = clock;
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(overTick);
+}
+function quitToMenu() {
+  releaseWakeLock();
+  clearAllTargets();
+  clearFx();
+  hearts = MAX_HEARTS;
+  enchant = null;
+  dyingAt = 0;
+  stats = freshStats();
+  mood = { mood: "idle", speech: "", until: 0 };
+  bannerEl.style.display = "none";
+  updateSky(0);
+  cancelAnimationFrame(rafId);
+  setPhase("menu");
+}
+function tick(now) {
+  if (phase !== "playing") return;
+  clock = now;
+  var dt = Math.min(50, Math.max(0, now - lastTick)) / 1000;
+  lastTick = now;
+  var remaining = endAt - now;
+  var whole = Math.ceil(remaining / 1000);
+  if (whole <= 3 && whole >= 1 && whole !== lastBeep) { lastBeep = whole; sfx.beep(false); }
+  if (dyingAt > 0 && now >= dyingAt) { dyingAt = 0; endGame("hearts"); return; }
+  if (remaining <= 0 && dyingAt === 0) { sfx.beep(true); endGame("time"); return; }
+  if (enchant && now >= enchant.until) { enchant = null; }
+  var biomeSpec = BIOMES[biome];
+  if (now - lastNoteAt > biomeSpec.noteEvery) {
+    lastNoteAt = now;
+    var scale = biomeSpec.scale;
+    sfx.note(scale[noteIdx % scale.length] || 523);
+    noteIdx += 1 + Math.floor(Math.random() * 2);
+  }
+  var elapsed = (now - startAt) / 1000;
+  var ramp = Math.min(1, elapsed / 30);
+  var night = remaining <= 10000;
+  var slowed = enchant && enchant.id === "efficiency";
+  if (night && !nightAnnounced) {
+    nightAnnounced = true;
+    showBanner("🌙 Night falls… the mobs are coming!", "#b8c8ff");
+    react("scared", "It's getting dark!", 1500);
+    sfx.groan();
+  }
+  var size2 = arenaSize(), w = size2.w, h = size2.h;
+  if (remaining <= 5000 && !hordeDone && dyingAt === 0) {
+    hordeDone = true;
+    showBanner("🧟 ZOMBIE HORDE!", "#7be382");
+    react("scared", "Horde!!", 1600);
+    sfx.groan();
+    for (var i = 0; i < 6; i++) {
+      spawn(now, ramp, {
+        kind: "zombie", x: (w / 7) * (i + 1) + rand(-18, 18),
+        y: rand(70, Math.max(90, h * 0.4)), size: rand(56, 78),
+        life: 5200, speedScale: 1.35
+      });
+    }
+  }
+  if (now >= nextVeinAt && remaining > 6000 && dyingAt === 0) {
+    nextVeinAt = now + rand(9000, 13000);
+    spawnVein(now, ramp);
+  }
+  if (now >= nextBookAt && remaining > 5000 && dyingAt === 0 &&
+      !targets.some(function (t) { return t.kind === "book"; })) {
+    nextBookAt = now + rand(10000, 15000);
+    spawn(now, ramp, { kind: "book" });
+    floater(w / 2, 54, "✨ ENCHANTED BOOK!", "#c86bff", true);
+  }
+  var maxConcurrent = Math.round(9 + ramp * 7) + (night ? 3 : 0);
+  var spawnEvery = (600 - ramp * 300) * (slowed ? 1.5 : 1) * (night ? 0.75 : 1);
+  if (dyingAt === 0 && targets.length < maxConcurrent && now - lastSpawn > spawnEvery) {
+    lastSpawn = now;
+    spawn(now, ramp, { night: night });
+  }
+  var moveDt = dt * (slowed ? 0.42 : 1);
+  targets.slice().forEach(function (t) {
+    if (now >= t.expiresAt) {
+      if (t.kind === "creeper") {
+        sfx.boom();
+        shakeAt = now;
+        flashState = { at: now, color: "#7be382" };
+        burst(t.x, t.y, "creeper", 32, 420);
+        var lost = 0;
+        targets.slice().forEach(function (o) {
+          if (o.id !== t.id && o.kind !== "bedrock" && Math.hypot(o.x - t.x, o.y - t.y) < 125) {
+            burst(o.x, o.y, o.kind, 10, 260);
+            breakVein(o);
+            if (!KINDS[o.kind].hazard) lost += potentialPoints(o);
+            removeTarget(o);
+          }
+        });
+        floater(t.x, t.y - 44, lost > 0 ? "BOOM! −" + lost + " PTS LOST" : "BOOM!", "#7be382", true);
+        stats.combo = 0;
+        react("hurt", "Creeper blew up!", 1300);
+      } else {
+        burst(t.x, t.y, t.kind, 5, 120);
+        breakVein(t);
+      }
+      removeTarget(t);
+      return;
+    }
+    if (t.kind === "creeper") {
+      var left = t.expiresAt - now;
+      var stage = left < 550 ? 3 : left < 1200 ? 2 : left < 2100 ? 1 : 0;
+      if (stage > t.hissStage) {
+        t.hissStage = stage;
+        t.hissed = true;
+        if (stage === 1) sfx.hissShort();
+        else if (stage === 2) sfx.hiss();
+        else { sfx.hiss(); react("scared", "Creeper!!", 900); }
+      }
+    }
+    if (t.kind === "enderman" && now >= t.teleportAt) {
+      t.teleportAt = now + rand(900, 1500);
+      burst(t.x, t.y, "enderman", 12, 180);
+      var margin = t.size / 2 + 6;
+      t.x = rand(margin, Math.max(margin + 1, w - margin));
+      t.y = rand(margin + 8, Math.max(margin + 9, h - GROUND_H - margin));
+      burst(t.x, t.y, "enderman", 12, 180);
+      sfx.teleport();
+    }
+    var wobble = t.kind === "spider" ? Math.sin(now / 130 + t.phase) * 90 :
+      t.kind === "chicken" ? Math.sin(now / 160 + t.phase) * 70 :
+      t.kind === "skeleton" ? Math.sin(now / 420 + t.phase) * 55 : 0;
+    t.x += t.vx * moveDt;
+    t.y += t.vy * moveDt + wobble * moveDt +
+      ((t.kind === "apple" || t.kind === "potato" || t.kind === "book") ? Math.sin(now / 220 + t.phase) * 26 * moveDt : 0);
+    var m = t.size / 2 + 2;
+    if (t.x < m) { t.x = m; t.vx = Math.abs(t.vx); }
+    if (t.x > w - m) { t.x = w - m; t.vx = -Math.abs(t.vx); }
+    if (t.y < m) { t.y = m; t.vy = Math.abs(t.vy); }
+    if (t.y > h - GROUND_H - m) { t.y = h - GROUND_H - m; t.vy = -Math.abs(t.vy); }
+    updateTargetEl(t);
+  });
+  updateFx(now, dt);
+  var nightFrac = Math.max(0, Math.min(1, (10000 - remaining) / 10000));
+  updateSky(nightFrac);
+  renderHud();
+  renderCharacter();
+  renderBanner();
+  rafId = requestAnimationFrame(tick);
+}
+function overTick(now) {
+  if (phase !== "over") return;
+  clock = now;
+  var dt = Math.min(50, Math.max(0, now - lastTick)) / 1000;
+  lastTick = now;
+  updateFx(now, dt);
+  if (particles.length > 0 || orbs.length > 0 || floaters.length > 0) {
+    rafId = requestAnimationFrame(overTick);
+  }
+}
+
+/* ---------------- shared family leaderboard (Google Sheet sync) ----------------
+   One Google Sheet scores endpoint for all his games; the
+   game=minecraft-block-bash field keeps this board separate from the others.
+   Every posted score is written to a localStorage outbox first, then POSTed.
+   If the POST fails it stays queued and retries on page load, on the
+   'online' event, when the leaderboard opens, and on a backoff timer while
+   the page is open. The endpoint dedupes by run_id, so a retry after a lost
+   response is safe — a duplicate response counts as synced. */
+var LB_ENDPOINT = "https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+var LB_GAME = "minecraft-block-bash";
+var serverRows = { all: null, today: null }; // null = not fetched yet
+var boardCachedAt = { all: 0, today: 0 };
+/* Last-seen family board, persisted so offline play still shows it
+   (queued scores merge on top and sync later via the outbox). */
+(function loadBoardCache() {
+  var cache = lsGet("mbb-board-cache", null);
+  if (!cache || typeof cache !== "object") return;
+  ["all", "today"].forEach(function (range) {
+    var entry = cache[range];
+    if (!entry || !Array.isArray(entry.rows)) return;
+    if (range === "today" && entry.date !== todayLocal()) return; // stale day
+    serverRows[range] = entry.rows;
+    boardCachedAt[range] = Number(entry.at) || 0;
+  });
+})();
+function saveBoardCache(range) {
+  var cache = lsGet("mbb-board-cache", null);
+  if (!cache || typeof cache !== "object") cache = {};
+  cache[range] = { rows: (serverRows[range] || []).slice(0, 50), at: Date.now(), date: todayLocal() };
+  boardCachedAt[range] = cache[range].at;
+  lsSet("mbb-board-cache", cache);
+}
+var boardState = { all: "idle", today: "idle" }; // idle | loading | ok | offline
+var fetchInFlight = { all: false, today: false };
+var fetchAgain = { all: false, today: false };
+var flushInFlight = false, flushFailures = 0, retryTimer = 0;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function newRunId() {
+  if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+  return "run-" + Date.now().toString(36) + "-" +
+    Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+}
+function loadOutbox() {
+  var q = lsGet("mbb-outbox", []);
+  if (!Array.isArray(q)) return [];
+  return q.filter(function (e) {
+    return e && typeof e.run_id === "string" && typeof e.name === "string" && typeof e.score === "number";
+  });
+}
+function saveOutbox(q) { lsSet("mbb-outbox", q.slice(0, 200)); }
+
+function rowCleared(r) {
+  if (typeof r.cleared === "number") return r.cleared;
+  if (r.meta && typeof r.meta.cleared === "number") return r.meta.cleared;
+  if (r.meta && typeof r.meta.smashed === "number") return r.meta.smashed;
+  return null;
+}
+function rowDateLocal(r) {
+  if (r.played_at) {
+    var d = new Date(r.played_at);
+    if (!isNaN(d.getTime())) {
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+    }
+  }
+  return r.date || "";
+}
+function normalizeRow(r, queued) {
+  return {
+    run_id: r.run_id || r.id || "",
+    name: String(r.name || ""),
+    score: Number(r.score) || 0,
+    cleared: rowCleared(r),
+    played_at: r.played_at || "",
+    date: rowDateLocal(r),
+    queued: !!queued
+  };
+}
+/* Server rows (when we have them) merged with still-queued local scores,
+   deduped by run_id; queued rows are flagged so the UI can mark them
+   "syncing…". With no server rows (offline / not fetched yet) this falls
+   back to the scores saved on this device, queued ones included. */
+function mergeScoreRows(server, queued, local, range, today) {
+  var inRange = function (r) { return range !== "today" || r.date === today; };
+  var seen = {}, rows = [], queuedIds = {};
+  queued.forEach(function (r) { if (r.run_id) queuedIds[r.run_id] = true; });
+  // Server rows are already filtered by the API for the Today board, so
+  // trust that filter rather than re-filtering on played_at. In the offline
+  // fallback, local rows still in the outbox keep their "syncing…" flag.
+  var base = server ? server.map(function (r) { return normalizeRow(r, false); })
+    : local.map(function (r) { return normalizeRow(r, !!queuedIds[r.run_id || r.id]); }).filter(inRange);
+  base.forEach(function (r) {
+    if (r.run_id) {
+      if (seen[r.run_id]) return;
+      seen[r.run_id] = true;
+    }
+    rows.push(r);
+  });
+  queued.map(function (r) { return normalizeRow(r, true); }).filter(inRange)
+    .forEach(function (r) {
+      if (r.run_id && seen[r.run_id]) return; // already on the server = synced
+      if (r.run_id) seen[r.run_id] = true;
+      // Replace the local-history copy of a queued score with the flagged one.
+      rows = rows.filter(function (x) { return !r.run_id || x.run_id !== r.run_id; });
+      rows.push(r);
+    });
+  rows.sort(function (a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return String(a.played_at).localeCompare(String(b.played_at));
+  });
+  return rows;
+}
+function mergedRows(range) {
+  return mergeScoreRows(serverRows[range], loadOutbox(), loadScores(), range, todayLocal());
+}
+
+/* Scores saved by the old device-only version have no run_id and were never
+   synced: queue them once so they join the family board too. */
+function migrateLegacyScores() {
+  var rows = loadScores(), queue = loadOutbox(), queuedIds = {}, changed = false;
+  queue.forEach(function (e) { queuedIds[e.run_id] = true; });
+  rows.forEach(function (r) {
+    if (!r.run_id) { r.run_id = r.id || newRunId(); changed = true; }
+    if (!r.played_at) {
+      r.played_at = r.date ? new Date(r.date + "T12:00:00").toISOString() : new Date().toISOString();
+      changed = true;
+    }
+    if (!r.synced && !queuedIds[r.run_id]) {
+      queue.push({
+        run_id: r.run_id, name: r.name, score: r.score, board: "all",
+        played_at: r.played_at,
+        meta: { cleared: r.cleared, accuracy: r.accuracy, bestCombo: r.bestCombo }
+      });
+      queuedIds[r.run_id] = true;
+    }
+  });
+  if (changed) lsSet("mbb-scores", rows.slice(0, 200));
+  if (queue.length) saveOutbox(queue);
+}
+
+function fetchWithTimeout(url, options, ms) {
+  options = options || {};
+  if (!window.AbortController) return fetch(url, options);
+  var ctrl = new AbortController();
+  options.signal = ctrl.signal;
+  var timer = setTimeout(function () { ctrl.abort(); }, ms || 8000);
+  return fetch(url, options).then(
+    function (r) { clearTimeout(timer); return r; },
+    function (e) { clearTimeout(timer); throw e; }
+  );
+}
+function fetchRange(range) {
+  if (fetchInFlight[range]) { fetchAgain[range] = true; return Promise.resolve(); }
+  fetchInFlight[range] = true;
+  if (!serverRows[range]) boardState[range] = "loading";
+  var url = LB_ENDPOINT + "?game=" + encodeURIComponent(LB_GAME) +
+    "&board=all&limit=50" + (range === "today" ? "&since=" + todayLocal() : "");
+  return fetchWithTimeout(url, {}, 8000).then(function (res) {
+    if (!res.ok) throw new Error("scores fetch " + res.status);
+    return res.json();
+  }).then(function (data) {
+    serverRows[range] = data && Array.isArray(data.scores) ? data.scores : [];
+    boardState[range] = "ok";
+    saveBoardCache(range);
+  }).catch(function () {
+    boardState[range] = "offline";
+  }).then(function () {
+    fetchInFlight[range] = false;
+    updateSavedEntryFromBoard();
+    renderBoards();
+    if (savedEntry && phase === "over") renderPostHost();
+    if (fetchAgain[range]) { fetchAgain[range] = false; return fetchRange(range); }
+  });
+}
+function refreshBoard() {
+  flushOutbox();
+  fetchRange("all");
+  fetchRange("today");
+}
+
+function scheduleRetry() {
+  if (retryTimer || loadOutbox().length === 0) return;
+  var delay = Math.min(120000, 5000 * Math.pow(2, Math.min(Math.max(flushFailures - 1, 0), 5)));
+  retryTimer = setTimeout(function () {
+    retryTimer = 0;
+    flushOutbox();
+  }, delay);
+}
+function markLocalSynced(runId) {
+  var rows = loadScores(), changed = false;
+  rows.forEach(function (r) {
+    if ((r.run_id || r.id) === runId && !r.synced) { r.synced = true; changed = true; }
+  });
+  if (changed) lsSet("mbb-scores", rows.slice(0, 200));
+}
+/* POST queued scores one at a time, oldest first. Success (including a
+   duplicate response) removes the entry from the outbox; any failure leaves
+   it queued and arms the backoff retry. */
+function flushOutbox() {
+  if (flushInFlight) return Promise.resolve();
+  var queue = loadOutbox();
+  if (queue.length === 0) return Promise.resolve();
+  var entry = queue[0];
+  flushInFlight = true;
+  return fetchWithTimeout(LB_ENDPOINT, {
+    method: "POST",
+    // text/plain keeps this a simple request (no CORS preflight), which
+    // Apps Script requires; the body is still JSON.
+    headers: { "Content-Type": "text/plain" },
+    body: JSON.stringify({
+      game: LB_GAME, board: entry.board || "all", name: entry.name,
+      score: entry.score, run_id: entry.run_id,
+      played_at: entry.played_at, meta: entry.meta || {}
+    })
+  }, 8000).then(function (res) {
+    if (!res.ok) throw new Error("scores post " + res.status);
+    return res.json().catch(function () { return {}; });
+  }).then(function (data) {
+    // {ok, inserted, duplicate, rank} — a duplicate is already on the
+    // board, so it counts as synced; only an explicit ok:false fails.
+    if (data && data.ok === false) throw new Error("scores post rejected");
+    saveOutbox(loadOutbox().filter(function (e) { return e.run_id !== entry.run_id; }));
+    markLocalSynced(entry.run_id);
+    flushFailures = 0;
+    if (savedEntry && savedEntry.run_id === entry.run_id) {
+      savedEntry.synced = true;
+      if (data && typeof data.rank === "number") savedEntry.serverRank = data.rank;
+    }
+    flushInFlight = false;
+    updateSavedEntryFromBoard();
+    renderBoards();
+    if (savedEntry && phase === "over") renderPostHost();
+    if (loadOutbox().length > 0) return flushOutbox();
+    refreshBoard(); // pull the server copy, including the score just synced
+  }).catch(function () {
+    flushInFlight = false;
+    flushFailures += 1;
+    scheduleRetry();
+    renderBoards();
+    if (savedEntry && phase === "over") renderPostHost();
+  });
+}
+
+function updateSavedEntryFromBoard() {
+  if (!savedEntry) return;
+  var rows = mergedRows("all");
+  var idx = rows.findIndex(function (r) { return r.run_id === savedEntry.run_id; });
+  if (idx >= 0) {
+    savedEntry.rank = idx + 1;
+    var above = idx > 0 ? rows[idx - 1] : null;
+    savedEntry.aboveName = above ? above.name : null;
+    savedEntry.aboveScore = above ? above.score : null;
+  }
+  var stillQueued = loadOutbox().some(function (e) { return e.run_id === savedEntry.run_id; });
+  if (stillQueued) savedEntry.synced = false;
+  else if (savedEntry.serverRank || (serverRows.all &&
+      serverRows.all.some(function (r) { return r.run_id === savedEntry.run_id; }))) {
+    savedEntry.synced = true;
+  }
+}
+
+function boardStatusHtml() {
+  var queued = loadOutbox().length;
+  if (boardState[boardRange] === "offline") {
+    var cached = serverRows[boardRange] && boardCachedAt[boardRange];
+    return '<p class="board-status offline" role="status">📴 Offline — ' +
+      (cached
+        ? "showing the last-seen family leaderboard (saved " +
+          new Date(boardCachedAt[boardRange]).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + "). "
+        : "showing scores saved on this device. ") +
+      "New scores will sync later automatically.</p>";
+  }
+  if (boardState[boardRange] === "loading" && !serverRows[boardRange]) {
+    return '<p class="board-status" role="status">Loading the family leaderboard…</p>';
+  }
+  if (queued > 0) {
+    return '<p class="board-status" role="status">⏳ ' + queued + " score" + (queued === 1 ? "" : "s") +
+      " syncing to the family leaderboard…</p>";
+  }
+  return "";
+}
+function boardHtml(highlightId) {
+  var shown = mergedRows(boardRange).slice(0, 10);
+  var medals = ["🥇", "🥈", "🥉"];
+  var body;
+  if (shown.length === 0) {
+    body = '<p class="board-empty">' + (boardState[boardRange] === "offline" ?
+      "No scores saved on this device yet — play a game and post yours!" :
+      boardRange === "today" ?
+        "No scores posted today yet — be the first!" :
+        "No scores yet — be the first on the board!") + "</p>";
+  } else {
+    body = '<ol class="mc-slot">' + shown.map(function (s, i) {
+      var you = highlightId !== null && highlightId !== undefined && s.run_id === highlightId;
+      return '<li' + (you ? ' class="you-row"' : "") + '><span class="rank">' + (medals[i] || (i + 1) + ".") + "</span>" +
+        '<span class="pname">' + escapeHtml(s.name) +
+        (you ? ' <span style="font-size:12px;font-weight:900;color:#2e7d32">(you)</span>' : "") +
+        (s.queued ? ' <span class="sync-badge">syncing…</span>' : "") + "</span>" +
+        (s.cleared !== null ? '<span class="psmashed">' + s.cleared + " smashed</span>" : "") +
+        '<span class="pscore">' + s.score.toLocaleString() + "</span></li>";
+    }).join("") + "</ol>";
+  }
+  return '<div class="board" aria-label="Shared family leaderboard">' +
+    '<div class="board-head"><div class="board-title">🏆 Family leaderboard</div>' +
+    '<div class="board-tabs" role="group" aria-label="Leaderboard period">' +
+    '<button type="button" data-range="all" aria-pressed="' + (boardRange === "all") + '">All-time</button>' +
+    '<button type="button" data-range="today" aria-pressed="' + (boardRange === "today") + '">Today</button>' +
+    "</div></div>" + boardStatusHtml() + body + "</div>";
+}
+function renderBoards() {
+  var html = boardHtml(savedEntry ? savedEntry.run_id : null);
+  $("boardSheetHost").innerHTML = html;
+  $("boardResultsHost").innerHTML = phase === "over" ? html : "";
+  document.querySelectorAll("[data-range]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      boardRange = btn.getAttribute("data-range");
+      renderBoards();
+      refreshBoard();
+    });
+  });
+}
+function postScore(name) {
+  var entry = {
+    run_id: newRunId(), name: name, score: finalStats.score, board: "all",
+    played_at: new Date().toISOString(),
+    meta: {
+      cleared: finalStats.cleared, accuracy: finalStats.accuracy,
+      bestCombo: finalStats.bestCombo, traps: finalStats.traps,
+      biome: finalStats.biome, pickaxeTier: finalStats.pickaxeTier,
+      veinsCleared: finalStats.veinsCleared, enchantsUsed: finalStats.enchantsUsed
+    }
+  };
+  // Outbox first, persisted before any network attempt: if the POST fails
+  // (or the page closes mid-flight) the score is still queued for later.
+  var queue = loadOutbox();
+  queue.push(entry);
+  saveOutbox(queue);
+  var rows = loadScores();
+  rows.push({
+    id: entry.run_id, run_id: entry.run_id, name: name, score: entry.score,
+    cleared: finalStats.cleared, accuracy: finalStats.accuracy,
+    bestCombo: finalStats.bestCombo, date: todayLocal(),
+    played_at: entry.played_at, synced: false
+  });
+  rows.sort(function (a, b) { return b.score - a.score; });
+  lsSet("mbb-scores", rows.slice(0, 200));
+  savedEntry = {
+    id: entry.run_id, run_id: entry.run_id, rank: null, serverRank: null,
+    aboveName: null, aboveScore: null, synced: false
+  };
+  updateSavedEntryFromBoard();
+  flushOutbox();
+  refreshBoard();
+}
+/* Exposed for sync testing (queue / retry / merge) without posting for real. */
+window.MBB_LEADERBOARD = {
+  flushOutbox: flushOutbox, refreshBoard: refreshBoard,
+  mergedRows: mergedRows, mergeScoreRows: mergeScoreRows, loadOutbox: loadOutbox
+};
+
+/* ---------------- screens ---------------- */
+var NEVER_CLICK = [
+  ["tnt", "Blows up nearby points! −1 heart"],
+  ["villager", "−75, −1 heart. He's friendly!"],
+  ["bedrock", "Unbreakable (combo only)"],
+  ["lava", "−50, −1 heart. Hot!"],
+  ["cactus", "−40, −1 heart. Spiky!"],
+  ["potato", "Poison! −2s, −1 heart"],
+  ["fakeDiamond", "Dull grey fake (combo only)"]
+];
+function renderMenu() {
+  $("menuSprites").innerHTML = ["creeper", "pig", "diamond", "apple", "spider", "emerald"].map(function (k) {
+    return '<span class="mc-slot-dark"><img class="pixelated" alt="" src="' + sprites.targets[k] + '"></span>';
+  }).join("");
+  var bestEl = $("menuBest");
+  if (best > 0) { bestEl.hidden = false; bestEl.textContent = "Your best: " + best.toLocaleString(); }
+  else bestEl.hidden = true;
+}
+function renderSettings() {
+  var features = [
+    [sprites.pickaxes[3], "<strong>Pickaxe upgrades.</strong> Smash to level up wood→netherite: wider ring, tough blocks crack in fewer hits."],
+    [sprites.targets.book, "<strong>Enchanted books.</strong> Fortune = double points, Efficiency = slow-mo, Silk Touch = next trap doesn't count."],
+    [sprites.targets.diamond, "<strong>Ore veins.</strong> Clear a whole diamond/gold cluster before it vanishes for +300."],
+    [sprites.targets.zombie, "<strong>Night falls.</strong> Last 10s go dark, mobs swarm, zombie horde at 5s!"]
+  ];
+  $("featureGrid").innerHTML = features.map(function (f) {
+    return '<li class="mc-slot"><img class="pixelated" alt="" src="' + f[0] + '"><span>' + f[1] + "</span></li>";
+  }).join("");
+  $("neverGrid").innerHTML = NEVER_CLICK.map(function (n) {
+    return '<li class="mc-slot"><img class="pixelated" alt="" src="' + sprites.targets[n[0]] + '"><span><strong>' +
+      KINDS[n[0]].label + ".</strong> " + n[1] + "</span></li>";
+  }).join("");
+  $("charSteve").querySelector("img").src = sprites.characters.steve.happy;
+  $("charAlex").querySelector("img").src = sprites.characters.alex.happy;
+  $("charSteve").setAttribute("aria-pressed", String(character === "steve"));
+  $("charAlex").setAttribute("aria-pressed", String(character === "alex"));
+  $("soundBtn").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+}
+function renderResults() {
+  if (!finalStats) return;
+  var f = finalStats;
+  $("resKicker").textContent = f.reason === "hearts" ? "💀 YOU DIED!" : "TIME'S UP!";
+  $("resBiome").textContent = BIOMES[f.biome].emoji + " " + BIOMES[f.biome].label + " · ⛏️ " + PICKAXES[f.pickaxeTier].label;
+  $("resScore").textContent = f.score.toLocaleString();
+  $("resRank").textContent = rankTitle(f.score);
+  $("resBest").hidden = !f.isNewBest;
+  $("statSmashed").textContent = String(f.cleared);
+  $("statAccuracy").textContent = f.accuracy + "%";
+  $("statCombo").textContent = "x" + f.bestCombo;
+  $("statTraps").textContent = String(f.traps);
+  $("resFlawless").hidden = !(f.traps === 0 && f.reason === "time");
+  var extras = [];
+  if (f.veinsCleared > 0) extras.push("⛏️ " + f.veinsCleared + " vein" + (f.veinsCleared === 1 ? "" : "s") + " cleared");
+  if (f.enchantsUsed > 0) extras.push("✨ " + f.enchantsUsed + " enchantment" + (f.enchantsUsed === 1 ? "" : "s"));
+  $("resExtras").hidden = extras.length === 0;
+  $("resExtras").textContent = extras.join(" · ");
+  renderPostHost();
+  renderBoards();
+}
+function renderPostHost() {
+  var host = $("postHost");
+  if (savedEntry) {
+    var rank = savedEntry.rank || savedEntry.serverRank;
+    if (savedEntry.synced) {
+      host.innerHTML = '<p class="saved-box" role="status">🏆 ' +
+        (rank ? "You're #" + rank + " on the family leaderboard!" : "Posted to the family leaderboard!") +
+        (savedEntry.aboveName !== null && savedEntry.aboveScore !== null ?
+          '<span class="sub">' + (savedEntry.aboveScore - finalStats.score + 1).toLocaleString() +
+          " more points to pass " + escapeHtml(savedEntry.aboveName) + " (" + savedEntry.aboveScore.toLocaleString() + ")</span>" : "") +
+        "</p>";
+    } else {
+      host.innerHTML = '<p class="saved-box" role="status">🏆 Score saved — syncing to the family leaderboard…' +
+        '<span class="sub">' +
+        (rank ? "You're #" + rank + " of the scores we can see right now. " : "") +
+        "If you're offline, it'll sync later automatically — no need to post again.</span></p>";
+    }
+    return;
+  }
+  if (finalStats.cleared === 0) {
+    host.innerHTML = '<p class="small dim-text" role="status" style="margin-top:16px;text-align:center">No score to post this time — smash a gold ring to join the leaderboard!</p>';
+    return;
+  }
+  host.innerHTML =
+    '<form class="post-form" id="postForm">' +
+    '<label for="playerName">Add to the leaderboard</label>' +
+    "<p>Posts to the shared family leaderboard — if you're offline, it saves here and syncs later.</p>" +
+    '<div class="post-row">' +
+    '<input id="playerName" class="mc-slot" maxlength="16" autocomplete="off" placeholder="Your name" aria-label="Your name for the leaderboard" value="' + escapeHtml(playerName) + '">' +
+    '<button type="submit" class="mc-btn mc-btn-green">Post score</button></div>' +
+    '<p class="form-error" id="postError" role="alert" hidden></p></form>';
+  $("postForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("playerName").value.trim().slice(0, 16);
+    if (!name) {
+      var err = $("postError");
+      err.hidden = false;
+      err.textContent = "Type a name first, then post.";
+      return;
+    }
+    playerName = name;
+    sharedNameSet(name); // write back so every JJHQ game uses this name
+    postScore(name);
+    renderPostHost();
+    renderBoards();
+  });
+}
+
+/* ---------------- wiring ---------------- */
+function renderMute() {
+  $("muteBtn").textContent = muted ? "🔇" : "🔊";
+  $("muteBtn").setAttribute("aria-label", muted ? "Turn sound on" : "Turn sound off");
+  $("soundBtn").textContent = muted ? "🔇 Sound off" : "🔊 Sound on";
+}
+function toggleMute() {
+  muted = !muted;
+  sfx.muted = muted;
+  lsSet("mbb-muted", muted);
+  renderMute();
+}
+$("muteBtn").addEventListener("click", toggleMute);
+$("soundBtn").addEventListener("click", toggleMute);
+$("quitBtn").addEventListener("click", quitToMenu);
+$("playBtn").addEventListener("click", startGame);
+$("againBtn").addEventListener("click", startGame);
+$("backBtn").addEventListener("click", quitToMenu);
+/* Share the GitHub Pages copy of the game — same game, same leaderboard. */
+var SHARE_URL = "https://jameshgj.github.io/JJHQ-games/minecraft/";
+var shareStatusTimer = null;
+function showShareStatus(text) {
+  var el = $("shareStatus");
+  el.textContent = text;
+  el.hidden = false;
+  if (shareStatusTimer) clearTimeout(shareStatusTimer);
+  shareStatusTimer = setTimeout(function () { el.hidden = true; }, 4000);
+}
+function copyShareUrl() {
+  function done() { showShareStatus("Link copied!"); }
+  function fallback() {
+    // Last resort (dialogs are blocked in the app webview): show the link
+    // in-page so it can be long-pressed / selected and copied by hand.
+    var ta = document.createElement("textarea");
+    ta.value = SHARE_URL;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done();
+    else showShareStatus("Copy this link: " + SHARE_URL);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(SHARE_URL).then(done, fallback);
+  } else {
+    fallback();
+  }
+}
+$("shareBtn").addEventListener("click", function () {
+  if (navigator.share) {
+    navigator.share({
+      title: "Minecraft Block Bash",
+      text: "Smash the gold-ringed blocks, dodge the traps! Beat my score ⛏️",
+      url: SHARE_URL,
+    }).catch(function (err) {
+      // User dismissed the share sheet — do nothing. Any other failure
+      // (unsupported payload, blocked) falls back to copying the link.
+      if (!err || err.name !== "AbortError") copyShareUrl();
+    });
+  } else {
+    copyShareUrl();
+  }
+});
+$("boardBtn").addEventListener("click", function () {
+  renderBoards();
+  $("boardOverlay").hidden = false;
+  refreshBoard(); // retry any queued scores + pull the latest family board
+});
+window.addEventListener("online", function () {
+  flushFailures = 0;
+  refreshBoard();
+});
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) {
+    refreshBoard();
+    if (phase === "playing") acquireWakeLock(); // lock drops when tab hides
+  }
+});
+$("howBtn").addEventListener("click", function () {
+  renderSettings();
+  $("howOverlay").hidden = false;
+});
+$("settingsBtn").addEventListener("click", function () {
+  renderSettings();
+  $("settingsOverlay").hidden = false;
+});
+document.querySelectorAll("[data-close-sheet]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    $("settingsOverlay").hidden = true;
+    $("howOverlay").hidden = true;
+    $("boardOverlay").hidden = true;
+  });
+});
+function pickCharacter(who) {
+  character = who;
+  lsSet("mbb-character", who);
+  renderSettings();
+  renderCharacter();
+}
+$("charSteve").addEventListener("click", function () { pickCharacter("steve"); });
+$("charAlex").addEventListener("click", function () { pickCharacter("alex"); });
+
+/* ---------------- init ---------------- */
+$("hud").style.backgroundImage =
+  "linear-gradient(rgba(10,6,2,.62), rgba(10,6,2,.62)), url(" + sprites.tiles.dirt + ")";
+buildScenery();
+renderMenu();
+renderSettings();
+migrateLegacyScores();
+renderBoards();
+renderMute();
+setPhase("menu");
+refreshBoard(); // sync anything queued from an earlier session + load the family board
+
+/* Offline support on the GitHub Pages copy: register the site service
+   worker (scope covers splash + every game). Guarded and silent-failing
+   everywhere else (Muse preview, file://, unsupported browsers). An update
+   never reloads mid-game — it waits behind a tap-to-refresh toast. */
+(function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (location.hostname !== "jameshgj.github.io") return;
+  var waitingWorker = null, refreshOnControlChange = false;
+  function showUpdateToast(worker) {
+    waitingWorker = worker;
+    $("updateToast").hidden = false;
+  }
+  $("updateToast").addEventListener("click", function () {
+    if (!waitingWorker) return;
+    refreshOnControlChange = true;
+    waitingWorker.postMessage({ type: "SKIP_WAITING" });
+  });
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (refreshOnControlChange) location.reload();
+  });
+  navigator.serviceWorker.register("https://jameshgj.github.io/JJHQ-games/sw.js", { scope: "/JJHQ-games/" })
+    .then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateToast(reg.waiting);
+      reg.addEventListener("updatefound", function () {
+        var installing = reg.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", function () {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdateToast(installing);
+          }
+        });
+      });
+    })
+    .catch(function () {}); // offline support is best-effort, never break the game
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#232a6e">
+<meta name="description" content="Tap the gold bauble — dodge the red! A 30-second Christmas reaction game with a shared family leaderboard.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Christmas Lights Out!">
+<meta property="og:description" content="Tap the gold bauble — dodge the red! Beat the family leaderboard.">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/christmas/">
+<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Christmas Lights Out!">
+<meta name="twitter:description" content="Tap the gold bauble — dodge the red! Beat the family leaderboard.">
+<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.svg">
+<link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lights Out!">
+<title>Christmas Lights Out!</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+#app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:10px 14px calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));position:relative}
+@media(min-height:900px){#app{padding-bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-4%;background:#fff;border-radius:50%;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112dvh) translateX(24px)}}
+h1{margin:2px 0 0;text-align:center;font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:.2px;text-shadow:0 2px 14px rgba(255,213,79,.35)}
+h1 .g{color:#ffd54f}
+.tag{text-align:center;margin:2px 0 4px;color:#cfe3ff;font-weight:700;font-size:clamp(14px,4vw,17px)}
+#hud{display:none;align-items:stretch;gap:8px}
+.stat{flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;text-align:center;padding:4px 2px}
+.stat b{display:block;font-size:24px;line-height:1.05}
+.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#a9c6f5;font-weight:800}
+.stat.hot b{color:#ffd54f}
+#timerBar{height:6px;background:rgba(255,255,255,.15);border-radius:99px;margin-top:6px;overflow:hidden;display:none}
+#timerFill{height:100%;background:linear-gradient(90deg,#69f0ae,#ffd54f,#ff5252);width:100%}
+#lyrics{display:none;margin-top:6px;background:rgba(0,0,0,.28);border-radius:12px;padding:6px 10px 8px;text-align:center}
+#lyricWords{font-size:15px;font-weight:700;color:#8fa9cf;line-height:1.35;min-height:20px}
+#lyricWords .done{color:#ffd54f}
+#lyricWords .now{color:#fff;background:rgba(255,213,79,.35);border-radius:6px;padding:0 3px}
+#songMeta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:#a9c6f5;font-weight:800}
+#songTrack{flex:1;height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+#songFill{height:100%;background:#ffd54f;width:0%}
+#scene{flex:1;min-height:0;position:relative;margin-top:2px}
+#treeWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#tree{position:relative;height:100%;aspect-ratio:0.82;max-width:100%}
+#tree.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
+svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+#glow{position:absolute;inset:6% 2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,213,79,.55),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
+.bauble{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:0}
+.bauble .ball{position:absolute;inset:18%;border-radius:50%;box-shadow:inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 7px rgba(255,255,255,.55);transition:transform .15s}
+.bauble .ball::after{content:"";position:absolute;left:20%;top:12%;width:34%;height:24%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
+.bauble.soft .ball{box-shadow:0 0 16px 4px currentColor,inset -4px -6px 10px rgba(0,0,0,.3),inset 3px 4px 7px rgba(255,255,255,.6)}
+.bauble.gold{z-index:5}
+.bauble.gold .ball{background:radial-gradient(circle at 35% 30%,#fffde7,#ffe082 35%,#ffb300 75%,#ff8f00)!important;box-shadow:0 0 26px 10px rgba(255,193,7,.95),0 0 60px 22px rgba(255,160,0,.55);animation:pulse .55s ease-in-out infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
+.bauble .ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%)}
+.bauble.red{z-index:4}
+.bauble.red .ball{background:radial-gradient(circle at 35% 30%,#ffcdd2,#e53935 55%,#8e0000)!important;box-shadow:0 0 14px 4px rgba(229,57,53,.8)}
+.bauble.red .x{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:22px;text-shadow:0 1px 3px #000;pointer-events:none}
+.bauble.stolen{opacity:0;pointer-events:none}
+#star{position:absolute;z-index:6;transform:translate(-50%,-50%);font-size:44px;line-height:1;padding:6px;min-height:0;filter:drop-shadow(0 0 14px #ffd54f);animation:starpop .5s ease-in-out infinite alternate;display:none}
+@keyframes starpop{from{transform:translate(-50%,-50%) scale(1) rotate(-8deg)}to{transform:translate(-50%,-50%) scale(1.2) rotate(8deg)}}
+#topStar{position:absolute;left:50%;top:1.5%;transform:translateX(-50%);font-size:clamp(26px,6vh,40px);filter:drop-shadow(0 0 12px #ffd54f);z-index:3;pointer-events:none}
+.floater{position:absolute;z-index:8;font-weight:900;color:#ffd54f;text-shadow:0 2px 6px #000;pointer-events:none;animation:floatUp .8s ease-out forwards;font-size:20px;transform:translate(-50%,-50%)}
+.floater.bad{color:#ff8a80}
+@keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;font-size:clamp(30px,9vw,48px);font-weight:900;text-align:center;text-shadow:0 3px 16px #000;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
+#banner.show{opacity:1}
+#distract{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.cameo{position:absolute;font-size:64px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.cameo .lbl{font-size:13px;font-weight:900;background:rgba(0,0,0,.55);border-radius:99px;padding:2px 8px;display:block;text-align:center;margin-top:2px}
+.cameo .bubble{font-size:14px;font-weight:900;background:#fff;color:#b71c1c;border-radius:14px;padding:4px 10px;position:absolute;top:-8px;left:70%;white-space:nowrap}
+@keyframes peekL{0%{transform:translateX(-110%)}18%,80%{transform:translateX(0) rotate(-4deg)}100%{transform:translateX(-110%)}}
+@keyframes peekR{0%{transform:translateX(110%)}18%,80%{transform:translateX(0) rotate(4deg)}100%{transform:translateX(110%)}}
+@keyframes peekB{0%{transform:translateY(115%)}18%,80%{transform:translateY(0)}100%{transform:translateY(115%)}}
+@keyframes cross{from{transform:translateX(-90px)}to{transform:translateX(calc(100vw))}}
+@keyframes crossBack{from{transform:translateX(90px) scaleX(-1)}to{transform:translateX(-100vw) scaleX(-1)}}
+@keyframes splat{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.25);opacity:1}45%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.05) translateY(14px)}}
+@keyframes flop{0%{transform:translateY(-30px) rotate(0)}35%{transform:translateY(10px) rotate(72deg)}60%{transform:translateY(4px) rotate(88deg)}100%{transform:translateY(60px) rotate(95deg);opacity:0}}
+@keyframes bounceP{0%,100%{transform:translateY(0)}30%{transform:translateY(-34px) rotate(-6deg)}55%{transform:translateY(0)}75%{transform:translateY(-16px) rotate(5deg)}}
+@keyframes gust{from{transform:translateX(-30%) skewX(-12deg);opacity:0}25%{opacity:.9}to{transform:translateX(130%) skewX(-12deg);opacity:0}}
+.twinkleDot{position:absolute;border-radius:50%;animation:tw .7s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.3)}}
+#controls{padding-top:8px}
+#playBtn{display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:26px;font-weight:900;box-shadow:0 6px 0 #c17900,0 12px 26px rgba(255,179,0,.35)}
+#playBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c17900}
+.row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
+.chip{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;font-weight:800;padding:10px 6px;font-size:15px}
+.iconBtn{width:52px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;font-size:22px;padding:8px 0}
+#boardBtn{flex:1.25}
+#howBtn{flex:1.4}
+#shareBtn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1;padding:10px 6px}
+#shareBtn .shareIcon{font-size:18px}
+#shareBtn .shareLbl{font-size:15px;font-weight:800}
+.row.small{margin-top:8px}
+.row.small .chip,.row.small .iconBtn{padding-top:8px;padding-bottom:8px}
+#shareUrl,.textInput{width:100%;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:12px 14px;font:inherit;font-size:14px;font-weight:700}
+@media(max-width:360px){.chip{font-size:13px;padding-left:4px;padding-right:4px}.iconBtn{width:46px}#shareBtn .shareLbl{font-size:13px}}
+#gameBtns{display:none;gap:8px}
+#gameBtns .chip{padding:8px 4px}
+.sheetWrap{position:fixed;inset:0;background:rgba(2,6,18,.66);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.sheetWrap.open{display:flex}
+.sheet{background:#10244a;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.sheet h2{margin:0 0 4px;font-size:24px}
+.sheet h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:#a9c6f5}
+.seg{display:flex;background:rgba(255,255,255,.08);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border-radius:11px;padding:11px 4px;font-weight:800;color:#cfe3ff}
+.seg button.on{background:#ffd54f;color:#4e2c00}
+.toggleRow{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid rgba(255,255,255,.09);font-weight:700;font-size:16px}
+.switch{width:56px;height:34px;border-radius:99px;background:rgba(255,255,255,.18);position:relative;flex:none;padding:0;min-height:34px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:#2e7d32}
+.switch.on::after{left:25px}
+.doneBtn{position:sticky;bottom:0;width:100%;margin-top:18px;padding:15px;border-radius:16px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:19px;font-weight:900}
+.note{color:#cfe3ff;line-height:1.5;font-size:15px}
+.note b{color:#ffd54f}
+.howSteps{margin:10px 0 0;padding:0;list-style:none}
+.howSteps li{display:flex;gap:12px;align-items:flex-start;padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.09);color:#e8f1ff;line-height:1.45;font-size:16px}
+.howSteps li:last-child{border-bottom:0}
+.howSteps .ic{font-size:24px;line-height:1.2;flex:none;width:32px;text-align:center}
+.howSteps b{color:#ffd54f}
+#results{display:none;text-align:center;padding-top:4px}
+#resScore{font-size:76px;font-weight:900;line-height:1;color:#ffd54f;text-shadow:0 4px 24px rgba(255,179,0,.45)}
+#resTitle{font-size:22px;font-weight:900;margin:2px 0}
+#resStats{color:#cfe3ff;font-weight:700;line-height:1.55;font-size:15px}
+#nameRow{display:none;gap:8px;margin-top:12px}
+#nameInput{flex:1;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:12px 14px;font:inherit;font-weight:700}
+#saveBtn{background:#2e7d32;border-radius:14px;padding:12px 18px;font-weight:900}
+#savedMsg{color:#69f0ae;font-weight:800;margin-top:10px;display:none}
+.lbRow{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.09);font-weight:700}
+.lbRow .rank{width:30px;text-align:center;font-weight:900;color:#ffd54f}
+.lbRow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbRow .meta{font-size:12px;color:#a9c6f5;font-weight:700}
+.lbRow .pts{font-size:20px;font-weight:900}
+.lbRow .syncing{color:#ffd54f;font-weight:900}
+.empty{color:#a9c6f5;text-align:center;padding:26px 10px;line-height:1.5;font-weight:700}
+#updateToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:40;display:none;background:#ffd54f;color:#4e2c00;font-weight:900;font-size:16px;border-radius:99px;padding:14px 22px;box-shadow:0 10px 30px rgba(0,0,0,.45);white-space:nowrap}
+#updateToast.show{display:block}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.bauble.gold .ball,#star,#tree.shake,.cameo{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div id="app">
+  <div id="headStart">
+    <h1>🎄 Christmas <span class="g">Lights Out!</span></h1>
+    <p class="tag">Tap the gold bauble — dodge the red!</p>
+  </div>
+  <div id="hud">
+    <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
+    <div class="stat" id="timerStat"><b id="hudTimer">30</b><span id="timerLbl">Seconds</span></div>
+    <div class="stat" id="streakStat"><b id="hudStreak">0</b><span>Streak 🔥</span></div>
+  </div>
+  <div id="timerBar"><div id="timerFill"></div></div>
+  <div id="lyrics">
+    <div id="lyricWords"></div>
+    <div id="songMeta"><span>🎵</span><div id="songTrack"><div id="songFill"></div></div><span id="songCount">0/51</span></div>
+  </div>
+
+  <div id="scene">
+    <div id="treeWrap">
+      <div id="tree">
+        <div id="glow"></div>
+        <svg class="foliage" viewBox="0 0 100 122" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2e7d4f"/><stop offset="1" stop-color="#14532d"/>
+          </linearGradient></defs>
+          <rect x="45" y="106" width="10" height="12" rx="2" fill="#6d4c41"/>
+          <path d="M50 4 L74 40 Q50 48 26 40 Z" fill="url(#leaf)"/>
+          <path d="M50 24 L82 66 Q50 76 18 66 Z" fill="url(#leaf)"/>
+          <path d="M50 48 L92 96 Q50 108 8 96 Z" fill="url(#leaf)"/>
+          <path d="M14 92 Q50 104 86 92 L88 98 Q50 112 12 98 Z" fill="#0f3d22" opacity=".55"/>
+        </svg>
+        <div id="topStar">⭐</div>
+        <div id="baubles"></div>
+        <button id="star" aria-label="Golden star bonus, plus 3">🌟</button>
+      </div>
+    </div>
+    <div id="distract"></div>
+    <div id="banner"></div>
+    <div id="results">
+      <div id="resTitle">Time's up!</div>
+      <div id="resScore">0</div>
+      <div id="resStats"></div>
+      <div id="nameRow">
+        <input id="nameInput" maxlength="18" placeholder="Your name for the board" autocomplete="off">
+        <button id="saveBtn">Save</button>
+      </div>
+      <div id="savedMsg">Saved ✓</div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <div id="startBtns">
+      <button id="playBtn">▶&nbsp; Play</button>
+      <div class="row">
+        <button class="chip" id="setupChip">30s · Normal</button>
+        <button class="chip" id="boardBtn">🏆 Best: —</button>
+      </div>
+      <div class="row small">
+        <button class="chip" id="howBtn">❓ How to play</button>
+        <button class="chip" id="shareBtn" aria-label="Share game" title="Share game"><span class="shareIcon" aria-hidden="true">📤</span><span class="shareLbl">Share</span></button>
+        <button class="iconBtn" id="gearBtn" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+    <div id="gameBtns">
+      <button class="chip" id="restartBtn">↻ Restart</button>
+      <button class="chip" id="muteBtn">🔊 Sound</button>
+      <button class="chip" id="quitBtn">✕ Quit</button>
+      <button class="chip" id="endPracticeBtn" style="display:none">🏁 End practice</button>
+    </div>
+    <div id="resBtns" style="display:none">
+      <button id="againBtn" style="display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900">▶&nbsp; Play again</button>
+      <div class="row">
+        <button class="chip" id="resBoardBtn">🏆 Leaderboard</button>
+        <button class="chip" id="resGearBtn">⚙️ Settings</button>
+        <button class="chip" id="resMenuBtn">🏠 Menu</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button id="updateToast" type="button">⬆️ Update ready — tap to refresh</button>
+
+<div class="sheetWrap" id="settingsWrap" role="dialog" aria-label="Settings">
+  <div class="sheet">
+    <h2>⚙️ Settings</h2>
+    <h3>Your leaderboard name</h3>
+    <input class="textInput" id="settingsName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
+    <h3>Mode</h3>
+    <div class="seg" id="segMode"><button data-v="timed">⏱ Timed</button><button data-v="practice">🌲 Practice</button></div>
+    <h3>Round length</h3>
+    <div class="seg" id="segSecs"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
+    <h3>Difficulty</h3>
+    <div class="seg" id="segDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+    <h3>Extras</h3>
+    <div class="toggleRow"><span>🔊 Sound</span><button class="switch" id="tglSound" aria-label="Sound"></button></div>
+    <div class="toggleRow"><span>📳 Haptics</span><button class="switch" id="tglHaptics" aria-label="Haptics"></button></div>
+    <div class="toggleRow"><span>🎅 Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
+    <button class="doneBtn" id="settingsDone">Done</button>
+  </div>
+</div>
+
+<div class="sheetWrap" id="howWrap" role="dialog" aria-label="How to play">
+  <div class="sheet">
+    <h2>❓ How to play</h2>
+    <ul class="howSteps">
+      <li><span class="ic">🟡</span><span>Tap the <b>gold bauble</b> as fast as you can. It jumps somewhere new every time.</span></li>
+      <li><span class="ic">🔴</span><span>Dodge the <b>red ✕</b> baubles — they break your streak and knock the song back.</span></li>
+      <li><span class="ic">🎵</span><span>Every good tap plays the next note of <b>Jingle Bells</b>. Finish the chorus for <b>+5</b>.</span></li>
+      <li><span class="ic">🌟</span><span>Grab the rare <b>golden star</b> for <b>+3</b>.</span></li>
+      <li><span class="ic">⚡</span><span>In the final seconds it's <b>Frenzy</b>: two gold baubles at once!</span></li>
+    </ul>
+    <button class="doneBtn" id="howDone">Got it — play!</button>
+  </div>
+</div>
+
+<div class="sheetWrap" id="boardWrap" role="dialog" aria-label="Leaderboard">
+  <div class="sheet">
+    <h2>🏆 Leaderboard</h2>
+    <p class="note" id="boardSyncNote" style="margin:0">Shared <b>family leaderboard</b> — synced via Google Sheets.</p>
+    <h3>Round length</h3>
+    <div class="seg" id="segBoard"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
+    <h3>Difficulty</h3>
+    <div class="seg" id="segBoardDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+    <div id="boardList" style="margin-top:10px"></div>
+    <button class="doneBtn" id="boardDone">Done</button>
+  </div>
+</div>
+
+<div class="sheetWrap" id="shareWrap" role="dialog" aria-label="Share game">
+  <div class="sheet">
+    <h2>📤 Share game</h2>
+    <p class="note">Send this link to family — anyone can play, and scores land on the same leaderboard.</p>
+    <input id="shareUrl" readonly value="https://jameshgj.github.io/JJHQ-games/christmas/" aria-label="Game link">
+    <button class="doneBtn" id="shareDone">Done</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+/* Shared player name across all JJHQ games (set once on the splash or in any
+   game). Stored as a plain string; tolerate a JSON-quoted value too. */
+function getSharedName(){
+ try{var v=localStorage.getItem("jjhq_player_name");if(v===null)return "";
+  try{var parsed=JSON.parse(v);if(typeof parsed==="string")v=parsed}catch(e){}
+  return String(v).trim()}catch(e){return ""}
+}
+function setSharedName(name){
+ name=String(name||"").trim();
+ if(!name||name.toLowerCase()==="player")return;
+ try{localStorage.setItem("jjhq_player_name",name)}catch(e){}
+ lsSet("clo-name",name);
+}
+(function seedSharedName(){
+ if(getSharedName())return;
+ var mine=String(lsGet("clo-name","")||"").trim();
+ if(mine&&mine.toLowerCase()!=="player")setSharedName(mine);
+})();
+
+/* ---------- config ---------- */
+var DIFF={
+ easy:{label:"Easy",px:46,shrinkTo:1,sway:0,decoy:[0.05,0.25],timeout:3000},
+ normal:{label:"Normal",px:42,shrinkTo:0.83,sway:3,decoy:[0.15,0.6],timeout:2200},
+ hard:{label:"Hard",px:38,shrinkTo:0.8,sway:5,decoy:[0.3,0.75],timeout:1600}
+};
+var settings=Object.assign({mode:"timed",seconds:30,difficulty:"normal",sound:true,haptics:true,distractions:true},lsGet("clo-settings",{}));
+if(!DIFF[settings.difficulty])settings.difficulty="normal";
+if([15,30,60].indexOf(settings.seconds)<0)settings.seconds=30;
+if(settings.mode!=="practice")settings.mode="timed";
+function saveSettings(){lsSet("clo-settings",settings);refreshStart()}
+
+/* ---------- tree ---------- */
+var PALETTE=[["#ef5350"],["#ffd54f"],["#4fc3f7"],["#f48fb1"],["#ba68c8"],["#81c784"],["#ffb74d"]];
+var ROWS=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},{y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}];
+var BAUBLES=[];
+(function(){var id=0;ROWS.forEach(function(row,ri){for(var i=0;i<row.count;i++){
+ var x=row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1);
+ BAUBLES.push({id:id,x:x,y:row.y,color:PALETTE[(id+ri)%PALETTE.length][0]});id++;
+}})})();
+var SOFT_ORDER=BAUBLES.slice().sort(function(a,b){return((a.id*8)%21)-((b.id*8)%21)}).map(function(b){return b.id});
+var baubleEls=[];
+BAUBLES.forEach(function(b){
+ var btn=document.createElement("button");
+ btn.className="bauble";btn.setAttribute("aria-label","Bauble");
+ btn.style.left=b.x+"%";btn.style.top=b.y+"%";btn.style.color=b.color;
+ btn.innerHTML='<span class="ring"></span><span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>';
+ btn.addEventListener("pointerdown",function(e){e.preventDefault();tapBauble(b.id)});
+ $("baubles").appendChild(btn);baubleEls.push(btn);
+});
+/* snow */
+(function(){var s=$("snow");for(var i=0;i<36;i++){var f=document.createElement("i");
+ var size=3+((i*13)%5);f.style.left=((i*37.7)%100)+"%";f.style.width=size+"px";f.style.height=size+"px";
+ f.style.animationDuration=(7+((i*7)%8))+"s";f.style.animationDelay=(-((i*11)%14))+"s";
+ f.style.opacity=0.35+((i*17)%50)/100;s.appendChild(f)}})();
+
+/* ---------- song ---------- */
+function w(t){return{text:t,notes:[].slice.call(arguments,1)}}
+var CHORUS=[
+ {bass:48,words:[w("Jingle",76,76),w("bells,",76),w("jingle",76,76),w("bells,",76),w("jingle",76,79),w("all",72),w("the",74),w("way",76)]},
+ {bass:53,words:[w("Oh",77),w("what",77),w("fun",77),w("it",77),w("is",77),w("to",76),w("ride",76),w("in",76),w("a",76),w("one-horse",76,74),w("open",74,76),w("sleigh,",74),w("hey!",67)]},
+ {bass:48,words:[w("Jingle",76,76),w("bells,",76),w("jingle",76,76),w("bells,",76),w("jingle",76,79),w("all",72),w("the",74),w("way",76)]},
+ {bass:53,words:[w("Oh",77),w("what",77),w("fun",77),w("it",77),w("is",77),w("to",76),w("ride",76),w("in",76),w("a",76),w("one-horse",79,79),w("open",77,74),w("sleigh!",72)]}
+];
+var VERSE=[
+ {bass:48,words:[w("Dashing",67,76),w("through",74),w("the",72),w("snow,",67),w("in",67),w("a",67),w("one-horse",67,76),w("open",74,72),w("sleigh,",69)]},
+ {bass:55,words:[w("O'er",69),w("the",77),w("fields",76),w("we",74),w("go,",71),w("laughing",79,79),w("all",77),w("the",74),w("way",76)]},
+ {bass:48,words:[w("Bells",67),w("on",76),w("bobtail",74,72),w("ring,",67),w("making",67,76),w("spirits",74,72),w("bright",69)]},
+ {bass:50,words:[w("What",69),w("fun",69),w("it",77),w("is",76),w("to",74),w("ride",79),w("and",79),w("sing",79),w("a",79),w("sleighing",81,79),w("song",77),w("tonight!",74,72)]}
+];
+function buildCycle(cycle){
+ var transpose=Math.min(cycle*2,6);
+ var defs=cycle===0?CHORUS:VERSE.concat(CHORUS);
+ var notes=[],phrases=[];
+ defs.forEach(function(def,pi){
+  var words=[];
+  def.words.forEach(function(word){
+   var start=notes.length;
+   word.notes.forEach(function(m){notes.push({midi:m+transpose,bass:def.bass+transpose,phrase:pi,start:false})});
+   words.push({text:word.text,start:start,end:notes.length-1});
+  });
+  notes[words[0].start].start=true;
+  phrases.push({words:words});
+ });
+ return{notes:notes,phrases:phrases};
+}
+
+/* ---------- audio ---------- */
+var AC=null;
+function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(midi,dur,type,vol,when){
+ if(!settings.sound)return;var ac=audio();if(!ac)return;
+ var t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||"triangle";o.frequency.value=440*Math.pow(2,(midi-69)/12);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.22,t+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
+ o.connect(g).connect(ac.destination);o.start(t);o.stop(t+(dur||0.35)+0.05);
+}
+function bell(midi,when){tone(midi,0.5,"sine",0.16,when);tone(midi+12,0.35,"sine",0.07,when)}
+function buzz(p){if(settings.haptics&&navigator.vibrate)navigator.vibrate(p)}
+function sfxBad(){tone(45,0.25,"sawtooth",0.14);tone(44,0.3,"sawtooth",0.12,0.05);buzz([60,40,60])}
+function sfxMiss(){tone(52,0.15,"sine",0.08)}
+function sfxStar(){[88,91,95,98].forEach(function(m,i){bell(m,i*0.07)});buzz(40)}
+function sfxHo(){[0,0.22,0.44].forEach(function(d){tone(53,0.16,"sawtooth",0.05,d);tone(41,0.16,"triangle",0.1,d)})}
+function sfxJingle(){for(var i=0;i<6;i++)tone(96+((i*7)%5),0.18,"sine",0.05,i*0.09)}
+
+/* ---------- game state ---------- */
+var phase="idle"; /* idle countdown playing done */
+var cfg=null,targets=[],redId=-1,stolenId=-1;
+var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[];
+var endAt=0,startAt=0,tickTimer=null,spawnedAt={},starAt=0,starShown=false,starTimer=null;
+var songCycle=0,song=buildCycle(0),songPos=0,chorusDone=false;
+var ladderStep=0,ladderBase=0;
+var distractTimers=[],distractQueue=[],frenzy=false,blaze=false,savedThisRound=false;
+var LADDER=[0,2,4,5,7,9,11,12,14,16];
+
+function total(){return hits+bonus}
+function progress(){if(!cfg||cfg.mode==="practice")return Math.min(1,hits/40);
+ return Math.min(1,Math.max(0,(performance.now()-startAt)/(cfg.seconds*1000)))}
+function isFrenzy(){if(!cfg||cfg.mode==="practice")return false;
+ var left=(endAt-performance.now())/1000;return left<=(cfg.seconds===15?5:10)&&left>0}
+
+/* Keep the screen awake during a timed round (silent no-op where unsupported) */
+var wakeLock=null;
+function requestWakeLock(){
+ if(!("wakeLock" in navigator)||wakeLock)return;
+ try{navigator.wakeLock.request("screen").then(function(lock){
+  wakeLock=lock;
+  lock.addEventListener("release",function(){if(wakeLock===lock)wakeLock=null});
+ }).catch(function(){})}catch(e){}
+}
+function releaseWakeLock(){
+ if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
+}
+function banner(text,color,ms){var b=$("banner");b.textContent=text;b.style.color=color||"#ffd54f";
+ b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("show")},ms||900)}
+function floater(x,y,text,bad){var f=document.createElement("div");f.className="floater"+(bad?" bad":"");
+ f.textContent=text;var scene=$("scene").getBoundingClientRect(),tree=$("tree").getBoundingClientRect();
+ f.style.left=(tree.left-scene.left+tree.width*x/100)+"px";
+ f.style.top=(tree.top-scene.top+tree.height*y/100)+"px";
+ $("scene").appendChild(f);setTimeout(function(){f.remove()},850)}
+
+function renderBaubles(){
+ var d=cfg?DIFF[cfg.difficulty]:DIFF.normal;
+ var scale=1-(1-d.shrinkTo)*progress();
+ var size=Math.max(40,d.px*scale+14); /* tap area, min 40 */
+ var softCount=blaze?21:Math.min(21,Math.floor(total()/2));
+ var soft={};SOFT_ORDER.slice(0,softCount).forEach(function(id){soft[id]=1});
+ BAUBLES.forEach(function(b){
+  var el=baubleEls[b.id];
+  el.style.width=size+"px";el.style.height=size+"px";
+  el.className="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(b.id===stolenId?" stolen":"");
+  var ring="";
+  if(targets.indexOf(b.id)>=0&&cfg&&cfg.mode==="timed"&&phase==="playing"){
+   var limit=d.timeout*(frenzy?1.25:1);
+   var frac=Math.max(0,Math.min(1,1-(performance.now()-(spawnedAt[b.id]||performance.now()))/limit));
+   ring='<span class="ring" style="background:conic-gradient(#ffffff '+Math.round(frac*360)+'deg,rgba(255,255,255,.15) 0)"></span>';
+  }
+  el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(b.id===redId?'<span class="x">✕</span>':"");
+  var sway=(cfg&&phase==="playing"&&(frenzy||progress()>0.6))?d.sway:0;
+  el.style.marginLeft=sway?((b.id%2?1:-1)*sway*Math.sin(performance.now()/420+b.id))+"px":"0";
+ });
+ $("glow").style.opacity=blaze?0.95:Math.min(0.75,total()/35*0.75);
+}
+function renderHud(){
+ $("hudScore").textContent=total();
+ $("hudStreak").textContent=streak;
+ $("streakStat").className="stat"+(streak>=5?" hot":"");
+ if(cfg&&cfg.mode==="practice"){$("hudTimer").textContent=hits;$("timerLbl").textContent="Hits"}
+ else{var left=Math.max(0,(endAt-performance.now())/1000);
+  $("hudTimer").textContent=Math.ceil(left);
+  $("timerStat").className="stat"+(frenzy?" hot":"");
+  $("timerFill").style.width=(cfg?left/cfg.seconds*100:100)+"%"}
+ renderLyrics();
+}
+function renderLyrics(){
+ var note=song.notes[Math.min(songPos,song.notes.length-1)];
+ var phrase=song.phrases[note?note.phrase:0];
+ $("lyricWords").innerHTML=phrase.words.map(function(word){
+  var cls=songPos>word.end?"done":songPos>=word.start?"now":"";
+  return '<span class="'+cls+'">'+word.text+"</span>"}).join(" ");
+ $("songFill").style.width=(songPos/song.notes.length*100)+"%";
+ $("songCount").textContent=songPos+"/"+song.notes.length;
+}
+
+function pickBauble(exclude){
+ var pool=BAUBLES.filter(function(b){return exclude.indexOf(b.id)<0&&b.id!==stolenId});
+ if(!pool.length)pool=BAUBLES.filter(function(b){return exclude.indexOf(b.id)<0});
+ return pool[Math.floor(Math.random()*pool.length)].id;
+}
+function maybeRed(){
+ redId=-1;
+ if(cfg.mode==="practice"&&cfg.difficulty==="easy")return;
+ var d=DIFF[cfg.difficulty],p=d.decoy[0]+(d.decoy[1]-d.decoy[0])*progress();
+ if(Math.random()<p)redId=pickBauble(targets);
+}
+function spawnReplacement(oldId){
+ var others=targets.filter(function(t){return t!==oldId});
+ var nid=pickBauble(others.concat(redId>=0?[redId]:[]));
+ targets=others.concat([nid]);spawnedAt[nid]=performance.now();
+ maybeRed();
+}
+function ensureTargets(){
+ var want=frenzy?2:1;
+ while(targets.length<want){var nid=pickBauble(targets.concat(redId>=0?[redId]:[]));
+  targets.push(nid);spawnedAt[nid]=performance.now()}
+ if(targets.length>want)targets=targets.slice(0,want);
+}
+
+function playSongNote(){
+ var note=song.notes[songPos];
+ if(!note)return;
+ bell(note.midi);
+ if(songPos>=8)sfxJingleSoft();
+ if(note.start&&songPos>=16){tone(note.bass,0.9,"triangle",0.16);tone(note.bass+7,0.9,"sine",0.07)}
+ songPos++;
+ if(songPos>=song.notes.length){
+  bonus+=5;blaze=true;chorusDone=true;
+  [72,76,79,84].forEach(function(m,i){bell(m+Math.min(songCycle*2,6),i*0.09)});
+  banner("🎵 Song complete! +5","#ffd54f",1600);buzz([50,50,50,50,120]);
+  songCycle++;song=buildCycle(songCycle);songPos=0;
+  setTimeout(function(){if(total()<35)blaze=false;renderBaubles()},2200);
+ }
+}
+function sfxJingleSoft(){tone(98,0.15,"sine",0.035);tone(101,0.15,"sine",0.03,0.06)}
+
+function breakStreak(){streak=0;ladderStep=0}
+function songBack(){songPos=Math.max(0,songPos-2)}
+
+function tapBauble(id){
+ if(phase!=="playing")return;
+ var b=BAUBLES[id];
+ if(targets.indexOf(id)>=0){
+  var now=performance.now();
+  if(spawnedAt[id])reactions.push(now-spawnedAt[id]);
+  hits++;streak++;bestStreak=Math.max(bestStreak,streak);
+  playSongNote();
+  /* streak ladder shimmer under melody */
+  tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.05);
+  ladderStep++;
+  if(streak%10===0){[0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06)});
+   ladderBase=Math.min(6,ladderBase+2);banner("🔥 "+streak+" streak!","#ffb74d",800)}
+  buzz(18);
+  floater(b.x,b.y,"+1");
+  if(total()>=35&&!blaze){blaze=true;banner("🌟 Full blaze!","#ffd54f",1100)}
+  spawnReplacement(id);
+ }else if(id===redId){
+  reds++;misses++;breakStreak();songBack();sfxBad();
+  $("tree").classList.remove("shake");void $("tree").offsetWidth;$("tree").classList.add("shake");
+  floater(b.x,b.y,"✕",true);banner("Red! 😖","#ff8a80",650);
+  redId=-1;maybeRed();
+ }else{
+  misses++;breakStreak();sfxMiss();floater(b.x,b.y,"·",true);
+ }
+ renderBaubles();renderHud();
+}
+$("scene").addEventListener("pointerdown",function(e){
+ if(phase!=="playing")return;
+ if(e.target.closest(".bauble")||e.target.closest("#star")||e.target.closest("button"))return;
+ misses++;breakStreak();sfxMiss();renderHud();
+});
+$("star").addEventListener("pointerdown",function(e){
+ e.preventDefault();e.stopPropagation();
+ if(phase!=="playing"||!starShown)return;
+ hideStar();bonus+=3;sfxStar();banner("🌟 +3","#ffd54f",800);renderBaubles();renderHud();
+});
+function showStar(){
+ var b=BAUBLES[pickBauble(targets.concat(redId>=0?[redId]:[]))];
+ var st=$("star");st.style.left=b.x+"%";st.style.top=b.y+"%";st.style.display="block";
+ starShown=true;starTimer=setTimeout(hideStar,1600);
+}
+function hideStar(){$("star").style.display="none";starShown=false;clearTimeout(starTimer)}
+
+/* ---------- distractions ---------- */
+var KINDS=["santa","reindeer","elf","snowman","sleigh","snowball","gingerbread","penguin","presents","twinkles","gust","bichons","grinch"];
+var KIND_MS={santa:2100,reindeer:2100,elf:2100,snowman:2100,sleigh:3000,snowball:2400,gingerbread:2600,penguin:2400,presents:2400,twinkles:2200,gust:2000,bichons:2600,grinch:2800};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function scheduleDistractions(){
+ clearDistractions();
+ if(!settings.distractions)return;
+ distractQueue=shuffle(KINDS);
+ var totalMs=cfg.mode==="practice"?90000:cfg.seconds*1000;
+ var count=cfg.mode==="practice"?14:Math.max(2,Math.round(cfg.seconds/30*5));
+ for(var i=0;i<count;i++){
+  (function(i){
+   var at=totalMs*(0.12+0.8*(i+Math.random()*0.7)/count);
+   distractTimers.push(setTimeout(function(){
+    if(phase==="playing")showDistraction(distractQueue[i%distractQueue.length]);
+   },at));
+  })(i);
+ }
+}
+function clearDistractions(){distractTimers.forEach(clearTimeout);distractTimers=[];$("distract").innerHTML="";stolenId=-1}
+function showDistraction(kind){
+ var box=$("distract");if(box.children.length)return;
+ var el=document.createElement("div");el.className="cameo";
+ var side=["left","right","bottom"][Math.floor(Math.random()*3)];
+ var dur=KIND_MS[kind];
+ function peek(html){
+  el.innerHTML=html;
+  if(side==="left"){el.style.left="2px";el.style.bottom="16%";el.style.animation="peekL "+dur+"ms ease-in-out forwards"}
+  else if(side==="right"){el.style.right="2px";el.style.bottom="16%";el.style.animation="peekR "+dur+"ms ease-in-out forwards"}
+  else{el.style.left="38%";el.style.bottom="0";el.style.animation="peekB "+dur+"ms ease-in-out forwards"}
+ }
+ if(kind==="santa"){peek('🎅<span class="bubble">Ho ho ho!</span>');sfxHo()}
+ else if(kind==="reindeer"){peek("🦌");tone(88,0.2,"sine",0.05)}
+ else if(kind==="elf"){peek("🧝");tone(91,0.15,"sine",0.05);tone(95,0.15,"sine",0.05,0.12)}
+ else if(kind==="snowman"){peek("⛄")}
+ else if(kind==="sleigh"){el.innerHTML="🛷🎅";el.style.top="6%";el.style.left="0";
+  el.style.animation="cross "+dur+"ms linear forwards";sfxJingle()}
+ else if(kind==="snowball"){el.innerHTML="💥❄️";el.style.left=(12+Math.random()*60)+"%";el.style.top=(14+Math.random()*40)+"%";
+  el.style.animation="splat "+dur+"ms ease-out forwards";tone(48,0.2,"sine",0.1)}
+ else if(kind==="gingerbread"){el.innerHTML="🍪";el.style.bottom="4%";el.style.left="0";
+  el.style.animation="cross "+dur+"ms linear forwards";tone(84,0.12,"square",0.03)}
+ else if(kind==="penguin"){el.innerHTML="🐧";el.style.left=(15+Math.random()*55)+"%";el.style.bottom="10%";
+  el.style.animation="flop "+dur+"ms ease-in forwards";tone(70,0.25,"sine",0.07,0.5)}
+ else if(kind==="presents"){el.innerHTML="🎁";el.style.left=(10+Math.random()*65)+"%";el.style.bottom="3%";
+  el.style.animation="bounceP "+dur+"ms ease-in-out forwards";tone(79,0.15,"triangle",0.07)}
+ else if(kind==="twinkles"){
+  el.style.inset="0";
+  var cols=["#fff","#bae6fd","#fbcfe8","#bbf7d0"];
+  BAUBLES.forEach(function(b,i){var d=document.createElement("span");d.className="twinkleDot";
+   d.style.left=b.x+"%";d.style.top=b.y+"%";var s=8+(i%4)*4;d.style.width=s+"px";d.style.height=s+"px";
+   d.style.background=cols[i%4];d.style.boxShadow="0 0 12px 3px "+cols[i%4];d.style.animationDelay=(i*0.06)+"s";
+   el.appendChild(d)});
+  sfxJingle();
+ }
+ else if(kind==="gust"){el.innerHTML="🌬️❄️❄️";el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="44px";
+  el.style.animation="gust "+dur+"ms ease-in-out forwards";tone(60,0.7,"sine",0.04)}
+ else if(kind==="bichons"){peek('🐩🐩<span class="lbl">Coco &amp; Chanel</span>');tone(93,0.12,"sine",0.06);tone(93,0.12,"sine",0.06,0.18)}
+ else if(kind==="grinch"){
+  var pool=BAUBLES.filter(function(b){return targets.indexOf(b.id)<0&&b.id!==redId});
+  var victim=pool[Math.floor(Math.random()*pool.length)];
+  stolenId=victim.id;renderBaubles();
+  peek("💚");tone(50,0.4,"sawtooth",0.05);
+  setTimeout(function(){stolenId=-1;if(phase==="playing")renderBaubles()},dur-300);
+ }
+ box.appendChild(el);
+ setTimeout(function(){el.remove()},dur+60);
+}
+
+/* ---------- flow ---------- */
+function setScreen(name){
+ $("headStart").style.display=name==="start"?"block":"none";
+ $("hud").style.display=name==="game"?"flex":"none";
+ $("timerBar").style.display=name==="game"&&cfg&&cfg.mode==="timed"?"block":"none";
+ $("lyrics").style.display=name==="game"?"block":"none";
+ $("treeWrap").style.display=name==="results"?"none":"flex";
+ $("results").style.display=name==="results"?"block":"none";
+ $("startBtns").style.display=name==="start"?"block":"none";
+ $("gameBtns").style.display=name==="game"?"flex":"none";
+ $("resBtns").style.display=name==="results"?"block":"none";
+ $("endPracticeBtn").style.display=cfg&&cfg.mode==="practice"?"block":"none";
+ $("quitBtn").style.display=cfg&&cfg.mode==="practice"?"none":"block";
+}
+function resetRound(){
+ hits=0;bonus=0;misses=0;reds=0;timeouts=0;streak=0;bestStreak=0;reactions=[];
+ songCycle=0;song=buildCycle(0);songPos=0;chorusDone=false;
+ ladderStep=0;ladderBase=0;blaze=false;frenzy=false;savedThisRound=false;
+ targets=[];redId=-1;stolenId=-1;hideStar();clearDistractions();
+}
+function startGame(){
+ audio();
+ cfg={mode:settings.mode,seconds:settings.seconds,difficulty:settings.difficulty};
+ if(cfg.mode==="timed")requestWakeLock();
+ resetRound();setScreen("game");renderBaubles();renderHud();
+ if(cfg.mode==="practice"){beginPlay();return}
+ phase="countdown";
+ var n=3;banner(n,"#fff",650);tone(72,0.2,"triangle",0.15);
+ var iv=setInterval(function(){
+  n--;
+  if(n>0){banner(n,"#fff",650);tone(72,0.2,"triangle",0.15)}
+  else{clearInterval(iv);banner("GO! 🎄","#69f0ae",600);tone(84,0.35,"triangle",0.2);beginPlay()}
+ },700);
+ tickTimer=iv;
+}
+function beginPlay(){
+ phase="playing";startAt=performance.now();
+ endAt=startAt+cfg.seconds*1000;
+ ensureTargets();maybeRed();renderBaubles();renderHud();
+ /* golden star: roughly once a round, not guaranteed */
+ if(Math.random()<0.8){
+  var at=cfg.mode==="practice"?12000+Math.random()*20000:(0.25+Math.random()*0.55)*cfg.seconds*1000;
+  starAt=setTimeout(function(){if(phase==="playing")showStar()},at);
+ }
+ scheduleDistractions();
+ clearInterval(tickTimer);
+ tickTimer=setInterval(tick,90);
+}
+function tick(){
+ if(phase!=="playing")return;
+ var now=performance.now();
+ if(cfg.mode==="timed"&&now>=endAt){endRound();return}
+ var f=isFrenzy();
+ if(f&&!frenzy){frenzy=true;banner("⚡ FRENZY!","#ffd54f",900);ensureTargets();sfxJingle()}
+ if(!f&&frenzy)frenzy=false;
+ /* target timeouts */
+ if(cfg.mode==="timed"){
+  var limit=DIFF[cfg.difficulty].timeout*(frenzy?1.25:1);
+  targets.slice().forEach(function(id){
+   if(now-(spawnedAt[id]||now)>limit){
+    timeouts++;misses++;breakStreak();songBack();
+    banner("Too slow! 🐌","#ffcc80",650);tone(55,0.25,"triangle",0.12);buzz(50);
+    spawnReplacement(id);
+   }
+  });
+ }
+ renderBaubles();renderHud();
+}
+function endRound(){
+ phase="done";releaseWakeLock();maybeShowUpdateToast();clearInterval(tickTimer);clearTimeout(starAt);hideStar();clearDistractions();
+ targets=[];redId=-1;
+ [72,76,79,84].forEach(function(m,i){bell(m,i*0.1)});
+ buzz([60,60,120]);
+ var taps=hits+misses,acc=taps?Math.round(hits/taps*100):100;
+ var avg=reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):0;
+ if(cfg.mode==="practice"){
+  $("resTitle").textContent="Practice done 🌲";
+  $("resScore").textContent=hits;
+  $("resStats").innerHTML="hits · best streak <b>"+bestStreak+"</b> · accuracy <b>"+acc+"%</b>"+
+   (avg?"<br>average reaction <b>"+avg+"ms</b>":"")+"<br>Practice scores aren't saved to the leaderboard.";
+  $("nameRow").style.display="none";
+ }else{
+  $("resTitle").textContent=total()>=35?"🌟 Full blaze — amazing!":total()>=25?"🎄 Brilliant!":total()>=15?"✨ Lovely work!":"Time's up!";
+  $("resScore").textContent=total();
+  $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
+   " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
+   (avg?" · average reaction <b>"+avg+"ms</b>":"")+
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+(chorusDone?" · 🎵 chorus complete!":"");
+  $("nameRow").style.display="flex";
+  $("nameInput").value=getSharedName()||lsGet("clo-name","");
+ }
+ $("savedMsg").style.display="none";
+ setScreen("results");renderBaubles();
+}
+function quitToMenu(){
+ phase="idle";releaseWakeLock();maybeShowUpdateToast();clearInterval(tickTimer);clearTimeout(starAt);hideStar();clearDistractions();
+ targets=[];redId=-1;cfg=null;setScreen("start");refreshStart();renderBaubles();
+}
+
+/* ---------- shared family leaderboard (Google Sheet + offline outbox) ----------
+   One service for all of James's games; this game is differentiated by
+   game:"christmas-lights-out" and board:"{length}s-{difficulty}".
+   Every saved score is written to a localStorage outbox (with its run_id)
+   BEFORE any network attempt, so a score is never lost if Google or the
+   connection is down — it syncs later. Retries: on load, on 'online',
+   when the leaderboard opens, and on a backoff timer while the page is open. */
+var GAME_ID="christmas-lights-out";
+var LB_ENDPOINT="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+var OUTBOX_KEY="jjhq-lb-outbox:"+GAME_ID;
+var boardFilter=30,boardDiff=settings.difficulty;
+var serverRows=null,serverBoardKey="",boardOffline=false,boardFromCache=false;
+var syncInFlight=null,syncTimer=null;
+
+function board(){return lsGet("clo-scores",[])}
+function outbox(){return lsGet(OUTBOX_KEY,[])}
+function saveOutbox(q){lsSet(OUTBOX_KEY,q)}
+function boardKey(seconds,difficulty){return seconds+"s-"+difficulty}
+function newRunId(){
+ if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+ return "clo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+"-"+Math.random().toString(36).slice(2,10);
+}
+function refreshStart(){
+ $("setupChip").textContent=settings.mode==="practice"
+  ?"🌲 Practice · "+DIFF[settings.difficulty].label
+  :settings.seconds+"s · "+DIFF[settings.difficulty].label;
+ var mine=board().filter(function(s){return s.seconds===settings.seconds});
+ $("boardBtn").textContent=mine.length?"🏆 Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"🏆 Leaderboard";
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+function queueScore(entry){
+ var q=outbox();
+ if(q.some(function(i){return i.run_id===entry.run_id}))return;
+ q.push({game:GAME_ID,board:entry.board,name:entry.name,score:entry.score,
+  run_id:entry.run_id,played_at:entry.played_at,meta:entry.meta,
+  queued_at:new Date().toISOString(),attempts:0,next_retry_at:0});
+ saveOutbox(q);
+}
+/* Scores saved before sync existed: give them a run_id and queue them once,
+   so they join the family board instead of staying stranded on this device. */
+function migrateLegacyScores(){
+ var rows=board(),changed=false;
+ rows.forEach(function(r){
+  if(!r.run_id){
+   r.run_id=newRunId();
+   r.board=boardKey(r.seconds,r.difficulty);
+   r.played_at=r.date||new Date().toISOString();
+   r.meta={hits:r.hits||0,bonus:r.bonus||0};
+   changed=true;queueScore(r);
+  }
+ });
+ if(changed)lsSet("clo-scores",rows);
+}
+function markSynced(runId){
+ var rows=board(),changed=false;
+ rows.forEach(function(r){if(r.run_id===runId&&!r.synced){r.synced=true;changed=true}});
+ if(changed)lsSet("clo-scores",rows);
+}
+function postScore(item){
+ var body={game:item.game,board:item.board,name:item.name,score:item.score,
+  run_id:item.run_id,played_at:item.played_at,meta:item.meta||{}};
+ var ctrl=("AbortController" in window)?new AbortController():null;
+ var timer=ctrl?setTimeout(function(){ctrl.abort()},8000):null;
+ return fetch(LB_ENDPOINT,{method:"POST",
+   headers:{"Content-Type":"text/plain"},body:JSON.stringify(body),
+   signal:ctrl?ctrl.signal:undefined})
+  .then(function(res){
+   if(timer)clearTimeout(timer);
+   if(!res.ok)throw new Error("HTTP "+res.status);
+   return res.json().catch(function(){return{ok:true}});
+  })
+  .then(function(data){
+   /* duplicate = the sheet already has this run_id: that counts as synced */
+   if(data&&(data.ok||data.inserted||data.duplicate))return true;
+   throw new Error("not accepted");
+  })
+  .catch(function(){if(timer)clearTimeout(timer);return false});
+}
+function scheduleSyncRetry(){
+ clearTimeout(syncTimer);
+ var q=outbox();if(!q.length)return;
+ var now=Date.now(),next=Math.min.apply(null,q.map(function(i){return i.next_retry_at||0}));
+ var delay=Math.max(1000,Math.min(120000,(next||now)-now));
+ syncTimer=setTimeout(function(){flushOutbox(false)},delay);
+}
+function flushOutbox(force){
+ if(syncInFlight)return syncInFlight;
+ var q=outbox();
+ if(!q.length){updateSyncNote();return Promise.resolve(true)}
+ var now=Date.now();
+ var due=q.filter(function(i){return force||!i.next_retry_at||i.next_retry_at<=now});
+ if(!due.length){scheduleSyncRetry();return Promise.resolve(false)}
+ updateSyncNote();
+ var chain=Promise.resolve();
+ due.forEach(function(item){
+  chain=chain.then(function(){
+   return postScore(item).then(function(ok){
+    var cur=outbox();
+    if(ok){
+     saveOutbox(cur.filter(function(i){return i.run_id!==item.run_id}));
+     markSynced(item.run_id);
+    }else{
+     cur.forEach(function(i){
+      if(i.run_id===item.run_id){
+       i.attempts=(i.attempts||0)+1;
+       i.next_retry_at=Date.now()+Math.min(120000,5000*Math.pow(2,Math.min(i.attempts-1,5)));
+      }
+     });
+     saveOutbox(cur);
+    }
+   });
+  });
+ });
+ syncInFlight=chain.then(function(){
+  syncInFlight=null;scheduleSyncRetry();updateSyncNote();
+  if($("boardWrap").classList.contains("open"))fetchBoard();
+  return outbox().length===0;
+ });
+ return syncInFlight;
+}
+function updateSyncNote(){
+ var el=$("boardSyncNote");if(!el)return;
+ var pending=outbox().length;
+ if(boardOffline){
+  el.innerHTML="📴 <b>Offline</b> — showing "+(boardFromCache?"the <b>last-seen</b> family board":"local scores")+". New scores are saved and <b>will sync later</b>."+
+   (pending?" ("+pending+" waiting)":"");
+ }else if(pending){
+  el.innerHTML="Shared <b>family leaderboard</b> · syncing "+pending+" score"+(pending===1?"":"s")+"…";
+ }else{
+  el.innerHTML="Shared <b>family leaderboard</b> — synced via Google Sheets ✓";
+ }
+}
+function loadCachedBoard(key){
+ var cached=lsGet("clo-board-cache:"+key,null);
+ if(cached&&cached.rows){serverRows=cached.rows;serverBoardKey=key;boardFromCache=true;return true}
+ return false;
+}
+function fetchBoard(){
+ var key=boardKey(boardFilter,boardDiff);
+ if(serverBoardKey!==key&&loadCachedBoard(key))renderBoardList(); /* last-seen board, instantly */
+ return fetch(LB_ENDPOINT+"?game="+encodeURIComponent(GAME_ID)+
+   "&board="+encodeURIComponent(key)+"&limit=50")
+  .then(function(res){if(!res.ok)throw new Error("HTTP "+res.status);return res.json()})
+  .then(function(data){
+   serverRows=(data&&data.scores)||[];serverBoardKey=key;boardOffline=false;boardFromCache=false;
+   lsSet("clo-board-cache:"+key,{rows:serverRows,fetched_at:new Date().toISOString()});
+   renderBoardList();updateSyncNote();
+  })
+  .catch(function(){
+   boardOffline=true;
+   if(!(serverRows&&serverBoardKey===key&&boardFromCache)){
+    if(!loadCachedBoard(key)){serverRows=null;serverBoardKey=""}
+   }
+   renderBoardList();updateSyncNote();
+  });
+}
+function mergedRows(){
+ var key=boardKey(boardFilter,boardDiff);
+ var queued=outbox().filter(function(i){return i.board===key});
+ var queuedIds={};queued.forEach(function(i){queuedIds[i.run_id]=1});
+ if(serverRows&&serverBoardKey===key){
+  var seen={},rows=[];
+  serverRows.forEach(function(s){
+   if(s.run_id)seen[s.run_id]=1;
+   rows.push({name:s.name,score:Number(s.score)||0,date:s.played_at||s.received_at,
+    difficulty:boardDiff,queued:!!queuedIds[s.run_id]});
+  });
+  queued.forEach(function(i){
+   if(!seen[i.run_id])rows.push({name:i.name,score:Number(i.score)||0,date:i.played_at,
+    difficulty:boardDiff,queued:true});
+  });
+  return rows;
+ }
+ /* offline / not fetched yet: local scores only, queued ones marked */
+ return board().filter(function(s){return s.seconds===boardFilter&&s.difficulty===boardDiff})
+  .map(function(s){return{name:s.name,score:Number(s.score)||0,date:s.played_at||s.date,
+   difficulty:s.difficulty,queued:!!queuedIds[s.run_id]}});
+}
+function renderBoardList(){
+ document.querySelectorAll("#segBoard button").forEach(function(b){
+  b.className=+b.dataset.v===boardFilter?"on":""});
+ document.querySelectorAll("#segBoardDiff button").forEach(function(b){
+  b.className=b.dataset.v===boardDiff?"on":""});
+ var rows=mergedRows().sort(function(a,b){
+  return b.score-a.score||String(a.date).localeCompare(String(b.date))}).slice(0,20);
+ if(!rows.length){
+  $("boardList").innerHTML='<div class="empty">No '+boardFilter+'s · '+DIFF[boardDiff].label+
+   ' scores yet.<br>Play a round and be the first! 🎄</div>';return}
+ var medals=["🥇","🥈","🥉"];
+ $("boardList").innerHTML=rows.map(function(s,i){
+  var d=new Date(s.date);
+  var when=isNaN(d)?"":d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
+  return '<div class="lbRow"><span class="rank">'+(medals[i]||(i+1))+'</span>'+
+   '<span class="who">'+escapeHtml(s.name)+'<br><span class="meta">'+
+   (DIFF[s.difficulty]?DIFF[s.difficulty].label:"")+(when?" · "+when:"")+
+   (s.queued?' · <span class="syncing">syncing…</span>':"")+"</span></span>"+
+   '<span class="pts">'+escapeHtml(s.score)+"</span></div>"}).join("");
+}
+function renderBoard(){renderBoardList();updateSyncNote();fetchBoard()}
+function openBoard(seconds){
+ boardFilter=seconds;boardDiff=settings.difficulty;
+ renderBoard();openSheet("boardWrap");
+ flushOutbox(true); /* retry anything queued, then fetchBoard re-runs */
+}
+$("saveBtn").addEventListener("click",function(){
+ if(savedThisRound||!cfg)return;
+ var name=($("nameInput").value||"").trim()||"Player";
+ setSharedName(name);lsSet("clo-name",name);
+ var taps=hits+misses;
+ var entry={name:name,score:total(),hits:hits,bonus:bonus,difficulty:cfg.difficulty,
+  seconds:cfg.seconds,date:new Date().toISOString(),
+  run_id:newRunId(),board:boardKey(cfg.seconds,cfg.difficulty),
+  played_at:new Date().toISOString(),
+  meta:{hits:hits,bonus:bonus,
+   accuracy:taps?Math.round(hits/taps*100):100,
+   reaction_ms:reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):null},
+  synced:false};
+ var rows=board();rows.push(entry);lsSet("clo-scores",rows.slice(-300));
+ queueScore(entry); /* local outbox first — never lose a score */
+ savedThisRound=true;
+ $("nameRow").style.display="none";
+ $("savedMsg").textContent="Saved ✓ — syncing to the family leaderboard…";
+ $("savedMsg").style.display="block";
+ refreshStart();buzz(40);
+ flushOutbox(true).then(function(){
+  var stillQueued=outbox().some(function(i){return i.run_id===entry.run_id});
+  $("savedMsg").textContent=stillQueued
+   ?"Saved ✓ — offline right now, it will sync to the family leaderboard later"
+   :"Saved ✓ — you're on the shared family leaderboard!";
+ });
+});
+
+/* ---------- settings UI ---------- */
+function segWire(id,key,cast){
+ document.querySelectorAll("#"+id+" button").forEach(function(b){
+  b.addEventListener("click",function(){settings[key]=cast?cast(b.dataset.v):b.dataset.v;saveSettings();syncSettings()});
+ });
+}
+segWire("segMode","mode");segWire("segSecs","seconds",Number);segWire("segDiff","difficulty");
+function tglWire(id,key){$(id).addEventListener("click",function(){settings[key]=!settings[key];saveSettings();syncSettings()})}
+$("settingsName").addEventListener("change",function(){
+ var n=this.value.trim();if(n)setSharedName(n);syncSettings();
+});
+tglWire("tglSound","sound");tglWire("tglHaptics","haptics");tglWire("tglDistract","distractions");
+function syncSettings(){
+ [["segMode",settings.mode],["segSecs",String(settings.seconds)],["segDiff",settings.difficulty]].forEach(function(pair){
+  document.querySelectorAll("#"+pair[0]+" button").forEach(function(b){b.className=b.dataset.v===pair[1]?"on":""});
+ });
+ $("tglSound").className="switch"+(settings.sound?" on":"");
+ $("tglHaptics").className="switch"+(settings.haptics?" on":"");
+ $("tglDistract").className="switch"+(settings.distractions?" on":"");
+ $("muteBtn").textContent=settings.sound?"🔊 Sound":"🔇 Muted";
+ var sn=$("settingsName");if(document.activeElement!==sn)sn.value=getSharedName()||lsGet("clo-name","");
+}
+function openSheet(id){$(id).classList.add("open")}
+function closeSheet(id){$(id).classList.remove("open")}
+$("gearBtn").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
+$("resGearBtn").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
+$("setupChip").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
+$("settingsDone").addEventListener("click",function(){closeSheet("settingsWrap")});
+$("howBtn").addEventListener("click",function(){openSheet("howWrap")});
+$("howDone").addEventListener("click",function(){closeSheet("howWrap")});
+$("boardBtn").addEventListener("click",function(){openBoard(settings.seconds)});
+$("resBoardBtn").addEventListener("click",function(){openBoard(cfg?cfg.seconds:settings.seconds)});
+$("boardDone").addEventListener("click",function(){closeSheet("boardWrap")});
+$("shareDone").addEventListener("click",function(){closeSheet("shareWrap")});
+
+/* ---------- share (in-app: native share sheet, else copy, else prompt) ---------- */
+var SHARE_URL="https://jameshgj.github.io/JJHQ-games/christmas/";
+function showSharePrompt(){
+ $("shareUrl").value=SHARE_URL;
+ openSheet("shareWrap");
+ setTimeout(function(){var i=$("shareUrl");i.focus();i.select()},60);
+}
+function copyShareLink(){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+  navigator.clipboard.writeText(SHARE_URL).then(function(){
+   banner("Link copied!","#69f0ae",1600);
+  }).catch(showSharePrompt);
+ }else{
+  showSharePrompt();
+ }
+}
+$("shareBtn").addEventListener("click",function(){
+ var data={title:"Christmas Lights Out!",
+  text:"Tap the gold bauble — dodge the red! Beat my score 🎄",
+  url:SHARE_URL};
+ if(navigator.share&&(!navigator.canShare||navigator.canShare(data))){
+  try{
+   var p=navigator.share(data);
+   if(p&&p.catch)p.catch(function(err){
+    if(!err||err.name!=="AbortError")copyShareLink();
+   });
+  }catch(e){copyShareLink()}
+ }else{
+  copyShareLink();
+ }
+});
+$("shareUrl").addEventListener("click",function(){this.select()});
+document.querySelectorAll("#segBoard button").forEach(function(b){
+ b.addEventListener("click",function(){boardFilter=+b.dataset.v;renderBoard()});
+});
+document.querySelectorAll("#segBoardDiff button").forEach(function(b){
+ b.addEventListener("click",function(){boardDiff=b.dataset.v;renderBoard()});
+});
+["settingsWrap","boardWrap","shareWrap","howWrap"].forEach(function(id){
+ $(id).addEventListener("click",function(e){if(e.target===$(id))closeSheet(id)});
+});
+
+/* ---------- buttons ---------- */
+$("playBtn").addEventListener("click",startGame);
+$("againBtn").addEventListener("click",startGame);
+$("restartBtn").addEventListener("click",startGame);
+$("quitBtn").addEventListener("click",quitToMenu);
+$("endPracticeBtn").addEventListener("click",function(){if(phase==="playing")endRound()});
+$("resMenuBtn").addEventListener("click",quitToMenu);
+$("muteBtn").addEventListener("click",function(){settings.sound=!settings.sound;saveSettings();syncSettings()});
+
+/* idle tree: a few soft baubles lit */
+hits=8;renderBaubles();hits=0;
+syncSettings();refreshStart();setScreen("start");
+/* leaderboard sync: retry queued scores now, when back online, when the
+   page becomes visible again, and periodically (backoff timer) while open */
+migrateLegacyScores();
+flushOutbox(true);
+window.addEventListener("online",function(){
+ flushOutbox(true);
+ if($("boardWrap").classList.contains("open"))fetchBoard();
+});
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState!=="visible")return;
+ flushOutbox(true);
+ if(phase==="playing"&&cfg&&cfg.mode==="timed")requestWakeLock(); /* lock drops when hidden */
+});
+setInterval(function(){flushOutbox(false)},60000);
+
+/* ---------- offline (shared JJHQ service worker) ----------
+   Only on the real GitHub Pages origin over https; silently does nothing
+   inside the Muse sandbox or anywhere else. An update never reloads
+   mid-game: the toast waits until the round is over, and only a tap
+   on it activates the new version. */
+var waitingWorker=null,updatePending=false,updateReloading=false;
+function maybeShowUpdateToast(){
+ if(updatePending&&phase!=="playing"&&phase!=="countdown")
+  $("updateToast").classList.add("show");
+}
+$("updateToast").addEventListener("click",function(){
+ if(updateReloading)return;updateReloading=true;
+ $("updateToast").classList.remove("show");
+ if(waitingWorker){
+  try{waitingWorker.postMessage({type:"SKIP_WAITING"})}catch(e){}
+  setTimeout(function(){location.reload()},1200); /* fallback if no controllerchange */
+ }else location.reload();
+});
+(function registerOffline(){
+ if(!("serviceWorker" in navigator))return;
+ if(location.protocol!=="https:")return;
+ var swUrl="https://jameshgj.github.io/JJHQ-games/sw.js";
+ try{if(new URL(swUrl).origin!==location.origin)return}catch(e){return}
+ navigator.serviceWorker.addEventListener("controllerchange",function(){
+  if(updateReloading)location.reload();
+ });
+ navigator.serviceWorker.register(swUrl,{scope:"/JJHQ-games/"}).then(function(reg){
+  function track(worker){
+   if(!worker)return;
+   worker.addEventListener("statechange",function(){
+    if(worker.state==="installed"&&navigator.serviceWorker.controller){
+     waitingWorker=worker;updatePending=true;maybeShowUpdateToast();
+    }
+   });
+  }
+  if(reg.waiting&&navigator.serviceWorker.controller){
+   waitingWorker=reg.waiting;updatePending=true;maybeShowUpdateToast();
+  }
+  reg.addEventListener("updatefound",function(){track(reg.installing)});
+ }).catch(function(){/* offline support is a bonus, never an error */});
+})();
+</script>
+</body>
+</html>
