@@ -39,18 +39,38 @@
   .wrap{max-width:980px;margin:0 auto;padding:0 14px 26px;}
   /* slim title row — Home pill lives here on every screen */
   .toprow{display:flex;align-items:center;gap:10px;padding:12px 2px 4px;}
-  .brand{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.2px;}
+  .brand{font-family:"Baloo 2",ui-rounded,system-ui,sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:.2px;white-space:nowrap;}
+  @media (max-width:480px){ .brand{font-size:.94rem;} .toprow{gap:7px;} }
   .toprow .spacer{flex:1;}
   .home-pill{
     display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);
     background:var(--card);border:2px solid rgba(23,58,107,.14);border-radius:999px;
-    padding:7px 14px;font-weight:800;font-size:.92rem;min-height:36px;box-shadow:0 3px 0 rgba(23,58,107,.14);
+    padding:7px 14px;font-weight:800;font-size:.92rem;min-height:36px;box-shadow:0 3px 0 rgba(23,58,107,.14);white-space:nowrap;line-height:1.15;
   }
   .icon-btn{
     border:2px solid rgba(23,58,107,.14);background:var(--card);color:var(--ink);
     border-radius:999px;width:42px;height:42px;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;
     box-shadow:0 3px 0 rgba(23,58,107,.14);padding:0;
   }
+  .expand-btn{
+    display:inline-flex;align-items:center;gap:5px;border:2px solid rgba(23,58,107,.14);
+    background:var(--sunny);color:#173a6b;border-radius:999px;padding:7px 13px;
+    font-weight:800;font-size:.9rem;min-height:38px;box-shadow:0 3px 0 rgba(23,58,107,.18);
+    white-space:nowrap;line-height:1.15;
+  }
+  .expand-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(23,58,107,.18);}
+  /* immersive (pseudo-fullscreen fallback, e.g. iPhone Safari) */
+  body.pseudo-fs{overflow:hidden;padding-bottom:0;}
+  body.pseudo-fs .wrap{
+    position:fixed;inset:0;z-index:60;width:100%;height:100dvh;overflow-y:auto;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 70%);
+  }
+  body.pseudo-fs.in-game .wrap{overflow:hidden;}
+  html:fullscreen body,html:-webkit-full-screen body{padding-bottom:0;}
+  /* in game: the frame IS the screen — no title row, no page margins */
+  body.in-game .toprow{display:none;}
+  body.in-game .wrap{max-width:none;padding:0;}
+  body.pseudo-fs.in-game .wrap{padding:0;}
   section.screen{display:none;}
   section.screen.on{display:block;}
   /* ---------- entry ---------- */
@@ -112,40 +132,156 @@
     display:inline-block;background:var(--card);border-radius:999px;padding:9px 20px;font-weight:800;
     box-shadow:0 4px 0 rgba(23,58,107,.14);margin:14px 0 22px;
   }
-  /* ---------- game ---------- */
-  .hud{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;}
-  .hud .lvl{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.02rem;margin-right:2px;}
-  .hud .stat{
-    background:var(--card);border-radius:999px;padding:5px 10px;font-weight:800;font-size:.9rem;
-    box-shadow:0 3px 0 rgba(23,58,107,.13);white-space:nowrap;
+  /* ---------- game: full-screen stage, HUD + skills overlay INSIDE the frame ---------- */
+  #screen-game{
+    height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  .hud .spacer{flex:1;}
-  .ctl-btn{
-    background:var(--card);color:var(--ink);border:2px solid rgba(23,58,107,.13);border-radius:999px;
-    padding:6px 11px;font-weight:800;font-size:.92rem;min-height:38px;box-shadow:0 3px 0 rgba(23,58,107,.13);
-  }
-  .ctl-btn[aria-pressed="true"]{background:var(--sunny);color:#173a6b;}
-  .ctl-btn:disabled{opacity:.45;box-shadow:none;}
+  body.pseudo-fs #screen-game{height:100dvh;}
+  html:fullscreen #screen-game,html:-webkit-full-screen #screen-game{height:100dvh;}
   .canvas-wrap{
-    position:relative;margin:10px auto 0;border-radius:18px;overflow:hidden;
-    box-shadow:var(--shadow);background:#8fd8ff;
-    width:min(100%,calc((100dvh - 300px)*16/9));min-width:min(100%,320px);
+    --skill-btn-h:76px; --frame-bottom-pad:8px;
+    position:relative;width:100%;height:100%;margin:0;overflow:hidden;background:#8fd8ff;
   }
-  @media (max-height:560px){ .canvas-wrap{width:min(100%,calc((100dvh - 235px)*16/9));} }
-  #gameCanvas{display:block;width:100%;aspect-ratio:16/9;touch-action:none;}
-  .zoom-ctl{position:absolute;right:8px;top:8px;display:flex;gap:6px;}
+  body.pseudo-fs .canvas-wrap{--frame-bottom-pad:max(env(safe-area-inset-bottom,0px),8px);}
+  .canvas-wrap:fullscreen,.canvas-wrap:-webkit-full-screen{
+    width:100%;height:100%;--frame-bottom-pad:max(env(safe-area-inset-bottom,0px),8px);
+  }
+  #gameCanvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;}
+  /* top HUD overlay */
+  .hud{
+    position:absolute;top:0;left:0;right:0;z-index:20;
+    display:flex;align-items:center;gap:5px;flex-wrap:nowrap;pointer-events:none;
+    padding:calc(8px + env(safe-area-inset-top,0px))
+            calc(8px + env(safe-area-inset-right,0px)) 8px
+            calc(8px + env(safe-area-inset-left,0px));
+  }
+  .hud>*{pointer-events:auto;}
+  .hud .spacer{flex:1;pointer-events:none;}
+  .hud .home-pill{
+    padding:6px 9px;font-size:.88rem;min-height:38px;
+    background:rgba(255,255,255,.88);color:#173a6b;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .hud .stats{
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;line-height:1.15;
+    background:rgba(23,58,107,.72);color:#fff;border-radius:999px;
+    padding:6px 10px;font-weight:800;font-size:.86rem;min-height:38px;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 3px 10px rgba(23,58,107,.25);
+  }
+  .hud .lvl{font-family:"Baloo 2",sans-serif;}
+  @media (max-width:760px){ .hud .lvl{display:none;} }
+  @media (max-width:560px){ .hud .minor{display:none;} }
+  .ctl-btn{
+    background:rgba(255,255,255,.88);color:#173a6b;border:2px solid rgba(23,58,107,.13);
+    border-radius:999px;padding:6px 8px;font-weight:800;font-size:.9rem;min-height:38px;line-height:1.15;
+    box-shadow:0 3px 0 rgba(23,58,107,.18);white-space:nowrap;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .ctl-btn[aria-pressed="true"]{background:rgba(255,217,61,.94);color:#173a6b;}
+  .ctl-btn:disabled{opacity:.45;box-shadow:none;}
+  .hud .expand-btn{min-height:38px;padding:6px 10px;background:rgba(255,217,61,.94);}
+  /* side controls (zoom / restart / map) */
+  .zoom-ctl{
+    position:absolute;z-index:20;display:flex;flex-direction:column;gap:6px;
+    right:calc(8px + env(safe-area-inset-right,0px));
+    top:calc(60px + env(safe-area-inset-top,0px));
+  }
   .zoom-ctl button{
-    width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.88);color:#173a6b;
-    font-size:1.15rem;font-weight:800;box-shadow:0 3px 8px rgba(23,58,107,.3);padding:0;
+    width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.78);color:#173a6b;
+    font-size:1.08rem;font-weight:800;box-shadow:0 3px 8px rgba(23,58,107,.3);padding:0;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .zoom-ctl button.fit{font-size:.78rem;}
+  /* quota-met Done pill + iPhone fullscreen hint */
+  .done-btn{
+    position:absolute;z-index:21;left:50%;transform:translateX(-50%);
+    top:calc(60px + env(safe-area-inset-top,0px));
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.05rem;color:#173a6b;
+    background:rgba(255,217,61,.95);border:none;border-radius:999px;padding:10px 24px;
+    min-height:46px;box-shadow:0 5px 0 #d9a90f,0 10px 22px rgba(23,58,107,.3);white-space:nowrap;
+  }
+  .fs-hint{
+    position:absolute;z-index:21;display:none;align-items:center;gap:8px;
+    left:calc(8px + env(safe-area-inset-left,0px));
+    top:calc(60px + env(safe-area-inset-top,0px));max-width:min(260px,62vw);
+    background:rgba(23,58,107,.82);color:#fff;border-radius:16px;padding:9px 12px;
+    font-weight:800;font-size:.84rem;line-height:1.3;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  .fs-hint.on{display:flex;}
+  .fs-hint button{
+    flex:0 0 auto;border:none;background:rgba(255,255,255,.22);color:#fff;border-radius:50%;
+    width:26px;height:26px;min-height:26px;font-weight:800;padding:0;
+  }
+  /* hint pill, just above the skill bar */
+  .hint{
+    position:absolute;z-index:19;left:50%;transform:translateX(-50%);
+    bottom:calc(var(--skill-btn-h) + var(--frame-bottom-pad) + 20px);
+    width:max-content;max-width:min(640px,calc(100% - 20px));
+    text-align:center;font-weight:800;font-size:.94rem;color:#173a6b;
+    background:rgba(255,255,255,.88);border-radius:999px;padding:8px 16px;margin:0;
+    min-height:38px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px rgba(23,58,107,.22);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  /* skill bar: bottom overlay inside the frame, thumb zone */
+  .skill-bar{
+    position:absolute;z-index:20;left:0;right:0;bottom:0;
+    display:flex;gap:8px;justify-content:center;align-items:stretch;pointer-events:none;
+    padding:10px calc(10px + env(safe-area-inset-right,0px))
+            var(--frame-bottom-pad) calc(10px + env(safe-area-inset-left,0px));
+    background:linear-gradient(180deg,rgba(23,58,107,0),rgba(23,58,107,.20));
+  }
+  .skill-btn{
+    pointer-events:auto;flex:1 1 0;min-width:0;max-width:128px;height:var(--skill-btn-h);
+    border:3px solid transparent;border-radius:18px;padding:6px 2px 5px;color:#173a6b;
+    background:var(--sk,#eee);
+    background:color-mix(in srgb,var(--sk,#eee) 88%,transparent);
+    font-weight:800;box-shadow:0 5px 0 rgba(23,58,107,.25);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .skill-btn .ic{font-size:1.6rem;line-height:1.12;}
+  .skill-btn .nm{font-size:.84rem;line-height:1.15;white-space:nowrap;}
+  .skill-btn .ct{
+    background:rgba(255,255,255,.88);border-radius:999px;padding:0 10px;
+    font-size:.88rem;line-height:1.35;min-width:32px;margin-top:2px;
+  }
+  .skill-btn.sel{border-color:#173a6b;transform:translateY(-5px) scale(1.05);box-shadow:0 10px 0 rgba(23,58,107,.28);}
+  .skill-btn:disabled{opacity:.42;box-shadow:none;}
+  .skill-empty{
+    pointer-events:auto;flex:1;max-width:560px;height:var(--skill-btn-h);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-weight:800;font-size:1rem;color:#173a6b;
+    background:rgba(255,255,255,.88);border-radius:18px;padding:10px 16px;
+    box-shadow:0 4px 0 rgba(23,58,107,.18);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  /* short landscape phones: slimmer bars so the world keeps the height */
+  @media (orientation:landscape) and (max-height:560px){
+    .canvas-wrap{--skill-btn-h:54px;}
+    .skill-btn{flex-direction:row;gap:6px;max-width:190px;border-radius:16px;
+      background:color-mix(in srgb,var(--sk,#eee) 80%,transparent);}
+    .skill-btn .ic{font-size:1.3rem;}
+    .skill-btn .nm{font-size:.86rem;}
+    .skill-btn .ct{margin-top:0;padding:0 8px;}
+    .skill-empty{font-size:.92rem;}
+    .hint{font-size:.86rem;min-height:34px;padding:6px 14px;background:rgba(255,255,255,.82);
+      bottom:calc(var(--skill-btn-h) + var(--frame-bottom-pad) + 16px);}
+    .zoom-ctl{top:calc(56px + env(safe-area-inset-top,0px));gap:5px;}
+    .zoom-ctl button{width:37px;height:37px;}
+    .done-btn{top:calc(56px + env(safe-area-inset-top,0px));}
+    .fs-hint{top:calc(56px + env(safe-area-inset-top,0px));}
   }
   .overlay{
-    position:fixed;inset:0;display:none;align-items:center;justify-content:center;
-    background:rgba(16,38,72,.45);padding:16px;text-align:center;z-index:40;
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+    background:rgba(16,38,72,.45);padding:16px;text-align:center;z-index:30;
   }
   .overlay.on{display:flex;}
   .overlay .panel{
     background:var(--card);color:var(--ink);border-radius:24px;padding:22px 24px;max-width:440px;width:100%;
-    box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,1.6,.4,1);max-height:92dvh;overflow:auto;
+    box-shadow:var(--shadow);animation:pop .35s cubic-bezier(.2,1.6,.4,1);max-height:calc(100% - 8px);overflow:auto;
   }
   @keyframes pop{from{transform:scale(.7);opacity:0;}to{transform:scale(1);opacity:1;}}
   .overlay h2{font-family:"Baloo 2",sans-serif;font-size:2rem;margin:.1em 0;}
@@ -157,30 +293,6 @@
     font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.25rem;color:#173a6b;background:var(--sunny);
     border:none;border-radius:999px;padding:13px 34px;min-height:56px;box-shadow:0 6px 0 #d9a90f;
   }
-  .hint{
-    text-align:center;font-weight:800;color:var(--ink);background:var(--card);border-radius:999px;
-    padding:9px 18px;margin:12px auto 0;max-width:640px;box-shadow:0 3px 0 rgba(23,58,107,.12);
-    min-height:42px;display:flex;align-items:center;justify-content:center;
-  }
-  .skill-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:12px;}
-  .skill-btn{
-    border:3px solid transparent;border-radius:18px;padding:10px 4px 8px;min-height:78px;color:#173a6b;
-    background:var(--sk,#eee);font-weight:800;box-shadow:0 5px 0 rgba(23,58,107,.22);
-    display:flex;flex-direction:column;align-items:center;gap:1px;
-  }
-  .skill-btn .ic{font-size:1.75rem;line-height:1.1;}
-  .skill-btn .nm{font-size:.92rem;}
-  .skill-btn .ct{
-    background:rgba(255,255,255,.85);border-radius:999px;padding:1px 11px;font-size:.9rem;min-width:34px;
-  }
-  .skill-btn.sel{border-color:#173a6b;transform:translateY(-4px) scale(1.04);box-shadow:0 9px 0 rgba(23,58,107,.25);}
-  .skill-btn:disabled{opacity:.38;box-shadow:none;}
-  .skill-empty{
-    text-align:center;font-weight:800;font-size:1.05rem;color:var(--ink-soft);
-    background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 0 rgba(23,58,107,.12);
-  }
-  .rotate-hint{display:none;text-align:center;font-weight:800;color:var(--ink-soft);margin-top:8px;}
-  @media (orientation:portrait) and (max-width:640px){ .rotate-hint{display:block;} }
   /* leaderboard + gear */
   .board-list{list-style:none;margin:10px 0;padding:0;}
   .board-list li{
@@ -224,6 +336,7 @@
     <span class="brand">🐾 Critter Rescue</span>
     <span class="spacer"></span>
     <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+    <button class="expand-btn" id="expandBtnTop" aria-pressed="false" aria-label="Expand to fullscreen">⛶ Full</button>
     <button class="icon-btn" id="muteBtn" aria-label="Sound on or off" aria-pressed="false">🔊</button>
   </div>
 
@@ -250,7 +363,7 @@
       <div class="how-step"><span class="n">2</span><span>Tap a <b>skill</b> at the bottom, then tap a <b>critter</b> to give it that job.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
-      <p style="font-weight:800;color:var(--ink-soft)">Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again. Pinch or use ＋ to zoom, drag to look around.</p>
+      <p style="font-weight:800;color:var(--ink-soft)">Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again. Pinch or use ＋ to zoom, drag to look around. Tap ⛶ Full for fullscreen.</p>
       <button class="small-btn back-btn" data-back>← Back</button>
     </div>
   </section>
@@ -274,28 +387,38 @@
     <div style="margin-top:18px"><button class="small-btn" id="stepLevels">🗺️ Levels</button></div>
   </section>
 
-  <!-- GAME -->
+  <!-- GAME: HUD, hint and skills all live inside the frame -->
   <section class="screen" id="screen-game">
-    <div class="hud">
-      <span class="lvl" id="hudLevel">Level 1</span>
-      <span class="stat" id="hudOut" title="Critters out">🐾 0</span>
-      <span class="stat" id="hudSaved" title="Saved / needed">🏠 0/6</span>
-      <span class="stat" id="hudLost" title="Lost">💫 0</span>
-      <span class="stat" id="hudTime" title="Time">⏱ 0:00</span>
-      <span class="spacer"></span>
-      <button class="ctl-btn" id="pauseBtn" aria-label="Pause">⏸</button>
-      <button class="ctl-btn" id="speedBtn" aria-pressed="false" aria-label="Fast forward">⏩ 1×</button>
-      <button class="ctl-btn" id="restartBtn" aria-label="Restart level">↻</button>
-      <button class="ctl-btn" id="doneBtn" disabled style="display:none">🏁 Done</button>
-      <button class="ctl-btn" id="quitBtn" aria-label="Level map">🗺️</button>
-    </div>
     <div class="canvas-wrap" id="canvasWrap">
       <canvas id="gameCanvas" aria-label="Critter Rescue game board. Tap a skill, then tap a critter."></canvas>
-      <div class="zoom-ctl">
-        <button id="zoomOut" aria-label="Zoom out">−</button>
-        <button id="zoomFit" aria-label="Fit whole level">⤢</button>
-        <button id="zoomIn" aria-label="Zoom in">＋</button>
+      <div class="hud">
+        <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
+        <span class="stats">
+          <span class="lvl" id="hudLevel">Level 1</span>
+          <span id="hudSaved" title="Saved / needed">🏠 0/6</span>
+          <span id="hudTime" title="Time">⏱ 0:00</span>
+          <span class="minor" id="hudOut" title="Critters out">🐾 0</span>
+          <span class="minor" id="hudLost" title="Lost">💫 0</span>
+        </span>
+        <span class="spacer"></span>
+        <button class="ctl-btn" id="pauseBtn" aria-label="Pause">⏸</button>
+        <button class="ctl-btn" id="speedBtn" aria-pressed="false" aria-label="Fast forward">⏩1×</button>
+        <button class="expand-btn" id="expandBtn" aria-pressed="false" aria-label="Expand to fullscreen">⛶ Full</button>
       </div>
+      <div class="zoom-ctl">
+        <button id="zoomIn" aria-label="Zoom in">＋</button>
+        <button id="zoomFit" class="fit" aria-label="Fit whole level" title="Fit whole level">Fit</button>
+        <button id="zoomOut" aria-label="Zoom out">−</button>
+        <button id="restartBtn" aria-label="Restart level" title="Restart level">↻</button>
+        <button id="quitBtn" aria-label="Level map" title="Level map">🗺️</button>
+      </div>
+      <button class="done-btn" id="doneBtn" disabled style="display:none">🏁 Done</button>
+      <div class="fs-hint" id="fsHint">
+        <span>Add to Home Screen for true fullscreen</span>
+        <button id="fsHintClose" aria-label="Dismiss fullscreen hint">✕</button>
+      </div>
+      <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
+      <div class="skill-bar" id="skillBar"></div>
       <div class="overlay" id="pauseOverlay">
         <div class="panel">
           <h2>⏸ Paused</h2>
@@ -304,6 +427,8 @@
             <button class="next-btn" id="resumeBtn">▶ Keep going</button>
             <button class="small-btn" id="pauseRestartBtn">↻ Restart</button>
             <button class="small-btn" id="pauseLevelsBtn">🗺️ Levels</button>
+            <button class="small-btn" id="pauseMuteBtn" aria-pressed="false">🔊 Sound on</button>
+            <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
           </div>
         </div>
       </div>
@@ -320,9 +445,6 @@
         </div>
       </div>
     </div>
-    <p class="rotate-hint">↻ Turn sideways for a bigger view!</p>
-    <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
-    <div class="skill-bar" id="skillBar"></div>
   </section>
 
   <!-- LEADERBOARD -->
@@ -1235,9 +1357,18 @@ function showScreen(name){
   ["entry","how","levels","step","game","board","gear"].forEach(function(s){
     $("screen-"+s).classList.toggle("on",s===name);
   });
+  document.body.classList.toggle("in-game",name==="game");
   if(name==="entry"){ refreshEntry(); startEntryAnim(); }
   else stopEntryAnim();
-  if(name!=="game"){ stopLoop(); releaseWake(); }
+  if(name!=="game"){
+    stopLoop(); releaseWake();
+    /* leaving the game while the frame itself is native-fullscreen would
+       strand the next screen outside the fullscreen element */
+    if(fsElement()===$("canvasWrap")) exitNativeFs();
+  } else {
+    resizeCanvas();
+    requestAnimationFrame(resizeCanvas);
+  }
   window.scrollTo(0,0);
 }
 function toast(msg,ms,onTap){
@@ -1295,7 +1426,7 @@ function startLevel(i){
   $("hudLevel").textContent=(i+1)+" · "+G.lv.name;
   $("pauseOverlay").classList.remove("on");
   $("finishOverlay").classList.remove("on");
-  $("speedBtn").textContent="⏩ 1×"; $("speedBtn").setAttribute("aria-pressed","false");
+  $("speedBtn").textContent="⏩1×"; $("speedBtn").setAttribute("aria-pressed","false");
   setHint(G.lv.hint);
   buildSkillBar(); updateHud(); resizeCanvas();
   showScreen("game");
@@ -1367,27 +1498,45 @@ function updateHud(){
 var canvas=$("gameCanvas"), ctx=canvas.getContext("2d");
 function resizeCanvas(){
   var r=canvas.getBoundingClientRect();
-  if(r.width<10) return;
+  if(r.width<10||r.height<10) return;
   var dpr=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(r.width*dpr);
-  canvas.height=Math.round(r.width*9/16*dpr);
+  canvas.height=Math.round(r.height*dpr);
 }
 window.addEventListener("resize",resizeCanvas);
-function viewTransform(){
+window.addEventListener("orientationchange",function(){
+  setTimeout(resizeCanvas,60); setTimeout(resizeCanvas,320);
+});
+/* HUD zones inside the frame: keep the world clear of the top bar and of
+   the hint + skill bar at the bottom whenever it fits between them */
+function hudInsets(r){
+  var shortLandscape=r.width>r.height&&r.height<560;
+  return { top:62, bottom:shortLandscape?118:156 };
+}
+function viewLayout(){
   var r=canvas.getBoundingClientRect();
   var fit=Math.min(r.width/W,r.height/H);
   var scale=fit*view.zoom;
-  var ox=(r.width-W*scale)/2+view.panX;
-  var oy=(r.height-H*scale)/2+view.panY;
-  return {scale:scale,ox:ox,oy:oy,r:r};
+  var worldW=W*scale, worldH=H*scale;
+  var ins=hudInsets(r);
+  var availH=r.height-ins.top-ins.bottom;
+  var baseOy;
+  if(worldH<=availH) baseOy=ins.top+(availH-worldH)*0.86; /* sit low, sky above */
+  else baseOy=(r.height-worldH)/2;
+  return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,
+          baseOx:(r.width-worldW)/2,baseOy:baseOy};
+}
+function viewTransform(){
+  var L=viewLayout();
+  return {scale:L.scale,ox:L.baseOx+view.panX,oy:L.baseOy+view.panY,r:L.r,layout:L};
 }
 function clampPan(){
-  var r=canvas.getBoundingClientRect();
-  var fit=Math.min(r.width/W,r.height/H);
-  var maxX=Math.max(0,(W*fit*view.zoom-r.width)/2+30);
-  var maxY=Math.max(0,(H*fit*view.zoom-r.height)/2+30);
+  var L=viewLayout();
+  var maxX=Math.max(0,(L.worldW-L.r.width)/2+30);
   view.panX=clamp(view.panX,-maxX,maxX);
-  view.panY=clamp(view.panY,-maxY,maxY);
+  var oyMin=Math.min(L.baseOy,L.r.height-L.worldH-16);
+  var oyMax=Math.max(L.baseOy,16);
+  view.panY=clamp(L.baseOy+view.panY,oyMin,oyMax)-L.baseOy;
 }
 function screenToWorld(px,py){
   var v=viewTransform();
@@ -1491,10 +1640,9 @@ function setZoom(z){
   view.zoom=clamp(z,1,2.6);
   if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; return; }
   view.panX*=view.zoom/old;
-  /* anchor to the ground, where the critters are */
-  var r=canvas.getBoundingClientRect();
-  var fit=Math.min(r.width/W,r.height/H);
-  view.panY=-(H*fit*view.zoom-r.height)/2;
+  /* anchor to the ground, where the critters are, clear of the skill bar */
+  var L=viewLayout();
+  view.panY=(L.r.height-L.ins.bottom-L.worldH)-L.baseOy;
   clampPan();
 }
 $("zoomIn").onclick=function(){ setZoom(view.zoom*1.35); };
@@ -1525,14 +1673,77 @@ function startLoop(){
   rafId=requestAnimationFrame(frame);
 }
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId=null; }
+function drawStageBackdrop(time,r){
+  /* scenery filling the whole frame around the world stage, so a tall
+     portrait phone reads as sky above and meadow below, not dead space */
+  var sky=ctx.createLinearGradient(0,0,0,r.height);
+  sky.addColorStop(0,"#6fc9ff"); sky.addColorStop(0.55,"#aee3ff"); sky.addColorStop(1,"#dff6e8");
+  ctx.fillStyle=sky; ctx.fillRect(0,0,r.width,r.height);
+  /* faint rainbow + birds in the tall portrait sky */
+  if(r.height>r.width*1.15){
+    var rb=["#ff7a59","#ffd93d","#58c24a","#2f9df4","#9b7bff"];
+    ctx.lineWidth=Math.max(7,r.width*0.022); ctx.globalAlpha=0.20;
+    rb.forEach(function(col,i){
+      ctx.strokeStyle=col;
+      ctx.beginPath();
+      ctx.arc(r.width*0.44,r.height*0.56,r.width*(0.46-i*0.028),Math.PI*1.08,Math.PI*1.92);
+      ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+    ctx.strokeStyle="rgba(23,58,107,.55)"; ctx.lineWidth=2.4; ctx.lineCap="round";
+    [[0.24,0.30],[0.34,0.34],[0.62,0.27]].forEach(function(b,i){
+      var bx=b[0]*r.width+(calmMode?0:Math.sin(time*0.7+i*2)*7), by=b[1]*r.height;
+      var flap=calmMode?2:Math.sin(time*7+i*2.4)*3.5;
+      ctx.beginPath();
+      ctx.moveTo(bx-9,by+flap); ctx.quadraticCurveTo(bx-3,by-4,bx,by);
+      ctx.quadraticCurveTo(bx+3,by-4,bx+9,by+flap); ctx.stroke();
+    });
+  }
+  ctx.fillStyle="rgba(255,255,255,.85)";
+  var clouds=[[0.16,0.10,1],[0.78,0.07,0.8],[0.55,0.16,0.6],[0.30,0.24,0.5],[0.88,0.22,0.55]];
+  clouds.forEach(function(cl,i){
+    var cx=cl[0]*r.width+(calmMode?0:Math.sin(time*0.1+i*2.1)*12);
+    var cy=cl[1]*r.height, s=cl[2]*Math.max(0.7,r.width/620);
+    ellipse(ctx,cx,cy,46*s,18*s); ellipse(ctx,cx-30*s,cy+6*s,30*s,14*s);
+    ellipse(ctx,cx+32*s,cy+6*s,32*s,15*s);
+  });
+  /* far hills + meadow the skill bar sits on */
+  ctx.fillStyle="rgba(140,220,130,.75)";
+  ctx.beginPath(); ctx.moveTo(0,r.height);
+  ctx.quadraticCurveTo(r.width*0.25,r.height*0.76,r.width*0.52,r.height*0.905);
+  ctx.quadraticCurveTo(r.width*0.78,r.height*0.79,r.width,r.height*0.90);
+  ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="rgba(88,194,74,.9)";
+  ctx.beginPath(); ctx.moveTo(0,r.height);
+  ctx.quadraticCurveTo(r.width*0.35,r.height*0.895,r.width*0.65,r.height*0.945);
+  ctx.quadraticCurveTo(r.width*0.85,r.height*0.92,r.width,r.height*0.95);
+  ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
+}
 function drawGame(time){
   if(!G) return;
   var dpr=Math.min(2,window.devicePixelRatio||1);
   var v=viewTransform();
-  ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle="#8fd8ff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  drawStageBackdrop(time,v.r);
+  /* world stage: soft shadow + rounded clip */
+  var ww=W*v.scale, wh=H*v.scale;
+  var rad=Math.min(20,wh*0.06);
+  ctx.save();
+  ctx.shadowColor="rgba(23,58,107,.35)"; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
+  ctx.fillStyle="#8fd8ff";
+  roundRect(ctx,v.ox,v.oy,ww,wh,rad); ctx.fill();
+  ctx.restore();
+  ctx.save();
+  roundRect(ctx,v.ox,v.oy,ww,wh,rad); ctx.clip();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   drawScene(ctx,G,time,calmMode);
+  ctx.restore();
+  ctx.save();
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=2;
+  roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke();
+  ctx.restore();
+  ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   if(hoverCritter&&selectedSkill&&!paused&&G.critters.indexOf(hoverCritter)>=0){
     ctx.strokeStyle="#ffd93d"; ctx.lineWidth=3.4/v.scale*0.9+1.6;
     ctx.setLineDash([7,6]); ctx.lineDashOffset=calmMode?0:-time*26;
@@ -1619,7 +1830,7 @@ $("restartBtn").onclick=function(){ startLevel(currentLevel); };
 $("quitBtn").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("speedBtn").onclick=function(){
   speedMul=speedMul===1?2:1;
-  this.textContent="⏩ "+speedMul+"×";
+  this.textContent="⏩"+speedMul+"×";
   this.setAttribute("aria-pressed",speedMul===2?"true":"false");
 };
 document.addEventListener("visibilitychange",function(){
@@ -1633,6 +1844,94 @@ function requestWake(){
 function releaseWake(){
   try{ if(wakeLock){ wakeLock.release(); wakeLock=null; } }catch(e){}
 }
+
+/* ---------------- fullscreen / expand ----------------
+   Native fullscreen where the browser allows it (desktop, Android Chrome,
+   iPad). iPhone Safari has no element fullscreen (video only), and an
+   embedded frame may refuse it too — then a pseudo-fullscreen immersive
+   mode takes over so the button always does something visible. */
+var pseudoFs=false, fsHintDismissed=false;
+function fsElement(){
+  return document.fullscreenElement||document.webkitFullscreenElement||null;
+}
+function isIPhone(){
+  return /iPhone|iPod/.test(navigator.userAgent||"")&&!navigator.standalone;
+}
+function updateExpandUI(){
+  var on=!!fsElement()||pseudoFs;
+  [$("expandBtn"),$("expandBtnTop")].forEach(function(b){
+    if(!b) return;
+    b.textContent=on?"⤡ Exit":"⛶ Full";
+    b.setAttribute("aria-pressed",on?"true":"false");
+    b.setAttribute("aria-label",on?"Exit fullscreen":"Expand to fullscreen");
+  });
+  $("fsHint").classList.toggle("on",pseudoFs&&isIPhone()&&!fsHintDismissed);
+}
+function lockLandscape(){
+  try{
+    if(screen.orientation&&screen.orientation.lock){
+      var p=screen.orientation.lock("landscape");
+      if(p&&p.catch) p.catch(function(){});
+    }
+  }catch(e){}
+}
+function unlockOrientation(){
+  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
+}
+function setPseudoFs(on){
+  pseudoFs=on;
+  document.body.classList.toggle("pseudo-fs",on);
+  updateExpandUI();
+  resizeCanvas();
+  setTimeout(resizeCanvas,80); setTimeout(resizeCanvas,340);
+}
+function exitNativeFs(){
+  try{
+    var p=null;
+    if(document.exitFullscreen) p=document.exitFullscreen();
+    else if(document.webkitExitFullscreen) p=document.webkitExitFullscreen();
+    if(p&&p.catch) p.catch(function(){});
+  }catch(e){}
+  unlockOrientation();
+}
+function enterFullscreen(){
+  var inGame=$("screen-game").classList.contains("on");
+  var target=inGame?$("canvasWrap"):document.documentElement;
+  var req=target.requestFullscreen||target.webkitRequestFullscreen;
+  if(!req){ setPseudoFs(true); return; }
+  var result;
+  try{ result=req.call(target); }
+  catch(e){ setPseudoFs(true); return; }
+  if(result&&typeof result.then==="function"){
+    result.then(function(){ lockLandscape(); updateExpandUI(); resizeCanvas(); })
+          .catch(function(){ setPseudoFs(true); });
+  } else {
+    /* webkit-prefixed calls return nothing; if nothing actually entered
+       fullscreen shortly after, fall back to immersive mode */
+    setTimeout(function(){
+      if(fsElement()){ lockLandscape(); updateExpandUI(); resizeCanvas(); }
+      else if(!pseudoFs) setPseudoFs(true);
+    },380);
+  }
+}
+function toggleFullscreen(){
+  ensureAudio(); squeak(820);
+  if(fsElement()){ exitNativeFs(); updateExpandUI(); return; }
+  if(pseudoFs){ setPseudoFs(false); return; }
+  enterFullscreen();
+}
+function onFsChange(){
+  if(fsElement()) lockLandscape(); else unlockOrientation();
+  updateExpandUI();
+  resizeCanvas();
+  setTimeout(resizeCanvas,80); setTimeout(resizeCanvas,340);
+}
+document.addEventListener("fullscreenchange",onFsChange);
+document.addEventListener("webkitfullscreenchange",onFsChange);
+$("expandBtn").onclick=toggleFullscreen;
+$("expandBtnTop").onclick=toggleFullscreen;
+$("fsHintClose").onclick=function(){ fsHintDismissed=true; updateExpandUI(); };
+updateExpandUI();
 
 /* ---------------- entry critter parade ---------------- */
 function startEntryAnim(){
@@ -1767,6 +2066,11 @@ function saveName(input){
 function refreshMute(){
   $("muteBtn").textContent=muted?"🔇":"🔊";
   $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
+  var pm=$("pauseMuteBtn");
+  if(pm){
+    pm.textContent=muted?"🔇 Sound off":"🔊 Sound on";
+    pm.setAttribute("aria-pressed",muted?"true":"false");
+  }
   var gm=$("gearMute");
   gm.textContent=muted?"Off":"On";
   gm.setAttribute("aria-pressed",muted?"false":"true");
@@ -1777,6 +2081,7 @@ function setMuted(m){
 }
 $("muteBtn").onclick=function(){ setMuted(!muted); };
 $("gearMute").onclick=function(){ setMuted(!muted); };
+$("pauseMuteBtn").onclick=function(){ setMuted(!muted); };
 function refreshCalm(){
   document.body.classList.toggle("reduced",calmMode);
   var gc=$("gearCalm");
