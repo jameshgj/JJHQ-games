@@ -173,6 +173,13 @@
   .t-critter .face{ border-color:#2e9e5b !important; }
   .t-critter .face::before{ background:rgba(46,158,91,.13); }
   .t-elf .soon-big{ color:#e2574c; } .t-critter .soon-big{ color:#2e9e5b; }
+  .t-pal .face{ border-color:#ef6aa5 !important; }
+  .t-pal .face::before{ background:rgba(239,106,165,.14); }
+  .t-pal .soon-big{ color:#d94f8a; }
+  .scene .swing{ animation:swing 2.8s ease-in-out infinite; transform-box:fill-box; transform-origin:8% 92%; }
+  @keyframes swing{ 0%,100%{ transform:rotate(-3deg); } 50%{ transform:rotate(5deg); } }
+  .scene .blink{ animation:blink 3.4s steps(1,end) infinite; }
+  @keyframes blink{ 0%,91%,100%{ opacity:1; } 94%,97%{ opacity:0; } }
   .face-back{ transform:rotateY(180deg); align-items:flex-start; }
   .face-back .scene{ height:60px; flex-basis:60px; width:100%; opacity:1; filter:none; }
   .soon-big{ font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:21px; line-height:1.1; position:relative; }
@@ -554,6 +561,57 @@
         </span>
       </span>
     </button>
+    <button class="tile t-pal coming-soon" type="button" data-coming-soon data-soon-sound="beep" aria-expanded="false" aria-label="Pocket Pal — coming soon. Tap for more.">
+      <span class="flip-inner">
+        <span class="face face-front">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <ellipse cx="100" cy="104" rx="38" ry="5" fill="#2b2140" opacity=".08"/>
+            <path class="soundwave" d="M54 43 q-8 11 0 22" fill="none" stroke="#ef6aa5" stroke-width="4" stroke-linecap="round"/>
+            <path class="soundwave d1" d="M41 36 q-12 18 0 36" fill="none" stroke="#ef6aa5" stroke-width="4" stroke-linecap="round"/>
+            <path class="twinkle" d="M164 72 l2.6 6 6.4.8-4.7 4.4 1.2 6.3-5.5-3.1-5.5 3.1 1.2-6.3-4.7-4.4 6.4-.8z" fill="#f5b942"/>
+            <circle class="twinkle d2" cx="30" cy="20" r="3.4" fill="#35a7e8"/>
+            <g class="swing">
+              <circle cx="168" cy="22" r="14" fill="none" stroke="#9aa7b8" stroke-width="5"/>
+              <path d="M159 13 a12 12 0 0 1 9-4" fill="none" stroke="#e6edf5" stroke-width="3.4" stroke-linecap="round"/>
+            </g>
+            <circle cx="149" cy="31" r="5" fill="none" stroke="#9aa7b8" stroke-width="3.4"/>
+            <circle cx="138" cy="38" r="5" fill="none" stroke="#9aa7b8" stroke-width="3.4"/>
+            <g class="wiggle">
+              <path d="M100 7 C116 7 131 35 131 61 C131 86 117 101 100 101 C83 101 69 86 69 61 C69 35 84 7 100 7 Z" fill="#ff8fb8"/>
+              <ellipse cx="84" cy="33" rx="7" ry="13" fill="#ffc2d9" opacity=".9" transform="rotate(-18 84 33)"/>
+              <circle cx="124" cy="50" r="3" fill="#fff" opacity=".75"/>
+              <circle cx="75" cy="74" r="3" fill="#ffd166"/>
+              <circle cx="126" cy="70" r="2.6" fill="#b388ff"/>
+              <g transform="translate(85 19) scale(.62)"><path class="twinkle" d="M0 4 C-6 -3 -13 1 -9 7 L0 14 L9 7 C13 1 6 -3 0 4Z" fill="#fff"/></g>
+              <path class="twinkle d1" d="M115 17 l1.9 4.3 4.7.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.7-.6z" fill="#ffe066"/>
+              <rect x="79" y="36" width="42" height="34" rx="7" fill="#d7efc0" stroke="#c94a84" stroke-width="3"/>
+              <g class="bob" shape-rendering="crispEdges" fill="#33502e">
+                <rect x="88" y="42" width="4" height="8"/><rect x="108" y="42" width="4" height="8"/>
+                <rect x="92" y="46" width="16" height="4"/>
+                <rect x="88" y="50" width="24" height="12"/>
+                <rect x="92" y="62" width="5" height="4"/><rect x="103" y="62" width="5" height="4"/>
+                <rect class="blink" x="94" y="54" width="4" height="4" fill="#d7efc0"/>
+                <rect class="blink" x="102" y="54" width="4" height="4" fill="#d7efc0"/>
+                <rect x="98" y="59" width="4" height="2" fill="#d7efc0"/>
+              </g>
+              <circle cx="83" cy="85" r="6" fill="#fff" stroke="#c94a84" stroke-width="2.5"/><circle cx="83" cy="85" r="2.2" fill="#35a7e8"/>
+              <circle cx="100" cy="89" r="6.5" fill="#fff" stroke="#c94a84" stroke-width="2.5"/><circle cx="100" cy="89" r="2.4" fill="#f5b942"/>
+              <circle cx="117" cy="85" r="6" fill="#fff" stroke="#c94a84" stroke-width="2.5"/><circle cx="117" cy="85" r="2.2" fill="#2e9e5b"/>
+            </g>
+          </svg></span>
+          <span class="title">Pocket Pal</span>
+          <span class="desc">Hatch and care for your pocket pet!</span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🥚 pet</span></span>
+        </span>
+        <span class="face face-back">
+          <span class="scene" data-scene-clone aria-hidden="true"></span>
+          <span class="soon-big">🚧 Coming soon!</span>
+          <span class="soon-line">The egg is warming up… 🥚</span>
+          <span class="soon-sub">Feed, play, clean and tuck in your little pocket pet.</span>
+          <span class="soon-back-hint">↩ Tap to go back</span>
+        </span>
+      </span>
+    </button>
   </div>
 
   <h2 class="books">📚 Books</h2>
@@ -738,6 +796,8 @@
     sparkle: function(){ [1046, 1318, 1568, 2093].forEach(function(f, i){ tone(f, .3, 'triangle', .06, null, i * .07); }); },
     celebrate: function(){ [523, 659, 784, 1046, 784, 1046].forEach(function(f, i){ tone(f, .32, 'triangle', .08, null, i * .11); }); },
     pop: function(){ tone(520, .12, 'sine', .07, 860); },
+    beep: function(){ tone(1568, .09, 'square', .04); tone(2093, .14, 'square', .04, null, .11); },
+    beepBack: function(){ tone(1318, .09, 'square', .035); tone(987, .12, 'square', .035, null, .1); },
     wave: function(){ tone(880, .16, 'sine', .06); tone(1174, .24, 'sine', .05, null, .13); }
   };
   function play(name){ if (sounds[name]) sounds[name](); }
@@ -863,8 +923,9 @@
     tile.addEventListener('click', function(){
       var open = tile.classList.toggle('open');
       tile.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open){ play('boing'); burstAt(tile, 20); }
-      else { play('flipBack'); }
+      var soonSound = tile.getAttribute('data-soon-sound');
+      if (open){ play(soonSound || 'boing'); burstAt(tile, 20); }
+      else { play(soonSound ? soonSound + 'Back' : 'flipBack'); }
     });
   });
 
