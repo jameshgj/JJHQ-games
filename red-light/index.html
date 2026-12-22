@@ -323,7 +323,11 @@
     font-size: clamp(48px, 12.5vw, 112px); line-height: 1.02; margin: 0;
     color: #fff; text-shadow: 0 0 8px color-mix(in srgb, var(--signal) 80%, transparent),
       0 0 42px color-mix(in srgb, var(--signal) 65%, transparent), 0 4px 18px rgba(0,0,0,.8);
-    max-width: 97vw;
+    max-width: 97vw; white-space: pre-line;
+  }
+  /* Two-line phase calls ("GREEN LIGHT —\nGO!") stay huge but fit a phone */
+  #bigWord.long {
+    font-size: clamp(34px, 9.2vw, 78px); letter-spacing: .11em; text-indent: .11em; line-height: 1.06;
   }
   body[data-state="paused"] #bigWord { color: var(--amber); animation: alertShake2 .45s ease-in-out infinite alternate; }
   @keyframes alertShake2 { from { transform: scale(1); } to { transform: scale(1.035); } }
@@ -687,6 +691,7 @@
     .finish-btn { min-height: 0; font-size: 22px; }
     #statusChips { display: none; }
     #bigWord { font-size: clamp(34px, 9vh, 58px); }
+    #bigWord.long { font-size: clamp(26px, 7.5vh, 46px); }
     body[data-mode="camera"] #robotWrap { width: clamp(72px, 17vh, 118px); }
     body[data-mode="referee"] #robotWrap { width: min(40vh, 220px); }
     #startRobot { width: min(34vh, 200px); }
@@ -860,9 +865,9 @@
       <div class="setting">
         <div class="lbl">WOBBLE</div>
         <div class="seg" id="sensSeg" role="group" aria-label="Sensitivity">
-          <button data-val="gentle">GENTLE</button>
-          <button data-val="normal">NORMAL</button>
-          <button data-val="strict">STRICT</button>
+          <button data-val="gentle">GENTLE<small>&nbsp;</small></button>
+          <button data-val="normal">NORMAL<small>DEFAULT</small></button>
+          <button data-val="strict">STRICT<small>&nbsp;</small></button>
         </div>
       </div>
       <div class="setting">
@@ -999,7 +1004,7 @@
   ];
 
   /* ---------------- Settings (persisted) ---------------- */
-  var settings = { sensitivity: "gentle", players: 1, lives: 3, muted: false };
+  var settings = { sensitivity: "normal", players: 1, lives: 3, muted: false, sensV2: false };
   try {
     var saved = JSON.parse(localStorage.getItem("rlgl-settings") || "null");
     if (saved) for (var k in settings) if (k in saved) settings[k] = saved[k];
@@ -1008,15 +1013,26 @@
   function saveSettings() {
     try { localStorage.setItem("rlgl-settings", JSON.stringify(settings)); } catch (e) {}
   }
+  /* One-time migration: the old Gentle default let players move too much
+     before being caught, so existing devices move to Normal once. After
+     that, whatever is picked in the gear settings persists as before. */
+  if (!settings.sensV2) {
+    settings.sensitivity = "normal";
+    settings.sensV2 = true;
+    saveSettings();
+  }
+  if (["gentle", "normal", "strict"].indexOf(settings.sensitivity) < 0)
+    settings.sensitivity = "normal";
 
   /* ---------------- State ---------------- */
   var S = {
     state: "idle", mode: "camera",           // mode: camera | referee
     level: 1, hearts: 3, maxHearts: 3, freezes: 0, streak: 0, score: 0,
     startedAt: 0, timer: null, timerFn: null, deadline: 0, remaining: 0,
-    chantTimer: null, chantStep: 0, warnTimer: null, toastTimer: null,
+    chantTimer: null, chantStep: 0, chantDelay: null, humDelay: null,
+    warnTimer: null, toastTimer: null,
     redArmedAt: 0, lastFakeout: false,
-    baseline: 0, motion: 0,
+    baseline: 0, motion: 0, flicker: false, prevMeanLum: null, bgMotionSamples: [], lastSpeakCall: "",
     stream: null, facing: "user", mirrored: true,
     camKind: "unknown", camLabel: "", requestedFacing: null, constraintUsed: "",
     bgReady: false, capturingBg: false, bgSum: null, bgCount: 0, snapTimers: [],
@@ -1028,7 +1044,7 @@
     pausedFrom: null, pauseReason: null, savedBig: "", savedSub: "",
     finishOrder: [], caughtWho: [], caughtCount: 0,
     ps: [],                                  // per-player state
-    synthBlob: {}, synthMotion: {}           // test hooks only
+    synthBlob: {}, synthMotion: {}, synthFlickerUntil: 0   // test hooks only
   };
   var PLAYING = ["ready", "green", "spinning", "red", "fakeout", "caught", "success", "paused"];
 
@@ -1051,15 +1067,31 @@
   }
   resetPlayers(false);
 
+  /* Sensitivity: zone motion fraction that counts as moving. Tightened so
+     a clear step or arm swing on red is caught, not just a big lunge. */
   function baseThreshold() {
-    return { gentle: 0.05, normal: 0.028, strict: 0.014 }[settings.sensitivity];
+    return { gentle: 0.028, normal: 0.014, strict: 0.007 }[settings.sensitivity];
   }
-  function threshold() {  // whole-frame motion threshold
-    return Math.max(baseThreshold(), S.baseline * 2.2 + baseThreshold() * 0.6);
+  /* Per-pixel luminance change that counts as a changed pixel. */
+  function pixelThreshold() {
+    return { gentle: 28, normal: 20, strict: 14 }[settings.sensitivity];
   }
+  /* How long motion must stay above threshold before it is a catch —
+     long enough to ignore a single noisy frame, short enough to feel fair. */
+  function sustainMs() {
+    return { gentle: 200, normal: 120, strict: 80 }[settings.sensitivity];
+  }
+  function thresholdFor(mult) {
+    var b = baseThreshold();
+    /* Empty-room baseline (camera noise) may raise the bar a little, but
+       its contribution is capped so it can never loosen Normal back up
+       toward the old Gentle feel. */
+    var baselineTerm = Math.min(S.baseline * 2.2 + b * 0.6, b * 1.3);
+    return Math.max(b * mult, baselineTerm);
+  }
+  function threshold() { return thresholdFor(1); }  // whole-frame motion threshold
   function zoneThreshold() {  // per-zone motion fraction
-    var f = [1, 1.35, 1.6][settings.players - 1];
-    return Math.max(baseThreshold() * f, S.baseline * 2.2 + baseThreshold() * 0.6);
+    return thresholdFor([1, 1.35, 1.6][settings.players - 1]);
   }
 
   /* Robot clones for start screen + stepped guide */
@@ -1103,12 +1135,29 @@
     o.connect(g); g.connect(master);
     o.start(t); o.stop(t + dur + 0.05);
   }
+  function voiceOn() { return !settings.muted && !!window.speechSynthesis; }
   function speak(text) {
-    if (settings.muted || !window.speechSynthesis) return;
+    S.lastSpeakCall = text;
+    if (!voiceOn()) return false;
     try {
+      /* Cancel first so phase calls never queue up or talk over each
+         other — the newest call is the only one heard. */
       window.speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.95; u.pitch = 0.55; u.volume = 1;
+      u.rate = 1.0; u.pitch = 0.8; u.volume = 1;
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  /* iOS Safari only unlocks speechSynthesis from a user gesture, so every
+     Start / PLAY tap speaks a silent empty utterance inside the tap. The
+     real "Ready" / "Green light — GO!" calls then work later, outside
+     any gesture. */
+  function unlockSpeech() {
+    if (!voiceOn()) return;
+    try {
+      var u = new SpeechSynthesisUtterance(" ");
+      u.volume = 0;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1125,7 +1174,20 @@
       S.chantStep++;
     }, 240);
   }
-  function stopChant() { if (S.chantTimer) { clearInterval(S.chantTimer); S.chantTimer = null; } }
+  function stopChant() {
+    if (S.chantTimer) { clearInterval(S.chantTimer); S.chantTimer = null; }
+    if (S.chantDelay) { clearTimeout(S.chantDelay); S.chantDelay = null; }
+  }
+  /* Chant waits until the spoken "Green light — GO!" has landed, so the
+     call is clearly heard; muted / no-voice devices chant straight away. */
+  function startChantAfterVoice() {
+    stopChant();
+    if (!voiceOn()) { startChant(); return; }
+    S.chantDelay = setTimeout(function () {
+      S.chantDelay = null;
+      if (S.state === "green") startChant();
+    }, 1050);
+  }
   function sndWhir(dur) {
     if (!audio()) return;
     var t = AC.currentTime;
@@ -1167,7 +1229,17 @@
     o.start(); o2.start();
     humNodes = { o: o, o2: o2, g: g };
   }
+  /* Hum also waits for the spoken "Red light — STOP!" to land. */
+  function startHumAfterVoice() {
+    if (S.humDelay) clearTimeout(S.humDelay);
+    if (!voiceOn()) { startHum(); return; }
+    S.humDelay = setTimeout(function () {
+      S.humDelay = null;
+      if (S.state === "red") startHum();
+    }, 1050);
+  }
   function stopHum() {
+    if (S.humDelay) { clearTimeout(S.humDelay); S.humDelay = null; }
     if (!humNodes) return;
     var h = humNodes; humNodes = null;
     try {
@@ -1178,7 +1250,12 @@
 
   /* ---------------- UI helpers ---------------- */
   function setState(st) { S.state = st; document.body.dataset.state = st; updateButtons(); }
-  function say(big, sub) { $("bigWord").textContent = big; if (sub != null) $("subWord").textContent = sub; }
+  function say(big, sub) {
+    var bw = $("bigWord");
+    bw.textContent = big;
+    bw.classList.toggle("long", big.length > 9);
+    if (sub != null) $("subWord").textContent = sub;
+  }
   function face(front) {  /* front = shutters open, staring; back = shutters closed, blind */
     var w = $("robotWrap");
     w.dataset.eye = front ? "open" : "closed";
@@ -1513,7 +1590,8 @@
     var zoneMotion = [], zoneCells = [], zoneBox = [], zoneCentroid = [];
     var i, z;
     for (z = 0; z < n; z++) { zoneMotion.push(0); zoneCells.push(0); zoneBox.push(null); zoneCentroid.push(0); }
-    var motionCells = null, totalChanged = 0;
+    var motionCells = null, totalChanged = 0, frameMeanLum = null;
+    var pixThr = pixelThreshold();
 
     if (S.stream && video.readyState >= 2 && video.videoWidth > 0) {
       pctx.drawImage(video, 0, 0, W, H);
@@ -1539,7 +1617,7 @@
             gray[idx] = lum; lumSum += lum;
             var sx = S.mirrored ? (W - 1 - x) : x;               // screen coords
             var zone = Math.min(n - 1, Math.floor(sx / (W / n)));
-            if (prevGray && Math.abs(lum - prevGray[idx]) > 32) {
+            if (prevGray && Math.abs(lum - prevGray[idx]) > pixThr) {
               totalChanged++; zoneMotion[zone]++;
               motionCells[(y / 10 | 0) * CELLS_X + (sx / 10 | 0)]++;
             }
@@ -1559,7 +1637,8 @@
           }
         }
         prevGray = gray;
-        S.brightness = S.brightnessOverride != null ? S.brightnessOverride : lumSum / (W * H);
+        frameMeanLum = lumSum / (W * H);
+        S.brightness = S.brightnessOverride != null ? S.brightnessOverride : frameMeanLum;
         /* Segment foreground cells per zone -> presence + bounding box */
         if (S.bgReady) {
           for (var cy = 0; cy < CELLS_Y; cy++) {
@@ -1583,7 +1662,26 @@
     }
 
     S.motion = totalChanged / (W * H);
-    if (S.calibrating) S.calibSamples.push(S.motion);
+    /* Lighting-flicker guard: if most of the whole frame changed in one
+       step, that is the lights / auto-exposure, not a player. Skip
+       judging this frame (tick checks S.flicker) and adapt the baseline
+       to the new light level: shift the empty-room background by the
+       mean brightness jump (structure and player contrast survive) and
+       forget half the old noise baseline. prevGray already holds the
+       new frame, so the next comparison is against the new lighting. */
+    S.flicker = S.motion > 0.6 || now < S.synthFlickerUntil;
+    if (S.motion > 0.6) {
+      if (S.bgReady && bgRGB && frameMeanLum != null && S.prevMeanLum != null) {
+        var delta = clamp(frameMeanLum - S.prevMeanLum, -60, 60);
+        if (Math.abs(delta) > 2)
+          for (i = 0; i < bgRGB.length; i++)
+            bgRGB[i] = clamp(bgRGB[i] + delta, 0, 255);
+      }
+      S.baseline *= 0.5;
+    }
+    if (frameMeanLum != null) S.prevMeanLum = frameMeanLum;
+    if (S.calibrating && !S.flicker) S.calibSamples.push(S.motion);
+    if (S.capturingBg && !S.flicker) S.bgMotionSamples.push(S.motion);
     var zonePixels = (W / n) * H, zoneCellTotal = (CELLS_X * CELLS_Y) / n;
 
     for (i = 0; i < n; i++) {
@@ -1658,6 +1756,12 @@
   function tick(now) {
     setupTick(now);
     if (S.mode !== "camera") return;
+    if (S.flicker) {
+      /* Whole-frame lighting change: never a catch. Sustain restarts
+         from the next clean frame. */
+      S.ps.forEach(function (p) { p.aboveSince = 0; });
+      return;
+    }
 
     if (S.state === "paused" && S.pauseReason === "out") {
       var stillOut = missingPlayers(now, 0);
@@ -1680,7 +1784,7 @@
         if (p.motion > thr) {
           movers.push(i);
           if (!p.aboveSince) p.aboveSince = now;
-          else if (now - p.aboveSince >= 250) sustained = true;
+          else if (now - p.aboveSince >= sustainMs()) sustained = true;
         } else p.aboveSince = 0;
       }
       if (sustained && movers.length) { caught(movers, "moved"); return; }
@@ -1787,6 +1891,7 @@
     updateHUD();
     setState("ready"); face(false);
     say("READY", "");
+    speak("Ready");
     tone(220, 0.18, { type: "square", vol: 0.06 }); tone(220, 0.18, { type: "square", vol: 0.06, delay: 0.22 });
     tone(329.6, 0.32, { type: "square", vol: 0.07, delay: 0.44 });
     after(1200, goGreen);
@@ -1796,8 +1901,9 @@
     hideX(); stopHum();
     setState("green"); face(false);
     $("robotWrap").classList.remove("half", "spinning");
-    say("GO", "");
-    startChant();
+    say("GREEN LIGHT —\nGO!", "");
+    speak("Green light — GO!");
+    startChantAfterVoice();
     after(greenMs(), endGreen);
   }
   function endGreen() {
@@ -1824,9 +1930,14 @@
       /* In the game a moment ago but missing now counts as leaving on red */
       p.presentAtRed = p.present || (p.seen && p.missingSince && now - p.missingSince > 400);
     });
-    say("FREEZE", "");
-    sndFreeze(); startHum();
-    S.redArmedAt = now + 400;   // settle grace after the spin
+    say("RED LIGHT —\nSTOP!", "");
+    /* Chant stops before the call so "STOP!" is clearly heard; the
+       freeze sting only plays when there is no voice to carry it. */
+    stopChant();
+    if (!voiceOn()) sndFreeze();
+    speak("Red light — STOP!");
+    startHumAfterVoice();
+    S.redArmedAt = now + 300;   // settle grace after the spin
     after(redMs(), freezeSuccess);
   }
   function freezeSuccess() {
@@ -1857,9 +1968,12 @@
       $("robotWrap").classList.remove("half");
       face(false);
       setState("green");
-      say("GO", "");
-      sndGiggle();
-      startChant();
+      say("GREEN LIGHT —\nGO!", "");
+      speak("Green light — GO!");
+      /* Giggle + chant wait for the call, same as a normal green. */
+      if (voiceOn()) setTimeout(function () { if (S.state === "green") sndGiggle(); }, 1050);
+      else sndGiggle();
+      startChantAfterVoice();
       after(rand(2200, 4200), function () { stopChant(); S.lastFakeout = false; spinToRed(); });
     });
   }
@@ -2283,12 +2397,19 @@
     $("countRing").hidden = true;
     paintSetupActions(null);
     setupWord("◎");
-    S.bgSum = null; S.bgCount = 0; S.capturingBg = true;
+    S.bgSum = null; S.bgCount = 0; S.capturingBg = true; S.bgMotionSamples = [];
     S.snapTimers.push(setTimeout(function () {
       if (S.bgSum && S.bgCount > 0) {
         bgRGB = new Float32Array(W * H * 3);
         for (var i = 0; i < W * H * 3; i++) bgRGB[i] = S.bgSum[i] / S.bgCount;
       } else if (!bgRGB) bgRGB = new Float32Array(W * H * 3);
+      /* Empty-room baseline: median frame-to-frame motion while the room
+         was empty = this camera's noise floor in this light. Its effect
+         on the catch threshold is capped (see thresholdFor). */
+      if (S.bgMotionSamples.length) {
+        var sorted = S.bgMotionSamples.slice().sort(function (a, b) { return a - b; });
+        S.baseline = clamp(sorted[Math.floor(sorted.length / 2)], 0, 0.02);
+      } else S.baseline = 0;
       S.capturingBg = false; S.setupBusy = false; S.bgReady = true;
       tone(1047, 0.2, { vol: 0.16 });
       saveRoom();
@@ -2769,7 +2890,7 @@
   });
 
   function startCameraFlow(useSaved, fromGuide) {
-    audio();
+    audio(); unlockSpeech();
     $("camError").hidden = true;
     $("guideCamError").hidden = true;
     $("cameraBtn").disabled = true;
@@ -2809,7 +2930,7 @@
     speak(n === 1 ? "How many players?" : "Stand back. Whole body in frame.");
   }
   function openGuide() {
-    audio();
+    audio(); unlockSpeech();
     $("startOverlay").hidden = true;
     $("guideOverlay").hidden = false;
     paintGuide(1);
@@ -2843,6 +2964,7 @@
     startReferee();
   });
   function startReferee() {
+    unlockSpeech();
     S.mode = "referee"; S.baseline = 0;
     stopCamera();
     startGame();
@@ -2850,12 +2972,12 @@
   $("refereeBtn").addEventListener("click", startReferee);
   $("refereeBtnErr").addEventListener("click", startReferee);
   $("setupAnywayBtn").addEventListener("click", function () {
-    audio();
+    audio(); unlockSpeech();
     if (S.setupStep === 4) setupPlay();
   });
   $("roomEmptyBtn").addEventListener("click", function () {
     /* A human looked at the preview and confirmed: nobody in shot. */
-    audio();
+    audio(); unlockSpeech();
     if (S.setupStep === 3 && S.setupPhase === "waiting") snapBackground();
   });
   $("redoRoomBtn").addEventListener("click", function () {
@@ -2868,13 +2990,14 @@
     updatePlayerUI(performance.now());
   });
   $("startAnywayBigBtn").addEventListener("click", function () {
-    audio();
+    audio(); unlockSpeech();
     if (S.setupStep === 4) setupPlay();
   });
   $("setupCancelBtn").addEventListener("click", function () { toMenu(false); });
   $("setupCamBtn").addEventListener("click", flipCamera);
   $("flipBtn").addEventListener("click", flipCamera);
   $("againBtn").addEventListener("click", function () {
+    unlockSpeech();
     if (S.mode === "camera") {
       if (S.stream && S.bgReady) startGame();          /* straight back in */
       else if (S.stream) openSetup(false);
@@ -2910,6 +3033,8 @@
         state: S.state, mode: S.mode, level: S.level, hearts: S.hearts,
         freezes: S.freezes, score: S.score, motion: S.motion,
         threshold: threshold(), zoneThreshold: zoneThreshold(), baseline: S.baseline,
+        pixelThreshold: pixelThreshold(), sustainMs: sustainMs(), flicker: S.flicker,
+        lastSpeakCall: S.lastSpeakCall,
         bgReady: S.bgReady, facing: S.facing, requestedFacing: S.requestedFacing,
         constraintUsed: S.constraintUsed, camKind: S.camKind, camLabel: S.camLabel,
         mirrored: S.mirrored, pausedFrom: S.pausedFrom, pauseReason: S.pauseReason,
@@ -2978,6 +3103,8 @@
     startGame: function () { S.mode = "camera"; startGame(); },
     forceRed: function () { stopChant(); clearTimeout(S.timer); S.timerFn = null; goRed(); },
     forceGreen: function () { clearTimeout(S.timer); S.timerFn = null; goGreen(); },
+    injectFlicker: function (ms) { S.synthFlickerUntil = performance.now() + (ms || 700); },
+    setBaseline: function (v) { S.baseline = v; },
     tapFinish: tapFinish,
     setLevel: function (n) { S.level = n; updateHUD(); }
   };
