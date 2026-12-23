@@ -131,26 +131,57 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   color:#fff;font-family:"Fredoka",sans-serif;font-weight:700;font-size:17px;opacity:0;transform:scale(.7);transition:all .15s;
 }
 .combo-badge.show{opacity:1;transform:scale(1)}
+@keyframes comboPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
+.combo-badge.pop{animation:comboPop .25s ease-out}
 .controls{
   position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:10px;
   padding:0 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none;
 }
-.steer{display:flex;gap:10px;pointer-events:auto}
-.steer button{
-  width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.82);font-size:27px;color:var(--ink);
-  box-shadow:0 4px 14px rgba(10,60,80,.25);display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;
+.squawk-btn{
+  pointer-events:auto;width:66px;height:66px;flex:none;border-radius:50%;background:rgba(255,255,255,.88);
+  font-size:25px;line-height:1;color:var(--ink);box-shadow:0 4px 14px rgba(10,60,80,.25);
+  touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.steer button:active,.steer button.held{background:#fff;transform:scale(.93)}
-.squawk-btn{width:52px!important;height:52px!important;font-size:23px!important;align-self:center}
-.controls .grow{flex:1}
+.squawk-btn span{display:block;font-size:10px;font-weight:900;margin-top:1px}
+.squawk-btn:active{transform:scale(.92);background:#fff}
+.drag-hint{
+  flex:1;text-align:center;pointer-events:none;align-self:center;margin:0 4px;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;color:#fff;line-height:1.15;
+  text-shadow:0 2px 6px rgba(10,60,80,.55);transition:opacity .5s;
+}
+.drag-hint small{font-family:"Nunito",sans-serif;font-weight:900;font-size:13px}
+.drag-hint.hide{opacity:0}
 .drop-btn{
-  pointer-events:auto;width:104px;height:82px;border-radius:28px;background:linear-gradient(180deg,#ff8577,var(--coral));
-  color:#fff;font-family:"Fredoka",sans-serif;font-weight:700;font-size:21px;line-height:1.1;
-  box-shadow:0 7px 0 var(--coral-dark),0 14px 24px rgba(224,74,62,.4);touch-action:none;user-select:none;-webkit-user-select:none;
+  pointer-events:auto;position:relative;overflow:hidden;width:134px;height:100px;flex:none;border-radius:32px;
+  background:linear-gradient(180deg,#ff8577,var(--coral));
+  color:#fff;font-family:"Fredoka",sans-serif;font-weight:700;font-size:25px;line-height:1.08;letter-spacing:.5px;
+  box-shadow:0 8px 0 var(--coral-dark),0 16px 28px rgba(224,74,62,.45);touch-action:none;user-select:none;-webkit-user-select:none;
 }
-.drop-btn .poo{font-size:30px;display:block}
-.drop-btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--coral-dark)}
-.drop-btn.cooling{filter:saturate(.45) brightness(1.08)}
+.drop-btn .poo{font-size:36px;display:block;position:relative;z-index:1}
+.drop-btn .splat-label{position:relative;z-index:1}
+.drop-btn .cd-ring{
+  position:absolute;inset:0;pointer-events:none;
+  background:conic-gradient(from -90deg,transparent calc(var(--cd,1)*1turn),rgba(90,10,0,.30) 0);
+}
+.drop-btn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--coral-dark)}
+.drop-btn.cooling{filter:saturate(.5) brightness(1.06)}
+@keyframes splatReady{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+.drop-btn.ready-pop{animation:splatReady .28s ease-out}
+@media (prefers-reduced-motion:reduce){.drop-btn.ready-pop{animation:none}}
+.tutorial{
+  position:absolute;top:122px;left:50%;transform:translateX(-50%);z-index:7;display:none;align-items:center;gap:10px;
+  background:rgba(255,255,255,.96);border-radius:999px;padding:10px 10px 10px 20px;box-shadow:var(--shadow);
+  max-width:calc(100% - 24px);white-space:nowrap;
+}
+.tutorial.show{display:flex}
+.tutorial .tut-text{font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;color:var(--ink)}
+.tutorial button{
+  flex:none;min-height:44px;padding:8px 16px;border-radius:999px;background:#eef6f9;
+  font-weight:900;color:var(--ink-soft);font-size:15px;
+}
+@keyframes tutPop{0%{transform:translateX(-50%) scale(.85)}60%{transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1)}}
+.tutorial.pop{animation:tutPop .35s ease-out}
+.practice-line{margin:2px 0 0;text-align:center;font-weight:900;color:var(--sea-dark);font-size:15px;min-height:20px}
 .wind-flag{
   position:absolute;top:118px;left:50%;transform:translateX(-50%) scale(.8);z-index:6;pointer-events:none;
   background:rgba(255,197,61,.95);color:#6b4a00;font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;
@@ -287,7 +318,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <h1>Brighton Seagull</h1>
       <div class="spacer"></div>
     </div>
-    <p class="tagline">Poop on the humans, steal their chips! 💩🍟</p>
+    <p class="tagline">Splat the humans — swoop down &amp; steal their chips! 💩🍟</p>
     <div class="hero" aria-hidden="true">
       <svg viewBox="0 0 400 215" role="img" aria-label="">
         <defs>
@@ -308,11 +339,13 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <rect x="24" y="84" width="46" height="20" rx="4" fill="#fff"/><path d="M20 84 L47 70 L74 84 Z" fill="#1b9aaa"/>
         <path d="M14 92 Q90 112 172 92" stroke="#123a4d" stroke-width="2" fill="none"/>
         <g fill="#ffc53d"><circle cx="40" cy="99" r="3.4"/><circle cx="70" cy="104" r="3.4"/><circle cx="100" cy="105" r="3.4"/><circle cx="130" cy="103" r="3.4"/><circle cx="156" cy="98" r="3.4"/></g></g>
-        <!-- wheel -->
-        <g stroke="#ffffff" stroke-width="4" fill="none"><circle cx="322" cy="82" r="42"/><path d="M322 40v84M280 82h84M293 53l58 58M351 53l-58 58"/></g>
-        <g fill="#ff6b5e"><circle cx="322" cy="40" r="7"/><circle cx="364" cy="82" r="7"/><circle cx="322" cy="124" r="7"/><circle cx="280" cy="82" r="7"/></g>
-        <g fill="#ffc53d"><circle cx="352" cy="52" r="6"/><circle cx="352" cy="112" r="6"/><circle cx="292" cy="112" r="6"/><circle cx="292" cy="52" r="6"/></g>
-        <path d="M306 160 L322 96 L338 160" stroke="#e8f6fa" stroke-width="6" fill="none"/>
+        <!-- i360 tower -->
+        <path d="M322 160 L322 26" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="322" cy="22" r="5" fill="#ff6b5e"/>
+        <ellipse cx="322" cy="66" rx="34" ry="15" fill="#bfe9f7" stroke="#ffffff" stroke-width="4"/>
+        <path d="M306 54v24M322 52v28M338 54v24" stroke="#ffffff" stroke-width="3"/>
+        <rect x="296" y="146" width="52" height="16" rx="5" fill="#ffffff"/>
+        <rect x="296" y="146" width="52" height="6" rx="3" fill="#1b9aaa"/>
         <!-- promenade + huts -->
         <rect y="160" width="400" height="55" fill="#f4c98b"/>
         <g><rect x="18" y="140" width="34" height="26" fill="#ff6b5e"/><path d="M14 140 L35 126 L56 140Z" fill="#fff"/>
@@ -339,6 +372,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <button class="big-play" id="play-btn">▶ Play</button>
       <button class="choice-chip" id="choice-chip">Cheeky · Player — tap to change</button>
       <p class="best-line" id="best-line"></p>
+      <p class="practice-line" id="practice-line"></p>
       <div class="icon-row">
         <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
         <button class="icon-btn" id="howto-btn" aria-label="How to play">❓</button>
@@ -367,15 +401,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         </div>
       </div>
       <div class="wind-flag" id="wind-flag">🌬️ Gust!</div>
+      <div class="tutorial" id="tutorial"><span class="tut-text" id="tut-text"></span><button id="tut-skip">Skip ›</button></div>
       <div class="countdown" id="countdown"></div>
       <div class="controls">
-        <div class="steer">
-          <button id="left-btn" aria-label="Fly left">◀</button>
-          <button id="right-btn" aria-label="Fly right">▶</button>
-          <button class="squawk-btn" id="squawk-btn" aria-label="Squawk">🗣️</button>
-        </div>
-        <div class="grow"></div>
-        <button class="drop-btn" id="drop-btn" aria-label="Drop a splat"><span class="poo">💩</span>DROP</button>
+        <button class="squawk-btn" id="squawk-btn" aria-label="Squawk">🗣️<span>Squawk</span></button>
+        <div class="drag-hint" id="drag-hint">👆 Drag to fly<br><small>swoop low, steal 🍟</small></div>
+        <button class="drop-btn" id="drop-btn" aria-label="Splat"><span class="cd-ring"></span><span class="poo">💩</span><span class="splat-label">SPLAT!</span></button>
       </div>
 
       <!-- pause -->
@@ -446,13 +477,14 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="sheet" role="dialog" aria-label="How to play and settings">
       <div class="sheet-head"><h2>❓ How to play</h2><button class="close-btn" data-close="gear-sheet" aria-label="Close">✕</button></div>
       <div class="howto">
-        <p>🐦 <b>Fly:</b> drag your finger, hold ◀ ▶, tap the left or right side, or use arrow keys / WASD.</p>
-        <p>💩 <b>Drop:</b> tap the big DROP button (or Space, or tap the gull). Splat a human for <b>+10</b>, right on the hat for <b>+15</b>. Hits in a row build your combo up to <b>×5</b> — miss and it resets!</p>
-        <p>🍟🍦 <b>Steal:</b> swoop down low and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>). Stolen snacks refill your 🍟 drop meter faster.</p>
-        <p>☂️ <b>Watch out:</b> umbrellas block splats, and swooping into an umbrella or a waving human = <b>bonk!</b> Dizzy gull, combo gone.</p>
+        <p>👆 <b>Fly:</b> drag anywhere — the gull follows your finger. Drag <b>down</b> to swoop, let go and she climbs back up. (Keyboard: arrows / WASD.)</p>
+        <p>💩 <b>Splat:</b> tap the big SPLAT! button (or Space) when the dotted line is over a human. <b>+10</b>, right on the hat <b>+15</b>. Hits in a row build your 🔥 combo up to <b>×5</b> — miss and it resets!</p>
+        <p>🍟🍦 <b>Steal (the best bit):</b> swoop down low and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing <b>+25</b> tag. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
+        <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
       </div>
       <div class="stack">
+        <button class="ghost-btn" id="gear-practice-btn">🎓 Practice flying</button>
         <button class="ghost-btn" id="gear-mute-btn">🔊 Sound: on</button>
         <button class="ghost-btn" id="gear-change-btn">🐦 Change difficulty / name</button>
         <button class="ghost-btn" id="gear-board-btn">🏆 Leaderboard</button>
@@ -505,6 +537,7 @@ var player = {
   difficulty: DIFFS[store("brighton_seagull_difficulty")] ? store("brighton_seagull_difficulty") : null
 };
 var muted = store("brighton_seagull_muted") === "1";
+var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
 
 function localBest(diff) { return parseInt(store("brighton_seagull_best_" + diff) || "0", 10) || 0; }
 function setLocalBest(diff, score) { if (score > localBest(diff)) store("brighton_seagull_best_" + diff, String(score)); }
@@ -670,17 +703,20 @@ function noiseBurst(dur, vol, filterFreq) {
   src.start();
 }
 var SFX = {
-  squawk: function () { tone(1400, 700, 0.16, "sawtooth", 0.07); tone(1700, 900, 0.13, "sawtooth", 0.05, 0.09); },
-  drop: function () { tone(900, 240, 0.28, "sine", 0.10); },
-  splat: function () { noiseBurst(0.16, 0.25, 650); tone(220, 70, 0.16, "sine", 0.18); },
-  blocked: function () { tone(500, 380, 0.12, "triangle", 0.14); noiseBurst(0.07, 0.08, 2400); },
-  miss: function () { noiseBurst(0.12, 0.12, 500); },
-  chomp: function () { noiseBurst(0.07, 0.18, 1600); noiseBurst(0.07, 0.18, 1200); setTimeout(function () { noiseBurst(0.08, 0.16, 1400); }, 110); },
-  bonk: function () { tone(300, 90, 0.25, "square", 0.10); tone(1200, 1600, 0.2, "sine", 0.05, 0.05); },
-  ding: function (step) { tone(660 + step * 110, 660 + step * 110, 0.14, "triangle", 0.14); },
+  squawk: function () { tone(1500, 650, 0.17, "sawtooth", 0.075); tone(1850, 800, 0.14, "sawtooth", 0.055, 0.10); tone(1100, 500, 0.12, "square", 0.03, 0.20); },
+  drop: function () { tone(950, 220, 0.30, "sine", 0.10); },
+  splat: function () { noiseBurst(0.18, 0.28, 550); tone(240, 60, 0.20, "sine", 0.20); tone(700, 180, 0.12, "triangle", 0.07, 0.02); },
+  blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
+  miss: function () { noiseBurst(0.13, 0.13, 460); tone(300, 120, 0.12, "sine", 0.06); },
+  grab: function () { tone(900, 1500, 0.10, "triangle", 0.10); },
+  chomp: function () { noiseBurst(0.06, 0.20, 1700); setTimeout(function () { noiseBurst(0.06, 0.18, 1300); }, 95); setTimeout(function () { noiseBurst(0.07, 0.16, 1500); tone(880, 1320, 0.12, "triangle", 0.08); }, 195); },
+  bonk: function () { tone(180, 520, 0.14, "square", 0.08); tone(520, 140, 0.22, "square", 0.08, 0.13); tone(1300, 1700, 0.18, "sine", 0.045, 0.05); },
+  ding: function (step) { var f = 587 * Math.pow(1.122, step); tone(f, f, 0.15, "triangle", 0.14); tone(f * 2, f * 2, 0.10, "sine", 0.05); },
   count: function () { tone(880, 880, 0.12, "triangle", 0.14); },
+  whoosh: function () { noiseBurst(0.35, 0.055, 1100); },
+  tut: function () { [659, 880].forEach(function (f, i) { tone(f, f, 0.16, "triangle", 0.13, i * 0.10); }); },
   finish: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.15, i * 0.13); }); },
-  gust: function () { noiseBurst(0.7, 0.06, 500); }
+  gust: function () { noiseBurst(0.9, 0.07, 520); }
 };
 function syncMuteUI() {
   $("mute-btn").textContent = muted ? "🔇" : "🔊";
@@ -708,6 +744,7 @@ function refreshPlayPage() {
   $("choice-chip").textContent = d.emoji + " " + d.label + " · " + (player.name || "Player") + " — tap to change";
   var best = localBest(player.difficulty || "cheeky");
   $("best-line").textContent = best > 0 ? "⭐ Your best on " + d.label + ": " + best : "";
+  $("practice-line").textContent = tutorialDone ? "" : "👆 First time? Play starts with a quick practice";
 }
 function markSelectedDiff() {
   Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option"), function (b) {
@@ -748,6 +785,7 @@ $("board-btn").addEventListener("click", function () { openBoard(); });
 $("howto-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-mute-btn").addEventListener("click", toggleMute);
+$("gear-practice-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); startGame(true); });
 $("gear-change-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openQuestions(); });
 $("gear-board-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openBoard(); });
 Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
@@ -788,8 +826,9 @@ function newGame(diffKey) {
     diff: diffKey, cfg: cfg, state: "playing", t: 0,
     timeLeft: cfg.time, score: 0, splats: 0, steals: 0, misses: 0, bonks: 0,
     streak: 0, combo: 1, bestCombo: 1,
-    gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, flap: 0, dizzy: 0, invuln: 0, face: 1 },
+    gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, pitch: 0, flap: 0, glide: 0, dizzy: 0, invuln: 0, face: 1, chomp: 0, beak: 0 },
     humans: [], drops: [], particles: [], bubbles: [], floaters: [], pavement: [], flyingFood: [],
+    practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, chipFlash: 0, readyPop: false,
     camX: 0, cooldown: 0, chips: 70, chipBuff: 0,
     wind: 0, windState: "calm", windTimer: rand(5, 8),
     lastCount: 99, submitted: false, shake: 0
@@ -805,8 +844,12 @@ function spawnHuman(opts) {
   var human = {
     x: x, dir: dir,
     speed: opts.speed !== undefined ? opts.speed : rand(cfg.speed[0], cfg.speed[1]),
-    scale: rand(0.92, 1.08),
+    scale: rand(0.88, 1.13),
     skin: pick(SKIN), outfit: pick(OUTFITS), trousers: pick(OUTFITS),
+    hair: pick(["bun", "spiky", "long", "bald", "curly", "bob"]),
+    hairColor: pick(["#3b2a20", "#6b4423", "#c98a3d", "#e8d8a8", "#222222", "#b5533c", "#9a9a9a"]),
+    dress: Math.random() < 0.32, stripes: Math.random() < 0.3, glasses: Math.random() < 0.22,
+    umbOpen: 0.78, warn: 0,
     hat: opts.hat !== undefined ? opts.hat : pick(HATS),
     carrier: carrier, umbrella: umbrella,
     waver: opts.waver !== undefined ? opts.waver : (!carrier && !umbrella && Math.random() < cfg.waver),
@@ -823,8 +866,15 @@ function addBubble(h, text) {
   G.bubbles = G.bubbles.filter(function (b) { return b.human !== h; });
   G.bubbles.push({ human: h, text: text, t: 0, life: 1.5 });
 }
-function addFloater(x, y, text, color) {
-  G.floaters.push({ x: x, y: y, text: text, color: color || "#fff", t: 0, life: 1.1 });
+function addFloater(x, y, text, color, size) {
+  G.floaters.push({ x: x, y: y, text: text, color: color || "#fff", size: size || 24, t: 0, life: 1.15 });
+}
+function starBurst(x, y, n) {
+  if (REDUCED) n = Math.ceil(n / 3);
+  for (var i = 0; i < n; i++) {
+    var a = rand(0, 6.28), sp = rand(50, 170);
+    G.particles.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 90, t: 0, life: rand(0.45, 0.85), color: "#ffc53d", r: rand(3, 5), star: true });
+  }
 }
 function burst(x, y, n, colors, speed) {
   if (REDUCED) n = Math.ceil(n / 3);
@@ -834,8 +884,13 @@ function burst(x, y, n, colors, speed) {
   }
 }
 function setComboFromStreak() {
+  var before = G.combo;
   G.combo = clamp(Math.max(1, G.streak), 1, 5);
   G.bestCombo = Math.max(G.bestCombo, G.combo);
+  if (G.combo > before && G.combo >= 2) {
+    var badge = $("combo-badge");
+    badge.classList.remove("pop"); void badge.offsetWidth; badge.classList.add("pop");
+  }
   syncHUD();
 }
 function resetCombo() { G.streak = 0; G.combo = 1; syncHUD(); }
@@ -844,10 +899,10 @@ function dropSplat() {
   if (!G || G.state !== "playing") return false;
   if (G.cooldown > 0) return false;
   if (G.chips < 12) {
-    addFloater(G.gull.x, G.gull.y - 34, "Need chips! 🍟", "#ffe3a3");
+    addFloater(G.gull.x, G.gull.y - 40, "Splat fuel low — steal chips! 🍟", "#ffe3a3", 19);
     return false;
   }
-  G.cooldown = 0.7;
+  G.cooldown = 0.65;
   G.chips -= 12;
   G.drops.push({ x: G.gull.x, y: G.gull.y + 16, vx: G.gull.vx * 0.35, vy: 40, r: 8 });
   SFX.drop();
@@ -864,8 +919,10 @@ function scoreHit(h, kind, x, y) {
   G.splats += 1;
   h.react = 1.1; h.reactKind = "hit";
   addBubble(h, kind === "hat" ? "Right on the hat!" : pick(BUBBLES_HIT));
-  addFloater(x, y - 26, "+" + pts + (G.combo > 1 ? "  ×" + G.combo : ""), "#ffffff");
+  addFloater(x, y - 30, "+" + pts + (G.combo > 1 ? "  🔥×" + G.combo : ""), "#ffffff", kind === "hat" ? 30 : 26);
   burst(x, y, 16, ["#ffffff", "#eef6f9", "#ffe3a3"], 150);
+  starBurst(x, y - 8, kind === "hat" ? 9 : 6);
+  if (G.practice && G.tutStep === 1) tutAdvance();
   G.pavement.push({ x: h.x + rand(-6, 6), y: groundY() + rand(2, 10), r: rand(9, 15), t: 0 });
   SFX.splat();
   if (G.combo >= 2) SFX.ding(G.combo);
@@ -890,17 +947,22 @@ function stealFood(h) {
   var kind = h.carrier;
   h.carrier = null;
   h.react = 1.2; h.reactKind = "stolen";
+  G.streak += 1;
+  setComboFromStreak();
   var pts = kind === "ice" ? 30 : 25;
   G.score += pts;
   G.steals += 1;
   G.chips = clamp(G.chips + 42, 0, 100);
   G.chipBuff = 5;
+  G.chipFlash = 0.6;
   var d = humanDims(h);
-  G.flyingFood.push({ x: d.foodX, y: d.foodY, kind: kind, t: 0 });
+  G.flyingFood.push({ x: d.foodX, y: d.foodY, kind: kind, t: 0, life: 0.55, spin: 0 });
   addBubble(h, pick(BUBBLES_STEAL[kind]));
-  addFloater(G.gull.x, G.gull.y - 40, "+" + pts + (kind === "ice" ? " 🍦" : " 🍟"), "#ffe3a3");
-  burst(d.foodX, d.foodY, 12, ["#ffc53d", "#ffffff", "#ff8fab"], 130);
-  SFX.chomp();
+  addFloater(G.gull.x, G.gull.y - 48, (kind === "ice" ? "🍦" : "🍟") + " STOLEN! +" + pts, "#ffe3a3", 30);
+  burst(d.foodX, d.foodY, 14, ["#ffc53d", "#ffffff", "#ff8fab"], 140);
+  starBurst(d.foodX, d.foodY, 7);
+  SFX.grab();
+  if (G.practice && G.tutStep === 2) tutAdvance();
   syncHUD();
 }
 function bonk(h) {
@@ -913,22 +975,22 @@ function bonk(h) {
   if (!REDUCED) G.shake = 0.35;
   h.react = 1.0; h.reactKind = "bonk";
   addBubble(h, pick(["Oi! Watch it!", "Ha! Bonk!", "Serves you right!"]));
-  addFloater(G.gull.x, G.gull.y - 42, "BONK! 💫", "#ffd9d4");
+  addFloater(G.gull.x, G.gull.y - 46, "BONK! 💫", "#ffd9d4", 30);
   burst(G.gull.x, G.gull.y, 14, ["#ffffff", "#ffc53d"], 150);
   SFX.bonk();
   syncHUD();
 }
 
 /* ---------- update ---------- */
-var keys = {}, holdLeft = false, holdRight = false;
-var dragTarget = null, tapSteer = 0, tapSteerT = 0;
+var keys = {};
+var dragTarget = null; /* where the finger is asking the gull to be (relative drag) */
 
 function update(dt) {
   if (!G) return;
   G.t += dt;
   var g = G.gull;
 
-  if (G.state === "playing") {
+  if (G.state === "playing" && !G.practice) {
     G.timeLeft -= dt;
     var secs = Math.ceil(G.timeLeft);
     if (secs <= 5 && secs >= 1 && secs !== G.lastCount) {
@@ -960,30 +1022,37 @@ function update(dt) {
     }
   }
 
-  /* gull movement */
-  var accel = 1500, maxV = 430;
-  var steer = 0;
-  if (holdLeft || keys.ArrowLeft || keys.a) steer -= 1;
-  if (holdRight || keys.ArrowRight || keys.d) steer += 1;
-  if (tapSteerT > 0) { steer += tapSteer; tapSteerT -= dt; }
+  /* gull movement: drag anywhere, gull springs after your finger.
+     Drag down = swoop; let go and she climbs back to cruising height. */
+  var steer = 0, vSteer = 0;
+  if (keys.ArrowLeft || keys.a) steer -= 1;
+  if (keys.ArrowRight || keys.d) steer += 1;
+  if (keys.ArrowUp || keys.w) vSteer -= 1;
+  if (keys.ArrowDown || keys.s) vSteer += 1;
   if (G.state === "playing" || G.state === "finished") {
-    if (dragTarget) {
+    if (dragTarget && g.dizzy <= 0) {
       var dx = dragTarget.x - g.x, dy = dragTarget.y - g.y;
-      g.vx += clamp(dx * 14, -accel, accel) * dt * 3.2;
-      g.vy += clamp(dy * 14, -accel, accel) * dt * 3.2;
+      var wantVx = clamp(dx * 9, -580, 580);
+      var wantVy = clamp(dy * 9, -580, 580);
+      var follow = Math.min(1, dt * 11); /* smooth lag, no jitter */
+      g.vx += (wantVx - g.vx) * follow;
+      g.vy += (wantVy - g.vy) * follow;
+    } else if (steer || vSteer) {
+      g.vx += steer * 1900 * dt;
+      g.vy += vSteer * 1900 * dt;
+      g.vx *= Math.pow(0.10, dt);
+      g.vy *= Math.pow(0.10, dt);
     } else {
-      g.vx += steer * accel * dt;
-      var vSteer = 0;
-      if (keys.ArrowUp || keys.w) vSteer -= 1;
-      if (keys.ArrowDown || keys.s) vSteer += 1;
-      g.vy += vSteer * accel * dt;
-      if (!vSteer) g.vy += ((H * 0.30 + Math.sin(G.t * 1.6) * 14) - g.y) * 2.2 * dt;
+      /* released: ease back up to a gentle cruise (faster after a deep swoop) */
+      var cruiseY = H * 0.30 + Math.sin(G.t * 1.6) * 14;
+      var lift = g.y > H * 0.55 ? 5.2 : 2.6;
+      g.vy += (cruiseY - g.y) * lift * dt;
+      g.vx *= Math.pow(0.22, dt);
+      g.vy *= Math.pow(0.16, dt);
     }
     g.vx += G.wind * 0.55 * dt;
-    g.vx *= Math.pow(0.12, dt); /* damping */
-    g.vy *= Math.pow(0.10, dt);
-    g.vx = clamp(g.vx, -maxV, maxV);
-    g.vy = clamp(g.vy, -maxV, maxV);
+    g.vx = clamp(g.vx, -620, 620);
+    g.vy = clamp(g.vy, -620, 620);
     g.x += g.vx * dt;
     g.y += g.vy * dt;
     var minY = 108, maxY = groundY() - 34;
@@ -992,17 +1061,26 @@ function update(dt) {
     if (g.y < minY) { g.y = minY; g.vy = Math.max(0, g.vy); }
     if (g.y > maxY) { g.y = maxY; g.vy = Math.min(0, g.vy); }
     if (Math.abs(g.vx) > 24) g.face = g.vx > 0 ? 1 : -1;
-    g.bank += ((clamp(g.vx / 900, -0.5, 0.5)) - g.bank) * Math.min(1, dt * 8);
-    g.flap += dt * (10 + Math.abs(g.vy) * 0.03 + (dragTarget || steer ? 6 : 0));
+    g.bank += ((clamp(g.vx / 850, -0.55, 0.55)) - g.bank) * Math.min(1, dt * 8);
+    g.pitch += ((clamp(g.vy / 1100, -0.38, 0.48)) - g.pitch) * Math.min(1, dt * 7);
+    var diving = g.vy > 240;
+    g.glide += ((diving ? 1 : 0) - g.glide) * Math.min(1, dt * 6);
+    var flapRate = diving ? 2.5 : 11 + clamp(-g.vy, 0, 420) * 0.035 + Math.abs(g.vx) * 0.008;
+    g.flap += dt * flapRate;
+    if (diving && G.whooshT <= 0 && G.state === "playing") { SFX.whoosh(); G.whooshT = 0.9; }
     G.camX += g.vx * dt * 0.55 + (REDUCED ? 0 : 4 * dt);
   }
+  if (G.whooshT > 0) G.whooshT -= dt;
+  if (G.chipFlash > 0) G.chipFlash -= dt;
+  if (g.chomp > 0) g.chomp -= dt;
+  if (g.beak > 0) g.beak -= dt;
   if (g.dizzy > 0) g.dizzy -= dt;
   if (g.invuln > 0) g.invuln -= dt;
   if (G.shake > 0) G.shake -= dt;
   if (G.cooldown > 0) G.cooldown -= dt;
   if (G.chipBuff > 0) G.chipBuff -= dt;
   if (G.state === "playing") {
-    G.chips = clamp(G.chips + (G.chipBuff > 0 ? 30 : 17) * dt, 0, 100);
+    G.chips = clamp(G.chips + (G.chipBuff > 0 ? 32 : 19) * dt, 0, 100);
   }
 
   /* humans */
@@ -1012,9 +1090,17 @@ function update(dt) {
     h.x += h.dir * h.speed * pause * dt;
     h.walkPhase += dt * (4 + h.speed * 0.05) * pause;
     if (h.react > 0) h.react -= dt;
-    if (h.x < -70 || h.x > W + 70) G.humans.splice(i, 1);
+    /* telegraph danger: umbrella pops open + ⚠️ as the gull swoops near */
+    var hd2 = humanDims(h);
+    var threatened = G.state === "playing" && g.y > hd2.headY - 175 && Math.abs(g.x - h.x) < 82 && g.vy > -280;
+    h.warn += ((threatened ? 1 : 0) - h.warn) * Math.min(1, dt * 8);
+    h.umbOpen += (((threatened && h.umbrella) ? 1.12 : 0.80) - h.umbOpen) * Math.min(1, dt * 7);
+    if (h.x < -70 || h.x > W + 70) {
+      if (G.practice) { h.dir *= -1; h.x = clamp(h.x, 24, W - 24); }
+      else G.humans.splice(i, 1);
+    }
   }
-  if (G.state === "playing") {
+  if (G.state === "playing" && !G.practice) {
     while (G.humans.length < G.cfg.humans) spawnHuman();
   }
 
@@ -1024,7 +1110,7 @@ function update(dt) {
       var hh = G.humans[j], d = humanDims(hh);
       if (hh.carrier) {
         var fdx = g.x - d.foodX, fdy = g.y - d.foodY;
-        if (fdx * fdx + fdy * fdy < 46 * 46) { stealFood(hh); continue; }
+        if (fdx * fdx + fdy * fdy < 54 * 54) { stealFood(hh); continue; }
       }
       if (g.invuln <= 0 && g.y > d.headY - 26) {
         var danger = (hh.umbrella && Math.abs(g.x - hh.x) < 38 && g.y > d.umbY - 8) ||
@@ -1049,9 +1135,9 @@ function update(dt) {
       /* swept segment (prevY→y) so fast drops can't tunnel through */
       if (hum.umbrella && adx < 42 && drop.y >= hd.umbY && prevY <= hd.umbY + 26) {
         scoreBlocked(hum, drop.x, hd.umbY); resolved = true;
-      } else if (adx < 17 && drop.y >= hd.headY - hd.headR && prevY <= hd.headY + 8) {
+      } else if (adx < 19 && drop.y >= hd.headY - hd.headR && prevY <= hd.headY + 8) {
         scoreHit(hum, hum.hat ? "hat" : "body", drop.x, hd.headY - 8); resolved = true;
-      } else if (adx < 21 && drop.y >= hd.bodyTop && prevY <= groundY() - 18) {
+      } else if (adx < 24 && drop.y >= hd.bodyTop && prevY <= groundY() - 18) {
         scoreHit(hum, "body", drop.x, drop.y); resolved = true;
       }
     }
@@ -1060,7 +1146,7 @@ function update(dt) {
   }
 
   /* fx */
-  [G.particles, G.floaters, G.bubbles, G.pavement, G.flyingFood].forEach(function (list) {
+  [G.particles, G.floaters, G.bubbles, G.pavement].forEach(function (list) {
     for (var n = list.length - 1; n >= 0; n--) {
       var p = list[n];
       p.t += dt;
@@ -1069,10 +1155,19 @@ function update(dt) {
       if (p.t > life) list.splice(n, 1);
     }
   });
-  for (var f = 0; f < G.flyingFood.length; f++) {
+  for (var f = G.flyingFood.length - 1; f >= 0; f--) {
     var food = G.flyingFood[f];
-    food.x += (g.x - food.x) * Math.min(1, dt * 7);
-    food.y += ((g.y + 8) - food.y) * Math.min(1, dt * 7);
+    food.t += dt;
+    food.spin += dt * 9;
+    var beakX = g.x + g.face * 46, beakY = g.y - 4;
+    food.x += (beakX - food.x) * Math.min(1, dt * 8);
+    food.y += (beakY - food.y) * Math.min(1, dt * 8) - Math.sin(Math.min(1, food.t / 0.55) * Math.PI) * 60 * dt;
+    if (food.t >= 0.55 || Math.hypot(beakX - food.x, beakY - food.y) < 16) {
+      G.flyingFood.splice(f, 1);
+      g.chomp = 0.5;
+      burst(beakX, beakY + 6, 8, ["#ffc53d", "#f4842c", "#ffffff"], 90); /* crumbs */
+      SFX.chomp();
+    }
   }
   syncHUD();
 }
@@ -1080,16 +1175,29 @@ function update(dt) {
 function syncHUD() {
   if (!G) return;
   $("hud-score").textContent = G.score;
-  $("hud-time").textContent = Math.ceil(Math.max(0, G.timeLeft)) + "s";
-  var frac = clamp(G.timeLeft / G.cfg.time, 0, 1);
+  $("hud-time").textContent = G.practice ? "🎓 Practice" : Math.ceil(Math.max(0, G.timeLeft)) + "s";
+  var frac = G.practice ? 1 : clamp(G.timeLeft / G.cfg.time, 0, 1);
   var fill = $("timer-fill");
   fill.style.width = (frac * 100) + "%";
-  fill.style.background = G.timeLeft <= 5.5 ? "linear-gradient(90deg,#ff6b5e,#ffc53d)" : "";
-  $("chips-fill").style.width = G.chips + "%";
+  fill.style.background = (!G.practice && G.timeLeft <= 5.5) ? "linear-gradient(90deg,#ff6b5e,#ffc53d)" : "";
+  var chipsFill = $("chips-fill");
+  chipsFill.style.width = G.chips + "%";
+  chipsFill.style.filter = G.chipFlash > 0 ? "brightness(1.7)" : "";
   var badge = $("combo-badge");
-  badge.textContent = "×" + G.combo;
+  badge.textContent = "🔥×" + G.combo;
   badge.classList.toggle("show", G.combo >= 2);
-  $("drop-btn").classList.toggle("cooling", G.cooldown > 0 || G.chips < 12);
+  /* SPLAT cooldown ring: fills back up, pops when ready */
+  var btn = $("drop-btn");
+  var ready = G.cooldown <= 0 && G.chips >= 12;
+  var cdFrac = G.cooldown > 0 ? 1 - G.cooldown / 0.65 : clamp(G.chips / 12, 0, 1);
+  btn.style.setProperty("--cd", cdFrac.toFixed(3));
+  btn.classList.toggle("cooling", !ready);
+  if (ready && !G.readyPop) {
+    G.readyPop = true;
+    btn.classList.remove("ready-pop"); void btn.offsetWidth; btn.classList.add("ready-pop");
+  } else if (!ready) {
+    G.readyPop = false;
+  }
 }
 </script>
 <script>
@@ -1145,25 +1253,28 @@ function drawScene() {
   }
 
   var seaTop = H * 0.415, seaBot = H * 0.585;
-  /* observation wheel (generic, i360-ish tower) */
-  var wheelSpan = 980;
-  var wheelX = wrapX(505 - cam * 0.30, wheelSpan) - 160;
-  var wheelY = seaTop - 88, wheelR = Math.min(96, W * 0.24);
-  ctx.strokeStyle = "rgba(255,255,255,.95)"; ctx.lineWidth = 5;
-  ctx.beginPath(); ctx.arc(wheelX, wheelY, wheelR, 0, 6.29); ctx.stroke();
-  ctx.lineWidth = 3;
-  var rot = REDUCED ? 0.4 : t * 0.07;
-  for (var s = 0; s < 8; s++) {
-    var a = rot + s * Math.PI / 4;
-    var px = wheelX + Math.cos(a) * wheelR, py = wheelY + Math.sin(a) * wheelR;
-    ctx.beginPath(); ctx.moveTo(wheelX, wheelY); ctx.lineTo(px, py); ctx.stroke();
-    ctx.fillStyle = s % 2 ? "#ffc53d" : "#ff6b5e";
-    ctx.beginPath(); ctx.arc(px, py, 9, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.85)";
-    ctx.beginPath(); ctx.arc(px - 3, py - 3, 3.4, 0, 6.29); ctx.fill();
+  /* Brighton i360: tall tower, glass pod gliding up and down */
+  var towerSpan = 1100;
+  var towerX = wrapX(455 - cam * 0.28, towerSpan) - 170;
+  var towerTop = seaTop - 252, towerBase = seaBot + 10;
+  ctx.strokeStyle = "rgba(240,250,252,.98)"; ctx.lineWidth = 9; ctx.lineCap = "round";
+  ctx.beginPath(); ctx.moveTo(towerX, towerBase); ctx.lineTo(towerX, towerTop); ctx.stroke();
+  ctx.strokeStyle = "rgba(160,205,218,.8)"; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(towerX - 3, towerBase); ctx.lineTo(towerX - 3, towerTop + 6); ctx.stroke();
+  /* base building */
+  ctx.fillStyle = "#ffffff"; rr(towerX - 34, towerBase - 26, 68, 28, 8); ctx.fill();
+  ctx.fillStyle = "#1b9aaa"; rr(towerX - 34, towerBase - 26, 68, 9, 4); ctx.fill();
+  /* pod */
+  var podY = towerTop + 46 + (REDUCED ? 60 : (Math.sin(t * 0.16) * 0.5 + 0.5) * 128);
+  ctx.fillStyle = "rgba(190,235,248,.92)";
+  ctx.beginPath(); ctx.ellipse(towerX, podY, 40, 17, 0, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.ellipse(towerX, podY, 40, 17, 0, 0, 6.29); ctx.stroke();
+  ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 2.4;
+  for (var pane = -2; pane <= 2; pane++) {
+    ctx.beginPath(); ctx.moveTo(towerX + pane * 15, podY - 14); ctx.lineTo(towerX + pane * 15, podY + 14); ctx.stroke();
   }
-  ctx.strokeStyle = "#e8f6fa"; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(wheelX - 26, seaBot + 8); ctx.lineTo(wheelX, wheelY); ctx.lineTo(wheelX + 26, seaBot + 8); ctx.stroke();
+  ctx.fillStyle = "#ff6b5e"; ctx.beginPath(); ctx.arc(towerX, towerTop - 4, 5, 0, 6.29); ctx.fill();
 
   /* sea */
   var sea = ctx.createLinearGradient(0, seaTop, 0, seaBot);
@@ -1179,6 +1290,16 @@ function drawScene() {
     }
     ctx.stroke();
   }
+  /* sun sparkle on the water */
+  ctx.strokeStyle = "rgba(255,246,200,.85)"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+  for (var gl = 0; gl < 26; gl++) {
+    var gx = wrapX(gl * 67 + ((gl * 31) % 23) - cam * 0.45, W + 60) - 30;
+    var gy = seaTop + 12 + ((gl * 43) % Math.max(24, seaBot - seaTop - 20));
+    var tw = REDUCED ? 0.7 : 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + gl * 1.7));
+    ctx.globalAlpha = tw;
+    ctx.beginPath(); ctx.moveTo(gx - 7, gy); ctx.lineTo(gx + 7, gy); ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
   /* little boats */
   for (var bt = 0; bt < 2; bt++) {
     var boatX = wrapX(bt * 430 + 130 - cam * 0.42, W + 260) - 130;
@@ -1235,6 +1356,35 @@ function drawScene() {
     ctx.beginPath(); ctx.ellipse(px2, py2, 5 + (pb % 3) * 2, 3.4, 0, 0, 6.29); ctx.fill();
   }
 
+  /* deckchairs + windbreaks on the pebbles */
+  var chairColors = ["#ff6b5e", "#1b9aaa", "#ffc53d", "#ff8fab"];
+  for (var dc = 0; dc < 5; dc++) {
+    var dcx = wrapX(dc * 210 + 60 - cam * 0.78, 1050) - 70;
+    var dcy = beachTop + 34 + (dc % 2) * 22;
+    if (dc % 2 === 0) { /* deckchair */
+      ctx.fillStyle = chairColors[dc % 4];
+      ctx.beginPath();
+      ctx.moveTo(dcx - 13, dcy + 12); ctx.lineTo(dcx + 2, dcy - 12); ctx.lineTo(dcx + 10, dcy - 9); ctx.lineTo(dcx - 2, dcy + 12);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.75)";
+      ctx.beginPath();
+      ctx.moveTo(dcx - 6, dcy + 12); ctx.lineTo(dcx + 5, dcy - 11); ctx.lineTo(dcx + 8, dcy - 10); ctx.lineTo(dcx - 1, dcy + 12);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "#8a5a3b"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(dcx - 13, dcy + 13); ctx.lineTo(dcx + 14, dcy + 13); ctx.stroke();
+    } else { /* windbreak */
+      for (var wb = 0; wb < 4; wb++) {
+        ctx.fillStyle = wb % 2 ? "#ffffff" : chairColors[dc % 4];
+        ctx.fillRect(dcx + wb * 13, dcy - 6, 13, 20);
+      }
+      ctx.strokeStyle = "#8a5a3b"; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(dcx, dcy - 9); ctx.lineTo(dcx, dcy + 15);
+      ctx.moveTo(dcx + 52, dcy - 9); ctx.lineTo(dcx + 52, dcy + 15);
+      ctx.stroke();
+    }
+  }
+
   /* beach huts */
   var hutColors = ["#ff6b5e", "#37d0a5", "#ffc53d", "#7c6ff0", "#ff8fab", "#1b9aaa", "#f4842c", "#4a90d9"];
   var hutW = 54, hutSpan = hutW * hutColors.length;
@@ -1287,6 +1437,33 @@ function drawScene() {
     ctx.lineTo(lx, promY() - 44);
     ctx.closePath(); ctx.fill();
   }
+  /* promenade benches + bins (fast foreground parallax) */
+  for (var bn = 0; bn < 3; bn++) {
+    var bnx = wrapX(bn * 340 + 150 - cam * 1.12, 1020) - 90;
+    var bny = groundY() + 56;
+    ctx.fillStyle = "#2e7d8c";
+    rr(bnx, bny - 26, 74, 8, 3); ctx.fill();
+    rr(bnx, bny - 40, 74, 7, 3); ctx.fill();
+    ctx.fillRect(bnx + 6, bny - 18, 7, 18);
+    ctx.fillRect(bnx + 61, bny - 18, 7, 18);
+    /* bin beside it */
+    ctx.fillStyle = "#37a06b";
+    rr(bnx + 86, bny - 34, 24, 34, 4); ctx.fill();
+    ctx.fillStyle = "#2b7d52"; rr(bnx + 83, bny - 40, 30, 8, 3); ctx.fill();
+  }
+  /* menace wind streaks */
+  if (G && G.windState === "gusting" && !REDUCED) {
+    ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    var wdir = Math.sign(G.wind) || 1;
+    for (var ws = 0; ws < 12; ws++) {
+      var wsx = wrapX(ws * 113 + t * (340 * wdir) - cam * 0.3, W + 220) - 110;
+      var wsy = 150 + ((ws * 67) % Math.max(80, H * 0.5));
+      ctx.beginPath();
+      ctx.moveTo(wsx, wsy);
+      ctx.quadraticCurveTo(wsx + wdir * 34, wsy - 6, wsx + wdir * 68, wsy);
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 
@@ -1310,16 +1487,28 @@ function drawHuman(h) {
   /* shadow */
   ctx.fillStyle = "rgba(120,80,30,.25)";
   ctx.beginPath(); ctx.ellipse(x, feet + 5, 22 * s, 5.5 * s, 0, 0, 6.29); ctx.fill();
-  /* carrier glow */
+  /* carrier glow + bobbing steal tag */
   if (h.carrier) {
     ctx.fillStyle = "rgba(255,197,61," + (0.20 + Math.sin(G.t * 5) * 0.08) + ")";
     ctx.beginPath(); ctx.ellipse(x, feet - 46 * s, 34 * s, 50 * s, 0, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(255,170,30," + (0.55 + Math.sin(G.t * 5) * 0.3) + ")";
+    ctx.lineWidth = 3 * s;
+    ctx.beginPath(); ctx.ellipse(x, feet + 4, (26 + Math.sin(G.t * 5) * 3) * s, 7 * s, 0, 0, 6.29); ctx.stroke();
   }
   /* legs */
-  ctx.strokeStyle = h.trousers; ctx.lineWidth = 9 * s; ctx.lineCap = "round";
+  ctx.strokeStyle = h.dress ? h.skin : h.trousers; ctx.lineWidth = 9 * s; ctx.lineCap = "round";
   var swing = Math.sin(h.walkPhase) * 15 * s;
   ctx.beginPath(); ctx.moveTo(x, hipY); ctx.lineTo(x + swing, feet - 2); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x, hipY); ctx.lineTo(x - swing, feet - 2); ctx.stroke();
+  if (h.dress) { /* skirt */
+    ctx.fillStyle = h.outfit;
+    ctx.beginPath();
+    ctx.moveTo(x - 13 * s, shoulderY + 26 * s);
+    ctx.lineTo(x + 13 * s, shoulderY + 26 * s);
+    ctx.lineTo(x + 21 * s, hipY + 12 * s);
+    ctx.lineTo(x - 21 * s, hipY + 12 * s);
+    ctx.closePath(); ctx.fill();
+  }
   /* shoes */
   ctx.fillStyle = "#123a4d";
   ctx.beginPath(); ctx.ellipse(x + swing + h.dir * 4 * s, feet - 1, 7 * s, 3.6 * s, 0, 0, 6.29); ctx.fill();
@@ -1327,6 +1516,14 @@ function drawHuman(h) {
   /* body */
   ctx.fillStyle = h.outfit;
   rr(x - 15 * s, shoulderY, 30 * s, 34 * s, 10 * s); ctx.fill();
+  if (h.stripes) {
+    ctx.save();
+    rr(x - 15 * s, shoulderY, 30 * s, 34 * s, 10 * s); ctx.clip();
+    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.fillRect(x - 15 * s, shoulderY + 9 * s, 30 * s, 6 * s);
+    ctx.fillRect(x - 15 * s, shoulderY + 21 * s, 30 * s, 6 * s);
+    ctx.restore();
+  }
   /* arms */
   ctx.strokeStyle = h.outfit; ctx.lineWidth = 8 * s;
   var fistShake = h.react > 0 && (h.reactKind === "hit" || h.reactKind === "stolen" || h.reactKind === "bonk");
@@ -1370,6 +1567,37 @@ function drawHuman(h) {
     ctx.arc(x + h.dir * 5 * s, headY + 4 * s, 5 * s, 0.15 * Math.PI, 0.75 * Math.PI);
   }
   ctx.stroke();
+  /* hair (under any hat) */
+  if (!h.hat && h.hair !== "bald") {
+    ctx.fillStyle = h.hairColor;
+    if (h.hair === "bun") {
+      ctx.beginPath(); ctx.arc(x, headY - 4 * s, d.headR, Math.PI * 0.95, Math.PI * 2.05); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - h.dir * 10 * s, headY - 13 * s, 6.5 * s, 0, 6.29); ctx.fill();
+    } else if (h.hair === "long") {
+      ctx.beginPath(); ctx.ellipse(x - h.dir * 10 * s, headY + 7 * s, 6.5 * s, 16 * s, 0, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(x, headY - 4 * s, d.headR, Math.PI * 0.9, Math.PI * 2.1); ctx.fill();
+    } else if (h.hair === "spiky") {
+      ctx.beginPath();
+      for (var sp = 0; sp < 5; sp++) {
+        var sx2 = x - 12 * s + sp * 6 * s;
+        ctx.moveTo(sx2, headY - 8 * s); ctx.lineTo(sx2 + 3 * s, headY - 20 * s); ctx.lineTo(sx2 + 6 * s, headY - 8 * s);
+      }
+      ctx.fill();
+    } else if (h.hair === "curly") {
+      for (var cu = 0; cu < 5; cu++) {
+        ctx.beginPath(); ctx.arc(x - 11 * s + cu * 5.5 * s, headY - 10 * s - (cu % 2) * 3 * s, 6 * s, 0, 6.29); ctx.fill();
+      }
+    } else { /* bob */
+      ctx.beginPath(); ctx.arc(x, headY - 2 * s, d.headR + 1.5 * s, Math.PI * 0.85, Math.PI * 2.15); ctx.fill();
+      ctx.fillRect(x - d.headR - 1.5 * s, headY - 4 * s, 6 * s, 15 * s);
+      ctx.fillRect(x + d.headR - 4.5 * s, headY - 4 * s, 6 * s, 15 * s);
+    }
+  }
+  if (h.glasses) {
+    ctx.strokeStyle = "#123a4d"; ctx.lineWidth = 2 * s;
+    ctx.beginPath(); ctx.arc(x + h.dir * 6 * s, headY - 2 * s, 6 * s, 0, 6.29); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + h.dir * 6 * s - 6 * s, headY - 4 * s); ctx.lineTo(x - h.dir * 11 * s, headY - 5 * s); ctx.stroke();
+  }
   /* hat (+ splat on it when hit) */
   if (h.hat) {
     var hatColors = { cap: "#ff6b5e", sun: "#ffc53d", bobble: "#7c6ff0", flat: "#8a5a3b" };
@@ -1403,12 +1631,13 @@ function drawHuman(h) {
     ctx.beginPath(); ctx.moveTo(handX, handY); ctx.lineTo(x, d.umbY + 4 * s); ctx.stroke();
     var umbColors = ["#ff6b5e", "#1b9aaa", "#7c6ff0", "#ffc53d"];
     var uc = umbColors[Math.abs(h.outfit.charCodeAt(1)) % 4];
+    var umbR = 46 * s * h.umbOpen;
     for (var seg = 0; seg < 4; seg++) {
       ctx.fillStyle = seg % 2 ? "#ffffff" : uc;
       ctx.beginPath();
-      ctx.moveTo(x, d.umbY - 16 * s);
+      ctx.moveTo(x, d.umbY - 16 * s * h.umbOpen);
       var a0 = Math.PI + seg * Math.PI / 4, a1 = Math.PI + (seg + 1) * Math.PI / 4;
-      ctx.arc(x, d.umbY + 6 * s, 46 * s, a0, a1);
+      ctx.arc(x, d.umbY + 6 * s, umbR, a0, a1);
       ctx.closePath(); ctx.fill();
     }
     ctx.fillStyle = uc;
@@ -1420,9 +1649,35 @@ function drawHuman(h) {
   }
   /* food */
   if (h.carrier) {
-    ctx.font = Math.round(30 * s) + "px serif";
+    ctx.font = Math.round(32 * s) + "px serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
+    /* bobbing steal tag */
+    var tagY = headY - 40 * s + Math.sin(G.t * 4.5 + h.walkPhase) * 3.5;
+    ctx.font = "700 " + Math.round(15 * s) + "px Fredoka, sans-serif";
+    var tag = h.carrier === "ice" ? "+30" : "+25";
+    var tw2 = ctx.measureText(tag).width + 16 * s;
+    ctx.fillStyle = "#ffc53d";
+    rr(x - tw2 / 2, tagY - 11 * s, tw2, 22 * s, 11 * s); ctx.fill();
+    ctx.fillStyle = "#6b4a00"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(tag, x, tagY + 1);
+  }
+  /* ⚠️ telegraph: umbrella / waver danger as you swoop in */
+  if (h.warn > 0.45 && (h.umbrella || h.waver)) {
+    var wy2 = (h.umbrella ? d.umbY - 34 * s : headY - 42 * s) + Math.sin(G.t * 10) * 2.5;
+    ctx.save();
+    ctx.globalAlpha = clamp(h.warn, 0, 1);
+    var wr = 15 * s;
+    ctx.fillStyle = "#ffc53d";
+    ctx.strokeStyle = "#6b4a00"; ctx.lineWidth = 2.4 * s; ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x, wy2 - wr); ctx.lineTo(x + wr, wy2 + wr * 0.8); ctx.lineTo(x - wr, wy2 + wr * 0.8);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#6b4a00";
+    ctx.font = "900 " + Math.round(19 * s) + "px Nunito, sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("!", x, wy2 + wr * 0.28);
+    ctx.restore();
   }
 }
 
@@ -1431,10 +1686,10 @@ function drawGull() {
   var blink = g.invuln > 0 && Math.floor(G.t * 12) % 2 === 0;
   ctx.save();
   ctx.translate(g.x, g.y);
-  ctx.rotate(g.bank + (g.dizzy > 0 ? Math.sin(G.t * 18) * 0.22 : 0));
-  ctx.scale(g.face, 1);
+  ctx.rotate(g.bank * 0.7 + g.pitch * g.face + (g.dizzy > 0 ? Math.sin(G.t * 18) * 0.22 : 0));
+  ctx.scale(g.face * 1.14, 1.14);
   ctx.globalAlpha = blink ? 0.55 : 1;
-  var flapY = Math.sin(g.flap) * 16;
+  var flapY = Math.sin(g.flap) * 16 * (1 - g.glide * 0.82) - g.glide * 7;
   /* far wing */
   ctx.fillStyle = "#dfeef4";
   ctx.beginPath();
@@ -1442,9 +1697,12 @@ function drawGull() {
   ctx.quadraticCurveTo(-34, -30 - flapY, -58, -20 - flapY * 1.2);
   ctx.quadraticCurveTo(-32, -2, -8, 6);
   ctx.closePath(); ctx.fill();
-  /* tail */
+  /* tail (fans out when banking) */
   ctx.fillStyle = "#dfeef4";
-  ctx.beginPath(); ctx.moveTo(-26, 4); ctx.lineTo(-50, 12); ctx.lineTo(-27, 14); ctx.closePath(); ctx.fill();
+  var fan = Math.abs(g.bank) * 16;
+  ctx.beginPath();
+  ctx.moveTo(-26, 2); ctx.lineTo(-52, 6 - fan); ctx.lineTo(-54, 13); ctx.lineTo(-50, 18 + fan * 0.6); ctx.lineTo(-27, 14);
+  ctx.closePath(); ctx.fill();
   /* body */
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.ellipse(0, 2, 34, 19, 0, 0, 6.29); ctx.fill();
@@ -1467,9 +1725,11 @@ function drawGull() {
   /* head */
   ctx.fillStyle = "#ffffff";
   ctx.beginPath(); ctx.arc(30, -10, 15, 0, 6.29); ctx.fill();
-  /* beak */
+  /* beak (opens to chomp / squawk) */
+  var beakOpen = (g.chomp > 0 ? Math.abs(Math.sin(G.t * 26)) * 7 : 0) + (g.beak > 0 ? 6 : 0);
   ctx.fillStyle = "#ff9f2e";
-  ctx.beginPath(); ctx.moveTo(42, -13); ctx.lineTo(64, -6); ctx.lineTo(42, -1); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(42, -13); ctx.lineTo(65, -8 - beakOpen * 0.4); ctx.lineTo(42, -4); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(42, -3); ctx.lineTo(62, -1 + beakOpen); ctx.lineTo(42, 2); ctx.closePath(); ctx.fill();
   ctx.fillStyle = "#ff6b5e";
   ctx.beginPath(); ctx.arc(56, -5, 2.6, 0, 6.29); ctx.fill();
   /* eye */
@@ -1483,15 +1743,20 @@ function drawGull() {
     ctx.beginPath(); ctx.arc(34, -13, 3.2, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.arc(35.2, -14.2, 1.2, 0, 6.29); ctx.fill();
+    if (g.glide > 0.4) { /* determined swoop brow */
+      ctx.strokeStyle = "#123a4d"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(27, -20); ctx.lineTo(39, -16.5); ctx.stroke();
+    }
   }
   /* cheeky cheek */
   ctx.fillStyle = "rgba(255,143,171,.55)";
   ctx.beginPath(); ctx.arc(28, -4, 5, 0, 6.29); ctx.fill();
-  /* dangly legs */
+  /* dangly legs (tuck back in a dive) */
   ctx.strokeStyle = "#ff9f2e"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
-  var legSwing = Math.sin(G.t * 6) * 4;
-  ctx.beginPath(); ctx.moveTo(-2, 18); ctx.lineTo(-6 + legSwing, 30); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(10, 18); ctx.lineTo(8 - legSwing, 30); ctx.stroke();
+  var legSwing = Math.sin(G.t * 6) * 4 * (1 - g.glide);
+  var tuck = g.glide * 13;
+  ctx.beginPath(); ctx.moveTo(-2, 18); ctx.lineTo(-6 + legSwing - tuck, 30 - tuck * 0.55); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, 18); ctx.lineTo(8 - legSwing - tuck, 30 - tuck * 0.55); ctx.stroke();
   ctx.restore();
   /* dizzy stars */
   if (g.dizzy > 0) {
@@ -1501,14 +1766,36 @@ function drawGull() {
       ctx.fillText("⭐", g.x + Math.cos(sa) * 30, g.y - 34 + Math.sin(sa) * 8);
     }
   }
-  /* drop-ready splat under gull */
-  if (G.state === "playing" && G.cooldown <= 0 && G.chips >= 12) {
-    ctx.fillStyle = "rgba(255,255,255,.92)";
-    ctx.beginPath(); ctx.ellipse(g.x, g.y + 26, 7, 9, 0, 0, 6.29); ctx.fill();
-  }
 }
 
 function drawFX() {
+  var g = G.gull;
+  /* gull shadow on the promenade: judges your position at a glance */
+  var shadowScale = clamp(1 - (groundY() - g.y) / (H * 0.75), 0.35, 1);
+  ctx.fillStyle = "rgba(120,80,30," + (0.10 + shadowScale * 0.16) + ")";
+  ctx.beginPath();
+  ctx.ellipse(g.x, groundY() + 8, 40 * shadowScale, 8 * shadowScale, 0, 0, 6.29);
+  ctx.fill();
+  /* aim guide: dotted drop line + landing ring when SPLAT is ready */
+  if (G.state === "playing" && G.cooldown <= 0 && G.chips >= 12) {
+    var fallT = Math.sqrt(Math.max(0.01, 2 * (groundY() - g.y) / 1250));
+    var landX = g.x + g.vx * 0.35 * fallT + G.wind * 0.4 * fallT * fallT;
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,.75)";
+    ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.setLineDash([2, 11]);
+    ctx.beginPath();
+    ctx.moveTo(g.x, g.y + 30);
+    ctx.quadraticCurveTo(g.x + (landX - g.x) * 0.4, (g.y + groundY()) / 2, landX, groundY() + 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    var pulse = 1 + Math.sin(G.t * 6) * 0.14;
+    ctx.strokeStyle = "rgba(255,107,94,.9)"; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.ellipse(landX, groundY() + 5, 21 * pulse, 7 * pulse, 0, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.95)";
+    ctx.beginPath(); ctx.ellipse(g.x, g.y + 27, 6.5, 8.5, 0, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
   /* drops */
   G.drops.forEach(function (d) {
     ctx.fillStyle = "#ffffff";
@@ -1518,15 +1805,32 @@ function drawFX() {
   });
   /* flying stolen food */
   G.flyingFood.forEach(function (f) {
-    ctx.font = "30px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(f.kind === "ice" ? "🍦" : "🍟", f.x, f.y);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    ctx.rotate(Math.sin(f.spin) * 0.5);
+    var fs = 1 + Math.sin(Math.min(1, f.t / 0.55) * Math.PI) * 0.25;
+    ctx.scale(fs, fs);
+    ctx.font = "32px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(f.kind === "ice" ? "🍦" : "🍟", 0, 0);
+    ctx.restore();
   });
   /* particles */
   G.particles.forEach(function (p) {
     var a = clamp(1 - p.t / p.life, 0, 1);
     ctx.globalAlpha = a;
     ctx.fillStyle = p.color;
-    if (p.feather) {
+    if (p.star) {
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.t * 7);
+      ctx.beginPath();
+      for (var pt = 0; pt < 8; pt++) {
+        var pr = pt % 2 ? p.r * 0.45 : p.r * 1.5;
+        var pa = pt * Math.PI / 4;
+        if (pt === 0) ctx.moveTo(Math.cos(pa) * pr, Math.sin(pa) * pr);
+        else ctx.lineTo(Math.cos(pa) * pr, Math.sin(pa) * pr);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else if (p.feather) {
       ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.t * 6);
       ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.7, p.r * 0.6, 0, 0, 6.29); ctx.fill();
       ctx.restore();
@@ -1560,7 +1864,7 @@ function drawFX() {
     var a = clamp(1 - f.t / f.life, 0, 1);
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.font = "700 24px Fredoka, sans-serif";
+    ctx.font = "700 " + (f.size || 24) + "px Fredoka, sans-serif";
     ctx.textAlign = "center";
     ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,60,80,.55)";
     var fy = f.y - f.t * 46;
@@ -1610,31 +1914,80 @@ function startLoop() {
   rafId = requestAnimationFrame(loop);
 }
 
-function startGame() {
+var TUT_TEXT = [
+  "👆 Drag to fly — try a swoop!",
+  "💩 Line up the dots, tap SPLAT!",
+  "🍟 Swoop low & steal the chips! +25"
+];
+function tutShow() {
+  var el = $("tutorial");
+  if (!G || !G.practice) { el.classList.remove("show"); return; }
+  $("tut-text").textContent = TUT_TEXT[G.tutStep] || "";
+  $("tut-skip").style.display = "";
+  el.classList.add("show");
+  el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+}
+function tutAdvance() {
+  if (!G || !G.practice) return;
+  G.tutStep += 1;
+  SFX.tut();
+  if (G.tutStep >= 3) {
+    tutorialDone = true;
+    store("brighton_seagull_tutorial_done", "1");
+    $("tut-text").textContent = "🎉 That's it — you're a menace!";
+    $("tut-skip").style.display = "none";
+    $("tutorial").classList.add("show");
+    burst(G.gull.x, G.gull.y, 26, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 210);
+    var practiceGame = G;
+    setTimeout(function () { if (G === practiceGame && G.practice) startGame(false); }, 1150);
+  } else {
+    tutShow();
+  }
+}
+$("tut-skip").addEventListener("click", function () {
+  tutorialDone = true;
+  store("brighton_seagull_tutorial_done", "1");
+  startGame(false);
+});
+
+function startGame(practice) {
   ensureAudio();
   var diff = player.difficulty || "cheeky";
   showScreen("game");
   resizeCanvas();
   G = newGame(diff);
-  /* opening cast: guaranteed snacks so the steal is on from second one */
-  spawnHuman({ x: W * 0.22, dir: 1, carrier: "chips", umbrella: false, hat: "cap" });
-  spawnHuman({ x: W * 0.78, dir: -1, carrier: "ice", umbrella: false, hat: "sun" });
-  spawnHuman({ x: W * 0.52, dir: -1, carrier: null, umbrella: diff !== "gentle", hat: "bobble" });
-  while (G.humans.length < G.cfg.humans) {
-    spawnHuman({ x: rand(30, W - 30), dir: Math.random() < 0.5 ? 1 : -1 });
+  G.practice = !!practice;
+  if (practice) {
+    /* calm practice cast: one splat target, one chips carrier */
+    G.chips = 100;
+    spawnHuman({ x: W * 0.46, dir: 1, speed: 15, carrier: null, umbrella: false, waver: false, hat: "cap" });
+    spawnHuman({ x: W * 0.80, dir: -1, speed: 17, carrier: "chips", umbrella: false, waver: false, hat: "sun" });
+  } else {
+    /* opening cast: guaranteed snacks so the steal is on from second one */
+    spawnHuman({ x: W * 0.22, dir: 1, carrier: "chips", umbrella: false, hat: "cap" });
+    spawnHuman({ x: W * 0.78, dir: -1, carrier: "ice", umbrella: false, hat: "sun" });
+    spawnHuman({ x: W * 0.52, dir: -1, carrier: null, umbrella: diff !== "gentle", hat: "bobble" });
+    while (G.humans.length < G.cfg.humans) {
+      var sx3 = rand(30, W - 30), tries = 0;
+      while (tries++ < 8 && G.humans.some(function (hh) { return Math.abs(hh.x - sx3) < 64; })) sx3 = rand(30, W - 30);
+      spawnHuman({ x: sx3, dir: Math.random() < 0.5 ? 1 : -1 });
+    }
   }
   $("pause-overlay").classList.remove("show");
   $("guard-overlay").classList.remove("show");
   $("results-overlay").classList.remove("show");
   $("wind-flag").classList.remove("show");
   $("countdown").textContent = "";
-  dragTarget = null; holdLeft = holdRight = false;
+  $("drag-hint").classList.toggle("hide", !!practice);
+  dragTarget = null;
+  tutShow();
   syncHUD();
   startLoop();
   requestWakeLock();
   SFX.squawk();
+  if (G.gull) G.gull.beak = 0.35;
 }
-$("play-btn").addEventListener("click", startGame);
+$("play-btn").addEventListener("click", function () { startGame(!tutorialDone); });
 
 /* pause */
 function pauseGame() {
@@ -1653,9 +2006,10 @@ function resumeGame() {
 }
 $("pause-btn").addEventListener("click", pauseGame);
 $("resume-btn").addEventListener("click", resumeGame);
-$("restart-btn").addEventListener("click", startGame);
+$("restart-btn").addEventListener("click", function () { startGame(false); });
 $("quit-btn").addEventListener("click", function () {
-  if (G) G.state = "menu";
+  if (G) { G.state = "menu"; G.practice = false; }
+  $("tutorial").classList.remove("show");
   releaseWakeLock();
   $("pause-overlay").classList.remove("show");
   showScreen("play");
@@ -1665,7 +2019,7 @@ document.addEventListener("visibilitychange", function () {
 });
 
 /* ---- game-over tap guard ----
-   Frantic DROP taps must never tap through into Play again / Home.
+   Frantic SPLAT taps must never tap through into Play again / Home.
    For 1.5s every button is faded + disabled behind a filling bar,
    taps become sparkles, and any click *born* during the guard is
    swallowed in the capture phase even if delivered late. */
@@ -1696,12 +2050,13 @@ document.addEventListener("pointerdown", function (e) {
 }, true);
 
 function finishGame() {
-  if (!G || G.submitted) return;
+  if (!G || G.submitted || G.practice) return;
+  $("tutorial").classList.remove("show");
   G.state = "finished";
   G.submitted = true;
   G.drops = []; /* nothing scores after the whistle */
   releaseWakeLock();
-  dragTarget = null; holdLeft = holdRight = false;
+  dragTarget = null;
   var prevBest = localBest(G.diff);
   var isBest = G.score > prevBest;
   setLocalBest(G.diff, G.score);
@@ -1753,70 +2108,65 @@ $("again-btn").addEventListener("click", function () {
   var now = performance.now();
   if (now - lastAgainAt < 700) return; /* debounce double-taps */
   lastAgainAt = now;
-  startGame();
+  startGame(false);
 });
 $("change-btn").addEventListener("click", function () {
-  if (G) G.state = "menu";
+  if (G) { G.state = "menu"; G.practice = false; }
+  $("tutorial").classList.remove("show");
   $("results-overlay").classList.remove("show");
   openQuestions();
 });
 
-/* ================= controls ================= */
+/* ================= controls =================
+   One idea, taught in practice: drag anywhere and the gull follows
+   (relative drag, so your finger never covers her), drag down to
+   swoop, let go to climb, big SPLAT! button with the other thumb. */
 var pointerInfo = null;
 canvas.addEventListener("pointerdown", function (e) {
   ensureAudio();
   if (!G || G.state !== "playing") return;
-  canvas.setPointerCapture && e.pointerId !== undefined && canvas.setPointerCapture(e.pointerId);
+  if (canvas.setPointerCapture && e.pointerId !== undefined) {
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
   var rect = canvas.getBoundingClientRect();
-  var x = e.clientX - rect.left, y = e.clientY - rect.top;
-  pointerInfo = { id: e.pointerId, startX: x, startY: y, startT: performance.now(), moved: false };
-  dragTarget = { x: x, y: y - 56 };
+  pointerInfo = {
+    id: e.pointerId,
+    startX: e.clientX - rect.left, startY: e.clientY - rect.top,
+    gullX: G.gull.x, gullY: G.gull.y, lastX: e.clientX - rect.left, lastY: e.clientY - rect.top
+  };
+  dragTarget = { x: G.gull.x, y: G.gull.y };
 });
 canvas.addEventListener("pointermove", function (e) {
-  if (!pointerInfo || e.pointerId !== pointerInfo.id) return;
+  if (!pointerInfo || e.pointerId !== pointerInfo.id || !G) return;
   var rect = canvas.getBoundingClientRect();
   var x = e.clientX - rect.left, y = e.clientY - rect.top;
-  if (Math.hypot(x - pointerInfo.startX, y - pointerInfo.startY) > 12) pointerInfo.moved = true;
-  dragTarget = { x: x, y: y - 56 };
+  var gain = 1.25; /* a comfy thumb sweep covers the screen */
+  dragTarget = {
+    x: clamp(pointerInfo.gullX + (x - pointerInfo.startX) * gain, 34, W - 34),
+    y: clamp(pointerInfo.gullY + (y - pointerInfo.startY) * gain, 108, groundY() - 34)
+  };
+  if (G.practice && G.tutStep === 0) {
+    G.tutDrag += Math.hypot(x - pointerInfo.lastX, y - pointerInfo.lastY);
+    if (G.tutDrag > 130) tutAdvance();
+  }
+  pointerInfo.lastX = x; pointerInfo.lastY = y;
+  $("drag-hint").classList.add("hide");
 });
 function endPointer(e) {
   if (!pointerInfo || e.pointerId !== pointerInfo.id) return;
-  var quick = performance.now() - pointerInfo.startT < 260;
-  if (quick && !pointerInfo.moved && G && G.state === "playing") {
-    var rect = canvas.getBoundingClientRect();
-    var x = e.clientX - rect.left, y = e.clientY - rect.top;
-    var g = G.gull;
-    if (Math.hypot(x - g.x, y - g.y) < 64) {
-      dropSplat(); /* tap the gull = drop */
-    } else {
-      tapSteer = x < W / 2 ? -1 : 1; /* tap a side = fly that way */
-      tapSteerT = 0.45;
-      dragTarget = null;
-      pointerInfo = null;
-      return;
-    }
-  }
-  dragTarget = null;
   pointerInfo = null;
+  dragTarget = null; /* release: she climbs back to cruise */
 }
 canvas.addEventListener("pointerup", endPointer);
-canvas.addEventListener("pointercancel", function () { dragTarget = null; pointerInfo = null; });
+canvas.addEventListener("pointercancel", function () { pointerInfo = null; dragTarget = null; });
 
-function bindHold(el, set) {
-  el.addEventListener("pointerdown", function (e) { e.preventDefault(); ensureAudio(); set(true); el.classList.add("held"); });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) {
-    el.addEventListener(ev, function () { set(false); el.classList.remove("held"); });
-  });
-  el.addEventListener("contextmenu", function (e) { e.preventDefault(); });
-}
-bindHold($("left-btn"), function (v) { holdLeft = v; });
-bindHold($("right-btn"), function (v) { holdRight = v; });
 $("drop-btn").addEventListener("pointerdown", function (e) { e.preventDefault(); ensureAudio(); dropSplat(); });
 $("drop-btn").addEventListener("contextmenu", function (e) { e.preventDefault(); });
 $("squawk-btn").addEventListener("click", function () {
   ensureAudio(); SFX.squawk();
   if (G && G.state === "playing") {
-    addFloater(G.gull.x, G.gull.y - 46, "SQUAWK! 🗣️", "#ffffff");
+    G.gull.beak = 0.4;
+    addFloater(G.gull.x, G.gull.y - 52, "SQUAWK! 🗣️", "#ffffff", 22);
     G.humans.forEach(function (h) {
       if (Math.abs(h.x - G.gull.x) < 130 && Math.random() < 0.6) addBubble(h, pick(["Seagull!!", "Oi!", "Hide the chips!"]));
     });
@@ -1893,20 +2243,24 @@ window.BrightonSeagull = {
   getState: function () {
     return {
       screen: currentScreen, name: player.name, difficulty: player.difficulty,
-      guardActive: guardActive,
+      guardActive: guardActive, tutorialDone: tutorialDone,
       game: G ? {
         state: G.state, score: G.score, splats: G.splats, steals: G.steals, misses: G.misses,
         bonks: G.bonks, combo: G.combo, streak: G.streak, timeLeft: G.timeLeft, chips: G.chips,
-        humans: G.humans.length, drops: G.drops.length,
-        gull: { x: G.gull.x, y: G.gull.y }, wind: G.wind, windState: G.windState
+        humans: G.humans.length, drops: G.drops.length, cooldown: G.cooldown,
+        practice: G.practice, tutStep: G.tutStep, dragging: !!dragTarget,
+        gull: { x: G.gull.x, y: G.gull.y, vx: G.gull.vx, vy: G.gull.vy }, wind: G.wind, windState: G.windState,
+        humansList: G.humans.map(function (h) { return { x: h.x, dir: h.dir, carrier: h.carrier, umbrella: h.umbrella, waver: h.waver, warn: h.warn }; })
       } : null
     };
   },
   start: function (diff, name) {
     if (diff) { player.difficulty = diff; store("brighton_seagull_difficulty", diff); }
     if (name) { player.name = name; store("jjhq_player_name", name); }
-    startGame();
+    startGame(false);
   },
+  startPractice: function () { startGame(true); },
+  setTutorialDone: function (v) { tutorialDone = !!v; store("brighton_seagull_tutorial_done", v ? "1" : "0"); },
   clearHumans: function () { if (G) G.humans = []; },
   setSpawnTarget: function (n) { if (G) G.cfg = Object.assign({}, G.cfg, { humans: n }); },
   spawn: function (opts) { return G ? spawnHuman(opts || {}) : null; },
