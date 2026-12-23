@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#1b9aaa">
 <meta name="description" content="Brighton Seagull — fly the pier, splat the promenade, steal the chips! A JJHQ family game.">
@@ -238,7 +238,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   .option{min-height:64px;padding:12px 16px}
 }
 </style>
-</head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
 <div id="app">
 
@@ -1931,5 +1931,5 @@ window.BrightonSeagull = {
   }
 };
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#232a5e" />
 <meta name="description" content="Shush, Silly Duck! Pet, brush, feed, cuddle and sing to the upset duck to keep him quiet — don't wake the sleeper!" />
@@ -264,7 +264,7 @@
     *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;}
   }
 </style>
-</head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
 
 <!-- ============ ENTRY ============ -->
@@ -1429,5 +1429,5 @@ registerSW();
 if(setup.done){ showScreen("entry"); }
 else { startQuestions(); }
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>

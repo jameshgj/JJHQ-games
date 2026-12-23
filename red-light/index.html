@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#232a6e" />
 <meta name="description" content="Move on green, freeze on red — the front camera judges. Reach the phone to win." />
@@ -794,7 +794,7 @@
     .sweep, #startRobot .pupil-snap, #guideRobot .pupil-snap, #roomEmptyBtn { animation: none !important; }
   }
 </style>
-</head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body data-state="idle" data-mode="camera">
 <div id="frameBorder" aria-hidden="true"></div>
 <div id="app">
@@ -3471,5 +3471,5 @@
     }).catch(function () {});
 })();
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>

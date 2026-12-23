@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
 <title>Pocket Pal</title>
@@ -304,7 +304,7 @@
     .topbar h1{ font-size:25px; }
   }
 </style>
-</head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
 <main id="app">
 
@@ -1809,5 +1809,5 @@ window.PocketPal = {
   }
 };
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>

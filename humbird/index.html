@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#232a6e" />
     <meta name="description" content="HumBird Arena — fly by voice (louder climbs, quieter sinks) or tap to flap. Two modes, separate leaderboards!" />
@@ -871,7 +871,7 @@
     #wizard-step-5 .btn-play { min-height: 62px; font-size: 25px; }
   }
 </style>
-  </head>
+  <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
   <body>
 <canvas id="game" aria-label="HumBird Arena game"></canvas>
 
@@ -4742,5 +4742,5 @@ gameHandle = initGame({
   }catch(e){}
 })();
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>

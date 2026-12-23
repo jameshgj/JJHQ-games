@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#232a6e">
 <meta name="description" content="Tap the gold bauble — don't tap the naughty red! A 30-second Christmas reaction game with a shared family leaderboard.">
@@ -261,7 +261,7 @@ body.guardActive #resBtns,body.guardActive #results .homeBtn,body.guardActive #n
 @media(prefers-reduced-motion:reduce){.finishCard,.finishTree,#results.finishIn{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}.bauble.gold,.bauble.gold .ball,.bauble.red,#star,#tree.shake,.cameo,.cameo .wig{animation:none!important}}
 </style>
-</head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
 <div class="snow" id="snow"></div>
 <div id="app">
@@ -1641,5 +1641,5 @@ setInterval(function(){flushOutbox(false)},60000);
     }).catch(function () {});
 })();
 </script>
-</body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
 </html>
