@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#d6453a"/><stop offset=".55" stop-color="#bc3327"/><stop offset="1" stop-color="#9e241b"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".26"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000000" flood-opacity=".35"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="600" cy="190" r="360" fill="url(#glow)"/>
+<circle cx="70" cy="60" r="5" fill="#fff" opacity=".55"/><circle cx="1120" cy="80" r="6" fill="#fff" opacity=".55"/><circle cx="90" cy="520" r="4" fill="#fff" opacity=".55"/><circle cx="1110" cy="500" r="5" fill="#fff" opacity=".55"/><circle cx="180" cy="300" r="4" fill="#fff" opacity=".55"/><circle cx="1030" cy="300" r="4" fill="#fff" opacity=".55"/>
+<g transform="translate(240,8) scale(3.6)" filter="url(#soft)">
+          <g>
+            <path d="M34 22 L24 4 L46 14 Z" fill="#ffe066"/><path d="M64 16 L62 0 L78 12 Z" fill="#ffe066"/>
+            <ellipse cx="52" cy="46" rx="34" ry="30" fill="#e2574c"/>
+            <ellipse cx="76" cy="58" rx="22" ry="15" fill="#ff8a7a"/>
+            <circle cx="82" cy="52" r="3" fill="#8f241b"/><circle cx="92" cy="56" r="3" fill="#8f241b"/>
+            <circle cx="48" cy="38" r="7" fill="#fff"/><circle cx="50" cy="39" r="3.6" fill="#2b2140"/>
+            <path d="M66 68 q12 8 24 2 l-4 8-6-5-6 6-5-7z" fill="#fff"/>
+            <path d="M22 40 q-12 4-10 16 q10 2 16-6z" fill="#c93b30"/>
+            <circle cx="36" cy="58" r="6" fill="#ffb3a3" opacity=".85"/>
+          </g>
+          <g>
+            <path d="M96 62 Q122 48 138 62 Q122 76 96 70 Q108 66 96 62Z" fill="#f08a24"/>
+            <path d="M100 63 Q118 55 130 63 Q118 71 100 68Z" fill="#ffe066"/>
+          </g>
+          <path d="M138 52 a24 15 0 0 1 48 0z" fill="#f2b25c"/>
+          <circle cx="152" cy="44" r="2.2" fill="#fff3c4"/><circle cx="166" cy="40" r="2.2" fill="#fff3c4"/><circle cx="176" cy="46" r="2.2" fill="#fff3c4"/>
+          <path d="M136 54 q8 8 14 0 q7 9 14 0 q7 8 14 0 q5 6 10 1 l-2 7h-48z" fill="#58b368"/>
+          <rect x="138" y="63" width="48" height="9" rx="4" fill="#7a4a21"/>
+          <path d="M140 74 h44 a6 10 0 0 1-44 0z" fill="#f2b25c"/>
+        </g>
+<text x="600" y="492" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="74" fill="#ffffff" style="paint-order:stroke" stroke="rgba(0,0,0,.18)" stroke-width="6">The RAWR Burger</text>
+<text x="600" y="545" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="700" font-size="37" fill="#ffffff" opacity=".94">Dewi the Welsh dragon cooks by roaring</text>
+<g filter="url(#soft)"><rect x="451" y="566" width="298" height="46" rx="23" fill="#ffffff" opacity=".92"/>
+<text x="600" y="598" text-anchor="middle" font-family="Arial Rounded MT Bold, Arial, sans-serif" font-weight="800" font-size="27" fill="#2b2140">roar or hold</text></g>
+</svg>
