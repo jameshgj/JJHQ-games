@@ -27,7 +27,7 @@ var UPDATES={
   "christmas":{id:"2026-12-24-harder-levels",kind:"updated",
     title:"🔄 Updated — levels now REALLY get harder!",
     text:"Every level: much smaller, faster lights and more naughty reds. Multi-tap golds from Level 2 (tap the number down!), and from Level 4 ✋ teal hold lights — hold one down while tapping the other golds!"},
-  "connect-four":{id:"2026-12-24-connect-simple",kind:"new",
+  "connect-four":{id:"2026-12-24-connect-cute-play",kind:"new",
     title:"✨ New game — Elf vs Santa Connect Four!",
     text:"One big Play button, everything else tucked in Settings. Custom elf and Santa pieces, slide along the top and let go to drop — four in a row wins Christmas!"},
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",

@@ -23,9 +23,16 @@ background:radial-gradient(120% 70% at 50% -10%,#2e7d4f 0,#14532d 45%,#0b2e1a 10
 .garland i{width:11px;height:11px;border-radius:50%;display:inline-block;box-shadow:0 0 8px 2px currentColor;animation:tw 1.6s infinite alternate}
 @keyframes tw{from{opacity:.45}to{opacity:1}}
 .tag{font-size:16px;font-weight:700;opacity:.95;margin:4px 0 14px}
-.big{display:block;width:100%;border:0;border-radius:20px;padding:18px;font-size:22px;font-weight:900;color:#5b2100;
-background:linear-gradient(#ffe29a,#ffb703);box-shadow:0 5px 0 #b97e04,0 10px 24px rgba(0,0,0,.35);cursor:pointer;margin:10px 0}
-.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b97e04}
+.big{display:block;width:100%;border:0;border-radius:999px;padding:17px 20px;font-size:22px;font-weight:900;color:#5b2100;font-family:inherit;
+background:radial-gradient(120% 160% at 50% 0%,#fff3c4 0%,#ffd166 55%,#ffb703 100%);box-shadow:0 14px 30px rgba(0,0,0,.32);cursor:pointer;margin:12px 0;transition:transform .15s}
+.big:active{transform:scale(.975)}
+#playFamily{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 18px;background:radial-gradient(130% 170% at 50% 0%,#fffaf0 0%,#ffe9a8 58%,#ffd166 100%)}
+#playFamily .playFace{flex:0 0 auto;width:48px;height:48px;display:block;animation:playBob 1.6s ease-in-out infinite alternate}
+#playFamily .playFace.santa{animation-delay:.8s}
+#playFamily .playFace svg{width:100%;height:100%;display:block}
+#playFamily .playWords{line-height:1.05}
+@keyframes playBob{from{transform:translateY(2px) rotate(-3deg)}to{transform:translateY(-3px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#playFamily .playFace{animation:none}.big{transition:none}}
 .row{display:flex;gap:10px}.row>*{flex:1}
 .ghost{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);color:#fff;border-radius:16px;
 padding:13px 8px;font-size:16px;font-weight:800;cursor:pointer;min-height:48px}
@@ -105,9 +112,9 @@ body:before{content:"";position:fixed;left:-10%;right:-10%;bottom:-46px;height:1
  background:radial-gradient(55% 100% at 18% 100%,#eaf6ee 0 62%,transparent 63%),radial-gradient(60% 100% at 82% 100%,#dcefe2 0 62%,transparent 63%);opacity:.16}
 .wrap{padding-top:6px}
 .toprow h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.02em}
-.big{background:linear-gradient(#ffe9a8,#ffb703 58%,#f59e0b);border:2px solid #fff3c4;border-radius:22px;
- box-shadow:0 6px 0 #9a6203,0 14px 28px rgba(0,0,0,.4),inset 0 2px 0 #fff;position:relative}
-.big:after{content:"🔔";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px}
+.big{background:radial-gradient(120% 160% at 50% 0%,#fff3c4 0%,#ffd166 55%,#ffb703 100%);border:0;border-radius:999px;
+ box-shadow:0 14px 30px rgba(0,0,0,.32);position:relative}
+.big:after{content:none}
 .ghost{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1));backdrop-filter:blur(6px);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25);border-radius:18px}
 .card{background:linear-gradient(160deg,rgba(255,247,234,.17),rgba(255,255,255,.08));border-color:rgba(255,233,168,.45);
@@ -207,8 +214,7 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
 .iconBtn svg{width:100%;height:100%;display:block}
 .iconBtn:active{transform:translateY(2px) scale(.97)}
 .home-pill{flex:0 0 auto}
-.big:after{content:"";right:18px;width:14px;height:14px;border-radius:50%;
- background:radial-gradient(circle at 35% 30%,#fff7ea,#ffb703 72%);box-shadow:0 0 10px 3px rgba(255,183,3,.55)}
+.big:after{content:none}
 /* entry: hero scene (board + faces in a reserved strip) + ONE Play */
 #entryHero{margin-top:8px;padding:14px 12px 12px}
 #entryHero:before{display:none}
@@ -273,7 +279,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
  <div id="entryHero" aria-hidden="true"><div id="miniBoard"></div><div id="heroFaces"></div></div>
- <button class="big" id="playFamily">Play the family</button>
+ <button class="big" id="playFamily" aria-label="Play the family"><span class="playWords">Play the family</span></button>
  <p class="entryNote">Live competitive — play live, or take turns over days.</p>
 </section>
 
@@ -421,6 +427,7 @@ paintSound();
  pat.forEach(function(row,r){row.forEach(function(v,c){h+='<i class="'+(win[r+","+c]?"win":"")+'">'+(v?pieceSVG(v):"")+"</i>"})});
  $("miniBoard").innerHTML=h})();
 $("heroFaces").innerHTML='<span class="face elf">'+pieceSVG("elf")+'Elves</span><span class="vs">VS</span><span class="face santa">'+pieceSVG("santa")+'Santa</span>';
+$("playFamily").innerHTML='<span class="playFace elf" aria-hidden="true">'+pieceSVG("elf")+'</span><span class="playWords">Play the family</span><span class="playFace santa" aria-hidden="true">'+pieceSVG("santa")+'</span>';
 $("howFaces").innerHTML=pieceSVG("elf")+pieceSVG("santa");
 $("newElf").innerHTML=pieceSVG("elf")+"Play as Elf";
 $("newSanta").innerHTML=pieceSVG("santa")+"Play as Santa";
