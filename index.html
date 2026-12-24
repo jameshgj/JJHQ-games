@@ -3014,9 +3014,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         if(playing&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
           g.textContent="· "+entry.game;pbtn.appendChild(g);}
-        var chev=document.createElement("span");chev.className="pres-chev";
-        chev.textContent="›";chev.setAttribute("aria-hidden","true");
-        pbtn.appendChild(chev);
         (function(en){pbtn.addEventListener("click",function(){
           openPlayerProfile(en,visits,scores,playing);});})(entry);
         chip.appendChild(pbtn);
@@ -3042,7 +3039,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     /* Playing now sits on top; Recently played stays underneath. */
     row("🟢 Playing now",pres.playingNowEntries,true);
-    row("🕒 Recently played — tap a name for scores",pres.recentEntries,false);
+    row("🕒 Recently played",pres.recentEntries,false);
     presenceEl.hidden=false;
   }
   /* Presence refreshes every 30 s while the splash is visible (and
