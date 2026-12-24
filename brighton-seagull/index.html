@@ -169,6 +169,11 @@ body.xmas-off .xmas-only{display:none}
  .dive-meter{position:absolute;z-index:2;left:9px;right:9px;bottom:7px;height:9px;border-radius:999px;background:rgba(107,74,0,.28);overflow:hidden;z-index:1}
 .dive-meter i{display:block;height:100%;width:100%;border-radius:999px;background:#37d0a5}
 .dive-btn.empty{filter:saturate(.35) brightness(1.08)}
+.dive-btn.charging{animation:divePulse .55s ease-in-out infinite alternate}
+.dive-btn.ready{box-shadow:0 6px 0 #d98a16,0 0 0 4px rgba(55,208,165,.75),0 12px 22px rgba(160,90,0,.35)}
+.dive-btn .dive-fill{background:linear-gradient(180deg,rgba(55,208,165,.75),rgba(255,255,255,.15));transition:height .12s linear}
+.dive-btn .dive-meter{height:10px}
+@keyframes divePulse{from{transform:scale(1)}to{transform:scale(1.035)}}
 .dive-btn:active,.dive-btn.held{transform:translateY(4px);box-shadow:0 2px 0 #d98a16;background:#ffe08a}
 .sound-test{margin-top:2px;border:0;background:rgba(255,255,255,.9);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 3px 10px rgba(10,60,80,.18)}
 .muted-flash{animation:mutedFlash .5s ease-in-out 3}
@@ -518,7 +523,7 @@ body.xmas-off .xmas-only{display:none}
         <p>◀ ▶ <b>Steer:</b> left thumb, left and right only.</p>
         <p>⬇️ <b>Dive:</b> hold DIVE! and steer ◀ ▶ through the dive. Meter recharges after.</p>
         <p>🤍 <b>Splat (white, obviously — seagull!):</b> tap the big SPLAT! button (or Space) when the dotted line is over a human. <b>+10</b>, right on the hat <b>+15</b>. Hits in a row build your 🔥 combo up to <b>×5</b> — miss and it resets!</p>
-        <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing <b>+25</b> tag. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
+        <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing ring. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
         <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
         <p class="xmas-only">🎄 <b>Christmas on the pier:</b> Santa-hat gull, snow, fairy lights — and swoop-steal a <b>mince pie 🥧 +40</b> for the biggest bonus!</p>
@@ -1101,6 +1106,8 @@ function scoreHit(h, kind, x, y) {
   syncHUD();
 }
 function scoreMiss(x) {
+  var near=G.humans.some(function(h){return Math.abs(h.x-x)<46;});
+  if(near){G.score+=2;addFloater(x,groundY()-70,"So close! +2","#ffe3a3",20);}
   G.misses += 1;
   resetCombo();
   G.pavement.push({ x: x, y: groundY() + rand(0, 12), r: rand(11, 17), t: 0 });
@@ -1208,7 +1215,7 @@ function update(dt) {
         addFloater(g.x, g.y - 56, "⬇️ Dive recharging…", "#ffe3a3", 20); }
     } else {
       if (G.diveRechargeDelay > 0) G.diveRechargeDelay -= dt;
-      else G.diveMeter = clamp(G.diveMeter + 24 * dt, 0, 100);
+      else G.diveMeter = clamp(G.diveMeter + 30 * dt, 0, 100);
       if (G.diveLocked && G.diveMeter >= 35) G.diveLocked = false;
     }
   }
@@ -1269,7 +1276,7 @@ function update(dt) {
   if (G.state==="playing" && !G.practice) {
     G.hintT -= dt;
     var carrierNear = G.humans.some(function(hh){return hh.carrier && Math.abs(hh.x-g.x)<260;});
-    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️ DIVE! steer ◀ ▶ 🍟 +25", "#ffe3a3", 19); G.hintT=7; }
+    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️🍟", "#ffe3a3", 19); G.hintT=7; }
   }
   if (G.chipFlash > 0) G.chipFlash -= dt;
   if (g.chomp > 0) g.chomp -= dt;
@@ -1390,8 +1397,10 @@ function syncHUD() {
   var dm = $("dive-meter-fill"), df = $("dive-fill"), dl = $("dive-label"), dbtn = $("dive-btn");
   if (dm) { dm.style.width = G.diveMeter + "%"; dm.style.background = G.diveLocked ? "#ff6b5e" : G.diveMeter < 35 ? "#ffc53d" : "#37d0a5"; }
   if (df) df.style.height = G.diveMeter + "%";
-  if (dl) dl.textContent = G.diveLocked ? "WAIT…" : "DIVE!";
-  if (dbtn) dbtn.classList.toggle("empty", G.diveLocked);
+  if (dl) dl.textContent = G.diveLocked ? Math.ceil(G.diveMeter/35*100)+"%" : G.diveMeter>=99 ? "DIVE!" : "DIVE!";
+  if (dbtn) { dbtn.classList.toggle("empty", G.diveLocked); dbtn.classList.toggle("charging", !G.divingBtn && G.diveMeter<100); dbtn.classList.toggle("ready", G.diveMeter>=99); }
+  if (G.diveMeter>=99 && !G.diveReadyPop) { G.diveReadyPop=true; if(G.state==="playing"&&G.t>2) SFX.ding&&SFX.ding(2); }
+  if (G.diveMeter<90) G.diveReadyPop=false;
   var btn = $("drop-btn");
   var ready = G.cooldown <= 0 && G.chips >= 12;
   var cdFrac = G.cooldown > 0 ? 1 - G.cooldown / 0.65 : clamp(G.chips / 12, 0, 1);
@@ -2001,11 +2010,12 @@ function drawHuman(h) {
   if (h.carrier) {
     ctx.font = Math.round(32 * s) + "px serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var pulse=1+Math.sin(G.t*5+h.walkPhase)*0.12;
+    ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle="#ffc53d";ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(d.foodX,d.foodY-4*s,24*s*pulse,0,6.29);ctx.stroke();ctx.globalAlpha=.35;ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(d.foodX,d.foodY-4*s,24*s*pulse,0,6.29);ctx.fill();ctx.restore();
     ctx.fillText(h.carrier === "pie" ? "🥧" : h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
-    /* bobbing steal tag */
     var tagY = headY - 40 * s + Math.sin(G.t * 4.5 + h.walkPhase) * 3.5;
     ctx.font = "700 " + Math.round(16 * s) + "px Fredoka, sans-serif";
-    var tag = h.carrier === "pie" ? "⬇ STEAL +40 🥧" : h.carrier === "ice" ? "⬇ STEAL +30" : "⬇ STEAL +25";
+    var tag = h.carrier === "pie" ? "+40" : h.carrier === "ice" ? "+30" : "+25";
     var tw2 = ctx.measureText(tag).width + 16 * s;
     ctx.fillStyle = "#ffc53d";
     rr(x - tw2 / 2, tagY - 11 * s, tw2, 22 * s, 11 * s); ctx.fill();
