@@ -383,6 +383,27 @@
   }
   body.reduced .step .big-ic{animation:none;}
   body.reduced .overlay .panel{animation:none;}
+
+  /* vertical levels + label fit (James Dec 24) */
+  .home-pill{flex:0 0 auto;min-width:max-content;}
+  .hud .stats{min-width:0;overflow:hidden;}
+  .hud .ctl-btn{flex:0 0 auto;}
+  .small-btn,.next-btn,.play-btn,.expand-btn{white-space:normal;overflow-wrap:break-word;text-align:center;}
+  .hint{border-radius:20px;line-height:1.25;}
+  .skill-btn .nm{white-space:normal;line-height:1.1;overflow-wrap:break-word;}
+  .gear-row .grow{min-width:0;overflow-wrap:break-word;}
+  .toggle{flex:0 0 auto;white-space:normal;}
+  @media (orientation:portrait) and (max-width:760px){
+    .minimap{left:auto;right:6px;top:calc(64px + env(safe-area-inset-top,0px));
+      bottom:calc(var(--skill-zone-h) + 54px);width:30px;height:auto;}
+    .minimap .track{left:50%;right:auto;top:12px;bottom:12px;width:5px;height:auto;transform:translateX(-50%);}
+    .minimap .window{left:3px;right:3px;top:4px;bottom:auto;min-width:0;min-height:34px;}
+    .minimap .mark{left:50%;top:0;transform:translate(-50%,-50%);}
+    .zoom-ctl{top:calc(64px + env(safe-area-inset-top,0px));right:auto;
+      left:calc(6px + env(safe-area-inset-left,0px));}
+    .hud .stats{font-size:clamp(.72rem,3.4vw,.82rem);padding:6px 7px;gap:4px;}
+    .hud .home-pill{font-size:.86rem;padding:7px 10px;}
+  }
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
@@ -418,7 +439,7 @@
       <div class="how-step"><span class="n">2</span><span>Tap a <b>skill</b> at the bottom, then tap a <b>critter</b> to give it that job.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
-      <p style="font-weight:800;color:var(--ink-soft)">The camera follows the critters in portrait. The strip at the top shows the hatch 🥚, your critters 🐾 and home 🏠 — tap it to look there. Drag to look around, pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again.</p>
+      <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, home 🏠 at the bottom. The rail on the right shows how far down they have got. Pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again.</p>
       <button class="small-btn back-btn" data-back>← Back</button>
     </div>
   </section>
@@ -478,7 +499,7 @@
         <div class="track"></div><div class="window" id="miniWindow"></div>
         <span class="mark" id="miniHatch">🥚</span><span class="mark pack" id="miniPack"></span><span class="mark" id="miniHome">🏠</span>
       </div>
-      <div class="edge-guide left" id="edgeLeft">← 🏠 Home</div>
+      <div class="edge-guide left" id="edgeLeft">🏠 Home ↓</div>
       <div class="edge-guide right" id="edgeRight">🏠 Home →</div>
       <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
       <div class="skill-bar" id="skillBar"></div>
@@ -530,6 +551,7 @@
     <div class="card">
       <h2>⚙️ Settings</h2>
       <div class="gear-row"><span class="grow">🔊 Sounds</span><button class="toggle" id="gearMute" aria-pressed="false">On</button></div>
+      <div class="gear-row"><span class="grow">🔊 Test sounds (check silent switch!)</span><button class="toggle" id="gearTest">Play</button></div>
       <div class="gear-row"><span class="grow">🐢 Calm mode (less wiggling)</span><button class="toggle" id="gearCalm" aria-pressed="false">Off</button></div>
       <div class="gear-row"><span class="grow">🎄 Christmas mode (Santa hats + snow)</span><button class="toggle" id="gearXmas" aria-pressed="true">On</button></div>
       <div class="name-row">
@@ -550,7 +572,7 @@
 /* ================= Critter Rescue =================
    Original critters, art, levels and sounds. Rescue-puzzle mechanics
    (march, assign jobs, save a quota) inspired by the classic genre. */
-var W = 960, H = 540, CELL = 6, GW = W / CELL, GH = H / CELL;
+var W = 480, H = 960, CELL = 6, GW = W / CELL, GH = H / CELL;
 var EMPTY = 0, DIRT = 1, STEEL = 2, BRICK = 4;
 var WALK_SPEED = 44, SAFE_FALL = 185;
 
@@ -577,57 +599,57 @@ var VARIANTS = ["panda","robot","dragon","owl"];
 
 function R(x,y,w,h,t){ return {x:x,y:y,w:w,h:h,t:t||DIRT}; }
 var LEVELS = [
- { name:"Walk Home", total:8, quota:6, spawnEvery:1.8, hatch:{x:120,y:425}, exit:{x:835,y:480},
+ { name:"Walk Home", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:400,y:900},
    skills:{}, water:[],
-   shapes:[R(0,480,960,60), R(360,468,60,12), R(420,456,120,24), R(540,468,60,12)],
-   teach:{icon:"🐾", title:"Walk Home", text:"The critters march home all by themselves! Tap one to say hello."},
-   hint:"Just watch them march home! Tap a critter to say hello 👋" },
- { name:"Block the Drop", total:8, quota:6, spawnEvery:1.8, hatch:{x:320,y:265}, exit:{x:125,y:320},
-   skills:{blocker:2}, water:[{x:0,y:502,w:960,h:38}],
-   shapes:[R(60,320,640,60)],
-   teach:{icon:"🛑", title:"New job: Blocker!", text:"A Blocker stands still and turns everyone around. Stop them marching into the splashy water! Tap the Blocker later (no skill picked) to let it march again."},
-   hint:"Tap 🛑 Blocker, then tap a critter near the edge!" },
- { name:"Dig Down", total:8, quota:6, spawnEvery:1.8, hatch:{x:140,y:225}, exit:{x:835,y:460},
-   skills:{digger:3}, water:[],
-   shapes:[R(0,280,960,50), R(0,460,960,80)],
-   teach:{icon:"⛏️", title:"New job: Digger!", text:"A Digger digs straight down through dirt. Make a hole so everyone can drop through!"},
-   hint:"Tap ⛏️ Digger, then tap a critter up top!" },
- { name:"Build Up", total:8, quota:6, spawnEvery:1.8, hatch:{x:120,y:425}, exit:{x:855,y:420},
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60)],
+   teach:{icon:"🐾", title:"Walk Home", text:"Down, down, down they go! The critters drop from ledge to ledge all the way home at the bottom. Tap one to say hello."},
+   hint:"Watch them drop ledge to ledge, home at the bottom! 👋" },
+ { name:"Block the Drop", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:70,y:770},
+   skills:{blocker:2}, water:[{x:340,y:600,w:140,h:60},{x:0,y:884,w:480,h:76}],
+   shapes:[R(0,170,300,34),R(170,320,270,34),R(140,470,300,34),R(40,620,300,34),R(0,770,300,34)],
+   teach:{icon:"🛑", title:"New job: Blocker!", text:"A Blocker stands still and turns everyone around. On the middle ledge they are heading for the splashy pool — turn them back so they drop safely to home!"},
+   hint:"Tap 🛑 Blocker, then tap a critter on the middle ledge!" },
+ { name:"Dig Down", total:8, quota:6, spawnEvery:1.8, hatch:{x:90,y:125}, exit:{x:390,y:820},
+   skills:{digger:6}, water:[],
+   shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(240,360,240,48),R(0,360,240,48,STEEL),R(0,540,240,48),R(240,540,240,48,STEEL),R(240,700,240,48),R(0,700,240,48,STEEL),R(0,820,480,140)],
+   teach:{icon:"⛏️", title:"New job: Digger!", text:"Solid floors, all the way down! A Digger digs straight down through dirt. Dig through every floor to reach home at the bottom."},
+   hint:"Tap ⛏️ Digger, then tap a critter on each floor!" },
+ { name:"Build Up", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:405,y:852},
    skills:{builder:4}, water:[],
-   shapes:[R(0,480,960,60), R(640,420,320,120)],
-   teach:{icon:"🧱", title:"New job: Builder!", text:"A Builder builds stairs up and forwards. Build up to the high ledge where home is!"},
-   hint:"Tap 🧱 Builder, then tap a critter a little way before the ledge!" },
- { name:"Bash Through", total:8, quota:6, spawnEvery:1.8, hatch:{x:120,y:425}, exit:{x:855,y:480},
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   teach:{icon:"🧱", title:"New job: Builder!", text:"Down the ledges they drop — but home sits on a high step at the bottom. A Builder builds stairs up and forwards!"},
+   hint:"At the bottom, tap 🧱 Builder then a critter facing the step!" },
+ { name:"Bash Through", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:400,y:900},
    skills:{basher:3}, water:[],
-   shapes:[R(0,480,960,60), R(460,300,80,180)],
-   teach:{icon:"🔨", title:"New job: Basher!", text:"A Basher bashes a tunnel sideways through dirt. Smash through that wall!"},
+   shapes:[R(0,170,300,34),R(0,315,440,34),R(360,207,54,108),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60)],
+   teach:{icon:"🔨", title:"New job: Basher!", text:"A dirt wall blocks the middle floor. A Basher bashes a tunnel sideways through dirt — smash through, then drop on down home!"},
    hint:"Tap 🔨 Basher, then tap a critter next to the wall!" },
- { name:"Climb", total:8, quota:6, spawnEvery:2.2, hatch:{x:120,y:425}, exit:{x:855,y:480},
+ { name:"Climb", total:8, quota:6, spawnEvery:2.2, hatch:{x:80,y:115}, exit:{x:400,y:900},
    skills:{climber:10}, water:[],
-   shapes:[R(0,480,960,60), R(560,330,60,150,STEEL)],
-   teach:{icon:"🧗", title:"New job: Climber!", text:"Steel is too hard to bash. Give every critter Climber boots and up they go!"},
-   hint:"Tap 🧗 Climber, then tap each critter!" },
- { name:"Float Down", total:8, quota:6, spawnEvery:2.2, hatch:{x:110,y:165}, exit:{x:855,y:500},
+   shapes:[R(0,170,300,34),R(0,315,440,34),R(360,207,42,108,STEEL),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60)],
+   teach:{icon:"🧗", title:"New job: Climber!", text:"Steel is too hard to bash. Give every critter Climber boots and up and over the steel wall they go, then down to home!"},
+   hint:"Tap 🧗 Climber, then tap each critter before the steel wall!" },
+ { name:"Float Down", total:8, quota:6, spawnEvery:2.2, hatch:{x:80,y:105}, exit:{x:400,y:900},
    skills:{floater:10}, water:[],
-   shapes:[R(0,220,430,50), R(0,500,960,40)],
-   teach:{icon:"☂️", title:"New job: Floater!", text:"That is a very big drop! A Floater opens a brolly and drifts down safely."},
+   shapes:[R(0,160,300,34),R(150,470,290,34),R(0,900,480,60)],
+   teach:{icon:"☂️", title:"New job: Floater!", text:"Those are VERY big drops — much too far to fall! A Floater opens a brolly and drifts down safely, ledge to ledge."},
    hint:"Tap ☂️ Floater, then tap each critter before the edge!" },
- { name:"Two Jobs", total:10, quota:7, spawnEvery:1.9, hatch:{x:140,y:245}, exit:{x:855,y:410},
-   skills:{digger:2, builder:3, blocker:1}, water:[],
-   shapes:[R(0,300,620,50), R(584,210,36,90), R(0,480,960,60), R(700,410,260,130)],
-   teach:{icon:"⛏️🧱", title:"Two Jobs", text:"Dig down first… then build up to home. Two jobs, one team!"},
-   hint:"Dig down ⛏️ then build up 🧱 to the ledge!" },
- { name:"Steel & Water", total:10, quota:7, spawnEvery:1.9, hatch:{x:520,y:245}, exit:{x:125,y:480},
-   skills:{blocker:2, digger:2, floater:2}, water:[{x:680,y:488,w:280,h:52}],
-   shapes:[R(0,300,400,50), R(400,300,300,50,STEEL), R(0,480,680,60), R(640,420,24,60,STEEL)],
-   teach:{icon:"🛑⛏️", title:"Steel & Water", text:"Block them before the water, turn them around, then dig through the dirt — steel will not budge!"},
-   hint:"Block 🛑 before the water, then dig ⛏️ through the dirt part!" },
- { name:"Grand Rescue", total:12, quota:8, spawnEvery:2.0, hatch:{x:110,y:185}, exit:{x:900,y:400},
-   skills:{basher:2, floater:12, builder:3, blocker:2, digger:1, climber:2},
-   water:[{x:0,y:505,w:360,h:35},{x:740,y:505,w:90,h:35}],
-   shapes:[R(0,240,520,50), R(300,140,60,100), R(360,460,380,80), R(380,400,24,60,STEEL), R(830,400,130,140)],
-   teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash, float, block and build. Bring them all home!"},
-   hint:"Bash 🔨, float ☂️, block 🛑, build 🧱 — you can do it!" }
+ { name:"Two Jobs", total:10, quota:7, spawnEvery:1.9, hatch:{x:90,y:125}, exit:{x:405,y:852},
+   skills:{digger:3, builder:3, blocker:1}, water:[],
+   shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,330,34),R(80,505,400,34),R(40,650,300,34),R(0,795,300,34),R(0,900,480,60),R(336,852,144,108)],
+   teach:{icon:"⛏️🧱", title:"Two Jobs", text:"Dig through the top floor, drop down the ledges… then build up the final step to home. Two jobs, one team!"},
+   hint:"Dig down ⛏️ first, build up 🧱 at the bottom!" },
+ { name:"Steel & Water", total:10, quota:7, spawnEvery:1.9, hatch:{x:80,y:115}, exit:{x:70,y:760},
+   skills:{blocker:2, digger:3, floater:3}, water:[{x:340,y:630,w:140,h:60}],
+   shapes:[R(0,170,300,34),R(0,340,240,48),R(240,340,240,48,STEEL),R(80,500,360,34),R(40,650,300,34),R(0,760,300,34),R(0,900,480,60)],
+   teach:{icon:"🛑⛏️", title:"Steel & Water", text:"Dig through the dirt half of the floor — steel will not budge! Then block them on the lower ledge before the splashy pool."},
+   hint:"Dig ⛏️ the dirt half, block 🛑 before the pool!" },
+ { name:"Grand Rescue", total:12, quota:8, spawnEvery:2.0, hatch:{x:80,y:105}, exit:{x:405,y:852},
+   skills:{basher:2, floater:12, builder:3, blocker:2, digger:2, climber:2},
+   water:[],
+   shapes:[R(0,160,300,34),R(0,320,440,34),R(360,212,48,108),R(200,640,280,34),R(40,785,300,34),R(0,900,480,60),R(336,852,144,108)],
+   teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash the wall, float the huge drop, then build up the last step home. Bring them all down safely!"},
+   hint:"Bash 🔨, float ☂️ the big drop, build 🧱 home!" }
 ];
 
 /* ---------------- engine ---------------- */
@@ -988,15 +1010,19 @@ var muted = storeGet("critter_muted")==="1";
 var christmasMode = storeGet("critter_christmas")!=="0"; /* seasonal default on */
 var calmMode = storeGet("critter_calm")==="1" ||
   (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var audioCtx=null;
+var audioCtx=null, masterGain=null;
 function ensureAudio(){
   if(muted) return null;
   try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      masterGain=audioCtx.createGain(); masterGain.gain.value=0.95;
+      var comp=audioCtx.createDynamicsCompressor();
+      masterGain.connect(comp); comp.connect(audioCtx.destination); }
     if(audioCtx.state==="suspended") audioCtx.resume();
     return audioCtx;
   }catch(e){ return null; }
 }
+function out(){ return masterGain||ensureAudio().destination; }
 function tone(f0,f1,dur,type,vol,delay){
   var ctx=ensureAudio(); if(!ctx) return;
   var t=ctx.currentTime+(delay||0);
@@ -1004,30 +1030,98 @@ function tone(f0,f1,dur,type,vol,delay){
   o.type=type||"sine";
   o.frequency.setValueAtTime(f0,t);
   o.frequency.exponentialRampToValueAtTime(Math.max(40,f1),t+dur);
-  gn.gain.setValueAtTime(vol||0.12,t);
+  gn.gain.setValueAtTime(0.0001,t);
+  gn.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
   gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(gn); gn.connect(ctx.destination);
-  o.start(t); o.stop(t+dur+0.02);
+  o.connect(gn); gn.connect(out());
+  o.start(t); o.stop(t+dur+0.05);
 }
-function squeak(base){ tone(base||700,(base||700)*1.7,0.14,"sine",0.10); }
+function noiseHit(dur,vol,fq,delay,type,q,sweepTo){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var t=ctx.currentTime+(delay||0);
+  var len=Math.max(1,(ctx.sampleRate*dur)|0), buf=ctx.createBuffer(1,len,ctx.sampleRate), ch=buf.getChannelData(0), last=0;
+  for(var i=0;i<len;i++){ var w=Math.random()*2-1; last=(last+0.3*w)/1.3; ch[i]=(w*0.5+last)*(1-i/len); }
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type=type||"bandpass"; f.Q.value=q||1;
+  f.frequency.setValueAtTime(fq,t);
+  if(sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo,t+dur);
+  var gn=ctx.createGain();
+  gn.gain.setValueAtTime(0.0001,t);
+  gn.gain.exponentialRampToValueAtTime(vol,t+0.015);
+  gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(f); f.connect(gn); gn.connect(out());
+  src.start(t); src.stop(t+dur+0.05);
+}
+/* character voice: sawtooth through formant bandpasses + vibrato */
+function critterVoice(f0,f1,dur,vol,delay,bright,wave){
+  var ctx=ensureAudio(); if(!ctx) return;
+  var t=ctx.currentTime+(delay||0);
+  var o=ctx.createOscillator(); o.type=wave||"sawtooth";
+  o.frequency.setValueAtTime(f0,t);
+  o.frequency.exponentialRampToValueAtTime(Math.max(50,f1),t+dur);
+  var vib=ctx.createOscillator(), vg=ctx.createGain();
+  vib.frequency.value=22+Math.random()*12;
+  vg.gain.setValueAtTime(0,t); vg.gain.linearRampToValueAtTime(f0*0.05,t+dur*0.6);
+  vib.connect(vg); vg.connect(o.frequency);
+  var gn=ctx.createGain();
+  gn.gain.setValueAtTime(0.0001,t);
+  gn.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  gn.gain.setValueAtTime(vol,t+dur*0.6);
+  gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  [[850*(bright||1),1],[2300*(bright||1),0.4]].forEach(function(pr){
+    var f=ctx.createBiquadFilter(); f.type="bandpass"; f.frequency.value=pr[0]; f.Q.value=2.4;
+    var fg=ctx.createGain(); fg.gain.value=pr[1];
+    o.connect(f); f.connect(fg); fg.connect(gn);
+  });
+  var sub=ctx.createOscillator(), sg=ctx.createGain();
+  sub.type="sine"; sub.frequency.setValueAtTime(f0,t);
+  sub.frequency.exponentialRampToValueAtTime(Math.max(50,f1),t+dur);
+  sg.gain.value=0.4; sub.connect(sg); sg.connect(gn);
+  gn.connect(out());
+  o.start(t); vib.start(t); sub.start(t);
+  o.stop(t+dur+0.05); vib.stop(t+dur+0.05); sub.stop(t+dur+0.05);
+}
+var SPECIES=["panda","robot","dragon","owl"];
+function speciesChirp(variant,delay){
+  var d=delay||0, r=0.92+Math.random()*0.16;
+  if(variant==="robot"){ [880,1175,1568].forEach(function(f,i){ tone(f*r,f*r,0.09,"square",0.07,d+i*0.07); }); noiseHit(0.05,0.03,4200,d,"highpass"); }
+  else if(variant==="dragon"){ critterVoice(340*r,620*r,0.22,0.30,d,0.55); noiseHit(0.18,0.05,700,d,"lowpass",0.8,300); }
+  else if(variant==="owl"){ critterVoice(520*r,470*r,0.16,0.26,d,0.7); critterVoice(560*r,430*r,0.24,0.28,d+0.19,0.7); }
+  else { critterVoice(760*r,1250*r,0.14,0.28,d,1.05); critterVoice(1050*r,820*r,0.10,0.20,d+0.12,1.05); }
+}
+function squeak(base,variant){
+  if(variant) return speciesChirp(variant);
+  if(base&&base<500){ critterVoice(base*1.4,base,0.16,0.22,0,0.85); return; }
+  speciesChirp(SPECIES[Math.random()*SPECIES.length|0]);
+}
+function bellTone(f,delay,vol){
+  [1,2.76,5.4].forEach(function(m,i){ tone(f*m,f*m*0.995,0.5-i*0.12,"sine",(vol||0.12)/(i+1.3),delay||0); });
+  noiseHit(0.03,(vol||0.12)*0.3,6500,delay||0,"highpass");
+}
+function thud(vol,delay){ tone(150,62,0.16,"sine",vol||0.25,delay||0); noiseHit(0.09,(vol||0.25)*0.5,320,delay||0,"lowpass"); }
 function playEvent(kind){
   if(muted) return;
   switch(kind){
-    case "spawn": tone(520,880,0.12,"sine",0.07); break;
-    case "assign": tone(660,990,0.13,"triangle",0.12); squeak(880); if(christmasMode)tone(1568,1568,0.16,"sine",0.06,0.05); break;
-    case "saved": tone(784,784,0.12,"triangle",0.12); tone(988,988,0.12,"triangle",0.12,0.09);
-      tone(1319,1319,0.22,"triangle",0.13,0.18); break;
-    case "splash": tone(500,140,0.32,"sine",0.13); tone(900,300,0.2,"sine",0.06,0.05); break;
-    case "dizzy": tone(700,240,0.4,"sine",0.10); break;
-    case "dig": tone(150,90,0.09,"square",0.05); break;
-    case "bash": tone(220,110,0.1,"square",0.07); break;
-    case "build": tone(440,440,0.07,"triangle",0.09); break;
-    case "clang": tone(1250,1180,0.18,"square",0.05); break;
-    case "land": tone(300,200,0.08,"sine",0.05); break;
-    case "win": (christmasMode?[659,659,659,659,659,659,659,784,523,587,659]:[523,659,784,1047,784,1047]).forEach(function(f,i){ tone(f,f,0.22,"triangle",0.13,i*0.13); }); break;
-    case "lose": tone(392,392,0.25,"triangle",0.1); tone(330,262,0.4,"triangle",0.1,0.22); break;
+    case "spawn": noiseHit(0.08,0.10,900,0,"bandpass",2,2200); speciesChirp(SPECIES[Math.random()*4|0],0.05); break;
+    case "assign": speciesChirp(SPECIES[Math.random()*4|0]); if(christmasMode) bellTone(1568,0.12,0.10); break;
+    case "saved": [784,988,1319].forEach(function(f,i){ tone(f,f,0.18,"triangle",0.16,i*0.09); if(christmasMode)bellTone(f*2,i*0.09,0.08); });
+      speciesChirp(SPECIES[Math.random()*4|0],0.28); break;
+    case "splash": noiseHit(0.5,0.42,1600,0,"lowpass",0.7,320); noiseHit(0.3,0.18,2600,0.04,"bandpass",1,700);
+      [0,1,2,3].forEach(function(i){ tone(900+Math.random()*700,420,0.12,"sine",0.07,0.12+i*0.09); }); break;
+    case "dizzy": for(var i=0;i<4;i++) critterVoice(820-i*130,520-i*80,0.14,0.20,i*0.14,0.9); break;
+    case "dig": for(var j=0;j<3;j++){ noiseHit(0.09,0.20,520+j*160,j*0.07,"bandpass",1.6,240); thud(0.10,j*0.07); } break;
+    case "bash": thud(0.34,0); noiseHit(0.14,0.26,900,0,"bandpass",1.2,300); noiseHit(0.2,0.12,2400,0.03,"bandpass",2,900); break;
+    case "build": [0,1,2].forEach(function(k){ tone(520+k*140,520+k*140,0.08,"triangle",0.14,k*0.07); noiseHit(0.04,0.10,1800,k*0.07,"bandpass",3); }); break;
+    case "clang": [1244,1865,2637,3520].forEach(function(f,k){ tone(f*(0.96+Math.random()*0.08),f*0.94,0.34-k*0.05,"sine",0.11/(k+1),0); });
+      noiseHit(0.05,0.14,3800,0,"highpass"); break;
+    case "land": thud(0.16,0); break;
+    case "win": (christmasMode?[659,659,659,659,659,659,659,784,523,587,659]:[523,659,784,1047,784,1047]).forEach(function(f,i){
+        tone(f,f,0.22,"triangle",0.16,i*0.14); if(christmasMode)bellTone(f*2,i*0.14,0.09); });
+      [0,1,2].forEach(function(k){ speciesChirp(SPECIES[k%4],1.15+k*0.22); }); break;
+    case "lose": critterVoice(620,520,0.3,0.22,0,0.8); critterVoice(520,340,0.45,0.22,0.3,0.75); break;
   }
 }
+document.addEventListener("pointerdown",function(){ ensureAudio(); },{passive:true});
 function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 
 /* ---------------- progress ---------------- */
@@ -1278,13 +1372,13 @@ function drawChristmasTree(ctx,x,y,s,time,seed){
 }
 function drawChristmasScene(ctx,g,time,calm){
   /* trees on the hills, clear of hatch/home */
-  [[70,470,0.9],[250,452,0.65],[520,462,0.8],[730,448,0.6],[905,468,0.85]].forEach(function(t,i){
+  [[52,892,0.8],[150,884,0.55],[430,888,0.7],[70,612,0.5],[420,462,0.5]].forEach(function(t,i){
     if(Math.abs(t[0]-g.lv.hatch.x)<85||Math.abs(t[0]-g.lv.exit.x)<85) return;
     drawChristmasTree(ctx,t[0],t[1],t[2],time,i*1.7);
   });
   /* garland swags across the sky */
-  for(var swag=0;swag<3;swag++){
-    var x0=40+swag*320, x1=x0+300, y0=26+(swag%2)*16;
+  for(var swag=0;swag<2;swag++){
+    var x0=16, x1=464, y0=64+swag*300;
     ctx.strokeStyle="rgba(46,158,91,.85)"; ctx.lineWidth=4; ctx.lineCap="round";
     ctx.beginPath(); ctx.moveTo(x0,y0);
     ctx.quadraticCurveTo((x0+x1)/2,y0+58,x1,y0); ctx.stroke();
@@ -1305,27 +1399,25 @@ function drawScene(ctx,g,time,calm){
   sky.addColorStop(0,"#7fd0ff"); sky.addColorStop(0.65,"#c4ecff"); sky.addColorStop(1,"#eafaff");
   ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
   /* sun */
-  ctx.fillStyle="#ffd93d"; circle(ctx,886,64,34);
-  ctx.fillStyle="#ffe98a"; circle(ctx,886,64,26);
+  ctx.fillStyle="#ffd93d"; circle(ctx,424,58,30);
+  ctx.fillStyle="#ffe98a"; circle(ctx,424,58,23);
   ctx.fillStyle="#173a6b";
-  circle(ctx,877,60,3); circle(ctx,895,60,3);
+  circle(ctx,416,54,3); circle(ctx,432,54,3);
   ctx.strokeStyle="#173a6b"; ctx.lineWidth=2.6; ctx.lineCap="round";
-  ctx.beginPath(); ctx.arc(886,66,10,0.3,2.85); ctx.stroke();
+  ctx.beginPath(); ctx.arc(424,60,9,0.3,2.85); ctx.stroke();
   /* clouds */
   ctx.fillStyle="rgba(255,255,255,.92)";
-  [[150,70,1],[430,48,0.75],[680,88,0.9],[300,120,0.55]].forEach(function(cl,i){
+  [[110,70,0.9],[330,120,0.7],[150,300,0.55],[380,520,0.6],[120,700,0.5]].forEach(function(cl,i){
     var cx=cl[0]+(calm?0:Math.sin(time*0.12+i*2)*14), cy=cl[1], s=cl[2];
     ellipse(ctx,cx,cy,42*s,17*s); ellipse(ctx,cx-28*s,cy+5*s,28*s,13*s); ellipse(ctx,cx+30*s,cy+5*s,30*s,14*s);
   });
   /* far hills */
   ctx.fillStyle="#a8e6a1";
   ctx.beginPath(); ctx.moveTo(0,H);
-  ctx.quadraticCurveTo(180,330,380,470); ctx.quadraticCurveTo(560,350,760,470);
-  ctx.quadraticCurveTo(880,400,960,460); ctx.lineTo(960,H); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(120,760,240,880); ctx.quadraticCurveTo(360,780,480,880); ctx.lineTo(480,H); ctx.closePath(); ctx.fill();
   ctx.fillStyle="rgba(120,210,110,.55)";
   ctx.beginPath(); ctx.moveTo(0,H);
-  ctx.quadraticCurveTo(260,420,520,505); ctx.quadraticCurveTo(760,430,960,510);
-  ctx.lineTo(960,H); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(140,840,280,925); ctx.quadraticCurveTo(390,860,480,930); ctx.lineTo(480,H); ctx.closePath(); ctx.fill();
   if(christmasMode) drawChristmasScene(ctx,g,time,calm);
   /* water (back) */
   drawWater(ctx,g,time,calm,0.85);
@@ -1557,14 +1649,10 @@ window.addEventListener("orientationchange",function(){ setTimeout(refreshOrient
 function defaultView(){
   var r=canvas.getBoundingClientRect();
   var portrait=r.height>r.width;
-  var zoom=portrait?2.8:(r.width<900?1.28:1);
+  var zoom=1; /* whole vertical level fits the tall screen */
   followCam=true;
   var fb=$("followBtn"); if(fb) fb.setAttribute("aria-pressed","true");
   view={zoom:zoom,panX:0,panY:0};
-  /* anchor ground clear of skill bar, centre on the hatch */
-  var L=viewLayout();
-  view.panY=(L.r.height-L.ins.bottom-L.worldH)-L.baseOy;
-  if(G) view.panX=-(G.lv.hatch.x-W/2)*L.scale;
   clampPan();
 }
 function startLevel(i){
@@ -1664,11 +1752,8 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  var shortLandscape=r.width>r.height&&r.height<560;
-  var portrait=r.height>r.width&&r.width<760;
-  var many=$("canvasWrap").classList.contains("many-skills");
-  return { top:portrait?100:62,
-           bottom:shortLandscape?118:(portrait?(many?252:($("canvasWrap").classList.contains("no-skills")?148:168)):156) };
+  /* portrait world is full-height: HUD/skills overlay the edges, no padding */
+  return { top:0, bottom:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -1677,9 +1762,7 @@ function viewLayout(){
   var worldW=W*scale, worldH=H*scale;
   var ins=hudInsets(r);
   var availH=r.height-ins.top-ins.bottom;
-  var baseOy;
-  if(worldH<=availH) baseOy=ins.top+(availH-worldH)*0.86; /* sit low, sky above */
-  else baseOy=(r.height-worldH)/2;
+  var baseOy=(r.height-worldH)/2; /* centred; portrait world fills the height */
   return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,
           baseOx:(r.width-worldW)/2,baseOy:baseOy};
 }
@@ -1691,8 +1774,8 @@ function clampPan(){
   var L=viewLayout();
   var maxX=Math.max(0,(L.worldW-L.r.width)/2);
   view.panX=clamp(view.panX,-maxX,maxX);
-  var oyMin=Math.min(L.baseOy,L.r.height-L.ins.bottom-L.worldH);
-  var oyMax=Math.max(L.baseOy,L.ins.top-46);
+  var oyMin=Math.min(L.baseOy,L.r.height-L.worldH);
+  var oyMax=Math.max(L.baseOy,0);
   view.panY=clamp(L.baseOy+view.panY,oyMin,oyMax)-L.baseOy;
 }
 function screenToWorld(px,py){
@@ -1731,11 +1814,11 @@ function tapWorld(wx,wy,scale){
     }
   } else if(c&&c.state==="blocker"){
     c.state="walker"; c.dir*=-1;
-    bubble(G,c,"Off I go! 🐾",1.6); squeak(920); buzz(10);
+    bubble(G,c,"Off I go! 🐾",1.6); squeak(920,c.variant); buzz(10);
     setHint("Blocker released! "+G.lv.hint);
   } else if(c){
     bubble(G,c,c.name+": "+PHRASES[Math.floor(Math.random()*PHRASES.length)],2.2);
-    squeak(640+Math.random()*420); buzz(8);
+    squeak(0,c.variant); buzz(8);
     burst(G,c.x,c.y-30,["#ffd93d","#ff8fc7"],6,70,"circle");
   } else {
     burst(G,wx,wy,CONFETTI,8,80,"rect"); squeak(540);
@@ -1802,10 +1885,7 @@ function setZoom(z){
   var old=view.zoom;
   view.zoom=clamp(z,1,3.2);
   if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; return; }
-  view.panX*=view.zoom/old;
-  /* anchor to the ground, where the critters are, clear of the skill bar */
-  var L=viewLayout();
-  view.panY=(L.r.height-L.ins.bottom-L.worldH)-L.baseOy;
+  view.panX*=view.zoom/old; view.panY*=view.zoom/old;
   clampPan();
 }
 $("zoomIn").onclick=function(){ setZoom(view.zoom*1.35); };
@@ -1814,10 +1894,10 @@ $("zoomFit").onclick=function(){ followCam=false; $("followBtn").setAttribute("a
 $("miniMap").addEventListener("pointerdown",function(e){
   if(!G) return;
   var r=this.getBoundingClientRect();
-  var frac=clamp((e.clientX-r.left-14)/Math.max(1,r.width-28),0,1);
+  var frac=clamp((e.clientY-r.top-10)/Math.max(1,r.height-20),0,1);
   var L=viewLayout();
   followCam=false; $("followBtn").setAttribute("aria-pressed","false");
-  view.panX=clamp(-(frac*W-W/2)*L.scale,-Math.max(0,(L.worldW-L.r.width)/2),Math.max(0,(L.worldW-L.r.width)/2));
+  view.panY=clamp((L.r.height/2-frac*H*L.scale)-L.baseOy,-Math.max(0,(L.worldH-L.r.height)/2),Math.max(0,(L.worldH-L.r.height)/2));
   clampPan(); setHint("🗺️ Looking there — tap ◎ to follow the critters again.");
 });
 $("followBtn").onclick=function(){
@@ -1910,19 +1990,19 @@ function updateMiniMap(){
   if(!G) return;
   var mm=$("miniMap"); if(!mm||!mm.offsetParent) return;
   var L=viewLayout(), v=viewTransform();
-  var leftWorld=clamp(-v.ox/v.scale,0,W), rightWorld=clamp((L.r.width-v.ox)/v.scale,0,W);
-  var pct=function(x){ return (4+92*clamp(x/W,0,1))+"%"; };
-  $("miniHatch").style.left=pct(G.lv.hatch.x);
-  $("miniHome").style.left=pct(G.lv.exit.x);
+  var topWorld=clamp(-v.oy/v.scale,0,H), botWorld=clamp((L.r.height-v.oy)/v.scale,0,H);
+  var pct=function(y){ return (3+94*clamp(y/H,0,1))+"%"; };
+  $("miniHatch").style.top=pct(G.lv.hatch.y);
+  $("miniHome").style.top=pct(G.lv.exit.y);
   var act=G.critters.filter(function(c){return !c.counted&&c.state!=="gone";});
-  var packX=act.length?act.reduce(function(a,c){return a+c.x;},0)/act.length:G.lv.hatch.x;
-  $("miniPack").style.left=pct(packX);
+  var packY=act.length?act.reduce(function(a,c){return a+c.y;},0)/act.length:G.lv.hatch.y;
+  $("miniPack").style.top=pct(packY);
   var win=$("miniWindow");
-  win.style.left=pct(leftWorld); win.style.width=Math.max(9,92*(rightWorld-leftWorld)/W)+"%";
-  mm.setAttribute("aria-valuenow",Math.round(100*packX/W));
-  var homeScreenX=v.ox+G.lv.exit.x*v.scale;
-  $("edgeLeft").classList.toggle("on",homeScreenX<24);
-  $("edgeRight").classList.toggle("on",homeScreenX>L.r.width-24);
+  win.style.top=pct(topWorld); win.style.height=Math.max(8,94*(botWorld-topWorld)/H)+"%";
+  mm.setAttribute("aria-valuenow",Math.round(100*packY/H));
+  var homeScreenY=v.oy+G.lv.exit.y*v.scale;
+  $("edgeLeft").classList.toggle("on",homeScreenY>L.r.height-24);
+  $("edgeRight").classList.toggle("on",false);
 }
 function drawGame(time){
   if(!G) return;
@@ -1934,13 +2014,8 @@ function drawGame(time){
       var mid=xs[Math.floor(xs.length/2)], midY=ys[Math.floor(ys.length/2)];
       var L0=viewLayout();
       /* look a little ahead of the pack, towards home */
-      var ahead=mid+(G.lv.exit.x>=mid?55:-55);
-      var target=clamp(-(ahead-W/2)*L0.scale,-Math.max(0,(L0.worldW-L0.r.width)/2),Math.max(0,(L0.worldW-L0.r.width)/2));
-      view.panX+=(target-view.panX)*0.055;
-      if(L0.r.height>L0.r.width){
-        var wantOy=L0.r.height*0.62-midY*L0.scale;
-        view.panY+=(wantOy-L0.baseOy-view.panY)*0.045;
-      }
+      var wantOy=L0.r.height*0.55-midY*L0.scale;
+      view.panY+=(wantOy-L0.baseOy-view.panY)*0.05;
       clampPan();
     }
   }
@@ -2305,6 +2380,7 @@ function setMuted(m){
 }
 $("muteBtn").onclick=function(){ setMuted(!muted); };
 $("gearMute").onclick=function(){ setMuted(!muted); };
+$("gearTest").onclick=function(){ ensureAudio(); SPECIES.forEach(function(sp,i){ speciesChirp(sp,i*0.45); }); setTimeout(function(){ playEvent("dig"); },1900); setTimeout(function(){ playEvent("splash"); },2400); setTimeout(function(){ playEvent("saved"); },3100); };
 $("pauseMuteBtn").onclick=function(){ setMuted(!muted); };
 function refreshCalm(){
   document.body.classList.toggle("reduced",calmMode);
