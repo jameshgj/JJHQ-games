@@ -656,7 +656,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
    (march, assign jobs, save a quota) inspired by the classic genre. */
 var W = 480, H = 960, CELL = 6, GW = W / CELL, GH = H / CELL;
 var EMPTY = 0, DIRT = 1, STEEL = 2, BRICK = 4, GATE = 8;
-var WALK_SPEED = 44, SAFE_FALL = 185;
+var WALK_SPEED = 44, SAFE_FALL = 215;
 
 function $(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -670,7 +670,7 @@ var SKILLS = {
   builder:{icon:"🧱", name:"Builder", color:"#ffc4d6", blurb:"Builds stairs up and forwards."},
   basher: {icon:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
   miner:  {icon:"⚒️", name:"Miner",   color:"#ffe3a3", blurb:"Mines a diagonal tunnel down and forwards."},
-  climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls."},
+  climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls (candy gates are too slippery!)."},
   floater:{icon:"☂️", name:"Floater", color:"#e3d4ff", blurb:"Floats down safely with a brolly."}
 };
 var SKILL_ORDER = ["blocker","digger","builder","basher","miner","climber","floater"];
@@ -690,12 +690,12 @@ var LEVELS = [
  { name:"Block the Drop", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:70,y:770},
    skills:{blocker:2}, water:[{x:340,y:600,w:140,h:60},{x:0,y:884,w:480,h:76}],
    shapes:[R(0,170,300,34),R(170,320,270,34),R(140,470,300,34),R(40,620,300,34),R(0,770,300,34)],
-   teach:{icon:"🛑", title:"New job: Blocker!", text:"A Blocker stands still and turns everyone around. On the middle ledge they are heading for the splashy pool — turn them back so they drop safely to home!"},
-   hint:"Tap 🛑 Blocker, then tap a critter on the middle ledge!" },
+   teach:{icon:"🛑", title:"New job: Blocker!", text:"A Blocker stands still and turns everyone around. On the ledge above the splashy pool they are marching straight for a dunking — block them there, turn them back, and they drop safely down to home!"},
+   hint:"Tap 🛑 Blocker, then a critter on the ledge above the pool!" },
  { name:"Dig Down", total:8, quota:6, spawnEvery:1.8, hatch:{x:90,y:125}, exit:{x:390,y:820},
    skills:{digger:6}, water:[],
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(240,360,240,48),R(0,360,240,48,STEEL),R(0,540,240,48),R(240,540,240,48,STEEL),R(240,700,240,48),R(0,700,240,48,STEEL),R(0,820,480,140)],
-   teach:{icon:"⛏️", title:"New job: Digger!", text:"The sandy-brown floors can be dug! A Digger digs straight down through sand. Grey steel cannot be dug. Dig through every sandy floor to reach home."},
+   teach:{icon:"⛏️", title:"New job: Digger!", text:"The sandy-brown floors can be dug! A Digger digs straight down through sand — grey steel cannot be dug. Each floor is half sand, half steel: dig the sandy half, drop, and dig the next sandy half, all the way home."},
    hint:"⛏️ Dig the sandy floors! Tap Digger, then a critter." },
  { name:"Build Up", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:405,y:852},
    skills:{builder:4}, water:[],
@@ -740,10 +740,10 @@ var LEVELS = [
    hint:"⚒️ Tap Miner, then a critter on the big sandy block!" },
  { name:"Candy Gate", total:10, quota:9, spawnEvery:1.3, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:85,
    skills:{builder:1}, water:[],
-   shapes:[R(0,170,300,34),R(110,315,330,34),R(372,207,42,108,GATE),R(80,460,400,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:372,y:207,w:42,h:108}], switches:[{x:205,y:315,gate:0}],
-   teach:{icon:"🍬", title:"Candy Gate", text:"A candy-cane gate blocks the ledge! The big red button opens it — but it is behind them. They will bounce off the gate, march back over the button… click! Then build up the last step home."},
-   hint:"Bounce off the gate, stomp the red button, gate opens! 🍬" },
+   shapes:[R(0,170,300,34),R(110,315,370,34),R(110,207,42,108,GATE),R(80,460,400,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:110,y:207,w:42,h:108}], switches:[{x:205,y:315,gate:0}],
+   teach:{icon:"🍬", title:"Candy Gate", text:"A candy-cane gate blocks the drop at the far end of the ledge! The dashed line shows the big red button opens it. They march right, bounce at the end, stomp the button on the way back… click! Through the gate they drop. Then build up the last step home."},
+   hint:"Stomp the red button — it opens the 🍬 gate!" },
  { name:"Magic Doorways", total:12, quota:11, spawnEvery:1.25, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:85,
    skills:{builder:1}, water:[],
    shapes:[R(0,170,300,34),R(170,315,270,34),R(140,605,300,34),R(170,750,310,34),R(0,900,480,60),R(336,852,144,108)],
@@ -755,8 +755,8 @@ var LEVELS = [
    shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:78},{x:40,y:605,w:300,dir:-1,speed:66}],
    hazards:[{x:180,y:750,w:100,h:26}],
-   teach:{icon:"🎢", title:"Beltway", text:"Moving walkways! The top belt carries them backwards to the gap — wheee, down they drop. Build over the brambles, then ride the zoomy bottom belt home!"},
-   hint:"Ride the belt 🎢, build 🧱 over the 🌵 brambles!" },
+   teach:{icon:"🎢", title:"Beltway", text:"Moving walkways carry you the way their arrows point! The top belt carries them left to the gap — wheee, down they drop. The bottom belt carries them left to the next drop too. Then build stairs just before the brambles so everyone climbs over!"},
+   hint:"Belts carry left 🎢 — build 🧱 just before the 🌵!" },
  { name:"Two Hatches", total:14, quota:13, spawnEvery:1.15, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:100,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
    skills:{basher:1, builder:2, blocker:1}, water:[],
@@ -765,38 +765,38 @@ var LEVELS = [
    hint:"Two teams! Bash 🔨 the wall, build 🧱 the last step!" },
  { name:"Scout Ahead", total:12, quota:11, spawnEvery:1.25, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:95,
    skills:{climber:1, builder:1}, water:[],
-   shapes:[R(0,170,300,34),R(170,315,270,34),R(330,207,36,108,STEEL),R(408,207,42,108,GATE),R(110,460,330,34),R(80,605,400,34),R(40,750,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:408,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
-   teach:{icon:"🧗🍬", title:"Scout Ahead", text:"Steel wall, candy gate, and the button is trapped between them! Send ONE brave Climber over the steel to stomp the button and open the gate for everyone. Then build home."},
+   shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(110,460,330,34),R(80,605,400,34),R(40,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:170,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
+   teach:{icon:"🧗🍬", title:"Scout Ahead", text:"The candy gate blocks the drop, and its button is trapped behind the steel wall! Send ONE brave Climber over the steel to stomp the button — the gate opens for everyone. The scout climbs back over the steel to join them. Then build home."},
    hint:"One 🧗 Climber over the steel — stomp the button!" },
  { name:"Bramble Patch", total:12, quota:11, spawnEvery:1.25, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:90,
    skills:{builder:2, blocker:1}, water:[],
    shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    hazards:[{x:180,y:750,w:100,h:26}],
-   teach:{icon:"🌵", title:"Bramble Patch", text:"Ouch — prickly brambles guard the last ledge! Build stairs right over the patch so nobody gets prickled, then drop home."},
-   hint:"Build 🧱 stairs over the 🌵 brambles on the last ledge!" },
+   teach:{icon:"🌵", title:"Bramble Patch", text:"Ouch — prickly brambles guard the last ledge! Start building just before the patch: the stairs carry everyone up and over, then they drop home."},
+   hint:"Build 🧱 just before the 🌵 brambles!" },
  { name:"Deep Down", total:14, quota:13, spawnEvery:1.15, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:100,
    skills:{miner:1, basher:1, builder:1}, water:[],
    shapes:[R(0,170,240,34),R(120,315,360,110),R(0,560,440,34),R(360,452,54,108),R(170,705,310,34),R(0,900,480,60),R(336,852,144,108)],
    portals:[{x:240,y:705,x2:300,y2:900,dir2:1}],
-   teach:{icon:"⚒️🔨", title:"Deep Down", text:"Mine diagonally through the thick block, bash the dirt wall, then find the magic doorway below. And hurry — the clock is ticking on this one! ⏱"},
+   teach:{icon:"⚒️🔨", title:"Deep Down", text:"Mine diagonally through the thick block, bash the dirt wall, pop through the magic doorway below, then build up the last step home. Hurry — the clock is ticking! ⏱"},
    hint:"Mine ⚒️, bash 🔨, doorway 🌀 — beat the clock!" },
  { name:"Factory Floor", total:14, quota:13, spawnEvery:1.15, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:105,
    skills:{builder:2, blocker:1}, water:[],
-   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(372,352,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
+   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(110,460,370,34),R(110,352,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:78}],
-   gates:[{id:0,x:372,y:352,w:42,h:108}], switches:[{x:235,y:460,gate:0}],
+   gates:[{id:0,x:110,y:352,w:42,h:108}], switches:[{x:205,y:460,gate:0}],
    hazards:[{x:180,y:750,w:100,h:26}],
-   teach:{icon:"🏭", title:"Factory Floor", text:"Belts, gates and brambles — the whole factory! Ride the belt to the gap, bounce off the gate to stomp its button, and build over the brambles. Beat the clock! ⏱"},
+   teach:{icon:"🏭", title:"Factory Floor", text:"Belts, gates and brambles — the whole factory! The belt carries them left to the gap. Below, the gate blocks the drop — stomp its red button on the way back to open it. Then build over the brambles. Beat the clock! ⏱"},
    hint:"Belt 🎢, button 🍬, build over 🌵 — hurry!" },
  { name:"Rescue HQ", total:16, quota:15, spawnEvery:1.1, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:120,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
    skills:{miner:1, climber:1, builder:2, blocker:1},
    water:[],
-   shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,360,34),R(300,232,36,108,STEEL),R(378,232,42,108,GATE),R(0,485,480,95),R(170,700,270,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:378,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
+   shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,700,270,34),R(0,820,260,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:60,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
    conveyors:[{x:170,y:700,w:270,dir:-1,speed:72}],
-   teach:{icon:"🏆", title:"Rescue HQ", text:"Two hatches, a scout, a mine and a belt — now much harder: save 15 of 16, scarce jobs, beat the clock! ⏱"},
+   teach:{icon:"🏆", title:"Rescue HQ", text:"Two hatches, one gate blocking the drop, its button behind the steel. Scout climbs over, stomps it, climbs back. Then mine through the thick floor, ride the belt left to the drop, and build home. Save 15 of 16! ⏱"},
    hint:"Scout 🧗, mine ⚒️, ride 🎢, build 🧱!" },
  { name:"Dig Bash Build", total:14, quota:13, spawnEvery:1.25, hatch:{x:90,y:125}, exit:{x:405,y:852}, timeLimit:95,
    skills:{digger:1, basher:1, builder:1, blocker:1}, water:[],
@@ -805,62 +805,62 @@ var LEVELS = [
    hint:"Dig ⛏️, bash 🔨, build 🧱 — hurry!" },
  { name:"Scout & Mine", total:14, quota:13, spawnEvery:1.2, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:90,
    skills:{climber:1, miner:1, builder:1, blocker:1}, water:[],
-   shapes:[R(0,170,300,34),R(170,315,270,34),R(330,207,36,108,STEEL),R(408,207,42,108,GATE),R(120,460,360,110),R(40,700,440,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:408,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
-   teach:{icon:"🧗⚒️", title:"Scout & Mine", text:"One Climber scout over the steel opens the gate. Then mine diagonally through the thick block and build home. Only one scout — choose wisely! ⏱"},
+   shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(120,460,360,110),R(40,700,440,34),R(0,820,260,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:170,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
+   teach:{icon:"🧗⚒️", title:"Scout & Mine", text:"The gate blocks the drop; its button is behind the steel. One Climber scout over the steel stomps it, climbs back, and everyone drops through. Below they march left — mine down-and-left through the thick block, then build home. Only one scout! ⏱"},
    hint:"Scout 🧗, mine ⚒️, build 🧱!" },
  { name:"Belt Bramble Gate", total:16, quota:15, spawnEvery:1.15, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:100,
    skills:{builder:2, blocker:1}, water:[],
-   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(372,352,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
+   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(110,460,370,34),R(110,352,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:82}],
-   gates:[{id:0,x:372,y:352,w:42,h:108}], switches:[{x:235,y:460,gate:0}],
+   gates:[{id:0,x:110,y:352,w:42,h:108}], switches:[{x:205,y:460,gate:0}],
    hazards:[{x:180,y:750,w:100,h:26}],
-   teach:{icon:"🎢🍬🌵", title:"Belt Bramble Gate", text:"Ride the belt, bounce off the gate to stomp its button, then build over the brambles. Three tricks in a row, rescue hero! ⏱"},
+   teach:{icon:"🎢🍬🌵", title:"Belt Bramble Gate", text:"The belt carries them left to the gap. The gate blocks the next drop — stomp its button to open it — then build over the brambles. Three tricks in a row, rescue hero! ⏱"},
    hint:"Belt 🎢, button 🍬, build over 🌵!" },
  { name:"Twin Trouble", total:18, quota:17, spawnEvery:1.1, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:110,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
    skills:{basher:1, builder:3, blocker:1}, water:[],
-   shapes:[R(0,170,220,34),R(260,170,220,34),R(110,340,260,34),R(0,485,440,34),R(380,377,54,108),R(170,630,310,34),R(0,775,300,34),R(0,900,480,60),R(336,852,144,108)],
+   shapes:[R(0,170,220,34),R(260,170,220,34),R(110,340,260,34),R(0,485,440,34),R(380,377,54,108),R(170,630,310,34),R(0,775,340,34),R(0,900,480,60),R(336,852,144,108)],
    hazards:[{x:170,y:775,w:100,h:26}],
    teach:{icon:"🥚🥚🔨", title:"Twin Trouble", text:"Two teams, one Basher, brambles below and a step to build. Watch both hatches and save 17 of 18! ⏱"},
    hint:"Bash 🔨 once, build over 🌵, build 🧱 home!" },
  { name:"Float & Gate", total:16, quota:15, spawnEvery:1.15, hatch:{x:80,y:105}, exit:{x:405,y:852}, timeLimit:85,
    skills:{floater:16, builder:1, blocker:1}, water:[],
-   shapes:[R(0,160,300,34),R(150,470,290,34),R(372,362,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:372,y:362,w:42,h:108}], switches:[{x:205,y:470,gate:0}],
+   shapes:[R(0,160,300,34),R(150,470,330,34),R(150,362,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:150,y:362,w:42,h:108}], switches:[{x:240,y:470,gate:0}],
    hazards:[{x:170,y:750,w:100,h:26}],
-   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop, bounce off the gate for its button, build over the brambles, then build home. Every critter needs a brolly! ⏱"},
+   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop. The gate blocks the next drop — stomp its red button on the way back to open it. Build over the brambles, then build home. Every critter needs a brolly! ⏱"},
    hint:"Float ☂️ everyone, button 🍬, build 🌵+🧱!" },
  { name:"Steel Maze", total:16, quota:15, spawnEvery:1.1, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:100,
    skills:{builder:3, miner:1, blocker:1}, water:[],
-   shapes:[R(0,170,300,34),R(170,315,270,34),R(360,255,42,60,STEEL),R(120,460,360,110),R(40,700,300,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(360,255,42,60,STEEL),R(120,460,360,110),R(40,670,400,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
    hazards:[{x:170,y:820,w:100,h:26}],
-   teach:{icon:"🧱⚒️🌵", title:"Steel Maze", text:"Build stairs over the steel block, mine through the thick floor, build over the brambles and up home. Bricks are precious — only five Builders! ⏱"},
+   teach:{icon:"🧱⚒️🌵", title:"Steel Maze", text:"Build stairs over the steel block. Below, they march left across the thick floor — mine down-and-left through it. Build over the brambles and up home. Only three Builders — one for each job! ⏱"},
    hint:"Build over steel 🧱, mine ⚒️, build 🌵!" },
  { name:"Portal Panic", total:16, quota:14, spawnEvery:1.1, hatch:{x:90,y:125}, exit:{x:405,y:852}, timeLimit:90,
    skills:{digger:1, builder:3, blocker:1}, water:[],
-   shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,330,34),R(372,252,42,108,GATE),R(140,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:372,y:252,w:42,h:108}], switches:[{x:205,y:360,gate:0}],
-   portals:[{x:405,y:360,x2:200,y2:605,dir2:-1}],
+   shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,370,34),R(110,252,42,108,GATE),R(140,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:110,y:252,w:42,h:108}], switches:[{x:185,y:360,gate:0}],
+   portals:[{x:128,y:360,x2:200,y2:605,dir2:-1}],
    hazards:[{x:170,y:750,w:100,h:26}],
-   teach:{icon:"⛏️🍬🌀", title:"Portal Panic", text:"Dig down, open the gate, pop through the doorway, build over the brambles and home. No dawdling! ⏱"},
+   teach:{icon:"⛏️🍬🌀", title:"Portal Panic", text:"Dig down near the steel edge, so they land past the red button. The candy gate guards the magic doorway — stomp its red button to open it, pop through, build over the brambles and home. No dawdling! ⏱"},
    hint:"Dig ⛏️, button 🍬, portal 🌀, build 🌵!" },
  { name:"Clockwork Factory", total:18, quota:16, spawnEvery:1.05, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:100,
    skills:{blocker:1, builder:2, miner:1}, water:[],
-   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(120,460,360,110),R(40,700,300,34),R(0,820,300,34),R(260,820,220,34),R(0,900,480,60)],
+   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(120,460,360,110),R(40,670,400,34),R(0,820,300,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:86}],
    hazards:[{x:170,y:820,w:100,h:26}],
-   teach:{icon:"🏭⏱", title:"Clockwork Factory", text:"The factory at full speed: belt, thick floor to mine, brambles to build over. Save 16 of 18 before time runs out! ⏱"},
+   teach:{icon:"🏭⏱", title:"Clockwork Factory", text:"The factory at full speed: the belt carries them left to the gap. They march left across the thick floor — mine down-and-left through it — then build just before the brambles. Save 16 of 18! ⏱"},
    hint:"Belt 🎢, mine ⚒️, build over 🌵 — fast!" },
  { name:"Twin Rescue Rush", total:20, quota:19, spawnEvery:1.0, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:115,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
    skills:{miner:1, climber:1, builder:3, blocker:1},
    water:[],
-   shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,360,34),R(300,232,36,108,STEEL),R(378,232,42,108,GATE),R(0,485,480,95),R(170,700,270,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
-   gates:[{id:0,x:378,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
-   conveyors:[{x:170,y:700,w:270,dir:-1,speed:72}],
+   shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,670,270,34),R(0,820,260,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:60,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
+   conveyors:[{x:170,y:670,w:270,dir:-1,speed:72}],
    hazards:[{x:170,y:820,w:100,h:26}],
-   teach:{icon:"🥚🥚🏆", title:"Twin Rescue Rush", text:"Twenty critters, two hatches, a scout, a mine, a belt and brambles. Save 19 — this is expert rescuing! ⏱"},
+   teach:{icon:"🥚🥚🏆", title:"Twin Rescue Rush", text:"Twenty critters, two hatches. Scout over the steel for the gate button, mine the thick floor, belt carries everyone left, build over the brambles and home. Save 19 — expert rescuing! ⏱"},
    hint:"Scout 🧗, mine ⚒️, belt 🎢, build 🌵+🧱!" },
  { name:"Grand Master HQ", total:20, quota:19, spawnEvery:1.0, hatch:{x:90,y:125}, exit:{x:405,y:852}, timeLimit:100,
    skills:{digger:1, basher:1, builder:2, blocker:1},
@@ -868,7 +868,7 @@ var LEVELS = [
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,330,34),R(360,252,54,108),R(80,505,400,34),R(40,650,440,34),R(0,795,380,34),R(0,900,480,60),R(336,852,144,108)],
    conveyors:[{x:40,y:650,w:440,dir:-1,speed:78}],
    hazards:[{x:170,y:795,w:100,h:26}],
-   teach:{icon:"👑🏆", title:"Grand Master HQ", text:"The ultimate rescue: dig, bash, ride the belt, build over brambles and home. One Digger, one Basher, two Builders — no waste! Save 19 of 20! ⏱"},
+   teach:{icon:"👑🏆", title:"Grand Master HQ", text:"The ultimate rescue: dig, bash, the belt carries everyone back left to the drop, build over the brambles and home. One Digger, one Basher, two Builders — no waste! Save 19 of 20! ⏱"},
    hint:"Dig ⛏️ bash 🔨 belt 🎢 build 🌵+🧱!" }
 ];
 
@@ -902,7 +902,9 @@ function bodyBlocked(g,x,y,dir){
   /* bricks are steps, not walls: critters can scramble through/under stairs
      instead of getting trapped beneath them */
   var a=cellAt(g,x+dir*8,y-9), b=cellAt(g,x+dir*8,y-19);
-  return a===DIRT||a===STEEL||a===GATE||b===DIRT||b===STEEL||b===GATE;
+  /* brick at feet = a step to climb; brick at head = underside of
+     stairs, which must bounce critters out instead of trapping them */
+  return a===DIRT||a===STEEL||a===GATE||b===DIRT||b===STEEL||b===GATE||b===BRICK;
 }
 function inWater(g,x,y){
   for(var i=0;i<g.lv.water.length;i++){
@@ -1025,7 +1027,7 @@ function stepWalker(g,c,dt){
     var b=g.critters[i];
     if(b!==c&&b.state==="blocker"&&Math.abs(b.y-c.y)<26){
       var dx=b.x-c.x;
-      if(dx*c.dir>0&&Math.abs(dx)<21){ c.dir*=-1; bubble(g,c,"↩️ Oops, other way!",1.1); break; }
+      if(Math.abs(dx)<21&&c.dir===b.dir){ c.dir=-b.dir; bubble(g,c,"↩️ Oops, other way!",1.1); break; }
     }
   }
   if(!groundBelow(g,c.x,c.y)){
@@ -1038,7 +1040,12 @@ function stepWalker(g,c,dt){
   }
   var belt=0;
   (g.lv.conveyors||[]).forEach(function(cv){
-    if(c.x>=cv.x&&c.x<cv.x+cv.w&&Math.abs(c.y-cv.y)<9) belt=cv.dir*cv.speed;
+    if(c.x>=cv.x&&c.x<cv.x+cv.w&&Math.abs(c.y-cv.y)<9){
+      belt=cv.dir*cv.speed;
+      /* The belt decides the direction: face the way it carries you, so
+         nobody walks back onto the belt at its end and loops forever. */
+      if(c.dir!==cv.dir){ c.dir=cv.dir; bubble(g,c,"🎢 Wheee!",1.1); }
+    }
   });
   var vel=c.dir*WALK_SPEED+belt;
   var dist=Math.abs(vel)*dt, steps=Math.max(1,Math.ceil(dist)), step=dist/steps;
@@ -1055,8 +1062,13 @@ function stepWalker(g,c,dt){
         if(!bodyBlocked(g,nx,ly,moveDir)&&(groundBelow(g,nx,ly)||groundBelow(g,nx+moveDir*10,ly))){ c.y=ly; c.x=nx; stepped=true; break; }
       }
       if(!stepped){
-        if(c.climber&&moveDir===c.dir){ c.state="climber"; c.stateT=0; bubble(g,c,"🧗 Climbing!",1.2); }
-        else if(moveDir===c.dir) c.dir*=-1;
+        var ahead=cellAt(g,nx+moveDir*8,c.y-9);
+        if(c.climber&&moveDir===c.dir&&ahead!==GATE&&!(c.noClimbT>0)){
+          c.state="climber"; c.stateT=0; bubble(g,c,"🧗 Climbing!",1.2);
+        } else {
+          if(c.climber&&ahead===GATE) bubble(g,c,"🍬 Too slippery to climb!",1.6);
+          if(moveDir===c.dir) c.dir*=-1;
+        }
         return;
       }
     } else {
@@ -1172,7 +1184,7 @@ function stepBuilder(g,c,dt){
   var nx=c.x+c.dir*12, ny=c.y-CELL;
   var blocked = bodyBlocked(g,nx,ny,c.dir) || solidPx(g,nx,ny-13);
   if(blocked){
-    if(solidPx(g,c.x,c.y-34)){ c.state="walker"; c.dir*=-1; return; }
+    if(solidPx(g,c.x,c.y-30)){ c.state="walker"; c.dir*=-1; return; }
     /* wall in the way: stack bricks under our feet, leaving steps behind */
     placeBrick(g,c.x-c.dir*14,c.y);
     placeBrick(g,c.x-c.dir*26,c.y+CELL);
@@ -1188,7 +1200,12 @@ function stepBuilder(g,c,dt){
   if(c.bricks<=0){ c.state="walker"; bubble(g,c,"🧱 All built!"); }
 }
 function stepClimber(g,c,dt){
-  if(solidPx(g,c.x,c.y-32)){ c.dir*=-1; startFall(g,c); return; }
+  if(solidPx(g,c.x,c.y-32)){
+    /* bonked a ceiling: drop, turn away, and don't instantly re-climb
+       the same wall into the same ceiling */
+    c.dir*=-1; c.noClimbT=2.5; bubble(g,c,"💫 Bonk! No way up there.",1.6);
+    startFall(g,c); return;
+  }
   c.y-=40*dt;
   if(!bodyBlocked(g,c.x,c.y,c.dir)&&!solidPx(g,c.x+c.dir*10,c.y-4)){
     var nx=c.x+c.dir*12;
@@ -1234,6 +1251,7 @@ function stepGame(g,dt){
       case "gone": g.critters.splice(i,1); continue;
     }
     if(c.portalT>0) c.portalT-=dt;
+    if(c.noClimbT>0) c.noClimbT-=dt;
     /* magic doorways */
     if(c.state==="walker"&&c.portalT<=0){
       var portals=g.lv.portals||[];
@@ -1875,9 +1893,26 @@ function drawFeatures(ctx,g,time,calm){
     roundRect(ctx,clamp(hz.x+hz.w/2-tw/2,4,W-tw-4),hz.y-hz.h-24,tw,19,9); ctx.fill();
     ctx.fillStyle="#8f2d12"; ctx.fillText(label,clamp(hz.x+hz.w/2,tw/2+4,W-tw/2-4),hz.y-hz.h-14);
   });
-  /* gate buttons */
+  /* gate buttons: dashed link to the gate they open, so the purpose
+     is obvious at a glance */
   (g.lv.switches||[]).forEach(function(sw){
     var open=g.openGates[sw.gate];
+    var gt=(g.lv.gates||[]).filter(function(x){return x.id===sw.gate;})[0];
+    if(gt&&!open){
+      ctx.save();
+      ctx.strokeStyle="rgba(255,90,78,.75)"; ctx.lineWidth=2.4;
+      ctx.setLineDash([6,6]); ctx.lineDashOffset=calm?0:-time*22;
+      ctx.beginPath();
+      ctx.moveTo(sw.x,sw.y-18);
+      ctx.quadraticCurveTo((sw.x+gt.x+gt.w/2)/2,Math.min(sw.y,gt.y)-46,gt.x+gt.w/2,gt.y+8);
+      ctx.stroke(); ctx.restore();
+      ctx.font="800 12px Nunito, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      var gl="🍬 gate", gw2=ctx.measureText(gl).width+14;
+      var gx=clamp(gt.x<120?gt.x+gt.w+gw2/2+8:gt.x+gt.w/2,gw2/2+4,W-gw2/2-4);
+      ctx.fillStyle="rgba(255,255,255,.92)";
+      roundRect(ctx,gx-gw2/2,gt.y-26,gw2,19,9); ctx.fill();
+      ctx.fillStyle="#8f2d12"; ctx.fillText(gl,gx,gt.y-16);
+    }
     ctx.fillStyle="#42566b"; roundRect(ctx,sw.x-19,sw.y-6,38,8,4); ctx.fill();
     ctx.fillStyle=open?"#58c24a":"#ff5a4e";
     var press=open?3:(calm?0:Math.sin(time*4)*1.2);
@@ -1887,7 +1922,7 @@ function drawFeatures(ctx,g,time,calm){
       ctx.fillStyle="#173a6b"; ctx.font="800 12px Nunito, sans-serif";
       ctx.textAlign="center"; ctx.textBaseline="middle";
       var bob=calm?0:Math.sin(time*4)*2.5;
-      var blabel="⬇ button", btw=ctx.measureText(blabel).width+14;
+      var blabel="⬇ button opens gate", btw=ctx.measureText(blabel).width+14;
       var bx=clamp(sw.x-34,btw/2+4,W-btw/2-4);
       ctx.fillStyle="rgba(255,255,255,.92)";
       roundRect(ctx,bx-btw/2,sw.y-40+bob,btw,19,9); ctx.fill();
