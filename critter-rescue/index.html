@@ -451,6 +451,20 @@
 .skill-empty{flex:0 0 auto;width:100%;max-width:none;height:auto;min-height:64px;border-radius:16px;padding:8px 4px;font-size:.72rem;line-height:1.25}
 .hint{left:8px;right:8px;transform:none;width:auto;max-width:none;
  bottom:calc(8px + var(--frame-bottom-pad));font-size:.86rem;padding:7px 10px;min-height:36px;border-radius:18px}
+/* compact top HUD (James Dec 24 09:55): buttons were covering the
+   hatch/critters/garland — slimmer pills, smaller floating skills,
+   and viewLayout() reserves a clear band below the HUD for the world */
+.hud{padding-top:calc(5px + env(safe-area-inset-top,0px));padding-bottom:5px;gap:4px}
+.hud .home-pill,.hud .stats,.hud .ctl-btn{min-height:44px}
+.hud .home-pill{padding:5px 9px;font-size:.84rem}
+.hud .stats{padding:5px 8px;font-size:.8rem;gap:4px}
+.hud .ctl-btn{min-width:44px;padding:5px 7px;font-size:.86rem}
+.skill-bar{top:calc(126px + env(safe-area-inset-top,0px));gap:5px}
+.skill-empty{width:56px;min-height:56px;border-radius:50%;padding:4px 2px;font-size:.62rem;line-height:1.15}
+.skill-btn{width:56px;height:56px}
+.skill-btn .ic{font-size:1.2rem}
+.skill-btn .nm{font-size:.64rem}
+.done-btn,.fs-hint{top:calc(56px + env(safe-area-inset-top,0px))}
 @media (orientation:landscape) and (max-height:560px){
  .skill-bar{top:calc(52px + env(safe-area-inset-top,0px));gap:4px;padding:4px}
  .skill-btn{height:48px}.skill-btn .ic{font-size:1.05rem}.skill-btn .nm{display:none}.skill-btn .ct{font-size:.66rem}
@@ -1846,19 +1860,20 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  /* portrait world is full-height: HUD/skills overlay the edges, no padding */
-  return { top:0, bottom:0 };
+  /* James Dec 24 09:55: HUD buttons covered the hatch/critters/garland.
+     Reserve a clear band under the compact HUD; the world fits below it. */
+  return { top:54, bottom:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
   var rail=0; /* James Dec 24 09:51: no reserved left strip — world is
      full width, floating skill icons overlay it */
-  var fit=Math.min(r.width/W,r.height/H);
+  var ins=hudInsets(r);
+  var availH=Math.max(200,r.height-ins.top-ins.bottom);
+  var fit=Math.min(r.width/W,availH/H);
   var scale=fit*view.zoom;
   var worldW=W*scale, worldH=H*scale;
-  var ins=hudInsets(r);
-  var availH=r.height-ins.top-ins.bottom;
-  var baseOy=(r.height-worldH)/2; /* centred; portrait world fills the height */
+  var baseOy=ins.top+(availH-worldH)/2; /* world starts below the HUD */
   return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:rail,
           baseOx:rail+(r.width-rail-worldW)/2,baseOy:baseOy};
 }
@@ -2066,8 +2081,8 @@ function drawGame(time){
   ctx.restore();
   ctx.save();
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=2;
-  roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke();
+  if(ww<v.r.width-2){ ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=2;
+  roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke(); }
   ctx.restore();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   /* No oval ring sticking to a critter (James Dec 24 09:29): a Blocker
