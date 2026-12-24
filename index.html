@@ -1362,6 +1362,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   var soundOff = false;
   try { soundOff = window.localStorage.getItem('jjhq_sound_off') === '1'; } catch (e) {}
   function renderSoundBtn(){
+    soundBtn = document.getElementById('soundBtn');
+    if (!soundBtn) return;
     soundBtn.textContent = soundOff ? '🔇 Sound off' : '🔊 Sound on';
     soundBtn.setAttribute('aria-pressed', soundOff ? 'true' : 'false');
     soundBtn.setAttribute('aria-label', soundOff ? 'Turn sounds on' : 'Turn sounds off');
@@ -1430,7 +1432,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function play(name){ if (sounds[name]) sounds[name](); }
   /* Lets the wave toast chime through the same mute toggle. */
   window.__jjhqPlaySound = play;
-  soundBtn.addEventListener('click', function(){
+  document.addEventListener('click', function(ev){
+    if (!ev.target.closest || !ev.target.closest('#soundBtn')) return;
     soundOff = !soundOff;
     try { window.localStorage.setItem('jjhq_sound_off', soundOff ? '1' : '0'); } catch (e) {}
     renderSoundBtn();
@@ -1519,7 +1522,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     });
   })();
 
-  document.getElementById('shareBtn').addEventListener('click', function(ev){
+  document.addEventListener('click', function(ev){
+    if (!ev.target.closest || !ev.target.closest('#shareBtn')) return;
     play('sparkle');
     burst(ev.clientX || window.innerWidth / 2, ev.clientY || 120, 26);
     var url = window.location.href;
