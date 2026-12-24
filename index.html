@@ -625,14 +625,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="name-box">
       <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
-      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Change your profile icon" title="Change your profile icon"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="icon-edit-badge" aria-hidden="true">🎨</span></button>
+      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-ava" id="nameAva" aria-hidden="true">?</span></button>
       <form class="name-form" id="nameForm">
         <div class="name-row">
           <input class="name-input" id="nameInput" type="text" maxlength="15" autocomplete="nickname" placeholder="One word, e.g. Harvey" aria-label="Your player name — games use this name for your scores">
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -2007,11 +2007,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
   .play-ava{overflow:hidden;padding:2px;background:rgba(255,255,255,.28);
     border:1.5px solid rgba(255,255,255,.65)}
-  /* Icon edit in the name row + uniform glass username area
-     (James, 24 Dec 2026 12:39 PT): avatar button sits in the row
-     in both states (editing + Playing as) and opens the picker
-     directly; trophy/input/Save/Playing-as pill all share the
-     same semi-transparent glass as the presence pills. */
+  /* Profile link in the name row + uniform glass username area
+     (James, 24 Dec 2026 13:48 PT): the person's icon AND name are
+     the profile link; editing the character happens on that
+     secondary profile page, not from the homepage row. Trophy /
+     input / Save / Playing-as pill share the presence-pill glass. */
   .hero-family .icon-edit-btn{position:relative;width:38px;height:38px;min-height:38px;
     padding:2px;flex:0 0 auto;border-radius:50%;cursor:pointer;
     background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.15));
@@ -2019,9 +2019,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
   .hero-family .icon-edit-btn .play-ava{width:100%;height:100%;box-sizing:border-box}
-  .icon-edit-badge{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;
-    border-radius:50%;background:rgba(255,255,255,.88);font-size:10px;line-height:17px;
-    text-align:center;box-shadow:0 1px 3px rgba(43,33,64,.45);pointer-events:none}
+  .own-profile-link{display:flex;align-items:center;gap:6px;flex:1 1 auto;
+    min-width:0;min-height:34px;padding:0 2px;border:0;background:none;
+    color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .own-profile-link:active{transform:translateY(1px) scale(.99)}
+  .own-profile-link:focus-visible{outline:3px solid #ffe066;outline-offset:2px;
+    border-radius:999px}
   .hero-family .icon-edit-btn:active{transform:translateY(2px) scale(.96)}
   .hero-family .icon-edit-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
   .hero-family .trophy-link,.hero-family .name-input,.hero-family .name-set{
@@ -2142,6 +2145,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;
     font-family:inherit;font-size:13px;font-weight:900;min-height:40px}
   .prof-icon-btn:active{transform:translateY(1px) scale(.98)}
+  button.prof-ava{position:relative;cursor:pointer;font:inherit}
+  button.prof-ava:active{transform:translateY(1px) scale(.98)}
+  button.prof-ava:focus-visible{outline:3px solid #ffe066;outline-offset:3px}
+  .prof-ava-badge{position:absolute;right:-3px;bottom:-3px;width:28px;height:28px;
+    border-radius:50%;background:rgba(255,255,255,.94);font-size:15px;
+    line-height:28px;text-align:center;box-shadow:0 2px 5px rgba(20,14,40,.45);
+    pointer-events:none}
   #iconPickerOverlay .fl-card{color:#fff;border:1px solid rgba(255,255,255,.30);
     background:linear-gradient(165deg,#241743,#3d1e6e 55%,#5b2ea6)}
   #iconPickerOverlay .fl-head h2{color:#fff;font-family:"Baloo 2",system-ui,sans-serif}
@@ -2215,9 +2225,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div id="playerProfileBody"><p class="fl-muted">Loading…</p></div>
   </div>
 </div>
-<div class="fl-overlay" id="iconPickerOverlay" role="dialog" aria-modal="true" aria-label="Choose your icon" hidden>
+<div class="fl-overlay" id="iconPickerOverlay" role="dialog" aria-modal="true" aria-label="Edit your character" hidden>
   <div class="fl-card">
-    <div class="fl-head"><button class="fl-back" id="iconPickerBack" type="button">‹ Back</button><h2>🎨 Your icon</h2></div>
+    <div class="fl-head"><button class="fl-back" id="iconPickerBack" type="button">‹ Back</button><h2>🎨 Edit character</h2></div>
     <p class="fl-muted" id="iconPickerNote">Your first letter is the default. Pick a character if you'd like one — each character can be claimed by only one player.</p>
     <div class="icon-grid" id="iconGrid"></div>
   </div>
@@ -3148,7 +3158,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
   /* Player icons (James, 24 Dec 2026 12:27-12:35 PT): first letter
      by default; a game character only if the player picks one in
-     their profile (🎨 Change icon). Choice is stored on-device and
+     their profile (🎨 Edit character). Choice is stored on-device and
      shared via a name-set ping's meta.icon so everyone sees it. */
   function charSVG(inner){
     return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+"</svg>";
@@ -3509,16 +3519,20 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
     var isMe=entry.name.toLowerCase()===me||
       (myDevice&&entry.device_id===myDevice);
-    var h='<div class="prof-hero"><span class="prof-ava" role="img" aria-label="'+
-      esc(ch?ch.name:entry.name)+'">'+avatarHTML(entry.name,icons)+
-      '</span><div class="prof-hero-main"><h2>'+esc(entry.name)+"</h2>"+
+    var h='<div class="prof-hero">'+(isMe
+      ?'<button class="prof-ava" id="profAvaBtn" type="button" aria-label="Edit your character" title="Edit your character">'+
+        avatarHTML(entry.name,icons)+
+        '<span class="prof-ava-badge" aria-hidden="true">🎨</span></button>'
+      :'<span class="prof-ava" role="img" aria-label="'+
+        esc(ch?ch.name:entry.name)+'">'+avatarHTML(entry.name,icons)+"</span>")+
+      '<div class="prof-hero-main"><h2>'+esc(entry.name)+"</h2>"+
       (ch?'<span class="prof-char">★ '+esc(ch.name)+"</span><br>":"")+
       '<span class="prof-status"><span class="prof-dot'+
       (playing?" on":"")+'"></span>'+esc(status)+"</span>"+
       (d.player&&d.player.aliases&&d.player.aliases.length?
         '<br><span class="prof-status">Previously: '+
         esc(d.player.aliases.join(", "))+"</span>":"")+
-      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Change icon</button>':"")+
+      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>':"")+
       "</div>";
     if(playing&&!isMe)
       h+='<button class="fl-btn prof-wave" id="profWaveBtn" type="button">👋 Wave</button>';
@@ -3580,6 +3594,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     bodyEl.innerHTML=h;
     var ib=document.getElementById("profIconBtn");
     if(ib)ib.addEventListener("click",openIconPicker);
+    var ab=document.getElementById("profAvaBtn");
+    if(ab)ab.addEventListener("click",openIconPicker);
     var wb=document.getElementById("profWaveBtn");
     if(wb)wb.addEventListener("click",function(){
       if(sendWave(entry.name,entry.device_id,null)){
@@ -3610,8 +3626,29 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         renderPlayerProfile(entry,visits,profileFullScores,playing,false);
     }).catch(function(){profileFetching=false;});
   }
+  function openOwnProfile(){
+    var name=ownName();
+    if(!name){
+      var input=document.getElementById("nameInput");
+      if(input)input.focus();
+      return;
+    }
+    var data=lastPresenceData;
+    if(!data){
+      try{
+        var cached=JSON.parse(localStorage.getItem(
+          "jjhq_presence_cache_v3")||"null");
+        if(cached&&cached.visits&&cached.scores)data=cached;
+      }catch(e){}
+    }
+    openPlayerProfile({name:name,device_id:ownDevice(false),
+      game:"home page"},data?data.visits:[],data?data.scores:[],true);
+    loadPresence(); /* fresh data re-renders the open profile below */
+  }
   var nameIconBtn=document.getElementById("nameIconBtn");
-  if(nameIconBtn)nameIconBtn.addEventListener("click",openIconPicker);
+  if(nameIconBtn)nameIconBtn.addEventListener("click",openOwnProfile);
+  var ownProfileBtn=document.getElementById("ownProfileBtn");
+  if(ownProfileBtn)ownProfileBtn.addEventListener("click",openOwnProfile);
   refreshOwnAvatar();
   var iconBack=document.getElementById("iconPickerBack");
   if(iconBack)iconBack.addEventListener("click",function(){
@@ -3647,6 +3684,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     lastPresenceData={visits:visits,scores:scores};
     var pickerOv=document.getElementById("iconPickerOverlay");
     if(pickerOv&&!pickerOv.hidden)renderIconGrid();
+    var profOv=document.getElementById("playerProfileOverlay");
+    if(profOv&&!profOv.hidden&&profileOpenName&&profileEntry){
+      profileCharMap=iconMap(visits,scores);
+      renderPlayerProfile(profileEntry,visits,
+        profileFullScores||scores,profilePlaying,!profileFullScores);
+    }
     if(!pres.playingNowEntries.length&&!pres.recentEntries.length){
       presenceEl.hidden=true;return;}
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
