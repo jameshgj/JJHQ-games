@@ -221,7 +221,7 @@
   .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.9;
     animation:snowFall linear infinite;}
   @keyframes snowFall{to{transform:translate(var(--drift,10px),430px);}}
-  .xmas-tree{position:absolute;left:47%;bottom:20%;width:17%;max-width:84px;z-index:1;pointer-events:none;opacity:.95;}
+  .xmas-tree{position:absolute;left:39%;bottom:40%;width:15%;max-width:76px;z-index:1;pointer-events:none;opacity:.95;}
   .xmas-tree svg{width:100%;height:auto;display:block;}
   @media (prefers-reduced-motion:reduce){.snow{display:none;}}
   .streak-row{display:flex;gap:8px;margin-top:9px;}
@@ -561,9 +561,51 @@ function duckSVG(){
   +   '<path class="eye-happy" d="M188 72 Q198 60 208 72" fill="none" stroke="#232a5e" stroke-width="5" stroke-linecap="round" style="display:none"/>'
   +   '<path class="brow" d="M184 52 L210 60" stroke="#8a5a00" stroke-width="6" stroke-linecap="round" opacity="0"/>'
   +   '<path d="M96 198 l-8 12 M140 198 l8 12" stroke="#ff8c42" stroke-width="8" stroke-linecap="round"/>'
+  +   (xmas
+        /* Santa hat flopped over the tuft + cosy scarf (James, Dec 24) */
+        ? '<g class="santa-hat"><path d="M150 52 Q168 4 214 12 Q244 18 238 44 Q252 30 258 44 Q244 58 226 50 L160 66Z" fill="#e63946"/>'
+          + '<path d="M150 52 Q168 4 214 12 Q230 15 236 28 Q204 18 178 34 Q160 44 156 60Z" fill="#ff5a6e"/>'
+          + '<rect x="146" y="48" width="92" height="20" rx="10" transform="rotate(-9 192 58)" fill="#fff"/>'
+          + '<circle cx="256" cy="52" r="13" fill="#fff"/><circle cx="252" cy="48" r="4" fill="#e8ecff"/></g>'
+          + '<g class="scarf"><path d="M150 112 Q188 128 224 112 L228 132 Q188 150 146 132Z" fill="#2a9d5c"/>'
+          + '<path d="M158 116 l6 18 M182 122 l4 18 M206 118 l2 18" stroke="#ffd93d" stroke-width="6" stroke-linecap="round"/>'
+          + '<path d="M158 130 L146 172 L168 176 L172 138Z" fill="#2a9d5c"/>'
+          + '<path d="M148 164 l20 3 M150 156 l19 3" stroke="#ffd93d" stroke-width="5" stroke-linecap="round"/></g>'
+        : '')
   + '</g></svg>';
 }
 function sleeperSVG(kind){
+  if(kind==="santa"){
+    /* Sleeping Santa, elf helper tiptoeing beside the bed with a finger
+       to his lips — don't wake Santa before the big night! */
+    return '<svg viewBox="0 0 220 190" role="img" aria-label="Sleeping Santa with an elf helper">'
+    + '<rect x="6" y="46" width="20" height="118" rx="9" fill="#7a4a21"/><rect x="150" y="78" width="18" height="86" rx="8" fill="#7a4a21"/>'
+    + '<circle cx="16" cy="42" r="11" fill="#a9713f"/><circle cx="159" cy="74" r="9" fill="#a9713f"/>'
+    + '<rect x="18" y="96" width="58" height="32" rx="15" fill="#fff"/>'
+    + '<rect x="62" y="102" width="104" height="38" rx="17" fill="#e63946"/>'
+    + '<rect x="62" y="102" width="104" height="14" rx="7" fill="#fff"/>'
+    + '<path d="M86 122 h64 M96 132 h48" stroke="#ffb3ba" stroke-width="5" stroke-linecap="round"/>'
+    + '<circle cx="52" cy="94" r="25" fill="#ffd9b8"/>'
+    + '<path d="M30 104 Q34 138 56 140 Q80 138 80 106 Q66 120 54 118 Q40 120 30 104Z" fill="#fff"/>'
+    + '<path d="M40 112 Q54 124 70 112" stroke="#e8ecff" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="58" cy="100" r="6" fill="#ff8f8f"/>'
+    + '<path class="sleeper-eye" d="M42 92 Q48 97 54 92" stroke="#5a3a1a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+    + '<path d="M34 82 Q40 62 62 58 Q84 60 84 78" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>'
+    + '<path d="M28 80 Q34 50 66 46 Q92 48 88 72 Q104 58 112 70 Q98 84 82 76 L36 90Z" fill="#e63946"/>'
+    + '<rect x="26" y="74" width="62" height="15" rx="7" transform="rotate(-8 57 81)" fill="#fff"/>'
+    + '<circle cx="114" cy="78" r="9" fill="#fff"/>'
+    /* elf helper */
+    + '<g class="elf"><path d="M186 178 l-4-34 h18 l-2 34Z" fill="#2a9d5c"/>'
+    + '<path d="M182 144 h20 l-3 12 h-14Z" fill="#e63946"/>'
+    + '<circle cx="192" cy="128" r="14" fill="#ffd9b8"/>'
+    + '<path d="M179 124 l-12-8 4 14Z M205 124 l12-8-4 14Z" fill="#ffd9b8"/>'
+    + '<path d="M178 120 Q186 100 202 104 Q214 98 212 112 Q200 108 190 114 L180 128Z" fill="#2a9d5c"/>'
+    + '<rect x="177" y="116" width="30" height="9" rx="4" transform="rotate(-6 192 120)" fill="#e63946"/>'
+    + '<circle cx="214" cy="114" r="6" fill="#ffd93d"/>'
+    + '<circle cx="187" cy="128" r="2.4" fill="#232a5e"/><circle cx="197" cy="128" r="2.4" fill="#232a5e"/>'
+    + '<path d="M192 134 v8" stroke="#ffd9b8" stroke-width="6" stroke-linecap="round"/>'
+    + '<path d="M182 178 h10 M196 178 h10" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/></g></svg>';
+  }
   if(kind==="farmer"){
     return '<svg viewBox="0 0 220 190" role="img" aria-label="Sleeping farmer">'
     + '<rect x="8" y="52" width="20" height="112" rx="8" fill="#8a5a33"/><rect x="192" y="84" width="20" height="80" rx="8" fill="#8a5a33"/>'
@@ -611,11 +653,35 @@ function buildScene(el, opts){
   for(var i=0;i<starPos.length;i++){
     stars += '<span class="star" style="left:'+starPos[i][0]+'%;top:'+starPos[i][1]+'%;font-size:'+(10+(i%3)*5)+'px;animation-delay:'+(i*0.35)+'s;">✦</span>';
   }
+  var dressing = "";
+  if(xmas){
+    var bulbs = "", cols = ["#ffd93d","#ff5a6e","#5fd68b","#57b8ff","#ff8fb2"];
+    for(var b=0;b<9;b++){
+      var bx = 6+b*11, by = 16+Math.round(9*Math.sin(b*1.15));
+      bulbs += '<line x1="'+bx+'" y1="0" x2="'+bx+'" y2="'+by+'" stroke="rgba(255,255,255,.35)" stroke-width="0.5"/>'
+        + '<ellipse class="bulb" cx="'+bx+'" cy="'+(by+5)+'" rx="1.5" ry="4.6" fill="'+cols[b%5]+'" style="animation-delay:'+(b*0.22)+'s"/>';
+    }
+    dressing = '<div class="garland" aria-hidden="true"><svg viewBox="0 0 100 34" preserveAspectRatio="none">'
+      + '<path d="M0 2 Q25 22 50 6 Q75 -6 100 10" fill="none" stroke="#2a9d5c" stroke-width="3"/>'+bulbs+'</svg></div>'
+      + '<div class="xmas-tree" aria-hidden="true"><svg viewBox="0 0 80 110">'
+      + '<rect x="35" y="92" width="10" height="14" rx="3" fill="#7a4a21"/>'
+      + '<path d="M40 8 L62 44 H50 L70 76 H10 L30 44 H18Z" fill="#1f7a45"/>'
+      + '<path d="M40 8 L52 28 H28Z M26 52 L54 52 M20 68 L60 68" stroke="#2a9d5c" stroke-width="4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M40 0 l2.5 6 6 .8 -4.5 4.2 1.2 6.2 -5.2-3 -5.2 3 1.2-6.2 -4.5-4.2 6-.8Z" fill="#ffd93d"/>'
+      + '<circle cx="32" cy="40" r="4" fill="#ff5a6e"/><circle cx="50" cy="54" r="4" fill="#ffd93d"/>'
+      + '<circle cx="34" cy="66" r="4" fill="#57b8ff"/><circle cx="52" cy="34" r="3.5" fill="#ff8fb2"/></svg></div>'
+      + '<div class="snow" aria-hidden="true">'
+      + Array.from({length:26},function(_,i){
+          var sz=3+(i%4)*1.6;
+          return '<i style="left:'+((i*37)%100)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(5+(i%6))+'s;animation-delay:-'+((i*0.9)%7)+'s;--drift:'+((i%5-2)*14)+'px"></i>';
+        }).join("") + '</div>';
+  }
   el.innerHTML =
     stars
     + '<div class="moon">🌙</div>'
+    + dressing
     + '<div class="pond"></div>'
-    + '<div class="sleeper-wrap">'+sleeperSVG(setup.sleeper)+'</div>'
+    + '<div class="sleeper-wrap"'+(xmas?' style="width:46%;right:1%;"':'')+'>'+sleeperSVG(opts.sleeperKind || sleeperNow())+'</div>'
     + '<div class="zzz" aria-hidden="true"><span>z</span><span>z</span><span>Z</span></div>'
     + '<div class="duck-wrap"><div class="duck-shake"><div class="duck-bob" id="'+(opts.duckId||"")+'">'+duckSVG()+'</div></div></div>'
     + (opts.bubbles
@@ -1273,8 +1339,10 @@ function showScreen(name){
 }
 function refreshEntry(){
   buildScene($("entryScene"), {});
-  var s = SLEEPERS[setup.sleeper], d = DIFFS[setup.difficulty];
-  $("entryTagline").textContent = "Pet, brush and cuddle the upset duck quiet — don't wake the " + s.label.toLowerCase() + "!";
+  var s = SLEEPERS[sleeperNow()], d = DIFFS[setup.difficulty];
+  $("entryTagline").textContent = xmas
+    ? "Keep the duck quiet — don't wake Santa!"
+    : "Pet, brush and cuddle the upset duck quiet — don't wake the " + s.label.toLowerCase() + "!";
   $("setupChip").textContent = s.icon+" "+s.label+" · "+d.icon+" "+d.label+" · "+(playerName()||"no name yet")+" ✏️";
   $("setupChip").setAttribute("aria-label", s.label+", "+d.label+", "+(playerName()||"no name yet")+" — tap to change");
   $("bestLine").textContent = best>0 ? "🏆 Your best: "+best : "";
@@ -1296,17 +1364,17 @@ function setMuted(m){
 /* ================= questions ================= */
 var qStep = 0;
 function startQuestions(){
-  qStep = 0; buildScene($("qScene"), {}); showScreen("q"); renderQuestion();
+  qStep = 0; buildScene($("qScene"), {sleeperKind:setup.sleeper}); showScreen("q"); renderQuestion();
 }
 function renderQuestion(){
-  buildScene($("qScene"), {});
+  buildScene($("qScene"), {sleeperKind:setup.sleeper});
   var dots = $("qDots").children;
   for(var i=0;i<3;i++) dots[i].classList.toggle("on", i===qStep);
   $("qBack").style.display = qStep===0 ? "none" : "";
   var body = $("qBody");
   if(qStep===0){
     body.innerHTML = '<div class="q-title">Who must stay asleep?</div>'
-      + '<p class="q-sub">The duck is getting upset right next to them… 🦆</p>'
+      + '<p class="q-sub">'+(xmas?"🎄 Christmas: Santa sleeps tonight — this picks your usual sleeper":"The duck is getting upset right next to them… 🦆")+'</p>'
       + SLEEPER_CHOICES.map(function(k){
           var s = SLEEPERS[k];
           return '<button class="opt'+(setup.sleeper===k?" picked":"")+'" data-sleeper="'+k+'" type="button">'
@@ -1383,6 +1451,56 @@ function duckEls(){
     zzz: scene.querySelector(".zzz")
   };
 }
+/* Custom drawn meter icons/faces (James, Dec 24: the emoji at the top
+   looked loose) — a mini duck head whose brow/mouth/cheek track the
+   upset stage, and a sleeper face whose eyes open as wake rises.
+   Santa hat on both in Christmas mode. */
+function duckIconSVG(){
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="29" r="14" fill="#ffd93d"/>'
+    + '<path d="M32 25 Q45 23 45 30 Q39 35 32 33Z" fill="#ff8c42"/>'
+    + '<circle cx="25" cy="26" r="3" fill="#232a5e"/><circle cx="26" cy="25" r="1" fill="#fff"/>'
+    + '<circle cx="26" cy="34" r="4" fill="#ff8fb2" opacity=".7"/>'
+    + (xmas ? '<path d="M8 17 Q13 3 29 5 Q39 7 36 14 L11 21Z" fill="#e63946"/><rect x="6" y="13" width="31" height="7" rx="3.5" transform="rotate(-10 21 16)" fill="#fff"/><circle cx="38" cy="16" r="4.6" fill="#fff"/>' : '')
+    + '</svg>';
+}
+function sleeperIconSVG(){
+  if(xmas) return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="27" r="14" fill="#ffd9b8"/>'
+    + '<path d="M11 32 Q14 45 24 45 Q35 45 37 32 Q30 38 24 37 Q17 38 11 32Z" fill="#fff"/>'
+    + '<circle cx="26" cy="29" r="3.4" fill="#ff8f8f"/>'
+    + '<path d="M15 24 Q18 27 21 24" stroke="#5a3a1a" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    + '<path d="M10 20 Q14 5 30 6 Q41 8 38 17 L13 25Z" fill="#e63946"/><rect x="8" y="17" width="32" height="8" rx="4" transform="rotate(-9 24 21)" fill="#fff"/><circle cx="40" cy="19" r="5" fill="#fff"/></svg>';
+  return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M32 6 A19 19 0 1 0 42 34 A15 15 0 0 1 32 6Z" fill="#ffe9a8"/>'
+    + '<path d="M36 8 l1.6 4 4 .6 -3 2.8 .8 4 -3.4-2 -3.4 2 .8-4 -3-2.8 4-.6Z" fill="#ffd93d"/></svg>';
+}
+function upsetFaceSVG(st){
+  var brow = ["M13 15 Q19 12 25 15","M13 15 Q19 13 25 15","M12 13 L26 18","M11 12 L27 19","M11 11 L27 20","M11 11 L27 20"][st];
+  var mouth = ["M15 31 Q21 36 27 31","M16 32 Q21 34 26 32","M15 34 Q21 30 27 34","M14 35 Q21 29 28 35"][st]
+    || '<ellipse cx="21" cy="31" rx="'+(st===5?6:4.6)+'" ry="'+(st===5?7:5.6)+'" fill="#8a3b00"/><ellipse cx="21" cy="34" rx="3" ry="2.2" fill="#ff8fb2"/>';
+  var fill = ["#ffe89a","#ffd93d","#ffd93d","#ffb35c","#ff9a59","#ff8a59"][st];
+  return '<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18" fill="'+fill+'" stroke="rgba(16,20,60,.35)" stroke-width="2"/>'
+    + '<path d="'+brow+'" stroke="#8a5a00" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    + (st===0
+        ? '<path d="M13 22 Q16 19 19 22 M24 22 Q27 19 30 22" stroke="#232a5e" stroke-width="2.8" fill="none" stroke-linecap="round"/>'
+        : '<circle cx="16" cy="22" r="2.8" fill="#232a5e"/><circle cx="27" cy="22" r="2.8" fill="#232a5e"/>')
+    + '<circle cx="11" cy="28" r="4" fill="#ff8fb2" opacity="'+(st>=3?".95":".55")+'"/><circle cx="32" cy="28" r="4" fill="#ff8fb2" opacity="'+(st>=3?".95":".55")+'"/>'
+    + (st>=4 ? mouth : '<path d="'+mouth+'" stroke="#8a3b00" stroke-width="3" fill="none" stroke-linecap="round"/>') + '</svg>';
+}
+function wakeFaceSVG(wake){
+  var tier = wake<25?0:wake<55?1:wake<82?2:3;
+  var eyes = [
+    '<path d="M12 21 Q15 24 18 21 M24 21 Q27 24 30 21" stroke="#3a4a8a" stroke-width="2.8" fill="none" stroke-linecap="round"/>',
+    '<path d="M12 22 Q15 24 18 22 M24 22 Q27 24 30 22" stroke="#3a4a8a" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="15" cy="20" r="1.8" fill="#232a5e"/><circle cx="27" cy="20" r="1.8" fill="#232a5e"/>',
+    '<circle cx="15" cy="21" r="3" fill="#232a5e"/><circle cx="27" cy="21" r="3" fill="#232a5e"/>',
+    '<circle cx="15" cy="21" r="3.6" fill="#232a5e"/><circle cx="27" cy="21" r="3.6" fill="#232a5e"/><circle cx="16" cy="20" r="1.2" fill="#fff"/><circle cx="28" cy="20" r="1.2" fill="#fff"/>'
+  ][tier];
+  var mouth = ["M17 29 Q21 32 25 29",null,"M16 32 Q21 28 26 32",null][tier]
+    || '<ellipse cx="21" cy="30" rx="'+(tier===3?4.4:3.2)+'" ry="'+(tier===3?5.2:3.6)+'" fill="#3a4a8a"/>';
+  return '<svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="18" fill="#dfe9ff" stroke="rgba(16,20,60,.35)" stroke-width="2"/>'
+    + (xmas ? '<path d="M7 33 Q11 42 21 42 Q32 42 35 33 Q28 37 21 36 Q13 37 7 33Z" fill="#fff"/>' : '')
+    + eyes
+    + '<circle cx="11" cy="27" r="3.6" fill="#ff8fb2" opacity=".6"/><circle cx="32" cy="27" r="3.6" fill="#ff8fb2" opacity=".6"/>'
+    + (tier===1||tier===3 ? mouth : '<path d="'+mouth+'" stroke="#3a4a8a" stroke-width="2.8" fill="none" stroke-linecap="round"/>') + '</svg>';
+}
 var lastStage = -1, lastWant = "", angryBubbleUntil = 0;
 function renderGame(){
   if(!G) return;
@@ -1392,10 +1510,12 @@ function renderGame(){
   $("upsetFill").style.width = G.upset + "%";
   $("wakeFill").style.width = G.wake + "%";
   $("upsetWord").textContent = STAGE_WORD[st];
-  $("upsetFace").textContent = STAGE_FACE[st];
-  $("wakeLabel").textContent = SLEEPERS[G.sleeper].icon + " Wake-up";
+  $("upsetIcon").innerHTML = duckIconSVG();
+  $("wakeIcon").innerHTML = sleeperIconSVG();
+  $("upsetFace").innerHTML = upsetFaceSVG(st);
+  $("wakeLabel").textContent = SLEEPERS[G.sleeper].label + " wake-up";
   $("wakeWord").textContent = G.wake<25 ? "fast asleep" : G.wake<55 ? "stirring…" : G.wake<82 ? "nearly awake!" : "WAKING UP!!";
-  $("wakeFace").textContent = G.wake<25 ? "😴" : G.wake<55 ? "🥱" : G.wake<82 ? "😣" : "😱";
+  $("wakeFace").innerHTML = wakeFaceSVG(G.wake);
   $("wakeMeter").classList.toggle("danger", G.upset>72 && G.wake>40);
   $("streakVal").textContent = Math.floor(G.calmStreak) + "s";
   $("comboVal").textContent = "×" + G.combo;
@@ -1654,7 +1774,7 @@ function loop(ts){
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId = null; }
 function startGame(){
   unlockAudio();
-  G = newGame(setup.difficulty, setup.sleeper);
+  G = newGame(setup.difficulty, sleeperNow());
   tool = "pet"; lastStage = -1; lastWant = ""; cuddleHeld = false;
   buildScene($("gameScene"), {bubbles:true, duckId:"gameDuck"});
   buildActionBar();
@@ -1684,7 +1804,7 @@ function gameOver(){
   var els = $("overScene").querySelector(".zzz");
   if(els) els.style.opacity = "0";
   var eye = $("overScene").querySelector(".sleeper-eye");
-  if(eye) eye.setAttribute("d", "M54 88 Q60 82 66 88"); /* eyes open-ish */
+  if(eye) eye.setAttribute("d", G.sleeper==="santa" ? "M42 88 Q48 82 54 88" : "M54 88 Q60 82 66 88"); /* eyes open-ish */
   $("overEmoji").textContent = SLEEPERS[G.sleeper].icon + "👀";
   $("overTitle").textContent = "Oops! Too loud!";
   $("overSub").textContent = SLEEPERS[G.sleeper].wake + " Gentle hands — try again!"
@@ -1758,7 +1878,7 @@ $("sndContentBtn").onclick = function(){ previewSound(function(){ sndContent(0);
 $("setupChip").onclick = function(){ sndClick(); startQuestions(); };
 $("boardBtn").onclick = function(){ sndClick(); showScreen("board"); loadBoard(); };
 $("gearBtn").onclick = function(){
-  sndClick(); $("gearName").value = playerName(); refreshMute(); showScreen("gear");
+  sndClick(); $("gearName").value = playerName(); refreshMute(); refreshXmas(); showScreen("gear");
 };
 $("boardRefresh").onclick = loadBoard;
 Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(b){
@@ -1766,6 +1886,15 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function(
 });
 $("muteBtn").onclick = function(){ setMuted(!muted); };
 $("gearMute").onclick = function(){ setMuted(!muted); };
+function refreshXmas(){
+  var gx = $("gearXmas");
+  gx.textContent = xmas ? "On" : "Off";
+  gx.setAttribute("aria-pressed", xmas ? "true" : "false");
+}
+$("gearXmas").onclick = function(){
+  xmas = !xmas; storeSet("shush_christmas", xmas ? "1" : "0");
+  sndClick(); refreshXmas(); refreshEntry();
+};
 $("gearSaveName").onclick = function(){
   var name = $("gearName").value.trim().slice(0,24);
   if(!name){ toast("Type a name first! ✏️"); return; }
