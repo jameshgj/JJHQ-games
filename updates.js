@@ -24,9 +24,9 @@ var UPDATES={
   "christmas":{id:"2026-12-24-harder-levels",kind:"updated",
     title:"🔄 Updated — levels now REALLY get harder!",
     text:"Every level: much smaller, faster lights and more naughty reds. Multi-tap golds from Level 2 (tap the number down!), and from Level 4 ✋ teal hold lights — hold one down while tapping the other golds!"},
-  "elf-bowling":{id:"2026-12-24-naughty-elves",kind:"new",
+  "elf-bowling":{id:"2026-12-24-ball-hits",kind:"new",
     title:"✨ New game — Santa Elf Bowling!",
-    text:"Naughty elves never line up straight — every rack is crooked, so curve every ball into the gold ring! Aim sweeps 3 times, bonus grabs both items."},
+    text:"The ball now smashes every elf it touches — no more passing through! Naughty elves never line up straight, so curve into the gold ring for the big chain reaction and the strike."},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
