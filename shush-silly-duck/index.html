@@ -239,6 +239,18 @@
     flex:1;text-align:center;background:rgba(255,255,255,.13);border-radius:999px;padding:7px 4px;
     font-weight:900;font-size:13.5px;border:2px solid rgba(255,255,255,.22);white-space:nowrap;
   }
+  .scene-wrap{position:relative;display:flex;flex:1;min-height:0;}
+  .scene-wrap .scene{flex:1;}
+  .spazz-bar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:12;width:min(94%,420px);
+    background:linear-gradient(180deg,#ff5d73,#e63946);color:#fff;border-radius:18px;padding:8px 14px 10px;
+    box-shadow:0 8px 22px rgba(0,0,0,.4);text-align:center;pointer-events:none;display:none;}
+  .spazz-bar.on{display:block;animation:spazzPulse .35s ease-in-out infinite alternate;}
+  @keyframes spazzPulse{from{transform:translateX(-50%) scale(1) rotate(-.6deg);}to{transform:translateX(-50%) scale(1.04) rotate(.6deg);}}
+  .spazz-title{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(16px,4.8vw,20px);line-height:1.1;white-space:nowrap;}
+  .spazz-track{height:12px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin-top:6px;}
+  .spazz-track i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffe066,#5fd68b);}
+  .act.mash-me{outline:4px solid #ff5d73;animation:mashPulse .3s ease-in-out infinite alternate;}
+  @keyframes mashPulse{from{transform:scale(1);}to{transform:scale(1.09);}}
   .hint-line{text-align:center;font-weight:900;font-size:clamp(14px,4.1vw,16px);color:#ffe9a8;min-height:24px;margin:8px 0 2px;text-shadow:0 2px 0 rgba(16,20,60,.5);white-space:nowrap;}
 
   /* ---------- action bar ---------- */
@@ -412,7 +424,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="pill">✨ Combo <span id="comboVal">×1</span></div>
     <div class="pill">🏆 Best <span id="bestVal">0</span></div>
   </div>
-  <div class="scene" id="gameScene"></div>
+  <div class="scene-wrap"><div class="scene" id="gameScene"></div>
+    <div class="spazz-bar" id="spazzBar" aria-live="polite"><div class="spazz-title" id="spazzTitle">💢 TANTRUM! Mash Pet!</div><div class="spazz-track"><i id="spazzFill"></i></div></div>
+  </div>
   <div class="hint-line" id="hintLine">Look up at his dream 💭 then choose below!</div>
   <div class="actions" id="actionBar"></div>
 </section>
@@ -505,6 +519,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="how-step"><span class="ic">💗</span><span>Bubble code: 💛 = <b>Pet</b> · ✨ = <b>Brush</b> · 😋 = <b>Snack</b> · 💗 = <b>Cuddle</b> (hold it!) · 🎶 = <b>Sing</b>.</span></div>
     <div class="how-step"><span class="ic">✋</span><span>Stroke to pet · 🪮 then stroke to brush · 🍞 snack · <b>hold</b> 🤗 cuddle · 🎵 sing.</span></div>
     <div class="how-step"><span class="ic">💛</span><span>Right wish = full points. Wrong wish = angry, <b>points off</b>. Pet/cuddle = small bonus.</span></div>
+    <div class="how-step"><span class="ic">💢</span><span><b>TANTRUM!</b> He spazzes out — <b>mash Pet / stroke him</b> loads of times (up to 50!) before the bar runs out. Use <b>both fingers</b>: one mashing, one still answering wishes — they don't stop!</span></div>
     <div class="how-step"><span class="ic">⏳</span><span>His <b>patience bar</b> shrinks every round — answer faster! Slow = impatient, combo gone.</span></div>
     <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes — <b>Santa wakes quickest of all!</b> Later he changes his mind mid-wish…</span></div>
   </div>
@@ -546,6 +561,7 @@ var ACTION_ORDER = ["pet","brush","snack","cuddle","sing"];
    up to the thought bubble, then back down to the equal buttons. */
 function genericHint(g){
   if(!g) return "Look up at his dream 💭 then choose below!";
+  if(g.spazz) return "💢 MASH Pet + stroke him — other finger: wishes!";
   if(g.wantLimit && g.wantT/g.wantLimit > 0.72) return "Patience running out! ⏳ Read the bubble! 💭";
   if(g.upset >= 93) return "OPERA duck! 🎭 What's in the bubble?! 💭";
   if(g.upset >= 65) return "Quick — read his thought bubble! 💭👀";
@@ -1074,7 +1090,8 @@ function newGame(diffKey, sleeperKey, rng){
     surgeT:14+ (rng?rng():Math.random())*8,
     quackT:0.9, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
     channel:null, over:false, events:[], matched:0, actions:0,
-    bonusT:0, wrong:0, bonuses:0
+    bonusT:0, wrong:0, bonuses:0,
+    spazz:null, spazzT:27+(rng?rng():Math.random())*6, spazzes:0, spazzWon:0
   };
 }
 function pickWant(g){
@@ -1114,8 +1131,45 @@ function clueFor(g){
   }
   return {icon:ACTIONS[g.want].icon, label:WANT_LABEL[g.want]};
 }
+/* TANTRUM MASH (James, Dec 24: harder — duck goes crazy, loads of
+   petting, spazzes/tantrums, other finger keeps stroking/answering
+   while problems continue). From round 2 he periodically spazzes:
+   mash Pet / stroke him `need` times (scaling to 50) before the
+   timer ends, while wishes, patience and Santa all keep ticking. */
+function startSpazz(g){
+  var base = {cosy:14, normal:20, wild:26}[g.difficulty] || 20;
+  var need = Math.min(50, base + 2*(g.round-2));
+  g.spazz = {need:need, got:0, tLeft: need/4.2 + 2.0, tTotal: need/4.2 + 2.0};
+  g.spazzes++;
+  g.upset = Math.min(100, g.upset + 8);
+  g.events.push({type:"spazzStart", need:need});
+}
+function mashPet(g){
+  if(!g.spazz) return null;
+  g.spazz.got++;
+  g.upset = Math.max(0, g.upset - 0.35);
+  g.actions++;
+  if(g.spazz.got >= g.spazz.need){
+    var points = Math.round(40 * DIFFS[g.difficulty].scoreMul);
+    g.score += points;
+    g.upset = Math.max(0, g.upset - 18);
+    g.combo = Math.min(5, g.combo + 1);
+    g.maxCombo = Math.max(g.maxCombo, g.combo);
+    g.spazz = null; g.spazzWon++;
+    g.spazzT = Math.max(13, 24 - 1.2*g.round) + g.rng()*6;
+    var ev = {type:"action", kind:"pet", matched:false, mash:true, spazzWon:true,
+              calm:18, angry:false, comfort:false, bonus:false,
+              points:points, penalty:0, advanced:false, comboComplete:false};
+    g.events.push(ev);
+    return ev;
+  }
+  return {type:"action", kind:"pet", matched:false, mash:true, spazzWon:false,
+          calm:0.35, angry:false, comfort:false, bonus:false,
+          points:0, penalty:0, advanced:false, comboComplete:false};
+}
 function applyAction(g, kind){
   if(g.over || !ACTIONS[kind]) return null;
+  if(kind==="pet" && g.spazz) return mashPet(g); /* mash bypasses cooldown */
   if(g.cds[kind] > 0) return null;
   var matched = (kind === g.want);
   /* James, Dec 24: wrong stuff makes him ANGRY — upset up, points off.
@@ -1199,6 +1253,22 @@ function stepGame(g, dt){
     g.upset = Math.min(100, g.upset + diff.surge + Math.min(6,g.round));
     g.events.push({type:"surge"});
   }
+  /* tantrum mash: trigger + countdown; everything else keeps going */
+  if(g.spazz){
+    g.spazz.tLeft -= dt;
+    g.upset = Math.min(100, g.upset + 2.0*dt); /* spazzing = louder */
+    if(g.spazz.tLeft <= 0){
+      g.spazz = null;
+      g.upset = Math.min(100, g.upset + 14);
+      g.combo = 1;
+      g.score = Math.max(0, g.score - 15);
+      g.spazzT = Math.max(13, 24 - 1.2*g.round) + g.rng()*6;
+      g.events.push({type:"spazzFail"});
+    }
+  } else if(g.round >= 2){
+    g.spazzT -= dt;
+    if(g.spazzT <= 0) startSpazz(g);
+  }
   g.wantT += dt;
   if(g.changeT && g.wantT >= g.changeT){
     g.changeT = 0; g.changedMinds++;
@@ -1252,7 +1322,7 @@ function stepGame(g, dt){
   g.quackT -= dt;
   if(g.quackT <= 0){
     var st = stageOf(g.upset);
-    g.quackT = [2.8,2.2,1.6,1.15,0.9,0.75][st] * (0.85 + g.rng()*0.3);
+    g.quackT = [2.8,2.2,1.6,1.15,0.9,0.75][st] * (0.85 + g.rng()*0.3) * (g.spazz ? 0.45 : 1);
     g.events.push({type:"quack", stage:st});
   }
   if(g.wake >= 100){
@@ -1557,6 +1627,10 @@ function buildActionBar(){
       ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
         btn.addEventListener(ev, function(){ endCuddle(); });
       });
+    } else if(k==="pet"){
+      /* pointerdown so mashing registers instantly and a second
+         finger can answer wishes at the same time */
+      btn.addEventListener("pointerdown", function(e){ e.preventDefault(); tapAction("pet"); });
     } else {
       btn.addEventListener("click", function(){ tapAction(k); });
     }
@@ -1649,7 +1723,7 @@ function renderGame(){
 
   var els = duckEls();
   if(els.shake){
-    var amt = reducedMotion ? 0 : Math.max(0, (G.upset-38)/62) * 5;
+    var amt = reducedMotion ? 0 : (G.spazz ? 7 : Math.max(0, (G.upset-38)/62) * 5);
     els.shake.style.setProperty("--shake-amt", amt.toFixed(1)+"px");
     els.shake.style.setProperty("--shake-dur", amt>0.4 ? (0.42 - amt*0.045).toFixed(2)+"s" : "0s");
     els.brow.setAttribute("opacity", G.upset>42 ? Math.min(1,(G.upset-42)/30).toFixed(2) : "0");
@@ -1682,6 +1756,17 @@ function renderGame(){
     if(tool !== "brush" && !cuddleHeld) $("hintLine").textContent = genericHint(G);
     /* buttons stay equal — no .want highlight, ever */
   }
+  var sp = $("spazzBar");
+  if(sp){
+    sp.classList.toggle("on", !!G.spazz);
+    if(G.spazz){
+      $("spazzTitle").textContent = "💢 TANTRUM! Mash Pet! " + G.spazz.got + "/" + G.spazz.need + " · " + Math.max(0,G.spazz.tLeft).toFixed(0) + "s";
+      $("spazzFill").style.width = Math.min(100, G.spazz.got/G.spazz.need*100) + "%";
+    }
+  }
+  if(G.spazz && tool!=="brush" && !cuddleHeld) $("hintLine").textContent = genericHint(G);
+  var petBtn = $("act-pet");
+  if(petBtn) petBtn.classList.toggle("mash-me", !!G.spazz);
   ACTION_ORDER.forEach(function(k){
     var btn = $("act-"+k), cd = G.cds[k], full = ACTIONS[k].cd;
     btn.querySelector(".cd").style.height = (full && cd>0) ? (cd/full*100)+"%" : "0%";
@@ -1747,6 +1832,13 @@ function doAction(kind){
     if(G.cds[kind]>0.6) popup("Wait a moment… ⏳", "#dfe5ff");
     return null;
   }
+  if(ev.mash){
+    if(ev.spazzWon){ sndAction("pet", {matched:true}); duckReact("pet", {matched:true});
+      popup("Tantrum calmed! 💛 +" + ev.points + " ⭐", "#ffe066"); }
+    else { peep(0, 0.12); if(G.spazz && G.spazz.got % 5 === 0) floaty("💛", 26+Math.random()*20, 36); }
+    renderGame();
+    return ev;
+  }
   sndAction(kind, ev);
   duckReact(kind, ev);
   if(ev.comboComplete) popup("Both wishes! 🎉✨ ×"+G.combo, "#ffe066");
@@ -1802,10 +1894,13 @@ function endCuddle(){
   if(G) $("hintLine").textContent = genericHint(G);
 }
 
-/* stroking the duck: pet (hand) or groom (brush tool) */
+/* stroking the duck: pet (hand) or groom (brush tool).
+   Multi-touch (James, Dec 24): each finger tracked separately, so
+   one finger can mash/stroke through a tantrum while the other
+   keeps stroking or answering wishes at the same time. */
 function wireStroking(){
   var scene = $("gameScene");
-  var down = false, lastX = 0, lastY = 0, dist = 0, downAt = 0, moved = 0, longTimer = null;
+  var pointers = {}; /* pointerId -> {lastX,lastY,dist,moved,downAt,longTimer} */
   function pos(e){
     var r = scene.getBoundingClientRect();
     return {x:e.clientX-r.left, y:e.clientY-r.top, w:r.width, h:r.height};
@@ -1816,11 +1911,18 @@ function wireStroking(){
     unlockAudio();
     var p = pos(e);
     if(!onDuck(p)) return;
-    down = true; lastX = p.x; lastY = p.y; dist = 0; moved = 0; downAt = Date.now();
+    var st = {lastX:p.x, lastY:p.y, dist:0, moved:0, downAt:Date.now(), longTimer:null};
+    pointers[e.pointerId] = st;
     try{ scene.setPointerCapture(e.pointerId); }catch(err){}
-    clearTimeout(longTimer);
-    longTimer = setTimeout(function(){
-      if(down && moved < 14) startCuddle(); /* press-and-hold the duck = cuddle */
+    /* during a tantrum a tap on the duck is a mash pet, instantly */
+    if(G.spazz && tool!=="brush"){
+      var ev0 = doAction("pet");
+      if(ev0) floaty("💛", p.x/p.w*100, p.y/p.h*100);
+      st.mashed = true;
+      return;
+    }
+    st.longTimer = setTimeout(function(){
+      if(pointers[e.pointerId]===st && st.moved < 14) startCuddle(); /* press-and-hold = cuddle */
     }, 480);
   });
   scene.addEventListener("pointermove", function(e){
@@ -1830,25 +1932,28 @@ function wireStroking(){
       badge.style.display = (tool==="brush") ? "block" : "none";
       badge.style.left = (p.x-14)+"px"; badge.style.top = (p.y-30)+"px";
     }
-    if(!down || !G || G.over) return;
-    var dx = p.x-lastX, dy = p.y-lastY;
+    var st = pointers[e.pointerId];
+    if(!st || !G || G.over) return;
+    var dx = p.x-st.lastX, dy = p.y-st.lastY;
     var step = Math.sqrt(dx*dx+dy*dy);
-    lastX = p.x; lastY = p.y; moved += step;
-    if(moved > 14){ clearTimeout(longTimer); if(cuddleHeld) endCuddle(); }
-    dist += step;
-    if(dist >= 130){
-      dist = 0;
+    st.lastX = p.x; st.lastY = p.y; st.moved += step;
+    if(st.moved > 14){ clearTimeout(st.longTimer); if(cuddleHeld) endCuddle(); }
+    st.dist += step;
+    if(st.dist >= 110){
+      st.dist = 0;
       var ev = doAction(tool==="brush" ? "brush" : "pet");
       if(ev) floaty(tool==="brush" ? "✨" : "💛", p.x/p.w*100, p.y/p.h*100);
     }
   });
   function up(e){
-    clearTimeout(longTimer);
-    if(down && moved < 14 && Date.now()-downAt < 420 && G && !G.over){
+    var st = pointers[e.pointerId];
+    if(!st) return;
+    clearTimeout(st.longTimer);
+    delete pointers[e.pointerId];
+    if(!st.mashed && st.moved < 14 && Date.now()-st.downAt < 420 && G && !G.over){
       doAction(tool==="brush" ? "brush" : "pet"); /* a gentle tap still counts */
     }
-    down = false;
-    if(cuddleHeld) endCuddle();
+    if(cuddleHeld && !Object.keys(pointers).length) endCuddle();
   }
   scene.addEventListener("pointerup", up);
   scene.addEventListener("pointercancel", up);
@@ -1896,6 +2001,15 @@ function handleEvents(){
       lastWant = ""; /* force bubble re-render */
     }
     else if(ev.type==="comboLost"){ popup("Too loud! Combo lost 💨", "#ffb3a0"); }
+    else if(ev.type==="spazzStart"){
+      banner("💢 TANTRUM! Mash Pet " + ev.need + "× — wishes don't stop!");
+      sndAngry(); sndQuack(5);
+      if(navigator.vibrate) navigator.vibrate([60,40,60]);
+    }
+    else if(ev.type==="spazzFail"){
+      popup("Tantrum won! 💢 −15 ⭐", "#ffb3a0");
+      sndAngry();
+    }
     else if(ev.type==="woke"){ gameOver(); }
   });
   G.events.length = 0;

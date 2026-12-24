@@ -21,9 +21,9 @@ var UPDATES={
   "elf-bowling":{id:"2026-12-24-bend-bonus",kind:"updated",
     title:"🔄 Updated — bend it like Santa!",
     text:"Fair lane, no random sideways balls: aim over the elves, tap to bend mid-roll, 5 bonus rounds, near-miss points."},
-  "shush-silly-duck":{id:"2026-12-24-clear-wishes",kind:"updated",
-    title:"🔄 Updated — wishes in plain words!",
-    text:"No more mystery emojis: the bubble says pet / brush / snack / cuddle / sing. But Santa wakes quicker now…"}
+  "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",
+    title:"🔄 Updated — TANTRUM mash!",
+    text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"}
   /* Christmas levels + Minecraft levels workers: add your entry here
      (new id + promo text) and swap the tile's flavour badge for
      .badge-updated + data-update="<slug>" on the tile when you land. */
