@@ -30,9 +30,15 @@ h1{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,8.5vw,44px);margin:0;li
 .eyes{transform-origin:center;animation:blink 3.4s infinite}
 #controls{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(40,8,18,.72);border:2px solid rgba(255,255,255,.35);border-radius:20px;padding:10px 12px;backdrop-filter:blur(3px)}
 #ctlLabel{text-align:center;font-size:26px;line-height:1.1;margin-bottom:4px}
-#track{position:relative;height:30px;border-radius:999px;background:linear-gradient(90deg,#e2574c,#ffb703 38%,#2e9e5b 47%,#2e9e5b 53%,#ffb703 62%,#e2574c);border:3px solid #fff;overflow:hidden}
+#track{position:relative;height:34px;border-radius:999px;background:linear-gradient(90deg,#b91c1c 0 6%,#f3d9ae 6% 94%,#b91c1c 94%);border:3px solid #fff;overflow:hidden}
+#trackTarget{position:absolute;top:50%;transform:translate(-50%,-52%);font-size:20px;z-index:2;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+#bendBar{display:none;position:absolute;left:10px;right:10px;bottom:10px;gap:10px;z-index:6}
+#bendBar.on{display:flex}
+#bendBar button{flex:1;border:3px solid #fff;border-radius:20px;padding:16px 8px;font-size:24px;font-weight:900;font-family:"Baloo 2";color:#fff;background:linear-gradient(180deg,#2e9e5b,#17663a);box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#bendBar button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#bendBar button:disabled{opacity:.4}
 #track.power{background:linear-gradient(90deg,#7cc7ff,#2e9e5b 62%,#ffd93d 74%,#ffd93d 86%,#e2574c)}
-#sweet{position:absolute;top:0;bottom:0;left:47%;width:6%;background:rgba(255,255,255,.45);border-left:3px dashed #fff;border-right:3px dashed #fff}
+#sweet{position:absolute;top:0;bottom:0;left:44%;width:12%;background:rgba(46,158,91,.75);border-left:3px dashed #fff;border-right:3px dashed #fff}
 #track.power #sweet{left:74%;width:12%}
 #marker{position:absolute;top:-2px;width:14px;height:34px;margin-left:-7px;border-radius:8px;background:#fff;border:3px solid #4a1020;box-shadow:0 3px 8px rgba(0,0,0,.45)}
 #passRow{display:flex;align-items:center;gap:8px;margin-top:7px;font-weight:900;font-size:13px;white-space:nowrap}
@@ -157,17 +163,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-q"><div class="toprow"><h1>Elf Bowling</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="dots" id="dots"></div><div id="qBody"></div></section>
 
 <section class="screen" id="s-game"><div class="hud"><span id="frameLbl">🎳 1</span><span class="sp"></span><span id="scoreLbl">⭐ 0</span><button class="chip" id="muteBtn">🔊</button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="bonusBanner" aria-hidden="true"><div class="bb-in"><div class="bb-big">🎁 BONUS ROUND! 🎁</div><div class="bb-sub" id="bonusSub">3 throws at tiny targets!</div></div></div><div id="powerRail" aria-hidden="true"><span id="powerLbl">POWER</span><span class="pwArrow" id="pwUp">▲</span><div id="powerTrack"><div id="powerFill"></div><div id="powerGold">⭐</div><div id="powerMarker"></div></div><span class="pwArrow" id="pwDown">▼</span><span id="powerWord">🐢 gentle</span></div><div id="controls"><div id="ctlMain"><div id="ctlLabel">◀ 🎯 AIM ▶</div><div id="trackWrap"><span class="aimArrow" id="arrowL" aria-hidden="true">◀</span><div id="track"><div id="sweet"></div><div id="marker"></div></div><span class="aimArrow" id="arrowR" aria-hidden="true">▶</span></div><div id="passRow"><span id="passPips">●●●</span><div id="passBar"><div id="passFill"></div></div><span id="passTxt">⏳</span></div><button id="goBtn">GO! 🎯</button></div></div></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="bonusBanner" aria-hidden="true"><div class="bb-in"><div class="bb-big">🎁 BONUS ROUND! 🎁</div><div class="bb-sub" id="bonusSub">3 throws at tiny targets!</div></div></div><div id="bendBar"><button id="bendL">◀ BEND LEFT</button><button id="bendR">BEND RIGHT ▶</button></div><div id="controls"><div id="ctlMain"><div id="ctlLabel">◀ 🎯 AIM AT THE ELVES ▶</div><div id="trackWrap"><span class="aimArrow" id="arrowL" aria-hidden="true">◀</span><div id="track"><div id="sweet"></div><div id="trackTarget">🧝</div><div id="marker"></div></div><span class="aimArrow" id="arrowR" aria-hidden="true">▶</span></div><div id="passRow"><span id="passPips">●●●</span><div id="passBar"><div id="passFill"></div></div><span id="passTxt">⏳</span></div><button id="goBtn">BOWL! 🎁</button></div></div></div>
 <div class="scorecard" id="card"></div></section>
 
 <section class="screen" id="s-over"><div class="toprow"><h1>Finished! 🎄</h1><a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
 <div class="card" style="text-align:center"><div style="font-size:64px" id="overEmoji">🎅</div><div id="overText" style="font-size:22px"></div>
 <div class="endboard" aria-label="Leaderboard"><div class="endboard-h" id="overBoardTitle">🏆 Top bowlers</div><div id="overBoardList"><div class="endboard-note">Loading board… 🧝</div></div></div>
-<div id="guard" style="background:#ffd93d;color:#5b3a00;border-radius:14px;padding:10px;margin:14px 0">Hold on — buttons unlocking…</div>
-<button class="play" id="againBtn">▶ Bowl again</button><div class="chiprow"><button class="chip" id="overBoard">🏆 Board</button><button class="chip" id="overMenu">🎳 Menu</button></div></div></section>
+<div id="guard" style="background:#ffd93d;color:#5b3a00;border-radius:14px;padding:10px;margin:14px 0">⏳ One moment — stopping accidental taps…</div>
+<button class="play" id="againBtn">▶ Play again — new game</button><div class="chiprow"><button class="chip" id="overBoard">🏆 Board</button><button class="chip" id="overMenu">🎳 Back to menu</button></div></div></section>
 
 <section class="screen" id="s-board"><div class="toprow"><h1>🏆 Top bowlers</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="card"><ol id="boardList"><li>Loading…</li></ol></div><button class="play" data-back>← Back</button></section>
-<section class="screen" id="s-how"><div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="card">🎯 The slider slides left and right — tap <b>GO!</b> when it is in the <b>middle</b> to bowl straight. You get <b>three passes</b> — watch the ●●● pips! Too slow and Santa bowls a weak wobbly one for you.<br>💪 Then the <b>power bar loads up and down</b> middle-right, clear of your thumb — tap BOWL when the fill reaches the narrow <b>gold ⭐ zone</b> for perfect power — three passes again! <b>Power = how fast the present rolls and how hard it smashes the elves</b>: low 🐢 is a gentle slow roll that barely knocks anyone, gold ⭐ is the big smash, and right at the top 💨 is too wild and wobbly. Watch the present grow speed-lines as power rises! A strike needs near-perfect middle <i>and</i> gold power.<br>🧝 Knock down all 10 elf pins: STRIKE! Fallen elves are cleared away, so your second throw aims only at the ones still standing.<br>🎁 After your last frame, watch for the big <b>🎁 BONUS ROUND!</b> banner: Bonus Round 1 is 3 throws at tiny targets — hit 2 to unlock Round 2 (targets move!), then the golden Round 3. Direct hit = full points, close near-miss still scores some points (watch the dashed ring).<br>🔥 The slider gets faster every frame — and faster still when you strike!<br>🎄 The background changes every frame — workshop, village, stable, tree, fireplace!<br>🧭 <b>Fair lane promise:</b> the dotted line shows exactly where your aim will roll — no sneaky wind, no random wobble. While it rolls, <b>tap the left or right side of the lane to curve it</b> (2 curve taps per throw) into the golden pocket! ❄️ See an <b>ice patch</b>? <b>Tap it before you bowl</b> to smash it — or it skids your present toward the nearest gutter (arrow shows which way).<br>🔊 Turn silent switch off for elf squeaks & jingles.</div><button class="play" data-back>← Back</button></section>
+<section class="screen" id="s-how"><div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="card">🎯 The slider is a <b>mini lane</b>: it slides left and right across where the elves are standing. Tap <b>BOWL!</b> when the marker is in the <b>green zone over the elves</b> (it moves to the elves still standing, or to the bonus target). You get <b>three passes</b> — watch the ●●● pips! No strength/power to worry about: Santa always bowls a good strong present. The skill is <b>aiming and bending</b>: while it rolls, tap <b>◀ BEND LEFT / BEND RIGHT ▶</b> (3 bends per throw) to curve it into the elves.<br>🧝 Knock down all 10 elf pins: STRIKE! Fallen elves are cleared away, so your second throw aims only at the ones still standing.<br>🎁 After your last frame, watch for the big <b>🎁 BONUS ROUND!</b> banner: There are <b>5 bonus rounds</b>, 3 throws each: Rounds 1–3 always happen (targets start moving in Round 2), and hitting 2 unlocks the golden Rounds 4 and 5. Direct hit = full points, close near-miss still scores some points (watch the dashed ring).<br>🔥 The slider gets faster every frame — and faster still when you strike!<br>🎄 The background changes every frame — workshop, village, stable, tree, fireplace!<br>🧭 <b>Fair lane promise:</b> the dotted line shows exactly where your aim will roll — no sneaky wind, no random wobble. While it rolls, use the big <b>BEND</b> buttons (or tap either side of the lane) to curve it into the elves. ❄️ See an <b>ice patch</b>? <b>Tap it before you bowl</b> to smash it — or it skids your present toward the nearest gutter (arrow shows which way).<br>🔊 Turn silent switch off for elf squeaks & jingles.</div><button class="play" data-back>← Back</button></section>
 <section class="screen" id="s-gear"><div class="toprow"><h1>⚙️ Gear</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="card"><button class="ans" id="gearMute"></button><button class="ans" id="gearSetup">🎳 Redo setup</button><button class="ans" id="gearTest">🔊 Test sounds — elf, pins, Santa</button></div><button class="play" data-back>← Back</button></section>
 <div id="toast" hidden><span id="toastText" style="flex:1"></span><button id="toastAction" hidden></button><button id="toastX">✕</button></div>
 
@@ -236,15 +242,15 @@ let G=null,guardUntil=0;
 const PINPOS=[];for(let row=0;row<4;row++)for(let i=0;i<=row;i++)PINPOS.push({x:(i-row/2)*.24,y:.79+row*.042});
 const THEMES=[{name:"🎁 Santa's Workshop",sky:["#3b1d5e","#7a1f2b"]},{name:"❄️ Snowy Village",sky:["#123a6d","#4a90c4"]},{name:"🦌 Reindeer Stable",sky:["#4a2c14","#8a5a2b"]},{name:"🎄 Giant Christmas Tree",sky:["#0d3b2e","#14532d"]},{name:"🔥 Cosy Fireplace",sky:["#4a1020","#b3541e"]}];
 const TARGETS=[{kind:"bell",label:"🔔 Golden Bell",pts:25},{kind:"star",label:"⭐ North Star",pts:30},{kind:"gate",label:"🍬 Candy Cane Gate",pts:25},{kind:"present",label:"🎁 Bonus Present",pts:20}];
-function newTarget(kind){const t=TARGETS.find(x=>x.kind===kind)||TARGETS[0],st=G.bonusStage||1;return{...t,pts:t.pts+10+(st-1)*10,x:(Math.random()*1.3-.65),baseX:0,y:.56+Math.random()*.16,hit:false,near:99,move:st>=2?.16+(st-2)*.1:0,phase:Math.random()*6.28}}
+function newTarget(kind){const t=TARGETS.find(x=>x.kind===kind)||TARGETS[0],st=G.bonusStage||1;return{...t,pts:t.pts+10+(st-1)*10,x:(Math.random()*1.3-.65),baseX:0,y:.56+Math.random()*.16,hit:false,near:99,move:st>=2?.14+(st-2)*.07:0,phase:Math.random()*6.28}}
 function themeName(){return THEMES[G.frame%THEMES.length].name}
-function newGame(){G={rolls:[],frame:0,rollInFrame:0,pins:PINPOS.map(p=>({...p,up:true,fall:0,dx:0,rot:0})),ball:{x:-0.55,y:.32,vx:0,vy:0,spin:0,rolling:false,rot:0},snow:Math.random()<.6?{x:(Math.random()*1.2-.6),y:.45+Math.random()*.2}:null,aim:0,phase:"aim",slider:-1,sliderDir:1,power:0,lockedAim:0,sliderDist:0,t:0,bonus:0,wins:0,bonusRound:false,bonusPhase:false,bonusThrows:0,bonusQueue:[],bonusStage:1,bonusHits:0,bonusTotal:3,bonusDone:0,theme:0,target:null,wind:0,particles:[],event:"",msg:"🎅 Ho ho ho! Three passes only — stop it in the middle!"};syncControls();drawCard();updateHud()}
+function newGame(){G={rolls:[],frame:0,rollInFrame:0,pins:PINPOS.map(p=>({...p,up:true,fall:0,dx:0,rot:0})),ball:{x:-0.55,y:.32,vx:0,vy:0,spin:0,rolling:false,rot:0},snow:Math.random()<.6?{x:(Math.random()*1.2-.6),y:.45+Math.random()*.2}:null,aim:0,phase:"aim",slider:-1,sliderDir:1,power:0,lockedAim:0,sliderDist:0,t:0,bonus:0,wins:0,bonusRound:false,bonusPhase:false,bonusThrows:0,bonusQueue:[],bonusStage:1,bonusHits:0,bonusTotal:3,bonusDone:0,theme:0,target:null,wind:0,particles:[],event:"",msg:"🎅 Ho ho ho! Stop the marker in the green over the elves!"};syncControls();drawCard();updateHud()}
 function standing(){return G.pins.filter(p=>p.up).length}
 function clearFallen(){G.pins=G.pins.filter(p=>p.up);G.pins.forEach(p=>{p.rot=0;p.dx=0;p.fall=0})}
 function resetPins(){G.pins=PINPOS.map(p=>({...p,up:true,fall:0,dx:0,rot:0}));G.snow=Math.random()<.6?{x:(Math.random()*1.2-.6),y:.45+Math.random()*.2}:null}
 function drawCard(){const s=scoreRolls(G.rolls,setup.frames);$("card").innerHTML=Array.from({length:setup.frames},(_,i)=>`<div class="${!G.bonusPhase&&i===G.frame?"cur":""}">${i+1}<br>${s.per[i]==null?"·":s.per[i]}</div>`).join("");$("scoreLbl").textContent="⭐ "+(s.total+(G.bonus||0))}
 let santaTimer=0;function santaPop(){const m=G.msg||"";const icons=(m.match(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu)||[]).slice(0,3).join("");const pts=(m.match(/\+\d+/)||[""])[0];const el=$("santa");el.textContent=(icons||"🎅")+(pts?" "+pts+"⭐":"");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");clearTimeout(santaTimer);santaTimer=setTimeout(()=>el.classList.remove("pop"),1600)}
-function updateHud(){$("frameLbl").textContent=G.bonusPhase?("🎁 BONUS "+(G.bonusStage||1)+"/3 · "+Math.max(0,G.bonusThrows)+" throws left"):("🎳 "+Math.min(G.frame+1,setup.frames)+"/"+setup.frames+" · 🧝"+standing());santaPop();drawCard()}
+function updateHud(){$("frameLbl").textContent=G.bonusPhase?("🎁 BONUS "+(G.bonusStage||1)+"/5 · "+Math.max(0,G.bonusThrows)+" throws left"):("🎳 "+Math.min(G.frame+1,setup.frames)+"/"+setup.frames+" · 🧝"+standing());santaPop();drawCard()}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));window.scrollTo(0,0)}
 function refreshEntry(){$("setupChip").textContent=`🎳 ${setup.frames} frames · ${setup.speed==="cosy"?"🐢 Cosy slider":"🐇 Wacky slider"} · ${playerName()||"no name yet"} — tap to change`;$("bestLine").textContent=best?"🏆 Your best: "+best:"";$("muteBtn").textContent=muted?"🔇":"🔊";$("gearMute").textContent=muted?"🔇 Sound: Off":"🔊 Sound: On"}
 /* questions */
@@ -323,20 +329,20 @@ function draw(){if(!G)return;ctx.setTransform(devicePixelRatio,0,0,devicePixelRa
   ctx.strokeStyle="rgba(46,127,184,.65)";ctx.lineWidth=2;ctx.beginPath();
   ctx.moveTo(-30,-8);ctx.lineTo(-8,2);ctx.lineTo(-18,12);ctx.moveTo(4,-12);ctx.lineTo(12,0);ctx.lineTo(30,8);ctx.moveTo(12,0);ctx.lineTo(2,13);ctx.stroke();
   drawFlake(-22,-2,7,"#2e7fb8");drawFlake(24,2,6,"#2e7fb8");ctx.restore();
-  if(G.phase==="aim"||G.phase==="power"){ctx.save();ctx.font="900 13px Nunito,sans-serif";const lbl="👆 tap ice to smash it!";const lw=ctx.measureText(lbl).width+18;
+  if(G.phase==="aim"){ctx.save();ctx.font="900 13px Nunito,sans-serif";const lbl="👆 tap ice to smash it!";const lw=ctx.measureText(lbl).width+18;
    const lx=Math.max(lw/2+4,Math.min(W-lw/2-4,ix));
    ctx.fillStyle="rgba(18,58,109,.92)";ctx.beginPath();ctx.roundRect(lx-lw/2,iy-52,lw,24,12);ctx.fill();
    ctx.strokeStyle="#bfe9ff";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.fillText(lbl,lx,iy-36);ctx.textAlign="left";ctx.restore()}}
- drawTarget();if(G.bonusRound){ctx.save();ctx.fillStyle="rgba(74,16,32,.82)";ctx.beginPath();ctx.roundRect(W/2-Math.min(165,(W-16)/2),118,Math.min(330,W-16),34,17);ctx.fill();ctx.strokeStyle="#ffd93d";ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle="#ffd93d";ctx.font="900 16px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText("🎁 BONUS "+(G.bonusStage||1)+"/3 · "+Math.max(0,G.bonusThrows)+" throws left 🎁",W/2,140);ctx.textAlign="left";ctx.restore()}/* fair-lane trajectory preview + golden pocket */
- if(!G.bonusPhase){ctx.save();const px=laneX(0,.82),py=laneY(.82);ctx.strokeStyle="rgba(255,217,61,.9)";ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(px,py,26,12,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ffd93d";ctx.font="900 11px Nunito";ctx.textAlign="center";ctx.fillText("⭐ pocket",px,py-16);ctx.restore()}
- if(G.phase==="aim"||G.phase==="power"){const a=G.phase==="aim"?G.slider:G.lockedAim;ctx.save();for(let i=1;i<=9;i++){const yy=.32+i*.055,xx=aimToVx(a)*(yy-.32);ctx.fillStyle=i%2?"rgba(255,255,255,.95)":"rgba(255,217,61,.95)";ctx.beginPath();ctx.arc(laneX(xx,yy),laneY(yy),4.5-i*.25,0,7);ctx.fill()}ctx.restore()}
+ drawTarget();if(G.bonusRound){ctx.save();ctx.fillStyle="rgba(74,16,32,.82)";ctx.beginPath();ctx.roundRect(W/2-Math.min(165,(W-16)/2),118,Math.min(330,W-16),34,17);ctx.fill();ctx.strokeStyle="#ffd93d";ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle="#ffd93d";ctx.font="900 16px Nunito,sans-serif";ctx.textAlign="center";ctx.fillText("🎁 BONUS "+(G.bonusStage||1)+"/5 · "+Math.max(0,G.bonusThrows)+" throws left 🎁",W/2,140);ctx.textAlign="left";ctx.restore()}/* fair-lane trajectory preview + golden pocket */
+ if(!G.bonusPhase){ctx.save();const px=laneX(aimCentre(),.82),py=laneY(.82);ctx.strokeStyle="rgba(255,217,61,.9)";ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(px,py,26,12,0,0,7);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#ffd93d";ctx.font="900 11px Nunito";ctx.textAlign="center";ctx.fillText("🎯 elves here",px,py-16);ctx.restore()}
+ if(G.phase==="aim"){const a=G.slider;ctx.save();for(let i=1;i<=9;i++){const yy=.32+i*.055,xx=aimToVx(a)*(yy-.32);ctx.fillStyle=i%2?"rgba(255,255,255,.95)":"rgba(255,217,61,.95)";ctx.beginPath();ctx.arc(laneX(xx,yy),laneY(yy),4.5-i*.25,0,7);ctx.fill()}ctx.restore()}
  if(!G.bonusPhase)[...G.pins].sort((a,b)=>b.y-a.y).forEach((p,i)=>{const s=(1-p.y*.4)*1.45;p.i=i;drawElf(laneX(p.x+p.dx,p.y),laneY(p.y),s,p)});
  /* present ball — glossy */
  const b=G.ball,bx=laneX(b.x,b.y),by=laneY(b.y);
- const previewPow=G.phase==="power"?G.power:(b.rolling?(b.power||0):0);
- const shake=G.phase==="power"&&G.power>.86?Math.sin(G.t*55)*2.2:0;
+ const previewPow=b.rolling?.8:0;
+ const shake=0;
  const r=30*(1-b.y*.55)*(1+previewPow*.22);
- if(previewPow>.08){ctx.save();ctx.strokeStyle=G.phase==="power"&&G.power>=.74&&G.power<=.86?"rgba(255,217,61,.95)":"rgba(255,255,255,.75)";
+ if(previewPow>.08){ctx.save();ctx.strokeStyle="rgba(255,217,61,.95)";
   ctx.lineCap="round";const lines=2+Math.round(previewPow*5),len=14+previewPow*54;
   for(let i=0;i<lines;i++){const off=(i-(lines-1)/2)*11;ctx.lineWidth=2+previewPow*3;
    ctx.beginPath();ctx.moveTo(bx+off,by+r*.75);ctx.lineTo(bx+off*.7,by+r*.75+len*(0.7+((i*37)%10)/22));ctx.stroke()}ctx.restore()}
@@ -355,38 +361,34 @@ function draw(){if(!G)return;ctx.setTransform(devicePixelRatio,0,0,devicePixelRa
  if(!b.rolling){ctx.setLineDash([6,8]);ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx,by-r-6);ctx.lineTo(laneX(b.x,1),laneY(1));ctx.stroke();ctx.setLineDash([])}}
 let raf=null,last=0;
 function sliderSpeed(){const base=setup.speed==="wacky"?1.55:0.82;const lvl=G?G.frame+(G.wins||0)*1.5+(G.bonusPhase?0.6:0):0;return base*(1+lvl*0.11)}
-function aimToVx(a){return a*1.05} /* lateral per unit of lane travelled: power cannot change drift */ function powerToVy(p){return 0.32+p*0.48}
+function aimCentre(){if(G.bonusPhase&&G.target)return Math.max(-.85,Math.min(.85,G.target.baseX||G.target.x));const up=G.pins.filter(p=>p.up);if(!up.length||up.length>=9)return 0;return up.reduce((t,p)=>t+p.x,0)/up.length}
+function aimToVx(a){const ty=G.bonusPhase&&G.target?G.target.y:.82;return a/Math.max(.18,ty-.32)} /* slider position = where the present crosses the elves/target, so the green zone sits over them */
+function powerToVy(p){return 0.32+p*0.48}
 function powerWord(p){return p<.35?"🐢 gentle":p<.62?"🎁 steady":p<.74?"💪 strong!":p<=.86?"⭐ PERFECT!":p<=.92?"🔥 huge!":"💨 TOO WILD!"}
 window.__elfSlider={aimToVx,powerToVy,powerWord,sliderSpeed,get G(){return G}};
-function syncControls(){if(!G)return;const c=$("controls");c.style.display=(G.phase==="aim"||G.phase==="power")?"flex":"none";
- const left=Math.max(0,3-(G.sliderDist||0)),pow=G.phase==="power";
- c.classList.toggle("powerMode",pow);$("powerRail").classList.toggle("on",pow);
+function syncControls(){if(!G)return;const c=$("controls");c.style.display=(G.phase==="aim")?"flex":"none";
+ const left=Math.max(0,3-(G.sliderDist||0)),pow=false;
+ c.classList.remove("powerMode");
  $("track").className=left<=1?"hurry":"";$("track").id="track";
  const bonusTag=G.bonusPhase&&G.target?("🎁 B"+(G.bonusStage||1)+" "+((G.bonusDone||0)+1)+"/"+(G.bonusTotal||3)+" "+G.target.label.split(" ")[0]+"+"+G.target.pts+"⭐ · "):"";
  $("ctlLabel").style.fontSize=bonusTag?"16px":pow?"18px":"21px";
- $("ctlLabel").textContent=bonusTag+(pow?"▲ 💪 POWER = speed + smash ▼":"◀ 🎯 AIM ▶")+(!G.bonusPhase&&G.frame>0?" 🔥":"");
- $("goBtn").textContent=pow?"BOWL! 🎁":"GO! 🎯";
+ $("ctlLabel").textContent=bonusTag+(G.bonusPhase?"◀ 🎯 AIM AT THE TARGET ▶":"◀ 🎯 AIM AT THE ELVES ▶")+(!G.bonusPhase&&G.frame>0?" 🔥":"");
+ $("goBtn").textContent="BOWL! 🎁";
  $("passPips").textContent="●".repeat(Math.ceil(left))+"○".repeat(3-Math.ceil(left));
  $("passFill").style.width=(left/3*100)+"%";
  $("passTxt").textContent=left>1?"⏳":left>0.3?"⚠️":"🚨";
  $("passRow").className=left<=1?"hurry":"";$("passRow").id="passRow";
- /* direction arrows light up the way the marker is travelling */
- $("arrowL").classList.toggle("on",!pow&&G.sliderDir<0);
- $("arrowR").classList.toggle("on",!pow&&G.sliderDir>0);
- $("pwUp").classList.toggle("on",pow&&G.sliderDir>0);
- $("pwDown").classList.toggle("on",pow&&G.sliderDir<0);
- if(pow){const pct=Math.max(0,Math.min(1,G.power))*100;
-  $("powerFill").style.height=pct+"%";$("powerMarker").style.bottom=pct+"%";
-  const rail=$("powerRail");rail.classList.toggle("inGold",G.power>=.74&&G.power<=.86);rail.classList.toggle("hurry",left<=1);
-  $("powerWord").textContent=powerWord(G.power)}
- else{$("marker").style.left=((G.slider+1)/2*100)+"%"}}
+ $("arrowL").classList.toggle("on",G.sliderDir<0);
+ $("arrowR").classList.toggle("on",G.sliderDir>0);
+ const ac=aimCentre(),half=G.bonusPhase?.07:.12;
+ $("sweet").style.left=((ac-half+1)/2*100)+"%";$("sweet").style.width=(half*100)+"%";
+ $("trackTarget").style.left=((ac+1)/2*100)+"%";$("trackTarget").textContent=G.bonusPhase&&G.target?G.target.label.split(" ")[0]:"🧝";
+ $("marker").style.left=((G.slider+1)/2*100)+"%"}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)/1000||.016);last=t;if(!G)return;const b=G.ball;G.t+=dt;
- if(G.phase==="aim"||G.phase==="power"){const sp=sliderSpeed()*(G.phase==="power"?1.15:1);
-  if(G.phase==="aim"){const step=G.sliderDir*sp*dt;G.slider+=step;G.sliderDist+=Math.abs(step)/2;
-   if(G.slider>=1){G.slider=1;if(G.sliderDir>0){G.sliderDir=-1;tick()}}if(G.slider<=-1&&G.sliderDist>0.1){G.slider=-1;if(G.sliderDir<0)G.sliderDir=1}
-   b.x=0}
-  else{const step=G.sliderDir*sp*0.62*dt;G.power+=step;G.sliderDist+=Math.abs(step);
-   if(G.power>=1){G.power=1;if(G.sliderDir>0){G.sliderDir=-1;tick()}}if(G.power<=0&&G.sliderDist>0.1){G.power=0;if(G.sliderDir<0)G.sliderDir=1}}
+ if(G.phase==="aim"){const sp=sliderSpeed();
+  const step=G.sliderDir*sp*dt;G.slider+=step;G.sliderDist+=Math.abs(step)/2;
+  if(G.slider>=1){G.slider=1;if(G.sliderDir>0){G.sliderDir=-1;tick()}}if(G.slider<=-1&&G.sliderDist>0.1){G.slider=-1;if(G.sliderDir<0)G.sliderDir=1}
+  b.x=0;
   if(G.sliderDist>=3){sliderFail()}else syncControls()}
  G.particles=G.particles.filter(pt=>(pt.life-=dt*1.4)>0);G.particles.forEach(pt=>{pt.y+=24*dt});
  if(b.rolling){const dy=b.vy*dt;b.y+=dy;b.x+=(b.vx+(b.curve||0))*dy;b.rot+=dt*4.2;
@@ -395,7 +397,7 @@ function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)
   if(!G.bonusPhase&&G.snow&&Math.abs(b.x-G.snow.x)<.22&&Math.abs(b.y-G.snow.y)<.05&&!b.snowHit){b.snowHit=true;b.vx+=(b.x<0?-1:1)*.18;b.vy*=.88;noise(.18,.18,1200,0,"lowpass");G.msg="🎅 Skid! Ice slid it "+(b.x<0?"left ◀":"right ▶")+" — tap ice first next time! ❄️";updateHud()}
   if(!G.bonusPhase&&Math.abs(b.x)>1.05&&!b.gutter){b.gutter=true;ooh();G.msg="🎅 Gutter! The elves giggle…";giggle();updateHud()}
   if(!G.bonusPhase)G.pins.forEach(p=>{if(p.up&&Math.abs(b.y-p.y)<.035&&Math.abs(b.x-p.x)<.115&&Math.abs(b.x)<=1.05){knock(p,b);b.vx-=(p.x-b.x)*.9;b.vy*=.96;G.chainEnergy*=.92}});
-  if(b.y>1.06){b.rolling=false;G.bonusPhase?finishBonusRoll():finishRoll()}}
+  if(b.y>1.06){b.rolling=false;showBend(false);G.bonusPhase?finishBonusRoll():finishRoll()}}
  G.pins.forEach((p,i)=>{if(p.up)p.rot=Math.sin(G.t*3+i*1.7)*0.045;else if(p.fall<1){p.fall=Math.min(1,p.fall+dt*2.1);const e=1-Math.pow(1-p.fall,3);p.rot=p.dir*e*1.35+Math.sin(p.fall*14)*(1-p.fall)*0.18;p.dx=p.dir*e*.16}});
  draw();ctx.save();const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.85);vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(20,0,20,.34)");ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);ctx.restore()}
 function knock(p,b){p.up=false;p.dir=b.x<p.x?1:-1;woodClack(0,.30);elfVoice(null,.9+Math.random()*.6);
@@ -416,14 +418,14 @@ function finishRoll(){const knocked=10-standing()- (G.beforeStanding!=null?10-G.
    G.msg+=" Now: "+themeName()+"!";
    levelLoadSound()}
   else if(standing()===0&&lastFrame){resetPins()}else{clearFallen()}
-  resetThrow();G.target=null;const ev=Math.random();G.wind=0;if(ev<.4)G.msg+=" 🧝 The elves do a little dance!";G.msg+=" Three passes!";syncControls();updateHud()},1700)}
+  resetThrow();G.target=null;const ev=Math.random();G.wind=0;if(ev<.4)G.msg+=" 🧝 The elves do a little dance!";G.msg+=" Aim at the elves!";syncControls();updateHud()},1700)}
 function tick(){noise(.03,.10,1400,0,"bandpass",2)}
 function resetThrow(){G.ball={x:-0.55,y:.32,vx:0,vy:0,spin:0,rolling:false,rot:0};G.phase="aim";G.slider=-1;G.sliderDir=1;G.power=0;G.lockedAim=0;G.sliderDist=0}
 function startBonus(){G.bonusPhase=true;G.bonusRound=true;G.bonusStage=1;G.bonusHits=0;G.bonusDone=0;G.bonusTotal=3;G.bonusThrows=3;G.wind=0;G.snow=null;
  const others=["bell","star","present"].sort(()=>Math.random()-.5);G.bonusQueue=["gate",others[0],others[1]];
  G.target=newTarget(G.bonusQueue.shift());resetThrow();G.phase="bonusIntro";
- G.msg="🎁 BONUS ROUND 1! Hit 2 of 3 to unlock Round 2. Direct = full points, close = some points! First: "+G.target.label+" +"+G.target.pts+"!";
- $("bonusSub").textContent="Round 1 of 3 · hit 2 to unlock more · close still scores!";
+ G.msg="🎁 BONUS ROUNDS! 5 rounds of 3 throws. Direct = full points, close = some points! First: "+G.target.label+" +"+G.target.pts+"!";
+ $("bonusSub").textContent="Round 1 of 5 · 3 throws each · close still scores!";
  const bb=$("bonusBanner");bb.classList.remove("on");void bb.offsetWidth;bb.classList.add("on");
  for(let i=0;i<36;i++)G.particles.push({x:Math.random()*W,y:60+Math.random()*180,s:Math.random(),life:1.4});
  bonusFanfare();syncControls();updateHud();
@@ -433,41 +435,40 @@ function finishBonusRoll(){const tg=G.target,hit=tg&&tg.hit;G.bonusThrows--;G.bo
   if(pts>0){G.bonus+=pts;G.msg="🎅 So close! Near miss +"+pts+" ⭐ (direct hit = +"+tg.pts+")";bell(1318,0,.16);elfVoice("yip",1.1)}else{G.msg="🎅 Ooh, missed the "+tg.label+"!";ooh()}}
  updateHud();
  setTimeout(()=>{if(G.bonusThrows>0){G.target=newTarget(G.bonusQueue.shift()||["bell","star","present","gate"][Math.random()*4|0]);resetThrow();
-   G.msg="🎁 Bonus "+G.bonusStage+" throw "+(G.bonusDone+1)+" of "+G.bonusTotal+": "+G.target.label+" +"+G.target.pts+(G.target.move?" — it moves!":"")+" — three passes!";
+   G.msg="🎁 Bonus "+G.bonusStage+" throw "+(G.bonusDone+1)+" of "+G.bonusTotal+": "+G.target.label+" +"+G.target.pts+(G.target.move?" — it moves!":"")+" — aim at the target!";
    levelLoadSound();syncControls();updateHud();return}
-  if((G.bonusHits||0)>=2&&G.bonusStage<3){G.bonusStage++;G.bonusHits=0;G.bonusDone=0;G.bonusTotal=G.bonusStage===3?2:3;G.bonusThrows=G.bonusTotal;
+  if(G.bonusStage<3||((G.bonusHits||0)>=2&&G.bonusStage<5)){G.bonusStage++;G.bonusHits=0;G.bonusDone=0;G.bonusTotal=3;G.bonusThrows=G.bonusTotal;
    const kinds=["gate","bell","star","present"].sort(()=>Math.random()-.5);G.bonusQueue=kinds.slice(1);G.target=newTarget(kinds[0]);resetThrow();G.phase="bonusIntro";
-   G.msg="🎁 BONUS ROUND "+G.bonusStage+" unlocked! "+(G.bonusStage===3?"Golden final — moving targets, big points!":"Targets move now — trickier!");$("bonusSub").textContent=G.msg;
+   G.msg="🎁 BONUS ROUND "+G.bonusStage+" of 5! "+(G.bonusStage>=4?"Golden round — fast-moving targets, big points!":G.bonusStage===2?"Targets move now — trickier!":"Keep going!");$("bonusSub").textContent=G.msg;
    const bb=$("bonusBanner");bb.classList.remove("on");void bb.offsetWidth;bb.classList.add("on");bonusFanfare();syncControls();updateHud();
    setTimeout(()=>{if(G&&G.phase==="bonusIntro"){G.phase="aim";G.slider=-1;G.sliderDir=1;G.sliderDist=0;syncControls()}},1900);return}
   gameOver()},1500)}
 function launchBall(p,weak){G.beforeStanding=standing();if(G.frameStartRolls==null)G.frameStartRolls=0;
- G.ball.x=0;G.ball.vx=aimToVx(G.lockedAim);G.ball.spin=0;G.ball.curve=0;G.ball.curveLeft=2;
- G.ball.power=p;G.ball.vy=powerToVy(p);const pq=Math.max(.18,1-Math.abs(p-.80)*2.4);G.chainEnergy=.6+.6*Math.exp(-Math.pow(G.lockedAim/.16,2))*pq;G.ball.rolling=true;G.phase="rolling";syncControls();
+ G.ball.x=0;G.ball.vx=aimToVx(G.lockedAim);G.ball.spin=0;G.ball.curve=0;G.ball.curveLeft=3;
+ G.ball.power=.8;G.ball.vy=powerToVy(weak?.45:.8);const ad=Math.abs(G.lockedAim-aimCentre());G.chainEnergy=.65+.55*Math.exp(-Math.pow(ad/.14,2));G.ball.rolling=true;G.phase="rolling";syncControls();showBend(true);
  rollSound();updateHud()}
-function sliderFail(){if(!G||G.ball.rolling)return;
- if(G.phase==="aim"){G.lockedAim=G.slider;G.msg="🎅 Too slow — three passes gone! Weak wobbly throw…"}
- else{G.msg="🎅 Too slow — three passes gone! It dribbles away…"}
- tone(660,330,.45,"sine",.14);ooh();launchBall(0.16,true)}
+function sliderFail(){if(!G||G.ball.rolling)return;G.lockedAim=G.slider;G.msg="🎅 Three passes gone — Santa bowls it anyway! Bend it back!";
+ tone(660,330,.45,"sine",.14);ooh();launchBall(0.45,true)}
 function gameOver(){const s=scoreRolls(G.rolls,setup.frames).total+(G.bonus||0);best=Math.max(best,s);store.set("elf_best",best);const endRunId=postScore(s);jingle(11);
  $("overEmoji").textContent=s>=setup.frames*18?"🏆🎅":s>=setup.frames*10?"🎅🎄":"🧝🎁";
  $("overText").innerHTML=`<b>${playerName()||"You"}</b> scored <b>${s}</b>${G.bonus?` (incl. +${G.bonus} bonus ⭐)`:""}!<br>${s>=setup.frames*18?"Elf Bowling champion!":s>=setup.frames*10?"Santa is impressed!":"The elves demand a rematch!"}`;
  show("over");loadEndBoard(endRunId?{run_id:endRunId,name:playerName(),score:s}:null,s>0&&!playerName()?"Add your name to join the board! 🎳":null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
  btns.forEach(b=>{b.disabled=true;b.style.opacity=.45;b.style.pointerEvents="none"});
- const iv=setInterval(()=>{const left=guardUntil-Date.now();if(left<=0){clearInterval(iv);$("guard").textContent="✅ Ready!";btns.forEach(b=>{b.disabled=false;b.style.opacity=1;b.style.pointerEvents=""})}else $("guard").textContent="Hold on — buttons unlocking… "+Math.ceil(left/500)+"🎁"},120);
+ const iv=setInterval(()=>{const left=guardUntil-Date.now();if(left<=0){clearInterval(iv);$("guard").textContent="✅ Buttons ready — Play again starts a new game";btns.forEach(b=>{b.disabled=false;b.style.opacity=1;b.style.pointerEvents=""})}else $("guard").textContent="⏳ One moment — stopping accidental taps…"},120);
  refreshEntry()}
-/* input: timing slider, tap GO */
+function showBend(on){$("bendBar").classList.toggle("on",!!on);$("bendL").disabled=$("bendR").disabled=!G||!G.ball.curveLeft}
+function bend(dir){if(!G||!G.ball.rolling||G.ball.curveLeft<=0||G.ball.y>=.85)return;G.ball.curve=(G.ball.curve||0)+dir*.30;G.ball.curveLeft--;tone(dir<0?587:659,dir<0?587:659,.14,"triangle",.16);G.msg="🎅 Bend "+(dir<0?"◀ left":"right ▶")+"! ("+G.ball.curveLeft+" bend"+(G.ball.curveLeft===1?"":"s")+" left)";updateHud();showBend(true)}
+$("bendL").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();bend(-1)});
+$("bendR").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();bend(1)});
+/* input: aim slider, tap BOWL, bend while rolling */
 function pressGo(){audio();if(!G||G.ball.rolling)return;
- if(G.phase==="aim"){G.lockedAim=G.slider;G.phase="power";G.power=0;G.sliderDir=1;G.sliderDist=0;
-  const a=Math.abs(G.lockedAim);G.msg=a<0.06?"🎅 Dead centre — beautiful!":a<0.15?"🎅 Nearly middle!":G.lockedAim<0?"🎅 Ooh, leaning left…":"🎅 Ooh, leaning right…";
-  tone(a<0.06?784:523,a<0.06?784:523,.18,"triangle",.20);if(a<0.06)bell(1568,.02,.07);updateHud();syncControls();return}
- if(G.phase==="power"){const p=G.power;
-  G.msg=p>=.74&&p<=.86?"🎅 Gold power — fast roll, BIG smash!":p<0.35?"🎅 Gentle slow roll… barely a tickle!":p>0.92?"🎅 WHOA — too wild, wobbly!":"🎅 Away it rolls — "+powerWord(p)+"!";
-  launchBall(p,false);G.msg+=" Tap ◀ ▶ sides to curve it!"}}
+ if(G.phase==="aim"){G.lockedAim=G.slider;const d=Math.abs(G.lockedAim-aimCentre());
+  G.msg=(d<0.06?"🎅 Right over the elves — beautiful!":d<0.15?"🎅 Nearly there — bend it in!":G.lockedAim<aimCentre()?"🎅 Aiming left — bend right ▶":"🎅 Aiming right — bend left ◀")+" Use BEND while it rolls!";
+  tone(d<0.06?784:523,d<0.06?784:523,.18,"triangle",.20);if(d<0.06)bell(1568,.02,.07);launchBall(.8,false);updateHud()}}
 $("goBtn").addEventListener("pointerdown",e=>{e.preventDefault();pressGo()});
 cv.addEventListener("pointerdown",e=>{
- if(G&&G.ball.rolling&&G.ball.curveLeft>0&&G.ball.y<.72){const rect=cv.getBoundingClientRect(),dir=(e.clientX-rect.left)<rect.width/2?-1:1;G.ball.curve=(G.ball.curve||0)+dir*.38;G.ball.curveLeft--;tone(dir<0?587:659,dir<0?587:659,.14,"triangle",.16);G.msg="🎅 Curve "+(dir<0?"◀ left":"right ▶")+"! ("+G.ball.curveLeft+" curve tap"+(G.ball.curveLeft===1?"":"s")+" left)";updateHud();return}
- if(G&&G.snow&&!G.bonusPhase&&(G.phase==="aim"||G.phase==="power")){
+ if(G&&G.ball.rolling){const rect=cv.getBoundingClientRect();bend((e.clientX-rect.left)<rect.width/2?-1:1);return}
+ if(G&&G.snow&&!G.bonusPhase&&(G.phase==="aim")){
   const rect=cv.getBoundingClientRect(),tx=e.clientX-rect.left,ty=e.clientY-rect.top;
   const ix=laneX(G.snow.x,G.snow.y),iy=laneY(G.snow.y);
   if(Math.abs(tx-ix)<62&&Math.abs(ty-iy)<46){
