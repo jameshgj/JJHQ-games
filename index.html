@@ -621,14 +621,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="hero-family">
     <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="name-box">
+      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
+      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Change your profile icon" title="Change your profile icon"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="icon-edit-badge" aria-hidden="true">🎨</span></button>
       <form class="name-form" id="nameForm">
         <div class="name-row">
-          <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
           <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="Name e.g. Harvey" aria-label="Your player name — games use this name for your scores">
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden><a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <p class="name-set" id="nameSet" hidden><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -1600,7 +1601,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         shown.textContent = name;
         input.value = name;
         var ava = document.getElementById('nameAva');
-        if (ava) ava.textContent = name.charAt(0).toUpperCase();
+        var hasIcon = false;
+        try { hasIcon = !!window.localStorage.getItem('jjhq_player_icon'); } catch (e) {}
+        if (ava && !hasIcon) ava.textContent = name.charAt(0).toUpperCase();
         form.hidden = true;
         setRow.hidden = false;
       } else {
@@ -1611,7 +1614,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     /* Tell the family log this device's latest name, so its earlier
        (possibly anonymous) visits group under it. Fire-and-forget, only
        on the live site, only when the name actually changes on Save. */
-    function pingNameSet(name){
+    function pingNameSet(name,previous){
       try {
         if (location.hostname !== 'jameshgj.github.io') return;
         var ls = window.localStorage;
@@ -1633,7 +1636,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             name: name, score: 0, run_id: id + '-name-' + Date.now().toString(36),
             played_at: new Date().toISOString(),
             meta: { device_id: id, page: 'splash', ua_coarse: device + ' ' + browser,
-              kind: 'name-set', event: 'name-set' } })
+              kind: 'name-set', event: 'name-set',
+              previous_name: (previous && previous !== name) ? previous : '',
+              icon: (function(){ try { return ls.getItem('jjhq_player_icon') || ''; } catch (e) { return ''; } })() } })
         }).catch(function(){});
       } catch (e) {}
     }
@@ -1643,7 +1648,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if (!name){ if (readName()){ render(); } else { input.focus(); } return; }
       var previous = readName();
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
-      if (name !== previous) pingNameSet(name);
+      if (name !== previous) pingNameSet(name, previous);
       render();
       input.blur();
       play('sparkle');
@@ -1888,6 +1893,41 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
   .play-ava{overflow:hidden;padding:2px;background:rgba(255,255,255,.28);
     border:1.5px solid rgba(255,255,255,.65)}
+  /* Icon edit in the name row + uniform glass username area
+     (James, 24 Dec 2026 12:39 PT): avatar button sits in the row
+     in both states (editing + Playing as) and opens the picker
+     directly; trophy/input/Save/Playing-as pill all share the
+     same semi-transparent glass as the presence pills. */
+  .hero-family .icon-edit-btn{position:relative;width:38px;height:38px;min-height:38px;
+    padding:2px;flex:0 0 auto;border-radius:50%;cursor:pointer;
+    background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.15));
+    border:1px solid rgba(255,255,255,.55);color:#fff;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
+  .hero-family .icon-edit-btn .play-ava{width:100%;height:100%;box-sizing:border-box}
+  .icon-edit-badge{position:absolute;right:-4px;bottom:-4px;width:17px;height:17px;
+    border-radius:50%;background:rgba(255,255,255,.88);font-size:10px;line-height:17px;
+    text-align:center;box-shadow:0 1px 3px rgba(43,33,64,.45);pointer-events:none}
+  .hero-family .icon-edit-btn:active{transform:translateY(2px) scale(.96)}
+  .hero-family .icon-edit-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  .hero-family .trophy-link,.hero-family .name-input,.hero-family .name-set{
+    background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.13));
+    border:1px solid rgba(255,255,255,.55);color:#fff;
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
+  .hero-family .trophy-link{background:linear-gradient(135deg,rgba(255,224,102,.45),rgba(255,183,3,.22))}
+  .hero-family .name-input{color:#fff;caret-color:#ffe066;
+    text-shadow:0 1px 2px rgba(43,33,64,.4)}
+  .hero-family .name-input::placeholder{color:rgba(255,255,255,.78)}
+  .hero-family .name-input:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  .hero-family .name-save{background:linear-gradient(135deg,rgba(255,224,102,.48),rgba(255,183,3,.26));
+    border:1px solid rgba(255,255,255,.55);color:#fff;
+    text-shadow:0 1px 2px rgba(43,33,64,.45);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
+  .hero-family .name-set{min-height:38px;padding:2px 3px 2px 12px}
+  .hero-family .name-set .name-edit{width:32px;height:32px;min-height:32px}
+  @media(max-width:380px){.hero-family .name-set .play-label{display:none}}
   #playerProfileOverlay .fl-card{color:#fff;border:1px solid rgba(255,255,255,.30);
     background:
       radial-gradient(circle at 12% 6%,rgba(255,224,102,.35),transparent 34%),
@@ -2117,8 +2157,71 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var ta=timeOf({played_at:a}),tb=timeOf({played_at:b});
     if(ta===null)return b;if(tb===null)return a;return ta>=tb?a:b;}
 
+  /* Username change (James, 24 Dec 2026): renaming must not create
+     a duplicate player. A rename in the splash name row pings
+     meta.previous_name; older renames are inferred from consecutive
+     distinct splash name-set names on one device. Old and new names
+     union into one profile whose canonical name is the latest
+     rename target — changing back reuses the same profile, and
+     untagged old-name scores / other devices still on the old name
+     resolve to it. Profile shows the old name as "Previously:". */
+  var aliasCanonical={},aliasMembers={};
+  function computeAliases(visits){
+    var parent={},display={},renames=[];
+    function find(k){while(parent[k]!==k){parent[k]=parent[parent[k]];k=parent[k];}return k;}
+    function note(name){var k=name.toLowerCase();
+      if(!parent[k]){parent[k]=k;display[k]=name;}else display[k]=name;
+      return k;}
+    (visits||[]).forEach(function(r,i){
+      if(!isNameSet(r)||isAnonymousName(r.name))return;
+      var prev=r.meta&&cleanName(r.meta.previous_name);
+      if(prev&&!isAnonymousName(prev)&&
+         prev.toLowerCase()!==cleanName(r.name).toLowerCase())
+        renames.push({from:prev,to:cleanName(r.name),
+          t:timeOf(r),order:i});
+    });
+    var splashByDevice={};
+    (visits||[]).forEach(function(r,i){
+      if(!isNameSet(r)||isAnonymousName(r.name))return;
+      if(!r.meta||r.meta.page!=="splash")return;
+      var id=deviceIdOf(r);if(!id)return;
+      (splashByDevice[id]=splashByDevice[id]||[]).push(
+        {name:cleanName(r.name),t:timeOf(r),order:i});
+    });
+    Object.keys(splashByDevice).forEach(function(id){
+      var list=splashByDevice[id].sort(function(a,b){
+        if(a.t===null&&b.t===null)return a.order-b.order;
+        if(a.t===null)return -1;if(b.t===null)return 1;
+        return a.t===b.t?a.order-b.order:a.t-b.t;});
+      for(var i=1;i<list.length;i++)
+        if(list[i].name.toLowerCase()!==list[i-1].name.toLowerCase())
+          renames.push({from:list[i-1].name,to:list[i].name,
+            t:list[i].t,order:list[i].order});
+    });
+    renames.sort(function(a,b){
+      if(a.t===null&&b.t===null)return a.order-b.order;
+      if(a.t===null)return -1;if(b.t===null)return 1;
+      return a.t===b.t?a.order-b.order:a.t-b.t;});
+    var canonicalByRoot={};
+    renames.forEach(function(rn){
+      var a=note(rn.from),b=note(rn.to);
+      parent[find(a)]=find(b);
+      canonicalByRoot[find(b)]=rn.to;
+    });
+    aliasCanonical={};aliasMembers={};
+    Object.keys(parent).forEach(function(k){
+      var root=find(k),canon=canonicalByRoot[root]||display[root];
+      aliasCanonical[k]=canon;
+      (aliasMembers[canon.toLowerCase()]=
+        aliasMembers[canon.toLowerCase()]||[]).push(display[k]);
+    });
+  }
+  function canonicalName(name){
+    return aliasCanonical[cleanName(name).toLowerCase()]||cleanName(name);
+  }
   function resolveIdentities(visits,scores){
     visits=visits||[];scores=scores||[];
+    computeAliases(visits);
     var byDevice={},entries=[];
     visits.forEach(function(r,i){
       entries.push({row:r,kind:isNameSet(r)?"name-set":
@@ -2190,6 +2293,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               kind:ev.kind});});
         d.nameHistory=d.history;
       }
+      if(!d.anonymous){
+        var canon=canonicalName(d.name);
+        if(canon.toLowerCase()!==d.name.toLowerCase()){
+          var prev=[d.name];
+          d.previousNames.forEach(function(n){
+            if(n.toLowerCase()!==canon.toLowerCase()&&
+               prev.indexOf(n)<0)prev.push(n);});
+          (aliasMembers[canon.toLowerCase()]||[]).forEach(function(n){
+            if(n.toLowerCase()!==canon.toLowerCase()&&
+               !prev.some(function(x){
+                 return x.toLowerCase()===n.toLowerCase();}))
+              prev.push(n);});
+          d.previousNames=prev;d.aliases=prev.slice();
+          d.name=d.resolvedName=d.displayName=canon;
+        }
+      }
       d.first_seen=d.firstSeen;
       d.last_seen=d.lastSeen;
       delete d._events;delete d._pageSeen;delete d._gameSeen;
@@ -2200,7 +2319,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function resolvedInfo(row,identities){
     var original=displayOriginal(row&&row.name),id=deviceIdOf(row);
     var ident=(id&&identities)?identities[id]:null;
-    var name=ident?ident.name:original;
+    var name=canonicalName(ident?ident.name:original);
     return {name:name,original:original,device_id:id,
       tag:id?id.slice(0,6):"",
       differs:name.toLowerCase()!==original.toLowerCase(),
@@ -2915,9 +3034,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       lsSet("jjhq_player_icon_pinged",String(Date.now()));
     }catch(e){}
   }
+  function refreshOwnAvatar(){
+    var ava=document.getElementById("nameAva");
+    if(!ava)return;
+    var ch=characterByName(lsGet("jjhq_player_icon")||"");
+    ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
+  }
   function chooseIcon(charName){
     lsSet("jjhq_player_icon",charName||"");
     pingIconChoice();
+    refreshOwnAvatar();
     var ov=document.getElementById("iconPickerOverlay");
     if(ov){ov.classList.remove("open");ov.hidden=true;}
     if(lastPresenceData)
@@ -2986,6 +3112,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       (ch?'<span class="prof-char">★ '+esc(ch.name)+"</span><br>":"")+
       '<span class="prof-status"><span class="prof-dot'+
       (playing?" on":"")+'"></span>'+esc(status)+"</span>"+
+      (d.player&&d.player.aliases&&d.player.aliases.length?
+        '<br><span class="prof-status">Previously: '+
+        esc(d.player.aliases.join(", "))+"</span>":"")+
       (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Change icon</button>':"")+
       "</div>";
     if(playing&&!isMe)
@@ -3066,6 +3195,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         renderPlayerProfile(entry,visits,profileFullScores,playing,false);
     }).catch(function(){profileFetching=false;});
   }
+  var nameIconBtn=document.getElementById("nameIconBtn");
+  if(nameIconBtn)nameIconBtn.addEventListener("click",openIconPicker);
+  refreshOwnAvatar();
   var iconBack=document.getElementById("iconPickerBack");
   if(iconBack)iconBack.addEventListener("click",function(){
     var ov=document.getElementById("iconPickerOverlay");
