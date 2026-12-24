@@ -1022,8 +1022,8 @@ function checkIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d
 function remindBtnInner(g,me,sent){var n=reminderCount(g,me);
  return (sent?checkIcon():bellIcon())+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g,me,showTrash){var opp=oppOf(g,me),h='<span class="turnTools">';
- if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<60000;
-  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"'+(sent?" disabled":"")
+ if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500;
+  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"' 
    +' aria-label="'+esc(sent?("Reminder sent to "+opp):("Remind "+opp+" it is their turn"))+'"'
    +' title="'+esc(sent?"Reminder sent":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
  if(showTrash){
@@ -1049,20 +1049,19 @@ function remindLabel(g,me,sent){var opp=oppOf(g,me),n=reminderCount(g,me);
   :("🔔 Remind "+opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind(g,me))return;
  markReminded(g.gid);
- if(btn){btn.disabled=true;btn.innerHTML=bellIcon();btn.setAttribute("aria-label","Sending reminder to "+opp)}
  if(!g.reminders)g.reminders=[];
  var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
  g.reminders.push(optimistic);
+ if(btn){btn.innerHTML=remindBtnInner(g,me,true)}
  post({t:"remind",gid:g.gid,to:opp,n:g.moves.length},
   "c4-remind-"+g.gid+"-"+Date.now().toString(36)).then(function(res){
    if(res&&res.ok===false){g.reminders=g.reminders.filter(function(r){return r!==optimistic});
     try{var m=JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{};
      delete m[g.gid];localStorage.setItem("jjhq_c4_reminded",JSON.stringify(m))}catch(e){}
     if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=remindBtnInner(g,me,false)}return}
-   if(btn&&btn.isConnected){btn.innerHTML=remindBtnInner(g,me,true);
-    btn.setAttribute("aria-label","Reminder sent to "+opp);
-    setTimeout(function(){if(btn.isConnected){btn.disabled=false;
-     btn.innerHTML=remindBtnInner(g,me,false)}},60000)}
+   if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=remindBtnInner(g,me,true);
+    btn.setAttribute("aria-label","Reminder sent to "+opp+" — tap again to remind again");
+    setTimeout(function(){if(btn.isConnected)btn.innerHTML=remindBtnInner(g,me,false)},1200)}
   })}
 function deleteGame(g,after,btn){var me=myName(),opp=oppOf(g,me);
  var finished=!!g.over;

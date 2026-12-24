@@ -1085,8 +1085,8 @@ var armedDelete={id:null,until:0};
 function remindBtnInner(g,sent){var n=reminderCount(g);
  return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g){var h='<span class="turnTools">';
- if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<60000;
-  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"'+(sent?" disabled":"")
+ if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<1500;
+  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"' 
    +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):("Remind "+g.opp+" it is their turn"))+'"'
    +' title="'+esc(sent?"Reminder sent":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
  var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
@@ -1110,17 +1110,16 @@ function remindLabel(g,sent){var n=reminderCount(g);
   :("Remind "+g.opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){if(!canRemind(g))return;
  var m0=lsGet("jjhq_bs_reminded",{})||{};m0[g.id]=Date.now();lsSet("jjhq_bs_reminded",m0);
- if(btn){btn.disabled=true;btn.innerHTML=ico("bell");btn.setAttribute("aria-label","Sending reminder to "+g.opp)}
  var meta={t:"remind",id:g.id,from:me,to:g.opp,seq:g.seq||0};
  g.remindCount=reminderCount(g)+1;g.remindSeq=g.seq||0;saveGames();
+ if(btn){btn.innerHTML=remindBtnInner(g,true)}
  Promise.all([post("bs-lobby",meta),post("bs-"+g.id,meta)]).then(function(){
   var m=lsGet("jjhq_bs_reminded",{})||{};m[g.id]=Date.now();
   lsSet("jjhq_bs_reminded",m);
   toast("Reminder sent to "+g.opp+" — they'll get a your-turn pop-up.");
-  if(btn&&btn.isConnected){btn.innerHTML=remindBtnInner(g,true);
-   btn.setAttribute("aria-label","Reminder sent to "+g.opp);
-   setTimeout(function(){if(btn.isConnected){btn.disabled=false;
-    btn.innerHTML=remindBtnInner(g,false)}},60000)}
+  if(btn&&btn.isConnected){btn.disabled=false;btn.innerHTML=remindBtnInner(g,true);
+   btn.setAttribute("aria-label","Reminder sent to "+g.opp+" — tap again to remind again");
+   setTimeout(function(){if(btn.isConnected)btn.innerHTML=remindBtnInner(g,false)},1200)}
  })}
 function deleteBattle(g,after,btn){if(!g)return;
  var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
