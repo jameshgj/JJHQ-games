@@ -271,8 +271,54 @@ h1{letter-spacing:.2px}h1 .r{color:#ffd93d;text-shadow:0 3px 0 #7a2d00,0 0 18px 
 @media(max-width:380px){#s-battle .status{padding:7px}.wpn b{width:32px;height:32px}#s-battle .fireBtn{padding:12px;font-size:23px}.tagline{font-size:14px}.wpn{font-size:13px}.wpn b{width:34px;height:34px}.wpn b svg{width:29px;height:29px}
  #s-battle .status{font-size:21px;padding:8px}.parade figcaption{font-size:9.5px}}
 </style>
+
+<style id="bs-red-view">
+/* James 24 Dec 14:31: WHOLE board red on enemy side, blue on yours;
+   view changes pop up and say so; custom target, no emoji markers. */
+#s-battle{perspective:900px}
+#s-battle .boardWrap{transition:background .45s ease,border-color .45s ease,box-shadow .45s ease}
+#s-battle.view-enemy .boardWrap{background:repeating-linear-gradient(93deg,rgba(255,255,255,.05) 0 9px,transparent 9px 18px),linear-gradient(160deg,#8f2d20,#5f170f 58%,#741f14);border-color:rgba(255,170,155,.9)}
+#s-battle.view-enemy .board{background:radial-gradient(circle at 18% 8%,rgba(255,214,190,.34),transparent 36%),linear-gradient(165deg,#b03a28,#7c2115 68%,#57130c);box-shadow:inset 0 0 0 2px rgba(255,190,170,.5),inset 0 10px 24px rgba(255,170,140,.16)}
+#s-battle.view-enemy .board .lab{color:#ffe3d6}
+#s-battle.view-enemy .cell{background:linear-gradient(160deg,#c44a32,#8f2718);box-shadow:inset 0 0 0 1.5px rgba(255,220,205,.28),inset 0 -6px 9px rgba(70,8,2,.45)}
+#s-battle.view-enemy .cell:nth-child(odd){background:linear-gradient(160deg,#cf5638,#9c2d1b)}
+#s-battle.view-enemy .cell::before{border-top-color:rgba(255,205,185,.4)}
+#s-battle.view-enemy .cell.miss{background:linear-gradient(160deg,#7c2115,#57130c)}
+#s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#0e7c86,#0a4a56)}
+#s-battle.view-enemy .tabs{background:linear-gradient(180deg,#8f2d20,#5f170f);border-color:rgba(255,170,155,.7)}
+#s-battle.view-enemy .weapons{background:linear-gradient(180deg,#5f241a,#3d130c);border-color:rgba(255,170,155,.5)}
+#s-battle.view-mine .boardWrap{background:repeating-linear-gradient(93deg,rgba(255,255,255,.05) 0 9px,transparent 9px 18px),linear-gradient(160deg,#1d6ea8,#0d4470 58%,#12598c);border-color:rgba(160,225,255,.9)}
+#s-battle.view-mine .tabs{background:linear-gradient(180deg,#1d6ea8,#0d4470);border-color:rgba(160,225,255,.7)}
+#s-battle.view-mine .weapons{background:linear-gradient(180deg,#173f5c,#0a2c44)}
+#s-battle.view-enemy .wpn{background:radial-gradient(circle at 50% 0,rgba(255,220,200,.28),transparent 58%),linear-gradient(180deg,#8f3a28,#5f1d12)}
+#s-battle.view-enemy .wpn.sel{background:radial-gradient(circle at 50% 0,rgba(255,217,61,.55),transparent 62%),linear-gradient(180deg,#a52a20,#6d140c)}
+#s-battle .boardWrap.viewSwap{animation:boardSwap .62s cubic-bezier(.3,.8,.35,1)}
+@keyframes boardSwap{0%{transform:rotateY(68deg) scale(.955);opacity:.35}55%{transform:rotateY(-7deg) scale(1.012);opacity:1}100%{transform:rotateY(0) scale(1);opacity:1}}
+#viewBanner{position:absolute;left:50%;top:46%;z-index:30;pointer-events:none;text-align:center;
+ transform:translate(-50%,-50%);padding:13px 22px 11px;border-radius:24px;max-width:88%;
+ border:3px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.55)}
+#viewBanner[hidden]{display:none}
+#viewBanner.enemy{background:linear-gradient(180deg,#e2574c,#a52a20)}
+#viewBanner.mine{background:linear-gradient(180deg,#35a7e8,#1479c9)}
+#viewBanner b{display:block;font-family:"Baloo 2";font-size:clamp(27px,8vw,38px);line-height:1;letter-spacing:.4px;text-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
+#viewBanner span{display:block;font-weight:900;font-size:14.5px;margin-top:4px;color:#fff;opacity:.96;white-space:nowrap}
+#viewBanner.pop{animation:viewPop 1.55s cubic-bezier(.25,1.35,.4,1) forwards}
+@keyframes viewPop{0%{opacity:0;transform:translate(-50%,-42%) scale(.55) rotate(-3deg)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.07) rotate(1deg)}26%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
+.cell.hit::after,.cell.sunk::after,.cell.miss::after,.cell.radar::after{content:""}
+.marker svg{width:86%;height:86%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.aimMark{overflow:visible}
+.aimMark svg{width:196%;height:196%;margin:-48%;display:block;overflow:visible;filter:drop-shadow(0 3px 7px rgba(0,0,0,.6))}
+.aimMark .aimRing{transform-origin:50px 50px;animation:aimRingSpin 5s linear infinite}
+.aimMark .aimPulse{transform-origin:50px 50px;animation:aimPulse 1.15s ease-in-out infinite}
+@keyframes aimRingSpin{to{transform:rotate(360deg)}}
+@keyframes aimPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+#s-battle.view-enemy .cell.aimGuide{background:linear-gradient(160deg,#e0684a,#b03a28);box-shadow:inset 0 0 0 2px rgba(255,217,61,.65)}
+#s-battle.view-enemy .cell.aim{background:radial-gradient(circle,#ffe9a8 0 22%,#e2574c 58%,#8f2718);box-shadow:inset 0 0 0 3px #ffd93d,0 0 14px rgba(255,217,61,.9)}
+#shell svg{width:44px;height:44px;display:block;overflow:visible}
+@media(max-width:380px){#viewBanner{padding:10px 16px 9px}#viewBanner b{font-size:27px}#viewBanner span{font-size:13px}}
+</style>
 </head><body>
-<div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true">💣</div>
+<div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
 <section class="screen" id="s-entry">
   <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
@@ -347,11 +393,10 @@ h1{letter-spacing:.2px}h1 .r{color:#ffd93d;text-shadow:0 3px 0 #7a2d00,0 0 18px 
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
   <div class="tabs">
-    <button class="chip sel" id="tabEnemy">🎯 Enemy sea</button>
-    <button class="chip" id="tabMine">🚢 My fleet</button>
+    <button class="chip sel" id="tabEnemy">● ENEMY SEA</button>
+    <button class="chip" id="tabMine">● MY FLEET</button>
   </div>
-  <div class="boardWrap"><div class="board" id="battleBoard"></div></div>
-  <div class="fleetRow" id="enemyFleet"></div>
+  <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
   <div class="weapons" id="weapons">
     <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b>Shot</button>
     <button class="wpn" data-wpn="torpedo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27c8-8 22-10 34-3-4 9-18 13-30 8z" fill="#4cc9f0"/><path d="M36 18l7-7-1 10 6 4-9 2z" fill="#ffd93d"/><circle cx="17" cy="25" r="2.6" fill="#06283d"/><path d="M10 32q6 5 13 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></b>Torpedo <span data-count></span></button>
@@ -370,7 +415,7 @@ h1{letter-spacing:.2px}h1 .r{color:#ffd93d;text-shadow:0 3px 0 #7a2d00,0 0 18px 
 <section class="screen" id="s-how">
   <div class="toprow"><h1>How to <span class="r">play</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="card">
-    🚢 Drag ships. Double-tap to turn.<br><br>🎯 Tap a square, smash <b>FIRE</b>. Hit = shoot again.<br><br>🐟 Torpedo · 🎆 Salvo · 📡 Radar<br><br>🏆 Sink all 5 ships!
+    🚢 Drag ships. Double-tap to turn.<br><br>Tap a square, smash <b>FIRE</b>. Hit = shoot again.<br><br>🐟 Torpedo · 🎆 Salvo · 📡 Radar<br><br>🏆 Sink all 5 ships!
   </div>
   <button class="play" data-back>← Back</button>
 </section>
@@ -429,46 +474,50 @@ function sunkShips(fleet,hits){return fleet.filter(function(s){return s.cells.ev
 /* ---------- sound: synth explosions + captain voice ---------- */
 var AC=null,MASTER=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
- var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=7;
- comp.attack.value=.003;comp.release.value=.24;MASTER=AC.createGain();MASTER.gain.value=.92;
- MASTER.connect(comp);comp.connect(AC.destination)}catch(e){}}
+ var comp=AC.createDynamicsCompressor();comp.threshold.value=-24;comp.knee.value=26;comp.ratio.value=11;
+ comp.attack.value=.01;comp.release.value=.32;
+ var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=4300;lp.Q.value=.4;
+ MASTER=AC.createGain();MASTER.gain.value=.4;
+ MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination)}catch(e){}}
  if(AC&&AC.state==="suspended")AC.resume();return AC}
 function out(){audio();return MASTER||(AC&&AC.destination)}
 function noiseBurst(dur,freq,gain){var ac=audio();if(!ac||muted)return;var n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),
  d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);
  var src=ac.createBufferSource();src.buffer=buf;var f=ac.createBiquadFilter();f.type="lowpass";
  f.frequency.setValueAtTime(freq,ac.currentTime);f.frequency.exponentialRampToValueAtTime(60,ac.currentTime+dur);
- var g=ac.createGain();g.gain.setValueAtTime(gain,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+ var g=ac.createGain();g.gain.setValueAtTime(.0001,ac.currentTime);
+ g.gain.exponentialRampToValueAtTime(Math.max(gain,.0002),ac.currentTime+.018);
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
  src.connect(f);f.connect(g);g.connect(out());src.start()}
 function tone(freq,dur,type,gain,slideTo,delay){var ac=audio();if(!ac||muted)return;var t=ac.currentTime+(delay||0);
  var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
- g.gain.setValueAtTime(gain||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(gain||.08,t+.016);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
  o.connect(g);g.connect(out());o.start(t);o.stop(t+dur+.05)}
 var SFX={
- click:function(){tone(720,.07,"triangle",.12,980);noiseBurst(.045,3200,.08)},
- select:function(){tone(660,.1,"triangle",.16,990);tone(1320,.14,"sine",.1,null,.07)},
- turn:function(){[784,1046,1318].forEach(function(f,i){tone(f,.34,"triangle",.18,null,i*.11)})},
- boom:function(){noiseBurst(.16,5200,.75);noiseBurst(.9,760,.95);tone(132,.85,"sine",.9,32);
-  tone(58,.7,"sine",.55,30,.03);setTimeout(function(){noiseBurst(.28,1800,.22)},120)},
- bigBoom:function(){SFX.boom();[150,320,520].forEach(function(d){setTimeout(function(){
-  noiseBurst(.65,900,.65);tone(82,.65,"sine",.6,28)},d)});SFX.bells()},
- splash:function(){noiseBurst(.42,2400,.38);noiseBurst(.65,900,.28);
-  [0,.09,.19].forEach(function(d,i){tone(720-i*130,.22,"sine",.09,240,d)})},
- sonar:function(){[0,.42].forEach(function(d){tone(1046,.62,"sine",.22,1010,d);
-  tone(2093,.4,"sine",.07,1980,d)})},
- torpedo:function(){noiseBurst(1,650,.34);tone(180,1,"sawtooth",.055,460);
-  for(var i=0;i<7;i++)tone(420+i*70,.16,"sine",.05,760,i*.11)},
- salvo:function(){for(var i=0;i<5;i++)(function(i){setTimeout(function(){SFX.boom()},i*175)})(i)},
- launch:function(){noiseBurst(.2,4200,.8);noiseBurst(.55,1100,.8);tone(66,.65,"sine",.95,29);
-  tone(1750,.68,"sine",.11,430,.06);tone(2350,.52,"triangle",.05,760,.09)},
- lock:function(){tone(1046,.08,"square",.09);tone(1568,.1,"square",.1,null,.09);
-  tone(2093,.18,"triangle",.12,null,.19)},
- foghorn:function(){[87,131,174].forEach(function(f,i){tone(f,1.25,"sawtooth",.16-i*.035,f*.96)});
-  noiseBurst(.5,500,.08)},
- bells:function(){[1318,1568,1760,2093,1760,2637].forEach(function(f,i){
-  tone(f,.65,"triangle",.2,null,i*.15);tone(f*2,.3,"sine",.05,null,i*.15)})},
- sad:function(){[392,370,349,311].forEach(function(f,i){tone(f,.55,"triangle",.18,null,i*.34)})}
+ click:function(){tone(620,.06,"triangle",.035,760)},
+ select:function(){tone(590,.09,"triangle",.055,840);tone(1180,.12,"sine",.035,null,.06)},
+ turn:function(){[660,880,1100].forEach(function(f,i){tone(f,.3,"triangle",.07,null,i*.12)})},
+ boom:function(){noiseBurst(.5,620,.3);tone(104,.6,"sine",.3,36);
+  setTimeout(function(){noiseBurst(.22,900,.08)},110)},
+ bigBoom:function(){SFX.boom();[260,520].forEach(function(d){setTimeout(function(){
+  noiseBurst(.45,560,.2);tone(76,.5,"sine",.2,32)},d)});setTimeout(function(){SFX.bells()},420)},
+ splash:function(){noiseBurst(.4,1500,.15);noiseBurst(.55,620,.11);
+  [0,.1,.2].forEach(function(d,i){tone(560-i*90,.2,"sine",.035,230,d)})},
+ sonar:function(){[0,.45].forEach(function(d){tone(880,.55,"sine",.09,850,d);
+  tone(1760,.32,"sine",.025,1680,d)})},
+ torpedo:function(){noiseBurst(.9,480,.14);tone(150,.9,"triangle",.035,330);
+  for(var i=0;i<6;i++)tone(360+i*55,.15,"sine",.025,620,i*.12)},
+ salvo:function(){for(var i=0;i<5;i++)(function(i){setTimeout(function(){SFX.boom()},i*210)})(i)},
+ launch:function(){noiseBurst(.34,780,.28);tone(62,.5,"sine",.32,32);
+  tone(1180,.55,"sine",.035,380,.05)},
+ lock:function(){tone(784,.07,"triangle",.04);tone(1175,.11,"triangle",.045,null,.08)},
+ foghorn:function(){[98,147,196].forEach(function(f,i){tone(f,1.05,"triangle",.065-i*.016,f*.97)});
+  noiseBurst(.4,420,.03)},
+ bells:function(){[1175,1318,1568,1760,1568,2093].forEach(function(f,i){
+  tone(f,.55,"triangle",.075,null,i*.16);tone(f*2,.25,"sine",.018,null,i*.16)})},
+ sad:function(){[349,330,311,277].forEach(function(f,i){tone(f,.5,"triangle",.07,null,i*.36)})}
 };
 var voice=null;
 function pickVoice(){if(!("speechSynthesis" in window))return;var vs=speechSynthesis.getVoices();
@@ -476,14 +525,14 @@ function pickVoice(){if(!("speechSynthesis" in window))return;var vs=speechSynth
        vs.filter(function(v){return /^en/i.test(v.lang)&&/male|daniel|arthur|george/i.test(v.name)})[0]||
        vs.filter(function(v){return /^en/i.test(v.lang)})[0]||vs[0]||null}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function say(text){if(muted||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();
- var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.88;u.pitch=.72;u.volume=1;
+function say(text,delay){if(muted||!("speechSynthesis" in window))return;if(delay){setTimeout(function(){say(text)},delay);return}try{speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.94;u.pitch=.88;u.volume=.78;
  speechSynthesis.speak(u)}catch(e){}}
 function sayCoord(i,prefix){var c=coord(i);say((prefix||"")+"! "+c[0]+"... "+c.slice(1)+"!")}
 function bigCall(text){var b=$("bigCall");b.textContent=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false;
+var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
@@ -643,9 +692,27 @@ function shipsOverlay(fleet,opts){opts=opts||{};
    ' squares. Drag to move, double-tap to turn."':"")+' title="'+s.name+'">'+
    shipArtSVG(s,i,hz,{smoke:opts.hurt&&opts.hurt(s,i)})+
    (opts.interactive?'<button class="rotHandle" data-rot="'+i+'" aria-label="Turn '+s.name+'">↻</button>':"")+"</div>"}).join("")}
+
+function aimSVG(){return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+ +'<g class="aimPulse"><circle cx="50" cy="50" r="34" fill="rgba(255,217,61,.14)" stroke="#ffd93d" stroke-width="5"/>'
+ +'<circle cx="50" cy="50" r="21" fill="none" stroke="#fff7ea" stroke-width="3.5"/></g>'
+ +'<g class="aimRing"><circle cx="50" cy="50" r="41" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/></g>'
+ +'<path d="M50 2v20M50 78v20M2 50h20M78 50h20" stroke="#ffd93d" stroke-width="6" stroke-linecap="round"/>'
+ +'<path d="M50 39l7 11-7 11-7-11z" fill="#e2574c" stroke="#fff7ea" stroke-width="2.5"/>'
+ +'<path d="M34 17q16-17 32 0l-5 6q-11-8-22 0z" fill="#c0392b" stroke="#fff7ea" stroke-width="2.5"/>'
+ +'<circle cx="67" cy="12" r="5.5" fill="#fff7ea"/></svg>'}
+function markerSVG(kind){
+ if(kind==="sunk")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v26M14 14h20M10 28q2 12 14 13 12-1 14-13M10 28l-3 7 8-1M38 28l3 7-8-1" fill="none" stroke="#e8eef4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.5" fill="none" stroke="#e8eef4" stroke-width="3.5"/></svg>';
+ if(kind==="hit")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3q4 10 11 15 6 5 5 13-1 11-16 12Q9 42 8 31q-1-8 6-14-1 6 3 8-2-11 7-22z" fill="#ff7b33"/><path d="M24 18q7 7 6 14-1 8-6 8t-6-8q0-7 6-14z" fill="#ffd93d"/></svg>';
+ if(kind==="radar")return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#a7fff2" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#a7fff2" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#ffd93d"/></svg>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="6" fill="none" stroke="#dff5ff" stroke-width="3.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#dff5ff" stroke-width="3" opacity=".65"/><circle cx="24" cy="24" r="19" fill="none" stroke="#dff5ff" stroke-width="2.5" opacity=".35"/></svg>'}
+function shellSVG(kind){
+ if(kind==="torpedo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/></svg>';
+ if(kind==="salvo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/></svg>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="30" r="13" fill="#2e3a47"/><circle cx="16" cy="24" r="4" fill="#fff" opacity=".85"/><path d="M29 20q8-9 13-10" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M40 3l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg>'}
 function markersOverlay(shots,hits,sunkSet){
  var h="";shots.forEach(function(i){var hit=hits.has(i),sunk=sunkSet&&sunkSet.has(i);
-  h+='<div class="marker '+(hit?"":"missM")+'" data-marker="'+i+'">'+(sunk?"💀":hit?"🔥":"○")+"</div>"});
+  h+='<div class="marker '+(hit?"":"missM")+'" data-marker="'+i+'">'+markerSVG(sunk?"sunk":hit?"hit":"miss")+"</div>"});
  return h}
 function positionOverlays(boardEl){
  var cells=boardEl.querySelectorAll("[data-cell]");if(!cells.length)return;
@@ -808,12 +875,21 @@ function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
  else{if(cur.opp===TEST_NAME)cur.test=true;post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
   post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
   cur.turn=me;logLine(cur,"⚓ Fleet hidden! You fire first, Captain "+me+"!")}
- saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!")}
+ saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!",700)}
 /* ---------- battle ---------- */
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
  openBattle();if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
-function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
+
+function showViewBanner(mine){
+ var b=$("viewBanner");if(!b)return;
+ b.className=(mine?"mine":"enemy")+" pop";b.hidden=false;
+ $("viewBannerTitle").textContent=mine?"YOUR FLEET":"ENEMY VIEW";
+ $("viewBannerSub").textContent=mine?"Blue board — watch your ships":"Red board — tap a square to aim";
+ var w=$("battleWrap");if(w){w.classList.remove("viewSwap");void w.offsetWidth;w.classList.add("viewSwap")}
+ clearTimeout(viewBannerTimer);
+ viewBannerTimer=setTimeout(function(){b.hidden=true;b.classList.remove("pop")},1580)}
+function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML="⚓ vs <span class='r'>"+g.opp+"</span>";
@@ -823,8 +899,8 @@ function renderBattle(){if(!cur)return;var g=cur;
  else if(g.waiting){st=g.test?"🧪 TestCaptain is joining…":"⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st="⏳ Waiting for "+g.opp+" to hide their fleet…";sub="Moves appear by themselves when they play."}
- else if(g.turn===me){st="🎯 YOUR TURN, "+me+"!";sub=aimCell==null?"👆 Tap a square to aim":"🎯 "+coord(aimCell)+" locked — smash FIRE!"}
- else{st="⏳ WAITING — "+g.opp+"…";sub="Their move pops in by itself. No need to refresh."}
+ else if(g.turn===me){st="YOUR TURN, "+me+"!";sub=aimCell==null?"Red board — tap a square to aim":coord(aimCell)+" locked — smash FIRE!"}
+ else{st="WAITING — "+g.opp+"…";sub="Blue board — watch your fleet. Their move pops in by itself."}
  $("battleStatus").textContent=st;$("battleSub").textContent=sub;
  var turnKey=g.winner?"done":(g.turn===me&&g.oppFleet)?"mine":"theirs";
  if(turnKey!==lastTurnKey){lastTurnKey=turnKey;manualView=false;
@@ -833,7 +909,10 @@ function renderBattle(){if(!cur)return;var g=cur;
  var bs=$("s-battle");bs.classList.toggle("turn-mine",!g.winner&&g.turn===me&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",!g.winner&&!(g.turn===me&&g.oppFleet));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
+ if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap ENEMY SEA to fire";
+ if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Red board — tap MY FLEET to watch your ships";
  $("tabEnemy").classList.toggle("sel",!viewMine);$("tabMine").classList.toggle("sel",viewMine);
+ if(lastViewMine!==viewMine){lastViewMine=viewMine;showViewBanner(viewMine)}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
  var sunkCellsE=new Set(),sunkCellsM=new Set();
  sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
@@ -847,7 +926,7 @@ function renderBattle(){if(!cur)return;var g=cur;
    only:function(s){return sunkE.indexOf(s)>=0},
    sunk:function(){return true}})+
   markersOverlay(g.myShots,g.myHits,sunkCellsE);
- if(!viewMine&&aimCell!=null&&myTurn())overlay+='<div class="marker aimMark" data-marker="'+aimCell+'">🎯</div>';
+ if(!viewMine&&aimCell!=null&&myTurn())overlay+='<div class="marker aimMark" data-marker="'+aimCell+'">'+aimSVG()+'</div>';
  $("battleBoard").innerHTML=boardHTML(function(i){
   if(viewMine){if(g.oppHits.has(i))return sunkCellsM.has(i)?"sunk":"hit";
    if(g.oppShots.has(i))return "miss";return shipAt(g.fleet,i)?"ship":""}
@@ -858,14 +937,12 @@ function renderBattle(){if(!cur)return;var g=cur;
  positionOverlays($("battleBoard"));
  $("battleBoard").querySelectorAll("[data-cell]").forEach(function(el){
   var i=+el.getAttribute("data-cell");
+  if(!viewMine&&aimCell!=null&&myTurn()&&(Math.floor(i/10)===Math.floor(aimCell/10)||i%10===aimCell%10))el.classList.add("aimGuide");
   if(!viewMine&&aimCell===i)el.classList.add("aim");
   el.onclick=function(){if(viewMine||!myTurn())return;
    if(selWpn==="shot"&&(g.myShots.has(i)))return;
    if(aimCell===i){fire();return} /* tap the aimed square again = FIRE */
-   aimCell=i;audio();SFX.lock();if(navigator.vibrate)navigator.vibrate(18);renderBattle()}});
- $("enemyFleet").innerHTML=(g.oppFleet?g.oppFleet:SHIPS).map(function(s,i){
-  var dead=g.oppFleet&&s.cells.every(function(c){return g.myHits.has(c)});
-  return '<span class="shipChip'+(dead?" dead":"")+'">'+s.name.replace(" Battleship","").replace(" Carrier","").replace(" Cruiser","").replace(" Patrol","")+"<small>"+"●".repeat(s.size)+"</small>"+(dead?" 💀":"")+'</span>'}).join("");
+   aimCell=i;audio();SFX.lock();if(navigator.vibrate)navigator.vibrate(10);renderBattle()}});
  document.querySelectorAll("#weapons .wpn").forEach(function(b){var w=b.getAttribute("data-wpn");
   b.classList.toggle("sel",selWpn===w);
   var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="×"+g.wpn[w];
@@ -877,7 +954,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  else if(aimCell==null){fb.disabled=true;fb.textContent=selWpn==="torpedo"?"🐟 Tap a row or column square…":
   selWpn==="salvo"?"🎆 Tap the middle of the plus…":selWpn==="radar"?"📡 Tap where to peek…":"Pick a square…"}
  else{fb.disabled=false;fb.classList.add("armed");fb.textContent=(selWpn==="torpedo"?"🐟 TORPEDO ":selWpn==="salvo"?"🎆 SALVO ":
-  selWpn==="radar"?"📡 RADAR ":"💣 FIRE ")+coord(aimCell)+"!";fb.onclick=fire}
+  selWpn==="radar"?"📡 RADAR ":"FIRE ")+coord(aimCell)+"!";fb.onclick=fire}
  var rb=$("retractBtn");
  if(!g.ai&&g.waiting){rb.hidden=false;rb.textContent="↩️ Retract challenge";
   rb.onclick=function(){post("bs-lobby",{t:"retract",id:g.id,from:me,to:g.opp});
@@ -894,11 +971,11 @@ function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
  return{hit:false,sunk:null}}
 function checkWin(g){if(g.oppFleet&&sunkShips(g.oppFleet,g.myHits).length===5){g.winner=me;return true}
  if(g.fleet&&sunkShips(g.fleet,g.oppHits).length===5){g.winner=g.opp;return true}return false}
-function launchShell(cell,emoji){try{
+function launchShell(cell,kind){try{
  var cellEl=$("battleBoard").querySelector('[data-cell="'+cell+'"]'),fb=$("fireBtn"),sh=$("shell");
  if(!cellEl||!fb||!sh||!sh.animate)return;
  var cr=cellEl.getBoundingClientRect(),fr=fb.getBoundingClientRect();
- sh.textContent=emoji;sh.style.left=(fr.left+fr.width/2)+"px";sh.style.top=fr.top+"px";sh.style.opacity="1";
+ sh.innerHTML=shellSVG(kind);sh.style.left=(fr.left+fr.width/2)+"px";sh.style.top=fr.top+"px";sh.style.opacity="1";
  var dx=(cr.left+cr.width/2)-(fr.left+fr.width/2),dy=(cr.top+cr.height/2)-fr.top;
  var anim=sh.animate([
   {transform:"translate(-50%,-50%) scale(.7) rotate(0deg)",opacity:1},
@@ -920,8 +997,8 @@ function spawnBurst(cell,kind){try{if(matchMedia("(prefers-reduced-motion: reduc
   an.onfinish=function(){d.remove()}})(i)}}catch(e){}}
 function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
  var w=selWpn,cell=aimCell;aimCell=null;
- if(w!=="radar"){SFX.launch();launchShell(cell,w==="torpedo"?"🐟":w==="salvo"?"🎆":"💣");
-  if(navigator.vibrate)navigator.vibrate([35,40,60])}
+ if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},340);
+  if(navigator.vibrate)navigator.vibrate([18,30,28])}
  if(w==="radar"){g.wpn.radar--;var count=0;
   for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
    if(r<0||r>9||c<0||c>9)continue;var i=r*10+c;g.radar.add(i);
@@ -951,20 +1028,20 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
    if(ce)ce.classList.add("boom");spawnBurst(i,sunkNames.length?"sunk":anyHit?"hit":"miss")});
   if(sunkNames.length){SFX.bigBoom();sunkNames.forEach(function(s){
     logLine(g,"💥 You sank the "+s.icon+" "+s.name+"!")});
-   say("Hit! You sank the "+sunkNames[0].name+"!")}
+   say("Hit! You sank the "+sunkNames[0].name+"!",420)}
   else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
-   logLine(g,"💥 "+coord(results[0])+" — HIT! Shoot again!");say("Hit!")}
+   logLine(g,"💥 "+coord(results[0])+" — HIT! Shoot again!");say("Hit!",420)}
   else{SFX.splash();logLine(g,"🌊 "+coord(results[0])+" — splash, miss.");
-   say("Miss. Splash!")}
+   say("Miss. Splash!",420)}
   var won=checkWin(g);
   g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
   postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
-  if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!");
+  if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",750);
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
   busy=false;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
- },w==="torpedo"?850:650);
+ },w==="torpedo"?1250:1080);
  renderBattle()}
 function postMove(g,last){g.seq++;
  if(g.ai)return;
@@ -995,13 +1072,13 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
   if(changed){saveGames();scheduleTestOpponent(g);
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
     renderBattle();
-    if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!");toast("🚢 "+g.opp+" joined — battle on!")}
+    if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!",650);toast("🚢 "+g.opp+" joined — battle on!")}
     else if(announce&&!quiet){bigCall(coord(announce.c)+"!");
-     if(announce.sunk){SFX.bigBoom();say(g.opp+" fired "+coord(announce.c)+". Hit! They sank your "+announce.sunk+"!")}
-     else if(announce.r==="hit"){SFX.boom();say(g.opp+" fired "+coord(announce.c)+". Hit!")}
-     else{SFX.splash();say(g.opp+" fired "+coord(announce.c)+". Miss!")}
+     if(announce.sunk){SFX.bigBoom();say(g.opp+" fired "+coord(announce.c)+". Hit! They sank your "+announce.sunk+"!",480)}
+     else if(announce.r==="hit"){SFX.boom();say(g.opp+" fired "+coord(announce.c)+". Hit!",480)}
+     else{SFX.splash();say(g.opp+" fired "+coord(announce.c)+". Miss!",480)}
      if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.")}
-     else if(g.turn===me)toast("🎯 Your turn, Captain "+me+"!")}}
+     else if(g.turn===me)toast("Your turn, Captain "+me+"!")}}
    refreshEntry()}
   return changed})}
 
@@ -1083,7 +1160,7 @@ function testFire(g){
    else if(res.hit){SFX.boom();say("Hit!")}
    else{SFX.splash();say("Miss!")}
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.")}
-   else if(g.turn===me)toast("🎯 Your turn, Captain "+me+"!");
+   else if(g.turn===me)toast("Your turn, Captain "+me+"!");
    renderBattle();
    var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
    if(ce)ce.classList.add("boom");
@@ -1141,7 +1218,7 @@ applyLook();
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");
  if(!b||b.disabled||muted)return;audio();
  if(b.classList.contains("wpn")||b.classList.contains("opp")||b.classList.contains("chip"))SFX.select();
- else if(!b.classList.contains("cell")&&b.id!=="fireBtn")SFX.click()});
+});
 function refreshMute(){$("muteBtn").textContent=muted?"🔇 Sound off":"🔊 Sound on"}
 $("playBtn").onclick=function(){audio();if(!me){toast("⚓ Pick your captain name first!");return}
  SFX.foghorn();renderLobby()};
