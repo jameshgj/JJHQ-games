@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#232a6e">
-<meta name="description" content="Tap the gold bauble — don't tap the naughty red! A 30-second Christmas reaction game with a shared family leaderboard.">
+<meta name="description" content="Tap the gold bauble — don't tap the naughty red! 6 Christmas levels from tree to giant present to North Star, with a shared family leaderboard.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Christmas Lights Out!">
 <meta property="og:description" content="Tap the gold bauble — don't tap the naughty red! Beat the family leaderboard.">
@@ -63,10 +63,10 @@ h1 .g{color:#ffd54f}
 #songMeta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:#a9c6f5;font-weight:800}
 #songTrack{flex:1;height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
 #songFill{height:100%;background:#ffd54f;width:0%}
-#scene{flex:1;min-height:0;position:relative;margin-top:2px;touch-action:none}
+#scene{flex:1;min-height:0;position:relative;margin-top:2px;touch-action:none;container-type:size}
 #treeWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
 #scene.naughty::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 0 5px rgba(229,57,53,.9),inset 0 0 70px 18px rgba(229,57,53,.55)}
-#tree{position:relative;height:100%;aspect-ratio:0.82;max-width:100%}
+#tree{position:relative;width:min(100%,62dvh);width:min(100%,82cqh);aspect-ratio:0.82;max-width:100%}
 #tree.shake{animation:shake .35s}
 @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
 svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
@@ -79,14 +79,14 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 @keyframes goldBob{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.09)}}
 .bauble.gold::before{content:"✦";position:absolute;top:-4%;right:2%;z-index:2;font-size:20px;font-weight:900;color:#fff59d;text-shadow:0 0 8px #ffb300,0 1px 2px #7a4a00;pointer-events:none}
 .bauble.gold .ball{background:radial-gradient(circle at 35% 30%,#fffde7,#ffe082 35%,#ffb300 75%,#ff8f00)!important;box-shadow:0 0 26px 10px rgba(255,193,7,.95),0 0 60px 22px rgba(255,160,0,.55);animation:pulse .55s ease-in-out infinite alternate}
-.bauble .cue{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6d3b00;font-size:22px;text-shadow:0 1px 0 rgba(255,255,255,.85);pointer-events:none}
+.bauble .cue{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6d3b00;font-size:var(--cue,22px);text-shadow:0 1px 0 rgba(255,255,255,.85);pointer-events:none}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
 .bauble .ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%)}
 .bauble.red{z-index:4;animation:naughtyWobble .45s ease-in-out infinite alternate}
 @keyframes naughtyWobble{from{transform:translate(-50%,-50%) rotate(-5deg)}to{transform:translate(-50%,-50%) rotate(5deg)}}
 .bauble.red::before{content:"";position:absolute;inset:2%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,#5f0000 0 11deg,transparent 11deg 22deg);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 63%);mask:radial-gradient(closest-side,transparent 60%,#000 63%)}
 .bauble.red .ball{background:radial-gradient(circle at 35% 30%,#ffcdd2,#e53935 55%,#8e0000)!important;box-shadow:0 0 14px 4px rgba(229,57,53,.8),inset 0 0 0 3px #3d0000,inset -4px -6px 10px rgba(0,0,0,.45)}
-.bauble.red .x{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:27px;text-shadow:0 1px 3px #000,0 0 6px #5f0000;pointer-events:none}
+.bauble.red .x{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:var(--cueX,27px);text-shadow:0 1px 3px #000,0 0 6px #5f0000;pointer-events:none}
 .bauble.stolen{opacity:0;pointer-events:none}
 #star{position:absolute;z-index:6;transform:translate(-50%,-50%);font-size:44px;line-height:1;padding:6px;min-height:0;filter:drop-shadow(0 0 14px #ffd54f);animation:starpop .5s ease-in-out infinite alternate;display:none}
 @keyframes starpop{from{transform:translate(-50%,-50%) scale(1) rotate(-8deg)}to{transform:translate(-50%,-50%) scale(1.2) rotate(8deg)}}
@@ -97,6 +97,23 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 #banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;font-size:clamp(30px,9vw,48px);font-weight:900;text-align:center;text-shadow:0 3px 16px #000;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
 #banner.show{opacity:1}
 #banner.small{font-size:clamp(20px,6vw,30px);white-space:normal;width:94%;line-height:1.25}
+/* level scenes: present / snowman / wreath / gingerbread / star art sits
+   behind the lights, same box the tree foliage uses */
+#levelArt{position:absolute;inset:0;z-index:1;pointer-events:none}
+#levelArt svg{width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
+#baubles{position:absolute;inset:0;z-index:3}
+#levelBtn{display:block;width:100%;min-height:48px;margin-bottom:10px;background:rgba(255,213,79,.14);border:1.5px solid rgba(255,213,79,.55);border-radius:16px;font-weight:900;font-size:15.5px;padding:10px 8px;color:#ffe082;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#levelWrap .doneBtn{position:static}
+#levelBtn .lvlGoal{color:#cfe3ff;font-weight:800;font-size:14px}
+.lvlRow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 14px;margin-top:10px;min-height:64px}
+.lvlRow.sel{border-color:#ffd54f;background:rgba(255,213,79,.16)}
+.lvlRow.locked{opacity:.55}
+.lvlRow .lvlIcon{font-size:34px;line-height:1;flex:none}
+.lvlRow .lvlMain{flex:1;min-width:0}
+.lvlRow .lvlName{font-weight:900;font-size:17px}
+.lvlRow .lvlSub{color:#a9c6f5;font-weight:700;font-size:13.5px;line-height:1.35}
+.lvlRow .lvlStars{color:#ffd54f;font-weight:900;white-space:nowrap}
+#segBoardLevel button{font-size:14px;padding-left:2px;padding-right:2px}
 /* distractions play IN FRONT of the tree (they used to hide behind it),
    but pointer-events:none so a cameo can never eat or block a tap */
 #distract{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
@@ -317,7 +334,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div id="treeWrap">
       <div id="tree">
         <div id="glow"></div>
-        <svg class="foliage" viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        <svg class="foliage" id="treeArt" viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
           <defs><linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#35a05c"/><stop offset=".55" stop-color="#1e7a43"/><stop offset="1" stop-color="#12522c"/>
           </linearGradient></defs>
@@ -338,6 +355,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <g><rect x="33" y="110" width="11" height="8" rx="1.5" fill="#6a1b9a"/><rect x="37.2" y="110" width="2.6" height="8" fill="#ffd54f"/></g>
           <g><rect x="57" y="111" width="10" height="7" rx="1.5" fill="#ef6c00"/><rect x="60.8" y="111" width="2.4" height="7" fill="#fff3e0"/></g>
         </svg>
+        <div id="levelArt" aria-hidden="true"></div>
         <div id="topStar">⭐</div>
         <div id="baubles"></div>
         <button id="star" aria-label="Golden star bonus, plus 3">🌟</button>
@@ -367,6 +385,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <div id="controls">
     <div id="startBtns">
+      <button id="levelBtn" aria-label="Choose a level">🎄 Level 1 · Christmas Tree</button>
       <button id="playBtn">▶&nbsp; Play</button>
       <div class="row">
         <button class="chip" id="boardBtn">🏆 Best: —</button>
@@ -380,6 +399,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="chip" id="endPracticeBtn" style="display:none">🏁 End practice</button>
     </div>
     <div id="resBtns" style="display:none">
+      <button id="nextBtn" style="display:none;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#69f0ae,#2e7d32);color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 0 #1b5e20;margin-bottom:10px;white-space:nowrap">▶ Next level</button>
       <button id="againBtn" style="display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900">▶&nbsp; Play again</button>
       <div class="row">
         <button class="chip" id="resBoardBtn">🏆 Leaderboard</button>
@@ -444,7 +464,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <span class="pill redP">✕ NAUGHTY — don't tap red!</span>
       </div>
       <p class="obSub">The gold bauble jumps around the tree every tap. Tap the naughty red and it's coal for you 🪨 — streak broken!</p>
-      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! 🎵 Jingle Bells chorus: +5. 🌟 Golden star: +3.</p>
+      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! 🎵 Jingle Bells chorus: +5. 🌟 Golden star: +3. 🎁 Pass a level's gold goal to unlock the next scene — present, snowman, wreath and more, with smaller, faster lights!</p>
       <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
     </section>
     <section class="obStep left" id="obStep2">
@@ -505,8 +525,19 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="seg" id="segBoard"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
     <h3>Difficulty</h3>
     <div class="seg" id="segBoardDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+    <h3>Level</h3>
+    <div class="seg" id="segBoardLevel"><button data-v="1">🎄 1</button><button data-v="2">🎁 2</button><button data-v="3">⛄ 3</button><button data-v="4">🎀 4</button><button data-v="5">🏠 5</button><button data-v="6">⭐ 6</button></div>
     <div id="boardList" style="margin-top:10px"></div>
     <button class="doneBtn" id="boardDone">Done</button>
+  </div>
+</div>
+
+<div class="sheetWrap" id="levelWrap" role="dialog" aria-label="Choose a level">
+  <div class="sheet">
+    <h2>Choose a level</h2>
+    <p class="note" style="margin:0">Tap enough <b>gold lights</b> before time runs out to pass and unlock the next scene. Every level: <b>smaller lights, faster, more naughty reds!</b></p>
+    <div id="levelList"></div>
+    <button class="doneBtn" id="levelDone">Done</button>
   </div>
 </div>
 
@@ -600,24 +631,125 @@ if([15,30,60].indexOf(settings.seconds)<0)settings.seconds=30;
 if(settings.mode!=="practice")settings.mode="timed";
 function saveSettings(){lsSet("clo-settings",settings);refreshStart()}
 
-/* ---------- tree ---------- */
+/* ---------- levels ----------
+   James, Dec 24: beyond the tree — a giant present, then more thematic
+   scenes, progressively harder with smaller buttons and faster lights.
+   Six levels; pass a level's gold goal in a timed round to unlock the
+   next. Each level shrinks the lights, shortens the gold timeout, adds
+   naughty-red pressure and sway. Level 1 is the original tree, unchanged,
+   and keeps its original leaderboard boards. */
+function gridPts(cols,rows){var out=[];rows.forEach(function(y){cols.forEach(function(x){out.push([x,y])})});return out}
+function ringPts(cx,cy,rx,ry,n,phase){var out=[];for(var i=0;i<n;i++){var a=(phase||0)+i/n*Math.PI*2;
+ out.push([+(cx+rx*Math.cos(a)).toFixed(1),+(cy+ry*Math.sin(a)).toFixed(1)])}return out}
+function starPts(){var verts=[],out=[],i,a;
+ for(i=0;i<10;i++){a=-Math.PI/2+i*Math.PI/5;var r=i%2?15:37;
+  verts.push([50+r*Math.cos(a),50+r*0.92*Math.sin(a)])}
+ for(i=0;i<10;i++){var v=verts[i],w=verts[(i+1)%10];
+  out.push([+v[0].toFixed(1),+v[1].toFixed(1)]);
+  out.push([+((v[0]+w[0])/2).toFixed(1),+((v[1]+w[1])/2).toFixed(1)])}
+ return out.concat(ringPts(50,50,10,9,5,-Math.PI/2),[[50,50]])}
+var LEVELS=[
+ {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:18,size:1,speed:1,decoy:0,sway:0,spread:17,
+  layout:(function(){var rows=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},
+   {y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}],out=[];
+   rows.forEach(function(row){for(var i=0;i<row.count;i++)
+    out.push([row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1),row.y])});return out})()},
+ {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights on the parcel",goal30:20,size:0.9,speed:0.92,decoy:0.04,sway:1,spread:15,
+  layout:gridPts([26,38,50,62,74],[38,50,62,74,85])},
+ {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Lights all over the snowman",goal30:21,size:0.84,speed:0.86,decoy:0.07,sway:2,spread:14,
+  layout:ringPts(50,26,17,12,6,-Math.PI/2).concat([[50,26]],
+   ringPts(50,66,29,24,10,-Math.PI/2),ringPts(50,66,16,13,6,-Math.PI/2+0.5),[[50,66]])},
+ {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"Round and round the wreath",goal30:22,size:0.78,speed:0.8,decoy:0.1,sway:3,spread:13,
+  layout:ringPts(50,52,34,30,16,-Math.PI/2).concat(ringPts(50,52,34,30,12,-Math.PI/2+Math.PI/12)
+   .map(function(p){return [50+(p[0]-50)*0.72,52+(p[1]-52)*0.72]}))},
+ {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Tiny lights, speedy reds",goal30:23,size:0.72,speed:0.74,decoy:0.13,sway:4,spread:12,
+  layout:[[35,24],[50,24],[65,24],[28,34],[40,34],[50,34],[60,34],[72,34]]
+   .concat(gridPts([26,38,50,62,74],[48,60,72,84]))},
+ {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest lights, super fast!",goal30:24,size:0.66,speed:0.68,decoy:0.16,sway:5,spread:11,
+  layout:starPts()}
+];
+/* scene art behind the lights, drawn in the tree's 100x122 box */
+var LEVEL_ART=[
+ "",
+ '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet"><defs>'
+ +'<linearGradient id="presentBox" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d32f2f"/><stop offset="1" stop-color="#7f1010"/></linearGradient>'
+ +'<linearGradient id="presentLid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ef5350"/><stop offset="1" stop-color="#b71c1c"/></linearGradient></defs>'
+ +'<ellipse cx="38" cy="14" rx="15" ry="8" fill="none" stroke="#ffd54f" stroke-width="5" transform="rotate(-24 38 14)"/>'
+ +'<ellipse cx="62" cy="14" rx="15" ry="8" fill="none" stroke="#ffd54f" stroke-width="5" transform="rotate(24 62 14)"/>'
+ +'<rect x="16" y="36" width="68" height="72" rx="5" fill="url(#presentBox)"/>'
+ +'<rect x="45" y="36" width="10" height="72" fill="#ffd54f" opacity="0.92"/>'
+ +'<rect x="16" y="71" width="68" height="10" fill="#ffd54f" opacity="0.92"/>'
+ +'<rect x="11" y="22" width="78" height="16" rx="5" fill="url(#presentLid)"/>'
+ +'<rect x="45" y="22" width="10" height="16" fill="#ffe082"/>'
+ +'<rect x="16" y="36" width="68" height="72" rx="5" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.6"/></svg>',
+ '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet"><defs>'
+ +'<radialGradient id="snowBody" cx="0.38" cy="0.3" r="0.9"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#dbeafe"/><stop offset="1" stop-color="#a9c6f5"/></radialGradient></defs>'
+ +'<path d="M24 74 L6 58 M13 63 L8 52 M15 66 L5 68" stroke="#7a4a21" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
+ +'<path d="M76 74 L94 58 M87 63 L92 52 M85 66 L95 68" stroke="#7a4a21" stroke-width="3.4" stroke-linecap="round" fill="none"/>'
+ +'<ellipse cx="50" cy="82" rx="37" ry="34" fill="url(#snowBody)"/>'
+ +'<circle cx="50" cy="33" r="21" fill="url(#snowBody)"/>'
+ +'<rect x="36" y="2" width="28" height="17" rx="3" fill="#263238"/><rect x="30" y="17" width="40" height="5" rx="2.5" fill="#263238"/>'
+ +'<rect x="36" y="13" width="28" height="5" fill="#c62828"/>'
+ +'<path d="M50 35 L66 38 L50 41 Z" fill="#fb8c00"/>'
+ +'<path d="M33 49 Q50 57 67 49 L67 57 Q50 65 33 57 Z" fill="#c62828"/>'
+ +'<rect x="60" y="54" width="9" height="20" rx="3" fill="#ad1457" transform="rotate(8 64 64)"/></svg>',
+ '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet">'
+ +'<circle cx="50" cy="63" r="37" fill="none" stroke="#1b5e20" stroke-width="19"/>'
+ +'<circle cx="50" cy="63" r="37" fill="none" stroke="#2e7d32" stroke-width="19" stroke-dasharray="5 6" opacity="0.85"/>'
+ +'<circle cx="50" cy="63" r="37" fill="none" stroke="#43a047" stroke-width="13" stroke-dasharray="3 8" stroke-dashoffset="4" opacity="0.8"/>'
+ +'<g fill="#e53935"><circle cx="24" cy="40" r="3"/><circle cx="76" cy="40" r="3"/><circle cx="16" cy="66" r="3"/><circle cx="84" cy="66" r="3"/><circle cx="34" cy="92" r="3"/><circle cx="66" cy="92" r="3"/></g>'
+ +'<path d="M50 104 L34 94 L36 112 Z" fill="#c62828"/><path d="M50 104 L66 94 L64 112 Z" fill="#c62828"/>'
+ +'<circle cx="50" cy="104" r="5" fill="#ef5350"/></svg>',
+ '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet"><defs>'
+ +'<linearGradient id="gingerWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a85a24"/><stop offset="1" stop-color="#7a3b16"/></linearGradient></defs>'
+ +'<rect x="72" y="26" width="11" height="22" fill="#8a451a"/><rect x="70" y="23" width="15" height="6" rx="3" fill="#fff7ea"/>'
+ +'<rect x="18" y="52" width="64" height="60" fill="url(#gingerWall)"/>'
+ +'<path d="M8 56 L50 16 L92 56 L84 56 L50 25 L16 56 Z" fill="#5d2b10"/>'
+ +'<path d="M8 56 L50 16 L92 56" fill="none" stroke="#fff7ea" stroke-width="4" stroke-linecap="round"/>'
+ +'<g fill="#fff7ea"><circle cx="20" cy="46" r="3.4"/><circle cx="32" cy="35" r="3.4"/><circle cx="44" cy="24" r="3.4"/><circle cx="56" cy="24" r="3.4"/><circle cx="68" cy="35" r="3.4"/><circle cx="80" cy="46" r="3.4"/></g>'
+ +'<rect x="24" y="62" width="13" height="13" rx="2" fill="#ffe9a8" stroke="#fff7ea" stroke-width="2"/>'
+ +'<rect x="63" y="62" width="13" height="13" rx="2" fill="#ffe9a8" stroke="#fff7ea" stroke-width="2"/>'
+ +'<path d="M42 112 L42 90 Q50 80 58 90 L58 112 Z" fill="#5d2b10" stroke="#fff7ea" stroke-width="2"/>'
+ +'<circle cx="54.5" cy="100" r="1.8" fill="#ffd166"/>'
+ +'<g><circle cx="26" cy="104" r="3" fill="#ef476f"/><circle cx="36" cy="107" r="3" fill="#06d6a0"/><circle cx="66" cy="107" r="3" fill="#ffd166"/><circle cx="76" cy="104" r="3" fill="#ef476f"/></g></svg>',
+ '<svg viewBox="0 0 100 122" preserveAspectRatio="xMidYMid meet"><defs>'
+ +'<radialGradient id="starGlowG" cx="0.5" cy="0.5" r="0.55"><stop offset="0" stop-color="rgba(255,213,79,.55)"/><stop offset="1" stop-color="rgba(255,213,79,0)"/></radialGradient>'
+ +'<linearGradient id="starFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#f9a825"/></linearGradient></defs>'
+ +'<circle cx="50" cy="61" r="52" fill="url(#starGlowG)"/>'
+ +'<path d="M50 8 L62 44 L100 45 L70 67 L81 104 L50 82 L19 104 L30 67 L0 45 L38 44 Z" fill="url(#starFill)" stroke="#fff59d" stroke-width="2.4" stroke-linejoin="round"/>'
+ +'<path d="M50 26 L57 48 L80 49 L62 62 L68 84 L50 71 L32 84 L38 62 L20 49 L43 48 Z" fill="#ffecb3" opacity="0.75"/></svg>'
+];
+var levelSel=Math.min(LEVELS.length,Math.max(1,lsGet("clo-level",1)||1));
+var levelUnlocked=Math.min(LEVELS.length,Math.max(levelSel,lsGet("clo-unlocked",1)||1));
+var levelStars=lsGet("clo-level-stars",{})||{};
+var levelBest=lsGet("clo-level-best",{})||{};
+function curLevel(){return LEVELS[(cfg&&cfg.level?cfg.level:levelSel)-1]}
+function goalFor(level,seconds,difficulty){
+ var f=difficulty==="easy"?0.8:difficulty==="hard"?1.1:1;
+ return Math.max(5,Math.round(LEVELS[level-1].goal30*seconds/30*f));
+}
 var PALETTE=[["#ef5350"],["#ffd54f"],["#4fc3f7"],["#f48fb1"],["#ba68c8"],["#81c784"],["#ffb74d"]];
-var ROWS=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},{y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}];
-var BAUBLES=[];
-(function(){var id=0;ROWS.forEach(function(row,ri){for(var i=0;i<row.count;i++){
- var x=row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1);
- BAUBLES.push({id:id,x:x,y:row.y,color:PALETTE[(id+ri)%PALETTE.length][0]});id++;
-}})})();
-var SOFT_ORDER=BAUBLES.slice().sort(function(a,b){return((a.id*8)%21)-((b.id*8)%21)}).map(function(b){return b.id});
-var baubleEls=[];
-BAUBLES.forEach(function(b){
- var btn=document.createElement("button");
- btn.className="bauble";btn.setAttribute("aria-label","Bauble");
- btn.style.left=b.x+"%";btn.style.top=b.y+"%";btn.style.color=b.color;
- btn.innerHTML='<span class="ring"></span><span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>';
- btn.addEventListener("pointerdown",function(e){e.preventDefault();tapBauble(b.id)});
- $("baubles").appendChild(btn);baubleEls.push(btn);
-});
+var BAUBLES=[],SOFT_ORDER=[],baubleEls=[];
+function buildBaubles(level){
+ var lvl=LEVELS[level-1];
+ BAUBLES=lvl.layout.map(function(pt,i){
+  return{id:i,x:pt[0],y:pt[1],color:PALETTE[(i+level)%PALETTE.length][0]}});
+ SOFT_ORDER=BAUBLES.slice().sort(function(a,b){
+  return((a.id*8)%BAUBLES.length)-((b.id*8)%BAUBLES.length)}).map(function(b){return b.id});
+ var host=$("baubles");host.innerHTML="";baubleEls=[];
+ BAUBLES.forEach(function(b){
+  var btn=document.createElement("button");
+  btn.className="bauble";btn.setAttribute("aria-label","Bauble");
+  btn.style.left=b.x+"%";btn.style.top=b.y+"%";btn.style.color=b.color;
+  btn.innerHTML='<span class="ring"></span><span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>';
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();tapBauble(b.id)});
+  host.appendChild(btn);baubleEls.push(btn);
+ });
+ $("levelArt").innerHTML=LEVEL_ART[level-1]||"";
+ $("treeArt").style.display=level===1?"":"none";
+ $("topStar").style.display=level===1?"":"none";
+}
+buildBaubles(levelSel);
 /* snow */
 (function(){var s=$("snow");for(var i=0;i<36;i++){var f=document.createElement("i");
  var size=3+((i*13)%5);f.style.left=((i*37.7)%100)+"%";f.style.width=size+"px";f.style.height=size+"px";
@@ -713,17 +845,21 @@ function floater(x,y,text,bad){var f=document.createElement("div");f.className="
 
 function renderBaubles(){
  var d=cfg?DIFF[cfg.difficulty]:DIFF.normal;
+ var lvl=curLevel();
  var scale=1-(1-d.shrinkTo)*progress();
- var size=Math.max(40,d.px*scale+14); /* tap area, min 40 */
- var softCount=blaze?21:Math.min(21,Math.floor(total()/2));
+ /* higher levels: visibly smaller lights (tap area stays forgiving) */
+ var size=Math.max(38,d.px*lvl.size*scale+14);
+ var softCount=blaze?BAUBLES.length:Math.min(BAUBLES.length,Math.floor(total()/2));
  var soft={};SOFT_ORDER.slice(0,softCount).forEach(function(id){soft[id]=1});
  BAUBLES.forEach(function(b){
   var el=baubleEls[b.id];
   el.style.width=size+"px";el.style.height=size+"px";
+  el.style.setProperty("--cue",Math.max(13,Math.round(size*0.4))+"px");
+  el.style.setProperty("--cueX",Math.max(15,Math.round(size*0.48))+"px");
   var cls="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(b.id===stolenId?" stolen":"");
   var ring="",ringBucket=-1;
   if(targets.indexOf(b.id)>=0&&cfg&&cfg.mode==="timed"&&phase==="playing"){
-   var limit=d.timeout*(frenzy?1.25:1);
+   var limit=d.timeout*lvl.speed*(frenzy?1.25:1);
    var frac=Math.max(0,Math.min(1,1-(performance.now()-(spawnedAt[b.id]||performance.now()))/limit));
    ringBucket=Math.round(frac*20);
    ring='<span class="ring" style="background:conic-gradient(#ffffff '+(ringBucket*18)+'deg,rgba(255,255,255,.15) 0)"></span>';
@@ -737,7 +873,7 @@ function renderBaubles(){
    el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
    el.setAttribute("aria-label",targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
   }
-  var sway=(cfg&&phase==="playing"&&(frenzy||progress()>0.6))?d.sway:0;
+  var sway=(cfg&&phase==="playing")?((frenzy||progress()>0.6)?d.sway+lvl.sway:lvl.sway*0.7):0;
   el.style.marginLeft=sway?((b.id%2?1:-1)*sway*Math.sin(performance.now()/420+b.id))+"px":"0";
  });
  $("glow").style.opacity=blaze?0.95:Math.min(0.75,total()/35*0.75);
@@ -774,7 +910,7 @@ function pickBauble(exclude){
  if(targets.length){
   var spread=pool.filter(function(b){return targets.every(function(t){
    var o=BAUBLES[t],dx=(b.x-o.x)*0.82,dy=b.y-o.y;
-   return Math.sqrt(dx*dx+dy*dy)>=17})});
+   return Math.sqrt(dx*dx+dy*dy)>=curLevel().spread})});
   if(spread.length)pool=spread;
  }
  return pool[Math.floor(Math.random()*pool.length)].id;
@@ -794,7 +930,7 @@ function maybeRed(fromTap){
   if(redLife>0)return; /* still naughty, still there */
   redId=-1; /* time to relocate — fall through and re-roll */
  }
- var d=DIFF[cfg.difficulty],p=d.decoy[0]+(d.decoy[1]-d.decoy[0])*progress();
+ var d=DIFF[cfg.difficulty],p=Math.min(0.92,d.decoy[0]+(d.decoy[1]-d.decoy[0])*progress()+curLevel().decoy);
  if(Math.random()<p)spawnRed();
 }
 function spawnReplacement(oldId){
@@ -1089,7 +1225,8 @@ function resetRound(){
 function startGame(){
  clearFinishGuard(); /* never carry a guard into a round */
  audio();
- cfg={mode:settings.mode,seconds:settings.seconds,difficulty:settings.difficulty};
+ cfg={mode:settings.mode,seconds:settings.seconds,difficulty:settings.difficulty,level:levelSel};
+ buildBaubles(cfg.level);
  if(cfg.mode==="timed")requestWakeLock();
  resetRound();setScreen("game");renderBaubles();renderHud();
  if(cfg.mode==="practice"){beginPlay();return}
@@ -1104,6 +1241,7 @@ function startGame(){
 }
 function beginPlay(){
  phase="playing";startAt=performance.now();
+ if(cfg.mode==="timed")banner(curLevel().icon+" Level "+cfg.level+" · tap "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+" golds!","#ffffff",1500,true);
  endAt=startAt+cfg.seconds*1000;
  ensureTargets();spawnRed();renderBaubles();renderHud();
  /* first few rounds: say the rule out loud, in the game */
@@ -1133,7 +1271,7 @@ function tick(){
  if(!f&&frenzy){frenzy=false;ensureTargets()}
  /* target timeouts */
  if(cfg.mode==="timed"){
-  var limit=DIFF[cfg.difficulty].timeout*(frenzy?1.25:1);
+  var limit=DIFF[cfg.difficulty].timeout*curLevel().speed*(frenzy?1.25:1);
   targets.slice().forEach(function(id){
    if(now-(spawnedAt[id]||now)>limit){
     timeouts++;misses++;breakStreak();songBack();
@@ -1151,19 +1289,39 @@ function endRound(){
  buzz([60,60,120]);
  var taps=hits+misses,acc=taps?Math.round(hits/taps*100):100;
  var avg=reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):0;
+ var goal=goalFor(cfg.level,cfg.seconds,cfg.difficulty);
+ var passed=cfg.mode==="timed"&&hits>=goal;
+ var stars=passed?(hits>=Math.ceil(goal*1.5)?3:hits>=Math.ceil(goal*1.25)?2:1):0;
+ if(cfg.mode==="timed"){
+  if(total()>(levelBest[cfg.level]||0)){levelBest[cfg.level]=total();lsSet("clo-level-best",levelBest)}
+  if(stars>(levelStars[cfg.level]||0)){levelStars[cfg.level]=stars;lsSet("clo-level-stars",levelStars)}
+  if(passed&&cfg.level<LEVELS.length&&levelUnlocked<cfg.level+1){
+   levelUnlocked=cfg.level+1;lsSet("clo-unlocked",levelUnlocked)}
+ }
+ var lvlLine=cfg.mode==="practice"
+  ?"<br>"+curLevel().icon+" Level "+cfg.level+" goal is <b>"+goal+" golds</b> in a timed round — practice doesn't unlock levels."
+  :passed
+   ?"<br>🎉 <b>Level "+cfg.level+" complete!</b> "+"⭐".repeat(stars)
+     +(cfg.level<LEVELS.length?" Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name+" unlocked!":" You beat every level! 🏆")
+   :"<br>"+curLevel().icon+" Level "+cfg.level+" goal: <b>"+hits+"/"+goal+" golds</b> — "+(goal-hits)+" more to pass!";
+ var nextB=$("nextBtn");
+ if(passed&&cfg.level<LEVELS.length){
+  nextB.style.display="block";
+  nextB.textContent="▶ Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name;
+ }else nextB.style.display="none";
  if(cfg.mode==="practice"){
   $("resTitle").textContent="Practice done 🌲";
   $("resScore").textContent=hits;
   $("resStats").innerHTML="hits · best streak <b>"+bestStreak+"</b> · accuracy <b>"+acc+"%</b>"+
-   (avg?"<br>average reaction <b>"+avg+"ms</b>":"")+"<br>Practice scores aren't saved to the leaderboard.";
+   (avg?"<br>average reaction <b>"+avg+"ms</b>":"")+lvlLine+"<br>Practice scores aren't saved to the leaderboard.";
   $("nameRow").style.display="none";
  }else{
-  $("resTitle").textContent=total()>=35?"🌟 Full blaze — amazing!":total()>=25?"🎄 Brilliant!":total()>=15?"✨ Lovely work!":"Time's up!";
+  $("resTitle").textContent=passed?"🎉 Level complete!":total()>=35?"🌟 Full blaze — amazing!":total()>=25?"🎄 Brilliant!":total()>=15?"✨ Lovely work!":"Time's up!";
   $("resScore").textContent=total();
   $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
    " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
    (avg?" · average reaction <b>"+avg+"ms</b>":"")+
-   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"");
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+lvlLine;
   $("nameRow").style.display="flex";
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
@@ -1180,11 +1338,11 @@ function endRound(){
 function quitToMenu(){
  clearFinishGuard();
  phase="idle";releaseWakeLock();clearInterval(tickTimer);clearTimeout(starAt);hideStar();clearDistractions();
- targets=[];redId=-1;cfg=null;setScreen("start");refreshStart();showIdleExample();
+ targets=[];redId=-1;cfg=null;buildBaubles(levelSel);setScreen("start");refreshStart();showIdleExample();
 }
 /* menu tree doubles as the lesson: one gold ✓ to tap, one naughty red ✕ */
 function showIdleExample(){
- targets=[7];redId=12;hits=42;renderBaubles();hits=0;
+ targets=[Math.floor(BAUBLES.length/3)];redId=Math.floor(BAUBLES.length*2/3);hits=42;renderBaubles();hits=0;
 }
 
 /* ---------- shared family leaderboard (Google Sheet + offline outbox) ----------
@@ -1197,7 +1355,7 @@ function showIdleExample(){
 var GAME_ID="christmas-lights-out";
 var LB_ENDPOINT="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
 var OUTBOX_KEY="jjhq-lb-outbox:"+GAME_ID;
-var boardFilter=30,boardDiff=settings.difficulty;
+var boardFilter=30,boardDiff=settings.difficulty,boardLevel=levelSel;
 var lastEntry=null,resBoardLoading=false;
 var serverRows=null,serverBoardKey="",boardOffline=false,boardFromCache=false;
 var syncInFlight=null,syncTimer=null;
@@ -1205,16 +1363,21 @@ var syncInFlight=null,syncTimer=null;
 function board(){return lsGet("clo-scores",[])}
 function outbox(){return lsGet(OUTBOX_KEY,[])}
 function saveOutbox(q){lsSet(OUTBOX_KEY,q)}
-function boardKey(seconds,difficulty){return seconds+"s-"+difficulty}
+function boardKey(seconds,difficulty,level){return seconds+"s-"+difficulty+((level||1)>1?"-l"+level:"")}
 function newRunId(){
  if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
  return "clo-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)+"-"+Math.random().toString(36).slice(2,10);
 }
 function refreshStart(){
- $("setupChip").textContent=settings.mode==="practice"
+ var lvl=LEVELS[levelSel-1];
+ $("setupChip").textContent=(settings.mode==="practice"
   ?"🌲 Practice · "+DIFF[settings.difficulty].label
-  :settings.seconds+"s · "+DIFF[settings.difficulty].label;
- var mine=board().filter(function(s){return s.seconds===settings.seconds});
+  :settings.seconds+"s · "+DIFF[settings.difficulty].label)+" · "+lvl.icon+" L"+levelSel;
+ var lb=$("levelBtn");
+ lb.innerHTML=lvl.icon+" Level "+levelSel+" · "+(lvl.short||lvl.name)
+  +(levelStars[levelSel]?" "+"⭐".repeat(levelStars[levelSel]):"")
+  +' <span class="lvlGoal">goal '+goalFor(levelSel,settings.seconds,settings.difficulty)+' golds ›</span>';
+ var mine=board().filter(function(s){return s.seconds===settings.seconds&&(s.level||1)===levelSel});
  $("boardBtn").textContent=mine.length?"🏆 Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"🏆 Leaderboard";
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
@@ -1237,7 +1400,7 @@ function migrateLegacyScores(){
  rows.forEach(function(r){
   if(!r.run_id){
    r.run_id=newRunId();
-   r.board=boardKey(r.seconds,r.difficulty);
+   r.board=boardKey(r.seconds,r.difficulty,r.level||1);
    r.played_at=r.date||new Date().toISOString();
    r.meta={hits:r.hits||0,bonus:r.bonus||0};
    changed=true;queueScore(r);
@@ -1334,7 +1497,7 @@ function loadCachedBoard(key){
  return false;
 }
 function fetchBoard(){
- var key=boardKey(boardFilter,boardDiff);
+ var key=boardKey(boardFilter,boardDiff,boardLevel);
  if(serverBoardKey!==key&&loadCachedBoard(key))renderBoardList(); /* last-seen board, instantly */
  return fetch(LB_ENDPOINT+"?game="+encodeURIComponent(GAME_ID)+
    "&board="+encodeURIComponent(key)+"&limit=50")
@@ -1353,7 +1516,7 @@ function fetchBoard(){
   });
 }
 function mergedRows(){
- var key=boardKey(boardFilter,boardDiff);
+ var key=boardKey(boardFilter,boardDiff,boardLevel);
  var queued=outbox().filter(function(i){return i.board===key});
  var queuedIds={};queued.forEach(function(i){queuedIds[i.run_id]=1});
  if(serverRows&&serverBoardKey===key){
@@ -1377,7 +1540,7 @@ function mergedRows(){
   return rows;
  }
  /* offline / not fetched yet: local scores only, queued ones marked */
- return board().filter(function(s){return s.seconds===boardFilter&&s.difficulty===boardDiff})
+ return board().filter(function(s){return s.seconds===boardFilter&&s.difficulty===boardDiff&&(s.level||1)===boardLevel})
   .map(function(s){return{name:s.name,score:Number(s.score)||0,date:s.played_at||s.date,
    run_id:s.run_id||"",difficulty:s.difficulty,queued:!!queuedIds[s.run_id]}});
 }
@@ -1392,10 +1555,10 @@ function mergedRows(){
 function renderResultsBoard(syncBoard){
  var host=$("resBoard");if(!host)return;
  if(!cfg||$("results").style.display!=="block"){host.hidden=true;return}
- if(syncBoard){boardFilter=cfg.seconds;boardDiff=cfg.difficulty}
- else if(boardFilter!==cfg.seconds||boardDiff!==cfg.difficulty)return;
+ if(syncBoard){boardFilter=cfg.seconds;boardDiff=cfg.difficulty;boardLevel=cfg.level}
+ else if(boardFilter!==cfg.seconds||boardDiff!==cfg.difficulty||boardLevel!==cfg.level)return;
  host.hidden=false;
- $("resBoardTitle").textContent="🏆 "+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" leaderboard";
+ $("resBoardTitle").textContent="🏆 "+curLevel().icon+" L"+cfg.level+" · "+cfg.seconds+"s · "+DIFF[cfg.difficulty].label;
  var rows=mergedRows().sort(function(a,b){
   return b.score-a.score||String(a.date).localeCompare(String(b.date))});
  var highlightId=null;
@@ -1432,10 +1595,12 @@ function renderBoardList(){
   b.className=+b.dataset.v===boardFilter?"on":""});
  document.querySelectorAll("#segBoardDiff button").forEach(function(b){
   b.className=b.dataset.v===boardDiff?"on":""});
+ document.querySelectorAll("#segBoardLevel button").forEach(function(b){
+  b.className=+b.dataset.v===boardLevel?"on":""});
  var rows=mergedRows().sort(function(a,b){
   return b.score-a.score||String(a.date).localeCompare(String(b.date))}).slice(0,20);
  if(!rows.length){
-  $("boardList").innerHTML='<div class="empty">No '+boardFilter+'s · '+DIFF[boardDiff].label+
+  $("boardList").innerHTML='<div class="empty">No '+LEVELS[boardLevel-1].icon+' Level '+boardLevel+' · '+boardFilter+'s · '+DIFF[boardDiff].label+
    ' scores yet.<br>Play a round and be the first! 🎄</div>';return}
  var medals=["🥇","🥈","🥉"];
  $("boardList").innerHTML=rows.map(function(s,i){
@@ -1448,8 +1613,8 @@ function renderBoardList(){
    '<span class="pts">'+escapeHtml(s.score)+"</span></div>"}).join("");
 }
 function renderBoard(){renderBoardList();updateSyncNote();fetchBoard()}
-function openBoard(seconds,difficulty){
- boardFilter=seconds;boardDiff=difficulty||settings.difficulty;
+function openBoard(seconds,difficulty,level){
+ boardFilter=seconds;boardDiff=difficulty||settings.difficulty;boardLevel=level||levelSel;
  renderBoard();openSheet("boardWrap");
  flushOutbox(true); /* retry anything queued, then fetchBoard re-runs */
 }
@@ -1460,11 +1625,11 @@ $("saveBtn").addEventListener("click",function(){
  setSharedName(name);lsSet("clo-name",name);
  var taps=hits+misses;
  var entry={name:name,score:total(),hits:hits,bonus:bonus,difficulty:cfg.difficulty,
-  seconds:cfg.seconds,date:new Date().toISOString(),
-  run_id:newRunId(),board:boardKey(cfg.seconds,cfg.difficulty),
+  seconds:cfg.seconds,level:cfg.level,date:new Date().toISOString(),
+  run_id:newRunId(),board:boardKey(cfg.seconds,cfg.difficulty,cfg.level),
   played_at:new Date().toISOString(),
   meta:{hits:hits,bonus:bonus,device_id:getDeviceId(),
-   accuracy:taps?Math.round(hits/taps*100):100,best_streak:bestStreak,turbo_golds:turboBest,
+   accuracy:taps?Math.round(hits/taps*100):100,best_streak:bestStreak,turbo_golds:turboBest,level:cfg.level,
    reaction_ms:reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):null},
   synced:false};
  var rows=board();rows.push(entry);lsSet("clo-scores",rows.slice(-300));
@@ -1530,7 +1695,8 @@ function obSync(){
  var name=nm.value.trim();
  $("obSummary").textContent=(name?name+" · ":"")+(settings.mode==="practice"
   ?"🌲 Practice · "+DIFF[settings.difficulty].label
-  :settings.seconds+"s · "+DIFF[settings.difficulty].label);
+  :settings.seconds+"s · "+DIFF[settings.difficulty].label)
+  +" · "+LEVELS[levelSel-1].icon+" Level "+levelSel;
 }
 /* step 3 reuses the step-1 tree (gradient id renamed so the clone does
    not depend on the hidden step-1 SVG) */
@@ -1551,9 +1717,9 @@ $("obBack3").addEventListener("click",function(){obSync();obShow(2)});
 $("obSkip").addEventListener("click",closeOnboard);
 $("obPlay").addEventListener("click",function(){obSaveName();closeOnboard();startGame()});
 $("howBtn").addEventListener("click",openOnboard);
-$("boardBtn").addEventListener("click",function(){openBoard(settings.seconds)});
+$("boardBtn").addEventListener("click",function(){openBoard(settings.seconds,settings.difficulty,levelSel)});
 $("resBoardBtn").addEventListener("click",function(){
- openBoard(cfg?cfg.seconds:settings.seconds,cfg?cfg.difficulty:settings.difficulty)});
+ openBoard(cfg?cfg.seconds:settings.seconds,cfg?cfg.difficulty:settings.difficulty,cfg?cfg.level:levelSel)});
 $("boardDone").addEventListener("click",function(){closeSheet("boardWrap")});
 $("shareDone").addEventListener("click",function(){closeSheet("shareWrap")});
 
@@ -1595,7 +1761,33 @@ document.querySelectorAll("#segBoard button").forEach(function(b){
 document.querySelectorAll("#segBoardDiff button").forEach(function(b){
  b.addEventListener("click",function(){boardDiff=b.dataset.v;renderBoard()});
 });
-["settingsWrap","boardWrap","shareWrap"].forEach(function(id){
+document.querySelectorAll("#segBoardLevel button").forEach(function(b){
+ b.addEventListener("click",function(){boardLevel=+b.dataset.v;renderBoard()});
+});
+/* level picker: unlocked scenes selectable, locked ones say how to open */
+function renderLevelList(){
+ $("levelList").innerHTML=LEVELS.map(function(lvl,i){
+  var n=i+1,locked=n>levelUnlocked;
+  var goal=goalFor(n,settings.seconds,settings.difficulty);
+  var sub=locked?"🔒 Pass Level "+(n-1)+" to unlock"
+   :lvl.tag+" · goal "+goal+" golds"
+    +(levelBest[n]?" · best "+levelBest[n]:"");
+  return '<button class="lvlRow'+(n===levelSel?" sel":"")+(locked?" locked":"")+'" data-level="'+n+'"'+(locked?" disabled":"")+'>'
+   +'<span class="lvlIcon">'+lvl.icon+'</span>'
+   +'<span class="lvlMain"><span class="lvlName">Level '+n+' · '+lvl.name+'</span><br>'
+   +'<span class="lvlSub">'+sub+'</span></span>'
+   +'<span class="lvlStars">'+(locked?"🔒":levelStars[n]?"⭐".repeat(levelStars[n]):"")+'</span></button>';
+ }).join("");
+ document.querySelectorAll("#levelList .lvlRow").forEach(function(b){
+  b.addEventListener("click",function(){
+   levelSel=+b.dataset.level;lsSet("clo-level",levelSel);
+   buildBaubles(levelSel);showIdleExample();refreshStart();closeSheet("levelWrap");
+  });
+ });
+}
+$("levelBtn").addEventListener("click",function(){renderLevelList();openSheet("levelWrap")});
+$("levelDone").addEventListener("click",function(){closeSheet("levelWrap")});
+["settingsWrap","boardWrap","shareWrap","levelWrap"].forEach(function(id){
  $(id).addEventListener("click",function(e){if(e.target===$(id))closeSheet(id)});
 });
 
@@ -1607,6 +1799,13 @@ $("againBtn").addEventListener("click",function(){
  var now=performance.now();
  if(now<guardUntil||now-lastAgainTap<800)return;
  lastAgainTap=now;
+ startGame();
+});
+$("nextBtn").addEventListener("click",function(){
+ var now=performance.now();
+ if(now<guardUntil||now-lastAgainTap<800||!cfg)return;
+ lastAgainTap=now;
+ levelSel=Math.min(LEVELS.length,cfg.level+1);lsSet("clo-level",levelSel);
  startGame();
 });
 $("restartBtn").addEventListener("click",startGame);
@@ -2021,5 +2220,6 @@ try{
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
-</script></body>
+</script><script src="../updates.js" defer></script>
+</body>
 </html>

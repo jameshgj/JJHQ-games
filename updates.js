@@ -15,18 +15,17 @@ var UPDATES={
   "critter-rescue":{id:"2026-12-24-30-levels",kind:"updated",
     title:"🔄 Updated — now 30 levels!",
     text:"Levels 11–20 rebuilt much harder, plus 10 new ones. Scarce jobs, tight quotas, clocks ticking — good luck!"},
-  "christmas":{id:"2026-12-24-turbo",kind:"updated",
-    title:"🔄 Updated — Turbo streaks!",
-    text:"Clean hits in a row light up extra gold baubles, so fast fingers finally score more. Watch for ⚡ TURBO!"},
+  "christmas":{id:"2026-12-24-6-levels",kind:"updated",
+    title:"🔄 Updated — now 6 levels!",
+    text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
   "elf-bowling":{id:"2026-12-24-bend-bonus",kind:"updated",
     title:"🔄 Updated — bend it like Santa!",
     text:"Fair lane, no random sideways balls: aim over the elves, tap to bend mid-roll, 5 bonus rounds, near-miss points."},
   "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",
     title:"🔄 Updated — TANTRUM mash!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"}
-  /* Christmas levels + Minecraft levels workers: add your entry here
-     (new id + promo text) and swap the tile's flavour badge for
-     .badge-updated + data-update="<slug>" on the tile when you land. */
+  /* Minecraft levels worker: add your entry here (new id + promo
+     text) and swap the tile badge for .badge-updated + data-update. */
 };
 function seenKey(slug){return "jjhq_update_seen_"+slug;}
 function getSeen(slug){try{return localStorage.getItem(seenKey(slug));}catch(e){return null;}}
