@@ -361,6 +361,35 @@
   .settings-sound-btn{background:rgba(122,95,208,.16);color:#2b2140}
   @media(max-width:380px){header{padding:13px 9px 11px}.hero-family{padding:7px 8px}
     .play-label{display:none}.hero-family .name-set{font-size:14px}}
+
+  /* Header compress (James, 24 Dec 2026): translucent social strip, no white card */
+  header{padding:12px 12px 10px}
+  header .hero-chars{height:40px}
+  header .hero-chars svg{height:40px}
+  .hero-family{margin-top:7px;padding:7px 9px;border-radius:16px;color:#fff;
+    background:linear-gradient(135deg,rgba(43,33,64,.40),rgba(122,63,209,.26));
+    border:1px solid rgba(255,255,255,.38);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 rgba(43,33,64,.20);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .hero-family .presence-strip{color:#fff;font-size:12.5px;line-height:1.5;padding:0 2px}
+  .pres-label{color:#ffe066;text-shadow:0 1px 0 rgba(43,33,64,.35)}
+  .pres-chip{background:rgba(255,255,255,.93);color:#2b2140;padding:0 7px 0 1px;margin:1px}
+  .pres-ava{width:17px;height:17px;font-size:10px}
+  .hero-family .presence-strip:not([hidden]) + .name-box{margin-top:5px;
+    border-top:1px dashed rgba(255,255,255,.40);padding-top:6px}
+  .hero-family .name-form{padding:0}
+  .hero-family .name-row{flex-wrap:nowrap;gap:6px;align-items:center}
+  .hero-family .name-label{display:inline;font-size:17px;line-height:1;flex:0 0 auto}
+  .hero-family .name-input{flex:1 1 auto;min-width:0;max-width:none;height:38px;
+    padding:7px 12px;border:0;background:rgba(255,255,255,.96);color:#2b2140;font-size:15px}
+  .hero-family .name-save{height:38px;padding:7px 16px;background:#2b2140;color:#fff;
+    font-size:14px;flex:0 0 auto;box-shadow:0 3px 0 rgba(43,33,64,.35)}
+  .hero-family .name-set{color:#fff;gap:6px;font-size:14px}
+  .play-ava{width:26px;height:26px;font-size:13px}
+  .play-label{color:rgba(255,255,255,.88)}
+  .play-name{font-size:15px}
+  .hero-family .name-edit{background:rgba(255,255,255,.93);color:#5b2ea6;min-height:32px;padding:5px 11px}
+  header h1{font-size:clamp(26px,7.6vw,46px)}
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
     html{ scroll-behavior:auto; }
@@ -411,10 +440,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="name-box">
       <form class="name-form" id="nameForm">
-        <label class="name-label" for="nameInput">🏆 Your player name</label>
-        <p class="name-hint">Games use this name for your scores.</p>
         <div class="name-row">
-          <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="e.g. Harvey" aria-label="Your player name">
+          <label class="name-label" for="nameInput" aria-hidden="true">🏆</label>
+          <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="Name e.g. Harvey" aria-label="Your player name — games use this name for your scores">
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
@@ -2298,8 +2326,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(!presenceEl)return;
     var pres=presenceFrom(visits,scores,Date.now());
     if(!pres.entries.length){presenceEl.hidden=true;return;}
-    var shown=pres.entries.slice(0,4),
-        extra=pres.entries.length-shown.length;
+    var shown=pres.entries; /* list everyone — family-sized */
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
     presenceEl.textContent="";
     var lab=document.createElement("span");lab.className="pres-label";
@@ -2332,9 +2359,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         chip.appendChild(btn);
       }
     });
-    if(extra>0){var more=document.createElement("span");
-      more.className="pres-more";more.textContent=" +"+extra+" more";
-      presenceEl.appendChild(more);}
     presenceEl.hidden=false;
   }
   function loadPresence(){
