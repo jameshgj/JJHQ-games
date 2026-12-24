@@ -542,6 +542,24 @@ body:has(#s-battle.view-mine.on),body:has(#s-place.on){background:
 .tallyBar .tally{padding:7px 5px}
 button[hidden],.chip[hidden]{display:none!important}
 @media(max-width:380px){.tallyBar .tally{font-size:12px;gap:4px}.tallyBar .tally b{font-size:14px}.tallyBar .tally .ico{width:16px;height:16px}}
+
+/* Big Play ON the first graphic (James, Dec 24 14:51 PT) */
+.heroScene{height:214px}
+.heroScene .heroShip{left:2%;bottom:78px;width:84%}
+.heroScene .heroAim{right:4%;bottom:128px;width:54px;height:54px}
+.heroScene .callBubble{top:10px}
+#s-entry #playBtn{position:absolute;left:50%;bottom:15px;z-index:6;width:min(74%,308px);margin:0;
+ padding:15px 20px;font-size:32px;line-height:1;border-radius:999px;display:flex;align-items:center;
+ justify-content:center;gap:10px;transform:translateX(-50%);animation:heroPlayBob 2.6s ease-in-out infinite}
+#s-entry #playBtn .ico{width:30px;height:30px;flex:0 0 auto;margin:0}
+#s-entry #playBtn>span{flex:0 0 auto;margin:0;text-align:center}
+#s-entry #playBtn:active{transform:translateX(-50%) translateY(4px);
+ box-shadow:0 4px 0 #a96a00,0 10px 20px rgba(0,0,0,.35),inset 0 2px 0 #fff}
+@keyframes heroPlayBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-3px)}}
+@media(max-width:380px){.heroScene{height:200px}.heroScene .heroShip{bottom:74px;width:86%}
+ .heroScene .heroAim{bottom:120px;width:50px;height:50px}
+ #s-entry #playBtn{width:min(78%,288px);font-size:29px;padding:14px 16px;bottom:13px}}
+@media(prefers-reduced-motion:reduce){#s-entry #playBtn{animation:none}}
 </style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
@@ -549,10 +567,9 @@ button[hidden],.chip[hidden]{display:none!important}
 <section class="screen" id="s-entry">
   <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><button class="gearBtn" id="gearBtn" aria-label="Settings" aria-expanded="false" title="Settings"></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <p class="tagline" id="entryTag"></p>
-  <div class="hero" id="heroScene" aria-hidden="true"></div>
+  <div class="hero"><div id="heroScene" aria-hidden="true"></div><button class="play" id="playBtn" aria-label="Play North Pole Battleships"></button></div>
   <div id="entryGames" hidden></div>
   <div id="nameBox"></div>
-  <button class="play" id="playBtn"></button>
   <div class="settingsPanel" id="settingsPanel" hidden>
     <button class="chip" id="howBtn"></button>
     <button class="chip" id="soundBtn"></button>
@@ -1268,9 +1285,11 @@ function renderBattle(){if(!cur)return;var g=cur;
  if(lastViewMine!==viewMine){lastViewMine=viewMine;showViewBanner(viewMine)}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
  var sunkCellsE=new Set(),sunkCellsM=new Set();
- var tb=$("tallyBar");if(tb){var leftE=5-sunkE.length;
-  tb.innerHTML='<span class="tally">'+ico("anchor")+'<span>Enemy left</span><b>'+leftE+'/5</b></span>'+
-   '<span class="tally">'+ico("target")+'<span>Hits</span><b>'+g.myHits.size+'</b></span>'+
+ var tb=$("tallyBar");if(tb){/* tally follows the tab: boats remaining + struck on the side you're looking at */
+  var leftV=viewMine?5-sunkM.length:5-sunkE.length,struckV=viewMine?g.oppHits.size:g.myHits.size;
+  tb.setAttribute("aria-label",viewMine?"Your fleet tally":"Enemy tally");
+  tb.innerHTML='<span class="tally">'+ico("anchor")+'<span>'+(viewMine?"Fleet left":"Enemy left")+'</span><b>'+leftV+'/5</b></span>'+
+   '<span class="tally">'+ico("target")+'<span>Struck</span><b>'+struckV+'</b></span>'+
    '<span class="tally'+(g.wpn.torpedo<=0?" spent":"")+'">'+ico("torpedo")+'<span>Torpedo</span><b>\u00d7'+g.wpn.torpedo+'</b></span>'}
  sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
  sunkM.forEach(function(s){s.cells.forEach(function(c){sunkCellsM.add(c)})});
