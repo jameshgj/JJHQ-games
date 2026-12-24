@@ -18,9 +18,9 @@ var UPDATES={
   "christmas":{id:"2026-12-24-6-levels",kind:"updated",
     title:"🔄 Updated — now 6 levels!",
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
-  "elf-bowling":{id:"2026-12-24-bend-bonus",kind:"updated",
+  "elf-bowling":{id:"2026-12-24-no-slider-bend",kind:"updated",
     title:"🔄 Updated — bend it like Santa!",
-    text:"Fair lane, no random sideways balls: aim over the elves, tap to bend mid-roll, 5 bonus rounds, near-miss points."},
+    text:"No slider! Bowl straight, then tap the big round BEND buttons to curve it in. Bonus rounds are much less wordy too."},
   "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",
     title:"🔄 Updated — TANTRUM mash!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"}

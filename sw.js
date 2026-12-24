@@ -5,7 +5,7 @@
    in-app browsers. Assets: cache-first with background refresh.
    New workers skipWaiting + claim immediately so an update never waits
    for every tab/in-app browser to close. */
-const CACHE='jjhq-games-v2026-12-24-114';
+const CACHE='jjhq-games-v2026-12-24-115';
 const CORE=['./','index.html','humbird/','christmas/','minecraft/','rawr/','real-dream/','brighton-seagull/','critter-rescue/','leaderboards/','updates.js','icon.svg','manifest.webmanifest','404.html'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{
