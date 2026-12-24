@@ -683,6 +683,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 var W = 480, H = 960, CELL = 6, GW = W / CELL, GH = H / CELL;
 var EMPTY = 0, DIRT = 1, STEEL = 2, BRICK = 4, GATE = 8;
 var WALK_SPEED = 44, SAFE_FALL = 215;
+/* A brolly is for ONE big drop: it opens only once a fall is too far to
+   land safely, folds away on landing, and flips inside-out on a mega-drop
+   past BROLLY_MAX. Permanent parachutes let critters sail past whole
+   ledges, gates and brambles (James's kid, Dec 24) — no more. Intended
+   big drops are 310-430px, so 460 keeps every designed float safe. */
+var BROLLY_MAX = 460;
 
 function $(id){ return document.getElementById(id); }
 function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
@@ -697,7 +703,7 @@ var SKILLS = {
   basher: {icon:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
   miner:  {icon:"⚒️", name:"Miner",   color:"#ffe3a3", blurb:"Mines a diagonal tunnel down and forwards."},
   climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls (candy gates are too slippery!)."},
-  floater:{icon:"☂️", name:"Floater", color:"#e3d4ff", blurb:"Floats down safely with a brolly."}
+  floater:{icon:"☂️", name:"Floater", color:"#e3d4ff", blurb:"One brolly for one big drop — it folds when you land!"}
 };
 var SKILL_ORDER = ["blocker","digger","builder","basher","miner","climber","floater"];
 var NAMES = ["Biscuit","Pickle","Noodle","Waffles","Sprout","Bubbles","Mochi","Pepper",
@@ -739,10 +745,10 @@ var LEVELS = [
    teach:{icon:"🧗", title:"New job: Climber!", text:"Steel is too hard to bash. Give every critter Climber boots and up and over the steel wall they go, then down to home!"},
    hint:"Tap 🧗 Climber, then tap each critter before the steel wall!" },
  { name:"Float Down", total:8, quota:6, spawnEvery:2.2, hatch:{x:80,y:105}, exit:{x:400,y:900},
-   skills:{floater:10}, water:[],
+   skills:{floater:20}, water:[],
    shapes:[R(0,160,300,34),R(150,470,290,34),R(0,900,480,60)],
-   teach:{icon:"☂️", title:"New job: Floater!", text:"Those are VERY big drops — much too far to fall! A Floater opens a brolly and drifts down safely, ledge to ledge."},
-   hint:"Tap ☂️ Floater, then tap each critter before the edge!" },
+   teach:{icon:"☂️", title:"New job: Floater!", text:"Those are VERY big drops — much too far to fall! A Floater's brolly opens for one big drop, then folds away when they land. Two big drops means tapping Floater again on the middle ledge!"},
+   hint:"Tap ☂️ Floater before EACH big drop — brollies fold on landing!" },
  { name:"Two Jobs", total:10, quota:7, spawnEvery:1.9, hatch:{x:90,y:125}, exit:{x:405,y:852},
    skills:{digger:3, builder:3, blocker:1}, water:[],
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,330,34),R(80,505,400,34),R(40,650,300,34),R(0,795,300,34),R(0,900,480,60),R(336,852,144,108)],
@@ -754,10 +760,10 @@ var LEVELS = [
    teach:{icon:"🛑⛏️", title:"Steel & Water", text:"Dig through the dirt half of the floor — steel will not budge! Then block them on the lower ledge before the splashy pool."},
    hint:"⛏️ Dig the sandy half — grey steel won't budge!" },
  { name:"Grand Rescue", total:12, quota:8, spawnEvery:2.0, hatch:{x:80,y:105}, exit:{x:405,y:852},
-   skills:{basher:2, floater:12, builder:3, blocker:2, digger:2, climber:2},
+   skills:{basher:2, floater:14, builder:3, blocker:2, digger:2, climber:2},
    water:[],
    shapes:[R(0,160,300,34),R(0,320,440,34),R(360,212,48,108),R(200,640,280,34),R(40,785,300,34),R(0,900,480,60),R(336,852,144,108)],
-   teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash the wall, float the huge drop, then build up the last step home. Bring them all down safely!"},
+   teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash the wall, float the huge drop (brollies fold when they land!), then build up the last step home. Bring them all down safely!"},
    hint:"Bash 🔨, float ☂️ the big drop, build 🧱 home!" },
  { name:"Mine Diagonal", total:10, quota:9, spawnEvery:1.3, hatch:{x:80,y:115}, exit:{x:400,y:900}, timeLimit:80,
    skills:{miner:1}, water:[],
@@ -851,11 +857,11 @@ var LEVELS = [
    teach:{icon:"🥚🥚🔨", title:"Twin Trouble", text:"Two teams, one Basher, brambles below and a step to build. Watch both hatches and save 17 of 18! ⏱"},
    hint:"Bash 🔨 once, build over 🌵, build 🧱 home!" },
  { name:"Float & Gate", total:16, quota:15, spawnEvery:1.15, hatch:{x:80,y:105}, exit:{x:405,y:852}, timeLimit:85,
-   skills:{floater:16, builder:1, blocker:1}, water:[],
+   skills:{floater:18, builder:2, blocker:1}, water:[],
    shapes:[R(0,160,300,34),R(150,470,330,34),R(150,362,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
    gates:[{id:0,x:150,y:362,w:42,h:108}], switches:[{x:240,y:470,gate:0}],
    hazards:[{x:170,y:750,w:100,h:26}],
-   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop. The gate blocks the next drop — stomp its red button on the way back to open it. Build over the brambles, then build home. Every critter needs a brolly! ⏱"},
+   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop — brollies fold when they land, so no parachuting past the brambles! The gate blocks the next drop: stomp its red button on the way back to open it. Then build over the brambles home. Every critter needs a brolly! ⏱"},
    hint:"Float ☂️ everyone, button 🍬, build 🌵+🧱!" },
  { name:"Steel Maze", total:16, quota:15, spawnEvery:1.1, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:100,
    skills:{builder:3, miner:1, blocker:1}, water:[],
@@ -958,7 +964,7 @@ function spawnCritter(g){
   var hatch=hatches[i%hatches.length];
   var c={ id:g.nextId++, x:hatch.x, y:hatch.y, dir:hatch.dir||1, state:"faller",
     vy:0, fallStart:hatch.y, variant:VARIANTS[i%4], name:NAMES[i%NAMES.length], portalT:0,
-    climber:false, floater:false, bricks:0, actionT:0, emptySwings:0,
+    climber:false, floater:false, brollyOpen:false, bricks:0, actionT:0, emptySwings:0,
     bubble:"", bubbleUntil:0, animT:Math.random()*6.28, stateT:0, counted:false };
   g.critters.push(c); g.spawned++;
   emit(g,"spawn",c);
@@ -979,8 +985,12 @@ function assignSkill(g,c,skill){
   if(skill==="floater"){
     if(c.floater) return no("Already floaty!");
     if(c.state!=="walker"&&c.state!=="faller"&&c.state!=="blocker") return no("Not right now!");
-    c.floater=true; if(c.state==="faller") c.vy=Math.min(c.vy,55);
-    bubble(g,c,"☂️ Wheee-safe!");
+    c.floater=true;
+    /* mid-fall rescue: if this fall is already too far, open at once */
+    if(c.state==="faller"&&c.y-c.fallStart>SAFE_FALL){
+      c.brollyOpen=true; c.vy=Math.min(c.vy,56);
+      bubble(g,c,"☂️ Brolly open!");
+    } else bubble(g,c,"☂️ Brolly ready — one big drop!");
   } else if(skill==="climber"){
     if(c.climber) return no("Already climby!");
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
@@ -1106,9 +1116,22 @@ function stepWalker(g,c,dt){
   }
 }
 function stepFaller(g,c,dt){
-  if(c.floater){
+  var fellSoFar=c.y-c.fallStart;
+  if(c.floater&&!c.brollyOpen&&fellSoFar>SAFE_FALL){
+    /* the fall just became too far to land safely: brolly opens */
+    c.brollyOpen=true; c.vy=Math.min(c.vy,56);
+    bubble(g,c,"☂️ Brolly open!",1.2);
+  }
+  if(c.floater&&fellSoFar>BROLLY_MAX){
+    /* mega-drop past whole ledges: the brolly flips inside-out */
+    c.floater=false; c.brollyOpen=false;
+    bubble(g,c,"☂️💨 Too far — brolly flipped!",2.2,"error");
+    emit(g,"brolly-flip",c);
+  }
+  if(c.brollyOpen){
     c.vy=Math.min(c.vy+320*dt,56);
-    c.x=clamp(c.x+c.dir*20*dt,14,W-14);
+    /* a gentle drift, not a sail: brollies drop nearly straight down */
+    c.x=clamp(c.x+c.dir*10*dt,14,W-14);
   } else {
     c.vy=Math.min(c.vy+920*dt,440);
   }
@@ -1119,12 +1142,16 @@ function stepFaller(g,c,dt){
     if(solidPx(g,c.x,yy)){
       c.y=Math.floor(yy/CELL)*CELL;
       var fell=c.y-c.fallStart;
-      if(!c.floater&&fell>SAFE_FALL){
+      if(fell>SAFE_FALL&&!c.brollyOpen){
         setLost(g,c,"dizzy"); bubble(g,c,"💫 Oof… dizzy…",2);
         emit(g,"dizzy",c);
       } else {
         c.state="walker"; c.stateT=0;
-        if(c.floater) bubble(g,c,"☂️ Soft landing!",1.3);
+        if(c.brollyOpen){
+          /* one big drop done: the brolly folds away */
+          c.floater=false; c.brollyOpen=false;
+          bubble(g,c,"☂️ Soft landing — brolly folded!",1.5);
+        }
         emit(g,"land",c);
       }
       return;
@@ -1629,7 +1656,7 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
   } else {
     ctx.strokeStyle="#22304a"; ctx.lineWidth=1.7; ctx.lineCap="round";
     ctx.beginPath();
-    if(c.state==="faller"&&!c.floater) ctx.arc(2,-11,2.6,0,6.29);
+    if(c.state==="faller"&&!c.brollyOpen) ctx.arc(2,-11,2.6,0,6.29);
     else ctx.arc(2,-13.5,3.4,0.25,2.7);
     ctx.stroke();
     if(c.variant==="panda"){ ctx.fillStyle=col.patch; ellipse(ctx,2,-15.5,2.2,1.5); }
@@ -1694,7 +1721,15 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.fillStyle="#58c24a"; ellipse(ctx,4+f1,-2.5,5.6,3.4); ellipse(ctx,-4+f2,-2.5,5.6,3.4);
   }
   ctx.restore();
-  if(c.floater&&(c.state==="faller")){
+  if(c.floater&&!c.brollyOpen){
+    /* folded brolly carried on the back, ready for one big drop */
+    ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
+    ctx.strokeStyle="#ff8fc7"; ctx.lineWidth=3; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(-11,-22); ctx.lineTo(-15,-6); ctx.stroke();
+    ctx.fillStyle="#ffd93d"; circle(ctx,-11,-23,3);
+    ctx.restore();
+  }
+  if(c.brollyOpen&&(c.state==="faller")){
     ctx.save(); ctx.translate(x,y-34*scale); ctx.scale(scale,scale);
     ctx.rotate(calm?0:Math.sin(time*3+c.id)*0.12);
     ctx.fillStyle="#ff8fc7";
@@ -3011,92 +3046,82 @@ function firstWalker(g,pred){
   return null;
 }
 window.__critterTest=function(){
+  /* Intended-route policies in current 480x960 portrait geometry
+     (the old landscape coordinates verified nothing). Plus a regression:
+     the parachute hack on Float & Gate must NOT reach quota. */
+  function job(g,f,k,skill,pred){
+    if(f[k]) return;
+    var c=firstWalker(g,pred);
+    if(c&&assignSkill(g,c,skill).ok) f[k]=true;
+  }
+  function floatAll(g){
+    g.critters.forEach(function(c){
+      if((c.state==="walker"||c.state==="faller")&&!c.floater) assignSkill(g,c,"floater");
+    });
+  }
+  function buildHome(g,f){
+    job(g,f,"home","builder",function(c){ return c.y>880&&c.x>240&&c.x<330&&c.dir>0; });
+  }
   var results=[];
   results.push(runSim(0,null));
   results.push(runSim(1,function(g,f){
-    if(f.done) return;
-    var c=firstWalker(g,function(c){ return c.x>=590; });
-    if(c&&assignSkill(g,c,"blocker").ok) f.done=true;
+    job(g,f,"b1","blocker",function(c){ return Math.abs(c.y-320)<8&&c.x>330&&c.dir>0; });
+    job(g,f,"b2","blocker",function(c){ return Math.abs(c.y-620)<8&&c.x>250&&c.dir>0; });
   }));
   results.push(runSim(2,function(g,f){
-    if(f.done) return;
-    var c=firstWalker(g,function(c){ return c.x>=400&&c.y<300; });
-    if(c&&assignSkill(g,c,"digger").ok) f.done=true;
+    var sandy={180:[0,240],360:[240,480],540:[0,240],700:[240,480]};
+    Object.keys(sandy).forEach(function(y){
+      var r=sandy[y];
+      job(g,f,"dig"+y,"digger",function(c){
+        return Math.abs(c.y-(+y))<8&&c.x>r[0]+140&&c.x<r[1]-20;
+      });
+    });
   }));
-  results.push(runSim(3,function(g,f){
-    if(f.done) return;
-    var c=firstWalker(g,function(c){ return c.x>=500&&c.dir>0; });
-    if(c&&assignSkill(g,c,"builder").ok) f.done=true;
-  }));
+  results.push(runSim(3,function(g,f){ buildHome(g,f); }));
   results.push(runSim(4,function(g,f){
-    if(f.done) return;
-    var c=firstWalker(g,function(c){ return c.x>=415&&c.dir>0; });
-    if(c&&assignSkill(g,c,"basher").ok) f.done=true;
+    job(g,f,"bash","basher",function(c){ return Math.abs(c.y-315)<8&&c.x>295&&c.x<358&&c.dir>0; });
   }));
   results.push(runSim(5,function(g){
     g.critters.forEach(function(c){
       if(c.state==="walker"&&!c.climber) assignSkill(g,c,"climber");
     });
   }));
-  results.push(runSim(6,function(g){
-    g.critters.forEach(function(c){
-      if((c.state==="walker"||c.state==="faller")&&!c.floater) assignSkill(g,c,"floater");
-    });
-  }));
+  results.push(runSim(6,function(g){ floatAll(g); }));
   results.push(runSim(7,function(g,f){
-    if(!f.dug){
-      var c=firstWalker(g,function(c){ return c.x>=320&&c.y<330; });
-      if(c&&assignSkill(g,c,"digger").ok) f.dug=true;
-    }
-    if(!f.built){
-      var b=firstWalker(g,function(c){ return c.y>440&&c.x>=560&&c.dir>0; });
-      if(b&&assignSkill(g,b,"builder").ok) f.built=true;
-    }
+    job(g,f,"dig","digger",function(c){ return Math.abs(c.y-180)<8&&c.x>140&&c.x<225; });
+    buildHome(g,f);
   }));
   results.push(runSim(8,function(g,f){
-    if(!f.blocked){
-      var c=firstWalker(g,function(c){ return c.x>=625&&c.y<330; });
-      if(c&&assignSkill(g,c,"blocker").ok) f.blocked=true;
-    }
-    if(f.blocked&&!f.dug){
-      var d=firstWalker(g,function(c){ return c.x<=350&&c.y<330&&c.dir<0; });
-      if(d&&assignSkill(g,d,"digger").ok){ f.dug=true; f.dugT=g.t; }
-    }
-    if(f.dug&&!f.released&&g.saved>=5){
-      g.critters.forEach(function(c){
-        if(c.state==="blocker"){ releaseBlocker(g,c,false); }
-      });
-      f.released=true;
-    }
+    job(g,f,"dig","digger",function(c){ return Math.abs(c.y-340)<8&&c.x<230&&c.dir<0; });
+    job(g,f,"b","blocker",function(c){ return Math.abs(c.y-650)<8&&c.x>240&&c.dir>0; });
   }));
   results.push(runSim(9,function(g,f){
     g.critters.forEach(function(c){
-      if((c.state==="walker"||c.state==="faller")&&!c.floater&&c.y<430)
-        assignSkill(g,c,"floater");
+      if((c.state==="walker"||c.state==="faller")&&!c.floater&&c.y<430) assignSkill(g,c,"floater");
     });
-    if(!f.bashed){
-      var c=firstWalker(g,function(c){ return c.x>=255&&c.y<270&&c.dir>0; });
-      if(c&&assignSkill(g,c,"basher").ok) f.bashed=true;
-    }
-    if(!f.blocked){
-      var b=firstWalker(g,function(c){ return c.y>430&&c.x>=705&&c.dir>0; });
-      if(b&&assignSkill(g,b,"blocker").ok) f.blocked=true;
-    }
-    f.built=f.built||0;
-    if(f.blocked&&f.built<3){
-      var d=firstWalker(g,function(c){
-        return c.dir>0&&((c.y>430&&c.x>=665&&c.x<700)||(c.y<=450&&c.x>=740));
-      });
-      if(d&&assignSkill(g,d,"builder").ok) f.built++;
-    }
-    if(g.saved>=1&&!f.released){
-      g.critters.forEach(function(c){
-        if(c.state==="blocker"){ releaseBlocker(g,c,false); }
-      });
-      f.released=true;
-    }
+    job(g,f,"bash","basher",function(c){ return Math.abs(c.y-320)<8&&c.x>295&&c.x<358&&c.dir>0; });
+    buildHome(g,f);
   }));
-  return {pass:results.every(function(r){ return r.ok&&r.finished; }),results:results};
+  /* Float & Gate intended route: float, gate, build over brambles */
+  results.push(runSim(24,function(g,f){
+    g.critters.forEach(function(c){
+      if((c.state==="walker"||c.state==="faller")&&!c.floater&&c.y<200) assignSkill(g,c,"floater");
+    });
+    job(g,f,"bramble","builder",function(c){
+      return Math.abs(c.y-750)<8&&c.x>132&&c.x<150&&c.dir>0;
+    });
+    buildHome(g,f);
+  }));
+  var hack=runSim(24,function(g,f){
+    g.critters.forEach(function(c){
+      if((c.state==="walker"||c.state==="faller")&&!c.floater&&c.y<200) assignSkill(g,c,"floater");
+    });
+    job(g,f,"bl","blocker",function(c){
+      return Math.abs(c.y-605)<8&&c.x>60&&c.x<130&&c.dir<0;
+    });
+  });
+  return {pass:results.every(function(r){ return r.ok&&r.finished; })&&!hack.ok,
+          results:results,parachuteHack:hack};
 };
 
 /* ---------------- init ---------------- */
