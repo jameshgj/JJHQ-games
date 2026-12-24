@@ -403,7 +403,7 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
  box-shadow:0 16px 36px rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.65),inset 0 -10px 22px rgba(154,98,3,.22);
  backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
  animation:playCircleBob 2.2s ease-in-out infinite}
-#playFamily svg{width:56px;height:56px;margin-left:7px;display:block;
+#playFamily svg{width:56px;height:56px;margin:0;display:block;
  filter:drop-shadow(0 4px 7px rgba(91,33,0,.45))}
 #playFamily:active{transform:translate(-50%,-50%) scale(.94)}
 @keyframes playCircleBob{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-53%) scale(1.025)}}
@@ -458,6 +458,27 @@ div.gameRow{cursor:default}
 .toprow:has(.backBtn){gap:6px}
 @media (max-width:360px){.toprow:has(.backBtn) h1{font-size:23px}}
 
+/* Exit/delete + turn reminders (James, 24 Dec 15:35 PT): every game in
+   Your games can be deleted; an involved opponent is told. When it is
+   their turn (or they must accept), a Remind button sends a fresh
+   your-turn toast to them. Tools sit under the row, never overlapping. */
+.gameWrap{margin:0 0 10px}.gameWrap .gameRow{margin-bottom:0}
+.rowTools{display:flex;gap:7px;margin-top:7px}
+.rowTools button{flex:1;min-height:44px;border:0;border-radius:999px;padding:9px 10px;
+ font:inherit;font-size:14px;font-weight:1000;cursor:pointer;white-space:nowrap}
+.rowTools .remindB{background:linear-gradient(160deg,#ffe066,#ffb703);color:#5b2c00;
+ box-shadow:0 5px 14px rgba(0,0,0,.3)}
+.rowTools .deleteB{background:rgba(157,28,28,.88);color:#fff7ea;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.rowTools button:disabled{opacity:.72;cursor:default}
+.rowTools button:active:not(:disabled){transform:scale(.97)}
+.noticeRow{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:11px 12px;
+ border-radius:18px;background:linear-gradient(160deg,rgba(255,209,102,.96),rgba(255,150,60,.96));
+ color:#5b2c00;font-weight:900;line-height:1.3;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.noticeRow span{flex:1;min-width:0;overflow-wrap:break-word}
+.noticeRow button{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;
+ background:rgba(91,44,0,.16);color:#5b2c00;font:inherit;font-size:18px;font-weight:1000;cursor:pointer}
+@media (max-width:360px){.rowTools button{font-size:13px;padding:8px 6px}}
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -475,7 +496,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen on" id="s-entry">
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
- <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family" title="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 11.5 L37.5 24 L17 36.5 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/></svg></button>
+ <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family" title="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11.5 L34.5 24 L14 36.5 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/></svg></button>
  <p class="entryNote">Live competitive — play live, or take turns over days.</p></div>
 </section>
 
@@ -490,7 +511,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <div class="toprow"><button class="iconBtn backBtn" type="button" data-back="s-entry" aria-label="Back to Connect Four menu" title="Back to Connect Four menu"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 8 L15 24 L31 40" fill="none" stroke="#fff7ea" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="10" r="3.2" fill="#ef476f"/><circle cx="35" cy="38" r="3.2" fill="#06d6a0"/></svg></button><h1>Family games</h1><button class="iconBtn gearBtn" type="button" data-settings="s-lobby" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag" id="lobbyHello"></p>
  <div class="lobbyConsole">
- <div class="card"><h2>Your games</h2><div id="myGames"><p class="empty">Loading…</p></div></div>
+ <div class="card"><h2>Your games</h2><div id="lobbyNotices"></div><div id="myGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>Waiting to join</h2><div id="openGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>New game — who are you?</h2>
   <div class="sidePick">
@@ -567,8 +588,12 @@ function pieceSVG(side){
 /* ---------- sound ---------- */
 var AC=null,MASTER=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
-  MASTER=AC.createGain();MASTER.gain.value=.92;
-  var comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=5;
+  /* Clarity (James, 24 Dec: audio garbled): master was .92 into a
+     hard compressor — layered bells/clacks pumped and clipped.
+     Quieter master, gentle compression, sounds stay distinct. */
+  MASTER=AC.createGain();MASTER.gain.value=.55;
+  var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;
+  comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.18;
   MASTER.connect(comp);comp.connect(AC.destination)}catch(e){}}
  if(AC&&AC.state==="suspended")AC.resume();return AC}
 function tone(f,t0,dur,type,vol,glide){var a=ac();if(!a||!soundOn)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
@@ -583,7 +608,7 @@ function noiseHit(t0,dur,vol,fFrom,fTo,type){var a=ac();if(!a||!soundOn)return;
  var src=a.createBufferSource();src.buffer=buf;
  var fl=a.createBiquadFilter();fl.type=type||"bandpass";var t=a.currentTime+t0;
  fl.frequency.setValueAtTime(fFrom,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,fTo),t+dur);fl.Q.value=1.1;
- var g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);
  src.connect(fl);fl.connect(g);g.connect(MASTER);src.start(t)}
 function bell(f,t0,vol){tone(f,t0,.55,"sine",vol);tone(f*2.76,t0,.28,"sine",vol*.32);tone(f*5.4,t0,.12,"sine",vol*.12)}
 function clack(t0,side){noiseHit(t0,.09,.5,side==="elf"?2600:1900,700);tone(side==="elf"?210:165,t0,.14,"sine",.34,90);
@@ -779,13 +804,16 @@ function parseMeta(m){if(!m)return{};if(typeof m==="object")return m;try{return 
 function buildGames(rows){var games={};
  rows.slice().sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))}).forEach(function(row){
   var m=parseMeta(row.meta);if(!m.gid)return;
-  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at,test:!!m.test};
+  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at,test:!!m.test,reminders:[],deletedBy:null,deletedAt:null};
   var g=games[m.gid];if(!g)return;if(m.test)g.test=true;
   if(m.t==="join"&&!g.guest&&!eq(row.name,g.host)&&(!g.target||eq(g.target,row.name)))g.guest=row.name;
   if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
-  if(m.t==="cancel"&&eq(row.name,g.host))g.over="cancelled";
-  if(m.t==="resign")g.over="resign:"+row.name;
-  if(m.t==="decline")g.over="declined";
+  if(m.t==="cancel"&&eq(row.name,g.host)&&!g.over){g.over="cancelled";g.deletedBy=row.name;g.deletedAt=row.played_at}
+  if(m.t==="delete"&&(eq(row.name,g.host)||eq(row.name,g.guest)||eq(row.name,g.target))&&!g.over){
+   g.over="deleted:"+row.name;g.deletedBy=row.name;g.deletedAt=row.played_at}
+  if(m.t==="remind")g.reminders.push({by:row.name,to:m.to||null,at:row.played_at,n:m.n});
+  if(m.t==="resign"&&!g.over)g.over="resign:"+row.name;
+  if(m.t==="decline"&&!g.over){g.over="declined";g.deletedBy=row.name;g.deletedAt=row.played_at}
  });
  Object.keys(games).forEach(function(k){var g=games[k];
   g.moves.sort(function(a,b){return a.n-b.n});
@@ -912,14 +940,70 @@ function registerLoggedPlayer(){var name=myName();if(!name||isTestName(name))ret
    nobody (creation now happens with the first piece — see
    newGame/playCol; legacy empty rows are hidden and the host's
    own stale ones auto-cancelled). */
-var challengeModalGid=null,emptyCancelSent={};
+var challengeModalGid=null,emptyCancelSent={},lobbyGames={};
+function storedList(k){try{return JSON.parse(localStorage.getItem(k)||"[]")||[]}catch(e){return[]}}
+function storeList(k,v){try{localStorage.setItem(k,JSON.stringify(v.slice(-160)))}catch(e){}}
+function hiddenGames(){return storedList("jjhq_c4_hidden_games")}
+function hideGame(gid){var h=hiddenGames();if(h.indexOf(gid)<0)h.push(gid);
+ storeList("jjhq_c4_hidden_games",h)}
+function seenNotices(){return storedList("jjhq_c4_notice_seen")}
+function oppOf(g,me){return eq(g.host,me)?(g.guest||g.target||null):g.host}
+function canRemind(g,me){var opp=oppOf(g,me);
+ return !!opp&&!g.over&&((g.guest&&eq(g.turn,opp))||(!g.guest&&eq(g.host,me)&&eq(g.target,opp)))}
+function remindedAt(gid){try{return (JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{})[gid]||0}catch(e){return 0}}
+function markReminded(gid){try{var m=JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{};
+ m[gid]=Date.now();localStorage.setItem("jjhq_c4_reminded",JSON.stringify(m))}catch(e){}}
+function reminderCount(g,me){var opp=oppOf(g,me);
+ return (g.reminders||[]).filter(function(r){
+  return eq(r.by,me)&&eq(r.to,opp)&&(r.n==null||r.n===g.moves.length)}).length}
+function remindLabel(g,me,sent){var opp=oppOf(g,me),n=reminderCount(g,me);
+ return sent?("Reminder sent ✓"+(n?" ("+n+"×)":""))
+  :("🔔 Remind "+opp+(n?" ("+n+"×)":""))}
+function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind(g,me))return;
+ if(btn){btn.disabled=true;btn.textContent="Sending…"}
+ if(!g.reminders)g.reminders=[];
+ var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
+ g.reminders.push(optimistic);
+ post({t:"remind",gid:g.gid,to:opp,n:g.moves.length},
+  "c4-remind-"+g.gid+"-"+Date.now().toString(36)).then(function(res){
+   if(res&&res.ok===false){g.reminders=g.reminders.filter(function(r){return r!==optimistic});
+    if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=remindLabel(g,me,false)}return}
+   markReminded(g.gid);
+   if(btn&&btn.isConnected){btn.textContent=remindLabel(g,me,true);
+    setTimeout(function(){if(btn.isConnected){btn.disabled=false;
+     btn.textContent=remindLabel(g,me,false)}},60000)}
+  })}
+function deleteGame(g,after){var me=myName(),opp=oppOf(g,me);
+ var finished=!!g.over;
+ var msg=finished?"Remove this finished game from your games?"
+  :opp?("Exit and delete this game? "+opp+" will be told it was deleted.")
+  :"Delete this waiting game?";
+ if(!confirm(msg))return;
+ hideGame(g.gid);
+ if(finished){if(after)after();else refreshLobby();return}
+ post({t:"delete",gid:g.gid,to:opp||null},
+  "c4-delete-"+g.gid+"-"+me).then(function(){if(after)after();else refreshLobby()})}
+function noticeFor(g,me){
+ if(!g.deletedBy||eq(g.deletedBy,me))return null;
+ if(!(eq(g.guest,me)||eq(g.target,me)||eq(g.host,me)))return null;
+ if(g.over==="cancelled"&&!g.guest&&!eq(g.target,me))return null;
+ var at=Date.parse(g.deletedAt)||0;
+ if(at&&Date.now()-at>7*24*3600*1000)return null;
+ var key=g.gid+"|"+g.over+"|"+g.deletedAt;
+ if(seenNotices().indexOf(key)>=0)return null;
+ var text=g.over==="declined"?(g.deletedBy+" declined your challenge.")
+  :(g.deletedBy+" deleted your Connect Four game.");
+ return {key:key,text:text}}
 function pendingChallengeFor(g,me){
  return !g.over&&!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0}
 function refreshLobby(){fetchRows().then(function(rows){
  if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";return}
- var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[];
+ var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[],notices=[];lobbyGames=games;
  Object.keys(games).forEach(function(k){var g=games[k];
-  if(g.over==="cancelled"||g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
+  if(g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
+  var notice=noticeFor(g,me);if(notice)notices.push(notice);
+  if(hiddenGames().indexOf(g.gid)>=0)return;
+  if(g.over==="cancelled"||(g.over&&g.over.indexOf("deleted:")===0))return;
   if(!g.moves.length&&!g.over){
    /* empty game: never listed; tidy the host's own stale ones */
    if(eq(g.host,me)&&Date.now()-Date.parse(g.created)>10*60*1000&&!emptyCancelSent[g.gid]){
@@ -929,6 +1013,14 @@ function refreshLobby(){fetchRows().then(function(rows){
   if(eq(g.host,me)||eq(g.guest,me)||pendingChallengeFor(g,me))mine.push(g);
   else if(!g.guest&&!g.over&&!g.target)open.push(g);
   if(pendingChallengeFor(g,me))challenges.push(g)});
+ notices.sort(function(a,b){return a.key.localeCompare(b.key)});
+ $("lobbyNotices").innerHTML=notices.map(function(n){
+   return '<div class="noticeRow"><span>🔔 '+esc(n.text)+'</span>'
+    +'<button type="button" data-notice="'+esc(n.key)+'" aria-label="Dismiss notice">✕</button></div>'}).join("");
+ document.querySelectorAll("[data-notice]").forEach(function(b){b.onclick=function(){
+   var seen=seenNotices(),key=b.getAttribute("data-notice");
+   if(seen.indexOf(key)<0)seen.push(key);
+   storeList("jjhq_c4_notice_seen",seen);refreshLobby()}});
  challenges.sort(function(a,b){return String(a.created).localeCompare(String(b.created))});
  mine.sort(function(a,b){
    var rank=function(g){return pendingChallengeFor(g,me)?0:(!g.over&&eq(g.turn,me)?1:2)};
@@ -937,7 +1029,7 @@ function refreshLobby(){fetchRows().then(function(rows){
  $("myGames").innerHTML=mine.length?mine.map(function(g){
    var challenged=pendingChallengeFor(g,me);
    var opp=eq(g.host,me)?(g.guest||g.target||"waiting…"):g.host;
-   var st=g.over?(g.over.indexOf("win:")===0?(eq(g.over.slice(4),me)?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":"Finished")
+   var st=g.over?(g.over.indexOf("win:")===0?(eq(g.over.slice(4),me)?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":g.over.indexOf("deleted:")===0?"Deleted":"Finished")
      :challenged?esc(g.host)+" challenged you!"
      :!g.guest?(g.target?("Waiting for "+esc(g.target)+" to accept"):"Waiting to join")
      :eq(g.turn,me)?"Your turn!":esc(opp)+"'s turn";
@@ -947,7 +1039,15 @@ function refreshLobby(){fetchRows().then(function(rows){
    if(challenged)return '<div class="gameRow yourTurn">'+ava+who
      +'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+g.gid+'">Accept</button>'
      +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
-   return '<button class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'" data-gid="'+g.gid+'">'+ava+who+'<span class="'+cls+'">'+st+'</span></button>'}).join("")
+   var oppName=oppOf(g,me),tools="";
+   if(canRemind(g,me)){
+     var sent=Date.now()-remindedAt(g.gid)<60000;
+     tools+='<button type="button" class="remindB" data-remind="'+g.gid+'"'+(sent?" disabled":"")+'>'
+      +esc(remindLabel(g,me,sent))+'</button>'}
+   tools+='<button type="button" class="deleteB" data-delete="'+g.gid+'">'
+    +(g.over?"Remove game":"🗑 Delete game")+'</button>';
+   return '<div class="gameWrap"><button class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'" data-gid="'+g.gid+'">'+ava+who+'<span class="'+cls+'">'+st+'</span></button>'
+    +'<div class="rowTools">'+tools+'</div></div>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
  $("openGames").innerHTML=open.length?open.map(function(g){
    var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
@@ -957,6 +1057,10 @@ function refreshLobby(){fetchRows().then(function(rows){
  document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){joinGame(b.getAttribute("data-join"))}});
  document.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){acceptChallenge(b.getAttribute("data-accept"))}});
  document.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){denyChallenge(b.getAttribute("data-deny"))}});
+ document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
+   var g=lobbyGames[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
+ document.querySelectorAll("[data-delete]").forEach(function(b){b.onclick=function(){
+   var g=lobbyGames[b.getAttribute("data-delete")];if(g)deleteGame(g)}});
  paintChallengeModal(challenges.length?challenges[0]:null);
 })}
 /* Forced choice: a challenge prompt with only Accept / Deny — no
@@ -1031,6 +1135,7 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
  })}
 function familyStatus(g,me){
  if(g.over==="cancelled")return "Cancelled";
+ if(g.over&&g.over.indexOf("deleted:")===0)return esc(g.over.slice(8))+" deleted this game";
  if(g.over==="declined")return "Declined";
  if(g.over==="expired")return "Expired";
  if(g.over&&g.over.indexOf("win:")===0)return eq(g.over.slice(4),me)?"YOU WIN!":esc(g.over.slice(4))+" wins!";
@@ -1040,6 +1145,7 @@ function familyStatus(g,me){
  if(!g.guest)return eq(g.host,me)?(g.target?("Waiting for "+esc(g.target)+"…"):"Waiting for a player…"):"Waiting…";
  return eq(g.turn,me)?"YOUR TURN!":esc(g.turn)+"'s turn"}
 function familySub(g,me){
+ if(g.over&&g.over.indexOf("deleted:")===0)return "It has been removed from your games.";
  if(g.over)return "Tap Lobby for another game.";
  if(!g.guest&&g.target&&eq(g.target,me))return "Accept or deny in Your games.";
  if(!g.guest)return eq(g.host,me)?(g.target?(esc(g.target)+" has to accept or deny · 48h"):"Share the invite or wait in the lobby."):"";
@@ -1062,20 +1168,31 @@ function paintVersus(g,me){
  st.className=g.over?"done":(!g.guest?"waiting":(eq(g.turn,me)?"yours":"theirs"));
 }
 function paintGameBtns(g,me){var h="";
- /* One visible button at most in game; cancel/give-up live in Settings. */
- if(mode&&mode.kind==="family"&&!g.guest&&eq(g.host,me)&&g.moves.length)h='<button class="ghost" id="shareBtn">Share invite</button>';
+ /* Reminder is visible whenever the opponent is the one we're waiting
+    for; exit/delete lives in Settings and on every lobby row. */
+ if(mode&&mode.kind==="family"&&canRemind(g,me)){
+   var sent=Date.now()-remindedAt(g.gid)<60000;
+   h='<button class="ghost" id="remindBtn"'+(sent?" disabled":"")+'>'
+    +esc(remindLabel(g,me,sent))+'</button>'}
+ if(mode&&mode.kind==="family"&&!g.guest&&eq(g.host,me)&&g.moves.length)h+='<button class="ghost" id="shareBtn">Share invite</button>';
  else if(g.over)h='<button class="ghost" id="lobbyBtn">Back to your games</button>';
  $("gameBtns").innerHTML=h;
  var flag='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 44V6" stroke="#7a3b16" stroke-width="4.5" stroke-linecap="round"/><path d="M12 8c8-4 13 3 22 0v15c-9 3-14-4-22 0z" fill="#fff7ea" stroke="#c9b896" stroke-width="2"/></svg>';
  var sh="";
  if(mode&&mode.kind==="pending")
   sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">Scrap this game<small>Nothing is sent until you drop a piece</small></span></button>';
- else if(!g.guest&&eq(g.host,me))
-  sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">'+(g.target?"Retract challenge":"Cancel game")+'<small>Ends this game for everyone</small></span></button>';
  else if(!g.guest&&g.target&&eq(g.target,me))
   sh='<button class="menuRow danger" id="declineBtn"><span class="medal">'+flag+'</span><span class="grow">Deny challenge<small>'+esc(g.host)+' will see you declined</small></span></button>';
- else if(!g.over)
-  sh='<button class="menuRow danger" id="resignBtn"><span class="medal">'+flag+'</span><span class="grow">Give up<small>'+esc(me)+' resigns this game</small></span></button>';
+ else
+  sh='<button class="menuRow danger" id="deleteBtn"><span class="medal">'+flag+'</span><span class="grow">'
+   +(g.over?"Remove game":"Exit & delete game")+'<small>'
+   +(g.over?"Take it off your games list":oppOf(g,me)?(esc(oppOf(g,me))+" will be told it was deleted"):"Delete this waiting game")
+   +'</small></span></button>';
+ if(mode&&mode.kind==="family"&&canRemind(g,me))
+  sh='<button class="menuRow" id="remindBtn2"><span class="medal">'+flag+'</span><span class="grow">Remind '
+   +esc(oppOf(g,me))+(reminderCount(g,me)?" ("+reminderCount(g,me)+"×)":"")
+   +'<small>Send them a your-turn reminder'+(reminderCount(g,me)
+     ?" · sent "+reminderCount(g,me)+"× this turn":"")+'</small></span></button>'+sh;
  sh+='<button class="menuRow" id="lobbyBtn2"><span class="medal">'+flag+'</span><span class="grow">Your games<small>Back to the lobby</small></span><span class="chev">&#8250;</span></button>';
  $("settingsGameActions").innerHTML=sh;
  var lb=$("lobbyBtn");if(lb)lb.onclick=openLobby;
@@ -1084,10 +1201,11 @@ function paintGameBtns(g,me){var h="";
    if(navigator.share)navigator.share({title:"Elf vs Santa Connect Four",text:"Come play me at Elf vs Santa Connect Four!",url:url}).catch(function(){});
    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){sb.textContent="Link copied!"})};
  var cb=$("cancelBtn");if(cb)cb.onclick=function(){
-   if(mode&&mode.kind==="pending"){mode=null;openLobby();return}
-   post({t:"cancel",gid:g.gid},"c4-cancel-"+g.gid).then(openLobby)};
+   if(mode&&mode.kind==="pending"){mode=null;openLobby();return}};
  var db=$("declineBtn");if(db)db.onclick=function(){denyChallenge(g.gid);openLobby()};
- var rb=$("resignBtn");if(rb)rb.onclick=function(){if(confirm("Give up this game?"))post({t:"resign",gid:g.gid},"c4-resign-"+g.gid+"-"+me).then(refreshGame)};
+ var del=$("deleteBtn");if(del)del.onclick=function(){deleteGame(g,openLobby)};
+ var rem=$("remindBtn");if(rem)rem.onclick=function(){sendReminder(g,rem)};
+ var rem2=$("remindBtn2");if(rem2)rem2.onclick=function(){sendReminder(g,rem2)};
  paintCelebration(g,me);
 }
 function paintCelebration(g,me){

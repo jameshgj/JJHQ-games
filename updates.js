@@ -70,18 +70,6 @@ var UPDATES={
    "@media (prefers-reduced-motion:reduce){.play:active,.chip:active{transform:none}}";
   document.head.appendChild(st);
 })();
-/* Top cards must never cover the header (James, 24 Dec 2026 15:38 PT:
-   "home button on Connect 4 doesn't seem to work" — the what's-new
-   promo card sat over the whole title row, so taps meant for the
-   gingerbread home / back / gear hit the card). Every floating top
-   card (what's-new, turn toast, wave toast) starts below the header
-   row instead; X / reply dismissal unchanged. */
-(function(){
-  var st=document.createElement("style");st.id="jjhq-topcard-clear";
-  st.textContent="#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
-   "top:calc(env(safe-area-inset-top,0px) + 92px)!important}";
-  (document.head||document.documentElement).appendChild(st);
-})();
 /* Competitive turn nudge (James, 24 Dec 2026 15:27 PT): a big toast
    at the top of EVERY page when a live competitive turn (or a forced
    challenge) is waiting in Connect Four or North Pole Battleships.
@@ -89,7 +77,13 @@ var UPDATES={
    straight into that game. Dismissing remembers that exact turn
    (game + move number), so it stays gone on every page until the
    NEXT turn in that game comes up; several waiting turns queue up
-   one at a time behind the X. The toast for a game is suppressed
+   one at a time behind the X. A sent reminder (Remind button in
+   either game) re-pops this toast fresh even if that turn was
+   dismissed, counting "Reminder #N for this turn"; X dismisses
+   that reminder, "Mute this turn" silences reminders AND the
+   turn toast for that exact turn only (next turn pops again) —
+   for when you're mid-game. Reminder toasts show even on that
+   game's own page. The plain turn toast for a game is suppressed
    while you are already on that game's page (its own UI says so);
    the other game's toast still shows there. Open challenges with no
    named opponent never toast — only turns/challenges that are
@@ -119,6 +113,14 @@ var UPDATES={
     var d=dismissed();if(d.indexOf(key)<0)d.push(key);
     lsSet("jjhq_turn_dismissed",JSON.stringify(d.slice(-120)));
   }
+  function muted(){
+    try{return JSON.parse(lsGet("jjhq_reminder_muted")||"[]")||[]}catch(e){return[]}
+  }
+  function muteKey(key){
+    if(!key)return;
+    var d=muted();if(d.indexOf(key)<0)d.push(key);
+    lsSet("jjhq_reminder_muted",JSON.stringify(d.slice(-120)));
+  }
   var ICONS={
     "connect-four":'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="38" r="30" fill="#1f9d63" stroke="#fff" stroke-width="5"/><circle cx="34" cy="42" r="16" fill="#ffd9b3"/><path d="M18 34 Q34 12 52 30 L48 40 Q34 28 20 42Z" fill="#128a4c"/><circle cx="28" cy="44" r="2.6" fill="#222"/><circle cx="40" cy="44" r="2.6" fill="#222"/><path d="M28 52 Q34 57 40 52" stroke="#8a4b1d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="68" cy="64" r="30" fill="#e23b3b" stroke="#fff" stroke-width="5"/><circle cx="68" cy="62" r="16" fill="#ffd9b3"/><path d="M52 58 Q68 36 86 54 L82 64 Q68 52 54 66Z" fill="#c62828"/><path d="M54 74 Q68 92 82 74 Q76 66 68 70 Q60 66 54 74Z" fill="#fff7ea"/><circle cx="62" cy="64" r="2.6" fill="#222"/><circle cx="74" cy="64" r="2.6" fill="#222"/></svg>',
     "north-pole-battleships":'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 68 L62 68 Q86 68 94 56 L84 82 Q50 92 18 82Z" fill="#315b7d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 76 Q50 86 88 70 L84 82 Q50 92 18 82Z" fill="#c0392b"/><rect x="34" y="42" width="24" height="18" rx="4" fill="#d7e3ee" stroke="#fff" stroke-width="3"/><rect x="40" y="48" width="12" height="6" rx="3" fill="#123a52"/><path d="M46 42 L46 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M46 14 L70 21 L46 29Z" fill="#e2574c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><rect x="62" y="52" width="20" height="9" rx="4" transform="rotate(-18 62 56)" fill="#26313d"/><circle cx="28" cy="74" r="4" fill="#ffe9a8"/><circle cx="44" cy="77" r="4" fill="#ffe9a8"/><circle cx="60" cy="77" r="4" fill="#ffe9a8"/></svg>'
@@ -127,7 +129,7 @@ var UPDATES={
     if(document.getElementById("jjhq-turn-style"))return;
     var st=document.createElement("style");st.id="jjhq-turn-style";
     st.textContent=
-     "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
+     "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;"+
      "transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;z-index:100000;"+
      "display:flex;align-items:center;gap:12px;padding:13px 58px 13px 14px;border-radius:24px;"+
      "background:linear-gradient(135deg,#7a1f3d,#c62828 52%,#e67e22);color:#fff;"+
@@ -149,13 +151,22 @@ var UPDATES={
      "padding:10px 16px;border-radius:999px;background:#ffd166;color:#5b2c00;text-decoration:none;"+
      "font-size:16px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);white-space:nowrap}"+
      "#jjhq-turn-toast .tt-go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}"+
+     "#jjhq-turn-toast .tt-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:-70px;width:calc(100% + 70px)}"+
+     "#jjhq-turn-toast .tt-actions .tt-go,#jjhq-turn-toast .tt-actions .tt-mute{flex:1 1 auto;justify-content:center;text-align:center}"+
+     "#jjhq-turn-toast .tt-mute{display:inline-flex;align-items:center;min-height:48px;margin-top:9px;"+
+     "padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.65);"+
+     "background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;font-weight:900;"+
+     "cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}"+
+     "#jjhq-turn-toast .tt-mute:active{transform:scale(.96)}"+
      "#jjhq-turn-toast .tt-x{position:absolute;top:7px;right:7px;width:44px;height:44px;border:0;"+
      "border-radius:50%;background:rgba(255,255,255,.24);color:#fff;font-size:19px;font-weight:900;"+
      "cursor:pointer;-webkit-tap-highlight-color:transparent}"+
      "@media (max-width:380px){#jjhq-turn-toast{gap:9px;padding:11px 52px 11px 11px}"+
      "#jjhq-turn-toast .tt-icon{flex-basis:46px;width:46px;height:46px}"+
      "#jjhq-turn-toast .tt-title{font-size:20px}#jjhq-turn-toast .tt-sub{font-size:14px}"+
-     "#jjhq-turn-toast .tt-go{padding:9px 11px;font-size:14.5px}}"+
+     "#jjhq-turn-toast .tt-go{padding:9px 11px;font-size:14.5px}"+
+     "#jjhq-turn-toast .tt-actions{margin-left:-55px;width:calc(100% + 55px)}"+
+     "#jjhq-turn-toast .tt-mute{padding:9px 10px;font-size:14px}}"+
      "@media (prefers-reduced-motion:reduce){#jjhq-turn-toast{animation:none}}";
     document.head.appendChild(st);
   }
@@ -175,10 +186,32 @@ var UPDATES={
     var s=document.createElement("div");s.className="tt-sub";s.textContent=a.sub;
     var n=document.createElement("div");n.className="tt-note";n.textContent=a.note;
     main.appendChild(t);main.appendChild(s);main.appendChild(n);
+    var actions=document.createElement("div");actions.className="tt-actions";
     var go=document.createElement("a");go.className="tt-go";go.href=a.href;
-    go.textContent=a.challenge?"Open game ›":"Play now ›";
+    go.textContent=a.notice?"Open games ›":a.challenge?"Open game ›":"Play now ›";
     go.addEventListener("click",function(){dismissKey(a.key)});
-    main.appendChild(go);
+    actions.appendChild(go);
+    if(a.notice){main.appendChild(actions);
+      var x0=document.createElement("button");x0.className="tt-x";x0.type="button";
+      x0.textContent="✕";x0.setAttribute("aria-label","Dismiss this notice");
+      x0.addEventListener("click",function(e){
+        e.stopPropagation();dismissKey(a.key);current=null;
+        var d=dismissed();queue=queue.filter(function(q){return d.indexOf(q.key)<0});
+        current=queue.shift()||null;render();});
+      card.appendChild(icon);card.appendChild(main);card.appendChild(x0);
+      document.body.appendChild(card);return}
+    var mute=document.createElement("button");mute.className="tt-mute";mute.type="button";
+    mute.textContent="🔕 Mute turn";
+    mute.setAttribute("aria-label","Mute reminders for this turn");
+    mute.addEventListener("click",function(e){
+      e.stopPropagation();muteKey(a.muteKey);dismissKey(a.key);current=null;
+      var d=dismissed(),mu=muted();
+      queue=queue.filter(function(q){
+        return d.indexOf(q.key)<0&&mu.indexOf(q.muteKey)<0});
+      current=queue.shift()||null;render();
+    });
+    actions.appendChild(mute);
+    main.appendChild(actions);
     var x=document.createElement("button");x.className="tt-x";x.type="button";
     x.textContent="✕";x.setAttribute("aria-label","Dismiss this turn reminder");
     x.addEventListener("click",function(e){
@@ -201,11 +234,18 @@ var UPDATES={
           gid:m.gid,host:row.name,target:m.target||null,guest:null,
           moves:[],over:null,created:row.played_at,test:!!m.test};
         var g=games[m.gid];if(!g)return;if(m.test)g.test=true;
+        if(!g.reminders)g.reminders=[];
         if(m.t==="join"&&!g.guest&&!eq(row.name,g.host)&&(!g.target||eq(g.target,row.name)))g.guest=row.name;
         if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n});
-        if(m.t==="cancel"&&eq(row.name,g.host))g.over="cancelled";
-        if(m.t==="resign")g.over="resign";
-        if(m.t==="decline")g.over="declined";
+        if(m.t==="cancel"&&eq(row.name,g.host)&&!g.over){
+          g.over="cancelled";g.deletedBy=row.name;g.deletedAt=row.played_at}
+        if(m.t==="resign"&&!g.over)g.over="resign";
+        if(m.t==="decline"&&!g.over){
+          g.over="declined";g.deletedBy=row.name;g.deletedAt=row.played_at}
+        if(m.t==="delete"&&!g.over&&(eq(row.name,g.host)||
+            eq(row.name,g.guest)||eq(row.name,g.target))){
+          g.over="deleted";g.deletedBy=row.name;g.deletedAt=row.played_at}
+        if(m.t==="remind")g.reminders.push({by:row.name,to:m.to||null,at:row.played_at,n:m.n});
       });
       function isTest(n){var s=String(n||"").trim().toLowerCase();
         return s==="test"||s==="testelf"||s==="testsanta"||s==="muse test"}
@@ -227,7 +267,24 @@ var UPDATES={
           if(!seen[m.n]){seen[m.n]=1;mv.push(m)}});
         g.moves=mv;
         if(!g.guest&&!g.over&&Date.now()-Date.parse(g.created)>48*3600*1000)g.over="expired";
-        if(g.over)return;
+        if(g.over){
+          var involved=eq(g.host,me)||eq(g.guest,me)||eq(g.target,me);
+          var dat=Date.parse(g.deletedAt)||0;
+          if(g.deletedBy&&!eq(g.deletedBy,me)&&involved&&
+             !(g.over==="cancelled"&&!g.guest&&!eq(g.target,me))&&
+             (!dat||Date.now()-dat<=7*24*3600*1000)){
+            alerts.push({key:"c4:"+g.gid+":"+g.over+":"+g.deletedAt,
+              muteKey:"c4-notice:"+g.gid+":"+g.deletedAt,notice:true,
+              game:"connect-four",challenge:true,when:dat,
+              title:g.over==="declined"?"Challenge declined":"Game deleted",
+              sub:g.deletedBy+(g.over==="declined"
+                ?" declined your Connect Four challenge"
+                :" deleted your Connect Four game"),
+              note:"It has been taken off your games.",
+              href:base+"connect-four/"});
+          }
+          return;
+        }
         var board=[],r,c;
         for(r=0;r<6;r++)board.push([0,0,0,0,0,0,0]);
         var turn=g.host,valid=true;
@@ -240,17 +297,35 @@ var UPDATES={
         }
         if(!valid||hasWin(board)||g.moves.length>=42)return;
         var when=Date.parse(g.created)||0;
-        if(!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0){
+        var isChallenge=!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0;
+        var isTurn=g.guest&&(eq(g.host,me)||eq(g.guest,me))&&eq(turn,me);
+        if(!isChallenge&&!isTurn)return;
+        var opp=isChallenge?g.host:(eq(g.host,me)?g.guest:g.host);
+        var muteK="c4:"+g.gid+":"+g.moves.length;
+        var rems=(g.reminders||[]).filter(function(r){
+          return eq(r.by,opp)&&eq(r.to,me)&&(r.n==null||r.n===g.moves.length);
+        }).sort(function(a,b){return String(a.at).localeCompare(String(b.at))});
+        if(rems.length){
+          var latest=rems[rems.length-1];
+          alerts.push({key:"c4:"+g.gid+":remind:"+rems.length+":"+latest.at,
+            muteKey:muteK,reminder:true,game:"connect-four",
+            challenge:isChallenge,when:Date.parse(latest.at)||when,
+            title:opp+" reminded you!",
+            sub:isChallenge?("Connect Four challenge vs "+opp)
+              :("Your turn in Connect Four vs "+opp),
+            note:"Reminder #"+rems.length+" for this turn — they're waiting.",
+            href:base+"connect-four/?"+(isChallenge?"challenge=":"game=")+
+              encodeURIComponent(g.gid)});
+        }else if(isChallenge){
           alerts.push({key:"c4:"+g.gid+":challenge:"+g.moves.length,
-            game:"connect-four",challenge:true,when:when,
+            muteKey:muteK,game:"connect-four",challenge:true,when:when,
             title:"Challenge waiting!",
             sub:g.host+" challenged you to Connect Four",
             note:"Accept or deny — they're waiting.",
             href:base+"connect-four/?challenge="+encodeURIComponent(g.gid)});
-        }else if(g.guest&&(eq(g.host,me)||eq(g.guest,me))&&eq(turn,me)){
-          var opp=eq(g.host,me)?g.guest:g.host;
+        }else{
           alerts.push({key:"c4:"+g.gid+":turn:"+g.moves.length,
-            game:"connect-four",challenge:false,when:when,
+            muteKey:muteK,game:"connect-four",challenge:false,when:when,
             title:"Your turn!",
             sub:"Connect Four vs "+opp,
             note:"They're waiting for your move.",
@@ -263,7 +338,7 @@ var UPDATES={
   function battleshipAlerts(me){
     return fetchBoard("bs-lobby").then(function(rows){
       if(!rows)return null;
-      var cand={};
+      var cand={},notices=[];
       function ensure(id){if(!cand[id])cand[id]={id:id,from:null,to:null,
         joinedBy:null,ended:false,created:0};return cand[id]}
       rows.slice().sort(function(a,b){
@@ -273,7 +348,24 @@ var UPDATES={
         if(m.t==="create"){g.from=m.from;g.to=m.to||null;
           g.created=Date.parse(r.played_at)||g.created}
         if(m.t==="join"){g.joinedBy=m.from;if(!g.from)g.from=m.to||null}
-        if(m.t==="retract"||m.t==="decline")g.ended=true;
+        if(m.t==="retract"||m.t==="decline"||m.t==="delete"){
+          g.ended=true;
+          var at=Date.parse(r.played_at)||0;
+          if(eq(m.to,me)&&!eq(m.from,me)&&
+             (!at||Date.now()-at<=7*24*3600*1000)){
+            notices.push({key:"bs:"+m.id+":"+m.t+":"+r.played_at,
+              muteKey:"bs-notice:"+m.id+":"+r.played_at,notice:true,
+              game:"north-pole-battleships",challenge:true,when:at,
+              title:m.t==="decline"?"Challenge declined":"Battle deleted",
+              sub:m.from+(m.t==="decline"
+                ?" declined your Battleships challenge"
+                :" deleted your Battleships battle"),
+              note:"It has been taken off your battles.",
+              href:base+"north-pole-battleships/"});
+          }
+        }
+        if(m.t==="remind"){if(!g.reminders)g.reminders=[];
+          g.reminders.push({from:m.from,to:m.to||null,seq:m.seq||0,at:r.played_at})}
       });
       try{
         var local=JSON.parse(lsGet("jjhq_bs_games")||"{}")||{};
@@ -308,24 +400,41 @@ var UPDATES={
           var opp=eq(creator,me)?(joiner||g.to||g.localOpp):creator;
           if(!opp||opp==="Anyone")opp="your opponent";
           if(latest&&latest.winner)return null;
-          if(!join&&g.to&&eq(g.to,me)){
-            return {key:"bs:"+g.id+":challenge",game:"north-pole-battleships",
+          var isChallenge=!join&&g.to&&eq(g.to,me);
+          var isTurn=join&&((latest&&eq(latest.turn,me))||(!latest&&eq(joiner,me)));
+          if(!isChallenge&&!isTurn)return null;
+          var seq=latest?(latest.seq||0):0;
+          var muteK="bs:"+g.id+":"+seq;
+          var rems=(g.reminders||[]).filter(function(r){
+            return eq(r.from,opp)&&eq(r.to,me)&&(r.seq||0)===seq;
+          }).sort(function(a,b){return String(a.at).localeCompare(String(b.at))});
+          if(rems.length){
+            var lastRem=rems[rems.length-1];
+            return {key:"bs:"+g.id+":remind:"+rems.length+":"+lastRem.at,
+              muteKey:muteK,reminder:true,game:"north-pole-battleships",
+              challenge:isChallenge,when:Date.parse(lastRem.at)||g.created||0,
+              title:opp+" reminded you!",
+              sub:isChallenge?("Battleships challenge vs "+opp)
+                :("Your turn in Battleships vs "+opp),
+              note:"Reminder #"+rems.length+" for this turn — they're waiting.",
+              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
+          }
+          if(isChallenge){
+            return {key:"bs:"+g.id+":challenge",muteKey:muteK,
+              game:"north-pole-battleships",
               challenge:true,when:g.created||0,title:"Challenge waiting!",
               sub:opp+" challenged you to Battleships",
               note:"Hide your fleet to begin.",
               href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
           }
-          if(join&&((latest&&eq(latest.turn,me))||(!latest&&eq(joiner,me)))){
-            return {key:"bs:"+g.id+":turn:"+(latest?(latest.seq||0):0),
-              game:"north-pole-battleships",challenge:false,when:g.created||0,
-              title:"Your turn!",sub:"Battleships vs "+opp,
-              note:"They're waiting for you to fire.",
-              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
-          }
-          return null;
+          return {key:"bs:"+g.id+":turn:"+seq,muteKey:muteK,
+            game:"north-pole-battleships",challenge:false,when:g.created||0,
+            title:"Your turn!",sub:"Battleships vs "+opp,
+            note:"They're waiting for you to fire.",
+            href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
         });
       })).then(function(found){
-        return found.filter(function(a){return !!a});
+        return notices.concat(found.filter(function(a){return !!a}));
       });
     });
   }
@@ -337,11 +446,13 @@ var UPDATES={
     Promise.all([connectAlerts(me),battleshipAlerts(me)]).then(function(res){
       if(res[0]===null&&res[1]===null)return;
       var alerts=(res[0]||[]).concat(res[1]||[]);
-      var d=dismissed();
+      var d=dismissed(),mu=muted();
       alerts=alerts.filter(function(a){
-        return d.indexOf(a.key)<0&&a.game!==pageSlug;
+        return d.indexOf(a.key)<0&&mu.indexOf(a.muteKey)<0&&
+          (a.reminder||a.game!==pageSlug);
       }).sort(function(a,b){
-        return (a.challenge===b.challenge)?(a.when-b.when):(a.challenge?-1:1);
+        var pa=a.reminder?0:(a.challenge?1:2),pb=b.reminder?0:(b.challenge?1:2);
+        return pa!==pb?(pa-pb):(a.when-b.when);
       });
       if(current&&!alerts.some(function(a){return a.key===current.key}))current=null;
       queue=alerts.filter(function(a){return !current||a.key!==current.key});
@@ -442,7 +553,7 @@ function show(){
   if(document.getElementById("jjhq-whats-new"))return;
   var style=document.createElement("style");
   style.textContent=
-    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
+    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;"+
     "transform:translateX(-50%);width:min(92vw,430px);z-index:99980;box-sizing:border-box;"+
     "background:linear-gradient(135deg,#0ca678,#0b8fb8 60%,#7a5fd0);color:#fff;"+
     "border:3px solid rgba(255,255,255,.85);border-radius:20px;padding:12px 52px 12px 16px;"+
