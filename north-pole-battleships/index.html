@@ -140,6 +140,18 @@ body[data-theme="aurora"]{background:linear-gradient(180deg,#02141f,#06303a 42%,
 #s-battle .shipChip{padding:5px 9px;font-size:12.5px}
 #s-battle .weapons{margin-top:8px}.wpn{padding:7px 4px}.wpn b{font-size:18px}
 #s-battle .fireBtn{margin-top:9px;padding:15px;font-size:25px}
+#s-battle .fireBtn.armed{background:linear-gradient(180deg,#ff9f1c,#e2574c 55%,#c0392b);color:#fff;
+ border:3px solid #ffe9a8;text-shadow:0 2px 0 rgba(90,10,0,.55);
+ box-shadow:0 8px 0 #7d1f16,0 0 26px rgba(255,123,51,.75);animation:firePulse 1s ease-in-out infinite}
+#s-battle .fireBtn.armed:active{transform:translateY(5px) scale(.985);box-shadow:0 3px 0 #7d1f16,0 0 18px rgba(255,123,51,.8)}
+@keyframes firePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.16)}}
+.aimMark{z-index:7;font-size:clamp(24px,7vw,34px);animation:aimSpin 1.6s ease-in-out infinite;
+ filter:drop-shadow(0 0 7px rgba(255,217,61,.95))}
+@keyframes aimSpin{0%,100%{transform:scale(1) rotate(-7deg)}50%{transform:scale(1.22) rotate(7deg)}}
+#shell{position:fixed;z-index:58;font-size:30px;pointer-events:none;opacity:0;
+ filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transform:translate(-50%,-50%)}
+.shakeIt{animation:shakeIt .45s ease}
+@keyframes shakeIt{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-1px)}80%{transform:translate(3px,1px)}}
 #s-place .boardWrap{width:min(100%,392px)}
 @media(max-height:700px){.hero svg{width:min(78%,330px)}.play{padding:14px;font-size:24px}.tagline{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
@@ -154,7 +166,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 </style>
 <style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"></head><body>
 </head><body>
-<div class="bigCall" id="bigCall"></div>
+<div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true">💣</div>
 
 <section class="screen" id="s-entry">
   <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
@@ -253,7 +265,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <div class="toprow"><h1>How to <span class="r">play</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="card">
     🚢 Drag your 5 ships to hide them. Double-tap a ship to turn it.<br><br>
-    🎯 Call a square — <b>“B5!”</b> Hit = shoot again.<br><br>
+    🎯 Tap a square to aim, then smash the big red <b>FIRE</b> button — “B5!” Hit = shoot again.<br><br>
     🐟 <b>Torpedo</b> · 🎆 <b>Salvo</b> · 📡 <b>Radar</b><br><br>
     🏆 Sink all 5 ships to win!
   </div>
@@ -333,6 +345,10 @@ var SFX={
  sonar:function(){tone(880,.7,"sine",.25,860);tone(880,.7,"sine",.16,860,.45)},
  torpedo:function(){noiseBurst(.9,500,.35);tone(220,.9,"sawtooth",.07,520)},
  salvo:function(){for(var i=0;i<5;i++)(function(i){setTimeout(function(){SFX.boom()},i*190)})(i)},
+ launch:function(){noiseBurst(.45,1600,.75);tone(72,.55,"sine",.85,30);
+  tone(1500,.62,"sine",.13,420,.05);tone(2100,.5,"triangle",.06,700,.08)},
+ lock:function(){tone(880,.09,"square",.1);tone(1318,.12,"square",.11,null,.1);
+  tone(1760,.16,"triangle",.13,null,.21)},
  foghorn:function(){tone(98,1.1,"sawtooth",.22,92);tone(147,1.1,"sawtooth",.14,140)},
  bells:function(){[1318,1568,1760,2093,1760,2093].forEach(function(f,i){tone(f,.5,"triangle",.22,null,i*.16)})},
  sad:function(){[392,370,349,311].forEach(function(f,i){tone(f,.55,"triangle",.2,null,i*.34)})}
@@ -404,10 +420,10 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  var changed=false;
  rows.forEach(function(r){var m=metaOf(r);if(!m.id)return;
   if(m.t==="create"&&m.to===me&&!games[m.id]){var g=newLocal(m.id,m.from,"joiner",false);
-   g.created=Date.parse(r.played_at)||Date.now();games[m.id]=g;changed=true;
+   g.created=Date.parse(r.played_at)||Date.now();if(m.test)g.test=true;games[m.id]=g;changed=true;
    logLine(g,"⚔️ "+m.from+" challenged you! Hide your fleet to begin.")}
   if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]){var g2=newLocal(m.id,m.from,"joiner",false);
-   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();games[m.id]=g2;changed=true;
+   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();if(m.test)g2.test=true;games[m.id]=g2;changed=true;
    logLine(g2,"🌍 Open challenge from "+m.from+" — hide your fleet to join!")}
   if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
    if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
@@ -419,6 +435,7 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
   if(!g.ai&&!g.oppFleet&&nowMs-g.created>7*24*3600*1000){delete games[id];changed=true}});
  if(changed)saveGames();
  /* refresh states of my server games */
+ Object.keys(games).forEach(function(id){scheduleTestOpponent(games[id])});
  return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
   .then(function(){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()})})}
 
@@ -671,7 +688,7 @@ function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
   post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1});
   logLine(cur,cur.opp==="Anyone"?"🌍 Open challenge sent! Waiting for a challenger to join…":
    "⚔️ Challenge sent to "+cur.opp+"! They fire first when they join.")}
- else{post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
+ else{if(cur.opp===TEST_NAME)cur.test=true;post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
   post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
   cur.turn=me;logLine(cur,"⚓ Fleet hidden! You fire first, Captain "+me+"!")}
  saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!")}
@@ -689,7 +706,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  else if(g.waiting){st=g.test?"🧪 TestCaptain is joining…":"⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st="⏳ Waiting for "+g.opp+" to hide their fleet…";sub="Moves appear by themselves when they play."}
- else if(g.turn===me){st="🎯 Your turn, Captain "+me+"!";sub=aimCell==null?"Pick a weapon, tap a square, then FIRE!":"Aim locked: "+coord(aimCell)}
+ else if(g.turn===me){st="🎯 Your turn, Captain "+me+"!";sub=aimCell==null?"👆 Tap the square you want to hit!":"🎯 Aim locked: "+coord(aimCell)+" — smash FIRE! (or tap the square again)"}
  else{st="⏳ "+g.opp+"'s turn…";sub="Stay here for a live battle — their move pops in by itself!"}
  $("battleStatus").textContent=st;$("battleSub").textContent=sub;
  $("tabEnemy").classList.toggle("sel",!viewMine);$("tabMine").classList.toggle("sel",viewMine);
@@ -706,6 +723,7 @@ function renderBattle(){if(!cur)return;var g=cur;
    only:function(s){return sunkE.indexOf(s)>=0},
    sunk:function(){return true}})+
   markersOverlay(g.myShots,g.myHits,sunkCellsE);
+ if(!viewMine&&aimCell!=null&&myTurn())overlay+='<div class="marker aimMark" data-marker="'+aimCell+'">🎯</div>';
  $("battleBoard").innerHTML=boardHTML(function(i){
   if(viewMine){if(g.oppHits.has(i))return sunkCellsM.has(i)?"sunk":"hit";
    if(g.oppShots.has(i))return "miss";return shipAt(g.fleet,i)?"ship":""}
@@ -719,7 +737,8 @@ function renderBattle(){if(!cur)return;var g=cur;
   if(!viewMine&&aimCell===i)el.classList.add("aim");
   el.onclick=function(){if(viewMine||!myTurn())return;
    if(selWpn==="shot"&&(g.myShots.has(i)))return;
-   aimCell=i;audio();tone(700,.1,"triangle",.15,980);renderBattle()}});
+   if(aimCell===i){fire();return} /* tap the aimed square again = FIRE */
+   aimCell=i;audio();SFX.lock();if(navigator.vibrate)navigator.vibrate(18);renderBattle()}});
  $("enemyFleet").innerHTML=(g.oppFleet?g.oppFleet:SHIPS).map(function(s,i){
   var dead=g.oppFleet&&s.cells.every(function(c){return g.myHits.has(c)});
   return '<span class="shipChip'+(dead?" dead":"")+'"><span class="miniShip">'+
@@ -729,12 +748,12 @@ function renderBattle(){if(!cur)return;var g=cur;
   var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="×"+g.wpn[w];
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
   b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
- var fb=$("fireBtn");
+ var fb=$("fireBtn");fb.classList.remove("armed");
  if(g.winner){fb.disabled=false;fb.textContent="⚓ Back to your battles";fb.onclick=renderLobby}
  else if(!myTurn()){fb.disabled=true;fb.textContent=g.waiting||!g.oppFleet?"⏳ Waiting…":"⏳ "+g.opp+"'s turn"}
  else if(aimCell==null){fb.disabled=true;fb.textContent=selWpn==="torpedo"?"🐟 Tap a row or column square…":
   selWpn==="salvo"?"🎆 Tap the middle of the plus…":selWpn==="radar"?"📡 Tap where to peek…":"Pick a square…"}
- else{fb.disabled=false;fb.textContent=(selWpn==="torpedo"?"🐟 TORPEDO ":selWpn==="salvo"?"🎆 SALVO ":
+ else{fb.disabled=false;fb.classList.add("armed");fb.textContent=(selWpn==="torpedo"?"🐟 TORPEDO ":selWpn==="salvo"?"🎆 SALVO ":
   selWpn==="radar"?"📡 RADAR ":"💣 FIRE ")+coord(aimCell)+"!";fb.onclick=fire}
  var rb=$("retractBtn");
  if(!g.ai&&g.waiting){rb.hidden=false;rb.textContent="↩️ Retract challenge";
@@ -752,8 +771,22 @@ function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
  return{hit:false,sunk:null}}
 function checkWin(g){if(g.oppFleet&&sunkShips(g.oppFleet,g.myHits).length===5){g.winner=me;return true}
  if(g.fleet&&sunkShips(g.fleet,g.oppHits).length===5){g.winner=g.opp;return true}return false}
+function launchShell(cell,emoji){try{
+ var cellEl=$("battleBoard").querySelector('[data-cell="'+cell+'"]'),fb=$("fireBtn"),sh=$("shell");
+ if(!cellEl||!fb||!sh||!sh.animate)return;
+ var cr=cellEl.getBoundingClientRect(),fr=fb.getBoundingClientRect();
+ sh.textContent=emoji;sh.style.left=(fr.left+fr.width/2)+"px";sh.style.top=fr.top+"px";sh.style.opacity="1";
+ var dx=(cr.left+cr.width/2)-(fr.left+fr.width/2),dy=(cr.top+cr.height/2)-fr.top;
+ var anim=sh.animate([
+  {transform:"translate(-50%,-50%) scale(.7) rotate(0deg)",opacity:1},
+  {transform:"translate(calc(-50% + "+(dx*.55)+"px),calc(-50% + "+(dy*.55-90)+"px)) scale(1.25) rotate(200deg)",opacity:1,offset:.55},
+  {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.7) rotate(360deg)",opacity:1}
+ ],{duration:620,easing:"cubic-bezier(.25,.7,.45,1)"});
+ anim.onfinish=function(){sh.style.opacity="0"}}catch(e){}}
 function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
  var w=selWpn,cell=aimCell;aimCell=null;
+ if(w!=="radar"){SFX.launch();launchShell(cell,w==="torpedo"?"🐟":w==="salvo"?"🎆":"💣");
+  if(navigator.vibrate)navigator.vibrate([35,40,60])}
  if(w==="radar"){g.wpn.radar--;var count=0;
   for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
    if(r<0||r>9||c<0||c>9)continue;var i=r*10+c;g.radar.add(i);
@@ -778,6 +811,9 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
  results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
   if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
  setTimeout(function(){
+  var bw=$("battleBoard").parentElement;bw.classList.remove("shakeIt");void bw.offsetWidth;bw.classList.add("shakeIt");
+  results.forEach(function(i){var ce=$("battleBoard").querySelector('[data-cell="'+i+'"]');
+   if(ce)ce.classList.add("boom")});
   if(sunkNames.length){SFX.bigBoom();sunkNames.forEach(function(s){
     logLine(g,"💥 You sank the "+s.icon+" "+s.name+"!")});
    say("Hit! You sank the "+sunkNames[0].name+"!")}
@@ -809,7 +845,10 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
     g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;changed=true}
    if(m.t==="join"&&g.role==="creator"&&m.from!==me){
     if(!g.oppFleet&&m.fleet){g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;g.waiting=false;
-     if(!g.turn)g.turn=m.from;changed=true;
+     if(m.from===TEST_NAME)g.test=true;
+     /* named challenge: turn was the named person; whoever actually
+        joined (TestCaptain while testing) fires first */
+     if(g.turn!==me)g.turn=m.from;changed=true;
      logLine(g,"🚢 "+m.from+" joined the battle! They fire first.");announce="join"}}
    if(m.t==="move"&&m.by===g.opp&&m.seq>g.seenSeq){
     g.seenSeq=m.seq;g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
@@ -839,23 +878,32 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    Remove auto-join when James releases the game. */
 var TEST_NAME="TestCaptain",testTimers={};
 function scheduleTestOpponent(g){
- if(!g||g.ai||!g.test||g.winner||g.role!=="creator")return;
+ if(!g||g.ai||g.winner)return;
+ /* rescue games stuck on a named opponent TestCaptain replaced, and
+    games created before the test flag existed */
+ if(g.opp===TEST_NAME){g.test=true;if(g.oppFleet&&g.turn!==me&&g.turn!==TEST_NAME)g.turn=TEST_NAME}
+ if(!g.test&&!(g.role==="creator"&&g.waiting))return;
  if(!g.oppFleet){
+  if(g.role!=="creator"&&!g.test)return;
   var jk="join:"+g.id;if(testTimers[jk])return;
-  testTimers[jk]=setTimeout(function(){delete testTimers[jk];
-   if(g.winner||g.oppFleet)return;
+  testTimers[jk]=setTimeout(function(){
+   if(g.winner||g.oppFleet){delete testTimers[jk];return}
    getBoard("bs-"+g.id).then(function(rows){
     var realJoin=rows.some(function(r){var m=metaOf(r);
      return m.t==="join"&&m.from&&m.from!==TEST_NAME&&m.from!==me});
-    if(realJoin){syncGame(g.id);return}
-    if(g.winner||g.oppFleet)return;
+    if(realJoin){delete testTimers[jk];syncGame(g.id);return}
+    if(g.winner||g.oppFleet){delete testTimers[jk];return}
     var fleet=randomFleet();
-    postAs(TEST_NAME,"bs-"+g.id,{t:"join",from:TEST_NAME,test:1,
-     fleet:encFleet(fleet,g.id),hash:hashStr(fleetStr(fleet))});
-    postAs(TEST_NAME,"bs-lobby",{t:"join",id:g.id,from:TEST_NAME,to:me,test:1});
-    setTimeout(function(){syncGame(g.id).then(function(){
-     if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},700);
-   });
+    /* wait for the posts to land (endpoint takes seconds) before syncing,
+       and keep the timer key held so we never join twice */
+    Promise.all([
+     postAs(TEST_NAME,"bs-"+g.id,{t:"join",from:TEST_NAME,test:1,
+      fleet:encFleet(fleet,g.id),hash:hashStr(fleetStr(fleet))}),
+     postAs(TEST_NAME,"bs-lobby",{t:"join",id:g.id,from:TEST_NAME,to:me,test:1})
+    ]).then(function(){return syncGame(g.id)}).then(function(){
+     delete testTimers[jk];
+     if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)});
+   }).catch(function(){delete testTimers[jk]});
   },2600);
   return;
  }
@@ -885,14 +933,31 @@ function testFire(g){
  var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
  var won=checkWin(g);
  g.turn=won?null:(res.hit?TEST_NAME:me);
- g.testSeq=(g.testSeq||0)+1;
+ g.testSeq=(g.testSeq||0)+1;g.seenSeq=g.testSeq; /* announced here, not again on sync */
  postAs(TEST_NAME,"bs-"+g.id,{t:"move",by:TEST_NAME,seq:g.testSeq,test:1,
   shots:maskEnc(g.oppShots),hits:maskEnc(g.oppHits),radar:maskEnc(new Set()),
   wpn:g.oppWpn,turn:g.turn,winner:g.winner,
   last:{c:target,w:"shot",r:res.hit?"hit":"miss",sunk:res.sunk?res.sunk.name:""}});
+ logLine(g,(res.hit?"💥 ":"🌊 ")+TEST_NAME+" fired "+coord(target)+" — "+
+  (res.hit?"HIT on your fleet!":"splash, miss.")+(res.sunk?" They sank your "+res.sunk.name+"!":""));
  saveGames();
+ if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on")){
+  bigCall(coord(target)+"!");sayCoord(target,TEST_NAME+" fires");
+  setTimeout(function(){
+   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!")}
+   else if(res.hit){SFX.boom();say("Hit!")}
+   else{SFX.splash();say("Miss!")}
+   if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.")}
+   else if(g.turn===me)toast("🎯 Your turn, Captain "+me+"!");
+   renderBattle();
+   var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
+   if(ce)ce.classList.add("boom");
+  },650);
+  renderBattle();
+ }
  setTimeout(function(){syncGame(g.id).then(function(){
-  if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},600);
+  if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},900);
+ scheduleTestOpponent(g);
 }
 /* ---------- legacy Captain Grinch AI (existing games only; no new option) ---------- */
 var aiMemory={};
@@ -971,7 +1036,7 @@ renderName();refreshMute();refreshEntry();renderParade();show("s-entry");
 syncLobby();
 /* live waiting: poll lobby + open battle so joins/moves pop in */
 setInterval(function(){if(document.hidden)return;
- if($("s-battle").classList.contains("on")&&cur&&!cur.ai)syncGame(cur.id);
+ if($("s-battle").classList.contains("on")&&cur&&!cur.ai){scheduleTestOpponent(cur);syncGame(cur.id)}
  else if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on"))syncLobby();
 },8000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){
