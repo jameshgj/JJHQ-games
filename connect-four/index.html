@@ -271,6 +271,119 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
  .menuRow{font-size:16px;padding:12px}.toprow h1{font-size:24px}}
 @media (prefers-reduced-motion:reduce){#heroFaces .face{animation:none}}
 
+
+/* ===== Integrated arena + living characters (James, 24 Dec 14:51 PT):
+   one scene, not stacked modules; mascots react; celebrations pop ===== */
+.home-pill,.iconBtn{border-color:transparent}
+#entryHero{padding:14px 12px 14px}
+#playFamily{margin:14px 0 4px}
+#playFamily:active .playFace{animation:faceJump .45s ease}
+.entryNote{color:#ffe9a8;margin:9px 6px 2px}
+@keyframes faceJump{0%{transform:translateY(0)}40%{transform:translateY(-9px) rotate(-6deg) scale(1.12)}100%{transform:translateY(0)}}
+.lobbyConsole{width:min(100%,440px);margin:8px auto 0;border-radius:24px;padding:8px 14px 16px;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 14px,transparent 14px 28px),linear-gradient(#9a5a24,#6b3410 72%,#552708);
+ box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+.lobbyConsole .card{background:transparent;border:0;box-shadow:none;margin:0;padding:10px 2px 4px}
+.lobbyConsole .card h2{color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lobbyConsole .gameRow{background:rgba(255,247,234,.14);border:0}
+.lobbyConsole .gameRow:active{transform:scale(.985)}
+.lobbyConsole .gameRow .ava{animation:bob 2.4s ease-in-out infinite}
+.sidePick button{border:0}
+.sidePick button svg{animation:bob 2s ease-in-out infinite}
+.sidePick .santaB svg{animation-delay:.6s}
+.sidePick button:active svg{animation:faceJump .45s ease}
+.challengeBox{border:0;background:rgba(0,0,0,.2)}
+.menuRow{border-color:transparent}
+.menuRow:active .medal{animation:faceJump .4s ease}
+.how .rule{border:0;background:rgba(255,247,234,.13)}
+.ghost{border:0}
+#boardFrame{overflow:hidden;padding:12px 10px 14px}
+#versus{width:auto;margin:0 2px;align-items:center}
+.vchip{background:transparent;border:0;box-shadow:none;opacity:.8;padding:2px 4px;gap:9px}
+.vchip .ava{flex:0 0 46px;width:46px;height:46px;filter:drop-shadow(0 5px 7px rgba(0,0,0,.4));animation:bob 2.3s ease-in-out infinite}
+.vchip:last-child .ava{animation-delay:.7s}
+.vchip b{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4);font-size:15.5px;white-space:normal;overflow-wrap:break-word;line-height:1.12}
+.vchip small{color:#ffe9a8;text-shadow:0 1px 0 rgba(0,0,0,.4);white-space:normal;overflow-wrap:break-word;line-height:1.15}
+.vchip.active{opacity:1;background:radial-gradient(120% 150% at 50% 40%,rgba(255,209,102,.5),rgba(255,209,102,0) 72%);border:0;box-shadow:none;transform:none;border-radius:20px}
+.vchip.active .ava{animation:mascotBounce .9s ease-in-out infinite}
+.vchip.waiting{border:0}
+.vchip.waiting .ava{filter:grayscale(.4) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.vchip.winner{background:radial-gradient(120% 150% at 50% 40%,rgba(255,209,102,.65),rgba(255,209,102,0) 74%);border:0;box-shadow:none}
+.vchip.cheer .ava{animation:faceJump .55s ease 2}
+.vchip.wobble .ava{animation:wobble .6s ease 2}
+@keyframes mascotBounce{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-7px) scale(.96,1.05)}65%{transform:translateY(1px) scale(1.05,.94)}}
+@keyframes wobble{0%,100%{transform:rotate(0)}25%{transform:rotate(-9deg) translateY(2px)}60%{transform:rotate(8deg)}}
+.vsDot{flex:0 0 auto;font-weight:1000;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#status{width:auto;margin:9px 6px 0;border:0;border-radius:999px;padding:9px 16px;
+ clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%)}
+#status.yours{border:0}
+#status.theirs{border:0;background:linear-gradient(rgba(255,209,102,.45),rgba(255,183,3,.28));color:#fff7ea}
+#status.waiting{border:0;background:rgba(255,247,234,.18)}
+#status.done{border:0}
+#sub{color:#ffe9a8;text-shadow:0 1px 0 rgba(0,0,0,.4);margin:6px 8px 0}
+#dropSlider{height:70px}
+#sliderPiece{transition:left .18s ease}
+#dropSlider.drag #sliderPiece{transform:translate(-50%,-60%) scale(1.14) rotate(var(--tilt,0deg))}
+#sliderPiece:not(:disabled){animation:sliderBob 1.8s ease-in-out infinite}
+#dropSlider.drag #sliderPiece{animation:none}
+@keyframes sliderBob{0%,100%{margin-top:0}50%{margin-top:-4px}}
+.bucket.pop{animation:bucketPop .35s ease}
+@keyframes bucketPop{40%{transform:translate(-50%,-50%) scale(1.55)}}
+.cell .ghost{animation:ghostBob 1s ease-in-out infinite}
+@keyframes ghostBob{0%,100%{transform:translateY(0);opacity:.38}50%{transform:translateY(-3px);opacity:.55}}
+.cell.react svg{animation:neighbourReact .65s ease}
+@keyframes neighbourReact{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-16%) rotate(-7deg) scale(1.06)}60%{transform:translateY(2%) rotate(5deg)}100%{transform:translateY(0)}}
+.cell.landed svg{animation:landSquash .5s ease}
+@keyframes landSquash{0%{transform:scale(1.12,.82)}45%{transform:scale(.94,1.08)}100%{transform:scale(1)}}
+#boardFrame.thud{animation:thud .35s ease}
+@keyframes thud{25%{transform:translateY(2px)}55%{transform:translateY(-1px)}}
+#fxLayer{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.fxP{position:absolute;border-radius:50%;pointer-events:none;animation:fxFly .75s ease-out forwards}
+@keyframes fxFly{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.speech{position:absolute;z-index:5;transform:translate(-50%,-115%);background:#fff7ea;color:#5b2100;
+ font-weight:1000;font-size:15px;padding:5px 11px;border-radius:999px;white-space:nowrap;pointer-events:none;
+ box-shadow:0 6px 16px rgba(0,0,0,.35);animation:speechPop 1.5s ease forwards}
+@keyframes speechPop{0%{transform:translate(-50%,-80%) scale(.6);opacity:0}14%{transform:translate(-50%,-118%) scale(1.08);opacity:1}
+ 24%{transform:translate(-50%,-112%) scale(1)}78%{opacity:1}100%{transform:translate(-50%,-128%) scale(.95);opacity:0}}
+#banner{width:auto}
+#gameBtns .ghost{background:radial-gradient(130% 170% at 50% 0%,#fffaf0,#ffe9a8 60%,#ffd166);color:#5b2100;
+ border-radius:999px;font-weight:1000;box-shadow:0 8px 18px rgba(0,0,0,.3);min-height:52px}
+#celebrate{position:absolute;inset:0;z-index:6;display:grid;place-items:center;padding:16px;
+ background:rgba(11,46,26,.55);backdrop-filter:blur(2px)}
+#celebrate[hidden]{display:none}
+.celeCard{width:min(100%,340px);max-height:100%;overflow-y:auto;text-align:center;border-radius:26px;padding:20px 18px 16px;
+ background:radial-gradient(130% 120% at 50% 0%,#fffaf0,#ffe9a8 58%,#ffd166);color:#5b2100;
+ box-shadow:0 22px 44px rgba(0,0,0,.5);animation:celePop .55s cubic-bezier(.28,1.5,.45,1);position:relative}
+@keyframes celePop{0%{transform:scale(.7) translateY(26px);opacity:0}100%{transform:scale(1) translateY(0);opacity:1}}
+.celeFaces{display:flex;align-items:flex-end;justify-content:center;gap:14px}
+.celeFaces .bigFace{width:96px;height:96px;animation:winJump .55s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.celeFaces .smallFace{width:58px;height:58px;opacity:.75;filter:grayscale(.45);animation:loseDroop 1.6s ease-in-out infinite alternate}
+.celeFaces .drawFace{width:76px;height:76px;animation:bob 1.4s ease-in-out infinite}
+.celeCard h2{margin:10px 0 4px;font-size:31px;line-height:1.1;overflow-wrap:break-word}
+.celeCard p{margin:0 0 14px;font-weight:800;font-size:16px;line-height:1.35}
+.celeBtn{display:block;width:100%;border:0;border-radius:999px;padding:15px 16px;margin:9px 0;font-size:19px;
+ font-weight:1000;font-family:inherit;cursor:pointer;background:linear-gradient(#1f9d63,#0f6b3e);color:#fff;
+ box-shadow:0 10px 22px rgba(0,0,0,.28)}
+.celeBtn.alt{background:rgba(91,33,0,.14);color:#5b2100;box-shadow:none}
+.celeBtn:active{transform:scale(.97)}
+.celeBtn:disabled{opacity:.55}
+.celeClose{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;border-radius:50%;
+ background:rgba(91,33,0,.14);color:#5b2100;font-size:19px;font-weight:1000;cursor:pointer}
+@media (max-width:360px){
+ .vchip .ava{flex-basis:40px;width:40px;height:40px}
+ .vchip{gap:6px;padding:2px}
+ .vchip b{font-size:14px}.vchip small{font-size:11.5px}
+ #status{font-size:17px;padding:8px 12px}
+ .celeFaces .bigFace{width:80px;height:80px}
+ .celeCard h2{font-size:27px}
+}
+@media (prefers-reduced-motion:reduce){
+ .vchip .ava,.vchip.active .ava,.lobbyConsole .gameRow .ava,.sidePick button svg,
+ #sliderPiece:not(:disabled),.cell .ghost,.celeFaces .bigFace,.celeFaces .smallFace,.celeFaces .drawFace{animation:none}
+ .cell.react svg,.cell.landed svg,#boardFrame.thud,.bucket.pop{animation:none}
+ .speech{animation-duration:.01s}
+}
+
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -288,9 +401,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen on" id="s-entry">
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
- <div id="entryHero" aria-hidden="true"><div id="miniBoard"></div><div id="heroFaces"></div></div>
- <button class="big" id="playFamily" aria-label="Play the family"><span class="playWords">Play the family</span></button>
- <p class="entryNote">Live competitive — play live, or take turns over days.</p>
+ <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family"><span class="playWords">Play the family</span></button>
+ <p class="entryNote">Live competitive — play live, or take turns over days.</p></div>
 </section>
 
 <section class="screen" id="s-name">
@@ -304,6 +416,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-lobby">
  <div class="toprow"><h1>Family games</h1><button class="iconBtn gearBtn" type="button" data-settings="s-lobby" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag" id="lobbyHello"></p>
+ <div class="lobbyConsole">
  <div class="card"><h2>Your games</h2><div id="myGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>Waiting to join</h2><div id="openGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>New game — who are you?</h2>
@@ -316,12 +429,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
    <p class="small">Only they can accept (48 hours). Leave blank and anyone can join. Either way, you drop the first piece straight away.</p>
   </details>
  </div>
+ </div>
 </section>
 
 <section class="screen" id="s-game">
  <div class="toprow"><h1 id="gameTitle">Elf vs Santa</h1><button class="iconBtn gearBtn" type="button" data-settings="s-game" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
- <div id="versus"></div><div id="status"></div><div id="sub"></div>
- <div id="boardFrame"><div id="sliderHint"></div><div id="dropSlider" class="off"><div id="sliderTrack"></div><button id="sliderPiece" type="button" aria-label="Slide to choose a column, let go to drop"></button></div><div id="board"></div><div id="banner"></div><div class="row" id="gameBtns"></div></div>
+ <div id="boardFrame"><div id="versus"></div><div id="status"></div><div id="sub"></div><div id="sliderHint"></div><div id="dropSlider" class="off"><div id="sliderTrack"></div><button id="sliderPiece" type="button" aria-label="Slide to choose a column, let go to drop"></button></div><div id="board"></div><div id="banner"></div><div class="row" id="gameBtns"></div><div id="fxLayer" aria-hidden="true"></div><div id="celebrate" hidden></div></div>
  <div class="legs"><i></i><i></i></div>
 </section>
 
@@ -414,6 +527,16 @@ function sndLose(){[392,370,349,311].forEach(function(f,i){tone(f,i*.2,.32,"tria
 function sndDing(){bell(1319,0,.17);bell(1760,.15,.15)}
 function sndJoin(){[784,1047,1319].forEach(function(f,i){bell(f,i*.12,.14)});noiseHit(0,.12,.1,1200,3000)}
 function sndClick(){noiseHit(0,.04,.1,2400,1400);tone(880,0,.06,"sine",.05)}
+function sndMenu(kind){
+ if(kind==="play"){bell(1047,0,.14);bell(1319,.09,.14);bell(1568,.18,.15);noiseHit(0,.12,.08,1200,3200)}
+ else if(kind==="back"){tone(784,0,.12,"sine",.1,587);bell(587,.1,.08)}
+ else if(kind==="gear"){noiseHit(0,.05,.14,1900,1100);tone(660,0,.07,"triangle",.09);bell(1320,.06,.07)}
+ else if(kind==="elf"){bell(1568,0,.13);bell(2093,.08,.1)}
+ else if(kind==="santa"){tone(196,0,.15,"sine",.18,147);tone(196,.16,.17,"sine",.16,131);bell(1319,.3,.08)}
+ else if(kind==="danger"){tone(330,0,.16,"triangle",.12,247)}
+ else if(kind==="row"){noiseHit(0,.05,.12,1600,900);tone(740,0,.08,"sine",.09,990)}
+ else{noiseHit(0,.045,.11,2400,1500);tone(920,0,.07,"sine",.07,1180);bell(1840,.03,.045)}
+}
 function sndPreview(){sndDrop("elf");setTimeout(function(){sndDrop("santa")},620)}
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
@@ -429,14 +552,27 @@ $("howBack").onclick=function(){show("s-settings")};
 var nameReturn="s-lobby";
 $("nameBtn").onclick=function(){nameReturn="s-settings";$("nameInput").value=myName();show("s-name")};
 function paintSound(){$("soundLabel").textContent=soundOn?"Sound on":"Sound off"}
-$("soundBtn").onclick=function(){soundOn=!soundOn;try{localStorage.setItem("c4_sound",soundOn?"1":"0")}catch(e){}paintSound();
-document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button")&&e.target.id!=="soundBtn"&&e.target.id!=="sliderPiece")sndClick()});if(soundOn)sndPreview()};
-paintSound();
+$("soundBtn").onclick=function(){if(soundOn)sndMenu("gear");soundOn=!soundOn;try{localStorage.setItem("c4_sound",soundOn?"1":"0")}catch(e){}paintSound();if(soundOn)setTimeout(sndPreview,140)}; paintSound();
+/* Menu button click sounds (James, 24 Dec): ONE delegated listener for every
+   menu button/link/summary in the game, registered once at start-up. */
+document.addEventListener("click",function(e){
+ var b=e.target.closest?e.target.closest("button,a.home-pill,summary"):null;
+ if(!b||b.disabled)return;
+ if(b.id==="sliderPiece"||b.id==="soundBtn")return; /* slider ticks/drops; sound previews itself */
+ ac();
+ if(b.id==="playFamily"||b.id==="nameGo"||b.classList.contains("celeBtn")&&!b.classList.contains("alt"))sndMenu("play");
+ else if(b.id==="newElf")sndMenu("elf");
+ else if(b.id==="newSanta")sndMenu("santa");
+ else if(b.classList.contains("gearBtn"))sndMenu("gear");
+ else if(b.classList.contains("danger"))sndMenu("danger");
+ else if(b.hasAttribute("data-back")||b.id==="settingsBack"||b.id==="howBack"||b.classList.contains("home-pill")||b.classList.contains("celeClose"))sndMenu("back");
+ else if(b.classList.contains("gameRow")||b.classList.contains("menuRow"))sndMenu("row");
+ else sndMenu("tap");
+});
 (function(){var pat=[[0,0,0,0,0,0,0],[0,0,0,"santa",0,0,0],[0,0,"elf","santa",0,"elf",0],[0,"elf","santa","elf","santa",0,0],["elf","santa","elf","santa","elf","santa",0]];
  var win={"4,0":1,"3,1":1,"2,2":1,"1,3":1},h="";
  pat.forEach(function(row,r){row.forEach(function(v,c){h+='<i class="'+(win[r+","+c]?"win":"")+'">'+(v?pieceSVG(v):"")+"</i>"})});
  $("miniBoard").innerHTML=h})();
-$("heroFaces").innerHTML='<span class="face elf">'+pieceSVG("elf")+'Elves</span><span class="vs">VS</span><span class="face santa">'+pieceSVG("santa")+'Santa</span>';
 $("playFamily").innerHTML='<span class="playFace elf" aria-hidden="true">'+pieceSVG("elf")+'</span><span class="playWords">Play the family</span><span class="playFace santa" aria-hidden="true">'+pieceSVG("santa")+'</span>';
 $("howFaces").innerHTML=pieceSVG("elf")+pieceSVG("santa");
 $("newElf").innerHTML=pieceSVG("elf")+"Play as Elf";
@@ -590,15 +726,15 @@ function refreshLobby(){fetchRows().then(function(rows){
  document.querySelectorAll("[data-decline]").forEach(function(b){b.onclick=function(){
    post({t:"decline",gid:b.getAttribute("data-decline")},"c4-decline-"+b.getAttribute("data-decline")+"-"+myName()).then(refreshLobby)}});
 })}
-function newGame(side){var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
- var target=($("targetInput").value||"").trim().split(/\s+/)[0].slice(0,15);
+function newGame(side,targetOverride){var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ var target=(targetOverride!=null?targetOverride:($("targetInput").value||"")).trim().split(/\s+/)[0].slice(0,15);
  if(target===myName())target="";
  post({t:"create",gid:gid,side:side,target:target||undefined,test:1,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
 $("newElf").onclick=function(){ac();newGame("elf")};
 $("newSanta").onclick=function(){ac();newGame("santa")};
 function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
 /* ---------- game screen ---------- */
-function openFamilyGame(gid){mode={kind:"family",gid:gid};lastMoveCount=-1;show("s-game");
+function openFamilyGame(gid){mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
  refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame()})}
 function refreshGame(){if(!mode||mode.kind!=="family")return;
  fetchRows().then(function(rows){if(rows===null||!mode||mode.kind!=="family")return;
@@ -642,7 +778,7 @@ function paintVersus(g,me){
    :react===" loser"?(side==="santa"?"Oh no…":"Oh no!")
    :react===" drawn"?"A draw — rematch?"
    :sideLabel(side)+' · '+n+' in';
-  return '<div class="vchip'+(active?" active":"")+(waiting?" waiting":"")+react+'"><span class="ava">'+pieceSVG(side)+'</span><span><b>'+esc(name)+(name===me?" (you)":"")+'</b><small>'+line+'</small></span></div>'}
+  return '<div class="vchip'+(active?" active":"")+(waiting?" waiting":"")+react+'" data-side="'+side+'"><span class="ava">'+pieceSVG(side)+'</span><span><b>'+esc(name)+(name===me?" (you)":"")+'</b><small>'+line+'</small></span></div>'}
  var hostActive=!g.over&&g.turn===g.host,guestActive=!g.over&&!!g.guest&&g.turn===g.guest;
  $("versus").innerHTML=chip(g.host,g.hostSide,hostActive,false)+'<span class="vsDot">VS</span>'+
   (g.guest?chip(g.guest,other(g.hostSide),guestActive,false):chip(g.target||"Waiting…",other(g.hostSide),false,true));
@@ -667,7 +803,48 @@ function paintGameBtns(g,me){var h="";
    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){sb.textContent="Link copied!"})};
  var cb=$("cancelBtn");if(cb)cb.onclick=function(){post({t:"cancel",gid:g.gid},"c4-cancel-"+g.gid).then(openLobby)};
  var rb=$("resignBtn");if(rb)rb.onclick=function(){if(confirm("Give up this game?"))post({t:"resign",gid:g.gid},"c4-resign-"+g.gid+"-"+me).then(refreshGame)};
- if(g.over&&g.over.indexOf("win:")===0&&g.over.slice(4)===me&&!mode.celebrated){mode.celebrated=true;sndWin();confetti()}
+ paintCelebration(g,me);
+}
+function paintCelebration(g,me){
+ var box=$("celebrate");
+ var isWin=g.over&&g.over.indexOf("win:")===0,isDraw=g.over==="draw",
+     isResign=g.over&&g.over.indexOf("resign:")===0;
+ if(!isWin&&!isDraw&&!isResign){box.hidden=true;box.innerHTML="";mode.endKey=null;return}
+ var key=g.gid+"|"+g.over;
+ if(mode.endKey===key)return; /* already showing/dismissed: never rebuild on poll */
+ mode.endKey=key;
+ var winner=isWin?g.over.slice(4):isResign?(g.over.slice(7)===g.host?g.guest:g.host):null;
+ var iWon=winner===me;
+ var winSide=winner?sideOf(g,winner):null,loseSide=winSide?other(winSide):null;
+ var title=isDraw?"A draw!":iWon?"YOU WIN!":esc(winner)+" wins!";
+ var line=isDraw?"Elves and Santa share Christmas. Rematch?"
+  :isResign?esc(g.over.slice(7))+" gave up. "+(iWon?"Christmas is yours!":"Good game!")
+  :iWon?(winSide==="santa"?"Ho ho ho! Four Santas in a row!":"Yay! Four elves in a row!")
+  :(winSide==="santa"?"Ho ho ho… Santa got four.":"The elves got four. So close!");
+ var faces=isDraw
+  ?'<span class="drawFace">'+pieceSVG("elf")+'</span><span class="drawFace">'+pieceSVG("santa")+'</span>'
+  :'<span class="bigFace">'+pieceSVG(winSide)+'</span><span class="smallFace">'+pieceSVG(loseSide)+'</span>';
+ box.innerHTML='<div class="celeCard" role="dialog" aria-label="'+title+'">'
+  +'<button class="celeClose" id="celeClose" aria-label="See the board">\u00d7</button>'
+  +'<div class="celeFaces">'+faces+'</div><h2>'+title+'</h2><p>'+line+'</p>'
+  +'<button class="celeBtn" id="celeRematch" disabled>Rematch</button>'
+  +'<button class="celeBtn alt" id="celeLobby" disabled>Back to your games</button></div>';
+ box.hidden=true;
+ setTimeout(function(){
+  if(mode.endKey!==key)return;
+  box.hidden=false;
+  /* finish tap-through guard: buttons wake after the popup settles */
+  setTimeout(function(){var r=$("celeRematch"),l=$("celeLobby");if(r)r.disabled=false;if(l)l.disabled=false},700);
+  if(iWon){sndWin();confetti()}
+  else if(isDraw){sndThree();setTimeout(sndJoin,500)}
+  else sndLose();
+ },820);
+ $("celeClose").onclick=function(){box.hidden=true};
+ $("celeLobby").onclick=function(){box.hidden=true;openLobby()};
+ $("celeRematch").onclick=function(){
+   var opp=g.host===me?g.guest:g.host;
+   var target=(opp&&!isTestName(opp))?opp:"";
+   box.hidden=true;newGame(mode.mySide||sideOf(g,me),target)};
 }
 function confetti(){var cols=["#ef476f","#ffd166","#06d6a0","#4cc9f0","#ff8fab","#fff7ea"];
  for(var i=0;i<42;i++){var s=document.createElement("span");s.className="confetti";
@@ -693,7 +870,10 @@ function paintSlider(){
  if(buckets.length!==COLS){buckets.forEach(function(b){b.remove()});
   for(var c=0;c<COLS;c++){var bk=document.createElement("i");bk.className="bucket";bk.style.left=colLeft(c);sl.appendChild(bk)}
   buckets=sl.querySelectorAll(".bucket")}
- buckets.forEach(function(bk,c){bk.classList.toggle("aim",sliderState.canPlay&&c===sliderCol);
+ buckets.forEach(function(bk,c){
+  if(sliderState.canPlay&&c===sliderCol&&lastAimCol!==sliderCol){
+   bk.classList.remove("pop");void bk.offsetWidth;bk.classList.add("pop")}
+  bk.classList.toggle("aim",sliderState.canPlay&&c===sliderCol);
   bk.classList.toggle("full",!!sliderState.board&&dropRow(sliderState.board,c)<0)});
  /* aim highlight + ghost landing piece */
  document.querySelectorAll("#board .cell").forEach(function(cell){
@@ -705,6 +885,7 @@ function paintSlider(){
   if(wantGhost&&!ghost){ghost=document.createElement("span");ghost.className="ghost";
    ghost.innerHTML=pieceSVG(sliderState.side);cell.appendChild(ghost)}
   else if(!wantGhost&&ghost)ghost.remove();
+  if(aim)lastAimCol=sliderCol;
   else if(wantGhost&&ghost.getAttribute("data-side")!==sliderState.side){
    ghost.innerHTML=pieceSVG(sliderState.side);ghost.setAttribute("data-side",sliderState.side)}
   if(wantGhost)ghost.setAttribute("data-side",sliderState.side);
@@ -723,7 +904,12 @@ function sliderXFor(col){
 }
 function setSliderCol(col,tick){
  col=Math.max(0,Math.min(COLS-1,col));
- if(col!==sliderCol){sliderCol=col;if(tick)sndTick(col)}
+ if(col!==sliderCol){sliderCol=col;if(tick){sndTick(col);
+  var sl=$("dropSlider"),d=document.createElement("span");d.className="fxP";
+  d.style.width="7px";d.style.height="7px";d.style.background="#ffd166";
+  d.style.left=colLeft(col);d.style.top="50%";d.style.zIndex="3";
+  d.style.setProperty("--dx","0px");d.style.setProperty("--dy","-26px");
+  sl.appendChild(d);setTimeout(function(){d.remove()},820)}}
  paintSlider();
 }
 (function(){
@@ -742,13 +928,15 @@ function setSliderCol(col,tick){
   e.preventDefault();
   var r=sl.getBoundingClientRect();
   var x=Math.max(sliderXFor(0)-r.left,Math.min(sliderXFor(COLS-1)-r.left,e.clientX-r.left));
+  var dx=x-(sliderDrag.x==null?x:sliderDrag.x);sliderDrag.x=x;
+  pc.style.setProperty("--tilt",Math.max(-16,Math.min(16,dx*1.4))+"deg");
   pc.style.left=x+"px";
   setSliderCol(sliderColAt(e.clientX),true);
   pc.style.left=x+"px"; /* keep following the finger, not the snap */
  });
  function endDrag(e,cancelled){
   if(!sliderDrag||e.pointerId!==sliderDrag.id)return;
-  sliderDrag=null;sl.classList.remove("drag");
+  sliderDrag=null;sl.classList.remove("drag");pc.style.setProperty("--tilt","0deg");
   if(cancelled){paintSlider();return}
   if(sliderState.board&&dropRow(sliderState.board,sliderCol)<0){
    pc.classList.remove("shake");void pc.offsetWidth;pc.classList.add("shake");
@@ -781,17 +969,72 @@ function threeInRow(board,side,lastCol){
    if(rr<0||rr>=ROWS||cc<0||cc>=COLS||board[rr][cc]!==side)break;n++}
   if(n===3)return true}
  return false}
+var animatedMoves=-1,dropBusy=false,lastAimCol=-1;
+function reactToDrop(board,col,side,three,winCells){
+ var frame=$("boardFrame"),bd=$("board");
+ var row=dropRow(board,col)+1;if(row<0||row>=ROWS)return;
+ var landed=bd.querySelector('.cell[data-r="'+row+'"][data-c="'+col+'"]');
+ if(!landed)return;
+ landed.classList.add("landed");
+ frame.classList.remove("thud");void frame.offsetWidth;frame.classList.add("thud");
+ var nearOpp=false,nearOwn=false;
+ for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
+  if(!dr&&!dc)continue;
+  var r=row+dr,c=col+dc;
+  if(r<0||r>=ROWS||c<0||c>=COLS||!board[r][c])continue;
+  if(board[r][c]===side)nearOwn=true;else nearOpp=true;
+  var cell=bd.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');
+  if(cell){cell.classList.add("react");
+   var svg=cell.querySelector("svg");
+   if(svg)svg.style.animationDelay=((Math.abs(dr)+Math.abs(dc))*70)+"ms";
+   setTimeout(function(el){el.classList.remove("react")},1100,cell)}
+ }
+ var word=winCells?"FOUR!":three?"Nearly!":nearOpp?(side==="santa"?"Ho!":"Hey!"):nearOwn?"Cosy!":(side==="santa"?"Ho ho!":"Wheee!");
+ var fr=frame.getBoundingClientRect(),cr=landed.getBoundingClientRect();
+ var sp=document.createElement("div");sp.className="speech";sp.textContent=word;
+ sp.style.left=Math.max(52,Math.min(fr.width-52,cr.left-fr.left+cr.width/2))+"px";
+ sp.style.top=Math.max(34,cr.top-fr.top)+"px";
+ frame.appendChild(sp);setTimeout(function(){sp.remove()},1550);
+ var fx=$("fxLayer"),cols=["#ffd166","#fff7ea","#7CFC9B","#ff8fab","#4cc9f0"];
+ for(var i=0;i<12;i++){var d=document.createElement("span");d.className="fxP";
+  var sz=5+Math.random()*6;d.style.width=sz+"px";d.style.height=sz+"px";
+  d.style.background=cols[i%cols.length];
+  d.style.left=(cr.left-fr.left+cr.width/2)+"px";d.style.top=(cr.top-fr.top+cr.height/2)+"px";
+  d.style.setProperty("--dx",((Math.random()*2-1)*64)+"px");
+  d.style.setProperty("--dy",(-18-Math.random()*52)+"px");
+  fx.appendChild(d);setTimeout(function(el){el.remove()},820,d)}
+ document.querySelectorAll("#versus .vchip").forEach(function(ch){
+  var cls=ch.getAttribute("data-side")===side?"cheer":(three||nearOpp||winCells)?"wobble":null;
+  if(cls){ch.classList.add(cls);setTimeout(function(){ch.classList.remove(cls)},1250)}});
+ setTimeout(function(){
+  if(side==="elf"){bell(1760,0,.09);bell(2349,.09,.07)}
+  else tone(220,0,.13,"sine",.13,165);
+ },430);
+}
 function render(board,opts){
  $("gameTitle").innerHTML=opts.title;$("status").innerHTML=opts.status;$("sub").innerHTML=opts.sub||"";
  if(mode&&mode.g)paintVersus(mode.g,myName());
+ var moveCount=(mode&&mode.g)?mode.g.moves.length:0;
+ var willAnimate=animatedMoves>=0&&moveCount>animatedMoves&&opts.lastCol>=0;
  var bd=$("board");bd.innerHTML="";
  for(var r=0;r<ROWS;r++)for(var c2=0;c2<COLS;c2++){var cell=document.createElement("div");cell.className="cell";
   cell.setAttribute("data-r",r);cell.setAttribute("data-c",c2);
   var v=board[r][c2];
   if(v){cell.innerHTML=pieceSVG(v);
-   if(opts.lastCol===c2&&dropRow(board,c2)===r+1)cell.classList.add("last","drop");
+   if(opts.lastCol===c2&&dropRow(board,c2)===r+1){cell.classList.add("last");
+    if(willAnimate)cell.classList.add("drop")}
    if(opts.winCells&&opts.winCells.some(function(w){return w[0]===r&&w[1]===c2}))cell.classList.add("win")}
-  (function(col){cell.onclick=function(){if(opts.canPlay){sliderCol=col;playCol(col)}}})(c2);
+  (function(col){cell.onclick=function(){
+   if(!opts.canPlay||dropBusy)return;
+   ac();
+   if(sliderState.board&&dropRow(sliderState.board,col)<0){
+    setSliderCol(col,true);
+    var pc=$("sliderPiece");pc.classList.remove("shake");void pc.offsetWidth;pc.classList.add("shake");
+    $("sliderHint").textContent="That bucket is full — slide to another!";sndFull();
+    setTimeout(paintSlider,900);return}
+   dropBusy=true;setSliderCol(col,true);
+   setTimeout(function(){dropBusy=false;playCol(col)},col===sliderCol?60:210);
+  }})(c2);
   bd.appendChild(cell)}
  sliderState={canPlay:!!opts.canPlay,side:opts.sliderSide||"elf",board:board};
  if(!sliderDrag)paintSlider();
@@ -799,6 +1042,8 @@ function render(board,opts){
  var three=!opts.winCells&&lastSide&&threeInRow(board,lastSide,opts.lastCol);
  $("banner").textContent=opts.banner||(opts.winCells?"Four in a row!":three?"Three in a row!":"");
  if(three&&mode&&mode.threeAt!==mode.g.moves.length){mode.threeAt=mode.g.moves.length;setTimeout(sndThree,480)}
+ if(willAnimate&&lastSide)reactToDrop(board,opts.lastCol,lastSide,three,opts.winCells);
+ animatedMoves=moveCount;
 }
 function playCol(col){ac();
  if(!mode||mode.kind!=="family")return;
