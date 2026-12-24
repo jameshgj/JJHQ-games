@@ -198,7 +198,7 @@ body.xmas-off .xmas-only{display:none}
   position:absolute;inset:0;pointer-events:none;
   background:conic-gradient(from -90deg,transparent calc(var(--cd,1)*1turn),rgba(90,10,0,.30) 0);
 }
-.drop-btn:active{transform:translateY(6px);box-shadow:0 2px 0 var(--coral-dark)}
+.drop-btn:active,.drop-btn.pressed{transform:translateY(6px) scale(.97);box-shadow:0 2px 0 var(--coral-dark)}
 .drop-btn.cooling{filter:saturate(.5) brightness(1.06)}
 @keyframes splatReady{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
 .drop-btn.ready-pop{animation:splatReady .28s ease-out}
@@ -967,7 +967,7 @@ $("mute-btn").addEventListener("click", toggleMute);
 function unmuteForTest(){ if (muted) { muted=false; store("brighton_seagull_muted","0"); syncMuteUI(); } ensureAudio(); }
 $("sound-test-btn").addEventListener("click", function(){ unmuteForTest(); SFX.longCall();
   this.textContent = "🗣️ Keow! No sound? Silent switch 🔕"; setTimeout(syncMuteUI, 2800); });
-$("sound-poop-btn").addEventListener("click", function(){ unmuteForTest(); SFX.drop(); setTimeout(function(){ SFX.splat(); }, 430); });
+$("sound-poop-btn").addEventListener("click", function(){ unmuteForTest(); SFX.drop(); setTimeout(function(){ SFX.splat(); }, 340); });
 $("sound-jingle-btn").addEventListener("click", function(){ unmuteForTest(); SFX.jingleSquawk(); speakBritish("Blimey!"); });
 </script>
 <script>
@@ -2542,7 +2542,8 @@ function endPointer(e) {
 canvas.addEventListener("pointerup", endPointer);
 canvas.addEventListener("pointercancel", function () { pointerInfo = null; dragTarget = null; });
 
-$("drop-btn").addEventListener("pointerdown", function (e) { e.preventDefault(); ensureAudio(); dropSplat(); });
+$("drop-btn").addEventListener("pointerdown", function (e) { e.preventDefault(); ensureAudio(); $("drop-btn").classList.add("pressed"); dropSplat(); });
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){ $("drop-btn").addEventListener(ev, function(){ $("drop-btn").classList.remove("pressed"); }); });
 $("drop-btn").addEventListener("contextmenu", function (e) { e.preventDefault(); });
 /* left thumb joystick */
 var joy = { active:false, id:null, x:0, y:0 };
