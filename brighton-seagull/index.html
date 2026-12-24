@@ -731,8 +731,12 @@ function noiseBurst(dur, vol, filterFreq) {
 }
 var SFX = {
   squawk: function () { tone(1500, 650, 0.20, "sawtooth", 0.16); tone(1850, 800, 0.16, "sawtooth", 0.12, 0.10); tone(1100, 500, 0.14, "square", 0.07, 0.20); },
-  drop: function () { tone(950, 220, 0.30, "sine", 0.10); },
-  splat: function () { noiseBurst(0.18, 0.28, 550); tone(240, 60, 0.20, "sine", 0.20); tone(700, 180, 0.12, "triangle", 0.07, 0.02); },
+  drop: function () { tone(1250, 300, 0.32, "sine", 0.10); tone(1800, 700, 0.22, "triangle", 0.035, 0.03); },
+  splat: function () { /* wet squelch: squelchy pitch-drop blops + filtered splat */
+    tone(520, 90, 0.22, "sine", 0.30); tone(340, 60, 0.28, "triangle", 0.22, 0.05);
+    tone(900, 180, 0.13, "sine", 0.13, 0.02); tone(620, 140, 0.16, "sine", 0.11, 0.11);
+    noiseBurst(0.22, 0.30, 420); setTimeout(function(){ noiseBurst(0.12, 0.18, 650); }, 70);
+    setTimeout(function(){ tone(260, 70, 0.18, "sine", 0.14); }, 130); },
   blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
   miss: function () { noiseBurst(0.13, 0.13, 460); tone(300, 120, 0.12, "sine", 0.06); },
   grab: function () { tone(900, 1600, 0.14, "triangle", 0.20); tone(1400, 1900, 0.12, "sine", 0.12, 0.07); },
@@ -827,7 +831,7 @@ $("mute-btn").addEventListener("click", toggleMute);
 $("sound-test-btn").addEventListener("click", function(){
   if (muted) { muted=false; store("brighton_seagull_muted","0"); syncMuteUI(); }
   ensureAudio(); SFX.squawk();
-  this.textContent = "🗣️ SQUAWK! Hear that? (check silent switch if not)";
+  this.textContent = "🗣️ SQUAWK! No sound? Check the silent switch 🔕";
   var b=this; setTimeout(syncMuteUI, 2600);
 });
 </script>
@@ -1974,7 +1978,7 @@ function startLoop() {
 }
 
 var TUT_TEXT = [
-  "👆 Drag to fly · 🔊 hear the squawk?",
+  "👆 Drag to fly · 🔊 no sound? check silent switch",
   "💩 Line up the dots, tap SPLAT!",
   "⬇️ Drag DOWN (or hold DIVE!) — steal 🍟 +25"
 ];
