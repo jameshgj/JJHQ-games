@@ -97,7 +97,9 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
    but pointer-events:none so a cameo can never eat or block a tap */
 #distract{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
 .cameo{position:absolute;font-size:96px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));pointer-events:none}
-.cameo.softFx{opacity:.55} /* snowball/twinkle/gust wash over the tree, gold stays readable */
+.cameo.softFx{opacity:.55}
+.cameo.bichons{font-size:60px}.cameo.bichons .wig{white-space:nowrap}
+#streakLbl{white-space:nowrap} /* snowball/twinkle/gust wash over the tree, gold stays readable */
 .cameo .wig{display:inline-block;animation:wiggle .45s ease-in-out infinite alternate}
 @keyframes wiggle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-7px)}}
 .cameo .lbl{font-size:15px;font-weight:900;background:rgba(0,0,0,.55);border-radius:99px;padding:3px 10px;display:block;text-align:center;margin-top:2px}
@@ -741,7 +743,7 @@ function renderHud(){
  $("hudStreak").textContent=streak;
  $("streakStat").className="stat"+(streak>=5?" hot":"");
  var tw=targetWant();
- $("streakLbl").textContent=tw>=3?"Turbo ⚡⚡ 3 golds":tw===2?"Turbo ⚡ 2 golds":"Streak 🔥";
+ $("streakLbl").textContent=tw>=3?"⚡ TURBO ×3":tw===2?"⚡ TURBO ×2":"Streak 🔥";
  if(cfg&&cfg.mode==="practice"){$("hudTimer").textContent=hits;$("timerLbl").textContent="Hits"}
  else{var left=Math.max(0,(endAt-performance.now())/1000);
   $("hudTimer").textContent=Math.ceil(left);
@@ -845,13 +847,13 @@ function songBack(){songPos=Math.max(0,songPos-2)}
 
 function tapBauble(id){
  if(phase!=="playing")return;
- var b=BAUBLES[id];
+ var b=BAUBLES[id];if(!b)return;
  if(targets.indexOf(id)>=0){
   var now=performance.now();
   if(spawnedAt[id])reactions.push(now-spawnedAt[id]);
   hits++;streak++;bestStreak=Math.max(bestStreak,streak);
-  if(streak===6){banner("⚡ TURBO! 2 golds!","#ffd54f",1000);sfxJingle()}
-  else if(streak===15&&cfg.difficulty!=="easy"){banner("⚡⚡ TURBO! 3 golds!","#ffd54f",1000);sfxJingle()}
+  if(streak===6){banner("⚡ 2 GOLDS!","#ffd54f",1000);sfxJingle()}
+  else if(streak===15&&cfg.difficulty!=="easy"){banner("⚡⚡ 3 GOLDS!","#ffd54f",1000);sfxJingle()}
   playSongNote();
   /* streak ladder shimmer under melody */
   tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.05);
@@ -920,9 +922,9 @@ function showDistraction(kind){
  function peek(html){
   el.innerHTML=html;
   if(side==="right")el.className="cameo fromR";
-  if(side==="left"){el.style.left="0";el.style.bottom="10%";el.style.animation="peekL "+dur+"ms ease-in-out forwards"}
-  else if(side==="right"){el.style.right="0";el.style.bottom="10%";el.style.animation="peekR "+dur+"ms ease-in-out forwards"}
-  else{el.style.left="36%";el.style.bottom="0";el.style.animation="peekB "+dur+"ms ease-in-out forwards"}
+  if(side==="left"){el.style.left="-3%";el.style.bottom="8%";el.style.animation="peekL "+dur+"ms ease-in-out forwards"}
+  else if(side==="right"){el.style.right="-3%";el.style.bottom="8%";el.style.animation="peekR "+dur+"ms ease-in-out forwards"}
+  else{el.style.left="5%";el.style.bottom="0";el.style.animation="peekB "+dur+"ms ease-in-out forwards"}
  }
  if(kind==="santa"){peek('<span class="wig">🎅</span><span class="bubble">Ho ho ho!</span>');sfxHo()}
  else if(kind==="reindeer"){peek('<span class="wig">🦌</span><span class="bubble">Glowy nose! 🔴</span>');tone(88,0.2,"sine",0.05)}
@@ -953,7 +955,7 @@ function showDistraction(kind){
  }
  else if(kind==="gust"){el.className="cameo softFx";el.innerHTML="🌬️❄️❄️❄️";el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="68px";
   el.style.animation="gust "+dur+"ms ease-in-out forwards";tone(60,0.7,"sine",0.04)}
- else if(kind==="bichons"){peek('<span class="wig">🐩🐩</span><span class="bubble">Woof woof!</span><span class="lbl">Coco &amp; Chanel</span>');tone(93,0.12,"sine",0.06);tone(93,0.12,"sine",0.06,0.18)}
+ else if(kind==="bichons"){el.classList.add("bichons");peek('<span class="wig">🐩🐩</span><span class="bubble">Woof woof!</span><span class="lbl">Coco &amp; Chanel</span>');tone(93,0.12,"sine",0.06);tone(93,0.12,"sine",0.06,0.18)}
  else if(kind==="grinch"){
   var pool=BAUBLES.filter(function(b){return targets.indexOf(b.id)<0&&b.id!==redId});
   var victim=pool[Math.floor(Math.random()*pool.length)];
