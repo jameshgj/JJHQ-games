@@ -2,11 +2,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#14532d"><meta name="description" content="Elf vs Santa Connect Four — drop elf and Santa pieces, get four in a row! Play family live or over days.">
 <meta property="og:title" content="Elf vs Santa Connect Four"><meta property="og:description" content="Elves versus Santa — four in a row wins Christmas! Play anyone in the family, live or over days.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D3&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Elf vs Santa Connect Four — elf and Santa pieces on a Christmas board">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/connect-four/">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D3&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><link rel="manifest" href="../manifest.webmanifest">
 <title>Elf vs Santa Connect Four</title>
 <style>
@@ -94,6 +94,109 @@ box-shadow:inset 0 3px 6px rgba(0,0,0,.35);position:relative;overflow:hidden}
 .small{font-size:13.5px;opacity:.9;font-weight:600;text-align:center}
 .how p{font-size:16px;font-weight:600;line-height:1.45}
 @media (prefers-reduced-motion:reduce){.cell.drop svg,.garland i,#sliderPiece.shake{animation:none}#sliderPiece{transition:none}}
+/* ===== Connect Four 10x (James, 24 Dec 14:25 PT): integrated, custom,
+   clear turns, no overlap — depth to match the other games ===== */
+body{background:
+ radial-gradient(2px 2px at 12% 8%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 82% 14%,#fff8 50%,transparent 51%),
+ radial-gradient(1.6px 1.6px at 64% 5%,#fff9 50%,transparent 51%),radial-gradient(1.6px 1.6px at 30% 20%,#fff7 50%,transparent 51%),
+ radial-gradient(90% 55% at 50% -8%,#3a9d63 0,#176b3d 48%,transparent 72%),
+ linear-gradient(#0d3d22,#14532d 42%,#0a2a17)}
+body:before{content:"";position:fixed;left:-10%;right:-10%;bottom:-46px;height:130px;z-index:0;pointer-events:none;
+ background:radial-gradient(55% 100% at 18% 100%,#eaf6ee 0 62%,transparent 63%),radial-gradient(60% 100% at 82% 100%,#dcefe2 0 62%,transparent 63%);opacity:.16}
+.wrap{padding-top:6px}
+.toprow h1{font-size:clamp(24px,7vw,32px);letter-spacing:-.02em}
+.big{background:linear-gradient(#ffe9a8,#ffb703 58%,#f59e0b);border:2px solid #fff3c4;border-radius:22px;
+ box-shadow:0 6px 0 #9a6203,0 14px 28px rgba(0,0,0,.4),inset 0 2px 0 #fff;position:relative}
+.big:after{content:"🔔";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px}
+.ghost{background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.1));backdrop-filter:blur(6px);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 12px rgba(0,0,0,.25);border-radius:18px}
+.card{background:linear-gradient(160deg,rgba(255,247,234,.17),rgba(255,255,255,.08));border-color:rgba(255,233,168,.45);
+ border-radius:22px;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.card h2{display:flex;align-items:center;gap:8px}
+input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inset 0 3px 8px rgba(91,33,0,.18)}
+/* entry hero: mini board + versus faces, one integrated scene */
+#entryHero{margin:4px auto 10px;width:min(100%,400px);background:linear-gradient(#9a5a24,#6b3410);border-radius:22px;
+ padding:12px 12px 10px;box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.4);position:relative}
+#entryHero:before{content:"🎄 ✨ 🎄";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:17px;
+ background:#14532d;border:2px solid rgba(255,233,168,.6);border-radius:999px;padding:1px 12px;white-space:nowrap}
+#miniBoard{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:linear-gradient(#1a7a45,#0e4d2a);
+ border-radius:14px;padding:7px;box-shadow:inset 0 3px 10px rgba(0,0,0,.55)}
+#miniBoard i{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fdfdf8,#cfe3d3 72%,#a9c4ae);
+ box-shadow:inset 0 2px 4px rgba(0,0,0,.35);display:block;position:relative}
+#miniBoard i svg{position:absolute;inset:0;width:100%;height:100%}
+#miniBoard i.win{box-shadow:0 0 0 3px #ffd166,0 0 12px 3px rgba(255,209,102,.8);animation:winPulse 1s infinite alternate}
+@keyframes winPulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+#entryFaces{position:relative;margin:10px 0 2px}
+#entryFaces button{min-height:92px;box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.45)}
+#entryFaces .elfB{animation:bob 2.2s ease-in-out infinite}
+#entryFaces .santaB{animation:bob 2.2s .55s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#entryFaces:after{content:"VS";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-6deg);
+ width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:1000;color:#5b2100;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd166 70%);border:3px solid #fff7ea;box-shadow:0 6px 14px rgba(0,0,0,.4);pointer-events:none}
+.sidePick button{box-shadow:0 8px 18px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.45)}
+.sidePick button:active{transform:translateY(2px) scale(.99)}
+/* lobby rows: avatar + who + one clear state pill */
+#lobbySummary{display:flex;gap:8px;margin:0 0 4px}
+#lobbySummary span{flex:1;text-align:center;border-radius:999px;padding:7px 4px;font-size:13px;font-weight:900;
+ background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);white-space:nowrap;overflow:hidden}
+#lobbySummary .hot{background:#7CFC9B;color:#0b3d1e;border-color:#d9ffe2}
+.gameRow{background:linear-gradient(160deg,rgba(0,0,0,.3),rgba(0,0,0,.16));border-color:rgba(255,233,168,.35)}
+.gameRow .ava{flex:0 0 42px;width:42px;height:42px}
+.gameRow .ava svg{width:100%;height:100%;display:block}
+.gameRow .who b{display:block;font-size:15.5px}
+.gameRow .who small{display:block;opacity:.85;font-weight:700;margin-top:1px}
+.gameRow.yourTurn{border-color:#7CFC9B;box-shadow:0 0 0 2px rgba(124,252,155,.45),0 8px 18px rgba(0,0,0,.3)}
+.pill{max-width:46%;text-align:center;line-height:1.15}
+/* versus bar + turn strip: whose turn is unmissable */
+#versus{display:flex;align-items:stretch;gap:8px;margin:8px auto 0;width:min(100%,440px)}
+.vchip{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border-radius:18px;padding:7px 10px;
+ background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);opacity:.72;transition:all .25s}
+.vchip .ava{flex:0 0 40px;width:40px;height:40px}.vchip .ava svg{width:100%;height:100%;display:block}
+.vchip b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.vchip small{display:block;font-weight:800;opacity:.9;font-size:12px;white-space:nowrap}
+.vchip.active{opacity:1;background:linear-gradient(160deg,rgba(255,209,102,.4),rgba(255,183,3,.22));
+ border-color:#ffd166;box-shadow:0 0 0 2px rgba(255,209,102,.4),0 10px 20px rgba(0,0,0,.32);transform:translateY(-2px)}
+.vchip.waiting{border-style:dashed}
+.vsDot{align-self:center;font-weight:1000;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#status{margin:10px auto 0;width:min(100%,440px);border-radius:999px;padding:9px 14px;font-size:20px;
+ background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.32);line-height:1.15}
+#status.yours{background:linear-gradient(#8ff5ab,#34c759);color:#063d1a;border-color:#d9ffe2;
+ box-shadow:0 8px 20px rgba(52,199,89,.4);animation:turnGlow 1.1s infinite alternate}
+#status.theirs{background:linear-gradient(rgba(255,209,102,.32),rgba(255,183,3,.18));border-color:rgba(255,209,102,.65)}
+#status.waiting{background:rgba(255,255,255,.1);border-style:dashed}
+#status.done{background:linear-gradient(#ffe29a,#ffb703);color:#5b2100;border-color:#fff3c4}
+@keyframes turnGlow{from{box-shadow:0 6px 16px rgba(52,199,89,.35)}to{box-shadow:0 10px 26px rgba(52,199,89,.65)}}
+#sub{margin-top:6px}
+/* board frame: controls live inside the wooden console */
+#boardFrame{padding:14px 10px 12px;background:
+ repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 14px,transparent 14px 28px),
+ linear-gradient(#9a5a24,#6b3410 70%,#552708);border:2px solid rgba(255,233,168,.5)}
+#boardFrame:before,#boardFrame:after{content:"";top:7px;width:9px;height:9px;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#ffb703);box-shadow:0 0 9px 3px rgba(255,183,3,.65)}
+#boardFrame:before{left:10px}#boardFrame:after{right:10px}
+#board{background:linear-gradient(165deg,#1d8550,#0e4d2a 72%);border:2px solid rgba(255,233,168,.35)}
+.cell{background:radial-gradient(circle at 38% 30%,#ffffff,#dcebdd 68%,#aec9b2)}
+.cell.beam{box-shadow:inset 0 0 0 2px rgba(255,209,102,.5),inset 0 -14px 18px rgba(255,209,102,.22)}
+.cell.drop svg{animation:dropBounce .52s cubic-bezier(.28,1.45,.45,1)}
+@keyframes dropBounce{0%{transform:translateY(-560%) scale(.92,1.08)}62%{transform:translateY(0) scale(1.06,.9)}80%{transform:translateY(-7%) scale(.98,1.03)}100%{transform:translateY(0) scale(1)}}
+.cell.win{animation:winPulse .8s infinite alternate;z-index:1}
+.cell.last{box-shadow:inset 0 0 0 3px #fff,0 0 0 3px rgba(255,209,102,.9)}
+#dropSlider.off #sliderPiece{animation:waitBob 1.6s ease-in-out infinite}
+@keyframes waitBob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-60%)}}
+#banner{width:min(100%,440px);margin:8px auto 0}
+#banner:not(:empty){background:linear-gradient(#ffe29a,#ffb703);color:#5b2100;border:2px solid #fff3c4;
+ border-radius:999px;padding:7px 12px;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+#gameBtns{margin-top:10px;flex-wrap:wrap}
+#gameBtns .ghost{flex:1 1 30%;white-space:nowrap}
+.legs{width:min(100%,440px);margin:0 auto}
+.how .rule{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);
+ border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:12px;margin:10px 0;font-weight:700;line-height:1.35}
+.how .rule .ic{font-size:30px;flex:0 0 44px;text-align:center}
+@media (max-width:360px){.vchip{gap:6px;padding:6px 8px}.vchip .ava{flex-basis:34px;width:34px;height:34px}
+ #status{font-size:18px}.pill{font-size:11.5px;padding:4px 7px}#gameBtns .ghost{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#entryFaces button,#miniBoard i.win,.cell.win,#status.yours,#dropSlider.off #sliderPiece{animation:none}}
+
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -110,14 +213,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen on" id="s-entry">
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
- <p class="tag">🎄 Drop your pieces, get four in a row, win Christmas!</p>
+ <p class="tag">🎄 Four in a row wins Christmas!</p>
+ <div id="entryHero" aria-hidden="true"><div id="miniBoard"></div></div>
  <div id="entryFaces" class="sidePick" aria-hidden="true"></div>
  <button class="big" id="playFamily">▶ Play the family</button>
  <div class="row" style="margin-top:10px">
   <button class="ghost" id="howBtn">❓ How to play</button>
   <button class="ghost" id="soundBtn">🔊 Sound on</button>
  </div>
- <p class="small">⚔️ Live competitive — family games can be live, or take turns over days. 🧪 While testing, a test player joins your new games and plays back.</p>
+ <p class="small">⚔️ Live competitive · live or over days<br>🧪 Test player joins while testing · 🔊 check your silent switch</p>
 </section>
 
 <section class="screen" id="s-name">
@@ -130,7 +234,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen" id="s-lobby">
  <div class="toprow"><h1>🎅 Family games</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
- <p class="tag" id="lobbyHello"></p>
+ <p class="tag" id="lobbyHello"></p><div id="lobbySummary"></div>
  <div class="card"><h2>▶ Your games</h2><div id="myGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>⏳ Waiting for a player — tap to join!</h2><div id="openGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>✨ Start a new game — who are you?</h2>
@@ -146,19 +250,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen" id="s-game">
  <div class="toprow"><h1 id="gameTitle">Elf vs Santa</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
- <div id="status"></div><div id="sub"></div>
- <div id="boardFrame"><div id="sliderHint"></div><div id="dropSlider" class="off"><div id="sliderTrack"></div><button id="sliderPiece" type="button" aria-label="Slide to choose a column, let go to drop"></button></div><div id="board"></div></div>
+ <div id="versus"></div><div id="status"></div><div id="sub"></div>
+ <div id="boardFrame"><div id="sliderHint"></div><div id="dropSlider" class="off"><div id="sliderTrack"></div><button id="sliderPiece" type="button" aria-label="Slide to choose a column, let go to drop"></button></div><div id="board"></div><div id="banner"></div><div class="row" id="gameBtns"></div></div>
  <div class="legs"><i></i><i></i></div>
- <div id="banner"></div>
- <div class="row" id="gameBtns"></div>
 </section>
 
 <section class="screen how" id="s-how">
  <div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
- <p>🧝 Elves drop green elf pieces. 🎅 Santa drops red Santa pieces.</p>
- <p>Slide your piece along the top and let go to drop it into that bucket. Starting a game? Drop your first piece straight away!</p>
- <p>First to get <b>four in a row</b> — across, down, or diagonal — wins Christmas! 🎄</p>
- <p>Play family live, or take turns over days. 🧪 For now a test player joins new games so you can see it working.</p>
+ <div class="rule"><span class="ic">🧝🎅</span><span>Elf pieces vs Santa pieces. You move first when you start a game.</span></div>
+ <div class="rule"><span class="ic">👈👇</span><span>Slide along the top, let go to drop into that bucket.</span></div>
+ <div class="rule"><span class="ic">⭐⭐⭐⭐</span><span>Four in a row — across, down or diagonal — wins Christmas!</span></div>
+ <div class="rule"><span class="ic">⚔️</span><span>Play family live, or take turns over days. 🧪 A test player joins new games for now.</span></div>
  <button class="big" data-back="s-entry">Got it ▶</button>
 </section>
 </div>
@@ -180,7 +282,9 @@ function pieceSVG(side){
  +'<circle cx="91" cy="47" r="6" fill="#ffd166"/><path d="M23 50 Q50 37 77 50 L75 57 Q50 45 25 57Z" fill="#fff7ea"/>'
  +'<circle cx="40" cy="58" r="3.4" fill="#222"/><circle cx="60" cy="58" r="3.4" fill="#222"/>'
  +'<circle cx="33" cy="67" r="5" fill="#ff9d9d" opacity=".8"/><circle cx="67" cy="67" r="5" fill="#ff9d9d" opacity=".8"/>'
- +'<path d="M41 69 Q50 77 59 69" stroke="#8a4b1d" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg>';
+ +'<path d="M41 69 Q50 77 59 69" stroke="#8a4b1d" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+ +'<path d="M28 84 Q50 96 72 84 L70 94 Q50 104 30 94Z" fill="#ffd166"/><circle cx="50" cy="91" r="4" fill="#ef476f"/>'
+ +'<ellipse cx="32" cy="24" rx="13" ry="7" fill="#fff" opacity=".28" transform="rotate(-24 32 24)"/></svg>';
  return '<svg viewBox="0 0 100 100" aria-label="Santa piece"><circle cx="50" cy="50" r="48" fill="#e23b3b"/><circle cx="50" cy="50" r="48" fill="none" stroke="#9d1c1c" stroke-width="4"/>'
  +'<circle cx="50" cy="52" r="27" fill="#ffd9b3"/>'
  +'<path d="M24 78 Q26 98 50 98 Q74 98 76 78 Q70 66 60 70 Q50 76 40 70 Q30 66 24 78Z" fill="#fff7ea"/>'
@@ -188,26 +292,61 @@ function pieceSVG(side){
  +'<circle cx="92" cy="45" r="6.5" fill="#fff7ea"/><path d="M22 46 Q49 33 76 46 L74 54 Q49 42 24 54Z" fill="#fff7ea"/>'
  +'<circle cx="40" cy="56" r="3.4" fill="#222"/><circle cx="60" cy="56" r="3.4" fill="#222"/>'
  +'<circle cx="33" cy="64" r="5" fill="#ff9d9d" opacity=".85"/><circle cx="67" cy="64" r="5" fill="#ff9d9d" opacity=".85"/>'
- +'<ellipse cx="50" cy="66" rx="11" ry="5" fill="#fff7ea"/><circle cx="50" cy="62" r="3.6" fill="#f2a18a"/></svg>';
+ +'<ellipse cx="50" cy="66" rx="11" ry="5" fill="#fff7ea"/><circle cx="50" cy="62" r="3.6" fill="#f2a18a"/>'
+ +'<path d="M34 90 h32" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><rect x="44" y="85" width="12" height="10" rx="2" fill="none" stroke="#ffd166" stroke-width="3"/>'
+ +'<ellipse cx="32" cy="24" rx="13" ry="7" fill="#fff" opacity=".3" transform="rotate(-24 32 24)"/></svg>';
 }
 /* ---------- sound ---------- */
-var AC=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
-function tone(f,t0,dur,type,vol){var a=ac();if(!a||!soundOn)return;var o=a.createOscillator(),g=a.createGain();
- o.type=type||"triangle";o.frequency.value=f;g.gain.setValueAtTime(vol||.16,a.currentTime+t0);
- g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+dur);o.connect(g);g.connect(a.destination);
- o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.02)}
-function sndDrop(side){tone(side==="elf"?520:392,0,.16,"sine",.22);tone(1568,.05,.22,"triangle",.07);tone(2093,.12,.26,"triangle",.06);tone(1319,.2,.3,"triangle",.05)}
-function sndWin(){[659,659,659,659,659,659,659,784,523,587,659].forEach(function(f,i){tone(f,i*.17,.3,"triangle",.15);tone(f*2,i*.17,.2,"sine",.05)})}
-function sndDing(){tone(1319,0,.35,"sine",.14);tone(1760,.12,.4,"sine",.12)}
-function sndJoin(){tone(784,0,.2,"triangle",.14);tone(1047,.14,.3,"triangle",.14)}
+var AC=null,MASTER=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  MASTER=AC.createGain();MASTER.gain.value=.92;
+  var comp=AC.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=5;
+  MASTER.connect(comp);comp.connect(AC.destination)}catch(e){}}
+ if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,t0,dur,type,vol,glide){var a=ac();if(!a||!soundOn)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
+ o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+ if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(30,glide),t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.16,t+.012);
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MASTER);
+ o.start(t);o.stop(t+dur+.03)}
+function noiseHit(t0,dur,vol,fFrom,fTo,type){var a=ac();if(!a||!soundOn)return;
+ var len=Math.max(1,a.sampleRate*dur),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+ var src=a.createBufferSource();src.buffer=buf;
+ var fl=a.createBiquadFilter();fl.type=type||"bandpass";var t=a.currentTime+t0;
+ fl.frequency.setValueAtTime(fFrom,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,fTo),t+dur);fl.Q.value=1.1;
+ var g=a.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(fl);fl.connect(g);g.connect(MASTER);src.start(t)}
+function bell(f,t0,vol){tone(f,t0,.55,"sine",vol);tone(f*2.76,t0,.28,"sine",vol*.32);tone(f*5.4,t0,.12,"sine",vol*.12)}
+function clack(t0,side){noiseHit(t0,.09,.5,side==="elf"?2600:1900,700);tone(side==="elf"?210:165,t0,.14,"sine",.34,90);
+ noiseHit(t0+.07,.06,.22,3200,1100)}
+function sndDrop(side){noiseHit(0,.3,.16,500,2400,"bandpass");tone(side==="elf"?880:659,0,.3,"sine",.07,side==="elf"?1320:880);
+ clack(.34,side);
+ if(side==="elf"){bell(1568,.4,.13);bell(2093,.52,.1)}
+ else{tone(196,.4,.16,"sine",.2,147);tone(196,.58,.2,"sine",.18,131);bell(1319,.66,.1)}}
+function sndTick(col){noiseHit(0,.035,.12,2800+col*180,1800);tone(740+col*70,0,.05,"sine",.045)}
+function sndFull(){tone(185,0,.2,"sine",.22,110);noiseHit(0,.1,.2,700,240,"lowpass")}
+function sndThree(){bell(1047,0,.16);bell(1319,.13,.16);bell(1568,.26,.18)}
+function sndWin(){[659,659,659,659,659,659,659,784,523,587,659].forEach(function(f,i){
+  tone(f,i*.16,.34,"triangle",.17);bell(f*2,i*.16,.055)});
+ noiseHit(0,.18,.2,900,3400);[1568,2093,2637].forEach(function(f,i){bell(f,1.85+i*.14,.13)})}
+function sndLose(){[392,370,349,311].forEach(function(f,i){tone(f,i*.2,.32,"triangle",.12)});bell(784,.85,.07)}
+function sndDing(){bell(1319,0,.17);bell(1760,.15,.15)}
+function sndJoin(){[784,1047,1319].forEach(function(f,i){bell(f,i*.12,.14)});noiseHit(0,.12,.1,1200,3000)}
+function sndClick(){noiseHit(0,.04,.1,2400,1400);tone(880,0,.06,"sine",.05)}
+function sndPreview(){sndDrop("elf");setTimeout(function(){sndDrop("santa")},620)}
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-back"))}});
 $("howBtn").onclick=function(){show("s-how")};
 function paintSound(){$("soundBtn").textContent=soundOn?"🔊 Sound on":"🔇 Sound off"}
-$("soundBtn").onclick=function(){soundOn=!soundOn;try{localStorage.setItem("c4_sound",soundOn?"1":"0")}catch(e){}paintSound();if(soundOn)sndDing()};
+$("soundBtn").onclick=function(){soundOn=!soundOn;try{localStorage.setItem("c4_sound",soundOn?"1":"0")}catch(e){}paintSound();
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("button")&&e.target.id!=="soundBtn"&&e.target.id!=="sliderPiece")sndClick()});if(soundOn)sndPreview()};
 paintSound();
+(function(){var pat=[[0,0,0,0,0,0,0],[0,0,0,"santa",0,0,0],[0,0,"elf","santa",0,"elf",0],[0,"elf","santa","elf","santa",0,0],["elf","santa","elf","santa","elf","santa",0]];
+ var win={"4,0":1,"3,1":1,"2,2":1,"1,3":1},h="";
+ pat.forEach(function(row,r){row.forEach(function(v,c){h+='<i class="'+(win[r+","+c]?"win":"")+'">'+(v?pieceSVG(v):"")+"</i>"})});
+ $("miniBoard").innerHTML=h})();
 $("entryFaces").innerHTML='<button class="elfB" tabindex="-1">'+pieceSVG("elf")+'Elves</button><button class="santaB" tabindex="-1">'+pieceSVG("santa")+'Santa</button>';
 $("newElf").innerHTML=pieceSVG("elf")+"I'm an Elf 🧝";
 $("newSanta").innerHTML=pieceSVG("santa")+"I'm Santa 🎅";
@@ -338,7 +477,10 @@ function refreshLobby(){fetchRows().then(function(rows){
   if(g.host===me||g.guest===me)mine.push(g);
   else if(!g.guest&&!g.over&&(!g.target||g.target===me))open.push(g)});
  mine.forEach(scheduleTestOpponent);
- mine.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
+ mine.sort(function(a,b){var ay=!a.over&&a.turn===me?0:1,by=!b.over&&b.turn===me?0:1;
+   return ay-by||String(b.created).localeCompare(String(a.created))});
+ var yourTurn=mine.filter(function(g){return !g.over&&g.turn===me}).length;
+ $("lobbySummary").innerHTML='<span class="'+(yourTurn?"hot":"")+'">⭐ Your turn: '+yourTurn+'</span><span>▶ Games: '+mine.length+'</span><span>⏳ Waiting: '+open.length+'</span>';
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  $("myGames").innerHTML=mine.length?mine.map(function(g){
    var opp=g.host===me?(g.guest||(g.target?g.target:"waiting…")):g.host;
@@ -346,12 +488,12 @@ function refreshLobby(){fetchRows().then(function(rows){
    var st=g.over?(g.over.indexOf("win:")===0?(g.over.slice(4)===me?"🏆 You won!":"🏆 "+esc(g.over.slice(4))+" won"):g.over==="draw"?"🤝 Draw":g.over==="declined"?"🙅 Declined":g.over==="expired"?"⌛ Expired":"🏳️ Finished")
      :firstMove?"⭐ Your first move!":!g.guest?(g.test?"🧪 Test player joining…":g.moves.length?"⏳ First piece in — waiting to join":g.target?"📨 Challenged "+esc(g.target):"⏳ Waiting to join"):g.turn===me?"⭐ Your turn!":"⏳ "+esc(opp)+"'s turn";
    var cls=(g.turn===me||firstMove)&&!g.over?"pill your":"pill wait";
-   return '<button class="gameRow" data-gid="'+g.gid+'"><span class="who">'+sideLabel(sideOf(g,me))+' vs '+esc(opp)+'</span><span class="'+cls+'">'+st+'</span></button>'}).join("")
+   return '<button class="gameRow'+((g.turn===me||firstMove)&&!g.over?" yourTurn":"")+'" data-gid="'+g.gid+'"><span class="ava">'+pieceSVG(sideOf(g,me))+'</span><span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+g.moves.length+' pieces dropped</small></span><span class="'+cls+'">'+st+'</span></button>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
  $("openGames").innerHTML=open.length?open.map(function(g){
    var lbl=(g.target?('📨 '+esc(g.host)+' challenged you! You\'d be '+sideLabel(other(g.hostSide))):(esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))))+(g.moves.length?" · first piece already dropped — your turn!":"");
    var dec=g.target?'<button class="gameRow" data-decline="'+g.gid+'" style="justify-content:center"><span class="who">🙅 No thanks — decline '+esc(g.host)+'\'s challenge</span></button>':"";
-   return '<button class="gameRow" data-join="'+g.gid+'"><span class="who">'+lbl+'</span><span class="pill">'+(g.target?"✅ Accept":"▶ Join")+'</span></button>'+dec}).join("")
+   return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava">'+pieceSVG(other(g.hostSide))+'</span><span class="who"><b>'+lbl+'</b><small>'+g.moves.length+' pieces dropped</small></span><span class="pill">'+(g.target?"✅ Accept":"▶ Join")+'</span></button>'+dec}).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
  document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){openFamilyGame(b.getAttribute("data-gid"))}});
  document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){joinGame(b.getAttribute("data-join"))}});
@@ -375,7 +517,7 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   var me=myName(),mySide=sideOf(g,me);
   var isNew=g.moves.length>lastMoveCount&&lastMoveCount>=0;
   if(isNew&&g.moves.length){var lm=g.moves[g.moves.length-1];
-   if(lm.by!==me){sndDrop(sideOf(g,lm.by));if(!g.over&&g.turn===me)setTimeout(sndDing,350)}}
+   if(lm.by!==me){sndDrop(sideOf(g,lm.by));if(g.over&&g.over.indexOf("win:")===0&&g.over.slice(4)!==me)setTimeout(sndLose,700);else if(!g.over&&g.turn===me)setTimeout(sndDing,650)}}
   lastMoveCount=g.moves.length;
   mode.g=g;mode.mySide=mySide;scheduleTestOpponent(g);
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),
@@ -387,19 +529,30 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   paintGameBtns(g,me);
  })}
 function familyStatus(g,me){
- if(g.over==="cancelled")return "🚫 Game cancelled";
- if(g.over==="declined")return "🙅 Challenge declined";
- if(g.over==="expired")return "⌛ Challenge expired";
- if(!g.guest&&!g.moves.length&&g.host===me)return "⭐ You move first, "+esc(me)+"!";
- if(!g.guest)return g.host===me?(g.test?"🧪 Test player joining…":"⏳ First piece in — waiting for someone to join…"):"⏳ Waiting…";
- if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"🏆 You win Christmas! 🎄":"🏆 "+esc(g.over.slice(4))+" wins!";
- if(g.over==="draw")return "🤝 It's a draw — board full!";
+ if(g.over==="cancelled")return "🚫 Cancelled";
+ if(g.over==="declined")return "🙅 Declined";
+ if(g.over==="expired")return "⌛ Expired";
+ if(!g.guest&&!g.moves.length&&g.host===me)return "⭐ YOUR TURN — drop first!";
+ if(!g.guest)return g.host===me?(g.test?"🧪 Test player joining…":"⏳ Waiting for a player…"):"⏳ Waiting…";
+ if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"🏆 YOU WIN! 🎄":"🏆 "+esc(g.over.slice(4))+" wins!";
+ if(g.over==="draw")return "🤝 Draw!";
  if(g.over&&g.over.indexOf("resign:")===0)return "🏳️ "+esc(g.over.slice(7))+" gave up";
- return g.turn===me?"⭐ Your turn, "+esc(me)+"!":isTestName(g.turn)?"🧪 "+esc(g.turn)+" is thinking…":"⏳ "+esc(g.turn)+"'s turn…"}
+ return g.turn===me?"⭐ YOUR TURN!":isTestName(g.turn)?"🧪 "+esc(g.turn)+" is thinking…":"⏳ "+esc(g.turn)+"'s turn"}
 function familySub(g,me){
- if(!g.guest)return g.host===me?("You're "+sideLabel(g.hostSide)+". "+(!g.moves.length?"Slide your piece and drop it now — ":"")+(g.test?"🧪 A test player will join in a moment and play back.":g.target?"Only "+esc(g.target)+" can accept — expires in 48 hours, retract any time.":"Family will see this game waiting in the lobby — or share the link below!")):"";
- if(g.over)return sideLabel(sideOf(g,me))+" — tap Lobby for more games";
- return "You are "+sideLabel(sideOf(g,me))+" · "+esc(g.host)+" is "+sideLabel(g.hostSide)+", "+esc(g.guest)+" is "+sideLabel(other(g.hostSide))+(isTestName(g.guest)?" · 🧪 test player":"")}
+ if(!g.guest)return g.host===me?(!g.moves.length?"Slide, let go, drop.":g.test?"Your piece is in — test player plays back.":g.target?"Only "+esc(g.target)+" can accept · 48h":"Share the invite or wait in the lobby."):"";
+ if(g.over)return "Tap Lobby for another game.";
+ return g.turn===me?"Slide your piece — let go to drop.":"Watch the board — you'll hear the ding."}
+function paintVersus(g,me){
+ if(!g){$("versus").innerHTML="";return}
+ function chip(name,side,active,waiting){
+  var n=g.moves.filter(function(m){return sideOf(g,m.by)===side}).length;
+  return '<div class="vchip'+(active?" active":"")+(waiting?" waiting":"")+'"><span class="ava">'+pieceSVG(side)+'</span><span><b>'+esc(name)+(name===me?" (you)":"")+'</b><small>'+sideLabel(side)+' · '+n+' dropped</small></span></div>'}
+ var hostActive=!g.over&&g.turn===g.host,guestActive=!g.over&&!!g.guest&&g.turn===g.guest;
+ $("versus").innerHTML=chip(g.host,g.hostSide,hostActive,false)+'<span class="vsDot">VS</span>'+
+  (g.guest?chip(g.guest,other(g.hostSide),guestActive,false):chip(g.target||"Waiting…",other(g.hostSide),false,true));
+ var st=$("status");
+ st.className=g.over?"done":(!g.guest?(g.moves.length?"waiting":"yours"):(g.turn===me?"yours":"theirs"));
+}
 function paintGameBtns(g,me){var h="";
  if(!g.guest&&g.host===me)h+='<button class="ghost" id="shareBtn">📤 Share invite</button><button class="ghost" id="cancelBtn">'+(g.target?"↩️ Retract challenge":"🚫 Cancel game")+'</button>';
  else if(!g.over)h+='<button class="ghost" id="resignBtn">🏳️ Give up</button>';
@@ -442,7 +595,7 @@ function paintSlider(){
  document.querySelectorAll("#board .cell").forEach(function(cell){
   var r=+cell.getAttribute("data-r"),c=+cell.getAttribute("data-c");
   var aim=sliderState.canPlay&&c===sliderCol;
-  cell.classList.toggle("aim",aim);
+  cell.classList.toggle("aim",aim);cell.classList.toggle("beam",aim);
   var ghost=cell.querySelector(".ghost");
   var wantGhost=aim&&sliderState.board&&dropRow(sliderState.board,c)===r;
   if(wantGhost&&!ghost){ghost=document.createElement("span");ghost.className="ghost";
@@ -466,7 +619,7 @@ function sliderXFor(col){
 }
 function setSliderCol(col,tick){
  col=Math.max(0,Math.min(COLS-1,col));
- if(col!==sliderCol){sliderCol=col;if(tick)tone(880+col*60,0,.05,"sine",.05)}
+ if(col!==sliderCol){sliderCol=col;if(tick)sndTick(col)}
  paintSlider();
 }
 (function(){
@@ -496,7 +649,7 @@ function setSliderCol(col,tick){
   if(sliderState.board&&dropRow(sliderState.board,sliderCol)<0){
    pc.classList.remove("shake");void pc.offsetWidth;pc.classList.add("shake");
    $("sliderHint").textContent="That bucket is full — slide to another! 🎄";
-   tone(196,0,.18,"sine",.14);
+   sndFull();
    setTimeout(paintSlider,900);
    pc.style.left=colLeft(sliderCol);
    return;
@@ -516,8 +669,17 @@ function setSliderCol(col,tick){
  });
  pc.addEventListener("click",function(e){e.preventDefault()});
 })();
+function threeInRow(board,side,lastCol){
+ if(lastCol==null||lastCol<0)return false;var r=dropRow(board,lastCol)+1;if(r>=ROWS||board[r][lastCol]!==side)return false;
+ var dirs=[[0,1],[1,0],[1,1],[1,-1]];
+ for(var d=0;d<4;d++){var n=1;
+  for(var sgn=-1;sgn<=1;sgn+=2)for(var k=1;k<4;k++){var rr=r+dirs[d][0]*k*sgn,cc=lastCol+dirs[d][1]*k*sgn;
+   if(rr<0||rr>=ROWS||cc<0||cc>=COLS||board[rr][cc]!==side)break;n++}
+  if(n===3)return true}
+ return false}
 function render(board,opts){
  $("gameTitle").innerHTML=opts.title;$("status").innerHTML=opts.status;$("sub").innerHTML=opts.sub||"";
+ if(mode&&mode.g)paintVersus(mode.g,myName());
  var bd=$("board");bd.innerHTML="";
  for(var r=0;r<ROWS;r++)for(var c2=0;c2<COLS;c2++){var cell=document.createElement("div");cell.className="cell";
   cell.setAttribute("data-r",r);cell.setAttribute("data-c",c2);
@@ -529,7 +691,10 @@ function render(board,opts){
   bd.appendChild(cell)}
  sliderState={canPlay:!!opts.canPlay,side:opts.sliderSide||"elf",board:board};
  if(!sliderDrag)paintSlider();
- $("banner").textContent=opts.banner||"";
+ var lastSide=(mode&&mode.g&&mode.g.moves.length)?sideOf(mode.g,mode.g.moves[mode.g.moves.length-1].by):null;
+ var three=!opts.winCells&&lastSide&&threeInRow(board,lastSide,opts.lastCol);
+ $("banner").textContent=opts.banner||(three?"⭐ Three in a row!":"");
+ if(three&&mode&&mode.threeAt!==mode.g.moves.length){mode.threeAt=mode.g.moves.length;setTimeout(sndThree,480)}
 }
 function playCol(col){ac();
  if(!mode||mode.kind!=="family")return;
