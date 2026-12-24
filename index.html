@@ -169,6 +169,12 @@
     box-shadow:0 3px 0 rgba(0,0,0,.25); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; }
   @keyframes newWiggle{ 0%,100%{ transform:rotate(4deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.06); } }
   @media (prefers-reduced-motion:reduce){ .badge-new{ animation:none; } }
+  /* UPDATED tag (James, 24 Dec 2026): teal sibling of NEW; replaces the
+     flavour badge while an update is fresh, hides once seen in-game */
+  .badge.badge-updated{ background:linear-gradient(135deg,#12c2a0,#0b8fb8); color:#fff; letter-spacing:.4px;
+    box-shadow:0 3px 0 rgba(0,0,0,.25); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; }
+  .tile.coming-soon .badge.badge-updated{ background:linear-gradient(135deg,#12c2a0,#0b8fb8); color:#fff; }
+  @media (prefers-reduced-motion:reduce){ .badge-updated{ animation:none; } }
   .tile.coming-soon{ min-height:284px; background:transparent; color:var(--ink); box-shadow:none; perspective:900px; }
   .flip-inner{ position:absolute; inset:0; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.3,1.3,.4,1); }
   .tile.coming-soon.open .flip-inner{ transform:rotateY(180deg); }
@@ -689,7 +695,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               </span>
     </a>
 
-    <a class="tile t-critter" target="_top" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — new game!">
+    <a class="tile t-critter" target="_top" data-update="critter-rescue" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — updated, now 30 levels!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <path d="M8 96 L92 96 L92 78 L128 78 L128 60 L192 60 L192 104 L8 104 Z" fill="#b8e0c8"/>
@@ -724,7 +730,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </svg></span>
           <span class="title">Critter Rescue</span>
           <span class="desc">Dig, build and guide the critters home!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">🐹 rescue</span></span>
+          <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span></span>
       </span>
     </a>
 
@@ -766,7 +772,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </span>
     </a>
 
-    <a class="tile t-xmas" target="_top" data-sound="christmas" href="https://jameshgj.github.io/JJHQ-games/christmas/">
+    <a class="tile t-xmas" target="_top" data-sound="christmas" data-update="christmas" href="https://jameshgj.github.io/JJHQ-games/christmas/">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
           <rect x="92" y="92" width="16" height="15" rx="3" fill="#7a4a21"/>
@@ -784,7 +790,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </svg></span>
         <span class="title">Christmas Lights Out!</span>
         <span class="desc">Tap the gold bauble, dodge the red ones</span>
-        <span class="badges"><span class="badge">⭐ tap the gold</span></span>
+        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span></span>
       </span>
     </a>
 
@@ -905,7 +911,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </span>
       </span>
     </button>
-    <button class="tile t-elf coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Santa Elf Bowling — coming soon. Tap for more.">
+    <button class="tile t-elf coming-soon" type="button" data-coming-soon data-update="elf-bowling" aria-expanded="false" aria-label="Santa Elf Bowling — coming soon, recently updated. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -941,7 +947,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </svg></span>
           <span class="title">Santa Elf Bowling 🎳</span>
           <span class="desc">Santa bowls, the elves are the pins!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🎅 silly</span></span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-updated">🔄 UPDATED!</span></span>
               </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
@@ -1093,7 +1099,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </span>
       </span>
     </button>
-    <button class="tile t-duck coming-soon" type="button" data-coming-soon data-soon-sound="quack" aria-expanded="false" aria-label="Shush, Silly Duck! — coming soon. Tap for more.">
+    <button class="tile t-duck coming-soon" type="button" data-coming-soon data-soon-sound="quack" data-update="shush-silly-duck" aria-expanded="false" aria-label="Shush, Silly Duck! — coming soon, recently updated. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -1148,7 +1154,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </svg></span>
           <span class="title">Shush, Silly Duck! 🦆</span>
           <span class="desc">Pet the noisy duck quiet…</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🤫 gentle</span></span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-updated">🔄 UPDATED!</span></span>
         </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
@@ -3088,5 +3094,6 @@ try{
 }catch(e){}
 })();
 </script>
+<script src="updates.js" defer></script>
 </body>
 </html>
