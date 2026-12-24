@@ -1895,6 +1895,24 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .pres-ava svg,.play-ava svg{width:100%;height:100%;display:block}
   .pres-chip .wave-btn{background:rgba(255,224,102,.38);
     border:1px solid rgba(255,255,255,.55);color:#fff}
+  /* Player pills use the full width (James, 24 Dec 2026 13:06 PT):
+     the family strip breaks out of the wrap/header padding so pills
+     pack across the whole screen instead of wrapping early with
+     space to spare; rows are flex so chips shrink their game label
+     (never the player's name) before wrapping to a new line. */
+  header{margin-left:-16px;margin-right:-16px}
+  .hero-family{max-width:none;padding:7px 8px;box-sizing:border-box}
+  .hero-family .presence-strip{padding:0}
+  .pres-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+  .pres-label{flex:1 0 100%;margin:0}
+  .pres-chip{display:inline-flex;align-items:center;flex:0 1 auto;
+    min-width:0;margin:0;padding:2px 3px 2px 2px}
+  .pres-profile-btn{min-width:0;gap:3px;padding:1px 2px 1px 1px;font-size:11.5px}
+  .pres-name{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+  .pres-game{flex:0 1 auto;min-width:0;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .pres-ava{width:21px;height:21px;flex:0 0 auto}
+  .pres-chip .wave-btn{flex:0 0 auto;margin-left:1px;padding:0 4px;font-size:11px}
   .hero-family .gear-btn,.hero-family .name-set .name-edit{
     background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.15));
     border:1px solid rgba(255,255,255,.55);color:#fff;
@@ -3800,7 +3818,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         nm.textContent=entry.name;pbtn.appendChild(nm);
         if(playing&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
-          g.textContent="· "+entry.game;pbtn.appendChild(g);}
+          /* Short game names in the pill so players pack across the
+             full width instead of wrapping early (James, 13:06 PT);
+             the profile card keeps the full name. */
+          var SHORT={"home page":"home","Brighton Seagull":"Seagull",
+            "Critter Rescue":"Critter","HumBird Arena":"HumBird",
+            "Christmas Lights Out!":"Christmas","Minecraft Block Bash":"Minecraft",
+            "The RAWR Burger":"RAWR","The Real Dream":"Real Dream",
+            "Red Light Green Light":"Red Light","Projector Nerf Targets":"Nerf",
+            "Harvey & Quentin's Adventure":"Adventure","Elf Bowling":"Elf",
+            "Rock Paper Scissors":"RPS","Shush, Silly Duck!":"Silly Duck"};
+          g.textContent="· "+(SHORT[entry.game]||entry.game);
+          g.title=entry.game;pbtn.appendChild(g);}
         (function(en){pbtn.addEventListener("click",function(){
           openPlayerProfile(en,visits,scores,playing);});})(entry);
         chip.appendChild(pbtn);
