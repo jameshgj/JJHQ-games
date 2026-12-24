@@ -2135,6 +2135,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page.</p>
       <button class="settings-sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button></div>
     <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Set at the top of this page. Games use it for scores, and visits are counted under it. Changing it updates this device's earlier visits to the new name too.</p></div>
+    <div class="fl-settings-item"><b>🛟 Lost your profile?</b><div id="recoveryBox"></div></div>
     <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits are counted with your player name, a random device number and rough device type (like “iPhone Safari”) to see who's playing. Visits from the same device are grouped under the latest name used on it. No IP address, no location, no tracking across other sites.</p></div>
     <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
       <button class="fl-btn primary" id="familyLogBtn" type="button">📋 Family log</button>
@@ -4450,6 +4451,337 @@ try{
  poll();setInterval(poll,10000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
+})();
+</script>
+<script>
+/* Profile recovery (James, 24 Dec 2026 13:13 PT): if someone loses
+   their history (new phone, cleared browser), they ask for their
+   old profile back from Settings and JAMES is the authority who
+   approves it — on his own device (name James) in Settings, or by
+   telling Muse in chat, who posts the same approval row. Approval
+   restores on the requesting device: player name, claimed icon
+   (which otherwise shows "Claimed by <them>" and can't be re-picked
+   on a new device), played-game history, and — because bests,
+   profile history and hero-icon unlocks are judged by name from
+   the family boards — all of those come back with the name.
+   Rows live on the quiet profile-recovery board with a 6-hour
+   bucket score (endpoint reads are top-100-by-score; a low-score
+   row on a busy board would be buried — see player-profiles).
+   Family-trust like the rest of the site: anyone with the family
+   link could post rows, so this stops accidents and mix-ups, it
+   is not a password. In-game level progress that only ever lived
+   on the old device is not restored; scores/bests are. */
+(function(){
+"use strict";
+var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function ownName(){return (lsGet("jjhq_player_name")||"").trim();}
+function isJames(){return ownName().toLowerCase().split(/\s+/)[0]==="james";}
+function device(create){
+  var id=lsGet("jjhq_device_id")||"";
+  if(!id&&create){
+    id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+      "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+    lsSet("jjhq_device_id",id);}
+  return id;
+}
+function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/21600000);}
+function post(board,name,meta,runId){
+  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+    keepalive:true,body:JSON.stringify({game:"progressive-drawing-game",
+      board:board,name:name,score:bucket(),
+      run_id:runId||("rec-"+device(true)+"-"+Date.now().toString(36)),
+      played_at:new Date().toISOString(),meta:meta})})
+    .then(function(r){return r.json();});
+}
+function getBoard(board){
+  return fetch(EP+"?game=progressive-drawing-game&board="+
+    encodeURIComponent(board)+"&limit=100&t="+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(d){return d.scores||[];});
+}
+function timeOf(r){var t=Date.parse((r&&r.played_at)||"");return isNaN(t)?0:t;}
+function metaOf(r){return (r&&r.meta)||{};}
+
+/* Pending = restore-request rows (last 30 days) with no later
+   approve/deny decision for the same request_id. */
+function pendingRequests(rows){
+  var decided={},reqs={};
+  (rows||[]).forEach(function(r){
+    var m=metaOf(r);
+    if(m.kind==="restore-approved"||m.kind==="restore-denied")
+      decided[m.request_id]=1;
+    if(m.kind==="restore-request"&&m.request_id&&
+       Date.now()-timeOf(r)<30*24*3600*1000)
+      reqs[m.request_id]={id:m.request_id,
+        name:String(m.requested_name||r.name||"").trim(),
+        device:String(m.device_id||""),ua:String(m.ua_coarse||""),
+        t:timeOf(r)};
+  });
+  return Object.keys(reqs).map(function(k){return reqs[k];})
+    .filter(function(q){return q.name&&!decided[q.id];})
+    .sort(function(a,b){return b.t-a.t;});
+}
+function approvalFor(rows,dev,requestId){
+  var best=null;
+  (rows||[]).forEach(function(r){
+    var m=metaOf(r);
+    if(m.kind!=="restore-approved")return;
+    if(dev&&String(m.device_id||"")!==dev)return;
+    if(requestId&&m.request_id!==requestId)return;
+    if(!best||timeOf(r)>timeOf(best))best=r;
+  });
+  return best;
+}
+function deniedFor(rows,requestId){
+  return (rows||[]).some(function(r){
+    var m=metaOf(r);
+    return m.kind==="restore-denied"&&m.request_id===requestId;});
+}
+/* Latest chosen icon for a name from player-profiles ("" = letter). */
+function iconForName(profileRows,name){
+  var key=name.toLowerCase(),best=null;
+  (profileRows||[]).forEach(function(r){
+    var m=metaOf(r);
+    if(String(r.name||"").trim().toLowerCase()!==key)return;
+    if(typeof m.icon!=="string")return;
+    if(!best||timeOf(r)>=timeOf(best))best=r;
+  });
+  return best?String(metaOf(best).icon||""):"";
+}
+var LABEL_SLUG={"HumBird Arena":"humbird","Brighton Seagull":"brighton-seagull",
+  "Critter Rescue":"critter-rescue","Christmas Lights Out!":"christmas",
+  "Minecraft Block Bash":"minecraft","The RAWR Burger":"rawr",
+  "Elf Bowling":"elf-bowling","Shush, Silly Duck!":"shush-silly-duck",
+  "JJHQ Drive":"tesla-dash","Pocket Pal":"pocket-pal",
+  "Rock Paper Scissors":"rock-paper-scissors","Car Collector":"car-collector",
+  "Red Light Green Light":"red-light","Projector Nerf Targets":"nerf"};
+function markPlayedFromCache(name){
+  try{
+    var cache=JSON.parse(lsGet("jjhq_presence_cache_v3")||"null");
+    var key=name.toLowerCase(),now=new Date().toISOString();
+    ((cache&&cache.scores)||[]).forEach(function(sc){
+      if(String(sc.name||"").trim().toLowerCase()!==key)return;
+      var slug=LABEL_SLUG[String(sc.label||"").replace(/ \(Rush\)$/,"")];
+      if(slug&&!lsGet("jjhq_played_"+slug))
+        lsSet("jjhq_played_"+slug,JSON.stringify(
+          {firstAt:now,lastAt:now,updateId:null,restored:true}));
+    });
+  }catch(e){}
+}
+function applyRestore(name,icon,requestId){
+  lsSet("jjhq_player_name",name);
+  if(icon)lsSet("jjhq_player_icon",icon);else lsDel("jjhq_player_icon");
+  lsSet("jjhq_restore_applied",requestId||"");
+  lsDel("jjhq_restore_request");
+  markPlayedFromCache(name);
+  /* Link this device to the profile + continue the icon claim. */
+  post("player-profiles",name,{device_id:device(true),page:"splash",
+    kind:"name-set",event:"name-set",previous_name:"",icon:icon||"",
+    restored:true}).catch(function(){});
+  try{sessionStorage.setItem("jjhq_restored_name",name);}catch(e){}
+  setTimeout(function(){location.reload();},350);
+}
+function checkOwnRestore(){
+  var pending=null;
+  try{pending=JSON.parse(lsGet("jjhq_restore_request")||"null");}catch(e){}
+  if(!pending||!pending.id)return Promise.resolve(null);
+  if(lsGet("jjhq_restore_applied")===pending.id)return Promise.resolve(null);
+  return getBoard("profile-recovery").then(function(rows){
+    var ok=approvalFor(rows,device(false),pending.id);
+    if(ok){
+      var m=metaOf(ok),name=String(m.requested_name||pending.name||"").trim();
+      if(!name)return null;
+      if(typeof m.icon==="string"&&m.icon){applyRestore(name,m.icon,pending.id);return ok;}
+      return getBoard("player-profiles").then(function(prows){
+        applyRestore(name,iconForName(prows,name),pending.id);return ok;
+      }).catch(function(){applyRestore(name,"",pending.id);return ok;});
+    }
+    if(deniedFor(rows,pending.id)){
+      lsDel("jjhq_restore_request");
+      setStatus("James said no to that restore — ask him and try again.");
+    }
+    return null;
+  }).catch(function(){return null;});
+}
+
+/* ---- Settings UI ---- */
+var box=null,statusEl=null,selectEl=null,jamesBox=null;
+function setStatus(msg){if(statusEl)statusEl.textContent=msg;}
+function knownNames(profileRows){
+  var seen={},names=[];
+  function add(n){
+    n=String(n||"").trim();
+    var k=n.toLowerCase();
+    if(!n||k==="anonymous"||k==="test"||k==="muse test"||seen[k])return;
+    seen[k]=1;names.push(n);
+  }
+  (profileRows||[]).forEach(function(r){add(r.name);});
+  try{
+    var cache=JSON.parse(lsGet("jjhq_presence_cache_v3")||"null");
+    ((cache&&cache.visits)||[]).forEach(function(v){add(v.name);});
+    ((cache&&cache.scores)||[]).forEach(function(s){add(s.name);});
+  }catch(e){}
+  return names.sort(function(a,b){return a.localeCompare(b);});
+}
+function renderJames(rows){
+  if(!jamesBox)return;
+  if(!isJames()){jamesBox.innerHTML="";return;}
+  var pending=pendingRequests(rows);
+  var h='<p class="fl-muted" style="margin-top:12px"><b>👑 Restore requests '+
+    '(James — you\'re the authority)</b></p>';
+  if(!pending.length)
+    h+='<p class="fl-muted">No one is waiting for a restore. ✓</p>';
+  pending.forEach(function(q){
+    var when=new Date(q.t).toLocaleString(undefined,
+      {day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+    h+='<div class="fl-device"><div class="fl-device-head"><b>'+
+      esc(q.name)+'</b><span class="fl-tag">'+esc(when)+'</span></div>'+
+      '<div class="fl-device-meta">New device'+(q.ua?" · "+esc(q.ua):"")+
+      ' wants this profile back.</div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">'+
+      '<button type="button" class="fl-btn" data-rec-approve="'+esc(q.id)+
+      '" data-rec-name="'+esc(q.name)+'" data-rec-device="'+esc(q.device)+
+      '">✅ Restore '+esc(q.name.split(/\s+/)[0])+'</button>'+
+      '<button type="button" class="fl-btn" data-rec-deny="'+esc(q.id)+
+      '" data-rec-name="'+esc(q.name)+'">No</button></div></div>';
+  });
+  jamesBox.innerHTML=h;
+  jamesBox.querySelectorAll("[data-rec-approve]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      btn.disabled=true;btn.textContent="Restoring…";
+      var name=btn.getAttribute("data-rec-name");
+      getBoard("player-profiles").then(function(prows){
+        return post("profile-recovery",name,{
+          kind:"restore-approved",
+          request_id:btn.getAttribute("data-rec-approve"),
+          device_id:btn.getAttribute("data-rec-device"),
+          requested_name:name,approved_by:"James",
+          icon:iconForName(prows,name)});
+      }).then(function(){
+        setStatus("✅ Approved — "+name+"'s profile will restore on "+
+          "their device next time they open the home page.");
+        refresh();
+      }).catch(function(){
+        btn.disabled=false;btn.textContent="✅ Restore";
+        setStatus("Couldn't send the approval — check connection and retry.");
+      });
+    });
+  });
+  jamesBox.querySelectorAll("[data-rec-deny]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      btn.disabled=true;
+      post("profile-recovery",btn.getAttribute("data-rec-name"),{
+        kind:"restore-denied",request_id:btn.getAttribute("data-rec-deny"),
+        requested_name:btn.getAttribute("data-rec-name"),
+        approved_by:"James"})
+      .then(function(){setStatus("Request turned down.");refresh();})
+      .catch(function(){btn.disabled=false;});
+    });
+  });
+}
+function refresh(){
+  return Promise.all([getBoard("profile-recovery").catch(function(){return [];}),
+                      getBoard("player-profiles").catch(function(){return [];})])
+    .then(function(res){
+      var rows=res[0],prows=res[1];
+      if(selectEl){
+        var current=selectEl.value,names=knownNames(prows);
+        selectEl.innerHTML='<option value="">Choose your old name…</option>'+
+          names.map(function(n){
+            return '<option value="'+esc(n)+'">'+esc(n)+"</option>";}).join("");
+        if(current)selectEl.value=current;
+      }
+      renderJames(rows);
+      var pending=null;
+      try{pending=JSON.parse(lsGet("jjhq_restore_request")||"null");}catch(e){}
+      if(pending&&pending.id&&!approvalFor(rows,device(false),pending.id)&&
+         !deniedFor(rows,pending.id))
+        setStatus("⏳ Waiting for James to approve restoring "+
+          pending.name+". It'll apply here automatically once he does.");
+      return rows;
+    });
+}
+function buildUI(){
+  box=document.getElementById("recoveryBox");
+  if(!box)return;
+  box.innerHTML=
+    '<p class="fl-muted">New phone or cleared history? Pick the name '+
+    'you played as and ask James to restore it. He approves it (here '+
+    'on his device, or tell Muse “restore my profile”), and your '+
+    'name, icon, best scores, history and unlocked hero icons come '+
+    'back on this device.</p>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+    '<select id="recoveryName" aria-label="Your old player name" '+
+    'style="flex:1 1 160px;min-height:44px;border-radius:999px;'+
+    'border:1px solid rgba(122,95,208,.35);padding:0 14px;'+
+    'font-family:inherit;font-weight:800;background:transparent;color:inherit">'+
+    '<option value="">Choose your old name…</option></select>'+
+    '<button type="button" class="fl-btn" id="recoveryAsk" '+
+    'style="min-height:44px">🛟 Ask James to restore</button></div>'+
+    '<p class="fl-muted" id="recoveryStatus" role="status"></p>'+
+    '<div id="recoveryJames"></div>';
+  statusEl=document.getElementById("recoveryStatus");
+  selectEl=document.getElementById("recoveryName");
+  jamesBox=document.getElementById("recoveryJames");
+  document.getElementById("recoveryAsk").addEventListener("click",function(){
+    var name=(selectEl.value||"").trim();
+    if(!name){setStatus("Pick your old name first.");selectEl.focus();return;}
+    var btn=this;btn.disabled=true;
+    var id="restore-"+device(true).slice(0,8)+"-"+
+      Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+    var ua=navigator.userAgent||"";
+    var coarse=(/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+      /Android/.test(ua)?"Android":"desktop");
+    post("profile-recovery",name,{kind:"restore-request",request_id:id,
+      device_id:device(true),requested_name:name,ua_coarse:coarse})
+    .then(function(){
+      lsSet("jjhq_restore_request",JSON.stringify(
+        {id:id,name:name,at:Date.now()}));
+      setStatus("⏳ Asked James to restore "+name+
+        ". Keep this page handy — it applies automatically once he approves.");
+      btn.disabled=false;refresh();
+    }).catch(function(){
+      btn.disabled=false;
+      setStatus("Couldn't send the request — check connection and retry.");
+    });
+  });
+  refresh();
+}
+function init(){
+  buildUI();
+  var restored=null;
+  try{restored=sessionStorage.getItem("jjhq_restored_name");
+    sessionStorage.removeItem("jjhq_restored_name");}catch(e){}
+  if(restored){
+    var t=document.createElement("div");
+    t.textContent="🎉 Profile restored — welcome back, "+restored+"!";
+    t.setAttribute("role","status");
+    t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);"+
+      "top:calc(env(safe-area-inset-top,0px) + 12px);z-index:99990;"+
+      "background:linear-gradient(135deg,#0ca678,#0b8fb8);color:#fff;"+
+      "font-family:'Baloo 2',system-ui,sans-serif;font-weight:900;"+
+      "padding:12px 20px;border-radius:999px;border:3px solid rgba(255,255,255,.85);"+
+      "box-shadow:0 10px 28px rgba(0,0,0,.35);max-width:92vw;text-align:center";
+    document.body.appendChild(t);
+    setTimeout(function(){t.remove();},6000);
+  }
+  checkOwnRestore();
+  var settingsBtn=document.getElementById("settingsBtn");
+  if(settingsBtn)settingsBtn.addEventListener("click",function(){
+    refresh();checkOwnRestore();});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)checkOwnRestore();});
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",init);else init();
+/* Exposed for Muse/sim checks. */
+window.__jjhqRecovery={pendingRequests:pendingRequests,
+  approvalFor:approvalFor,iconForName:iconForName};
 })();
 </script>
 <script src="updates.js" defer></script>
