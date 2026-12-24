@@ -975,8 +975,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <text x="150" y="70" font-size="13" fill="#c0392b" font-weight="800" class="twinkle">B5!</text>
           </svg></span>
           <span class="title">North Pole Battleships ⚓</span>
-          <span class="desc">Competitive live battles vs family — call B5!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge">⚔️ 2-player live</span></span>
+          <span class="desc">Hide Santa's fleet, call your shot — B5!</span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span></span>
               </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
@@ -2119,15 +2119,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .prof-row .ptx small{display:block;color:rgba(255,255,255,.78);font-weight:800;font-size:12px}
   .prof-row .sc{margin-left:auto;flex:0 0 auto;font-family:"Baloo 2",system-ui,sans-serif;font-size:21px;color:#ffe066;
     text-shadow:0 2px 0 rgba(20,14,40,.5);white-space:nowrap}
-  .prof-tl{position:relative;margin-left:17px;padding-left:22px}
-  .prof-tl::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
-    border-radius:3px;background:linear-gradient(180deg,#ffe066,rgba(255,255,255,.15))}
-  .prof-tl-row{position:relative;display:flex;align-items:baseline;gap:8px;padding:6px 0;color:#fff}
-  .prof-tl-row .bub{position:absolute;left:-37px;top:3px;width:29px;height:29px;border-radius:50%;
-    display:inline-flex;align-items:center;justify-content:center;font-size:14px;
-    background:rgba(255,255,255,.18);border:1.5px solid rgba(255,255,255,.55)}
-  .prof-tl-row .ptx{flex:1 1 0;min-width:0;font-weight:800;overflow-wrap:anywhere;word-break:break-word;line-height:1.35}
-  .prof-tl-row .ago{margin-left:auto;flex:0 0 auto;color:rgba(255,255,255,.72);font-weight:800;font-size:12px;white-space:nowrap}
+  .prof-day{margin:12px 2px 4px;color:rgba(255,255,255,.85);font-size:12px;
+    font-weight:900;text-transform:uppercase;letter-spacing:.07em}
+  .prof-day:first-of-type{margin-top:2px}
+  .prof-more{margin:4px 2px 0;color:rgba(255,255,255,.72);font-size:12.5px;font-weight:800}
   .prof-foot{margin-top:18px;text-align:center}
   .prof-boards{display:inline-block;padding:11px 20px;border-radius:999px;text-decoration:none;
     background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00 !important;font-weight:900;
@@ -3088,12 +3083,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     (visits||[]).forEach(function(v){
       if(!mine(v)||isNameSet(v)||isPresence(v)||isWave(v))return;
       var pg=pageOf(v);
-      activity.push({t:timeOf(v),icon:"👀",
+      activity.push({t:timeOf(v),icon:"👀",kind:"visit",
+        label:PAGE_LABEL[pg]||pg||"a page",
         text:"Visited "+(PAGE_LABEL[pg]||pg||"a page")});});
     dedupScores.forEach(function(sc){
-      activity.push({t:timeOf(sc),icon:"🏆",score:sc.score,
-        text:String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"")+
-          " · "+boardLabel(sc)});});
+      var glabel=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      activity.push({t:timeOf(sc),icon:"🏆",kind:"score",label:glabel,
+        score:sc.score,text:glabel+" · "+boardLabel(sc)});});
     activity=activity.filter(function(a){return a.t!==null;})
       .sort(function(a,b){return b.t-a.t;});
     /* Collapse repeat visits to the same page in a row. */
@@ -3108,6 +3104,47 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     return {scores:dedupScores,bests:bests,bestOrder:bestOrder,
       activity:collapsed,player:player,
       lastT:activity.length?activity[0].t:null};
+  }
+  /* Aggregated profile log (James, 24 Dec 2026 13:34 PT: the raw
+     log was "a little bit intense"): activity collapses by day and
+     game/page — "Christmas x6, best 65" — last 4 active days, top
+     4 rows a day, the rest counted in a quiet "+N more" line. */
+  function aggregateActivity(activity){
+    function dayKey(t){var d=new Date(t);
+      return d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();}
+    function dayLabel(t){
+      var now=new Date(),d=new Date(t);
+      var start=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      var that=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+      var diff=Math.round((start-that)/86400000);
+      if(diff===0)return "Today";
+      if(diff===1)return "Yesterday";
+      var opts={weekday:"short",day:"numeric",month:"short"};
+      if(d.getFullYear()!==now.getFullYear())opts.year="numeric";
+      try{return d.toLocaleDateString("en-GB",opts);}
+      catch(e){return that.toDateString();}
+    }
+    var days=[],byDay={};
+    (activity||[]).forEach(function(a){
+      if(a.t==null)return;
+      var dk=dayKey(a.t),day=byDay[dk];
+      if(!day){day=byDay[dk]={label:dayLabel(a.t),rows:{},order:[]};
+        days.push(day);}
+      var rk=(a.kind||"score")+"|"+(a.label||a.text);
+      var row=day.rows[rk];
+      if(!row){row=day.rows[rk]={kind:a.kind||"score",
+        label:a.label||a.text,count:0,best:null,lastT:a.t};
+        day.order.push(row);}
+      row.count++;
+      if(a.score!=null&&(row.best==null||a.score>row.best))row.best=a.score;
+      if(a.t>row.lastT)row.lastT=a.t;
+    });
+    return days.slice(0,4).map(function(day){
+      var rows=day.order.slice().sort(function(x,y){
+        return y.count-x.count||y.lastT-x.lastT;});
+      return {label:day.label,rows:rows.slice(0,4),
+        more:Math.max(0,rows.length-4)};
+    });
   }
   /* Player icons (James, 24 Dec 2026 12:27-12:35 PT): first letter
      by default; a game character only if the player picks one in
@@ -3507,7 +3544,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }else h+='<p class="fl-muted">No scores logged yet — visits only so far.</p>';
     h+='<h3 class="prof-h">🕒 Recent scores</h3>';
     if(d.scores.length){
-      d.scores.slice(0,15).forEach(function(sc){
+      d.scores.slice(0,5).forEach(function(sc){
         var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
         var gs=gameStyle(label);
         h+='<div class="prof-row"><span class="ic" style="background:'+gs.grad+
@@ -3515,15 +3552,27 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           esc(boardLabel(sc))+" · "+esc(ago(timeOf(sc)||Date.now()))+
           '</small></span><span class="sc">'+esc(sc.score)+"</span></div>";});
     }else h+='<p class="fl-muted">Nothing scored yet.</p>';
-    h+='<h3 class="prof-h">📋 Activity log</h3>';
-    if(d.activity.length){
-      h+='<div class="prof-tl">';
-      d.activity.slice(0,25).forEach(function(a){
-        h+='<div class="prof-tl-row"><span class="bub">'+a.icon+
-          '</span><span class="ptx">'+esc(a.text)+
-          (a.score!=null?' — <b>'+esc(a.score)+"</b>":"")+
-          '</span><span class="ago">'+esc(ago(a.t))+"</span></div>";});
-      h+="</div>";
+    h+='<h3 class="prof-h">🗓️ Lately</h3>';
+    var agg=aggregateActivity(d.activity);
+    if(agg.length){
+      agg.forEach(function(day){
+        h+='<div class="prof-day">'+esc(day.label)+"</div>";
+        day.rows.forEach(function(r){
+          var isScore=r.kind==="score";
+          var gs=isScore?gameStyle(r.label)
+            :{icon:"👀",grad:"linear-gradient(150deg,#5f6b7a,#343a40)"};
+          var sub=isScore
+            ?(r.count===1?"1 play":"×"+r.count+" plays")+
+              (r.best!=null?" · best "+r.best:"")
+            :(r.count===1?"1 visit":"×"+r.count+" visits");
+          h+='<div class="prof-row"><span class="ic" style="background:'+
+            gs.grad+'">'+gs.icon+'</span><span class="ptx">'+esc(r.label)+
+            "<small>"+esc(sub)+"</small></span>"+
+            (isScore&&r.best!=null?'<span class="sc">'+esc(r.best)+"</span>":"")+
+            "</div>";});
+        if(day.more)
+          h+='<p class="prof-more">+'+day.more+" more that day</p>";
+      });
     }else h+='<p class="fl-muted">No activity logged yet.</p>';
     h+='<div class="prof-foot"><a class="prof-boards" href="leaderboards/">'+
       '🏆 See all leaderboards ›</a>'+
@@ -3831,6 +3880,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     window.__jjhqFamilyLog.pollWaves=pollWaves;
     window.__jjhqFamilyLog.renderPresence=renderPresence;
     window.__jjhqFamilyLog.profileData=profileData;
+    window.__jjhqFamilyLog.aggregateActivity=aggregateActivity;
     window.__jjhqFamilyLog.openPlayerProfile=openPlayerProfile;
   }
 
