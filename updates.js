@@ -70,6 +70,18 @@ var UPDATES={
    "@media (prefers-reduced-motion:reduce){.play:active,.chip:active{transform:none}}";
   document.head.appendChild(st);
 })();
+/* Top cards must never cover the header (James, 24 Dec 2026 15:38 PT:
+   "home button on Connect 4 doesn't seem to work" — the what's-new
+   promo card sat over the whole title row, so taps meant for the
+   gingerbread home / back / gear hit the card). Every floating top
+   card (what's-new, turn toast, wave toast) starts below the header
+   row instead; X / reply dismissal unchanged. */
+(function(){
+  var st=document.createElement("style");st.id="jjhq-topcard-clear";
+  st.textContent="#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
+   "top:calc(env(safe-area-inset-top,0px) + 92px)!important}";
+  (document.head||document.documentElement).appendChild(st);
+})();
 /* Competitive turn nudge (James, 24 Dec 2026 15:27 PT): a big toast
    at the top of EVERY page when a live competitive turn (or a forced
    challenge) is waiting in Connect Four or North Pole Battleships.
@@ -115,7 +127,7 @@ var UPDATES={
     if(document.getElementById("jjhq-turn-style"))return;
     var st=document.createElement("style");st.id="jjhq-turn-style";
     st.textContent=
-     "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;"+
+     "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
      "transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;z-index:100000;"+
      "display:flex;align-items:center;gap:12px;padding:13px 58px 13px 14px;border-radius:24px;"+
      "background:linear-gradient(135deg,#7a1f3d,#c62828 52%,#e67e22);color:#fff;"+
@@ -430,7 +442,7 @@ function show(){
   if(document.getElementById("jjhq-whats-new"))return;
   var style=document.createElement("style");
   style.textContent=
-    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;"+
+    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
     "transform:translateX(-50%);width:min(92vw,430px);z-index:99980;box-sizing:border-box;"+
     "background:linear-gradient(135deg,#0ca678,#0b8fb8 60%,#7a5fd0);color:#fff;"+
     "border:3px solid rgba(255,255,255,.85);border-radius:20px;padding:12px 52px 12px 16px;"+
