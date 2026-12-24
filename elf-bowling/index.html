@@ -55,7 +55,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #toast{position:fixed;left:14px;right:14px;bottom:18px;background:#fff;color:#333;border-radius:18px;padding:14px;font-weight:900;display:flex;gap:10px;align-items:center;z-index:9}
 #toast[hidden]{display:none}#toast button{border:0;border-radius:999px;background:#ffe066;padding:8px 14px;font-weight:900}
 ol{font-weight:900;line-height:1.8}
-@media(max-height:640px){.screen{padding:8px 12px 10px}h1{font-size:26px}.tagline{font-size:14px;margin:5px 2px}.hero{padding:2px}.hero svg{width:min(72%,300px)}.play{padding:13px;font-size:24px}.chiprow{margin-top:8px}.best{margin-top:6px}#wrap{min-height:0}.scorecard{margin-top:6px}.scorecard div{padding:3px 1px}#ctlLabel{font-size:13px}#goBtn{padding:11px 6px;font-size:22px}#bendBar button{width:72px;height:72px;flex-basis:72px}}
+@media(max-height:640px){.screen{padding:8px 12px 10px}h1{font-size:26px}.tagline{font-size:14px;margin:5px 2px}.hero{padding:2px}.hero svg{width:min(72%,300px)}.play{padding:13px;font-size:24px}.chiprow{margin-top:8px}.best{margin-top:6px}#wrap{min-height:0}.scorecard{margin-top:6px}.scorecard div{padding:3px 1px}#ctlLabel{font-size:13px}#goBtn{padding:11px 6px;font-size:22px}#bendBar button{width:76px;height:76px;flex-basis:76px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
 .home-pill{flex:0 0 auto;min-width:max-content}.hud{min-width:0}.hud .chip{flex:0 0 auto}.chip,.ans,.play,#goBtn{white-space:normal;overflow-wrap:break-word;text-align:center}#ctlLabel{overflow-wrap:break-word;line-height:1.25}.scorecard div{min-width:0;overflow:hidden}
 
@@ -80,26 +80,20 @@ body{background:radial-gradient(900px 520px at 50% -10%,rgba(255,217,61,.28),tra
 #controls{box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 .play,.ans{box-shadow:0 8px 0 rgba(0,0,0,.28),0 16px 28px rgba(0,0,0,.3)}
 
-/* bend controls ON the lane (James, 24 Dec 2026): pretty peppermint discs
-   in the bottom corners of the bowling screen itself, thumbs live there.
-   BOWL pill centre between them. Nothing below/overlapping scorecard. */
-#bendBar{position:absolute;left:10px;right:10px;bottom:14px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
-#bendBar button{pointer-events:auto;width:86px;height:86px;flex:0 0 86px;border-radius:50%;border:4px solid #fff;color:#fff;
- display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;
- font-family:"Baloo 2",sans-serif;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35);
- box-shadow:0 7px 0 rgba(0,0,0,.32),0 14px 26px rgba(0,0,0,.45),inset 0 3px 8px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.28);
- opacity:.62;filter:saturate(.75);transition:opacity .2s,filter .2s,transform .08s}
-#bendL{background:radial-gradient(circle at 32% 26%,#b9f6ca,#2e9e5b 52%,#14663a)}
-#bendR{background:radial-gradient(circle at 32% 26%,#ffc4b8,#e2574c 52%,#9e2434)}
-#bendBar button::before{content:"";position:absolute;inset:7px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);pointer-events:none}
-#bendBar button{position:relative}
-.bend-arrow{font-size:38px;line-height:.95;display:block;position:relative;z-index:1}
-.bend-word{font-size:14px;letter-spacing:1.5px;line-height:1;display:block;position:relative;z-index:1}
-#bendBar.on button{opacity:1;filter:none;animation:bendpulse 1s ease-in-out infinite}
-#bendBar.on #bendR{animation-delay:.5s}
-@keyframes bendpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-#bendBar button:active{transform:scale(.93)}
+/* bend controls ON the lane: custom peppermint-candy discs (James 24 Dec:
+   customised, not generic) — swirl wedges, candy-cane curve arrow,
+   trajectory dots, elf hat + holly, gold rim. Thumbs bottom corners. */
+#bendBar{position:absolute;left:8px;right:8px;bottom:20px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#bendBar button{pointer-events:auto;position:relative;width:92px;height:92px;flex:0 0 92px;border-radius:50%;border:none;background:none;padding:0;cursor:pointer;
+ filter:drop-shadow(0 8px 0 rgba(0,0,0,.30)) drop-shadow(0 16px 22px rgba(0,0,0,.45));
+ opacity:.66;transition:opacity .2s,transform .08s;-webkit-tap-highlight-color:transparent}
+#bendBar button svg{width:100%;height:100%;display:block;overflow:visible}
+#bendBar.on button{opacity:1;animation:bendbob 1.1s ease-in-out infinite}
+#bendBar.on #bendR{animation-delay:.55s}
+@keyframes bendbob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+#bendBar button:active{transform:scale(.90) translateY(4px)}
 #bendBar button:disabled{cursor:default}
+.bend-word{position:absolute;left:50%;bottom:12px;background:rgba(40,8,18,.78);border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:2px 9px;transform:translateX(-50%);z-index:2;color:#fff;font-family:"Baloo 2",sans-serif;font-weight:900;font-size:13px;letter-spacing:2px;text-shadow:0 2px 0 rgba(0,0,0,.45);pointer-events:none}
 #bendPips{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(40,8,18,.72);
  color:#ffd93d;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:3px 14px;
  font-size:15px;letter-spacing:4px;line-height:1.3;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
@@ -109,7 +103,7 @@ body{background:radial-gradient(900px 520px at 50% -10%,rgba(255,217,61,.28),tra
  font-family:"Baloo 2",sans-serif;font-size:25px;font-weight:900;color:#5b2c00;white-space:nowrap;
  background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 7px 0 #c47f02,0 14px 26px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.7)}
 #goBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #c47f02,0 8px 16px rgba(0,0,0,.4)}
-@media(max-width:360px){#bendBar button{width:76px;height:76px;flex-basis:76px}.bend-arrow{font-size:33px}#goBtn{font-size:22px;padding:13px 4px}}
+@media(max-width:360px){#bendBar button{width:80px;height:80px;flex-basis:80px}#goBtn{font-size:22px;padding:13px 4px}}
 @media(prefers-reduced-motion:reduce){#bendBar.on button{animation:none}}
 </style><style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -150,7 +144,31 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-q"><div class="toprow"><h1>Elf Bowling</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="dots" id="dots"></div><div id="qBody"></div></section>
 
 <section class="screen" id="s-game"><div class="hud"><span id="frameLbl">🎳 1</span><span class="sp"></span><span id="scoreLbl">⭐ 0</span><button class="chip" id="muteBtn">🔊</button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="bonusBanner" aria-hidden="true"><div class="bb-in"><div class="bb-big">🎁 BONUS! 🎁</div></div></div><div id="bendBar"><button id="bendL" aria-label="Bend left"><span class="bend-arrow">↩</span><span class="bend-word">BEND</span></button><span id="bendPips" aria-hidden="true">●●●●●</span><button id="bendR" aria-label="Bend right"><span class="bend-arrow">↪</span><span class="bend-word">BEND</span></button></div><div id="controls"><div id="ctlMain"><div id="ctlLabel">🎳 Bowl, then bend!</div><button id="goBtn">BOWL! 🎁</button></div></div></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="bonusBanner" aria-hidden="true"><div class="bb-in"><div class="bb-big">🎁 BONUS! 🎁</div></div></div><div id="bendBar"><button id="bendL" aria-label="Bend left"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg-1" cx="35%" cy="28%"><stop offset="0%" stop-color="#7ee2a3"/><stop offset="55%" stop-color="#1f9d55"/><stop offset="100%" stop-color="#0e5c2e"/></radialGradient></defs>
+<circle cx="50" cy="50" r="47" fill="#ffd93d"/><circle cx="50" cy="50" r="43" fill="#fff7ea"/><circle cx="50" cy="50" r="40" fill="url(#bg-1)"/>
+<g><path d="M50 50 L50.0 12.0 A38 38 0 0 1 67.8 16.4 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L82.9 31.0 A38 38 0 0 1 88.0 48.7 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L82.9 69.0 A38 38 0 0 1 70.1 82.2 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L50.0 88.0 A38 38 0 0 1 32.2 83.6 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L17.1 69.0 A38 38 0 0 1 12.0 51.3 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L17.1 31.0 A38 38 0 0 1 29.9 17.8 Z" fill="#fff7ea" opacity=".38"/>
+<!-- trajectory dots curving left -->
+<circle cx="66" cy="72" r="3.2" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/><circle cx="54" cy="66" r="3.6" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/><circle cx="43" cy="57" r="4" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/>
+<!-- candy-cane curve arrow -->
+<path d="M70 78 Q34 72 26 38" fill="none" stroke="rgba(40,8,18,.55)" stroke-width="16" stroke-linecap="round"/><path d="M70 78 Q34 72 26 38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+<path d="M14 44 L26 26 L40 40 L29 42 L31 54 Z" fill="#ffd93d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<!-- elf hat -->
+<path d="M58 22 Q74 4 88 14 Q76 16 78 28 Q68 20 58 22Z" fill="#e23b3b" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="88" cy="14" r="5" fill="#fff7ea" stroke="#ffd93d" stroke-width="2"/>
+<!-- holly -->
+<ellipse cx="76" cy="82" rx="8" ry="4.5" fill="#1f9d55" transform="rotate(-30 76 82)"/><ellipse cx="84" cy="76" rx="8" ry="4.5" fill="#2e9e5b" transform="rotate(25 84 76)"/><circle cx="80" cy="80" r="3.4" fill="#e23b3b" stroke="#fff" stroke-width="1.2"/>
+</g><ellipse cx="34" cy="24" rx="17" ry="9" fill="#fff" opacity=".38" transform="rotate(-24 34 24)"/></svg><span class="bend-word">BEND</span></button><span id="bendPips" aria-hidden="true">●●●●●</span><button id="bendR" aria-label="Bend right"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="bg1" cx="35%" cy="28%"><stop offset="0%" stop-color="#ff9d8a"/><stop offset="55%" stop-color="#e23b3b"/><stop offset="100%" stop-color="#8f1d2c"/></radialGradient></defs>
+<circle cx="50" cy="50" r="47" fill="#ffd93d"/><circle cx="50" cy="50" r="43" fill="#fff7ea"/><circle cx="50" cy="50" r="40" fill="url(#bg1)"/>
+<g transform="translate(100,0) scale(-1,1)"><path d="M50 50 L50.0 12.0 A38 38 0 0 1 67.8 16.4 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L82.9 31.0 A38 38 0 0 1 88.0 48.7 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L82.9 69.0 A38 38 0 0 1 70.1 82.2 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L50.0 88.0 A38 38 0 0 1 32.2 83.6 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L17.1 69.0 A38 38 0 0 1 12.0 51.3 Z" fill="#fff7ea" opacity=".38"/><path d="M50 50 L17.1 31.0 A38 38 0 0 1 29.9 17.8 Z" fill="#fff7ea" opacity=".38"/>
+<!-- trajectory dots curving left -->
+<circle cx="66" cy="72" r="3.2" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/><circle cx="54" cy="66" r="3.6" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/><circle cx="43" cy="57" r="4" fill="#ffd93d" stroke="#fff" stroke-width="1.2"/>
+<!-- candy-cane curve arrow -->
+<path d="M70 78 Q34 72 26 38" fill="none" stroke="rgba(40,8,18,.55)" stroke-width="16" stroke-linecap="round"/><path d="M70 78 Q34 72 26 38" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>
+<path d="M14 44 L26 26 L40 40 L29 42 L31 54 Z" fill="#ffd93d" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+<!-- elf hat -->
+<path d="M58 22 Q74 4 88 14 Q76 16 78 28 Q68 20 58 22Z" fill="#1f9d55" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="88" cy="14" r="5" fill="#fff7ea" stroke="#ffd93d" stroke-width="2"/>
+<!-- holly -->
+<ellipse cx="76" cy="82" rx="8" ry="4.5" fill="#1f9d55" transform="rotate(-30 76 82)"/><ellipse cx="84" cy="76" rx="8" ry="4.5" fill="#2e9e5b" transform="rotate(25 84 76)"/><circle cx="80" cy="80" r="3.4" fill="#e23b3b" stroke="#fff" stroke-width="1.2"/>
+</g><ellipse cx="34" cy="24" rx="17" ry="9" fill="#fff" opacity=".38" transform="rotate(-24 34 24)"/></svg><span class="bend-word">BEND</span></button></div><div id="controls"><div id="ctlMain"><div id="ctlLabel">🎳 Bowl, then bend!</div><button id="goBtn">BOWL! 🎁</button></div></div></div>
 <div class="scorecard"<div class="scorecard" id="card"></div></section>
 
 <section class="screen" id="s-over"><div class="toprow"><h1>Finished! 🎄</h1><a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
