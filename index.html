@@ -2101,6 +2101,21 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .play-ava{background:none;border:0;padding:0;box-shadow:none;overflow:visible}
   .hero-family .name-set .name-edit{background:none;border:0;box-shadow:none;
     -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* Pill sized to the ghost (James, 24 Dec 2026 14:32 PT screenshot):
+     the faint echo outline was the correct size — the inner pill was
+     too tight, avatar bursting its height and Harvey/Quentin's names
+     nearly touching/clipping the right edge. One flat pill now with
+     breathing room: avatar sits INSIDE, generous right padding, and
+     the chip never shrinks below its name (row wraps instead; only
+     the game label ellipsises). */
+  .pres-chip{padding:3px 13px 3px 3px;min-height:40px;box-sizing:border-box;
+    flex:0 0 auto;max-width:100%}
+  .pres-profile-btn{gap:7px;min-height:34px;padding:0;max-width:100%}
+  .pres-ava{width:32px;height:32px;flex:0 0 32px}
+  .hero-family .pres-ava .ava-letter{font-size:17px}
+  .pres-name{flex:0 0 auto;white-space:nowrap}
+  .pres-chip .wave-btn{margin-left:5px;padding:4px 7px}
+  .hero-family .name-set{min-height:44px;padding:3px 6px 3px 14px;box-sizing:border-box}
   #playerProfileOverlay .fl-card{color:#fff;border:1px solid rgba(255,255,255,.30);
     background:
       radial-gradient(circle at 12% 6%,rgba(255,224,102,.35),transparent 34%),
