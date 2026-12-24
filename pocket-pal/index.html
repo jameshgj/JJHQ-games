@@ -2037,7 +2037,11 @@ window.PocketPal = {
       if(now-lastInteract>=IDLE_MS)return; /* idle: not playing now */
       last=now;
       var id=deviceId();
-      var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+      var name=(ls.getItem("jjhq_player_name")||"").trim();
+      var oneWord=name.split(/\s+/)[0].slice(0,15); /* one-word usernames */
+      if(oneWord&&oneWord!==name){name=oneWord;
+        try{ls.setItem("jjhq_player_name",name);}catch(e){}}
+      name=name||"anonymous";
       var ua=navigator.userAgent||"";
       var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
         /Android/.test(ua)?"Android":"desktop";
@@ -2194,7 +2198,7 @@ try{
  function send(action){
    if(!current)return;
    var now=Date.now();if(now-lastSend<2500)return;lastSend=now;
-   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim()||"Someone";
+   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15)||"Someone";
    var row={game:"progressive-drawing-game",board:"wave",name:myName,score:0,
      run_id:"wave-"+myDevice+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
      played_at:new Date(now).toISOString(),
@@ -2237,7 +2241,7 @@ try{
    fetch(url).then(function(r){return r.json();}).then(function(d){
      var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[];}catch(e){}
      var seenSet={};seen.forEach(function(id){seenSet[id]=1;});
-     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().toLowerCase(),now=Date.now();
+     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15).toLowerCase(),now=Date.now();
      (d.scores||[]).forEach(function(r){
        if(!r||!r.run_id||seenSet[r.run_id])return;
        seenSet[r.run_id]=1;seen.push(r.run_id);

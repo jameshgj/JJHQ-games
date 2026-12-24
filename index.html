@@ -625,7 +625,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Change your profile icon" title="Change your profile icon"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="icon-edit-badge" aria-hidden="true">🎨</span></button>
       <form class="name-form" id="nameForm">
         <div class="name-row">
-          <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="Name e.g. Harvey" aria-label="Your player name — games use this name for your scores">
+          <input class="name-input" id="nameInput" type="text" maxlength="15" autocomplete="nickname" placeholder="One word, e.g. Harvey" aria-label="Your player name — games use this name for your scores">
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
@@ -635,6 +635,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <script>/* Apply saved player name before first paint, so a returning
        player never sees the white empty input flash on reload. */
     (function(){try{var n=(localStorage.getItem('jjhq_player_name')||'').trim();
+      /* One-word usernames, 15 max (James, 24 Dec 2026):
+         "Harvey Jones" becomes "Harvey", data merged. */
+      var one=n.split(/\s+/)[0].slice(0,15);
+      if(one&&one!==n){n=one;
+        try{localStorage.setItem('jjhq_player_name',n);}catch(e){}}
       if(!n)return;
       document.getElementById('nameShown').textContent=n;
       var a=document.getElementById('nameAva');if(a)a.textContent=n.charAt(0).toUpperCase();
@@ -1597,6 +1602,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     function render(){
       var name = readName();
+      var oneWord = name.split(/\s+/)[0].slice(0, 15);
+      if (oneWord && oneWord !== name){
+        name = oneWord;
+        try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
+      }
       if (name){
         shown.textContent = name;
         input.value = name;
@@ -1653,7 +1663,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     form.addEventListener('submit', function(ev){
       ev.preventDefault();
-      var name = input.value.trim();
+      var name = input.value.trim().split(/\s+/)[0].slice(0, 15);
       if (!name){ if (readName()){ render(); } else { input.focus(); } return; }
       var previous = readName();
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
@@ -2259,6 +2269,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
      rename target — changing back reuses the same profile, and
      untagged old-name scores / other devices still on the old name
      resolve to it. Profile shows the old name as "Previously:". */
+  /* One-word usernames, 15 chars max (James, 24 Dec 2026 13:17 PT):
+     "Harvey Jones" and "Harvey" are ONE profile everywhere —
+     presence, profile, Family log, icon claims, unlocks — with all
+     their data together under the first word. The full name never
+     shows as a separate player or a previous name, and the stored
+     name on the device is normalised to the one word too. */
+  function oneWordName(name){
+    return cleanName(name).split(/\s+/)[0].slice(0,15);}
+  function mergedCanonical(name){
+    var one=oneWordName(name);
+    return (one&&one.toLowerCase()!==cleanName(name).toLowerCase())?one:null;}
   var aliasCanonical={},aliasMembers={};
   function computeAliases(visits){
     var parent={},display={},renames=[];
@@ -2313,7 +2334,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     });
   }
   function canonicalName(name){
-    return aliasCanonical[cleanName(name).toLowerCase()]||cleanName(name);
+    var one=oneWordName(name)||cleanName(name);
+    var canon=aliasCanonical[cleanName(name).toLowerCase()]||
+      aliasCanonical[one.toLowerCase()]||one;
+    return oneWordName(canon)||canon;
   }
   function resolveIdentities(visits,scores){
     visits=visits||[];scores=scores||[];
@@ -2374,6 +2398,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           lastUse[k]=ev;});
         d.previousNames=Object.keys(lastUse)
           .filter(function(k){return k!==latest.name.toLowerCase()&&
+            !(mergedCanonical(lastUse[k].name)&&
+              mergedCanonical(lastUse[k].name).toLowerCase()===
+                canonicalName(latest.name).toLowerCase())&&
             (timeOf(lastUse[k])||0)>NAME_HISTORY_CLEARED_AT;})
           .sort(function(a,b){
             var ta=timeOf(lastUse[a]),tb=timeOf(lastUse[b]);
@@ -2393,12 +2420,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(!d.anonymous){
         var canon=canonicalName(d.name);
         if(canon.toLowerCase()!==d.name.toLowerCase()){
-          var prev=[d.name];
+          var prev=mergedCanonical(d.name)?[]:[d.name];
           d.previousNames.forEach(function(n){
             if(n.toLowerCase()!==canon.toLowerCase()&&
                prev.indexOf(n)<0)prev.push(n);});
           (aliasMembers[canon.toLowerCase()]||[]).forEach(function(n){
             if(n.toLowerCase()!==canon.toLowerCase()&&
+               !mergedCanonical(n)&&
                !prev.some(function(x){
                  return x.toLowerCase()===n.toLowerCase();}))
               prev.push(n);});
@@ -2425,7 +2453,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function resolvedLabel(row,identities){
     var i=resolvedInfo(row,identities),s=i.name;
     if(i.tag)s+=" · device "+i.tag;
-    if(i.differs&&afterNameClear(row))s+=" (as "+i.original+")";
+    if(i.differs&&afterNameClear(row)&&!mergedCanonical(i.original))
+      s+=" (as "+i.original+")";
     return s;
   }
 
@@ -2542,7 +2571,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         aliasNames.push(cleanName(r.name));
       aliasNames.forEach(function(a){
         var k=a.toLowerCase();
-        if(k!==p.name.toLowerCase()&&!p._aliasSeen[k]){
+        if(k!==p.name.toLowerCase()&&!mergedCanonical(a)&&!p._aliasSeen[k]){
           p._aliasSeen[k]=1;p.aliases.push(a);}});
     }
     visits.forEach(function(v){
@@ -2905,7 +2934,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   var presenceEl=document.getElementById("presenceStrip");
   function lsGet(key){try{return localStorage.getItem(key);}catch(e){return null;}}
   function lsSet(key,val){try{localStorage.setItem(key,val);}catch(e){}}
-  function ownName(){return (lsGet("jjhq_player_name")||"").trim();}
+  function ownName(){return oneWordName(lsGet("jjhq_player_name")||"");}
   function ownDevice(create){
     var id=lsGet("jjhq_device_id")||"";
     if(!id&&create){
@@ -2994,7 +3023,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
   function profileData(name,visits,scores){
     var identities=resolveIdentities(visits,scores);
-    var key=name.toLowerCase();
+    var key=canonicalName(name).toLowerCase();
     function mine(r){
       if(isTest(r))return false;
       return resolvedInfo(r,identities).name.toLowerCase()===key;
@@ -3143,7 +3172,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     Object.keys(claims).forEach(function(icon){
       map[claims[icon].key]=characterByName(icon);});
     try{lsSet("jjhq_icon_claims",JSON.stringify(claims));}catch(e){}
-    var me=ownName().toLowerCase(),mine=lsGet("jjhq_player_icon")||"";
+    var me=canonicalName(ownName()).toLowerCase(),
+      mine=lsGet("jjhq_player_icon")||"";
     if(me&&mine&&(!claims[mine]||claims[mine].key===me))
       map[me]=characterByName(mine);
     else if(me&&mine)map[me]=null; /* claimed by someone earlier */
@@ -3182,7 +3212,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function refreshOwnAvatar(){
     var ava=document.getElementById("nameAva");
     if(!ava)return;
-    var mine=lsGet("jjhq_player_icon")||"",me=ownName().toLowerCase();
+    var mine=lsGet("jjhq_player_icon")||"",
+      me=canonicalName(ownName()).toLowerCase();
     var claim=mine?currentIconClaims()[mine]:null;
     var ch=(mine&&(!claim||claim.key===me))?characterByName(mine):null;
     ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
@@ -4306,7 +4337,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(now-lastInteract>=IDLE_MS)return; /* idle: not playing now */
       last=now;
       var id=deviceId();
-      var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+      var name=(ls.getItem("jjhq_player_name")||"").trim();
+      var oneWord=name.split(/\s+/)[0].slice(0,15); /* one-word usernames */
+      if(oneWord&&oneWord!==name){name=oneWord;
+        try{ls.setItem("jjhq_player_name",name);}catch(e){}}
+      name=name||"anonymous";
       var ua=navigator.userAgent||"";
       var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
         /Android/.test(ua)?"Android":"desktop";
@@ -4463,7 +4498,7 @@ try{
  function send(action){
    if(!current)return;
    var now=Date.now();if(now-lastSend<2500)return;lastSend=now;
-   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim()||"Someone";
+   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15)||"Someone";
    var row={game:"progressive-drawing-game",board:"wave",name:myName,score:0,
      run_id:"wave-"+myDevice+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
      played_at:new Date(now).toISOString(),
@@ -4506,7 +4541,7 @@ try{
    fetch(url).then(function(r){return r.json();}).then(function(d){
      var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[];}catch(e){}
      var seenSet={};seen.forEach(function(id){seenSet[id]=1;});
-     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().toLowerCase(),now=Date.now();
+     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15).toLowerCase(),now=Date.now();
      (d.scores||[]).forEach(function(r){
        if(!r||!r.run_id||seenSet[r.run_id])return;
        seenSet[r.run_id]=1;seen.push(r.run_id);
@@ -4558,7 +4593,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function ownName(){return (lsGet("jjhq_player_name")||"").trim();}
+function ownName(){return oneWordName(lsGet("jjhq_player_name")||"");}
 function isJames(){return ownName().toLowerCase().split(/\s+/)[0]==="james";}
 function device(create){
   var id=lsGet("jjhq_device_id")||"";
