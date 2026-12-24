@@ -1364,6 +1364,16 @@ function playCol(col){ac();
  paintGameBtns(g,myName());
  post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){setTimeout(refreshGame,600)});
 }
+/* Turn-reminder deep links (James, 24 Dec 15:27 PT): the site-wide
+   toast sends people straight into the waiting game — a turn opens
+   that board, a challenge opens the lobby where the forced
+   Accept/Deny prompt is waiting. */
+(function(){try{
+ var q=new URLSearchParams(location.search);
+ if(!myName())return;
+ if(q.get("game"))openFamilyGame(q.get("game"));
+ else if(q.get("challenge"))openLobby();
+}catch(e){}})();
 try{localStorage.setItem("jjhq_played_connect-four","1")}catch(e){}
 </script>
 <script src="../updates.js" defer></script>

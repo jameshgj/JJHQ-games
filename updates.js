@@ -234,7 +234,7 @@ var UPDATES={
             title:"Challenge waiting!",
             sub:g.host+" challenged you to Connect Four",
             note:"Accept or deny — they're waiting.",
-            href:base+"connect-four/"});
+            href:base+"connect-four/?challenge="+encodeURIComponent(g.gid)});
         }else if(g.guest&&(eq(g.host,me)||eq(g.guest,me))&&eq(turn,me)){
           var opp=eq(g.host,me)?g.guest:g.host;
           alerts.push({key:"c4:"+g.gid+":turn:"+g.moves.length,
@@ -242,7 +242,7 @@ var UPDATES={
             title:"Your turn!",
             sub:"Connect Four vs "+opp,
             note:"They're waiting for your move.",
-            href:base+"connect-four/"});
+            href:base+"connect-four/?game="+encodeURIComponent(g.gid)});
         }
       });
       return alerts;
@@ -301,14 +301,14 @@ var UPDATES={
               challenge:true,when:g.created||0,title:"Challenge waiting!",
               sub:opp+" challenged you to Battleships",
               note:"Hide your fleet to begin.",
-              href:base+"north-pole-battleships/"};
+              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
           }
           if(join&&((latest&&eq(latest.turn,me))||(!latest&&eq(joiner,me)))){
             return {key:"bs:"+g.id+":turn:"+(latest?(latest.seq||0):0),
               game:"north-pole-battleships",challenge:false,when:g.created||0,
               title:"Your turn!",sub:"Battleships vs "+opp,
               note:"They're waiting for you to fire.",
-              href:base+"north-pole-battleships/"};
+              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
           }
           return null;
         });

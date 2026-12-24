@@ -1374,6 +1374,43 @@ function heroShipSVG(){return '<svg viewBox="0 0 520 190" aria-hidden="true">'
  +'</svg>'}
 
 /* ---------- battle ---------- */
+/* Turn-reminder deep link (James, 24 Dec 15:27 PT): ?game=<id>
+   sends people straight into that battle. If this device has no
+   local copy (same captain name, different device), rebuild it
+   from the lobby + game boards — fleets decode with the game id,
+   shot/hit masks and turn come from the latest move rows. */
+function openDeepGame(id){
+ if(games[id]){openGame(id);return}
+ Promise.all([getBoard("bs-lobby"),getBoard("bs-"+id)]).then(function(res){
+  var lobby=res[0]||[],rows=res[1]||[],create=null,join=null,moves=[];
+  lobby.forEach(function(r){var m=metaOf(r);
+   if(m.id===id&&m.t==="create"&&!create)create=m;
+   if(m.id===id&&m.t==="join"&&!join)join=m});
+  rows.forEach(function(r){var m=metaOf(r);
+   if(m.t==="create")create=Object.assign({},create||{},m);
+   if(m.t==="join")join=Object.assign({},join||{},m);
+   if(m.t==="move")moves.push(m)});
+  if(!create)return;
+  var creator=create.from,joiner=join?join.from:null;
+  var iAmCreator=eqName(creator,me);
+  var opp=iAmCreator?(joiner||create.to||"Anyone"):creator;
+  var g=newLocal(id,opp,iAmCreator?"creator":"joiner",false);
+  g.created=Date.now();g.waiting=!join;
+  g.fleet=decFleet(iAmCreator?create.fleet:(join&&join.fleet),id);
+  g.oppFleet=decFleet(iAmCreator?(join&&join.fleet):create.fleet,id);
+  moves.sort(function(a,b){return (a.seq||0)-(b.seq||0)});
+  moves.forEach(function(m){
+   if(eqName(m.by,me)){g.myShots=maskDec(m.shots);g.myHits=maskDec(m.hits);
+    g.radar=maskDec(m.radar);if(m.wpn)g.wpn=m.wpn}
+   else{g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
+    if(m.wpn)g.oppWpn=m.wpn;g.seenSeq=m.seq||0}
+   g.seq=Math.max(g.seq,m.seq||0);g.turn=m.turn;if(m.winner)g.winner=m.winner});
+  if(!moves.length)g.turn=joiner;
+  if(opp===TEST_NAME)g.test=true;
+  games[id]=g;saveGames();openGame(id);
+ }).catch(function(){});
+}
+function eqName(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
  openBattle();if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
@@ -1811,7 +1848,8 @@ $("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
  post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
  toast("Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
 paintChrome();renderName();refreshMute();refreshEntry();show("s-entry");
-syncLobby();
+var deepGameId=null;try{deepGameId=new URLSearchParams(location.search).get("game")}catch(e){}
+syncLobby().then(function(){if(deepGameId&&me)openDeepGame(deepGameId)});
 /* live waiting: poll lobby + open battle so joins/moves pop in */
 setInterval(function(){if(document.hidden)return;
  if($("s-battle").classList.contains("on")&&cur&&!cur.ai){scheduleTestOpponent(cur);syncGame(cur.id)}
