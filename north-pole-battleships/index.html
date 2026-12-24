@@ -696,6 +696,9 @@ button[hidden],.chip[hidden]{display:none!important}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .rowTools button:disabled{opacity:.72;cursor:default}
 .rowTools button:active:not(:disabled){transform:scale(.97)}
+.rowTools .deleteB.armed,#s-battle .chip.dangerChip.armed{
+ background:linear-gradient(160deg,#ff5a3c,#c62828);
+ box-shadow:0 0 0 3px rgba(255,209,102,.85),0 8px 20px rgba(0,0,0,.35)}
 .noticeRow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 12px;
  border-radius:18px;background:linear-gradient(160deg,rgba(255,209,102,.97),rgba(255,150,60,.97));
  color:#5b2c00;font-weight:900;line-height:1.3;box-shadow:0 8px 20px rgba(0,0,0,.3)}
@@ -1029,12 +1032,22 @@ function sendReminder(g,btn){if(!canRemind(g))return;
    setTimeout(function(){if(btn.isConnected){btn.disabled=false;
     btn.innerHTML=ico("bell")+"<span>"+esc(remindLabel(g,false))+"</span>"}},60000)}
  })}
-function deleteBattle(g,after){if(!g)return;
+function deleteBattle(g,after,btn){if(!g)return;
  var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
- var msg=g.winner?"Remove this finished battle from your battles?"
-  :involved?("Exit and delete this battle? "+g.opp+" will be told it was deleted.")
-  :"Delete this waiting battle?";
- if(!confirm(msg))return;
+ /* Small inline confirmation: first tap arms the button itself,
+    second tap within a few seconds deletes. No native dialog. */
+ if(btn&&btn.dataset.armed!=="1"){
+  btn.dataset.armed="1";btn.classList.add("armed");
+  var orig=btn.innerHTML;
+  btn.innerHTML=ico("trash")+"<span>"+(g.winner?"Sure? Tap again to remove"
+   :involved?("Sure? "+esc(g.opp)+" will be told — tap again")
+   :"Sure? Tap again to delete")+"</span>";
+  setTimeout(function(){if(btn.isConnected&&btn.dataset.armed==="1"){
+   btn.dataset.armed="";btn.classList.remove("armed");btn.innerHTML=orig}},4000);
+  return}
+ if(!btn&&!confirm(g.winner?"Remove this finished battle?"
+   :involved?("Exit and delete? "+g.opp+" will be told.")
+   :"Delete this waiting battle?"))return;
  var id=g.id,opp=g.opp;
  markBsDeleted(id);
  delete games[id];saveGames();
@@ -1066,7 +1079,7 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
  el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
   var g=games[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
  el.querySelectorAll("[data-delete]").forEach(function(b){b.onclick=function(){
-  var g=games[b.getAttribute("data-delete")];if(g)deleteBattle(g)}});
+  var g=games[b.getAttribute("data-delete")];if(g)deleteBattle(g,null,b)}});
  el.querySelectorAll("[data-notice]").forEach(function(b){b.onclick=function(){
   lsSet("jjhq_bs_notices",bsNotices().filter(function(n){
    return n.key!==b.getAttribute("data-notice")}));
@@ -1710,7 +1723,7 @@ function renderBattle(){if(!cur)return;var g=cur;
   else remB.hidden=true}
  rb.hidden=false;
  rb.innerHTML=ico("trash")+"<span>"+(g.winner?"Remove":"Exit & delete")+"</span>";
- rb.onclick=function(){deleteBattle(g,renderLobby)};
+ rb.onclick=function(){deleteBattle(g,renderLobby,rb)};
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
  $("battleLog").scrollTop=0;
@@ -1864,7 +1877,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    Remove auto-join when James releases the game. */
 var TEST_NAME="TestCaptain",testTimers={};
 function scheduleTestOpponent(g){
- if(!g||g.ai||g.winner)return;
+ if(!g||g.ai||g.winner||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0)return;
  /* rescue games stuck on a named opponent TestCaptain replaced, and
     games created before the test flag existed */
  if(g.opp===TEST_NAME){g.test=true;if(g.oppFleet&&g.turn!==me&&g.turn!==TEST_NAME)g.turn=TEST_NAME}
@@ -1873,12 +1886,12 @@ function scheduleTestOpponent(g){
   if(g.role!=="creator"&&!g.test)return;
   var jk="join:"+g.id;if(testTimers[jk])return;
   testTimers[jk]=setTimeout(function(){
-   if(g.winner||g.oppFleet){delete testTimers[jk];return}
+   if(g.winner||g.oppFleet||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0){delete testTimers[jk];return}
    getBoard("bs-"+g.id).then(function(rows){
     var realJoin=rows.some(function(r){var m=metaOf(r);
      return m.t==="join"&&m.from&&m.from!==TEST_NAME&&m.from!==me});
     if(realJoin){delete testTimers[jk];syncGame(g.id);return}
-    if(g.winner||g.oppFleet){delete testTimers[jk];return}
+    if(g.winner||g.oppFleet||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0){delete testTimers[jk];return}
     var fleet=randomFleet();
     /* wait for the posts to land (endpoint takes seconds) before syncing,
        and keep the timer key held so we never join twice */
@@ -1914,7 +1927,7 @@ function testTarget(g){
  return opts[Math.floor(Math.random()*opts.length)];
 }
 function testFire(g){
- if(!g||g.winner||g.opp!==TEST_NAME||g.turn!==TEST_NAME)return;
+ if(!g||g.winner||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0||g.opp!==TEST_NAME||g.turn!==TEST_NAME)return;
  var target=testTarget(g);if(target==null)return;
  var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
  var won=checkWin(g);

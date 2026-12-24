@@ -472,6 +472,8 @@ div.gameRow{cursor:default}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .rowTools button:disabled{opacity:.72;cursor:default}
 .rowTools button:active:not(:disabled){transform:scale(.97)}
+.rowTools .deleteB.armed,#deleteBtn.armed{background:linear-gradient(160deg,#ff5a3c,#c62828);
+ box-shadow:0 0 0 3px rgba(255,209,102,.85),0 8px 20px rgba(0,0,0,.35)}
 .noticeRow{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:11px 12px;
  border-radius:18px;background:linear-gradient(160deg,rgba(255,209,102,.96),rgba(255,150,60,.96));
  color:#5b2c00;font-weight:900;line-height:1.3;box-shadow:0 8px 20px rgba(0,0,0,.3)}
@@ -973,12 +975,20 @@ function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind
     setTimeout(function(){if(btn.isConnected){btn.disabled=false;
      btn.textContent=remindLabel(g,me,false)}},60000)}
   })}
-function deleteGame(g,after){var me=myName(),opp=oppOf(g,me);
+function deleteGame(g,after,btn){var me=myName(),opp=oppOf(g,me);
  var finished=!!g.over;
- var msg=finished?"Remove this finished game from your games?"
-  :opp?("Exit and delete this game? "+opp+" will be told it was deleted.")
-  :"Delete this waiting game?";
- if(!confirm(msg))return;
+ /* Small inline confirmation: first tap arms the button itself,
+    second tap within a few seconds deletes. No native dialog. */
+ if(btn&&btn.dataset.armed!=="1"){
+  btn.dataset.armed="1";btn.classList.add("armed");
+  var orig=btn.innerHTML;
+  btn.textContent=finished?"Sure? Tap again to remove"
+   :opp?("Sure? "+opp+" will be told — tap again"):"Sure? Tap again to delete";
+  setTimeout(function(){if(btn.isConnected&&btn.dataset.armed==="1"){
+   btn.dataset.armed="";btn.classList.remove("armed");btn.innerHTML=orig}},4000);
+  return}
+ if(!btn&&!confirm(finished?"Remove this finished game?"
+   :opp?("Exit and delete? "+opp+" will be told."):"Delete this waiting game?"))return;
  hideGame(g.gid);
  if(finished){if(after)after();else refreshLobby();return}
  post({t:"delete",gid:g.gid,to:opp||null},
@@ -1060,7 +1070,7 @@ function refreshLobby(){fetchRows().then(function(rows){
  document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
    var g=lobbyGames[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
  document.querySelectorAll("[data-delete]").forEach(function(b){b.onclick=function(){
-   var g=lobbyGames[b.getAttribute("data-delete")];if(g)deleteGame(g)}});
+   var g=lobbyGames[b.getAttribute("data-delete")];if(g)deleteGame(g,null,b)}});
  paintChallengeModal(challenges.length?challenges[0]:null);
 })}
 /* Forced choice: a challenge prompt with only Accept / Deny — no
@@ -1203,7 +1213,7 @@ function paintGameBtns(g,me){var h="";
  var cb=$("cancelBtn");if(cb)cb.onclick=function(){
    if(mode&&mode.kind==="pending"){mode=null;openLobby();return}};
  var db=$("declineBtn");if(db)db.onclick=function(){denyChallenge(g.gid);openLobby()};
- var del=$("deleteBtn");if(del)del.onclick=function(){deleteGame(g,openLobby)};
+ var del=$("deleteBtn");if(del)del.onclick=function(){deleteGame(g,openLobby,del)};
  var rem=$("remindBtn");if(rem)rem.onclick=function(){sendReminder(g,rem)};
  var rem2=$("remindBtn2");if(rem2)rem2.onclick=function(){sendReminder(g,rem2)};
  paintCelebration(g,me);

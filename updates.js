@@ -748,10 +748,10 @@ else show();
   var style=document.createElement("style");style.id="jjhq-profile-style";
   style.textContent=
    ".jjhq-prof-link{cursor:pointer;-webkit-tap-highlight-color:transparent}"+
-   ".jjhq-prof-ava{flex:0 0 auto;width:28px;height:28px;border-radius:50%;overflow:hidden;"+
-   "display:inline-grid;place-items:center;background:rgba(255,247,234,.95);vertical-align:middle}"+
+   ".jjhq-prof-ava{position:relative;display:inline-block;vertical-align:middle;flex:0 0 auto;width:28px;height:28px;border-radius:50%;overflow:hidden;background:rgba(255,247,234,.95)}"+
+   ".gameRow .who b{display:flex;align-items:center;min-width:0}"+
    ".jjhq-prof-ava svg{width:100%;height:100%;display:block}"+
-   ".jjhq-prof-letter{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;"+
+   ".jjhq-prof-letter{position:absolute;inset:0;display:grid!important;place-items:center;justify-content:center;text-align:center;border-radius:50%;"+
    "color:#fff;font-weight:900;font-size:.72em;line-height:1}"+
    ".jjhq-prof-name{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0}"+
    ".jjhq-prof-name .jjhq-prof-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}"+
