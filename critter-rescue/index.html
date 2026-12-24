@@ -404,6 +404,42 @@
     .hud .stats{font-size:clamp(.72rem,3.4vw,.82rem);padding:6px 7px;gap:4px;}
     .hud .home-pill{font-size:.86rem;padding:7px 10px;}
   }
+
+  /* refined portrait dock + side Blocker (James Dec 24 09:25) */
+  @media (orientation:portrait) and (max-width:760px){
+    .canvas-wrap{--skill-btn-h:78px;--skill-zone-h:98px;}
+    .canvas-wrap.many-skills{--skill-zone-h:162px;}
+    .canvas-wrap.only-blocker{--skill-zone-h:26px;}
+    .hud .home-pill,.hud .ctl-btn{border:1px solid rgba(255,255,255,.65);box-shadow:0 4px 14px rgba(23,58,107,.22);}
+    .hud .stats{box-shadow:0 4px 14px rgba(23,58,107,.28);}
+    .skill-bar{display:flex;flex-wrap:wrap;gap:7px;left:8px;right:8px;bottom:calc(6px + var(--frame-bottom-pad));
+      padding:8px;border-radius:24px;background:rgba(23,58,107,.52);
+      border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 28px rgba(23,58,107,.30);
+      -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
+    .canvas-wrap.only-blocker .skill-bar{background:transparent;border-color:transparent;box-shadow:none;
+      -webkit-backdrop-filter:none;backdrop-filter:none;padding:0;}
+    .skill-btn{flex:1 1 28%;max-width:none;height:78px;border-radius:18px;padding:5px 2px;
+      border-width:2px;box-shadow:0 4px 0 rgba(23,58,107,.28);}
+    .canvas-wrap.many-skills .skill-btn{height:68px;}
+    .skill-btn .ic{font-size:1.55rem;line-height:1.05;}
+    .skill-btn .nm{font-size:.84rem;line-height:1.1;white-space:nowrap;}
+    .skill-btn .ct{font-size:.86rem;padding:0 9px;margin-top:2px;}
+    .skill-btn.sel{transform:translateY(-3px);border-color:#fff;outline:3px solid #173a6b;}
+    /* Blocker lives on the left side rail, thumb-height, clear of zoom (top)
+       and the bottom dock; the other jobs share the dock. */
+    .skill-btn[data-skill="blocker"]{position:absolute;z-index:22;flex:none;
+      left:0;bottom:calc(100% + 64px);width:70px;height:96px;border-radius:20px;
+      box-shadow:0 6px 0 rgba(23,58,107,.30),0 10px 22px rgba(23,58,107,.28);}
+    .canvas-wrap.only-blocker .skill-btn[data-skill="blocker"]{bottom:calc(100% + 58px);}
+    .skill-btn[data-skill="blocker"] .ic{font-size:1.8rem;}
+    .skill-btn[data-skill="blocker"] .nm{font-size:.8rem;}
+    .skill-btn[data-skill="blocker"].sel{transform:translateX(4px);}
+    .hint{bottom:calc(var(--skill-zone-h) + var(--frame-bottom-pad) + 8px);
+      max-width:min(640px,calc(100% - 96px));left:calc(50% + 34px);font-size:.9rem;padding:7px 13px;}
+    .skill-empty{height:62px;border-radius:18px;}
+    .zoom-ctl button{width:42px;height:42px;background:rgba(255,255,255,.88);
+      border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(23,58,107,.22);}
+  }
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
 <body>
@@ -436,7 +472,7 @@
     <div class="card">
       <h2>How to play</h2>
       <div class="how-step"><span class="n">1</span><span>The critters march all by themselves — and they never stop to think! 🙈</span></div>
-      <div class="how-step"><span class="n">2</span><span>Tap a <b>skill</b> at the bottom, then tap a <b>critter</b> to give it that job.</span></div>
+      <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b> — Blocker lives on the side, the rest along the bottom — then tap a <b>critter</b>.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
       <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, home 🏠 at the bottom. The rail on the right shows how far down they have got. Pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again.</p>
@@ -1430,7 +1466,7 @@ function drawScene(ctx,g,time,calm){
   g.critters.forEach(function(c){
     if(c.state!=="faller"&&c.state!=="gone"){
       ctx.fillStyle="rgba(23,58,107,.18)";
-      ellipse(ctx,c.x,c.y+2.5,20,5);
+      ellipse(ctx,c.x,c.y+2.5,15,4);
     }
   });
   g.critters.forEach(function(c){
@@ -1440,7 +1476,7 @@ function drawScene(ctx,g,time,calm){
     if(c.state==="exit") alpha=Math.max(0.25,1-c.stateT/0.8);
     ctx.globalAlpha=alpha;
     var sink=c.state==="splash"?c.stateT*16:0;
-    drawCritter(ctx,c,c.x,c.y+sink,1.84,time,calm);
+    drawCritter(ctx,c,c.x,c.y+sink,1.42,time,calm);
     ctx.globalAlpha=1;
   });
   /* particles */
@@ -1459,7 +1495,7 @@ function drawScene(ctx,g,time,calm){
     if(c.bubble&&g.t<c.bubbleUntil&&c.state!=="gone"){
       ctx.font="800 14px Nunito, sans-serif";
       var tw=ctx.measureText(c.bubble).width+18;
-      var bx=clamp(c.x-tw/2,6,W-tw-6), by=Math.max(8,c.y-112);
+      var bx=clamp(c.x-tw/2,6,W-tw-6), by=Math.max(8,c.y-88);
       ctx.fillStyle="rgba(255,255,255,.95)";
       roundRect(ctx,bx,by,tw,25,12); ctx.fill();
       ctx.strokeStyle="rgba(23,58,107,.2)"; ctx.lineWidth=1.4; ctx.stroke();
@@ -1679,12 +1715,14 @@ function buildSkillBar(){
   var skillCount=SKILL_ORDER.filter(function(s){return (G.lv.skills[s]||0)>0;}).length;
   $("canvasWrap").classList.toggle("many-skills",skillCount>3);
   $("canvasWrap").classList.toggle("no-skills",skillCount===0);
+  $("canvasWrap").classList.toggle("has-blocker",(G.lv.skills.blocker||0)>0);
+  $("canvasWrap").classList.toggle("only-blocker",skillCount===1&&(G.lv.skills.blocker||0)>0);
   var any=false;
   SKILL_ORDER.forEach(function(s){
     if((G.lv.skills[s]||0)<=0) return;
     any=true;
     var b=document.createElement("button");
-    b.className="skill-btn"; b.id="skill-"+s;
+    b.className="skill-btn"; b.id="skill-"+s; b.setAttribute("data-skill",s);
     b.style.setProperty("--sk",SKILLS[s].color);
     b.setAttribute("aria-label",SKILLS[s].name+", "+G.skills[s]+" left. "+SKILLS[s].blurb);
     b.innerHTML="<span class='ic'>"+SKILLS[s].icon+"</span><span class='nm'>"+SKILLS[s].name+
@@ -2048,15 +2086,15 @@ function drawGame(time){
   if(ringCritter&&!paused){ hoverCritter=ringCritter;
     ctx.strokeStyle="#ffd93d"; ctx.lineWidth=3.4/v.scale*0.9+1.6;
     ctx.setLineDash([7,6]); ctx.lineDashOffset=calmMode?0:-time*26;
-    ctx.beginPath(); ctx.arc(hoverCritter.x,hoverCritter.y-24,42,0,6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hoverCritter.x,hoverCritter.y-19,33,0,6.29); ctx.stroke();
     ctx.setLineDash([]);
     ctx.font="800 14px Nunito, sans-serif"; ctx.textAlign="center";
     var label=(selectedSkill?SKILLS[selectedSkill].icon+" ":"🐾 ")+hoverCritter.name;
     var tw=ctx.measureText(label).width+16;
     ctx.fillStyle="rgba(23,58,107,.9)";
-    roundRect(ctx,hoverCritter.x-tw/2,hoverCritter.y-104,tw,24,12); ctx.fill();
+    roundRect(ctx,hoverCritter.x-tw/2,hoverCritter.y-84,tw,24,12); ctx.fill();
     ctx.fillStyle="#fff"; ctx.textBaseline="middle";
-    ctx.fillText(label,hoverCritter.x,hoverCritter.y-91);
+    ctx.fillText(label,hoverCritter.x,hoverCritter.y-71);
   }
 }
 function onFinish(){
