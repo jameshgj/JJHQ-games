@@ -442,9 +442,8 @@
 .canvas-wrap{--rail-w:68px}
 .skill-bar{left:calc(4px + env(safe-area-inset-left,0px));right:auto;top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;
  width:var(--rail-w);display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;justify-content:flex-start;align-items:stretch;
- padding:6px 4px;border-radius:20px;background:rgba(23,58,107,.42);border:1px solid rgba(255,255,255,.30);
- box-shadow:0 8px 22px rgba(23,58,107,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
-.skill-btn{flex:0 0 auto;width:100%;max-width:none;height:64px;border-radius:16px;padding:3px 1px;border-width:2px}
+ padding:0;background:transparent;border:0;box-shadow:none}
+.skill-btn{flex:0 0 auto;width:62px;max-width:none;height:62px;border-radius:50%;padding:3px 1px;border:2px solid rgba(255,255,255,.9);background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(23,58,107,.30)}
 .skill-btn .ic{font-size:1.35rem;line-height:1.05}
 .skill-btn .nm{font-size:.68rem;line-height:1.05;white-space:nowrap}
 .skill-btn .ct{font-size:.72rem;padding:0 7px;margin-top:1px;min-width:28px}
@@ -631,7 +630,7 @@ function storeDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
 var SKILLS = {
   blocker:{icon:"🛑", name:"Blocker", color:"#ffb3a3", blurb:"Stands still and turns everyone around."},
-  digger: {icon:"⛏️", name:"Digger",  color:"#ffd9a3", blurb:"Digs straight down through dirt."},
+  digger: {icon:"⛏️", name:"Digger",  color:"#ffd9a3", blurb:"Digs straight down through sandy dirt ⛏️ (not grey steel)."},
   builder:{icon:"🧱", name:"Builder", color:"#ffc4d6", blurb:"Builds stairs up and forwards."},
   basher: {icon:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
   climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls."},
@@ -659,8 +658,8 @@ var LEVELS = [
  { name:"Dig Down", total:8, quota:6, spawnEvery:1.8, hatch:{x:90,y:125}, exit:{x:390,y:820},
    skills:{digger:6}, water:[],
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(240,360,240,48),R(0,360,240,48,STEEL),R(0,540,240,48),R(240,540,240,48,STEEL),R(240,700,240,48),R(0,700,240,48,STEEL),R(0,820,480,140)],
-   teach:{icon:"⛏️", title:"New job: Digger!", text:"Solid floors, all the way down! A Digger digs straight down through dirt. Dig through every floor to reach home at the bottom."},
-   hint:"Tap ⛏️ Digger, then tap a critter on each floor!" },
+   teach:{icon:"⛏️", title:"New job: Digger!", text:"The sandy-brown floors can be dug! A Digger digs straight down through sand. Grey steel cannot be dug. Dig through every sandy floor to reach home."},
+   hint:"⛏️ Dig the sandy floors! Tap Digger, then a critter." },
  { name:"Build Up", total:8, quota:6, spawnEvery:1.8, hatch:{x:80,y:115}, exit:{x:405,y:852},
    skills:{builder:4}, water:[],
    shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
@@ -690,7 +689,7 @@ var LEVELS = [
    skills:{blocker:2, digger:3, floater:3}, water:[{x:340,y:630,w:140,h:60}],
    shapes:[R(0,170,300,34),R(0,340,240,48),R(240,340,240,48,STEEL),R(80,500,360,34),R(40,650,300,34),R(0,760,300,34),R(0,900,480,60)],
    teach:{icon:"🛑⛏️", title:"Steel & Water", text:"Dig through the dirt half of the floor — steel will not budge! Then block them on the lower ledge before the splashy pool."},
-   hint:"Dig ⛏️ the dirt half, block 🛑 before the pool!" },
+   hint:"⛏️ Dig the sandy half — grey steel won't budge!" },
  { name:"Grand Rescue", total:12, quota:8, spawnEvery:2.0, hatch:{x:80,y:105}, exit:{x:405,y:852},
    skills:{basher:2, floater:12, builder:3, blocker:2, digger:2, climber:2},
    water:[],
@@ -1405,9 +1404,9 @@ function renderTerrain(g){
     var v=g.grid[cy*GW+cx]; if(v===EMPTY) continue;
     var x=cx*CELL, y=cy*CELL, h=hash2(cx,cy);
     if(v===DIRT){
-      ctx.fillStyle=h<0.33?"#a9743f":(h<0.66?"#9c6836":"#b57f47");
+      ctx.fillStyle=h<0.33?"#d9a960":(h<0.66?"#c9934a":"#e5bc73");
       ctx.fillRect(x,y,CELL,CELL);
-      if(h>0.72){ ctx.fillStyle="rgba(80,50,20,.5)"; ctx.fillRect(x+1.5,y+2.5,2.4,2); }
+      ctx.fillStyle="rgba(255,240,190,.75)"; circle(ctx,x+1.5+h*3,y+2+((h*7)%1)*3,0.9); if(h>0.72){ ctx.fillStyle="rgba(120,75,25,.55)"; ctx.fillRect(x+1.5,y+4,2.4,1.6); }
       var above=cy>0?g.grid[(cy-1)*GW+cx]:EMPTY;
       if(above===EMPTY){
         ctx.fillStyle=christmasMode?"#ffffff":"#58c24a"; ctx.fillRect(x,y,CELL,4.4);
@@ -1415,7 +1414,7 @@ function renderTerrain(g){
         if(h>0.86){ ctx.fillStyle=h>0.93?"#ff8fc7":"#ffd93d"; circle(ctx,x+3,y-1.6,1.9); }
       }
     } else if(v===STEEL){
-      ctx.fillStyle=h<0.5?"#8fa3b8":"#8499ae"; ctx.fillRect(x,y,CELL,CELL);
+      ctx.fillStyle=h<0.5?"#778da3":"#687f96"; ctx.fillRect(x,y,CELL,CELL); ctx.strokeStyle="rgba(40,60,80,.35)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,y+CELL); ctx.lineTo(x+CELL,y); ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.28)"; ctx.fillRect(x,y,CELL,1.4);
       if((cx+cy)%4===0){ ctx.fillStyle="#5b7186"; circle(ctx,x+3,y+3,1.3); }
     } else if(v===BRICK){
@@ -1498,6 +1497,7 @@ function drawScene(ctx,g,time,calm){
   /* terrain */
   if(g.terrainDirty) renderTerrain(g);
   ctx.drawImage(terrainCanvas,0,0);
+  if((g.skills.digger||0)>0||(g.skills.basher||0)>0){ ctx.fillStyle="rgba(255,255,220,.95)"; for(var sy=0;sy<GH;sy++)for(var sx=0;sx<GW;sx++){ if(g.grid[sy*GW+sx]!==DIRT)continue; var ab=sy>0?g.grid[(sy-1)*GW+sx]:EMPTY; if(ab!==EMPTY)continue; var hh=hash2(sx*3,sy*5); if(hh>0.82&&Math.sin(time*3+hh*20)>0.2){ var px=sx*CELL+3,py=sy*CELL+7; ctx.fillRect(px-0.7,py-3,1.4,6); ctx.fillRect(px-3,py-0.7,6,1.4);} } }
   drawExit(ctx,g,time,calm);
   drawHatch(ctx,g,time,calm);
   /* shadows + critters */
