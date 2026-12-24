@@ -38,6 +38,28 @@ h1{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,8.5vw,44px);margin:0;li
 #track.hurry{box-shadow:0 0 0 3px rgba(226,87,76,.75),0 0 18px rgba(226,87,76,.8)}
 #goBtn{display:block;width:100%;margin-top:9px;border:0;border-radius:18px;padding:14px;font-size:26px;font-weight:900;font-family:"Baloo 2";color:#4a2c00;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 6px 0 #c47f02}
 #goBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c47f02}
+/* Aim = left/right arrows; Power = up/down loading rail (James, 24 Dec 2026) */
+#controls{display:flex;gap:10px;align-items:stretch}
+#ctlMain{flex:1;min-width:0}
+#ctlLabel{font-family:"Baloo 2";font-size:21px;letter-spacing:1px}
+#trackWrap{display:flex;align-items:center;gap:6px}
+#trackWrap #track{flex:1;min-width:0}
+.aimArrow{flex:0 0 auto;width:30px;height:34px;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff;opacity:.35;border-radius:10px;background:rgba(255,255,255,.14);transition:opacity .12s,transform .12s,background .12s}
+.aimArrow.on{opacity:1;background:#2e9e5b;box-shadow:0 0 0 2px #fff,0 0 14px rgba(46,158,91,.9)}
+#arrowL.on{transform:translateX(-2px)}#arrowR.on{transform:translateX(2px)}
+#powerRail{display:none;flex:0 0 56px;flex-direction:column;align-items:center;gap:2px}
+#controls.powerMode #powerRail{display:flex}
+#controls.powerMode #trackWrap{display:none}
+.pwArrow{font-size:19px;line-height:1;color:#fff;opacity:.35;transition:opacity .12s,transform .12s}
+.pwArrow.on{opacity:1;color:#ffd93d;text-shadow:0 0 10px rgba(255,217,61,.95)}
+#pwUp.on{transform:translateY(-2px)}#pwDown.on{transform:translateY(2px)}
+#powerTrack{position:relative;flex:1;width:36px;min-height:74px;border-radius:999px;border:3px solid #fff;overflow:hidden;background:linear-gradient(0deg,#7cc7ff,#2e9e5b 62%,#ffd93d 74%,#ffd93d 86%,#e2574c)}
+#powerTrack::after{content:"";position:absolute;inset:0;background:rgba(20,5,12,.45)}
+#powerGold{position:absolute;left:0;right:0;bottom:74%;height:12%;z-index:2;background:rgba(255,217,61,.55);border-top:3px dashed #fff;border-bottom:3px dashed #fff;display:grid;place-items:center;font-size:13px;line-height:1}
+#powerFill{position:absolute;left:0;right:0;bottom:0;height:0%;z-index:1;background:linear-gradient(0deg,#7cc7ff,#2e9e5b 62%,#ffd93d 80%,#e2574c);box-shadow:0 -3px 12px rgba(255,255,255,.75)}
+#powerMarker{position:absolute;left:-2px;right:-2px;bottom:0%;height:6px;margin-bottom:-3px;z-index:3;border-radius:99px;background:#fff;border:2px solid #4a1020;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#powerRail.inGold #powerTrack{box-shadow:0 0 0 3px #ffd93d,0 0 20px rgba(255,217,61,.95)}
+#powerRail.hurry #powerTrack{box-shadow:0 0 0 3px rgba(226,87,76,.85),0 0 18px rgba(226,87,76,.85)}
 @keyframes bob{50%{transform:translateY(-6px) rotate(-1deg)}}
 .play{display:block;width:100%;border:0;border-radius:26px;padding:20px;font-size:30px;font-weight:900;font-family:"Baloo 2";color:#4a2c00;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 8px 0 #c47f02}
 .chip{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900}
@@ -100,7 +122,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-q"><div class="toprow"><h1>Elf Bowling</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div><div class="dots" id="dots"></div><div id="qBody"></div></section>
 
 <section class="screen" id="s-game"><div class="hud"><span id="frameLbl">🎳 1</span><span class="sp"></span><span id="scoreLbl">⭐ 0</span><button class="chip" id="muteBtn">🔊</button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
-<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="controls"><div id="ctlLabel">🎯</div><div id="track"><div id="sweet"></div><div id="marker"></div></div><div id="passRow"><span id="passPips">●●●</span><div id="passBar"><div id="passFill"></div></div><span id="passTxt">⏳</span></div><button id="goBtn">GO! 🎁</button></div></div>
+<div id="wrap"><canvas id="cv"></canvas><div id="santa" aria-hidden="true">🎅</div><div id="controls"><div id="ctlMain"><div id="ctlLabel">◀ 🎯 AIM ▶</div><div id="trackWrap"><span class="aimArrow" id="arrowL" aria-hidden="true">◀</span><div id="track"><div id="sweet"></div><div id="marker"></div></div><span class="aimArrow" id="arrowR" aria-hidden="true">▶</span></div><div id="passRow"><span id="passPips">●●●</span><div id="passBar"><div id="passFill"></div></div><span id="passTxt">⏳</span></div><button id="goBtn">GO! 🎯</button></div><div id="powerRail" aria-hidden="true"><span class="pwArrow" id="pwUp">▲</span><div id="powerTrack"><div id="powerFill"></div><div id="powerGold">⭐</div><div id="powerMarker"></div></div><span class="pwArrow" id="pwDown">▼</span></div></div></div>
 <div class="scorecard" id="card"></div></section>
 
 <section class="screen" id="s-over"><div class="toprow"><h1>Finished! 🎄</h1><a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
@@ -109,7 +131,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <button class="play" id="againBtn">▶ Bowl again</button><div class="chiprow"><button class="chip" id="overBoard">🏆 Board</button><button class="chip" id="overMenu">🎳 Menu</button></div></div></section>
 
 <section class="screen" id="s-board"><div class="toprow"><h1>🏆 Top bowlers</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div><div class="card"><ol id="boardList"><li>Loading…</li></ol></div><button class="play" data-back>← Back</button></section>
-<section class="screen" id="s-how"><div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div><div class="card">🎯 The slider slides left and right — tap <b>GO!</b> when it is in the <b>middle</b> to bowl straight. You get <b>three passes</b> — watch the ●●● pips! Too slow and Santa bowls a weak wobbly one for you.<br>💪 Then tap GO again in the narrow gold zone for perfect power — three passes again! A strike needs near-perfect middle <i>and</i> gold power.<br>🧝 Knock down all 10 elf pins: STRIKE! Fallen elves are cleared away, so your second throw aims only at the ones still standing.<br>🎁 After your last frame comes the <b>Bonus Round</b>: 3 throws at tiny hard targets (candy-cane gate, bell, star, present) for big points!<br>🔥 The slider gets faster every frame — and faster still when you strike!<br>🎄 The background changes every frame — workshop, village, stable, tree, fireplace!<br>🦌💨 Watch for reindeer-sneeze wind and slippery snow patches.<br>🔊 Turn silent switch off for elf squeaks & jingles.</div><button class="play" data-back>← Back</button></section>
+<section class="screen" id="s-how"><div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div><div class="card">🎯 The slider slides left and right — tap <b>GO!</b> when it is in the <b>middle</b> to bowl straight. You get <b>three passes</b> — watch the ●●● pips! Too slow and Santa bowls a weak wobbly one for you.<br>💪 Then the <b>power bar loads up and down</b> on the right — tap BOWL when the fill reaches the narrow <b>gold ⭐ zone</b> for perfect power — three passes again! A strike needs near-perfect middle <i>and</i> gold power.<br>🧝 Knock down all 10 elf pins: STRIKE! Fallen elves are cleared away, so your second throw aims only at the ones still standing.<br>🎁 After your last frame comes the <b>Bonus Round</b>: 3 throws at tiny hard targets (candy-cane gate, bell, star, present) for big points!<br>🔥 The slider gets faster every frame — and faster still when you strike!<br>🎄 The background changes every frame — workshop, village, stable, tree, fireplace!<br>🦌💨 Watch for reindeer-sneeze wind and slippery snow patches.<br>🔊 Turn silent switch off for elf squeaks & jingles.</div><button class="play" data-back>← Back</button></section>
 <section class="screen" id="s-gear"><div class="toprow"><h1>⚙️ Gear</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div><div class="card"><button class="ans" id="gearMute"></button><button class="ans" id="gearSetup">🎳 Redo setup</button><button class="ans" id="gearTest">🔊 Test sounds — elf, pins, Santa</button></div><button class="play" data-back>← Back</button></section>
 <div id="toast" hidden><span id="toastText" style="flex:1"></span><button id="toastAction" hidden></button><button id="toastX">✕</button></div>
 
@@ -256,16 +278,25 @@ let raf=null,last=0;
 function sliderSpeed(){const base=setup.speed==="wacky"?1.55:0.82;const lvl=G?G.frame+(G.wins||0)*1.5+(G.bonusPhase?0.6:0):0;return base*(1+lvl*0.11)}
 function aimToVx(a){return a*0.78} function powerToVy(p){return 0.34+p*0.34}
 window.__elfSlider={aimToVx,powerToVy,sliderSpeed,get G(){return G}};
-function syncControls(){if(!G)return;const c=$("controls");c.style.display=(G.phase==="aim"||G.phase==="power")?"block":"none";
- const left=Math.max(0,3-(G.sliderDist||0));
- $("track").className=(G.phase==="power"?"power":"")+(left<=1?" hurry":"");$("track").id="track";
- $("ctlLabel").textContent=(G.bonusPhase?"🎁 ":"")+(G.phase==="aim"?"🎯":"💪")+(!G.bonusPhase&&G.frame>0?" 🔥":"");
- $("goBtn").textContent=G.phase==="aim"?"GO! 🎯":"BOWL! 🎁";
+function syncControls(){if(!G)return;const c=$("controls");c.style.display=(G.phase==="aim"||G.phase==="power")?"flex":"none";
+ const left=Math.max(0,3-(G.sliderDist||0)),pow=G.phase==="power";
+ c.classList.toggle("powerMode",pow);
+ $("track").className=left<=1?"hurry":"";$("track").id="track";
+ $("ctlLabel").textContent=(G.bonusPhase?"🎁 ":"")+(pow?"▲ 💪 POWER ▼":"◀ 🎯 AIM ▶")+(!G.bonusPhase&&G.frame>0?" 🔥":"");
+ $("goBtn").textContent=pow?"BOWL! 🎁":"GO! 🎯";
  $("passPips").textContent="●".repeat(Math.ceil(left))+"○".repeat(3-Math.ceil(left));
  $("passFill").style.width=(left/3*100)+"%";
  $("passTxt").textContent=left>1?"⏳":left>0.3?"⚠️":"🚨";
  $("passRow").className=left<=1?"hurry":"";$("passRow").id="passRow";
- const v=G.phase==="aim"?(G.slider+1)/2:G.power;$("marker").style.left=(v*100)+"%"}
+ /* direction arrows light up the way the marker is travelling */
+ $("arrowL").classList.toggle("on",!pow&&G.sliderDir<0);
+ $("arrowR").classList.toggle("on",!pow&&G.sliderDir>0);
+ $("pwUp").classList.toggle("on",pow&&G.sliderDir>0);
+ $("pwDown").classList.toggle("on",pow&&G.sliderDir<0);
+ if(pow){const pct=Math.max(0,Math.min(1,G.power))*100;
+  $("powerFill").style.height=pct+"%";$("powerMarker").style.bottom=pct+"%";
+  const rail=$("powerRail");rail.classList.toggle("inGold",G.power>=.74&&G.power<=.86);rail.classList.toggle("hurry",left<=1)}
+ else{$("marker").style.left=((G.slider+1)/2*100)+"%"}}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)/1000||.016);last=t;if(!G)return;const b=G.ball;G.t+=dt;
  if(G.phase==="aim"||G.phase==="power"){const sp=sliderSpeed()*(G.phase==="power"?1.15:1);
   if(G.phase==="aim"){const step=G.sliderDir*sp*dt;G.slider+=step;G.sliderDist+=Math.abs(step)/2;
