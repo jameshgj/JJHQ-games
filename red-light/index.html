@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#232a6e" />
-<meta name="description" content="Move on green, freeze on red — the front camera judges. Reach the phone to win." />
+<meta name="description" content="Move on green, freeze on red — walk up and TOUCH the big button to win!" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="Red Light Green Light" />
-<meta property="og:description" content="Move on green, freeze on red — the front camera judges. Reach the phone to win." />
+<meta property="og:description" content="Move on green, freeze on red — walk up and TOUCH the big button to win!" />
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/red-light/" />
 <meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Red Light Green Light" />
-<meta name="twitter:description" content="Move on green, freeze on red — the front camera judges. Reach the phone to win." />
+<meta name="twitter:description" content="Move on green, freeze on red — walk up and TOUCH the big button to win!" />
 <meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
@@ -152,8 +152,8 @@
   body[data-setup="1"] #guideLayer { display: block; }
   body[data-setup="1"] #zoneLayer, body[data-setup="1"] #boxLayer { display: none; }
   .guide { position: absolute; top: 15%; bottom: 17%; display: none; text-align: center; }
-  body[data-setup-step="4"] .guide { display: block; }
-  body[data-setup-step="3"] .guide.alert { display: block; }
+  body[data-setup-step="6"] .guide { display: block; }
+  body[data-setup-step="5"] .guide.alert { display: block; }
   .guide svg { height: calc(100% - 34px); max-width: 92%; overflow: visible; }
   .guide .sil { fill: currentColor; fill-opacity: .10; stroke: currentColor; stroke-width: 3; stroke-dasharray: 7 6; transition: fill-opacity .25s; }
   .guide.filled .sil { fill-opacity: .55; stroke-dasharray: none; }
@@ -749,7 +749,7 @@
   }
 
   @media (max-width: 520px) {
-    #scorePill { display: none; }
+    #scorePill, #camPill { display: none !important; }
     #hud { gap: 5px; padding: 8px 10px 0; flex-wrap: wrap; }
     .pill, .hud-btn { font-size: 12px; padding: 3px 7px; min-height: 34px; letter-spacing: .05em; }
     #hearts { font-size: 15px; letter-spacing: 2px; }
@@ -759,13 +759,70 @@
     .step-dots .sdot { width: 14px; height: 14px; }
     #guideBackBtn, #guideCancelBtn, #setupCancelBtn { width: 44px; height: 44px; }
   }
+
+  /* ---------- Goal strip + touch-to-win targets + movement meters ---------- */
+  #goalStrip {
+    width: 100%; max-width: 980px; margin: 0 auto; text-align: center;
+    font-weight: 700; letter-spacing: .06em; line-height: 1.15;
+    font-size: clamp(19px, 5.2vw, 30px); color: #fff;
+    background: rgba(4,8,10,.82); border: 2px solid var(--signal); border-radius: 10px;
+    padding: 8px 12px; text-shadow: 0 2px 10px #000;
+  }
+  #goalStrip b { color: var(--signal); }
+  #touchWinRow {
+    position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 12;
+    display: flex; gap: 10px; pointer-events: none;
+  }
+  body[data-setup="1"] #touchWinRow, body[data-state="idle"] #touchWinRow,
+  body[data-state="won"] #touchWinRow, body[data-state="lost"] #touchWinRow { display: none; }
+  .touch-win-btn {
+    flex: 1; pointer-events: auto; min-height: 84px; border-radius: 14px;
+    border: 4px solid #fff; font-weight: 700; letter-spacing: .05em; line-height: 1.05;
+    font-size: clamp(22px, 6vw, 38px); color: #fff;
+    background: rgba(4,8,10,.78); box-shadow: 0 10px 34px rgba(0,0,0,.75), 0 0 26px rgba(255,255,255,.25);
+    animation: touchPulse 1.15s ease-in-out infinite alternate;
+  }
+  .touch-win-btn small { display: block; font-family: "IBM Plex Mono", monospace; font-size: clamp(11px, 2.8vw, 15px); letter-spacing: .18em; margin-top: 2px; }
+  .touch-win-btn:disabled { opacity: .45; animation: none; }
+  .touch-win-btn.done { opacity: 1; animation: none; color: #04070a !important; }
+  @keyframes touchPulse { from { transform: scale(1); } to { transform: scale(1.035); } }
+  #moveMeters { display: flex; gap: 10px; margin-top: 8px; }
+  body[data-mode="camera"] #finishRow { display: none; }
+  body[data-mode="camera"] #camSlotPlay #camBox { width: min(980px, 100%, calc((100dvh - 225px) * var(--camAspect, 1.3333))); }
+  .move-meter { flex: 1; font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 12px; letter-spacing: .14em; }
+  .move-meter .track { position: relative; height: 14px; border-radius: 4px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.55); overflow: hidden; margin-top: 3px; }
+  .move-meter .fill { height: 100%; width: 0%; background: var(--green); transition: width .08s linear; }
+  .move-meter .fill.over { background: var(--red); }
+  .move-meter .tick { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
+  .pbox .motionbar { height: 12px; bottom: -17px; }
+  /* Freeze grace countdown: you get time to stop before judging */
+  #graceWrap {
+    position: absolute; left: 50%; top: 36%; transform: translateX(-50%); z-index: 13;
+    width: min(88%, 560px); text-align: center; pointer-events: none;
+  }
+  #graceWord {
+    font-weight: 700; letter-spacing: .14em; text-indent: .14em; line-height: 1;
+    font-size: clamp(40px, 11vw, 92px); color: #fff;
+    text-shadow: 0 0 8px var(--red), 0 0 42px var(--red), 0 4px 18px #000;
+  }
+  #graceTrack { height: 16px; margin-top: 8px; border-radius: 8px; overflow: hidden; background: rgba(0,0,0,.7); border: 2px solid #fff; }
+  #graceBar { height: 100%; width: 100%; background: var(--amber); }
+  #graceWrap.on #graceBar { animation: graceDrain var(--graceMs, 1400ms) linear forwards; }
+  @keyframes graceDrain { from { width: 100%; } to { width: 0%; } }
+  /* Guide extras: sound test + sideways */
+  .guide-big-emoji { font-size: clamp(64px, 18vw, 110px); line-height: 1.1; }
+  .guide-page .cta-secondary { width: min(92vw, 460px); margin-top: 14px; }
+  #orientState { color: var(--amber); }
+  #orientState.good { color: var(--green); }
+  .phone-turn { display: inline-block; animation: phoneTurn 1.6s ease-in-out infinite alternate; }
+  @keyframes phoneTurn { from { transform: rotate(0deg); } to { transform: rotate(90deg); } }
   @media (orientation: landscape) and (max-height: 560px) {
-    #app { display: grid; grid-template-areas: "hud hud" "stage controls"; grid-template-rows: auto 1fr; grid-template-columns: 1fr 205px; }
+    #app { display: grid; grid-template-areas: "hud hud" "stage controls"; grid-template-rows: auto 1fr; grid-template-columns: 1fr 220px; }
     #hud { grid-area: hud; padding: 6px 14px 0; }
     .pill, .hud-btn { font-size: 13px; min-height: 34px; padding: 2px 10px; }
     #hearts { font-size: 17px; }
     #stage { grid-area: stage; padding: 0 8px 6px; }
-    #camSlotPlay #camBox { width: min(100%, calc((100dvh - 112px) * var(--camAspect, 1.3333))); }
+    #camSlotPlay #camBox { width: min(100%, calc((100dvh - 96px) * var(--camAspect, 1.3333))); }
     #controls { grid-area: controls; display: flex; flex-direction: column; padding: 6px 14px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))) 2px; }
     #finishRow { flex-direction: column; flex: 1; }
     #caughtRow { flex-direction: column; }
@@ -785,6 +842,16 @@
     .guide-page .seg, .guide-page .cta { margin-top: 15px; }
     .guide-page .seg button { padding: 13px 4px; font-size: 25px; }
     .guide-page .cta { padding: 13px; font-size: 21px; }
+    #goalStrip { font-size: clamp(16px, 4.6vh, 24px); padding: 6px 8px; }
+    .touch-win-btn { min-height: 68px; font-size: clamp(20px, 6vh, 32px); }
+    #graceWord { font-size: clamp(34px, 11vh, 64px); }
+    .guide-big-emoji { font-size: clamp(44px, 15vh, 76px); }
+  }
+  @media (orientation: landscape) {
+    #bigWord { font-size: clamp(44px, 13vh, 96px); }
+    #bigWord.long { font-size: clamp(28px, 8vh, 60px); }
+    body[data-mode="camera"] #camSlotPlay #camBox { width: min(100%, calc((100dvh - 70px) * var(--camAspect, 1.3333))); }
+    .guide-page h2 { max-width: 92vw; }
   }
   @media (prefers-reduced-motion: reduce) {
     body[data-state="caught"], body[data-state="paused"] #frameBorder,
@@ -897,8 +964,10 @@
   </main>
 
   <div id="controls" hidden>
+    <div id="goalStrip">🚶 Walk up and <b>TOUCH the big button</b> to win!</div>
     <div id="caughtRow" hidden></div>
     <div id="finishRow"></div>
+    <div id="moveMeters" aria-label="Movement meters"></div>
   </div>
 </div>
 
@@ -911,6 +980,8 @@
   <div id="xLayer"></div>
   <div id="caughtBanner" hidden>CAUGHT</div>
   <div id="alertBanner" hidden></div>
+  <div id="graceWrap" hidden><div id="graceWord">✋ FREEZE!</div><div id="graceTrack"><div id="graceBar"></div></div></div>
+  <div id="touchWinRow"></div>
 </div>
 
 <!-- ============ START ============ -->
@@ -923,7 +994,7 @@
     <div id="shareStatus" role="status" aria-live="polite" hidden></div>
     <div id="startRobot" aria-hidden="true"></div>
     <h1><span class="rl">RED LIGHT</span><br><span class="gl">GREEN LIGHT</span></h1>
-    <p class="tagline">MOVE ON GREEN. FREEZE ON RED.<br>REACH THE PHONE.</p>
+    <p class="tagline">🚶 WALK UP AND <b>TOUCH THE BIG BUTTON</b> TO WIN!<br>MOVE ON GREEN · FREEZE ON RED</p>
 
     <div id="inAppBanner" hidden>
       <span id="inAppText">📷 The camera usually can't run inside this app. Open the game in your browser to play.</span>
@@ -935,7 +1006,7 @@
     <div id="camError" class="err" hidden><span id="camErrorText">Camera blocked.</span><button id="refereeBtnErr">REFEREE MODE</button></div>
 
     <div class="row-btns">
-      <button class="cta cta-primary" id="cameraBtn">▶ PLAY<small>4 QUICK STEPS</small></button>
+      <button class="cta cta-primary" id="cameraBtn">▶ PLAY<small>6 QUICK STEPS</small></button>
     </div>
     <button class="text-link" id="redoSetupBtn" hidden>Redo setup</button>
 
@@ -965,11 +1036,15 @@
       </div>
       <p class="privacy">CAMERA IS CHECKED ON THIS DEVICE ONLY — VIDEO IS NEVER RECORDED OR SENT. WINNER NAMES GO TO THE FAMILY LEADERBOARD.</p>
       <details class="g3">
+        <summary>📺 TV / MIRRORING + SOUND</summary>
+        <p>Turn the phone <b>sideways</b> for a wide picture (unlock rotation first). A web page can't choose where sound comes out: AirPlay mirroring carries the phone's system audio to the TV <b>only if the phone isn't on silent</b> and media volume is up — check the TV volume too. If you hear nothing, flip the silent switch off, press volume-up, and use the sound test in setup.</p>
+      </details>
+      <details class="g3">
         <summary>THE REAL G3</summary>
         <p>Prop the phone beside the G3, both facing the players. Spin the G3 in the Aqara app to match: wall on green, stare on red. This page can't move it, and its Home Assistant signal pulses ~once a minute — too slow to judge a wobble. The phone camera judges.</p>
       </details>
     </div>
-    <p class="version-stamp">UPDATED DEC 22, 2026</p>
+    <p class="version-stamp">UPDATED DEC 24, 2026</p>
   </div>
 </div>
 
@@ -977,7 +1052,7 @@
 <div class="overlay" id="guideOverlay" hidden>
   <div id="guideTop">
     <div class="top-left"><a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a><button id="guideBackBtn" aria-label="Back">‹</button></div>
-    <div class="step-dots" id="guideDots" role="img" aria-label="Step 1 of 4"><span class="sdot on"></span><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span></div>
+    <div class="step-dots" id="guideDots" role="img" aria-label="Step 1 of 6"><span class="sdot on"></span><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span><span class="sdot"></span></div>
     <button id="guideCancelBtn" aria-label="Cancel setup">✕</button>
   </div>
   <div class="guide-page" id="guideStep1">
@@ -991,6 +1066,22 @@
     <button class="cta cta-primary" id="guideNextBtn">NEXT ›</button>
   </div>
   <div class="guide-page" id="guideStep2" hidden>
+    <div class="guide-big-emoji" aria-hidden="true">🔊</div>
+    <h2>CAN YOU<br>HEAR THIS?</h2>
+    <p class="guide-sub">Tap the button — you should hear<br>a loud BEEP, then a voice.</p>
+    <button class="cta cta-primary" id="audioTestBtn">🔊 PLAY TEST SOUND</button>
+    <p class="guide-note">Nothing? Silent switch OFF · media volume UP.<br>Mirroring to TV? Check TV volume too —<br>sound follows the phone, only if it isn't silent.</p>
+    <button class="cta cta-secondary" id="audioOkBtn">✓ I HEARD IT — NEXT ›</button>
+  </div>
+  <div class="guide-page" id="guideStep3" hidden>
+    <div class="guide-big-emoji" aria-hidden="true"><span class="phone-turn">📱</span></div>
+    <h2>TURN PHONE<br>SIDEWAYS 📱↔️</h2>
+    <p class="guide-sub">Wide picture = room for everyone.<br>Then 🚶 walk up and <b>TOUCH the big button</b> to win!</p>
+    <p class="guide-note" id="orientState">Still portrait — turn it sideways (unlock rotation first).<br>Portrait works too, just narrower. Mirroring? Rotate, then the TV follows.</p>
+    <button class="cta cta-primary" id="landscapeBtn">↔️ GO SIDEWAYS</button>
+    <button class="cta cta-secondary" id="orientNextBtn">NEXT ›</button>
+  </div>
+  <div class="guide-page" id="guideStep4" hidden>
     <h2>STAND BACK</h2>
     <div class="guide-frame" aria-hidden="true">
       <svg viewBox="0 0 200 260">
@@ -1006,7 +1097,7 @@
         </g>
       </svg>
     </div>
-    <p class="guide-sub">WHOLE BODY<br>IN FRAME</p>
+    <p class="guide-sub">WHOLE BODY IN FRAME<br>🚶 TOUCH THE BIG BUTTON TO WIN!</p>
     <p class="guide-note">Judged on this phone.<br>Nothing recorded.</p>
     <button class="cta cta-primary" id="allowCameraBtn">📷 ALLOW CAMERA</button>
     <div id="guideCamError" class="err" hidden>Camera blocked.<button id="guideRefereeBtn">REFEREE MODE</button></div>
@@ -1018,7 +1109,7 @@
   <div id="camSlotCalib"></div>
   <div id="setupTop">
     <div class="top-left"><a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a><button id="setupCamBtn" aria-label="Camera — tap to flip">● FRONT ✓</button></div>
-    <div id="setupDots" class="step-dots" role="img" aria-label="Step 3 of 4"><span class="sdot on"></span><span class="sdot on"></span><span class="sdot on"></span><span class="sdot"></span></div>
+    <div id="setupDots" class="step-dots" role="img" aria-label="Step 5 of 6"><span class="sdot on"></span><span class="sdot on"></span><span class="sdot on"></span><span class="sdot on"></span><span class="sdot on"></span><span class="sdot"></span></div>
     <button id="setupCancelBtn" aria-label="Cancel setup">✕</button>
   </div>
   <div id="setupWord" aria-live="polite">EMPTY ROOM</div>
@@ -1123,7 +1214,7 @@
     startedAt: 0, timer: null, timerFn: null, deadline: 0, remaining: 0,
     chantTimer: null, chantStep: 0, chantDelay: null, humDelay: null,
     warnTimer: null, toastTimer: null,
-    redArmedAt: 0, lastFakeout: false,
+    redArmedAt: 0, lastFakeout: false, lastBeepAt: 0, lastVoiceAt: 0, graceMs: 1400, globalChange: 0, spread: 0,
     baseline: 0, motion: 0, flicker: false, prevMeanLum: null, bgMotionSamples: [], lastSpeakCall: "",
     stream: null, facing: "user", mirrored: true,
     camKind: "unknown", camLabel: "", requestedFacing: null, constraintUsed: "",
@@ -1162,16 +1253,16 @@
   /* Sensitivity: zone motion fraction that counts as moving. Tightened so
      a clear step or arm swing on red is caught, not just a big lunge. */
   function baseThreshold() {
-    return { gentle: 0.028, normal: 0.014, strict: 0.007 }[settings.sensitivity];
+    return { gentle: 0.04, normal: 0.022, strict: 0.011 }[settings.sensitivity];
   }
   /* Per-pixel luminance change that counts as a changed pixel. */
   function pixelThreshold() {
-    return { gentle: 28, normal: 20, strict: 14 }[settings.sensitivity];
+    return { gentle: 34, normal: 26, strict: 18 }[settings.sensitivity];
   }
   /* How long motion must stay above threshold before it is a catch —
      long enough to ignore a single noisy frame, short enough to feel fair. */
   function sustainMs() {
-    return { gentle: 200, normal: 120, strict: 80 }[settings.sensitivity];
+    return { gentle: 500, normal: 350, strict: 250 }[settings.sensitivity];
   }
   function thresholdFor(mult) {
     var b = baseThreshold();
@@ -1206,12 +1297,38 @@
       if (!Ctx) return null;
       AC = new Ctx();
       master = AC.createGain();
-      master.gain.value = settings.muted ? 0 : 0.9;
-      master.connect(AC.destination);
+      master.gain.value = settings.muted ? 0 : 1.0;
+      /* Compressor lets the warning beep be genuinely LOUD without
+         clipping the little phone speaker into mush. */
+      var comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.knee.value = 18; comp.ratio.value = 8;
+      comp.attack.value = 0.003; comp.release.value = 0.18;
+      master.connect(comp); comp.connect(AC.destination);
     }
-    if (AC.state === "suspended") AC.resume();
+    if (AC.state === "suspended" || AC.state === "interrupted") {
+      try { AC.resume(); } catch (e) {}
+    }
     return AC;
   }
+  /* iOS suspends WebAudio + speech when the page loses focus / the
+     silent switch flips. Resume on EVERY gesture, and keep both alive
+     while playing so a phase call is never swallowed. A web page
+     cannot pick the output device: AirPlay mirroring carries system
+     audio only when the phone is not silent (see sound test step). */
+  function unlockAudio() {
+    audio();
+    if (window.speechSynthesis) { try { window.speechSynthesis.resume(); } catch (e) {} }
+  }
+  ["pointerdown", "touchend", "keydown"].forEach(function (type) {
+    document.addEventListener(type, unlockAudio, true);
+  });
+  setInterval(function () {
+    if (PLAYING.indexOf(S.state) < 0) return;
+    if (AC && AC.state !== "running") { try { AC.resume(); } catch (e) {} }
+    if (window.speechSynthesis && window.speechSynthesis.speaking) {
+      try { window.speechSynthesis.resume(); } catch (e) {}
+    }
+  }, 4000);
   function tone(freq, dur, opts) {
     opts = opts || {};
     if (!audio()) return;
@@ -1235,11 +1352,42 @@
       /* Cancel first so phase calls never queue up or talk over each
          other — the newest call is the only one heard. */
       window.speechSynthesis.cancel();
+      try { window.speechSynthesis.resume(); } catch (e) {}
       var u = new SpeechSynthesisUtterance(text);
-      u.rate = 1.0; u.pitch = 0.8; u.volume = 1;
+      u.rate = 0.95; u.pitch = 0.85; u.volume = 1; u.lang = "en-GB";
+      var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      for (var i = 0; i < voices.length; i++) {
+        if (/^en([-_]|$)/i.test(voices[i].lang || "")) { u.voice = voices[i]; break; }
+      }
+      S.lastVoiceAt = performance.now();
       window.speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
+  }
+  /* THE warning beep: very loud, two stacked tones so it cuts through
+     a room (and a TV mirror). Plays BEFORE the voice, every red. */
+  function sndRedBeep() {
+    S.lastBeepAt = performance.now();
+    if (settings.muted) return;
+    tone(880, 0.5, { type: "square", vol: 0.85 });
+    tone(1320, 0.5, { type: "sine", vol: 0.7 });
+    tone(880, 0.5, { type: "square", vol: 0.5, delay: 0.02 });
+  }
+  function sndGreenBeep() {
+    if (settings.muted) return;
+    tone(1175, 0.22, { type: "square", vol: 0.55 });
+    tone(1760, 0.22, { type: "sine", vol: 0.45 });
+  }
+  /* Fake-outs get a soft, different blip — never the real red beep,
+     so the loud beep always means STOP for real. */
+  function sndFakeBeep() { tone(520, 0.16, { type: "sine", vol: 0.22 }); }
+  function audioTest() {
+    /* Explicit tap: unmute for the test, unlock in this gesture, then
+       loud beep + voice exactly like a real red-light warning. */
+    if (settings.muted) { settings.muted = false; saveSettings(); paintMute(); }
+    unlockAudio(); unlockSpeech();
+    sndRedBeep();
+    setTimeout(function () { speak("Can you hear this? Red light — STOP!"); }, 560);
   }
   /* iOS Safari only unlocks speechSynthesis from a user gesture, so every
      Start / PLAY tap speaks a silent empty utterance inside the tap. The
@@ -1248,8 +1396,8 @@
   function unlockSpeech() {
     if (!voiceOn()) return;
     try {
-      var u = new SpeechSynthesisUtterance(" ");
-      u.volume = 0;
+      var u = new SpeechSynthesisUtterance("Ready");
+      u.volume = 0.01; u.rate = 2;
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
@@ -1260,8 +1408,8 @@
     S.chantTimer = setInterval(function () {
       if (S.state !== "green") return;
       var n = MELODY[S.chantStep % MELODY.length];
-      tone(n, 0.2, { type: "square", vol: 0.045 });
-      tone(n / 2, 0.24, { type: "sine", vol: 0.11 });
+      tone(n, 0.2, { type: "square", vol: 0.09 });
+      tone(n / 2, 0.24, { type: "sine", vol: 0.2 });
       if (S.chantStep % 2 === 1) tone(2093, 0.05, { type: "sine", vol: 0.02 });
       S.chantStep++;
     }, 240);
@@ -1297,7 +1445,7 @@
     o.start(t); lfo.start(t); o.stop(t + dur + 0.05); lfo.stop(t + dur + 0.05);
   }
   function sndFreeze() { tone(196, 0.18, { type: "square", vol: 0.13 }); tone(146.8, 0.42, { type: "square", vol: 0.13, delay: 0.16 }); }
-  function sndBuzzer() { for (var i = 0; i < 3; i++) tone(138, 0.24, { type: "sawtooth", vol: 0.24, delay: i * 0.28 }); }
+  function sndBuzzer() { for (var i = 0; i < 3; i++) { tone(138, 0.24, { type: "sawtooth", vol: 0.5, delay: i * 0.28 }); tone(276, 0.24, { type: "square", vol: 0.3, delay: i * 0.28 }); } }
   function sndWarn() { tone(740, 0.15, { type: "square", vol: 0.11 }); tone(554, 0.2, { type: "square", vol: 0.11, delay: 0.17 }); }
   function sndGiggle() { for (var i = 0; i < 4; i++) tone(300 + i * 90, 0.12, { type: "square", vol: 0.05, delay: i * 0.13, slideTo: 180 + i * 60 }); }
   function sndFanfare() {
@@ -1531,7 +1679,7 @@
   });
 
   /* ---------------- Player UI (zones, boxes, chips, buttons) ---------------- */
-  var zoneEls = [], boxEls = [], xEls = [], chipEls = [], guideEls = [], finishBtns = [], caughtBtns = [];
+  var zoneEls = [], boxEls = [], xEls = [], chipEls = [], guideEls = [], finishBtns = [], caughtBtns = [], touchBtns = [], meterEls = [];
   function xSvg() {
     return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
       '<line x1="6" y1="6" x2="94" y2="94" stroke="#fff" stroke-width="17" stroke-linecap="round"/>' +
@@ -1545,7 +1693,8 @@
     zl.innerHTML = ""; bl.innerHTML = ""; xl.innerHTML = "";
     $("statusChips").innerHTML = ""; $("guideLayer").innerHTML = "";
     $("finishRow").innerHTML = ""; $("caughtRow").innerHTML = "";
-    zoneEls = []; boxEls = []; xEls = []; chipEls = []; guideEls = []; finishBtns = []; caughtBtns = [];
+    $("touchWinRow").innerHTML = ""; $("moveMeters").innerHTML = "";
+    zoneEls = []; boxEls = []; xEls = []; chipEls = []; guideEls = []; finishBtns = []; caughtBtns = []; touchBtns = []; meterEls = [];
     for (i = 0; i < n; i++) {
       (function (i) {
         var P = PLAYERS[i], zw = 100 / n;
@@ -1592,9 +1741,23 @@
         d.className = "finish-btn";
         d.style.borderColor = P.color; d.style.color = P.color;
         d.style.boxShadow = "0 0 22px " + P.color + "44, inset 0 0 22px " + P.color + "22";
-        d.innerHTML = P.name + "<small>TAP = MADE IT</small>";
+        d.innerHTML = "👆 TOUCH TO WIN<small>" + P.name + "</small>";
         d.addEventListener("click", function () { tapFinish(i); });
         $("finishRow").appendChild(d); finishBtns.push(d);
+
+        /* Big target ON the camera view edge: walk up and touch it. */
+        d = document.createElement("button");
+        d.className = "touch-win-btn";
+        d.style.borderColor = P.color;
+        d.style.boxShadow = "0 10px 34px rgba(0,0,0,.75), 0 0 30px " + P.color;
+        d.innerHTML = "👆 TOUCH TO WIN<small>" + P.name + "</small>";
+        d.addEventListener("click", function () { tapFinish(i); });
+        $("touchWinRow").appendChild(d); touchBtns.push(d);
+
+        d = document.createElement("div");
+        d.className = "move-meter"; d.style.color = P.color;
+        d.innerHTML = P.name + " MOVE<div class='track'><div class='fill'></div><div class='tick'></div></div>";
+        $("moveMeters").appendChild(d); meterEls.push(d);
 
         d = document.createElement("button");
         d.className = "caught-btn"; d.style.borderColor = P.color;
@@ -1675,17 +1838,36 @@
           finishBtns[i].classList.toggle("done", done);
           finishBtns[i].innerHTML = done
             ? "✓ " + P.name + "<small>MADE IT</small>"
-            : P.name + "<small>TAP = MADE IT</small>";
+            : "👆 TOUCH TO WIN<small>" + P.name + "</small>";
           finishBtns[i].style.background = done ? P.color : "rgba(8,12,15,.92)";
         }
+      }
+      if (touchBtns[i]) {
+        var td = p.finished;
+        if (touchBtns[i].dataset.done !== String(td)) {
+          touchBtns[i].dataset.done = String(td);
+          touchBtns[i].classList.toggle("done", td);
+          touchBtns[i].innerHTML = td
+            ? "✓ MADE IT<small>" + P.name + "</small>"
+            : "👆 TOUCH TO WIN<small>" + P.name + "</small>";
+          touchBtns[i].style.background = td ? P.color : "rgba(4,8,10,.78)";
+        }
+      }
+      if (meterEls[i]) {
+        var fill = meterEls[i].querySelector(".fill");
+        fill.style.width = clamp(p.motion / (thr * 2.5) * 100, 0, 100) + "%";
+        fill.classList.toggle("over", p.motion > thr);
+        meterEls[i].querySelector(".tick").style.left = "40%"; /* thr = 40% of scale */
       }
     }
   }
   function updateButtons() {
     var i;
     for (i = 0; i < finishBtns.length; i++) {
-      finishBtns[i].disabled = S.ps[i].finished ||
+      var dis = S.ps[i].finished ||
         ["green", "spinning", "fakeout", "success", "ready", "red", "paused"].indexOf(S.state) < 0;
+      finishBtns[i].disabled = dis;
+      if (touchBtns[i]) touchBtns[i].disabled = dis;
     }
     for (i = 0; i < caughtBtns.length; i++)
       caughtBtns[i].disabled = !(S.mode === "referee" && S.state === "red");
@@ -1695,7 +1877,7 @@
   var video = $("camVideo"), overlay = $("camOverlay"), octx = overlay.getContext("2d");
   var proc = document.createElement("canvas"); proc.width = 160; proc.height = 120;
   var pctx = proc.getContext("2d", { willReadFrequently: true });
-  var prevGray = null, bgRGB = null;
+  var prevGray = null, prevRGB = null, bgRGB = null;
 
   function describeCamera(track) {
     var st = track && track.getSettings ? track.getSettings() : {};
@@ -1736,7 +1918,7 @@
           S.mirrored = facing === "user";   // selfie view: left/right matches the players
           $("camBox").classList.toggle("mirrored", S.mirrored);
           video.srcObject = stream;
-          prevGray = null;
+          prevGray = null; prevRGB = null;
           describeCamera(stream.getVideoTracks()[0]);
           return video.play().catch(function () {});
         })
@@ -1751,7 +1933,7 @@
   function stopCamera() {
     releaseWakeLock();
     if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
-    video.srcObject = null; prevGray = null;
+    video.srcObject = null; prevGray = null; prevRGB = null;
     S.bgReady = false; bgRGB = null;
     $("camBox").classList.add("cam-hidden");
     $("camPill").hidden = true; $("flipBtn").hidden = true;
@@ -1783,7 +1965,7 @@
         $("alertBanner").hidden = true;
         openSetup(true);
       } else if (!$("setupOverlay").hidden) {
-        setSetupStep(3);
+        setSetupStep(5);
       }
       updatePlayerUI(performance.now());
     }).catch(function () {
@@ -1797,6 +1979,27 @@
      adapt very slowly (lighting drift); foreground pixels never do, so a player
      can stand statue-still forever and stay "in frame". */
   var W = 160, H = 120, CELLS_X = 16, CELLS_Y = 12;
+  /* A shadow darkens every channel by a similar ratio; a person
+     usually changes colour balance too. Shadow-like changes don't
+     count as movement (unless huge). */
+  function isShadowChange(r, g, b, pr, pg, pb) {
+    if (!(r < pr && g < pg && b < pb)) return false;
+    var maxd = Math.max(pr - r, pg - g, pb - b);
+    if (maxd >= 65) return false;
+    var rr = (pr - r) / (pr + 24), rg = (pg - g) / (pg + 24), rb = (pb - b) / (pb + 24);
+    return Math.max(rr, rg, rb) - Math.min(rr, rg, rb) < 0.16;
+  }
+  /* Whole-frame change spread over most cells = lights / TV flicker /
+     auto-exposure, never a player. */
+  function isGlobalChange(motion, spread) {
+    return motion > 0.45 || (motion > 0.20 && spread > 0.62);
+  }
+  /* Movement inside/near the player's own blob counts fully;
+     movement elsewhere in the zone (TV, shadow, pet) is discounted. */
+  function effectiveMotion(inBox, zoneTotal, zonePixels, hasBox) {
+    if (!hasBox) return (zoneTotal / zonePixels) * 0.35;
+    return (inBox + 0.08 * Math.max(0, zoneTotal - inBox)) / zonePixels;
+  }
   function processFrame() {
     var now = performance.now();
     var n = settings.players;
@@ -1819,6 +2022,7 @@
           S.bgCount++;
         }
         var gray = new Float32Array(W * H);
+        var rgb = new Uint8Array(W * H * 3);
         var lumSum = 0;
         var fgCellCount = new Uint16Array(CELLS_X * CELLS_Y);
         motionCells = new Uint16Array(CELLS_X * CELLS_Y);
@@ -1828,11 +2032,16 @@
             var r = img[p], g = img[p + 1], b = img[p + 2];
             var lum = r * 0.3 + g * 0.59 + b * 0.11;
             gray[idx] = lum; lumSum += lum;
+            rgb[idx * 3] = r; rgb[idx * 3 + 1] = g; rgb[idx * 3 + 2] = b;
             var sx = S.mirrored ? (W - 1 - x) : x;               // screen coords
             var zone = Math.min(n - 1, Math.floor(sx / (W / n)));
-            if (prevGray && Math.abs(lum - prevGray[idx]) > pixThr) {
-              totalChanged++; zoneMotion[zone]++;
-              motionCells[(y / 10 | 0) * CELLS_X + (sx / 10 | 0)]++;
+            if (prevGray && prevRGB) {
+              var pr = prevRGB[idx * 3], pg = prevRGB[idx * 3 + 1], pb = prevRGB[idx * 3 + 2];
+              var maxd = Math.max(Math.abs(r - pr), Math.abs(g - pg), Math.abs(b - pb));
+              if (maxd > pixThr && !isShadowChange(r, g, b, pr, pg, pb)) {
+                totalChanged++; zoneMotion[zone]++;
+                motionCells[(y / 10 | 0) * CELLS_X + (sx / 10 | 0)]++;
+              }
             }
             if (S.bgReady && bgRGB) {
               var dr = Math.abs(r - bgRGB[idx * 3]);
@@ -1849,25 +2058,44 @@
             }
           }
         }
-        prevGray = gray;
+        prevGray = gray; prevRGB = rgb;
         frameMeanLum = lumSum / (W * H);
         S.brightness = S.brightnessOverride != null ? S.brightnessOverride : frameMeanLum;
-        /* Segment foreground cells per zone -> presence + bounding box */
+        /* Segment foreground into connected blobs; keep the biggest
+           PERSON-SIZED blob per zone. Small specks, flat shadow bands
+           and wide thin strips (TV glow, sunlight) are not people. */
         if (S.bgReady) {
-          for (var cy = 0; cy < CELLS_Y; cy++) {
-            for (var cx = 0; cx < CELLS_X; cx++) {
-              if (fgCellCount[cy * CELLS_X + cx] <= 22) continue;   // denoise: cell must be >22% foreground
-              var zz = Math.min(n - 1, Math.floor(((cx + 0.5) * 10) / (W / n)));
-              zoneCells[zz]++;
-              zoneCentroid[zz] += (cx + 0.5) / CELLS_X * 100;
-              if (!zoneBox[zz]) zoneBox[zz] = { minCx: cx, maxCx: cx, minCy: cy, maxCy: cy };
-              else {
-                var zb = zoneBox[zz];
-                if (cx < zb.minCx) zb.minCx = cx;
-                if (cx > zb.maxCx) zb.maxCx = cx;
-                if (cy < zb.minCy) zb.minCy = cy;
-                if (cy > zb.maxCy) zb.maxCy = cy;
-              }
+          var fgBool = new Uint8Array(CELLS_X * CELLS_Y);
+          for (var fc = 0; fc < CELLS_X * CELLS_Y; fc++)
+            fgBool[fc] = fgCellCount[fc] > 22 ? 1 : 0;   // cell >22% foreground
+          var seenCell = new Uint8Array(CELLS_X * CELLS_Y);
+          for (var sy = 0; sy < CELLS_Y; sy++) for (var sx2 = 0; sx2 < CELLS_X; sx2++) {
+            var start = sy * CELLS_X + sx2;
+            if (!fgBool[start] || seenCell[start]) continue;
+            var stack = [start], comp = [];
+            seenCell[start] = 1;
+            var minCx = sx2, maxCx = sx2, minCy = sy, maxCy = sy, sumCx = 0;
+            while (stack.length) {
+              var cur = stack.pop(), ccx = cur % CELLS_X, ccy = (cur / CELLS_X) | 0;
+              comp.push(cur); sumCx += ccx;
+              if (ccx < minCx) minCx = ccx; if (ccx > maxCx) maxCx = ccx;
+              if (ccy < minCy) minCy = ccy; if (ccy > maxCy) maxCy = ccy;
+              [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
+                var nx = ccx + d[0], ny = ccy + d[1];
+                if (nx < 0 || ny < 0 || nx >= CELLS_X || ny >= CELLS_Y) return;
+                var ni = ny * CELLS_X + nx;
+                if (fgBool[ni] && !seenCell[ni]) { seenCell[ni] = 1; stack.push(ni); }
+              });
+            }
+            var bw = maxCx - minCx + 1, bh = maxCy - minCy + 1;
+            var personLike = comp.length >= 3 && bh >= 2 && !(bw >= 9 && bh <= 2);
+            if (!personLike) continue;
+            var centroidCx = sumCx / comp.length;
+            var zz = Math.min(n - 1, Math.floor(((centroidCx + 0.5) * 10) / (W / n)));
+            if (comp.length > zoneCells[zz]) {
+              zoneCells[zz] = comp.length;
+              zoneCentroid[zz] = (centroidCx + 0.5) / CELLS_X * 100 * comp.length;
+              zoneBox[zz] = { minCx: minCx, maxCx: maxCx, minCy: minCy, maxCy: maxCy };
             }
           }
         }
@@ -1882,8 +2110,12 @@
        mean brightness jump (structure and player contrast survive) and
        forget half the old noise baseline. prevGray already holds the
        new frame, so the next comparison is against the new lighting. */
-    S.flicker = S.motion > 0.6 || now < S.synthFlickerUntil;
-    if (S.motion > 0.6) {
+    var changedCells = 0;
+    if (motionCells) for (i = 0; i < motionCells.length; i++) if (motionCells[i] > 18) changedCells++;
+    S.spread = changedCells / (CELLS_X * CELLS_Y);
+    S.globalChange = S.motion;
+    S.flicker = isGlobalChange(S.motion, S.spread) || now < S.synthFlickerUntil;
+    if (S.flicker && S.motion > 0.2) {
       if (S.bgReady && bgRGB && frameMeanLum != null && S.prevMeanLum != null) {
         var delta = clamp(frameMeanLum - S.prevMeanLum, -60, 60);
         if (Math.abs(delta) > 2)
@@ -1899,7 +2131,7 @@
 
     for (i = 0; i < n; i++) {
       var pl = S.ps[i];
-      pl.motion = zoneMotion[i] / zonePixels;
+      pl.motion = zoneMotion[i] / zonePixels;   // refined below once box known
       var present = false, box = null, frac = 0, nearly = false;
 
       if (i in S.synthBlob) {                       // test hook
@@ -1915,14 +2147,27 @@
           h: (zb2.maxCy - zb2.minCy + 1) / CELLS_Y * 100
         };
         /* hysteresis: harder to appear than to stay */
-        present = pl.present ? (zoneCells[i] >= 2 && frac > 0.012)
-                             : (zoneCells[i] >= 3 && frac > 0.02 && box.h > 10);
+        present = pl.present ? (zoneCells[i] >= 2 && frac > 0.01)
+                             : (zoneCells[i] >= 3 && frac > 0.015 && box.h > 12);
         if (present && zoneCells[i] > 0) {
           var centroidX = zoneCentroid[i] / zoneCells[i];
           nearly = (box.x <= 1 && centroidX < 13) ||
                    (box.x + box.w >= 99 && centroidX > 87) ||
                    box.y <= 1;
         }
+      }
+      /* Only movement in/near this player's blob counts fully. */
+      if (motionCells && present && box) {
+        var inBox = 0;
+        for (var my = 0; my < CELLS_Y; my++) for (var mx = 0; mx < CELLS_X; mx++) {
+          var cellCx = (mx + 0.5) / CELLS_X * 100, cellCy = (my + 0.5) / CELLS_Y * 100;
+          if (cellCx >= box.x - 7 && cellCx <= box.x + box.w + 7 &&
+              cellCy >= box.y - 7 && cellCy <= box.y + box.h + 7)
+            inBox += motionCells[my * CELLS_X + mx];
+        }
+        pl.motion = effectiveMotion(inBox, zoneMotion[i], zonePixels, true);
+      } else if (S.bgReady) {
+        pl.motion = effectiveMotion(0, zoneMotion[i], zonePixels, false);
       }
       if (S.synthMotion[i] && now < S.synthMotion[i].until)
         pl.motion = Math.max(pl.motion, S.synthMotion[i].frac);
@@ -2066,15 +2311,26 @@
 
   /* ---------------- Game flow ---------------- */
   function greenMs() {
-    var lo = Math.max(1800, 3000 - (S.level - 1) * 320);
-    var hi = Math.max(3200, 8000 - (S.level - 1) * 750);
-    return rand(lo, hi);
+    /* Always a fair run: 3-7s, varied. Higher levels trim the top
+       end a little but never below a 3s floor. */
+    var hi = Math.max(4500, 7000 - (S.level - 1) * 400);
+    return rand(3000, hi);
   }
   function redMs() {
-    var lo = Math.min(4000, 2000 + (S.level - 1) * 320);
-    var hi = Math.min(7000, 5000 + (S.level - 1) * 420);
+    var lo = Math.min(4000, 2600 + (S.level - 1) * 250);
+    var hi = Math.min(6500, 4800 + (S.level - 1) * 350);
     return rand(lo, hi);
   }
+  /* Freeze grace: loud beep (0.5s) -> voice -> 900ms to stop.
+     Judging only starts after all of that. No instant caught. */
+  var GRACE_MS = 1400;
+  function showGrace() {
+    var g = $("graceWrap");
+    g.style.setProperty("--graceMs", GRACE_MS + "ms");
+    g.hidden = false;
+    g.classList.remove("on"); void g.offsetWidth; g.classList.add("on");
+  }
+  function hideGrace() { var g = $("graceWrap"); g.hidden = true; g.classList.remove("on"); }
   function hideX() {
     xEls.forEach(function (el) { el.hidden = true; });
     $("caughtBanner").hidden = true;
@@ -2104,7 +2360,7 @@
     else { $("camBox").classList.add("cam-hidden"); releaseWakeLock(); }
     updateHUD();
     setState("ready"); face(false);
-    say("READY", "");
+    say("READY", "🚶 TOUCH THE BIG BUTTON TO WIN!");
     speak("Ready");
     tone(220, 0.18, { type: "square", vol: 0.06 }); tone(220, 0.18, { type: "square", vol: 0.06, delay: 0.22 });
     tone(329.6, 0.32, { type: "square", vol: 0.07, delay: 0.44 });
@@ -2115,8 +2371,10 @@
     hideX(); stopHum();
     setState("green"); face(false);
     $("robotWrap").classList.remove("half", "spinning");
-    say("GREEN LIGHT —\nGO!", "");
-    speak("Green light — GO!");
+    hideGrace();
+    say("GREEN LIGHT —\nGO!", "🚶 TOUCH THE BIG BUTTON TO WIN!");
+    sndGreenBeep();
+    setTimeout(function () { if (S.state === "green") speak("Green light — GO!"); }, 240);
     startChantAfterVoice();
     after(greenMs(), endGreen);
   }
@@ -2128,11 +2386,11 @@
   function spinToRed() {
     setState("spinning");
     say("…", "");
-    sndWhir(1.15);
+    sndWhir(0.65);
     var w = $("robotWrap");
     w.classList.remove("spinning"); void w.offsetWidth; w.classList.add("spinning");
-    setTimeout(function () { if (S.state === "spinning") face(true); }, 600);
-    after(1200, goRed);
+    setTimeout(function () { if (S.state === "spinning") face(true); }, 350);
+    after(700, goRed);
   }
   function goRed() {
     setState("red"); face(true);
@@ -2144,18 +2402,21 @@
       /* In the game a moment ago but missing now counts as leaving on red */
       p.presentAtRed = p.present || (p.seen && p.missingSince && now - p.missingSince > 400);
     });
-    say("RED LIGHT —\nSTOP!", "");
-    /* Chant stops before the call so "STOP!" is clearly heard; the
-       freeze sting only plays when there is no voice to carry it. */
+    say("RED LIGHT —\nSTOP!", "✋ FREEZE!");
     stopChant();
-    if (!voiceOn()) sndFreeze();
-    speak("Red light — STOP!");
+    /* 1) VERY LOUD BEEP  2) voice  3) 900ms grace to stop.
+       Judging (redArmedAt) starts only after the whole sequence. */
+    sndRedBeep();
+    showGrace();
+    setTimeout(function () { if (S.state === "red") speak("Red light — STOP!"); }, 560);
     startHumAfterVoice();
-    S.redArmedAt = now + 300;   // settle grace after the spin
-    after(redMs(), freezeSuccess);
+    S.graceMs = GRACE_MS;
+    S.redArmedAt = now + GRACE_MS;
+    after(GRACE_MS + redMs(), freezeSuccess);
   }
   function freezeSuccess() {
     if (S.state !== "red") return;
+    hideGrace();
     S.freezes++; S.streak++;
     S.score += 10 + S.level * 5 + Math.min(20, S.streak * 2);
     var newLevel = Math.floor(S.freezes / 4) + 1;
@@ -2176,19 +2437,20 @@
     S.lastFakeout = true;
     setState("fakeout");
     say("…?", "");
+    sndFakeBeep();
     sndWhir(0.55);
     $("robotWrap").classList.add("half");
     after(800, function () {
       $("robotWrap").classList.remove("half");
       face(false);
       setState("green");
-      say("GREEN LIGHT —\nGO!", "");
+      say("GREEN LIGHT —\nGO!", "🚶 TOUCH THE BIG BUTTON TO WIN!");
       speak("Green light — GO!");
       /* Giggle + chant wait for the call, same as a normal green. */
       if (voiceOn()) setTimeout(function () { if (S.state === "green") sndGiggle(); }, 1050);
       else sndGiggle();
       startChantAfterVoice();
-      after(rand(2200, 4200), function () { stopChant(); S.lastFakeout = false; spinToRed(); });
+      after(rand(3000, 5500), function () { stopChant(); S.lastFakeout = false; spinToRed(); });
     });
   }
 
@@ -2197,7 +2459,7 @@
     if (S.state !== "red") return;
     who = who.filter(function (i) { return !S.ps[i].finished; });
     if (!who.length) return;
-    stopChant(); stopHum(); clearPause();
+    stopChant(); stopHum(); clearPause(); hideGrace();
     S.hearts--; S.streak = 0; S.caughtWho = who.slice(); S.caughtCount++;
     setState("caught"); face(true);
     /* Pupil snaps to whoever it caught */
@@ -2299,7 +2561,7 @@
   }
   function win() {
     releaseWakeLock();
-    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX();
+    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX(); hideGrace();
     S.score += 50 + S.hearts * 20;
     setState("won"); face(true);
     say("FINISHED!", "");
@@ -2313,7 +2575,7 @@
   }
   function lose() {
     releaseWakeLock();
-    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX();
+    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX(); hideGrace();
     setState("lost"); face(true);
     say("GAME OVER", "");
     sndSad(); endStats(); updateButtons();
@@ -2324,7 +2586,7 @@
   }
   function toMenu(openSettings) {
     liftEndGuard();
-    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX();
+    stopChant(); stopHum(); clearTimeout(S.timer); S.timerFn = null; clearPause(); hideX(); hideGrace();
     cancelSnap();
     setState("idle"); face(true);
     document.body.dataset.mode = "camera";
@@ -2419,8 +2681,8 @@
   function paintSameRoom() {
     var same = sameRoomReady();
     $("cameraBtn").innerHTML = same
-      ? "▶ SAME ROOM?<small>TAP TO START</small>"
-      : "▶ PLAY<small>4 QUICK STEPS</small>";
+      ? "▶ PLAY<small>SAME ROOM — SOUND CHECK FIRST</small>"
+      : "▶ PLAY<small>6 QUICK STEPS</small>";
     $("redoSetupBtn").hidden = !same;
   }
   function restoreRoom() {
@@ -2443,7 +2705,7 @@
     $("setupOverlay").hidden = false;
     placeCam("camSlotCalib");
     paintCamPill();
-    setSetupStep(S.bgReady ? 4 : 3);
+    setSetupStep(S.bgReady ? 6 : 5);
   }
   /* Show at most one decision: "roomEmpty" (step 3, ambiguous still frame),
      "redo" (step 4, nobody seen), or none. The small start-anyway link is
@@ -2453,7 +2715,7 @@
     $("roomEmptyBtn").hidden = which !== "roomEmpty";
     $("redoRoomBtn").hidden = which !== "redo";
     $("startAnywayBigBtn").hidden = which !== "redo";
-    $("setupAnywayBtn").hidden = !(S.setupStep === 4 && which !== "redo");
+    $("setupAnywayBtn").hidden = !(S.setupStep === 6 && which !== "redo");
   }
   function closeSetup() {
     S.setupStep = 0; S.setupPhase = ""; S.stableSince = 0;
@@ -2471,17 +2733,17 @@
     S.setupPeakMotion = 0; S.lastSetupTickAt = 0;
     S.step2SawAnyone = false; S.redoOffered = false;
     document.body.dataset.setupStep = String(n);
-    document.body.dataset.state = n === 3 ? "spinning" : "green";
+    document.body.dataset.state = n === 5 ? "spinning" : "green";
     var dots = $("setupDots").querySelectorAll(".sdot");
     dots.forEach(function (d, i) { d.classList.toggle("on", i < n); });
-    $("setupDots").setAttribute("aria-label", "Step " + n + " of 4");
-    $("setupWord").textContent = n === 3 ? "EMPTY ROOM" : "STAND HERE";
+    $("setupDots").setAttribute("aria-label", "Step " + n + " of 6");
+    $("setupWord").textContent = n === 5 ? "EMPTY ROOM" : "STAND HERE";
     $("setupAnywayBtn").textContent = "start anyway";
     $("countRing").hidden = true;
     paintSetupActions(null);
     guideEls.forEach(function (g) { g.classList.remove("alert"); });
     face(true);
-    speak(n === 3 ? "Empty room." : "Stand here.");
+    speak(n === 5 ? "Empty room. Everyone out of shot." : "Stand here. Whole body in your colour.");
   }
   function setupWord(txt) {
     if ($("setupWord").textContent !== txt) $("setupWord").textContent = txt;
@@ -2521,7 +2783,7 @@
       if (S.ps[i].motion > zoneMotionMax) zoneMotionMax = S.ps[i].motion;
     }
 
-    if (S.setupStep === 3) {
+    if (S.setupStep === 5) {
       var moving = S.motion > 0.018 || zoneMotionMax > 0.03;
       var blocked = dark || person || moving;
       for (i = 0; i < settings.players; i++)
@@ -2570,7 +2832,7 @@
       return;
     }
 
-    /* Step 4 */
+    /* Step 6: stand here */
     if (person) S.step2SawAnyone = true;
     if (S.setupPhase === "counting") {
       paintSetupActions(null);
@@ -2631,7 +2893,7 @@
       tone(1047, 0.2, { vol: 0.16 });
       saveRoom();
       resetPlayers(false);
-      setSetupStep(4);
+      setSetupStep(6);
       updatePlayerUI(performance.now());
     }, 750));
   }
@@ -3091,7 +3353,7 @@
   function paintMute() {
     $("muteBtn").textContent = settings.muted ? "🔇" : "🔊";
     $("splashMuteBtn").textContent = settings.muted ? "🔇 Sound" : "🔊 Sound";
-    if (master) master.gain.value = settings.muted ? 0 : 0.9;
+    if (master) master.gain.value = settings.muted ? 0 : 1.0;
   }
   $("muteBtn").addEventListener("click", function () {
     settings.muted = !settings.muted; saveSettings(); audio(); paintMute();
@@ -3137,15 +3399,30 @@
   /* Stepped guide, steps 1-2: one thing per full page. Same-room restart
      skips the whole guide, exactly as before. */
   var guideStep = 0;
+  function paintOrient() {
+    var el = $("orientState"); if (!el) return;
+    var land = innerWidth > innerHeight;
+    el.classList.toggle("good", land);
+    el.innerHTML = land
+      ? "✓ SIDEWAYS — wide picture! Mirroring? The TV should follow."
+      : "Still portrait — turn it sideways (unlock rotation first).<br>Portrait works too, just narrower. Mirroring? Rotate, then the TV follows.";
+    var nb = $("orientNextBtn");
+    if (nb) nb.textContent = land ? "✓ SIDEWAYS — NEXT ›" : "PLAY PORTRAIT — NEXT ›";
+  }
+  window.addEventListener("resize", paintOrient);
+  window.addEventListener("orientationchange", function () { setTimeout(paintOrient, 250); });
   function paintGuide(n) {
     guideStep = n;
-    $("guideStep1").hidden = n !== 1;
-    $("guideStep2").hidden = n !== 2;
+    [1, 2, 3, 4].forEach(function (i) { $("guideStep" + i).hidden = n !== i; });
     $("guideCamError").hidden = true;
     var dots = $("guideDots").querySelectorAll(".sdot");
     dots.forEach(function (d, i) { d.classList.toggle("on", i < n); });
-    $("guideDots").setAttribute("aria-label", "Step " + n + " of 4");
-    speak(n === 1 ? "How many players?" : "Stand back. Whole body in frame.");
+    $("guideDots").setAttribute("aria-label", "Step " + n + " of 6");
+    if (n === 3) paintOrient();
+    speak(n === 1 ? "How many players?"
+        : n === 2 ? "Can you hear this? Tap play test sound."
+        : n === 3 ? "Turn the phone sideways. Then walk up and touch the big button to win."
+        : "Stand back. Whole body in frame.");
   }
   function openGuide() {
     audio(); unlockSpeech();
@@ -3160,17 +3437,34 @@
     paintSameRoom();
   }
   $("cameraBtn").addEventListener("click", function () {
-    if (sameRoomReady()) startCameraFlow(true);   /* same room: no setup */
-    else openGuide();
+    /* Sound + sideways check every session (mirror/silent switch may
+       have changed); same-room still skips the empty-room snap. */
+    openGuide();
   });
   $("redoSetupBtn").addEventListener("click", function () {
     clearRoom();
     openGuide();
   });
-  $("guideNextBtn").addEventListener("click", function () { audio(); paintGuide(2); });
+  $("guideNextBtn").addEventListener("click", function () { unlockAudio(); paintGuide(2); });
+  $("audioTestBtn").addEventListener("click", function () { audioTest(); });
+  $("audioOkBtn").addEventListener("click", function () { unlockAudio(); paintGuide(3); });
+  $("orientNextBtn").addEventListener("click", function () { unlockAudio(); paintGuide(4); });
+  $("landscapeBtn").addEventListener("click", function () {
+    unlockAudio();
+    /* Android/Chrome: fullscreen + orientation lock. iOS Safari has
+       no orientation lock for web pages — the layout simply adapts
+       when the phone is physically turned (see paintOrient). */
+    var el = document.documentElement;
+    var fs = el.requestFullscreen ? el.requestFullscreen().catch(function () {}) : Promise.resolve();
+    Promise.resolve(fs).then(function () {
+      if (screen.orientation && screen.orientation.lock)
+        return screen.orientation.lock("landscape").catch(function () {});
+    }).then(function () { setTimeout(paintOrient, 300); }).catch(function () { paintOrient(); });
+    setTimeout(paintOrient, 600);
+  });
   $("guideBackBtn").addEventListener("click", function () {
-    audio();
-    if (guideStep === 2) paintGuide(1); else closeGuide();
+    unlockAudio();
+    if (guideStep > 1) paintGuide(guideStep - 1); else closeGuide();
   });
   $("guideCancelBtn").addEventListener("click", function () { audio(); closeGuide(); });
   $("allowCameraBtn").addEventListener("click", function () {
@@ -3191,25 +3485,25 @@
   $("refereeBtnErr").addEventListener("click", startReferee);
   $("setupAnywayBtn").addEventListener("click", function () {
     audio(); unlockSpeech();
-    if (S.setupStep === 4) setupPlay();
+    if (S.setupStep === 6) setupPlay();
   });
   $("roomEmptyBtn").addEventListener("click", function () {
     /* A human looked at the preview and confirmed: nobody in shot. */
     audio(); unlockSpeech();
-    if (S.setupStep === 3 && S.setupPhase === "waiting") snapBackground();
+    if (S.setupStep === 5 && S.setupPhase === "waiting") snapBackground();
   });
   $("redoRoomBtn").addEventListener("click", function () {
     audio();
-    if (S.setupStep !== 4) return;
+    if (S.setupStep !== 6) return;
     S.bgReady = false; bgRGB = null;
     clearRoom();
     resetPlayers(false); buildPlayerUI();
-    setSetupStep(3);
+    setSetupStep(5);
     updatePlayerUI(performance.now());
   });
   $("startAnywayBigBtn").addEventListener("click", function () {
     audio(); unlockSpeech();
-    if (S.setupStep === 4) setupPlay();
+    if (S.setupStep === 6) setupPlay();
   });
   $("setupCancelBtn").addEventListener("click", function () { toMenu(false); });
   $("setupCamBtn").addEventListener("click", flipCamera);
@@ -3266,6 +3560,14 @@
         threshold: threshold(), zoneThreshold: zoneThreshold(), baseline: S.baseline,
         pixelThreshold: pixelThreshold(), sustainMs: sustainMs(), flicker: S.flicker,
         lastSpeakCall: S.lastSpeakCall,
+        graceMs: S.graceMs, redArmedInMs: Math.max(0, Math.round(S.redArmedAt - performance.now())),
+        lastBeepAgoMs: S.lastBeepAt ? Math.round(performance.now() - S.lastBeepAt) : null,
+        lastVoiceAgoMs: S.lastVoiceAt ? Math.round(performance.now() - S.lastVoiceAt) : null,
+        globalChange: S.globalChange, spread: S.spread,
+        graceVisible: !$("graceWrap").hidden,
+        goalText: $("goalStrip") ? $("goalStrip").textContent : "",
+        touchBtnText: touchBtns[0] ? touchBtns[0].textContent : "",
+        orientText: $("orientState") ? $("orientState").textContent : "",
         bgReady: S.bgReady, facing: S.facing, requestedFacing: S.requestedFacing,
         constraintUsed: S.constraintUsed, camKind: S.camKind, camLabel: S.camLabel,
         mirrored: S.mirrored, pausedFrom: S.pausedFrom, pauseReason: S.pauseReason,
@@ -3332,7 +3634,7 @@
     setBackgroundReady: function () {
       if (!bgRGB) bgRGB = new Float32Array(W * H * 3);
       S.bgReady = true;
-      if (S.setupStep) setSetupStep(4);
+      if (S.setupStep) setSetupStep(6);
     },
     setBrightness: function (v) { S.brightnessOverride = v; if (v != null) S.brightness = v; },
     clearRoom: clearRoom,
@@ -3343,6 +3645,12 @@
     injectFlicker: function (ms) { S.synthFlickerUntil = performance.now() + (ms || 700); },
     setBaseline: function (v) { S.baseline = v; },
     tapFinish: tapFinish,
+    audioTest: audioTest,
+    guideTo: function (n) { $("startOverlay").hidden = true; $("guideOverlay").hidden = false; paintGuide(n); },
+    isShadowChange: isShadowChange,
+    isGlobalChange: isGlobalChange,
+    effectiveMotion: effectiveMotion,
+    greenMsSample: function () { var a = []; for (var i = 0; i < 50; i++) a.push(greenMs()); return a; },
     setLevel: function (n) { S.level = n; updateHUD(); }
   };
 })();
