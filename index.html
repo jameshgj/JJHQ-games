@@ -2048,6 +2048,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .icon-opt .ava-letter{width:44px;height:44px;font-size:22px}
   .icon-opt.sel{border-color:#ffe066;background:rgba(255,224,102,.22);
     box-shadow:0 0 0 3px rgba(255,224,102,.35)}
+  .icon-opt.claimed{border-color:rgba(255,255,255,.14);
+    background:rgba(0,0,0,.28);cursor:not-allowed}
+  .icon-opt.claimed svg{filter:grayscale(.75);opacity:.5}
+  .icon-opt.claimed .icon-name{opacity:.65}
+  .icon-claim{display:block;max-width:100%;padding:2px 6px;border-radius:999px;
+    background:rgba(0,0,0,.42);color:#ffd9d4;font-size:9px;font-weight:900;
+    line-height:1.2;overflow-wrap:break-word}
+  .icon-claim.yours{background:rgba(46,158,91,.55);color:#eafff2}
+  .icon-opt.shake{animation:iconShake .35s}
+  @keyframes iconShake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
   .icon-opt:active{transform:scale(.96)}
   @media (max-width:380px){.icon-grid{grid-template-columns:repeat(4,1fr);gap:7px}
     .icon-opt svg,.icon-opt .ava-letter{width:38px;height:38px}}
@@ -2085,7 +2095,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="fl-overlay" id="iconPickerOverlay" role="dialog" aria-modal="true" aria-label="Choose your icon" hidden>
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="iconPickerBack" type="button">‹ Back</button><h2>🎨 Your icon</h2></div>
-    <p class="fl-muted">Your first letter is the default. Pick a character if you'd like one — everyone will see it next to your name.</p>
+    <p class="fl-muted" id="iconPickerNote">Your first letter is the default. Pick a character if you'd like one — each character can be claimed by only one player.</p>
     <div class="icon-grid" id="iconGrid"></div>
   </div>
 </div>
@@ -2947,24 +2957,24 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+"</svg>";
   }
   var CHARACTERS=[
+    {name:"HumBird",svg:charSVG('<ellipse cx="22" cy="27" rx="15" ry="13" fill="#2fbf71"/><ellipse cx="20" cy="32" rx="8" ry="6" fill="#d8fff6"/><path d="M35 24l11-2-10 6z" fill="#ffb703"/><circle cx="29" cy="22" r="3" fill="#2b2140"/><circle cx="30" cy="21" r="1.1" fill="#fff"/><path d="M14 16q6-8 13-6-4 5-9 7z" fill="#e84393"/><ellipse cx="15" cy="27" rx="7" ry="4.5" fill="#e84393" transform="rotate(-24 15 27)"/>')},
+    {name:"Brighton Seagull",svg:charSVG('<ellipse cx="23" cy="28" rx="16" ry="13" fill="#f4f7fa"/><path d="M9 24q14-10 28-2-14 3-28 2z" fill="#b9c6d4"/><circle cx="33" cy="19" r="8" fill="#fff"/><path d="M40 20l8 2-8 3z" fill="#ffb703"/><circle cx="35" cy="17" r="2" fill="#2b2140"/><path d="M26 13q7-9 15-6l3 5q-8-2-14 4z" fill="#e2574c"/><circle cx="45" cy="12" r="3.4" fill="#fff"/><path d="M25 14q9-4 17 0l-1 4q-8-3-15 0z" fill="#fff"/><rect x="38" y="30" width="8" height="10" rx="1.6" fill="#e2574c"/><path d="M40 30l-1-6M43 30V23M46 30l1-6" stroke="#ffd93d" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="36" r="3.4" fill="#ffb3d9"/>')},
+    {name:"Critter",svg:charSVG('<circle cx="13" cy="14" r="6.5" fill="#b07a45"/><circle cx="35" cy="14" r="6.5" fill="#b07a45"/><circle cx="13" cy="14" r="3" fill="#ffb3d9"/><circle cx="35" cy="14" r="3" fill="#ffb3d9"/><circle cx="24" cy="27" r="15" fill="#d9a05b"/><ellipse cx="24" cy="33" rx="8" ry="6" fill="#fff3e0"/><circle cx="18" cy="25" r="2.6" fill="#2b2140"/><circle cx="30" cy="25" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#e84393"/><rect x="21.5" y="34" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8b0"/><path d="M13 13q8-10 19-7l4 6q-10-3-18 3z" fill="#e2574c"/><circle cx="37" cy="12" r="3.6" fill="#fff"/><path d="M12 14q12-5 24 0l-1 4.4q-11-4-22 0z" fill="#fff"/>')},
+    {name:"Silly Duck",svg:charSVG('<circle cx="24" cy="26" r="16" fill="#ffd93d"/><path d="M13 16q11-11 24-4l-3 6q-9-5-18 0z" fill="#e2574c"/><circle cx="38" cy="13" r="4.4" fill="#fff"/><circle cx="18" cy="24" r="2.6" fill="#2b2140"/><circle cx="30" cy="24" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="32" rx="8" ry="4.6" fill="#ff8a3d"/><path d="M17 32h14" stroke="#d96c1e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="36" cy="31" r="3.2" fill="#ffb3d9"/>')},
+    {name:"Santa's Elf",svg:charSVG('<path d="M8 24l-6-3 7-3M40 24l6-3-7-3" fill="#ffd9b3"/><circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M11 20q3-15 17-16l8 8q-13-3-20 8z" fill="#2e9e5b"/><circle cx="37" cy="12" r="4" fill="#ffe066"/><path d="M10 21q14-6 28 0l-2 5q-12-5-24 0z" fill="#e2574c"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M19 35q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="34" r="3" fill="#ffb3a0"/><circle cx="34" cy="34" r="3" fill="#ffb3a0"/>')},
     {name:"Dewi the dragon",svg:charSVG('<path d="M12 14l-4-8 9 4M36 14l4-8-9 4" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#e2574c"/><ellipse cx="24" cy="34" rx="9" ry="7" fill="#ffb3a0"/><circle cx="18" cy="23" r="2.6" fill="#2b2140"/><circle cx="30" cy="23" r="2.6" fill="#2b2140"/><circle cx="21" cy="32" r="1.6" fill="#8a2b20"/><circle cx="27" cy="32" r="1.6" fill="#8a2b20"/><path d="M19 38q5 3 10 0" stroke="#8a2b20" stroke-width="2" fill="none" stroke-linecap="round"/>')},
-    {name:"HumBird",svg:charSVG('<ellipse cx="22" cy="27" rx="15" ry="13" fill="#1fb6a6"/><ellipse cx="20" cy="32" rx="8" ry="6" fill="#d8fff6"/><path d="M35 24l11-2-10 6z" fill="#2b2140"/><circle cx="29" cy="22" r="3" fill="#2b2140"/><circle cx="30" cy="21" r="1.1" fill="#fff"/><path d="M14 16q6-8 13-6-4 5-9 7z" fill="#e84393"/><ellipse cx="15" cy="27" rx="7" ry="4.5" fill="#128a7d" transform="rotate(-24 15 27)"/>')},
-    {name:"Brighton Seagull",svg:charSVG('<ellipse cx="23" cy="28" rx="16" ry="13" fill="#f4f7fa"/><path d="M9 24q14-10 28-2-14 3-28 2z" fill="#b9c6d4"/><circle cx="33" cy="19" r="8" fill="#fff"/><path d="M40 20l8 2-8 3z" fill="#ffb703"/><circle cx="35" cy="17" r="2" fill="#2b2140"/><circle cx="12" cy="36" r="3.4" fill="#ffb3d9"/>')},
     {name:"Quentin panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="26" r="16" fill="#fff"/><ellipse cx="17" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(-16 17 24)"/><ellipse cx="31" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(16 31 24)"/><circle cx="18" cy="23" r="1.7" fill="#fff"/><circle cx="30" cy="23" r="1.7" fill="#fff"/><ellipse cx="24" cy="31" rx="3.2" ry="2.4" fill="#2b2140"/><circle cx="13" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="35" cy="31" r="3.2" fill="#ffb3d9"/>')},
     {name:"Harvey owl",svg:charSVG('<path d="M11 15l5-7 4 6M37 15l-5-7-4 6" fill="#2e9e5b"/><ellipse cx="24" cy="27" rx="16" ry="15" fill="#37b24d"/><circle cx="17" cy="24" r="6" fill="#fff"/><circle cx="31" cy="24" r="6" fill="#fff"/><circle cx="17" cy="24" r="2.8" fill="#2b2140"/><circle cx="31" cy="24" r="2.8" fill="#2b2140"/><path d="M21 30h6l-3 5z" fill="#ffb703"/><ellipse cx="24" cy="37" rx="7" ry="4" fill="#d3f9d8"/>')},
+    {name:"Block Bash hero",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="4" fill="#e8b88a"/><path d="M10 13a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6H10z" fill="#5a3a1e"/><rect x="16" y="23" width="5" height="4" fill="#fff"/><rect x="27" y="23" width="5" height="4" fill="#fff"/><rect x="18" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="27" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="21" y="31" width="6" height="3" fill="#b5651d"/>')},
+    {name:"Pocket Pal",svg:charSVG('<ellipse cx="24" cy="26" rx="15" ry="17" fill="#ffb3d9"/><path d="M12 18q6-6 12 0t12 0" stroke="#e84393" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="27" r="2.6" fill="#2b2140"/><circle cx="30" cy="27" r="2.6" fill="#2b2140"/><path d="M20 34q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="33" r="3" fill="#ff8fab"/><circle cx="35" cy="33" r="3" fill="#ff8fab"/>')},
+    {name:"JJHQ Drive car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#f4f7fa"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#35a7e8"/><rect x="6" y="31" width="36" height="8" rx="4" fill="#e2574c"/><circle cx="14" cy="40" r="4.6" fill="#2b2140"/><circle cx="34" cy="40" r="4.6" fill="#2b2140"/><circle cx="14" cy="40" r="1.8" fill="#fff"/><circle cx="34" cy="40" r="1.8" fill="#fff"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
+    {name:"Christmas Tree",svg:charSVG('<path d="M24 4l9 13H15zM24 13l12 16H12zM24 23l14 17H10z" fill="#2e9e5b"/><rect x="21" y="40" width="6" height="6" fill="#8a5a2b"/><path d="M24 2l1.8 3.6L30 6l-3 3 .8 4.2L24 11l-3.8 2.2L21 9 18 6l4.2-.4z" fill="#ffe066"/><circle cx="19" cy="24" r="2.6" fill="#e84393"/><circle cx="29" cy="29" r="2.6" fill="#35a7e8"/><circle cx="21" cy="34" r="2.6" fill="#ffb703"/><circle cx="31" cy="37" r="2.4" fill="#e2574c"/>')},
+    {name:"Santa",svg:charSVG('<circle cx="24" cy="24" r="14" fill="#ffd9b3"/><path d="M10 20q2-14 16-15l9 9q-14-4-21 7z" fill="#e2574c"/><circle cx="36" cy="14" r="4.4" fill="#fff"/><path d="M9 21q15-6 30 0l-1 5q-14-5-28 0z" fill="#fff"/><path d="M12 30q12 16 24 0l-3 12q-9 5-18 0z" fill="#fff"/><circle cx="19" cy="27" r="2.3" fill="#2b2140"/><circle cx="29" cy="27" r="2.3" fill="#2b2140"/><circle cx="24" cy="32" r="3" fill="#ffb3a0"/>')},
+    {name:"Creeper",svg:charSVG('<rect x="9" y="8" width="30" height="32" rx="4" fill="#37b24d"/><rect x="14" y="13" width="6" height="6" fill="#2b8a3e"/><rect x="30" y="30" width="6" height="6" fill="#2b8a3e"/><rect x="15" y="19" width="6" height="7" fill="#17301f"/><rect x="27" y="19" width="6" height="7" fill="#17301f"/><path d="M21 26h6v5h4v7h-5v-4h-4v4h-5v-7h4z" fill="#17301f"/>')},
+    {name:"RAWR Burger",svg:charSVG('<path d="M8 22q16-15 32 0z" fill="#f5b942"/><circle cx="18" cy="15" r="1.6" fill="#fff3d6"/><circle cx="26" cy="12" r="1.6" fill="#fff3d6"/><circle cx="32" cy="16" r="1.6" fill="#fff3d6"/><rect x="8" y="23" width="32" height="5" rx="2.5" fill="#7ac74f"/><rect x="9" y="29" width="30" height="6" rx="3" fill="#8a5a2b"/><path d="M8 36h32q-16 8-32 0z" fill="#f5b942"/><circle cx="19" cy="26" r="1.8" fill="#2b2140"/><circle cx="29" cy="26" r="1.8" fill="#2b2140"/>')},
     {name:"Arthur tiger",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f08c00"/><circle cx="35" cy="13" r="6.5" fill="#f08c00"/><circle cx="24" cy="26" r="16" fill="#ffa94d"/><path d="M24 10v6M14 14l4 4M34 14l-4 4" stroke="#7a3b00" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="7" ry="5" fill="#fff3e0"/><path d="M21 30h6l-3 3.4z" fill="#e2574c"/>')},
     {name:"George gorilla",svg:charSVG('<circle cx="10" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="38" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="24" cy="25" r="16" fill="#7a5fd0"/><ellipse cx="24" cy="29" rx="11" ry="9" fill="#d9c8ff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><circle cx="21" cy="30" r="1.5" fill="#5f4b8b"/><circle cx="27" cy="30" r="1.5" fill="#5f4b8b"/><path d="M19 35q5 3 10 0" stroke="#5f4b8b" stroke-width="2" fill="none" stroke-linecap="round"/>')},
     {name:"Rhodri cheetah",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f5b942"/><circle cx="35" cy="13" r="6.5" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#ffd93d"/><circle cx="14" cy="20" r="1.8" fill="#8a5a2b"/><circle cx="34" cy="19" r="1.8" fill="#8a5a2b"/><circle cx="24" cy="13" r="1.8" fill="#8a5a2b"/><circle cx="12" cy="31" r="1.8" fill="#8a5a2b"/><circle cx="36" cy="32" r="1.8" fill="#8a5a2b"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="6.5" ry="4.6" fill="#fff8db"/><path d="M21 30h6l-3 3.2z" fill="#8a5a2b"/>')},
-    {name:"Silly Duck",svg:charSVG('<circle cx="24" cy="26" r="16" fill="#ffd93d"/><path d="M13 16q11-11 24-4l-3 6q-9-5-18 0z" fill="#e2574c"/><circle cx="38" cy="13" r="4.4" fill="#fff"/><circle cx="18" cy="24" r="2.6" fill="#2b2140"/><circle cx="30" cy="24" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="32" rx="8" ry="4.6" fill="#ff8a3d"/><path d="M17 32h14" stroke="#d96c1e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="36" cy="31" r="3.2" fill="#ffb3d9"/>')},
-    {name:"Critter",svg:charSVG('<circle cx="13" cy="14" r="6.5" fill="#b07a45"/><circle cx="35" cy="14" r="6.5" fill="#b07a45"/><circle cx="13" cy="14" r="3" fill="#ffb3d9"/><circle cx="35" cy="14" r="3" fill="#ffb3d9"/><circle cx="24" cy="27" r="15" fill="#d9a05b"/><ellipse cx="24" cy="33" rx="8" ry="6" fill="#fff3e0"/><circle cx="18" cy="25" r="2.6" fill="#2b2140"/><circle cx="30" cy="25" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#e84393"/><rect x="21.5" y="34" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8b0"/>')},
-    {name:"Santa's Elf",svg:charSVG('<path d="M8 24l-6-3 7-3M40 24l6-3-7-3" fill="#ffd9b3"/><circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M11 20q3-15 17-16l8 8q-13-3-20 8z" fill="#2e9e5b"/><circle cx="37" cy="12" r="4" fill="#ffe066"/><path d="M10 21q14-6 28 0l-2 5q-12-5-24 0z" fill="#e2574c"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M19 35q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="34" r="3" fill="#ffb3a0"/><circle cx="34" cy="34" r="3" fill="#ffb3a0"/>')},
-    {name:"Santa",svg:charSVG('<circle cx="24" cy="24" r="14" fill="#ffd9b3"/><path d="M10 20q2-14 16-15l9 9q-14-4-21 7z" fill="#e2574c"/><circle cx="36" cy="14" r="4.4" fill="#fff"/><path d="M9 21q15-6 30 0l-1 5q-14-5-28 0z" fill="#fff"/><path d="M12 30q12 16 24 0l-3 12q-9 5-18 0z" fill="#fff"/><circle cx="19" cy="27" r="2.3" fill="#2b2140"/><circle cx="29" cy="27" r="2.3" fill="#2b2140"/><circle cx="24" cy="32" r="3" fill="#ffb3a0"/>')},
-    {name:"Christmas Tree",svg:charSVG('<path d="M24 4l9 13H15zM24 13l12 16H12zM24 23l14 17H10z" fill="#2e9e5b"/><rect x="21" y="40" width="6" height="6" fill="#8a5a2b"/><path d="M24 2l1.8 3.6L30 6l-3 3 .8 4.2L24 11l-3.8 2.2L21 9 18 6l4.2-.4z" fill="#ffe066"/><circle cx="19" cy="24" r="2.6" fill="#e84393"/><circle cx="29" cy="29" r="2.6" fill="#35a7e8"/><circle cx="21" cy="34" r="2.6" fill="#ffb703"/><circle cx="31" cy="37" r="2.4" fill="#e2574c"/>')},
-    {name:"Creeper",svg:charSVG('<rect x="9" y="8" width="30" height="32" rx="4" fill="#37b24d"/><rect x="14" y="13" width="6" height="6" fill="#2b8a3e"/><rect x="30" y="30" width="6" height="6" fill="#2b8a3e"/><rect x="15" y="19" width="6" height="7" fill="#17301f"/><rect x="27" y="19" width="6" height="7" fill="#17301f"/><path d="M21 26h6v5h4v7h-5v-4h-4v4h-5v-7h4z" fill="#17301f"/>')},
-    {name:"Block Bash hero",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="4" fill="#e8b88a"/><path d="M10 13a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6H10z" fill="#5a3a1e"/><rect x="16" y="23" width="5" height="4" fill="#fff"/><rect x="27" y="23" width="5" height="4" fill="#fff"/><rect x="18" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="27" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="21" y="31" width="6" height="3" fill="#b5651d"/>')},
-    {name:"RAWR Burger",svg:charSVG('<path d="M8 22q16-15 32 0z" fill="#f5b942"/><circle cx="18" cy="15" r="1.6" fill="#fff3d6"/><circle cx="26" cy="12" r="1.6" fill="#fff3d6"/><circle cx="32" cy="16" r="1.6" fill="#fff3d6"/><rect x="8" y="23" width="32" height="5" rx="2.5" fill="#7ac74f"/><rect x="9" y="29" width="30" height="6" rx="3" fill="#8a5a2b"/><path d="M8 36h32q-16 8-32 0z" fill="#f5b942"/><circle cx="19" cy="26" r="1.8" fill="#2b2140"/><circle cx="29" cy="26" r="1.8" fill="#2b2140"/>')},
-    {name:"Pocket Pal",svg:charSVG('<ellipse cx="24" cy="26" rx="15" ry="17" fill="#ffb3d9"/><path d="M12 18q6-6 12 0t12 0" stroke="#e84393" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="27" r="2.6" fill="#2b2140"/><circle cx="30" cy="27" r="2.6" fill="#2b2140"/><path d="M20 34q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="33" r="3" fill="#ff8fab"/><circle cx="35" cy="33" r="3" fill="#ff8fab"/>')},
-    {name:"JJHQ Drive car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#f4f7fa"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#35a7e8"/><rect x="6" y="31" width="36" height="8" rx="4" fill="#e2574c"/><circle cx="14" cy="40" r="4.6" fill="#2b2140"/><circle cx="34" cy="40" r="4.6" fill="#2b2140"/><circle cx="14" cy="40" r="1.8" fill="#fff"/><circle cx="34" cy="40" r="1.8" fill="#fff"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
     {name:"Bao panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="25" r="15" fill="#fff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="29" rx="3" ry="2.2" fill="#2b2140"/><path d="M11 36q13 7 26 0l-2 7q-11 5-22 0z" fill="#35a7e8"/>')},
     {name:"Bolt robot",svg:charSVG('<path d="M24 6v7" stroke="#9aa7b8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3.4" fill="#ffe066"/><rect x="9" y="13" width="30" height="26" rx="7" fill="#b9c6d4"/><rect x="13" y="18" width="22" height="13" rx="5" fill="#17301f"/><circle cx="19" cy="24" r="2.8" fill="#37e08b"/><circle cx="29" cy="24" r="2.8" fill="#37e08b"/><path d="M19 35h10" stroke="#5f6b7a" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="26" r="3.4" fill="#e84393"/><circle cx="41" cy="26" r="3.4" fill="#e84393"/>')},
     {name:"Pippa compass",svg:charSVG('<circle cx="24" cy="25" r="17" fill="#f5b942"/><circle cx="24" cy="25" r="13" fill="#fff8db"/><path d="M24 14l4 11-4-3-4 3z" fill="#e2574c"/><path d="M24 36l-4-11 4 3 4-3z" fill="#35a7e8"/><circle cx="24" cy="25" r="2.6" fill="#2b2140"/><circle cx="17" cy="19" r="1.8" fill="#2b2140"/><circle cx="31" cy="19" r="1.8" fill="#2b2140"/>')},
@@ -2996,19 +3006,60 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     return null;
   }
   /* Chosen icons only: latest meta.icon row per resolved player.
-     No choice = first-letter avatar (the default). */
-  function iconMap(visits,scores){
-    var identities=resolveIdentities(visits,scores),map={},when={};
+     No choice = first-letter avatar (the default).
+     One player per character (James, 24 Dec 2026 12:44 PT): the
+     earliest current claim owns a character; everyone else sees it
+     as "Claimed by <name>" in the picker and cannot pick it, and a
+     duplicate choice falls back to the first letter everywhere.
+     Claim start = first row of the player's current run of the same
+     icon, so the 12-hourly re-ping never loses an older claim. */
+  function firstNameOf(n){return cleanName(n).split(/\s+/)[0]||"";}
+  function iconClaims(visits,scores){
+    var identities=resolveIdentities(visits,scores),byPlayer={};
     (visits||[]).concat(scores||[]).forEach(function(r){
       if(!r||!r.meta||typeof r.meta.icon!=="string")return;
       var name=resolvedInfo(r,identities).name;
       if(isAnonymousName(name))return;
-      var k=name.toLowerCase(),t=timeOf(r)||0;
-      if(when[k]!=null&&t<when[k])return;
-      when[k]=t;map[k]=characterByName(r.meta.icon);
+      var k=name.toLowerCase();
+      if(!byPlayer[k])byPlayer[k]={name:name,rows:[]};
+      byPlayer[k].name=name;
+      byPlayer[k].rows.push({icon:r.meta.icon,t:timeOf(r)||0});
     });
-    var me=ownName().toLowerCase();
-    if(me)map[me]=characterByName(lsGet("jjhq_player_icon")||"");
+    var claims={};
+    Object.keys(byPlayer).forEach(function(k){
+      var p=byPlayer[k];
+      p.rows.sort(function(a,b){return a.t-b.t;});
+      var cur=p.rows[p.rows.length-1];
+      if(!cur.icon||!characterByName(cur.icon))return;
+      var since=cur.t;
+      for(var i=p.rows.length-2;i>=0;i--){
+        if(p.rows[i].icon!==cur.icon)break;
+        since=p.rows[i].t;
+      }
+      var ex=claims[cur.icon];
+      if(!ex||since<ex.since)
+        claims[cur.icon]={key:k,name:p.name,since:since};
+    });
+    return claims;
+  }
+  function cachedIconClaims(){
+    try{return JSON.parse(lsGet("jjhq_icon_claims")||"{}")||{};}
+    catch(e){return {};}
+  }
+  function currentIconClaims(){
+    if(lastPresenceData)
+      return iconClaims(lastPresenceData.visits,lastPresenceData.scores);
+    return cachedIconClaims();
+  }
+  function iconMap(visits,scores){
+    var claims=iconClaims(visits,scores),map={};
+    Object.keys(claims).forEach(function(icon){
+      map[claims[icon].key]=characterByName(icon);});
+    try{lsSet("jjhq_icon_claims",JSON.stringify(claims));}catch(e){}
+    var me=ownName().toLowerCase(),mine=lsGet("jjhq_player_icon")||"";
+    if(me&&mine&&(!claims[mine]||claims[mine].key===me))
+      map[me]=characterByName(mine);
+    else if(me&&mine)map[me]=null; /* claimed by someone earlier */
     return map;
   }
   function avatarHTML(name,map){
@@ -3037,10 +3088,21 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function refreshOwnAvatar(){
     var ava=document.getElementById("nameAva");
     if(!ava)return;
-    var ch=characterByName(lsGet("jjhq_player_icon")||"");
+    var mine=lsGet("jjhq_player_icon")||"",me=ownName().toLowerCase();
+    var claim=mine?currentIconClaims()[mine]:null;
+    var ch=(mine&&(!claim||claim.key===me))?characterByName(mine):null;
     ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
   }
   function chooseIcon(charName){
+    if(charName){
+      var claim=currentIconClaims()[charName];
+      if(claim&&claim.key!==ownName().toLowerCase()){
+        var note=document.getElementById("iconPickerNote");
+        if(note)note.textContent="🔒 "+charName+" is claimed by "+
+          firstNameOf(claim.name)+" — pick another character!";
+        return false;
+      }
+    }
     lsSet("jjhq_player_icon",charName||"");
     pingIconChoice();
     refreshOwnAvatar();
@@ -3054,24 +3116,49 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       renderPlayerProfile(profileEntry,lastPresenceData.visits,
         profileFullScores||lastPresenceData.scores,profilePlaying,false);
     }
+    return true;
   }
-  function openIconPicker(){
+  function renderIconGrid(){
     var grid=document.getElementById("iconGrid");
-    var ov=document.getElementById("iconPickerOverlay");
-    if(!grid||!ov)return;
+    if(!grid)return;
     var current=lsGet("jjhq_player_icon")||"";
+    var me=ownName().toLowerCase(),claims=currentIconClaims();
     var h='<button class="icon-opt'+(current?"":" sel")+'" type="button" data-icon="">'+
-      avatarHTML(ownName()||"?",null)+"<span>First letter</span></button>";
+      avatarHTML(ownName()||"?",null)+
+      '<span class="icon-name">First letter</span></button>';
     CHARACTERS.forEach(function(c){
-      h+='<button class="icon-opt'+(current===c.name?" sel":"")+
-        '" type="button" data-icon="'+esc(c.name)+'">'+c.svg+
-        "<span>"+esc(c.name)+"</span></button>";
+      var claim=claims[c.name];
+      var claimedByOther=!!(claim&&claim.key!==me);
+      var mine=!!(claim&&claim.key===me)||
+        (current===c.name&&!claimedByOther);
+      h+='<button class="icon-opt'+(current===c.name&&!claimedByOther?" sel":"")+
+        (claimedByOther?" claimed":"")+'" type="button" data-icon="'+
+        esc(c.name)+'"'+(claimedByOther?' aria-disabled="true" title="Claimed by '+
+        esc(firstNameOf(claim.name))+'"':"")+">"+c.svg+
+        '<span class="icon-name">'+esc(c.name)+"</span>"+
+        (claimedByOther?'<span class="icon-claim">🔒 Claimed by '+
+          esc(firstNameOf(claim.name))+"</span>"
+          :mine?'<span class="icon-claim yours">✓ Yours</span>':"")+
+        "</button>";
     });
     grid.innerHTML=h;
     Array.prototype.forEach.call(grid.querySelectorAll(".icon-opt"),
       function(btn){btn.addEventListener("click",function(){
-        chooseIcon(btn.getAttribute("data-icon")||"");});});
+        if(!chooseIcon(btn.getAttribute("data-icon")||"")){
+          btn.classList.remove("shake");void btn.offsetWidth;
+          btn.classList.add("shake");
+        }});});
+  }
+  function openIconPicker(){
+    var ov=document.getElementById("iconPickerOverlay");
+    if(!ov)return;
+    var note=document.getElementById("iconPickerNote");
+    if(note)note.textContent="Your first letter is the default. "+
+      "Pick a character if you'd like one — each character can be "+
+      "claimed by only one player.";
+    renderIconGrid();
     ov.hidden=false;ov.classList.add("open");
+    loadPresence(); /* fresh claims; grid re-renders when they land */
   }
   var profileEntry=null,profilePlaying=false;
   var GAME_STYLE={
@@ -3224,6 +3311,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function renderPresence(visits,scores){
     if(!presenceEl)return;
     var pres=presenceFrom(visits,scores,Date.now());
+    var icons=iconMap(visits,scores);
+    lastPresenceData={visits:visits,scores:scores};
+    var pickerOv=document.getElementById("iconPickerOverlay");
+    if(pickerOv&&!pickerOv.hidden)renderIconGrid();
     if(!pres.playingNowEntries.length&&!pres.recentEntries.length){
       presenceEl.hidden=true;return;}
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
@@ -3237,8 +3328,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         pres.playingNowEntries.unshift(e);return false;}return true;});
     pres.playingNowEntries.forEach(function(e){
       if(isSelf(e))e.game="home page";});
-    var icons=iconMap(visits,scores);
-    lastPresenceData={visits:visits,scores:scores};
     var myAva=document.getElementById("nameAva");
     if(myAva&&me)myAva.innerHTML=avatarHTML(ownName(),icons);
     presenceEl.textContent="";
