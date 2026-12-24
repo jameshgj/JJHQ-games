@@ -2565,5 +2565,54 @@ window.TalkDraw={interpret:interpret,addThing:addThing,render:render,
       return reg.update();
     }).catch(function(){});
 })();
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat: while this page is open and visible, ping
+   every 4 minutes so "Playing now" stays true during a long game
+   (the once-a-day visit ping alone expired after 15 minutes).
+   Name + random device number only; kind:"presence" so the Family
+   log never counts these as visits. Score = seconds since UTC
+   midnight so the endpoint's score-sorted, 100-row-capped board
+   read returns today's latest heartbeats first. */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+    var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
+    var page=parts.length?parts[parts.length-1]:"splash";
+    if(PAGES.indexOf(page)<0)page="splash";
+    var ls=window.localStorage,last=0;
+    function deviceId(){
+      var id=ls.getItem("jjhq_device_id");
+      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+        ls.setItem("jjhq_device_id",id);}
+      return id;
+    }
+    function send(){
+      if(document.hidden)return;
+      var now=Date.now();last=now;
+      var id=deviceId();
+      var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+      var ua=navigator.userAgent||"";
+      var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+        /Android/.test(ua)?"Android":"desktop";
+      var browser=/Firefox\//.test(ua)?"Firefox":
+        /Edg\/|Chrome\//.test(ua)?"Chrome":
+        /Safari\//.test(ua)?"Safari":"other";
+      var d=new Date(now);
+      var secs=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
+      fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,body:JSON.stringify({game:"progressive-drawing-game",
+        board:"visit-"+page,name:name,score:secs,
+        run_id:("pres-"+id+"-"+now.toString(36)).slice(0,64),
+        played_at:d.toISOString(),
+        meta:{device_id:id,page:page,ua_coarse:device+" "+browser,
+          kind:"presence"}})}).catch(function(){});
+    }
+    send();
+    setInterval(send,4*60*1000);
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden&&Date.now()-last>60*1000)send();});
+  }catch(e){}
+})();
 </script></body>
 </html>

@@ -1910,6 +1910,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function isNameSet(r){return !!(r&&r.meta&&
     (r.meta.kind==="name-set"||r.meta.event==="name-set"));}
   function isWave(r){return !!(r&&r.meta&&r.meta.kind==="wave");}
+  function isPresence(r){return !!(r&&r.meta&&r.meta.kind==="presence");}
   function pageOf(v){return (v.meta&&v.meta.page)||
     String(v.board||"").replace(/^visit-/,"");}
   function earlierISO(a,b){if(!a)return b;if(!b)return a;
@@ -1923,7 +1924,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     visits=visits||[];scores=scores||[];
     var byDevice={},entries=[];
     visits.forEach(function(r,i){
-      entries.push({row:r,kind:isNameSet(r)?"name-set":"visit",order:i});});
+      entries.push({row:r,kind:isNameSet(r)?"name-set":
+        (isPresence(r)?"presence":"visit"),order:i});});
     scores.forEach(function(r,i){
       entries.push({row:r,kind:"score",order:visits.length+i});});
     entries.sort(function(a,b){
@@ -2045,7 +2047,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     });
     var untagged={};
     (visits||[]).forEach(function(v){
-      if(deviceIdOf(v)||isNameSet(v))return;
+      if(deviceIdOf(v)||isNameSet(v)||isPresence(v))return;
       var name=displayOriginal(v.name),k=name.toLowerCase(),u=untagged[k];
       if(!u)u=untagged[k]={device_id:"",short_id:"",tag:"no device tag",
         name:name,anonymous:isAnonymousName(v.name),previousNames:[],
@@ -2136,8 +2138,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(isAnonymousName(info.name)||
           info.name.toLowerCase()==="muse test")return;
       var p=player(info.name);
-      /* Name-set pings establish identity only — never activity time. */
-      if(isNameSet(v)){note(p,v,null,true);return;}
+      /* Name-set + presence pings establish identity only. */
+      if(isNameSet(v)||isPresence(v)){note(p,v,null,true);return;}
       p.visitCount++;
       var pg=pageOf(v);
       note(p,v,pg==="splash"?null:(PAGE_LABEL[pg]||pg||null));
@@ -2222,7 +2224,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     visits=visits||[];scores=scores||[];
     now=now||Date.now(); var flags=[];
     var identities=resolveIdentities(visits,scores);
-    var realVisits=visits.filter(function(v){return !isNameSet(v);});
+    var realVisits=visits.filter(function(v){return !isNameSet(v)&&!isPresence(v);});
     scores.forEach(function(s){var cap=CAPS[s.game];
       if(cap&&s.score>cap)flags.push("Huge score: "+
         resolvedLabel(s,identities)+" scored "+s.score+" on "+
@@ -2288,7 +2290,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     visits=visits||[];scores=scores||[];
     now=now||Date.now();
     var identities=resolveIdentities(visits,scores);
-    var realVisits=visits.filter(function(v){return !isNameSet(v);});
+    var realVisits=visits.filter(function(v){return !isNameSet(v)&&!isPresence(v);});
     var devices={},today={},week={},perPage={},names={},mix={},
         firstDevice={},firstName={};
     var todayStr=dayOf(new Date(now).toISOString());
@@ -2344,8 +2346,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(!r.ok)throw new Error(r.status); return r.json();});}
   /* Generous limit so presence/unique players don't lose recent rows
      as boards grow past 100 (visits come back oldest-first). */
-  function boardURL(game,board){return EP+"?game="+encodeURIComponent(game)+
-    "&board="+encodeURIComponent(board)+"&limit=500";}
+  function boardURL(game,board,extra){return EP+"?game="+encodeURIComponent(game)+
+    "&board="+encodeURIComponent(board)+"&limit=500"+(extra||"");}
 
   function render(visits,scores,commits,staleNote){
     var now=Date.now(), s=summarize(visits,now,scores),
@@ -2450,7 +2452,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         '</span><span class="r">'+s.mix[m]+"</span></div>";});}
 
     h+="<h3>🕒 Recent activity</h3>";
-    var activity=visits.map(function(v){return {t:v.played_at,
+    var activity=visits.filter(function(v){return !isPresence(v);})
+      .map(function(v){return {t:v.played_at,
         text:isNameSet(v)
           ?"✏️ "+resolvedLabel(v,identities)+" set their name"
           :"👀 "+resolvedLabel(v,identities)+" visited "+
@@ -2593,38 +2596,58 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     row("👋 Recently played ",pres.recentEntries,false);
     presenceEl.hidden=false;
   }
+  /* Presence refreshes every 30 s while the splash is visible (and
+     on return to the tab) — the old 5-minute cache block + load-once
+     meant someone starting a game never appeared. Visit/heartbeat
+     boards are fetched with since=yesterday so the endpoint's
+     100-row cap can't hide today's rows behind old ones, plus a
+     cache-buster. Score boards (identity/recent help only, since
+     heartbeats carry name+game) refresh at most every 5 minutes. */
+  var presenceLoading=false,presenceScoresAt=0;
   function loadPresence(){
-    if(!presenceEl)return;
+    if(!presenceEl||presenceLoading)return;
     var cached=null;
     try{cached=JSON.parse(localStorage.getItem(
-      "jjhq_presence_cache_v2")||"null");}catch(e){}
+      "jjhq_presence_cache_v3")||"null");}catch(e){}
     if(cached&&cached.visits&&cached.scores)
       renderPresence(cached.visits,cached.scores);
-    if(cached&&Date.now()-(cached.at||0)<5*60*1000)return;
+    presenceLoading=true;
+    var since=new Date(Date.now()-36*3600*1000).toISOString().slice(0,10);
+    var bust="&since="+since+"&t="+Date.now();
     var visitsP=Promise.all(PAGES.map(function(pg){
-      return getJSON(boardURL("progressive-drawing-game","visit-"+pg))
+      return getJSON(boardURL("progressive-drawing-game","visit-"+pg,bust))
         .then(function(d){return d.scores||[];})
         .catch(function(){return null;});}));
-    var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
-      return getJSON(boardURL(b.game,b.board)).then(function(d){
+    var needScores=!cached||!cached.scores||
+      Date.now()-Math.max(cached.at||0,presenceScoresAt)>=5*60*1000;
+    var scoresP=needScores?Promise.all(SCORE_BOARDS.map(function(b){
+      return getJSON(boardURL(b.game,b.board,bust)).then(function(d){
         return (d.scores||[]).map(function(sc){
           sc.label=b.label;return sc;});
-      }).catch(function(){return null;});}));
+      }).catch(function(){return null;});}))
+      :Promise.resolve(null);
     Promise.all([visitsP,scoresP]).then(function(res){
-      var anyOk=res[0].concat(res[1]).some(function(c){
-        return c!==null;});
+      presenceLoading=false;
+      var anyOk=res[0].some(function(c){return c!==null;});
       if(!anyOk)return; /* keep cached strip, or stay hidden offline */
       var visits=[].concat.apply([],res[0].map(function(c){
         return c||[];})).filter(function(v){return !isTest(v);});
-      var scores=[].concat.apply([],res[1].map(function(c){
-        return c||[];})).filter(function(sc){return !isTest(sc);});
-      try{localStorage.setItem("jjhq_presence_cache_v2",
+      var scores;
+      if(res[1]&&res[1].some(function(c){return c!==null;})){
+        scores=[].concat.apply([],res[1].map(function(c){
+          return c||[];})).filter(function(sc){return !isTest(sc);});
+        presenceScoresAt=Date.now();
+      }else scores=(cached&&cached.scores)||[];
+      try{localStorage.setItem("jjhq_presence_cache_v3",
         JSON.stringify({at:Date.now(),visits:visits,scores:scores}));}
       catch(e){}
       renderPresence(visits,scores);
-    }).catch(function(){});
+    }).catch(function(){presenceLoading=false;});
   }
   loadPresence();
+  setInterval(function(){if(!document.hidden)loadPresence();},30*1000);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)loadPresence();});
 
   /* Receiving waves: poll the wave board while the splash is open.
      First poll seeds the seen set silently; after that, a fresh
@@ -2827,6 +2850,55 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(reg.waiting)try{reg.waiting.postMessage({type:"SKIP_WAITING"})}catch(e){}
       return reg.update();
     }).catch(function(){});
+})();
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat: while this page is open and visible, ping
+   every 4 minutes so "Playing now" stays true during a long game
+   (the once-a-day visit ping alone expired after 15 minutes).
+   Name + random device number only; kind:"presence" so the Family
+   log never counts these as visits. Score = seconds since UTC
+   midnight so the endpoint's score-sorted, 100-row-capped board
+   read returns today's latest heartbeats first. */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+    var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
+    var page=parts.length?parts[parts.length-1]:"splash";
+    if(PAGES.indexOf(page)<0)page="splash";
+    var ls=window.localStorage,last=0;
+    function deviceId(){
+      var id=ls.getItem("jjhq_device_id");
+      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+        ls.setItem("jjhq_device_id",id);}
+      return id;
+    }
+    function send(){
+      if(document.hidden)return;
+      var now=Date.now();last=now;
+      var id=deviceId();
+      var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
+      var ua=navigator.userAgent||"";
+      var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+        /Android/.test(ua)?"Android":"desktop";
+      var browser=/Firefox\//.test(ua)?"Firefox":
+        /Edg\/|Chrome\//.test(ua)?"Chrome":
+        /Safari\//.test(ua)?"Safari":"other";
+      var d=new Date(now);
+      var secs=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
+      fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,body:JSON.stringify({game:"progressive-drawing-game",
+        board:"visit-"+page,name:name,score:secs,
+        run_id:("pres-"+id+"-"+now.toString(36)).slice(0,64),
+        played_at:d.toISOString(),
+        meta:{device_id:id,page:page,ua_coarse:device+" "+browser,
+          kind:"presence"}})}).catch(function(){});
+    }
+    send();
+    setInterval(send,4*60*1000);
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden&&Date.now()-last>60*1000)send();});
+  }catch(e){}
 })();
 </script></body>
 </html>
