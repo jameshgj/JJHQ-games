@@ -488,6 +488,32 @@
  .hint{top:auto;bottom:calc(6px + var(--frame-bottom-pad))}
 }
 </style>
+<style id="critter-player-hud">
+/* Player-perspective HUD (James Dec 24 12:10, Android screenshot): NO
+   control may sit on top of the playfield. The world is fitted into the
+   clear area between reserved zones — top HUD band, left skill rail,
+   bottom hint band — so icons never cover ledges, critters or HOME,
+   and nothing touches a screen edge. viewLayout() mirrors these zones. */
+.hud{box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top,0px)) calc(8px + env(safe-area-inset-right,0px)) 6px calc(8px + env(safe-area-inset-left,0px))}
+.skill-bar{left:calc(6px + env(safe-area-inset-left,0px));top:calc(62px + env(safe-area-inset-top,0px));width:64px;padding:4px;align-items:center;border-radius:24px;background:rgba(23,58,107,.30);border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 22px rgba(23,58,107,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.skill-btn{width:56px;height:56px}
+.skill-btn.sel{transform:none}
+.hint{left:calc(78px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + var(--frame-bottom-pad));min-height:52px}
+.canvas-wrap.quota-met .hint{right:calc(122px + env(safe-area-inset-right,0px))}
+.done-btn{left:auto;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(8px + var(--frame-bottom-pad));top:auto;transform:none;min-height:52px;padding:10px 16px}
+.fs-hint{left:calc(78px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:auto;bottom:calc(8px + var(--frame-bottom-pad));max-width:none;min-height:52px}
+.canvas-wrap.fs-hint-on .hint{display:none}
+#toast{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-width:calc(100vw - 24px)}
+@media (orientation:landscape) and (max-height:560px){
+ .skill-bar{left:50%;right:auto;top:auto;bottom:calc(6px + var(--frame-bottom-pad));transform:translateX(-50%);width:auto;flex-direction:row;padding:4px 6px}
+ .skill-btn{width:52px;height:48px;border-radius:16px}
+ .skill-empty{width:auto;min-height:48px;border-radius:16px;padding:4px 14px}
+ .hint{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;min-height:40px}
+ .canvas-wrap.quota-met .hint{right:calc(8px + env(safe-area-inset-right,0px))}
+ .done-btn{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(64px + var(--frame-bottom-pad))}
+ .fs-hint{left:calc(8px + env(safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px));top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;min-height:40px}
+}
+</style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
 #jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
@@ -527,7 +553,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="card">
       <h2>How to play</h2>
       <div class="how-step"><span class="n">1</span><span>The critters march all by themselves — and they never stop to think! 🙈</span></div>
-      <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b> along the bottom, then tap a <b>critter</b>.</span></div>
+      <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b>, then tap a <b>critter</b>.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
       <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, gingerbread home 🏠 at the bottom. Jobs stack down the left — tap a job, then tap a critter. Tap a critter with no job picked to say hello — or tap a Blocker (✕ above its head) to let it march home. When everyone else is home, Blockers set off home by themselves!</p>
@@ -2233,6 +2259,7 @@ function updateHud(){
   $("hudTime").style.color=(G.lv.timeLimit&&remain<30)?"#ff5a4e":"";
   $("doneBtn").disabled=!(G.saved>=G.lv.quota&&!G.finished);
   $("doneBtn").style.display=(G.saved>=G.lv.quota&&!G.finished)?"":"none";
+  $("canvasWrap").classList.toggle("quota-met",G.saved>=G.lv.quota&&!G.finished);
   if(G.saved>=G.lv.quota&&!G.finished&&!updateHud._doneHinted){
     updateHud._doneHinted=true;
     setHint("🏠 Quota met! Tap 🏁 Done, or keep rescuing for more stars ⭐");
@@ -2255,22 +2282,26 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  /* James Dec 24 09:55: HUD buttons covered the hatch/critters/garland.
-     Reserve a clear band under the compact HUD; the world fits below it. */
-  return { top:54, bottom:0 };
+  /* Player-perspective zones (James Dec 24 12:10 Android screenshot):
+     skill icons + hint banner were sitting ON the playfield, covering
+     ledges/critters/HOME. Reserve clear bands and fit the world between
+     them — portrait: HUD top, skill rail left, hint bottom. Short
+     landscape: HUD+hint top, skill dock bottom. Mirrors the
+     critter-player-hud CSS. */
+  if(r.height>=r.width) return { top:58, bottom:68, left:76, right:6 };
+  return { top:104, bottom:66, left:6, right:6 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
-  var rail=0; /* James Dec 24 09:51: no reserved left strip — world is
-     full width, floating skill icons overlay it */
   var ins=hudInsets(r);
+  var availW=Math.max(160,r.width-ins.left-ins.right);
   var availH=Math.max(200,r.height-ins.top-ins.bottom);
-  var fit=Math.min(r.width/W,availH/H);
+  var fit=Math.min(availW/W,availH/H);
   var scale=fit*view.zoom;
   var worldW=W*scale, worldH=H*scale;
-  var baseOy=ins.top+(availH-worldH)/2; /* world starts below the HUD */
-  return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:rail,
-          baseOx:rail+(r.width-rail-worldW)/2,baseOy:baseOy};
+  var baseOy=ins.top+(availH-worldH)/2;
+  return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:ins.left,
+          baseOx:ins.left+(availW-worldW)/2,baseOy:baseOy};
 }
 function viewTransform(){
   var L=viewLayout();
@@ -2278,10 +2309,10 @@ function viewTransform(){
 }
 function clampPan(){
   var L=viewLayout();
-  var maxX=Math.max(0,(L.worldW-L.r.width)/2);
+  var maxX=Math.max(0,(L.worldW-(L.r.width-L.ins.left-L.ins.right))/2);
   view.panX=clamp(view.panX,-maxX,maxX);
-  var oyMin=Math.min(L.baseOy,L.r.height-L.worldH);
-  var oyMax=Math.max(L.baseOy,0);
+  var oyMin=Math.min(L.baseOy,L.r.height-L.ins.bottom-L.worldH);
+  var oyMax=Math.max(L.baseOy,L.ins.top);
   view.panY=clamp(L.baseOy+view.panY,oyMin,oyMax)-L.baseOy;
 }
 function screenToWorld(px,py){
@@ -2618,6 +2649,7 @@ function updateExpandUI(){
     b.setAttribute("aria-label",on?"Exit fullscreen":"Expand to fullscreen");
   });
   $("fsHint").classList.toggle("on",pseudoFs&&isIPhone()&&!fsHintDismissed);
+  $("canvasWrap").classList.toggle("fs-hint-on",pseudoFs&&isIPhone()&&!fsHintDismissed);
 }
 function setPseudoFs(on){
   pseudoFs=on;
