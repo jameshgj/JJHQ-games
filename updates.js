@@ -1,75 +1,100 @@
 /* JJHQ Games — "What's new" promotional tags (James, 24 Dec 2026).
-   Like the ✨ NEW! tile tags, recently updated games get a 🔄 UPDATED!
-   tag on their splash tile. When the game is opened/reloaded, a little
-   promotional card at the top quickly explains what changed. It shows
-   once per update per device: dismissing it (or letting it time out)
-   remembers the update id, and the splash UPDATED tag then hides on
-   that device too. A new update = bump the id + text here and put the
-   .badge-updated badge on the tile (replacing its flavour badge).
-   Tile order + expiry (James, 24 Dec 2026): ✨ NEW tiles first, then
-   🔄 UPDATED released games, then the rest (updated coming-soon tiles
-   lead only the coming-soon block, never jump released games). Every
-   entry carries `until` (a couple of days after release/update):
-   after that date the NEW/UPDATED badge and promo card stop showing
-   and the tile drops back to its normal place — no manual cleanup. */
+   Tags persist per device until that person actually plays the game —
+   no date expiry. Tag wording follows their own history:
+   played/clicked before this update -> 🔄 UPDATED!; never played
+   (new to them) -> ✨ NEW!; brand-new/unreleased (kind:"new") ->
+   ✨ NEW! for everyone. Opening the game claims the update: promo
+   card explains it once on that visit, tag then leaves their splash
+   and tile order normalises. Viewing the splash or dismissing the
+   card never claims it. Play history is kept on-device
+   (jjhq_played_<slug>/jjhq_clicked_<slug> + legacy visit pings) so
+   future updates know returning players. Tile order: NEW, then
+   UPDATED released, then rest; unclaimed coming-soon lead only the
+   coming-soon block. New update = bump id+text here + badge with
+   data-update="<slug>" on the tile. */
 (function(){
 "use strict";
 var UPDATES={
-  "brighton-seagull":{id:"2026-12-24-new",kind:"new",until:"2026-12-27",
+  "brighton-seagull":{id:"2026-12-24-new",kind:"new",
     title:"✨ New game — Brighton Seagull!",
     text:"Drag to fly, tap SPLAT on the tourists, and swoop to steal chips and ice creams!"},
-  "critter-rescue":{id:"2026-12-24-30-levels",kind:"new",until:"2026-12-27",
+  "critter-rescue":{id:"2026-12-24-30-levels",kind:"new",
     title:"✨ New game — Critter Rescue, now 30 levels!",
     text:"Levels 11–20 rebuilt much harder, plus 10 new ones. Scarce jobs, tight quotas, clocks ticking — good luck!"},
-  "christmas":{id:"2026-12-24-6-levels",kind:"updated",until:"2026-12-27",
+  "christmas":{id:"2026-12-24-6-levels",kind:"updated",
     title:"🔄 Updated — now 6 levels!",
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
-  "elf-bowling":{id:"2026-12-24-new-bend",kind:"new",until:"2026-12-27",
+  "elf-bowling":{id:"2026-12-24-new-bend",kind:"new",
     title:"✨ New game — Santa Elf Bowling!",
     text:"Bowl straight, then tap the big round BEND buttons on the lane to curve it into the elves!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
-  "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",until:"2026-12-27",
+  "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
-  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",until:"2026-12-27",
+  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",
     title:"🔄 Updated — 5 villain levels!",
     text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}
 };
 function seenKey(slug){return "jjhq_update_seen_"+slug;}
 function getSeen(slug){try{return localStorage.getItem(seenKey(slug));}catch(e){return null;}}
 function setSeen(slug,id){try{localStorage.setItem(seenKey(slug),id);}catch(e){}}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function record(key,slug,updateId){
+  var prev=null;try{prev=JSON.parse(lsGet(key+slug)||"null");}catch(e){}
+  try{localStorage.setItem(key+slug,JSON.stringify({
+    firstAt:(prev&&prev.firstAt)||new Date().toISOString(),
+    lastAt:new Date().toISOString(),updateId:updateId||null}));}catch(e){}
+}
+function playedBefore(slug,u){
+  var seen=getSeen(slug);
+  if(seen&&seen!==u.id)return true;
+  var keys=["jjhq_played_","jjhq_clicked_"];
+  for(var i=0;i<keys.length;i++){
+    var rec=null;try{rec=JSON.parse(lsGet(keys[i]+slug)||"null");}catch(e){}
+    if(rec&&rec.updateId!==u.id)return true;
+  }
+  if(lsGet("jjhq_visit_"+slug))return true;
+  return false;
+}
+function effectiveKind(slug,u){
+  if(u.kind==="new")return "new";
+  return playedBefore(slug,u)?"updated":"new";
+}
 var parts=location.pathname.replace(/\/+$/,"").split("/");
 var slug=parts[parts.length-1]||"";
 if(slug==="index.html"||slug==="JJHQ-games")slug="";
 
-function today(){var d=new Date(),m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);
-  return d.getFullYear()+"-"+m+"-"+day;}
-function fresh(u){return !!u&&(!u.until||today()<=u.until);}
 
-/* Splash: NEW first, then UPDATED, then the rest; badges expire. */
+/* Splash: tag + order from this device's own history. */
 if(!slug){
   document.querySelectorAll(".grid").forEach(function(grid){
     var tiles=Array.prototype.slice.call(grid.querySelectorAll(":scope > .tile"));
     tiles.forEach(function(tile,i){
       tile._base=i;
       var s=tile.getAttribute("data-update"),u=s?UPDATES[s]:null;
-      var seen=!!(u&&getSeen(s)===u.id),isFresh=fresh(u);
       var soon=tile.classList.contains("coming-soon");
-      /* rank: 0 new, 1 updated released, 2 released, 3 updated
-         coming-soon, 4 coming-soon. Seen updates stop promoting. */
-      tile._rank=(isFresh&&u.kind==="new"&&!soon)?0
-        :(isFresh&&!seen&&!soon)?1
-        :!soon?2
-        :(isFresh&&!seen)?3:4;
-      var nb=tile.querySelector(".badge-new");
-      if(nb&&u&&!isFresh){nb.style.display="none";
-        var nf=tile.querySelector(".badge-flavour"); if(nf)nf.hidden=false;}
-      var ub=tile.querySelector(".badge-updated");
-      if(ub&&(!isFresh||seen)){
-        ub.style.display="none";
-        var fl=tile.querySelector(".badge-flavour");
-        if(fl)fl.hidden=false;
+      var badge=tile.querySelector(".badge-new,.badge-updated");
+      var flavour=tile.querySelector(".badge-flavour");
+      if(!u||getSeen(s)===u.id){
+        if(badge)badge.style.display="none";
+        if(flavour)flavour.hidden=false;
+        tile._rank=soon?4:2;
+        return;
       }
+      var kind=effectiveKind(s,u);
+      if(badge){
+        badge.className="badge "+(kind==="new"?"badge-new":"badge-updated");
+        badge.textContent=kind==="new"?"✨ NEW!":"🔄 UPDATED!";
+        badge.style.display="";
+      }
+      if(flavour)flavour.hidden=true;
+      var label=tile.getAttribute("aria-label");
+      if(label)tile.setAttribute("aria-label",
+        label.replace(/updated|new game/i,kind==="new"?"new game":"updated"));
+      tile._rank=soon?3:(kind==="new"?0:1);
+      if(!soon)tile.addEventListener("click",function(){
+        record("jjhq_clicked_",s,u.id);
+      });
     });
     tiles.sort(function(a,b){return a._rank-b._rank||a._base-b._base;})
       .forEach(function(tile){grid.appendChild(tile);});
@@ -77,8 +102,16 @@ if(!slug){
   return;
 }
 
+if(slug==="leaderboards")return;
 var u=UPDATES[slug];
-if(!fresh(u)||getSeen(slug)===u.id)return;
+var claimed=!!(u&&getSeen(slug)===u.id);
+var kind=u?effectiveKind(slug,u):null;
+record("jjhq_played_",slug,u?u.id:null);
+if(!u||claimed)return;
+setSeen(slug,u.id);
+var title=u.title;
+if(kind==="new"&&u.kind!=="new")
+  title=title.replace("🔄 Updated","✨ New to you");
 
 function show(){
   if(document.getElementById("jjhq-whats-new"))return;
@@ -103,18 +136,15 @@ function show(){
   var card=document.createElement("div");
   card.id="jjhq-whats-new";
   card.setAttribute("role","status");
-  card.setAttribute("aria-label",u.title+" "+u.text);
-  var t=document.createElement("div");t.className="wn-title";t.textContent=u.title;
+  card.setAttribute("aria-label",title+" "+u.text);
+  var t=document.createElement("div");t.className="wn-title";t.textContent=title;
   var x=document.createElement("div");x.className="wn-text";x.textContent=u.text;
   var btn=document.createElement("button");
   btn.className="wn-x";btn.type="button";btn.textContent="✕";
   btn.setAttribute("aria-label","Got it, dismiss update note");
   card.appendChild(t);card.appendChild(x);card.appendChild(btn);
   document.body.appendChild(card);
-  var done=false;
   function dismiss(){
-    if(done)return;done=true;
-    setSeen(slug,u.id);
     if(card.parentNode)card.parentNode.removeChild(card);
   }
   btn.addEventListener("click",function(e){e.stopPropagation();dismiss();});
