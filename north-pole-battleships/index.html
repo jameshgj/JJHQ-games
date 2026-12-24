@@ -2,13 +2,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06283d"><meta name="description" content="North Pole Battleships — Santa's fleet vs yours! Challenge anyone in the family, take turns over days or battle live, with torpedoes, salvos and radar.">
 <meta property="og:title" content="North Pole Battleships"><meta property="og:description" content="Hide Santa's fleet, call your shot — B5! Torpedoes, salvos and radar. Play anyone, over days or live!">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="North Pole Battleships — hide Santa's fleet and call your shot!">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><title>North Pole Battleships</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -51,13 +51,17 @@ input{width:100%;padding:15px;font-size:21px;border-radius:18px;border:0;text-al
 .opp.sel{background:linear-gradient(180deg,#7bf1a8,#2e9e5b);color:#06283d;border-color:#fff}
 .status{font-family:"Baloo 2";font-size:clamp(20px,5.6vw,27px);text-align:center;line-height:1.15;margin:8px 2px 2px;text-shadow:0 2px 0 rgba(0,0,0,.4);min-height:32px}
 .substatus{text-align:center;font-weight:900;color:#ffe9a8;min-height:22px;font-size:15px}
-.boardWrap{margin:8px auto 0;width:min(100%,430px)}
-.board{display:grid;grid-template-columns:22px repeat(10,1fr);gap:2.5px}
-.board .lab{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#9fd8f5}
-.cell{aspect-ratio:1;border:0;border-radius:22%;background:linear-gradient(160deg,#1273a8,#0b4f78);position:relative;padding:0;min-height:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
-.cell:nth-child(odd){background:linear-gradient(160deg,#1580ba,#0d5a89)}
-.cell.ship{background:linear-gradient(160deg,#8a97a5,#5d6b7a)}
-.cell.ship::after{content:"";position:absolute;inset:18% 8%;border-radius:40%;background:linear-gradient(180deg,#d7e3ee,#93a7ba)}
+.boardWrap{margin:8px auto 0;width:min(100%,430px);padding:10px;border-radius:26px;
+ background:linear-gradient(160deg,#8a5a2b,#6d421c 55%,#7a4c22);border:3px solid rgba(255,233,168,.55);
+ box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(0,0,0,.22),inset 0 2px 0 rgba(255,255,255,.35)}
+.board{display:grid;grid-template-columns:22px repeat(10,1fr);grid-template-rows:22px repeat(10,1fr);gap:2.5px;position:relative;
+ padding:6px;border-radius:18px;background:radial-gradient(circle at 18% 8%,rgba(255,255,255,.28),transparent 34%),linear-gradient(165deg,#0e6ea8,#083f63 70%,#06314f);
+ box-shadow:inset 0 0 0 2px rgba(191,233,255,.35),inset 0 10px 24px rgba(255,255,255,.12)}
+.board .lab{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#ffe9a8;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cell{aspect-ratio:1;border:0;border-radius:24%;background:linear-gradient(160deg,#1783bd,#0b527e);position:relative;padding:0;min-height:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18),inset 0 -6px 9px rgba(0,40,70,.35)}
+.cell::before{content:"";position:absolute;left:14%;right:14%;bottom:14%;height:20%;border-top:2px solid rgba(191,233,255,.32);border-radius:50%}
+.cell:nth-child(odd){background:linear-gradient(160deg,#1a90cc,#0d5f8f)}
+.cell.ship{background:linear-gradient(160deg,#1783bd,#0b527e)}
 .cell.miss{background:linear-gradient(160deg,#0a4a70,#073550)}
 .cell.miss::after{content:"○";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bfe9ff;font-size:clamp(13px,4vw,19px);font-weight:900}
 .cell.hit{background:radial-gradient(circle at 50% 55%,#ffe066 0 18%,#ff7b33 42%,#c0392b 75%)}
@@ -67,8 +71,39 @@ input{width:100%;padding:15px;font-size:21px;border-radius:18px;border:0;text-al
 .cell.radar{background:linear-gradient(160deg,#0e7c86,#0a5a66)}
 .cell.radar::after{content:"◎";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a7fff2;font-size:clamp(13px,4vw,19px);font-weight:900}
 .cell.aim{outline:3px solid #ffd93d;outline-offset:-1px;z-index:2}
-.cell.preview{background:linear-gradient(160deg,#2e9e5b,#177a40)}
-.cell.bad{background:linear-gradient(160deg,#c0392b,#7d1f16)}
+.cell.preview{background:linear-gradient(160deg,#35c26e,#177a40);box-shadow:inset 0 0 0 3px #b6ffd2}
+.cell.bad{background:linear-gradient(160deg,#e05252,#7d1f16);box-shadow:inset 0 0 0 3px #ffb3ab}
+.shipArt{position:absolute;z-index:3;touch-action:none;cursor:grab;outline:none;pointer-events:none;
+ filter:drop-shadow(0 5px 5px rgba(0,20,40,.5));transition:transform .18s ease}
+.shipArt svg{width:100%;height:100%;display:block;overflow:visible;animation:shipBob 3.4s ease-in-out infinite;pointer-events:none}
+.shipArt svg *{pointer-events:visiblePainted}
+.shipArt .rotHandle{pointer-events:auto}
+.shipArt:nth-child(odd) svg{animation-duration:4.1s}
+@keyframes shipBob{0%,100%{transform:translateY(0) rotate(-.5deg)}50%{transform:translateY(-2.5px) rotate(.5deg)}}
+.shipArt.sel{z-index:5;filter:drop-shadow(0 9px 9px rgba(0,20,40,.55)) drop-shadow(0 0 9px rgba(255,217,61,.95))}
+.shipArt.sel::after{content:"";position:absolute;inset:-5px;border:3px dashed #ffd93d;border-radius:16px;pointer-events:none;animation:twinkle 1.2s infinite}
+.shipArt.dragging{z-index:8;cursor:grabbing;transition:none}
+.shipArt.badShip{filter:drop-shadow(0 9px 9px rgba(0,20,40,.55)) drop-shadow(0 0 10px rgba(255,70,70,1))}
+.shipArt.sunkArt{filter:grayscale(.75) brightness(.72) drop-shadow(0 4px 5px rgba(0,0,0,.6));transform:rotate(-3deg)}
+.shipArt.hurtArt{filter:drop-shadow(0 5px 5px rgba(0,20,40,.5)) sepia(.35)}
+.rotHandle{position:absolute;top:-17px;right:-13px;width:38px;height:38px;border-radius:50%;border:3px solid #fff;
+ background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;font-size:21px;font-weight:900;line-height:1;
+ display:none;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.45);z-index:9;padding:0;min-height:38px}
+.shipArt.sel .rotHandle{display:flex}
+.marker{position:absolute;z-index:6;display:flex;align-items:center;justify-content:center;pointer-events:none;
+ font-size:clamp(15px,4.6vw,22px);text-shadow:0 2px 4px rgba(0,0,0,.55)}
+.marker.missM{color:#dff5ff;font-weight:900}
+.placeTools{display:flex;gap:8px;justify-content:center;margin:4px 0 2px}
+.placeTools .chip{padding:8px 13px;font-size:14px}
+.placeHint{text-align:center;font-weight:900;color:#cfeeff;font-size:14.5px;margin:9px 2px 0}
+.parade{display:flex;align-items:flex-end;gap:6px;margin:10px 2px 2px;padding:10px 10px 6px;border-radius:20px;
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(13,110,168,.5));border:2px solid rgba(255,255,255,.25)}
+.parade figure{margin:0;text-align:center;min-width:0}
+.parade svg{width:100%;height:52px;display:block;overflow:visible;animation:shipBob 3.6s ease-in-out infinite}
+.parade figcaption{font-size:10.5px;font-weight:900;color:#e8f7ff;line-height:1.15;margin-top:2px}
+.miniShip{display:inline-block;width:46px;vertical-align:middle;margin-right:5px}
+.miniShip svg{width:100%;height:26px;display:block;overflow:visible}
+.cell.aim{box-shadow:inset 0 0 0 3px #ffd93d,0 0 0 2px rgba(255,217,61,.7)}
 .cell.boom{animation:boomPop .55s ease}
 @keyframes boomPop{0%{transform:scale(1.55)}100%{transform:scale(1)}}
 .weapons{display:flex;gap:8px;margin-top:12px}
@@ -94,11 +129,6 @@ input{width:100%;padding:15px;font-size:21px;border-radius:18px;border:0;text-al
 body[data-theme="navy"]{background:linear-gradient(180deg,#0a1628,#10263f 45%,#16456e 80%,#1b5a8a)}
 body[data-theme="candy"]{background:linear-gradient(180deg,#2b1055,#4a1d7a 45%,#7a2d8f 78%,#b83a7a)}
 body[data-theme="aurora"]{background:linear-gradient(180deg,#02141f,#06303a 42%,#0a5c4d 78%,#12805c)}
-.cell.ship0::after{background:linear-gradient(180deg,var(--s0a),var(--s0b))}
-.cell.ship1::after{background:linear-gradient(180deg,var(--s1a),var(--s1b))}
-.cell.ship2::after{background:linear-gradient(180deg,var(--s2a),var(--s2b))}
-.cell.ship3::after{background:linear-gradient(180deg,var(--s3a),var(--s3b))}
-.cell.ship4::after{background:linear-gradient(180deg,var(--s4a),var(--s4b))}
 
 #s-battle{padding-top:8px}
 #s-battle h1{font-size:clamp(24px,6.8vw,34px)}
@@ -128,7 +158,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen" id="s-entry">
   <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-  <p class="tagline">Hide Santa's fleet. Call your shot — <b>B5!</b> 💥 Play anyone in the family, a turn at a time over days, or battle live!</p>
+  <p class="tagline">Hide Santa's fleet. Call your shot — <b>B5!</b> 💥 ⚔️ Multiplayer vs family — over days or live. 🧪 While testing, TestCaptain joins new games and plays back.</p>
   <div class="hero" aria-hidden="true"><svg viewBox="0 0 400 190">
     <circle cx="52" cy="30" r="3" fill="#fff" class="tw"/><circle cx="120" cy="18" r="2.4" fill="#fff" class="tw2"/>
     <circle cx="300" cy="24" r="3" fill="#fff" class="tw2"/><circle cx="362" cy="44" r="2.4" fill="#fff" class="tw"/>
@@ -156,6 +186,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <path d="M0 180 q25-11 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V190 H0 Z" fill="#0a527a"/>
     <text x="330" y="112" font-size="21" font-weight="800" fill="#ffd93d" font-family="Baloo 2">B5!</text>
   </svg></div>
+  <div class="parade" id="parade" aria-label="Santa's fleet"></div>
   <div id="nameBox"></div>
   <button class="play" id="playBtn">⚓ Play</button>
   <div class="chiprow">
@@ -180,15 +211,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen" id="s-place">
   <div class="toprow"><h1>🚢 Hide your <span class="g">fleet</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-  <div class="status" id="placeStatus">Tap a ship, then tap the sea</div>
-  <div class="boardWrap"><div class="board" id="placeBoard"></div></div>
-  <div class="fleetRow" id="placeShips"></div>
-  <div class="chiprow">
-    <button class="chip" id="rotateBtn">🔄 Turn ship</button>
-    <button class="chip" id="shuffleBtn">🎲 Shuffle fleet</button>
-    <button class="chip" id="palBtn">🎨 Ship colours</button>
-    <button class="chip" id="themeBtn">🌊 Sea theme</button>
+  <div class="status" id="placeStatus">Drag your ships to hide them!</div>
+  <div class="placeTools">
+    <button class="chip" id="shuffleBtn" aria-label="Shuffle fleet">🎲 Shuffle</button>
+    <button class="chip" id="palBtn" aria-label="Ship colours">🎨 Colours</button>
+    <button class="chip" id="themeBtn" aria-label="Sea theme">🌊 Sea</button>
   </div>
+  <div class="boardWrap"><div class="board" id="placeBoard"></div></div>
+  <p class="placeHint">👆 Drag a ship to move it · double-tap (or tap ↻) to turn it</p>
   <button class="play" id="readyBtn">⚓ Ready — to battle!</button>
   <button class="chip" data-back style="margin-top:12px">← Back</button>
   <button class="chip" id="declineBtn" style="margin-top:12px">🙅 Decline challenge</button>
@@ -222,7 +252,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-how">
   <div class="toprow"><h1>How to <span class="r">play</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="card">
-    🚢 Hide your 5 ships.<br><br>
+    🚢 Drag your 5 ships to hide them. Double-tap a ship to turn it.<br><br>
     🎯 Call a square — <b>“B5!”</b> Hit = shoot again.<br><br>
     🐟 <b>Torpedo</b> · 🎆 <b>Salvo</b> · 📡 <b>Radar</b><br><br>
     🏆 Sink all 5 ships to win!
@@ -250,7 +280,8 @@ function toast(msg,btn,fn){var t=$("toast");$("toastText").textContent=msg;$("to
 function coord(i){return "ABCDEFGHIJ"[Math.floor(i/10)]+(i%10+1)}
 function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
 function rid(){return "bs-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
-function post(board,meta,score){var body={game:HOST,board:board,name:me||"Anonymous",score:score==null?bucket():score,
+function post(board,meta,score){return postAs(me||"Anonymous",board,meta,score)}
+function postAs(name,board,meta,score){var body={game:HOST,board:board,name:name,score:score==null?bucket():score,
  run_id:rid(),played_at:new Date().toISOString(),meta:meta};
  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return null})}
 function getBoard(board){return fetch(EP+"?game="+HOST+"&board="+encodeURIComponent(board)+"&limit=100&_="+Date.now())
@@ -324,7 +355,7 @@ function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=g
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
   wpn:g.wpn,oppWpn:g.oppWpn,radar:[...g.radar],turn:g.turn,winner:g.winner,seq:g.seq,log:g.log.slice(-30),
-  seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting}});
+  seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting,test:!!g.test,testSeq:g.testSeq||0}});
  lsSet("jjhq_bs_games",copy)}
 function loadGames(){Object.keys(games).forEach(function(id){var g=games[id];
  g.myShots=new Set(g.myShots||[]);g.myHits=new Set(g.myHits||[]);g.oppShots=new Set(g.oppShots||[]);
@@ -333,7 +364,7 @@ loadGames();
 function newLocal(id,opp,role,ai){return{id:id,opp:opp,role:role,ai:!!ai,fleet:null,oppFleet:null,
  myShots:new Set(),myHits:new Set(),oppShots:new Set(),oppHits:new Set(),wpn:Object.assign({},WPN0),
  oppWpn:Object.assign({},WPN0),radar:new Set(),turn:null,winner:null,seq:0,log:[],seenSeq:0,
- created:Date.now(),waiting:false}}
+ created:Date.now(),waiting:false,test:false,testSeq:0}}
 function logLine(g,text){g.log.push(text);if(g.log.length>40)g.log=g.log.slice(-40)}
 /* ---------- entry / lobby ---------- */
 function renderName(){var box=$("nameBox");
@@ -363,7 +394,6 @@ function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  fetchPlayers().then(function(names){
   var opts=names.map(function(n){return{name:n,label:"🚢 "+n}});
   opts.push({name:"Anyone",label:"🌍 Anyone — open challenge"});
-  opts.push({name:"Captain Grinch",label:"🎅 Captain Grinch (practice)"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("");
   opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
@@ -391,52 +421,272 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  /* refresh states of my server games */
  return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
   .then(function(){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()})})}
+
+/* ---------- proper drawn ships (one continuous SVG per ship) ---------- */
+function shipArtSVG(ship,idx,horiz,extra){
+ var L=ship.size*100,a="var(--s"+idx+"a)",b="var(--s"+idx+"b)",g="";
+ function portholes(n,y){var o="";for(var i=0;i<n;i++){var x=34+i*((L-92)/Math.max(1,n-1||1));
+  o+='<circle cx="'+x+'" cy="'+y+'" r="6.5" fill="#ffe9a8" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>'}
+  return o}
+ var wake='<path d="M4 92 q16-9 32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0 t32 0" stroke="rgba(223,245,255,.75)" stroke-width="4" fill="none" stroke-linecap="round"/>';
+ var hull='<path d="M10 56 L'+(L-44)+' 56 Q'+(L-8)+' 58 '+(L-3)+' 70 Q'+(L-14)+' 88 '+(L-50)+' 90 L36 90 Q12 88 10 70 Z" fill="'+a+'" stroke="rgba(0,0,0,.42)" stroke-width="3.5"/>'+
+  '<path d="M10 70 Q'+(L/2)+' 80 '+(L-4)+' 70 Q'+(L-14)+' 88 '+(L-50)+' 90 L36 90 Q12 88 10 70 Z" fill="'+b+'" opacity=".85"/>'+
+  '<rect x="16" y="50" width="'+(L-64)+'" height="9" rx="4.5" fill="#7a4c22" stroke="rgba(0,0,0,.35)" stroke-width="2"/>';
+ var garland='<path d="M24 54 q'+(L/8)+' 12 '+(L/4)+' 2 q'+(L/8)+' 10 '+(L/4)+' 0 q'+(L/8)+' 10 '+(L/4-30)+' -2" stroke="#2e9e5b" stroke-width="5" fill="none" stroke-linecap="round"/>';
+ var lights="";["#ef476f","#ffd166","#06d6a0","#4cc9f0","#f8bbd0"].forEach(function(c,i){
+  lights+='<circle cx="'+(44+i*(L-100)/4)+'" cy="'+(60+(i%2)*5)+'" r="5" fill="'+c+'" stroke="rgba(255,255,255,.8)" stroke-width="1.6"/>'});
+ if(ship.id==="sleigh"){
+  g=wake+hull+garland+lights+
+  '<rect x="52" y="38" width="'+(L-150)+'" height="15" rx="6" fill="#aebfcf" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'+
+  '<path d="M'+(L*.30)+' 40 q6-26 34-24 q24 2 22 24 Z" fill="#c0392b" stroke="rgba(0,0,0,.35)" stroke-width="3"/>'+
+  '<path d="M'+(L*.30-8)+' 44 q'+(L*.09)+' 12 '+(L*.20)+' 0" stroke="#ffd93d" stroke-width="6" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="'+(L*.40)+'" cy="20" r="15" fill="#ffd9a8" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<path d="M'+(L*.40-16)+' 16 Q'+(L*.40)+' -8 '+(L*.40+20)+' 12 L'+(L*.40+13)+' 22 Q'+(L*.40)+' 10 '+(L*.40-11)+' 24 Z" fill="#e2574c"/><circle cx="'+(L*.40+20)+'" cy="12" r="6" fill="#fff"/>'+
+  '<path d="M'+(L*.40-13)+' 30 Q'+(L*.40)+' 50 '+(L*.40+13)+' 30 Q'+(L*.40+7)+' 42 '+(L*.40)+' 42 Q'+(L*.40-7)+' 42 '+(L*.40-13)+' 30Z" fill="#fff"/>'+
+  '<circle cx="'+(L*.40-5)+'" cy="20" r="2.4" fill="#123"/><circle cx="'+(L*.40+6)+'" cy="20" r="2.4" fill="#123"/>'+
+  '<circle cx="'+(L*.60)+'" cy="34" r="17" fill="#2e9e5b" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/><rect x="'+(L*.60-17)+'" y="30" width="34" height="7" fill="#ffd166"/>'+
+  '<circle cx="'+(L*.70)+'" cy="38" r="13" fill="#7b2d8f" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/><rect x="'+(L*.70-13)+'" y="34" width="26" height="6" fill="#ef476f"/>'+
+  '<path d="M'+(L-58)+' 50 q4-22 22-26 M'+(L-44)+' 34 q-8-14-20-16 M'+(L-40)+' 30 q2-16 14-22" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<ellipse cx="'+(L-42)+'" cy="44" rx="17" ry="13" fill="#a1887f" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'+
+  '<circle cx="'+(L-28)+'" cy="46" r="5.5" fill="#e2574c"/><circle cx="'+(L-48)+'" cy="40" r="2.6" fill="#123"/>'+portholes(6,76);
+ }else if(ship.id==="reindeer"){
+  g=wake+hull+garland+lights+
+  '<rect x="'+(L*.36)+'" y="18" width="'+(L*.24)+'" height="34" rx="7" fill="#d7e3ee" stroke="rgba(0,0,0,.38)" stroke-width="3"/>'+
+  '<rect x="'+(L*.40)+'" y="25" width="'+(L*.16)+'" height="11" rx="5" fill="#123a52"/>'+
+  '<rect x="'+(L*.62)+'" y="8" width="13" height="34" rx="5" fill="#3c4a59"/><ellipse cx="'+(L*.62+6)+'" cy="6" rx="13" ry="6" fill="rgba(255,255,255,.75)"/>'+
+  '<path d="M'+(L*.47)+' 18 L'+(L*.47)+' -2" stroke="#5d6b7a" stroke-width="5"/><path d="M'+(L*.47)+' 0 L'+(L*.47+34)+' 8 L'+(L*.47)+' 16 Z" fill="#e2574c"/>'+
+  '<g fill="#3c4a59" stroke="rgba(0,0,0,.4)" stroke-width="2.5"><rect x="'+(L*.10)+'" y="34" width="42" height="19" rx="8"/><rect x="'+(L*.72)+'" y="34" width="42" height="19" rx="8"/></g>'+
+  '<rect x="'+(L*.10-26)+'" y="39" width="34" height="8" rx="4" transform="rotate(-16 '+(L*.10)+' 43)" fill="#26313d"/>'+
+  '<rect x="'+(L*.72+34)+'" y="39" width="38" height="8" rx="4" transform="rotate(-14 '+(L*.72+36)+' 43)" fill="#26313d"/>'+
+  '<path d="M'+(L-52)+' 48 q2-24 20-30 M'+(L-40)+' 28 q-10-14-24-15 M'+(L-36)+' 24 q4-16 18-20" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+  '<circle cx="'+(L-34)+'" cy="42" r="6" fill="#e2574c"/>'+portholes(5,76);
+ }else if(ship.id==="elf"){
+  g=wake+hull+garland+lights+
+  '<rect x="'+(L*.30)+'" y="26" width="'+(L*.34)+'" height="27" rx="8" fill="#fff3d6" stroke="rgba(0,0,0,.35)" stroke-width="3"/>'+
+  '<path d="M'+(L*.27)+' 28 L'+(L*.47)+' 8 L'+(L*.67)+' 28 Z" fill="#2e9e5b" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<circle cx="'+(L*.47)+'" cy="38" r="14" fill="#ffd9a8" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<path d="M'+(L*.47-15)+' 34 Q'+(L*.47)+' 10 '+(L*.47+22)+' 26 L'+(L*.47+12)+' 34 Q'+(L*.47)+' 24 '+(L*.47-9)+' 38 Z" fill="#2e9e5b"/><circle cx="'+(L*.47+22)+'" cy="26" r="5.5" fill="#ffd93d"/>'+
+  '<path d="M'+(L*.47-15)+' 38 l-11-5 4 12 Z M'+(L*.47+15)+' 38 l11-5 -4 12 Z" fill="#ffd9a8"/>'+
+  '<circle cx="'+(L*.47-5)+'" cy="38" r="2.3" fill="#123"/><circle cx="'+(L*.47+6)+'" cy="38" r="2.3" fill="#123"/>'+
+  '<path d="M'+(L*.47-5)+' 46 q5 5 11 0" stroke="#123" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M'+(L*.78)+' 52 L'+(L*.78)+' 10" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M'+(L*.78)+' 48 L'+(L*.78)+' 12" stroke="#e2574c" stroke-width="8" stroke-dasharray="9 11" stroke-linecap="round"/>'+
+  '<circle cx="'+(L*.78)+'" cy="8" r="7" fill="#ffd93d" stroke="rgba(0,0,0,.3)" stroke-width="2"/>'+portholes(4,76);
+ }else if(ship.id==="penguin"){
+  g=wake+
+  '<path d="M14 66 Q20 42 70 40 L'+(L-64)+' 40 Q'+(L-18)+' 42 '+(L-6)+' 62 Q'+(L-20)+' 86 '+(L-66)+' 88 L64 88 Q20 86 14 66Z" fill="'+a+'" stroke="rgba(0,0,0,.42)" stroke-width="3.5"/>'+
+  '<path d="M22 72 Q'+(L/2)+' 84 '+(L-14)+' 68 Q'+(L-24)+' 86 '+(L-66)+' 88 L64 88 Q30 86 22 72Z" fill="'+b+'" opacity=".8"/>'+
+  '<path d="M'+(L*.34)+' 42 L'+(L*.38)+' 18 Q'+(L*.50)+' 8 '+(L*.62)+' 18 L'+(L*.66)+' 42 Z" fill="'+b+'" stroke="rgba(0,0,0,.4)" stroke-width="3"/>'+
+  '<ellipse cx="'+(L*.50)+'" cy="30" rx="17" ry="15" fill="#fff"/>'+
+  '<circle cx="'+(L*.50-6)+'" cy="27" r="2.6" fill="#123"/><circle cx="'+(L*.50+6)+'" cy="27" r="2.6" fill="#123"/>'+
+  '<path d="M'+(L*.50-6)+' 33 L'+(L*.50+6)+' 33 L'+(L*.50)+' 40 Z" fill="#ff9f1c"/>'+
+  '<path d="M'+(L*.62)+' 18 L'+(L*.62)+' 2 L'+(L*.62+20)+' 2" stroke="#3c4a59" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="'+(L*.62+24)+'" cy="2" r="6" fill="#ffd93d"/>'+
+  '<path d="M18 58 L-2 40 L6 66 L-4 88 L20 78Z" fill="'+b+'" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'+
+  '<ellipse cx="'+(L*.30)+'" cy="76" rx="22" ry="9" transform="rotate(24 '+(L*.30)+' 76)" fill="'+b+'" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<circle cx="'+(L-44)+'" cy="58" r="4" fill="rgba(255,255,255,.85)"/><circle cx="'+(L-30)+'" cy="48" r="5.5" fill="rgba(255,255,255,.7)"/><circle cx="'+(L-58)+'" cy="46" r="3.4" fill="rgba(255,255,255,.8)"/>'+
+  portholes(3,64);
+ }else{ /* candy patrol */
+  g=wake+hull+garland+lights+
+  '<path d="M'+(L*.46)+' 52 L'+(L*.46)+' 6" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M'+(L*.46)+' 50 L'+(L*.46)+' 8" stroke="#e2574c" stroke-width="9" stroke-dasharray="10 12" stroke-linecap="round"/>'+
+  '<path d="M'+(L*.46+6)+' 10 L'+(L*.86)+' 42 L'+(L*.46+6)+' 46 Z" fill="#fff7ea" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<path d="M'+(L*.46+6)+' 20 L'+(L*.72)+' 40 L'+(L*.46+6)+' 40 Z" fill="#f8bbd0"/>'+
+  '<path d="M'+(L*.46-6)+' 14 L'+(L*.16)+' 44 L'+(L*.46-6)+' 46 Z" fill="#a5d6a7" stroke="rgba(0,0,0,.3)" stroke-width="2.5"/>'+
+  '<circle cx="'+(L*.30)+'" cy="66" r="13" fill="#fff" stroke="#e2574c" stroke-width="7"/>'+
+  '<circle cx="'+(L*.46)+'" cy="4" r="6" fill="#ffd93d"/>'+portholes(2,78);
+ }
+ if(extra&&extra.smoke)g+='<circle cx="'+(L*.44)+'" cy="6" r="10" fill="rgba(70,80,95,.75)"/><circle cx="'+(L*.52)+'" cy="-4" r="13" fill="rgba(70,80,95,.55)"/><circle cx="'+(L*.62)+'" cy="-12" r="16" fill="rgba(70,80,95,.38)"/>';
+ if(horiz===false)return '<svg viewBox="0 0 100 '+L+'" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(100,0) rotate(90)">'+g+'</g></svg>';
+ return '<svg viewBox="0 0 '+L+' 100" preserveAspectRatio="none" aria-hidden="true">'+g+'</svg>';
+}
+function shipHoriz(s){return s.horiz!=null?s.horiz:(s.size<2||s.cells[1]===s.cells[0]+1)}
+function shipOrigin(s){var r=9,c=9;s.cells.forEach(function(i){r=Math.min(r,Math.floor(i/10));c=Math.min(c,i%10)});return{r:r,c:c}}
+function shipsOverlay(fleet,opts){opts=opts||{};
+ return fleet.map(function(s,i){if(opts.only&&!opts.only(s,i))return "";
+  var o=shipOrigin(s),hz=shipHoriz(s);
+  var cls="shipArt"+(opts.sel===i?" sel":"")+(opts.sunk&&opts.sunk(s,i)?" sunkArt":"")+
+   (opts.hurt&&opts.hurt(s,i)?" hurtArt":"");
+  return '<div class="'+cls+'" data-ship-art="'+i+'" data-r="'+o.r+'" data-c="'+o.c+'" data-size="'+s.size+
+   '" data-horiz="'+(hz?1:0)+'" '+(opts.interactive?'tabindex="0" role="button" aria-label="'+s.name+', '+s.size+
+   ' squares. Drag to move, double-tap to turn."':"")+' title="'+s.name+'">'+
+   shipArtSVG(s,i,hz,{smoke:opts.hurt&&opts.hurt(s,i)})+
+   (opts.interactive?'<button class="rotHandle" data-rot="'+i+'" aria-label="Turn '+s.name+'">↻</button>':"")+"</div>"}).join("")}
+function markersOverlay(shots,hits,sunkSet){
+ var h="";shots.forEach(function(i){var hit=hits.has(i),sunk=sunkSet&&sunkSet.has(i);
+  h+='<div class="marker '+(hit?"":"missM")+'" data-marker="'+i+'">'+(sunk?"💀":hit?"🔥":"○")+"</div>"});
+ return h}
+function positionOverlays(boardEl){
+ var cells=boardEl.querySelectorAll("[data-cell]");if(!cells.length)return;
+ var cw=cells[0].offsetWidth,gap=2.5;
+ boardEl.querySelectorAll("[data-ship-art]").forEach(function(el){
+  var r=+el.getAttribute("data-r"),c=+el.getAttribute("data-c"),
+      size=+el.getAttribute("data-size"),hz=el.getAttribute("data-horiz")==="1";
+  var cell=cells[r*10+c];if(!cell)return;
+  /* art is ~2 cells tall so the drawing reads properly; hull sits on its row */
+  if(hz){el.style.left=cell.offsetLeft+"px";
+   el.style.top=(cell.offsetTop-cw)+"px";
+   el.style.width=(size*cw+(size-1)*gap)+"px";el.style.height=(2*cw)+"px"}
+  else{el.style.left=Math.max(2,cell.offsetLeft-cw*.28)+"px";
+   el.style.top=cell.offsetTop+"px";
+   el.style.width=(2*cw)+"px";el.style.height=(size*cw+(size-1)*gap)+"px"}});
+ boardEl.querySelectorAll("[data-marker]").forEach(function(el){
+  var cell=cells[+el.getAttribute("data-marker")];if(!cell)return;
+  el.style.left=cell.offsetLeft+"px";el.style.top=cell.offsetTop+"px";
+  el.style.width=cw+"px";el.style.height=cw+"px"})}
+window.addEventListener("resize",function(){
+ ["placeBoard","battleBoard"].forEach(function(id){var b=$(id);if(b&&b.children.length)positionOverlays(b)})});
+function renderParade(){var el=$("parade");if(!el)return;
+ el.innerHTML=SHIPS.map(function(s,i){
+  return '<figure style="flex:'+s.size+'">'+shipArtSVG(s,i,true)+
+   "<figcaption>"+s.icon+" "+s.name.replace(" Battleship","").replace(" Carrier","")+"</figcaption></figure>"}).join("")}
 /* ---------- placement ---------- */
-function boardHTML(cellsFn){var h='<div class="lab"></div>';
+function boardHTML(cellsFn,overlay){var h='<div class="lab"></div>';
  for(var c=0;c<10;c++)h+='<div class="lab">'+(c+1)+'</div>';
  for(var r=0;r<10;r++){h+='<div class="lab">'+"ABCDEFGHIJ"[r]+'</div>';
   for(var c2=0;c2<10;c2++){var i=r*10+c2;h+='<button class="cell '+cellsFn(i)+'" data-cell="'+i+'" aria-label="'+coord(i)+'"></button>'}}
- return h}
+ return h+(overlay||"")}
 function startPlacement(){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;show("s-place");renderPlace()}
+function candidateCells(ship,r,c,horiz){var cells=[];
+ for(var k=0;k<ship.size;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;
+  if(rr<0||rr>9||cc<0||cc>9)return null;cells.push(rr*10+cc)}
+ return cells}
+function cellsFree(cells,idx){return !placeFleet.some(function(s,si){
+ return si!==idx&&s.cells.some(function(x){return cells.indexOf(x)>=0})})}
+function placeStatus(msg){$("placeStatus").textContent=msg||
+ ("👆 Drag the "+placeFleet[placeSel].name+" — double-tap to turn")}
 function renderPlace(){var b=$("placeBoard");
- b.innerHTML=boardHTML(function(i){var s=shipAt(placeFleet,i);return s?"ship ship"+placeFleet.indexOf(s):""});
- b.querySelectorAll("[data-cell]").forEach(function(el){el.onclick=function(){placeAt(+el.getAttribute("data-cell"))}});
- $("placeShips").innerHTML=placeFleet.map(function(s,i){
-  return '<button class="shipChip'+(i===placeSel?" sel":"")+'" data-ship="'+i+'">'+s.icon+" "+s.name+" · "+s.size+'</button>'}).join("");
- $("placeShips").querySelectorAll("[data-ship]").forEach(function(el){el.onclick=function(){
-  placeSel=+el.getAttribute("data-ship");placeHoriz=placeFleet[placeSel].horiz!==false;renderPlace()}});
- $("placeStatus").textContent="Tap the sea to move the "+placeFleet[placeSel].name}
-function placeAt(i){var ship=placeFleet[placeSel],r=Math.floor(i/10),c=i%10,cells=[];
- for(var k=0;k<ship.size;k++){var rr=placeHoriz?r:r+k,cc=placeHoriz?c+k:c;
-  if(rr>9||cc>9){toast("🚢 That ship hangs off the edge — try again!");return}cells.push(rr*10+cc)}
- var clash=placeFleet.some(function(s,si){return si!==placeSel&&s.cells.some(function(x){return cells.indexOf(x)>=0})});
- if(clash){toast("🚢 Ships can't overlap — try another spot!");return}
- ship.cells=cells;ship.horiz=placeHoriz;audio();tone(520,.18,"triangle",.2,760);
- if(placeSel<SHIPS.length-1)placeSel++;renderPlace()}
+ b.innerHTML=boardHTML(function(i){var s=shipAt(placeFleet,i);return s?"ship":""},
+  shipsOverlay(placeFleet,{sel:placeSel,interactive:true}));
+ positionOverlays(b);
+ b.querySelectorAll("[data-cell]").forEach(function(el){
+  el.onclick=function(){placeAt(+el.getAttribute("data-cell"))}});
+ b.querySelectorAll("[data-ship-art]").forEach(function(el){
+  wireShipDrag(el,+el.getAttribute("data-ship-art"))});
+ b.querySelectorAll("[data-rot]").forEach(function(el){
+  el.addEventListener("pointerdown",function(e){e.stopPropagation()});
+  el.onclick=function(e){e.stopPropagation();rotateShip(+el.getAttribute("data-rot"))}});
+ placeStatus()}
+var lastShipTap={idx:-1,at:0};
+function wireShipDrag(el,idx){
+ el.addEventListener("keydown",function(e){
+  var ship=placeFleet[idx],o=shipOrigin(ship),hz=shipHoriz(ship),r=o.r,c=o.c;
+  if(e.key==="ArrowLeft")c--;else if(e.key==="ArrowRight")c++;
+  else if(e.key==="ArrowUp")r--;else if(e.key==="ArrowDown")r++;
+  else if(e.key==="r"||e.key==="R"||e.key==="Enter"||e.key===" "){
+   e.preventDefault();placeSel=idx;rotateShip(idx);return}
+  else return;
+  e.preventDefault();placeSel=idx;
+  var cells=candidateCells(ship,r,c,hz);
+  if(cells&&cellsFree(cells,idx)){ship.cells=cells;ship.horiz=hz;
+   audio();tone(520,.14,"triangle",.16,720);renderPlace();
+   var n=$("placeBoard").querySelector('[data-ship-art="'+idx+'"]');if(n)n.focus()}
+  else{tone(180,.16,"sine",.16);placeStatus("🚢 No room there — try another spot!")}});
+ el.addEventListener("pointerdown",function(e){
+  if(e.target.closest&&e.target.closest("[data-rot]"))return;
+  e.preventDefault();audio();
+  var board=$("placeBoard"),cellEl=board.querySelector("[data-cell]");
+  var cellPx=cellEl?cellEl.offsetWidth+2.5:34;
+  var ship=placeFleet[idx],o=shipOrigin(ship),hz=shipHoriz(ship);
+  var startX=e.clientX,startY=e.clientY,dragging=false,cand=null,candOK=false;
+  placeSel=idx;
+  board.querySelectorAll("[data-ship-art]").forEach(function(x){
+   x.classList.toggle("sel",+x.getAttribute("data-ship-art")===idx)});
+  placeStatus();
+  try{el.setPointerCapture(e.pointerId)}catch(err){}
+  function clearPreview(){board.querySelectorAll(".cell.preview,.cell.bad").forEach(function(x){
+   x.classList.remove("preview","bad")})}
+  function move(ev){
+   var dx=ev.clientX-startX,dy=ev.clientY-startY;
+   if(!dragging&&Math.hypot(dx,dy)<7)return;
+   dragging=true;el.classList.add("dragging");
+   el.style.transform="translate("+dx+"px,"+dy+"px) scale(1.05)";
+   var r=o.r+Math.round(dy/cellPx),c=o.c+Math.round(dx/cellPx);
+   cand=candidateCells(ship,r,c,hz);
+   candOK=!!cand&&cellsFree(cand,idx);
+   clearPreview();
+   var showCells=cand||candidateCells(ship,
+     Math.max(0,Math.min(hz?9:10-ship.size,r)),Math.max(0,Math.min(hz?10-ship.size:9,c)),hz);
+   if(showCells)showCells.forEach(function(i){
+    var cell=board.querySelector('[data-cell="'+i+'"]');
+    if(cell)cell.classList.add(candOK?"preview":"bad")});
+   el.classList.toggle("badShip",!candOK);
+   placeStatus(candOK?"⚓ "+ship.name+" → "+coord(cand[0])+" — let go!":
+    "🚢 No room there — ships can't overlap or hang off the edge");
+  }
+  function up(ev){
+   el.removeEventListener("pointermove",move);
+   el.removeEventListener("pointerup",up);
+   el.removeEventListener("pointercancel",up);
+   clearPreview();el.classList.remove("dragging","badShip");
+   if(dragging){
+    if(candOK&&cand){ship.cells=cand;ship.horiz=hz;SFX.splash();
+     tone(520,.18,"triangle",.2,760);renderPlace()}
+    else{el.style.transform="";tone(180,.2,"sine",.18);
+     placeStatus("🚢 "+ship.name+" bounced back — try another spot!");
+     setTimeout(renderPlace,190)}
+    return;
+   }
+   el.style.transform="";
+   var now=Date.now();
+   if(lastShipTap.idx===idx&&now-lastShipTap.at<380){
+    lastShipTap={idx:-1,at:0};rotateShip(idx);return}
+   lastShipTap={idx:idx,at:now};
+   tone(640,.1,"triangle",.14,860);renderPlace();
+  }
+  el.addEventListener("pointermove",move);
+  el.addEventListener("pointerup",up);
+  el.addEventListener("pointercancel",up);
+ });
+}
+function rotateShip(idx){var ship=placeFleet[idx],o=shipOrigin(ship),hz=!shipHoriz(ship);
+ placeSel=idx;audio();
+ /* try anchor, then slide back along the new axis until it fits */
+ for(var shift=0;shift<ship.size;shift++){
+  var r=hz?o.r:o.r-shift,c=hz?o.c-shift:o.c;
+  var cells=candidateCells(ship,r,c,hz);
+  if(cells&&cellsFree(cells,idx)){ship.cells=cells;ship.horiz=hz;
+   tone(600,.16,"triangle",.2,900);SFX.splash();renderPlace();
+   placeStatus("🔄 "+ship.name+" turned "+(hz?"sideways ↔":"up-down ↕")+" — drag it anywhere!");
+   return}}
+ tone(180,.2,"sine",.18);
+ placeStatus("🚢 No room to turn the "+ship.name+" here — drag it somewhere roomier!");
+ var el=$("placeBoard").querySelector('[data-ship-art="'+idx+'"]');
+ if(el){el.style.transform="translateX(-5px)";setTimeout(function(){el.style.transform=""},90);
+  setTimeout(function(){el.style.transform="translateX(5px)"},180);
+  setTimeout(function(){el.style.transform=""},270)}}
+function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
+ var r=Math.floor(i/10),c=i%10;
+ /* tap the sea: centre the ship on the tap where possible */
+ var or=hz?r:r-Math.floor(ship.size/2),oc=hz?c-Math.floor(ship.size/2):c;
+ var cells=candidateCells(ship,or,oc,hz)||candidateCells(ship,r,c,hz);
+ if(!cells||!cellsFree(cells,placeSel)){
+  cells=candidateCells(ship,r,c,hz);
+  if(!cells||!cellsFree(cells,placeSel)){
+   toast("🚢 No room there — drag the "+ship.name+" instead!");return}}
+ ship.cells=cells;ship.horiz=hz;audio();SFX.splash();tone(520,.18,"triangle",.2,760);
+ renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
  if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"🎅 Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
- else if(cur.role==="creator"){cur.waiting=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
-  post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,
+ else if(cur.role==="creator"){cur.waiting=true;cur.test=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
+  post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1,
    fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
-  post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp});
+  post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1});
   logLine(cur,cur.opp==="Anyone"?"🌍 Open challenge sent! Waiting for a challenger to join…":
    "⚔️ Challenge sent to "+cur.opp+"! They fire first when they join.")}
  else{post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
   post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
   cur.turn=me;logLine(cur,"⚓ Fleet hidden! You fire first, Captain "+me+"!")}
- saveGames();openBattle();SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!")}
+ saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!")}
 /* ---------- battle ---------- */
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
  openBattle();if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
-function openBattle(){show("s-battle");viewMine=false;aimCell=null;selWpn="shot";renderBattle()}
+function openBattle(){show("s-battle");viewMine=false;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML="⚓ vs <span class='r'>"+g.opp+"</span>";
  var st,sub="";
  if(g.winner){st=g.winner===me?"🏆 VICTORY, Captain "+me+"!":"💀 "+g.opp+" sank your fleet";
   sub=g.winner===me?"Santa's fleet is safe! 🎄":"The Grinch wins this time… rematch?"}
- else if(g.waiting){st="⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
+ else if(g.waiting){st=g.test?"🧪 TestCaptain is joining…":"⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st="⏳ Waiting for "+g.opp+" to hide their fleet…";sub="Moves appear by themselves when they play."}
  else if(g.turn===me){st="🎯 Your turn, Captain "+me+"!";sub=aimCell==null?"Pick a weapon, tap a square, then FIRE!":"Aim locked: "+coord(aimCell)}
@@ -444,22 +694,36 @@ function renderBattle(){if(!cur)return;var g=cur;
  $("battleStatus").textContent=st;$("battleSub").textContent=sub;
  $("tabEnemy").classList.toggle("sel",!viewMine);$("tabMine").classList.toggle("sel",viewMine);
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
+ var sunkCellsE=new Set(),sunkCellsM=new Set();
+ sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
+ sunkM.forEach(function(s){s.cells.forEach(function(c){sunkCellsM.add(c)})});
+ var overlay="";
+ if(viewMine&&g.fleet)overlay=shipsOverlay(g.fleet,{
+   sunk:function(s){return sunkM.indexOf(s)>=0},
+   hurt:function(s){return s.cells.some(function(c){return g.oppHits.has(c)})&&sunkM.indexOf(s)<0}})+
+  markersOverlay(g.oppShots,g.oppHits,sunkCellsM);
+ else if(g.oppFleet)overlay=shipsOverlay(g.oppFleet,{
+   only:function(s){return sunkE.indexOf(s)>=0},
+   sunk:function(){return true}})+
+  markersOverlay(g.myShots,g.myHits,sunkCellsE);
  $("battleBoard").innerHTML=boardHTML(function(i){
-  if(viewMine){if(g.oppHits.has(i))return sunkM.some(function(s){return s.cells.indexOf(i)>=0})?"sunk":"hit";
-   if(g.oppShots.has(i))return "miss";var ms=shipAt(g.fleet,i);return ms?"ship ship"+g.fleet.indexOf(ms):""}
-  if(g.myHits.has(i))return sunkE.some(function(s){return s.cells.indexOf(i)>=0})?"sunk":"hit";
+  if(viewMine){if(g.oppHits.has(i))return sunkCellsM.has(i)?"sunk":"hit";
+   if(g.oppShots.has(i))return "miss";return shipAt(g.fleet,i)?"ship":""}
+  if(g.myHits.has(i))return sunkCellsE.has(i)?"sunk":"hit";
   if(g.myShots.has(i))return "miss";
   if(g.radar.has(i))return "radar";
-  return ""});
+  return ""},overlay);
+ positionOverlays($("battleBoard"));
  $("battleBoard").querySelectorAll("[data-cell]").forEach(function(el){
   var i=+el.getAttribute("data-cell");
   if(!viewMine&&aimCell===i)el.classList.add("aim");
   el.onclick=function(){if(viewMine||!myTurn())return;
    if(selWpn==="shot"&&(g.myShots.has(i)))return;
    aimCell=i;audio();tone(700,.1,"triangle",.15,980);renderBattle()}});
- $("enemyFleet").innerHTML=(g.oppFleet?g.oppFleet:SHIPS).map(function(s){
+ $("enemyFleet").innerHTML=(g.oppFleet?g.oppFleet:SHIPS).map(function(s,i){
   var dead=g.oppFleet&&s.cells.every(function(c){return g.myHits.has(c)});
-  return '<span class="shipChip'+(dead?" dead":"")+'">'+s.icon+" "+s.name+'</span>'}).join("");
+  return '<span class="shipChip'+(dead?" dead":"")+'"><span class="miniShip">'+
+   shipArtSVG(s,i,true)+"</span>"+s.name+(dead?" 💀":"")+'</span>'}).join("");
  document.querySelectorAll("#weapons .wpn").forEach(function(b){var w=b.getAttribute("data-wpn");
   b.classList.toggle("sel",selWpn===w);
   var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="×"+g.wpn[w];
@@ -527,7 +791,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
   if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!");
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
-  busy=false;saveGames();renderBattle();
+  busy=false;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
  },w==="torpedo"?850:650);
  renderBattle()}
@@ -554,7 +818,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
      logLine(g,(L.r==="hit"?"💥 ":"🌊 ")+g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
       (L.sunk?" They sank your "+L.sunk+"!":""));
      announce=L}}});
-  if(changed){saveGames();
+  if(changed){saveGames();scheduleTestOpponent(g);
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
     renderBattle();
     if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!");toast("🚢 "+g.opp+" joined — battle on!")}
@@ -566,7 +830,71 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
      else if(g.turn===me)toast("🎯 Your turn, Captain "+me+"!")}}
    refreshEntry()}
   return changed})}
-/* ---------- Captain Grinch AI ---------- */
+
+/* ---------- test player (while unreleased) ----------
+   James, 24 Dec: pretend another player joins so the multiplayer flow
+   can be tested — TestCaptain ALWAYS joins new games and responds to
+   every move, posting real join/move rows as a second player.
+   Multiplayer only: no vs-computer / practice option in the UI.
+   Remove auto-join when James releases the game. */
+var TEST_NAME="TestCaptain",testTimers={};
+function scheduleTestOpponent(g){
+ if(!g||g.ai||!g.test||g.winner||g.role!=="creator")return;
+ if(!g.oppFleet){
+  var jk="join:"+g.id;if(testTimers[jk])return;
+  testTimers[jk]=setTimeout(function(){delete testTimers[jk];
+   if(g.winner||g.oppFleet)return;
+   getBoard("bs-"+g.id).then(function(rows){
+    var realJoin=rows.some(function(r){var m=metaOf(r);
+     return m.t==="join"&&m.from&&m.from!==TEST_NAME&&m.from!==me});
+    if(realJoin){syncGame(g.id);return}
+    if(g.winner||g.oppFleet)return;
+    var fleet=randomFleet();
+    postAs(TEST_NAME,"bs-"+g.id,{t:"join",from:TEST_NAME,test:1,
+     fleet:encFleet(fleet,g.id),hash:hashStr(fleetStr(fleet))});
+    postAs(TEST_NAME,"bs-lobby",{t:"join",id:g.id,from:TEST_NAME,to:me,test:1});
+    setTimeout(function(){syncGame(g.id).then(function(){
+     if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},700);
+   });
+  },2600);
+  return;
+ }
+ if(g.opp===TEST_NAME&&g.turn===TEST_NAME){
+  var mk="move:"+g.id+":"+g.oppShots.size;if(testTimers[mk])return;
+  testTimers[mk]=setTimeout(function(){delete testTimers[mk];testFire(g)},1400);
+ }
+}
+function testTarget(g){
+ /* hunt around unsunk hits first, else checkerboard hunt */
+ var sunk=new Set();sunkShips(g.fleet,g.oppHits).forEach(function(s){
+  s.cells.forEach(function(c){sunk.add(c)})});
+ var opts=[];
+ g.oppHits.forEach(function(i){if(sunk.has(i))return;
+  var r=Math.floor(i/10),c=i%10;
+  [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
+   var rr=r+d[0],cc=c+d[1];
+   if(rr>=0&&rr<=9&&cc>=0&&cc<=9&&!g.oppShots.has(rr*10+cc))opts.push(rr*10+cc)})});
+ if(!opts.length)for(var i=0;i<100;i++)
+  if(!g.oppShots.has(i)&&(Math.floor(i/10)+i%10)%2===0)opts.push(i);
+ if(!opts.length)for(var j=0;j<100;j++)if(!g.oppShots.has(j))opts.push(j);
+ return opts[Math.floor(Math.random()*opts.length)];
+}
+function testFire(g){
+ if(!g||g.winner||g.opp!==TEST_NAME||g.turn!==TEST_NAME)return;
+ var target=testTarget(g);if(target==null)return;
+ var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
+ var won=checkWin(g);
+ g.turn=won?null:(res.hit?TEST_NAME:me);
+ g.testSeq=(g.testSeq||0)+1;
+ postAs(TEST_NAME,"bs-"+g.id,{t:"move",by:TEST_NAME,seq:g.testSeq,test:1,
+  shots:maskEnc(g.oppShots),hits:maskEnc(g.oppHits),radar:maskEnc(new Set()),
+  wpn:g.oppWpn,turn:g.turn,winner:g.winner,
+  last:{c:target,w:"shot",r:res.hit?"hit":"miss",sunk:res.sunk?res.sunk.name:""}});
+ saveGames();
+ setTimeout(function(){syncGame(g.id).then(function(){
+  if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},600);
+}
+/* ---------- legacy Captain Grinch AI (existing games only; no new option) ---------- */
 var aiMemory={};
 function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
  var mem=aiMemory[g.id]||(aiMemory[g.id]={queue:[]});
@@ -623,12 +951,9 @@ document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(
  if($("s-place").classList.contains("on")||$("s-how").classList.contains("on")){show("s-entry");refreshEntry()}
  else{show("s-entry");refreshEntry()}}});
 $("newGameBtn").onclick=function(){if(!selOpp)return;audio();
- var ai=selOpp==="Captain Grinch";
- var id=ai?"ai-"+Date.now().toString(36):Math.random().toString(36).slice(2,8);
- cur=newLocal(id,selOpp,"creator",ai);games[id]=cur;saveGames();startPlacement()};
-$("rotateBtn").onclick=function(){placeHoriz=!placeHoriz;audio();tone(600,.12,"triangle",.18,820);
- $("placeStatus").textContent="Ship turned "+(placeHoriz?"sideways ↔":"up-down ↕")+" — tap the sea"};
-$("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace()};
+ var id=Math.random().toString(36).slice(2,8);
+ cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
+$("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("🎲 Shuffled! Drag any ship to tweak it")};
 $("readyBtn").onclick=function(){audio();confirmPlacement()};
 $("palBtn").onclick=function(){look.pal=(look.pal+1)%PALS.length;applyLook();audio();tone(760,.15,"triangle",.2,1080);
  toast("🎨 Ship colours: "+PALS[look.pal].name)};
@@ -642,7 +967,7 @@ $("battleBack").onclick=function(){renderLobby()};
 $("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
  post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
  toast("🙅 Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
-renderName();refreshMute();refreshEntry();show("s-entry");
+renderName();refreshMute();refreshEntry();renderParade();show("s-entry");
 syncLobby();
 /* live waiting: poll lobby + open battle so joins/moves pop in */
 setInterval(function(){if(document.hidden)return;

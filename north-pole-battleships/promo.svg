@@ -26,11 +26,19 @@
 <circle cx="390" cy="362" r="14" fill="#ef476f"/><circle cx="500" cy="344" r="14" fill="#ffd166"/>
 <circle cx="610" cy="356" r="14" fill="#06d6a0"/><circle cx="720" cy="362" r="14" fill="#4cc9f0"/>
 </g>
+<g>
+<g transform="translate(70,452)"><path d="M0 34 L150 34 L132 52 L18 52Z" fill="#c0392b"/><rect x="42" y="14" width="58" height="22" rx="6" fill="#aebfcf"/><circle cx="72" cy="8" r="11" fill="#ffd9a8"/><path d="M60 4 Q72-12 86 2 L82 10 Q72 2 64 12Z" fill="#e2574c"/></g>
+<g transform="translate(270,462)"><path d="M0 30 L128 30 L112 46 L16 46Z" fill="#6d4c41"/><rect x="44" y="8" width="42" height="24" rx="6" fill="#d7e3ee"/><rect x="58" y="-8" width="9" height="18" fill="#3c4a59"/><circle cx="112" cy="22" r="6" fill="#e2574c"/></g>
+<g transform="translate(450,466)"><path d="M0 28 L104 28 L90 42 L14 42Z" fill="#2e7d32"/><rect x="30" y="8" width="42" height="22" rx="6" fill="#fff3d6"/><circle cx="51" cy="16" r="10" fill="#ffd9a8"/><path d="M40 12 Q51-6 66 8 L60 16 Q51 8 44 18Z" fill="#2e9e5b"/></g>
+<g transform="translate(610,470)"><ellipse cx="52" cy="26" rx="54" ry="17" fill="#1565c0"/><rect x="38" y="-2" width="30" height="18" rx="7" fill="#0d47a1"/><ellipse cx="53" cy="7" rx="10" ry="8" fill="#fff"/><circle cx="49" cy="5" r="2" fill="#123"/><circle cx="57" cy="5" r="2" fill="#123"/></g>
+<g transform="translate(770,466)"><path d="M0 28 L86 28 L74 42 L12 42Z" fill="#c2185b"/><path d="M42 26 L42-16" stroke="#fff" stroke-width="7"/><path d="M42 24 L42-14" stroke="#e2574c" stroke-width="7" stroke-dasharray="8 9"/><path d="M47-12 L78 20 L47 24Z" fill="#fff7ea"/></g>
+<g transform="translate(910,458)"><path d="M0 32 L170 32 L150 50 L20 50Z" fill="#7a3b16"/><rect x="48" y="10" width="66" height="24" rx="6" fill="#8a97a5"/><circle cx="82" cy="2" r="12" fill="#ffd9a8"/><path d="M68-2 Q82-20 98-4 L93 5 Q82-3 73 7Z" fill="#e2574c"/></g>
+</g>
 <path d="M0 520 q75-38 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V630 H0 Z" fill="#0d6ea8" opacity=".9"/>
 <path d="M0 562 q75-32 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V630 H0 Z" fill="#0a527a"/>
 <rect x="0" y="0" width="1200" height="118" fill="#06283d" opacity=".88"/>
 <text x="600" y="80" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, Arial, sans-serif" font-size="66" font-weight="800" fill="#ffffff">North Pole <tspan fill="#ffd93d">Battleships</tspan></text>
 <rect x="972" y="132" width="196" height="54" rx="27" fill="#ffd93d"/>
-<text x="1070" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#7a2d00">✨ NEW!</text>
-<text x="600" y="596" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff">Hide Santa's fleet · call B5! · torpedoes, salvos &amp; radar</text>
+<text x="1070" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#7a2d00">NEW!</text>
+<text x="600" y="596" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff">Drag Santa's drawn fleet into hiding · call B5! · torpedoes &amp; radar</text>
 </svg>
