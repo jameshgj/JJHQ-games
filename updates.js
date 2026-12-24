@@ -467,3 +467,395 @@ function show(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);
 else show();
 })();
+
+/* Clickable profiles + nudge (James, 24 Dec 2026 15:28 PT): wherever
+   a person's profile image / name shows — splash, leaderboards,
+   in-game boards, Connect Four / Battleships lobbies and versus
+   chips, wave toast — tapping it opens their profile popup, where
+   you can send them a silly nudge (wave / fart / burp / surprise,
+   same wave board the toast replies use). The popup's Back button
+   (chevron, top-left) returns straight to the game exactly as you
+   left it — no navigation, game state untouched; ✕, backdrop tap
+   and Escape do the same. Sending a nudge confirms, then closes
+   back to the game by itself. Where the row itself does something
+   else (Join a game, pick a challenge opponent), only the avatar
+   opens the profile so the row action still works. */
+(function(){
+  if(window.__jjhqProfile)return;window.__jjhqProfile=1;
+  var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+    return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
+  function myName(){return oneWord(ls("jjhq_player_name")||"")}
+  var SKIP={test:1,testcaptain:1,testelf:1,testsanta:1,anonymous:1,anyone:1,
+    player:1,you:1,opponent:1,someone:1,waiting:1,captain:1};
+  function validName(n){
+    n=oneWord(n);
+    return /^[A-Za-z][A-Za-z'-]{1,14}$/.test(n)&&!SKIP[n.toLowerCase()]?n:"";
+  }
+  function charSVG(inner){
+    return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+"</svg>";
+  }
+  var CHARACTERS=[
+    {name:"HumBird",svg:charSVG('<ellipse cx="22" cy="27" rx="15" ry="13" fill="#2fbf71"/><ellipse cx="20" cy="32" rx="8" ry="6" fill="#d8fff6"/><path d="M35 24l11-2-10 6z" fill="#ffb703"/><circle cx="29" cy="22" r="3" fill="#2b2140"/><circle cx="30" cy="21" r="1.1" fill="#fff"/><path d="M14 16q6-8 13-6-4 5-9 7z" fill="#e84393"/><ellipse cx="15" cy="27" rx="7" ry="4.5" fill="#e84393" transform="rotate(-24 15 27)"/>')},
+    {name:"Brighton Seagull",svg:charSVG('<ellipse cx="23" cy="28" rx="16" ry="13" fill="#f4f7fa"/><path d="M9 24q14-10 28-2-14 3-28 2z" fill="#b9c6d4"/><circle cx="33" cy="19" r="8" fill="#fff"/><path d="M40 20l8 2-8 3z" fill="#ffb703"/><circle cx="35" cy="17" r="2" fill="#2b2140"/><path d="M26 13q7-9 15-6l3 5q-8-2-14 4z" fill="#e2574c"/><circle cx="45" cy="12" r="3.4" fill="#fff"/><path d="M25 14q9-4 17 0l-1 4q-8-3-15 0z" fill="#fff"/><rect x="38" y="30" width="8" height="10" rx="1.6" fill="#e2574c"/><path d="M40 30l-1-6M43 30V23M46 30l1-6" stroke="#ffd93d" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="36" r="3.4" fill="#ffb3d9"/>')},
+    {name:"Critter",svg:charSVG('<circle cx="13" cy="14" r="6.5" fill="#b07a45"/><circle cx="35" cy="14" r="6.5" fill="#b07a45"/><circle cx="13" cy="14" r="3" fill="#ffb3d9"/><circle cx="35" cy="14" r="3" fill="#ffb3d9"/><circle cx="24" cy="27" r="15" fill="#d9a05b"/><ellipse cx="24" cy="33" rx="8" ry="6" fill="#fff3e0"/><circle cx="18" cy="25" r="2.6" fill="#2b2140"/><circle cx="30" cy="25" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#e84393"/><rect x="21.5" y="34" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8b0"/><path d="M13 13q8-10 19-7l4 6q-10-3-18 3z" fill="#e2574c"/><circle cx="37" cy="12" r="3.6" fill="#fff"/><path d="M12 14q12-5 24 0l-1 4.4q-11-4-22 0z" fill="#fff"/>')},
+    {name:"Silly Duck",svg:charSVG('<circle cx="24" cy="26" r="16" fill="#ffd93d"/><path d="M13 16q11-11 24-4l-3 6q-9-5-18 0z" fill="#e2574c"/><circle cx="38" cy="13" r="4.4" fill="#fff"/><circle cx="18" cy="24" r="2.6" fill="#2b2140"/><circle cx="30" cy="24" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="32" rx="8" ry="4.6" fill="#ff8a3d"/><path d="M17 32h14" stroke="#d96c1e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="36" cy="31" r="3.2" fill="#ffb3d9"/>')},
+    {name:"Santa's Elf",svg:charSVG('<path d="M8 24l-6-3 7-3M40 24l6-3-7-3" fill="#ffd9b3"/><circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M11 20q3-15 17-16l8 8q-13-3-20 8z" fill="#2e9e5b"/><circle cx="37" cy="12" r="4" fill="#ffe066"/><path d="M10 21q14-6 28 0l-2 5q-12-5-24 0z" fill="#e2574c"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M19 35q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="34" r="3" fill="#ffb3a0"/><circle cx="34" cy="34" r="3" fill="#ffb3a0"/>')},
+    {name:"Dewi the dragon",svg:charSVG('<path d="M12 14l-4-8 9 4M36 14l4-8-9 4" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#e2574c"/><ellipse cx="24" cy="34" rx="9" ry="7" fill="#ffb3a0"/><circle cx="18" cy="23" r="2.6" fill="#2b2140"/><circle cx="30" cy="23" r="2.6" fill="#2b2140"/><circle cx="21" cy="32" r="1.6" fill="#8a2b20"/><circle cx="27" cy="32" r="1.6" fill="#8a2b20"/><path d="M19 38q5 3 10 0" stroke="#8a2b20" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Quentin panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="26" r="16" fill="#fff"/><ellipse cx="17" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(-16 17 24)"/><ellipse cx="31" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(16 31 24)"/><circle cx="18" cy="23" r="1.7" fill="#fff"/><circle cx="30" cy="23" r="1.7" fill="#fff"/><ellipse cx="24" cy="31" rx="3.2" ry="2.4" fill="#2b2140"/><circle cx="13" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="35" cy="31" r="3.2" fill="#ffb3d9"/>')},
+    {name:"Harvey owl",svg:charSVG('<path d="M11 15l5-7 4 6M37 15l-5-7-4 6" fill="#2e9e5b"/><ellipse cx="24" cy="27" rx="16" ry="15" fill="#37b24d"/><circle cx="17" cy="24" r="6" fill="#fff"/><circle cx="31" cy="24" r="6" fill="#fff"/><circle cx="17" cy="24" r="2.8" fill="#2b2140"/><circle cx="31" cy="24" r="2.8" fill="#2b2140"/><path d="M21 30h6l-3 5z" fill="#ffb703"/><ellipse cx="24" cy="37" rx="7" ry="4" fill="#d3f9d8"/>')},
+    {name:"Block Bash hero",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="4" fill="#e8b88a"/><path d="M10 13a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6H10z" fill="#5a3a1e"/><rect x="16" y="23" width="5" height="4" fill="#fff"/><rect x="27" y="23" width="5" height="4" fill="#fff"/><rect x="18" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="27" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="21" y="31" width="6" height="3" fill="#b5651d"/>')},
+    {name:"Pocket Pal",svg:charSVG('<ellipse cx="24" cy="26" rx="15" ry="17" fill="#ffb3d9"/><path d="M12 18q6-6 12 0t12 0" stroke="#e84393" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="27" r="2.6" fill="#2b2140"/><circle cx="30" cy="27" r="2.6" fill="#2b2140"/><path d="M20 34q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="33" r="3" fill="#ff8fab"/><circle cx="35" cy="33" r="3" fill="#ff8fab"/>')},
+    {name:"JJHQ Drive car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#f4f7fa"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#35a7e8"/><rect x="6" y="31" width="36" height="8" rx="4" fill="#e2574c"/><circle cx="14" cy="40" r="4.6" fill="#2b2140"/><circle cx="34" cy="40" r="4.6" fill="#2b2140"/><circle cx="14" cy="40" r="1.8" fill="#fff"/><circle cx="34" cy="40" r="1.8" fill="#fff"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
+    {name:"Christmas Tree",svg:charSVG('<path d="M24 4l9 13H15zM24 13l12 16H12zM24 23l14 17H10z" fill="#2e9e5b"/><rect x="21" y="40" width="6" height="6" fill="#8a5a2b"/><path d="M24 2l1.8 3.6L30 6l-3 3 .8 4.2L24 11l-3.8 2.2L21 9 18 6l4.2-.4z" fill="#ffe066"/><circle cx="19" cy="24" r="2.6" fill="#e84393"/><circle cx="29" cy="29" r="2.6" fill="#35a7e8"/><circle cx="21" cy="34" r="2.6" fill="#ffb703"/><circle cx="31" cy="37" r="2.4" fill="#e2574c"/>')},
+    {name:"Santa",svg:charSVG('<circle cx="24" cy="24" r="14" fill="#ffd9b3"/><path d="M10 20q2-14 16-15l9 9q-14-4-21 7z" fill="#e2574c"/><circle cx="36" cy="14" r="4.4" fill="#fff"/><path d="M9 21q15-6 30 0l-1 5q-14-5-28 0z" fill="#fff"/><path d="M12 30q12 16 24 0l-3 12q-9 5-18 0z" fill="#fff"/><circle cx="19" cy="27" r="2.3" fill="#2b2140"/><circle cx="29" cy="27" r="2.3" fill="#2b2140"/><circle cx="24" cy="32" r="3" fill="#ffb3a0"/>')},
+    {name:"Creeper",svg:charSVG('<rect x="9" y="8" width="30" height="32" rx="4" fill="#37b24d"/><rect x="14" y="13" width="6" height="6" fill="#2b8a3e"/><rect x="30" y="30" width="6" height="6" fill="#2b8a3e"/><rect x="15" y="19" width="6" height="7" fill="#17301f"/><rect x="27" y="19" width="6" height="7" fill="#17301f"/><path d="M21 26h6v5h4v7h-5v-4h-4v4h-5v-7h4z" fill="#17301f"/>')},
+    {name:"RAWR Burger",svg:charSVG('<path d="M8 22q16-15 32 0z" fill="#f5b942"/><circle cx="18" cy="15" r="1.6" fill="#fff3d6"/><circle cx="26" cy="12" r="1.6" fill="#fff3d6"/><circle cx="32" cy="16" r="1.6" fill="#fff3d6"/><rect x="8" y="23" width="32" height="5" rx="2.5" fill="#7ac74f"/><rect x="9" y="29" width="30" height="6" rx="3" fill="#8a5a2b"/><path d="M8 36h32q-16 8-32 0z" fill="#f5b942"/><circle cx="19" cy="26" r="1.8" fill="#2b2140"/><circle cx="29" cy="26" r="1.8" fill="#2b2140"/>')},
+    {name:"Arthur tiger",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f08c00"/><circle cx="35" cy="13" r="6.5" fill="#f08c00"/><circle cx="24" cy="26" r="16" fill="#ffa94d"/><path d="M24 10v6M14 14l4 4M34 14l-4 4" stroke="#7a3b00" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="7" ry="5" fill="#fff3e0"/><path d="M21 30h6l-3 3.4z" fill="#e2574c"/>')},
+    {name:"George gorilla",svg:charSVG('<circle cx="10" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="38" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="24" cy="25" r="16" fill="#7a5fd0"/><ellipse cx="24" cy="29" rx="11" ry="9" fill="#d9c8ff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><circle cx="21" cy="30" r="1.5" fill="#5f4b8b"/><circle cx="27" cy="30" r="1.5" fill="#5f4b8b"/><path d="M19 35q5 3 10 0" stroke="#5f4b8b" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Rhodri cheetah",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f5b942"/><circle cx="35" cy="13" r="6.5" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#ffd93d"/><circle cx="14" cy="20" r="1.8" fill="#8a5a2b"/><circle cx="34" cy="19" r="1.8" fill="#8a5a2b"/><circle cx="24" cy="13" r="1.8" fill="#8a5a2b"/><circle cx="12" cy="31" r="1.8" fill="#8a5a2b"/><circle cx="36" cy="32" r="1.8" fill="#8a5a2b"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="6.5" ry="4.6" fill="#fff8db"/><path d="M21 30h6l-3 3.2z" fill="#8a5a2b"/>')},
+    {name:"Bao panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="25" r="15" fill="#fff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="29" rx="3" ry="2.2" fill="#2b2140"/><path d="M11 36q13 7 26 0l-2 7q-11 5-22 0z" fill="#35a7e8"/>')},
+    {name:"Bolt robot",svg:charSVG('<path d="M24 6v7" stroke="#9aa7b8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3.4" fill="#ffe066"/><rect x="9" y="13" width="30" height="26" rx="7" fill="#b9c6d4"/><rect x="13" y="18" width="22" height="13" rx="5" fill="#17301f"/><circle cx="19" cy="24" r="2.8" fill="#37e08b"/><circle cx="29" cy="24" r="2.8" fill="#37e08b"/><path d="M19 35h10" stroke="#5f6b7a" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="26" r="3.4" fill="#e84393"/><circle cx="41" cy="26" r="3.4" fill="#e84393"/>')},
+    {name:"Pippa compass",svg:charSVG('<circle cx="24" cy="25" r="17" fill="#f5b942"/><circle cx="24" cy="25" r="13" fill="#fff8db"/><path d="M24 14l4 11-4-3-4 3z" fill="#e2574c"/><path d="M24 36l-4-11 4 3 4-3z" fill="#35a7e8"/><circle cx="24" cy="25" r="2.6" fill="#2b2140"/><circle cx="17" cy="19" r="1.8" fill="#2b2140"/><circle cx="31" cy="19" r="1.8" fill="#2b2140"/>')},
+    {name:"Granny Explorer",svg:charSVG('<circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M8 19q16-9 32 0l-3 5q-13-6-26 0z" fill="#b07a45"/><path d="M15 17q2-9 9-9t9 9z" fill="#d9a05b"/><circle cx="18" cy="28" r="5" fill="none" stroke="#5f4b8b" stroke-width="2.2"/><circle cx="30" cy="28" r="5" fill="none" stroke="#5f4b8b" stroke-width="2.2"/><circle cx="18" cy="28" r="1.8" fill="#2b2140"/><circle cx="30" cy="28" r="1.8" fill="#2b2140"/><path d="M19 37q5 3 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/>')},
+    {name:"Bella Bunny",svg:charSVG('<ellipse cx="16" cy="12" rx="5" ry="11" fill="#e7e0f5"/><ellipse cx="32" cy="12" rx="5" ry="11" fill="#e7e0f5"/><ellipse cx="16" cy="13" rx="2.4" ry="7" fill="#ffb3d9"/><ellipse cx="32" cy="13" rx="2.4" ry="7" fill="#ffb3d9"/><circle cx="24" cy="30" r="14" fill="#fff"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M22 33h4l-2 2.6z" fill="#e84393"/><rect x="21.5" y="36" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8e8"/>')},
+    {name:"Ffion fox",svg:charSVG('<path d="M11 18L8 5l12 7M37 18l3-13-12 7" fill="#e8590c"/><circle cx="24" cy="27" r="15" fill="#fd7e35"/><path d="M12 31q12 13 24 0l-4 10q-8 4-16 0z" fill="#fff3e0"/><circle cx="18" cy="25" r="2.5" fill="#2b2140"/><circle cx="30" cy="25" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="33" rx="3.2" ry="2.4" fill="#2b2140"/>')},
+    {name:"Huw hedgehog",svg:charSVG('<path d="M24 7l4 7 8-4-2 9 9 1-6 7 7 6-10 2 3 9-9-5-4 8-4-8-9 5 3-9-10-2 7-6-6-7 9-1-2-9 8 4z" fill="#8a5a2b"/><circle cx="24" cy="27" r="12" fill="#ffd9b3"/><circle cx="19" cy="25" r="2.3" fill="#2b2140"/><circle cx="29" cy="25" r="2.3" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#5a3a1e"/><circle cx="15" cy="31" r="2.8" fill="#ffb3a0"/><circle cx="33" cy="31" r="2.8" fill="#ffb3a0"/>')},
+    {name:"Princess Megan",svg:charSVG('<path d="M14 14l4-9 6 7 6-7 4 9z" fill="#ffe066"/><circle cx="18" cy="5" r="2.4" fill="#e84393"/><circle cx="30" cy="5" r="2.4" fill="#35a7e8"/><circle cx="24" cy="28" r="14" fill="#ffd9b3"/><path d="M10 26q-2-14 14-15t14 15l-5-3q-9-6-18 0z" fill="#7a3b00"/><circle cx="19" cy="29" r="2.3" fill="#2b2140"/><circle cx="29" cy="29" r="2.3" fill="#2b2140"/><path d="M20 36q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="35" r="3" fill="#ffb3d9"/><circle cx="34" cy="35" r="3" fill="#ffb3d9"/>')},
+    {name:"Sian Sheep",svg:charSVG('<circle cx="15" cy="17" r="7" fill="#fff"/><circle cx="24" cy="13" r="8" fill="#fff"/><circle cx="33" cy="17" r="7" fill="#fff"/><circle cx="12" cy="26" r="6" fill="#fff"/><circle cx="36" cy="26" r="6" fill="#fff"/><ellipse cx="24" cy="29" rx="10" ry="11" fill="#5f4b8b"/><circle cx="20" cy="27" r="2.2" fill="#fff"/><circle cx="28" cy="27" r="2.2" fill="#fff"/><path d="M20 35q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Reindeer",svg:charSVG('<path d="M15 15q-7-6-5-12M15 12l-6-2M33 15q7-6 5-12M33 12l6-2" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="22" rx="5" ry="3.4" fill="#b07a45" transform="rotate(-30 11 22)"/><ellipse cx="37" cy="22" rx="5" ry="3.4" fill="#b07a45" transform="rotate(30 37 22)"/><circle cx="24" cy="28" r="14" fill="#c98a4b"/><ellipse cx="24" cy="35" rx="8" ry="6" fill="#ffe3c2"/><circle cx="18" cy="25" r="2.5" fill="#2b2140"/><circle cx="30" cy="25" r="2.5" fill="#2b2140"/><circle cx="24" cy="33" r="3.6" fill="#e2574c"/>')},
+    {name:"Snowman",svg:charSVG('<circle cx="24" cy="17" r="10" fill="#fff"/><circle cx="24" cy="37" r="12" fill="#fff"/><rect x="15" y="4" width="18" height="4" rx="2" fill="#2b2140"/><rect x="18" y="-2" width="12" height="8" rx="2" fill="#2b2140"/><circle cx="20" cy="16" r="1.9" fill="#2b2140"/><circle cx="28" cy="16" r="1.9" fill="#2b2140"/><path d="M24 19l9 2-9 3z" fill="#ff8a3d"/><path d="M13 29q11 6 22 0l-2 5q-9 4-18 0z" fill="#e84393"/><circle cx="24" cy="38" r="1.9" fill="#2b2140"/><circle cx="24" cy="43" r="1.9" fill="#2b2140"/>')},
+    {name:"Gingerbread pal",svg:charSVG('<circle cx="24" cy="17" r="11" fill="#b5651d"/><path d="M13 15q11-8 22 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="20" cy="16" r="2" fill="#fff"/><circle cx="28" cy="16" r="2" fill="#fff"/><path d="M19 22q5 4 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 30h20l3 13H11z" fill="#b5651d"/><circle cx="24" cy="34" r="2.4" fill="#e84393"/><circle cx="24" cy="40" r="2.4" fill="#37b24d"/>')},
+    {name:"Nerf star",svg:charSVG('<path d="M24 4l5.6 12.4L43 18l-10 9.2L35.6 41 24 34.4 12.4 41 15 27.2 5 18l13.4-1.6z" fill="#ffe066"/><circle cx="19" cy="23" r="2.4" fill="#2b2140"/><circle cx="29" cy="23" r="2.4" fill="#2b2140"/><path d="M19 29q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="28" r="2.8" fill="#ffb3d9"/><circle cx="34" cy="28" r="2.8" fill="#ffb3d9"/>')},
+    {name:"Red Light robot",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="8" fill="#3a3f4a"/><circle cx="24" cy="21" r="7" fill="#e2574c"/><circle cx="24" cy="21" r="3" fill="#ffd9d4"/><rect x="16" y="32" width="16" height="3.4" rx="1.7" fill="#9aa7b8"/><path d="M14 12l-4-6M34 12l4-6" stroke="#9aa7b8" stroke-width="3" stroke-linecap="round"/>')},
+    {name:"Pip the pencil",svg:charSVG('<path d="M30 5l13 13-22 22-13 3 3-13z" fill="#ffd93d"/><path d="M30 5l13 13-6 6-13-13z" fill="#ffb3d9"/><path d="M8 43l3-13 10 10z" fill="#ffe3c2"/><path d="M8 43l1.4-6 4.6 4.6z" fill="#2b2140"/><circle cx="24" cy="24" r="2.4" fill="#2b2140"/><circle cx="31" cy="31" r="2.4" fill="#2b2140"/><path d="M20 32q4 3 8 1" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/>')},
+    {name:"Rainbow car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#7a5fd0"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#d9c8ff"/><path d="M6 31h36v4H6z" fill="#e84393"/><path d="M6 35h36v4H6z" fill="#ffb703"/><circle cx="14" cy="41" r="4.4" fill="#2b2140"/><circle cx="34" cy="41" r="4.4" fill="#2b2140"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
+    {name:"Dream Moon",svg:charSVG('<path d="M34 6a18 18 0 1 0 8 26A20 20 0 0 1 34 6z" fill="#ffe066"/><circle cx="20" cy="22" r="2.4" fill="#2b2140"/><path d="M14 30q5 4 10 1" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="28" r="3" fill="#ffb3d9"/><path d="M38 10l1.4 3.4L43 15l-3.6 1.4L38 20l-1.4-3.6L33 15l3.6-1.6z" fill="#fff"/>')},
+    {name:"Dream cloud",svg:charSVG('<path d="M14 36a9 9 0 0 1-1-18 12 12 0 0 1 22-3 9 9 0 0 1 3 21z" fill="#eaf6ff"/><circle cx="19" cy="27" r="2.4" fill="#2b2140"/><circle cx="29" cy="27" r="2.4" fill="#2b2140"/><path d="M20 33q4 3 8 0" stroke="#35a7e8" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="32" r="3" fill="#ffb3d9"/><circle cx="35" cy="32" r="3" fill="#ffb3d9"/><path d="M17 40v4h7M29 40v4h7" stroke="#e84393" stroke-width="3.4" fill="none" stroke-linecap="round"/>')}
+  ];
+  function characterByName(n){
+    for(var i=0;i<CHARACTERS.length;i++)
+      if(CHARACTERS[i].name===n)return CHARACTERS[i];
+    return null;
+  }
+  var AVA_COLS=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c","#1fb6a6","#fd7e35"];
+  function nameHash(name){
+    var h=2166136261,s=String(name||"").toLowerCase();
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+    return h>>>0;
+  }
+  /* name-lower -> character, from the splash's shared claims cache;
+     refreshed from the player-profiles board when a popup opens. */
+  var iconMap={};
+  function loadCachedClaims(){
+    iconMap={};
+    try{
+      var claims=JSON.parse(ls("jjhq_icon_claims")||"{}")||{};
+      Object.keys(claims).forEach(function(icon){
+        var c=claims[icon],ch=characterByName(icon);
+        if(c&&c.key&&ch)iconMap[c.key]=ch;
+      });
+    }catch(e){}
+    var me=myName().toLowerCase(),mine=ls("jjhq_player_icon")||"";
+    if(me&&mine&&characterByName(mine)&&!iconMap[me])
+      iconMap[me]=characterByName(mine);
+  }
+  loadCachedClaims();
+  var claimsFetchedAt=0;
+  function refreshClaims(done){
+    if(Date.now()-claimsFetchedAt<60000){if(done)done();return;}
+    claimsFetchedAt=Date.now();
+    fetch(EP+"?game=progressive-drawing-game&board=player-profiles&limit=100&_="+Date.now())
+      .then(function(r){return r.json()})
+      .then(function(d){
+        var byPlayer={};
+        ((d&&d.scores)||[]).forEach(function(r){
+          var m=r&&r.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}
+          if(!m||typeof m.icon!=="string")return;
+          var name=validName(r.name);if(!name)return;
+          var k=name.toLowerCase(),t=Date.parse(r.played_at||r.received_at||"")||0;
+          if(!byPlayer[k])byPlayer[k]={name:name,rows:[]};
+          byPlayer[k].rows.push({icon:m.icon,t:t});
+        });
+        var claims={};
+        Object.keys(byPlayer).forEach(function(k){
+          var rows=byPlayer[k].rows.sort(function(a,b){return a.t-b.t});
+          var cur=rows[rows.length-1];
+          if(!cur.icon||!characterByName(cur.icon))return;
+          var since=cur.t;
+          for(var i=rows.length-2;i>=0;i--){
+            if(rows[i].icon!==cur.icon)break;since=rows[i].t;
+          }
+          if(!claims[cur.icon]||since<claims[cur.icon].since)
+            claims[cur.icon]={key:k,name:byPlayer[k].name,since:since};
+        });
+        try{localStorage.setItem("jjhq_icon_claims",JSON.stringify(claims))}catch(e){}
+        loadCachedClaims();enhance();
+        if(done)done();
+      }).catch(function(){if(done)done();});
+  }
+  function avatarHTML(name){
+    var ch=iconMap[String(name||"").toLowerCase()];
+    if(ch)return ch.svg;
+    return '<span class="jjhq-prof-letter" style="background:'+
+      AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'+
+      esc((String(name||"?").trim().charAt(0)||"?").toUpperCase())+"</span>";
+  }
+
+  var seg=location.pathname.split("/").filter(Boolean);
+  if(seg[seg.length-1]==="index.html")seg.pop();
+  var pageSlug=seg[seg.length-1]||"";
+  if(pageSlug==="JJHQ-games"||pageSlug==="404.html")pageSlug="";
+  var backLabel=pageSlug?"Back to game":"Back";
+
+  var style=document.createElement("style");style.id="jjhq-profile-style";
+  style.textContent=
+   ".jjhq-prof-link{cursor:pointer;-webkit-tap-highlight-color:transparent}"+
+   ".jjhq-prof-ava{flex:0 0 auto;width:28px;height:28px;border-radius:50%;overflow:hidden;"+
+   "display:inline-grid;place-items:center;background:rgba(255,247,234,.95);vertical-align:middle}"+
+   ".jjhq-prof-ava svg{width:100%;height:100%;display:block}"+
+   ".jjhq-prof-letter{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;"+
+   "color:#fff;font-weight:900;font-size:.72em;line-height:1}"+
+   ".jjhq-prof-name{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-width:0}"+
+   ".jjhq-prof-name .jjhq-prof-txt{min-width:0;overflow:hidden;text-overflow:ellipsis}"+
+   "#jjhqProfilePop{position:fixed;inset:0;z-index:100000;display:none;align-items:center;"+
+   "justify-content:center;padding:16px;box-sizing:border-box;background:rgba(16,8,40,.55);"+
+   "font-family:'Baloo 2',system-ui,-apple-system,sans-serif}"+
+   "#jjhqProfilePop.show{display:flex}"+
+   "#jjhqProfilePop .pp-card{width:min(92vw,400px);max-height:calc(100dvh - 32px);overflow-y:auto;"+
+   "box-sizing:border-box;border-radius:26px;padding:14px 16px 18px;color:#fff;text-align:center;"+
+   "background:linear-gradient(160deg,#3d2b8f,#7a3fd1 55%,#e84393);"+
+   "border:3px solid rgba(255,255,255,.55);box-shadow:0 22px 54px rgba(20,5,60,.55);"+
+   "animation:jjhqProfIn .32s cubic-bezier(.2,1.5,.4,1)}"+
+   "@keyframes jjhqProfIn{from{transform:translateY(18px) scale(.95);opacity:0}"+
+   "to{transform:none;opacity:1}}"+
+   "#jjhqProfilePop .pp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}"+
+   "#jjhqProfilePop .pp-back{display:inline-flex;align-items:center;gap:6px;border:0;cursor:pointer;"+
+   "min-height:44px;padding:8px 14px 8px 10px;border-radius:999px;background:rgba(255,255,255,.92);"+
+   "color:#3a1c71;font:900 15px 'Baloo 2',system-ui,sans-serif;touch-action:manipulation;"+
+   "box-shadow:0 3px 0 rgba(0,0,0,.25)}"+
+   "#jjhqProfilePop .pp-back:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}"+
+   "#jjhqProfilePop .pp-x{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;"+
+   "background:rgba(255,255,255,.22);color:#fff;font-size:17px;font-weight:900;touch-action:manipulation}"+
+   "#jjhqProfilePop .pp-ava{width:88px;height:88px;margin:10px auto 4px;border-radius:50%;overflow:hidden;"+
+   "display:grid;place-items:center;background:rgba(255,247,234,.96);"+
+   "border:4px solid rgba(255,255,255,.75);box-shadow:0 8px 22px rgba(0,0,0,.35)}"+
+   "#jjhqProfilePop .pp-ava svg{width:100%;height:100%;display:block}"+
+   "#jjhqProfilePop .pp-ava .jjhq-prof-letter{font-size:40px}"+
+   "#jjhqProfilePop .pp-name{font-size:27px;font-weight:900;line-height:1.12;overflow-wrap:anywhere;"+
+   "text-shadow:0 2px 0 rgba(0,0,0,.22)}"+
+   "#jjhqProfilePop .pp-sub{font-size:14.5px;font-weight:700;opacity:.94;margin-top:3px;overflow-wrap:anywhere}"+
+   "#jjhqProfilePop .pp-btns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:15px}"+
+   "#jjhqProfilePop .pp-btns button{border:0;border-radius:999px;min-height:50px;padding:10px 8px;"+
+   "background:#fff;color:#3a1c71;font:900 16.5px 'Baloo 2',system-ui,sans-serif;cursor:pointer;"+
+   "touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.25)}"+
+   "#jjhqProfilePop .pp-btns button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}"+
+   "#jjhqProfilePop .pp-btns button:disabled{opacity:.55}"+
+   "#jjhqProfilePop .pp-btns .pp-main{background:#ffd93d;color:#3a2a00}"+
+   "@media(prefers-reduced-motion:reduce){#jjhqProfilePop .pp-card{animation:none}}";
+  document.head.appendChild(style);
+
+  var pop=document.createElement("div");
+  pop.id="jjhqProfilePop";pop.setAttribute("role","dialog");
+  pop.setAttribute("aria-modal","true");
+  pop.innerHTML=
+   '<div class="pp-card">'+
+    '<div class="pp-top">'+
+     '<button type="button" class="pp-back" aria-label="'+backLabel+'">'+
+      '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">'+
+      '<path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" '+
+      'stroke-linecap="round" stroke-linejoin="round"/></svg>'+backLabel+'</button>'+
+     '<button type="button" class="pp-x" aria-label="Close profile">✕</button>'+
+    '</div>'+
+    '<div class="pp-ava"></div>'+
+    '<div class="pp-name"></div>'+
+    '<div class="pp-sub"></div>'+
+    '<div class="pp-btns">'+
+     '<button type="button" class="pp-main" data-nudge="wave">👋 Wave</button>'+
+     '<button type="button" data-nudge="fart">💨 Fart</button>'+
+     '<button type="button" data-nudge="burp">🤭 Burp</button>'+
+     '<button type="button" data-nudge="surprise">🎲 Surprise!</button>'+
+    '</div>'+
+   '</div>';
+  document.body.appendChild(pop);
+  var ppAva=pop.querySelector(".pp-ava"),ppName=pop.querySelector(".pp-name"),
+      ppSub=pop.querySelector(".pp-sub"),ppBtns=pop.querySelector(".pp-btns"),
+      ppBack=pop.querySelector(".pp-back");
+  var currentName="",invoker=null,closeTimer=null,lastSend=0;
+  var ACT={wave:{icon:"👋",sent:"wave"},fart:{icon:"💨",sent:"fart"},
+    burp:{icon:"🤭",sent:"burp"},hiccup:{icon:"😮",sent:"hiccup"},
+    sneeze:{icon:"🤧",sent:"sneeze"},giggle:{icon:"🤣",sent:"giggle"},
+    boing:{icon:"🐸",sent:"boing"},kiss:{icon:"😘",sent:"kiss"},
+    raspberry:{icon:"👅",sent:"raspberry"}};
+  var SURPRISE=Object.keys(ACT);
+
+  function renderPop(){
+    var me=myName(),isMe=currentName.toLowerCase()===me.toLowerCase()&&!!me;
+    ppAva.innerHTML=avatarHTML(currentName);
+    ppName.textContent=currentName;
+    var ch=iconMap[currentName.toLowerCase()];
+    ppSub.textContent=isMe?"That's you! 🎉":
+      "Send "+currentName+" a silly nudge"+(ch?" · "+ch.name:"");
+    ppBtns.style.display=isMe?"none":"";
+    ppBtns.querySelectorAll("button").forEach(function(b){b.disabled=false});
+    pop.setAttribute("aria-label",currentName+"'s profile");
+  }
+  function open(name,fromEl){
+    name=validName(name);if(!name)return;
+    currentName=name;invoker=fromEl||document.activeElement;
+    clearTimeout(closeTimer);
+    renderPop();
+    pop.classList.add("show");
+    ppBack.focus();
+    refreshClaims(function(){if(pop.classList.contains("show"))renderPop()});
+  }
+  function close(){
+    clearTimeout(closeTimer);
+    pop.classList.remove("show");
+    currentName="";
+    if(invoker&&invoker.isConnected&&invoker.focus)invoker.focus();
+    invoker=null;
+  }
+  ppBack.addEventListener("click",close);
+  pop.querySelector(".pp-x").addEventListener("click",close);
+  pop.addEventListener("click",function(e){if(e.target===pop)close()});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&pop.classList.contains("show"))close();
+  });
+  ppBtns.addEventListener("click",function(e){
+    var btn=e.target.closest?e.target.closest("[data-nudge]"):null;
+    if(!btn||!currentName)return;
+    var now=Date.now();if(now-lastSend<2500)return;lastSend=now;
+    var act=btn.getAttribute("data-nudge");
+    if(act==="surprise")act=SURPRISE[Math.floor(Math.random()*SURPRISE.length)];
+    var me=myName()||"Someone",dev=ls("jjhq_device_id")||"";
+    var row={game:"progressive-drawing-game",board:"wave",name:me,score:0,
+      run_id:"wave-"+dev+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
+      played_at:new Date(now).toISOString(),
+      meta:{kind:"wave",action:act,from_device:dev,from_name:me,
+            to_name:currentName,to_device:""}};
+    try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+      keepalive:true,body:JSON.stringify(row)}).catch(function(){})}catch(err){}
+    try{if(navigator.vibrate)navigator.vibrate(act==="fart"?[50,40,80]:45)}catch(err){}
+    ppSub.textContent="You sent "+currentName+" a "+ACT[act].sent+"! "+ACT[act].icon;
+    ppBtns.querySelectorAll("button").forEach(function(b){b.disabled=true});
+    /* Nudge sent — back to the game by itself, no extra tap. */
+    closeTimer=setTimeout(close,950);
+  });
+
+  /* ---- make profile images/names clickable everywhere ---- */
+  function mark(el,name,avatarOnly){
+    if(!el||el.dataset.jjhqProf)return;
+    name=validName(name);if(!name)return;
+    el.dataset.jjhqProf=name;
+    el.classList.add("jjhq-prof-link");
+    el.setAttribute("title","See "+name+"'s profile and send a nudge");
+    if(!avatarOnly&&el.tagName!=="BUTTON"&&el.tagName!=="A"){
+      el.setAttribute("role","button");el.setAttribute("tabindex","0");
+      el.setAttribute("aria-label","See "+name+"'s profile and send a nudge");
+    }
+  }
+  function nameFromText(t){
+    t=String(t||"").replace(/\(you\)/gi," ").trim();
+    var m=t.match(/^(?:vs\s+)?([A-Za-z][A-Za-z'-]{1,14})\b/);
+    return m?validName(m[1]):"";
+  }
+  function enhanceNameEl(el){
+    if(el.dataset.jjhqProf)return;
+    /* name = first text node (meta lines sit in child spans) */
+    var txt="";
+    for(var i=0;i<el.childNodes.length;i++){
+      if(el.childNodes[i].nodeType===3&&el.childNodes[i].textContent.trim()){
+        txt=el.childNodes[i].textContent;break;
+      }
+    }
+    var name=nameFromText(txt||el.textContent);
+    if(!name)return;
+    /* wrap existing contents so avatar + name sit together, any
+       meta line keeps its place under/after the name */
+    var wrap=document.createElement("span");
+    wrap.className="jjhq-prof-name";
+    var ava=document.createElement("span");
+    ava.className="jjhq-prof-ava";ava.innerHTML=avatarHTML(name);
+    var body=document.createElement("span");
+    body.className="jjhq-prof-txt";
+    while(el.firstChild)body.appendChild(el.firstChild);
+    wrap.appendChild(ava);wrap.appendChild(body);
+    el.appendChild(wrap);
+    mark(el,name,false);
+  }
+  var NAME_SELS=".lbRow .who,.lb-row .nm,.boardrow .nm,.rows .nm,"+
+    ".endboard-row .nm,.board-rows .nm,.board-rows .who";
+  function enhance(){
+    document.querySelectorAll(NAME_SELS).forEach(enhanceNameEl);
+    /* Connect Four: avatar opens profile, chip/row still selects/joins */
+    document.querySelectorAll(".personChip").forEach(function(chip){
+      var ava=chip.querySelector(".pava");
+      if(ava)mark(ava,chip.getAttribute("data-person"),true);
+    });
+    document.querySelectorAll(".gameRow .profAva,.challengeCard .bigAva")
+      .forEach(function(ava){
+        var row=ava.closest(".gameRow,.challengeCard");
+        var b=row?row.querySelector(".who b,.challengeCard b,b"):null;
+        var name=nameFromText(b?b.textContent:(row?row.textContent:""));
+        if(!name&&row){
+          var m=String(row.textContent).match(/([A-Za-z][A-Za-z'-]{1,14})\s+challenged/);
+          if(m)name=validName(m[1]);
+        }
+        mark(ava,name,true);
+      });
+    /* Connect Four versus chips: whole chip is the person */
+    document.querySelectorAll(".vchip").forEach(function(chip){
+      var b=chip.querySelector("b");
+      mark(chip,nameFromText(b?b.textContent:""),false);
+    });
+    /* Battleships: opponent picker + battle rows get the profile
+       avatar; avatar/name opens profile, row still opens battle */
+    document.querySelectorAll(".opp[data-opp]").forEach(function(btn){
+      var name=validName(btn.getAttribute("data-opp"));
+      if(!name||btn.dataset.jjhqProfAva)return;
+      btn.dataset.jjhqProfAva="1";
+      var ava=document.createElement("span");
+      ava.className="jjhq-prof-ava";ava.innerHTML=avatarHTML(name);
+      btn.insertBefore(ava,btn.firstChild);
+      mark(ava,name,true);
+    });
+    document.querySelectorAll(".gameRow .who b").forEach(function(b){
+      if(b.dataset.jjhqProf)return;
+      var name=nameFromText(b.textContent);
+      if(!name||!/^vs\s/i.test(b.textContent.trim()))return;
+      var ava=document.createElement("span");
+      ava.className="jjhq-prof-ava";ava.innerHTML=avatarHTML(name);
+      ava.style.marginRight="7px";
+      b.insertBefore(ava,b.firstChild);
+      mark(b,name,true);
+    });
+    /* Wave toast sender name */
+    document.querySelectorAll("#jjhqWaveToast .wt-title,#waveToastText")
+      .forEach(function(el){
+        var name=nameFromText(el.textContent);
+        if(!name)return;
+        if(el.dataset.jjhqProf!==name){delete el.dataset.jjhqProf;mark(el,name,false);}
+      });
+  }
+  document.addEventListener("click",function(e){
+    var el=e.target.closest?e.target.closest("[data-jjhq-prof]"):null;
+    if(!el)return;
+    e.preventDefault();e.stopPropagation();
+    open(el.dataset.jjhqProf,el);
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter"&&e.key!==" ")return;
+    var el=e.target&&e.target.dataset&&e.target.dataset.jjhqProf?e.target:null;
+    if(!el||el.tagName==="BUTTON")return;
+    e.preventDefault();open(el.dataset.jjhqProf,el);
+  });
+  var moTimer=null;
+  new MutationObserver(function(){
+    clearTimeout(moTimer);moTimer=setTimeout(enhance,120);
+  }).observe(document.documentElement,{childList:true,subtree:true});
+  enhance();
+  window.JJHQProfile={open:open,close:close,avatarHTML:avatarHTML,enhance:enhance};
+})();

@@ -1976,7 +1976,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .prof-score{font-weight:900;font-size:17px;white-space:nowrap}
   .prof-best{display:inline-block;background:rgba(245,185,66,.22);border-radius:999px;
     padding:2px 9px;margin:2px 3px 2px 0;font-weight:800;font-size:13px}
-  .prof-wave{margin-left:auto;flex:0 0 auto}
+  .prof-wave{flex:0 0 auto}
+  .prof-nudges{margin-left:auto;display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
   /* Glass pills + graphical profile (James, 24 Dec 2026 12:26 PT):
      homepage player pills semi-transparent glass, not solid white;
      profile is a colourful character card, not a plain white sheet. */
@@ -3065,18 +3066,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var last=(cooldowns||waveCooldowns())[waveKey(toName,toDevice)]||0;
     return (now||Date.now())-last>=WAVE_COOLDOWN_MS;
   }
-  function waveRowFor(toName,toDevice,fromName,fromDevice,now,rand){
+  function waveRowFor(toName,toDevice,fromName,fromDevice,now,rand,action){
     now=now||Date.now();
     return {game:"progressive-drawing-game",board:"wave",
       name:fromName||"Someone",score:0,
       run_id:"wave-"+fromDevice+"-"+now.toString(36)+"-"+
         (rand||Math.random().toString(36).slice(2,8)),
       played_at:new Date(now).toISOString(),
-      meta:{kind:"wave",from_device:fromDevice,
+      meta:{kind:"wave",action:action||"wave",from_device:fromDevice,
         from_name:fromName||"Someone",to_name:toName,
         to_device:toDevice||""}};
   }
-  function sendWave(toName,toDevice,btn){
+  function sendWave(toName,toDevice,btn,action){
     var now=Date.now();
     if(!canWave(toName,toDevice,now))return false;
     var cooldowns=waveCooldowns();
@@ -3084,7 +3085,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     Object.keys(cooldowns).forEach(function(k){
       if(now-cooldowns[k]>=WAVE_COOLDOWN_MS)delete cooldowns[k];});
     lsSet("jjhq_wave_cooldowns",JSON.stringify(cooldowns));
-    var row=waveRowFor(toName,toDevice,ownName(),ownDevice(true),now);
+    var row=waveRowFor(toName,toDevice,ownName(),ownDevice(true),now,null,action);
     try{
       fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
         keepalive:true,body:JSON.stringify(row)}).catch(function(){});
@@ -3595,8 +3596,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         esc(d.player.aliases.join(", "))+"</span>":"")+
       (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>':"")+
       "</div>";
-    if(playing&&!isMe)
-      h+='<button class="fl-btn prof-wave" id="profWaveBtn" type="button">👋 Wave</button>';
+    if(!isMe)
+      h+='<span class="prof-nudges">'+
+        '<button class="fl-btn prof-wave" type="button" data-nudge="wave">👋 Wave</button>'+
+        '<button class="fl-btn prof-wave" type="button" data-nudge="fart">💨 Fart</button>'+
+        '<button class="fl-btn prof-wave" type="button" data-nudge="burp">🤭 Burp</button></span>';
     h+="</div>";
     h+='<div class="prof-stats">'+
       '<div class="prof-stat"><div class="ic">🏆</div><b>'+d.scores.length+
@@ -3657,10 +3661,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(ib)ib.addEventListener("click",openIconPicker);
     var ab=document.getElementById("profAvaBtn");
     if(ab)ab.addEventListener("click",openIconPicker);
-    var wb=document.getElementById("profWaveBtn");
-    if(wb)wb.addEventListener("click",function(){
-      if(sendWave(entry.name,entry.device_id,null)){
-        wb.disabled=true;wb.textContent="👋 sent";}});
+    bodyEl.querySelectorAll("[data-nudge]").forEach(function(nb){
+      nb.addEventListener("click",function(){
+        var act=nb.getAttribute("data-nudge");
+        if(sendWave(entry.name,entry.device_id,null,act)){
+          nb.disabled=true;nb.textContent="✓ sent";}});});
   }
   function openPlayerProfile(entry,visits,scores,playing){
     profileOpenName=entry.name;
