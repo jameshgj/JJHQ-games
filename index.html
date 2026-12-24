@@ -1913,6 +1913,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     overflow:hidden;text-overflow:ellipsis}
   .pres-ava{width:21px;height:21px;flex:0 0 auto}
   .pres-chip .wave-btn{flex:0 0 auto;margin-left:1px;padding:0 4px;font-size:11px}
+  /* Bigger player icons (James, 24 Dec 2026 13:14 PT): the 21px
+     avatar was lost inside the pill. Icon now fills the pill
+     height (34px) and pill padding is trimmed to a hairline so
+     the space goes to the character, not empty glass. */
+  .pres-chip{padding:1px 7px 1px 1px}
+  .pres-profile-btn{gap:4px;padding:0 1px 0 0;font-size:12px;min-height:34px}
+  .pres-ava{width:34px;height:34px;padding:1px;box-sizing:border-box}
+  .hero-family .pres-ava .ava-letter{font-size:18px}
+  .pres-chip .wave-btn{margin-left:2px;padding:3px 6px;font-size:13px}
   .hero-family .gear-btn,.hero-family .name-set .name-edit{
     background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.15));
     border:1px solid rgba(255,255,255,.55);color:#fff;
