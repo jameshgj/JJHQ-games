@@ -24,11 +24,12 @@ var UPDATES={
   "christmas":{id:"2026-12-24-6-levels",kind:"updated",until:"2026-12-27",
     title:"🔄 Updated — now 6 levels!",
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
-  "elf-bowling":{id:"2026-12-24-no-slider-bend",kind:"updated",until:"2026-12-27",
-    title:"🔄 Updated — bend it like Santa!",
-    text:"No slider! Bowl straight, then tap the big round BEND buttons to curve it in. Bonus rounds are much less wordy too."},
-  "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",until:"2026-12-27",
-    title:"🔄 Updated — TANTRUM mash!",
+  "elf-bowling":{id:"2026-12-24-new-bend",kind:"new",until:"2026-12-27",
+    title:"✨ New game — Santa Elf Bowling!",
+    text:"Bowl straight, then tap the big round BEND buttons on the lane to curve it into the elves!"},
+  /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
+  "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",until:"2026-12-27",
+    title:"✨ New game — Shush, Silly Duck!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
   "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",until:"2026-12-27",
     title:"🔄 Updated — 5 villain levels!",
@@ -56,7 +57,7 @@ if(!slug){
       var soon=tile.classList.contains("coming-soon");
       /* rank: 0 new, 1 updated released, 2 released, 3 updated
          coming-soon, 4 coming-soon. Seen updates stop promoting. */
-      tile._rank=(isFresh&&u.kind==="new")?0
+      tile._rank=(isFresh&&u.kind==="new"&&!soon)?0
         :(isFresh&&!seen&&!soon)?1
         :!soon?2
         :(isFresh&&!seen)?3:4;

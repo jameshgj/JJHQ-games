@@ -79,6 +79,38 @@ body{background:radial-gradient(900px 520px at 50% -10%,rgba(255,217,61,.28),tra
 #wrap{border:3px solid rgba(255,255,255,.35);box-shadow:0 22px 48px rgba(0,0,0,.5),inset 0 0 0 2px rgba(0,0,0,.25)}
 #controls{box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
 .play,.ans{box-shadow:0 8px 0 rgba(0,0,0,.28),0 16px 28px rgba(0,0,0,.3)}
+
+/* bend controls ON the lane (James, 24 Dec 2026): pretty peppermint discs
+   in the bottom corners of the bowling screen itself, thumbs live there.
+   BOWL pill centre between them. Nothing below/overlapping scorecard. */
+#bendBar{position:absolute;left:10px;right:10px;bottom:14px;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#bendBar button{pointer-events:auto;width:86px;height:86px;flex:0 0 86px;border-radius:50%;border:4px solid #fff;color:#fff;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;
+ font-family:"Baloo 2",sans-serif;font-weight:900;text-shadow:0 2px 0 rgba(0,0,0,.35);
+ box-shadow:0 7px 0 rgba(0,0,0,.32),0 14px 26px rgba(0,0,0,.45),inset 0 3px 8px rgba(255,255,255,.55),inset 0 -8px 14px rgba(0,0,0,.28);
+ opacity:.62;filter:saturate(.75);transition:opacity .2s,filter .2s,transform .08s}
+#bendL{background:radial-gradient(circle at 32% 26%,#b9f6ca,#2e9e5b 52%,#14663a)}
+#bendR{background:radial-gradient(circle at 32% 26%,#ffc4b8,#e2574c 52%,#9e2434)}
+#bendBar button::before{content:"";position:absolute;inset:7px;border-radius:50%;border:3px dashed rgba(255,255,255,.75);pointer-events:none}
+#bendBar button{position:relative}
+.bend-arrow{font-size:38px;line-height:.95;display:block;position:relative;z-index:1}
+.bend-word{font-size:14px;letter-spacing:1.5px;line-height:1;display:block;position:relative;z-index:1}
+#bendBar.on button{opacity:1;filter:none;animation:bendpulse 1s ease-in-out infinite}
+#bendBar.on #bendR{animation-delay:.5s}
+@keyframes bendpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+#bendBar button:active{transform:scale(.93)}
+#bendBar button:disabled{cursor:default}
+#bendPips{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);background:rgba(40,8,18,.72);
+ color:#ffd93d;border:2px solid rgba(255,255,255,.55);border-radius:999px;padding:3px 14px;
+ font-size:15px;letter-spacing:4px;line-height:1.3;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#controls{bottom:14px;width:min(44%,176px);z-index:7;box-shadow:none}
+#ctlLabel{font-weight:900;color:#fff;border:2px solid rgba(255,255,255,.45);white-space:nowrap;font-size:14px;padding:5px 6px}
+#goBtn{display:block;width:100%;border:3px solid #fff;border-radius:999px;padding:15px 6px;
+ font-family:"Baloo 2",sans-serif;font-size:25px;font-weight:900;color:#5b2c00;white-space:nowrap;
+ background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 7px 0 #c47f02,0 14px 26px rgba(0,0,0,.45),inset 0 2px 6px rgba(255,255,255,.7)}
+#goBtn:active{transform:translateY(4px);box-shadow:0 3px 0 #c47f02,0 8px 16px rgba(0,0,0,.4)}
+@media(max-width:360px){#bendBar button{width:76px;height:76px;flex-basis:76px}.bend-arrow{font-size:33px}#goBtn{font-size:22px;padding:13px 4px}}
+@media(prefers-reduced-motion:reduce){#bendBar.on button{animation:none}}
 </style><style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
 #jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
