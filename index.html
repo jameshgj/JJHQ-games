@@ -4,17 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#232a6e">
+<meta name="theme-color" content="#7a3fd1">
 <meta name="description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="JJHQ Games &amp; Books">
 <meta property="og:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/">
-<meta property="og:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D4&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JJHQ Games and Books — pick a game or a book!">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JJHQ Games &amp; Books">
 <meta name="twitter:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
-<meta name="twitter:image" content="https://jameshgj.github.io/JJHQ-games/og.png?v=3">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D4&amp;output=png&amp;w=1200&amp;h=630">
 <link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
 <link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest">
@@ -318,6 +322,45 @@
   header .name-set{margin:0;color:#fff;font-size:14.5px;text-shadow:0 1px 0 rgba(43,33,64,.3)}
   header .name-edit{background:rgba(255,255,255,.94);color:#2b2140;min-height:36px;padding:6px 12px}
   @media(max-width:380px){header{padding:16px 9px 14px}header .share-btn,header .sound-btn{padding:9px 11px;font-size:13.5px}.hero-chars{gap:0}.hero-chars svg{height:50px}}
+
+  /* Header consolidate (James, 24 Dec 2026): Share/Sound into Settings,
+     focus custom Playing-as + recently played, compact */
+  header{padding:14px 12px 12px}
+  header .hero-chars{height:46px}
+  header .hero-chars svg{height:46px}
+  .tag-row{display:flex;align-items:center;justify-content:center;gap:9px}
+  header .gear-btn{width:38px;height:38px;min-height:38px;padding:0;flex:0 0 auto;
+    border:0;border-radius:50%;background:rgba(255,255,255,.92);color:#2b2140;font-size:17px;cursor:pointer;
+    box-shadow:0 3px 0 rgba(43,33,64,.25);z-index:2}
+  header .gear-btn:active{transform:translateY(2px) scale(.96)}
+  header .gear-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  .hero-family{margin:9px auto 0;max-width:440px;background:rgba(255,255,255,.94);color:#2b2140;
+    border-radius:20px;padding:8px 10px;box-shadow:0 4px 0 rgba(43,33,64,.22);text-align:left}
+  .hero-family .presence-strip{display:block;margin:0;padding:2px 4px;background:none;box-shadow:none;
+    color:#3a2f55;font-size:13px;line-height:1.5;max-width:none}
+  .hero-family .presence-strip[hidden]{display:none}
+  .pres-label{font-weight:900;color:#7a3fd1;white-space:nowrap}
+  .pres-chip{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#efe7ff,#ffe7f3);
+    border-radius:999px;padding:1px 8px 1px 2px;margin:1px 2px;font-weight:800;white-space:nowrap;vertical-align:middle}
+  .pres-ava{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
+    color:#fff;font-size:11px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.25);flex:0 0 auto}
+  .pres-more{font-weight:800;color:#6f6486;white-space:nowrap}
+  .hero-family .name-box{margin:0}
+  .hero-family .presence-strip:not([hidden]) + .name-box{margin-top:6px;border-top:2px dashed rgba(122,63,209,.18);padding-top:7px}
+  .hero-family .name-form{background:none;padding:2px 4px}
+  .hero-family .name-set{display:flex;align-items:center;gap:8px;margin:0;color:#2b2140;text-shadow:none;font-size:14.5px}
+  .hero-family .name-set[hidden]{display:none}
+  .play-ava{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+    background:linear-gradient(135deg,#f5b942,#ff8a3d);color:#fff;font-size:15px;font-weight:900;flex:0 0 auto;
+    box-shadow:0 2px 0 rgba(43,33,64,.25);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .play-label{font-weight:700;color:#6f6486;white-space:nowrap}
+  .play-name{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+  .hero-family .name-edit{margin-left:auto;background:#efe7ff;color:#5b2ea6;min-height:36px;padding:6px 12px;flex:0 0 auto}
+  .settings-share-btn,.settings-sound-btn{display:inline-block;margin-top:6px;padding:10px 20px;border:0;border-radius:999px;
+    background:#2b2140;color:#fff;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;min-height:44px}
+  .settings-sound-btn{background:rgba(122,95,208,.16);color:#2b2140}
+  @media(max-width:380px){header{padding:13px 9px 11px}.hero-family{padding:7px 8px}
+    .play-label{display:none}.hero-family .name-set{font-size:14px}}
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
     html{ scroll-behavior:auto; }
@@ -362,13 +405,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <g class="hc-swing"><ellipse cx="266" cy="46" rx="23" ry="18" fill="#ffd93d"/><circle cx="286" cy="34" r="14" fill="#ffd93d"/><circle cx="290" cy="32" r="2.8" fill="#17301f"/><path d="M298 36q12 2 8 7q-5 5-12 1z" fill="#ff8a3d"/><path d="M274 23q8-12 18-8q-4 8-12 10z" fill="#e2574c"/><ellipse cx="258" cy="44" rx="11" ry="7" fill="#f5b942"/></g>
       <g class="hc-bob"><circle cx="330" cy="42" r="21" fill="#fff"/><circle cx="316" cy="25" r="9" fill="#2b2140"/><circle cx="344" cy="25" r="9" fill="#2b2140"/><ellipse cx="322" cy="40" rx="6" ry="8" fill="#2b2140" transform="rotate(-18 322 40)"/><ellipse cx="339" cy="40" rx="6" ry="8" fill="#2b2140" transform="rotate(18 339 40)"/><circle cx="323" cy="39" r="2.2" fill="#fff"/><circle cx="338" cy="39" r="2.2" fill="#fff"/><ellipse cx="330" cy="50" rx="4" ry="3" fill="#2b2140"/><path d="M314 27q16-14 32 0l-4 7q-12-7-24 0z" fill="#e2574c"/><circle cx="347" cy="27" r="5" fill="#fff"/></g>
     </svg></div>
-    <p class="tagline">Pick a game or a book!</p>
+    <div class="tag-row"><p class="tagline">Pick a game or a book!</p>
+    <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button></div>
+    <div class="hero-family">
     <p class="presence-strip" id="presenceStrip" hidden></p>
-    <div class="header-btns">
-      <button class="share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button>
-      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button>
-      <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings">⚙️</button>
-    </div>
     <div class="name-box">
       <form class="name-form" id="nameForm">
         <label class="name-label" for="nameInput">🏆 Your player name</label>
@@ -378,7 +418,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden>🏆 Playing as <span id="nameShown"></span><button class="name-edit" id="nameEdit" type="button">✏️ Edit</button></p>
+      <p class="name-set" id="nameSet" hidden><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name">✏️ Edit</button></p>
+    </div>
     </div>
   </header>
 
@@ -1329,6 +1370,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       var name = readName();
       if (name){
         shown.textContent = name;
+        var ava = document.getElementById('nameAva');
+        if (ava) ava.textContent = name.charAt(0).toUpperCase();
         form.hidden = true;
         setRow.hidden = false;
       } else {
@@ -1563,8 +1606,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>Settings</h2></div>
-    <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page. The Sound button at the top does the same thing.</p>
-      <button class="fl-btn" id="settingsSound" type="button">Toggle sound</button></div>
+    <div class="fl-settings-item"><b>📤 Share</b><p class="fl-muted">Send JJHQ Games &amp; Books to family.</p>
+      <button class="settings-share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button></div>
+    <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page.</p>
+      <button class="settings-sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button></div>
     <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Set at the top of this page. Games use it for scores, and visits are counted under it. Changing it updates this device's earlier visits to the new name too.</p></div>
     <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits are counted with your player name, a random device number and rough device type (like “iPhone Safari”) to see who's playing. Visits from the same device are grouped under the latest name used on it. No IP address, no location, no tracking across other sites.</p></div>
     <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
@@ -2039,8 +2084,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function close(id){var el=document.getElementById(id);el.classList.remove("open");el.hidden=true;}
   document.getElementById("settingsBtn").addEventListener("click",function(){open("settingsOverlay");});
   document.getElementById("settingsBack").addEventListener("click",function(){close("settingsOverlay");});
-  document.getElementById("settingsSound").addEventListener("click",function(){
-    var b=document.getElementById("soundBtn"); if(b)b.click();});
+
   document.getElementById("familyLogBtn").addEventListener("click",function(){
     close("settingsOverlay"); open("familyLogOverlay"); load(false);});
   document.getElementById("familyLogBack").addEventListener("click",function(){
@@ -2258,11 +2302,19 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         extra=pres.entries.length-shown.length;
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
     presenceEl.textContent="";
-    presenceEl.appendChild(document.createTextNode(
-      "👋 "+pres.label+": "));
+    var lab=document.createElement("span");lab.className="pres-label";
+    lab.textContent=(pres.label==="Playing now"?"🟢 Playing now ":"👋 Recently played ");
+    presenceEl.appendChild(lab);
+    var avaCols=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c"];
     shown.forEach(function(entry,i){
-      if(i)presenceEl.appendChild(document.createTextNode(" · "));
-      presenceEl.appendChild(document.createTextNode(entry.name));
+      var chip=document.createElement("span");chip.className="pres-chip";
+      var av=document.createElement("span");av.className="pres-ava";
+      av.textContent=(entry.name||"?").charAt(0).toUpperCase();
+      var hash=0;for(var ci=0;ci<entry.name.length;ci++)hash+=entry.name.charCodeAt(ci);
+      av.style.background=avaCols[hash%avaCols.length];
+      chip.appendChild(av);
+      chip.appendChild(document.createTextNode(entry.name));
+      presenceEl.appendChild(chip);
       var isMe=entry.name.toLowerCase()===me||
         (myDevice&&entry.device_id===myDevice);
       if(pres.label==="Playing now"&&!isMe){
@@ -2277,11 +2329,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         }
         btn.addEventListener("click",function(){
           sendWave(entry.name,entry.device_id,btn);});
-        presenceEl.appendChild(btn);
+        chip.appendChild(btn);
       }
     });
-    if(extra>0)presenceEl.appendChild(
-      document.createTextNode(" +"+extra+" more"));
+    if(extra>0){var more=document.createElement("span");
+      more.className="pres-more";more.textContent=" +"+extra+" more";
+      presenceEl.appendChild(more);}
     presenceEl.hidden=false;
   }
   function loadPresence(){
