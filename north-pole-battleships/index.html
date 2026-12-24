@@ -681,35 +681,42 @@ button[hidden],.chip[hidden]{display:none!important}
 @media(max-width:380px){#s-entry #playBtn{width:112px;height:112px;bottom:14px}
  #s-entry #playBtn svg{width:50px;height:50px}}
 @media(prefers-reduced-motion:reduce){#s-entry #playBtn{animation:none}}
-/* Exit/delete + turn reminders (James, 24 Dec 15:35 PT): same approach
-   as Connect Four — every battle can be deleted, an involved opponent
-   is told, and Remind sends them a fresh your-turn toast. */
+/* Bell + delete live INSIDE the turn pill (James, 24 Dec 15:46 PT):
+   wherever it says "Jen's turn" — battles list pill and the battle
+   status pill — a little bell (remind) and trash (delete) sit in the
+   pill itself. No separate lazy button rows underneath. */
 .gameWrap{margin-top:10px}.gameWrap .gameRow{margin-top:0;width:100%}
-.rowTools{display:flex;gap:7px;margin-top:7px}
-.rowTools button{flex:1;min-height:44px;border:0;border-radius:999px;padding:9px 10px;
- font:inherit;font-size:14px;font-weight:1000;cursor:pointer;white-space:nowrap;
- display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.rowTools .ico{width:18px;height:18px}
-.rowTools .remindB{background:linear-gradient(160deg,#ffe066,#ffb703);color:#5b2c00;
- box-shadow:0 5px 14px rgba(0,0,0,.3)}
-.rowTools .deleteB{background:rgba(157,28,28,.9);color:#fff7ea;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-.rowTools button:disabled{opacity:.72;cursor:default}
-.rowTools button:active:not(:disabled){transform:scale(.97)}
-.rowTools .deleteB.armed,#s-battle .chip.dangerChip.armed{
- background:linear-gradient(160deg,#ff5a3c,#c62828);
- box-shadow:0 0 0 3px rgba(255,209,102,.85),0 8px 20px rgba(0,0,0,.35)}
+.rowOpen{flex:1;min-width:0;display:flex;align-items:center;gap:10px;background:none;
+ border:0;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer}
+.turnBadge{flex-wrap:wrap;justify-content:center;max-width:62%;padding:5px 7px 5px 11px}
+.turnTools{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.turnBadge:has(.iconTool.armed) .turnTools{flex:1 1 100%}
+.iconTool{position:relative;flex:0 0 auto;align-self:center;width:30px;height:30px;min-width:30px;border-radius:50%;
+ border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.24);color:#fff;
+ display:inline-grid;place-items:center;cursor:pointer;padding:0;font:inherit}
+.iconTool .ico{width:17px;height:17px}
+.iconTool:active{transform:scale(.93)}
+.iconTool:disabled{opacity:.8;cursor:default}
+.iconTool .cnt{position:absolute;right:-6px;top:-7px;background:#c62828;color:#fff;
+ border:1.5px solid #fff;border-radius:999px;font-size:10px;font-weight:1000;
+ line-height:1;padding:2px 5px}
+.iconTool.armed{width:auto;height:auto;min-width:0;border-radius:999px;padding:6px 12px;min-height:32px;
+ background:linear-gradient(160deg,#ff5a3c,#c62828);color:#fff;font-size:12.5px;font-weight:1000;
+ box-shadow:0 0 0 3px rgba(255,209,102,.85);white-space:normal;line-height:1.2;text-align:center}
+.turnBadge .iconTool.armed{flex:1 1 100%}
+#battleStatus .iconTool{width:36px;height:36px;min-width:36px}
+#battleStatus .iconTool .ico{width:20px;height:20px}
+#battleStatus .iconTool.armed{width:auto;min-width:0;font-size:14px;padding:8px 14px}
 .noticeRow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 12px;
  border-radius:18px;background:linear-gradient(160deg,rgba(255,209,102,.97),rgba(255,150,60,.97));
  color:#5b2c00;font-weight:900;line-height:1.3;box-shadow:0 8px 20px rgba(0,0,0,.3)}
 .noticeRow span{flex:1;min-width:0;overflow-wrap:break-word}
 .noticeRow button{flex:0 0 44px;width:44px;height:44px;border:0;border-radius:50%;
  background:rgba(91,44,0,.16);color:#5b2c00;font:inherit;font-size:18px;font-weight:1000;cursor:pointer}
-#s-battle .chip.dangerChip{background:linear-gradient(160deg,rgba(157,28,28,.92),rgba(110,16,16,.92));
- border-color:rgba(255,180,160,.6)}
-#s-battle .chip.remindChip{background:linear-gradient(160deg,#ffe066,#ffb703);color:#5b2c00;
- border-color:#fff3c4}
-@media(max-width:380px){.rowTools button{font-size:13px;padding:8px 6px}}
+@media(max-width:380px){.turnBadge{max-width:60%;font-size:12px;padding:4px 5px 4px 8px;gap:4px}
+ .turnBadge>.ico{width:14px;height:14px}
+ .iconTool{width:27px;height:27px;min-width:27px}.iconTool .ico{width:15px;height:15px}
+ .gameRow .who b{font-size:16px}}
 </style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
@@ -772,8 +779,7 @@ button[hidden],.chip[hidden]{display:none!important}
   <div class="chiprow">
     <button class="chip" id="refreshBtn"></button>
     <button class="chip" id="battleBack"></button>
-    <button class="chip remindChip" id="remindBtn" hidden></button>
-    <button class="chip dangerChip" id="retractBtn"></button>
+    <!-- bell + trash live in the battle status pill above -->
   </div>
 </section>
 
@@ -1031,6 +1037,26 @@ function addNotice(text,key){var list=bsNotices();
  if(list.some(function(n){return n.key===key}))return;
  list.push({key:key,text:text,at:Date.now()});
  lsSet("jjhq_bs_notices",list.slice(-20))}
+/* Bell + trash inside the turn pill (James, 24 Dec 15:46 PT); armed
+   state is global so poll repaints never wipe the confirmation. */
+var armedDelete={id:null,until:0};
+function remindBtnInner(g,sent){var n=reminderCount(g);
+ return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
+function turnToolsHTML(g){var h='<span class="turnTools">';
+ if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<60000;
+  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"'+(sent?" disabled":"")
+   +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):("Remind "+g.opp+" it is their turn"))+'"'
+   +' title="'+esc(sent?"Reminder sent":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
+ var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
+ if(armedDelete.id===g.id&&Date.now()<armedDelete.until)
+  h+='<button type="button" class="iconTool armed" data-delete="'+g.id+'" aria-label="Confirm: '
+   +esc(g.winner?"remove this finished battle":involved?("delete this battle, "+g.opp+" will be told"):"delete this waiting battle")
+   +'">Sure? '+(g.winner?"Tap again to remove":involved?esc(g.opp)+" will be told \u2014 tap again":"Tap again to delete")+'</button>';
+ else
+  h+='<button type="button" class="iconTool" data-delete="'+g.id+'" aria-label="'
+   +esc(g.winner?"Remove this finished battle":"Delete this battle")+'" title="'
+   +(g.winner?"Remove battle":"Delete battle")+'">'+ico("trash")+'</button>';
+ return h+'</span>'}
 function canRemind(g){if(!g||g.ai||g.winner||!g.opp||g.opp==="Anyone")return false;
  if(g.waiting)return g.role==="creator";
  if(!g.oppFleet)return false;
@@ -1041,30 +1067,36 @@ function remindLabel(g,sent){var n=reminderCount(g);
  return sent?("Reminder sent"+(n?" ("+n+"×)":""))
   :("Remind "+g.opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){if(!canRemind(g))return;
- if(btn){btn.disabled=true;btn.innerHTML=ico("bell")+"<span>Sending…</span>"}
+ var m0=lsGet("jjhq_bs_reminded",{})||{};m0[g.id]=Date.now();lsSet("jjhq_bs_reminded",m0);
+ if(btn){btn.disabled=true;btn.innerHTML=ico("bell");btn.setAttribute("aria-label","Sending reminder to "+g.opp)}
  var meta={t:"remind",id:g.id,from:me,to:g.opp,seq:g.seq||0};
  g.remindCount=reminderCount(g)+1;g.remindSeq=g.seq||0;saveGames();
  Promise.all([post("bs-lobby",meta),post("bs-"+g.id,meta)]).then(function(){
   var m=lsGet("jjhq_bs_reminded",{})||{};m[g.id]=Date.now();
   lsSet("jjhq_bs_reminded",m);
   toast("Reminder sent to "+g.opp+" — they'll get a your-turn pop-up.");
-  if(btn&&btn.isConnected){btn.innerHTML=ico("check")+"<span>"+esc(remindLabel(g,true))+"</span>";
+  if(btn&&btn.isConnected){btn.innerHTML=remindBtnInner(g,true);
+   btn.setAttribute("aria-label","Reminder sent to "+g.opp);
    setTimeout(function(){if(btn.isConnected){btn.disabled=false;
-    btn.innerHTML=ico("bell")+"<span>"+esc(remindLabel(g,false))+"</span>"}},60000)}
+    btn.innerHTML=remindBtnInner(g,false)}},60000)}
  })}
 function deleteBattle(g,after,btn){if(!g)return;
  var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
- /* Small inline confirmation: first tap arms the button itself,
-    second tap within a few seconds deletes. No native dialog. */
- if(btn&&btn.dataset.armed!=="1"){
-  btn.dataset.armed="1";btn.classList.add("armed");
+ /* Confirmation inside the pill: first tap on the trash arms it
+    ("Sure? Jen will be told — tap again"), second tap deletes.
+    Armed state is global so poll repaints keep it. */
+ if(btn&&!(armedDelete.id===g.id&&Date.now()<armedDelete.until)){
+  armedDelete={id:g.id,until:Date.now()+4000};
+  btn.classList.add("armed");
   var orig=btn.innerHTML;
-  btn.innerHTML=ico("trash")+"<span>"+(g.winner?"Sure? Tap again to remove"
-   :involved?("Sure? "+esc(g.opp)+" will be told — tap again")
-   :"Sure? Tap again to delete")+"</span>";
-  setTimeout(function(){if(btn.isConnected&&btn.dataset.armed==="1"){
-   btn.dataset.armed="";btn.classList.remove("armed");btn.innerHTML=orig}},4000);
+  btn.textContent=g.winner?"Sure? Tap again to remove"
+   :involved?("Sure? "+g.opp+" will be told \u2014 tap again")
+   :"Sure? Tap again to delete";
+  setTimeout(function(){if(armedDelete.id===g.id&&Date.now()>=armedDelete.until){
+   armedDelete={id:null,until:0};
+   if(btn.isConnected){btn.classList.remove("armed");btn.innerHTML=orig}}},4100);
   return}
+ armedDelete={id:null,until:0};
  if(!btn&&!confirm(g.winner?"Remove this finished battle?"
    :involved?("Exit and delete? "+g.opp+" will be told.")
    :"Delete this waiting battle?"))return;
@@ -1085,16 +1117,18 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
     +'<button type="button" data-notice="'+esc(n.key)+'" aria-label="Dismiss notice">✕</button></div>'}).join("")
   +(ids.length?"<h2 style='font-family:\"Baloo 2\";margin:14px 2px 0;display:flex;align-items:center;gap:8px'>"+ico("anchor")+"Your battles</h2>"+ids.map(function(id){var g=games[id];
   var mine=!g.winner&&g.oppFleet&&g.turn===me;
-  var tools="";
-  if(canRemind(g)){var sent=Date.now()-remindedAt(id)<60000;
-   tools+='<button type="button" class="remindB" data-remind="'+id+'"'+(sent?" disabled":"")+'>'
-    +ico(sent?"check":"bell")+"<span>"+esc(remindLabel(g,sent))+"</span></button>"}
-  tools+='<button type="button" class="deleteB" data-delete="'+id+'">'
-   +ico("trash")+"<span>"+(g.winner?"Remove battle":"Delete battle")+"</span></button>";
-  return '<div class="gameWrap"><button class="gameRow" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'+
-   '<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+gameStatus(g)+'</span></span>'+
-   '<span class="turnBadge'+(mine?" mine":"")+'">'+(mine?ico("cannon")+"Fire!":g.winner?ico("check")+"Finished":ico("swords")+"Open")+'</span></button>'
-   +'<div class="rowTools">'+tools+'</div></div>'}).join(""):"");
+  var pill=mine?ico("cannon")+"<span>Your turn!</span>"
+   :g.winner?ico("check")+"<span>Finished</span>"
+   :g.waiting?ico("hourglass")+"<span>"+(g.opp==="Anyone"?"Waiting to join":"Waiting for "+esc(g.opp))+"</span>"
+   :!g.oppFleet?ico("hourglass")+"<span>"+esc(g.opp)+" hiding fleet</span>"
+   :ico("hourglass")+"<span>"+esc(g.opp)+"'s turn</span>";
+  var sub=(!g.winner&&g.oppFleet)
+   ?ico("target")+"<span>"+g.myHits.size+" parts struck \u00b7 "+g.oppHits.size+" taken</span>"
+   :gameStatus(g);
+  return '<div class="gameWrap"><div class="gameRow">'
+   +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'
+   +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
+   +'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span></div></div>'}).join(""):"");
  el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
  el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
   var g=games[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
@@ -1647,8 +1681,12 @@ function renderBattle(){if(!cur)return;var g=cur;
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
  else if(g.turn===me){st=ico("target")+"<span>YOUR TURN, "+me+"!</span>";sub="Red board — tap a square to FIRE!"}
- else{st=ico("hourglass")+"<span>WAITING — "+g.opp+"…</span>";sub="Blue board — watch your fleet. Their move pops in by itself."}
- $("battleStatus").innerHTML=st;$("battleSub").textContent=sub;
+ else{st=ico("hourglass")+"<span>"+esc(g.opp)+"'s turn</span>";sub="Blue board — watch your fleet. Their move pops in by itself."}
+ $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
+ $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
+  b.onclick=function(){sendReminder(g,b)}});
+ $("battleStatus").querySelectorAll("[data-delete]").forEach(function(b){
+  b.onclick=function(){deleteBattle(g,renderLobby,b)}});
  var turnKey=g.winner?"done":(g.turn===me&&g.oppFleet)?"mine":"theirs";
  if(turnKey!==lastTurnKey){lastTurnKey=turnKey;manualView=false;
   /* default view follows the turn: target sea on your turn, your attacked fleet while waiting */
@@ -1735,15 +1773,7 @@ function renderBattle(){if(!cur)return;var g=cur;
    w.charAt(0).toUpperCase()+w.slice(1)+", "+g.wpn[w]+" left this battle");
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
   b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
- var rb=$("retractBtn"),remB=$("remindBtn");
- if(remB){if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<60000;
-   remB.hidden=false;remB.disabled=sent;
-   remB.innerHTML=ico(sent?"check":"bell")+"<span>"+esc(remindLabel(g,sent))+"</span>";
-   remB.onclick=function(){sendReminder(g,remB)}}
-  else remB.hidden=true}
- rb.hidden=false;
- rb.innerHTML=ico("trash")+"<span>"+(g.winner?"Remove":"Exit & delete")+"</span>";
- rb.onclick=function(){deleteBattle(g,renderLobby,rb)};
+ /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
  $("battleLog").scrollTop=0;
