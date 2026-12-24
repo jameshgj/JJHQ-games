@@ -3579,48 +3579,108 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function stopVoiceRecord(){
     if(voiceState.rec&&voiceState.rec.state!=="inactive")voiceState.rec.stop();
   }
+  function voiceDecodedPeak(blob){
+    /* Ground truth for "was anything captured": decode the actual
+       recording and measure it. The live analyser alone is NOT
+       trusted for this — on iOS Safari a MediaStreamSource analyser
+       can read flat silence while MediaRecorder captures fine, and
+       refusing on that made every note "silent" (James, 13:15 PT).
+       Resolves -1 when decoding is unavailable/fails (then the
+       preview listen is the check, never a hard block). */
+    return blob.arrayBuffer().then(function(buf){
+      var Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx)return -1;
+      if(!voiceState.playCtx)voiceState.playCtx=new Ctx();
+      var ctx=voiceState.playCtx;
+      if(ctx.state==="suspended")ctx.resume();
+      return new Promise(function(resolve){
+        var done=false;
+        var ok=function(decoded){
+          if(done)return;done=true;
+          var peak=0;
+          for(var c=0;c<decoded.numberOfChannels;c++){
+            var d=decoded.getChannelData(c);
+            for(var i=0;i<d.length;i+=4)
+              peak=Math.max(peak,Math.abs(d[i]));
+          }
+          resolve(peak);};
+        var bad=function(){if(!done){done=true;resolve(-1);}};
+        try{
+          var p=ctx.decodeAudioData(buf.slice(0),ok,bad);
+          if(p&&p.then)p.then(ok,bad);
+        }catch(e){bad();}
+      });
+    }).catch(function(){return -1;});
+  }
   function startVoiceRecord(){
     voiceState.status="";
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||
        typeof MediaRecorder==="undefined"){
       voiceState.status="Voice recording isn’t available in this browser — try Safari or Chrome.";
       renderVoiceBox();return;}
-    try{var RCtx=window.AudioContext||window.webkitAudioContext;
-      if(RCtx){voiceState.recCtx=new RCtx();
-        if(voiceState.recCtx.state==="suspended")voiceState.recCtx.resume();}}
-    catch(e){voiceState.recCtx=null;}
-    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    /* Same proven mic path as HumBird Arena (works on the family
+       phones): echo cancellation / noise suppression / auto-gain OFF
+       — with them on (plain audio:true) Safari can gate a voice to
+       digital silence, which is exactly what James's first note
+       contained (-91dB). Fall back to plain audio if the explicit
+       constraints are rejected. AudioContext is created AFTER the
+       stream arrives and resumed before the analyser is wired, the
+       HumBird order — creating it before permission left the
+       analyser flat on iOS. */
+    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,
+      noiseSuppression:false,autoGainControl:false}})
+    .catch(function(){return navigator.mediaDevices.getUserMedia({audio:true});})
+    .then(function(stream){
       voiceState.stream=stream;voiceState.chunks=[];voiceState.peak=0;
-      try{if(voiceState.recCtx){
-        var src=voiceState.recCtx.createMediaStreamSource(stream);
-        voiceState.analyser=voiceState.recCtx.createAnalyser();
-        voiceState.analyser.fftSize=512;src.connect(voiceState.analyser);}}
-      catch(e){voiceState.analyser=null;}
       var mime=["audio/mp4","audio/webm;codecs=opus","audio/webm",""]
         .filter(function(m){return !m||MediaRecorder.isTypeSupported(m);})[0];
-      var opts={audioBitsPerSecond:8000};
+      var opts={audioBitsPerSecond:16000};
       if(mime)opts.mimeType=mime;
       var rec;
       try{rec=new MediaRecorder(stream,opts);}
-      catch(e){rec=new MediaRecorder(stream);}
+      catch(e){try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);}
+        catch(e2){rec=new MediaRecorder(stream);}}
       voiceState.rec=rec;voiceState.started=Date.now();
       rec.ondataavailable=function(e){if(e.data&&e.data.size)voiceState.chunks.push(e.data);};
       rec.onstop=function(){
         var dur=(Date.now()-voiceState.started)/1000;
-        var hadAnalyser=!!voiceState.analyser;
         stopVoiceTracks();voiceState.rec=null;
         var blob=new Blob(voiceState.chunks,{type:rec.mimeType||mime||"audio/webm"});
         voiceState.chunks=[];
-        if(blob.size<800||(hadAnalyser&&voiceState.peak<0.002)){
-          voiceState.status="That came out silent, so it wasn’t sent — check the microphone and try again a bit closer.";
+        if(blob.size<400){
+          voiceState.status="That recording was too short — hold it a moment longer and try again.";
           renderVoiceBox();return;}
         if(Math.ceil(blob.size*4/3/VOICE_CHUNK)>VOICE_MAX_PARTS){
           voiceState.status="That recording came out too big to leave here — try a shorter one.";
           renderVoiceBox();return;}
-        voiceState.previewBlob=blob;voiceState.previewDur=dur;
-        voiceState.previewURL=URL.createObjectURL(blob);
-        renderVoiceBox();};
+        voiceState.status="Checking your recording…";renderVoiceBox();
+        voiceDecodedPeak(blob).then(function(peak){
+          if(peak>=0&&peak<0.003&&dur>0.6){
+            voiceState.status="That came out silent, so it wasn’t sent — check the microphone is allowed and try again a bit closer.";
+            renderVoiceBox();return;}
+          voiceState.previewBlob=blob;voiceState.previewDur=dur;
+          voiceState.previewURL=URL.createObjectURL(blob);
+          voiceState.status="";
+          renderVoiceBox();});
+      };
       rec.start(250);renderVoiceBox();
+      try{
+        var RCtx=window.AudioContext||window.webkitAudioContext;
+        if(RCtx){
+          voiceState.recCtx=new RCtx();
+          var wire=function(){
+            try{
+              var src=voiceState.recCtx.createMediaStreamSource(stream);
+              voiceState.analyser=voiceState.recCtx.createAnalyser();
+              voiceState.analyser.fftSize=512;
+              src.connect(voiceState.analyser);
+            }catch(e){voiceState.analyser=null;}
+          };
+          if(voiceState.recCtx.state==="suspended")
+            voiceState.recCtx.resume().then(wire,wire);
+          else wire();
+        }
+      }catch(e){voiceState.recCtx=null;voiceState.analyser=null;}
       voiceState.timer=setInterval(function(){
         var secs=(Date.now()-voiceState.started)/1000;
         var el=document.getElementById("voiceSecs");
@@ -3632,7 +3692,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           var peak=0;for(var i=0;i<data.length;i++)
             peak=Math.max(peak,Math.abs(data[i]-128)/128);
           voiceState.peak=Math.max(voiceState.peak,peak);
-          fill.style.width=Math.min(100,peak*220)+"%";
+          fill.style.width=Math.max(Math.min(100,peak*220),
+            Math.min(100,secs/8*100)*0.25)+"%";
         }else if(fill)fill.style.width=Math.min(100,secs/8*100)+"%";
         if(secs>=8)stopVoiceRecord();
       },120);
@@ -3660,16 +3721,25 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(parts.length>VOICE_MAX_PARTS)throw new Error("too big");
       var id="v"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
       var board=voiceBoard(entry.name);
-      var chain=Promise.resolve();
-      parts.forEach(function(part,p){
-        chain=chain.then(function(){
-          return postVoiceRow(board,me,id+"-"+p,
-            {k:"v",m:id,p:p,n:parts.length,f:me,t:entry.name,
-             y:voiceMimeCode(blob.type),s:Math.round(voiceState.previewDur||0),
-             d:part}).then(function(r){
-              if(r&&r.error)throw new Error(r.error);});});
-      });
-      return chain.then(function(){
+      /* Parts in parallel (6 at a time): sequential posts took 32s
+         for James's 19-part note — long enough to look broken. */
+      var sent=0,next=0;
+      var worker=function(){
+        if(next>=parts.length)return Promise.resolve();
+        var p=next++;
+        return postVoiceRow(board,me,id+"-"+p,
+          {k:"v",m:id,p:p,n:parts.length,f:me,t:entry.name,
+           y:voiceMimeCode(blob.type),s:Math.round(voiceState.previewDur||0),
+           d:parts[p]}).then(function(r){
+            if(r&&r.error)throw new Error(r.error);
+            sent++;
+            voiceState.status="Sending… "+sent+"/"+parts.length;
+            renderVoiceBox();
+            return worker();});
+      };
+      var lanes=[];
+      for(var w=0;w<Math.min(6,parts.length);w++)lanes.push(worker());
+      return Promise.all(lanes).then(function(){
         voiceState.local={id:id,from:me,to:entry.name,mime:blob.type,
           parts:parts,n:parts.length,t:Date.now(),
           dur:Math.round(voiceState.previewDur||0)};});
