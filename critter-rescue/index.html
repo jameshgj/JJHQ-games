@@ -738,7 +738,7 @@ function inWater(g,x,y){
   return false;
 }
 function emit(g,kind,c){ g.events.push({kind:kind,c:c}); if(g.events.length>60) g.events.shift(); }
-function bubble(g,c,text,dur){ c.bubble=text; c.bubbleUntil=g.t+(dur||1.8); }
+function bubble(g,c,text,dur,kind){ c.bubble=text; c.bubbleKind=kind||""; c.bubbleUntil=g.t+(dur||1.8); }
 function burst(g,x,y,colors,n,speed,shape){
   if(g.isTest) return;
   for(var i=0;i<n;i++){
@@ -768,7 +768,7 @@ function startFall(g,c){ c.state="faller"; c.vy=0; c.fallStart=c.y; c.stateT=0; 
 
 /* Try to give critter c a job. Returns {ok, why} — never consumes on failure. */
 function assignSkill(g,c,skill){
-  function no(why){ if(c) bubble(g,c,why,1.6); return {ok:false,why:why}; }
+  function no(why){ if(c) bubble(g,c,why,2.4,"error"); return {ok:false,why:why}; }
   if(!c || c.counted || c.state==="exit" || c.state==="dizzy" || c.state==="splash")
     return {ok:false,why:"Tap a critter!"};
   if((g.skills[skill]||0)<=0) return no("No more "+SKILLS[skill].name+"s!");
@@ -786,8 +786,8 @@ function assignSkill(g,c,skill){
     c.state="blocker"; c.stateT=0; c.wasBlocker=true; bubble(g,c,"🛑 Stop! Turn around!");
   } else if(skill==="digger"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
-    if(cellAt(g,c.x,c.y+3)===STEEL) return no("Steel! Too hard! 🔩");
-    if(!groundBelow(g,c.x,c.y)) return no("Nothing to dig!");
+    if(cellAt(g,c.x,c.y+3)===STEEL) return no("⛏️✕ Steel — can't dig here!");
+    if(!groundBelow(g,c.x,c.y)) return no("⛏️✕ Nothing to dig here!");
     c.state="digger"; c.actionT=0.05; c.stateT=0; bubble(g,c,"⛏️ Dig dig dig!");
   } else if(skill==="builder"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
@@ -911,7 +911,7 @@ function stepDigger(g,c,dt){
   if(c.actionT>0) return;
   c.actionT=0.32;
   if(cellAt(g,c.x,c.y+3)===STEEL){
-    c.state="walker"; bubble(g,c,"🔩 Steel! Too hard!"); emit(g,"clang",c); return;
+    c.state="walker"; bubble(g,c,"⛏️✕ Steel — can't dig here!",2.4,"error"); emit(g,"clang",c); return;
   }
   if(!groundBelow(g,c.x,c.y)){ startFall(g,c); return; }
   removeCells(g,c.x-9,c.y+1,c.x+8,c.y+5);
@@ -926,7 +926,7 @@ function stepBasher(g,c,dt){
   c.actionT=0.34;
   var res=removeCells(g,c.x+c.dir*4,c.y-23,c.x+c.dir*27,c.y-1);
   if(res.steel&&res.removed===0){
-    c.state="walker"; c.dir*=-1; bubble(g,c,"🔩 Steel! Too hard!"); emit(g,"clang",c); return;
+    c.state="walker"; c.dir*=-1; bubble(g,c,"⛏️✕ Steel — can't dig here!",2.4,"error"); emit(g,"clang",c); return;
   }
   burst(g,c.x+c.dir*16,c.y-12,["#a9743f","#c98d54","#8a8f98"],6,80,"rect");
   emit(g,"bash",c);
@@ -1534,11 +1534,12 @@ function drawScene(ctx,g,time,calm){
       ctx.font="800 14px Nunito, sans-serif";
       var tw=ctx.measureText(c.bubble).width+18;
       var bx=clamp(c.x-tw/2,6,W-tw-6), by=Math.max(8,c.y-88);
-      ctx.fillStyle="rgba(255,255,255,.95)";
+      var isErr=c.bubbleKind==="error";
+      ctx.fillStyle=isErr?"rgba(255,235,232,.97)":"rgba(255,255,255,.95)";
       roundRect(ctx,bx,by,tw,25,12); ctx.fill();
-      ctx.strokeStyle="rgba(23,58,107,.2)"; ctx.lineWidth=1.4; ctx.stroke();
+      ctx.strokeStyle=isErr?"#e2574c":"rgba(23,58,107,.2)"; ctx.lineWidth=isErr?2.2:1.4; ctx.stroke();
       tri(ctx,c.x-5,by+24,c.x+5,by+24,c.x,by+32);
-      ctx.fillStyle="#173a6b"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillStyle=isErr?"#8f2d12":"#173a6b"; ctx.textAlign="center"; ctx.textBaseline="middle";
       ctx.fillText(c.bubble,bx+tw/2,by+13.5);
     }
   });
@@ -1903,7 +1904,9 @@ function tapWorld(wx,wy,scale){
       }
       refreshSkillBar(); updateHud();
     } else {
-      setHint(res.why+" Try another critter!");
+      setHint(res.why.indexOf("can't dig")>=0
+        ? "⛏️✕ Can't dig steel — try a sandy-brown floor!"
+        : res.why+" Try another critter!");
       squeak(380);
     }
   } else if(c&&c.state==="blocker"){
@@ -2081,14 +2084,19 @@ function drawGame(time){
     ctx.restore();
   });
   var ringCritter=(hoverCritter&&selectedSkill)?hoverCritter:null;
+  /* James Dec 24 09:47: the "⛏️ Pickle" name label sat exactly over the
+     can't-dig error bubble. While a bubble is showing, the bubble wins —
+     no name label underneath/overlapping it. */
+  if(ringCritter&&ringCritter.bubble&&G.t<ringCritter.bubbleUntil) ringCritter=null;
   if(ringCritter&&!paused){ hoverCritter=ringCritter;
     ctx.font="800 14px Nunito, sans-serif"; ctx.textAlign="center";
     var label=(selectedSkill?SKILLS[selectedSkill].icon+" ":"🐾 ")+hoverCritter.name;
     var tw=ctx.measureText(label).width+16;
     ctx.fillStyle="rgba(23,58,107,.9)";
-    roundRect(ctx,hoverCritter.x-tw/2,hoverCritter.y-84,tw,24,12); ctx.fill();
+    var lx=clamp(hoverCritter.x,tw/2+6,W-tw/2-6);
+    roundRect(ctx,lx-tw/2,hoverCritter.y-84,tw,24,12); ctx.fill();
     ctx.fillStyle="#fff"; ctx.textBaseline="middle";
-    ctx.fillText(label,hoverCritter.x,hoverCritter.y-71);
+    ctx.fillText(label,lx,hoverCritter.y-71);
   }
 }
 function onFinish(){
