@@ -947,24 +947,44 @@ var SFX={
 };
 var voice=null;
 function pickVoice(){if(!("speechSynthesis" in window))return;var vs=speechSynthesis.getVoices();
- function find(re){return vs.filter(function(v){return /^en/i.test(v.lang)&&re.test(v.name)})[0]}
- voice=find(/daniel|arthur|george/i)||find(/samantha|karen|moira|serena/i)||
+ var bad=/bad news|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|compact/i;
+ vs=vs.filter(function(v){return /^en/i.test(v.lang)&&!bad.test(v.name)});
+ function find(re){return vs.filter(function(v){return re.test(v.name)})[0]}
+ voice=find(/premium|enhanced|siri/i)||find(/daniel|arthur|george/i)||
+       find(/samantha|karen|moira|serena/i)||
        vs.filter(function(v){return /^en[-_]GB/i.test(v.lang)&&v.localService})[0]||
        vs.filter(function(v){return /^en[-_]GB/i.test(v.lang)})[0]||
-       vs.filter(function(v){return /^en/i.test(v.lang)&&v.default})[0]||
-       vs.filter(function(v){return /^en/i.test(v.lang)})[0]||vs[0]||null}
+       vs.filter(function(v){return v.default})[0]||vs[0]||null}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-var sayQueue=[],saying=false;
+/* Captain announcer: strictly one utterance at a time, token-guarded so a
+   late onend/watchdog from an earlier line can never start the next line
+   over the top of it (the garble), with an iOS resume() heartbeat so a
+   paused synthesiser never wedges the queue shut (the silence). */
+var sayQueue=[],saying=false,sayToken=0,voiceUnlocked=false;
+function unlockVoice(){if(voiceUnlocked||muted||!("speechSynthesis" in window))return;
+ voiceUnlocked=true;pickVoice();
+ try{speechSynthesis.resume();
+  var u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=1;
+  speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener("pointerdown",unlockVoice,{passive:true});
+document.addEventListener("keydown",unlockVoice);
 function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var text=sayQueue.shift();if(!text)return;saying=true;
+ var token=++sayToken,done=false;
+ function finish(){if(done||token!==sayToken)return;done=true;saying=false;
+  clearInterval(beat);clearTimeout(hard);
+  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(.46,AC.currentTime,.12);
+  sayNext()}
+ var beat=setInterval(function(){try{speechSynthesis.resume()}catch(e){}},900);
+ var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
+  Math.max(3500,1800+text.length*170));
  try{var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;
-  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.92;u.pitch=1;u.volume=1;
-  u.onend=u.onerror=function(){saying=false;sayNext()};
-  speechSynthesis.speak(u);
-  /* iOS can drop onend: never wedge the queue shut */
-  setTimeout(function(){if(saying&&!speechSynthesis.speaking&&!speechSynthesis.pending){
-   saying=false;sayNext()}},Math.max(2500,text.length*180));
- }catch(e){saying=false;sayNext()}}
+  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=1;
+  u.onend=finish;u.onerror=finish;
+  /* duck the battle sounds under the captain so words stay clear */
+  if(MASTER&&AC)MASTER.gain.setTargetAtTime(.16,AC.currentTime,.05);
+  speechSynthesis.resume();speechSynthesis.speak(u);
+ }catch(e){finish()}}
 function say(text,delay){if(muted||!("speechSynthesis" in window))return;
  if(delay){setTimeout(function(){say(text)},delay);return}
  if(sayQueue.length>=3)sayQueue.splice(0,sayQueue.length-2);
@@ -1765,7 +1785,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
  busy=true;audio();
  /* James: captain calls "Fire… H7!", a real pause, then launch,
     bomb/splash, and only then Hit/Miss is announced. */
- if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},1050);
+ if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},1400);
   if(navigator.vibrate)navigator.vibrate([18,30,28])}
  if(w==="radar"){g.wpn.radar--;var count=0;
   for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
@@ -1799,7 +1819,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
     logLine(g,"You sank the "+s.name+"!")});
    say("Hit! You sank the "+sunkNames[0].name+"!",780)}
   else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
-   logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit!",780)}
+   logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit! Shoot again, Captain!",780)}
   else{SFX.splash();logLine(g,coord(results[0])+" — splash, miss.");
    say("Miss. Splash!",780)}
   var won=checkWin(g);
@@ -1810,7 +1830,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    post("bs-wins",{t:"win",vs:g.opp},wins)}
   busy=false;aimCell=null;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
- },w==="torpedo"?2150:1780);
+ },w==="torpedo"?2450:2150);
  renderBattle()}
 function postMove(g,last){g.seq++;
  if(g.ai)return;
@@ -1829,7 +1849,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
     var seenR=lsGet("jjhq_bs_remind_seen",[])||[];
     if(seenR.indexOf(rk)<0){seenR.push(rk);lsSet("jjhq_bs_remind_seen",seenR.slice(-80));
      logLine(g,m.from+" reminded you — your turn!");changed=true;
-     if(cur&&cur.id===id)toast(m.from+" reminded you — your turn!")}}
+     if(cur&&cur.id===id){toast(m.from+" reminded you — your turn!");say(m.from+" reminded you. Your turn, Captain.")}}}
    if(m.t==="create"&&g.role==="joiner"&&!g.oppFleet&&m.fleet){
     g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;changed=true}
    if(m.t==="join"&&g.role==="creator"&&m.from!==me){
@@ -1861,11 +1881,11 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
       else if(announce.r==="hit"){SFX.boom();say("Hit!",780)}
       else{SFX.splash();say("Miss. Splash!",780)}
       if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.",1700)}
-      else if(g.turn===me)toast("Your turn, Captain "+me+"!");
+      else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
       if(cur&&cur.id===g.id)renderBattle();
       var ce2=$("battleBoard").querySelector('[data-cell="'+announce.c+'"]');
       if(ce2)ce2.classList.add("boom");spawnBurst(announce.c,announce.sunk?"sunk":announce.r==="hit"?"hit":"miss");
-     },1150)}}
+     },1550)}}
    refreshEntry()}
   return changed})}
 
@@ -1947,11 +1967,11 @@ function testFire(g){
    else if(res.hit){SFX.boom();say("Hit!",780)}
    else{SFX.splash();say("Miss. Splash!",780)}
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
-   else if(g.turn===me)toast("Your turn, Captain "+me+"!");
+   else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
    renderBattle();
    var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
    if(ce)ce.classList.add("boom");spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
-  },1150);
+  },1550);
  }
  setTimeout(function(){syncGame(g.id).then(function(){
   if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},900);
@@ -1979,8 +1999,8 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
    var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
    if(won){SFX.sad();say("The Grinch sank your whole fleet!",1700)}
    saveGames();renderBattle();
-   if(!won&&res.hit)setTimeout(aiTurn,1500);
-  },1150)}
+   if(!won&&res.hit)setTimeout(aiTurn,1900);
+  },1550)}
  aiShoot()}
 
 /* ---------- look: random theme + ship colours, customisable ---------- */
@@ -2011,11 +2031,11 @@ $("playBtn").onclick=function(){audio();if(!me){toast("Pick your captain name fi
 $("gearBtn").onclick=function(){var p=$("settingsPanel");p.hidden=!p.hidden;this.setAttribute("aria-expanded",String(!p.hidden))};
 $("howBtn").onclick=function(){show("s-how")};
 $("soundBtn").onclick=function(){audio();SFX.foghorn();setTimeout(function(){SFX.lock()},650);
- setTimeout(function(){sayCoord(14,"Fire")},950);setTimeout(function(){SFX.launch()},1900);
- setTimeout(function(){SFX.boom()},2550);setTimeout(function(){SFX.splash()},3500);
+ unlockVoice();setTimeout(function(){sayCoord(14,"Fire")},950);setTimeout(function(){SFX.launch()},2400);
+ setTimeout(function(){SFX.boom()},3150);setTimeout(function(){SFX.splash()},4100);
  toast("Foghorn → lock → captain → launch → boom → splash. Silent switch off if quiet!")};
 $("muteBtn").onclick=function(){muted=!muted;lsSet("jjhq_bs_muted",muted);refreshMute();
- if(muted&&"speechSynthesis" in window){sayQueue=[];saying=false;speechSynthesis.cancel()}};
+ if(muted&&"speechSynthesis" in window){sayQueue=[];saying=false;sayToken++;speechSynthesis.cancel()}else unlockVoice()};
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){
  if($("s-place").classList.contains("on")||$("s-how").classList.contains("on")){show("s-entry");refreshEntry()}
  else{show("s-entry");refreshEntry()}}});
