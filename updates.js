@@ -26,7 +26,7 @@ var UPDATES={
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
   "elf-bowling":{id:"2026-12-24-new-bend",kind:"new",
     title:"✨ New game — Santa Elf Bowling!",
-    text:"Bowl straight, then tap the big round BEND buttons on the lane to curve it into the elves!"},
+    text:"The dotted aim line sweeps left and right — tap BOWL at the right moment, then BEND to curve it into the elves!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
