@@ -144,17 +144,17 @@ body.xmas-off .xmas-only{display:none}
   padding:0 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none;
 }
 .right-btns{display:flex;gap:10px;align-items:flex-end;flex:none}
-.joystick{pointer-events:auto;position:relative;width:118px;height:118px;flex:none;border-radius:50%;
+.joystick{pointer-events:auto;position:relative;width:128px;height:78px;flex:none;border-radius:999px;
   background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.42),rgba(255,255,255,.16) 62%,rgba(10,60,80,.20));
   border:3px solid rgba(255,255,255,.75);box-shadow:0 8px 22px rgba(10,60,80,.28),inset 0 0 0 12px rgba(255,255,255,.10);
   touch-action:none;user-select:none;-webkit-user-select:none}
 .joystick::before,.joystick::after{content:"";position:absolute;background:rgba(255,255,255,.35);border-radius:999px}
-.joystick::before{left:50%;top:12px;bottom:12px;width:3px;transform:translateX(-50%)}
+.joystick::before{display:none}
 .joystick::after{top:50%;left:12px;right:12px;height:3px;transform:translateY(-50%)}
 .joy-knob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;z-index:1;
   transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#fff,#d9f4fc 58%,#9fd8ea);
   border:3px solid rgba(18,58,77,.18);box-shadow:0 6px 14px rgba(10,60,80,.32);display:grid;place-items:center;font-size:24px}
-.joy-label{position:absolute;left:0;right:0;bottom:5px;z-index:2;text-align:center;font-weight:900;font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(10,60,80,.7)}
+.joy-label{position:absolute;left:0;right:0;bottom:2px;z-index:2;text-align:center;font-weight:900;font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(10,60,80,.7)}
 .squawk-btn{
   pointer-events:auto;position:absolute;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));width:58px;height:58px;flex:none;border-radius:50%;background:rgba(255,255,255,.88);
   font-size:25px;line-height:1;color:var(--ink);box-shadow:0 4px 14px rgba(10,60,80,.25);
@@ -315,9 +315,9 @@ body.xmas-off .xmas-only{display:none}
     <div class="menu-body">
       <h2 class="q-title">How hard?</h2>
       <div class="options" id="difficulty-options">
-        <button class="option" data-diff="gentle"><span class="emo">🐣</span><span><span class="opt-name">Gentle</span><span class="opt-desc">60 seconds · slow walkers · hardly any umbrellas</span></span></button>
-        <button class="option" data-diff="cheeky"><span class="emo">🐦</span><span><span class="opt-name">Cheeky</span><span class="opt-desc">45 seconds · the classic Brighton chaos</span></span></button>
-        <button class="option" data-diff="menace"><span class="emo">🌪️</span><span><span class="opt-name">Seagull Menace</span><span class="opt-desc">45 seconds · fast feet, umbrellas &amp; wind gusts!</span></span></button>
+        <button class="option" data-diff="gentle"><span class="emo">🐣</span><span><span class="opt-name">Gentle</span><span class="opt-desc">60 seconds · easy</span></span></button>
+        <button class="option" data-diff="cheeky"><span class="emo">🐦</span><span><span class="opt-name">Cheeky</span><span class="opt-desc">45 seconds</span></span></button>
+        <button class="option" data-diff="menace"><span class="emo">🌪️</span><span><span class="opt-name">Seagull Menace</span><span class="opt-desc">45 seconds · wind!</span></span></button>
       </div>
       <button class="back-btn" id="q1-back">‹ Back</button>
     </div>
@@ -334,7 +334,7 @@ body.xmas-off .xmas-only{display:none}
     <div class="dots" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
     <div class="menu-body">
       <h2 class="q-title">What's your name?</h2>
-      <p class="q-sub">So the leaderboard knows which seagull did it.</p>
+      
       <input class="name-input" id="name-input" type="text" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Your name" aria-label="Your name">
       <button class="primary-btn" id="name-next">That's me! ›</button>
       <button class="back-btn" id="q2-back">‹ Back</button>
@@ -348,7 +348,7 @@ body.xmas-off .xmas-only{display:none}
       <h1>Brighton Seagull</h1>
       <div class="spacer"></div>
     </div>
-    <p class="tagline">Splat the humans — swoop down &amp; steal their chips! 🤍🍟 <span class="xmas-only xmas-tag">🎄 Christmas on the pier!</span></p>
+    <p class="tagline">Steal chips. Splat everyone! 🍟🤍</p>
     <div class="hero" aria-hidden="true">
       <svg viewBox="0 0 400 215" role="img" aria-label="">
         <defs>
@@ -401,16 +401,11 @@ body.xmas-off .xmas-only{display:none}
       </svg>
     </div>
     <div class="menu-body">
-      <div class="goal-card">🎯 <b>Swoop &amp; steal the food!</b> 🍟🥧<br>🤍 Poop on as many people as possible!<br><span class="xmas-only">🎅 Santa, elves &amp; royals = bonus points!</span></div>
+      
       <button class="big-play" id="play-btn">▶ Play</button>
       <button class="choice-chip" id="choice-chip">Cheeky · Player — tap to change</button>
       <p class="best-line" id="best-line"></p>
       <p class="practice-line" id="practice-line"></p>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-        <button class="sound-test" id="sound-test-btn">🔊 Seagull</button>
-        <button class="sound-test" id="sound-poop-btn">🤍 Poop splat</button>
-        <button class="sound-test" id="sound-jingle-btn">🎄 Jingle squawk</button>
-      </div>
       <div class="icon-row">
         <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
         <button class="icon-btn" id="howto-btn" aria-label="How to play">❓</button>
@@ -439,13 +434,13 @@ body.xmas-off .xmas-only{display:none}
         </div>
       </div>
       <div class="wind-flag" id="wind-flag">🌬️ Gust!</div>
-      <div class="goal-banner" id="goal-banner">🎯 Swoop &amp; steal food! 🍟<br>🤍 Poop on everyone!</div>
+      <div class="goal-banner" id="goal-banner">🍟 Steal food · 🤍 splat everyone!</div>
       <div class="tutorial" id="tutorial"><span class="tut-text" id="tut-text"></span><button id="tut-skip">Skip ›</button></div>
       <div class="countdown" id="countdown"></div>
       <div class="controls">
         <button class="squawk-btn" style="display:none" id="squawk-btn" aria-label="Squawk">🗣️<span>Squawk</span></button>
-        <div class="joystick" id="joystick" aria-label="Joystick — move the seagull"><div class="joy-knob" id="joy-knob">🐦</div><div class="joy-label">FLY</div></div>
-        <div class="drag-hint hide" id="drag-hint">🕹️ Joystick to fly · hold DIVE! to steal 🍟<br><small>Dive meter recharges — time it!</small></div>
+        <div class="joystick" id="joystick" aria-label="Thumb control — left and right"><div class="joy-knob" id="joy-knob">🐦</div><div class="joy-label">◀ ▶</div></div>
+        <div class="drag-hint hide" id="drag-hint">◀ ▶ steer · hold DIVE! to steal 🍟</div>
         <div class="right-btns">
           <button class="dive-btn" id="dive-btn" aria-label="Dive to steal food"><span class="dive-fill" id="dive-fill"></span><span>⬇️🍟</span><span class="dive-label" id="dive-label">DIVE!</span><span class="dive-meter"><i id="dive-meter-fill"></i></span></button>
           <button class="drop-btn" id="drop-btn" aria-label="Splat"><span class="cd-ring"></span><span class="poo"><svg viewBox="0 0 48 38" aria-hidden="true"><path d="M24 3c3 6 12 8 13 16 1 9-6 15-13 15S10 28 11 19C12 11 21 9 24 3z" fill="#fff" stroke="rgba(18,58,77,.25)" stroke-width="2"/><ellipse cx="17" cy="25" rx="7" ry="4" fill="#eef6f9"/><ellipse cx="32" cy="27" rx="6" ry="3.5" fill="#fff"/></svg></span><span class="splat-label">SPLAT!</span></button>
@@ -520,13 +515,18 @@ body.xmas-off .xmas-only{display:none}
     <div class="sheet" role="dialog" aria-label="How to play and settings">
       <div class="sheet-head"><h2>❓ How to play</h2><button class="close-btn" data-close="gear-sheet" aria-label="Close">✕</button></div>
       <div class="howto">
-        <p>🕹️ <b>Fly:</b> left thumb joystick — push where you want her to go. (Drag anywhere / arrows also work.)</p>
-        <p>⬇️ <b>Dive:</b> hold DIVE! to swoop-steal. The <b>dive meter</b> drains while diving and recharges after — you can't dive forever, time it!</p>
+        <p>◀ ▶ <b>Steer:</b> left thumb, left and right only.</p>
+        <p>⬇️ <b>Dive:</b> hold DIVE! and steer ◀ ▶ through the dive. Meter recharges after.</p>
         <p>🤍 <b>Splat (white, obviously — seagull!):</b> tap the big SPLAT! button (or Space) when the dotted line is over a human. <b>+10</b>, right on the hat <b>+15</b>. Hits in a row build your 🔥 combo up to <b>×5</b> — miss and it resets!</p>
         <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing <b>+25</b> tag. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
         <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
         <p class="xmas-only">🎄 <b>Christmas on the pier:</b> Santa-hat gull, snow, fairy lights — and swoop-steal a <b>mince pie 🥧 +40</b> for the biggest bonus!</p>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
+        <button class="sound-test" id="sound-test-btn">🔊 Seagull</button>
+        <button class="sound-test" id="sound-poop-btn">🤍 Poop splat</button>
+        <button class="sound-test" id="sound-jingle-btn">🎄 Jingle squawk</button>
       </div>
       <div class="stack">
         <button class="ghost-btn" id="gear-practice-btn">🎓 Practice flying</button>
@@ -854,7 +854,7 @@ function refreshPlayPage() {
   $("choice-chip").textContent = d.emoji + " " + d.label + " · " + (player.name || "Player") + " — tap to change";
   var best = localBest(player.difficulty || "cheeky");
   $("best-line").textContent = best > 0 ? "⭐ Your best on " + d.label + ": " + best : "";
-  $("practice-line").textContent = tutorialDone ? "" : "👆 First time? Play starts with a quick practice";
+  $("practice-line").textContent = "";
 }
 function markSelectedDiff() {
   Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option"), function (b) {
@@ -1148,8 +1148,6 @@ function update(dt) {
   var steer = 0, vSteer = 0;
   if (keys.ArrowLeft || keys.a) steer -= 1;
   if (keys.ArrowRight || keys.d) steer += 1;
-  if (keys.ArrowUp || keys.w) vSteer -= 1;
-  if (keys.ArrowDown || keys.s) vSteer += 1;
   /* dive meter: drains diving, recharges after a beat; empty = locked until 35% */
   if (G.state === "playing") {
     if (G.divingBtn && !G.diveLocked) {
@@ -1164,12 +1162,17 @@ function update(dt) {
     }
   }
   if (G.state === "playing" || G.state === "finished") {
-    if (joy.active && g.dizzy <= 0 && !G.divingBtn) {
-      var jm = Math.hypot(joy.x, joy.y);
-      var jx = jm > 0.12 ? joy.x : 0, jy = jm > 0.12 ? joy.y : 0;
+    if (G.divingBtn && g.dizzy <= 0) {
+      /* DIVE! does the down; thumb steers the dive left/right */
+      var diveSteer = joy.active ? joy.x : (steer || 0);
+      g.vx += (diveSteer * 580 - g.vx) * Math.min(1, dt * 9);
+      g.vy += (620 - g.vy) * Math.min(1, dt * 7);
+    } else if (joy.active && g.dizzy <= 0) {
+      var jx = Math.abs(joy.x) > 0.10 ? joy.x : 0;
       var followJ = Math.min(1, dt * 9);
       g.vx += (jx * 540 - g.vx) * followJ;
-      g.vy += (jy * 470 - g.vy) * followJ;
+      var cruiseJY = H * 0.30 + Math.sin(G.t * 1.6) * 14;
+      g.vy += ((cruiseJY - g.y) * 3.2 - g.vy) * Math.min(1, dt * 5);
     } else if (dragTarget && g.dizzy <= 0) {
       var dx = dragTarget.x - g.x, dy = dragTarget.y - g.y;
       var wantVx = clamp(dx * 9, -580, 580);
@@ -1177,13 +1180,6 @@ function update(dt) {
       var follow = Math.min(1, dt * 11); /* smooth lag, no jitter */
       g.vx += (wantVx - g.vx) * follow;
       g.vy += (wantVy - g.vy) * follow;
-    } else if (G.divingBtn && g.dizzy <= 0) {
-      /* DIVE! held: swoop toward nearest food carrier (or straight down) */
-      var tgt=null,bd=1e9;
-      G.humans.forEach(function(hh){ if(hh.carrier){var dd=Math.abs(hh.x-g.x); if(dd<bd){bd=dd;tgt=hh;}} });
-      var tx = tgt ? tgt.x : g.x, ty = groundY()-46;
-      g.vx += (clamp((tx-g.x)*7,-560,560)-g.vx)*Math.min(1,dt*9);
-      g.vy += (clamp((ty-g.y)*7,-560,620)-g.vy)*Math.min(1,dt*9);
     } else if (steer || vSteer) {
       g.vx += steer * 1900 * dt;
       g.vy += vSteer * 1900 * dt;
@@ -1221,7 +1217,7 @@ function update(dt) {
   if (G.state==="playing" && !G.practice) {
     G.hintT -= dt;
     var carrierNear = G.humans.some(function(hh){return hh.carrier && Math.abs(hh.x-g.x)<260;});
-    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️ Hold DIVE! steal 🍟 +25", "#ffe3a3", 19); G.hintT=7; }
+    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️ DIVE! steer ◀ ▶ 🍟 +25", "#ffe3a3", 19); G.hintT=7; }
   }
   if (G.chipFlash > 0) G.chipFlash -= dt;
   if (g.chomp > 0) g.chomp -= dt;
@@ -2149,9 +2145,9 @@ function startLoop() {
 }
 
 var TUT_TEXT = [
-  "🕹️ Left joystick to fly · 🔊 silent switch?",
+  "◀ ▶ Thumb left / right",
   "🤍 Line up the dots, tap SPLAT!",
-  "⬇️ Hold DIVE! — steal 🍟 +25 (meter recharges!)"
+  "⬇️ Hold DIVE!, steer ◀ ▶, steal 🍟"
 ];
 function tutShow() {
   var el = $("tutorial");
@@ -2381,7 +2377,7 @@ canvas.addEventListener("pointermove", function (e) {
   var gain = 1.25; /* a comfy thumb sweep covers the screen */
   dragTarget = {
     x: clamp(pointerInfo.gullX + (x - pointerInfo.startX) * gain, 34, W - 34),
-    y: clamp(pointerInfo.gullY + (y - pointerInfo.startY) * gain, 108, groundY() - 34)
+    y: H * 0.30 /* left/right only — DIVE! does the down */
   };
   if (G.practice && G.tutStep === 0) {
     G.tutDrag += Math.hypot(x - pointerInfo.lastX, y - pointerInfo.lastY);
@@ -2405,11 +2401,10 @@ var joy = { active:false, id:null, x:0, y:0 };
 var joyEl = $("joystick"), joyKnob = $("joy-knob");
 function joySet(e){
   var r = joyEl.getBoundingClientRect();
-  var dx = e.clientX - (r.left + r.width/2), dy = e.clientY - (r.top + r.height/2);
-  var max = r.width/2 - 10, m = Math.hypot(dx,dy);
-  if (m > max) { dx = dx/m*max; dy = dy/m*max; }
-  joy.x = dx/max; joy.y = dy/max;
-  joyKnob.style.transform = "translate(calc(-50% + "+dx+"px), calc(-50% + "+dy+"px))";
+  var max = r.width/2 - 28;
+  var dx = clamp(e.clientX - (r.left + r.width/2), -max, max);
+  joy.x = dx/max; joy.y = 0;
+  joyKnob.style.transform = "translate(calc(-50% + "+dx+"px), -50%)";
 }
 function joyEnd(e){ if (joy.id !== null && e.pointerId !== joy.id) return;
   joy.active=false; joy.id=null; joy.x=0; joy.y=0;
