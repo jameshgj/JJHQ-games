@@ -55,9 +55,28 @@ background:rgba(255,255,255,.92);color:#123;margin:8px 0}
 border-radius:22px;padding:12px 10px 16px;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.35);position:relative}
 #boardFrame:before,#boardFrame:after{content:"🎄";position:absolute;top:-16px;font-size:26px}
 #boardFrame:before{left:-4px}#boardFrame:after{right:-4px}
-#cols{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
-#cols button{border:0;background:transparent;font-size:20px;cursor:pointer;min-height:40px;color:#ffd166;padding:0}
-#cols button:disabled{opacity:.25}
+#dropSlider{position:relative;height:66px;margin:0 7px 4px;touch-action:none;cursor:grab}
+#dropSlider.off{cursor:default}
+#sliderTrack{position:absolute;top:50%;left:calc((100% - 30px)/14);right:calc((100% - 30px)/14);height:12px;transform:translateY(-50%);
+border-radius:999px;background:linear-gradient(#5d2b10,#3d1c08);box-shadow:inset 0 2px 5px rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.35)}
+#sliderTrack:before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;transform:translateY(-50%);border-radius:999px;
+background:repeating-linear-gradient(90deg,rgba(255,209,102,.85) 0 8px,transparent 8px 16px)}
+.bucket{position:absolute;top:50%;width:16px;height:16px;transform:translate(-50%,-50%);border-radius:50%;
+background:radial-gradient(circle at 38% 32%,#fff7ea,#d9c9a8 75%);box-shadow:inset 0 2px 4px rgba(0,0,0,.45);pointer-events:none}
+.bucket.aim{background:radial-gradient(circle at 38% 32%,#ffe29a,#ffb703 75%);box-shadow:0 0 0 3px rgba(255,209,102,.55),0 0 14px 4px rgba(255,183,3,.6)}
+.bucket.full{background:radial-gradient(circle at 38% 32%,#8a8a8a,#555 75%);opacity:.55}
+#sliderPiece{position:absolute;top:50%;width:min(calc((100% - 30px)/7),56px);aspect-ratio:1;transform:translate(-50%,-50%);
+border:0;background:transparent;padding:0;cursor:grab;z-index:2;filter:drop-shadow(0 5px 6px rgba(0,0,0,.45));
+transition:left .16s ease}
+#sliderPiece svg{width:100%;height:100%;display:block;pointer-events:none}
+#dropSlider.drag #sliderPiece{transition:none;cursor:grabbing;transform:translate(-50%,-58%) scale(1.12)}
+#dropSlider.off #sliderPiece{opacity:.45;filter:grayscale(.35) drop-shadow(0 3px 4px rgba(0,0,0,.4));cursor:default}
+#sliderPiece.shake{animation:shake .35s}
+@keyframes shake{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
+#sliderHint{text-align:center;font-size:13px;font-weight:800;color:#ffe9a8;min-height:17px;margin:0 0 5px;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+.cell.aim{box-shadow:inset 0 0 0 3px rgba(255,209,102,.85),0 0 10px rgba(255,209,102,.45)}
+.cell .ghost{position:absolute;inset:1px;opacity:.42;pointer-events:none}
+.cell .ghost svg{width:100%;height:100%}
 #board{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;background:linear-gradient(#166b3d,#0e4d2a);
 border-radius:14px;padding:7px;box-shadow:inset 0 3px 10px rgba(0,0,0,.5)}
 .cell{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fdfdf8,#d9e8dc 70%,#b9cdbd);
@@ -74,7 +93,7 @@ box-shadow:inset 0 3px 6px rgba(0,0,0,.35);position:relative;overflow:hidden}
 @keyframes fall{to{transform:translateY(105dvh) rotate(540deg)}}
 .small{font-size:13.5px;opacity:.9;font-weight:600;text-align:center}
 .how p{font-size:16px;font-weight:600;line-height:1.45}
-@media (prefers-reduced-motion:reduce){.cell.drop svg,.garland i{animation:none}}
+@media (prefers-reduced-motion:reduce){.cell.drop svg,.garland i,#sliderPiece.shake{animation:none}#sliderPiece{transition:none}}
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -124,7 +143,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
    <button class="santaB" id="newSanta"></button>
   </div>
   <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Challenge someone specific? (optional)" style="font-size:16px;padding:11px">
-  <p class="small">Blank = anyone joins. Named = only they can. You move first.</p>
+  <p class="small">Blank = anyone joins. Named = only they can. You drop the first piece straight away!</p>
  </div>
  <button class="ghost" data-back="s-entry" style="width:100%">← Back</button>
 </section>
@@ -132,7 +151,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-game">
  <div class="toprow"><h1 id="gameTitle">Elf vs Santa</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <div id="status"></div><div id="sub"></div>
- <div id="boardFrame"><div id="cols"></div><div id="board"></div></div>
+ <div id="boardFrame"><div id="sliderHint"></div><div id="dropSlider" class="off"><div id="sliderTrack"></div><button id="sliderPiece" type="button" aria-label="Slide to choose a column, let go to drop"></button></div><div id="board"></div></div>
  <div class="legs"><i></i><i></i></div>
  <div id="banner"></div>
  <div class="row" id="gameBtns"></div>
@@ -141,7 +160,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen how" id="s-how">
  <div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p>🧝 Elves drop green elf pieces. 🎅 Santa drops red Santa pieces.</p>
- <p>Tap a column (or the ▼ above it) and your piece drops to the bottom.</p>
+ <p>Slide your piece along the top and let go to drop it into that bucket. Starting a game? Drop your first piece while you wait for family to join!</p>
  <p>First to get <b>four in a row</b> — across, down, or diagonal — wins Christmas! 🎄</p>
  <p>Play live, or take turns over days.</p>
  <button class="big" data-back="s-entry">Got it ▶</button>
@@ -279,13 +298,14 @@ function refreshLobby(){fetchRows().then(function(rows){
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  $("myGames").innerHTML=mine.length?mine.map(function(g){
    var opp=g.host===me?(g.guest||(g.target?g.target:"waiting…")):g.host;
+   var firstMove=!g.over&&!g.guest&&g.host===me&&!g.moves.length;
    var st=g.over?(g.over.indexOf("win:")===0?(g.over.slice(4)===me?"🏆 You won!":"🏆 "+esc(g.over.slice(4))+" won"):g.over==="draw"?"🤝 Draw":g.over==="declined"?"🙅 Declined":g.over==="expired"?"⌛ Expired":"🏳️ Finished")
-     :!g.guest?(g.target?"📨 Challenged "+esc(g.target):"⏳ Waiting to join"):g.turn===me?"⭐ Your turn!":"⏳ "+esc(opp)+"'s turn";
-   var cls=g.turn===me&&!g.over&&g.guest?"pill your":"pill wait";
+     :firstMove?"⭐ Your first move!":!g.guest?(g.moves.length?"⏳ First piece in — waiting to join":g.target?"📨 Challenged "+esc(g.target):"⏳ Waiting to join"):g.turn===me?"⭐ Your turn!":"⏳ "+esc(opp)+"'s turn";
+   var cls=(g.turn===me||firstMove)&&!g.over?"pill your":"pill wait";
    return '<button class="gameRow" data-gid="'+g.gid+'"><span class="who">'+sideLabel(sideOf(g,me))+' vs '+esc(opp)+'</span><span class="'+cls+'">'+st+'</span></button>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
  $("openGames").innerHTML=open.length?open.map(function(g){
-   var lbl=g.target?('📨 '+esc(g.host)+' challenged you! You\'d be '+sideLabel(other(g.hostSide))):(esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide)));
+   var lbl=(g.target?('📨 '+esc(g.host)+' challenged you! You\'d be '+sideLabel(other(g.hostSide))):(esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))))+(g.moves.length?" · first piece already dropped — your turn!":"");
    var dec=g.target?'<button class="gameRow" data-decline="'+g.gid+'" style="justify-content:center"><span class="who">🙅 No thanks — decline '+esc(g.host)+'\'s challenge</span></button>':"";
    return '<button class="gameRow" data-join="'+g.gid+'"><span class="who">'+lbl+'</span><span class="pill">'+(g.target?"✅ Accept":"▶ Join")+'</span></button>'+dec}).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
@@ -316,7 +336,9 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   mode.g=g;mode.mySide=mySide;
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),
    status:familyStatus(g,me),sub:familySub(g,me),
-   canPlay:!!g.guest&&!g.over&&g.turn===me,winCells:(winner(g.board)||{}).cells,
+   canPlay:!g.over&&g.turn===me&&(!!g.guest||!g.moves.length),
+   sliderSide:g.turn?sideOf(g,g.turn):other(g.hostSide),
+   winCells:(winner(g.board)||{}).cells,
    lastCol:g.moves.length?g.moves[g.moves.length-1].col:-1});
   paintGameBtns(g,me);
  })}
@@ -324,13 +346,14 @@ function familyStatus(g,me){
  if(g.over==="cancelled")return "🚫 Game cancelled";
  if(g.over==="declined")return "🙅 Challenge declined";
  if(g.over==="expired")return "⌛ Challenge expired";
- if(!g.guest)return g.host===me?"⏳ Waiting for someone to join…":"⏳ Waiting…";
+ if(!g.guest&&!g.moves.length&&g.host===me)return "⭐ You move first, "+esc(me)+"!";
+ if(!g.guest)return g.host===me?"⏳ First piece in — waiting for someone to join…":"⏳ Waiting…";
  if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"🏆 You win Christmas! 🎄":"🏆 "+esc(g.over.slice(4))+" wins!";
  if(g.over==="draw")return "🤝 It's a draw — board full!";
  if(g.over&&g.over.indexOf("resign:")===0)return "🏳️ "+esc(g.over.slice(7))+" gave up";
  return g.turn===me?"⭐ Your turn, "+esc(me)+"!":"⏳ "+esc(g.turn)+"'s turn…"}
 function familySub(g,me){
- if(!g.guest)return g.host===me?"You're "+sideLabel(g.hostSide)+(g.target?". Only "+esc(g.target)+" can accept — expires in 48 hours, retract any time.":". Family will see this game waiting in the lobby — or share the link below!"):"";
+ if(!g.guest)return g.host===me?("You're "+sideLabel(g.hostSide)+". "+(!g.moves.length?"Slide your piece and drop it now — ":"")+(g.target?"Only "+esc(g.target)+" can accept — expires in 48 hours, retract any time.":"Family will see this game waiting in the lobby — or share the link below!")):"";
  if(g.over)return sideLabel(sideOf(g,me))+" — tap Lobby for more games";
  return "You are "+sideLabel(sideOf(g,me))+" · "+esc(g.host)+" is "+sideLabel(g.hostSide)+", "+esc(g.guest)+" is "+sideLabel(other(g.hostSide))}
 function paintGameBtns(g,me){var h="";
@@ -351,20 +374,117 @@ function confetti(){var bits=["🎄","⭐","🎁","❄️","🔔","🧝","🎅"]
   s.textContent=bits[i%bits.length];s.style.left=(Math.random()*96)+"vw";
   s.style.animationDuration=(2.2+Math.random()*2)+"s";s.style.animationDelay=(Math.random()*.8)+"s";
   document.body.appendChild(s);setTimeout(function(el){el.remove()},5200,s)}}
+/* ---------- drop slider ---------- */
+var sliderCol=3,sliderState={canPlay:false,side:"elf",board:null},sliderDrag=null;
+function colLeft(col){return "calc((100% - 30px)/14 + "+col+" * ((100% - 30px)/7 + 5px))"}
+function paintSlider(){
+ var sl=$("dropSlider"),pc=$("sliderPiece");
+ sl.classList.toggle("off",!sliderState.canPlay);
+ if(!sliderDrag)pc.style.left=colLeft(sliderCol);
+ if(pc.getAttribute("data-side")!==sliderState.side){pc.innerHTML=pieceSVG(sliderState.side);pc.setAttribute("data-side",sliderState.side)}
+ pc.disabled=!sliderState.canPlay;
+ pc.setAttribute("aria-label",sliderState.canPlay?
+  "Slide your "+(sliderState.side==="elf"?"elf":"Santa")+" piece to a column and let go to drop. Column "+(sliderCol+1)+" of 7. Arrow keys move, Enter drops.":
+  "Waiting for the other player");
+ $("sliderHint").textContent=sliderState.canPlay?"👈 Slide your piece — let go to drop! 👇":"";
+ /* bucket notches */
+ var buckets=sl.querySelectorAll(".bucket");
+ if(buckets.length!==COLS){buckets.forEach(function(b){b.remove()});
+  for(var c=0;c<COLS;c++){var bk=document.createElement("i");bk.className="bucket";bk.style.left=colLeft(c);sl.appendChild(bk)}
+  buckets=sl.querySelectorAll(".bucket")}
+ buckets.forEach(function(bk,c){bk.classList.toggle("aim",sliderState.canPlay&&c===sliderCol);
+  bk.classList.toggle("full",!!sliderState.board&&dropRow(sliderState.board,c)<0)});
+ /* aim highlight + ghost landing piece */
+ document.querySelectorAll("#board .cell").forEach(function(cell){
+  var r=+cell.getAttribute("data-r"),c=+cell.getAttribute("data-c");
+  var aim=sliderState.canPlay&&c===sliderCol;
+  cell.classList.toggle("aim",aim);
+  var ghost=cell.querySelector(".ghost");
+  var wantGhost=aim&&sliderState.board&&dropRow(sliderState.board,c)===r;
+  if(wantGhost&&!ghost){ghost=document.createElement("span");ghost.className="ghost";
+   ghost.innerHTML=pieceSVG(sliderState.side);cell.appendChild(ghost)}
+  else if(!wantGhost&&ghost)ghost.remove();
+  else if(wantGhost&&ghost.getAttribute("data-side")!==sliderState.side){
+   ghost.innerHTML=pieceSVG(sliderState.side);ghost.setAttribute("data-side",sliderState.side)}
+  if(wantGhost)ghost.setAttribute("data-side",sliderState.side);
+ });
+}
+function sliderColAt(clientX){
+ var r=$("dropSlider").getBoundingClientRect();
+ var cell=(r.width-30)/7,first=cell/2;
+ var col=Math.round((clientX-r.left-first)/(cell+5));
+ return Math.max(0,Math.min(COLS-1,col));
+}
+function sliderXFor(col){
+ var r=$("dropSlider").getBoundingClientRect();
+ var cell=(r.width-30)/7;
+ return r.left+cell/2+col*(cell+5);
+}
+function setSliderCol(col,tick){
+ col=Math.max(0,Math.min(COLS-1,col));
+ if(col!==sliderCol){sliderCol=col;if(tick)tone(880+col*60,0,.05,"sine",.05)}
+ paintSlider();
+}
+(function(){
+ var sl=$("dropSlider"),pc=$("sliderPiece");
+ sl.addEventListener("pointerdown",function(e){
+  if(!sliderState.canPlay)return;
+  ac();e.preventDefault();
+  sliderDrag={id:e.pointerId};
+  try{sl.setPointerCapture(e.pointerId)}catch(err){}
+  sl.classList.add("drag");
+  setSliderCol(sliderColAt(e.clientX),false);
+  pc.style.left=(e.clientX-sl.getBoundingClientRect().left)+"px";
+ });
+ sl.addEventListener("pointermove",function(e){
+  if(!sliderDrag||e.pointerId!==sliderDrag.id)return;
+  e.preventDefault();
+  var r=sl.getBoundingClientRect();
+  var x=Math.max(sliderXFor(0)-r.left,Math.min(sliderXFor(COLS-1)-r.left,e.clientX-r.left));
+  pc.style.left=x+"px";
+  setSliderCol(sliderColAt(e.clientX),true);
+  pc.style.left=x+"px"; /* keep following the finger, not the snap */
+ });
+ function endDrag(e,cancelled){
+  if(!sliderDrag||e.pointerId!==sliderDrag.id)return;
+  sliderDrag=null;sl.classList.remove("drag");
+  if(cancelled){paintSlider();return}
+  if(sliderState.board&&dropRow(sliderState.board,sliderCol)<0){
+   pc.classList.remove("shake");void pc.offsetWidth;pc.classList.add("shake");
+   $("sliderHint").textContent="That bucket is full — slide to another! 🎄";
+   tone(196,0,.18,"sine",.14);
+   setTimeout(paintSlider,900);
+   pc.style.left=colLeft(sliderCol);
+   return;
+  }
+  playCol(sliderCol);
+ }
+ sl.addEventListener("pointerup",function(e){endDrag(e,false)});
+ sl.addEventListener("pointercancel",function(e){endDrag(e,true)});
+ pc.addEventListener("keydown",function(e){
+  if(!sliderState.canPlay)return;
+  if(e.key==="ArrowLeft"){e.preventDefault();setSliderCol(sliderCol-1,true)}
+  else if(e.key==="ArrowRight"){e.preventDefault();setSliderCol(sliderCol+1,true)}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();
+   if(sliderState.board&&dropRow(sliderState.board,sliderCol)<0){
+    pc.classList.remove("shake");void pc.offsetWidth;pc.classList.add("shake");return}
+   playCol(sliderCol)}
+ });
+ pc.addEventListener("click",function(e){e.preventDefault()});
+})();
 function render(board,opts){
  $("gameTitle").innerHTML=opts.title;$("status").innerHTML=opts.status;$("sub").innerHTML=opts.sub||"";
- var cols=$("cols"),bd=$("board");cols.innerHTML="";bd.innerHTML="";
- for(var c=0;c<COLS;c++){(function(col){var b=document.createElement("button");
-   b.textContent="▼";b.setAttribute("aria-label","Drop in column "+(col+1));
-   b.disabled=!opts.canPlay||dropRow(board,col)<0;
-   b.onclick=function(){playCol(col)};cols.appendChild(b)})(c)}
+ var bd=$("board");bd.innerHTML="";
  for(var r=0;r<ROWS;r++)for(var c2=0;c2<COLS;c2++){var cell=document.createElement("div");cell.className="cell";
+  cell.setAttribute("data-r",r);cell.setAttribute("data-c",c2);
   var v=board[r][c2];
   if(v){cell.innerHTML=pieceSVG(v);
    if(opts.lastCol===c2&&dropRow(board,c2)===r+1)cell.classList.add("last","drop");
    if(opts.winCells&&opts.winCells.some(function(w){return w[0]===r&&w[1]===c2}))cell.classList.add("win")}
-  (function(col){cell.onclick=function(){if(opts.canPlay)playCol(col)}})(c2);
+  (function(col){cell.onclick=function(){if(opts.canPlay){sliderCol=col;playCol(col)}}})(c2);
   bd.appendChild(cell)}
+ sliderState={canPlay:!!opts.canPlay,side:opts.sliderSide||"elf",board:board};
+ if(!sliderDrag)paintSlider();
  $("banner").textContent=opts.banner||"";
 }
 function playCol(col){ac();
@@ -376,7 +496,7 @@ function playCol(col){ac();
   lastMoveCount=g.moves.length;sndDrop(mode.mySide);
   var w=winner(g.board);if(w)g.over="win:"+myName();else if(boardFull(g.board))g.over="draw";
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
-   sub:familySub(g,myName()),canPlay:false,winCells:(w||{}).cells,lastCol:col});
+   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
   paintGameBtns(g,myName());
   post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){setTimeout(refreshGame,600)});
   return}
@@ -401,7 +521,7 @@ function paintLocal(){var title=mode.kind==="bot"?"You vs Computer":"Pass & play
  else status=sideLabel(mode.turnSide)+"'s turn";
  if(mode.kind==="pass"&&!mode.over)sub="Pass the phone to "+sideLabel(mode.turnSide);
  render(mode.board,{title:title,status:status,sub:sub,
-  canPlay:!mode.over&&(mode.kind==="pass"||mode.turnSide===mode.mySide),
+  canPlay:!mode.over&&(mode.kind==="pass"||mode.turnSide===mode.mySide),sliderSide:mode.turnSide,
   winCells:(winner(mode.board)||{}).cells,lastCol:mode.lastCol});
  $("gameBtns").innerHTML='<button class="ghost" id="againBtn">🔄 Play again</button><button class="ghost" id="menuBtn">🎄 Menu</button>';
  $("againBtn").onclick=function(){startLocal(mode.kind)};
