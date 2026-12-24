@@ -162,11 +162,11 @@
   .t-elf:not(.coming-soon) .face{ background:linear-gradient(150deg,#c0392b,#7d1f16); }
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
-  .new-badge{ position:absolute; top:10px; right:-6px; z-index:3; background:linear-gradient(135deg,#ffe066,#f5a623); color:#7a2d00;
-    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:15px; letter-spacing:.5px;
-    padding:5px 14px 5px 12px; border-radius:999px 0 0 999px; box-shadow:0 3px 0 rgba(0,0,0,.25);
-    transform:rotate(6deg); animation:newWiggle 1.6s ease-in-out infinite; pointer-events:none; }
-  @keyframes newWiggle{ 0%,100%{ transform:rotate(6deg) scale(1); } 50%{ transform:rotate(-3deg) scale(1.12); } }
+  .new-badge{ position:absolute; top:10px; right:8px; z-index:3; background:linear-gradient(135deg,#ffe066,#f5a623); color:#7a2d00;
+    font-family:"Baloo 2",system-ui,sans-serif; font-weight:800; font-size:13px; letter-spacing:.4px; white-space:nowrap;
+    padding:6px 14px; border-radius:999px; box-shadow:0 3px 0 rgba(0,0,0,.25); box-sizing:border-box; max-width:calc(100% - 16px);
+    transform:rotate(4deg); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; pointer-events:none; }
+  @keyframes newWiggle{ 0%,100%{ transform:rotate(4deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.06); } }
   @media (prefers-reduced-motion:reduce){ .new-badge{ animation:none; } }
   .tile.coming-soon{ background:transparent; color:var(--ink); box-shadow:none; perspective:900px; }
   .flip-inner{ position:absolute; inset:0; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.3,1.3,.4,1); }
@@ -529,7 +529,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
     <a class="tile t-seagull" target="_top" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull — new game!">
       <span class="face">
-          <span class="new-badge" aria-hidden="true">✨ NEW!</span>
+          <span class="new-badge" aria-hidden="true">✨ NEW GAME!</span>
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="22" cy="18" r="11" fill="#ffe066" class="glowpulse"/>
             <g class="drift" fill="#eaf6ff">
