@@ -435,6 +435,29 @@
       border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(23,58,107,.22);}
   }
 </style>
+
+<style id="critter-hud-rail">
+/* HUD redesign (James Dec 24 09:33): no zoom/minimap, skills stack on left */
+.zoom-ctl,.minimap,.edge-guide{display:none!important}
+.canvas-wrap{--rail-w:68px}
+.skill-bar{left:calc(4px + env(safe-area-inset-left,0px));right:auto;top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;
+ width:var(--rail-w);display:flex;flex-direction:column;flex-wrap:nowrap;gap:6px;justify-content:flex-start;align-items:stretch;
+ padding:6px 4px;border-radius:20px;background:rgba(23,58,107,.42);border:1px solid rgba(255,255,255,.30);
+ box-shadow:0 8px 22px rgba(23,58,107,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.skill-btn{flex:0 0 auto;width:100%;max-width:none;height:64px;border-radius:16px;padding:3px 1px;border-width:2px}
+.skill-btn .ic{font-size:1.35rem;line-height:1.05}
+.skill-btn .nm{font-size:.68rem;line-height:1.05;white-space:nowrap}
+.skill-btn .ct{font-size:.72rem;padding:0 7px;margin-top:1px;min-width:28px}
+.skill-btn.sel{transform:translateX(4px);border-color:#fff;outline:3px solid #173a6b}
+.skill-empty{flex:0 0 auto;width:100%;max-width:none;height:auto;min-height:64px;border-radius:16px;padding:8px 4px;font-size:.72rem;line-height:1.25}
+.hint{left:calc(var(--rail-w) + 14px);right:8px;transform:none;width:auto;max-width:none;
+ bottom:calc(8px + var(--frame-bottom-pad));font-size:.86rem;padding:7px 10px;min-height:36px;border-radius:18px}
+@media (orientation:landscape) and (max-height:560px){
+ .skill-bar{top:calc(52px + env(safe-area-inset-top,0px));gap:4px;padding:4px}
+ .skill-btn{height:48px}.skill-btn .ic{font-size:1.05rem}.skill-btn .nm{display:none}.skill-btn .ct{font-size:.66rem}
+ .hint{top:auto;bottom:calc(6px + var(--frame-bottom-pad))}
+}
+</style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
 #jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
@@ -477,7 +500,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b> along the bottom, then tap a <b>critter</b>.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
-      <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, home 🏠 at the bottom. The rail on the right shows how far down they have got. Pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker (✕ above its head) to let it march home. When everyone else is home, Blockers set off home by themselves!</p>
+      <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, gingerbread home 🏠 at the bottom. Jobs stack down the left — tap a job, then tap a critter. Tap a critter with no job picked to say hello — or tap a Blocker (✕ above its head) to let it march home. When everyone else is home, Blockers set off home by themselves!</p>
       <button class="small-btn back-btn" data-back>← Back</button>
     </div>
   </section>
@@ -520,25 +543,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button class="ctl-btn" id="speedBtn" aria-pressed="false" aria-label="Fast forward">⏩1×</button>
         <button class="expand-btn" id="expandBtn" aria-pressed="false" aria-label="Expand to fullscreen">⛶ Full</button>
       </div>
-      <div class="zoom-ctl">
-        <button id="zoomIn" aria-label="Zoom in">＋</button>
-        <button id="zoomFit" class="fit" aria-label="Fit whole level" title="Fit whole level">Fit</button>
-        <button id="zoomOut" aria-label="Zoom out">−</button>
-        <button id="followBtn" aria-label="Follow the critters" aria-pressed="true" title="Follow the critters">◎</button>
-        <button id="restartBtn" aria-label="Restart level" title="Restart level">↻</button>
-        <button id="quitBtn" aria-label="Level map" title="Level map">🗺️</button>
-      </div>
       <button class="done-btn" id="doneBtn" disabled style="display:none">🏁 Done</button>
       <div class="fs-hint" id="fsHint">
         <span>Add to Home Screen for true fullscreen</span>
         <button id="fsHintClose" aria-label="Dismiss fullscreen hint">✕</button>
       </div>
-      <div class="minimap" id="miniMap" role="slider" aria-label="Level map. Tap to look at that part of the level." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <div class="track"></div><div class="window" id="miniWindow"></div>
-        <span class="mark" id="miniHatch">🥚</span><span class="mark pack" id="miniPack"></span><span class="mark" id="miniHome">🏠</span>
-      </div>
-      <div class="edge-guide left" id="edgeLeft">🏠 Home ↓</div>
-      <div class="edge-guide right" id="edgeRight">🏠 Home →</div>
       <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
       <div class="skill-bar" id="skillBar"></div>
       <div class="overlay" id="pauseOverlay">
@@ -1554,42 +1563,64 @@ function drawWater(ctx,g,time,calm,alpha){
 }
 function drawExit(ctx,g,time,calm){
   var ex=g.lv.exit.x, ey=g.lv.exit.y;
-  ctx.save(); ctx.translate(ex,ey); ctx.scale(1.18,1.18); ctx.translate(-ex,-ey);
-  /* glow */
-  var glow=ctx.createRadialGradient(ex,ey-30,6,ex,ey-30,72);
-  glow.addColorStop(0,"rgba(255,217,61,.55)"); glow.addColorStop(1,"rgba(255,217,61,0)");
-  ctx.fillStyle=glow; ctx.fillRect(ex-76,ey-106,152,112);
-  /* door frame */
-  ctx.fillStyle="#8a5a2b";
-  roundRect(ctx,ex-27,ey-66,54,66,24); ctx.fill();
-  ctx.fillStyle="#5d3c1a";
-  roundRect(ctx,ex-20,ey-59,40,59,18); ctx.fill();
-  var inner=ctx.createLinearGradient(0,ey-59,0,ey);
+  /* gingerbread house HOME (James Dec 24): icing roof, candy door,
+     gumdrops, HOME sign fully inside the world width */
+  var sx=clamp(ex,58,W-58); /* sign/house never chopped at an edge */
+  ctx.save(); ctx.translate(sx,ey);
+  var glow=ctx.createRadialGradient(0,-34,6,0,-34,78);
+  glow.addColorStop(0,"rgba(255,217,61,.50)"); glow.addColorStop(1,"rgba(255,217,61,0)");
+  ctx.fillStyle=glow; ctx.fillRect(-80,-112,160,118);
+  /* house body */
+  ctx.fillStyle="#9c5a24"; roundRect(ctx,-38,-62,76,62,8); ctx.fill();
+  ctx.fillStyle="#b06a2c"; roundRect(ctx,-38,-62,76,14,8); ctx.fill();
+  /* icing trim dots */
+  ctx.fillStyle="#fff7ea";
+  for(var ix=-32;ix<=32;ix+=11){ circle(ctx,ix,-55,2.6); }
+  /* roof */
+  ctx.fillStyle="#7c4218";
+  ctx.beginPath(); ctx.moveTo(-48,-60); ctx.lineTo(0,-96); ctx.lineTo(48,-60); ctx.closePath(); ctx.fill();
+  /* snowy icing roof */
+  ctx.fillStyle=christmasMode?"#ffffff":"#fff1d6";
+  ctx.beginPath(); ctx.moveTo(-48,-60); ctx.lineTo(0,-96); ctx.lineTo(48,-60);
+  ctx.quadraticCurveTo(36,-68,27,-60); ctx.quadraticCurveTo(18,-70,9,-61);
+  ctx.quadraticCurveTo(0,-71,-9,-61); ctx.quadraticCurveTo(-18,-70,-27,-60);
+  ctx.quadraticCurveTo(-36,-68,-48,-60); ctx.closePath(); ctx.fill();
+  /* candy dots on roof */
+  var candy=["#ff5f7a","#58c24a","#ffd93d","#4db6ff","#ff8fc7"];
+  [[-24,-68],[0,-80],[24,-68],[-12,-62],[13,-62]].forEach(function(d,i){
+    ctx.fillStyle=candy[i%5]; circle(ctx,d[0],d[1],3.4);
+    ctx.fillStyle="rgba(255,255,255,.75)"; circle(ctx,d[0]-1,d[1]-1,1.1);
+  });
+  /* round candy window */
+  ctx.fillStyle="#fff3b3"; circle(ctx,-22,-38,9);
+  ctx.strokeStyle="#fff7ea"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(-22,-38,9,0,7); ctx.stroke();
+  ctx.strokeStyle="#c98a4b"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(-31,-38); ctx.lineTo(-13,-38); ctx.moveTo(-22,-47); ctx.lineTo(-22,-29); ctx.stroke();
+  /* candy door, centred on the real exit */
+  var dx=clamp(ex-sx,-16,16);
+  var inner=ctx.createLinearGradient(0,-52,0,0);
   inner.addColorStop(0,"#fff3b3"); inner.addColorStop(1,"#ffb84d");
-  ctx.fillStyle=inner;
-  roundRect(ctx,ex-16,ey-55,32,55,15); ctx.fill();
-  /* heart window */
-  ctx.fillStyle="#ff7a9e";
-  ctx.save(); ctx.translate(ex,ey-40); ctx.scale(0.62,0.62);
-  ctx.beginPath();
-  ctx.moveTo(0,10); ctx.bezierCurveTo(-16,-4,-8,-16,0,-7);
+  ctx.fillStyle="#5d3c1a"; roundRect(ctx,dx-17,-54,34,54,16); ctx.fill();
+  ctx.fillStyle=inner; roundRect(ctx,dx-13,-50,26,50,13); ctx.fill();
+  ctx.fillStyle="#ff5f7a"; circle(ctx,dx+8,-24,3); /* gumdrop knob */
+  /* heart above door */
+  ctx.fillStyle="#ff7a9e"; ctx.save(); ctx.translate(dx,-40); ctx.scale(0.55,0.55);
+  ctx.beginPath(); ctx.moveTo(0,10); ctx.bezierCurveTo(-16,-4,-8,-16,0,-7);
   ctx.bezierCurveTo(8,-16,16,-4,0,10); ctx.fill(); ctx.restore();
-  /* sign */
-  ctx.fillStyle="#173a6b";
-  roundRect(ctx,ex-31,ey-92,62,24,12); ctx.fill();
-  ctx.fillStyle="#ffd93d"; ctx.font="800 15px 'Baloo 2', sans-serif";
+  /* gumdrops along the base */
+  [-34,-26,26,34].forEach(function(gx,i){
+    ctx.fillStyle=candy[(i+2)%5];
+    ctx.beginPath(); ctx.arc(gx,0,6,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.8)"; circle(ctx,gx-2,-4,1.4);
+  });
+  /* HOME sign on the roof peak, always fully visible */
+  ctx.fillStyle="#173a6b"; roundRect(ctx,-37,-122,74,25,12); ctx.fill();
+  ctx.strokeStyle="#ffd93d"; ctx.lineWidth=2; roundRect(ctx,-37,-122,74,25,12); ctx.stroke();
+  ctx.fillStyle="#ffd93d"; ctx.font="800 16px 'Baloo 2', sans-serif";
   ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.fillText("🏠 HOME",ex,ey-79);
-  /* flag */
-  ctx.strokeStyle="#8a5a2b"; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(ex+27,ey-66); ctx.lineTo(ex+27,ey-102); ctx.stroke();
-  ctx.fillStyle="#ff7a59";
-  var wave=calm?0:Math.sin(time*5)*3;
-  ctx.beginPath(); ctx.moveTo(ex+27,ey-102);
-  ctx.quadraticCurveTo(ex+42,ey-98+wave,ex+52,ey-94+wave);
-  ctx.quadraticCurveTo(ex+42,ey-90,ex+27,ey-86); ctx.closePath(); ctx.fill();
+  ctx.fillText("🏠 HOME",0,-109);
   /* welcome mat */
-  ctx.fillStyle="#ff8fc7"; ellipse(ctx,ex,ey+3,30,5.5);
+  ctx.fillStyle="#ff8fc7"; ellipse(ctx,dx,3,30,5.5);
   ctx.restore();
 }
 function drawHatch(ctx,g,time,calm){
@@ -1624,7 +1655,7 @@ function drawHatch(ctx,g,time,calm){
 /* ---------------- app state / screens ---------------- */
 var G=null, currentLevel=0, selectedSkill=null, paused=false, speedMul=1;
 var view={zoom:1,panX:0,panY:0};
-var hoverCritter=null, pickedCritter=null, pickedUntil=0, followCam=true, finishGuardUntil=0, finishShown=false, wakeLock=null;
+var hoverCritter=null, pickedCritter=null, pickedUntil=0, finishGuardUntil=0, finishShown=false, wakeLock=null;
 var rafId=null, lastFrameT=0, entryRaf=null;
 
 function showScreen(name){
@@ -1712,12 +1743,7 @@ window.addEventListener("orientationchange",function(){ setTimeout(refreshOrient
 /* Default camera: closer than whole-level fit so critters are big and
    tappable, following the action. Fit button still shows the whole level. */
 function defaultView(){
-  var r=canvas.getBoundingClientRect();
-  var portrait=r.height>r.width;
-  var zoom=1; /* whole vertical level fits the tall screen */
-  followCam=true;
-  var fb=$("followBtn"); if(fb) fb.setAttribute("aria-pressed","true");
-  view={zoom:zoom,panX:0,panY:0};
+  view={zoom:1,panX:0,panY:0};
   clampPan();
 }
 function startLevel(i){
@@ -1824,14 +1850,15 @@ function hudInsets(r){
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
-  var fit=Math.min(r.width/W,r.height/H);
+  var rail=(r.width<900?68:0); /* left skill rail never overlays the world */
+  var fit=Math.min((r.width-rail)/W,r.height/H);
   var scale=fit*view.zoom;
   var worldW=W*scale, worldH=H*scale;
   var ins=hudInsets(r);
   var availH=r.height-ins.top-ins.bottom;
   var baseOy=(r.height-worldH)/2; /* centred; portrait world fills the height */
-  return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,
-          baseOx:(r.width-worldW)/2,baseOy:baseOy};
+  return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:rail,
+          baseOx:rail+(r.width-rail-worldW)/2,baseOy:baseOy};
 }
 function viewTransform(){
   var L=viewLayout();
@@ -1896,8 +1923,7 @@ canvas.addEventListener("pointerdown",function(e){
   pointers[e.pointerId]={x:e.clientX,y:e.clientY};
   var ids=Object.keys(pointers);
   if(ids.length===2){
-    var a=pointers[ids[0]],b=pointers[ids[1]];
-    pinchDist=Math.hypot(a.x-b.x,a.y-b.y); dragInfo=null;
+    pinchDist=0; dragInfo=null; /* no zoom: whole level always fits */
   } else {
     dragInfo={x:e.clientX,y:e.clientY,panX:view.panX,panY:view.panY,moved:false,t:Date.now()};
     var r0=canvas.getBoundingClientRect();
@@ -1910,23 +1936,11 @@ canvas.addEventListener("pointermove",function(e){
   var r=canvas.getBoundingClientRect();
   if(pointers[e.pointerId]) pointers[e.pointerId]={x:e.clientX,y:e.clientY};
   var ids=Object.keys(pointers);
-  if(ids.length===2){
-    var a=pointers[ids[0]],b=pointers[ids[1]];
-    var d=Math.hypot(a.x-b.x,a.y-b.y);
-    if(pinchDist>0&&d>0){
-      view.zoom=clamp(view.zoom*d/pinchDist,1,3.2); followCam=false; $("followBtn").setAttribute("aria-pressed","false");
-      if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; }
-      clampPan();
-    }
-    pinchDist=d; return;
-  }
+  if(ids.length===2) return;
   if(dragInfo){
     var dx=e.clientX-dragInfo.x, dy=e.clientY-dragInfo.y;
     if(Math.hypot(dx,dy)>11) dragInfo.moved=true;
-    if(dragInfo.moved&&view.zoom>1){
-      followCam=false; $("followBtn").setAttribute("aria-pressed","false");
-      view.panX=dragInfo.panX+dx; view.panY=dragInfo.panY+dy; clampPan();
-    }
+    /* no panning: the whole tall level is always on screen */
     return;
   }
   if(selectedSkill&&G&&!paused){
@@ -1947,32 +1961,6 @@ function endPointer(e){
 }
 canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
-function setZoom(z){
-  var old=view.zoom;
-  view.zoom=clamp(z,1,3.2);
-  if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; return; }
-  view.panX*=view.zoom/old; view.panY*=view.zoom/old;
-  clampPan();
-}
-$("zoomIn").onclick=function(){ setZoom(view.zoom*1.35); };
-$("zoomOut").onclick=function(){ setZoom(view.zoom/1.35); };
-$("zoomFit").onclick=function(){ followCam=false; $("followBtn").setAttribute("aria-pressed","false"); view={zoom:1,panX:0,panY:0}; };
-$("miniMap").addEventListener("pointerdown",function(e){
-  if(!G) return;
-  var r=this.getBoundingClientRect();
-  var frac=clamp((e.clientY-r.top-10)/Math.max(1,r.height-20),0,1);
-  var L=viewLayout();
-  followCam=false; $("followBtn").setAttribute("aria-pressed","false");
-  view.panY=clamp((L.r.height/2-frac*H*L.scale)-L.baseOy,-Math.max(0,(L.worldH-L.r.height)/2),Math.max(0,(L.worldH-L.r.height)/2));
-  clampPan(); setHint("🗺️ Looking there — tap ◎ to follow the critters again.");
-});
-$("followBtn").onclick=function(){
-  followCam=!followCam;
-  this.setAttribute("aria-pressed",followCam?"true":"false");
-  if(followCam&&view.zoom<=1.01) defaultView();
-  setHint(followCam?"◎ Following the critters! Drag to look around yourself.":G.lv.hint);
-};
-
 /* ---------------- game loop / finish ---------------- */
 function startLoop(){
   stopLoop(); lastFrameT=performance.now();
@@ -2052,40 +2040,8 @@ function drawStageBackdrop(time,r){
   ctx.quadraticCurveTo(r.width*0.85,r.height*0.92,r.width,r.height*0.95);
   ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
 }
-function updateMiniMap(){
-  if(!G) return;
-  var mm=$("miniMap"); if(!mm||!mm.offsetParent) return;
-  var L=viewLayout(), v=viewTransform();
-  var topWorld=clamp(-v.oy/v.scale,0,H), botWorld=clamp((L.r.height-v.oy)/v.scale,0,H);
-  var pct=function(y){ return (3+94*clamp(y/H,0,1))+"%"; };
-  $("miniHatch").style.top=pct(G.lv.hatch.y);
-  $("miniHome").style.top=pct(G.lv.exit.y);
-  var act=G.critters.filter(function(c){return !c.counted&&c.state!=="gone";});
-  var packY=act.length?act.reduce(function(a,c){return a+c.y;},0)/act.length:G.lv.hatch.y;
-  $("miniPack").style.top=pct(packY);
-  var win=$("miniWindow");
-  win.style.top=pct(topWorld); win.style.height=Math.max(8,94*(botWorld-topWorld)/H)+"%";
-  mm.setAttribute("aria-valuenow",Math.round(100*packY/H));
-  var homeScreenY=v.oy+G.lv.exit.y*v.scale;
-  $("edgeLeft").classList.toggle("on",homeScreenY>L.r.height-24);
-  $("edgeRight").classList.toggle("on",false);
-}
 function drawGame(time){
   if(!G) return;
-  if(followCam&&view.zoom>1&&!paused){
-    var act=G.critters.filter(function(c){ return !c.counted&&c.state!=="gone"; });
-    if(act.length){
-      var xs=act.map(function(c){ return c.x; }).sort(function(a,b){ return a-b; });
-      var ys=act.map(function(c){ return c.y; }).sort(function(a,b){ return a-b; });
-      var mid=xs[Math.floor(xs.length/2)], midY=ys[Math.floor(ys.length/2)];
-      var L0=viewLayout();
-      /* look a little ahead of the pack, towards home */
-      var wantOy=L0.r.height*0.55-midY*L0.scale;
-      view.panY+=(wantOy-L0.baseOy-view.panY)*0.05;
-      clampPan();
-    }
-  }
-  updateMiniMap();
   var dpr=Math.min(2,window.devicePixelRatio||1);
   var v=viewTransform();
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -2203,8 +2159,6 @@ $("pauseBtn").onclick=function(){ setPaused(true); };
 $("resumeBtn").onclick=function(){ setPaused(false); };
 $("pauseRestartBtn").onclick=function(){ paused=false; startLevel(currentLevel); };
 $("pauseLevelsBtn").onclick=function(){ paused=false; buildLevelGrid(); showScreen("levels"); };
-$("restartBtn").onclick=function(){ startLevel(currentLevel); };
-$("quitBtn").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("speedBtn").onclick=function(){
   speedMul=speedMul===1?2:1;
   this.textContent="⏩"+speedMul+"×";
