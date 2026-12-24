@@ -402,11 +402,9 @@
   .hero-chars .hc-tree{animation:wiggle 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   .hero-chars .hc-twinkle{animation:hcTwinkle 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .hero-chars .hc-twinkle.d1{animation-delay:.45s}.hero-chars .hc-twinkle.d2{animation-delay:.9s}
-  .hero-chars .hc-drop{animation:hcDrop 2.2s ease-in infinite;transform-box:fill-box;transform-origin:center}
   .hero-chars .hc-trail{stroke-dasharray:5 7;animation:hcTrail 1.1s linear infinite}
   .hero-chars .hc-arc{animation:hcArc 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
   .hero-chars .hc-arc.d1{animation-delay:.5s}
-  .hero-chars .hc-pick{animation:hcPick 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:15% 85%}
   .hero-chars .hc-tnt{animation:hcTnt 2.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
   @keyframes hcFly{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(7px,-9px) rotate(3deg)}}
   @keyframes hcSwoop{0%,100%{transform:translate(0,-6px) rotate(5deg)}45%{transform:translate(-9px,7px) rotate(-6deg)}70%{transform:translate(-3px,2px) rotate(-2deg)}}
@@ -421,25 +419,39 @@
   @media(max-width:380px){header .hero-chars{height:106px}header .hero-chars svg{height:106px}}
 
 
-  /* Living header (James, 24 Dec 2026): cast flies/waddles on and off
-     screen doing silly things; tree + TNT stay as static anchors.
-     Base positions are all visible, so reduced-motion (animation:none
-     below) still shows the whole cast including Dewi the dragon. */
+  /* Living header, structured (James, 24 Dec 2026: loves the approach,
+     too messy/cluttered). Movement rules:
+     1. Three columns, nobody leaves their column: sky lane HumBird left /
+        Seagull centre / Dewi dragon right; ground lane TNT left / panda
+        centre / duck right; tree is a static anchor behind centre.
+     2. One star at a time on a shared 24s clock: HumBird loops 0-16%,
+        Seagull swoops+drops 20-36%, Dewi flame/heart 40-56%, panda
+        hops+picks 60-76%, duck waddles/quacks 80-96%. Everyone else
+        only gentle idle bob (<=3px) in their slot.
+     3. No off-screen exits, no teleports, no crossing paths, travel
+        <=16px from home slot, so characters never overlap each other.
+     4. Silly bits (loop-the-loop, splat drop, heart-flame, pickaxe,
+        duck flip) happen inside the owner's window only.
+     Base positions all visible, so reduced-motion shows the whole cast. */
   header .hero-chars{pointer-events:none}
-  .hero-chars .hc-live-hum{animation:hcLiveHum 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .hero-chars .hc-live-gull{animation:hcLiveGull 22s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .hero-chars .hc-live-dragon{animation:hcLiveDragon 26s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  .hero-chars .hc-live-duck{animation:hcLiveDuck 12s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
-  .hero-chars .hc-live-panda{animation:hcLivePanda 15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
-  .hero-chars .hc-flame{animation:hcFlame 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
-  .hero-chars .hc-heart{animation:hcHeart 2.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes hcLiveHum{0%,14%{transform:translate(0,0) rotate(-4deg)}26%{transform:translate(120px,-20px) rotate(4deg)}36%,48%{transform:translate(340px,-34px) rotate(8deg)}49%{transform:translate(-170px,8px) rotate(-6deg)}62%{transform:translate(-24px,-10px) rotate(3deg)}72%{transform:translate(8px,-16px) rotate(360deg)}84%,100%{transform:translate(0,0) rotate(-4deg)}}
-  @keyframes hcLiveGull{0%,16%{transform:translate(0,-6px) rotate(5deg)}28%{transform:translate(-70px,14px) rotate(-9deg)}40%,52%{transform:translate(310px,-26px) rotate(10deg)}53%{transform:translate(-390px,6px) rotate(-5deg)}68%{transform:translate(-46px,10px) rotate(-7deg)}80%{transform:translate(6px,-12px) rotate(360deg)}90%,100%{transform:translate(0,-6px) rotate(5deg)}}
-  @keyframes hcLiveDragon{0%,20%{transform:translate(0,0) rotate(-2deg)}30%{transform:translate(96px,-16px) rotate(6deg)}42%,54%{transform:translate(330px,-30px) rotate(9deg)}55%{transform:translate(-330px,12px) rotate(-7deg)}70%{transform:translate(-44px,-8px) rotate(4deg)}80%{transform:translate(4px,-18px) rotate(-360deg)}90%,100%{transform:translate(0,0) rotate(-2deg)}}
-  @keyframes hcLiveDuck{0%,18%{transform:translate(0,0) rotate(0)}28%{transform:translate(-34px,0) rotate(-6deg)}38%{transform:translate(-58px,-7px) scaleX(-1) rotate(5deg)}52%{transform:translate(-18px,0) scaleX(-1) rotate(-5deg)}62%{transform:translate(10px,-9px) rotate(7deg)}72%{transform:translate(16px,0) rotate(-8deg)}82%,100%{transform:translate(0,0) rotate(0)}}
-  @keyframes hcLivePanda{0%,16%{transform:translate(0,0)}26%{transform:translate(34px,-15px) rotate(7deg)}36%{transform:translate(66px,0) scale(1.07,.9)}48%{transform:translate(96px,-14px) rotate(-7deg)}58%{transform:translate(70px,0) scaleX(-1)}70%{transform:translate(28px,-13px) scaleX(-1) rotate(6deg)}82%,100%{transform:translate(0,0)}}
-  @keyframes hcFlame{0%,100%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.12)}}
-  @keyframes hcHeart{0%,100%{opacity:0;transform:translateY(4px) scale(.7)}45%{opacity:1}70%{opacity:.9;transform:translateY(-8px) scale(1.1)}}
+  .hero-chars .hc-live-hum{animation:hcLiveHum 24s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-gull{animation:hcLiveGull 24s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-dragon{animation:hcLiveDragon 24s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-duck{animation:hcLiveDuck 24s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+  .hero-chars .hc-live-panda{animation:hcLivePanda 24s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  .hero-chars .hc-drop{animation:hcDrop 24s ease-in infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-pick{animation:hcPick 24s ease-in-out infinite;transform-box:fill-box;transform-origin:15% 85%}
+  .hero-chars .hc-flame{animation:hcFlame 24s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+  .hero-chars .hc-heart{animation:hcHeart 24s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes hcLiveHum{0%,16%,100%{transform:translate(0,0) rotate(-3deg)}4%{transform:translate(6px,-8px) rotate(3deg)}8%{transform:translate(10px,-12px) rotate(360deg)}12%{transform:translate(4px,-4px) rotate(357deg)}28%,52%,76%{transform:translate(0,-3px) rotate(-2deg)}40%,64%,88%{transform:translate(0,0) rotate(-3deg)}}
+  @keyframes hcLiveGull{0%,20%,36%,100%{transform:translate(0,0) rotate(3deg)}25%{transform:translate(-8px,10px) rotate(-6deg)}29%{transform:translate(-10px,10px) rotate(-8deg)}33%{transform:translate(-4px,4px) rotate(0)}48%,72%,92%{transform:translate(0,-3px) rotate(2deg)}60%,84%{transform:translate(0,0) rotate(3deg)}}
+  @keyframes hcLiveDragon{0%,40%,56%,100%{transform:translate(0,0) rotate(-2deg)}45%{transform:translate(-6px,-9px) rotate(3deg)}49%{transform:translate(-6px,-10px) rotate(5deg)}53%{transform:translate(-3px,-4px) rotate(0)}12%,68%,90%{transform:translate(0,-3px) rotate(-1deg)}24%,80%{transform:translate(0,0) rotate(-2deg)}}
+  @keyframes hcLivePanda{0%,60%,76%,100%{transform:translate(0,0)}64%{transform:translate(-10px,-13px) rotate(-6deg)}67%{transform:translate(-14px,0) scale(1.07,.9)}70%{transform:translate(6px,-13px) rotate(6deg)}73%{transform:translate(12px,0) scale(1.07,.9)}10%,30%,48%,88%{transform:translate(0,-2px)}20%,40%,94%{transform:translate(0,0)}}
+  @keyframes hcLiveDuck{0%,80%,96%,100%{transform:translate(0,0) rotate(0)}84%{transform:translate(-12px,0) rotate(-6deg)}87%{transform:translate(-14px,-6px) scaleX(-1) rotate(5deg)}90%{transform:translate(-4px,0) scaleX(-1) rotate(-5deg)}93%{transform:translate(6px,-6px) rotate(7deg)}12%,34%,52%,70%{transform:translate(0,-2px) rotate(-2deg)}22%,44%,62%{transform:translate(0,0) rotate(0)}}
+  @keyframes hcDrop{0%,26%,38%,100%{transform:translateY(-4px) scale(.7);opacity:0}29%{opacity:1}34%{transform:translateY(15px) scale(1);opacity:1}36%{transform:translateY(19px) scale(1.5,.5);opacity:0}}
+  @keyframes hcPick{0%,60%,76%,100%{transform:rotate(0)}64%,70%{transform:rotate(-34deg)}67%,73%{transform:rotate(9deg)}}
+  @keyframes hcFlame{0%,42%,56%,100%{opacity:0;transform:scale(.6)}46%,52%{opacity:1;transform:scale(1.12)}49%{opacity:.85;transform:scale(.9)}}
+  @keyframes hcHeart{0%,44%,58%,100%{opacity:0;transform:translateY(4px) scale(.7)}49%{opacity:1}54%{opacity:.9;transform:translateY(-8px) scale(1.1)}}
 
   /* JJHQ typography (James, 24 Dec 2026): each letter its own type style */
   header h1{font-size:clamp(25px,7.3vw,44px)}
@@ -495,22 +507,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <h1 id="mainTitle" aria-label="JJHQ Games and Books"><span aria-hidden="true"><span class="hl jj jj1" style="--i:0">J</span><span class="hl jj jj2" style="--i:1">J</span><span class="hl jj jj3" style="--i:2">H</span><span class="hl jj jj4" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span> <span class="hl amp" style="--i:9">&amp;</span> <span class="hl" style="--i:10">B</span><span class="hl" style="--i:11">o</span><span class="hl" style="--i:12">o</span><span class="hl" style="--i:13">k</span><span class="hl" style="--i:14">s</span></span></h1>
     <div class="hero-chars" aria-hidden="true"><svg viewBox="0 0 380 124" preserveAspectRatio="xMidYMid meet">
       <ellipse cx="70" cy="118" rx="34" ry="5" fill="rgba(43,33,64,.20)"/>
-      <ellipse cx="215" cy="120" rx="46" ry="6" fill="rgba(43,33,64,.20)"/>
-      <ellipse cx="326" cy="118" rx="36" ry="5" fill="rgba(43,33,64,.20)"/>
+      <ellipse cx="190" cy="120" rx="42" ry="6" fill="rgba(43,33,64,.20)"/>
+      <ellipse cx="302" cy="118" rx="36" ry="5" fill="rgba(43,33,64,.20)"/>
       <!-- Christmas tree: medium, behind, baubles twinkle (Lights Out) -->
-      <g transform="translate(-13 2) scale(1.12)"><g class="hc-tree"><path d="M128 104 L150 34 L172 104Z" fill="#177a43"/><path d="M136 78 L150 44 L164 78Z" fill="#1f9d55"/>
+      <g transform="translate(30 24) scale(.80)"><g class="hc-tree"><path d="M128 104 L150 34 L172 104Z" fill="#177a43"/><path d="M136 78 L150 44 L164 78Z" fill="#1f9d55"/>
         <path d="M150 18l3.4 7 7.6 1-5.5 5.3 1.4 7.6-6.9-3.7-6.9 3.7 1.4-7.6-5.5-5.3 7.6-1z" fill="#ffe066" class="hc-twinkle"/>
         <circle cx="141" cy="66" r="6" fill="#ffe066" class="hc-twinkle"/><circle cx="159" cy="80" r="5.5" fill="#ff5964" class="hc-twinkle d1"/>
         <circle cx="146" cy="90" r="5.5" fill="#35a7e8" class="hc-twinkle d2"/><circle cx="156" cy="54" r="4.5" fill="#ffb3d9" class="hc-twinkle d1"/>
         <path d="M140 60l4 4M144 60l-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></g>
       <!-- TNT block: small, peeking bottom-left (Block Bash) -->
-      <g transform="translate(-2 14) scale(1.12)"><g class="hc-tnt"><rect x="6" y="76" width="34" height="30" rx="4" fill="#c0392b"/><rect x="6" y="84" width="34" height="11" fill="#fff"/>
+      <g transform="translate(-2 2) scale(1.05)"><g class="hc-tnt"><rect x="6" y="76" width="34" height="30" rx="4" fill="#c0392b"/><rect x="6" y="84" width="34" height="11" fill="#fff"/>
         <text x="23" y="93" text-anchor="middle" font-size="9" font-weight="900" fill="#c0392b" font-family="inherit">TNT</text>
         <path d="M23 76q2-8 10-9" fill="none" stroke="#2b2140" stroke-width="2.4" stroke-linecap="round"/>
         <path d="M36 62l2 5M41 66l-5 2M33 66l5 1" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round" class="hc-twinkle"/></g></g>
       <!-- HumBird: big, high left, flying with hum arcs + trail -->
       <path class="hc-trail" d="M8 58 Q34 40 58 50" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
-      <g transform="translate(-8 -2) scale(1.14)"><g class="hc-live-hum"><ellipse cx="72" cy="52" rx="31" ry="20" fill="#12b886" transform="rotate(-16 72 52)"/>
+      <g transform="translate(-14 -2) scale(.90)"><g class="hc-live-hum"><ellipse cx="72" cy="52" rx="31" ry="20" fill="#12b886" transform="rotate(-16 72 52)"/>
         <ellipse cx="66" cy="58" rx="17" ry="11" fill="#d8f7ec" transform="rotate(-16 66 58)"/>
         <circle cx="99" cy="38" r="16" fill="#0ca678"/><path d="M96 25q4-13 16-16q-2 12-9 16z" fill="#e84393"/>
         <circle cx="104" cy="37" r="3.6" fill="#17301f"/><circle cx="105.5" cy="35.5" r="1.3" fill="#fff"/>
@@ -519,7 +531,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <path class="hc-arc" d="M122 30q8 8 0 17" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/>
         <path class="hc-arc d1" d="M132 24q12 14 0 29" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/></g></g>
       <!-- Brighton Seagull: biggest, centre-right swoop, chips + splat drop -->
-      <g transform="translate(2 -4) scale(1.09)"><g class="hc-live-gull"><path class="hc-wing" d="M196 44 Q168 4 208 16 Q230 24 220 48Z" fill="#e8f4ff"/>
+      <g transform="translate(-28 -8) scale(.88)"><g class="hc-live-gull"><path class="hc-wing" d="M196 44 Q168 4 208 16 Q230 24 220 48Z" fill="#e8f4ff"/>
         <ellipse cx="222" cy="58" rx="38" ry="23" fill="#fff" transform="rotate(-8 222 58)"/>
         <circle cx="256" cy="44" r="18" fill="#fff"/><circle cx="261" cy="42" r="3.8" fill="#17301f"/><circle cx="262.5" cy="40.5" r="1.4" fill="#fff"/>
         <circle cx="248" cy="52" r="5.5" fill="#ffb3d9"/>
@@ -529,7 +541,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <g transform="rotate(14 292 72)"><path d="M280 62h24l-4 26h-16z" fill="#e2574c"/><path d="M284 62l3-13M292 62V46M300 62l-3-13" stroke="#ffd93d" stroke-width="5" stroke-linecap="round"/></g></g></g>
       <!-- Dewi the dragon (RAWR Burger book): flies off right, back in
            from the left, loop-the-loop, burger in claw, heart-flame puffs -->
-      <g transform="translate(98 -16) scale(.85)"><g class="hc-live-dragon">
+      <g transform="translate(258 -2) scale(.72)"><g class="hc-live-dragon">
         <path d="M18 62 Q-8 74 2 92 Q14 84 24 76Z" fill="#c0392b"/>
         <path class="hc-wing" d="M34 38 Q8 2 40 8 Q58 14 50 42Z" fill="#ff9f68"/>
         <ellipse cx="42" cy="58" rx="27" ry="21" fill="#e2574c" transform="rotate(-10 42 58)"/>
@@ -545,16 +557,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <g transform="translate(52 78)"><path d="M-13 0q13-11 26 0z" fill="#f5b942"/><rect x="-13" y="1" width="26" height="5" rx="2.5" fill="#7ac74f"/><rect x="-12" y="7" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M-13 13h26q-13 7-26 0z" fill="#f5b942"/></g>
         <path d="M34 76v10M56 76v10" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
       </g></g>
-      <path class="hc-drop" d="M214 92q7 10 0 14q-7-4 0-14" fill="#fff"/>
+      <path class="hc-drop" d="M168 84q7 10 0 14q-7-4 0-14" fill="#fff"/>
       <!-- Panda critter: small, front centre hopping with pickaxe (Critter Rescue) -->
-      <g transform="translate(-44 12) scale(1.06)"><g class="hc-live-panda"><circle cx="176" cy="88" r="17" fill="#fff"/><circle cx="164" cy="74" r="7.5" fill="#2b2140"/><circle cx="188" cy="74" r="7.5" fill="#2b2140"/>
+      <g transform="translate(6 16) scale(.98)"><g class="hc-live-panda"><circle cx="176" cy="88" r="17" fill="#fff"/><circle cx="164" cy="74" r="7.5" fill="#2b2140"/><circle cx="188" cy="74" r="7.5" fill="#2b2140"/>
         <ellipse cx="169" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(-18 169 86)"/><ellipse cx="183" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(18 183 86)"/>
         <circle cx="170" cy="85" r="1.9" fill="#fff"/><circle cx="182" cy="85" r="1.9" fill="#fff"/>
         <ellipse cx="176" cy="94" rx="3.4" ry="2.6" fill="#2b2140"/><circle cx="163" cy="93" r="3.4" fill="#ffb3d9"/><circle cx="189" cy="93" r="3.4" fill="#ffb3d9"/>
         <path d="M162 76q14-12 28 0l-3.4 6q-10.6-6-21.2 0z" fill="#e2574c"/><circle cx="191" cy="76" r="4.4" fill="#fff"/>
         <g class="hc-pick"><path d="M192 96 L208 78" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M196 72q14-6 22 4q-12 2-18 8z" fill="#9aa7b8"/></g></g></g>
       <!-- Silly Duck: medium, front right, quacking -->
-      <g transform="translate(-6 10) scale(1.07)"><g class="hc-live-duck"><ellipse cx="326" cy="84" rx="27" ry="20" fill="#ffd93d"/>
+      <g transform="translate(-34 14) scale(1.0)"><g class="hc-live-duck"><ellipse cx="326" cy="84" rx="27" ry="20" fill="#ffd93d"/>
         <circle cx="348" cy="68" r="16" fill="#ffd93d"/><circle cx="353" cy="65" r="3.2" fill="#17301f"/><circle cx="354.5" cy="63.5" r="1.2" fill="#fff"/>
         <circle cx="342" cy="74" r="4.6" fill="#ffb3d9"/>
         <path d="M361 68q14 2 10 8q-6 6-14 1z" fill="#ff8a3d"/>
