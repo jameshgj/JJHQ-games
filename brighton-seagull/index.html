@@ -59,6 +59,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 .hero .hero-cloud{animation:drift 7s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){.hero .hero-gull,.hero .hero-cloud{animation:none}}
+body.xmas-off .xmas-only{display:none}
+.xmas-tag{display:inline-block;background:#c0392b;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;vertical-align:2px}
 /* ---------- menu / questions ---------- */
 .menu-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 2px}
 .big-play{
@@ -325,7 +327,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <h1>Brighton Seagull</h1>
       <div class="spacer"></div>
     </div>
-    <p class="tagline">Splat the humans — swoop down &amp; steal their chips! 💩🍟</p>
+    <p class="tagline">Splat the humans — swoop down &amp; steal their chips! 💩🍟 <span class="xmas-only xmas-tag">🎄 Christmas on the pier!</span></p>
     <div class="hero" aria-hidden="true">
       <svg viewBox="0 0 400 215" role="img" aria-label="">
         <defs>
@@ -371,7 +373,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
           <circle cx="242" cy="76" r="3.4" fill="#123a4d"/>
           <path d="M160 96 L132 106 L162 110 Z" fill="#dfeef4"/>
           <path d="M196 114 l-4 12 M210 114 l2 12" stroke="#ff9f2e" stroke-width="4" stroke-linecap="round"/>
+          <g class="xmas-only"><path d="M222 68 Q238 34 268 44 Q250 52 252 70 Z" fill="#e23b3b"/><rect x="218" y="64" width="38" height="11" rx="5.5" fill="#fff" transform="rotate(-8 237 70)"/><circle cx="268" cy="46" r="8" fill="#fff"/></g>
         </g>
+        <g class="xmas-only"><path d="M318 196 L340 138 L362 196Z" fill="#1e8a4c"/><path d="M326 164 L340 128 L354 164Z" fill="#27ae60"/><rect x="336" y="196" width="8" height="10" fill="#8a5a3b"/><text x="340" y="126" font-size="16" text-anchor="middle">⭐</text><circle cx="334" cy="170" r="4" fill="#ff6b5e"/><circle cx="348" cy="182" r="4" fill="#ffc53d"/><circle cx="340" cy="156" r="4" fill="#ff8fab"/></g>
         <text x="196" y="150" font-size="19">💩</text>
       </svg>
     </div>
@@ -491,10 +495,12 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
         <p>🍟🍦 <b>Steal (the best bit):</b> swoop down low and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing <b>+25</b> tag. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
         <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
+        <p class="xmas-only">🎄 <b>Christmas on the pier:</b> Santa-hat gull, snow, fairy lights — and swoop-steal a <b>mince pie 🥧 +40</b> for the biggest bonus!</p>
       </div>
       <div class="stack">
         <button class="ghost-btn" id="gear-practice-btn">🎓 Practice flying</button>
         <button class="ghost-btn" id="gear-mute-btn">🔊 Sound: on</button>
+        <button class="ghost-btn" id="gear-xmas-btn">🎄 Christmas: on</button>
         <button class="ghost-btn" id="gear-change-btn">🐦 Change difficulty / name</button>
         <button class="ghost-btn" id="gear-board-btn">🏆 Leaderboard</button>
       </div>
@@ -546,6 +552,8 @@ var player = {
   difficulty: DIFFS[store("brighton_seagull_difficulty")] ? store("brighton_seagull_difficulty") : null
 };
 var muted = store("brighton_seagull_muted") === "1";
+var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, on by default Dec */
+function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); var b=$("gear-xmas-btn"); if(b) b.textContent = christmas ? "🎄 Christmas: on" : "🎄 Christmas: off"; }
 var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
 
 function localBest(diff) { return parseInt(store("brighton_seagull_best_" + diff) || "0", 10) || 0; }
@@ -747,7 +755,9 @@ var SFX = {
   whoosh: function () { noiseBurst(0.40, 0.16, 1400); tone(700, 240, 0.35, "sine", 0.05); },
   tut: function () { [659, 880].forEach(function (f, i) { tone(f, f, 0.16, "triangle", 0.13, i * 0.10); }); },
   finish: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.15, i * 0.13); }); },
-  gust: function () { noiseBurst(0.9, 0.07, 520); }
+  gust: function () { noiseBurst(0.9, 0.07, 520); },
+  jingle: function () { /* Jingle Bells snippet + squawk */ [659,659,659,659,659,659,659,784,523,587,659].forEach(function(f,i){ tone(f,f,0.16,"triangle",0.13,i*0.11); tone(f*2,f*2,0.08,"sine",0.04,i*0.11); }); },
+  jingleSquawk: function () { SFX.squawk(); setTimeout(function(){ SFX.jingle(); }, 180); }
 };
 function syncMuteUI() {
   $("mute-btn").textContent = muted ? "🔇" : "🔊";
@@ -818,6 +828,8 @@ $("board-btn").addEventListener("click", function () { openBoard(); });
 $("howto-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-mute-btn").addEventListener("click", toggleMute);
+$("gear-xmas-btn").addEventListener("click", function(){ christmas=!christmas; store("brighton_seagull_christmas", christmas?"1":"0"); syncXmasUI(); ensureAudio(); if(christmas) SFX.jingle(); else SFX.ding(1); });
+syncXmasUI();
 $("gear-practice-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); startGame(true); });
 $("gear-change-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openQuestions(); });
 $("gear-board-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openBoard(); });
@@ -856,7 +868,7 @@ var SKIN = ["#ffd9b3", "#f2b98a", "#c68642", "#8d5524", "#ffe0c7"];
 var OUTFITS = ["#ff6b5e", "#1b9aaa", "#ffc53d", "#7c6ff0", "#37d0a5", "#ff8fab", "#4a90d9", "#f4842c"];
 var HATS = ["cap", "sun", "bobble", "flat", null, null];
 var BUBBLES_HIT = ["Oi!", "Cheeky!", "Seagull!!", "My hat!", "Really?!", "Oi oi!"];
-var BUBBLES_STEAL = { chips: ["My chips!!", "Not my chips!", "Oi! My lunch!"], ice: ["My ice cream!!", "Not my 99!", "Oi! That was mine!"] };
+var BUBBLES_STEAL = { chips: ["My chips!!", "Not my chips!", "Oi! My lunch!"], ice: ["My ice cream!!", "Not my 99!", "Oi! That was mine!"], pie: ["My mince pie!!", "Oi! That was for Santa!", "Not the mince pie!"] };
 
 var G = null;
 function newGame(diffKey) {
@@ -878,7 +890,7 @@ function spawnHuman(opts) {
   var cfg = G.cfg;
   var dir = opts.dir || (Math.random() < 0.5 ? 1 : -1);
   var x = opts.x !== undefined ? opts.x : (dir > 0 ? -40 : W + 40);
-  var carrier = opts.carrier !== undefined ? opts.carrier : (Math.random() < cfg.carrier ? pick(["chips", "chips", "ice"]) : null);
+  var carrier = opts.carrier !== undefined ? opts.carrier : (Math.random() < cfg.carrier ? (christmas ? pick(["chips", "chips", "ice", "pie"]) : pick(["chips", "chips", "ice"])) : null);
   var umbrella = opts.umbrella !== undefined ? opts.umbrella : (!carrier && Math.random() < cfg.umbrella);
   var human = {
     x: x, dir: dir,
@@ -988,7 +1000,7 @@ function stealFood(h) {
   h.react = 1.2; h.reactKind = "stolen";
   G.streak += 1;
   setComboFromStreak();
-  var pts = kind === "ice" ? 30 : 25;
+  var pts = kind === "pie" ? 40 : kind === "ice" ? 30 : 25;
   G.score += pts;
   G.steals += 1;
   G.chips = clamp(G.chips + 42, 0, 100);
@@ -997,10 +1009,10 @@ function stealFood(h) {
   var d = humanDims(h);
   G.flyingFood.push({ x: d.foodX, y: d.foodY, kind: kind, t: 0, life: 0.55, spin: 0 });
   addBubble(h, pick(BUBBLES_STEAL[kind]));
-  addFloater(G.gull.x, G.gull.y - 48, (kind === "ice" ? "🍦" : "🍟") + " STOLEN! +" + pts, "#ffe3a3", 30);
+  addFloater(G.gull.x, G.gull.y - 48, (kind === "pie" ? "🥧 MINCE PIE" : kind === "ice" ? "🍦" : "🍟") + " STOLEN! +" + pts, "#ffe3a3", 30);
   burst(d.foodX, d.foodY, 14, ["#ffc53d", "#ffffff", "#ff8fab"], 140);
   starBurst(d.foodX, d.foodY, 7);
-  SFX.grab();
+  SFX.grab(); if (kind === "pie") SFX.jingle();
   if (G.practice && G.tutStep === 2) tutAdvance();
   syncHUD();
 }
@@ -1392,8 +1404,8 @@ function drawScene() {
     var bu = bulb / 10;
     var bx2 = pierX + 6 + bu * 318;
     var by2 = deckY - 34 + Math.sin(bu * Math.PI) * 26;
-    ctx.fillStyle = bulb % 2 ? "#ffc53d" : "#ff8fab";
-    ctx.beginPath(); ctx.arc(bx2, by2 + 5, 4, 0, 6.29); ctx.fill();
+    ctx.fillStyle = christmas ? ["#ff6b5e","#ffc53d","#37d0a5","#4a90d9","#ff8fab"][bulb%5] : (bulb % 2 ? "#ffc53d" : "#ff8fab"); if(christmas){ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=12;}
+    ctx.beginPath(); ctx.arc(bx2, by2 + 5, christmas?5:4, 0, 6.29); ctx.fill(); ctx.shadowBlur=0;
   }
 
   /* pebble beach */
@@ -1502,6 +1514,19 @@ function drawScene() {
     rr(bnx + 86, bny - 34, 24, 34, 4); ctx.fill();
     ctx.fillStyle = "#2b7d52"; rr(bnx + 83, bny - 40, 30, 8, 3); ctx.fill();
   }
+  if (christmas) {
+    /* big Christmas tree on promenade */
+    var treeX = wrapX(430 - cam * 0.9, 1250) - 90, treeBase = promY() + 30;
+    ctx.fillStyle = "#8a5a3b"; ctx.fillRect(treeX-6, treeBase-14, 12, 16);
+    [[64,0],[50,44],[36,84]].forEach(function(l){ ctx.fillStyle="#1e8a4c"; ctx.beginPath(); ctx.moveTo(treeX-l[0],treeBase-10-l[1]); ctx.lineTo(treeX,treeBase-78-l[1]); ctx.lineTo(treeX+l[0],treeBase-10-l[1]); ctx.closePath(); ctx.fill(); });
+    ctx.font="22px serif"; ctx.textAlign="center"; ctx.fillText("⭐",treeX,treeBase-168);
+    for(var tb=0;tb<16;tb++){ var tx=treeX+Math.sin(tb*2.4)*(18+(tb%4)*11), ty=treeBase-28-tb*8; ctx.fillStyle=["#ff6b5e","#ffc53d","#ff8fab","#4a90d9"][tb%4]; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=9; ctx.beginPath(); ctx.arc(tx,ty,4.2,0,6.29); ctx.fill(); }
+    ctx.shadowBlur=0;
+    /* fairy lights along railing */
+    for(var fl=0;fl<18;fl++){ var fx=wrapX(fl*58-cam,1044)-30, fy=promY()+20+Math.sin(fl*1.7)*4; ctx.fillStyle=["#ff6b5e","#ffc53d","#37d0a5","#ff8fab"][fl%4]; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=10; ctx.beginPath(); ctx.arc(fx,fy,3.6,0,6.29); ctx.fill(); }
+    ctx.shadowBlur=0;
+    /* snow caps on huts handled by falling snow below */
+  }
   /* menace wind streaks */
   if (G && G.windState === "gusting" && !REDUCED) {
     ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 3; ctx.lineCap = "round";
@@ -1514,6 +1539,17 @@ function drawScene() {
       ctx.quadraticCurveTo(wsx + wdir * 34, wsy - 6, wsx + wdir * 68, wsy);
       ctx.stroke();
     }
+  }
+  if (christmas) {
+    ctx.fillStyle = "rgba(255,255,255,.92)";
+    var flakes = REDUCED ? 26 : 80;
+    for (var sn = 0; sn < flakes; sn++) {
+      var sx3 = wrapX(sn * 61 + ((sn*37)%43) + (REDUCED?0:t*(14+(sn%5)*5)) - cam*0.15, W+40) - 20;
+      var sy3 = ((sn * 83 + (REDUCED?0:t*(34+(sn%4)*13))) % (H+30)) - 15;
+      ctx.globalAlpha = 0.45 + (sn%4)*0.14;
+      ctx.beginPath(); ctx.arc(sx3 + Math.sin(t*1.6+sn)*7, sy3, 1.8+(sn%3), 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
   }
   ctx.restore();
 }
@@ -1702,11 +1738,11 @@ function drawHuman(h) {
   if (h.carrier) {
     ctx.font = Math.round(32 * s) + "px serif";
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
+    ctx.fillText(h.carrier === "pie" ? "🥧" : h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
     /* bobbing steal tag */
     var tagY = headY - 40 * s + Math.sin(G.t * 4.5 + h.walkPhase) * 3.5;
     ctx.font = "700 " + Math.round(16 * s) + "px Fredoka, sans-serif";
-    var tag = h.carrier === "ice" ? "⬇ STEAL +30" : "⬇ STEAL +25";
+    var tag = h.carrier === "pie" ? "⬇ STEAL +40 🥧" : h.carrier === "ice" ? "⬇ STEAL +30" : "⬇ STEAL +25";
     var tw2 = ctx.measureText(tag).width + 16 * s;
     ctx.fillStyle = "#ffc53d";
     rr(x - tw2 / 2, tagY - 11 * s, tw2, 22 * s, 11 * s); ctx.fill();
@@ -1802,6 +1838,13 @@ function drawGull() {
   /* cheeky cheek */
   ctx.fillStyle = "rgba(255,143,171,.55)";
   ctx.beginPath(); ctx.arc(28, -4, 5, 0, 6.29); ctx.fill();
+  if (christmas) { /* Santa hat */
+    ctx.save(); ctx.translate(30,-22); ctx.rotate(-0.18 + Math.sin(G.t*6)*0.05);
+    ctx.fillStyle="#e23b3b"; ctx.beginPath(); ctx.moveTo(-15,4); ctx.quadraticCurveTo(-6,-24,16,-26); ctx.quadraticCurveTo(10,-12,14,4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#fff"; rr(-17,1,34,9,4.5); ctx.fill();
+    ctx.beginPath(); ctx.arc(17,-25,7,0,6.29); ctx.fill();
+    ctx.restore();
+  }
   /* dangly legs (tuck back in a dive) */
   ctx.strokeStyle = "#ff9f2e"; ctx.lineWidth = 3.6; ctx.lineCap = "round";
   var legSwing = Math.sin(G.t * 6) * 4 * (1 - g.glide);
@@ -1874,7 +1917,7 @@ function drawFX() {
     var fs = 1 + Math.sin(Math.min(1, f.t / 0.55) * Math.PI) * 0.25;
     ctx.scale(fs, fs);
     ctx.font = "32px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(f.kind === "ice" ? "🍦" : "🍟", 0, 0);
+    ctx.fillText(f.kind === "pie" ? "🥧" : f.kind === "ice" ? "🍦" : "🍟", 0, 0);
     ctx.restore();
   });
   /* particles */
@@ -2028,7 +2071,7 @@ function startGame(practice) {
   } else {
     /* opening cast: guaranteed snacks so the steal is on from second one */
     spawnHuman({ x: W * 0.22, dir: 1, carrier: "chips", umbrella: false, hat: "cap" });
-    spawnHuman({ x: W * 0.78, dir: -1, carrier: "ice", umbrella: false, hat: "sun" });
+    spawnHuman({ x: W * 0.78, dir: -1, carrier: christmas ? "pie" : "ice", umbrella: false, hat: "sun" });
     spawnHuman({ x: W * 0.52, dir: -1, carrier: null, umbrella: diff !== "gentle", hat: "bobble" });
     while (G.humans.length < G.cfg.humans) {
       var sx3 = rand(30, W - 30), tries = 0;
@@ -2233,7 +2276,7 @@ diveBtn.addEventListener("pointerdown", diveOn);
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ diveBtn.addEventListener(ev, diveOff); });
 diveBtn.addEventListener("contextmenu", function(e){e.preventDefault();});
 $("squawk-btn").addEventListener("click", function () {
-  ensureAudio(); SFX.squawk();
+  ensureAudio(); if (christmas) SFX.jingleSquawk(); else SFX.squawk();
   if (G && G.state === "playing") {
     G.gull.beak = 0.4;
     addFloater(G.gull.x, G.gull.y - 52, "SQUAWK! 🗣️", "#ffffff", 22);
