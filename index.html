@@ -1630,10 +1630,19 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         var browser = /Firefox\//.test(ua) ? 'Firefox' :
           /Edg\/|Chrome\//.test(ua) ? 'Chrome' :
           /Safari\//.test(ua) ? 'Safari' : 'other';
+        /* Dedicated player-profiles board (24 Dec 2026): name/icon
+           pings used to sit on visit-splash with score 0, but the
+           endpoint returns only the top 100 rows by score and
+           presence heartbeats score ~75,000 — so name/icon rows
+           were buried and never reached other devices. Score is a
+           6-hour bucket since 2026 so the newest profile rows are
+           always inside the 100-row cap on their own quiet board. */
         fetch('https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec', {
           method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
-          body: JSON.stringify({ game: 'progressive-drawing-game', board: 'visit-splash',
-            name: name, score: 0, run_id: id + '-name-' + Date.now().toString(36),
+          body: JSON.stringify({ game: 'progressive-drawing-game', board: 'player-profiles',
+            name: name,
+            score: Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 21600000),
+            run_id: id + '-name-' + Date.now().toString(36),
             played_at: new Date().toISOString(),
             meta: { device_id: id, page: 'splash', ua_coarse: device + ' ' + browser,
               kind: 'name-set', event: 'name-set',
@@ -3074,15 +3083,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     try{
       if(location.hostname!=="jameshgj.github.io")return;
       var name=ownName();if(!name)return;
+      /* Dedicated player-profiles board — see pingNameSet: on
+         visit-splash these score-0 rows were buried under the
+         presence heartbeats' ~75,000 scores in the endpoint's
+         top-100-by-score read, so claims never reached other
+         devices. 6-hour-bucket score keeps newest rows in cap. */
       fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
         keepalive:true,body:JSON.stringify({
-          game:"progressive-drawing-game",board:"visit-splash",name:name,
-          score:0,run_id:ownDevice(true)+"-icon-"+Date.now().toString(36),
+          game:"progressive-drawing-game",board:"player-profiles",name:name,
+          score:Math.floor((Date.now()-Date.UTC(2026,0,1))/21600000),
+          run_id:ownDevice(true)+"-icon-"+Date.now().toString(36),
           played_at:new Date().toISOString(),
           meta:{device_id:ownDevice(true),page:"splash",kind:"name-set",
             event:"name-set",icon:lsGet("jjhq_player_icon")||""}})})
         .catch(function(){});
       lsSet("jjhq_player_icon_pinged",String(Date.now()));
+      lsSet("jjhq_profile_board_v1","1");
     }catch(e){}
   }
   function refreshOwnAvatar(){
@@ -3293,9 +3309,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   if(iconOverlayEl)iconOverlayEl.addEventListener("click",function(e){
     if(e.target===iconOverlayEl){
       iconOverlayEl.classList.remove("open");iconOverlayEl.hidden=true;}});
-  /* Keep a chosen icon inside the presence window for everyone. */
+  /* Keep a chosen icon visible to everyone: re-ping every 12 h,
+     and once immediately for icons chosen before the dedicated
+     player-profiles board existed (their original pings are
+     buried on visit-splash and can never be read back). */
   if(lsGet("jjhq_player_icon")&&ownName()&&
-     Date.now()-(+lsGet("jjhq_player_icon_pinged")||0)>12*3600*1000)
+     (lsGet("jjhq_profile_board_v1")!=="1"||
+      Date.now()-(+lsGet("jjhq_player_icon_pinged")||0)>12*3600*1000))
     pingIconChoice();
   var profileBack=document.getElementById("playerProfileBack");
   if(profileBack)profileBack.addEventListener("click",function(){
@@ -3403,6 +3423,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       return getJSON(boardURL("progressive-drawing-game","visit-"+pg,bust))
         .then(function(d){return d.scores||[];})
         .catch(function(){return null;});}));
+    /* Name/icon claims live on their own quiet board (no since= —
+       a claim persists until changed); merged into visits so
+       identity, aliases and icon claims see them. */
+    var profilesP=getJSON(boardURL("progressive-drawing-game",
+      "player-profiles","&t="+Date.now()))
+      .then(function(d){return d.scores||[];})
+      .catch(function(){return null;});
     var needScores=!cached||!cached.scores||
       Date.now()-Math.max(cached.at||0,presenceScoresAt)>=5*60*1000;
     var scoresP=needScores?Promise.all(SCORE_BOARDS.map(function(b){
@@ -3411,12 +3438,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           sc.label=b.label;return sc;});
       }).catch(function(){return null;});}))
       :Promise.resolve(null);
-    Promise.all([visitsP,scoresP]).then(function(res){
+    Promise.all([visitsP,scoresP,profilesP]).then(function(res){
       presenceLoading=false;
       var anyOk=res[0].some(function(c){return c!==null;});
       if(!anyOk)return; /* keep cached strip, or stay hidden offline */
       var visits=[].concat.apply([],res[0].map(function(c){
         return c||[];})).filter(function(v){return !isTest(v);});
+      var profileRows=res[2]||((cached&&cached.visits)||[])
+        .filter(function(v){return v.board==="player-profiles";});
+      var seenRun={};
+      visits.forEach(function(v){if(v.run_id)seenRun[v.run_id]=1;});
+      profileRows.forEach(function(v){
+        if(!isTest(v)&&!(v.run_id&&seenRun[v.run_id]))visits.push(v);});
       var scores;
       if(res[1]&&res[1].some(function(c){return c!==null;})){
         scores=[].concat.apply([],res[1].map(function(c){
@@ -3533,7 +3566,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     body.innerHTML='<p class="fl-muted">Loading…</p>';
     var visitsP=Promise.all(PAGES.map(function(p){
       return getJSON(boardURL("progressive-drawing-game","visit-"+p))
-        .then(function(d){return d.scores||[];}).catch(function(){return null;});}));
+        .then(function(d){return d.scores||[];}).catch(function(){return null;});})
+      .concat([getJSON(boardURL("progressive-drawing-game","player-profiles"))
+        .then(function(d){return d.scores||[];}).catch(function(){return null;})]));
     var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)).then(function(d){
         return (d.scores||[]).map(function(s){s.label=b.label;return s;});
