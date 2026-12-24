@@ -655,7 +655,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
    Original critters, art, levels and sounds. Rescue-puzzle mechanics
    (march, assign jobs, save a quota) inspired by the classic genre. */
 var W = 480, H = 960, CELL = 6, GW = W / CELL, GH = H / CELL;
-var EMPTY = 0, DIRT = 1, STEEL = 2, BRICK = 4;
+var EMPTY = 0, DIRT = 1, STEEL = 2, BRICK = 4, GATE = 8;
 var WALK_SPEED = 44, SAFE_FALL = 185;
 
 function $(id){ return document.getElementById(id); }
@@ -669,10 +669,11 @@ var SKILLS = {
   digger: {icon:"⛏️", name:"Digger",  color:"#ffd9a3", blurb:"Digs straight down through sandy dirt ⛏️ (not grey steel)."},
   builder:{icon:"🧱", name:"Builder", color:"#ffc4d6", blurb:"Builds stairs up and forwards."},
   basher: {icon:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
+  miner:  {icon:"⚒️", name:"Miner",   color:"#ffe3a3", blurb:"Mines a diagonal tunnel down and forwards."},
   climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls."},
   floater:{icon:"☂️", name:"Floater", color:"#e3d4ff", blurb:"Floats down safely with a brolly."}
 };
-var SKILL_ORDER = ["blocker","digger","builder","basher","climber","floater"];
+var SKILL_ORDER = ["blocker","digger","builder","basher","miner","climber","floater"];
 var NAMES = ["Biscuit","Pickle","Noodle","Waffles","Sprout","Bubbles","Mochi","Pepper",
   "Zippy","Clover","Pudding","Tumble","Sunny","Bean","Rocket","Maple","Pretzel","Dumpling"];
 var PHRASES = ["Wheee!","I smell snacks!","To home!","My feet are happy!","Boing boing!",
@@ -731,7 +732,72 @@ var LEVELS = [
    water:[],
    shapes:[R(0,160,300,34),R(0,320,440,34),R(360,212,48,108),R(200,640,280,34),R(40,785,300,34),R(0,900,480,60),R(336,852,144,108)],
    teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash the wall, float the huge drop, then build up the last step home. Bring them all down safely!"},
-   hint:"Bash 🔨, float ☂️ the big drop, build 🧱 home!" }
+   hint:"Bash 🔨, float ☂️ the big drop, build 🧱 home!" },
+ { name:"Mine Diagonal", total:10, quota:8, spawnEvery:1.7, hatch:{x:80,y:115}, exit:{x:400,y:900},
+   skills:{miner:3, blocker:1}, water:[],
+   shapes:[R(0,170,240,34),R(120,315,360,110),R(200,560,280,34),R(40,705,300,34),R(0,820,300,34),R(0,900,480,60)],
+   teach:{icon:"⚒️", title:"New job: Miner!", text:"A Miner digs a diagonal tunnel down and forwards — perfect for thick sandy floors. Mine through the big sandy block, then drop ledge to ledge home!"},
+   hint:"⚒️ Tap Miner, then a critter on the big sandy block!" },
+ { name:"Candy Gate", total:10, quota:8, spawnEvery:1.7, hatch:{x:80,y:115}, exit:{x:405,y:852},
+   skills:{builder:3, blocker:1}, water:[],
+   shapes:[R(0,170,300,34),R(110,315,330,34),R(372,207,42,108,GATE),R(80,460,400,34),R(40,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:372,y:207,w:42,h:108}], switches:[{x:205,y:315,gate:0}],
+   teach:{icon:"🍬", title:"Candy Gate", text:"A candy-cane gate blocks the ledge! The big red button opens it — but it is behind them. They will bounce off the gate, march back over the button… click! Then build up the last step home."},
+   hint:"Bounce off the gate, stomp the red button, gate opens! 🍬" },
+ { name:"Magic Doorways", total:12, quota:9, spawnEvery:1.6, hatch:{x:80,y:115}, exit:{x:405,y:852},
+   skills:{builder:3, blocker:1}, water:[],
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(140,605,300,34),R(170,750,310,34),R(0,900,480,60),R(336,852,144,108)],
+   portals:[{x:405,y:315,x2:200,y2:605}],
+   teach:{icon:"🌀", title:"Magic Doorways", text:"Step into the swirly doorway and POP — out of its twin far below! Ride the magic shortcut down, then build up the last step home."},
+   hint:"March into the 🌀 doorway — pop! — then build 🧱 home!" },
+ { name:"Beltway", total:12, quota:9, spawnEvery:1.6, hatch:{x:80,y:115}, exit:{x:405,y:820},
+   skills:{builder:3, blocker:1}, water:[],
+   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
+   conveyors:[{x:264,y:315,w:216,dir:-1,speed:78},{x:40,y:605,w:300,dir:-1,speed:66}],
+   hazards:[{x:180,y:750,w:100,h:26}],
+   teach:{icon:"🎢", title:"Beltway", text:"Moving walkways! The top belt carries them backwards to the gap — wheee, down they drop. Build over the brambles, then ride the zoomy bottom belt home!"},
+   hint:"Ride the belt 🎢, build 🧱 over the 🌵 brambles!" },
+ { name:"Two Hatches", total:14, quota:10, spawnEvery:1.45, hatch:{x:70,y:115}, exit:{x:405,y:852},
+   hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
+   skills:{basher:2, builder:3, blocker:2}, water:[],
+   shapes:[R(0,170,220,34),R(260,170,220,34),R(110,340,260,34),R(0,485,440,34),R(380,377,54,108),R(170,630,310,34),R(0,775,300,34),R(0,900,480,60),R(336,852,144,108)],
+   teach:{icon:"🥚🥚", title:"Two Hatches", text:"Two hatches, two teams, one home! Both teams drop to the middle, bash through the dirt wall together, then build up the final step. Keep an eye on both sides!"},
+   hint:"Two teams! Bash 🔨 the wall, build 🧱 the last step!" },
+ { name:"Scout Ahead", total:12, quota:10, spawnEvery:1.6, hatch:{x:80,y:115}, exit:{x:405,y:852},
+   skills:{climber:2, digger:3, builder:3, blocker:1}, water:[],
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(330,207,36,108,STEEL),R(408,207,42,108,GATE),R(110,460,330,34),R(80,605,400,34),R(40,750,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:408,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
+   teach:{icon:"🧗🍬", title:"Scout Ahead", text:"Steel wall, candy gate, and the button is trapped between them! Send ONE brave Climber over the steel to stomp the button and open the gate for everyone. Then build home."},
+   hint:"One 🧗 Climber over the steel — stomp the button!" },
+ { name:"Bramble Patch", total:12, quota:9, spawnEvery:1.6, hatch:{x:80,y:115}, exit:{x:405,y:820},
+   skills:{builder:4, blocker:2}, water:[],
+   shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
+   hazards:[{x:180,y:750,w:100,h:26}],
+   teach:{icon:"🌵", title:"Bramble Patch", text:"Ouch — prickly brambles guard the last ledge! Build stairs right over the patch so nobody gets prickled, then drop home."},
+   hint:"Build 🧱 stairs over the 🌵 brambles on the last ledge!" },
+ { name:"Deep Down", total:14, quota:11, spawnEvery:1.45, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:170,
+   skills:{miner:3, basher:2, builder:3, blocker:1}, water:[],
+   shapes:[R(0,170,240,34),R(120,315,360,110),R(0,560,440,34),R(360,452,54,108),R(170,705,310,34),R(0,900,480,60),R(336,852,144,108)],
+   portals:[{x:240,y:705,x2:300,y2:900,dir2:1}],
+   teach:{icon:"⚒️🔨", title:"Deep Down", text:"Mine diagonally through the thick block, bash the dirt wall, then find the magic doorway below. And hurry — the clock is ticking on this one! ⏱"},
+   hint:"Mine ⚒️, bash 🔨, doorway 🌀 — beat the clock!" },
+ { name:"Factory Floor", total:14, quota:11, spawnEvery:1.45, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:180,
+   skills:{blocker:2, builder:4, climber:2, digger:2}, water:[],
+   shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(372,352,42,108,GATE),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
+   conveyors:[{x:264,y:315,w:216,dir:-1,speed:78}],
+   gates:[{id:0,x:372,y:352,w:42,h:108}], switches:[{x:235,y:460,gate:0}],
+   hazards:[{x:180,y:750,w:100,h:26}],
+   teach:{icon:"🏭", title:"Factory Floor", text:"Belts, gates and brambles — the whole factory! Ride the belt to the gap, bounce off the gate to stomp its button, and build over the brambles. Beat the clock! ⏱"},
+   hint:"Belt 🎢, button 🍬, build over 🌵 — hurry!" },
+ { name:"Rescue HQ", total:16, quota:12, spawnEvery:1.35, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:210,
+   hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
+   skills:{miner:2, climber:2, builder:4, basher:2, digger:2, blocker:2, floater:6},
+   water:[],
+   shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,360,34),R(300,232,36,108,STEEL),R(378,232,42,108,GATE),R(0,485,480,95),R(170,700,270,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
+   gates:[{id:0,x:378,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
+   conveyors:[{x:170,y:700,w:270,dir:-1,speed:66}],
+   teach:{icon:"🏆", title:"Rescue HQ", text:"The grand finale: two hatches, a steel wall with a trapped button, a thick floor to mine through and a zoomy belt. Use every job you know, rescue hero! ⏱"},
+   hint:"Scout 🧗, mine ⚒️, ride 🎢, build 🧱 — you can do it!" }
 ];
 
 /* ---------------- engine ---------------- */
@@ -740,7 +806,7 @@ function createGame(levelIdx, isTest){
   var g = {
     levelIdx:levelIdx, lv:lv, isTest:!!isTest, t:0, grid:new Uint8Array(GW*GH),
     critters:[], particles:[], spawned:0, saved:0, lost:0, spawnT:0.45, nextId:1,
-    skills:{}, finished:false, finishT:0, impossibleT:0, terrainDirty:true,
+    skills:{}, finished:false, finishT:0, impossibleT:0, terrainDirty:true, openGates:{},
     lastBubbleT:-9, events:[]
   };
   SKILL_ORDER.forEach(function(s){ g.skills[s] = lv.skills[s] || 0; });
@@ -764,7 +830,7 @@ function bodyBlocked(g,x,y,dir){
   /* bricks are steps, not walls: critters can scramble through/under stairs
      instead of getting trapped beneath them */
   var a=cellAt(g,x+dir*8,y-9), b=cellAt(g,x+dir*8,y-19);
-  return a===DIRT||a===STEEL||b===DIRT||b===STEEL;
+  return a===DIRT||a===STEEL||a===GATE||b===DIRT||b===STEEL||b===GATE;
 }
 function inWater(g,x,y){
   for(var i=0;i<g.lv.water.length;i++){
@@ -788,8 +854,10 @@ var CONFETTI=["#ffd93d","#ff7a59","#58c24a","#2f9df4","#ff8fc7","#9b7bff"];
 
 function spawnCritter(g){
   var i=g.spawned;
-  var c={ id:g.nextId++, x:g.lv.hatch.x, y:g.lv.hatch.y, dir:1, state:"faller",
-    vy:0, fallStart:g.lv.hatch.y, variant:VARIANTS[i%4], name:NAMES[i%NAMES.length],
+  var hatches=g.lv.hatches||[g.lv.hatch];
+  var hatch=hatches[i%hatches.length];
+  var c={ id:g.nextId++, x:hatch.x, y:hatch.y, dir:hatch.dir||1, state:"faller",
+    vy:0, fallStart:hatch.y, variant:VARIANTS[i%4], name:NAMES[i%NAMES.length], portalT:0,
     climber:false, floater:false, bricks:0, actionT:0, emptySwings:0,
     bubble:"", bubbleUntil:0, animT:Math.random()*6.28, stateT:0, counted:false };
   g.critters.push(c); g.spawned++;
@@ -822,9 +890,16 @@ function assignSkill(g,c,skill){
     c.state="blocker"; c.stateT=0; c.wasBlocker=true; bubble(g,c,"🛑 Stop! Turn around!");
   } else if(skill==="digger"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
-    if(cellAt(g,c.x,c.y+3)===STEEL) return no("⛏️✕ Steel — can't dig here!");
+    if(cellAt(g,c.x,c.y+3)===STEEL||cellAt(g,c.x,c.y+3)===GATE) return no("⛏️✕ Steel — can't dig here!");
     if(!groundBelow(g,c.x,c.y)) return no("⛏️✕ Nothing to dig here!");
     c.state="digger"; c.actionT=0.05; c.stateT=0; bubble(g,c,"⛏️ Dig dig dig!");
+  } else if(skill==="miner"){
+    if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
+    if(cellAt(g,c.x+c.dir*10,c.y+3)===STEEL||cellAt(g,c.x+c.dir*10,c.y+3)===GATE)
+      return no("⚒️✕ Steel — can't mine here!");
+    if(!groundBelow(g,c.x,c.y)) return no("⚒️✕ Nothing to mine here!");
+    c.state="miner"; c.actionT=0.05; c.emptySwings=0; c.bashStarted=false; c.stateT=0;
+    bubble(g,c,"⚒️ Mine mine mine!");
   } else if(skill==="builder"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
     c.state="builder"; c.bricks=12; c.actionT=0.08; c.stateT=0; bubble(g,c,"🧱 Building!");
@@ -847,7 +922,7 @@ function removeCells(g,x0,y0,x1,y1){
   for(var cy=cy0;cy<=cy1;cy++) for(var cx=cx0;cx<=cx1;cx++){
     if(cx<0||cx>=GW||cy<0||cy>=GH) continue;
     var v=g.grid[cy*GW+cx];
-    if(v===STEEL) steel=true;
+    if(v===STEEL||v===GATE) steel=true;
     else if(v!==EMPTY){ g.grid[cy*GW+cx]=EMPTY; removed++; }
   }
   if(removed) g.terrainDirty=true;
@@ -889,21 +964,27 @@ function stepWalker(g,c,dt){
     }
     if(!snapped){ startFall(g,c); return; }
   }
-  var dist=WALK_SPEED*dt, steps=Math.max(1,Math.ceil(dist)), step=dist/steps;
+  var belt=0;
+  (g.lv.conveyors||[]).forEach(function(cv){
+    if(c.x>=cv.x&&c.x<cv.x+cv.w&&Math.abs(c.y-cv.y)<9) belt=cv.dir*cv.speed;
+  });
+  var vel=c.dir*WALK_SPEED+belt;
+  var dist=Math.abs(vel)*dt, steps=Math.max(1,Math.ceil(dist)), step=dist/steps;
+  var moveDir=vel<0?-1:1;
   for(var s=0;s<steps;s++){
-    var nx=c.x+c.dir*step;
+    var nx=c.x+moveDir*step;
     if(nx<16){ c.dir=1; nx=16; }
     if(nx>W-16){ c.dir=-1; nx=W-16; }
-    if(bodyBlocked(g,nx,c.y,c.dir)){
+    if(bodyBlocked(g,nx,c.y,moveDir)){
       var stepped=false;
       var lifts=[6,12,18];
       for(var li=0;li<lifts.length;li++){
         var ly=c.y-lifts[li];
-        if(!bodyBlocked(g,nx,ly,c.dir)&&(groundBelow(g,nx,ly)||groundBelow(g,nx+c.dir*10,ly))){ c.y=ly; c.x=nx; stepped=true; break; }
+        if(!bodyBlocked(g,nx,ly,moveDir)&&(groundBelow(g,nx,ly)||groundBelow(g,nx+moveDir*10,ly))){ c.y=ly; c.x=nx; stepped=true; break; }
       }
       if(!stepped){
-        if(c.climber){ c.state="climber"; c.stateT=0; bubble(g,c,"🧗 Climbing!",1.2); }
-        else c.dir*=-1;
+        if(c.climber&&moveDir===c.dir){ c.state="climber"; c.stateT=0; bubble(g,c,"🧗 Climbing!",1.2); }
+        else if(moveDir===c.dir) c.dir*=-1;
         return;
       }
     } else {
@@ -980,10 +1061,41 @@ function stepBasher(g,c,dt){
     if(!snapped) startFall(g,c);
   }
 }
+function stepMiner(g,c,dt){
+  c.actionT-=dt;
+  if(c.actionT>0) return;
+  c.actionT=0.34;
+  /* diagonal band down-forward: a walkable slope tunnel */
+  var removed=0, steel=false;
+  for(var t=0;t<=1.001;t+=0.14){
+    var px=c.x+c.dir*(2+t*24), py=c.y-16+t*26;
+    var res=removeCells(g,px-8,py-8,px+8,py+8);
+    removed+=res.removed; if(res.steel) steel=true;
+  }
+  if(steel&&removed===0){
+    c.state="walker"; c.dir*=-1; bubble(g,c,"⚒️✕ Steel — can't mine here!",2.4,"error");
+    emit(g,"clang",c); return;
+  }
+  burst(g,c.x+c.dir*16,c.y-4,["#a9743f","#c98d54","#ffd93d"],6,80,"rect");
+  emit(g,"dig",c);
+  c.x=clamp(c.x+c.dir*9,14,W-14); c.y+=6;
+  var guard=0;
+  while(solidPx(g,c.x,c.y-3)&&guard<5){ c.y-=3; guard++; }
+  if(removed===0){
+    c.emptySwings++;
+    if((c.bashStarted&&c.emptySwings>=2)||c.emptySwings>=14){ c.state="walker"; return; }
+  } else { c.emptySwings=0; c.bashStarted=true; }
+  if(!groundBelow(g,c.x,c.y)){
+    var snapped=false;
+    for(var yy=c.y+3;yy<c.y+27;yy+=3)
+      if(solidPx(g,c.x,yy)){ c.y=Math.floor(yy/CELL)*CELL; snapped=true; break; }
+    if(!snapped) startFall(g,c);
+  }
+}
 function stepBuilder(g,c,dt){
   c.actionT-=dt;
   if(c.actionT>0) return;
-  c.actionT=0.42;
+  c.actionT=0.26;
   if(c.bricks<=0){ c.state="walker"; bubble(g,c,"🧱 All built!"); return; }
   var nx=c.x+c.dir*12, ny=c.y-CELL;
   var blocked = bodyBlocked(g,nx,ny,c.dir) || solidPx(g,nx,ny-13);
@@ -1025,6 +1137,9 @@ function stepClimber(g,c,dt){
 function stepGame(g,dt){
   if(g.finished) return;
   g.t+=dt;
+  if(g.lv.timeLimit&&g.t>=g.lv.timeLimit){
+    g.finished=true; emit(g,"finish",null); return;
+  }
   if(g.spawned<g.lv.total){
     g.spawnT-=dt;
     if(g.spawnT<=0){ spawnCritter(g); g.spawnT=g.lv.spawnEvery; }
@@ -1038,12 +1153,63 @@ function stepGame(g,dt){
       case "faller": stepFaller(g,c,dt); break;
       case "digger": stepDigger(g,c,dt); break;
       case "basher": stepBasher(g,c,dt); break;
+      case "miner": stepMiner(g,c,dt); break;
       case "builder": stepBuilder(g,c,dt); break;
       case "climber": stepClimber(g,c,dt); break;
       case "blocker": break;
       case "exit": if(c.stateT>0.65) g.critters.splice(i,1); continue;
       case "dizzy": case "splash": if(c.stateT>1.25) g.critters.splice(i,1); continue;
       case "gone": g.critters.splice(i,1); continue;
+    }
+    if(c.portalT>0) c.portalT-=dt;
+    /* magic doorways */
+    if(c.state==="walker"&&c.portalT<=0){
+      var portals=g.lv.portals||[];
+      for(var pi=0;pi<portals.length;pi++){
+        var po=portals[pi];
+        if(Math.abs(c.x-po.x)<17&&Math.abs(c.y-po.y)<32){
+          c.x=po.x2; c.y=po.y2; if(po.dir2) c.dir=po.dir2; c.portalT=2.5;
+          bubble(g,c,"🌀 Pop!",1.4); emit(g,"portal",c);
+          burst(g,c.x,c.y-20,["#9b7bff","#6ecbff","#ff8fc7"],14,110,"circle");
+          break;
+        }
+        if(Math.abs(c.x-po.x2)<17&&Math.abs(c.y-po.y2)<32){
+          c.x=po.x; c.y=po.y; if(po.dir1) c.dir=po.dir1; c.portalT=2.5;
+          bubble(g,c,"🌀 Pop!",1.4); emit(g,"portal",c);
+          burst(g,c.x,c.y-20,["#9b7bff","#6ecbff","#ff8fc7"],14,110,"circle");
+          break;
+        }
+      }
+    }
+    /* gate buttons */
+    if(c.state==="walker"){
+      (g.lv.switches||[]).forEach(function(sw){
+        if(g.openGates[sw.gate]) return;
+        if(Math.abs(c.x-sw.x)<20&&Math.abs(c.y-sw.y)<30){
+          g.openGates[sw.gate]=true;
+          (g.lv.gates||[]).forEach(function(gt){
+            if(gt.id!==sw.gate) return;
+            for(var gy=Math.floor(gt.y/CELL);gy<=Math.floor((gt.y+gt.h-1)/CELL);gy++)
+              for(var gx=Math.floor(gt.x/CELL);gx<=Math.floor((gt.x+gt.w-1)/CELL);gx++)
+                if(g.grid[gy*GW+gx]===GATE) g.grid[gy*GW+gx]=EMPTY;
+          });
+          g.terrainDirty=true;
+          bubble(g,c,"🍬 Gate open!",1.8); emit(g,"gate",c);
+          burst(g,sw.x,sw.y-14,CONFETTI,16,120,"rect");
+        }
+      });
+    }
+    /* prickly brambles */
+    if(c.state==="walker"||c.state==="faller"){
+      var hazards=g.lv.hazards||[], prickled=false;
+      for(var hi=0;hi<hazards.length;hi++){
+        var hz=hazards[hi];
+        if(c.x>=hz.x&&c.x<hz.x+hz.w&&c.y>hz.y-12&&c.y<=hz.y+6){ prickled=true; break; }
+      }
+      if(prickled){
+        setLost(g,c,"dizzy"); bubble(g,c,"🌵 Ouch! Prickles!",1.8);
+        emit(g,"dizzy",c); continue;
+      }
     }
     /* splashy water */
     if((c.state==="walker"||c.state==="faller")&&inWater(g,c.x,c.y)){
@@ -1224,6 +1390,8 @@ function playEvent(kind){
     case "clang": [1244,1865,2637,3520].forEach(function(f,k){ tone(f*(0.96+Math.random()*0.08),f*0.94,0.34-k*0.05,"sine",0.11/(k+1),0); });
       noiseHit(0.05,0.14,3800,0,"highpass"); break;
     case "land": thud(0.16,0); break;
+    case "portal": [520,780,1040,1560].forEach(function(f,i){ tone(f,f*1.4,0.16,"sine",0.14,i*0.07); }); break;
+    case "gate": [659,784,988,1319].forEach(function(f,i){ tone(f,f,0.18,"triangle",0.16,i*0.09); if(christmasMode)bellTone(f*2,i*0.09,0.08); }); break;
     case "win": (christmasMode?[659,659,659,659,659,659,659,784,523,587,659]:[523,659,784,1047,784,1047]).forEach(function(f,i){
         tone(f,f,0.22,"triangle",0.16,i*0.14); if(christmasMode)bellTone(f*2,i*0.14,0.09); });
       [0,1,2].forEach(function(k){ speciesChirp(SPECIES[k%4],1.15+k*0.22); }); break;
@@ -1237,7 +1405,11 @@ function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
 function loadProgress(){
   try{
     var p=JSON.parse(storeGet("critter_progress")||"{}");
-    return { unlocked:p.unlocked||1, stars:p.stars||{}, best:p.best||{} };
+    var unlocked=p.unlocked||1;
+    /* levels 11-20 added Dec 24: finishing level 10 unlocks 11 even
+       for heroes who finished before the new levels existed */
+    if(p.stars&&p.stars[9]>0) unlocked=Math.max(unlocked,11);
+    return { unlocked:unlocked, stars:p.stars||{}, best:p.best||{} };
   }catch(e){ return {unlocked:1,stars:{},best:{}}; }
 }
 var progress=loadProgress();
@@ -1263,7 +1435,7 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
   var hop=0, squash=1;
   if(c.state==="walker"){ hop=Math.abs(Math.sin(c.animT||0))*-2.2; squash=1+Math.sin((c.animT||0)*2)*0.045; }
   if(c.state==="exit"){ hop=-Math.abs(Math.sin(time*10))*10; }
-  if(c.state==="builder"||c.state==="digger"||c.state==="basher"){ hop=Math.sin(time*14)*1.6; }
+  if(c.state==="builder"||c.state==="digger"||c.state==="basher"||c.state==="miner"){ hop=Math.sin(time*14)*1.6; }
   ctx.save();
   ctx.translate(x,y+hop*scale);
   ctx.scale(dir*scale,squash*scale);
@@ -1367,6 +1539,16 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.restore();
     ctx.strokeStyle=col.patch; ctx.lineWidth=3.4;
     ctx.beginPath(); ctx.moveTo(7,-13); ctx.lineTo(12,-15); ctx.stroke();
+  } else if(c.state==="miner"){
+    var swm=calm?-0.3:Math.sin(time*13)*0.9;
+    ctx.save(); ctx.translate(9,-15); ctx.rotate(0.5+swm);
+    ctx.strokeStyle="#8a5a2b"; ctx.lineWidth=3.2;
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(14,0); ctx.stroke();
+    ctx.strokeStyle="#9aa7b5"; ctx.lineWidth=3.4; ctx.lineCap="round";
+    ctx.beginPath(); ctx.arc(14,0,7,-1.2,1.2); ctx.stroke();
+    ctx.restore();
+    ctx.strokeStyle=col.patch; ctx.lineWidth=3.4;
+    ctx.beginPath(); ctx.moveTo(7,-13); ctx.lineTo(12,-14); ctx.stroke();
   } else if(c.state==="builder"){
     ctx.beginPath(); ctx.moveTo(-8,-15); ctx.lineTo(-6,-27); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(9,-15); ctx.lineTo(8,-27); ctx.stroke();
@@ -1453,6 +1635,9 @@ function renderTerrain(g){
       ctx.fillStyle=h<0.5?"#778da3":"#687f96"; ctx.fillRect(x,y,CELL,CELL); ctx.strokeStyle="rgba(40,60,80,.35)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(x,y+CELL); ctx.lineTo(x+CELL,y); ctx.stroke();
       ctx.fillStyle="rgba(255,255,255,.28)"; ctx.fillRect(x,y,CELL,1.4);
       if((cx+cy)%4===0){ ctx.fillStyle="#5b7186"; circle(ctx,x+3,y+3,1.3); }
+    } else if(v===GATE){
+      ctx.fillStyle=((cx+cy)%2===0)?"#ff5f7a":"#fff7ea"; ctx.fillRect(x,y,CELL,CELL);
+      ctx.fillStyle="rgba(160,30,60,.35)"; ctx.fillRect(x,y+CELL-1.4,CELL,1.4);
     } else if(v===BRICK){
       ctx.fillStyle=h<0.5?"#e2725b":"#d96a52"; ctx.fillRect(x,y,CELL,CELL);
       ctx.fillStyle="rgba(255,255,255,.35)"; ctx.fillRect(x,y,CELL,1.5);
@@ -1533,9 +1718,13 @@ function drawScene(ctx,g,time,calm){
   /* terrain */
   if(g.terrainDirty) renderTerrain(g);
   ctx.drawImage(terrainCanvas,0,0);
-  if((g.skills.digger||0)>0||(g.skills.basher||0)>0){ ctx.fillStyle="rgba(255,255,220,.95)"; for(var sy=0;sy<GH;sy++)for(var sx=0;sx<GW;sx++){ if(g.grid[sy*GW+sx]!==DIRT)continue; var ab=sy>0?g.grid[(sy-1)*GW+sx]:EMPTY; if(ab!==EMPTY)continue; var hh=hash2(sx*3,sy*5); if(hh>0.82&&Math.sin(time*3+hh*20)>0.2){ var px=sx*CELL+3,py=sy*CELL+7; ctx.fillRect(px-0.7,py-3,1.4,6); ctx.fillRect(px-3,py-0.7,6,1.4);} } }
+  if((g.skills.digger||0)>0||(g.skills.basher||0)>0||(g.skills.miner||0)>0){ ctx.fillStyle="rgba(255,255,220,.95)"; for(var sy=0;sy<GH;sy++)for(var sx=0;sx<GW;sx++){ if(g.grid[sy*GW+sx]!==DIRT)continue; var ab=sy>0?g.grid[(sy-1)*GW+sx]:EMPTY; if(ab!==EMPTY)continue; var hh=hash2(sx*3,sy*5); if(hh>0.82&&Math.sin(time*3+hh*20)>0.2){ var px=sx*CELL+3,py=sy*CELL+7; ctx.fillRect(px-0.7,py-3,1.4,6); ctx.fillRect(px-3,py-0.7,6,1.4);} } }
+  drawFeatures(ctx,g,time,calm);
   drawExit(ctx,g,time,calm);
-  drawHatch(ctx,g,time,calm);
+  (g.lv.hatches||[g.lv.hatch]).forEach(function(hatch,i){
+    var keep=g.lv.hatch; g.lv.hatch=hatch; g._hatchIdx=i;
+    drawHatch(ctx,g,time,calm); g.lv.hatch=keep;
+  });
   /* shadows + critters */
   g.critters.forEach(function(c){
     if(c.state!=="faller"&&c.state!=="gone"){
@@ -1578,6 +1767,74 @@ function drawScene(ctx,g,time,calm){
       ctx.fillStyle=isErr?"#8f2d12":"#173a6b"; ctx.textAlign="center"; ctx.textBaseline="middle";
       ctx.fillText(c.bubble,bx+tw/2,by+13.5);
     }
+  });
+}
+function drawFeatures(ctx,g,time,calm){
+  /* moving walkways */
+  (g.lv.conveyors||[]).forEach(function(cv){
+    ctx.fillStyle="#42566b"; roundRect(ctx,cv.x,cv.y-7,cv.w,9,4); ctx.fill();
+    ctx.fillStyle="#ffd93d";
+    var off=calm?0:((time*46*cv.dir)%26+26)%26;
+    ctx.font="800 11px Nunito, sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    for(var bx=cv.x+8+off-26;bx<cv.x+cv.w-4;bx+=26){
+      if(bx>cv.x+4) ctx.fillText(cv.dir>0?"▶":"◀",bx,cv.y-2.5);
+    }
+    ctx.fillStyle="#9aa7b5"; circle(ctx,cv.x+5,cv.y-2.5,3); circle(ctx,cv.x+cv.w-5,cv.y-2.5,3);
+  });
+  /* prickly brambles */
+  (g.lv.hazards||[]).forEach(function(hz){
+    ctx.strokeStyle="#2e7d4f"; ctx.lineWidth=3.4; ctx.lineCap="round";
+    for(var hx=hz.x+4;hx<hz.x+hz.w;hx+=13){
+      var sway=calm?0:Math.sin(time*2.2+hx*0.08)*1.6;
+      ctx.beginPath(); ctx.moveTo(hx,hz.y+2);
+      ctx.quadraticCurveTo(hx-5,hz.y-hz.h*0.6,hx+sway,hz.y-hz.h); ctx.stroke();
+      ctx.fillStyle="#ff8fc7"; circle(ctx,hx+sway,hz.y-hz.h,3);
+      ctx.strokeStyle="#2e7d4f";
+    }
+    ctx.fillStyle="#173a6b"; ctx.font="800 12px Nunito, sans-serif";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    var label="🌵 ouch!"; var tw=ctx.measureText(label).width+14;
+    ctx.fillStyle="rgba(255,255,255,.92)";
+    roundRect(ctx,clamp(hz.x+hz.w/2-tw/2,4,W-tw-4),hz.y-hz.h-24,tw,19,9); ctx.fill();
+    ctx.fillStyle="#8f2d12"; ctx.fillText(label,clamp(hz.x+hz.w/2,tw/2+4,W-tw/2-4),hz.y-hz.h-14);
+  });
+  /* gate buttons */
+  (g.lv.switches||[]).forEach(function(sw){
+    var open=g.openGates[sw.gate];
+    ctx.fillStyle="#42566b"; roundRect(ctx,sw.x-19,sw.y-6,38,8,4); ctx.fill();
+    ctx.fillStyle=open?"#58c24a":"#ff5a4e";
+    var press=open?3:(calm?0:Math.sin(time*4)*1.2);
+    roundRect(ctx,sw.x-15,sw.y-16+press,30,12,6); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.75)"; ellipse(ctx,sw.x-5,sw.y-13+press,6,2.4);
+    if(!open){
+      ctx.fillStyle="#173a6b"; ctx.font="800 12px Nunito, sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      var bob=calm?0:Math.sin(time*4)*2.5;
+      var blabel="⬇ button", btw=ctx.measureText(blabel).width+14;
+      var bx=clamp(sw.x-34,btw/2+4,W-btw/2-4);
+      ctx.fillStyle="rgba(255,255,255,.92)";
+      roundRect(ctx,bx-btw/2,sw.y-40+bob,btw,19,9); ctx.fill();
+      ctx.fillStyle="#173a6b"; ctx.fillText(blabel,bx,sw.y-30+bob);
+    }
+  });
+  /* magic doorways */
+  (g.lv.portals||[]).forEach(function(po){
+    [[po.x,po.y],[po.x2,po.y2]].forEach(function(pt,idx){
+      var px=pt[0], py=pt[1];
+      for(var ring=0;ring<3;ring++){
+        ctx.strokeStyle=["#9b7bff","#6ecbff","#ff8fc7"][ring];
+        ctx.lineWidth=4-ring*0.7;
+        ctx.beginPath();
+        ctx.ellipse(px,py-24,17-ring*4.5,25-ring*5,0,
+          calm?0:time*(2.2+ring*0.7)*(idx?-1:1),
+          (calm?0:time*(2.2+ring*0.7)*(idx?-1:1))+4.4);
+        ctx.stroke();
+      }
+      ctx.fillStyle="rgba(155,123,255,.22)";
+      ctx.beginPath(); ctx.ellipse(px,py-24,13,21,0,0,6.29); ctx.fill();
+      ctx.font="14px sans-serif"; ctx.textAlign="center";
+      ctx.fillText("✨",px+(calm?0:Math.sin(time*3+idx*3)*10),py-52);
+    });
   });
 }
 function drawWater(ctx,g,time,calm,alpha){
@@ -1663,7 +1920,9 @@ function drawExit(ctx,g,time,calm){
 function drawHatch(ctx,g,time,calm){
   var hx=g.lv.hatch.x, hy=g.lv.hatch.y;
   ctx.save(); ctx.translate(hx,hy); ctx.scale(1.15,1.15); ctx.translate(-hx,-hy);
-  var remaining=g.lv.total-g.spawned;
+  var hatchCount=(g.lv.hatches||[g.lv.hatch]).length;
+  var remaining=0;
+  for(var ri=g.spawned;ri<g.lv.total;ri++) if(ri%hatchCount===(g._hatchIdx||0)) remaining++;
   ctx.fillStyle="#5b7186";
   roundRect(ctx,hx-30,hy-58,60,34,9); ctx.fill();
   ctx.fillStyle="#42566b";
@@ -1727,9 +1986,9 @@ function hideToast(){
 function refreshEntry(){
   var done=0; for(var k in progress.stars) if(progress.stars[k]>0) done++;
   $("entryProgress").textContent = done===0
-    ? "10 levels of silly rescuing await! 🐾"
-    : "⭐ "+totalStars()+" / 30 stars · 🏠 "+totalBest()+" critters rescued · "+done+" / 10 levels done";
-  $("playBtn").textContent = done>=10 ? "▶ Play again" : "▶ Play";
+    ? "20 levels of silly rescuing await! 🐾"
+    : "⭐ "+totalStars()+" / 60 stars · 🏠 "+totalBest()+" critters rescued · "+done+" / 20 levels done";
+  $("playBtn").textContent = done>=20 ? "▶ Play again" : "▶ Play";
 }
 function nextPlayLevel(){
   for(var i=0;i<LEVELS.length;i++) if(!progress.stars[i]) return Math.min(i,progress.unlocked-1);
@@ -1757,7 +2016,7 @@ function showStep(i){
   $("stepIcon").textContent=lv.teach.icon;
   $("stepTitle").textContent="Level "+(i+1)+": "+lv.teach.title.replace(/^New job: /,"");
   $("stepText").textContent=lv.teach.text;
-  $("stepMission").textContent="🏠 Save "+lv.quota+" of "+lv.total+" critters";
+  $("stepMission").textContent="🏠 Save "+lv.quota+" of "+lv.total+" critters"+(lv.timeLimit?" · ⏱ "+Math.floor(lv.timeLimit/60)+":"+(lv.timeLimit%60<10?"0":"")+(lv.timeLimit%60):"");
   showScreen("step");
 }
 function isPortraitPhone(){
@@ -1856,8 +2115,10 @@ function updateHud(){
   $("hudOut").textContent="🐾 "+out+(G.spawned<G.lv.total?" +"+(G.lv.total-G.spawned):"");
   $("hudSaved").textContent="🏠 "+G.saved+"/"+G.lv.quota;
   $("hudLost").textContent="💫 "+G.lost;
-  var mm=Math.floor(G.t/60), ss=Math.floor(G.t%60);
+  var remain=G.lv.timeLimit?Math.max(0,G.lv.timeLimit-G.t):Math.max(0,G.t);
+  var mm=Math.floor(remain/60), ss=Math.floor(remain%60);
   $("hudTime").textContent="⏱ "+mm+":"+(ss<10?"0":"")+ss;
+  $("hudTime").style.color=(G.lv.timeLimit&&remain<30)?"#ff5a4e":"";
   $("doneBtn").disabled=!(G.saved>=G.lv.quota&&!G.finished);
   $("doneBtn").style.display=(G.saved>=G.lv.quota&&!G.finished)?"":"none";
   if(G.saved>=G.lv.quota&&!G.finished&&!updateHud._doneHinted){
@@ -2007,7 +2268,7 @@ function startLoop(){
   stopLoop(); lastFrameT=performance.now();
   var frame=function(now){
     rafId=requestAnimationFrame(frame);
-    var dt=Math.min(0.05,(now-lastFrameT)/1000); lastFrameT=now;
+    var dt=Math.max(0,Math.min(0.05,(now-lastFrameT)/1000)); lastFrameT=now;
     if(G&&!paused){
       var steps=speedMul===2?2:1;
       for(var i=0;i<steps;i++){
