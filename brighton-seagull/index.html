@@ -768,6 +768,39 @@ function noiseBurst(dur, vol, filterFreq) {
   src.connect(filter); filter.connect(gain); gain.connect(audioDest(ctx));
   src.start();
 }
+function wetNoise(dur, vol, f0, f1, delay, q) {
+  /* bandpass noise sweeping down = wet squelch / wing air, not hiss */
+  var ctx = ensureAudio(); if (!ctx) return;
+  var t = ctx.currentTime + (delay || 0);
+  var len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  var data = buf.getChannelData(0), last = 0;
+  for (var i = 0; i < len; i++) { var w = Math.random() * 2 - 1; last = last * 0.55 + w * 0.45; data[i] = last * (1 - i / len); }
+  var src = ctx.createBufferSource(); src.buffer = buf;
+  var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q || 1.4;
+  bp.frequency.setValueAtTime(f0, t);
+  bp.frequency.exponentialRampToValueAtTime(Math.max(60, f1), t + dur);
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3));
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(bp); bp.connect(gain); gain.connect(audioDest(ctx));
+  src.start(t);
+}
+function blop(delay, f0, vol) { /* single wet bubble pop */
+  var ctx = ensureAudio(); if (!ctx) return;
+  var t = ctx.currentTime + delay;
+  var osc = ctx.createOscillator(); osc.type = "sine";
+  osc.frequency.setValueAtTime(f0, t);
+  osc.frequency.exponentialRampToValueAtTime(f0 * 2.6, t + 0.045);
+  osc.frequency.exponentialRampToValueAtTime(f0 * 0.5, t + 0.11);
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+  osc.connect(gain); gain.connect(audioDest(ctx));
+  osc.start(t); osc.stop(t + 0.14);
+}
 function gullCall(delay, base, dur, vol) {
   /* procedural herring-gull "keow": sawtooth carrier, pitch arc,
      vibrato wobble + two bandpass formants, breathy noise edge */
@@ -780,46 +813,64 @@ function gullCall(delay, base, dur, vol) {
   var vib = ctx.createOscillator(); vib.frequency.value = 26;
   var vibGain = ctx.createGain(); vibGain.gain.value = base * 0.06;
   vib.connect(vibGain); vibGain.connect(osc.frequency);
+  /* second voice a rough octave-ish up, slightly detuned = real gull harshness */
+  var osc2 = ctx.createOscillator(); osc2.type = "square";
+  osc2.frequency.setValueAtTime(base * 2.53, t);
+  osc2.frequency.exponentialRampToValueAtTime(base * 3.1, t + dur * 0.25);
+  osc2.frequency.exponentialRampToValueAtTime(base * 1.28, t + dur);
+  vib.connect(vibGain); /* shared wobble */
+  var rough = ctx.createOscillator(); rough.frequency.value = 31; /* throat roughness AM */
+  var roughGain = ctx.createGain(); roughGain.gain.value = vol * 0.38;
   var gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.exponentialRampToValueAtTime(vol, t + 0.03);
   gain.gain.setValueAtTime(vol, t + dur * 0.55);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   [1450, 2600].forEach(function (f, i) {
-    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 1.1;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(f * 1.18, t); /* formants slide as beak opens/closes */
+    bp.frequency.exponentialRampToValueAtTime(f * 0.78, t + dur);
     var fg = ctx.createGain(); fg.gain.value = i ? 0.5 : 0.9;
     osc.connect(bp); bp.connect(fg); fg.connect(gain);
+    var fg2 = ctx.createGain(); fg2.gain.value = i ? 0.10 : 0.16;
+    osc2.connect(bp); bp.connect(fg2); fg2.connect(gain);
   });
+  rough.connect(roughGain); roughGain.connect(gain.gain);
   gain.connect(audioDest(ctx));
-  osc.start(t); osc.stop(t + dur + 0.03); vib.start(t); vib.stop(t + dur + 0.03);
-  setTimeout(function(){ noiseBurst(dur * 0.7, vol * 0.35, 3200); }, (delay || 0) * 1000);
+  osc.start(t); osc.stop(t + dur + 0.03); osc2.start(t); osc2.stop(t + dur + 0.03);
+  vib.start(t); vib.stop(t + dur + 0.03); rough.start(t); rough.stop(t + dur + 0.03);
+  wetNoise(dur * 0.75, vol * 0.5, 3400, 1900, delay || 0, 0.8); /* breathy edge */
 }
 function speakBritish(text) {
   if (muted || !window.speechSynthesis) return;
   try { var u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 1.05; u.pitch = 1.15; u.volume = 0.55; speechSynthesis.speak(u); } catch (e) {}
 }
 var SFX = {
-  squawk: function () { gullCall(0, 980, 0.34, 0.20); gullCall(0.30, 1150, 0.26, 0.15); },
+  squawk: function () { var b = 900 + Math.random() * 260; gullCall(0, b, 0.34, 0.20); gullCall(0.30, b * 1.17, 0.26, 0.15); },
+  distant: function () { var b = 760 + Math.random() * 180; gullCall(0, b, 0.5, 0.045); gullCall(0.55, b * 1.12, 0.38, 0.035); },
   longCall: function () { gullCall(0, 880, 0.62, 0.20); gullCall(0.55, 1020, 0.45, 0.16); gullCall(0.95, 1180, 0.34, 0.13); },
-  drop: function () { /* falling whistle with wobble */
-    tone(1500, 320, 0.42, "sine", 0.11); tone(2100, 480, 0.36, "triangle", 0.04, 0.02);
-    tone(1200, 260, 0.30, "sine", 0.05, 0.10); },
-  splat: function () { /* layered wet squelch: thump, blops, spray, drip */
-    tone(420, 55, 0.26, "sine", 0.34); tone(280, 48, 0.34, "triangle", 0.24, 0.04);
-    tone(980, 160, 0.14, "sine", 0.14, 0.01); tone(700, 120, 0.18, "sine", 0.13, 0.09);
-    tone(520, 90, 0.16, "sine", 0.11, 0.17);
-    noiseBurst(0.24, 0.32, 380);
-    setTimeout(function(){ noiseBurst(0.14, 0.20, 700); }, 60);
-    setTimeout(function(){ noiseBurst(0.10, 0.14, 1100); tone(300, 80, 0.16, "sine", 0.12); }, 140);
-    setTimeout(function(){ tone(900, 500, 0.09, "sine", 0.05); }, 260); /* drip */ },
+  drop: function () { /* falling whistle, accelerating wobble */
+    tone(1550, 300, 0.42, "sine", 0.11); tone(2150, 450, 0.36, "triangle", 0.04, 0.02);
+    tone(1250, 240, 0.30, "sine", 0.05, 0.10);
+    [0.05, 0.14, 0.22, 0.29].forEach(function(d, i){ tone(1400 - i * 260, 1100 - i * 240, 0.07, "sine", 0.028, d); });
+    wetNoise(0.40, 0.05, 2600, 900, 0, 2.2); },
+  splat: function () { /* wet squelch: thump, band-swept splatter, bubble blops, drips */
+    tone(420, 52, 0.26, "sine", 0.36); tone(280, 46, 0.34, "triangle", 0.24, 0.04);
+    wetNoise(0.30, 0.42, 1500, 240, 0, 1.1);
+    wetNoise(0.20, 0.30, 900, 180, 0.055, 1.5);
+    wetNoise(0.16, 0.20, 2100, 500, 0.13, 1.8);
+    blop(0.01, 340, 0.20); blop(0.09, 260, 0.18); blop(0.17, 200, 0.15); blop(0.26, 150, 0.11);
+    tone(980, 160, 0.14, "sine", 0.12, 0.01);
+    setTimeout(function(){ tone(900, 480, 0.09, "sine", 0.05); blop(0, 420, 0.06); }, 300); /* drip */
+    setTimeout(function(){ tone(760, 420, 0.08, "sine", 0.035); }, 430); },
   blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
   miss: function () { noiseBurst(0.13, 0.13, 460); tone(300, 120, 0.12, "sine", 0.06); },
   grab: function () { tone(900, 1600, 0.14, "triangle", 0.20); tone(1400, 1900, 0.12, "sine", 0.12, 0.07); },
-  chomp: function () { noiseBurst(0.06, 0.20, 1700); setTimeout(function () { noiseBurst(0.06, 0.18, 1300); }, 95); setTimeout(function () { noiseBurst(0.07, 0.16, 1500); tone(880, 1320, 0.12, "triangle", 0.08); }, 195); },
+  chomp: function () { [0, 0.095, 0.195].forEach(function(d, i){ wetNoise(0.07, 0.26, 2400 - i * 350, 700, d, 1.6); blop(d + 0.02, 500 - i * 70, 0.10); }); tone(880, 1320, 0.12, "triangle", 0.08, 0.20); },
   bonk: function () { tone(180, 520, 0.14, "square", 0.08); tone(520, 140, 0.22, "square", 0.08, 0.13); tone(1300, 1700, 0.18, "sine", 0.045, 0.05); },
   ding: function (step) { var f = 587 * Math.pow(1.122, step); tone(f, f, 0.15, "triangle", 0.14); tone(f * 2, f * 2, 0.10, "sine", 0.05); },
   count: function () { tone(880, 880, 0.12, "triangle", 0.14); },
-  whoosh: function () { noiseBurst(0.45, 0.18, 1100); setTimeout(function(){noiseBurst(0.30,0.12,1800);},90); tone(640, 210, 0.38, "sine", 0.05); },
+  whoosh: function () { wetNoise(0.48, 0.30, 700, 1900, 0, 0.9); wetNoise(0.34, 0.18, 1500, 2600, 0.10, 1.1); tone(640, 210, 0.38, "sine", 0.04); },
   tut: function () { [659, 880].forEach(function (f, i) { tone(f, f, 0.16, "triangle", 0.13, i * 0.10); }); },
   finish: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.15, i * 0.13); }); },
   gust: function () { noiseBurst(0.9, 0.07, 520); },
@@ -946,7 +997,7 @@ function newGame(diffKey) {
     streak: 0, combo: 1, bestCombo: 1,
     gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, pitch: 0, flap: 0, glide: 0, dizzy: 0, invuln: 0, face: 1, chomp: 0, beak: 0 },
     humans: [], drops: [], particles: [], bubbles: [], floaters: [], pavement: [], flyingFood: [],
-    practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, chipFlash: 0, readyPop: false, divingBtn: false, hintT: 0, diveMeter: 100, diveRechargeDelay: 0, diveLocked: false,
+    practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, ambientT: 7, chipFlash: 0, readyPop: false, divingBtn: false, hintT: 0, diveMeter: 100, diveRechargeDelay: 0, diveLocked: false,
     camX: 0, cooldown: 0, chips: 70, chipBuff: 0,
     wind: 0, windState: "calm", windTimer: rand(5, 8),
     lastCount: 99, submitted: false, shake: 0
@@ -981,7 +1032,7 @@ function spawnHuman(opts) {
 }
 function humanDims(h) {
   var s = h.scale * clamp(H / 852, 0.8, 1.15);
-  return { s: s, feet: groundY(), headY: groundY() - 86 * s, headR: 13 * s, bodyTop: groundY() - 72 * s, foodX: h.x + h.dir * 24 * s, foodY: groundY() - 52 * s, umbY: groundY() - 112 * s };
+  return { s: s, feet: groundY(), headY: groundY() - 86 * s, headR: 14.5 * s, bodyTop: groundY() - 72 * s, foodX: h.x + h.dir * 24 * s, foodY: groundY() - 52 * s, umbY: groundY() - 112 * s };
 }
 function addBubble(h, text) {
   G.bubbles = G.bubbles.filter(function (b) { return b.human !== h; });
@@ -1214,6 +1265,7 @@ function update(dt) {
     G.camX += g.vx * dt * 0.55 + (REDUCED ? 0 : 4 * dt);
   }
   if (G.whooshT > 0) G.whooshT -= dt;
+  if (G.state === "playing") { G.ambientT -= dt; if (G.ambientT <= 0) { SFX.distant(); G.ambientT = rand(9, 16); } }
   if (G.state==="playing" && !G.practice) {
     G.hintT -= dt;
     var carrierNear = G.humans.some(function(hh){return hh.carrier && Math.abs(hh.x-g.x)<260;});
@@ -1733,17 +1785,33 @@ function drawHuman(h) {
   /* head */
   ctx.fillStyle = h.skin;
   ctx.beginPath(); ctx.arc(x, headY, d.headR, 0, 6.29); ctx.fill();
-  /* face */
+  /* face: eye white + pupil + glint, brow, nose, cheek, mouth */
+  ctx.strokeStyle = "rgba(18,58,77,.28)"; ctx.lineWidth = 1.6 * s;
+  ctx.beginPath(); ctx.arc(x, headY, d.headR, 0, 6.29); ctx.stroke();
+  ctx.fillStyle = "rgba(255,120,140,.45)";
+  ctx.beginPath(); ctx.ellipse(x + h.dir * 2 * s, headY + 5 * s, 4.6 * s, 3.2 * s, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#e8906f";
+  ctx.beginPath(); ctx.ellipse(x + h.dir * 11 * s, headY + 2 * s, 3.4 * s, 2.7 * s, 0, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.ellipse(x + h.dir * 6 * s, headY - 3 * s, 3.6 * s, 4.3 * s, 0, 0, 6.29); ctx.fill();
   ctx.fillStyle = "#123a4d";
-  ctx.beginPath(); ctx.arc(x + h.dir * 6 * s, headY - 2 * s, 2 * s, 0, 6.29); ctx.fill();
-  ctx.strokeStyle = "#123a4d"; ctx.lineWidth = 2 * s;
+  ctx.beginPath(); ctx.arc(x + h.dir * 7.2 * s, headY - 3 * s, 2.1 * s, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(x + h.dir * 7.9 * s, headY - 3.9 * s, 0.85 * s, 0, 6.29); ctx.fill();
+  ctx.strokeStyle = "#5a4030"; ctx.lineWidth = 2.2 * s; ctx.lineCap = "round";
   ctx.beginPath();
-  if (h.react > 0) { /* O mouth */
-    ctx.arc(x + h.dir * 8 * s, headY + 6 * s, 3.4 * s, 0, 6.29);
-  } else {
-    ctx.arc(x + h.dir * 5 * s, headY + 4 * s, 5 * s, 0.15 * Math.PI, 0.75 * Math.PI);
-  }
+  if (h.react > 0) { ctx.moveTo(x + h.dir * 2.5 * s, headY - 10 * s); ctx.lineTo(x + h.dir * 9.5 * s, headY - 8 * s); }
+  else { ctx.arc(x + h.dir * 6 * s, headY - 6.5 * s, 4.6 * s, Math.PI * 1.15, Math.PI * 1.85); }
   ctx.stroke();
+  if (h.react > 0) { /* O mouth */
+    ctx.fillStyle = "#8e2f3c";
+    ctx.beginPath(); ctx.ellipse(x + h.dir * 8 * s, headY + 7 * s, 3.6 * s, 4.4 * s, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ff8fab";
+    ctx.beginPath(); ctx.ellipse(x + h.dir * 8 * s, headY + 9.4 * s, 2.2 * s, 1.7 * s, 0, 0, 6.29); ctx.fill();
+  } else {
+    ctx.strokeStyle = "#8e2f3c"; ctx.lineWidth = 2.2 * s;
+    ctx.beginPath(); ctx.arc(x + h.dir * 5 * s, headY + 4 * s, 5.4 * s, 0.15 * Math.PI, 0.75 * Math.PI); ctx.stroke();
+  }
   /* hair (under any hat) */
   if (!h.hat && h.hair !== "bald") {
     ctx.fillStyle = h.hairColor;
@@ -1805,7 +1873,15 @@ function drawHuman(h) {
   /* Christmas specials: Santa / elf / royal (generic, no likenesses) */
   if (h.special === "santa") {
     ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.ellipse(x, headY + 13*s, 13*s, 15*s, 0, 0, 6.29); ctx.fill(); /* beard */
+    ctx.beginPath(); ctx.ellipse(x, headY + 14*s, 13.5*s, 16*s, 0, 0, 6.29); ctx.fill(); /* beard */
+    ctx.strokeStyle = "rgba(150,175,195,.85)"; ctx.lineWidth = 1.7*s; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.ellipse(x, headY + 14*s, 13.5*s, 16*s, 0, 0.25, Math.PI - 0.25); ctx.stroke();
+    for (var bd = -2; bd <= 2; bd++) { /* beard strands */
+      ctx.beginPath();
+      ctx.moveTo(x + bd * 5 * s, headY + 8 * s);
+      ctx.quadraticCurveTo(x + bd * 6.4 * s, headY + 19 * s, x + bd * 4.4 * s, headY + 27 * s);
+      ctx.stroke();
+    }
     ctx.fillStyle = "#d92b2b";
     ctx.beginPath(); ctx.moveTo(x-14*s, headY-7*s); ctx.quadraticCurveTo(x, headY-34*s, x+18*s, headY-24*s); ctx.quadraticCurveTo(x+8*s, headY-16*s, x+13*s, headY-7*s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#fff"; rr(x-15*s, headY-11*s, 30*s, 8*s, 4*s); ctx.fill();
@@ -1816,6 +1892,9 @@ function drawHuman(h) {
     ctx.fillStyle = h.skin; /* pointy ears */
     ctx.beginPath(); ctx.moveTo(x-11*s, headY-3*s); ctx.lineTo(x-24*s, headY-10*s); ctx.lineTo(x-10*s, headY+5*s); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x+11*s, headY-3*s); ctx.lineTo(x+24*s, headY-10*s); ctx.lineTo(x+10*s, headY+5*s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ff9db0";
+    ctx.beginPath(); ctx.moveTo(x-12*s, headY-2*s); ctx.lineTo(x-20*s, headY-7*s); ctx.lineTo(x-11*s, headY+3*s); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x+12*s, headY-2*s); ctx.lineTo(x+20*s, headY-7*s); ctx.lineTo(x+11*s, headY+3*s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#1e8a4c";
     ctx.beginPath(); ctx.moveTo(x-14*s, headY-7*s); ctx.quadraticCurveTo(x-2*s, headY-38*s, x+20*s, headY-30*s); ctx.quadraticCurveTo(x+8*s, headY-18*s, x+14*s, headY-7*s); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#ffc53d"; ctx.beginPath(); ctx.arc(x+20*s, headY-29*s, 5*s, 0, 6.29); ctx.fill();
@@ -1830,6 +1909,64 @@ function drawHuman(h) {
     ctx.fillStyle = "#d92b2b"; ctx.beginPath(); ctx.arc(x, headY-15*s, 3.4*s, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#4a90d9"; ctx.beginPath(); ctx.arc(x-8*s, headY-13*s, 2.6*s, 0, 6.29); ctx.fill();
     ctx.beginPath(); ctx.arc(x+8*s, headY-13*s, 2.6*s, 0, 6.29); ctx.fill();
+  }
+  if (h.special) {
+    /* detailed face on top of beard/hat/crown — no white blobs */
+    if (h.special === "royal") { /* hair puffs + pearl earring */
+      ctx.fillStyle = "#cfd8e3";
+      ctx.beginPath(); ctx.arc(x - 12*s, headY - 2*s, 6.5*s, 0, 6.29); ctx.fill();
+      ctx.beginPath(); ctx.arc(x - 11*s, headY + 7*s, 5.5*s, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "rgba(18,58,77,.35)"; ctx.lineWidth = 1.2*s;
+      ctx.beginPath(); ctx.arc(x - 9*s, headY + 8*s, 2.6*s, 0, 6.29); ctx.fill(); ctx.stroke();
+    }
+    if (h.special === "elf") { /* fringe scallops under hat */
+      ctx.fillStyle = "#8a5a3b";
+      for (var fr = -1; fr <= 2; fr++) { ctx.beginPath(); ctx.arc(x + fr * 6.5 * s, headY - 8.5 * s, 4.4 * s, 0, 6.29); ctx.fill(); }
+    }
+    /* rosy cheek + nose (Santa's is big and red) */
+    ctx.fillStyle = "rgba(255,110,130,.55)";
+    ctx.beginPath(); ctx.ellipse(x + h.dir * 1 * s, headY + 3.5 * s, 5 * s, 3.6 * s, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = h.special === "santa" ? "#e85454" : "#e8906f";
+    ctx.beginPath(); ctx.ellipse(x + h.dir * 10.5 * s, headY + 1.5 * s, (h.special === "santa" ? 4.4 : 3.4) * s, (h.special === "santa" ? 3.8 : 2.7) * s, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.75)";
+    ctx.beginPath(); ctx.arc(x + h.dir * 9.4 * s, headY + 0.4 * s, 1.2 * s, 0, 6.29); ctx.fill();
+    /* eye with white, pupil, glint */
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.ellipse(x + h.dir * 5.5 * s, headY - 3.5 * s, 3.9 * s, 4.6 * s, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#123a4d";
+    ctx.beginPath(); ctx.arc(x + h.dir * 6.8 * s, headY - 3.5 * s, 2.3 * s, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(x + h.dir * 7.6 * s, headY - 4.5 * s, 0.95 * s, 0, 6.29); ctx.fill();
+    /* brow: Santa white and bushy, others brown */
+    ctx.strokeStyle = h.special === "santa" ? "#ffffff" : "#5a4030";
+    ctx.lineWidth = (h.special === "santa" ? 3.6 : 2.4) * s; ctx.lineCap = "round";
+    if (h.special === "santa") { ctx.shadowColor = "rgba(120,150,175,.9)"; ctx.shadowBlur = 2.5 * s; }
+    ctx.beginPath();
+    if (h.react > 0) { ctx.moveTo(x + h.dir * 1.5 * s, headY - 11 * s); ctx.lineTo(x + h.dir * 9.5 * s, headY - 8.6 * s); }
+    else { ctx.arc(x + h.dir * 5.5 * s, headY - 7 * s, 5 * s, Math.PI * 1.12, Math.PI * 1.88); }
+    ctx.stroke(); ctx.shadowBlur = 0;
+    if (h.special === "elf") { /* freckles */
+      ctx.fillStyle = "rgba(160,90,50,.8)";
+      [[2,6],[5.5,7.5],[8.5,6]].forEach(function(fk){ ctx.beginPath(); ctx.arc(x + h.dir * fk[0] * s, headY + fk[1] * s, 0.95 * s, 0, 6.29); ctx.fill(); });
+    }
+    /* mouth */
+    if (h.react > 0) {
+      ctx.fillStyle = "#8e2f3c";
+      ctx.beginPath(); ctx.ellipse(x + h.dir * 7.5 * s, headY + 8 * s, 3.8 * s, 4.6 * s, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#ff8fab";
+      ctx.beginPath(); ctx.ellipse(x + h.dir * 7.5 * s, headY + 10.4 * s, 2.3 * s, 1.8 * s, 0, 0, 6.29); ctx.fill();
+    } else if (h.special === "royal") { /* composed lips */
+      ctx.strokeStyle = "#b03060"; ctx.lineWidth = 2.6 * s;
+      ctx.beginPath(); ctx.arc(x + h.dir * 6 * s, headY + 5 * s, 4.6 * s, 0.2 * Math.PI, 0.72 * Math.PI); ctx.stroke();
+    } else {
+      ctx.strokeStyle = "#8e2f3c"; ctx.lineWidth = 2.4 * s;
+      ctx.beginPath(); ctx.arc(x + h.dir * 5 * s, headY + 4.5 * s, 5.6 * s, 0.15 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+    }
+    if (h.special === "santa") { /* moustache over beard, either side of mouth */
+      ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "rgba(150,175,195,.9)"; ctx.lineWidth = 1.5 * s;
+      ctx.beginPath(); ctx.ellipse(x + h.dir * 1 * s, headY + 6.5 * s, 6.4 * s, 3.4 * s, h.dir * 0.35, 0, 6.29); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x + h.dir * 11 * s, headY + 6.5 * s, 5.4 * s, 3.1 * s, -h.dir * 0.35, 0, 6.29); ctx.fill(); ctx.stroke();
+    }
   }
   if (h.special) { /* bonus tag, small */
     var btag = h.special === "royal" ? "⭐+50" : h.special === "santa" ? "⭐+30" : "⭐+20";
