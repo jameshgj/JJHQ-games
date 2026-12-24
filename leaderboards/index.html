@@ -47,11 +47,6 @@ h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ff
 .sub{margin:0;font-weight:800;opacity:.95;font-size:15px}
 .me{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(43,33,64,.35);
  border:1px solid rgba(255,255,255,.45);font-weight:900;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.filters{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
-.filters button{min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--card);color:var(--ink);
- font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:var(--shadow);touch-action:manipulation}
-.filters button[aria-pressed="true"]{background:#2b2140;color:#ffe066}
-@media(prefers-color-scheme:dark){.filters button[aria-pressed="true"]{background:#ffe066;color:#2b2140}}
 .status{text-align:center;color:var(--muted);font-weight:800;font-size:13px;margin:10px 0 0;min-height:18px}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
@@ -60,8 +55,6 @@ h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ff
 .card-head .ic{font-size:34px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
 .card-head h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:20px;line-height:1.1;margin:0;flex:1;min-width:0}
 .card-head .tag{font-size:12px;font-weight:800;opacity:.92;display:block;margin-top:2px}
-.pill{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#ffd93d;color:#5b3a00;font-size:11px;font-weight:900;white-space:nowrap}
-.pill.soon{background:rgba(255,255,255,.9);color:#5b2ea6}
 .play{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:8px 15px;border-radius:999px;
  background:#fff;color:#2b2140;text-decoration:none;font-weight:900;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);touch-action:manipulation}
 .play:active{transform:translateY(2px)}
@@ -88,26 +81,21 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 <header>
   <a class="home" href="../" aria-label="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
   <h1><span class="rainbow"><span>JJHQ</span></span> Leaderboards</h1>
-  <p class="sub">🏆 Every game. Every champion. One page!</p>
+  <p class="sub">🏆 Every live game. Every champion. One page!</p>
   <span class="me" id="me" hidden></span>
 </header>
 
-<div class="filters" role="group" aria-label="Show leaderboards">
-  <button type="button" data-filter="all" aria-pressed="true">🌈 All games</button>
-  <button type="button" data-filter="live" aria-pressed="false">🎮 Play now</button>
-  <button type="button" data-filter="soon" aria-pressed="false">🔜 Coming soon</button>
-</div>
 <p class="status" id="status" role="status">Loading champions…</p>
-<main class="grid" id="grid" aria-label="All JJHQ leaderboards"></main>
-<footer>Made with ❤️ at JJHQ · Updated 24 Dec 2026<br>Scores sync from the family leaderboard. Coming-soon boards are warming up!</footer>
+<main class="grid" id="grid" aria-label="JJHQ leaderboards"></main>
+<footer>Made with ❤️ at JJHQ · Updated 24 Dec 2026<br>Scores sync from the family leaderboard.</footer>
 </div>
 
 <script>
 "use strict";
 var API="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
 var HOST="progressive-drawing-game";
-/* Every board in the collection. Released games get a Play link;
-   coming-soon games show their board only — no link until James releases. */
+/* Live games only (James, Dec 24 2026: no All/Play now/Coming soon
+   filters — just the current live games). Add a game here when released. */
 var GAMES=[
  {name:"Brighton Seagull",icon:"🐦",tag:"Splat the tourists. Steal the chips!",live:true,href:"../brighton-seagull/",
   grad:"linear-gradient(135deg,#0b6e8c,#12809e 55%,#35a7e8)",
@@ -129,31 +117,7 @@ var GAMES=[
   boards:[["All-time","minecraft-block-bash","all"]],def:0},
  {name:"The RAWR Burger",icon:"🐉",tag:"Burger Rush — roar to cook!",live:true,href:"../rawr/",
   grad:"linear-gradient(135deg,#8c2b1d,#c0392b 55%,#ff8a3d)",
-  boards:[["Burger Rush","the-rawr-burger","burger-rush"]],def:0},
- {name:"Santa Elf Bowling",icon:"🎳",tag:"Knock down the elves!",live:false,
-  grad:"linear-gradient(135deg,#7a1f2b,#c0392b 55%,#1d7a44)",
-  boards:[["5 frames",HOST,"elf-bowling-5"],["10 frames",HOST,"elf-bowling-10"]],def:1},
- {name:"Shush, Silly Duck!",icon:"🦆",tag:"Keep him calm and quiet!",live:false,
-  grad:"linear-gradient(135deg,#b8860b,#f5b942 55%,#ffd93d)",
-  boards:[["All ducks",HOST,"shush-duck-all"]],def:0},
- {name:"JJHQ Drive",icon:"🚗",tag:"Dodge the traffic!",live:false,
-  grad:"linear-gradient(135deg,#173a5e,#1d6fb8 55%,#35a7e8)",
-  boards:[["Kid",HOST,"drive-kid"],["Easy",HOST,"drive-easy"],["Normal",HOST,"drive-normal"]],def:1},
- {name:"Rock Paper Scissors",icon:"✊",tag:"Best streak wins!",live:false,
-  grad:"linear-gradient(135deg,#3a2f8c,#5b4fd1 55%,#35a7e8)",
-  boards:[["Best streak",HOST,"rps-streak"]],def:0},
- {name:"Car Collector",icon:"🌈",tag:"Spot rare colours on the road!",live:false,
-  grad:"linear-gradient(135deg,#0b6e5e,#12a18c 55%,#7bf1d3)",
-  boards:[["Road trip",HOST,"car-collector-trip"]],def:0},
- {name:"Pocket Pal",icon:"🥚",tag:"Care score champions!",live:false,
-  grad:"linear-gradient(135deg,#c2185b,#e85d9e 55%,#ffb3d9)",
-  boards:[["Care score",HOST,"pocket-pal-all"]],def:0},
- {name:"Projector Nerf Targets",icon:"🎯",tag:"Foam-dart sharpshooters!",live:false,
-  grad:"linear-gradient(135deg,#8c4a00,#e07b1f 55%,#ffd93d)",
-  boards:[["All targets","projector-nerf-targets","all"]],def:0},
- {name:"Red Light Green Light",icon:"🚦",tag:"Freeze on red — winners board!",live:false,
-  grad:"linear-gradient(135deg,#14532d,#c0392b 60%,#f5b942)",
-  boards:[["Winners","red-light-green-light","wins"]],def:0}
+  boards:[["Burger Rush","the-rawr-burger","burger-rush"]],def:0}
 ];
 var myName="";try{myName=(localStorage.getItem("jjhq_player_name")||"").trim();}catch(e){}
 if(myName){var me=document.getElementById("me");me.hidden=false;me.textContent="🏆 Playing as "+myName;}
@@ -193,12 +157,12 @@ var grid=document.getElementById("grid"),statusEl=document.getElementById("statu
 var loaded=0;
 GAMES.forEach(function(g,gi){
  var card=document.createElement("section");
- card.className="card";card.dataset.live=g.live?"live":"soon";
+ card.className="card";
  card.setAttribute("aria-label",g.name+" leaderboard");
  var head='<div class="card-head" style="background:'+g.grad+'">'
    +'<span class="ic" aria-hidden="true">'+g.icon+'</span>'
    +'<h2>'+esc(g.name)+'<span class="tag">'+esc(g.tag)+'</span></h2>'
-   +(g.live?'<a class="play" href="'+g.href+'">▶ Play</a>':'<span class="pill soon">Coming soon</span>')
+   +'<a class="play" href="'+g.href+'">▶ Play</a>'
    +'</div>';
  var tabs=g.boards.length>1?'<div class="tabs" role="group" aria-label="'+esc(g.name)+' boards">'
    +g.boards.map(function(b,bi){
@@ -224,15 +188,6 @@ GAMES.forEach(function(g,gi){
    statusEl.textContent=loaded>=GAMES.length
      ?"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch"
      :"Loading champions… "+loaded+" / "+GAMES.length;
- });
-});
-document.querySelectorAll(".filters button").forEach(function(btn){
- btn.addEventListener("click",function(){
-   document.querySelectorAll(".filters button").forEach(function(b){
-     b.setAttribute("aria-pressed",String(b===btn));});
-   var f=btn.dataset.filter;
-   document.querySelectorAll(".card").forEach(function(c){
-     c.style.display=(f==="all"||c.dataset.live===f)?"":"none";});
  });
 });
 /* Visit ping (once per device/day, github.io only, no IP) — same as every page. */
