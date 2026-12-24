@@ -3132,9 +3132,13 @@ showScreen("entry");
       return reg.update();
     }).catch(function(){});
 })();
-</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat: while this page is open and visible, ping
-   every 4 minutes so "Playing now" stays true during a long game
-   (the once-a-day visit ping alone expired after 15 minutes).
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+   while this page is open, visible AND interacted with in the last
+   4 minutes (tap/click/key/scroll/move/device motion), so
+   "Playing now" means actually playing — an iPad left on a desk
+   stops heartbeating and drops off the splash within a few
+   minutes. Opening/returning to the page counts as activity;
+   resuming interaction after idle re-pings at once.
    Name + random device number only; kind:"presence" so the Family
    log never counts these as visits. Score = seconds since UTC
    midnight so the endpoint's score-sorted, 100-row-capped board
@@ -3146,7 +3150,8 @@ showScreen("entry");
     var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
-    var ls=window.localStorage,last=0;
+    var ls=window.localStorage,last=0,lastInteract=Date.now();
+    var IDLE_MS=4*60*1000;
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -3156,7 +3161,9 @@ showScreen("entry");
     }
     function send(){
       if(document.hidden)return;
-      var now=Date.now();last=now;
+      var now=Date.now();
+      if(now-lastInteract>=IDLE_MS)return; /* idle: not playing now */
+      last=now;
       var id=deviceId();
       var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
       var ua=navigator.userAgent||"";
@@ -3175,16 +3182,43 @@ showScreen("entry");
         meta:{device_id:id,page:page,ua_coarse:device+" "+browser,
           kind:"presence"}})}).catch(function(){});
     }
+    function activity(){
+      var now=Date.now(),wasIdle=now-lastInteract>=IDLE_MS;
+      lastInteract=now;
+      if(wasIdle&&!document.hidden&&now-last>15*1000)send();
+    }
+    ["pointerdown","touchstart","mousedown","keydown","wheel",
+     "scroll","jjhq-activity"].forEach(function(ev){
+      window.addEventListener(ev,activity,{passive:true,capture:true});});
+    var lastMove=0;
+    window.addEventListener("pointermove",function(){
+      var now=Date.now();
+      if(now-lastMove>1000){lastMove=now;activity();}
+    },{passive:true,capture:true});
+    /* Handheld camera/voice games: real device movement is activity,
+       a device left on a desk is still. */
+    var lastMotion=0,lastAcc=null;
+    window.addEventListener("devicemotion",function(e){
+      var a=e&&e.accelerationIncludingGravity;
+      if(!a||a.x===null)return;
+      var now=Date.now();
+      if(now-lastMotion<1000)return;
+      lastMotion=now;
+      if(lastAcc&&Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+
+          Math.abs(a.z-lastAcc.z)>2.5)activity();
+      lastAcc={x:a.x,y:a.y,z:a.z};
+    },{passive:true});
     send();
-    setInterval(send,4*60*1000);
+    setInterval(send,2*60*1000);
     function sendSoon(){
-      if(!document.hidden&&Date.now()-last>15*1000)send();}
+      if(document.hidden)return;
+      lastInteract=Date.now(); /* returning to the page is activity */
+      if(Date.now()-last>15*1000)send();}
     document.addEventListener("visibilitychange",sendSoon);
     window.addEventListener("pageshow",sendSoon);
     window.addEventListener("focus",sendSoon);
   }catch(e){}
-})();
-</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
+})();</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
    board, reply with wave/fart/burp/surprise and keep it going back & forth. */
 (function(){
 try{
