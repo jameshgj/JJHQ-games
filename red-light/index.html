@@ -3787,5 +3787,28 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }).catch(function () {});
 })();
 </script>
-<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script></body>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script><script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a
+   newer worker takes over within seconds of loading, reload once onto the
+   fresh page. Later updates use the normal update toast (no mid-game
+   interruption). Guard stops reload loops. */
+(function(){
+  if(location.hostname!=="jameshgj.github.io"||!("serviceWorker" in navigator))return;
+  var hadController=!!navigator.serviceWorker.controller;
+  var loadedAt=Date.now();
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController||Date.now()-loadedAt>20000)return;
+    try{
+      var last=+sessionStorage.getItem("jjhq_fresh_reload_at")||0;
+      if(Date.now()-last<60000)return;
+      sessionStorage.setItem("jjhq_fresh_reload_at",String(Date.now()));
+    }catch(e){}
+    location.reload();
+  });
+  navigator.serviceWorker.register("/JJHQ-games/sw.js",{scope:"/JJHQ-games/",updateViaCache:"none"})
+    .then(function(reg){
+      if(reg.waiting)try{reg.waiting.postMessage({type:"SKIP_WAITING"})}catch(e){}
+      return reg.update();
+    }).catch(function(){});
+})();
+</script></body>
 </html>
