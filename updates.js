@@ -5,27 +5,34 @@
    once per update per device: dismissing it (or letting it time out)
    remembers the update id, and the splash UPDATED tag then hides on
    that device too. A new update = bump the id + text here and put the
-   .badge-updated badge on the tile (replacing its flavour badge). */
+   .badge-updated badge on the tile (replacing its flavour badge).
+   Tile order + expiry (James, 24 Dec 2026): ✨ NEW tiles first, then
+   🔄 UPDATED released games, then the rest (updated coming-soon tiles
+   lead only the coming-soon block, never jump released games). Every
+   entry carries `until` (a couple of days after release/update):
+   after that date the NEW/UPDATED badge and promo card stop showing
+   and the tile drops back to its normal place — no manual cleanup. */
 (function(){
 "use strict";
 var UPDATES={
-  "brighton-seagull":{id:"2026-12-24-new",kind:"new",
+  "brighton-seagull":{id:"2026-12-24-new",kind:"new",until:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
     text:"Drag to fly, tap SPLAT on the tourists, and swoop to steal chips and ice creams!"},
-  "critter-rescue":{id:"2026-12-24-30-levels",kind:"updated",
-    title:"🔄 Updated — now 30 levels!",
+  "critter-rescue":{id:"2026-12-24-30-levels",kind:"new",until:"2026-12-27",
+    title:"✨ New game — Critter Rescue, now 30 levels!",
     text:"Levels 11–20 rebuilt much harder, plus 10 new ones. Scarce jobs, tight quotas, clocks ticking — good luck!"},
-  "christmas":{id:"2026-12-24-6-levels",kind:"updated",
+  "christmas":{id:"2026-12-24-6-levels",kind:"updated",until:"2026-12-27",
     title:"🔄 Updated — now 6 levels!",
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
-  "elf-bowling":{id:"2026-12-24-no-slider-bend",kind:"updated",
+  "elf-bowling":{id:"2026-12-24-no-slider-bend",kind:"updated",until:"2026-12-27",
     title:"🔄 Updated — bend it like Santa!",
     text:"No slider! Bowl straight, then tap the big round BEND buttons to curve it in. Bonus rounds are much less wordy too."},
-  "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",
+  "shush-silly-duck":{id:"2026-12-24-tantrum-mash",kind:"updated",until:"2026-12-27",
     title:"🔄 Updated — TANTRUM mash!",
-    text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"}
-  /* Minecraft levels worker: add your entry here (new id + promo
-     text) and swap the tile badge for .badge-updated + data-update. */
+    text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
+  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",until:"2026-12-27",
+    title:"🔄 Updated — 5 villain levels!",
+    text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}
 };
 function seenKey(slug){return "jjhq_update_seen_"+slug;}
 function getSeen(slug){try{return localStorage.getItem(seenKey(slug));}catch(e){return null;}}
@@ -34,20 +41,43 @@ var parts=location.pathname.replace(/\/+$/,"").split("/");
 var slug=parts[parts.length-1]||"";
 if(slug==="index.html"||slug==="JJHQ-games")slug="";
 
-/* Splash: hide UPDATED tags for updates this device has already seen. */
+function today(){var d=new Date(),m=("0"+(d.getMonth()+1)).slice(-2),day=("0"+d.getDate()).slice(-2);
+  return d.getFullYear()+"-"+m+"-"+day;}
+function fresh(u){return !!u&&(!u.until||today()<=u.until);}
+
+/* Splash: NEW first, then UPDATED, then the rest; badges expire. */
 if(!slug){
-  document.querySelectorAll("[data-update]").forEach(function(tile){
-    var s=tile.getAttribute("data-update"),u=UPDATES[s];
-    if(u&&getSeen(s)===u.id){
-      var b=tile.querySelector(".badge-updated");
-      if(b)b.style.display="none";
-    }
+  document.querySelectorAll(".grid").forEach(function(grid){
+    var tiles=Array.prototype.slice.call(grid.querySelectorAll(":scope > .tile"));
+    tiles.forEach(function(tile,i){
+      tile._base=i;
+      var s=tile.getAttribute("data-update"),u=s?UPDATES[s]:null;
+      var seen=!!(u&&getSeen(s)===u.id),isFresh=fresh(u);
+      var soon=tile.classList.contains("coming-soon");
+      /* rank: 0 new, 1 updated released, 2 released, 3 updated
+         coming-soon, 4 coming-soon. Seen updates stop promoting. */
+      tile._rank=(isFresh&&u.kind==="new")?0
+        :(isFresh&&!seen&&!soon)?1
+        :!soon?2
+        :(isFresh&&!seen)?3:4;
+      var nb=tile.querySelector(".badge-new");
+      if(nb&&u&&!isFresh){nb.style.display="none";
+        var nf=tile.querySelector(".badge-flavour"); if(nf)nf.hidden=false;}
+      var ub=tile.querySelector(".badge-updated");
+      if(ub&&(!isFresh||seen)){
+        ub.style.display="none";
+        var fl=tile.querySelector(".badge-flavour");
+        if(fl)fl.hidden=false;
+      }
+    });
+    tiles.sort(function(a,b){return a._rank-b._rank||a._base-b._base;})
+      .forEach(function(tile){grid.appendChild(tile);});
   });
   return;
 }
 
 var u=UPDATES[slug];
-if(!u||getSeen(slug)===u.id)return;
+if(!fresh(u)||getSeen(slug)===u.id)return;
 
 function show(){
   if(document.getElementById("jjhq-whats-new"))return;

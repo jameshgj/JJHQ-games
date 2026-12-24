@@ -165,6 +165,7 @@
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
   .t-seagull .badges,.t-critter .badges{ flex-wrap:nowrap; }
   .t-seagull .badge,.t-critter .badge{ padding:4px 7px; }
+  .badge[hidden]{ display:none; }
   .badge.badge-new{ background:linear-gradient(135deg,#ffe066,#f5a623); color:#7a2d00; letter-spacing:.4px;
     box-shadow:0 3px 0 rgba(0,0,0,.25); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; }
   @keyframes newWiggle{ 0%,100%{ transform:rotate(4deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.06); } }
@@ -643,7 +644,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
-    <a class="tile t-seagull" target="_top" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull — new game!">
+    <a class="tile t-seagull" target="_top" data-update="brighton-seagull" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull — new game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="22" cy="18" r="11" fill="#ffe066" class="glowpulse"/>
@@ -695,7 +696,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               </span>
     </a>
 
-    <a class="tile t-critter" target="_top" data-update="critter-rescue" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — updated, now 30 levels!">
+    <a class="tile t-critter" target="_top" data-update="critter-rescue" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — new game, now 30 levels!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <path d="M8 96 L92 96 L92 78 L128 78 L128 60 L192 60 L192 104 L8 104 Z" fill="#b8e0c8"/>
@@ -730,7 +731,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </svg></span>
           <span class="title">Critter Rescue</span>
           <span class="desc">Dig, build and guide the critters home!</span>
-          <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span></span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-flavour" hidden>🐹 rescue</span></span>
       </span>
     </a>
 
@@ -790,11 +791,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </svg></span>
         <span class="title">Christmas Lights Out!</span>
         <span class="desc">6 levels: tree, present, snowman &amp; more!</span>
-        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span></span>
+        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>🎄 tap the gold</span></span>
       </span>
     </a>
 
-    <a class="tile t-minecraft" target="_top" data-sound="minecraft" href="https://jameshgj.github.io/JJHQ-games/minecraft/">
+    <a class="tile t-minecraft" target="_top" data-sound="minecraft" data-update="minecraft" href="https://jameshgj.github.io/JJHQ-games/minecraft/" aria-label="Minecraft Block Bash — updated, 5 villain levels!">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
           <g shape-rendering="crispEdges">
@@ -816,8 +817,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </g>
         </svg></span>
         <span class="title">Minecraft Block Bash</span>
-        <span class="desc">Smash the weak spots, never click TNT</span>
-        <span class="badges"><span class="badge">⛏️ 30 seconds</span></span>
+        <span class="desc">5 levels, 5 villains to bash!</span>
+        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>⛏️ 30 seconds</span></span>
       </span>
     </a>
 
