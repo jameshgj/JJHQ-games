@@ -616,6 +616,10 @@ button[hidden],.chip[hidden]{display:none!important}
    the weapons bar is the one place counts live. */
 .wpn .cnt{font-size:11.5px;padding:1px 8px}
 .wpn.spent{opacity:.42;filter:grayscale(.7)}
+/* Weapons only where you can shoot (James, Dec 24 15:04 PT): the
+   weapons bar shows on ENEMY SEA only — hidden on MY FLEET (you
+   can't shoot your own fleet) and on ENEMY BOATS (tally panel). */
+#s-battle.view-mine .weapons,#s-battle.view-boats .weapons{display:none!important}
 /* Name Save matches seamless Play, not yellow slab */
 #nameBox .nameRow .play{color:#fff;border:2px solid rgba(191,233,255,.6);
  background:linear-gradient(180deg,rgba(20,121,201,.85),rgba(6,52,82,.9));
@@ -1393,7 +1397,9 @@ function renderBattle(){if(!cur)return;var g=cur;
      '<div class="boatState">'+(sunk?"Sunk!":struck?struck+" of "+s.size+" parts struck — "+(s.size-struck)+" to go":"Not struck yet — "+s.size+" parts")+"</div>"+
      '<div class="segs" aria-label="'+struck+" of "+s.size+' parts struck">'+segs+"</div></div></div>"}).join("")}}
  $("battleWrap").style.display=viewBoats?"none":"";
- $("weapons").style.display=viewBoats?"none":"";
+ /* weapons only on ENEMY SEA — never on your own fleet / boats tally */
+ $("weapons").style.display=(viewBoats||viewMine)?"none":"";
+ $("weapons").setAttribute("aria-hidden",(viewBoats||viewMine)?"true":"false");
  sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
  sunkM.forEach(function(s){s.cells.forEach(function(c){sunkCellsM.add(c)})});
  var overlay="";
