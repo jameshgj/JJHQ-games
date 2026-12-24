@@ -2,122 +2,103 @@
 <title>JJHQ Games &amp; Books</title>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#5b2ee5"/><stop offset=".45" stop-color="#a83fd1"/><stop offset=".75" stop-color="#ef4f9a"/><stop offset="1" stop-color="#ff8a3d"/>
+<stop offset="0" stop-color="#3d2b8f"/><stop offset=".34" stop-color="#7a3fd1"/><stop offset=".68" stop-color="#e84393"/><stop offset="1" stop-color="#ff8a3d"/>
 </linearGradient>
-<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3b1163" flood-opacity=".4"/></filter>
+<linearGradient id="chipH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,255,255,.30)"/><stop offset="1" stop-color="rgba(43,33,64,.28)"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy="0" r=".9"><stop offset="0" stop-color="rgba(255,255,255,.34)"/><stop offset=".6" stop-color="rgba(255,255,255,0)"/></radialGradient>
+<filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#3b1163" flood-opacity=".35"/></filter>
+<filter id="tshadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="0" flood-color="#2b2140" flood-opacity=".28"/></filter>
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
-<g fill="#ffffff">
-<path d="M36 44 l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#ffe066"/>
-<path d="M1164 44 l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#ffe066"/>
-<path d="M1010 180 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" opacity=".9"/>
-<path d="M180 190 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" opacity=".85"/>
-<circle cx="330" cy="70" r="6" opacity=".8"/><circle cx="880" cy="66" r="6" opacity=".8"/>
-<circle cx="60" cy="500" r="6" opacity=".7"/><circle cx="1150" cy="470" r="7" opacity=".7"/>
+<ellipse cx="600" cy="-60" rx="760" ry="300" fill="url(#glow)"/>
+<g fill="#ffffff"><path d="M1148 34 l5 15 15 5-15 5-5 15-5-15-15-5 15-5z" fill="#ffe066"/><circle cx="1128" cy="104" r="6" opacity=".8"/><path d="M1086 128 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" opacity=".85"/></g>
+<g text-anchor="middle">
+<!-- JJHQ chips exactly as header .jj1-.jj4 -->
+<g><rect x="44" y="52" width="80" height="102" rx="30" fill="rgba(43,33,64,.40)"/><rect x="44" y="46" width="80" height="102" rx="30" fill="rgba(43,33,64,.34)"/>
+<text x="84" y="140" font-size="96" font-weight="900" font-family="'Arial Rounded MT Bold','Baloo 2',Arial,sans-serif" fill="rgba(122,45,0,.65)">J</text>
+<text x="84" y="136" font-size="96" font-weight="900" font-family="'Arial Rounded MT Bold','Baloo 2',Arial,sans-serif" fill="#ffe066" stroke="rgba(122,45,0,.55)" stroke-width="3" paint-order="stroke">J</text></g>
+<g><rect x="128" y="52" width="80" height="102" rx="40" fill="rgba(43,33,64,.35)"/><rect x="128" y="46" width="80" height="102" rx="40" fill="rgba(255,255,255,.20)" stroke="rgba(255,255,255,.45)" stroke-width="4"/>
+<text x="168" y="140" font-size="104" font-weight="900" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="rgba(0,90,80,.6)">J</text>
+<text x="168" y="136" font-size="104" font-weight="900" font-style="italic" font-family="Georgia,'Times New Roman',serif" fill="#7bf1d3">J</text>
+<path d="M138 152 q8-7 16 0 q8 7 16 0 q8-7 16 0 q8 7 14 0" fill="none" stroke="rgba(255,224,102,.9)" stroke-width="5" stroke-linecap="round"/></g>
+<g><rect x="212" y="54" width="80" height="102" rx="14" fill="rgba(43,33,64,.45)"/><rect x="212" y="46" width="80" height="102" rx="14" fill="url(#chipH)"/>
+<text x="256" y="140" font-size="98" font-weight="900" font-family="Impact,'Arial Black','Franklin Gothic Heavy',sans-serif" fill="rgba(232,67,147,.85)">H</text>
+<text x="252" y="136" font-size="98" font-weight="900" font-family="Impact,'Arial Black','Franklin Gothic Heavy',sans-serif" fill="#ffffff" stroke="rgba(43,33,64,.65)" stroke-width="3" paint-order="stroke">H</text></g>
+<g><rect x="296" y="52" width="84" height="102" rx="38" fill="rgba(43,33,64,.35)"/><rect x="296" y="46" width="84" height="102" rx="38" fill="rgba(255,255,255,.22)" stroke="rgba(255,179,217,.75)" stroke-width="4"/>
+<text x="338" y="140" font-size="100" font-weight="900" font-family="'Comic Sans MS','Chalkboard SE','Segoe Print',cursive" fill="rgba(122,20,80,.6)">Q</text>
+<text x="338" y="136" font-size="100" font-weight="900" font-family="'Comic Sans MS','Chalkboard SE','Segoe Print',cursive" fill="#ffb3d9" stroke="rgba(122,20,80,.55)" stroke-width="3" paint-order="stroke">Q</text></g>
+<g font-size="86" font-weight="800" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif" filter="url(#tshadow)">
+<text x="438" y="136" fill="#a8e6ff">G</text><text x="500" y="136" fill="#ffe066">a</text><text x="568" y="136" fill="#7bf1d3">m</text><text x="638" y="136" fill="#ffffff">e</text><text x="690" y="136" fill="#ffb3d9">s</text><text x="756" y="136" fill="#a8e6ff">&amp;</text><text x="828" y="136" fill="#ffe066">B</text><text x="892" y="136" fill="#7bf1d3">o</text><text x="950" y="136" fill="#ffffff">o</text><text x="1010" y="136" fill="#ffb3d9">k</text><text x="1070" y="136" fill="#a8e6ff">s</text></g>
 </g>
-<!-- Real Dream moon + star -->
-<g filter="url(#soft)">
-<path d="M1118 150 a44 44 0 1 0 26 78 a36 36 0 1 1-26-78z" fill="#ffe9a8"/>
-<path d="M1072 238 l4 12 12 4-12 4-4 12-4-12-12-4 12-4z" fill="#fff3c4"/>
-</g>
-<g font-size="88" font-weight="800" text-anchor="middle" filter="url(#soft)"><text x="80" y="148" fill="#ffd93d" font-family="'Arial Black',Arial,sans-serif" stroke="#2b2140" stroke-width="3">J</text><text x="148" y="148" fill="#6ff2d6" font-family="Georgia,serif" font-style="italic">J</text><text x="218" y="148" fill="#ffffff" font-family="Impact,'Arial Black',sans-serif">H</text><text x="292" y="148" fill="#ffb3d9" font-family="'Comic Sans MS','Chalkboard SE',cursive">Q</text><text x="398" y="148" fill="#a8e6ff" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">G</text><text x="466" y="148" fill="#ffd93d" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">a</text><text x="548" y="148" fill="#6ff2d6" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">m</text><text x="626" y="148" fill="#ffffff" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">e</text><text x="684" y="148" fill="#ffb3d9" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">s</text><text x="756" y="148" fill="#a8e6ff" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">&amp;</text><text x="832" y="148" fill="#ffd93d" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">B</text><text x="900" y="148" fill="#6ff2d6" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">o</text><text x="962" y="148" fill="#ffffff" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">o</text><text x="1022" y="148" fill="#ffb3d9" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">k</text><text x="1084" y="148" fill="#a8e6ff" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif">s</text></g>
-
-<!-- HumBird -->
-<g filter="url(#soft)">
-<ellipse cx="128" cy="356" rx="72" ry="52" fill="#00a878"/>
-<ellipse cx="112" cy="378" rx="42" ry="28" fill="#b8f1dd"/>
-<ellipse cx="104" cy="338" rx="38" ry="20" fill="#ff4f9a" transform="rotate(-18 104 338)"/>
-<circle cx="182" cy="330" r="34" fill="#00b98a"/>
-<path d="M210 330 L282 344 L210 356z" fill="#ffb020"/>
-<path d="M172 300 l22-34 4 38z" fill="#ff4f9a"/>
-<circle cx="192" cy="326" r="7" fill="#1d2440"/><circle cx="195" cy="323" r="2.5" fill="#fff"/>
-<path d="M62 380 q-34 10-48 34 q30 2 52-14z" fill="#008f6a"/>
-</g>
-<!-- Christmas tree -->
-<g filter="url(#soft)">
-<path d="M292 262 L340 372 L244 372z" fill="#0e8a4d"/>
-<path d="M292 308 L352 424 L232 424z" fill="#0a7a43"/>
-<rect x="278" y="424" width="28" height="26" rx="5" fill="#7a4a21"/>
-<path d="M292 226 l6 16 17 1-13 11 4 17-14-10-14 10 4-17-13-11 17-1z" fill="#ffd93d"/>
-<circle cx="292" cy="330" r="15" fill="#ffd93d"/><circle cx="262" cy="382" r="14" fill="#ff5252"/><circle cx="324" cy="392" r="14" fill="#35b6ff"/>
-</g>
-<!-- RAWR dragon (book hero) -->
-<g filter="url(#soft)">
-<path d="M452 300 q-86-70-128-58 q28 44 18 84 q52-6 96 22z" fill="#ff7ab8"/>
-<path d="M540 292 q74-78 122-72 q-22 48-6 88 q-54-12-100 14z" fill="#ff7ab8"/>
-<ellipse cx="500" cy="398" rx="82" ry="88" fill="#22b573"/>
-<ellipse cx="500" cy="424" rx="48" ry="58" fill="#fff3c4"/>
-<path d="M468 386 q32 14 64 0M464 416 q36 16 72 0M470 446 q30 12 60 0" stroke="#e8c97a" stroke-width="6" fill="none" stroke-linecap="round"/>
-<circle cx="500" cy="292" r="66" fill="#2bc47f"/>
-<ellipse cx="500" cy="322" rx="42" ry="30" fill="#a9ecc8"/>
-<circle cx="482" cy="316" r="6" fill="#147a4c"/><circle cx="518" cy="316" r="6" fill="#147a4c"/>
-<path d="M472 336 q28 20 56 0" stroke="#147a4c" stroke-width="6" fill="none" stroke-linecap="round"/>
-<path d="M486 348 l8 18 9-16z" fill="#ffffff"/>
-<circle cx="468" cy="282" r="11" fill="#1d2440"/><circle cx="532" cy="282" r="11" fill="#1d2440"/>
-<circle cx="472" cy="278" r="4" fill="#fff"/><circle cx="536" cy="278" r="4" fill="#fff"/>
-<circle cx="442" cy="312" r="13" fill="#ffb3d9" opacity=".85"/><circle cx="558" cy="312" r="13" fill="#ffb3d9" opacity=".85"/>
-<path d="M452 238 q-10-34 12-52 q16 24 12 50z" fill="#ffd93d"/>
-<path d="M548 238 q10-34-12-52 q-16 24-12 50z" fill="#ffd93d"/>
-<path d="M482 230 l18-30 18 30z" fill="#ff9f1c"/>
-<ellipse cx="414" cy="420" rx="24" ry="38" fill="#1da364" transform="rotate(24 414 420)"/>
-<ellipse cx="586" cy="420" rx="24" ry="38" fill="#1da364" transform="rotate(-24 586 420)"/>
-<ellipse cx="452" cy="492" rx="34" ry="16" fill="#178a54"/><ellipse cx="548" cy="492" rx="34" ry="16" fill="#178a54"/>
-<path d="M578 462 q62 6 78 44 q-44 10-82-14z" fill="#1da364"/>
-<path d="M650 492 l26-8-8 26z" fill="#ff9f1c"/>
-</g>
-<!-- Brighton Seagull -->
-<g filter="url(#soft)">
-<ellipse cx="724" cy="368" rx="78" ry="54" fill="#ffffff"/>
-<ellipse cx="700" cy="346" rx="46" ry="26" fill="#dbeeff" transform="rotate(-16 700 346)"/>
-<circle cx="788" cy="338" r="36" fill="#ffffff"/>
-<path d="M818 338 L884 352 L818 364z" fill="#ff8a3d"/>
-<circle cx="796" cy="332" r="7" fill="#1d2440"/><circle cx="799" cy="329" r="2.5" fill="#fff"/>
-<circle cx="776" cy="356" r="11" fill="#ffb3d9"/>
-<path d="M706 420 v30M742 420 v30" stroke="#ff8a3d" stroke-width="7" stroke-linecap="round"/>
-</g>
-<path d="M724 462 q10 22 0 34 q-12-12 0-34z" fill="#ffffff"/>
-<!-- Shush Duck -->
-<g filter="url(#soft)">
-<ellipse cx="912" cy="392" rx="62" ry="50" fill="#ffd93d"/>
-<ellipse cx="896" cy="398" rx="34" ry="24" fill="#ffbe0b"/>
-<circle cx="958" cy="352" r="36" fill="#ffd93d"/>
-<ellipse cx="994" cy="362" rx="24" ry="14" fill="#ff8a3d"/>
-<circle cx="966" cy="344" r="7" fill="#1d2440"/><circle cx="969" cy="341" r="2.5" fill="#fff"/>
-<circle cx="944" cy="368" r="10" fill="#ffb3d9"/>
-<path d="M926 330 q28-44 66-40 q-14 10-16 26 q-24-10-50 14z" fill="#ff5252"/><rect x="922" y="324" width="58" height="15" rx="7" fill="#ffffff" transform="rotate(-8 951 331)"/><circle cx="994" cy="292" r="12" fill="#ffffff"/>
-</g>
-<!-- Critter panda -->
-<g filter="url(#soft)">
-<circle cx="1036" cy="330" r="24" fill="#1d2440"/><circle cx="1118" cy="330" r="24" fill="#1d2440"/>
-<circle cx="1077" cy="386" r="58" fill="#ffffff"/>
-<ellipse cx="1054" cy="380" rx="17" ry="24" fill="#1d2440" transform="rotate(-14 1054 380)"/>
-<ellipse cx="1100" cy="380" rx="17" ry="24" fill="#1d2440" transform="rotate(14 1100 380)"/>
-<circle cx="1056" cy="376" r="6" fill="#fff"/><circle cx="1098" cy="376" r="6" fill="#fff"/>
-<ellipse cx="1077" cy="404" rx="9" ry="7" fill="#1d2440"/>
-<path d="M1062 420 q15 12 30 0" stroke="#1d2440" stroke-width="5" fill="none" stroke-linecap="round"/>
-<path d="M1032 344 q45-40 90 0 l-8 18 q-37-24-74 0z" fill="#ff5252"/>
-<circle cx="1124" cy="340" r="13" fill="#ffffff"/>
-</g>
-<g filter="url(#soft)" stroke-linecap="round"><path d="M1128 462 L1166 404" stroke="#8a5a2b" stroke-width="10"/><path d="M1128 392 q44-16 66 14 q-36-12-62 8z" fill="#c7d2e0"/></g>
-<!-- Bolt robot (Adventure) -->
-<g filter="url(#soft)">
-<rect x="52" y="452" width="66" height="56" rx="16" fill="#cfe8ff"/>
-<rect x="64" y="466" width="42" height="28" rx="10" fill="#1d2440"/>
-<circle cx="78" cy="480" r="6" fill="#6ff2d6"/><circle cx="94" cy="480" r="6" fill="#6ff2d6"/>
-<path d="M85 452 v-18" stroke="#cfe8ff" stroke-width="7" stroke-linecap="round"/>
-<circle cx="85" cy="428" r="9" fill="#ffd93d"/>
-</g>
-<g filter="url(#soft)"><rect x="142" y="462" width="58" height="66" rx="8" fill="#e63946"/><rect x="142" y="486" width="58" height="20" fill="#ffffff"/><text x="171" y="502" text-anchor="middle" font-family="Arial,sans-serif" font-size="17" font-weight="800" fill="#c1121f">TNT</text><path d="M171 462 q4-18 22-24" stroke="#5a3a1a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M198 424 l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffd93d"/></g>
-<!-- RAWR burger -->
-<g filter="url(#soft)">
-<path d="M1052 478 a52 34 0 0 1 104 0z" fill="#f4a950"/>
-<circle cx="1080" cy="458" r="4" fill="#fff3c4"/><circle cx="1108" cy="450" r="4" fill="#fff3c4"/><circle cx="1132" cy="460" r="4" fill="#fff3c4"/>
-<path d="M1048 482 q16 14 32 0 q16 14 32 0 q16 14 32 0 l0 12 l-96 0z" fill="#58cc6b"/>
-<rect x="1052" y="496" width="104" height="16" rx="8" fill="#8a4b23"/>
-<path d="M1052 514 h104 a10 14 0 0 1-10 16 h-84 a10 14 0 0 1-10-16z" fill="#f4a950"/>
-</g>
-<g filter="url(#soft)">
-<rect x="322" y="532" width="556" height="72" rx="36" fill="#ffffff"/>
-<text x="600" y="580" text-anchor="middle" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif" font-size="40" font-weight="800" fill="#2b2140">Pick a game or a book!</text>
-</g>
+<!-- Cast: header hero-chars artwork verbatim, scaled 2.9x: same positions, sizes, colours (red Dewi dragon with burger, HumBird left, Seagull centre, tree behind, TNT/panda/duck ground row) -->
+<g transform="translate(49 158) scale(2.9)" filter="url(#soft)">
+      <ellipse cx="70" cy="118" rx="34" ry="5" fill="rgba(43,33,64,.20)"/>
+      <ellipse cx="190" cy="120" rx="42" ry="6" fill="rgba(43,33,64,.20)"/>
+      <ellipse cx="302" cy="118" rx="36" ry="5" fill="rgba(43,33,64,.20)"/>
+      <!-- Christmas tree: medium, behind, baubles twinkle (Lights Out) -->
+      <g transform="translate(30 24) scale(.80)"><g><path d="M128 104 L150 34 L172 104Z" fill="#177a43"/><path d="M136 78 L150 44 L164 78Z" fill="#1f9d55"/>
+        <path d="M150 18l3.4 7 7.6 1-5.5 5.3 1.4 7.6-6.9-3.7-6.9 3.7 1.4-7.6-5.5-5.3 7.6-1z" fill="#ffe066"/>
+        <circle cx="141" cy="66" r="6" fill="#ffe066"/><circle cx="159" cy="80" r="5.5" fill="#ff5964"/>
+        <circle cx="146" cy="90" r="5.5" fill="#35a7e8"/><circle cx="156" cy="54" r="4.5" fill="#ffb3d9"/>
+        <path d="M140 60l4 4M144 60l-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g></g>
+      <!-- TNT block: small, peeking bottom-left (Block Bash) -->
+      <g transform="translate(-2 2) scale(1.05)"><g><rect x="6" y="76" width="34" height="30" rx="4" fill="#c0392b"/><rect x="6" y="84" width="34" height="11" fill="#fff"/>
+        <text x="23" y="93" text-anchor="middle" font-size="9" font-weight="900" fill="#c0392b" font-family="'Arial Rounded MT Bold',Arial,sans-serif">TNT</text>
+        <path d="M23 76q2-8 10-9" fill="none" stroke="#2b2140" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M36 62l2 5M41 66l-5 2M33 66l5 1" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round"/></g></g>
+      <!-- HumBird: big, high left, flying with hum arcs + trail -->
+      <path d="M8 58 Q34 40 58 50" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
+      <g transform="translate(-14 -2) scale(.90)"><g><ellipse cx="72" cy="52" rx="31" ry="20" fill="#12b886" transform="rotate(-16 72 52)"/>
+        <ellipse cx="66" cy="58" rx="17" ry="11" fill="#d8f7ec" transform="rotate(-16 66 58)"/>
+        <circle cx="99" cy="38" r="16" fill="#0ca678"/><path d="M96 25q4-13 16-16q-2 12-9 16z" fill="#e84393"/>
+        <circle cx="104" cy="37" r="3.6" fill="#17301f"/><circle cx="105.5" cy="35.5" r="1.3" fill="#fff"/>
+        <path d="M112 42 L146 50 L113 53Z" fill="#f5b942"/>
+        <ellipse cx="64" cy="42" rx="19" ry="9" fill="#e84393"/>
+        <path d="M122 30q8 8 0 17" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M132 24q12 14 0 29" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/></g></g>
+      <!-- Brighton Seagull: biggest, centre-right swoop, chips + splat drop -->
+      <g transform="translate(-28 -8) scale(.88)"><g><path d="M196 44 Q168 4 208 16 Q230 24 220 48Z" fill="#e8f4ff"/>
+        <ellipse cx="222" cy="58" rx="38" ry="23" fill="#fff" transform="rotate(-8 222 58)"/>
+        <circle cx="256" cy="44" r="18" fill="#fff"/><circle cx="261" cy="42" r="3.8" fill="#17301f"/><circle cx="262.5" cy="40.5" r="1.4" fill="#fff"/>
+        <circle cx="248" cy="52" r="5.5" fill="#ffb3d9"/>
+        <path d="M271 47 L304 54 L272 60Z" fill="#ff8a3d"/>
+        <path d="M240 30q14-16 30-10q-6 12-20 14z" fill="#e2574c"/><circle cx="272" cy="21" r="6" fill="#fff"/>
+        <path d="M212 79v10M230 79v10" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/>
+        <g transform="rotate(14 292 72)"><path d="M280 62h24l-4 26h-16z" fill="#e2574c"/><path d="M284 62l3-13M292 62V46M300 62l-3-13" stroke="#ffd93d" stroke-width="5" stroke-linecap="round"/></g></g></g>
+      <!-- Dewi the dragon (RAWR Burger book): flies off right, back in
+           from the left, loop-the-loop, burger in claw, heart-flame puffs -->
+      <g transform="translate(258 -2) scale(.72)"><g>
+        <path d="M18 62 Q-8 74 2 92 Q14 84 24 76Z" fill="#c0392b"/>
+        <path d="M34 38 Q8 2 40 8 Q58 14 50 42Z" fill="#ff9f68"/>
+        <ellipse cx="42" cy="58" rx="27" ry="21" fill="#e2574c" transform="rotate(-10 42 58)"/>
+        <ellipse cx="48" cy="64" rx="15" ry="12" fill="#ffe3b3" transform="rotate(-10 48 64)"/>
+        <circle cx="70" cy="42" r="17" fill="#e2574c"/>
+        <path d="M60 29q-4-13 6-18q3 10 2 17zM76 27q2-13 13-15q-1 11-6 16z" fill="#ffe066"/>
+        <circle cx="75" cy="40" r="3.6" fill="#17301f"/><circle cx="76.5" cy="38.5" r="1.3" fill="#fff"/>
+        <circle cx="64" cy="49" r="4.8" fill="#ffb3d9"/>
+        <ellipse cx="84" cy="50" rx="9" ry="6.5" fill="#ff8a75"/>
+        <circle cx="88" cy="48" r="1.7" fill="#7a2418"/><path d="M80 55q5 4 10 1" fill="none" stroke="#7a2418" stroke-width="2" stroke-linecap="round"/>
+        <path d="M92 50q16-7 24 1q-9 3-12 8q-3-6-12-9z" fill="#ff8a3d"/>
+        <path d="M108 34c-3-6-14-4-14 3c0 6 8 9 14 14c6-5 14-8 14-14c0-7-11-9-14-3z" fill="#ff6b9d"/>
+        <g transform="translate(52 78)"><path d="M-13 0q13-11 26 0z" fill="#f5b942"/><rect x="-13" y="1" width="26" height="5" rx="2.5" fill="#7ac74f"/><rect x="-12" y="7" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M-13 13h26q-13 7-26 0z" fill="#f5b942"/></g>
+        <path d="M34 76v10M56 76v10" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+      </g></g>
+      <path opacity=".95" d="M168 84q7 10 0 14q-7-4 0-14" fill="#fff"/>
+      <!-- Panda critter: small, front centre hopping with pickaxe (Critter Rescue) -->
+      <g transform="translate(6 16) scale(.98)"><g><circle cx="176" cy="88" r="17" fill="#fff"/><circle cx="164" cy="74" r="7.5" fill="#2b2140"/><circle cx="188" cy="74" r="7.5" fill="#2b2140"/>
+        <ellipse cx="169" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(-18 169 86)"/><ellipse cx="183" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(18 183 86)"/>
+        <circle cx="170" cy="85" r="1.9" fill="#fff"/><circle cx="182" cy="85" r="1.9" fill="#fff"/>
+        <ellipse cx="176" cy="94" rx="3.4" ry="2.6" fill="#2b2140"/><circle cx="163" cy="93" r="3.4" fill="#ffb3d9"/><circle cx="189" cy="93" r="3.4" fill="#ffb3d9"/>
+        <path d="M162 76q14-12 28 0l-3.4 6q-10.6-6-21.2 0z" fill="#e2574c"/><circle cx="191" cy="76" r="4.4" fill="#fff"/>
+        <g><path d="M192 96 L208 78" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M196 72q14-6 22 4q-12 2-18 8z" fill="#9aa7b8"/></g></g></g>
+      <!-- Silly Duck: medium, front right, quacking -->
+      <g transform="translate(-34 14) scale(1.0)"><g><ellipse cx="326" cy="84" rx="27" ry="20" fill="#ffd93d"/>
+        <circle cx="348" cy="68" r="16" fill="#ffd93d"/><circle cx="353" cy="65" r="3.2" fill="#17301f"/><circle cx="354.5" cy="63.5" r="1.2" fill="#fff"/>
+        <circle cx="342" cy="74" r="4.6" fill="#ffb3d9"/>
+        <path d="M361 68q14 2 10 8q-6 6-14 1z" fill="#ff8a3d"/>
+        <path d="M336 56q10-14 24-10q-5 10-16 12z" fill="#e2574c"/><circle cx="362" cy="47" r="5" fill="#fff"/>
+        <ellipse cx="318" cy="82" rx="13" ry="8" fill="#f5b942"/>
+        <path d="M366 52q7 7 0 15" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></g></g>
+    </g>
+<g filter="url(#soft)"><rect x="322" y="532" width="556" height="72" rx="36" fill="#ffffff"/><text x="600" y="580" text-anchor="middle" font-family="'Baloo 2','Arial Rounded MT Bold',Arial,sans-serif" font-size="40" font-weight="800" fill="#2b2140">Pick a game or a book!</text></g>
 </svg>
