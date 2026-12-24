@@ -24,9 +24,9 @@ var UPDATES={
   "christmas":{id:"2026-12-24-6-levels",kind:"updated",
     title:"🔄 Updated — now 6 levels!",
     text:"Beyond the tree: giant present, snowman, wreath, gingerbread house and the North Star. Smaller, faster lights each level — tap the level button to choose!"},
-  "elf-bowling":{id:"2026-12-24-new-bend",kind:"new",
+  "elf-bowling":{id:"2026-12-24-new-curve",kind:"new",
     title:"✨ New game — Santa Elf Bowling!",
-    text:"The dotted aim line sweeps left and right — tap BOWL at the right moment, then BEND to curve it into the elves!"},
+    text:"Aim sweeps 3 times — tap BOWL before Santa bowls straight! Bonus: curve left AND right to grab both items!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
