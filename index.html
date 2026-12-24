@@ -2097,6 +2097,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .pres-ava{width:32px;height:32px;flex:0 0 32px}
   .hero-family .pres-ava .ava-letter{font-size:17px}
   .pres-name{flex:0 0 auto;white-space:nowrap}
+  /* Full game names in presence pills (James, 24 Dec 2026 15:09 PT):
+     shortening "Christmas Lights Out!" to "Christmas" made it unclear
+     what someone was playing. The pill/row wraps and the game name
+     wraps inside the pill instead of ellipsising or abbreviating. */
+  .pres-profile-btn{min-width:0}
+  .pres-game{white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:break-word;line-height:1.15;text-align:left}
   .pres-chip .wave-btn{margin-left:5px;padding:4px 7px}
   .hero-family .name-set{min-height:44px;padding:3px 6px 3px 14px;box-sizing:border-box}
   #playerProfileOverlay .fl-card{color:#fff;border:1px solid rgba(255,255,255,.30);
@@ -3781,17 +3788,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         nm.textContent=entry.name;pbtn.appendChild(nm);
         if(playing&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
-          /* Short game names in the pill so players pack across the
-             full width instead of wrapping early (James, 13:06 PT);
-             the profile card keeps the full name. */
-          var SHORT={"home page":"home","Brighton Seagull":"Seagull",
-            "Critter Rescue":"Critter","HumBird Arena":"HumBird",
-            "Christmas Lights Out!":"Christmas","Minecraft Block Bash":"Minecraft",
-            "The RAWR Burger":"RAWR","The Real Dream":"Real Dream",
-            "Red Light Green Light":"Red Light","Projector Nerf Targets":"Nerf",
-            "Harvey & Quentin's Adventure":"Adventure","Elf Bowling":"Elf",
-            "Rock Paper Scissors":"RPS","Shush, Silly Duck!":"Silly Duck"};
-          g.textContent="· "+(SHORT[entry.game]||entry.game);
+          /* Full game name, never an ambiguous abbreviation:
+             "Christmas" alone did not say Christmas Lights Out!
+             (James, 24 Dec 2026 15:09 PT). Only the splash keeps
+             the short "home"; pills wrap rather than truncate. */
+          g.textContent="· "+(entry.game==="home page"?"home":entry.game);
           g.title=entry.game;pbtn.appendChild(g);}
         (function(en){pbtn.addEventListener("click",function(){
           openPlayerProfile(en,visits,scores,playing);});})(entry);
