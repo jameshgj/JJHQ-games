@@ -258,6 +258,32 @@
     box-shadow:0 4px 0 rgba(23,58,107,.18);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   }
+  /* portrait phones: chunky thumb skill bar + sideways nudge */
+  @media (orientation:portrait) and (max-width:760px){
+    .canvas-wrap{--skill-btn-h:88px;}
+    .skill-btn .ic{font-size:1.95rem;}
+    .skill-btn .nm{font-size:.92rem;}
+    .skill-btn .ct{font-size:.95rem;padding:1px 12px;}
+    .zoom-ctl button{width:46px;height:46px;font-size:1.2rem;}
+    .zoom-ctl button.fit{font-size:.82rem;}
+  }
+  .rotate-nudge{
+    position:absolute;z-index:21;display:none;align-items:center;gap:8px;
+    left:calc(8px + env(safe-area-inset-left,0px));
+    top:calc(60px + env(safe-area-inset-top,0px));
+    background:rgba(23,58,107,.86);color:#fff;border:none;border-radius:999px;
+    padding:10px 16px;font-weight:800;font-size:.92rem;min-height:46px;
+    box-shadow:0 4px 14px rgba(23,58,107,.35);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  }
+  body.portrait-phone.in-game .rotate-nudge.on{display:inline-flex;}
+  .zoom-ctl button[aria-pressed="true"]{background:rgba(255,217,61,.96);}
+  .orient-phone{font-size:clamp(4.5rem,20vw,7rem);line-height:1.1;display:block;animation:tilt 1.8s ease-in-out infinite;}
+  @keyframes tilt{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
+  body.reduced .orient-phone{animation:none;}
+  @media (prefers-reduced-motion: reduce){ .orient-phone{animation:none;} }
+  #orientGo{padding:16px 34px;font-size:clamp(1.35rem,6vw,2rem);}
+  .orient-status{font-weight:800;color:var(--ink-soft);min-height:1.5em;margin:10px 0 4px;}
   /* short landscape phones: slimmer bars so the world keeps the height */
   @media (orientation:landscape) and (max-height:560px){
     .canvas-wrap{--skill-btn-h:54px;}
@@ -268,7 +294,7 @@
     .skill-btn .ct{margin-top:0;padding:0 8px;}
     .skill-empty{font-size:.92rem;}
     .hint{font-size:.86rem;min-height:34px;padding:6px 14px;background:rgba(255,255,255,.82);
-      bottom:calc(var(--skill-btn-h) + var(--frame-bottom-pad) + 16px);}
+      top:calc(56px + env(safe-area-inset-top,0px));bottom:auto;}
     .zoom-ctl{top:calc(56px + env(safe-area-inset-top,0px));gap:5px;}
     .zoom-ctl button{width:37px;height:37px;}
     .done-btn{top:calc(56px + env(safe-area-inset-top,0px));}
@@ -387,6 +413,16 @@
     <div style="margin-top:18px"><button class="small-btn" id="stepLevels">🗺️ Levels</button></div>
   </section>
 
+  <!-- ORIENTATION STEP: sideways is the default, portrait is a choice -->
+  <section class="screen step" id="screen-orient">
+    <span class="orient-phone" aria-hidden="true">📱</span>
+    <h2>Turn sideways!</h2>
+    <p>Critter Rescue is <b>much easier sideways</b> — bigger critters, wider view. Turn your phone, or tap below and we'll try for you.</p>
+    <p class="orient-status" id="orientStatus">📱 You're portrait right now</p>
+    <div><button class="play-btn" id="orientGo">⛶ Sideways + Play ▶</button></div>
+    <div style="margin-top:18px"><button class="small-btn" id="orientSkip">Play in portrait anyway</button></div>
+  </section>
+
   <!-- GAME: HUD, hint and skills all live inside the frame -->
   <section class="screen" id="screen-game">
     <div class="canvas-wrap" id="canvasWrap">
@@ -409,6 +445,7 @@
         <button id="zoomIn" aria-label="Zoom in">＋</button>
         <button id="zoomFit" class="fit" aria-label="Fit whole level" title="Fit whole level">Fit</button>
         <button id="zoomOut" aria-label="Zoom out">−</button>
+        <button id="followBtn" aria-label="Follow the critters" aria-pressed="true" title="Follow the critters">◎</button>
         <button id="restartBtn" aria-label="Restart level" title="Restart level">↻</button>
         <button id="quitBtn" aria-label="Level map" title="Level map">🗺️</button>
       </div>
@@ -417,6 +454,7 @@
         <span>Add to Home Screen for true fullscreen</span>
         <button id="fsHintClose" aria-label="Dismiss fullscreen hint">✕</button>
       </div>
+      <button class="rotate-nudge" id="rotateNudge">↻ Sideways is easier — tap</button>
       <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
       <div class="skill-bar" id="skillBar"></div>
       <div class="overlay" id="pauseOverlay">
@@ -1016,8 +1054,8 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
   }
   /* body */
   ctx.fillStyle=col.body;
-  ctx.beginPath(); ctx.arc(0,-15,13,0,6.29); ctx.fill();
-  ctx.strokeStyle="rgba(23,58,107,.25)"; ctx.lineWidth=1.4; ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-15,13.6,0,6.29); ctx.fill();
+  ctx.strokeStyle="rgba(23,58,107,.72)"; ctx.lineWidth=2.7; ctx.stroke();
   /* belly */
   ctx.fillStyle=c.variant==="owl"?col.accent:"rgba(255,255,255,.55)";
   ellipse(ctx,2,-10,7.5,6);
@@ -1048,8 +1086,8 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.strokeStyle="#22304a"; ctx.lineWidth=1.8;
     xEye(ctx,-5,-18); xEye(ctx,6,-18);
   } else {
-    circle(ctx,-5+look,-18,2.1); circle(ctx,6+look,-18,2.1);
-    ctx.fillStyle="#fff"; circle(ctx,-4.3+look,-18.8,0.8); circle(ctx,6.7+look,-18.8,0.8);
+    circle(ctx,-5+look,-18,2.7); circle(ctx,6+look,-18,2.7);
+    ctx.fillStyle="#fff"; circle(ctx,-4.1+look,-19,1.05); circle(ctx,6.9+look,-19,1.05);
   }
   /* nose / beak / mouth */
   if(c.variant==="owl"){
@@ -1062,8 +1100,8 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.stroke();
     if(c.variant==="panda"){ ctx.fillStyle=col.patch; ellipse(ctx,2,-15.5,2.2,1.5); }
   }
-  ctx.fillStyle=col.cheek; ctx.globalAlpha=0.75;
-  circle(ctx,-9.5,-13,2.6); circle(ctx,11,-13,2.6);
+  ctx.fillStyle=col.cheek; ctx.globalAlpha=0.9;
+  circle(ctx,-9.8,-12.6,3.3); circle(ctx,11.3,-12.6,3.3);
   ctx.globalAlpha=1;
   /* arms + job props */
   ctx.strokeStyle=col.patch; ctx.lineWidth=3.4; ctx.lineCap="round";
@@ -1221,7 +1259,7 @@ function drawScene(ctx,g,time,calm){
   g.critters.forEach(function(c){
     if(c.state!=="faller"&&c.state!=="gone"){
       ctx.fillStyle="rgba(23,58,107,.18)";
-      ellipse(ctx,c.x,c.y+2.5,15,4);
+      ellipse(ctx,c.x,c.y+2.5,20,5);
     }
   });
   g.critters.forEach(function(c){
@@ -1231,7 +1269,7 @@ function drawScene(ctx,g,time,calm){
     if(c.state==="exit") alpha=Math.max(0.25,1-c.stateT/0.8);
     ctx.globalAlpha=alpha;
     var sink=c.state==="splash"?c.stateT*16:0;
-    drawCritter(ctx,c,c.x,c.y+sink,1.24,time,calm);
+    drawCritter(ctx,c,c.x,c.y+sink,1.66,time,calm);
     ctx.globalAlpha=1;
   });
   /* particles */
@@ -1250,7 +1288,7 @@ function drawScene(ctx,g,time,calm){
     if(c.bubble&&g.t<c.bubbleUntil&&c.state!=="gone"){
       ctx.font="800 14px Nunito, sans-serif";
       var tw=ctx.measureText(c.bubble).width+18;
-      var bx=clamp(c.x-tw/2,6,W-tw-6), by=Math.max(8,c.y-90);
+      var bx=clamp(c.x-tw/2,6,W-tw-6), by=Math.max(8,c.y-112);
       ctx.fillStyle="rgba(255,255,255,.95)";
       roundRect(ctx,bx,by,tw,25,12); ctx.fill();
       ctx.strokeStyle="rgba(23,58,107,.2)"; ctx.lineWidth=1.4; ctx.stroke();
@@ -1350,11 +1388,11 @@ function drawHatch(ctx,g,time,calm){
 /* ---------------- app state / screens ---------------- */
 var G=null, currentLevel=0, selectedSkill=null, paused=false, speedMul=1;
 var view={zoom:1,panX:0,panY:0};
-var hoverCritter=null, finishGuardUntil=0, finishShown=false, wakeLock=null;
+var hoverCritter=null, pickedCritter=null, pickedUntil=0, followCam=true, finishGuardUntil=0, finishShown=false, wakeLock=null;
 var rafId=null, lastFrameT=0, entryRaf=null;
 
 function showScreen(name){
-  ["entry","how","levels","step","game","board","gear"].forEach(function(s){
+  ["entry","how","levels","step","orient","game","board","gear"].forEach(function(s){
     $("screen-"+s).classList.toggle("on",s===name);
   });
   document.body.classList.toggle("in-game",name==="game");
@@ -1418,11 +1456,41 @@ function showStep(i){
   $("stepMission").textContent="🏠 Save "+lv.quota+" of "+lv.total+" critters";
   showScreen("step");
 }
+function isPortraitPhone(){
+  return window.innerWidth<window.innerHeight&&window.innerWidth<760;
+}
+function refreshOrientationUI(){
+  var portrait=isPortraitPhone();
+  document.body.classList.toggle("portrait-phone",portrait);
+  var st=$("orientStatus");
+  if(st) st.textContent=portrait?"📱 You're portrait right now":"✅ Sideways — perfect! Tap Play";
+  var go=$("orientGo");
+  if(go) go.textContent=portrait?"⛶ Sideways + Play ▶":"▶ Play sideways";
+  var nudge=$("rotateNudge");
+  if(nudge) nudge.classList.toggle("on",portrait&&storeGet("critter_rotate_nudge_off")!=="1");
+}
+window.addEventListener("resize",refreshOrientationUI);
+window.addEventListener("orientationchange",function(){ setTimeout(refreshOrientationUI,80); setTimeout(refreshOrientationUI,360); });
+/* Default camera: closer than whole-level fit so critters are big and
+   tappable, following the action. Fit button still shows the whole level. */
+function defaultView(){
+  var r=canvas.getBoundingClientRect();
+  var portrait=r.height>r.width;
+  var zoom=portrait?1.85:(r.width<900?1.28:1);
+  followCam=true;
+  var fb=$("followBtn"); if(fb) fb.setAttribute("aria-pressed","true");
+  view={zoom:zoom,panX:0,panY:0};
+  /* anchor ground clear of skill bar, centre on the hatch */
+  var L=viewLayout();
+  view.panY=(L.r.height-L.ins.bottom-L.worldH)-L.baseOy;
+  if(G) view.panX=-(G.lv.hatch.x-W/2)*L.scale;
+  clampPan();
+}
 function startLevel(i){
   currentLevel=i;
   G=createGame(i,false);
   selectedSkill=null; paused=false; speedMul=1; finishShown=false; updateHud._doneHinted=false;
-  view={zoom:1,panX:0,panY:0}; hoverCritter=null;
+  hoverCritter=null; pickedCritter=null;
   $("hudLevel").textContent=(i+1)+" · "+G.lv.name;
   $("pauseOverlay").classList.remove("on");
   $("finishOverlay").classList.remove("on");
@@ -1431,6 +1499,8 @@ function startLevel(i){
   buildSkillBar(); updateHud(); resizeCanvas();
   showScreen("game");
   resizeCanvas();
+  defaultView();
+  refreshOrientationUI();
   requestWake();
   startLoop();
 }
@@ -1511,7 +1581,7 @@ window.addEventListener("orientationchange",function(){
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
   var shortLandscape=r.width>r.height&&r.height<560;
-  return { top:62, bottom:shortLandscape?118:156 };
+  return { top:62, bottom:shortLandscape?118:(r.height>r.width&&r.width<760?176:156) };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -1532,7 +1602,7 @@ function viewTransform(){
 }
 function clampPan(){
   var L=viewLayout();
-  var maxX=Math.max(0,(L.worldW-L.r.width)/2+30);
+  var maxX=Math.max(0,(L.worldW-L.r.width)/2);
   view.panX=clamp(view.panX,-maxX,maxX);
   var oyMin=Math.min(L.baseOy,L.r.height-L.worldH-16);
   var oyMax=Math.max(L.baseOy,16);
@@ -1555,8 +1625,9 @@ function nearestCritter(wx,wy,maxDist){
 function tapWorld(wx,wy,scale){
   if(!G||paused||G.finished) return;
   ensureAudio();
-  var radius=clamp(46/scale,34,86);
+  var radius=clamp(66/scale,50,118);
   var c=nearestCritter(wx,wy,radius);
+  if(c){ pickedCritter=c; pickedUntil=Date.now()+2600; }
   if(selectedSkill){
     if(!c){ setHint("Tap a critter to give it the "+SKILLS[selectedSkill].name+" job! 🐾"); squeak(420); return; }
     var res=assignSkill(G,c,selectedSkill);
@@ -1593,6 +1664,10 @@ canvas.addEventListener("pointerdown",function(e){
     pinchDist=Math.hypot(a.x-b.x,a.y-b.y); dragInfo=null;
   } else {
     dragInfo={x:e.clientX,y:e.clientY,panX:view.panX,panY:view.panY,moved:false,t:Date.now()};
+    var r0=canvas.getBoundingClientRect();
+    var w0=screenToWorld(e.clientX-r0.left,e.clientY-r0.top);
+    hoverCritter=nearestCritter(w0.x,w0.y,clamp(66/w0.scale,50,118));
+    if(hoverCritter){ pickedCritter=hoverCritter; pickedUntil=Date.now()+2600; }
   }
 });
 canvas.addEventListener("pointermove",function(e){
@@ -1603,7 +1678,7 @@ canvas.addEventListener("pointermove",function(e){
     var a=pointers[ids[0]],b=pointers[ids[1]];
     var d=Math.hypot(a.x-b.x,a.y-b.y);
     if(pinchDist>0&&d>0){
-      view.zoom=clamp(view.zoom*d/pinchDist,1,2.6);
+      view.zoom=clamp(view.zoom*d/pinchDist,1,3.2); followCam=false; $("followBtn").setAttribute("aria-pressed","false");
       if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; }
       clampPan();
     }
@@ -1613,13 +1688,14 @@ canvas.addEventListener("pointermove",function(e){
     var dx=e.clientX-dragInfo.x, dy=e.clientY-dragInfo.y;
     if(Math.hypot(dx,dy)>11) dragInfo.moved=true;
     if(dragInfo.moved&&view.zoom>1){
+      followCam=false; $("followBtn").setAttribute("aria-pressed","false");
       view.panX=dragInfo.panX+dx; view.panY=dragInfo.panY+dy; clampPan();
     }
     return;
   }
   if(selectedSkill&&G&&!paused){
     var w=screenToWorld(e.clientX-r.left,e.clientY-r.top);
-    hoverCritter=nearestCritter(w.x,w.y,clamp(46/w.scale,34,86));
+    hoverCritter=nearestCritter(w.x,w.y,clamp(66/w.scale,50,118));
   }
 });
 function endPointer(e){
@@ -1637,7 +1713,7 @@ canvas.addEventListener("pointerup",endPointer);
 canvas.addEventListener("pointercancel",endPointer);
 function setZoom(z){
   var old=view.zoom;
-  view.zoom=clamp(z,1,2.6);
+  view.zoom=clamp(z,1,3.2);
   if(view.zoom<=1.01){ view.zoom=1; view.panX=0; view.panY=0; return; }
   view.panX*=view.zoom/old;
   /* anchor to the ground, where the critters are, clear of the skill bar */
@@ -1647,7 +1723,13 @@ function setZoom(z){
 }
 $("zoomIn").onclick=function(){ setZoom(view.zoom*1.35); };
 $("zoomOut").onclick=function(){ setZoom(view.zoom/1.35); };
-$("zoomFit").onclick=function(){ view={zoom:1,panX:0,panY:0}; };
+$("zoomFit").onclick=function(){ followCam=false; $("followBtn").setAttribute("aria-pressed","false"); view={zoom:1,panX:0,panY:0}; };
+$("followBtn").onclick=function(){
+  followCam=!followCam;
+  this.setAttribute("aria-pressed",followCam?"true":"false");
+  if(followCam&&view.zoom<=1.01) defaultView();
+  setHint(followCam?"◎ Following the critters! Drag to look around yourself.":G.lv.hint);
+};
 
 /* ---------------- game loop / finish ---------------- */
 function startLoop(){
@@ -1721,6 +1803,17 @@ function drawStageBackdrop(time,r){
 }
 function drawGame(time){
   if(!G) return;
+  if(followCam&&view.zoom>1&&!paused){
+    var act=G.critters.filter(function(c){ return !c.counted&&c.state!=="gone"; });
+    if(act.length){
+      var xs=act.map(function(c){ return c.x; }).sort(function(a,b){ return a-b; });
+      var mid=xs[Math.floor(xs.length/2)];
+      var L0=viewLayout();
+      var target=clamp(-(mid-W/2)*L0.scale,-Math.max(0,(L0.worldW-L0.r.width)/2),Math.max(0,(L0.worldW-L0.r.width)/2));
+      view.panX+=(target-view.panX)*0.045;
+      clampPan();
+    }
+  }
   var dpr=Math.min(2,window.devicePixelRatio||1);
   var v=viewTransform();
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1744,18 +1837,20 @@ function drawGame(time){
   roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke();
   ctx.restore();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
-  if(hoverCritter&&selectedSkill&&!paused&&G.critters.indexOf(hoverCritter)>=0){
+  var ringCritter=(hoverCritter&&selectedSkill)?hoverCritter:
+    ((pickedCritter&&Date.now()<pickedUntil&&G.critters.indexOf(pickedCritter)>=0)?pickedCritter:null);
+  if(ringCritter&&!paused){ hoverCritter=ringCritter;
     ctx.strokeStyle="#ffd93d"; ctx.lineWidth=3.4/v.scale*0.9+1.6;
     ctx.setLineDash([7,6]); ctx.lineDashOffset=calmMode?0:-time*26;
-    ctx.beginPath(); ctx.arc(hoverCritter.x,hoverCritter.y-18,29,0,6.29); ctx.stroke();
+    ctx.beginPath(); ctx.arc(hoverCritter.x,hoverCritter.y-24,42,0,6.29); ctx.stroke();
     ctx.setLineDash([]);
     ctx.font="800 14px Nunito, sans-serif"; ctx.textAlign="center";
-    var label=SKILLS[selectedSkill].icon+" "+hoverCritter.name;
+    var label=(selectedSkill?SKILLS[selectedSkill].icon+" ":"🐾 ")+hoverCritter.name;
     var tw=ctx.measureText(label).width+16;
     ctx.fillStyle="rgba(23,58,107,.9)";
-    roundRect(ctx,hoverCritter.x-tw/2,hoverCritter.y-80,tw,24,12); ctx.fill();
+    roundRect(ctx,hoverCritter.x-tw/2,hoverCritter.y-104,tw,24,12); ctx.fill();
     ctx.fillStyle="#fff"; ctx.textBaseline="middle";
-    ctx.fillText(label,hoverCritter.x,hoverCritter.y-67);
+    ctx.fillText(label,hoverCritter.x,hoverCritter.y-91);
   }
 }
 function onFinish(){
@@ -2108,13 +2203,32 @@ $("howBtn").onclick=function(){ showScreen("how"); };
 $("levelsBtn").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("boardBtn").onclick=function(){ showScreen("board"); loadBoard(); };
 $("gearBtn").onclick=function(){ showScreen("gear"); };
-$("stepGo").onclick=function(){ ensureAudio(); startLevel(currentLevel); };
+$("stepGo").onclick=function(){
+  ensureAudio();
+  if(isPortraitPhone()&&storeGet("critter_orient_skip")!=="1"){
+    refreshOrientationUI(); showScreen("orient");
+  } else startLevel(currentLevel);
+};
+$("orientGo").onclick=function(){
+  ensureAudio();
+  if(isPortraitPhone()) enterFullscreen();
+  startLevel(currentLevel);
+};
+$("orientSkip").onclick=function(){
+  ensureAudio(); storeSet("critter_orient_skip","1");
+  startLevel(currentLevel);
+};
+$("rotateNudge").onclick=function(){
+  ensureAudio(); storeSet("critter_rotate_nudge_off","1");
+  refreshOrientationUI(); enterFullscreen();
+};
 $("stepLevels").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("boardRefresh").onclick=loadBoard;
 $("boardSaveName").onclick=function(){ saveName($("boardName")); setTimeout(loadBoard,900); };
 $("gearSaveName").onclick=function(){ saveName($("gearName")); };
 document.querySelectorAll("[data-back]").forEach(function(b){
-  b.onclick=function(){ showScreen("entry"); };
+  b.onclick=function(){ refreshOrientationUI();
+showScreen("entry"); };
 });
 /* how-to skill list */
 $("howSkills").innerHTML=SKILL_ORDER.map(function(s){
