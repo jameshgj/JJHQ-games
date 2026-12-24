@@ -113,15 +113,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <p class="tag">🎄 Drop your pieces, get four in a row, win Christmas!</p>
  <div id="entryFaces" class="sidePick" aria-hidden="true"></div>
  <button class="big" id="playFamily">▶ Play the family</button>
- <div class="row">
-  <button class="ghost" id="playPass">👥 Pass &amp; play</button>
-  <button class="ghost" id="playBot">🤖 vs Computer</button>
- </div>
  <div class="row" style="margin-top:10px">
   <button class="ghost" id="howBtn">❓ How to play</button>
   <button class="ghost" id="soundBtn">🔊 Sound on</button>
  </div>
- <p class="small">Family games can be live, or take turns over days — have as many going as you like!</p>
+ <p class="small">⚔️ Live competitive — family games can be live, or take turns over days. 🧪 While testing, a test player joins your new games and plays back.</p>
 </section>
 
 <section class="screen" id="s-name">
@@ -160,9 +156,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen how" id="s-how">
  <div class="toprow"><h1>How to play</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p>🧝 Elves drop green elf pieces. 🎅 Santa drops red Santa pieces.</p>
- <p>Slide your piece along the top and let go to drop it into that bucket. Starting a game? Drop your first piece while you wait for family to join!</p>
+ <p>Slide your piece along the top and let go to drop it into that bucket. Starting a game? Drop your first piece straight away!</p>
  <p>First to get <b>four in a row</b> — across, down, or diagonal — wins Christmas! 🎄</p>
- <p>Play live, or take turns over days.</p>
+ <p>Play family live, or take turns over days. 🧪 For now a test player joins new games so you can see it working.</p>
  <button class="big" data-back="s-entry">Got it ▶</button>
 </section>
 </div>
@@ -239,7 +235,8 @@ function winner(b){var dirs=[[0,1],[1,0],[1,1],[1,-1]];
 function boardFull(b){return b[0].every(function(v){return v})}
 /* ---------- server ---------- */
 function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
-function post(meta,runId){var body={game:"progressive-drawing-game",board:"connect4",name:myName()||"Someone",
+function post(meta,runId){return postAs(myName()||"Someone",meta,runId)}
+function postAs(name,meta,runId){var body={game:"progressive-drawing-game",board:"connect4",name:name,
  score:bucket(),run_id:runId,played_at:new Date().toISOString(),meta:meta};
  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return{ok:false}})}
 function fetchRows(){return fetch(EP+"?game=progressive-drawing-game&board=connect4&limit=100&_="+Date.now())
@@ -248,9 +245,9 @@ function parseMeta(m){if(!m)return{};if(typeof m==="object")return m;try{return 
 function buildGames(rows){var games={};
  rows.slice().sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))}).forEach(function(row){
   var m=parseMeta(row.meta);if(!m.gid)return;
-  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at};
+  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,test:!!m.test,guest:null,moves:[],over:null,created:row.played_at};
   var g=games[m.gid];if(!g)return;
-  if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name))g.guest=row.name;
+  if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name||(g.test&&isTestName(row.name))))g.guest=row.name;
   if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
   if(m.t==="cancel"&&row.name===g.host)g.over="cancelled";
   if(m.t==="resign")g.over="resign:"+row.name;
@@ -276,8 +273,54 @@ function other(s){return s==="elf"?"santa":"elf"}
 function sideName(g,side){return g.hostSide===side?g.host:g.guest}
 function sideOf(g,name){return name===g.host?g.hostSide:other(g.hostSide)}
 function sideLabel(s){return s==="elf"?"🧝 Elf":"🎅 Santa"}
+/* ---------- test player (while unreleased) ----------
+   James, 24 Dec: pretend another player joins so the multiplayer flow
+   can be tested — a computer test player ALWAYS joins new games and
+   responds to moves. Multiplayer only: no pass & play / vs computer
+   options. Remove auto-join when James releases the game. */
+function isTestName(n){return n==="TestElf"||n==="TestSanta"}
+function testNameFor(g){return other(g.hostSide)==="elf"?"TestElf":"TestSanta"}
+var testTimers={};
+function refreshCurrent(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame();
+ else if($("s-lobby").classList.contains("on"))refreshLobby()}
+function scheduleTestOpponent(g){
+ if(!g||!g.test||g.over||g.host!==myName())return;
+ if(!g.guest){
+  var jk="join:"+g.gid;if(testTimers[jk])return;
+  testTimers[jk]=setTimeout(function(){delete testTimers[jk];
+   fetchRows().then(function(rows){if(rows===null)return;
+    var gg=buildGames(rows)[g.gid];
+    if(!gg||gg.over||gg.guest){refreshCurrent();return}
+    postAs(testNameFor(gg),{t:"join",gid:gg.gid,dev:"test-player",test:1},"c4-join-"+gg.gid+"-"+testNameFor(gg))
+     .then(function(){if($("s-game").classList.contains("on"))sndJoin();refreshCurrent()});
+   });
+  },2600);
+  return;
+ }
+ if(isTestName(g.guest)&&g.turn===g.guest){
+  var mk="move:"+g.gid+":"+g.moves.length;if(testTimers[mk])return;
+  testTimers[mk]=setTimeout(function(){delete testTimers[mk];
+   /* re-read before moving so a real join/move can never be doubled */
+   fetchRows().then(function(rows){if(rows===null)return;
+    var gg=buildGames(rows)[g.gid];
+    if(!gg||gg.over||gg.guest!==g.guest||gg.turn!==gg.guest||gg.moves.length!==g.moves.length){refreshCurrent();return}
+    var col=botChoose(gg.board,other(gg.hostSide),gg.hostSide);
+    if(col<0)return;
+    postAs(gg.guest,{t:"move",gid:gg.gid,col:col,n:gg.moves.length,test:1},
+     "c4-move-"+gg.gid+"-"+gg.moves.length).then(function(){setTimeout(refreshCurrent,350)});
+   });
+  },1200);
+ }
+}
+function botChoose(b,me,you){
+ function tryCol(side){for(var c=0;c<COLS;c++){var r=dropRow(b,c);if(r<0)continue;
+   b[r][c]=side;var w=winner(b);b[r][c]=0;if(w)return c}return -1}
+ var col=tryCol(me);if(col<0)col=tryCol(you);
+ if(col<0){var pref=[3,2,4,1,5,0,6].filter(function(c){return dropRow(b,c)>=0});
+  if(pref.length)col=pref[Math.floor(Math.random()*Math.min(3,pref.length))]}
+ return col}
 /* ---------- state ---------- */
-var mode=null; /* {kind:'family'|'pass'|'bot', gid, board, turnSide, mySide, host, guest, over} */
+var mode=null; /* multiplayer only: {kind:'family', gid, g, mySide} */
 var lastMoveCount=-1,pollTimer=null;
 function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
 function startPoll(fn){stopPoll();pollTimer=setInterval(function(){if(!document.hidden)fn()},4000)}
@@ -294,13 +337,14 @@ function refreshLobby(){fetchRows().then(function(rows){
  Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled")return;
   if(g.host===me||g.guest===me)mine.push(g);
   else if(!g.guest&&!g.over&&(!g.target||g.target===me))open.push(g)});
+ mine.forEach(scheduleTestOpponent);
  mine.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  $("myGames").innerHTML=mine.length?mine.map(function(g){
    var opp=g.host===me?(g.guest||(g.target?g.target:"waiting…")):g.host;
    var firstMove=!g.over&&!g.guest&&g.host===me&&!g.moves.length;
    var st=g.over?(g.over.indexOf("win:")===0?(g.over.slice(4)===me?"🏆 You won!":"🏆 "+esc(g.over.slice(4))+" won"):g.over==="draw"?"🤝 Draw":g.over==="declined"?"🙅 Declined":g.over==="expired"?"⌛ Expired":"🏳️ Finished")
-     :firstMove?"⭐ Your first move!":!g.guest?(g.moves.length?"⏳ First piece in — waiting to join":g.target?"📨 Challenged "+esc(g.target):"⏳ Waiting to join"):g.turn===me?"⭐ Your turn!":"⏳ "+esc(opp)+"'s turn";
+     :firstMove?"⭐ Your first move!":!g.guest?(g.test?"🧪 Test player joining…":g.moves.length?"⏳ First piece in — waiting to join":g.target?"📨 Challenged "+esc(g.target):"⏳ Waiting to join"):g.turn===me?"⭐ Your turn!":"⏳ "+esc(opp)+"'s turn";
    var cls=(g.turn===me||firstMove)&&!g.over?"pill your":"pill wait";
    return '<button class="gameRow" data-gid="'+g.gid+'"><span class="who">'+sideLabel(sideOf(g,me))+' vs '+esc(opp)+'</span><span class="'+cls+'">'+st+'</span></button>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
@@ -317,7 +361,7 @@ function refreshLobby(){fetchRows().then(function(rows){
 function newGame(side){var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  var target=($("targetInput").value||"").trim().split(/\s+/)[0].slice(0,15);
  if(target===myName())target="";
- post({t:"create",gid:gid,side:side,target:target||undefined,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
+ post({t:"create",gid:gid,side:side,target:target||undefined,test:1,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
 $("newElf").onclick=function(){ac();newGame("elf")};
 $("newSanta").onclick=function(){ac();newGame("santa")};
 function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
@@ -333,7 +377,7 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   if(isNew&&g.moves.length){var lm=g.moves[g.moves.length-1];
    if(lm.by!==me){sndDrop(sideOf(g,lm.by));if(!g.over&&g.turn===me)setTimeout(sndDing,350)}}
   lastMoveCount=g.moves.length;
-  mode.g=g;mode.mySide=mySide;
+  mode.g=g;mode.mySide=mySide;scheduleTestOpponent(g);
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),
    status:familyStatus(g,me),sub:familySub(g,me),
    canPlay:!g.over&&g.turn===me&&(!!g.guest||!g.moves.length),
@@ -347,15 +391,15 @@ function familyStatus(g,me){
  if(g.over==="declined")return "🙅 Challenge declined";
  if(g.over==="expired")return "⌛ Challenge expired";
  if(!g.guest&&!g.moves.length&&g.host===me)return "⭐ You move first, "+esc(me)+"!";
- if(!g.guest)return g.host===me?"⏳ First piece in — waiting for someone to join…":"⏳ Waiting…";
+ if(!g.guest)return g.host===me?(g.test?"🧪 Test player joining…":"⏳ First piece in — waiting for someone to join…"):"⏳ Waiting…";
  if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"🏆 You win Christmas! 🎄":"🏆 "+esc(g.over.slice(4))+" wins!";
  if(g.over==="draw")return "🤝 It's a draw — board full!";
  if(g.over&&g.over.indexOf("resign:")===0)return "🏳️ "+esc(g.over.slice(7))+" gave up";
- return g.turn===me?"⭐ Your turn, "+esc(me)+"!":"⏳ "+esc(g.turn)+"'s turn…"}
+ return g.turn===me?"⭐ Your turn, "+esc(me)+"!":isTestName(g.turn)?"🧪 "+esc(g.turn)+" is thinking…":"⏳ "+esc(g.turn)+"'s turn…"}
 function familySub(g,me){
- if(!g.guest)return g.host===me?("You're "+sideLabel(g.hostSide)+". "+(!g.moves.length?"Slide your piece and drop it now — ":"")+(g.target?"Only "+esc(g.target)+" can accept — expires in 48 hours, retract any time.":"Family will see this game waiting in the lobby — or share the link below!")):"";
+ if(!g.guest)return g.host===me?("You're "+sideLabel(g.hostSide)+". "+(!g.moves.length?"Slide your piece and drop it now — ":"")+(g.test?"🧪 A test player will join in a moment and play back.":g.target?"Only "+esc(g.target)+" can accept — expires in 48 hours, retract any time.":"Family will see this game waiting in the lobby — or share the link below!")):"";
  if(g.over)return sideLabel(sideOf(g,me))+" — tap Lobby for more games";
- return "You are "+sideLabel(sideOf(g,me))+" · "+esc(g.host)+" is "+sideLabel(g.hostSide)+", "+esc(g.guest)+" is "+sideLabel(other(g.hostSide))}
+ return "You are "+sideLabel(sideOf(g,me))+" · "+esc(g.host)+" is "+sideLabel(g.hostSide)+", "+esc(g.guest)+" is "+sideLabel(other(g.hostSide))+(isTestName(g.guest)?" · 🧪 test player":"")}
 function paintGameBtns(g,me){var h="";
  if(!g.guest&&g.host===me)h+='<button class="ghost" id="shareBtn">📤 Share invite</button><button class="ghost" id="cancelBtn">'+(g.target?"↩️ Retract challenge":"🚫 Cancel game")+'</button>';
  else if(!g.over)h+='<button class="ghost" id="resignBtn">🏳️ Give up</button>';
@@ -488,59 +532,19 @@ function render(board,opts){
  $("banner").textContent=opts.banner||"";
 }
 function playCol(col){ac();
- if(mode.kind==="family"){var g=mode.g;if(!g||g.turn!==myName()||g.over)return;
-  if(dropRow(g.board,col)<0)return;
-  var n=g.moves.length;
-  /* optimistic */
-  g.board[dropRow(g.board,col)][col]=mode.mySide;g.moves.push({by:myName(),col:col,n:n});g.turn=(g.host===myName()?g.guest:g.host);
-  lastMoveCount=g.moves.length;sndDrop(mode.mySide);
-  var w=winner(g.board);if(w)g.over="win:"+myName();else if(boardFull(g.board))g.over="draw";
-  render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
-   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
-  paintGameBtns(g,myName());
-  post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){setTimeout(refreshGame,600)});
-  return}
- /* local modes */
- if(mode.over||dropRow(mode.board,col)<0)return;
- if(mode.kind==="bot"&&mode.turnSide!==mode.mySide)return;
- localDrop(col);
- if(mode.kind==="bot"&&!mode.over){setTimeout(botMove,650)}
+ if(!mode||mode.kind!=="family")return;
+ var g=mode.g;if(!g||g.turn!==myName()||g.over)return;
+ if(dropRow(g.board,col)<0)return;
+ var n=g.moves.length;
+ /* optimistic */
+ g.board[dropRow(g.board,col)][col]=mode.mySide;g.moves.push({by:myName(),col:col,n:n});g.turn=(g.host===myName()?g.guest:g.host);
+ lastMoveCount=g.moves.length;sndDrop(mode.mySide);
+ var w=winner(g.board);if(w)g.over="win:"+myName();else if(boardFull(g.board))g.over="draw";
+ render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
+  sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
+ paintGameBtns(g,myName());
+ post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){setTimeout(refreshGame,600)});
 }
-function localDrop(col){var r=dropRow(mode.board,col);if(r<0)return;
- mode.board[r][col]=mode.turnSide;sndDrop(mode.turnSide);mode.lastCol=col;
- var w=winner(mode.board);
- if(w){mode.over=w.side;setTimeout(function(){sndWin();confetti()},350)}
- else if(boardFull(mode.board))mode.over="draw";
- else mode.turnSide=other(mode.turnSide);
- paintLocal()}
-function paintLocal(){var title=mode.kind==="bot"?"You vs Computer":"Pass & play";
- var status,sub="";
- if(mode.over==="draw")status="🤝 It's a draw!";
- else if(mode.over)status=mode.kind==="bot"?(mode.over===mode.mySide?"🏆 You win Christmas! 🎄":"🤖 Computer wins!"):sideLabel(mode.over)+" wins! 🏆";
- else if(mode.kind==="bot")status=mode.turnSide===mode.mySide?"⭐ Your turn!":"🤖 Computer thinking…";
- else status=sideLabel(mode.turnSide)+"'s turn";
- if(mode.kind==="pass"&&!mode.over)sub="Pass the phone to "+sideLabel(mode.turnSide);
- render(mode.board,{title:title,status:status,sub:sub,
-  canPlay:!mode.over&&(mode.kind==="pass"||mode.turnSide===mode.mySide),sliderSide:mode.turnSide,
-  winCells:(winner(mode.board)||{}).cells,lastCol:mode.lastCol});
- $("gameBtns").innerHTML='<button class="ghost" id="againBtn">🔄 Play again</button><button class="ghost" id="menuBtn">🎄 Menu</button>';
- $("againBtn").onclick=function(){startLocal(mode.kind)};
- $("menuBtn").onclick=function(){stopPoll();show("s-entry")};
-}
-function startLocal(kind){stopPoll();
- mode={kind:kind,board:emptyBoard(),turnSide:"elf",mySide:"elf",over:null,lastCol:-1};
- show("s-game");paintLocal()}
-$("playPass").onclick=function(){ac();startLocal("pass")};
-$("playBot").onclick=function(){ac();startLocal("bot")};
-/* simple bot: win, block, centre-ish */
-function botMove(){if(!mode||mode.kind!=="bot"||mode.over)return;
- var b=mode.board,me="santa",you="elf";
- function tryCol(side){for(var c=0;c<COLS;c++){var r=dropRow(b,c);if(r<0)continue;
-   b[r][c]=side;var w=winner(b);b[r][c]=0;if(w)return c}return -1}
- var col=tryCol(me);if(col<0)col=tryCol(you);
- if(col<0){var pref=[3,2,4,1,5,0,6].filter(function(c){return dropRow(b,c)>=0});
-  col=pref[Math.floor(Math.random()*Math.min(3,pref.length))]}
- if(col>=0)localDrop(col)}
 try{localStorage.setItem("jjhq_played_connect-four","1")}catch(e){}
 </script>
 <script src="../updates.js" defer></script>
