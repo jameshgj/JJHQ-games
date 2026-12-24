@@ -31,6 +31,9 @@ var UPDATES={
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
+  "humbird":{id:"2026-12-24-5-garden-levels",kind:"updated",
+    title:"🔄 Updated — 5 garden levels!",
+    text:"Sunny Garden to Rainbow Falls: clear the pipe goal to unlock each garden, collect 🌸 nectar flowers and unlock bird skins — Ruby to Galaxy!"},
   "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",
     title:"🔄 Updated — 5 villain levels!",
     text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}

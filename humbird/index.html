@@ -864,6 +864,24 @@
   @media (prefers-color-scheme: dark) {
     .change-chip { border-color: rgba(238,244,255,.28); background: rgba(120,180,255,.12); }
   }
+  .level-row { display:flex; gap:7px; justify-content:center; margin:12px 0 0; flex-wrap:wrap; }
+  .level-row button { font:inherit; cursor:pointer; min-width:52px; min-height:48px; padding:6px 8px;
+    border-radius:15px; border:2.5px solid rgba(23,48,66,.22); background:rgba(63,166,214,.10);
+    color:inherit; font-weight:900; font-size:16px; line-height:1.15; }
+  .level-row button small { display:block; font-size:10.5px; font-weight:800; opacity:.75; }
+  .level-row button[aria-pressed="true"] { background:#ffb703; border-color:#ffb703; color:#3a2a00; }
+  .level-row button:disabled { opacity:.45; cursor:not-allowed; }
+  .level-goal { margin:9px 0 0; font-weight:800; font-size:15.5px; line-height:1.35; }
+  .skin-row { display:flex; gap:7px; flex-wrap:wrap; margin:0 0 8px; }
+  .skin-row button { font:inherit; cursor:pointer; min-height:48px; padding:7px 11px; border-radius:999px;
+    border:2.5px solid rgba(23,48,66,.22); background:rgba(63,166,214,.10); color:inherit;
+    font-weight:900; font-size:14.5px; }
+  .skin-row button[aria-pressed="true"] { background:#ffb703; border-color:#ffb703; color:#3a2a00; }
+  .skin-row button:disabled { opacity:.5; cursor:not-allowed; }
+  @media (prefers-color-scheme: dark) {
+    .level-row button,.skin-row button { border-color:rgba(238,244,255,.28); background:rgba(120,180,255,.12); }
+    .level-row button[aria-pressed="true"],.skin-row button[aria-pressed="true"] { background:#ffb703; color:#3a2a00; }
+  }
   .play-secondary { display: flex; gap: 9px; margin-top: auto; padding-top: 16px; }
   .play-secondary .teaser { flex: 1; margin-top: 0; min-width: 0; }
   .play-secondary .gear-btn { min-height: 48px; width: 52px; border-radius: 999px; }
@@ -1069,6 +1087,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <h1 id="start-title" tabindex="-1"><span class="humberd-word">HumBird</span> Arena</h1>
         <p class="splash-line" id="splash-line">Make a sound — louder to climb, quieter to sink.</p>
         <button type="button" class="change-chip" id="change-answers" aria-label="Change your answers">🎤 Hum · Easy · Player 1 — tap to change</button>
+        <div class="level-row" id="level-row" role="group" aria-label="Choose a garden level"></div>
+        <p class="level-goal" id="level-goal"></p>
         <div class="mic-error-slot" data-error-slot="5"></div>
         <button class="btn btn-primary btn-play" id="start-mic" type="button" disabled>▶ Play</button>
         <p class="play-hint" id="play-note" hidden>Set your hover volume first — tap the line above to change your answers.</p>
@@ -1143,6 +1163,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
         <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
       </div>
+      <div class="range-label" id="skin-label">🐦 BIRD SKINS — COLLECT 🌸 NECTAR</div>
+      <div class="skin-row" id="skin-row" role="group" aria-label="Choose your bird skin"></div>
       <div class="range-label">SOUND</div>
       <div class="ranges">
         <button type="button" class="mute-toggle" aria-pressed="false">🔊 Sound on</button>
@@ -1154,6 +1176,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <div><span class="ic">🎤</span><span><b>Voice mode:</b> make a sound — <b>louder</b> climbs · <b>quieter</b> sinks. Your <b>hover volume</b> stays level; quiet drifts down gently</span></div>
         <div><span class="ic">👆</span><span><b>Tap mode:</b> tap anywhere, click, or press <b>Space</b> to flap. No microphone — but faster, with narrower gaps</span></div>
         <div><span class="ic">⭕</span><span>Both modes: fly through <b>golden rings</b>, skim pipes for “Close!”, ride out wind gusts and drifting gaps. Voice mode adds <b>volume gates</b></span></div>
+        <div><span class="ic">🌻</span><span><b>5 garden levels:</b> clear the pipe goal to unlock the next garden — Flower Meadow, Sunset Canyon, Moonlit Pond, Rainbow Falls. Faster, tighter and wilder each time!</span></div>
+        <div><span class="ic">🌸</span><span>Fly through <b>nectar flowers</b> to collect nectar and unlock <b>bird skins</b> in Settings — Ruby, Sapphire, Golden, Rainbow, Galaxy!</span></div>
         <div><span class="ic">🏆</span><span>Voice and Tap are <b>counted separately</b> — each mode and difficulty has its own leaderboard and best score</span></div>
       </div>
       <p class="fineprint">Profiles and calibration stay on this device. Scores post to the shared family leaderboard with your name, score, mode and an anonymous device ID (so the family log can tell devices apart); setting your name sends the same device ID with the new name. Offline, scores queue here and sync later. Your microphone is processed on-device only — your voice is never recorded or sent.</p>
@@ -1201,6 +1225,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p class="submit-line" id="submit-line" hidden></p>
       <div class="stats" id="over-stats"></div>
       <div class="mic-error" id="mic-error-2" role="alert"></div>
+      <button class="btn btn-primary" id="next-level" type="button" hidden>🌻 Next level ›</button>
       <button class="btn btn-primary" id="again" type="button">Play again</button>
       <button class="btn btn-ghost" id="again-mic" type="button" hidden>🎤 Enable microphone &amp; play</button>
       <div class="btn-row">
@@ -2802,6 +2827,85 @@ function initGame(hooks) {
   }
   function currentBest() { return bests[playMode][difficulty] || 0; }
 
+  /* ---- garden levels + nectar skins (James, 24 Dec 2026) ----
+     Clear the pipe goal in a run to unlock the next garden; the run
+     keeps going for score. Nectar flowers bank 🌸 that unlock bird
+     skins. Leaderboard boards stay mode+difficulty (no fragmentation). */
+  var LEVELS = [
+    { name:'Sunny Garden', icon:'🌻', goal:8,  speedMul:1.00, gapMul:1.00, day:0.00,
+      pipe:'#3fbf5f', pipeDark:'#2a9c47', pipeEdge:'#1e7a36', flower:0.30, movingFrom:8, windFrom:5, gate:0.34, blurb:'the classic garden' },
+    { name:'Flower Meadow', icon:'🌸', goal:10, speedMul:1.06, gapMul:0.97, day:0.14,
+      pipe:'#e75480', pipeDark:'#c23a66', pipeEdge:'#9c2b50', flower:0.55, movingFrom:6, windFrom:5, gate:0.34, blurb:'nectar flowers everywhere!' },
+    { name:'Sunset Canyon', icon:'🌅', goal:12, speedMul:1.12, gapMul:0.94, day:0.50,
+      pipe:'#e07b39', pipeDark:'#b85a24', pipeEdge:'#8f441a', flower:0.40, movingFrom:5, windFrom:3, gate:0.38, blurb:'windy canyon gusts!' },
+    { name:'Moonlit Pond', icon:'🌙', goal:14, speedMul:1.18, gapMul:0.91, day:0.92,
+      pipe:'#2a9d8f', pipeDark:'#1f7a6e', pipeEdge:'#155c52', flower:0.45, movingFrom:4, windFrom:4, gate:0.48, blurb:'fireflies + volume gates!' },
+    { name:'Rainbow Falls', icon:'🌈', goal:16, speedMul:1.25, gapMul:0.88, day:0.30,
+      pipe:'#8b5cf6', pipeDark:'#6d3fd4', pipeEdge:'#522da3', flower:0.60, movingFrom:3, windFrom:3, gate:0.48, blurb:'everything, faster!' }
+  ];
+  var SKINS = [
+    { id:'sunny',   name:'Sunny',   icon:'🐤', need:0,   body:'#ffb703', bodyHi:'#ffe45c', belly:'#fff3c4', wing:'#fb8500', crest:'#fb8500' },
+    { id:'ruby',    name:'Ruby',    icon:'❤️', need:10,  body:'#e63946', bodyHi:'#ff8fa3', belly:'#ffe5e8', wing:'#b81f30', crest:'#ff5964' },
+    { id:'sapphire',name:'Sapphire',icon:'💙', need:25,  body:'#2f7fe0', bodyHi:'#8ec9ff', belly:'#e3f2ff', wing:'#1b5cb8', crest:'#38bdf8' },
+    { id:'golden',  name:'Golden',  icon:'⭐', need:50,  body:'#f5b301', bodyHi:'#fff3b0', belly:'#fff8d6', wing:'#d98e00', crest:'#ffd94d' },
+    { id:'rainbow', name:'Rainbow', icon:'🌈', need:90,  body:'#ff5d8f', bodyHi:'#ffd166', belly:'#ffffff', wing:'#06d6a0', crest:'#8b5cf6', rainbow:true },
+    { id:'galaxy',  name:'Galaxy',  icon:'🌌', need:140, body:'#5b3ea8', bodyHi:'#9d7bff', belly:'#e6dcff', wing:'#3d2780', crest:'#c084fc', stars:true }
+  ];
+  function lsNum(k, d) { try { var v = parseInt(localStorage.getItem(k), 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+  var levelUnlocked = Math.max(1, Math.min(5, lsNum('humbird-level-unlocked', 1)));
+  var level = Math.max(1, Math.min(levelUnlocked, lsNum('humbird-level', 1)));
+  var nectarBank = Math.max(0, lsNum('humbird-nectar', 0));
+  var skinId = 'sunny';
+  try { skinId = localStorage.getItem('humbird-skin') || 'sunny'; } catch (e) {}
+  function lvl() { return LEVELS[level - 1]; }
+  function skin() {
+    var found = SKINS[0];
+    SKINS.forEach(function (sk) { if (sk.id === skinId && nectarBank >= sk.need) found = sk; });
+    return found;
+  }
+  var nectarRun = 0, levelDoneRun = false;
+  function renderLevels() {
+    var row = $('level-row'); if (!row) return;
+    row.innerHTML = '';
+    LEVELS.forEach(function (L, i) {
+      var n = i + 1, locked = n > levelUnlocked;
+      var b = document.createElement('button');
+      b.type = 'button'; b.disabled = locked;
+      b.setAttribute('aria-pressed', n === level ? 'true' : 'false');
+      b.setAttribute('aria-label', locked ? 'Level ' + n + ' locked — clear level ' + (n - 1) + ' first'
+        : 'Level ' + n + ' ' + L.name + ', clear ' + L.goal + ' pipes');
+      b.innerHTML = (locked ? '🔒' : L.icon) + ' ' + n + '<small>' + (locked ? 'locked' : L.name.split(' ')[0]) + '</small>';
+      b.addEventListener('click', function () {
+        level = n; lsSet('humbird-level', level); renderLevels(); updateStartButton();
+      });
+      row.appendChild(b);
+    });
+    var L = lvl();
+    $('level-goal').textContent = L.icon + ' Level ' + level + ' ' + L.name +
+      ' — clear ' + L.goal + ' pipes! ' + L.blurb + ' 🌸 ' + nectarBank;
+    renderSkins();
+  }
+  function renderSkins() {
+    var row = $('skin-row'); if (!row) return;
+    $('skin-label').textContent = '🐦 BIRD SKINS — 🌸 ' + nectarBank + ' NECTAR COLLECTED';
+    row.innerHTML = '';
+    var cur = skin();
+    SKINS.forEach(function (sk) {
+      var locked = nectarBank < sk.need;
+      var b = document.createElement('button');
+      b.type = 'button'; b.disabled = locked;
+      b.setAttribute('aria-pressed', cur.id === sk.id ? 'true' : 'false');
+      b.textContent = sk.icon + ' ' + sk.name + (locked ? ' · 🌸' + sk.need : '');
+      b.setAttribute('aria-label', locked ? sk.name + ' skin locked, needs ' + sk.need + ' nectar'
+        : 'Use the ' + sk.name + ' skin');
+      b.addEventListener('click', function () {
+        skinId = sk.id; lsSet('humbird-skin', skinId); renderSkins();
+      });
+      row.appendChild(b);
+    });
+  }
+
   /* Wake Lock: keep the screen awake during active play where the
      browser supports it. Requested on play start, released when the
      run ends; every failure is silent (unsupported, denied, hidden). */
@@ -2861,11 +2965,11 @@ function initGame(hooks) {
   }
   function pipeGap() {
     var d = diff();
-    return Math.max(d.gapMin, Math.min(d.gapMax, (H - groundH) * d.gapFrac));
+    return Math.max(d.gapMin * 0.86, Math.min(d.gapMax, (H - groundH) * d.gapFrac)) * lvl().gapMul;
   }
   function pipeSpeed() {
     var d = diff();
-    return Math.min(d.cap, d.speed + pipesCleared * d.per);
+    return Math.min(d.cap * lvl().speedMul, (d.speed + pipesCleared * d.per) * lvl().speedMul);
   }
   function comboMult() { return combo > 0 ? Math.min(combo, 5) : 1; }
 
@@ -2980,11 +3084,11 @@ function initGame(hooks) {
        Tap: always ready — no calibration, no microphone. */
     if (playMode === 'tap') {
       startMicBtn.disabled = false;
-      startMicBtn.textContent = '▶ Play';
+      startMicBtn.textContent = '▶ Play Level ' + level;
       return;
     }
     startMicBtn.disabled = micBusy || !hoverSet;
-    if (!micBusy) startMicBtn.textContent = '▶ Play';
+    if (!micBusy) startMicBtn.textContent = '▶ Play Level ' + level;
   }
   function updateHoverLines() {
     var text = hoverSet
@@ -3045,6 +3149,7 @@ function initGame(hooks) {
     });
     persist();
     updateHoverLines();
+    renderLevels();
     hooks.onProfile({
       slot: name, displayName: displayName(), difficulty: difficulty, best: best,
       mode: playMode, calibrated: hoverSet,
@@ -3507,7 +3612,8 @@ function initGame(hooks) {
     floaters = []; particles = []; trail = []; tuneIndex = 0;
     wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
     distraction = null; nextDistractionAt = Infinity;
-    dayT = darkQuery.matches ? 0.55 : 0;
+    nectarRun = 0; levelDoneRun = false;
+    dayT = Math.max(lvl().day, darkQuery.matches ? 0.55 : 0);
     scoreEl.textContent = '0';
     updateComboChip();
   }
@@ -3613,6 +3719,7 @@ function initGame(hooks) {
         statCell('👆 Flaps', flaps) +
         statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
         statCell('🎚️ Mode', modeLabel) +
+        statCell('🌸 Nectar', nectarRun + ' (bank ' + nectarBank + ')') +
         statCell('🏅 Best', best) +
         statCell('🏆 Score', score)
       : statCell('🐦 Pipes cleared', pipesCleared) +
@@ -3622,12 +3729,16 @@ function initGame(hooks) {
         statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' (' + maxCombo + ' pipes)') +
         statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
         statCell('🔊 Loudest moment', loudestText()) +
+        statCell('🌸 Nectar', nectarRun + ' (bank ' + nectarBank + ')') +
         statCell('🏆 Score', score);
     overTip.textContent = playMode === 'tap'
       ? 'Tip: short, steady taps keep you level — Tap mode is faster with narrower gaps than Voice.'
       : micOn
         ? 'Tip: louder climbs, quieter sinks, hover volume stays level. If it feels off, recalibrate.'
         : 'Voice mode is flown by sound, so a microphone is needed — or switch to 👆 Tap on the menu.';
+    var nextBtn = $('next-level');
+    nextBtn.hidden = !(levelDoneRun && level < 5) || (playMode === 'voice' && !micOn);
+    if (!nextBtn.hidden) nextBtn.textContent = LEVELS[level].icon + ' Next: Level ' + (level + 1) + ' ' + LEVELS[level].name + ' ›';
     againBtn.hidden = playMode === 'voice' && !micOn;
     againMicBtn.hidden = playMode === 'tap' || micOn;
     againRecalBtn.hidden = playMode === 'tap' || !micOn;
@@ -3802,19 +3913,22 @@ function initGame(hooks) {
     var gapY = margin + Math.random() * maxY;
     var p = {
       x: W + 60, w: 76, gap: gap, gapY: gapY, baseGapY: gapY,
-      passed: false, minClear: Infinity, ring: null, gate: null, moving: null
+      passed: false, minClear: Infinity, ring: null, gate: null, moving: null, flower: null
     };
     if (spawnCount >= 2 && Math.random() < 0.45) {
       p.ring = { offset: 0.28 + Math.random() * 0.44, got: false };
     }
+    if (spawnCount >= 2 && Math.random() < lvl().flower) {
+      p.flower = { offset: 0.22 + Math.random() * 0.56, got: false };
+    }
     if (playMode === 'voice' && spawnCount >= 5 &&
-        spawnCount - lastGateSpawn >= 3 && Math.random() < 0.34) {
+        spawnCount - lastGateSpawn >= 3 && Math.random() < lvl().gate) {
       /* Volume gate: bonus only, for crossing at the asked loudness. */
       p.gate = { kind: Math.random() < 0.5 ? 'quiet' : 'loud', judged: false };
       lastGateSpawn = spawnCount;
       p.ring = null;                       // one bonus target per gap
     }
-    if (pipesCleared >= 8 && Math.random() < 0.42) {
+    if (pipesCleared >= lvl().movingFrom && Math.random() < 0.42) {
       p.moving = { amp: 24 + Math.random() * 18, phase: Math.random() * 6.28,
                    speed: 0.9 + Math.random() * 0.5 };
       p.baseGapY = clamp(gapY, margin + p.moving.amp, horizon - margin - gap - p.moving.amp);
@@ -3824,7 +3938,7 @@ function initGame(hooks) {
   }
   function updateWind(dt) {
     if (wind.phase === 'idle') {
-      if (pipesCleared >= 5 && elapsed >= wind.nextAt) {
+      if (pipesCleared >= lvl().windFrom && elapsed >= wind.nextAt) {
         wind.phase = 'warn'; wind.timer = 1;
         wind.dir = Math.random() < 0.5 ? -1 : 1;    // -1 pushes up, +1 pushes down
       }
@@ -3897,7 +4011,7 @@ function initGame(hooks) {
 
     /* day → sunset → night by progress */
     var dayTarget = state === 'warmup' ? clamp(warmTime / 60, 0, 0.75)
-      : clamp(pipesCleared / 14, 0, 1);
+      : clamp(lvl().day + pipesCleared / 40, 0, 1);
     if (darkQuery.matches) dayTarget = Math.max(dayTarget, 0.55);
     dayT += (dayTarget - dayT) * Math.min(1, dt * 0.45);
 
@@ -3996,6 +4110,28 @@ function initGame(hooks) {
       }
       var midX = p.x + p.w / 2;
 
+      /* nectar flower: currency for skins, never score */
+      if (p.flower && !p.flower.got) {
+        var flowerY = p.gapY + p.gap * p.flower.offset;
+        var fdx = bird.x - midX, fdy = bird.y - flowerY;
+        if (fdx * fdx + fdy * fdy < 38 * 38) {
+          p.flower.got = true; nectarRun++; nectarBank++;
+          lsSet('humbird-nectar', nectarBank);
+          floaters.push({ x: midX, y: flowerY - 36, text: '🌸 +1 nectar (' + nectarBank + ')', color: '#ffb7d5', life: 1 });
+          sparkle(midX, flowerY, '#ff8fb8', 14);
+          playTone(1567.98, 0.25, 'sine', 0.05, 0);
+          playTone(2093, 0.32, 'sine', 0.04, 0.06);
+          SKINS.forEach(function (sk) {
+            if (sk.need === nectarBank) {
+              floaters.push({ x: W / 2, y: H * 0.3, text: sk.icon + ' ' + sk.name + ' skin unlocked!', color: '#ffd94d', life: 1.6 });
+              sparkle(bird.x, bird.y, '#ffd94d', 24);
+              playTone(1046.5, 0.35, 'triangle', 0.07, 0);
+              playTone(1318.5, 0.35, 'triangle', 0.07, 0.1);
+              playTone(1567.98, 0.5, 'triangle', 0.07, 0.2);
+            }
+          });
+        }
+      }
       /* golden ring */
       if (p.ring && !p.ring.got) {
         var ringY = p.gapY + p.gap * p.ring.offset;
@@ -4037,7 +4173,7 @@ function initGame(hooks) {
         p.passed = true;
         pipesCleared++; combo++;
         if (combo > maxCombo) maxCombo = combo;
-        if (pipesCleared === 5 && wind.nextAt === Infinity) wind.nextAt = elapsed + 6;
+        if (pipesCleared === lvl().windFrom && wind.nextAt === Infinity) wind.nextAt = elapsed + 6;
         if (pipesCleared === 2 && nextDistractionAt === Infinity) nextDistractionAt = elapsed + 7;
         var milestone = combo % 5 === 0;
         addScore(1, bird.x + 34, bird.y - 34, null);
@@ -4052,6 +4188,17 @@ function initGame(hooks) {
           playTone(1567.98, 0.18, 'sine', 0.045, 0);
         }
         updateComboChip();
+        if (!levelDoneRun && pipesCleared >= lvl().goal) {
+          levelDoneRun = true;
+          var newUnlock = Math.min(5, level + 1);
+          if (newUnlock > levelUnlocked) { levelUnlocked = newUnlock; lsSet('humbird-level-unlocked', levelUnlocked); }
+          floaters.push({ x: W / 2, y: H * 0.26, text: lvl().icon + ' LEVEL ' + level + ' COMPLETE!', color: '#7CFC9B', life: 1.8 });
+          if (level < 5) floaters.push({ x: W / 2, y: H * 0.26 + 34, text: LEVELS[level].icon + ' ' + LEVELS[level].name + ' unlocked!', color: '#ffd94d', life: 1.8 });
+          sparkle(bird.x, bird.y, '#7CFC9B', 26);
+          playTone(784, 0.35, 'triangle', 0.08, 0);
+          playTone(1046.5, 0.35, 'triangle', 0.08, 0.12);
+          playTone(1318.5, 0.55, 'triangle', 0.08, 0.24);
+        }
       }
       if (p.x + p.w < -90) { pipes.splice(k, 1); continue; }
       /* forgiving collision */
@@ -4111,6 +4258,7 @@ function initGame(hooks) {
     var out = {};
     ['skyTop', 'skyBot', 'hill', 'hill2', 'ground', 'groundTop', 'pipe', 'pipeDark', 'pipeEdge']
       .forEach(function (k) { out[k] = mixHex(a[k], b[k], f); });
+    out.pipe = lvl().pipe; out.pipeDark = lvl().pipeDark; out.pipeEdge = lvl().pipeEdge;
     out.stripe = mixHex(a.stripe, b.stripe, f, lerp(a.stripeA, b.stripeA, f));
     out.cloud = mixHex(a.cloud, b.cloud, f, lerp(a.cloudA, b.cloudA, f));
     return out;
@@ -4276,20 +4424,22 @@ function initGame(hooks) {
     ctx.save();
     ctx.translate(bird.x, bird.y);
     ctx.rotate(bird.rot);
-    ctx.fillStyle = '#f59e0b';
+    var sk = skin();
+    var bodyCol = sk.rainbow ? 'hsl(' + ((now / 14) % 360) + ',85%,62%)' : sk.body;
+    ctx.fillStyle = sk.wing;
     ctx.beginPath();
     ctx.moveTo(-14, 2); ctx.lineTo(-24, -5); ctx.lineTo(-22, 6); ctx.closePath(); ctx.fill();
     var bodyGrad = ctx.createRadialGradient(-4, -8, 4, 0, 0, 22);
-    bodyGrad.addColorStop(0, '#ffe45c');
-    bodyGrad.addColorStop(1, '#ffb703');
+    bodyGrad.addColorStop(0, sk.rainbow ? bodyCol : sk.bodyHi);
+    bodyGrad.addColorStop(1, bodyCol);
     ctx.fillStyle = bodyGrad;
     ctx.beginPath(); ctx.ellipse(0, 0, 19, 15, 0, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(146,90,0,.45)'; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = '#fff3c4';
+    ctx.fillStyle = sk.belly;
     ctx.beginPath(); ctx.ellipse(4, 7, 10, 6.5, -0.2, 0, Math.PI * 2); ctx.fill();
     ctx.save();
     ctx.translate(-4, 1); ctx.rotate(Math.sin(bird.wing) * 0.75 - 0.15);
-    ctx.fillStyle = '#fb8500';
+    ctx.fillStyle = sk.wing;
     ctx.beginPath(); ctx.ellipse(-6, 2, 12, 7, 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = 'rgba(146,64,0,.4)'; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.restore();
@@ -4318,7 +4468,8 @@ function initGame(hooks) {
     ctx.moveTo(15, -2); ctx.lineTo(26, 0.5); ctx.lineTo(15, 2.4); ctx.closePath(); ctx.fill();
     ctx.beginPath();
     ctx.moveTo(15, 2.4); ctx.lineTo(24, 2.4 + open); ctx.lineTo(14, 5.6); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#fb8500'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+    if (sk.stars) { ctx.fillStyle = '#fff'; [[-8,-6],[2,-10],[-2,2],[7,-2]].forEach(function (st) { ctx.beginPath(); ctx.arc(st[0], st[1], 1.7, 0, Math.PI * 2); ctx.fill(); }); }
+    ctx.strokeStyle = sk.crest; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(-3, -13); ctx.quadraticCurveTo(-5, -21, -10, -22);
     ctx.moveTo(2, -14); ctx.quadraticCurveTo(2, -22, -2, -25);
@@ -4385,6 +4536,24 @@ function initGame(hooks) {
       ctx.fillRect(0, horizon - 2, W, 4);
     });
 
+    if (level === 5) { /* rainbow arcs over the falls */
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.lineWidth = 13;
+      ['#ff5d5d','#ffb703','#7CFC9B','#38bdf8','#8b5cf6'].forEach(function (c, i) {
+        ctx.strokeStyle = c; ctx.beginPath();
+        ctx.arc(W * 0.72, horizon, 190 - i * 14, Math.PI, 0); ctx.stroke();
+      });
+      ctx.restore();
+    }
+    if (level === 4 && !reducedMotion) { /* fireflies */
+      ctx.save(); ctx.fillStyle = '#ffe98a';
+      for (var ff = 0; ff < 14; ff++) {
+        var fx = ((ff * 137 + now / 28) % (W + 40)) - 20;
+        var fy = horizon * (0.25 + ((ff * 53) % 60) / 100) + Math.sin(now / 500 + ff * 2) * 12;
+        ctx.globalAlpha = 0.35 + 0.35 * Math.sin(now / 400 + ff * 3);
+        ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
     drawDistraction(now);
 
     if (state === 'warmup' || state === 'warmdone') {
@@ -4414,6 +4583,19 @@ function initGame(hooks) {
       drawPipe(p.x, -6, p.w, p.gapY + 6, true, pal);
       drawPipe(p.x, p.gapY + p.gap, p.w, horizon - (p.gapY + p.gap) + 6, false, pal);
       drawRingAndGate(p, now);
+      if (p.flower && !p.flower.got) {
+        var fy2 = p.gapY + p.gap * p.flower.offset, fx2 = p.x + p.w / 2;
+        var bob = reducedMotion ? 0 : Math.sin(now / 300 + fx2 / 60) * 3;
+        ctx.save(); ctx.translate(fx2, fy2 + bob);
+        ctx.fillStyle = '#ff8fb8';
+        for (var pt = 0; pt < 5; pt++) {
+          var pa = pt / 5 * Math.PI * 2 + now / 900;
+          ctx.beginPath(); ctx.ellipse(Math.cos(pa) * 11, Math.sin(pa) * 11, 9, 6, pa, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#ffd94d';
+        ctx.beginPath(); ctx.arc(0, 0, 7.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
     });
 
     ctx.fillStyle = pal.ground;
@@ -4541,6 +4723,10 @@ function initGame(hooks) {
   startMicBtn.addEventListener('click', function () { micThenStart('play'); });
   $('settings-warmup').addEventListener('click', function () { micThenStart('warmup'); });
   againBtn.addEventListener('click', startGame);
+  $('next-level').addEventListener('click', function () {
+    if (level < 5) { level++; lsSet('humbird-level', level); }
+    startGame();
+  });
   againMicBtn.addEventListener('click', function () { micThenStart('play'); });
   $('over-warm').addEventListener('click', function () { micThenStart('warmup'); });
   $('over-menu').addEventListener('click', showMenu);
@@ -4638,6 +4824,7 @@ function initGame(hooks) {
   loadProfile(store.active);
   resetRunStats();
   resetWorld();
+  renderLevels();
   updateMicUI();
   updateHoverLines();
   requestAnimationFrame(frame);
@@ -5032,5 +5219,6 @@ try{
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
-</script></body>
+</script><script src="../updates.js" defer></script>
+</body>
 </html>
