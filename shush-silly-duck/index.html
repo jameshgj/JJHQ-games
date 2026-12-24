@@ -136,6 +136,10 @@
   .thought{min-width:96px;max-width:47%;text-align:center;}
   .thought .decoy{opacity:.4;font-size:13px;}
   .thought.combo{border:3px dashed var(--pink);}
+  .patience{height:8px;border-radius:99px;background:rgba(35,42,94,.18);overflow:hidden;margin-top:5px;}
+  .patience i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a59,#ffd93d,#5fd68b);transition:width .12s linear;}
+  .thought.urgent{animation:thoughtUrgent .32s ease-in-out infinite alternate;border:3px solid #ff7a59;}
+  @keyframes thoughtUrgent{from{transform:translateY(0) rotate(-1deg);}to{transform:translateY(-3px) rotate(1.5deg);}}
   .tool-badge{position:absolute;z-index:7;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));display:none;}
   .floaty{position:absolute;z-index:8;pointer-events:none;font-size:24px;animation:floatUp 1.15s ease-out forwards;}
   @keyframes floatUp{0%{transform:translateY(0) scale(.7);opacity:0;}18%{opacity:1;transform:translateY(-10px) scale(1.15);}
@@ -500,7 +504,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="how-step"><span class="ic">💭</span><span>Read his <b>thought bubble</b> — picture or riddle. No button glows!</span></div>
     <div class="how-step"><span class="ic">✋</span><span>Stroke to pet · 🪮 then stroke to brush · 🍞 snack · <b>hold</b> 🤗 cuddle · 🎵 sing.</span></div>
     <div class="how-step"><span class="ic">💛</span><span>Right wish = full points. Wrong wish = angry, <b>points off</b>. Pet/cuddle = small bonus.</span></div>
-    <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes!</span></div>
+    <div class="how-step"><span class="ic">⏳</span><span>His <b>patience bar</b> shrinks every round — answer faster! Slow = impatient, combo gone.</span></div>
+    <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes! Later he changes his mind mid-wish…</span></div>
   </div>
   <div class="spacer"></div>
 </section>
@@ -540,6 +545,7 @@ var ACTION_ORDER = ["pet","brush","snack","cuddle","sing"];
    up to the thought bubble, then back down to the equal buttons. */
 function genericHint(g){
   if(!g) return "Look up at his dream 💭 then choose below!";
+  if(g.wantLimit && g.wantT/g.wantLimit > 0.72) return "Patience running out! ⏳ Read the bubble! 💭";
   if(g.upset >= 93) return "OPERA duck! 🎭 What's in the bubble?! 💭";
   if(g.upset >= 65) return "Quick — read his thought bubble! 💭👀";
   if(g.want2) return "Two wishes! 💭 First one first…";
@@ -717,7 +723,7 @@ function buildScene(el, opts){
     + '<div class="duck-wrap"><div class="duck-shake"><div class="duck-bob" id="'+(opts.duckId||"")+'">'+duckSVG()+'</div></div></div>'
     + (opts.bubbles
         ? '<div class="bubble quack-bubble" id="quackBubble">peep…</div>'
-          + '<div class="thought" id="thoughtBubble">💭 <span id="wantIcon">✋</span> <span class="decoy" id="wantDecoy"></span><span class="want-label" id="wantLabel">pet me</span></div>'
+          + '<div class="thought" id="thoughtBubble">💭 <span id="wantIcon">✋</span> <span class="decoy" id="wantDecoy"></span><span class="want-label" id="wantLabel">pet me</span><div class="patience" aria-hidden="true"><i id="patienceFill"></i></div></div>'
           + '<div class="tool-badge" id="toolBadge">🪮</div>'
           + '<div class="popup" id="popup"></div><div class="banner" id="banner"></div>'
         : opts.sorry
@@ -1041,13 +1047,26 @@ function stageOf(upset){
 var STAGE_WORD = ["calm…","a bit cross","upset!","very upset!","super loud!","OPERA!!"];
 var STAGE_FACE = ["😌","🙂","😠","😡","🤯","🎭"];
 var STAGE_BUBBLE = ["peep… 💛","quack","QUACK!","HONK!!","🎺 TOOT!!!","🎭 LA LAAA!"];
+/* Escalation (James, Dec 24: too easy — duck gets more demanding):
+   patience window shrinks, upset rises faster, sleeper stirs at lower
+   volume, two-wish/riddle/decoy odds climb, and from round 5 he may
+   change his mind mid-wish. Speed earns bonus points. */
+function patienceLimit(g){
+  var base = {cosy:14, normal:12, wild:10}[g.difficulty] || 12;
+  var lim = base - 0.75*(g.round-1);
+  if(g.clueStyle==="vague") lim += 1.5; /* reading time is fair */
+  if(g.want2 || g.comboStage) lim += 1;
+  return Math.max(5, lim);
+}
+function wakeThreshold(g){ return Math.max(60, 72 - 1.5*(g.round-1)); }
 function newGame(diffKey, sleeperKey, rng){
   return {
     difficulty:diffKey, sleeper:sleeperKey, rng:rng||Math.random,
     t:0, upset:22, wake:0, score:0, round:1, combo:1, maxCombo:1,
     calmStreak:0, bestStreak:0, calmTime:0,
     want:"pet", want2:null, comboStage:0, clueStyle:"clear", clueIdx:0, decoy:null,
-    wantT:0, surgeT:14+ (rng?rng():Math.random())*8,
+    wantT:0, wantLimit:12, changeT:0, impatient:0, changedMinds:0, fast:0,
+    surgeT:14+ (rng?rng():Math.random())*8,
     quackT:0.9, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
     channel:null, over:false, events:[], matched:0, actions:0,
     bonusT:0, wrong:0, bonuses:0
@@ -1062,18 +1081,22 @@ function pickWant(g){
      pictures while you learn; then silly riddle bubbles; from round 4
      sometimes TWO wishes in a row. A decoy dream may drift by too. */
   var r = g.rng();
-  if(g.round >= 4 && r < 0.35){
+  var comboOdds = g.round>=7 ? 0.6 : g.round>=5 ? 0.45 : g.round>=3 ? 0.3 : 0;
+  if(comboOdds && r < comboOdds){
     var pool2 = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
     if(pool2.length){
       g.want2 = pool2[Math.floor(g.rng()*pool2.length)];
       g.clueStyle = "combo";
     } else g.clueStyle = "vague";
   }
-  else if(g.round >= 2 && r < 0.75) g.clueStyle = "vague";
+  else if(g.round >= 2 && r < 0.85) g.clueStyle = "vague";
   else g.clueStyle = "clear";
   g.clueIdx = Math.floor(g.rng()*3);
-  g.decoy = (g.round >= 3 && g.rng() < 0.3)
+  g.decoy = (g.round >= 2 && g.rng() < Math.min(0.55, 0.3+0.04*g.round))
     ? DECOY_DREAMS[Math.floor(g.rng()*DECOY_DREAMS.length)] : null;
+  g.wantLimit = patienceLimit(g);
+  /* from round 5 he may change his mind part-way through a wish */
+  g.changeT = (g.round>=5 && !g.want2 && g.rng()<0.3) ? g.wantLimit*0.45 : 0;
 }
 function clueFor(g){
   if(g.clueStyle === "combo" && g.want2)
@@ -1101,7 +1124,7 @@ function applyAction(g, kind){
   var calm = 0, points = 0, penalty = 0, advanced = false, comboComplete = false;
   g.actions++;
   if(matched){
-    calm = ACTIONS[kind].calm * 1.9;
+    calm = ACTIONS[kind].calm * Math.max(1.25, 1.9 - 0.07*(g.round-1));
     comboComplete = g.comboStage === 1;
     if(comboComplete) calm *= 1.25;
     g.upset = Math.max(0, g.upset - calm);
@@ -1109,13 +1132,15 @@ function applyAction(g, kind){
     g.maxCombo = Math.max(g.maxCombo, g.combo);
     g.matched++;
     points = Math.round(10 * g.combo * DIFFS[g.difficulty].scoreMul);
+    var speedBonus = g.wantT<2.5 ? 6 : g.wantT<5 ? 3 : 0;
+    if(speedBonus){ points += Math.round(speedBonus*DIFFS[g.difficulty].scoreMul); g.fast++; }
     if(comboComplete) points += Math.round(25 * DIFFS[g.difficulty].scoreMul);
     g.score += points;
     g.bonusT = Math.min(g.bonusT, 2); /* a cuddle soon after can bonus */
     if(g.want2){
       /* first of two wishes done — bubble now shows the second */
       g.want = g.want2; g.want2 = null; g.comboStage = 1;
-      g.clueStyle = "combo2"; g.wantT = 0; advanced = true;
+      g.clueStyle = "combo2"; g.wantT = 0; g.wantLimit = patienceLimit(g); g.changeT = 0; advanced = true;
     } else {
       g.comboStage = 0;
       pickWant(g);
@@ -1154,24 +1179,41 @@ function stepGame(g, dt){
   if(g.over) return g;
   var diff = DIFFS[g.difficulty];
   g.t += dt;
-  var newRound = 1 + Math.floor(g.t/30);
+  var newRound = 1 + Math.floor(g.t/25);
   if(newRound !== g.round){
     g.round = newRound;
     g.events.push({type:"round", round:g.round});
   }
   /* upset rises, faster each round and faster when already cross */
-  var rise = diff.rise * (1 + 0.13*(g.round-1)) * (1 + g.upset/260);
+  var rise = diff.rise * Math.min(3, 1 + 0.2*(g.round-1)) * (1 + g.upset/220);
   g.upset = Math.min(100, g.upset + rise*dt);
   /* silly surge: duck suddenly remembers something upsetting */
   g.surgeT -= dt;
   if(g.surgeT <= 0){
-    g.surgeT = 15 + g.rng()*9;
-    g.upset = Math.min(100, g.upset + diff.surge);
+    g.surgeT = Math.max(7, 15-g.round) + g.rng()*6;
+    g.upset = Math.min(100, g.upset + diff.surge + Math.min(6,g.round));
     g.events.push({type:"surge"});
   }
-  /* want expires after a while (no penalty, he just fancies something else) */
   g.wantT += dt;
-  if(g.wantT > ((g.want2 || g.comboStage || g.clueStyle==="vague") ? 16 : 13)) pickWant(g);
+  if(g.changeT && g.wantT >= g.changeT){
+    g.changeT = 0; g.changedMinds++;
+    var pool = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
+    if(pool.length){
+      g.want = pool[Math.floor(g.rng()*pool.length)];
+      g.clueStyle = g.rng()<0.7 ? "vague" : "clear";
+      g.clueIdx = Math.floor(g.rng()*3);
+      g.wantT = 0; g.wantLimit = Math.max(4.5, patienceLimit(g)*0.8);
+      g.events.push({type:"changedMind"});
+    }
+  } else if(g.wantT > g.wantLimit){
+    /* patience ran out: impatient tantrum, combo gone, new wish */
+    g.impatient++;
+    g.upset = Math.min(100, g.upset + Math.min(14, 6+g.round));
+    g.combo = 1;
+    g.score = Math.max(0, g.score - 5);
+    g.events.push({type:"impatient"});
+    pickWant(g);
+  }
   if(g.bonusT>0) g.bonusT = Math.max(0, g.bonusT-dt);
   /* cooldowns */
   for(var k in g.cds) if(g.cds[k]>0) g.cds[k] = Math.max(0, g.cds[k]-dt);
@@ -1182,10 +1224,11 @@ function stepGame(g, dt){
     if(g.channel.t >= g.channel.dur) g.channel = null;
   }
   /* wake meter only fills while really loud; drains when quiet */
-  if(g.upset > 72){
-    g.wake += diff.wakeRate * ((g.upset-72)/28) * dt;
-  } else if(g.upset < 55){
-    g.wake = Math.max(0, g.wake - 3.2*dt);
+  var wth = wakeThreshold(g);
+  if(g.upset > wth){
+    g.wake += diff.wakeRate * (1+0.08*(g.round-1)) * ((g.upset-wth)/(100-wth)) * dt;
+  } else if(g.upset < wth-17){
+    g.wake = Math.max(0, g.wake - Math.max(1.2, 3.2-0.25*(g.round-1))*dt);
   }
   /* score: calm time pays best */
   var rate = g.upset<40 ? 5 : (g.upset<70 ? 2.5 : 1);
@@ -1493,6 +1536,12 @@ function buildActionBar(){
       + '<span class="ic">'+a.icon+'</span>'+a.label
       + '<span class="holdring"></span><span class="cd"></span></button>';
   }).join("");
+  var pf = $("patienceFill");
+  if(pf){
+    var left = Math.max(0, 1 - G.wantT/G.wantLimit);
+    pf.style.width = (left*100)+"%";
+    $("thoughtBubble").classList.toggle("urgent", left<0.28 && !reducedMotion);
+  }
   ACTION_ORDER.forEach(function(k){
     var btn = $("act-"+k);
     if(k==="cuddle"){
@@ -1585,7 +1634,7 @@ function renderGame(){
   $("wakeLabel").textContent = SLEEPERS[G.sleeper].label + " wake-up";
   $("wakeWord").textContent = G.wake<25 ? "fast asleep" : G.wake<55 ? "stirring…" : G.wake<82 ? "nearly awake!" : "WAKING UP!!";
   $("wakeFace").innerHTML = wakeFaceSVG(G.wake);
-  $("wakeMeter").classList.toggle("danger", G.upset>72 && G.wake>40);
+  $("wakeMeter").classList.toggle("danger", G.upset>wakeThreshold(G) && G.wake>40);
   $("streakVal").textContent = Math.floor(G.calmStreak) + "s";
   $("comboVal").textContent = "×" + G.combo;
   $("bestVal").textContent = Math.max(best, Math.round(G.score));
@@ -1823,8 +1872,20 @@ function handleEvents(){
       sndQuack(Math.min(5, stageOf(G.upset)));
     }
     else if(ev.type==="round"){
-      banner("🌙 Round " + ev.round + " — sillier duck!");
+      banner(ev.round>=7 ? "🌙 Round "+ev.round+" — TWO wishes, fast patience!"
+        : ev.round>=5 ? "🌙 Round "+ev.round+" — he may change his mind!"
+        : ev.round>=3 ? "🌙 Round "+ev.round+" — two wishes sometimes!"
+        : "🌙 Round " + ev.round + " — sillier, faster duck!");
       sndRound();
+    }
+    else if(ev.type==="impatient"){
+      popup("Too slow! Impatient duck! ⏳💢", "#ffb3a0");
+      sndAngry();
+    }
+    else if(ev.type==="changedMind"){
+      popup("Changed his mind! 💭🔀", "#ffe9a8");
+      sndQuack(2);
+      lastWant = ""; /* force bubble re-render */
     }
     else if(ev.type==="comboLost"){ popup("Too loud! Combo lost 💨", "#ffb3a0"); }
     else if(ev.type==="woke"){ gameOver(); }
@@ -1994,7 +2055,7 @@ window.__shushTest = function(){
     for(var t=0;t<300 && !g.over;t+=1/30){
       var before = g.wake;
       stepGame(g,1/30);
-      if(g.upset<=72 && g.wake>before) wakeWhileCalm++;
+      if(g.upset<=wakeThreshold(g) && g.wake>before) wakeWhileCalm++;
     }
     var quacks = g.events.filter(function(e){ return e.type==="quack"; });
     var byStage = [0,0,0,0,0,0];
