@@ -347,6 +347,10 @@
   .pres-ava{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;
     color:#fff;font-size:11px;font-weight:900;text-shadow:0 1px 0 rgba(0,0,0,.25);flex:0 0 auto}
   .pres-more{font-weight:800;color:#6f6486;white-space:nowrap}
+  .pres-row{display:block}
+  .pres-row + .pres-row{margin-top:3px}
+  .pres-chip{max-width:100%;box-sizing:border-box}
+  .pres-game{font-weight:700;color:#6f6486;white-space:normal;overflow-wrap:anywhere}
   .hero-family .name-box{margin:0}
   .hero-family .presence-strip:not([hidden]) + .name-box{margin-top:6px;border-top:2px dashed rgba(122,63,209,.18);padding-top:7px}
   .hero-family .name-form{background:none;padding:2px 4px}
@@ -417,10 +421,9 @@
     border-radius:999px;padding:3px 4px 3px 3px;min-height:44px;box-sizing:border-box}
   .hero-family .name-set .play-label{display:inline;flex:0 0 auto;font-weight:700}
   .hero-family .name-set .play-name{flex:1 1 auto;color:#ffe066}
-  .hero-family .name-set .name-edit{min-height:38px;padding:6px 13px;font-size:14px;font-weight:800}
+  .hero-family .name-set .name-edit{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:16px;line-height:1}
   @media(max-width:380px){.hero-family .name-set .play-ava{display:none}
-    .hero-family .name-set .play-label{font-size:12.5px}
-    .hero-family .name-set .name-edit{padding:6px 10px}}
+    .hero-family .name-set .play-label{font-size:12.5px}}
 
   /* Header cast (James, 24 Dec 2026): bigger, different sizes, scattered
      not lined up, each doing its game's animation */
@@ -617,7 +620,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden><a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name">✏️ Edit</button></p>
+      <p class="name-set" id="nameSet" hidden><a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -1853,10 +1856,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 (function(){
   "use strict";
   var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
-  var PAGES=["splash","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure"];
-  var PAGE_LABEL={splash:"Splash page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
+  var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+  var PAGE_LABEL={splash:"home page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
     minecraft:"Minecraft Block Bash",rawr:"The RAWR Burger","real-dream":"The Real Dream",
-    "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets",adventure:"Harvey & Quentin's Adventure"};
+    "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets",adventure:"Harvey & Quentin's Adventure",
+    "brighton-seagull":"Brighton Seagull","critter-rescue":"Critter Rescue","elf-bowling":"Elf Bowling",
+    "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors","tesla-dash":"JJHQ Drive",
+    "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Car Collector",leaderboards:"Leaderboards"};
   var SCORE_BOARDS=[];
   ["15","30","60"].forEach(function(s){["easy","normal","hard"].forEach(function(d){
     SCORE_BOARDS.push({game:"christmas-lights-out",board:s+"s-"+d,label:"Christmas Lights Out!"});});});
@@ -1866,6 +1872,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   SCORE_BOARDS.push({game:"the-rawr-burger",board:"burger-rush",label:"The RAWR Burger (Rush)"});
   SCORE_BOARDS.push({game:"projector-nerf-targets",board:"all",label:"Projector Nerf Targets"});
   SCORE_BOARDS.push({game:"red-light-green-light",board:"wins",label:"Red Light Green Light"});
+  [["seagull-gentle","Brighton Seagull"],["seagull-cheeky","Brighton Seagull"],
+   ["seagull-menace","Brighton Seagull"],["critter-all","Critter Rescue"],
+   ["elf-bowling-5","Elf Bowling"],["elf-bowling-10","Elf Bowling"],
+   ["shush-duck-all","Shush, Silly Duck!"],["drive-kid","JJHQ Drive"],
+   ["drive-easy","JJHQ Drive"],["drive-normal","JJHQ Drive"],
+   ["rps-streak","Rock Paper Scissors"],["car-collector-trip","Car Collector"],
+   ["pocket-pal-all","Pocket Pal"]].forEach(function(b){
+    SCORE_BOARDS.push({game:"progressive-drawing-game",board:b[0],label:b[1]});});
   var CAPS={"christmas-lights-out":200,"minecraft-block-bash":10000,
     "voice-flappy-bird-arena":200,"the-rawr-burger":10000};
 
@@ -2154,44 +2168,56 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
 
   /* Presence for the splash strip: latest activity per resolved name
-     (visits + scores, name-set pings excluded). Anyone active in the
-     last 15 minutes is "Playing now"; otherwise names from the last
-     24 hours are "Recently played". Anonymous/test never shown. */
+     (visits + scores, name-set pings excluded). Playing now (≤15 min)
+     is an extra row ABOVE Recently played (≤24 h) — it never replaces
+     the recent row. Each playing-now entry carries the game from that
+     person's latest non-home activity in the window (score label or
+     visit page), so Brighton/Critter/etc. players actually show.
+     Anonymous/test never shown. */
   function presenceFrom(visits,scores,now){
     visits=visits||[];scores=scores||[];now=now||Date.now();
     var identities=resolveIdentities(visits,scores),latest={};
-    function note(r){
+    function note(r,game){
       if(isTest(r))return;
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
       if(isAnonymousName(info.name)||
           info.name.toLowerCase()==="muse test")return;
       var k=info.name.toLowerCase(),e=latest[k];
-      if(!e)e=latest[k]={name:info.name,t:t,device_id:"",device_t:-1};
+      if(!e)e=latest[k]={name:info.name,t:t,device_id:"",device_t:-1,
+        game:"",game_t:-1};
       if(t>=e.t){e.name=info.name;e.t=t;}
+      if(game&&t>=e.game_t){e.game=game;e.game_t=t;}
       /* Wave target: latest device seen for this resolved name. */
       if(info.device_id&&t>=e.device_t){
         e.device_id=info.device_id;e.device_t=t;}
     }
-    visits.forEach(function(v){if(!isNameSet(v)&&!isWave(v))note(v);});
-    scores.forEach(note);
+    visits.forEach(function(v){
+      if(isNameSet(v)||isWave(v))return;
+      var pg=pageOf(v);
+      note(v,pg==="splash"?"":(PAGE_LABEL[pg]||pg||""));});
+    scores.forEach(function(sc){
+      note(sc,String(sc.label||sc.game||"").replace(/ \(Rush\)$/,""));});
     var recent=Object.keys(latest).map(function(k){return latest[k];})
       .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
       .sort(function(a,b){return b.t-a.t;});
     var playingNow=recent.filter(function(x){
       return now-x.t<=15*60*1000;});
-    var chosen=playingNow.length?playingNow:recent;
+    var playingKeys={};
+    playingNow.forEach(function(x){playingKeys[x.name.toLowerCase()]=1;});
+    var recentOnly=recent.filter(function(x){
+      return !playingKeys[x.name.toLowerCase()];});
     function entries(list){return list.map(function(x){
-      return {name:x.name,device_id:x.device_id||"",t:x.t};});}
+      return {name:x.name,device_id:x.device_id||"",t:x.t,
+        game:(now-x.game_t<=15*60*1000?x.game:"")||"home page"};});}
     return {label:playingNow.length?"Playing now":"Recently played",
-      names:chosen.map(function(x){return x.name;}),
-      entries:entries(chosen),
+      names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
+      entries:entries(playingNow.length?playingNow:recent),
       playingNow:playingNow.map(function(x){return x.name;}),
       playingNowEntries:entries(playingNow),
-      recent:recent.map(function(x){return x.name;}),
-      recentEntries:entries(recent)};
+      recent:recentOnly.map(function(x){return x.name;}),
+      recentEntries:entries(recentOnly)};
   }
-
   function computeFlags(visits,scores,now){
     visits=visits||[];scores=scores||[];
     now=now||Date.now(); var flags=[];
@@ -2520,47 +2546,58 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function renderPresence(visits,scores){
     if(!presenceEl)return;
     var pres=presenceFrom(visits,scores,Date.now());
-    if(!pres.entries.length){presenceEl.hidden=true;return;}
-    var shown=pres.entries; /* list everyone — family-sized */
+    if(!pres.playingNowEntries.length&&!pres.recentEntries.length){
+      presenceEl.hidden=true;return;}
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
-    presenceEl.textContent="";
-    var lab=document.createElement("span");lab.className="pres-label";
-    lab.textContent=(pres.label==="Playing now"?"🟢 Playing now ":"👋 Recently played ");
-    presenceEl.appendChild(lab);
     var avaCols=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c"];
-    shown.forEach(function(entry,i){
-      var chip=document.createElement("span");chip.className="pres-chip";
-      var av=document.createElement("span");av.className="pres-ava";
-      av.textContent=(entry.name||"?").charAt(0).toUpperCase();
-      var hash=0;for(var ci=0;ci<entry.name.length;ci++)hash+=entry.name.charCodeAt(ci);
-      av.style.background=avaCols[hash%avaCols.length];
-      chip.appendChild(av);
-      chip.appendChild(document.createTextNode(entry.name));
-      presenceEl.appendChild(chip);
-      var isMe=entry.name.toLowerCase()===me||
-        (myDevice&&entry.device_id===myDevice);
-      if(pres.label==="Playing now"&&!isMe){
-        var btn=document.createElement("button");
-        btn.type="button";btn.className="wave-btn";
-        if(canWave(entry.name,entry.device_id)){
-          btn.textContent="👋";
-          btn.setAttribute("aria-label","Wave at "+entry.name);
-        }else{
-          btn.textContent="👋 sent";btn.disabled=true;
-          btn.setAttribute("aria-label","Wave sent to "+entry.name);
+    presenceEl.textContent="";
+    function row(label,entries,playing){
+      if(!entries.length)return;
+      var r=document.createElement("span");r.className="pres-row";
+      var lab=document.createElement("span");lab.className="pres-label";
+      lab.textContent=label;r.appendChild(lab);
+      entries.forEach(function(entry){
+        var chip=document.createElement("span");chip.className="pres-chip";
+        var av=document.createElement("span");av.className="pres-ava";
+        av.textContent=(entry.name||"?").charAt(0).toUpperCase();
+        var hash=0;for(var ci=0;ci<entry.name.length;ci++)
+          hash+=entry.name.charCodeAt(ci);
+        av.style.background=avaCols[hash%avaCols.length];
+        chip.appendChild(av);
+        chip.appendChild(document.createTextNode(entry.name));
+        if(playing&&entry.game){
+          var g=document.createElement("span");g.className="pres-game";
+          g.textContent="· "+entry.game;chip.appendChild(g);}
+        var isMe=entry.name.toLowerCase()===me||
+          (myDevice&&entry.device_id===myDevice);
+        if(playing&&!isMe){
+          var btn=document.createElement("button");
+          btn.type="button";btn.className="wave-btn";
+          if(canWave(entry.name,entry.device_id)){
+            btn.textContent="👋";
+            btn.setAttribute("aria-label","Wave at "+entry.name);
+          }else{
+            btn.textContent="👋 sent";btn.disabled=true;
+            btn.setAttribute("aria-label","Wave sent to "+entry.name);
+          }
+          btn.addEventListener("click",function(){
+            sendWave(entry.name,entry.device_id,btn);});
+          chip.appendChild(btn);
         }
-        btn.addEventListener("click",function(){
-          sendWave(entry.name,entry.device_id,btn);});
-        chip.appendChild(btn);
-      }
-    });
+        r.appendChild(chip);
+      });
+      presenceEl.appendChild(r);
+    }
+    /* Playing now sits on top; Recently played stays underneath. */
+    row("🟢 Playing now ",pres.playingNowEntries,true);
+    row("👋 Recently played ",pres.recentEntries,false);
     presenceEl.hidden=false;
   }
   function loadPresence(){
     if(!presenceEl)return;
     var cached=null;
     try{cached=JSON.parse(localStorage.getItem(
-      "jjhq_presence_cache")||"null");}catch(e){}
+      "jjhq_presence_cache_v2")||"null");}catch(e){}
     if(cached&&cached.visits&&cached.scores)
       renderPresence(cached.visits,cached.scores);
     if(cached&&Date.now()-(cached.at||0)<5*60*1000)return;
@@ -2581,7 +2618,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         return c||[];})).filter(function(v){return !isTest(v);});
       var scores=[].concat.apply([],res[1].map(function(c){
         return c||[];})).filter(function(sc){return !isTest(sc);});
-      try{localStorage.setItem("jjhq_presence_cache",
+      try{localStorage.setItem("jjhq_presence_cache_v2",
         JSON.stringify({at:Date.now(),visits:visits,scores:scores}));}
       catch(e){}
       renderPresence(visits,scores);
