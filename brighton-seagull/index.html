@@ -134,7 +134,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 @keyframes comboPop{0%{transform:scale(1.45)}100%{transform:scale(1)}}
 .combo-badge.pop{animation:comboPop .25s ease-out}
 .controls{
-  position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:10px;
+  position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;gap:10px;justify-content:space-between;
   padding:0 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none;
 }
 .squawk-btn{
@@ -144,9 +144,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 }
 .squawk-btn span{display:block;font-size:10px;font-weight:900;margin-top:1px}
 .squawk-btn:active{transform:scale(.92);background:#fff}
+.dive-btn{pointer-events:auto;width:76px;height:76px;flex:none;border-radius:24px;background:linear-gradient(180deg,#ffd34d,#ffb340);color:#6b4a00;font-family:"Fredoka",sans-serif;font-weight:700;font-size:17px;line-height:1.05;box-shadow:0 6px 0 #d98a16,0 12px 22px rgba(160,90,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+.dive-btn span{display:block;font-size:24px}
+.dive-btn:active,.dive-btn.held{transform:translateY(4px);box-shadow:0 2px 0 #d98a16;background:#ffe08a}
+.sound-test{margin-top:2px;border:0;background:rgba(255,255,255,.9);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 3px 10px rgba(10,60,80,.18)}
+.muted-flash{animation:mutedFlash .5s ease-in-out 3}
+@keyframes mutedFlash{50%{background:#ff6b5e;color:#fff;transform:scale(1.15)}}
 .drag-hint{
-  flex:1;text-align:center;pointer-events:none;align-self:center;margin:0 4px;
-  font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;color:#fff;line-height:1.15;
+  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(118px + env(safe-area-inset-bottom,0px));
+  white-space:nowrap;pointer-events:none;background:rgba(10,50,70,.55);border-radius:999px;padding:7px 14px;
+  font-family:"Fredoka",sans-serif;font-weight:600;font-size:16px;color:#fff;line-height:1.15;
   text-shadow:0 2px 6px rgba(10,60,80,.55);transition:opacity .5s;
 }
 .drag-hint small{font-family:"Nunito",sans-serif;font-weight:900;font-size:13px}
@@ -373,6 +380,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <button class="choice-chip" id="choice-chip">Cheeky · Player — tap to change</button>
       <p class="best-line" id="best-line"></p>
       <p class="practice-line" id="practice-line"></p>
+      <button class="sound-test" id="sound-test-btn">🔊 Test sound — squawk!</button>
       <div class="icon-row">
         <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
         <button class="icon-btn" id="howto-btn" aria-label="How to play">❓</button>
@@ -405,7 +413,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="countdown" id="countdown"></div>
       <div class="controls">
         <button class="squawk-btn" id="squawk-btn" aria-label="Squawk">🗣️<span>Squawk</span></button>
-        <div class="drag-hint" id="drag-hint">👆 Drag to fly<br><small>swoop low, steal 🍟</small></div>
+        <button class="dive-btn" id="dive-btn" aria-label="Dive to steal food"><span>⬇️🍟</span>DIVE!</button>
+        <div class="drag-hint" id="drag-hint">Drag DOWN to swoop-steal 🍟 +25<br><small>or hold DIVE! · drag to fly</small></div>
         <button class="drop-btn" id="drop-btn" aria-label="Splat"><span class="cd-ring"></span><span class="poo">💩</span><span class="splat-label">SPLAT!</span></button>
       </div>
 
@@ -669,15 +678,33 @@ function loadBoard() {
 }
 
 /* ---------- synth sounds (no autoplay: ctx born on a tap) ---------- */
-var audioCtx = null;
+var audioCtx = null, masterGain = null;
 function ensureAudio() {
   if (muted) return null;
   try {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain(); masterGain.gain.value = 1.9;
+      var comp = audioCtx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      masterGain.connect(comp); comp.connect(audioCtx.destination);
+    }
+    if (audioCtx.state !== "running") {
+      var pr = audioCtx.resume();
+      if (pr && pr.catch) pr.catch(function(){});
+      /* iOS unlock: silent buffer inside the gesture */
+      var b = audioCtx.createBuffer(1, 1, 22050), src = audioCtx.createBufferSource();
+      src.buffer = b; src.connect(masterGain); src.start(0);
+    }
     return audioCtx;
   } catch (e) { return null; }
 }
+function audioDest(ctx){ return masterGain || ctx.destination; }
+/* resume on EVERY gesture — preview iframes/iOS suspend aggressively */
+["pointerdown","touchend","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev, function(){ if(!muted) ensureAudio(); }, true);
+});
+document.addEventListener("visibilitychange", function(){ if(!document.hidden && !muted) ensureAudio(); });
 function tone(freqA, freqB, dur, type, vol, delay) {
   var ctx = ensureAudio(); if (!ctx) return;
   var t = ctx.currentTime + (delay || 0);
@@ -687,7 +714,7 @@ function tone(freqA, freqB, dur, type, vol, delay) {
   osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqB), t + dur);
   gain.gain.setValueAtTime(vol || 0.16, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain); gain.connect(ctx.destination);
+  osc.connect(gain); gain.connect(audioDest(ctx));
   osc.start(t); osc.stop(t + dur + 0.02);
 }
 function noiseBurst(dur, vol, filterFreq) {
@@ -699,27 +726,29 @@ function noiseBurst(dur, vol, filterFreq) {
   var src = ctx.createBufferSource(); src.buffer = buf;
   var filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = filterFreq || 900;
   var gain = ctx.createGain(); gain.gain.value = vol || 0.2;
-  src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  src.connect(filter); filter.connect(gain); gain.connect(audioDest(ctx));
   src.start();
 }
 var SFX = {
-  squawk: function () { tone(1500, 650, 0.17, "sawtooth", 0.075); tone(1850, 800, 0.14, "sawtooth", 0.055, 0.10); tone(1100, 500, 0.12, "square", 0.03, 0.20); },
+  squawk: function () { tone(1500, 650, 0.20, "sawtooth", 0.16); tone(1850, 800, 0.16, "sawtooth", 0.12, 0.10); tone(1100, 500, 0.14, "square", 0.07, 0.20); },
   drop: function () { tone(950, 220, 0.30, "sine", 0.10); },
   splat: function () { noiseBurst(0.18, 0.28, 550); tone(240, 60, 0.20, "sine", 0.20); tone(700, 180, 0.12, "triangle", 0.07, 0.02); },
   blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
   miss: function () { noiseBurst(0.13, 0.13, 460); tone(300, 120, 0.12, "sine", 0.06); },
-  grab: function () { tone(900, 1500, 0.10, "triangle", 0.10); },
+  grab: function () { tone(900, 1600, 0.14, "triangle", 0.20); tone(1400, 1900, 0.12, "sine", 0.12, 0.07); },
   chomp: function () { noiseBurst(0.06, 0.20, 1700); setTimeout(function () { noiseBurst(0.06, 0.18, 1300); }, 95); setTimeout(function () { noiseBurst(0.07, 0.16, 1500); tone(880, 1320, 0.12, "triangle", 0.08); }, 195); },
   bonk: function () { tone(180, 520, 0.14, "square", 0.08); tone(520, 140, 0.22, "square", 0.08, 0.13); tone(1300, 1700, 0.18, "sine", 0.045, 0.05); },
   ding: function (step) { var f = 587 * Math.pow(1.122, step); tone(f, f, 0.15, "triangle", 0.14); tone(f * 2, f * 2, 0.10, "sine", 0.05); },
   count: function () { tone(880, 880, 0.12, "triangle", 0.14); },
-  whoosh: function () { noiseBurst(0.35, 0.055, 1100); },
+  whoosh: function () { noiseBurst(0.40, 0.16, 1400); tone(700, 240, 0.35, "sine", 0.05); },
   tut: function () { [659, 880].forEach(function (f, i) { tone(f, f, 0.16, "triangle", 0.13, i * 0.10); }); },
   finish: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.15, i * 0.13); }); },
   gust: function () { noiseBurst(0.9, 0.07, 520); }
 };
 function syncMuteUI() {
   $("mute-btn").textContent = muted ? "🔇" : "🔊";
+  $("mute-btn").title = muted ? "Sound OFF — tap to turn on" : "Sound on";
+  var st=$("sound-test-btn"); if(st) st.textContent = muted ? "🔇 Sound is OFF — tap to turn on + squawk" : "🔊 Test sound — squawk!";
   $("gear-mute-btn").textContent = muted ? "🔇 Sound: off" : "🔊 Sound: on";
 }
 function toggleMute() {
@@ -795,6 +824,12 @@ Array.prototype.forEach.call($("board-tabs").querySelectorAll("button"), functio
   btn.addEventListener("click", function () { boardDiff = btn.getAttribute("data-board"); syncBoardTabs(); loadBoard(); });
 });
 $("mute-btn").addEventListener("click", toggleMute);
+$("sound-test-btn").addEventListener("click", function(){
+  if (muted) { muted=false; store("brighton_seagull_muted","0"); syncMuteUI(); }
+  ensureAudio(); SFX.squawk();
+  this.textContent = "🗣️ SQUAWK! Hear that? (check silent switch if not)";
+  var b=this; setTimeout(syncMuteUI, 2600);
+});
 </script>
 <script>
 "use strict";
@@ -828,7 +863,7 @@ function newGame(diffKey) {
     streak: 0, combo: 1, bestCombo: 1,
     gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, pitch: 0, flap: 0, glide: 0, dizzy: 0, invuln: 0, face: 1, chomp: 0, beak: 0 },
     humans: [], drops: [], particles: [], bubbles: [], floaters: [], pavement: [], flyingFood: [],
-    practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, chipFlash: 0, readyPop: false,
+    practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, chipFlash: 0, readyPop: false, divingBtn: false, hintT: 0,
     camX: 0, cooldown: 0, chips: 70, chipBuff: 0,
     wind: 0, windState: "calm", windTimer: rand(5, 8),
     lastCount: 99, submitted: false, shake: 0
@@ -1037,6 +1072,13 @@ function update(dt) {
       var follow = Math.min(1, dt * 11); /* smooth lag, no jitter */
       g.vx += (wantVx - g.vx) * follow;
       g.vy += (wantVy - g.vy) * follow;
+    } else if (G.divingBtn && g.dizzy <= 0) {
+      /* DIVE! held: swoop toward nearest food carrier (or straight down) */
+      var tgt=null,bd=1e9;
+      G.humans.forEach(function(hh){ if(hh.carrier){var dd=Math.abs(hh.x-g.x); if(dd<bd){bd=dd;tgt=hh;}} });
+      var tx = tgt ? tgt.x : g.x, ty = groundY()-46;
+      g.vx += (clamp((tx-g.x)*7,-560,560)-g.vx)*Math.min(1,dt*9);
+      g.vy += (clamp((ty-g.y)*7,-560,620)-g.vy)*Math.min(1,dt*9);
     } else if (steer || vSteer) {
       g.vx += steer * 1900 * dt;
       g.vy += vSteer * 1900 * dt;
@@ -1071,6 +1113,11 @@ function update(dt) {
     G.camX += g.vx * dt * 0.55 + (REDUCED ? 0 : 4 * dt);
   }
   if (G.whooshT > 0) G.whooshT -= dt;
+  if (G.state==="playing" && !G.practice) {
+    G.hintT -= dt;
+    var carrierNear = G.humans.some(function(hh){return hh.carrier && Math.abs(hh.x-g.x)<260;});
+    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️ Drag DOWN / DIVE! steal 🍟 +25", "#ffe3a3", 19); G.hintT=7; }
+  }
   if (G.chipFlash > 0) G.chipFlash -= dt;
   if (g.chomp > 0) g.chomp -= dt;
   if (g.beak > 0) g.beak -= dt;
@@ -1654,8 +1701,8 @@ function drawHuman(h) {
     ctx.fillText(h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
     /* bobbing steal tag */
     var tagY = headY - 40 * s + Math.sin(G.t * 4.5 + h.walkPhase) * 3.5;
-    ctx.font = "700 " + Math.round(15 * s) + "px Fredoka, sans-serif";
-    var tag = h.carrier === "ice" ? "+30" : "+25";
+    ctx.font = "700 " + Math.round(16 * s) + "px Fredoka, sans-serif";
+    var tag = h.carrier === "ice" ? "⬇ STEAL +30" : "⬇ STEAL +25";
     var tw2 = ctx.measureText(tag).width + 16 * s;
     ctx.fillStyle = "#ffc53d";
     rr(x - tw2 / 2, tagY - 11 * s, tw2, 22 * s, 11 * s); ctx.fill();
@@ -1776,6 +1823,18 @@ function drawFX() {
   ctx.beginPath();
   ctx.ellipse(g.x, groundY() + 8, 40 * shadowScale, 8 * shadowScale, 0, 0, 6.29);
   ctx.fill();
+  /* swoop zone: dashed golden band where steals happen */
+  if (G.state === "playing") {
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,197,61," + (0.55 + Math.sin(G.t*5)*0.25) + ")";
+    ctx.lineWidth = 3; ctx.setLineDash([10,8]);
+    ctx.beginPath(); ctx.moveTo(8, groundY()-92); ctx.lineTo(W-8, groundY()-92); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(107,74,0,.92)"; ctx.font = "700 14px Fredoka, sans-serif";
+    ctx.textAlign = "left"; ctx.textBaseline = "bottom";
+    ctx.fillText("⬇ SWOOP ZONE", 12, groundY()-100);
+    ctx.restore();
+  }
   /* aim guide: dotted drop line + landing ring when SPLAT is ready */
   if (G.state === "playing" && G.cooldown <= 0 && G.chips >= 12) {
     var fallT = Math.sqrt(Math.max(0.01, 2 * (groundY() - g.y) / 1250));
@@ -1915,9 +1974,9 @@ function startLoop() {
 }
 
 var TUT_TEXT = [
-  "👆 Drag to fly — try a swoop!",
+  "👆 Drag to fly · 🔊 hear the squawk?",
   "💩 Line up the dots, tap SPLAT!",
-  "🍟 Swoop low & steal the chips! +25"
+  "⬇️ Drag DOWN (or hold DIVE!) — steal 🍟 +25"
 ];
 function tutShow() {
   var el = $("tutorial");
@@ -1984,6 +2043,7 @@ function startGame(practice) {
   syncHUD();
   startLoop();
   requestWakeLock();
+  if (muted) { var mb=$("mute-btn"); mb.classList.remove("muted-flash"); void mb.offsetWidth; mb.classList.add("muted-flash"); addFloater(W/2, 150, "🔇 Sound OFF — tap 🔊 top right", "#ffffff", 20); }
   SFX.squawk();
   if (G.gull) G.gull.beak = 0.35;
 }
@@ -2162,6 +2222,12 @@ canvas.addEventListener("pointercancel", function () { pointerInfo = null; dragT
 
 $("drop-btn").addEventListener("pointerdown", function (e) { e.preventDefault(); ensureAudio(); dropSplat(); });
 $("drop-btn").addEventListener("contextmenu", function (e) { e.preventDefault(); });
+var diveBtn=$("dive-btn");
+function diveOn(e){ e.preventDefault(); ensureAudio(); if(G){G.divingBtn=true;} diveBtn.classList.add("held"); SFX.whoosh(); }
+function diveOff(){ if(G){G.divingBtn=false;} diveBtn.classList.remove("held"); }
+diveBtn.addEventListener("pointerdown", diveOn);
+["pointerup","pointercancel","pointerleave"].forEach(function(ev){ diveBtn.addEventListener(ev, diveOff); });
+diveBtn.addEventListener("contextmenu", function(e){e.preventDefault();});
 $("squawk-btn").addEventListener("click", function () {
   ensureAudio(); SFX.squawk();
   if (G && G.state === "playing") {
@@ -2243,7 +2309,7 @@ window.BrightonSeagull = {
   getState: function () {
     return {
       screen: currentScreen, name: player.name, difficulty: player.difficulty,
-      guardActive: guardActive, tutorialDone: tutorialDone,
+      guardActive: guardActive, tutorialDone: tutorialDone, muted: muted, audioState: audioCtx ? audioCtx.state : "none",
       game: G ? {
         state: G.state, score: G.score, splats: G.splats, steals: G.steals, misses: G.misses,
         bonks: G.bonks, combo: G.combo, streak: G.streak, timeLeft: G.timeLeft, chips: G.chips,
