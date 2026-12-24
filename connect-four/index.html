@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#14532d"><meta name="description" content="Elf vs Santa Connect Four — drop elf and Santa pieces, get four in a row! Play family live or over days.">
-<meta property="og:title" content="NEW GAME: Elf vs Santa Connect Four"><meta property="og:description" content="Elves versus Santa — four in a row wins Christmas! Play anyone in the family, live or over days.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:title" content="NEW GAME: Elf vs Santa Connect Four"><meta property="og:description" content="Live competitive — elves versus Santa, four in a row wins Christmas! Challenge anyone in the family, live or over days.">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D6&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Elf vs Santa Connect Four — elf and Santa pieces on a Christmas board">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/connect-four/">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D6&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><link rel="manifest" href="../manifest.webmanifest">
 <title>Elf vs Santa Connect Four</title>
 <style>
@@ -257,6 +257,15 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
 .challengeBox summary:after{content:"+";float:right;color:#ffd166;font-size:20px;line-height:1}
 .challengeBox[open ] summary:after{content:"\2013"}
 .challengeBox .small{text-align:left;margin:2px 0 10px}
+.peoplePick{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 10px}
+.peoplePick .small{width:100%;margin:0}
+.personChip{display:inline-flex;align-items:center;gap:7px;border:0;border-radius:999px;padding:6px 13px 6px 6px;
+ font:inherit;font-size:15px;font-weight:900;color:#fff7ea;background:rgba(255,247,234,.16);cursor:pointer;min-height:40px}
+.personChip .pava{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+ background:linear-gradient(160deg,#1f9d63,#0f6b3e);color:#fff;font-size:14px}
+.personChip.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100}
+.personChip.sel .pava{background:linear-gradient(160deg,#e23b3b,#a41623)}
+.personChip:active{transform:scale(.96)}
 .sidePick button{font-size:16px;line-height:1.2;overflow-wrap:break-word}
 /* game: versus chips can never push text out */
 .vchip>span:last-child{min-width:0}.vchip small{overflow:hidden;text-overflow:ellipsis}
@@ -441,9 +450,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
    <button class="elfB" id="newElf"></button>
    <button class="santaB" id="newSanta"></button>
   </div>
-  <details class="challengeBox"><summary>Challenge someone specific</summary>
-   <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Their name" style="font-size:16px;padding:11px">
-   <p class="small">Only they can accept (48 hours). Leave blank and anyone can join. Either way, you drop the first piece straight away.</p>
+  <details class="challengeBox" id="challengeBox"><summary>Challenge someone specific</summary>
+   <div class="peoplePick" id="challengePeople"><p class="small">Loading family players…</p></div>
+   <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Or type their name" style="font-size:16px;padding:11px">
+   <p class="small">Tap a logged-in family player, or type a name. Only they can accept (48 hours). Leave blank and anyone can join. Either way, you drop the first piece straight away.</p>
   </details>
  </div>
  </div>
@@ -628,8 +638,8 @@ function parseMeta(m){if(!m)return{};if(typeof m==="object")return m;try{return 
 function buildGames(rows){var games={};
  rows.slice().sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))}).forEach(function(row){
   var m=parseMeta(row.meta);if(!m.gid)return;
-  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at};
-  var g=games[m.gid];if(!g)return;
+  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at,test:!!m.test};
+  var g=games[m.gid];if(!g)return;if(m.test)g.test=true;
   if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name))g.guest=row.name;
   if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
   if(m.t==="cancel"&&row.name===g.host)g.over="cancelled";
@@ -657,8 +667,13 @@ function sideName(g,side){return g.hostSide===side?g.host:g.guest}
 function sideOf(g,name){return name===g.host?g.hostSide:other(g.hostSide)}
 function sideLabel(s){return s==="elf"?"Elf":"Santa"}
 /* Legacy test games from before release are hidden from the lobby
-   (reset Dec 24) — no test player joins or plays any more. */
-function isTestName(n){return n==="TestElf"||n==="TestSanta"}
+   (reset Dec 24) — no test player joins or plays any more. Covers
+   test-flagged games AND games hosted/joined/targeted by a test
+   name, including plain "Test" (a pre-release waiting game under
+   that name was still showing in Waiting to join, Dec 24 15:10). */
+function isTestName(n){var s=String(n||"").trim().toLowerCase();
+ return s==="test"||s==="testelf"||s==="testsanta"||s==="muse test"}
+function piecesLabel(n){return n+(n===1?" piece":" pieces")+" dropped"}
 /* ---------- state ---------- */
 var mode=null; /* multiplayer only: {kind:'family', gid, g, mySide} */
 var lastMoveCount=-1,pollTimer=null;
@@ -671,11 +686,71 @@ $("nameGo").onclick=function(){var v=$("nameInput").value.trim().split(/\s+/)[0]
  try{localStorage.setItem("jjhq_player_name",v)}catch(e){}
  if(nameReturn==="s-settings"){paintSettings();show("s-settings")}else openLobby()};
 function openLobby(){show("s-lobby");$("lobbyHello").textContent="Hello "+myName()+"!";
+ registerLoggedPlayer();loadChallengePeople();
  refreshLobby();startPoll(function(){if($("s-lobby").classList.contains("on"))refreshLobby()})}
+/* Logged-in family players for the challenge picker: names from the
+   player-profiles board + recent visit boards (same sources the
+   splash presence strip and Battleships use), one-word normalised,
+   test/anonymous/self excluded, most recently seen first. Picking a
+   chip fills the exact name the challenge is wired to, so spelling
+   can never strand a challenge. */
+var challengePeopleAt=0;
+function fetchBoardRows(board){return fetch(EP+"?game=progressive-drawing-game&board="+board+"&limit=100&_="+Date.now())
+ .then(function(r){return r.json()}).then(function(d){return d.scores||[]}).catch(function(){return[]})}
+function loadChallengePeople(force){
+ if(!force&&Date.now()-challengePeopleAt<5*60*1000)return;
+ challengePeopleAt=Date.now();
+ var boards=["player-profiles","visit-splash","visit-christmas","visit-humbird",
+  "visit-minecraft","visit-elf-bowling","visit-brighton-seagull","visit-critter-rescue","visit-connect-four"];
+ Promise.all(boards.map(fetchBoardRows)).then(function(lists){
+  var me=myName().toLowerCase(),seen={};
+  lists.forEach(function(rows){rows.forEach(function(r){
+   var name=String(r.name||"").trim().split(/\s+/)[0].slice(0,15);
+   var key=name.toLowerCase();
+   if(!name||key===me||key==="anonymous"||key==="player"||key==="someone"||isTestName(r.name))return;
+   var at=Date.parse(r.played_at)||0;
+   if(!seen[key]||at>seen[key].at)seen[key]={name:name,at:at};
+  })});
+  var people=Object.keys(seen).map(function(k){return seen[k]})
+   .sort(function(a,b){return b.at-a.at||a.name.localeCompare(b.name)}).slice(0,24);
+  var box=$("challengePeople");if(!box)return;
+  if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
+  box.innerHTML=people.map(function(p){
+   return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+esc(p.name.charAt(0).toUpperCase())+'</span>'+esc(p.name)+'</button>'}).join("");
+  box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
+   var was=b.classList.contains("sel");
+   box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
+   if(was){$("targetInput").value=""}
+   else{b.classList.add("sel");$("targetInput").value=b.getAttribute("data-person")}
+  }});
+  var cur=($("targetInput").value||"").trim().toLowerCase();
+  if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
+   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
+ })}
+$("challengeBox").addEventListener("toggle",function(){if(this.open)loadChallengePeople()});
+$("targetInput").addEventListener("input",function(){
+ var cur=this.value.trim().toLowerCase();
+ document.querySelectorAll("#challengePeople .personChip").forEach(function(b){
+  b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)})});
+/* Register this player on the player-profiles board (once a day per
+   name) so they show up in everyone else's challenge list even if
+   they arrived by deep link and never set a name on the splash. */
+function registerLoggedPlayer(){var name=myName();if(!name||isTestName(name))return;
+ var stamp=name+"|"+new Date().toISOString().slice(0,10);
+ try{if(localStorage.getItem("jjhq_c4_profile_ping")===stamp)return;
+  localStorage.setItem("jjhq_c4_profile_ping",stamp)}catch(e){}
+ var icon="";try{icon=localStorage.getItem("jjhq_player_icon")||""}catch(e){}
+ fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+  body:JSON.stringify({game:"progressive-drawing-game",board:"player-profiles",name:name,
+   score:Math.floor((Date.now()-Date.UTC(2026,0,1))/21600000),
+   run_id:deviceId()+"-c4name-"+Date.now().toString(36),
+   played_at:new Date().toISOString(),
+   meta:{device_id:deviceId(),page:"connect-four",kind:"name-set",event:"name-set",icon:icon}})})
+  .catch(function(){})}
 function refreshLobby(){fetchRows().then(function(rows){
  if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";return}
  var games=buildGames(rows),me=myName(),mine=[],open=[];
- Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled"||isTestName(g.host)||isTestName(g.guest))return;
+ Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled"||g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
   if(g.host===me||g.guest===me)mine.push(g);
   else if(!g.guest&&!g.over&&(!g.target||g.target===me))open.push(g)});
  mine.sort(function(a,b){var ay=!a.over&&a.turn===me?0:1,by=!b.over&&b.turn===me?0:1;
