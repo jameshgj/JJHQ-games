@@ -287,6 +287,37 @@
   .update-toast-close{ flex:0 0 auto; width:30px; height:30px; border:0; border-radius:50%; background:rgba(255,255,255,.22); color:#fff; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; line-height:1; }
   .update-toast-main:focus-visible, .update-toast-close:focus-visible{ outline:3px solid #4aa8ff; outline-offset:2px; }
   footer{ text-align:center; color:var(--muted); font-weight:700; font-size:13.5px; line-height:1.45; margin:28px 12px 0; }
+
+  /* Header overhaul (James, 24 Dec 2026): as fun as the tiles */
+  header{margin:2px 0 4px;padding:18px 14px 16px;border-radius:28px;color:#fff;overflow:hidden;isolation:isolate;
+    background:linear-gradient(135deg,#3d2b8f 0%,#7a3fd1 34%,#e84393 68%,#ff8a3d 100%);
+    box-shadow:0 8px 0 rgba(43,33,64,.18)}
+  header::before{content:"";position:absolute;inset:-40% -10% auto;height:75%;z-index:-1;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(255,255,255,.34),transparent);transform:rotate(-8deg)}
+  header::after{content:"✦  ●  ✦  ▲  ✦";position:absolute;top:8px;right:14px;font-size:11px;letter-spacing:7px;color:rgba(255,255,255,.75);animation:heroSparkle 2.4s ease-in-out infinite}
+  @keyframes heroSparkle{0%,100%{opacity:.45;transform:translateY(0)}50%{opacity:1;transform:translateY(3px)}}
+  header h1{font-size:clamp(29px,8.2vw,46px);text-shadow:0 3px 0 rgba(43,33,64,.28);white-space:nowrap}
+  header h1 .hl:nth-child(5n+1){color:#ffe066}header h1 .hl:nth-child(5n+2){color:#7bf1d3}
+  header h1 .hl:nth-child(5n+3){color:#fff}header h1 .hl:nth-child(5n+4){color:#ffb3d9}
+  header h1 .hl:nth-child(5n){color:#a8e6ff}header h1 .amp{color:#ffe066}
+  .hero-chars{display:flex;justify-content:center;align-items:flex-end;gap:2px;height:58px;margin:2px auto 0;max-width:420px}
+  .hero-chars svg{height:58px;width:auto;overflow:visible;filter:drop-shadow(0 3px 0 rgba(43,33,64,.22))}
+  .hero-chars .hc-bob{animation:bob 2.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-wing{animation:wing .45s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:20% 80%}
+  .hero-chars .hc-wiggle{animation:wiggle 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+  .hero-chars .hc-swing{animation:swing 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:10% 90%}
+  header .tagline{margin-top:0;color:#fff;font-size:16px;text-shadow:0 2px 0 rgba(43,33,64,.25)}
+  header .presence-strip{background:rgba(255,255,255,.93);color:#3a2f55;margin-top:9px;padding:6px 12px;box-shadow:0 3px 0 rgba(43,33,64,.18)}
+  header .header-btns{flex-wrap:nowrap;gap:7px;margin-top:11px}
+  header .share-btn,header .sound-btn,header .gear-btn{min-height:44px;padding:9px 15px;background:rgba(255,255,255,.94);color:#2b2140;box-shadow:0 4px 0 rgba(43,33,64,.25);white-space:nowrap}
+  header .share-btn{background:#2b2140;color:#fff}
+  header .gear-btn{width:46px;padding:9px 0;font-size:18px}
+  header .name-box{margin-top:10px}
+  header .name-form{background:rgba(255,255,255,.93);color:#2b2140;padding:11px 13px}
+  header .name-hint{color:#6f6486}
+  header .name-set{margin:0;color:#fff;font-size:14.5px;text-shadow:0 1px 0 rgba(43,33,64,.3)}
+  header .name-edit{background:rgba(255,255,255,.94);color:#2b2140;min-height:36px;padding:6px 12px}
+  @media(max-width:380px){header{padding:16px 9px 14px}header .share-btn,header .sound-btn{padding:9px 11px;font-size:13.5px}.hero-chars{gap:0}.hero-chars svg{height:50px}}
   @media (prefers-reduced-motion: reduce){
     *{ transition:none !important; animation:none !important; }
     html{ scroll-behavior:auto; }
@@ -324,6 +355,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   </div>
   <header>
     <h1 id="mainTitle" aria-label="JJHQ Games and Books"><span aria-hidden="true"><span class="hl" style="--i:0">J</span><span class="hl" style="--i:1">J</span><span class="hl" style="--i:2">H</span><span class="hl" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span> <span class="hl amp" style="--i:9">&amp;</span> <span class="hl" style="--i:10">B</span><span class="hl" style="--i:11">o</span><span class="hl" style="--i:12">o</span><span class="hl" style="--i:13">k</span><span class="hl" style="--i:14">s</span></span></h1>
+    <div class="hero-chars" aria-hidden="true"><svg viewBox="0 0 360 70">
+      <g class="hc-bob"><ellipse cx="38" cy="42" rx="24" ry="16" fill="#12b886" transform="rotate(-14 38 42)"/><circle cx="59" cy="31" r="12" fill="#0ca678"/><path d="M57 21q3-10 12-12q-2 9-7 12z" fill="#e84393"/><circle cx="63" cy="30" r="2.8" fill="#17301f"/><path d="M69 34 L94 40 L70 41Z" fill="#f5b942"/><ellipse class="hc-wing" cx="34" cy="36" rx="14" ry="7" fill="#e84393"/></g>
+      <g class="hc-wiggle"><path d="M112 66 L128 24 L144 66Z" fill="#1f9d55"/><path d="M128 12l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#ffe066"/><circle cx="121" cy="48" r="5" fill="#ff5964"/><circle cx="136" cy="55" r="5" fill="#35a7e8"/><circle cx="128" cy="38" r="5" fill="#ffe066"/></g>
+      <g class="hc-bob"><ellipse cx="183" cy="44" rx="27" ry="17" fill="#fff"/><path class="hc-wing" d="M166 40 Q150 12 176 24 Q190 32 184 44Z" fill="#e8f4ff"/><circle cx="207" cy="34" r="13" fill="#fff"/><circle cx="211" cy="32" r="2.8" fill="#17301f"/><circle cx="204" cy="40" r="4" fill="#ffb3d9"/><path d="M218 36 L240 41 L219 45Z" fill="#ff8a3d"/><path d="M176 60v7M190 60v7" stroke="#ff8a3d" stroke-width="3" stroke-linecap="round"/></g>
+      <g class="hc-swing"><ellipse cx="266" cy="46" rx="23" ry="18" fill="#ffd93d"/><circle cx="286" cy="34" r="14" fill="#ffd93d"/><circle cx="290" cy="32" r="2.8" fill="#17301f"/><path d="M298 36q12 2 8 7q-5 5-12 1z" fill="#ff8a3d"/><path d="M274 23q8-12 18-8q-4 8-12 10z" fill="#e2574c"/><ellipse cx="258" cy="44" rx="11" ry="7" fill="#f5b942"/></g>
+      <g class="hc-bob"><circle cx="330" cy="42" r="21" fill="#fff"/><circle cx="316" cy="25" r="9" fill="#2b2140"/><circle cx="344" cy="25" r="9" fill="#2b2140"/><ellipse cx="322" cy="40" rx="6" ry="8" fill="#2b2140" transform="rotate(-18 322 40)"/><ellipse cx="339" cy="40" rx="6" ry="8" fill="#2b2140" transform="rotate(18 339 40)"/><circle cx="323" cy="39" r="2.2" fill="#fff"/><circle cx="338" cy="39" r="2.2" fill="#fff"/><ellipse cx="330" cy="50" rx="4" ry="3" fill="#2b2140"/><path d="M314 27q16-14 32 0l-4 7q-12-7-24 0z" fill="#e2574c"/><circle cx="347" cy="27" r="5" fill="#fff"/></g>
+    </svg></div>
     <p class="tagline">Pick a game or a book!</p>
     <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="header-btns">
