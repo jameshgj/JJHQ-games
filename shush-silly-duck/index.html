@@ -67,6 +67,8 @@
   .setup-chip{width:100%;text-align:center;font-size:15px;}
   .chip-row{display:flex;gap:10px;justify-content:center;margin-top:12px;}
   .best-line{text-align:center;font-weight:900;color:#ffe9a8;margin-top:12px;font-size:15px;min-height:20px;}
+  .sound-test{width:100%;margin-top:12px;}
+  .sound-hint{text-align:center;font-weight:800;color:#c9d3ff;margin:8px 2px 0;font-size:13px;line-height:1.35;}
 
   /* ---------- scene ---------- */
   .scene{
@@ -117,7 +119,10 @@
   .thought::after{content:"";position:absolute;left:14px;bottom:-13px;width:12px;height:12px;background:#fff;border-radius:50%;
     box-shadow:-9px 9px 0 -3px #fff;}
   @keyframes thoughtBob{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
-  .thought .want-label{font-size:13px;color:var(--ink-soft);display:block;text-align:center;line-height:1;}
+  .thought .want-label{font-size:13px;color:var(--ink-soft);display:block;text-align:center;line-height:1.15;}
+  .thought{min-width:96px;text-align:center;}
+  .thought .decoy{opacity:.4;font-size:13px;}
+  .thought.combo{border:3px dashed var(--pink);}
   .tool-badge{position:absolute;z-index:7;font-size:34px;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4));display:none;}
   .floaty{position:absolute;z-index:8;pointer-events:none;font-size:24px;animation:floatUp 1.15s ease-out forwards;}
   @keyframes floatUp{0%{transform:translateY(0) scale(.7);opacity:0;}18%{opacity:1;transform:translateY(-10px) scale(1.15);}
@@ -200,10 +205,11 @@
   }
   .act .ic{font-size:32px;display:block;line-height:1.15;}
   .act:active{transform:translateY(3px);}
-  .act.want{outline:4px solid var(--gold);animation:wantPulse .8s ease-in-out infinite alternate;}
-  @keyframes wantPulse{from{box-shadow:0 5px 0 rgba(16,20,60,.35),0 0 0 0 rgba(255,183,3,.0);}
-    to{box-shadow:0 5px 0 rgba(16,20,60,.35),0 0 0 7px rgba(255,183,3,.45);}}
-  .act.tool-on{background:linear-gradient(180deg,#ffe066,#ffb703);}
+  /* No button ever glows with the answer (James, Dec 24): the thought
+     bubble is the only clue — look up, then choose below. Buttons stay
+     equal; only the brush tool the player picked themselves is marked,
+     in blue, never gold. */
+  .act.tool-on{background:linear-gradient(180deg,#cfe9ff,#9fd4ff);outline:3px solid var(--sky);}
   .act .cd{position:absolute;left:0;right:0;bottom:0;background:rgba(35,42,94,.38);height:0%;pointer-events:none;}
   .act.cooling{filter:saturate(.45);}
   .act .holdring{position:absolute;inset:0;background:rgba(255,143,178,.45);height:0%;top:auto;pointer-events:none;}
@@ -282,6 +288,8 @@
     <button class="chip" id="boardBtn" type="button">🏆 Board</button>
     <button class="chip" id="gearBtn" type="button">⚙️ Gear</button>
   </div>
+  <button class="chip sound-test" id="soundTestBtn" type="button">🔊 Test sound — quack!</button>
+  <p class="sound-hint">No quack? Check the silent switch 🔕 and volume — the duck quacks louder the more upset he gets.</p>
   <div class="best-line" id="bestLine"></div>
 </section>
 
@@ -322,7 +330,7 @@
     <div class="pill">🏆 Best <span id="bestVal">0</span></div>
   </div>
   <div class="scene" id="gameScene"></div>
-  <div class="hint-line" id="hintLine">Stroke the duck to pet him! ✋</div>
+  <div class="hint-line" id="hintLine">What's he dreaming of? 💭 Look up… then choose below!</div>
   <div class="actions" id="actionBar"></div>
 </section>
 
@@ -401,9 +409,9 @@
   <div class="sheet-card">
     <h2>❓ How to play</h2>
     <div class="how-step"><span class="ic">🦆</span><span>The duck gets <b>upset</b> and quacks louder and sillier — honks, trumpet, even opera!</span></div>
-    <div class="how-step"><span class="ic">💭</span><span>His <b>thought bubble</b> shows what he wants. Doing that nice thing calms him <b>extra</b> and builds your combo ✨</span></div>
+    <div class="how-step"><span class="ic">💭</span><span>His <b>thought bubble</b> is the only clue — no button glows! Sometimes it's a picture, sometimes a silly riddle, and in later rounds <b>two wishes</b> in a row. Look up, then choose below 👀</span></div>
     <div class="how-step"><span class="ic">✋</span><span><b>Stroke</b> him to pet, tap 🪮 then stroke to brush, tap 🍞 for a snack, <b>hold</b> 🤗 to cuddle, tap 🎵 to sing.</span></div>
-    <div class="how-step"><span class="ic">😴</span><span>Any nice thing helps a bit. But if he stays super loud, the <b>wake-up meter</b> fills… and the sleeper wakes!</span></div>
+    <div class="how-step"><span class="ic">😴</span><span>Any nice thing helps a <b>little</b> — the wished-for thing calms him <b>extra</b> and builds your combo ✨ But if he stays super loud, the <b>wake-up meter</b> fills… and the sleeper wakes!</span></div>
     <div class="how-step"><span class="ic">💛</span><span>Keep him calm for a streak, survive the rounds — he gets upset faster each round!</span></div>
   </div>
   <div class="spacer"></div>
@@ -438,13 +446,27 @@ var ACTIONS = {
   sing:   {icon:"🎵", label:"Sing",   calm:11,  cd:8}
 };
 var ACTION_ORDER = ["pet","brush","snack","cuddle","sing"];
-var WANT_HINT = {
-  pet:"Duck wants pets! Stroke him ✋",
-  brush:"Duck wants a brush! Tap 🪮 then stroke him",
-  snack:"Duck wants a snack! Tap 🍞",
-  cuddle:"Duck wants a cuddle! Hold 🤗",
-  sing:"Duck wants a song! Tap 🎵"
+/* The hint line NEVER names the needed action — it only points eyes
+   up to the thought bubble, then back down to the equal buttons. */
+function genericHint(g){
+  if(!g) return "What's he dreaming of? 💭 Look up… then choose below!";
+  if(g.upset >= 93) return "OPERA duck! 🎭 What's in the bubble?! 💭";
+  if(g.upset >= 65) return "Quick — read his thought bubble! 💭👀";
+  if(g.want2) return "Two wishes! 💭 First one first…";
+  if(g.clueStyle === "vague") return "A riddle bubble! 💭 What could it mean?";
+  return "What's he dreaming of? 💭 Look up… then choose below!";
+}
+/* Vague/funny thought-bubble clues: a face + a riddle, not the button
+   picture. Clear clues (early rounds) use the action icon + label. */
+var WANT_LABEL = {pet:"pet me",brush:"brush me",snack:"snack please",cuddle:"cuddle me",sing:"sing to me"};
+var VAGUE_CLUES = {
+  pet:   [["🥺","a gentle hello…"],["💛","soft and kind…"],["🫠","melty feelings…"]],
+  brush: [["🪶","feathers everywhere!"],["✨","feeling scruffy…"],["🌀","a bad feather day…"]],
+  snack: [["😋","tummy rumbles…"],["🤤","something yummy…"],["👀","eyeing the pond snacks…"]],
+  cuddle:[["🥹","feeling wobbly…"],["💗","needs a squeeze…"],["🧸","teddy feelings…"]],
+  sing:  [["👂","ears are bored…"],["🌙","a sleepy tune…"],["🎶","humming inside…"]]
 };
+var DECOY_DREAMS = ["🚀","🌈","🍕","🏰","🦖","🎈"]; /* silly extra dreams, never a need */
 
 var setup = {sleeper:"baby", difficulty:"normal", done:false};
 try{
@@ -534,7 +556,7 @@ function buildScene(el, opts){
     + '<div class="duck-wrap"><div class="duck-shake"><div class="duck-bob" id="'+(opts.duckId||"")+'">'+duckSVG()+'</div></div></div>'
     + (opts.bubbles
         ? '<div class="bubble quack-bubble" id="quackBubble">peep…</div>'
-          + '<div class="thought" id="thoughtBubble">💭 <span id="wantIcon">✋</span><span class="want-label" id="wantLabel">pet me</span></div>'
+          + '<div class="thought" id="thoughtBubble">💭 <span id="wantIcon">✋</span> <span class="decoy" id="wantDecoy"></span><span class="want-label" id="wantLabel">pet me</span></div>'
           + '<div class="tool-badge" id="toolBadge">🪮</div>'
           + '<div class="popup" id="popup"></div><div class="banner" id="banner"></div>'
         : opts.sorry
@@ -551,12 +573,42 @@ function audio(){
       var Ctx = window.AudioContext || window.webkitAudioContext;
       if(!Ctx) return null;
       AC = new Ctx();
-      masterGain = AC.createGain(); masterGain.gain.value = 0.55; masterGain.connect(AC.destination);
+      /* Loud master through a compressor: the old 0.55 master x 0.07 peep
+         was effectively silent on a phone speaker. */
+      masterGain = AC.createGain(); masterGain.gain.value = 0.95;
+      var comp = AC.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 6;
+      masterGain.connect(comp); comp.connect(AC.destination);
     }
-    if(AC.state === "suspended") AC.resume();
+    if(AC.state !== "running"){
+      var pr = AC.resume();
+      if(pr && pr.catch) pr.catch(function(){});
+    }
     return AC;
   }catch(e){ return null; }
 }
+/* iOS/Safari unlock: resume + a 1-sample silent buffer inside EVERY
+   gesture, not just Play — contexts get suspended aggressively and the
+   ambient quacks happen between taps, with no gesture of their own. */
+function unlockAudio(){
+  if(muted) return null;
+  var ac = audio(); if(!ac) return null;
+  try{
+    if(ac.state !== "running"){
+      var pr = ac.resume();
+      if(pr && pr.catch) pr.catch(function(){});
+    }
+    var b = ac.createBuffer(1, 1, 22050), src = ac.createBufferSource();
+    src.buffer = b; src.connect(masterGain || ac.destination); src.start(0);
+  }catch(e){}
+  return ac;
+}
+["pointerdown","touchend","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev, function(){ unlockAudio(); }, true);
+});
+document.addEventListener("visibilitychange", function(){
+  if(!document.hidden && !muted) audio();
+});
 function tone(freqA, freqB, dur, type, vol, delay, vibrato){
   var ac = audio(); if(!ac) return;
   var t0 = ac.currentTime + (delay||0);
@@ -586,16 +638,40 @@ function noiseBurst(dur, filterFreq, vol, delay, type){
   var g = ac.createGain(); g.gain.value = vol||0.2;
   src.connect(f); f.connect(g); g.connect(masterGain); src.start(t0);
 }
-function sndQuack(stage){
-  if(stage<=0){ tone(520,340,0.13,"sawtooth",0.07); }
-  else if(stage===1){ tone(430,240,0.17,"sawtooth",0.15); noiseBurst(0.1,900,0.05); }
-  else if(stage===2){ tone(480,210,0.22,"sawtooth",0.24); tone(240,140,0.22,"square",0.1); noiseBurst(0.14,750,0.09); }
-  else if(stage===3){ tone(196,185,0.3,"square",0.26); tone(392,370,0.3,"square",0.14); } /* honk */
-  else if(stage===4){ tone(466,932,0.34,"sawtooth",0.2); tone(466,932,0.34,"square",0.08); noiseBurst(0.2,1800,0.05); } /* trumpet */
-  else { /* opera */
-    var notes=[523,659,784,1047];
-    for(var i=0;i<notes.length;i++) tone(notes[i],notes[i]*1.01,0.26,"sine",0.22,i*0.17,true);
+function quackOnce(stage, at){
+  at = at || 0;
+  if(stage<=0){ /* peep — gentle, but actually audible now */
+    tone(520,340,0.14,"sawtooth",0.20,at); tone(1040,680,0.12,"triangle",0.08,at);
   }
+  else if(stage===1){ /* quack */
+    tone(430,240,0.18,"sawtooth",0.38,at); tone(215,140,0.18,"square",0.16,at);
+    noiseBurst(0.1,900,0.14,at);
+  }
+  else if(stage===2){ /* QUACK! */
+    tone(480,210,0.22,"sawtooth",0.48,at); tone(240,140,0.22,"square",0.22,at);
+    noiseBurst(0.14,750,0.20,at);
+  }
+  else if(stage===3){ /* HONK!! */
+    tone(196,185,0.3,"square",0.50,at); tone(392,370,0.3,"square",0.28,at);
+    noiseBurst(0.16,600,0.14,at);
+  }
+  else if(stage===4){ /* trumpet TOOT!!! */
+    tone(466,932,0.34,"sawtooth",0.42,at); tone(466,932,0.34,"square",0.18,at);
+    noiseBurst(0.2,1800,0.12,at);
+  }
+  else { /* opera LA LA LAAA!!!! */
+    var notes=[523,659,784,1047];
+    for(var i=0;i<notes.length;i++)
+      tone(notes[i],notes[i]*1.01,0.28,"sine",0.40,at+i*0.17,true);
+    tone(1047,1047,0.42,"triangle",0.20,at+0.68,true);
+  }
+}
+function sndQuack(stage){
+  quackOnce(stage, 0);
+  /* really upset = double quack/honk/toot (opera is already a run of notes) */
+  if(stage===2) quackOnce(stage, 0.27);
+  else if(stage===3) quackOnce(stage, 0.36);
+  else if(stage===4) quackOnce(stage, 0.40);
 }
 function sndAction(kind, matched){
   if(kind==="pet"){ tone(140,110,0.28,"sine",0.16,0,true); noiseBurst(0.16,500,0.05,0,"lowpass"); }
@@ -605,7 +681,7 @@ function sndAction(kind, matched){
   else if(kind==="sing"){ var n=[392,440,523,440,392]; for(var i=0;i<n.length;i++) tone(n[i],n[i],0.24,"triangle",0.16,i*0.2); }
   if(matched){ tone(880,880,0.16,"sine",0.16,0.08); tone(1319,1319,0.24,"sine",0.16,0.2); }
 }
-function sndWake(){ tone(880,660,0.3,"square",0.16); tone(660,880,0.3,"square",0.16,0.28); sndQuack(2); }
+function sndWake(){ tone(880,660,0.3,"square",0.28); tone(660,880,0.3,"square",0.28,0.28); sndQuack(2); }
 function sndClick(){ tone(700,520,0.08,"triangle",0.12); }
 function sndRound(){ var n=[523,659,784]; for(var i=0;i<n.length;i++) tone(n[i],n[i],0.2,"triangle",0.16,i*0.13); }
 
@@ -624,8 +700,9 @@ function newGame(diffKey, sleeperKey, rng){
     difficulty:diffKey, sleeper:sleeperKey, rng:rng||Math.random,
     t:0, upset:22, wake:0, score:0, round:1, combo:1, maxCombo:1,
     calmStreak:0, bestStreak:0, calmTime:0,
-    want:"pet", wantT:0, surgeT:14+ (rng?rng():Math.random())*8,
-    quackT:1.2, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
+    want:"pet", want2:null, comboStage:0, clueStyle:"clear", clueIdx:0, decoy:null,
+    wantT:0, surgeT:14+ (rng?rng():Math.random())*8,
+    quackT:0.9, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
     channel:null, over:false, events:[], matched:0, actions:0
   };
 }
@@ -633,26 +710,67 @@ function pickWant(g){
   var pool = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
   if(!pool.length) pool = ACTION_ORDER.filter(function(a){ return a!==g.want; });
   g.want = pool[Math.floor(g.rng()*pool.length)];
-  g.wantT = 0;
+  g.wantT = 0; g.want2 = null; g.comboStage = 0;
+  /* Sophistication escalates by round (James, Dec 24): round 1 clear
+     pictures while you learn; then silly riddle bubbles; from round 4
+     sometimes TWO wishes in a row. A decoy dream may drift by too. */
+  var r = g.rng();
+  if(g.round >= 4 && r < 0.35){
+    var pool2 = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
+    if(pool2.length){
+      g.want2 = pool2[Math.floor(g.rng()*pool2.length)];
+      g.clueStyle = "combo";
+    } else g.clueStyle = "vague";
+  }
+  else if(g.round >= 2 && r < 0.75) g.clueStyle = "vague";
+  else g.clueStyle = "clear";
+  g.clueIdx = Math.floor(g.rng()*3);
+  g.decoy = (g.round >= 3 && g.rng() < 0.3)
+    ? DECOY_DREAMS[Math.floor(g.rng()*DECOY_DREAMS.length)] : null;
+}
+function clueFor(g){
+  if(g.clueStyle === "combo" && g.want2)
+    return {icon:ACTIONS[g.want].icon+"➜"+ACTIONS[g.want2].icon, label:"two wishes!"};
+  if(g.clueStyle === "combo2")
+    return {icon:ACTIONS[g.want].icon, label:"then this one!"};
+  if(g.clueStyle === "vague"){
+    var v = VAGUE_CLUES[g.want][g.clueIdx % VAGUE_CLUES[g.want].length];
+    return {icon:v[0], label:v[1]};
+  }
+  return {icon:ACTIONS[g.want].icon, label:WANT_LABEL[g.want]};
 }
 function applyAction(g, kind){
   if(g.over || !ACTIONS[kind]) return null;
   if(g.cds[kind] > 0) return null;
   var matched = (kind === g.want);
-  var calm = ACTIONS[kind].calm * (matched ? 1.9 : 1);
+  /* Wrong kindness still helps — but only a little. Reading the bubble
+     and matching the wish is what really calms him. */
+  var calm = ACTIONS[kind].calm * (matched ? 1.9 : 0.45);
+  var comboComplete = matched && g.comboStage === 1;
+  if(comboComplete) calm *= 1.25;
   g.upset = Math.max(0, g.upset - calm);
   g.actions++;
+  var advanced = false;
   if(matched){
     g.combo = Math.min(5, g.combo + 1);
     g.maxCombo = Math.max(g.maxCombo, g.combo);
     g.matched++;
     g.score += Math.round(10 * g.combo * DIFFS[g.difficulty].scoreMul);
-    pickWant(g);
+    if(comboComplete) g.score += Math.round(25 * DIFFS[g.difficulty].scoreMul);
+    if(g.want2){
+      /* first of two wishes done — bubble now shows the second */
+      g.want = g.want2; g.want2 = null; g.comboStage = 1;
+      g.clueStyle = "combo2"; g.wantT = 0; advanced = true;
+    } else {
+      g.comboStage = 0;
+      pickWant(g);
+    }
   } else {
-    g.score += 5;
+    g.score += 2;
   }
   if(ACTIONS[kind].cd) g.cds[kind] = ACTIONS[kind].cd;
-  var ev = {type:"action", kind:kind, matched:matched, calm:calm};
+  var ev = {type:"action", kind:kind, matched:matched, calm:calm,
+            advanced:advanced, comboComplete:comboComplete};
   g.events.push(ev);
   return ev;
 }
@@ -677,7 +795,7 @@ function stepGame(g, dt){
   }
   /* want expires after a while (no penalty, he just fancies something else) */
   g.wantT += dt;
-  if(g.wantT > 13) pickWant(g);
+  if(g.wantT > ((g.want2 || g.comboStage || g.clueStyle==="vague") ? 16 : 13)) pickWant(g);
   /* cooldowns */
   for(var k in g.cds) if(g.cds[k]>0) g.cds[k] = Math.max(0, g.cds[k]-dt);
   /* channelled kindness (cuddle hold / singing) calms over time */
@@ -706,7 +824,7 @@ function stepGame(g, dt){
   g.quackT -= dt;
   if(g.quackT <= 0){
     var st = stageOf(g.upset);
-    g.quackT = [3.4,2.6,1.9,1.35,1.0,0.85][st] * (0.85 + g.rng()*0.3);
+    g.quackT = [2.8,2.2,1.6,1.15,0.9,0.75][st] * (0.85 + g.rng()*0.3);
     g.events.push({type:"quack", stage:st});
   }
   if(g.wake >= 100){
@@ -886,10 +1004,12 @@ function refreshMute(){
   var gm = $("gearMute");
   gm.textContent = muted ? "Off" : "On";
   gm.setAttribute("aria-pressed", muted?"false":"true");
+  var st = $("soundTestBtn");
+  if(st) st.textContent = muted ? "🔇 Sound is OFF — tap to turn on + quack" : "🔊 Test sound — quack!";
 }
 function setMuted(m){
   muted = m; storeSet("shush_muted", m?"1":"0"); refreshMute();
-  if(!m) sndClick();
+  if(!m){ unlockAudio(); sndQuack(1); } /* unmuting proves itself with a quack */
 }
 
 /* ================= questions ================= */
@@ -1022,12 +1142,18 @@ function renderGame(){
     bubble.style.fontSize = [16,18,21,24,26,27][st] + "px";
     bubble.style.transform = "scale(" + [0.9,1,1.04,1.08,1.1,1.12][st] + ") rotate(" + (st>=3?-3:0) + "deg)";
   }
-  if(G.want !== lastWant){
-    lastWant = G.want;
-    $("wantIcon").textContent = ACTIONS[G.want].icon;
-    $("wantLabel").textContent = {pet:"pet me",brush:"brush me",snack:"snack please",cuddle:"cuddle me",sing:"sing to me"}[G.want];
-    $("hintLine").textContent = WANT_HINT[G.want];
-    ACTION_ORDER.forEach(function(k){ $("act-"+k).classList.toggle("want", k===G.want); });
+  var wantKey = G.want+"|"+(G.want2||"")+"|"+G.clueStyle+"|"+G.clueIdx+"|"+(G.decoy||"")+"|"+G.comboStage;
+  if(wantKey !== lastWant){
+    lastWant = wantKey;
+    var clue = clueFor(G);
+    $("wantIcon").textContent = clue.icon;
+    $("wantIcon").style.fontSize = (G.clueStyle==="combo" && G.want2) ? "15px" : "";
+    $("wantLabel").textContent = clue.label;
+    $("wantDecoy").textContent = G.decoy ? G.decoy+"?" : "";
+    $("thoughtBubble").classList.toggle("combo", G.clueStyle==="combo" || G.clueStyle==="combo2");
+    $("thoughtBubble").setAttribute("aria-label", "Duck is dreaming: " + clue.label);
+    if(tool !== "brush" && !cuddleHeld) $("hintLine").textContent = genericHint(G);
+    /* buttons stay equal — no .want highlight, ever */
   }
   ACTION_ORDER.forEach(function(k){
     var btn = $("act-"+k), cd = G.cds[k], full = ACTIONS[k].cd;
@@ -1075,6 +1201,7 @@ function duckReact(kind, matched){
 }
 
 /* ================= actions from the player ================= */
+var lastWrongPopup = 0;
 function doAction(kind){
   if(!G || G.over) return null;
   var ev = applyAction(G, kind);
@@ -1084,18 +1211,27 @@ function doAction(kind){
   }
   sndAction(kind, ev.matched);
   duckReact(kind, ev.matched);
-  if(ev.matched) popup("Just what he wanted! ✨ ×"+G.combo, "#ffe066");
+  if(ev.comboComplete) popup("Both wishes! 🎉✨ ×"+G.combo, "#ffe066");
+  else if(ev.advanced) popup("One wish done! 💭➜", "#ffe066");
+  else if(ev.matched) popup("Just what he dreamed! ✨ ×"+G.combo, "#ffe066");
+  else if(Date.now() - lastWrongPopup > 1400){
+    lastWrongPopup = Date.now();
+    var lines = ["Lovely, but not quite! 🦆💭","He appreciates it… still dreaming 💭",
+                 "Nice try — check the bubble! 👀💭","Kind! But his dream says… 💭"];
+    popup(lines[Math.floor(Math.random()*lines.length)], "#dfe5ff");
+    floaty("💭?", 30, 30);
+  }
   renderGame();
   return ev;
 }
 function tapAction(kind){
-  audio(); /* unlock on tap */
+  unlockAudio(); /* unlock on tap */
   if(kind==="pet"){ doAction("pet"); return; }
   if(kind==="brush"){
     tool = tool==="brush" ? "pet" : "brush";
     sndClick();
     $("hintLine").textContent = tool==="brush"
-      ? "Brush on! Stroke the duck 🪮" : WANT_HINT[G ? G.want : "pet"];
+      ? "Brush in hand — stroke him! 🪮" : genericHint(G);
     if(tool==="brush") doAction("brush"); /* one friendly brush stroke right away */
     renderGame();
     return;
@@ -1103,18 +1239,18 @@ function tapAction(kind){
   if(kind==="snack"){ doAction("snack"); return; }
   if(kind==="sing"){
     var ev = doAction("sing");
-    if(ev && G) G.channel = {kind:"sing", t:0, dur:2.4, rate:1.8};
+    if(ev && G) G.channel = {kind:"sing", t:0, dur:2.4, rate:ev.matched?1.8:0.8};
     return;
   }
 }
 var cuddleHeld = false;
 function startCuddle(){
-  audio();
+  unlockAudio();
   if(!G || G.over || cuddleHeld) return;
   var ev = doAction("cuddle");
   if(ev){
     cuddleHeld = true;
-    G.channel = {kind:"cuddle", t:0, dur:2.0, rate:3};
+    G.channel = {kind:"cuddle", t:0, dur:2.0, rate:ev.matched?3:1.3};
     $("hintLine").textContent = "Hold… cuddling 🤗💗";
   }
 }
@@ -1122,7 +1258,7 @@ function endCuddle(){
   if(!cuddleHeld) return;
   cuddleHeld = false;
   if(G && G.channel && G.channel.kind==="cuddle") G.channel = null;
-  if(G) $("hintLine").textContent = WANT_HINT[G.want];
+  if(G) $("hintLine").textContent = genericHint(G);
 }
 
 /* stroking the duck: pet (hand) or groom (brush tool) */
@@ -1136,7 +1272,7 @@ function wireStroking(){
   function onDuck(p){ return p.x < p.w*0.66 && p.y > p.h*0.28; }
   scene.addEventListener("pointerdown", function(e){
     if(!G || G.over) return;
-    audio();
+    unlockAudio();
     var p = pos(e);
     if(!onDuck(p)) return;
     down = true; lastX = p.x; lastY = p.y; dist = 0; moved = 0; downAt = Date.now();
@@ -1222,7 +1358,7 @@ function loop(ts){
 }
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId = null; }
 function startGame(){
-  audio();
+  unlockAudio();
   G = newGame(setup.difficulty, setup.sleeper);
   tool = "pet"; lastStage = -1; lastWant = ""; cuddleHeld = false;
   buildScene($("gameScene"), {bubbles:true, duckId:"gameDuck"});
@@ -1230,7 +1366,7 @@ function startGame(){
   wireStroking();
   showScreen("game");
   renderGame();
-  banner("Shush the silly duck! 🤫🦆");
+  banner(muted ? "🔇 Sound OFF — tap 🔊 top right" : "Shush the silly duck! 🤫🦆");
   requestWake();
   stopLoop();
   lastFrame = performance.now();
@@ -1310,7 +1446,13 @@ $("overBoardBtn").onclick = function(){
 };
 
 /* ================= wiring ================= */
-$("playBtn").onclick = function(){ sndClick(); startGame(); };
+$("playBtn").onclick = function(){ unlockAudio(); sndClick(); startGame(); };
+$("soundTestBtn").onclick = function(){
+  if(muted){ muted = false; storeSet("shush_muted","0"); refreshMute(); }
+  unlockAudio(); sndQuack(2);
+  this.textContent = "🦆 QUACK QUACK! No sound? Check the silent switch 🔕";
+  setTimeout(refreshMute, 2800);
+};
 $("setupChip").onclick = function(){ sndClick(); startQuestions(); };
 $("boardBtn").onclick = function(){ sndClick(); showScreen("board"); loadBoard(); };
 $("gearBtn").onclick = function(){
@@ -1353,8 +1495,13 @@ window.__shushTest = function(){
       stepGame(g,1/30);
       if(g.upset<=72 && g.wake>before) wakeWhileCalm++;
     }
+    var quacks = g.events.filter(function(e){ return e.type==="quack"; });
+    var byStage = [0,0,0,0,0,0];
+    quacks.forEach(function(e){ byStage[e.stage]++; });
+    var maxStage = quacks.reduce(function(m,e){ return Math.max(m,e.stage); }, -1);
     results.neglect = {over:g.over, seconds:Math.round(g.t), wakeWhileCalm:wakeWhileCalm,
-      ok:g.over && wakeWhileCalm===0};
+      quacks:quacks.length, quacksByStage:byStage, maxQuackStage:maxStage,
+      ok:g.over && wakeWhileCalm===0 && quacks.length>5 && maxStage>=3};
   })();
   /* 2. kindness policy: match the want, stroke between — survives 3 minutes */
   (function(){
@@ -1381,7 +1528,7 @@ window.__shushTest = function(){
     var g2 = newGame("normal","baby",seededRng(3)); g2.upset = 80; g2.want = "sing";
     var e2 = applyAction(g2,"snack");
     results.match = {matchedCalm:Math.round(e1.calm), unmatchedCalm:Math.round(e2.calm),
-      ok:e1.calm > e2.calm*1.8 && e2.calm>0 && g1.combo===2};
+      ok:e1.calm > e2.calm*3 && e2.calm>0 && g1.combo===2};
   })();
   /* 4. snack spam is cooldown-blocked */
   (function(){
@@ -1404,6 +1551,31 @@ window.__shushTest = function(){
     var cosy = neglectTime("cosy"), wild = neglectTime("wild");
     results.difficulty = {cosy:Math.round(cosy), wild:Math.round(wild), ok:wild<cosy};
   })();
+  /* 7. thought-bubble clues escalate: clear -> riddle -> two wishes */
+  (function(){
+    var styles = {};
+    var g = newGame("normal","baby",seededRng(21));
+    [1,2,3,4,5,6].forEach(function(rd){
+      g.round = rd;
+      for(var i=0;i<60;i++){ pickWant(g); styles[g.clueStyle] = (styles[g.clueStyle]||0)+1; }
+    });
+    var g1 = newGame("normal","baby",seededRng(4));
+    var round1Clear = true;
+    for(var i=0;i<40;i++){ pickWant(g1); if(g1.clueStyle!=="clear") round1Clear = false; }
+    /* two-wish sequence: first advances, second completes with bonus */
+    var g2 = newGame("normal","baby",seededRng(6));
+    g2.round = 5; g2.upset = 80; g2.want = "snack"; g2.want2 = "sing";
+    g2.clueStyle = "combo"; g2.comboStage = 0;
+    var clue = clueFor(g2);
+    var e1 = applyAction(g2, "snack");
+    var midWant = g2.want, midStyle = g2.clueStyle;
+    var e2 = applyAction(g2, "sing");
+    results.clues = {styles:styles, round1Clear:round1Clear,
+      comboClue:clue.label, advanced:e1.advanced, midWant:midWant, midStyle:midStyle,
+      comboComplete:e2.comboComplete,
+      ok:round1Clear && styles.vague>0 && styles.combo>0 && e1.advanced
+         && midWant==="sing" && e2.comboComplete};
+  })();
   results.allOk = Object.keys(results).every(function(k){ return results[k].ok; });
   return results;
 };
@@ -1413,10 +1585,15 @@ window.__shush = {
   start:startGame,
   setUpset:function(v){ if(G){ G.upset=v; renderGame(); } },
   setWake:function(v){ if(G){ G.wake=v; renderGame(); } },
-  want:function(k){ if(G){ G.want=k; G.wantT=0; lastWant=""; renderGame(); } },
+  want:function(k,style,want2){ if(G){ G.want=k; G.want2=want2||null; G.comboStage=0;
+    G.clueStyle=style||"clear"; G.decoy=null; G.wantT=0; lastWant=""; renderGame(); } },
+  clue:function(){ return G?clueFor(G):null; }, hint:genericHint,
   act:function(k){ return doAction(k); },
   over:function(){ if(G){ G.wake=100; G.over=true; gameOver(); } },
   entry:function(){ refreshEntry(); showScreen("entry"); },
+  quack:sndQuack, unlock:unlockAudio,
+  audioState:function(){ return {muted:muted, ctx:AC?AC.state:null,
+    master:masterGain?masterGain.gain.value:null}; },
   questions:startQuestions
 };
 
