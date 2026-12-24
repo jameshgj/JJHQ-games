@@ -522,6 +522,26 @@ body:has(#s-battle.view-mine.on),body:has(#s-place.on){background:
 .settingsNote{flex:1 1 100%;margin:2px 0 0;text-align:center;font-size:13px;font-weight:800;color:#cfeeff}
 #nameBox .card{margin-top:12px;padding:12px}
 @media(max-width:380px){.heroScene{height:146px}.heroScene .callBubble{font-size:17px}}
+
+.tallyBar{display:flex;gap:7px;width:min(100%,408px);margin:7px auto 0}
+.tallyBar .tally{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;
+ padding:7px 4px;border-radius:14px;font-weight:900;font-size:13.5px;color:#fff;white-space:nowrap;
+ background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.28)}
+.tallyBar .tally .ico{width:19px;height:19px;flex:0 0 auto}
+.tallyBar .tally b{font-family:"Baloo 2";font-size:16px}
+#s-battle.view-enemy .tallyBar .tally{border-color:rgba(255,180,160,.55)}
+#s-battle.view-mine .tallyBar .tally{border-color:rgba(160,220,255,.55)}
+.tallyBar .tally.spent{opacity:.45}
+
+/* Placement lock-in clear + tally clip fix */
+#s-place #readyBtn{position:sticky;bottom:10px;z-index:6;width:min(100%,408px);margin:14px auto 0;
+ padding:17px;font-size:26px;color:#fff;background:linear-gradient(180deg,#34d399,#059669 60%,#047857);
+ box-shadow:0 8px 0 #065f46,0 16px 30px rgba(0,0,0,.45)}
+#s-place #readyBtn:active{transform:translateY(4px);box-shadow:0 4px 0 #065f46}
+#s-place #readyBtn .ico{width:28px;height:28px}
+.tallyBar .tally{padding:7px 5px}
+button[hidden],.chip[hidden]{display:none!important}
+@media(max-width:380px){.tallyBar .tally{font-size:12px;gap:4px}.tallyBar .tally b{font-size:14px}.tallyBar .tally .ico{width:16px;height:16px}}
 </style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
@@ -576,6 +596,7 @@ body:has(#s-battle.view-mine.on),body:has(#s-place.on){background:
     <button class="chip sel" id="tabEnemy"></button>
     <button class="chip" id="tabMine"></button>
   </div>
+  <div class="tallyBar" id="tallyBar" aria-label="Battle tally"></div>
   <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
   <div class="weapons" id="weapons">
     <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b><span class="wpnName">Shot</span></button>
@@ -583,7 +604,6 @@ body:has(#s-battle.view-mine.on),body:has(#s-place.on){background:
     <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b><span class="wpnName">Salvo</span><span class="cnt" data-count></span></button>
     <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
-  <button class="play fireBtn" id="fireBtn" disabled>Pick a square…</button>
   <div class="log" id="battleLog"></div>
   <div class="chiprow">
     <button class="chip" id="refreshBtn"></button>
@@ -649,6 +669,7 @@ var ICO={
  cannon:'<circle cx="17" cy="36" r="8" fill="#5d3a1e" stroke="#3d2410" stroke-width="3"/><circle cx="17" cy="36" r="2.6" fill="#ffd93d"/><path d="M14 33L38 13l6 7-21 17z" fill="#2e3a47" stroke="#101820" stroke-width="2.6" stroke-linejoin="round"/><path d="M40 4l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/>',
  eye:'<path d="M3 24q10-15 21-15t21 15q-10 15-21 15T3 24z" fill="#fff7ea" stroke="#5d6b7a" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#c0392b"/><circle cx="24" cy="24" r="4" fill="#2e3a47"/><circle cx="27" cy="20" r="2.2" fill="#fff"/>',
  shield:'<path d="M24 4l16 6v14q0 15-16 20Q8 39 8 24V10z" fill="#1479c9" stroke="#bfe9ff" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v20M15 20h18M13 31q2 8 11 9 9-1 11-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>',
+ lock:'<rect x="11" y="21" width="26" height="20" rx="5" fill="currentColor"/><path d="M17 21v-5a7 7 0 0 1 14 0v5" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="24" cy="30" r="3.6" fill="#14532d"/><rect x="22.4" y="30" width="3.2" height="6" rx="1.6" fill="#14532d"/>',
  gear:'<path d="M24 6l3 6 6-3-1 7 7 1-4 6 4 6-7 1 1 7-6-3-3 6-3-6-6 3 1-7-7-1 4-6-4-6 7-1-1-7 6 3z" fill="currentColor"/><circle cx="24" cy="24" r="6.5" fill="#2a1650"/>',
  captain:'<path d="M8 26q16-18 32 0l-3 8H11z" fill="#0d4468" stroke="#bfe9ff" stroke-width="2.6"/><path d="M5 34q19 7 38 0l-2 7q-17 6-34 0z" fill="#ffd93d"/><circle cx="24" cy="20" r="5" fill="#ffd93d"/><path d="M24 16v8M20 20h8" stroke="#7a4c22" stroke-width="2.6" stroke-linecap="round"/>',
  radar:'<circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24L38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="31" r="3.6" fill="#ffd93d"/>',
@@ -989,7 +1010,7 @@ function candidateCells(ship,r,c,horiz){var cells=[];
 function cellsFree(cells,idx){return !placeFleet.some(function(s,si){
  return si!==idx&&s.cells.some(function(x){return cells.indexOf(x)>=0})})}
 function placeStatus(msg){$("placeStatus").innerHTML=ico("drag")+"<span>"+stripEmoji(msg||
- ("Drag the "+placeFleet[placeSel].name+" — double-tap to turn"))+"</span>"}
+ ("Drag ships into place — then Lock & GO!"))+"</span>"}
 function renderPlace(){var b=$("placeBoard");
  b.innerHTML=boardHTML(function(i){var s=shipAt(placeFleet,i);return s?"ship":""},
   shipsOverlay(placeFleet,{sel:placeSel,interactive:true}));
@@ -1183,8 +1204,8 @@ function paintChrome(){
  $("shuffleBtn").innerHTML=ico("dice")+"<span>Shuffle</span>";
  $("palBtn").innerHTML=ico("palette")+"<span>Colours</span>";
  $("themeBtn").innerHTML=ico("wave")+"<span>Sea</span>";
- $("placeHint").innerHTML=ico("drag")+"<span>Drag a ship to move it · double-tap (or tap the turn button) to turn it</span>";
- $("readyBtn").innerHTML=ico("anchor")+"<span>Ready — to battle!</span>";
+ $("placeHint").innerHTML=ico("rotate")+"<span>Double-tap a ship to turn it</span>";
+ $("readyBtn").innerHTML=ico("lock")+"<span>Lock my fleet — GO!</span>";
  $("declineBtn").innerHTML=ico("decline")+"<span>Decline challenge</span>";
  $("tabEnemy").innerHTML=ico("eye")+"<span>ENEMY SEA</span>";
  $("tabMine").innerHTML=ico("shield")+"<span>MY FLEET</span>";
@@ -1247,6 +1268,10 @@ function renderBattle(){if(!cur)return;var g=cur;
  if(lastViewMine!==viewMine){lastViewMine=viewMine;showViewBanner(viewMine)}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
  var sunkCellsE=new Set(),sunkCellsM=new Set();
+ var tb=$("tallyBar");if(tb){var leftE=5-sunkE.length;
+  tb.innerHTML='<span class="tally">'+ico("anchor")+'<span>Enemy left</span><b>'+leftE+'/5</b></span>'+
+   '<span class="tally">'+ico("target")+'<span>Hits</span><b>'+g.myHits.size+'</b></span>'+
+   '<span class="tally'+(g.wpn.torpedo<=0?" spent":"")+'">'+ico("torpedo")+'<span>Torpedo</span><b>\u00d7'+g.wpn.torpedo+'</b></span>'}
  sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
  sunkM.forEach(function(s){s.cells.forEach(function(c){sunkCellsM.add(c)})});
  var overlay="";
@@ -1280,18 +1305,6 @@ function renderBattle(){if(!cur)return;var g=cur;
   var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="× "+g.wpn[w];
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
   b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
- var fb=$("fireBtn");fb.classList.remove("armed");
- if(g.winner){fb.disabled=false;fb.innerHTML=ico("anchor")+"<span>Back to your battles</span>";fb.onclick=renderLobby}
- else if(busy){fb.disabled=true;fb.classList.add("armed");
-  fb.innerHTML=ico(selWpn==="radar"?"radar":selWpn==="torpedo"?"torpedo":selWpn==="salvo"?"salvo":"cannon")+
-   "<span>"+(aimCell!=null?coord(aimCell)+" — away!":"Away!")+"</span>";fb.onclick=null}
- else if(!myTurn()){fb.disabled=true;fb.innerHTML=ico("hourglass")+"<span>"+
-  (g.waiting||!g.oppFleet?"Waiting…":g.opp+"'s turn")+"</span>";fb.onclick=null}
- else{fb.disabled=true;fb.classList.add("armed");
-  fb.innerHTML=ico(selWpn==="radar"?"radar":selWpn==="torpedo"?"torpedo":selWpn==="salvo"?"salvo":"cannon")+"<span>"+
-  (selWpn==="torpedo"?"Tap a square — torpedo away!":
-   selWpn==="salvo"?"Tap the middle — salvo away!":
-   selWpn==="radar"?"Tap where to peek":"Tap a square to FIRE!")+"</span>";fb.onclick=null}
  var rb=$("retractBtn");
  if(!g.ai&&g.waiting){rb.hidden=false;rb.innerHTML=ico("retract")+"<span>Retract challenge</span>";
   rb.onclick=function(){post("bs-lobby",{t:"retract",id:g.id,from:me,to:g.opp});
@@ -1311,7 +1324,7 @@ function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
 function checkWin(g){if(g.oppFleet&&sunkShips(g.oppFleet,g.myHits).length===5){g.winner=me;return true}
  if(g.fleet&&sunkShips(g.fleet,g.oppHits).length===5){g.winner=g.opp;return true}return false}
 function launchShell(cell,kind){try{
- var cellEl=$("battleBoard").querySelector('[data-cell="'+cell+'"]'),fb=$("fireBtn"),sh=$("shell");
+ var cellEl=$("battleBoard").querySelector('[data-cell="'+cell+'"]'),fb=$("weapons"),sh=$("shell");
  if(!cellEl||!fb||!sh||!sh.animate)return;
  var cr=cellEl.getBoundingClientRect(),fr=fb.getBoundingClientRect();
  sh.innerHTML=shellSVG(kind);sh.style.left=(fr.left+fr.width/2)+"px";sh.style.top=fr.top+"px";sh.style.opacity="1";
