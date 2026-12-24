@@ -260,8 +260,6 @@ h1{letter-spacing:.2px}h1 .r{color:#ffd93d;text-shadow:0 3px 0 #7a2d00,0 0 18px 
 /* enemy = red, you = blue, everywhere */
 #s-battle.turn-mine .status{background:linear-gradient(180deg,#4cc9f0,#1479c9);color:#fff;border-color:#bfe9ff;text-shadow:0 2px 0 rgba(3,40,70,.55)}
 #s-battle.turn-wait .status{background:linear-gradient(180deg,#e2574c,#a52a20);color:#fff;border-color:#ffb3ab}
-#tabEnemy.sel{background:linear-gradient(180deg,#ff8a7a,#c0392b)!important;color:#fff!important;border-color:#ffd7d2!important}
-#tabMine.sel{background:linear-gradient(180deg,#6fd3ff,#1479c9)!important;color:#fff!important;border-color:#bfe9ff!important}
 #s-battle.view-enemy .boardWrap{border-color:rgba(255,150,135,.85);box-shadow:0 0 0 3px rgba(226,87,76,.55),0 16px 36px rgba(0,0,0,.48)}
 #s-battle.view-mine .boardWrap{border-color:rgba(140,220,255,.9);box-shadow:0 0 0 3px rgba(76,201,240,.6),0 16px 36px rgba(0,0,0,.48)}
 #s-battle.view-enemy .fleetRow{background:linear-gradient(180deg,rgba(122,35,27,.96),rgba(84,22,17,.96));border-color:rgba(255,150,135,.55)}
@@ -584,7 +582,6 @@ button[hidden],.chip[hidden]{display:none!important}
    which enemy boats remain and how many parts of each are struck. */
 .tabs .chip{flex:1;min-width:0;padding-left:4px;padding-right:4px}
 .tabs .chip span{white-space:nowrap}
-#tabBoats.sel{background:linear-gradient(180deg,#ff8a7a,#c0392b)!important;color:#fff!important;border-color:#ffd7d2!important}
 #boatsPanel{width:min(100%,408px);margin:7px auto 0;padding:12px 12px 10px;border-radius:22px;
  background:linear-gradient(180deg,rgba(95,36,26,.94),rgba(61,19,12,.96));
  border:2px solid rgba(255,180,160,.55);box-shadow:inset 0 2px 0 rgba(255,255,255,.22),0 14px 30px rgba(0,0,0,.4)}
@@ -619,7 +616,47 @@ button[hidden],.chip[hidden]{display:none!important}
 /* Weapons only where you can shoot (James, Dec 24 15:04 PT): the
    weapons bar shows on ENEMY SEA only — hidden on MY FLEET (you
    can't shoot your own fleet) and on ENEMY BOATS (tally panel). */
-#s-battle.view-mine .weapons,#s-battle.view-boats .weapons{display:none!important}
+#s-battle.view-mine .weapons{display:none!important}
+
+/* No secondary tabs (James, Dec 24 15:06 PT): the tally pills ARE the
+   view switch, and enemy boats are integrated as a strip on the enemy
+   screen — remaining boats, struck parts orange, sunk greyed. */
+#s-battle .boardWrap{border-radius:22px}
+.tallyBar .tally{cursor:pointer;font-family:inherit}
+.tallyBar button.tally{flex-direction:column;gap:1px;padding:7px 6px 6px;line-height:1.15}
+.tallyBar .tally .tMain{display:flex;align-items:center;gap:6px;font-size:14.5px}
+.tallyBar .tally .tSub{font-size:11.5px;font-weight:800;opacity:.88}
+.tallyBar .tally.selEnemy{background:linear-gradient(180deg,#e2574c,#a52a20);border-color:#ffd7d2;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.tallyBar .tally.selMine{background:linear-gradient(180deg,#35a7e8,#1479c9);border-color:#bfe9ff;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#boatsStrip{width:min(100%,408px);margin:7px auto 0;padding:6px 8px 6px;border-radius:18px;
+ background:linear-gradient(180deg,rgba(95,36,26,.94),rgba(61,19,12,.96));
+ border:2px solid rgba(255,180,160,.5);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 10px 24px rgba(0,0,0,.35)}
+#boatsStrip[hidden]{display:none}
+#boatsStrip .stripHead{display:flex;align-items:center;gap:6px;font-weight:900;font-size:12.5px;color:#ffd7d2;margin:0 2px 5px}
+#boatsStrip .stripHead .ico{width:16px;height:16px}
+#boatsStrip .stripRow{display:flex;gap:6px}
+.miniBoat{flex:1;min-width:0;text-align:center;padding:5px 3px 6px;border-radius:13px;
+ background:rgba(0,0,0,.26);border:1.5px solid rgba(255,255,255,.16)}
+.miniBoat.sunk{opacity:.55}
+.miniBoat .mbArt{height:21px;display:flex;align-items:flex-end;justify-content:center}
+.miniBoat .mbArt svg{width:100%;height:auto;max-height:21px;display:block;overflow:visible}
+.miniBoat.sunk .mbArt{filter:grayscale(.85) brightness(.8)}
+.miniBoat .mbName{font-weight:900;font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.miniBoat .mbState{font-weight:800;font-size:10px;color:#ffb3ab;line-height:1.15;white-space:nowrap}
+.miniBoat .segs{display:flex;gap:2.5px;justify-content:center;margin-top:4px}
+.miniBoat .seg{width:11px;height:7px;border-radius:99px;background:rgba(255,255,255,.28);border:1px solid rgba(255,255,255,.5)}
+.miniBoat .seg.struck{background:linear-gradient(180deg,#ffb03a,#e2574c);border-color:#ffe9a8}
+@media(max-width:380px){.miniBoat .mbName{font-size:10px}.miniBoat .seg{width:9px}
+ .tallyBar .tally .tMain{font-size:13.5px}}
+/* Red screen tidy (James, Dec 24 15:07 PT): no blue/teal tiles on the
+   enemy board — radar, sunk and aim shading are shades of red/amber. */
+#s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#d98a4a,#a5502a)}
+#s-battle.view-enemy .cell.sunk{background:radial-gradient(circle at 50% 60%,#7a4a42 0 30%,#4a211a 78%)}
+#s-battle.view-enemy .cell.aimGuide.radarShade{background:linear-gradient(160deg,#ffb03a,#c65a2b)}
+/* Normal hero ship (James, Dec 24 15:07 PT): a proper battleship —
+   hull, turrets, bridge, funnel, mast — sized to sit on the sea. */
+.heroScene .heroShip{left:2%;bottom:64px;width:84%}
+@media(max-width:380px){.heroScene .heroShip{left:2%;bottom:62px;width:84%}}
 /* Name Save matches seamless Play, not yellow slab */
 #nameBox .nameRow .play{color:#fff;border:2px solid rgba(191,233,255,.6);
  background:linear-gradient(180deg,rgba(20,121,201,.85),rgba(6,52,82,.9));
@@ -674,13 +711,8 @@ button[hidden],.chip[hidden]{display:none!important}
   <div class="toprow"><h1 id="battleTitle">Battle</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
-  <div class="tabs">
-    <button class="chip sel" id="tabEnemy"></button>
-    <button class="chip" id="tabBoats"></button>
-    <button class="chip" id="tabMine"></button>
-  </div>
   <div class="tallyBar" id="tallyBar" aria-label="Battle tally"></div>
-  <div id="boatsPanel" hidden aria-label="Enemy boats remaining"></div>
+  <div id="boatsStrip" hidden aria-label="Enemy boats remaining"></div>
   <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
   <div class="weapons" id="weapons">
     <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b><span class="wpnName">Shot</span><span class="cnt">unlimited</span></button>
@@ -870,7 +902,7 @@ function sayCoord(i,prefix){var c=coord(i);say((prefix||"")+"! "+c[0]+"... "+c.s
 function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,viewBoats=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null;
+var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
@@ -1045,8 +1077,8 @@ function aimSVG(){return '<svg viewBox="0 0 100 100" aria-hidden="true">'
 function markerSVG(kind){
  if(kind==="sunk")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v26M14 14h20M10 28q2 12 14 13 12-1 14-13M10 28l-3 7 8-1M38 28l3 7-8-1" fill="none" stroke="#e8eef4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.5" fill="none" stroke="#e8eef4" stroke-width="3.5"/></svg>';
  if(kind==="hit")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3q4 10 11 15 6 5 5 13-1 11-16 12Q9 42 8 31q-1-8 6-14-1 6 3 8-2-11 7-22z" fill="#ff7b33"/><path d="M24 18q7 7 6 14-1 8-6 8t-6-8q0-7 6-14z" fill="#ffd93d"/></svg>';
- if(kind==="radar")return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#a7fff2" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#a7fff2" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#ffd93d"/></svg>';
- return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="6" fill="none" stroke="#dff5ff" stroke-width="3.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#dff5ff" stroke-width="3" opacity=".65"/><circle cx="24" cy="24" r="19" fill="none" stroke="#dff5ff" stroke-width="2.5" opacity=".35"/></svg>'}
+ if(kind==="radar")return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17" fill="none" stroke="#ffd9a8" stroke-width="3.5"/><circle cx="24" cy="24" r="9" fill="none" stroke="#ffd9a8" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#ffd93d"/></svg>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="6" fill="none" stroke="#ffe3d6" stroke-width="3.5"/><circle cx="24" cy="24" r="13" fill="none" stroke="#ffe3d6" stroke-width="3" opacity=".65"/><circle cx="24" cy="24" r="19" fill="none" stroke="#ffe3d6" stroke-width="2.5" opacity=".35"/></svg>'}
 function shellSVG(kind){
  if(kind==="torpedo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/></svg>';
  if(kind==="salvo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/></svg>';
@@ -1291,9 +1323,6 @@ function paintChrome(){
  $("placeHint").innerHTML=ico("rotate")+"<span>Double-tap a ship to turn it</span>";
  $("readyBtn").innerHTML=ico("lock")+"<span>Lock my fleet — GO!</span>";
  $("declineBtn").innerHTML=ico("decline")+"<span>Decline challenge</span>";
- $("tabEnemy").innerHTML=ico("eye")+"<span>ENEMY SEA</span>";
- $("tabBoats").innerHTML=ico("ship")+"<span>ENEMY BOATS</span>";
- $("tabMine").innerHTML=ico("shield")+"<span>MY FLEET</span>";
  $("refreshBtn").innerHTML=ico("refresh")+"<span>Their move?</span>";
  $("battleBack").innerHTML=ico("back")+"<span>All battles</span>";
  var cards=[
@@ -1307,12 +1336,42 @@ function paintChrome(){
  $("heroScene").innerHTML='<div class="heroScene">'+
   '<svg class="moon" viewBox="0 0 48 48" aria-hidden="true"><path d="M34 5a19 19 0 1 0 9 30A15 15 0 1 1 34 5z" fill="#ffeeb0"/></svg>'+
   '<div class="callBubble">Fire… B5!</div>'+
-  '<div class="heroShip">'+shipArtSVG(SHIPS[0],0,true)+'</div>'+
+  '<div class="heroShip">'+heroShipSVG()+'</div>'+
   '<div class="heroAim">'+aimSVG()+'</div>'+
   '<div class="sea"><svg viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">'+
   '<path d="M0 16q25-13 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V44H0z" fill="#0d6ea8" opacity=".9"/>'+
   '<path d="M0 28q25-11 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V44H0z" fill="#0a527a"/></svg></div></div>';
 }
+
+
+/* A normal battleship for the entry hero: long hull, bow right, two
+   turrets, bridge, funnel, mast — Christmas kept to lights + wreath. */
+function heroShipSVG(){return '<svg viewBox="0 0 520 190" aria-hidden="true">'
+ +'<ellipse cx="258" cy="172" rx="238" ry="10" fill="rgba(255,255,255,.20)"/>'
+ +'<path d="M18 168q40-12 80 0t80 0 80 0 80 0 80 0 80 0" fill="none" stroke="rgba(191,233,255,.75)" stroke-width="5" stroke-linecap="round"/>'
+ +'<path d="M34 118 L452 118 L502 132 Q486 158 430 164 L96 164 Q48 158 34 118Z" fill="#33566e" stroke="rgba(0,0,0,.4)" stroke-width="3"/>'
+ +'<path d="M34 118 L452 118 L502 132 L40 132 Q36 124 34 118Z" fill="#4a7a99"/>'
+ +'<path d="M52 152 L470 152 Q452 162 430 164 L96 164 Q66 160 52 152Z" fill="#a52a20"/>'
+ +'<rect x="60" y="108" width="392" height="12" rx="5" fill="#8a5a2b" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'
+ +[96,140,184,228,272,316,360,404].map(function(x){return '<circle cx="'+x+'" cy="141" r="5" fill="#ffe9a8" stroke="rgba(0,0,0,.35)" stroke-width="1.8"/>'}).join("")
+ +'<path d="M96 108 L104 88 L152 88 L160 108Z" fill="#5d7f96" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>'
+ +'<path d="M104 92 L52 76 M112 88 L64 66" stroke="#2e3a47" stroke-width="8" stroke-linecap="round"/>'
+ +'<path d="M356 108 L364 88 L412 88 L420 108Z" fill="#5d7f96" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>'
+ +'<path d="M408 92 L472 74 M400 88 L458 64" stroke="#2e3a47" stroke-width="8" stroke-linecap="round"/>'
+ +'<rect x="196" y="78" width="118" height="32" rx="7" fill="#e8eef4" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'
+ +'<rect x="216" y="52" width="78" height="30" rx="7" fill="#f4f8fb" stroke="rgba(0,0,0,.35)" stroke-width="2.5"/>'
+ +[228,248,268].map(function(x){return '<rect x="'+x+'" y="60" width="13" height="12" rx="3" fill="#7fd4f7" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>'}).join("")
+ +'<rect x="206" y="88" width="16" height="14" rx="3" fill="#7fd4f7"/><rect x="232" y="88" width="16" height="14" rx="3" fill="#7fd4f7"/><rect x="258" y="88" width="16" height="14" rx="3" fill="#7fd4f7"/><rect x="284" y="88" width="16" height="14" rx="3" fill="#7fd4f7"/>'
+ +'<path d="M168 110 L172 66 L198 66 L200 110Z" fill="#a52a20" stroke="rgba(0,0,0,.4)" stroke-width="2.5"/>'
+ +'<rect x="170" y="58" width="30" height="11" rx="4" fill="#2e3a47"/>'
+ +'<circle cx="178" cy="44" r="9" fill="rgba(232,238,244,.85)"/><circle cx="164" cy="32" r="12" fill="rgba(232,238,244,.6)"/><circle cx="146" cy="22" r="15" fill="rgba(232,238,244,.4)"/>'
+ +'<path d="M255 52 L255 12" stroke="#5d3a17" stroke-width="5" stroke-linecap="round"/>'
+ +'<path d="M255 12 L288 20 L255 30Z" fill="#e2574c" stroke="rgba(0,0,0,.3)" stroke-width="2"/>'
+ +'<path d="M255 16 Q180 44 96 84 M255 16 Q340 44 420 84" fill="none" stroke="rgba(255,247,234,.65)" stroke-width="2.4"/>'
+ +[[214,30,"#ffd93d"],[176,42,"#ef476f"],[140,58,"#06d6a0"],[296,30,"#06d6a0"],[334,42,"#ffd93d"],[372,58,"#ef476f"]].map(function(b){return '<circle cx="'+b[0]+'" cy="'+b[1]+'" r="4.6" fill="'+b[2]+'"/>'}).join("")
+ +'<circle cx="452" cy="128" r="10" fill="none" stroke="#2e9e5b" stroke-width="6"/><circle cx="452" cy="117" r="3.4" fill="#e2574c"/>'
+ +'<path d="M76 126v18M66 134h20M62 146q2 10 14 11 12-1 14-11" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/>'
+ +'</svg>'}
 
 /* ---------- battle ---------- */
 function openGame(id){cur=games[id];if(!cur)return;
@@ -1322,8 +1381,8 @@ function openGame(id){cur=games[id];if(!cur)return;
 function showViewBanner(mine){
  var b=$("viewBanner");if(!b)return;
  b.className=(mine?"mine":"enemy")+" pop";b.hidden=false;
- $("viewBannerTitle").textContent=viewBoats?"ENEMY BOATS":mine?"YOUR FLEET":"ENEMY VIEW";
- $("viewBannerSub").textContent=viewBoats?"Red boats — struck parts glow orange":mine?"Blue board — watch your ships":"Red board — tap a square to aim";
+ $("viewBannerTitle").textContent=mine?"YOUR FLEET":"ENEMY VIEW";
+ $("viewBannerSub").textContent=mine?"Blue board — watch your ships":"Red board — tap a square to fire";
  var w=$("battleWrap");if(w){w.classList.remove("viewSwap");void w.offsetWidth;w.classList.add("viewSwap")}
  clearTimeout(viewBannerTimer);
  viewBannerTimer=setTimeout(function(){b.hidden=true;b.classList.remove("pop")},1580)}
@@ -1347,7 +1406,7 @@ function paintAim(cell){var board=$("battleBoard");if(!board)return;
  if(!mark){mark=document.createElement("div");mark.className="marker aimMark";
   mark.innerHTML=aimSVG();board.appendChild(mark)}
  mark.setAttribute("data-marker",cell);positionOverlays(board)}
-function openBattle(){show("s-battle");viewMine=false;viewBoats=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
+function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML=ico("anchor")+"<span>vs</span><span class='r vsName'>"+g.opp+"</span>";
@@ -1363,43 +1422,43 @@ function renderBattle(){if(!cur)return;var g=cur;
  var turnKey=g.winner?"done":(g.turn===me&&g.oppFleet)?"mine":"theirs";
  if(turnKey!==lastTurnKey){lastTurnKey=turnKey;manualView=false;
   /* default view follows the turn: target sea on your turn, your attacked fleet while waiting */
-  viewBoats=false;viewMine=turnKey==="theirs"||(turnKey==="done"&&g.winner!==me);if(viewMine)aimCell=null}
+  viewMine=turnKey==="theirs"||(turnKey==="done"&&g.winner!==me);if(viewMine)aimCell=null}
  var bs=$("s-battle");bs.classList.toggle("turn-mine",!g.winner&&g.turn===me&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",!g.winner&&!(g.turn===me&&g.oppFleet));
- bs.classList.toggle("view-mine",viewMine&&!viewBoats);bs.classList.toggle("view-enemy",!viewMine||viewBoats);
- bs.classList.toggle("view-boats",viewBoats);
- if(viewBoats)$("battleSub").textContent="Enemy boats — orange parts are struck. Tap ENEMY SEA to fire.";
- else if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap ENEMY SEA, then a square to fire";
- else if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Red board — tap MY FLEET to watch your ships";
- $("tabEnemy").classList.toggle("sel",!viewMine&&!viewBoats);
- $("tabBoats").classList.toggle("sel",viewBoats);
- $("tabMine").classList.toggle("sel",viewMine&&!viewBoats);
- var viewKey=viewBoats?"boats":viewMine?"mine":"enemy";
+ bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
+ if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap Enemy above, then a square to fire";
+ else if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Red board — tap My fleet above to watch your ships";
+ var viewKey=viewMine?"mine":"enemy";
  if(lastViewMine!==viewKey){lastViewMine=viewKey;showViewBanner(viewMine)}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
  var sunkCellsE=new Set(),sunkCellsM=new Set();
- var tb=$("tallyBar");if(tb)tb.style.display=viewBoats?"none":"";
- if(tb&&!viewBoats){/* tally follows the tab: boats remaining + struck on the side you're looking at */
-  var leftV=viewMine?5-sunkM.length:5-sunkE.length,struckV=viewMine?g.oppHits.size:g.myHits.size;
-  tb.setAttribute("aria-label",viewMine?"Your fleet tally":"Enemy tally");
-  tb.innerHTML='<span class="tally">'+ico("anchor")+'<span>'+(viewMine?"Fleet left":"Enemy left")+'</span><b>'+leftV+'/5</b></span>'+
-   '<span class="tally">'+ico("target")+'<span>Struck</span><b>'+struckV+'</b></span>'}
- var bp=$("boatsPanel");
- if(bp){bp.hidden=!viewBoats;
-  if(viewBoats){var fleetE=g.oppFleet||SHIPS;
-   bp.innerHTML="<h2>"+ico("ship")+"<span>Enemy boats — "+(5-sunkE.length)+" left</span></h2>"+
-   '<p class="boatsSub">Every enemy boat, with the parts you have struck glowing orange. Sunk boats go grey.</p>'+
-   fleetE.map(function(s,i){var struck=s.cells?s.cells.filter(function(c){return g.myHits.has(c)}).length:0;
+ var tb=$("tallyBar");
+ if(tb){/* tally pills ARE the view switch — no secondary tabs */
+  tb.setAttribute("aria-label","Enemy or your fleet");
+  tb.innerHTML='<button type="button" class="tally'+(!viewMine?" selEnemy":"")+'" data-view="enemy" aria-pressed="'+(!viewMine)+'">'+
+   '<span class="tMain">'+ico("eye")+'<span>Enemy</span><b>'+(5-sunkE.length)+'/5 left</b></span>'+
+   '<span class="tSub">'+g.myHits.size+' part'+(g.myHits.size===1?"":"s")+' struck</span></button>'+
+   '<button type="button" class="tally'+(viewMine?" selMine":"")+'" data-view="mine" aria-pressed="'+viewMine+'">'+
+   '<span class="tMain">'+ico("shield")+'<span>My fleet</span><b>'+(5-sunkM.length)+'/5 left</b></span>'+
+   '<span class="tSub">'+g.oppHits.size+' part'+(g.oppHits.size===1?"":"s")+' struck</span></button>';
+  tb.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){
+   var mine=b.getAttribute("data-view")==="mine";if(mine===viewMine)return;
+   viewMine=mine;manualView=true;if(viewMine)aimCell=null;audio();SFX.lock();renderBattle()}})}
+ var bp=$("boatsStrip");
+ if(bp){bp.hidden=viewMine; /* enemy boats integrated on the enemy screen */
+  if(!viewMine){var fleetE=g.oppFleet||SHIPS,SHORT={sleigh:"Sleigh",reindeer:"Reindeer",elf:"Elf",penguin:"Penguin",candy:"Candy"};
+   bp.innerHTML='<div class="stripHead">'+ico("ship")+'<span>Enemy boats — '+(5-sunkE.length)+' left · orange parts are struck</span></div>'+
+   '<div class="stripRow">'+fleetE.map(function(s,i){var struck=s.cells?s.cells.filter(function(c){return g.myHits.has(c)}).length:0;
     var sunk=struck>=s.size,segs="";
     for(var k=0;k<s.size;k++)segs+='<span class="seg'+(k<struck?" struck":"")+'"></span>';
-    return '<div class="boatRow'+(sunk?" sunk":"")+'"><div class="boatArt">'+shipArtSVG(s,i,true)+"</div>"+
-     '<div class="boatInfo"><div class="boatName">'+s.name+"</div>"+
-     '<div class="boatState">'+(sunk?"Sunk!":struck?struck+" of "+s.size+" parts struck — "+(s.size-struck)+" to go":"Not struck yet — "+s.size+" parts")+"</div>"+
-     '<div class="segs" aria-label="'+struck+" of "+s.size+' parts struck">'+segs+"</div></div></div>"}).join("")}}
- $("battleWrap").style.display=viewBoats?"none":"";
- /* weapons only on ENEMY SEA — never on your own fleet / boats tally */
- $("weapons").style.display=(viewBoats||viewMine)?"none":"";
- $("weapons").setAttribute("aria-hidden",(viewBoats||viewMine)?"true":"false");
+    return '<div class="miniBoat'+(sunk?" sunk":"")+'" aria-label="'+s.name+': '+(sunk?"sunk":struck+" of "+s.size+" parts struck")+'">'+
+     '<div class="mbArt">'+shipArtSVG(s,i,true)+'</div>'+
+     '<div class="mbName">'+(SHORT[s.id]||s.name)+'</div>'+
+     '<div class="mbState">'+(sunk?"SUNK":struck?struck+"/"+s.size+" struck":"afloat")+'</div>'+
+     '<div class="segs">'+segs+'</div></div>'}).join("")+"</div>"}}
+ /* weapons only on the enemy screen — never on your own fleet */
+ $("weapons").style.display=viewMine?"none":"";
+ $("weapons").setAttribute("aria-hidden",viewMine?"true":"false");
  sunkE.forEach(function(s){s.cells.forEach(function(c){sunkCellsE.add(c)})});
  sunkM.forEach(function(s){s.cells.forEach(function(c){sunkCellsM.add(c)})});
  var overlay="";
@@ -1745,9 +1804,6 @@ $("palBtn").onclick=function(){look.pal=(look.pal+1)%PALS.length;applyLook();aud
  toast("Ship colours: "+PALS[look.pal].name)};
 $("themeBtn").onclick=function(){look.theme=(look.theme+1)%THEMES.length;applyLook();audio();SFX.splash();
  toast("Sea theme: "+THEMES[look.theme].name)};
-$("tabEnemy").onclick=function(){viewMine=false;viewBoats=false;manualView=true;audio();SFX.lock();renderBattle()};
-$("tabBoats").onclick=function(){viewBoats=true;manualView=true;audio();SFX.lock();renderBattle()};
-$("tabMine").onclick=function(){viewMine=true;viewBoats=false;manualView=true;audio();SFX.lock();renderBattle()};
 $("refreshBtn").onclick=function(){if(cur&&!cur.ai)syncGame(cur.id).then(function(c){
  if(!c)toast("No new move yet — it pops in by itself when they play!")})};
 $("battleBack").onclick=function(){renderLobby()};
