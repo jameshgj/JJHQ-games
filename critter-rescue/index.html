@@ -409,15 +409,13 @@
   @media (orientation:portrait) and (max-width:760px){
     .canvas-wrap{--skill-btn-h:78px;--skill-zone-h:98px;}
     .canvas-wrap.many-skills{--skill-zone-h:162px;}
-    .canvas-wrap.only-blocker{--skill-zone-h:26px;}
+    .canvas-wrap.only-blocker{--skill-zone-h:98px;}
     .hud .home-pill,.hud .ctl-btn{border:1px solid rgba(255,255,255,.65);box-shadow:0 4px 14px rgba(23,58,107,.22);}
     .hud .stats{box-shadow:0 4px 14px rgba(23,58,107,.28);}
     .skill-bar{display:flex;flex-wrap:wrap;gap:7px;left:8px;right:8px;bottom:calc(6px + var(--frame-bottom-pad));
       padding:8px;border-radius:24px;background:rgba(23,58,107,.52);
       border:1px solid rgba(255,255,255,.28);box-shadow:0 10px 28px rgba(23,58,107,.30);
       -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-    .canvas-wrap.only-blocker .skill-bar{background:transparent;border-color:transparent;box-shadow:none;
-      -webkit-backdrop-filter:none;backdrop-filter:none;padding:0;}
     .skill-btn{flex:1 1 28%;max-width:none;height:78px;border-radius:18px;padding:5px 2px;
       border-width:2px;box-shadow:0 4px 0 rgba(23,58,107,.28);}
     .canvas-wrap.many-skills .skill-btn{height:68px;}
@@ -425,23 +423,27 @@
     .skill-btn .nm{font-size:.84rem;line-height:1.1;white-space:nowrap;}
     .skill-btn .ct{font-size:.86rem;padding:0 9px;margin-top:2px;}
     .skill-btn.sel{transform:translateY(-3px);border-color:#fff;outline:3px solid #173a6b;}
-    /* Blocker lives on the left side rail, thumb-height, clear of zoom (top)
-       and the bottom dock; the other jobs share the dock. */
-    .skill-btn[data-skill="blocker"]{position:absolute;z-index:22;flex:none;
-      left:0;bottom:calc(100% + 64px);width:70px;height:96px;border-radius:20px;
-      box-shadow:0 6px 0 rgba(23,58,107,.30),0 10px 22px rgba(23,58,107,.28);}
-    .canvas-wrap.only-blocker .skill-btn[data-skill="blocker"]{bottom:calc(100% + 58px);}
-    .skill-btn[data-skill="blocker"] .ic{font-size:1.8rem;}
-    .skill-btn[data-skill="blocker"] .nm{font-size:.8rem;}
-    .skill-btn[data-skill="blocker"].sel{transform:translateX(4px);}
+    /* Blocker sits in the bottom dock with the other jobs (James Dec 24
+       09:29: the side rail covered the HOME door). First in the dock,
+       warm tint so it still stands out; nothing overlays the door. */
+    .skill-btn[data-skill="blocker"]{box-shadow:0 4px 0 rgba(160,60,40,.45);}
+    .canvas-wrap.only-blocker .skill-btn[data-skill="blocker"]{flex:0 1 46%;margin:0 auto;}
     .hint{bottom:calc(var(--skill-zone-h) + var(--frame-bottom-pad) + 8px);
-      max-width:min(640px,calc(100% - 96px));left:calc(50% + 34px);font-size:.9rem;padding:7px 13px;}
+      max-width:min(640px,calc(100% - 24px));left:50%;font-size:.9rem;padding:7px 13px;}
     .skill-empty{height:62px;border-radius:18px;}
     .zoom-ctl button{width:42px;height:42px;background:rgba(255,255,255,.88);
       border:1px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(23,58,107,.22);}
   }
 </style>
-<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
+/* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
+#jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:fit-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important}
+#jjhqUpdateToast button,#update-toast button,.update-toast button,#updateToast button,#toast button,.toast button,#toast span,.toast span,#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;line-height:1.25}
+#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main,#toastText{flex:1 1 auto!important;min-width:0!important}
+#jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
+button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
+</style>
+</head>
 <body>
 <div class="wrap">
   <div class="toprow">
@@ -472,10 +474,10 @@
     <div class="card">
       <h2>How to play</h2>
       <div class="how-step"><span class="n">1</span><span>The critters march all by themselves — and they never stop to think! 🙈</span></div>
-      <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b> — Blocker lives on the side, the rest along the bottom — then tap a <b>critter</b>.</span></div>
+      <div class="how-step"><span class="n">2</span><span>Tap a <b>job</b> along the bottom, then tap a <b>critter</b>.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
-      <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, home 🏠 at the bottom. The rail on the right shows how far down they have got. Pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again.</p>
+      <p style="font-weight:800;color:var(--ink-soft)">Levels run top to bottom: hatch 🥚 at the top, home 🏠 at the bottom. The rail on the right shows how far down they have got. Pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker (✕ above its head) to let it march home. When everyone else is home, Blockers set off home by themselves!</p>
       <button class="small-btn back-btn" data-back>← Back</button>
     </div>
   </section>
@@ -773,7 +775,7 @@ function assignSkill(g,c,skill){
     c.climber=true; bubble(g,c,"🧗 Up we go!");
   } else if(skill==="blocker"){
     if(c.state!=="walker") return no("Not right now!");
-    c.state="blocker"; c.stateT=0; bubble(g,c,"🛑 Stop! Turn around!");
+    c.state="blocker"; c.stateT=0; c.wasBlocker=true; bubble(g,c,"🛑 Stop! Turn around!");
   } else if(skill==="digger"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
     if(cellAt(g,c.x,c.y+3)===STEEL) return no("Steel! Too hard! 🔩");
@@ -815,6 +817,17 @@ function placeBrick(g,x,y){ /* brick row with its top at y, centred on x */
   }
 }
 
+/* Let a Blocker march again, heading the way home lies (or following the
+   pack it turned around) so it can be saved too — not blindly flipped. */
+function releaseBlocker(g,c,auto){
+  var packDir=0;
+  g.critters.forEach(function(o){
+    if(o!==c&&o.state==="walker"&&Math.abs(o.y-c.y)<60) packDir=o.dir;
+  });
+  c.dir = packDir || (g.lv.exit.x>=c.x?1:-1);
+  c.state="walker"; c.stateT=0; c.releasedAt=g.t;
+  bubble(g,c,auto?"Everyone's home — my turn! 🐾":"Off I go home! 🐾",1.8);
+}
 function stepWalker(g,c,dt){
   /* blockers turn walkers around */
   for(var i=0;i<g.critters.length;i++){
@@ -1022,7 +1035,23 @@ function stepGame(g,dt){
     }
   });
   var animating=g.critters.length-active;
-  if(g.spawned>=g.lv.total&&animating===0&&(active===0||onlyBlockers)){
+  /* Save the Blockers too: once everyone else is home/lost, they set off
+     home themselves instead of being left behind (James Dec 24 09:29).
+     One heading the wrong way / stuck can't stall the level forever:
+     30s without anyone getting home ends it. */
+  if(g.spawned>=g.lv.total&&animating===0&&active>0&&onlyBlockers){
+    g.critters.forEach(function(c){ if(c.state==="blocker") releaseBlocker(g,c,true); });
+    emit(g,"blockers-released",null);
+  }
+  var onlyReleased=active>0&&g.critters.every(function(c){
+    return c.state==="exit"||c.state==="dizzy"||c.state==="splash"||c.state==="gone"||c.wasBlocker;
+  });
+  if(g.spawned>=g.lv.total&&onlyReleased&&!onlyBlockers){
+    if(g.lastSavedCount!==g.saved){ g.lastSavedCount=g.saved; g.stuckT=0; }
+    g.stuckT=(g.stuckT||0)+dt;
+    if(g.stuckT>30){ g.finished=true; emit(g,"finish",null); return; }
+  } else { g.stuckT=0; g.lastSavedCount=g.saved; }
+  if(g.spawned>=g.lv.total&&animating===0&&active===0){
     g.finished=true; emit(g,"finish",null); return;
   }
   var possible=g.saved+active+(g.lv.total-g.spawned);
@@ -1851,9 +1880,8 @@ function tapWorld(wx,wy,scale){
       squeak(380);
     }
   } else if(c&&c.state==="blocker"){
-    c.state="walker"; c.dir*=-1;
-    bubble(G,c,"Off I go! 🐾",1.6); squeak(920,c.variant); buzz(10);
-    setHint("Blocker released! "+G.lv.hint);
+    releaseBlocker(G,c,false); squeak(920,c.variant); buzz(10);
+    setHint("Blocker released — heading home! "+G.lv.hint);
   } else if(c){
     bubble(G,c,c.name+": "+PHRASES[Math.floor(Math.random()*PHRASES.length)],2.2);
     squeak(0,c.variant); buzz(8);
@@ -2081,13 +2109,23 @@ function drawGame(time){
   roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke();
   ctx.restore();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
-  var ringCritter=(hoverCritter&&selectedSkill)?hoverCritter:
-    ((pickedCritter&&Date.now()<pickedUntil&&G.critters.indexOf(pickedCritter)>=0)?pickedCritter:null);
+  /* No oval ring sticking to a critter (James Dec 24 09:29): a Blocker
+     just carries a little ✕ badge = tap to unblock. Name label only
+     while aiming a job. */
+  if(!paused) G.critters.forEach(function(c){
+    if(c.state!=="blocker") return;
+    var bob=calmMode?0:Math.sin(time*3.2+c.id)*2.2;
+    ctx.save(); ctx.translate(c.x+17,c.y-52+bob);
+    ctx.fillStyle="#ff5a4e"; ctx.beginPath(); ctx.arc(0,0,9.5,0,6.29); ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2.6; ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(-3.6,-3.6); ctx.lineTo(3.6,3.6);
+    ctx.moveTo(3.6,-3.6); ctx.lineTo(-3.6,3.6); ctx.stroke();
+    ctx.restore();
+  });
+  var ringCritter=(hoverCritter&&selectedSkill)?hoverCritter:null;
   if(ringCritter&&!paused){ hoverCritter=ringCritter;
-    ctx.strokeStyle="#ffd93d"; ctx.lineWidth=3.4/v.scale*0.9+1.6;
-    ctx.setLineDash([7,6]); ctx.lineDashOffset=calmMode?0:-time*26;
-    ctx.beginPath(); ctx.arc(hoverCritter.x,hoverCritter.y-19,33,0,6.29); ctx.stroke();
-    ctx.setLineDash([]);
     ctx.font="800 14px Nunito, sans-serif"; ctx.textAlign="center";
     var label=(selectedSkill?SKILLS[selectedSkill].icon+" ":"🐾 ")+hoverCritter.name;
     var tw=ctx.measureText(label).width+16;
@@ -2570,7 +2608,7 @@ window.__critterTest=function(){
     }
     if(f.dug&&!f.released&&g.saved>=5){
       g.critters.forEach(function(c){
-        if(c.state==="blocker"){ c.state="walker"; c.dir*=-1; }
+        if(c.state==="blocker"){ releaseBlocker(g,c,false); }
       });
       f.released=true;
     }
@@ -2597,7 +2635,7 @@ window.__critterTest=function(){
     }
     if(g.saved>=1&&!f.released){
       g.critters.forEach(function(c){
-        if(c.state==="blocker"){ c.state="walker"; c.dir*=-1; }
+        if(c.state==="blocker"){ releaseBlocker(g,c,false); }
       });
       f.released=true;
     }
