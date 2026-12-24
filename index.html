@@ -1839,6 +1839,31 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .fl-flag{ background:rgba(226,87,76,.13); border-radius:14px; padding:10px 12px; margin:8px 0; }
   .fl-ok{ background:rgba(46,158,91,.14); border-radius:14px; padding:10px 12px; margin:8px 0; font-weight:800; }
   .fl-settings-item{ padding:12px 2px; border-bottom:1px solid rgba(122,95,208,.14); }
+  /* Player profile logger (James, 24 Dec 2026): tap a name in
+     Playing now / Recently played to see who did what + scores.
+     Sections are distinct, chips are neat leaderboard-style buttons. */
+  .pres-row{display:block;padding:3px 0}
+  .pres-row + .pres-row{margin-top:2px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.35)}
+  .pres-label{display:block;font-size:10.5px;font-weight:900;letter-spacing:.08em;
+    text-transform:uppercase;margin:0 0 3px}
+  .pres-chip{padding:2px 3px 2px 2px;margin:2px 3px 2px 0;box-shadow:0 2px 0 rgba(43,33,64,.22)}
+  .pres-profile-btn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;
+    font-family:inherit;font-size:12.5px;font-weight:900;color:#2b2140;cursor:pointer;
+    padding:2px 4px 2px 1px;border-radius:999px;min-height:28px;max-width:100%}
+  .pres-profile-btn:active{transform:translateY(1px) scale(.98)}
+  .pres-profile-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  .pres-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pres-chev{color:#7a3fd1;font-weight:900;font-size:14px;line-height:1;flex:0 0 auto}
+  .prof-head{display:flex;align-items:center;gap:12px}
+  .prof-ava{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
+    border-radius:50%;color:#fff;font-size:24px;font-weight:900;flex:0 0 auto;
+    text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:0 3px 0 rgba(43,33,64,.25)}
+  .prof-head h2{margin:0;font-size:24px;overflow-wrap:anywhere}
+  .prof-sub{color:var(--muted);font-weight:800;font-size:13px}
+  .prof-score{font-weight:900;font-size:17px;white-space:nowrap}
+  .prof-best{display:inline-block;background:rgba(245,185,66,.22);border-radius:999px;
+    padding:2px 9px;margin:2px 3px 2px 0;font-weight:800;font-size:13px}
+  .prof-wave{margin-left:auto;flex:0 0 auto}
   @media (prefers-reduced-motion: reduce){ .fl-overlay,.fl-card{ transition:none !important; animation:none !important; } }
 </style>
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
@@ -1862,6 +1887,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="fl-btn" id="familyLogRefresh" type="button">↻ Refresh</button></div>
     <p class="fl-muted" id="familyLogUpdated">Grouped by device, under each device's latest name. No IP or location.</p>
     <div id="familyLogBody"><p class="fl-muted">Loading…</p></div>
+  </div>
+</div>
+<div class="fl-overlay" id="playerProfileOverlay" role="dialog" aria-modal="true" aria-label="Player profile" hidden>
+  <div class="fl-card">
+    <div class="fl-head"><button class="fl-back" id="playerProfileBack" type="button">‹ Back</button><h2>👤 Player</h2></div>
+    <div id="playerProfileBody"><p class="fl-muted">Loading…</p></div>
   </div>
 </div>
 <script>
@@ -2182,7 +2213,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
 
   /* Presence for the splash strip: latest activity per resolved name
-     (visits + scores, name-set pings excluded). Playing now (≤10 min; heartbeat every 4 min,
+     (visits + scores, name-set pings excluded). Playing now (≤5 min; interaction-gated heartbeat every 2 min,
      latest activity wins so returning to the splash clears the game)
      is an extra row ABOVE Recently played (≤24 h) — it never replaces
      the recent row. Each playing-now entry carries the game from that
@@ -2217,14 +2248,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
       .sort(function(a,b){return b.t-a.t;});
     var playingNow=recent.filter(function(x){
-      return now-x.t<=10*60*1000;});
+      return now-x.t<=5*60*1000;});
     var playingKeys={};
     playingNow.forEach(function(x){playingKeys[x.name.toLowerCase()]=1;});
     var recentOnly=recent.filter(function(x){
       return !playingKeys[x.name.toLowerCase()];});
     function entries(list){return list.map(function(x){
       return {name:x.name,device_id:x.device_id||"",t:x.t,
-        game:(now-x.game_t<=10*60*1000?x.game:"")||"home page"};});}
+        game:(now-x.game_t<=5*60*1000?x.game:"")||"home page"};});}
     return {label:playingNow.length?"Playing now":"Recently played",
       names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
       entries:entries(playingNow.length?playingNow:recent),
@@ -2559,6 +2590,172 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     return true;
   }
+
+  /* Player profile logger: who did what + their scores, from the
+     same visits/scores the presence strip already fetched (identity
+     resolved by device, latest name). On open it also fetches the
+     full score boards once (no since=, so bests aren't limited to
+     yesterday) and re-renders — recent scores, best per game, and
+     a plain activity log. No IP/location, same data as Family log. */
+  var profileOpenName="",profileFullScores=null,profileFetching=false;
+  function boardLabel(sc){
+    var b=String(sc.board||"");
+    var m=b.match(/^(\d+)s-(easy|normal|hard)(?:-l(\d+))?$/);
+    if(m)return m[1]+"s "+m[2].charAt(0).toUpperCase()+m[2].slice(1)+
+      (m[3]?" · Level "+m[3]:"");
+    var map={kid:"🎤 Kid",easy:"🎤 Easy",normal:"🎤 Normal",
+      "tap-kid":"👆 Kid","tap-easy":"👆 Easy","tap-normal":"👆 Normal",
+      all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
+      "seagull-gentle":"Gentle","seagull-cheeky":"Cheeky",
+      "seagull-menace":"Menace","critter-all":"All critters",
+      "elf-bowling-5":"5 frames","elf-bowling-10":"10 frames",
+      "shush-duck-all":"All ducks","drive-kid":"Kid",
+      "drive-easy":"Easy","drive-normal":"Normal",
+      "rps-streak":"Best streak","car-collector-trip":"Road trip",
+      "pocket-pal-all":"Care score"};
+    return map[b]||b;
+  }
+  function ago(t){
+    var s=Math.max(0,Math.round((Date.now()-t)/1000));
+    if(s<60)return "just now";
+    var m=Math.round(s/60);if(m<60)return m+" min ago";
+    var h=Math.round(m/60);if(h<24)return h+(h===1?" hr ago":" hrs ago");
+    var d=Math.round(h/24);return d+(d===1?" day ago":" days ago");
+  }
+  function profileData(name,visits,scores){
+    var identities=resolveIdentities(visits,scores);
+    var key=name.toLowerCase();
+    function mine(r){
+      if(isTest(r))return false;
+      return resolvedInfo(r,identities).name.toLowerCase()===key;
+    }
+    var myScores=(scores||[]).filter(mine).filter(function(sc){
+      return typeof sc.score==="number";})
+      .sort(function(a,b){return (timeOf(b)||0)-(timeOf(a)||0);});
+    var seenScore={},dedupScores=[];
+    myScores.forEach(function(sc){
+      var k=sc.run_id||(sc.game+"|"+sc.board+"|"+sc.score+"|"+sc.played_at);
+      if(seenScore[k])return;seenScore[k]=1;dedupScores.push(sc);});
+    var bests={},bestOrder=[];
+    dedupScores.forEach(function(sc){
+      var g=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      if(bests[g]==null){bests[g]=sc.score;bestOrder.push(g);}
+      else if(sc.score>bests[g])bests[g]=sc.score;});
+    var activity=[];
+    (visits||[]).forEach(function(v){
+      if(!mine(v)||isNameSet(v)||isPresence(v)||isWave(v))return;
+      var pg=pageOf(v);
+      activity.push({t:timeOf(v),icon:"👀",
+        text:"Visited "+(PAGE_LABEL[pg]||pg||"a page")});});
+    dedupScores.forEach(function(sc){
+      activity.push({t:timeOf(sc),icon:"🏆",score:sc.score,
+        text:String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"")+
+          " · "+boardLabel(sc)});});
+    activity=activity.filter(function(a){return a.t!==null;})
+      .sort(function(a,b){return b.t-a.t;});
+    /* Collapse repeat visits to the same page in a row. */
+    var collapsed=[];
+    activity.forEach(function(a){
+      var last=collapsed[collapsed.length-1];
+      if(last&&a.icon==="👀"&&last.icon==="👀"&&last.text===a.text)return;
+      collapsed.push(a);});
+    var players=buildUniquePlayers(visits,scores,identities)
+      .filter(function(p){return p.name.toLowerCase()===key;});
+    var player=players[0]||null;
+    return {scores:dedupScores,bests:bests,bestOrder:bestOrder,
+      activity:collapsed,player:player,
+      lastT:activity.length?activity[0].t:null};
+  }
+  function renderPlayerProfile(entry,visits,scores,playing,loadingFull){
+    var bodyEl=document.getElementById("playerProfileBody");
+    if(!bodyEl)return;
+    var d=profileData(entry.name,visits,scores);
+    var avaCols=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c"];
+    var hash=0;for(var ci=0;ci<entry.name.length;ci++)
+      hash+=entry.name.charCodeAt(ci);
+    var status=playing?("🟢 Playing now · "+(entry.game||"home page"))
+      :(d.lastT?("🕒 Last active "+ago(d.lastT)):"🕒 Recently played");
+    var h='<div class="prof-head"><span class="prof-ava" style="background:'+
+      avaCols[hash%avaCols.length]+'">'+
+      esc((entry.name||"?").charAt(0).toUpperCase())+"</span>"+
+      "<div><h2>"+esc(entry.name)+'</h2><div class="prof-sub">'+
+      esc(status)+"</div></div>";
+    var me=ownName().toLowerCase(),myDevice=ownDevice(false);
+    var isMe=entry.name.toLowerCase()===me||
+      (myDevice&&entry.device_id===myDevice);
+    if(playing&&!isMe)
+      h+='<button class="fl-btn prof-wave" id="profWaveBtn" type="button">👋 Wave</button>';
+    h+="</div>";
+    h+='<div class="fl-stats">'+
+      '<div class="fl-stat"><b>'+d.scores.length+'</b><span>scores logged</span></div>'+
+      '<div class="fl-stat"><b>'+d.bestOrder.length+'</b><span>games scored</span></div>'+
+      '<div class="fl-stat"><b>'+(d.player?d.player.visitCount:0)+
+      '</b><span>visits counted</span></div></div>';
+    if(loadingFull)
+      h+='<p class="fl-muted">Loading full score history…</p>';
+    h+="<h3>🏆 Best scores</h3>";
+    if(d.bestOrder.length){
+      d.bestOrder.forEach(function(g){
+        h+='<span class="prof-best">'+esc(g)+" · <b>"+esc(d.bests[g])+"</b></span>";});
+    }else h+='<p class="fl-muted">No scores logged yet — visits only so far.</p>';
+    h+="<h3>🕒 Recent scores</h3>";
+    if(d.scores.length){
+      d.scores.slice(0,15).forEach(function(sc){
+        h+='<div class="fl-row"><span>🏆 '+
+          esc(String(sc.label||sc.game||"").replace(/ \(Rush\)$/,""))+
+          ' <span class="fl-muted">'+esc(boardLabel(sc))+" · "+
+          esc(ago(timeOf(sc)||Date.now()))+'</span></span>'+
+          '<span class="prof-score">'+esc(sc.score)+"</span></div>";});
+    }else h+='<p class="fl-muted">Nothing scored yet.</p>';
+    h+="<h3>📋 Activity log</h3>";
+    if(d.activity.length){
+      d.activity.slice(0,25).forEach(function(a){
+        h+='<div class="fl-row"><span>'+a.icon+" "+esc(a.text)+
+          (a.score!=null?' — <b>'+esc(a.score)+"</b>":"")+
+          '</span><span class="r">'+esc(ago(a.t))+"</span></div>";});
+    }else h+='<p class="fl-muted">No activity logged yet.</p>';
+    h+='<p class="fl-muted">Same family data as the Family log — player name + scores, no IP or location. '+
+      '<a href="leaderboards/">See all leaderboards ›</a></p>';
+    bodyEl.innerHTML=h;
+    var wb=document.getElementById("profWaveBtn");
+    if(wb)wb.addEventListener("click",function(){
+      if(sendWave(entry.name,entry.device_id,null)){
+        wb.disabled=true;wb.textContent="👋 sent";}});
+  }
+  function openPlayerProfile(entry,visits,scores,playing){
+    profileOpenName=entry.name;
+    var overlay=document.getElementById("playerProfileOverlay");
+    if(!overlay)return;
+    overlay.hidden=false;overlay.classList.add("open");
+    var allScores=profileFullScores||scores;
+    renderPlayerProfile(entry,visits,allScores,playing,!profileFullScores);
+    if(profileFullScores||profileFetching)return;
+    profileFetching=true;
+    Promise.all(SCORE_BOARDS.map(function(b){
+      return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
+        .then(function(dd){return (dd.scores||[]).map(function(sc){
+          sc.label=b.label;return sc;});})
+        .catch(function(){return null;});}))
+    .then(function(chunks){
+      profileFetching=false;
+      if(!chunks.some(function(c){return c!==null;}))return;
+      profileFullScores=[].concat.apply([],chunks.map(function(c){
+        return c||[];})).filter(function(sc){return !isTest(sc);});
+      if(profileOpenName===entry.name&&!overlay.hidden)
+        renderPlayerProfile(entry,visits,profileFullScores,playing,false);
+    }).catch(function(){profileFetching=false;});
+  }
+  var profileBack=document.getElementById("playerProfileBack");
+  if(profileBack)profileBack.addEventListener("click",function(){
+    profileOpenName="";
+    var overlay=document.getElementById("playerProfileOverlay");
+    if(overlay){overlay.classList.remove("open");overlay.hidden=true;}});
+  var profileOverlayEl=document.getElementById("playerProfileOverlay");
+  if(profileOverlayEl)profileOverlayEl.addEventListener("click",function(e){
+    if(e.target===profileOverlayEl){
+      profileOpenName="";profileOverlayEl.classList.remove("open");
+      profileOverlayEl.hidden=true;}});
+
   function renderPresence(visits,scores){
     if(!presenceEl)return;
     var pres=presenceFrom(visits,scores,Date.now());
@@ -2584,16 +2781,27 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       lab.textContent=label;r.appendChild(lab);
       entries.forEach(function(entry){
         var chip=document.createElement("span");chip.className="pres-chip";
+        var pbtn=document.createElement("button");pbtn.type="button";
+        pbtn.className="pres-profile-btn";
+        pbtn.setAttribute("aria-label","See "+entry.name+"'s profile and scores");
+        pbtn.title="See "+entry.name+"'s scores";
         var av=document.createElement("span");av.className="pres-ava";
         av.textContent=(entry.name||"?").charAt(0).toUpperCase();
         var hash=0;for(var ci=0;ci<entry.name.length;ci++)
           hash+=entry.name.charCodeAt(ci);
         av.style.background=avaCols[hash%avaCols.length];
-        chip.appendChild(av);
-        chip.appendChild(document.createTextNode(entry.name));
+        pbtn.appendChild(av);
+        var nm=document.createElement("span");nm.className="pres-name";
+        nm.textContent=entry.name;pbtn.appendChild(nm);
         if(playing&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
-          g.textContent="· "+entry.game;chip.appendChild(g);}
+          g.textContent="· "+entry.game;pbtn.appendChild(g);}
+        var chev=document.createElement("span");chev.className="pres-chev";
+        chev.textContent="›";chev.setAttribute("aria-hidden","true");
+        pbtn.appendChild(chev);
+        (function(en){pbtn.addEventListener("click",function(){
+          openPlayerProfile(en,visits,scores,playing);});})(entry);
+        chip.appendChild(pbtn);
         var isMe=entry.name.toLowerCase()===me||
           (myDevice&&entry.device_id===myDevice);
         if(playing&&!isMe){
@@ -2615,8 +2823,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       presenceEl.appendChild(r);
     }
     /* Playing now sits on top; Recently played stays underneath. */
-    row("🟢 Playing now ",pres.playingNowEntries,true);
-    row("👋 Recently played ",pres.recentEntries,false);
+    row("🟢 Playing now",pres.playingNowEntries,true);
+    row("🕒 Recently played — tap a name for scores",pres.recentEntries,false);
     presenceEl.hidden=false;
   }
   /* Presence refreshes every 30 s while the splash is visible (and
@@ -2761,6 +2969,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     window.__jjhqFamilyLog.canWave=canWave;
     window.__jjhqFamilyLog.pollWaves=pollWaves;
     window.__jjhqFamilyLog.renderPresence=renderPresence;
+    window.__jjhqFamilyLog.profileData=profileData;
+    window.__jjhqFamilyLog.openPlayerProfile=openPlayerProfile;
   }
 
   var loading=false;
@@ -2875,9 +3085,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       return reg.update();
     }).catch(function(){});
 })();
-</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat: while this page is open and visible, ping
-   every 4 minutes so "Playing now" stays true during a long game
-   (the once-a-day visit ping alone expired after 15 minutes).
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+   while this page is open, visible AND interacted with in the last
+   4 minutes (tap/click/key/scroll/move/device motion), so
+   "Playing now" means actually playing — an iPad left on a desk
+   stops heartbeating and drops off the splash within a few
+   minutes. Opening/returning to the page counts as activity;
+   resuming interaction after idle re-pings at once.
    Name + random device number only; kind:"presence" so the Family
    log never counts these as visits. Score = seconds since UTC
    midnight so the endpoint's score-sorted, 100-row-capped board
@@ -2889,7 +3103,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
-    var ls=window.localStorage,last=0;
+    var ls=window.localStorage,last=0,lastInteract=Date.now();
+    var IDLE_MS=4*60*1000;
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -2899,7 +3114,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     function send(){
       if(document.hidden)return;
-      var now=Date.now();last=now;
+      var now=Date.now();
+      if(now-lastInteract>=IDLE_MS)return; /* idle: not playing now */
+      last=now;
       var id=deviceId();
       var name=(ls.getItem("jjhq_player_name")||"").trim()||"anonymous";
       var ua=navigator.userAgent||"";
@@ -2918,16 +3135,43 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         meta:{device_id:id,page:page,ua_coarse:device+" "+browser,
           kind:"presence"}})}).catch(function(){});
     }
+    function activity(){
+      var now=Date.now(),wasIdle=now-lastInteract>=IDLE_MS;
+      lastInteract=now;
+      if(wasIdle&&!document.hidden&&now-last>15*1000)send();
+    }
+    ["pointerdown","touchstart","mousedown","keydown","wheel",
+     "scroll","jjhq-activity"].forEach(function(ev){
+      window.addEventListener(ev,activity,{passive:true,capture:true});});
+    var lastMove=0;
+    window.addEventListener("pointermove",function(){
+      var now=Date.now();
+      if(now-lastMove>1000){lastMove=now;activity();}
+    },{passive:true,capture:true});
+    /* Handheld camera/voice games: real device movement is activity,
+       a device left on a desk is still. */
+    var lastMotion=0,lastAcc=null;
+    window.addEventListener("devicemotion",function(e){
+      var a=e&&e.accelerationIncludingGravity;
+      if(!a||a.x===null)return;
+      var now=Date.now();
+      if(now-lastMotion<1000)return;
+      lastMotion=now;
+      if(lastAcc&&Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+
+          Math.abs(a.z-lastAcc.z)>2.5)activity();
+      lastAcc={x:a.x,y:a.y,z:a.z};
+    },{passive:true});
     send();
-    setInterval(send,4*60*1000);
+    setInterval(send,2*60*1000);
     function sendSoon(){
-      if(!document.hidden&&Date.now()-last>15*1000)send();}
+      if(document.hidden)return;
+      lastInteract=Date.now(); /* returning to the page is activity */
+      if(Date.now()-last>15*1000)send();}
     document.addEventListener("visibilitychange",sendSoon);
     window.addEventListener("pageshow",sendSoon);
     window.addEventListener("focus",sendSoon);
   }catch(e){}
-})();
-</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
+})();</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
    board, reply with wave/fart/burp/surprise and keep it going back & forth. */
 (function(){
 try{
