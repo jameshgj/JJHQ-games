@@ -49,8 +49,8 @@
   <path d="M596 414 L648 452" stroke="#8a6b45" stroke-width="13" stroke-linecap="round"/><path d="M648 452 L676 430 L672 468Z" fill="#c9d4e0"/></g>
   <g><circle cx="800" cy="390" r="46" fill="#ffffff"/><circle cx="770" cy="358" r="20" fill="#2b2140"/><circle cx="830" cy="358" r="20" fill="#2b2140"/><ellipse cx="782" cy="386" rx="13" ry="16" fill="#2b2140" transform="rotate(-18 782 386)"/><ellipse cx="818" cy="386" rx="13" ry="16" fill="#2b2140" transform="rotate(18 818 386)"/><circle cx="782" cy="384" r="5" fill="#fff"/><circle cx="818" cy="384" r="5" fill="#fff"/><ellipse cx="800" cy="408" rx="11" ry="8" fill="#e85d9e"/><path d="M762 354 Q800 306 844 342 L826 362 Q798 336 776 368Z" fill="#e2574c"/><circle cx="846" cy="340" r="13" fill="#fff"/></g>
 </g>
-<text x="64" y="150" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="88" fill="#ffffff" filter="url(#soft)">Critter Rescue</text>
-<text x="66" y="208" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="40" fill="#d8f5e2">Dig, build and guide them home!</text>
+<text x="64" y="122" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="82" fill="#ffffff" filter="url(#soft)">Critter Rescue</text>
+<text x="66" y="178" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="800" font-size="37" fill="#d8f5e2">Dig, build and guide them home!</text>
 <g filter="url(#soft)">
   <rect x="64" y="536" width="150" height="52" rx="26" fill="url(#badge)"/>
   <text x="139" y="571" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-weight="900" font-size="28" fill="#7a2d00">NEW!</text>
