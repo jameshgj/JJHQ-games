@@ -3369,7 +3369,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   var VOICE_MAX_MS=8000,VOICE_CHUNK=800,VOICE_MAX_PARTS=42;
   var voiceState={entry:null,messages:[],loading:false,rec:null,stream:null,
     chunks:[],started:0,timer:null,previewBlob:null,previewURL:"",
-    sending:false,status:"",audio:null,playingId:""};
+    sending:false,status:"",audio:null,playingId:"",source:null,playCtx:null,recCtx:null,analyser:null,peak:0,local:null};
   function voiceBoard(name){
     var slug=String(name||"").toLowerCase().replace(/[^a-z0-9]+/g,"-")
       .replace(/^-+|-+$/g,"").slice(0,24)||"player";
@@ -3464,22 +3464,24 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(sb)sb.addEventListener("click",stopVoiceRecord);
     var pb=document.getElementById("voicePreview");
     if(pb)pb.addEventListener("click",function(){
-      if(voiceState.audio)voiceState.audio.pause();
-      voiceState.audio=new Audio(voiceState.previewURL);
-      voiceState.audio.play().catch(function(){});});
+      playVoiceBlob(voiceState.previewBlob,"__preview");});
     var send=document.getElementById("voiceSend");
     if(send)send.addEventListener("click",sendVoice);
     var dis=document.getElementById("voiceDiscard");
     if(dis)dis.addEventListener("click",discardVoicePreview);
   }
-  function loadVoice(entry){
-    voiceState.entry=entry;voiceState.loading=true;voiceState.status="";
+  function loadVoice(entry,keepStatus){
+    voiceState.entry=entry;voiceState.loading=true;
+    if(!keepStatus)voiceState.status="";
     renderVoiceBox();
     getJSON(boardURL("progressive-drawing-game",voiceBoard(entry.name),
       "&limit=100&t="+Date.now()))
       .then(function(d){
         if(!voiceState.entry||voiceState.entry.name!==entry.name)return;
         voiceState.messages=assembleVoice(d.scores||[]);
+        if(voiceState.local&&voiceState.local.to===entry.name&&
+           !voiceState.messages.some(function(g){return g.id===voiceState.local.id;}))
+          voiceState.messages.unshift(voiceState.local);
         voiceState.loading=false;renderVoiceBox();})
       .catch(function(){
         if(!voiceState.entry||voiceState.entry.name!==entry.name)return;
@@ -3487,22 +3489,58 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         voiceState.status="Couldn’t load voice messages just now.";
         renderVoiceBox();});
   }
+  function stopVoicePlayback(){
+    if(voiceState.audio){try{voiceState.audio.pause();}catch(e){}}
+    voiceState.audio=null;
+    if(voiceState.source){try{voiceState.source.onended=null;
+      voiceState.source.stop();}catch(e){}}
+    voiceState.source=null;voiceState.playingId="";
+  }
+  function playVoiceBlob(blob,id){
+    if(!blob)return;
+    stopVoicePlayback();voiceState.playingId=id;voiceState.status="▶ Playing…";
+    renderVoiceBox();
+    var url=URL.createObjectURL(blob),audio=new Audio(url);
+    voiceState.audio=audio;
+    var done=function(){if(voiceState.playingId===id){
+      voiceState.playingId="";voiceState.status="";renderVoiceBox();}
+      URL.revokeObjectURL(url);};
+    var fallback=function(){
+      if(voiceState.playingId!==id)return;
+      try{
+        var Ctx=window.AudioContext||window.webkitAudioContext;
+        if(!Ctx)throw new Error("no audio");
+        if(!voiceState.playCtx)voiceState.playCtx=new Ctx();
+        var ctx=voiceState.playCtx;
+        if(ctx.state==="suspended")ctx.resume();
+        blob.arrayBuffer().then(function(buf){
+          return ctx.decodeAudioData(buf.slice(0));
+        }).then(function(decoded){
+          if(voiceState.playingId!==id)return;
+          var src=ctx.createBufferSource();src.buffer=decoded;
+          src.connect(ctx.destination);voiceState.source=src;
+          src.onended=done;src.start();
+        }).catch(function(){
+          if(voiceState.playingId!==id)return;
+          voiceState.playingId="";
+          voiceState.status="That message couldn’t be played on this device.";
+          renderVoiceBox();URL.revokeObjectURL(url);});
+      }catch(e){
+        voiceState.playingId="";
+        voiceState.status="That message couldn’t be played on this device.";
+        renderVoiceBox();URL.revokeObjectURL(url);}
+    };
+    audio.onended=done;audio.onerror=fallback;
+    var can=audio.canPlayType?audio.canPlayType(blob.type||""):"";
+    if(can)audio.play().catch(fallback);else fallback();
+  }
   function toggleVoicePlay(id){
-    if(voiceState.playingId===id&&voiceState.audio){
-      voiceState.audio.pause();voiceState.playingId="";renderVoiceBox();return;}
+    if(voiceState.playingId===id){stopVoicePlayback();
+      voiceState.status="";renderVoiceBox();return;}
     var g=voiceState.messages.filter(function(x){return x.id===id;})[0];
     if(!g)return;
-    try{
-      if(voiceState.audio)voiceState.audio.pause();
-      var url=URL.createObjectURL(voiceBlob(g));
-      voiceState.audio=new Audio(url);voiceState.playingId=id;
-      voiceState.audio.onended=function(){voiceState.playingId="";
-        URL.revokeObjectURL(url);renderVoiceBox();};
-      voiceState.audio.play().catch(function(){
-        voiceState.playingId="";voiceState.status="Playback was blocked — tap play again.";
-        renderVoiceBox();});
-      renderVoiceBox();
-    }catch(e){voiceState.status="That message couldn’t be played on this device.";
+    try{playVoiceBlob(voiceBlob(g),id);}
+    catch(e){voiceState.status="That message couldn’t be played on this device.";
       renderVoiceBox();}
   }
   function hideVoice(id){
@@ -3522,7 +3560,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
   function stopVoiceTracks(){
     if(voiceState.stream)voiceState.stream.getTracks().forEach(function(t){t.stop();});
-    voiceState.stream=null;
+    voiceState.stream=null;voiceState.analyser=null;
+    if(voiceState.recCtx){try{voiceState.recCtx.close();}catch(e){}}
+    voiceState.recCtx=null;
     if(voiceState.timer)clearInterval(voiceState.timer);
     voiceState.timer=null;
   }
@@ -3535,10 +3575,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
        typeof MediaRecorder==="undefined"){
       voiceState.status="Voice recording isn’t available in this browser — try Safari or Chrome.";
       renderVoiceBox();return;}
-    navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,
-      noiseSuppression:true}}).then(function(stream){
-      voiceState.stream=stream;voiceState.chunks=[];
-      var mime=["audio/webm;codecs=opus","audio/webm","audio/mp4",""]
+    try{var RCtx=window.AudioContext||window.webkitAudioContext;
+      if(RCtx){voiceState.recCtx=new RCtx();
+        if(voiceState.recCtx.state==="suspended")voiceState.recCtx.resume();}}
+    catch(e){voiceState.recCtx=null;}
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      voiceState.stream=stream;voiceState.chunks=[];voiceState.peak=0;
+      try{if(voiceState.recCtx){
+        var src=voiceState.recCtx.createMediaStreamSource(stream);
+        voiceState.analyser=voiceState.recCtx.createAnalyser();
+        voiceState.analyser.fftSize=512;src.connect(voiceState.analyser);}}
+      catch(e){voiceState.analyser=null;}
+      var mime=["audio/mp4","audio/webm;codecs=opus","audio/webm",""]
         .filter(function(m){return !m||MediaRecorder.isTypeSupported(m);})[0];
       var opts={audioBitsPerSecond:8000};
       if(mime)opts.mimeType=mime;
@@ -3549,10 +3597,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       rec.ondataavailable=function(e){if(e.data&&e.data.size)voiceState.chunks.push(e.data);};
       rec.onstop=function(){
         var dur=(Date.now()-voiceState.started)/1000;
+        var hadAnalyser=!!voiceState.analyser;
         stopVoiceTracks();voiceState.rec=null;
         var blob=new Blob(voiceState.chunks,{type:rec.mimeType||mime||"audio/webm"});
         voiceState.chunks=[];
-        if(blob.size<800){voiceState.status="That was too quiet/short — try again a bit closer.";
+        if(blob.size<800||(hadAnalyser&&voiceState.peak<0.002)){
+          voiceState.status="That came out silent, so it wasn’t sent — check the microphone and try again a bit closer.";
           renderVoiceBox();return;}
         if(Math.ceil(blob.size*4/3/VOICE_CHUNK)>VOICE_MAX_PARTS){
           voiceState.status="That recording came out too big to leave here — try a shorter one.";
@@ -3566,7 +3616,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         var el=document.getElementById("voiceSecs");
         if(el)el.textContent=String(Math.min(8,Math.floor(secs)));
         var fill=document.getElementById("voiceMeterFill");
-        if(fill)fill.style.width=Math.min(100,secs/8*100)+"%";
+        if(fill&&voiceState.analyser){
+          var data=new Uint8Array(voiceState.analyser.fftSize);
+          voiceState.analyser.getByteTimeDomainData(data);
+          var peak=0;for(var i=0;i<data.length;i++)
+            peak=Math.max(peak,Math.abs(data[i]-128)/128);
+          voiceState.peak=Math.max(voiceState.peak,peak);
+          fill.style.width=Math.min(100,peak*220)+"%";
+        }else if(fill)fill.style.width=Math.min(100,secs/8*100)+"%";
         if(secs>=8)stopVoiceRecord();
       },120);
     }).catch(function(){
@@ -3602,14 +3659,19 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
              d:part}).then(function(r){
               if(r&&r.error)throw new Error(r.error);});});
       });
-      return chain.then(function(){return id;});
+      return chain.then(function(){
+        voiceState.local={id:id,from:me,to:entry.name,mime:blob.type,
+          parts:parts,n:parts.length,t:Date.now(),
+          dur:Math.round(voiceState.previewDur||0)};});
     }).then(function(){
       lsSet("jjhq_voice_last_sent",String(Date.now()));
       voiceState.sending=false;
       if(voiceState.previewURL)URL.revokeObjectURL(voiceState.previewURL);
       voiceState.previewBlob=null;voiceState.previewURL="";
-      voiceState.status="Sent 💌 It’s on "+entry.name+"’s profile now.";
-      loadVoice(entry);
+      voiceState.status="Sent 💌 Tap ▶ to hear it back.";
+      if(voiceState.local)voiceState.messages=[voiceState.local].concat(
+        voiceState.messages.filter(function(g){return g.id!==voiceState.local.id;}));
+      renderVoiceBox();loadVoice(entry,true);
     }).catch(function(){
       voiceState.sending=false;
       voiceState.status="Sending didn’t finish — your preview is still here, try Send again.";
