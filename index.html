@@ -1852,8 +1852,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     padding:2px 4px 2px 1px;border-radius:999px;min-height:28px;max-width:100%}
   .pres-profile-btn:active{transform:translateY(1px) scale(.98)}
   .pres-profile-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
-  .pres-name{flex:0 0 auto;white-space:nowrap}
-  .pres-game{flex:1 1 auto;min-width:0}
+  .pres-name{flex:0 1 auto;min-width:0;white-space:normal;
+    overflow-wrap:anywhere;line-height:1.15;text-align:left}
+  .pres-game{flex:1 1 0;min-width:0;line-height:1.15}
   .pres-chev{color:#7a3fd1;font-weight:900;font-size:14px;line-height:1;flex:0 0 auto}
   .prof-head{display:flex;align-items:center;gap:12px}
   .prof-ava{display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;
@@ -1980,6 +1981,36 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   @media (max-width:380px){.prof-ava{width:72px;height:72px}
     .prof-hero-main h2{font-size:25px}.prof-best-grid{grid-template-columns:1fr 1fr}}
   @media (prefers-reduced-motion: reduce){.prof-dot.on{animation:none}}
+  /* Icon choice (James, 24 Dec 2026 12:35 PT): first letter by
+     default; a game character only if the player picks one. */
+  .ava-letter{display:inline-flex;align-items:center;justify-content:center;
+    width:100%;height:100%;border-radius:50%;color:#fff;font-weight:900;
+    text-shadow:0 1px 0 rgba(0,0,0,.3)}
+  .pres-ava .ava-letter{font-size:13px}
+  .play-ava .ava-letter{font-size:14px}
+  .prof-ava .ava-letter{font-size:44px;font-family:"Baloo 2",system-ui,sans-serif}
+  .prof-icon-btn{margin-top:9px;padding:8px 15px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.18);color:#fff;
+    font-family:inherit;font-size:13px;font-weight:900;min-height:40px}
+  .prof-icon-btn:active{transform:translateY(1px) scale(.98)}
+  #iconPickerOverlay .fl-card{color:#fff;border:1px solid rgba(255,255,255,.30);
+    background:linear-gradient(165deg,#241743,#3d1e6e 55%,#5b2ea6)}
+  #iconPickerOverlay .fl-head h2{color:#fff;font-family:"Baloo 2",system-ui,sans-serif}
+  #iconPickerOverlay .fl-back{background:rgba(255,255,255,.16);color:#fff;
+    border:1px solid rgba(255,255,255,.45)}
+  #iconPickerOverlay .fl-muted{color:rgba(255,255,255,.82)}
+  .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
+  .icon-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;
+    border-radius:16px;border:2px solid rgba(255,255,255,.25);cursor:pointer;color:#fff;
+    background:rgba(255,255,255,.10);font-family:inherit;font-size:10.5px;font-weight:900;
+    line-height:1.15;text-align:center;min-height:84px}
+  .icon-opt svg{width:44px;height:44px;display:block}
+  .icon-opt .ava-letter{width:44px;height:44px;font-size:22px}
+  .icon-opt.sel{border-color:#ffe066;background:rgba(255,224,102,.22);
+    box-shadow:0 0 0 3px rgba(255,224,102,.35)}
+  .icon-opt:active{transform:scale(.96)}
+  @media (max-width:380px){.icon-grid{grid-template-columns:repeat(4,1fr);gap:7px}
+    .icon-opt svg,.icon-opt .ava-letter{width:38px;height:38px}}
   @media (prefers-reduced-motion: reduce){ .fl-overlay,.fl-card{ transition:none !important; animation:none !important; } }
 </style>
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
@@ -2009,6 +2040,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="playerProfileBack" type="button">‹ Back</button><h2>👤 Player</h2></div>
     <div id="playerProfileBody"><p class="fl-muted">Loading…</p></div>
+  </div>
+</div>
+<div class="fl-overlay" id="iconPickerOverlay" role="dialog" aria-modal="true" aria-label="Choose your icon" hidden>
+  <div class="fl-card">
+    <div class="fl-head"><button class="fl-back" id="iconPickerBack" type="button">‹ Back</button><h2>🎨 Your icon</h2></div>
+    <p class="fl-muted">Your first letter is the default. Pick a character if you'd like one — everyone will see it next to your name.</p>
+    <div class="icon-grid" id="iconGrid"></div>
   </div>
 </div>
 <script>
@@ -2782,11 +2820,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       activity:collapsed,player:player,
       lastT:activity.length?activity[0].t:null};
   }
-  /* Player characters (James, 24 Dec 2026 12:27 PT): every player
-     gets a game character as their icon, and no two players share
-     one. Assignment is deterministic from the player list (sorted
-     names, hash start, probe to the next free character) so the
-     homepage pill and the profile always agree. */
+  /* Player icons (James, 24 Dec 2026 12:27-12:35 PT): first letter
+     by default; a game character only if the player picks one in
+     their profile (🎨 Change icon). Choice is stored on-device and
+     shared via a name-set ping's meta.icon so everyone sees it. */
   function charSVG(inner){
     return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+"</svg>";
   }
@@ -2833,23 +2870,84 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
     return h>>>0;
   }
-  function characterMap(visits,scores){
-    var names=buildUniquePlayers(visits,scores).map(function(p){return p.name;});
-    names.sort(function(a,b){
-      return a.toLowerCase()<b.toLowerCase()?-1:1;});
-    var used={},map={};
-    names.forEach(function(n){
-      var idx=nameHash(n)%CHARACTERS.length,tries=0;
-      while(used[idx]&&tries<CHARACTERS.length){
-        idx=(idx+1)%CHARACTERS.length;tries++;}
-      used[idx]=1;map[n.toLowerCase()]=CHARACTERS[idx];
+  var AVA_COLS=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c","#1fb6a6","#fd7e35"];
+  function characterByName(n){
+    for(var i=0;i<CHARACTERS.length;i++)
+      if(CHARACTERS[i].name===n)return CHARACTERS[i];
+    return null;
+  }
+  /* Chosen icons only: latest meta.icon row per resolved player.
+     No choice = first-letter avatar (the default). */
+  function iconMap(visits,scores){
+    var identities=resolveIdentities(visits,scores),map={},when={};
+    (visits||[]).concat(scores||[]).forEach(function(r){
+      if(!r||!r.meta||typeof r.meta.icon!=="string")return;
+      var name=resolvedInfo(r,identities).name;
+      if(isAnonymousName(name))return;
+      var k=name.toLowerCase(),t=timeOf(r)||0;
+      if(when[k]!=null&&t<when[k])return;
+      when[k]=t;map[k]=characterByName(r.meta.icon);
     });
+    var me=ownName().toLowerCase();
+    if(me)map[me]=characterByName(lsGet("jjhq_player_icon")||"");
     return map;
   }
-  function characterFor(name,map){
-    return (map&&map[String(name||"").toLowerCase()])||
-      CHARACTERS[nameHash(name)%CHARACTERS.length];
+  function avatarHTML(name,map){
+    var ch=map?map[String(name||"").toLowerCase()]:null;
+    if(ch)return ch.svg;
+    return '<span class="ava-letter" style="background:'+
+      AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'+
+      esc((String(name||"?").trim().charAt(0)||"?").toUpperCase())+"</span>";
   }
+  var lastPresenceData=null;
+  function pingIconChoice(){
+    try{
+      if(location.hostname!=="jameshgj.github.io")return;
+      var name=ownName();if(!name)return;
+      fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,body:JSON.stringify({
+          game:"progressive-drawing-game",board:"visit-splash",name:name,
+          score:0,run_id:ownDevice(true)+"-icon-"+Date.now().toString(36),
+          played_at:new Date().toISOString(),
+          meta:{device_id:ownDevice(true),page:"splash",kind:"name-set",
+            event:"name-set",icon:lsGet("jjhq_player_icon")||""}})})
+        .catch(function(){});
+      lsSet("jjhq_player_icon_pinged",String(Date.now()));
+    }catch(e){}
+  }
+  function chooseIcon(charName){
+    lsSet("jjhq_player_icon",charName||"");
+    pingIconChoice();
+    var ov=document.getElementById("iconPickerOverlay");
+    if(ov){ov.classList.remove("open");ov.hidden=true;}
+    if(lastPresenceData)
+      renderPresence(lastPresenceData.visits,lastPresenceData.scores);
+    var prof=document.getElementById("playerProfileOverlay");
+    if(prof&&!prof.hidden&&profileOpenName&&lastPresenceData){
+      profileCharMap=iconMap(lastPresenceData.visits,lastPresenceData.scores);
+      renderPlayerProfile(profileEntry,lastPresenceData.visits,
+        profileFullScores||lastPresenceData.scores,profilePlaying,false);
+    }
+  }
+  function openIconPicker(){
+    var grid=document.getElementById("iconGrid");
+    var ov=document.getElementById("iconPickerOverlay");
+    if(!grid||!ov)return;
+    var current=lsGet("jjhq_player_icon")||"";
+    var h='<button class="icon-opt'+(current?"":" sel")+'" type="button" data-icon="">'+
+      avatarHTML(ownName()||"?",null)+"<span>First letter</span></button>";
+    CHARACTERS.forEach(function(c){
+      h+='<button class="icon-opt'+(current===c.name?" sel":"")+
+        '" type="button" data-icon="'+esc(c.name)+'">'+c.svg+
+        "<span>"+esc(c.name)+"</span></button>";
+    });
+    grid.innerHTML=h;
+    Array.prototype.forEach.call(grid.querySelectorAll(".icon-opt"),
+      function(btn){btn.addEventListener("click",function(){
+        chooseIcon(btn.getAttribute("data-icon")||"");});});
+    ov.hidden=false;ov.classList.add("open");
+  }
+  var profileEntry=null,profilePlaying=false;
   var GAME_STYLE={
     "Brighton Seagull":{icon:"🍟",grad:"linear-gradient(150deg,#35a7e8,#1b6ac9)"},
     "Critter Rescue":{icon:"🐹",grad:"linear-gradient(150deg,#37b24d,#1e7a34)"},
@@ -2875,17 +2973,21 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var bodyEl=document.getElementById("playerProfileBody");
     if(!bodyEl)return;
     var d=profileData(entry.name,visits,scores);
-    var ch=characterFor(entry.name,profileCharMap||characterMap(visits,scores));
+    var icons=profileCharMap||iconMap(visits,scores);
+    var ch=icons[entry.name.toLowerCase()]||null;
     var status=playing?("Playing now · "+(entry.game||"home page"))
       :(d.lastT?("Last active "+ago(d.lastT)):"Recently played");
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
     var isMe=entry.name.toLowerCase()===me||
       (myDevice&&entry.device_id===myDevice);
     var h='<div class="prof-hero"><span class="prof-ava" role="img" aria-label="'+
-      esc(ch.name)+'">'+ch.svg+'</span><div class="prof-hero-main"><h2>'+
-      esc(entry.name)+'</h2><span class="prof-char">★ '+esc(ch.name)+
-      '</span><br><span class="prof-status"><span class="prof-dot'+
-      (playing?" on":"")+'"></span>'+esc(status)+"</span></div>";
+      esc(ch?ch.name:entry.name)+'">'+avatarHTML(entry.name,icons)+
+      '</span><div class="prof-hero-main"><h2>'+esc(entry.name)+"</h2>"+
+      (ch?'<span class="prof-char">★ '+esc(ch.name)+"</span><br>":"")+
+      '<span class="prof-status"><span class="prof-dot'+
+      (playing?" on":"")+'"></span>'+esc(status)+"</span>"+
+      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Change icon</button>':"")+
+      "</div>";
     if(playing&&!isMe)
       h+='<button class="fl-btn prof-wave" id="profWaveBtn" type="button">👋 Wave</button>';
     h+="</div>";
@@ -2932,6 +3034,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       '🏆 See all leaderboards ›</a>'+
       '<p class="fl-muted">Same family data as the Family log — player name + scores, no IP or location.</p></div>';
     bodyEl.innerHTML=h;
+    var ib=document.getElementById("profIconBtn");
+    if(ib)ib.addEventListener("click",openIconPicker);
     var wb=document.getElementById("profWaveBtn");
     if(wb)wb.addEventListener("click",function(){
       if(sendWave(entry.name,entry.device_id,null)){
@@ -2939,7 +3043,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
   function openPlayerProfile(entry,visits,scores,playing){
     profileOpenName=entry.name;
-    profileCharMap=characterMap(visits,scores);
+    profileCharMap=iconMap(visits,scores);
+    profileEntry=entry;profilePlaying=playing;
     var overlay=document.getElementById("playerProfileOverlay");
     if(!overlay)return;
     overlay.hidden=false;overlay.classList.add("open");
@@ -2961,6 +3066,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         renderPlayerProfile(entry,visits,profileFullScores,playing,false);
     }).catch(function(){profileFetching=false;});
   }
+  var iconBack=document.getElementById("iconPickerBack");
+  if(iconBack)iconBack.addEventListener("click",function(){
+    var ov=document.getElementById("iconPickerOverlay");
+    if(ov){ov.classList.remove("open");ov.hidden=true;}});
+  var iconOverlayEl=document.getElementById("iconPickerOverlay");
+  if(iconOverlayEl)iconOverlayEl.addEventListener("click",function(e){
+    if(e.target===iconOverlayEl){
+      iconOverlayEl.classList.remove("open");iconOverlayEl.hidden=true;}});
+  /* Keep a chosen icon inside the presence window for everyone. */
+  if(lsGet("jjhq_player_icon")&&ownName()&&
+     Date.now()-(+lsGet("jjhq_player_icon_pinged")||0)>12*3600*1000)
+    pingIconChoice();
   var profileBack=document.getElementById("playerProfileBack");
   if(profileBack)profileBack.addEventListener("click",function(){
     profileOpenName="";
@@ -2988,10 +3105,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         pres.playingNowEntries.unshift(e);return false;}return true;});
     pres.playingNowEntries.forEach(function(e){
       if(isSelf(e))e.game="home page";});
-    var charMap=characterMap(visits,scores);
-    /* Playing-as avatar wears my character too. */
+    var icons=iconMap(visits,scores);
+    lastPresenceData={visits:visits,scores:scores};
     var myAva=document.getElementById("nameAva");
-    if(myAva&&me&&charMap[me])myAva.innerHTML=charMap[me].svg;
+    if(myAva&&me)myAva.innerHTML=avatarHTML(ownName(),icons);
     presenceEl.textContent="";
     function row(label,entries,playing){
       if(!entries.length)return;
@@ -3005,8 +3122,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         pbtn.setAttribute("aria-label","See "+entry.name+"'s profile and scores");
         pbtn.title="See "+entry.name+"'s scores";
         var av=document.createElement("span");av.className="pres-ava";
-        var ch=characterFor(entry.name,charMap);
-        av.innerHTML=ch.svg;av.title=ch.name;
+        av.innerHTML=avatarHTML(entry.name,icons);
+        var ch=icons[entry.name.toLowerCase()];
+        if(ch)av.title=ch.name;
         av.setAttribute("aria-hidden","true");
         pbtn.appendChild(av);
         var nm=document.createElement("span");nm.className="pres-name";
