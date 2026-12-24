@@ -2170,7 +2170,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
 
   /* Presence for the splash strip: latest activity per resolved name
-     (visits + scores, name-set pings excluded). Playing now (≤15 min)
+     (visits + scores, name-set pings excluded). Playing now (≤10 min; heartbeat every 4 min,
+     latest activity wins so returning to the splash clears the game)
      is an extra row ABOVE Recently played (≤24 h) — it never replaces
      the recent row. Each playing-now entry carries the game from that
      person's latest non-home activity in the window (score label or
@@ -2197,21 +2198,21 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     visits.forEach(function(v){
       if(isNameSet(v)||isWave(v))return;
       var pg=pageOf(v);
-      note(v,pg==="splash"?"":(PAGE_LABEL[pg]||pg||""));});
+      note(v,PAGE_LABEL[pg]||pg||"home page");});
     scores.forEach(function(sc){
       note(sc,String(sc.label||sc.game||"").replace(/ \(Rush\)$/,""));});
     var recent=Object.keys(latest).map(function(k){return latest[k];})
       .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
       .sort(function(a,b){return b.t-a.t;});
     var playingNow=recent.filter(function(x){
-      return now-x.t<=15*60*1000;});
+      return now-x.t<=10*60*1000;});
     var playingKeys={};
     playingNow.forEach(function(x){playingKeys[x.name.toLowerCase()]=1;});
     var recentOnly=recent.filter(function(x){
       return !playingKeys[x.name.toLowerCase()];});
     function entries(list){return list.map(function(x){
       return {name:x.name,device_id:x.device_id||"",t:x.t,
-        game:(now-x.game_t<=15*60*1000?x.game:"")||"home page"};});}
+        game:(now-x.game_t<=10*60*1000?x.game:"")||"home page"};});}
     return {label:playingNow.length?"Playing now":"Recently played",
       names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
       entries:entries(playingNow.length?playingNow:recent),
@@ -2552,6 +2553,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(!pres.playingNowEntries.length&&!pres.recentEntries.length){
       presenceEl.hidden=true;return;}
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
+    /* Self-correction: rendering on the splash means I am on the
+       home page NOW, even if my last heartbeat/score still says a
+       game (returning home must update instantly, not in 30 s). */
+    function isSelf(e){return (me&&e.name.toLowerCase()===me)||
+      (myDevice&&e.device_id===myDevice);}
+    pres.recentEntries=pres.recentEntries.filter(function(e){
+      if(isSelf(e)){e.game="home page";
+        pres.playingNowEntries.unshift(e);return false;}return true;});
+    pres.playingNowEntries.forEach(function(e){
+      if(isSelf(e))e.game="home page";});
     var avaCols=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c"];
     presenceEl.textContent="";
     function row(label,entries,playing){
@@ -2645,9 +2656,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }).catch(function(){presenceLoading=false;});
   }
   loadPresence();
+  setTimeout(loadPresence,3500);
   setInterval(function(){if(!document.hidden)loadPresence();},30*1000);
   document.addEventListener("visibilitychange",function(){
     if(!document.hidden)loadPresence();});
+  window.addEventListener("pageshow",loadPresence);
+  window.addEventListener("focus",loadPresence);
 
   /* Receiving waves: poll the wave board while the splash is open.
      First poll seeds the seen set silently; after that, a fresh
@@ -2896,8 +2910,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     }
     send();
     setInterval(send,4*60*1000);
-    document.addEventListener("visibilitychange",function(){
-      if(!document.hidden&&Date.now()-last>60*1000)send();});
+    function sendSoon(){
+      if(!document.hidden&&Date.now()-last>15*1000)send();}
+    document.addEventListener("visibilitychange",sendSoon);
+    window.addEventListener("pageshow",sendSoon);
+    window.addEventListener("focus",sendSoon);
   }catch(e){}
 })();
 </script></body>

@@ -3800,8 +3800,11 @@ go(0);
     }
     send();
     setInterval(send,4*60*1000);
-    document.addEventListener("visibilitychange",function(){
-      if(!document.hidden&&Date.now()-last>60*1000)send();});
+    function sendSoon(){
+      if(!document.hidden&&Date.now()-last>15*1000)send();}
+    document.addEventListener("visibilitychange",sendSoon);
+    window.addEventListener("pageshow",sendSoon);
+    window.addEventListener("focus",sendSoon);
   }catch(e){}
 })();
 </script><script id="jjhq-wave-toast">/* Wave toast on every page: poll wave board, pop at top wherever you are. */
