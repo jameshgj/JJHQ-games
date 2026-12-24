@@ -72,7 +72,7 @@ h1 .g{color:#ffd54f}
 svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 #glow{position:absolute;inset:6% 2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,213,79,.55),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
 .bauble{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:0;touch-action:none}
-.bauble .ball{position:absolute;inset:18%;border-radius:50%;box-shadow:inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 7px rgba(255,255,255,.55);transition:transform .15s}
+.bauble .ball{position:absolute;inset:var(--ballInset,18%);border-radius:50%;box-shadow:inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 7px rgba(255,255,255,.55);transition:transform .15s}
 .bauble .ball::after{content:"";position:absolute;left:20%;top:12%;width:34%;height:24%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
 .bauble.soft .ball{box-shadow:0 0 16px 4px currentColor,inset -4px -6px 10px rgba(0,0,0,.3),inset 3px 4px 7px rgba(255,255,255,.6)}
 .bauble.gold{z-index:5;animation:goldBob .5s ease-in-out infinite alternate}
@@ -82,6 +82,11 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 .bauble .cue{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-weight:900;color:#6d3b00;font-size:var(--cue,22px);text-shadow:0 1px 0 rgba(255,255,255,.85);pointer-events:none}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14)}}
 .bauble .ring{position:absolute;inset:0;border-radius:50%;pointer-events:none;-webkit-mask:radial-gradient(closest-side,transparent 78%,#000 80%);mask:radial-gradient(closest-side,transparent 78%,#000 80%)}
+.bauble.multi .ball{background:radial-gradient(circle at 35% 30%,#fff3e0,#ffb74d 40%,#e65100)!important;box-shadow:0 0 22px 8px rgba(255,145,0,.85),inset 0 0 0 3px rgba(90,30,0,.55)}
+.bauble.multi::after{content:"";position:absolute;inset:8%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 20deg,transparent 0 42deg,rgba(70,25,0,.65) 42deg 46deg);-webkit-mask:radial-gradient(closest-side,transparent 55%,#000 58%);mask:radial-gradient(closest-side,transparent 55%,#000 58%)}
+.bauble.hold .ball{background:radial-gradient(circle at 35% 30%,#e0f2f1,#4db6ac 45%,#00695c)!important;box-shadow:0 0 24px 9px rgba(38,198,218,.8)}
+.bauble.holding{animation:none;transform:translate(-50%,-50%) scale(1.18)}
+.bauble .cue{font-size:var(--cue,22px)}
 .bauble.red{z-index:4;animation:naughtyWobble .45s ease-in-out infinite alternate}
 @keyframes naughtyWobble{from{transform:translate(-50%,-50%) rotate(-5deg)}to{transform:translate(-50%,-50%) rotate(5deg)}}
 .bauble.red::before{content:"";position:absolute;inset:2%;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,#5f0000 0 11deg,transparent 11deg 22deg);-webkit-mask:radial-gradient(closest-side,transparent 60%,#000 63%);mask:radial-gradient(closest-side,transparent 60%,#000 63%)}
@@ -469,7 +474,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <span class="pill redP">✕ NAUGHTY — don't tap red!</span>
       </div>
       <p class="obSub">The gold bauble jumps around the tree every tap. Tap the naughty red and it's coal for you 🪨 — streak broken!</p>
-      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! ✨ Every 10 golds in a row with no mistake: <b>PERFECT +5</b>. 🎵 Jingle Bells chorus: +5. 🌟 Golden star flashes up and vanishes in under a second — grab it for +5! 🎁 Pass a level's gold goal to unlock the next scene — present, snowman, wreath and more, with smaller, faster lights!</p>
+      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! ✨ Every 10 golds in a row with no mistake: <b>PERFECT +5</b>. 🎵 Jingle Bells chorus: +5. 🌟 Golden star flashes up and vanishes in under a second — grab it for +5! 🎁 Pass a level's gold goal to unlock the next scene — every level the lights get <b>much smaller and faster</b>, with more naughty reds. From Level 2 some golds need <b>2–3 taps</b> (the number shows how many left); from Level 4 <b>✋ teal lights must be held down</b> with one finger while you tap the other golds with the other!</p>
       <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
     </section>
     <section class="obStep left" id="obStep2">
@@ -540,7 +545,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="sheetWrap" id="levelWrap" role="dialog" aria-label="Choose a level">
   <div class="sheet">
     <h2>Choose a level</h2>
-    <p class="note" style="margin:0">Tap enough <b>gold lights</b> before time runs out to pass and unlock the next scene. Every level: <b>smaller lights, faster, more naughty reds!</b></p>
+    <p class="note" style="margin:0">Tap enough <b>gold lights</b> before time runs out to pass and unlock the next scene. Every level: <b>much smaller, faster lights, more naughty reds</b> — plus multi-tap golds (L2+) and ✋ hold lights (L4+)!</p>
     <div id="levelList"></div>
     <button class="doneBtn" id="levelDone">Done</button>
   </div>
@@ -654,23 +659,23 @@ function starPts(){var verts=[],out=[],i,a;
   out.push([+((v[0]+w[0])/2).toFixed(1),+((v[1]+w[1])/2).toFixed(1)])}
  return out.concat(ringPts(50,50,10,9,5,-Math.PI/2),[[50,50]])}
 var LEVELS=[
- {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:18,size:1,speed:1,decoy:0,sway:0,spread:17,
+ {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:20,size:1,speed:1,decoy:0,sway:0,multi:0,hold:0,spread:17,
   layout:(function(){var rows=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},
    {y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}],out=[];
    rows.forEach(function(row){for(var i=0;i<row.count;i++)
     out.push([row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1),row.y])});return out})()},
- {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights on the parcel",goal30:20,size:0.9,speed:0.92,decoy:0.04,sway:1,spread:15,
+ {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights · some need 2 taps!",goal30:25,size:0.85,speed:0.86,decoy:0.06,sway:2,multi:0.18,hold:0,spread:15,
   layout:gridPts([26,38,50,62,74],[38,50,62,74,85])},
- {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Lights all over the snowman",goal30:21,size:0.84,speed:0.86,decoy:0.07,sway:2,spread:14,
+ {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Tiny lights · multi-tap golds",goal30:29,size:0.74,speed:0.74,decoy:0.12,sway:3.5,multi:0.28,hold:0,spread:14,
   layout:ringPts(50,26,17,12,6,-Math.PI/2).concat([[50,26]],
    ringPts(50,66,29,24,10,-Math.PI/2),ringPts(50,66,16,13,6,-Math.PI/2+0.5),[[50,66]])},
- {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"Round and round the wreath",goal30:22,size:0.78,speed:0.8,decoy:0.1,sway:3,spread:13,
+ {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"✋ Hold lights appear!",goal30:33,size:0.64,speed:0.63,decoy:0.18,sway:5,multi:0.34,hold:0.14,spread:13,
   layout:ringPts(50,52,34,30,16,-Math.PI/2).concat(ringPts(50,52,34,30,12,-Math.PI/2+Math.PI/12)
    .map(function(p){return [50+(p[0]-50)*0.72,52+(p[1]-52)*0.72]}))},
- {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Tiny lights, speedy reds",goal30:23,size:0.72,speed:0.74,decoy:0.13,sway:4,spread:12,
+ {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Hold + multi-tap + speedy reds",goal30:37,size:0.55,speed:0.53,decoy:0.24,sway:7,multi:0.4,hold:0.2,spread:12,
   layout:[[35,24],[50,24],[65,24],[28,34],[40,34],[50,34],[60,34],[72,34]]
    .concat(gridPts([26,38,50,62,74],[48,60,72,84]))},
- {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest lights, super fast!",goal30:24,size:0.66,speed:0.68,decoy:0.16,sway:5,spread:11,
+ {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest, fastest — hold & multi-tap!",goal30:41,size:0.47,speed:0.45,decoy:0.3,sway:9,multi:0.45,hold:0.26,spread:11,
   layout:starPts()}
 ];
 /* scene art behind the lights, drawn in the tree's 100x122 box */
@@ -747,7 +752,9 @@ function buildBaubles(level){
   btn.className="bauble";btn.setAttribute("aria-label","Bauble");
   btn.style.left=b.x+"%";btn.style.top=b.y+"%";btn.style.color=b.color;
   btn.innerHTML='<span class="ring"></span><span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>';
-  btn.addEventListener("pointerdown",function(e){e.preventDefault();tapBauble(b.id)});
+  btn.addEventListener("pointerdown",function(e){e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(err){}tapBauble(b.id)});
+  btn.addEventListener("pointerup",function(e){releaseHold(b.id)});
+  btn.addEventListener("pointercancel",function(e){releaseHold(b.id)});
   host.appendChild(btn);baubleEls.push(btn);
  });
  $("levelArt").innerHTML=LEVEL_ART[level-1]||"";
@@ -814,7 +821,8 @@ function sfxJingle(){for(var i=0;i<6;i++)tone(96+((i*7)%5),0.18,"sine",0.05,i*0.
 /* ---------- game state ---------- */
 var phase="idle"; /* idle countdown playing done */
 var cfg=null,targets=[],redId=-1,redLife=0,stolenId=-1;
-var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[],perfects=0,starsCaught=0;
+var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[],perfects=0,starsCaught=0,multiDone=0,holdDone=0;
+var targetKind={},tapsLeft={},holdStart={}; /* multi-tap + hold lights (James, Dec 24) */
 var endAt=0,startAt=0,tickTimer=null,spawnedAt={},starAt=0,starTimers=[],starShown=false,starTimer=null;
 var songCycle=0,song=buildCycle(0),songPos=0,chorusDone=false;
 var ladderStep=0,ladderBase=0;
@@ -852,8 +860,13 @@ function renderBaubles(){
  var d=cfg?DIFF[cfg.difficulty]:DIFF.normal;
  var lvl=curLevel();
  var scale=1-(1-d.shrinkTo)*progress();
- /* higher levels: visibly smaller lights (tap area stays forgiving) */
- var size=Math.max(38,d.px*lvl.size*scale+14);
+ /* James, Dec 24: levels didn't feel harder — the old +14px padding and
+    38px floor meant L6 tap area was barely smaller than L1. Now the tap
+    area itself shrinks hard per level (Normal 56px -> 26px, ~24px late
+    round); the visible ball fills more of it so it stays seeable. */
+ var floorPx=!cfg||cfg.difficulty==="easy"?34:cfg.difficulty==="hard"?21:24;
+ var size=Math.max(floorPx,(d.px+14)*lvl.size*scale);
+ $("baubles").style.setProperty("--ballInset",Math.max(6,18-((cfg?cfg.level:levelSel)-1)*2.4)+"%");
  var softCount=blaze?BAUBLES.length:Math.min(BAUBLES.length,Math.floor(total()/2));
  var soft={};SOFT_ORDER.slice(0,softCount).forEach(function(id){soft[id]=1});
  BAUBLES.forEach(function(b){
@@ -861,10 +874,15 @@ function renderBaubles(){
   el.style.width=size+"px";el.style.height=size+"px";
   el.style.setProperty("--cue",Math.max(13,Math.round(size*0.4))+"px");
   el.style.setProperty("--cueX",Math.max(15,Math.round(size*0.48))+"px");
-  var cls="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(b.id===stolenId?" stolen":"");
+  var kind=targets.indexOf(b.id)>=0?(targetKind[b.id]||"normal"):"";
+  var cls="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(kind==="multi"?" multi":kind==="hold"?" hold":"")+(holdStart[b.id]?" holding":"")+(b.id===stolenId?" stolen":"");
   var ring="",ringBucket=-1;
-  if(targets.indexOf(b.id)>=0&&cfg&&cfg.mode==="timed"&&phase==="playing"){
-   var limit=d.timeout*lvl.speed*(frenzy?1.25:1);
+  if(kind==="hold"&&holdStart[b.id]){
+   var hfrac=Math.max(0,Math.min(1,(performance.now()-holdStart[b.id])/holdMsFor()));
+   ringBucket=100+Math.round(hfrac*20);
+   ring='<span class="ring" style="background:conic-gradient(#69f0ae '+(Math.round(hfrac*20)*18)+'deg,rgba(255,255,255,.15) 0)"></span>';
+  }else if(targets.indexOf(b.id)>=0&&cfg&&cfg.mode==="timed"&&phase==="playing"){
+   var limit=targetLimit(b.id);
    var frac=Math.max(0,Math.min(1,1-(performance.now()-(spawnedAt[b.id]||performance.now()))/limit));
    ringBucket=Math.round(frac*20);
    ring='<span class="ring" style="background:conic-gradient(#ffffff '+(ringBucket*18)+'deg,rgba(255,255,255,.15) 0)"></span>';
@@ -872,14 +890,14 @@ function renderBaubles(){
   /* fast tapping must never wait on DOM work: a bauble's innards are only
      rebuilt when its state (or its timer-ring bucket) actually changes,
      not on every tap and every 90ms tick as before */
-  var sig=cls+"|"+ringBucket;
+  var sig=cls+"|"+ringBucket+"|"+(tapsLeft[b.id]||0);
   if(el._sig!==sig){
    el._sig=sig;el.className=cls;
-   el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
-   el.setAttribute("aria-label",targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
+   el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(kind==="multi"?'<span class="cue">'+(tapsLeft[b.id]||2)+'</span>':kind==="hold"?'<span class="cue">✋</span>':targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
+   el.setAttribute("aria-label",kind==="multi"?"Multi-tap gold — tap "+(tapsLeft[b.id]||2)+" more times!":kind==="hold"?"Hold light — press and hold while tapping other golds!":targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
   }
   var sway=(cfg&&phase==="playing")?((frenzy||progress()>0.6)?d.sway+lvl.sway:lvl.sway*0.7):0;
-  el.style.marginLeft=sway?((b.id%2?1:-1)*sway*Math.sin(performance.now()/420+b.id))+"px":"0";
+  el.style.marginLeft=sway?((b.id%2?1:-1)*sway*Math.sin(performance.now()/(420-((cfg?cfg.level:1)-1)*40)+b.id))+"px":"0";
  });
  $("glow").style.opacity=blaze?0.95:Math.min(0.75,total()/35*0.75);
 }
@@ -925,7 +943,7 @@ function pickBauble(exclude){
    very next tap, and it never sits on a gold target. */
 function spawnRed(){
  redId=pickBauble(targets);
- redLife=2+Math.floor(Math.random()*2); /* survives 2–3 gold taps */
+ redLife=(cfg&&cfg.level>=6)?1:(cfg&&cfg.level>=4)?1+Math.floor(Math.random()*2):2+Math.floor(Math.random()*2); /* high levels: red jumps about */
 }
 function maybeRed(fromTap){
  if(redId>=0){
@@ -938,10 +956,33 @@ function maybeRed(fromTap){
  var d=DIFF[cfg.difficulty],p=Math.min(0.92,d.decoy[0]+(d.decoy[1]-d.decoy[0])*progress()+curLevel().decoy);
  if(Math.random()<p)spawnRed();
 }
+function holdMsFor(){var base=650+((cfg?cfg.level:1)-4)*150;return cfg&&cfg.difficulty==="easy"?Math.round(base*0.75):base}
+function targetLimit(id){
+ var limit=DIFF[cfg.difficulty].timeout*curLevel().speed*(frenzy?1.25:1);
+ if(targetKind[id]==="hold")return limit*2.4; /* time to find it + hold it */
+ if(targetKind[id]==="multi")return limit*(1+0.4*((tapsLeft[id]||2)-1));
+ return limit;
+}
+function assignKind(id){
+ var lvl=curLevel(),easy=cfg&&cfg.difficulty==="easy",r=Math.random();
+ var holdActive=targets.some(function(t){return targetKind[t]==="hold"});
+ if(lvl.hold&&!holdActive&&r<lvl.hold*(easy?0.5:1)){targetKind[id]="hold";delete tapsLeft[id]}
+ else if(lvl.multi&&r<lvl.multi*(easy?0.6:1)){targetKind[id]="multi";
+  tapsLeft[id]=(cfg.level>=5&&Math.random()<0.45)||(cfg.level>=3&&Math.random()<0.2)?3:2}
+ else{targetKind[id]="normal";delete tapsLeft[id]}
+ delete holdStart[id];
+}
+function releaseHold(id){
+ if(!holdStart[id])return;
+ delete holdStart[id];
+ if(phase==="playing"&&targets.indexOf(id)>=0){var b=BAUBLES[id];floater(b.x,b.y,"✋ Keep holding!",true);sfxMiss()}
+ renderBaubles();
+}
 function spawnReplacement(oldId){
  var others=targets.filter(function(t){return t!==oldId});
  var nid=pickBauble(others.concat([oldId],redId>=0?[redId]:[]));
- targets=others.concat([nid]);spawnedAt[nid]=performance.now();
+ targets=others.concat([nid]);spawnedAt[nid]=performance.now();assignKind(nid);
+ delete targetKind[oldId];delete tapsLeft[oldId];delete holdStart[oldId];
  maybeRed(true);
 }
 /* Skill ceiling (James, Dec 24): everyone was landing on ~the same score
@@ -964,8 +1005,10 @@ function targetWant(){
 }
 function ensureTargets(){
  var want=targetWant();
+ if(targets.some(function(t){return targetKind[t]==="hold"}))want=Math.max(want,2);
  while(targets.length<want){var nid=pickBauble(targets.concat(redId>=0?[redId]:[]));
-  targets.push(nid);spawnedAt[nid]=performance.now()}
+  targets.push(nid);spawnedAt[nid]=performance.now();assignKind(nid);
+  if(targetKind[nid]==="hold")want=Math.max(want,2)}
  if(targets.length>want)targets=targets.slice(targets.length-want);
  turboBest=Math.max(turboBest,targets.length);
 }
@@ -993,7 +1036,35 @@ function songBack(){songPos=Math.max(0,songPos-2)}
 function tapBauble(id){
  if(phase!=="playing")return;
  var b=BAUBLES[id];if(!b)return;
- if(targets.indexOf(id)>=0){
+ if(targets.indexOf(id)>=0&&targetKind[id]==="hold"){
+  if(holdStart[id])return; /* already holding with the other finger */
+  holdStart[id]=performance.now();buzz(15);
+  floater(b.x,b.y,"✋ Hold… tap others!");
+  renderBaubles();return;
+ }
+ if(targets.indexOf(id)>=0&&targetKind[id]==="multi"&&(tapsLeft[id]||1)>1){
+  tapsLeft[id]--;tone(70+(3-tapsLeft[id])*6,0.12,"triangle",0.14);buzz(12);
+  floater(b.x,b.y,tapsLeft[id]+" more!");
+  renderBaubles();return;
+ }
+ if(targets.indexOf(id)>=0){countHit(id)}else if(id===redId){
+  reds++;misses++;breakStreak();songBack();sfxBad();
+  $("tree").classList.remove("shake");void $("tree").offsetWidth;$("tree").classList.add("shake");
+  var scene=$("scene");scene.classList.add("naughty");
+  setTimeout(function(){scene.classList.remove("naughty")},380);
+  floater(b.x,b.y,"🪨 Coal!",true);banner("Naughty! 🪨 Coal!","#ff8a80",900);
+  spawnRed(); /* a fresh naughty red pops up somewhere else */
+ }else{
+  misses++;breakStreak();sfxMiss();floater(b.x,b.y,"·",true);
+ }
+ renderBaubles();renderHud();
+}
+function countHit(id){
+ var b=BAUBLES[id];if(!b)return;
+ if(targetKind[id]==="multi")multiDone++;
+ if(targetKind[id]==="hold")holdDone++;
+ delete holdStart[id];
+ {
   var now=performance.now();
   if(spawnedAt[id])reactions.push(now-spawnedAt[id]);
   hits++;streak++;bestStreak=Math.max(bestStreak,streak);
@@ -1012,15 +1083,6 @@ function tapBauble(id){
   if(total()>=35&&!blaze){blaze=true;banner("🌟 Full blaze!","#ffd54f",1100)}
   spawnReplacement(id);
   ensureTargets(); /* streak may have just lit an extra gold */
- }else if(id===redId){
-  reds++;misses++;breakStreak();songBack();sfxBad();
-  $("tree").classList.remove("shake");void $("tree").offsetWidth;$("tree").classList.add("shake");
-  var scene=$("scene");scene.classList.add("naughty");
-  setTimeout(function(){scene.classList.remove("naughty")},380);
-  floater(b.x,b.y,"🪨 Coal!",true);banner("Naughty! 🪨 Coal!","#ff8a80",900);
-  spawnRed(); /* a fresh naughty red pops up somewhere else */
- }else{
-  misses++;breakStreak();sfxMiss();floater(b.x,b.y,"·",true);
  }
  renderBaubles();renderHud();
 }
@@ -1227,7 +1289,7 @@ function resetRound(){
  hits=0;bonus=0;misses=0;reds=0;timeouts=0;streak=0;bestStreak=0;reactions=[];perfects=0;starsCaught=0;
  songCycle=0;song=buildCycle(0);songPos=0;chorusDone=false;_lyricSig="";turboBest=1;
  ladderStep=0;ladderBase=0;blaze=false;frenzy=false;savedThisRound=false;
- targets=[];redId=-1;redLife=0;stolenId=-1;hideStar();clearDistractions();
+ targets=[];redId=-1;redLife=0;stolenId=-1;targetKind={};tapsLeft={};holdStart={};multiDone=0;holdDone=0;hideStar();clearDistractions();
 }
 function startGame(){
  clearFinishGuard(); /* never carry a guard into a round */
@@ -1281,11 +1343,17 @@ function tick(){
  var f=isFrenzy();
  if(f&&!frenzy){frenzy=true;banner("⚡ FRENZY!","#ffd54f",900);ensureTargets();sfxJingle()}
  if(!f&&frenzy){frenzy=false;ensureTargets()}
+ /* hold lights complete while the other finger keeps tapping */
+ targets.slice().forEach(function(id){
+  if(targetKind[id]==="hold"&&holdStart[id]&&now-holdStart[id]>=holdMsFor()){
+   banner("✋ Held it!","#69f0ae",700);countHit(id);
+  }
+ });
  /* target timeouts */
  if(cfg.mode==="timed"){
-  var limit=DIFF[cfg.difficulty].timeout*curLevel().speed*(frenzy?1.25:1);
   targets.slice().forEach(function(id){
-   if(now-(spawnedAt[id]||now)>limit){
+   if(targets.indexOf(id)<0)return;
+   if(now-(spawnedAt[id]||now)>targetLimit(id)){
     timeouts++;misses++;breakStreak();songBack();
     banner("Too slow! 🐌","#ffcc80",650);tone(55,0.25,"triangle",0.12);buzz(50);
     spawnReplacement(id);ensureTargets();
@@ -1296,7 +1364,7 @@ function tick(){
 }
 function endRound(){
  phase="done";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
- targets=[];redId=-1;
+ targets=[];redId=-1;targetKind={};tapsLeft={};holdStart={};
  [72,76,79,84].forEach(function(m,i){bell(m,i*0.1)});
  buzz([60,60,120]);
  var taps=hits+misses,acc=taps?Math.round(hits/taps*100):100;
@@ -1333,7 +1401,7 @@ function endRound(){
   $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
    " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
    (avg?" · average reaction <b>"+avg+"ms</b>":"")+
-   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+(perfects?" · ✨ Perfect ×"+perfects:"")+(starsCaught?" · 🌟 Star ×"+starsCaught:"")+lvlLine;
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+(perfects?" · ✨ Perfect ×"+perfects:"")+(starsCaught?" · 🌟 Star ×"+starsCaught:"")+(multiDone?" · 🔨 Multi-tap ×"+multiDone:"")+(holdDone?" · ✋ Held ×"+holdDone:"")+lvlLine;
   $("nameRow").style.display="flex";
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
@@ -1350,11 +1418,11 @@ function endRound(){
 function quitToMenu(){
  clearFinishGuard();
  phase="idle";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
- targets=[];redId=-1;cfg=null;buildBaubles(levelSel);setScreen("start");refreshStart();showIdleExample();
+ targets=[];redId=-1;targetKind={};tapsLeft={};holdStart={};cfg=null;buildBaubles(levelSel);setScreen("start");refreshStart();showIdleExample();
 }
 /* menu tree doubles as the lesson: one gold ✓ to tap, one naughty red ✕ */
 function showIdleExample(){
- targets=[Math.floor(BAUBLES.length/3)];redId=Math.floor(BAUBLES.length*2/3);hits=42;renderBaubles();hits=0;
+ targetKind={};tapsLeft={};holdStart={};targets=[Math.floor(BAUBLES.length/3)];redId=Math.floor(BAUBLES.length*2/3);hits=42;renderBaubles();hits=0;
 }
 
 /* ---------- shared family leaderboard (Google Sheet + offline outbox) ----------
