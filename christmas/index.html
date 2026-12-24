@@ -163,6 +163,15 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 .lbRow .meta{font-size:12px;color:#a9c6f5;font-weight:700}
 .lbRow .pts{font-size:20px;font-weight:900}
 .lbRow .syncing{color:#ffd54f;font-weight:900}
+.lbRow.me{background:rgba(255,213,79,.16);outline:1.5px solid rgba(255,213,79,.65);border-radius:10px;padding-left:8px;padding-right:8px}
+.lbGap{text-align:center;color:#a9c6f5;line-height:1;padding:2px}
+/* end-splash leaderboard: the board just played, integrated under the score */
+#resBoard{margin-top:12px;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px 14px 8px}
+.resBoardHead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:900;color:#ffd54f;font-size:16px;margin-bottom:2px}
+#resBoardRank{color:#69f0ae;font-size:14px;white-space:nowrap}
+#resBoard .lbRow{padding-top:6px;padding-bottom:6px}
+#resBoard .lbRow.me{padding-top:6px;padding-bottom:6px}
+#resBoardNote{color:#a9c6f5;font-weight:700;font-size:13.5px;text-align:center;padding:6px 0 2px;line-height:1.4}
 .empty{color:#a9c6f5;text-align:center;padding:26px 10px;line-height:1.5;font-weight:700}
 /* stepped first-run guide: one thing per whole page */
 #onboard{position:fixed;inset:0;z-index:30;display:none;overflow-y:auto;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -339,6 +348,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button id="saveBtn">Save</button>
       </div>
       <div id="savedMsg">Saved ✓</div>
+      <div id="resBoard" hidden>
+        <div class="resBoardHead"><span id="resBoardTitle">🏆 Leaderboard</span><span id="resBoardRank"></span></div>
+        <div id="resBoardList"></div>
+        <div id="resBoardNote" role="status"></div>
+      </div>
     </div>
   </div>
 
@@ -1104,7 +1118,9 @@ function endRound(){
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
  $("savedMsg").style.display="none";
+ lastEntry=null;
  setScreen("results");renderBaubles();
+ resBoardLoading=true;renderResultsBoard(true);fetchBoard();
  /* results animate in under the Finished! celebration, buttons held
     inert for 1.5s so end-of-round tap storms can't blow through */
  var res=$("results");
@@ -1132,6 +1148,7 @@ var GAME_ID="christmas-lights-out";
 var LB_ENDPOINT="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
 var OUTBOX_KEY="jjhq-lb-outbox:"+GAME_ID;
 var boardFilter=30,boardDiff=settings.difficulty;
+var lastEntry=null,resBoardLoading=false;
 var serverRows=null,serverBoardKey="",boardOffline=false,boardFromCache=false;
 var syncInFlight=null,syncTimer=null;
 
@@ -1275,14 +1292,14 @@ function fetchBoard(){
   .then(function(data){
    serverRows=(data&&data.scores)||[];serverBoardKey=key;boardOffline=false;boardFromCache=false;
    lsSet("clo-board-cache:"+key,{rows:serverRows,fetched_at:new Date().toISOString()});
-   renderBoardList();updateSyncNote();
+   resBoardLoading=false;renderBoardList();updateSyncNote();renderResultsBoard(false);
   })
   .catch(function(){
    boardOffline=true;
    if(!(serverRows&&serverBoardKey===key&&boardFromCache)){
     if(!loadCachedBoard(key)){serverRows=null;serverBoardKey=""}
    }
-   renderBoardList();updateSyncNote();
+   resBoardLoading=false;renderBoardList();updateSyncNote();renderResultsBoard(false);
   });
 }
 function mergedRows(){
@@ -1294,18 +1311,71 @@ function mergedRows(){
   serverRows.forEach(function(s){
    if(s.run_id)seen[s.run_id]=1;
    rows.push({name:s.name,score:Number(s.score)||0,date:s.played_at||s.received_at,
-    difficulty:boardDiff,queued:!!queuedIds[s.run_id]});
+    run_id:s.run_id||"",difficulty:boardDiff,queued:!!queuedIds[s.run_id]});
   });
   queued.forEach(function(i){
    if(!seen[i.run_id])rows.push({name:i.name,score:Number(i.score)||0,date:i.played_at,
-    difficulty:boardDiff,queued:true});
+    run_id:i.run_id||"",difficulty:boardDiff,queued:true});
   });
+  /* a stale fetch must never hide the run that just finished */
+  if(lastEntry&&lastEntry.board===key&&!seen[lastEntry.run_id]&&
+     !queuedIds[lastEntry.run_id]){
+   rows.push({name:lastEntry.name,score:Number(lastEntry.score)||0,
+    date:lastEntry.played_at,run_id:lastEntry.run_id,
+    difficulty:boardDiff,queued:false});
+  }
   return rows;
  }
  /* offline / not fetched yet: local scores only, queued ones marked */
  return board().filter(function(s){return s.seconds===boardFilter&&s.difficulty===boardDiff})
   .map(function(s){return{name:s.name,score:Number(s.score)||0,date:s.played_at||s.date,
-   difficulty:s.difficulty,queued:!!queuedIds[s.run_id]}});
+   run_id:s.run_id||"",difficulty:s.difficulty,queued:!!queuedIds[s.run_id]}});
+}
+/* End-splash leaderboard: the exact length+difficulty just played, top 5,
+   with the just-finished run highlighted — provisionally (before Save, so
+   the player can see where they rank) and then by run_id once saved. Its
+   own row with its real rank is appended when it lands outside the top 5.
+   syncBoard=true points the shared board state at the played board; the
+   fetch-completion path passes false so it never hijacks a board the
+   player has since chosen in the sheet. No buttons in here, so the
+   finish tap-through guard is untouched. */
+function renderResultsBoard(syncBoard){
+ var host=$("resBoard");if(!host)return;
+ if(!cfg||$("results").style.display!=="block"){host.hidden=true;return}
+ if(syncBoard){boardFilter=cfg.seconds;boardDiff=cfg.difficulty}
+ else if(boardFilter!==cfg.seconds||boardDiff!==cfg.difficulty)return;
+ host.hidden=false;
+ $("resBoardTitle").textContent="🏆 "+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" leaderboard";
+ var rows=mergedRows().sort(function(a,b){
+  return b.score-a.score||String(a.date).localeCompare(String(b.date))});
+ var highlightId=null;
+ if(cfg.mode!=="practice"){
+  if(savedThisRound&&lastEntry)highlightId=lastEntry.run_id;
+  else{
+   highlightId="__you__";
+   rows.push({name:($("nameInput").value||"").trim()||getSharedName()||"You",
+    score:total(),date:new Date().toISOString(),run_id:"__you__",
+    difficulty:cfg.difficulty,queued:false,provisional:true});
+   rows.sort(function(a,b){
+    return b.score-a.score||String(a.date).localeCompare(String(b.date))});
+  }
+ }
+ var idx=highlightId?rows.findIndex(function(r){return r.run_id===highlightId}):-1;
+ $("resBoardRank").textContent=idx>=0?"You're #"+(idx+1):"";
+ var shown=rows.slice(0,5);
+ if(idx>=5)shown=shown.concat([{gap:true},Object.assign({},rows[idx],{rank:idx+1})]);
+ var medals=["🥇","🥈","🥉"];
+ $("resBoardList").innerHTML=shown.length?shown.map(function(s,i){
+  if(s.gap)return '<div class="lbGap" aria-hidden="true">···</div>';
+  var rank=s.rank||(i+1),me=highlightId&&s.run_id===highlightId;
+  return '<div class="lbRow'+(me?" me":"")+'"><span class="rank">'+(medals[rank-1]||rank)+'</span>'+
+   '<span class="who">'+escapeHtml(s.name)+(me?" (you)":"")+
+   (s.queued?' <span class="syncing">syncing…</span>':"")+'</span>'+
+   '<span class="pts">'+escapeHtml(s.score)+"</span></div>"}).join("")
+  :'<div class="empty" style="padding:12px 6px">No scores yet — be the first! 🎄</div>';
+ $("resBoardNote").textContent=resBoardLoading?"Loading leaderboard…"
+  :boardOffline?"📴 Offline — showing scores saved on this device; new scores sync later."
+  :(highlightId==="__you__"?"That's you — tap Save to put it on the family board.":"");
 }
 function renderBoardList(){
  document.querySelectorAll("#segBoard button").forEach(function(b){
@@ -1328,11 +1398,12 @@ function renderBoardList(){
    '<span class="pts">'+escapeHtml(s.score)+"</span></div>"}).join("");
 }
 function renderBoard(){renderBoardList();updateSyncNote();fetchBoard()}
-function openBoard(seconds){
- boardFilter=seconds;boardDiff=settings.difficulty;
+function openBoard(seconds,difficulty){
+ boardFilter=seconds;boardDiff=difficulty||settings.difficulty;
  renderBoard();openSheet("boardWrap");
  flushOutbox(true); /* retry anything queued, then fetchBoard re-runs */
 }
+$("nameInput").addEventListener("input",function(){renderResultsBoard(false)});
 $("saveBtn").addEventListener("click",function(){
  if(savedThisRound||!cfg)return;
  var name=($("nameInput").value||"").trim()||"Player";
@@ -1347,13 +1418,16 @@ $("saveBtn").addEventListener("click",function(){
    reaction_ms:reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):null},
   synced:false};
  var rows=board();rows.push(entry);lsSet("clo-scores",rows.slice(-300));
- queueScore(entry); /* local outbox first — never lose a score */
+  queueScore(entry); /* local outbox first — never lose a score */
+ lastEntry=entry;
  savedThisRound=true;
  $("nameRow").style.display="none";
  $("savedMsg").textContent="Saved ✓ — syncing to the family leaderboard…";
  $("savedMsg").style.display="block";
- refreshStart();buzz(40);
- flushOutbox(true).then(function(){
+  refreshStart();buzz(40);
+  renderResultsBoard(true);
+  flushOutbox(true).then(function(){
+   renderResultsBoard(false);fetchBoard();
   var stillQueued=outbox().some(function(i){return i.run_id===entry.run_id});
   $("savedMsg").textContent=stillQueued
    ?"Saved ✓ — offline right now, it will sync to the family leaderboard later"
@@ -1428,7 +1502,8 @@ $("obSkip").addEventListener("click",closeOnboard);
 $("obPlay").addEventListener("click",function(){obSaveName();closeOnboard();startGame()});
 $("howBtn").addEventListener("click",openOnboard);
 $("boardBtn").addEventListener("click",function(){openBoard(settings.seconds)});
-$("resBoardBtn").addEventListener("click",function(){openBoard(cfg?cfg.seconds:settings.seconds)});
+$("resBoardBtn").addEventListener("click",function(){
+ openBoard(cfg?cfg.seconds:settings.seconds,cfg?cfg.difficulty:settings.difficulty)});
 $("boardDone").addEventListener("click",function(){closeSheet("boardWrap")});
 $("shareDone").addEventListener("click",function(){closeSheet("shareWrap")});
 

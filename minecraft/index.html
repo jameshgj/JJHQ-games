@@ -284,6 +284,7 @@
   .board li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-weight: 700; }
   .board li + li { border-top: 2px dashed rgba(0,0,0,.2); }
   .board li.you-row { background: #fff3b0; }
+  .board li.board-gap { justify-content: center; color: #4a4a4a; padding: 2px 8px; line-height: 1; }
   .board .rank { width: 28px; flex: none; font-weight: 900; font-variant-numeric: tabular-nums; }
   .board .pname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .board .psmashed { font-size: 12px; color: #4a4a4a; display: none; }
@@ -2695,8 +2696,10 @@ function endGame(reason) {
   }
   if (navigator.vibrate) navigator.vibrate([40, 60, 40]);
   bannerEl.style.display = "none";
+  boardRange = "all"; /* end splash shows the all-time board just played */
   renderResults();
   setPhase("over");
+  renderBoards(); /* phase is "over" now: fill the end-splash board at once */
   var panel = $("resultsPanel");
   panel.classList.remove("results-in");
   void panel.offsetWidth; // restart the pop-in
@@ -3154,7 +3157,39 @@ function boardStatusHtml() {
   return "";
 }
 function boardHtml(highlightId) {
-  var shown = mergedRows(boardRange).slice(0, 10);
+  var all = mergedRows(boardRange);
+  /* a stale fetch must never hide the run that just finished */
+  if (phase === "over" && savedEntry && finalStats &&
+      !all.some(function (r) { return r.run_id === savedEntry.run_id; })) {
+    all = all.concat([{
+      run_id: savedEntry.run_id, name: playerName || "You",
+      score: finalStats.score, cleared: finalStats.cleared,
+      played_at: new Date().toISOString(), date: todayLocal(), queued: false
+    }]).sort(function (a, b) {
+      return b.score - a.score ||
+        String(a.played_at || "").localeCompare(String(b.played_at || ""));
+    });
+  }
+  /* On the end splash, before the score is posted, show where it would
+     rank as a provisional highlighted row; once posted, the real run_id
+     row takes its place. */
+  if (phase === "over" && !savedEntry && finalStats && finalStats.cleared > 0) {
+    highlightId = "__you__";
+    all = all.concat([{
+      run_id: "__you__", name: playerName || "You", score: finalStats.score,
+      cleared: finalStats.cleared, played_at: new Date().toISOString(),
+      date: todayLocal(), queued: false
+    }]).sort(function (a, b) {
+      return b.score - a.score ||
+        String(a.played_at || "").localeCompare(String(b.played_at || ""));
+    });
+  }
+  var shown = all.slice(0, 10);
+  var youIdx = highlightId ? all.findIndex(function (r) { return r.run_id === highlightId; }) : -1;
+  if (youIdx >= 10) {
+    shown = shown.concat([{ gap: true },
+      Object.assign({}, all[youIdx], { _rank: youIdx + 1 })]);
+  }
   var medals = ["🥇", "🥈", "🥉"];
   var body;
   if (shown.length === 0) {
@@ -3165,8 +3200,10 @@ function boardHtml(highlightId) {
         "No scores yet — be the first on the board!") + "</p>";
   } else {
     body = '<ol class="mc-slot">' + shown.map(function (s, i) {
+      if (s.gap) return '<li class="board-gap" aria-hidden="true">···</li>';
+      var rank = s._rank || (i + 1);
       var you = highlightId !== null && highlightId !== undefined && s.run_id === highlightId;
-      return '<li' + (you ? ' class="you-row"' : "") + '><span class="rank">' + (medals[i] || (i + 1) + ".") + "</span>" +
+      return '<li' + (you ? ' class="you-row"' : "") + '><span class="rank">' + (medals[rank - 1] || rank + ".") + "</span>" +
         '<span class="pname">' + escapeHtml(s.name) +
         (you ? ' <span style="font-size:12px;font-weight:900;color:#2e7d32">(you)</span>' : "") +
         (s.queued ? ' <span class="sync-badge">syncing…</span>' : "") + "</span>" +

@@ -229,6 +229,23 @@
   #newEggBtn{ margin-top:6px; position:relative; overflow:hidden; }
   #newEggBtn:disabled{ opacity:.55; }
   #newEggBtn .guard-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,255,255,.45); }
+  .dead-actions{ display:flex; gap:10px; }
+  .dead-actions:has(.big-play:not(.hidden)){ margin-top:6px; }
+  .dead-actions .big-play{ flex:1 1 0; margin-top:0; padding:15px 8px; font-size:21px; min-width:0; }
+  #boardBtnDead{ background:var(--sun); color:#5c4300; }
+  #boardBtnDead:disabled{ opacity:.55; }
+  .lb-you{ background:#fff3cf; border:2px solid var(--ink); border-radius:14px; padding:10px 14px; font-weight:900; margin:0 0 10px; }
+  @media (prefers-color-scheme: dark){ .lb-you{ background:#4a3a14; } }
+  .lb-list{ display:flex; flex-direction:column; gap:8px; margin:0 0 6px; }
+  .lb-row{ display:flex; align-items:center; gap:10px; background:var(--bg); border:2px solid rgba(140,110,90,.45); border-radius:14px; padding:9px 13px; font-weight:800; }
+  .lb-row .rank{ flex:0 0 2em; color:var(--muted); font-weight:900; }
+  .lb-row .who{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb-row .who small{ display:block; color:var(--muted); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lb-row .sc{ font-size:20px; font-weight:900; }
+  .lb-row.mine{ border-color:var(--ink); background:#fff3cf; box-shadow:0 3px 0 var(--ink); }
+  @media (prefers-color-scheme: dark){ .lb-row.mine{ background:#4a3a14; } }
+  .lb-tag{ background:var(--sun); border:1.5px solid var(--ink); border-radius:999px; padding:1px 8px; font-size:12px; font-weight:900; color:#5c4300; white-space:nowrap; }
+  .lb-note{ color:var(--muted); font-weight:700; }
 
   /* ---------- customisation steps ---------- */
   #customStep{ flex:1; display:flex; flex-direction:column; min-height:0; }
@@ -419,7 +436,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
     </div>
     <p class="hint" id="hint">A picks an icon · B does it · C goes back</p>
-    <button class="big-play hidden" id="newEggBtn"><span class="guard-fill"></span><span id="newEggLabel">New egg</span></button>
+    <div class="dead-actions">
+      <button class="big-play hidden" id="boardBtnDead">🏆 Board</button>
+      <button class="big-play hidden" id="newEggBtn"><span class="guard-fill"></span><span id="newEggLabel">New egg</span></button>
+    </div>
   </section>
 </main>
 
@@ -458,6 +478,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="row">
       <div><b>Care score</b><span id="careScoreLine">—</span></div>
       <b id="careScoreVal" style="font-size:22px">0</b>
+      <button class="toggle" id="boardBtnGear">🏆 Board</button>
     </div>
     <div class="row">
       <div><b>Change look</b><span id="lookLine">Shell colour, pattern and pet style</span></div>
@@ -468,6 +489,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="toggle danger" id="resetBtn">New egg</button>
     </div>
     <button class="big-play" id="gearCloseBtn" style="margin-top:16px">Done</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="sheet-backdrop hidden" id="lbSheet">
+  <div class="sheet" role="dialog" aria-label="Care score leaderboard">
+    <h2>🏆 Care-score board</h2>
+    <p class="lb-you hidden" id="lbYou"></p>
+    <div class="lb-list" id="lbList"></div>
+    <p class="lb-note" id="lbNote">Loading the family board…</p>
+    <button class="big-play" id="lbCloseBtn">Done</button>
   </div>
 </div>
 
@@ -965,6 +997,7 @@ function die(){
   deadGuardUntil = Date.now() + 1500;
   var btn = $("newEggBtn");
   btn.classList.remove("hidden"); btn.disabled = true;
+  var bb = $("boardBtnDead"); bb.classList.remove("hidden"); bb.disabled = true;
   $("hint").textContent = pet.name + " lived " + (ageDays() + 1) + " day(s) · care score " + careScore();
   submitScore();
   savePet(); updateIcons();
@@ -1579,9 +1612,11 @@ function enterDevice(){
   iconSel = -1; game = null;
   $("lcd").classList.toggle("lights-off",!!pet.lightsOff);
   $("newEggBtn").classList.toggle("hidden",!pet.dead);
+  $("boardBtnDead").classList.toggle("hidden",!pet.dead);
   if(pet.dead){
     deadGuardUntil = Date.now() + 1500;
     $("newEggBtn").disabled = true;
+    $("boardBtnDead").disabled = true;
     $("hint").textContent = pet.name + " lived " + (ageDays() + 1) + " day(s) · care score " + careScore();
   } else {
     $("hint").textContent = pet.stage === "egg" ? "Tap the egg (or press B) to warm it" : "A picks an icon · B does it · C goes back";
@@ -1687,7 +1722,7 @@ $("resetBtn").addEventListener("click", function(){
   show("entry"); renderMini();
   $("petStatus").textContent = entryStatus();
 });
-[$("howSheet"), $("gearSheet"), $("welcomeSheet")].forEach(function(sheet){
+[$("howSheet"), $("gearSheet"), $("welcomeSheet"), $("lbSheet")].forEach(function(sheet){
   sheet.addEventListener("click", function(e){ if(e.target === sheet) sheet.classList.add("hidden"); });
 });
 
@@ -1699,8 +1734,13 @@ function submitScore(){
     board: "pocket-pal-all",
     name: lsGetRaw("jjhq_player_name", "") || "Player",
     score: careScore(),
+    run_id: (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+      : "pp-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10),
+    played_at: new Date().toISOString(),
     meta: { device_id: deviceId(), kind: "pocket-pal-score", pet: pet.name, days: ageDays() + 1 }
   };
+  lsSet("pocket_pal_last_score", { run_id: payload.run_id, name: payload.name,
+    score: payload.score, pet: pet.name });
   var outbox = lsGet("pocket_pal_outbox", []);
   outbox.push(payload);
   lsSet("pocket_pal_outbox", outbox.slice(-20));
@@ -1719,6 +1759,119 @@ function flushOutbox(){
     })
     .catch(function(){ /* stays in outbox for next visit */ });
 }
+/* End-splash / stats board: same pocket-pal-all board scores post to.
+   Your latest submitted care score is highlighted (run_id, else
+   name+score) with its rank, so the angel moment shows where you sit. */
+function lbMeta(e){
+  var m = e && e.meta;
+  if(typeof m === "string"){ try{ m = JSON.parse(m); }catch(err){ m = null; } }
+  return (m && typeof m === "object") ? m : {};
+}
+function renderBoard(serverRows, note){
+  var last = lsGet("pocket_pal_last_score", null);
+  var queued = lsGet("pocket_pal_outbox", []).filter(function(e){ return e && e.board === "pocket-pal-all"; });
+  var queuedIds = {}; queued.forEach(function(e){ if(e.run_id) queuedIds[e.run_id] = true; });
+  var seen = {}, rows = [];
+  (serverRows || []).forEach(function(r){
+    if(r.run_id) seen[r.run_id] = true;
+    rows.push({ name: String(r.name || "Player"), score: Number(r.score) || 0,
+      run_id: r.run_id || "", meta: lbMeta(r), queued: !!queuedIds[r.run_id] });
+  });
+  queued.forEach(function(e){
+    if(e.run_id && seen[e.run_id]) return;
+    rows.push({ name: String(e.name || "Player"), score: Number(e.score) || 0,
+      run_id: e.run_id || "", meta: lbMeta(e), queued: true });
+  });
+  if(last && !rows.some(function(r){ return last.run_id && r.run_id === last.run_id; }) &&
+     !rows.some(function(r){ return r.name === last.name && r.score === last.score; })){
+    rows.push({ name: last.name, score: last.score, run_id: last.run_id || "",
+      meta: { pet: last.pet }, queued: true });
+  }
+  rows.sort(function(a, b){ return b.score - a.score; });
+  var mineIdx = -1;
+  rows.forEach(function(r, i){
+    if(mineIdx >= 0 || !last) return;
+    if((last.run_id && r.run_id === last.run_id) ||
+       (!last.run_id && r.name === last.name && r.score === last.score)) mineIdx = i;
+  });
+  if(mineIdx < 0 && last){ /* legacy submit without run_id: name+score */
+    rows.forEach(function(r, i){
+      if(mineIdx < 0 && r.name === last.name && r.score === last.score) mineIdx = i;
+    });
+  }
+  var you = $("lbYou");
+  if(last && mineIdx >= 0){
+    you.textContent = "★ You: #" + (mineIdx + 1) + " — " + last.name + " · care score " + last.score +
+      (rows[mineIdx].queued ? " (syncing…)" : "");
+    you.classList.remove("hidden");
+  } else if(last){
+    you.textContent = "★ You: " + last.name + " · care score " + last.score + " (syncing…)";
+    you.classList.remove("hidden");
+  } else you.classList.add("hidden");
+  var list = $("lbList"); list.innerHTML = "";
+  if(!rows.length){
+    var empty = document.createElement("div"); empty.className = "lb-row";
+    empty.textContent = "No care scores yet — be first!";
+    list.appendChild(empty);
+  }
+  rows.slice(0, 50).forEach(function(r, i){
+    var row = document.createElement("div");
+    row.className = "lb-row" + (i === mineIdx ? " mine" : "");
+    var rank = document.createElement("span"); rank.className = "rank";
+    rank.textContent = ["🥇","🥈","🥉"][i] || (i + 1) + ".";
+    var who = document.createElement("span"); who.className = "who";
+    who.textContent = r.name;
+    var sub = [r.meta.pet ? "pal: " + r.meta.pet : "",
+               r.meta.days ? r.meta.days + (r.meta.days === 1 ? " day" : " days") : "",
+               r.queued ? "syncing…" : ""].filter(Boolean).join(" · ");
+    if(sub){ var sm = document.createElement("small"); sm.textContent = sub; who.appendChild(sm); }
+    row.appendChild(rank); row.appendChild(who);
+    if(i === mineIdx){ var tag = document.createElement("span"); tag.className = "lb-tag"; tag.textContent = "★ YOU"; row.appendChild(tag); }
+    var sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.score;
+    row.appendChild(sc);
+    list.appendChild(row);
+  });
+  if(note) $("lbNote").textContent = note;
+  var mine = list.querySelector(".lb-row.mine");
+  if(mine && mine.scrollIntoView) mine.scrollIntoView({ block: "nearest" });
+}
+function openBoard(){
+  $("lbSheet").classList.remove("hidden");
+  var cached = lsGet("pocket_pal_lb_cache", null);
+  var cachedRows = (cached && Array.isArray(cached.rows)) ? cached.rows : [];
+  renderBoard(cachedRows, navigator.onLine === false
+    ? "📴 Offline — showing the last saved board plus scores on this device."
+    : cachedRows.length ? "Showing the last saved board while checking for new scores…"
+    : "Loading the family board…");
+  flushOutbox();
+  if(navigator.onLine === false) return;
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 8000) : null;
+  fetch(LB_ENDPOINT + "?game=progressive-drawing-game&board=pocket-pal-all&limit=50",
+      { signal: ctrl ? ctrl.signal : undefined })
+    .then(function(res){ if(!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function(data){
+      if(timer) clearTimeout(timer);
+      var rows = (data && Array.isArray(data.scores)) ? data.scores : [];
+      lsSet("pocket_pal_lb_cache", { ts: Date.now(), rows: rows.slice(0, 50) });
+      renderBoard(rows, "Shared family care-score board ✓");
+    })
+    .catch(function(){
+      if(timer) clearTimeout(timer);
+      renderBoard(cachedRows, cachedRows.length
+        ? "Could not reach the family board — showing the last saved board plus scores on this device."
+        : "Could not reach the family board — showing scores on this device. They will sync later.");
+    });
+}
+$("boardBtnDead").addEventListener("click", function(){
+  if(Date.now() < deadGuardUntil) return; /* same tap guard as New egg */
+  beep(1175, .07); openBoard();
+});
+$("boardBtnGear").addEventListener("click", function(){
+  lsSetRaw("jjhq_player_name", $("playerNameInput").value.trim().slice(0, 16));
+  $("gearSheet").classList.add("hidden"); beep(1175, .07); openBoard();
+});
+$("lbCloseBtn").addEventListener("click", function(){ $("lbSheet").classList.add("hidden"); });
 function visitPing(){
   if(!HOST_OK) return;
   var today = new Date().toDateString();
@@ -1775,9 +1928,11 @@ setInterval(function(){
     var fill = $("newEggBtn").querySelector(".guard-fill");
     if(remain > 0){
       $("newEggBtn").disabled = true;
+      $("boardBtnDead").disabled = true;
       fill.style.width = Math.round((1 - remain / 1500) * 100) + "%";
     } else {
       $("newEggBtn").disabled = false;
+      $("boardBtnDead").disabled = false;
       fill.style.width = "100%";
     }
   }

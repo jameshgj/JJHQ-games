@@ -304,6 +304,30 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;}
   }
+
+  /* end-splash leaderboard (James, 24 Dec 2026) */
+  .endboard{margin:12px 0 2px;background:rgba(20,27,71,.55);border:2px solid rgba(255,217,61,.5);border-radius:20px;padding:10px 12px;text-align:left;}
+  .endboard-h{font-family:"Baloo 2",sans-serif;font-size:19px;color:var(--sunny);text-align:center;margin-bottom:6px;}
+  .endboard-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;font-weight:900;font-size:16px;line-height:1.25;color:#fff;}
+  .endboard-row .rk{width:34px;text-align:center;flex:none;}
+  .endboard-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .endboard-row .sc{flex:none;color:#ffe9a8;}
+  .endboard-row.you{background:linear-gradient(90deg,#ffe066,#ffb703);color:#4a2c00;box-shadow:0 3px 10px rgba(0,0,0,.3);}
+  .endboard-row.you .sc{color:#4a2c00;}
+  .endboard-you{flex:none;background:#232a5e;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;}
+  .endboard-sep{text-align:center;color:var(--sunny);font-weight:900;line-height:1;padding:2px;}
+  .endboard-note{text-align:center;font-weight:800;color:#dfe5ff;padding:6px 4px;font-size:15px;line-height:1.35;}
+  /* compact game-over so score + board + buttons fit one screen */
+  .over-emoji{font-size:32px;line-height:1;}
+  .over-title{font-size:27px;}
+  .over-sub{font-size:15px;margin-bottom:2px;}
+  #screen-over .chip-row{margin-top:8px;}
+  #screen-over{padding-top:10px;}
+  #screen-over h1.title{font-size:26px;white-space:nowrap;}
+  .stat-grid{margin:10px 0 2px;gap:8px;}
+  .stat{padding:7px 6px;}
+  .stat b{font-size:21px;}
+  #screen-over .play-btn{padding:13px;font-size:25px;}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -389,7 +413,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <h1 class="title" style="flex:1;font-size:30px;">Shush, Silly <span class="duck-word">Duck!</span></h1>
     <a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
   </div>
-  <div class="scene" id="overScene" style="min-height:150px;flex:0 1 auto;height:19dvh;" aria-hidden="true"></div>
+  <div class="scene" id="overScene" style="min-height:74px;flex:0 1 auto;height:9dvh;margin:8px 0;" aria-hidden="true"></div>
   <div class="over-card">
     <div class="over-emoji" id="overEmoji">🦆💨</div>
     <div class="over-title" id="overTitle">Oops! Too loud!</div>
@@ -400,6 +424,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <div class="stat"><b id="statRound">1</b><span>🌙 Round reached</span></div>
       <div class="stat"><b id="statCombo">×1</b><span>✨ Best combo</span></div>
     </div>
+    <div class="endboard" aria-label="Leaderboard"><div class="endboard-h">🏆 Quietest duck-keepers</div><div id="overBoardList"><div class="endboard-note">Loading board… 🦆</div></div></div>
     <div class="guard-wrap" id="guardWrap">
       <div class="guard-bar"><i id="guardFill"></i></div>
       <p class="guard-note" id="guardNote">🤫 Shhh… settling the duck…</p>
@@ -1214,14 +1239,52 @@ function queuePayload(payload){
 window.addEventListener("online", flushOutbox);
 function postScore(g){
   var name = playerName();
-  if(!name || g.score <= 0) return;
+  if(!name || g.score <= 0) return null;
+  var runId = "shush-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8);
   queuePayload({
     game:"progressive-drawing-game", board:"shush-duck-all",
     name:name, score:Math.round(g.score),
-    run_id:"shush-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8),
+    run_id:runId,
     played_at:new Date().toISOString(),
     meta:{device_id:deviceId(), kind:"score", sleeper:g.sleeper, difficulty:g.difficulty, combo:g.maxCombo, round:g.round}
   });
+  return runId;
+}
+/* end-splash leaderboard: shown inline with your score, your row highlighted */
+var endBoardSeq = 0;
+function escEnd(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function loadEndBoard(mine, note){
+  var seq = ++endBoardSeq, list = $("overBoardList");
+  list.innerHTML = '<div class="endboard-note">Loading board… 🦆</div>';
+  setTimeout(function(){
+    fetch(LB_ENDPOINT + "?game=" + encodeURIComponent("progressive-drawing-game") + "&board=" + encodeURIComponent("shush-duck-all") + "&limit=50")
+    .then(function(r){ return r.json(); }).then(function(data){
+      if(seq !== endBoardSeq || !$("screen-over").classList.contains("on")) return;
+      var raw = Array.isArray(data) ? data : (data.scores||data.rows||data.data||data.leaderboard||[]);
+      var rows = [];
+      raw.forEach(function(row){
+        if(Array.isArray(row)) rows.push({name:String(row[0]||"?"), score:Number(row[1])||0});
+        else if(row && typeof row==="object") rows.push({name:String(row.name||row.player||row.who||"?"), score:Number(row.score!=null?row.score:row.total)||0, run_id:row.run_id||row.runId||row.id});
+      });
+      rows = rows.filter(function(r){ return r.score>0; }).sort(function(a,b){ return b.score-a.score; });
+      var myIdx = -1;
+      if(mine){
+        if(mine.run_id) myIdx = rows.findIndex(function(r){ return r.run_id && r.run_id===mine.run_id; });
+        if(myIdx<0) myIdx = rows.findIndex(function(r){ return r.name===mine.name && r.score===mine.score; });
+        if(myIdx<0){ myIdx = rows.filter(function(r){ return r.score>=mine.score; }).length; rows.splice(myIdx,0,{name:mine.name,score:mine.score,run_id:mine.run_id}); }
+      }
+      if(!rows.length){ list.innerHTML = '<div class="endboard-note">No quiet ducks yet — be the first! 🦆💛</div>' + (note?'<div class="endboard-note">'+escEnd(note)+'</div>':""); return; }
+      var medals = ["🥇","🥈","🥉"];
+      function rowHtml(r,i){ return '<div class="endboard-row'+(i===myIdx?" you":"")+'"><span class="rk">'+(medals[i]||(i+1)+(i>=50?"+":""))+'</span><span class="nm">'+escEnd(r.name)+'</span>'+(i===myIdx?'<span class="endboard-you">You</span>':"")+'<span class="sc">⭐ '+r.score+'</span></div>'; }
+      var html = rows.slice(0,5).map(rowHtml).join("");
+      if(myIdx>=5) html += '<div class="endboard-sep">⋮</div>' + rowHtml(rows[myIdx], myIdx);
+      if(note) html += '<div class="endboard-note">'+escEnd(note)+'</div>';
+      list.innerHTML = html;
+    }).catch(function(){
+      if(seq !== endBoardSeq) return;
+      list.innerHTML = '<div class="endboard-note">🏆 The board is offline right now.' + (mine ? " Your ⭐ "+mine.score+" is saved and will post when you are back online." : "") + '</div>';
+    });
+  }, 800);
 }
 function visitPing(){
   if(location.hostname !== "jameshgj.github.io") return;
@@ -1799,7 +1862,7 @@ function gameOver(){
   var score = Math.round(G.score);
   var isBest = score > best;
   if(isBest){ best = score; storeSet("shush_best", String(best)); }
-  postScore(G);
+  var endRunId = postScore(G);
   buildScene($("overScene"), {sorry:true});
   var els = $("overScene").querySelector(".zzz");
   if(els) els.style.opacity = "0";
@@ -1814,6 +1877,7 @@ function gameOver(){
   $("statRound").textContent = G.round;
   $("statCombo").textContent = "×" + G.maxCombo;
   showScreen("over");
+  loadEndBoard(endRunId ? {run_id:endRunId, name:playerName(), score:score} : null, score>0 && !playerName() ? "Add your name to join the board! 🦆" : null);
   /* 1.5s tap guard: frantic stroking must not tap through the results */
   guardStart = Date.now();
   guardUntil = guardStart + 1500;

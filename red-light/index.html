@@ -714,6 +714,11 @@
   .lb-row .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .lb-row .wins { color: var(--amber); white-space: nowrap; }
   .lb-row .syncing { color: var(--amber); font-size: 12px; letter-spacing: .14em; white-space: nowrap; }
+  .lb-row.mine { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber), 0 0 18px rgba(255,176,0,.25); }
+  .lb-tag { background: var(--amber); color: #1a1200; border-radius: 999px; padding: 2px 9px; font-size: 12px; white-space: nowrap; }
+  #lbYou { font-family: "IBM Plex Mono", monospace; font-weight: 700; letter-spacing: .08em; font-size: 14px; line-height: 1.6;
+    border: 1px solid var(--amber); border-radius: 8px; background: rgba(255,176,0,.10); padding: 10px 14px; margin: 14px 0 0; }
+  #lbYou[hidden] { display: none; }
   .lb-note { font-family: "IBM Plex Mono", monospace; color: var(--dim); font-size: 13px; letter-spacing: .1em; margin: 14px 0 0; line-height: 1.6; }
   #winEntry { margin-top: 18px; border: 1px solid var(--line); border-radius: 10px; background: rgba(10,14,17,.9); padding: 14px 16px 16px; }
   #winEntry .lbl { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 12px; letter-spacing: .26em; color: var(--dim); }
@@ -1161,6 +1166,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books">🏠 Home</a>
     <h2>🏆 LEADERBOARD</h2>
     <p class="tagline">RED LIGHT GREEN LIGHT · WINS<br>SHARED FAMILY BOARD</p>
+    <p id="lbYou" hidden></p>
     <div class="lb-list" id="lbList"></div>
     <p class="lb-note" id="lbNote"></p>
     <div class="row-btns">
@@ -3143,8 +3149,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   /* Optional name entry for each finisher, on the results screen */
   var winSaved = {};   // player index -> run_id, this results screen only
+  var winSavedNames = {};   // player index -> saved name, for board rank highlight
   function buildWinEntry() {
     winSaved = {};
+    winSavedNames = {};
     var box = $("winEntry"), rows = $("winRows");
     rows.innerHTML = "";
     if (!S.finishOrder.length) { box.hidden = true; return; }
@@ -3184,6 +3192,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           synced: false
         };
         winSaved[idx] = entry.run_id;
+        winSavedNames[idx] = name;
         input.disabled = true; btn.hidden = true; saved.hidden = false;
         saved.textContent = "✓ SAVED";
         saved.dataset.runId = entry.run_id;
@@ -3223,9 +3232,28 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       empty.textContent = "NO WINS YET — BE FIRST!";
       list.appendChild(empty);
     }
+    var savedNames = Object.keys(winSavedNames).map(function (k) {
+      return String(winSavedNames[k]).trim().toLowerCase();
+    });
+    var you = $("lbYou");
+    if (savedNames.length) {
+      you.hidden = false;
+      you.textContent = "★ THIS GAME: " + Object.keys(winSavedNames).map(function (k) {
+        var nm = winSavedNames[k], idx = -1;
+        rows.forEach(function (r, i) {
+          if (idx < 0 && r.name.trim().toLowerCase() === nm.trim().toLowerCase()) idx = i;
+        });
+        return nm + (idx >= 0 ? " #" + (idx + 1) + " · " + rows[idx].wins +
+          (rows[idx].wins === 1 ? " WIN" : " WINS") : " (SYNCING…)");
+      }).join("  ·  ");
+    } else if (!$("endOverlay").hidden && S.finishOrder.length) {
+      you.hidden = false;
+      you.textContent = "★ SAVE YOUR WIN ON THE RESULTS SCREEN TO SEE YOUR RANK HERE.";
+    } else you.hidden = true;
     rows.forEach(function (r, i) {
+      var isMine = savedNames.indexOf(r.name.trim().toLowerCase()) >= 0;
       var row = document.createElement("div");
-      row.className = "lb-row";
+      row.className = "lb-row" + (isMine ? " mine" : "");
       var rank = document.createElement("span"); rank.className = "rank";
       rank.textContent = ["🥇", "🥈", "🥉"][i] || (i + 1) + ".";
       var who = document.createElement("span"); who.className = "who"; who.textContent = r.name;
@@ -3235,11 +3263,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         syncing.textContent = "SYNCING…";
         row.appendChild(syncing);
       }
+      if (isMine) {
+        var tag = document.createElement("span"); tag.className = "lb-tag";
+        tag.textContent = "★ YOU"; row.appendChild(tag);
+      }
       var wins = document.createElement("span"); wins.className = "wins";
       wins.textContent = r.wins + (r.wins === 1 ? " WIN" : " WINS");
       row.appendChild(wins);
       list.appendChild(row);
     });
+    var mineRow = list.querySelector(".lb-row.mine");
+    if (mineRow && !$("lbOverlay").hidden) mineRow.scrollIntoView({ block: "nearest" });
     var pending = outbox().length;
     if (boardOffline && serverRows) {
       note.textContent = "📴 OFFLINE — SHOWING THE LAST SYNCED BOARD" +

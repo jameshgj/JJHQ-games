@@ -146,6 +146,25 @@ input[type=text]{width:100%;min-height:64px;border-radius:18px;border:3px solid 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* end-splash leaderboard (James, 24 Dec 2026) */
+.endboard{margin:14px 0 2px;background:var(--card);border:2px solid var(--accent2);border-radius:20px;padding:10px 12px;text-align:left;box-shadow:var(--shadow)}
+.endboard-h{font-family:Fredoka,sans-serif;font-size:19px;text-align:center;margin-bottom:6px}
+.endboard-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;font-weight:900;font-size:16px;line-height:1.25}
+.endboard-row .rk{width:34px;text-align:center;flex:none}
+.endboard-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.endboard-row .sc{flex:none}
+.endboard-row.you{background:linear-gradient(90deg,#ffe066,#ffb703);color:#4a2c00;box-shadow:0 3px 10px rgba(49,46,129,.3)}
+.endboard-you{flex:none;background:#4f46e5;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.endboard-sep{text-align:center;color:var(--accent2);font-weight:900;line-height:1;padding:2px}
+.endboard-note{text-align:center;font-weight:800;color:var(--muted);padding:6px 4px;font-size:15px;line-height:1.35}
+.finish .trophy{font-size:52px;line-height:1.05}
+.finish{padding-top:0}
+.finish .final{font-size:22px}
+.finish .qsub{margin-bottom:4px}
+.finish .guardbar{margin:10px 0 2px}
+.finish .primary{min-height:56px;margin-top:10px}
+.finish .ghost{min-height:46px;margin-top:8px}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -218,6 +237,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h2 id="finTitle">You win!</h2>
       <div class="final" id="finScore"></div>
       <p class="qsub" id="finStreak" style="margin-top:8px"></p>
+      <div class="endboard" aria-label="Leaderboard"><div class="endboard-h">🏆 Best win streaks 🔥</div><div id="finBoardList"><div class="endboard-note">Loading board… 🔥</div></div></div>
       <div class="guardbar" id="guardBarWrap"><i id="guardBar"></i></div>
       <div class="guardnote" id="guardNote">✨</div>
       <button class="primary" id="againBtn">▶ Play again</button>
@@ -851,6 +871,8 @@ function finishMatch(winner){
   $("finStreak").textContent=setup.who==="2p"?"Great game, both of you! 👏"
     :"Best win streak this match: 🔥 x"+match.bestStreak+" · All-time best: 🔥 x"+allTime;
   show("scr-finish");
+  loadEndBoard(setup.who!=="2p"&&allTime>0?{name:lsGet("jjhq_player_name")||"anonymous",score:allTime}:null,
+    setup.who==="2p"?"2-player streaks don't go on the board — computer mode does! 🔥":null);
   if(winner==="a"||setup.who==="2p"){confetti(90);SFX.win();}
   /* GAME-OVER TAP GUARD: 1.5s, buttons disabled+faded, progress fills, taps sparkle */
   guardUntil=Date.now()+1500;
@@ -920,6 +942,40 @@ function openBoard(){
     });
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+/* end-splash leaderboard: shown inline with your score, your row highlighted.
+   The board holds your all-time best streak (what postStreak sends), so that
+   is the highlighted score. postStreak sends no run_id, so match name+score. */
+var endBoardSeq=0;
+function loadEndBoard(mine,note){
+  var seq=++endBoardSeq,list=$("finBoardList");
+  list.innerHTML='<div class="endboard-note">Loading board… 🔥</div>';
+  setTimeout(function(){
+    fetch(ENDPOINT+"?game=progressive-drawing-game&board=rps-streak&limit=50")
+    .then(function(r){return r.json();}).then(function(data){
+      if(seq!==endBoardSeq||!$("scr-finish").classList.contains("on"))return;
+      var raw=(data&&(data.rows||data.scores||data.data))||(Array.isArray(data)?data:[]);
+      var rows=raw.map(function(r){
+        return Array.isArray(r)?{name:r[0],score:+r[1]||0}
+          :{name:r.name||"Player",score:+r.score||0,run_id:r.run_id||r.runId||r.id};
+      }).filter(function(r){return r.score>0;}).sort(function(a,b){return b.score-a.score;});
+      var myIdx=-1;
+      if(mine){
+        myIdx=rows.findIndex(function(r){return r.name===mine.name&&r.score===mine.score;});
+        if(myIdx<0){myIdx=rows.filter(function(r){return r.score>=mine.score;}).length;rows.splice(myIdx,0,{name:mine.name,score:mine.score});}
+      }
+      if(!rows.length){list.innerHTML='<div class="endboard-note">No streaks yet — be the first! 🔥</div>'+(note?'<div class="endboard-note">'+escapeHtml(note)+'</div>':"");return;}
+      var medals=["🥇","🥈","🥉"];
+      function rowHtml(r,i){return '<div class="endboard-row'+(i===myIdx?" you":"")+'"><span class="rk">'+(medals[i]||(i+1)+(i>=50?"+":""))+'</span><span class="nm">'+escapeHtml(r.name)+'</span>'+(i===myIdx?'<span class="endboard-you">You</span>':"")+'<span class="sc">🔥 x'+r.score+'</span></div>';}
+      var html=rows.slice(0,5).map(rowHtml).join("");
+      if(myIdx>=5)html+='<div class="endboard-sep">⋮</div>'+rowHtml(rows[myIdx],myIdx);
+      if(note)html+='<div class="endboard-note">'+escapeHtml(note)+'</div>';
+      list.innerHTML=html;
+    }).catch(function(){
+      if(seq!==endBoardSeq)return;
+      list.innerHTML='<div class="endboard-note">🏆 Couldn\'t load the board (offline?).'+(mine?" Your 🔥 x"+mine.score+" streak is saved and will post when you are back online. 📴":"")+'</div>';
+    });
+  },800);
+}
 $("gearBtn").onclick=function(){
   openSheet("<h2>⚙️ Settings</h2>"
     +'<button class="ghost" id="gHow">❓ How to play</button>'

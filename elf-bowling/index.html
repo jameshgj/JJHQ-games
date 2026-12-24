@@ -84,6 +84,21 @@ ol{font-weight:900;line-height:1.8}
 @media(max-height:640px){#passRow{margin-top:4px;font-size:12px}#passBar{height:8px}.screen{padding:8px 12px 10px}h1{font-size:26px}.tagline{font-size:14px;margin:5px 2px}.hero{padding:2px}.hero svg{width:min(72%,300px)}.play{padding:13px;font-size:24px}.chiprow{margin-top:8px}.best{margin-top:6px}#wrap{min-height:0}.scorecard{margin-top:6px}.scorecard div{padding:3px 1px}#controls{padding:7px 10px}#ctlLabel{font-size:14px;margin-bottom:5px}#track{height:24px}#goBtn{padding:9px;font-size:21px;margin-top:6px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
 .home-pill{flex:0 0 auto;min-width:max-content}.hud{min-width:0}.hud .chip{flex:0 0 auto}.chip,.ans,.play,#goBtn{white-space:normal;overflow-wrap:break-word;text-align:center}#ctlLabel{overflow-wrap:break-word;line-height:1.25}.scorecard div{min-width:0;overflow:hidden}
+
+/* end-splash leaderboard (James, 24 Dec 2026) */
+.endboard{margin:14px 0 4px;background:rgba(40,8,18,.45);border:2px solid rgba(255,217,61,.55);border-radius:20px;padding:10px 12px;text-align:left}
+.endboard-h{font-family:"Baloo 2";font-size:19px;color:#ffd93d;text-align:center;margin-bottom:6px}
+.endboard-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;font-weight:900;font-size:16px;line-height:1.25}
+.endboard-row .rk{width:34px;text-align:center;flex:none}
+.endboard-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.endboard-row .sc{flex:none;color:#ffe9a8}
+.endboard-row.you{background:linear-gradient(90deg,rgba(255,217,61,.9),rgba(255,183,3,.9));color:#4a2c00;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.endboard-row.you .sc{color:#4a2c00}
+.endboard-you{flex:none;background:#7a1f2b;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.endboard-sep{text-align:center;color:#ffd93d;font-weight:900;line-height:1;padding:2px}
+.endboard-note{text-align:center;font-weight:800;color:#ffe9ec;padding:6px 4px;font-size:15px;line-height:1.35}
+#s-over .card{margin-top:10px;padding:14px}
+#overEmoji{font-size:44px!important;line-height:1.1}
 </style><style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
 #jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
@@ -128,6 +143,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <section class="screen" id="s-over"><div class="toprow"><h1>Finished! 🎄</h1><a class="home-pill" id="overHome" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a></div>
 <div class="card" style="text-align:center"><div style="font-size:64px" id="overEmoji">🎅</div><div id="overText" style="font-size:22px"></div>
+<div class="endboard" aria-label="Leaderboard"><div class="endboard-h" id="overBoardTitle">🏆 Top bowlers</div><div id="overBoardList"><div class="endboard-note">Loading board… 🧝</div></div></div>
 <div id="guard" style="background:#ffd93d;color:#5b3a00;border-radius:14px;padding:10px;margin:14px 0">Hold on — buttons unlocking…</div>
 <button class="play" id="againBtn">▶ Bowl again</button><div class="chiprow"><button class="chip" id="overBoard">🏆 Board</button><button class="chip" id="overMenu">🎳 Menu</button></div></div></section>
 
@@ -358,10 +374,10 @@ function sliderFail(){if(!G||G.ball.rolling)return;
  if(G.phase==="aim"){G.lockedAim=G.slider;G.msg="🎅 Too slow — three passes gone! Weak wobbly throw…"}
  else{G.msg="🎅 Too slow — three passes gone! It dribbles away…"}
  tone(520,180,.4,"sawtooth",.12);ooh();launchBall(0.16,true)}
-function gameOver(){const s=scoreRolls(G.rolls,setup.frames).total+(G.bonus||0);best=Math.max(best,s);store.set("elf_best",best);postScore(s);jingle(11);
+function gameOver(){const s=scoreRolls(G.rolls,setup.frames).total+(G.bonus||0);best=Math.max(best,s);store.set("elf_best",best);const endRunId=postScore(s);jingle(11);
  $("overEmoji").textContent=s>=setup.frames*18?"🏆🎅":s>=setup.frames*10?"🎅🎄":"🧝🎁";
  $("overText").innerHTML=`<b>${playerName()||"You"}</b> scored <b>${s}</b>${G.bonus?` (incl. +${G.bonus} bonus ⭐)`:""}!<br>${s>=setup.frames*18?"Elf Bowling champion!":s>=setup.frames*10?"Santa is impressed!":"The elves demand a rematch!"}`;
- show("over");guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
+ show("over");loadEndBoard(endRunId?{run_id:endRunId,name:playerName(),score:s}:null,s>0&&!playerName()?"Add your name to join the board! 🎳":null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
  btns.forEach(b=>{b.disabled=true;b.style.opacity=.45;b.style.pointerEvents="none"});
  const iv=setInterval(()=>{const left=guardUntil-Date.now();if(left<=0){clearInterval(iv);$("guard").textContent="✅ Ready!";btns.forEach(b=>{b.disabled=false;b.style.opacity=1;b.style.pointerEvents=""})}else $("guard").textContent="Hold on — buttons unlocking… "+Math.ceil(left/500)+"🎁"},120);
  refreshEntry()}
@@ -395,12 +411,30 @@ function flush(){if(flushing||!navigator.onLine)return;let box=[];try{box=JSON.p
  fetch(LB,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(box[0])}).then(()=>{flushing=false;let b=[];try{b=JSON.parse(store.get("elf_outbox")||"[]")}catch(e){}b.shift();store.set("elf_outbox",JSON.stringify(b));if(b.length)flush()}).catch(()=>flushing=false)}
 function queue(p){let b=[];try{b=JSON.parse(store.get("elf_outbox")||"[]")}catch(e){}b.push(p);store.set("elf_outbox",JSON.stringify(b.slice(-20)));flush()}
 addEventListener("online",flush);
-function postScore(s){if(!playerName()||s<=0)return;queue({game:"progressive-drawing-game",board:"elf-bowling-"+setup.frames,name:playerName(),score:s,run_id:"elf-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),played_at:new Date().toISOString(),meta:{device_id:deviceId(),kind:"score",frames:setup.frames}})}
+function postScore(s){if(!playerName()||s<=0)return null;const runId="elf-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);queue({game:"progressive-drawing-game",board:"elf-bowling-"+setup.frames,name:playerName(),score:s,run_id:runId,played_at:new Date().toISOString(),meta:{device_id:deviceId(),kind:"score",frames:setup.frames}});return runId}
 function visitPing(){if(location.hostname!=="jameshgj.github.io")return;const d=new Date().toISOString().slice(0,10);if(store.get("elf_visit_date")===d)return;store.set("elf_visit_date",d);queue({game:"progressive-drawing-game",board:"visit-elf-bowling",name:playerName()||"anonymous",score:0,run_id:"visit-"+Date.now().toString(36),played_at:new Date().toISOString(),meta:{device_id:deviceId(),kind:"visit"}})}
 function nameSetPing(){if(location.hostname!=="jameshgj.github.io")return;queue({game:"progressive-drawing-game",board:"visit-elf-bowling",name:playerName()||"anonymous",score:0,run_id:"name-"+Date.now().toString(36),played_at:new Date().toISOString(),meta:{device_id:deviceId(),kind:"name-set",event:"name-set"}})}
 function loadBoard(){$("boardList").innerHTML="<li>Loading… 🧝</li>";fetch(LB+"?game=progressive-drawing-game&board=elf-bowling-"+setup.frames).then(r=>r.json()).then(d=>{let rows=(Array.isArray(d)?d:(d.scores||d.rows||[])).map(r=>Array.isArray(r)?{name:r[0],score:+r[1]}:{name:r.name,score:+r.score}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score).slice(0,10);
  $("boardList").innerHTML=rows.length?rows.map((r,i)=>`<li>${["🥇","🥈","🥉"][i]||i+1} <span class="who"></span> — ⭐ ${r.score}</li>`).join(""):"<li>No bowlers yet — be the first! 🎳</li>";
  document.querySelectorAll(".who").forEach((el,i)=>el.textContent=rows[i].name)}).catch(()=>$("boardList").innerHTML="<li>🏆 Board offline — best is safe here.</li>")}
+/* end-splash leaderboard: shown inline with your score, your row highlighted */
+let endBoardSeq=0;
+function escEnd(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function loadEndBoard(mine,note){const seq=++endBoardSeq,list=$("overBoardList");$("overBoardTitle").textContent="🏆 Top bowlers · "+setup.frames+" frames";list.innerHTML='<div class="endboard-note">Loading board… 🧝</div>';
+ setTimeout(()=>{fetch(LB+"?game=progressive-drawing-game&board=elf-bowling-"+setup.frames+"&limit=50").then(r=>r.json()).then(d=>{
+  if(seq!==endBoardSeq||!$("s-over").classList.contains("on"))return;
+  let rows=(Array.isArray(d)?d:(d.scores||d.rows||[])).map(r=>Array.isArray(r)?{name:r[0],score:+r[1]}:{name:r.name,score:+r.score,run_id:r.run_id||r.runId||r.id}).filter(r=>r.score>0).sort((a,b)=>b.score-a.score);
+  let myIdx=-1;
+  if(mine){myIdx=mine.run_id?rows.findIndex(r=>r.run_id&&r.run_id===mine.run_id):-1;
+   if(myIdx<0)myIdx=rows.findIndex(r=>r.name===mine.name&&r.score===mine.score);
+   if(myIdx<0){myIdx=rows.filter(r=>r.score>=mine.score).length;rows.splice(myIdx,0,{name:mine.name,score:mine.score,run_id:mine.run_id})}}
+  if(!rows.length){list.innerHTML='<div class="endboard-note">No bowlers yet — be the first! 🎳</div>'+(note?'<div class="endboard-note">'+escEnd(note)+'</div>':"");return}
+  const medals=["🥇","🥈","🥉"],rowHtml=(r,i)=>'<div class="endboard-row'+(i===myIdx?" you":"")+'"><span class="rk">'+(medals[i]||(i+1)+(i>=50?"+":""))+'</span><span class="nm">'+escEnd(r.name||"Player")+'</span>'+(i===myIdx?'<span class="endboard-you">You</span>':"")+'<span class="sc">⭐ '+r.score+'</span></div>';
+  let html=rows.slice(0,5).map(rowHtml).join("");
+  if(myIdx>=5)html+='<div class="endboard-sep">⋮</div>'+rowHtml(rows[myIdx],myIdx);
+  if(note)html+='<div class="endboard-note">'+escEnd(note)+'</div>';
+  list.innerHTML=html;
+ }).catch(()=>{if(seq!==endBoardSeq)return;list.innerHTML='<div class="endboard-note">🏆 Board offline right now.'+(mine?" Your ⭐ "+mine.score+" is saved and will post when you are back online.":"")+'</div>'})},800)}
 /* SW toast */
 function toast(msg,label,fn){$("toastText").textContent=msg;const b=$("toastAction");b.hidden=!label;if(label){b.textContent=label;b.onclick=()=>{$("toast").hidden=true;fn&&fn()}}$("toast").hidden=false;setTimeout(()=>$("toast").hidden=true,14000)}
 $("toastX").onclick=()=>{try{sessionStorage.setItem("elf_sw_dismissed","1")}catch(e){}$("toast").hidden=true};

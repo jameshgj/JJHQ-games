@@ -250,6 +250,7 @@
   }
   @media (prefers-color-scheme: dark) { .board-rows li { background: rgba(120,180,255,.12); } }
   .board-rows li.mine { background: rgba(255,183,3,.4); box-shadow: inset 0 0 0 2px #ffb703; }
+  .board-rows li.board-gap { justify-content: center; background: transparent; padding: 0 12px; opacity: .6; line-height: 1; }
   .board-rows .rk { font-weight: 900; min-width: 30px; font-variant-numeric: tabular-nums; }
   .board-rows .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .board-rows .meta { font-size: 12px; opacity: .7; font-weight: 650; white-space: nowrap; }
@@ -1529,6 +1530,15 @@ function mergedEntries(diff, period) {
     seen[payload.run_id] = entry;
     base.push(entry);
   });
+  if (typeof lastSubmit !== 'undefined' && lastSubmit && lastSubmit.board === diff &&
+      lastSubmit.runId && !seen[lastSubmit.runId]) {
+    base.push({
+      name: lastSubmit.name || 'Player', score: lastSubmit.score,
+      runId: lastSubmit.runId, playedAt: lastSubmit.playedAt,
+      pipes: typeof lastSubmit.pipes === 'number' ? lastSubmit.pipes : null,
+      queued: false
+    });
+  }
   return base.sort(function (a, b) {
     return b.score - a.score ||
       String(a.playedAt).localeCompare(String(b.playedAt));
@@ -2021,7 +2031,16 @@ function setNameError(msg) {
   });
 }
 
-function boardRowsHtml(entries) {
+function boardRowsHtml(allEntries) {
+  var entries = allEntries.slice(0, 10);
+  var mineIdx = allEntries.findIndex(function (e) {
+    return (e.id != null && e.id === highlightId) ||
+      (e.runId && e.runId === highlightRunId);
+  });
+  if (mineIdx >= 10) {
+    var mine = Object.assign({}, allEntries[mineIdx], { _rank: mineIdx + 1 });
+    entries = entries.concat([{ gap: true }, mine]);
+  }
   if (!entries.length) {
     return '<p class="board-empty">' +
       (serverOnline === false
@@ -2032,12 +2051,13 @@ function boardRowsHtml(entries) {
   }
   var html = '<ol class="board-rows">';
   entries.forEach(function (e, i) {
+    if (e.gap) { html += '<li class="board-gap" aria-hidden="true">···</li>'; return; }
     var meta = [];
     if (typeof e.pipes === 'number') meta.push(e.pipes + ' pipe' + (e.pipes === 1 ? '' : 's'));
     meta.push(prettyDate(e.localDate || playedLocalDate(e.playedAt)));
     html += '<li' + ((e.id != null && e.id === highlightId) ||
         (e.runId && e.runId === highlightRunId) ? ' class="mine"' : '') + '>' +
-      '<span class="rk">' + (i === 0 ? '👑' : '#' + (i + 1)) + '</span>' +
+      '<span class="rk">' + ((e._rank || i + 1) === 1 ? '👑' : '#' + (e._rank || i + 1)) + '</span>' +
       '<span class="nm">' + esc(e.name) + '</span>' +
       '<span class="meta">' + meta.join(' · ') + '</span>' +
       (e.queued ? '<span class="sync-tag">syncing…</span>' : '') +
@@ -2057,7 +2077,7 @@ function renderBoards() {
     b.setAttribute('aria-pressed', b.dataset.boardPeriod === boardPeriod ? 'true' : 'false');
   });
   var boardEntries = mergedEntries(boardKeyFor(boardMode, boardDiff), boardPeriod);
-  var rows = boardRowsHtml(boardEntries.slice(0, 10));
+  var rows = boardRowsHtml(boardEntries);
   document.querySelectorAll('.board-sub').forEach(function (el) {
     el.textContent = boardLabel(boardMode, boardDiff) + ' — ' +
       (serverOnline === false
@@ -2126,7 +2146,17 @@ function updateSubmitLine() {
 }
 
 function submitRun(run, isRetry) {
-  if (run.score <= 0) { renderSubmit({ kind: 'zero' }); return; }
+  /* the game-over board is always the mode + difficulty just played,
+     all-time — never whatever board was last browsed */
+  boardMode = run.mode === 'tap' ? 'tap' : 'voice';
+  boardDiff = run.difficulty;
+  boardPeriod = 'allTime';
+  if (run.score <= 0) {
+    renderSubmit({ kind: 'zero' });
+    renderBoards();
+    fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod);
+    return;
+  }
   if (run.runId && submittedRuns[run.runId] && !isRetry) return;
   if (run.runId) submittedRuns[run.runId] = true;
   var res = submitLocalRun(run);
@@ -2154,7 +2184,8 @@ function submitRun(run, isRetry) {
   lastSubmit = {
     runId: run.runId, mode: run.mode === 'tap' ? 'tap' : 'voice',
     difficulty: run.difficulty, board: boardKeyFor(run.mode, run.difficulty),
-    score: run.score
+    score: run.score, name: String(run.name).trim().slice(0, 16),
+    pipes: run.pipes, playedAt: new Date().toISOString()
   };
   updateSubmitLine();
   renderBoards();

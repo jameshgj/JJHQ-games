@@ -366,6 +366,13 @@
   .board-list li:nth-child(odd){background:var(--bg2);}
   .board-list .rank{font-family:"Baloo 2",sans-serif;width:2em;text-align:center;}
   .board-list .who{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .board-list li.you{background:linear-gradient(90deg,#ffe9a8,#ffd93d);outline:2px solid #d9a90f;}
+  .board-list li.gap{justify-content:center;padding:2px;color:var(--ink-soft);}
+  .finish-board{margin:0 0 14px;text-align:left;}
+  .finish-board h3{font-family:"Baloo 2",sans-serif;margin:.2em 0 2px;font-size:1.15rem;text-align:center;}
+  .finish-board .board-list{margin:4px 0;}
+  .finish-board .board-list li{padding:7px 12px;font-size:1rem;}
+  .finish-board .you-line{text-align:center;font-weight:900;margin:2px 0 0;}
   .name-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
   .name-row input{
     flex:1;min-width:180px;font-family:inherit;font-weight:800;font-size:1.05rem;color:var(--ink);
@@ -591,6 +598,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <div class="big-stars" id="finishStars">⭐⭐⭐</div>
           <h2 id="finishTitle">You did it!</h2>
           <p id="finishText"></p>
+          <div class="finish-board" id="finishBoard">
+            <h3>🏆 Critter Leaders</h3>
+            <ol class="board-list" id="finishBoardList"><li>Loading… 🐾</li></ol>
+            <p class="you-line" id="finishYouLine"></p>
+          </div>
           <div class="btn-row">
             <button class="next-btn" id="nextBtn">Next ▶</button>
             <button class="small-btn" id="replayBtn">↻ Play again</button>
@@ -2162,6 +2174,7 @@ function onFinish(){
       burst(G,140+i*170,150+((i*67)%120),CONFETTI,26,190,"rect");
   }
   setTimeout(function(){ btns.forEach(function(b){ b.disabled=false; }); },1500);
+  setTimeout(loadFinishBoard,800);
   updateHud();
 }
 $("finishOverlay").addEventListener("pointerdown",function(e){
@@ -2385,34 +2398,79 @@ function visitPing(){
     meta:{device_id:deviceId(), kind:"visit"}
   });
 }
+
+function boardRows(data){
+  var rows=[], raw=Array.isArray(data)?data:(data.scores||data.rows||data.data||data.leaderboard||[]);
+  raw.forEach(function(row){
+    if(Array.isArray(row)) rows.push({name:String(row[0]||"?"),score:Number(row[1])||0});
+    else if(row&&typeof row==="object")
+      rows.push({name:String(row.name||row.player||row.who||"?"),
+                 score:Number(row.score!=null?row.score:row.total)||0});
+  });
+  /* cumulative board: one row per player, their best total */
+  var best={};
+  rows.filter(function(r){ return r.score>0; }).forEach(function(r){
+    if(!best[r.name]||r.score>best[r.name].score) best[r.name]=r;
+  });
+  return Object.keys(best).map(function(k){ return best[k]; })
+    .sort(function(a,b){ return b.score-a.score; });
+}
+function renderBoardRows(list,rows,cap){
+  var me=playerName(), myIdx=-1;
+  rows.forEach(function(r,i){ if(me&&r.name===me) myIdx=i; });
+  var show=rows.slice(0,cap), medals=["🥇","🥈","🥉"];
+  var html=show.map(function(r,i){
+    return "<li"+(i===myIdx?" class='you'":"")+"><span class='rank'>"+(medals[i]||(i+1))+"</span>"+
+      "<span class='who'></span><span>🏠 "+r.score+"</span></li>";
+  }).join("");
+  if(myIdx>=cap){
+    html+="<li class='gap'>···</li><li class='you'><span class='rank'>"+(myIdx+1)+"</span>"+
+      "<span class='who'></span><span>🏠 "+rows[myIdx].score+"</span></li>";
+    show=show.concat([rows[myIdx]]);
+  }
+  list.innerHTML=html;
+  Array.prototype.forEach.call(list.querySelectorAll(".who"),function(el,i){
+    el.textContent=show[i].name+(me&&show[i].name===me?" (you)":"");
+  });
+  return myIdx;
+}
+function loadFinishBoard(){
+  var list=$("finishBoardList"), line=$("finishYouLine");
+  if(!list) return;
+  list.innerHTML="<li>Loading… 🐾</li>"; line.textContent="";
+  var url=LB_ENDPOINT+"?game="+encodeURIComponent("progressive-drawing-game")+
+          "&board="+encodeURIComponent("critter-all")+"&limit=50";
+  fetch(url).then(function(r){ return r.json(); }).then(function(data){
+    var rows=boardRows(data), me=playerName(), mine=totalBest();
+    if(me&&mine>0&&!rows.some(function(r){ return r.name===me&&r.score>=mine; })){
+      rows=rows.filter(function(r){ return r.name!==me; });
+      rows.push({name:me,score:mine});
+      rows.sort(function(a,b){ return b.score-a.score; });
+    }
+    if(!rows.length){ list.innerHTML="<li>No rescues on the board yet — be the first! 🐾</li>"; return; }
+    var myIdx=renderBoardRows(list,rows,5);
+    line.textContent=myIdx>=0?("⭐ You're #"+(myIdx+1)+" — "+rows[myIdx].score+" critters rescued in all!")
+      :(me?"":"Set your name in ⚙️ Settings to join the board!");
+  }).catch(function(){
+    var me=playerName(), mine=totalBest();
+    if(me&&mine>0){
+      renderBoardRows(list,[{name:me,score:mine}],5);
+      line.textContent="Board offline — your "+mine+" rescues are saved and will post.";
+    }else list.innerHTML="<li>🏆 The board is offline right now — your stars are safe.</li>";
+  });
+}
 function loadBoard(){
   var list=$("boardList");
   list.innerHTML="<li>Loading… 🐾</li>";
   var url=LB_ENDPOINT+"?game="+encodeURIComponent("progressive-drawing-game")+
-          "&board="+encodeURIComponent("critter-all");
+          "&board="+encodeURIComponent("critter-all")+"&limit=50";
   fetch(url).then(function(r){ return r.json(); }).then(function(data){
-    var rows=[];
-    var raw=Array.isArray(data)?data:(data.scores||data.rows||data.data||data.leaderboard||[]);
-    raw.forEach(function(row){
-      if(Array.isArray(row)) rows.push({name:String(row[0]||"?"),score:Number(row[1])||0});
-      else if(row&&typeof row==="object")
-        rows.push({name:String(row.name||row.player||row.who||"?"),
-                   score:Number(row.score!=null?row.score:row.total)||0});
-    });
-    rows=rows.filter(function(r){ return r.score>0; })
-             .sort(function(a,b){ return b.score-a.score; }).slice(0,10);
+    var rows=boardRows(data);
     if(!rows.length){
       list.innerHTML="<li>No rescues on the board yet — be the first! 🐾</li>";
       return;
     }
-    var medals=["🥇","🥈","🥉"];
-    list.innerHTML=rows.map(function(r,i){
-      return "<li><span class='rank'>"+(medals[i]||(i+1))+"</span>"+
-        "<span class='who'></span><span>🏠 "+r.score+"</span></li>";
-    }).join("");
-    Array.prototype.forEach.call(list.querySelectorAll(".who"),function(el,i){
-      el.textContent=rows[i].name;
-    });
+    renderBoardRows(list,rows,10);
   }).catch(function(){
     list.innerHTML="<li>🏆 The board is offline right now — your stars are safe on this device.</li>";
   });

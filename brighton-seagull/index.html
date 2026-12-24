@@ -292,6 +292,24 @@ body.xmas-off .xmas-only{display:none}
 .board-list .pts{font-family:"Fredoka",sans-serif;font-size:20px;color:var(--sea-dark)}
 .board-list li.me{background:#fff3d6;outline:2px solid var(--sun)}
 .board-note{color:var(--ink-soft);font-weight:800;text-align:center;margin:12px 0 0}
+#results-board{margin-top:14px;text-align:left}
+.results-board-head{font-family:"Fredoka",sans-serif;font-weight:700;font-size:18px;color:var(--sea-dark);margin:0 2px 8px}
+#results-board .board-list li{padding:7px 12px}
+#results-board .board-list .rank{font-size:17px;width:30px}
+#results-board .board-list .pts{font-size:17px}
+.board-list li.board-gap{justify-content:center;background:none;padding:0 12px;color:var(--ink-soft);line-height:1}
+/* end splash fits a phone whole: score, board and every button, no chop */
+#results-overlay .panel{padding:16px 20px}
+#results-overlay .results-score{font-size:50px}
+#results-overlay .stat-grid{margin:10px 0 2px}
+#results-overlay .stat{padding:7px 4px}
+#results-overlay #results-board{margin-top:10px}
+#results-overlay #results-board .board-list{gap:6px}
+#results-overlay #results-board .board-list li{padding:5px 12px}
+#results-overlay .board-note{margin-top:8px}
+#results-overlay .panel .stack{gap:9px;margin-top:12px}
+#results-overlay .ghost-btn{min-height:50px;padding:12px}
+#results-overlay .primary-btn{min-height:54px;padding:13px}
 .howto{text-align:left;font-weight:700;color:var(--ink);line-height:1.45}
 .howto p{margin:0 0 12px}
 .howto b{color:var(--sea-dark)}
@@ -677,25 +695,38 @@ function visitPing() {
 }
 
 function fetchBoard(diff) {
-  var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + diff + "&limit=10";
+  var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + diff + "&limit=50";
   return fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (data) {
-    var rows = Array.isArray(data) ? data : (data.entries || data.rows || data.data || data.leaderboard || []);
+    var rows = Array.isArray(data) ? data : (data.scores || data.entries || data.rows || data.data || data.leaderboard || []); /* endpoint returns {scores:[...]} */
     return rows.map(function (r) {
-      return { name: String(r.name || r.player || "Player"), score: parseInt(r.score || r.points || 0, 10) || 0 };
+      return { name: String(r.name || r.player || "Player"), score: parseInt(r.score || r.points || 0, 10) || 0,
+        run_id: r.run_id || r.id || "", played_at: r.played_at || r.received_at || "" };
     }).filter(function (r) { return r.score > 0; });
   });
 }
-function mergedBoard(diff, remote) {
+function mergedBoard(diff, remote, current) {
   var rows = (remote || []).slice();
-  var best = localBest(diff);
-  if (best > 0 && player.name) {
-    var exists = rows.some(function (r) { return r.name === player.name && r.score === best; });
-    if (!exists) rows.push({ name: player.name, score: best, local: true });
+  if (current) {
+    /* the run that just finished is always on its own end-splash board,
+       even before the POST lands or when it isn't a new best */
+    if (!rows.some(function (r) { return r.run_id && r.run_id === current.run_id; })) {
+      rows.push({ name: current.name, score: current.score, run_id: current.run_id,
+        played_at: current.played_at, local: true });
+    }
+  } else {
+    var best = localBest(diff);
+    if (best > 0 && player.name) {
+      var exists = rows.some(function (r) { return r.name === player.name && r.score === best; });
+      if (!exists) rows.push({ name: player.name, score: best, local: true });
+    }
   }
-  rows.sort(function (a, b) { return b.score - a.score; });
-  return rows.slice(0, 10);
+  rows.sort(function (a, b) {
+    return b.score - a.score ||
+      String(a.played_at || "").localeCompare(String(b.played_at || ""));
+  });
+  return rows;
 }
-function renderBoard(el, rows, noteEl, offline) {
+function renderBoard(el, rows, noteEl, offline, highlightRunId) {
   var medals = ["🥇", "🥈", "🥉"];
   if (!rows.length) {
     el.innerHTML = "";
@@ -703,9 +734,12 @@ function renderBoard(el, rows, noteEl, offline) {
     return;
   }
   el.innerHTML = rows.map(function (r, i) {
-    var me = player.name && r.name === player.name;
-    return '<li class="' + (me ? "me" : "") + '"><span class="rank">' + (medals[i] || (i + 1)) + '</span>' +
-      '<span class="who">' + escapeHtml(r.name) + (r.local ? " ⭐" : "") + '</span>' +
+    if (r.gap) return '<li class="board-gap" aria-hidden="true">···</li>';
+    var rank = r.rank || (i + 1);
+    var me = highlightRunId ? (r.run_id && r.run_id === highlightRunId)
+      : (player.name && r.name === player.name);
+    return '<li class="' + (me ? "me" : "") + '"><span class="rank">' + (medals[rank - 1] || rank) + '</span>' +
+      '<span class="who">' + escapeHtml(r.name) + (me && highlightRunId ? " (you)" : "") + (r.local && !highlightRunId ? " ⭐" : "") + '</span>' +
       '<span class="pts">' + r.score + "</span></li>";
   }).join("");
   if (noteEl) noteEl.textContent = offline ? "Showing scores from this device (leaderboard unreachable)." : "";
@@ -729,12 +763,12 @@ function syncBoardTabs() {
 }
 function loadBoard() {
   var list = $("board-list"), note = $("board-note");
-  renderBoard(list, mergedBoard(boardDiff, []), note, false);
+  renderBoard(list, mergedBoard(boardDiff, []).slice(0, 10), note, false);
   note.textContent = "Loading…";
   fetchBoard(boardDiff).then(function (remote) {
-    renderBoard(list, mergedBoard(boardDiff, remote), note, false);
+    renderBoard(list, mergedBoard(boardDiff, remote).slice(0, 10), note, false);
   }).catch(function () {
-    renderBoard(list, mergedBoard(boardDiff, []), note, true);
+    renderBoard(list, mergedBoard(boardDiff, []).slice(0, 10), note, true);
   });
 }
 
@@ -2490,7 +2524,9 @@ function finishGame() {
   var prevBest = localBest(G.diff);
   var isBest = G.score > prevBest;
   setLocalBest(G.diff, G.score);
-  submitScore(G.diff, G.score, G.splats, G.steals);
+  var submitted = submitScore(G.diff, G.score, G.splats, G.steals);
+  G.lastRun = { run_id: submitted.run_id, name: submitted.name,
+    score: G.score, played_at: submitted.played_at };
   SFX.finish();
   if (G.humans.length) addBubble(pick(G.humans), pick(["Phew, good heavens!", "It's over, thank goodness!", "My chips survived, blimey!"]));
   burst(G.gull.x, G.gull.y, 30, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 230);
@@ -2522,16 +2558,34 @@ function showResults(isBest) {
   $("stat-steals").textContent = G.steals;
   $("stat-best").textContent = localBest(G.diff);
   $("results-overlay").classList.add("show");
-  /* board preview (top 5, merged) */
+  /* end-splash leaderboard: the played difficulty's board, top 5 with
+     the just-finished run highlighted — plus its own row (with its real
+     rank) when it lands outside the top 5 */
   var wrap = $("results-board");
-  wrap.innerHTML = '<ol class="board-list" id="results-board-list"></ol><p class="board-note" id="results-board-note"></p>';
+  var diff = G.diff, current = G.lastRun || null;
+  wrap.innerHTML = '<p class="results-board-head">🏆 Leaderboard · ' +
+    DIFFS[diff].emoji + " " + DIFFS[diff].label + '</p>' +
+    '<ol class="board-list" id="results-board-list"></ol><p class="board-note" id="results-board-note"></p>';
   var list = $("results-board-list"), note = $("results-board-note");
-  renderBoard(list, mergedBoard(G.diff, []).slice(0, 5), note, false);
+  function paintResultsBoard(remote, offline) {
+    var all = mergedBoard(diff, remote, current);
+    var idx = current ? all.findIndex(function (r) { return r.run_id === current.run_id; }) : -1;
+    var shown = all.slice(0, 5);
+    if (idx >= 5) shown = shown.concat([{ gap: true },
+      { name: all[idx].name, score: all[idx].score, run_id: all[idx].run_id, rank: idx + 1 }]);
+    renderBoard(list, shown, note, offline, current ? current.run_id : null);
+    if (!offline && idx >= 0) {
+      note.textContent = "You're #" + (idx + 1) + " on the " + DIFFS[diff].label + " board!";
+    }
+  }
   note.textContent = "Loading leaderboard…";
-  fetchBoard(G.diff).then(function (remote) {
-    renderBoard(list, mergedBoard(G.diff, remote).slice(0, 5), note, false);
+  var timedOut = new Promise(function (resolve, reject) {
+    setTimeout(function () { reject(new Error("timeout")); }, 6000);
+  });
+  Promise.race([fetchBoard(diff), timedOut]).then(function (remote) {
+    paintResultsBoard(remote, false);
   }).catch(function () {
-    renderBoard(list, mergedBoard(G.diff, []).slice(0, 5), note, true);
+    paintResultsBoard([], true);
   });
 }
 $("again-btn").addEventListener("click", function () {

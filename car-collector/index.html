@@ -316,6 +316,35 @@
     *,*::before,*::after{animation-duration:.001s !important;transition-duration:.001s !important;}
     .road-strip .cars span{animation:none;}
   }
+
+  /* end-splash leaderboard (James, 24 Dec 2026) */
+  .endboard{background:#fff;border:2px solid #f59e0b;border-radius:24px;box-shadow:var(--shadow);padding:12px 14px;margin-bottom:14px;text-align:left;}
+  .endboard-h{font-family:"Baloo 2",sans-serif;font-size:20px;font-weight:800;text-align:center;margin-bottom:6px;}
+  .endboard-row{display:flex;align-items:center;gap:8px;padding:4px 8px;border-radius:12px;font-weight:900;font-size:16px;line-height:1.25;}
+  .endboard-row .rk{width:34px;text-align:center;flex:none;}
+  .endboard-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .endboard-row .sc{flex:none;color:var(--green-d);font-family:"Baloo 2",sans-serif;font-size:18px;}
+  .endboard-row.you{background:linear-gradient(90deg,#fef3c7,#fde68a);box-shadow:0 3px 10px rgba(18,49,77,.2);}
+  .endboard-you{flex:none;background:var(--green-d);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;}
+  .endboard-sep{text-align:center;color:var(--amber);font-weight:900;line-height:1;padding:2px;}
+  .endboard-note{text-align:center;font-weight:800;color:var(--muted);padding:6px 4px;font-size:15px;line-height:1.35;}
+  /* compact finish so score + board fit up top */
+  .finish-card{padding:14px 16px 12px;margin-bottom:12px;}
+  .finish-emoji{font-size:30px;}
+  .finish-title{font-size:25px;margin:2px 0;}
+  .finish-score{font-size:40px;}
+  .finish-card .stat .v{font-size:23px;}
+  .finish-btns{gap:9px;}
+  .finish-btns .big-btn{min-height:62px;font-size:26px;}
+  .finish-btns .soft-btn{min-height:48px;}
+  .stat-grid{margin:12px 0 2px;}
+  .stat{padding:8px 6px;}
+  .rarest{margin-top:10px;}
+  .breakdown{grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;}
+  .bd-slot{padding:6px 2px;border-radius:13px;}
+  .bd-slot .sdot{width:20px;height:20px;}
+  .bd-slot .nm{font-size:12px;}
+  .bd-slot .ct{font-size:11px;line-height:1.15;}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -463,12 +492,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p class="rarest" id="rarest-line"></p>
       <p class="best-line" id="finish-best" style="margin-top:6px"></p>
     </div>
-    <div class="breakdown" id="breakdown"></div>
+    <div class="endboard" aria-label="Leaderboard"><div class="endboard-h">🏆 Top trips</div><div id="finish-board-list"><div class="endboard-note">Loading board… 🚗💨</div></div></div>
     <div id="guard-wrap"><div id="guard-bar"></div></div>
     <div class="finish-btns">
       <button class="big-btn" id="again-btn">▶️ Play again</button>
       <a class="soft-btn" id="finish-home" href="https://jameshgj.github.io/JJHQ-games/">🏠 JJHQ Games home</a>
     </div>
+    <div class="breakdown" id="breakdown" style="margin-top:14px"></div>
   </section>
 </main>
 
@@ -1138,6 +1168,9 @@ function endTrip(){
       (snap?'<img src="'+snap.url+'" alt="'+c.name+' car snapshot">':"")+'</div>';
   }).join("");
   show("finish");
+  loadEndBoard(!demo && result.cars>0 ? {run_id:runId, name:playerName||"Player", score:result.score} : null,
+    demo ? "🧪 Practice trip — not on the Top trips board." :
+    result.cars===0 ? "No cars collected — this trip isn't on the board. 🚗" : null);
   if(result.score>0){ fanfare(); if(result.unique===12||result.counts.yellow) confetti(true); }
   /* tap-through guard: buttons wake up after 1.5s */
   var again=$("again-btn"), home=$("finish-home");
@@ -1207,6 +1240,40 @@ function visitPing(){
     name:playerName||"visitor",score:0,run_id:uuid(),
     played_at:new Date().toISOString(),
     meta:{device_id:deviceId(),page:"car-collector",ua:coarseUA()}});
+}
+/* end-splash leaderboard: shown inline with your score, your row highlighted */
+var endBoardSeq = 0;
+function loadEndBoard(mine, note){
+  var seq = ++endBoardSeq, list = $("finish-board-list");
+  list.innerHTML = '<div class="endboard-note">Loading board… 🚗💨</div>';
+  setTimeout(function(){
+    fetch(LB_ENDPOINT+"?game="+encodeURIComponent(LB_GAME)+"&board="+encodeURIComponent("car-collector-trip")+"&limit=50")
+    .then(function(r){ if(!r.ok) throw new Error("bad"); return r.json(); })
+    .then(function(data){
+      if(seq !== endBoardSeq || !$("screen-finish").classList.contains("active")) return;
+      var raw = Array.isArray(data)?data:(data.rows||data.results||data.data||data.scores||[]);
+      var rows = raw.map(function(r){
+        return Array.isArray(r) ? {name:r[0], score:+r[1]||0}
+          : {name:r.name||"Player", score:Number(r.score)||0, run_id:r.run_id||r.runId||r.id};
+      }).filter(function(r){ return r.score>0; }).sort(function(a,b){ return b.score-a.score; });
+      var myIdx = -1;
+      if(mine){
+        if(mine.run_id) myIdx = rows.findIndex(function(r){ return r.run_id && r.run_id===mine.run_id; });
+        if(myIdx<0) myIdx = rows.findIndex(function(r){ return r.name===mine.name && r.score===mine.score; });
+        if(myIdx<0){ myIdx = rows.filter(function(r){ return r.score>=mine.score; }).length; rows.splice(myIdx,0,{name:mine.name,score:mine.score,run_id:mine.run_id}); }
+      }
+      if(!rows.length){ list.innerHTML = '<div class="endboard-note">No trips on the board yet — be the first collector! 🚗</div>' + (note?'<div class="endboard-note">'+esc(note)+'</div>':""); return; }
+      var medals = ["🥇","🥈","🥉"];
+      function rowHtml(r,i){ return '<div class="endboard-row'+(i===myIdx?" you":"")+'"><span class="rk">'+(medals[i]||(i+1)+(i>=50?"+":""))+'</span><span class="nm">'+esc(r.name)+'</span>'+(i===myIdx?'<span class="endboard-you">You</span>':"")+'<span class="sc">'+r.score+'</span></div>'; }
+      var html = rows.slice(0,5).map(rowHtml).join("");
+      if(myIdx>=5) html += '<div class="endboard-sep">⋮</div>' + rowHtml(rows[myIdx], myIdx);
+      if(note) html += '<div class="endboard-note">'+esc(note)+'</div>';
+      list.innerHTML = html;
+    }).catch(function(){
+      if(seq !== endBoardSeq) return;
+      list.innerHTML = '<div class="endboard-note">🏆 Couldn\'t load the board right now 🙈' + (mine ? " Your "+mine.score+" points are saved and will post when you are back online." : "") + '</div>';
+    });
+  }, 800);
 }
 function openLeaderboard(){
   $("lb-sheet").classList.add("on");

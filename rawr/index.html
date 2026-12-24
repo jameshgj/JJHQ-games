@@ -317,6 +317,17 @@
     color:#21351f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .lb-name small{display:block;font-family:"Nunito",sans-serif;font-size:12.5px;font-weight:900;color:#8a7d55}
   .lb-score{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;color:#5d3a1a;white-space:nowrap}
+  .lb-row.me{border-color:#f9a825;background:#fff8e1;box-shadow:0 3px 0 #f9a825}
+  .lb-gap{text-align:center;color:#8a7d55;font-weight:900;line-height:1;margin:0 0 6px}
+  /* end-splash leaderboard: compact, integrated into the results card */
+  .lb-inline{margin-top:14px;text-align:left}
+  .lb-inline h3{font-family:"Baloo 2",sans-serif;margin:0 2px 8px;font-size:19px;color:#b3271e}
+  .lb-inline .lb-row{padding:6px 11px;margin-bottom:6px;border-radius:13px}
+  .lb-inline .lb-rank{font-size:16px;min-width:32px}
+  .lb-inline .lb-name{font-size:16.5px}
+  .lb-inline .lb-score{font-size:17px}
+  .lb-inline .lb-name small{display:none}
+  .lb-inline-note{font-weight:900;font-size:13.5px;color:#8a7d55;text-align:center;line-height:1.35;padding:2px 0 4px}
   .lb-syncing{display:inline-block;background:#fff3e0;border:2px solid #fb8c00;color:#e65100;
     border-radius:99px;padding:1px 9px;font-size:12px;font-weight:900;margin-left:6px;vertical-align:2px}
   .lb-empty{text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;
@@ -327,7 +338,7 @@
   .lb-save-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:14px 0 0;
     min-height:58px;border:none;border-radius:20px;color:#fff;
     background:linear-gradient(180deg,#ffb300,#ef6c00);box-shadow:0 6px 0 #a64a00;
-    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(20px,6vw,25px);padding:8px 12px}
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:clamp(19px,5.4vw,23px);padding:8px 12px}
   .lb-save-btn:active{transform:translateY(3px);box-shadow:0 3px 0 #a64a00}
   .lb-save-btn:disabled{opacity:.75;cursor:default}
   .lb-status{min-height:24px;margin-top:10px;font-weight:900;font-size:15.5px;color:#2e7d32;line-height:1.35}
@@ -1370,16 +1381,30 @@ function lbDateLabel(iso){
   var d=new Date(iso);
   if(isNaN(d.getTime()))return "";
   return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});}
-function renderLeaderboard(){
-  var rows=lbMerge(lbState.scores,lbLoadOutbox());
+function lbRowHtml(r,rank,highlightRunId){
   var medals=["🥇","🥈","🥉"];
+  var when=lbDateLabel(r.played_at);
+  var me=highlightRunId&&r.run_id===highlightRunId;
+  return "<div class='lb-row"+(me?" me":"")+"'><div class='lb-rank'>"+(medals[rank-1]||rank)+"</div>"
+    +"<div class='lb-name'>"+esc(r.name)+(me?" (you)":"")
+    +(r.queued?"<span class='lb-syncing'>syncing…</span>":"")
+    +(when?"<small>"+esc(when)+"</small>":"")+"</div>"
+    +"<div class='lb-score'>🍔 "+r.score+"</div></div>";}
+function lbWithJustRun(rows){
+  /* a stale fetch must never hide the run that just finished */
+  if(S.rushSubmitted&&S.rushRunId&&
+     !rows.some(function(r){return r.run_id===S.rushRunId;})){
+    rows=rows.concat([{name:save.name||"You",score:S.rushServed,
+      run_id:S.rushRunId,played_at:new Date().toISOString(),queued:false}]);
+    rows.sort(function(a,b){
+      if(b.score!==a.score)return b.score-a.score;
+      return String(a.played_at).localeCompare(String(b.played_at));});
+  }
+  return rows;}
+function renderLeaderboard(){
+  var rows=lbWithJustRun(lbMerge(lbState.scores,lbLoadOutbox()));
   var list=rows.length?rows.map(function(r,i){
-      var when=lbDateLabel(r.played_at);
-      return "<div class='lb-row'><div class='lb-rank'>"+(medals[i]||(i+1))+"</div>"
-        +"<div class='lb-name'>"+esc(r.name)
-        +(r.queued?"<span class='lb-syncing'>syncing…</span>":"")
-        +(when?"<small>"+esc(when)+"</small>":"")+"</div>"
-        +"<div class='lb-score'>🍔 "+r.score+"</div></div>";}).join("")
+      return lbRowHtml(r,i+1,S.rushSubmitted?S.rushRunId:null);}).join("")
     :"<div class='lb-empty'>🍔💨<br>No Burger Rush scores yet!<br>Finish a Rush to get on the board.</div>";
   leaderboardEl.innerHTML=
     "<div class='settings-head'><a class='home-btn home-pill' href='https://jameshgj.github.io/JJHQ-games/' aria-label='Home — back to JJHQ Games main menu' title='Home'>🏠 Home</a><h2>🏆 Family leaderboard</h2>"
@@ -1395,6 +1420,49 @@ function lbOfflineNote(){
   return "📴 You're offline — showing the last family scores saved on this device"
     +(when?" ("+when+")":"")
     +". New scores marked syncing will post themselves when you're back online.";}
+/* End-splash leaderboard (Burger Rush results card): top 5 of the
+   burger-rush board with the just-finished run highlighted — provisionally
+   before Save so the player sees where they rank, then by run_id once
+   saved. Its own row with its real rank is appended outside the top 5.
+   No buttons in here, so the finish tap-through guard is untouched. */
+var lbInlineLoading=false,lbInlineFetchedAt=0;
+function renderInlineBoard(){
+  var host=document.getElementById("lbInline");if(!host)return;
+  var rows=lbWithJustRun(lbMerge(lbState.scores,lbLoadOutbox()));
+  var highlightId=null;
+  if(S.rushServed>0){
+    if(S.rushSubmitted)highlightId=S.rushRunId;
+    else{
+      highlightId="__you__";
+      rows.push({name:save.name||"You",score:S.rushServed,run_id:"__you__",
+        played_at:new Date().toISOString(),queued:false});
+      rows.sort(function(a,b){
+        if(b.score!==a.score)return b.score-a.score;
+        return String(a.played_at).localeCompare(String(b.played_at));});
+    }
+  }
+  var idx=highlightId?rows.findIndex(function(r){return r.run_id===highlightId;}):-1;
+  var shown=rows.slice(0,5);
+  if(idx>=5)shown=shown.concat([{gap:true},Object.assign({},rows[idx],{_rank:idx+1})]);
+  var list=shown.length?shown.map(function(r,i){
+      if(r.gap)return "<div class='lb-gap' aria-hidden='true'>···</div>";
+      return lbRowHtml(r,r._rank||(i+1),highlightId);}).join("")
+    :"<div class='lb-inline-note'>No Burger Rush scores yet — finish a Rush to get on the board!</div>";
+  var note=lbInlineLoading?"Checking for the latest scores…"
+    :navigator.onLine===false?"📴 Offline — showing the last family scores saved on this device."
+    :highlightId==="__you__"?"That's you — tap Save to put it on the family board."
+    :idx>=0?"You're #"+(idx+1)+" on the Burger Rush board!":"";
+  host.innerHTML="<h3>🏆 Burger Rush leaderboard</h3>"+list
+    +(note?"<div class='lb-inline-note' role='status'>"+esc(note)+"</div>":"");}
+function refreshInlineBoard(){
+  if(lbInlineLoading)return;
+  if(navigator.onLine===false){renderInlineBoard();return;}
+  if(lbState.scores&&Date.now()-lbInlineFetchedAt<15000){renderInlineBoard();return;}
+  lbInlineLoading=true;renderInlineBoard();
+  lbSync().then(function(){return lbFetchScores();}).then(function(){
+    lbInlineLoading=false;lbInlineFetchedAt=Date.now();renderInlineBoard();
+  },function(){
+    lbInlineLoading=false;renderInlineBoard();});}
 function openLeaderboard(){
   lbOpen=true;lbState.note="";
   leaderboardEl.classList.add("open");
@@ -2509,11 +2577,11 @@ function renderRushResults(guarded){
   refreshPlayerName();
   var score=S.rushServed;
   app.innerHTML=topBar()
-    +"<div class='scene-wrap' id='sceneWrap' style='flex:0 1 19%'>"
+    +"<div class='scene-wrap' id='sceneWrap' style='flex:0 1 14%'>"
     +sceneSVG({customer:"all",patty:"#8d4a2f"})
     +(guarded?"<div class='finished-pill'>🏁 Finished! 🍔</div>":"")+"</div>"
     +"<div class='cert-scroll'><div class='cert cert-in' style='padding-top:10px'>"
-    +"<div class='medal' style='font-size:38px'>🍔💨</div><h2>Burger Rush!</h2>"
+    +"<div class='medal' style='font-size:30px'>🍔💨</div><h2>Burger Rush!</h2>"
     +"<div class='rush-score'>"+score+"<small>"+(score===1?"burger served":"burgers served")+"</small></div>"
     +"<div class='cert-stats'><div>🔥 "+S.streak+"</div><div>⭐ "+S.rushPerfect+"</div></div>"
     +(score>0
@@ -2523,6 +2591,7 @@ function renderRushResults(guarded){
         +(S.rushSubmitted?"✓ Saved":"🏆 Save to family leaderboard")+"</button>"
         +"<div class='lb-status' id='lbStatus' aria-live='polite'>"+esc(S.rushLbStatus)+"</div>"
       :"<div class='lb-status'>Serve a burger in the Rush to get on the family leaderboard!</div>")
+    +"<div class='lb-inline' id='lbInline'></div>"
     +"</div></div>"
     +(guarded?guardNoteHTML():"")
     +"<div class='cert-btns pad-b'>"
@@ -2532,7 +2601,9 @@ function renderRushResults(guarded){
     +"</div>";
   bindTopBar();
   var name=document.getElementById("lbName");
-  if(name)name.addEventListener("input",function(){setPlayerName(name.value);});
+  if(name)name.addEventListener("input",function(){
+    setPlayerName(name.value);renderInlineBoard();});
+  renderInlineBoard();refreshInlineBoard();
   var saveBtn=document.getElementById("lbSaveBtn");
   if(saveBtn)saveBtn.addEventListener("click",function(){
     if(S.rushSubmitted)return;
@@ -2548,8 +2619,12 @@ function renderRushResults(guarded){
     if(name)name.disabled=true;
     S.rushLbStatus="Saved on this device — syncing to the family leaderboard…";
     var st=document.getElementById("lbStatus");if(st)st.textContent=S.rushLbStatus;
+    renderInlineBoard();
     var runId=S.rushRunId;
     lbSync().then(function(results){
+      lbFetchScores().then(function(){
+        lbInlineFetchedAt=Date.now();renderInlineBoard();
+      },function(){renderInlineBoard();});
       var r=results[runId];
       S.rushLbStatus=r
         ?"✓ On the shared family leaderboard!"+(r.rank?" You're #"+r.rank+".":"")

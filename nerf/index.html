@@ -249,7 +249,7 @@
      fills as the buttons wake up, then they pop in. */
   body.guarding .wall-sub,body.guarding .jjhq-home{opacity:.4;transition:opacity .3s ease}
   .wall-sub,.jjhq-home{transition:opacity .3s ease}
-  .banner .btns button.guard-off,#phonePlayAgainBtn.guard-off{
+  .banner .btns button.guard-off,#phonePlayAgainBtn.guard-off,#phoneBoardBtn.guard-off{
     opacity:.32;filter:saturate(.35);transform:scale(.96);cursor:default}
   .banner .btns button.guard-ready{animation:guardReady .5s cubic-bezier(.2,1.8,.4,1)}
   @keyframes guardReady{0%{scale:.94}55%{scale:1.09}100%{scale:1}}
@@ -481,6 +481,10 @@
   .lb-row .who .meta{color:var(--muted);font-size:13px;font-weight:800}
   .lb-row .sc{margin-left:auto;font-family:"Fredoka",sans-serif;font-size:30px}
   .lb-syncing{color:var(--gold);font-size:12px;font-weight:900}
+  .lb-row.mine{border-color:var(--gold);background:#2a2105;box-shadow:0 0 0 2px var(--gold)}
+  .lb-tag{background:var(--gold);color:#231a00;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+  #lbYou{background:#2a2105;border:2px solid var(--gold);border-radius:14px;padding:10px 14px;font-weight:900;margin:12px 0 4px}
+  #lbYou[hidden]{display:none}
   @media(max-width:560px){
     .pcard{flex-basis:calc(50% - 5px);padding:6px 10px;gap:8px}
     .pcard .turn-tag{display:none!important}
@@ -768,6 +772,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="ref-bar">
       <button id="recaptureBtn">Recapture background</button>
       <button id="phonePlayAgainBtn" hidden>▶ Play again</button>
+      <button class="warn" id="phoneBoardBtn" hidden>🏆 Leaderboard</button>
     </div>
   </div>
 </section>
@@ -780,6 +785,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button id="lbCloseBtn">✕ Close</button>
     </div>
     <p class="note" id="lbNote">Match scores from the family leaderboard. Entries marked “syncing…” are queued on this device and will upload automatically.</p>
+    <p id="lbYou" hidden></p>
     <div id="lbList"></div>
     <p class="note" id="lbBests"></p>
   </div>
@@ -1441,6 +1447,9 @@ function paintGuard(){
   const again=$('phonePlayAgainBtn');
   if(again){again.setAttribute('aria-disabled',String(active));
     again.classList.toggle('guard-off',active);}
+  const pBoard=$('phoneBoardBtn');
+  if(pBoard){pBoard.setAttribute('aria-disabled',String(active));
+    pBoard.classList.toggle('guard-off',active);}
   const wallProg=$('wallGuardProgress'),phoneProg=$('phoneGuardProgress');
   if(wallProg){
     wallProg.hidden=!(active&&$('banner').classList.contains('finished'));
@@ -2327,14 +2336,37 @@ function updateLbQueueNote(){
         :'will sync to the leaderboard automatically when it is reachable.')
     :'';
 }
+let lastMatchEntries=[]; /* this match's players, for rank highlight */
 function renderLbList(entries,note){
   const list=$('lbList');list.innerHTML='';
   if(note)$('lbNote').textContent=note;
+  /* Highlight this match: exact run_id first, else first name+score
+     match per player (phone referee / practice, where this device
+     did not post the entries). */
+  const mineAt=new Map(), claimed=new Set();
+  lastMatchEntries.forEach((m,mi)=>{
+    let idx=m.run_id?entries.findIndex(e=>e.run_id&&e.run_id===m.run_id):-1;
+    if(idx<0)idx=entries.findIndex((e,i)=>!claimed.has(i)&&
+      String(e.name).trim().toLowerCase()===String(m.name).trim().toLowerCase()&&
+      Number(e.score)===Number(m.score));
+    if(idx>=0){claimed.add(idx);mineAt.set(idx,mi);}
+  });
+  const you=$('lbYou');
+  if(you){
+    if(lastMatchEntries.length){
+      you.hidden=false;
+      you.textContent='★ This match: '+lastMatchEntries.map((m,mi)=>{
+        const idx=[...mineAt.entries()].find(([,v])=>v===mi);
+        return m.name+' '+(idx?'#'+(idx[0]+1):'(syncing…)')+' · '+m.score;
+      }).join('  ·  ');
+    }else you.hidden=true;
+  }
   if(!entries.length){
     list.innerHTML='<p class="note">No scores yet — finish a mirror or two-device match and the first entries will appear here.</p>';
   }
   entries.slice(0,50).forEach((e,i)=>{
-    const row=document.createElement('div');row.className='lb-row';
+    const row=document.createElement('div');
+    row.className='lb-row'+(mineAt.has(i)?' mine':'');
     const when=e.played_at&&!isNaN(Date.parse(e.played_at))
       ?new Date(e.played_at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})
       :'';
@@ -2351,8 +2383,15 @@ function renderLbList(entries,note){
       s.textContent='syncing…';row.querySelector('.meta').appendChild(s);
     }
     row.querySelector('.sc').textContent=e.score;
+    if(mineAt.has(i)){
+      const tag=document.createElement('span');tag.className='lb-tag';
+      tag.textContent='★ YOU';row.insertBefore(tag,row.querySelector('.sc'));
+    }
     list.appendChild(row);
   });
+  const mineRow=list.querySelector('.lb-row.mine');
+  if(mineRow&&$('lbModal').classList.contains('on'))
+    mineRow.scrollIntoView({block:'nearest'});
   const bests=LB.bests(),names=Object.keys(bests);
   $('lbBests').textContent=names.length
     ?'Best on this device: '+names.sort((a,b)=>bests[b]-bests[a])
@@ -2397,7 +2436,12 @@ async function openLeaderboard(){
 let matchPosted=false;
 function maybePostMatch(state){
   if(matchPosted)return;
-  if(mode!=='mirror'&&mode!=='projector')return; /* authority device only; practice never posts */
+  if(mode!=='mirror'&&mode!=='projector'){
+    /* practice never posts, but the board can still show where these
+       scores would sit (name+score highlight) */
+    lastMatchEntries=state.players.map(p=>({name:p.name,score:p.score,run_id:''}));
+    return;
+  }
   matchPosted=true;
   const playedAt=new Date().toISOString();
   const entries=state.players.map((p,i)=>({
@@ -2410,6 +2454,7 @@ function maybePostMatch(state){
       winner:state.winners.includes(i),
       mode:mode==='mirror'?'mirror':'two-device'}
   }));
+  lastMatchEntries=entries.map(e=>({name:e.name,score:e.score,run_id:e.run_id}));
   LB.enqueue(entries);
 }
 window.addEventListener('online',()=>{
@@ -2786,6 +2831,7 @@ function startPhone(code,opts){
   $('phoneReady').textContent='WAIT — connecting…';
   $('phoneScores').innerHTML='';
   $('phonePlayAgainBtn').hidden=true;
+  $('phoneBoardBtn').hidden=true;
   if(keepRig)phoneRig=keepRig;
   if(!phoneRig)phoneRig=new CameraRig({});
   phoneRig.opts.onShot=(x,y,source)=>sendPhoneShot(x,y,source);
@@ -2879,7 +2925,9 @@ function renderPhoneState(state){
   });
   $('phonePauseBtn').textContent=state.phase==='paused'?'▶ Resume':'⏸ Pause';
   $('phonePlayAgainBtn').hidden=state.phase!=='over';
+  $('phoneBoardBtn').hidden=state.phase!=='over';
   if(state.phase==='over'){
+    lastMatchEntries=state.players.map(p=>({name:p.name,score:p.score,run_id:''}));
     const guardKey='phone:'+state.seq;
     if(finishGuardKey!==guardKey){finishGuardKey=guardKey;armUiGuard(FINISH_GUARD_MS);}
     else paintGuard();
@@ -3595,6 +3643,7 @@ function initControls(){
     else sendPhoneControl('pause');
   };
   $('phonePlayAgainBtn').onclick=()=>sendPhoneControl('playAgain');
+  $('phoneBoardBtn').onclick=()=>{if(!guardActive()){openLeaderboard();armUiGuard(600);}};
   $('recaptureBtn').onclick=()=>{
     if(phoneRig&&phoneRig.locked){phoneRig.recapture();phoneStatus('Re-learning the empty wall… keep it clear.');}
     else phoneStatus('Lock the corners first, then recapture the background.');

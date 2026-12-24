@@ -186,6 +186,22 @@
     #banner{transition:none}
     #toast{transition:none}
   }
+
+  /* end-splash leaderboard (James, 24 Dec 2026) */
+  .endboard{margin:12px 0 2px;background:#eef5fb;border:2px solid #ffd93b;border-radius:20px;padding:10px 12px;text-align:left}
+  .endboard-h{font-size:19px;font-weight:900;color:#102a40;text-align:center;margin-bottom:6px}
+  .endboard-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;font-weight:900;font-size:16px;line-height:1.25;color:#17324a}
+  .endboard-row .rk{width:34px;text-align:center;flex:none}
+  .endboard-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .endboard-row .sc{flex:none}
+  .endboard-row.you{background:linear-gradient(90deg,#ffe066,#ffb703);color:#3a2a00;box-shadow:0 3px 10px rgba(16,42,64,.25)}
+  .endboard-you{flex:none;background:#17324a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+  .endboard-sep{text-align:center;color:#e08a00;font-weight:900;line-height:1;padding:2px}
+  .endboard-note{text-align:center;font-weight:800;color:#5b7a92;padding:6px 4px;font-size:15px;line-height:1.35}
+  #over-card .stat-grid{margin:10px 0 2px}
+  #over-card .stat{padding:8px}
+  #over-card .stat .v{font-size:23px}
+  #over-card .menu-btn{min-height:50px;margin-bottom:8px}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -304,6 +320,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <div class="stat"><div class="v" id="ov-close">0</div><div class="k">CLOSE ONES 😅</div></div>
             <div class="stat"><div class="v" id="ov-coins">0</div><div class="k">COINS 🪙</div></div>
           </div>
+          <div class="endboard" aria-label="Leaderboard"><div class="endboard-h" id="end-board-title">🏆 Best drivers</div><div id="end-board-list"><div class="endboard-note">Loading board… 🚗</div></div></div>
           <div class="guard-wrap" id="guard-wrap"><div class="guard-bar" id="guard-bar"></div></div>
           <button class="big-btn guardable" id="again-btn" style="min-height:68px;font-size:28px">▶ Drive again</button>
           <div style="height:10px"></div>
@@ -481,16 +498,53 @@ window.addEventListener("online", flushOutbox);
 flushOutbox();
 
 function submitScore(score, distance){
-  if(score<=0) return;
+  if(score<=0) return null;
+  var runId = uuid();
   queueOrSend({
     game:"progressive-drawing-game",
     board:"drive-"+(difficulty||"easy"),
     name:playerName||"Player",
     score:score,
-    run_id:uuid(),
+    run_id:runId,
     played_at:new Date().toISOString(),
     meta:{device_id:deviceId(), mode:"drive", distance:Math.round(distance)}
   });
+  return runId;
+}
+/* end-splash leaderboard: shown inline with your score, your row highlighted */
+var endBoardSeq = 0;
+function escEnd(s){ return String(s==null?"":s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function loadEndBoard(board, mine){
+  var seq = ++endBoardSeq, list = $("end-board-list");
+  $("end-board-title").textContent = "🏆 Best drivers · " + HARD[board].emo + " " + HARD[board].label;
+  list.innerHTML = '<div class="endboard-note">Loading board… 🚗</div>';
+  setTimeout(function(){
+    fetch(LB_URL+"?game=progressive-drawing-game&board=drive-"+board+"&limit=50")
+    .then(function(r){ return r.json(); }).then(function(data){
+      if(seq !== endBoardSeq || !$("over-overlay").classList.contains("on")) return;
+      var raw = Array.isArray(data) ? data : (data.rows || data.scores || data.data || []);
+      var rows = raw.map(function(r){
+        return Array.isArray(r) ? {name:r[0], score:+r[1]||0}
+          : {name:r.name||"Player", score:parseInt(r.score,10)||0, run_id:r.run_id||r.runId||r.id};
+      }).filter(function(r){ return r.score>0; }).sort(function(a,b){ return b.score-a.score; });
+      var myIdx = -1;
+      if(mine){
+        if(mine.run_id) myIdx = rows.findIndex(function(r){ return r.run_id && r.run_id===mine.run_id; });
+        if(myIdx<0) myIdx = rows.findIndex(function(r){ return r.name===mine.name && r.score===mine.score; });
+        if(myIdx<0){ myIdx = rows.filter(function(r){ return r.score>=mine.score; }).length; rows.splice(myIdx,0,{name:mine.name,score:mine.score,run_id:mine.run_id}); }
+      }
+      if(!rows.length){ list.innerHTML = '<div class="endboard-note">No drivers yet — be the first! 🚗</div>'; return; }
+      var medals = ["🥇","🥈","🥉"];
+      function rowHtml(r,i){ return '<div class="endboard-row'+(i===myIdx?" you":"")+'"><span class="rk">'+(medals[i]||(i+1)+(i>=50?"+":""))+'</span><span class="nm">'+escEnd(r.name)+'</span>'+(i===myIdx?'<span class="endboard-you">You</span>':"")+'<span class="sc">'+r.score.toLocaleString()+'</span></div>'; }
+      var html = rows.slice(0,5).map(rowHtml).join("");
+      if(myIdx>=5) html += '<div class="endboard-sep">⋮</div>' + rowHtml(rows[myIdx], myIdx);
+      list.innerHTML = html;
+    }).catch(function(){
+      if(seq !== endBoardSeq) return;
+      var b = bestFor(board);
+      list.innerHTML = '<div class="endboard-note">🏆 Can\'t reach the board right now.' + (mine ? " Your "+mine.score.toLocaleString()+" is saved and will post when you are back online." : (b>0 ? " Your best: "+b.toLocaleString() : "")) + '</div>';
+    });
+  }, 800);
 }
 function openLeaderboard(board){
   openOv("lb-overlay");
@@ -945,13 +999,14 @@ function crash(){
   var s=score(), d=difficulty||"easy";
   var prevBest=bestFor(d), isBest=s>prevBest;
   if(isBest) store("jjhq_drive_best_"+d, String(s));
-  submitScore(s, G.distance);
+  var endRunId = submitScore(s, G.distance);
   $("ov-score").textContent=s.toLocaleString();
   $("ov-dist").textContent=fmtDist(G.distance);
   $("ov-close").textContent=G.close;
   $("ov-coins").textContent=G.coins;
   $("new-best").textContent=isBest&&s>0 ? "🎉 New best!" : (prevBest>0 ? "Best: "+prevBest.toLocaleString() : "");
   draw();
+  loadEndBoard(d, endRunId ? {run_id:endRunId, name:playerName||"Player", score:s} : null);
   setTimeout(function(){
     openOv("over-overlay");
     /* 1.5s guard: buttons faded + disabled, taps sparkle instead */
