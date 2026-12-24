@@ -26,7 +26,7 @@ html,body{margin:0;height:100%}
 body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
 #app{height:100dvh;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));position:relative}
-/* 🏠 Home: back to the JJHQ Games splash. Small and subtle, in line with
+/* gingerbread home icon: back to the JJHQ Games splash. Small and subtle, in line with
    each screen's own top row (title, HUD, tutorial dots, results heading)
    so it never takes a line of its own. Plain link — leaving is
    confirm-free and queued scores in the outbox are untouched. */
@@ -59,7 +59,7 @@ h1 .g{color:#ffd54f}
 #songMeta{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:#a9c6f5;font-weight:800}
 #songTrack{flex:1;height:5px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
 #songFill{height:100%;background:#ffd54f;width:0%}
-#scene{flex:1;min-height:0;position:relative;margin-top:2px}
+#scene{flex:1;min-height:0;position:relative;margin-top:2px;touch-action:none}
 #treeWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
 #scene.naughty::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:18px;box-shadow:inset 0 0 0 5px rgba(229,57,53,.9),inset 0 0 70px 18px rgba(229,57,53,.55)}
 #tree{position:relative;height:100%;aspect-ratio:0.82;max-width:100%}
@@ -67,7 +67,7 @@ h1 .g{color:#ffd54f}
 @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}}
 svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.45))}
 #glow{position:absolute;inset:6% 2%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,213,79,.55),transparent);opacity:0;transition:opacity .5s;pointer-events:none}
-.bauble{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:0}
+.bauble{position:absolute;transform:translate(-50%,-50%);border-radius:50%;padding:0;min-height:0;touch-action:none}
 .bauble .ball{position:absolute;inset:18%;border-radius:50%;box-shadow:inset -4px -6px 10px rgba(0,0,0,.35),inset 3px 4px 7px rgba(255,255,255,.55);transition:transform .15s}
 .bauble .ball::after{content:"";position:absolute;left:20%;top:12%;width:34%;height:24%;border-radius:50%;background:rgba(255,255,255,.75);transform:rotate(-25deg)}
 .bauble.soft .ball{box-shadow:0 0 16px 4px currentColor,inset -4px -6px 10px rgba(0,0,0,.3),inset 3px 4px 7px rgba(255,255,255,.6)}
@@ -93,8 +93,11 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 #banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:9;font-size:clamp(30px,9vw,48px);font-weight:900;text-align:center;text-shadow:0 3px 16px #000;pointer-events:none;opacity:0;transition:opacity .15s;white-space:nowrap}
 #banner.show{opacity:1}
 #banner.small{font-size:clamp(20px,6vw,30px);white-space:normal;width:94%;line-height:1.25}
-#distract{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-.cameo{position:absolute;font-size:96px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+/* distractions play IN FRONT of the tree (they used to hide behind it),
+   but pointer-events:none so a cameo can never eat or block a tap */
+#distract{position:absolute;inset:0;pointer-events:none;z-index:7;overflow:hidden}
+.cameo{position:absolute;font-size:96px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));pointer-events:none}
+.cameo.softFx{opacity:.55} /* snowball/twinkle/gust wash over the tree, gold stays readable */
 .cameo .wig{display:inline-block;animation:wiggle .45s ease-in-out infinite alternate}
 @keyframes wiggle{from{transform:rotate(-7deg) translateY(0)}to{transform:rotate(7deg) translateY(-7px)}}
 .cameo .lbl{font-size:15px;font-weight:900;background:rgba(0,0,0,.55);border-radius:99px;padding:3px 10px;display:block;text-align:center;margin-top:2px}
@@ -278,13 +281,13 @@ body.guardActive #resBtns,body.guardActive #results .homeBtn,body.guardActive #n
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-</head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style></head>
 <body>
 <div class="snow" id="snow"></div>
 <div id="app">
   <div id="headStart">
     <div class="titleRow">
-      <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu">🏠 Home</a>
+      <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
       <h1>Christmas <span class="g">Lights Out!</span></h1>
     </div>
     <div class="legend" aria-label="Tap gold, do not tap the naughty red">
@@ -293,10 +296,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     </div>
   </div>
   <div id="hud">
-    <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu">🏠 Home</a>
+    <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
     <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
     <div class="stat" id="timerStat"><b id="hudTimer">30</b><span id="timerLbl">Seconds</span></div>
-    <div class="stat" id="streakStat"><b id="hudStreak">0</b><span>Streak 🔥</span></div>
+    <div class="stat" id="streakStat"><b id="hudStreak">0</b><span id="streakLbl">Streak 🔥</span></div>
   </div>
   <div id="timerBar"><div id="timerFill"></div></div>
   <div id="lyrics">
@@ -338,7 +341,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div id="banner"></div>
     <div id="results">
       <div class="titleRow">
-        <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu">🏠 Home</a>
+        <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
         <div id="resTitle" style="flex:1;min-width:0">Time's up!</div>
       </div>
       <div id="resScore">0</div>
@@ -396,7 +399,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div id="onboard" role="dialog" aria-label="Getting started">
   <div class="obInner">
     <div class="obTop">
-      <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu">🏠 Home</a>
+      <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
       <div class="obDots" aria-hidden="true"><i></i><i></i><i></i></div>
       <button id="obSkip">Skip</button>
     </div>
@@ -435,7 +438,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <span class="pill redP">✕ NAUGHTY — don't tap red!</span>
       </div>
       <p class="obSub">The gold bauble jumps around the tree every tap. Tap the naughty red and it's coal for you 🪨 — streak broken!</p>
-      <p class="obNote">🎵 Good taps play Jingle Bells — finish the chorus for +5. 🌟 Rare golden star: +3. ⚡ Final seconds: Frenzy!</p>
+      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! 🎵 Jingle Bells chorus: +5. 🌟 Golden star: +3.</p>
       <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
     </section>
     <section class="obStep left" id="obStep2">
@@ -672,7 +675,7 @@ var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[]
 var endAt=0,startAt=0,tickTimer=null,spawnedAt={},starAt=0,starShown=false,starTimer=null;
 var songCycle=0,song=buildCycle(0),songPos=0,chorusDone=false;
 var ladderStep=0,ladderBase=0;
-var distractTimers=[],distractQueue=[],frenzy=false,blaze=false,savedThisRound=false;
+var distractTimers=[],distractQueue=[],frenzy=false,blaze=false,savedThisRound=false,turboBest=1;
 var LADDER=[0,2,4,5,7,9,11,12,14,16];
 
 function total(){return hits+bonus}
@@ -711,15 +714,23 @@ function renderBaubles(){
  BAUBLES.forEach(function(b){
   var el=baubleEls[b.id];
   el.style.width=size+"px";el.style.height=size+"px";
-  el.className="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(b.id===stolenId?" stolen":"");
-  var ring="";
+  var cls="bauble"+(targets.indexOf(b.id)>=0?" gold":b.id===redId?" red":soft[b.id]?" soft":"")+(b.id===stolenId?" stolen":"");
+  var ring="",ringBucket=-1;
   if(targets.indexOf(b.id)>=0&&cfg&&cfg.mode==="timed"&&phase==="playing"){
    var limit=d.timeout*(frenzy?1.25:1);
    var frac=Math.max(0,Math.min(1,1-(performance.now()-(spawnedAt[b.id]||performance.now()))/limit));
-   ring='<span class="ring" style="background:conic-gradient(#ffffff '+Math.round(frac*360)+'deg,rgba(255,255,255,.15) 0)"></span>';
+   ringBucket=Math.round(frac*20);
+   ring='<span class="ring" style="background:conic-gradient(#ffffff '+(ringBucket*18)+'deg,rgba(255,255,255,.15) 0)"></span>';
   }
-  el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
-  el.setAttribute("aria-label",targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
+  /* fast tapping must never wait on DOM work: a bauble's innards are only
+     rebuilt when its state (or its timer-ring bucket) actually changes,
+     not on every tap and every 90ms tick as before */
+  var sig=cls+"|"+ringBucket;
+  if(el._sig!==sig){
+   el._sig=sig;el.className=cls;
+   el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
+   el.setAttribute("aria-label",targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
+  }
   var sway=(cfg&&phase==="playing"&&(frenzy||progress()>0.6))?d.sway:0;
   el.style.marginLeft=sway?((b.id%2?1:-1)*sway*Math.sin(performance.now()/420+b.id))+"px":"0";
  });
@@ -729,6 +740,8 @@ function renderHud(){
  $("hudScore").textContent=total();
  $("hudStreak").textContent=streak;
  $("streakStat").className="stat"+(streak>=5?" hot":"");
+ var tw=targetWant();
+ $("streakLbl").textContent=tw>=3?"Turbo ⚡⚡ 3 golds":tw===2?"Turbo ⚡ 2 golds":"Streak 🔥";
  if(cfg&&cfg.mode==="practice"){$("hudTimer").textContent=hits;$("timerLbl").textContent="Hits"}
  else{var left=Math.max(0,(endAt-performance.now())/1000);
   $("hudTimer").textContent=Math.ceil(left);
@@ -736,7 +749,10 @@ function renderHud(){
   $("timerFill").style.width=(cfg?left/cfg.seconds*100:100)+"%"}
  renderLyrics();
 }
+var _lyricSig="";
 function renderLyrics(){
+ var sig=songCycle+":"+songPos;
+ if(sig===_lyricSig)return;_lyricSig=sig;
  var note=song.notes[Math.min(songPos,song.notes.length-1)];
  var phrase=song.phrases[note?note.phrase:0];
  $("lyricWords").innerHTML=phrase.words.map(function(word){
@@ -749,6 +765,12 @@ function renderLyrics(){
 function pickBauble(exclude){
  var pool=BAUBLES.filter(function(b){return exclude.indexOf(b.id)<0&&b.id!==stolenId});
  if(!pool.length)pool=BAUBLES.filter(function(b){return exclude.indexOf(b.id)<0});
+ if(targets.length){
+  var spread=pool.filter(function(b){return targets.every(function(t){
+   var o=BAUBLES[t],dx=(b.x-o.x)*0.82,dy=b.y-o.y;
+   return Math.sqrt(dx*dx+dy*dy)>=17})});
+  if(spread.length)pool=spread;
+ }
  return pool[Math.floor(Math.random()*pool.length)].id;
 }
 /* The naughty red bauble: reliably present, and once it appears it stays
@@ -771,15 +793,34 @@ function maybeRed(fromTap){
 }
 function spawnReplacement(oldId){
  var others=targets.filter(function(t){return t!==oldId});
- var nid=pickBauble(others.concat(redId>=0?[redId]:[]));
+ var nid=pickBauble(others.concat([oldId],redId>=0?[redId]:[]));
  targets=others.concat([nid]);spawnedAt[nid]=performance.now();
  maybeRed(true);
 }
+/* Skill ceiling (James, Dec 24): everyone was landing on ~the same score
+   because one gold at a time serialises search+move, and a miss cost
+   almost nothing, so spam-tapping scored like aiming. Now a CLEAN streak
+   lights extra golds — 6 in a row = 2 golds, 15 = 3 (Easy caps at 2;
+   Frenzy adds one, cap 3). Extra golds reward fast accurate players
+   three ways: choose the nearest, plan the next while tapping this one,
+   or use two thumbs. Any miss / red / timeout breaks the streak and the
+   extra golds go out, so spam can't hold them. Score stays +1 a hit, so
+   old leaderboard scores remain comparable. */
+function targetWant(){
+ if(!cfg)return 1;
+ var want=1;
+ if(streak>=6)want=2;
+ if(streak>=15&&cfg.difficulty!=="easy")want=3;
+ if(frenzy)want=Math.min(3,want+1);
+ if(cfg.difficulty==="easy")want=Math.min(2,want);
+ return want;
+}
 function ensureTargets(){
- var want=frenzy?2:1;
+ var want=targetWant();
  while(targets.length<want){var nid=pickBauble(targets.concat(redId>=0?[redId]:[]));
   targets.push(nid);spawnedAt[nid]=performance.now()}
- if(targets.length>want)targets=targets.slice(0,want);
+ if(targets.length>want)targets=targets.slice(targets.length-want);
+ turboBest=Math.max(turboBest,targets.length);
 }
 
 function playSongNote(){
@@ -799,7 +840,7 @@ function playSongNote(){
 }
 function sfxJingleSoft(){tone(98,0.15,"sine",0.035);tone(101,0.15,"sine",0.03,0.06)}
 
-function breakStreak(){streak=0;ladderStep=0}
+function breakStreak(){streak=0;ladderStep=0;if(cfg&&phase==="playing")ensureTargets()}
 function songBack(){songPos=Math.max(0,songPos-2)}
 
 function tapBauble(id){
@@ -809,6 +850,8 @@ function tapBauble(id){
   var now=performance.now();
   if(spawnedAt[id])reactions.push(now-spawnedAt[id]);
   hits++;streak++;bestStreak=Math.max(bestStreak,streak);
+  if(streak===6){banner("⚡ TURBO! 2 golds!","#ffd54f",1000);sfxJingle()}
+  else if(streak===15&&cfg.difficulty!=="easy"){banner("⚡⚡ TURBO! 3 golds!","#ffd54f",1000);sfxJingle()}
   playSongNote();
   /* streak ladder shimmer under melody */
   tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.05);
@@ -819,6 +862,7 @@ function tapBauble(id){
   floater(b.x,b.y,"+1");
   if(total()>=35&&!blaze){blaze=true;banner("🌟 Full blaze!","#ffd54f",1100)}
   spawnReplacement(id);
+  ensureTargets(); /* streak may have just lit an extra gold */
  }else if(id===redId){
   reds++;misses++;breakStreak();songBack();sfxBad();
   $("tree").classList.remove("shake");void $("tree").offsetWidth;$("tree").classList.add("shake");
@@ -886,7 +930,7 @@ function showDistraction(kind){
  else if(kind==="snowman"){peek('<span class="wig">⛄</span><span class="bubble">Brrr!</span>')}
  else if(kind==="sleigh"){el.innerHTML='<span class="wig">🛷🎅</span>';el.style.top="4%";el.style.left="0";
   el.style.animation="cross "+dur+"ms linear forwards";sfxJingle()}
- else if(kind==="snowball"){el.innerHTML="💥❄️";el.style.left=(Math.random()<0.5?2:76)+"%";el.style.top=(12+Math.random()*34)+"%";
+ else if(kind==="snowball"){el.className="cameo softFx";el.innerHTML="💥❄️";el.style.left=(Math.random()<0.5?2:76)+"%";el.style.top=(12+Math.random()*34)+"%";
   el.style.animation="splat "+dur+"ms ease-out forwards";tone(48,0.2,"sine",0.1)}
  else if(kind==="gingerbread"){el.innerHTML='<span class="wig">🍪</span><span class="bubble">Catch me!</span>';el.style.bottom="4%";el.style.left="0";
   el.style.animation="cross "+dur+"ms linear forwards";tone(84,0.12,"square",0.03)}
@@ -899,7 +943,7 @@ function showDistraction(kind){
   el.style.bottom="3%";
   el.style.animation="bounceP "+dur+"ms ease-in-out forwards";tone(79,0.15,"triangle",0.07)}
  else if(kind==="twinkles"){
-  el.style.inset="0";
+  el.className="cameo softFx";el.style.inset="0";
   var cols=["#fff","#bae6fd","#fbcfe8","#bbf7d0"];
   BAUBLES.forEach(function(b,i){var d=document.createElement("span");d.className="twinkleDot";
    d.style.left=b.x+"%";d.style.top=b.y+"%";var s=13+(i%4)*6;d.style.width=s+"px";d.style.height=s+"px";
@@ -907,7 +951,7 @@ function showDistraction(kind){
    el.appendChild(d)});
   sfxJingle();
  }
- else if(kind==="gust"){el.innerHTML="🌬️❄️❄️❄️";el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="68px";
+ else if(kind==="gust"){el.className="cameo softFx";el.innerHTML="🌬️❄️❄️❄️";el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="68px";
   el.style.animation="gust "+dur+"ms ease-in-out forwards";tone(60,0.7,"sine",0.04)}
  else if(kind==="bichons"){peek('<span class="wig">🐩🐩</span><span class="bubble">Woof woof!</span><span class="lbl">Coco &amp; Chanel</span>');tone(93,0.12,"sine",0.06);tone(93,0.12,"sine",0.06,0.18)}
  else if(kind==="grinch"){
@@ -1032,7 +1076,7 @@ function setScreen(name){
 }
 function resetRound(){
  hits=0;bonus=0;misses=0;reds=0;timeouts=0;streak=0;bestStreak=0;reactions=[];
- songCycle=0;song=buildCycle(0);songPos=0;chorusDone=false;
+ songCycle=0;song=buildCycle(0);songPos=0;chorusDone=false;_lyricSig="";turboBest=1;
  ladderStep=0;ladderBase=0;blaze=false;frenzy=false;savedThisRound=false;
  targets=[];redId=-1;redLife=0;stolenId=-1;hideStar();clearDistractions();
 }
@@ -1080,7 +1124,7 @@ function tick(){
  if(cfg.mode==="timed"&&now>=endAt){endRound();return}
  var f=isFrenzy();
  if(f&&!frenzy){frenzy=true;banner("⚡ FRENZY!","#ffd54f",900);ensureTargets();sfxJingle()}
- if(!f&&frenzy)frenzy=false;
+ if(!f&&frenzy){frenzy=false;ensureTargets()}
  /* target timeouts */
  if(cfg.mode==="timed"){
   var limit=DIFF[cfg.difficulty].timeout*(frenzy?1.25:1);
@@ -1088,7 +1132,7 @@ function tick(){
    if(now-(spawnedAt[id]||now)>limit){
     timeouts++;misses++;breakStreak();songBack();
     banner("Too slow! 🐌","#ffcc80",650);tone(55,0.25,"triangle",0.12);buzz(50);
-    spawnReplacement(id);
+    spawnReplacement(id);ensureTargets();
    }
   });
  }
@@ -1113,7 +1157,7 @@ function endRound(){
   $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
    " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
    (avg?" · average reaction <b>"+avg+"ms</b>":"")+
-   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+(chorusDone?" · 🎵 chorus complete!":"");
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"");
   $("nameRow").style.display="flex";
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
@@ -1414,7 +1458,7 @@ $("saveBtn").addEventListener("click",function(){
   run_id:newRunId(),board:boardKey(cfg.seconds,cfg.difficulty),
   played_at:new Date().toISOString(),
   meta:{hits:hits,bonus:bonus,device_id:getDeviceId(),
-   accuracy:taps?Math.round(hits/taps*100):100,
+   accuracy:taps?Math.round(hits/taps*100):100,best_streak:bestStreak,turbo_golds:turboBest,
    reaction_ms:reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):null},
   synced:false};
  var rows=board();rows.push(entry);lsSet("clo-scores",rows.slice(-300));
