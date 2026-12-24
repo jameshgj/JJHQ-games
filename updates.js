@@ -33,9 +33,9 @@ var UPDATES={
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
-  "north-pole-battleships":{id:"2026-12-24-fire-button",kind:"new",
+  "north-pole-battleships":{id:"2026-12-24-battleships-10x",kind:"new",
     title:"✨ New game — North Pole Battleships!",
-    text:"Tap a square to aim the crosshair, then smash the big red FIRE button — shell away, captain shouts B5! Drag your drawn ships into hiding, battle family over days or live (TestCaptain joins and fires back while testing), with torpedoes, salvos and radar."},
+    text:"10x polish: clearer captain + explosions, custom weapons, one nautical console, blue YOUR TURN / red WAITING, enemy red / you blue."},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
@@ -47,6 +47,27 @@ var UPDATES={
     title:"🔄 Updated — 5 villain levels!",
     text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}
 };
+
+/* Shared visual depth (James, 24 Dec 2026): Battleships-style layered
+   highlights/shadows across the other games. No layout, size or
+   positioning changes — depth only, so nothing can overlap or clip. */
+(function(){
+  var slug2=location.pathname.replace(/\/+$/,"").split("/").pop()||"";
+  if(slug2==="north-pole-battleships")return; /* already fully 10x */
+  var st=document.createElement("style");st.id="jjhq-depth";
+  st.textContent=
+   "h1,h2{text-shadow:0 3px 0 rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.28)}"+
+   ".play,.chip,.tile,.btn,[class*=Btn],[class*=btn]{filter:drop-shadow(0 6px 7px rgba(0,0,0,.30));"+
+   "box-shadow:inset 0 2px 0 rgba(255,255,255,.38),inset 0 -3px 0 rgba(0,0,0,.20),0 7px 0 rgba(0,0,0,.24),0 14px 26px rgba(0,0,0,.30)}"+
+   ".play:active,.chip:active,.tile:active,.btn:active{transform:translateY(3px) scale(.992);"+
+   "filter:drop-shadow(0 3px 4px rgba(0,0,0,.30))}"+
+   ".card,.panel,.boardWrap,.hero{box-shadow:inset 0 2px 0 rgba(255,255,255,.30),"+
+   "inset 0 -10px 24px rgba(0,0,0,.16),0 16px 34px rgba(0,0,0,.34)}"+
+   ".hero svg,.tile svg{filter:drop-shadow(0 7px 7px rgba(0,0,0,.30))}"+
+   "input,select,textarea{box-shadow:inset 0 3px 8px rgba(0,0,0,.22),0 2px 0 rgba(255,255,255,.28)}"+
+   "@media (prefers-reduced-motion:reduce){.play:active,.chip:active,.tile:active{transform:none}}";
+  document.head.appendChild(st);
+})();
 function seenKey(slug){return "jjhq_update_seen_"+slug;}
 function getSeen(slug){try{return localStorage.getItem(seenKey(slug));}catch(e){return null;}}
 function setSeen(slug,id){try{localStorage.setItem(seenKey(slug),id);}catch(e){}}
