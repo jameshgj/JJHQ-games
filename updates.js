@@ -1,9 +1,12 @@
 /* JJHQ Games — "What's new" promotional tags (James, 24 Dec 2026).
    Tags persist per device until that person actually plays the game —
-   no date expiry. Tag wording follows their own history:
-   played/clicked before this update -> 🔄 UPDATED!; never played
-   (new to them) -> ✨ NEW!; brand-new/unreleased (kind:"new") ->
-   ✨ NEW! for everyone. Opening the game claims the update: promo
+   no date expiry. Tag wording follows the game, not the player
+   (James, 24 Dec 2026 audit): a brand-new game (kind:"new") is
+   ✨ NEW! for everyone; an old game with an update (kind:"updated")
+   is 🔄 UPDATED! for everyone, even first-time players — never NEW.
+   A NEW badge also stays up for its first couple of days
+   (keepUntil) even after that device plays, so a just-released game
+   still reads NEW on the splash. Opening the game claims the update: promo
    card explains it once on that visit, tag then leaves their splash
    and tile order normalises. Viewing the splash or dismissing the
    card never claims it. Play history is kept on-device
@@ -15,10 +18,10 @@
 (function(){
 "use strict";
 var UPDATES={
-  "brighton-seagull":{id:"2026-12-24-new",kind:"new",
+  "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
     text:"Drag to fly, tap SPLAT on the tourists, and swoop to steal chips and ice creams!"},
-  "critter-rescue":{id:"2026-12-24-traps-blockers",kind:"new",
+  "critter-rescue":{id:"2026-12-24-traps-blockers",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Critter Rescue, now 30 levels!",
     text:"Levels 16-30 redone much harder: splashy pools, pits and brambles, and Blockers that really turn everyone around. Build stairs over pools, block before the drop! Stars for 16+ reset for the new levels."},
   "christmas":{id:"2026-12-24-harder-levels",kind:"updated",
@@ -27,7 +30,7 @@ var UPDATES={
   "connect-four":{id:"2026-12-24-new",kind:"new",
     title:"✨ New game — Elf vs Santa Connect Four!",
     text:"Drop elf and Santa pieces — four in a row wins Christmas! Play family live or take turns over days, with as many games going as you like."},
-  "elf-bowling":{id:"2026-12-24-released",kind:"new",
+  "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
   "north-pole-battleships":{id:"2026-12-24-new",kind:"new",
@@ -66,8 +69,14 @@ function playedBefore(slug,u){
   return false;
 }
 function effectiveKind(slug,u){
-  if(u.kind==="new")return "new";
-  return playedBefore(slug,u)?"updated":"new";
+  /* Old game = UPDATED, new game = NEW, for every player. */
+  return u.kind==="new"?"new":"updated";
+}
+function keepNew(u){
+  if(!u||u.kind!=="new"||!u.keepUntil)return false;
+  var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
+  var today=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  return today<=u.keepUntil;
 }
 var parts=location.pathname.replace(/\/+$/,"").split("/");
 var slug=parts[parts.length-1]||"";
@@ -84,7 +93,7 @@ if(!slug){
       var soon=tile.classList.contains("coming-soon");
       var badge=tile.querySelector(".badge-new,.badge-updated");
       var flavour=tile.querySelector(".badge-flavour");
-      if(!u||getSeen(s)===u.id){
+      if(!u||(getSeen(s)===u.id&&!keepNew(u))){
         if(badge)badge.style.display="none";
         if(flavour)flavour.hidden=false;
         tile._rank=soon?4:2;
@@ -119,8 +128,6 @@ record("jjhq_played_",slug,u?u.id:null);
 if(!u||claimed)return;
 setSeen(slug,u.id);
 var title=u.title;
-if(kind==="new"&&u.kind!=="new")
-  title=title.replace("🔄 Updated","✨ New to you");
 
 function show(){
   if(document.getElementById("jjhq-whats-new"))return;
