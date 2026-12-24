@@ -441,7 +441,8 @@
         hops+picks 60-76%, duck waddles/quacks 80-96%. Everyone else
         only gentle idle bob (<=3px) in their slot.
      3. No off-screen exits, no teleports, no crossing paths, travel
-        <=16px from home slot, so characters never overlap each other.
+        <=32px from home slot (middle ground, James 24 Dec: move and
+        do stuff, subtle, less ridiculous — not near-static), so characters never overlap each other.
      4. Silly bits (loop-the-loop, splat drop, heart-flame, pickaxe,
         duck flip) happen inside the owner's window only.
      Base positions all visible, so reduced-motion shows the whole cast. */
@@ -455,11 +456,11 @@
   .hero-chars .hc-pick{animation:hcPick 24s ease-in-out infinite;transform-box:fill-box;transform-origin:15% 85%}
   .hero-chars .hc-flame{animation:hcFlame 24s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
   .hero-chars .hc-heart{animation:hcHeart 24s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-  @keyframes hcLiveHum{0%,16%,100%{transform:translate(0,0) rotate(-3deg)}4%{transform:translate(6px,-8px) rotate(3deg)}8%{transform:translate(10px,-12px) rotate(360deg)}12%{transform:translate(4px,-4px) rotate(357deg)}28%,52%,76%{transform:translate(0,-3px) rotate(-2deg)}40%,64%,88%{transform:translate(0,0) rotate(-3deg)}}
-  @keyframes hcLiveGull{0%,20%,36%,100%{transform:translate(0,0) rotate(3deg)}25%{transform:translate(-8px,10px) rotate(-6deg)}29%{transform:translate(-10px,10px) rotate(-8deg)}33%{transform:translate(-4px,4px) rotate(0)}48%,72%,92%{transform:translate(0,-3px) rotate(2deg)}60%,84%{transform:translate(0,0) rotate(3deg)}}
-  @keyframes hcLiveDragon{0%,40%,56%,100%{transform:translate(0,0) rotate(-2deg)}45%{transform:translate(-6px,-9px) rotate(3deg)}49%{transform:translate(-6px,-10px) rotate(5deg)}53%{transform:translate(-3px,-4px) rotate(0)}12%,68%,90%{transform:translate(0,-3px) rotate(-1deg)}24%,80%{transform:translate(0,0) rotate(-2deg)}}
-  @keyframes hcLivePanda{0%,60%,76%,100%{transform:translate(0,0)}64%{transform:translate(-10px,-13px) rotate(-6deg)}67%{transform:translate(-14px,0) scale(1.07,.9)}70%{transform:translate(6px,-13px) rotate(6deg)}73%{transform:translate(12px,0) scale(1.07,.9)}10%,30%,48%,88%{transform:translate(0,-2px)}20%,40%,94%{transform:translate(0,0)}}
-  @keyframes hcLiveDuck{0%,80%,96%,100%{transform:translate(0,0) rotate(0)}84%{transform:translate(-12px,0) rotate(-6deg)}87%{transform:translate(-14px,-6px) scaleX(-1) rotate(5deg)}90%{transform:translate(-4px,0) scaleX(-1) rotate(-5deg)}93%{transform:translate(6px,-6px) rotate(7deg)}12%,34%,52%,70%{transform:translate(0,-2px) rotate(-2deg)}22%,44%,62%{transform:translate(0,0) rotate(0)}}
+  @keyframes hcLiveHum{0%,16%,100%{transform:translate(0,0) rotate(-3deg)}4%{transform:translate(16px,-16px) rotate(4deg)}8%{transform:translate(26px,-22px) rotate(360deg)}12%{transform:translate(10px,-8px) rotate(357deg)}28%,52%,76%{transform:translate(0,-3px) rotate(-2deg)}40%,64%,88%{transform:translate(0,0) rotate(-3deg)}}
+  @keyframes hcLiveGull{0%,20%,36%,100%{transform:translate(0,0) rotate(3deg)}25%{transform:translate(-20px,18px) rotate(-7deg)}29%{transform:translate(-24px,20px) rotate(-9deg)}33%{transform:translate(-10px,8px) rotate(0)}48%,72%,92%{transform:translate(0,-3px) rotate(2deg)}60%,84%{transform:translate(0,0) rotate(3deg)}}
+  @keyframes hcLiveDragon{0%,40%,56%,100%{transform:translate(0,0) rotate(-2deg)}45%{transform:translate(-16px,-18px) rotate(4deg)}49%{transform:translate(-18px,-20px) rotate(6deg)}53%{transform:translate(-8px,-8px) rotate(0)}12%,68%,90%{transform:translate(0,-3px) rotate(-1deg)}24%,80%{transform:translate(0,0) rotate(-2deg)}}
+  @keyframes hcLivePanda{0%,60%,76%,100%{transform:translate(0,0)}64%{transform:translate(-24px,-22px) rotate(-7deg)}67%{transform:translate(-30px,0) scale(1.07,.9)}70%{transform:translate(14px,-22px) rotate(7deg)}73%{transform:translate(26px,0) scale(1.07,.9)}10%,30%,48%,88%{transform:translate(0,-2px)}20%,40%,94%{transform:translate(0,0)}}
+  @keyframes hcLiveDuck{0%,80%,96%,100%{transform:translate(0,0) rotate(0)}84%{transform:translate(-26px,0) rotate(-7deg)}87%{transform:translate(-30px,-10px) scaleX(-1) rotate(6deg)}90%{transform:translate(-10px,0) scaleX(-1) rotate(-6deg)}93%{transform:translate(14px,-10px) rotate(8deg)}12%,34%,52%,70%{transform:translate(0,-2px) rotate(-2deg)}22%,44%,62%{transform:translate(0,0) rotate(0)}}
   @keyframes hcDrop{0%,26%,38%,100%{transform:translateY(-4px) scale(.7);opacity:0}29%{opacity:1}34%{transform:translateY(15px) scale(1);opacity:1}36%{transform:translateY(19px) scale(1.5,.5);opacity:0}}
   @keyframes hcPick{0%,60%,76%,100%{transform:rotate(0)}64%,70%{transform:rotate(-34deg)}67%,73%{transform:rotate(9deg)}}
   @keyframes hcFlame{0%,42%,56%,100%{opacity:0;transform:scale(.6)}46%,52%{opacity:1;transform:scale(1.12)}49%{opacity:.85;transform:scale(.9)}}
