@@ -2060,6 +2060,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .icon-opt.claimed{border-color:rgba(255,255,255,.14);
     background:rgba(0,0,0,.28);cursor:not-allowed}
   .icon-opt.claimed svg{filter:grayscale(.75);opacity:.5}
+  .icon-sec{grid-column:1/-1;font-family:"Baloo 2",system-ui,sans-serif;
+    font-size:14px;font-weight:900;color:#ffe066;text-align:left;margin-top:4px}
+  .icon-sec small{display:block;font-family:inherit;font-size:11px;font-weight:700;
+    color:rgba(255,255,255,.78)}
+  .icon-opt.locked{border-color:rgba(255,224,102,.35);background:rgba(0,0,0,.30);
+    cursor:not-allowed}
+  .icon-opt.locked svg{filter:grayscale(.85) brightness(.75);opacity:.55}
+  .icon-opt.locked .icon-name{opacity:.75}
+  .icon-lock{display:block;max-width:100%;padding:2px 6px;border-radius:999px;
+    background:rgba(255,224,102,.20);color:#ffe9a8;font-size:9px;font-weight:900;
+    line-height:1.25;overflow-wrap:break-word}
+  .icon-lock.unlocked{background:rgba(46,158,91,.55);color:#eafff2}
   .icon-opt.claimed .icon-name{opacity:.65}
   .icon-claim{display:block;max-width:100%;padding:2px 6px;border-radius:999px;
     background:rgba(0,0,0,.42);color:#ffd9d4;font-size:9px;font-weight:900;
@@ -3122,7 +3134,73 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var ch=(mine&&(!claim||claim.key===me))?characterByName(mine):null;
     ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
   }
+
+  /* Hero icons are earned (James, 24 Dec 2026 13:00 PT): the big
+     hero characters cannot be picked until you have played their
+     game and hit a high score in it — a different score per hero.
+     Book heroes (no score board) unlock by scoring in several
+     different games. Supporting cast stays free. Once earned, an
+     unlock is cached on-device so it never re-locks when old
+     scores age out of a fetch window; a hero already claimed
+     before this rule is grandfathered as earned. */
+  var ICON_UNLOCKS={
+    "HumBird":{game:"HumBird Arena",score:12},
+    "Brighton Seagull":{game:"Brighton Seagull",score:1000},
+    "Critter":{game:"Critter Rescue",score:100},
+    "Silly Duck":{game:"Shush, Silly Duck!",score:100},
+    "Santa's Elf":{game:"Elf Bowling",score:60},
+    "Dewi the dragon":{game:"The RAWR Burger",score:300},
+    "Quentin panda":{games:3},
+    "Harvey owl":{games:5},
+    "Block Bash hero":{game:"Minecraft Block Bash",score:3000},
+    "Pocket Pal":{game:"Pocket Pal",score:200},
+    "JJHQ Drive car":{game:"JJHQ Drive",score:500},
+    "Christmas Tree":{game:"Christmas Lights Out!",score:50},
+    "Santa":{game:"Christmas Lights Out!",score:65},
+    "Creeper":{game:"Minecraft Block Bash",score:6000},
+    "RAWR Burger":{game:"The RAWR Burger",score:600}
+  };
+  function unlockText(u){
+    return u.games?("Score in "+u.games+" games")
+      :("Score "+u.score.toLocaleString()+" in "+u.game);
+  }
+  function ownBests(){
+    var visits=lastPresenceData?lastPresenceData.visits:[],
+        scores=(profileFullScores||[]).concat(
+          lastPresenceData?lastPresenceData.scores:[]);
+    if(!ownName()||!scores.length)return{bests:{},games:0};
+    var d=profileData(ownName(),visits,scores);
+    return{bests:d.bests,games:d.bestOrder.length};
+  }
+  function ownUnlocks(){
+    var earned={};
+    try{earned=JSON.parse(lsGet("jjhq_icon_unlocks")||"{}")||{};}
+    catch(e){earned={};}
+    var mine=lsGet("jjhq_player_icon")||"";
+    if(mine&&ICON_UNLOCKS[mine])earned[mine]=1; /* grandfathered claim */
+    var b=ownBests(),changed=false;
+    Object.keys(ICON_UNLOCKS).forEach(function(name){
+      if(earned[name])return;
+      var u=ICON_UNLOCKS[name];
+      var ok=u.games?(b.games>=u.games)
+        :((b.bests[u.game]||0)>=u.score);
+      if(ok){earned[name]=1;changed=true;}
+    });
+    if(changed||mine)
+      try{lsSet("jjhq_icon_unlocks",JSON.stringify(earned));}catch(e){}
+    return earned;
+  }
+  function iconLockedForMe(name){
+    return !!(ICON_UNLOCKS[name]&&!ownUnlocks()[name]);
+  }
   function chooseIcon(charName){
+    if(charName&&iconLockedForMe(charName)){
+      var lnote=document.getElementById("iconPickerNote");
+      if(lnote)lnote.textContent="🔒 "+charName+" is a hero icon — "+
+        unlockText(ICON_UNLOCKS[charName]).toLowerCase()+
+        " to unlock it!";
+      return false;
+    }
     if(charName){
       var claim=currentIconClaims()[charName];
       if(claim&&claim.key!==ownName().toLowerCase()){
@@ -3152,24 +3230,49 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(!grid)return;
     var current=lsGet("jjhq_player_icon")||"";
     var me=ownName().toLowerCase(),claims=currentIconClaims();
-    var h='<button class="icon-opt'+(current?"":" sel")+'" type="button" data-icon="">'+
-      avatarHTML(ownName()||"?",null)+
-      '<span class="icon-name">First letter</span></button>';
-    CHARACTERS.forEach(function(c){
+    var unlocks=ownUnlocks(),bests=ownBests();
+    function tile(c){
       var claim=claims[c.name];
       var claimedByOther=!!(claim&&claim.key!==me);
       var mine=!!(claim&&claim.key===me)||
         (current===c.name&&!claimedByOther);
-      h+='<button class="icon-opt'+(current===c.name&&!claimedByOther?" sel":"")+
-        (claimedByOther?" claimed":"")+'" type="button" data-icon="'+
-        esc(c.name)+'"'+(claimedByOther?' aria-disabled="true" title="Claimed by '+
-        esc(firstNameOf(claim.name))+'"':"")+">"+c.svg+
+      var u=ICON_UNLOCKS[c.name];
+      var locked=!!(u&&!unlocks[c.name]&&!mine);
+      var progress="";
+      if(u&&!mine){
+        progress=locked
+          ?'<span class="icon-lock">🔒 '+esc(unlockText(u))+
+            (u.games?" · "+Math.min(bests.games,u.games)+"/"+u.games
+              :" · best "+(bests.bests[u.game]||0).toLocaleString())+
+            "</span>"
+          :'<span class="icon-lock unlocked">⭐ Unlocked!</span>';
+      }
+      return '<button class="icon-opt'+
+        (current===c.name&&!claimedByOther&&!locked?" sel":"")+
+        (claimedByOther?" claimed":"")+(locked?" locked":"")+
+        '" type="button" data-icon="'+esc(c.name)+'"'+
+        (claimedByOther?' aria-disabled="true" title="Claimed by '+
+          esc(firstNameOf(claim.name))+'"'
+          :locked?' aria-disabled="true" title="'+
+            esc(unlockText(u))+' to unlock"':"")+">"+c.svg+
         '<span class="icon-name">'+esc(c.name)+"</span>"+
         (claimedByOther?'<span class="icon-claim">🔒 Claimed by '+
           esc(firstNameOf(claim.name))+"</span>"
-          :mine?'<span class="icon-claim yours">✓ Yours</span>':"")+
+          :mine?'<span class="icon-claim yours">✓ Yours</span>'
+          :progress)+
         "</button>";
-    });
+    }
+    var h='<button class="icon-opt'+(current?"":" sel")+'" type="button" data-icon="">'+
+      avatarHTML(ownName()||"?",null)+
+      '<span class="icon-name">First letter</span></button>';
+    h+='<div class="icon-sec">⭐ Hero icons'+
+      '<small>Play their game and hit the score to unlock each hero.</small></div>';
+    CHARACTERS.filter(function(c){return ICON_UNLOCKS[c.name];})
+      .forEach(function(c){h+=tile(c);});
+    h+='<div class="icon-sec">🎨 More characters'+
+      '<small>Free to pick — one player per character.</small></div>';
+    CHARACTERS.filter(function(c){return !ICON_UNLOCKS[c.name];})
+      .forEach(function(c){h+=tile(c);});
     grid.innerHTML=h;
     Array.prototype.forEach.call(grid.querySelectorAll(".icon-opt"),
       function(btn){btn.addEventListener("click",function(){
@@ -3183,11 +3286,29 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     if(!ov)return;
     var note=document.getElementById("iconPickerNote");
     if(note)note.textContent="Your first letter is the default. "+
-      "Pick a character if you'd like one — each character can be "+
-      "claimed by only one player.";
+      "⭐ Hero icons unlock when you hit their score in their game; "+
+      "the rest are free. Each character can be claimed by only "+
+      "one player.";
     renderIconGrid();
     ov.hidden=false;ov.classList.add("open");
     loadPresence(); /* fresh claims; grid re-renders when they land */
+    /* Full score history so hero unlocks judge your real best,
+       not just yesterday's scores. */
+    if(!profileFullScores&&!profileFetching){
+      profileFetching=true;
+      Promise.all(SCORE_BOARDS.map(function(b){
+        return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
+          .then(function(dd){return (dd.scores||[]).map(function(sc){
+            sc.label=b.label;return sc;});})
+          .catch(function(){return null;});}))
+      .then(function(chunks){
+        profileFetching=false;
+        if(!chunks.some(function(c){return c!==null;}))return;
+        profileFullScores=[].concat.apply([],chunks.map(function(c){
+          return c||[];})).filter(function(sc){return !isTest(sc);});
+        if(!ov.hidden)renderIconGrid();
+      }).catch(function(){profileFetching=false;});
+    }
   }
   var profileEntry=null,profilePlaying=false;
   var GAME_STYLE={
