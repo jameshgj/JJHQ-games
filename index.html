@@ -2147,8 +2147,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function dayOf(iso){var d=new Date(iso);if(isNaN(d))return "";
     function p(n){return (n<10?"0":"")+n;}
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
-  function isTest(r){return r.name==="Muse test"||
+  function isTest(r){var n=String((r&&r.name)||"").trim().toLowerCase();
+    return n==="muse test"||n==="test"||
     (r.meta&&(r.meta.device_id==="test-device-0001"));}
+  /* Name history cleared (James, 24 Dec 2026 12:55 PT): testing-era
+     aliases (e.g. "Mummy" on Harvey's profile) must not show. Rows
+     at/before this moment never contribute a previous name, an
+     alias union or an "(as ...)" label; a genuine rename after it
+     still unions into one profile with no duplicate. Current names
+     and scores are untouched — only the name history is cleared. */
+  var NAME_HISTORY_CLEARED_AT=Date.parse("2026-12-24T20:55:00Z");
+  function afterNameClear(r){var t=timeOf(r);
+    return t!==null&&t>NAME_HISTORY_CLEARED_AT;}
 
   /* Identity resolution: correlate rows by device_id only (no IP is
      logged). A device's label is the LATEST non-anonymous name used on
@@ -2193,6 +2203,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       return k;}
     (visits||[]).forEach(function(r,i){
       if(!isNameSet(r)||isAnonymousName(r.name))return;
+      if(!afterNameClear(r))return;
       var prev=r.meta&&cleanName(r.meta.previous_name);
       if(prev&&!isAnonymousName(prev)&&
          prev.toLowerCase()!==cleanName(r.name).toLowerCase())
@@ -2202,6 +2213,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var splashByDevice={};
     (visits||[]).forEach(function(r,i){
       if(!isNameSet(r)||isAnonymousName(r.name))return;
+      if(!afterNameClear(r))return;
       if(!r.meta||r.meta.page!=="splash")return;
       var id=deviceIdOf(r);if(!id)return;
       (splashByDevice[id]=splashByDevice[id]||[]).push(
@@ -2296,7 +2308,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           else d.names[nameIndex[k]]=ev.name;
           lastUse[k]=ev;});
         d.previousNames=Object.keys(lastUse)
-          .filter(function(k){return k!==latest.name.toLowerCase();})
+          .filter(function(k){return k!==latest.name.toLowerCase()&&
+            (timeOf(lastUse[k])||0)>NAME_HISTORY_CLEARED_AT;})
           .sort(function(a,b){
             var ta=timeOf(lastUse[a]),tb=timeOf(lastUse[b]);
             if(ta===null&&tb===null)return lastUse[b].order-lastUse[a].order;
@@ -2347,7 +2360,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function resolvedLabel(row,identities){
     var i=resolvedInfo(row,identities),s=i.name;
     if(i.tag)s+=" · device "+i.tag;
-    if(i.differs)s+=" (as "+i.original+")";
+    if(i.differs&&afterNameClear(row))s+=" (as "+i.original+")";
     return s;
   }
 
@@ -2459,7 +2472,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         p.lastSeen=laterISO(p.lastSeen,r.played_at);}
       var ident=id?identities[id]:null;
       var aliasNames=ident?ident.previousNames.slice():[];
-      if(!isAnonymousName(r.name)&&
+      if(!isAnonymousName(r.name)&&afterNameClear(r)&&
           cleanName(r.name).toLowerCase()!==p.name.toLowerCase())
         aliasNames.push(cleanName(r.name));
       aliasNames.forEach(function(a){
