@@ -29,7 +29,7 @@ var UPDATES={
     text:"Every level: much smaller, faster lights and more naughty reds. Multi-tap golds from Level 2 (tap the number down!), and from Level 4 ✋ teal hold lights — hold one down while tapping the other golds!"},
   "connect-four":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Elf vs Santa Connect Four is live!",
-    text:"⚔️ Live competitive: challenge anyone in the family, drop your first piece straight away, then play live or take turns over days. Slide, let go, four in a row wins Christmas!"},
+    text:"⚔️ Live competitive: pick a family player by their profile icon, drop your first piece, and the game lands in their games — they have to accept or deny. Then play live or take turns over days!"},
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},

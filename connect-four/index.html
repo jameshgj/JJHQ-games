@@ -410,6 +410,48 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
 @media (max-width:360px){#playFamily{width:112px;height:112px}#playFamily svg{width:50px;height:50px}}
 @media (prefers-reduced-motion:reduce){#playFamily{animation:none}}
 
+/* ===== Profile icons + forced challenge (James, 24 Dec 15:15 PT) ===== */
+.personChip .pava{flex-basis:34px;width:34px;height:34px;overflow:hidden;background:rgba(255,247,234,.92)}
+.personChip .pava svg{width:100%;height:100%;display:block}
+.personChip.sel .pava{background:#fff7ea}
+.pavaLetter{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#fff;font-weight:1000}
+.gameRow .ava{position:relative;overflow:visible}
+.gameRow .ava .profAva{display:block;width:42px;height:42px;border-radius:50%;overflow:hidden;background:rgba(255,247,234,.92)}
+.gameRow .ava .profAva svg{width:100%;height:100%;display:block}
+.gameRow .ava .sideBadge{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;
+ box-shadow:0 2px 6px rgba(0,0,0,.45);background:#fff7ea}
+.gameRow .ava .sideBadge svg{width:100%;height:100%;display:block}
+.vchip b .pavaSm{display:inline-block;width:22px;height:22px;border-radius:50%;overflow:hidden;
+ vertical-align:-5px;margin-right:5px;background:rgba(255,247,234,.92)}
+.vchip b .pavaSm svg{width:100%;height:100%;display:block}
+.vchip b .pavaSm .pavaLetter{font-size:12px}
+div.gameRow{cursor:default}
+.challengeBtns{display:flex;flex:0 0 auto;gap:7px}
+.challengeBtns button{border:0;border-radius:999px;padding:10px 15px;font:inherit;font-size:14.5px;font-weight:1000;cursor:pointer;min-height:44px}
+.challengeBtns .acceptB{background:linear-gradient(160deg,#7CFC9B,#2e9e5b);color:#0b3d1e}
+.challengeBtns .denyB{background:rgba(255,247,234,.18);color:#fff7ea}
+.challengeBtns button:active{transform:scale(.95)}
+#challengeModal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;
+ background:rgba(4,26,14,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#challengeModal[hidden]{display:none}
+.challengeCard{width:min(100%,380px);text-align:center;border-radius:26px;padding:24px 20px 20px;color:#fff7ea;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 14px,transparent 14px 28px),linear-gradient(#9a5a24,#6b3410 72%,#552708);
+ box-shadow:0 22px 50px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.35);animation:donePop .45s cubic-bezier(.28,1.6,.45,1)}
+.challengeCard .bigAva{width:92px;height:92px;margin:0 auto 8px;border-radius:50%;overflow:hidden;
+ background:rgba(255,247,234,.95);box-shadow:0 10px 24px rgba(0,0,0,.4);animation:bob 2s ease-in-out infinite}
+.challengeCard .bigAva svg{width:100%;height:100%;display:block}
+.challengeCard .bigAva .pavaLetter{font-size:44px}
+.challengeCard h2{margin:4px 0 6px;font-size:25px;line-height:1.15;overflow-wrap:break-word}
+.challengeCard p{margin:0 4px 16px;font-weight:800;opacity:.94;line-height:1.4}
+.challengeCard .rowBtns{display:flex;gap:10px}
+.challengeCard .rowBtns button{flex:1;border:0;border-radius:999px;padding:15px 8px;font:inherit;
+ font-size:17px;font-weight:1000;cursor:pointer;min-height:54px}
+.challengeCard .acceptB{background:linear-gradient(160deg,#7CFC9B,#2e9e5b);color:#0b3d1e;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.challengeCard .denyB{background:rgba(255,247,234,.18);color:#fff7ea}
+.challengeCard .rowBtns button:active{transform:scale(.96)}
+@media (max-width:360px){.challengeBtns{flex-direction:column;gap:5px}.challengeBtns button{padding:8px 12px;min-height:40px}}
+@media (prefers-reduced-motion:reduce){.challengeCard,.challengeCard .bigAva{animation:none}}
+
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -453,7 +495,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <details class="challengeBox" id="challengeBox"><summary>Challenge someone specific</summary>
    <div class="peoplePick" id="challengePeople"><p class="small">Loading family players…</p></div>
    <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Or type their name" style="font-size:16px;padding:11px">
-   <p class="small">Tap a logged-in family player, or type a name. Only they can accept (48 hours). Leave blank and anyone can join. Either way, you drop the first piece straight away.</p>
+   <p class="small">Tap a family player and the game lands in their games straight away — they have to accept or deny it. Leave blank and anyone can join. Either way, you drop the first piece first.</p>
   </details>
  </div>
  </div>
@@ -484,6 +526,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <button class="big" id="howBack">Got it</button>
 </section>
 </div>
+<div id="challengeModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="challengeTitle"></div>
 
 <script>
 "use strict";
@@ -615,6 +658,96 @@ $("newSanta").innerHTML=pieceSVG("santa")+"Play as Santa";
    x.beginPath();x.arc(f.x*c.width+Math.sin(f.w)*14,f.y*c.height,f.r,0,6.29);x.fill()});
   requestAnimationFrame(loop)})();
 })();
+
+/* ---------- player profile icons (James, 24 Dec 15:15 PT) ----------
+   Same characters, claims and first-letter default as the splash:
+   a player's chosen character (meta.icon on player-profiles, one
+   player per character, earliest current claim owns it) shows in
+   the challenge picker, lobby rows, versus chips and the challenge
+   prompt. Splash caches claims in jjhq_icon_claims (same origin),
+   so icons paint instantly, then refresh from the boards. */
+function eq(a,b){return String(a||"").toLowerCase()===String(b||"").toLowerCase()&&!!a}
+function charSVG(inner){return '<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+"</svg>"}
+var CHARACTERS=[
+    {name:"HumBird",svg:charSVG('<ellipse cx="22" cy="27" rx="15" ry="13" fill="#2fbf71"/><ellipse cx="20" cy="32" rx="8" ry="6" fill="#d8fff6"/><path d="M35 24l11-2-10 6z" fill="#ffb703"/><circle cx="29" cy="22" r="3" fill="#2b2140"/><circle cx="30" cy="21" r="1.1" fill="#fff"/><path d="M14 16q6-8 13-6-4 5-9 7z" fill="#e84393"/><ellipse cx="15" cy="27" rx="7" ry="4.5" fill="#e84393" transform="rotate(-24 15 27)"/>')},
+    {name:"Brighton Seagull",svg:charSVG('<ellipse cx="23" cy="28" rx="16" ry="13" fill="#f4f7fa"/><path d="M9 24q14-10 28-2-14 3-28 2z" fill="#b9c6d4"/><circle cx="33" cy="19" r="8" fill="#fff"/><path d="M40 20l8 2-8 3z" fill="#ffb703"/><circle cx="35" cy="17" r="2" fill="#2b2140"/><path d="M26 13q7-9 15-6l3 5q-8-2-14 4z" fill="#e2574c"/><circle cx="45" cy="12" r="3.4" fill="#fff"/><path d="M25 14q9-4 17 0l-1 4q-8-3-15 0z" fill="#fff"/><rect x="38" y="30" width="8" height="10" rx="1.6" fill="#e2574c"/><path d="M40 30l-1-6M43 30V23M46 30l1-6" stroke="#ffd93d" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="36" r="3.4" fill="#ffb3d9"/>')},
+    {name:"Critter",svg:charSVG('<circle cx="13" cy="14" r="6.5" fill="#b07a45"/><circle cx="35" cy="14" r="6.5" fill="#b07a45"/><circle cx="13" cy="14" r="3" fill="#ffb3d9"/><circle cx="35" cy="14" r="3" fill="#ffb3d9"/><circle cx="24" cy="27" r="15" fill="#d9a05b"/><ellipse cx="24" cy="33" rx="8" ry="6" fill="#fff3e0"/><circle cx="18" cy="25" r="2.6" fill="#2b2140"/><circle cx="30" cy="25" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#e84393"/><rect x="21.5" y="34" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8b0"/><path d="M13 13q8-10 19-7l4 6q-10-3-18 3z" fill="#e2574c"/><circle cx="37" cy="12" r="3.6" fill="#fff"/><path d="M12 14q12-5 24 0l-1 4.4q-11-4-22 0z" fill="#fff"/>')},
+    {name:"Silly Duck",svg:charSVG('<circle cx="24" cy="26" r="16" fill="#ffd93d"/><path d="M13 16q11-11 24-4l-3 6q-9-5-18 0z" fill="#e2574c"/><circle cx="38" cy="13" r="4.4" fill="#fff"/><circle cx="18" cy="24" r="2.6" fill="#2b2140"/><circle cx="30" cy="24" r="2.6" fill="#2b2140"/><ellipse cx="24" cy="32" rx="8" ry="4.6" fill="#ff8a3d"/><path d="M17 32h14" stroke="#d96c1e" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="36" cy="31" r="3.2" fill="#ffb3d9"/>')},
+    {name:"Santa's Elf",svg:charSVG('<path d="M8 24l-6-3 7-3M40 24l6-3-7-3" fill="#ffd9b3"/><circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M11 20q3-15 17-16l8 8q-13-3-20 8z" fill="#2e9e5b"/><circle cx="37" cy="12" r="4" fill="#ffe066"/><path d="M10 21q14-6 28 0l-2 5q-12-5-24 0z" fill="#e2574c"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M19 35q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="34" r="3" fill="#ffb3a0"/><circle cx="34" cy="34" r="3" fill="#ffb3a0"/>')},
+    {name:"Dewi the dragon",svg:charSVG('<path d="M12 14l-4-8 9 4M36 14l4-8-9 4" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#e2574c"/><ellipse cx="24" cy="34" rx="9" ry="7" fill="#ffb3a0"/><circle cx="18" cy="23" r="2.6" fill="#2b2140"/><circle cx="30" cy="23" r="2.6" fill="#2b2140"/><circle cx="21" cy="32" r="1.6" fill="#8a2b20"/><circle cx="27" cy="32" r="1.6" fill="#8a2b20"/><path d="M19 38q5 3 10 0" stroke="#8a2b20" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Quentin panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="26" r="16" fill="#fff"/><ellipse cx="17" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(-16 17 24)"/><ellipse cx="31" cy="24" rx="4.4" ry="5.6" fill="#2b2140" transform="rotate(16 31 24)"/><circle cx="18" cy="23" r="1.7" fill="#fff"/><circle cx="30" cy="23" r="1.7" fill="#fff"/><ellipse cx="24" cy="31" rx="3.2" ry="2.4" fill="#2b2140"/><circle cx="13" cy="31" r="3.2" fill="#ffb3d9"/><circle cx="35" cy="31" r="3.2" fill="#ffb3d9"/>')},
+    {name:"Harvey owl",svg:charSVG('<path d="M11 15l5-7 4 6M37 15l-5-7-4 6" fill="#2e9e5b"/><ellipse cx="24" cy="27" rx="16" ry="15" fill="#37b24d"/><circle cx="17" cy="24" r="6" fill="#fff"/><circle cx="31" cy="24" r="6" fill="#fff"/><circle cx="17" cy="24" r="2.8" fill="#2b2140"/><circle cx="31" cy="24" r="2.8" fill="#2b2140"/><path d="M21 30h6l-3 5z" fill="#ffb703"/><ellipse cx="24" cy="37" rx="7" ry="4" fill="#d3f9d8"/>')},
+    {name:"Block Bash hero",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="4" fill="#e8b88a"/><path d="M10 13a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v6H10z" fill="#5a3a1e"/><rect x="16" y="23" width="5" height="4" fill="#fff"/><rect x="27" y="23" width="5" height="4" fill="#fff"/><rect x="18" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="27" y="23" width="3" height="4" fill="#3b5bdb"/><rect x="21" y="31" width="6" height="3" fill="#b5651d"/>')},
+    {name:"Pocket Pal",svg:charSVG('<ellipse cx="24" cy="26" rx="15" ry="17" fill="#ffb3d9"/><path d="M12 18q6-6 12 0t12 0" stroke="#e84393" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="18" cy="27" r="2.6" fill="#2b2140"/><circle cx="30" cy="27" r="2.6" fill="#2b2140"/><path d="M20 34q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="33" r="3" fill="#ff8fab"/><circle cx="35" cy="33" r="3" fill="#ff8fab"/>')},
+    {name:"JJHQ Drive car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#f4f7fa"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#35a7e8"/><rect x="6" y="31" width="36" height="8" rx="4" fill="#e2574c"/><circle cx="14" cy="40" r="4.6" fill="#2b2140"/><circle cx="34" cy="40" r="4.6" fill="#2b2140"/><circle cx="14" cy="40" r="1.8" fill="#fff"/><circle cx="34" cy="40" r="1.8" fill="#fff"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
+    {name:"Christmas Tree",svg:charSVG('<path d="M24 4l9 13H15zM24 13l12 16H12zM24 23l14 17H10z" fill="#2e9e5b"/><rect x="21" y="40" width="6" height="6" fill="#8a5a2b"/><path d="M24 2l1.8 3.6L30 6l-3 3 .8 4.2L24 11l-3.8 2.2L21 9 18 6l4.2-.4z" fill="#ffe066"/><circle cx="19" cy="24" r="2.6" fill="#e84393"/><circle cx="29" cy="29" r="2.6" fill="#35a7e8"/><circle cx="21" cy="34" r="2.6" fill="#ffb703"/><circle cx="31" cy="37" r="2.4" fill="#e2574c"/>')},
+    {name:"Santa",svg:charSVG('<circle cx="24" cy="24" r="14" fill="#ffd9b3"/><path d="M10 20q2-14 16-15l9 9q-14-4-21 7z" fill="#e2574c"/><circle cx="36" cy="14" r="4.4" fill="#fff"/><path d="M9 21q15-6 30 0l-1 5q-14-5-28 0z" fill="#fff"/><path d="M12 30q12 16 24 0l-3 12q-9 5-18 0z" fill="#fff"/><circle cx="19" cy="27" r="2.3" fill="#2b2140"/><circle cx="29" cy="27" r="2.3" fill="#2b2140"/><circle cx="24" cy="32" r="3" fill="#ffb3a0"/>')},
+    {name:"Creeper",svg:charSVG('<rect x="9" y="8" width="30" height="32" rx="4" fill="#37b24d"/><rect x="14" y="13" width="6" height="6" fill="#2b8a3e"/><rect x="30" y="30" width="6" height="6" fill="#2b8a3e"/><rect x="15" y="19" width="6" height="7" fill="#17301f"/><rect x="27" y="19" width="6" height="7" fill="#17301f"/><path d="M21 26h6v5h4v7h-5v-4h-4v4h-5v-7h4z" fill="#17301f"/>')},
+    {name:"RAWR Burger",svg:charSVG('<path d="M8 22q16-15 32 0z" fill="#f5b942"/><circle cx="18" cy="15" r="1.6" fill="#fff3d6"/><circle cx="26" cy="12" r="1.6" fill="#fff3d6"/><circle cx="32" cy="16" r="1.6" fill="#fff3d6"/><rect x="8" y="23" width="32" height="5" rx="2.5" fill="#7ac74f"/><rect x="9" y="29" width="30" height="6" rx="3" fill="#8a5a2b"/><path d="M8 36h32q-16 8-32 0z" fill="#f5b942"/><circle cx="19" cy="26" r="1.8" fill="#2b2140"/><circle cx="29" cy="26" r="1.8" fill="#2b2140"/>')},
+    {name:"Arthur tiger",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f08c00"/><circle cx="35" cy="13" r="6.5" fill="#f08c00"/><circle cx="24" cy="26" r="16" fill="#ffa94d"/><path d="M24 10v6M14 14l4 4M34 14l-4 4" stroke="#7a3b00" stroke-width="2.6" stroke-linecap="round"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="7" ry="5" fill="#fff3e0"/><path d="M21 30h6l-3 3.4z" fill="#e2574c"/>')},
+    {name:"George gorilla",svg:charSVG('<circle cx="10" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="38" cy="24" r="5.5" fill="#5f4b8b"/><circle cx="24" cy="25" r="16" fill="#7a5fd0"/><ellipse cx="24" cy="29" rx="11" ry="9" fill="#d9c8ff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><circle cx="21" cy="30" r="1.5" fill="#5f4b8b"/><circle cx="27" cy="30" r="1.5" fill="#5f4b8b"/><path d="M19 35q5 3 10 0" stroke="#5f4b8b" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Rhodri cheetah",svg:charSVG('<circle cx="13" cy="13" r="6.5" fill="#f5b942"/><circle cx="35" cy="13" r="6.5" fill="#f5b942"/><circle cx="24" cy="26" r="16" fill="#ffd93d"/><circle cx="14" cy="20" r="1.8" fill="#8a5a2b"/><circle cx="34" cy="19" r="1.8" fill="#8a5a2b"/><circle cx="24" cy="13" r="1.8" fill="#8a5a2b"/><circle cx="12" cy="31" r="1.8" fill="#8a5a2b"/><circle cx="36" cy="32" r="1.8" fill="#8a5a2b"/><circle cx="18" cy="24" r="2.5" fill="#2b2140"/><circle cx="30" cy="24" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="32" rx="6.5" ry="4.6" fill="#fff8db"/><path d="M21 30h6l-3 3.2z" fill="#8a5a2b"/>')},
+    {name:"Bao panda",svg:charSVG('<circle cx="13" cy="13" r="7" fill="#2b2140"/><circle cx="35" cy="13" r="7" fill="#2b2140"/><circle cx="24" cy="25" r="15" fill="#fff"/><circle cx="18" cy="23" r="2.5" fill="#2b2140"/><circle cx="30" cy="23" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="29" rx="3" ry="2.2" fill="#2b2140"/><path d="M11 36q13 7 26 0l-2 7q-11 5-22 0z" fill="#35a7e8"/>')},
+    {name:"Bolt robot",svg:charSVG('<path d="M24 6v7" stroke="#9aa7b8" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="5" r="3.4" fill="#ffe066"/><rect x="9" y="13" width="30" height="26" rx="7" fill="#b9c6d4"/><rect x="13" y="18" width="22" height="13" rx="5" fill="#17301f"/><circle cx="19" cy="24" r="2.8" fill="#37e08b"/><circle cx="29" cy="24" r="2.8" fill="#37e08b"/><path d="M19 35h10" stroke="#5f6b7a" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="26" r="3.4" fill="#e84393"/><circle cx="41" cy="26" r="3.4" fill="#e84393"/>')},
+    {name:"Pippa compass",svg:charSVG('<circle cx="24" cy="25" r="17" fill="#f5b942"/><circle cx="24" cy="25" r="13" fill="#fff8db"/><path d="M24 14l4 11-4-3-4 3z" fill="#e2574c"/><path d="M24 36l-4-11 4 3 4-3z" fill="#35a7e8"/><circle cx="24" cy="25" r="2.6" fill="#2b2140"/><circle cx="17" cy="19" r="1.8" fill="#2b2140"/><circle cx="31" cy="19" r="1.8" fill="#2b2140"/>')},
+    {name:"Granny Explorer",svg:charSVG('<circle cx="24" cy="27" r="14" fill="#ffd9b3"/><path d="M8 19q16-9 32 0l-3 5q-13-6-26 0z" fill="#b07a45"/><path d="M15 17q2-9 9-9t9 9z" fill="#d9a05b"/><circle cx="18" cy="28" r="5" fill="none" stroke="#5f4b8b" stroke-width="2.2"/><circle cx="30" cy="28" r="5" fill="none" stroke="#5f4b8b" stroke-width="2.2"/><circle cx="18" cy="28" r="1.8" fill="#2b2140"/><circle cx="30" cy="28" r="1.8" fill="#2b2140"/><path d="M19 37q5 3 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/>')},
+    {name:"Bella Bunny",svg:charSVG('<ellipse cx="16" cy="12" rx="5" ry="11" fill="#e7e0f5"/><ellipse cx="32" cy="12" rx="5" ry="11" fill="#e7e0f5"/><ellipse cx="16" cy="13" rx="2.4" ry="7" fill="#ffb3d9"/><ellipse cx="32" cy="13" rx="2.4" ry="7" fill="#ffb3d9"/><circle cx="24" cy="30" r="14" fill="#fff"/><circle cx="19" cy="28" r="2.4" fill="#2b2140"/><circle cx="29" cy="28" r="2.4" fill="#2b2140"/><path d="M22 33h4l-2 2.6z" fill="#e84393"/><rect x="21.5" y="36" width="5" height="5" rx="1" fill="#fff" stroke="#d9c8e8"/>')},
+    {name:"Ffion fox",svg:charSVG('<path d="M11 18L8 5l12 7M37 18l3-13-12 7" fill="#e8590c"/><circle cx="24" cy="27" r="15" fill="#fd7e35"/><path d="M12 31q12 13 24 0l-4 10q-8 4-16 0z" fill="#fff3e0"/><circle cx="18" cy="25" r="2.5" fill="#2b2140"/><circle cx="30" cy="25" r="2.5" fill="#2b2140"/><ellipse cx="24" cy="33" rx="3.2" ry="2.4" fill="#2b2140"/>')},
+    {name:"Huw hedgehog",svg:charSVG('<path d="M24 7l4 7 8-4-2 9 9 1-6 7 7 6-10 2 3 9-9-5-4 8-4-8-9 5 3-9-10-2 7-6-6-7 9-1-2-9 8 4z" fill="#8a5a2b"/><circle cx="24" cy="27" r="12" fill="#ffd9b3"/><circle cx="19" cy="25" r="2.3" fill="#2b2140"/><circle cx="29" cy="25" r="2.3" fill="#2b2140"/><ellipse cx="24" cy="31" rx="3" ry="2.2" fill="#5a3a1e"/><circle cx="15" cy="31" r="2.8" fill="#ffb3a0"/><circle cx="33" cy="31" r="2.8" fill="#ffb3a0"/>')},
+    {name:"Princess Megan",svg:charSVG('<path d="M14 14l4-9 6 7 6-7 4 9z" fill="#ffe066"/><circle cx="18" cy="5" r="2.4" fill="#e84393"/><circle cx="30" cy="5" r="2.4" fill="#35a7e8"/><circle cx="24" cy="28" r="14" fill="#ffd9b3"/><path d="M10 26q-2-14 14-15t14 15l-5-3q-9-6-18 0z" fill="#7a3b00"/><circle cx="19" cy="29" r="2.3" fill="#2b2140"/><circle cx="29" cy="29" r="2.3" fill="#2b2140"/><path d="M20 36q4 3 8 0" stroke="#c2185b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="35" r="3" fill="#ffb3d9"/><circle cx="34" cy="35" r="3" fill="#ffb3d9"/>')},
+    {name:"Sian Sheep",svg:charSVG('<circle cx="15" cy="17" r="7" fill="#fff"/><circle cx="24" cy="13" r="8" fill="#fff"/><circle cx="33" cy="17" r="7" fill="#fff"/><circle cx="12" cy="26" r="6" fill="#fff"/><circle cx="36" cy="26" r="6" fill="#fff"/><ellipse cx="24" cy="29" rx="10" ry="11" fill="#5f4b8b"/><circle cx="20" cy="27" r="2.2" fill="#fff"/><circle cx="28" cy="27" r="2.2" fill="#fff"/><path d="M20 35q4 3 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>')},
+    {name:"Reindeer",svg:charSVG('<path d="M15 15q-7-6-5-12M15 12l-6-2M33 15q7-6 5-12M33 12l6-2" stroke="#8a5a2b" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="11" cy="22" rx="5" ry="3.4" fill="#b07a45" transform="rotate(-30 11 22)"/><ellipse cx="37" cy="22" rx="5" ry="3.4" fill="#b07a45" transform="rotate(30 37 22)"/><circle cx="24" cy="28" r="14" fill="#c98a4b"/><ellipse cx="24" cy="35" rx="8" ry="6" fill="#ffe3c2"/><circle cx="18" cy="25" r="2.5" fill="#2b2140"/><circle cx="30" cy="25" r="2.5" fill="#2b2140"/><circle cx="24" cy="33" r="3.6" fill="#e2574c"/>')},
+    {name:"Snowman",svg:charSVG('<circle cx="24" cy="17" r="10" fill="#fff"/><circle cx="24" cy="37" r="12" fill="#fff"/><rect x="15" y="4" width="18" height="4" rx="2" fill="#2b2140"/><rect x="18" y="-2" width="12" height="8" rx="2" fill="#2b2140"/><circle cx="20" cy="16" r="1.9" fill="#2b2140"/><circle cx="28" cy="16" r="1.9" fill="#2b2140"/><path d="M24 19l9 2-9 3z" fill="#ff8a3d"/><path d="M13 29q11 6 22 0l-2 5q-9 4-18 0z" fill="#e84393"/><circle cx="24" cy="38" r="1.9" fill="#2b2140"/><circle cx="24" cy="43" r="1.9" fill="#2b2140"/>')},
+    {name:"Gingerbread pal",svg:charSVG('<circle cx="24" cy="17" r="11" fill="#b5651d"/><path d="M13 15q11-8 22 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="20" cy="16" r="2" fill="#fff"/><circle cx="28" cy="16" r="2" fill="#fff"/><path d="M19 22q5 4 10 0" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M14 30h20l3 13H11z" fill="#b5651d"/><circle cx="24" cy="34" r="2.4" fill="#e84393"/><circle cx="24" cy="40" r="2.4" fill="#37b24d"/>')},
+    {name:"Nerf star",svg:charSVG('<path d="M24 4l5.6 12.4L43 18l-10 9.2L35.6 41 24 34.4 12.4 41 15 27.2 5 18l13.4-1.6z" fill="#ffe066"/><circle cx="19" cy="23" r="2.4" fill="#2b2140"/><circle cx="29" cy="23" r="2.4" fill="#2b2140"/><path d="M19 29q5 4 10 0" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="28" r="2.8" fill="#ffb3d9"/><circle cx="34" cy="28" r="2.8" fill="#ffb3d9"/>')},
+    {name:"Red Light robot",svg:charSVG('<rect x="10" y="9" width="28" height="30" rx="8" fill="#3a3f4a"/><circle cx="24" cy="21" r="7" fill="#e2574c"/><circle cx="24" cy="21" r="3" fill="#ffd9d4"/><rect x="16" y="32" width="16" height="3.4" rx="1.7" fill="#9aa7b8"/><path d="M14 12l-4-6M34 12l4-6" stroke="#9aa7b8" stroke-width="3" stroke-linecap="round"/>')},
+    {name:"Pip the pencil",svg:charSVG('<path d="M30 5l13 13-22 22-13 3 3-13z" fill="#ffd93d"/><path d="M30 5l13 13-6 6-13-13z" fill="#ffb3d9"/><path d="M8 43l3-13 10 10z" fill="#ffe3c2"/><path d="M8 43l1.4-6 4.6 4.6z" fill="#2b2140"/><circle cx="24" cy="24" r="2.4" fill="#2b2140"/><circle cx="31" cy="31" r="2.4" fill="#2b2140"/><path d="M20 32q4 3 8 1" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/>')},
+    {name:"Rainbow car",svg:charSVG('<path d="M7 32l4-11q2-5 8-5h10q6 0 8 5l4 11z" fill="#7a5fd0"/><rect x="14" y="19" width="20" height="8" rx="3" fill="#d9c8ff"/><path d="M6 31h36v4H6z" fill="#e84393"/><path d="M6 35h36v4H6z" fill="#ffb703"/><circle cx="14" cy="41" r="4.4" fill="#2b2140"/><circle cx="34" cy="41" r="4.4" fill="#2b2140"/><circle cx="19" cy="23" r="1.8" fill="#2b2140"/><circle cx="29" cy="23" r="1.8" fill="#2b2140"/>')},
+    {name:"Dream Moon",svg:charSVG('<path d="M34 6a18 18 0 1 0 8 26A20 20 0 0 1 34 6z" fill="#ffe066"/><circle cx="20" cy="22" r="2.4" fill="#2b2140"/><path d="M14 30q5 4 10 1" stroke="#b5651d" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="28" r="3" fill="#ffb3d9"/><path d="M38 10l1.4 3.4L43 15l-3.6 1.4L38 20l-1.4-3.6L33 15l3.6-1.6z" fill="#fff"/>')},
+    {name:"Dream cloud",svg:charSVG('<path d="M14 36a9 9 0 0 1-1-18 12 12 0 0 1 22-3 9 9 0 0 1 3 21z" fill="#eaf6ff"/><circle cx="19" cy="27" r="2.4" fill="#2b2140"/><circle cx="29" cy="27" r="2.4" fill="#2b2140"/><path d="M20 33q4 3 8 0" stroke="#35a7e8" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="13" cy="32" r="3" fill="#ffb3d9"/><circle cx="35" cy="32" r="3" fill="#ffb3d9"/><path d="M17 40v4h7M29 40v4h7" stroke="#e84393" stroke-width="3.4" fill="none" stroke-linecap="round"/>')}
+];
+function characterByName(n){for(var i=0;i<CHARACTERS.length;i++)if(CHARACTERS[i].name===n)return CHARACTERS[i];return null}
+function nameHash(name){var h=2166136261,s=String(name||"").toLowerCase();
+ for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+var AVA_COLS=["#e84393","#35a7e8","#2e9e5b","#f5b942","#7a5fd0","#e2574c","#1fb6a6","#fd7e35"];
+var profileIconMap={}; /* name-lower -> character */
+(function(){try{var claims=JSON.parse(localStorage.getItem("jjhq_icon_claims")||"{}");
+ Object.keys(claims).forEach(function(icon){var c=claims[icon];
+  if(c&&c.key&&characterByName(icon))profileIconMap[c.key]=characterByName(icon)})}catch(e){}
+ try{var mine=localStorage.getItem("jjhq_player_icon")||"",me=myName().toLowerCase();
+  if(me&&mine&&characterByName(mine)&&!profileIconMap[me])profileIconMap[me]=characterByName(mine)}catch(e){}})();
+function profileAvatarHTML(name){
+ var ch=profileIconMap[String(name||"").trim().toLowerCase()];
+ if(ch)return ch.svg;
+ return '<span class="pavaLetter" style="background:'+AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'
+  +esc((String(name||"?").trim().charAt(0)||"?").toUpperCase())+"</span>"}
+function computeProfileIcons(lists){
+ var byPlayer={};
+ lists.forEach(function(rows){(rows||[]).forEach(function(r){
+  var meta=parseMeta(r.meta);
+  if(!meta||typeof meta.icon!=="string")return;
+  var name=String(r.name||"").trim().split(/\s+/)[0].slice(0,15);
+  if(!name||isTestName(r.name)||eq(name,"anonymous"))return;
+  var k=name.toLowerCase();
+  if(!byPlayer[k])byPlayer[k]={name:name,rows:[]};
+  byPlayer[k].rows.push({icon:meta.icon,t:Date.parse(r.played_at)||0})})});
+ var claims={};
+ Object.keys(byPlayer).forEach(function(k){var p=byPlayer[k];
+  p.rows.sort(function(a,b){return a.t-b.t});
+  var cur=p.rows[p.rows.length-1];
+  if(!cur.icon||!characterByName(cur.icon))return;
+  var since=cur.t;
+  for(var i=p.rows.length-2;i>=0;i--){if(p.rows[i].icon!==cur.icon)break;since=p.rows[i].t}
+  var ex=claims[cur.icon];
+  if(!ex||since<ex.since)claims[cur.icon]={key:k,name:p.name,since:since}});
+ var map={};
+ Object.keys(claims).forEach(function(icon){map[claims[icon].key]=characterByName(icon)});
+ try{var mine=localStorage.getItem("jjhq_player_icon")||"",me=myName().toLowerCase();
+  if(me&&mine&&characterByName(mine)&&(!claims[mine]||claims[mine].key===me))map[me]=characterByName(mine);
+  else if(me&&mine&&claims[mine])delete map[me]}catch(e){}
+ profileIconMap=map;
+ try{localStorage.setItem("jjhq_icon_claims",JSON.stringify(claims))}catch(e){}
+}
 /* ---------- board logic ---------- */
 function emptyBoard(){var b=[];for(var r=0;r<ROWS;r++)b.push([0,0,0,0,0,0,0]);return b}
 function dropRow(b,col){for(var r=ROWS-1;r>=0;r--)if(!b[r][col])return r;return -1}
@@ -640,9 +773,9 @@ function buildGames(rows){var games={};
   var m=parseMeta(row.meta);if(!m.gid)return;
   if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at,test:!!m.test};
   var g=games[m.gid];if(!g)return;if(m.test)g.test=true;
-  if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name))g.guest=row.name;
+  if(m.t==="join"&&!g.guest&&!eq(row.name,g.host)&&(!g.target||eq(g.target,row.name)))g.guest=row.name;
   if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
-  if(m.t==="cancel"&&row.name===g.host)g.over="cancelled";
+  if(m.t==="cancel"&&eq(row.name,g.host))g.over="cancelled";
   if(m.t==="resign")g.over="resign:"+row.name;
   if(m.t==="decline")g.over="declined";
  });
@@ -653,9 +786,9 @@ function buildGames(rows){var games={};
   g.moves=mv;g.board=emptyBoard();g.valid=true;
   var turn=g.host;
   for(var i=0;i<g.moves.length;i++){var m=g.moves[i];
-   if(m.by!==turn||dropRow(g.board,m.col)<0){g.valid=false;break}
-   g.board[dropRow(g.board,m.col)][m.col]=(m.by===g.host?g.hostSide:other(g.hostSide));
-   turn=(turn===g.host?g.guest:g.host)}
+   if(!eq(m.by,turn)||dropRow(g.board,m.col)<0){g.valid=false;break}
+   g.board[dropRow(g.board,m.col)][m.col]=(eq(m.by,g.host)?g.hostSide:other(g.hostSide));
+   turn=(eq(turn,g.host)?g.guest:g.host)}
   g.turn=turn;var w=winner(g.board);
   if(w&&!g.over)g.over="win:"+sideName(g,w.side);
   if(!w&&boardFull(g.board)&&!g.over)g.over="draw";
@@ -663,8 +796,8 @@ function buildGames(rows){var games={};
  });
  return games}
 function other(s){return s==="elf"?"santa":"elf"}
-function sideName(g,side){return g.hostSide===side?g.host:g.guest}
-function sideOf(g,name){return name===g.host?g.hostSide:other(g.hostSide)}
+function sideName(g,side){return g.hostSide===side?g.host:(g.guest||g.target)}
+function sideOf(g,name){return eq(name,g.host)?g.hostSide:other(g.hostSide)}
 function sideLabel(s){return s==="elf"?"Elf":"Santa"}
 /* Legacy test games from before release are hidden from the lobby
    (reset Dec 24) — no test player joins or plays any more. Covers
@@ -694,7 +827,7 @@ function openLobby(){show("s-lobby");$("lobbyHello").textContent="Hello "+myName
    test/anonymous/self excluded, most recently seen first. Picking a
    chip fills the exact name the challenge is wired to, so spelling
    can never strand a challenge. */
-var challengePeopleAt=0;
+var challengePeopleAt=0,knownPeople=[];
 function fetchBoardRows(board){return fetch(EP+"?game=progressive-drawing-game&board="+board+"&limit=100&_="+Date.now())
  .then(function(r){return r.json()}).then(function(d){return d.scores||[]}).catch(function(){return[]})}
 function loadChallengePeople(force){
@@ -703,6 +836,7 @@ function loadChallengePeople(force){
  var boards=["player-profiles","visit-splash","visit-christmas","visit-humbird",
   "visit-minecraft","visit-elf-bowling","visit-brighton-seagull","visit-critter-rescue","visit-connect-four"];
  Promise.all(boards.map(fetchBoardRows)).then(function(lists){
+  computeProfileIcons(lists);
   var me=myName().toLowerCase(),seen={};
   lists.forEach(function(rows){rows.forEach(function(r){
    var name=String(r.name||"").trim().split(/\s+/)[0].slice(0,15);
@@ -713,25 +847,41 @@ function loadChallengePeople(force){
   })});
   var people=Object.keys(seen).map(function(k){return seen[k]})
    .sort(function(a,b){return b.at-a.at||a.name.localeCompare(b.name)}).slice(0,24);
+  knownPeople=people.map(function(p){return p.name});
   var box=$("challengePeople");if(!box)return;
   if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
   box.innerHTML=people.map(function(p){
-   return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+esc(p.name.charAt(0).toUpperCase())+'</span>'+esc(p.name)+'</button>'}).join("");
+   return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
   box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
    var was=b.classList.contains("sel");
    box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
    if(was){$("targetInput").value=""}
    else{b.classList.add("sel");$("targetInput").value=b.getAttribute("data-person")}
+   paintSidePick();
   }});
   var cur=($("targetInput").value||"").trim().toLowerCase();
   if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
    b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
+  paintSidePick();
+  challengeModalGid=null; /* repaint prompt with fresh profile icons */
+  if($("s-lobby").classList.contains("on"))refreshLobby();
+  else if(mode&&mode.g)paintVersus(mode.g,myName());
  })}
 $("challengeBox").addEventListener("toggle",function(){if(this.open)loadChallengePeople()});
 $("targetInput").addEventListener("input",function(){
  var cur=this.value.trim().toLowerCase();
  document.querySelectorAll("#challengePeople .personChip").forEach(function(b){
-  b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)})});
+  b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
+ paintSidePick()});
+function chosenTarget(){
+ var t=($("targetInput").value||"").trim().split(/\s+/)[0].slice(0,15);
+ if(!t||eq(t,myName()))return "";
+ for(var i=0;i<knownPeople.length;i++)if(eq(knownPeople[i],t))return knownPeople[i];
+ return t}
+function paintSidePick(){
+ var t=chosenTarget();
+ $("newElf").innerHTML=pieceSVG("elf")+(t?("Challenge "+esc(t)+" as Elf"):"Play as Elf");
+ $("newSanta").innerHTML=pieceSVG("santa")+(t?("Challenge "+esc(t)+" as Santa"):"Play as Santa")}
 /* Register this player on the player-profiles board (once a day per
    name) so they show up in everyone else's challenge list even if
    they arrived by deep link and never set a name on the splash. */
@@ -747,43 +897,112 @@ function registerLoggedPlayer(){var name=myName();if(!name||isTestName(name))ret
    played_at:new Date().toISOString(),
    meta:{device_id:deviceId(),page:"connect-four",kind:"name-set",event:"name-set",icon:icon}})})
   .catch(function(){})}
+/* A targeted challenge is forced onto the other player's side
+   (James, 24 Dec 15:15 PT): it sits in THEIR Your games and they
+   must Accept or Deny — never buried in Waiting to join. No empty
+   games (15:16 PT): a game with no pieces dropped is shown to
+   nobody (creation now happens with the first piece — see
+   newGame/playCol; legacy empty rows are hidden and the host's
+   own stale ones auto-cancelled). */
+var challengeModalGid=null,emptyCancelSent={};
+function pendingChallengeFor(g,me){
+ return !g.over&&!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0}
 function refreshLobby(){fetchRows().then(function(rows){
  if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";return}
- var games=buildGames(rows),me=myName(),mine=[],open=[];
- Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled"||g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
-  if(g.host===me||g.guest===me)mine.push(g);
-  else if(!g.guest&&!g.over&&(!g.target||g.target===me))open.push(g)});
- mine.sort(function(a,b){var ay=!a.over&&a.turn===me?0:1,by=!b.over&&b.turn===me?0:1;
-   return ay-by||String(b.created).localeCompare(String(a.created))});
+ var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[];
+ Object.keys(games).forEach(function(k){var g=games[k];
+  if(g.over==="cancelled"||g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
+  if(!g.moves.length&&!g.over){
+   /* empty game: never listed; tidy the host's own stale ones */
+   if(eq(g.host,me)&&Date.now()-Date.parse(g.created)>10*60*1000&&!emptyCancelSent[g.gid]){
+    emptyCancelSent[g.gid]=1;
+    post({t:"cancel",gid:g.gid},"c4-cancel-"+g.gid)}
+   return}
+  if(eq(g.host,me)||eq(g.guest,me)||pendingChallengeFor(g,me))mine.push(g);
+  else if(!g.guest&&!g.over&&!g.target)open.push(g);
+  if(pendingChallengeFor(g,me))challenges.push(g)});
+ challenges.sort(function(a,b){return String(a.created).localeCompare(String(b.created))});
+ mine.sort(function(a,b){
+   var rank=function(g){return pendingChallengeFor(g,me)?0:(!g.over&&eq(g.turn,me)?1:2)};
+   return rank(a)-rank(b)||String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  $("myGames").innerHTML=mine.length?mine.map(function(g){
-   var opp=g.host===me?(g.guest||(g.target?g.target:"waiting…")):g.host;
-   var firstMove=!g.over&&!g.guest&&g.host===me&&!g.moves.length;
-   var st=g.over?(g.over.indexOf("win:")===0?(g.over.slice(4)===me?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":"Finished")
-     :firstMove?"Your first move!":!g.guest?(g.moves.length?"First piece in — waiting":g.target?"Challenged "+esc(g.target):"Waiting to join"):g.turn===me?"Your turn!":esc(opp)+"'s turn";
-   var cls=(g.turn===me||firstMove)&&!g.over?"pill your":"pill wait";
-   return '<button class="gameRow'+((g.turn===me||firstMove)&&!g.over?" yourTurn":"")+'" data-gid="'+g.gid+'"><span class="ava">'+pieceSVG(sideOf(g,me))+'</span><span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+g.moves.length+' pieces dropped</small></span><span class="'+cls+'">'+st+'</span></button>'}).join("")
+   var challenged=pendingChallengeFor(g,me);
+   var opp=eq(g.host,me)?(g.guest||g.target||"waiting…"):g.host;
+   var st=g.over?(g.over.indexOf("win:")===0?(eq(g.over.slice(4),me)?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":"Finished")
+     :challenged?esc(g.host)+" challenged you!"
+     :!g.guest?(g.target?("Waiting for "+esc(g.target)+" to accept"):"Waiting to join")
+     :eq(g.turn,me)?"Your turn!":esc(opp)+"'s turn";
+   var cls=(challenged||(!g.over&&eq(g.turn,me)))?"pill your":"pill wait";
+   var ava='<span class="ava"><span class="profAva">'+profileAvatarHTML(opp==="waiting…"?"?":opp)+'</span><span class="sideBadge">'+pieceSVG(sideOf(g,opp==="waiting…"?"":opp))+'</span></span>';
+   var who='<span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+piecesLabel(g.moves.length)+'</small></span>';
+   if(challenged)return '<div class="gameRow yourTurn">'+ava+who
+     +'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+g.gid+'">Accept</button>'
+     +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
+   return '<button class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'" data-gid="'+g.gid+'">'+ava+who+'<span class="'+cls+'">'+st+'</span></button>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
  $("openGames").innerHTML=open.length?open.map(function(g){
-   var lbl=(g.target?(esc(g.host)+' challenged you! You\'d be '+sideLabel(other(g.hostSide))):(esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))))+(g.moves.length?" · first piece already dropped — your turn!":"");
-   var dec=g.target?'<button class="gameRow" data-decline="'+g.gid+'" style="justify-content:center"><span class="who">No thanks — decline '+esc(g.host)+'\'s challenge</span></button>':"";
-   return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava">'+pieceSVG(other(g.hostSide))+'</span><span class="who"><b>'+lbl+'</b><small>'+g.moves.length+' pieces dropped</small></span><span class="pill">'+(g.target?"Accept":"Join")+'</span></button>'+dec}).join("")
+   var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
+   return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
  document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){openFamilyGame(b.getAttribute("data-gid"))}});
  document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){joinGame(b.getAttribute("data-join"))}});
- document.querySelectorAll("[data-decline]").forEach(function(b){b.onclick=function(){
-   post({t:"decline",gid:b.getAttribute("data-decline")},"c4-decline-"+b.getAttribute("data-decline")+"-"+myName()).then(refreshLobby)}});
+ document.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){acceptChallenge(b.getAttribute("data-accept"))}});
+ document.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){denyChallenge(b.getAttribute("data-deny"))}});
+ paintChallengeModal(challenges.length?challenges[0]:null);
 })}
-function newGame(side,targetOverride){var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
- var target=(targetOverride!=null?targetOverride:($("targetInput").value||"")).trim().split(/\s+/)[0].slice(0,15);
- if(target===myName())target="";
- post({t:"create",gid:gid,side:side,target:target||undefined,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
+/* Forced choice: a challenge prompt with only Accept / Deny — no
+   close button, it stays until they decide (next challenge queues
+   behind it). */
+function paintChallengeModal(g){
+ var box=$("challengeModal");if(!box)return;
+ if(!g){box.hidden=true;box.innerHTML="";challengeModalGid=null;return}
+ if(challengeModalGid===g.gid&&!box.hidden)return;
+ challengeModalGid=g.gid;
+ box.innerHTML='<div class="challengeCard"><div class="bigAva">'+profileAvatarHTML(g.host)+'</div>'
+  +'<h2 id="challengeTitle">'+esc(g.host)+' challenged you!</h2>'
+  +'<p>'+esc(g.host)+' is '+sideLabel(g.hostSide)+' and dropped the first piece. '
+  +'You\'d be '+sideLabel(other(g.hostSide))+' — accept and it\'s your turn.</p>'
+  +'<div class="rowBtns"><button type="button" class="denyB" id="challengeDeny">Deny</button>'
+  +'<button type="button" class="acceptB" id="challengeAccept">Accept</button></div></div>';
+ box.hidden=false;
+ sndJoin();
+ $("challengeAccept").onclick=function(){acceptChallenge(g.gid)};
+ $("challengeDeny").onclick=function(){denyChallenge(g.gid)};
+}
+function acceptChallenge(gid){hideChallengeModal();joinGame(gid)}
+function denyChallenge(gid){hideChallengeModal();
+ post({t:"decline",gid:gid},"c4-decline-"+gid+"-"+myName()).then(refreshLobby)}
+/* No empty games (James, 24 Dec 15:16 PT): starting a game does
+   NOT post anything yet. The board opens locally and the create
+   row is only posted together with the first dropped piece, so
+   backing out never leaves an empty game in anyone's lobby. */
+function newGame(side,targetOverride){
+ var target=targetOverride!=null?String(targetOverride).trim().split(/\s+/)[0].slice(0,15):chosenTarget();
+ if(eq(target,myName()))target="";
+ if(targetOverride==null){$("targetInput").value="";
+  document.querySelectorAll("#challengePeople .personChip").forEach(function(b){b.classList.remove("sel")});
+  paintSidePick()}
+ var me=myName();
+ var g={gid:null,host:me,hostSide:side,target:target||null,guest:null,moves:[],
+  over:null,created:new Date().toISOString(),board:emptyBoard(),turn:me,valid:true};
+ hideChallengeModal();
+ mode={kind:"pending",gid:null,g:g,mySide:side,target:target};
+ lastMoveCount=0;animatedMoves=0;dropBusy=false;
+ var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}
+ show("s-game");loadChallengePeople();
+ render(g.board,{title:esc(me)+" vs "+esc(target||"…"),
+  status:"YOUR TURN — drop first!",
+  sub:target?("Drop your first piece and "+esc(target)+" has to accept or deny."):("Drop your first piece — then family can join."),
+  canPlay:true,sliderSide:side,winCells:null,lastCol:-1});
+ paintGameBtns(g,me)}
 $("newElf").onclick=function(){ac();newGame("elf")};
 $("newSanta").onclick=function(){ac();newGame("santa")};
 function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
 /* ---------- game screen ---------- */
-function openFamilyGame(gid){mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
- refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame()})}
+function hideChallengeModal(){var box=$("challengeModal");if(box){box.hidden=true;box.innerHTML=""}challengeModalGid=null}
+function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
+ loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame()})}
 function refreshGame(){if(!mode||mode.kind!=="family")return;
  fetchRows().then(function(rows){if(rows===null||!mode||mode.kind!=="family")return;
   var g=buildGames(rows)[mode.gid];
@@ -791,12 +1010,12 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   var me=myName(),mySide=sideOf(g,me);
   var isNew=g.moves.length>lastMoveCount&&lastMoveCount>=0;
   if(isNew&&g.moves.length){var lm=g.moves[g.moves.length-1];
-   if(lm.by!==me){sndDrop(sideOf(g,lm.by));if(g.over&&g.over.indexOf("win:")===0&&g.over.slice(4)!==me)setTimeout(sndLose,700);else if(!g.over&&g.turn===me)setTimeout(sndDing,650)}}
+   if(!eq(lm.by,me)){sndDrop(sideOf(g,lm.by));if(g.over&&g.over.indexOf("win:")===0&&!eq(g.over.slice(4),me))setTimeout(sndLose,700);else if(!g.over&&eq(g.turn,me))setTimeout(sndDing,650)}}
   lastMoveCount=g.moves.length;
   mode.g=g;mode.mySide=mySide;
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),
    status:familyStatus(g,me),sub:familySub(g,me),
-   canPlay:!g.over&&g.turn===me&&(!!g.guest||!g.moves.length),
+   canPlay:!g.over&&eq(g.turn,me)&&!!g.guest,
    sliderSide:g.turn?sideOf(g,g.turn):other(g.hostSide),
    winCells:(winner(g.board)||{}).cells,
    lastCol:g.moves.length?g.moves[g.moves.length-1].col:-1});
@@ -806,42 +1025,49 @@ function familyStatus(g,me){
  if(g.over==="cancelled")return "Cancelled";
  if(g.over==="declined")return "Declined";
  if(g.over==="expired")return "Expired";
- if(!g.guest&&!g.moves.length&&g.host===me)return "YOUR TURN — drop first!";
- if(!g.guest)return g.host===me?"Waiting for a player…":"Waiting…";
- if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"YOU WIN!":esc(g.over.slice(4))+" wins!";
+ if(g.over&&g.over.indexOf("win:")===0)return eq(g.over.slice(4),me)?"YOU WIN!":esc(g.over.slice(4))+" wins!";
  if(g.over==="draw")return "Draw!";
  if(g.over&&g.over.indexOf("resign:")===0)return esc(g.over.slice(7))+" gave up";
- return g.turn===me?"YOUR TURN!":esc(g.turn)+"'s turn"}
+ if(!g.guest&&g.target&&eq(g.target,me))return esc(g.host)+" challenged you!";
+ if(!g.guest)return eq(g.host,me)?(g.target?("Waiting for "+esc(g.target)+"…"):"Waiting for a player…"):"Waiting…";
+ return eq(g.turn,me)?"YOUR TURN!":esc(g.turn)+"'s turn"}
 function familySub(g,me){
- if(!g.guest)return g.host===me?(!g.moves.length?"Slide, let go, drop.":g.target?"Only "+esc(g.target)+" can accept · 48h":"Share the invite or wait in the lobby."):"";
  if(g.over)return "Tap Lobby for another game.";
- return g.turn===me?"Slide your piece — let go to drop.":"Watch the board — you'll hear the ding."}
+ if(!g.guest&&g.target&&eq(g.target,me))return "Accept or deny in Your games.";
+ if(!g.guest)return eq(g.host,me)?(g.target?(esc(g.target)+" has to accept or deny · 48h"):"Share the invite or wait in the lobby."):"";
+ return eq(g.turn,me)?"Slide your piece — let go to drop.":"Watch the board — you'll hear the ding."}
 function paintVersus(g,me){
  if(!g){$("versus").innerHTML="";return}
  var winnerName=(g.over&&g.over.indexOf("win:")===0)?g.over.slice(4):null;
  function chip(name,side,active,waiting){
   var n=g.moves.filter(function(m){return sideOf(g,m.by)===side}).length;
-  var react=winnerName?(name===winnerName?" winner":" loser"):(g.over==="draw"?" drawn":"");
+  var react=winnerName?(eq(name,winnerName)?" winner":" loser"):(g.over==="draw"?" drawn":"");
   var line=react===" winner"?(side==="santa"?"Ho ho ho! I win!":"Yay! Elves win!")
    :react===" loser"?(side==="santa"?"Oh no…":"Oh no!")
    :react===" drawn"?"A draw — rematch?"
    :sideLabel(side)+' · '+n+' in';
-  return '<div class="vchip'+(active?" active":"")+(waiting?" waiting":"")+react+'" data-side="'+side+'"><span class="ava">'+pieceSVG(side)+'</span><span><b>'+esc(name)+(name===me?" (you)":"")+'</b><small>'+line+'</small></span></div>'}
- var hostActive=!g.over&&g.turn===g.host,guestActive=!g.over&&!!g.guest&&g.turn===g.guest;
+  return '<div class="vchip'+(active?" active":"")+(waiting?" waiting":"")+react+'" data-side="'+side+'"><span class="ava">'+pieceSVG(side)+'</span><span><b><span class="pavaSm">'+profileAvatarHTML(name)+'</span>'+esc(name)+(eq(name,me)?" (you)":"")+'</b><small>'+line+'</small></span></div>'}
+ var hostActive=!g.over&&eq(g.turn,g.host),guestActive=!g.over&&!!g.guest&&eq(g.turn,g.guest);
  $("versus").innerHTML=chip(g.host,g.hostSide,hostActive,false)+'<span class="vsDot">VS</span>'+
   (g.guest?chip(g.guest,other(g.hostSide),guestActive,false):chip(g.target||"Waiting…",other(g.hostSide),false,true));
  var st=$("status");
- st.className=g.over?"done":(!g.guest?(g.moves.length?"waiting":"yours"):(g.turn===me?"yours":"theirs"));
+ st.className=g.over?"done":(!g.guest?"waiting":(eq(g.turn,me)?"yours":"theirs"));
 }
 function paintGameBtns(g,me){var h="";
  /* One visible button at most in game; cancel/give-up live in Settings. */
- if(!g.guest&&g.host===me&&g.moves.length)h='<button class="ghost" id="shareBtn">Share invite</button>';
+ if(mode&&mode.kind==="family"&&!g.guest&&eq(g.host,me)&&g.moves.length)h='<button class="ghost" id="shareBtn">Share invite</button>';
  else if(g.over)h='<button class="ghost" id="lobbyBtn">Back to your games</button>';
  $("gameBtns").innerHTML=h;
  var flag='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 44V6" stroke="#7a3b16" stroke-width="4.5" stroke-linecap="round"/><path d="M12 8c8-4 13 3 22 0v15c-9 3-14-4-22 0z" fill="#fff7ea" stroke="#c9b896" stroke-width="2"/></svg>';
  var sh="";
- if(!g.guest&&g.host===me)sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">'+(g.target?"Retract challenge":"Cancel game")+'<small>Ends this game for everyone</small></span></button>';
- else if(!g.over)sh='<button class="menuRow danger" id="resignBtn"><span class="medal">'+flag+'</span><span class="grow">Give up<small>'+esc(me)+' resigns this game</small></span></button>';
+ if(mode&&mode.kind==="pending")
+  sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">Scrap this game<small>Nothing is sent until you drop a piece</small></span></button>';
+ else if(!g.guest&&eq(g.host,me))
+  sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">'+(g.target?"Retract challenge":"Cancel game")+'<small>Ends this game for everyone</small></span></button>';
+ else if(!g.guest&&g.target&&eq(g.target,me))
+  sh='<button class="menuRow danger" id="declineBtn"><span class="medal">'+flag+'</span><span class="grow">Deny challenge<small>'+esc(g.host)+' will see you declined</small></span></button>';
+ else if(!g.over)
+  sh='<button class="menuRow danger" id="resignBtn"><span class="medal">'+flag+'</span><span class="grow">Give up<small>'+esc(me)+' resigns this game</small></span></button>';
  sh+='<button class="menuRow" id="lobbyBtn2"><span class="medal">'+flag+'</span><span class="grow">Your games<small>Back to the lobby</small></span><span class="chev">&#8250;</span></button>';
  $("settingsGameActions").innerHTML=sh;
  var lb=$("lobbyBtn");if(lb)lb.onclick=openLobby;
@@ -849,7 +1075,10 @@ function paintGameBtns(g,me){var h="";
  var sb=$("shareBtn");if(sb)sb.onclick=function(){var url="https://jameshgj.github.io/JJHQ-games/connect-four/";
    if(navigator.share)navigator.share({title:"Elf vs Santa Connect Four",text:"Come play me at Elf vs Santa Connect Four!",url:url}).catch(function(){});
    else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){sb.textContent="Link copied!"})};
- var cb=$("cancelBtn");if(cb)cb.onclick=function(){post({t:"cancel",gid:g.gid},"c4-cancel-"+g.gid).then(openLobby)};
+ var cb=$("cancelBtn");if(cb)cb.onclick=function(){
+   if(mode&&mode.kind==="pending"){mode=null;openLobby();return}
+   post({t:"cancel",gid:g.gid},"c4-cancel-"+g.gid).then(openLobby)};
+ var db=$("declineBtn");if(db)db.onclick=function(){denyChallenge(g.gid);openLobby()};
  var rb=$("resignBtn");if(rb)rb.onclick=function(){if(confirm("Give up this game?"))post({t:"resign",gid:g.gid},"c4-resign-"+g.gid+"-"+me).then(refreshGame)};
  paintCelebration(g,me);
 }
@@ -861,8 +1090,8 @@ function paintCelebration(g,me){
  var key=g.gid+"|"+g.over;
  if(mode.endKey===key)return; /* already showing/dismissed: never rebuild on poll */
  mode.endKey=key;
- var winner=isWin?g.over.slice(4):isResign?(g.over.slice(7)===g.host?g.guest:g.host):null;
- var iWon=winner===me;
+ var winner=isWin?g.over.slice(4):isResign?(eq(g.over.slice(7),g.host)?g.guest:g.host):null;
+ var iWon=eq(winner,me);
  var winSide=winner?sideOf(g,winner):null,loseSide=winSide?other(winSide):null;
  var title=isDraw?"A draw!":iWon?"YOU WIN!":esc(winner)+" wins!";
  var line=isDraw?"Elves and Santa share Christmas. Rematch?"
@@ -890,7 +1119,7 @@ function paintCelebration(g,me){
  $("celeClose").onclick=function(){box.hidden=true};
  $("celeLobby").onclick=function(){box.hidden=true;openLobby()};
  $("celeRematch").onclick=function(){
-   var opp=g.host===me?g.guest:g.host;
+   var opp=eq(g.host,me)?g.guest:g.host;
    var target=(opp&&!isTestName(opp))?opp:"";
    box.hidden=true;newGame(mode.mySide||sideOf(g,me),target)};
 }
@@ -1094,12 +1323,32 @@ function render(board,opts){
  animatedMoves=moveCount;
 }
 function playCol(col){ac();
- if(!mode||mode.kind!=="family")return;
- var g=mode.g;if(!g||g.turn!==myName()||g.over)return;
+ if(!mode)return;
+ if(mode.kind==="pending"){
+  /* First piece creates the game — no empty games ever posted. */
+  var pg=mode.g,side=mode.mySide,target=mode.target;
+  if(dropRow(pg.board,col)<0)return;
+  var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  pg.gid=gid;pg.board[dropRow(pg.board,col)][col]=side;
+  pg.moves.push({by:myName(),col:col,n:0});pg.turn=target||null;
+  lastMoveCount=1;sndDrop(side);
+  render(pg.board,{title:esc(pg.host)+" vs "+esc(target||"…"),
+   status:target?("Waiting for "+esc(target)+"…"):"Waiting for a player…",
+   sub:target?(esc(target)+" has to accept or deny · 48h"):"Share the invite or wait in the lobby.",
+   canPlay:false,sliderSide:other(side),winCells:null,lastCol:col});
+  paintGameBtns(pg,myName());
+  mode={kind:"family",gid:gid,g:pg,mySide:side};
+  post({t:"create",gid:gid,side:side,target:target||undefined,dev:deviceId()},"c4-create-"+gid)
+   .then(function(){return post({t:"move",gid:gid,col:col,n:0},"c4-move-"+gid+"-0")})
+   .then(function(){sndJoin();openFamilyGame(gid)});
+  return}
+ if(mode.kind!=="family")return;
+ var g=mode.g;if(!g||!eq(g.turn,myName())||g.over)return;
  if(dropRow(g.board,col)<0)return;
  var n=g.moves.length;
  /* optimistic */
- g.board[dropRow(g.board,col)][col]=mode.mySide;g.moves.push({by:myName(),col:col,n:n});g.turn=(g.host===myName()?g.guest:g.host);
+ g.board[dropRow(g.board,col)][col]=mode.mySide;g.moves.push({by:myName(),col:col,n:n});
+ g.turn=(eq(g.host,myName())?g.guest:g.host);
  lastMoveCount=g.moves.length;sndDrop(mode.mySide);
  var w=winner(g.board);if(w)g.over="win:"+myName();else if(boardFull(g.board))g.over="draw";
  render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
