@@ -420,6 +420,27 @@
   @keyframes hcTnt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg) translateY(-3px)}}
   @media(max-width:380px){header .hero-chars{height:106px}header .hero-chars svg{height:106px}}
 
+
+  /* Living header (James, 24 Dec 2026): cast flies/waddles on and off
+     screen doing silly things; tree + TNT stay as static anchors.
+     Base positions are all visible, so reduced-motion (animation:none
+     below) still shows the whole cast including Dewi the dragon. */
+  header .hero-chars{pointer-events:none}
+  .hero-chars .hc-live-hum{animation:hcLiveHum 14s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-gull{animation:hcLiveGull 22s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-dragon{animation:hcLiveDragon 26s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  .hero-chars .hc-live-duck{animation:hcLiveDuck 12s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+  .hero-chars .hc-live-panda{animation:hcLivePanda 15s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+  .hero-chars .hc-flame{animation:hcFlame 1.15s ease-in-out infinite;transform-box:fill-box;transform-origin:0% 50%}
+  .hero-chars .hc-heart{animation:hcHeart 2.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+  @keyframes hcLiveHum{0%,14%{transform:translate(0,0) rotate(-4deg)}26%{transform:translate(120px,-20px) rotate(4deg)}36%,48%{transform:translate(340px,-34px) rotate(8deg)}49%{transform:translate(-170px,8px) rotate(-6deg)}62%{transform:translate(-24px,-10px) rotate(3deg)}72%{transform:translate(8px,-16px) rotate(360deg)}84%,100%{transform:translate(0,0) rotate(-4deg)}}
+  @keyframes hcLiveGull{0%,16%{transform:translate(0,-6px) rotate(5deg)}28%{transform:translate(-70px,14px) rotate(-9deg)}40%,52%{transform:translate(310px,-26px) rotate(10deg)}53%{transform:translate(-390px,6px) rotate(-5deg)}68%{transform:translate(-46px,10px) rotate(-7deg)}80%{transform:translate(6px,-12px) rotate(360deg)}90%,100%{transform:translate(0,-6px) rotate(5deg)}}
+  @keyframes hcLiveDragon{0%,20%{transform:translate(0,0) rotate(-2deg)}30%{transform:translate(96px,-16px) rotate(6deg)}42%,54%{transform:translate(330px,-30px) rotate(9deg)}55%{transform:translate(-330px,12px) rotate(-7deg)}70%{transform:translate(-44px,-8px) rotate(4deg)}80%{transform:translate(4px,-18px) rotate(-360deg)}90%,100%{transform:translate(0,0) rotate(-2deg)}}
+  @keyframes hcLiveDuck{0%,18%{transform:translate(0,0) rotate(0)}28%{transform:translate(-34px,0) rotate(-6deg)}38%{transform:translate(-58px,-7px) scaleX(-1) rotate(5deg)}52%{transform:translate(-18px,0) scaleX(-1) rotate(-5deg)}62%{transform:translate(10px,-9px) rotate(7deg)}72%{transform:translate(16px,0) rotate(-8deg)}82%,100%{transform:translate(0,0) rotate(0)}}
+  @keyframes hcLivePanda{0%,16%{transform:translate(0,0)}26%{transform:translate(34px,-15px) rotate(7deg)}36%{transform:translate(66px,0) scale(1.07,.9)}48%{transform:translate(96px,-14px) rotate(-7deg)}58%{transform:translate(70px,0) scaleX(-1)}70%{transform:translate(28px,-13px) scaleX(-1) rotate(6deg)}82%,100%{transform:translate(0,0)}}
+  @keyframes hcFlame{0%,100%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.12)}}
+  @keyframes hcHeart{0%,100%{opacity:0;transform:translateY(4px) scale(.7)}45%{opacity:1}70%{opacity:.9;transform:translateY(-8px) scale(1.1)}}
+
   /* JJHQ typography (James, 24 Dec 2026): each letter its own type style */
   header h1{font-size:clamp(25px,7.3vw,44px)}
   header h1 .jj{padding:0 .09em;margin:0 .012em;line-height:1.12;vertical-align:baseline}
@@ -489,7 +510,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <path d="M36 62l2 5M41 66l-5 2M33 66l5 1" stroke="#ffe066" stroke-width="2.4" stroke-linecap="round" class="hc-twinkle"/></g></g>
       <!-- HumBird: big, high left, flying with hum arcs + trail -->
       <path class="hc-trail" d="M8 58 Q34 40 58 50" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>
-      <g transform="translate(-8 -2) scale(1.14)"><g class="hc-fly"><ellipse cx="72" cy="52" rx="31" ry="20" fill="#12b886" transform="rotate(-16 72 52)"/>
+      <g transform="translate(-8 -2) scale(1.14)"><g class="hc-live-hum"><ellipse cx="72" cy="52" rx="31" ry="20" fill="#12b886" transform="rotate(-16 72 52)"/>
         <ellipse cx="66" cy="58" rx="17" ry="11" fill="#d8f7ec" transform="rotate(-16 66 58)"/>
         <circle cx="99" cy="38" r="16" fill="#0ca678"/><path d="M96 25q4-13 16-16q-2 12-9 16z" fill="#e84393"/>
         <circle cx="104" cy="37" r="3.6" fill="#17301f"/><circle cx="105.5" cy="35.5" r="1.3" fill="#fff"/>
@@ -498,7 +519,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <path class="hc-arc" d="M122 30q8 8 0 17" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/>
         <path class="hc-arc d1" d="M132 24q12 14 0 29" fill="none" stroke="#ffe066" stroke-width="3.4" stroke-linecap="round"/></g></g>
       <!-- Brighton Seagull: biggest, centre-right swoop, chips + splat drop -->
-      <g transform="translate(2 -4) scale(1.09)"><g class="hc-swoop"><path class="hc-wing" d="M196 44 Q168 4 208 16 Q230 24 220 48Z" fill="#e8f4ff"/>
+      <g transform="translate(2 -4) scale(1.09)"><g class="hc-live-gull"><path class="hc-wing" d="M196 44 Q168 4 208 16 Q230 24 220 48Z" fill="#e8f4ff"/>
         <ellipse cx="222" cy="58" rx="38" ry="23" fill="#fff" transform="rotate(-8 222 58)"/>
         <circle cx="256" cy="44" r="18" fill="#fff"/><circle cx="261" cy="42" r="3.8" fill="#17301f"/><circle cx="262.5" cy="40.5" r="1.4" fill="#fff"/>
         <circle cx="248" cy="52" r="5.5" fill="#ffb3d9"/>
@@ -506,16 +527,34 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <path d="M240 30q14-16 30-10q-6 12-20 14z" fill="#e2574c"/><circle cx="272" cy="21" r="6" fill="#fff"/>
         <path d="M212 79v10M230 79v10" stroke="#ff8a3d" stroke-width="4" stroke-linecap="round"/>
         <g transform="rotate(14 292 72)"><path d="M280 62h24l-4 26h-16z" fill="#e2574c"/><path d="M284 62l3-13M292 62V46M300 62l-3-13" stroke="#ffd93d" stroke-width="5" stroke-linecap="round"/></g></g></g>
+      <!-- Dewi the dragon (RAWR Burger book): flies off right, back in
+           from the left, loop-the-loop, burger in claw, heart-flame puffs -->
+      <g transform="translate(98 -16) scale(.85)"><g class="hc-live-dragon">
+        <path d="M18 62 Q-8 74 2 92 Q14 84 24 76Z" fill="#c0392b"/>
+        <path class="hc-wing" d="M34 38 Q8 2 40 8 Q58 14 50 42Z" fill="#ff9f68"/>
+        <ellipse cx="42" cy="58" rx="27" ry="21" fill="#e2574c" transform="rotate(-10 42 58)"/>
+        <ellipse cx="48" cy="64" rx="15" ry="12" fill="#ffe3b3" transform="rotate(-10 48 64)"/>
+        <circle cx="70" cy="42" r="17" fill="#e2574c"/>
+        <path d="M60 29q-4-13 6-18q3 10 2 17zM76 27q2-13 13-15q-1 11-6 16z" fill="#ffe066"/>
+        <circle cx="75" cy="40" r="3.6" fill="#17301f"/><circle cx="76.5" cy="38.5" r="1.3" fill="#fff"/>
+        <circle cx="64" cy="49" r="4.8" fill="#ffb3d9"/>
+        <ellipse cx="84" cy="50" rx="9" ry="6.5" fill="#ff8a75"/>
+        <circle cx="88" cy="48" r="1.7" fill="#7a2418"/><path d="M80 55q5 4 10 1" fill="none" stroke="#7a2418" stroke-width="2" stroke-linecap="round"/>
+        <path class="hc-flame" d="M92 50q16-7 24 1q-9 3-12 8q-3-6-12-9z" fill="#ff8a3d"/>
+        <path class="hc-heart" d="M108 34c-3-6-14-4-14 3c0 6 8 9 14 14c6-5 14-8 14-14c0-7-11-9-14-3z" fill="#ff6b9d"/>
+        <g transform="translate(52 78)"><path d="M-13 0q13-11 26 0z" fill="#f5b942"/><rect x="-13" y="1" width="26" height="5" rx="2.5" fill="#7ac74f"/><rect x="-12" y="7" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M-13 13h26q-13 7-26 0z" fill="#f5b942"/></g>
+        <path d="M34 76v10M56 76v10" stroke="#c0392b" stroke-width="5" stroke-linecap="round"/>
+      </g></g>
       <path class="hc-drop" d="M214 92q7 10 0 14q-7-4 0-14" fill="#fff"/>
       <!-- Panda critter: small, front centre hopping with pickaxe (Critter Rescue) -->
-      <g transform="translate(-44 12) scale(1.06)"><g class="hc-hop"><circle cx="176" cy="88" r="17" fill="#fff"/><circle cx="164" cy="74" r="7.5" fill="#2b2140"/><circle cx="188" cy="74" r="7.5" fill="#2b2140"/>
+      <g transform="translate(-44 12) scale(1.06)"><g class="hc-live-panda"><circle cx="176" cy="88" r="17" fill="#fff"/><circle cx="164" cy="74" r="7.5" fill="#2b2140"/><circle cx="188" cy="74" r="7.5" fill="#2b2140"/>
         <ellipse cx="169" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(-18 169 86)"/><ellipse cx="183" cy="86" rx="5" ry="6.5" fill="#2b2140" transform="rotate(18 183 86)"/>
         <circle cx="170" cy="85" r="1.9" fill="#fff"/><circle cx="182" cy="85" r="1.9" fill="#fff"/>
         <ellipse cx="176" cy="94" rx="3.4" ry="2.6" fill="#2b2140"/><circle cx="163" cy="93" r="3.4" fill="#ffb3d9"/><circle cx="189" cy="93" r="3.4" fill="#ffb3d9"/>
         <path d="M162 76q14-12 28 0l-3.4 6q-10.6-6-21.2 0z" fill="#e2574c"/><circle cx="191" cy="76" r="4.4" fill="#fff"/>
         <g class="hc-pick"><path d="M192 96 L208 78" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M196 72q14-6 22 4q-12 2-18 8z" fill="#9aa7b8"/></g></g></g>
       <!-- Silly Duck: medium, front right, quacking -->
-      <g transform="translate(-6 10) scale(1.07)"><g class="hc-quack"><ellipse cx="326" cy="84" rx="27" ry="20" fill="#ffd93d"/>
+      <g transform="translate(-6 10) scale(1.07)"><g class="hc-live-duck"><ellipse cx="326" cy="84" rx="27" ry="20" fill="#ffd93d"/>
         <circle cx="348" cy="68" r="16" fill="#ffd93d"/><circle cx="353" cy="65" r="3.2" fill="#17301f"/><circle cx="354.5" cy="63.5" r="1.2" fill="#fff"/>
         <circle cx="342" cy="74" r="4.6" fill="#ffb3d9"/>
         <path d="M361 68q14 2 10 8q-6 6-14 1z" fill="#ff8a3d"/>
