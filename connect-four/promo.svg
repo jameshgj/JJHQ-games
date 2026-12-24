@@ -11,6 +11,9 @@
 <rect x="300" y="548" width="600" height="56" rx="28" fill="#ffd166"/>
 <text x="600" y="586" font-size="32" font-weight="900" fill="#5b2100">Live competitive · Four in a row wins!</text>
 </g>
-<text x="90" y="180" font-size="90">🎄</text><text x="1030" y="180" font-size="90">🎄</text>
-<text x="90" y="500" font-size="64">🧝</text><text x="1045" y="500" font-size="64">🎅</text>
-<g font-family="Arial Rounded MT Bold,Arial,sans-serif" text-anchor="middle"><rect x="1012" y="24" width="150" height="54" rx="27" fill="#ffd166" stroke="#fff7ea" stroke-width="4"/><text x="1087" y="61" font-size="30" font-weight="900" fill="#5b2100">NEW!</text></g></svg>
+
+
+<g font-family="Arial Rounded MT Bold,Arial,sans-serif" text-anchor="middle"><rect x="1012" y="24" width="150" height="54" rx="27" fill="#ffd166" stroke="#fff7ea" stroke-width="4"/><text x="1087" y="61" font-size="30" font-weight="900" fill="#5b2100">NEW!</text></g><g><path d="M105 95 L150 190 H60Z" fill="#176b3d"/><path d="M105 145 L162 255 H48Z" fill="#14532d"/><rect x="94" y="252" width="22" height="34" fill="#6b3410"/><circle cx="105" cy="88" r="10" fill="#ffd166"/><circle cx="88" cy="180" r="7" fill="#ef476f"/><circle cx="122" cy="215" r="7" fill="#ffd166"/></g>
+<g><path d="M1095 95 L1140 190 H1050Z" fill="#176b3d"/><path d="M1095 145 L1152 255 H1038Z" fill="#14532d"/><rect x="1084" y="252" width="22" height="34" fill="#6b3410"/><circle cx="1095" cy="88" r="10" fill="#ffd166"/><circle cx="1078" cy="180" r="7" fill="#4cc9f0"/><circle cx="1112" cy="215" r="7" fill="#ef476f"/></g>
+<g><circle cx="105" cy="455" r="42" fill="#1f9d63"/><circle cx="105" cy="462" r="24" fill="#ffd9b3"/><path d="M82 452 Q105 420 128 452 Q105 440 82 452Z" fill="#128a4c"/><circle cx="97" cy="462" r="3" fill="#222"/><circle cx="113" cy="462" r="3" fill="#222"/><path d="M97 472 Q105 479 113 472" stroke="#8a4b1d" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g><circle cx="1095" cy="455" r="42" fill="#e23b3b"/><circle cx="1095" cy="460" r="24" fill="#ffd9b3"/><path d="M1072 450 Q1095 418 1118 450 Q1095 438 1072 450Z" fill="#c62828"/><circle cx="1087" cy="460" r="3" fill="#222"/><circle cx="1103" cy="460" r="3" fill="#222"/><path d="M1078 472 Q1095 492 1112 472 Q1095 480 1078 472Z" fill="#fff7ea"/></g></svg>
