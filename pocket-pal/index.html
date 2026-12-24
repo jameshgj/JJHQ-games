@@ -2049,55 +2049,160 @@ window.PocketPal = {
     }
     send();
     setInterval(send,4*60*1000);
-    document.addEventListener("visibilitychange",function(){
-      if(!document.hidden&&Date.now()-last>60*1000)send();});
+    function sendSoon(){
+      if(!document.hidden&&Date.now()-last>15*1000)send();}
+    document.addEventListener("visibilitychange",sendSoon);
+    window.addEventListener("pageshow",sendSoon);
+    window.addEventListener("focus",sendSoon);
   }catch(e){}
 })();
-</script><script id="jjhq-wave-toast">/* Wave toast on every page: poll wave board, pop at top wherever you are. */
+</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
+   board, reply with wave/fart/burp/surprise and keep it going back & forth. */
 (function(){
 try{
  if(location.hostname!=="jameshgj.github.io")return;
  var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var ACT={
+  wave:{icon:"👋",verb:"waved at you",sent:"wave",cls:"wt-anim-wave"},
+  fart:{icon:"💨",verb:"farted at you",sent:"fart",cls:"wt-anim-puff"},
+  burp:{icon:"🤭",verb:"burped at you",sent:"burp",cls:"wt-anim-bob"},
+  hiccup:{icon:"😮",verb:"hiccuped at you",sent:"hiccup",cls:"wt-anim-hop"},
+  sneeze:{icon:"🤧",verb:"sneezed at you",sent:"sneeze",cls:"wt-anim-shake"},
+  giggle:{icon:"🤣",verb:"giggled at you",sent:"giggle",cls:"wt-anim-bob"},
+  boing:{icon:"🐸",verb:"boinged at you",sent:"boing",cls:"wt-anim-hop"},
+  kiss:{icon:"😘",verb:"blew you a kiss",sent:"kiss",cls:"wt-anim-puff"},
+  raspberry:{icon:"👅",verb:"blew a raspberry at you",sent:"raspberry",cls:"wt-anim-shake"}
+ };
+ var SURPRISE=["wave","fart","burp","hiccup","sneeze","giggle","boing","kiss","raspberry"];
  var style=document.createElement("style");
- style.textContent="#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-16px);z-index:99999;display:flex;align-items:center;gap:10px;max-width:min(94vw,430px);box-sizing:border-box;padding:10px 12px;border-radius:999px;background:rgba(38,24,84,.96);color:#fff;font:700 15px/1.25 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#jjhqWaveToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#jjhqWaveToast .wt-hand{display:inline-block;font-size:22px;animation:jjhqWaveHand .7s ease-in-out 4;transform-origin:70% 80%}@keyframes jjhqWaveHand{0%,100%{transform:rotate(0)}50%{transform:rotate(24deg)}}#jjhqWaveToast .wt-text{min-width:0;overflow-wrap:anywhere}#jjhqWaveToast button{flex:0 0 auto;border:0;border-radius:999px;min-height:40px;padding:8px 13px;background:#ffd93d;color:#3a2a00;font:800 14px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}#jjhqWaveToast button:disabled{opacity:.65}#jjhqWaveToast .wt-x{background:rgba(255,255,255,.18);color:#fff;padding:8px 11px}@media(prefers-reduced-motion:reduce){#jjhqWaveToast .wt-hand{animation:none}#jjhqWaveToast{transition:none}}";
+ style.textContent=
+ "#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-24px) scale(.96);z-index:99999;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:24px;background:linear-gradient(135deg,#3d2b8f,#7a3fd1 45%,#e84393);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(30,10,70,.5);border:3px solid rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}"+
+ "#jjhqWaveToast.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}"+
+ "#jjhqWaveToast .wt-top{display:flex;align-items:center;gap:12px}"+
+ "#jjhqWaveToast .wt-icon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1}"+
+ "#jjhqWaveToast .wt-head{min-width:0;flex:1}"+
+ "#jjhqWaveToast .wt-title{font-size:21px;font-weight:900;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.18)}"+
+ "#jjhqWaveToast .wt-sub{font-size:13.5px;font-weight:700;opacity:.92;margin-top:2px;overflow-wrap:anywhere}"+
+ "#jjhqWaveToast .wt-x{flex:0 0 auto;border:0;border-radius:50%;width:38px;height:38px;background:rgba(255,255,255,.2);color:#fff;font-size:16px;font-weight:900;cursor:pointer;touch-action:manipulation}"+
+ "#jjhqWaveToast .wt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}"+
+ "#jjhqWaveToast .wt-btns button{border:0;border-radius:999px;min-height:48px;padding:10px 8px;background:#fff;color:#3a1c71;font:900 16px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s}"+
+ "#jjhqWaveToast .wt-btns button:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.25)}"+
+ "#jjhqWaveToast .wt-btns button:disabled{opacity:.55}"+
+ "#jjhqWaveToast .wt-btns .wt-main{background:#ffd93d;color:#3a2a00}"+
+ "@keyframes wtWave{0%,100%{transform:rotate(0)}25%{transform:rotate(26deg)}75%{transform:rotate(-14deg)}}"+
+ "@keyframes wtPuff{0%{transform:scale(.7);opacity:.4}45%{transform:scale(1.25)}100%{transform:scale(1)}}"+
+ "@keyframes wtBob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-6deg)}65%{transform:translateY(2px) rotate(6deg)}}"+
+ "@keyframes wtHop{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-12px) scale(.94,1.08)}70%{transform:translateY(0) scale(1.08,.9)}}"+
+ "@keyframes wtShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-5deg)}45%{transform:translateX(5px) rotate(5deg)}70%{transform:translateX(-4px)}}"+
+ "#jjhqWaveToast .wt-anim-wave{animation:wtWave .55s ease-in-out 5;transform-origin:70% 85%}"+
+ "#jjhqWaveToast .wt-anim-puff{animation:wtPuff .6s ease-out 3}"+
+ "#jjhqWaveToast .wt-anim-bob{animation:wtBob .5s ease-in-out 5}"+
+ "#jjhqWaveToast .wt-anim-hop{animation:wtHop .55s ease-in-out 4}"+
+ "#jjhqWaveToast .wt-anim-shake{animation:wtShake .45s ease-in-out 5}"+
+ "@media(prefers-reduced-motion:reduce){#jjhqWaveToast{transition:none}#jjhqWaveToast .wt-icon{animation:none!important}}";
  document.head.appendChild(style);
  var el=document.createElement("div");el.id="jjhqWaveToast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
- el.innerHTML='<span class="wt-hand" aria-hidden="true">👋</span><span class="wt-text"></span><button type="button" class="wt-back">Wave back</button><button type="button" class="wt-x" aria-label="Dismiss">✕</button>';
+ el.innerHTML='<div class="wt-top"><span class="wt-icon" aria-hidden="true">👋</span>'+
+  '<div class="wt-head"><div class="wt-title"></div><div class="wt-sub">Send something silly back!</div></div>'+
+  '<button type="button" class="wt-x" aria-label="Dismiss">✕</button></div>'+
+  '<div class="wt-btns">'+
+  '<button type="button" class="wt-main" data-act="wave">👋 Wave back</button>'+
+  '<button type="button" data-act="fart">💨 Fart</button>'+
+  '<button type="button" data-act="burp">🤭 Burp</button>'+
+  '<button type="button" data-act="surprise">🎲 Surprise!</button></div>';
  document.body.appendChild(el);
- var text=el.querySelector(".wt-text"),back=el.querySelector(".wt-back"),queue=[],showing=false,timer=null,polling=false;
- function hide(){el.classList.remove("show");showing=false;clearTimeout(timer);setTimeout(showNext,260)}
+ var icon=el.querySelector(".wt-icon"),title=el.querySelector(".wt-title"),
+     sub=el.querySelector(".wt-sub"),btns=el.querySelectorAll(".wt-btns button"),
+     queue=[],showing=false,timer=null,polling=false,current=null,lastSend=0;
+ /* --- silly synth sounds (respect splash sound-off) --- */
+ var AC=null;
+ function audio(){if(ls("jjhq_sound_off")==="1")return null;
+   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+ function tone(f0,f1,dur,type,vol,delay){
+   var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
+   var o=ac.createOscillator(),g=ac.createGain();
+   o.type=type;o.frequency.setValueAtTime(f0,t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.05);}
+ function noise(dur,vol,fFrom,fTo,delay){
+   var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
+   var len=Math.max(1,ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),
+       d=buf.getChannelData(0),i;
+   for(i=0;i<len;i++)d[i]=Math.random()*2-1;
+   var src=ac.createBufferSource();src.buffer=buf;
+   var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
+   f.frequency.setValueAtTime(fFrom,t);
+   f.frequency.exponentialRampToValueAtTime(Math.max(60,fTo),t+dur);
+   var g=ac.createGain();g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+   src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);}
+ function playSound(act){
+   if(act==="wave"){tone(880,880,.16,"sine",.12);tone(1318,1318,.3,"sine",.12,.13);}
+   else if(act==="fart"){tone(190,55,.5,"sawtooth",.22);noise(.45,.1,500,140);tone(140,48,.4,"square",.1,.06);}
+   else if(act==="burp"){tone(320,85,.42,"square",.16);noise(.3,.06,900,300);}
+   else if(act==="hiccup"){tone(520,980,.11,"sine",.16);tone(560,1050,.11,"sine",.14,.24);}
+   else if(act==="sneeze"){noise(.14,.1,2400,1800);noise(.4,.2,3200,700,.16);tone(700,240,.35,"triangle",.1,.16);}
+   else if(act==="giggle"){var i;for(i=0;i<4;i++)tone(950+i*90,1250+i*90,.09,"triangle",.13,i*.13);}
+   else if(act==="boing"){tone(160,720,.34,"sine",.2);tone(320,1440,.3,"triangle",.07);}
+   else if(act==="kiss"){noise(.09,.14,2600,3200);tone(1150,1700,.12,"sine",.1,.02);noise(.09,.12,2600,3200,.22);}
+   else if(act==="raspberry"){tone(150,95,.55,"sawtooth",.16);noise(.5,.08,1400,900);}
+ }
+ function armTimer(ms){clearTimeout(timer);timer=setTimeout(hide,ms||14000);}
+ function hide(){el.classList.remove("show");showing=false;current=null;clearTimeout(timer);setTimeout(showNext,280);}
  el.querySelector(".wt-x").addEventListener("click",hide);
- function sendBack(from,toDevice){
-   var now=Date.now(),cool={};try{cool=JSON.parse(ls("jjhq_wave_cooldowns")||"{}")||{}}catch(e){}
-   var key=toDevice||String(from||"").toLowerCase();
-   if(now-(cool[key]||0)<60000)return false;
-   cool[key]=now;ss("jjhq_wave_cooldowns",JSON.stringify(cool));
+ function send(action){
+   if(!current)return;
+   var now=Date.now();if(now-lastSend<2500)return;lastSend=now;
    var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim()||"Someone";
    var row={game:"progressive-drawing-game",board:"wave",name:myName,score:0,
      run_id:"wave-"+myDevice+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
      played_at:new Date(now).toISOString(),
-     meta:{kind:"wave",from_device:myDevice,from_name:myName,to_name:from,to_device:toDevice||""}};
-   try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify(row)}).catch(function(){})}catch(e){}
-   return true;
+     meta:{kind:"wave",action:action,from_device:myDevice,from_name:myName,
+           to_name:current.from,to_device:current.fromDevice||""}};
+   try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify(row)}).catch(function(){});}catch(e){}
+   playSound(action);
+   try{if(navigator.vibrate)navigator.vibrate(action==="fart"?[50,40,80]:45);}catch(e){}
+   var a=ACT[action];
+   icon.textContent=a.icon;icon.className="wt-icon "+a.cls;
+   sub.textContent="You sent "+current.from+" a "+a.sent+"! "+a.icon+" Keep going or tap ✕";
+   btns.forEach(function(b){b.disabled=true;});
+   setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},2500);
+   armTimer(14000);
+ }
+ btns.forEach(function(b){b.addEventListener("click",function(){
+   var act=b.getAttribute("data-act");
+   if(act==="surprise")act=SURPRISE[Math.floor(Math.random()*SURPRISE.length)];
+   send(act);});});
+ function present(r){
+   var m=r.meta||{},from=m.from_name||r.name||"Someone",
+       act=ACT[m.action]?m.action:"wave",a=ACT[act];
+   current={from:from,fromDevice:m.from_device||""};
+   icon.textContent=a.icon;icon.className="wt-icon "+a.cls;
+   title.textContent=from+" "+a.verb+"! "+a.icon;
+   sub.textContent="Send something silly back!";
+   btns.forEach(function(b){b.disabled=false;});
+   el.classList.add("show");
+   playSound(act);
+   try{if(navigator.vibrate)navigator.vibrate(act==="fart"?[60,40,90]:60);}catch(e){}
+   armTimer(14000);
  }
  function showNext(){
    if(showing||!queue.length)return;showing=true;
-   var r=queue.shift(),m=r.meta||{},from=m.from_name||r.name||"Someone";
-   text.textContent=from+" waved at you!";
-   back.textContent="Wave back";back.disabled=false;
-   back.onclick=function(){if(sendBack(from,m.from_device)){back.textContent="👋 sent";back.disabled=true;clearTimeout(timer);timer=setTimeout(hide,1200)}};
-   el.classList.add("show");
-   try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}
-   clearTimeout(timer);timer=setTimeout(hide,9000);
+   present(queue.shift());
  }
  function poll(){
    if(polling||document.hidden)return;polling=true;
    var url=EP+"?game=progressive-drawing-game&board=wave&limit=100&t="+Date.now();
-   fetch(url).then(function(r){return r.json()}).then(function(d){
-     var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[]}catch(e){}
-     var seenSet={};seen.forEach(function(id){seenSet[id]=1});
+   fetch(url).then(function(r){return r.json();}).then(function(d){
+     var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[];}catch(e){}
+     var seenSet={};seen.forEach(function(id){seenSet[id]=1;});
      var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().toLowerCase(),now=Date.now();
      (d.scores||[]).forEach(function(r){
        if(!r||!r.run_id||seenSet[r.run_id])return;
@@ -2107,14 +2212,20 @@ try{
        if(!isFinite(t)||now-t>5*60*1000||t>now+5*60*1000)return;
        if(myDevice&&m.from_device===myDevice)return;
        var toMe=(myDevice&&m.to_device===myDevice)||(myName&&String(m.to_name||"").toLowerCase()===myName);
-       if(toMe)queue.push(r);
+       if(!toMe)return;
+       /* Mid-exchange with the same person: update the open card at once
+          instead of queueing behind it, so it ping-pongs. */
+       if(showing&&current&&((m.from_device&&m.from_device===current.fromDevice)||
+          String(m.from_name||r.name||"").toLowerCase()===current.from.toLowerCase())){
+         present(r);
+       }else queue.push(r);
      });
      ss("jjhq_waves_seen",JSON.stringify(seen.slice(-500)));
      showNext();
-   }).catch(function(){}).then(function(){polling=false});
+   }).catch(function(){}).then(function(){polling=false;});
  }
- poll();setInterval(poll,15000);
- document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
+ poll();setInterval(poll,10000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
 </script></body>
