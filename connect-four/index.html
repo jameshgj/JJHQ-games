@@ -506,6 +506,47 @@ div.gameRow{cursor:default}
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style><style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style>
+<style id="arena-fit">
+/* Consolidated arena (James, 24 Dec 15:51 PT): whole game on one
+   phone screen, no scrolling, no huge turn banner/buttons. */
+#s-game .toprow h1{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#boardFrame{margin-top:6px;padding:9px 9px 10px;width:min(100%,440px,calc((100dvh - 252px)*1.14))}
+#versus{gap:6px}
+.vchip{padding:5px 8px!important;min-height:0!important}
+.vchip .ava{width:38px!important;height:38px!important;flex:0 0 38px!important}
+.vchip b{font-size:13.5px!important;line-height:1.1;white-space:nowrap}
+.vchip small{font-size:11.5px!important;line-height:1.1}
+#status{margin:7px auto 0;width:fit-content;max-width:100%;padding:5px 14px;font-size:16.5px;min-height:0;flex-wrap:nowrap;white-space:nowrap}
+#status.hasTools{padding:4px 8px 4px 14px}
+#status .iconTool{width:32px;height:32px;min-width:32px}
+#sub{margin:4px 6px 0;font-size:12.5px;min-height:0;line-height:1.25}
+#sliderHint{min-height:0;margin:0;font-size:12px}
+#sliderHint:empty{display:none}
+#dropSlider{height:46px;margin:0 7px 2px}
+#sliderPiece{width:44px!important;height:44px!important}
+#banner{min-height:0;margin:4px 0 0;font-size:19px}
+#banner:empty{display:none}
+#gameBtns{margin-top:7px}
+#gameBtns .ghost{min-height:42px;padding:8px 14px;font-size:14.5px}
+#s-game .legs{display:none}
+.wrap{padding-bottom:12px}
+/* live games on the entry home, like Battleships (James 15:41) */
+#entryGames{width:min(100%,440px);margin:8px auto 12px;text-align:left}
+#entryGames h2{font-size:19px;margin:0 2px 8px;color:#ffe9a8;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#entryGames .gameWrap{margin-top:8px}
+#entryGames .gameRow{background:rgba(255,247,234,.14);border:0}
+#entryGames .gameWrap.doneRow{display:none}
+.challengeBox{border:0;background:transparent;padding:0;margin-top:2px}
+.challengeBox h3{margin:2px 0 8px;font-size:17px;color:#ffe9a8}
+.sidePick{margin:8px 0 2px}
+.sidePick button{padding:9px 6px}
+.sidePick svg{width:44px;height:44px}
+@media(max-height:700px){
+ #boardFrame{width:min(100%,440px,calc((100dvh - 238px)*1.14))}
+ #sub{display:none}
+ .vchip .ava{width:32px!important;height:32px!important;flex-basis:32px!important}
+}
+</style>
 </head><body>
 <canvas id="snow"></canvas>
 <div class="wrap">
@@ -514,6 +555,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen on" id="s-entry">
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
+ <div id="entryGames" hidden></div>
  <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family" title="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11.5 L34.5 24 L14 36.5 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/></svg></button>
  <p class="entryNote">Live competitive — play live, or take turns over days.</p></div>
 </section>
@@ -531,16 +573,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <div class="lobbyConsole">
  <div class="card"><h2>Your games</h2><div id="lobbyNotices"></div><div id="myGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>Waiting to join</h2><div id="openGames"><p class="empty">Loading…</p></div></div>
- <div class="card"><h2>New game — who are you?</h2>
+ <div class="card"><h2>New game — who against?</h2>
+  <div class="challengeBox" id="challengeBox">
+   <div class="peoplePick" id="challengePeople"><p class="small">Loading family players…</p></div>
+   <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Or type their name" style="font-size:16px;padding:11px">
+   <p class="small">Tap who to play — it lands in their games and they accept or deny. Anyone = open game. You drop first.</p>
+  </div>
   <div class="sidePick">
    <button class="elfB" id="newElf"></button>
    <button class="santaB" id="newSanta"></button>
   </div>
-  <details class="challengeBox" id="challengeBox"><summary>Challenge someone specific</summary>
-   <div class="peoplePick" id="challengePeople"><p class="small">Loading family players…</p></div>
-   <input class="name" id="targetInput" maxlength="15" autocomplete="off" placeholder="Or type their name" style="font-size:16px;padding:11px">
-   <p class="small">Tap a family player and the game lands in their games straight away — they have to accept or deny it. Leave blank and anyone can join. Either way, you drop the first piece first.</p>
-  </details>
  </div>
  </div>
 </section>
@@ -687,7 +729,10 @@ document.addEventListener("click",function(e){
  else if(b.classList.contains("gearBtn"))sndMenu("gear");
  else if(b.classList.contains("danger"))sndMenu("danger");
  else if(b.hasAttribute("data-back")||b.classList.contains("backBtn")||b.id==="settingsBack"||b.id==="howBack"||b.classList.contains("home-pill")||b.classList.contains("celeClose"))sndMenu("back");
- else if(b.classList.contains("gameRow")||b.classList.contains("menuRow"))sndMenu("row");
+ else if(b.classList.contains("acceptB"))sndMenu("play");
+ else if(b.classList.contains("denyB")||b.hasAttribute("data-delete"))sndMenu("danger");
+ else if(b.hasAttribute("data-remind")){bell(1568,0,.13);bell(2093,.09,.11)}
+ else if(b.classList.contains("gameRow")||b.classList.contains("menuRow")||b.classList.contains("rowOpen")||b.classList.contains("personChip"))sndMenu("row");
  else sndMenu("tap");
 });
 (function(){var pat=[[0,0,0,0,0,0,0],[0,0,0,"santa",0,0,0],[0,0,"elf","santa",0,"elf",0],[0,"elf","santa","elf","santa",0,0],["elf","santa","elf","santa","elf","santa",0]];
@@ -904,13 +949,14 @@ function loadChallengePeople(force){
   knownPeople=people.map(function(p){return p.name});
   var box=$("challengePeople");if(!box)return;
   if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
-  box.innerHTML=people.map(function(p){
+  box.innerHTML='<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
+   +people.map(function(p){
    return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
   box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
-   var was=b.classList.contains("sel");
+   var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
    box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
-   if(was){$("targetInput").value=""}
-   else{b.classList.add("sel");$("targetInput").value=b.getAttribute("data-person")}
+   if(was&&who){$("targetInput").value=""}
+   else{b.classList.add("sel");$("targetInput").value=who}
    paintSidePick();
   }});
   var cur=($("targetInput").value||"").trim().toLowerCase();
@@ -921,7 +967,7 @@ function loadChallengePeople(force){
   if($("s-lobby").classList.contains("on"))refreshLobby();
   else if(mode&&mode.g)paintVersus(mode.g,myName());
  })}
-$("challengeBox").addEventListener("toggle",function(){if(this.open)loadChallengePeople()});
+/* who-against picker is open on the lobby now, like Battleships */
 $("targetInput").addEventListener("input",function(){
  var cur=this.value.trim().toLowerCase();
  document.querySelectorAll("#challengePeople .personChip").forEach(function(b){
@@ -1096,7 +1142,7 @@ function refreshLobby(){fetchRows().then(function(rows){
    if(challenged)return '<div class="gameRow yourTurn">'+ava+who
      +'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+g.gid+'">Accept</button>'
      +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
-   return '<div class="gameWrap"><div class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'">'
+   return '<div class="gameWrap'+(g.over?" doneRow":"")+'"><div class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'">'
     +'<button type="button" class="rowOpen" data-gid="'+g.gid+'">'+ava+who+'</button>'
     +'<span class="'+cls+'"><span class="pillTxt">'+st+'</span>'+turnToolsHTML(g,me,true)+'</span></div></div>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
@@ -1104,6 +1150,9 @@ function refreshLobby(){fetchRows().then(function(rows){
    var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
    return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
+ var eg=$("entryGames"),live=mine.filter(function(g){return !g.over});
+ if(eg){eg.hidden=!live.length;
+  eg.innerHTML=live.length?'<h2>Your live games</h2>'+$("myGames").innerHTML:""}
  document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){openFamilyGame(b.getAttribute("data-gid"))}});
  document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){joinGame(b.getAttribute("data-join"))}});
  document.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){acceptChallenge(b.getAttribute("data-accept"))}});
@@ -1535,6 +1584,7 @@ function playCol(col){ac();
 (function(){try{
  var q=new URLSearchParams(location.search);
  if(!myName())return;
+ if(!q.get("game")&&!q.get("challenge")){loadChallengePeople();refreshLobby()}
  if(q.get("game"))openFamilyGame(q.get("game"));
  else if(q.get("challenge"))openLobby();
 }catch(e){}})();
