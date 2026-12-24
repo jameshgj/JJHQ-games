@@ -66,6 +66,7 @@
   .chip:active{transform:scale(.96);}
   .setup-chip{width:100%;text-align:center;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .chip-row{display:flex;gap:10px;justify-content:center;margin-top:12px;}
+  .chip-row .chip{flex:1;max-width:150px;}
   .best-line{text-align:center;font-weight:900;color:#ffe9a8;margin-top:12px;font-size:15px;min-height:20px;}
   .sound-test{width:100%;margin-top:12px;}
   .sound-hint{text-align:center;font-weight:800;color:#c9d3ff;margin:8px 2px 0;font-size:13px;line-height:1.35;}
@@ -206,11 +207,11 @@
   /* ---------- action bar ---------- */
   .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px;}
   .act{
-    position:relative;border:0;border-radius:20px;padding:10px 2px 8px;min-height:84px;color:#232a5e;
+    position:relative;border:0;border-radius:20px;padding:9px 2px 7px;min-height:78px;color:#232a5e;
     background:linear-gradient(180deg,#ffffff,#e6ecff);box-shadow:0 5px 0 rgba(16,20,60,.35);
     font-weight:900;font-size:13px;line-height:1.15;overflow:hidden;
   }
-  .act .ic{font-size:32px;display:block;line-height:1.15;}
+  .act .ic{font-size:30px;display:block;line-height:1.15;}
   .act:active{transform:translateY(3px);}
   /* No button ever glows with the answer (James, Dec 24): the thought
      bubble is the only clue — look up, then choose below. Buttons stay
@@ -286,17 +287,17 @@
     <h1 class="title" style="flex:1;">Shush, Silly <span class="duck-word">Duck!</span></h1>
     <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/">🏠 Home</a>
   </div>
-  <p class="tagline" id="entryTagline">Pet, brush and cuddle the upset duck quiet — don't wake the baby!</p>
+  <p class="tagline" id="entryTagline">Keep the duck quiet. Don't wake the baby!</p>
   <div class="scene" id="entryScene" aria-hidden="true"></div>
   <button class="chip setup-chip" id="setupChip" type="button"></button>
   <div style="height:12px;"></div>
   <button class="play-btn" id="playBtn" type="button">▶ Play</button>
   <div class="chip-row">
     <button class="chip" id="boardBtn" type="button">🏆 Board</button>
+    <button class="chip" id="soundTestBtn" type="button">🔊 Sound</button>
     <button class="chip" id="gearBtn" type="button">⚙️ Gear</button>
   </div>
-  <button class="chip sound-test" id="soundTestBtn" type="button">🔊 Test sound — quack!</button>
-  <p class="sound-hint">No quack? Check the silent switch 🔕 and volume — the duck quacks louder the more upset he gets.</p>
+  <p class="sound-hint" id="soundHint" hidden>No sound? Silent switch 🔕 + volume up.</p>
   <div class="best-line" id="bestLine"></div>
 </section>
 
@@ -398,13 +399,13 @@
   <div class="sheet-card">
     <h2>⚙️ Gear</h2>
     <div class="gear-row">
-      <div class="grow">🔊 Sound<small>Quacks, purrs and opera</small></div>
+      <div class="grow">🔊 Sound<small>Tap to compare happy vs angry</small></div>
       <button class="toggle" id="gearMute" type="button" aria-pressed="true">On</button>
     </div>
     <div class="sound-previews" aria-label="Duck sound previews">
-      <button class="chip" id="sndHappyBtn" type="button">🦆 Happy quack</button>
-      <button class="chip" id="sndAngryBtn" type="button">💢 Angry quack</button>
-      <button class="chip" id="sndContentBtn" type="button">💛 Content sigh</button>
+      <button class="chip" id="sndHappyBtn" type="button">💛 Happy</button>
+      <button class="chip" id="sndAngryBtn" type="button">💢 Angry</button>
+      <button class="chip" id="sndContentBtn" type="button">😌 Content</button>
     </div>
     <div class="gear-row">
       <div class="grow">✏️ Your name<small>Shared with the other JJHQ games</small></div>
@@ -420,12 +421,10 @@
   </div>
   <div class="sheet-card">
     <h2>❓ How to play</h2>
-    <div class="how-step"><span class="ic">🦆</span><span>The duck gets <b>upset</b> and quacks louder and sillier — honks, trumpet, even opera!</span></div>
-    <div class="how-step"><span class="ic">💭</span><span>His <b>thought bubble</b> is the only clue — no button glows! Sometimes it's a picture, sometimes a silly riddle, and in later rounds <b>two wishes</b> in a row. Look up, then choose below 👀</span></div>
-    <div class="how-step"><span class="ic">✋</span><span><b>Stroke</b> him to pet, tap 🪮 then stroke to brush, tap 🍞 for a snack, <b>hold</b> 🤗 to cuddle, tap 🎵 to sing.</span></div>
-    <div class="how-step"><span class="ic">💢</span><span>The <b>wished-for thing</b> calms him extra and scores full points ✨ The <b>wrong thing</b> makes him cross — angry quack, upset up, <b>points off!</b> A pet or cuddle in between earns a small <b>bonus</b> 💛</span></div>
-    <div class="how-step"><span class="ic">😴</span><span>If he stays super loud, the <b>wake-up meter</b> fills… and the sleeper wakes!</span></div>
-    <div class="how-step"><span class="ic">💛</span><span>Keep him calm for a streak, survive the rounds — he gets upset faster each round!</span></div>
+    <div class="how-step"><span class="ic">💭</span><span>Read his <b>thought bubble</b> — picture or riddle. No button glows!</span></div>
+    <div class="how-step"><span class="ic">✋</span><span>Stroke to pet · 🪮 then stroke to brush · 🍞 snack · <b>hold</b> 🤗 cuddle · 🎵 sing.</span></div>
+    <div class="how-step"><span class="ic">💛</span><span>Right wish = full points. Wrong wish = angry, <b>points off</b>. Pet/cuddle = small bonus.</span></div>
+    <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes!</span></div>
   </div>
   <div class="spacer"></div>
 </section>
@@ -707,8 +706,15 @@ function duckVoice(o){
   var lp = ac.createBiquadFilter(); lp.type="lowpass";
   lp.frequency.value = o.bright||4200; lp.Q.value = 0.4;
   env.connect(lp); lp.connect(masterGain);
-  var shaper = ac.createWaveShaper(); shaper.curve = _distCurve;
-  shaper.oversample = "2x"; shaper.connect(env);
+  var drive = o.drive==null ? 2.2 : o.drive, shaper = null;
+  if(drive > 0){
+    if(drive !== 2.2){
+      var dc = new Float32Array(256);
+      for(var di=0;di<256;di++){ var dx=di/128-1; dc[di]=Math.tanh(drive*dx); }
+      shaper = ac.createWaveShaper(); shaper.curve = dc;
+    } else { shaper = ac.createWaveShaper(); shaper.curve = _distCurve; }
+    shaper.oversample = "2x"; shaper.connect(env);
+  }
   var osc = ac.createOscillator(); osc.type = o.type||"sawtooth";
   osc.frequency.setValueAtTime(f0*0.94, t0);
   osc.frequency.linearRampToValueAtTime(f0, t0+0.025);       /* bite */
@@ -724,7 +730,7 @@ function duckVoice(o){
   jit.frequency.value = 11+Math.random()*7; jitG.gain.value = f0*0.012;
   jit.connect(jitG); jitG.connect(osc.frequency);
   jit.start(t0); jit.stop(t0+dur+0.03);
-  osc.connect(shaper);
+  osc.connect(shaper || env);
   /* formants: the nasal duck body. Parallel bandpasses off the source. */
   var formants = o.formants || [[900,0.9,2.2],[1750,0.55,3],[2850,0.3,4]];
   formants.forEach(function(fm){
@@ -737,7 +743,7 @@ function duckVoice(o){
   });
   /* chest sub-harmonic for body on small speakers */
   var sub = ac.createOscillator(), subG = ac.createGain();
-  sub.type = "square";
+  sub.type = o.subType || "square";
   sub.frequency.setValueAtTime(f0/2, t0);
   sub.frequency.exponentialRampToValueAtTime(Math.max(40,f1/2), t0+dur);
   subG.gain.value = o.sub==null?0.22:o.sub;
@@ -747,26 +753,41 @@ function duckVoice(o){
   if(o.noise) noiseSweep(dur*0.9, o.noiseF||1700, (o.noiseF||1700)*0.55,
                          vol*o.noise, o.at||0, "bandpass", 0.8);
 }
-function happyQuack(at, vol){
-  /* bright, short, pitch falls gently — pleased duck */
-  duckVoice({at:at||0, dur:0.17, f0:660, f1:440, vol:vol||0.42,
-    rasp:0.22, raspHz:30, noise:0.16, noiseF:2200, bright:5200, sub:0.14,
-    formants:[[1050,0.85,2.2],[2100,0.6,3],[3300,0.32,4]]});
+function happyQuack(at, vol, mul){
+  /* James Dec 24: the old happy quack SOUNDED angry — same sawtooth,
+     distortion, rasp and brightness as the cross one, just higher.
+     Happy is now a different animal: a soft round "wenk" — triangle
+     source, NO distortion, almost no rasp or breath, low warm
+     formants, slow swell attack, low pitch settling down. Content,
+     not shouting. */
+  mul = mul || 1;
+  duckVoice({at:at||0, dur:0.3, f0:395*mul, f1:282*mul, vol:vol||0.5,
+    type:"triangle", drive:0, attack:0.07, hold:0.32,
+    rasp:0.035, raspHz:17, noise:0.012, noiseF:900, bright:1750,
+    sub:0.4, subType:"sine", vibrato:0.008, vibratoHz:5,
+    formants:[[620,1,1.3],[1240,0.32,2],[1900,0.1,2.5]]});
 }
-function sndHappy(){ happyQuack(0); happyQuack(0.19, 0.36); }
+function sndHappy(){
+  /* two-note settle: second wenk lower and softer, like a sigh */
+  happyQuack(0, 0.52); happyQuack(0.34, 0.4, 0.86);
+  tone(196, 175, 0.5, "sine", 0.07, 0.05, true);   /* warm chest purr */
+}
 function angryQuack(at, vol){
-  /* lower, longer, harsher: hard drop, heavy rasp + breath, dark formants */
-  duckVoice({at:at||0, dur:0.34, f0:430, f1:175, vol:vol||0.31,
-    rasp:0.5, raspHz:38, noise:0.4, noiseF:1300, bright:3400, sub:0.3,
-    attack:0.006, hold:0.55,
-    formants:[[760,1,2.4],[1450,0.65,3],[2350,0.35,4]]});
+  /* opposite of happy in every dimension: sawtooth, heavy distortion,
+     hard instant attack, sharp pitch stab down, fast harsh rasp,
+     lots of breath, bright nasal formants. Short and spiky. */
+  duckVoice({at:at||0, dur:0.19, f0:645, f1:238, vol:vol||0.34,
+    type:"sawtooth", drive:3.4, attack:0.004, hold:0.3,
+    rasp:0.68, raspHz:47, noise:0.5, noiseF:1900, bright:5400, sub:0.22,
+    formants:[[980,1,2.6],[2050,0.7,3.2],[3200,0.4,4]]});
 }
 function sndAngry(){
-  angryQuack(0); angryQuack(0.24, 0.29); angryQuack(0.46, 0.25);
+  /* rapid triple stab — QUACK-QUACK-QUACK, no gaps to relax in */
+  angryQuack(0, 0.36); angryQuack(0.17, 0.33); angryQuack(0.34, 0.3);
 }
 function peep(at, vol){
   duckVoice({at:at||0, dur:0.15, f0:980, f1:640, vol:vol||0.3, type:"triangle",
-    rasp:0.1, raspHz:26, noise:0.07, noiseF:2800, bright:6000, sub:0.05,
+    drive:0, attack:0.03, rasp:0.03, raspHz:20, noise:0.02, noiseF:2200, bright:3800, sub:0.05, subType:"sine",
     formants:[[1500,0.7,2.5],[2900,0.4,3.5]]});
 }
 function sndContent(at){
@@ -774,7 +795,7 @@ function sndContent(at){
   /* content sigh: breath out + low happy hum settling down */
   noiseSweep(0.55, 900, 380, 0.12, at, "lowpass", 0.6);
   duckVoice({at:at+0.05, dur:0.5, f0:330, f1:215, vol:0.2, type:"triangle",
-    rasp:0.16, raspHz:22, noise:0.05, bright:2600, sub:0.12, attack:0.06,
+    drive:0, rasp:0.05, raspHz:18, noise:0.02, bright:1900, sub:0.2, subType:"sine", attack:0.08,
     hold:0.5, formants:[[700,0.7,2],[1400,0.35,3]]});
   peep(at+0.42, 0.16);
 }
@@ -850,8 +871,8 @@ function sndAction(kind, ev){
   }
   if(angry){ sndAngry(); return; }                           /* cross duck! */
   if(matched){
-    tone(880,880,0.14,"sine",0.1,0.05); tone(1319,1319,0.2,"sine",0.1,0.16);
-    happyQuack(0.14, 0.44); happyQuack(0.32, 0.34);
+    tone(330,330,0.4,"sine",0.06,0.02); tone(415,415,0.4,"sine",0.05,0.06);
+    happyQuack(0.1, 0.52); happyQuack(0.44, 0.4, 0.86);
   } else if(bonus){
     tone(784,784,0.14,"sine",0.09,0.05);
     if(kind!=="cuddle") sndContent(0.1);
@@ -859,7 +880,7 @@ function sndAction(kind, ev){
 }
 function sndWake(){ sndAngry(); tone(880,660,0.3,"square",0.2,0.55); }
 function sndClick(){ tone(700,520,0.08,"triangle",0.12); }
-function sndRound(){ happyQuack(0,0.36); peep(0.18,0.28); happyQuack(0.34,0.4); }
+function sndRound(){ sndHappy(); }
 
 /* ================= core game logic =================
    Pure-ish state machine: stepGame + applyAction drive both the live
@@ -1213,7 +1234,7 @@ function refreshMute(){
   gm.textContent = muted ? "Off" : "On";
   gm.setAttribute("aria-pressed", muted?"false":"true");
   var st = $("soundTestBtn");
-  if(st) st.textContent = muted ? "🔇 Sound is OFF — tap to turn on + quack" : "🔊 Test sound — quack!";
+  if(st) st.textContent = muted ? "🔇 Sound is OFF — tap to turn on + quack" : "🔊 Sound";
 }
 function setMuted(m){
   muted = m; storeSet("shush_muted", m?"1":"0"); refreshMute();
@@ -1672,7 +1693,7 @@ $("playBtn").onclick = function(){ unlockAudio(); sndClick(); startGame(); };
 $("soundTestBtn").onclick = function(){
   if(muted){ muted = false; storeSet("shush_muted","0"); refreshMute(); }
   unlockAudio(); sndHappy();
-  this.textContent = "🦆 Happy quack! No sound? Check the silent switch 🔕";
+  this.textContent = "💛 Happy quack"; var sh=$("soundHint"); if(sh) sh.hidden=false;
   setTimeout(refreshMute, 2800);
 };
 function previewSound(fn){
