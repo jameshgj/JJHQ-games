@@ -10,7 +10,7 @@
 <meta property="og:title" content="JJHQ Games &amp; Books">
 <meta property="og:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D6&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="JJHQ Games &amp; Books">
 <meta name="twitter:description" content="Pick a game or a book! Family games and bedtime stories from JJHQ.">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D6&amp;output=png&amp;w=1200&amp;h=630">
 <link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
 <link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest">
@@ -154,7 +154,7 @@
   .badge{ background:var(--badge-bg); color:var(--badge-ink); font-size:11.5px; font-weight:800; padding:4px 9px; border-radius:999px; white-space:nowrap; }
   .tile .badge.badge-soon{ background:var(--ink); color:var(--bg); font-size:12.5px; line-height:1.3; padding:6px 11px; white-space:normal; }
   .tile .badge.badge-jjhq{ background:#f5b942; color:#2b2140; font-size:12px; line-height:1.3; padding:6px 10px; white-space:normal; }
-  .t-humbird .face{ background:linear-gradient(150deg,#1f8acb,#155fa8); }
+  .t-humbird .face{ background:linear-gradient(155deg,#5b2a9d 0%,#8e2a9e 55%,#d6336c 100%); }
   .t-xmas .face{ background:linear-gradient(150deg,#22854d,#0f5c2e); }
   .t-minecraft .face{ background:linear-gradient(150deg,#8a5a33,#5d3a1e); }
   .t-dream .face{ background:linear-gradient(150deg,#3d4fa8,#232c6e); }
@@ -688,25 +688,37 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <a class="tile t-humbird" target="_top" data-sound="humbird" href="https://jameshgj.github.io/JJHQ-games/humbird/">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-          <path d="M6 82 Q 42 30 78 58 T 150 34 T 196 52" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" opacity=".8"/>
-          <rect x="160" y="-4" width="30" height="42" rx="5" fill="#2e9e5b"/><rect x="155" y="34" width="40" height="13" rx="4" fill="#35b96a"/>
-          <rect x="160" y="82" width="30" height="34" rx="5" fill="#2e9e5b"/><rect x="155" y="71" width="40" height="13" rx="4" fill="#35b96a"/>
-          <g class="bob">
-            <path d="M38 66 L14 82 L24 58 Z" fill="#0e8a6d"/>
-            <ellipse cx="62" cy="56" rx="30" ry="21" fill="#12b886" transform="rotate(-14 62 56)"/>
-            <ellipse cx="70" cy="63" rx="18" ry="12" fill="#b8f3e2" transform="rotate(-14 70 63)"/>
-            <circle cx="90" cy="42" r="15" fill="#0ca678"/>
-            <path d="M88 30 q4-12 14-14 q-2 10-8 14z" fill="#e84393"/>
-            <circle cx="95" cy="40" r="3.4" fill="#17301f"/><circle cx="96.4" cy="38.6" r="1.2" fill="#fff"/>
-            <path d="M103 44 L138 52 L104 52 Z" fill="#f5b942"/>
-            <ellipse class="wing" cx="56" cy="48" rx="17" ry="8" fill="#e84393" transform="rotate(-32 56 48)"/>
+          <!-- pipes dominate: two chunky green pipe pairs, bird threads the gap -->
+          <g>
+            <rect x="6" y="-6" width="34" height="46" rx="4" fill="#1e9e57"/><rect x="1" y="36" width="44" height="14" rx="4" fill="#27c46b"/>
+            <rect x="6" y="84" width="34" height="32" rx="4" fill="#1e9e57"/><rect x="1" y="72" width="44" height="14" rx="4" fill="#27c46b"/>
+            <rect x="13" y="-6" width="7" height="42" fill="#5fe08f" opacity=".8"/><rect x="13" y="86" width="7" height="30" fill="#5fe08f" opacity=".8"/>
           </g>
-          <path class="soundwave" d="M116 30 q10 10 0 22" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round"/>
-          <path class="soundwave d1" d="M128 24 q14 16 0 34" fill="none" stroke="#ffe066" stroke-width="4" stroke-linecap="round"/>
+          <g>
+            <rect x="160" y="-6" width="34" height="30" rx="4" fill="#1e9e57"/><rect x="155" y="20" width="44" height="14" rx="4" fill="#27c46b"/>
+            <rect x="160" y="70" width="34" height="46" rx="4" fill="#1e9e57"/><rect x="155" y="58" width="44" height="14" rx="4" fill="#27c46b"/>
+            <rect x="167" y="-6" width="7" height="26" fill="#5fe08f" opacity=".8"/><rect x="167" y="72" width="7" height="44" fill="#5fe08f" opacity=".8"/>
+          </g>
+          <!-- hum soundwaves + music notes streaming from beak -->
+          <path class="soundwave" d="M118 38 q9 9 0 20" fill="none" stroke="#ffe066" stroke-width="4.5" stroke-linecap="round"/>
+          <path class="soundwave d1" d="M130 31 q13 16 0 34" fill="none" stroke="#ffe066" stroke-width="4.5" stroke-linecap="round"/>
+          <text class="twinkle" x="140" y="24" font-size="17" fill="#fff">♪</text>
+          <text class="twinkle d1" x="58" y="22" font-size="14" fill="#ffd6f2">♫</text>
+          <text class="twinkle d2" x="122" y="92" font-size="15" fill="#fff">♪</text>
+          <g class="bob">
+            <path d="M72 62 L52 76 L60 54 Z" fill="#0e8a6d"/>
+            <ellipse cx="88" cy="56" rx="24" ry="17" fill="#12b886" transform="rotate(-12 88 56)"/>
+            <ellipse cx="94" cy="62" rx="14" ry="9" fill="#b8f3e2" transform="rotate(-12 94 62)"/>
+            <circle cx="108" cy="45" r="12" fill="#0ca678"/>
+            <path d="M106 35 q3-10 12-12 q-2 9-7 12z" fill="#ffe066"/>
+            <circle cx="112" cy="43" r="2.8" fill="#17301f"/><circle cx="113.2" cy="41.8" r="1" fill="#fff"/>
+            <path d="M118 48 L142 54 L119 55 Z" fill="#f5b942"/>
+            <ellipse class="wing" cx="84" cy="49" rx="14" ry="7" fill="#ffe066" transform="rotate(-32 84 49)"/>
+          </g>
         </svg></span>
         <span class="title">HumBird Arena</span>
-        <span class="desc">Hum or tap to fly</span>
-        <span class="badges"><span class="badge">🎤 hum to fly</span></span>
+        <span class="desc">Hum through the pipes!</span>
+        <span class="badges"><span class="badge">🎤 hum = climb</span></span>
       </span>
     </a>
 
