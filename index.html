@@ -194,14 +194,14 @@
   .t-rlgl .face::before{ background:rgba(90,90,120,.14); }
   .t-draw .face{ border-color:#e85d9e !important; }
   .t-draw .face::before{ background:rgba(232,93,158,.13); }
-  .t-c4 .face{ border-color:#1f9d63 !important; }
+  .t-c4 .face{ border-color:#1f9d63 !important; background:linear-gradient(150deg,#1c7a45,#0b3d22); }
   .t-battleships .face{ border-color:#1479c9 !important; }
   .t-battleships .face::before{ background:rgba(20,121,201,.14); }
   .t-battleships .scene svg{ width:100%; margin-left:0; }
   .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
   .tile.coming-soon .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
   .t-battleships .badges,.t-c4 .badges{ padding-bottom:2px; }
-  .t-c4 .face-front .scene,.t-battleships .face-front .scene{ min-height:62px; flex-basis:62px; }
+  .t-c4 .face .scene,.t-battleships .face-front .scene{ min-height:62px; flex-basis:62px; }
   .t-c4 .title{ font-size:18.5px; }
   .t-c4 .desc{ font-size:13px; }
   .t-c4 .badge.badge-soon{ padding:5px 10px; font-size:12px; }
@@ -554,7 +554,7 @@
   .tile .badge.badge-soon,.tile .badge.badge-jjhq{white-space:nowrap;padding:5px 9px;font-size:11.5px}
   .tile.coming-soon{min-height:300px}
   .tile.coming-soon .face-front .scene{min-height:60px;flex-basis:60px}
-  .t-c4 .face-front .scene,.t-battleships .face-front .scene{min-height:54px;flex-basis:54px}
+  .t-c4 .face .scene,.t-battleships .face-front .scene{min-height:54px;flex-basis:54px}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -689,6 +689,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
+    <a class="tile t-c4" target="_top" data-update="connect-four" href="https://jameshgj.github.io/JJHQ-games/connect-four/" aria-label="Elf vs Santa Connect Four — new live competitive game!">
+      <span class="face">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <rect x="34" y="4" width="132" height="100" rx="10" fill="#8a4b1d"/>
+            <rect x="40" y="9" width="120" height="90" rx="8" fill="#166b3d"/>
+            <circle cx="52" cy="18" r="8.5" fill="#eef6ee"/><circle cx="76" cy="18" r="8.5" fill="#eef6ee"/><circle cx="100" cy="18" r="8.5" fill="#eef6ee"/><circle cx="124" cy="18" r="8.5" fill="#eef6ee"/><circle cx="148" cy="18" r="8.5" fill="#eef6ee"/><circle cx="52" cy="37" r="8.5" fill="#eef6ee"/><circle cx="76" cy="37" r="8.5" fill="#eef6ee"/><circle cx="100" cy="37" r="8.5" fill="#1f9d63"/><circle cx="100" cy="38" r="4.6" fill="#ffd9b3"/><path d="M95 36 Q100 28 105 36 Q100 33 95 36Z" fill="#128a4c"/><circle cx="124" cy="37" r="8.5" fill="#eef6ee"/><circle cx="148" cy="37" r="8.5" fill="#eef6ee"/><circle cx="52" cy="56" r="8.5" fill="#eef6ee"/><circle cx="76" cy="56" r="8.5" fill="#e23b3b"/><circle cx="76" cy="57" r="4.6" fill="#ffd9b3"/><path d="M71 55 Q76 47 81 55 Q76 52 71 55Z" fill="#c62828"/><circle cx="100" cy="56" r="8.5" fill="#1f9d63"/><circle cx="100" cy="57" r="4.6" fill="#ffd9b3"/><path d="M95 55 Q100 47 105 55 Q100 52 95 55Z" fill="#128a4c"/><circle cx="124" cy="56" r="8.5" fill="#eef6ee"/><circle cx="148" cy="56" r="8.5" fill="#eef6ee"/><circle cx="52" cy="75" r="8.5" fill="#1f9d63"/><circle cx="52" cy="76" r="4.6" fill="#ffd9b3"/><path d="M47 74 Q52 66 57 74 Q52 71 47 74Z" fill="#128a4c"/><circle cx="76" cy="75" r="8.5" fill="#e23b3b"/><circle cx="76" cy="76" r="4.6" fill="#ffd9b3"/><path d="M71 74 Q76 66 81 74 Q76 71 71 74Z" fill="#c62828"/><circle cx="100" cy="75" r="8.5" fill="#e23b3b"/><circle cx="100" cy="76" r="4.6" fill="#ffd9b3"/><path d="M95 74 Q100 66 105 74 Q100 71 95 74Z" fill="#c62828"/><circle cx="124" cy="75" r="8.5" fill="#1f9d63"/><circle cx="124" cy="76" r="4.6" fill="#ffd9b3"/><path d="M119 74 Q124 66 129 74 Q124 71 119 74Z" fill="#128a4c"/><circle cx="148" cy="75" r="8.5" fill="#eef6ee"/><circle cx="52" cy="94" r="8.5" fill="#e23b3b"/><circle cx="52" cy="95" r="4.6" fill="#ffd9b3"/><path d="M47 93 Q52 85 57 93 Q52 90 47 93Z" fill="#c62828"/><circle cx="76" cy="94" r="8.5" fill="#1f9d63"/><circle cx="76" cy="95" r="4.6" fill="#ffd9b3"/><path d="M71 93 Q76 85 81 93 Q76 90 71 93Z" fill="#128a4c"/><circle cx="100" cy="94" r="8.5" fill="#1f9d63"/><circle cx="100" cy="95" r="4.6" fill="#ffd9b3"/><path d="M95 93 Q100 85 105 93 Q100 90 95 93Z" fill="#128a4c"/><circle cx="124" cy="94" r="8.5" fill="#e23b3b"/><circle cx="124" cy="95" r="4.6" fill="#ffd9b3"/><path d="M119 93 Q124 85 129 93 Q124 90 119 93Z" fill="#c62828"/><circle cx="148" cy="94" r="8.5" fill="#1f9d63"/><circle cx="148" cy="95" r="4.6" fill="#ffd9b3"/><path d="M143 93 Q148 85 153 93 Q148 90 143 93Z" fill="#128a4c"/>
+            <text x="8" y="34" font-size="20">🎄</text><text x="172" y="34" font-size="20">🎄</text>
+            <g class="bob"><text x="6" y="96" font-size="22">🧝</text></g>
+            <g class="bob"><text x="170" y="96" font-size="22">🎅</text></g>
+          </svg></span>
+          <span class="title">Elf vs Santa Connect Four</span>
+          <span class="desc">Four in a row wins Christmas!</span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
+      </span>
+    </a>
+
     <a class="tile t-elf" target="_top" data-update="elf-bowling" href="https://jameshgj.github.io/JJHQ-games/elf-bowling/" aria-label="Santa Elf Bowling — new game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -992,30 +1008,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <span class="soon-big">🚧 Coming soon!</span>
           <span class="soon-line">Targets are being set up…</span>
           <span class="soon-sub"><span class="badge badge-jjhq">JJHQ only</span> Just for JJHQ at home.</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
-      </span>
-    </button>
-    <button class="tile t-c4 coming-soon" type="button" data-coming-soon data-update="connect-four" aria-expanded="false" aria-label="Elf vs Santa Connect Four — new game, coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
-          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-            <rect x="34" y="4" width="132" height="100" rx="10" fill="#8a4b1d"/>
-            <rect x="40" y="9" width="120" height="90" rx="8" fill="#166b3d"/>
-            <circle cx="52" cy="18" r="8.5" fill="#eef6ee"/><circle cx="76" cy="18" r="8.5" fill="#eef6ee"/><circle cx="100" cy="18" r="8.5" fill="#eef6ee"/><circle cx="124" cy="18" r="8.5" fill="#eef6ee"/><circle cx="148" cy="18" r="8.5" fill="#eef6ee"/><circle cx="52" cy="37" r="8.5" fill="#eef6ee"/><circle cx="76" cy="37" r="8.5" fill="#eef6ee"/><circle cx="100" cy="37" r="8.5" fill="#1f9d63"/><circle cx="100" cy="38" r="4.6" fill="#ffd9b3"/><path d="M95 36 Q100 28 105 36 Q100 33 95 36Z" fill="#128a4c"/><circle cx="124" cy="37" r="8.5" fill="#eef6ee"/><circle cx="148" cy="37" r="8.5" fill="#eef6ee"/><circle cx="52" cy="56" r="8.5" fill="#eef6ee"/><circle cx="76" cy="56" r="8.5" fill="#e23b3b"/><circle cx="76" cy="57" r="4.6" fill="#ffd9b3"/><path d="M71 55 Q76 47 81 55 Q76 52 71 55Z" fill="#c62828"/><circle cx="100" cy="56" r="8.5" fill="#1f9d63"/><circle cx="100" cy="57" r="4.6" fill="#ffd9b3"/><path d="M95 55 Q100 47 105 55 Q100 52 95 55Z" fill="#128a4c"/><circle cx="124" cy="56" r="8.5" fill="#eef6ee"/><circle cx="148" cy="56" r="8.5" fill="#eef6ee"/><circle cx="52" cy="75" r="8.5" fill="#1f9d63"/><circle cx="52" cy="76" r="4.6" fill="#ffd9b3"/><path d="M47 74 Q52 66 57 74 Q52 71 47 74Z" fill="#128a4c"/><circle cx="76" cy="75" r="8.5" fill="#e23b3b"/><circle cx="76" cy="76" r="4.6" fill="#ffd9b3"/><path d="M71 74 Q76 66 81 74 Q76 71 71 74Z" fill="#c62828"/><circle cx="100" cy="75" r="8.5" fill="#e23b3b"/><circle cx="100" cy="76" r="4.6" fill="#ffd9b3"/><path d="M95 74 Q100 66 105 74 Q100 71 95 74Z" fill="#c62828"/><circle cx="124" cy="75" r="8.5" fill="#1f9d63"/><circle cx="124" cy="76" r="4.6" fill="#ffd9b3"/><path d="M119 74 Q124 66 129 74 Q124 71 119 74Z" fill="#128a4c"/><circle cx="148" cy="75" r="8.5" fill="#eef6ee"/><circle cx="52" cy="94" r="8.5" fill="#e23b3b"/><circle cx="52" cy="95" r="4.6" fill="#ffd9b3"/><path d="M47 93 Q52 85 57 93 Q52 90 47 93Z" fill="#c62828"/><circle cx="76" cy="94" r="8.5" fill="#1f9d63"/><circle cx="76" cy="95" r="4.6" fill="#ffd9b3"/><path d="M71 93 Q76 85 81 93 Q76 90 71 93Z" fill="#128a4c"/><circle cx="100" cy="94" r="8.5" fill="#1f9d63"/><circle cx="100" cy="95" r="4.6" fill="#ffd9b3"/><path d="M95 93 Q100 85 105 93 Q100 90 95 93Z" fill="#128a4c"/><circle cx="124" cy="94" r="8.5" fill="#e23b3b"/><circle cx="124" cy="95" r="4.6" fill="#ffd9b3"/><path d="M119 93 Q124 85 129 93 Q124 90 119 93Z" fill="#c62828"/><circle cx="148" cy="94" r="8.5" fill="#1f9d63"/><circle cx="148" cy="95" r="4.6" fill="#ffd9b3"/><path d="M143 93 Q148 85 153 93 Q148 90 143 93Z" fill="#128a4c"/>
-            <text x="8" y="34" font-size="20">🎄</text><text x="172" y="34" font-size="20">🎄</text>
-            <g class="bob"><text x="6" y="96" font-size="22">🧝</text></g>
-            <g class="bob"><text x="170" y="96" font-size="22">🎅</text></g>
-          </svg></span>
-          <span class="title">Elf vs Santa Connect Four</span>
-          <span class="desc">Four in a row wins Christmas!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
-        </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">Elves and Santa are lining up their pieces…</span>
-          <span class="soon-sub">Play family live, or take turns over days!</span>
           <span class="soon-back-hint">↩ Tap to go back</span>
         </span>
       </span>

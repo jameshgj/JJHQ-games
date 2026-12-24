@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#14532d"><meta name="description" content="Elf vs Santa Connect Four — drop elf and Santa pieces, get four in a row! Play family live or over days.">
-<meta property="og:title" content="Elf vs Santa Connect Four"><meta property="og:description" content="Elves versus Santa — four in a row wins Christmas! Play anyone in the family, live or over days.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D4&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:title" content="NEW GAME: Elf vs Santa Connect Four"><meta property="og:description" content="Elves versus Santa — four in a row wins Christmas! Play anyone in the family, live or over days.">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="Elf vs Santa Connect Four — elf and Santa pieces on a Christmas board">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/connect-four/">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D4&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fconnect-four%2Fpromo.svg%3Fv%3D5&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><link rel="manifest" href="../manifest.webmanifest">
 <title>Elf vs Santa Connect Four</title>
 <style>
@@ -444,7 +444,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <button class="menuRow" id="soundBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a14 14 0 0 1 14 14c0 9 3 12 5 14H5c2-2 5-5 5-14A14 14 0 0 1 24 6z" fill="#c62828" stroke="#7f1414" stroke-width="2"/><circle cx="24" cy="40" r="4.6" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><path d="M16 15a9 9 0 0 1 6-5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/></svg></span><span class="grow"><span id="soundLabel">Sound on</span><small>Tap to switch — check your silent switch too</small></span><span class="chev">&#8250;</span></button>
  <button class="menuRow" id="nameBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h17l19 19-17 17L6 23z" fill="#ffd166" stroke="#9a6203" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="15" r="4" fill="#14532d"/></svg></span><span class="grow">Your name<small id="nameLabel"></small></span><span class="chev">&#8250;</span></button>
  <div id="settingsGameActions"></div>
- <p class="settingsNote">Live competitive: games wait for the other player, so you can play live or over days. While this game is being tested, a test player joins new games and plays back.</p>
+ <p class="settingsNote">Live competitive: games wait for the other player, so you can play live or over days.</p>
  <button class="big" id="settingsBack">Done</button>
 </section>
 
@@ -611,9 +611,9 @@ function parseMeta(m){if(!m)return{};if(typeof m==="object")return m;try{return 
 function buildGames(rows){var games={};
  rows.slice().sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))}).forEach(function(row){
   var m=parseMeta(row.meta);if(!m.gid)return;
-  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,test:!!m.test,guest:null,moves:[],over:null,created:row.played_at};
+  if(m.t==="create"&&!games[m.gid])games[m.gid]={gid:m.gid,host:row.name,hostSide:m.side,target:m.target||null,guest:null,moves:[],over:null,created:row.played_at};
   var g=games[m.gid];if(!g)return;
-  if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name||(g.test&&isTestName(row.name))))g.guest=row.name;
+  if(m.t==="join"&&!g.guest&&row.name!==g.host&&(!g.target||g.target===row.name))g.guest=row.name;
   if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
   if(m.t==="cancel"&&row.name===g.host)g.over="cancelled";
   if(m.t==="resign")g.over="resign:"+row.name;
@@ -639,52 +639,9 @@ function other(s){return s==="elf"?"santa":"elf"}
 function sideName(g,side){return g.hostSide===side?g.host:g.guest}
 function sideOf(g,name){return name===g.host?g.hostSide:other(g.hostSide)}
 function sideLabel(s){return s==="elf"?"Elf":"Santa"}
-/* ---------- test player (while unreleased) ----------
-   James, 24 Dec: pretend another player joins so the multiplayer flow
-   can be tested — a computer test player ALWAYS joins new games and
-   responds to moves. Multiplayer only: no pass & play / vs computer
-   options. Remove auto-join when James releases the game. */
+/* Legacy test games from before release are hidden from the lobby
+   (reset Dec 24) — no test player joins or plays any more. */
 function isTestName(n){return n==="TestElf"||n==="TestSanta"}
-function testNameFor(g){return other(g.hostSide)==="elf"?"TestElf":"TestSanta"}
-var testTimers={};
-function refreshCurrent(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame();
- else if($("s-lobby").classList.contains("on"))refreshLobby()}
-function scheduleTestOpponent(g){
- if(!g||!g.test||g.over||g.host!==myName())return;
- if(!g.guest){
-  var jk="join:"+g.gid;if(testTimers[jk])return;
-  testTimers[jk]=setTimeout(function(){delete testTimers[jk];
-   fetchRows().then(function(rows){if(rows===null)return;
-    var gg=buildGames(rows)[g.gid];
-    if(!gg||gg.over||gg.guest){refreshCurrent();return}
-    postAs(testNameFor(gg),{t:"join",gid:gg.gid,dev:"test-player",test:1},"c4-join-"+gg.gid+"-"+testNameFor(gg))
-     .then(function(){if($("s-game").classList.contains("on"))sndJoin();refreshCurrent()});
-   });
-  },2600);
-  return;
- }
- if(isTestName(g.guest)&&g.turn===g.guest){
-  var mk="move:"+g.gid+":"+g.moves.length;if(testTimers[mk])return;
-  testTimers[mk]=setTimeout(function(){delete testTimers[mk];
-   /* re-read before moving so a real join/move can never be doubled */
-   fetchRows().then(function(rows){if(rows===null)return;
-    var gg=buildGames(rows)[g.gid];
-    if(!gg||gg.over||gg.guest!==g.guest||gg.turn!==gg.guest||gg.moves.length!==g.moves.length){refreshCurrent();return}
-    var col=botChoose(gg.board,other(gg.hostSide),gg.hostSide);
-    if(col<0)return;
-    postAs(gg.guest,{t:"move",gid:gg.gid,col:col,n:gg.moves.length,test:1},
-     "c4-move-"+gg.gid+"-"+gg.moves.length).then(function(){setTimeout(refreshCurrent,350)});
-   });
-  },1200);
- }
-}
-function botChoose(b,me,you){
- function tryCol(side){for(var c=0;c<COLS;c++){var r=dropRow(b,c);if(r<0)continue;
-   b[r][c]=side;var w=winner(b);b[r][c]=0;if(w)return c}return -1}
- var col=tryCol(me);if(col<0)col=tryCol(you);
- if(col<0){var pref=[3,2,4,1,5,0,6].filter(function(c){return dropRow(b,c)>=0});
-  if(pref.length)col=pref[Math.floor(Math.random()*Math.min(3,pref.length))]}
- return col}
 /* ---------- state ---------- */
 var mode=null; /* multiplayer only: {kind:'family', gid, g, mySide} */
 var lastMoveCount=-1,pollTimer=null;
@@ -701,10 +658,9 @@ function openLobby(){show("s-lobby");$("lobbyHello").textContent="Hello "+myName
 function refreshLobby(){fetchRows().then(function(rows){
  if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";return}
  var games=buildGames(rows),me=myName(),mine=[],open=[];
- Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled")return;
+ Object.keys(games).forEach(function(k){var g=games[k];if(g.over==="cancelled"||isTestName(g.host)||isTestName(g.guest))return;
   if(g.host===me||g.guest===me)mine.push(g);
   else if(!g.guest&&!g.over&&(!g.target||g.target===me))open.push(g)});
- mine.forEach(scheduleTestOpponent);
  mine.sort(function(a,b){var ay=!a.over&&a.turn===me?0:1,by=!b.over&&b.turn===me?0:1;
    return ay-by||String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
@@ -712,7 +668,7 @@ function refreshLobby(){fetchRows().then(function(rows){
    var opp=g.host===me?(g.guest||(g.target?g.target:"waiting…")):g.host;
    var firstMove=!g.over&&!g.guest&&g.host===me&&!g.moves.length;
    var st=g.over?(g.over.indexOf("win:")===0?(g.over.slice(4)===me?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":"Finished")
-     :firstMove?"Your first move!":!g.guest?(g.test?"Test player joining…":g.moves.length?"First piece in — waiting":g.target?"Challenged "+esc(g.target):"Waiting to join"):g.turn===me?"Your turn!":esc(opp)+"'s turn";
+     :firstMove?"Your first move!":!g.guest?(g.moves.length?"First piece in — waiting":g.target?"Challenged "+esc(g.target):"Waiting to join"):g.turn===me?"Your turn!":esc(opp)+"'s turn";
    var cls=(g.turn===me||firstMove)&&!g.over?"pill your":"pill wait";
    return '<button class="gameRow'+((g.turn===me||firstMove)&&!g.over?" yourTurn":"")+'" data-gid="'+g.gid+'"><span class="ava">'+pieceSVG(sideOf(g,me))+'</span><span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+g.moves.length+' pieces dropped</small></span><span class="'+cls+'">'+st+'</span></button>'}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
@@ -729,7 +685,7 @@ function refreshLobby(){fetchRows().then(function(rows){
 function newGame(side,targetOverride){var gid="g"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
  var target=(targetOverride!=null?targetOverride:($("targetInput").value||"")).trim().split(/\s+/)[0].slice(0,15);
  if(target===myName())target="";
- post({t:"create",gid:gid,side:side,target:target||undefined,test:1,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
+ post({t:"create",gid:gid,side:side,target:target||undefined,dev:deviceId()},"c4-create-"+gid).then(function(){sndJoin();openFamilyGame(gid)})}
 $("newElf").onclick=function(){ac();newGame("elf")};
 $("newSanta").onclick=function(){ac();newGame("santa")};
 function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
@@ -745,7 +701,7 @@ function refreshGame(){if(!mode||mode.kind!=="family")return;
   if(isNew&&g.moves.length){var lm=g.moves[g.moves.length-1];
    if(lm.by!==me){sndDrop(sideOf(g,lm.by));if(g.over&&g.over.indexOf("win:")===0&&g.over.slice(4)!==me)setTimeout(sndLose,700);else if(!g.over&&g.turn===me)setTimeout(sndDing,650)}}
   lastMoveCount=g.moves.length;
-  mode.g=g;mode.mySide=mySide;scheduleTestOpponent(g);
+  mode.g=g;mode.mySide=mySide;
   render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),
    status:familyStatus(g,me),sub:familySub(g,me),
    canPlay:!g.over&&g.turn===me&&(!!g.guest||!g.moves.length),
@@ -759,13 +715,13 @@ function familyStatus(g,me){
  if(g.over==="declined")return "Declined";
  if(g.over==="expired")return "Expired";
  if(!g.guest&&!g.moves.length&&g.host===me)return "YOUR TURN — drop first!";
- if(!g.guest)return g.host===me?(g.test?"Test player joining…":"Waiting for a player…"):"Waiting…";
+ if(!g.guest)return g.host===me?"Waiting for a player…":"Waiting…";
  if(g.over&&g.over.indexOf("win:")===0)return g.over.slice(4)===me?"YOU WIN!":esc(g.over.slice(4))+" wins!";
  if(g.over==="draw")return "Draw!";
  if(g.over&&g.over.indexOf("resign:")===0)return esc(g.over.slice(7))+" gave up";
- return g.turn===me?"YOUR TURN!":isTestName(g.turn)?esc(g.turn)+" is thinking…":esc(g.turn)+"'s turn"}
+ return g.turn===me?"YOUR TURN!":esc(g.turn)+"'s turn"}
 function familySub(g,me){
- if(!g.guest)return g.host===me?(!g.moves.length?"Slide, let go, drop.":g.test?"Your piece is in — test player plays back.":g.target?"Only "+esc(g.target)+" can accept · 48h":"Share the invite or wait in the lobby."):"";
+ if(!g.guest)return g.host===me?(!g.moves.length?"Slide, let go, drop.":g.target?"Only "+esc(g.target)+" can accept · 48h":"Share the invite or wait in the lobby."):"";
  if(g.over)return "Tap Lobby for another game.";
  return g.turn===me?"Slide your piece — let go to drop.":"Watch the board — you'll hear the ding."}
 function paintVersus(g,me){
