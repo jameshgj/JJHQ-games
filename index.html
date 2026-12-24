@@ -162,8 +162,8 @@
   .t-elf:not(.coming-soon) .face{ background:linear-gradient(150deg,#c0392b,#7d1f16); }
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
-  .t-seagull .badges{ flex-wrap:nowrap; }
-  .t-seagull .badge{ padding:4px 7px; }
+  .t-seagull .badges,.t-critter .badges{ flex-wrap:nowrap; }
+  .t-seagull .badge,.t-critter .badge{ padding:4px 7px; }
   .badge.badge-new{ background:linear-gradient(135deg,#ffe066,#f5a623); color:#7a2d00; letter-spacing:.4px;
     box-shadow:0 3px 0 rgba(0,0,0,.25); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; }
   @keyframes newWiggle{ 0%,100%{ transform:rotate(4deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.06); } }
@@ -594,6 +594,46 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               </span>
     </a>
 
+    <a class="tile t-critter" target="_top" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — new game!">
+      <span class="face">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <path d="M8 96 L92 96 L92 78 L128 78 L128 60 L192 60 L192 104 L8 104 Z" fill="#b8e0c8"/>
+            <path d="M92 96 L128 60" stroke="#8a6b45" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6"/>
+            <g>
+              <rect x="166" y="26" width="26" height="34" rx="10" fill="#7a5fd0"/>
+              <path d="M172 60 L172 44 Q179 34 186 44 L186 60Z" fill="#ffe9a8"/>
+              <path d="M166 30 L179 16 L192 30Z" fill="#e85d9e"/>
+              <circle cx="179" cy="40" r="4" fill="#fff" class="glowpulse"/>
+            </g>
+            <g class="bob">
+              <circle cx="34" cy="82" r="10" fill="#f5b942"/><circle cx="27" cy="74" r="5" fill="#f5b942"/><circle cx="41" cy="74" r="5" fill="#f5b942"/>
+              <circle cx="31" cy="81" r="1.8" fill="#2b2140"/><circle cx="38" cy="81" r="1.8" fill="#2b2140"/>
+              <ellipse cx="34" cy="87" rx="3" ry="2.2" fill="#e85d9e"/>
+            </g>
+            <g class="bob">
+              <circle cx="62" cy="82" r="10" fill="#35a7e8"/><circle cx="55" cy="74" r="5" fill="#35a7e8"/><circle cx="69" cy="74" r="5" fill="#35a7e8"/>
+              <circle cx="59" cy="81" r="1.8" fill="#2b2140"/><circle cx="66" cy="81" r="1.8" fill="#2b2140"/>
+              <ellipse cx="62" cy="87" rx="3" ry="2.2" fill="#e85d9e"/>
+            </g>
+            <g class="wiggle">
+              <circle cx="104" cy="66" r="10" fill="#e85d9e"/><circle cx="97" cy="58" r="5" fill="#e85d9e"/><circle cx="111" cy="58" r="5" fill="#e85d9e"/>
+              <circle cx="101" cy="65" r="1.8" fill="#2b2140"/><circle cx="108" cy="65" r="1.8" fill="#2b2140"/>
+              <path d="M112 72 L128 82" stroke="#8a6b45" stroke-width="5" stroke-linecap="round"/>
+              <path d="M128 82 L136 76 L134 88Z" fill="#a68fe0"/>
+            </g>
+            <g class="bob">
+              <circle cx="146" cy="46" r="10" fill="#2e9e5b"/><circle cx="139" cy="38" r="5" fill="#2e9e5b"/><circle cx="153" cy="38" r="5" fill="#2e9e5b"/>
+              <circle cx="143" cy="45" r="1.8" fill="#2b2140"/><circle cx="150" cy="45" r="1.8" fill="#2b2140"/>
+              <ellipse cx="146" cy="51" rx="3" ry="2.2" fill="#e85d9e"/>
+            </g>
+          </svg></span>
+          <span class="title">Critter Rescue</span>
+          <span class="desc">Dig, build and guide the critters home!</span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">🐹 rescue</span></span>
+      </span>
+    </a>
+
+
     <a class="tile t-humbird" target="_top" data-sound="humbird" href="https://jameshgj.github.io/JJHQ-games/humbird/">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -801,53 +841,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <span class="soon-big">🚧 Coming soon!</span>
           <span class="soon-line">The elves are polishing their hats…</span>
           <span class="soon-sub">Santa bowls, the elves are the pins!</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
-      </span>
-    </button>
-    <button class="tile t-critter coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Critter Rescue — coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
-          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-            <path d="M8 96 L92 96 L92 78 L128 78 L128 60 L192 60 L192 104 L8 104 Z" fill="#b8e0c8"/>
-            <path d="M92 96 L128 60" stroke="#8a6b45" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 6"/>
-            <g>
-              <rect x="166" y="26" width="26" height="34" rx="10" fill="#7a5fd0"/>
-              <path d="M172 60 L172 44 Q179 34 186 44 L186 60Z" fill="#ffe9a8"/>
-              <path d="M166 30 L179 16 L192 30Z" fill="#e85d9e"/>
-              <circle cx="179" cy="40" r="4" fill="#fff" class="glowpulse"/>
-            </g>
-            <g class="bob">
-              <circle cx="34" cy="82" r="10" fill="#f5b942"/><circle cx="27" cy="74" r="5" fill="#f5b942"/><circle cx="41" cy="74" r="5" fill="#f5b942"/>
-              <circle cx="31" cy="81" r="1.8" fill="#2b2140"/><circle cx="38" cy="81" r="1.8" fill="#2b2140"/>
-              <ellipse cx="34" cy="87" rx="3" ry="2.2" fill="#e85d9e"/>
-            </g>
-            <g class="bob">
-              <circle cx="62" cy="82" r="10" fill="#35a7e8"/><circle cx="55" cy="74" r="5" fill="#35a7e8"/><circle cx="69" cy="74" r="5" fill="#35a7e8"/>
-              <circle cx="59" cy="81" r="1.8" fill="#2b2140"/><circle cx="66" cy="81" r="1.8" fill="#2b2140"/>
-              <ellipse cx="62" cy="87" rx="3" ry="2.2" fill="#e85d9e"/>
-            </g>
-            <g class="wiggle">
-              <circle cx="104" cy="66" r="10" fill="#e85d9e"/><circle cx="97" cy="58" r="5" fill="#e85d9e"/><circle cx="111" cy="58" r="5" fill="#e85d9e"/>
-              <circle cx="101" cy="65" r="1.8" fill="#2b2140"/><circle cx="108" cy="65" r="1.8" fill="#2b2140"/>
-              <path d="M112 72 L128 82" stroke="#8a6b45" stroke-width="5" stroke-linecap="round"/>
-              <path d="M128 82 L136 76 L134 88Z" fill="#a68fe0"/>
-            </g>
-            <g class="bob">
-              <circle cx="146" cy="46" r="10" fill="#2e9e5b"/><circle cx="139" cy="38" r="5" fill="#2e9e5b"/><circle cx="153" cy="38" r="5" fill="#2e9e5b"/>
-              <circle cx="143" cy="45" r="1.8" fill="#2b2140"/><circle cx="150" cy="45" r="1.8" fill="#2b2140"/>
-              <ellipse cx="146" cy="51" rx="3" ry="2.2" fill="#e85d9e"/>
-            </g>
-          </svg></span>
-          <span class="title">Critter Rescue</span>
-          <span class="desc">Save the little critters!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">🐹 rescue</span></span>
-              </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">The critters are finding their way home…</span>
-          <span class="soon-sub">Save the little critters!</span>
           <span class="soon-back-hint">↩ Tap to go back</span>
         </span>
       </span>
