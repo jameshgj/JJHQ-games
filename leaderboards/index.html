@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#7a3fd1">
+<meta name="description" content="Every JJHQ family leaderboard in one place — see who's winning each game!">
+<meta property="og:type" content="website">
+<meta property="og:title" content="🏆 JJHQ Leaderboards — who's winning?">
+<meta property="og:description" content="Every JJHQ family leaderboard in one place — Brighton Seagull, Critter Rescue, HumBird and more!">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/leaderboards/">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D8&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="JJHQ Games and Books — family leaderboards">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🏆 JJHQ Leaderboards — who's winning?">
+<meta name="twitter:description" content="Every JJHQ family leaderboard in one place!">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fog.svg%3Fv%3D8&amp;output=png&amp;w=1200&amp;h=630">
+<link rel="icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
+<link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest">
+<title>🏆 JJHQ Leaderboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#fff7e8;--bg2:#ffeef6;--ink:#2b2140;--muted:#6f6486;--card:#fff;--shadow:0 6px 0 rgba(43,33,64,.14)}
+@media(prefers-color-scheme:dark){:root{--bg:#17122b;--bg2:#1d1440;--ink:#f6f1ff;--muted:#b9aede;--card:#241b42;--shadow:0 6px 0 rgba(0,0,0,.45)}}
+body{margin:0;color:var(--ink);background:linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;
+ font-family:"Nunito",system-ui,-apple-system,sans-serif;overflow-x:hidden;
+ padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 40px)}
+.wrap{max-width:880px;margin:0 auto;padding:14px 14px 8px}
+header{position:relative;text-align:center;color:#fff;border-radius:26px;padding:58px 14px 16px;overflow:hidden;
+ background:linear-gradient(135deg,#5b2ea6,#a63fd1 45%,#e85d9e 75%,#ff8a3d);box-shadow:var(--shadow)}
+header:before{content:"✨ 🏆 ✨";display:block;font-size:15px;letter-spacing:8px;opacity:.9}
+.home{position:absolute;top:12px;left:12px;min-height:44px;display:inline-flex;align-items:center;gap:5px;
+ padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.94);color:#2b2140;text-decoration:none;
+ font-weight:900;font-size:14px;box-shadow:0 3px 0 rgba(43,33,64,.3);touch-action:manipulation}
+.home:active{transform:translateY(2px)}
+h1{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(30px,8vw,46px);line-height:1.05;margin:4px 0 2px}
+h1 .rainbow span:nth-child(1){color:#ffe066}h1 .rainbow span:nth-child(2){color:#7bf1d3}
+h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ffb3d9}
+.sub{margin:0;font-weight:800;opacity:.95;font-size:15px}
+.me{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(43,33,64,.35);
+ border:1px solid rgba(255,255,255,.45);font-weight:900;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filters{display:flex;gap:8px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.filters button{min-height:44px;padding:8px 18px;border:0;border-radius:999px;background:var(--card);color:var(--ink);
+ font-family:inherit;font-weight:900;font-size:14.5px;cursor:pointer;box-shadow:var(--shadow);touch-action:manipulation}
+.filters button[aria-pressed="true"]{background:#2b2140;color:#ffe066}
+@media(prefers-color-scheme:dark){.filters button[aria-pressed="true"]{background:#ffe066;color:#2b2140}}
+.status{text-align:center;color:var(--muted);font-weight:800;font-size:13px;margin:10px 0 0;min-height:18px}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.card-head{color:#fff;padding:12px 14px 10px;display:flex;align-items:center;gap:10px;min-height:64px}
+.card-head .ic{font-size:34px;line-height:1;flex:0 0 auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.card-head h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:20px;line-height:1.1;margin:0;flex:1;min-width:0}
+.card-head .tag{font-size:12px;font-weight:800;opacity:.92;display:block;margin-top:2px}
+.pill{flex:0 0 auto;padding:4px 10px;border-radius:999px;background:#ffd93d;color:#5b3a00;font-size:11px;font-weight:900;white-space:nowrap}
+.pill.soon{background:rgba(255,255,255,.9);color:#5b2ea6}
+.play{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:8px 15px;border-radius:999px;
+ background:#fff;color:#2b2140;text-decoration:none;font-weight:900;font-size:14px;box-shadow:0 3px 0 rgba(0,0,0,.3);touch-action:manipulation}
+.play:active{transform:translateY(2px)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px 0}
+.tabs button{min-height:38px;padding:6px 12px;border:0;border-radius:999px;background:rgba(122,95,208,.14);color:var(--ink);
+ font-family:inherit;font-weight:900;font-size:12.5px;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.tabs button[aria-pressed="true"]{background:#7a3fd1;color:#fff}
+.rows{list-style:none;margin:8px 0 0;padding:0 12px 12px;display:grid;gap:5px;flex:1;align-content:start}
+.rows li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:13px;background:rgba(122,95,208,.08);font-weight:800}
+.rows li.first{background:linear-gradient(90deg,rgba(255,217,61,.55),rgba(255,183,3,.25));box-shadow:inset 0 0 0 2px #ffb703}
+.rows li.mine{box-shadow:inset 0 0 0 2px #e85d9e;background:rgba(232,93,158,.14)}
+.rows li.first.mine{box-shadow:inset 0 0 0 2px #e85d9e}
+.rk{min-width:30px;font-weight:900;font-variant-numeric:tabular-nums}
+.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.you{flex:0 0 auto;font-size:10.5px;font-weight:900;color:#c2185b;background:#ffe3f1;padding:2px 7px;border-radius:999px}
+.sc{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty,.loading{text-align:center;color:var(--muted);font-weight:800;padding:16px 10px;margin:0}
+footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;margin:22px 0 0;line-height:1.5}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="home" href="../" aria-label="Home — back to JJHQ Games">🏠 Home</a>
+  <h1><span class="rainbow"><span>JJHQ</span></span> Leaderboards</h1>
+  <p class="sub">🏆 Every game. Every champion. One page!</p>
+  <span class="me" id="me" hidden></span>
+</header>
+
+<div class="filters" role="group" aria-label="Show leaderboards">
+  <button type="button" data-filter="all" aria-pressed="true">🌈 All games</button>
+  <button type="button" data-filter="live" aria-pressed="false">🎮 Play now</button>
+  <button type="button" data-filter="soon" aria-pressed="false">🔜 Coming soon</button>
+</div>
+<p class="status" id="status" role="status">Loading champions…</p>
+<main class="grid" id="grid" aria-label="All JJHQ leaderboards"></main>
+<footer>Made with ❤️ at JJHQ · Updated 24 Dec 2026<br>Scores sync from the family leaderboard. Coming-soon boards are warming up!</footer>
+</div>
+
+<script>
+"use strict";
+var API="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+var HOST="progressive-drawing-game";
+/* Every board in the collection. Released games get a Play link;
+   coming-soon games show their board only — no link until James releases. */
+var GAMES=[
+ {name:"Brighton Seagull",icon:"🐦",tag:"Splat the tourists. Steal the chips!",live:true,href:"../brighton-seagull/",
+  grad:"linear-gradient(135deg,#0b6e8c,#12809e 55%,#35a7e8)",
+  boards:[["Gentle",HOST,"seagull-gentle"],["Cheeky",HOST,"seagull-cheeky"],["Menace",HOST,"seagull-menace"]],def:1},
+ {name:"Critter Rescue",icon:"🐹",tag:"Dig, build and guide them home!",live:true,href:"../critter-rescue/",
+  grad:"linear-gradient(135deg,#14532d,#1d7a44 55%,#35b36b)",
+  boards:[["All critters",HOST,"critter-all"]],def:0},
+ {name:"HumBird Arena",icon:"🎤",tag:"Hum through the pipes!",live:true,href:"../humbird/",
+  grad:"linear-gradient(135deg,#5b2ea6,#a63fd1 55%,#e85d9e)",
+  boards:[["🎤 Kid","voice-flappy-bird-arena","kid"],["🎤 Easy","voice-flappy-bird-arena","easy"],["🎤 Normal","voice-flappy-bird-arena","normal"],
+          ["👆 Kid","voice-flappy-bird-arena","tap-kid"],["👆 Easy","voice-flappy-bird-arena","tap-easy"],["👆 Normal","voice-flappy-bird-arena","tap-normal"]],def:1},
+ {name:"Christmas Lights Out!",icon:"🎄",tag:"Tap the gold bauble!",live:true,href:"../christmas/",
+  grad:"linear-gradient(135deg,#0b3d2e,#147a4d 55%,#c0392b)",
+  boards:[["15s Easy","christmas-lights-out","15s-easy"],["15s Normal","christmas-lights-out","15s-normal"],["15s Hard","christmas-lights-out","15s-hard"],
+          ["30s Easy","christmas-lights-out","30s-easy"],["30s Normal","christmas-lights-out","30s-normal"],["30s Hard","christmas-lights-out","30s-hard"],
+          ["60s Easy","christmas-lights-out","60s-easy"],["60s Normal","christmas-lights-out","60s-normal"],["60s Hard","christmas-lights-out","60s-hard"]],def:4},
+ {name:"Minecraft Block Bash",icon:"⛏️",tag:"Smash the blocks, dodge the TNT!",live:true,href:"../minecraft/",
+  grad:"linear-gradient(135deg,#5a3a1a,#8a5a2b 55%,#35a852)",
+  boards:[["All-time","minecraft-block-bash","all"]],def:0},
+ {name:"The RAWR Burger",icon:"🐉",tag:"Burger Rush — roar to cook!",live:true,href:"../rawr/",
+  grad:"linear-gradient(135deg,#8c2b1d,#c0392b 55%,#ff8a3d)",
+  boards:[["Burger Rush","the-rawr-burger","burger-rush"]],def:0},
+ {name:"Santa Elf Bowling",icon:"🎳",tag:"Knock down the elves!",live:false,
+  grad:"linear-gradient(135deg,#7a1f2b,#c0392b 55%,#1d7a44)",
+  boards:[["5 frames",HOST,"elf-bowling-5"],["10 frames",HOST,"elf-bowling-10"]],def:1},
+ {name:"Shush, Silly Duck!",icon:"🦆",tag:"Keep him calm and quiet!",live:false,
+  grad:"linear-gradient(135deg,#b8860b,#f5b942 55%,#ffd93d)",
+  boards:[["All ducks",HOST,"shush-duck-all"]],def:0},
+ {name:"JJHQ Drive",icon:"🚗",tag:"Dodge the traffic!",live:false,
+  grad:"linear-gradient(135deg,#173a5e,#1d6fb8 55%,#35a7e8)",
+  boards:[["Kid",HOST,"drive-kid"],["Easy",HOST,"drive-easy"],["Normal",HOST,"drive-normal"]],def:1},
+ {name:"Rock Paper Scissors",icon:"✊",tag:"Best streak wins!",live:false,
+  grad:"linear-gradient(135deg,#3a2f8c,#5b4fd1 55%,#35a7e8)",
+  boards:[["Best streak",HOST,"rps-streak"]],def:0},
+ {name:"Car Collector",icon:"🌈",tag:"Spot rare colours on the road!",live:false,
+  grad:"linear-gradient(135deg,#0b6e5e,#12a18c 55%,#7bf1d3)",
+  boards:[["Road trip",HOST,"car-collector-trip"]],def:0},
+ {name:"Pocket Pal",icon:"🥚",tag:"Care score champions!",live:false,
+  grad:"linear-gradient(135deg,#c2185b,#e85d9e 55%,#ffb3d9)",
+  boards:[["Care score",HOST,"pocket-pal-all"]],def:0},
+ {name:"Projector Nerf Targets",icon:"🎯",tag:"Foam-dart sharpshooters!",live:false,
+  grad:"linear-gradient(135deg,#8c4a00,#e07b1f 55%,#ffd93d)",
+  boards:[["All targets","projector-nerf-targets","all"]],def:0},
+ {name:"Red Light Green Light",icon:"🚦",tag:"Freeze on red — winners board!",live:false,
+  grad:"linear-gradient(135deg,#14532d,#c0392b 60%,#f5b942)",
+  boards:[["Winners","red-light-green-light","wins"]],def:0}
+];
+var myName="";try{myName=(localStorage.getItem("jjhq_player_name")||"").trim();}catch(e){}
+if(myName){var me=document.getElementById("me");me.hidden=false;me.textContent="🏆 Playing as "+myName;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+ return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+var cache={};
+function fetchBoard(game,board){
+ var key=game+"|"+board;
+ if(cache[key])return cache[key];
+ cache[key]=fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(board)+"&limit=50")
+  .then(function(r){return r.json();})
+  .then(function(d){return (d&&d.scores)||[];})
+  .catch(function(){return null;});
+ return cache[key];
+}
+var MEDALS=["🥇","🥈","🥉"];
+function rowsHtml(rows){
+ if(rows===null)return '<p class="empty">📴 Offline — champions will appear when you are back online.</p>';
+ var clean=rows.filter(function(r){return r&&r.name&&isFinite(+r.score);})
+   .sort(function(a,b){return (+b.score)-(+a.score);});
+ if(!clean.length)return '<p class="empty">🌱 No scores yet — be the first champion!</p>';
+ var mineIdx=-1;
+ if(myName)for(var i=0;i<clean.length;i++)
+   if(String(clean[i].name).trim().toLowerCase()===myName.toLowerCase()){mineIdx=i;break;}
+ var show=clean.slice(0,5).map(function(r,i){return{r:r,rank:i+1};});
+ if(mineIdx>=5)show.push({r:clean[mineIdx],rank:mineIdx+1});
+ return '<ol class="rows">'+show.map(function(x){
+   var mine=myName&&String(x.r.name).trim().toLowerCase()===myName.toLowerCase();
+   return '<li class="'+(x.rank===1?"first ":"")+(mine?"mine":"")+'">'
+     +'<span class="rk">'+(MEDALS[x.rank-1]||("#"+x.rank))+'</span>'
+     +'<span class="nm">'+esc(x.r.name)+'</span>'
+     +(mine?'<span class="you">YOU</span>':"")
+     +'<span class="sc">'+esc(Number(x.r.score).toLocaleString())+'</span></li>';
+ }).join("")+"</ol>";
+}
+var grid=document.getElementById("grid"),statusEl=document.getElementById("status");
+var loaded=0;
+GAMES.forEach(function(g,gi){
+ var card=document.createElement("section");
+ card.className="card";card.dataset.live=g.live?"live":"soon";
+ card.setAttribute("aria-label",g.name+" leaderboard");
+ var head='<div class="card-head" style="background:'+g.grad+'">'
+   +'<span class="ic" aria-hidden="true">'+g.icon+'</span>'
+   +'<h2>'+esc(g.name)+'<span class="tag">'+esc(g.tag)+'</span></h2>'
+   +(g.live?'<a class="play" href="'+g.href+'">▶ Play</a>':'<span class="pill soon">Coming soon</span>')
+   +'</div>';
+ var tabs=g.boards.length>1?'<div class="tabs" role="group" aria-label="'+esc(g.name)+' boards">'
+   +g.boards.map(function(b,bi){
+     return '<button type="button" data-b="'+bi+'" aria-pressed="'+(bi===g.def)+'">'+esc(b[0])+'</button>';
+   }).join("")+"</div>":"";
+ card.innerHTML=head+tabs+'<div class="board-body"><p class="loading">Loading… 🏆</p></div>';
+ grid.appendChild(card);
+ var body=card.querySelector(".board-body");
+ function show(bi){
+   card.querySelectorAll(".tabs button").forEach(function(btn){
+     btn.setAttribute("aria-pressed",String(+btn.dataset.b===bi));});
+   body.innerHTML='<p class="loading">Loading… 🏆</p>';
+   fetchBoard(g.boards[bi][1],g.boards[bi][2]).then(function(rows){
+     body.innerHTML=rowsHtml(rows);
+   });
+ }
+ card.querySelectorAll(".tabs button").forEach(function(btn){
+   btn.addEventListener("click",function(){show(+btn.dataset.b);});
+ });
+ fetchBoard(g.boards[g.def][1],g.boards[g.def][2]).then(function(rows){
+   body.innerHTML=rowsHtml(rows);
+   loaded++;
+   statusEl.textContent=loaded>=GAMES.length
+     ?"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch"
+     :"Loading champions… "+loaded+" / "+GAMES.length;
+ });
+});
+document.querySelectorAll(".filters button").forEach(function(btn){
+ btn.addEventListener("click",function(){
+   document.querySelectorAll(".filters button").forEach(function(b){
+     b.setAttribute("aria-pressed",String(b===btn));});
+   var f=btn.dataset.filter;
+   document.querySelectorAll(".card").forEach(function(c){
+     c.style.display=(f==="all"||c.dataset.live===f)?"":"none";});
+ });
+});
+/* Visit ping (once per device/day, github.io only, no IP) — same as every page. */
+(function(){
+ if(location.hostname!=="jameshgj.github.io")return;
+ try{
+  var today=new Date().toISOString().slice(0,10);
+  var key="jjhq_visit_leaderboards_"+today;
+  if(localStorage.getItem(key))return;
+  var device=localStorage.getItem("jjhq_device_id")||"";
+  if(!device){device="dev-"+Math.random().toString(36).slice(2)+Date.now().toString(36);
+    localStorage.setItem("jjhq_device_id",device);}
+  localStorage.setItem(key,"1");
+  fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},
+   body:JSON.stringify({game:HOST,board:"visit-leaderboards",name:myName||"anonymous",score:0,
+    run_id:"visit-leaderboards-"+device+"-"+today,played_at:new Date().toISOString(),
+    meta:{device_id:device,page:"leaderboards",ua:navigator.userAgent.slice(0,80)}}),
+   keepalive:true}).catch(function(){});
+ }catch(e){}
+})();
+</script>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});</script>
+<script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a
+   newer worker takes over within seconds of loading, reload once onto the
+   fresh page. Guard stops reload loops. */
+(function(){
+  if(location.hostname!=="jameshgj.github.io"||!("serviceWorker" in navigator))return;
+  var hadController=!!navigator.serviceWorker.controller;
+  var loadedAt=Date.now();
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController||Date.now()-loadedAt>20000)return;
+    try{
+      var last=+sessionStorage.getItem("jjhq_fresh_reload_at")||0;
+      if(Date.now()-last<60000)return;
+      sessionStorage.setItem("jjhq_fresh_reload_at",String(Date.now()));
+    }catch(e){}
+    location.reload();
+  });
+  navigator.serviceWorker.register("/JJHQ-games/sw.js",{scope:"/JJHQ-games/",updateViaCache:"none"})
+    .then(function(reg){
+      if(reg.waiting)try{reg.waiting.postMessage({type:"SKIP_WAITING"})}catch(e){}
+      return reg.update();
+    }).catch(function(){});
+})();
+</script>
+</body>
+</html>

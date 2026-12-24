@@ -402,6 +402,13 @@
     box-shadow:0 3px 0 rgba(43,33,64,.25)}
   .hero-family .gear-btn:active{transform:translateY(2px) scale(.96)}
   .hero-family .gear-btn:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  /* Trophy next to the name links to all leaderboards (James, 24 Dec 2026) */
+  .hero-family .trophy-link{display:inline-flex;align-items:center;justify-content:center;
+    width:38px;height:38px;min-height:38px;flex:0 0 auto;border-radius:50%;text-decoration:none;
+    background:linear-gradient(180deg,#ffe066,#ffb703);font-size:19px;line-height:1;
+    box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation}
+  .hero-family .trophy-link:active{transform:translateY(2px) scale(.96)}
+  .hero-family .trophy-link:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 
   /* Header cast (James, 24 Dec 2026): bigger, different sizes, scattered
      not lined up, each doing its game's animation */
@@ -593,12 +600,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="name-box">
       <form class="name-form" id="nameForm">
         <div class="name-row">
-          <label class="name-label" for="nameInput" aria-hidden="true">🏆</label>
+          <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
           <input class="name-input" id="nameInput" type="text" maxlength="24" autocomplete="nickname" placeholder="Name e.g. Harvey" aria-label="Your player name — games use this name for your scores">
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name">✏️ Edit</button></p>
+      <p class="name-set" id="nameSet" hidden><a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name">✏️ Edit</button></p>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     </div>
