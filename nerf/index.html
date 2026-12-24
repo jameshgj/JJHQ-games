@@ -3894,5 +3894,69 @@ window.__nerf={createEngine,homographyFrom,applyH,analyzeFrame,buildQuadMasks,
       if(!document.hidden&&Date.now()-last>60*1000)send();});
   }catch(e){}
 })();
+</script><script id="jjhq-wave-toast">/* Wave toast on every page: poll wave board, pop at top wherever you are. */
+(function(){
+try{
+ if(location.hostname!=="jameshgj.github.io")return;
+ var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var style=document.createElement("style");
+ style.textContent="#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-16px);z-index:99999;display:flex;align-items:center;gap:10px;max-width:min(94vw,430px);box-sizing:border-box;padding:10px 12px;border-radius:999px;background:rgba(38,24,84,.96);color:#fff;font:700 15px/1.25 system-ui,-apple-system,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.35);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}#jjhqWaveToast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}#jjhqWaveToast .wt-hand{display:inline-block;font-size:22px;animation:jjhqWaveHand .7s ease-in-out 4;transform-origin:70% 80%}@keyframes jjhqWaveHand{0%,100%{transform:rotate(0)}50%{transform:rotate(24deg)}}#jjhqWaveToast .wt-text{min-width:0;overflow-wrap:anywhere}#jjhqWaveToast button{flex:0 0 auto;border:0;border-radius:999px;min-height:40px;padding:8px 13px;background:#ffd93d;color:#3a2a00;font:800 14px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation}#jjhqWaveToast button:disabled{opacity:.65}#jjhqWaveToast .wt-x{background:rgba(255,255,255,.18);color:#fff;padding:8px 11px}@media(prefers-reduced-motion:reduce){#jjhqWaveToast .wt-hand{animation:none}#jjhqWaveToast{transition:none}}";
+ document.head.appendChild(style);
+ var el=document.createElement("div");el.id="jjhqWaveToast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+ el.innerHTML='<span class="wt-hand" aria-hidden="true">👋</span><span class="wt-text"></span><button type="button" class="wt-back">Wave back</button><button type="button" class="wt-x" aria-label="Dismiss">✕</button>';
+ document.body.appendChild(el);
+ var text=el.querySelector(".wt-text"),back=el.querySelector(".wt-back"),queue=[],showing=false,timer=null,polling=false;
+ function hide(){el.classList.remove("show");showing=false;clearTimeout(timer);setTimeout(showNext,260)}
+ el.querySelector(".wt-x").addEventListener("click",hide);
+ function sendBack(from,toDevice){
+   var now=Date.now(),cool={};try{cool=JSON.parse(ls("jjhq_wave_cooldowns")||"{}")||{}}catch(e){}
+   var key=toDevice||String(from||"").toLowerCase();
+   if(now-(cool[key]||0)<60000)return false;
+   cool[key]=now;ss("jjhq_wave_cooldowns",JSON.stringify(cool));
+   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim()||"Someone";
+   var row={game:"progressive-drawing-game",board:"wave",name:myName,score:0,
+     run_id:"wave-"+myDevice+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
+     played_at:new Date(now).toISOString(),
+     meta:{kind:"wave",from_device:myDevice,from_name:myName,to_name:from,to_device:toDevice||""}};
+   try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify(row)}).catch(function(){})}catch(e){}
+   return true;
+ }
+ function showNext(){
+   if(showing||!queue.length)return;showing=true;
+   var r=queue.shift(),m=r.meta||{},from=m.from_name||r.name||"Someone";
+   text.textContent=from+" waved at you!";
+   back.textContent="Wave back";back.disabled=false;
+   back.onclick=function(){if(sendBack(from,m.from_device)){back.textContent="👋 sent";back.disabled=true;clearTimeout(timer);timer=setTimeout(hide,1200)}};
+   el.classList.add("show");
+   try{if(navigator.vibrate)navigator.vibrate(60)}catch(e){}
+   clearTimeout(timer);timer=setTimeout(hide,9000);
+ }
+ function poll(){
+   if(polling||document.hidden)return;polling=true;
+   var url=EP+"?game=progressive-drawing-game&board=wave&limit=100&t="+Date.now();
+   fetch(url).then(function(r){return r.json()}).then(function(d){
+     var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[]}catch(e){}
+     var seenSet={};seen.forEach(function(id){seenSet[id]=1});
+     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().toLowerCase(),now=Date.now();
+     (d.scores||[]).forEach(function(r){
+       if(!r||!r.run_id||seenSet[r.run_id])return;
+       seenSet[r.run_id]=1;seen.push(r.run_id);
+       var m=r.meta||{};if(m.kind!=="wave")return;
+       var t=Date.parse(r.played_at||r.received_at||"");
+       if(!isFinite(t)||now-t>5*60*1000||t>now+5*60*1000)return;
+       if(myDevice&&m.from_device===myDevice)return;
+       var toMe=(myDevice&&m.to_device===myDevice)||(myName&&String(m.to_name||"").toLowerCase()===myName);
+       if(toMe)queue.push(r);
+     });
+     ss("jjhq_waves_seen",JSON.stringify(seen.slice(-500)));
+     showNext();
+   }).catch(function(){}).then(function(){polling=false});
+ }
+ poll();setInterval(poll,15000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
+}catch(e){}
+})();
 </script></body>
 </html>

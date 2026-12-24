@@ -2665,7 +2665,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       if(alreadySeen||(id&&shownIds[id]))return; /* dedupe */
       if(id)shownIds[id]=1;
       var m=r.meta||{},t=timeOf(r);
-      if(t===null||now-t>10*60*1000||t>now+5*60*1000)return;
+      if(t===null||now-t>5*60*1000||t>now+5*60*1000)return;
       if(myDevice&&m.from_device===myDevice)return; /* own wave */
       var toMe=(myDevice&&m.to_device===myDevice)||
         (myName&&String(m.to_name||"").toLowerCase()===
@@ -2716,7 +2716,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       try{seen=JSON.parse(lsGet("jjhq_waves_seen")||"[]")||[];}
       catch(e){}
       var res=wavesForMe(d.scores||[],ownDevice(false),ownName(),
-        seen,Date.now(),waveFirstPoll);
+        seen,Date.now(),false);
       waveFirstPoll=false;
       lsSet("jjhq_waves_seen",JSON.stringify(res.seen));
       res.show.forEach(function(r){waveQueue.push(r);});
