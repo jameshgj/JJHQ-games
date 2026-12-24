@@ -258,32 +258,61 @@
     box-shadow:0 4px 0 rgba(23,58,107,.18);
     -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   }
-  /* portrait phones: chunky thumb skill bar + sideways nudge */
+  /* portrait-first phones (James Dec 24): tall play window, big critters,
+     follow-cam + minimap, chunky thumb skills. Landscape still works if
+     the phone is turned naturally — nothing tries to force rotation. */
+  .minimap{display:none;}
+  .edge-guide{display:none;}
   @media (orientation:portrait) and (max-width:760px){
-    .canvas-wrap{--skill-btn-h:88px;}
-    .skill-btn .ic{font-size:1.95rem;}
-    .skill-btn .nm{font-size:.92rem;}
+    .canvas-wrap{--skill-btn-h:92px;--skill-zone-h:112px;}
+    .canvas-wrap.many-skills{--skill-zone-h:196px;}
+    .hud{gap:4px;padding-left:6px;padding-right:6px;}
+    .hud .home-pill{min-height:44px;padding:7px 10px;font-size:.86rem;}
+    .hud .stats{min-height:44px;padding:6px 8px;font-size:.8rem;gap:5px;}
+    .hud .ctl-btn{min-height:44px;min-width:44px;padding:6px 7px;}
+    .hud .expand-btn{display:none;} /* portrait already uses the full tall screen */
+    .minimap{
+      display:block;position:absolute;z-index:20;left:10px;right:10px;
+      top:calc(60px + env(safe-area-inset-top,0px));height:30px;border-radius:999px;
+      background:rgba(23,58,107,.58);box-shadow:0 3px 10px rgba(23,58,107,.25);
+      -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none;
+    }
+    .minimap .track{position:absolute;left:14px;right:14px;top:50%;height:5px;transform:translateY(-50%);
+      border-radius:99px;background:rgba(255,255,255,.45);}
+    .minimap .window{position:absolute;top:4px;bottom:4px;border:2px solid #ffd93d;border-radius:999px;
+      background:rgba(255,217,61,.18);min-width:34px;pointer-events:none;}
+    .minimap .mark{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:17px;line-height:1;pointer-events:none;
+      filter:drop-shadow(0 1px 1px rgba(0,0,0,.35));}
+    .minimap .pack{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid #ff7a59;}
+    .edge-guide{
+      position:absolute;z-index:21;top:42%;align-items:center;gap:4px;
+      background:rgba(23,58,107,.86);color:#fff;border-radius:999px;padding:9px 12px;
+      font-weight:800;font-size:.9rem;box-shadow:0 4px 14px rgba(23,58,107,.35);pointer-events:none;
+    }
+    .edge-guide.on{display:inline-flex;}
+    .edge-guide.left{left:8px;} .edge-guide.right{right:8px;}
+    .zoom-ctl{top:calc(100px + env(safe-area-inset-top,0px));}
+    .edge-guide{top:56%;}
+    .toprow .brand{display:none;} .toprow>*{flex:0 0 auto;} .toprow .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;}
+    section.entry.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - 76px);padding-bottom:24px;}
+    section.step.on{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100dvh - 76px);padding-bottom:24px;}
+    .card{padding:18px 16px;} .name-row input{min-width:0;flex:1 1 160px;}
+    .zoom-ctl button{width:46px;height:46px;font-size:1.2rem;background:rgba(255,255,255,.86);}
+    .zoom-ctl button.fit{font-size:.8rem;}
+    .hint{bottom:calc(var(--skill-zone-h) + var(--frame-bottom-pad) + 8px);font-size:.92rem;}
+    .skill-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;
+      padding-top:12px;background:linear-gradient(180deg,rgba(23,58,107,0),rgba(23,58,107,.34) 28%);}
+    .skill-btn{max-width:none;height:92px;border-radius:20px;}
+    .canvas-wrap.many-skills .skill-btn{height:84px;}
+    .skill-btn .ic{font-size:2rem;}
+    .skill-btn .nm{font-size:.94rem;}
     .skill-btn .ct{font-size:.95rem;padding:1px 12px;}
-    .zoom-ctl button{width:46px;height:46px;font-size:1.2rem;}
-    .zoom-ctl button.fit{font-size:.82rem;}
+    .skill-empty{height:72px;max-width:none;font-size:.95rem;}
+    .canvas-wrap.no-skills{--skill-zone-h:92px;}
+    .entry{padding-top:1vh;}
+    #entryCanvas{height:auto;aspect-ratio:1120/300;width:min(560px,96vw);}
+    .entry-row{gap:8px;} .entry-row .small-btn{padding:10px 16px;}
   }
-  .rotate-nudge{
-    position:absolute;z-index:21;display:none;align-items:center;gap:8px;
-    left:calc(8px + env(safe-area-inset-left,0px));
-    top:calc(60px + env(safe-area-inset-top,0px));
-    background:rgba(23,58,107,.86);color:#fff;border:none;border-radius:999px;
-    padding:10px 16px;font-weight:800;font-size:.92rem;min-height:46px;
-    box-shadow:0 4px 14px rgba(23,58,107,.35);
-    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  }
-  body.portrait-phone.in-game .rotate-nudge.on{display:inline-flex;}
-  .zoom-ctl button[aria-pressed="true"]{background:rgba(255,217,61,.96);}
-  .orient-phone{font-size:clamp(4.5rem,20vw,7rem);line-height:1.1;display:block;animation:tilt 1.8s ease-in-out infinite;}
-  @keyframes tilt{0%,100%{transform:rotate(0deg);}50%{transform:rotate(90deg);}}
-  body.reduced .orient-phone{animation:none;}
-  @media (prefers-reduced-motion: reduce){ .orient-phone{animation:none;} }
-  #orientGo{padding:16px 34px;font-size:clamp(1.35rem,6vw,2rem);}
-  .orient-status{font-weight:800;color:var(--ink-soft);min-height:1.5em;margin:10px 0 4px;}
   /* short landscape phones: slimmer bars so the world keeps the height */
   @media (orientation:landscape) and (max-height:560px){
     .canvas-wrap{--skill-btn-h:54px;}
@@ -369,8 +398,8 @@
   <!-- ENTRY -->
   <section class="screen entry" id="screen-entry">
     <h1>Critter Rescue</h1>
-    <p class="tag">Guide the critters home!</p>
-    <canvas id="entryCanvas" width="1120" height="220" aria-hidden="true"></canvas>
+    <p class="tag">Guide the critters home — made for portrait! 📱</p>
+    <canvas id="entryCanvas" width="1120" height="300" aria-hidden="true"></canvas>
     <button class="play-btn" id="playBtn">▶ Play</button>
     <div class="entry-row">
       <button class="small-btn" id="howBtn">❓ How to play</button>
@@ -389,7 +418,7 @@
       <div class="how-step"><span class="n">2</span><span>Tap a <b>skill</b> at the bottom, then tap a <b>critter</b> to give it that job.</span></div>
       <div class="how-step"><span class="n">3</span><span>Guide enough critters to the <b>HOME door</b> 🏠 to win the level. Save extra for more stars ⭐</span></div>
       <div class="skill-list" id="howSkills"></div>
-      <p style="font-weight:800;color:var(--ink-soft)">Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again. Pinch or use ＋ to zoom, drag to look around. Tap ⛶ Full for fullscreen.</p>
+      <p style="font-weight:800;color:var(--ink-soft)">The camera follows the critters in portrait. The strip at the top shows the hatch 🥚, your critters 🐾 and home 🏠 — tap it to look there. Drag to look around, pinch or ＋ to zoom, ◎ to follow again. Tap a critter with no skill picked to say hello — or tap a Blocker to let it march again.</p>
       <button class="small-btn back-btn" data-back>← Back</button>
     </div>
   </section>
@@ -413,15 +442,6 @@
     <div style="margin-top:18px"><button class="small-btn" id="stepLevels">🗺️ Levels</button></div>
   </section>
 
-  <!-- ORIENTATION STEP: sideways is the default, portrait is a choice -->
-  <section class="screen step" id="screen-orient">
-    <span class="orient-phone" aria-hidden="true">📱</span>
-    <h2>Turn sideways!</h2>
-    <p>Critter Rescue is <b>much easier sideways</b> — bigger critters, wider view. Turn your phone, or tap below and we'll try for you.</p>
-    <p class="orient-status" id="orientStatus">📱 You're portrait right now</p>
-    <div><button class="play-btn" id="orientGo">⛶ Sideways + Play ▶</button></div>
-    <div style="margin-top:18px"><button class="small-btn" id="orientSkip">Play in portrait anyway</button></div>
-  </section>
 
   <!-- GAME: HUD, hint and skills all live inside the frame -->
   <section class="screen" id="screen-game">
@@ -454,7 +474,12 @@
         <span>Add to Home Screen for true fullscreen</span>
         <button id="fsHintClose" aria-label="Dismiss fullscreen hint">✕</button>
       </div>
-      <button class="rotate-nudge" id="rotateNudge">↻ Sideways is easier — tap</button>
+      <div class="minimap" id="miniMap" role="slider" aria-label="Level map. Tap to look at that part of the level." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="track"></div><div class="window" id="miniWindow"></div>
+        <span class="mark" id="miniHatch">🥚</span><span class="mark pack" id="miniPack"></span><span class="mark" id="miniHome">🏠</span>
+      </div>
+      <div class="edge-guide left" id="edgeLeft">← 🏠 Home</div>
+      <div class="edge-guide right" id="edgeRight">🏠 Home →</div>
       <p class="hint" id="hintLine">Tap a skill, then tap a critter!</p>
       <div class="skill-bar" id="skillBar"></div>
       <div class="overlay" id="pauseOverlay">
@@ -1269,7 +1294,7 @@ function drawScene(ctx,g,time,calm){
     if(c.state==="exit") alpha=Math.max(0.25,1-c.stateT/0.8);
     ctx.globalAlpha=alpha;
     var sink=c.state==="splash"?c.stateT*16:0;
-    drawCritter(ctx,c,c.x,c.y+sink,1.66,time,calm);
+    drawCritter(ctx,c,c.x,c.y+sink,1.84,time,calm);
     ctx.globalAlpha=1;
   });
   /* particles */
@@ -1392,7 +1417,7 @@ var hoverCritter=null, pickedCritter=null, pickedUntil=0, followCam=true, finish
 var rafId=null, lastFrameT=0, entryRaf=null;
 
 function showScreen(name){
-  ["entry","how","levels","step","orient","game","board","gear"].forEach(function(s){
+  ["entry","how","levels","step","game","board","gear"].forEach(function(s){
     $("screen-"+s).classList.toggle("on",s===name);
   });
   document.body.classList.toggle("in-game",name==="game");
@@ -1459,15 +1484,17 @@ function showStep(i){
 function isPortraitPhone(){
   return window.innerWidth<window.innerHeight&&window.innerWidth<760;
 }
+var lastPortrait=isPortraitPhone();
 function refreshOrientationUI(){
+  /* Portrait is the designed layout. If the phone is turned naturally,
+     landscape simply gets its wider layout — no forced rotation. */
   var portrait=isPortraitPhone();
   document.body.classList.toggle("portrait-phone",portrait);
-  var st=$("orientStatus");
-  if(st) st.textContent=portrait?"📱 You're portrait right now":"✅ Sideways — perfect! Tap Play";
-  var go=$("orientGo");
-  if(go) go.textContent=portrait?"⛶ Sideways + Play ▶":"▶ Play sideways";
-  var nudge=$("rotateNudge");
-  if(nudge) nudge.classList.toggle("on",portrait&&storeGet("critter_rotate_nudge_off")!=="1");
+  if(portrait!==lastPortrait){
+    lastPortrait=portrait;
+    resizeCanvas();
+    if(G&&$("screen-game").classList.contains("on")) setTimeout(defaultView,60);
+  }
 }
 window.addEventListener("resize",refreshOrientationUI);
 window.addEventListener("orientationchange",function(){ setTimeout(refreshOrientationUI,80); setTimeout(refreshOrientationUI,360); });
@@ -1476,7 +1503,7 @@ window.addEventListener("orientationchange",function(){ setTimeout(refreshOrient
 function defaultView(){
   var r=canvas.getBoundingClientRect();
   var portrait=r.height>r.width;
-  var zoom=portrait?1.85:(r.width<900?1.28:1);
+  var zoom=portrait?2.8:(r.width<900?1.28:1);
   followCam=true;
   var fb=$("followBtn"); if(fb) fb.setAttribute("aria-pressed","true");
   view={zoom:zoom,panX:0,panY:0};
@@ -1507,6 +1534,9 @@ function startLevel(i){
 function setHint(msg){ $("hintLine").textContent=msg; }
 function buildSkillBar(){
   var bar=$("skillBar"); bar.innerHTML="";
+  var skillCount=SKILL_ORDER.filter(function(s){return (G.lv.skills[s]||0)>0;}).length;
+  $("canvasWrap").classList.toggle("many-skills",skillCount>3);
+  $("canvasWrap").classList.toggle("no-skills",skillCount===0);
   var any=false;
   SKILL_ORDER.forEach(function(s){
     if((G.lv.skills[s]||0)<=0) return;
@@ -1531,7 +1561,7 @@ function buildSkillBar(){
   if(!any){
     var d=document.createElement("div");
     d.className="skill-empty";
-    d.textContent="No jobs needed here — just cheer them home! 🎉 Tap a critter to say hello.";
+    d.textContent="No jobs here — cheer them home! 🎉";
     bar.appendChild(d);
   }
   refreshSkillBar();
@@ -1581,7 +1611,10 @@ window.addEventListener("orientationchange",function(){
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
   var shortLandscape=r.width>r.height&&r.height<560;
-  return { top:62, bottom:shortLandscape?118:(r.height>r.width&&r.width<760?176:156) };
+  var portrait=r.height>r.width&&r.width<760;
+  var many=$("canvasWrap").classList.contains("many-skills");
+  return { top:portrait?100:62,
+           bottom:shortLandscape?118:(portrait?(many?252:($("canvasWrap").classList.contains("no-skills")?148:168)):156) };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -1604,8 +1637,8 @@ function clampPan(){
   var L=viewLayout();
   var maxX=Math.max(0,(L.worldW-L.r.width)/2);
   view.panX=clamp(view.panX,-maxX,maxX);
-  var oyMin=Math.min(L.baseOy,L.r.height-L.worldH-16);
-  var oyMax=Math.max(L.baseOy,16);
+  var oyMin=Math.min(L.baseOy,L.r.height-L.ins.bottom-L.worldH);
+  var oyMax=Math.max(L.baseOy,L.ins.top-46);
   view.panY=clamp(L.baseOy+view.panY,oyMin,oyMax)-L.baseOy;
 }
 function screenToWorld(px,py){
@@ -1625,7 +1658,7 @@ function nearestCritter(wx,wy,maxDist){
 function tapWorld(wx,wy,scale){
   if(!G||paused||G.finished) return;
   ensureAudio();
-  var radius=clamp(66/scale,50,118);
+  var radius=clamp(78/scale,58,132);
   var c=nearestCritter(wx,wy,radius);
   if(c){ pickedCritter=c; pickedUntil=Date.now()+2600; }
   if(selectedSkill){
@@ -1666,7 +1699,7 @@ canvas.addEventListener("pointerdown",function(e){
     dragInfo={x:e.clientX,y:e.clientY,panX:view.panX,panY:view.panY,moved:false,t:Date.now()};
     var r0=canvas.getBoundingClientRect();
     var w0=screenToWorld(e.clientX-r0.left,e.clientY-r0.top);
-    hoverCritter=nearestCritter(w0.x,w0.y,clamp(66/w0.scale,50,118));
+    hoverCritter=nearestCritter(w0.x,w0.y,clamp(78/w0.scale,58,132));
     if(hoverCritter){ pickedCritter=hoverCritter; pickedUntil=Date.now()+2600; }
   }
 });
@@ -1695,7 +1728,7 @@ canvas.addEventListener("pointermove",function(e){
   }
   if(selectedSkill&&G&&!paused){
     var w=screenToWorld(e.clientX-r.left,e.clientY-r.top);
-    hoverCritter=nearestCritter(w.x,w.y,clamp(66/w.scale,50,118));
+    hoverCritter=nearestCritter(w.x,w.y,clamp(78/w.scale,58,132));
   }
 });
 function endPointer(e){
@@ -1724,6 +1757,15 @@ function setZoom(z){
 $("zoomIn").onclick=function(){ setZoom(view.zoom*1.35); };
 $("zoomOut").onclick=function(){ setZoom(view.zoom/1.35); };
 $("zoomFit").onclick=function(){ followCam=false; $("followBtn").setAttribute("aria-pressed","false"); view={zoom:1,panX:0,panY:0}; };
+$("miniMap").addEventListener("pointerdown",function(e){
+  if(!G) return;
+  var r=this.getBoundingClientRect();
+  var frac=clamp((e.clientX-r.left-14)/Math.max(1,r.width-28),0,1);
+  var L=viewLayout();
+  followCam=false; $("followBtn").setAttribute("aria-pressed","false");
+  view.panX=clamp(-(frac*W-W/2)*L.scale,-Math.max(0,(L.worldW-L.r.width)/2),Math.max(0,(L.worldW-L.r.width)/2));
+  clampPan(); setHint("🗺️ Looking there — tap ◎ to follow the critters again.");
+});
 $("followBtn").onclick=function(){
   followCam=!followCam;
   this.setAttribute("aria-pressed",followCam?"true":"false");
@@ -1801,19 +1843,45 @@ function drawStageBackdrop(time,r){
   ctx.quadraticCurveTo(r.width*0.85,r.height*0.92,r.width,r.height*0.95);
   ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
 }
+function updateMiniMap(){
+  if(!G) return;
+  var mm=$("miniMap"); if(!mm||!mm.offsetParent) return;
+  var L=viewLayout(), v=viewTransform();
+  var leftWorld=clamp(-v.ox/v.scale,0,W), rightWorld=clamp((L.r.width-v.ox)/v.scale,0,W);
+  var pct=function(x){ return (4+92*clamp(x/W,0,1))+"%"; };
+  $("miniHatch").style.left=pct(G.lv.hatch.x);
+  $("miniHome").style.left=pct(G.lv.exit.x);
+  var act=G.critters.filter(function(c){return !c.counted&&c.state!=="gone";});
+  var packX=act.length?act.reduce(function(a,c){return a+c.x;},0)/act.length:G.lv.hatch.x;
+  $("miniPack").style.left=pct(packX);
+  var win=$("miniWindow");
+  win.style.left=pct(leftWorld); win.style.width=Math.max(9,92*(rightWorld-leftWorld)/W)+"%";
+  mm.setAttribute("aria-valuenow",Math.round(100*packX/W));
+  var homeScreenX=v.ox+G.lv.exit.x*v.scale;
+  $("edgeLeft").classList.toggle("on",homeScreenX<24);
+  $("edgeRight").classList.toggle("on",homeScreenX>L.r.width-24);
+}
 function drawGame(time){
   if(!G) return;
   if(followCam&&view.zoom>1&&!paused){
     var act=G.critters.filter(function(c){ return !c.counted&&c.state!=="gone"; });
     if(act.length){
       var xs=act.map(function(c){ return c.x; }).sort(function(a,b){ return a-b; });
-      var mid=xs[Math.floor(xs.length/2)];
+      var ys=act.map(function(c){ return c.y; }).sort(function(a,b){ return a-b; });
+      var mid=xs[Math.floor(xs.length/2)], midY=ys[Math.floor(ys.length/2)];
       var L0=viewLayout();
-      var target=clamp(-(mid-W/2)*L0.scale,-Math.max(0,(L0.worldW-L0.r.width)/2),Math.max(0,(L0.worldW-L0.r.width)/2));
-      view.panX+=(target-view.panX)*0.045;
+      /* look a little ahead of the pack, towards home */
+      var ahead=mid+(G.lv.exit.x>=mid?55:-55);
+      var target=clamp(-(ahead-W/2)*L0.scale,-Math.max(0,(L0.worldW-L0.r.width)/2),Math.max(0,(L0.worldW-L0.r.width)/2));
+      view.panX+=(target-view.panX)*0.055;
+      if(L0.r.height>L0.r.width){
+        var wantOy=L0.r.height*0.62-midY*L0.scale;
+        view.panY+=(wantOy-L0.baseOy-view.panY)*0.045;
+      }
       clampPan();
     }
   }
+  updateMiniMap();
   var dpr=Math.min(2,window.devicePixelRatio||1);
   var v=viewTransform();
   ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -1942,9 +2010,9 @@ function releaseWake(){
 
 /* ---------------- fullscreen / expand ----------------
    Native fullscreen where the browser allows it (desktop, Android Chrome,
-   iPad). iPhone Safari has no element fullscreen (video only), and an
-   embedded frame may refuse it too — then a pseudo-fullscreen immersive
-   mode takes over so the button always does something visible. */
+   iPad). iPhone Safari has no element fullscreen (video only) and cannot
+   force rotation from a web page, so portrait is the designed layout and
+   a pseudo-fullscreen immersive mode is the fallback. */
 var pseudoFs=false, fsHintDismissed=false;
 function fsElement(){
   return document.fullscreenElement||document.webkitFullscreenElement||null;
@@ -1961,17 +2029,6 @@ function updateExpandUI(){
     b.setAttribute("aria-label",on?"Exit fullscreen":"Expand to fullscreen");
   });
   $("fsHint").classList.toggle("on",pseudoFs&&isIPhone()&&!fsHintDismissed);
-}
-function lockLandscape(){
-  try{
-    if(screen.orientation&&screen.orientation.lock){
-      var p=screen.orientation.lock("landscape");
-      if(p&&p.catch) p.catch(function(){});
-    }
-  }catch(e){}
-}
-function unlockOrientation(){
-  try{ if(screen.orientation&&screen.orientation.unlock) screen.orientation.unlock(); }catch(e){}
 }
 function setPseudoFs(on){
   pseudoFs=on;
@@ -1998,13 +2055,13 @@ function enterFullscreen(){
   try{ result=req.call(target); }
   catch(e){ setPseudoFs(true); return; }
   if(result&&typeof result.then==="function"){
-    result.then(function(){ lockLandscape(); updateExpandUI(); resizeCanvas(); })
+    result.then(function(){ updateExpandUI(); resizeCanvas(); })
           .catch(function(){ setPseudoFs(true); });
   } else {
     /* webkit-prefixed calls return nothing; if nothing actually entered
        fullscreen shortly after, fall back to immersive mode */
     setTimeout(function(){
-      if(fsElement()){ lockLandscape(); updateExpandUI(); resizeCanvas(); }
+      if(fsElement()){ updateExpandUI(); resizeCanvas(); }
       else if(!pseudoFs) setPseudoFs(true);
     },380);
   }
@@ -2016,7 +2073,7 @@ function toggleFullscreen(){
   enterFullscreen();
 }
 function onFsChange(){
-  if(fsElement()) lockLandscape(); else unlockOrientation();
+  if(fsElement()) 
   updateExpandUI();
   resizeCanvas();
   setTimeout(resizeCanvas,80); setTimeout(resizeCanvas,340);
@@ -2050,7 +2107,7 @@ function startEntryAnim(){
       var y=ec.height-26-(i%2)*16;
       ectx.fillStyle="rgba(23,58,107,.16)";
       ellipse(ectx,x,y+4,26,7);
-      drawCritter(ectx,c,x,y,2.15,t,calmMode);
+      drawCritter(ectx,c,x,y,2.9,t,calmMode);
     });
     if(calmMode) stopEntryAnim();
   };
@@ -2205,22 +2262,7 @@ $("boardBtn").onclick=function(){ showScreen("board"); loadBoard(); };
 $("gearBtn").onclick=function(){ showScreen("gear"); };
 $("stepGo").onclick=function(){
   ensureAudio();
-  if(isPortraitPhone()&&storeGet("critter_orient_skip")!=="1"){
-    refreshOrientationUI(); showScreen("orient");
-  } else startLevel(currentLevel);
-};
-$("orientGo").onclick=function(){
-  ensureAudio();
-  if(isPortraitPhone()) enterFullscreen();
-  startLevel(currentLevel);
-};
-$("orientSkip").onclick=function(){
-  ensureAudio(); storeSet("critter_orient_skip","1");
-  startLevel(currentLevel);
-};
-$("rotateNudge").onclick=function(){
-  ensureAudio(); storeSet("critter_rotate_nudge_off","1");
-  refreshOrientationUI(); enterFullscreen();
+  startLevel(currentLevel); /* straight in, portrait-first */
 };
 $("stepLevels").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("boardRefresh").onclick=loadBoard;
