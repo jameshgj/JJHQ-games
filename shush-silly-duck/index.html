@@ -186,17 +186,44 @@
     width:48px;height:48px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);
     color:#fff;font-size:21px;display:flex;align-items:center;justify-content:center;padding:0;
   }
-  .meters{margin-top:10px;display:grid;gap:8px;}
-  .meter-row{display:flex;align-items:center;gap:10px;}
-  .meter-label{width:118px;font-weight:900;font-size:14px;line-height:1.15;}
-  .meter-label small{display:block;color:#c9d3ff;font-size:11px;font-weight:800;}
-  .meter{flex:1;height:24px;border-radius:999px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);overflow:hidden;position:relative;}
-  .meter .fill{height:100%;width:0%;border-radius:999px;transition:width .15s linear;}
+  /* One integrated glass panel (James, Dec 24): custom drawn icons and
+     faces, stage ticks inside the bars — no loose emoji at the top. */
+  .meters{margin-top:10px;display:grid;gap:9px;background:rgba(255,255,255,.10);
+    border:2px solid rgba(255,255,255,.22);border-radius:22px;padding:11px 12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 10px 22px rgba(10,14,50,.28);}
+  .meter-row{display:flex;align-items:center;gap:9px;min-width:0;}
+  .meter-ic{flex:0 0 38px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.10));
+    border:2px solid rgba(255,255,255,.30);}
+  .meter-ic svg{width:30px;height:30px;display:block;}
+  .meter-main{flex:1;min-width:0;}
+  .meter-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 4px;}
+  .meter-label{font-weight:900;font-size:13.5px;line-height:1.1;letter-spacing:.2px;white-space:nowrap;}
+  .meter-word{color:#ffe9a8;font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .meter{height:20px;border-radius:999px;background:rgba(10,14,50,.45);border:2px solid rgba(255,255,255,.35);overflow:hidden;position:relative;}
+  .meter .fill{height:100%;width:0%;border-radius:999px;transition:width .15s linear;position:relative;}
+  .meter .fill::after{content:"";position:absolute;inset:0;border-radius:999px;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 7px,transparent 7px 14px);}
+  .meter .ticks{position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(16,20,60,.45) calc(20% - 2px) 20%);}
   #upsetFill{background:linear-gradient(90deg,#5fd68b,#ffd93d 55%,#ff7a59 82%,#e63946);}
   #wakeFill{background:linear-gradient(90deg,#57b8ff,#b388ff 60%,#ff4d6d);}
   .meter.danger{animation:meterPulse .5s ease-in-out infinite alternate;}
   @keyframes meterPulse{from{box-shadow:0 0 0 0 rgba(255,77,109,.0);}to{box-shadow:0 0 0 5px rgba(255,77,109,.55);}}
-  .meter-face{font-size:26px;width:34px;text-align:center;}
+  .meter-face{flex:0 0 40px;width:40px;height:40px;}
+  .meter-face svg{width:40px;height:40px;display:block;filter:drop-shadow(0 3px 4px rgba(10,14,50,.4));}
+  /* Christmas scene dressing */
+  .garland{position:absolute;left:0;right:0;top:0;height:34px;z-index:2;pointer-events:none;}
+  .garland svg{width:100%;height:100%;display:block;}
+  .garland .bulb{animation:bulbTwinkle 1.6s ease-in-out infinite alternate;}
+  @keyframes bulbTwinkle{from{opacity:.45;}to{opacity:1;}}
+  .snow{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:hidden;}
+  .snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.9;
+    animation:snowFall linear infinite;}
+  @keyframes snowFall{to{transform:translate(var(--drift,10px),430px);}}
+  .xmas-tree{position:absolute;left:47%;bottom:20%;width:17%;max-width:84px;z-index:1;pointer-events:none;opacity:.95;}
+  .xmas-tree svg{width:100%;height:auto;display:block;}
+  @media (prefers-reduced-motion:reduce){.snow{display:none;}}
   .streak-row{display:flex;gap:8px;margin-top:9px;}
   .streak-row .pill{
     flex:1;text-align:center;background:rgba(255,255,255,.13);border-radius:999px;padding:7px 4px;
@@ -278,7 +305,15 @@
     *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important;}
   }
 </style>
-<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
+/* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
+#jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
+#jjhqUpdateToast button,#update-toast button,.update-toast button,#updateToast button,#toast button,.toast button,#toast span,.toast span,#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;line-height:1.25}
+#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main,#toastText{flex:1 1 auto!important;min-width:0!important}
+#jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
+button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
+</style>
+</head>
 <body>
 
 <!-- ============ ENTRY ============ -->
@@ -320,16 +355,22 @@
     <div class="score-pill"><span>⭐ <span id="hudScore">0</span></span><span style="color:#c9d3ff;">·</span><span id="hudRound">Round 1</span></div>
     <button class="icon-btn" id="muteBtn" type="button" aria-label="Sound on or off" aria-pressed="false">🔊</button>
   </div>
-  <div class="meters">
+  <div class="meters" aria-label="Duck upset and sleeper wake-up meters">
     <div class="meter-row">
-      <div class="meter-label">🦆 Duck upset<small id="upsetWord">calm…</small></div>
-      <div class="meter" id="upsetMeter"><div class="fill" id="upsetFill"></div></div>
-      <div class="meter-face" id="upsetFace">😌</div>
+      <div class="meter-ic" id="upsetIcon" aria-hidden="true"></div>
+      <div class="meter-main">
+        <div class="meter-top"><span class="meter-label">Duck upset</span><span class="meter-word" id="upsetWord">calm…</span></div>
+        <div class="meter" id="upsetMeter"><div class="fill" id="upsetFill"></div><div class="ticks"></div></div>
+      </div>
+      <div class="meter-face" id="upsetFace" aria-hidden="true"></div>
     </div>
     <div class="meter-row">
-      <div class="meter-label"><span id="wakeLabel">👶 Wake-up</span><small id="wakeWord">fast asleep</small></div>
-      <div class="meter" id="wakeMeter"><div class="fill" id="wakeFill"></div></div>
-      <div class="meter-face" id="wakeFace">😴</div>
+      <div class="meter-ic" id="wakeIcon" aria-hidden="true"></div>
+      <div class="meter-main">
+        <div class="meter-top"><span class="meter-label" id="wakeLabel">Wake-up</span><span class="meter-word" id="wakeWord">fast asleep</span></div>
+        <div class="meter" id="wakeMeter"><div class="fill" id="wakeFill"></div><div class="ticks"></div></div>
+      </div>
+      <div class="meter-face" id="wakeFace" aria-hidden="true"></div>
     </div>
   </div>
   <div class="streak-row">
@@ -408,6 +449,10 @@
       <button class="chip" id="sndContentBtn" type="button">😌 Content</button>
     </div>
     <div class="gear-row">
+      <div class="grow">🎄 Christmas<small>Santa hat, sleeping Santa, snow</small></div>
+      <button class="toggle" id="gearXmas" type="button" aria-pressed="true">On</button>
+    </div>
+    <div class="gear-row">
       <div class="grow">✏️ Your name<small>Shared with the other JJHQ games</small></div>
     </div>
     <div class="gear-row" style="border-bottom:0;padding-top:0;">
@@ -443,8 +488,10 @@ try{ reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 var SLEEPERS = {
   baby:   {icon:"👶", label:"Baby",   wake:"The baby woke up!"},
   farmer: {icon:"🧑‍🌾", label:"Farmer", wake:"The farmer woke up!"},
-  bear:   {icon:"🐻", label:"Bear",   wake:"The bear woke up!"}
+  bear:   {icon:"🐻", label:"Bear",   wake:"The bear woke up!"},
+  santa:  {icon:"🎅", label:"Santa",  wake:"Santa woke up!"}
 };
+var SLEEPER_CHOICES = ["baby","farmer","bear"];
 var DIFFS = {
   cosy:   {icon:"🌱", label:"Cosy",   rise:2.1, wakeRate:4.2, surge:6,  scoreMul:1},
   normal: {icon:"⭐", label:"Normal", rise:3.1, wakeRate:6.0, surge:8,  scoreMul:1.25},
@@ -486,6 +533,11 @@ try{
   if(savedSetup && SLEEPERS[savedSetup.sleeper] && DIFFS[savedSetup.difficulty]) setup = savedSetup;
 }catch(e){}
 var muted = storeGet("shush_muted")==="1";
+/* Christmas is the season default (James, Dec 24); gear toggle persists.
+   On: duck wears a Santa hat, the sleeper is Santa (elf helper beside
+   the bed), snow + garland. Off: the chosen sleeper, plain scene. */
+var xmas = storeGet("shush_christmas")!=="0";
+function sleeperNow(){ return xmas ? "santa" : setup.sleeper; }
 var best = parseInt(storeGet("shush_best")||"0",10)||0;
 
 function playerName(){ return (storeGet("jjhq_player_name")||"").trim(); }
@@ -1255,7 +1307,7 @@ function renderQuestion(){
   if(qStep===0){
     body.innerHTML = '<div class="q-title">Who must stay asleep?</div>'
       + '<p class="q-sub">The duck is getting upset right next to them… 🦆</p>'
-      + Object.keys(SLEEPERS).map(function(k){
+      + SLEEPER_CHOICES.map(function(k){
           var s = SLEEPERS[k];
           return '<button class="opt'+(setup.sleeper===k?" picked":"")+'" data-sleeper="'+k+'" type="button">'
             + '<span class="big">'+s.icon+'</span><span>'+s.label+'<small>'

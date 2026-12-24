@@ -304,7 +304,15 @@ body.xmas-off .xmas-only{display:none}
   .option{min-height:64px;padding:12px 16px}
 }
 </style>
-<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style></head>
+<style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
+/* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
+#jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
+#jjhqUpdateToast button,#update-toast button,.update-toast button,#updateToast button,#toast button,.toast button,#toast span,.toast span,#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;line-height:1.25}
+#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main,#toastText{flex:1 1 auto!important;min-width:0!important}
+#jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
+button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
+</style>
+</head>
 <body>
 <div id="app">
 
@@ -523,14 +531,14 @@ body.xmas-off .xmas-only{display:none}
         <p>◀ ▶ <b>Steer:</b> left thumb, left and right only.</p>
         <p>⬇️ <b>Dive:</b> hold DIVE! and steer ◀ ▶ through the dive. Meter recharges after.</p>
         <p>🤍 <b>Splat (white, obviously — seagull!):</b> tap the big SPLAT! button (or Space) when the dotted line is over a human. <b>+10</b>, right on the hat <b>+15</b>. Hits in a row build your 🔥 combo up to <b>×5</b> — miss and it resets!</p>
-        <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing ring. Stolen snacks refill your 🍟 splat fuel and grow your combo too.</p>
+        <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing ring. Stolen snacks grow your combo too.</p>
         <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
         <p class="xmas-only">🎄 <b>Christmas on the pier:</b> Santa-hat gull, snow, fairy lights — and swoop-steal a <b>mince pie 🥧 +40</b> for the biggest bonus!</p>
       </div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0">
         <button class="sound-test" id="sound-test-btn">🔊 Seagull</button>
-        <button class="sound-test" id="sound-poop-btn">🤍 Poop splat</button>
+        <button class="sound-test" id="sound-poop-btn">🤍 Drop + splat</button>
         <button class="sound-test" id="sound-jingle-btn">🎄 Jingle squawk</button>
       </div>
       <div class="stack">
@@ -807,69 +815,62 @@ function blop(delay, f0, vol) { /* single wet bubble pop */
   osc.start(t); osc.stop(t + 0.14);
 }
 function gullCall(delay, base, dur, vol) {
-  /* procedural herring-gull "keow": sawtooth carrier, pitch arc,
-     vibrato wobble + two bandpass formants, breathy noise edge */
+  /* Herring-gull "keow", thought through: the real call is NOT a high
+     squeak — fundamental sits ~700-900Hz, rises a touch then falls away
+     long and nasal ("keee-ow"), with a rough, pulsing throat and strong
+     mid formants. No square-wave octave (that read as synth/alarm). */
   var ctx = ensureAudio(); if (!ctx) return;
   var t = ctx.currentTime + (delay || 0);
   var osc = ctx.createOscillator(); osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(base * 1.25, t);
-  osc.frequency.exponentialRampToValueAtTime(base * 1.55, t + dur * 0.25);
-  osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + dur);
-  var vib = ctx.createOscillator(); vib.frequency.value = 26;
-  var vibGain = ctx.createGain(); vibGain.gain.value = base * 0.06;
-  vib.connect(vibGain); vibGain.connect(osc.frequency);
-  /* second voice a rough octave-ish up, slightly detuned = real gull harshness */
-  var osc2 = ctx.createOscillator(); osc2.type = "square";
-  osc2.frequency.setValueAtTime(base * 2.53, t);
-  osc2.frequency.exponentialRampToValueAtTime(base * 3.1, t + dur * 0.25);
-  osc2.frequency.exponentialRampToValueAtTime(base * 1.28, t + dur);
-  vib.connect(vibGain); /* shared wobble */
-  var rough = ctx.createOscillator(); rough.frequency.value = 31; /* throat roughness AM */
-  var roughGain = ctx.createGain(); roughGain.gain.value = vol * 0.38;
+  osc.frequency.setValueAtTime(base * 0.94, t);
+  osc.frequency.exponentialRampToValueAtTime(base * 1.14, t + dur * 0.18);
+  osc.frequency.exponentialRampToValueAtTime(base * 0.96, t + dur * 0.45);
+  osc.frequency.exponentialRampToValueAtTime(base * 0.58, t + dur);
+  /* slow throat pulse, not fast vibrato */
+  var pulse = ctx.createOscillator(); pulse.frequency.value = 13;
+  var pulseGain = ctx.createGain(); pulseGain.gain.value = vol * 0.22;
   var gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(vol, t + 0.03);
-  gain.gain.setValueAtTime(vol, t + dur * 0.55);
+  gain.gain.exponentialRampToValueAtTime(vol, t + 0.045);
+  gain.gain.setValueAtTime(vol * 0.92, t + dur * 0.55);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  [1450, 2600].forEach(function (f, i) {
-    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
-    bp.frequency.setValueAtTime(f * 1.18, t); /* formants slide as beak opens/closes */
-    bp.frequency.exponentialRampToValueAtTime(f * 0.78, t + dur);
-    var fg = ctx.createGain(); fg.gain.value = i ? 0.5 : 0.9;
+  pulse.connect(pulseGain); pulseGain.connect(gain.gain);
+  /* nasal mid formants sliding down as the beak closes */
+  [[1050,1.0,2.0],[1980,0.42,2.6],[3100,0.14,3.2]].forEach(function(fc){
+    var bp=ctx.createBiquadFilter(); bp.type="bandpass"; bp.Q.value=fc[2];
+    bp.frequency.setValueAtTime(fc[0]*1.12,t);
+    bp.frequency.exponentialRampToValueAtTime(fc[0]*0.72,t+dur);
+    var fg=ctx.createGain(); fg.gain.value=fc[1];
     osc.connect(bp); bp.connect(fg); fg.connect(gain);
-    var fg2 = ctx.createGain(); fg2.gain.value = i ? 0.10 : 0.16;
-    osc2.connect(bp); bp.connect(fg2); fg2.connect(gain);
   });
-  rough.connect(roughGain); roughGain.connect(gain.gain);
+  /* a little body under the formants so phone speakers have something */
+  var body=ctx.createGain(); body.gain.value=0.20; osc.connect(body); body.connect(gain);
   gain.connect(audioDest(ctx));
-  osc.start(t); osc.stop(t + dur + 0.03); osc2.start(t); osc2.stop(t + dur + 0.03);
-  vib.start(t); vib.stop(t + dur + 0.03); rough.start(t); rough.stop(t + dur + 0.03);
-  wetNoise(dur * 0.75, vol * 0.5, 3400, 1900, delay || 0, 0.8); /* breathy edge */
+  osc.start(t); osc.stop(t+dur+0.03); pulse.start(t); pulse.stop(t+dur+0.03);
+  wetNoise(dur*0.6, vol*0.16, 2600, 1500, delay||0, 0.7); /* faint breath only */
 }
 function speakBritish(text) {
   if (muted || !window.speechSynthesis) return;
   try { var u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 1.05; u.pitch = 1.15; u.volume = 0.55; speechSynthesis.speak(u); } catch (e) {}
 }
 var SFX = {
-  squawk: function () { var b = 900 + Math.random() * 260; gullCall(0, b, 0.34, 0.20); gullCall(0.30, b * 1.17, 0.26, 0.15); },
-  distant: function () { var b = 760 + Math.random() * 180; gullCall(0, b, 0.5, 0.045); gullCall(0.55, b * 1.12, 0.38, 0.035); },
-  longCall: function () { gullCall(0, 880, 0.62, 0.20); gullCall(0.55, 1020, 0.45, 0.16); gullCall(0.95, 1180, 0.34, 0.13); },
-  drop: function () { /* falling whistle, accelerating wobble */
-    tone(1550, 300, 0.42, "sine", 0.11); tone(2150, 450, 0.36, "triangle", 0.04, 0.02);
-    tone(1250, 240, 0.30, "sine", 0.05, 0.10);
-    [0.05, 0.14, 0.22, 0.29].forEach(function(d, i){ tone(1400 - i * 260, 1100 - i * 240, 0.07, "sine", 0.028, d); });
-    wetNoise(0.40, 0.05, 2600, 900, 0, 2.2); },
-  splat: function () { /* wet squelch: thump, band-swept splatter, bubble blops, drips */
-    tone(420, 52, 0.26, "sine", 0.36); tone(280, 46, 0.34, "triangle", 0.24, 0.04);
-    wetNoise(0.30, 0.42, 1500, 240, 0, 1.1);
-    wetNoise(0.20, 0.30, 900, 180, 0.055, 1.5);
-    wetNoise(0.16, 0.20, 2100, 500, 0.13, 1.8);
-    blop(0.01, 340, 0.20); blop(0.09, 260, 0.18); blop(0.17, 200, 0.15); blop(0.26, 150, 0.11);
-    tone(980, 160, 0.14, "sine", 0.12, 0.01);
-    setTimeout(function(){ tone(900, 480, 0.09, "sine", 0.05); blop(0, 420, 0.06); }, 300); /* drip */
-    setTimeout(function(){ tone(760, 420, 0.08, "sine", 0.035); }, 430); },
+  squawk: function () { var b = 740 + Math.random() * 130; gullCall(0, b, 0.46, 0.30); gullCall(0.42, b * 1.06, 0.38, 0.22); },
+  distant: function () { var b = 680 + Math.random() * 120; gullCall(0, b, 0.55, 0.055); gullCall(0.62, b * 1.05, 0.44, 0.04); },
+  longCall: function () { gullCall(0, 760, 0.72, 0.30); gullCall(0.66, 820, 0.58, 0.24); gullCall(1.18, 880, 0.46, 0.18); },
+  drop: function () { /* release: soft plip + air, NOT a cartoon bomb whistle */
+    blop(0, 520, 0.10);
+    wetNoise(0.34, 0.055, 1500, 650, 0.02, 0.8);
+    tone(880, 520, 0.30, "sine", 0.028, 0.03); },
+  splat: function () { /* wet slap on a head: one fat transient, low body,
+       then a short squelch tail. Few layers, low — cartoon blop stacks
+       and high drips are what made it sound fake. */
+    wetNoise(0.10, 0.50, 1900, 420, 0, 0.7);          /* slap */
+    tone(210, 54, 0.20, "sine", 0.42);                  /* body thump */
+    wetNoise(0.26, 0.30, 760, 190, 0.045, 1.3);        /* squelch */
+    blop(0.05, 240, 0.13); blop(0.15, 175, 0.09);      /* settling bubbles */
+    wetNoise(0.14, 0.10, 1200, 500, 0.16, 1.6); },     /* splatter flecks */
   blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
-  miss: function () { noiseBurst(0.13, 0.13, 460); tone(300, 120, 0.12, "sine", 0.06); },
+  miss: function () { wetNoise(0.16, 0.34, 1400, 340, 0, 0.8); tone(170, 58, 0.16, "sine", 0.26); wetNoise(0.20, 0.16, 620, 180, 0.05, 1.3); },
   grab: function () { tone(900, 1600, 0.14, "triangle", 0.20); tone(1400, 1900, 0.12, "sine", 0.12, 0.07); },
   chomp: function () { [0, 0.095, 0.195].forEach(function(d, i){ wetNoise(0.07, 0.26, 2400 - i * 350, 700, d, 1.6); blop(d + 0.02, 500 - i * 70, 0.10); }); tone(880, 1320, 0.12, "triangle", 0.08, 0.20); },
   bonk: function () { tone(180, 520, 0.14, "square", 0.08); tone(520, 140, 0.22, "square", 0.08, 0.13); tone(1300, 1700, 0.18, "sine", 0.045, 0.05); },
@@ -1072,17 +1073,14 @@ function setComboFromStreak() {
 }
 function resetCombo() { G.streak = 0; G.combo = 1; syncHUD(); }
 
+var SPLAT_CD = 0.32;
 function dropSplat() {
   if (!G || G.state !== "playing") return false;
-  if (G.cooldown > 0) return false;
-  if (G.chips < 12) {
-    addFloater(G.gull.x, G.gull.y - 40, "Splat fuel low — steal chips! 🍟", "#ffe3a3", 19);
-    return false;
-  }
-  G.cooldown = 0.65;
-  G.chips -= 12;
-  G.drops.push({ x: G.gull.x, y: G.gull.y + 16, vx: G.gull.vx * 0.35, vy: 40, r: 8 });
+  if (G.cooldown > 0) { G.splatQueued = true; return false; } /* buffer the tap */
+  G.cooldown = SPLAT_CD;
+  G.drops.push({ x: G.gull.x, y: G.gull.y + 18, vx: G.gull.vx * 0.35, vy: 130, r: 10 });
   SFX.drop();
+  if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
   syncHUD();
   return true;
 }
@@ -1284,7 +1282,7 @@ function update(dt) {
   if (g.dizzy > 0) g.dizzy -= dt;
   if (g.invuln > 0) g.invuln -= dt;
   if (G.shake > 0) G.shake -= dt;
-  if (G.cooldown > 0) G.cooldown -= dt;
+  if (G.cooldown > 0) { G.cooldown -= dt; if (G.cooldown <= 0 && G.splatQueued && G.state === "playing") { G.splatQueued = false; dropSplat(); } }
   if (G.chipBuff > 0) G.chipBuff -= dt;
   if (G.state === "playing") {
     G.chips = clamp(G.chips + (G.chipBuff > 0 ? 32 : 19) * dt, 0, 100);
@@ -1342,9 +1340,9 @@ function update(dt) {
       /* swept segment (prevY→y) so fast drops can't tunnel through */
       if (hum.umbrella && adx < 42 && drop.y >= hd.umbY && prevY <= hd.umbY + 26) {
         scoreBlocked(hum, drop.x, hd.umbY); resolved = true;
-      } else if (adx < 19 && drop.y >= hd.headY - hd.headR && prevY <= hd.headY + 8) {
+      } else if (adx < 25 && drop.y >= hd.headY - hd.headR && prevY <= hd.headY + 8) {
         scoreHit(hum, hum.hat ? "hat" : "body", drop.x, hd.headY - 8); resolved = true;
-      } else if (adx < 24 && drop.y >= hd.bodyTop && prevY <= groundY() - 18) {
+      } else if (adx < 31 && drop.y >= hd.bodyTop && prevY <= groundY() - 18) {
         scoreHit(hum, "body", drop.x, drop.y); resolved = true;
       }
     }
@@ -1402,8 +1400,8 @@ function syncHUD() {
   if (G.diveMeter>=99 && !G.diveReadyPop) { G.diveReadyPop=true; if(G.state==="playing"&&G.t>2) SFX.ding&&SFX.ding(2); }
   if (G.diveMeter<90) G.diveReadyPop=false;
   var btn = $("drop-btn");
-  var ready = G.cooldown <= 0 && G.chips >= 12;
-  var cdFrac = G.cooldown > 0 ? 1 - G.cooldown / 0.65 : clamp(G.chips / 12, 0, 1);
+  var ready = G.cooldown <= 0;
+  var cdFrac = G.cooldown > 0 ? 1 - G.cooldown / SPLAT_CD : 1;
   btn.style.setProperty("--cd", cdFrac.toFixed(3));
   btn.classList.toggle("cooling", !ready);
   if (ready && !G.readyPop) {
@@ -2154,11 +2152,12 @@ function drawFX() {
     ctx.restore();
   }
   /* aim guide: dotted drop line + landing ring when SPLAT is ready */
-  if (G.state === "playing" && G.cooldown <= 0 && G.chips >= 12) {
-    var fallT = Math.sqrt(Math.max(0.01, 2 * (groundY() - g.y) / 1250));
+  if (G.state === "playing") {
+    var dy = Math.max(1, groundY() - (g.y + 18));
+    var fallT = (-130 + Math.sqrt(130 * 130 + 2 * 1250 * dy)) / 1250;
     var landX = g.x + g.vx * 0.35 * fallT + G.wind * 0.4 * fallT * fallT;
     ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,.75)";
+    ctx.strokeStyle = G.cooldown > 0 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.8)";
     ctx.lineWidth = 3; ctx.lineCap = "round";
     ctx.setLineDash([2, 11]);
     ctx.beginPath();
@@ -2175,10 +2174,12 @@ function drawFX() {
   }
   /* drops */
   G.drops.forEach(function (d) {
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 0.8, d.r * 1.25, 0, 0, 6.29); ctx.fill();
-    ctx.fillStyle = "rgba(255,255,255,.5)";
-    ctx.beginPath(); ctx.ellipse(d.x, d.y - d.r * 1.6, d.r * 0.4, d.r * 0.7, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.45)";
+    ctx.beginPath(); ctx.ellipse(d.x, d.y - d.r * 1.9, d.r * 0.42, d.r * 0.85, 0, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.strokeStyle = "rgba(18,58,77,.35)"; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, d.r * 0.82, d.r * 1.22, 0, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "rgba(210,235,245,.9)";
+    ctx.beginPath(); ctx.ellipse(d.x - d.r * 0.25, d.y + d.r * 0.35, d.r * 0.3, d.r * 0.42, 0, 0, 6.29); ctx.fill();
   });
   /* flying stolen food */
   G.flyingFood.forEach(function (f) {
