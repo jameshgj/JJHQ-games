@@ -2773,10 +2773,12 @@ try{
    try{if(navigator.vibrate)navigator.vibrate(action==="fart"?[50,40,80]:45);}catch(e){}
    var a=ACT[action];
    icon.textContent=a.icon;icon.className="wt-icon "+a.cls;
-   sub.textContent="You sent "+current.from+" a "+a.sent+"! "+a.icon+" Keep going or tap ✕";
+   sub.textContent="You sent "+current.from+" a "+a.sent+"! "+a.icon;
    btns.forEach(function(b){b.disabled=true;});
-   setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},2500);
-   armTimer(14000);
+   /* Sending a reply dismisses the card (James, Dec 24) - no ✕ tap
+      needed. Brief sent confirmation, then it goes away by itself;
+      their reply back pops a fresh card when it arrives. */
+   armTimer(750);
  }
  btns.forEach(function(b){b.addEventListener("click",function(){
    var act=b.getAttribute("data-act");
