@@ -195,6 +195,17 @@
   .t-draw .face{ border-color:#e85d9e !important; }
   .t-draw .face::before{ background:rgba(232,93,158,.13); }
   .t-c4 .face{ border-color:#1f9d63 !important; }
+  .t-battleships .face{ border-color:#1479c9 !important; }
+  .t-battleships .face::before{ background:rgba(20,121,201,.14); }
+  .t-battleships .scene svg{ width:100%; margin-left:0; }
+  .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
+  .tile.coming-soon .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
+  .t-battleships .badges,.t-c4 .badges{ padding-bottom:2px; }
+  .t-c4 .face-front .scene,.t-battleships .face-front .scene{ min-height:62px; flex-basis:62px; }
+  .t-c4 .title{ font-size:18.5px; }
+  .t-c4 .desc{ font-size:13px; }
+  .t-c4 .badge.badge-soon{ padding:5px 10px; font-size:12px; }
+  .t-c4 .badges{ gap:5px; }
   .t-c4 .face::before{ background:rgba(31,157,99,.14); }
   .t-c4 .soon-big{ color:#128a4c; }
   .t-elf .face{ border-color:#e2574c !important; }
@@ -1018,7 +1029,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </svg></span>
           <span class="title">Elf vs Santa Connect Four</span>
           <span class="desc">Four in a row wins Christmas!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span></span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
         </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
@@ -1035,7 +1046,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="26" cy="16" r="2.2" fill="#9fd8f5" class="twinkle"/><circle cx="168" cy="12" r="2.6" fill="#9fd8f5" class="twinkle"/>
             <path d="M178 8a11 11 0 1 0 8 19 9 9 0 1 1-8-19Z" fill="#ffeeb0"/>
-            <g class="bob">
+            <g class="bob" transform="translate(-9,-7) scale(1.09)">
               <path d="M28 78 L172 78 L156 96 L46 96 Z" fill="#7a3b16"/>
               <path d="M28 78 L172 78 L166 86 L34 86 Z" fill="#c0392b"/>
               <rect x="58" y="56" width="66" height="23" rx="5" fill="#8a97a5"/>
@@ -1054,12 +1065,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               <circle cx="72" cy="70" r="3" fill="#ef476f" class="twinkle"/><circle cx="96" cy="66" r="3" fill="#ffd166" class="twinkle"/>
               <circle cx="120" cy="68" r="3" fill="#06d6a0" class="twinkle"/>
             </g>
-            <path d="M0 100 q13-7 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V110 H0 Z" fill="#1273a8"/>
+            <path d="M10 99 q12-7 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 q7 0 12 3 v4 a4 4 0 0 1-4 4 H14 a4 4 0 0 1-4-4z" fill="#1273a8"/>
             <text x="150" y="70" font-size="13" fill="#c0392b" font-weight="800" class="twinkle">B5!</text>
           </svg></span>
-          <span class="title">North Pole Battleships ⚓</span>
-          <span class="desc">Competitive live battles vs family — call B5!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge">⚔️ 2-player live</span></span>
+          <span class="title">North Pole Battleships</span>
+          <span class="desc">Live battles vs family — call B5!</span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
               </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>

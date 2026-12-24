@@ -33,9 +33,9 @@ var UPDATES={
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
-  "north-pole-battleships":{id:"2026-12-24-battleships-red-view",kind:"new",
+  "north-pole-battleships":{id:"2026-12-24-battleships-design",kind:"new",
     title:"✨ New game — North Pole Battleships!",
-    text:"Whole board goes red for ENEMY VIEW and blue for YOUR FLEET, with a pop-up so you always know which side you are looking at. Gentler audio, custom brass target."},
+    text:"Tap a square to fire — the captain calls Fire… B5!, then boom or splash, then Hit or Miss. Custom icons, immersive red/blue arena, big VICTORY celebration!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",

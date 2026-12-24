@@ -65,9 +65,9 @@ input{width:100%;padding:15px;font-size:21px;border-radius:18px;border:0;text-al
 .cell.miss{background:linear-gradient(160deg,#0a4a70,#073550)}
 .cell.miss::after{content:"○";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bfe9ff;font-size:clamp(13px,4vw,19px);font-weight:900}
 .cell.hit{background:radial-gradient(circle at 50% 55%,#ffe066 0 18%,#ff7b33 42%,#c0392b 75%)}
-.cell.hit::after{content:"🔥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.2vw,20px)}
+.cell.hit::after{content:"";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.2vw,20px)}
 .cell.sunk{background:radial-gradient(circle at 50% 60%,#5d6b7a 0 30%,#2e3a47 78%)}
-.cell.sunk::after{content:"💀";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,4vw,18px)}
+.cell.sunk::after{content:"";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,4vw,18px)}
 .cell.radar{background:linear-gradient(160deg,#0e7c86,#0a5a66)}
 .cell.radar::after{content:"◎";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a7fff2;font-size:clamp(13px,4vw,19px);font-weight:900}
 .cell.aim{outline:3px solid #ffd93d;outline-offset:-1px;z-index:2}
@@ -317,116 +317,271 @@ h1{letter-spacing:.2px}h1 .r{color:#ffd93d;text-shadow:0 3px 0 #7a2d00,0 0 18px 
 #shell svg{width:44px;height:44px;display:block;overflow:visible}
 @media(max-width:380px){#viewBanner{padding:10px 16px 9px}#viewBanner b{font-size:27px}#viewBanner span{font-size:13px}}
 </style>
+
+<style id="bs-design">
+/* James 24 Dec 14:37: proper design pass — custom drawn icons everywhere
+   (no emoji), no overlapping text/pills, win/lose celebration popup,
+   same format/depth as the other JJHQ games. */
+.ico{width:1.18em;height:1.18em;flex:0 0 auto;vertical-align:-.24em;display:inline-block}
+.ico.big{width:1.5em;height:1.5em}
+button .ico{pointer-events:none}
+.play,.chip,.opp,.wpn,.turnBadge,.tagline,.placeHint{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.play{display:flex}
+.chip,.opp{white-space:nowrap}
+.tagline{white-space:normal;line-height:1.35}
+.tagline .ico{width:20px;height:20px}
+#s-entry .tagline{font-size:14.5px;padding:7px 14px}
+.hero{padding:0;position:relative}
+.heroScene{position:relative;height:168px;overflow:hidden;border-radius:26px;
+ background:radial-gradient(circle at 82% 16%,rgba(255,238,176,.5),transparent 26%),
+ radial-gradient(circle at 18% 8%,rgba(123,241,168,.35),transparent 42%),
+ linear-gradient(180deg,#0a2c44 0%,#0d4468 58%,#0e6ea8 100%)}
+.heroScene .moon{position:absolute;right:26px;top:14px;width:34px;height:34px}
+.heroScene .heroShip{position:absolute;left:2%;bottom:26px;width:72%;filter:drop-shadow(0 8px 10px rgba(0,10,25,.55))}
+.heroScene .heroShip svg{width:100%;height:auto;display:block;overflow:visible;animation:shipBob 3.6s ease-in-out infinite}
+.heroScene .heroEnemy{position:absolute;right:-4%;bottom:52px;width:44%;opacity:.96;filter:drop-shadow(0 6px 8px rgba(0,10,25,.5))}
+.heroScene .heroEnemy svg{width:100%;height:auto;display:block;overflow:visible;animation:shipBob 4.3s ease-in-out infinite reverse}
+.heroScene .heroAim{position:absolute;right:13%;bottom:64px;width:64px;height:64px;z-index:3}
+.heroScene .heroAim svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+.heroScene .callBubble{position:absolute;right:6%;top:12px;z-index:4;font-family:"Baloo 2";font-weight:800;font-size:21px;color:#4a2c00;
+ background:linear-gradient(180deg,#fff3c4,#ffd93d);border:2.5px solid #fff;border-radius:16px 16px 16px 4px;padding:3px 12px 1px;
+ box-shadow:0 6px 14px rgba(0,0,0,.4);transform:rotate(4deg);animation:callBob 2.6s ease-in-out infinite}
+@keyframes callBob{0%,100%{transform:rotate(4deg) translateY(0)}50%{transform:rotate(2deg) translateY(-4px)}}
+.heroScene .sea{position:absolute;left:0;right:0;bottom:0;height:44px}
+.heroScene .sea svg{width:100%;height:100%;display:block}
+.parade{padding:8px 8px 7px;gap:4px}
+.parade svg{height:44px}
+.parade figcaption{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:3px;font-size:11px;white-space:nowrap}
+.parade .sz{font-size:9.5px;font-weight:900;color:#4a2c00;background:linear-gradient(180deg,#ffe9a8,#ffc94d);
+ border-radius:999px;padding:1px 7px;letter-spacing:.4px;box-shadow:inset 0 1px 0 #fff}
+#nameBox .card{padding:12px 14px}
+#nameBox .captainPill{display:flex;align-items:center;justify-content:center;gap:9px;font-family:"Baloo 2";font-size:19px}
+#nameBox .captainPill .ico{width:26px;height:26px}
+#nameBox .nameRow{display:flex;gap:9px;align-items:stretch}
+#nameBox .nameRow input{flex:1;min-width:0;padding:12px 10px;font-size:18px}
+#nameBox .nameRow .play{width:auto;margin-top:0;padding:10px 18px;font-size:19px;border-radius:18px;white-space:nowrap}
+#nameBox h2{display:flex;align-items:center;gap:8px;font-size:20px}
+#s-entry .chiprow{gap:8px;flex-wrap:nowrap}
+#s-entry .chiprow .chip{flex:1;padding:9px 6px;font-size:13.5px;gap:6px;min-width:0}
+#s-entry .chiprow .chip .ico{width:19px;height:19px}
+/* lobby rows + pills: icon medallion, badge never overlaps the name */
+.gameRow .medal{flex:0 0 auto;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 28%,#fff9,#0002 62%),linear-gradient(180deg,#ffe9a8,#c98a2d);border:2.5px solid #fff3c4;
+ box-shadow:inset 0 1px 0 #fff,0 4px 9px rgba(0,0,0,.35)}
+.gameRow .medal .ico{width:30px;height:30px}
+.gameRow .who span{display:flex;align-items:center;gap:6px}
+.gameRow .who span .ico{width:16px;height:16px}
+.turnBadge{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.turnBadge .ico{width:17px;height:17px}
+.opp .ico{width:20px;height:20px}
+.card h2 .ico{width:24px;height:24px;vertical-align:-.3em}
+/* place tools / hint */
+.placeTools .chip{flex:1;gap:6px;font-size:14px;padding:8px 4px}
+.placeTools .chip .ico{width:20px;height:20px}
+.placeHint{white-space:normal;line-height:1.35;font-size:14px}
+.placeHint .ico{width:18px;height:18px}
+#placeStatus{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+#placeStatus .ico{width:26px;height:26px}
+.rotHandle{top:-8px;right:-8px}
+.rotHandle .ico{width:22px;height:22px}
+/* battle: status banner icon + text, tabs, weapons count pill, log rows */
+#battleTitle{display:flex;align-items:center;gap:9px;min-width:0}
+#battleTitle .ico{width:30px;height:30px}
+#battleTitle .vsName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-battle .status{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;line-height:1.18}
+#s-battle .status .ico{width:30px;height:30px}
+.tabs .chip{gap:7px;font-size:14.5px;letter-spacing:.3px}
+.tabs .chip .ico{width:21px;height:21px}
+.wpn{position:relative;gap:2px}
+.wpn .wpnName{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.wpn .cnt{font-size:11px;font-weight:900;color:#4a2c00;background:linear-gradient(180deg,#ffe9a8,#ffc94d);
+ border-radius:999px;padding:0 7px;line-height:1.55;box-shadow:inset 0 1px 0 #fff}
+.wpn .cnt:empty{display:none}
+#s-battle .fireBtn{gap:11px}
+#s-battle .fireBtn .ico{width:32px;height:32px}
+#s-battle .fireBtn.armed .ico{animation:fireIco .85s ease-in-out infinite}
+@keyframes fireIco{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.16) rotate(3deg)}}
+.log div{display:flex;gap:8px;align-items:flex-start;padding:2.5px 0;line-height:1.4}
+.log div .ico{width:19px;height:19px;margin-top:1px}
+.log div span{min-width:0}
+.chiprow .chip .ico{width:19px;height:19px}
+.aimMark svg{width:158%;height:158%;margin:-29%}
+/* how to play: icon rule cards, no text wall */
+.howGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.howCard{border-radius:22px;padding:14px 12px;text-align:center;font-weight:900;font-size:15px;line-height:1.35;
+ background:linear-gradient(165deg,rgba(255,247,234,.18),rgba(255,255,255,.07));border:2px solid rgba(255,233,168,.45);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 22px rgba(0,0,0,.3)}
+.howCard .medal{width:58px;height:58px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 28%,#fff9,#0002 62%),linear-gradient(180deg,#ffe9a8,#c98a2d);border:2.5px solid #fff3c4}
+.howCard .medal .ico{width:38px;height:38px}
+.howCard small{display:block;font-weight:800;color:#cfeeff;font-size:13px;margin-top:3px;line-height:1.35}
+/* win / lose celebration popup */
+#endPop{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:18px;
+ background:rgba(3,18,30,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#endPop[hidden]{display:none}
+.endCard{width:min(100%,400px);max-height:92dvh;overflow-y:auto;text-align:center;border-radius:30px;padding:22px 18px 18px;position:relative;
+ border:3.5px solid #fff3c4;box-shadow:0 26px 60px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.6)}
+.endCard.win{background:radial-gradient(circle at 50% -10%,rgba(255,240,166,.85),transparent 55%),linear-gradient(180deg,#1479c9,#0a4468 70%,#083a5c)}
+.endCard.lose{background:radial-gradient(circle at 50% -10%,rgba(255,170,155,.55),transparent 55%),linear-gradient(180deg,#5f241a,#3d130c 72%,#2b0d08);border-color:#ffb3ab}
+.endCard.pop{animation:endPopIn .65s cubic-bezier(.25,1.45,.4,1)}
+@keyframes endPopIn{0%{opacity:0;transform:scale(.55) translateY(46px) rotate(-3deg)}60%{opacity:1;transform:scale(1.05) translateY(-6px) rotate(1deg)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.endMedal{width:118px;height:118px;margin:2px auto 4px;border-radius:50%;display:grid;place-items:center;position:relative;
+ background:radial-gradient(circle at 35% 26%,#fffbe8,#ffd93d 55%,#c98a2d);border:4px solid #fff;
+ box-shadow:0 14px 30px rgba(0,0,0,.45),inset 0 2px 0 #fff;animation:medalBob 2.2s ease-in-out infinite}
+.endCard.lose .endMedal{background:radial-gradient(circle at 35% 26%,#ffe3d6,#e2574c 58%,#7c2115)}
+.endMedal .ico{width:82px;height:82px}
+@keyframes medalBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}
+.endTitle{font-family:"Baloo 2";font-size:clamp(36px,10.5vw,48px);line-height:1.02;margin:4px 0 2px;
+ text-shadow:0 3px 0 rgba(0,0,0,.4)}
+.endCard.win .endTitle{color:#ffe066}
+.endSub{font-weight:900;font-size:16.5px;color:#e8f7ff;line-height:1.4;margin:2px 4px 0}
+.endStats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:15px 0 4px}
+.endStat{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 13px;font-weight:900;font-size:14.5px;
+ background:rgba(3,24,39,.5);border:2px solid rgba(255,255,255,.4);white-space:nowrap}
+.endStat .ico{width:20px;height:20px}
+.endStat b{color:#ffe066;font-size:16px}
+.endCard .play{margin-top:14px;font-size:24px;padding:15px}
+.endCard .chip{margin-top:11px}
+.endCard button:disabled{opacity:.55}
+.confettiP{position:fixed;top:-16px;z-index:81;pointer-events:none;border-radius:3px}
+.bigCall .ico{width:.92em;height:.92em;vertical-align:-.12em;margin-right:.12em}
+@media(max-width:380px){
+ .heroScene{height:152px}
+ #s-entry .chiprow .chip{font-size:12.5px;padding:8px 3px;gap:5px}
+ .tabs .chip{font-size:13.5px}
+ .wpn{font-size:12.5px}
+ .endMedal{width:102px;height:102px}.endMedal .ico{width:70px;height:70px}
+ .howCard{font-size:14px;padding:12px 9px}
+}
+@media(prefers-reduced-motion:reduce){.endCard.pop,.endMedal,.heroScene .callBubble{animation:none}}
+</style>
+
+<style id="bs-arena">
+/* Immersive arena: whole backdrop follows the side you are on;
+   tabs/board/weapons/fire/log/buttons are one integrated console. */
+body:has(#s-battle.view-enemy.on){background:
+ radial-gradient(820px 430px at 50% -6%,rgba(255,150,110,.42),transparent 62%),
+ radial-gradient(640px 420px at 92% 30%,rgba(226,87,76,.30),transparent 60%),
+ linear-gradient(180deg,#2b0d08,#57130c 42%,#7c2115 78%,#8f2718)}
+body:has(#s-battle.view-mine.on),body:has(#s-place.on){background:
+ radial-gradient(820px 430px at 50% -6%,rgba(123,241,168,.30),transparent 62%),
+ radial-gradient(640px 420px at 92% 30%,rgba(76,201,240,.30),transparent 60%),
+ linear-gradient(180deg,#031827,#06283d 42%,#0a4468 78%,#0d5b86)}
+#s-battle .tabs,#s-battle .boardWrap,#s-battle .weapons,#s-battle .fireBtn,
+#s-battle .log,#s-battle .chiprow{width:min(100%,408px);margin-left:auto;margin-right:auto}
+#s-battle .weapons{margin-top:0;border-top:0;border-radius:0;padding-top:10px}
+#s-battle .fireBtn{border-radius:0 0 26px 26px}
+#s-battle .log{margin-top:10px;border-radius:20px}
+#s-battle .chiprow{margin-top:10px;padding:8px;gap:8px;flex-wrap:nowrap;
+ background:linear-gradient(180deg,rgba(138,90,43,.92),rgba(91,53,20,.96));
+ border:2px solid rgba(255,233,168,.5);border-radius:20px}
+#s-battle .chiprow .chip{flex:1;padding:8px 4px;font-size:13px;gap:5px;min-width:0}
+#s-battle .chiprow .chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#s-place .placeTools,#s-place .boardWrap,#s-place .placeHint{width:min(100%,408px)}
+#s-place .placeHint{margin-left:auto;margin-right:auto}
+#s-place .play,#s-place>.chip{width:min(100%,408px);margin-left:auto;margin-right:auto}
+.tagline{display:block;text-align:center}
+.tagline .ico{margin:0 4px}
+.parade figcaption{font-size:10.5px}
+.parade .sz{font-size:9px;padding:1px 6px}
+.heroScene{height:178px}
+.heroScene .heroShip{left:1%;bottom:34px;width:76%}
+.heroScene .heroEnemy{right:-3%;bottom:86px;width:50%}
+.heroScene .heroAim{right:7%;bottom:58px;width:60px;height:60px}
+#placeStatus{font-size:clamp(19px,5.2vw,24px);flex-wrap:nowrap}
+#placeStatus span{min-width:0}
+@media(max-width:380px){.heroScene{height:162px}.parade figcaption{font-size:9.5px}}
+.heroScene{height:152px}
+#entryGames{padding:10px 12px;margin-top:10px}
+#entryGames h2{margin-top:2px!important;font-size:19px}
+#entryGames .gameRow{padding:8px 11px;margin-top:8px}
+#entryGames .gameRow .medal{width:38px;height:38px}
+#entryGames .gameRow .medal .ico{width:25px;height:25px}
+.parade svg{height:38px}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
 <section class="screen" id="s-entry">
   <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-  <p class="tagline">⚔️ Live competitive — hide your fleet, call <b>B5!</b> 🧪 TestCaptain joins while testing.</p>
-  <div class="hero" aria-hidden="true"><svg viewBox="0 0 400 190">
-    <circle cx="52" cy="30" r="3" fill="#fff" class="tw"/><circle cx="120" cy="18" r="2.4" fill="#fff" class="tw2"/>
-    <circle cx="300" cy="24" r="3" fill="#fff" class="tw2"/><circle cx="362" cy="44" r="2.4" fill="#fff" class="tw"/>
-    <circle cx="210" cy="14" r="2.2" fill="#fff" class="tw"/><path d="M330 16a17 17 0 1 0 12 29 13.5 13.5 0 1 1-12-29Z" fill="#ffeeb0"/>
-    <g class="shipbob">
-      <path d="M70 128 L330 128 L306 158 L96 158 Z" fill="#7a3b16"/>
-      <path d="M70 128 L330 128 L322 140 L80 140 Z" fill="#c0392b"/>
-      <rect x="118" y="96" width="120" height="34" rx="7" fill="#8a97a5"/>
-      <rect x="150" y="70" width="62" height="28" rx="6" fill="#aebfcf"/>
-      <rect x="196" y="34" width="7" height="42" fill="#5d6b7a"/>
-      <path d="M203 36 L238 46 L203 56 Z" fill="#e2574c"/>
-      <circle cx="176" cy="84" r="15" fill="#ffd9a8"/>
-      <path d="M160 80 Q176 54 196 76 L192 86 Q176 76 164 88 Z" fill="#e2574c"/><circle cx="196" cy="76" r="6" fill="#fff"/>
-      <path d="M162 92 Q176 114 190 92 Q184 108 176 108 Q168 108 162 92Z" fill="#fff"/>
-      <g class="eyes"><circle cx="170" cy="84" r="2.4" fill="#123"/><circle cx="183" cy="84" r="2.4" fill="#123"/></g>
-      <rect x="96" y="104" width="34" height="10" rx="5" transform="rotate(-24 96 104)" fill="#3c4a59"/>
-      <rect x="252" y="104" width="40" height="10" rx="5" transform="rotate(20 252 104)" fill="#3c4a59"/>
-      <circle cx="262" cy="88" r="13" fill="#2e9e5b"/><path d="M252 80 L262 62 L272 80 Z" fill="#2e9e5b"/>
-      <circle cx="258" cy="87" r="1.9" fill="#123"/><circle cx="267" cy="87" r="1.9" fill="#123"/>
-      <path d="M120 128 q10-16 24-6 q12-12 24-2 q14-12 26 0 q14-10 26 2 q14-12 26-2 q12-10 24 6" stroke="#7bf1a8" stroke-width="5" fill="none" stroke-linecap="round"/>
-      <circle cx="140" cy="116" r="4.5" fill="#ef476f" class="tw"/><circle cx="176" cy="110" r="4.5" fill="#ffd166" class="tw2"/>
-      <circle cx="212" cy="114" r="4.5" fill="#06d6a0" class="tw"/><circle cx="246" cy="116" r="4.5" fill="#4cc9f0" class="tw2"/>
-    </g>
-    <path d="M0 168 q25-13 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V190 H0 Z" fill="#0d6ea8" opacity=".85"/>
-    <path d="M0 180 q25-11 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V190 H0 Z" fill="#0a527a"/>
-    <text x="330" y="112" font-size="21" font-weight="800" fill="#ffd93d" font-family="Baloo 2">B5!</text>
-  </svg></div>
+  <p class="tagline" id="entryTag"></p>
+  <div class="hero" id="heroScene" aria-hidden="true"></div>
   <div class="parade" id="parade" aria-label="Santa's fleet"></div>
-  <div id="nameBox"></div>
-  <button class="play" id="playBtn">⚓ Play</button>
-  <div class="chiprow">
-    <button class="chip" id="howBtn">❓ How to play</button>
-    <button class="chip" id="soundBtn">🔊 Test sounds</button>
-    <button class="chip" id="muteBtn">🔊 Sound on</button>
-  </div>
   <div class="card" id="entryGames" hidden></div>
+  <div id="nameBox"></div>
+  <button class="play" id="playBtn"></button>
+  <div class="chiprow" aria-label="Settings">
+    <button class="chip" id="howBtn"></button>
+    <button class="chip" id="soundBtn"></button>
+    <button class="chip" id="muteBtn"></button>
+  </div>
 </section>
 
 <section class="screen" id="s-lobby">
-  <div class="toprow"><h1>⚓ Your <span class="r">battles</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-  <p class="tagline" id="lobbyTag">🔵 Your turn. 🔴 Waiting. Games wait for days.</p>
+  <div class="toprow"><h1>Your <span class="r">battles</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <p class="tagline" id="lobbyTag"></p>
   <div id="gameList"></div>
   <div class="card">
-    <h2>🆕 New battle — who against?</h2>
+    <h2 id="newBattleH"></h2>
     <div id="oppList" class="oppGrid"><span>Loading family players…</span></div>
-    <button class="play" id="newGameBtn" disabled>🚢 Hide my fleet</button>
+    <button class="play" id="newGameBtn" disabled></button>
   </div>
-  <button class="chip" data-back style="margin-top:14px">← Back</button>
+  <button class="chip" data-back style="margin-top:14px"></button>
 </section>
 
 <section class="screen" id="s-place">
-  <div class="toprow"><h1>🚢 Hide your <span class="g">fleet</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="toprow"><h1>Hide your <span class="g">fleet</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="placeStatus">Drag your ships to hide them!</div>
   <div class="placeTools">
-    <button class="chip" id="shuffleBtn" aria-label="Shuffle fleet">🎲 Shuffle</button>
-    <button class="chip" id="palBtn" aria-label="Ship colours">🎨 Colours</button>
-    <button class="chip" id="themeBtn" aria-label="Sea theme">🌊 Sea</button>
+    <button class="chip" id="shuffleBtn" aria-label="Shuffle fleet"></button>
+    <button class="chip" id="palBtn" aria-label="Ship colours"></button>
+    <button class="chip" id="themeBtn" aria-label="Sea theme"></button>
   </div>
   <div class="boardWrap"><div class="board" id="placeBoard"></div></div>
-  <p class="placeHint">👆 Drag a ship to move it · double-tap (or tap ↻) to turn it</p>
-  <button class="play" id="readyBtn">⚓ Ready — to battle!</button>
-  <button class="chip" data-back style="margin-top:12px">← Back</button>
-  <button class="chip" id="declineBtn" style="margin-top:12px">🙅 Decline challenge</button>
+  <p class="placeHint" id="placeHint"></p>
+  <button class="play" id="readyBtn"></button>
+  <button class="chip" data-back style="margin-top:12px"></button>
+  <button class="chip" id="declineBtn" style="margin-top:12px"></button>
 </section>
 
 <section class="screen" id="s-battle">
-  <div class="toprow"><h1 id="battleTitle">⚓ Battle</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="toprow"><h1 id="battleTitle">Battle</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
   <div class="tabs">
-    <button class="chip sel" id="tabEnemy">● ENEMY SEA</button>
-    <button class="chip" id="tabMine">● MY FLEET</button>
+    <button class="chip sel" id="tabEnemy"></button>
+    <button class="chip" id="tabMine"></button>
   </div>
   <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
   <div class="weapons" id="weapons">
-    <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b>Shot</button>
-    <button class="wpn" data-wpn="torpedo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27c8-8 22-10 34-3-4 9-18 13-30 8z" fill="#4cc9f0"/><path d="M36 18l7-7-1 10 6 4-9 2z" fill="#ffd93d"/><circle cx="17" cy="25" r="2.6" fill="#06283d"/><path d="M10 32q6 5 13 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></b>Torpedo <span data-count></span></button>
-    <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b>Salvo <span data-count></span></button>
-    <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b>Radar <span data-count></span></button>
+    <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b><span class="wpnName">Shot</span></button>
+    <button class="wpn" data-wpn="torpedo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27c8-8 22-10 34-3-4 9-18 13-30 8z" fill="#4cc9f0"/><path d="M36 18l7-7-1 10 6 4-9 2z" fill="#ffd93d"/><circle cx="17" cy="25" r="2.6" fill="#06283d"/><path d="M10 32q6 5 13 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></b><span class="wpnName">Torpedo</span><span class="cnt" data-count></span></button>
+    <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b><span class="wpnName">Salvo</span><span class="cnt" data-count></span></button>
+    <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
   <button class="play fireBtn" id="fireBtn" disabled>Pick a square…</button>
   <div class="log" id="battleLog"></div>
   <div class="chiprow">
-    <button class="chip" id="refreshBtn">🔄 Check for their move</button>
-    <button class="chip" id="battleBack">← All battles</button>
-    <button class="chip" id="retractBtn" hidden>↩️ Retract challenge</button>
+    <button class="chip" id="refreshBtn"></button>
+    <button class="chip" id="battleBack"></button>
+    <button class="chip" id="retractBtn" hidden></button>
   </div>
 </section>
 
 <section class="screen" id="s-how">
   <div class="toprow"><h1>How to <span class="r">play</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-  <div class="card">
-    🚢 Drag ships. Double-tap to turn.<br><br>Tap a square, smash <b>FIRE</b>. Hit = shoot again.<br><br>🐟 Torpedo · 🎆 Salvo · 📡 Radar<br><br>🏆 Sink all 5 ships!
-  </div>
-  <button class="play" data-back>← Back</button>
+  <div class="howGrid" id="howGrid"></div>
+  <button class="play" data-back></button>
 </section>
 
+<div id="endPop" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle"><div class="endCard" id="endCard"><div class="endMedal" id="endMedal"></div><div class="endTitle" id="endTitle"></div><p class="endSub" id="endSub"></p><div class="endStats" id="endStats"></div><button class="play" id="endRematch"></button><button class="chip" id="endBack"></button></div></div>
 <div id="toast" hidden><span id="toastText"></span><button id="toastBtn">OK</button></div>
 <script>
 "use strict";
 var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
 var HOST="progressive-drawing-game";
-var SHIPS=[{id:"sleigh",name:"Sleigh Carrier",icon:"🛷",size:5},{id:"reindeer",name:"Reindeer Battleship",icon:"🦌",size:4},
- {id:"elf",name:"Elf Cruiser",icon:"🧝",size:3},{id:"penguin",name:"Penguin Sub",icon:"🐧",size:3},{id:"candy",name:"Candy Patrol",icon:"🍬",size:2}];
+var SHIPS=[{id:"sleigh",name:"Sleigh Carrier",icon:"",size:5},{id:"reindeer",name:"Reindeer Battleship",icon:"",size:4},
+ {id:"elf",name:"Elf Cruiser",icon:"",size:3},{id:"penguin",name:"Penguin Sub",icon:"",size:3},{id:"candy",name:"Candy Patrol",icon:"",size:2}];
 var WPN0={torpedo:1,salvo:2,radar:3};
 var $=function(id){return document.getElementById(id)};
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
@@ -437,6 +592,59 @@ var muted=lsGet("jjhq_bs_muted",false);
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
 function toast(msg,btn,fn){var t=$("toast");$("toastText").textContent=msg;$("toastBtn").textContent=btn||"OK";t.hidden=false;
  $("toastBtn").onclick=function(){t.hidden=true;if(fn)fn()};setTimeout(function(){t.hidden=true},9000)}
+
+/* ---------- custom drawn icons (no emoji anywhere in this game) ---------- */
+var ICO={
+ anchor:'<circle cx="24" cy="9" r="4.6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 14v24M13 20h22M8 30q1 12 16 13 15-1 16-13M8 30l-3.5 8L13 37M40 30l3.5 8L35 37" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>',
+ swords:'<path d="M8 6l20 20-5 5L6 12z" fill="#dfe9f2" stroke="#5d6b7a" stroke-width="2"/><path d="M40 6L20 26l5 5 17-19z" fill="#fff7ea" stroke="#5d6b7a" stroke-width="2"/><path d="M9 31l8 8M39 31l-8 8" stroke="#c98a2d" stroke-width="5" stroke-linecap="round"/><circle cx="7" cy="41" r="3.4" fill="#e2574c"/><circle cx="41" cy="41" r="3.4" fill="#2e9e5b"/>',
+ flask:'<path d="M19 5h10M21 5v13L11 36q-2 6 5 6h16q7 0 5-6L27 18V5" fill="rgba(255,255,255,.25)" stroke="currentColor" stroke-width="3.6" stroke-linejoin="round"/><path d="M15 29h18l4 8q1 4-4 4H15q-5 0-4-4z" fill="#35c26e"/><circle cx="21" cy="35" r="2.4" fill="#d9ffe6"/><circle cx="28" cy="32" r="1.8" fill="#d9ffe6"/>',
+ lifebuoy:'<circle cx="24" cy="24" r="17" fill="#fff7ea" stroke="#c0392b" stroke-width="7"/><path d="M12 12l8 8M36 12l-8 8M12 36l8-8M36 36l-8-8" stroke="#c0392b" stroke-width="7"/><circle cx="24" cy="24" r="7.5" fill="#0d4468"/><text x="24" y="29.5" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" font-family="Baloo 2,sans-serif">?</text>',
+ speaker:'<path d="M7 19h8l13-11v32L15 29H7z" fill="currentColor"/><path d="M34 16q7 8 0 16M39 11q11 13 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ speakerOff:'<path d="M7 19h8l13-11v32L15 29H7z" fill="currentColor"/><path d="M34 17l11 14M45 17L34 31" stroke="#e2574c" stroke-width="5" stroke-linecap="round"/>',
+ dice:'<rect x="6" y="6" width="36" height="36" rx="10" fill="#fff7ea" stroke="#5d6b7a" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#c0392b"/><circle cx="32" cy="16" r="4" fill="#123"/><circle cx="24" cy="24" r="4" fill="#123"/><circle cx="16" cy="32" r="4" fill="#123"/><circle cx="32" cy="32" r="4" fill="#2e9e5b"/>',
+ palette:'<path d="M24 5a19 19 0 1 0 0 38c3 0 4-2 4-4s-1-3-1-5 2-4 6-4h3a8 8 0 0 0 8-8C44 13 35 5 24 5z" fill="#f3d9b0" stroke="#8a5a2b" stroke-width="3"/><circle cx="15" cy="17" r="4" fill="#e2574c"/><circle cx="26" cy="13" r="4" fill="#ffd93d"/><circle cx="35" cy="20" r="4" fill="#2e9e5b"/><circle cx="14" cy="29" r="4" fill="#4cc9f0"/>',
+ wave:'<path d="M3 18q7-8 14 0t14 0 14 0M3 32q7-8 14 0t14 0 14 0" fill="none" stroke="#4cc9f0" stroke-width="5" stroke-linecap="round"/>',
+ back:'<path d="M30 7L14 24l16 17" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ decline:'<circle cx="24" cy="24" r="18" fill="none" stroke="#e2574c" stroke-width="6"/><path d="M12 12l24 24" stroke="#e2574c" stroke-width="6" stroke-linecap="round"/>',
+ refresh:'<path d="M40 24a16 16 0 1 1-5-12" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M36 3v11H25z" fill="currentColor"/>',
+ retract:'<path d="M18 10L7 21l11 11" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 21h20a12 12 0 0 1 0 24h-6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>',
+ trophy:'<path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#a96a00" stroke-width="3"/><path d="M14 9H7a7 7 0 0 0 8 8M34 9h7a7 7 0 0 1-8 8" fill="none" stroke="#c98a2d" stroke-width="4.5"/><path d="M24 24v8M15 42h18M19 32h10l2 10H17z" fill="#c98a2d" stroke="#a96a00" stroke-width="2.5"/><path d="M24 9l2 4.4 4.8.6-3.5 3.3.9 4.7-4.2-2.3-4.2 2.3.9-4.7L17.2 14l4.8-.6z" fill="#fff3c4"/>',
+ flag:'<path d="M12 44V5" stroke="#5d3a1e" stroke-width="5" stroke-linecap="round"/><path d="M12 6q12-5 24 1v17q-12-6-24-1z" fill="#2e3a47" stroke="#101820" stroke-width="2.5"/><circle cx="24" cy="14" r="5.5" fill="#fff7ea"/><circle cx="22" cy="13.5" r="1.5" fill="#2e3a47"/><circle cx="26.5" cy="13.5" r="1.5" fill="#2e3a47"/><path d="M20 20l8-3M20 17l8 3" stroke="#fff7ea" stroke-width="2.6" stroke-linecap="round"/>',
+ target:'<circle cx="24" cy="24" r="19" fill="#fff7ea"/><circle cx="24" cy="24" r="14" fill="#e2574c"/><circle cx="24" cy="24" r="8.5" fill="#fff7ea"/><circle cx="24" cy="24" r="4" fill="#ffd93d" stroke="#a96a00" stroke-width="1.6"/>',
+ hourglass:'<path d="M13 5h22M13 43h22M16 5v8l8 11 8-11V5M16 43v-8l8-11 8 11v8" fill="rgba(255,255,255,.22)" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M19 38q5-6 10 0z" fill="#ffd93d"/><path d="M20 12h8l-4 6z" fill="#ffd93d"/>',
+ ship:'<path d="M6 32h36l-6 10H13z" fill="#7a3b16"/><path d="M6 32h36l-2.5 4h-31z" fill="#c0392b"/><path d="M24 6v26" stroke="#5d3a1e" stroke-width="4" stroke-linecap="round"/><path d="M26 8l13 16H26z" fill="#fff7ea" stroke="#c9d6e2" stroke-width="2"/><path d="M22 13L11 26h11z" fill="#ffd93d"/><path d="M3 45q6-4 12 0t12 0 12 0 6 0" fill="none" stroke="#4cc9f0" stroke-width="3.6" stroke-linecap="round"/>',
+ globe:'<circle cx="24" cy="24" r="18" fill="#35a7e8" stroke="#0d5f8f" stroke-width="3"/><path d="M10 17q8-5 13 1t-3 8-11-2zM27 30q8-3 11 3-4 7-11 6z" fill="#2e9e5b"/><path d="M6 24h36M24 6q9 9 0 36M24 6q-9 9 0 36" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="2.4"/>',
+ santa:'<circle cx="24" cy="27" r="13" fill="#ffd9a8"/><path d="M10 24Q13 7 30 8q12 1 11 9-8-4-17-3-9 1-14 10z" fill="#e2574c"/><rect x="9" y="21" width="30" height="7" rx="3.5" fill="#fff7ea"/><circle cx="41" cy="17" r="5" fill="#fff7ea"/><path d="M13 32q11 15 22 0-2 12-11 12T13 32z" fill="#fff7ea"/><circle cx="19" cy="27" r="2" fill="#123"/><circle cx="29" cy="27" r="2" fill="#123"/><circle cx="24" cy="31" r="2.6" fill="#f2a65a"/>',
+ burst:'<path d="M24 2l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11L3 21l14-1-7-12 12 7z" fill="#ff7b33" stroke="#c0392b" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/>',
+ splash:'<path d="M24 4q8 12 8 20a8 8 0 1 1-16 0q0-8 8-20z" fill="#4cc9f0" stroke="#1479c9" stroke-width="2.6"/><circle cx="10" cy="30" r="3.4" fill="#7fd4ff"/><circle cx="39" cy="27" r="2.8" fill="#7fd4ff"/><path d="M4 42q7-6 14 0t14 0 12 0" fill="none" stroke="#4cc9f0" stroke-width="4.4" stroke-linecap="round"/>',
+ tree:'<path d="M24 4l11 15h-6l10 14H9l10-14h-6z" fill="#2e9e5b" stroke="#177a40" stroke-width="2.4" stroke-linejoin="round"/><rect x="20" y="33" width="8" height="9" rx="2" fill="#7a3b16"/><circle cx="19" cy="22" r="2.8" fill="#ef476f"/><circle cx="29" cy="27" r="2.8" fill="#ffd93d"/><path d="M24 1l1.6 3.6L29 5l-2.6 2.4.7 3.6-3.1-1.8-3.1 1.8.7-3.6L19 5l3.4-.4z" fill="#ffd93d"/>',
+ drag:'<path d="M24 5v38M5 24h38" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M24 3l-6 8h12zM24 45l-6-8h12zM3 24l8-6v12zM45 24l-8-6v12z" fill="currentColor"/>',
+ rotate:'<path d="M39 24a15 15 0 1 1-4.5-11" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><path d="M35 3v11H24z" fill="currentColor"/>',
+ check:'<path d="M8 25l11 11L41 12" fill="none" stroke="#2e9e5b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+ star:'<path d="M24 3l6.4 13.6L45 18l-10.8 10 2.9 14.5L24 35.2 10.9 42.5 13.8 28 3 18l14.6-1.4z" fill="#ffd93d" stroke="#a96a00" stroke-width="2.6" stroke-linejoin="round"/>',
+ cannon:'<circle cx="17" cy="36" r="8" fill="#5d3a1e" stroke="#3d2410" stroke-width="3"/><circle cx="17" cy="36" r="2.6" fill="#ffd93d"/><path d="M14 33L38 13l6 7-21 17z" fill="#2e3a47" stroke="#101820" stroke-width="2.6" stroke-linejoin="round"/><path d="M40 4l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/>',
+ eye:'<path d="M3 24q10-15 21-15t21 15q-10 15-21 15T3 24z" fill="#fff7ea" stroke="#5d6b7a" stroke-width="3"/><circle cx="24" cy="24" r="9" fill="#c0392b"/><circle cx="24" cy="24" r="4" fill="#2e3a47"/><circle cx="27" cy="20" r="2.2" fill="#fff"/>',
+ shield:'<path d="M24 4l16 6v14q0 15-16 20Q8 39 8 24V10z" fill="#1479c9" stroke="#bfe9ff" stroke-width="3" stroke-linejoin="round"/><path d="M24 12v20M15 20h18M13 31q2 8 11 9 9-1 11-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>',
+ captain:'<path d="M8 26q16-18 32 0l-3 8H11z" fill="#0d4468" stroke="#bfe9ff" stroke-width="2.6"/><path d="M5 34q19 7 38 0l-2 7q-17 6-34 0z" fill="#ffd93d"/><circle cx="24" cy="20" r="5" fill="#ffd93d"/><path d="M24 16v8M20 20h8" stroke="#7a4c22" stroke-width="2.6" stroke-linecap="round"/>',
+ radar:'<circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24L38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="31" r="3.6" fill="#ffd93d"/>',
+ torpedo:'<path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/>',
+ salvo:'<path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/>'
+};
+function ico(n){return '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(ICO[n]||ICO.star)+'</svg>'}
+function stripEmoji(t){return String(t||"").replace(/^[^A-Za-z0-9"']+/,"").trim()}
+function logIcon(t){t=String(t).toLowerCase();
+ if(/sank|victory|won/.test(t))return "burst";
+ if(/hit/.test(t))return "burst";
+ if(/splash|miss/.test(t))return "splash";
+ if(/radar/.test(t))return "radar";
+ if(/torpedo/.test(t))return "torpedo";
+ if(/salvo/.test(t))return "salvo";
+ if(/joined|challenge/.test(t))return "swords";
+ if(/waiting|open challenge/.test(t))return "hourglass";
+ if(/fleet hidden|fire first|good hunting/.test(t))return "anchor";
+ if(/grinch/.test(t))return "santa";
+ return "ship"}
+
 function coord(i){return "ABCDEFGHIJ"[Math.floor(i/10)]+(i%10+1)}
 function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
 function rid(){return "bs-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
@@ -529,7 +737,7 @@ function say(text,delay){if(muted||!("speechSynthesis" in window))return;if(dela
  var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.94;u.pitch=.88;u.volume=.78;
  speechSynthesis.speak(u)}catch(e){}}
 function sayCoord(i,prefix){var c=coord(i);say((prefix||"")+"! "+c[0]+"... "+c.slice(1)+"!")}
-function bigCall(text){var b=$("bigCall");b.textContent=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
 var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null;
@@ -550,21 +758,22 @@ function newLocal(id,opp,role,ai){return{id:id,opp:opp,role:role,ai:!!ai,fleet:n
 function logLine(g,text){g.log.push(text);if(g.log.length>40)g.log=g.log.slice(-40)}
 /* ---------- entry / lobby ---------- */
 function renderName(){var box=$("nameBox");
- if(me){box.innerHTML='<div class="card" style="text-align:center;margin-top:4px">⚓ Captain <b>'+me+'</b> — ready?</div>'}
- else{box.innerHTML='<div class="card"><h2>⚓ What\'s your captain name?</h2><input id="nameInput" maxlength="15" placeholder="One word, e.g. Harvey"><button class="play" id="nameSave">Save name</button></div>';
+ if(me){box.innerHTML='<div class="card" style="margin-top:4px"><div class="captainPill">'+ico("captain")+'<span>Captain <b>'+me+'</b> — ready?</span></div></div>'}
+ else{box.innerHTML='<div class="card"><h2>'+ico("captain")+" What's your captain name?</h2>"+
+  '<div class="nameRow"><input id="nameInput" maxlength="15" placeholder="One word, e.g. Harvey"><button class="play" id="nameSave">'+ico("check")+'Save</button></div></div>';
   $("nameSave").onclick=function(){var v=oneWord($("nameInput").value);if(!v)return;me=v;
    try{localStorage.setItem("jjhq_player_name",me)}catch(e){}renderName();refreshEntry()}}}
-function gameStatus(g){if(g.winner)return g.winner===me?"🏆 You won!":"💀 "+g.opp+" won";
- if(g.waiting)return "⏳ Waiting for "+(g.opp==="Anyone"?"someone to join":g.opp)+"…";
- if(!g.oppFleet)return "⏳ Waiting for "+g.opp+" to hide their fleet…";
- return g.turn===me?"🎯 Your turn!":"⏳ "+g.opp+"'s turn"}
+function gameStatus(g){if(g.winner)return ico(g.winner===me?"trophy":"flag")+"<span>"+(g.winner===me?"You won!":g.opp+" won")+"</span>";
+ if(g.waiting)return ico("hourglass")+"<span>Waiting for "+(g.opp==="Anyone"?"someone to join":g.opp)+"…</span>";
+ if(!g.oppFleet)return ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";
+ return g.turn===me?ico("target")+"<span>Your turn!</span>":ico("hourglass")+"<span>"+g.opp+"'s turn</span>"}
 function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return games[b].created-games[a].created});
  if(!ids.length){el.innerHTML="";return false}
- el.innerHTML="<h2 style='font-family:\"Baloo 2\";margin:14px 2px 0'>⚓ Your battles</h2>"+ids.map(function(id){var g=games[id];
+ el.innerHTML="<h2 style='font-family:\"Baloo 2\";margin:14px 2px 0;display:flex;align-items:center;gap:8px'>"+ico("anchor")+"Your battles</h2>"+ids.map(function(id){var g=games[id];
   var mine=!g.winner&&g.oppFleet&&g.turn===me;
-  return '<button class="gameRow" data-game="'+id+'"><span style="font-size:26px">'+(g.ai?"🎅":"🚢")+'</span>'+
+  return '<button class="gameRow" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'+
    '<span class="who"><b>vs '+g.opp+'</b><span>'+gameStatus(g)+'</span></span>'+
-   '<span class="turnBadge'+(mine?" mine":"")+'">'+(mine?"🎯 Fire!":g.winner?"Finished":"Open")+'</span></button>'}).join("");
+   '<span class="turnBadge'+(mine?" mine":"")+'">'+(mine?ico("cannon")+"Fire!":g.winner?ico("check")+"Finished":ico("swords")+"Open")+'</span></button>'}).join("");
  el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
  return true}
 function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
@@ -574,8 +783,8 @@ function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
  fetchPlayers().then(function(names){
-  var opts=names.map(function(n){return{name:n,label:"🚢 "+n}});
-  opts.push({name:"Anyone",label:"🌍 Anyone — open challenge"});
+  var opts=names.map(function(n){return{name:n,label:ico("ship")+"<span>"+n+"</span>"}});
+  opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone — open challenge</span>"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("");
   opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
@@ -587,10 +796,10 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  rows.forEach(function(r){var m=metaOf(r);if(!m.id)return;
   if(m.t==="create"&&m.to===me&&!games[m.id]){var g=newLocal(m.id,m.from,"joiner",false);
    g.created=Date.parse(r.played_at)||Date.now();if(m.test)g.test=true;games[m.id]=g;changed=true;
-   logLine(g,"⚔️ "+m.from+" challenged you! Hide your fleet to begin.")}
+   logLine(g,""+m.from+" challenged you! Hide your fleet to begin.")}
   if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]){var g2=newLocal(m.id,m.from,"joiner",false);
    g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();if(m.test)g2.test=true;games[m.id]=g2;changed=true;
-   logLine(g2,"🌍 Open challenge from "+m.from+" — hide your fleet to join!")}
+   logLine(g2,"Open challenge from "+m.from+" — hide your fleet to join!")}
   if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
    if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
   if((m.t==="retract"||m.t==="decline")&&games[m.id]&&!games[m.id].oppFleet){
@@ -691,7 +900,7 @@ function shipsOverlay(fleet,opts){opts=opts||{};
    '" data-horiz="'+(hz?1:0)+'" '+(opts.interactive?'tabindex="0" role="button" aria-label="'+s.name+', '+s.size+
    ' squares. Drag to move, double-tap to turn."':"")+' title="'+s.name+'">'+
    shipArtSVG(s,i,hz,{smoke:opts.hurt&&opts.hurt(s,i)})+
-   (opts.interactive?'<button class="rotHandle" data-rot="'+i+'" aria-label="Turn '+s.name+'">↻</button>':"")+"</div>"}).join("")}
+   (opts.interactive?'<button class="rotHandle" data-rot="'+i+'" aria-label="Turn '+s.name+'">'+ico("rotate")+'</button>':"")+"</div>"}).join("")}
 
 function aimSVG(){return '<svg viewBox="0 0 100 100" aria-hidden="true">'
  +'<g class="aimPulse"><circle cx="50" cy="50" r="34" fill="rgba(255,217,61,.14)" stroke="#ffd93d" stroke-width="5"/>'
@@ -737,22 +946,23 @@ window.addEventListener("resize",function(){
 function renderParade(){var el=$("parade");if(!el)return;
  el.innerHTML=SHIPS.map(function(s,i){
   return '<figure style="flex:'+s.size+'">'+shipArtSVG(s,i,true)+
-   "<figcaption>"+s.icon+" "+s.name.replace(" Battleship","").replace(" Carrier","")+"</figcaption></figure>"}).join("")}
+   "<figcaption><span>"+({sleigh:"Sleigh",reindeer:"Reindeer",elf:"Elf",penguin:"Penguin",candy:"Candy"})[s.id]+"</span>"+
+   '<span class="sz">× '+s.size+"</span></figcaption></figure>"}).join("")}
 /* ---------- placement ---------- */
 function boardHTML(cellsFn,overlay){var h='<div class="lab"></div>';
  for(var c=0;c<10;c++)h+='<div class="lab">'+(c+1)+'</div>';
  for(var r=0;r<10;r++){h+='<div class="lab">'+"ABCDEFGHIJ"[r]+'</div>';
   for(var c2=0;c2<10;c2++){var i=r*10+c2;h+='<button class="cell '+cellsFn(i)+'" data-cell="'+i+'" aria-label="'+coord(i)+'"></button>'}}
  return h+(overlay||"")}
-function startPlacement(){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;show("s-place");renderPlace()}
+function startPlacement(){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;$("declineBtn").hidden=!(cur&&!cur.ai&&cur.role==="joiner");show("s-place");renderPlace()}
 function candidateCells(ship,r,c,horiz){var cells=[];
  for(var k=0;k<ship.size;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;
   if(rr<0||rr>9||cc<0||cc>9)return null;cells.push(rr*10+cc)}
  return cells}
 function cellsFree(cells,idx){return !placeFleet.some(function(s,si){
  return si!==idx&&s.cells.some(function(x){return cells.indexOf(x)>=0})})}
-function placeStatus(msg){$("placeStatus").textContent=msg||
- ("👆 Drag the "+placeFleet[placeSel].name+" — double-tap to turn")}
+function placeStatus(msg){$("placeStatus").innerHTML=ico("drag")+"<span>"+stripEmoji(msg||
+ ("Drag the "+placeFleet[placeSel].name+" — double-tap to turn"))+"</span>"}
 function renderPlace(){var b=$("placeBoard");
  b.innerHTML=boardHTML(function(i){var s=shipAt(placeFleet,i);return s?"ship":""},
   shipsOverlay(placeFleet,{sel:placeSel,interactive:true}));
@@ -779,7 +989,7 @@ function wireShipDrag(el,idx){
   if(cells&&cellsFree(cells,idx)){ship.cells=cells;ship.horiz=hz;
    audio();tone(520,.14,"triangle",.16,720);renderPlace();
    var n=$("placeBoard").querySelector('[data-ship-art="'+idx+'"]');if(n)n.focus()}
-  else{tone(180,.16,"sine",.16);placeStatus("🚢 No room there — try another spot!")}});
+  else{tone(180,.16,"sine",.16);placeStatus("No room there — try another spot!")}});
  el.addEventListener("pointerdown",function(e){
   if(e.target.closest&&e.target.closest("[data-rot]"))return;
   e.preventDefault();audio();
@@ -821,7 +1031,7 @@ function wireShipDrag(el,idx){
     if(candOK&&cand){ship.cells=cand;ship.horiz=hz;SFX.splash();
      tone(520,.18,"triangle",.2,760);renderPlace()}
     else{el.style.transform="";tone(180,.2,"sine",.18);
-     placeStatus("🚢 "+ship.name+" bounced back — try another spot!");
+     placeStatus(""+ship.name+" bounced back — try another spot!");
      setTimeout(renderPlace,190)}
     return;
    }
@@ -845,10 +1055,10 @@ function rotateShip(idx){var ship=placeFleet[idx],o=shipOrigin(ship),hz=!shipHor
   var cells=candidateCells(ship,r,c,hz);
   if(cells&&cellsFree(cells,idx)){ship.cells=cells;ship.horiz=hz;
    tone(600,.16,"triangle",.2,900);SFX.splash();renderPlace();
-   placeStatus("🔄 "+ship.name+" turned "+(hz?"sideways ↔":"up-down ↕")+" — drag it anywhere!");
+   placeStatus(""+ship.name+" turned "+(hz?"sideways ↔":"up-down ↕")+" — drag it anywhere!");
    return}}
  tone(180,.2,"sine",.18);
- placeStatus("🚢 No room to turn the "+ship.name+" here — drag it somewhere roomier!");
+ placeStatus("No room to turn the "+ship.name+" here — drag it somewhere roomier!");
  var el=$("placeBoard").querySelector('[data-ship-art="'+idx+'"]');
  if(el){el.style.transform="translateX(-5px)";setTimeout(function(){el.style.transform=""},90);
   setTimeout(function(){el.style.transform="translateX(5px)"},180);
@@ -861,11 +1071,11 @@ function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
  if(!cells||!cellsFree(cells,placeSel)){
   cells=candidateCells(ship,r,c,hz);
   if(!cells||!cellsFree(cells,placeSel)){
-   toast("🚢 No room there — drag the "+ship.name+" instead!");return}}
+   toast("No room there — drag the "+ship.name+" instead!");return}}
  ship.cells=cells;ship.horiz=hz;audio();SFX.splash();tone(520,.18,"triangle",.2,760);
  renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
- if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"🎅 Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
+ if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
  else if(cur.role==="creator"){cur.waiting=true;cur.test=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
   post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1,
    fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
@@ -874,8 +1084,102 @@ function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
    "⚔️ Challenge sent to "+cur.opp+"! They fire first when they join.")}
  else{if(cur.opp===TEST_NAME)cur.test=true;post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
   post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
-  cur.turn=me;logLine(cur,"⚓ Fleet hidden! You fire first, Captain "+me+"!")}
+  cur.turn=me;logLine(cur,"Fleet hidden! You fire first, Captain "+me+"!")}
  saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!",700)}
+
+/* ---------- win / lose celebration popup ---------- */
+var endShown={},endTimer=null;
+function endStatsHTML(g){
+ var shots=g.myShots.size,hits=g.myHits.size;
+ var acc=shots?Math.round(hits/shots*100):0;
+ var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits).length:0;
+ var sunkM=g.fleet?sunkShips(g.fleet,g.oppHits).length:0;
+ function st(icon,label,val){return '<span class="endStat">'+ico(icon)+label+' <b>'+val+'</b></span>'}
+ return st("cannon","Shots",shots)+st("burst","Hits",hits)+st("target","Accuracy",acc+"%")+
+  st("ship","Enemy sunk",sunkE+"/5")+st("shield","Your ships lost",sunkM+"/5")}
+function confettiRain(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ var cols=["#ffd93d","#ef476f","#06d6a0","#4cc9f0","#fff7ea","#ff7b33"];
+ for(var i=0;i<70;i++)(function(i){var d=document.createElement("span");d.className="confettiP";
+  var sz=6+Math.random()*8;d.style.width=sz+"px";d.style.height=(sz*.55)+"px";
+  d.style.background=cols[i%cols.length];d.style.left=(Math.random()*100)+"vw";
+  document.body.appendChild(d);
+  var an=d.animate([
+   {transform:"translateY(0) rotate(0deg)",opacity:1},
+   {transform:"translateY("+(62+Math.random()*38)+"vh) translateX("+((Math.random()*90)-45)+"px) rotate("+(360+Math.random()*540)+"deg)",opacity:0}
+  ],{duration:1900+Math.random()*1500,delay:Math.random()*650,easing:"cubic-bezier(.2,.7,.4,1)"});
+  an.onfinish=function(){d.remove()}})(i)}
+function showEndPop(g){
+ var win=g.winner===me,pop=$("endPop"),card=$("endCard");
+ card.className="endCard "+(win?"win":"lose")+" pop";
+ $("endMedal").innerHTML=ico(win?"trophy":"flag");
+ $("endTitle").textContent=win?"VICTORY!":"FLEET SUNK";
+ $("endSub").textContent=win?
+  "Captain "+me+", you sank "+g.opp+"'s whole fleet — Santa's sleigh is safe!":
+  g.opp+" sank your whole fleet, Captain "+me+". The elves are already rebuilding — rematch?";
+ $("endStats").innerHTML=endStatsHTML(g);
+ var rm=$("endRematch"),bk=$("endBack");
+ rm.innerHTML=ico("swords")+"<span>Rematch vs "+g.opp+"</span>";
+ bk.innerHTML=ico("back")+"<span>All battles</span>";
+ /* tap-through guard: last frantic taps can't land on these */
+ rm.disabled=true;bk.disabled=true;
+ setTimeout(function(){rm.disabled=false;bk.disabled=false},1500);
+ rm.onclick=function(){pop.hidden=true;selOpp=g.opp==="Anyone"?"Anyone":g.opp;
+  var id=Math.random().toString(36).slice(2,8);
+  cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
+ bk.onclick=function(){pop.hidden=true;renderLobby()};
+ pop.hidden=false;
+ if(win){confettiRain();SFX.bells()}
+}
+function maybeEndPop(g){
+ if(!g||!g.winner)return;
+ if(!$("s-battle").classList.contains("on"))return;
+ var key=g.id+"|"+g.winner;
+ if(endShown[key])return;
+ endShown[key]=true;
+ clearTimeout(endTimer);
+ endTimer=setTimeout(function(){if(cur&&cur.id===g.id)showEndPop(g)},1500)}
+/* ---------- paint static chrome with custom icons ---------- */
+function paintChrome(){
+ $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — hide your fleet, call <b>B5!</b></span>"+
+  ico("flask")+"<span>TestCaptain joins while testing.</span>";
+ $("playBtn").innerHTML=ico("anchor")+"<span>Play</span>";
+ $("howBtn").innerHTML=ico("lifebuoy")+"<span>How to play</span>";
+ $("soundBtn").innerHTML=ico("speaker")+"<span>Test sounds</span>";
+ $("lobbyTag").innerHTML=ico("target")+"<span>Your turn</span>"+ico("hourglass")+
+  "<span>Waiting — games wait for days.</span>";
+ $("newBattleH").innerHTML=ico("swords")+"New battle — who against?";
+ $("newGameBtn").innerHTML=ico("ship")+"<span>Hide my fleet</span>";
+ document.querySelectorAll("[data-back]").forEach(function(b){
+  b.innerHTML=ico("back")+"<span>Back</span>"});
+ $("shuffleBtn").innerHTML=ico("dice")+"<span>Shuffle</span>";
+ $("palBtn").innerHTML=ico("palette")+"<span>Colours</span>";
+ $("themeBtn").innerHTML=ico("wave")+"<span>Sea</span>";
+ $("placeHint").innerHTML=ico("drag")+"<span>Drag a ship to move it · double-tap (or tap the turn button) to turn it</span>";
+ $("readyBtn").innerHTML=ico("anchor")+"<span>Ready — to battle!</span>";
+ $("declineBtn").innerHTML=ico("decline")+"<span>Decline challenge</span>";
+ $("tabEnemy").innerHTML=ico("eye")+"<span>ENEMY SEA</span>";
+ $("tabMine").innerHTML=ico("shield")+"<span>MY FLEET</span>";
+ $("refreshBtn").innerHTML=ico("refresh")+"<span>Check for their move</span>";
+ $("battleBack").innerHTML=ico("back")+"<span>All battles</span>";
+ var cards=[
+  ["drag","Drag your ships","Double-tap a ship to turn it. Hide all 5!"],
+  ["cannon","Tap a square to FIRE","The captain calls it — B5! Hit = shoot again."],
+  ["torpedo","Torpedo · Salvo · Radar","Special weapons for tricky fleets."],
+  ["trophy","Sink all 5 ships","Play live, or take turns over days."]];
+ $("howGrid").innerHTML=cards.map(function(c){
+  return '<div class="howCard"><div class="medal">'+ico(c[0])+"</div>"+c[1]+"<small>"+c[2]+"</small></div>"}).join("");
+ /* hero: the real drawn fleet, enemy ship, brass target, call bubble */
+ $("heroScene").innerHTML='<div class="heroScene">'+
+  '<svg class="moon" viewBox="0 0 48 48" aria-hidden="true"><path d="M34 5a19 19 0 1 0 9 30A15 15 0 1 1 34 5z" fill="#ffeeb0"/></svg>'+
+  '<div class="callBubble">Fire… B5!</div>'+
+  '<div class="heroShip">'+shipArtSVG(SHIPS[0],0,true)+'</div>'+
+  '<div class="heroAim">'+aimSVG()+'</div>'+
+  '<div class="sea"><svg viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path d="M0 16q25-13 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V44H0z" fill="#0d6ea8" opacity=".9"/>'+
+  '<path d="M0 28q25-11 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0V44H0z" fill="#0a527a"/></svg></div></div>';
+}
+
 /* ---------- battle ---------- */
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
@@ -892,16 +1196,16 @@ function showViewBanner(mine){
 function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function renderBattle(){if(!cur)return;var g=cur;
- $("battleTitle").innerHTML="⚓ vs <span class='r'>"+g.opp+"</span>";
+ $("battleTitle").innerHTML=ico("anchor")+"<span>vs</span><span class='r vsName'>"+g.opp+"</span>";
  var st,sub="";
- if(g.winner){st=g.winner===me?"🏆 VICTORY, Captain "+me+"!":"💀 "+g.opp+" sank your fleet";
-  sub=g.winner===me?"Santa's fleet is safe! 🎄":"The Grinch wins this time… rematch?"}
- else if(g.waiting){st=g.test?"🧪 TestCaptain is joining…":"⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
+ if(g.winner){st=ico(g.winner===me?"trophy":"flag")+"<span>"+(g.winner===me?"VICTORY, Captain "+me+"!":g.opp+" sank your fleet")+"</span>";
+  sub=g.winner===me?"Santa's fleet is safe!":"The Grinch wins this time… rematch?"}
+ else if(g.waiting){st=ico(g.test?"flask":"hourglass")+"<span>"+(g.test?"TestCaptain is joining…":"Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…")+"</span>";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
- else if(!g.oppFleet){st="⏳ Waiting for "+g.opp+" to hide their fleet…";sub="Moves appear by themselves when they play."}
- else if(g.turn===me){st="YOUR TURN, "+me+"!";sub=aimCell==null?"Red board — tap a square to aim":coord(aimCell)+" locked — smash FIRE!"}
- else{st="WAITING — "+g.opp+"…";sub="Blue board — watch your fleet. Their move pops in by itself."}
- $("battleStatus").textContent=st;$("battleSub").textContent=sub;
+ else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
+ else if(g.turn===me){st=ico("target")+"<span>YOUR TURN, "+me+"!</span>";sub="Red board — tap a square to FIRE!"}
+ else{st=ico("hourglass")+"<span>WAITING — "+g.opp+"…</span>";sub="Blue board — watch your fleet. Their move pops in by itself."}
+ $("battleStatus").innerHTML=st;$("battleSub").textContent=sub;
  var turnKey=g.winner?"done":(g.turn===me&&g.oppFleet)?"mine":"theirs";
  if(turnKey!==lastTurnKey){lastTurnKey=turnKey;manualView=false;
   /* default view follows the turn: target sea on your turn, your attacked fleet while waiting */
@@ -909,7 +1213,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  var bs=$("s-battle");bs.classList.toggle("turn-mine",!g.winner&&g.turn===me&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",!g.winner&&!(g.turn===me&&g.oppFleet));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
- if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap ENEMY SEA to fire";
+ if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap ENEMY SEA, then a square to fire";
  if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Red board — tap MY FLEET to watch your ships";
  $("tabEnemy").classList.toggle("sel",!viewMine);$("tabMine").classList.toggle("sel",viewMine);
  if(lastViewMine!==viewMine){lastViewMine=viewMine;showViewBanner(viewMine)}
@@ -941,30 +1245,37 @@ function renderBattle(){if(!cur)return;var g=cur;
   if(!viewMine&&aimCell===i)el.classList.add("aim");
   el.onclick=function(){if(viewMine||!myTurn())return;
    if(selWpn==="shot"&&(g.myShots.has(i)))return;
-   if(aimCell===i){fire();return} /* tap the aimed square again = FIRE */
-   aimCell=i;audio();SFX.lock();if(navigator.vibrate)navigator.vibrate(10);renderBattle()}});
+   aimCell=i;audio();SFX.lock();if(navigator.vibrate)navigator.vibrate(14);
+   renderBattle();setTimeout(fire,260)}}); /* tap a square = FIRE, no extra click */
  document.querySelectorAll("#weapons .wpn").forEach(function(b){var w=b.getAttribute("data-wpn");
   b.classList.toggle("sel",selWpn===w);
-  var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="×"+g.wpn[w];
+  var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="× "+g.wpn[w];
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
   b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
  var fb=$("fireBtn");fb.classList.remove("armed");
- if(g.winner){fb.disabled=false;fb.textContent="⚓ Back to your battles";fb.onclick=renderLobby}
- else if(!myTurn()){fb.disabled=true;fb.textContent=g.waiting||!g.oppFleet?"⏳ Waiting…":"⏳ "+g.opp+"'s turn"}
- else if(aimCell==null){fb.disabled=true;fb.textContent=selWpn==="torpedo"?"🐟 Tap a row or column square…":
-  selWpn==="salvo"?"🎆 Tap the middle of the plus…":selWpn==="radar"?"📡 Tap where to peek…":"Pick a square…"}
- else{fb.disabled=false;fb.classList.add("armed");fb.textContent=(selWpn==="torpedo"?"🐟 TORPEDO ":selWpn==="salvo"?"🎆 SALVO ":
-  selWpn==="radar"?"📡 RADAR ":"FIRE ")+coord(aimCell)+"!";fb.onclick=fire}
+ if(g.winner){fb.disabled=false;fb.innerHTML=ico("anchor")+"<span>Back to your battles</span>";fb.onclick=renderLobby}
+ else if(busy){fb.disabled=true;fb.classList.add("armed");
+  fb.innerHTML=ico(selWpn==="radar"?"radar":selWpn==="torpedo"?"torpedo":selWpn==="salvo"?"salvo":"cannon")+
+   "<span>"+(aimCell!=null?coord(aimCell)+" — away!":"Away!")+"</span>";fb.onclick=null}
+ else if(!myTurn()){fb.disabled=true;fb.innerHTML=ico("hourglass")+"<span>"+
+  (g.waiting||!g.oppFleet?"Waiting…":g.opp+"'s turn")+"</span>";fb.onclick=null}
+ else{fb.disabled=true;fb.classList.add("armed");
+  fb.innerHTML=ico(selWpn==="radar"?"radar":selWpn==="torpedo"?"torpedo":selWpn==="salvo"?"salvo":"cannon")+"<span>"+
+  (selWpn==="torpedo"?"Tap a square — torpedo away!":
+   selWpn==="salvo"?"Tap the middle — salvo away!":
+   selWpn==="radar"?"Tap where to peek":"Tap a square to FIRE!")+"</span>";fb.onclick=null}
  var rb=$("retractBtn");
- if(!g.ai&&g.waiting){rb.hidden=false;rb.textContent="↩️ Retract challenge";
+ if(!g.ai&&g.waiting){rb.hidden=false;rb.innerHTML=ico("retract")+"<span>Retract challenge</span>";
   rb.onclick=function(){post("bs-lobby",{t:"retract",id:g.id,from:me,to:g.opp});
-   delete games[g.id];saveGames();toast("↩️ Challenge retracted.");renderLobby()}}
- else if(!g.ai&&g.role==="joiner"&&!g.fleet){rb.hidden=false;rb.textContent="🙅 Decline challenge";
+   delete games[g.id];saveGames();toast("Challenge retracted.");renderLobby()}}
+ else if(!g.ai&&g.role==="joiner"&&!g.fleet){rb.hidden=false;rb.innerHTML=ico("decline")+"<span>Decline challenge</span>";
   rb.onclick=function(){post("bs-lobby",{t:"decline",id:g.id,from:me,to:g.opp});
-   delete games[g.id];saveGames();toast("🙅 Challenge declined.");renderLobby()}}
+   delete games[g.id];saveGames();toast("Challenge declined.");renderLobby()}}
  else rb.hidden=true;
- $("battleLog").innerHTML=g.log.slice(-12).map(function(l){return "<div>"+l+"</div>"}).join("");
- $("battleLog").scrollTop=99999}
+ $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
+  return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
+ $("battleLog").scrollTop=0;
+ maybeEndPop(g)}
 function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
  if(s){hits.add(i);var sunk=s.cells.every(function(c){return hits.has(c)});
   return{hit:true,sunk:sunk?s:null}}
@@ -996,30 +1307,32 @@ function spawnBurst(cell,kind){try{if(matchMedia("(prefers-reduced-motion: reduc
    {duration:620+Math.random()*420,easing:"cubic-bezier(.2,.8,.35,1)"});
   an.onfinish=function(){d.remove()}})(i)}}catch(e){}}
 function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
- var w=selWpn,cell=aimCell;aimCell=null;
- if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},340);
+ var w=selWpn,cell=aimCell;
+ /* James: captain calls "Fire… H7!", a real pause, then launch,
+    bomb/splash, and only then Hit/Miss is announced. */
+ if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},1050);
   if(navigator.vibrate)navigator.vibrate([18,30,28])}
  if(w==="radar"){g.wpn.radar--;var count=0;
   for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
    if(r<0||r>9||c<0||c>9)continue;var i=r*10+c;g.radar.add(i);
    if(shipAt(g.oppFleet,i)&&!g.myHits.has(i))count++}
-  SFX.sonar();bigCall("📡 "+count);say("Radar "+coord(cell)+". "+count+" ship square"+(count===1?"":"s")+" hiding there.");
-  logLine(g,"📡 Radar "+coord(cell)+": "+count+" ship square"+(count===1?"":"s")+" in the patch.");
-  postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;saveGames();renderBattle();return}
+  setTimeout(function(){SFX.sonar()},650);bigCall(ico("radar")+count);say("Radar "+coord(cell)+". "+count+" ship square"+(count===1?"":"s")+" hiding there.",800);
+  logLine(g,"Radar "+coord(cell)+": "+count+" ship square"+(count===1?"":"s")+" in the patch.");
+  postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;aimCell=null;saveGames();renderBattle();return}
  var results=[];
  if(w==="shot"){sayCoord(cell,"Fire");bigCall(coord(cell)+"!");results=[cell]}
- else if(w==="salvo"){g.wpn.salvo--;say("Salvo away! "+coord(cell)+"!");bigCall("🎆 "+coord(cell)+"!");
+ else if(w==="salvo"){g.wpn.salvo--;say("Salvo away! "+coord(cell)+"!");bigCall(ico("salvo")+coord(cell)+"!");
   results=[cell];[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var r=Math.floor(cell/10)+d[0],c=cell%10+d[1];
    if(r>=0&&r<=9&&c>=0&&c<=9)results.push(r*10+c)})}
  else if(w==="torpedo"){g.wpn.torpedo--;say("Torpedo away! Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");
-  bigCall("🐟 Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");SFX.torpedo();
+  bigCall(ico("torpedo")+"Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");setTimeout(function(){SFX.torpedo()},700);
   var row=Math.floor(cell/10),found=null;
   for(var c2=0;c2<10;c2++){var i2=row*10+c2;
    if(shipAt(g.oppFleet,i2)&&!g.myHits.has(i2)){found=i2;break}}
   results=[found==null?row*10+9:found]}
  var anyHit=false,sunkNames=[];
  results=results.filter(function(i){return !g.myShots.has(i)});
- if(!results.length){busy=false;toast("Already fired there — pick another square!");renderBattle();return}
+ if(!results.length){busy=false;aimCell=null;toast("Already fired there — pick another square!");renderBattle();return}
  results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
   if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
  setTimeout(function(){
@@ -1027,21 +1340,21 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
   results.forEach(function(i){var ce=$("battleBoard").querySelector('[data-cell="'+i+'"]');
    if(ce)ce.classList.add("boom");spawnBurst(i,sunkNames.length?"sunk":anyHit?"hit":"miss")});
   if(sunkNames.length){SFX.bigBoom();sunkNames.forEach(function(s){
-    logLine(g,"💥 You sank the "+s.icon+" "+s.name+"!")});
-   say("Hit! You sank the "+sunkNames[0].name+"!",420)}
+    logLine(g,"You sank the "+s.name+"!")});
+   say("Hit! You sank the "+sunkNames[0].name+"!",780)}
   else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
-   logLine(g,"💥 "+coord(results[0])+" — HIT! Shoot again!");say("Hit!",420)}
-  else{SFX.splash();logLine(g,"🌊 "+coord(results[0])+" — splash, miss.");
-   say("Miss. Splash!",420)}
+   logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit!",780)}
+  else{SFX.splash();logLine(g,coord(results[0])+" — splash, miss.");
+   say("Miss. Splash!",780)}
   var won=checkWin(g);
   g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
   postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
-  if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",750);
+  if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",1500);
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
-  busy=false;saveGames();renderBattle();scheduleTestOpponent(g);
+  busy=false;aimCell=null;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
- },w==="torpedo"?1250:1080);
+ },w==="torpedo"?2150:1780);
  renderBattle()}
 function postMove(g,last){g.seq++;
  if(g.ai)return;
@@ -1061,24 +1374,29 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
      /* named challenge: turn was the named person; whoever actually
         joined (TestCaptain while testing) fires first */
      if(g.turn!==me)g.turn=m.from;changed=true;
-     logLine(g,"🚢 "+m.from+" joined the battle! They fire first.");announce="join"}}
+     logLine(g,""+m.from+" joined the battle! They fire first.");announce="join"}}
    if(m.t==="move"&&m.by===g.opp&&m.seq>g.seenSeq){
     g.seenSeq=m.seq;g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
     if(m.wpn)g.oppWpn=m.wpn;g.turn=m.turn;if(m.winner)g.winner=m.winner;changed=true;
     if(m.last){var L=m.last;
-     logLine(g,(L.r==="hit"?"💥 ":"🌊 ")+g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
+     logLine(g,g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
       (L.sunk?" They sank your "+L.sunk+"!":""));
      announce=L}}});
   if(changed){saveGames();scheduleTestOpponent(g);
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
     renderBattle();
-    if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!",650);toast("🚢 "+g.opp+" joined — battle on!")}
-    else if(announce&&!quiet){bigCall(coord(announce.c)+"!");
-     if(announce.sunk){SFX.bigBoom();say(g.opp+" fired "+coord(announce.c)+". Hit! They sank your "+announce.sunk+"!",480)}
-     else if(announce.r==="hit"){SFX.boom();say(g.opp+" fired "+coord(announce.c)+". Hit!",480)}
-     else{SFX.splash();say(g.opp+" fired "+coord(announce.c)+". Miss!",480)}
-     if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.")}
-     else if(g.turn===me)toast("Your turn, Captain "+me+"!")}}
+    if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!",650);toast(""+g.opp+" joined — battle on!")}
+    else if(announce&&!quiet){bigCall(coord(announce.c)+"!");sayCoord(announce.c,g.opp+" fires");
+     setTimeout(function(){
+      if(announce.sunk){SFX.bigBoom();say("Hit! They sank your "+announce.sunk+"!",780)}
+      else if(announce.r==="hit"){SFX.boom();say("Hit!",780)}
+      else{SFX.splash();say("Miss. Splash!",780)}
+      if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.",1700)}
+      else if(g.turn===me)toast("Your turn, Captain "+me+"!");
+      if(cur&&cur.id===g.id)renderBattle();
+      var ce2=$("battleBoard").querySelector('[data-cell="'+announce.c+'"]');
+      if(ce2)ce2.classList.add("boom");spawnBurst(announce.c,announce.sunk?"sunk":announce.r==="hit"?"hit":"miss");
+     },1150)}}
    refreshEntry()}
   return changed})}
 
@@ -1150,22 +1468,21 @@ function testFire(g){
   shots:maskEnc(g.oppShots),hits:maskEnc(g.oppHits),radar:maskEnc(new Set()),
   wpn:g.oppWpn,turn:g.turn,winner:g.winner,
   last:{c:target,w:"shot",r:res.hit?"hit":"miss",sunk:res.sunk?res.sunk.name:""}});
- logLine(g,(res.hit?"💥 ":"🌊 ")+TEST_NAME+" fired "+coord(target)+" — "+
+ logLine(g,TEST_NAME+" fired "+coord(target)+" — "+
   (res.hit?"HIT on your fleet!":"splash, miss.")+(res.sunk?" They sank your "+res.sunk.name+"!":""));
  saveGames();
  if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on")){
   bigCall(coord(target)+"!");sayCoord(target,TEST_NAME+" fires");
   setTimeout(function(){
-   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!")}
-   else if(res.hit){SFX.boom();say("Hit!")}
-   else{SFX.splash();say("Miss!")}
-   if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.")}
+   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",780)}
+   else if(res.hit){SFX.boom();say("Hit!",780)}
+   else{SFX.splash();say("Miss. Splash!",780)}
+   if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
    else if(g.turn===me)toast("Your turn, Captain "+me+"!");
    renderBattle();
    var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
-   if(ce)ce.classList.add("boom");
-  },650);
-  renderBattle();
+   if(ce)ce.classList.add("boom");spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
+  },1150);
  }
  setTimeout(function(){syncGame(g.id).then(function(){
   if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},900);
@@ -1183,29 +1500,29 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
   sayCoord(target,"Grinch fires");bigCall(coord(target)+"!");
   var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
   setTimeout(function(){
-   if(res.sunk){SFX.bigBoom();logLine(g,"💥 Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
-    say("Hit! The Grinch sank your "+res.sunk.name+"!");mem.queue=[]}
-   else if(res.hit){SFX.boom();logLine(g,"💥 Grinch "+coord(target)+" — HIT!");
-    say("Hit!");var r=Math.floor(target/10),c=target%10;
+   if(res.sunk){SFX.bigBoom();logLine(g,"Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
+    say("Hit! The Grinch sank your "+res.sunk.name+"!",780);mem.queue=[]}
+   else if(res.hit){SFX.boom();logLine(g,"Grinch "+coord(target)+" — HIT!");
+    say("Hit!",780);var r=Math.floor(target/10),c=target%10;
     [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];
      if(rr>=0&&rr<=9&&cc>=0&&cc<=9)mem.queue.push(rr*10+cc)})}
-   else{SFX.splash();logLine(g,"🌊 Grinch "+coord(target)+" — splash, miss!");say("Miss!")}
+   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss. Splash!",780)}
    var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
-   if(won){SFX.sad();say("The Grinch sank your whole fleet!")}
+   if(won){SFX.sad();say("The Grinch sank your whole fleet!",1700)}
    saveGames();renderBattle();
    if(!won&&res.hit)setTimeout(aiTurn,1500);
-  },700)}
+  },1150)}
  aiShoot()}
 
 /* ---------- look: random theme + ship colours, customisable ---------- */
 var PALS=[
- {name:"🎄 Festive",c:[["#ff8a80","#c0392b"],["#a1887f","#6d4c41"],["#81c784","#2e7d32"],["#90caf9","#1565c0"],["#f8bbd0","#c2185b"]]},
- {name:"🌈 Rainbow",c:[["#ff8a80","#e53935"],["#ffcc80","#fb8c00"],["#fff59d","#c0a000"],["#a5d6a7","#43a047"],["#90caf9","#1e88e5"]]},
- {name:"🍬 Candy",c:[["#f8bbd0","#ec407a"],["#ce93d8","#8e24aa"],["#90caf9","#42a5f5"],["#a5d6a7","#66bb6a"],["#ffe082","#ffa726"]]},
- {name:"⚡ Neon",c:[["#69f0ae","#00bfa5"],["#40c4ff","#0091ea"],["#e040fb","#aa00ff"],["#ffff00","#c6a700"],["#ff6e40","#dd2c00"]]},
- {name:"⚓ Classic grey",c:[["#d7e3ee","#93a7ba"],["#cfd8dc","#78909c"],["#b0bec5","#607d8b"],["#eceff1","#90a4ae"],["#d7e3ee","#7d93a8"]]}];
-var THEMES=[{id:"pole",name:"🎅 North Pole"},{id:"navy",name:"⚓ Classic Navy"},
- {id:"candy",name:"🍬 Candy Sea"},{id:"aurora",name:"🌌 Aurora Night"}];
+ {name:"Festive",c:[["#ff8a80","#c0392b"],["#a1887f","#6d4c41"],["#81c784","#2e7d32"],["#90caf9","#1565c0"],["#f8bbd0","#c2185b"]]},
+ {name:"Rainbow",c:[["#ff8a80","#e53935"],["#ffcc80","#fb8c00"],["#fff59d","#c0a000"],["#a5d6a7","#43a047"],["#90caf9","#1e88e5"]]},
+ {name:"Candy",c:[["#f8bbd0","#ec407a"],["#ce93d8","#8e24aa"],["#90caf9","#42a5f5"],["#a5d6a7","#66bb6a"],["#ffe082","#ffa726"]]},
+ {name:"Neon",c:[["#69f0ae","#00bfa5"],["#40c4ff","#0091ea"],["#e040fb","#aa00ff"],["#ffff00","#c6a700"],["#ff6e40","#dd2c00"]]},
+ {name:"Classic grey",c:[["#d7e3ee","#93a7ba"],["#cfd8dc","#78909c"],["#b0bec5","#607d8b"],["#eceff1","#90a4ae"],["#d7e3ee","#7d93a8"]]}];
+var THEMES=[{id:"pole",name:"North Pole"},{id:"navy",name:"Classic Navy"},
+ {id:"candy",name:"Candy Sea"},{id:"aurora",name:"Aurora Night"}];
 var look=lsGet("jjhq_bs_look",null);
 if(!look){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};lsSet("jjhq_bs_look",look)}
 function applyLook(){var p=PALS[look.pal%PALS.length];
@@ -1219,14 +1536,14 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
  if(!b||b.disabled||muted)return;audio();
  if(b.classList.contains("wpn")||b.classList.contains("opp")||b.classList.contains("chip"))SFX.select();
 });
-function refreshMute(){$("muteBtn").textContent=muted?"🔇 Sound off":"🔊 Sound on"}
-$("playBtn").onclick=function(){audio();if(!me){toast("⚓ Pick your captain name first!");return}
+function refreshMute(){$("muteBtn").innerHTML=ico(muted?"speakerOff":"speaker")+"<span>"+(muted?"Sound off":"Sound on")+"</span>"}
+$("playBtn").onclick=function(){audio();if(!me){toast("Pick your captain name first!");return}
  SFX.foghorn();renderLobby()};
 $("howBtn").onclick=function(){show("s-how")};
 $("soundBtn").onclick=function(){audio();SFX.foghorn();setTimeout(function(){SFX.lock()},650);
  setTimeout(function(){sayCoord(14,"Fire")},950);setTimeout(function(){SFX.launch()},1900);
  setTimeout(function(){SFX.boom()},2550);setTimeout(function(){SFX.splash()},3500);
- toast("🔊 Foghorn → lock → captain → launch → boom → splash. Silent switch off if quiet!")};
+ toast("Foghorn → lock → captain → launch → boom → splash. Silent switch off if quiet!")};
 $("muteBtn").onclick=function(){muted=!muted;lsSet("jjhq_bs_muted",muted);refreshMute();
  if(muted&&"speechSynthesis" in window)speechSynthesis.cancel()};
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){
@@ -1235,21 +1552,21 @@ document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(
 $("newGameBtn").onclick=function(){if(!selOpp)return;audio();
  var id=Math.random().toString(36).slice(2,8);
  cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
-$("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("🎲 Shuffled! Drag any ship to tweak it")};
+$("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("Shuffled! Drag any ship to tweak it")};
 $("readyBtn").onclick=function(){audio();confirmPlacement()};
 $("palBtn").onclick=function(){look.pal=(look.pal+1)%PALS.length;applyLook();audio();tone(760,.15,"triangle",.2,1080);
- toast("🎨 Ship colours: "+PALS[look.pal].name)};
+ toast("Ship colours: "+PALS[look.pal].name)};
 $("themeBtn").onclick=function(){look.theme=(look.theme+1)%THEMES.length;applyLook();audio();SFX.splash();
- toast("🌊 Sea theme: "+THEMES[look.theme].name)};
+ toast("Sea theme: "+THEMES[look.theme].name)};
 $("tabEnemy").onclick=function(){viewMine=false;manualView=true;renderBattle()};
 $("tabMine").onclick=function(){viewMine=true;manualView=true;renderBattle()};
 $("refreshBtn").onclick=function(){if(cur&&!cur.ai)syncGame(cur.id).then(function(c){
- if(!c)toast("⏳ No new move yet — it pops in by itself when they play!")})};
+ if(!c)toast("No new move yet — it pops in by itself when they play!")})};
 $("battleBack").onclick=function(){renderLobby()};
 $("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
  post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
- toast("🙅 Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
-renderName();refreshMute();refreshEntry();renderParade();show("s-entry");
+ toast("Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
+paintChrome();renderName();refreshMute();refreshEntry();renderParade();show("s-entry");
 syncLobby();
 /* live waiting: poll lobby + open battle so joins/moves pop in */
 setInterval(function(){if(document.hidden)return;
@@ -1381,15 +1698,15 @@ try{
  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
  function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
  var ACT={
-  wave:{icon:"👋",verb:"waved at you",sent:"wave",cls:"wt-anim-wave"},
-  fart:{icon:"💨",verb:"farted at you",sent:"fart",cls:"wt-anim-puff"},
-  burp:{icon:"🤭",verb:"burped at you",sent:"burp",cls:"wt-anim-bob"},
-  hiccup:{icon:"😮",verb:"hiccuped at you",sent:"hiccup",cls:"wt-anim-hop"},
-  sneeze:{icon:"🤧",verb:"sneezed at you",sent:"sneeze",cls:"wt-anim-shake"},
-  giggle:{icon:"🤣",verb:"giggled at you",sent:"giggle",cls:"wt-anim-bob"},
-  boing:{icon:"🐸",verb:"boinged at you",sent:"boing",cls:"wt-anim-hop"},
-  kiss:{icon:"😘",verb:"blew you a kiss",sent:"kiss",cls:"wt-anim-puff"},
-  raspberry:{icon:"👅",verb:"blew a raspberry at you",sent:"raspberry",cls:"wt-anim-shake"}
+  wave:{icon:"",verb:"waved at you",sent:"wave",cls:"wt-anim-wave"},
+  fart:{icon:"",verb:"farted at you",sent:"fart",cls:"wt-anim-puff"},
+  burp:{icon:"",verb:"burped at you",sent:"burp",cls:"wt-anim-bob"},
+  hiccup:{icon:"",verb:"hiccuped at you",sent:"hiccup",cls:"wt-anim-hop"},
+  sneeze:{icon:"",verb:"sneezed at you",sent:"sneeze",cls:"wt-anim-shake"},
+  giggle:{icon:"",verb:"giggled at you",sent:"giggle",cls:"wt-anim-bob"},
+  boing:{icon:"",verb:"boinged at you",sent:"boing",cls:"wt-anim-hop"},
+  kiss:{icon:"",verb:"blew you a kiss",sent:"kiss",cls:"wt-anim-puff"},
+  raspberry:{icon:"",verb:"blew a raspberry at you",sent:"raspberry",cls:"wt-anim-shake"}
  };
  var SURPRISE=["wave","fart","burp","hiccup","sneeze","giggle","boing","kiss","raspberry"];
  var style=document.createElement("style");
