@@ -520,6 +520,50 @@
     .tile:active, .share-btn:active, .name-save:active{ transform:none; }
     .tile:hover{ transform:none; }
   }
+  /* Splash depth (James, 24 Dec 2026): same depth as the games —
+     layered sky/hills, raised header, 3D tile edges, gloss + vignette,
+     scenes lifted off their faces. No layout change, no overlap. */
+  body{background:
+    radial-gradient(560px 300px at 12% -60px,rgba(232,93,158,.20),transparent 65%),
+    radial-gradient(620px 340px at 88% -80px,rgba(74,168,255,.20),transparent 65%),
+    radial-gradient(700px 420px at 50% 108%,rgba(122,63,209,.16),transparent 65%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%)}
+  body::before{content:"";position:fixed;left:-12%;right:-12%;bottom:-90px;height:190px;z-index:0;pointer-events:none;
+    background:radial-gradient(52% 100% at 16% 100%,rgba(122,63,209,.14) 0 62%,transparent 63%),
+               radial-gradient(58% 100% at 84% 100%,rgba(232,93,158,.12) 0 62%,transparent 63%)}
+  .floaters i{text-shadow:0 3px 6px rgba(43,33,64,.18)}
+  .floaters i:nth-child(3n){filter:blur(1.2px);opacity:.22}
+  .floaters i:nth-child(4n){filter:drop-shadow(0 5px 5px rgba(43,33,64,.25))}
+  header{border:2px solid rgba(255,255,255,.45);
+    box-shadow:0 10px 0 rgba(43,33,64,.16),0 26px 44px rgba(43,33,64,.30),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -18px 30px rgba(43,33,64,.22)}
+  header h1{filter:drop-shadow(0 5px 7px rgba(43,33,64,.35))}
+  header .hero-chars{position:relative}
+  header .hero-chars::after{content:"";position:absolute;left:8%;right:8%;bottom:2px;height:16px;border-radius:50%;
+    background:radial-gradient(closest-side,rgba(43,33,64,.34),transparent);pointer-events:none}
+  header .hero-chars svg{filter:drop-shadow(0 7px 6px rgba(43,33,64,.35))}
+  .hero-family{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 0 rgba(43,33,64,.20),0 16px 28px rgba(43,33,64,.28)}
+  .pres-chip{box-shadow:0 2px 0 rgba(43,33,64,.22)}
+  h2{text-shadow:0 2px 0 rgba(43,33,64,.10)}
+  h2::after{height:5px;box-shadow:0 2px 0 rgba(43,33,64,.10);opacity:.28}
+  .tile{box-shadow:0 7px 0 rgba(43,33,64,.22),0 20px 34px rgba(43,33,64,.26)}
+  .tile .face{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -22px 34px rgba(0,0,0,.20),inset 0 0 0 2px rgba(255,255,255,.22)}
+  .tile .face::after{content:"";position:absolute;inset:0;border-radius:24px;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.20),transparent 42%,rgba(0,0,0,.10) 100%)}
+  .tile .scene{filter:drop-shadow(0 9px 8px rgba(0,0,0,.28))}
+  .tile .title{text-shadow:0 2px 0 rgba(0,0,0,.30),0 5px 12px rgba(0,0,0,.28)}
+  .tile .desc{text-shadow:0 1px 0 rgba(0,0,0,.30),0 4px 10px rgba(0,0,0,.24)}
+  .tile .badge{box-shadow:0 3px 0 rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.45);position:relative;z-index:1}
+  .tile.coming-soon{box-shadow:none}
+  .tile.coming-soon .face{box-shadow:0 7px 0 rgba(43,33,64,.14),0 20px 34px rgba(43,33,64,.20),inset 0 2px 0 rgba(255,255,255,.65)}
+  .tile.coming-soon .title,.tile.coming-soon .desc{text-shadow:none}
+  @media (hover:hover){
+    .tile:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 12px 0 rgba(43,33,64,.20),0 30px 44px rgba(43,33,64,.30)}
+    .tile:nth-child(even):hover{transform:translateY(-6px) rotate(.6deg)}
+    .tile.coming-soon:hover{box-shadow:none}
+  }
+  .tile:active{transform:translateY(5px) scale(.97,.94);box-shadow:0 2px 0 rgba(43,33,64,.24),0 10px 18px rgba(43,33,64,.22)}
+  .tile.coming-soon:active{box-shadow:none}
+  footer{text-shadow:0 1px 0 rgba(255,255,255,.35)}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
