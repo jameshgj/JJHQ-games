@@ -409,6 +409,18 @@
     box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation}
   .hero-family .trophy-link:active{transform:translateY(2px) scale(.96)}
   .hero-family .trophy-link:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+  /* Player name persists (James, 24 Dec 2026): once saved it stays
+     visible as a dark "Playing as <name>" pill with an Edit button —
+     never back to a white empty-looking input. Remembered on reload
+     via jjhq_player_name, applied by an inline script before paint. */
+  .hero-family .name-set{background:rgba(43,33,64,.38);border:1px solid rgba(255,255,255,.45);
+    border-radius:999px;padding:3px 4px 3px 3px;min-height:44px;box-sizing:border-box}
+  .hero-family .name-set .play-label{display:inline;flex:0 0 auto;font-weight:700}
+  .hero-family .name-set .play-name{flex:1 1 auto;color:#ffe066}
+  .hero-family .name-set .name-edit{min-height:38px;padding:6px 13px;font-size:14px;font-weight:800}
+  @media(max-width:380px){.hero-family .name-set .play-ava{display:none}
+    .hero-family .name-set .play-label{font-size:12.5px}
+    .hero-family .name-set .name-edit{padding:6px 10px}}
 
   /* Header cast (James, 24 Dec 2026): bigger, different sizes, scattered
      not lined up, each doing its game's animation */
@@ -608,6 +620,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p class="name-set" id="nameSet" hidden><a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a><span class="play-ava" id="nameAva" aria-hidden="true">🏆</span><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name">✏️ Edit</button></p>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
+    <script>/* Apply saved player name before first paint, so a returning
+       player never sees the white empty input flash on reload. */
+    (function(){try{var n=(localStorage.getItem('jjhq_player_name')||'').trim();
+      if(!n)return;
+      document.getElementById('nameShown').textContent=n;
+      var a=document.getElementById('nameAva');if(a)a.textContent=n.charAt(0).toUpperCase();
+      document.getElementById('nameInput').value=n;
+      document.getElementById('nameForm').hidden=true;
+      document.getElementById('nameSet').hidden=false;}catch(e){}})();</script>
     </div>
   </header>
 
@@ -1562,6 +1583,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       var name = readName();
       if (name){
         shown.textContent = name;
+        input.value = name;
         var ava = document.getElementById('nameAva');
         if (ava) ava.textContent = name.charAt(0).toUpperCase();
         form.hidden = true;
@@ -1603,11 +1625,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     form.addEventListener('submit', function(ev){
       ev.preventDefault();
       var name = input.value.trim();
-      if (!name){ input.focus(); return; }
+      if (!name){ if (readName()){ render(); } else { input.focus(); } return; }
       var previous = readName();
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
       if (name !== previous) pingNameSet(name);
       render();
+      input.blur();
       play('sparkle');
       showToast('Saved — hi, ' + name + '! 🏆');
     });
@@ -1617,6 +1640,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       form.hidden = false;
       input.focus();
       input.select();
+    });
+    input.addEventListener('keydown', function(ev){
+      if (ev.key === 'Escape' && readName()) render();
+    });
+    /* Back/forward cache and name changed in a game tab: re-apply. */
+    window.addEventListener('pageshow', render);
+    window.addEventListener('storage', function(ev){
+      if (ev.key === 'jjhq_player_name') render();
     });
     render();
   })();
