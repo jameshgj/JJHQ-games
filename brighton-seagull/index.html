@@ -533,6 +533,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <p>🤍 <b>Splat (white, obviously — seagull!):</b> tap the big SPLAT! button (or Space) when the dotted line is over a human. <b>+10</b>, right on the hat <b>+15</b>. Hits in a row build your 🔥 combo up to <b>×5</b> — miss and it resets!</p>
         <p>🍟🍦 <b>Steal (the best bit):</b> hold DIVE! (watch the meter) and touch someone's fish &amp; chips (<b>+25</b>) or ice cream (<b>+30</b>) — look for the glowing ring. Stolen snacks grow your combo too.</p>
         <p>☂️ <b>Watch out:</b> a ⚠️ means an umbrella is about to block you — and swooping into one (or a waving human) = <b>bonk!</b> Dizzy gull, combo gone.</p>
+        <p>⭐ <b>Santa, elves &amp; royals:</b> splat them <b>2–3 times</b> — <b>+25 every hit</b>, dots count down. 🍦 A <b>giant ice cream</b> sometimes rolls by — swoop and eat it for <b>+50</b>!</p>
         <p>🌪️ On Seagull Menace, mind the <b>wind gusts</b> — they push you and your splats sideways!</p>
         <p class="xmas-only">🎄 <b>Christmas on the pier:</b> Santa-hat gull, snow, fairy lights — and swoop-steal a <b>mince pie 🥧 +40</b> for the biggest bonus!</p>
       </div>
@@ -1004,7 +1005,7 @@ function newGame(diffKey) {
     gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, pitch: 0, flap: 0, glide: 0, dizzy: 0, invuln: 0, face: 1, chomp: 0, beak: 0 },
     humans: [], drops: [], particles: [], bubbles: [], floaters: [], pavement: [], flyingFood: [],
     practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, ambientT: 7, chipFlash: 0, readyPop: false, divingBtn: false, hintT: 0, diveMeter: 100, diveRechargeDelay: 0, diveLocked: false,
-    camX: 0, cooldown: 0, chips: 70, chipBuff: 0,
+    camX: 0, cooldown: 0, chips: 70, chipBuff: 0, giantIce: null, giantIceT: rand(14,20),
     wind: 0, windState: "calm", windTimer: rand(5, 8),
     lastCount: 99, submitted: false, shake: 0
   };
@@ -1031,7 +1032,9 @@ function spawnHuman(opts) {
     hat: special ? null : (opts.hat !== undefined ? opts.hat : pick(HATS)),
     carrier: carrier, umbrella: umbrella,
     waver: opts.waver !== undefined ? opts.waver : (!carrier && !umbrella && Math.random() < cfg.waver),
-    walkPhase: rand(0, 6.28), react: 0, reactKind: null, gone: false, id: uuid()
+    walkPhase: rand(0, 6.28), react: 0, reactKind: null, gone: false, id: uuid(),
+    hitsTotal: special==="royal"?3:special==="santa"?3:special==="elf"?2:1,
+    hitsLeft: special==="royal"?3:special==="santa"?3:special==="elf"?2:1, splatMarks:0
   };
   G.humans.push(human);
   return human;
@@ -1088,13 +1091,16 @@ function dropSplat() {
 function scoreHit(h, kind, x, y) {
   G.streak += 1;
   setComboFromStreak();
-  var base = h.special === "royal" ? 50 : h.special === "santa" ? 30 : h.special === "elf" ? 20 : kind === "hat" ? 15 : 10;
-  var pts = base * G.combo;
+  var multi = h.special && h.hitsTotal > 1;
+  if (multi) { h.hitsLeft = Math.max(0, h.hitsLeft - 1); h.splatMarks = (h.splatMarks||0) + 1; }
+  var base = multi ? 25 : kind === "hat" ? 15 : 10;
+  var pts = multi ? 25 : base * G.combo;
   G.score += pts;
   G.splats += 1;
   h.react = 1.1; h.reactKind = "hit";
   addBubble(h, h.special ? pick(BUBBLES_SPECIAL[h.special]) : kind === "hat" ? "Right on the hat, blimey!" : pick(BUBBLES_HIT));
-  addFloater(x, y - 30, (h.special ? "⭐ " : "") + "+" + pts + (G.combo > 1 ? "  🔥×" + G.combo : ""), h.special ? "#ffe3a3" : "#ffffff", h.special ? 32 : kind === "hat" ? 30 : 26);
+  addFloater(x, y - 30, multi ? ("⭐ +25" + (h.hitsLeft > 0 ? "  · " + h.hitsLeft + " more!" : "  · GOT THEM!")) : (h.special ? "⭐ " : "") + "+" + pts + (G.combo > 1 ? "  🔥×" + G.combo : ""), h.special ? "#ffe3a3" : "#ffffff", h.special ? 30 : kind === "hat" ? 30 : 26);
+  if (multi && h.hitsLeft === 0) { starBurst(x, y - 20, 16); SFX.jingle && SFX.jingle(); }
   burst(x, y, 16, ["#ffffff", "#eef6f9", "#ffe3a3"], 150);
   starBurst(x, y - 8, kind === "hat" ? 9 : 6);
   if (G.practice && G.tutStep === 1) tutAdvance();
@@ -1309,6 +1315,14 @@ function update(dt) {
     while (G.humans.length < G.cfg.humans) spawnHuman();
   }
 
+  /* giant ice cream bonus: rolls by now and again, swoop to eat +50 */
+  if (G.state === "playing" && !G.practice) {
+    if (!G.giantIce) { G.giantIceT -= dt; if (G.giantIceT <= 0) { var gd = Math.random()<0.5?1:-1; G.giantIce = { x: gd>0?-60:W+60, dir: gd, t:0 }; addFloater(W/2, H*0.34, "🍦 GIANT ICE CREAM! Swoop! +50", "#ffe3a3", 26); SFX.ding && SFX.ding(3); } }
+    else { var gi=G.giantIce; gi.t+=dt; gi.x += gi.dir*62*dt;
+      var gdx=g.x-gi.x, gdy=g.y-(groundY()-92);
+      if (gdx*gdx+gdy*gdy < 62*62) { G.score+=50; G.steals+=1; G.streak+=1; setComboFromStreak(); g.chomp=0.7; addFloater(gi.x, groundY()-150, "🍦 GIANT! +50", "#ffe3a3", 34); burst(gi.x, groundY()-92, 22, ["#ff8fab","#ffffff","#ffc53d"], 170); starBurst(gi.x, groundY()-110, 12); SFX.grab(); SFX.jingle && SFX.jingle(); G.giantIce=null; G.giantIceT=rand(18,28); }
+      else if (gi.x<-90||gi.x>W+90) { G.giantIce=null; G.giantIceT=rand(16,26); } }
+  }
   /* steal + bonk checks */
   if (G.state === "playing") {
     for (var j = 0; j < G.humans.length; j++) {
@@ -1976,7 +1990,7 @@ function drawHuman(h) {
     }
   }
   if (h.special) { /* bonus tag, small */
-    var btag = h.special === "royal" ? "⭐+50" : h.special === "santa" ? "⭐+30" : "⭐+20";
+    var btag = h.hitsLeft > 0 ? "⭐+25 " + "●".repeat(h.hitsLeft) + "○".repeat(Math.max(0,h.hitsTotal-h.hitsLeft)) : "⭐ DONE!";
     ctx.font = "700 " + Math.round(14*s) + "px Fredoka, sans-serif";
     var btw = ctx.measureText(btag).width + 12*s;
     ctx.fillStyle = "rgba(255,255,255,.92)"; rr(x-btw/2, headY-52*s, btw, 19*s, 9.5*s); ctx.fill();
@@ -2039,6 +2053,31 @@ function drawHuman(h) {
   }
 }
 
+function drawGiantIce() {
+  if (!G.giantIce) return;
+  var gi=G.giantIce, x=gi.x, base=groundY(), bob=Math.sin(G.t*4)*3;
+  ctx.save();
+  var pulse=1+Math.sin(G.t*5)*0.08;
+  ctx.globalAlpha=.4; ctx.fillStyle="#ffe9a8"; ctx.beginPath(); ctx.arc(x,base-92+bob,58*pulse,0,6.29); ctx.fill(); ctx.globalAlpha=1;
+  ctx.strokeStyle="#ffc53d"; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(x,base-92+bob,58*pulse,0,6.29); ctx.stroke();
+  /* cart */
+  ctx.fillStyle="#ff6b5e"; rr(x-34,base-34,68,26,8); ctx.fill();
+  ctx.fillStyle="#123a4d"; [-20,20].forEach(function(o){ctx.beginPath();ctx.arc(x+o,base-6,9,0,6.29);ctx.fill();});
+  /* cone */
+  ctx.fillStyle="#e8a34c"; ctx.beginPath(); ctx.moveTo(x-26,base-92+bob); ctx.lineTo(x+26,base-92+bob); ctx.lineTo(x,base-28); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(146,90,20,.55)"; ctx.lineWidth=2;
+  for(var i=-2;i<3;i++){ctx.beginPath();ctx.moveTo(x+i*11-8,base-90+bob);ctx.lineTo(x+i*5,base-40);ctx.stroke();}
+  /* scoops */
+  [["#ff8fab",-18,-108,24],["#fff3d6",16,-110,23],["#7c6ff0",0,-132,25]].forEach(function(sc){
+    ctx.fillStyle=sc[0]; ctx.beginPath(); ctx.arc(x+sc[1],base+sc[2]+bob,sc[3],0,6.29); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.55)"; ctx.beginPath(); ctx.arc(x+sc[1]-8,base+sc[2]-8+bob,7,0,6.29); ctx.fill(); });
+  ctx.fillStyle="#d92b2b"; ctx.beginPath(); ctx.arc(x,base-158+bob,8,0,6.29); ctx.fill();
+  ctx.strokeStyle="#1e8a4c"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,base-164+bob); ctx.quadraticCurveTo(x+8,base-176+bob,x+14,base-172+bob); ctx.stroke();
+  ctx.font="700 17px Fredoka, sans-serif"; var tag="+50", tw=ctx.measureText(tag).width+18;
+  ctx.fillStyle="#ffc53d"; rr(x-tw/2,base-196+bob,tw,24,12); ctx.fill();
+  ctx.fillStyle="#6b4a00"; ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(tag,x,base-183+bob);
+  ctx.restore();
+}
 function drawGull() {
   var g = G.gull;
   var blink = g.invuln > 0 && Math.floor(G.t * 12) % 2 === 0;
@@ -2260,6 +2299,7 @@ function draw() {
   drawPavementSplats();
   var sorted = G.humans.slice().sort(function (a, b) { return a.scale - b.scale; });
   sorted.forEach(drawHuman);
+  drawGiantIce();
   drawGull();
   drawFX();
 }
