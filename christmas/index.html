@@ -137,7 +137,7 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 @keyframes gust{from{transform:translateX(-30%) skewX(-12deg);opacity:0}25%{opacity:.9}to{transform:translateX(130%) skewX(-12deg);opacity:0}}
 .twinkleDot{position:absolute;border-radius:50%;animation:tw .7s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.3)}}
-#controls{padding-top:8px}
+#controls{padding-top:8px;flex:none;position:relative;z-index:5}
 #playBtn{display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:26px;font-weight:900;box-shadow:0 6px 0 #c17900,0 12px 26px rgba(255,179,0,.35)}
 #playBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #c17900}
 .row{display:flex;gap:8px;margin-top:10px;align-items:stretch}
@@ -175,7 +175,8 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 .howSteps li:last-child{border-bottom:0}
 .howSteps .ic{font-size:24px;line-height:1.2;flex:none;width:32px;text-align:center}
 .howSteps b{color:#ffd54f}
-#results{display:none;text-align:center;padding-top:4px}
+#results{display:none;text-align:center;padding:4px 2px 14px;height:100%;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#results::-webkit-scrollbar{display:none}
 #resScore{font-size:76px;font-weight:900;line-height:1;color:#ffd54f;text-shadow:0 4px 24px rgba(255,179,0,.45)}
 #resTitle{font-size:22px;font-weight:900;margin:2px 0}
 #resStats{color:#cfe3ff;font-weight:700;line-height:1.55;font-size:15px}
@@ -198,6 +199,10 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 #resBoard .lbRow{padding-top:6px;padding-bottom:6px}
 #resBoard .lbRow.me{padding-top:6px;padding-bottom:6px}
 #resBoardNote{color:#a9c6f5;font-weight:700;font-size:13.5px;text-align:center;padding:6px 0 2px;line-height:1.4}
+#resBoardNote:empty{display:none}
+/* short phones: compact results so score+board+buttons fit without overlap */
+@media(max-height:920px){#resScore{font-size:54px}#resStats{font-size:14px;line-height:1.45}#resBoard{margin-top:9px;padding:8px 12px 6px}#resBoard .lbRow{padding-top:4.5px;padding-bottom:4.5px}#nameRow{margin-top:9px}}
+@media(max-height:800px){#resScore{font-size:42px}#resTitle{font-size:19px}#resStats{font-size:13px;line-height:1.38}#resBoard .lbRow{padding-top:3px;padding-bottom:3px}#resBoard .lbRow .pts{font-size:17px}.resBoardHead{font-size:15px}#nameInput,#saveBtn{padding-top:9px;padding-bottom:9px}#nextBtn,#againBtn{padding-top:12px!important;padding-bottom:12px!important}#againBtn{font-size:21px!important}}
 .empty{color:#a9c6f5;text-align:center;padding:26px 10px;line-height:1.5;font-weight:700}
 /* stepped first-run guide: one thing per whole page */
 #onboard{position:fixed;inset:0;z-index:30;display:none;overflow-y:auto;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -358,7 +363,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <div id="levelArt" aria-hidden="true"></div>
         <div id="topStar">⭐</div>
         <div id="baubles"></div>
-        <button id="star" aria-label="Golden star bonus, plus 3">🌟</button>
+        <button id="star" aria-label="Golden star bonus, plus 5 — grab it quick!">🌟</button>
       </div>
     </div>
     <div id="distract"></div>
@@ -399,7 +404,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="chip" id="endPracticeBtn" style="display:none">🏁 End practice</button>
     </div>
     <div id="resBtns" style="display:none">
-      <button id="nextBtn" style="display:none;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#69f0ae,#2e7d32);color:#fff;font-size:22px;font-weight:900;box-shadow:0 6px 0 #1b5e20;margin-bottom:10px;white-space:nowrap">▶ Next level</button>
+      <button id="nextBtn" style="display:none;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#69f0ae,#2e7d32);color:#fff;font-size:clamp(18px,5.4vw,22px);line-height:1.2;font-weight:900;box-shadow:0 6px 0 #1b5e20;margin-bottom:10px;white-space:normal;overflow-wrap:break-word">▶ Next level</button>
       <button id="againBtn" style="display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900">▶&nbsp; Play again</button>
       <div class="row">
         <button class="chip" id="resBoardBtn">🏆 Leaderboard</button>
@@ -464,7 +469,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <span class="pill redP">✕ NAUGHTY — don't tap red!</span>
       </div>
       <p class="obSub">The gold bauble jumps around the tree every tap. Tap the naughty red and it's coal for you 🪨 — streak broken!</p>
-      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! 🎵 Jingle Bells chorus: +5. 🌟 Golden star: +3. 🎁 Pass a level's gold goal to unlock the next scene — present, snowman, wreath and more, with smaller, faster lights!</p>
+      <p class="obNote">⚡ Clean streaks light EXTRA golds: 6 in a row = 2 golds, 15 = 3 golds — fast, accurate tapping scores far more. One miss and they go out! ✨ Every 10 golds in a row with no mistake: <b>PERFECT +5</b>. 🎵 Jingle Bells chorus: +5. 🌟 Golden star flashes up and vanishes in under a second — grab it for +5! 🎁 Pass a level's gold goal to unlock the next scene — present, snowman, wreath and more, with smaller, faster lights!</p>
       <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
     </section>
     <section class="obStep left" id="obStep2">
@@ -809,8 +814,8 @@ function sfxJingle(){for(var i=0;i<6;i++)tone(96+((i*7)%5),0.18,"sine",0.05,i*0.
 /* ---------- game state ---------- */
 var phase="idle"; /* idle countdown playing done */
 var cfg=null,targets=[],redId=-1,redLife=0,stolenId=-1;
-var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[];
-var endAt=0,startAt=0,tickTimer=null,spawnedAt={},starAt=0,starShown=false,starTimer=null;
+var hits=0,bonus=0,misses=0,reds=0,timeouts=0,streak=0,bestStreak=0,reactions=[],perfects=0,starsCaught=0;
+var endAt=0,startAt=0,tickTimer=null,spawnedAt={},starAt=0,starTimers=[],starShown=false,starTimer=null;
 var songCycle=0,song=buildCycle(0),songPos=0,chorusDone=false;
 var ladderStep=0,ladderBase=0;
 var distractTimers=[],distractQueue=[],frenzy=false,blaze=false,savedThisRound=false,turboBest=1;
@@ -998,8 +1003,10 @@ function tapBauble(id){
   /* streak ladder shimmer under melody */
   tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.05);
   ladderStep++;
-  if(streak%10===0){[0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06)});
-   ladderBase=Math.min(6,ladderBase+2);banner("🔥 "+streak+" streak!","#ffb74d",800)}
+  if(streak%10===0){/* PERFECT: 10 golds in a row, no miss/red/timeout — bonus points */
+   bonus+=5;perfects++;
+   [0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06)});
+   ladderBase=Math.min(6,ladderBase+2);banner("✨ PERFECT "+streak+"! +5","#ffd54f",1100);buzz([30,40,30])}
   buzz(18);
   floater(b.x,b.y,"+1");
   if(total()>=35&&!blaze){blaze=true;banner("🌟 Full blaze!","#ffd54f",1100)}
@@ -1025,12 +1032,12 @@ $("scene").addEventListener("pointerdown",function(e){
 $("star").addEventListener("pointerdown",function(e){
  e.preventDefault();e.stopPropagation();
  if(phase!=="playing"||!starShown)return;
- hideStar();bonus+=3;sfxStar();banner("🌟 +3","#ffd54f",800);renderBaubles();renderHud();
+ hideStar();bonus+=5;starsCaught++;sfxStar();banner("🌟 +5","#ffd54f",800);buzz([25,35,25]);renderBaubles();renderHud();
 });
 function showStar(){
  var b=BAUBLES[pickBauble(targets.concat(redId>=0?[redId]:[]))];
  var st=$("star");st.style.left=b.x+"%";st.style.top=b.y+"%";st.style.display="block";
- starShown=true;starTimer=setTimeout(hideStar,1600);
+ starShown=true;starTimer=setTimeout(hideStar,900); /* special star: gone in under a second */
 }
 function hideStar(){$("star").style.display="none";starShown=false;clearTimeout(starTimer)}
 
@@ -1217,7 +1224,7 @@ function setScreen(name){
  $("quitBtn").style.display=cfg&&cfg.mode==="practice"?"none":"block";
 }
 function resetRound(){
- hits=0;bonus=0;misses=0;reds=0;timeouts=0;streak=0;bestStreak=0;reactions=[];
+ hits=0;bonus=0;misses=0;reds=0;timeouts=0;streak=0;bestStreak=0;reactions=[];perfects=0;starsCaught=0;
  songCycle=0;song=buildCycle(0);songPos=0;chorusDone=false;_lyricSig="";turboBest=1;
  ladderStep=0;ladderBase=0;blaze=false;frenzy=false;savedThisRound=false;
  targets=[];redId=-1;redLife=0;stolenId=-1;hideStar();clearDistractions();
@@ -1253,10 +1260,15 @@ function beginPlay(){
     banner("⭐ Tap gold — not the naughty red! ✕","#ffffff",1700,true);
   },1000);
  }
- /* golden star: roughly once a round, not guaranteed */
- if(Math.random()<0.8){
-  var at=cfg.mode==="practice"?12000+Math.random()*20000:(0.25+Math.random()*0.55)*cfg.seconds*1000;
-  starAt=setTimeout(function(){if(phase==="playing")showStar()},at);
+ /* golden star: flashes up briefly (+5) — once in a short round,
+    twice in 30s+, not guaranteed */
+ var starCount=cfg.mode==="practice"?2:(cfg.seconds>=30?2:1);
+ for(var si=0;si<starCount;si++){
+  if(Math.random()<0.85){
+   var at=cfg.mode==="practice"?12000+si*25000+Math.random()*15000
+     :cfg.seconds*1000*(starCount===1?0.25+Math.random()*0.55:0.18+si*0.42+Math.random()*0.22);
+   (function(at){starTimers.push(setTimeout(function(){if(phase==="playing")showStar()},at))})(at);
+  }
  }
  scheduleDistractions();
  clearInterval(tickTimer);
@@ -1283,7 +1295,7 @@ function tick(){
  renderBaubles();renderHud();
 }
 function endRound(){
- phase="done";releaseWakeLock();clearInterval(tickTimer);clearTimeout(starAt);hideStar();clearDistractions();
+ phase="done";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
  targets=[];redId=-1;
  [72,76,79,84].forEach(function(m,i){bell(m,i*0.1)});
  buzz([60,60,120]);
@@ -1321,7 +1333,7 @@ function endRound(){
   $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
    " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
    (avg?" · average reaction <b>"+avg+"ms</b>":"")+
-   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+lvlLine;
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+(perfects?" · ✨ Perfect ×"+perfects:"")+(starsCaught?" · 🌟 Star ×"+starsCaught:"")+lvlLine;
   $("nameRow").style.display="flex";
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
@@ -1337,7 +1349,7 @@ function endRound(){
 }
 function quitToMenu(){
  clearFinishGuard();
- phase="idle";releaseWakeLock();clearInterval(tickTimer);clearTimeout(starAt);hideStar();clearDistractions();
+ phase="idle";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
  targets=[];redId=-1;cfg=null;buildBaubles(levelSel);setScreen("start");refreshStart();showIdleExample();
 }
 /* menu tree doubles as the lesson: one gold ✓ to tap, one naughty red ✕ */
