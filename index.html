@@ -163,7 +163,7 @@
   .t-elf:not(.coming-soon) .face{ background:linear-gradient(150deg,#c0392b,#7d1f16); }
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
-  .t-seagull .badges,.t-critter .badges{ flex-wrap:nowrap; }
+  .t-seagull .badges,.t-critter .badges,.t-elf .badges{ flex-wrap:nowrap; }
   .t-seagull .badge,.t-critter .badge{ padding:4px 7px; }
   .badge[hidden]{ display:none; }
   .badge.badge-new{ background:linear-gradient(135deg,#ffe066,#f5a623); color:#7a2d00; letter-spacing:.4px;
@@ -654,6 +654,45 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
+    <a class="tile t-elf" target="_top" data-update="elf-bowling" href="https://jameshgj.github.io/JJHQ-games/elf-bowling/" aria-label="Santa Elf Bowling — new game!">
+      <span class="face">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <path d="M14 96 L120 78 L186 96 L186 104 L14 104 Z" fill="#f3e2c7"/>
+            <path d="M30 98 L128 82 M60 100 L140 84" stroke="#d9b98a" stroke-width="3" stroke-linecap="round"/>
+            <g class="bob">
+              <circle cx="42" cy="38" r="17" fill="#ffd9a8"/>
+              <path d="M25 34 Q42 8 62 30 L58 40 Q42 30 28 42 Z" fill="#e2574c"/>
+              <circle cx="62" cy="30" r="6" fill="#fff"/>
+              <path d="M28 48 Q42 72 56 48 Q50 66 42 66 Q34 66 28 48Z" fill="#fff"/>
+              <circle cx="36" cy="38" r="2.6" fill="#2b2140"/><circle cx="49" cy="38" r="2.6" fill="#2b2140"/>
+              <path d="M24 78 Q20 58 34 54 L52 54 Q64 60 60 78 Z" fill="#e2574c"/>
+              <rect x="24" y="68" width="37" height="7" fill="#2b2140"/>
+            </g>
+            <g class="blockbounce">
+              <circle cx="86" cy="84" r="15" fill="#7a5fd0"/>
+              <circle cx="81" cy="79" r="3" fill="#4c3785"/><circle cx="91" cy="77" r="3" fill="#4c3785"/><circle cx="87" cy="87" r="3" fill="#4c3785"/>
+              <path d="M76 74 Q84 68 94 73" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+            </g>
+            <g class="wiggle">
+              <path d="M132 44 L142 26 L152 44 Z" fill="#2e9e5b"/><circle cx="142" cy="52" r="9" fill="#ffd9a8"/>
+              <path d="M131 50 L122 44 L132 58Z M153 50 L162 44 L152 58Z" fill="#ffd9a8"/>
+              <path d="M133 62 L151 62 L155 92 L129 92 Z" fill="#2e9e5b"/>
+              <circle cx="138" cy="51" r="1.8" fill="#2b2140"/><circle cx="146" cy="51" r="1.8" fill="#2b2140"/>
+              <ellipse cx="142" cy="57" rx="3" ry="4" fill="#e2574c"/>
+            </g>
+            <g class="bob">
+              <path d="M160 54 L168 40 L176 54 Z" fill="#e2574c"/><circle cx="168" cy="60" r="7.5" fill="#ffd9a8"/>
+              <path d="M161 70 L175 70 L178 94 L158 94 Z" fill="#e2574c"/>
+              <circle cx="165" cy="59" r="1.5" fill="#2b2140"/><circle cx="171" cy="59" r="1.5" fill="#2b2140"/>
+            </g>
+            <text x="116" y="34" font-size="15" fill="#e2574c" font-weight="800" class="twinkle">!</text>
+          </svg></span>
+          <span class="title">Santa Elf Bowling 🎳</span>
+          <span class="desc">Santa bowls, the elves are the pins!</span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-flavour" hidden>🎳 bowling</span></span>
+              </span>
+    </a>
+
     <a class="tile t-seagull" target="_top" data-update="brighton-seagull" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull — new game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -983,53 +1022,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <span class="soon-big">🚧 Coming soon!</span>
           <span class="soon-line">Santa is loading the torpedoes…</span>
           <span class="soon-sub">Play anyone, over days or live!</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
-      </span>
-    </button>
-    <button class="tile t-elf coming-soon" type="button" data-coming-soon data-update="elf-bowling" aria-expanded="false" aria-label="Santa Elf Bowling — new game, coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
-          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-            <path d="M14 96 L120 78 L186 96 L186 104 L14 104 Z" fill="#f3e2c7"/>
-            <path d="M30 98 L128 82 M60 100 L140 84" stroke="#d9b98a" stroke-width="3" stroke-linecap="round"/>
-            <g class="bob">
-              <circle cx="42" cy="38" r="17" fill="#ffd9a8"/>
-              <path d="M25 34 Q42 8 62 30 L58 40 Q42 30 28 42 Z" fill="#e2574c"/>
-              <circle cx="62" cy="30" r="6" fill="#fff"/>
-              <path d="M28 48 Q42 72 56 48 Q50 66 42 66 Q34 66 28 48Z" fill="#fff"/>
-              <circle cx="36" cy="38" r="2.6" fill="#2b2140"/><circle cx="49" cy="38" r="2.6" fill="#2b2140"/>
-              <path d="M24 78 Q20 58 34 54 L52 54 Q64 60 60 78 Z" fill="#e2574c"/>
-              <rect x="24" y="68" width="37" height="7" fill="#2b2140"/>
-            </g>
-            <g class="blockbounce">
-              <circle cx="86" cy="84" r="15" fill="#7a5fd0"/>
-              <circle cx="81" cy="79" r="3" fill="#4c3785"/><circle cx="91" cy="77" r="3" fill="#4c3785"/><circle cx="87" cy="87" r="3" fill="#4c3785"/>
-              <path d="M76 74 Q84 68 94 73" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-            </g>
-            <g class="wiggle">
-              <path d="M132 44 L142 26 L152 44 Z" fill="#2e9e5b"/><circle cx="142" cy="52" r="9" fill="#ffd9a8"/>
-              <path d="M131 50 L122 44 L132 58Z M153 50 L162 44 L152 58Z" fill="#ffd9a8"/>
-              <path d="M133 62 L151 62 L155 92 L129 92 Z" fill="#2e9e5b"/>
-              <circle cx="138" cy="51" r="1.8" fill="#2b2140"/><circle cx="146" cy="51" r="1.8" fill="#2b2140"/>
-              <ellipse cx="142" cy="57" rx="3" ry="4" fill="#e2574c"/>
-            </g>
-            <g class="bob">
-              <path d="M160 54 L168 40 L176 54 Z" fill="#e2574c"/><circle cx="168" cy="60" r="7.5" fill="#ffd9a8"/>
-              <path d="M161 70 L175 70 L178 94 L158 94 Z" fill="#e2574c"/>
-              <circle cx="165" cy="59" r="1.5" fill="#2b2140"/><circle cx="171" cy="59" r="1.5" fill="#2b2140"/>
-            </g>
-            <text x="116" y="34" font-size="15" fill="#e2574c" font-weight="800" class="twinkle">!</text>
-          </svg></span>
-          <span class="title">Santa Elf Bowling 🎳</span>
-          <span class="desc">Santa bowls, the elves are the pins!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span></span>
-              </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">The elves are polishing their hats…</span>
-          <span class="soon-sub">Santa bowls, the elves are the pins!</span>
           <span class="soon-back-hint">↩ Tap to go back</span>
         </span>
       </span>
@@ -4330,6 +4322,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function oneWordName(name){var w=String(name||"").trim().split(/\s+/)[0]||"";return w.slice(0,15);}
 function ownName(){return oneWordName(lsGet("jjhq_player_name")||"");}
 function isJames(){return ownName().toLowerCase().split(/\s+/)[0]==="james";}
 function device(create){
