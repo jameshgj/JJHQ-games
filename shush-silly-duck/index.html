@@ -501,11 +501,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   </div>
   <div class="sheet-card">
     <h2>❓ How to play</h2>
-    <div class="how-step"><span class="ic">💭</span><span>Read his <b>thought bubble</b> — picture or riddle. No button glows!</span></div>
+    <div class="how-step"><span class="ic">💭</span><span>Read his <b>thought bubble</b> — it says the wish in plain words. No button glows!</span></div>
+    <div class="how-step"><span class="ic">💗</span><span>Bubble code: 💛 = <b>Pet</b> · ✨ = <b>Brush</b> · 😋 = <b>Snack</b> · 💗 = <b>Cuddle</b> (hold it!) · 🎶 = <b>Sing</b>.</span></div>
     <div class="how-step"><span class="ic">✋</span><span>Stroke to pet · 🪮 then stroke to brush · 🍞 snack · <b>hold</b> 🤗 cuddle · 🎵 sing.</span></div>
     <div class="how-step"><span class="ic">💛</span><span>Right wish = full points. Wrong wish = angry, <b>points off</b>. Pet/cuddle = small bonus.</span></div>
     <div class="how-step"><span class="ic">⏳</span><span>His <b>patience bar</b> shrinks every round — answer faster! Slow = impatient, combo gone.</span></div>
-    <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes! Later he changes his mind mid-wish…</span></div>
+    <div class="how-step"><span class="ic">😴</span><span>Too loud for too long and the sleeper wakes — <b>Santa wakes quickest of all!</b> Later he changes his mind mid-wish…</span></div>
   </div>
   <div class="spacer"></div>
 </section>
@@ -549,18 +550,22 @@ function genericHint(g){
   if(g.upset >= 93) return "OPERA duck! 🎭 What's in the bubble?! 💭";
   if(g.upset >= 65) return "Quick — read his thought bubble! 💭👀";
   if(g.want2) return "Two wishes! 💭 First one first…";
-  if(g.clueStyle === "vague") return "A riddle bubble! 💭 What could it mean?";
+  if(g.clueStyle === "vague") return "The bubble says his wish 💭 — match it below!";
   return "Look up at his dream 💭 then choose below!";
 }
 /* Vague/funny thought-bubble clues: a face + a riddle, not the button
    picture. Clear clues (early rounds) use the action icon + label. */
 var WANT_LABEL = {pet:"pet me",brush:"brush me",snack:"snack please",cuddle:"cuddle me",sing:"sing to me"};
+/* James, Dec 24: the riddle emojis alone were confusing (💗 = ?).
+   The silly face stays for flavour, but the words now always name
+   the wish plainly — difficulty comes from patience/speed/Santa,
+   not from guessing what an emoji means. */
 var VAGUE_CLUES = {
-  pet:   [["🥺","a gentle hello…"],["💛","soft and kind…"],["🫠","melty feelings…"]],
-  brush: [["🪶","feathers everywhere!"],["✨","feeling scruffy…"],["🌀","a bad feather day…"]],
-  snack: [["😋","tummy rumbles…"],["🤤","something yummy…"],["👀","snacky thoughts…"]],
-  cuddle:[["🥹","feeling wobbly…"],["💗","needs a squeeze…"],["🧸","teddy feelings…"]],
-  sing:  [["👂","ears are bored…"],["🌙","a sleepy tune…"],["🎶","humming inside…"]]
+  pet:   [["🥺","pet me — gentle hello"],["💛","pet me — soft & kind"],["🫠","pet me — melty feelings"]],
+  brush: [["🪶","brush me — feathers!"],["✨","brush me — scruffy!"],["🌀","brush me — bad feather day"]],
+  snack: [["😋","snack please — tummy rumbles"],["🤤","snack please — something yummy"],["👀","snack please — snacky thoughts"]],
+  cuddle:[["🥹","cuddle me — feeling wobbly"],["💗","cuddle me — needs a squeeze"],["🧸","cuddle me — teddy feelings"]],
+  sing:  [["👂","sing to me — bored ears"],["🌙","sing to me — sleepy tune"],["🎶","sing to me — humming inside"]]
 };
 var DECOY_DREAMS = ["🚀","🌈","🍕","🏰","🦖","🎈"]; /* silly extra dreams, never a need */
 
@@ -1225,10 +1230,13 @@ function stepGame(g, dt){
   }
   /* wake meter only fills while really loud; drains when quiet */
   var wth = wakeThreshold(g);
+  /* Santa is a light sleeper (James, Dec 24: wake him a little
+     quicker) — his meter fills 1.5x as fast and drains slower. */
+  var wakeMul = g.sleeper==="santa" ? 1.5 : 1;
   if(g.upset > wth){
-    g.wake += diff.wakeRate * (1+0.08*(g.round-1)) * ((g.upset-wth)/(100-wth)) * dt;
+    g.wake += diff.wakeRate * wakeMul * (1+0.08*(g.round-1)) * ((g.upset-wth)/(100-wth)) * dt;
   } else if(g.upset < wth-17){
-    g.wake = Math.max(0, g.wake - Math.max(1.2, 3.2-0.25*(g.round-1))*dt);
+    g.wake = Math.max(0, g.wake - Math.max(1.2, 3.2-0.25*(g.round-1))*(g.sleeper==="santa"?0.65:1)*dt);
   }
   /* score: calm time pays best */
   var rate = g.upset<40 ? 5 : (g.upset<70 ? 2.5 : 1);
@@ -1745,7 +1753,7 @@ function doAction(kind){
   else if(ev.advanced) popup("One wish done! 💭➜", "#ffe066");
   else if(ev.matched) popup("Just what he dreamed! ✨ ×"+G.combo, "#ffe066");
   else if(ev.angry){
-    popup("QUACK!! 💢 −"+ev.penalty+" ⭐ Wrong wish!", "#ffb3a0");
+    popup("QUACK!! 💢 −"+ev.penalty+" ⭐ He dreamed: "+WANT_LABEL[G.want]+"!", "#ffb3a0");
     floaty("💭?", 30, 30);
   }
   else if(ev.bonus) popup("Cosy bonus 💛 +"+ev.points+" ⭐", "#ffd6e7");
