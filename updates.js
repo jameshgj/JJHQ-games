@@ -30,6 +30,9 @@ var UPDATES={
   "elf-bowling":{id:"2026-12-24-multi-ice",kind:"new",
     title:"✨ New game — Santa Elf Bowling!",
     text:"The ball now smashes every elf it touches — no more passing through! Naughty elves never line up straight, so curve into the gold ring for the big chain reaction and the strike. Bonus rounds: aim at the first item, then two quick BEND taps the other way to grab both. And watch the lane — sometimes there are two or three ice patches to smash before you bowl!"},
+  "north-pole-battleships":{id:"2026-12-24-new",kind:"new",
+    title:"✨ New game — North Pole Battleships!",
+    text:"Hide Santa's fleet and challenge anyone in the family — a turn at a time over days, or live! The captain shouts your shot (B5!), with torpedoes, salvos and radar."},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#041c2e"/><stop offset=".55" stop-color="#0a3d5c"/><stop offset="1" stop-color="#0d6ea8"/>
+</linearGradient></defs>
+<rect width="1200" height="630" fill="url(#bg)"/>
+<circle cx="120" cy="70" r="5" fill="#fff" opacity=".8"/><circle cx="330" cy="46" r="4" fill="#fff" opacity=".7"/>
+<circle cx="880" cy="60" r="5" fill="#fff" opacity=".8"/><circle cx="1080" cy="110" r="4" fill="#fff" opacity=".7"/>
+<circle cx="620" cy="40" r="3.5" fill="#fff" opacity=".6"/>
+<path d="M1010 44a44 44 0 1 0 31 75 35 35 0 1 1-31-75Z" fill="#ffeeb0"/>
+<g>
+<path d="M180 400 L1020 400 L940 500 L270 500 Z" fill="#7a3b16"/>
+<path d="M180 400 L1020 400 L1000 436 L205 436 Z" fill="#c0392b"/>
+<rect x="330" y="300" width="380" height="104" rx="18" fill="#8a97a5"/>
+<rect x="430" y="222" width="195" height="84" rx="16" fill="#aebfcf"/>
+<rect x="578" y="112" width="20" height="122" fill="#5d6b7a"/>
+<path d="M598 118 L706 148 L598 178 Z" fill="#e2574c"/>
+<circle cx="512" cy="264" r="46" fill="#ffd9a8"/>
+<path d="M462 252 Q512 172 576 238 L562 268 Q512 238 476 272 Z" fill="#e2574c"/><circle cx="576" cy="238" r="18" fill="#fff"/>
+<path d="M468 288 Q512 354 556 288 Q538 336 512 336 Q486 336 468 288Z" fill="#fff"/>
+<circle cx="494" cy="264" r="7" fill="#123"/><circle cx="532" cy="264" r="7" fill="#123"/>
+<rect x="250" y="322" width="105" height="30" rx="15" transform="rotate(-24 250 322)" fill="#3c4a59"/>
+<rect x="760" y="322" width="125" height="30" rx="15" transform="rotate(20 760 322)" fill="#3c4a59"/>
+<circle cx="800" cy="272" r="40" fill="#2e9e5b"/><path d="M768 248 L800 192 L832 248 Z" fill="#2e9e5b"/>
+<circle cx="786" cy="270" r="6" fill="#123"/><circle cx="814" cy="270" r="6" fill="#123"/>
+<path d="M330 400 q30-48 72-18 q36-36 72-6 q42-36 78 0 q42-30 78 6 q42-36 78-6 q36-30 72 24" stroke="#7bf1a8" stroke-width="15" fill="none" stroke-linecap="round"/>
+<circle cx="390" cy="362" r="14" fill="#ef476f"/><circle cx="500" cy="344" r="14" fill="#ffd166"/>
+<circle cx="610" cy="356" r="14" fill="#06d6a0"/><circle cx="720" cy="362" r="14" fill="#4cc9f0"/>
+</g>
+<path d="M0 520 q75-38 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V630 H0 Z" fill="#0d6ea8" opacity=".9"/>
+<path d="M0 562 q75-32 150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 t150 0 V630 H0 Z" fill="#0a527a"/>
+<rect x="0" y="0" width="1200" height="118" fill="#06283d" opacity=".88"/>
+<text x="600" y="80" text-anchor="middle" font-family="Baloo 2, Arial Rounded MT Bold, Arial, sans-serif" font-size="66" font-weight="800" fill="#ffffff">North Pole <tspan fill="#ffd93d">Battleships</tspan></text>
+<rect x="972" y="132" width="196" height="54" rx="27" fill="#ffd93d"/>
+<text x="1070" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="800" fill="#7a2d00">✨ NEW!</text>
+<text x="600" y="596" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff">Hide Santa's fleet · call B5! · torpedoes, salvos &amp; radar</text>
+</svg>

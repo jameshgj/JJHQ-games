@@ -946,6 +946,47 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </span>
       </span>
     </button>
+    <button class="tile t-battleships coming-soon" type="button" data-coming-soon data-update="north-pole-battleships" aria-expanded="false" aria-label="North Pole Battleships — new game, coming soon. Tap for more.">
+      <span class="flip-inner">
+        <span class="face face-front">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <circle cx="26" cy="16" r="2.2" fill="#9fd8f5" class="twinkle"/><circle cx="168" cy="12" r="2.6" fill="#9fd8f5" class="twinkle"/>
+            <path d="M178 8a11 11 0 1 0 8 19 9 9 0 1 1-8-19Z" fill="#ffeeb0"/>
+            <g class="bob">
+              <path d="M28 78 L172 78 L156 96 L46 96 Z" fill="#7a3b16"/>
+              <path d="M28 78 L172 78 L166 86 L34 86 Z" fill="#c0392b"/>
+              <rect x="58" y="56" width="66" height="23" rx="5" fill="#8a97a5"/>
+              <rect x="78" y="40" width="36" height="18" rx="4" fill="#aebfcf"/>
+              <rect x="104" y="16" width="4.5" height="28" fill="#5d6b7a"/>
+              <path d="M108 18 L130 24 L108 31 Z" fill="#e2574c"/>
+              <circle cx="92" cy="49" r="9.5" fill="#ffd9a8"/>
+              <path d="M81 46 Q92 30 104 44 L101 50 Q92 44 85 51 Z" fill="#e2574c"/><circle cx="104" cy="44" r="4" fill="#fff"/>
+              <path d="M83 54 Q92 68 101 54 Q97 64 92 64 Q87 64 83 54Z" fill="#fff"/>
+              <circle cx="88" cy="49" r="1.6" fill="#123"/><circle cx="96" cy="49" r="1.6" fill="#123"/>
+              <rect x="40" y="62" width="24" height="7" rx="3.5" transform="rotate(-24 40 62)" fill="#3c4a59"/>
+              <rect x="132" y="62" width="27" height="7" rx="3.5" transform="rotate(20 132 62)" fill="#3c4a59"/>
+              <circle cx="140" cy="50" r="8" fill="#2e9e5b"/><path d="M133 45 L140 33 L147 45 Z" fill="#2e9e5b"/>
+              <circle cx="137" cy="49" r="1.3" fill="#123"/><circle cx="143" cy="49" r="1.3" fill="#123"/>
+              <path d="M58 78 q7-11 16-4 q8-8 16-1 q9-8 17 0 q9-7 17 1 q9-8 17-1 q8-7 16 5" stroke="#2e9e5b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+              <circle cx="72" cy="70" r="3" fill="#ef476f" class="twinkle"/><circle cx="96" cy="66" r="3" fill="#ffd166" class="twinkle"/>
+              <circle cx="120" cy="68" r="3" fill="#06d6a0" class="twinkle"/>
+            </g>
+            <path d="M0 100 q13-7 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V110 H0 Z" fill="#1273a8"/>
+            <text x="150" y="70" font-size="13" fill="#c0392b" font-weight="800" class="twinkle">B5!</text>
+          </svg></span>
+          <span class="title">North Pole Battleships ⚓</span>
+          <span class="desc">Hide Santa's fleet, call your shot — B5!</span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span></span>
+              </span>
+        <span class="face face-back">
+          <span class="scene" data-scene-clone aria-hidden="true"></span>
+          <span class="soon-big">🚧 Coming soon!</span>
+          <span class="soon-line">Santa is loading the torpedoes…</span>
+          <span class="soon-sub">Play anyone, over days or live!</span>
+          <span class="soon-back-hint">↩ Tap to go back</span>
+        </span>
+      </span>
+    </button>
     <button class="tile t-elf coming-soon" type="button" data-coming-soon data-update="elf-bowling" aria-expanded="false" aria-label="Santa Elf Bowling — new game, coming soon. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
@@ -2190,13 +2231,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 (function(){
   "use strict";
   var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
-  var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+  var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","leaderboards"];
   var PAGE_LABEL={splash:"home page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
     minecraft:"Minecraft Block Bash",rawr:"The RAWR Burger","real-dream":"The Real Dream",
     "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets",adventure:"Harvey & Quentin's Adventure",
     "brighton-seagull":"Brighton Seagull","critter-rescue":"Critter Rescue","elf-bowling":"Elf Bowling","connect-four":"Connect Four",
     "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors","tesla-dash":"JJHQ Drive",
-    "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Car Collector",leaderboards:"Leaderboards"};
+    "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Car Collector","north-pole-battleships":"North Pole Battleships",leaderboards:"Leaderboards"};
   var SCORE_BOARDS=[];
   ["15","30","60"].forEach(function(s){["easy","normal","hard"].forEach(function(d){
     SCORE_BOARDS.push({game:"christmas-lights-out",board:s+"s-"+d,label:"Christmas Lights Out!"});});});
@@ -3921,7 +3962,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;
-    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","leaderboards"];
     var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";

@@ -1,0 +1,944 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#06283d"><meta name="description" content="North Pole Battleships — Santa's fleet vs yours! Challenge anyone in the family, take turns over days or battle live, with torpedoes, salvos and radar.">
+<meta property="og:title" content="North Pole Battleships"><meta property="og:description" content="Hide Santa's fleet, call your shot — B5! Torpedoes, salvos and radar. Play anyone, over days or live!">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="North Pole Battleships — hide Santa's fleet and call your shot!">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><title>North Pole Battleships</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0}
+body{font-family:Nunito,ui-rounded,system-ui,sans-serif;background:linear-gradient(180deg,#041c2e,#06283d 40%,#0a3d5c 75%,#0d527a);color:#fff;min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 8%,#fff9,transparent),radial-gradient(1.6px 1.6px at 78% 5%,#fff8,transparent),radial-gradient(2px 2px at 45% 14%,#fff7,transparent),radial-gradient(1.5px 1.5px at 92% 18%,#fff8,transparent),radial-gradient(1.8px 1.8px at 28% 22%,#fff6,transparent),radial-gradient(1.5px 1.5px at 63% 26%,#fff7,transparent)}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+.screen{display:none;max-width:560px;margin:0 auto;padding:14px 14px 22px;min-height:100dvh;flex-direction:column;position:relative}
+.screen.on{display:flex}
+.toprow{display:flex;align-items:center;gap:10px}
+.home-pill{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;text-decoration:none;font-weight:900;border:2px solid rgba(255,255,255,.4);white-space:nowrap}
+h1{font-family:"Baloo 2",sans-serif;font-size:clamp(28px,8vw,42px);margin:0;line-height:1.02;flex:1;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+h1 .r{color:#ffd93d}h1 .g{color:#7bf1a8}
+.tagline{font-size:16.5px;font-weight:800;color:#cfeeff;margin:8px 2px}
+.hero{text-align:center;padding:6px 4px 0;background:radial-gradient(circle at 50% 25%,rgba(255,255,255,.22),rgba(255,255,255,.06) 68%);border-radius:28px;margin:8px 0;overflow:hidden}
+.hero svg{width:min(100%,440px);height:auto;display:block;margin:0 auto}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-6px) rotate(.6deg)}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes waveMove{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.shipbob{animation:bob 3.2s ease-in-out infinite;transform-origin:200px 120px}
+.tw{animation:twinkle 1.8s ease-in-out infinite}.tw2{animation:twinkle 2.3s .6s ease-in-out infinite}
+.eyes{transform-origin:center;animation:blink 3.6s infinite}
+.play{display:block;width:100%;border:0;border-radius:26px;padding:19px;font-size:29px;font-weight:900;font-family:"Baloo 2";color:#4a2c00;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 8px 0 #c47f02;margin-top:12px}
+.play:active{transform:translateY(4px);box-shadow:0 4px 0 #c47f02}
+.play:disabled{opacity:.55}
+.chip{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:10px 16px;font-weight:900}
+.chiprow{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.card{background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.22);border-radius:24px;padding:16px;margin-top:14px;font-weight:800;line-height:1.5}
+.card h2{font-family:"Baloo 2";margin:0 0 8px;font-size:22px}
+input{width:100%;padding:15px;font-size:21px;border-radius:18px;border:0;text-align:center;font-weight:900}
+.gameRow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.13);color:#fff;border-radius:20px;padding:12px 14px;margin-top:10px;font-weight:900}
+.gameRow .who{flex:1;min-width:0}
+.gameRow .who b{display:block;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gameRow .who span{display:block;font-size:13.5px;color:#cfeeff;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turnBadge{flex:0 0 auto;border-radius:999px;padding:7px 11px;font-size:13.5px;font-weight:900;background:rgba(255,255,255,.18)}
+.turnBadge.mine{background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;animation:twinkle 1.4s infinite}
+.oppGrid{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}
+.opp{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:11px 16px;font-weight:900;font-size:16px}
+.opp.sel{background:linear-gradient(180deg,#7bf1a8,#2e9e5b);color:#06283d;border-color:#fff}
+.status{font-family:"Baloo 2";font-size:clamp(20px,5.6vw,27px);text-align:center;line-height:1.15;margin:8px 2px 2px;text-shadow:0 2px 0 rgba(0,0,0,.4);min-height:32px}
+.substatus{text-align:center;font-weight:900;color:#ffe9a8;min-height:22px;font-size:15px}
+.boardWrap{margin:8px auto 0;width:min(100%,430px)}
+.board{display:grid;grid-template-columns:22px repeat(10,1fr);gap:2.5px}
+.board .lab{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#9fd8f5}
+.cell{aspect-ratio:1;border:0;border-radius:22%;background:linear-gradient(160deg,#1273a8,#0b4f78);position:relative;padding:0;min-height:0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
+.cell:nth-child(odd){background:linear-gradient(160deg,#1580ba,#0d5a89)}
+.cell.ship{background:linear-gradient(160deg,#8a97a5,#5d6b7a)}
+.cell.ship::after{content:"";position:absolute;inset:18% 8%;border-radius:40%;background:linear-gradient(180deg,#d7e3ee,#93a7ba)}
+.cell.miss{background:linear-gradient(160deg,#0a4a70,#073550)}
+.cell.miss::after{content:"○";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#bfe9ff;font-size:clamp(13px,4vw,19px);font-weight:900}
+.cell.hit{background:radial-gradient(circle at 50% 55%,#ffe066 0 18%,#ff7b33 42%,#c0392b 75%)}
+.cell.hit::after{content:"🔥";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(13px,4.2vw,20px)}
+.cell.sunk{background:radial-gradient(circle at 50% 60%,#5d6b7a 0 30%,#2e3a47 78%)}
+.cell.sunk::after{content:"💀";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,4vw,18px)}
+.cell.radar{background:linear-gradient(160deg,#0e7c86,#0a5a66)}
+.cell.radar::after{content:"◎";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a7fff2;font-size:clamp(13px,4vw,19px);font-weight:900}
+.cell.aim{outline:3px solid #ffd93d;outline-offset:-1px;z-index:2}
+.cell.preview{background:linear-gradient(160deg,#2e9e5b,#177a40)}
+.cell.bad{background:linear-gradient(160deg,#c0392b,#7d1f16)}
+.cell.boom{animation:boomPop .55s ease}
+@keyframes boomPop{0%{transform:scale(1.55)}100%{transform:scale(1)}}
+.weapons{display:flex;gap:8px;margin-top:12px}
+.wpn{flex:1;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.13);color:#fff;border-radius:18px;padding:9px 4px;font-weight:900;font-size:14.5px;line-height:1.2}
+.wpn b{display:block;font-size:21px}
+.wpn.sel{border-color:#ffd93d;background:rgba(255,217,61,.28)}
+.wpn:disabled{opacity:.38}
+.fireBtn{margin-top:12px}
+.log{margin-top:12px;background:rgba(0,0,0,.28);border-radius:18px;padding:11px 14px;font-weight:800;font-size:14.5px;line-height:1.55;max-height:132px;overflow-y:auto}
+.fleetRow{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.shipChip{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:8px 12px;font-weight:900;font-size:14px}
+.shipChip.sel{border-color:#ffd93d;background:rgba(255,217,61,.3)}
+.shipChip.dead{opacity:.45;text-decoration:line-through}
+.tabs{display:flex;gap:8px;margin-top:12px}
+.tabs .chip{flex:1}
+.tabs .chip.sel{background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;border-color:#fff}
+#toast{position:fixed;left:14px;right:14px;bottom:18px;background:#fff;color:#123;border-radius:18px;padding:14px;font-weight:900;display:flex;gap:10px;align-items:center;z-index:60;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#toast[hidden]{display:none}#toast button{border:0;border-radius:999px;background:#ffe066;padding:9px 15px;font-weight:900;flex:0 0 auto}
+.bigCall{position:fixed;left:50%;top:16%;transform:translateX(-50%) scale(.6);z-index:55;font-family:"Baloo 2";font-size:clamp(44px,14vw,76px);font-weight:800;color:#ffd93d;text-shadow:0 4px 0 #7a2d00,0 10px 28px rgba(0,0,0,.55);opacity:0;pointer-events:none;white-space:nowrap}
+.bigCall.pop{animation:callPop 1.5s ease forwards}
+@keyframes callPop{0%{opacity:0;transform:translateX(-50%) scale(.6) rotate(-4deg)}18%{opacity:1;transform:translateX(-50%) scale(1.12) rotate(2deg)}30%{transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.04) translateY(-16px)}}
+
+body[data-theme="navy"]{background:linear-gradient(180deg,#0a1628,#10263f 45%,#16456e 80%,#1b5a8a)}
+body[data-theme="candy"]{background:linear-gradient(180deg,#2b1055,#4a1d7a 45%,#7a2d8f 78%,#b83a7a)}
+body[data-theme="aurora"]{background:linear-gradient(180deg,#02141f,#06303a 42%,#0a5c4d 78%,#12805c)}
+.cell.ship0::after{background:linear-gradient(180deg,var(--s0a),var(--s0b))}
+.cell.ship1::after{background:linear-gradient(180deg,var(--s1a),var(--s1b))}
+.cell.ship2::after{background:linear-gradient(180deg,var(--s2a),var(--s2b))}
+.cell.ship3::after{background:linear-gradient(180deg,var(--s3a),var(--s3b))}
+.cell.ship4::after{background:linear-gradient(180deg,var(--s4a),var(--s4b))}
+
+#s-battle{padding-top:8px}
+#s-battle h1{font-size:clamp(24px,6.8vw,34px)}
+#s-battle .status{margin:4px 2px 0;min-height:26px}
+#s-battle .substatus{min-height:19px;font-size:14px}
+#s-battle .tabs{margin-top:7px}#s-battle .tabs .chip{padding:8px 10px}
+#s-battle .boardWrap{width:min(100%,392px);margin-top:6px}
+#s-battle .fleetRow{margin-top:7px;gap:5px}
+#s-battle .shipChip{padding:5px 9px;font-size:12.5px}
+#s-battle .weapons{margin-top:8px}.wpn{padding:7px 4px}.wpn b{font-size:18px}
+#s-battle .fireBtn{margin-top:9px;padding:15px;font-size:25px}
+#s-place .boardWrap{width:min(100%,392px)}
+@media(max-height:700px){.hero svg{width:min(78%,330px)}.play{padding:14px;font-size:24px}.tagline{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
+</style>
+</style><style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
+/* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
+#jjhqUpdateToast,#update-toast,.update-toast,#updateToast,#toast,.toast{box-sizing:border-box!important;width:max-content!important;max-width:min(92vw,calc(100vw - 24px))!important;margin-left:auto!important;margin-right:auto!important;white-space:normal!important}
+#jjhqUpdateToast button,#update-toast button,.update-toast button,#updateToast button,#toast button,.toast button,#toast span,.toast span,#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main{box-sizing:border-box!important;min-width:0!important;max-width:100%!important;white-space:normal!important;overflow-wrap:break-word;line-height:1.25}
+#jjhqUpdateBtn,#update-refresh,.update-toast-main,#updateGo,#updateTap,.toast-main,#toastText{flex:1 1 auto!important;min-width:0!important}
+#jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
+button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
+</style>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"></head><body>
+</head><body>
+<div class="bigCall" id="bigCall"></div>
+
+<section class="screen" id="s-entry">
+  <div class="toprow"><h1>North Pole <span class="r">Battleships</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <p class="tagline">Hide Santa's fleet. Call your shot — <b>B5!</b> 💥 Play anyone in the family, a turn at a time over days, or battle live!</p>
+  <div class="hero" aria-hidden="true"><svg viewBox="0 0 400 190">
+    <circle cx="52" cy="30" r="3" fill="#fff" class="tw"/><circle cx="120" cy="18" r="2.4" fill="#fff" class="tw2"/>
+    <circle cx="300" cy="24" r="3" fill="#fff" class="tw2"/><circle cx="362" cy="44" r="2.4" fill="#fff" class="tw"/>
+    <circle cx="210" cy="14" r="2.2" fill="#fff" class="tw"/><path d="M330 16a17 17 0 1 0 12 29 13.5 13.5 0 1 1-12-29Z" fill="#ffeeb0"/>
+    <g class="shipbob">
+      <path d="M70 128 L330 128 L306 158 L96 158 Z" fill="#7a3b16"/>
+      <path d="M70 128 L330 128 L322 140 L80 140 Z" fill="#c0392b"/>
+      <rect x="118" y="96" width="120" height="34" rx="7" fill="#8a97a5"/>
+      <rect x="150" y="70" width="62" height="28" rx="6" fill="#aebfcf"/>
+      <rect x="196" y="34" width="7" height="42" fill="#5d6b7a"/>
+      <path d="M203 36 L238 46 L203 56 Z" fill="#e2574c"/>
+      <circle cx="176" cy="84" r="15" fill="#ffd9a8"/>
+      <path d="M160 80 Q176 54 196 76 L192 86 Q176 76 164 88 Z" fill="#e2574c"/><circle cx="196" cy="76" r="6" fill="#fff"/>
+      <path d="M162 92 Q176 114 190 92 Q184 108 176 108 Q168 108 162 92Z" fill="#fff"/>
+      <g class="eyes"><circle cx="170" cy="84" r="2.4" fill="#123"/><circle cx="183" cy="84" r="2.4" fill="#123"/></g>
+      <rect x="96" y="104" width="34" height="10" rx="5" transform="rotate(-24 96 104)" fill="#3c4a59"/>
+      <rect x="252" y="104" width="40" height="10" rx="5" transform="rotate(20 252 104)" fill="#3c4a59"/>
+      <circle cx="262" cy="88" r="13" fill="#2e9e5b"/><path d="M252 80 L262 62 L272 80 Z" fill="#2e9e5b"/>
+      <circle cx="258" cy="87" r="1.9" fill="#123"/><circle cx="267" cy="87" r="1.9" fill="#123"/>
+      <path d="M120 128 q10-16 24-6 q12-12 24-2 q14-12 26 0 q14-10 26 2 q14-12 26-2 q12-10 24 6" stroke="#7bf1a8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="140" cy="116" r="4.5" fill="#ef476f" class="tw"/><circle cx="176" cy="110" r="4.5" fill="#ffd166" class="tw2"/>
+      <circle cx="212" cy="114" r="4.5" fill="#06d6a0" class="tw"/><circle cx="246" cy="116" r="4.5" fill="#4cc9f0" class="tw2"/>
+    </g>
+    <path d="M0 168 q25-13 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V190 H0 Z" fill="#0d6ea8" opacity=".85"/>
+    <path d="M0 180 q25-11 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 V190 H0 Z" fill="#0a527a"/>
+    <text x="330" y="112" font-size="21" font-weight="800" fill="#ffd93d" font-family="Baloo 2">B5!</text>
+  </svg></div>
+  <div id="nameBox"></div>
+  <button class="play" id="playBtn">⚓ Play</button>
+  <div class="chiprow">
+    <button class="chip" id="howBtn">❓ How to play</button>
+    <button class="chip" id="soundBtn">🔊 Test sounds</button>
+    <button class="chip" id="muteBtn">🔊 Sound on</button>
+  </div>
+  <div class="card" id="entryGames" hidden></div>
+</section>
+
+<section class="screen" id="s-lobby">
+  <div class="toprow"><h1>⚓ Your <span class="r">battles</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <p class="tagline" id="lobbyTag">Tap a battle, or start a new one. Games wait for you — play a turn today, finish next week!</p>
+  <div id="gameList"></div>
+  <div class="card">
+    <h2>🆕 New battle — who against?</h2>
+    <div id="oppList" class="oppGrid"><span>Loading family players…</span></div>
+    <button class="play" id="newGameBtn" disabled>🚢 Hide my fleet</button>
+  </div>
+  <button class="chip" data-back style="margin-top:14px">← Back</button>
+</section>
+
+<section class="screen" id="s-place">
+  <div class="toprow"><h1>🚢 Hide your <span class="g">fleet</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="status" id="placeStatus">Tap a ship, then tap the sea</div>
+  <div class="boardWrap"><div class="board" id="placeBoard"></div></div>
+  <div class="fleetRow" id="placeShips"></div>
+  <div class="chiprow">
+    <button class="chip" id="rotateBtn">🔄 Turn ship</button>
+    <button class="chip" id="shuffleBtn">🎲 Shuffle fleet</button>
+    <button class="chip" id="palBtn">🎨 Ship colours</button>
+    <button class="chip" id="themeBtn">🌊 Sea theme</button>
+  </div>
+  <button class="play" id="readyBtn">⚓ Ready — to battle!</button>
+  <button class="chip" data-back style="margin-top:12px">← Back</button>
+  <button class="chip" id="declineBtn" style="margin-top:12px">🙅 Decline challenge</button>
+</section>
+
+<section class="screen" id="s-battle">
+  <div class="toprow"><h1 id="battleTitle">⚓ Battle</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="status" id="battleStatus">…</div>
+  <div class="substatus" id="battleSub"></div>
+  <div class="tabs">
+    <button class="chip sel" id="tabEnemy">🎯 Enemy sea</button>
+    <button class="chip" id="tabMine">🚢 My fleet</button>
+  </div>
+  <div class="boardWrap"><div class="board" id="battleBoard"></div></div>
+  <div class="fleetRow" id="enemyFleet"></div>
+  <div class="weapons" id="weapons">
+    <button class="wpn sel" data-wpn="shot"><b>💣</b>Shot</button>
+    <button class="wpn" data-wpn="torpedo"><b>🐟</b>Torpedo <span data-count></span></button>
+    <button class="wpn" data-wpn="salvo"><b>🎆</b>Salvo <span data-count></span></button>
+    <button class="wpn" data-wpn="radar"><b>📡</b>Radar <span data-count></span></button>
+  </div>
+  <button class="play fireBtn" id="fireBtn" disabled>Pick a square…</button>
+  <div class="log" id="battleLog"></div>
+  <div class="chiprow">
+    <button class="chip" id="refreshBtn">🔄 Check for their move</button>
+    <button class="chip" id="battleBack">← All battles</button>
+    <button class="chip" id="retractBtn" hidden>↩️ Retract challenge</button>
+  </div>
+</section>
+
+<section class="screen" id="s-how">
+  <div class="toprow"><h1>How to <span class="r">play</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="card">
+    🚢 Hide your 5 Christmas ships on your sea. Your opponent can't see them!<br><br>
+    🎯 Take turns calling a square — the captain shouts it out loud, like <b>“B5!”</b> Hit a ship and you shoot again. Miss, and it's their turn.<br><br>
+    ⏳ Battles wait for you. Play one turn at breakfast, the next tomorrow — or stay and battle live, moves appear by themselves.<br><br>
+    🐟 <b>Torpedo ×1</b> — pick a row or column and it swims along until it smashes the first ship it finds.<br>
+    🎆 <b>Salvo ×2</b> — five shots in a plus shape, all at once!<br>
+    📡 <b>Radar ×3</b> — peek at a 3×3 patch: it tells you how many ship squares are hiding there, and doesn't use your turn.<br><br>
+    ↩️ Changed your mind? Retract a challenge nobody has accepted yet — unaccepted challenges expire after 7 days.<br><br>🏆 Sink all 5 enemy ships to win. 🔊 Silent switch off for explosions and the captain's voice!
+  </div>
+  <button class="play" data-back>← Back</button>
+</section>
+
+<div id="toast" hidden><span id="toastText"></span><button id="toastBtn">OK</button></div>
+<script>
+"use strict";
+var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+var HOST="progressive-drawing-game";
+var SHIPS=[{id:"sleigh",name:"Sleigh Carrier",icon:"🛷",size:5},{id:"reindeer",name:"Reindeer Battleship",icon:"🦌",size:4},
+ {id:"elf",name:"Elf Cruiser",icon:"🧝",size:3},{id:"penguin",name:"Penguin Sub",icon:"🐧",size:3},{id:"candy",name:"Candy Patrol",icon:"🍬",size:2}];
+var WPN0={torpedo:1,salvo:2,radar:3};
+var $=function(id){return document.getElementById(id)};
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
+var me=oneWord(localStorage.getItem("jjhq_player_name")||"");
+var muted=lsGet("jjhq_bs_muted",false);
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
+function toast(msg,btn,fn){var t=$("toast");$("toastText").textContent=msg;$("toastBtn").textContent=btn||"OK";t.hidden=false;
+ $("toastBtn").onclick=function(){t.hidden=true;if(fn)fn()};setTimeout(function(){t.hidden=true},9000)}
+function coord(i){return "ABCDEFGHIJ"[Math.floor(i/10)]+(i%10+1)}
+function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
+function rid(){return "bs-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
+function post(board,meta,score){var body={game:HOST,board:board,name:me||"Anonymous",score:score==null?bucket():score,
+ run_id:rid(),played_at:new Date().toISOString(),meta:meta};
+ return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return null})}
+function getBoard(board){return fetch(EP+"?game="+HOST+"&board="+encodeURIComponent(board)+"&limit=100&_="+Date.now())
+ .then(function(r){return r.json()}).then(function(d){return (d&&d.scores)||[]}).catch(function(){return[]})}
+function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
+/* fleet encode: obfuscated so a casual peek at the sheet shows gibberish;
+   hash commitment stops ships moving mid-game. Family-trust game. */
+function fleetStr(fleet){return fleet.map(function(s){return s.cells.join(".")}).join("|")}
+function encFleet(fleet,key){var s=fleetStr(fleet),o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^key.charCodeAt(i%key.length));
+ return btoa(o)}
+function decFleet(enc,key){try{var s=atob(enc),o="";for(var i=0;i<s.length;i++)o+=String.fromCharCode(s.charCodeAt(i)^key.charCodeAt(i%key.length));
+ return o.split("|").map(function(part,i){return{id:SHIPS[i].id,name:SHIPS[i].name,icon:SHIPS[i].icon,size:SHIPS[i].size,
+  cells:part.split(".").map(Number)}})}catch(e){return null}}
+function hashStr(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function maskEnc(set){var bytes=new Uint8Array(13);set.forEach(function(i){bytes[i>>3]|=1<<(i&7)});
+ var s="";bytes.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
+function maskDec(str){var set=new Set();if(!str)return set;try{var s=atob(str);
+ for(var i=0;i<100;i++)if(s.charCodeAt(i>>3)&(1<<(i&7)))set.add(i)}catch(e){}return set}
+function randomFleet(){for(var tries=0;tries<500;tries++){var used=new Set(),fleet=[],ok=true;
+ for(var si=0;si<SHIPS.length;si++){var placed=false;
+  for(var t=0;t<200&&!placed;t++){var horiz=Math.random()<.5,r=Math.floor(Math.random()*10),c=Math.floor(Math.random()*10),cells=[];
+   for(var k=0;k<SHIPS[si].size;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;
+    if(rr>9||cc>9){cells=null;break}cells.push(rr*10+cc)}
+   if(cells&&cells.every(function(x){return !used.has(x)})){cells.forEach(function(x){used.add(x)});
+    fleet.push({id:SHIPS[si].id,name:SHIPS[si].name,icon:SHIPS[si].icon,size:SHIPS[si].size,cells:cells,horiz:horiz});placed=true}}
+  if(!placed){ok=false;break}}
+ if(ok)return fleet}return null}
+function shipAt(fleet,i){for(var s=0;s<fleet.length;s++)if(fleet[s].cells.indexOf(i)>=0)return fleet[s];return null}
+function sunkShips(fleet,hits){return fleet.filter(function(s){return s.cells.every(function(c){return hits.has(c)})})}
+/* ---------- sound: synth explosions + captain voice ---------- */
+var AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(AC&&AC.state==="suspended")AC.resume();return AC}
+function noiseBurst(dur,freq,gain){var ac=audio();if(!ac||muted)return;var n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),
+ d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.6);
+ var src=ac.createBufferSource();src.buffer=buf;var f=ac.createBiquadFilter();f.type="lowpass";
+ f.frequency.setValueAtTime(freq,ac.currentTime);f.frequency.exponentialRampToValueAtTime(60,ac.currentTime+dur);
+ var g=ac.createGain();g.gain.setValueAtTime(gain,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);
+ src.connect(f);f.connect(g);g.connect(ac.destination);src.start()}
+function tone(freq,dur,type,gain,slideTo,delay){var ac=audio();if(!ac||muted)return;var t=ac.currentTime+(delay||0);
+ var o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ g.gain.setValueAtTime(gain||.2,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+.05)}
+var SFX={
+ boom:function(){noiseBurst(.85,900,.9);tone(120,.8,"sine",.8,34);noiseBurst(.35,2600,.35)},
+ bigBoom:function(){noiseBurst(1.5,700,1);tone(90,1.4,"sine",.9,28);[0,.14,.3].forEach(function(d,i){setTimeout(function(){noiseBurst(.6,1100,.6)},d*1000)})},
+ splash:function(){noiseBurst(.5,1400,.4);tone(420,.35,"sine",.12,140)},
+ sonar:function(){tone(880,.7,"sine",.25,860);tone(880,.7,"sine",.16,860,.45)},
+ torpedo:function(){noiseBurst(.9,500,.35);tone(220,.9,"sawtooth",.07,520)},
+ salvo:function(){for(var i=0;i<5;i++)(function(i){setTimeout(function(){SFX.boom()},i*190)})(i)},
+ foghorn:function(){tone(98,1.1,"sawtooth",.22,92);tone(147,1.1,"sawtooth",.14,140)},
+ bells:function(){[1318,1568,1760,2093,1760,2093].forEach(function(f,i){tone(f,.5,"triangle",.22,null,i*.16)})},
+ sad:function(){[392,370,349,311].forEach(function(f,i){tone(f,.55,"triangle",.2,null,i*.34)})}
+};
+var voice=null;
+function pickVoice(){if(!("speechSynthesis" in window))return;var vs=speechSynthesis.getVoices();
+ voice=vs.filter(function(v){return /^en[-_]GB/i.test(v.lang)})[0]||
+       vs.filter(function(v){return /^en/i.test(v.lang)&&/male|daniel|arthur|george/i.test(v.name)})[0]||
+       vs.filter(function(v){return /^en/i.test(v.lang)})[0]||vs[0]||null}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(text){if(muted||!("speechSynthesis" in window))return;try{speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.rate=.94;u.pitch=.78;u.volume=1;
+ speechSynthesis.speak(u)}catch(e){}}
+function sayCoord(i,prefix){say((prefix||"")+" "+coord(i).replace(/(\d+)$/," $1")+"!")}
+function bigCall(text){var b=$("bigCall");b.textContent=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+/* ---------- game state ---------- */
+var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
+var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false;
+function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
+ copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
+  myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
+  wpn:g.wpn,oppWpn:g.oppWpn,radar:[...g.radar],turn:g.turn,winner:g.winner,seq:g.seq,log:g.log.slice(-30),
+  seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting}});
+ lsSet("jjhq_bs_games",copy)}
+function loadGames(){Object.keys(games).forEach(function(id){var g=games[id];
+ g.myShots=new Set(g.myShots||[]);g.myHits=new Set(g.myHits||[]);g.oppShots=new Set(g.oppShots||[]);
+ g.oppHits=new Set(g.oppHits||[]);g.radar=new Set(g.radar||[]);g.log=g.log||[]})}
+loadGames();
+function newLocal(id,opp,role,ai){return{id:id,opp:opp,role:role,ai:!!ai,fleet:null,oppFleet:null,
+ myShots:new Set(),myHits:new Set(),oppShots:new Set(),oppHits:new Set(),wpn:Object.assign({},WPN0),
+ oppWpn:Object.assign({},WPN0),radar:new Set(),turn:null,winner:null,seq:0,log:[],seenSeq:0,
+ created:Date.now(),waiting:false}}
+function logLine(g,text){g.log.push(text);if(g.log.length>40)g.log=g.log.slice(-40)}
+/* ---------- entry / lobby ---------- */
+function renderName(){var box=$("nameBox");
+ if(me){box.innerHTML='<div class="card" style="text-align:center;margin-top:4px">⚓ Captain <b>'+me+'</b> — ready?</div>'}
+ else{box.innerHTML='<div class="card"><h2>⚓ What\'s your captain name?</h2><input id="nameInput" maxlength="15" placeholder="One word, e.g. Harvey"><button class="play" id="nameSave">Save name</button></div>';
+  $("nameSave").onclick=function(){var v=oneWord($("nameInput").value);if(!v)return;me=v;
+   try{localStorage.setItem("jjhq_player_name",me)}catch(e){}renderName();refreshEntry()}}}
+function gameStatus(g){if(g.winner)return g.winner===me?"🏆 You won!":"💀 "+g.opp+" won";
+ if(g.waiting)return "⏳ Waiting for "+(g.opp==="Anyone"?"someone to join":g.opp)+"…";
+ if(!g.oppFleet)return "⏳ Waiting for "+g.opp+" to hide their fleet…";
+ return g.turn===me?"🎯 Your turn!":"⏳ "+g.opp+"'s turn"}
+function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return games[b].created-games[a].created});
+ if(!ids.length){el.innerHTML="";return false}
+ el.innerHTML="<h2 style='font-family:\"Baloo 2\";margin:14px 2px 0'>⚓ Your battles</h2>"+ids.map(function(id){var g=games[id];
+  var mine=!g.winner&&g.oppFleet&&g.turn===me;
+  return '<button class="gameRow" data-game="'+id+'"><span style="font-size:26px">'+(g.ai?"🎅":"🚢")+'</span>'+
+   '<span class="who"><b>vs '+g.opp+'</b><span>'+gameStatus(g)+'</span></span>'+
+   '<span class="turnBadge'+(mine?" mine":"")+'">'+(mine?"🎯 Fire!":g.winner?"Finished":"Open")+'</span></button>'}).join("");
+ el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
+ return true}
+function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
+function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash")]).then(function(res){
+ var names=new Set();res.flat().forEach(function(r){var n=oneWord(r.name);
+  if(n&&n!==me&&n!=="Test"&&n!=="Anonymous")names.add(n)});return[...names].sort()})}
+function renderLobby(){show("s-lobby");renderGameList($("gameList"));
+ var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
+ fetchPlayers().then(function(names){
+  var opts=names.map(function(n){return{name:n,label:"🚢 "+n}});
+  opts.push({name:"Anyone",label:"🌍 Anyone — open challenge"});
+  opts.push({name:"Captain Grinch",label:"🎅 Captain Grinch (practice)"});
+  opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("");
+  opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
+   opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
+   $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
+ syncLobby()}
+function syncLobby(){return getBoard("bs-lobby").then(function(rows){
+ rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
+ var changed=false;
+ rows.forEach(function(r){var m=metaOf(r);if(!m.id)return;
+  if(m.t==="create"&&m.to===me&&!games[m.id]){var g=newLocal(m.id,m.from,"joiner",false);
+   g.created=Date.parse(r.played_at)||Date.now();games[m.id]=g;changed=true;
+   logLine(g,"⚔️ "+m.from+" challenged you! Hide your fleet to begin.")}
+  if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]){var g2=newLocal(m.id,m.from,"joiner",false);
+   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();games[m.id]=g2;changed=true;
+   logLine(g2,"🌍 Open challenge from "+m.from+" — hide your fleet to join!")}
+  if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
+   if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
+  if((m.t==="retract"||m.t==="decline")&&games[m.id]&&!games[m.id].oppFleet){
+   delete games[m.id];changed=true}});
+ if(changed){saveGames();if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()}
+ var nowMs=Date.now();
+ Object.keys(games).forEach(function(id){var g=games[id];
+  if(!g.ai&&!g.oppFleet&&nowMs-g.created>7*24*3600*1000){delete games[id];changed=true}});
+ if(changed)saveGames();
+ /* refresh states of my server games */
+ return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
+  .then(function(){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()})})}
+/* ---------- placement ---------- */
+function boardHTML(cellsFn){var h='<div class="lab"></div>';
+ for(var c=0;c<10;c++)h+='<div class="lab">'+(c+1)+'</div>';
+ for(var r=0;r<10;r++){h+='<div class="lab">'+"ABCDEFGHIJ"[r]+'</div>';
+  for(var c2=0;c2<10;c2++){var i=r*10+c2;h+='<button class="cell '+cellsFn(i)+'" data-cell="'+i+'" aria-label="'+coord(i)+'"></button>'}}
+ return h}
+function startPlacement(){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;show("s-place");renderPlace()}
+function renderPlace(){var b=$("placeBoard");
+ b.innerHTML=boardHTML(function(i){var s=shipAt(placeFleet,i);return s?"ship ship"+placeFleet.indexOf(s):""});
+ b.querySelectorAll("[data-cell]").forEach(function(el){el.onclick=function(){placeAt(+el.getAttribute("data-cell"))}});
+ $("placeShips").innerHTML=placeFleet.map(function(s,i){
+  return '<button class="shipChip'+(i===placeSel?" sel":"")+'" data-ship="'+i+'">'+s.icon+" "+s.name+" · "+s.size+'</button>'}).join("");
+ $("placeShips").querySelectorAll("[data-ship]").forEach(function(el){el.onclick=function(){
+  placeSel=+el.getAttribute("data-ship");placeHoriz=placeFleet[placeSel].horiz!==false;renderPlace()}});
+ $("placeStatus").textContent="Tap the sea to move the "+placeFleet[placeSel].name}
+function placeAt(i){var ship=placeFleet[placeSel],r=Math.floor(i/10),c=i%10,cells=[];
+ for(var k=0;k<ship.size;k++){var rr=placeHoriz?r:r+k,cc=placeHoriz?c+k:c;
+  if(rr>9||cc>9){toast("🚢 That ship hangs off the edge — try again!");return}cells.push(rr*10+cc)}
+ var clash=placeFleet.some(function(s,si){return si!==placeSel&&s.cells.some(function(x){return cells.indexOf(x)>=0})});
+ if(clash){toast("🚢 Ships can't overlap — try another spot!");return}
+ ship.cells=cells;ship.horiz=placeHoriz;audio();tone(520,.18,"triangle",.2,760);
+ if(placeSel<SHIPS.length-1)placeSel++;renderPlace()}
+function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
+ if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"🎅 Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
+ else if(cur.role==="creator"){cur.waiting=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
+  post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,
+   fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
+  post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp});
+  logLine(cur,cur.opp==="Anyone"?"🌍 Open challenge sent! Waiting for a challenger to join…":
+   "⚔️ Challenge sent to "+cur.opp+"! They fire first when they join.")}
+ else{post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
+  post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
+  cur.turn=me;logLine(cur,"⚓ Fleet hidden! You fire first, Captain "+me+"!")}
+ saveGames();openBattle();SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!")}
+/* ---------- battle ---------- */
+function openGame(id){cur=games[id];if(!cur)return;
+ if(!cur.fleet){startPlacement();return}
+ openBattle();if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
+function openBattle(){show("s-battle");viewMine=false;aimCell=null;selWpn="shot";renderBattle()}
+function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
+function renderBattle(){if(!cur)return;var g=cur;
+ $("battleTitle").innerHTML="⚓ vs <span class='r'>"+g.opp+"</span>";
+ var st,sub="";
+ if(g.winner){st=g.winner===me?"🏆 VICTORY, Captain "+me+"!":"💀 "+g.opp+" sank your fleet";
+  sub=g.winner===me?"Santa's fleet is safe! 🎄":"The Grinch wins this time… rematch?"}
+ else if(g.waiting){st="⏳ Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…";
+  sub="This page checks by itself — stay for a live battle, or come back any day."}
+ else if(!g.oppFleet){st="⏳ Waiting for "+g.opp+" to hide their fleet…";sub="Moves appear by themselves when they play."}
+ else if(g.turn===me){st="🎯 Your turn, Captain "+me+"!";sub=aimCell==null?"Pick a weapon, tap a square, then FIRE!":"Aim locked: "+coord(aimCell)}
+ else{st="⏳ "+g.opp+"'s turn…";sub="Stay here for a live battle — their move pops in by itself!"}
+ $("battleStatus").textContent=st;$("battleSub").textContent=sub;
+ $("tabEnemy").classList.toggle("sel",!viewMine);$("tabMine").classList.toggle("sel",viewMine);
+ var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
+ $("battleBoard").innerHTML=boardHTML(function(i){
+  if(viewMine){if(g.oppHits.has(i))return sunkM.some(function(s){return s.cells.indexOf(i)>=0})?"sunk":"hit";
+   if(g.oppShots.has(i))return "miss";var ms=shipAt(g.fleet,i);return ms?"ship ship"+g.fleet.indexOf(ms):""}
+  if(g.myHits.has(i))return sunkE.some(function(s){return s.cells.indexOf(i)>=0})?"sunk":"hit";
+  if(g.myShots.has(i))return "miss";
+  if(g.radar.has(i))return "radar";
+  return ""});
+ $("battleBoard").querySelectorAll("[data-cell]").forEach(function(el){
+  var i=+el.getAttribute("data-cell");
+  if(!viewMine&&aimCell===i)el.classList.add("aim");
+  el.onclick=function(){if(viewMine||!myTurn())return;
+   if(selWpn==="shot"&&(g.myShots.has(i)))return;
+   aimCell=i;audio();tone(700,.1,"triangle",.15,980);renderBattle()}});
+ $("enemyFleet").innerHTML=(g.oppFleet?g.oppFleet:SHIPS).map(function(s){
+  var dead=g.oppFleet&&s.cells.every(function(c){return g.myHits.has(c)});
+  return '<span class="shipChip'+(dead?" dead":"")+'">'+s.icon+" "+s.name+'</span>'}).join("");
+ document.querySelectorAll("#weapons .wpn").forEach(function(b){var w=b.getAttribute("data-wpn");
+  b.classList.toggle("sel",selWpn===w);
+  var cnt=b.querySelector("[data-count]");if(cnt)cnt.textContent="×"+g.wpn[w];
+  b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
+  b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
+ var fb=$("fireBtn");
+ if(g.winner){fb.disabled=false;fb.textContent="⚓ Back to your battles";fb.onclick=renderLobby}
+ else if(!myTurn()){fb.disabled=true;fb.textContent=g.waiting||!g.oppFleet?"⏳ Waiting…":"⏳ "+g.opp+"'s turn"}
+ else if(aimCell==null){fb.disabled=true;fb.textContent=selWpn==="torpedo"?"🐟 Tap a row or column square…":
+  selWpn==="salvo"?"🎆 Tap the middle of the plus…":selWpn==="radar"?"📡 Tap where to peek…":"Pick a square…"}
+ else{fb.disabled=false;fb.textContent=(selWpn==="torpedo"?"🐟 TORPEDO ":selWpn==="salvo"?"🎆 SALVO ":
+  selWpn==="radar"?"📡 RADAR ":"💣 FIRE ")+coord(aimCell)+"!";fb.onclick=fire}
+ var rb=$("retractBtn");
+ if(!g.ai&&g.waiting){rb.hidden=false;rb.textContent="↩️ Retract challenge";
+  rb.onclick=function(){post("bs-lobby",{t:"retract",id:g.id,from:me,to:g.opp});
+   delete games[g.id];saveGames();toast("↩️ Challenge retracted.");renderLobby()}}
+ else if(!g.ai&&g.role==="joiner"&&!g.fleet){rb.hidden=false;rb.textContent="🙅 Decline challenge";
+  rb.onclick=function(){post("bs-lobby",{t:"decline",id:g.id,from:me,to:g.opp});
+   delete games[g.id];saveGames();toast("🙅 Challenge declined.");renderLobby()}}
+ else rb.hidden=true;
+ $("battleLog").innerHTML=g.log.slice(-12).map(function(l){return "<div>"+l+"</div>"}).join("");
+ $("battleLog").scrollTop=99999}
+function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
+ if(s){hits.add(i);var sunk=s.cells.every(function(c){return hits.has(c)});
+  return{hit:true,sunk:sunk?s:null}}
+ return{hit:false,sunk:null}}
+function checkWin(g){if(g.oppFleet&&sunkShips(g.oppFleet,g.myHits).length===5){g.winner=me;return true}
+ if(g.fleet&&sunkShips(g.fleet,g.oppHits).length===5){g.winner=g.opp;return true}return false}
+function fire(){var g=cur;if(!myTurn()||aimCell==null)return;busy=true;audio();
+ var w=selWpn,cell=aimCell;aimCell=null;
+ if(w==="radar"){g.wpn.radar--;var count=0;
+  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
+   if(r<0||r>9||c<0||c>9)continue;var i=r*10+c;g.radar.add(i);
+   if(shipAt(g.oppFleet,i)&&!g.myHits.has(i))count++}
+  SFX.sonar();bigCall("📡 "+count);say("Radar "+coord(cell)+". "+count+" ship square"+(count===1?"":"s")+" hiding there.");
+  logLine(g,"📡 Radar "+coord(cell)+": "+count+" ship square"+(count===1?"":"s")+" in the patch.");
+  postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;saveGames();renderBattle();return}
+ var results=[];
+ if(w==="shot"){sayCoord(cell,"Fire");bigCall(coord(cell)+"!");results=[cell]}
+ else if(w==="salvo"){g.wpn.salvo--;say("Salvo away! "+coord(cell)+"!");bigCall("🎆 "+coord(cell)+"!");
+  results=[cell];[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var r=Math.floor(cell/10)+d[0],c=cell%10+d[1];
+   if(r>=0&&r<=9&&c>=0&&c<=9)results.push(r*10+c)})}
+ else if(w==="torpedo"){g.wpn.torpedo--;say("Torpedo away! Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");
+  bigCall("🐟 Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");SFX.torpedo();
+  var row=Math.floor(cell/10),found=null;
+  for(var c2=0;c2<10;c2++){var i2=row*10+c2;
+   if(shipAt(g.oppFleet,i2)&&!g.myHits.has(i2)){found=i2;break}}
+  results=[found==null?row*10+9:found]}
+ var anyHit=false,sunkNames=[];
+ results=results.filter(function(i){return !g.myShots.has(i)});
+ if(!results.length){busy=false;toast("Already fired there — pick another square!");renderBattle();return}
+ results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
+  if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
+ setTimeout(function(){
+  if(sunkNames.length){SFX.bigBoom();sunkNames.forEach(function(s){
+    logLine(g,"💥 You sank the "+s.icon+" "+s.name+"!")});
+   say("Hit! You sank the "+sunkNames[0].name+"!")}
+  else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
+   logLine(g,"💥 "+coord(results[0])+" — HIT! Shoot again!");say("Hit!")}
+  else{SFX.splash();logLine(g,"🌊 "+coord(results[0])+" — splash, miss.");
+   say("Miss. Splash!")}
+  var won=checkWin(g);
+  g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
+  postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
+  if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!");
+   var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
+   post("bs-wins",{t:"win",vs:g.opp},wins)}
+  busy=false;saveGames();renderBattle();
+  if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
+ },w==="torpedo"?850:650);
+ renderBattle()}
+function postMove(g,last){g.seq++;
+ if(g.ai)return;
+ post("bs-"+g.id,{t:"move",by:me,seq:g.seq,shots:maskEnc(g.myShots),hits:maskEnc(g.myHits),
+  radar:maskEnc(g.radar),wpn:g.wpn,turn:g.turn,winner:g.winner,last:last})}
+/* ---------- sync ---------- */
+function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve();
+ return getBoard("bs-"+id).then(function(rows){
+  rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
+  var changed=false,announce=null;
+  rows.forEach(function(r){var m=metaOf(r);
+   if(m.t==="create"&&g.role==="joiner"&&!g.oppFleet&&m.fleet){
+    g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;changed=true}
+   if(m.t==="join"&&g.role==="creator"&&m.from!==me){
+    if(!g.oppFleet&&m.fleet){g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;g.waiting=false;
+     if(!g.turn)g.turn=m.from;changed=true;
+     logLine(g,"🚢 "+m.from+" joined the battle! They fire first.");announce="join"}}
+   if(m.t==="move"&&m.by===g.opp&&m.seq>g.seenSeq){
+    g.seenSeq=m.seq;g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
+    if(m.wpn)g.oppWpn=m.wpn;g.turn=m.turn;if(m.winner)g.winner=m.winner;changed=true;
+    if(m.last){var L=m.last;
+     logLine(g,(L.r==="hit"?"💥 ":"🌊 ")+g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
+      (L.sunk?" They sank your "+L.sunk+"!":""));
+     announce=L}}});
+  if(changed){saveGames();
+   if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
+    renderBattle();
+    if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!");toast("🚢 "+g.opp+" joined — battle on!")}
+    else if(announce&&!quiet){bigCall(coord(announce.c)+"!");
+     if(announce.sunk){SFX.bigBoom();say(g.opp+" fired "+coord(announce.c)+". Hit! They sank your "+announce.sunk+"!")}
+     else if(announce.r==="hit"){SFX.boom();say(g.opp+" fired "+coord(announce.c)+". Hit!")}
+     else{SFX.splash();say(g.opp+" fired "+coord(announce.c)+". Miss!")}
+     if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.")}
+     else if(g.turn===me)toast("🎯 Your turn, Captain "+me+"!")}}
+   refreshEntry()}
+  return changed})}
+/* ---------- Captain Grinch AI ---------- */
+var aiMemory={};
+function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
+ var mem=aiMemory[g.id]||(aiMemory[g.id]={queue:[]});
+ function aiShoot(){var target=null;
+  while(mem.queue.length){var q=mem.queue.shift();if(!g.oppShots.has(q)){target=q;break}}
+  if(target==null){var opts=[];for(var i=0;i<100;i++)if(!g.oppShots.has(i)&&(Math.floor(i/10)+i%10)%2===0)opts.push(i);
+   if(!opts.length)for(var j=0;j<100;j++)if(!g.oppShots.has(j))opts.push(j);
+   target=opts[Math.floor(Math.random()*opts.length)]}
+  sayCoord(target,"Grinch fires");bigCall(coord(target)+"!");
+  var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
+  setTimeout(function(){
+   if(res.sunk){SFX.bigBoom();logLine(g,"💥 Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
+    say("Hit! The Grinch sank your "+res.sunk.name+"!");mem.queue=[]}
+   else if(res.hit){SFX.boom();logLine(g,"💥 Grinch "+coord(target)+" — HIT!");
+    say("Hit!");var r=Math.floor(target/10),c=target%10;
+    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];
+     if(rr>=0&&rr<=9&&cc>=0&&cc<=9)mem.queue.push(rr*10+cc)})}
+   else{SFX.splash();logLine(g,"🌊 Grinch "+coord(target)+" — splash, miss!");say("Miss!")}
+   var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
+   if(won){SFX.sad();say("The Grinch sank your whole fleet!")}
+   saveGames();renderBattle();
+   if(!won&&res.hit)setTimeout(aiTurn,1500);
+  },700)}
+ aiShoot()}
+
+/* ---------- look: random theme + ship colours, customisable ---------- */
+var PALS=[
+ {name:"🎄 Festive",c:[["#ff8a80","#c0392b"],["#a1887f","#6d4c41"],["#81c784","#2e7d32"],["#90caf9","#1565c0"],["#f8bbd0","#c2185b"]]},
+ {name:"🌈 Rainbow",c:[["#ff8a80","#e53935"],["#ffcc80","#fb8c00"],["#fff59d","#c0a000"],["#a5d6a7","#43a047"],["#90caf9","#1e88e5"]]},
+ {name:"🍬 Candy",c:[["#f8bbd0","#ec407a"],["#ce93d8","#8e24aa"],["#90caf9","#42a5f5"],["#a5d6a7","#66bb6a"],["#ffe082","#ffa726"]]},
+ {name:"⚡ Neon",c:[["#69f0ae","#00bfa5"],["#40c4ff","#0091ea"],["#e040fb","#aa00ff"],["#ffff00","#c6a700"],["#ff6e40","#dd2c00"]]},
+ {name:"⚓ Classic grey",c:[["#d7e3ee","#93a7ba"],["#cfd8dc","#78909c"],["#b0bec5","#607d8b"],["#eceff1","#90a4ae"],["#d7e3ee","#7d93a8"]]}];
+var THEMES=[{id:"pole",name:"🎅 North Pole"},{id:"navy",name:"⚓ Classic Navy"},
+ {id:"candy",name:"🍬 Candy Sea"},{id:"aurora",name:"🌌 Aurora Night"}];
+var look=lsGet("jjhq_bs_look",null);
+if(!look){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};lsSet("jjhq_bs_look",look)}
+function applyLook(){var p=PALS[look.pal%PALS.length];
+ p.c.forEach(function(pair,i){document.documentElement.style.setProperty("--s"+i+"a",pair[0]);
+  document.documentElement.style.setProperty("--s"+i+"b",pair[1])});
+ document.body.setAttribute("data-theme",THEMES[look.theme%THEMES.length].id);
+ lsSet("jjhq_bs_look",look)}
+applyLook();
+/* ---------- wire up ---------- */
+function refreshMute(){$("muteBtn").textContent=muted?"🔇 Sound off":"🔊 Sound on"}
+$("playBtn").onclick=function(){audio();if(!me){toast("⚓ Pick your captain name first!");return}
+ SFX.foghorn();renderLobby()};
+$("howBtn").onclick=function(){show("s-how")};
+$("soundBtn").onclick=function(){audio();SFX.foghorn();setTimeout(function(){sayCoord(14,"Fire")},500);
+ setTimeout(function(){SFX.boom()},1300);setTimeout(function(){SFX.splash()},2300);
+ toast("🔊 Hear the foghorn, captain and boom? Silent switch off if not!")};
+$("muteBtn").onclick=function(){muted=!muted;lsSet("jjhq_bs_muted",muted);refreshMute();
+ if(muted&&"speechSynthesis" in window)speechSynthesis.cancel()};
+document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){
+ if($("s-place").classList.contains("on")||$("s-how").classList.contains("on")){show("s-entry");refreshEntry()}
+ else{show("s-entry");refreshEntry()}}});
+$("newGameBtn").onclick=function(){if(!selOpp)return;audio();
+ var ai=selOpp==="Captain Grinch";
+ var id=ai?"ai-"+Date.now().toString(36):Math.random().toString(36).slice(2,8);
+ cur=newLocal(id,selOpp,"creator",ai);games[id]=cur;saveGames();startPlacement()};
+$("rotateBtn").onclick=function(){placeHoriz=!placeHoriz;audio();tone(600,.12,"triangle",.18,820);
+ $("placeStatus").textContent="Ship turned "+(placeHoriz?"sideways ↔":"up-down ↕")+" — tap the sea"};
+$("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace()};
+$("readyBtn").onclick=function(){audio();confirmPlacement()};
+$("palBtn").onclick=function(){look.pal=(look.pal+1)%PALS.length;applyLook();audio();tone(760,.15,"triangle",.2,1080);
+ toast("🎨 Ship colours: "+PALS[look.pal].name)};
+$("themeBtn").onclick=function(){look.theme=(look.theme+1)%THEMES.length;applyLook();audio();SFX.splash();
+ toast("🌊 Sea theme: "+THEMES[look.theme].name)};
+$("tabEnemy").onclick=function(){viewMine=false;renderBattle()};
+$("tabMine").onclick=function(){viewMine=true;renderBattle()};
+$("refreshBtn").onclick=function(){if(cur&&!cur.ai)syncGame(cur.id).then(function(c){
+ if(!c)toast("⏳ No new move yet — it pops in by itself when they play!")})};
+$("battleBack").onclick=function(){renderLobby()};
+$("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
+ post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
+ toast("🙅 Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
+renderName();refreshMute();refreshEntry();show("s-entry");
+syncLobby();
+/* live waiting: poll lobby + open battle so joins/moves pop in */
+setInterval(function(){if(document.hidden)return;
+ if($("s-battle").classList.contains("on")&&cur&&!cur.ai)syncGame(cur.id);
+ else if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on"))syncLobby();
+},8000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden){
+ if(cur&&!cur.ai&&$("s-battle").classList.contains("on"))syncGame(cur.id);else syncLobby()}});
+</script>
+<script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script><script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a
+   newer worker takes over within seconds of loading, reload once onto the
+   fresh page. Later updates use the normal update toast (no mid-game
+   interruption). Guard stops reload loops. */
+(function(){
+  if(location.hostname!=="jameshgj.github.io"||!("serviceWorker" in navigator))return;
+  var hadController=!!navigator.serviceWorker.controller;
+  var loadedAt=Date.now();
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+    if(!hadController||Date.now()-loadedAt>20000)return;
+    try{
+      var last=+sessionStorage.getItem("jjhq_fresh_reload_at")||0;
+      if(Date.now()-last<60000)return;
+      sessionStorage.setItem("jjhq_fresh_reload_at",String(Date.now()));
+    }catch(e){}
+    location.reload();
+  });
+  navigator.serviceWorker.register("/JJHQ-games/sw.js",{scope:"/JJHQ-games/",updateViaCache:"none"})
+    .then(function(reg){
+      if(reg.waiting)try{reg.waiting.postMessage({type:"SKIP_WAITING"})}catch(e){}
+      return reg.update();
+    }).catch(function(){});
+})();
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+   while this page is open, visible AND interacted with in the last
+   4 minutes (tap/click/key/scroll/move/device motion), so
+   "Playing now" means actually playing — an iPad left on a desk
+   stops heartbeating and drops off the splash within a few
+   minutes. Opening/returning to the page counts as activity;
+   resuming interaction after idle re-pings at once.
+   Name + random device number only; kind:"presence" so the Family
+   log never counts these as visits. Score = seconds since UTC
+   midnight so the endpoint's score-sorted, 100-row-capped board
+   read returns today's latest heartbeats first. */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","leaderboards"];
+    var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
+    var page=parts.length?parts[parts.length-1]:"splash";
+    if(PAGES.indexOf(page)<0)page="splash";
+    var ls=window.localStorage,last=0,lastInteract=Date.now();
+    var IDLE_MS=4*60*1000;
+    function deviceId(){
+      var id=ls.getItem("jjhq_device_id");
+      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+        ls.setItem("jjhq_device_id",id);}
+      return id;
+    }
+    function send(){
+      if(document.hidden)return;
+      var now=Date.now();
+      if(now-lastInteract>=IDLE_MS)return; /* idle: not playing now */
+      last=now;
+      var id=deviceId();
+      var name=(ls.getItem("jjhq_player_name")||"").trim();
+      var oneWord=name.split(/\s+/)[0].slice(0,15); /* one-word usernames */
+      if(oneWord&&oneWord!==name){name=oneWord;
+        try{ls.setItem("jjhq_player_name",name);}catch(e){}}
+      name=name||"anonymous";
+      var ua=navigator.userAgent||"";
+      var device=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":
+        /Android/.test(ua)?"Android":"desktop";
+      var browser=/Firefox\//.test(ua)?"Firefox":
+        /Edg\/|Chrome\//.test(ua)?"Chrome":
+        /Safari\//.test(ua)?"Safari":"other";
+      var d=new Date(now);
+      var secs=d.getUTCHours()*3600+d.getUTCMinutes()*60+d.getUTCSeconds();
+      fetch("https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec",{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,body:JSON.stringify({game:"progressive-drawing-game",
+        board:"visit-"+page,name:name,score:secs,
+        run_id:("pres-"+id+"-"+now.toString(36)).slice(0,64),
+        played_at:d.toISOString(),
+        meta:{device_id:id,page:page,ua_coarse:device+" "+browser,
+          kind:"presence"}})}).catch(function(){});
+    }
+    function activity(){
+      var now=Date.now(),wasIdle=now-lastInteract>=IDLE_MS;
+      lastInteract=now;
+      if(wasIdle&&!document.hidden&&now-last>15*1000)send();
+    }
+    ["pointerdown","touchstart","mousedown","keydown","wheel",
+     "scroll","jjhq-activity"].forEach(function(ev){
+      window.addEventListener(ev,activity,{passive:true,capture:true});});
+    var lastMove=0;
+    window.addEventListener("pointermove",function(){
+      var now=Date.now();
+      if(now-lastMove>1000){lastMove=now;activity();}
+    },{passive:true,capture:true});
+    /* Handheld camera/voice games: real device movement is activity,
+       a device left on a desk is still. */
+    var lastMotion=0,lastAcc=null;
+    window.addEventListener("devicemotion",function(e){
+      var a=e&&e.accelerationIncludingGravity;
+      if(!a||a.x===null)return;
+      var now=Date.now();
+      if(now-lastMotion<1000)return;
+      lastMotion=now;
+      if(lastAcc&&Math.abs(a.x-lastAcc.x)+Math.abs(a.y-lastAcc.y)+
+          Math.abs(a.z-lastAcc.z)>2.5)activity();
+      lastAcc={x:a.x,y:a.y,z:a.z};
+    },{passive:true});
+    send();
+    setInterval(send,2*60*1000);
+    function sendSoon(){
+      if(document.hidden)return;
+      lastInteract=Date.now(); /* returning to the page is activity */
+      if(Date.now()-last>15*1000)send();}
+    document.addEventListener("visibilitychange",sendSoon);
+    window.addEventListener("pageshow",sendSoon);
+    window.addEventListener("focus",sendSoon);
+  }catch(e){}
+})();</script><script id="jjhq-wave-toast">/* Silly wave exchange toast on every page: prominent top card, poll wave
+   board, reply with wave/fart/burp/surprise and keep it going back & forth. */
+(function(){
+try{
+ if(location.hostname!=="jameshgj.github.io")return;
+ var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function ss(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ var ACT={
+  wave:{icon:"👋",verb:"waved at you",sent:"wave",cls:"wt-anim-wave"},
+  fart:{icon:"💨",verb:"farted at you",sent:"fart",cls:"wt-anim-puff"},
+  burp:{icon:"🤭",verb:"burped at you",sent:"burp",cls:"wt-anim-bob"},
+  hiccup:{icon:"😮",verb:"hiccuped at you",sent:"hiccup",cls:"wt-anim-hop"},
+  sneeze:{icon:"🤧",verb:"sneezed at you",sent:"sneeze",cls:"wt-anim-shake"},
+  giggle:{icon:"🤣",verb:"giggled at you",sent:"giggle",cls:"wt-anim-bob"},
+  boing:{icon:"🐸",verb:"boinged at you",sent:"boing",cls:"wt-anim-hop"},
+  kiss:{icon:"😘",verb:"blew you a kiss",sent:"kiss",cls:"wt-anim-puff"},
+  raspberry:{icon:"👅",verb:"blew a raspberry at you",sent:"raspberry",cls:"wt-anim-shake"}
+ };
+ var SURPRISE=["wave","fart","burp","hiccup","sneeze","giggle","boing","kiss","raspberry"];
+ var style=document.createElement("style");
+ style.textContent=
+ "#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-24px) scale(.96);z-index:99999;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:24px;background:linear-gradient(135deg,#3d2b8f,#7a3fd1 45%,#e84393);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(30,10,70,.5);border:3px solid rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}"+
+ "#jjhqWaveToast.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}"+
+ "#jjhqWaveToast .wt-top{display:flex;align-items:center;gap:12px}"+
+ "#jjhqWaveToast .wt-icon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1}"+
+ "#jjhqWaveToast .wt-head{min-width:0;flex:1}"+
+ "#jjhqWaveToast .wt-title{font-size:21px;font-weight:900;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 2px 0 rgba(0,0,0,.18)}"+
+ "#jjhqWaveToast .wt-sub{font-size:13.5px;font-weight:700;opacity:.92;margin-top:2px;overflow-wrap:anywhere}"+
+ "#jjhqWaveToast .wt-x{flex:0 0 auto;border:0;border-radius:50%;width:38px;height:38px;background:rgba(255,255,255,.2);color:#fff;font-size:16px;font-weight:900;cursor:pointer;touch-action:manipulation}"+
+ "#jjhqWaveToast .wt-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}"+
+ "#jjhqWaveToast .wt-btns button{border:0;border-radius:999px;min-height:48px;padding:10px 8px;background:#fff;color:#3a1c71;font:900 16px system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .08s}"+
+ "#jjhqWaveToast .wt-btns button:active{transform:translateY(3px) scale(.97);box-shadow:0 1px 0 rgba(0,0,0,.25)}"+
+ "#jjhqWaveToast .wt-btns button:disabled{opacity:.55}"+
+ "#jjhqWaveToast .wt-btns .wt-main{background:#ffd93d;color:#3a2a00}"+
+ "@keyframes wtWave{0%,100%{transform:rotate(0)}25%{transform:rotate(26deg)}75%{transform:rotate(-14deg)}}"+
+ "@keyframes wtPuff{0%{transform:scale(.7);opacity:.4}45%{transform:scale(1.25)}100%{transform:scale(1)}}"+
+ "@keyframes wtBob{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-6px) rotate(-6deg)}65%{transform:translateY(2px) rotate(6deg)}}"+
+ "@keyframes wtHop{0%,100%{transform:translateY(0) scale(1,1)}35%{transform:translateY(-12px) scale(.94,1.08)}70%{transform:translateY(0) scale(1.08,.9)}}"+
+ "@keyframes wtShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px) rotate(-5deg)}45%{transform:translateX(5px) rotate(5deg)}70%{transform:translateX(-4px)}}"+
+ "#jjhqWaveToast .wt-anim-wave{animation:wtWave .55s ease-in-out 5;transform-origin:70% 85%}"+
+ "#jjhqWaveToast .wt-anim-puff{animation:wtPuff .6s ease-out 3}"+
+ "#jjhqWaveToast .wt-anim-bob{animation:wtBob .5s ease-in-out 5}"+
+ "#jjhqWaveToast .wt-anim-hop{animation:wtHop .55s ease-in-out 4}"+
+ "#jjhqWaveToast .wt-anim-shake{animation:wtShake .45s ease-in-out 5}"+
+ "@media(prefers-reduced-motion:reduce){#jjhqWaveToast{transition:none}#jjhqWaveToast .wt-icon{animation:none!important}}";
+ document.head.appendChild(style);
+ var el=document.createElement("div");el.id="jjhqWaveToast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+ el.innerHTML='<div class="wt-top"><span class="wt-icon" aria-hidden="true">👋</span>'+
+  '<div class="wt-head"><div class="wt-title"></div><div class="wt-sub">Send something silly back!</div></div>'+
+  '<button type="button" class="wt-x" aria-label="Dismiss">✕</button></div>'+
+  '<div class="wt-btns">'+
+  '<button type="button" class="wt-main" data-act="wave">👋 Wave back</button>'+
+  '<button type="button" data-act="fart">💨 Fart</button>'+
+  '<button type="button" data-act="burp">🤭 Burp</button>'+
+  '<button type="button" data-act="surprise">🎲 Surprise!</button></div>';
+ document.body.appendChild(el);
+ var icon=el.querySelector(".wt-icon"),title=el.querySelector(".wt-title"),
+     sub=el.querySelector(".wt-sub"),btns=el.querySelectorAll(".wt-btns button"),
+     queue=[],showing=false,timer=null,polling=false,current=null,lastSend=0;
+ /* --- silly synth sounds (respect splash sound-off) --- */
+ var AC=null;
+ function audio(){if(ls("jjhq_sound_off")==="1")return null;
+   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
+   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+ function tone(f0,f1,dur,type,vol,delay){
+   var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
+   var o=ac.createOscillator(),g=ac.createGain();
+   o.type=type;o.frequency.setValueAtTime(f0,t);
+   o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur);
+   g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.05);}
+ function noise(dur,vol,fFrom,fTo,delay){
+   var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
+   var len=Math.max(1,ac.sampleRate*dur),buf=ac.createBuffer(1,len,ac.sampleRate),
+       d=buf.getChannelData(0),i;
+   for(i=0;i<len;i++)d[i]=Math.random()*2-1;
+   var src=ac.createBufferSource();src.buffer=buf;
+   var f=ac.createBiquadFilter();f.type="bandpass";f.Q.value=1.1;
+   f.frequency.setValueAtTime(fFrom,t);
+   f.frequency.exponentialRampToValueAtTime(Math.max(60,fTo),t+dur);
+   var g=ac.createGain();g.gain.setValueAtTime(0.0001,t);
+   g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+   src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);}
+ function playSound(act){
+   if(act==="wave"){tone(880,880,.16,"sine",.12);tone(1318,1318,.3,"sine",.12,.13);}
+   else if(act==="fart"){tone(190,55,.5,"sawtooth",.22);noise(.45,.1,500,140);tone(140,48,.4,"square",.1,.06);}
+   else if(act==="burp"){tone(320,85,.42,"square",.16);noise(.3,.06,900,300);}
+   else if(act==="hiccup"){tone(520,980,.11,"sine",.16);tone(560,1050,.11,"sine",.14,.24);}
+   else if(act==="sneeze"){noise(.14,.1,2400,1800);noise(.4,.2,3200,700,.16);tone(700,240,.35,"triangle",.1,.16);}
+   else if(act==="giggle"){var i;for(i=0;i<4;i++)tone(950+i*90,1250+i*90,.09,"triangle",.13,i*.13);}
+   else if(act==="boing"){tone(160,720,.34,"sine",.2);tone(320,1440,.3,"triangle",.07);}
+   else if(act==="kiss"){noise(.09,.14,2600,3200);tone(1150,1700,.12,"sine",.1,.02);noise(.09,.12,2600,3200,.22);}
+   else if(act==="raspberry"){tone(150,95,.55,"sawtooth",.16);noise(.5,.08,1400,900);}
+ }
+ function armTimer(ms){clearTimeout(timer);timer=setTimeout(hide,ms||14000);}
+ function hide(){el.classList.remove("show");showing=false;current=null;clearTimeout(timer);setTimeout(showNext,280);}
+ el.querySelector(".wt-x").addEventListener("click",hide);
+ function send(action){
+   if(!current)return;
+   var now=Date.now();if(now-lastSend<2500)return;lastSend=now;
+   var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15)||"Someone";
+   var row={game:"progressive-drawing-game",board:"wave",name:myName,score:0,
+     run_id:"wave-"+myDevice+"-"+now.toString(36)+"-"+Math.random().toString(36).slice(2,8),
+     played_at:new Date(now).toISOString(),
+     meta:{kind:"wave",action:action,from_device:myDevice,from_name:myName,
+           to_name:current.from,to_device:current.fromDevice||""}};
+   try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify(row)}).catch(function(){});}catch(e){}
+   playSound(action);
+   try{if(navigator.vibrate)navigator.vibrate(action==="fart"?[50,40,80]:45);}catch(e){}
+   var a=ACT[action];
+   icon.textContent=a.icon;icon.className="wt-icon "+a.cls;
+   sub.textContent="You sent "+current.from+" a "+a.sent+"! "+a.icon+" Keep going or tap ✕";
+   btns.forEach(function(b){b.disabled=true;});
+   setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},2500);
+   armTimer(14000);
+ }
+ btns.forEach(function(b){b.addEventListener("click",function(){
+   var act=b.getAttribute("data-act");
+   if(act==="surprise")act=SURPRISE[Math.floor(Math.random()*SURPRISE.length)];
+   send(act);});});
+ function present(r){
+   var m=r.meta||{},from=m.from_name||r.name||"Someone",
+       act=ACT[m.action]?m.action:"wave",a=ACT[act];
+   current={from:from,fromDevice:m.from_device||""};
+   icon.textContent=a.icon;icon.className="wt-icon "+a.cls;
+   title.textContent=from+" "+a.verb+"! "+a.icon;
+   sub.textContent="Send something silly back!";
+   btns.forEach(function(b){b.disabled=false;});
+   el.classList.add("show");
+   playSound(act);
+   try{if(navigator.vibrate)navigator.vibrate(act==="fart"?[60,40,90]:60);}catch(e){}
+   armTimer(14000);
+ }
+ function showNext(){
+   if(showing||!queue.length)return;showing=true;
+   present(queue.shift());
+ }
+ function poll(){
+   if(polling||document.hidden)return;polling=true;
+   var url=EP+"?game=progressive-drawing-game&board=wave&limit=100&t="+Date.now();
+   fetch(url).then(function(r){return r.json();}).then(function(d){
+     var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[];}catch(e){}
+     var seenSet={};seen.forEach(function(id){seenSet[id]=1;});
+     var myDevice=ls("jjhq_device_id")||"",myName=(ls("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15).toLowerCase(),now=Date.now();
+     (d.scores||[]).forEach(function(r){
+       if(!r||!r.run_id||seenSet[r.run_id])return;
+       seenSet[r.run_id]=1;seen.push(r.run_id);
+       var m=r.meta||{};if(m.kind!=="wave")return;
+       var t=Date.parse(r.played_at||r.received_at||"");
+       if(!isFinite(t)||now-t>5*60*1000||t>now+5*60*1000)return;
+       if(myDevice&&m.from_device===myDevice)return;
+       var toMe=(myDevice&&m.to_device===myDevice)||(myName&&String(m.to_name||"").toLowerCase()===myName);
+       if(!toMe)return;
+       /* Mid-exchange with the same person: update the open card at once
+          instead of queueing behind it, so it ping-pongs. */
+       if(showing&&current&&((m.from_device&&m.from_device===current.fromDevice)||
+          String(m.from_name||r.name||"").toLowerCase()===current.from.toLowerCase())){
+         present(r);
+       }else queue.push(r);
+     });
+     ss("jjhq_waves_seen",JSON.stringify(seen.slice(-500)));
+     showNext();
+   }).catch(function(){}).then(function(){polling=false;});
+ }
+ poll();setInterval(poll,10000);
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
+}catch(e){}
+})();
+</script><script src="../updates.js" defer></script>
+</body></html>
