@@ -330,7 +330,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   </div>
   <div id="hud">
     <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-    <div class="stat"><b id="hudScore">0</b><span>Score</span></div>
+    <div class="stat"><b id="hudScore">0</b><span id="scoreLbl">Score</span></div>
     <div class="stat" id="timerStat"><b id="hudTimer">30</b><span id="timerLbl">Seconds</span></div>
     <div class="stat" id="streakStat"><b id="hudStreak">0</b><span id="streakLbl">Streak 🔥</span></div>
   </div>
@@ -534,7 +534,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="sheetWrap" id="levelWrap" role="dialog" aria-label="Choose a level">
   <div class="sheet">
     <h2>Choose a level</h2>
-    <p class="note" style="margin:0">Hit the gold goal to unlock the next scene.</p>
+    <p class="note" style="margin:0">Score the target in a 30s round to unlock the next scene.</p>
     <div id="levelList"></div>
     <button class="doneBtn" id="levelDone">Done</button>
   </div>
@@ -633,8 +633,15 @@ function saveSettings(){lsSet("clo-settings",settings);refreshStart()}
 /* ---------- levels ----------
    James, Dec 24: beyond the tree — a giant present, then more thematic
    scenes, progressively harder with smaller buttons and faster lights.
-   Six levels; pass a level's gold goal in a timed round to unlock the
-   next. Each level shrinks the lights, shortens the gold timeout, adds
+   Six levels; score a level's target (goal30 = points in a 30s Normal
+   round, hits + bonuses) to unlock the next — James, 25 Dec: a
+   relatively challenging score, shown up front, locked levels gated.
+   Targets ease down as lights shrink/speed up/multi-tap+hold bite, so
+   each is a similar stretch: calibrated against the real L1 board
+   (median 55, top 70) and a Monte-Carlo of each level's mechanics
+   (typical adult median ≈ target, skilled clears, Easy scales ×0.8
+   for the kids, Hard ×1.1). Each level shrinks the lights, shortens
+   the gold timeout, adds
    naughty-red pressure and sway. Level 1 is the original tree, unchanged,
    and keeps its original leaderboard boards. */
 function gridPts(cols,rows){var out=[];rows.forEach(function(y){cols.forEach(function(x){out.push([x,y])})});return out}
@@ -648,23 +655,23 @@ function starPts(){var verts=[],out=[],i,a;
   out.push([+((v[0]+w[0])/2).toFixed(1),+((v[1]+w[1])/2).toFixed(1)])}
  return out.concat(ringPts(50,50,10,9,5,-Math.PI/2),[[50,50]])}
 var LEVELS=[
- {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:20,size:1,speed:1,decoy:0,sway:0,multi:0,hold:0,spread:17,
+ {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:50,size:1,speed:1,decoy:0,sway:0,multi:0,hold:0,spread:17,
   layout:(function(){var rows=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},
    {y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}],out=[];
    rows.forEach(function(row){for(var i=0;i<row.count;i++)
     out.push([row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1),row.y])});return out})()},
- {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights · some need 2 taps!",goal30:25,size:0.85,speed:0.86,decoy:0.06,sway:2,multi:0.18,hold:0,spread:15,
+ {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights · some need 2 taps!",goal30:48,size:0.85,speed:0.86,decoy:0.06,sway:2,multi:0.18,hold:0,spread:15,
   layout:gridPts([26,38,50,62,74],[38,50,62,74,85])},
- {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Tiny lights · multi-tap golds",goal30:29,size:0.74,speed:0.74,decoy:0.12,sway:3.5,multi:0.28,hold:0,spread:14,
+ {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Tiny lights · multi-tap golds",goal30:45,size:0.74,speed:0.74,decoy:0.12,sway:3.5,multi:0.28,hold:0,spread:14,
   layout:ringPts(50,26,17,12,6,-Math.PI/2).concat([[50,26]],
    ringPts(50,66,29,24,10,-Math.PI/2),ringPts(50,66,16,13,6,-Math.PI/2+0.5),[[50,66]])},
- {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"✋ Hold lights appear!",goal30:33,size:0.64,speed:0.63,decoy:0.18,sway:5,multi:0.34,hold:0.14,spread:13,
+ {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"✋ Hold lights appear!",goal30:42,size:0.64,speed:0.63,decoy:0.18,sway:5,multi:0.34,hold:0.14,spread:13,
   layout:ringPts(50,52,34,30,16,-Math.PI/2).concat(ringPts(50,52,34,30,12,-Math.PI/2+Math.PI/12)
    .map(function(p){return [50+(p[0]-50)*0.72,52+(p[1]-52)*0.72]}))},
- {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Hold + multi-tap + speedy reds",goal30:37,size:0.55,speed:0.53,decoy:0.24,sway:7,multi:0.4,hold:0.2,spread:12,
+ {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Hold + multi-tap + speedy reds",goal30:38,size:0.55,speed:0.53,decoy:0.24,sway:7,multi:0.4,hold:0.2,spread:12,
   layout:[[35,24],[50,24],[65,24],[28,34],[40,34],[50,34],[60,34],[72,34]]
    .concat(gridPts([26,38,50,62,74],[48,60,72,84]))},
- {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest, fastest — hold & multi-tap!",goal30:41,size:0.47,speed:0.45,decoy:0.3,sway:9,multi:0.45,hold:0.26,spread:11,
+ {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest, fastest — hold & multi-tap!",goal30:34,size:0.47,speed:0.45,decoy:0.3,sway:9,multi:0.45,hold:0.26,spread:11,
   layout:starPts()}
 ];
 /* scene art behind the lights, drawn in the tree's 100x122 box */
@@ -718,10 +725,18 @@ var LEVEL_ART=[
  +'<path d="M50 8 L62 44 L100 45 L70 67 L81 104 L50 82 L19 104 L30 67 L0 45 L38 44 Z" fill="url(#starFill)" stroke="#fff59d" stroke-width="2.4" stroke-linejoin="round"/>'
  +'<path d="M50 26 L57 48 L80 49 L62 62 L68 84 L50 71 L32 84 L38 62 L20 49 L43 48 Z" fill="#ffecb3" opacity="0.75"/></svg>'
 ];
-var levelSel=Math.min(LEVELS.length,Math.max(1,lsGet("clo-level",1)||1));
-var levelUnlocked=Math.min(LEVELS.length,Math.max(levelSel,lsGet("clo-unlocked",1)||1));
 var levelStars=lsGet("clo-level-stars",{})||{};
 var levelBest=lsGet("clo-level-best",{})||{};
+var levelUnlocked=Math.min(LEVELS.length,Math.max(1,lsGet("clo-unlocked",1)||1));
+if(!lsGet("clo-unlock-v2",false)){
+ /* targets rose 25 Dec (old gold goals were trivial vs real scores):
+    re-derive unlocks from scores actually earned, so a level stays
+    open only if the previous level's best meets its new target */
+ levelUnlocked=1;
+ while(levelUnlocked<LEVELS.length&&(levelBest[levelUnlocked]||0)>=LEVELS[levelUnlocked-1].goal30)levelUnlocked++;
+ lsSet("clo-unlocked",levelUnlocked);lsSet("clo-unlock-v2",true);
+}
+var levelSel=Math.min(levelUnlocked,Math.max(1,lsGet("clo-level",1)||1));
 function curLevel(){return LEVELS[(cfg&&cfg.level?cfg.level:levelSel)-1]}
 function goalFor(level,seconds,difficulty){
  var f=difficulty==="easy"?0.8:difficulty==="hard"?1.1:1;
@@ -992,6 +1007,7 @@ function renderBaubles(){
 }
 function renderHud(){
  $("hudScore").textContent=total();
+ $("scoreLbl").textContent=cfg&&cfg.mode==="timed"?"🎯 "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+" to pass":"Score";
  $("hudStreak").textContent=streak;
  $("streakStat").className="stat"+(streak>=5?" hot":"");
  var tw=targetWant();
@@ -1396,6 +1412,7 @@ function resetRound(){
  targets=[];redId=-1;redLife=0;stolenId=-1;targetKind={};tapsLeft={};holdStart={};multiDone=0;holdDone=0;hideStar();clearDistractions();
 }
 function startGame(){
+ if(levelSel>levelUnlocked){levelSel=levelUnlocked;lsSet("clo-level",levelSel);buildBaubles(levelSel);refreshStart()}
  clearFinishGuard(); /* never carry a guard into a round */
  audio();
  cfg={mode:settings.mode,seconds:settings.seconds,difficulty:settings.difficulty,level:levelSel};
@@ -1414,7 +1431,7 @@ function startGame(){
 }
 function beginPlay(){
  phase="playing";startAt=performance.now();
- if(cfg.mode==="timed")banner(curLevel().icon+" Level "+cfg.level+" · tap "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+" golds!","#ffffff",1500,true);
+ if(cfg.mode==="timed")banner(curLevel().icon+" Level "+cfg.level+" · score "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!"),"#ffffff",1500,true);
  endAt=startAt+cfg.seconds*1000;
  ensureTargets();spawnRed();renderBaubles();renderHud();
  /* first few rounds: say the rule out loud, in the game */
@@ -1474,8 +1491,8 @@ function endRound(){
  var taps=hits+misses,acc=taps?Math.round(hits/taps*100):100;
  var avg=reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):0;
  var goal=goalFor(cfg.level,cfg.seconds,cfg.difficulty);
- var passed=cfg.mode==="timed"&&hits>=goal;
- var stars=passed?(hits>=Math.ceil(goal*1.5)?3:hits>=Math.ceil(goal*1.25)?2:1):0;
+ var passed=cfg.mode==="timed"&&total()>=goal;
+ var stars=passed?(total()>=Math.ceil(goal*1.3)?3:total()>=Math.ceil(goal*1.15)?2:1):0;
  if(cfg.mode==="timed"){
   if(total()>(levelBest[cfg.level]||0)){levelBest[cfg.level]=total();lsSet("clo-level-best",levelBest)}
   if(stars>(levelStars[cfg.level]||0)){levelStars[cfg.level]=stars;lsSet("clo-level-stars",levelStars)}
@@ -1483,11 +1500,11 @@ function endRound(){
    levelUnlocked=cfg.level+1;lsSet("clo-unlocked",levelUnlocked)}
  }
  var lvlLine=cfg.mode==="practice"
-  ?"<br>"+curLevel().icon+" Level "+cfg.level+" goal is <b>"+goal+" golds</b> in a timed round — practice doesn't unlock levels."
+  ?"<br>"+curLevel().icon+" Level "+cfg.level+" target is <b>"+goal+" points</b> in a timed round — practice doesn't unlock levels."
   :passed
    ?"<br>🎉 <b>Level "+cfg.level+" complete!</b> "+"⭐".repeat(stars)
      +(cfg.level<LEVELS.length?" Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name+" unlocked!":" You beat every level! 🏆")
-   :"<br>"+curLevel().icon+" Level "+cfg.level+" goal: <b>"+hits+"/"+goal+" golds</b> — "+(goal-hits)+" more to pass!";
+   :"<br>🎯 Level "+cfg.level+" target: <b>"+total()+"/"+goal+" points</b> — "+(goal-total())+" more"+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!");
  var nextB=$("nextBtn");
  if(passed&&cfg.level<LEVELS.length){
   nextB.style.display="block";
@@ -1561,7 +1578,7 @@ function refreshStart(){
  var lb=$("levelBtn");
  lb.innerHTML=lvl.icon+" Level "+levelSel+" · "+(lvl.short||lvl.name)
   +(levelStars[levelSel]?" "+"⭐".repeat(levelStars[levelSel]):"")
-  +' <span class="lvlGoal">goal '+goalFor(levelSel,settings.seconds,settings.difficulty)+' golds ›</span>';
+  +' <span class="lvlGoal">🎯 '+goalFor(levelSel,settings.seconds,settings.difficulty)+' pts'+(levelSel<LEVELS.length?' → L'+(levelSel+1):' to win')+' ›</span>';
  var mine=board().filter(function(s){return s.seconds===settings.seconds&&(s.level||1)===levelSel});
  $("boardBtn").textContent=mine.length?"🏆 Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"🏆 Leaderboard";
 }
@@ -1954,8 +1971,10 @@ function renderLevelList(){
  $("levelList").innerHTML=LEVELS.map(function(lvl,i){
   var n=i+1,locked=n>levelUnlocked;
   var goal=goalFor(n,settings.seconds,settings.difficulty);
-  var sub=locked?"🔒 Pass Level "+(n-1)+" to unlock"
-   :lvl.tag+" · goal "+goal+" golds"
+  var prevGoal=n>1?goalFor(n-1,settings.seconds,settings.difficulty):0;
+  var sub=locked?"🔒 Score "+prevGoal+" pts on Level "+(n-1)+" to unlock"
+     +(levelBest[n-1]?" · your best "+levelBest[n-1]:"")
+   :lvl.tag+" · 🎯 "+goal+" pts to "+(n<LEVELS.length?"unlock L"+(n+1):"win")
     +(levelBest[n]?" · best "+levelBest[n]:"");
   return '<button class="lvlRow'+(n===levelSel?" sel":"")+(locked?" locked":"")+'" data-level="'+n+'"'+(locked?" disabled":"")+'>'
    +'<span class="lvlIcon">'+lvl.icon+'</span>'
