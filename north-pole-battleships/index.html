@@ -1219,12 +1219,13 @@ var SFX={
  boom:function(){noiseBurst(.75,620,.42);tone(104,.85,"sine",.42,34);
   setTimeout(function(){noiseBurst(.35,900,.14)},130);
   setTimeout(function(){noiseBurst(.3,420,.12);tone(58,.5,"sine",.18,30)},300)},
- bloop:function(){[0,.34,.68].forEach(function(d,i){
-  tone(520-i*110,.3,"sine",.16,150-i*30,d);
-  tone(1040-i*220,.16,"sine",.05,420-i*80,d+.02)})},
- bigBoom:function(){SFX.boom();[300,600].forEach(function(d){setTimeout(function(){
-  noiseBurst(.5,560,.26);tone(76,.6,"sine",.26,32)},d)});
-  setTimeout(function(){SFX.bloop()},850);setTimeout(function(){SFX.bells()},1900)},
+ bloop:function(){[0,.38,.76,1.14].forEach(function(d,i){
+  tone(560-i*110,.34,"sine",.24,140-i*25,d);
+  tone(1120-i*220,.18,"sine",.08,400-i*70,d+.02)});
+  tone(180,1.5,"sawtooth",.035,70,.1);noiseBurst(1.4,380,.07)},
+ bigBoom:function(){SFX.boom();[280,560,840].forEach(function(d){setTimeout(function(){
+  noiseBurst(.65,560,.4);tone(72,.7,"sine",.4,30)},d)});
+  setTimeout(function(){SFX.bloop()},1150);setTimeout(function(){SFX.bells()},2900)},
  splash:function(){noiseBurst(.4,1500,.15);noiseBurst(.55,620,.11);
   [0,.1,.2].forEach(function(d,i){tone(560-i*90,.2,"sine",.035,230,d)})},
  sonar:function(){[0,.45].forEach(function(d){tone(880,.55,"sine",.09,850,d);
@@ -2204,11 +2205,11 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    if(ce)ce.classList.add("boom");spawnBurst(i,sunkNames.length?"sunk":anyHit?"hit":"miss")});
   if(sunkNames.length){SFX.bigBoom();sunkNames.forEach(function(s){
     logLine(g,"You sank the "+s.name+"!")});
-   say("Hit! You sank the "+sunkNames[0].name+"!",780)}
+   say("Hit! You sank the "+sunkNames[0].name+"!",2900)}
   else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
-   logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit! Shoot again, Captain!",780)}
+   logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit! Shoot again, Captain!",1500)}
   else{SFX.splash();logLine(g,coord(results[0])+" — splash, miss.");
-   say("Miss.",780)}
+   say("Miss.",1100)}
   var won=checkWin(g);
   g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
   postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
@@ -2264,9 +2265,9 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
     if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!",650);toast(""+g.opp+" joined — battle on!")}
     else if(announce&&!quiet){bigCall(coord(announce.c)+"!");sayCoord(announce.c,g.opp+" fires");
      setTimeout(function(){
-      if(announce.sunk){SFX.bigBoom();say("Hit! They sank your "+announce.sunk+"!",780)}
-      else if(announce.r==="hit"){SFX.boom();say("Hit!",780)}
-      else{SFX.splash();say("Miss.",780)}
+      if(announce.sunk){SFX.bigBoom();say("Hit! They sank your "+announce.sunk+"!",2900)}
+      else if(announce.r==="hit"){SFX.boom();say("Hit!",1500)}
+      else{SFX.splash();say("Miss.",1100)}
       if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.",1700)}
       else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
       if(cur&&cur.id===g.id)renderBattle();
@@ -2350,9 +2351,9 @@ function testFire(g){
  if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on")){
   bigCall(coord(target)+"!");sayCoord(target,TEST_NAME+" fires");
   setTimeout(function(){
-   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",780)}
-   else if(res.hit){SFX.boom();say("Hit!",780)}
-   else{SFX.splash();say("Miss.",780)}
+   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",2900)}
+   else if(res.hit){SFX.boom();say("Hit!",1500)}
+   else{SFX.splash();say("Miss.",1100)}
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
    else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
    renderBattle();
@@ -2377,12 +2378,12 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
   var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
   setTimeout(function(){
    if(res.sunk){SFX.bigBoom();logLine(g,"Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
-    say("Hit! The Grinch sank your "+res.sunk.name+"!",780);mem.queue=[]}
+    say("Hit! The Grinch sank your "+res.sunk.name+"!",2900);mem.queue=[]}
    else if(res.hit){SFX.boom();logLine(g,"Grinch "+coord(target)+" — HIT!");
-    say("Hit!",780);var r=Math.floor(target/10),c=target%10;
+    say("Hit!",1500);var r=Math.floor(target/10),c=target%10;
     [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];
      if(rr>=0&&rr<=9&&cc>=0&&cc<=9)mem.queue.push(rr*10+cc)})}
-   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss.",780)}
+   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss.",1100)}
    var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
    if(won){SFX.sad();say("The Grinch sank your whole fleet!",1700)}
    saveGames();renderBattle();
