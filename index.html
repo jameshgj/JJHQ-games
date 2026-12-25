@@ -568,6 +568,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 .hero-family .name-set{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 .hero-family .name-box{background:rgba(43,33,64,.30)!important;border:0!important}
 </style>
+<style>
+#settingsOverlay .fl-card{background:linear-gradient(165deg,#241743,#3d1e6e 55%,#5b2ea6);color:#fff;border:1px solid rgba(255,255,255,.30)}
+#settingsOverlay .fl-head h2{color:#fff}
+#settingsOverlay .fl-back{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+#settingsOverlay .fl-settings-item{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.20);border-radius:16px;padding:13px 15px;margin:10px 0}
+#settingsOverlay .fl-settings-item>b{font-size:16px;color:#ffe066}
+#settingsOverlay .fl-muted{color:rgba(255,255,255,.88);line-height:1.5}
+#settingsOverlay .info-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#settingsOverlay .info-links a{background:rgba(255,224,102,.92);color:#3a2400;font-weight:900;font-size:13px;padding:8px 12px;border-radius:999px;text-decoration:none}
+</style>
 </head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -2356,12 +2366,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 </style>
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
   <div class="fl-card">
-    <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>Settings</h2></div>
+    <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>ℹ️ About JJHQ Games</h2></div>
     <div class="fl-settings-item"><b>✨ What's new this week</b>
       <p class="fl-muted">🆕 <b>Elf vs Santa Connect Four</b> — live, play family anywhere, turns can take minutes or days.<br>
       🆕 <b>Santa Elf Bowling</b>, <b>Brighton Seagull</b> and <b>Critter Rescue</b> (30 levels!) are live.<br>
       🔜 Coming soon: <b>North Pole Battleships</b> and <b>Cousin Sunday Stories</b>, a read-together book.<br>
-      🏆 Every game now shows its top scorer, and tiles show the top two players.</p></div>
+      🏆 Every game now shows its top scorer, and tiles show the top two players.</p><div class="info-links"><a href="connect-four/">▶ Connect Four</a><a href="elf-bowling/">▶ Elf Bowling</a><a href="brighton-seagull/">▶ Seagull</a><a href="critter-rescue/">▶ Critter Rescue</a></div></div>
     <div class="fl-settings-item"><b>🎮 Playing together</b>
       <p class="fl-muted">Games marked <b>⚔️ Live competitive</b> are played against family, live or over days. If it's your turn, a big alert pops up wherever you are on the site — tap it to jump straight in. Challenge someone by name, or leave an open game anyone can join. Unaccepted challenges expire after 48 hours.</p></div>
     <div class="fl-settings-item"><b>👤 Your profile</b>
@@ -2369,7 +2379,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="fl-settings-item"><b>✏️ Names &amp; scores</b>
       <p class="fl-muted">One-word names, please. Changing your name (in your profile) takes your leaderboard scores and trophies with you. Scores live safely on the leaderboard, not your phone — clear your cookies and they're still there when you type your name back in. If a name is already playing on another device, we'll check it's really you.</p></div>
     <div class="fl-settings-item"><b>🏆 Leaderboards</b>
-      <p class="fl-muted">Gold trophy on a tile is the leader, silver is second. Tap the trophy in your profile row for every game's board. Finishing a game shows where you rank straight away.</p></div>
+      <p class="fl-muted">Gold trophy on a tile is the leader, silver is second. Tap the trophy in your profile row for every game's board. Finishing a game shows where you rank straight away.</p><div class="info-links"><a href="leaderboards/">🏆 All leaderboards</a></div></div>
     <div class="fl-settings-item"><b>📱 Handy tips</b>
       <p class="fl-muted">Add JJHQ Games to your home screen for one-tap play. Games keep working offline once loaded, and scores sync when you're back. Sound off? Check the silent switch — the speaker icon in each game tests it.</p></div>
     <div class="fl-settings-item"><b>📤 Share</b><p class="fl-muted">Send JJHQ Games &amp; Books to family.</p>
