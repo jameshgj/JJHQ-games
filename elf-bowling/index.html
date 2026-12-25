@@ -43,7 +43,7 @@ h1{font-family:"Baloo 2",sans-serif;font-size:clamp(30px,8.5vw,44px);margin:0;li
 .q{font-family:"Baloo 2";font-size:32px;text-align:center;margin:28px 0 16px}.dots{text-align:center;font-size:20px;letter-spacing:6px}
 .ans{display:block;width:100%;margin:10px 0;padding:18px;font-size:22px;font-weight:900;border-radius:22px;border:3px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff}
 input{width:100%;padding:16px;font-size:22px;border-radius:18px;border:0;text-align:center;font-weight:900}
-.hud{display:flex;gap:6px;align-items:center;font-weight:900;flex-wrap:nowrap;white-space:nowrap;font-size:15px}.hud .chip{padding:8px 10px}.hud .home-pill{padding:8px 11px}.hud .sp{flex:1}
+.hud .chip{min-width:44px;min-height:44px}.hud{display:flex;gap:6px;align-items:center;font-weight:900;flex-wrap:nowrap;white-space:nowrap;font-size:15px}.hud .chip{padding:8px 10px}.hud .home-pill{padding:8px 11px}.hud .sp{flex:1}
 #wrap{position:relative;flex:1;min-height:430px;margin-top:10px;border-radius:26px;overflow:hidden;box-shadow:0 14px 30px rgba(0,0,0,.35)}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 #santa{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:rgba(255,255,255,.88);color:#5b1220;border-radius:999px;padding:4px 14px;font-weight:900;font-size:26px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;transition:opacity .35s}
@@ -188,19 +188,24 @@ let setup={frames:5,speed:"cosy",done:false};try{Object.assign(setup,JSON.parse(
 let muted=store.get("elf_muted")==="1",best=+store.get("elf_best")||0;
 const playerName=()=>store.get("jjhq_player_name")||"";
 /* audio */
-let AC=null,master=null;
-function audio(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;const c=AC.createDynamicsCompressor();master.connect(c);c.connect(AC.destination)}if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
-function tone(f0,f1,d,type="sine",v=.25,when=0){const ac=audio();if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.05)}
+let AC=null,master=null,revNode=null;
+/* Realism pass (overnight audit, Battleships standard): layered cues
+   (transient + body + breath/noise) into a generated workshop reverb,
+   gentle compression only instead of the default heavy squash. */
+function audio(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1.15;const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=18;c.ratio.value=3.5;c.attack.value=.003;c.release.value=.18;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=9000;lp.Q.value=.2;master.connect(lp);lp.connect(c);c.connect(AC.destination)}if(AC.state==="suspended"){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{})}return AC}catch(e){return null}}
+function shopReverb(ac){if(revNode)return revNode;const dur=1.1,n=Math.floor(ac.sampleRate*dur),ir=ac.createBuffer(2,n,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}revNode=ac.createConvolver();revNode.buffer=ir;const wet=ac.createGain();wet.gain.value=.3;const damp=ac.createBiquadFilter();damp.type="lowpass";damp.frequency.value=3600;revNode.connect(damp);damp.connect(wet);wet.connect(master);return revNode}
+function sendOut(ac,g,wetAmt){g.connect(master);if(wetAmt){const wg=ac.createGain();wg.gain.value=wetAmt;g.connect(wg);wg.connect(shopReverb(ac))}}
+function tone(f0,f1,d,type="sine",v=.25,when=0){const ac=audio();if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);sendOut(ac,g,.2);o.start(t);o.stop(t+d+.05)}
 /* crafted procedural audio: formant elf voices, wood, bells, roll */
 function noiseBuf(ac,d){const b=ac.createBuffer(1,Math.max(1,ac.sampleRate*d|0),ac.sampleRate),ch=b.getChannelData(0);let last=0;for(let i=0;i<ch.length;i++){const w=Math.random()*2-1;last=(last+.28*w)/1.28;ch[i]=(w*.55+last*.9)*(1-i/ch.length)}return b}
-function noise(d=.3,v=.3,fq=800,when=0,type="bandpass",q=1.1,sweepTo){const ac=audio();if(!ac)return;const t=ac.currentTime+when,src=ac.createBufferSource();src.buffer=noiseBuf(ac,d);const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(fq,t);if(sweepTo)f.frequency.exponentialRampToValueAtTime(sweepTo,t+d);const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+d+.05)}
+function noise(d=.3,v=.3,fq=800,when=0,type="bandpass",q=1.1,sweepTo){const ac=audio();if(!ac)return;const t=ac.currentTime+when,src=ac.createBufferSource();src.buffer=noiseBuf(ac,d);const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(fq,t);if(sweepTo)f.frequency.exponentialRampToValueAtTime(sweepTo,t+d);const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);src.connect(f);f.connect(g);sendOut(ac,g,.26);src.start(t);src.stop(t+d+.05)}
 /* little voice: sawtooth through two formant bandpasses + vibrato = squeaky character, not a beep */
 function voice(f0,f1,d,v=.3,when=0,bright=1){const ac=audio();if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator();o.type="triangle";o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(60,f1),t+d);
  const vib=ac.createOscillator(),vg=ac.createGain();vib.frequency.value=5.5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f0*.012,t+d*.6);vib.connect(vg);vg.connect(o.frequency);
  const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.setValueAtTime(v,t+d*.65);g.gain.exponentialRampToValueAtTime(.001,t+d);
  [[720*bright,.9],[1500*bright,.28]].forEach(([fq,amt])=>{const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.value=fq;f.Q.value=1.1;const fg=ac.createGain();fg.gain.value=amt;o.connect(f);f.connect(fg);fg.connect(g)});
  const sub=ac.createOscillator(),sg=ac.createGain();sub.type="sine";sub.frequency.setValueAtTime(f0,t);sub.frequency.exponentialRampToValueAtTime(Math.max(60,f1),t+d);sg.gain.value=.5;sub.connect(sg);sg.connect(g);
- g.connect(master);o.start(t);vib.start(t);sub.start(t);o.stop(t+d+.05);vib.stop(t+d+.05);sub.stop(t+d+.05)}
+ sendOut(ac,g,.36);noise(d,v*.10,1700*bright,when,"bandpass",.8,1100*bright);o.start(t);vib.start(t);sub.start(t);o.stop(t+d+.05);vib.stop(t+d+.05);sub.stop(t+d+.05)}
 const ELF_KINDS=["squeak","whee","ooh","giggle","dizzy","yip"];
 function elfVoice(kind,hi=1,when=0){kind=kind||ELF_KINDS[Math.random()*ELF_KINDS.length|0];const b=520*hi*(0.97+Math.random()*.06);
  if(kind==="squeak"){voice(b*1.2,b*1.5,.09,.26,when);voice(b*1.35,b*1.05,.10,.20,when+.10)}
@@ -212,26 +217,26 @@ function elfVoice(kind,hi=1,when=0){kind=kind||ELF_KINDS[Math.random()*ELF_KINDS
 const squeak=(hi=1)=>elfVoice(null,hi);
 const giggle=()=>elfVoice("giggle",1+Math.random()*.25);
 const ooh=()=>elfVoice("ooh",.95);
-function woodClack(when=0,v=.32){noise(.05,v*.7,900,when,"lowpass");[392,587,880].forEach((f,i)=>tone(f,f*.94,.10-i*.02,"triangle",v*(.42-i*.11),when));tone(165,98,.12,"sine",v*.7,when)}
-function pinClatter(n=6){for(let i=0;i<n;i++)woodClack(i*(.045+Math.random()*.07),.34-i*.025)}
-function bell(f,when=0,v=.16){[1,2.02,2.99].forEach((m,i)=>tone(f*m,f*m*.998,.5-i*.12,"sine",v/(i*1.8+1),when))}
-const jingle=(n=8)=>{const notes=[659,659,659,659,659,659,659,784,523,587,659];notes.slice(0,n).forEach((f,i)=>{bell(f,i*.155,.10);tone(f,f,.2,"triangle",.15,i*.155)})};
-function santaHo(){[0,.34,.68].forEach((w,i)=>{voice(165-i*10,118-i*6,.28,.40,w,.5);noise(.16,.05,320,w,"lowpass")});bell(1568,1.02,.12);bell(2093,1.16,.12)}
+function woodClack(when=0,v=.32){noise(.05,v*.95,1100,when,"bandpass",1.6,500);[392,587,880].forEach((f,i)=>tone(f,f*.94,.10-i*.02,"triangle",v*(.42-i*.11),when));tone(165,98,.12,"sine",v*.95,when)}
+function pinClatter(n=6){for(let i=0;i<n;i++)woodClack(i*(.045+Math.random()*.07),.36-i*.025);[0,.12,.24].forEach((w,i)=>tone(150-i*22,72,.18,"sine",.16,w));noise(.35,.12,700,.05,"lowpass",.8,220)}
+function bell(f,when=0,v=.16){[1,2.02,2.99,4.4].forEach((m,i)=>tone(f*m,f*m*.998,.55-i*.1,"sine",v/(i*1.8+1),when));noise(.03,v*.4,6800,when,"highpass")}
+const jingle=(n=8)=>{const notes=[1319,1319,1319,1319,1319,1319,1319,1568,1047,1175,1319];notes.slice(0,n).forEach((f,i)=>{bell(f,i*.155,.13);noise(.04,.05,7200,i*.155,"highpass")})};
+function santaHo(){[0,.34,.68].forEach((w,i)=>{voice(165-i*10,118-i*6,.28,.36,w,.5);tone(82-i*5,62,.3,"sine",.16,w);noise(.16,.06,320,w,"lowpass")});bell(1568,1.02,.12);bell(2093,1.16,.12)}
 /* level-load sound: knock-knock on the workshop door + elf whee + sleigh-bell shake.
    Deliberately NOT a ding/jingle melody (James: too similar to other games). */
-function levelLoadSound(){woodClack(0,.34);woodClack(.17,.30);elfVoice("whee",1.05,.30);
- for(let i=0;i<7;i++)noise(.045,.10,5200+Math.random()*1800,.34+i*.07,"highpass");
- voice(175,132,.24,.28,.62,.5)}
+function levelLoadSound(){woodClack(0,.26);woodClack(.17,.22);elfVoice("whee",1.05,.30);
+ for(let i=0;i<7;i++)noise(.045,.07,5200+Math.random()*1800,.34+i*.07,"highpass");
+ voice(175,132,.24,.22,.62,.5)}
 /* bonus fanfare: rising elf yips + sleigh bells + Santa ho — exciting, unmistakable */
 function bonusFanfare(){[0,.13,.26,.39].forEach((w,i)=>elfVoice("yip",.95+i*.18,w));
  for(let i=0;i<10;i++)noise(.05,.12,5600+Math.random()*1600,i*.075,"highpass");
- [523,659,784,1047].forEach((f,i)=>tone(f,f,.34,"triangle",.20,.18+i*.13));
+ [1047,1319,1568,2093].forEach((f,i)=>bell(f,.18+i*.13,.14));
  setTimeout(santaHo,620);setTimeout(()=>elfVoice("giggle",1.25),1150)}
 function iceCrackSound(){noise(.16,.34,3400,0,"highpass");noise(.28,.22,2100,.05,"bandpass",1.4,500);
  [2480,1860,1320].forEach((f,i)=>tone(f,f*.55,.16,"sine",.14,i*.055));elfVoice("yip",1.15,.12)}
-function rollSound(){const ac=audio();if(!ac)return;const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf(ac,2.2);src.loop=true;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(240,t);f.frequency.linearRampToValueAtTime(620,t+1.1);f.frequency.linearRampToValueAtTime(300,t+2);const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.34,t+.25);g.gain.setValueAtTime(.34,t+1.35);g.gain.exponentialRampToValueAtTime(.001,t+2.1);src.connect(f);f.connect(g);g.connect(master);src.start(t);src.stop(t+2.2);
- const o=ac.createOscillator(),og=ac.createGain();o.type="sine";o.frequency.setValueAtTime(58,t);o.frequency.linearRampToValueAtTime(86,t+1.2);og.gain.setValueAtTime(.10,t);og.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(og);og.connect(master);o.start(t);o.stop(t+2.1);
- for(let i=0;i<5;i++)noise(.05,.05,900+i*160,.3+i*.34,"bandpass",3)}
+function rollSound(){const ac=audio();if(!ac)return;const t=ac.currentTime,src=ac.createBufferSource();src.buffer=noiseBuf(ac,2.2);src.loop=true;const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.setValueAtTime(240,t);f.frequency.linearRampToValueAtTime(620,t+1.1);f.frequency.linearRampToValueAtTime(300,t+2);const g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.23,t+.25);g.gain.setValueAtTime(.23,t+1.35);g.gain.exponentialRampToValueAtTime(.001,t+2.1);src.connect(f);f.connect(g);sendOut(ac,g,.18);src.start(t);src.stop(t+2.2);
+ const o=ac.createOscillator(),og=ac.createGain();o.type="sine";o.frequency.setValueAtTime(58,t);o.frequency.linearRampToValueAtTime(86,t+1.2);og.gain.setValueAtTime(.07,t);og.gain.exponentialRampToValueAtTime(.001,t+2);o.connect(og);sendOut(ac,og,.1);o.start(t);o.stop(t+2.1);
+ for(let i=0;i<5;i++)noise(.05,.06,900+i*160,.3+i*.34,"bandpass",3);[196,294,392].forEach((f,i)=>tone(f,f*.97,.8,"triangle",.025,.25+i*.4))}
 const crash=()=>{pinClatter(8);[0,1,2].forEach(i=>setTimeout(()=>elfVoice(null,1+Math.random()*.5),60+i*110))};
 addEventListener("pointerdown",()=>audio(),{passive:true});
 /* scoring (pure, testable) */

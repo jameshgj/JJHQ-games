@@ -505,7 +505,17 @@
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"></head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="sweep5-fixes">/* Overnight sweep 5 (25 Dec 2026): last-page "Read again" button
+   ran off the right edge at phone widths; nav children may shrink. */
+nav{min-width:0}
+nav button{min-width:0}
+.count{min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){
+  nav{gap:6px}
+  nav button{padding:11px 10px;font-size:16px}
+  .count{font-size:12.5px;padding:6px 7px}
+}
+</style></head>
 <body class="is-cover">
 <div class="stars" id="stars" aria-hidden="true"></div>
 <main>

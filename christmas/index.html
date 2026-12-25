@@ -186,12 +186,12 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 #resTitle{font-size:22px;font-weight:900;margin:2px 0}
 #resStats{color:#cfe3ff;font-weight:700;line-height:1.55;font-size:15px}
 #nameRow{display:none;gap:8px;margin-top:12px}
-#nameInput{flex:1;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:12px 14px;font:inherit;font-weight:700}
-#saveBtn{background:#2e7d32;border-radius:14px;padding:12px 18px;font-weight:900}
+#nameInput{min-height:44px;flex:1;min-width:0;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;padding:12px 14px;font:inherit;font-weight:700}
+#saveBtn{min-height:44px;background:#2e7d32;border-radius:14px;padding:12px 18px;font-weight:900}
 #savedMsg{color:#69f0ae;font-weight:800;margin-top:10px;display:none}
 .lbRow{display:flex;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.09);font-weight:700}
 .lbRow .rank{width:30px;text-align:center;font-weight:900;color:#ffd54f}
-.lbRow .who{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbRow .who{display:flex;align-items:center;min-height:44px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbRow .meta{font-size:12px;color:#a9c6f5;font-weight:700}
 .lbRow .pts{font-size:20px;font-weight:900}
 .lbRow .syncing{color:#ffd54f;font-weight:900}
@@ -401,6 +401,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button class="chip" id="boardBtn">🏆 Best: —</button>
         <button class="iconBtn" id="gearBtn" aria-label="Settings">⚙️</button>
       </div>
+      <p style="text-align:center;color:#a9c6f5;font-weight:700;font-size:12.5px;margin:8px 0 0">🔊 No sound? Check the silent switch!</p>
     </div>
     <div id="gameBtns">
       <button class="chip" id="restartBtn">↻ Restart</button>
@@ -788,23 +789,115 @@ function buildCycle(cycle){
 }
 
 /* ---------- audio ---------- */
-var AC=null;
-function audio(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC}
+/* Battleships-standard chain (overnight audit batch 2): gentle
+   compressor + 9kHz lowpass, generated hall reverb (1.6s normalised
+   stereo IR, wet .3) fed by every voice, master 2.2. Bells are struck
+   partials + clapper, jingles are shaken sleigh-bell noise, Santa is a
+   formant voice — no plain sine beeps. Gameplay unchanged. */
+var AC=null,MASTER=null,REV=null,NOISEBUF=null;
+function audio(){
+ if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+ if(AC&&!MASTER){
+  var comp=AC.createDynamicsCompressor();
+  comp.threshold.value=-10;comp.ratio.value=3.5;comp.attack.value=0.004;comp.release.value=0.18;
+  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=9000;
+  MASTER=AC.createGain();MASTER.gain.value=3.2;
+  MASTER.connect(comp);comp.connect(lp);lp.connect(AC.destination);
+  var len=Math.floor(AC.sampleRate*1.6),ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(var ch=0;ch<2;ch++){var d=ir.getChannelData(ch),last=0;
+   for(var i=0;i<len;i++){var w=Math.random()*2-1;last=last*0.55+w*0.45;
+    d[i]=last*Math.pow(1-i/len,2)*0.016;}}
+  var conv=AC.createConvolver();conv.buffer=ir;
+  var wet=AC.createGain();wet.gain.value=0.3;
+  REV=AC.createGain();REV.connect(conv);conv.connect(wet);wet.connect(MASTER);
+  NOISEBUF=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+  var nd=NOISEBUF.getChannelData(0);
+  for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
+ }
+ if(AC&&AC.state==="suspended")AC.resume().catch(function(){});
+ return AC;
+}
+function aout(node){node.connect(MASTER);node.connect(REV)}
+function mfreq(midi){return 440*Math.pow(2,(midi-69)/12)}
 function tone(midi,dur,type,vol,when){
  if(!settings.sound)return;var ac=audio();if(!ac)return;
  var t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
- o.type=type||"triangle";o.frequency.value=440*Math.pow(2,(midi-69)/12);
- g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.22,t+0.015);
- g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.35));
- o.connect(g).connect(ac.destination);o.start(t);o.stop(t+(dur||0.35)+0.05);
+ o.type=type||"triangle";o.frequency.value=mfreq(midi);
+ var v=vol||0.22,dd=dur||0.35;
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+0.012);
+ g.gain.exponentialRampToValueAtTime(Math.max(0.0002,v*0.35),t+dd*0.55);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dd);
+ o.connect(g);aout(g);o.start(t);o.stop(t+dd+0.05);
+ /* quiet octave body so sine/triangle cues are never a bare beep */
+ if(o.type==="sine"||o.type==="triangle"){
+  var o2=ac.createOscillator(),g2=ac.createGain();
+  o2.type="sine";o2.frequency.value=mfreq(midi)*2;
+  g2.gain.setValueAtTime(0.0001,t);g2.gain.exponentialRampToValueAtTime(v*0.28,t+0.01);
+  g2.gain.exponentialRampToValueAtTime(0.0001,t+dd*0.6);
+  o2.connect(g2);aout(g2);o2.start(t);o2.stop(t+dd*0.6+0.05);
+ }
 }
-function bell(midi,when){tone(midi,0.5,"sine",0.16,when);tone(midi+12,0.35,"sine",0.07,when)}
+function nburst(dur,vol,freq,type,when,fTo){
+ if(!settings.sound)return;var ac=audio();if(!ac)return;
+ var t=ac.currentTime+(when||0),src=ac.createBufferSource();
+ src.buffer=NOISEBUF;src.loop=true;src.playbackRate.value=0.9+Math.random()*0.2;
+ var f=ac.createBiquadFilter();f.type=type||"bandpass";f.Q.value=1.1;
+ f.frequency.setValueAtTime(freq,t);
+ f.frequency.exponentialRampToValueAtTime(Math.max(60,fTo||freq*0.5),t+dur);
+ var g=ac.createGain();
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.006);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ src.connect(f);f.connect(g);aout(g);
+ src.start(t,Math.random()*1.5);src.stop(t+dur+0.02);
+}
+/* Struck bell: inharmonic partials + clapper tick. */
+function bell(midi,when,vol){
+ var v=vol||0.11,f=mfreq(midi);
+ tone(midi,0.42,"sine",v,when);
+ tone(midi+17.5,0.32,"sine",v*0.34,when);   /* 2.76x partial */
+ tone(midi+29.2,0.18,"sine",v*0.14,when);   /* 5.4x partial */
+ nburst(0.03,v*0.35,5400,"bandpass",when,3600);
+}
+/* Formant voice (Santa / grinch): sawtooth through sweeping bandpass. */
+function voice(midi,vol,when,dur,drop){
+ if(!settings.sound)return;var ac=audio();if(!ac)return;
+ var t=ac.currentTime+(when||0),o=ac.createOscillator(),bp=ac.createBiquadFilter(),g=ac.createGain();
+ var f=mfreq(midi);o.type="sawtooth";
+ o.frequency.setValueAtTime(f,t);
+ o.frequency.exponentialRampToValueAtTime(f*(drop||0.78),t+dur);
+ bp.type="bandpass";bp.Q.value=2.0;
+ bp.frequency.setValueAtTime(f*3.4,t);
+ bp.frequency.exponentialRampToValueAtTime(f*2.0,t+dur);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.025);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+ o.connect(bp);bp.connect(g);aout(g);o.start(t);o.stop(t+dur+0.05);
+ nburst(dur*0.7,vol*0.14,f*6,"bandpass",when,f*3);
+}
 function buzz(p){if(settings.haptics&&navigator.vibrate)navigator.vibrate(p)}
-function sfxBad(){tone(45,0.25,"sawtooth",0.14);tone(44,0.3,"sawtooth",0.12,0.05);tone(36,0.35,"sine",0.16,0.08);buzz([60,40,60])}
-function sfxMiss(){tone(52,0.15,"sine",0.08)}
-function sfxStar(){[88,91,95,98].forEach(function(m,i){bell(m,i*0.07)});buzz(40)}
-function sfxHo(){[0,0.22,0.44].forEach(function(d){tone(53,0.16,"sawtooth",0.05,d);tone(41,0.16,"triangle",0.1,d)})}
-function sfxJingle(){for(var i=0;i<6;i++)tone(96+((i*7)%5),0.18,"sine",0.05,i*0.09)}
+function sfxBad(){
+ voice(45,0.16,0,0.26,0.72);voice(44,0.13,0.06,0.28,0.7);
+ tone(36,0.35,"sine",0.13,0.05);
+ nburst(0.09,0.08,700,"bandpass",0,260);
+ buzz([60,40,60]);
+}
+function sfxMiss(){
+ tone(52,0.16,"triangle",0.13);
+ nburst(0.05,0.07,900,"bandpass",0,420);
+}
+function sfxStar(){
+ [88,91,95,98].forEach(function(m,i){bell(m,i*0.07,0.055)});
+ nburst(0.4,0.04,7600,"bandpass",0.05,5200);
+ buzz(40);
+}
+function sfxHo(){
+ [0,0.22,0.44].forEach(function(d,i){voice(53-i*2,0.17,d,0.19,0.8);tone(41-i*2,0.18,"triangle",0.07,d)});
+}
+function sfxJingle(){
+ for(var i=0;i<6;i++){
+  bell(96+((i*7)%5),i*0.09,0.04);
+  nburst(0.045,0.045,7200,"bandpass",i*0.09,5400);
+ }
+}
 
 /* ---------- game state ---------- */
 var phase="idle"; /* idle countdown playing done */
@@ -1006,17 +1099,17 @@ function playSongNote(){
  if(!note)return;
  bell(note.midi);
  if(songPos>=8)sfxJingleSoft();
- if(note.start&&songPos>=16){tone(note.bass,0.9,"triangle",0.16);tone(note.bass+7,0.9,"sine",0.07)}
+ if(note.start&&songPos>=16){tone(note.bass,0.9,"triangle",0.09);tone(note.bass+7,0.9,"sine",0.05)}
  songPos++;
  if(songPos>=song.notes.length){
   bonus+=5;blaze=true;chorusDone=true;
-  [72,76,79,84].forEach(function(m,i){bell(m+Math.min(songCycle*2,6),i*0.09)});
+  [72,76,79,84].forEach(function(m,i){bell(m+Math.min(songCycle*2,6),i*0.09,0.07)});
   banner("🎵 Song complete! +5","#ffd54f",1600);buzz([50,50,50,50,120]);
   songCycle++;song=buildCycle(songCycle);songPos=0;
   setTimeout(function(){if(total()<35)blaze=false;renderBaubles()},2200);
  }
 }
-function sfxJingleSoft(){tone(98,0.15,"sine",0.035);tone(101,0.15,"sine",0.03,0.06)}
+function sfxJingleSoft(){bell(98,0,0.045);bell(101,0.06,0.04);nburst(0.04,0.035,7200,"bandpass",0,5400)}
 
 function breakStreak(){streak=0;ladderStep=0;if(cfg&&phase==="playing")ensureTargets()}
 function songBack(){songPos=Math.max(0,songPos-2)}
@@ -1031,7 +1124,7 @@ function tapBauble(id){
   renderBaubles();return;
  }
  if(targets.indexOf(id)>=0&&targetKind[id]==="multi"&&(tapsLeft[id]||1)>1){
-  tapsLeft[id]--;tone(70+(3-tapsLeft[id])*6,0.12,"triangle",0.14);buzz(12);
+  tapsLeft[id]--;tone(70+(3-tapsLeft[id])*6,0.12,"triangle",0.17);buzz(12);
   floater(b.x,b.y,tapsLeft[id]+" more!");
   renderBaubles();return;
  }
@@ -1060,11 +1153,11 @@ function countHit(id){
   else if(streak===15&&cfg.difficulty!=="easy"){banner("⚡⚡ 3 GOLDS!","#ffd54f",1000);sfxJingle()}
   playSongNote();
   /* streak ladder shimmer under melody */
-  tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.05);
+  tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.09);
   ladderStep++;
   if(streak%10===0){/* PERFECT: 10 golds in a row, no miss/red/timeout — bonus points */
    bonus+=5;perfects++;
-   [0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06)});
+   [0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06,0.06)});
    ladderBase=Math.min(6,ladderBase+2);banner("✨ PERFECT "+streak+"! +5","#ffd54f",1100);buzz([30,40,30])}
   buzz(18);
   floater(b.x,b.y,"+1");
@@ -1288,11 +1381,11 @@ function startGame(){
  resetRound();setScreen("game");renderBaubles();renderHud();
  if(cfg.mode==="practice"){beginPlay();return}
  phase="countdown";
- var n=3;banner(n,"#fff",650);tone(72,0.2,"triangle",0.15);
+ var n=3;banner(n,"#fff",650);tone(72,0.2,"triangle",0.16);
  var iv=setInterval(function(){
   n--;
-  if(n>0){banner(n,"#fff",650);tone(72,0.2,"triangle",0.15)}
-  else{clearInterval(iv);banner("GO! 🎄","#69f0ae",600);tone(84,0.35,"triangle",0.2);beginPlay()}
+  if(n>0){banner(n,"#fff",650);tone(72,0.2,"triangle",0.16)}
+  else{clearInterval(iv);banner("GO! 🎄","#69f0ae",600);tone(84,0.35,"triangle",0.16);bell(96,0,0.06);beginPlay()}
  },700);
  tickTimer=iv;
 }
@@ -1353,7 +1446,7 @@ function tick(){
 function endRound(){
  phase="done";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
  targets=[];redId=-1;targetKind={};tapsLeft={};holdStart={};
- [72,76,79,84].forEach(function(m,i){bell(m,i*0.1)});
+ [72,76,79,84].forEach(function(m,i){bell(m,i*0.1,0.07)});
  buzz([60,60,120]);
  var taps=hits+misses,acc=taps?Math.round(hits/taps*100):100;
  var avg=reactions.length?Math.round(reactions.reduce(function(a,b){return a+b},0)/reactions.length):0;

@@ -80,7 +80,7 @@
   .hud-value { font-size: 24px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 #000; white-space: nowrap; overflow: hidden; }
   .hud-sub { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.82); text-shadow: 1px 1px 0 #000; }
   .hud-btns { display: flex; flex-direction: column; gap: 4px; }
-  .hud-btns button { min-height: 28px; padding: 0 9px; font-size: 14px; font-weight: 900; line-height: 1; }
+  .hud-btns button { min-width: 44px; min-height: 44px; padding: 0 9px; font-size: 14px; font-weight: 900; line-height: 1; }
   .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 768px; margin: 0 auto; padding: 6px 0 8px; font-size: 11px; font-weight: 900; }
   .chip { display: inline-flex; align-items: center; gap: 4px; border: 2px solid #000; background: rgba(0,0,0,.55); padding: 2px 6px; color: #fff; }
   .chip img { width: 16px; height: 16px; }
@@ -106,7 +106,7 @@
     top: calc(8px + env(safe-area-inset-top, 0px));
     left: calc(8px + env(safe-area-inset-left, 0px));
     display: inline-flex; align-items: center; gap: 4px;
-    min-width: 44px; min-height: 40px; padding: 0 9px;
+    min-width: 44px; min-height: 44px; padding: 0 9px;
     font-size: 13px; line-height: 1; text-decoration: none;
     /* compact dark chip with gold text: small footprint, but it reads
        instantly against sky, HUD and panels alike */
@@ -203,7 +203,7 @@
   .sprite-row img { width: 100%; height: 100%; }
   #playBtn { margin-top: 14px; width: 100%; padding: 14px 8px; font-size: 24px; }
   .level-row { display:flex; gap:6px; margin-top:12px; }
-  .level-chip { flex:1; padding:8px 2px; font-size:14px; font-weight:900; }
+  .level-chip { flex:1; min-height:44px; padding:8px 2px; font-size:14px; font-weight:900; }
   .level-chip.sel { outline:3px solid #ffd83d; outline-offset:-3px; }
   .level-chip:disabled { opacity:.45; }
   .level-goal { margin-top:8px; text-align:center; font-size:14px; font-weight:900; line-height:1.35; }
@@ -212,7 +212,7 @@
     font-size:13px; font-weight:900; text-shadow:1px 1px 0 #000; z-index:5; }
   #nextBtn { margin-top:10px; width:100%; padding:12px 8px; font-size:20px; }
   .menu-row { margin-top: 10px; display: flex; gap: 8px; }
-  .menu-row .mc-btn { flex: 1; min-width: 0; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
+  .menu-row .mc-btn { flex: 1; min-width: 0; min-height: 44px; padding: 10px 4px; font-size: 14px; white-space: nowrap; }
   .menu-row .gear-btn { flex: 0 0 56px; font-size: 20px; }
   .menu-row.small-row { margin-top: 8px; }
   .menu-row.small-row .mc-btn { padding: 7px 4px; font-size: 13px; }
@@ -333,7 +333,7 @@
   .post-row button { padding: 8px 12px; }
   .form-error { margin-top: 4px; font-size: 14px; font-weight: 700; color: #8f1d14; }
   #againBtn { margin-top: 16px; width: 100%; padding: 12px 8px; font-size: 20px; }
-  #backBtn { margin-top: 8px; width: 100%; padding: 9px 8px; font-size: 15px; }
+  #backBtn { margin-top: 8px; width: 100%; min-height: 44px; padding: 9px 8px; font-size: 15px; }
 
   /* ---------- finish guard (anti tap-through) ----------
      Frantic end-of-round tapping used to carry straight into Play
@@ -495,7 +495,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </div>
           <p class="best-line" id="shareStatus" role="status" aria-live="polite" hidden></p>
           <p class="best-line" id="menuBest" hidden></p>
-          <p class="version-line">Updated Dec 24, 2026</p>
+          <p class="version-line">🔊 No sound? Check the silent switch! · Updated Dec 24, 2026</p>
         </div>
       </div>
     </div>
@@ -1457,16 +1457,54 @@ function makeSprites() {
 
 class Sfx {
   ctx = null;
+  master = null;
+  rev = null;
+  noiseBuf = null;
   muted = false;
 
+  /* Battleships-standard chain (overnight audit batch 2): gentle
+     compressor + 9kHz lowpass, generated cave-ish reverb (1.4s damped
+     stereo IR, wet .2) fed by every voice, master 2.4 so cues sit
+     ~0.3-0.6 peak instead of the old 0.09-0.2 square beeps. */
   ensure() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) this.ctx = new AC();
+      if (this.ctx) {
+        const ctx = this.ctx;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10; comp.ratio.value = 3.5;
+        comp.attack.value = 0.004; comp.release.value = 0.18;
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass"; lp.frequency.value = 9000;
+        this.master = ctx.createGain(); this.master.gain.value = 2.4;
+        this.master.connect(comp); comp.connect(lp); lp.connect(ctx.destination);
+        const len = Math.floor(ctx.sampleRate * 1.4);
+        const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = last * 0.72 + w * 0.28; /* damped, cave-dark tail */
+            d[i] = last * Math.pow(1 - i / len, 2.2) * 0.023; /* normalised: raw IR conv gain ~43x */
+          }
+        }
+        const conv = ctx.createConvolver(); conv.buffer = ir;
+        const wet = ctx.createGain(); wet.gain.value = 0.2;
+        this.rev = ctx.createGain();
+        this.rev.connect(conv); conv.connect(wet); wet.connect(this.master);
+        const nlen = ctx.sampleRate * 2;
+        this.noiseBuf = ctx.createBuffer(1, nlen, ctx.sampleRate);
+        const nd = this.noiseBuf.getChannelData(0);
+        for (let i = 0; i < nlen; i++) nd[i] = Math.random() * 2 - 1;
+      }
     }
-    if (this.ctx?.state === "suspended") void this.ctx.resume();
+    if (this.ctx?.state === "suspended") void this.ctx.resume().catch(() => {});
     return this.ctx;
   }
+
+  out(node) { node.connect(this.master); node.connect(this.rev); }
 
   tone(freq, dur, type, vol, slideTo, delay = 0) {
     const ctx = this.ensure();
@@ -1477,128 +1515,184 @@ class Sfx {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
     if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    osc.connect(gain).connect(ctx.destination);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.35), t + dur * 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain); this.out(gain);
     osc.start(t);
     osc.stop(t + dur + 0.02);
   }
 
-  noise(dur, vol, filterFreq, delay = 0) {
+  /* Filtered noise burst; fTo sweeps the filter, attack swells (hiss). */
+  noise(dur, vol, filterFreq, delay = 0, type = "lowpass", fTo = 0, attack = 0.004) {
     const ctx = this.ensure();
     if (!ctx || this.muted) return;
     const t = ctx.currentTime + delay;
-    const len = Math.floor(ctx.sampleRate * dur);
-    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = this.noiseBuf; src.loop = true;
+    src.playbackRate.value = 0.9 + Math.random() * 0.2;
     const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
+    filter.type = type; filter.Q.value = type === "bandpass" ? 1.1 : 0.7;
     filter.frequency.setValueAtTime(filterFreq, t);
-    filter.frequency.exponentialRampToValueAtTime(60, t + dur);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(50, fTo || filterFreq * 0.25), t + dur);
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(vol, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    src.connect(filter).connect(gain).connect(ctx.destination);
-    src.start(t);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(attack, dur * 0.8));
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(filter); filter.connect(gain); this.out(gain);
+    src.start(t, Math.random() * 1.5);
+    src.stop(t + dur + 0.02);
+  }
+
+  /* Hollow block knock: pitch-dropping body + bandpass crunch tick. */
+  knock(freq, vol, delay = 0) {
+    this.tone(freq, 0.11, "sine", vol, freq * 0.55, delay);
+    this.noise(0.045, vol * 0.55, freq * 5, delay, "bandpass", freq * 2.5);
+  }
+  /* Struck bell partials + clapper tick. */
+  bell(freq, vol, delay = 0, dur = 0.55) {
+    this.tone(freq, dur, "sine", vol, undefined, delay);
+    this.tone(freq * 2.76, dur * 0.55, "sine", vol * 0.3, undefined, delay);
+    this.tone(freq * 5.4, dur * 0.3, "sine", vol * 0.16, undefined, delay);
+    this.noise(0.03, vol * 0.3, 5200, delay, "bandpass", 3400);
+  }
+  /* Note-block pluck: triangle body + fast octave. */
+  pluck(freq, vol, delay = 0) {
+    this.tone(freq, 0.26, "triangle", vol, undefined, delay);
+    this.tone(freq * 2, 0.16, "sine", vol * 0.35, undefined, delay);
+    this.noise(0.025, vol * 0.22, 2800, delay, "bandpass", 1800);
+  }
+  /* Mob grunt: sawtooth through a sweeping formant bandpass + breath. */
+  voice(base, vol, delay = 0, slideTo = 0, dur = 0.18) {
+    const ctx = this.ensure();
+    if (!ctx || this.muted) return;
+    const t = ctx.currentTime + delay;
+    const osc = ctx.createOscillator(); osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo || base * 0.62), t + dur);
+    const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 2.2;
+    bp.frequency.setValueAtTime(base * 3.2, t);
+    bp.frequency.exponentialRampToValueAtTime(base * 1.9, t + dur);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(bp); bp.connect(g); this.out(g);
+    osc.start(t); osc.stop(t + dur + 0.02);
+    this.noise(dur * 0.7, vol * 0.16, base * 6, delay, "bandpass", base * 3);
   }
 
   pop(combo) {
-    const base = 420 + Math.min(combo, 24) * 28;
-    this.tone(base, 0.09, "square", 0.12, base * 1.9);
-    this.noise(0.05, 0.1, 3200);
+    const base = 170 + Math.min(combo, 24) * 13;
+    this.knock(base, 0.26);
+    this.noise(0.07, 0.18, 1100 + Math.min(combo, 24) * 60, 0, "bandpass", 500);
+    if (combo >= 6) this.pluck(660 + Math.min(combo, 24) * 30, 0.045);
   }
   thud() {
-    this.tone(110, 0.12, "sine", 0.22, 55);
-    this.noise(0.07, 0.08, 500);
+    this.knock(105, 0.3);
+    this.noise(0.09, 0.1, 420, 0, "lowpass", 120);
   }
   miss() {
-    this.tone(180, 0.1, "triangle", 0.1, 90);
+    this.noise(0.16, 0.11, 1600, 0, "bandpass", 420);
+    this.knock(150, 0.08, 0.05);
   }
   boom() {
-    this.noise(0.6, 0.55, 1400);
-    this.tone(90, 0.55, "sine", 0.45, 30);
-    this.noise(0.35, 0.25, 500, 0.08);
+    this.noise(0.7, 0.3, 1500, 0, "lowpass", 55);
+    this.tone(92, 0.65, "sine", 0.24, 28);
+    this.noise(0.45, 0.16, 320, 0.06, "bandpass", 90);
+    for (let i = 0; i < 5; i++)
+      this.noise(0.05, 0.05, 900 + Math.random() * 1400, 0.12 + i * 0.09 + Math.random() * 0.05, "bandpass", 400);
   }
   hiss() {
-    this.noise(0.45, 0.16, 6000);
+    this.noise(0.5, 0.12, 4200, 0, "bandpass", 6800, 0.32);
   }
   chime() {
-    [880, 1174, 1568].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.14, undefined, i * 0.07));
+    [880, 1174, 1568].forEach((f, i) => this.bell(f, 0.07, i * 0.07));
   }
   teleport() {
-    this.tone(1200, 0.14, "sine", 0.08, 240);
+    this.noise(0.3, 0.13, 500, 0, "bandpass", 3600);
+    this.tone(340, 0.28, "sine", 0.11, 1500);
+    this.tone(1500, 0.2, "sine", 0.04, 420, 0.16);
   }
   clang() {
-    this.tone(1244, 0.22, "square", 0.1, 1180);
-    this.tone(1866, 0.16, "square", 0.06, 1700);
-    this.noise(0.05, 0.08, 6000);
+    [1244, 1866, 2489, 3310].forEach((f, i) =>
+      this.tone(f, 0.34 - i * 0.05, "sine", 0.1 / (i + 1) + 0.025));
+    this.noise(0.04, 0.07, 6400, 0, "bandpass", 4200);
   }
   hurt() {
-    this.tone(320, 0.16, "square", 0.14, 180);
-    this.tone(240, 0.2, "square", 0.12, 130, 0.12);
+    this.voice(320, 0.24, 0, 185, 0.15);
+    this.voice(245, 0.22, 0.12, 135, 0.18);
   }
   burn() {
-    this.noise(0.4, 0.22, 3000);
-    this.tone(200, 0.3, "sawtooth", 0.1, 70);
+    for (let i = 0; i < 6; i++)
+      this.noise(0.06, 0.14, 1800 + Math.random() * 2200, i * 0.06 + Math.random() * 0.03, "bandpass", 700);
+    this.voice(190, 0.13, 0, 75, 0.34);
   }
   prick() {
-    this.tone(1400, 0.07, "square", 0.12, 700);
+    this.noise(0.035, 0.09, 5200, 0, "bandpass", 2600);
+    this.tone(1350, 0.07, "sine", 0.06, 680);
     this.hurt();
   }
   sick() {
-    this.tone(400, 0.35, "sine", 0.14, 140);
-    this.tone(300, 0.3, "sine", 0.1, 110, 0.15);
+    this.voice(390, 0.22, 0, 150, 0.34);
+    this.voice(295, 0.19, 0.16, 115, 0.3);
   }
   fake() {
-    this.tone(660, 0.12, "triangle", 0.12, 440);
-    this.tone(440, 0.18, "triangle", 0.1, 330, 0.1);
+    this.knock(210, 0.09);
+    this.pluck(520, 0.06, 0.02);
+    this.pluck(390, 0.065, 0.14);
   }
   beep(final) {
-    this.tone(final ? 1320 : 880, final ? 0.35 : 0.12, "square", 0.12);
+    if (final) { this.bell(1174, 0.085); this.pluck(587, 0.08); }
+    else this.pluck(880, 0.17);
   }
   fanfare() {
-    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.28, "square", 0.11, undefined, i * 0.13));
-    this.noise(0.3, 0.06, 5000, 0.5);
+    [523, 659, 784, 1046].forEach((f, i) => {
+      this.pluck(f, 0.07, i * 0.13);
+      this.bell(f * 2, 0.035, i * 0.13);
+    });
+    this.noise(0.35, 0.04, 6800, 0.5, "bandpass", 4600);
   }
   start() {
-    [392, 523, 659].forEach((f, i) => this.tone(f, 0.14, "square", 0.11, undefined, i * 0.08));
+    [392, 523, 659].forEach((f, i) => this.pluck(f, 0.07, i * 0.08));
+    this.knock(196, 0.07, 0.16);
   }
   crack(tier) {
-    this.noise(0.06, 0.16, 2200 + tier * 500);
-    this.tone(240 + tier * 70, 0.07, "square", 0.1, 140);
+    const f = 900 + tier * 420;
+    this.noise(0.04, 0.24, f, 0, "bandpass", f * 0.45);
+    this.noise(0.035, 0.17, f * 1.35, 0.035, "bandpass", f * 0.6);
+    this.knock(230 + tier * 60, 0.17);
   }
   upgrade() {
-    [392, 523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, "square", 0.11, undefined, i * 0.07));
-    this.clang();
+    [392, 523, 659, 784, 1046].forEach((f, i) => this.pluck(f, 0.06, i * 0.07));
+    this.bell(1568, 0.06, 0.3);
+    this.noise(0.04, 0.05, 6400, 0.3, "bandpass", 4200);
   }
   enchant() {
-    [1568, 1174, 1568, 2093].forEach((f, i) => this.tone(f, 0.22, "sine", 0.12, undefined, i * 0.09));
-    this.noise(0.3, 0.05, 7000);
+    [1568, 1174, 1568, 2093].forEach((f, i) => this.bell(f, 0.05, i * 0.09, 0.45));
+    this.noise(0.4, 0.035, 7600, 0, "bandpass", 5200, 0.18);
   }
   vein() {
-    [784, 988, 1174, 1568].forEach((f, i) => this.tone(f, 0.2, "triangle", 0.14, undefined, i * 0.08));
+    [784, 988, 1174, 1568].forEach((f, i) => this.bell(f, 0.06, i * 0.08));
   }
   oof() {
-    this.tone(300, 0.14, "square", 0.16, 170);
-    this.tone(210, 0.18, "square", 0.14, 120, 0.1);
+    this.voice(300, 0.26, 0, 175, 0.14);
+    this.voice(215, 0.23, 0.1, 125, 0.17);
   }
   groan() {
-    this.tone(120, 0.5, "sawtooth", 0.1, 80);
-    this.tone(95, 0.55, "sawtooth", 0.09, 65, 0.18);
-    this.tone(140, 0.4, "sawtooth", 0.08, 90, 0.36);
+    this.voice(118, 0.24, 0, 82, 0.42);
+    this.voice(96, 0.22, 0.2, 68, 0.46);
+    this.voice(138, 0.19, 0.42, 92, 0.36);
   }
   hissShort() {
-    this.noise(0.18, 0.13, 6500);
+    this.noise(0.2, 0.13, 4600, 0, "bandpass", 6600, 0.1);
   }
   note(freq) {
-    this.tone(freq, 0.7, "triangle", 0.045);
-    this.tone(freq * 2, 0.4, "sine", 0.015);
+    this.pluck(freq, 0.19);
   }
   heart() {
-    [659, 880].forEach((f, i) => this.tone(f, 0.16, "triangle", 0.13, undefined, i * 0.09));
+    [659, 880].forEach((f, i) => this.bell(f, 0.065, i * 0.09, 0.45));
   }
 }
 

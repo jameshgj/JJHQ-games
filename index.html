@@ -728,7 +728,20 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 @keyframes hc2Book{0%,100%{transform:translate(158px,78px) rotate(-1deg)}50%{transform:translate(158px,75px) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.hc2-elfsanta{transform:translate(400px,74px)}}
 </style>
-</head>
+<style id="sweep5-fixes">/* Overnight sweep 5 (25 Dec 2026): tile columns must shrink to the
+   phone (nowrap tile content forced the right column off-screen at 360px),
+   and header/presence tap targets reach 44px. */
+.grid>*{min-width:0}
+.tile,.face{min-width:0}
+.tile .desc,.tile .title{overflow-wrap:break-word}
+#nameIconBtn{min-width:44px;min-height:44px}
+#ownProfileBtn{min-height:44px}
+#nameEdit{min-width:44px;min-height:44px}
+.name-box .trophy-link{width:44px;height:44px;min-height:44px}
+.pres-chip .pres-profile-btn{min-height:44px}
+.tile .tile-top2{white-space:normal;overflow:visible;text-overflow:clip}
+@media (max-width:430px){header h1{font-size:clamp(19px,5.4vw,38px);padding-right:198px}}
+</style></head>
 <body>
 <div class="floaters" aria-hidden="true">
   <i style="left:4%;top:9%;font-size:22px;color:#e85d9e">✦</i>

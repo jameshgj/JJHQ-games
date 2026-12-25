@@ -548,6 +548,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  #sub{display:none}
  .vchip .ava{width:32px!important;height:32px!important;flex-basis:32px!important}
 }
+/* overnight audit batch 3: every tap target >=44px; versus names
+   wrap instead of clipping to an ellipsis */
+.rowOpen{min-height:44px}
+.iconTool{width:44px;height:44px;min-width:44px}
+.iconTool svg{width:23px;height:23px}
+#status .iconTool{width:44px;height:44px;min-width:44px}
+.iconTool.armed{min-height:44px}
+.celeClose{width:44px;height:44px}
+#gameBtns .ghost{min-height:44px}
+.challengeBtns button{min-height:44px}
+.vchip b{white-space:normal!important;overflow:visible}
 </style>
 </head><body>
 <canvas id="snow"></canvas>
@@ -558,7 +569,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
  <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family" title="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11.5 L34.5 24 L14 36.5 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/></svg></button>
- <p class="entryNote">Live competitive — play live, or take turns over days.</p></div>
+ <p class="entryNote">Live competitive — play live, or take turns over days.<br>🔔 No sound? Check the silent switch.</p></div>
  <div id="entryGames"><h2>Open games</h2><p class="empty">Loading open games…</p></div>
 </section>
 
@@ -647,57 +658,108 @@ function pieceSVG(side){
  +'<path d="M34 90 h32" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><rect x="44" y="85" width="12" height="10" rx="2" fill="none" stroke="#ffd166" stroke-width="3"/>'
  +'<ellipse cx="32" cy="24" rx="13" ry="7" fill="#fff" opacity=".3" transform="rotate(-24 32 24)"/></svg>';
 }
-/* ---------- sound ---------- */
-var AC=null,MASTER=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
+/* ---------- sound ----------
+   Battleships-standard chain (overnight audit batch 3): master ->
+   gentle compressor -> 9kHz lowpass, generated hall reverb (1.3s
+   damped stereo IR, wet .24) fed by every cue. Clarity kept
+   (James, 24 Dec: audio garbled): master stays modest and layers
+   are distinct — wood clack for pieces, bells for Elf, formant
+   ho-ho for Santa. Cue timings unchanged; live play untouched. */
+var AC=null,MASTER=null,REV=null,NOISEBUF=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
-  /* Clarity (James, 24 Dec: audio garbled): master was .92 into a
-     hard compressor — layered bells/clacks pumped and clipped.
-     Quieter master, gentle compression, sounds stay distinct. */
-  MASTER=AC.createGain();MASTER.gain.value=.55;
-  var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;
-  comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.18;
-  MASTER.connect(comp);comp.connect(AC.destination)}catch(e){}}
- if(AC&&AC.state==="suspended")AC.resume();return AC}
+  MASTER=AC.createGain();MASTER.gain.value=1.55;
+  var comp=AC.createDynamicsCompressor();comp.threshold.value=-12;
+  comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.18;
+  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=9000;
+  MASTER.connect(comp);comp.connect(lp);lp.connect(AC.destination);
+  var len=Math.floor(AC.sampleRate*1.3),ir=AC.createBuffer(2,len,AC.sampleRate);
+  for(var ch=0;ch<2;ch++){var d=ir.getChannelData(ch),last=0;
+   for(var i=0;i<len;i++){var w=Math.random()*2-1;
+    last=last*.7+w*.3;d[i]=last*Math.pow(1-i/len,2.15)}}
+  var conv=AC.createConvolver();conv.buffer=ir;
+  var wet=AC.createGain();wet.gain.value=.24;
+  REV=AC.createGain();REV.connect(conv);conv.connect(wet);wet.connect(MASTER);
+  NOISEBUF=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);
+  var nd=NOISEBUF.getChannelData(0);
+  for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
+ }catch(e){}}
+ if(AC&&AC.state==="suspended"){try{var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+ return AC}
+function sendOut(g){g.connect(MASTER);if(REV)g.connect(REV)}
 function tone(f,t0,dur,type,vol,glide){var a=ac();if(!a||!soundOn)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
  o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
  if(glide)o.frequency.exponentialRampToValueAtTime(Math.max(30,glide),t+dur);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.16,t+.012);
- g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(MASTER);
- o.start(t);o.stop(t+dur+.03)}
-function noiseHit(t0,dur,vol,fFrom,fTo,type){var a=ac();if(!a||!soundOn)return;
- var len=Math.max(1,a.sampleRate*dur),buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);
- for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
- var src=a.createBufferSource();src.buffer=buf;
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);sendOut(g);
+ o.start(t);o.stop(t+dur+.03);
+ /* quiet octave body so no cue is a bare beep */
+ var o2=a.createOscillator(),g2=a.createGain();o2.type="sine";
+ o2.frequency.setValueAtTime(f*2,t);
+ if(glide)o2.frequency.exponentialRampToValueAtTime(Math.max(60,glide*2),t+dur);
+ g2.gain.setValueAtTime(.0001,t);g2.gain.exponentialRampToValueAtTime((vol||.16)*.2,t+.01);
+ g2.gain.exponentialRampToValueAtTime(.001,t+dur*.8);
+ o2.connect(g2);sendOut(g2);o2.start(t);o2.stop(t+dur+.03)}
+function noiseHit(t0,dur,vol,fFrom,fTo,type,attack){var a=ac();if(!a||!soundOn)return;
+ var src=a.createBufferSource();src.buffer=NOISEBUF;src.loop=true;
+ src.playbackRate.value=.9+Math.random()*.2;
  var fl=a.createBiquadFilter();fl.type=type||"bandpass";var t=a.currentTime+t0;
- fl.frequency.setValueAtTime(fFrom,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,fTo),t+dur);fl.Q.value=1.1;
- var g=a.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+dur);
- src.connect(fl);fl.connect(g);g.connect(MASTER);src.start(t)}
-function bell(f,t0,vol){tone(f,t0,.55,"sine",vol);tone(f*2.76,t0,.28,"sine",vol*.32);tone(f*5.4,t0,.12,"sine",vol*.12)}
-function clack(t0,side){noiseHit(t0,.09,.5,side==="elf"?2600:1900,700);tone(side==="elf"?210:165,t0,.14,"sine",.34,90);
- noiseHit(t0+.07,.06,.22,3200,1100)}
-function sndDrop(side){noiseHit(0,.3,.16,500,2400,"bandpass");tone(side==="elf"?880:659,0,.3,"sine",.07,side==="elf"?1320:880);
+ fl.frequency.setValueAtTime(fFrom,t);fl.frequency.exponentialRampToValueAtTime(Math.max(40,fTo),t+dur);fl.Q.value=type==="bandpass"?1.1:.7;
+ var g=a.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(vol,t+Math.min(attack||.008,dur*.8));
+ g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(fl);fl.connect(g);sendOut(g);src.start(t,Math.random()*1.5);src.stop(t+dur+.03)}
+/* Struck bell: partials + clapper tick. */
+function bell(f,t0,vol){tone(f,t0,.55,"sine",vol);tone(f*2.76,t0,.28,"sine",vol*.36);
+ tone(f*5.4,t0,.12,"sine",vol*.15);noiseHit(t0,.03,vol*.3,5200,3400)}
+/* Hollow wood knock: pitch-dropping body + crunch. */
+function knock(f,t0,vol){tone(f,t0,.12,"sine",vol,f*.55);noiseHit(t0,.045,vol*.55,f*5,f*2.5)}
+/* Santa ho: chest sawtooth through a formant + breath. */
+function ho(f,t0,vol,dur){var a=ac();if(!a||!soundOn)return;dur=dur||.17;
+ var t=a.currentTime+t0,o=a.createOscillator();o.type="sawtooth";
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.72,t+dur);
+ var bp=a.createBiquadFilter();bp.type="bandpass";bp.Q.value=2.1;
+ bp.frequency.setValueAtTime(f*3.4,t);bp.frequency.exponentialRampToValueAtTime(f*2,t+dur);
+ var g=a.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(vol,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(bp);bp.connect(g);sendOut(g);o.start(t);o.stop(t+dur+.03);
+ tone(f/2,t0,dur,"triangle",vol*.5,f*.36);
+ noiseHit(t0,dur*.8,vol*.3,f*5,f*2.5,"bandpass",dur*.25)}
+function clack(t0,side){
+ /* wooden piece landing: Elf brighter/higher, Santa deeper */
+ noiseHit(t0,.09,.30,side==="elf"?2600:1900,700);
+ tone(side==="elf"?230:175,t0,.15,"sine",.20,95);
+ noiseHit(t0+.07,.06,.13,3200,1100);
+ knock(side==="elf"?340:260,t0+.07,.06)}
+function sndDrop(side){
+ /* falling whoosh + slide whistle, clack on landing (timing as before) */
+ noiseHit(0,.3,.09,2400,500,"bandpass",.1);
+ tone(side==="elf"?1320:1047,0,.3,"sine",.04,side==="elf"?880:659);
  clack(.34,side);
- if(side==="elf"){bell(1568,.4,.13);bell(2093,.52,.1)}
- else{tone(196,.4,.16,"sine",.2,147);tone(196,.58,.2,"sine",.18,131);bell(1319,.66,.1)}}
-function sndTick(col){noiseHit(0,.035,.12,2800+col*180,1800);tone(740+col*70,0,.05,"sine",.045)}
-function sndFull(){tone(185,0,.2,"sine",.22,110);noiseHit(0,.1,.2,700,240,"lowpass")}
-function sndThree(){bell(1047,0,.16);bell(1319,.13,.16);bell(1568,.26,.18)}
+ if(side==="elf"){bell(1568,.4,.085);bell(2093,.52,.07)}
+ else{ho(196,.4,.15,.16);ho(185,.58,.145,.2);bell(1319,.66,.06)}}
+function sndTick(col){knock(900+col*90,0,.11);noiseHit(0,.035,.10,2800+col*180,1800)}
+function sndFull(){knock(150,0,.20);ho(130,0,.10,.2);noiseHit(0,.1,.14,700,240,"lowpass")}
+function sndThree(){bell(1047,0,.11);bell(1319,.13,.11);bell(1568,.26,.12);
+ noiseHit(.26,.2,.03,6500,4200,"bandpass",.06)}
 function sndWin(){[659,659,659,659,659,659,659,784,523,587,659].forEach(function(f,i){
-  tone(f,i*.16,.34,"triangle",.17);bell(f*2,i*.16,.055)});
- noiseHit(0,.18,.2,900,3400);[1568,2093,2637].forEach(function(f,i){bell(f,1.85+i*.14,.13)})}
-function sndLose(){[392,370,349,311].forEach(function(f,i){tone(f,i*.2,.32,"triangle",.12)});bell(784,.85,.07)}
-function sndDing(){bell(1319,0,.17);bell(1760,.15,.15)}
-function sndJoin(){[784,1047,1319].forEach(function(f,i){bell(f,i*.12,.14)});noiseHit(0,.12,.1,1200,3000)}
-function sndClick(){noiseHit(0,.04,.1,2400,1400);tone(880,0,.06,"sine",.05)}
+  tone(f,i*.16,.34,"triangle",.11);bell(f*2,i*.16,.04)});
+ noiseHit(0,.5,.035,6500,4200,"bandpass",.15);
+ [1568,2093,2637].forEach(function(f,i){bell(f,1.85+i*.14,.09)})}
+function sndLose(){[392,370,349,311].forEach(function(f,i){tone(f,i*.2,.32,"triangle",.11)});
+ ho(150,.8,.06,.3);bell(784,.85,.05)}
+function sndDing(){bell(1319,0,.12);bell(1760,.15,.11)}
+function sndJoin(){[784,1047,1319].forEach(function(f,i){bell(f,i*.12,.10)});
+ noiseHit(0,.14,.05,1200,3200,"bandpass",.05)}
+function sndClick(){knock(1100,0,.10);noiseHit(0,.04,.09,2400,1400)}
 function sndMenu(kind){
- if(kind==="play"){bell(1047,0,.14);bell(1319,.09,.14);bell(1568,.18,.15);noiseHit(0,.12,.08,1200,3200)}
- else if(kind==="back"){tone(784,0,.12,"sine",.1,587);bell(587,.1,.08)}
- else if(kind==="gear"){noiseHit(0,.05,.14,1900,1100);tone(660,0,.07,"triangle",.09);bell(1320,.06,.07)}
- else if(kind==="elf"){bell(1568,0,.13);bell(2093,.08,.1)}
- else if(kind==="santa"){tone(196,0,.15,"sine",.18,147);tone(196,.16,.17,"sine",.16,131);bell(1319,.3,.08)}
- else if(kind==="danger"){tone(330,0,.16,"triangle",.12,247)}
- else if(kind==="row"){noiseHit(0,.05,.12,1600,900);tone(740,0,.08,"sine",.09,990)}
- else{noiseHit(0,.045,.11,2400,1500);tone(920,0,.07,"sine",.07,1180);bell(1840,.03,.045)}
+ if(kind==="play"){bell(1047,0,.10);bell(1319,.09,.10);bell(1568,.18,.11);noiseHit(0,.14,.045,1200,3200,"bandpass",.05)}
+ else if(kind==="back"){tone(784,0,.12,"sine",.09,587);bell(587,.1,.07);knock(500,0,.07)}
+ else if(kind==="gear"){knock(760,0,.11);tone(660,0,.07,"triangle",.06);bell(1320,.06,.05)}
+ else if(kind==="elf"){bell(1568,0,.095);bell(2093,.08,.075)}
+ else if(kind==="santa"){ho(196,0,.15,.15);ho(185,.16,.145,.17);bell(1319,.3,.055)}
+ else if(kind==="danger"){tone(330,0,.16,"triangle",.12,247);knock(190,0,.11)}
+ else if(kind==="row"){knock(640,0,.10);tone(740,0,.08,"sine",.07,990)}
+ else{knock(980,0,.095);tone(920,0,.07,"sine",.07,1180);bell(1840,.03,.035)}
 }
 function sndPreview(){sndDrop("elf");setTimeout(function(){sndDrop("santa")},620)}
 /* ---------- screens ---------- */

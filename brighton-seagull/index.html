@@ -338,7 +338,15 @@ body.xmas-off .xmas-only{display:none}
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"></head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="sweep5-fixes">/* Overnight sweep 5 (25 Dec 2026): play controls totalled 380px,
+   clipping SPLAT! off the right edge at 360px wide. */
+@media (max-width:400px){
+  .controls{gap:8px;padding-left:10px;padding-right:10px}
+  .joystick{width:104px}
+  .right-btns{gap:8px}
+  .dive-btn,.drop-btn{width:88px}
+}
+</style></head>
 <body>
 <div id="app">
 
@@ -445,6 +453,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="choice-chip" id="choice-chip">Cheeky · Player — tap to change</button>
       <p class="best-line" id="best-line"></p>
       <p class="practice-line" id="practice-line"></p>
+      <p style="text-align:center;font-weight:800;margin:2px 0 0">🔊 Gull squawks ahead — check silent switch!</p>
       <div class="icon-row">
         <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
         <button class="icon-btn" id="howto-btn" aria-label="How to play">❓</button>
@@ -769,16 +778,21 @@ function loadBoard() {
 }
 
 /* ---------- synth sounds (no autoplay: ctx born on a tap) ---------- */
-var audioCtx = null, masterGain = null;
+var audioCtx = null, masterGain = null, revNode = null;
+/* Realism pass (overnight audit, Battleships standard): every cue is
+   layered (transient + body + noise) into a generated open-pier reverb;
+   gentle compression only, so the squawk does not pump the splat. */
 function ensureAudio() {
   if (muted) return null;
   try {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      masterGain = audioCtx.createGain(); masterGain.gain.value = 1.9;
+      masterGain = audioCtx.createGain(); masterGain.gain.value = 1.55;
       var comp = audioCtx.createDynamicsCompressor();
-      comp.threshold.value = -18; comp.ratio.value = 6;
-      masterGain.connect(comp); comp.connect(audioCtx.destination);
+      comp.threshold.value = -10; comp.knee.value = 18; comp.ratio.value = 3.5;
+      comp.attack.value = .003; comp.release.value = .18;
+      var lp = audioCtx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 9000; lp.Q.value = .2;
+      masterGain.connect(lp); lp.connect(comp); comp.connect(audioCtx.destination);
     }
     if (audioCtx.state !== "running") {
       var pr = audioCtx.resume();
@@ -791,6 +805,22 @@ function ensureAudio() {
   } catch (e) { return null; }
 }
 function audioDest(ctx){ return masterGain || ctx.destination; }
+function pierReverb(ctx){
+  if (revNode) return revNode;
+  var dur = 1.5, n = Math.floor(ctx.sampleRate * dur), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (var ch = 0; ch < 2; ch++) { var d = ir.getChannelData(ch);
+    for (var i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.8); }
+  revNode = ctx.createConvolver(); revNode.buffer = ir;
+  var wet = ctx.createGain(); wet.gain.value = .38;
+  var damp = ctx.createBiquadFilter(); damp.type = "lowpass"; damp.frequency.value = 4200;
+  revNode.connect(damp); damp.connect(wet); wet.connect(audioDest(ctx));
+  return revNode;
+}
+function sendOut(ctx, gain, wetAmt){
+  gain.connect(audioDest(ctx));
+  if (wetAmt) { var wg = ctx.createGain(); wg.gain.value = wetAmt;
+    gain.connect(wg); wg.connect(pierReverb(ctx)); }
+}
 /* resume on EVERY gesture — preview iframes/iOS suspend aggressively */
 ["pointerdown","touchend","click","keydown"].forEach(function(ev){
   document.addEventListener(ev, function(){ if(!muted) ensureAudio(); }, true);
@@ -803,9 +833,10 @@ function tone(freqA, freqB, dur, type, vol, delay) {
   osc.type = type || "sine";
   osc.frequency.setValueAtTime(freqA, t);
   osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqB), t + dur);
-  gain.gain.setValueAtTime(vol || 0.16, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(vol || 0.16, t + 0.008);
   gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  osc.connect(gain); gain.connect(audioDest(ctx));
+  osc.connect(gain); sendOut(ctx, gain, 0.22);
   osc.start(t); osc.stop(t + dur + 0.02);
 }
 function noiseBurst(dur, vol, filterFreq) {
@@ -817,7 +848,7 @@ function noiseBurst(dur, vol, filterFreq) {
   var src = ctx.createBufferSource(); src.buffer = buf;
   var filter = ctx.createBiquadFilter(); filter.type = "lowpass"; filter.frequency.value = filterFreq || 900;
   var gain = ctx.createGain(); gain.gain.value = vol || 0.2;
-  src.connect(filter); filter.connect(gain); gain.connect(audioDest(ctx));
+  src.connect(filter); filter.connect(gain); sendOut(ctx, gain, 0.3);
   src.start();
 }
 function wetNoise(dur, vol, f0, f1, delay, q) {
@@ -836,7 +867,7 @@ function wetNoise(dur, vol, f0, f1, delay, q) {
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3));
   gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(bp); bp.connect(gain); gain.connect(audioDest(ctx));
+  src.connect(bp); bp.connect(gain); sendOut(ctx, gain, 0.32);
   src.start(t);
 }
 function blop(delay, f0, vol) { /* single wet bubble pop */
@@ -850,7 +881,7 @@ function blop(delay, f0, vol) { /* single wet bubble pop */
   gain.gain.setValueAtTime(0.0001, t);
   gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-  osc.connect(gain); gain.connect(audioDest(ctx));
+  osc.connect(gain); sendOut(ctx, gain, 0.3);
   osc.start(t); osc.stop(t + 0.14);
 }
 function gullCall(delay, base, dur, vol) {
@@ -884,7 +915,7 @@ function gullCall(delay, base, dur, vol) {
   });
   /* a little body under the formants so phone speakers have something */
   var body=ctx.createGain(); body.gain.value=0.20; osc.connect(body); body.connect(gain);
-  gain.connect(audioDest(ctx));
+  sendOut(ctx, gain, 0.5);
   osc.start(t); osc.stop(t+dur+0.03); pulse.start(t); pulse.stop(t+dur+0.03);
   wetNoise(dur*0.6, vol*0.16, 2600, 1500, delay||0, 0.7); /* faint breath only */
 }
@@ -892,34 +923,46 @@ function speakBritish(text) {
   if (muted || !window.speechSynthesis) return;
   try { var u = new SpeechSynthesisUtterance(text); u.lang = "en-GB"; u.rate = 1.05; u.pitch = 1.15; u.volume = 0.55; speechSynthesis.speak(u); } catch (e) {}
 }
+function bellNote(f, delay, vol) { /* struck metal: inharmonic partials + clapper tick */
+  [1, 2.76, 5.4].forEach(function(m, i){
+    tone(f * m, f * m * 0.995, 0.55 / (1 + i * 0.8), "sine", vol / (1 + i * 1.5), delay); });
+  wetNoise(0.03, vol * 0.35, 6500, 4200, delay, 0.8);
+}
+function woodKnock(delay, vol, base) { /* hollow knock: body pitch drop + bandpass transient */
+  tone(base || 320, (base || 320) * 0.55, 0.14, "sine", vol, delay);
+  wetNoise(0.045, vol * 0.8, 1400, 700, delay, 2.2);
+  tone((base || 320) * 2.4, (base || 320) * 1.9, 0.06, "triangle", vol * 0.3, delay);
+}
 var SFX = {
   squawk: function () { var b = 740 + Math.random() * 130; gullCall(0, b, 0.46, 0.30); gullCall(0.42, b * 1.06, 0.38, 0.22); },
   distant: function () { var b = 680 + Math.random() * 120; gullCall(0, b, 0.55, 0.055); gullCall(0.62, b * 1.05, 0.44, 0.04); },
   longCall: function () { gullCall(0, 760, 0.72, 0.30); gullCall(0.66, 820, 0.58, 0.24); gullCall(1.18, 880, 0.46, 0.18); },
   drop: function () { /* release: soft plip + air, NOT a cartoon bomb whistle */
-    blop(0, 520, 0.10);
-    wetNoise(0.34, 0.055, 1500, 650, 0.02, 0.8);
-    tone(880, 520, 0.30, "sine", 0.028, 0.03); },
+    blop(0, 520, 0.20);
+    wetNoise(0.34, 0.09, 1500, 650, 0.02, 0.8);
+    tone(880, 520, 0.30, "sine", 0.045, 0.03); },
   splat: function () { /* wet slap on a head: one fat transient, low body,
        then a short squelch tail. Few layers, low — cartoon blop stacks
        and high drips are what made it sound fake. */
-    wetNoise(0.10, 0.50, 1900, 420, 0, 0.7);          /* slap */
-    tone(210, 54, 0.20, "sine", 0.42);                  /* body thump */
+    wetNoise(0.10, 0.62, 1900, 420, 0, 0.7);          /* slap */
+    tone(210, 54, 0.20, "sine", 0.50);                  /* body thump */
     wetNoise(0.26, 0.30, 760, 190, 0.045, 1.3);        /* squelch */
     blop(0.05, 240, 0.13); blop(0.15, 175, 0.09);      /* settling bubbles */
     wetNoise(0.14, 0.10, 1200, 500, 0.16, 1.6); },     /* splatter flecks */
-  blocked: function () { tone(520, 360, 0.12, "triangle", 0.14); noiseBurst(0.08, 0.09, 2600); },
-  miss: function () { wetNoise(0.16, 0.34, 1400, 340, 0, 0.8); tone(170, 58, 0.16, "sine", 0.26); wetNoise(0.20, 0.16, 620, 180, 0.05, 1.3); },
-  grab: function () { tone(900, 1600, 0.14, "triangle", 0.20); tone(1400, 1900, 0.12, "sine", 0.12, 0.07); },
+  blocked: function () { woodKnock(0, 0.27, 240); wetNoise(0.12, 0.10, 900, 380, 0.02, 1.4); },
+  miss: function () { wetNoise(0.16, 0.44, 1400, 340, 0, 0.8); tone(170, 58, 0.16, "sine", 0.26); wetNoise(0.20, 0.16, 620, 180, 0.05, 1.3); },
+  grab: function () { wetNoise(0.22, 0.20, 800, 2400, 0, 0.9); wetNoise(0.07, 0.22, 2800, 900, 0.10, 1.8); blop(0.12, 620, 0.10); bellNote(1568, 0.14, 0.10); },
   chomp: function () { [0, 0.095, 0.195].forEach(function(d, i){ wetNoise(0.07, 0.26, 2400 - i * 350, 700, d, 1.6); blop(d + 0.02, 500 - i * 70, 0.10); }); tone(880, 1320, 0.12, "triangle", 0.08, 0.20); },
-  bonk: function () { tone(180, 520, 0.14, "square", 0.08); tone(520, 140, 0.22, "square", 0.08, 0.13); tone(1300, 1700, 0.18, "sine", 0.045, 0.05); },
-  ding: function (step) { var f = 587 * Math.pow(1.122, step); tone(f, f, 0.15, "triangle", 0.14); tone(f * 2, f * 2, 0.10, "sine", 0.05); },
-  count: function () { tone(880, 880, 0.12, "triangle", 0.14); },
-  whoosh: function () { wetNoise(0.48, 0.30, 700, 1900, 0, 0.9); wetNoise(0.34, 0.18, 1500, 2600, 0.10, 1.1); tone(640, 210, 0.38, "sine", 0.04); },
-  tut: function () { [659, 880].forEach(function (f, i) { tone(f, f, 0.16, "triangle", 0.13, i * 0.10); }); },
-  finish: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, f, 0.22, "triangle", 0.15, i * 0.13); }); },
-  gust: function () { noiseBurst(0.9, 0.07, 520); },
-  jingle: function () { /* Jingle Bells snippet + squawk */ [659,659,659,659,659,659,659,784,523,587,659].forEach(function(f,i){ tone(f,f,0.16,"triangle",0.13,i*0.11); tone(f*2,f*2,0.08,"sine",0.04,i*0.11); }); },
+  bonk: function () { woodKnock(0, 0.20, 210); woodKnock(0.13, 0.16, 165); gullCall(0.05, 820, 0.30, 0.09); },
+  ding: function (step) { var f = 587 * Math.pow(1.122, step); bellNote(f * 2, 0, 0.16); },
+  count: function () { woodKnock(0, 0.32, 440); },
+  whoosh: function () { wetNoise(0.48, 0.42, 700, 1900, 0, 0.9); wetNoise(0.34, 0.26, 1500, 2600, 0.10, 1.1); tone(640, 210, 0.38, "sine", 0.04); },
+  tut: function () { [1319, 1760].forEach(function (f, i) { bellNote(f, i * 0.11, 0.09); }); },
+  finish: function () { [1047, 1319, 1568, 2093].forEach(function (f, i) { bellNote(f, i * 0.13, 0.17); }); SFX.distant(); wetNoise(0.5, 0.06, 5000, 2400, 0.1, 0.7); },
+  gust: function () { wetNoise(0.9, 0.24, 420, 980, 0, 0.6); wetNoise(0.7, 0.10, 900, 480, 0.18, 0.8); },
+  jingle: function () { /* sleigh bells, not beeps: bell partials + shaken tick noise */
+    [1319,1319,1319,1319,1319,1319,1319,1568,1047,1175,1319].forEach(function(f,i){
+      bellNote(f, i*0.11, 0.13); wetNoise(0.04, 0.07, 7200, 5200, i*0.11, 0.8); }); },
   jingleSquawk: function () { SFX.squawk(); setTimeout(function(){ SFX.jingle(); }, 180); }
 };
 function syncMuteUI() {

@@ -55,17 +55,17 @@
   .home-pill{
     display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:var(--ink);
     background:var(--card);border:2px solid rgba(23,58,107,.14);border-radius:999px;
-    padding:7px 14px;font-weight:800;font-size:.92rem;min-height:36px;box-shadow:0 3px 0 rgba(23,58,107,.14);white-space:nowrap;line-height:1.15;
+    padding:7px 14px;font-weight:800;font-size:.92rem;min-height:44px;box-shadow:0 3px 0 rgba(23,58,107,.14);white-space:nowrap;line-height:1.15;
   }
   .icon-btn{
     border:2px solid rgba(23,58,107,.14);background:var(--card);color:var(--ink);
-    border-radius:999px;width:42px;height:42px;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:999px;width:44px;height:44px;min-width:44px;min-height:44px;font-size:1.1rem;display:inline-flex;align-items:center;justify-content:center;
     box-shadow:0 3px 0 rgba(23,58,107,.14);padding:0;
   }
   .expand-btn{
     display:inline-flex;align-items:center;gap:5px;border:2px solid rgba(23,58,107,.14);
     background:var(--sunny);color:#173a6b;border-radius:999px;padding:7px 13px;
-    font-weight:800;font-size:.9rem;min-height:38px;box-shadow:0 3px 0 rgba(23,58,107,.18);
+    font-weight:800;font-size:.9rem;min-height:44px;box-shadow:0 3px 0 rgba(23,58,107,.18);
     white-space:nowrap;line-height:1.15;
   }
   .expand-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(23,58,107,.18);}
@@ -190,7 +190,7 @@
   }
   .ctl-btn[aria-pressed="true"]{background:rgba(255,217,61,.94);color:#173a6b;}
   .ctl-btn:disabled{opacity:.45;box-shadow:none;}
-  .hud .expand-btn{min-height:38px;padding:6px 10px;background:rgba(255,217,61,.94);}
+  .hud .expand-btn{min-height:44px;padding:6px 10px;background:rgba(255,217,61,.94);}
   /* side controls (zoom / restart / map) */
   .zoom-ctl{
     position:absolute;z-index:20;display:flex;flex-direction:column;gap:6px;
@@ -1433,19 +1433,41 @@ var muted = storeGet("critter_muted")==="1";
 var christmasMode = storeGet("critter_christmas")!=="0"; /* seasonal default on */
 var calmMode = storeGet("critter_calm")==="1" ||
   (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-var audioCtx=null, masterGain=null;
+var audioCtx=null, masterGain=null, revNode=null;
+/* Realism pass (overnight audit, Battleships standard): layered cues
+   (transient + body + noise) into a generated woodland reverb, gentle
+   compression only instead of the default heavy squash. */
 function ensureAudio(){
   if(muted) return null;
   try{
     if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-      masterGain=audioCtx.createGain(); masterGain.gain.value=0.95;
+      masterGain=audioCtx.createGain(); masterGain.gain.value=1.25;
       var comp=audioCtx.createDynamicsCompressor();
-      masterGain.connect(comp); comp.connect(audioCtx.destination); }
+      comp.threshold.value=-10; comp.knee.value=18; comp.ratio.value=3.5;
+      comp.attack.value=.003; comp.release.value=.18;
+      var lp=audioCtx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=9000; lp.Q.value=.2;
+      masterGain.connect(lp); lp.connect(comp); comp.connect(audioCtx.destination); }
     if(audioCtx.state==="suspended") audioCtx.resume();
     return audioCtx;
   }catch(e){ return null; }
 }
 function out(){ return masterGain||ensureAudio().destination; }
+function woodReverb(ctx){
+  if(revNode) return revNode;
+  var dur=1.25,n=Math.floor(ctx.sampleRate*dur),ir=ctx.createBuffer(2,n,ctx.sampleRate);
+  for(var ch=0;ch<2;ch++){var d=ir.getChannelData(ch);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.0);}
+  revNode=ctx.createConvolver(); revNode.buffer=ir;
+  var wet=ctx.createGain(); wet.gain.value=.32;
+  var damp=ctx.createBiquadFilter(); damp.type="lowpass"; damp.frequency.value=3800;
+  revNode.connect(damp); damp.connect(wet); wet.connect(out());
+  return revNode;
+}
+function sendOut(ctx,gn,wetAmt){
+  gn.connect(out());
+  if(wetAmt){var wg=ctx.createGain(); wg.gain.value=wetAmt;
+    gn.connect(wg); wg.connect(woodReverb(ctx));}
+}
 function tone(f0,f1,dur,type,vol,delay){
   var ctx=ensureAudio(); if(!ctx) return;
   var t=ctx.currentTime+(delay||0);
@@ -1456,7 +1478,7 @@ function tone(f0,f1,dur,type,vol,delay){
   gn.gain.setValueAtTime(0.0001,t);
   gn.gain.exponentialRampToValueAtTime(vol||0.12,t+0.012);
   gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  o.connect(gn); gn.connect(out());
+  o.connect(gn); sendOut(ctx,gn,0.2);
   o.start(t); o.stop(t+dur+0.05);
 }
 function noiseHit(dur,vol,fq,delay,type,q,sweepTo){
@@ -1472,7 +1494,7 @@ function noiseHit(dur,vol,fq,delay,type,q,sweepTo){
   gn.gain.setValueAtTime(0.0001,t);
   gn.gain.exponentialRampToValueAtTime(vol,t+0.015);
   gn.gain.exponentialRampToValueAtTime(0.001,t+dur);
-  src.connect(f); f.connect(gn); gn.connect(out());
+  src.connect(f); f.connect(gn); sendOut(ctx,gn,0.28);
   src.start(t); src.stop(t+dur+0.05);
 }
 /* character voice: sawtooth through formant bandpasses + vibrato */
@@ -1500,14 +1522,14 @@ function critterVoice(f0,f1,dur,vol,delay,bright,wave){
   sub.type="sine"; sub.frequency.setValueAtTime(f0,t);
   sub.frequency.exponentialRampToValueAtTime(Math.max(50,f1),t+dur);
   sg.gain.value=0.4; sub.connect(sg); sg.connect(gn);
-  gn.connect(out());
+  sendOut(ctx,gn,0.38);
   o.start(t); vib.start(t); sub.start(t);
   o.stop(t+dur+0.05); vib.stop(t+dur+0.05); sub.stop(t+dur+0.05);
 }
 var SPECIES=["panda","robot","dragon","owl"];
 function speciesChirp(variant,delay){
   var d=delay||0, r=0.92+Math.random()*0.16;
-  if(variant==="robot"){ [880,1175,1568].forEach(function(f,i){ tone(f*r,f*r,0.09,"square",0.07,d+i*0.07); }); noiseHit(0.05,0.03,4200,d,"highpass"); }
+  if(variant==="robot"){ [880,1175,1568].forEach(function(f,i){ bellTone(f*r,d+i*0.07,0.09); noiseHit(0.06,0.05,2600+i*700,d+i*0.07,"bandpass",4,3400+i*700); }); noiseHit(0.16,0.04,900,d,"bandpass",3,1800); }
   else if(variant==="dragon"){ critterVoice(340*r,620*r,0.22,0.30,d,0.55); noiseHit(0.18,0.05,700,d,"lowpass",0.8,300); }
   else if(variant==="owl"){ critterVoice(520*r,470*r,0.16,0.26,d,0.7); critterVoice(560*r,430*r,0.24,0.28,d+0.19,0.7); }
   else { critterVoice(760*r,1250*r,0.14,0.28,d,1.05); critterVoice(1050*r,820*r,0.10,0.20,d+0.12,1.05); }
@@ -1521,28 +1543,34 @@ function bellTone(f,delay,vol){
   [1,2.76,5.4].forEach(function(m,i){ tone(f*m,f*m*0.995,0.5-i*0.12,"sine",(vol||0.12)/(i+1.3),delay||0); });
   noiseHit(0.03,(vol||0.12)*0.3,6500,delay||0,"highpass");
 }
+function woodKnock(delay,vol,base){
+  tone(base||300,(base||300)*0.55,0.13,"sine",vol,delay);
+  noiseHit(0.045,vol*0.8,1300,delay,"bandpass",2.2,650);
+  tone((base||300)*2.4,(base||300)*1.9,0.06,"triangle",vol*0.3,delay);
+}
 function thud(vol,delay){ tone(150,62,0.16,"sine",vol||0.25,delay||0); noiseHit(0.09,(vol||0.25)*0.5,320,delay||0,"lowpass"); }
 function playEvent(kind){
   if(muted) return;
   switch(kind){
     case "spawn": noiseHit(0.08,0.10,900,0,"bandpass",2,2200); speciesChirp(SPECIES[Math.random()*4|0],0.05); break;
-    case "assign": speciesChirp(SPECIES[Math.random()*4|0]); if(christmasMode) bellTone(1568,0.12,0.10); break;
-    case "saved": [784,988,1319].forEach(function(f,i){ tone(f,f,0.18,"triangle",0.16,i*0.09); if(christmasMode)bellTone(f*2,i*0.09,0.08); });
+    case "assign": speciesChirp(SPECIES[Math.random()*4|0]); if(christmasMode) bellTone(1568,0.12,0.06); break;
+    case "saved": [784,988,1319].forEach(function(f,i){ bellTone(f*2,i*0.09,0.11); tone(f,f,0.18,"triangle",0.05,i*0.09); });
       speciesChirp(SPECIES[Math.random()*4|0],0.28); break;
-    case "splash": noiseHit(0.5,0.42,1600,0,"lowpass",0.7,320); noiseHit(0.3,0.18,2600,0.04,"bandpass",1,700);
+    case "splash": noiseHit(0.5,0.66,1600,0,"lowpass",0.7,320); noiseHit(0.3,0.28,2600,0.04,"bandpass",1,700); tone(190,64,0.35,"sine",0.20,0);
       [0,1,2,3].forEach(function(i){ tone(900+Math.random()*700,420,0.12,"sine",0.07,0.12+i*0.09); }); break;
     case "dizzy": for(var i=0;i<4;i++) critterVoice(820-i*130,520-i*80,0.14,0.20,i*0.14,0.9); break;
-    case "dig": for(var j=0;j<3;j++){ noiseHit(0.09,0.20,520+j*160,j*0.07,"bandpass",1.6,240); thud(0.10,j*0.07); } break;
-    case "bash": thud(0.34,0); noiseHit(0.14,0.26,900,0,"bandpass",1.2,300); noiseHit(0.2,0.12,2400,0.03,"bandpass",2,900); break;
-    case "build": [0,1,2].forEach(function(k){ tone(520+k*140,520+k*140,0.08,"triangle",0.14,k*0.07); noiseHit(0.04,0.10,1800,k*0.07,"bandpass",3); }); break;
-    case "clang": [1244,1865,2637,3520].forEach(function(f,k){ tone(f*(0.96+Math.random()*0.08),f*0.94,0.34-k*0.05,"sine",0.11/(k+1),0); });
-      noiseHit(0.05,0.14,3800,0,"highpass"); break;
-    case "land": thud(0.16,0); break;
-    case "portal": [520,780,1040,1560].forEach(function(f,i){ tone(f,f*1.4,0.16,"sine",0.14,i*0.07); }); break;
-    case "gate": [659,784,988,1319].forEach(function(f,i){ tone(f,f,0.18,"triangle",0.16,i*0.09); if(christmasMode)bellTone(f*2,i*0.09,0.08); }); break;
+    case "dig": for(var j=0;j<3;j++){ noiseHit(0.09,0.32,520+j*160,j*0.07,"bandpass",1.6,240); thud(0.16,j*0.07); } break;
+    case "bash": thud(0.50,0); noiseHit(0.14,0.40,900,0,"bandpass",1.2,300); noiseHit(0.2,0.18,2400,0.03,"bandpass",2,900); woodKnock(0.02,0.18,180); break;
+    case "build": [0,1,2].forEach(function(k){ woodKnock(k*0.07,0.22,300+k*70); }); break;
+    case "clang": [1244,1865,2637,3520].forEach(function(f,k){ tone(f*(0.96+Math.random()*0.08),f*0.94,0.34-k*0.05,"sine",0.16/(k+1),0); });
+      noiseHit(0.05,0.22,3800,0,"highpass"); break;
+    case "land": thud(0.38,0); noiseHit(0.07,0.10,700,0,"bandpass",1.4,300); break;
+    case "portal": noiseHit(0.55,0.14,600,0,"bandpass",1.2,3200); [1040,1560,2080,3120].forEach(function(f,i){ bellTone(f,i*0.07,0.09); }); break;
+    case "gate": [659,784,988,1319].forEach(function(f,i){ bellTone(f*2,i*0.09,0.11); tone(f,f,0.18,"triangle",0.05,i*0.09); }); woodKnock(0,0.14,220); break;
     case "win": (christmasMode?[659,659,659,659,659,659,659,784,523,587,659]:[523,659,784,1047,784,1047]).forEach(function(f,i){
-        tone(f,f,0.22,"triangle",0.16,i*0.14); if(christmasMode)bellTone(f*2,i*0.14,0.09); });
-      [0,1,2].forEach(function(k){ speciesChirp(SPECIES[k%4],1.15+k*0.22); }); break;
+        bellTone(f*2,i*0.14,0.07); tone(f,f,0.22,"triangle",0.05,i*0.14);
+        noiseHit(0.04,0.05,7000,i*0.14,"highpass"); });
+      [0,1,2].forEach(function(k){ speciesChirp(SPECIES[k%4],1.45+k*0.22); }); break;
     case "lose": critterVoice(620,520,0.3,0.22,0,0.8); critterVoice(520,340,0.45,0.22,0.3,0.75); break;
   }
 }
