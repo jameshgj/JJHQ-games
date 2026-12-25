@@ -124,9 +124,9 @@ var UPDATES={
   function myName(){return (lsGet("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15)}
   function eq(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
   function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
-  function fetchBoard(board){
+  function fetchBoard(board,days){
     return fetch(EP+"?game=progressive-drawing-game&board="+encodeURIComponent(board)+
-      "&limit=500&since="+new Date(Date.now()-21*864e5).toISOString().slice(0,10)+
+      "&limit=500&since="+new Date(Date.now()-(days||21)*864e5).toISOString().slice(0,10)+
       "&_="+Date.now()).then(function(r){return r.json()})
       .then(function(d){return (d&&d.scores)||[]}).catch(function(){return null});
   }
@@ -428,7 +428,7 @@ var UPDATES={
     });
   }
   function battleshipAlerts(me){
-    return fetchBoard("bs-lobby").then(function(rows){
+    return fetchBoard("bs-lobby",60).then(function(rows){
       if(!rows)return null;
       var cand={},notices=[];
       function ensure(id){if(!cand[id])cand[id]={id:id,from:null,to:null,
@@ -461,23 +461,39 @@ var UPDATES={
       });
       try{
         var local=JSON.parse(lsGet("jjhq_bs_games")||"{}")||{};
+        var deletedBs=[];
+        try{deletedBs=JSON.parse(lsGet("jjhq_bs_deleted")||"[]")||[]}catch(e){}
         Object.keys(local).forEach(function(id){
-          var lg=local[id]||{};if(lg.opp==="TestCaptain")return;var g=ensure(id);
+          var lg=local[id]||{};
+          if(lg.ai||lg.opp==="TestCaptain"||deletedBs.indexOf(id)>=0)return;
+          var g=ensure(id);
           if(!g.created)g.created=lg.created||0;
-          if(lg.opp&&lg.opp!=="Anyone"&&lg.oppFleet&&!g.joinedBy)g.joinedBy=lg.opp;
-          if(lg.opp&&lg.opp!=="Anyone"&&!lg.oppFleet&&!g.from&&!g.to)g.to=me;
-          g.localOpp=lg.opp||null;
+          g.localOpp=lg.opp||null;g.localRole=lg.role||null;
+          g.localTurn=lg.turn||null;g.localWinner=lg.winner||null;
+          g.localSeq=lg.seq||0;g.localWaiting=!!lg.waiting;
+          /* oppFleet is deliberately not persisted for human games,
+             so joined-ness must not depend on it (the old fallback
+             on lg.oppFleet could never fire) */
+          g.localJoined=!!(lg.joined||lg.oppFleet||(lg.seq||0)>0
+            ||(lg.myShots&&lg.myShots.length)
+            ||(lg.oppShots&&lg.oppShots.length)||lg.winner);
+          if(g.localJoined&&lg.opp&&lg.opp!=="Anyone"&&!g.joinedBy
+             &&lg.role==="creator")g.joinedBy=lg.opp;
+          if(lg.role==="creator"&&!g.from){g.from=me;
+            if(!g.to&&lg.opp&&lg.opp!=="Anyone")g.to=lg.opp}
+          if(lg.role==="joiner"&&!g.from&&lg.opp)g.from=lg.opp;
+          if(lg.role==="joiner"&&!lg.fleet&&!g.localJoined&&!g.to)g.to=me;
         });
       }catch(e){}
       var list=Object.keys(cand).map(function(id){return cand[id]}).filter(function(g){
         if(g.ended)return false;
-        var mine=eq(g.from,me)||eq(g.to,me)||eq(g.joinedBy,me);
+        var mine=eq(g.from,me)||eq(g.to,me)||eq(g.joinedBy,me)||!!g.localOpp;
         if(!mine)return false;
         if(!g.joinedBy&&g.created&&Date.now()-g.created>7*24*3600*1000)return false;
         return true;
-      }).sort(function(a,b){return b.created-a.created}).slice(0,10);
+      }).sort(function(a,b){return b.created-a.created}).slice(0,20);
       return Promise.all(list.map(function(g){
-        return fetchBoard("bs-"+g.id).then(function(brows){
+        return fetchBoard("bs-"+g.id,60).then(function(brows){
           if(!brows)return null;
           var create=null,join=null,latest=null,latestAt=0;
           brows.slice().sort(function(a,b){
@@ -488,9 +504,13 @@ var UPDATES={
             if(m.t==="join")join=m;
             if(m.t==="move"&&(!latest||(m.seq||0)>=(latest.seq||0))){latest=m;latestAt=Date.parse(r.played_at)||latestAt}
           });
-          var creator=(create&&create.from)||g.from;
-          var joiner=(join&&join.from)||g.joinedBy;
+          var creator=(create&&create.from)||g.from
+            ||(g.localRole==="creator"?me:g.localOpp);
+          var joined=!!(join||g.joinedBy||g.localJoined||latest);
+          var joiner=(join&&join.from)||g.joinedBy
+            ||(joined?(eq(creator,me)?(g.localOpp||g.to):me):null);
           var opp=eq(creator,me)?(joiner||g.to||g.localOpp):creator;
+          if(!opp)opp=g.localOpp;
           var hist=[];
           brows.forEach(function(r){var m=metaOf(r);
             if(m.t==="move"&&!eq(m.by,me)&&eq(m.turn,me))
@@ -500,7 +520,7 @@ var UPDATES={
                 title:"Your turn!",sub:"Battleships vs "+opp,
                 href:base+"north-pole-battleships/?game="+
                   encodeURIComponent(g.id),histOnly:true});});
-          if(!join&&g.to&&eq(g.to,me))
+          if(!joined&&g.to&&eq(g.to,me))
             hist.push({key:"bs:"+g.id+":challenge",
               game:"north-pole-battleships",gid:g.id,opp:opp,
               challenge:true,when:g.created||0,title:"Challenge waiting!",
@@ -515,20 +535,43 @@ var UPDATES={
                 href:base+"north-pole-battleships/?game="+
                   encodeURIComponent(g.id)}:null};}
           if(!opp||opp==="Anyone")opp="your opponent";
-          if(latest&&latest.winner)return wrap(null,null);
-          var isChallenge=!join&&g.to&&eq(g.to,me);
-          if(!join&&eq(g.from,me)){
-            if(!g.to)return wrap(null,"awaiting");
-            return wrap({key:"bs:"+g.id+":awaiting",muteKey:"bs:"+g.id+":await",
-              game:"north-pole-battleships",gid:g.id,opp:g.to,challenge:true,awaiting:true,
-              when:g.created||0,title:"Challenge sent",
-              sub:"Battleships vs "+g.to,note:"Waiting for them to join.",
-              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)},"awaiting");}
-          var isTurn=join&&((latest&&eq(latest.turn,me))||(!latest&&eq(joiner,me)));
-          if(!isChallenge&&!isTurn)
-            return wrap(null,join?"their-turn":null);
           var seq=latest?(latest.seq||0):0;
-          var muteK="bs:"+g.id+":"+seq;
+          var winner=(latest&&latest.winner)
+            ||((g.localSeq||0)>=seq?g.localWinner:null);
+          if(winner)return wrap(null,null);
+          var isChallenge=!joined&&((g.to&&eq(g.to,me))
+            ||g.localRole==="joiner");
+          if(!joined&&eq(creator,me)){
+            var awaitOpp=g.to||(opp!=="your opponent"?opp:null);
+            if(!awaitOpp)return wrap(null,"awaiting");
+            return wrap({key:"bs:"+g.id+":awaiting",muteKey:"bs:"+g.id+":await",
+              game:"north-pole-battleships",gid:g.id,opp:awaitOpp,challenge:true,awaiting:true,
+              when:g.created||0,title:"Challenge sent",
+              sub:"Battleships vs "+awaitOpp,note:"Waiting for them to join.",
+              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)},"awaiting");}
+          /* Turn: server latest move wins, except (a) my local seq is
+             ahead (my move post still landing — homepage must not
+             keep saying "your turn" after I fired), and (b) the
+             recorded turn name is neither player (renamed captain)
+             — then derive by elimination from who fired + result:
+             hit shoots again, salvo always passes, radar stays. */
+          var turn=null;
+          if((g.localSeq||0)>seq&&g.localTurn)turn=g.localTurn;
+          else if(latest&&latest.turn
+            &&(eq(latest.turn,me)||eq(latest.turn,opp)))turn=latest.turn;
+          else if(latest&&latest.by
+            &&(eq(latest.by,me)||eq(latest.by,opp))){
+            var last=latest.last||{};
+            var stays=last.w==="radar"
+              ||(last.w!=="salvo"&&last.r==="hit");
+            turn=stays?latest.by:(eq(latest.by,me)?opp:me);
+          }
+          else if(!latest&&joiner)turn=joiner;
+          else if(g.localTurn)turn=g.localTurn;
+          var isTurn=joined&&eq(turn,me);
+          if(!isChallenge&&!isTurn)
+            return wrap(null,joined?"their-turn":"awaiting");
+          var muteK="bs:"+g.id+":"+Math.max(seq,g.localSeq||0);
           var rems=(g.reminders||[]).filter(function(r){
             return eq(r.from,opp)&&eq(r.to,me)&&(r.seq||0)===seq;
           }).sort(function(a,b){return String(a.at).localeCompare(String(b.at))});
@@ -622,6 +665,9 @@ var UPDATES={
   document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
   window.addEventListener("pageshow",poll);
   window.addEventListener("focus",poll);
+  window.addEventListener("storage",function(e){
+    if(e.key==="jjhq_bs_games"||e.key==="jjhq_bs_deleted"
+      ||e.key==="jjhq_player_name")poll()});
 })();
 
 function seenKey(slug){return "jjhq_update_seen_"+slug;}

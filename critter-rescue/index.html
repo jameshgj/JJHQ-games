@@ -120,22 +120,86 @@
   .skill-list .sk{background:var(--bg2);border-radius:16px;padding:12px;font-weight:800;}
   .skill-list .sk .ic{font-size:1.7rem;display:block;}
   .skill-list .sk small{display:block;font-weight:700;color:var(--ink-soft);margin-top:2px;}
-  /* level map */
-  .level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px;margin-top:8px;}
-  .level-tile{
-    border:none;border-radius:18px;padding:14px 8px 12px;background:var(--bg2);color:var(--ink);
-    font-weight:800;box-shadow:0 4px 0 rgba(23,58,107,.16);min-height:104px;
+  /* level map — every tile is a mini scene rendered from that level's
+     own geometry (ledges, water, gates, brambles, hatch, home), so the
+     map previews the actual puzzle. Footer carries num/name/stars/state
+     on a solid card so text never sits on the artwork. */
+  .level-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:8px;
+    grid-auto-rows:max-content;align-content:start;}
+  @media (max-width:620px){ .level-grid{grid-template-columns:repeat(2,1fr);gap:12px;} }
+  .level-chapter{
+    grid-column:1/-1;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;
+    font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.12rem;color:var(--ink);
+    margin:10px 2px -2px;
   }
-  .level-tile .num{font-family:"Baloo 2",sans-serif;font-size:1.6rem;display:block;}
-  .level-tile .lname{font-size:.86rem;display:block;margin:2px 0 4px;color:var(--ink-soft);}
-  .level-tile .stars{font-size:1rem;letter-spacing:2px;}
-  .level-tile.locked{opacity:.45;box-shadow:none;}
-  .level-tile.done{background:linear-gradient(180deg,#d8f7c8,#b9eda4);color:#173a6b;}
-  .level-tile.done .lname{color:#3d5a85;}
-  .level-tile.extreme{background:linear-gradient(180deg,#5c1a1a,#7a2418);color:#ffe9d6;box-shadow:0 4px 0 rgba(90,20,10,.45);}
-  .level-tile.extreme .lname{color:#ffc9a3;}
-  .level-tile.extreme.done{background:linear-gradient(180deg,#b34724,#8a2f16);color:#fff3e6;}
-  .level-tile .extreme-tag{display:block;font-size:.68rem;font-weight:900;letter-spacing:.06em;color:#ffb347;}
+  .level-chapter:first-child{margin-top:2px;}
+  .level-chapter small{font-family:"Nunito",sans-serif;font-size:.76rem;font-weight:800;color:var(--ink-soft);white-space:nowrap;}
+  .level-chapter.extreme-ch{color:#c2410c;}
+  @media (prefers-color-scheme: dark){ .level-chapter.extreme-ch{color:#ffb347;} }
+  .level-tile{
+    border:2px solid rgba(23,58,107,.14);border-radius:18px;padding:0;overflow:hidden;
+    background:var(--card);color:var(--ink);font-weight:800;text-align:left;
+    box-shadow:0 4px 0 rgba(23,58,107,.16),0 10px 20px rgba(23,58,107,.10);
+    display:flex;flex-direction:column;min-width:0;
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .level-tile:not(:disabled):hover{transform:translateY(-2px);}
+  .level-tile:not(:disabled):active{transform:translateY(2px);box-shadow:0 2px 0 rgba(23,58,107,.16);}
+  .level-tile .scene{position:relative;display:block;line-height:0;background:#aee3ff;aspect-ratio:120/118;flex:0 0 auto;}
+  .level-tile .scene svg{display:block;width:100%;height:100%;}
+  .level-tile .badge{
+    position:absolute;top:7px;left:50%;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;font-size:.82rem;line-height:1;
+    background:rgba(255,255,255,.94);box-shadow:0 2px 6px rgba(23,58,107,.35);
+  }
+  .level-tile.done .badge{background:#58c24a;color:#fff;font-weight:900;}
+  .level-tile.next .badge{background:var(--sunny);color:#173a6b;font-weight:900;}
+  .level-tile .foot{display:flex;flex-direction:column;gap:4px;padding:9px 11px 10px;flex:1;}
+  .level-tile .top{display:flex;align-items:flex-start;gap:8px;min-width:0;}
+  .level-tile .num{
+    flex:0 0 auto;min-width:30px;height:30px;padding:0 6px;border-radius:999px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:"Baloo 2",sans-serif;font-size:1.05rem;line-height:1;
+    background:var(--sunny);color:#173a6b;box-shadow:0 2px 0 rgba(23,58,107,.22);
+  }
+  .level-tile .lname{
+    flex:1;min-width:0;font-size:.94rem;line-height:1.18;color:var(--ink);
+    min-height:2.36em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    overflow-wrap:break-word;
+  }
+  .level-tile .meta{display:flex;align-items:center;justify-content:space-between;gap:4px;margin-top:auto;}
+  .level-tile .stars{font-size:.92rem;letter-spacing:1px;line-height:1;white-space:nowrap;color:#c3cede;}
+  .level-tile .stars .on{color:#f5a623;text-shadow:0 1px 0 rgba(23,58,107,.18);}
+  .level-tile .tag{
+    font-size:.6rem;font-weight:900;letter-spacing:.03em;line-height:1;white-space:nowrap;
+    padding:4px 7px;border-radius:999px;background:var(--bg2);color:var(--ink-soft);
+  }
+  .level-tile.done{border-color:rgba(70,168,58,.55);}
+  .level-tile.done .foot{background:linear-gradient(180deg,rgba(216,247,200,.55),rgba(185,237,164,.35));}
+  .level-tile.done .tag{background:#58c24a;color:#fff;}
+  .level-tile.next{border-color:#f5a623;box-shadow:0 0 0 3px rgba(255,217,61,.75),0 4px 0 rgba(23,58,107,.16),0 10px 20px rgba(23,58,107,.12);}
+  .level-tile.next .tag{background:var(--sunny);color:#173a6b;}
+  .level-tile.locked{box-shadow:0 2px 0 rgba(23,58,107,.10);cursor:default;}
+  .level-tile.locked .scene svg{filter:saturate(.48) brightness(.96);}
+  .level-tile.locked .scene::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(180deg,rgba(230,240,252,.06),rgba(190,205,228,.26));
+  }
+  .level-tile.locked .num{background:#c3cede;color:#42566b;box-shadow:none;}
+  .level-tile.locked .lname{color:var(--ink-soft);}
+  .level-tile.extreme{border-color:rgba(255,122,59,.75);box-shadow:0 4px 0 rgba(122,43,16,.35),0 10px 22px rgba(122,43,16,.22);}
+  .level-tile.extreme .num{background:linear-gradient(180deg,#ffb347,#ff7a3b);color:#4a1c05;}
+  .level-tile.extreme .tag{background:linear-gradient(90deg,#ff7a3b,#e2574c);color:#fff;}
+  .level-tile.extreme.next{border-color:#f5a623;box-shadow:0 0 0 3px rgba(255,217,61,.8),0 4px 0 rgba(122,43,16,.35),0 10px 22px rgba(122,43,16,.22);}
+  .level-tile.extreme.done{border-color:rgba(70,168,58,.7);}
+  .level-tile.extreme.done .badge{background:#58c24a;color:#fff;}
+  @media (max-width:420px){
+    .level-tile .foot{padding:8px 10px 9px;}
+    .level-tile .top{gap:6px;}
+    .level-tile .num{min-width:27px;height:27px;font-size:.95rem;}
+    .level-tile .lname{font-size:.84rem;}
+  }
+  @media (prefers-reduced-motion: reduce){ .level-tile{transition:none;} }
   /* step card */
   .step{text-align:center;padding-top:4vh;}
   .step .big-ic{font-size:clamp(4.5rem,20vw,7rem);line-height:1.1;display:block;animation:bob 1.6s ease-in-out infinite;}
@@ -2258,19 +2322,212 @@ function nextPlayLevel(){
   for(var i=0;i<LEVELS.length;i++) if(!progress.stars[i]) return Math.min(i,progress.unlocked-1);
   return 0;
 }
+/* Mini scene thumbnail for a level tile, drawn from the level's real
+   geometry: every ledge/wall (dirt, steel, candy gate), pool, bramble
+   patch, belt, portal, gate button, hatch critter(s) and the gingerbread
+   home sit where they sit in the level (world 480x960 squashed into the
+   tile). Sky palette shifts by chapter; EXTREME gets an ember night. */
+function levelThumbSVG(lv,i){
+  function X(x){ return Math.round(x*0.25*10)/10; }            /* 480 -> 120 */
+  function Y(y){ return Math.round((6+y*106/960)*10)/10; }     /* 960 -> 6..112 */
+  function Hh(h){ return Math.round(h*106/960*10)/10; }
+  var seed=i*997+12345;
+  function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+  var band=lv.extreme?3:(i<10?0:(i<20?1:2));
+  var pal=[
+    {sky:["#63c7ff","#dff7ff"],hill:"#9fe29a",hill2:"#7ed37e",dirt:["#e8b264","#b97c36"],grass:"#58c24a"},
+    {sky:["#45d3c2","#e6fff4"],hill:"#8fe3b0",hill2:"#63cf92",dirt:["#e8b264","#b97c36"],grass:"#3fb96a"},
+    {sky:["#7b6fe0","#ffd9ec"],hill:"#8d8fd0",hill2:"#6f74bd",dirt:["#e2a85c","#a86e30"],grass:"#58c24a"},
+    {sky:["#241238","#8a3049"],hill:"#4a2340",hill2:"#3a1a33",dirt:["#d8944e","#96602a"],grass:"#c96f4a"}
+  ][band];
+  var grass=christmasMode?"#ffffff":pal.grass;
+  var s="<svg viewBox='0 0 120 118' aria-hidden='true' focusable='false'>";
+  s+="<defs>"+
+    "<linearGradient id='lt-sky-"+i+"' x1='0' y1='0' x2='0' y2='1'>"+
+      "<stop offset='0' stop-color='"+pal.sky[0]+"'/><stop offset='1' stop-color='"+pal.sky[1]+"'/></linearGradient>"+
+    "<linearGradient id='lt-dirt-"+i+"' x1='0' y1='0' x2='0' y2='1'>"+
+      "<stop offset='0' stop-color='"+pal.dirt[0]+"'/><stop offset='1' stop-color='"+pal.dirt[1]+"'/></linearGradient>"+
+    "<linearGradient id='lt-steel-"+i+"' x1='0' y1='0' x2='0' y2='1'>"+
+      "<stop offset='0' stop-color='#93a9bf'/><stop offset='1' stop-color='#5f758c'/></linearGradient>"+
+    "<pattern id='lt-gate-"+i+"' width='7' height='7' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'>"+
+      "<rect width='7' height='7' fill='#fff7ea'/><rect width='3.5' height='7' fill='#ff5f7a'/></pattern>"+
+    "</defs>";
+  s+="<rect width='120' height='118' fill='url(#lt-sky-"+i+")'/>";
+  /* sun / moon + sky sparkle */
+  if(band<2){
+    s+="<circle cx='105' cy='15' r='10' fill='rgba(255,217,61,.35)'/>"+
+       "<circle cx='105' cy='15' r='6.5' fill='#ffd93d'/>"+
+       "<circle cx='103' cy='13.5' r='1' fill='#173a6b'/><circle cx='107' cy='13.5' r='1' fill='#173a6b'/>"+
+       "<path d='M102.5 16.5 Q105 18.5 107.5 16.5' fill='none' stroke='#173a6b' stroke-width='1' stroke-linecap='round'/>";
+  }else{
+    s+="<circle cx='105' cy='15' r='7' fill='#fff3c9'/>"+
+       "<circle cx='108.5' cy='12.5' r='6' fill='"+pal.sky[0]+"' opacity='.85'/>";
+    for(var st=0;st<(band===3?14:10);st++){
+      var sx2=4+rnd()*112, sy2=4+rnd()*46;
+      s+="<circle cx='"+sx2.toFixed(1)+"' cy='"+sy2.toFixed(1)+"' r='"+(0.7+rnd()*0.9).toFixed(1)+
+         "' fill='"+(band===3&&st%3===0?"#ffb347":"#ffffff")+"' opacity='"+(0.45+rnd()*0.55).toFixed(2)+"'/>";
+    }
+  }
+  /* clouds (kept clear of the hatch corner) */
+  var cloudX=[38,66,88][i%3];
+  [[cloudX,13,1],[cloudX+34>112?cloudX-40:cloudX+34,26,0.7]].forEach(function(cl){
+    s+="<g fill='rgba(255,255,255,"+(band===3?0.16:0.88)+")'>"+
+       "<ellipse cx='"+cl[0]+"' cy='"+cl[1]+"' rx='"+(13*cl[2])+"' ry='"+(4.6*cl[2])+"'/>"+
+       "<ellipse cx='"+(cl[0]-8*cl[2])+"' cy='"+(cl[1]+2*cl[2])+"' rx='"+(8*cl[2])+"' ry='"+(3.6*cl[2])+"'/>"+
+       "<ellipse cx='"+(cl[0]+9*cl[2])+"' cy='"+(cl[1]+2*cl[2])+"' rx='"+(9*cl[2])+"' ry='"+(3.8*cl[2])+"'/></g>";
+  });
+  /* far hills + a pine or two, behind the terrain */
+  s+="<path d='M0 118 Q30 92 62 106 Q92 92 120 104 L120 118 Z' fill='"+pal.hill+"' opacity='.75'/>"+
+     "<path d='M0 118 Q36 100 74 110 Q100 102 120 110 L120 118 Z' fill='"+pal.hill2+"' opacity='.8'/>";
+  [9,111].forEach(function(tx,ti){
+    if(Math.abs(tx-X(lv.exit.x))<24||Math.abs(tx-X(lv.hatch.x))<16) return;
+    if((i+ti)%2) return;
+    var tc=band===3?"#2e5d46":"#2e9e5b";
+    s+="<g><rect x='"+(tx-1.2)+"' y='108' width='2.4' height='6' fill='#8a5a2b'/>"+
+       "<path d='M"+(tx-6)+" 109 L"+tx+" 94 L"+(tx+6)+" 109 Z' fill='"+tc+"'/>"+
+       "<path d='M"+(tx-4.4)+" 101 L"+tx+" 89 L"+(tx+4.4)+" 101 Z' fill='"+tc+"'/>"+
+       (christmasMode?"<ellipse cx='"+tx+"' cy='90' rx='3.4' ry='1.6' fill='#ffffff'/>":"")+"</g>";
+  });
+  /* terrain: the level's actual shapes */
+  lv.shapes.forEach(function(sh){
+    var x=X(sh.x), y=Y(sh.y), w=Math.max(2.4,X(sh.w)), h=Math.max(5.4,Hh(sh.h));
+    if(sh.t===STEEL){
+      s+="<rect x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='1.6' fill='url(#lt-steel-"+i+")'/>";
+      s+="<rect x='"+x+"' y='"+y+"' width='"+w+"' height='1.6' rx='0.8' fill='rgba(255,255,255,.5)'/>";
+      if(w>16&&h>5) for(var rx=x+5;rx<x+w-3;rx+=11)
+        s+="<circle cx='"+rx.toFixed(1)+"' cy='"+(y+h/2).toFixed(1)+"' r='1.1' fill='#42566b'/>";
+    }else if(sh.t===GATE){
+      s+="<rect x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='1.6' fill='url(#lt-gate-"+i+")' stroke='rgba(160,30,60,.45)' stroke-width='0.8'/>";
+    }else{
+      s+="<rect x='"+x+"' y='"+y+"' width='"+w+"' height='"+h+"' rx='2' fill='url(#lt-dirt-"+i+")'/>";
+      s+="<rect x='"+x+"' y='"+(y+h-1.3)+"' width='"+w+"' height='1.3' rx='0.65' fill='rgba(110,64,20,.38)'/>";
+      if(sh.h<=60||sh.y>=840) /* walkable top: grass / snow lip */
+        s+="<rect x='"+x+"' y='"+y+"' width='"+w+"' height='1.9' rx='0.95' fill='"+grass+"'/>";
+      if(w>26&&h>7) for(var d=0;d<Math.min(5,w/16);d++)
+        s+="<circle cx='"+(x+4+rnd()*(w-8)).toFixed(1)+"' cy='"+(y+3.4+rnd()*(h-5)).toFixed(1)+
+           "' r='0.9' fill='rgba(120,75,25,.4)'/>";
+    }
+  });
+  /* moving belts */
+  (lv.conveyors||[]).forEach(function(cv){
+    var x=X(cv.x), y=Y(cv.y), w=X(cv.w);
+    s+="<rect x='"+x+"' y='"+(y-2.4)+"' width='"+w+"' height='3' rx='1.5' fill='#42566b'/>";
+    s+="<g fill='#ffd93d' font-size='4.6' font-family='Nunito,sans-serif' font-weight='800' text-anchor='middle'>";
+    for(var bx=x+6;bx<x+w-2;bx+=11) s+="<text x='"+bx.toFixed(1)+"' y='"+(y+0.6)+"'>"+(cv.dir>0?"▶":"◀")+"</text>";
+    s+="</g>";
+  });
+  /* pools */
+  (lv.water||[]).forEach(function(wt){
+    var x=X(wt.x), y=Y(wt.y), w=X(wt.w), h=Math.max(5,Hh(wt.h));
+    s+="<rect x='"+x+"' y='"+(y+1)+"' width='"+w+"' height='"+h+"' rx='3' fill='#1e8fe8'/>";
+    s+="<path d='M"+(x+1.5)+" "+(y+3.2);
+    for(var wx=x+7;wx<x+w-2;wx+=7) s+=" q3.5 -2.4 7 0";
+    s+="' fill='none' stroke='rgba(255,255,255,.9)' stroke-width='1.3' stroke-linecap='round'/>";
+    s+="<ellipse cx='"+(x+w*0.32).toFixed(1)+"' cy='"+(y+h*0.62).toFixed(1)+"' rx='3.4' ry='1.1' fill='rgba(190,232,255,.85)'/>";
+  });
+  /* brambles */
+  (lv.hazards||[]).forEach(function(hz){
+    var x=X(hz.x), y=Y(hz.y), w=X(hz.w);
+    s+="<g stroke='#2e7d4f' stroke-width='1.7' stroke-linecap='round' fill='none'>";
+    for(var hx=x+2;hx<x+w-1;hx+=4.6)
+      s+="<path d='M"+hx.toFixed(1)+" "+y+" q-2 -4.4 "+((hx*7)%3-1).toFixed(1)+" -7.4'/>";
+    s+="</g>";
+    for(var fx=x+4;fx<x+w-2;fx+=9.2)
+      s+="<circle cx='"+fx.toFixed(1)+"' cy='"+(y-7.2)+"' r='1.5' fill='#ff8fc7'/>";
+  });
+  /* gate buttons */
+  (lv.switches||[]).forEach(function(sw){
+    var x=X(sw.x), y=Y(sw.y);
+    s+="<rect x='"+(x-4.6)+"' y='"+(y-1.4)+"' width='9.2' height='2.2' rx='1.1' fill='#42566b'/>"+
+       "<path d='M"+(x-3.6)+" "+(y-1.2)+" a3.6 3.2 0 0 1 7.2 0 Z' fill='#ff5a4e'/>"+
+       "<ellipse cx='"+(x-1.2)+"' cy='"+(y-3.4)+"' rx='1.5' ry='0.8' fill='rgba(255,255,255,.8)'/>";
+  });
+  /* magic doorways */
+  (lv.portals||[]).forEach(function(po){
+    [[po.x,po.y],[po.x2,po.y2]].forEach(function(pt){
+      var x=X(pt[0]), y=Y(pt[1])-6.4;
+      s+="<ellipse cx='"+x+"' cy='"+y+"' rx='4.6' ry='6.8' fill='rgba(155,123,255,.3)'/>"+
+         "<ellipse cx='"+x+"' cy='"+y+"' rx='4.6' ry='6.8' fill='none' stroke='#9b7bff' stroke-width='1.7'/>"+
+         "<ellipse cx='"+x+"' cy='"+y+"' rx='2.7' ry='4.6' fill='none' stroke='#ff8fc7' stroke-width='1.3'/>";
+    });
+  });
+  /* gingerbread home at the exit */
+  var ex=Math.max(17,Math.min(103,X(lv.exit.x))), ey=Y(lv.exit.y)+0.6;
+  s+="<ellipse cx='"+ex+"' cy='"+(ey-13)+"' rx='21' ry='17' fill='rgba(255,217,61,.38)'/>"+
+     "<rect x='"+(ex-13)+"' y='"+(ey-16)+"' width='26' height='16' rx='3' fill='#9c5a24'/>"+
+     "<path d='M"+(ex-16)+" "+(ey-15)+" L"+ex+" "+(ey-27)+" L"+(ex+16)+" "+(ey-15)+
+       " q-4 -3.4 -8 0 q-4 -3.4 -8 0 q-4 -3.4 -8 0 q-4 -3.4 -8 0 Z' fill='"+(christmasMode?"#ffffff":"#fff1d6")+"'/>"+
+     "<circle cx='"+(ex-8)+"' cy='"+(ey-18.6)+"' r='1.7' fill='#ff5f7a'/>"+
+     "<circle cx='"+ex+"' cy='"+(ey-22.4)+"' r='1.8' fill='#58c24a'/>"+
+     "<circle cx='"+(ex+8)+"' cy='"+(ey-18.6)+"' r='1.7' fill='#4db6ff'/>"+
+     "<circle cx='"+(ex-7.6)+"' cy='"+(ey-9.4)+"' r='3.1' fill='#fff3b3' stroke='#fff7ea' stroke-width='1.3'/>"+
+     "<path d='M"+(ex+1.6)+" "+ey+" L"+(ex+1.6)+" "+(ey-9.6)+" a4.4 4.4 0 0 1 8.8 0 L"+(ex+10.4)+" "+ey+" Z' fill='#ffb84d'/>"+
+     "<circle cx='"+(ex+8.6)+"' cy='"+(ey-4.6)+"' r='1.1' fill='#ff5f7a'/>";
+  /* hatch(es) with a critter dropping out */
+  var critterCols=[["#ffffff","#3a3a44"],["#c9d6e2","#5f758c"],["#7ed37e","#2e9e5b"],["#c98a4b","#8a5a2b"]][i%4];
+  (lv.hatches||[lv.hatch]).forEach(function(ht){
+    var hx=Math.max(11,Math.min(109,X(ht.x))), hy=Y(ht.y);
+    s+="<rect x='"+(hx-9)+"' y='"+Math.max(2.5,hy-16)+"' width='18' height='8.6' rx='3' fill='#5b7186'/>"+
+       "<rect x='"+(hx-9)+"' y='"+Math.max(2.5,hy-16)+"' width='18' height='3.4' rx='1.7' fill='#42566b'/>"+
+       "<circle cx='"+(hx-5.4)+"' cy='"+(Math.max(2.5,hy-16)+5.6)+"' r='1.1' fill='#ffd93d'/>"+
+       "<circle cx='"+(hx+5.4)+"' cy='"+(Math.max(2.5,hy-16)+5.6)+"' r='1.1' fill='#ffd93d'/>";
+    var cy=hy+1.6;
+    s+="<circle cx='"+(hx-4.4)+"' cy='"+(cy-4.6)+"' r='2.5' fill='"+critterCols[1]+"'/>"+
+       "<circle cx='"+(hx+4.4)+"' cy='"+(cy-4.6)+"' r='2.5' fill='"+critterCols[1]+"'/>"+
+       "<circle cx='"+hx+"' cy='"+cy+"' r='6.2' fill='"+critterCols[0]+"' stroke='rgba(23,58,107,.22)' stroke-width='0.8'/>"+
+       "<ellipse cx='"+hx+"' cy='"+(cy+2.6)+"' rx='3.2' ry='2.4' fill='rgba(255,255,255,.75)'/>"+
+       "<circle cx='"+(hx-2.1)+"' cy='"+(cy-0.8)+"' r='1.05' fill='#173a6b'/>"+
+       "<circle cx='"+(hx+2.1)+"' cy='"+(cy-0.8)+"' r='1.05' fill='#173a6b'/>"+
+       "<path d='M"+(hx-1.8)+" "+(cy+1.7)+" Q"+hx+" "+(cy+3.2)+" "+(hx+1.8)+" "+(cy+1.7)+
+         "' fill='none' stroke='#173a6b' stroke-width='0.9' stroke-linecap='round'/>"+
+       "<circle cx='"+(hx-3.9)+"' cy='"+(cy+1.3)+"' r='1.15' fill='rgba(255,143,199,.8)'/>"+
+       "<circle cx='"+(hx+3.9)+"' cy='"+(cy+1.3)+"' r='1.15' fill='rgba(255,143,199,.8)'/>";
+    if(christmasMode)
+      s+="<path d='M"+(hx-5)+" "+(cy-4.4)+" Q"+(hx+1)+" "+(cy-11.5)+" "+(hx+6.4)+" "+(cy-8.6)+
+           " Q"+(hx+3.4)+" "+(cy-5.6)+" "+(hx+5)+" "+(cy-4.4)+" Z' fill='#e2574c'/>"+
+         "<rect x='"+(hx-5.4)+"' y='"+(cy-5.6)+"' width='11' height='2.6' rx='1.3' fill='#ffffff'/>"+
+         "<circle cx='"+(hx+6.6)+"' cy='"+(cy-8.4)+"' r='1.9' fill='#ffffff'/>";
+  });
+  s+="</svg>";
+  return s;
+}
+var LEVEL_CHAPTERS=[
+  {at:0, title:"🌿 Sunny Meadows", sub:"1–10 · learn the jobs"},
+  {at:10, title:"🍬 Candy Factory", sub:"11–20 · gates & belts"},
+  {at:20, title:"🌙 Twilight Peaks", sub:"21–30 · expert"},
+  {at:30, title:"🔥 EXTREME", sub:"31–35 · no spares!"}
+];
 function buildLevelGrid(){
   var grid=$("levelGrid"); grid.innerHTML="";
   LEVELS.forEach(function(lv,i){
+    LEVEL_CHAPTERS.forEach(function(ch){
+      if(ch.at!==i) return;
+      var hd=document.createElement("div");
+      hd.className="level-chapter"+(lv.extreme?" extreme-ch":"");
+      hd.innerHTML="<span>"+ch.title+"</span><small>"+ch.sub+"</small>";
+      grid.appendChild(hd);
+    });
     var locked=i>=progress.unlocked;
     var stars=progress.stars[i]||0;
+    var isNext=!locked&&!stars&&i===progress.unlocked-1;
     var b=document.createElement("button");
-    b.className="level-tile"+(locked?" locked":"")+(stars?" done":"")+(lv.extreme?" extreme":"");
+    b.className="level-tile"+(locked?" locked":"")+(stars?" done":"")+(lv.extreme?" extreme":"")+(isNext?" next":"");
     b.disabled=locked;
-    b.setAttribute("aria-label","Level "+(i+1)+" "+lv.name+(locked?", locked":""));
-    b.innerHTML="<span class='num'>"+(locked?"🔒":(i+1))+"</span>"+
-      (lv.extreme?"<span class='extreme-tag'>🔥 EXTREME</span>":"")+
-      "<span class='lname'>"+lv.name+"</span>"+
-      "<span class='stars'>"+(locked?"&nbsp;":("⭐".repeat(stars)+"☆".repeat(3-stars)))+"</span>";
+    b.setAttribute("aria-label","Level "+(i+1)+" "+lv.name+
+      (lv.extreme?", extreme":"")+(locked?", locked":(stars?", done, "+stars+" of 3 stars":(isNext?", up next":""))));
+    var badge=locked?"<span class='badge' aria-hidden='true'>🔒</span>":
+      (stars?"<span class='badge' aria-hidden='true'>✓</span>":
+      (isNext?"<span class='badge' aria-hidden='true'>▶</span>":""));
+    var tag=lv.extreme?"<span class='tag'>🔥 EXTREME</span>":
+      (locked?"<span class='tag'>🔒 LOCKED</span>":
+      (stars?"<span class='tag'>✓ DONE</span>":
+      (isNext?"<span class='tag'>▶ NEXT</span>":"")));
+    var starHtml="";
+    for(var k=0;k<3;k++) starHtml+="<span class='"+(k<stars?"on":"")+"'>"+(k<stars?"★":"☆")+"</span>";
+    b.innerHTML="<span class='scene'>"+levelThumbSVG(lv,i)+badge+"</span>"+
+      "<span class='foot'><span class='top'><span class='num'>"+(i+1)+"</span>"+
+      "<span class='lname'>"+lv.name+"</span></span>"+
+      "<span class='meta'><span class='stars' aria-hidden='true'>"+starHtml+"</span>"+tag+"</span></span>";
     b.onclick=function(){ ensureAudio(); showStep(i); };
     grid.appendChild(b);
   });
