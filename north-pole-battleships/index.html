@@ -1521,9 +1521,53 @@ function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=g
   wpn:g.wpn,oppWpn:g.oppWpn,radar:[...g.radar],radarMarks:g.radarMarks||[],lastWpnResult:g.lastWpnResult||null,turn:g.turn,winner:g.winner,seq:g.seq,log:g.log.slice(-30),
   seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting,test:!!g.test,testSeq:g.testSeq||0}});
  lsSet("jjhq_bs_games",copy)}
+function radarPatch(c){var r=Math.floor(c/10),col=c%10,out=[];
+ for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var rr=r+dr,cc=col+dc;
+  if(rr>=0&&rr<=9&&cc>=0&&cc<=9)out.push(rr*10+cc)}return out}
+/* Retroactive radar badges (James, 25 Dec 00:18 PT): battles played
+   before radarMarks existed stored only the radar square mask (and a
+   log line). Rebuild the ◎N patch markers from that: log centres
+   first (exact), then decompose any uncovered mask cells into the
+   3x3 patches that must have produced them. Count is recomputed
+   live at render from oppFleet, so marks only need centre+cells. */
+function rebuildRadarMarks(g){
+ if(!g||!g.radar||!g.radar.size)return false;
+ g.radarMarks=g.radarMarks||[];var changed=false;
+ var covered=new Set();g.radarMarks.forEach(function(m){(m.cells||[]).forEach(function(i){covered.add(i)})});
+ (g.log||[]).forEach(function(l){
+  var mm=String(l).match(/^Radar ([A-J])(\d+): (\d+) ship squares? in the patch\.$/);
+  if(!mm)return;var c="ABCDEFGHIJ".indexOf(mm[1])*10+(+mm[2]-1);
+  if(g.radarMarks.some(function(m){return m.c===c}))return;
+  var cells=radarPatch(c);
+  if(!cells.every(function(i){return g.radar.has(i)}))return;
+  g.radarMarks.push({c:c,count:+mm[3],cells:cells,retro:true});changed=true;
+  cells.forEach(function(i){covered.add(i)})});
+ var uncovered=[...g.radar].filter(function(i){return !covered.has(i)});
+ if(uncovered.length){
+  var cand=[];
+  for(var c=0;c<100;c++){var cells=radarPatch(c);
+   if(cells.every(function(i){return g.radar.has(i)})&&cells.some(function(i){return uncovered.indexOf(i)>=0}))cand.push(c)}
+  var found=null;
+  var covers=function(list){var u=new Set();list.forEach(function(c){radarPatch(c).forEach(function(i){u.add(i)})});
+   return uncovered.every(function(i){return u.has(i)})};
+  outer:for(var n=1;n<=3&&!found;n++){
+   var idx=[];for(var k=0;k<n;k++)idx.push(k);
+   while(true){var list=idx.map(function(k){return cand[k]});
+    if(covers(list)){found=list;break outer}
+    var k2=n-1;while(k2>=0&&idx[k2]===cand.length-n+k2)k2--;
+    if(k2<0)break;idx[k2]++;for(var j=k2+1;j<n;j++)idx[j]=idx[j-1]+1}}
+  if(found)found.forEach(function(c){
+   if(g.radarMarks.some(function(m){return m.c===c}))return;
+   g.radarMarks.push({c:c,count:null,cells:radarPatch(c),retro:true});changed=true})}
+ if(changed&&!g.lastWpnResult&&g.radarMarks.length){
+  var last=g.radarMarks[g.radarMarks.length-1];
+  if(last.count!=null)g.lastWpnResult={w:"radar",c:last.c,hits:last.count,
+   text:"📡 Radar "+coord(last.c)+": ◎"+last.count+" ship square"+(last.count===1?"":"s")+" hiding"}}
+ return changed}
 function loadGames(){Object.keys(games).forEach(function(id){var g=games[id];
  g.myShots=new Set(g.myShots||[]);g.myHits=new Set(g.myHits||[]);g.oppShots=new Set(g.oppShots||[]);
- g.oppHits=new Set(g.oppHits||[]);g.radar=new Set(g.radar||[]);g.radarMarks=g.radarMarks||[];g.lastWpnResult=g.lastWpnResult||null;g.log=g.log||[]})}
+ g.oppHits=new Set(g.oppHits||[]);g.radar=new Set(g.radar||[]);g.radarMarks=g.radarMarks||[];g.lastWpnResult=g.lastWpnResult||null;g.log=g.log||[];
+ rebuildRadarMarks(g)})}
 loadGames();
 function newLocal(id,opp,role,ai){return{id:id,opp:opp,role:role,ai:!!ai,fleet:null,oppFleet:null,
  myShots:new Set(),myHits:new Set(),oppShots:new Set(),oppHits:new Set(),wpn:Object.assign({},WPN0),
@@ -2175,6 +2219,7 @@ function openDeepGame(id){
    g.seq=Math.max(g.seq,m.seq||0);g.turn=m.turn;if(m.winner)g.winner=m.winner});
   if(!moves.length)g.turn=joiner;
   if(opp===TEST_NAME)g.test=true;
+  rebuildRadarMarks(g);
   games[id]=g;saveGames();openGame(id);
  }).catch(function(){});
 }
@@ -2323,8 +2368,16 @@ function renderBattle(){if(!cur)return;var g=cur;
  positionOverlays($("battleBoard"));
  /* Persistent weapon results (James, 25 Dec 00:08 PT) */
  var wr=$("wpnResult");
- if(wr){if(g.lastWpnResult&&!viewMine){wr.hidden=false;wr.textContent=g.lastWpnResult.text}else wr.hidden=true}
- if(!viewMine)(g.radarMarks||[]).forEach(function(m){
+ if(wr){var wrText=g.lastWpnResult?g.lastWpnResult.text:null;
+  /* radar result bar stays honest as the patch is struck, and is
+     rebuilt for retro marks that had no stored result */
+  if(g.oppFleet&&(g.radarMarks||[]).length&&(!g.lastWpnResult||g.lastWpnResult.w==="radar")){
+   var lm=g.radarMarks[g.radarMarks.length-1];
+   var rem=lm.cells.filter(function(i){return shipAt(g.oppFleet,i)&&!g.myHits.has(i)}).length;
+   wrText="📡 Radar "+coord(lm.c)+": ◎"+rem+" ship square"+(rem===1?"":"s")+" still hiding"}
+  if(wrText&&!viewMine){wr.hidden=false;wr.textContent=wrText}else wr.hidden=true}
+ if(!viewMine&&rebuildRadarMarks(g))saveGames();
+ if(!viewMine&&g.oppFleet)(g.radarMarks||[]).forEach(function(m){
   var remaining=m.cells.filter(function(i){return shipAt(g.oppFleet,i)&&!g.myHits.has(i)}).length;
   var unstruck=m.cells.filter(function(i){return !g.myShots.has(i)});
   if(!unstruck.length)return;
