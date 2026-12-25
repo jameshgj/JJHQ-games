@@ -1580,7 +1580,7 @@ function musicTick(){if(!musicOn||!AC)return;
  while(musicNext<AC.currentTime+.7){
   musicBar(AC,MUSIC,musicBarIdx,musicNext);
   musicBarIdx=(musicBarIdx+1)%8;musicNext+=M_BAR}}
-function startMusic(){if(muted||musicOn||document.hidden)return;
+function startMusic(){return; /* replaced by shared JJHQMusic engine (25 Dec) */ if(muted||musicOn||document.hidden)return;
  var dest=musicDest();if(!dest)return;
  musicOn=true;musicStarted=true;
  if(musicNext<AC.currentTime+.05)musicNext=AC.currentTime+.08;
@@ -3505,4 +3505,4 @@ try{
 })();
 </script><script src="voice.js" defer></script><script src="../updates.js" defer></script>
 <script>document.getElementById("logToggle").addEventListener("click",function(){var b=document.getElementById("battleLog");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});</script>
-</body></html>
+<script src="../music.js"></script><script>JJHQMusic.start("battleships")</script></body></html>
