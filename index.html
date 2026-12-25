@@ -824,6 +824,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 #bellPanel{z-index:100001!important}
 /* Leaderboard head (James, 25 Dec): title + link above current
    leaders; trophy circle removed from the profile pill. */
+.honours-window{font-size:10.5px;font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,.75);margin:-3px 2px 5px}
 .leaders-head{display:flex;align-items:center;justify-content:space-between;
  gap:10px;margin:2px 2px 7px}
 .leaders-title{display:inline-flex;align-items:center;gap:7px;color:#ffe066;
@@ -864,7 +865,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
    visible, 44px dismiss target. */
 #bellPanel{left:8px;right:8px;width:auto;max-width:368px;margin-left:auto;
  box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;
- max-height:calc(100dvh - env(safe-area-inset-top,0px) - 80px)}
+ max-height:min(540px,calc(100dvh - env(safe-area-inset-top,0px) - 84px))}
+#bellPanel h3{flex:0 0 auto}
 #bellPanel[hidden]{display:none}
 #bellList{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;
  overscroll-behavior:contain}
@@ -1181,6 +1183,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     <div class="tag-row"><p class="tagline">Pick a game or a book!</p></div>
     <div class="hero-family">
     <div class="leaders-head"><a class="leaders-title" href="leaderboards/" aria-label="All leaderboards"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/></svg>Leaderboard<span class="leaders-arrow" aria-hidden="true">›</span></a></div>
+    <div class="honours-window">in the last 48 hours</div>
     <div class="honours" id="honours" hidden></div>
     <p class="presence-strip" id="presenceStrip" hidden></p>
     </div>
@@ -2971,21 +2974,17 @@ a.leaders-title{text-decoration:none;min-height:44px}
   var SCORE_BOARDS=[];
   ["easy","normal","hard"].forEach(function(d){
     SCORE_BOARDS.push({game:"christmas-lights-out",board:"30s-"+d,label:"Christmas Lights Out!"});});
-  ["kid","easy","normal","tap-kid","tap-easy","tap-normal"].forEach(function(d){
+  ["easy","normal","tap-easy"].forEach(function(d){
     SCORE_BOARDS.push({game:"voice-flappy-bird-arena",board:d,label:"HumBird Arena"});});
   SCORE_BOARDS.push({game:"minecraft-block-bash",board:"all",label:"Minecraft Block Bash"});
   SCORE_BOARDS.push({game:"progressive-drawing-game",board:"bs-wins",label:"North Pole Battleships"});
   SCORE_BOARDS.push({game:"progressive-drawing-game",board:"c4-wins",label:"Connect Four"});
   SCORE_BOARDS.push({game:"the-rawr-burger",board:"burger-rush",label:"The RAWR Burger (Rush)"});
-  SCORE_BOARDS.push({game:"projector-nerf-targets",board:"all",label:"Projector Nerf Targets"});
-  SCORE_BOARDS.push({game:"red-light-green-light",board:"wins",label:"Red Light Green Light"});
+  /* Live games only (James, 25 Dec): unreleased/dead boards never
+     feed honours, tile leaders or profiles. */
   [["seagull-cheeky","Brighton Seagull"],
    ["seagull-menace","Brighton Seagull"],["critter-all","Critter Rescue"],
-   ["elf-bowling-5","Elf Bowling"],
-   ["shush-duck-all","Shush, Silly Duck!"],["drive-kid","JJHQ Drive"],
-   ["drive-easy","JJHQ Drive"],["drive-normal","JJHQ Drive"],
-   ["rps-streak","Rock Paper Scissors"],["car-collector-trip","Car Collector"],
-   ["pocket-pal-all","Pocket Pal"]].forEach(function(b){
+   ["elf-bowling-5","Elf Bowling"]].forEach(function(b){
     SCORE_BOARDS.push({game:"progressive-drawing-game",board:b[0],label:b[1]});});
   var CAPS={"christmas-lights-out":200,"minecraft-block-bash":10000,
     "voice-flappy-bird-arena":200,"the-rawr-burger":10000};
@@ -3778,8 +3777,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var m=b.match(/^(\d+)s-(easy|normal|hard)(?:-l(\d+))?$/);
     if(m)return m[1]+"s "+m[2].charAt(0).toUpperCase()+m[2].slice(1)+
       (m[3]?" · Level "+m[3]:"");
-    var map={kid:"🎤 Kid",easy:"🎤 Easy",normal:"🎤 Normal",
-      "tap-kid":"👆 Kid","tap-easy":"👆 Easy","tap-normal":"👆 Normal",
+    var map={easy:"🎤 Hum",normal:"😱 Scream","tap-easy":"👆 Tap",
       all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
       "seagull-cheeky":"Cheeky",
       "seagull-menace":"Menace","critter-all":"All critters",
@@ -4278,8 +4276,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
   /* Play duration per player: playtime rows carry each device's
      cumulative active seconds (score = total); presence heartbeats
      (every 2 active minutes) seed an estimate until then. */
+  /* Most time playing uses the same 48h window as the other
+     honours (James, 25 Dec): playtime rows are cumulative per
+     device, so window time = latest total minus the total at the
+     window start (a device first seen inside the window counts
+     all of its tracked time). */
+  var HONOURS_WINDOW_MS=48*3600*1000;
   function playTotals(rows){
-    var perDev={};
+    var perDev={},cut=Date.now()-HONOURS_WINDOW_MS;
     (rows||[]).forEach(function(r){
       if(!r||!r.name||isTest(r))return;
       var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
@@ -4288,12 +4292,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var nm=canonicalName(r.name);
       if(!nm||nm.toLowerCase()==="anonymous")return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
-      var d=perDev[dev]||(perDev[dev]={name:nm,total:0,beats:0});
+      var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,beats:0});
       d.name=nm;
-      d.total=Math.max(d.total,+r.score||0);});
+      var t=Date.parse(r.played_at)||0,v=+r.score||0;
+      if(t<cut)d.base=Math.max(d.base||0,v);
+      else d.total=Math.max(d.total,v);});
     var out={};
     Object.keys(perDev).forEach(function(k){var d=perDev[k];
-      var secs=d.total;
+      var secs=Math.max(0,d.total-(d.base||0));
       var a=out[d.name.toLowerCase()]||(out[d.name.toLowerCase()]={name:d.name,secs:0});
       a.secs+=secs;});
     return out;}
@@ -4302,6 +4308,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     (scores||[]).forEach(function(sc){
       if(!sc||!sc.name||isTest(sc)||
          String(sc.name).trim().toLowerCase()==="anonymous")return;
+      if((Date.parse(sc.played_at)||0)<Date.now()-HONOURS_WINDOW_MS)return;
       var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
       if(!label)return;
       var cn=canonicalName(sc.name),k=label+"|"+cn.toLowerCase();
@@ -4325,7 +4332,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(!me)return [];
     var out=[],fmt=function(n){return Number(n).toLocaleString("en-GB");};
     if(winner("total")===me)out.push({award:"awardCrown",title:"Most points",
-      text:fmt(me.total)+" points in total — the sum of "+me.name+
+      text:fmt(me.total)+" points in the last 48 hours — the sum of "+me.name+
         "'s best score in each of the "+me.games+" games they've scored in. "+
         "Nobody else's best scores add up to more."});
     if(winner("games")===me)out.push({award:"awardGames",title:"Most games",
@@ -4335,7 +4342,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var ptMe=pt[canonicalName(name).toLowerCase()];
       if(ptMe&&ptMe.secs>=120&&ptList.every(function(a){return a.secs<=ptMe.secs;}))
         out.push({award:"awardTime",title:"Most time playing",
-          text:fmtPlay(ptMe.secs)+" of active playing — more time in the games than anyone else in the family."});}catch(e){}
+          text:fmtPlay(ptMe.secs)+" of active playing in the last 48 hours — more time in the games than anyone else in the family."});}catch(e){}
     if(me.crownGames.length&&
        list.every(function(a){return a.crownGames.length<=me.crownGames.length;}))
       out.push({award:"awardTrophy",title:"Most leaderboards",
@@ -4789,7 +4796,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v1",cachedHon=null;
+    var HON_CACHE="jjhq_honours_cache_v2" /* v2: 48h window */,cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null");}
     catch(e){}
     function paintTile(cls,html){
@@ -4827,7 +4834,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       try{var pc=JSON.parse(localStorage.getItem(
         "jjhq_presence_cache_v3")||"null");
         if(pc&&pc.visits)computeAliases(pc.visits);}catch(e){}
-      var best={};
+      var best={},best48={},cut48=Date.now()-HONOURS_WINDOW_MS;
       [].concat.apply([],chunks).forEach(function(sc){
         if(sc.label==="HumBird Arena"&&(Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return; /* reset epoch */
         if(isTest(sc)||!sc.name||
@@ -4835,19 +4842,26 @@ a.leaders-title{text-decoration:none;min-height:44px}
         var cn=canonicalName(sc.name);
         var k=sc.label+"|"+cn.toLowerCase();
         if(!best[k]||sc.score>best[k].score)
-          best[k]={label:sc.label,name:cn,score:sc.score};});
-      var byLabel={};
+          best[k]={label:sc.label,name:cn,score:sc.score};
+        /* Honours are last-48-hours (James, 25 Dec); tile leaders
+           under each game stay all-time. */
+        if((Date.parse(sc.played_at)||0)>=cut48&&
+           (!best48[k]||sc.score>best48[k].score))
+          best48[k]={label:sc.label,name:cn,score:sc.score};});
+      var byLabel={},byLabel48={};
       Object.keys(best).forEach(function(k){var e=best[k];
         (byLabel[e.label]=byLabel[e.label]||[]).push(e);});
+      Object.keys(best48).forEach(function(k){var e=best48[k];
+        (byLabel48[e.label]=byLabel48[e.label]||[]).push(e);});
       /* Aggregate honours (James, 24 Dec 23:32 PT) */
       try{
         var agg={};
-        Object.keys(best).forEach(function(k){var e=best[k];
+        Object.keys(best48).forEach(function(k){var e=best48[k];
           var one=String(e.name).trim().split(/\s+/)[0];
           var a=agg[one.toLowerCase()]||(agg[one.toLowerCase()]={name:one,total:0,games:0,crowns:0});
           a.total+=+e.score||0;a.games++;});
-        Object.keys(byLabel).forEach(function(l){
-          var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
+        Object.keys(byLabel48).forEach(function(l){
+          var top=byLabel48[l].slice().sort(function(x,y){return y.score-x.score;})[0];
           if(top){var one=String(top.name).trim().split(/\s+/)[0];
             if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
         var list=Object.keys(agg).map(function(k){return agg[k];});

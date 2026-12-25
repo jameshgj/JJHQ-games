@@ -1186,13 +1186,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-mode="voice" aria-pressed="true">🎤 Voice</button>
-        <button type="button" data-board-mode="tap" aria-pressed="false">👆 Tap</button>
-      </div>
-      <div class="ranges" role="group" aria-label="Leaderboard difficulty">
-        <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
-        <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
-        <button type="button" data-board-diff="normal" aria-pressed="false">Normal</button>
+        <button type="button" data-board-jjmode="hum" aria-pressed="true">🎤 Hum</button>
+        <button type="button" data-board-jjmode="scream" aria-pressed="false">😱 Scream</button>
+        <button type="button" data-board-jjmode="tap" aria-pressed="false">👆 Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
         <button type="button" data-board-period="allTime" aria-pressed="true">All-time</button>
@@ -1230,13 +1226,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h2>🏆 Leaderboard</h2>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-mode="voice" aria-pressed="true">🎤 Voice</button>
-        <button type="button" data-board-mode="tap" aria-pressed="false">👆 Tap</button>
-      </div>
-      <div class="ranges" role="group" aria-label="Leaderboard difficulty">
-        <button type="button" data-board-diff="kid" aria-pressed="false">🧒 Kid</button>
-        <button type="button" data-board-diff="easy" aria-pressed="true">😌 Easy</button>
-        <button type="button" data-board-diff="normal" aria-pressed="false">Normal</button>
+        <button type="button" data-board-jjmode="hum" aria-pressed="true">🎤 Hum</button>
+        <button type="button" data-board-jjmode="scream" aria-pressed="false">😱 Scream</button>
+        <button type="button" data-board-jjmode="tap" aria-pressed="false">👆 Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
         <button type="button" data-board-period="allTime" aria-pressed="true">All-time</button>
@@ -1314,8 +1306,19 @@ var MODE_PLAIN = { voice: '🎤 Voice', tap: '👆 Tap' };
    (kid/easy/normal, untouched); Tap gets its own tap-* boards so the
    two modes are always counted separately. */
 function boardKeyFor(mode, diff) { return mode === 'tap' ? 'tap-' + diff : diff; }
+/* Gameplay reality (James, 25 Dec): three ways to play, three
+   boards — Hum (easy), Scream (normal), Tap (tap-easy). Kid /
+   tap-kid / tap-normal are dead and never shown or fetched. */
+function normBoard(mode, diff) {
+  if (mode === 'tap') return { mode: 'tap', diff: 'easy' };
+  return { mode: 'voice', diff: diff === 'normal' ? 'normal' : 'easy' };
+}
+function boardJJMode(mode, diff) {
+  var n = normBoard(mode, diff);
+  return n.mode === 'tap' ? 'tap' : (n.diff === 'normal' ? 'scream' : 'hum');
+}
 function boardLabel(mode, diff) {
-  return MODE_PLAIN[mode === 'tap' ? 'tap' : 'voice'] + ' · ' + DIFF_PLAIN[diff];
+  return { hum: '🎤 Hum', scream: '😱 Scream', tap: '👆 Tap' }[boardJJMode(mode, diff)];
 }
 /* Anonymous per-device id shared by the JJHQ games (same key the
    visit ping uses), so a leaderboard name can be correlated to a
@@ -2104,11 +2107,10 @@ function boardRowsHtml(allEntries) {
 }
 
 function renderBoards() {
-  document.querySelectorAll('[data-board-mode]').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.boardMode === boardMode ? 'true' : 'false');
-  });
-  document.querySelectorAll('[data-board-diff]').forEach(function (b) {
-    b.setAttribute('aria-pressed', b.dataset.boardDiff === boardDiff ? 'true' : 'false');
+  var nb = normBoard(boardMode, boardDiff);
+  boardMode = nb.mode; boardDiff = nb.diff;
+  document.querySelectorAll('[data-board-jjmode]').forEach(function (b) {
+    b.setAttribute('aria-pressed', b.dataset.boardJjmode === boardJJMode(boardMode, boardDiff) ? 'true' : 'false');
   });
   document.querySelectorAll('[data-board-period]').forEach(function (b) {
     b.setAttribute('aria-pressed', b.dataset.boardPeriod === boardPeriod ? 'true' : 'false');
@@ -2126,10 +2128,11 @@ function renderBoards() {
   document.querySelectorAll('[data-board-rows]').forEach(function (el) {
     el.innerHTML = rows;
   });
-  var champion = mergedEntries(boardKeyFor(profileMode, profileDiff), 'allTime')[0] || null;
+  var _np = normBoard(profileMode, profileDiff);
+  var champion = mergedEntries(boardKeyFor(_np.mode, _np.diff), 'allTime')[0] || null;
   $('teaser').textContent = '🏆 Leaderboard ›';
   $('teaser').setAttribute('aria-label', champion
-    ? 'Open the leaderboard. ' + boardLabel(profileMode, profileDiff) +
+    ? 'Open the leaderboard. ' + boardLabel(_np.mode, _np.diff) +
       ' champion: ' + champion.name + ', ' + champion.score
     : 'Open the leaderboard');
 }
@@ -2523,11 +2526,13 @@ $('start-recal').addEventListener('click', closePanels);
 ($('settings-recal')||{addEventListener:function(){}}).addEventListener('click', closePanels);
 ($('settings-warmup')||{addEventListener:function(){}}).addEventListener('click', closePanels);
 
-document.querySelectorAll('[data-board-mode]').forEach(function (b) {
-  b.addEventListener('click', function () { boardMode = b.dataset.boardMode; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
-});
-document.querySelectorAll('[data-board-diff]').forEach(function (b) {
-  b.addEventListener('click', function () { boardDiff = b.dataset.boardDiff; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
+document.querySelectorAll('[data-board-jjmode]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    if (b.dataset.boardJjmode === 'tap') { boardMode = 'tap'; boardDiff = 'easy'; }
+    else if (b.dataset.boardJjmode === 'scream') { boardMode = 'voice'; boardDiff = 'normal'; }
+    else { boardMode = 'voice'; boardDiff = 'easy'; }
+    renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod);
+  });
 });
 document.querySelectorAll('[data-board-period]').forEach(function (b) {
   b.addEventListener('click', function () { boardPeriod = b.dataset.boardPeriod; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });

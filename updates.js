@@ -1044,7 +1044,7 @@ else show();
     "elf-bowling":{anchor:"#s-entry .chiprow",boards:[[HOST,"elf-bowling-5"]]},
     "brighton-seagull":{anchor:"#best-line",boards:[[HOST,"seagull-cheeky"],[HOST,"seagull-menace"]]},
     "critter-rescue":{anchor:"#screen-entry .entry-row",boards:[[HOST,"critter-all"]]},
-    "humbird":{anchor:".play-secondary",boards:[["voice-flappy-bird-arena","kid"],["voice-flappy-bird-arena","easy"],["voice-flappy-bird-arena","normal"],["voice-flappy-bird-arena","tap-kid"],["voice-flappy-bird-arena","tap-easy"],["voice-flappy-bird-arena","tap-normal"]]},
+    "humbird":{anchor:".play-secondary",boards:[["voice-flappy-bird-arena","easy"],["voice-flappy-bird-arena","normal"],["voice-flappy-bird-arena","tap-easy"]]},
     "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"]]},
     "minecraft":{anchor:"#boardBtn",parent:true,boards:[["minecraft-block-bash","all"]]},
     "rawr":{anchor:"#startBtn",parent:true,boards:[["the-rawr-burger","burger-rush"]]},
@@ -1068,7 +1068,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e2":""),cached=""; /* e2: reset epoch */
+  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":""),cached=""; /* e2: reset epoch */
   try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
   chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);

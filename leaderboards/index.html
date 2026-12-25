@@ -130,7 +130,7 @@ var GAMES=[
   boards:[["All critters",HOST,"critter-all"]],def:0},
  {name:"HumBird Arena",icon:"🎤",tag:"Hum through the pipes!",live:true,href:"../humbird/",
   grad:"linear-gradient(135deg,#5b2ea6,#a63fd1 55%,#e85d9e)",
-  boards:[["Kid","voice-flappy-bird-arena","kid+tap-kid"],["Easy","voice-flappy-bird-arena","easy+tap-easy"],["Normal","voice-flappy-bird-arena","normal+tap-normal"]],def:1},
+  boards:[["🎤 Hum","voice-flappy-bird-arena","easy"],["😱 Scream","voice-flappy-bird-arena","normal"],["👆 Tap","voice-flappy-bird-arena","tap-easy"]],def:0},
  {name:"Christmas Lights Out!",icon:"🎄",tag:"Tap the gold bauble!",live:true,href:"../christmas/",
   grad:"linear-gradient(135deg,#0b3d2e,#147a4d 55%,#c0392b)",
   boards:[["Easy","christmas-lights-out","30s-easy"],["Normal","christmas-lights-out","30s-normal"],["Hard","christmas-lights-out","30s-hard"]],def:1},
@@ -151,7 +151,7 @@ function fetchBoard(game,board){
  /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
     refresh quietly; offline with cache shows champions, not an error.
     Today = rolling 48h: since= window + client filter. */
- var key=game+"|"+board+"|"+rangeMode+"|e2"; /* e2: HumBird reset epoch */
+ var key=game+"|"+board+"|"+rangeMode+"|e3"; /* e3: Hum/Scream/Tap boards only */
  if(cache[key])return cache[key];
  var RANGE_H={"7d":168,"48h":48,"1d":24};var since=RANGE_H[rangeMode]?"&since="+encodeURIComponent(new Date(Date.now()-RANGE_H[rangeMode]*3600*1000).toISOString()):"";
  cache[key]=Promise.all(board.split("+").map(function(b){
