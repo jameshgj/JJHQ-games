@@ -536,6 +536,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 #entryGames .gameWrap{margin-top:8px}
 #entryGames .gameRow{background:rgba(255,247,234,.14);border:0}
 #entryGames .gameWrap.doneRow{display:none}
+#entryGames .empty{background:rgba(255,247,234,.14);border-radius:14px;padding:12px 14px;margin:8px 0 0}
 .challengeBox{border:0;background:transparent;padding:0;margin-top:2px}
 .challengeBox h3{margin:2px 0 8px;font-size:17px;color:#ffe9a8}
 .sidePick{margin:8px 0 2px}
@@ -555,9 +556,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen on" id="s-entry">
  <div class="toprow"><h1><span class="g">Elf</span> vs <span class="r">Santa</span><br>Connect Four</h1><button class="iconBtn gearBtn" type="button" data-settings="s-entry" aria-label="Settings" title="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/><circle cx="24" cy="24" r="2.6" fill="#ffd166"/></svg></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <p class="tag">Four in a row wins Christmas!</p>
- <div id="entryGames" hidden></div>
  <div id="entryHero"><div id="miniBoard" aria-hidden="true"></div><button class="big" id="playFamily" aria-label="Play the family" title="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 11.5 L34.5 24 L14 36.5 Z" fill="#fffaf0" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round"/></svg></button>
  <p class="entryNote">Live competitive — play live, or take turns over days.</p></div>
+ <div id="entryGames"><h2>Open games</h2><p class="empty">Loading open games…</p></div>
 </section>
 
 <section class="screen" id="s-name">
@@ -699,7 +700,8 @@ function sndMenu(kind){
 }
 function sndPreview(){sndDrop("elf");setTimeout(function(){sndDrop("santa")},620)}
 /* ---------- screens ---------- */
-function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0);
+ if(id==="s-entry"&&typeof refreshLobby==="function")refreshLobby()}
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-back"))}});
 var settingsReturn="s-entry";
 document.querySelectorAll("[data-settings]").forEach(function(b){b.onclick=function(){
@@ -1098,8 +1100,30 @@ function noticeFor(g,me){
  return {key:key,text:text}}
 function pendingChallengeFor(g,me){
  return !g.over&&!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0}
-function refreshLobby(){fetchRows().then(function(rows){
- if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";return}
+function myGameRowHTML(g,me){
+   var challenged=pendingChallengeFor(g,me);
+   var opp=eq(g.host,me)?(g.guest||g.target||"waiting…"):g.host;
+   var st=g.over?(g.over.indexOf("win:")===0?(eq(g.over.slice(4),me)?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":g.over.indexOf("deleted:")===0?"Deleted":"Finished")
+     :challenged?esc(g.host)+" challenged you!"
+     :!g.guest?(g.target?("Waiting for "+esc(g.target)+" to accept"):"Waiting to join")
+     :eq(g.turn,me)?"Your turn!":esc(opp)+"'s turn";
+   var cls=(challenged||(!g.over&&eq(g.turn,me)))?"pill your":"pill wait";
+   var ava='<span class="ava"><span class="profAva">'+profileAvatarHTML(opp==="waiting…"?"?":opp)+'</span><span class="sideBadge">'+pieceSVG(sideOf(g,opp==="waiting…"?"":opp))+'</span></span>';
+   var who='<span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+piecesLabel(g.moves.length)+'</small></span>';
+   if(challenged)return '<div class="gameRow yourTurn">'+ava+who
+     +'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+g.gid+'">Accept</button>'
+     +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
+   return '<div class="gameWrap'+(g.over?" doneRow":"")+'"><div class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'">'
+    +'<button type="button" class="rowOpen" data-gid="'+g.gid+'">'+ava+who+'</button>'
+    +'<span class="'+cls+'"><span class="pillTxt">'+st+'</span>'+turnToolsHTML(g,me,true)+'</span></div></div>'}
+function openGameRowHTML(g){
+   var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
+   return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}
+var lobbyRefreshing=false;
+function refreshLobby(){if(lobbyRefreshing)return;lobbyRefreshing=true;
+ fetchRows().then(function(rows){lobbyRefreshing=false;
+ if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";
+  var eg0=$("entryGames");if(eg0)eg0.innerHTML='<h2>Open games</h2><p class="empty">Couldn\'t reach the family games — check your connection, then reopen Connect Four.</p>';return}
  var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[],notices=[];lobbyGames=games;
  Object.keys(games).forEach(function(k){var g=games[k];
   if(g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
@@ -1128,32 +1152,21 @@ function refreshLobby(){fetchRows().then(function(rows){
    var rank=function(g){return pendingChallengeFor(g,me)?0:(!g.over&&eq(g.turn,me)?1:2)};
    return rank(a)-rank(b)||String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
- $("myGames").innerHTML=mine.length?mine.map(function(g){
-   var challenged=pendingChallengeFor(g,me);
-   var opp=eq(g.host,me)?(g.guest||g.target||"waiting…"):g.host;
-   var st=g.over?(g.over.indexOf("win:")===0?(eq(g.over.slice(4),me)?"You won!":esc(g.over.slice(4))+" won"):g.over==="draw"?"Draw":g.over==="declined"?"Declined":g.over==="expired"?"Expired":g.over.indexOf("deleted:")===0?"Deleted":"Finished")
-     :challenged?esc(g.host)+" challenged you!"
-     :!g.guest?(g.target?("Waiting for "+esc(g.target)+" to accept"):"Waiting to join")
-     :eq(g.turn,me)?"Your turn!":esc(opp)+"'s turn";
-   var cls=(challenged||(!g.over&&eq(g.turn,me)))?"pill your":"pill wait";
-   var ava='<span class="ava"><span class="profAva">'+profileAvatarHTML(opp==="waiting…"?"?":opp)+'</span><span class="sideBadge">'+pieceSVG(sideOf(g,opp==="waiting…"?"":opp))+'</span></span>';
-   var who='<span class="who"><b>'+esc(me)+' vs '+esc(opp)+'</b><small>'+sideLabel(sideOf(g,me))+' · '+piecesLabel(g.moves.length)+'</small></span>';
-   if(challenged)return '<div class="gameRow yourTurn">'+ava+who
-     +'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+g.gid+'">Accept</button>'
-     +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
-   return '<div class="gameWrap'+(g.over?" doneRow":"")+'"><div class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'">'
-    +'<button type="button" class="rowOpen" data-gid="'+g.gid+'">'+ava+who+'</button>'
-    +'<span class="'+cls+'"><span class="pillTxt">'+st+'</span>'+turnToolsHTML(g,me,true)+'</span></div></div>'}).join("")
+ $("myGames").innerHTML=mine.length?mine.map(function(g){return myGameRowHTML(g,me)}).join("")
   :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
- $("openGames").innerHTML=open.length?open.map(function(g){
-   var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
-   return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}).join("")
+ $("openGames").innerHTML=open.length?open.map(openGameRowHTML).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
+ /* Open games on the entry home, like Battleships (James, 24 Dec
+    15:41 + 15:54 + 15:59 PT): YOUR live games AND games waiting
+    for someone to join, right at the top — never hidden in the
+    lobby, and the section is always there so an empty list reads
+    as "none right now", not as a missing feature. */
  var eg=$("entryGames"),live=mine.filter(function(g){return !g.over});
- if(eg){eg.hidden=!live.length;
-  eg.innerHTML=live.length?'<h2>Your live games</h2>'+$("myGames").innerHTML:""}
- document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){openFamilyGame(b.getAttribute("data-gid"))}});
- document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){joinGame(b.getAttribute("data-join"))}});
+ if(eg){var rowsHtml=live.map(function(g){return myGameRowHTML(g,me)}).join("")
+   +open.map(openGameRowHTML).join("");
+  eg.innerHTML='<h2>Open games</h2>'+(rowsHtml||'<p class="empty">No open games right now — tap Play to start one!</p>')}
+ document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){if(!myName()){nameReturn="s-lobby";show("s-name");return}openFamilyGame(b.getAttribute("data-gid"))}});
+ document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){if(!myName()){nameReturn="s-lobby";show("s-name");return}joinGame(b.getAttribute("data-join"))}});
  document.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){acceptChallenge(b.getAttribute("data-accept"))}});
  document.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){denyChallenge(b.getAttribute("data-deny"))}});
  document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
@@ -1582,10 +1595,11 @@ function playCol(col){ac();
    Accept/Deny prompt is waiting. */
 (function(){try{
  var q=new URLSearchParams(location.search);
- if(!myName())return;
  if(!q.get("game")&&!q.get("challenge")){loadChallengePeople();refreshLobby()}
+ else if(!myName())return;
  if(q.get("game"))openFamilyGame(q.get("game"));
  else if(q.get("challenge"))openLobby();
+ setInterval(function(){if(!document.hidden&&$("s-entry").classList.contains("on"))refreshLobby()},20000);
 }catch(e){}})();
 try{localStorage.setItem("jjhq_played_connect-four","1")}catch(e){}
 </script>
