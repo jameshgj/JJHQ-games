@@ -741,6 +741,16 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 .pres-chip .pres-profile-btn{min-height:44px}
 .tile .tile-top2{white-space:normal;overflow:visible;text-overflow:clip}
 @media (max-width:430px){header h1{font-size:clamp(19px,5.4vw,38px);padding-right:198px}}
+<style id="pres-thin">/* Presence pills thinner (James, 25 Dec 08:57 PT): visual pill
+   ~30px, invisible hit area keeps 44px tap target. */
+.hero-family .pres-row{gap:3px}
+.hero-family .pres-chip{padding:1px 9px 1px 2px;min-height:0}
+.hero-family .pres-chip .pres-profile-btn{position:relative;min-height:28px;gap:5px;font-size:13px;line-height:1.15}
+.hero-family .pres-chip .pres-profile-btn::after{content:"";position:absolute;left:-2px;right:-7px;top:50%;height:44px;transform:translateY(-50%)}
+.hero-family .pres-ava{width:24px;height:24px;flex:0 0 24px}
+.hero-family .pres-ava .ava-letter{font-size:13px}
+.hero-family .pres-label{margin:2px 0 1px}
+.hero-family .pres-chip .wave-btn{padding:2px 6px;margin-left:3px}
 </style></head>
 <body>
 <div class="floaters" aria-hidden="true">
