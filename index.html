@@ -2519,7 +2519,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
          gentle guard so nobody accidentally plays as someone else. */
       if (name.toLowerCase() !== (previous||'').toLowerCase()) {
         try {
-          var cache = JSON.parse(window.localStorage.getItem('jjhq_presence_cache_v3') || '{}');
+          var cache = JSON.parse(window.localStorage.getItem('jjhq_presence_cache_v4') || '{}');
           var myDev = window.localStorage.getItem('jjhq_device_id') || '';
           var other = (cache.visits || []).some(function(v){
             var m = {}; try { m = JSON.parse(v.meta || '{}'); } catch (e) {}
@@ -3265,6 +3265,22 @@ a.leaders-title{text-decoration:none;min-height:44px}
     return deviceId?("Player "+playerNumberFor(deviceId)):"Player";}
   function isAnonymousName(n){var c=cleanName(n).toLowerCase();
     return !c||c==="anonymous"||c==="player"||/^player \d+$/.test(c);}
+  /* Anonymous epoch (James, 25 Dec): Player numbers went live
+     ~14:31 PT (v318). Anonymous devices from before that are
+     cleared out everywhere — presence, unique players, family
+     log, stats, honours, tiles — so the Player Ns James sees are
+     only people who joined anonymously since. A device that
+     later took a name is named, never hidden; an old anonymous
+     device that returns after the epoch counts from then on.
+     Rows stay in the sheet; this is display/count only. */
+  var ANON_EPOCH=Date.parse("2026-12-25T22:31:00Z");
+  function isPreEpochAnonRow(r,identities){
+    var t=timeOf(r);
+    return resolvedInfo(r,identities).anonymous&&
+      (t===null||t<ANON_EPOCH);}
+  function isStaleAnonIdentity(d){
+    return !!(d&&d.anonymous&&
+      ((timeOf({played_at:d.lastSeen})||0)<ANON_EPOCH));}
   function displayOriginal(n){return isAnonymousName(n)?"anonymous":cleanName(n);}
   function deviceIdOf(r){return (r&&r.meta&&r.meta.device_id)?String(r.meta.device_id):"";}
   function timeOf(r){var t=new Date(r&&r.played_at).getTime();
@@ -3502,23 +3518,54 @@ a.leaders-title{text-decoration:none;min-height:44px}
       return people[key];
     }
     Object.keys(identities).forEach(function(id){
-      var d=identities[id],pageCounts={};
+      var d=identities[id];
+      if(isStaleAnonIdentity(d))return;
+      var pageCounts={};
       Object.keys(d.pageCounts).forEach(function(p){
         pageCounts[p]=d.pageCounts[p];});
       var key=d.anonymous?("anonymous-device:"+id)
         :("name:"+d.name.toLowerCase());
       var dLabel=d.anonymous?playerLabelFor(id):d.name;
-      personFor(key,dLabel,d.anonymous).devices.push({
+      var devEntry={
         device_id:id,short_id:d.short_id,tag:d.tag,name:dLabel,
         anonymous:d.anonymous,previousNames:d.previousNames.slice(),
         visitCount:d.visitCount,scoreCount:d.scoreCount,
         pages:d.pages.slice(),pageCounts:pageCounts,
         scoreGames:d.scoreGames.slice(),firstSeen:d.firstSeen,
-        lastSeen:d.lastSeen,ua_coarse:d.ua_coarse,untagged:false});
+        lastSeen:d.lastSeen,ua_coarse:d.ua_coarse,untagged:false};
+      if(d.anonymous){
+        /* Returning anonymous device: only post-epoch activity
+           counts/shows — pre-epoch rows are cleared out. */
+        devEntry.visitCount=0;devEntry.scoreCount=0;
+        devEntry.pages=[];devEntry.pageCounts={};
+        devEntry.scoreGames=[];devEntry.firstSeen=null;
+        devEntry.lastSeen=null;
+        var seenPg={},seenG={};
+        (visits||[]).forEach(function(v){
+          if(deviceIdOf(v)!==id||(timeOf(v)||0)<ANON_EPOCH)return;
+          devEntry.firstSeen=earlierISO(devEntry.firstSeen,v.played_at);
+          devEntry.lastSeen=laterISO(devEntry.lastSeen,v.played_at);
+          if(isNameSet(v)||isPresence(v))return;
+          devEntry.visitCount++;
+          var pg=pageOf(v);
+          if(pg){devEntry.pageCounts[pg]=
+              (devEntry.pageCounts[pg]||0)+1;
+            if(!seenPg[pg]){seenPg[pg]=1;devEntry.pages.push(pg);}}});
+        (scores||[]).forEach(function(sc){
+          if(deviceIdOf(sc)!==id||(timeOf(sc)||0)<ANON_EPOCH)return;
+          devEntry.scoreCount++;
+          devEntry.firstSeen=earlierISO(devEntry.firstSeen,sc.played_at);
+          devEntry.lastSeen=laterISO(devEntry.lastSeen,sc.played_at);
+          var g=sc.label||sc.game;
+          if(g&&!seenG[g]){seenG[g]=1;devEntry.scoreGames.push(g);}});
+      }
+      personFor(key,dLabel,d.anonymous).devices.push(devEntry);
     });
     var untagged={};
     (visits||[]).forEach(function(v){
       if(deviceIdOf(v)||isNameSet(v)||isPresence(v))return;
+      if(isAnonymousName(v.name)&&
+         ((timeOf(v)||0)<ANON_EPOCH))return;
       var name=displayOriginal(v.name),k=name.toLowerCase(),u=untagged[k];
       if(!u)u=untagged[k]={device_id:"",short_id:"",tag:"no device tag",
         name:name,anonymous:isAnonymousName(v.name),previousNames:[],
@@ -3606,6 +3653,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     }
     visits.forEach(function(v){
       if(isTest(v)||isWave(v))return;
+      if(isPreEpochAnonRow(v,identities))return;
       var info=resolvedInfo(v,identities);
       if(info.name.toLowerCase()==="muse test")return;
       if(info.anonymous&&!info.device_id)return;
@@ -3618,6 +3666,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     });
     scores.forEach(function(sc){
       if(isTest(sc))return;
+      if(isPreEpochAnonRow(sc,identities))return;
       var info=resolvedInfo(sc,identities);
       if(info.name.toLowerCase()==="muse test")return;
       if(info.anonymous&&!info.device_id)return;
@@ -3659,6 +3708,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(isTest(r))return;
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
+      if(info.anonymous&&t<ANON_EPOCH)return;
       if(info.name.toLowerCase()==="muse test")return;
       if(info.anonymous&&!info.device_id)return;
       var k=info.key,e=latest[k];
@@ -3675,6 +3725,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(isTest(r))return;
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
+      if(info.anonymous&&t<ANON_EPOCH)return;
       if(info.name.toLowerCase()==="muse test")return;
       if(info.anonymous&&!info.device_id)return;
       var k=info.key,e=gameplayLatest[k];
@@ -3732,7 +3783,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
     visits=visits||[];scores=scores||[];
     now=now||Date.now(); var flags=[];
     var identities=resolveIdentities(visits,scores);
-    var realVisits=visits.filter(function(v){return !isNameSet(v)&&!isPresence(v);});
+    scores=scores.filter(function(s){
+      return !isPreEpochAnonRow(s,identities);});
+    var realVisits=visits.filter(function(v){
+      return !isNameSet(v)&&!isPresence(v)&&
+        !isPreEpochAnonRow(v,identities);});
     scores.forEach(function(s){var cap=CAPS[s.game];
       if(cap&&s.score>cap)flags.push("Huge score: "+
         resolvedLabel(s,identities)+" scored "+s.score+" on "+
@@ -3773,6 +3828,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        topping a board isn't flagged as a stranger. */
     var nameCount={},firstResolved={};
     visits.concat(scores).forEach(function(r){
+      if(isPreEpochAnonRow(r,identities))return;
       var info=resolvedInfo(r,identities);
       if(info.anonymous)return;
       var k=info.name.toLowerCase();
@@ -3808,6 +3864,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
     function presence(r,countUntagged){
       var id=deviceIdOf(r);
       if(!id&&!countUntagged)return;
+      var ident=id?identities[id]:null;
+      if(((ident&&ident.anonymous)||
+          (!id&&isAnonymousName(r.name)))&&
+         ((timeOf(r)||0)<ANON_EPOCH))return;
       id=id||"unknown";
       devices[id]=1;
       if(dayOf(r.played_at)===todayStr)today[id]=1;
@@ -3818,6 +3878,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     visits.forEach(function(r){presence(r,true);});
     scores.forEach(function(r){presence(r,false);});
     realVisits.forEach(function(v){
+      if(isPreEpochAnonRow(v,identities))return;
       var page=pageOf(v);
       if(page)perPage[page]=(perPage[page]||0)+1;
       var info=resolvedInfo(v,identities);
@@ -3861,19 +3922,23 @@ a.leaders-title{text-decoration:none;min-height:44px}
         var page=m.page||"",label=PAGE_LABEL[page]||page;
         if(!page||page==="splash")return;
         var rawName=String(r.name||"").trim().toLowerCase();
-        var name;
+        var name,playerKey;
         if(!rawName||rawName==="anonymous"||rawName==="player"||
            /^player \d+$/.test(rawName)){
           if(!m.device_id)return;
+          if((Date.parse(r.played_at)||0)<ANON_EPOCH)return;
           name=playerLabelFor(m.device_id);
-        }else name=oneWordName(r.name);
+          playerKey="device:"+m.device_id;
+        }else{name=oneWordName(r.name);playerKey=name.toLowerCase();}
         if(!name)return;
         var secs=+m.secs||0,sess=m.session||r.run_id||(name+page+r.played_at);
         var g=games[label]||(games[label]={label:label,secs:0,sessions:{},players:{}});
         g.secs+=secs;g.sessions[sess]=1;
-        var gp=g.players[name]||(g.players[name]={secs:0,sessions:{}});
+        var gp=g.players[playerKey]||
+          (g.players[playerKey]={name:name,secs:0,sessions:{}});
         gp.secs+=secs;gp.sessions[sess]=1;
-        var pl=players[name]||(players[name]={name:name,secs:0,sessions:{},games:{}});
+        var pl=players[playerKey]||
+          (players[playerKey]={name:name,secs:0,sessions:{},games:{}});
         pl.secs+=secs;pl.sessions[sess]=1;
         var pg=pl.games[label]||(pl.games[label]={secs:0,sessions:{}});
         pg.secs+=secs;pg.sessions[sess]=1;});
@@ -3892,13 +3957,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
       h+='<p class="fl-muted" style="margin:12px 0 2px"><b>🎮 Most played games</b></p>';
       var maxG=gl[0].secs||1;
       gl.forEach(function(g){
-        var top=Object.keys(g.players).sort(function(a,b){
+        var topKey=Object.keys(g.players).sort(function(a,b){
           return g.players[b].secs-g.players[a].secs})[0];
+        var top=g.players[topKey].name;
         h+='<div class="pop-bar-row"><div class="pop-bar-head"><span>'+esc(g.label)+
           '</span><span class="r">'+mins(g.secs)+'</span></div>'+
           '<div class="pop-bar"><i style="width:'+Math.max(4,Math.round(g.secs/maxG*100))+'%"></i></div>'+
           '<div class="pop-bar-meta">'+plays(g)+(plays(g)===1?' play':' plays')+
-          ' · top player: '+esc(top)+' ('+mins(g.players[top].secs)+')</div></div>';});
+          ' · top player: '+esc(top)+' ('+mins(g.players[topKey].secs)+')</div></div>';});
       h+='<p class="fl-muted" style="margin:14px 0 2px"><b>👥 By player</b></p>';
       var maxP=(plList[0]&&plList[0].secs)||1;
       plList.forEach(function(pl){
@@ -3941,7 +4007,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
         s.perPage[p]+(s.perPage[p]===1?" visit":" visits")+"</span></div>";});
     var uniquePlayers=buildUniquePlayers(visits,scores,identities);
     var anonDevices=Object.keys(identities).filter(function(id){
-      return identities[id].anonymous;}).length;
+      return identities[id].anonymous&&
+        !isStaleAnonIdentity(identities[id]);}).length;
+    var anonJoined=Object.keys(identities).filter(function(id){
+      var d=identities[id];
+      return d.anonymous&&
+        ((timeOf({played_at:d.firstSeen})||0)>=ANON_EPOCH);}).length;
     h+="<h3>👥 Unique players ("+uniquePlayers.length+")</h3>";
     if(!uniquePlayers.length)
       h+='<p class="fl-muted">No named players yet.</p>';
@@ -3963,9 +4034,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
         (p.firstSeen?" · first "+esc(when(p.firstSeen)):"")+
         "</div></div>";
     });
-    if(anonDevices)h+='<p class="fl-muted">Including '+anonDevices+
-      " nameless device"+(anonDevices===1?"":"s")+
-      " shown as Player + their number.</p>";
+    h+='<p class="fl-muted">Anonymous since Player numbers went '+
+      "live (25 Dec, 2:31pm): <b>"+anonJoined+" joined</b>"+
+      (anonDevices!==anonJoined?
+        " · "+anonDevices+" active since":"")+
+      ". Earlier nameless visitors are cleared out.</p>";
     /* Grouped by device under each device's latest name; the same name
        on several devices groups under one person heading. */
     s.people.forEach(function(p){
@@ -4030,13 +4103,16 @@ a.leaders-title{text-decoration:none;min-height:44px}
         '</span><span class="r">'+s.mix[m]+"</span></div>";});}
 
     h+="<h3>🕒 Recent activity</h3>";
-    var activity=visits.filter(function(v){return !isPresence(v);})
+    var activity=visits.filter(function(v){
+        return !isPresence(v)&&!isPreEpochAnonRow(v,identities);})
       .map(function(v){return {t:v.played_at,
         text:isNameSet(v)
           ?"✏️ "+resolvedLabel(v,identities)+" set their name"
           :"👀 "+resolvedLabel(v,identities)+" visited "+
             (PAGE_LABEL[pageOf(v)]||pageOf(v)||"a page")};})
-      .concat(scores.map(function(sc){return {t:sc.played_at,
+      .concat(scores.filter(function(sc){
+          return !isPreEpochAnonRow(sc,identities);})
+        .map(function(sc){return {t:sc.played_at,
         text:"🏆 "+resolvedLabel(sc,identities)+" scored "+sc.score+
           " on "+(sc.label||sc.game)};}))
       .sort(function(a,b){return a.t<b.t?1:-1;}).slice(0,40);
@@ -4160,6 +4236,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var key=canonicalName(name).toLowerCase();
     function mine(r){
       if(isTest(r))return false;
+      if(isPreEpochAnonRow(r,identities))return false;
       return resolvedInfo(r,identities).name.toLowerCase()===key;
     }
     var myScores=(scores||[]).filter(mine).filter(function(sc){
@@ -4659,6 +4736,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(anonNm&&!m.device_id)return;
       var nm=anonNm?playerLabelFor(m.device_id):canonicalName(r.name);
       if(!nm)return;
+      if(anonNm&&(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
       var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,
         delta:0,firstDelta:Infinity,legacy:[]});
@@ -4696,6 +4774,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var scRaw=String(sc.name).trim().toLowerCase();
       var scAnon=scRaw==="anonymous"||scRaw==="player"||/^player \d+$/.test(scRaw);
       if(scAnon&&!(sc.meta&&sc.meta.device_id))return;
+      if(scAnon&&(Date.parse(sc.played_at)||0)<ANON_EPOCH)return;
       if((Date.parse(sc.played_at)||0)<Date.now()-HONOURS_WINDOW_MS)return;
       var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
       if(!label)return;
@@ -4897,7 +4976,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(!data){
       try{
         var cached=JSON.parse(localStorage.getItem(
-          "jjhq_presence_cache_v3")||"null");
+          "jjhq_presence_cache_v4")||"null");
         if(cached&&cached.visits&&cached.scores)data=cached;
       }catch(e){}
     }
@@ -5054,7 +5133,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(!presenceEl||presenceLoading)return;
     var cached=null;
     try{cached=JSON.parse(localStorage.getItem(
-      "jjhq_presence_cache_v3")||"null");}catch(e){}
+      "jjhq_presence_cache_v4")||"null");}catch(e){}
     if(cached&&cached.visits&&cached.scores)
       renderPresence(cached.visits,cached.scores);
     presenceLoading=true;
@@ -5107,7 +5186,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           return c||[];})).filter(function(sc){return !isTest(sc);});
         presenceScoresAt=Date.now();
       }else scores=(cached&&cached.scores)||[];
-      try{localStorage.setItem("jjhq_presence_cache_v3",
+      try{localStorage.setItem("jjhq_presence_cache_v4",
         JSON.stringify({at:Date.now(),visits:visits,scores:scores}));}
       catch(e){}
       renderPresence(visits,scores);
@@ -5168,7 +5247,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       card.classList.add("celebrate");
       var data=lastPresenceData;
       if(!data){try{var cached=JSON.parse(localStorage.getItem(
-        "jjhq_presence_cache_v3")||"null");
+        "jjhq_presence_cache_v4")||"null");
         if(cached&&cached.visits)data=cached;}catch(e){}}
       var visits=data?data.visits:[],scores=data?data.scores:[];
       var deviceId="";
@@ -5214,10 +5293,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v3" /* v3: +structured heroes */,
+    var HON_CACHE="jjhq_honours_cache_v4" /* v4: anon epoch */,
       cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
-      JSON.parse(localStorage.getItem("jjhq_honours_cache_v2")||"null");}
+      null;}
     catch(e){}
     function paintTile(cls,html){
       var tile=document.querySelector(".tile."+cls);if(!tile)return;
@@ -5263,22 +5342,27 @@ a.leaders-title{text-decoration:none;min-height:44px}
       /* Renamed-away + anonymous names never show (25 Dec):
          canonicalise score names through the rename aliases. */
       try{var pc=JSON.parse(localStorage.getItem(
-        "jjhq_presence_cache_v3")||"null");
+        "jjhq_presence_cache_v4")||"null");
         if(pc&&pc.visits)computeAliases(pc.visits);}catch(e){}
       var best={},best48={},cut48=Date.now()-HONOURS_WINDOW_MS;
       [].concat.apply([],chunks).forEach(function(sc){
         if(sc.label==="HumBird Arena"&&(Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return; /* reset epoch */
-        if(isTest(sc)||!sc.name||
-           String(sc.name).trim().toLowerCase()==="anonymous")return;
-        var cn=canonicalName(sc.name);
-        var k=sc.label+"|"+cn.toLowerCase();
+        if(isTest(sc)||!sc.name)return;
+        var scRaw=String(sc.name).trim().toLowerCase();
+        var scAnon=isAnonymousName(sc.name);
+        var scDev=sc.meta&&sc.meta.device_id;
+        if(scAnon&&(!scDev||
+           (Date.parse(sc.played_at)||0)<ANON_EPOCH))return;
+        var cn=scAnon?playerLabelFor(scDev):canonicalName(sc.name);
+        var personKey=scAnon?("device:"+scDev):cn.toLowerCase();
+        var k=sc.label+"|"+personKey;
         if(!best[k]||sc.score>best[k].score)
-          best[k]={label:sc.label,name:cn,score:sc.score};
+          best[k]={label:sc.label,name:cn,key:personKey,score:sc.score};
         /* Honours are last-48-hours (James, 25 Dec); tile leaders
            under each game stay all-time. */
         if((Date.parse(sc.played_at)||0)>=cut48&&
            (!best48[k]||sc.score>best48[k].score))
-          best48[k]={label:sc.label,name:cn,score:sc.score};});
+          best48[k]={label:sc.label,name:cn,key:personKey,score:sc.score};});
       var byLabel={},byLabel48={};
       Object.keys(best).forEach(function(k){var e=best[k];
         (byLabel[e.label]=byLabel[e.label]||[]).push(e);});
@@ -5288,13 +5372,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
       try{
         var agg={};
         Object.keys(best48).forEach(function(k){var e=best48[k];
-          var one=String(e.name).trim().split(/\s+/)[0];
-          var a=agg[one.toLowerCase()]||(agg[one.toLowerCase()]={name:one,total:0,games:0,crowns:0});
+          var a=agg[e.key]||(agg[e.key]={name:e.name,total:0,games:0,crowns:0});
           a.total+=+e.score||0;a.games++;});
         Object.keys(byLabel48).forEach(function(l){
           var top=byLabel48[l].slice().sort(function(x,y){return y.score-x.score;})[0];
-          if(top){var one=String(top.name).trim().split(/\s+/)[0];
-            if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
+          if(top&&agg[top.key])agg[top.key].crowns++;});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
         var pt=playTotals(playRows);
@@ -5960,7 +6042,7 @@ var LABEL_SLUG={"HumBird Arena":"humbird","Brighton Seagull":"brighton-seagull",
   "Red Light Green Light":"red-light","Projector Nerf Targets":"nerf"};
 function markPlayedFromCache(name){
   try{
-    var cache=JSON.parse(lsGet("jjhq_presence_cache_v3")||"null");
+    var cache=JSON.parse(lsGet("jjhq_presence_cache_v4")||"null");
     var key=name.toLowerCase(),now=new Date().toISOString();
     ((cache&&cache.scores)||[]).forEach(function(sc){
       if(String(sc.name||"").trim().toLowerCase()!==key)return;
@@ -6015,12 +6097,13 @@ function knownNames(profileRows){
   function add(n){
     n=String(n||"").trim();
     var k=n.toLowerCase();
-    if(!n||k==="anonymous"||k==="test"||k==="muse test"||seen[k])return;
+    if(!n||k==="anonymous"||k==="player"||/^player \d+$/.test(k)||
+       k==="test"||k==="muse test"||seen[k])return;
     seen[k]=1;names.push(n);
   }
   (profileRows||[]).forEach(function(r){add(r.name);});
   try{
-    var cache=JSON.parse(lsGet("jjhq_presence_cache_v3")||"null");
+    var cache=JSON.parse(lsGet("jjhq_presence_cache_v4")||"null");
     ((cache&&cache.visits)||[]).forEach(function(v){add(v.name);});
     ((cache&&cache.scores)||[]).forEach(function(s){add(s.name);});
   }catch(e){}
@@ -6313,7 +6396,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    .then(function(r){return r.json()}).then(function(d){waveRows=d.scores||[];autoRefresh();})
    .catch(function(){});}
  function waves(){
-  try{var c=JSON.parse(localStorage.getItem('jjhq_presence_cache_v3')||'null');
+  try{var c=JSON.parse(localStorage.getItem('jjhq_presence_cache_v4')||'null');
    var rows=(waveRows||[]).concat(((c&&c.visits)||[]).concat((c&&c.scores)||[]));
    var seen={},out=[];
    rows.forEach(function(r){var m=r.meta||{};
@@ -6323,6 +6406,10 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
       (m.to_device&&myDevice()&&m.to_device===myDevice());
     if(!mine)return;
     if(Date.now()-Date.parse(r.played_at)>7*864e5)return;
+    if(/^(someone|anonymous|player)$/i.test(
+         String(m.from_name||r.name||'').trim().split(/\s+/)[0])&&
+       (Date.parse(r.played_at)||0)<Date.parse('2026-12-25T22:31:00Z'))
+      return;
     var k=(m.from_name||r.name)+'|'+r.played_at;if(seen[k])return;seen[k]=1;
     var act=m.action||'wave';
     var fromFirst=String(m.from_name||r.name||'Someone').trim().split(/\s+/)[0];
@@ -6355,13 +6442,18 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   var denied={};try{denied=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}')}catch(e){}
   function isTestOpp(a){return /^(testcaptain|test|grinch|captain ?grinch|testelf|testsanta|muse test)$/i
     .test(String((a&&a.opp)||'').trim())}
+  function isOldPlayerHello(a){
+    return a&&a.game==='wave'&&
+      /^Player \d+$/.test(String(a.from||'').trim())&&
+      (a.when||0)<Date.parse('2026-12-25T22:31:00Z');}
   var cur=(alerts||[]).concat(waves()).filter(function(a){
-    return !denied[keyOf(a)]&&!isTestOpp(a)});
+    return !denied[keyOf(a)]&&!isTestOpp(a)&&!isOldPlayerHello(a)});
   var byKey={},out=[];
   cur.forEach(function(a){a._k=keyOf(a);if(!byKey[a._k]){byKey[a._k]=a;out.push(a);}});
   /* Read items stay in the drawer as greyed history even after the
      underlying challenge/turn resolves. */
-  history().forEach(function(a){a._k=keyOf(a);if(denied[a._k]||isTestOpp(a))return;
+  history().forEach(function(a){a._k=keyOf(a);
+    if(denied[a._k]||isTestOpp(a)||isOldPlayerHello(a))return;
     if(Date.now()-(a.when||0)>14*864e5)return;
     if(!byKey[a._k]){byKey[a._k]=a;a._hist=true;out.push(a);}});
   try{localStorage.setItem('jjhq_bell_history',JSON.stringify(

@@ -1333,7 +1333,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":""),cached=""; /* e2: reset epoch */
+  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":"")+"_a1",cached=""; /* a1: anon epoch */
   try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
   chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);
@@ -1382,19 +1382,28 @@ else show();
       if(!r||!r.name||isTest(r.name)||!isFinite(+r.score))return;
       var raw=String(r.name).trim().toLowerCase();
       var n;
+      var key;
       if(raw==="anonymous"||raw==="player"||/^player \d+$/.test(raw)){
         var dev=r.meta&&r.meta.device_id;
         if(!dev)return;
-        n=playerLabel(dev);
-      }else n=canon(r.name);
-      if(!best[n]||+r.score>best[n])best[n]=+r.score;});
-    var top=Object.keys(best).sort(function(a,b){return best[b]-best[a];})[0];
+        /* Anonymous epoch (James, 25 Dec): pre-Player-number
+           anonymous scores never champion a chip. */
+        if((Date.parse(r.played_at)||0)<
+           Date.parse("2026-12-25T22:31:00Z"))return;
+        n=playerLabel(dev);key="device:"+dev;
+      }else{n=canon(r.name);key=n.toLowerCase();}
+      if(!best[key]||+r.score>best[key].score)
+        best[key]={name:n,score:+r.score};});
+    var topKey=Object.keys(best).sort(function(a,b){
+      return best[b].score-best[a].score;})[0];
+    var top=topKey?best[topKey].name:null;
     /* Empty state + your own score (James, 25 Dec 00:05 PT): chip
        always populates, even before anyone has won/scored. */
     var me="";try{me=String(localStorage.getItem("jjhq_player_name")||"").trim().split(/\s+/)[0];}catch(e){}
     var mine=null;
-    if(me)Object.keys(best).forEach(function(n){
-      if(n.toLowerCase()===me.toLowerCase())mine=best[n];});
+    if(me)Object.keys(best).forEach(function(k){
+      if(best[k].name.toLowerCase()===me.toLowerCase())
+        mine=best[k].score;});
     function fmt(v){return v.toLocaleString()+(cfg.wins?(v===1?" win":" wins"):"");}
     var you=me?(" · You: "+fmt(mine||0)):"";
     if(!top){
@@ -1404,7 +1413,7 @@ else show();
          may show the be-the-first state. */
       if(anyOk&&!cached)chip.textContent="🏆 Top scorer — be the first!"+you+" ›";
       return;}
-    chip.textContent="🏆 Top: "+top+" · "+fmt(best[top])+
+    chip.textContent="🏆 Top: "+top+" · "+fmt(best[topKey].score)+
       (me&&top.toLowerCase()===me.toLowerCase()?" — that's you!":you)+" ›";
     try{localStorage.setItem(cacheKey,chip.textContent);}catch(e){}
   }).catch(function(){});
