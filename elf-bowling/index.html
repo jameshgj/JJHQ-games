@@ -116,7 +116,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"></head><body>
 
 <section class="screen" id="s-entry"><div class="toprow"><h1>Santa <span class="r">Elf Bowling</span></h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
-<p class="tagline">Naughty elves, crooked racks — curve every ball!</p><div class="hero" aria-label="Santa, a round Christmas present ball and two waving elf pins"><svg viewBox="0 0 420 190" role="img">
+<p class="tagline">Curve every ball past the elves!</p><div class="hero" aria-label="Santa, a round Christmas present ball and two waving elf pins"><svg viewBox="0 0 420 190" role="img">
 <circle cx="52" cy="34" r="4" fill="#fff" opacity=".9"/><circle cx="368" cy="28" r="5" fill="#fff" opacity=".8"/><circle cx="330" cy="62" r="3" fill="#fff"/><circle cx="92" cy="66" r="3" fill="#fff"/>
 <g><!-- Santa -->
 <ellipse cx="105" cy="168" rx="58" ry="12" fill="rgba(0,0,0,.25)"/>
@@ -944,4 +944,65 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 <script>(function(){try{var h=document.querySelector('#s-entry .hero svg');if(h)h.setAttribute('preserveAspectRatio','xMidYMid meet');}catch(e){}})();</script>
 <style id="jjhq-elf-play-visible">#playBtn svg path{fill:#fff!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
 #playBtn{background:rgba(255,255,255,.28)!important}</style>
+
+<style id="jjhq-elf-fullscene">/* Elf entry full-screen scene (James, 25 Dec): Critter/Battleships standard.
+   Root cause of empty Play: hero-svg rule (100% x 44dvh !important) also hit the
+   Play triangle inside .hero, blowing it up and clipping it. Scoped + fixed below. */
+#s-entry{position:relative;max-width:none;padding:0;min-height:100dvh;height:100dvh;overflow:hidden}
+#s-entry .toprow{position:relative;z-index:5;padding:16px 16px 0}
+#s-entry h1{font-size:clamp(34px,9.5vw,46px);padding-right:118px;text-shadow:0 3px 0 rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.45)}
+#s-entry .tagline{position:relative;z-index:5;margin:6px 16px 0;font-size:16px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#s-entry .hero{position:absolute;inset:0;margin:0;border-radius:0;overflow:hidden;background:linear-gradient(180deg,#2b0a24 0%,#57152e 34%,#7a1f2b 58%,#14532d 100%)}
+#s-entry .elf-scene{position:absolute;inset:0;width:100%;height:100%}
+#s-entry .hero>svg:not(.elf-scene){position:absolute;left:-4%;bottom:24%;width:108%!important;height:auto!important;z-index:3;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+#s-entry #playBtn{display:flex!important;align-items:center;justify-content:center;position:absolute!important;z-index:6!important;left:calc(50% - 38px)!important;bottom:13.5%;
+ width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;margin:0!important;
+ background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.5),rgba(255,183,3,.62) 55%,rgba(194,65,12,.66))!important;
+ border:3px solid rgba(255,255,255,.9)!important;box-shadow:0 12px 28px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6),0 0 0 6px rgba(255,217,61,.22)!important}
+#s-entry #playBtn svg{width:34px!important;height:34px!important;margin:0 0 0 5px!important;display:block;flex:0 0 auto}
+#s-entry .hero>svg.elf-scene{position:absolute;inset:0;width:100%!important;height:100%!important}
+#s-entry .jjhq-top-chip{position:absolute!important;left:50%;transform:translateX(-50%);bottom:calc(13.5% - 62px);z-index:6;white-space:nowrap;margin:0!important}
+#s-entry #playBtn svg path{fill:#fff!important;filter:drop-shadow(0 3px 5px rgba(90,20,0,.75))}
+#s-entry .chiprow{position:absolute;z-index:6;left:0;right:0;bottom:calc(13.5% - 64px);margin:0;padding:0 12px;justify-content:center}
+#s-entry .best{position:absolute;z-index:6;left:0;right:0;bottom:18px;margin:0;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+@keyframes elfSnow{0%{transform:translateY(-4%)}100%{transform:translateY(104%)}}
+@keyframes elfTwinkle{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes elfLaneGlow{0%,100%{opacity:.5}50%{opacity:.95}}
+.elf-snow{animation:elfSnow 9s linear infinite}
+.elf-snow2{animation:elfSnow 13s linear infinite;animation-delay:-6s}
+.elf-bulb{animation:elfTwinkle 1.6s ease-in-out infinite}
+.elf-bulb2{animation:elfTwinkle 1.6s ease-in-out infinite;animation-delay:.8s}
+.elf-lane-glow{animation:elfLaneGlow 2.6s ease-in-out infinite}
+@media(max-width:380px){#s-entry #playBtn{width:68px!important;height:68px!important;min-width:68px!important;min-height:68px!important;left:calc(50% - 34px)!important;bottom:12%}
+ #s-entry #playBtn svg{width:30px!important;height:30px!important}
+ #s-entry .chiprow{bottom:calc(12% - 60px)}#s-entry .hero>svg:not(.elf-scene){bottom:23%}}
+@media(prefers-reduced-motion:reduce){.elf-snow,.elf-snow2,.elf-bulb,.elf-bulb2,.elf-lane-glow{animation:none}}
+</style>
+<script>(function(){try{
+var hero=document.querySelector('#s-entry .hero');if(!hero||hero.querySelector('.elf-scene'))return;
+var NS='http://www.w3.org/2000/svg';
+var scene=document.createElementNS(NS,'svg');
+scene.setAttribute('class','elf-scene');scene.setAttribute('viewBox','0 0 400 800');
+scene.setAttribute('preserveAspectRatio','xMidYMid slice');scene.setAttribute('aria-hidden','true');
+var snow1='',snow2='',bulbs='';
+for(var i=0;i<26;i++){var x=(i*53)%400,y=(i*97)%800,r=2+(i%3);
+ var c='<circle cx="'+x+'" cy="'+(y-800)+'" r="'+r+'" fill="#fff" opacity=".85"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#fff" opacity=".85"/>';if(i%2)snow2+=c;else snow1+=c;}
+var cols=['#ffd93d','#ef476f','#06d6a0','#4cc9f0','#ff9f1c'];
+for(var j=0;j<11;j++){var bx=8+j*38,by=176+Math.sin(j/10*Math.PI)*26;
+ bulbs+='<circle class="'+(j%2?'elf-bulb2':'elf-bulb')+'" cx="'+bx+'" cy="'+by.toFixed(0)+'" r="6" fill="'+cols[j%5]+'"/>';}
+scene.innerHTML=
+ '<defs><linearGradient id="elfLane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2c078"/><stop offset="1" stop-color="#c47f3a"/></linearGradient>'+
+ '<radialGradient id="elfMoon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff8d6"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient></defs>'+
+ '<circle cx="52" cy="262" r="64" fill="url(#elfMoon)"/><circle cx="52" cy="262" r="24" fill="#fff3c4"/>'+
+ '<path d="M0 208 Q60 186 120 204 T260 198 T400 208" stroke="#14532d" stroke-width="7" fill="none" stroke-linecap="round"/>'+bulbs+
+ '<g fill="#0f3d24"><path d="M10 500 L52 300 L94 500Z"/><path d="M306 500 L348 300 L390 500Z"/><path d="M-24 540 L26 380 L76 540Z"/><path d="M324 540 L374 380 L424 540Z"/></g>'+
+ '<g fill="#ffd93d"><circle cx="52" cy="360" r="5"/><circle cx="348" cy="360" r="5"/><circle cx="26" cy="452" r="5"/><circle cx="374" cy="452" r="5"/><circle cx="52" cy="428" r="5"/><circle cx="348" cy="428" r="5"/></g>'+
+ '<path d="M0 500 Q110 452 200 488 T400 500 L400 800 L0 800Z" fill="#eaf6ff"/>'+
+ '<path d="M152 488 L248 488 L348 800 L52 800Z" fill="url(#elfLane)"/>'+
+ '<path class="elf-lane-glow" d="M152 488 L248 488 L348 800 L52 800Z" fill="none" stroke="#ffe9a8" stroke-width="5"/>'+
+ '<g stroke="#a8642a" stroke-width="4" opacity=".65"><path d="M178 488 L128 800"/><path d="M200 488 L200 800"/><path d="M222 488 L272 800"/></g>'+
+ '<g fill="#8a451a" opacity=".8"><path d="M196 600 l8-22 8 22Z"/><path d="M156 664 l8-22 8 22Z"/><path d="M236 664 l8-22 8 22Z"/></g>'+
+ '<g class="elf-snow">'+snow1+'</g><g class="elf-snow2">'+snow2+'</g>';
+hero.insertBefore(scene,hero.firstChild);
+}catch(e){}})();</script>
 </body></html>
