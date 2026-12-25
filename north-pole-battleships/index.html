@@ -666,20 +666,20 @@ button[hidden],.chip[hidden]{display:none!important}
 /* Circle Play (James, Dec 24 15:34 PT): like Connect Four — a big
    partially-transparent circle with a play icon only, no words, no
    pill. Sea-glass so it sits in the graphic, ship showing through. */
-#s-entry #playBtn{left:50%;bottom:16px;width:124px;height:124px;border-radius:50%;
+#s-entry #playBtn{left:50%;bottom:16px;width:62px;height:62px;border-radius:50%;
  padding:0;display:grid;place-items:center;overflow:hidden;
- background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.34),rgba(140,210,255,.20) 58%,rgba(20,121,201,.16));
- border:2px solid rgba(255,255,255,.55);
- box-shadow:0 16px 36px rgba(0,18,36,.38),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -12px 24px rgba(6,52,82,.22);
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(140,210,255,.07) 58%,rgba(20,121,201,.05));
+ border:2px solid rgba(255,255,255,.35);
+ box-shadow:0 8px 20px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.30),inset 0 -8px 16px rgba(6,52,82,.12);
  backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
  animation:heroPlayBob 2.6s ease-in-out infinite}
 #s-entry #playBtn::after{display:none}
-#s-entry #playBtn svg{width:56px;height:56px;margin:0;display:block;
+#s-entry #playBtn svg{width:28px;height:28px;margin:0;display:block;
  filter:drop-shadow(0 4px 7px rgba(0,20,40,.5))}
 #s-entry #playBtn:active{transform:translateX(-50%) scale(.94);
  box-shadow:0 8px 22px rgba(0,18,36,.4),inset 0 2px 0 rgba(255,255,255,.45)}
-@media(max-width:380px){#s-entry #playBtn{width:112px;height:112px;bottom:14px}
- #s-entry #playBtn svg{width:50px;height:50px}}
+@media(max-width:380px){#s-entry #playBtn{width:56px;height:56px;bottom:14px}
+ #s-entry #playBtn svg{width:25px;height:25px}}
 @media(prefers-reduced-motion:reduce){#s-entry #playBtn{animation:none}}
 /* Bell + delete live INSIDE the turn pill (James, 24 Dec 15:46 PT):
    wherever it says "Jen's turn" — battles list pill and the battle
@@ -997,6 +997,7 @@ h1,#entryGames h2{color:#fff}
 @media(max-height:760px){.miniBoat .mbArt{height:21px!important}.miniBoat .mbArt svg{height:21px;max-height:21px}}
 /* red anchors where they hit you */
 .marker .redAnchor{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.opp .wins{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#ffe9a8;background:rgba(0,0,0,.25);border-radius:999px;padding:2px 8px}.opp .wins .ico{width:15px;height:15px}
 .oppChipNote{font-weight:800;color:#cfeeff;font-size:13.5px;margin:8px 2px 0;flex:1 1 100%}
 .challengeBtns{display:flex;gap:6px;flex:0 0 auto}
 .challengeBtns button{border:0;border-radius:999px;padding:9px 13px;font:inherit;font-size:14px;font-weight:900;min-height:42px;cursor:pointer}
@@ -1215,10 +1216,15 @@ var SFX={
  click:function(){tone(620,.06,"triangle",.035,760)},
  select:function(){tone(590,.09,"triangle",.055,840);tone(1180,.12,"sine",.035,null,.06)},
  turn:function(){[660,880,1100].forEach(function(f,i){tone(f,.3,"triangle",.07,null,i*.12)})},
- boom:function(){noiseBurst(.5,620,.3);tone(104,.6,"sine",.3,36);
-  setTimeout(function(){noiseBurst(.22,900,.08)},110)},
- bigBoom:function(){SFX.boom();[260,520].forEach(function(d){setTimeout(function(){
-  noiseBurst(.45,560,.2);tone(76,.5,"sine",.2,32)},d)});setTimeout(function(){SFX.bells()},420)},
+ boom:function(){noiseBurst(.75,620,.42);tone(104,.85,"sine",.42,34);
+  setTimeout(function(){noiseBurst(.35,900,.14)},130);
+  setTimeout(function(){noiseBurst(.3,420,.12);tone(58,.5,"sine",.18,30)},300)},
+ bloop:function(){[0,.34,.68].forEach(function(d,i){
+  tone(520-i*110,.3,"sine",.16,150-i*30,d);
+  tone(1040-i*220,.16,"sine",.05,420-i*80,d+.02)})},
+ bigBoom:function(){SFX.boom();[300,600].forEach(function(d){setTimeout(function(){
+  noiseBurst(.5,560,.26);tone(76,.6,"sine",.26,32)},d)});
+  setTimeout(function(){SFX.bloop()},850);setTimeout(function(){SFX.bells()},1900)},
  splash:function(){noiseBurst(.4,1500,.15);noiseBurst(.55,620,.11);
   [0,.1,.2].forEach(function(d,i){tone(560-i*90,.2,"sine",.035,230,d)})},
  sonar:function(){[0,.45].forEach(function(d){tone(880,.55,"sine",.09,850,d);
@@ -1434,7 +1440,7 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
    +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
    +(challenged?"":'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span>')
    +(challenged?'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+id+'">Accept</button><button type="button" class="denyB" data-deny="'+id+'">Deny</button></span>':"")
-   +'<button type="button" class="gameSettingsBtn" data-game-settings="'+id+'" aria-label="Settings for battle vs '+esc(g.opp)+'" title="Battle settings">'+ico("gear")+'</button></div></div>'}).join(""):"");
+   +'</div></div>'}).join(""):"");
  el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
  el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
   var g=games[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
@@ -1451,13 +1457,16 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
   renderGameList(el);refreshEntry()}});
  return true}
 function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
-function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash")]).then(function(res){
- var names=new Set();res.flat().forEach(function(r){var n=oneWord(r.name);
-  if(n&&n!==me&&n!=="Test"&&n!=="Anonymous")names.add(n)});return[...names].sort()})}
+function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
+ var names=new Set();res[0].concat(res[1]).forEach(function(r){var n=oneWord(r.name);
+  if(n&&n!==me&&n!=="Test"&&n!=="Anonymous")names.add(n)});
+ var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n)wins[n]=Math.max(wins[n]||0,r.score||0)});
+ return{names:[...names].sort(),wins:wins}})}
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
- fetchPlayers().then(function(names){
-  var opts=names.map(function(n){return{name:n,label:ico("ship")+"<span>"+n+"</span>"}});
+ fetchPlayers().then(function(fp){
+  var opts=fp.names.map(function(n){var w=fp.wins[n]||0;
+   return{name:n,label:"<span>"+n+"</span><span class=\"wins\">"+ico("trophy")+w+" win"+(w===1?"":"s")+"</span>"}});
   opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone in the family can join</span>"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("")
    +'<p class="oppChipNote">Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
@@ -2121,7 +2130,7 @@ function renderBattle(){if(!cur)return;var g=cur;
   b.setAttribute("aria-label",w==="shot"?"Shot, unlimited":
    w.charAt(0).toUpperCase()+w.slice(1)+", "+g.wpn[w]+" left this battle");
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
-  b.onclick=function(){selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
+  b.onclick=function(){selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();unlockVoice();say({shot:"Shot.",torpedo:"Torpedo.",salvo:"Salvo.",radar:"Radar."}[w]);if(w==="radar")setTimeout(function(){SFX.sonar()},650);renderBattle()}});
  /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
@@ -2143,7 +2152,7 @@ function launchShell(cell,kind){try{
   {transform:"translate(-50%,-50%) scale(.7) rotate(0deg)",opacity:1},
   {transform:"translate(calc(-50% + "+(dx*.55)+"px),calc(-50% + "+(dy*.55-90)+"px)) scale(1.25) rotate(200deg)",opacity:1,offset:.55},
   {transform:"translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale(1.7) rotate(360deg)",opacity:1}
- ],{duration:620,easing:"cubic-bezier(.25,.7,.45,1)"});
+ ],{duration:980,easing:"cubic-bezier(.25,.7,.45,1)"});
  anim.onfinish=function(){sh.style.opacity="0"}}catch(e){}}
 function spawnBurst(cell,kind){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
  var el=$("battleBoard").querySelector('[data-cell="'+cell+'"]');if(!el||!el.animate)return;
@@ -2155,7 +2164,7 @@ function spawnBurst(cell,kind){try{if(matchMedia("(prefers-reduced-motion: reduc
   var a=Math.random()*Math.PI*2,dist=34+Math.random()*(kind==="miss"?48:78);
   var an=d.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1},
    {transform:"translate(calc(-50% + "+(Math.cos(a)*dist)+"px),calc(-50% + "+(Math.sin(a)*dist-26)+"px)) scale(.25)",opacity:0}],
-   {duration:620+Math.random()*420,easing:"cubic-bezier(.2,.8,.35,1)"});
+   {duration:950+Math.random()*550,easing:"cubic-bezier(.2,.8,.35,1)"});
   an.onfinish=function(){d.remove()}})(i)}}catch(e){}}
 function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
  var w=selWpn,cell=aimCell;
@@ -2164,7 +2173,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
  busy=true;audio();
  /* James: captain calls "Fire… H7!", a real pause, then launch,
     bomb/splash, and only then Hit/Miss is announced. */
- if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},1400);
+ if(w!=="radar"){setTimeout(function(){SFX.launch();launchShell(cell,w)},1650);
   if(navigator.vibrate)navigator.vibrate([18,30,28])}
  if(w==="radar"){g.wpn.radar--;var count=0;
   for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var r=Math.floor(cell/10)+dr,c=cell%10+dc;
@@ -2187,9 +2196,9 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
  results=results.filter(function(i){return !g.myShots.has(i)});
  if(!results.length){busy=false;aimCell=null;lockedCell=null;toast("Already fired there — pick another square!");renderBattle();return}
  if(w!=="shot")g.wpn[w]--; /* limited weapon only spent on a real launch */
- results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
-  if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
  setTimeout(function(){
+  results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
+   if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
   var bw=$("battleBoard").parentElement;bw.classList.remove("shakeIt");void bw.offsetWidth;bw.classList.add("shakeIt");
   results.forEach(function(i){var ce=$("battleBoard").querySelector('[data-cell="'+i+'"]');
    if(ce)ce.classList.add("boom");spawnBurst(i,sunkNames.length?"sunk":anyHit?"hit":"miss")});
@@ -2208,7 +2217,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    post("bs-wins",{t:"win",vs:g.opp},wins)}
   busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
- },w==="torpedo"?2450:2150);
+ },w==="torpedo"?3300:2750);
  renderBattle()}
 function postMove(g,last){g.seq++;
  if(g.ai)return;
