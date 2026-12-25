@@ -1041,9 +1041,9 @@ h1,#entryGames h2{color:#fff}
 <style>
 .logHelpRow{flex-wrap:wrap}
 .logHelpRow #logBox[open]{display:contents}
-.logHelpRow #logBox summary{flex:0 0 calc(50% - 4px);box-sizing:border-box}
+#logToggle{flex:0 0 calc(50% - 4px);min-height:34px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit;box-sizing:border-box}
 .logHelpRow #wpnHelp{flex:0 0 calc(50% - 4px)}
-.logHelpRow #logBox .log{flex:0 0 100%;width:100%;order:3;background:rgba(6,40,61,.94);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 12px;margin-top:8px;max-height:240px;overflow:auto;box-sizing:border-box}
+#battleLog{width:100%;background:rgba(6,40,61,.94);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 12px;margin-top:8px;max-height:240px;overflow:auto;box-sizing:border-box}
 .logEntry{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:10px;font-size:13.5px;line-height:1.4;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
 .logEntry:last-child{border-bottom:0}
 .logEntry svg{flex:0 0 20px;width:20px;height:20px}
@@ -1110,9 +1110,10 @@ h1,#entryGames h2{color:#fff}
     <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
   <div class="logHelpRow">
-    <details id="logBox"><summary>📜 Battle log</summary><div class="log" id="battleLog"></div></details>
+    <button type="button" id="logToggle" aria-expanded="false">📜 Battle log</button>
     <button type="button" id="wpnHelp" aria-expanded="false">❓ Weapons</button>
   </div>
+  <div class="log" id="battleLog" hidden></div>
   <div id="wpnHelpBox" hidden>
     <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row</b> you aim at. Devastating if a ship is hiding along it.</span></div></div>
     <div class="wpnCard"><span class="miniGrid salvo" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Salvo ×2</b><span>Hits the square you aim at <b>plus the four around it</b> — a plus shape.</span></div></div>
@@ -2983,5 +2984,5 @@ try{
 }catch(e){}
 })();
 </script><script src="voice.js" defer></script><script src="../updates.js" defer></script>
-<script>document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});</script>
+<script>document.getElementById("logToggle").addEventListener("click",function(){var b=document.getElementById("battleLog");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});</script>
 </body></html>
