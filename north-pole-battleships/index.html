@@ -1263,7 +1263,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
 var me=oneWord(localStorage.getItem("jjhq_player_name")||"");
 var muted=lsGet("jjhq_bs_muted",false);
-function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});if(id!=="s-battle"){var tp=$("turnPop");if(tp)tp.hidden=true}window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});if(id!=="s-battle"){var tp=$("turnPop");if(tp)tp.hidden=true}window.scrollTo(0,0);if(typeof musicScreen==="function")musicScreen(id)}
 var lastToast={msg:"",at:0};
 function toast(msg,btn,fn){
  if(msg===lastToast.msg&&Date.now()-lastToast.at<12000)return;
@@ -1503,11 +1503,103 @@ var SFX={
  bells:function(){[1175,1318,1568,1760,1568,2093].forEach(function(f,i){
   [1,2.76,5.4].forEach(function(m,j){
    tone(f*m,.8/(1+j),"sine",.1/(1+j*1.6),null,i*.16,.9)})})},
+ play:function(){ /* Play button (James, 25 Dec): ship's bell, sleigh-bell
+    run up, then the foghorn as the fleet sails — distinct from clicks */
+   clang(0,.05,659);clang(.22,.04,659);
+   [784,988,1175,1568].forEach(function(f,i){
+    [1,2.76].forEach(function(m,j){
+     tone(f*m,.55/(1+j),"sine",.055/(1+j*1.8),null,.08+i*.11,.8)})});
+   setTimeout(function(){SFX.foghorn()},380);
+   nz(.7,"bandpass",900,300,.8,.10,.45,.6,.12) }, /* bow wave */
+ noName:function(){tone(392,.16,"triangle",.07,330);
+   tone(330,.22,"triangle",.07,262,.14,.4)}, /* pick a captain first */
  sad:function(){[349,330,311,277].forEach(function(f,i){
   tone(f,.7,"triangle",.065,f*.99,i*.36,.9);
   tone(f/2,.7,"sine",.03,null,i*.36,.9)})}
 };
 window.__bsSFX=SFX;
+/* ---------- menu music (James, 25 Dec): nautical-Christmas loop ----------
+   Gentle 8-bar concertina-and-sleigh-bells waltz-time harbour tune,
+   synthesised (no file, works offline). Starts on the first tap/key
+   (autoplay rules), fades in under the menus, ducks to ~1/5 in battle
+   so the captain and explosions stay clear, stops on mute / tab hide.
+   Routed MUSIC -> compressor, NOT through MASTER, so the voice duck
+   (MASTER 1.45 -> 0.9) and VOICE 0.55 balance are untouched.
+   Note gains are deliberately tiny: measured offline peak ~0.1
+   (about -20 dBFS) at menu level — background, never competing. */
+var MUSIC=null,musicOn=false,musicStarted=false,musicTimer=null,
+    musicBarIdx=0,musicNext=0,musicScreenId="s-entry";
+var M_BEAT=.64,M_BAR=M_BEAT*4; /* ~94bpm, 4/4, 20.5s loop */
+var M_BARS=[ /* [bassRoot, padChord, melody[beat,freq,beats]] C Am F G C Am Dm G */
+ [130.8,[261.6,329.6,392],[[0,329.6,1],[1,392,1],[2,523.3,1.5],[3.5,493.9,.5]]],
+ [110,[261.6,329.6,440],[[0,440,1.5],[1.5,392,.5],[2,329.6,1],[3,293.7,1]]],
+ [87.3,[261.6,349.2,440],[[0,349.2,1],[1,440,1],[2,523.3,1],[3,440,1]]],
+ [98,[293.7,392,493.9],[[0,493.9,1.5],[1.5,587.3,.5],[2,493.9,1],[3,392,1]]],
+ [130.8,[261.6,329.6,392],[[0,329.6,1],[1,392,1],[2,523.3,2]]],
+ [110,[261.6,329.6,440],[[0,440,1],[1,523.3,1],[2,493.9,1],[3,440,1]]],
+ [73.4,[293.7,349.2,440],[[0,349.2,1.5],[1.5,329.6,.5],[2,293.7,1],[3,349.2,1]]],
+ [98,[293.7,392,493.9],[[0,392,1],[1,493.9,1],[2,587.3,1],[3,493.9,1]]]];
+function mNote(ac,dest,f,t,dur,type,gain){
+ var o=ac.createOscillator(),g=ac.createGain();
+ o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(gain,t+.03);
+ g.gain.setValueAtTime(gain,Math.max(t+.03,t+dur-.09));
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(dest);o.start(t);o.stop(t+dur+.05)}
+function mBell(ac,dest,f,t,gain){[1,2.76,5.4].forEach(function(m,j){
+ mNote(ac,dest,f*m,t,.5/(1+j*.7),"sine",gain/(1+j*1.7))})}
+function mWave(ac,dest,t,dur,gain){ /* harbour water swelling under the tune */
+ var src=ac.createBufferSource();src.buffer=noiseBuf(ac);src.loop=true;
+ var f=ac.createBiquadFilter();f.type="lowpass";f.Q.value=.6;
+ f.frequency.setValueAtTime(320,t);
+ f.frequency.linearRampToValueAtTime(680,t+dur*.55);
+ f.frequency.linearRampToValueAtTime(300,t+dur);
+ var g=ac.createGain();g.gain.setValueAtTime(.0001,t);
+ g.gain.exponentialRampToValueAtTime(gain,t+dur*.5);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(f);f.connect(g);g.connect(dest);src.start(t);src.stop(t+dur+.05)}
+function musicBar(ac,dest,bar,t){var b=M_BARS[bar%8];
+ mNote(ac,dest,b[0],t,M_BEAT*1.8,"triangle",.034);          /* bass, beat 1 */
+ mNote(ac,dest,b[0]*1.5,t+M_BEAT*2,M_BEAT*1.6,"triangle",.026); /* fifth, beat 3 */
+ b[1].forEach(function(f){mNote(ac,dest,f,t,M_BAR,"sine",.009)}); /* pad */
+ b[2].forEach(function(n){var nt=t+n[0]*M_BEAT,nd=n[2]*M_BEAT;
+  mNote(ac,dest,n[1],nt,nd,"triangle",.042);                /* concertina tune */
+  mNote(ac,dest,n[1]*2,nt,nd*.8,"sine",.011)});             /* its bright edge */
+ [.5,1.5,2.5,3.5].forEach(function(bt,i){                   /* sleigh bells */
+  mBell(ac,dest,(bar+i)%2?2093:1568,t+bt*M_BEAT,.006)});
+ if(bar%2===0)mWave(ac,dest,t,M_BAR*2,.011)}
+function musicLevel(){return musicScreenId==="s-battle"?.18:.9}
+function musicDest(){audio();if(!AC)return null;
+ if(!MUSIC){MUSIC=AC.createGain();MUSIC.gain.value=0;
+  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=5400;lp.Q.value=.2;
+  MUSIC.connect(lp);lp.connect(COMP);window.__bsMusicGain=MUSIC}
+ return MUSIC}
+function musicTick(){if(!musicOn||!AC)return;
+ while(musicNext<AC.currentTime+.7){
+  musicBar(AC,MUSIC,musicBarIdx,musicNext);
+  musicBarIdx=(musicBarIdx+1)%8;musicNext+=M_BAR}}
+function startMusic(){if(muted||musicOn||document.hidden)return;
+ var dest=musicDest();if(!dest)return;
+ musicOn=true;musicStarted=true;
+ if(musicNext<AC.currentTime+.05)musicNext=AC.currentTime+.08;
+ MUSIC.gain.cancelScheduledValues(AC.currentTime);
+ MUSIC.gain.setTargetAtTime(musicLevel(),AC.currentTime,.45); /* gentle fade-in */
+ musicTick();clearInterval(musicTimer);musicTimer=setInterval(musicTick,240)}
+function stopMusic(){if(!musicOn)return;musicOn=false;clearInterval(musicTimer);
+ if(MUSIC&&AC){MUSIC.gain.cancelScheduledValues(AC.currentTime);
+  MUSIC.gain.setTargetAtTime(0,AC.currentTime,.18)}}
+function musicScreen(id){musicScreenId=id;
+ if(musicOn&&MUSIC&&AC)MUSIC.gain.setTargetAtTime(musicLevel(),AC.currentTime,.35)}
+window.__bsMusic={start:startMusic,stop:stopMusic,bar:musicBar,barDur:M_BAR,
+ isOn:function(){return musicOn},level:musicLevel};
+/* First gesture anywhere starts it (also unlocks audio for iOS). */
+document.addEventListener("pointerdown",function(){if(!muted)startMusic()},{capture:true});
+document.addEventListener("keydown",function(){if(!muted)startMusic()},{capture:true});
+document.addEventListener("visibilitychange",function(){
+ if(document.hidden)stopMusic();
+ else if(musicStarted&&!muted)startMusic()});
+
 var voice=null;
 function pickVoice(){if(!("speechSynthesis" in window))return;var vs=speechSynthesis.getVoices();
  var bad=/bad news|bells|boing|bubbles|cellos|deranged|good news|hysterical|pipe organ|trinoids|whisper|zarvox|compact/i;
@@ -3076,8 +3168,9 @@ document.addEventListener("click",function(e){
  else SFX.click();
 });
 function refreshMute(){$("muteBtn").innerHTML=ico(muted?"speakerOff":"speaker")+"<span>"+(muted?"Sound off":"Sound on")+"</span>"}
-$("playBtn").onclick=function(){audio();if(!me){toast("Pick your captain name first!");return}
- SFX.foghorn();renderLobby()};
+$("playBtn").onclick=function(){audio();startMusic();
+ if(!me){SFX.noName();toast("Pick your captain name first!");return}
+ SFX.play();renderLobby()};
 function setSettings(open){var p=$("settingsPanel"),bd=$("popBackdrop");
  p.hidden=!open;bd.hidden=!open;$("gearBtn").setAttribute("aria-expanded",String(open));
  if(open)bd.onclick=function(){setSettings(false)}}
@@ -3092,7 +3185,9 @@ $("soundBtn").onclick=function(){audio();SFX.foghorn();setTimeout(function(){SFX
  setTimeout(function(){SFX.bigBoom()},7900);
  toast("Foghorn → lock → captain → launch → boom → splash → sonar → torpedo → sinking. Silent switch off if quiet!")};
 $("muteBtn").onclick=function(){muted=!muted;lsSet("jjhq_bs_muted",muted);refreshMute();
- if(muted&&"speechSynthesis" in window){sayQueue=[];saying=false;sayToken++;speechSynthesis.cancel()}else unlockVoice()};
+ if(muted){stopMusic();
+  if("speechSynthesis" in window){sayQueue=[];saying=false;sayToken++;speechSynthesis.cancel()}}
+ else{unlockVoice();startMusic()}};
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){
  if($("s-place").classList.contains("on")||$("s-how").classList.contains("on")){show("s-entry");refreshEntry()}
  else{show("s-entry");refreshEntry()}}});
