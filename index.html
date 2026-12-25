@@ -3677,7 +3677,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       (d.player&&d.player.aliases&&d.player.aliases.length?
         '<br><span class="prof-status">Previously: '+
         esc(d.player.aliases.join(", "))+"</span>":"")+
-      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>':"")+
+      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>'+
+        '<br><button class="prof-icon-btn" id="profNameBtn" type="button">✏️ Change name</button>'+
+        '<br><span class="prof-status">Changing your name moves your leaderboard scores and trophies to the new name.</span>':"")+
       "</div>";
     if(!isMe)
       h+='<span class="prof-nudges">'+
@@ -3742,6 +3744,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     bodyEl.innerHTML=h;
     var ib=document.getElementById("profIconBtn");
     if(ib)ib.addEventListener("click",openIconPicker);
+    var nb2=document.getElementById("profNameBtn");
+    if(nb2)nb2.addEventListener("click",function(){
+      var ov=document.getElementById("playerProfileOverlay");
+      if(ov){ov.hidden=true;ov.classList.remove("open")}
+      var ne=document.getElementById("nameEdit");if(ne)ne.click();
+      window.scrollTo({top:0,behavior:"smooth"});});
     var ab=document.getElementById("profAvaBtn");
     if(ab)ab.addEventListener("click",openIconPicker);
     bodyEl.querySelectorAll("[data-nudge]").forEach(function(nb){
