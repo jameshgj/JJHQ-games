@@ -81,13 +81,16 @@
   .wave-toast{ position:fixed; left:50%; z-index:12;
     bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 24px);
     transform:translateX(-50%); display:flex; align-items:center; gap:10px;
-    background:var(--ink); color:var(--bg); border-radius:999px;
-    box-shadow:var(--shadow); max-width:calc(100vw - 32px);
+    /* Hello toast wears the hello colours, same as its bell row. */
+    background:linear-gradient(118deg,#6d28d9 0%,#b83fd1 52%,#f43f8e 100%);
+    color:#fff; border:3px solid #ffb3dd; border-radius:999px;
+    box-shadow:0 10px 28px rgba(220,60,160,.5); max-width:calc(100vw - 32px);
     padding:6px 6px 6px 16px; font-size:14.5px; font-weight:800;
     white-space:nowrap; }
   .wave-toast[hidden]{ display:none; }
-  .wave-back-btn{ border:0; border-radius:999px; background:rgba(122,95,208,.5);
-    color:inherit; font-family:inherit; font-size:14px; font-weight:800;
+  .wave-back-btn{ border:2px solid #fff; border-radius:999px;
+    background:linear-gradient(180deg,#ffe066,#ffb703);
+    color:#4a2c00; font-family:inherit; font-size:14px; font-weight:900;
     padding:8px 14px; cursor:pointer; white-space:nowrap; }
   .wave-back-btn:disabled{ opacity:.6; cursor:default; }
   .header-btns{ display:flex; gap:10px; justify-content:center; align-items:center; margin-top:12px; flex-wrap:wrap; }
@@ -878,34 +881,83 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .bell-item .bi-dot{right:52px}
 .bi-act{min-height:44px}
 
-/* Per-game notification colours (James, 25 Dec): each game wears its
-   own colours so a turn is recognisable at a glance, and neither
-   looks like a hello (hellos stay purple-pink, like the wave toast).
-   Battleships = deep-sea navy/teal with a red hull stripe; Connect
-   Four = elf green with Santa red. Your turn / challenge carries a
-   big yellow ! marker on the icon. */
-.bell-item{border:2px solid rgba(255,255,255,.28);border-left-width:7px}
-.bell-item.bi-battleships{background:linear-gradient(140deg,#0d2f4d,#14507e 58%,#0e7c86);
- border-color:rgba(127,216,255,.65);border-left-color:#e2574c}
-.bell-item.bi-connect4{background:linear-gradient(140deg,#0d4d2b,#128a4c 58%,#1f9d63);
- border-color:rgba(160,255,200,.6);border-left-color:#e23b3b}
-.bell-item.bi-hello{background:linear-gradient(140deg,#3d2b8f,#7a3fd1 55%,#e84393);
- border-color:rgba(255,190,230,.6);border-left-color:#ffd93d}
-.bell-item .bi-ic{position:relative;width:42px;height:42px;flex:0 0 42px;
+/* Per-game notification colours (James, 25 Dec): the WHOLE ROW is
+   saturated in its type's colours so a gameplay request vs a hello
+   is obvious at a glance, across the whole drawer — the first pass
+   (dark muted gradients on the dark purple panel) was too subtle:
+   every row just read "dark". Now: Battleships = bright navy→teal
+   with a red hull stripe, Connect Four = elf green with a Santa-red
+   end section, hello = warm purple→pink. Thick bright border +
+   coloured glow, a named kind pill, solid-white icon disc, and
+   actions always solid/bright (never translucent/greyed, read rows
+   included). Your turn / challenge keeps the pulsing yellow !.
+   Drawer/View-all backdrop goes near-black plum so rows pop. */
+#bellPanel{background:linear-gradient(165deg,#150d2b,#211243);
+ border:2px solid rgba(255,255,255,.55);
+ /* Taller cap so a mixed drawer shows hello + both games at once
+    on a full-height phone instead of hiding the third row. */
+ max-height:min(720px,calc(100dvh - env(safe-area-inset-top,0px) - 76px))}
+#bellAll{background:linear-gradient(180deg,#150d2b,#2a1660)}
+.bell-item{border:3px solid rgba(255,255,255,.75);border-left-width:11px;
+ border-radius:17px;padding:12px;margin:9px 0;gap:10px;color:#fff;
+ box-shadow:0 6px 18px rgba(5,2,20,.5),inset 0 2px 0 rgba(255,255,255,.35)}
+.bell-item.bi-battleships{
+ background:linear-gradient(118deg,#063a75 0%,#0873c4 52%,#00b3b8 100%);
+ border-color:#4fe3ff;border-left-color:#ff4d4d;
+ box-shadow:0 6px 20px rgba(0,140,200,.55),inset 0 2px 0 rgba(255,255,255,.4)}
+.bell-item.bi-connect4{
+ background:linear-gradient(118deg,#067a3a 0%,#0cb35c 60%,#e23b3b 60.5%,#c81e1e 100%);
+ border-color:#7dffb0;border-left-color:#e23b3b;
+ box-shadow:0 6px 20px rgba(10,170,80,.5),inset 0 2px 0 rgba(255,255,255,.4)}
+.bell-item.bi-hello{
+ background:linear-gradient(118deg,#6d28d9 0%,#b83fd1 52%,#f43f8e 100%);
+ border-color:#ffb3dd;border-left-color:#ffd93d;
+ box-shadow:0 6px 20px rgba(220,60,160,.5),inset 0 2px 0 rgba(255,255,255,.4)}
+/* Read rows (View all history) keep their colour identity — a touch
+   deeper, never greyed/grayscale — and actions stay full bright. */
+.bell-item.read .bi-ic,.bell-item.read .bi-main{opacity:1;filter:none}
+.bell-item.read.bi-battleships{background:linear-gradient(118deg,#052c58 0%,#065d9e 52%,#008f96 100%)}
+.bell-item.read.bi-connect4{background:linear-gradient(118deg,#055e2d 0%,#09914c 60%,#c22e2e 60.5%,#a81818 100%)}
+.bell-item.read.bi-hello{background:linear-gradient(118deg,#571fae 0%,#9733b0 52%,#d63377 100%)}
+.bell-item .bi-kind{display:inline-block;margin:0 0 3px;padding:2px 9px;
+ border-radius:999px;background:#fff;color:#241743;font-size:10.5px;
+ font-weight:900;letter-spacing:.09em;text-transform:uppercase;line-height:1.35;
+ box-shadow:0 2px 0 rgba(10,4,30,.35)}
+.bell-item.bi-battleships .bi-kind{color:#064a86}
+.bell-item.bi-connect4 .bi-kind{color:#06703a}
+.bell-item.bi-hello .bi-kind{color:#a1125e}
+.bell-item .bi-t{font-size:15.5px;text-shadow:0 1.5px 0 rgba(10,4,30,.45)}
+.bell-item .bi-s{font-size:13px;font-weight:700;opacity:1;
+ text-shadow:0 1.5px 0 rgba(10,4,30,.45)}
+.bell-item .bi-when{color:#fff;opacity:.95;text-shadow:0 1.5px 0 rgba(10,4,30,.45)}
+.bell-item .bi-actions{padding-left:0}
+.bell-item .bi-act{background:linear-gradient(180deg,#ffe066,#ffb703);
+ color:#4a2c00;border:2px solid #fff;font-size:14.5px;
+ box-shadow:0 3px 0 rgba(10,4,30,.5)}
+.bell-item .bi-act.deny{background:#fff;color:#b3122e;
+ border:2.5px solid #ff4d5e;box-shadow:0 3px 0 rgba(10,4,30,.5)}
+.bell-item .bi-act:focus-visible,.bell-item .bi-x:focus-visible{
+ outline:3px solid #fff;outline-offset:2px}
+.bell-item .bi-x{background:#fff;color:#241743;border:2.5px solid rgba(10,4,30,.25);
+ font-size:16px;box-shadow:0 3px 0 rgba(10,4,30,.4)}
+.bell-item .bi-dot{background:#ff2e2e;width:12px;height:12px;top:7px}
+.bell-item.bi-connect4 .bi-dot{background:#ffd93d} /* red dot would vanish on the red section */
+.bell-item .bi-ic{position:relative;width:46px;height:46px;flex:0 0 46px;
  display:flex;align-items:center;justify-content:center;border-radius:50%;
- background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);font-size:21px}
-.bell-item .bi-bang{position:absolute;top:-9px;right:-9px;width:23px;height:23px;
+ background:#fff;border:3px solid rgba(255,255,255,.9);font-size:23px;
+ box-shadow:0 3px 8px rgba(10,4,30,.4)}
+.bell-item .bi-bang{position:absolute;top:-10px;right:-10px;width:26px;height:26px;
  border-radius:50%;background:linear-gradient(160deg,#ffe066,#ffb703);
- border:2.5px solid #fff;color:#7a2c00;font-size:16px;font-weight:900;
- line-height:19px;text-align:center;box-shadow:0 3px 8px rgba(20,10,0,.5);
+ border:3px solid #fff;color:#7a2c00;font-size:18px;font-weight:900;
+ line-height:21px;text-align:center;box-shadow:0 3px 8px rgba(20,10,0,.55);
  animation:biBang 1.5s ease-in-out infinite}
 @keyframes biBang{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.16) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){.bell-item .bi-bang{animation:none}}
-/* Ongoing-game rows wear the same per-game colours + ! marker. */
-.og-row.og-battleships{background:linear-gradient(140deg,#0d2f4d,#14507e 60%,#0e7c86);
- border-color:rgba(127,216,255,.6);border-left:7px solid #e2574c}
-.og-row.og-connect4{background:linear-gradient(140deg,#0d4d2b,#128a4c 60%,#1f9d63);
- border-color:rgba(160,255,200,.55);border-left:7px solid #e23b3b}
+/* Ongoing-game rows wear the same saturated per-game colours + !. */
+.og-row.og-battleships{background:linear-gradient(118deg,#063a75 0%,#0873c4 52%,#00b3b8 100%);
+ border:3px solid #4fe3ff;border-left:11px solid #ff4d4d}
+.og-row.og-connect4{background:linear-gradient(118deg,#067a3a 0%,#0cb35c 60%,#e23b3b 60.5%,#c81e1e 100%);
+ border:3px solid #7dffb0;border-left:11px solid #e23b3b}
 .og-ic{position:relative}
 .og-bang{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;
  background:linear-gradient(160deg,#ffe066,#ffb703);border:2.5px solid #fff;
@@ -5484,7 +5536,7 @@ try{
  var SURPRISE=["wave","fart","burp","hiccup","sneeze","giggle","boing","kiss","raspberry"];
  var style=document.createElement("style");
  style.textContent=
- "#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-24px) scale(.96);z-index:99999;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:24px;background:linear-gradient(135deg,#3d2b8f,#7a3fd1 45%,#e84393);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(30,10,70,.5);border:3px solid rgba(255,255,255,.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}"+
+ "#jjhqWaveToast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translate(-50%,-24px) scale(.96);z-index:99999;width:min(94vw,440px);box-sizing:border-box;padding:14px 14px 12px;border-radius:24px;background:linear-gradient(118deg,#6d28d9 0%,#b83fd1 52%,#f43f8e 100%);color:#fff;font-family:system-ui,-apple-system,sans-serif;box-shadow:0 18px 44px rgba(220,60,160,.55);border:3.5px solid #ffb3dd;border-left:11px solid #ffd93d;opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.6,.4,1)}"+
  "#jjhqWaveToast.show{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}"+
  "#jjhqWaveToast .wt-top{display:flex;align-items:center;gap:12px}"+
  "#jjhqWaveToast .wt-icon{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1}"+
@@ -6221,10 +6273,13 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      :a.game==='connect-four'?' bi-connect4'
      :a.game==='wave'?' bi-hello':'';
    var needsYou=a.game!=='wave'&&!a.awaiting&&!a.notice;
+   var kind=a.game==='north-pole-battleships'?'Battleships'
+     :a.game==='connect-four'?'Connect Four'
+     :a.game==='wave'?'Hello':'';
    el.className='bell-item'+gameCls+(isRead?' read':'');
    el.innerHTML='<span class="bi-ic">'+icon(a)+
      (needsYou?'<span class="bi-bang" aria-hidden="true">!</span>':'')+
-     '</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
+     '</span><span class="bi-main">'+(kind?'<span class="bi-kind">'+kind+'</span><br>':'')+'<span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
    el.querySelector('.bi-t').textContent=a.title||'Your turn!';
    el.querySelector('.bi-s').textContent=a.sub||a.note||'';
    el.querySelector('.bi-when').textContent=ago(a.when);

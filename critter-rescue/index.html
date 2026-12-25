@@ -132,6 +132,10 @@
   .level-tile.locked{opacity:.45;box-shadow:none;}
   .level-tile.done{background:linear-gradient(180deg,#d8f7c8,#b9eda4);color:#173a6b;}
   .level-tile.done .lname{color:#3d5a85;}
+  .level-tile.extreme{background:linear-gradient(180deg,#5c1a1a,#7a2418);color:#ffe9d6;box-shadow:0 4px 0 rgba(90,20,10,.45);}
+  .level-tile.extreme .lname{color:#ffc9a3;}
+  .level-tile.extreme.done{background:linear-gradient(180deg,#b34724,#8a2f16);color:#fff3e6;}
+  .level-tile .extreme-tag{display:block;font-size:.68rem;font-weight:900;letter-spacing:.06em;color:#ffb347;}
   /* step card */
   .step{text-align:center;padding-top:4vh;}
   .step .big-ic{font-size:clamp(4.5rem,20vw,7rem);line-height:1.1;display:block;animation:bob 1.6s ease-in-out infinite;}
@@ -892,7 +896,48 @@ var LEVELS = [
    conveyors:[{x:40,y:650,w:440,dir:-1,speed:78}],
    hazards:[{x:170,y:795,w:100,h:26}],
    teach:{icon:"👑🏆", title:"Grand Master HQ", text:"The ultimate rescue: dig, bash, build stairs over the pool, the belt carries everyone back left, then build over the brambles AND the last pool home. One Digger, one Basher, four Builders — no waste! Save 19 of 20! ⏱"},
-   hint:"Dig ⛏️ bash 🔨 build 💦 belt 🎢 🌵+💦!" }
+   hint:"Dig ⛏️ bash 🔨 build 💦 belt 🎢 🌵+💦!" },
+/* ---- EXTREME levels 31-35 (Dec 25): Lemmings-style scarcity — exact
+   skill counts (ablation-verified: one fewer of any job fails), quota
+   total-1 with three stars only for saving ALL, faster spawn, sealed
+   routes (steel/screen ends, no bypass drops), scripted-solution
+   sim proof in ~/workspace/critter-extreme/ ---- */
+{ name:"No Spares!", extreme:true, total:18, quota:17, spawnEvery:1.2, hatch:{x:80,y:125}, exit:{x:405,y:900}, timeLimit:125,
+  skills:{digger:1,basher:1,builder:4,blocker:1}, water:[{x:235,y:487,w:90,h:36},{x:190,y:632,w:90,h:36}],
+  shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(0,360,440,34),R(360,252,54,108),R(80,505,400,34),R(40,650,300,34),R(40,775,440,34),R(0,900,480,60)],
+  hazards:[{x:170,y:775,w:100,h:26},{x:180,y:900,w:100,h:26}],
+  teach:{icon:"🔥",title:"EXTREME: No Spares!",text:"EXTREME levels! Every job counts — exactly enough, no spares. Dig, bash, build over two pools and two bramble patches, and block the crowd before the pool drop. Save 17 of 18 — save ALL 18 for three stars! ⏱"},
+  hint:"Dig ⛏️ bash 🔨 build 💦 block 🛑 build 💦 🌵 🌵 🧱!" },
+{ name:"Gate Keeper", extreme:true, total:16, quota:15, spawnEvery:1.2, hatch:{x:80,y:115}, exit:{x:405,y:900}, timeLimit:130,
+  skills:{climber:1,builder:3,basher:1,blocker:1}, water:[{x:300,y:442,w:90,h:36},{x:0,y:718,w:72,h:40},{x:205,y:667,w:90,h:36}],
+  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,440,34),R(140,560,340,34),R(140,500,42,60,GATE),R(240,470,42,90),R(40,685,340,34),R(140,810,340,34),R(0,900,480,60)],
+  gates:[{id:0,x:170,y:207,w:42,h:108},{id:1,x:140,y:500,w:42,h:60}],
+  switches:[{x:388,y:315,gate:0},{x:425,y:460,gate:1}],
+  hazards:[{x:220,y:810,w:100,h:26}],
+  teach:{icon:"🔥🍬",title:"EXTREME: Gate Keeper",text:"Two candy gates! A Climber scout stomps the first button behind the steel. The second button hides beyond a pool — build stairs over it, stomp it, drop down, bash through the dirt wall and march through the second gate. Then block before the pool drop, build over the pool and the brambles home. No spare jobs! Save 15 of 16 — all 16 for three stars! ⏱"},
+  hint:"Scout 🧗 build 💦 button 🍬 bash 🔨 block 🛑 build 💦 🌵!" },
+{ name:"Brolly Panic", extreme:true, total:16, quota:15, spawnEvery:1.15, hatch:{x:80,y:105}, exit:{x:405,y:900}, timeLimit:70,
+  skills:{floater:32,builder:1,blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
+  shapes:[R(0,160,300,34),R(150,470,330,34),R(150,362,42,108,GATE),R(40,605,300,34),R(0,900,480,60)],
+  gates:[{id:0,x:150,y:362,w:42,h:108}], switches:[{x:240,y:470,gate:0}],
+  teach:{icon:"🔥☂️",title:"EXTREME: Brolly Panic",text:"Two huge drops and EXACTLY enough brollies — every critter needs one for EACH drop, even the Blocker and the Builder! Float down, stomp the gate button, block before the pool drop, build over the pool, brollies on again, and float home. Save 15 of 16 — all 16 for three stars! ⏱"},
+  hint:"☂️ everyone, button 🍬, block 🛑, build 💦, ☂️ everyone again!" },
+{ name:"Steel Prison", extreme:true, total:18, quota:17, spawnEvery:1.2, hatch:{x:80,y:115}, exit:{x:405,y:900}, timeLimit:85,
+  skills:{climber:1,miner:1,builder:3}, water:[{x:90,y:682,w:80,h:36}],
+  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,480,110),R(40,700,440,34),R(0,840,440,34),R(200,780,42,60,STEEL),R(0,900,480,60)],
+  gates:[{id:0,x:170,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
+  hazards:[{x:340,y:840,w:80,h:26}],
+  teach:{icon:"🔥🧱",title:"EXTREME: Steel Prison",text:"Scout over the steel for the gate button, mine through the thick floor and build stairs over the pool. Then build over the steel block AND the brambles. One scout, one miner, three builders — no spares! Save 17 of 18 — all 18 for three stars! ⏱"},
+  hint:"Scout 🧗 mine ⚒️ build 💦 steel 🧱 🌵!" },
+{ name:"Twin Extreme", extreme:true, total:22, quota:21, spawnEvery:0.8, hatch:{x:70,y:115}, exit:{x:405,y:900}, timeLimit:75,
+  hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
+  skills:{climber:1,miner:1,blocker:1,builder:2}, water:[{x:0,y:853,w:72,h:40},{x:270,y:802,w:90,h:36}],
+  shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,670,310,34),R(40,820,400,34),R(0,900,480,60)],
+  gates:[{id:0,x:60,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
+  conveyors:[{x:170,y:670,w:310,dir:-1,speed:72}],
+  hazards:[{x:220,y:670,w:70,h:26}],
+  teach:{icon:"🔥🥚🥚",title:"EXTREME: Twin Extreme",text:"Twenty-two critters, two hatches, fast! Scout over the steel for the gate button, mine the thick floor, build stairs over the brambles on the belt, ride it down, block before the pool drop, then build over the pool home. Save 21 of 22 — all 22 for three stars! ⏱"},
+  hint:"Scout 🧗 mine ⚒️ build 🌵 belt 🎢 block 🛑 build 💦!" }
 ];
 
 /* ---------------- engine ---------------- */
@@ -1412,7 +1457,7 @@ function stepGame(g,dt){
 }
 function starsFor(g){
   if(g.saved<g.lv.quota) return 0;
-  var two=Math.ceil((g.lv.quota+g.lv.total)/2), three=Math.max(two+1,g.lv.total-1);
+  var two=Math.ceil((g.lv.quota+g.lv.total)/2), three=g.lv.extreme?g.lv.total:Math.max(two+1,g.lv.total-1);
   if(g.saved>=three) return 3;
   if(g.saved>=two) return 2;
   return 1;
@@ -1582,7 +1627,7 @@ function loadProgress(){
     }
     /* levels 11-20 added Dec 24: finishing level 10 unlocks 11 even
        for heroes who finished before the new levels existed */
-    if(p.stars){ for(var k in p.stars) if(p.stars[k]>0) unlocked=Math.max(unlocked,Math.min(30,parseInt(k,10)+2)); }
+    if(p.stars){ for(var k in p.stars) if(p.stars[k]>0) unlocked=Math.max(unlocked,Math.min(LEVELS.length,parseInt(k,10)+2)); }
     return { v:3, unlocked:unlocked, stars:p.stars||{}, best:p.best||{} };
   }catch(e){ return {v:3,unlocked:1,stars:{},best:{}}; }
 }
@@ -2205,9 +2250,9 @@ function hideToast(){
 function refreshEntry(){
   var done=0; for(var k in progress.stars) if(progress.stars[k]>0) done++;
   $("entryProgress").textContent = done===0
-    ? "30 levels of silly rescuing await! 🐾"
-    : "⭐ "+totalStars()+" / 60 stars · 🏠 "+totalBest()+" critters rescued · "+done+" / 30 levels done";
-  $("playBtn").textContent = done>=30 ? "▶ Play again" : "▶ Play";
+    ? LEVELS.length+" levels of silly rescuing await — plus 5 🔥 EXTREME levels! 🐾"
+    : "⭐ "+totalStars()+" / "+(LEVELS.length*3)+" stars · 🏠 "+totalBest()+" critters rescued · "+done+" / "+LEVELS.length+" levels done";
+  $("playBtn").textContent = done>=LEVELS.length ? "▶ Play again" : "▶ Play";
 }
 function nextPlayLevel(){
   for(var i=0;i<LEVELS.length;i++) if(!progress.stars[i]) return Math.min(i,progress.unlocked-1);
@@ -2219,10 +2264,11 @@ function buildLevelGrid(){
     var locked=i>=progress.unlocked;
     var stars=progress.stars[i]||0;
     var b=document.createElement("button");
-    b.className="level-tile"+(locked?" locked":"")+(stars?" done":"");
+    b.className="level-tile"+(locked?" locked":"")+(stars?" done":"")+(lv.extreme?" extreme":"");
     b.disabled=locked;
     b.setAttribute("aria-label","Level "+(i+1)+" "+lv.name+(locked?", locked":""));
     b.innerHTML="<span class='num'>"+(locked?"🔒":(i+1))+"</span>"+
+      (lv.extreme?"<span class='extreme-tag'>🔥 EXTREME</span>":"")+
       "<span class='lname'>"+lv.name+"</span>"+
       "<span class='stars'>"+(locked?"&nbsp;":("⭐".repeat(stars)+"☆".repeat(3-stars)))+"</span>";
     b.onclick=function(){ ensureAudio(); showStep(i); };
@@ -2235,7 +2281,7 @@ function showStep(i){
   $("stepIcon").textContent=lv.teach.icon;
   $("stepTitle").textContent="Level "+(i+1)+": "+lv.teach.title.replace(/^New job: /,"");
   $("stepText").textContent=lv.teach.text;
-  $("stepMission").textContent="🏠 Save "+lv.quota+" of "+lv.total+" critters"+(lv.timeLimit?" · ⏱ "+Math.floor(lv.timeLimit/60)+":"+(lv.timeLimit%60<10?"0":"")+(lv.timeLimit%60):"");
+  $("stepMission").textContent=(lv.extreme?"🔥 EXTREME · ":"")+"🏠 Save "+lv.quota+" of "+lv.total+" critters"+(lv.extreme?" · ⭐⭐⭐ save ALL "+lv.total:"")+(lv.timeLimit?" · ⏱ "+Math.floor(lv.timeLimit/60)+":"+(lv.timeLimit%60<10?"0":"")+(lv.timeLimit%60):"");
   showScreen("step");
 }
 function isPortraitPhone(){

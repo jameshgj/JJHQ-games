@@ -161,14 +161,18 @@ var UPDATES={
      "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
      "transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;z-index:100000;"+
      "display:flex;align-items:center;gap:12px;padding:13px 58px 13px 14px;border-radius:24px;"+
-     /* Per-game colours (James, 25 Dec): Battleships deep-sea
-        navy/teal, Connect Four elf green — neither like the
+     /* Per-game colours (James, 25 Dec): the WHOLE toast saturated
+        in its game's colours, matching the bell rows — Battleships
+        bright navy→teal with red hull stripe, Connect Four elf
+        green with Santa-red end section, neither like the warm
         purple-pink hello toast. Base = battleships. */
-     "background:linear-gradient(135deg,#0d2f4d,#14507e 55%,#0e7c86);color:#fff;"+
-     "border:3px solid rgba(255,255,255,.8);box-shadow:0 18px 44px rgba(40,0,20,.55),"+
+     "background:linear-gradient(118deg,#063a75 0%,#0873c4 52%,#00b3b8 100%);color:#fff;"+
+     "border:3.5px solid #4fe3ff;border-left:11px solid #ff4d4d;"+
+     "box-shadow:0 18px 44px rgba(0,140,200,.6),"+
      "0 0 0 0 rgba(255,209,102,.75);font-family:'Baloo 2',system-ui,sans-serif;"+
      "animation:jjhqTurnIn .45s cubic-bezier(.3,1.4,.4,1),jjhqTurnPulse 1.6s ease-in-out .5s 3}"+
-     "#jjhq-turn-toast.tt-connect4{background:linear-gradient(135deg,#0d4d2b,#128a4c 55%,#1f9d63)}"+
+     "#jjhq-turn-toast.tt-connect4{background:linear-gradient(118deg,#067a3a 0%,#0cb35c 60%,#e23b3b 60.5%,#c81e1e 100%);"+
+     "border-color:#7dffb0;border-left-color:#e23b3b;box-shadow:0 18px 44px rgba(10,170,80,.6),0 0 0 0 rgba(255,209,102,.75)}"+
      "#jjhq-turn-toast .tt-icon{position:relative}"+
      "#jjhq-turn-toast .tt-bang{position:absolute;top:-10px;right:-10px;width:30px;height:30px;"+
      "border-radius:50%;background:linear-gradient(160deg,#ffe066,#ffb703);"+
@@ -189,18 +193,21 @@ var UPDATES={
      "#jjhq-turn-toast .tt-sub{font-size:15.5px;font-weight:800;line-height:1.25;margin-top:2px;overflow-wrap:break-word}"+
      "#jjhq-turn-toast .tt-note{font-size:13px;font-weight:700;line-height:1.25;opacity:.92;margin-top:1px}"+
      "#jjhq-turn-toast .tt-go{display:inline-flex;align-items:center;min-height:48px;margin-top:9px;"+
-     "padding:10px 16px;border-radius:999px;background:#ffd166;color:#5b2c00;text-decoration:none;"+
+     "padding:10px 16px;border-radius:999px;border:2.5px solid #fff;background:linear-gradient(180deg,#ffe066,#ffb703);color:#5b2c00;text-decoration:none;"+
      "font-size:16px;font-weight:900;box-shadow:0 5px 0 rgba(0,0,0,.25);white-space:nowrap}"+
      "#jjhq-turn-toast .tt-go:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}"+
      "#jjhq-turn-toast .tt-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:-70px;width:calc(100% + 70px)}"+
      "#jjhq-turn-toast .tt-actions .tt-go,#jjhq-turn-toast .tt-actions .tt-mute{flex:1 1 auto;justify-content:center;text-align:center}"+
      "#jjhq-turn-toast .tt-mute{display:inline-flex;align-items:center;min-height:48px;margin-top:9px;"+
-     "padding:10px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.65);"+
-     "background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:15px;font-weight:900;"+
+     "padding:10px 14px;border-radius:999px;border:2.5px solid #ff4d5e;"+
+     "background:#fff;color:#b3122e;font:inherit;font-size:15px;font-weight:900;"+
+     "box-shadow:0 4px 0 rgba(10,4,30,.4);"+
      "cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}"+
      "#jjhq-turn-toast .tt-mute:active{transform:scale(.96)}"+
-     "#jjhq-turn-toast .tt-x{position:absolute;top:7px;right:7px;width:44px;height:44px;border:0;"+
-     "border-radius:50%;background:rgba(255,255,255,.24);color:#fff;font-size:19px;font-weight:900;"+
+     "#jjhq-turn-toast .tt-x{position:absolute;top:7px;right:7px;width:44px;height:44px;"+
+     "border:2.5px solid rgba(10,4,30,.25);"+
+     "border-radius:50%;background:#fff;color:#241743;font-size:19px;font-weight:900;"+
+     "box-shadow:0 3px 0 rgba(10,4,30,.4);"+
      "cursor:pointer;-webkit-tap-highlight-color:transparent}"+
      "@media (max-width:380px){#jjhq-turn-toast{gap:9px;padding:11px 52px 11px 11px}"+
      "#jjhq-turn-toast .tt-icon{flex-basis:46px;width:46px;height:46px}"+
