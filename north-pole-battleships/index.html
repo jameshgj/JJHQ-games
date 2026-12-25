@@ -313,12 +313,12 @@ h1{letter-spacing:.2px;line-height:1.14}h1 .r{color:#ffd93d;text-shadow:0 3px 0 
 /* Aim shading = the weapon's real footprint ONLY, red on the enemy
    board (James, Dec 24 15:00 PT): salvo shades its plus, never the
    whole row/column. Hover on your turn shows the crosshair X. */
-#s-battle.view-enemy .cell.aimGuide{background:linear-gradient(160deg,#ff8a5c,#c0392b);
+#s-battle.view-enemy .cell.aimGuide{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,217,61,.85);
  box-shadow:inset 0 0 0 2px rgba(255,217,61,.85),0 0 10px rgba(226,87,76,.75);z-index:3}
 #s-battle.view-enemy .cell.aimGuide.radarShade{background:linear-gradient(160deg,#3fd0c9,#147a8a);
  box-shadow:inset 0 0 0 2px rgba(191,233,255,.9),0 0 10px rgba(63,208,201,.7)}
 #s-battle.view-enemy .board .cell{cursor:crosshair}
-#s-battle.view-enemy .cell.aim{background:radial-gradient(circle,#ffe9a8 0 22%,#e2574c 58%,#8f2718);box-shadow:inset 0 0 0 3px #ffd93d,0 0 14px rgba(255,217,61,.9)}
+#s-battle.view-enemy .cell.aim{box-shadow:inset 0 0 0 3px #ffd93d,0 0 14px rgba(255,217,61,.9)}
 #shell svg{width:44px;height:44px;display:block;overflow:visible}
 @media(max-width:380px){#viewBanner{padding:10px 16px 9px}#viewBanner b{font-size:27px}#viewBanner span{font-size:13px}}
 </style>
@@ -652,7 +652,7 @@ button[hidden],.chip[hidden]{display:none!important}
    enemy board — radar, sunk and aim shading are shades of red/amber. */
 #s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#d98a4a,#a5502a)}
 #s-battle.view-enemy .cell.sunk{background:radial-gradient(circle at 50% 60%,#7a4a42 0 30%,#4a211a 78%)}
-#s-battle.view-enemy .cell.aimGuide.radarShade{background:linear-gradient(160deg,#ffb03a,#c65a2b)}
+#s-battle.view-enemy .cell.aimGuide.radarShade{background:transparent;box-shadow:inset 0 0 0 2px rgba(63,208,201,.9)}
 /* Normal hero ship (James, Dec 24 15:07 PT): a proper battleship —
    hull, turrets, bridge, funnel, mast — sized to sit on the sea. */
 .heroScene .heroShip{left:2%;bottom:64px;width:84%}
@@ -2415,7 +2415,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
     /* Watching live (James, 24 Dec 22:51 PT): flip to your fleet so
        you see their shot land on you. */
-    if(announce&&announce!=="join"){viewMine=true;manualView=false}
+    if(announce&&announce!=="join"){viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000}
     renderBattle();
     if(announce==="join"){SFX.foghorn();say(g.opp+" joined the battle!",650);toast(""+g.opp+" joined — battle on!")}
     else if(announce&&!quiet){bigCall(coord(announce.c)+"!");sayCoord(announce.c,g.opp+" fires");
