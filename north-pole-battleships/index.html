@@ -1091,8 +1091,6 @@ h1,#entryGames h2{color:#fff}
   <div class="status" id="placeStatus">Drag your ships to hide them!</div>
   <div class="placeTools">
     <button class="chip" id="shuffleBtn" aria-label="Shuffle fleet"></button>
-    <button class="chip" id="palBtn" aria-label="Ship colours"></button>
-    <button class="chip" id="themeBtn" aria-label="Sea theme"></button>
   </div>
   <div class="boardWrap"><div class="board" id="placeBoard"></div></div>
   <p class="placeHint" id="placeHint"></p>
@@ -1121,7 +1119,7 @@ h1,#entryGames h2{color:#fff}
   </div>
   <div class="log" id="battleLog" hidden></div>
   <div id="wpnHelpBox" hidden>
-    <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row</b> you aim at. Devastating if a ship is hiding along it.</span></div></div>
+    <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row or column</b> you aim at. <b>Tap Torpedo again to turn it ↔/↕</b> — the preview line shows exactly what will be hit.</span></div></div>
     <div class="wpnCard"><span class="miniGrid salvo" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Salvo ×2</b><span>Hits the square you aim at <b>plus the four around it</b> — a plus shape. The result stays on screen, e.g. “Salvo: 2 hits”.</span></div></div>
     <div class="wpnCard"><span class="miniGrid radar" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Radar ×3</b><span><b>Peeks at a 3×3 area</b> — the patch stays marked with a <b>◎ badge counting ship squares still hiding there</b> until you strike them. Doesn't use your turn.</span></div></div>
     <div class="wpnLegend">
@@ -1516,7 +1514,7 @@ function sayCoord(i,prefix){var c=coord(i);
 function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
+var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
@@ -1890,7 +1888,7 @@ function boardHTML(cellsFn,overlay){var h='<div class="lab"></div>';
  for(var r=0;r<10;r++){h+='<div class="lab">'+"ABCDEFGHIJ"[r]+'</div>';
   for(var c2=0;c2<10;c2++){var i=r*10+c2;h+='<button class="cell '+cellsFn(i)+'" data-cell="'+i+'" aria-label="'+coord(i)+'"></button>'}}
  return h+(overlay||"")}
-function startPlacement(){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;$("declineBtn").hidden=!(cur&&!cur.ai&&cur.role==="joiner");show("s-place");renderPlace()}
+function startPlacement(){look={pal:0,theme:0};applyLook();placeFleet=randomFleet();placeSel=0;placeHoriz=true;$("declineBtn").hidden=!(cur&&!cur.ai&&cur.role==="joiner");show("s-place");renderPlace()}
 function candidateCells(ship,r,c,horiz){var cells=[];
  for(var k=0;k<ship.size;k++){var rr=horiz?r:r+k,cc=horiz?c+k:c;
   if(rr<0||rr>9||cc<0||cc>9)return null;cells.push(rr*10+cc)}
@@ -2090,8 +2088,6 @@ function paintChrome(){
  document.querySelectorAll("[data-back]").forEach(function(b){
   b.innerHTML=ico("back")+"<span>Back</span>"});
  $("shuffleBtn").innerHTML=ico("dice")+"<span>Shuffle</span>";
- $("palBtn").innerHTML=ico("palette")+"<span>Colours</span>";
- $("themeBtn").innerHTML=ico("wave")+"<span>Sea</span>";
  $("placeHint").innerHTML=ico("rotate")+"<span>Double-tap a ship to turn it</span>";
  $("readyBtn").innerHTML=ico("lock")+"<span>Lock my fleet — GO!</span>";
  $("declineBtn").innerHTML=ico("decline")+"<span>Decline challenge</span>";
@@ -2198,7 +2194,7 @@ function showViewBanner(mine){
 function weaponCells(w,cell){var r=Math.floor(cell/10),c=cell%10,out=[cell];
  if(w==="salvo"){[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
   var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<=9&&cc>=0&&cc<=9)out.push(rr*10+cc)})}
- else if(w==="torpedo"){out=[];for(var i=0;i<10;i++)out.push(r*10+i)}
+ else if(w==="torpedo"){out=[];for(var i=0;i<10;i++)out.push(torpDir==="col"?i*10+c:r*10+i)}
  else if(w==="radar"){out=[];for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){
   var r2=r+dr,c2=c+dc;if(r2>=0&&r2<=9&&c2>=0&&c2<=9)out.push(r2*10+c2)}}
  return out}
@@ -2216,7 +2212,7 @@ function callAim(cell,now){
   if(aimCalled&&aimCalled.cell===cell&&aimCalled.w===w&&Date.now()-aimCalled.at<6000)return;
   aimCalled={cell:cell,w:w,at:Date.now()};unlockVoice();
   /* first tap: coordinate only (James 17:34 PT) */
-  if(w==="torpedo")say("Torpedo. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
+  if(w==="torpedo")say(torpDir==="col"?"Torpedo. Column "+(cell%10+1)+".":"Torpedo. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
   else sayCoord(cell)};
  if(now)speak();else aimCallTimer=setTimeout(speak,480)}
 function paintAim(cell){var board=$("battleBoard");if(!board)return;
@@ -2369,7 +2365,12 @@ function renderBattle(){if(!cur)return;var g=cur;
   b.setAttribute("aria-label",w==="shot"?"Shot, unlimited":
    w.charAt(0).toUpperCase()+w.slice(1)+", "+g.wpn[w]+" left this battle");
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
-  b.onclick=function(){selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();unlockVoice();say({shot:"Shot.",torpedo:"Torpedo.",salvo:"Salvo.",radar:"Radar."}[w]);if(w==="radar")setTimeout(function(){SFX.sonar()},650);renderBattle()}});
+  if(w==="torpedo"){var nm=b.querySelector(".wpnName");if(nm)nm.textContent="Torpedo "+(torpDir==="col"?"↕":"↔");
+   if(cnt)cnt.textContent=g.wpn[w]>0?(torpDir==="col"?"↕ column":"↔ row"):"used up"}
+  b.onclick=function(){
+   if(w==="torpedo"&&selWpn==="torpedo"){torpDir=torpDir==="row"?"col":"row";audio();SFX.lock();
+    toast("Torpedo "+(torpDir==="col"?"↕ down the column":"↔ across the row"));renderBattle();return}
+   selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();unlockVoice();say({shot:"Shot.",torpedo:"Torpedo.",salvo:"Salvo.",radar:"Radar."}[w]);if(w==="radar")setTimeout(function(){SFX.sonar()},650);renderBattle()}});
  /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   var cls=/sank|sunk/i.test(l)?"logSunk":/HIT/.test(l)?"logHit":/miss|splash/i.test(l)?"logMiss":/Radar/.test(l)?"logRadar":"logInfo";
@@ -2430,11 +2431,10 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
  else if(w==="salvo"){say("Salvo away. "+coord(cell)[0]+" "+coord(cell).slice(1)+".");bigCall(ico("salvo")+coord(cell)+"!");
   results=[cell];[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var r=Math.floor(cell/10)+d[0],c=cell%10+d[1];
    if(r>=0&&r<=9&&c>=0&&c<=9)results.push(r*10+c)})}
- else if(w==="torpedo"){say("Torpedo away. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
-  bigCall(ico("torpedo")+"Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");setTimeout(function(){SFX.torpedo()},700);
-  /* torpedo strikes every square in the row, as shaded (James 17:39) */
-  var row=Math.floor(cell/10);results=[];
-  for(var c2=0;c2<10;c2++)results.push(row*10+c2)}
+ else if(w==="torpedo"){var tLabel=torpDir==="col"?"Column "+(cell%10+1):"Row "+"ABCDEFGHIJ"[Math.floor(cell/10)];
+  say("Torpedo away. "+tLabel+".");
+  bigCall(ico("torpedo")+tLabel+"!");setTimeout(function(){SFX.torpedo()},700);
+  results=weaponCells("torpedo",cell)}
  var anyHit=false,sunkNames=[];
  results=results.filter(function(i){return !g.myShots.has(i)});
  if(!results.length){busy=false;aimCell=null;lockedCell=null;toast("Already fired there — pick another square!");renderBattle();return}
@@ -2454,7 +2454,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    say("Miss.",1100)}
   var hitCount=results.filter(function(i){return g.myHits.has(i)}).length;
   if(w==="salvo"||w==="torpedo"){
-   var label=w==="salvo"?"💥 Salvo "+coord(cell):"🚀 Torpedo row "+"ABCDEFGHIJ"[Math.floor(cell/10)];
+   var label=w==="salvo"?"💥 Salvo "+coord(cell):"🚀 Torpedo "+(torpDir==="col"?"column "+(cell%10+1):"row "+"ABCDEFGHIJ"[Math.floor(cell/10)]);
    g.lastWpnResult={w:w,c:cell,hits:hitCount,text:label+": "+hitCount+" hit"+(hitCount===1?"":"s")+(sunkNames.length?" — sank "+sunkNames.map(function(x){return x.name}).join(", "):"")};
    logLine(g,(w==="salvo"?"Salvo ":"Torpedo ")+coord(cell)+": "+hitCount+" hit"+(hitCount===1?"":"s")+".")}
   var won=checkWin(g);
@@ -2655,8 +2655,7 @@ var PALS=[
  {name:"Classic grey",c:[["#d7e3ee","#93a7ba"],["#cfd8dc","#78909c"],["#b0bec5","#607d8b"],["#eceff1","#90a4ae"],["#d7e3ee","#7d93a8"]]}];
 var THEMES=[{id:"pole",name:"North Pole"},{id:"navy",name:"Classic Navy"},
  {id:"candy",name:"Candy Sea"},{id:"aurora",name:"Aurora Night"}];
-var look=lsGet("jjhq_bs_look",null);
-if(!look){look={pal:Math.floor(Math.random()*4),theme:Math.floor(Math.random()*THEMES.length)};lsSet("jjhq_bs_look",look)}
+var look={pal:0,theme:0}; /* one look (James, 25 Dec) */
 function applyLook(){var p=PALS[look.pal%PALS.length];
  p.c.forEach(function(pair,i){document.documentElement.style.setProperty("--s"+i+"a",pair[0]);
   document.documentElement.style.setProperty("--s"+i+"b",pair[1])});
@@ -2706,10 +2705,6 @@ $("newGameBtn").onclick=function(){if(!selOpp)return;audio();
  cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
 $("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("Shuffled! Drag any ship to tweak it")};
 $("readyBtn").onclick=function(){audio();confirmPlacement()};
-$("palBtn").onclick=function(){look.pal=(look.pal+1)%PALS.length;applyLook();audio();tone(760,.15,"triangle",.2,1080);
- toast("Ship colours: "+PALS[look.pal].name)};
-$("themeBtn").onclick=function(){look.theme=(look.theme+1)%THEMES.length;applyLook();audio();SFX.splash();
- toast("Sea theme: "+THEMES[look.theme].name)};
 $("battleBack").onclick=function(){renderLobby()};
 $("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
  post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
