@@ -1270,7 +1270,7 @@ function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var token=++sayToken,done=false;
  function finish(){if(done||token!==sayToken)return;done=true;saying=false;
   clearInterval(beat);clearTimeout(hard);
-  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(.46,AC.currentTime,.12);
+  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(.95,AC.currentTime,.12);
   sayNext()}
  var beat=setInterval(function(){try{speechSynthesis.resume()}catch(e){}},900);
  var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
@@ -1279,7 +1279,7 @@ function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
   u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=.6;
   u.onend=finish;u.onerror=finish;
   /* duck the battle sounds under the captain so words stay clear */
-  if(MASTER&&AC)MASTER.gain.setTargetAtTime(.16,AC.currentTime,.05);
+  if(MASTER&&AC)MASTER.gain.setTargetAtTime(.35,AC.currentTime,.05);
   speechSynthesis.resume();speechSynthesis.speak(u);
  }catch(e){finish()}}
 function say(text,delay){if(muted||!("speechSynthesis" in window))return;
@@ -2268,7 +2268,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
       else if(announce.r==="hit"){SFX.boom();say("Hit!",1500)}
       else{SFX.splash();say("Miss.",1100)}
       if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.",1700)}
-      else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
+      else if(g.turn===me){say("Your turn, Captain "+me+".",1900)}
       if(cur&&cur.id===g.id)renderBattle();
       var ce2=$("battleBoard").querySelector('[data-cell="'+announce.c+'"]');
       if(ce2)ce2.classList.add("boom");spawnBurst(announce.c,announce.sunk?"sunk":announce.r==="hit"?"hit":"miss");
@@ -2354,7 +2354,7 @@ function testFire(g){
    else if(res.hit){SFX.boom();say("Hit!",1500)}
    else{SFX.splash();say("Miss.",1100)}
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
-   else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
+   else if(g.turn===me){say("Your turn, Captain "+me+".",1900)}
    renderBattle();
    var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
    if(ce)ce.classList.add("boom");spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
