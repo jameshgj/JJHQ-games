@@ -1186,34 +1186,46 @@ h1,#entryGames h2{color:#fff}
  backdrop-filter:blur(2.5px) saturate(.82);-webkit-backdrop-filter:blur(2.5px) saturate(.82);
  border:0;border-radius:0;white-space:normal}
 #waitPop[hidden],#turnPop[hidden]{display:none}
-/* Waiting card (James, 25 Dec): previous versions were close — card
-   centred mid-screen over the live board, dismissible (X / Watch the
-   board / tap outside). After dismiss, a small persistent waiting
-   pill sits above the board so the state stays clear. */
-#waitPop{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;
- justify-content:center;overflow-y:auto;padding:14px;box-sizing:border-box;
- background:rgba(2,18,32,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-#waitPop .wp-card{position:relative;width:min(100%,384px);max-height:calc(100dvh - 28px);
- overflow-y:auto;padding:18px 16px 16px;gap:9px;text-align:center}
-#waitPop .wp-icon{width:54px;height:54px}#waitPop .wp-icon .ico{width:34px;height:34px}
-#waitPop .wp-title{font-size:clamp(28px,8.4vw,38px)}
-#waitPop .wp-title .wp-opp{display:block}
-#waitPop .wp-sub{font-size:15.5px}
-#waitX{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;
- border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;
- background:rgba(255,255,255,.16);color:#fff;font:inherit;font-size:20px;font-weight:1000;
- display:grid;place-items:center;line-height:1}
-#waitWatch{background:linear-gradient(180deg,#ffd93d,#ff9f1c)!important;color:#5b2100!important;
- border-color:#fff3c4!important;box-shadow:0 5px 0 #a96a00}
-#waitPill{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;
- max-width:min(94%,400px);margin:6px auto 0;padding:7px 14px;min-height:36px;box-sizing:border-box;
- border-radius:999px;cursor:pointer;font:inherit;font-size:14.5px;font-weight:1000;color:#dff5ff;
- background:linear-gradient(180deg,rgba(13,68,104,.95),rgba(6,40,64,.95));
- border:2px solid rgba(191,233,255,.65);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+/* Waiting pill (James, 25 Dec): TINY popup in the middle of the
+   board — most of the board stays visible, no backdrop, no card.
+   Opponent live in a Battleships session = "<opp> is planning…"
+   with animated dots and NO nudge; not in session = "Waiting for
+   <opp>" plus a small bell nudge. Tap the pill to dismiss it to
+   the even smaller pill above the tally. */
+#waitPop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ z-index:40;width:max-content;max-width:88%;box-sizing:border-box}
+#waitPop .wp-card{flex-direction:row;align-items:center;width:auto;max-width:100%;
+ padding:5px 6px 5px 13px;gap:8px;border-radius:999px;border-width:1.5px;
+ background:rgba(6,40,64,.88);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+ box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
+#waitPop .wp-icon,#waitPop .wp-kicker,#waitPop .wp-sub,#waitPop .wp-summary,
+#waitPop .wp-last,#waitPop .wp-check,#waitPop .wp-actions,#waitX{display:none!important}
+#waitPop .wp-title{display:flex;align-items:center;gap:8px;white-space:nowrap;
+ font-family:inherit;font-size:15.5px;font-weight:900;letter-spacing:.1px;
+ line-height:1.15;text-shadow:none;color:#dff5ff}
+#waitPop .wp-title b{color:#ffd93d;font-weight:1000}
+#waitPop .wp-live-dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;
+ background:#7bf1a8;animation:wpPulse 1.6s ease-in-out infinite}
+#waitPop .wp-dots{display:inline-flex;gap:3px;margin-left:1px}
+#waitPop .wp-dots i{width:5px;height:5px;border-radius:50%;background:#7fd4ff;
+ animation:wpDot 1.2s ease-in-out infinite}
+#waitPop .wp-dots i:nth-child(2){animation-delay:.18s}
+#waitPop .wp-dots i:nth-child(3){animation-delay:.36s}
+@keyframes wpDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#waitPop #waitNudge{flex:0 0 auto;min-height:33px;height:33px;padding:0 11px;gap:5px;
+ font-size:13px;box-shadow:0 3px 0 #a96a00}
+#waitPop #waitNudge .ico{width:17px;height:17px}
+#waitPop #waitNudge:active{transform:translateY(2px);box-shadow:0 1px 0 #a96a00}
+#s-battle.turn-wait .boardWrap{filter:none}
+#waitPill{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;
+ max-width:min(94%,400px);margin:5px auto 0;padding:5px 12px;min-height:30px;box-sizing:border-box;
+ border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:1000;color:#dff5ff;
+ background:linear-gradient(180deg,rgba(13,68,104,.92),rgba(6,40,64,.92));
+ border:1.5px solid rgba(191,233,255,.55);box-shadow:0 5px 14px rgba(0,0,0,.3)}
 #waitPill[hidden]{display:none}
 #waitPill .wp-dot{flex:0 0 auto}
 #waitPill b{color:#ffd93d;overflow-wrap:anywhere}
-@media(max-width:380px){#waitPop{padding:10px}#waitPop .wp-card{padding:15px 13px 13px}}
+@media(max-width:380px){#waitPop .wp-title{font-size:14.5px}}
 .wp-card,.tp-card{width:min(100%,420px);margin:auto;box-sizing:border-box;display:flex;
  flex-direction:column;align-items:stretch;gap:11px;padding:18px 16px 16px;border-radius:28px;
  text-align:center;box-shadow:0 26px 64px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.35)}
@@ -1307,7 +1319,7 @@ h1,#entryGames h2{color:#fff}
 @media(max-width:380px){.wp-summary{gap:7px}.wp-stat b{font-size:19px}
  .wp-actions{gap:8px}}
 .cell.aimDenied{box-shadow:inset 0 0 0 3px #ff3b30,0 0 12px rgba(255,59,48,.85)!important}
-@media(prefers-reduced-motion:reduce){.wp-icon .ico,.wp-dot,.alreadyX,.alreadyBubble{animation:none}
+@media(prefers-reduced-motion:reduce){.wp-icon .ico,.wp-dot,.wp-live-dot,.wp-dots i,.alreadyX,.alreadyBubble{animation:none}
  .cell.alreadyShake{animation:none}}
 </style>
 </head><body>
@@ -1355,7 +1367,7 @@ h1,#entryGames h2{color:#fff}
   <div class="toprow"><button id="battleBack" aria-label="Back to all battles" title="All battles"></button><h1 id="battleTitle">Battle</h1><button class="gearBtn" id="battleSettingsBtn" aria-label="Battle settings" title="Battle settings"></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
-<div id="waitPop" hidden role="dialog" aria-modal="false" aria-live="polite" aria-labelledby="waitTitle" aria-describedby="waitSub"><div class="wp-card">
+<div id="waitPop" hidden role="status" aria-live="polite" aria-labelledby="waitTitle" title="Tap to dismiss"><div class="wp-card">
   <button type="button" id="waitX" aria-label="Dismiss — watch the board">✕</button>
   <div class="wp-icon" id="waitIcon"></div>
   <div class="wp-kicker" id="waitKicker">ENEMY'S TURN</div>
@@ -1897,6 +1909,29 @@ try{var _nt=lsGet("jjhq_bs_notices",[])||[];
 var cur=null,selOpp=null,selAiLevel="normal",placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 /* waiting / your-turn overlay state machine */
 var overlayMode=null,overlayGameId=null,waitDismissed={},waitNotBefore=0,turnNotBefore=0,overlayTimer=null,turnAutoTimer=null,lastSyncAt=0,overlayCameFromWaiting=false,turnPopEligible=false,alreadyTimer=null;
+/* opponent-in-session presence (James, 25 Dec): live = a presence
+   heartbeat from the Battleships page within 5 min (heartbeat posts
+   every 2 min while actively playing). live:null = not checked yet
+   (no nudge shown until we know), true = planning, false = away. */
+var oppPresence={opp:null,live:null,at:0,inflight:false};
+function oppLive(g){return !!(g&&(g.ai||(oppPresence.opp&&C(oppPresence.opp)===C(g.opp)&&oppPresence.live===true)))}
+function checkOppPresence(g){
+ if(!g||g.ai||!g.opp||g.opp==="Anyone")return;
+ var same=oppPresence.opp&&C(oppPresence.opp)===C(g.opp);
+ if(same&&(oppPresence.inflight||Date.now()-oppPresence.at<45000))return;
+ if(!same)oppPresence={opp:g.opp,live:null,at:0,inflight:false};
+ oppPresence.inflight=true;
+ getBoard("visit-north-pole-battleships",2).then(function(rows){
+  var now=Date.now(),live=false;
+  (rows||[]).forEach(function(r){
+   if(live||!r||C(r.name)!==C(g.opp))return;
+   var m=metaOf(r);if(m.kind&&m.kind!=="presence")return;
+   var t=Date.parse(r.played_at);if(!isNaN(t)&&now-t<=5*60*1000&&t<=now+5*60*1000)live=true});
+  oppPresence={opp:g.opp,live:live,at:Date.now(),inflight:false};
+  if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on"))renderBattle();
+ }).catch(function(){
+  oppPresence={opp:g.opp,live:false,at:Date.now(),inflight:false};
+  if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on"))renderBattle()})}
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,aiLevel:g.aiLevel||"normal",fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
@@ -2011,7 +2046,7 @@ var armedDelete={id:null,until:0};
 function remindBtnInner(g,sent){var n=reminderCount(g);
  return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g){var h='<span class="turnTools">';
- if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<1500,cool=nudgeWaitMs(g.opp)>0&&!sent;
+ if(canRemind(g)&&!oppLive(g)){var sent=Date.now()-remindedAt(g.id)<1500,cool=nudgeWaitMs(g.opp)>0&&!sent;
   h+='<button type="button" class="iconTool'+(cool?" cooling":"")+'" data-remind="'+g.id+'"'
    +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):cool?("Already nudged "+g.opp+" — wait 10 minutes between nudges"):("Remind "+g.opp+" it is their turn"))+'"'
    +' title="'+esc(sent?"Reminder sent":cool?"Nudged — 10 min cooldown":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
@@ -2027,7 +2062,7 @@ function openGameSettings(g,afterDelete){
   pop.innerHTML='<div class="popHead"><b>Battle settings</b>'
    +'<button type="button" class="popX" id="gsX" aria-label="Close battle settings">✕</button></div>'
    +'<div class="gsSub">vs '+esc(g.opp)+' — '+esc(stripEmoji(gameStatus(g).replace(/<[^>]+>/g,"")))+'</div>'
-   +(canRemind(g)?'<button type="button" class="gsBtn" id="gsRemind">'+ico("bell")+'<span>'+esc(remindLabel(g,false))+'</span></button>':"")
+   +(canRemind(g)&&!oppLive(g)?'<button type="button" class="gsBtn" id="gsRemind">'+ico("bell")+'<span>'+esc(remindLabel(g,false))+'</span></button>':"")
    +(armed
      ?'<button type="button" class="gsBtn danger armed" id="gsDelete">Sure? '
        +(g.winner?"Tap again to remove":involved?esc(g.opp)+" will be told — tap again":"Tap again to delete")+'</button>'
@@ -2848,13 +2883,14 @@ function openBattle(){show("s-battle");
  renderBattle()}
 function myTurn(){return !!(cur&&turnState(cur).kind==="mine"&&cur.oppFleet&&!busy)}
 /* ---- waiting / your-turn overlay engine ----
-   WAITING card is centred + dismissible (X / Watch / tap outside);
-   dismissed, a small persistent pill keeps the state clear over the
-   live board. It is held back while a shot result or an
-   incoming enemy shot is animating (waitNotBefore/turnNotBefore),
-   then takes the screen. YOUR TURN shows on a fresh open or a
-   waiting->mine flip (auto-clearing after a flip) — never after
-   your own hit, when you simply shoot again. */
+   WAITING is a tiny pill in the middle of the board (most of the
+   board visible): opponent live in session = "<opp> is planning…"
+   with no nudge; away = "Waiting for <opp>" + small bell nudge.
+   Tap the pill to dismiss it to the smaller pill above the tally.
+   Held back while a shot result or an incoming enemy shot is
+   animating (waitNotBefore/turnNotBefore). YOUR TURN shows on a
+   fresh open or a waiting->mine flip (auto-clearing after a flip)
+   — never after your own hit, when you simply shoot again. */
 function hideTurnOverlays(clearCame){
  var w=$("waitPop"),t=$("turnPop"),wp=$("waitPill");
  if(w)w.hidden=true;if(t)t.hidden=true;if(wp)wp.hidden=true;
@@ -2878,54 +2914,44 @@ function scheduleOverlayRender(at){
 function updateWaitPop(g){
  var w=$("waitPop");if(!w||!g)return;
  var ts=turnState(g);
- $("waitIcon").innerHTML=ico("hourglass");
- $("waitKicker").textContent=ts.kind==="theirs"?"ENEMY'S TURN"
-  :ts.kind==="waiting-join"?"CHALLENGE SENT":"ALMOST THERE";
- $("waitOpp").textContent=ts.opp==="Anyone"?"A CHALLENGER":String(ts.opp).toUpperCase();
- $("waitSub").textContent=ts.kind==="theirs"
-  ?"Dismiss this and watch your ships live — their shot lands on the board."
-  :ts.kind==="waiting-join"
-   ?(ts.opp==="Anyone"
-     ?"Open battle — first family captain to join fires first."
-     :"Challenge sent — "+ts.opp+" fires first when they join.")
-   :ts.opp+" still has to hide their fleet.";
- var sunkM=g.fleet?sunkShips(g.fleet,g.oppHits).length:0;
- var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits).length:null;
- $("waitSummary").innerHTML=
-  '<div class="wp-stat"><b>'+(5-sunkM)+'/5</b><span>your ships afloat · '
-   +g.oppHits.size+' part'+(g.oppHits.size===1?"":"s")+' struck</span></div>'
-  +'<div class="wp-stat"><b>'+(sunkE==null?"—":(5-sunkE)+"/5")+'</b><span>enemy ships afloat · '
-   +g.myHits.size+' part'+(g.myHits.size===1?"":"s")+' struck</span></div>';
- var last=g.log&&g.log.length?stripEmoji(g.log[g.log.length-1]):"";
- $("waitLast").textContent=last?("Last: "+last):"";
- $("waitCheck").textContent="Checking live…";
+ checkOppPresence(g);
+ var live=oppLive(g);
+ var known=g.ai||ts.opp==="Anyone"||(oppPresence.opp&&C(oppPresence.opp)===C(g.opp)&&oppPresence.live!==null);
+ var oppName=ts.opp==="Anyone"?"a challenger":ts.opp;
+ var dots='<span class="wp-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+ var title;
+ if(live&&ts.kind==="theirs")title='<span class="wp-live-dot" aria-hidden="true"></span><span><b>'+esc(oppName)+'</b> is planning</span>'+dots;
+ else if(live)title='<span class="wp-live-dot" aria-hidden="true"></span><span><b>'+esc(oppName)+'</b> is here</span>'+dots;
+ else if(ts.kind==="waiting-join")title='<span>Waiting for <b>'+esc(oppName)+'</b> to join</span>'+dots;
+ else if(ts.kind==="waiting-fleet")title='<span>Waiting for <b>'+esc(oppName)+'</b> to hide their fleet</span>'+dots;
+ else title='<span>Waiting for <b>'+esc(oppName)+'</b></span>'+dots;
+ var wt=$("waitTitle");
+ if(wt.dataset.html!==title){wt.dataset.html=title;wt.innerHTML=title}
+ /* nudge only when we KNOW they are not in session */
  var nb=$("waitNudge");
- if(canRemind(g)){
+ if(canRemind(g)&&known&&!live){
   nb.hidden=false;
   var wait=nudgeWaitMs(g.opp),sent=Date.now()-remindedAt(g.id)<4000;
-  var label=sent?("Nudge sent to "+ts.opp+"!")
-   :wait>0?("Nudged "+ts.opp+" — again in "+Math.ceil(wait/60000)+" min")
-   :("Nudge "+ts.opp);
-  if(nb.dataset.label!==label){nb.dataset.label=label;nb.innerHTML=ico("bell")+"<span>"+esc(label)+"</span>"}
+  var label=sent?"Sent!":wait>0?Math.ceil(wait/60000)+"m":"Nudge";
+  if(nb.dataset.label!==label){nb.dataset.label=label;
+   nb.innerHTML=ico(sent?"check":"bell")+"<span>"+esc(label)+"</span>"}
   nb.disabled=wait>0||sent;
-  nb.setAttribute("aria-label",wait>0
-   ?("Already nudged "+ts.opp+" — wait 10 minutes between nudges")
-   :("Remind "+ts.opp+" it is their turn"));
-  nb.onclick=function(){sendReminder(g,nb);updateWaitPop(g)};
+  nb.setAttribute("aria-label",sent?("Nudge sent to "+ts.opp)
+   :wait>0?("Already nudged "+ts.opp+" \u2014 wait 10 minutes between nudges")
+   :("Nudge "+ts.opp+" \u2014 it is their turn"));
+  nb.onclick=function(e){e.stopPropagation();sendReminder(g,nb);updateWaitPop(g)};
  }else nb.hidden=true;
- var back=$("waitBack");
- if(!back.innerHTML)back.innerHTML=ico("back")+"<span>All battles</span>";
- back.onclick=function(){hideTurnOverlays(true);renderLobby()};
- $("waitX").onclick=dismissWaitPop;
- $("waitWatch").onclick=dismissWaitPop;
- var wp=$("waitPop");
- wp.onclick=function(e){if(e.target===wp)dismissWaitPop()};
+ /* tap the tiny pill to dismiss it to the smaller pill above the tally */
+ w.onclick=function(e){if(e.target.closest&&e.target.closest("#waitNudge"))return;dismissWaitPop()};
  var pill=$("waitPill");
- $("waitPillText").innerHTML="Waiting for <b>"+esc(ts.opp==="Anyone"?"a challenger":ts.opp)+"</b> — enemy's turn";
+ $("waitPillText").innerHTML=live&&ts.kind==="theirs"
+  ?"<b>"+esc(oppName)+"</b> is planning\u2026"
+  :"Waiting for <b>"+esc(oppName)+"</b>";
  pill.onclick=function(){if(cur)delete waitDismissed[cur.id+":"+(cur.seq||0)];renderBattle()}}
 function showWaitPop(g){
  var w=$("waitPop");if(!w)return;
- if(w.parentNode!==document.body)document.body.appendChild(w);
+ var wrap=$("battleWrap");
+ if(wrap&&w.parentNode!==wrap)wrap.appendChild(w);
  w.hidden=false;$("turnPop").hidden=true;$("waitPill").hidden=true;
  overlayMode="waiting";overlayGameId=g.id;
  overlayCameFromWaiting=true;turnPopEligible=true;
@@ -3018,6 +3044,7 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
  else if(ts.kind==="mine"&&!ts.fleetReady){st=ico("hourglass")+"<span>Your turn — loading "+esc(ts.opp)+"'s fleet…</span>";sub="Checking for the latest move…"}
  else if(ts.kind==="mine"&&viewMine){st=ico("shield")+"<span>Your ships — tap Shoot the enemy above</span>";sub=""}
  else if(ts.kind==="mine"){st=ico("target")+"<span>Shoot the enemy! Tap a square, tap again to fire</span>";sub=""}
+ else if(oppLive(g)){st=ico("hourglass")+"<span>"+esc(ts.opp)+" is planning…</span>";sub="Enemy's turn — watch your ships."}
  else{st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to shoot…</span>";sub="Enemy's turn — watch your ships."}
  $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
  $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
