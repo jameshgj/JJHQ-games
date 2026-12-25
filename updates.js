@@ -525,7 +525,7 @@ if(!slug){
       var soon=tile.classList.contains("coming-soon");
       var badge=tile.querySelector(".badge-new,.badge-updated");
       var flavour=tile.querySelector(".badge-flavour");
-      if(!u||(getSeen(s)===u.id&&!keepNew(u))){
+      if(soon||!u||(getSeen(s)===u.id&&!keepNew(u))){
         if(badge)badge.style.display="none";
         if(flavour)flavour.hidden=false;
         tile._rank=soon?4:2;
