@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06283d"><meta name="description" content="North Pole Battleships — Santa's fleet vs yours! Challenge anyone in the family, take turns over days or battle live, with torpedoes, salvos and radar.">
+<meta name="theme-color" content="#06283d"><meta name="color-scheme" content="dark"><meta name="description" content="North Pole Battleships — Santa's fleet vs yours! Challenge anyone in the family, take turns over days or battle live, with torpedoes, salvos and radar.">
 <meta property="og:title" content="North Pole Battleships"><meta property="og:description" content="Hide Santa's fleet, call your shot — B5! Torpedoes, salvos and radar. Play anyone, over days or live!">
 <meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png">
@@ -836,7 +836,17 @@ button[hidden],.chip[hidden]{display:none!important}
 .turnTools{flex-wrap:nowrap;gap:5px}
 .iconTool{width:34px;height:34px;min-width:34px;min-height:34px;aspect-ratio:1}
 .iconTool .ico{width:17px;height:17px}
-.iconTool.armed{min-height:34px}
+.iconTool.armed{aspect-ratio:auto;width:auto;height:34px;min-height:34px;max-height:34px;flex:1 1 100%;white-space:normal;line-height:1.15}
+#battleStatus .iconTool.armed{height:32px;max-height:32px}
+.gameRow:has(.iconTool.armed){flex-wrap:wrap}
+.gameRow:has(.iconTool.armed) .turnBadge{flex:1 1 100%;min-width:0;max-width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:flex-start;border-radius:16px}
+.turnBadge:has(.iconTool.armed) .turnTools{flex:1 1 100%}
+.turnTools:has(.iconTool.armed)>:not(.iconTool.armed){display:none}
+.turnBadge .iconTool.armed{flex:1 1 auto;min-width:0;width:auto;max-width:100%;box-sizing:border-box;padding:6px 8px;font-size:12.5px;text-align:center;justify-content:center}
+#battleStatus:has(.iconTool.armed){flex-wrap:wrap;border-radius:18px}
+#battleStatus .iconTool.armed{flex:1 1 100%;width:100%}
+h1,#entryGames h2{color:#fff}
+.tagline{color:#e8f7ff}
 #s-lobby .tagline{display:none}
 #s-lobby #gameList>h2{display:none!important}
 #s-lobby .card{padding:12px;margin-top:12px;border-radius:20px}
