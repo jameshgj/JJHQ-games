@@ -1194,7 +1194,7 @@ function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioCont
  var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=3.5;
  comp.attack.value=.003;comp.release.value=.18;
  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=8200;lp.Q.value=.2;
- MASTER=AC.createGain();MASTER.gain.value=.46;
+ MASTER=AC.createGain();MASTER.gain.value=.95;
  MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination)}catch(e){}}
  if(AC&&AC.state==="suspended")AC.resume();return AC}
 function out(){audio();return MASTER||(AC&&AC.destination)}
@@ -1276,7 +1276,7 @@ function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
   Math.max(3500,1800+text.length*170));
  try{var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;
-  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=1;
+  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=.6;
   u.onend=finish;u.onerror=finish;
   /* duck the battle sounds under the captain so words stay clear */
   if(MASTER&&AC)MASTER.gain.setTargetAtTime(.16,AC.currentTime,.05);
