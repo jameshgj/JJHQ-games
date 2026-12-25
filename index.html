@@ -583,6 +583,53 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 .hero-family .name-set .name-edit{width:44px;height:44px;min-width:44px}
 .hero-family .own-profile-link{min-height:44px}
 </style>
+<style>
+/* Header redesign (James, 24 Dec 23:32-23:34 PT): profile in far
+   top corner like a regular app, thinner presence pills, honours. */
+header{position:relative}
+.name-box{position:absolute;top:8px;right:10px;z-index:6;display:flex;flex-direction:row;align-items:center;
+  margin:0!important;padding:3px 4px 3px 3px!important;gap:5px;
+  background:rgba(43,33,64,.55)!important;border:1px solid rgba(255,255,255,.45)!important;
+  border-radius:999px;max-width:62%}
+.name-box .icon-edit-btn{width:34px;height:34px;min-height:34px}
+.name-box .play-label{display:none}
+.name-box .play-name{font-size:14px;font-weight:900}
+.name-box .own-profile-link{min-height:34px;padding:0 2px}
+.name-box .name-edit{width:30px;height:30px;min-width:30px;font-size:13px}
+.name-box .trophy-link{width:32px;height:32px;min-height:32px;font-size:16px}
+.name-box .name-input{width:110px;height:32px;font-size:13px}
+.name-box .name-save{height:32px;padding:4px 10px;font-size:13px}
+.icon-edit-btn.ava-nudge::after{left:auto;right:-6px;transform:none;top:calc(100% + 6px)}
+.hero-family{padding:6px 8px}
+.hero-family .presence-strip{border-top:0;padding-top:2px}
+.pres-chip{padding:1px 6px 1px 1px}
+.pres-profile-btn{min-height:27px;font-size:11.5px;gap:3px}
+.pres-ava{width:26px;height:26px}
+.hero-family .pres-ava .ava-letter{font-size:14px}
+.pres-label{font-size:11px;margin:3px 0 2px}
+header h1{text-align:left;font-size:clamp(21px,6.2vw,38px);padding-right:168px;margin:2px 0 0}
+@media(max-width:520px){header h1 .hl:nth-child(n+10){display:none}}
+.name-box .icon-edit-btn{position:relative;padding:2px;border-radius:50%;cursor:pointer;flex:0 0 auto;
+ background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.15));
+ border:1px solid rgba(255,255,255,.55);color:#fff}
+.name-box .play-ava{display:flex;align-items:center;justify-content:center;width:100%;height:100%;
+ border-radius:50%;overflow:hidden;background:rgba(255,255,255,.28);font-weight:900}
+.name-box .name-set{display:flex;align-items:center;gap:4px;margin:0}
+.name-box .own-profile-link{background:none;border:0;color:#ffe066;cursor:pointer;font:inherit}
+.name-box .name-edit{border-radius:50%;border:1px solid rgba(255,255,255,.55);
+ background:rgba(255,255,255,.20);color:#fff;cursor:pointer;padding:0}
+.name-box .trophy-link{display:inline-flex;align-items:center;justify-content:center;
+ border-radius:50%;border:1px solid rgba(255,255,255,.55);
+ background:rgba(255,255,255,.20);text-decoration:none}
+.honours{display:flex;gap:6px;margin-top:8px;order:3}.hero-family .presence-strip{order:2}
+.honour{flex:1 1 0;min-width:0;text-align:center;padding:7px 4px 6px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,224,102,.30),rgba(255,255,255,.10));
+  border:1px solid rgba(255,224,102,.55);color:#fff}
+.honour .h-ic{font-size:19px;line-height:1.1}
+.honour .h-name{font-weight:900;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.honour .h-what{font-size:10px;font-weight:700;opacity:.85;line-height:1.25}
+.honour .h-val{font-size:11px;font-weight:900;color:#ffe066}
+</style>
 </head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -604,6 +651,31 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <button class="iab-close" id="iabClose" type="button" aria-label="Dismiss">✕</button>
   </div>
   <header>
+    <div class="name-box">
+      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Edit your profile" title="Edit your profile"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="ava-edit-badge" aria-hidden="true">✏️</span></button>
+      <form class="name-form" id="nameForm">
+        <div class="name-row">
+          <input class="name-input" id="nameInput" type="text" maxlength="15" autocomplete="nickname" placeholder="One word name" aria-label="Your player name — games use this name for your scores">
+          <button class="name-save" type="submit">Save</button>
+        </div>
+      </form>
+      <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
+    </div>
+    <script>/* Apply saved player name before first paint, so a returning
+       player never sees the white empty input flash on reload. */
+    (function(){try{var n=(localStorage.getItem('jjhq_player_name')||'').trim();
+      /* One-word usernames, 15 max (James, 24 Dec 2026):
+         "Harvey Jones" becomes "Harvey", data merged. */
+      var one=n.split(/\s+/)[0].slice(0,15);
+      if(one&&one!==n){n=one;
+        try{localStorage.setItem('jjhq_player_name',n);}catch(e){}}
+      if(!n)return;
+      document.getElementById('nameShown').textContent=n;
+      var a=document.getElementById('nameAva');if(a)a.textContent=n.charAt(0).toUpperCase();
+      document.getElementById('nameInput').value=n;
+      document.getElementById('nameForm').hidden=true;
+      document.getElementById('nameSet').hidden=false;}catch(e){}})();</script>
     <h1 id="mainTitle" aria-label="JJHQ Games and Books"><span aria-hidden="true"><span class="hl jj jj1" style="--i:0">J</span><span class="hl jj jj2" style="--i:1">J</span><span class="hl jj jj3" style="--i:2">H</span><span class="hl jj jj4" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span> <span class="hl amp" style="--i:9">&amp;</span> <span class="hl" style="--i:10">B</span><span class="hl" style="--i:11">o</span><span class="hl" style="--i:12">o</span><span class="hl" style="--i:13">k</span><span class="hl" style="--i:14">s</span></span></h1>
     <div class="hero-chars" aria-hidden="true"><svg viewBox="0 0 380 124" preserveAspectRatio="xMidYMid meet">
       <ellipse cx="70" cy="118" rx="34" ry="5" fill="rgba(43,33,64,.20)"/>
@@ -677,31 +749,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="tag-row"><p class="tagline">Pick a game or a book!</p></div>
     <div class="hero-family">
     <p class="presence-strip" id="presenceStrip" hidden></p>
-    <div class="name-box">
-      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Edit your profile" title="Edit your profile"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="ava-edit-badge" aria-hidden="true">✏️</span></button>
-      <form class="name-form" id="nameForm">
-        <div class="name-row">
-          <input class="name-input" id="nameInput" type="text" maxlength="15" autocomplete="nickname" placeholder="One word name" aria-label="Your player name — games use this name for your scores">
-          <button class="name-save" type="submit">Save</button>
-        </div>
-      </form>
-      <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
-      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
-    </div>
-    <script>/* Apply saved player name before first paint, so a returning
-       player never sees the white empty input flash on reload. */
-    (function(){try{var n=(localStorage.getItem('jjhq_player_name')||'').trim();
-      /* One-word usernames, 15 max (James, 24 Dec 2026):
-         "Harvey Jones" becomes "Harvey", data merged. */
-      var one=n.split(/\s+/)[0].slice(0,15);
-      if(one&&one!==n){n=one;
-        try{localStorage.setItem('jjhq_player_name',n);}catch(e){}}
-      if(!n)return;
-      document.getElementById('nameShown').textContent=n;
-      var a=document.getElementById('nameAva');if(a)a.textContent=n.charAt(0).toUpperCase();
-      document.getElementById('nameInput').value=n;
-      document.getElementById('nameForm').hidden=true;
-      document.getElementById('nameSet').hidden=false;}catch(e){}})();</script>
+    <div class="honours" id="honours" hidden></div>
     </div>
   </header>
 
@@ -2176,7 +2224,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
   .hero-family .name-set{min-height:38px;padding:2px 3px 2px 12px}
   .hero-family .name-set .name-edit{width:32px;height:32px;min-height:32px}
-  @media(max-width:380px){.hero-family .name-set .play-label{display:none}}
+  @media(max-width:380px){.name-box .play-label{display:none}}
   /* One flat pill, no bubble-in-bubble (James, 24 Dec 2026 14:29 PT,
      screenshot): glass border + inset highlight + backdrop blur +
      ringed avatar read as two pills overlaid. Player pills and the
@@ -4048,6 +4096,31 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       var byLabel={};
       Object.keys(best).forEach(function(k){var e=best[k];
         (byLabel[e.label]=byLabel[e.label]||[]).push(e);});
+      /* Aggregate honours (James, 24 Dec 23:32 PT) */
+      try{
+        var agg={};
+        Object.keys(best).forEach(function(k){var e=best[k];
+          var one=String(e.name).trim().split(/\s+/)[0];
+          var a=agg[one.toLowerCase()]||(agg[one.toLowerCase()]={name:one,total:0,games:0,crowns:0});
+          a.total+=+e.score||0;a.games++;});
+        Object.keys(byLabel).forEach(function(l){
+          var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
+          if(top){var one=String(top.name).trim().split(/\s+/)[0];
+            if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
+        var list=Object.keys(agg).map(function(k){return agg[k];});
+        function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
+        var cards=[["👑",pick("total"),"Most points","total"],
+                   ["🎮",pick("games"),"Most games played","games"],
+                   ["🏆",pick("crowns"),"Top of most boards","crowns"]];
+        var box=document.getElementById("honours");
+        if(box&&list.length){box.innerHTML=cards.map(function(c){
+          if(!c[1])return "";
+          return '<div class="honour"><div class="h-ic">'+c[0]+'</div>'+
+            '<div class="h-name">'+esc(c[1].name)+'</div>'+
+            '<div class="h-what">'+c[2]+'</div>'+
+            '<div class="h-val">'+Number(c[1][c[3]]).toLocaleString()+'</div></div>';}).join("");
+          box.hidden=false;}
+      }catch(e){}
       Object.keys(TILE_LABEL).forEach(function(cls){
         var tile=document.querySelector(".tile."+cls);if(!tile)return;
         var top=(byLabel[TILE_LABEL[cls]]||[])
