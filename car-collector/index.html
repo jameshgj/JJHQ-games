@@ -1365,7 +1365,7 @@ function bind(){
     if(playerName&&mode) startTrip();
     else { questionReturn="flow"; show("safety"); }
   });
-  $("safety-ok").addEventListener("click",function(){ show("mode"); });
+  var _so=$("safety-ok");if(_so)_so.addEventListener("click",function(){ show("mode"); });
   function chooseMode(m){
     mode=m; demo=false; lsSet("cc_mode",m);
     if(questionReturn==="home"){ refreshHome(); show("home"); }

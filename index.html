@@ -578,6 +578,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 #settingsOverlay .info-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
 #settingsOverlay .info-links a{background:rgba(255,224,102,.92);color:#3a2400;font-weight:900;font-size:13px;padding:8px 12px;border-radius:999px;text-decoration:none}
 </style>
+<style>
+.hero-family .name-set .name-edit{width:44px;height:44px;min-width:44px}
+.hero-family .own-profile-link{min-height:44px}
+</style>
 </head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -2367,6 +2371,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>ℹ️ About JJHQ Games</h2></div>
+    <div class="fl-settings-item"><b>⚙️ Quick controls</b>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:9px">
+      <button class="settings-share-btn" id="shareBtn" type="button" aria-label="Share this page">📤 Share with family</button>
+      <button class="settings-sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button>
+      </div></div>
     <div class="fl-settings-item"><b>✨ What's new this week</b>
       <p class="fl-muted">🆕 <b>Elf vs Santa Connect Four</b> — live, play family anywhere, turns can take minutes or days.<br>
       🆕 <b>Santa Elf Bowling</b>, <b>Brighton Seagull</b> and <b>Critter Rescue</b> (30 levels!) are live.<br>
@@ -2382,16 +2391,10 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p class="fl-muted">Gold trophy on a tile is the leader, silver is second. Tap the trophy in your profile row for every game's board. Finishing a game shows where you rank straight away.</p><div class="info-links"><a href="leaderboards/">🏆 All leaderboards</a></div></div>
     <div class="fl-settings-item"><b>📱 Handy tips</b>
       <p class="fl-muted">Add JJHQ Games to your home screen for one-tap play. Games keep working offline once loaded, and scores sync when you're back. Sound off? Check the silent switch — the speaker icon in each game tests it.</p></div>
-    <div class="fl-settings-item"><b>📤 Share</b><p class="fl-muted">Send JJHQ Games &amp; Books to family.</p>
-      <button class="settings-share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button></div>
-    <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page.</p>
-      <button class="settings-sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="Turn sounds off">🔊 Sound on</button></div>
-    <div class="fl-settings-item"><b>🏆 Player name</b><p class="fl-muted">Used for scores and visits.</p></div>
     <div class="fl-settings-item"><b>🛟 Lost your profile?</b><div id="recoveryBox"></div></div>
-    <div class="fl-settings-item"><b>👀 Visits</b><p class="fl-muted">Visits counted by name, device and rough device type. No IP or location.</p></div>
     <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
       <button class="fl-btn primary" id="familyLogBtn" type="button">📋 Family log</button>
-      <p class="fl-muted" style="text-align:center">Who's been playing, recent scores, changes, and a quick anything-odd check.</p>
+      <p class="fl-muted" style="text-align:center">Last 7 days: who's been playing, recent scores, changes, and a quick anything-odd check. Visits counted by name + device only — no IP or location.</p>
     </div>
   </div>
 </div>
@@ -4160,14 +4163,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   var loading=false;
   function load(force){
     if(loading)return; loading=true;
-    body.innerHTML='<p class="fl-muted">Loading…</p>';
+    body.innerHTML='<p class="fl-muted">Loading the last 7 days…</p>';
+    var since7="&since="+new Date(Date.now()-7*864e5).toISOString().slice(0,10);
     var visitsP=Promise.all(PAGES.map(function(p){
-      return getJSON(boardURL("progressive-drawing-game","visit-"+p))
+      return getJSON(boardURL("progressive-drawing-game","visit-"+p,since7))
         .then(function(d){return d.scores||[];}).catch(function(){return null;});})
       .concat([getJSON(boardURL("progressive-drawing-game","player-profiles"))
         .then(function(d){return d.scores||[];}).catch(function(){return null;})]));
     var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
-      return getJSON(boardURL(b.game,b.board)).then(function(d){
+      return getJSON(boardURL(b.game,b.board,since7)).then(function(d){
         return (d.scores||[]).map(function(s){s.label=b.label;return s;});
       }).catch(function(){return null;});}));
     var commitsP=getJSON("https://api.github.com/repos/jameshgj/JJHQ-games/commits?per_page=30")

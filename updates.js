@@ -78,7 +78,8 @@ var UPDATES={
    row instead; X / reply dismissal unchanged. */
 (function(){
   var st=document.createElement("style");st.id="jjhq-topcard-clear";
-  st.textContent="#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
+  st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto}"+
+   "#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
    "top:calc(env(safe-area-inset-top,0px) + 92px)!important}";
   (document.head||document.documentElement).appendChild(st);
 })();
@@ -1027,7 +1028,7 @@ else show();
   chip.href="../leaderboards/";chip.className="jjhq-top-chip";
   chip.setAttribute("aria-label","Leaderboard — see who is winning");
   chip.style.cssText="display:block;width:fit-content;max-width:92%;margin:10px auto 4px;"+
-    "padding:7px 16px;border-radius:999px;text-align:center;text-decoration:none;"+
+    "padding:11px 16px;min-height:44px;box-sizing:border-box;border-radius:999px;text-align:center;text-decoration:none;"+
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
