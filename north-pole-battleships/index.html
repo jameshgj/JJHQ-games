@@ -936,7 +936,7 @@ h1,#entryGames h2{color:#fff}
 #s-entry .tagline{margin:12px 16px 0;width:auto;background:none;border:0;box-shadow:none;justify-content:flex-start;padding:0 2px}
 #s-entry .hero{margin:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
 #s-entry .heroScene{height:268px;border-radius:0;background:none}
-#s-entry .heroScene .heroShip{left:1%;bottom:8px;width:94%}
+#s-entry .heroScene .heroShip{left:0;bottom:4px;width:99%;filter:brightness(1.35) contrast(1.12) drop-shadow(0 8px 10px rgba(0,10,25,.55))}
 #s-entry .heroScene .heroAim{right:4%;bottom:118px;width:50px;height:50px}
 #s-entry .heroScene .callBubble{right:5%;top:16px}
 #s-entry .heroScene .sea{height:64px}
@@ -1191,11 +1191,11 @@ function sunkShips(fleet,hits){return fleet.filter(function(s){return s.cells.ev
    other mid-word, coordinates spoken as "Fire. H 7." */
 var AC=null,MASTER=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
- var comp=AC.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=3.5;
+ var comp=AC.createDynamicsCompressor();comp.threshold.value=-6;comp.knee.value=12;comp.ratio.value=4;
  comp.attack.value=.003;comp.release.value=.18;
  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=8200;lp.Q.value=.2;
- MASTER=AC.createGain();MASTER.gain.value=1.8;
- MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination)}catch(e){}}
+ MASTER=AC.createGain();MASTER.gain.value=1.4;
+ MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination);window.__bsAC=AC;window.__bsComp=comp}catch(e){}}
  if(AC&&AC.state==="suspended")AC.resume();return AC}
 function out(){audio();return MASTER||(AC&&AC.destination)}
 function noiseBurst(dur,freq,gain){var ac=audio();if(!ac||muted)return;var n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),
@@ -1277,7 +1277,7 @@ function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var token=++sayToken,done=false;
  function finish(){if(done||token!==sayToken)return;done=true;saying=false;
   clearInterval(beat);clearTimeout(hard);
-  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(1.8,AC.currentTime,.12);
+  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(1.4,AC.currentTime,.12);
   sayNext()}
  var beat=setInterval(function(){try{speechSynthesis.resume()}catch(e){}},900);
  var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
