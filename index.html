@@ -4969,17 +4969,24 @@ a.leaders-title{text-decoration:none;min-height:44px}
       });
       presenceEl.appendChild(r);
     }
-    /* Online now + Last online integrated (James, 25 Dec): one
-       section, online players first (green dot label, game + wave),
-       then everyone else with how long ago. Recently played
-       (gameplay only) stays its own row underneath. */
-    var seenOnline={},onlineAll=[];
-    pres.playingNowEntries.forEach(function(e){
-      e.online=true;seenOnline[e.name.toLowerCase()]=1;onlineAll.push(e);});
+    /* Two separate sections (James, 25 Dec): "Online now" on its
+       own (green dot, game + wave), then "Recently played" as the
+       other section carrying everyone's last-online time (name +
+       how long ago, any visit counts). NOT integrated into one
+       row. Self is online by definition while rendering here, so
+       pull self out of the last-online list into Online now. */
+    var onlineNow=pres.playingNowEntries.slice();
+    var onlineKeys={};
+    onlineNow.forEach(function(e){
+      e.online=true;onlineKeys[e.name.toLowerCase()]=1;});
+    var recentlyPlayed=[];
     (pres.lastOnlineEntries||[]).forEach(function(e){
-      if(!seenOnline[e.name.toLowerCase()])onlineAll.push(e);});
-    row("🟢 Online & last online",onlineAll,false);
-    row("🕒 Recently played",pres.recentEntries,false);
+      if(onlineKeys[e.name.toLowerCase()])return;
+      if(isSelf(e)){e.online=true;e.game="home page";
+        onlineKeys[e.name.toLowerCase()]=1;onlineNow.unshift(e);return;}
+      recentlyPlayed.push(e);});
+    row("🟢 Online now",onlineNow,true);
+    row("🕒 Recently played",recentlyPlayed,false);
     presenceEl.hidden=false;
   }
   /* Presence refreshes every 30 s while the splash is visible (and
