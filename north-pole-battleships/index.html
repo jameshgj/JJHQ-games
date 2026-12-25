@@ -1004,6 +1004,39 @@ h1,#entryGames h2{color:#fff}
 .challengeBtns .acceptB{background:linear-gradient(160deg,#7CFC9B,#2e9e5b);color:#0b3d1e}
 .challengeBtns .denyB{background:rgba(255,255,255,.18);color:#fff}
 </style>
+<style>
+/* Tile clarity (James, 24 Dec 23:46 PT): unstruck = neutral sea,
+   struck states unmistakable. */
+#s-battle.view-enemy .cell{background:linear-gradient(160deg,#14618f,#0b4568)!important;box-shadow:inset 0 0 0 1.5px rgba(191,233,255,.30),inset 0 -6px 9px rgba(2,30,50,.45)}
+#s-battle.view-enemy .cell:nth-child(odd){background:linear-gradient(160deg,#176a99,#0d4c72)!important}
+#s-battle .cell.miss{background:linear-gradient(160deg,#9fc6d8,#6f9db5)!important}
+#s-battle .cell.miss::after{content:"○"!important;color:#073550;font-size:clamp(15px,4.6vw,22px);font-weight:900}
+#s-battle .cell.hit{background:radial-gradient(circle at 50% 55%,#ffe066 0 16%,#ff7b33 45%,#c0392b 78%)!important}
+#s-battle .cell.hit::after{content:"🔥"!important;font-size:clamp(13px,4.2vw,20px)}
+#s-battle .cell.sunk{background:radial-gradient(circle at 50% 60%,#3a4654 0 32%,#141c26 80%)!important}
+#s-battle .cell.sunk::after{content:"✖"!important;color:#ff8a7a;font-weight:900;font-size:clamp(13px,4.2vw,20px)}
+#s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#17a398,#0d6e78)!important}
+.logHelpRow{display:flex;gap:8px;width:100%;margin-top:7px;align-items:flex-start}
+.logHelpRow #logBox{flex:1 1 50%;width:auto;margin:0}
+.logHelpRow #wpnHelp{flex:1 1 50%;min-height:34px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+#wpnHelpBox{background:rgba(6,40,61,.94);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:12px;color:#fff;margin-top:8px;width:100%;box-sizing:border-box}
+.wpnCard{display:flex;gap:12px;align-items:center;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.16)}
+.wpnCard b{font-size:15px}
+.wpnCard span{display:block;font-size:13px;line-height:1.45;opacity:.92}
+.wpnCard span b{display:inline;font-size:13px}
+.miniGrid{display:grid!important;gap:2px;flex:0 0 auto}
+.miniGrid i{width:11px;height:11px;border-radius:2px;background:#14618f;display:block}
+.miniGrid i.hot{background:#ffd93d;box-shadow:0 0 5px rgba(255,217,61,.8)}
+.miniGrid.torp i{width:9px;height:13px}
+.wpnLegend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:10px 4px 2px;font-size:12.5px;font-weight:700}
+.wpnLegend span{display:inline-flex;align-items:center;gap:6px}
+.wpnLegend .lg{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
+.wpnLegend .sea{background:linear-gradient(160deg,#14618f,#0b4568)}
+.wpnLegend .miss{background:#9fc6d8;color:#073550;font-weight:900}
+.wpnLegend .hit{background:radial-gradient(circle,#ffe066,#ff7b33 60%,#c0392b)}
+.wpnLegend .sunk{background:#141c26;color:#ff8a7a;font-weight:900}
+.wpnTip{font-size:13px;line-height:1.5;margin:8px 4px 2px;opacity:.92}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
@@ -1061,15 +1094,22 @@ h1,#entryGames h2{color:#fff}
     <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b><span class="wpnName">Salvo</span><span class="cnt" data-count></span></button>
     <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
-  <button type="button" id="wpnHelp" aria-label="What do the special weapons do?" style="align-self:flex-end;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:17px;cursor:pointer">?</button>
-  <div id="wpnHelpBox" hidden style="background:rgba(6,40,61,.92);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px 14px;color:#fff;line-height:1.5;font-size:14px">
-    <b>Special weapons</b><br>
-    🚀 <b>Torpedo ×1</b> — strikes every square in the row you aim at.<br>
-    💥 <b>Salvo ×2</b> — hits the square you aim at plus the four around it.<br>
-    📡 <b>Radar ×3</b> — peeks at a 3×3 area without using your turn.<br>
-    Hit a ship and you shoot again. Tap a square to aim, tap again to fire.
+  <div class="logHelpRow">
+    <details id="logBox"><summary>📜 Battle log</summary><div class="log" id="battleLog"></div></details>
+    <button type="button" id="wpnHelp" aria-expanded="false">❓ Weapons</button>
   </div>
-  <details id="logBox"><summary>Battle log</summary><div class="log" id="battleLog"></div></details>
+  <div id="wpnHelpBox" hidden>
+    <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row</b> you aim at. Devastating if a ship is hiding along it.</span></div></div>
+    <div class="wpnCard"><span class="miniGrid salvo" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Salvo ×2</b><span>Hits the square you aim at <b>plus the four around it</b> — a plus shape.</span></div></div>
+    <div class="wpnCard"><span class="miniGrid radar" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Radar ×3</b><span><b>Peeks at a 3×3 area</b> to see if ship squares hide there. Doesn't use your turn.</span></div></div>
+    <div class="wpnLegend">
+      <span><i class="lg sea"></i>Not struck yet</span>
+      <span><i class="lg miss">○</i>Miss</span>
+      <span><i class="lg hit">🔥</i>Hit</span>
+      <span><i class="lg sunk">✖</i>Sunk</span>
+    </div>
+    <p class="wpnTip">Hit a ship and you shoot again. Tap a square to aim, tap it again to fire.</p>
+  </div>
   <!-- bell + trash live in the battle status pill; back is the chevron up top; moves poll in by themselves -->
 </section>
 
@@ -2923,5 +2963,5 @@ try{
 }catch(e){}
 })();
 </script><script src="voice.js" defer></script><script src="../updates.js" defer></script>
-<script>document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden});</script>
+<script>document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden;this.setAttribute("aria-expanded",String(!b.hidden))});</script>
 </body></html>
