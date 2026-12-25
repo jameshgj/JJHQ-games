@@ -810,6 +810,107 @@ button[hidden],.chip[hidden]{display:none!important}
  #s-battle .wpn .cnt{padding:1px 4px}
 }
 </style>
+
+<style id="bs-reset">
+/* Reset pass (James, 24 Dec 16:34 PT): one game, layout only, no new
+   features. Screenshotted entry/lobby/placement/battle at 393x852,
+   360x740 and 393x700 in-app height before/after. Fixes the class:
+   oval bell/trash (generic button min-height), clipped row text,
+   duplicated lobby headings, huge secondary buttons, arena scroll
+   at in-app height, ship art covering coordinate labels. */
+.screen{padding:10px 12px 14px}
+.toprow h1{font-size:30px;line-height:1.02}
+.gearBtn,.home-pill{min-height:44px}
+#s-entry .tagline{width:100%;box-sizing:border-box;font-size:14.5px;padding:7px 12px;margin:4px 0 8px}
+.heroScene .heroAim{right:5%;bottom:82px;width:52px;height:52px}
+.heroScene{height:196px}
+#entryGames{margin-top:10px}
+#entryGames h2{font-size:18px}
+.gameWrap{margin-top:8px}
+.gameRow{gap:8px;padding:8px 10px;border-radius:17px;min-height:64px}
+.gameRow .medal{display:none}
+.rowOpen{gap:8px}
+.gameRow .who b{font-size:16.5px;line-height:1.15}
+.gameRow .who span,#entryGames .gameRow .who span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turnBadge{max-width:none;padding:4px 5px 4px 10px;font-size:13px;gap:5px;flex-wrap:nowrap}
+.turnTools{flex-wrap:nowrap;gap:5px}
+.iconTool{width:34px;height:34px;min-width:34px;min-height:34px;aspect-ratio:1}
+.iconTool .ico{width:17px;height:17px}
+.iconTool.armed{min-height:34px}
+#s-lobby .tagline{display:none}
+#s-lobby #gameList>h2{display:none!important}
+#s-lobby .card{padding:12px;margin-top:12px;border-radius:20px}
+#s-lobby .card h2{font-size:20px;margin-bottom:2px}
+#s-lobby .opp{min-height:44px;padding:8px 13px;font-size:15px}
+#s-lobby #newGameBtn{width:100%;min-height:54px;padding:10px 14px;margin-top:12px;font-size:22px}
+#s-lobby [data-back],#s-place [data-back],#s-how [data-back]{align-self:center;width:max-content;margin-left:auto;margin-right:auto;min-height:44px;padding:8px 22px;margin-top:10px!important}
+#s-how [data-back]{min-height:46px;padding:8px 24px;margin-top:12px;font-size:19px}
+.settingsPanel{padding:10px}
+.settingsPanel .chip{min-height:44px;padding:8px 13px}
+#s-place{padding-top:8px}
+#s-place .toprow h1{font-size:28px}
+#placeStatus{font-size:19px;min-height:0;margin:5px 2px 7px}
+.placeTools{margin-top:0}
+.placeTools .chip{min-height:44px;padding:7px 4px}
+#s-place .boardWrap{margin-top:7px}
+.placeHint{margin:7px 0 0;padding:6px 10px;font-size:13.5px}
+#s-place #readyBtn{min-height:56px;padding:11px 14px;margin-top:9px;font-size:23px}
+#s-battle{padding:5px 6px 7px}
+#s-battle .toprow{padding:1px 2px 3px}
+#s-battle .toprow h1{font-size:17px}
+#battleBack{width:40px;height:40px;min-height:40px}
+#s-battle .home-pill{min-height:40px}
+#s-battle #battleStatus{margin-top:3px;padding:2px 4px 2px 11px;font-size:15px;gap:6px}
+#s-battle #battleStatus .iconTool{width:32px;height:32px;min-width:32px;min-height:32px}
+#tallyBar{margin-top:4px!important}
+.tallyBar button.tally{padding:3px 6px!important;border-radius:13px}
+.tally .tMain{font-size:13px!important}
+.tally .tSub{font-size:10.5px!important}
+#boatsStrip{margin-top:4px!important;padding:3px 5px!important}
+.miniBoat{padding:2px 2px 3px}
+.miniBoat .mbArt{height:14px!important}
+.miniBoat .mbArt svg{max-height:14px}
+.miniBoat .mbName{font-size:9.5px!important}
+#s-battle .boardWrap{margin-top:4px}
+#s-battle .weapons{margin-top:4px;gap:5px}
+#s-battle .wpn{min-height:56px;padding:3px 2px 4px}
+#s-battle .wpn b{width:18px;height:18px}
+#s-battle .wpn b svg{width:17px!important;height:17px!important}
+#s-battle .wpnName{font-size:11.5px;line-height:1.1}
+#s-battle .wpn .cnt{font-size:9.5px;line-height:1.35}
+#logBox{margin-top:4px}
+#logBox summary{padding:4px 12px;font-size:12px}
+@media(max-width:380px){
+ .toprow h1{font-size:27px}
+ .heroScene{height:178px}
+ .gameRow{padding:7px 8px;min-height:60px}
+ .gameRow .who b{font-size:15.5px}
+ .gameRow .who span{font-size:11.5px}
+ .turnBadge{font-size:12px;padding-left:8px}
+ .iconTool{width:31px;height:31px;min-width:31px;min-height:31px}
+ #s-place .toprow h1{font-size:25px}
+ #placeStatus{font-size:17px}
+}
+@media(max-height:760px){
+ #s-entry .tagline{padding:5px 10px}
+ .heroScene{height:172px}
+ #s-battle .toprow h1{font-size:16px}
+ #battleBack{width:36px;height:36px;min-height:36px}
+ #s-battle .home-pill{min-height:36px}
+ #s-battle #battleStatus{font-size:14px}
+ #s-battle #battleStatus .iconTool{width:29px;height:29px;min-width:29px;min-height:29px}
+ .miniBoat .mbArt{height:11px!important}
+ .miniBoat .mbArt svg{max-height:11px}
+ #s-battle .wpn{min-height:50px}
+ #logBox summary{padding:3px 12px}
+ #s-place .toprow h1{font-size:24px}
+ #placeStatus{font-size:15.5px;margin:3px 2px 5px}
+ .placeTools .chip{min-height:40px;padding:5px 4px}
+ .placeHint{margin-top:5px;padding:4px 10px}
+ #s-place #readyBtn{min-height:48px;font-size:20px;margin-top:7px}
+ #s-place [data-back]{min-height:40px;padding:6px 20px;margin-top:7px!important}
+}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
@@ -1210,7 +1311,7 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
    :!g.oppFleet?ico("hourglass")+"<span>"+esc(g.opp)+" hiding fleet</span>"
    :ico("hourglass")+"<span>"+esc(g.opp)+"'s turn</span>";
   var sub=(!g.winner&&g.oppFleet)
-   ?ico("target")+"<span>"+g.myHits.size+" parts struck \u00b7 "+g.oppHits.size+" taken</span>"
+   ?ico("target")+"<span>"+g.myHits.size+" struck \u00b7 "+g.oppHits.size+" taken</span>"
    :gameStatus(g);
   return '<div class="gameWrap"><div class="gameRow">'
    +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'
@@ -1405,13 +1506,13 @@ function positionOverlays(boardEl){
   var r=+el.getAttribute("data-r"),c=+el.getAttribute("data-c"),
       size=+el.getAttribute("data-size"),hz=el.getAttribute("data-horiz")==="1";
   var cell=cells[r*10+c];if(!cell)return;
-  /* art is 1.3 cells tall: readable, without confusing overlap into neighbouring rows */
+  /* art is 1.14 cells tall: readable, without covering labels/neighbours */
   if(hz){el.style.left=cell.offsetLeft+"px";
-   el.style.top=(cell.offsetTop-cw*.3)+"px";
-   el.style.width=(size*cw+(size-1)*gap)+"px";el.style.height=(1.3*cw)+"px"}
-  else{el.style.left=Math.max(2,cell.offsetLeft-cw*.22)+"px";
+   el.style.top=(cell.offsetTop-cw*.14)+"px";
+   el.style.width=(size*cw+(size-1)*gap)+"px";el.style.height=(1.14*cw)+"px"}
+  else{el.style.left=Math.max(2,cell.offsetLeft-cw*.07)+"px";
    el.style.top=cell.offsetTop+"px";
-   el.style.width=(1.3*cw)+"px";el.style.height=(size*cw+(size-1)*gap)+"px"}});
+   el.style.width=(1.14*cw)+"px";el.style.height=(size*cw+(size-1)*gap)+"px"}});
  boardEl.querySelectorAll("[data-marker]").forEach(function(el){
   var cell=cells[+el.getAttribute("data-marker")];if(!cell)return;
   el.style.left=cell.offsetLeft+"px";el.style.top=cell.offsetTop+"px";
@@ -1616,7 +1717,7 @@ function maybeEndPop(g){
  endTimer=setTimeout(function(){if(cur&&cur.id===g.id)showEndPop(g)},1500)}
 /* ---------- paint static chrome with custom icons ---------- */
 function paintChrome(){
- $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — hide your fleet, call <b>B5!</b></span>";
+ $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — call <b>B5!</b></span>";
  $("gearBtn").innerHTML=ico("gear");
  $("settingsNote").innerHTML=ico("flask")+" TestCaptain joins new battles while testing.";
  $("playBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';
