@@ -980,7 +980,30 @@ function jjhqCanon(map,name){
  while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
    seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
  return n;}
+function paintChallengePeople(people){
+  knownPeople=people.map(function(p){return p.name});
+  var box=$("challengePeople");if(!box)return;
+  if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
+  box.innerHTML='<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
+   +people.map(function(p){
+   return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
+  box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
+   var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
+   box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
+   if(was&&who){$("targetInput").value=""}
+   else{b.classList.add("sel");$("targetInput").value=who}
+   paintSidePick();
+  }});
+  var cur=($("targetInput").value||"").trim().toLowerCase();
+  if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
+   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
+  paintSidePick();}
 function loadChallengePeople(force){
+ /* Instant picker from cache (James, 25 Dec 00:46 PT): Battleships
+    renders local state immediately; Connect Four waited on nine
+    endpoint boards. Paint cached people now, refresh quietly. */
+ try{var cachedPeople=JSON.parse(localStorage.getItem("jjhq_c4_people_cache")||"[]");
+  if(cachedPeople.length&&!knownPeople.length)paintChallengePeople(cachedPeople)}catch(e){}
  if(!force&&Date.now()-challengePeopleAt<5*60*1000)return;
  challengePeopleAt=Date.now();
  var boards=["player-profiles","visit-splash","visit-christmas","visit-humbird",
@@ -998,23 +1021,8 @@ function loadChallengePeople(force){
   })});
   var people=Object.keys(seen).map(function(k){return seen[k]})
    .sort(function(a,b){return b.at-a.at||a.name.localeCompare(b.name)}).slice(0,24);
-  knownPeople=people.map(function(p){return p.name});
-  var box=$("challengePeople");if(!box)return;
-  if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
-  box.innerHTML='<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
-   +people.map(function(p){
-   return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
-  box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
-   var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
-   box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
-   if(was&&who){$("targetInput").value=""}
-   else{b.classList.add("sel");$("targetInput").value=who}
-   paintSidePick();
-  }});
-  var cur=($("targetInput").value||"").trim().toLowerCase();
-  if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
-   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
-  paintSidePick();
+  try{localStorage.setItem("jjhq_c4_people_cache",JSON.stringify(people))}catch(e){}
+  paintChallengePeople(people);
   challengeModalGid=null; /* repaint prompt with fresh profile icons */
   if($("s-lobby").classList.contains("on"))refreshLobby();
   else if(mode&&mode.g)paintVersus(mode.g,myName());
@@ -1162,11 +1170,11 @@ function myGameRowHTML(g,me){
 function openGameRowHTML(g){
    var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
    return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}
-var lobbyRefreshing=false;
-function refreshLobby(){if(lobbyRefreshing)return;lobbyRefreshing=true;
- fetchRows().then(function(rows){lobbyRefreshing=false;
- if(rows===null){$("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";
-  var eg0=$("entryGames");if(eg0)eg0.innerHTML='<h2>Open games</h2><p class="empty">Couldn\'t reach the family games — check your connection, then reopen Connect Four.</p>';return}
+var lobbyRefreshing=false,lastLobbySig="";
+function lobbySig(rows){return rows.length+"|"+(rows.length?String(rows[rows.length-1].run_id||rows[rows.length-1].played_at||""):"")}
+function paintLobby(rows){
+ var sig=lobbySig(rows);if(sig===lastLobbySig&&lobbyGames&&Object.keys(lobbyGames).length)return;
+ lastLobbySig=sig;
  var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[],notices=[];lobbyGames=games;
  Object.keys(games).forEach(function(k){var g=games[k];
   if(g.test||isTestName(g.host)||isTestName(g.guest)||isTestName(g.target))return;
@@ -1218,7 +1226,21 @@ function refreshLobby(){if(lobbyRefreshing)return;lobbyRefreshing=true;
    settingsGameGid=b.getAttribute("data-game-settings");settingsReturn="s-lobby";
    armedDelete={gid:null,until:0};paintSettings();show("s-settings")}});
  paintChallengeModal(challenges.length?challenges[0]:null);
-})}
+}
+function refreshLobby(){
+ /* Instant ongoing games from cache, sync quietly behind (James,
+    25 Dec 00:46 PT) — same pattern as Battleships local games.
+    Previously the lobby/entry waited on the Apps Script endpoint
+    before painting anything, hence the slow load. */
+ try{var cachedRows=JSON.parse(localStorage.getItem("jjhq_c4_rows_cache")||"null");
+  if(cachedRows&&cachedRows.length)paintLobby(cachedRows)}catch(e){}
+ if(lobbyRefreshing)return;lobbyRefreshing=true;
+ fetchRows().then(function(rows){lobbyRefreshing=false;
+ if(rows===null){if(lastLobbySig)return;
+  $("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";
+  var eg0=$("entryGames");if(eg0)eg0.innerHTML='<h2>Open games</h2><p class="empty">Couldn\'t reach the family games — check your connection, then reopen Connect Four.</p>';return}
+ try{localStorage.setItem("jjhq_c4_rows_cache",JSON.stringify(rows))}catch(e){}
+ paintLobby(rows)})}
 /* Forced choice: a challenge prompt with only Accept / Deny — no
    close button, it stays until they decide (next challenge queues
    behind it). */

@@ -47,6 +47,7 @@ h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ff
 .sub{margin:0;font-weight:800;opacity:.95;font-size:15px}
 .me{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(43,33,64,.35);
  border:1px solid rgba(255,255,255,.45);font-weight:900;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rangeToggle{display:flex;gap:6px;justify-content:center;margin:14px 0 0}.rangeToggle button{min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:rgba(122,95,208,.16);color:var(--ink);font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:manipulation}.rangeToggle button[aria-pressed="true"]{background:#7a3fd1;color:#fff}.offlineNote{text-align:center;color:var(--muted);font-weight:800;font-size:12px;padding:0 10px 10px;margin:0}
 .status{text-align:center;color:var(--muted);font-weight:800;font-size:13px;margin:10px 0 0;min-height:18px}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
@@ -85,6 +86,10 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
   <span class="me" id="me" hidden></span>
 </header>
 
+<div class="rangeToggle" role="group" aria-label="Leaderboard range">
+<button type="button" id="rangeAll" aria-pressed="true">🏆 All time</button>
+<button type="button" id="rangeToday" aria-pressed="false">🌅 Today · last 48 hours</button>
+</div>
 <p class="status" id="status" role="status">Loading champions…</p>
 <main class="grid" id="grid" aria-label="JJHQ leaderboards"></main>
 <footer>Made with ❤️ at JJHQ · Updated 25 Dec 2026<br>Scores sync from the family leaderboard.</footer>
@@ -129,18 +134,27 @@ var myName="";try{myName=(localStorage.getItem("jjhq_player_name")||"").trim();}
 if(myName){var me=document.getElementById("me");me.hidden=false;me.textContent="🏆 Playing as "+myName;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-var cache={};
+var cache={},rangeMode="all";
+function lsBoard(key){try{return JSON.parse(localStorage.getItem("jjhq_lb_"+key)||"null");}catch(e){return null}}
 function fetchBoard(game,board){
- var key=game+"|"+board;
+ /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
+    refresh quietly; offline with cache shows champions, not an error.
+    Today = rolling 48h: since= window + client filter. */
+ var key=game+"|"+board+"|"+rangeMode;
  if(cache[key])return cache[key];
+ var since=rangeMode==="today"?"&since="+encodeURIComponent(new Date(Date.now()-48*3600*1000).toISOString()):"";
  cache[key]=Promise.all(board.split("+").map(function(b){
-   return fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(b)+"&limit=50")
+   return fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(b)+"&limit=100"+since)
     .then(function(r){return r.json();})
     .then(function(d){return (d&&d.scores)||[];})
     .catch(function(){return null;});}))
   .then(function(chunks){
-    if(chunks.every(function(c){return c===null;}))return null;
-    return [].concat.apply([],chunks.filter(Boolean));});
+    if(chunks.every(function(c){return c===null;})){
+      var saved=lsBoard(key);
+      return saved?{rows:saved,offline:true}:null;}
+    var rows=[].concat.apply([],chunks.filter(Boolean));
+    try{localStorage.setItem("jjhq_lb_"+key,JSON.stringify(rows));}catch(e){}
+    return {rows:rows,offline:false};});
  return cache[key];
 }
 /* Renamed-away names (James, 25 Dec 00:40 PT): a rename (e.g. Pp)
@@ -171,13 +185,17 @@ function jjhqCanon(map,name){
  while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
    seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
  return n;}
+var renameMapCache={};try{renameMapCache=JSON.parse(localStorage.getItem("jjhq_lb_renames")||"{}");}catch(e){}
 var renameMapP=fetch(API+"?game=progressive-drawing-game&board=player-profiles&limit=100")
  .then(function(r){return r.json();})
- .then(function(d){return jjhqRenameMap((d&&d.scores)||[]);})
- .catch(function(){return {};});
+ .then(function(d){var m=jjhqRenameMap((d&&d.scores)||[]);renameMapCache=m;try{localStorage.setItem("jjhq_lb_renames",JSON.stringify(m));}catch(e){}return m;})
+ .catch(function(){return renameMapCache;});
 var MEDALS=["🥇","🥈","🥉"];
-function rowsHtml(rows,rmap){
- if(rows===null)return '<p class="empty">📴 Offline — champions will appear when you are back online.</p>';
+function rowsHtml(result,rmap){
+ if(result===null)return '<p class="empty">🌱 Champions will appear here soon!</p>';
+ var rows=result.rows||result;
+ if(rangeMode==="today"){var cut=Date.now()-48*3600*1000;
+  rows=rows.filter(function(r){return (Date.parse(r.played_at)||0)>=cut;});}
  var byPerson={};
  rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&!/^(test|testcaptain|muse test|anonymous)$/i.test(String(r.name).trim());}).forEach(function(r){
    var one=jjhqCanon(rmap||{},r.name);
@@ -186,7 +204,7 @@ function rowsHtml(rows,rmap){
      byPerson[k]={name:one,score:+r.score};});
  var clean=Object.keys(byPerson).map(function(k){return byPerson[k];})
    .sort(function(a,b){return (+b.score)-(+a.score);});
- if(!clean.length)return '<p class="empty">🌱 No scores yet — be the first champion!</p>';
+ if(!clean.length)return '<p class="empty">'+(rangeMode==="today"?'🌅 No scores in the last 48 hours — play and be today\'s first champion!':'🌱 No scores yet — be the first champion!')+'</p>';
  var mineIdx=-1;
  if(myName)for(var i=0;i<clean.length;i++)
    if(String(clean[i].name).trim().toLowerCase()===myName.toLowerCase()){mineIdx=i;break;}
@@ -199,7 +217,7 @@ function rowsHtml(rows,rmap){
      +'<span class="nm">'+esc(x.r.name)+'</span>'
      +(mine?'<span class="you">YOU</span>':"")
      +'<span class="sc">'+esc(Number(x.r.score).toLocaleString())+'</span></li>';
- }).join("")+"</ol>";
+ }).join("")+"</ol>"+(result&&result.offline?'<p class="offlineNote">Showing last saved champions</p>':"");
 }
 var grid=document.getElementById("grid"),statusEl=document.getElementById("status");
 var loaded=0;
@@ -219,25 +237,41 @@ GAMES.forEach(function(g,gi){
  card.innerHTML=head+tabs+'<div class="board-body"><p class="loading">Loading… 🏆</p></div>';
  grid.appendChild(card);
  var body=card.querySelector(".board-body");
- function show(bi){
+ card._show=function(bi){
+   card._bi=bi;
    card.querySelectorAll(".tabs button").forEach(function(btn){
      btn.setAttribute("aria-pressed",String(+btn.dataset.b===bi));});
-   body.innerHTML='<p class="loading">Loading… 🏆</p>';
+   var saved=lsBoard(g.boards[bi][1]+"|"+g.boards[bi][2]+"|"+rangeMode);
+   if(saved)body.innerHTML=rowsHtml({rows:saved,offline:false},renameMapCache);
+   else body.innerHTML='<p class="loading">Loading… 🏆</p>';
    Promise.all([fetchBoard(g.boards[bi][1],g.boards[bi][2]),renameMapP])
-    .then(function(res){body.innerHTML=rowsHtml(res[0],res[1]);});
- }
+    .then(function(res){if(card._bi===bi)body.innerHTML=rowsHtml(res[0],res[1]);});
+ };
+ function show(bi){card._show(bi);}
  card.querySelectorAll(".tabs button").forEach(function(btn){
    btn.addEventListener("click",function(){show(+btn.dataset.b);});
  });
+ card._bi=g.def;
+ var saved0=lsBoard(g.boards[g.def][1]+"|"+g.boards[g.def][2]+"|all");
+ if(saved0)body.innerHTML=rowsHtml({rows:saved0,offline:false},renameMapCache);
  Promise.all([fetchBoard(g.boards[g.def][1],g.boards[g.def][2]),renameMapP])
-  .then(function(res){var rows=res[0];
-   body.innerHTML=rowsHtml(rows,res[1]);
+  .then(function(res){
+   if(rangeMode==="all"&&card._bi===g.def)body.innerHTML=rowsHtml(res[0],res[1]);
    loaded++;
    statusEl.textContent=loaded>=GAMES.length
      ?"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch"
      :"Loading champions… "+loaded+" / "+GAMES.length;
  });
 });
+function setRange(mode){
+ rangeMode=mode;
+ document.getElementById("rangeAll").setAttribute("aria-pressed",String(mode==="all"));
+ document.getElementById("rangeToday").setAttribute("aria-pressed",String(mode==="today"));
+ statusEl.textContent=mode==="today"?"🌅 Today — best scores from the last 48 hours":"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch";
+ grid.querySelectorAll(".card").forEach(function(card){if(card._show)card._show(card._bi||0);});
+}
+document.getElementById("rangeAll").addEventListener("click",function(){setRange("all");});
+document.getElementById("rangeToday").addEventListener("click",function(){setRange("today");});
 /* Visit ping (once per device/day, github.io only, no IP) — same as every page. */
 (function(){
  if(location.hostname!=="jameshgj.github.io")return;
