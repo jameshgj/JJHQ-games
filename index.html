@@ -1987,6 +1987,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(43,33,64,.20)}
   .pres-profile-btn{color:#fff;text-shadow:0 1px 2px rgba(43,33,64,.4)}
   .pres-game{color:rgba(255,255,255,.88)}
+  .pres-ago{font-size:9.5px;font-weight:600;opacity:.55;white-space:nowrap;letter-spacing:.01em}
   .pres-chev{color:#ffe066}
   .pres-ava{width:25px;height:25px;background:rgba(255,255,255,.28);
     border:1.5px solid rgba(255,255,255,.65);overflow:hidden;padding:1px}
@@ -3791,6 +3792,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         pbtn.appendChild(av);
         var nm=document.createElement("span");nm.className="pres-name";
         nm.textContent=entry.name;pbtn.appendChild(nm);
+        if(!playing&&entry.t){
+          var ag=document.createElement("span");ag.className="pres-ago";
+          ag.textContent=ago(entry.t);pbtn.appendChild(ag);}
         if(playing&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
           /* Full game name, never an ambiguous abbreviation:
