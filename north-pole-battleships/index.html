@@ -2208,7 +2208,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
   else if(anyHit){if(w==="salvo")SFX.salvo();else SFX.boom();
    logLine(g,coord(results[0])+" — HIT! Shoot again!");say("Hit! Shoot again, Captain!",780)}
   else{SFX.splash();logLine(g,coord(results[0])+" — splash, miss.");
-   say("Miss. Splash!",780)}
+   say("Miss.",780)}
   var won=checkWin(g);
   g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
   postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
@@ -2266,7 +2266,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
      setTimeout(function(){
       if(announce.sunk){SFX.bigBoom();say("Hit! They sank your "+announce.sunk+"!",780)}
       else if(announce.r==="hit"){SFX.boom();say("Hit!",780)}
-      else{SFX.splash();say("Miss. Splash!",780)}
+      else{SFX.splash();say("Miss.",780)}
       if(g.winner&&g.winner!==me){SFX.sad();say(g.opp+" sank your whole fleet.",1700)}
       else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
       if(cur&&cur.id===g.id)renderBattle();
@@ -2352,7 +2352,7 @@ function testFire(g){
   setTimeout(function(){
    if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",780)}
    else if(res.hit){SFX.boom();say("Hit!",780)}
-   else{SFX.splash();say("Miss. Splash!",780)}
+   else{SFX.splash();say("Miss.",780)}
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
    else if(g.turn===me){toast("Your turn, Captain "+me+"!");say("Your turn, Captain "+me+".",1900)}
    renderBattle();
@@ -2382,7 +2382,7 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
     say("Hit!",780);var r=Math.floor(target/10),c=target%10;
     [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];
      if(rr>=0&&rr<=9&&cc>=0&&cc<=9)mem.queue.push(rr*10+cc)})}
-   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss. Splash!",780)}
+   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss.",780)}
    var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
    if(won){SFX.sad();say("The Grinch sank your whole fleet!",1700)}
    saveGames();renderBattle();
