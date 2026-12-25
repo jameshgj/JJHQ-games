@@ -1784,6 +1784,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       var name = input.value.trim().split(/\s+/)[0].slice(0, 15);
       if (!name){ if (readName()){ render(); } else { input.focus(); } return; }
       var previous = readName();
+      /* Name already on another device? (James, 24 Dec 23:00 PT):
+         gentle guard so nobody accidentally plays as someone else. */
+      if (name.toLowerCase() !== (previous||'').toLowerCase()) {
+        try {
+          var cache = JSON.parse(window.localStorage.getItem('jjhq_presence_cache_v3') || '{}');
+          var myDev = window.localStorage.getItem('jjhq_device_id') || '';
+          var other = (cache.visits || []).some(function(v){
+            var m = {}; try { m = JSON.parse(v.meta || '{}'); } catch (e) {}
+            return v.name && v.name.toLowerCase() === name.toLowerCase() &&
+              m.device_id && m.device_id !== myDev;
+          });
+          if (other && !window.confirm('"' + name + '" is already playing on another device.\n\nIf that is you, tap OK and your scores will follow you here. If it is someone else, tap Cancel and pick your own name.')) {
+            input.focus(); input.select(); return;
+          }
+        } catch (e) {}
+      }
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
       if (name !== previous) pingNameSet(name, previous);
       render();
