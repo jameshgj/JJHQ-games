@@ -195,13 +195,13 @@
   .t-draw .face{ border-color:#e85d9e !important; }
   .t-draw .face::before{ background:rgba(232,93,158,.13); }
   .t-c4 .face{ border-color:#1f9d63 !important; background:linear-gradient(150deg,#1c7a45,#0b3d22); }
-  .t-battleships .face{ border-color:#1479c9 !important; }
+  .t-battleships .face{ border-color:#1479c9 !important; background:linear-gradient(160deg,#0d4a7a,#082a4a 60%,#5a1f2e); }
   .t-battleships .face::before{ background:rgba(20,121,201,.14); }
   .t-battleships .scene svg{ width:100%; margin-left:0; }
   .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
   .tile.coming-soon .badge.badge-vs{ background:linear-gradient(135deg,#e2574c,#7a2d8f); color:#fff; }
   .t-battleships .badges,.t-c4 .badges{ padding-bottom:2px; }
-  .t-c4 .face .scene,.t-battleships .face-front .scene{ min-height:62px; flex-basis:62px; }
+  .t-c4 .face .scene,.t-battleships .face .scene{ min-height:62px; flex-basis:62px; }
   .t-c4 .title{ font-size:18.5px; }
   .t-c4 .desc{ font-size:13px; }
   .t-c4 .badge.badge-soon{ padding:5px 10px; font-size:12px; }
@@ -554,7 +554,7 @@
   .tile .badge.badge-soon,.tile .badge.badge-jjhq{white-space:nowrap;padding:5px 9px;font-size:11.5px}
   .tile.coming-soon{min-height:300px}
   .tile.coming-soon .face-front .scene{min-height:60px;flex-basis:60px}
-  .t-c4 .face .scene,.t-battleships .face-front .scene{min-height:54px;flex-basis:54px}
+  .t-c4 .face .scene,.t-battleships .face .scene{min-height:54px;flex-basis:54px}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -652,8 +652,11 @@ header .hero-chars svg{height:104px}
 <style>
 /* Header scene redo (James 25 Dec 00:03): choreographed 16s loop, busier (James 00:17),
    ground line + depth, one beat at a time, whimsical not distracting */
-header .hero-chars{height:118px;margin:0 auto -2px;overflow:hidden}
-header .hero-chars svg{height:118px;width:100%}
+/* Full-width scene (James 25 Dec 00:20): break out of header padding,
+   span edge to edge like the rest of the page, cast spread across. */
+header .hero-chars{height:auto;max-width:none;width:calc(100% + 24px);margin:0 -12px -2px;overflow:hidden}
+header .hero-chars svg{height:auto;width:100%;display:block}
+@media(min-width:600px){header .hero-chars{width:100%;max-width:470px;margin:0 auto -2px}}
 .hc2-hum{animation:hc2Hum 16s ease-in-out infinite}
 .hc2-gull{animation:hc2Gull 16s ease-in-out infinite}
 .hc2-dragon{animation:hc2Dragon 16s ease-in-out infinite}
@@ -699,7 +702,6 @@ header .hero-chars svg{height:118px;width:100%}
 @keyframes hc2Wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg)}}
 @keyframes hc2Ship{0%,100%{transform:translate(308px,72px) scale(.76) rotate(-1.4deg)}50%{transform:translate(308px,69px) scale(.76) rotate(1.4deg)}}
 @keyframes hc2Book{0%,100%{transform:translate(158px,78px) rotate(-1deg)}50%{transform:translate(158px,75px) rotate(1deg)}}
-@media(max-width:380px){header .hero-chars{height:104px}header .hero-chars svg{height:104px}}
 @media(prefers-reduced-motion:reduce){.hc2-elfsanta{transform:translate(400px,74px)}}
 </style>
 </head>
@@ -1108,9 +1110,8 @@ header .hero-chars svg{height:118px;width:100%}
         </span>
       </span>
     </button>
-    <button class="tile t-battleships coming-soon" type="button" data-coming-soon data-update="north-pole-battleships" aria-expanded="false" aria-label="North Pole Battleships — new game, coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
+    <a class="tile t-battleships" target="_top" data-update="north-pole-battleships" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — new live competitive game!">
+      <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="26" cy="16" r="2.2" fill="#9fd8f5" class="twinkle"/><circle cx="168" cy="12" r="2.6" fill="#9fd8f5" class="twinkle"/>
             <path d="M178 8a11 11 0 1 0 8 19 9 9 0 1 1-8-19Z" fill="#ffeeb0"/>
@@ -1138,17 +1139,9 @@ header .hero-chars svg{height:118px;width:100%}
           </svg></span>
           <span class="title">North Pole Battleships</span>
           <span class="desc">Live battles vs family — sink their fleet!</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
-              </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">Santa is loading the torpedoes…</span>
-          <span class="soon-sub">Play anyone, over days or live!</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
       </span>
-    </button>
+    </a>
     <button class="tile t-pal coming-soon" type="button" data-coming-soon data-soon-sound="beep" aria-expanded="false" aria-label="Pocket Pal — coming soon. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
@@ -2458,7 +2451,7 @@ header .hero-chars svg{height:118px;width:100%}
     <div class="fl-settings-item"><b>✨ What's new this week</b>
       <p class="fl-muted">🆕 <b>Elf vs Santa Connect Four</b> — live, play family anywhere, turns can take minutes or days.<br>
       🆕 <b>Santa Elf Bowling</b>, <b>Brighton Seagull</b> and <b>Critter Rescue</b> (30 levels!) are live.<br>
-      🔜 Coming soon: <b>North Pole Battleships</b> and <b>Cousin Sunday Stories</b>, a read-together book.<br>
+      🔜 Coming soon: <b>Cousin Sunday Stories</b>, a read-together book.<br>
       🏆 Every game now shows its top scorer, and tiles show the top two players.</p><div class="info-links"><a href="connect-four/">▶ Connect Four</a><a href="elf-bowling/">▶ Elf Bowling</a><a href="brighton-seagull/">▶ Seagull</a><a href="critter-rescue/">▶ Critter Rescue</a></div></div>
     <div class="fl-settings-item"><b>🎮 Playing together</b>
       <p class="fl-muted">Games marked <b>⚔️ Live competitive</b> are played against family, live or over days. If it's your turn, a big alert pops up wherever you are on the site — tap it to jump straight in. Challenge someone by name, or leave an open game anyone can join. Unaccepted challenges expire after 48 hours.</p></div>
@@ -2515,6 +2508,8 @@ header .hero-chars svg{height:118px;width:100%}
   ["kid","easy","normal","tap-kid","tap-easy","tap-normal"].forEach(function(d){
     SCORE_BOARDS.push({game:"voice-flappy-bird-arena",board:d,label:"HumBird Arena"});});
   SCORE_BOARDS.push({game:"minecraft-block-bash",board:"all",label:"Minecraft Block Bash"});
+  SCORE_BOARDS.push({game:"progressive-drawing-game",board:"bs-wins",label:"North Pole Battleships"});
+  SCORE_BOARDS.push({game:"progressive-drawing-game",board:"c4-wins",label:"Connect Four"});
   SCORE_BOARDS.push({game:"the-rawr-burger",board:"burger-rush",label:"The RAWR Burger (Rush)"});
   SCORE_BOARDS.push({game:"projector-nerf-targets",board:"all",label:"Projector Nerf Targets"});
   SCORE_BOARDS.push({game:"red-light-green-light",board:"wins",label:"Red Light Green Light"});
@@ -2538,7 +2533,7 @@ header .hero-chars svg{height:118px;width:100%}
     function p(n){return (n<10?"0":"")+n;}
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
   function isTest(r){var n=String((r&&r.name)||"").trim().toLowerCase();
-    return n==="muse test"||n==="test"||
+    return n==="muse test"||n==="test"||n==="testcaptain"||
     (r.meta&&(r.meta.device_id==="test-device-0001"));}
   /* Name history cleared (James, 24 Dec 2026 12:55 PT): testing-era
      aliases (e.g. "Mummy" on Harvey's profile) must not show. Rows
@@ -4111,7 +4106,7 @@ header .hero-chars svg{height:118px;width:100%}
     var TILE_LABEL={"t-elf":"Elf Bowling","t-seagull":"Brighton Seagull",
       "t-critter":"Critter Rescue","t-humbird":"HumBird Arena",
       "t-xmas":"Christmas Lights Out!","t-minecraft":"Minecraft Block Bash",
-      "t-rawr":"The RAWR Burger"};
+      "t-rawr":"The RAWR Burger","t-battleships":"North Pole Battleships","t-c4":"Connect Four"};
     Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
         .then(function(dd){return (dd.scores||[]).map(function(sc){

@@ -33,9 +33,9 @@ var UPDATES={
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
-  "north-pole-battleships":{id:"2026-12-24-battleships-voice",kind:"new",
+  "north-pole-battleships":{id:"2026-12-25-battleships-released",kind:"new",keepUntil:"2026-12-28",
     title:"✨ New game — North Pole Battleships!",
-    text:"⚔️ Live competitive: challenge family, hide your fleet, then tap once to aim and again to fire. The captain calls each shot, explosions and sinking bloops do the talking. Torpedo sweeps a whole row, Salvo hits a plus, Radar peeks 3×3!"},
+    text:"⚔️ Live competitive: challenge family, hide your fleet, then tap once to aim and again to fire. The captain calls each shot, explosions and sinking bloops do the talking. Torpedo sweeps a row or column, Salvo hits a plus, Radar peeks 3×3 and marks how many ship squares hide there!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
@@ -357,7 +357,7 @@ var UPDATES={
       rows.slice().sort(function(a,b){
         return String(a.played_at).localeCompare(String(b.played_at));
       }).forEach(function(r){
-        var m=metaOf(r);if(!m.id)return;var g=ensure(m.id);
+        var m=metaOf(r);if(!m.id||m.test||m.from==="TestCaptain")return;var g=ensure(m.id);
         if(m.t==="create"){g.from=m.from;g.to=m.to||null;
           g.created=Date.parse(r.played_at)||g.created}
         if(m.t==="join"){g.joinedBy=m.from;if(!g.from)g.from=m.to||null}
@@ -383,9 +383,10 @@ var UPDATES={
       try{
         var local=JSON.parse(lsGet("jjhq_bs_games")||"{}")||{};
         Object.keys(local).forEach(function(id){
-          var lg=local[id]||{},g=ensure(id);
+          var lg=local[id]||{};if(lg.opp==="TestCaptain")return;var g=ensure(id);
           if(!g.created)g.created=lg.created||0;
-          if(lg.opp&&lg.opp!=="Anyone"&&!g.from&&!g.to)g.to=me;
+          if(lg.opp&&lg.opp!=="Anyone"&&lg.oppFleet&&!g.joinedBy)g.joinedBy=lg.opp;
+          if(lg.opp&&lg.opp!=="Anyone"&&!lg.oppFleet&&!g.from&&!g.to)g.to=me;
           g.localOpp=lg.opp||null;
         });
       }catch(e){}

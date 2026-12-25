@@ -87,7 +87,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 
 <p class="status" id="status" role="status">Loading champions…</p>
 <main class="grid" id="grid" aria-label="JJHQ leaderboards"></main>
-<footer>Made with ❤️ at JJHQ · Updated 24 Dec 2026<br>Scores sync from the family leaderboard.</footer>
+<footer>Made with ❤️ at JJHQ · Updated 25 Dec 2026<br>Scores sync from the family leaderboard.</footer>
 </div>
 
 <script>
@@ -100,6 +100,9 @@ var GAMES=[
  {name:"Elf vs Santa Connect Four",icon:"⚔️",tag:"Live competitive — most wins!",live:true,href:"../connect-four/",
   grad:"linear-gradient(135deg,#14532d,#1d7a44 55%,#c0392b)",
   boards:[["Most wins",HOST,"c4-wins"]],def:0},
+ {name:"North Pole Battleships",icon:"⚔️",tag:"Live competitive — most wins!",live:true,href:"../north-pole-battleships/",
+  grad:"linear-gradient(135deg,#0b2a4a,#1479c9 55%,#c0392b)",
+  boards:[["Most wins",HOST,"bs-wins"]],def:0},
  {name:"Santa Elf Bowling",icon:"🎳",tag:"Santa bowls, the elves are the pins!",live:true,href:"../elf-bowling/",
   grad:"linear-gradient(135deg,#7d1f16,#c0392b 55%,#e2574c)",
   boards:[["5 frames",HOST,"elf-bowling-5"],["10 frames",HOST,"elf-bowling-10"]],def:0},
@@ -144,7 +147,7 @@ var MEDALS=["🥇","🥈","🥉"];
 function rowsHtml(rows){
  if(rows===null)return '<p class="empty">📴 Offline — champions will appear when you are back online.</p>';
  var byPerson={};
- rows.filter(function(r){return r&&r.name&&isFinite(+r.score);}).forEach(function(r){
+ rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&!/^(test|testcaptain|muse test)$/i.test(String(r.name).trim());}).forEach(function(r){
    var one=String(r.name).trim().split(/\s+/)[0];
    var k=one.toLowerCase();
    if(!byPerson[k]||+r.score>+byPerson[k].score)

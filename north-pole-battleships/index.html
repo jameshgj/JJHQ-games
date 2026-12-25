@@ -1513,13 +1513,17 @@ function sayCoord(i,prefix){var c=coord(i);
  say((prefix?prefix+". ":"")+c[0]+" "+c.slice(1)+".")}
 function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
-var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
+var games=lsGet("jjhq_bs_games",{});
+/* Release clean-out (25 Dec): TestCaptain battles from testing are gone. */
+Object.keys(games).forEach(function(id){var g=games[id];
+ if(g&&(g.opp==="TestCaptain"||g.turn==="TestCaptain"))delete games[id]});
+lsSet("jjhq_bs_games",games); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
 var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
   wpn:g.wpn,oppWpn:g.oppWpn,radar:[...g.radar],radarMarks:g.radarMarks||[],lastWpnResult:g.lastWpnResult||null,turn:g.turn,winner:g.winner,seq:g.seq,log:g.log.slice(-30),
-  seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting,test:!!g.test,testSeq:g.testSeq||0}});
+  seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting}});
  lsSet("jjhq_bs_games",copy)}
 function radarPatch(c){var r=Math.floor(c/10),col=c%10,out=[];
  for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var rr=r+dr,cc=col+dc;
@@ -1727,8 +1731,8 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
 function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
 function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
  var names=new Set();res[0].concat(res[1]).forEach(function(r){var n=oneWord(r.name);
-  if(n&&n!==me&&n!=="Test"&&n!=="Anonymous")names.add(n)});
- var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n)wins[n]=Math.max(wins[n]||0,r.score||0)});
+  if(n&&n!==me&&n!=="Test"&&n!=="TestCaptain"&&n!=="Anonymous")names.add(n)});
+ var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n&&n!=="TestCaptain")wins[n]=Math.max(wins[n]||0,r.score||0)});
  return{names:[...names].sort(),wins:wins}})}
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
@@ -1751,12 +1755,12 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  Object.keys(games).forEach(function(id){var g=games[id];
   var serverN=remindCounts[id+"|"+(g.seq||0)]||0;
   if(serverN>reminderCount(g)){g.remindCount=serverN;g.remindSeq=g.seq||0;changed=true}});
- rows.forEach(function(r){var m=metaOf(r);if(!m.id)return;
+ rows.forEach(function(r){var m=metaOf(r);if(!m.id||m.test||m.from==="TestCaptain")return;
   if(m.t==="create"&&m.to===me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g=newLocal(m.id,m.from,"joiner",false);
-   g.created=Date.parse(r.played_at)||Date.now();if(m.test)g.test=true;games[m.id]=g;changed=true;
+   g.created=Date.parse(r.played_at)||Date.now();games[m.id]=g;changed=true;
    logLine(g,""+m.from+" challenged you! Hide your fleet to begin.")}
   if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g2=newLocal(m.id,m.from,"joiner",false);
-   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();if(m.test)g2.test=true;games[m.id]=g2;changed=true;
+   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();games[m.id]=g2;changed=true;
    logLine(g2,m.from+" is looking for a battle — hide your fleet to join!")}
   if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
    if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
@@ -1785,8 +1789,7 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
   if(!g.ai&&!g.oppFleet&&nowMs-g.created>48*3600*1000){delete games[id];changed=true}});
  if(changed)saveGames();
  /* refresh states of my server games */
- Object.keys(games).forEach(function(id){scheduleTestOpponent(games[id])});
- return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
+  return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
   .then(function(){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()})})}
 
 /* ---------- proper drawn ships (one continuous SVG per ship) ---------- */
@@ -2054,16 +2057,16 @@ function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
  renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
  if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
- else if(cur.role==="creator"){cur.waiting=true;cur.test=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
-  post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1,
+ else if(cur.role==="creator"){cur.waiting=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
+  post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,
    fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
-  post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp,test:1});
+  post("bs-lobby",{t:"create",id:cur.id,from:me,to:cur.opp==="Anyone"?null:cur.opp});
   logLine(cur,cur.opp==="Anyone"?"🌍 Open challenge sent! Waiting for a challenger to join…":
    "⚔️ Challenge sent to "+cur.opp+"! They fire first when they join.")}
- else{if(cur.opp===TEST_NAME)cur.test=true;post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
+ else{post("bs-"+cur.id,{t:"join",from:me,fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
   post("bs-lobby",{t:"join",id:cur.id,from:me,to:cur.opp});
   cur.turn=me;logLine(cur,"Fleet hidden! You fire first, Captain "+me+"!")}
- saveGames();openBattle();scheduleTestOpponent(cur);SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!",700)}
+ saveGames();openBattle();SFX.foghorn();say("Fleet hidden. Good hunting, Captain "+me+"!",700)}
 
 /* ---------- win / lose celebration popup ---------- */
 var endShown={},endTimer=null;
@@ -2121,7 +2124,7 @@ function maybeEndPop(g){
 function paintChrome(){
  $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — sink their fleet!</span>";
  $("gearBtn").innerHTML=ico("gear");var bsb=$("battleSettingsBtn");if(bsb)bsb.innerHTML=ico("gear");
- $("settingsNote").innerHTML=ico("flask")+" TestCaptain joins new battles while testing.";
+ $("settingsNote").innerHTML=ico("anchor")+" Battles wait for days — play live or take turns.";
  $("playBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';
  $("howBtn").innerHTML=ico("lifebuoy")+"<span>How to play</span>";
  $("soundBtn").innerHTML=ico("speaker")+"<span>Test sounds</span>";
@@ -2218,8 +2221,7 @@ function openDeepGame(id){
     if(m.wpn)g.oppWpn=m.wpn;g.seenSeq=m.seq||0}
    g.seq=Math.max(g.seq,m.seq||0);g.turn=m.turn;if(m.winner)g.winner=m.winner});
   if(!moves.length)g.turn=joiner;
-  if(opp===TEST_NAME)g.test=true;
-  rebuildRadarMarks(g);
+    rebuildRadarMarks(g);
   games[id]=g;saveGames();openGame(id);
  }).catch(function(){});
 }
@@ -2274,7 +2276,7 @@ function paintAim(cell){var board=$("battleBoard");if(!board)return;
  if(!mark){mark=document.createElement("div");mark.className="marker aimMark";
   mark.innerHTML=aimSVG();board.appendChild(mark)}
  mark.setAttribute("data-marker",cell);positionOverlays(board)}
-function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
+function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";renderBattle()}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function dismissTurnPop(){var t=$("turnPop");if(t)t.hidden=true}
 function maybeTurnPop(g){
@@ -2291,7 +2293,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  var st,sub="";
  if(g.winner){st=ico(g.winner===me?"trophy":"flag")+"<span>"+(g.winner===me?"VICTORY, Captain "+me+"!":g.opp+" sank your fleet")+"</span>";
   sub=g.winner===me?"Santa's fleet is safe!":"The Grinch wins this time… rematch?"}
- else if(g.waiting){st=ico(g.test?"flask":"hourglass")+"<span>"+(g.test?"TestCaptain is joining…":"Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…")+"</span>";
+ else if(g.waiting){st=ico("hourglass")+"<span>Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…</span>";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
  else if(g.turn===me&&viewMine){st=ico("shield")+"<span>Your fleet — tap Enemy above to fire</span>";sub=""}
@@ -2516,7 +2518,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
   if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",1500);
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
-  busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();scheduleTestOpponent(g);
+  busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
  },w==="torpedo"?3300:2750);
  renderBattle()}
@@ -2530,7 +2532,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
   rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
   var changed=false,announce=null;
   var deletedBy=null;
-  rows.forEach(function(r){var m=metaOf(r);
+  rows.forEach(function(r){var m=metaOf(r);if(m.test||m.from==="TestCaptain"||m.by==="TestCaptain")return;
    if(m.t==="delete"&&m.from!==me)deletedBy=m.from;
    if(m.t==="remind"&&m.to===me&&m.from!==me){
     var rk="remind:"+id+":"+(r.played_at||"");
@@ -2542,9 +2544,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
     g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;changed=true}
    if(m.t==="join"&&g.role==="creator"&&m.from!==me){
     if(!g.oppFleet&&m.fleet){g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;g.waiting=false;
-     if(m.from===TEST_NAME)g.test=true;
-     /* named challenge: turn was the named person; whoever actually
-        joined (TestCaptain while testing) fires first */
+     /* named challenge: whoever joined fires first */
      if(g.turn!==me)g.turn=m.from;changed=true;
      logLine(g,""+m.from+" joined the battle! They fire first.");announce="join"}}
    if(m.t==="move"&&m.by===g.opp&&m.seq>g.seenSeq){
@@ -2559,7 +2559,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    markBsDeleted(id);delete games[id];saveGames();
    if(cur&&cur.id===id){cur=null;toast(deletedBy+" deleted this battle.");renderLobby()}
    refreshEntry();return true}
-  if(changed){saveGames();scheduleTestOpponent(g);
+  if(changed){saveGames();
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
     /* Watching live (James, 24 Dec 22:51 PT): flip to your fleet so
        you see their shot land on you. */
@@ -2582,97 +2582,6 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    refreshEntry()}
   return changed})}
 
-/* ---------- test player (while unreleased) ----------
-   James, 24 Dec: pretend another player joins so the multiplayer flow
-   can be tested — TestCaptain ALWAYS joins new games and responds to
-   every move, posting real join/move rows as a second player.
-   Multiplayer only: no vs-computer / practice option in the UI.
-   Remove auto-join when James releases the game. */
-var TEST_NAME="TestCaptain",testTimers={};
-function scheduleTestOpponent(g){
- if(!g||g.ai||g.winner||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0)return;
- /* rescue games stuck on a named opponent TestCaptain replaced, and
-    games created before the test flag existed */
- if(g.opp===TEST_NAME){g.test=true;if(g.oppFleet&&g.turn!==me&&g.turn!==TEST_NAME)g.turn=TEST_NAME}
- if(!g.test&&!(g.role==="creator"&&g.waiting))return;
- if(!g.oppFleet){
-  if(g.role!=="creator"&&!g.test)return;
-  var jk="join:"+g.id;if(testTimers[jk])return;
-  testTimers[jk]=setTimeout(function(){
-   if(g.winner||g.oppFleet||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0){delete testTimers[jk];return}
-   getBoard("bs-"+g.id).then(function(rows){
-    var realJoin=rows.some(function(r){var m=metaOf(r);
-     return m.t==="join"&&m.from&&m.from!==TEST_NAME&&m.from!==me});
-    if(realJoin){delete testTimers[jk];syncGame(g.id);return}
-    if(g.winner||g.oppFleet||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0){delete testTimers[jk];return}
-    var fleet=randomFleet();
-    /* wait for the posts to land (endpoint takes seconds) before syncing,
-       and keep the timer key held so we never join twice */
-    Promise.all([
-     postAs(TEST_NAME,"bs-"+g.id,{t:"join",from:TEST_NAME,test:1,
-      fleet:encFleet(fleet,g.id),hash:hashStr(fleetStr(fleet))}),
-     postAs(TEST_NAME,"bs-lobby",{t:"join",id:g.id,from:TEST_NAME,to:me,test:1})
-    ]).then(function(){return syncGame(g.id)}).then(function(){
-     delete testTimers[jk];
-     if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)});
-   }).catch(function(){delete testTimers[jk]});
-  },2600);
-  return;
- }
- if(g.opp===TEST_NAME&&g.turn===TEST_NAME){
-  var mk="move:"+g.id+":"+g.oppShots.size;if(testTimers[mk])return;
-  testTimers[mk]=setTimeout(function(){delete testTimers[mk];testFire(g)},1400);
- }
-}
-function testTarget(g){
- /* hunt around unsunk hits first, else checkerboard hunt */
- var sunk=new Set();sunkShips(g.fleet,g.oppHits).forEach(function(s){
-  s.cells.forEach(function(c){sunk.add(c)})});
- var opts=[];
- g.oppHits.forEach(function(i){if(sunk.has(i))return;
-  var r=Math.floor(i/10),c=i%10;
-  [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
-   var rr=r+d[0],cc=c+d[1];
-   if(rr>=0&&rr<=9&&cc>=0&&cc<=9&&!g.oppShots.has(rr*10+cc))opts.push(rr*10+cc)})});
- if(!opts.length)for(var i=0;i<100;i++)
-  if(!g.oppShots.has(i)&&(Math.floor(i/10)+i%10)%2===0)opts.push(i);
- if(!opts.length)for(var j=0;j<100;j++)if(!g.oppShots.has(j))opts.push(j);
- return opts[Math.floor(Math.random()*opts.length)];
-}
-function testFire(g){
- if(!g||g.winner||games[g.id]!==g||bsDeleted().indexOf(g.id)>=0||g.opp!==TEST_NAME||g.turn!==TEST_NAME)return;
- var target=testTarget(g);if(target==null)return;
- var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
- var won=checkWin(g);
- g.turn=won?null:(res.hit?TEST_NAME:me);
- g.testSeq=(g.testSeq||0)+1;g.seenSeq=g.testSeq; /* announced here, not again on sync */
- postAs(TEST_NAME,"bs-"+g.id,{t:"move",by:TEST_NAME,seq:g.testSeq,test:1,
-  shots:maskEnc(g.oppShots),hits:maskEnc(g.oppHits),radar:maskEnc(new Set()),
-  wpn:g.oppWpn,turn:g.turn,winner:g.winner,
-  last:{c:target,w:"shot",r:res.hit?"hit":"miss",sunk:res.sunk?res.sunk.name:""}});
- logLine(g,TEST_NAME+" fired "+coord(target)+" — "+
-  (res.hit?"HIT on your fleet!":"splash, miss.")+(res.sunk?" They sank your "+res.sunk.name+"!":""));
- saveGames();
- if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on")){
-  viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();
-  bigCall(coord(target)+"!");sayCoord(target,TEST_NAME+" fires");
-  setTimeout(function(){
-   if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",2900)}
-   else if(res.hit){SFX.boom();say("Hit!",1500)}
-   else{SFX.splash();say("Miss.",1100)}
-   if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
-   else if(g.turn===me){say("Your turn, Captain "+me+".",1900)}
-   renderBattle();
-   if(g.turn===me&&!g.winner)setTimeout(function(){
-    if(cur&&cur.id===g.id){viewMine=false;renderBattle()}},3400);
-   var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
-   if(ce)ce.classList.add("boom");spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
-  },1550);
- }
- setTimeout(function(){syncGame(g.id).then(function(){
-  if(cur&&cur.id===g.id)renderBattle();scheduleTestOpponent(g)})},900);
- scheduleTestOpponent(g);
-}
 /* ---------- legacy Captain Grinch AI (existing games only; no new option) ---------- */
 var aiMemory={};
 function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
@@ -2767,7 +2676,7 @@ var deepGameId=null;try{deepGameId=new URLSearchParams(location.search).get("gam
 syncLobby().then(function(){if(deepGameId&&me)openDeepGame(deepGameId)});
 /* live waiting: poll lobby + open battle so joins/moves pop in */
 setInterval(function(){if(document.hidden)return;
- if($("s-battle").classList.contains("on")&&cur&&!cur.ai){scheduleTestOpponent(cur);syncGame(cur.id)}
+ if($("s-battle").classList.contains("on")&&cur&&!cur.ai){syncGame(cur.id)}
  else if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on"))syncLobby();
 },8000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){
