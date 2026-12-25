@@ -4118,6 +4118,29 @@ header .hero-chars svg{height:auto;width:100%;display:block}
       "t-critter":"Critter Rescue","t-humbird":"HumBird Arena",
       "t-xmas":"Christmas Lights Out!","t-minecraft":"Minecraft Block Bash",
       "t-rawr":"The RAWR Burger","t-battleships":"North Pole Battleships","t-c4":"Connect Four"};
+    /* Instant honours + tile leaders (James, 25 Dec 00:37 PT):
+       render last computed winners from localStorage immediately,
+       then refresh quietly from the endpoint and update only if
+       changed — no 1-2s empty winners board on load. */
+    var HON_CACHE="jjhq_honours_cache_v1",cachedHon=null;
+    try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null");}
+    catch(e){}
+    function paintTile(cls,html){
+      var tile=document.querySelector(".tile."+cls);if(!tile)return;
+      var face=tile.querySelector(".face");if(!face)return;
+      var old=face.querySelector(".tile-top2");
+      if(old&&old.innerHTML===html)return;
+      if(old)old.remove();
+      if(!html)return;
+      var el=document.createElement("span");el.className="tile-top2";
+      el.innerHTML=html;face.appendChild(el);}
+    if(cachedHon){
+      var hbox=document.getElementById("honours");
+      if(hbox&&cachedHon.honours){hbox.innerHTML=cachedHon.honours;
+        hbox.hidden=false;}
+      if(cachedHon.tiles)Object.keys(cachedHon.tiles).forEach(function(cls){
+        paintTile(cls,cachedHon.tiles[cls]);});}
+    var freshHon={honours:null,tiles:{}};
     Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
         .then(function(dd){return (dd.scores||[]).map(function(sc){
@@ -4149,25 +4172,30 @@ header .hero-chars svg{height:auto;width:100%;display:block}
                    ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Most games","games"],
                    ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Most leaderboards","crowns"]];
         var box=document.getElementById("honours");
-        if(box&&list.length){box.innerHTML=cards.map(function(c){
+        if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
           return '<div class="honour"><div class="h-ic">'+c[0]+'</div>'+
             '<div class="h-tx"><div class="h-name">'+esc(c[1].name)+'</div>'+
             '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]])+'</span></div></div></div>';}).join("");
+          freshHon.honours=honHTML;
+          if(box.innerHTML!==honHTML)box.innerHTML=honHTML;
           box.hidden=false;}
       }catch(e){}
       Object.keys(TILE_LABEL).forEach(function(cls){
-        var tile=document.querySelector(".tile."+cls);if(!tile)return;
         var top=(byLabel[TILE_LABEL[cls]]||[])
           .sort(function(a,b){return b.score-a.score;}).slice(0,2);
-        if(!top.length)return;
-        var face=tile.querySelector(".face");if(!face)return;
-        var el=document.createElement("span");el.className="tile-top2";
-        el.innerHTML=top.map(function(e,i){
-          return (i===0?"🏆 ":'<span class="tile-top2-silver">🏆</span> ')+e.name+
+        var html=top.length?top.map(function(e,i){
+          return (i===0?"🏆 ":'<span class="tile-top2-silver">🏆</span> ')+esc(e.name)+
             ' <span class="tile-top2-score">'+e.score+"</span>";
-          }).join("  ·  ");
-        face.appendChild(el);});
+          }).join("  ·  "):"";
+        if(html)freshHon.tiles[cls]=html;
+        paintTile(cls,html);});
+      /* Cache for instant paint next load; never wipe a good cache
+         on a failed/empty fetch. */
+      if(freshHon.honours||Object.keys(freshHon.tiles).length){
+        try{localStorage.setItem(HON_CACHE,JSON.stringify(
+          {at:Date.now(),honours:freshHon.honours,tiles:freshHon.tiles}));}
+        catch(e){}}
     }).catch(function(){});
   })();
   loadPresence();
