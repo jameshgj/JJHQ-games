@@ -17,6 +17,21 @@
    data-update="<slug>" on the tile. */
 (function(){
 "use strict";
+/* Horizontal scroll lock (James, 25 Dec 00:44 PT): page wiggled
+   left/right while scrolling. Every page loads updates.js, so lock
+   here once: no horizontal overflow/pan anywhere; splash + books
+   keep pinch-zoom, games pan-y only (canvas/sliders keep their own
+   touch-action:none). */
+try{
+  var slugX=(location.pathname.replace(/\/+$/,"").split("/").pop()||"");
+  var pinch=(slugX===""||slugX==="JJHQ-games"||slugX==="real-dream"||
+    slugX==="adventure"||slugX==="leaderboards");
+  var stX=document.createElement("style");
+  stX.textContent="html,body{overflow-x:hidden!important;"+
+    "overscroll-behavior-x:none}body{touch-action:"+
+    (pinch?"pan-y pinch-zoom":"pan-y")+"}";
+  (document.head||document.documentElement).appendChild(stX);
+}catch(e){}
 var UPDATES={
   "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
