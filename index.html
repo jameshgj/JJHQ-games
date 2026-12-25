@@ -859,6 +859,22 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .bell-all-head h3{margin:0;font-size:20px}
 #bellAllClose{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
 #bellAllList{max-width:520px;margin:0 auto}
+/* Notifications drawer fix (James, 25 Dec): read-greying must never
+   dull the actions, panel fits the viewport with View all always
+   visible, 44px dismiss target. */
+#bellPanel{left:8px;right:8px;width:auto;max-width:368px;margin-left:auto;
+ box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;
+ max-height:calc(100dvh - env(safe-area-inset-top,0px) - 80px)}
+#bellPanel[hidden]{display:none}
+#bellList{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;
+ overscroll-behavior:contain}
+.bell-viewall{flex:0 0 auto}
+.bell-item.read{opacity:1;filter:none}
+.bell-item.read .bi-ic,.bell-item.read .bi-main{opacity:.55;filter:grayscale(.6)}
+.bell-item .bi-act,.bell-item .bi-x{opacity:1;filter:none;pointer-events:auto}
+.bell-item .bi-x{width:44px;height:44px;flex:0 0 44px}
+.bell-item .bi-dot{right:52px}
+.bi-act{min-height:44px}
 
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
 .prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
@@ -5702,13 +5718,14 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    var rows=(waveRows||[]).concat(((c&&c.visits)||[]).concat((c&&c.scores)||[]));
    var seen={},out=[];
    rows.forEach(function(r){var m=r.meta||{};
-    if(m.kind!=='wave'||!m.to_name||m.to_name.toLowerCase()!==me().toLowerCase())return;
+    if(m.kind!=='wave'||!m.to_name||String(m.to_name).trim().split(/\s+/)[0].toLowerCase()!==me().toLowerCase())return;
     if(Date.now()-Date.parse(r.played_at)>7*864e5)return;
     var k=(m.from_name||r.name)+'|'+r.played_at;if(seen[k])return;seen[k]=1;
     var act=m.action||'wave';
+    var fromFirst=String(m.from_name||r.name||'Someone').trim().split(/\s+/)[0];
     out.push({key:'wave:'+k,game:'wave',when:Date.parse(r.played_at)||0,
-     from:m.from_name||r.name,fromDevice:m.from_device||'',
-     title:(m.from_name||r.name)+' said hello!',
+     from:fromFirst,fromDevice:m.from_device||'',
+     title:fromFirst+' said hello!',
      sub:act==='wave'?'👋 Wave':act,href:'#'});});
    return out;}catch(e){return[]}
  }
@@ -5741,7 +5758,20 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
       .map(function(a){return{key:a._k,game:a.game,title:a.title,sub:a.sub||a.note||'',href:a.href,when:a.when||0,
         challenge:!!a.challenge,awaiting:!!a.awaiting,notice:!!a.notice,
         gid:a.gid||'',opp:a.opp||'',from:a.from||'',fromDevice:a.fromDevice||''}})));}catch(e){}
-  return out.sort(function(a,b){return (b.when||0)-(a.when||0)});
+  out.sort(function(a,b){return (b.when||0)-(a.when||0)});
+  /* Dedupe hellos (James, 25 Dec): one row per sender, latest hello
+     shown, the rest counted — dismissing/answering clears them all. */
+  var grouped=[],waveBy={};
+  out.forEach(function(a){
+   if(a.game!=='wave'){a._keys=[a._k];grouped.push(a);return;}
+   var gk=String(a.from||a.title||'').trim().split(/\s+/)[0].toLowerCase();
+   if(waveBy[gk]){waveBy[gk]._keys.push(a._k);waveBy[gk]._count++;return;}
+   a._keys=[a._k];a._count=1;waveBy[gk]=a;grouped.push(a);});
+  grouped.forEach(function(a){
+   if(a.game==='wave'&&a._count>1){
+    var base=String(a.sub||a.note||'').replace(/\s*· \+\d+ more hellos?$/,'');
+    a.sub=base+' · +'+(a._count-1)+' more hello'+(a._count>2?'s':'');}});
+  return grouped;
  }
  function icon(a){return a.game==='north-pole-battleships'?'🚢':a.game==='connect-four'?'🔴':'👋'}
  var sessionNew={};
@@ -5775,11 +5805,21 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   return postRow('bs-lobby',{t:'decline',id:gid,from:me(),to:a.opp||''}).then(done);}
  var renderTimer=null;
  function renderSoon(){clearTimeout(renderTimer);
-  renderTimer=setTimeout(render,900);}
- function render(showAll){
+  renderTimer=setTimeout(function(){render(!document.getElementById('bellAll').hidden,true)},900);}
+ function popupEligible(a,dis){
+  var keys=a._keys||[a._k];
+  if(keys.every(function(k){return dis[k]}))return false;
+  /* Hellos are ephemeral: after 48h they leave the popup/badge
+     (still in View all history). Challenges/turns never expire. */
+  if(a.game==='wave'&&Date.now()-(a.when||0)>48*3600e3)return false;
+  return true;}
+ function render(showAll,force){
+  /* Never rebuild the list under the user's finger: the 20s refresh
+     skips while the drawer/history is open (scroll + tap survive). */
+  if(!force&&(!panel.hidden||!document.getElementById('bellAll').hidden))return;
   var all=items(),r=readSet(),dis=dismissedSet();
-  var it=showAll?all:all.filter(function(a){return !dis[a._k]});
-  var unread=all.filter(function(a){return !dis[a._k]});
+  var it=showAll?all:all.filter(function(a){return popupEligible(a,dis)});
+  var unread=all.filter(function(a){return popupEligible(a,dis)});
   badge.hidden=!unread.length;badge.textContent=unread.length>9?'9+':String(unread.length);
   btn.setAttribute('aria-label','Notifications'+(unread.length?(' — '+unread.length+' new'):''));
   var nb=document.getElementById('bellNew');
@@ -5787,7 +5827,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   var listEl=showAll?document.getElementById('bellAllList'):list;
   listEl.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
   it.forEach(function(a){
-   var isRead=!!r[a._k]&&!sessionNew[a._k];
+   var isRead=showAll&&!!r[a._k]&&!sessionNew[a._k]; /* popup rows are always bright/actionable */
    var el=document.createElement('div');
    el.className='bell-item'+(isRead?' read':'');
    el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
@@ -5799,15 +5839,17 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      if(!a.href||a.href==='#')return;
      var j=document.createElement('a');j.className='bi-act';j.href=a.href;
      j.textContent=label;
-     j.addEventListener('click',function(){dismiss([a._k]);delete sessionNew[a._k];});
+     j.addEventListener('click',function(){dismiss(a._keys||[a._k]);delete sessionNew[a._k];});
      acts.appendChild(j);}
    if(a.game==='wave'){
      var hi=document.createElement('button');hi.type='button';hi.className='bi-act';
      hi.textContent='👋 Say hi back';
      hi.addEventListener('click',function(e){e.stopPropagation();
        hi.disabled=true;hi.textContent='Sending…';
-       sayHiBack(a).then(function(){hi.textContent='✓ Hi sent';
-         dismiss([a._k]);delete sessionNew[a._k];renderSoon();});});
+       sayHiBack(a).then(function(res){
+         if(!res){hi.disabled=false;hi.textContent='👋 Say hi back — retry';return;}
+         hi.textContent='✓ Hi sent';
+         dismiss(a._keys||[a._k]);delete sessionNew[a._k];renderSoon();});});
      acts.appendChild(hi);
    }else if(a.challenge&&!a.awaiting&&!a.notice){
      jump('✓ Accept');
@@ -5815,15 +5857,18 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      dn.className='bi-act deny';dn.textContent='✕ Deny';
      dn.addEventListener('click',function(e){e.stopPropagation();
        dn.disabled=true;dn.textContent='Denying…';
-       denyChallenge(a).then(function(){render();});});
+       denyChallenge(a).then(function(){render(showAll,true);});});
      acts.appendChild(dn);
    }else{
      jump(a.awaiting?'Open game ›':'▶ Jump in');
    }
    if(!acts.children.length)acts.remove();
-   el.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
    el.querySelector('.bi-x').addEventListener('click',function(e){
-     e.preventDefault();e.stopPropagation();dismiss([a._k]);delete sessionNew[a._k];render(showAll);});
+     e.preventDefault();e.stopPropagation();
+     if(showAll){try{var dn=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}');
+       (a._keys||[a._k]).forEach(function(k){dn[k]=Date.now()});
+       localStorage.setItem('jjhq_bell_denied',JSON.stringify(dn));}catch(err){}}
+     dismiss(a._keys||[a._k]);delete sessionNew[a._k];render(showAll,true);});
    listEl.appendChild(el);});
  }
  btn.addEventListener('click',function(e){e.stopPropagation();
@@ -5831,13 +5876,18 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   if(opening){/* Popup shows undismissed only (James, 25 Dec): opening
        does not clear them — dismiss (✕) or act to remove; View all
        keeps the full history. */ sessionNew={};}
-  panel.hidden=!panel.hidden;render();});
- document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)){panel.hidden=true;sessionNew={};render();}});
+  panel.hidden=!panel.hidden;render(false,true);});
+ /* Click-away closes ONLY (James, 25 Dec): capture-phase swallow so
+    the tap never activates whatever is underneath the drawer. */
+ document.addEventListener('click',function(e){
+   if(!panel.hidden&&!panel.contains(e.target)&&!btn.contains(e.target)){
+     e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+     panel.hidden=true;sessionNew={};render(false,true);}},true);
  document.addEventListener('jjhq-alerts',function(){render();});
  var va=document.getElementById('bellViewAll'),allBox=document.getElementById('bellAll');
- if(va)va.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;allBox.hidden=false;render(true);});
+ if(va)va.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;allBox.hidden=false;render(true,true);});
  var ac=document.getElementById('bellAllClose');
- if(ac)ac.addEventListener('click',function(){allBox.hidden=true;render();});
+ if(ac)ac.addEventListener('click',function(){allBox.hidden=true;render(false,true);});
  render();fetchWaves();setInterval(function(){render();fetchWaves();},20000);
 })();
 </script>
