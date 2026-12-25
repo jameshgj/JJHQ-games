@@ -1335,7 +1335,7 @@ function post(board,meta,score){return postAs(me||"Anonymous",board,meta,score)}
 function postAs(name,board,meta,score){var body={game:HOST,board:board,name:name,score:score==null?bucket():score,
  run_id:rid(),played_at:new Date().toISOString(),meta:meta};
  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return null})}
-function getBoard(board){return fetch(EP+"?game="+HOST+"&board="+encodeURIComponent(board)+"&limit=100&_="+Date.now())
+function getBoard(board,days){return fetch(EP+"?game="+HOST+"&board="+encodeURIComponent(board)+"&limit=500"+(days?"&since="+new Date(Date.now()-days*864e5).toISOString().slice(0,10):"")+"&_="+Date.now())
  .then(function(r){return r.json()}).then(function(d){return (d&&d.scores)||[]}).catch(function(){return[]})}
 function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
 /* fleet encode: obfuscated so a casual peek at the sheet shows gibberish;
@@ -1961,7 +1961,14 @@ function jjhqCanon(map,name){
  while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
    seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
  return n;}
-function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
+/* Cross-browser identity (James, 25 Dec): battles addressed to an
+   old/renamed name, or created by me on another browser, must show
+   everywhere. bsRmap is refreshed by syncLobby; C() canonicalises
+   any name (case/rename) before comparing with me. */
+var bsRmap={};
+function C(name){return name?jjhqCanon(bsRmap,name):name}
+function isMe(name){return !!name&&!!me&&C(name).toLowerCase()===C(me).toLowerCase()}
+function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
  var rmap=jjhqRenameMap(res[0]);
  var names=new Set();res[0].concat(res[1]).forEach(function(r){
   var n=jjhqCanon(rmap,r.name);
@@ -1982,49 +1989,80 @@ function renderLobby(){show("s-lobby");renderGameList($("gameList"));
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
    $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
  syncLobby()}
-function syncLobby(){return getBoard("bs-lobby").then(function(rows){
+function syncLobby(){return Promise.all([getBoard("bs-lobby",60),getBoard("player-profiles",60)]).then(function(res){
+ var rows=res[0]||[];
+ bsRmap=jjhqRenameMap(res[1]||[]);
+ if(me&&C(me)!==me){me=C(me);try{localStorage.setItem("jjhq_player_name",me)}catch(e){}renderName()}
  rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
- var changed=false,remindCounts={};
+ var changed=false,remindCounts={},cand={};
+ function ensure(id){if(!cand[id])cand[id]={id:id,create:null,join:null,ended:null,created:0};return cand[id]}
  rows.forEach(function(r){var m=metaOf(r);
-  if(m.t==="remind"&&m.from===me&&m.id){
+  if(m.t==="remind"&&isMe(m.from)&&m.id){
    var k=m.id+"|"+(m.seq||0);remindCounts[k]=(remindCounts[k]||0)+1}});
  Object.keys(games).forEach(function(id){var g=games[id];
   var serverN=remindCounts[id+"|"+(g.seq||0)]||0;
-  if(serverN>reminderCount(g)){g.remindCount=serverN;g.remindSeq=g.seq||0;changed=true}});
+  if(serverN>reminderCount(g)){g.remindCount=serverN;g.remindSeq=g.seq||0;changed=true}
+  ["opp","turn","winner"].forEach(function(f){
+   if(g[f]&&g[f]!=="Anyone"&&C(g[f])!==g[f]){g[f]=C(g[f]);changed=true}})});
  rows.forEach(function(r){var m=metaOf(r);if(!m.id||m.test||isTestName(m.from)||isTestName(m.to))return;
-  if(m.t==="create"&&m.to===me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g=newLocal(m.id,m.from,"joiner",false);
-   g.created=Date.parse(r.played_at)||Date.now();games[m.id]=g;changed=true;
-   logLine(g,""+m.from+" challenged you! Hide your fleet to begin.")}
-  if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g2=newLocal(m.id,m.from,"joiner",false);
-   g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();games[m.id]=g2;changed=true;
-   logLine(g2,m.from+" is looking for a battle — hide your fleet to join!")}
-  if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
-   if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
-  if(m.t==="remind"&&m.to===me&&m.from!==me){
+  var g=ensure(m.id);
+  if(m.t==="create"&&!g.create){g.create=m;g.created=Date.parse(r.played_at)||g.created}
+  if(m.t==="join"&&!g.join)g.join=m;
+  if(m.t==="delete"||m.t==="retract"||m.t==="decline")
+   g.ended={t:m.t,from:C(m.from),to:m.to?C(m.to):null,at:r.played_at||""};
+  if(m.t==="remind"&&isMe(m.to)&&!isMe(m.from)){
    var rk="remind:"+m.id+":"+(r.played_at||"");
    var seenR=lsGet("jjhq_bs_remind_seen",[])||[];
    if(seenR.indexOf(rk)<0){seenR.push(rk);lsSet("jjhq_bs_remind_seen",seenR.slice(-80));
-    if(games[m.id]){logLine(games[m.id],m.from+" reminded you — your turn!");
-     toast(m.from+" reminded you — your turn!");changed=true}}}
-  if((m.t==="delete"||m.t==="retract"||m.t==="decline")&&m.from!==me){
-   var local=games[m.id];
-   var involved=m.to===me||(local&&local.opp===m.from&&
-     (local.fleet||local.oppFleet||!local.openChallenge));
-   if(involved)addNotice(m.t==="decline"
-     ?m.from+" declined your Battleships challenge."
-     :m.from+" deleted your Battleships battle.",
-     m.t+":"+m.id+":"+(r.played_at||""));
-   if(m.t==="delete")markBsDeleted(m.id);
-   if(local&&(m.t==="delete"||!local.oppFleet)){delete games[m.id];changed=true}
-   if(cur&&cur.id===m.id&&m.t==="delete"){cur=null;
-    toast(m.from+" deleted this battle.");renderLobby()}}});
- if(changed){saveGames();if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()}
- else if(bsNotices().length){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()}
+    if(games[m.id]){logLine(games[m.id],C(m.from)+" reminded you — your turn!");
+     toast(C(m.from)+" reminded you — your turn!");changed=true}}}});
+ Object.keys(cand).forEach(function(id){var c=cand[id],local=games[id];
+  if(c.ended){
+   /* A delete/decline on ANY of my browsers removes it everywhere;
+      only tell me when the other captain did it. */
+   if(local&&!isMe(c.ended.from)&&(isMe(c.ended.to)||
+      (local.opp&&local.opp.toLowerCase()===String(c.ended.from).toLowerCase()&&
+       (local.fleet||local.oppFleet||!local.openChallenge))))
+    addNotice(c.ended.t==="decline"
+     ?c.ended.from+" declined your Battleships challenge."
+     :c.ended.from+" deleted your Battleships battle.",
+     c.ended.t+":"+id+":"+c.ended.at);
+   if(c.ended.t==="delete")markBsDeleted(id);
+   if(local&&(c.ended.t==="delete"||!local.oppFleet)){delete games[id];changed=true}
+   if(cur&&cur.id===id&&c.ended.t==="delete"){cur=null;
+    toast(c.ended.from+" deleted this battle.");renderLobby()}
+   return}
+  if(!c.create||local||bsDeleted().indexOf(id)>=0)return;
+  var from=C(c.create.from),to=c.create.to?C(c.create.to):null,
+      joiner=c.join?C(c.join.from):null;
+  var g=null;
+  if(isMe(from)){ /* I created it on another browser */
+   g=newLocal(id,joiner||to||"Anyone","creator",false);g.waiting=!c.join}
+  else if(to&&isMe(to)){ /* challenged (maybe under an old name) */
+   g=newLocal(id,from,"joiner",false);g.waiting=false}
+  else if(joiner&&isMe(joiner)){ /* I joined it on another browser */
+   g=newLocal(id,from,"joiner",false)}
+  else if(!to&&!c.join){ /* open challenge from someone else */
+   g=newLocal(id,from,"joiner",false);g.openChallenge=true}
+  if(!g)return;
+  g.created=c.created||Date.now();games[id]=g;changed=true;
+  logLine(g,g.role==="creator"?"Battle restored from your other device."
+   :g.openChallenge?from+" is looking for a battle — hide your fleet to join!"
+   :from+" challenged you! Hide your fleet to begin.")});
+ /* join state for games already local */
+ Object.keys(cand).forEach(function(id){var c=cand[id],g=games[id];
+  if(!g||!c.join)return;
+  if(g.waiting){g.waiting=false;changed=true}
+  if(g.opp==="Anyone"&&!isMe(c.join.from)){g.opp=C(c.join.from);changed=true}});
  var nowMs=Date.now();
  Object.keys(games).forEach(function(id){var g=games[id];
-  if(!g.ai&&!g.oppFleet&&nowMs-g.created>48*3600*1000){delete games[id];changed=true}});
+  if(!g.ai&&!g.oppFleet&&!cand[id]&&nowMs-g.created>48*3600*1000){delete games[id];changed=true}
+  else if(!g.ai&&!g.oppFleet&&cand[id]&&!cand[id].join&&
+   nowMs-g.created>48*3600*1000){delete games[id];changed=true}});
  if(changed)saveGames();
- /* refresh states of my server games */
+ if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));
+ refreshEntry();
+ /* refresh states (fleets/moves, incl. my moves from other devices) */
   return Promise.all(Object.keys(games).filter(function(id){return !games[id].ai}).map(function(id){return syncGame(id,true)}))
   .then(function(){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()})})}
 
@@ -2494,19 +2532,19 @@ function openDeepGame(id){
   if(deleted){toast("That battle was deleted.");renderLobby();return}
   if(!create||create.test||isTestName(create.from)||isTestName(create.to)||(join&&(join.test||isTestName(join.from)))){renderLobby();return}
   var creator=create.from,joiner=join?join.from:null;
-  var iAmCreator=eqName(creator,me);
-  var opp=iAmCreator?(joiner||create.to||"Anyone"):creator;
+  var iAmCreator=isMe(creator);
+  var opp=iAmCreator?(joiner?C(joiner):create.to?C(create.to):"Anyone"):C(creator);
   var g=newLocal(id,opp,iAmCreator?"creator":"joiner",false);
   g.created=Date.now();g.waiting=!join;
   g.fleet=decFleet(iAmCreator?create.fleet:(join&&join.fleet),id);
   g.oppFleet=decFleet(iAmCreator?(join&&join.fleet):create.fleet,id);
   moves.sort(function(a,b){return (a.seq||0)-(b.seq||0)});
   moves.forEach(function(m){
-   if(eqName(m.by,me)){g.myShots=maskDec(m.shots);g.myHits=maskDec(m.hits);
+   if(isMe(m.by)){g.myShots=maskDec(m.shots);g.myHits=maskDec(m.hits);
     g.radar=maskDec(m.radar);if(m.wpn)g.wpn=m.wpn}
    else{g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
     if(m.wpn)g.oppWpn=m.wpn;g.seenSeq=m.seq||0}
-   g.seq=Math.max(g.seq,m.seq||0);g.turn=m.turn;if(m.winner)g.winner=m.winner});
+   g.seq=Math.max(g.seq,m.seq||0);g.turn=m.turn?C(m.turn):m.turn;if(m.winner)g.winner=C(m.winner)});
   if(!moves.length)g.turn=joiner;
     rebuildRadarMarks(g);
   games[id]=g;saveGames();openGame(id);
@@ -3058,31 +3096,40 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
   var changed=false,announce=null;
   var deletedBy=null;
   rows.forEach(function(r){var m=metaOf(r);if(m.test||isTestName(m.from)||isTestName(m.by)||isTestName(m.to))return;
-   if(m.t==="delete"&&m.from!==me)deletedBy=m.from;
+   if(m.t==="delete"&&!isMe(m.from))deletedBy=C(m.from);
+   if(m.t==="delete"&&isMe(m.from))deletedBy="__me__";
    if(m.t==="remind"&&m.to===me&&m.from!==me){
     var rk="remind:"+id+":"+(r.played_at||"");
     var seenR=lsGet("jjhq_bs_remind_seen",[])||[];
     if(seenR.indexOf(rk)<0){seenR.push(rk);lsSet("jjhq_bs_remind_seen",seenR.slice(-80));
      logLine(g,m.from+" reminded you — your turn!");changed=true;
      if(cur&&cur.id===id){toast(m.from+" reminded you — your turn!");say(m.from+" reminded you. Your turn, Captain.")}}}
-   if(m.t==="create"&&g.role==="joiner"&&!g.oppFleet&&m.fleet){
-    g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;changed=true}
-   if(m.t==="join"&&g.role==="creator"&&m.from!==me){
-    if(!g.oppFleet&&m.fleet){g.oppFleet=decFleet(m.fleet,id);g.opp=m.from;g.waiting=false;
+   if(m.t==="create"&&m.fleet){
+    if(g.role==="joiner"&&!g.oppFleet){g.oppFleet=decFleet(m.fleet,id);g.opp=C(m.from);changed=true}
+    if(g.role==="creator"&&!g.fleet&&isMe(m.from)){g.fleet=decFleet(m.fleet,id);changed=true}}
+   if(m.t==="join"&&m.fleet&&isMe(m.from)&&!g.fleet){
+    g.fleet=decFleet(m.fleet,id);g.waiting=false;changed=true}
+   if(m.t==="join"&&g.role==="creator"&&!isMe(m.from)){
+    if(!g.oppFleet&&m.fleet){g.oppFleet=decFleet(m.fleet,id);g.opp=C(m.from);g.waiting=false;
      /* named challenge: whoever joined fires first */
-     if(g.turn!==me)g.turn=m.from;changed=true;
-     logLine(g,""+m.from+" joined the battle! They fire first.");announce="join"}}
-   if(m.t==="move"&&m.by===g.opp&&m.seq>g.seenSeq){
-    g.seenSeq=m.seq;g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
-    if(m.wpn)g.oppWpn=m.wpn;g.turn=m.turn;if(m.winner)g.winner=m.winner;changed=true;
+     if(!isMe(g.turn))g.turn=C(m.from);changed=true;
+     logLine(g,""+C(m.from)+" joined the battle! They fire first.");announce="join"}}
+   if(m.t==="move"&&isMe(m.by)&&(m.seq||0)>g.seq){
+    /* my shot fired on another browser/device */
+    g.seq=m.seq;g.myShots=maskDec(m.shots);g.myHits=maskDec(m.hits);
+    g.radar=maskDec(m.radar);if(m.wpn)g.wpn=m.wpn;
+    g.turn=m.turn?C(m.turn):m.turn;if(m.winner)g.winner=C(m.winner);changed=true}
+   if(m.t==="move"&&!isMe(m.by)&&C(m.by)===C(g.opp)&&m.seq>g.seenSeq){
+    g.seenSeq=m.seq;g.seq=Math.max(g.seq,m.seq);g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
+    if(m.wpn)g.oppWpn=m.wpn;g.turn=m.turn?C(m.turn):m.turn;if(m.winner)g.winner=C(m.winner);changed=true;
     if(m.last){var L=m.last;
      logLine(g,g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
       (L.sunk?" They sank your "+L.sunk+"!":""));
      announce=L}}});
-  if(deletedBy){addNotice(deletedBy+" deleted your Battleships battle.",
+  if(deletedBy){if(deletedBy!=="__me__")addNotice(deletedBy+" deleted your Battleships battle.",
     "delete:"+id+":"+deletedBy);
    markBsDeleted(id);delete games[id];saveGames();
-   if(cur&&cur.id===id){cur=null;toast(deletedBy+" deleted this battle.");renderLobby()}
+   if(cur&&cur.id===id){cur=null;if(deletedBy!=="__me__")toast(deletedBy+" deleted this battle.");renderLobby()}
    refreshEntry();return true}
   if(changed){saveGames();
    if(cur&&cur.id===id&&$("s-battle").classList.contains("on")){
