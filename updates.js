@@ -994,3 +994,60 @@ else show();
   enhance();
   window.JJHQProfile={open:open,close:close,avatarHTML:avatarHTML,enhance:enhance};
 })();
+
+/* Highest-scorer chip on every game entry (James, 24 Dec 22:35 PT):
+   leaderboard plugged in everywhere, showcasing who is top. One small
+   chip under the entry controls, tapping through to all leaderboards.
+   Competitive games showcase most wins. */
+(function(){
+  var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+  var HOST="progressive-drawing-game";
+  var CFG={
+    "connect-four":{anchor:"#entryHero",wins:true,boards:[[HOST,"c4-wins"]]},
+    "elf-bowling":{anchor:"#s-entry .chiprow",boards:[[HOST,"elf-bowling-5"],[HOST,"elf-bowling-10"]]},
+    "brighton-seagull":{anchor:"#best-line",boards:[[HOST,"seagull-gentle"],[HOST,"seagull-cheeky"],[HOST,"seagull-menace"]]},
+    "critter-rescue":{anchor:"#screen-entry .entry-row",boards:[[HOST,"critter-all"]]},
+    "humbird":{anchor:".play-secondary",boards:[["voice-flappy-bird-arena","kid"],["voice-flappy-bird-arena","easy"],["voice-flappy-bird-arena","normal"],["voice-flappy-bird-arena","tap-kid"],["voice-flappy-bird-arena","tap-easy"],["voice-flappy-bird-arena","tap-normal"]]},
+    "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","15s-easy"],["christmas-lights-out","15s-normal"],["christmas-lights-out","15s-hard"],["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"],["christmas-lights-out","60s-easy"],["christmas-lights-out","60s-normal"],["christmas-lights-out","60s-hard"]]},
+    "minecraft":{anchor:"#boardBtn",parent:true,boards:[["minecraft-block-bash","all"]]},
+    "rawr":{anchor:"#startBtn",parent:true,boards:[["the-rawr-burger","burger-rush"]]},
+    "north-pole-battleships":{anchor:"#entryTag",wins:true,boards:[[HOST,"bs-wins"]]}
+  };
+  var slug=(location.pathname.replace(/\/+$/,"").split("/").pop()||"");
+  var cfg=CFG[slug];if(!cfg||window.__jjhqTopChip)return;window.__jjhqTopChip=1;
+  function isTest(n){n=String(n||"").trim().toLowerCase();
+    return n==="test"||n==="muse test"||n==="testcaptain"||n==="testelf"||n==="testsanta";}
+  function place(chip,tries){
+    var a=document.querySelector(cfg.anchor);
+    if(!a){if(tries<20)setTimeout(function(){place(chip,tries+1);},400);return;}
+    var host=cfg.parent?a.parentNode:a;
+    if(host.parentNode)host.parentNode.insertBefore(chip,host.nextSibling);
+  }
+  var chip=document.createElement("a");
+  chip.href="../leaderboards/";chip.className="jjhq-top-chip";
+  chip.setAttribute("aria-label","Leaderboard — see who is winning");
+  chip.style.cssText="display:block;width:fit-content;max-width:92%;margin:10px auto 4px;"+
+    "padding:7px 16px;border-radius:999px;text-align:center;text-decoration:none;"+
+    "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
+    "background:linear-gradient(180deg,#ffe066,#ffb703);"+
+    "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
+  chip.textContent="🏆 Leaderboard";
+  place(chip,0);
+  Promise.all(cfg.boards.map(function(b){
+    return fetch(EP+"?game="+encodeURIComponent(b[0])+"&board="+
+      encodeURIComponent(b[1])+"&limit=50&_="+Date.now())
+      .then(function(r){return r.json();})
+      .then(function(d){return (d&&d.scores)||[];})
+      .catch(function(){return[];});
+  })).then(function(chunks){
+    var best={};
+    [].concat.apply([],chunks).forEach(function(r){
+      if(!r||!r.name||isTest(r.name)||!isFinite(+r.score))return;
+      var n=String(r.name).trim().split(/\s+/)[0];
+      if(!best[n]||+r.score>best[n])best[n]=+r.score;});
+    var top=Object.keys(best).sort(function(a,b){return best[b]-best[a];})[0];
+    if(!top)return;
+    chip.textContent="🏆 Top: "+top+" · "+best[top].toLocaleString()+
+      (cfg.wins?(best[top]===1?" win":" wins"):"")+" ›";
+  }).catch(function(){});
+})();

@@ -1597,6 +1597,15 @@ function playCol(col){ac();
  g.turn=(eq(g.host,myName())?g.guest:g.host);
  lastMoveCount=g.moves.length;sndDrop(mode.mySide);
  var w=winner(g.board);if(w)g.over="win:"+myName();else if(boardFull(g.board))g.over="draw";
+ if(w){try{var wk="jjhq_c4_won_"+g.gid;
+   if(!localStorage.getItem(wk)){localStorage.setItem(wk,"1");
+    var cw=(+localStorage.getItem("jjhq_c4_wins")||0)+1;
+    localStorage.setItem("jjhq_c4_wins",String(cw));
+    fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+     body:JSON.stringify({game:"progressive-drawing-game",board:"c4-wins",
+      name:myName(),score:cw,run_id:"c4-win-"+g.gid,
+      played_at:new Date().toISOString(),meta:{t:"win",vs:g.guest===myName()?g.host:g.guest}})})
+     .catch(function(){});}}catch(e){}}
  render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
  paintGameBtns(g,myName());
