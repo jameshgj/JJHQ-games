@@ -210,14 +210,15 @@ svg.foliage{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(
 @media(max-height:800px){#resScore{font-size:42px}#resTitle{font-size:19px}#resStats{font-size:13px;line-height:1.38}#resBoard .lbRow{padding-top:3px;padding-bottom:3px}#resBoard .lbRow .pts{font-size:17px}.resBoardHead{font-size:15px}#nameInput,#saveBtn{padding-top:9px;padding-bottom:9px}#nextBtn,#againBtn{padding-top:12px!important;padding-bottom:12px!important}#againBtn{font-size:21px!important}}
 .empty{color:#a9c6f5;text-align:center;padding:26px 10px;line-height:1.5;font-weight:700}
 /* stepped first-run guide: one thing per whole page */
-#onboard{position:fixed;inset:0;z-index:30;display:none;overflow-y:auto;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+#onboard{position:fixed;inset:0;z-index:120;display:none;overflow-y:auto;background:radial-gradient(120% 90% at 50% 0%,#16305e 0%,#0b1c3d 45%,#060f26 100%);padding:calc(12px + env(safe-area-inset-top,0px)) 20px calc(28px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #onboard.open{display:flex}
 .obInner{max-width:520px;margin:0 auto;width:100%;display:flex;flex-direction:column}
-.obTop{display:flex;align-items:center;justify-content:space-between;min-height:36px}
+.obTop{display:flex;align-items:center;justify-content:space-between;min-height:48px;gap:12px}
+.obTop .homeBtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.3);padding:0}
 .obDots{display:flex;gap:8px}
 .obDots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
 .obDots i.on{background:#ffd54f}
-#obSkip{color:#a9c6f5;font-weight:800;font-size:16px;padding:10px 4px}
+#obSkip{color:#a9c6f5;font-weight:800;font-size:16px;padding:10px 14px;min-height:44px;min-width:64px;text-align:right}
 .obStep{display:none;flex:1;flex-direction:column;justify-content:center;text-align:center}
 .obStep.on{display:flex}
 .obStep h2{font-size:clamp(28px,8vw,34px);line-height:1.15;margin:0 0 8px}
@@ -473,9 +474,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <div class="obBtns"><button class="obNext" id="obNext1">Next →</button></div>
     </section>
     <section class="obStep left" id="obStep2">
-      <h2>Make it yours</h2>
-      <h3>Your leaderboard name</h3>
-      <input class="textInput" id="obName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
+      <h2>Pick your speed</h2>
       <h3>Difficulty</h3>
       <div class="seg" id="obDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
       <div class="obBtns">
@@ -498,10 +497,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="sheetWrap" id="settingsWrap" role="dialog" aria-label="Settings">
   <div class="sheet">
     <h2>⚙️ Settings</h2>
-    <h3>Your leaderboard name</h3>
-    <input class="textInput" id="settingsName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
-    <h3>Mode</h3>
-    <div class="seg" id="segMode"><button data-v="timed">⏱ Timed</button><button data-v="practice">🌲 Practice</button></div>
     <h3>Difficulty</h3>
     <div class="seg" id="segDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
     <h3>Extras</h3>
@@ -510,7 +505,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="toggleRow"><span>🎅 Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
     <h3>More</h3>
     <div class="row">
-      <button class="chip" id="setupChip">Normal</button>
       <button class="chip" id="howBtn">❓ How to play</button>
       <button class="chip" id="shareBtn" aria-label="Share game" title="Share game"><span class="shareIcon" aria-hidden="true">📤</span><span class="shareLbl">Share</span></button>
     </div>
@@ -627,7 +621,7 @@ var DIFF={
 var settings=Object.assign({mode:"timed",seconds:30,difficulty:"normal",sound:true,haptics:true,distractions:true},lsGet("clo-settings",{}));
 if(!DIFF[settings.difficulty])settings.difficulty="normal";settings.seconds=30;
 if([15,30,60].indexOf(settings.seconds)<0)settings.seconds=30;
-if(settings.mode!=="practice")settings.mode="timed";
+settings.mode="timed";settings.seconds=30;
 function saveSettings(){lsSet("clo-settings",settings);refreshStart()}
 
 /* ---------- levels ----------
@@ -1572,9 +1566,6 @@ function newRunId(){
 }
 function refreshStart(){
  var lvl=LEVELS[levelSel-1];
- $("setupChip").textContent=(settings.mode==="practice"
-  ?"🌲 Practice · "+DIFF[settings.difficulty].label
-  :settings.seconds+"s · "+DIFF[settings.difficulty].label)+" · "+lvl.icon+" L"+levelSel;
  var lb=$("levelBtn");
  lb.innerHTML=lvl.icon+" Level "+levelSel+" · "+(lvl.short||lvl.name)
   +(levelStars[levelSel]?" "+"⭐".repeat(levelStars[levelSel]):"")
@@ -1858,46 +1849,35 @@ function segWire(id,key,cast){
   b.addEventListener("click",function(){settings[key]=cast?cast(b.dataset.v):b.dataset.v;saveSettings();syncSettings()});
  });
 }
-segWire("segMode","mode");segWire("segSecs","seconds",Number);segWire("segDiff","difficulty");
+segWire("segDiff","difficulty");
 function tglWire(id,key){$(id).addEventListener("click",function(){settings[key]=!settings[key];saveSettings();syncSettings()})}
-$("settingsName").addEventListener("change",function(){
- var n=this.value.trim();if(n)setSharedName(n);syncSettings();
-});
 tglWire("tglSound","sound");tglWire("tglHaptics","haptics");tglWire("tglDistract","distractions");
 function syncSettings(){
- [["segMode",settings.mode],["segSecs",String(settings.seconds)],["segDiff",settings.difficulty],["obSecs",String(settings.seconds)],["obDiff",settings.difficulty]].forEach(function(pair){
+ [["segDiff",settings.difficulty],["obDiff",settings.difficulty]].forEach(function(pair){
   document.querySelectorAll("#"+pair[0]+" button").forEach(function(b){b.className=b.dataset.v===pair[1]?"on":""});
  });
  $("tglSound").className="switch"+(settings.sound?" on":"");
  $("tglHaptics").className="switch"+(settings.haptics?" on":"");
  $("tglDistract").className="switch"+(settings.distractions?" on":"");
  $("muteBtn").textContent=settings.sound?"🔊 Sound":"🔇 Muted";
- var sn=$("settingsName");if(document.activeElement!==sn)sn.value=getSharedName()||lsGet("clo-name","");
 }
 function openSheet(id){$(id).classList.add("open")}
 function closeSheet(id){$(id).classList.remove("open")}
 $("gearBtn").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
 $("resGearBtn").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
-$("setupChip").addEventListener("click",function(){syncSettings();openSheet("settingsWrap")});
 $("settingsDone").addEventListener("click",function(){closeSheet("settingsWrap")});
 /* ---------- stepped first-run guide ---------- */
-segWire("obSecs","seconds",Number);segWire("obDiff","difficulty");
+segWire("obDiff","difficulty");
 function obShow(n){
  [1,2,3].forEach(function(i){$("obStep"+i).className="obStep"+(i===2?" left":"")+(i===n?" on":"")});
  document.querySelectorAll(".obDots i").forEach(function(d,i){d.className=i===n-1?"on":""});
 }
-function obSaveName(){
- var n=$("obName").value.trim();
- if(n){setSharedName(n);lsSet("clo-name",n)}
-}
+function obSaveName(){}
 function obSync(){
- var nm=$("obName");
- if(document.activeElement!==nm)nm.value=getSharedName()||lsGet("clo-name","");
  syncSettings();
- var name=nm.value.trim();
- $("obSummary").textContent=(name?name+" · ":"")+(settings.mode==="practice"
-  ?"🌲 Practice · "+DIFF[settings.difficulty].label
-  :settings.seconds+"s · "+DIFF[settings.difficulty].label)
+ var name=getSharedName();
+ $("obSummary").textContent=(name?name+" · ":"")
+  +settings.seconds+"s · "+DIFF[settings.difficulty].label
   +" · "+LEVELS[levelSel-1].icon+" Level "+levelSel;
 }
 /* step 3 reuses the step-1 tree (gradient id renamed so the clone does
@@ -2476,9 +2456,9 @@ try{
  box-shadow:0 8px 20px rgba(0,18,36,.25),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.14)!important;
  backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
  animation:jjhqPlayBob 2.6s ease-in-out infinite;text-shadow:none!important}
-#playBtn svg{width:28px;height:28px;display:block;transform:translateX(2.5px);filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
+#playBtn svg{width:28px;height:28px;display:block;transform:translateX(0);filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
 #playBtn:active{transform:scale(.94)}
-@media(max-width:380px){#playBtn{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}#playBtn svg{width:25px;height:25px;transform:translateX(2px)}}
+@media(max-width:380px){#playBtn{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}#playBtn svg{width:25px;height:25px;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){#playBtn{animation:none}}
 </style>
 <script>(function(){var b=document.getElementById("playBtn");if(!b)return;
@@ -2528,6 +2508,13 @@ h1{padding-right:118px}
 #distract .cameo{position:absolute}
 #results{overflow:hidden!important}
 </style>
-<style id="jjhq-christmas-title-fix">#headStart .titleRow h1{font-size:25px!important;padding-right:118px;line-height:1.1}</style>
+<style id="jjhq-christmas-title-fix">#headStart .titleRow h1{font-size:clamp(21px,6vw,25px)!important;padding-right:118px;line-height:1.08;white-space:normal}#headStart .titleRow h1 .g{white-space:nowrap}</style>
+<style id="jjhq-christmas-audit-fix">/* Thorough audit (James, 25 Dec): Play never in gameplay/results,
+   promo never over onboarding, chrome never over sheets/onboarding. */
+#playBtn[style*="display: none"]{display:none!important}
+body:has(#onboard.open) #jjhq-whats-new{display:none!important}
+body:has(#onboard.open) #gearBtn,body:has(#onboard.open) .titleRow .homeBtn,
+body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{display:none!important}
+</style>
 </body>
 </html>

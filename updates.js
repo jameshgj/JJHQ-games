@@ -1068,20 +1068,24 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  chip.textContent="🏆 Top scorer ›";
+  var cacheKey="jjhq_topchip_"+slug,cached="";
+  try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
+  chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);
   var boardsP=Promise.all(cfg.boards.map(function(b){
     return fetch(EP+"?game="+encodeURIComponent(b[0])+"&board="+
       encodeURIComponent(b[1])+"&limit=50&_="+Date.now())
-      .then(function(r){return r.json();})
-      .then(function(d){return (d&&d.scores)||[];})
-      .catch(function(){return[];});
+      .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+      .then(function(d){return {ok:true,scores:(d&&d.scores)||[]};})
+      .catch(function(){return {ok:false,scores:[]};});
   }));
   var profP=fetch(EP+"?game="+HOST+"&board=player-profiles&limit=100&_="+Date.now())
     .then(function(r){return r.json();})
     .then(function(d){return (d&&d.scores)||[];}).catch(function(){return[];});
   Promise.all([boardsP,profP]).then(function(res){
-    var chunks=res[0],rmap={},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
+    var chunks=res[0].map(function(x){return x.scores;});
+    var anyOk=res[0].some(function(x){return x.ok;});
+    var rmap={},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
     res[1].slice().sort(function(a,b){
       return String(a.played_at||"").localeCompare(String(b.played_at||""));})
     .forEach(function(r){
@@ -1114,9 +1118,16 @@ else show();
       if(n.toLowerCase()===me.toLowerCase())mine=best[n];});
     function fmt(v){return v.toLocaleString()+(cfg.wins?(v===1?" win":" wins"):"");}
     var you=me?(" · You: "+fmt(mine||0)):"";
-    if(!top){chip.textContent="🏆 Top scorer — be the first!"+you+" ›";return;}
+    if(!top){
+      /* A failed/slow fetch must never claim nobody has scored
+         (James, 25 Dec: Christmas chip empty despite a full board).
+         Keep the cached champion; only a successful empty fetch
+         may show the be-the-first state. */
+      if(anyOk&&!cached)chip.textContent="🏆 Top scorer — be the first!"+you+" ›";
+      return;}
     chip.textContent="🏆 Top: "+top+" · "+fmt(best[top])+
       (me&&top.toLowerCase()===me.toLowerCase()?" — that's you!":you)+" ›";
+    try{localStorage.setItem(cacheKey,chip.textContent);}catch(e){}
   }).catch(function(){});
 })();
 
