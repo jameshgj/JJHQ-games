@@ -5468,5 +5468,72 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 <style id="jjhq-name-homepage-only">.splash-name,#wizard-step-4{display:none!important}
 @media(max-height:780px){#over-overlay .over-card{transform:scale(.92);transform-origin:top center}
 #over-tip{display:none!important}}</style>
+<style id="jjhq-humbird-entry">/* HumBird entry like Critter (James, 25 Dec): full-screen garden
+   scene, Play centred in it, minimal mode row + chip. No card,
+   no goal text, no duplicate leaderboard button. */
+#start-overlay.jj-entry{padding:0!important;overflow:hidden;background:radial-gradient(circle 5px at 12% 72%,rgba(255,143,171,.55) 98%,transparent),radial-gradient(circle 4px at 86% 68%,rgba(255,217,77,.6) 98%,transparent),radial-gradient(circle 5px at 70% 80%,rgba(192,132,252,.45) 98%,transparent),radial-gradient(circle 4px at 28% 84%,rgba(255,255,255,.7) 98%,transparent),linear-gradient(180deg,#aee3f7 0%,#cdeffd 34%,#dff5d2 58%,#8fd07c 100%)}
+#start-overlay.jj-entry .overlay-stack{width:100%;height:100dvh;margin:0}
+#start-overlay.jj-entry .panel.splash{background:transparent;box-shadow:none;border-radius:0;backdrop-filter:none;
+ height:100%;padding:0;display:flex;flex-direction:column;color:#173042}
+#start-overlay.jj-entry #wizard-step-5{flex:1;display:flex;flex-direction:column;box-sizing:border-box;
+ padding:20px 18px calc(16px + env(safe-area-inset-bottom,0px));overflow:hidden}
+#start-overlay.jj-entry #start-title{order:1;align-self:flex-start;text-align:left;width:min-content;max-width:calc(100% - 124px);
+ font-size:clamp(38px,11vw,48px);line-height:1.02;margin:2px 0 4px;text-shadow:0 2px 0 rgba(255,255,255,.65)}
+#start-overlay.jj-entry .splash-line{order:2;align-self:flex-start;text-align:left;margin:0 0 6px;
+ font-size:17px;font-weight:800;color:#2c5d74}
+#start-overlay.jj-entry .play-hero{order:3;position:relative;width:100vw;max-width:none;margin:2dvh -18px 0;
+ height:41dvh;min-height:250px;flex:none;overflow:hidden}
+#start-overlay.jj-entry .play-hero svg{width:100%;height:100%;transform:translate(-9%,3%) scale(1.14)}
+#start-overlay.jj-entry .play-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;pointer-events:none;
+ background:
+  radial-gradient(circle 7px at 8% 62%,#ff8fab 98%,transparent),
+  radial-gradient(circle 6px at 22% 78%,#ffd94d 98%,transparent),
+  radial-gradient(circle 7px at 38% 60%,#c084fc 98%,transparent),
+  radial-gradient(circle 6px at 63% 76%,#ff8fab 98%,transparent),
+  radial-gradient(circle 7px at 79% 60%,#fff 98%,transparent),
+  radial-gradient(circle 6px at 92% 78%,#ffd94d 98%,transparent),
+  radial-gradient(ellipse 70% 90% at 18% 115%,#57b96a 98%,transparent),
+  radial-gradient(ellipse 75% 95% at 85% 118%,#3da35d 98%,transparent)}
+#start-overlay.jj-entry #start-mic{left:calc(50% - 31px)!important;top:calc(50% - 31px)!important;bottom:auto!important;z-index:6}
+@media(max-width:380px){#start-overlay.jj-entry #start-mic{left:calc(50% - 28px)!important;top:calc(50% - 28px)!important}}
+#start-overlay.jj-entry #jjhq-mode-row{order:5;margin:auto 0 0}
+#start-overlay.jj-entry #jjhq-mode-row button{min-height:52px;border-radius:999px;background:rgba(255,255,255,.82)}
+#start-overlay.jj-entry #jjhq-mode-row button[aria-pressed="true"]{background:#0d9488}
+#start-overlay.jj-entry .level-row{order:6;margin:10px 0 0}
+#start-overlay.jj-entry .level-row button:disabled{display:none}
+#start-overlay.jj-entry .level-row button{min-height:44px;border-radius:999px;padding:8px 18px;
+ background:rgba(255,255,255,.85);border-color:rgba(23,48,66,.16)}
+#start-overlay.jj-entry .level-row button small{display:inline;font-size:13px;margin-left:5px}
+#start-overlay.jj-entry .level-row button[aria-pressed="true"]{background:#ffb703}
+#start-overlay.jj-entry .level-goal,#start-overlay.jj-entry #teaser{display:none!important}
+#start-overlay.jj-entry .play-secondary{order:7;margin:0;padding:0;height:0}
+#start-overlay.jj-entry .jjhq-top-chip{order:8;margin-top:10px!important}
+#start-overlay.jj-entry .mic-error-slot{order:4}
+@media(max-height:740px){
+ #start-overlay.jj-entry .play-hero{height:37dvh;min-height:220px;margin-top:0}
+ #start-overlay.jj-entry #start-title{font-size:36px}
+}
+</style>
+<script>(function(){
+var ov=document.getElementById('start-overlay'),step=document.getElementById('wizard-step-5');
+if(!ov||!step)return;
+function sync(){ov.classList.toggle('jj-entry',!step.hidden&&!ov.hidden);}
+new MutationObserver(sync).observe(step,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(sync).observe(ov,{attributes:true,attributeFilter:['hidden']});
+sync();
+/* Short line only — child-friendly, no paragraph. */
+var line=document.getElementById('splash-line'),busy=false;
+function shorten(){
+ if(busy||!line)return;var t=line.textContent||'',s;
+ if(/Tap anywhere|Tap to flap/.test(t))s='Tap to flap!';
+ else if(/Scream/.test(t))s='Scream to fly fast!';
+ else s='Hum to fly!';
+ if(t!==s){busy=true;line.textContent=s;busy=false;}
+}
+if(line){new MutationObserver(shorten).observe(line,{childList:true,characterData:true,subtree:true});shorten();}
+/* Compact mode sublabels. */
+document.querySelectorAll('#jjhq-mode-row button small').forEach(function(el){
+ el.textContent=el.textContent.replace('slow & gentle','slow').replace('no microphone','no mic');});
+})();</script>
 </body>
 </html>
