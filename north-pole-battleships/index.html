@@ -1176,7 +1176,6 @@ h1,#entryGames h2{color:#fff}
     <button class="chip" id="howBtn"></button>
     <button class="chip" id="soundBtn"></button>
     <button class="chip" id="muteBtn"></button>
-    <p class="settingsNote" id="settingsNote"></p>
   </div>
 </section>
 
@@ -2452,7 +2451,6 @@ function maybeEndPop(g){
 function paintChrome(){
  $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — sink their fleet!</span>";
  $("gearBtn").innerHTML=ico("gear");var bsb=$("battleSettingsBtn");if(bsb)bsb.innerHTML=ico("gear");
- $("settingsNote").innerHTML=ico("anchor")+" Battles wait for days — play live or take turns.";
  $("playBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';
  $("howBtn").innerHTML=ico("lifebuoy")+"<span>How to play</span>";
  $("soundBtn").innerHTML=ico("speaker")+"<span>Test sounds</span>";

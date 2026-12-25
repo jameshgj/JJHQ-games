@@ -2865,7 +2865,7 @@ function renderSettings(){
     +"<p>👀 <b>Listen to the order</b> — rare is a short roar, well done is a long roar!</p>"
     +"<p>🎤 <b>Roar</b> with your voice, or 👆 <b>Hold</b> the button. Stop in the green ✓ zone — just right!</p>"
     +"<p>🍔 Tap the toppings on the ticket, melt the cheese with a gentle roar, and serve!</p>"
-    +"<p>Tap the gingerbread house any time to go back to JJHQ Games.</p></div>"
+    +"</div>"
     +"<div class='set-label'>Family</div><div class='set-actions'>"
     +"<button class='btn-practise' id='setLeaderboard'>🏆 Leaderboard</button>"
     +"<button class='btn-share' id='setShare'>↗ Share game</button></div>"
@@ -2878,9 +2878,6 @@ function renderSettings(){
     +"<div class='set-label'>Sound</div><div class='seg'>"
     +"<button class='seg-btn"+(!save.muted?" on":"")+"' data-sound='on'>🔊 On</button>"
     +"<button class='seg-btn"+(save.muted?" on":"")+"' data-sound='off'>🔇 Off</button></div>"
-    +"<div class='set-label'>Play</div><div class='set-actions'>"
-    +"<button class='btn-practise' id='setPractise'>🎯 Practise</button>"
-    +"<button class='btn-rush' id='setRush'>🍔💨 Burger Rush</button></div>"
     +"<div class='set-label'>Microphone</div><div class='set-actions' style='grid-template-columns:1fr'>"
     +"<button class='btn-practise' id='setMicTest'>🎤 Test microphone</button></div>"
     +"<div class='set-label'>Dewi's outfits · ⭐ "+save.totalPerfect+"</div>"+unlocks
@@ -2889,7 +2886,6 @@ function renderSettings(){
       ?"<div class='set-label'>This device</div><div class='set-actions' style='grid-template-columns:1fr'>"
        +"<button class='btn-read' id='setInstall'>📲 Add to Home Screen</button></div>"
       :"")
-    +"<div class='version-line'>The RAWR Burger · updated 22 Dec 2026</div>"
     +"</div>";
   document.getElementById("settingsClose").addEventListener("click",function(){sndPop();closeSettings();});
   document.getElementById("setLeaderboard").addEventListener("click",function(){
@@ -2904,10 +2900,6 @@ function renderSettings(){
   settingsEl.querySelectorAll("[data-sound]").forEach(function(b){
     b.addEventListener("click",function(){save.muted=b.getAttribute("data-sound")==="off";
       persist();if(!save.muted)sndPop();renderSettings();});});
-  document.getElementById("setPractise").addEventListener("click",function(){
-    settingsEl.classList.remove("open");S.practiceReturn="cover";renderPractice();});
-  document.getElementById("setRush").addEventListener("click",function(){
-    settingsEl.classList.remove("open");renderRush();});
   document.getElementById("setMicTest").addEventListener("click",function(){
     settingsEl.classList.remove("open");
     if(S.screen==="mictest"){renderMicTest(S.micTestReturn||"first");return;}

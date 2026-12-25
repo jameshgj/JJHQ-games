@@ -1153,11 +1153,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <h2 id="settings-title">⚙️ Settings</h2>
         <button type="button" class="close-btn" data-close-panel aria-label="Close settings">✕</button>
       </div>
-      <div class="btn-row">
-        <button class="btn btn-ghost" id="settings-redo" type="button">🎤 Change mode</button>
-        <button class="btn btn-ghost" id="settings-how" type="button">❓ How to play</button>
-      </div>
-      <button class="btn btn-ghost" id="settings-profile" type="button" style="width:100%;margin-top:10px">👤 Profile — who’s playing</button>
       <button class="btn btn-ghost voice-only" id="settings-recal" type="button" style="width:100%;margin-top:10px">🔊 Recalibrate my hover volume</button>
       <button class="btn btn-ghost share-btn" id="share-game" type="button" aria-label="Share this game" style="width:100%;margin-top:10px">↗ Share</button>
       <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
@@ -1167,12 +1162,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
         <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
       </div>
-      <div class="range-label voice-only">MIC SENSITIVITY (VOICE MODE)</div>
+      <div class="range-label voice-only" style="margin-top:18px">MIC SENSITIVITY (VOICE MODE)</div>
       <div class="ranges sensitivity voice-only">
         <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
         <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
       </div>
-      <div class="range-label" id="skin-label">🐦 BIRD SKINS — COLLECT 🌸 NECTAR</div>
+      <div class="range-label" id="skin-label" style="margin-top:18px">🐦 BIRD SKINS — COLLECT 🌸 NECTAR</div>
       <div class="skin-row" id="skin-row" role="group" aria-label="Choose your bird skin"></div>
       <div class="range-label">SOUND</div>
       <div class="ranges">
@@ -1186,7 +1181,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <div><span class="ic">👆</span><span><b>Tap:</b> tap or press Space to flap</span></div>
         <div><span class="ic">🌸</span><span>Clear levels, collect nectar, unlock skins</span></div>
       </div>
-      <p class="fineprint">Voice stays on this device. Scores go to the family leaderboard.</p>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
     </div>
   </div>
@@ -2254,7 +2248,7 @@ function closePanels() {
 }
 
 $('open-settings').addEventListener('click', function () { openPanel('settings'); });
-$('settings-profile').addEventListener('click', function () { openPanel('profile'); });
+($('settings-profile')||{addEventListener:function(){}}).addEventListener('click', function () { openPanel('profile'); });
 $('change-answers').addEventListener('click', function () { enterWizard(1); });
 $('teaser').addEventListener('click', function () {
   boardMode = profileMode;
@@ -2297,8 +2291,8 @@ $('wizard-finish').addEventListener('click', function () {
   wizardMode = false;
   showWizardStep(5, true);
 });
-$('settings-redo').addEventListener('click', function () { enterWizard(1); });
-$('settings-how').addEventListener('click', function () { enterWizard(1); });
+($('settings-redo')||{addEventListener:function(){}}).addEventListener('click', function () { enterWizard(1); });
+($('settings-how')||{addEventListener:function(){}}).addEventListener('click', function () { enterWizard(1); });
 /* In-app-browser escape banner. WhatsApp/Facebook/etc. open links in
    their own browser, which blocks the microphone — and no page can
    stop that. So detect it (known in-app user agents, generic Android

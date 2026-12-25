@@ -609,10 +609,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <section class="screen" id="s-settings">
  <div class="toprow"><button class="iconBtn backBtn" type="button" id="settingsBackTop" aria-label="Back" title="Back"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M31 8 L15 24 L31 40" fill="none" stroke="#fff7ea" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="35" cy="10" r="3.2" fill="#ef476f"/><circle cx="35" cy="38" r="3.2" fill="#06d6a0"/></svg></button><h1>Settings</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
  <button class="menuRow" id="howBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#1f9d63" stroke="#0f6b3e" stroke-width="2.5"/><path d="M18 17a6.5 6.5 0 1 1 9 5.6c-2 1-3 2-3 4.4" stroke="#fff7ea" stroke-width="4.4" fill="none" stroke-linecap="round"/><circle cx="24" cy="34.5" r="2.8" fill="#ffd166"/></svg></span><span class="grow">How to play<small>Slide, drop, four in a row</small></span><span class="chev">&#8250;</span></button>
- <button class="menuRow" id="soundBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a14 14 0 0 1 14 14c0 9 3 12 5 14H5c2-2 5-5 5-14A14 14 0 0 1 24 6z" fill="#c62828" stroke="#7f1414" stroke-width="2"/><circle cx="24" cy="40" r="4.6" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><path d="M16 15a9 9 0 0 1 6-5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/></svg></span><span class="grow"><span id="soundLabel">Sound on</span><small>Tap to switch — check your silent switch too</small></span><span class="chev">&#8250;</span></button>
- <button class="menuRow" id="nameBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 6h17l19 19-17 17L6 23z" fill="#ffd166" stroke="#9a6203" stroke-width="2.5" stroke-linejoin="round"/><circle cx="15" cy="15" r="4" fill="#14532d"/></svg></span><span class="grow">Your name<small id="nameLabel"></small></span><span class="chev">&#8250;</span></button>
+ <button class="menuRow" id="soundBtn"><span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6a14 14 0 0 1 14 14c0 9 3 12 5 14H5c2-2 5-5 5-14A14 14 0 0 1 24 6z" fill="#c62828" stroke="#7f1414" stroke-width="2"/><circle cx="24" cy="40" r="4.6" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><path d="M16 15a9 9 0 0 1 6-5" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".75"/></svg></span><span class="grow"><span id="soundLabel">Sound on</span><small>Tap to switch</small></span><span class="chev">&#8250;</span></button>
  <div id="settingsGameActions"></div>
- <p class="settingsNote">Live competitive: games wait for the other player, so you can play live or over days.</p>
  <button class="big" id="settingsBack">Done</button>
 </section>
 
@@ -770,7 +768,7 @@ var settingsReturn="s-entry";
 document.querySelectorAll("[data-settings]").forEach(function(b){b.onclick=function(){
  settingsReturn=b.getAttribute("data-settings");paintSettings();show("s-settings")}});
 var settingsGameGid=null;
-function paintSettings(){$("nameLabel").textContent=myName()?("Playing as "+myName()):"Not set yet";
+function paintSettings(){
  var g=settingsGameGid?lobbyGames[settingsGameGid]:(mode&&mode.kind==="family"?lobbyGames[mode.gid]:null);
  $("settingsGameActions").style.display=g?"":"none";
  if(g)paintSettingsDelete(g)}
@@ -798,7 +796,6 @@ $("howBtn").onclick=function(){show("s-how")};
 $("howBack").onclick=function(){show("s-settings")};
 var nameReturn="s-lobby";
 $("nameBackTop").onclick=function(){show(nameReturn==="s-settings"?"s-settings":"s-entry")};
-$("nameBtn").onclick=function(){nameReturn="s-settings";$("nameInput").value=myName();show("s-name")};
 function paintSound(){$("soundLabel").textContent=soundOn?"Sound on":"Sound off"}
 $("soundBtn").onclick=function(){if(soundOn)sndMenu("gear");soundOn=!soundOn;try{localStorage.setItem("c4_sound",soundOn?"1":"0")}catch(e){}paintSound();if(soundOn)setTimeout(sndPreview,140)}; paintSound();
 /* Menu button click sounds (James, 24 Dec): ONE delegated listener for every

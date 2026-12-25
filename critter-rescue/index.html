@@ -643,8 +643,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p style="font-weight:800;color:var(--ink-soft);margin:.2em 0">Most critters rescued, all levels together.</p>
       <ol class="board-list" id="boardList"><li>Loading… 🐾</li></ol>
       <div class="name-row">
-        <input id="boardName" maxlength="24" placeholder="Your name" autocomplete="off" />
-        <button class="small-btn" id="boardSaveName">Save name</button>
         <button class="small-btn" id="boardRefresh">↻ Refresh</button>
       </div>
       <button class="small-btn back-btn" data-back>← Back</button>
@@ -656,13 +654,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="card">
       <h2>⚙️ Settings</h2>
       <div class="gear-row"><span class="grow">🔊 Sounds</span><button class="toggle" id="gearMute" aria-pressed="false">On</button></div>
-      <div class="gear-row"><span class="grow">🔊 Test sounds (check silent switch!)</span><button class="toggle" id="gearTest">Play</button></div>
+      <div class="gear-row"><span class="grow">🔊 Test sounds</span><button class="toggle" id="gearTest">Play</button></div>
       <div class="gear-row"><span class="grow">🐢 Calm mode (less wiggling)</span><button class="toggle" id="gearCalm" aria-pressed="false">Off</button></div>
       <div class="gear-row"><span class="grow">🎄 Christmas mode (Santa hats + snow)</span><button class="toggle" id="gearXmas" aria-pressed="true">On</button></div>
-      <div class="name-row">
-        <input id="gearName" maxlength="24" placeholder="Your name" autocomplete="off" />
-        <button class="small-btn" id="gearSaveName">Save name</button>
-      </div>
       <div class="gear-row" style="margin-top:26px">
         <span class="grow">Start the adventure over?</span>
         <button class="toggle danger" id="resetBtn">Reset progress</button>
@@ -2975,7 +2969,6 @@ function saveName(input){
   var name=input.value.trim().slice(0,24);
   if(!name){ toast("Type a name first! ✏️"); return; }
   storeSet("jjhq_player_name",name);
-  $("boardName").value=name; $("gearName").value=name;
   postScore();
   toast("Hello, "+name+"! 👋 Your rescues will go on the board.");
 }
@@ -3044,8 +3037,6 @@ $("stepGo").onclick=function(){
 };
 $("stepLevels").onclick=function(){ buildLevelGrid(); showScreen("levels"); };
 $("boardRefresh").onclick=loadBoard;
-$("boardSaveName").onclick=function(){ saveName($("boardName")); setTimeout(loadBoard,900); };
-$("gearSaveName").onclick=function(){ saveName($("gearName")); };
 document.querySelectorAll("[data-back]").forEach(function(b){
   b.onclick=function(){ refreshOrientationUI();
 showScreen("entry"); };
@@ -3247,8 +3238,6 @@ window.__critterTest=function(){
 
 /* ---------------- init ---------------- */
 refreshMute(); refreshCalm(); refreshXmas();
-$("boardName").value=playerName();
-$("gearName").value=playerName();
 deviceId();
 flushOutbox();
 visitPing();
@@ -3611,7 +3600,7 @@ body{background:linear-gradient(180deg,#bfe6f7 0%,#e8f7ff 46%,#cdeecb 78%,#8fd18
 #screen-entry .entry-progress{padding-bottom:10px}
 @media(max-width:380px){#screen-entry #playBtn{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;left:calc(50% - 32px + 12.5vw)!important}}
 </style>
-<style id="jjhq-name-homepage-only">#boardName,#gearName,#boardSaveName,#gearSaveName{display:none!important}</style>
+
 <style id="jjhq-critter-entry-lift2">#screen-entry .jjhq-hero-wrap{width:230vw!important;margin-left:-65vw!important;margin-top:7dvh!important}
 #screen-entry #playBtn{left:calc(50% - 36px + 32.5vw)!important}
 @media(max-width:380px){#screen-entry #playBtn{left:calc(50% - 32px + 32.5vw)!important}}</style>
