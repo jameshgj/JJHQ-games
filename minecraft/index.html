@@ -4118,5 +4118,31 @@ try{
 }catch(e){}
 })();
 </script><script src="../updates.js" defer></script>
-<script src="../music.js"></script><script>JJHQMusic.start("minecraft")</script></body>
+<script src="../music.js"></script><script>JJHQMusic.start("minecraft")</script><style id="jjhq-circle-play">/* Battleships-style Play (James, 25 Dec 2026): big partially-transparent
+   glass circle, play triangle only, gentle bob — same on every game. */
+@keyframes jjhqPlayBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#playBtn{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;border-radius:50%!important;
+ padding:0!important;margin-left:auto!important;margin-right:auto!important;display:grid!important;place-items:center;
+ font-size:0!important;color:#fff;overflow:hidden;flex:0 0 auto;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(170,255,170,.36) 58%,rgba(170,255,170,.24))!important;
+ border:2px solid rgba(255,255,255,.45)!important;
+ box-shadow:0 8px 20px rgba(0,18,36,.25),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.14)!important;
+ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
+ animation:jjhqPlayBob 2.6s ease-in-out infinite;text-shadow:none!important}
+#playBtn svg{width:28px;height:28px;display:block;filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
+#playBtn:active{transform:scale(.94)}
+@media(max-width:380px){#playBtn{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}#playBtn svg{width:25px;height:25px}}
+@media(prefers-reduced-motion:reduce){#playBtn{animation:none}}
+#playBtn{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(60,150,60,.42) 58%,rgba(60,150,60,.30))!important}
+
+</style>
+<script>(function(){var b=document.getElementById("playBtn");if(!b)return;
+var TRI='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';var busy=false;
+function apply(){if(busy)return;var t=(b.textContent||"").replace(/\s+/g," ").trim();
+ if(t&&t!=="▶")b.setAttribute("aria-label",t.replace(/^▶\s*/,"")||"Play");
+ if(!b.querySelector("svg")){busy=true;b.innerHTML=TRI;busy=false;}}
+apply();
+new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree:true});
+})();</script>
+</body>
 </html>

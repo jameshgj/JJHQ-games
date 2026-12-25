@@ -41,7 +41,7 @@ T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",
  chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
  mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
- elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#cal-overlay",rawr:null,connectfour:"#s-game.on,#s-game.active"};
+ elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function mutedFor(name){
  try{
@@ -182,7 +182,7 @@ function chain(ac,th){
 var cur=null;
 function visible(el){if(!el)return false;var s=getComputedStyle(el);
  return s.display!=="none"&&s.visibility!=="hidden"&&el.getClientRects().length>0}
-var MENU={critter:"#screen-entry",minecraft:"#menuOverlay",humbird:"#warm-menu,#over-menu"};
+var MENU={critter:"#screen-entry",minecraft:"#menuOverlay",humbird:"#start-overlay,#warm-menu,#over-menu",rawr:"#startBtn"};
 function ducked(name){
  if(MENU[name]){try{var ms=document.querySelectorAll(MENU[name]);
   for(var j=0;j<ms.length;j++)if(visible(ms[j]))return false}catch(e){}}
@@ -198,32 +198,36 @@ function start(name){
  var ch=chain(ac,th);
  cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false};
  function level(){if(mutedFor(name)||document.hidden)return 0;
-  return ducked(name)?th.duck:.9}
+  return ducked(name)?(th.duck===0?0:Math.max(.55,th.duck*2.4)):1.7}
  function tick(){
   if(!cur)return;
   var lv=level();
-  cur.master.gain.setTargetAtTime(lv,ac.currentTime,.4);
+  cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
   if(lv>0&&cur.started){
    if(cur.next<ac.currentTime+.05)cur.next=ac.currentTime+.08;
    while(cur.next<ac.currentTime+.9){
     cur.next+=scheduleBar(ac,cur.bus,th,cur.bar,cur.next);cur.bar++}}
  }
  function gesture(){
-  if(!cur||mutedFor(name))return;
-  if(ac.state==="suspended")ac.resume();
+  if(!cur)return;
+  if(ac.state!=="running"){try{var p=ac.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  if(!cur.unlocked){cur.unlocked=true;
+   try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
+    src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
+  if(mutedFor(name))return;
   cur.started=true;tick()}
- document.addEventListener("pointerdown",gesture,{capture:true});
+ ["pointerdown","touchend","click"].forEach(function(ev){
+  document.addEventListener(ev,gesture,{capture:true,passive:true})});
  document.addEventListener("keydown",gesture,{capture:true});
- document.addEventListener("click",function(e){
-  var b=e.target.closest&&e.target.closest("button,a");
-  if(!b)return;var txt=(b.textContent||"").trim();
-  if(/^(▶\s*)?(play|start|bowl|hide my fleet|challenge|new battle)/i.test(txt))cur.clickDuck=true;
-  if(/menu|home|back|entry/i.test(txt)&&!/play/i.test(txt))cur.clickDuck=false;
- },{capture:true});
+ /* No click-duck (James, 25 Dec: music not noticed): tapping Play
+    used to duck/silence the loop before it was ever heard. Gameplay
+    ducking is by the DUCK screen selectors only. */
  document.addEventListener("visibilitychange",tick);
  cur.timer=setInterval(tick,420);
  window.__jjhqMusic={name:name,isOn:function(){return !!(cur&&cur.started&&level()>0)},
-  level:level,bar:cur.bar};
+  level:level,state:function(){return ac.state},
+  gain:function(){return cur.master.gain.value},
+  started:function(){return !!cur.started},bar:function(){return cur.bar}};
 }
 window.JJHQMusic={start:start,themes:T,
  renderOffline:function(name,bars){
