@@ -2,13 +2,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#06283d"><meta name="color-scheme" content="dark"><meta name="description" content="North Pole Battleships — Santa's fleet vs yours! Challenge anyone in the family, take turns over days or battle live, with torpedoes, salvos and radar.">
 <meta property="og:title" content="North Pole Battleships"><meta property="og:description" content="Hide Santa's fleet, call your shot — B5! Torpedoes, salvos and radar. Play anyone, over days or live!">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D3&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:alt" content="North Pole Battleships — hide Santa's fleet and call your shot!">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/">
-<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fnorth-pole-battleships%2Fpromo.svg%3Fv%3D3&amp;output=png&amp;w=1200&amp;h=630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../icon.svg"><link rel="apple-touch-icon" href="../icon.svg"><title>North Pole Battleships</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -1563,10 +1563,6 @@ function rebuildRadarMarks(g){
   if(found)found.forEach(function(c){
    if(g.radarMarks.some(function(m){return m.c===c}))return;
    g.radarMarks.push({c:c,count:null,cells:radarPatch(c),retro:true});changed=true})}
- if(changed&&!g.lastWpnResult&&g.radarMarks.length){
-  var last=g.radarMarks[g.radarMarks.length-1];
-  if(last.count!=null)g.lastWpnResult={w:"radar",c:last.c,hits:last.count,
-   text:"📡 Radar "+coord(last.c)+": ◎"+last.count+" ship square"+(last.count===1?"":"s")+" hiding"}}
  return changed}
 function loadGames(){Object.keys(games).forEach(function(id){var g=games[id];
  g.myShots=new Set(g.myShots||[]);g.myHits=new Set(g.myHits||[]);g.oppShots=new Set(g.oppShots||[]);
@@ -2370,13 +2366,9 @@ function renderBattle(){if(!cur)return;var g=cur;
  positionOverlays($("battleBoard"));
  /* Persistent weapon results (James, 25 Dec 00:08 PT) */
  var wr=$("wpnResult");
- if(wr){var wrText=g.lastWpnResult?g.lastWpnResult.text:null;
-  /* radar result bar stays honest as the patch is struck, and is
-     rebuilt for retro marks that had no stored result */
-  if(g.oppFleet&&(g.radarMarks||[]).length&&(!g.lastWpnResult||g.lastWpnResult.w==="radar")){
-   var lm=g.radarMarks[g.radarMarks.length-1];
-   var rem=lm.cells.filter(function(i){return shipAt(g.oppFleet,i)&&!g.myHits.has(i)}).length;
-   wrText="📡 Radar "+coord(lm.c)+": ◎"+rem+" ship square"+(rem===1?"":"s")+" still hiding"}
+ if(wr){/* radar: badge on patch suffices, no result line (James);
+    salvo/torpedo keep persistent result line */
+  var wrText=(g.lastWpnResult&&g.lastWpnResult.w!=="radar")?g.lastWpnResult.text:null;
   if(wrText&&!viewMine){wr.hidden=false;wr.textContent=wrText}else wr.hidden=true}
  if(!viewMine&&rebuildRadarMarks(g))saveGames();
  if(!viewMine&&g.oppFleet)(g.radarMarks||[]).forEach(function(m){
@@ -2477,7 +2469,6 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    if(shipAt(g.oppFleet,i)&&!g.myHits.has(i))count++}
   g.radarMarks=(g.radarMarks||[]).filter(function(m){return m.c!==cell});
   g.radarMarks.push({c:cell,count:count,cells:weaponCells("radar",cell)});
-  g.lastWpnResult={w:w,c:cell,hits:count,text:"📡 Radar "+coord(cell)+": ◎"+count+" ship square"+(count===1?"":"s")+" hiding"};
   setTimeout(function(){SFX.sonar()},650);bigCall(ico("radar")+count);say("Radar. "+coord(cell)[0]+" "+coord(cell).slice(1)+". "+count+" ship square"+(count===1?"":"s")+" hiding there.",800);
   logLine(g,"Radar "+coord(cell)+": "+count+" ship square"+(count===1?"":"s")+" in the patch.");
   postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;aimCell=null;lockedCell=null;lockedWpn=null;saveGames();renderBattle();return}
