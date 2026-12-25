@@ -1024,8 +1024,8 @@ else show();
   var HOST="progressive-drawing-game";
   var CFG={
     "connect-four":{anchor:"#entryHero",wins:true,boards:[[HOST,"c4-wins"]]},
-    "elf-bowling":{anchor:"#s-entry .chiprow",boards:[[HOST,"elf-bowling-5"],[HOST,"elf-bowling-10"]]},
-    "brighton-seagull":{anchor:"#best-line",boards:[[HOST,"seagull-gentle"],[HOST,"seagull-cheeky"],[HOST,"seagull-menace"]]},
+    "elf-bowling":{anchor:"#s-entry .chiprow",boards:[[HOST,"elf-bowling-5"]]},
+    "brighton-seagull":{anchor:"#best-line",boards:[[HOST,"seagull-cheeky"],[HOST,"seagull-menace"]]},
     "critter-rescue":{anchor:"#screen-entry .entry-row",boards:[[HOST,"critter-all"]]},
     "humbird":{anchor:".play-secondary",boards:[["voice-flappy-bird-arena","kid"],["voice-flappy-bird-arena","easy"],["voice-flappy-bird-arena","normal"],["voice-flappy-bird-arena","tap-kid"],["voice-flappy-bird-arena","tap-easy"],["voice-flappy-bird-arena","tap-normal"]]},
     "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"]]},
@@ -1101,4 +1101,36 @@ else show();
     chip.textContent="🏆 Top: "+top+" · "+fmt(best[top])+
       (me&&top.toLowerCase()===me.toLowerCase()?" — that's you!":you)+" ›";
   }).catch(function(){});
+})();
+
+/* Custom SVG chrome icons (James, 25 Dec 2026): gear/info/trophy/
+   speaker/mode emoji replaced with consistent drawn icons everywhere. */
+(function(){
+ var S={
+ gear:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M24 6l3 6 6-2 2 6 6 1-2 6 5 4-5 4 2 6-6 1-2 6-6-2-3 6-3-6-6 2-2-6-6-1 2-6-5-4 5-4-2-6 6-1 2-6 6 2z" fill="#8fb6c9" stroke="#5b8296" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#eaf6fb" stroke="#5b8296" stroke-width="2.5"/></svg>',
+ info:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><circle cx="24" cy="24" r="17" fill="#ffd166" stroke="#d99a16" stroke-width="2.5"/><path d="M19 17a5.5 5.5 0 1 1 7 5c-1.6.7-2 1.6-2 4" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#7a4a00"/></svg>',
+ trophy:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:24px;height:24px;display:inline-block;vertical-align:-5px"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffcf4d" stroke="#d99a16" stroke-width="2"/><path d="M14 9H7a7 7 0 0 0 8 7M34 9h7a7 7 0 0 1-8 7" fill="none" stroke="#d99a16" stroke-width="3"/><path d="M24 24v7M15 40h18M19 31h10l2 9H17z" fill="#ffcf4d" stroke="#d99a16" stroke-width="2" stroke-linejoin="round"/></svg>',
+ speaker:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#7fc8e8" stroke="#3d7ea6" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#3d7ea6" stroke-width="3" stroke-linecap="round"/></svg>',
+ mute:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#b9c6cc" stroke="#71838c" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#e2574c" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ mic:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><rect x="19" y="5" width="10" height="22" rx="5" fill="#5b7a8c"/><path d="M13 22a11 11 0 0 0 22 0M24 33v8M16 43h16" fill="none" stroke="#5b7a8c" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ scream:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><circle cx="24" cy="24" r="17" fill="#ffd166"/><circle cx="17" cy="20" r="2.6" fill="#5b3a00"/><circle cx="31" cy="20" r="2.6" fill="#5b3a00"/><ellipse cx="24" cy="32" rx="5" ry="7" fill="#5b3a00"/><path d="M6 12l5 5M42 12l-5 5" stroke="#e2574c" stroke-width="3" stroke-linecap="round"/></svg>',
+ tap:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><path d="M24 5v14M15 10l4 8M33 10l-4 8" stroke="#ffb703" stroke-width="3.4" stroke-linecap="round"/><path d="M17 42V24a4 4 0 0 1 8 0v-3a4 4 0 0 1 8 1v9a13 13 0 0 1-13 13h-1a12 12 0 0 1-10-6l-4-8a4 4 0 0 1 7-3l5 6z" fill="#ffd9a8" stroke="#d99a5b" stroke-width="2" stroke-linejoin="round"/></svg>'};
+ var single={'⚙️':'gear','⚙':'gear','❓':'info','🏆':'trophy','🔊':'speaker','🔇':'mute','🔔':'speaker'};
+ var lead={'🎤':'mic','😱':'scream','👆':'tap'};
+ function swap(){
+  document.querySelectorAll('button,a').forEach(function(el){
+   if(el.dataset.jjhqIcon)return;
+   var t=(el.textContent||'').trim();
+   if(single[t]){el.dataset.jjhqIcon=single[t];el.innerHTML=S[single[t]];return;}
+   if(el.classList.contains('jjhq-top-chip')&&t.indexOf('🏆')===0){
+     el.dataset.jjhqIcon='chip';el.innerHTML=S.trophy+' '+t.slice(2);return;}
+   var first=t.slice(0,2);
+   if(lead[first]&&el.children.length===0){el.dataset.jjhqIcon=lead[first];
+     el.innerHTML=S[lead[first]]+' '+t.slice(2);}
+  });
+ }
+ function start(){swap();new MutationObserver(function(m){
+   var need=false;m.forEach(function(x){if(x.type==='childList')need=true;});
+   if(need)swap();}).observe(document.body,{childList:true,subtree:true});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

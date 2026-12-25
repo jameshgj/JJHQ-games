@@ -2026,6 +2026,8 @@ function renderWizard() {
   $('wizard-brand').hidden = wizardStep === 5;
 }
 function showWizardStep(n, focus) {
+  /* Known name (shared jjhq_player_name): never ask again. */
+  if (n === 4) { try { var kn = (localStorage.getItem('jjhq_player_name') || '').trim(); if (kn) { if (gameHandle && gameHandle.markSetupDone) gameHandle.markSetupDone(); wizardMode = false; n = 5; } } catch (e) {} }
   wizardStep = n;
   if (n === 4) {
     /* Prefill the shared/profile name; a still-default slot name
@@ -5454,5 +5456,11 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 
 .jjhq-home-inline{top:14px!important}
 </style>
+<style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
+#start-mic{position:absolute!important;left:calc(50% - 108px)!important;z-index:6!important;margin:0!important;bottom:2px}
+@media(max-width:380px){#start-mic{left:calc(50% - 98px)!important}}
+.play-hero{position:relative}
+</style>
+<script>(function(){try{var b=document.getElementById('start-mic'),h=document.querySelector('.play-hero');if(b&&h){h.removeAttribute('aria-hidden');h.appendChild(b);}}catch(e){}})();</script>
 </body>
 </html>

@@ -362,9 +362,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="menu-body">
       <h2 class="q-title">How hard?</h2>
       <div class="options" id="difficulty-options">
-        <button class="option" data-diff="gentle"><span class="emo">🐣</span><span><span class="opt-name">Gentle</span><span class="opt-desc">60 seconds · easy</span></span></button>
-        <button class="option" data-diff="cheeky"><span class="emo">🐦</span><span><span class="opt-name">Cheeky</span><span class="opt-desc">45 seconds</span></span></button>
-        <button class="option" data-diff="menace"><span class="emo">🌪️</span><span><span class="opt-name">Seagull Menace</span><span class="opt-desc">45 seconds · wind!</span></span></button>
+        <button class="option" data-diff="cheeky"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:34px;height:34px;display:block"><ellipse cx="22" cy="28" rx="13" ry="9" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M14 24 Q4 12 2 20 Q10 30 16 30Z" fill="#eef6f9" stroke="#b9d6e2" stroke-width="2"/><circle cx="34" cy="20" r="7" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M40 19 L47 22 L40 25Z" fill="#ff9f2e"/><circle cx="36" cy="18" r="1.8" fill="#123a4d"/><path d="M20 37 l-2 6 M27 37 l1 6" stroke="#ff9f2e" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><span class="opt-name">Cheeky</span><span class="opt-desc">45 seconds</span></span></button>
+        <button class="option" data-diff="menace"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:34px;height:34px;display:block"><path d="M4 14 h18 a5 5 0 1 0-5-5 M2 24 h24 a5 5 0 1 1-5 5 M6 34 h14" fill="none" stroke="#37b6d9" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="27" rx="11" ry="8" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><circle cx="39" cy="20" r="6" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M44 19 L48 21.5 L44 24Z" fill="#ff9f2e"/><circle cx="41" cy="18" r="1.6" fill="#123a4d"/><path d="M34 15 l6-3" stroke="#123a4d" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><span class="opt-name">Seagull Menace</span><span class="opt-desc">45 seconds · wind!</span></span></button>
       </div>
       <button class="back-btn" id="q1-back">‹ Back</button>
     </div>
@@ -536,7 +535,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <div id="results-board"></div>
           <div class="stack">
             <button class="primary-btn" id="again-btn">▶ Play again</button>
-            <button class="ghost-btn" id="change-btn">🐦 Change difficulty / name</button>
+            <button class="ghost-btn" id="change-btn">Change mode</button>
             <a class="ghost-btn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
           </div>
         </div>
@@ -549,9 +548,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="sheet" role="dialog" aria-label="Leaderboard">
       <div class="sheet-head"><h2>🏆 Leaderboard</h2><button class="close-btn" data-close="board-sheet" aria-label="Close">✕</button></div>
       <div class="board-tabs" id="board-tabs">
-        <button data-board="gentle">🐣 Gentle</button>
-        <button data-board="cheeky">🐦 Cheeky</button>
-        <button data-board="menace">🌪️ Menace</button>
+        <button data-board="cheeky">Cheeky</button>
+        <button data-board="menace">Seagull Menace</button>
       </div>
       <ol class="board-list" id="board-list"></ol>
       <p class="board-note" id="board-note"></p>
@@ -577,7 +575,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button class="ghost-btn" id="gear-practice-btn">🎓 Practice flying</button>
         <button class="ghost-btn" id="gear-mute-btn">🔊 Sound: on</button>
         <button class="ghost-btn" id="gear-xmas-btn">🎄 Christmas: on</button>
-        <button class="ghost-btn" id="gear-change-btn">🐦 Change difficulty / name</button>
+        <button class="ghost-btn" id="gear-change-btn">Change mode</button>
         <button class="ghost-btn" id="gear-board-btn">🏆 Leaderboard</button>
       </div>
     </div>
@@ -594,7 +592,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 var HOME_URL = "https://jameshgj.github.io/JJHQ-games/";
 var LB_ENDPOINT = "https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
 var DIFFS = {
-  gentle: { label: "Gentle", emoji: "🐣", time: 60, humans: 4, speed: [26, 48], umbrella: 0.10, carrier: 0.38, waver: 0.14, gusts: false },
   cheeky: { label: "Cheeky", emoji: "🐦", time: 45, humans: 5, speed: [40, 72], umbrella: 0.20, carrier: 0.36, waver: 0.22, gusts: false },
   menace: { label: "Seagull Menace", emoji: "🌪️", time: 45, humans: 6, speed: [58, 98], umbrella: 0.34, carrier: 0.34, waver: 0.30, gusts: true }
 };
@@ -625,7 +622,7 @@ function coarseUA() {
 /* ---------- player identity / settings ---------- */
 var player = {
   name: (store("jjhq_player_name") || "").trim(),
-  difficulty: DIFFS[store("brighton_seagull_difficulty")] ? store("brighton_seagull_difficulty") : null
+  difficulty: store("brighton_seagull_difficulty")==="menace" ? "menace" : (store("brighton_seagull_difficulty") ? "cheeky" : null) /* Gentle dropped: migrate to Cheeky */
 };
 var muted = store("brighton_seagull_muted") === "1";
 var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, on by default Dec */
@@ -990,7 +987,7 @@ function showScreen(name) {
 }
 function refreshPlayPage() {
   var d = DIFFS[player.difficulty || "cheeky"];
-  $("choice-chip").textContent = d.emoji + " " + d.label + " · " + (player.name || "Player") + " — tap to change";
+  $("choice-chip").textContent = d.label + " · " + (player.name || "Player") + " — tap to change";
   var best = localBest(player.difficulty || "cheeky");
   $("best-line").textContent = best > 0 ? "⭐ Your best on " + d.label + ": " + best : "";
   $("practice-line").textContent = "";
@@ -1011,7 +1008,8 @@ Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option")
     player.difficulty = btn.getAttribute("data-diff");
     store("brighton_seagull_difficulty", player.difficulty);
     markSelectedDiff();
-    $("name-input").value = player.name || "";
+    if (player.name) { showScreen("play"); return; } /* known name: never ask again */
+    $("name-input").value = "";
     showScreen("q2");
     setTimeout(function () { try { $("name-input").focus({ preventScroll: true }); } catch (e) {} }, 60);
   });
@@ -2465,7 +2463,7 @@ function startGame(practice) {
     /* opening cast: guaranteed snacks so the steal is on from second one */
     spawnHuman({ x: W * 0.22, dir: 1, carrier: "chips", umbrella: false, hat: "cap", special: null });
     spawnHuman({ x: W * 0.78, dir: -1, carrier: christmas ? "pie" : "ice", umbrella: false, hat: "sun", special: christmas ? "santa" : null });
-    spawnHuman({ x: W * 0.52, dir: -1, carrier: null, umbrella: diff !== "gentle", hat: "bobble", special: christmas ? "elf" : null });
+    spawnHuman({ x: W * 0.52, dir: -1, carrier: null, umbrella: true, hat: "bobble", special: christmas ? "elf" : null });
     if (christmas) spawnHuman({ x: W * 0.08, dir: 1, carrier: null, umbrella: false, special: "royal" });
     while (G.humans.length < G.cfg.humans) {
       var sx3 = rand(30, W - 30), tries = 0;
@@ -3175,6 +3173,21 @@ border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18
 backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:126px!important;left:auto!important}
 #board-btn{display:none!important}
 h1{padding-right:174px;text-align:left!important;margin-left:16px}
+</style>
+<style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
+#play-btn{position:absolute!important;left:calc(50% - 31px)!important;z-index:6!important;margin:0!important;bottom:10px}
+@media(max-width:380px){#play-btn{left:calc(50% - 28px)!important}}
+.hero{position:relative}
+</style>
+<script>(function(){try{var b=document.getElementById('play-btn'),h=document.querySelector('.hero');if(b&&h){h.removeAttribute('aria-hidden');h.appendChild(b);}}catch(e){}})();</script>
+<style id="jjhq-brighton-entry">/* Brighton entry rebuild (James, 25 Dec 2026): header scene always
+   visible, Play inside it, no empty gap. */
+#screen-play .hero{display:block!important;height:clamp(190px,34dvh,260px);position:relative}
+#screen-play .hero svg{width:100%;height:100%}
+#screen-play .menu-body{flex:none;justify-content:flex-start;gap:10px;padding-top:14px}
+#screen-play .tagline{margin-bottom:8px}
+@media(max-height:640px){#screen-play .hero{height:170px}}
+.option .emo{display:grid;place-items:center}
 </style>
 </body>
 </html>

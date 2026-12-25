@@ -2463,5 +2463,11 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 .titleRow .homeBtn{right:14px!important;left:auto!important;position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;border-radius:50%!important;display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;border:2px solid rgba(140,140,140,.45)!important}
 h1{padding-right:118px}
 </style>
-<style>h1{font-size:25px!important;text-align:left!important;margin-left:14px}</style></body>
+<style>h1{font-size:25px!important;text-align:left!important;margin-left:14px}</style><style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
+#playBtn{position:absolute!important;left:calc(50% - 31px)!important;z-index:6!important;margin:0!important;bottom:14px}
+@media(max-width:380px){#playBtn{left:calc(50% - 28px)!important}}
+#scene{position:relative}
+</style>
+<script>(function(){try{var b=document.getElementById('playBtn'),s=document.getElementById('scene'),sb=document.getElementById('startBtns');if(b&&s){s.appendChild(b);var sync=function(){b.style.display=(sb&&sb.style.display==='none')?'none':'';};sync();if(sb)new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['style']});}}catch(e){}})();</script>
+</body>
 </html>

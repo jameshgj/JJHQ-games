@@ -184,7 +184,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <script>
 "use strict";const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let setup={frames:5,speed:"cosy",done:false};try{Object.assign(setup,JSON.parse(store.get("elf_setup")||"{}"))}catch(e){}
+let setup={frames:5,speed:"cosy",done:false};try{Object.assign(setup,JSON.parse(store.get("elf_setup")||"{}"))}catch(e){}setup.frames=5;/* 5 frames only (James, 25 Dec 2026) */
 let muted=store.get("elf_muted")==="1",best=+store.get("elf_best")||0;
 const playerName=()=>store.get("jjhq_player_name")||"";
 /* audio */
@@ -307,15 +307,14 @@ function drawCard(){const s=scoreRolls(G.rolls,setup.frames);$("card").innerHTML
 let santaTimer=0;function santaPop(){const m=G.msg||"";const icons=(m.match(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]\uFE0F?/gu)||[]).slice(0,3).join("");const pts=(m.match(/\+\d+/)||[""])[0];const el=$("santa");el.textContent=(icons||"🎅")+(pts?" "+pts+"⭐":"");el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");clearTimeout(santaTimer);santaTimer=setTimeout(()=>el.classList.remove("pop"),1600)}
 function updateHud(){$("frameLbl").textContent=G.bonusPhase?((G.bonusStage>=3?"⭐ Golden round ":"🎁 Bonus round "+(G.bonusStage||1)+"/2 ")+"●".repeat(Math.max(0,G.bonusThrows))+"○".repeat(Math.max(0,(G.bonusTotal||2)-G.bonusThrows))):("🎳 "+Math.min(G.frame+1,setup.frames)+"/"+setup.frames+" · 🧝"+standing());santaPop();drawCard()}
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id==="s-"+id));window.scrollTo(0,0)}
-function refreshEntry(){$("setupChip").textContent=`🎳 ${setup.frames} frames · ${setup.speed==="cosy"?"🐢 Cosy bends":"🐇 Wacky bends"} · ${playerName()||"no name yet"} — tap to change`;$("bestLine").textContent=best?"🏆 Your best: "+best:"";$("muteBtn").textContent=muted?"🔇":"🔊";$("gearMute").textContent=muted?"🔇 Sound: Off":"🔊 Sound: On"}
+function refreshEntry(){$("setupChip").textContent=`🎳 5 frames · ${setup.speed==="cosy"?"🐢 Cosy bends":"🐇 Wacky bends"} · ${playerName()||"no name yet"} — tap to change`;$("bestLine").textContent=best?"🏆 Your best: "+best:"";$("muteBtn").textContent=muted?"🔇":"🔊";$("gearMute").textContent=muted?"🔇 Sound: Off":"🔊 Sound: On"}
 /* questions */
 let qStep=0;
 function questions(){qStep=0;show("q");renderQ()}
-function renderQ(){$("dots").textContent=[0,1,2].map(i=>i<=qStep?"●":"○").join("");const b=$("qBody");
+function renderQ(){$("dots").textContent=[0,2].map(i=>i<=qStep?"●":"○").join("");const b=$("qBody");
  if(qStep===0){b.innerHTML=`<div class="q">How bendy?</div><button class="ans" data-s="cosy">🐢 Cosy — 5 bends, gentle roll</button><button class="ans" data-s="wacky">🐇 Wacky — 4 bends, faster roll</button>`;
-  b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{setup.speed=x.dataset.s;qStep=1;renderQ()})}
- else if(qStep===1){b.innerHTML=`<div class="q">How many frames?</div><button class="ans" data-f="5">🎳 5 frames — quick &amp; wacky</button><button class="ans" data-f="10">🏆 10 frames — full game</button>`;
-  b.querySelectorAll("[data-f]").forEach(x=>x.onclick=()=>{setup.frames=+x.dataset.f;qStep=2;renderQ()})}
+  b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{setup.speed=x.dataset.s;if(playerName()){setup.done=true;store.set("elf_setup",JSON.stringify(setup));refreshEntry();startGame()}else{qStep=2;renderQ()}})}
+
  else{b.innerHTML=`<div class="q">What's your name?</div><input id="nameIn" maxlength="16" value="${playerName().replace(/"/g,"&quot;")}" placeholder="Your name"><button class="ans" id="nameGo">🎁 Let's bowl!</button>`;
   $("nameGo").onclick=()=>{const n=$("nameIn").value.trim();if(n){store.set("jjhq_player_name",n);nameSetPing()}setup.done=true;store.set("elf_setup",JSON.stringify(setup));refreshEntry();startGame()}}}
 /* canvas */
@@ -927,4 +926,10 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 
 #s-entry h1{padding-right:118px}
 </style>
+<style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
+#playBtn{position:absolute!important;left:calc(50% - 31px)!important;z-index:6!important;margin:0!important;bottom:12px}
+@media(max-width:380px){#playBtn{left:calc(50% - 28px)!important}}
+.hero{position:relative}
+</style>
+<script>(function(){try{var b=document.getElementById('playBtn'),h=document.querySelector('.hero');if(b&&h)h.appendChild(b);}catch(e){}})();</script>
 </body></html>
