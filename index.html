@@ -852,6 +852,13 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
  border:1px solid rgba(255,255,255,.5);box-shadow:none}
 .bi-act:active{transform:translateY(1px) scale(.98)}
 .bi-act[disabled]{opacity:.65;cursor:default}
+.bell-viewall{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:999px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:900;background:rgba(255,255,255,.16);color:#fff}
+#bellAll{position:fixed;inset:0;z-index:100002;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 14px 30px;background:linear-gradient(180deg,#2b1a5e,#4b238f);color:#fff;font-family:"Baloo 2",system-ui,sans-serif}
+#bellAll[hidden]{display:none}
+.bell-all-head{display:flex;align-items:center;justify-content:space-between;max-width:520px;margin:0 auto 8px}
+.bell-all-head h3{margin:0;font-size:20px}
+#bellAllClose{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer}
+#bellAllList{max-width:520px;margin:0 auto}
 
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
 .prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
@@ -989,7 +996,6 @@ a.leaders-title{text-decoration:none;min-height:44px}
  <text x="170" y="282" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="37" font-weight="800" fill="#ffe9a8" stroke="#8e0e4a" stroke-width="5" paint-order="stroke" letter-spacing="3">TO START</text>
  <path d="M58 250l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM282 238l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffe066"/>
 </svg></button>
-  <p class="dive-hint">Tap the balloon — pop!</p>
  </div>
  <svg class="dive-hills" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 78Q80 28 165 66Q250 104 330 58Q375 34 400 52V140H0Z" fill="#2e7d4f"/><path d="M0 104Q110 62 220 96Q320 126 400 92V140H0Z" fill="#1e5c38"/><circle cx="42" cy="104" r="5" fill="#ffd93d"/><circle cx="118" cy="116" r="4" fill="#ff8fb8"/><circle cx="292" cy="112" r="5" fill="#fff"/><circle cx="356" cy="100" r="4" fill="#ffd93d"/></svg>
  <div class="dive-popword" id="divePopWord" aria-hidden="true">POP!</div>
@@ -4807,6 +4813,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(pc&&pc.visits)computeAliases(pc.visits);}catch(e){}
       var best={};
       [].concat.apply([],chunks).forEach(function(sc){
+        if(sc.label==="HumBird Arena"&&(Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return; /* reset epoch */
         if(isTest(sc)||!sc.name||
            String(sc.name).trim().toLowerCase()==="anonymous")return;
         var cn=canonicalName(sc.name);
@@ -5678,7 +5685,8 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   approvalFor:approvalFor,iconForName:iconForName};
 })();
 </script>
-<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div></div>
+<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div><button type="button" id="bellViewAll" class="bell-viewall">View all ›</button></div>
+<div id="bellAll" hidden role="dialog" aria-modal="true" aria-label="All notifications"><div class="bell-all-head"><h3>🔔 All notifications</h3><button type="button" id="bellAllClose" aria-label="Close notifications">✕</button></div><div id="bellAllList"></div></div>
 <script>
 (function(){
  var btn=document.getElementById('bellBtn'),badge=document.getElementById('bellBadge'),
@@ -5711,6 +5719,11 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  function markRead(keys){if(!keys.length)return;var r=readSet(),now=Date.now();
    keys.forEach(function(k){if(!r[k])r[k]=now});saveRead(r);}
  function history(){try{return JSON.parse(localStorage.getItem('jjhq_bell_history')||'[]')}catch(e){return[]}}
+ function dismissedSet(){try{return JSON.parse(localStorage.getItem('jjhq_bell_dismissed')||'{}')}catch(e){return{}}}
+ function dismiss(keys){if(!keys.length)return;var d=dismissedSet(),now=Date.now();
+   keys.forEach(function(k){d[k]=now});try{var ks=Object.keys(d).sort(function(a,b){return d[b]-d[a]}).slice(0,500);
+   var out={};ks.forEach(function(k){out[k]=d[k]});localStorage.setItem('jjhq_bell_dismissed',JSON.stringify(out));}catch(e){}
+   markRead(keys);}
  function items(){
   var alerts=window.__jjhqActionAlerts;
   if(!alerts){try{alerts=JSON.parse(localStorage.getItem('jjhq_bell_cache')||'[]')}catch(e){alerts=[]}}
@@ -5763,19 +5776,21 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  var renderTimer=null;
  function renderSoon(){clearTimeout(renderTimer);
   renderTimer=setTimeout(render,900);}
- function render(){
-  var it=items(),r=readSet();
-  var unread=it.filter(function(a){return !r[a._k]});
+ function render(showAll){
+  var all=items(),r=readSet(),dis=dismissedSet();
+  var it=showAll?all:all.filter(function(a){return !dis[a._k]});
+  var unread=all.filter(function(a){return !dis[a._k]});
   badge.hidden=!unread.length;badge.textContent=unread.length>9?'9+':String(unread.length);
   btn.setAttribute('aria-label','Notifications'+(unread.length?(' — '+unread.length+' new'):''));
   var nb=document.getElementById('bellNew');
   if(nb)nb.textContent=unread.length?('· '+unread.length+' new'):'';
-  list.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
+  var listEl=showAll?document.getElementById('bellAllList'):list;
+  listEl.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
   it.forEach(function(a){
    var isRead=!!r[a._k]&&!sessionNew[a._k];
    var el=document.createElement('div');
    el.className='bell-item'+(isRead?' read':'');
-   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Mark read">✕</button><span class="bi-actions"></span>';
+   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
    el.querySelector('.bi-t').textContent=a.title||'Your turn!';
    el.querySelector('.bi-s').textContent=a.sub||a.note||'';
    el.querySelector('.bi-when').textContent=ago(a.when);
@@ -5784,7 +5799,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      if(!a.href||a.href==='#')return;
      var j=document.createElement('a');j.className='bi-act';j.href=a.href;
      j.textContent=label;
-     j.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
+     j.addEventListener('click',function(){dismiss([a._k]);delete sessionNew[a._k];});
      acts.appendChild(j);}
    if(a.game==='wave'){
      var hi=document.createElement('button');hi.type='button';hi.className='bi-act';
@@ -5792,7 +5807,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      hi.addEventListener('click',function(e){e.stopPropagation();
        hi.disabled=true;hi.textContent='Sending…';
        sayHiBack(a).then(function(){hi.textContent='✓ Hi sent';
-         markRead([a._k]);delete sessionNew[a._k];renderSoon();});});
+         dismiss([a._k]);delete sessionNew[a._k];renderSoon();});});
      acts.appendChild(hi);
    }else if(a.challenge&&!a.awaiting&&!a.notice){
      jump('✓ Accept');
@@ -5808,19 +5823,21 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    if(!acts.children.length)acts.remove();
    el.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
    el.querySelector('.bi-x').addEventListener('click',function(e){
-     e.preventDefault();e.stopPropagation();markRead([a._k]);delete sessionNew[a._k];render();});
-   list.appendChild(el);});
+     e.preventDefault();e.stopPropagation();dismiss([a._k]);delete sessionNew[a._k];render(showAll);});
+   listEl.appendChild(el);});
  }
  btn.addEventListener('click',function(e){e.stopPropagation();
   var opening=panel.hidden;
-  if(opening){/* Opening the drawer marks everything shown as read;
-       this open keeps the new ones highlighted, badge drops now. */
-    var r=readSet();sessionNew={};
-    items().forEach(function(a){if(!r[a._k])sessionNew[a._k]=1});
-    markRead(Object.keys(sessionNew));}
+  if(opening){/* Popup shows undismissed only (James, 25 Dec): opening
+       does not clear them — dismiss (✕) or act to remove; View all
+       keeps the full history. */ sessionNew={};}
   panel.hidden=!panel.hidden;render();});
  document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)){panel.hidden=true;sessionNew={};render();}});
- document.addEventListener('jjhq-alerts',render);
+ document.addEventListener('jjhq-alerts',function(){render();});
+ var va=document.getElementById('bellViewAll'),allBox=document.getElementById('bellAll');
+ if(va)va.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;allBox.hidden=false;render(true);});
+ var ac=document.getElementById('bellAllClose');
+ if(ac)ac.addEventListener('click',function(){allBox.hidden=true;render();});
  render();fetchWaves();setInterval(function(){render();fetchWaves();},20000);
 })();
 </script>

@@ -394,7 +394,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h1>Brighton Seagull</h1>
       <div class="spacer"></div>
     </div>
-    <p class="tagline">Steal chips. Splat everyone! 🍟🤍</p>
+    <p class="tagline">Steal chips. Splat everyone!</p>
     <div class="hero" aria-hidden="true">
       <svg viewBox="0 0 400 215" role="img" aria-label="">
         <defs>
@@ -446,17 +446,28 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <g fill="#fff" stroke="rgba(18,58,77,.25)"><ellipse cx="200" cy="150" rx="13" ry="8"/><ellipse cx="190" cy="154" rx="7" ry="4"/><ellipse cx="211" cy="154" rx="6" ry="4"/></g>
       </svg>
     </div>
+    <div class="scene-props" aria-hidden="true"><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet">
+      <g stroke="#0f6b7a" stroke-width="5" stroke-linecap="round"><path d="M42 148V34M358 148V34"/></g>
+      <circle cx="42" cy="26" r="13" fill="#fff3c4" stroke="#0f6b7a" stroke-width="4"/>
+      <circle cx="358" cy="26" r="13" fill="#fff3c4" stroke="#0f6b7a" stroke-width="4"/>
+      <path d="M42 40l-16 8M358 40l16 8" stroke="#ffc53d" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#11707e"><rect x="138" y="104" width="112" height="10" rx="5"/><rect x="138" y="122" width="112" height="10" rx="5"/><rect x="148" y="132" width="9" height="20"/><rect x="231" y="132" width="9" height="20"/></g>
+      <g><rect x="268" y="112" width="30" height="40" rx="5" fill="#1e8a4c"/><rect x="264" y="104" width="38" height="10" rx="5" fill="#14663a"/></g>
+      <g fill="rgba(146,96,44,.4)"><ellipse cx="96" cy="146" rx="7" ry="3.4"/><ellipse cx="116" cy="154" rx="7" ry="3.4"/><ellipse cx="318" cy="150" rx="7" ry="3.4"/></g>
+    </svg></div>
     <div class="menu-body">
-      
       <button class="big-play" id="play-btn">▶ Play</button>
-      <button class="choice-chip" id="choice-chip">Cheeky · Player — tap to change</button>
+      <div class="mode-pills" role="group" aria-label="Mode">
+        <button class="mode-pill" data-mode="cheeky" aria-pressed="true">Cheeky</button>
+        <button class="mode-pill" data-mode="menace" aria-pressed="false">Menace</button>
+      </div>
       <p class="best-line" id="best-line"></p>
       <p class="practice-line" id="practice-line"></p>
       
       <div class="icon-row">
         <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
-        <button class="icon-btn" id="howto-btn" aria-label="How to play">❓</button>
-        <button class="icon-btn" id="gear-btn" aria-label="Settings">⚙️</button>
+        <button class="icon-btn" id="howto-btn" aria-label="How to play"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><circle cx="24" cy="24" r="17" fill="#ffd166" stroke="#d99a16" stroke-width="2.5"/><path d="M19 17a5.5 5.5 0 1 1 7 5c-1.6.7-2 1.6-2 4" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#7a4a00"/></svg></button>
+        <button class="icon-btn" id="gear-btn" aria-label="Settings"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M24 6l3 6 6-2 2 6 6 1-2 6 5 4-5 4 2 6-6 1-2 6-6-2-3 6-3-6-6 2-2-6-6-1 2-6-5-4 5-4-2-6 6-1 2-6 6 2z" fill="#8fb6c9" stroke="#5b8296" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#eaf6fb" stroke="#5b8296" stroke-width="2.5"/></svg></button>
       </div>
     </div>
   </section>
@@ -559,18 +570,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <!-- Gear / how to play sheet -->
   <div class="sheet-wrap" id="gear-sheet">
     <div class="sheet" role="dialog" aria-label="How to play and settings">
-      <div class="sheet-head"><h2>⚙️ Settings</h2><button class="close-btn" data-close="gear-sheet" aria-label="Close">✕</button></div>
+      <div class="sheet-head"><h2>Settings</h2><button class="close-btn" data-close="gear-sheet" aria-label="Close">✕</button></div>
       <div class="howto">
-        <p>◀ ▶ <b>Steer</b> · hold <b>DIVE!</b> to steal food 🍟</p>
-        <p>🤍 Tap <b>SPLAT!</b> over a human. Hat = bonus!</p>
-        <p>☂️ Dodge umbrellas and waving humans.</p>
-        <p>⭐ Santa, elves &amp; royals need 2–3 splats.</p>
+        <p><b>Steer</b> with the thumb pad. Hold <b>DIVE!</b> to steal food.</p>
+        <p>Tap <b>SPLAT!</b> over a human. Hat = bonus!</p>
+        <p>Dodge umbrellas and waving humans.</p>
       </div>
       <div class="stack">
-        <button class="ghost-btn" id="gear-practice-btn">🎓 Practice flying</button>
-        <button class="ghost-btn" id="gear-mute-btn">🔊 Sound: on</button>
-        <button class="ghost-btn" id="gear-xmas-btn">🎄 Christmas: on</button>
-        <button class="ghost-btn" id="gear-change-btn">Change mode</button>
+        <button class="ghost-btn" id="gear-mute-btn">Sound: on</button>
+        <button class="ghost-btn" id="gear-share-btn">Share game</button>
       </div>
     </div>
   </div>
@@ -960,7 +968,7 @@ function syncMuteUI() {
   $("mute-btn").textContent = muted ? "🔇" : "🔊";
   $("mute-btn").title = muted ? "Sound OFF — tap to turn on" : "Sound on";
   var st=$("sound-test-btn"); if(st) st.textContent = muted ? "🔇 Sound OFF — tap on" : "🔊 Seagull";
-  $("gear-mute-btn").textContent = muted ? "🔇 Sound: off" : "🔊 Sound: on";
+  $("gear-mute-btn").textContent = muted ? "Sound: off" : "Sound: on";
 }
 function toggleMute() {
   muted = !muted;
@@ -980,10 +988,15 @@ function showScreen(name) {
   if (name === "game") resizeCanvas();
 }
 function refreshPlayPage() {
-  var d = DIFFS[player.difficulty || "cheeky"];
-  $("choice-chip").textContent = d.label + " · " + (player.name || "Player") + " — tap to change";
-  var best = localBest(player.difficulty || "cheeky");
-  $("best-line").textContent = best > 0 ? "⭐ Your best on " + d.label + ": " + best : "";
+  var diff = player.difficulty || "cheeky";
+  var d = DIFFS[diff];
+  Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function (b) {
+    var on = b.getAttribute("data-mode") === diff;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  var best = localBest(diff);
+  $("best-line").textContent = best > 0 ? "Your best on " + d.label + ": " + best : "";
   $("practice-line").textContent = "";
 }
 function markSelectedDiff() {
@@ -992,9 +1005,9 @@ function markSelectedDiff() {
   });
 }
 function openQuestions() {
-  markSelectedDiff();
-  $("q1-back").style.display = (player.difficulty && player.name) ? "" : "none";
-  showScreen("q1");
+  /* Entry IS the home scene now: mode pills + Play, no question
+     screens and no name ask (name lives on the homepage only). */
+  showScreen("play");
 }
 Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option"), function (btn) {
   btn.addEventListener("click", function () {
@@ -1019,15 +1032,31 @@ function saveName() {
 }
 $("name-next").addEventListener("click", saveName);
 $("name-input").addEventListener("keydown", function (e) { if (e.key === "Enter") saveName(); });
-$("choice-chip").addEventListener("click", openQuestions);
+Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function (btn) {
+  btn.addEventListener("click", function () {
+    ensureAudio(); SFX.ding(1);
+    player.difficulty = btn.getAttribute("data-mode");
+    store("brighton_seagull_difficulty", player.difficulty);
+    refreshPlayPage();
+  });
+});
 $("board-btn").addEventListener("click", function () { openBoard(); });
 $("howto-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
 $("gear-mute-btn").addEventListener("click", toggleMute);
-$("gear-xmas-btn").addEventListener("click", function(){ christmas=!christmas; store("brighton_seagull_christmas", christmas?"1":"0"); syncXmasUI(); ensureAudio(); if(christmas) SFX.jingle(); else SFX.ding(1); });
 syncXmasUI();
-$("gear-practice-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); startGame(true); });
-$("gear-change-btn").addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openQuestions(); });
+$("gear-share-btn").addEventListener("click", function () {
+  var url = "https://jameshgj.github.io/JJHQ-games/brighton-seagull/";
+  var btn = this;
+  if (navigator.share) {
+    navigator.share({ title: "Brighton Seagull", text: "Steal the chips, splat everyone!", url: url }).catch(function () {});
+  } else if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(function () {
+      btn.textContent = "Link copied!";
+      setTimeout(function () { btn.textContent = "Share game"; }, 2000);
+    }).catch(function () {});
+  }
+});
 ($("gear-board-btn")||{addEventListener:function(){}}).addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openBoard(); });
 Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
   btn.addEventListener("click", function () { $(btn.getAttribute("data-close")).classList.remove("show"); });
@@ -2775,13 +2804,8 @@ syncMuteUI();
 flushOutbox();
 visitPing();
 setupServiceWorker();
-if (player.difficulty && player.name) {
-  showScreen("play"); /* returning player: straight to Play */
-} else {
-  if (!player.difficulty) player.difficulty = "cheeky";
-  openQuestions();
-  $("q1-back").style.display = "none";
-}
+if (!player.difficulty) player.difficulty = "cheeky";
+showScreen("play"); /* everyone lands on the scene: Play + mode pills */
 
 /* sim-test hooks (not visible UI) */
 window.BrightonSeagull = {
@@ -3210,5 +3234,161 @@ document.querySelectorAll('#screen-play .menu-body > p').forEach(function(p){if(
 <style id="jjhq-brighton-hud-fix">/* Gameplay HUD: pause clear of chrome home (25 Dec) */
 #screen-game .hud-row{margin-right:58px}
 </style>
+<style id="thorough-brighton-entry">/* Thorough review slice A (25 Dec): mode pills on the scene,
+   title clear of the 48px chrome, gold chip under the pills. */
+#screen-play .title-row{padding-right:0}
+#screen-play .title-row h1{max-width:calc(100vw - 196px);padding-right:0!important;margin-left:0!important}
+.mode-pills{display:flex;gap:8px;justify-content:center}
+.mode-pill{min-height:48px;padding:10px 22px;border-radius:999px;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;
+ color:#0d3247;background:rgba(255,255,255,.78);border:2px solid rgba(255,255,255,.85);
+ box-shadow:0 5px 14px rgba(13,50,71,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mode-pill.on{background:linear-gradient(180deg,#25b8c7,#11707e);color:#fff;border-color:rgba(255,255,255,.9)}
+.mode-pill:active{transform:scale(.96)}
+#screen-play .jjhq-top-chip{margin:0 auto!important}
+#gear-sheet .howto p{margin:0 0 8px}
+@media(max-width:380px){.mode-pill{padding:10px 18px;font-size:17px}}
+/* scene fills the screen: bigger gull, promenade decking to the pills,
+   no tagline (title + scene say it; banner used to cover it) */
+#screen-play .tagline{display:none!important}
+#screen-play .hero svg{width:225%!important;top:17%}
+#screen-play .hero::after{content:"";position:absolute;left:0;right:0;top:63%;bottom:0;pointer-events:none;
+ border-top:4px solid rgba(255,255,255,.55);
+ background:
+  radial-gradient(circle at 12% 30%,rgba(146,96,44,.35) 0 3px,transparent 4px),
+  radial-gradient(circle at 30% 62%,rgba(146,96,44,.30) 0 3px,transparent 4px),
+  radial-gradient(circle at 52% 38%,rgba(146,96,44,.32) 0 3px,transparent 4px),
+  radial-gradient(circle at 71% 70%,rgba(146,96,44,.30) 0 3px,transparent 4px),
+  radial-gradient(circle at 88% 34%,rgba(146,96,44,.35) 0 3px,transparent 4px),
+  radial-gradient(circle at 42% 84%,rgba(146,96,44,.26) 0 3px,transparent 4px),
+  radial-gradient(circle at 63% 88%,rgba(146,96,44,.26) 0 3px,transparent 4px),
+  repeating-linear-gradient(90deg,transparent 0 47px,rgba(160,110,50,.20) 47px 49px),
+  linear-gradient(180deg,rgba(244,201,139,0),rgba(232,178,106,.55))}
+#screen-play .menu-body{background:linear-gradient(180deg,transparent,rgba(13,50,71,.20))}
+#screen-play .hero{background:linear-gradient(180deg,#7fd3f0 0%,#7fd3f0 17%,#f4c98b 63%,#eebd7f 100%)}
+.scene-props{position:absolute;left:0;right:0;bottom:112px;height:190px;z-index:2;pointer-events:none}
+.scene-props svg{width:100%;height:100%;display:block}
+@media(max-height:780px){.scene-props{height:150px;bottom:106px}}
+</style>
+<style id="thorough-brighton-real-assets">/* Entry scene = the REAL game art (James, 25 Dec): drawScene (pier,
+   i360, huts, sea, promenade), drawHuman tourists and drawGull run on
+   an entry canvas; the generic hero SVG + scene-props are retired. */
+#screen-play .hero svg,#screen-play .scene-props{display:none!important}
+#screen-play .hero::after{display:none!important}
+#entry-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+</style>
+<script>(function(){
+"use strict";
+var hero=document.querySelector("#screen-play .hero");
+var screen=document.getElementById("screen-play");
+if(!hero||!screen||typeof drawScene!=="function"||typeof drawHuman!=="function"||typeof drawGull!=="function")return;
+var cv=document.createElement("canvas");
+cv.id="entry-canvas";cv.setAttribute("aria-hidden","true");
+hero.insertBefore(cv,hero.firstChild);
+var ectx=cv.getContext("2d");
+function tourist(o){return {x:o.x,dir:1,special:o.special||null,speed:o.speed,scale:o.scale,
+ skin:o.skin,outfit:o.outfit,trousers:o.trousers||"#34506b",hair:o.hair||"bob",
+ hairColor:o.hairColor||"#3b2a20",dress:!!o.dress,stripes:!!o.stripes,glasses:!!o.glasses,
+ umbOpen:0.82,warn:0,hat:o.hat||null,carrier:o.carrier||null,umbrella:!!o.umbrella,
+ waver:false,walkPhase:o.phase||0,react:0,reactKind:null,
+ hitsTotal:o.special?3:1,hitsLeft:o.special?3:1};}
+var iw=window.innerWidth||393;
+var EG={t:0.6,camX:0,shake:0,wind:0,windState:"calm",giantIce:null,
+ gull:{x:iw/2,y:240,vx:0,vy:0,bank:0,pitch:0,flap:0.6,glide:0,dizzy:0,invuln:0,face:1,chomp:0,beak:0},
+ pavement:[{x:iw*0.30,y:0,r:17,t:1.4},{x:iw*0.66,y:0,r:13,t:2.6}],
+ humans:[
+  tourist({x:iw*0.25,speed:17,scale:0.98,skin:"#ffd9b3",outfit:"#ff6b5e",trousers:"#34506b",hat:"sun",carrier:"chips",dress:true,stripes:true,hair:"bun",phase:0.4}),
+  tourist({x:iw*0.48,speed:18,scale:0.92,skin:"#8d5524",outfit:"#1b9aaa",trousers:"#5b3a6e",umbrella:true,hair:"curly",hairColor:"#222222",phase:2.2}),
+  tourist({x:iw*0.70,speed:16,scale:1.0,skin:"#f2b98a",outfit:"#ffc53d",trousers:"#2e7d8c",hat:"cap",carrier:"ice",glasses:true,hair:"spiky",hairColor:"#6b4423",phase:4.1})
+ ]};
+if(typeof christmas!=="undefined"&&christmas){
+ EG.humans.push(tourist({x:iw*0.10,speed:16,scale:0.74,skin:"#ffe0c7",outfit:"#1e8a4c",trousers:"#333333",special:"elf",hair:"bob",hairColor:"#8a5a3b",phase:1.2}));
+}
+function sparkle(x,y,r,a){
+ ectx.save();ectx.globalAlpha=a;ectx.fillStyle="#ffc53d";
+ ectx.beginPath();
+ for(var i=0;i<8;i++){var pr=i%2?r*0.38:r,pa=i*Math.PI/4-Math.PI/2;
+  var px=x+Math.cos(pa)*pr,py=y+Math.sin(pa)*pr;
+  if(i===0)ectx.moveTo(px,py);else ectx.lineTo(px,py);}
+ ectx.closePath();ectx.fill();ectx.restore();
+}
+var lastW=0;
+function drawEntry(){
+ var w=cv.clientWidth||window.innerWidth,h=cv.clientHeight||window.innerHeight;
+ if(!w||!h)return;
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ }
+ if(lastW&&lastW!==w){var ratio=w/lastW;
+  EG.humans.forEach(function(hu){hu.x*=ratio;});
+  EG.pavement.forEach(function(p){p.x*=ratio;});}
+ lastW=w;
+ /* gull swoop: high over Play in the middle, dipping at the sides so
+    it never crosses the centred Play button or the title/chrome */
+ var p=EG.t*0.55,sn=Math.sin(p),cs=Math.cos(p);
+ var g=EG.gull,px=g.x,py=g.y;
+ g.x=w/2+sn*w*0.275;
+ g.y=h*0.275+sn*sn*h*0.125;
+ var dtF=1/60;
+ g.vx=(g.x-px)/dtF;g.vy=(g.y-py)/dtF;
+ if(Math.abs(g.vx)>18)g.face=g.vx>0?1:-1;
+ g.bank=clamp(g.vx/850,-0.55,0.55);
+ g.pitch=clamp(g.vy/1100,-0.38,0.48);
+ g.glide+=(((g.vy>95)?1:0)-g.glide)*0.08;
+ g.beak=(EG.t%3.7)<0.28?1:0;
+ EG.pavement[0].y=h*0.815+15;EG.pavement[1].y=h*0.815+22;
+ /* run the real game painters against the entry canvas, then put the
+    game's globals back exactly as they were */
+ var saved={ctx:ctx,W:W,H:H,G:G};
+ try{
+  ctx=ectx;W=w;H=h;G=EG;
+  ectx.setTransform(dpr,0,0,dpr,0,0);
+  drawScene();
+  drawPavementSplats();
+  EG.humans.filter(function(hu){return !hu.special||christmas;}).sort(function(a,b){return a.scale-b.scale;}).forEach(drawHuman);
+  /* chips / ice-cream sparkle, same gold star as the steal burst */
+  EG.humans.forEach(function(hu){
+   if(!hu.carrier)return;
+   var d=humanDims(hu);
+   for(var s=0;s<3;s++){
+    var a=EG.t*2.6+s*2.1+hu.walkPhase;
+    var tw=0.35+0.65*Math.abs(Math.sin(EG.t*4+s*1.7));
+    sparkle(d.foodX+Math.cos(a)*30,d.foodY-6+Math.sin(a)*20,5+tw*4,tw);
+   }
+  });
+  drawGull();
+ }finally{ctx=saved.ctx;W=saved.W;H=saved.H;G=saved.G;}
+}
+function step(dt){
+ EG.t+=dt;EG.camX+=dt*12;
+ EG.gull.flap+=dt*(EG.gull.glide>0.5?3:11);
+ EG.humans.forEach(function(hu){
+  hu.x+=hu.dir*hu.speed*dt;
+  hu.walkPhase+=dt*(4+hu.speed*0.05);
+  if(hu.x>(cv.clientWidth||window.innerWidth)+64)hu.x=-64;
+ });
+}
+var raf=0,lastTs=0;
+function active(){return screen.classList.contains("active")&&!document.hidden;}
+function frame(ts){
+ raf=0;
+ if(!active())return;
+ if(!lastTs)lastTs=ts;
+ var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+ step(dt);drawEntry();
+ raf=requestAnimationFrame(frame);
+}
+function start(){
+ if(typeof REDUCED!=="undefined"&&REDUCED){EG.t=1.35;drawEntry();return;}
+ if(!raf&&active()){lastTs=0;raf=requestAnimationFrame(frame);}
+}
+function stop(){if(raf)cancelAnimationFrame(raf);raf=0;lastTs=0;}
+new MutationObserver(function(){if(active())start();else stop();})
+ .observe(screen,{attributes:true,attributeFilter:["class"]});
+document.addEventListener("visibilitychange",function(){if(active())start();else stop();});
+window.addEventListener("resize",function(){if(active())drawEntry();});
+start();
+})();
+</script>
 </body>
 </html>

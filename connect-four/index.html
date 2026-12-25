@@ -2068,4 +2068,53 @@ border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18
 backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
 
 </style>
+
+
+
+
+<style id="jjhq-fix-b">/* Thorough review B: full-scene entry, centred Play, tidy settings */
+#s-entry .tag,#s-entry .entryNote{display:none!important}
+#s-entry.on{display:flex;flex-direction:column;min-height:calc(100dvh - 34px);box-sizing:border-box;padding-bottom:14px}
+#entryHero{flex:1 1 auto;min-height:330px;width:min(100%,440px);display:flex;align-items:center;margin:10px auto 0;padding:18px 14px;box-sizing:border-box}
+#miniBoard{flex:1 1 auto;gap:6px;padding:10px}
+#miniBoard i{aspect-ratio:.86}
+#playFamily{position:absolute!important;left:calc(50% - 44px)!important;top:calc(50% - 44px)!important;transform:none;margin:0!important;width:88px!important;height:88px!important;min-width:88px!important;min-height:88px!important;z-index:6}
+#playFamily svg{width:38px!important;height:38px!important}
+#s-entry .jjhq-top-chip{margin:12px auto 0!important}
+#entryGames{margin:12px auto 0;width:min(100%,440px)}
+#entryGames .empty{min-height:64px;display:flex;align-items:center;box-sizing:border-box;font-weight:800}
+#s-settings.on,#s-how.on{display:flex;flex-direction:column;min-height:calc(100dvh - 34px);box-sizing:border-box;padding-bottom:14px}
+#s-settings .menuRow{min-height:68px}
+#settingsBack,#howBack{margin-top:auto!important;min-height:58px}
+@media(max-width:380px){#playFamily{left:calc(50% - 40px)!important;top:calc(50% - 40px)!important;width:80px!important;height:80px!important;min-width:80px!important;min-height:80px!important}
+#entryHero{min-height:296px}}
+</style>
+<script id="jjhq-fix-b-js">(function(){
+
+function jjhqShare(btn,title){var url=location.href.split('#')[0];var orig=btn.innerHTML;
+ function done(msg){btn.innerHTML=msg;setTimeout(function(){btn.innerHTML=orig},2200)}
+ if(navigator.share){navigator.share({title:title,url:url}).then(function(){done('Shared!')}).catch(function(){});return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){done('Link copied!')}).catch(function(){done(url)})}
+ else done(url)}
+
+var mb=document.getElementById('miniBoard');
+if(mb&&typeof pieceSVG==='function'&&mb.children.length===35){
+ ['santa','elf',0,'elf','santa',0,'elf'].forEach(function(v){var i=document.createElement('i');if(v)i.innerHTML=pieceSVG(v);mb.appendChild(i)});
+}
+var hero=document.getElementById('entryHero');
+if(hero&&typeof pieceSVG==='function'&&!document.getElementById('peekElf')){
+ [['peekElf','elf','left:8px'],['peekSanta','santa','right:8px']].forEach(function(cfg){
+  var d=document.createElement('div');d.id=cfg[0];d.setAttribute('aria-hidden','true');
+  d.style.cssText='position:absolute;top:6px;'+cfg[2]+';width:58px;height:58px;z-index:5;filter:drop-shadow(0 5px 7px rgba(0,0,0,.45));animation:bob 2.2s ease-in-out infinite';
+  d.innerHTML=pieceSVG(cfg[1]);hero.appendChild(d);});
+}
+var box=document.getElementById('settingsGameActions');
+if(box&&!document.getElementById('shareBtn')){
+ var b=document.createElement('button');b.className='menuRow';b.id='shareBtn';
+ b.innerHTML='<span class="medal"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="14" cy="24" r="6" fill="#1f9d63"/><circle cx="34" cy="10" r="6" fill="#e63946"/><circle cx="34" cy="38" r="6" fill="#ffd166" stroke="#b7791f" stroke-width="2"/><path d="M19 21l10-8M19 27l10 8" stroke="#5b2100" stroke-width="3.4" stroke-linecap="round"/></svg></span><span class="grow">Share this game<small>Send the link to family</small></span><span class="chev">&#8250;</span>';
+ box.parentNode.insertBefore(b,box);
+ b.onclick=function(){var g=b.querySelector('.grow');jjhqShare(g,'Elf vs Santa Connect Four')};
+}
+})();
+</script>
 </body></html>

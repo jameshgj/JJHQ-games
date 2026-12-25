@@ -493,7 +493,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <button type="button" class="mc-btn" id="howBtn">❓ How to play</button>
             <button type="button" class="mc-btn gear-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
           </div>
-          <p class="best-line" id="shareStatus" role="status" aria-live="polite" hidden></p>
           <p class="best-line" id="menuBest" hidden></p>
           <p class="version-line">Updated Dec 24, 2026</p>
         </div>
@@ -567,6 +566,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <div class="sound-row">
           <button type="button" class="mc-btn" id="soundBtn">🔊 Sound on</button>
         </div>
+        <div class="menu-row">
+          <button type="button" class="mc-btn" id="settingsBoardBtn">🏆 Leaderboard</button>
+          <button type="button" class="mc-btn" id="settingsShareBtn">📤 Share</button>
+        </div>
+        <p class="best-line" id="shareStatus" role="status" aria-live="polite" hidden></p>
       </div>
     </div>
 
@@ -2068,7 +2072,9 @@ function renderHud() {
   slowmoEl.style.display = enchant && enchant.id === "efficiency" && phase === "playing" ? "block" : "none";
 }
 function renderCharacter() {
-  characterEl.style.display = phase === "menu" ? "none" : "flex";
+  /* Playing only: on the finish screen Steve stood over the results
+     panel's Back to start button (James, 25 Dec). */
+  characterEl.style.display = phase === "playing" ? "flex" : "none";
   var current = phase === "over" && finalStats && finalStats.reason === "hearts" ? "dead" :
     clock < mood.until ? mood.mood :
     stats.combo >= 8 && phase === "playing" ? "happy" : "idle";
@@ -4199,5 +4205,99 @@ new MutationObserver(sync).observe(hud,{attributes:true,attributeFilter:['hidden
 <style id="jjhq-name-homepage-only">#onboardName,#onboardNameError{display:none!important}</style>
 <script>(function(){try{var i=document.getElementById('onboardName');
 if(i&&!i.value)i.value='Player';}catch(e){}})();</script>
+<style id="jjhq-minecraft-declutter">/* Entry declutter (James, 25 Dec): scene + Play centred + level pill
+   + gold chip only. Instruction line, sprite row, Leaderboard/Share
+   buttons (duplicating the gold chip), best line and Updated date are
+   gone from entry — Leaderboard/Share live behind the gear. Level
+   chips + goal appear only when the level pill is tapped. */
+#menuOverlay{padding:calc(74px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#menuOverlay .menu-col{height:100%;margin:0;justify-content:flex-start}
+#menuOverlay .menu-panel{margin-top:auto!important;background:none;border:0;box-shadow:none;
+ padding:0;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+#menuOverlay .howto-line,#menuOverlay #menuSprites,#menuOverlay #boardBtn,#menuOverlay #shareBtn,
+#menuOverlay #menuBest,#menuOverlay .version-line{display:none!important}
+#menuOverlay .menu-row{margin:0;height:0}
+#menuOverlay #levelRow,#menuOverlay #levelGoal{display:none}
+#menuOverlay .menu-panel.levels-open #levelRow{display:flex;width:100%;margin:0}
+#menuOverlay .menu-panel.levels-open #levelGoal{display:block;margin:0;color:#fff;
+ background:rgba(20,14,8,.55);border-radius:12px;padding:8px 12px;text-shadow:1px 1px 0 #000}
+#levelPill{min-height:48px;padding:10px 20px;border-radius:999px;cursor:pointer;
+ background:rgba(20,14,8,.62);border:2px solid rgba(255,216,61,.75);color:#ffe082;
+ font:900 15.5px/1.2 ui-monospace,"Courier New",monospace;text-shadow:1px 1px 0 #000;
+ box-shadow:0 6px 16px rgba(0,18,36,.3);touch-action:manipulation;white-space:nowrap;
+ max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#menuOverlay .jjhq-top-chip{margin:0 auto!important}
+#menuOverlay #playBtn{position:absolute!important;top:calc(50% - 31px)!important;
+ left:calc(50% - 31px)!important;z-index:6;margin:0!important}
+@media(max-width:380px){#menuOverlay #playBtn{top:calc(50% - 28px)!important;left:calc(50% - 28px)!important}}
+/* Settings/board sheets: chrome + update card never cover them, Close
+   is a full-size target clear of the top chrome (James, 25 Dec). */
+body:has(#settingsOverlay:not([hidden])) #settingsBtn,body:has(#settingsOverlay:not([hidden])) #howBtn,
+body:has(#settingsOverlay:not([hidden])) .jjhq-home,body:has(#boardOverlay:not([hidden])) #settingsBtn,
+body:has(#boardOverlay:not([hidden])) #howBtn,body:has(#boardOverlay:not([hidden])) .jjhq-home,
+body:has(#onboardOverlay:not([hidden])) #settingsBtn,body:has(#onboardOverlay:not([hidden])) #howBtn,
+body:has(#onboardOverlay:not([hidden])) .jjhq-home{display:none!important}
+body:has(#settingsOverlay:not([hidden])) #jjhq-whats-new,
+body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
+#settingsOverlay .sheet-panel,#boardOverlay .sheet-panel{margin-top:20px}
+#settingsOverlay .close-btn,#boardOverlay .close-btn{min-height:44px;padding:10px 16px}
+#settingsOverlay .menu-row{margin-top:14px}
+</style>
+<script>(function(){try{
+ var panel=document.querySelector('#menuOverlay .menu-panel');
+ var overlay=document.getElementById('menuOverlay');
+ var play=document.getElementById('playBtn');
+ if(play&&overlay&&play.parentNode!==overlay)overlay.appendChild(play);
+ /* Level pill replaces the chip row + goal text on entry. */
+ var pill=document.createElement('button');
+ pill.type='button';pill.id='levelPill';pill.setAttribute('aria-label','Choose a level');
+ pill.setAttribute('aria-expanded','false');
+ var row=document.getElementById('levelRow'),goal=document.getElementById('levelGoal');
+ if(panel&&row)panel.insertBefore(pill,row);
+ function syncPill(){
+   var sel=row?row.querySelector('.level-chip.sel'):null;
+   var goalText=goal?(goal.textContent||''):''; 
+   var m=goalText.match(/Level (\d+) · ([^—]+)/);
+   var emoji=sel?(sel.textContent||'').trim().split(/\s+/)[0]:'';
+   pill.textContent=(emoji?emoji+' ':'')+(m?('Level '+m[1]+' · '+m[2].trim()):'Level')+' ›';
+ }
+ syncPill();
+ if(row)new MutationObserver(syncPill).observe(row,{childList:true,subtree:true});
+ if(goal)new MutationObserver(syncPill).observe(goal,{childList:true,characterData:true,subtree:true});
+ pill.addEventListener('click',function(){
+   var open=panel.classList.toggle('levels-open');
+   pill.setAttribute('aria-expanded',String(open));
+ });
+ if(row)row.addEventListener('click',function(e){
+   if(e.target.closest&&e.target.closest('[data-level]')&&!e.target.closest('[data-level]').disabled){
+     panel.classList.remove('levels-open');pill.setAttribute('aria-expanded','false');syncPill();
+   }
+ });
+ /* Gold chip belongs on entry even though its anchor button now
+    lives behind the gear. */
+ function placeChip(){
+   var chip=document.querySelector('.jjhq-top-chip');
+   if(chip&&panel&&chip.parentNode!==panel)panel.appendChild(chip);
+ }
+ placeChip();
+ new MutationObserver(placeChip).observe(document.body,{childList:true,subtree:true});
+ /* Extras behind the gear. */
+ var sb=document.getElementById('settingsBoardBtn'),ss=document.getElementById('settingsShareBtn');
+ if(sb)sb.addEventListener('click',function(){
+   document.getElementById('settingsOverlay').hidden=true;
+   document.getElementById('boardBtn').click();
+ });
+ if(ss)ss.addEventListener('click',function(){document.getElementById('shareBtn').click();});
+ /* Sheets close reliably: Close button, backdrop tap, or Escape. */
+ ['settingsOverlay','boardOverlay'].forEach(function(id){
+   var ov=document.getElementById(id);if(!ov)return;
+   ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true;});
+ });
+ document.addEventListener('keydown',function(e){
+   if(e.key!=='Escape')return;
+   document.getElementById('settingsOverlay').hidden=true;
+   document.getElementById('boardOverlay').hidden=true;
+ });
+}catch(e){}})();</script>
 </body>
 </html>

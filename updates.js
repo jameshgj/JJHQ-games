@@ -35,32 +35,32 @@ try{
 var UPDATES={
   "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
-    text:"Drag to fly, tap SPLAT on the tourists, and swoop to steal chips and ice creams!"},
+    text:"Swoop, steal chips, SPLAT the tourists!"},
   "critter-rescue":{id:"2026-12-24-spawn-spacing",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Critter Rescue, now 30 levels!",
-    text:"Critters now come out with more space between them, so each one is easier to see and tap. Levels 16-30 have splashy pools, pits and brambles — build stairs over pools and block before the drop!"},
+    text:"30 levels of silly rescuing!"},
   "christmas":{id:"2026-12-24-harder-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — levels now REALLY get harder!",
-    text:"Every level: much smaller, faster lights and more naughty reds. Multi-tap golds from Level 2 (tap the number down!), and from Level 4 ✋ teal hold lights — hold one down while tapping the other golds!"},
+    text:"Smaller, faster lights every level!"},
   "connect-four":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Elf vs Santa Connect Four is live!",
-    text:"⚔️ Live competitive: pick a family player by their profile icon, drop your first piece, and the game lands in their games — they have to accept or deny. Then play live or take turns over days!"},
+    text:"⚔️ Live competitive — four in a row!"},
   "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Santa Elf Bowling is live!",
-    text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
+    text:"Curve the present ball, strike the elves!"},
   "north-pole-battleships":{id:"2026-12-25-battleships-released",kind:"new",keepUntil:"2026-12-28",
     title:"✨ New game — North Pole Battleships!",
-    text:"⚔️ Live competitive: challenge family, hide your fleet, then tap once to aim and again to fire. The captain calls each shot, explosions and sinking bloops do the talking. Torpedo sweeps a row or column, Salvo hits a plus, Radar peeks 3×3 and marks how many ship squares hide there!"},
+    text:"⚔️ Live competitive — sink their fleet!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
   "humbird":{id:"2026-12-24-5-garden-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — 5 garden levels!",
-    text:"Sunny Garden to Rainbow Falls: clear the pipe goal to unlock each garden, collect 🌸 nectar flowers and unlock bird skins — Ruby to Galaxy!"},
+    text:"Clear each garden, unlock bird skins!"},
   "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — 5 villain levels!",
-    text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}
+    text:"Smash the goal, bash the villain!"}
 };
 
 /* Shared visual depth (James, 24 Dec 2026): Battleships-style layered
@@ -1068,7 +1068,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  var cacheKey="jjhq_topchip_"+slug,cached="";
+  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e2":""),cached=""; /* e2: reset epoch */
   try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
   chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);
@@ -1105,6 +1105,8 @@ else show();
       return n;}
     var best={};
     [].concat.apply([],chunks).forEach(function(r){
+      /* HumBird reset epoch (James, 25 Dec) */
+      if(slug==="humbird"&&(Date.parse(r&&r.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return;
       if(!r||!r.name||isTest(r.name)||!isFinite(+r.score)||
          String(r.name).trim().toLowerCase()==="anonymous")return;
       var n=canon(r.name);

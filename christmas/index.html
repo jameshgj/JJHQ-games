@@ -754,11 +754,14 @@ function buildBaubles(level){
   host.appendChild(btn);baubleEls.push(btn);
  });
  $("levelArt").innerHTML=LEVEL_ART[level-1]||"";
- /* Giant Present is GIANT, and scene graphics grow every level
-    (James, 25 Dec) while lights shrink/speed up. Multi-tap stays. */
- var artScale=level===2?1.28:1+(level-1)*0.07;
+ /* Scene art fits its box exactly (James, 25 Dec): the old 1.28x
+    Giant Present scale pushed the bow up over the legend pills and
+    off both sides. Art is drawn in the 100x122 box — no overscale,
+    so every level (present bow, snowman hat, star points) stays
+    clear of the legend above and the controls below. */
+ var artScale=1;
  $("levelArt").style.transform="scale("+artScale+")";
- $("levelArt").style.transformOrigin="50% 62%";
+ $("levelArt").style.transformOrigin="50% 50%";
  $("treeArt").style.display=level===1?"":"none";
  $("topStar").style.display=level===1?"":"none";
 }
@@ -1567,7 +1570,7 @@ function refreshStart(){
  var lb=$("levelBtn");
  lb.innerHTML=lvl.icon+" Level "+levelSel+" · "+(lvl.short||lvl.name)
   +(levelStars[levelSel]?" "+"⭐".repeat(levelStars[levelSel]):"")
-  +' <span class="lvlGoal">🎯 '+goalFor(levelSel,settings.seconds,settings.difficulty)+' pts'+(levelSel<LEVELS.length?' → L'+(levelSel+1):' to win')+' ›</span>';
+  +' <span class="lvlGoal">🎯 '+goalFor(levelSel,settings.seconds,settings.difficulty)+' pts'+(levelSel<LEVELS.length?' → L'+(levelSel+1):' to win')+'</span>';
  var mine=board().filter(function(s){return s.seconds===settings.seconds&&(s.level||1)===levelSel});
  $("boardBtn").textContent=mine.length?"🏆 Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"🏆 Leaderboard";
 }
@@ -2513,6 +2516,27 @@ h1{padding-right:118px}
 body:has(#onboard.open) #jjhq-whats-new{display:none!important}
 body:has(#onboard.open) #gearBtn,body:has(#onboard.open) .titleRow .homeBtn,
 body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{display:none!important}
+</style>
+<style id="jjhq-christmas-play-centred">/* Play centred in the scene at every level (James, 25 Dec) — it sat
+   at the scene's bottom edge, under the tree/present. Scene centre =
+   tree centre; the glass circle floats over the middle baubles.
+   Hidden in gameplay/results by the existing startBtns sync. */
+#scene #playBtn{top:calc(50% - 31px)!important;bottom:auto!important;z-index:9}
+@media(max-width:380px){#scene #playBtn{top:calc(50% - 28px)!important}}
+</style>
+<style id="jjhq-christmas-level-upfront">/* Level upfront (James, 25 Dec): big gold level pill on the home
+   screen, first control under the scene — current level + target,
+   tap to change. (Above the scene it sat under the update toast,
+   which stays until X'd, so it would be hidden on first visits.) */
+#startBtns #levelBtn{display:block;width:100%;min-height:54px;margin:0 0 10px;padding:12px;
+ background:linear-gradient(180deg,rgba(255,213,79,.34),rgba(255,179,0,.20));
+ border:2px solid rgba(255,213,79,.85);border-radius:99px;color:#ffe082;
+ font-weight:900;font-size:15.5px;letter-spacing:.1px;text-align:center;
+ box-shadow:0 4px 16px rgba(255,179,0,.28),inset 0 1px 0 rgba(255,255,255,.35);
+ white-space:normal;line-height:1.3}/* wraps at 360px on long level names — target never ellipsised */
+#startBtns #levelBtn:active{transform:scale(.98)}
+#startBtns #levelBtn .lvlGoal{color:#fff3c4;font-weight:900;font-size:14.5px}
+@media(max-width:380px){#startBtns #levelBtn{font-size:14px;min-height:52px;padding:11px 8px}#startBtns #levelBtn .lvlGoal{font-size:13px}}
 </style>
 </body>
 </html>

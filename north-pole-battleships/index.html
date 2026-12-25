@@ -3583,4 +3583,54 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 #s-entry .toprow h1{padding-right:122px;box-sizing:border-box}
 @media(max-width:380px){#s-entry .toprow h1{padding-right:118px;font-size:clamp(24px,7.4vw,32px)}}
 </style>
+
+
+
+
+<style id="jjhq-fix-b">/* Thorough review B: full-scene entry, centred Play, tidy settings */
+#s-entry .tagline{display:none!important}
+#s-entry.on{display:flex;flex-direction:column;min-height:100dvh;box-sizing:border-box;padding-bottom:16px}
+#s-entry .hero{flex:1 1 auto;min-height:360px;display:flex}
+#heroScene{flex:1 1 auto;display:flex;min-width:0}
+#s-entry .heroScene{flex:1 1 auto;height:auto!important;min-height:360px}
+#s-entry .heroScene{background:radial-gradient(2px 2px at 12% 12%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 32% 22%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 55% 9%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 72% 26%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 88% 16%,#fff 50%,transparent 51%),radial-gradient(1.6px 1.6px at 22% 36%,rgba(255,255,255,.8) 50%,transparent 51%),radial-gradient(1.6px 1.6px at 64% 38%,rgba(255,255,255,.8) 50%,transparent 51%)}
+#s-entry .heroScene .moon{width:52px;height:52px;right:30px;top:26px}
+#s-entry .heroScene .heroShip{left:-4%;bottom:96px;width:108%}
+#s-entry .heroScene .heroEnemy{bottom:150px}
+#s-entry .heroScene .sea{height:132px}
+#s-entry .heroScene .heroAim{bottom:196px}
+#s-entry #playBtn{left:calc(50% - 44px)!important;top:36%!important;bottom:auto!important;transform:none;margin:0!important;animation:jjhqFixBob 2.6s ease-in-out infinite;width:88px!important;height:88px!important;min-width:88px;min-height:88px;padding:0!important;z-index:7}
+#s-entry #playBtn svg{width:38px!important;height:38px!important}
+#s-entry .jjhq-top-chip{margin:12px auto 0!important;position:relative;z-index:3}
+#entryGames{margin-top:12px}
+.settingsPanel .chip{min-height:54px;font-size:17px}
+.settingsPanel #howBtn{order:2}.settingsPanel #muteBtn{order:3}.settingsPanel #soundBtn{order:4}
+.settingsPanel #shareBtn{order:5}.settingsPanel #settingsDone{order:6}
+#settingsDone{min-height:54px;border:0;border-radius:999px;font:inherit;font-size:18px;font-weight:900;color:#5b2100;
+ background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 #a96a00;cursor:pointer}
+@keyframes jjhqFixBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media(max-width:380px){#s-entry .hero,#s-entry .heroScene{min-height:318px}
+#s-entry #playBtn{left:calc(50% - 40px)!important;width:80px!important;height:80px!important;min-width:80px;min-height:80px}}
+@media(max-height:760px){#s-entry .hero,#s-entry .heroScene{min-height:300px}}
+</style>
+<script id="jjhq-fix-b-js">(function(){
+
+function jjhqShare(btn,title){var url=location.href.split('#')[0];var orig=btn.innerHTML;
+ function done(msg){btn.innerHTML=msg;setTimeout(function(){btn.innerHTML=orig},2200)}
+ if(navigator.share){navigator.share({title:title,url:url}).then(function(){done('Shared!')}).catch(function(){});return}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){done('Link copied!')}).catch(function(){done(url)})}
+ else done(url)}
+
+var panel=document.getElementById('settingsPanel');
+if(panel&&!document.getElementById('shareBtn')){
+ var share=document.createElement('button');share.className='chip';share.id='shareBtn';
+ share.innerHTML='<span>Share this game</span>';
+ share.onclick=function(){jjhqShare(share.querySelector('span'),'North Pole Battleships')};
+ panel.appendChild(share);
+ var done=document.createElement('button');done.id='settingsDone';done.textContent='Done';
+ done.onclick=function(){document.getElementById('settingsX').click()};
+ panel.appendChild(done);
+}
+})();
+</script>
 </body></html>

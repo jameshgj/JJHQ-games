@@ -1077,10 +1077,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <rect x="14" y="110" width="38" height="13" rx="4" fill="#1e8f52" opacity=".55"/>
             <g transform="translate(88,38) scale(1.9)"><g class="hb-bird">
               <path class="hb-tail" d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/>
-              <ellipse class="hb-wing hb-wing-back" cx="29" cy="17" rx="6.5" ry="15" fill="#7dd3fc" opacity=".5"/>
-              <ellipse class="hb-wing hb-wing-front" cx="36" cy="15" rx="5.5" ry="14" fill="#a5f3fc" opacity=".75"/>
+              <!-- wings anchored at the shoulder (33,33) on the body, sweeping
+                   up-back; back wing behind the body, front wing over it.
+                   Flutter pivots on the shoulder point, not mid-air. -->
+              <path class="hb-wing hb-wing-back" d="M31 34 C24 24 16 13 7 5 C16 6 26 14 32 25 C34 29 33 33 31 34 Z" fill="#0284c7" opacity=".5"/>
               <path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/>
               <path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/>
+              <path class="hb-wing hb-wing-front" d="M34 35 C28 25 20 14 11 6 C20 7 30 15 36 26 C38 30 37 34 34 35 Z" fill="#38bdf8" opacity=".92"/>
+              <circle cx="34" cy="34" r="3.4" fill="#0e7c86"/>
               <path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/>
               <path d="M47 26 L63 21 L48 31 Z" fill="#173042"/>
               <circle cx="37.5" cy="33.5" r="2.6" fill="#fb7185" opacity=".9"/>
@@ -1153,34 +1157,20 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <h2 id="settings-title">⚙️ Settings</h2>
         <button type="button" class="close-btn" data-close-panel aria-label="Close settings">✕</button>
       </div>
-      <button class="btn btn-ghost voice-only" id="settings-recal" type="button" style="width:100%;margin-top:10px">🔊 Recalibrate my hover volume</button>
-      <button class="btn btn-ghost share-btn" id="share-game" type="button" aria-label="Share this game" style="width:100%;margin-top:10px">↗ Share</button>
-      <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
-      <div class="range-label" style="margin-top:14px">DIFFICULTY</div>
-      <div class="ranges difficulty-group">
-        <button type="button" data-diff="kid" aria-pressed="false">🧒 Kid</button>
-        <button type="button" data-diff="easy" aria-pressed="true">😌 Easy</button>
-        <button type="button" data-diff="normal" aria-pressed="false">Normal</button>
-      </div>
-      <div class="range-label voice-only" style="margin-top:18px">MIC SENSITIVITY (VOICE MODE)</div>
-      <div class="ranges sensitivity voice-only">
-        <button type="button" data-sens="high" aria-pressed="true">🎤 High</button>
-        <button type="button" data-sens="normal" aria-pressed="false">Normal</button>
-      </div>
-      <div class="range-label" id="skin-label" style="margin-top:18px">🐦 BIRD SKINS — COLLECT 🌸 NECTAR</div>
+      <div class="range-label" id="skin-label" style="margin-top:14px">🐦 BIRD SKINS — COLLECT 🌸 NECTAR</div>
       <div class="skin-row" id="skin-row" role="group" aria-label="Choose your bird skin"></div>
       <div class="range-label">SOUND</div>
       <div class="ranges">
         <button type="button" class="mute-toggle" aria-pressed="false">🔊 Sound on</button>
       </div>
-      <button class="btn btn-ghost voice-only" id="settings-warmup" type="button">🌊 Warm-up mode</button>
-      <p class="sheet-note voice-only">No pipes — just follow the wavy line with your volume for 45 seconds.</p>
       <div class="range-label">HOW TO PLAY</div>
       <div class="how">
         <div><span class="ic">🎤</span><span><b>Hum:</b> louder climbs · quieter sinks</span></div>
         <div><span class="ic">👆</span><span><b>Tap:</b> tap or press Space to flap</span></div>
         <div><span class="ic">🌸</span><span>Clear levels, collect nectar, unlock skins</span></div>
       </div>
+      <button class="btn btn-ghost share-btn" id="share-game" type="button" aria-label="Share this game" style="width:100%;margin-top:14px">↗ Share</button>
+      <p class="share-fallback" id="share-fallback" aria-live="polite" hidden>Copy this link to share:<br><span>https://jameshgj.github.io/JJHQ-games/humbird/</span></p>
       <button type="button" class="btn btn-primary btn-done" data-close-panel>Done</button>
     </div>
   </div>
@@ -1478,6 +1468,11 @@ function submitLocalRun(run) {
 // __SYNC_START__
 var LB_API = 'https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
 var LB_GAME = 'voice-flappy-bird-arena';
+/* Leaderboard reset (James, 25 Dec 2026): harder pipes, fresh start.
+   Only scores played AFTER this instant count on any HumBird board —
+   server, cached, queued and this-device entries alike. Older scores
+   stay in the sheet; they just no longer show or rank here. */
+var LB_RESET_EPOCH_MS = Date.parse('2026-12-25T18:40:00Z');
 var OUTBOX_KEY = 'voiceFlappyArena.outbox.v1';
 var CACHE_KEY = 'voiceFlappyArena.serverCache.v1';
 var serverOnline = (typeof navigator !== 'undefined' && navigator.onLine === false)
@@ -1568,6 +1563,12 @@ function mergedEntries(diff, period) {
       queued: false
     });
   }
+  /* Reset epoch: drop everything not played after the reset instant
+     (missing/unparseable playedAt cannot prove it is post-reset). */
+  base = base.filter(function (e) {
+    var t = Date.parse(e.playedAt || '');
+    return isFinite(t) && t > LB_RESET_EPOCH_MS;
+  });
   return base.sort(function (a, b) {
     return b.score - a.score ||
       String(a.playedAt).localeCompare(String(b.playedAt));
@@ -2519,8 +2520,8 @@ document.addEventListener('keydown', function (e) {
 });
 /* Recalibrate / warm-up leave the sheet first; the game handles the rest. */
 $('start-recal').addEventListener('click', closePanels);
-$('settings-recal').addEventListener('click', closePanels);
-$('settings-warmup').addEventListener('click', closePanels);
+($('settings-recal')||{addEventListener:function(){}}).addEventListener('click', closePanels);
+($('settings-warmup')||{addEventListener:function(){}}).addEventListener('click', closePanels);
 
 document.querySelectorAll('[data-board-mode]').forEach(function (b) {
   b.addEventListener('click', function () { boardMode = b.dataset.boardMode; renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod); });
@@ -4887,7 +4888,7 @@ function initGame(hooks) {
     });
   }
   startMicBtn.addEventListener('click', function () { micThenStart('play'); });
-  $('settings-warmup').addEventListener('click', function () { micThenStart('warmup'); });
+  ($('settings-warmup')||{addEventListener:function(){}}).addEventListener('click', function () { micThenStart('warmup'); });
   againBtn.addEventListener('click', startGame);
   $('next-level').addEventListener('click', function () {
     if (level < 5) { level++; lsSet('humbird-level', level); }
@@ -4915,7 +4916,7 @@ function initGame(hooks) {
     else enableMic({ kind: 'calibrate', arg: 'ready' })
       .then(function (ok) { if (ok) startCalibration('ready'); });
   });
-  $('settings-recal').addEventListener('click', function () {
+  ($('settings-recal')||{addEventListener:function(){}}).addEventListener('click', function () {
     if (micOn) startCalibration('ready');
     else enableMic({ kind: 'calibrate', arg: 'ready' })
       .then(function (ok) { if (ok) startCalibration('ready'); });
@@ -5599,11 +5600,13 @@ document.querySelectorAll('#jjhq-mode-row button small').forEach(function(el){
    blink, tail wag, floating notes — like every other game's hero. */
 .hb-bird{animation:hbBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 62%}
 @keyframes hbBob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-3.6px) rotate(2deg)}}
-.hb-wing{transform-box:fill-box;transform-origin:82% 92%}
-.hb-wing-back{animation:hbFlapBack .5s ease-in-out infinite alternate}
-.hb-wing-front{animation:hbFlapFront .5s ease-in-out infinite alternate}
-@keyframes hbFlapBack{from{transform:rotate(30deg) scaleY(1)}to{transform:rotate(6deg) scaleY(.8)}}
-@keyframes hbFlapFront{from{transform:rotate(54deg) scaleY(1)}to{transform:rotate(22deg) scaleY(.8)}}
+/* shoulder pivot: front wing bbox x11-38,y6-35 -> shoulder (34,35) = 85% 100%;
+   back wing bbox x7-34,y5-34 -> shoulder (31,34) = 89% 100% */
+.hb-wing{transform-box:fill-box}
+.hb-wing-back{transform-origin:89% 100%;animation:hbFlapBack .42s ease-in-out infinite alternate}
+.hb-wing-front{transform-origin:85% 100%;animation:hbFlapFront .42s ease-in-out infinite alternate}
+@keyframes hbFlapBack{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes hbFlapFront{from{transform:rotate(-18deg)}to{transform:rotate(20deg)}}
 .hb-tail{animation:hbWag .85s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:92% 18%}
 @keyframes hbWag{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
 .hb-eye{animation:hbBlink 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
@@ -5623,6 +5626,77 @@ function enforce(){
  if(line.textContent!==want)line.textContent=want;
 }
 setInterval(enforce,350);enforce();
+})();</script>
+
+<style id="jjhq-humbird-review-d">/* Thorough review D (25 Dec): scene fills the entry — mode pills +
+   level chip sit right under it, no dead green band. Reset banner. */
+#start-overlay.jj-entry .play-hero{flex:1 1 auto;height:auto;min-height:250px}
+#start-overlay.jj-entry #jjhq-mode-row{margin:12px 0 0}
+@media(max-height:740px){#start-overlay.jj-entry .play-hero{min-height:210px}}
+#jjhq-lb-reset{order:2;display:flex;align-items:center;gap:8px;margin:2px 0 8px;
+ padding:8px 8px 8px 16px;border-radius:18px;color:#3a2a00;font-weight:900;font-size:16px;
+ background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 rgba(43,33,64,.3)}
+#jjhq-lb-reset span{flex:1;line-height:1.25}
+#jjhq-lb-reset button{flex:none;width:44px;height:44px;border:none;border-radius:50%;
+ background:rgba(255,255,255,.55);color:#3a2a00;font:inherit;font-weight:900;cursor:pointer}
+</style>
+<script>(function(){/* Leaderboard reset (James, 25 Dec 2026): epoch filter for
+   the shared top-scorer chip + one-time notice. This inline script runs
+   during parsing, before the deferred updates.js that builds the chip,
+   so wrapping fetch here filters the chip's board fetches too. The
+   in-game boards are filtered in mergedEntries (LB_RESET_EPOCH_MS). */
+var EPOCH=(typeof LB_RESET_EPOCH_MS==="number")?LB_RESET_EPOCH_MS:Date.parse("2026-12-25T18:40:00Z");
+try{
+  /* One-time: drop the cached pre-reset champion so the chip cannot
+     keep showing it when the post-reset board is still empty. */
+  if(!localStorage.getItem("jjhq_humbird_lb_reset_applied")){
+    localStorage.removeItem("jjhq_topchip_humbird");
+    localStorage.setItem("jjhq_humbird_lb_reset_applied","2026-12-25T18:40:00Z");
+  }
+}catch(e){}
+if(window.fetch&&!window.__jjhqHbEpochFetch){
+  window.__jjhqHbEpochFetch=1;
+  var origFetch=window.fetch;
+  window.fetch=function(input,init){
+    var url=(typeof input==="string")?input:(input&&input.url)||"";
+    var method=((init&&init.method)||(input&&input.method)||"GET").toUpperCase();
+    var p=origFetch.apply(this,arguments);
+    if(method!=="GET"||url.indexOf("game=voice-flappy-bird-arena")<0)return p;
+    return p.then(function(res){
+      return res.clone().json().then(function(data){
+        if(!data||!Array.isArray(data.scores))return res;
+        data.scores=data.scores.filter(function(r){
+          var t=Date.parse((r&&r.played_at)||"");
+          return isFinite(t)&&t>EPOCH;});
+        return new Response(JSON.stringify(data),
+          {status:res.status,headers:{"Content-Type":"application/json"}});
+      }).catch(function(){return res;});
+    });
+  };
+}
+/* Mic sensitivity High/Normal is gone from Settings (and already hidden
+   in calibration): everyone is on High, the previous default. */
+try{
+  var normalBtn=document.querySelector('[data-sens="normal"][aria-pressed="true"]');
+  var highBtn=document.querySelector('[data-sens="high"]');
+  if(normalBtn&&highBtn)highBtn.click();
+}catch(e){}
+/* One-time reset notice on the entry screen, dismissible, stored. */
+try{
+  var SEEN="jjhq_humbird_lb_reset_notice_seen";
+  var step=document.getElementById("wizard-step-5");
+  var line=document.getElementById("splash-line");
+  if(step&&line&&!localStorage.getItem(SEEN)&&!document.getElementById("jjhq-lb-reset")){
+    var bar=document.createElement("div");bar.id="jjhq-lb-reset";bar.setAttribute("role","status");
+    bar.innerHTML="<span>🏆 Leaderboard reset — harder pipes, fresh start!</span>"+
+      "<button type=\"button\" aria-label=\"Dismiss leaderboard reset notice\">✕</button>";
+    line.parentNode.insertBefore(bar,line.nextSibling);
+    bar.querySelector("button").addEventListener("click",function(){
+      try{localStorage.setItem(SEEN,"1");}catch(e){}
+      bar.remove();
+    });
+  }
+}catch(e){}
 })();</script>
 </body>
 </html>

@@ -47,7 +47,7 @@ h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ff
 .sub{margin:0;font-weight:800;opacity:.95;font-size:15px}
 .me{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:999px;background:rgba(43,33,64,.35);
  border:1px solid rgba(255,255,255,.45);font-weight:900;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rangeToggle{display:flex;gap:6px;justify-content:center;margin:14px 0 0}.rangeToggle button{min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:rgba(122,95,208,.16);color:var(--ink);font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:manipulation}.rangeToggle button[aria-pressed="true"]{background:#7a3fd1;color:#fff}.offlineNote{text-align:center;color:var(--muted);font-weight:800;font-size:12px;padding:0 10px 10px;margin:0}
+.rangeToggle{display:flex;gap:6px;justify-content:center;margin:14px 0 0;flex-wrap:wrap}.rangeToggle button{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:rgba(122,95,208,.16);color:var(--ink);font-family:inherit;font-weight:900;font-size:14px;cursor:pointer;touch-action:manipulation}.rangeToggle button[aria-pressed="true"]{background:#7a3fd1;color:#fff}.offlineNote{text-align:center;color:var(--muted);font-weight:800;font-size:12px;padding:0 10px 10px;margin:0}
 .status{text-align:center;color:var(--muted);font-weight:800;font-size:13px;margin:10px 0 0;min-height:18px}
 .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
 @media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
@@ -74,6 +74,10 @@ h1 .rainbow span:nth-child(3){color:#fff}h1 .rainbow span:nth-child(4){color:#ff
 .sc{font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty,.loading{text-align:center;color:var(--muted);font-weight:800;padding:16px 10px;margin:0}
 footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;margin:22px 0 0;line-height:1.5}
+
+/* Mini animated heroes beside each board (James, 25 Dec) */
+.card-head .ic svg{width:46px;height:46px;display:block;animation:heroBob 2.2s ease-in-out infinite}
+@keyframes heroBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5px) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 <style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><style id="sweep5-fixes">/* Overnight sweep 5 (25 Dec 2026): board tabs and profile name
@@ -92,8 +96,10 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 </header>
 
 <div class="rangeToggle" role="group" aria-label="Leaderboard range">
-<button type="button" id="rangeAll" aria-pressed="true">🏆 All time</button>
-<button type="button" id="rangeToday" aria-pressed="false">🌅 Today · last 48 hours</button>
+<button type="button" data-range="all" aria-pressed="true">🏆 All</button>
+<button type="button" data-range="7d" aria-pressed="false">7 days</button>
+<button type="button" data-range="48h" aria-pressed="false">48 hrs</button>
+<button type="button" data-range="1d" aria-pressed="false">1 day</button>
 </div>
 <p class="status" id="status" role="status">Loading champions…</p>
 <main class="grid" id="grid" aria-label="JJHQ leaderboards"></main>
@@ -145,9 +151,9 @@ function fetchBoard(game,board){
  /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
     refresh quietly; offline with cache shows champions, not an error.
     Today = rolling 48h: since= window + client filter. */
- var key=game+"|"+board+"|"+rangeMode;
+ var key=game+"|"+board+"|"+rangeMode+"|e2"; /* e2: HumBird reset epoch */
  if(cache[key])return cache[key];
- var since=rangeMode==="today"?"&since="+encodeURIComponent(new Date(Date.now()-48*3600*1000).toISOString()):"";
+ var RANGE_H={"7d":168,"48h":48,"1d":24};var since=RANGE_H[rangeMode]?"&since="+encodeURIComponent(new Date(Date.now()-RANGE_H[rangeMode]*3600*1000).toISOString()):"";
  cache[key]=Promise.all(board.split("+").map(function(b){
    return fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(b)+"&limit=100"+since)
     .then(function(r){return r.json();})
@@ -158,6 +164,10 @@ function fetchBoard(game,board){
       var saved=lsBoard(key);
       return saved?{rows:saved,offline:true}:null;}
     var rows=[].concat.apply([],chunks.filter(Boolean));
+    /* HumBird leaderboard reset (James, 25 Dec): harder pipes, fresh
+       start — only scores from the reset epoch count. */
+    if(game==="voice-flappy-bird-arena")rows=rows.filter(function(r){
+      return (Date.parse(r.played_at)||0)>=Date.parse("2026-12-25T18:40:00Z");});
     try{localStorage.setItem("jjhq_lb_"+key,JSON.stringify(rows));}catch(e){}
     return {rows:rows,offline:false};});
  return cache[key];
@@ -199,7 +209,8 @@ var MEDALS=["🥇","🥈","🥉"];
 function rowsHtml(result,rmap){
  if(result===null)return '<p class="empty">🌱 Champions will appear here soon!</p>';
  var rows=result.rows||result;
- if(rangeMode==="today"){var cut=Date.now()-48*3600*1000;
+ var RANGE_H={"7d":168,"48h":48,"1d":24};
+ if(RANGE_H[rangeMode]){var cut=Date.now()-RANGE_H[rangeMode]*3600*1000;
   rows=rows.filter(function(r){return (Date.parse(r.played_at)||0)>=cut;});}
  var byPerson={};
  rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&!/^(test|testcaptain|muse test|anonymous)$/i.test(String(r.name).trim());}).forEach(function(r){
@@ -209,7 +220,7 @@ function rowsHtml(result,rmap){
      byPerson[k]={name:one,score:+r.score};});
  var clean=Object.keys(byPerson).map(function(k){return byPerson[k];})
    .sort(function(a,b){return (+b.score)-(+a.score);});
- if(!clean.length)return '<p class="empty">'+(rangeMode==="today"?'🌅 No scores in the last 48 hours — play and be today\'s first champion!':'🌱 No scores yet — be the first champion!')+'</p>';
+ if(!clean.length)return '<p class="empty">'+(rangeMode!=="all"?'🌅 No scores in this window — be the first champion!':'🌱 No scores yet — be the first champion!')+'</p>';
  var mineIdx=-1;
  if(myName)for(var i=0;i<clean.length;i++)
    if(String(clean[i].name).trim().toLowerCase()===myName.toLowerCase()){mineIdx=i;break;}
@@ -224,6 +235,18 @@ function rowsHtml(result,rmap){
      +'<span class="sc">'+esc(Number(x.r.score).toLocaleString())+'</span></li>';
  }).join("")+"</ol>"+(result&&result.offline?'<p class="offlineNote">Showing last saved champions</p>':"");
 }
+
+/* Mini animated hero per board (James, 25 Dec): drawn SVG, bobbing. */
+var HERO={
+"Elf vs Santa Connect Four":'<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="15" fill="#e2574c"/><circle cx="24" cy="26" r="15" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M12 15q12-9 24 0l-3 6H15z" fill="#fff"/><circle cx="19" cy="24" r="2.4" fill="#2b2140"/><circle cx="29" cy="24" r="2.4" fill="#2b2140"/><path d="M18 32q6 5 12 0" stroke="#2b2140" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+"North Pole Battleships":'<svg viewBox="0 0 48 48"><path d="M6 32h36l-5 8H13z" fill="#8a5a2b"/><rect x="17" y="20" width="15" height="9" rx="2" fill="#fff"/><rect x="22" y="12" width="5" height="9" fill="#e2574c"/><path d="M4 43q5-4 10 0t10 0 10 0 10 0" stroke="#7bf1d3" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+"Santa Elf Bowling":'<svg viewBox="0 0 48 48"><rect x="10" y="16" width="28" height="24" rx="3" fill="#e2574c"/><path d="M24 16v24M10 28h28" stroke="#ffd93d" stroke-width="5"/><path d="M24 16c-8 0-9-9-3-10 5-1 6 6 3 10zm0 0c8 0 9-9 3-10-5-1-6 6-3 10z" fill="#ffd93d"/></svg>',
+"Brighton Seagull":'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="28" rx="15" ry="10" fill="#fff"/><path d="M12 24q-8-10-2-14 7 3 10 10z" fill="#dfe9f2"/><circle cx="33" cy="20" r="7" fill="#fff"/><path d="M39 20l8 3-8 3z" fill="#ff8a3d"/><circle cx="34" cy="19" r="1.8" fill="#2b2140"/></svg>',
+"Critter Rescue":'<svg viewBox="0 0 48 48"><circle cx="15" cy="13" r="6" fill="#8a5a2b"/><circle cx="33" cy="13" r="6" fill="#8a5a2b"/><circle cx="24" cy="27" r="15" fill="#c98a4b"/><ellipse cx="24" cy="32" rx="8" ry="6" fill="#ffe9c9"/><circle cx="19" cy="24" r="2.4" fill="#2b2140"/><circle cx="29" cy="24" r="2.4" fill="#2b2140"/><circle cx="24" cy="30" r="2.2" fill="#2b2140"/></svg>',
+"HumBird Arena":'<svg viewBox="0 0 48 48"><ellipse cx="23" cy="28" rx="14" ry="10" fill="#2e9e5b"/><path d="M16 24q-9-9-3-14 8 2 11 10z" fill="#35b36b"/><circle cx="33" cy="20" r="7" fill="#2e9e5b"/><path d="M39 20l8 2-8 3z" fill="#ffb703"/><circle cx="34" cy="19" r="1.8" fill="#2b2140"/><circle cx="36" cy="24" r="2.6" fill="#ffabc7"/></svg>',
+"Christmas Lights Out!":'<svg viewBox="0 0 48 48"><path d="M24 5l6 12h-4l7 11h-5l7 10H13l7-10h-5l7-11h-4z" fill="#1d7a44"/><rect x="21" y="38" width="6" height="6" fill="#8a5a2b"/><circle cx="20" cy="24" r="2.6" fill="#ffd93d"/><circle cx="29" cy="30" r="2.6" fill="#e85d9e"/><circle cx="24" cy="15" r="2.4" fill="#7bf1d3"/></svg>',
+"Minecraft Block Bash":'<svg viewBox="0 0 48 48"><rect x="9" y="14" width="30" height="30" fill="#8a5a2b"/><rect x="9" y="14" width="30" height="9" fill="#35a852"/><rect x="15" y="28" width="6" height="6" fill="#6d4520"/><rect x="28" y="34" width="6" height="6" fill="#6d4520"/><circle cx="19" cy="19" r="1.8" fill="#2b2140"/><circle cx="29" cy="19" r="1.8" fill="#2b2140"/></svg>',
+"The RAWR Burger":'<svg viewBox="0 0 48 48"><circle cx="24" cy="27" r="15" fill="#e2574c"/><path d="M14 15l-3-8 9 4M34 15l3-8-9 4" fill="#ffd93d"/><ellipse cx="24" cy="33" rx="8" ry="6" fill="#ffe9c9"/><circle cx="19" cy="24" r="2.4" fill="#2b2140"/><circle cx="29" cy="24" r="2.4" fill="#2b2140"/><path d="M20 34l2 3 2-3 2 3 2-3" stroke="#fff" stroke-width="2" fill="none"/></svg>'};
 var grid=document.getElementById("grid"),statusEl=document.getElementById("status");
 var loaded=0;
 GAMES.forEach(function(g,gi){
@@ -231,7 +254,7 @@ GAMES.forEach(function(g,gi){
  card.className="card";
  card.setAttribute("aria-label",g.name+" leaderboard");
  var head='<div class="card-head" style="background:'+g.grad+'">'
-   +'<span class="ic" aria-hidden="true">'+g.icon+'</span>'
+   +'<span class="ic" aria-hidden="true">'+(HERO[g.name]||g.icon)+'</span>'
    +'<h2>'+esc(g.name)+'<span class="tag">'+esc(g.tag)+'</span></h2>'
    +'<a class="play" href="'+g.href+'">▶ Play</a>'
    +'</div>';
@@ -270,13 +293,14 @@ GAMES.forEach(function(g,gi){
 });
 function setRange(mode){
  rangeMode=mode;
- document.getElementById("rangeAll").setAttribute("aria-pressed",String(mode==="all"));
- document.getElementById("rangeToday").setAttribute("aria-pressed",String(mode==="today"));
- statusEl.textContent=mode==="today"?"🌅 Today — best scores from the last 48 hours":"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch";
+ document.querySelectorAll(".rangeToggle button").forEach(function(b){
+  b.setAttribute("aria-pressed",String(b.dataset.range===mode));});
+ var LABEL={"7d":"last 7 days","48h":"last 48 hours","1d":"last day"};
+ statusEl.textContent=LABEL[mode]?"🌅 Best scores from the "+LABEL[mode]:"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch";
  grid.querySelectorAll(".card").forEach(function(card){if(card._show)card._show(card._bi||0);});
 }
-document.getElementById("rangeAll").addEventListener("click",function(){setRange("all");});
-document.getElementById("rangeToday").addEventListener("click",function(){setRange("today");});
+document.querySelectorAll(".rangeToggle button").forEach(function(b){
+ b.addEventListener("click",function(){setRange(b.dataset.range);});});
 /* Visit ping (once per device/day, github.io only, no IP) — same as every page. */
 (function(){
  if(location.hostname!=="jameshgj.github.io")return;
