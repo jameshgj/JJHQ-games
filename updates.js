@@ -35,7 +35,7 @@ var UPDATES={
     text:"Santa bowls and the naughty waddling elves are the pins — they never line up straight, so curve into the gold ring for the strike! Smash the ice patches quick, then grab both bonus items to unlock the golden round!"},
   "north-pole-battleships":{id:"2026-12-24-battleships-voice",kind:"new",
     title:"✨ New game — North Pole Battleships!",
-    text:"One boat, seamless Play in the sea. Tap a square to fire — the captain calls Fire… B5! out loud, pause, boom or splash, then Hit or Miss, and tells you when it is your turn. Enemy Boats tab shows every boat and struck parts; weapons are limited (Torpedo ×1, Salvo ×2, Radar ×3) and salvo shades only its red plus!"},
+    text:"⚔️ Live competitive: challenge family, hide your fleet, then tap once to aim and again to fire. The captain calls each shot, explosions and sinking bloops do the talking. Torpedo sweeps a whole row, Salvo hits a plus, Radar peeks 3×3!"},
   /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
@@ -1032,7 +1032,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  chip.textContent="🏆 Leaderboard";
+  chip.textContent="🏆 Top scorer ›";
   place(chip,0);
   Promise.all(cfg.boards.map(function(b){
     return fetch(EP+"?game="+encodeURIComponent(b[0])+"&board="+
