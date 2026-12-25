@@ -2446,5 +2446,22 @@ function apply(){if(busy)return;var t=(b.textContent||"").replace(/\s+/g," ").tr
 apply();
 new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree:true});
 })();</script>
-</body>
+<style id="jjhq-chrome">/* Unified entry chrome (James, 25 Dec): home top-right,
+   gear left of home, info left of gear — 48px glass circles everywhere.
+   Mute lives in gear; leaderboard = gold top-scorer chip; Play = glass circle. */
+#homeBtn{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:14px!important;left:auto!important}
+#gearBtn{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
+
+.titleRow .homeBtn{right:14px!important;left:auto!important;position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;border-radius:50%!important;display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;border:2px solid rgba(140,140,140,.45)!important}
+h1{padding-right:118px}
+</style>
+<style>h1{font-size:25px!important;text-align:left!important;margin-left:14px}</style></body>
 </html>

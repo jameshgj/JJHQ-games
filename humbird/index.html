@@ -980,13 +980,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <h1 class="step-title" id="step1-title" tabindex="-1">How do you want to fly?</h1>
         <p class="step-lede">Pick one — you can change it later.</p>
         <div class="answer-list" role="group" aria-label="How do you want to fly?">
-          <button type="button" class="answer-btn" data-mode="voice" aria-pressed="true">
+          <button type="button" class="answer-btn" data-mode="voice" data-speed="slow" aria-pressed="true">
             <span class="answer-ic" aria-hidden="true">🎤</span>
-            <span><span class="answer-main">Hum</span><span class="answer-sub">Make a sound — louder climbs, quieter sinks</span></span>
+            <span><span class="answer-main">Hum — slow</span><span class="answer-sub">Gentle pace. Louder climbs, quieter sinks</span></span>
+          </button>
+          <button type="button" class="answer-btn" data-mode="voice" data-speed="fast" aria-pressed="false">
+            <span class="answer-ic" aria-hidden="true">😱</span>
+            <span><span class="answer-main">Scream — fast</span><span class="answer-sub">Fast pace, same voice control. Louder climbs!</span></span>
           </button>
           <button type="button" class="answer-btn" data-mode="tap" aria-pressed="false">
             <span class="answer-ic" aria-hidden="true">👆</span>
-            <span><span class="answer-main">Tap</span><span class="answer-sub">Tap to flap — faster &amp; tighter, no microphone</span></span>
+            <span><span class="answer-main">Tap</span><span class="answer-sub">Tap to flap — no microphone</span></span>
           </button>
         </div>
       </section>
@@ -1932,11 +1936,11 @@ document.addEventListener('keyup', function (e) {
 
 function renderProfileChip() {
   var chip = $('change-answers');
-  chip.textContent = (profileMode === 'tap' ? '👆 Tap' : '🎤 Hum') + ' · ' +
-    DIFF_PLAIN[profileDiff] + ' · ' + displayName + ' — tap to change';
+  chip.textContent = (profileMode === 'tap' ? '👆 Tap' : profileDiff === 'normal' ? '😱 Scream — fast' : '🎤 Hum — slow') +
+    ' · ' + displayName + ' — tap to change';
   chip.setAttribute('aria-label',
     'Change your answers. Currently ' +
-    (profileMode === 'tap' ? 'Tap' : 'Hum') + ', ' + DIFF_PLAIN[profileDiff] +
+    (profileMode === 'tap' ? 'Tap' : profileDiff === 'normal' ? 'Scream fast' : 'Hum slow') +
     ', ' + displayName);
   $('profile-diff-label').textContent = 'DIFFICULTY FOR ' + slot.toUpperCase();
   $('profile-best').innerHTML =
@@ -1953,8 +1957,10 @@ function renderModeUI() {
     b.setAttribute('aria-pressed', b.dataset.mode === profileMode ? 'true' : 'false');
   });
   $('splash-line').textContent = tap
-    ? 'Tap anywhere to flap — faster, narrower gaps, its own leaderboard.'
-    : 'Make a sound — louder to climb, quieter to sink.';
+    ? 'Tap anywhere to flap.'
+    : profileDiff === 'normal'
+      ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
+      : '🎤 Hum mode — slow and gentle. Louder climbs, quieter sinks.';
   var desc = tap
     ? { kid: 'tap · gentler, still brisk', easy: 'tap · faster, narrower', normal: 'tap · fastest, tightest' }
     : { kid: 'gentler gaps, slower', easy: 'relaxed pace', normal: 'faster, tighter gaps' };
@@ -2252,19 +2258,19 @@ document.querySelectorAll('[data-mode]').forEach(function (b) {
   b.addEventListener('click', function () {
     if (gameHandle && gameHandle.setMode) gameHandle.setMode(b.dataset.mode);
     if (wizardMode && wizardStep === 1) {
-      showWizardStep(b.dataset.mode === 'tap' ? 3 : 2, true);
+      showWizardStep(b.dataset.mode === 'tap' ? 4 : 2, true);
     }
   });
 });
 /* Question navigation: Back walks the path actually taken. */
 $('wizard-continue').addEventListener('click', function () {
-  if (calibrated) showWizardStep(3, true);
+  if (calibrated) showWizardStep(4, true);
 });
 $('wizard-back-2').addEventListener('click', function () { showWizardStep(1, true); });
 $('wizard-back-3').addEventListener('click', function () {
   showWizardStep(profileMode === 'tap' ? 1 : 2, true);
 });
-$('wizard-back-4').addEventListener('click', function () { showWizardStep(3, true); });
+$('wizard-back-4').addEventListener('click', function () { showWizardStep(profileMode === 'tap' ? 1 : 2, true); });
 /* Q3 answers advance straight to the name question. */
 document.querySelectorAll('#wizard-step-3 [data-diff]').forEach(function (b) {
   b.addEventListener('click', function () {
@@ -5388,5 +5394,65 @@ function apply(){if(busy)return;var t=(b.textContent||"").replace(/\s+/g," ").tr
 apply();
 new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree:true});
 })();</script>
+<style id="jjhq-humbird-simple">/* HumBird simplified (James, 25 Dec): Regular for everyone.
+   Two voice modes — Hum slow / Scream fast — plus Tap, chosen
+   clearly on the front screen. No difficulty pickers anywhere. */
+.difficulty-group,#profile-diff-label,[data-board-diff]{display:none!important}
+#jjhq-mode-row{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
+#jjhq-mode-row button{flex:1;min-height:56px;border-radius:18px;border:2px solid rgba(13,148,136,.35);
+ background:rgba(255,255,255,.75);font:inherit;font-weight:900;font-size:15px;color:#173042;cursor:pointer;padding:6px 2px}
+#jjhq-mode-row button small{display:block;font-size:11.5px;font-weight:700;opacity:.7}
+#jjhq-mode-row button[aria-pressed="true"]{background:#0d9488;color:#fff;border-color:#0d9488;
+ box-shadow:0 6px 16px rgba(13,148,136,.4)}
+#change-answers{margin-top:8px}
+</style>
+<script>(function(){
+function setDiff(d){var b=document.querySelector('#settings-overlay [data-diff="'+d+'"]')||document.querySelector('[data-diff="'+d+'"]');if(b)b.click();}
+function setMode(m){var b=document.querySelector('#wizard-step-1 [data-mode="'+m+'"]');if(b)b.click();}
+/* speed answers in the wizard */
+document.querySelectorAll('[data-speed]').forEach(function(b){
+ b.addEventListener('click',function(){setDiff(b.dataset.speed==='fast'?'normal':'easy');});});
+/* front-screen mode row */
+var chip=document.getElementById('change-answers');
+if(chip&&!document.getElementById('jjhq-mode-row')){
+ var row=document.createElement('div');row.id='jjhq-mode-row';
+ row.setAttribute('role','group');row.setAttribute('aria-label','How do you want to fly?');
+ row.innerHTML='<button type="button" data-jjmode="hum">🎤 Hum<small>slow &amp; gentle</small></button>'+
+  '<button type="button" data-jjmode="scream">😱 Scream<small>fast!</small></button>'+
+  '<button type="button" data-jjmode="tap">👆 Tap<small>no microphone</small></button>';
+ chip.parentNode.insertBefore(row,chip);
+ row.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.jjmode==='tap'){setDiff('easy');setMode('tap');}
+  else if(b.dataset.jjmode==='scream'){setMode('voice');setDiff('normal');}
+  else{setMode('voice');setDiff('easy');}
+  setTimeout(sync,60);});
+ function sync(){
+  var t=chip.textContent||'';
+  var cur=/Tap/.test(t)?'tap':/Scream/.test(t)?'scream':'hum';
+  row.querySelectorAll('button').forEach(function(b){
+   b.setAttribute('aria-pressed',b.dataset.jjmode===cur?'true':'false');});}
+ sync();setInterval(sync,700);
+}
+/* hide leftover DIFFICULTY labels in settings/profile */
+document.querySelectorAll('.range-label').forEach(function(el){
+ if(/DIFFICULTY/.test(el.textContent))el.style.display='none';});
+})();</script>
+<style id="jjhq-chrome">/* Unified entry chrome (James, 25 Dec): home top-right,
+   gear left of home, info left of gear — 48px glass circles everywhere.
+   Mute lives in gear; leaderboard = gold top-scorer chip; Play = glass circle. */
+.jjhq-home-inline{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:14px!important;left:auto!important}
+#open-settings{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
+
+.jjhq-home-inline{top:14px!important}
+</style>
 </body>
 </html>

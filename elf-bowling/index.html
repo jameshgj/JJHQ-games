@@ -911,4 +911,20 @@ if(card&&!document.getElementById("gearHow")){
  bd.onclick=function(){document.getElementById("boardBtn").click();};
  card.appendChild(h);card.appendChild(bd);}
 })();</script>
+<style id="jjhq-chrome">/* Unified entry chrome (James, 25 Dec): home top-right,
+   gear left of home, info left of gear — 48px glass circles everywhere.
+   Mute lives in gear; leaderboard = gold top-scorer chip; Play = glass circle. */
+#s-entry .home-pill{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:14px!important;left:auto!important}
+#s-entry #gearBtn{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
+min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
+display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
+border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
+
+#s-entry h1{padding-right:118px}
+</style>
 </body></html>
