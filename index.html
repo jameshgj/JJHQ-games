@@ -790,6 +790,13 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 .bell-badge{top:-7px;right:-8px;min-width:17px;height:17px;padding:0 4px;font-size:10.5px}
 .name-box{max-width:68%}
 @media(max-width:430px){header h1{padding-right:196px;font-size:clamp(17px,4.8vw,38px)}}
+</style>
+<style id="honour-btn">/* Honours clickable (James, 25 Dec) */
+button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+.honour:active{transform:scale(.97)}
+.honour:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
+@keyframes honourPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1)}}
+.honour.celebrate{animation:honourPop .55s ease}
 </style></head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -819,7 +826,7 @@ header .hero-chars svg{height:auto;width:100%;display:block}
           <button class="name-save" type="submit">Save</button>
         </div>
       </form>
-      <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" hidden aria-hidden="true" tabindex="-1" style="display:none">✏️</button></p>
       <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -1723,7 +1730,20 @@ header .hero-chars svg{height:auto;width:100%;display:block}
     squawkBack: function(){ tone(820, .13, 'sawtooth', .035, 1400); },
     quack: function(){ tone(540, .13, 'sawtooth', .04, 310); tone(640, .15, 'sawtooth', .04, 340, .16); noise(.1, .015, 1800); },
     quackBack: function(){ tone(420, .16, 'sawtooth', .03, 260); },
-    wave: function(){ tone(880, .16, 'sine', .06); tone(1174, .24, 'sine', .05, null, .13); }
+    wave: function(){ tone(880, .16, 'sine', .06); tone(1174, .24, 'sine', .05, null, .13); },
+    /* Honours award celebrations (James, 25 Dec): crown = royal
+       fanfare, games = arcade coin arpeggio, trophy = struck bells. */
+    awardCrown: function(){ [[392,0],[523,.13],[659,.26],[784,.39]].forEach(function(n){
+      tone(n[0], .34, 'sawtooth', .075, null, n[1]);
+      tone(n[0]*2, .3, 'triangle', .065, null, n[1]);});
+      tone(1568, .5, 'sine', .08, null, .52); tone(2093, .55, 'sine', .06, null, .6); },
+    awardGames: function(){ [659,784,1046,1318].forEach(function(f,i){
+      tone(f, .14, 'square', .11, null, i*.07);});
+      tone(880, .3, 'square', .085, 1760, .3); tone(2093, .35, 'triangle', .11, null, .42); },
+    awardTrophy: function(){ [[1046,0],[1318,.11],[1568,.22],[2093,.36]].forEach(function(n){
+      tone(n[0], .65, 'sine', .12, null, n[1]);
+      tone(n[0]*2.76, .3, 'sine', .035, null, n[1]);});
+      noise(.25, .028, 5200, .36); }
   };
   function play(name){ if (sounds[name]) sounds[name](); }
   /* Lets the wave toast chime through the same mute toggle. */
@@ -4189,6 +4209,58 @@ header .hero-chars svg{height:auto;width:100%;display:block}
   /* Trial (James, 24 Dec 22:17 PT): top two usernames by best score
      under each live scored game tile. */
   (function loadTileTop2(){
+    /* Honours cards open that player's profile with a custom award
+       celebration noise (James, 25 Dec). Delegation also covers
+       cached cards painted before fresh data lands. */
+    var honBox=document.getElementById("honours");
+    var AWARD_SOUNDS=["awardCrown","awardGames","awardTrophy"];
+    function upgradeHonours(){
+      if(!honBox)return;
+      Array.prototype.forEach.call(honBox.querySelectorAll(".honour"),function(card,i){
+        card.style.cursor="pointer";
+        if(card.tagName!=="BUTTON"){
+          card.setAttribute("role","button");card.setAttribute("tabindex","0");
+          var nm=card.querySelector(".h-name");
+          if(nm)card.setAttribute("aria-label",nm.textContent+" — tap to see their profile");
+        }
+      });
+    }
+    function openHonour(card){
+      var name=card.getAttribute("data-honour-name");
+      if(!name){var nm=card.querySelector(".h-name");name=nm?nm.textContent.trim():"";}
+      if(!name)return;
+      var award=card.getAttribute("data-award");
+      if(!award){var cards=Array.prototype.slice.call(honBox.querySelectorAll(".honour"));
+        award=AWARD_SOUNDS[Math.max(0,cards.indexOf(card))]||"awardTrophy";}
+      if(window.__jjhqPlaySound)window.__jjhqPlaySound(award);
+      card.classList.remove("celebrate");void card.offsetWidth;
+      card.classList.add("celebrate");
+      var data=lastPresenceData;
+      if(!data){try{var cached=JSON.parse(localStorage.getItem(
+        "jjhq_presence_cache_v3")||"null");
+        if(cached&&cached.visits)data=cached;}catch(e){}}
+      var visits=data?data.visits:[],scores=data?data.scores:[];
+      var deviceId="";
+      visits.forEach(function(v){
+        if(v.name&&v.name.toLowerCase()===name.toLowerCase()){
+          try{var m=JSON.parse(v.meta||"{}");
+            if(m.device_id)deviceId=m.device_id;}catch(e){}}});
+      openPlayerProfile({name:name,device_id:deviceId,game:"home page"},
+        visits,scores,false);
+      loadPresence();
+    }
+    if(honBox){
+      honBox.addEventListener("click",function(e){
+        var card=e.target.closest?e.target.closest(".honour"):null;
+        if(card)openHonour(card);});
+      honBox.addEventListener("keydown",function(e){
+        if(e.key!=="Enter"&&e.key!==" ")return;
+        var card=e.target.closest?e.target.closest(".honour"):null;
+        if(card&&card.tagName!=="BUTTON"){e.preventDefault();openHonour(card);}});
+      if(window.MutationObserver)
+        new MutationObserver(upgradeHonours).observe(honBox,{childList:true});
+      upgradeHonours();
+    }
     var TILE_LABEL={"t-elf":"Elf Bowling","t-seagull":"Brighton Seagull",
       "t-critter":"Critter Rescue","t-humbird":"HumBird Arena",
       "t-xmas":"Christmas Lights Out!","t-minecraft":"Minecraft Block Bash",
@@ -4250,15 +4322,15 @@ header .hero-chars svg{height:auto;width:100%;display:block}
             if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
-        var cards=[['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',pick("total"),"Most points","total"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Most games","games"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Most leaderboards","crowns"]];
+        var cards=[['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',pick("total"),"Most points","total","awardCrown"],
+                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Most games","games","awardGames"],
+                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Most leaderboards","crowns","awardTrophy"]];
         var box=document.getElementById("honours");
         if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
-          return '<div class="honour"><div class="h-ic">'+c[0]+'</div>'+
+          return '<button type="button" class="honour" data-award="'+c[4]+'" data-honour-name="'+esc(c[1].name)+'" aria-label="'+esc(c[1].name)+' — '+c[2]+'. Tap to see their profile"><div class="h-ic">'+c[0]+'</div>'+
             '<div class="h-tx"><div class="h-name">'+esc(c[1].name)+'</div>'+
-            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]])+'</span></div></div></div>';}).join("");
+            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]])+'</span></div></div></button>';}).join("");
           freshHon.honours=honHTML;
           if(box.innerHTML!==honHTML)box.innerHTML=honHTML;
           box.hidden=false;}
