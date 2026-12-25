@@ -2640,6 +2640,17 @@ a.leaders-title{text-decoration:none;min-height:44px}
     border-bottom:1px solid rgba(122,95,208,.14); }
   .fl-row>span:first-child{ flex:1; min-width:0; overflow-wrap:anywhere; }
   .fl-row .r{ text-align:right; color:var(--muted); font-weight:700; white-space:nowrap; }
+  .pop-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+  .pop-summary div{background:rgba(122,95,208,.10);border-radius:14px;padding:9px 6px;text-align:center}
+  .pop-summary b{display:block;font-size:20px;font-family:"Baloo 2",system-ui,sans-serif;line-height:1.1}
+  .pop-summary span{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .pop-bar-row{margin:9px 0}
+  .pop-bar-head{display:flex;justify-content:space-between;gap:10px;font-weight:900;font-size:14.5px}
+  .pop-bar-head .r{color:var(--muted);font-weight:800;white-space:nowrap}
+  .pop-bar{height:14px;border-radius:999px;background:rgba(122,95,208,.14);overflow:hidden;margin-top:4px}
+  .pop-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7a5fd0,#ef476f)}
+  .pop-bar.player i{background:linear-gradient(90deg,#06d6a0,#118ab2)}
+  .pop-bar-meta{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
   .fl-person{ padding:10px 0 2px; border-bottom:1px solid rgba(122,95,208,.14); }
   .fl-person-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 8px; }
   .fl-person-head b{ font-size:16.5px; overflow-wrap:anywhere; }
@@ -3760,19 +3771,33 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var gl=Object.keys(games).map(function(k){return games[k]})
         .sort(function(a,b){return b.secs-a.secs});
       if(!gl.length){box.innerHTML='<p class="fl-muted">No gameplay logged yet — it starts counting from today.</p>';box.dataset.done="1";return;}
-      var h='<p class="fl-muted" style="margin:8px 0 4px"><b>Most played games</b></p>';
+      var plList=Object.keys(players).map(function(k){return players[k]})
+        .sort(function(a,b){return b.secs-a.secs});
+      var totSecs=gl.reduce(function(a,g){return a+g.secs},0);
+      var totPlays=gl.reduce(function(a,g){return a+plays(g)},0);
+      var h='<div class="pop-summary"><div><b>'+mins(totSecs)+'</b><span>gameplay</span></div>'+
+        '<div><b>'+totPlays+'</b><span>plays</span></div>'+
+        '<div><b>'+plList.length+'</b><span>players</span></div></div>';
+      h+='<p class="fl-muted" style="margin:12px 0 2px"><b>🎮 Most played games</b></p>';
+      var maxG=gl[0].secs||1;
       gl.forEach(function(g){
         var top=Object.keys(g.players).sort(function(a,b){
           return g.players[b].secs-g.players[a].secs})[0];
-        h+='<div class="fl-row"><span style="flex:0 1 auto">'+esc(g.label)+'</span><span class="r" style="white-space:normal">'+
-          mins(g.secs)+' · '+plays(g)+(plays(g)===1?' play':' plays')+' · top: '+esc(top)+'</span></div>';});
-      h+='<p class="fl-muted" style="margin:10px 0 4px"><b>By player</b></p>';
-      Object.keys(players).map(function(k){return players[k]})
-        .sort(function(a,b){return b.secs-a.secs}).forEach(function(pl){
+        h+='<div class="pop-bar-row"><div class="pop-bar-head"><span>'+esc(g.label)+
+          '</span><span class="r">'+mins(g.secs)+'</span></div>'+
+          '<div class="pop-bar"><i style="width:'+Math.max(4,Math.round(g.secs/maxG*100))+'%"></i></div>'+
+          '<div class="pop-bar-meta">'+plays(g)+(plays(g)===1?' play':' plays')+
+          ' · top player: '+esc(top)+' ('+mins(g.players[top].secs)+')</div></div>';});
+      h+='<p class="fl-muted" style="margin:14px 0 2px"><b>👥 By player</b></p>';
+      var maxP=(plList[0]&&plList[0].secs)||1;
+      plList.forEach(function(pl){
           var fav=Object.keys(pl.games).sort(function(a,b){
             return pl.games[b].secs-pl.games[a].secs})[0];
-          h+='<div class="fl-row"><span style="flex:0 0 auto">'+esc(pl.name)+'</span><span class="r" style="white-space:normal">'+
-            mins(pl.secs)+' · '+plays(pl)+(plays(pl)===1?' play':' plays')+' · favourite: '+esc(fav)+'</span></div>';});
+          h+='<div class="pop-bar-row"><div class="pop-bar-head"><span>'+esc(pl.name)+
+            '</span><span class="r">'+mins(pl.secs)+'</span></div>'+
+            '<div class="pop-bar player"><i style="width:'+Math.max(4,Math.round(pl.secs/maxP*100))+'%"></i></div>'+
+            '<div class="pop-bar-meta">'+plays(pl)+(plays(pl)===1?' play':' plays')+
+            ' · favourite: '+esc(fav)+'</div></div>';});
       box.innerHTML=h;box.dataset.done="1";
     }).catch(function(){box.innerHTML='<p class="fl-muted">Couldn\'t load stats — check connection and reopen.</p>';});
   }
@@ -4826,6 +4851,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var lab=document.createElement("span");lab.className="pres-label";
       lab.textContent=label;r.appendChild(lab);
       entries.forEach(function(entry){
+        var isOnline=playing||!!entry.online;
         var chip=document.createElement("span");chip.className="pres-chip";
         var pbtn=document.createElement("button");pbtn.type="button";
         pbtn.className="pres-profile-btn";
@@ -4839,10 +4865,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
         pbtn.appendChild(av);
         var nm=document.createElement("span");nm.className="pres-name";
         nm.textContent=entry.name;pbtn.appendChild(nm);
-        if(!playing&&entry.t){
+        if(!isOnline&&entry.t){
           var ag=document.createElement("span");ag.className="pres-ago";
           ag.textContent=ago(entry.t);pbtn.appendChild(ag);}
-        if(playing&&entry.game){
+        if(isOnline&&entry.game){
           var g=document.createElement("span");g.className="pres-game";
           /* Full game name, never an ambiguous abbreviation:
              "Christmas" alone did not say Christmas Lights Out!
@@ -4850,12 +4876,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
              the short "home"; pills wrap rather than truncate. */
           g.textContent="· "+(entry.game==="home page"?"home":entry.game);
           g.title=entry.game;pbtn.appendChild(g);}
-        (function(en){pbtn.addEventListener("click",function(){
-          openPlayerProfile(en,visits,scores,playing);});})(entry);
+        (function(en,on){pbtn.addEventListener("click",function(){
+          openPlayerProfile(en,visits,scores,on);});})(entry,isOnline);
         chip.appendChild(pbtn);
         var isMe=entry.name.toLowerCase()===me||
           (myDevice&&entry.device_id===myDevice);
-        if(playing&&!isMe){
+        if(isOnline&&!isMe){
           var btn=document.createElement("button");
           btn.type="button";btn.className="wave-btn";
           if(canWave(entry.name,entry.device_id)){
@@ -4873,12 +4899,17 @@ a.leaders-title{text-decoration:none;min-height:44px}
       });
       presenceEl.appendChild(r);
     }
-    /* Playing now sits on top; Recently played stays underneath. */
-    row("🟢 Online now",pres.playingNowEntries,true);
+    /* Online now + Last online integrated (James, 25 Dec): one
+       section, online players first (green dot label, game + wave),
+       then everyone else with how long ago. Recently played
+       (gameplay only) stays its own row underneath. */
+    var seenOnline={},onlineAll=[];
+    pres.playingNowEntries.forEach(function(e){
+      e.online=true;seenOnline[e.name.toLowerCase()]=1;onlineAll.push(e);});
+    (pres.lastOnlineEntries||[]).forEach(function(e){
+      if(!seenOnline[e.name.toLowerCase()])onlineAll.push(e);});
+    row("🟢 Online & last online",onlineAll,false);
     row("🕒 Recently played",pres.recentEntries,false);
-    /* Last online: EVERY player, any visit counts (James, 25 Dec) —
-       condensed name + how long ago, most recent first. */
-    row("👀 Last online",pres.lastOnlineEntries||[],false);
     presenceEl.hidden=false;
   }
   /* Presence refreshes every 30 s while the splash is visible (and

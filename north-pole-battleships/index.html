@@ -1179,13 +1179,30 @@ h1,#entryGames h2{color:#fff}
    or it auto-clears after a waiting->your-turn flip). Both sit above
    the site-wide turn/wave/what's-new toasts so nothing overlaps the
    waiting card; battle settings stay above both. */
-#waitPop,#turnPop{position:fixed;inset:0;left:0;top:0;max-width:none;transform:none;
+#turnPop{position:fixed;inset:0;left:0;top:0;max-width:none;transform:none;
  z-index:100001;display:flex;align-items:center;justify-content:center;overflow-y:auto;
  padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 14px);
  background:radial-gradient(120% 70% at 50% 0%,rgba(76,201,240,.22),transparent 60%),rgba(2,18,32,.68);
  backdrop-filter:blur(2.5px) saturate(.82);-webkit-backdrop-filter:blur(2.5px) saturate(.82);
  border:0;border-radius:0;white-space:normal}
 #waitPop[hidden],#turnPop[hidden]{display:none}
+/* Waiting correction (James, 25 Dec): live board stays visible — compact
+   in-flow banner above the tally/board, never a blocking overlay. */
+#waitPop{position:relative;z-index:5;width:min(100%,408px);margin:6px auto 0;box-sizing:border-box}
+#waitPop .wp-card{width:100%;padding:9px 12px;border-radius:20px;gap:4px;text-align:left;
+ display:grid;grid-template-columns:40px 1fr auto;align-items:center;column-gap:10px}
+#waitPop .wp-icon{width:40px;height:40px;margin:0;grid-column:1;grid-row:1/4}
+#waitPop .wp-icon .ico{width:24px;height:24px}
+#waitPop .wp-kicker{display:none}
+#waitPop .wp-title{font-size:clamp(20px,5.6vw,25px);line-height:1.05;grid-column:2/4;grid-row:1;min-width:0}
+#waitPop .wp-title .wp-opp{display:inline}
+#waitPop .wp-sub{font-size:13px;line-height:1.25;grid-column:2;grid-row:2;min-width:0}
+#waitPop .wp-summary,#waitPop .wp-last,#waitPop .wp-actions{display:none}
+#waitPop .wp-check{justify-content:flex-start;font-size:12px;grid-column:2;grid-row:3;min-width:0}
+#waitPop #waitNudge{grid-column:3;grid-row:2/4;min-height:44px;padding:8px 13px;font-size:14.5px}
+#waitPop #waitNudge .ico{width:19px;height:19px}
+@media(max-width:380px){#waitPop .wp-card{grid-template-columns:34px 1fr auto;padding:8px 10px;column-gap:8px}
+ #waitPop .wp-icon{width:34px;height:34px}#waitPop #waitNudge{padding:7px 10px;font-size:13.5px}}
 .wp-card,.tp-card{width:min(100%,420px);margin:auto;box-sizing:border-box;display:flex;
  flex-direction:column;align-items:stretch;gap:11px;padding:18px 16px 16px;border-radius:28px;
  text-align:center;box-shadow:0 26px 64px rgba(0,0,0,.6),inset 0 2px 0 rgba(255,255,255,.35)}
@@ -1327,6 +1344,17 @@ h1,#entryGames h2{color:#fff}
   <div class="toprow"><button id="battleBack" aria-label="Back to all battles" title="All battles"></button><h1 id="battleTitle">Battle</h1><button class="gearBtn" id="battleSettingsBtn" aria-label="Battle settings" title="Battle settings"></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
+<div id="waitPop" hidden role="status" aria-live="polite" aria-labelledby="waitTitle" aria-describedby="waitSub"><div class="wp-card">
+  <div class="wp-icon" id="waitIcon"></div>
+  <div class="wp-kicker" id="waitKicker">ENEMY'S TURN</div>
+  <div class="wp-title" id="waitTitle">WAITING FOR <span class="wp-opp" id="waitOpp"></span></div>
+  <p class="wp-sub" id="waitSub"></p>
+  <div class="wp-summary" id="waitSummary"></div>
+  <p class="wp-last" id="waitLast"></p>
+  <p class="wp-check"><span class="wp-dot" aria-hidden="true"></span><span id="waitCheck">Checking for their move…</span></p>
+  <button type="button" id="waitNudge"></button>
+  <div class="wp-actions"><button type="button" id="waitBack"></button><a id="waitHome" href="https://jameshgj.github.io/JJHQ-games/"></a></div>
+</div></div>
   <div class="tallyBar" id="tallyBar" aria-label="Battle tally"></div>
   <div id="boatsStrip" hidden aria-label="Enemy boats remaining"></div>
   <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
@@ -1364,17 +1392,6 @@ h1,#entryGames h2{color:#fff}
   <button class="play" data-back></button>
 </section>
 
-<div id="waitPop" hidden role="alertdialog" aria-modal="true" aria-labelledby="waitTitle" aria-describedby="waitSub"><div class="wp-card">
-  <div class="wp-icon" id="waitIcon"></div>
-  <div class="wp-kicker" id="waitKicker">ENEMY'S TURN</div>
-  <div class="wp-title" id="waitTitle">WAITING FOR <span class="wp-opp" id="waitOpp"></span></div>
-  <p class="wp-sub" id="waitSub"></p>
-  <div class="wp-summary" id="waitSummary"></div>
-  <p class="wp-last" id="waitLast"></p>
-  <p class="wp-check"><span class="wp-dot" aria-hidden="true"></span><span id="waitCheck">Checking for their move…</span></p>
-  <button type="button" id="waitNudge"></button>
-  <div class="wp-actions"><button type="button" id="waitBack"></button><a id="waitHome" href="https://jameshgj.github.io/JJHQ-games/"></a></div>
-</div></div>
 <div id="turnPop" hidden role="alertdialog" aria-modal="true" aria-labelledby="turnPopText"><div class="tp-card">
   <div class="tp-icon" id="turnPopIcon"></div>
   <div id="turnPopText">YOUR TURN!</div>
@@ -2848,12 +2865,12 @@ function updateWaitPop(g){
   :ts.kind==="waiting-join"?"CHALLENGE SENT":"ALMOST THERE";
  $("waitOpp").textContent=ts.opp==="Anyone"?"A CHALLENGER":String(ts.opp).toUpperCase();
  $("waitSub").textContent=ts.kind==="theirs"
-  ?ts.opp+" is aiming at your fleet. This screen flips to YOUR TURN by itself the moment they have fired — no need to refresh."
+  ?"Watch your ships live below."
   :ts.kind==="waiting-join"
    ?(ts.opp==="Anyone"
-     ?"Your open battle is waiting for the first family captain to join and hide their fleet."
-     :"Your challenge is with "+ts.opp+". They fire first when they join and hide their fleet.")
-   :ts.opp+" still has to hide their fleet. This screen updates by itself.";
+     ?"Open battle — first family captain to join fires first."
+     :"Challenge sent — "+ts.opp+" fires first when they join.")
+   :ts.opp+" still has to hide their fleet.";
  var sunkM=g.fleet?sunkShips(g.fleet,g.oppHits).length:0;
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits).length:null;
  $("waitSummary").innerHTML=
@@ -2863,8 +2880,7 @@ function updateWaitPop(g){
    +g.myHits.size+' part'+(g.myHits.size===1?"":"s")+' struck</span></div>';
  var last=g.log&&g.log.length?stripEmoji(g.log[g.log.length-1]):"";
  $("waitLast").textContent=last?("Last: "+last):"";
- $("waitCheck").textContent="Checking every few seconds"
-  +(lastSyncAt?" · last checked "+new Date(lastSyncAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit",second:"2-digit"}):"");
+ $("waitCheck").textContent="Checking live…";
  var nb=$("waitNudge");
  if(canRemind(g)){
   nb.hidden=false;
@@ -2984,7 +3000,7 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
   if(turnKey==="mine"&&Date.now()>=resultHoldUntil){viewMine=false}
   if(viewMine){aimCell=null;lockedCell=null}}
  /* behind the WAITING popup your own ships show, dimmed */
- if(isWaitingKind(ts.kind)&&!busy&&Date.now()>=waitNotBefore)viewMine=true;
+ if(isWaitingKind(ts.kind)&&!busy&&!manualView&&Date.now()>=waitNotBefore)viewMine=true;
  var bs=$("s-battle");bs.classList.toggle("turn-mine",ts.kind==="mine"&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",isWaitingKind(ts.kind));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
