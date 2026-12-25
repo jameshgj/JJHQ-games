@@ -111,13 +111,10 @@ var GAMES=[
   boards:[["All critters",HOST,"critter-all"]],def:0},
  {name:"HumBird Arena",icon:"🎤",tag:"Hum through the pipes!",live:true,href:"../humbird/",
   grad:"linear-gradient(135deg,#5b2ea6,#a63fd1 55%,#e85d9e)",
-  boards:[["🎤 Kid","voice-flappy-bird-arena","kid"],["🎤 Easy","voice-flappy-bird-arena","easy"],["🎤 Normal","voice-flappy-bird-arena","normal"],
-          ["👆 Kid","voice-flappy-bird-arena","tap-kid"],["👆 Easy","voice-flappy-bird-arena","tap-easy"],["👆 Normal","voice-flappy-bird-arena","tap-normal"]],def:1},
+  boards:[["Kid","voice-flappy-bird-arena","kid+tap-kid"],["Easy","voice-flappy-bird-arena","easy+tap-easy"],["Normal","voice-flappy-bird-arena","normal+tap-normal"]],def:1},
  {name:"Christmas Lights Out!",icon:"🎄",tag:"Tap the gold bauble!",live:true,href:"../christmas/",
   grad:"linear-gradient(135deg,#0b3d2e,#147a4d 55%,#c0392b)",
-  boards:[["15s Easy","christmas-lights-out","15s-easy"],["15s Normal","christmas-lights-out","15s-normal"],["15s Hard","christmas-lights-out","15s-hard"],
-          ["30s Easy","christmas-lights-out","30s-easy"],["30s Normal","christmas-lights-out","30s-normal"],["30s Hard","christmas-lights-out","30s-hard"],
-          ["60s Easy","christmas-lights-out","60s-easy"],["60s Normal","christmas-lights-out","60s-normal"],["60s Hard","christmas-lights-out","60s-hard"]],def:4},
+  boards:[["Easy","christmas-lights-out","30s-easy"],["Normal","christmas-lights-out","30s-normal"],["Hard","christmas-lights-out","30s-hard"]],def:1},
  {name:"Minecraft Block Bash",icon:"⛏️",tag:"Smash the blocks, dodge the TNT!",live:true,href:"../minecraft/",
   grad:"linear-gradient(135deg,#5a3a1a,#8a5a2b 55%,#35a852)",
   boards:[["All-time","minecraft-block-bash","all"]],def:0},
@@ -133,10 +130,14 @@ var cache={};
 function fetchBoard(game,board){
  var key=game+"|"+board;
  if(cache[key])return cache[key];
- cache[key]=fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(board)+"&limit=50")
-  .then(function(r){return r.json();})
-  .then(function(d){return (d&&d.scores)||[];})
-  .catch(function(){return null;});
+ cache[key]=Promise.all(board.split("+").map(function(b){
+   return fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(b)+"&limit=50")
+    .then(function(r){return r.json();})
+    .then(function(d){return (d&&d.scores)||[];})
+    .catch(function(){return null;});}))
+  .then(function(chunks){
+    if(chunks.every(function(c){return c===null;}))return null;
+    return [].concat.apply([],chunks.filter(Boolean));});
  return cache[key];
 }
 var MEDALS=["🥇","🥈","🥉"];

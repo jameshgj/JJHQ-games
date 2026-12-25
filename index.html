@@ -2432,8 +2432,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors","tesla-dash":"JJHQ Drive",
     "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Car Collector","north-pole-battleships":"North Pole Battleships",leaderboards:"Leaderboards"};
   var SCORE_BOARDS=[];
-  ["15","30","60"].forEach(function(s){["easy","normal","hard"].forEach(function(d){
-    SCORE_BOARDS.push({game:"christmas-lights-out",board:s+"s-"+d,label:"Christmas Lights Out!"});});});
+  ["easy","normal","hard"].forEach(function(d){
+    SCORE_BOARDS.push({game:"christmas-lights-out",board:"30s-"+d,label:"Christmas Lights Out!"});});
   ["kid","easy","normal","tap-kid","tap-easy","tap-normal"].forEach(function(d){
     SCORE_BOARDS.push({game:"voice-flappy-bird-arena",board:d,label:"HumBird Arena"});});
   SCORE_BOARDS.push({game:"minecraft-block-bash",board:"all",label:"Minecraft Block Bash"});

@@ -1009,7 +1009,7 @@ else show();
     "brighton-seagull":{anchor:"#best-line",boards:[[HOST,"seagull-gentle"],[HOST,"seagull-cheeky"],[HOST,"seagull-menace"]]},
     "critter-rescue":{anchor:"#screen-entry .entry-row",boards:[[HOST,"critter-all"]]},
     "humbird":{anchor:".play-secondary",boards:[["voice-flappy-bird-arena","kid"],["voice-flappy-bird-arena","easy"],["voice-flappy-bird-arena","normal"],["voice-flappy-bird-arena","tap-kid"],["voice-flappy-bird-arena","tap-easy"],["voice-flappy-bird-arena","tap-normal"]]},
-    "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","15s-easy"],["christmas-lights-out","15s-normal"],["christmas-lights-out","15s-hard"],["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"],["christmas-lights-out","60s-easy"],["christmas-lights-out","60s-normal"],["christmas-lights-out","60s-hard"]]},
+    "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"]]},
     "minecraft":{anchor:"#boardBtn",parent:true,boards:[["minecraft-block-bash","all"]]},
     "rawr":{anchor:"#startBtn",parent:true,boards:[["the-rawr-burger","burger-rush"]]},
     "north-pole-battleships":{anchor:"#entryTag",wins:true,boards:[[HOST,"bs-wins"]]}

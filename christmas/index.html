@@ -475,8 +475,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h2>Make it yours</h2>
       <h3>Your leaderboard name</h3>
       <input class="textInput" id="obName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
-      <h3>Round length</h3>
-      <div class="seg" id="obSecs"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
       <h3>Difficulty</h3>
       <div class="seg" id="obDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
       <div class="obBtns">
@@ -503,8 +501,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <input class="textInput" id="settingsName" maxlength="18" placeholder="Shared across all the family games" autocomplete="off">
     <h3>Mode</h3>
     <div class="seg" id="segMode"><button data-v="timed">⏱ Timed</button><button data-v="practice">🌲 Practice</button></div>
-    <h3>Round length</h3>
-    <div class="seg" id="segSecs"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
     <h3>Difficulty</h3>
     <div class="seg" id="segDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
     <h3>Extras</h3>
@@ -513,7 +509,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="toggleRow"><span>🎅 Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
     <h3>More</h3>
     <div class="row">
-      <button class="chip" id="setupChip">30s · Normal</button>
+      <button class="chip" id="setupChip">Normal</button>
       <button class="chip" id="howBtn">❓ How to play</button>
       <button class="chip" id="shareBtn" aria-label="Share game" title="Share game"><span class="shareIcon" aria-hidden="true">📤</span><span class="shareLbl">Share</span></button>
     </div>
@@ -525,8 +521,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <div class="sheet">
     <h2>🏆 Leaderboard</h2>
     <p class="note" id="boardSyncNote" style="margin:0">Shared <b>family leaderboard</b> — synced via Google Sheets.</p>
-    <h3>Round length</h3>
-    <div class="seg" id="segBoard"><button data-v="15">15s</button><button data-v="30">30s</button><button data-v="60">60s</button></div>
     <h3>Difficulty</h3>
     <div class="seg" id="segBoardDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
     <h3>Level</h3>
@@ -630,7 +624,7 @@ var DIFF={
  hard:{label:"Hard",px:38,shrinkTo:0.8,sway:5,decoy:[0.6,0.85],timeout:1600}
 };
 var settings=Object.assign({mode:"timed",seconds:30,difficulty:"normal",sound:true,haptics:true,distractions:true},lsGet("clo-settings",{}));
-if(!DIFF[settings.difficulty])settings.difficulty="normal";
+if(!DIFF[settings.difficulty])settings.difficulty="normal";settings.seconds=30;
 if([15,30,60].indexOf(settings.seconds)<0)settings.seconds=30;
 if(settings.mode!=="practice")settings.mode="timed";
 function saveSettings(){lsSet("clo-settings",settings);refreshStart()}
