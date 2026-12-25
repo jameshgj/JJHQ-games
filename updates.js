@@ -807,7 +807,7 @@ else show();
    "#jjhqProfilePop .pp-back:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.25)}"+
    "#jjhqProfilePop .pp-x{flex:0 0 auto;width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;"+
    "background:rgba(255,255,255,.22);color:#fff;font-size:17px;font-weight:900;touch-action:manipulation}"+
-   "#jjhqProfilePop .pp-ava{width:88px;height:88px;margin:10px auto 4px;border-radius:50%;overflow:hidden;"+
+   "#jjhqProfilePop .pp-ava{position:relative;width:88px;height:88px;margin:10px auto 4px;border-radius:50%;overflow:hidden;"+
    "display:grid;place-items:center;background:rgba(255,247,234,.96);"+
    "border:4px solid rgba(255,255,255,.75);box-shadow:0 8px 22px rgba(0,0,0,.35)}"+
    "#jjhqProfilePop .pp-ava svg{width:100%;height:100%;display:block}"+
@@ -991,14 +991,18 @@ else show();
       mark(ava,name,true);
     });
     document.querySelectorAll(".gameRow .who b").forEach(function(b){
-      if(b.dataset.jjhqProf)return;
+      if(b.dataset.jjhqProfAva)return;
       var name=nameFromText(b.textContent);
       if(!name||!/^vs\s/i.test(b.textContent.trim()))return;
+      b.dataset.jjhqProfAva="1";
       var ava=document.createElement("span");
       ava.className="jjhq-prof-ava";ava.innerHTML=avatarHTML(name);
       ava.style.marginRight="7px";
       b.insertBefore(ava,b.firstChild);
-      mark(b,name,true);
+      /* Avatar ONLY opens the profile (James, 25 Dec): marking the
+         whole "vs Name" line intercepted the battle-row tap, so he
+         could not get back into his game. Name/row opens battle. */
+      mark(ava,name,true);
     });
     /* Wave toast sender name */
     document.querySelectorAll("#jjhqWaveToast .wt-title,#waveToastText")

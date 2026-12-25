@@ -1911,14 +1911,18 @@ function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(fun
    :(!g.winner&&g.oppFleet)
    ?ico("target")+"<span>"+g.myHits.size+" struck \u00b7 "+g.oppHits.size+" taken</span>"
    :gameStatus(g);
-  return '<div class="gameWrap"><div class="gameRow">'
+  return '<div class="gameWrap"><div class="gameRow" data-game-row="'+id+'">'
    +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'
    +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
    +(challenged?"":'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span>')
    +(challenged?'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+id+'">Accept</button><button type="button" class="denyB" data-deny="'+id+'">Deny</button></span>':"")
    +'</div></div>'}).join(""):"");
  el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
- el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
+ el.querySelectorAll("[data-game-row]").forEach(function(row){row.onclick=function(e){
+  if(e.target.closest&&e.target.closest("[data-remind],[data-accept],[data-deny],.jjhq-prof-ava"))return;
+  openGame(row.getAttribute("data-game-row"))}});
+ el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(e){
+  e.stopPropagation();
   var g=games[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
  el.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-accept"))}});
  el.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){
@@ -3571,5 +3575,12 @@ display:grid!important;place-items:center;background:rgba(255,255,255,.22)!impor
 border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
 backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
 
+#s-entry .toprow h1{max-width:calc(100% - 122px);box-sizing:border-box}
+#s-entry .toprow h1 .r{display:block}
+@media(max-width:380px){#s-entry .toprow h1{max-width:calc(100% - 118px);font-size:clamp(24px,7.4vw,32px)}}
+/* Whole battle row opens the battle (James, 25 Dec): only the
+   avatar (profile), bell (nudge) and Accept/Deny are separate. */
+.gameRow{cursor:pointer}
+.gameRow .jjhq-prof-ava{width:40px;height:40px}
 </style>
 </body></html>
