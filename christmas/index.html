@@ -2457,9 +2457,9 @@ try{
  box-shadow:0 8px 20px rgba(0,18,36,.25),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -8px 16px rgba(0,0,0,.14)!important;
  backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
  animation:jjhqPlayBob 2.6s ease-in-out infinite;text-shadow:none!important}
-#playBtn svg{width:28px;height:28px;display:block;filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
+#playBtn svg{width:28px;height:28px;display:block;transform:translateX(2.5px);filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
 #playBtn:active{transform:scale(.94)}
-@media(max-width:380px){#playBtn{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}#playBtn svg{width:25px;height:25px}}
+@media(max-width:380px){#playBtn{width:56px!important;height:56px!important;min-width:56px!important;min-height:56px!important}#playBtn svg{width:25px;height:25px;transform:translateX(2px)}}
 @media(prefers-reduced-motion:reduce){#playBtn{animation:none}}
 </style>
 <script>(function(){var b=document.getElementById("playBtn");if(!b)return;
@@ -2494,8 +2494,9 @@ h1{padding-right:118px}
 </style>
 <script>(function(){try{var b=document.getElementById('playBtn'),s=document.getElementById('scene'),sb=document.getElementById('startBtns');if(b&&s){s.appendChild(b);var sync=function(){b.style.display=(sb&&sb.style.display==='none')?'none':'';};sync();if(sb)new MutationObserver(sync).observe(sb,{attributes:true,attributeFilter:['style']});}}catch(e){}})();</script>
 <style id="jjhq-christmas-tidy">/* Entry/play tidy + cameo badges (James, 25 Dec) */
-#headStart h1{font-size:clamp(24px,7vw,32px)!important;max-width:62vw}
-.legend .pill{font-size:12.5px!important;padding:6px 10px!important;white-space:nowrap}
+#headStart h1{font-size:clamp(20px,5.9vw,27px)!important;max-width:calc(100vw - 140px);white-space:normal;line-height:1.08}
+.legend{flex-wrap:wrap!important;justify-content:flex-start!important;margin:8px 124px 2px 12px!important;gap:5px!important}
+.legend .pill{font-size:12px!important;padding:5px 9px!important;white-space:nowrap}
 #startBtns>p{display:none!important}
 #boardBtn{display:none!important}
 #gameBtns .chip{min-height:44px}

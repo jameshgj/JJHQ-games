@@ -772,6 +772,15 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 .bell-item .bi-t{font-weight:900;font-size:14.5px;line-height:1.2}
 .bell-item .bi-s{font-size:12.5px;opacity:.88;line-height:1.25}
 .bell-empty{padding:10px;font-weight:700;opacity:.9}
+/* Inbox model (James, 25 Dec): opening/clicking/dismissing marks read,
+   badge counts new only, read items stay in history greyed. */
+.bell-item{position:relative}
+.bell-item.read{opacity:.52;filter:grayscale(.65)}
+.bell-item .bi-dot{position:absolute;top:9px;right:34px;width:9px;height:9px;border-radius:50%;background:#ff5a4e;border:2px solid #fff}
+.bell-item.read .bi-dot{display:none}
+.bell-item .bi-x{margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.45);
+ background:rgba(255,255,255,.14);color:#fff;font-size:14px;font-weight:900;cursor:pointer;line-height:1}
+#bellPanel h3 .bell-new{color:#ffe066;font-size:13px}
 <style id="bell-fit">.name-box{gap:3px!important;max-width:74%}
 .name-box .play-name{font-size:13px}
 @media(max-width:430px){header h1{padding-right:238px;font-size:clamp(15px,4.2vw,38px)}}
@@ -802,6 +811,15 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .honour .h-what{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
 .honour .h-name{font-size:12px}
 .honour{min-height:52px;align-items:start}
+/* Honours stacked (James, 25 Dec): icon top, achievement label,
+   username under it, value last — same order every card. */
+.honour{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:8px 3px 7px}
+.honour .h-ic{order:0;line-height:0}
+.honour .h-ic svg{width:29px;height:29px;margin:0 auto}
+.honour .h-tx{display:contents}
+.honour .h-what{order:1;font-size:9px;font-weight:800;opacity:.9;letter-spacing:.1px}
+.honour .h-name{order:2;font-size:13.5px;font-weight:900;line-height:1.15;max-width:100%}
+.honour .h-val{order:3;font-size:11.5px;font-weight:900;color:#ffe066;line-height:1.15}
 .honour .h-what{font-size:8.5px}
 #bellPanel{z-index:100001!important}
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
@@ -821,90 +839,186 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .prof-honour h3{margin:0;font-size:17px;line-height:1.2}
 .prof-honour p{margin:3px 0 0;font-size:13px;line-height:1.4;font-weight:600}
 
-/* ===== Dive In portal (James, 25 Dec) ===== */
-#diveOverlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden;
- background:radial-gradient(120% 90% at 50% 0%,#8a5cf6 0%,#6a3fd4 42%,#3d1e86 78%,#2a1460 100%);transition:opacity .55s ease}
+/* ===== Pop to Start balloon (James, 25 Dec — Dive In redo) ===== */
+#diveOverlay{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;overflow:hidden;
+ background:linear-gradient(180deg,#241259 0%,#4b238f 34%,#8a3fae 62%,#e85d9e 88%,#ffb37a 100%);transition:opacity .55s ease;
+ font-family:"Baloo 2",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#diveOverlay[hidden]{display:none!important}
 #diveOverlay.gone{opacity:0;pointer-events:none}
-#diveOverlay .dive-stars i{position:absolute;border-radius:50%;background:#fff;opacity:.8;animation:diveTwinkle 1.6s ease-in-out infinite alternate}
-@keyframes diveTwinkle{from{opacity:.15;transform:scale(.6)}to{opacity:.95;transform:scale(1.35)}}
-.dive-ring{position:absolute;left:50%;top:46%;border:3px solid rgba(255,224,102,.55);border-radius:50%;transform:translate(-50%,-50%);animation:diveRing 2.6s ease-out infinite;pointer-events:none}
-.dive-ring.r2{animation-delay:.85s;border-color:rgba(123,241,211,.5)}
-.dive-ring.r3{animation-delay:1.7s;border-color:rgba(255,179,217,.5)}
-@keyframes diveRing{0%{width:190px;height:190px;opacity:.9}100%{width:min(92vw,560px);height:min(92vw,560px);opacity:0}}
-.dive-inner{position:relative;text-align:center;padding:20px;width:100%;max-width:430px}
-.dive-title{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;color:#fff;font-size:clamp(34px,10vw,48px);line-height:1.02;margin:0 0 4px;text-shadow:0 4px 0 rgba(43,33,64,.45)}
+#diveOverlay .dive-stars i{position:absolute;border-radius:50%;background:#fff;opacity:.8;animation:diveTwinkle 1.7s ease-in-out infinite alternate}
+@keyframes diveTwinkle{from{opacity:.12;transform:scale(.55)}to{opacity:.95;transform:scale(1.4)}}
+.dive-bunting{position:absolute;top:-4px;left:0;width:100%;height:64px;pointer-events:none}
+.dive-hills{position:absolute;left:0;bottom:-6px;width:100%;height:19vh;min-height:110px;pointer-events:none}
+.dive-mini{position:absolute;pointer-events:none;opacity:.92;animation:diveDrift 5.5s ease-in-out infinite}
+.dive-mini.m1{left:4%;top:24%;width:44px}
+.dive-mini.m2{right:5%;top:31%;width:34px;animation-delay:1.4s}
+.dive-mini.m3{right:11%;top:15%;width:26px;animation-delay:2.6s}
+@keyframes diveDrift{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-17px) rotate(3deg)}}
+.dive-inner{position:relative;z-index:3;text-align:center;padding:56px 16px 13vh;width:100%;max-width:440px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dive-title{font-weight:800;color:#fff;font-size:clamp(30px,8.6vw,42px);line-height:1;margin:0;text-shadow:0 3px 0 rgba(43,33,64,.5)}
 .dive-title .hl{display:inline-block;animation:letterWave 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.08s)}
-.dive-sub{color:#ffe9a8;font-weight:800;font-size:17px;margin:0 0 18px;text-shadow:0 2px 0 rgba(43,33,64,.4)}
-#diveBtn{position:relative;border:0;cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);max-height:46vh;aspect-ratio:1;border-radius:50%;
- background:radial-gradient(circle at 32% 26%,#fff3b0 0%,#ffd93d 34%,#ff9f2e 68%,#f26430 100%);
- box-shadow:0 14px 0 #b33a12,0 26px 44px rgba(0,0,0,.45),inset 0 -14px 28px rgba(179,58,18,.45),inset 0 10px 22px rgba(255,255,255,.65);
- font-family:"Baloo 2",system-ui,sans-serif;color:#5b1e00;animation:diveBob 1.5s ease-in-out infinite;overflow:hidden;-webkit-tap-highlight-color:transparent}
-@keyframes diveBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
-#diveBtn:active{transform:translateY(8px) scale(.97);box-shadow:0 5px 0 #b33a12,0 14px 26px rgba(0,0,0,.4)}
-#diveBtn .dive-word{display:block;font-size:clamp(44px,14vw,64px);font-weight:800;line-height:.95;letter-spacing:.5px;text-shadow:0 3px 0 rgba(255,255,255,.55)}
-#diveBtn .dive-note{display:block;font-size:17px;font-weight:800;margin-top:8px}
-#diveBtn .dive-shine{position:absolute;top:-30%;left:-70%;width:45%;height:170%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:diveShine 2.4s ease-in-out infinite}
-@keyframes diveShine{0%,55%{left:-70%}90%,100%{left:130%}}
-.dive-cast{position:absolute;inset:0;pointer-events:none}
+.dive-sub{color:#ffe9a8;font-weight:800;font-size:16px;margin:5px 0 0;text-shadow:0 2px 0 rgba(43,33,64,.45)}
+#diveBtn:focus{outline:none}#diveBtn:focus-visible{outline:4px solid #ffe066;border-radius:50%}#diveBtn{position:relative;border:0;background:none;cursor:pointer;padding:0;margin-top:2px;
+ width:min(86vw,352px);max-height:64vh;-webkit-tap-highlight-color:transparent;outline-offset:6px}
+#diveBtn svg.balloon{width:100%;height:auto;max-height:62vh;display:block;overflow:visible;
+ transform-origin:50% 78%;animation:balloonWobble 3.4s ease-in-out infinite;
+ filter:drop-shadow(0 22px 22px rgba(36,18,89,.45))}
+@keyframes balloonWobble{0%,100%{transform:translateY(0) rotate(-2.1deg) scale(1,1)}
+ 28%{transform:translateY(-13px) rotate(1.4deg) scale(1.018,.985)}
+ 55%{transform:translateY(-19px) rotate(2.3deg) scale(.99,1.02)}
+ 78%{transform:translateY(-8px) rotate(-.8deg) scale(1.012,.992)}}
+#diveBtn:active svg.balloon{animation:none;transform:scale(1.045,.955)}
+.dive-hint{position:relative;z-index:3;margin-top:-6px;background:rgba(36,18,89,.55);color:#fff;font-weight:800;
+ font-size:15px;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,255,255,.5);
+ animation:diveHint 1.7s ease-in-out infinite}
+@keyframes diveHint{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.dive-cast{position:absolute;inset:0;z-index:2;pointer-events:none}
 .dive-cast svg{position:absolute;overflow:visible}
-.dive-duck{left:2%;bottom:7%;width:104px;animation:diveHop 1.15s ease-in-out infinite}
-.dive-gull{right:1%;top:8%;width:126px;animation:diveSwoop 3.2s ease-in-out infinite}
-.dive-hum{left:3%;top:9%;width:104px;animation:diveHover 1.8s ease-in-out infinite}
-.dive-panda{right:4%;bottom:6%;width:92px;animation:diveHop 1.35s .3s ease-in-out infinite}
-@keyframes diveHop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(3deg)}}
-@keyframes diveSwoop{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(-22px,20px) rotate(4deg)}}
-@keyframes diveHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
-.dive-confetti{position:absolute;width:11px;height:15px;border-radius:3px;pointer-events:none;z-index:5}
-.dive-splash{position:absolute;left:50%;top:46%;width:60px;height:60px;border:6px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:diveSplash .7s ease-out forwards}
-@keyframes diveSplash{to{width:min(150vw,760px);height:min(150vw,760px);opacity:0;border-width:2px}}
-@media (prefers-reduced-motion:reduce){#diveBtn,.dive-cast svg,.dive-ring{animation:none}}
+.dive-duck{left:1%;bottom:9%;width:104px;animation:diveHop 1.15s ease-in-out infinite}
+.dive-gull{right:0;top:15%;width:104px;animation:diveSwoop 3.4s ease-in-out infinite}
+.dive-hum{left:1%;top:16%;width:88px;animation:diveHover 1.8s ease-in-out infinite}
+.dive-panda{right:2%;bottom:9.5%;width:92px;animation:diveHop 1.35s .3s ease-in-out infinite}
+@keyframes diveHop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-15px) rotate(3deg)}}
+@keyframes diveSwoop{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(-20px,18px) rotate(4deg)}}
+@keyframes diveHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+#diveOverlay.cheer .dive-cast svg{animation-duration:.42s}
+.dive-confetti{position:absolute;width:14px;height:19px;border-radius:3px;pointer-events:none;z-index:6}
+.dive-shard{position:absolute;width:56px;height:42px;pointer-events:none;z-index:6;
+ clip-path:polygon(50% 0,100% 88%,8% 100%)}
+.dive-popword{position:absolute;left:50%;top:41%;z-index:7;transform:translate(-50%,-50%) rotate(-7deg) scale(0);
+ font-weight:800;font-size:clamp(58px,17vw,86px);color:#fff;letter-spacing:1px;pointer-events:none;
+ text-shadow:0 4px 0 #c2185b,0 9px 0 rgba(43,33,64,.45)}
+.dive-popword.show{animation:popWord .85s cubic-bezier(.17,1.6,.35,1) forwards}
+@keyframes popWord{0%{transform:translate(-50%,-50%) rotate(-7deg) scale(0);opacity:0}
+ 32%{transform:translate(-50%,-50%) rotate(-7deg) scale(1.18);opacity:1}
+ 58%{transform:translate(-50%,-50%) rotate(-7deg) scale(1);opacity:1}
+ 100%{transform:translate(-50%,-62%) rotate(-7deg) scale(1.04);opacity:0}}
+.dive-ringburst{position:absolute;left:50%;top:41%;width:70px;height:70px;border:7px solid #fff;border-radius:50%;
+ transform:translate(-50%,-50%);pointer-events:none;z-index:5;animation:diveSplash .75s ease-out forwards}
+@keyframes diveSplash{to{width:min(160vw,780px);height:min(160vw,780px);opacity:0;border-width:2px}}
+@media (max-height:700px){.dive-inner{padding-top:40px}#diveBtn{width:min(72vw,290px)}.dive-duck{width:78px}.dive-panda{width:68px}}
+@media (prefers-reduced-motion:reduce){#diveBtn svg.balloon,.dive-cast svg,.dive-mini,.dive-hint{animation:none}}
 </style></head>
 <body>
-<div id="diveOverlay" hidden role="dialog" aria-label="Dive in to JJHQ Games">
+<div id="diveOverlay" hidden role="dialog" aria-modal="true" aria-label="Pop the balloon to start JJHQ Games">
  <div class="dive-stars" aria-hidden="true"></div>
- <div class="dive-ring" aria-hidden="true"></div><div class="dive-ring r2" aria-hidden="true"></div><div class="dive-ring r3" aria-hidden="true"></div>
+ <svg class="dive-bunting" viewBox="0 0 400 64" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 4Q200 58 405 4" fill="none" stroke="#ffe9a8" stroke-width="3"/><path d="M28 14l24 4-13 24z" fill="#ffd93d"/><path d="M78 24l24 3-13 24z" fill="#35d0ba"/><path d="M128 30l24 1-12 25z" fill="#ff8fb8"/><path d="M178 32h24l-12 25z" fill="#fff"/><path d="M228 31l24-1-11 25z" fill="#ffd93d"/><path d="M278 27l24-3-12 25z" fill="#7bf1d3"/><path d="M328 18l24-4-12 25z" fill="#ff8fb8"/></svg>
+ <svg class="dive-mini m1" viewBox="0 0 60 86" aria-hidden="true"><path d="M30 3C46 3 56 17 56 32C56 49 41 59 30 64C19 59 4 49 4 32C4 17 14 3 30 3Z" fill="#35d0ba"/><ellipse cx="20" cy="20" rx="6" ry="12" fill="#fff" opacity=".55" transform="rotate(-18 20 20)"/><path d="M25 62h10l-5 7z" fill="#35d0ba"/><path d="M30 69q-7 8 1 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="dive-mini m2" viewBox="0 0 60 86" aria-hidden="true"><path d="M30 3C46 3 56 17 56 32C56 49 41 59 30 64C19 59 4 49 4 32C4 17 14 3 30 3Z" fill="#ffd93d"/><ellipse cx="20" cy="20" rx="6" ry="12" fill="#fff" opacity=".55" transform="rotate(-18 20 20)"/><path d="M25 62h10l-5 7z" fill="#ffd93d"/><path d="M30 69q-7 8 1 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><svg class="dive-mini m3" viewBox="0 0 60 86" aria-hidden="true"><path d="M30 3C46 3 56 17 56 32C56 49 41 59 30 64C19 59 4 49 4 32C4 17 14 3 30 3Z" fill="#ff8fb8"/><ellipse cx="20" cy="20" rx="6" ry="12" fill="#fff" opacity=".55" transform="rotate(-18 20 20)"/><path d="M25 62h10l-5 7z" fill="#ff8fb8"/><path d="M30 69q-7 8 1 15" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>
  <div class="dive-cast" aria-hidden="true">
   <svg class="dive-hum" viewBox="0 0 120 80"><ellipse cx="48" cy="46" rx="34" ry="21" fill="#12b886" transform="rotate(-14 48 46)"/><ellipse cx="41" cy="52" rx="17" ry="11" fill="#d8f7ec" transform="rotate(-14 41 52)"/><circle cx="76" cy="29" r="17" fill="#0ca678"/><path d="M72 15q4-14 17-17q-1 13-9 17z" fill="#e84393"/><circle cx="81" cy="27" r="4" fill="#17301f"/><path d="M91 32 L119 40 L92 44Z" fill="#f5b942"/><ellipse cx="40" cy="34" rx="20" ry="9" fill="#e84393"/></svg>
   <svg class="dive-gull" viewBox="0 0 140 90"><path d="M48 40 Q22 2 60 12 Q80 20 70 44Z" fill="#e8f4ff"/><ellipse cx="66" cy="52" rx="40" ry="23" fill="#fff" transform="rotate(-7 66 52)"/><circle cx="102" cy="38" r="19" fill="#fff"/><circle cx="107" cy="35" r="4" fill="#17301f"/><circle cx="93" cy="47" r="6" fill="#ffb3d9"/><path d="M119 41 L140 48 L120 54Z" fill="#ff8a3d"/><path d="M86 21q14-16 32-10q-6 13-20 14z" fill="#e2574c"/><circle cx="119" cy="12" r="6" fill="#fff"/></svg>
   <svg class="dive-duck" viewBox="0 0 110 90"><ellipse cx="46" cy="56" rx="38" ry="27" fill="#ffd93d"/><circle cx="78" cy="30" r="20" fill="#ffd93d"/><circle cx="84" cy="26" r="4.5" fill="#17301f"/><path d="M95 33 L110 39 L95 45Z" fill="#ff8a3d"/><ellipse cx="40" cy="52" rx="20" ry="11" fill="#f5b942"/><circle cx="68" cy="40" r="6" fill="#ffb3d9"/></svg>
   <svg class="dive-panda" viewBox="0 0 90 90"><circle cx="45" cy="50" r="34" fill="#fff"/><circle cx="20" cy="24" r="14" fill="#2b2140"/><circle cx="70" cy="24" r="14" fill="#2b2140"/><ellipse cx="32" cy="46" rx="9" ry="12" fill="#2b2140" transform="rotate(-16 32 46)"/><ellipse cx="58" cy="46" rx="9" ry="12" fill="#2b2140" transform="rotate(16 58 46)"/><circle cx="34" cy="44" r="3.4" fill="#fff"/><circle cx="56" cy="44" r="3.4" fill="#fff"/><ellipse cx="45" cy="60" rx="6" ry="4.6" fill="#2b2140"/><circle cx="24" cy="60" r="6" fill="#ffb3d9"/><circle cx="66" cy="60" r="6" fill="#ffb3d9"/><path d="M18 26q27-22 54 0l-6 11q-21-11-42 0z" fill="#e2574c"/><circle cx="74" cy="25" r="8" fill="#fff"/></svg>
  </div>
+
  <div class="dive-inner">
   <p class="dive-title" aria-hidden="true"><span class="hl" style="--i:0">J</span><span class="hl" style="--i:1">J</span><span class="hl" style="--i:2">H</span><span class="hl" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span></p>
   <p class="dive-sub">The whole gang is waiting…</p>
-  <button id="diveBtn" type="button" aria-label="Dive in — start the music and see the games"><span class="dive-shine" aria-hidden="true"></span><span class="dive-word">DIVE<br>IN!</span><span class="dive-note">♪ tap for music ♪</span></button>
+  <button id="diveBtn" type="button" aria-label="Pop the balloon to start — music on, games open"><svg class="balloon" viewBox="0 0 340 472" aria-hidden="true">
+ <defs>
+  <radialGradient id="popGrad" cx="34%" cy="24%" r="85%">
+   <stop offset="0%" stop-color="#ffd9ec"/><stop offset="22%" stop-color="#ff8fb8"/>
+   <stop offset="52%" stop-color="#f43f7f"/><stop offset="82%" stop-color="#c2185b"/>
+   <stop offset="100%" stop-color="#8e0e4a"/>
+  </radialGradient>
+  <clipPath id="popClip"><path d="M170 16C258 16 314 92 314 186C314 288 236 348 170 372C104 348 26 288 26 186C26 92 82 16 170 16Z"/></clipPath>
+ </defs>
+ <path d="M170 386q-20 22 2 38q20 15 0 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+ <path d="M170 16C258 16 314 92 314 186C314 288 236 348 170 372C104 348 26 288 26 186C26 92 82 16 170 16Z" fill="url(#popGrad)"/>
+ <g clip-path="url(#popClip)">
+  <ellipse cx="86" cy="190" rx="34" ry="210" fill="#ffd93d" opacity=".34"/>
+  <ellipse cx="170" cy="190" rx="30" ry="215" fill="#fff" opacity=".20"/>
+  <ellipse cx="254" cy="190" rx="34" ry="210" fill="#35d0ba" opacity=".30"/>
+  <ellipse cx="170" cy="382" rx="170" ry="66" fill="#6d0636" opacity=".30"/>
+ </g>
+ <ellipse cx="104" cy="104" rx="34" ry="70" fill="#fff" opacity=".52" transform="rotate(-19 104 104)"/>
+ <ellipse cx="88" cy="66" rx="13" ry="24" fill="#fff" opacity=".85" transform="rotate(-19 88 66)"/>
+ <circle cx="242" cy="92" r="7" fill="#fff" opacity=".75"/>
+ <path d="M150 366h40l-20 24z" fill="#8e0e4a"/>
+ <path d="M112 128q13-15 27 0M201 128q13-15 27 0" fill="none" stroke="#5c0a30" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="98" cy="166" r="15" fill="#ffabc7" opacity=".85"/><circle cx="242" cy="166" r="15" fill="#ffabc7" opacity=".85"/>
+ <text x="170" y="232" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="72" font-weight="800" fill="#fff" stroke="#8e0e4a" stroke-width="7" paint-order="stroke" letter-spacing="1">POP!</text>
+ <text x="170" y="282" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="37" font-weight="800" fill="#ffe9a8" stroke="#8e0e4a" stroke-width="5" paint-order="stroke" letter-spacing="3">TO START</text>
+ <path d="M58 250l5 13 13 5-13 5-5 13-5-13-13-5 13-5zM282 238l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffe066"/>
+</svg></button>
+  <p class="dive-hint">Tap the balloon — pop!</p>
  </div>
+ <svg class="dive-hills" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 78Q80 28 165 66Q250 104 330 58Q375 34 400 52V140H0Z" fill="#2e7d4f"/><path d="M0 104Q110 62 220 96Q320 126 400 92V140H0Z" fill="#1e5c38"/><circle cx="42" cy="104" r="5" fill="#ffd93d"/><circle cx="118" cy="116" r="4" fill="#ff8fb8"/><circle cx="292" cy="112" r="5" fill="#fff"/><circle cx="356" cy="100" r="4" fill="#ffd93d"/></svg>
+ <div class="dive-popword" id="divePopWord" aria-hidden="true">POP!</div>
 </div>
 <script>
 (function(){
  var ov=document.getElementById('diveOverlay');if(!ov)return;
- try{if(sessionStorage.getItem('jjhq_dove_in')==='1'||/[?&]nodive/.test(location.search))return;}catch(e){}
- ov.hidden=false;document.documentElement.style.overflow='hidden';
+ /* Pop-to-start on EVERY homepage load/refresh (James, 25 Dec): the old
+    session flag left a broken half-overlay on refresh and music could
+    never restart. ?nopop bypasses for testing. */
+ if(/[?&](nopop|nodive)/.test(location.search))return;
+ var btn=document.getElementById('diveBtn'),done=false,prevOverflow='';
+ function show(){
+  done=false;ov.classList.remove('gone','cheer');ov.hidden=false;
+  var b=btn.querySelector('svg.balloon');if(b)b.style.visibility='';
+  var w=document.getElementById('divePopWord');if(w)w.classList.remove('show');
+  prevOverflow=document.documentElement.style.overflow;
+  document.documentElement.style.overflow='hidden';
+ }
  var stars=ov.querySelector('.dive-stars');
- for(var i=0;i<46;i++){var s=document.createElement('i');var z=2+Math.random()*4;
-  s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.6)+'s';stars.appendChild(s);}
- function chime(){try{if(localStorage.getItem('jjhq_sound_off')==='1')return;
-  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC();
-  [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();
-   o.type='triangle';o.frequency.value=f;var t=ac.currentTime+i*.09;
-   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.55);
-   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6);});}catch(e){}}
- function burst(){var cols=['#ffd93d','#e85d9e','#35a7e8','#2e9e5b','#ff8a3d','#7bf1d3'];
-  for(var i=0;i<70;i++){var c=document.createElement('span');c.className='dive-confetti';
-   c.style.background=cols[i%cols.length];c.style.left='50%';c.style.top='46%';ov.appendChild(c);
-   var a=Math.random()*Math.PI*2,d=140+Math.random()*300;
+ for(var i=0;i<52;i++){var s=document.createElement('i');var z=2+Math.random()*4;
+  s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*72)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.7)+'s';stars.appendChild(s);}
+ function popSound(){try{if(localStorage.getItem('jjhq_sound_off')==='1')return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC(),t=ac.currentTime;
+  var comp=ac.createDynamicsCompressor();comp.connect(ac.destination);
+  /* balloon pop: noise crack + body thump */
+  var len=Math.floor(ac.sampleRate*.16),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);
+  var src=ac.createBufferSource();src.buffer=buf;
+  var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1900,t);
+  bp.frequency.exponentialRampToValueAtTime(420,t+.13);bp.Q.value=.8;
+  var ng=ac.createGain();ng.gain.setValueAtTime(.9,t);ng.gain.exponentialRampToValueAtTime(.001,t+.16);
+  src.connect(bp);bp.connect(ng);ng.connect(comp);src.start(t);
+  var o=ac.createOscillator(),og=ac.createGain();o.type='sine';
+  o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(62,t+.18);
+  og.gain.setValueAtTime(.5,t);og.gain.exponentialRampToValueAtTime(.001,t+.2);
+  o.connect(og);og.connect(comp);o.start(t);o.stop(t+.22);
+  /* sparkle arpeggio into the homepage music */
+  [659.25,783.99,1046.5,1318.5,1568].forEach(function(f,i){var o2=ac.createOscillator(),g=ac.createGain();
+   o2.type='triangle';o2.frequency.value=f;var tt=t+.07+i*.08;
+   g.gain.setValueAtTime(0,tt);g.gain.linearRampToValueAtTime(.14,tt+.02);
+   g.gain.exponentialRampToValueAtTime(.001,tt+.55);
+   o2.connect(g);g.connect(comp);o2.start(tt);o2.stop(tt+.6);});
+ }catch(e){}}
+ function burst(){var cols=['#ffd93d','#e85d9e','#35a7e8','#2e9e5b','#ff8a3d','#7bf1d3','#fff'];
+  for(var i=0;i<90;i++){var c=document.createElement('span');c.className='dive-confetti';
+   c.style.background=cols[i%cols.length];c.style.left='50%';c.style.top='41%';ov.appendChild(c);
+   var a=Math.random()*Math.PI*2,dist=150+Math.random()*320;
    c.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
-    {transform:'translate('+(Math.cos(a)*d-5)+'px,'+(Math.sin(a)*d+190)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}],
-    {duration:950+Math.random()*550,easing:'cubic-bezier(.17,.67,.35,1)'}).onfinish=(function(el){return function(){el.remove()}})(c);}}
- var done=false;
- document.getElementById('diveBtn').addEventListener('click',function(){
+    {transform:'translate('+(Math.cos(a)*dist*.72-5)+'px,'+(Math.sin(a)*dist*.72+110)+'px) rotate('+(Math.random()*500-250)+'deg)',opacity:1,offset:.62},
+    {transform:'translate('+(Math.cos(a)*dist-5)+'px,'+(Math.sin(a)*dist+240)+'px) rotate('+(Math.random()*760-380)+'deg)',opacity:0}],
+    {duration:1000+Math.random()*600,easing:'cubic-bezier(.17,.67,.35,1)'}).onfinish=(function(el){return function(){el.remove()}})(c);}
+  var shardCols=['#f43f7f','#ff8fb8','#c2185b','#ffd93d','#35d0ba'];
+  for(var j=0;j<14;j++){var sh=document.createElement('span');sh.className='dive-shard';
+   sh.style.background=shardCols[j%shardCols.length];sh.style.left='50%';sh.style.top='41%';ov.appendChild(sh);
+   var a2=(j/14)*Math.PI*2+Math.random()*.4,d2=120+Math.random()*190;
+   sh.animate([{transform:'translate(-50%,-50%) rotate(0deg) scale(1)',opacity:1},
+    {transform:'translate('+(Math.cos(a2)*d2*.7-22)+'px,'+(Math.sin(a2)*d2*.7+70)+'px) rotate('+(Math.random()*360-180)+'deg) scale(.8)',opacity:1,offset:.6},
+    {transform:'translate('+(Math.cos(a2)*d2-22)+'px,'+(Math.sin(a2)*d2+170)+'px) rotate('+(Math.random()*540-270)+'deg) scale(.5)',opacity:0}],
+    {duration:780+Math.random()*320,easing:'cubic-bezier(.17,.67,.35,1)'}).onfinish=(function(el){return function(){el.remove()}})(sh);}}
+ btn.addEventListener('click',function(){
   if(done)return;done=true;
-  try{sessionStorage.setItem('jjhq_dove_in','1');}catch(e){}
-  chime();burst();
-  var sp=document.createElement('span');sp.className='dive-splash';ov.appendChild(sp);
-  setTimeout(function(){ov.classList.add('gone');document.documentElement.style.overflow='';
-   setTimeout(function(){ov.remove();},600);},520);
+  popSound();burst();ov.classList.add('cheer');
+  var b=btn.querySelector('svg.balloon');if(b)b.style.visibility='hidden';
+  var hint=ov.querySelector('.dive-hint');if(hint)hint.style.visibility='hidden';
+  var w=document.getElementById('divePopWord');if(w)w.classList.add('show');
+  var sp=document.createElement('span');sp.className='dive-ringburst';ov.appendChild(sp);
+  setTimeout(function(){sp.remove()},800);
+  setTimeout(function(){ov.classList.add('gone');
+   document.documentElement.style.overflow=prevOverflow;
+   setTimeout(function(){ov.hidden=true;
+    if(hint)hint.style.visibility='';
+   },600);},780);
  });
+ show();
+ /* Back/forward-cache restore: balloon back, ready to pop again. */
+ window.addEventListener('pageshow',function(e){if(e.persisted)show();});
 })();
 </script>
 
@@ -4043,17 +4157,17 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     (rows||[]).forEach(function(r){
       if(!r||!r.name||isTest(r))return;
       var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
-      if(m.kind!=="playtime"&&m.kind!=="presence")return;
+      if(m.kind!=="playtime")return; /* gameplay-only (James, 25 Dec):
+         presence/splash time never counts toward Most time playing */
       var nm=canonicalName(r.name);
       if(!nm||nm.toLowerCase()==="anonymous")return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
       var d=perDev[dev]||(perDev[dev]={name:nm,total:0,beats:0});
       d.name=nm;
-      if(m.kind==="playtime")d.total=Math.max(d.total,+r.score||0);
-      else d.beats++;});
+      d.total=Math.max(d.total,+r.score||0);});
     var out={};
     Object.keys(perDev).forEach(function(k){var d=perDev[k];
-      var secs=Math.max(d.total,d.beats*120);
+      var secs=d.total;
       var a=out[d.name.toLowerCase()]||(out[d.name.toLowerCase()]={name:d.name,secs:0});
       a.secs+=secs;});
     return out;}
@@ -4624,8 +4738,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
           return '<button type="button" class="honour" data-award="'+c[4]+'" data-honour-name="'+esc(c[1].name)+'" aria-label="'+esc(c[1].name)+' — '+c[2]+'. Tap to see their profile"><div class="h-ic">'+c[0]+'</div>'+
-            '<div class="h-tx"><div class="h-name">'+esc(c[1].name)+'</div>'+
-            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[3]==="secs"?fmtPlay(c[1][c[3]]):(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]]))+'</span></div></div></button>';}).join("");
+            '<div class="h-what">'+c[2]+'</div><div class="h-name">'+esc(c[1].name)+'</div>'+
+            '<div class="h-val">'+(c[3]==="secs"?fmtPlay(c[1][c[3]]):(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]]))+'</div></button>';}).join("");
           freshHon.honours=honHTML;
           if(box.innerHTML!==honHTML)box.innerHTML=honHTML;
           box.hidden=false;}
@@ -5460,7 +5574,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   approvalFor:approvalFor,iconForName:iconForName};
 })();
 </script>
-<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Needs you</h3><div id="bellList"></div></div>
+<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div></div>
 <script>
 (function(){
  var btn=document.getElementById('bellBtn'),badge=document.getElementById('bellBadge'),
@@ -5485,27 +5599,60 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      sub:act==='wave'?'👋 Wave':act,href:'#'});});
    return out;}catch(e){return[]}
  }
+ function keyOf(a){return a.key||((a.game||'')+'|'+(a.title||'')+'|'+(a.href||'')+'|'+(a.when||''))}
+ function readSet(){try{return JSON.parse(localStorage.getItem('jjhq_bell_read')||'{}')}catch(e){return{}}}
+ function saveRead(r){try{var ks=Object.keys(r).sort(function(a,b){return r[b]-r[a]}).slice(0,500);
+   var out={};ks.forEach(function(k){out[k]=r[k]});localStorage.setItem('jjhq_bell_read',JSON.stringify(out));}catch(e){}}
+ function markRead(keys){if(!keys.length)return;var r=readSet(),now=Date.now();
+   keys.forEach(function(k){if(!r[k])r[k]=now});saveRead(r);}
+ function history(){try{return JSON.parse(localStorage.getItem('jjhq_bell_history')||'[]')}catch(e){return[]}}
  function items(){
   var alerts=window.__jjhqActionAlerts;
   if(!alerts){try{alerts=JSON.parse(localStorage.getItem('jjhq_bell_cache')||'[]')}catch(e){alerts=[]}}
-  return (alerts||[]).concat(waves()).sort(function(a,b){return (b.when||0)-(a.when||0)});
+  var cur=(alerts||[]).concat(waves());
+  var byKey={},out=[];
+  cur.forEach(function(a){a._k=keyOf(a);if(!byKey[a._k]){byKey[a._k]=a;out.push(a);}});
+  /* Read items stay in the drawer as greyed history even after the
+     underlying challenge/turn resolves. */
+  history().forEach(function(a){a._k=keyOf(a);
+    if(Date.now()-(a.when||0)>14*864e5)return;
+    if(!byKey[a._k]){byKey[a._k]=a;a._hist=true;out.push(a);}});
+  try{localStorage.setItem('jjhq_bell_history',JSON.stringify(
+    out.slice().sort(function(a,b){return (b.when||0)-(a.when||0)}).slice(0,30)
+      .map(function(a){return{key:a._k,game:a.game,title:a.title,sub:a.sub||a.note||'',href:a.href,when:a.when||0}})));}catch(e){}
+  return out.sort(function(a,b){return (b.when||0)-(a.when||0)});
  }
  function icon(a){return a.game==='north-pole-battleships'?'🚢':a.game==='connect-four'?'🔴':'👋'}
+ var sessionNew={};
  function render(){
-  var it=items();
-  badge.hidden=!it.length;badge.textContent=it.length>9?'9+':String(it.length);
-  btn.setAttribute('aria-label','Notifications'+(it.length?(' — '+it.length+' need you'):''));
+  var it=items(),r=readSet();
+  var unread=it.filter(function(a){return !r[a._k]});
+  badge.hidden=!unread.length;badge.textContent=unread.length>9?'9+':String(unread.length);
+  btn.setAttribute('aria-label','Notifications'+(unread.length?(' — '+unread.length+' new'):''));
+  var nb=document.getElementById('bellNew');
+  if(nb)nb.textContent=unread.length?('· '+unread.length+' new'):'';
   list.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
   it.forEach(function(a){
+   var isRead=!!r[a._k]&&!sessionNew[a._k];
    var el=document.createElement(a.href&&a.href!=='#'?'a':'div');
-   el.className='bell-item';if(el.tagName==='A')el.href=a.href;
-   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span><span class="bi-t"></span><br><span class="bi-s"></span></span>';
+   el.className='bell-item'+(isRead?' read':'');if(el.tagName==='A')el.href=a.href;
+   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span><span class="bi-t"></span><br><span class="bi-s"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Mark read">✕</button>';
    el.querySelector('.bi-t').textContent=a.title||'Your turn!';
    el.querySelector('.bi-s').textContent=a.sub||a.note||'';
+   el.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
+   el.querySelector('.bi-x').addEventListener('click',function(e){
+     e.preventDefault();e.stopPropagation();markRead([a._k]);delete sessionNew[a._k];render();});
    list.appendChild(el);});
  }
- btn.addEventListener('click',function(e){e.stopPropagation();render();panel.hidden=!panel.hidden});
- document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target))panel.hidden=true});
+ btn.addEventListener('click',function(e){e.stopPropagation();
+  var opening=panel.hidden;
+  if(opening){/* Opening the drawer marks everything shown as read;
+       this open keeps the new ones highlighted, badge drops now. */
+    var r=readSet();sessionNew={};
+    items().forEach(function(a){if(!r[a._k])sessionNew[a._k]=1});
+    markRead(Object.keys(sessionNew));}
+  panel.hidden=!panel.hidden;render();});
+ document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target)){panel.hidden=true;sessionNew={};render();}});
  document.addEventListener('jjhq-alerts',render);
  render();fetchWaves();setInterval(function(){render();fetchWaves();},20000);
 })();

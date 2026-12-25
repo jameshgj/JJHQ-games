@@ -1148,11 +1148,12 @@ else show();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 
-/* Play-time tracker (James, 25 Dec): cumulative active seconds per
-   device in localStorage, posted to the visit board as kind
+/* Play-time tracker (James, 25 Dec): GAMEPLAY ONLY — splash, home,
+   entry/menu screens never count. Cumulative active gameplay seconds
+   per device in localStorage, posted to the visit board as kind
    "playtime" with score = total seconds, so the splash "Most time
    playing" honour aggregates max-per-device. Active = visible +
-   interacted in last 4 minutes (same rule as presence). */
+   interacted in last 4 minutes + a gameplay screen actually showing. */
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;
@@ -1161,11 +1162,36 @@ else show();
     var seg=location.pathname.split("/").filter(function(p){return p&&p!=="index.html"});
     var page=seg.length?seg[seg.length-1]:"splash";
     if(page==="JJHQ-games")page="splash";
+    /* Gameplay screens per game (same screens music ducks for). */
+    var PLAY={
+      "north-pole-battleships":"#s-battle.on",
+      "brighton-seagull":"#screen-game.on,#screen-game.active",
+      "critter-rescue":"#screen-game.on,#screen-game.active",
+      "elf-bowling":"#s-game.on",
+      "minecraft":"#hud:not([hidden])",
+      "christmas":"#hud",
+      "connect-four":"#s-game.on,#s-game.active",
+      "rawr":".rush-stats,#tray"
+    };
+    function visible(el){if(!el||el.hidden)return false;
+      var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return false;
+      var r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
+    function inGameplay(){
+      if(page==="humbird"){
+        var st=document.getElementById("start-overlay"),
+            ov=document.getElementById("over-overlay");
+        return !!st&&st.hidden&&(!ov||ov.hidden);}
+      var sel=PLAY[page];if(!sel)return false; /* splash/books/leaderboards: never */
+      try{var els=document.querySelectorAll(sel);
+        for(var i=0;i<els.length;i++)if(visible(els[i]))return true;}catch(e){}
+      return false;}
     var lastInteract=Date.now(),sincePost=0;
     ["pointerdown","touchstart","keydown","scroll","jjhq-activity"].forEach(function(ev){
       window.addEventListener(ev,function(){lastInteract=Date.now()},{passive:true,capture:true});});
-    function total(){return +localStorage.getItem("jjhq_play_secs")||0}
+    /* Fresh key: the old jjhq_play_secs included splash/entry time. */
+    function total(){return +localStorage.getItem("jjhq_play_secs_game")||0}
     function post(){
+      if(!total())return;
       var name=(localStorage.getItem("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
       if(!name)return;
       var id=localStorage.getItem("jjhq_device_id");if(!id)return;
@@ -1174,15 +1200,15 @@ else show();
           name:name,score:total(),
           run_id:("play-"+id+"-"+Date.now().toString(36)).slice(0,64),
           played_at:new Date().toISOString(),
-          meta:{device_id:id,page:page,kind:"playtime"}})}).catch(function(){})}catch(e){}
+          meta:{device_id:id,page:page,kind:"playtime",scope:"gameplay"}})}).catch(function(){})}catch(e){}
     }
     setInterval(function(){
       if(document.hidden||Date.now()-lastInteract>=4*60*1000)return;
-      try{localStorage.setItem("jjhq_play_secs",String(total()+60))}catch(e){}
+      if(!inGameplay())return;
+      try{localStorage.setItem("jjhq_play_secs_game",String(total()+60))}catch(e){}
       if(++sincePost>=5){sincePost=0;post();}
     },60000);
     document.addEventListener("visibilitychange",function(){if(document.hidden)post()});
     window.addEventListener("pagehide",post);
-    setTimeout(post,8000);
   }catch(e){}
 })();
