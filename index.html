@@ -657,6 +657,17 @@ header .hero-chars svg{height:104px}
 header .hero-chars{height:auto;max-width:none;width:calc(100% + 24px);margin:0 -12px -2px;overflow:hidden}
 header .hero-chars svg{height:auto;width:100%;display:block}
 @media(min-width:600px){header .hero-chars{width:100%;max-width:470px;margin:0 auto -2px}}
+/* Honours on top, condensed (James 25 Dec 00:26): above Playing now,
+   icon left, name beside it, smaller. */
+.honours{order:1;margin:0 0 6px;gap:5px}
+.hero-family .presence-strip{order:2}
+.honour{display:flex;align-items:center;gap:5px;text-align:left;padding:4px 7px 4px 5px;border-radius:12px}
+.honour .h-ic{flex:0 0 auto;line-height:0}
+.honour .h-ic svg{width:24px;height:24px;margin:0}
+.honour .h-tx{min-width:0}
+.honour .h-name{font-size:13px;line-height:1.15}
+.honour .h-val{font-size:11px}
+.honour .h-what{font-size:9.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hc2-hum{animation:hc2Hum 16s ease-in-out infinite}
 .hc2-gull{animation:hc2Gull 16s ease-in-out infinite}
 .hc2-dragon{animation:hc2Dragon 16s ease-in-out infinite}
@@ -780,8 +791,8 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 </svg></div>
     <div class="tag-row"><p class="tagline">Pick a game or a book!</p></div>
     <div class="hero-family">
-    <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="honours" id="honours" hidden></div>
+    <p class="presence-strip" id="presenceStrip" hidden></p>
     </div>
   </header>
 
@@ -4134,16 +4145,15 @@ header .hero-chars svg{height:auto;width:100%;display:block}
             if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
-        var cards=[['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',pick("total"),"Most points","total"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Most games played","games"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Top of most boards","crowns"]];
+        var cards=[['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',pick("total"),"Points","total"],
+                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Games","games"],
+                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Boards","crowns"]];
         var box=document.getElementById("honours");
         if(box&&list.length){box.innerHTML=cards.map(function(c){
           if(!c[1])return "";
           return '<div class="honour"><div class="h-ic">'+c[0]+'</div>'+
-            '<div class="h-name">'+esc(c[1].name)+'</div>'+
-            '<div class="h-what">'+c[2]+'</div>'+
-            '<div class="h-val">'+Number(c[1][c[3]]).toLocaleString()+'</div></div>';}).join("");
+            '<div class="h-tx"><div class="h-name">'+esc(c[1].name)+'</div>'+
+            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]])+'</span></div></div></div>';}).join("");
           box.hidden=false;}
       }catch(e){}
       Object.keys(TILE_LABEL).forEach(function(cls){
