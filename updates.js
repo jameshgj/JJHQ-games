@@ -1035,17 +1035,40 @@ else show();
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
   chip.textContent="🏆 Top scorer ›";
   place(chip,0);
-  Promise.all(cfg.boards.map(function(b){
+  var boardsP=Promise.all(cfg.boards.map(function(b){
     return fetch(EP+"?game="+encodeURIComponent(b[0])+"&board="+
       encodeURIComponent(b[1])+"&limit=50&_="+Date.now())
       .then(function(r){return r.json();})
       .then(function(d){return (d&&d.scores)||[];})
       .catch(function(){return[];});
-  })).then(function(chunks){
+  }));
+  var profP=fetch(EP+"?game="+HOST+"&board=player-profiles&limit=100&_="+Date.now())
+    .then(function(r){return r.json();})
+    .then(function(d){return (d&&d.scores)||[];}).catch(function(){return[];});
+  Promise.all([boardsP,profP]).then(function(res){
+    var chunks=res[0],rmap={},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
+    res[1].slice().sort(function(a,b){
+      return String(a.played_at||"").localeCompare(String(b.played_at||""));})
+    .forEach(function(r){
+      if(!r||!r.name||(Date.parse(r.played_at)||0)<=CUT)return;
+      var nm=String(r.name).trim().split(/\s+/)[0].slice(0,15);
+      if(!nm||nm.toLowerCase()==="anonymous")return;
+      var prev=r.meta&&String(r.meta.previous_name||"").trim().split(/\s+/)[0];
+      if(prev&&prev.toLowerCase()!==nm.toLowerCase()&&
+         prev.toLowerCase()!=="anonymous")rmap[prev.toLowerCase()]=nm;
+      var dev=r.meta&&r.meta.device_id;
+      if(dev){if(byDev[dev]&&byDev[dev].toLowerCase()!==nm.toLowerCase())
+        rmap[byDev[dev].toLowerCase()]=nm;byDev[dev]=nm;}});
+    function canon(name){
+      var n=String(name||"").trim().split(/\s+/)[0].slice(0,15),seen={};
+      while(n&&rmap[n.toLowerCase()]&&!seen[n.toLowerCase()]){
+        seen[n.toLowerCase()]=1;n=rmap[n.toLowerCase()];}
+      return n;}
     var best={};
     [].concat.apply([],chunks).forEach(function(r){
-      if(!r||!r.name||isTest(r.name)||!isFinite(+r.score))return;
-      var n=String(r.name).trim().split(/\s+/)[0];
+      if(!r||!r.name||isTest(r.name)||!isFinite(+r.score)||
+         String(r.name).trim().toLowerCase()==="anonymous")return;
+      var n=canon(r.name);
       if(!best[n]||+r.score>best[n])best[n]=+r.score;});
     var top=Object.keys(best).sort(function(a,b){return best[b]-best[a];})[0];
     /* Empty state + your own score (James, 25 Dec 00:05 PT): chip

@@ -4146,12 +4146,19 @@ header .hero-chars svg{height:auto;width:100%;display:block}
         .then(function(dd){return (dd.scores||[]).map(function(sc){
           sc.label=b.label;return sc;});}).catch(function(){return[];});}))
     .then(function(chunks){
+      /* Renamed-away + anonymous names never show (25 Dec):
+         canonicalise score names through the rename aliases. */
+      try{var pc=JSON.parse(localStorage.getItem(
+        "jjhq_presence_cache_v3")||"null");
+        if(pc&&pc.visits)computeAliases(pc.visits);}catch(e){}
       var best={};
       [].concat.apply([],chunks).forEach(function(sc){
-        if(isTest(sc)||!sc.name)return;
-        var k=sc.label+"|"+sc.name.toLowerCase();
+        if(isTest(sc)||!sc.name||
+           String(sc.name).trim().toLowerCase()==="anonymous")return;
+        var cn=canonicalName(sc.name);
+        var k=sc.label+"|"+cn.toLowerCase();
         if(!best[k]||sc.score>best[k].score)
-          best[k]={label:sc.label,name:sc.name,score:sc.score};});
+          best[k]={label:sc.label,name:cn,score:sc.score};});
       var byLabel={};
       Object.keys(best).forEach(function(k){var e=best[k];
         (byLabel[e.label]=byLabel[e.label]||[]).push(e);});

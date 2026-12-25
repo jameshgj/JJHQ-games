@@ -1735,10 +1735,42 @@ function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(fun
   renderGameList(el);refreshEntry()}});
  return true}
 function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
+/* Renamed-away names (James, 25 Dec 00:40 PT): a rename (e.g. Pp)
+   must vanish from pickers/boards, scores follow to the new name.
+   Map built from player-profiles previous_name + device name-set
+   sequence after the 24 Dec name-history clear. */
+function jjhqRenameMap(rows){
+ var map={},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
+ (rows||[]).slice().sort(function(a,b){
+   return String(a.played_at||"").localeCompare(String(b.played_at||""));})
+ .forEach(function(r){
+  if(!r||!r.name)return;
+  var t=Date.parse(r.played_at)||0;if(t<=CUT)return;
+  var name=String(r.name).trim().split(/\s+/)[0].slice(0,15);
+  if(!name||name.toLowerCase()==="anonymous")return;
+  var prev=r.meta&&String(r.meta.previous_name||"").trim().split(/\s+/)[0];
+  if(prev&&prev.toLowerCase()!==name.toLowerCase()&&
+     prev.toLowerCase()!=="anonymous")map[prev.toLowerCase()]=name;
+  var dev=r.meta&&r.meta.device_id;
+  if(dev){var last=byDev[dev];
+    if(last&&last.toLowerCase()!==name.toLowerCase())
+      map[last.toLowerCase()]=name;
+    byDev[dev]=name;}
+ });
+ return map;}
+function jjhqCanon(map,name){
+ var n=String(name||"").trim().split(/\s+/)[0].slice(0,15),seen={};
+ while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
+   seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
+ return n;}
 function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
- var names=new Set();res[0].concat(res[1]).forEach(function(r){var n=oneWord(r.name);
-  if(n&&n!==me&&!isTestName(n)&&n!=="Anonymous")names.add(n)});
- var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n&&!isTestName(n))wins[n]=Math.max(wins[n]||0,r.score||0)});
+ var rmap=jjhqRenameMap(res[0]);
+ var names=new Set();res[0].concat(res[1]).forEach(function(r){
+  var n=jjhqCanon(rmap,r.name);
+  if(n&&n!==me&&!isTestName(n)&&n.toLowerCase()!=="anonymous")names.add(n)});
+ var wins={};res[2].forEach(function(r){var n=jjhqCanon(rmap,r.name);
+  if(n&&!isTestName(n)&&n.toLowerCase()!=="anonymous")
+   wins[n]=Math.max(wins[n]||0,r.score||0)});
  return{names:[...names].sort(),wins:wins}})}
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
