@@ -263,6 +263,12 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
  font:inherit;font-size:15px;font-weight:900;color:#fff7ea;background:rgba(255,247,234,.16);cursor:pointer;min-height:40px}
 .personChip .pava{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
  background:linear-gradient(160deg,#1f9d63,#0f6b3e);color:#fff;font-size:14px}
+.aiLevels[hidden]{display:none!important}
+.aiLevels{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.aiLevels .aiLab{font-weight:900}
+.aiLevels button{border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:900;min-height:44px;cursor:pointer;background:rgba(255,247,234,.2);color:#fff7ea}
+.aiLevels button.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100}
+.iconTool.cooling{opacity:.45}
 .personChip.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100}
 .personChip.sel .pava{background:linear-gradient(160deg,#e23b3b,#a41623)}
 .personChip:active{transform:scale(.96)}
@@ -894,7 +900,9 @@ var profileIconMap={}; /* name-lower -> character */
   if(c&&c.key&&characterByName(icon))profileIconMap[c.key]=characterByName(icon)})}catch(e){}
  try{var mine=localStorage.getItem("jjhq_player_icon")||"",me=myName().toLowerCase();
   if(me&&mine&&characterByName(mine)&&!profileIconMap[me])profileIconMap[me]=characterByName(mine)}catch(e){}})();
+function robotSVG(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#ffe066" stroke="#a96a00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/></svg>'}
 function profileAvatarHTML(name){
+ if(String(name||"").trim().toLowerCase()==="super intelligence")return robotSVG();
  var ch=profileIconMap[String(name||"").trim().toLowerCase()];
  if(ch)return ch.svg;
  return '<span class="pavaLetter" style="background:'+AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'
@@ -989,7 +997,8 @@ function isTestName(n){var s=String(n||"").trim().toLowerCase();
  return s==="test"||s==="testelf"||s==="testsanta"||s==="muse test"}
 function piecesLabel(n){return n+(n===1?" piece":" pieces")+" dropped"}
 /* ---------- state ---------- */
-var mode=null; /* multiplayer only: {kind:'family', gid, g, mySide} */
+var mode=null; /* {kind:family|pending|ai, gid, g, mySide} */
+var aiSelected=false,selAiLevel="normal";
 var lastMoveCount=-1,pollTimer=null;
 function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
 function startPoll(fn){stopPoll();pollTimer=setInterval(function(){if(!document.hidden)fn()},4000)}
@@ -1042,17 +1051,25 @@ function jjhqCanon(map,name){
 function paintChallengePeople(people){
   knownPeople=people.map(function(p){return p.name});
   var box=$("challengePeople");if(!box)return;
-  if(!people.length){box.innerHTML='<p class="small">No family players logged yet — type their name below.</p>';return}
-  box.innerHTML='<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
+  box.innerHTML='<button type="button" class="personChip'+(aiSelected?" sel":"")+'" data-person="__ai__"><span class="pava">'+robotSVG()+'</span>Super Intelligence — computer</button>'
+  +'<div class="aiLevels" id="aiLevels"'+(aiSelected?"":" hidden")+'><span class="aiLab">How clever?</span>'
+  +["easy","normal","hard"].map(function(l){return '<button type="button" data-ai-level="'+l+'" class="'+(selAiLevel===l?"sel":"")+'">'+(l==="easy"?"Easy":l==="normal"?"Normal":"Hard")+'</button>'}).join("")+'</div>'
+  +'<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
    +people.map(function(p){
    return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
-  box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
-   var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
-   box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
+ box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
+  var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
+  box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
+  if(who==="__ai__"){aiSelected=!was;if(aiSelected)b.classList.add("sel");
+   $("targetInput").value="";var lv=$("aiLevels");if(lv)lv.hidden=!aiSelected}
+  else{aiSelected=false;var lv2=$("aiLevels");if(lv2)lv2.hidden=true;
    if(was&&who){$("targetInput").value=""}
-   else{b.classList.add("sel");$("targetInput").value=who}
-   paintSidePick();
-  }});
+   else{b.classList.add("sel");$("targetInput").value=who}}
+  paintSidePick();
+ }});
+ box.querySelectorAll("[data-ai-level]").forEach(function(b){b.onclick=function(){
+  selAiLevel=b.getAttribute("data-ai-level");
+  box.querySelectorAll("[data-ai-level]").forEach(function(x){x.classList.toggle("sel",x===b)})}});
   var cur=($("targetInput").value||"").trim().toLowerCase();
   if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
    b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
@@ -1088,6 +1105,7 @@ function loadChallengePeople(force){
  })}
 /* who-against picker is open on the lobby now, like Battleships */
 $("targetInput").addEventListener("input",function(){
+ if(this.value.trim()){aiSelected=false;var lv=$("aiLevels");if(lv)lv.hidden=true}
  var cur=this.value.trim().toLowerCase();
  document.querySelectorAll("#challengePeople .personChip").forEach(function(b){
   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
@@ -1098,7 +1116,7 @@ function chosenTarget(){
  for(var i=0;i<knownPeople.length;i++)if(eq(knownPeople[i],t))return knownPeople[i];
  return t}
 function paintSidePick(){
- var t=chosenTarget();
+ var t=aiSelected?"Super Intelligence":chosenTarget();
  $("newElf").innerHTML=pieceSVG("elf")+(t?("Challenge "+esc(t)+" as Elf"):"Play as Elf");
  $("newSanta").innerHTML=pieceSVG("santa")+(t?("Challenge "+esc(t)+" as Santa"):"Play as Santa")}
 /* Register this player on the player-profiles board (once a day per
@@ -1142,13 +1160,20 @@ function checkIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d
 function remindBtnInner(g,me,sent){var n=reminderCount(g,me);
  return (sent?checkIcon():bellIcon())+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g,me,showTrash){var opp=oppOf(g,me),h='<span class="turnTools">';
- if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500;
-  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"'
-   +' aria-label="'+esc(sent?("Reminder sent to "+opp):("Remind "+opp+" it is their turn"))+'"'
-   +' title="'+esc(sent?"Reminder sent":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
+ if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500,cool=nudgeWaitMs(opp)>0&&!sent;
+  h+='<button type="button" class="iconTool'+(cool?" cooling":"")+'" data-remind="'+g.gid+'"'
+   +' aria-label="'+esc(sent?("Reminder sent to "+opp):cool?("Already nudged "+opp+" — wait 10 minutes between nudges"):("Remind "+opp+" it is their turn"))+'"'
+   +' title="'+esc(sent?"Reminder sent":cool?"Nudged — 10 min cooldown":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
  return h+'</span>'}
+var NUDGE_CD_MS=10*60*1000;
+function nudgeWaitMs(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ return Math.max(0,NUDGE_CD_MS-(Date.now()-(m[String(opp||"").toLowerCase()]||0)))}catch(e){return 0}}
+function markNudged(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ m[String(opp||"").toLowerCase()]=Date.now();
+ Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=NUDGE_CD_MS)delete m[k]});
+ localStorage.setItem("jjhq_nudge_cooldowns",JSON.stringify(m))}catch(e){}}
 function canRemind(g,me){var opp=oppOf(g,me);
- return !!opp&&!g.over&&((g.guest&&eq(g.turn,opp))||(!g.guest&&eq(g.host,me)&&eq(g.target,opp)))}
+ return !!opp&&!g.ai&&!g.over&&((g.guest&&eq(g.turn,opp))||(!g.guest&&eq(g.host,me)&&eq(g.target,opp)))}
 function remindedAt(gid){try{return (JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{})[gid]||0}catch(e){return 0}}
 function markReminded(gid){try{var m=JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{};
  m[gid]=Date.now();localStorage.setItem("jjhq_c4_reminded",JSON.stringify(m))}catch(e){}}
@@ -1159,7 +1184,11 @@ function remindLabel(g,me,sent){var opp=oppOf(g,me),n=reminderCount(g,me);
  return sent?("Reminder sent ✓"+(n?" ("+n+"×)":""))
   :("🔔 Remind "+opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind(g,me))return;
- markReminded(g.gid);
+ var wait=nudgeWaitMs(opp);
+ if(wait>0){var st=$("status");if(st){var old=st.innerHTML;
+   st.textContent="Already nudged "+opp+" — again in "+Math.ceil(wait/60000)+" min";
+   setTimeout(function(){if(st.isConnected)st.innerHTML=old},2200)}return}
+ markNudged(opp);markReminded(g.gid);
  if(!g.reminders)g.reminders=[];
  var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
  g.reminders.push(optimistic);
@@ -1262,8 +1291,10 @@ function paintLobby(rows){
    var rank=function(g){return pendingChallengeFor(g,me)?0:(!g.over&&eq(g.turn,me)?1:2)};
    return rank(a)-rank(b)||String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
- $("myGames").innerHTML=mine.length?mine.map(function(g){return myGameRowHTML(g,me)}).join("")
-  :'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
+ var aiG=loadAiGame();
+ var aiRow=aiG?myGameRowHTML(aiG,me).replace('data-gid="'+aiG.gid+'"','data-ai-game="1"').replace(/<button type="button" class="iconTool rowGear"[^<]*<\/button>/,""):"";
+ $("myGames").innerHTML=(aiRow+mine.map(function(g){return myGameRowHTML(g,me)}).join(""))
+  ||'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
  $("openGames").innerHTML=open.length?open.map(openGameRowHTML).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
  /* Open games on the entry home, like Battleships (James, 24 Dec
@@ -1272,10 +1303,13 @@ function paintLobby(rows){
     lobby, and the section is always there so an empty list reads
     as "none right now", not as a missing feature. */
  var eg=$("entryGames"),live=mine.filter(function(g){return !g.over});
- if(eg){var rowsHtml=live.map(function(g){return myGameRowHTML(g,me)}).join("")
+  if(aiG&&!aiG.over)live=[aiG].concat(live);
+ if(eg){var rowsHtml=live.map(function(g){var h=myGameRowHTML(g,me);
+    return g.ai?h.replace('data-gid="'+g.gid+'"','data-ai-game="1"').replace(/<button type="button" class="iconTool rowGear"[\s\S]*?<\/button>/,""):h}).join("")
    +open.map(openGameRowHTML).join("");
   eg.innerHTML='<h2>Open games</h2>'+(rowsHtml||'<p class="empty">No open games right now — tap Play to start one!</p>')}
  document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){if(!myName()){nameReturn="s-lobby";show("s-name");return}openFamilyGame(b.getAttribute("data-gid"))}});
+ document.querySelectorAll("[data-ai-game]").forEach(function(b){b.onclick=function(){openAiGame()}});
  document.querySelectorAll("[data-join]").forEach(function(b){b.onclick=function(){if(!myName()){nameReturn="s-lobby";show("s-name");return}joinGame(b.getAttribute("data-join"))}});
  document.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){acceptChallenge(b.getAttribute("data-accept"))}});
  document.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){denyChallenge(b.getAttribute("data-deny"))}});
@@ -1326,7 +1360,114 @@ function denyChallenge(gid){hideChallengeModal();
    NOT post anything yet. The board opens locally and the create
    row is only posted together with the first dropped piece, so
    backing out never leaves an empty game in anyone's lobby. */
+
+/* ---------- Super Intelligence (James, 25 Dec): computer opponent,
+   offline, three balanced levels. Minimax with window scoring;
+   Easy blunders often, Normal looks ahead a little, Hard deeper.
+   You always drop first. Pure picker exposed for sims. ---------- */
+function c4Windows(){var w=[];
+ for(var r=0;r<ROWS;r++)for(var c=0;c<COLS;c++)[[0,1],[1,0],[1,1],[1,-1]].forEach(function(d){
+  var cells=[];for(var k=0;k<4;k++){var rr=r+d[0]*k,cc=c+d[1]*k;
+   if(rr<0||rr>=ROWS||cc<0||cc>=COLS)return;cells.push([rr,cc])}
+  w.push(cells)});return w}
+var C4_WIN=c4Windows();
+function c4Eval(b,meSide,oppSide){var score=0;
+ for(var r=0;r<ROWS;r++){if(b[r][3]===meSide)score+=6;else if(b[r][3]===oppSide)score-=6}
+ C4_WIN.forEach(function(cells){var mine=0,theirs=0,empty=0;
+  cells.forEach(function(rc){var v=b[rc[0]][rc[1]];
+   if(v===meSide)mine++;else if(v===oppSide)theirs++;else empty++});
+  if(mine&&theirs)return;
+  if(mine===4)score+=100000;else if(mine===3&&empty===1)score+=120;
+  else if(mine===2&&empty===2)score+=14;else if(mine===1&&empty===3)score+=2;
+  if(theirs===4)score-=100000;else if(theirs===3&&empty===1)score-=130;
+  else if(theirs===2&&empty===2)score-=14;else if(theirs===1&&empty===3)score-=2});
+ return score}
+function c4Minimax(b,depth,alpha,beta,maxing,meSide,oppSide){
+ var w=winner(b);
+ if(w)return w.side===meSide?100000+depth*100:-100000-depth*100;
+ if(boardFull(b)||depth===0)return c4Eval(b,meSide,oppSide);
+ var order=[3,2,4,1,5,0,6],best=maxing?-Infinity:Infinity;
+ for(var i=0;i<7;i++){var col=order[i],row=dropRow(b,col);if(row<0)continue;
+  b[row][col]=maxing?meSide:oppSide;
+  var v=c4Minimax(b,depth-1,alpha,beta,!maxing,meSide,oppSide);
+  b[row][col]=0;
+  if(maxing){best=Math.max(best,v);alpha=Math.max(alpha,v)}
+  else{best=Math.min(best,v);beta=Math.min(beta,v)}
+  if(beta<=alpha)break}
+ return best}
+function aiPickColumn(board,aiSide,level,rng){
+ rng=rng||Math.random;
+ var open=[];for(var c=0;c<COLS;c++)if(dropRow(board,c)>=0)open.push(c);
+ if(!open.length)return -1;
+ var humanSide=other(aiSide);
+ function winningCol(side){for(var i=0;i<open.length;i++){var col=open[i],row=dropRow(board,col);
+   board[row][col]=side;var w=winner(board);board[row][col]=0;
+   if(w&&w.side===side)return col}return -1}
+ var winNow=winningCol(aiSide);
+ if(level==="easy"){
+  if(winNow>=0&&rng()<0.55)return winNow;
+  if(rng()<0.5)return open[Math.floor(rng()*open.length)];
+  var depthE=2,scoredE=open.map(function(col){var row=dropRow(board,col);
+   board[row][col]=aiSide;var v=c4Minimax(board,depthE-1,-Infinity,Infinity,false,aiSide,humanSide);
+   board[row][col]=0;return{col:col,v:v+rng()*160}});
+  scoredE.sort(function(a,b){return b.v-a.v});return scoredE[0].col}
+ if(winNow>=0)return winNow;
+ var depth=level==="hard"?6:4;
+ var scored=open.map(function(col){var row=dropRow(board,col);
+  board[row][col]=aiSide;
+  var v=c4Minimax(board,depth-1,-Infinity,Infinity,false,aiSide,humanSide);
+  board[row][col]=0;return{col:col,v:v}});
+ scored.sort(function(a,b){return b.v-a.v});
+ if(level==="normal"&&scored.length>1&&rng()<0.14)return scored[1].col;
+ var top=scored.filter(function(x){return x.v===scored[0].v});
+ return top[Math.floor(rng()*top.length)].col}
+window.__jjhqC4AiPick=aiPickColumn;
+function saveAiGame(){try{if(mode&&mode.kind==="ai")
+ localStorage.setItem("jjhq_c4_ai_game",JSON.stringify(mode.g))}catch(e){}}
+function loadAiGame(){try{var g=JSON.parse(localStorage.getItem("jjhq_c4_ai_game")||"null");
+ return g&&g.ai?g:null}catch(e){return null}}
+function paintAiGame(){
+ var g=mode.g,me=myName(),mySide=mode.mySide;
+ render(g.board,{title:esc(me)+" vs Super Intelligence",
+  status:g.over?(g.over==="draw"?"Draw!":eq(g.over.slice(4),me)?"YOU WIN!":"Super Intelligence wins!")
+   :eq(g.turn,me)?"YOUR TURN!":"Super Intelligence is thinking…",
+  sub:g.over?"Tap Lobby for another game.":eq(g.turn,me)?"Slide your piece — let go to drop.":"Watch the board…",
+  canPlay:!g.over&&eq(g.turn,me),sliderSide:g.turn?sideOf(g,g.turn):mySide,
+  winCells:(winner(g.board)||{}).cells,
+  lastCol:g.moves.length?g.moves[g.moves.length-1].col:-1});
+ paintGameBtns(g,me)}
+function startAiGame(side,level){
+ var me=myName();
+ var g={gid:"ai-"+Date.now().toString(36),host:me,hostSide:side,
+  guest:"Super Intelligence",target:null,moves:[],over:null,
+  created:new Date().toISOString(),board:emptyBoard(),turn:me,valid:true,
+  ai:true,aiLevel:level||selAiLevel||"normal"};
+ mode={kind:"ai",gid:g.gid,g:g,mySide:side};
+ lastMoveCount=0;animatedMoves=0;dropBusy=false;
+ var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}
+ saveAiGame();show("s-game");paintAiGame()}
+function openAiGame(){
+ var g=loadAiGame();if(!g)return;
+ mode={kind:"ai",gid:g.gid,g:g,mySide:sideOf(g,myName())};
+ lastMoveCount=g.moves.length;animatedMoves=g.moves.length;dropBusy=false;
+ show("s-game");paintAiGame();
+ if(!g.over&&eq(g.turn,"Super Intelligence"))setTimeout(aiMove,700)}
+function aiMove(){
+ if(!mode||mode.kind!=="ai")return;
+ var g=mode.g;if(g.over||!eq(g.turn,"Super Intelligence"))return;
+ var aiSide=other(mode.mySide);
+ var col=aiPickColumn(g.board,aiSide,g.aiLevel||"normal");
+ if(col<0)return;
+ g.board[dropRow(g.board,col)][col]=aiSide;
+ g.moves.push({by:"Super Intelligence",col:col,n:g.moves.length});
+ var w=winner(g.board);
+ if(w)g.over="win:Super Intelligence";else if(boardFull(g.board))g.over="draw";
+ g.turn=g.over?null:myName();
+ lastMoveCount=g.moves.length;sndDrop(aiSide);
+ saveAiGame();paintAiGame()}
+
 function newGame(side,targetOverride){
+ if(targetOverride==null&&aiSelected){startAiGame(side,selAiLevel);return}
  var target=targetOverride!=null?String(targetOverride).trim().split(/\s+/)[0].slice(0,15):chosenTarget();
  if(eq(target,myName()))target="";
  if(targetOverride==null){$("targetInput").value="";
@@ -1475,6 +1616,7 @@ function paintCelebration(g,me){
  $("celeClose").onclick=function(){box.hidden=true};
  $("celeLobby").onclick=function(){box.hidden=true;openLobby()};
  $("celeRematch").onclick=function(){
+   if(mode&&mode.kind==="ai"){box.hidden=true;startAiGame(mode.mySide,g.aiLevel);return}
    var opp=eq(g.host,me)?g.guest:g.host;
    var target=(opp&&!isTestName(opp))?opp:"";
    box.hidden=true;newGame(mode.mySide||sideOf(g,me),target)};
@@ -1680,6 +1822,17 @@ function render(board,opts){
 }
 function playCol(col){ac();
  if(!mode)return;
+ if(mode.kind==="ai"){var ag=mode.g;
+  if(ag.over||!eq(ag.turn,myName())||dropRow(ag.board,col)<0)return;
+  ag.board[dropRow(ag.board,col)][col]=mode.mySide;
+  ag.moves.push({by:myName(),col:col,n:ag.moves.length});
+  var aw=winner(ag.board);
+  if(aw)ag.over="win:"+myName();else if(boardFull(ag.board))ag.over="draw";
+  ag.turn=ag.over?null:"Super Intelligence";
+  lastMoveCount=ag.moves.length;sndDrop(mode.mySide);
+  saveAiGame();paintAiGame();
+  if(!ag.over)setTimeout(aiMove,650);
+  return}
  if(mode.kind==="pending"){
   /* First piece creates the game — no empty games ever posted. */
   var pg=mode.g,side=mode.mySide,target=mode.target;

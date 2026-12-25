@@ -3471,17 +3471,37 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(info.device_id&&t>=e.device_t){
         e.device_id=info.device_id;e.device_t=t;}
     }
+    var gameplayLatest={};
+    function noteGameplay(r,game){
+      if(isTest(r))return;
+      var t=timeOf(r);if(t===null)return;
+      var info=resolvedInfo(r,identities);
+      if(isAnonymousName(info.name)||info.name.toLowerCase()==="muse test")return;
+      var k=info.name.toLowerCase(),e=gameplayLatest[k];
+      if(!e)e=gameplayLatest[k]={name:info.name,t:t,device_id:"",device_t:-1,game:"",game_t:-1};
+      if(t>=e.t){e.name=info.name;e.t=t;}
+      if(game&&t>=e.game_t){e.game=game;e.game_t=t;}
+      if(info.device_id&&t>=e.device_t){e.device_id=info.device_id;e.device_t=t;}}
     visits.forEach(function(v){
       if(isNameSet(v)||isWave(v))return;
       var pg=pageOf(v);
-      note(v,PAGE_LABEL[pg]||pg||"home page");});
+      note(v,PAGE_LABEL[pg]||pg||"home page");
+      /* Recently played = gameplay logged only (James, 25 Dec):
+         playtime-delta rows are posted only from gameplay screens;
+         homepage/menu/loading visits never count. */
+      var vm=v.meta||{};if(typeof vm==="string"){try{vm=JSON.parse(vm)}catch(e){vm={}}}
+      if(vm.kind==="playtime-delta"&&vm.scope==="gameplay")
+        noteGameplay(v,PAGE_LABEL[vm.page||pg]||vm.page||pg);});
     scores.forEach(function(sc){
-      note(sc,String(sc.label||sc.game||"").replace(/ \(Rush\)$/,""));});
-    var recent=Object.keys(latest).map(function(k){return latest[k];})
+      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      note(sc,label);noteGameplay(sc,label);});
+    var online=Object.keys(latest).map(function(k){return latest[k];})
+      .filter(function(x){return now-x.t<=5*60*1000&&x.t<=now+5*60*1000;})
+      .sort(function(a,b){return b.t-a.t;});
+    var recent=Object.keys(gameplayLatest).map(function(k){return gameplayLatest[k];})
       .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
       .sort(function(a,b){return b.t-a.t;});
-    var playingNow=recent.filter(function(x){
-      return now-x.t<=5*60*1000;});
+    var playingNow=online;
     var playingKeys={};
     playingNow.forEach(function(x){playingKeys[x.name.toLowerCase()]=1;});
     var recentOnly=recent.filter(function(x){
@@ -3489,7 +3509,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     function entries(list){return list.map(function(x){
       return {name:x.name,device_id:x.device_id||"",t:x.t,
         game:(now-x.game_t<=5*60*1000?x.game:"")||"home page"};});}
-    return {label:playingNow.length?"Playing now":"Recently played",
+    return {label:playingNow.length?"Online now":"Recently played",
       names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
       entries:entries(playingNow.length?playingNow:recent),
       playingNow:playingNow.map(function(x){return x.name;}),
@@ -4699,7 +4719,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       presenceEl.appendChild(r);
     }
     /* Playing now sits on top; Recently played stays underneath. */
-    row("🟢 Playing now",pres.playingNowEntries,true);
+    row("🟢 Online now",pres.playingNowEntries,true);
     row("🕒 Recently played",pres.recentEntries,false);
     presenceEl.hidden=false;
   }
@@ -4740,7 +4760,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
           sc.label=b.label;return sc;});
       }).catch(function(){return null;});}))
       :Promise.resolve(null);
-    Promise.all([visitsP,scoresP,profilesP]).then(function(res){
+    var playP=getJSON(boardURL("progressive-drawing-game","playtime",bust))
+      .then(function(d){return d.scores||[];}).catch(function(){return null;});
+    Promise.all([visitsP,scoresP,profilesP,playP]).then(function(res){
       presenceLoading=false;
       var anyOk=res[0].some(function(c){return c!==null;});
       if(!anyOk)return; /* keep cached strip, or stay hidden offline */
@@ -4751,6 +4773,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var seenRun={};
       visits.forEach(function(v){if(v.run_id)seenRun[v.run_id]=1;});
       profileRows.forEach(function(v){
+        if(!isTest(v)&&!(v.run_id&&seenRun[v.run_id]))visits.push(v);});
+      (res[3]||[]).forEach(function(v){
         if(!isTest(v)&&!(v.run_id&&seenRun[v.run_id]))visits.push(v);});
       var scores;
       if(res[1]&&res[1].some(function(c){return c!==null;})){
@@ -5867,7 +5891,16 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
       Math.random().toString(36).slice(2,8)).slice(0,64),
     played_at:new Date().toISOString(),meta:meta})})
    .then(function(r){return r.json()}).catch(function(){return null});}
+ function nudgeWait(opp){try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
+   return Math.max(0,600000-(Date.now()-(m[String(opp||'').toLowerCase()]||0)))}catch(e){return 0}}
  function nudge(g,btn){
+  var wait=nudgeWait(g.opp);
+  if(wait>0){btn.setAttribute('aria-label','Already nudged '+g.opp+' — again in '+Math.ceil(wait/60000)+' min');
+   btn.title='Nudged — 10 min cooldown';return}
+  try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
+   m[String(g.opp||'').toLowerCase()]=Date.now();
+   Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=600000)delete m[k]});
+   localStorage.setItem('jjhq_nudge_cooldowns',JSON.stringify(m))}catch(e){}
   btn.classList.add('sent');btn.setAttribute('aria-label','Reminder sent to '+g.opp);
   var done=function(){setTimeout(function(){btn.classList.remove('sent')},1600)};
   if(g.game==='connect-four')
@@ -5916,8 +5949,10 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'){
      var nb=document.createElement('button');nb.type='button';
      nb.className='og-nudge';nb.innerHTML=BELL;
-     nb.setAttribute('aria-label','Nudge '+g.opp);
-     nb.title='Nudge '+g.opp;
+     var cool=nudgeWait(g.opp)>0;
+     if(cool)nb.style.opacity='.45';
+     nb.setAttribute('aria-label',cool?('Already nudged '+g.opp+' — 10 min cooldown'):'Nudge '+g.opp);
+     nb.title=cool?'Nudged — 10 min cooldown':'Nudge '+g.opp;
      nb.addEventListener('click',function(e){
        e.preventDefault();e.stopPropagation();nudge(g,nb);});
      row.appendChild(nb);}

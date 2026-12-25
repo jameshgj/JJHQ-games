@@ -305,6 +305,17 @@ h1{letter-spacing:.2px;line-height:1.14}h1 .r{color:#ffd93d;text-shadow:0 3px 0 
 .cell.hit::after,.cell.sunk::after,.cell.miss::after,.cell.radar::after{content:""}
 .marker svg{width:86%;height:86%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .aimMark{overflow:visible}
+.fireBubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);background:linear-gradient(180deg,#ffd93d,#ff9f1c);color:#5b2100;font-weight:1000;font-size:15px;line-height:1;padding:7px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 5px 14px rgba(0,0,0,.45);animation:fireBob .7s ease-in-out infinite alternate;z-index:9}
+.fireBubble:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#ff9f1c;border-bottom:0}
+@keyframes fireBob{from{margin-bottom:0}to{margin-bottom:4px}}
+.aiLevels[hidden]{display:none!important}
+.aiLevels{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
+.aiLevels .aiLab{font-weight:900;opacity:.92}
+.aiLevels button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-weight:900;min-height:44px;cursor:pointer}
+.aiLevels button.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100;border-color:#ffe9a8}
+.opp[data-opp="Super Intelligence"]{white-space:normal;text-align:left}
+.opp .ico{width:24px;height:24px;vertical-align:-6px;margin-right:5px}
+.iconTool.cooling{opacity:.45}
 .aimMark svg{width:196%;height:196%;margin:-48%;display:block;overflow:visible;filter:drop-shadow(0 3px 7px rgba(0,0,0,.6))}
 .aimMark .aimRing{transform-origin:50px 50px;animation:aimRingSpin 5s linear infinite}
 .aimMark .aimPulse{transform-origin:50px 50px;animation:aimPulse 1.15s ease-in-out infinite}
@@ -1310,6 +1321,7 @@ var ICO={
  torpedo:'<path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/>',
  bell:'<path d="M24 5a13 13 0 0 1 13 13c0 8 3 11 5 13H6c2-2 5-5 5-13A13 13 0 0 1 24 5z" fill="#ffd93d" stroke="#a96a00" stroke-width="2.6"/><circle cx="24" cy="38" r="4.6" fill="#c98a2d"/>',
  trash:'<path d="M10 14h28M18 14V8h12v6M13 14l2 28h18l2-28" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v14M28 21v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+ robot:'<path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#ffe066" stroke="#a96a00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/>',
  salvo:'<path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/>'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(ICO[n]||ICO.star)+'</svg>'}
@@ -1716,7 +1728,7 @@ var games=lsGet("jjhq_bs_games",{});
    challenged name and only the log/test flag gave it away), legacy
    Grinch AI games, and any "Test" opponent variant. */
 function isTestName(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
-function isTestGame(g){return !!g&&(g.test||g.ai||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
+function isTestGame(g){return !!g&&(g.test||(g.ai&&g.opp!=="Super Intelligence")||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
  ||(g.log||[]).some(function(l){return /TestCaptain/.test(String(l))}))}
 function purgeTestGames(){var n=0;Object.keys(games).forEach(function(id){
   if(isTestGame(games[id])){delete games[id];n++}});
@@ -1725,9 +1737,9 @@ purgeTestGames();
 lsSet("jjhq_bs_games",games);
 try{var _nt=lsGet("jjhq_bs_notices",[])||[];
  lsSet("jjhq_bs_notices",_nt.filter(function(x){return !/TestCaptain|Grinch/.test(x.text||"")}))}catch(e){} /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
+var cur=null,selOpp=null,selAiLevel="normal",placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
- copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
+ copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,aiLevel:g.aiLevel||"normal",fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
   wpn:g.wpn,oppWpn:g.oppWpn,radar:[...g.radar],radarMarks:g.radarMarks||[],lastWpnResult:g.lastWpnResult||null,specialUsed:!!g.specialUsed,turn:g.turn,winner:g.winner,seq:g.seq,log:g.log.slice(-30),
   seenSeq:g.seenSeq,created:g.created,waiting:!!g.waiting}});
@@ -1808,10 +1820,10 @@ var armedDelete={id:null,until:0};
 function remindBtnInner(g,sent){var n=reminderCount(g);
  return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g){var h='<span class="turnTools">';
- if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<1500;
-  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"'
-   +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):("Remind "+g.opp+" it is their turn"))+'"'
-   +' title="'+esc(sent?"Reminder sent":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
+ if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<1500,cool=nudgeWaitMs(g.opp)>0&&!sent;
+  h+='<button type="button" class="iconTool'+(cool?" cooling":"")+'" data-remind="'+g.id+'"'
+   +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):cool?("Already nudged "+g.opp+" — wait 10 minutes between nudges"):("Remind "+g.opp+" it is their turn"))+'"'
+   +' title="'+esc(sent?"Reminder sent":cool?"Nudged — 10 min cooldown":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
  return h+'</span>'}
 /* Per-game settings pop-up (James, 24 Dec 17:41 PT): delete lives
    here, not on the turn pill. Confirmation inside the pop-up with
@@ -1839,6 +1851,13 @@ function openGameSettings(g,afterDelete){
    close();deleteBattle(g,afterDelete||null,null,true)}}
  function close(){pop.hidden=true;bd.hidden=true;armedDelete={id:null,until:0}}
  bd.hidden=false;pop.hidden=false;bd.onclick=close;draw(false)}
+var NUDGE_CD_MS=10*60*1000;
+function nudgeWaitMs(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ return Math.max(0,NUDGE_CD_MS-(Date.now()-(m[String(opp||"").toLowerCase()]||0)))}catch(e){return 0}}
+function markNudged(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ m[String(opp||"").toLowerCase()]=Date.now();
+ Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=NUDGE_CD_MS)delete m[k]});
+ localStorage.setItem("jjhq_nudge_cooldowns",JSON.stringify(m))}catch(e){}}
 function canRemind(g){if(!g||g.ai||g.winner||!g.opp||g.opp==="Anyone")return false;
  if(g.waiting)return g.role==="creator";
  if(!g.oppFleet)return false;
@@ -1849,6 +1868,9 @@ function remindLabel(g,sent){var n=reminderCount(g);
  return sent?("Reminder sent"+(n?" ("+n+"×)":""))
   :("Remind "+g.opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){if(!canRemind(g))return;
+ var wait=nudgeWaitMs(g.opp);
+ if(wait>0){toast("Already nudged "+g.opp+" — you can nudge again in "+Math.ceil(wait/60000)+" min.");return}
+ markNudged(g.opp);
  var m0=lsGet("jjhq_bs_reminded",{})||{};m0[g.id]=Date.now();lsSet("jjhq_bs_reminded",m0);
  var meta={t:"remind",id:g.id,from:me,to:g.opp,seq:g.seq||0};
  g.remindCount=reminderCount(g)+1;g.remindSeq=g.seq||0;saveGames();
@@ -1911,7 +1933,7 @@ function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(fun
    ?ico("target")+"<span>"+g.myHits.size+" struck \u00b7 "+g.oppHits.size+" taken</span>"
    :gameStatus(g);
   return '<div class="gameWrap"><div class="gameRow" data-game-row="'+id+'">'
-   +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'
+   +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"robot":"ship")+'</span>'
    +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
    +(challenged?"":'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span>')
    +(challenged?'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+id+'">Accept</button><button type="button" class="denyB" data-deny="'+id+'">Deny</button></span>':"")
@@ -1983,14 +2005,20 @@ function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBo
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
  fetchPlayers().then(function(fp){
-  var opts=fp.names.map(function(n){var w=fp.wins[n]||0;
-   return{name:n,label:"<span>"+n+"</span><span class=\"wins\">"+ico("trophy")+w+" win"+(w===1?"":"s")+"</span>"}});
+  var opts=[{name:"Super Intelligence",label:ico("robot")+"<span>Super Intelligence · computer</span>"}];
+  opts=opts.concat(fp.names.map(function(n){var w=fp.wins[n]||0;
+   return{name:n,label:"<span>"+n+"</span><span class=\"wins\">"+ico("trophy")+w+" win"+(w===1?"":"s")+"</span>"}}));
   opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone in the family can join</span>"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("")
-   +'<p class="oppChipNote">Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
+   +'<div class="aiLevels" id="aiLevels" hidden><span class="aiLab">'+ico("robot")+'How clever?</span>'
+   +["easy","normal","hard"].map(function(l){return '<button type="button" data-ai-level="'+l+'" class="'+(selAiLevel===l?"sel":"")+'">'+(l==="easy"?"Easy":l==="normal"?"Normal":"Hard")+'</button>'}).join("")+'</div>'
+   +'<p class="oppChipNote">Super Intelligence plays straight away, even offline. Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
   opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
-   $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
+   var lv=$("aiLevels");if(lv)lv.hidden=selOpp!=="Super Intelligence";
+   $("newGameBtn").disabled=false;audio();SFX.foghorn()}});
+  opp.querySelectorAll("[data-ai-level]").forEach(function(b){b.onclick=function(){selAiLevel=b.getAttribute("data-ai-level");
+   opp.querySelectorAll("[data-ai-level]").forEach(function(x){x.classList.toggle("sel",x===b)});audio();SFX.lock()}})});
  syncLobby()}
 function syncLobby(){return Promise.all([getBoard("bs-lobby",60),getBoard("player-profiles",60)]).then(function(res){
  var rows=res[0]||[];
@@ -2383,7 +2411,7 @@ function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
  ship.cells=cells;ship.horiz=hz;audio();SFX.splash();tone(520,.18,"triangle",.2,760);
  renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
- if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"Captain Grinch hid his fleet. You fire first, Captain "+me+"!")}
+ if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"Super Intelligence hid its fleet ("+(cur.aiLevel||"normal")+"). You fire first, Captain "+me+"!")}
  else if(cur.role==="creator"){cur.waiting=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
   post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,
    fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
@@ -2434,7 +2462,8 @@ function showEndPop(g){
  setTimeout(function(){rm.disabled=false;bk.disabled=false},1500);
  rm.onclick=function(){pop.hidden=true;selOpp=g.opp==="Anyone"?"Anyone":g.opp;
   var id=Math.random().toString(36).slice(2,8);
-  cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
+  cur=newLocal(id,selOpp,"creator",!!g.ai);cur.aiLevel=g.aiLevel||"normal";
+  games[id]=cur;saveGames();startPlacement()};
  bk.onclick=function(){pop.hidden=true;renderLobby()};
  pop.hidden=false;
  if(win){confettiRain();SFX.bells()}
@@ -2555,13 +2584,14 @@ function openDeepGame(id){
 function eqName(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
- openBattle();if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
+ openBattle();if(cur.ai&&!cur.winner&&cur.turn===cur.opp)setTimeout(aiTurn,900);if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
 
 function showViewBanner(mine){
  var b=$("viewBanner");if(!b)return;
  b.className=(mine?"mine":"enemy")+" pop";b.hidden=false;
- $("viewBannerTitle").textContent=mine?"YOUR FLEET":"ENEMY VIEW";
- $("viewBannerSub").textContent=mine?"Blue board — watch your ships":"Red board — tap a square to fire";
+ var waiting=cur&&!cur.winner&&cur.oppFleet&&cur.turn!==me;
+ $("viewBannerTitle").textContent=mine?(waiting?"WAITING FOR THE ENEMY":"YOUR SHIPS"):"SHOOT THE ENEMY!";
+ $("viewBannerSub").textContent=mine?(waiting?"Enemy's turn — watch your ships":"Blue board — your ships"):"Tap a square, then tap again to fire";
  var w=$("battleWrap");if(w){w.classList.remove("viewSwap");void w.offsetWidth;w.classList.add("viewSwap")}
  clearTimeout(viewBannerTimer);
  viewBannerTimer=setTimeout(function(){b.hidden=true;b.classList.remove("pop")},1580)}
@@ -2603,7 +2633,7 @@ function paintAim(cell){var board=$("battleBoard");if(!board)return;
  if(!mark){mark=document.createElement("div");mark.className="marker aimMark";
   mark.innerHTML=aimSVG();board.appendChild(mark)}
  mark.setAttribute("data-marker",cell);positionOverlays(board)}
-function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";renderBattle()}
+function openBattle(){show("s-battle");viewMine=!!(cur&&cur.oppFleet&&!cur.winner&&cur.turn!==me);lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";renderBattle()}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
 function dismissTurnPop(){var t=$("turnPop");if(t)t.hidden=true}
 function maybeTurnPop(g){
@@ -2619,13 +2649,13 @@ function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML=ico("anchor")+"<span>vs</span><span class='r vsName'>"+g.opp+"</span>";
  var st,sub="";
  if(g.winner){st=ico(g.winner===me?"trophy":"flag")+"<span>"+(g.winner===me?"VICTORY, Captain "+me+"!":g.opp+" sank your fleet")+"</span>";
-  sub=g.winner===me?"Santa's fleet is safe!":"The Grinch wins this time… rematch?"}
+  sub=g.winner===me?"Santa's fleet is safe!":"Super Intelligence wins this time… rematch?"}
  else if(g.waiting){st=ico("hourglass")+"<span>Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…</span>";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
- else if(g.turn===me&&viewMine){st=ico("shield")+"<span>Your fleet — tap Enemy above to fire</span>";sub=""}
- else if(g.turn===me){st=ico("target")+"<span>Tap a square to aim — tap again to fire</span>";sub=""}
- else{st=ico("hourglass")+"<span>Awaiting "+esc(g.opp)+"'s turn</span>";sub=""}
+ else if(g.turn===me&&viewMine){st=ico("shield")+"<span>Your ships — tap Shoot the enemy above</span>";sub=""}
+ else if(g.turn===me){st=ico("target")+"<span>Shoot the enemy! Tap a square, tap again to fire</span>";sub=""}
+ else{st=ico("hourglass")+"<span>Waiting for "+esc(g.opp)+" to shoot…</span>";sub="Enemy's turn — watch your ships."}
  $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
  $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
   b.onclick=function(){sendReminder(g,b)}});
@@ -2639,7 +2669,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  var bs=$("s-battle");bs.classList.toggle("turn-mine",!g.winner&&g.turn===me&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",!g.winner&&!(g.turn===me&&g.oppFleet));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
- if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Tap Enemy above to aim and fire";
+ if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Tap Shoot the enemy above to aim and fire";
  else if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="";
  var viewKey=viewMine?"mine":"enemy";
  if(lastViewMine!==viewKey){lastViewMine=viewKey;showViewBanner(viewMine)}
@@ -2647,12 +2677,12 @@ function renderBattle(){if(!cur)return;var g=cur;
  var sunkCellsE=new Set(),sunkCellsM=new Set();
  var tb=$("tallyBar");
  if(tb){/* tally pills ARE the view switch — no secondary tabs */
-  tb.setAttribute("aria-label","Enemy or your fleet");
+  tb.setAttribute("aria-label","Shoot the enemy or your ships");
   tb.innerHTML='<button type="button" class="tally'+(!viewMine?" selEnemy":"")+'" data-view="enemy" aria-pressed="'+(!viewMine)+'">'+
-   '<span class="tMain">'+ico("eye")+'<span>Enemy</span><b>'+(5-sunkE.length)+'/5 left</b></span>'+
+   '<span class="tMain">'+ico("target")+'<span>Shoot the enemy</span><b>'+(5-sunkE.length)+'/5 left</b></span>'+
    '<span class="tSub">'+g.myHits.size+' part'+(g.myHits.size===1?"":"s")+' struck</span></button>'+
    '<button type="button" class="tally'+(viewMine?" selMine":"")+'" data-view="mine" aria-pressed="'+viewMine+'">'+
-   '<span class="tMain">'+ico("shield")+'<span>My fleet</span><b>'+(5-sunkM.length)+'/5 left</b></span>'+
+   '<span class="tMain">'+ico("shield")+'<span>Your ships</span><b>'+(5-sunkM.length)+'/5 left</b></span>'+
    '<span class="tSub">'+(g.oppHits.size-(heldActive(oppHold)&&g.oppHits.has(oppHold.cell)?1:0))+' part'+((g.oppHits.size-(heldActive(oppHold)&&g.oppHits.has(oppHold.cell)?1:0))===1?"":"s")+' struck</span></button>';
   tb.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){
    var mine=b.getAttribute("data-view")==="mine";if(mine===viewMine)return;
@@ -2686,7 +2716,7 @@ function renderBattle(){if(!cur)return;var g=cur;
    only:function(s){return sunkE.indexOf(s)>=0},
    sunk:function(){return true}})+
   markersOverlay(g.myShots,g.myHits,sunkCellsE);
- if(!viewMine&&aimCell!=null&&myTurn())overlay+='<div class="marker aimMark" data-marker="'+aimCell+'">'+aimSVG()+'</div>';
+ if(!viewMine&&aimCell!=null&&myTurn())overlay+='<div class="marker aimMark" data-marker="'+aimCell+'">'+aimSVG()+(lockedCell===aimCell?'<span class="fireBubble">Fire!</span>':"")+'</div>';
  $("battleBoard").innerHTML=boardHTML(function(i){
   if(viewMine){if(heldActive(oppHold)&&i===oppHold.cell)return shipAt(g.fleet,i)?"ship":"";
    if(g.oppHits.has(i))return sunkCellsM.has(i)?"sunk":"hit";
@@ -3065,8 +3095,8 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
   selWpn="shot";
   postMove(g,{c:results[0],w:w,r:anyHit?"hit":"miss",sunk:sunkNames.map(function(s){return s.name}).join(",")});
   if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",1500);
-   var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
-   post("bs-wins",{t:"win",vs:g.opp},wins)}
+   if(!g.ai){var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
+   post("bs-wins",{t:"win",vs:g.opp},wins)}}
   busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();
   if(!won&&g.turn===g.opp){/* James 25 Dec: after the result, flip to My
      fleet so awaiting state + nudge bell are unmistakable */
@@ -3161,37 +3191,88 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
    refreshEntry()}
   return changed})}
 
-/* ---------- legacy Captain Grinch AI (existing games only; no new option) ---------- */
+/* ---------- Super Intelligence (James, 25 Dec): computer opponent,
+   offline, three balanced levels. Easy mostly guesses, Normal hunts
+   on a checkerboard and finishes wounded ships, Hard weighs every
+   remaining ship placement. Pure picker exposed for sims. ---------- */
 var aiMemory={};
+function aiRemainingSizes(g){var sunk=sunkShips(g.fleet,g.oppHits);
+ return g.fleet.filter(function(sh){return sunk.indexOf(sh)<0}).map(function(sh){return sh.size})}
+function aiPickTarget(g,level,rng){
+ rng=rng||Math.random;
+ var open=[];for(var i=0;i<100;i++)if(!g.oppShots.has(i))open.push(i);
+ if(!open.length)return null;
+ var sunkCells=new Set();sunkShips(g.fleet,g.oppHits).forEach(function(sh){
+  sh.cells.forEach(function(c){sunkCells.add(c)})});
+ var wounded=[...g.oppHits].filter(function(c){return !sunkCells.has(c)});
+ function neighbours(cells){var out=[];cells.forEach(function(c){
+   var r=Math.floor(c/10),col=c%10;
+   [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=col+d[1];
+    if(rr>=0&&rr<=9&&cc>=0&&cc<=9&&!g.oppShots.has(rr*10+cc))out.push(rr*10+cc)})});
+  return [...new Set(out)]}
+ if(level==="easy"){
+  if(wounded.length&&rng()<0.45){var nb=neighbours(wounded);
+   if(nb.length)return nb[Math.floor(rng()*nb.length)]}
+  return open[Math.floor(rng()*open.length)]}
+ if(level==="hard"){
+  var sizes=aiRemainingSizes(g),score=new Array(100).fill(0);
+  sizes.forEach(function(size){
+   for(var r=0;r<10;r++)for(var c=0;c<10;c++)[[0,1],[1,0]].forEach(function(d){
+    var cells=[],ok=true,hitCover=0;
+    for(var k=0;k<size;k++){var rr=r+d[0]*k,cc=c+d[1]*k;
+     if(rr>9||cc>9){ok=false;break}
+     var cell=rr*10+cc;
+     if(g.oppShots.has(cell)&&!g.oppHits.has(cell)){ok=false;break}
+     if(sunkCells.has(cell)){ok=false;break}
+     cells.push(cell);if(wounded.indexOf(cell)>=0)hitCover++}
+    if(!ok)return;
+    if(wounded.length&&!hitCover)return;
+    var w=1+hitCover*hitCover*6;
+    cells.forEach(function(cell){if(!g.oppShots.has(cell))score[cell]+=w})})});
+  var best=-1,ties=[];
+  open.forEach(function(i){if(score[i]>best){best=score[i];ties=[i]}
+   else if(score[i]===best)ties.push(i)});
+  if(best>0)return ties[Math.floor(rng()*ties.length)];
+  return open[Math.floor(rng()*open.length)]}
+ /* normal */
+ if(wounded.length){
+  /* extend a line of 2+ wounded first, else probe neighbours */
+  var line=[];
+  wounded.forEach(function(c){var r=Math.floor(c/10),col=c%10;
+   if(wounded.indexOf(c+1)>=0&&col<8&&!g.oppShots.has(c+2))line.push(c+2);
+   if(wounded.indexOf(c+1)>=0&&col>0&&!g.oppShots.has(c-1))line.push(c-1);
+   if(wounded.indexOf(c+10)>=0&&r<8&&!g.oppShots.has(c+20))line.push(c+20);
+   if(wounded.indexOf(c+10)>=0&&r>0&&!g.oppShots.has(c-10))line.push(c-10)});
+  var pool=line.length?[...new Set(line)]:neighbours(wounded);
+  if(pool.length&&rng()<0.92)return pool[Math.floor(rng()*pool.length)]}
+ var parity=open.filter(function(i){return (Math.floor(i/10)+i%10)%2===0});
+ var hunt=parity.length?parity:open;
+ return hunt[Math.floor(rng()*hunt.length)]}
+window.__jjhqBsAiPick=aiPickTarget;
 function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
- var mem=aiMemory[g.id]||(aiMemory[g.id]={queue:[]});
- function aiShoot(){var target=null;
-  while(mem.queue.length){var q=mem.queue.shift();if(!g.oppShots.has(q)){target=q;break}}
-  if(target==null){var opts=[];for(var i=0;i<100;i++)if(!g.oppShots.has(i)&&(Math.floor(i/10)+i%10)%2===0)opts.push(i);
-   if(!opts.length)for(var j=0;j<100;j++)if(!g.oppShots.has(j))opts.push(j);
-   target=opts[Math.floor(Math.random()*opts.length)]}
-  viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();sayCoord(target,"Grinch fires");bigCall(coord(target)+"!");
-  launchShell(target,"shot",{fromTop:true,delay:450,flight:1100,big:true});
-  var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
-  setTimeout(function(){
-   if(res.sunk){SFX.bigBoom();logLine(g,"Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
-    say("Hit! The Grinch sank your "+res.sunk.name+"!",2900);mem.queue=[]}
-   else if(res.hit){SFX.boom();logLine(g,"Grinch "+coord(target)+" — HIT!");
-    say("Hit!",1500);var r=Math.floor(target/10),c=target%10;
-    [[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];
-     if(rr>=0&&rr<=9&&cc>=0&&cc<=9)mem.queue.push(rr*10+cc)})}
-   else{SFX.splash();logLine(g,"Grinch "+coord(target)+" — splash, miss!");say("Miss.",1100)}
-   var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
-   if(won){SFX.sad();say("The Grinch sank your whole fleet!",1700)}
-   saveGames();renderBattle();
-   var ce3=$("battleBoard").querySelector('[data-cell="'+target+'"]');
-   if(ce3)ce3.classList.add("boom");
-   spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
-   shakeBoard(res.sunk?"sunk":res.hit?"hit":"miss");
-   if(res.sunk)sinkingFX(g.fleet.indexOf(res.sunk),res.sunk.cells);
-   if(!won&&res.hit)setTimeout(aiTurn,1900);
-  },1550)}
- aiShoot()}
+ var target=aiPickTarget(g,g.aiLevel||"normal");
+ if(target==null)return;
+ viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();
+ sayCoord(target,"Super Intelligence fires");bigCall(coord(target)+"!");
+ launchShell(target,"shot",{fromTop:true,delay:450,flight:1100,big:true});
+ var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
+ setTimeout(function(){
+  if(res.sunk){SFX.bigBoom();logLine(g,"Super Intelligence sank your "+res.sunk.name+"!");
+   say("Hit! Super Intelligence sank your "+res.sunk.name+"!",2900)}
+  else if(res.hit){SFX.boom();logLine(g,"Super Intelligence "+coord(target)+" — HIT!");
+   say("Hit!",1500)}
+  else{SFX.splash();logLine(g,"Super Intelligence "+coord(target)+" — splash, miss!");
+   say("Miss.",1100)}
+  var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
+  if(won){SFX.sad();say("Super Intelligence sank your whole fleet!",1700)}
+  saveGames();renderBattle();
+  var ce3=$("battleBoard").querySelector('[data-cell="'+target+'"]');
+  if(ce3)ce3.classList.add("boom");
+  spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
+  shakeBoard(res.sunk?"sunk":res.hit?"hit":"miss");
+  if(res.sunk)sinkingFX(g.fleet.indexOf(res.sunk),res.sunk.cells);
+  if(!won&&res.hit)setTimeout(aiTurn,1900);
+ },1550)}
 
 /* ---------- look: random theme + ship colours, customisable ---------- */
 var PALS=[
@@ -3252,7 +3333,8 @@ document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(
  else{show("s-entry");refreshEntry()}}});
 $("newGameBtn").onclick=function(){if(!selOpp)return;audio();
  var id=Math.random().toString(36).slice(2,8);
- cur=newLocal(id,selOpp,"creator",false);games[id]=cur;saveGames();startPlacement()};
+ cur=newLocal(id,selOpp,"creator",selOpp==="Super Intelligence");
+ cur.aiLevel=selAiLevel;games[id]=cur;saveGames();startPlacement()};
 $("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("Shuffled! Drag any ship to tweak it")};
 $("readyBtn").onclick=function(){audio();confirmPlacement()};
 $("battleBack").onclick=function(){renderLobby()};

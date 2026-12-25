@@ -744,7 +744,7 @@ else show();
     return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
   function myName(){return oneWord(ls("jjhq_player_name")||"")}
-  var SKIP={test:1,testcaptain:1,testelf:1,testsanta:1,anonymous:1,anyone:1,
+  var SKIP={test:1,testcaptain:1,testelf:1,testsanta:1,anonymous:1,anyone:1,super:1,
     player:1,you:1,opponent:1,someone:1,waiting:1,captain:1};
   function validName(n){
     n=oneWord(n);
