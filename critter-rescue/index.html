@@ -1808,11 +1808,19 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.strokeStyle="#fff"; ctx.lineWidth=2.6;
     ctx.beginPath(); ctx.moveTo(15.5,-24); ctx.lineTo(24.5,-24); ctx.stroke();
   } else if(c.state==="digger"){
-    var sw=calm?0:Math.sin(time*16)*5;
-    ctx.beginPath(); ctx.moveTo(8,-13); ctx.lineTo(15,-6+sw*0.4); ctx.stroke();
-    ctx.strokeStyle="#8a5a2b"; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(11,-12+sw*0.4); ctx.lineTo(19,-2+sw*0.4); ctx.stroke();
-    ctx.fillStyle="#9aa7b5"; tri(ctx,16,-5+sw*0.4,23,-2+sw*0.4,17,2+sw*0.4);
+    /* both front paws scooping alternately in front — never a squat */
+    var ph=calm?0.2:(time*2.6)%1;
+    for(var pawI=0;pawI<2;pawI++){
+      var pp=(ph+pawI*0.5)%1, px2,py2;
+      if(pp<0.4){var q=pp/0.4;px2=10+q*9;py2=-12+q*11;}        /* reach down into the dirt */
+      else if(pp<0.7){var q2=(pp-0.4)/0.3;px2=19-q2*13;py2=-1-q2*13;} /* scoop up and back */
+      else {var q3=(pp-0.7)/0.3;px2=6+q3*4;py2=-14+q3*2;}      /* fling + return */
+      ctx.strokeStyle=col.patch; ctx.lineWidth=3.6;
+      ctx.beginPath(); ctx.moveTo(7,-13+pawI*3); ctx.quadraticCurveTo(13,-8+pawI*3,px2,py2); ctx.stroke();
+      ctx.fillStyle=col.patch; ellipse(ctx,px2,py2,3.6,2.8);
+      if(pp>=0.4&&pp<0.85){ctx.fillStyle="#8a5a2b";circle(ctx,px2+2,py2-2,2.4);} /* dirt in paw */
+    }
+    ctx.fillStyle="#8a5a2b";circle(ctx,20,-1,2);circle(ctx,23,0,1.6); /* kicked-up clods */
   } else if(c.state==="basher"){
     var sw2=calm?-0.4:Math.sin(time*13)*0.9;
     ctx.save(); ctx.translate(9,-15); ctx.rotate(-0.7+sw2);
@@ -3148,22 +3156,12 @@ function startEntryAnim(){
     var bp=(t%9)/9, bricks=1+Math.floor(bp*5);
     for(var b=0;b<bricks;b++){
       ectx.fillStyle=b%2?"#e2725b":"#d95f43";
-      roundRect(ectx,530+b*16,GY-27-b*12,28,12,3);ectx.fill();
+      roundRect(ectx,568+b*16,GY-27-b*12,28,12,3);ectx.fill();
       ectx.strokeStyle="rgba(23,58,107,.3)";ectx.lineWidth=1.6;ectx.stroke();
     }
     var builder=critter("robot","builder",7);builder.animT=t*9;
-    ectx.fillStyle="rgba(23,58,107,.16)";ellipse(ectx,508,GY-9,25,6);
-    drawCritter(ectx,builder,508,GY-14,2.7,t,calmMode);
-    /* digger in its dirt mound, clods flying */
-    ectx.fillStyle="#a9743f";ectx.beginPath();ectx.ellipse(408,GY+8,74,26,0,Math.PI,0);ectx.fill();
-    ectx.fillStyle="#8a5a2b";ectx.beginPath();ectx.ellipse(408,GY+8,48,17,0,Math.PI,0);ectx.fill();
-    var dig=critter("panda","digger",3);dig.animT=t*9;
-    var sink=calmMode?0:Math.abs(Math.sin(t*4.4))*9;
-    drawCritter(ectx,dig,392,GY-16+sink,2.8,t,calmMode);
-    if(!calmMode)for(var d=0;d<9;d++){
-      var dp=((t*1.7+d/9)%1), dx=418+dp*58, dy=GY-28-Math.sin(dp*Math.PI)*58+dp*26;
-      ectx.fillStyle=d%2?"#8a5a2b":"#a9743f";circle(ectx,dx,dy,4.5-dp*1.6);
-    }
+    ectx.fillStyle="rgba(23,58,107,.16)";ellipse(ectx,546,GY-9,25,6);
+    drawCritter(ectx,builder,546,GY-14,2.7,t,calmMode);
     /* umbrella floater: drifts down, lands, walks home */
     var fp=(t%9)/9, floater=critter("owl","faller",5);floater.floater=true;floater.animT=t*9;
     if(fp<0.42){
@@ -3188,6 +3186,89 @@ function startEntryAnim(){
       drawCritter(ectx,walker,wx2,GY+16,2.55,t,calmMode);ectx.restore();
       if(wp2>0.86)heart(710+((i*17)%24),GY-80-(wp2-0.86)*260,1.2,Math.max(0,1-(wp2-0.86)*6));
     });
+    /* DIGGER (James 25 Dec: old upright-in-mound read as pooping) —
+       side-on panda, head down over a clear dark hole, BOTH front paws
+       alternating scoop cycles, dirt arcing over its back onto a pile
+       behind, shovel stuck in the pile. Drawn last = front layer. */
+    (function(){
+      var rock=calmMode?0:Math.sin(t*10.5)*0.045;
+      /* dirt pile behind (where the flung dirt lands) + shovel stuck in it */
+      ectx.fillStyle="#a9743f";ectx.beginPath();ectx.ellipse(362,GY+9,54,24,0,Math.PI,0);ectx.fill();
+      ectx.fillStyle="#8a5a2b";ectx.beginPath();ectx.ellipse(362,GY+9,36,15,0,Math.PI,0);ectx.fill();
+      ectx.fillStyle="#6e451f";[[336,GY-2],[362,GY-8],[386,GY-1],[350,GY+3]].forEach(function(pt){circle(ectx,pt[0],pt[1],4);});
+      ectx.save();ectx.translate(346,GY-16);ectx.rotate(-0.5);
+      ectx.strokeStyle="#8a5a2b";ectx.lineWidth=6;ectx.lineCap="round";
+      ectx.beginPath();ectx.moveTo(0,0);ectx.lineTo(0,-44);ectx.stroke();
+      ectx.strokeStyle="#6e451f";ectx.lineWidth=5;
+      ectx.beginPath();ectx.moveTo(-9,-52);ectx.lineTo(9,-52);ectx.stroke();
+      ectx.fillStyle="#9aa7b5";ectx.beginPath();ectx.moveTo(-11,2);ectx.lineTo(11,2);ectx.lineTo(7,22);ectx.quadraticCurveTo(0,27,-7,22);ectx.closePath();ectx.fill();
+      ectx.strokeStyle="rgba(23,58,107,.4)";ectx.lineWidth=2;ectx.stroke();ectx.restore();
+      /* the hole, in FRONT of the panda: dark, rimmed with chunks */
+      ectx.fillStyle="#7a4e24";ectx.beginPath();ectx.ellipse(466,GY+7,44,15,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#3d2612";ectx.beginPath();ectx.ellipse(466,GY+6,34,11,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#2a1908";ectx.beginPath();ectx.ellipse(466,GY+7,23,7,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#a9743f";[[428,GY+2],[504,GY+3],[442,GY+13],[492,GY+13],[466,GY-4]].forEach(function(pt){circle(ectx,pt[0],pt[1],5);});
+      /* shadow + hind feet planted */
+      ectx.fillStyle="rgba(23,58,107,.16)";ellipse(ectx,412,GY+12,50,8);
+      ectx.fillStyle="#2e3440";ellipse(ectx,378,GY+6,15,8);ellipse(ectx,406,GY+9,15,8);
+      /* body leaning head-down toward the hole, rump up behind */
+      ectx.save();ectx.translate(412,GY-36);ectx.rotate(0.42+rock);
+      ectx.fillStyle="#fff";ectx.beginPath();ectx.ellipse(0,0,45,34,0,0,6.29);ectx.fill();
+      ectx.strokeStyle="rgba(23,58,107,.72)";ectx.lineWidth=4;ectx.stroke();
+      ectx.fillStyle="rgba(255,243,214,.8)";ectx.beginPath();ectx.ellipse(8,12,30,20,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#fff";circle(ectx,-48,-14,11); /* tail puff, up high */
+      ectx.strokeStyle="rgba(23,58,107,.5)";ectx.lineWidth=3;ectx.beginPath();ectx.arc(-48,-14,11,0,6.29);ectx.stroke();
+      ectx.restore();
+      /* head low, nose pointing into the hole */
+      var hx=454,hy=GY-52+(calmMode?0:Math.sin(t*10.5)*3);
+      ectx.fillStyle="#2e3440";circle(ectx,hx-22,hy-22,11);circle(ectx,hx+14,hy-26,11);
+      ectx.fillStyle="#fff";circle(ectx,hx,hy,31);
+      ectx.strokeStyle="rgba(23,58,107,.72)";ectx.lineWidth=4;ectx.beginPath();ectx.arc(hx,hy,31,0,6.29);ectx.stroke();
+      ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(hx+10,hy-4,8,10,0.4,0,6.29);ectx.fill();
+      ectx.fillStyle="#22304a";circle(ectx,hx+12,hy-3,4.4);
+      ectx.fillStyle="#fff";circle(ectx,hx+13.5,hy-4.5,1.7);
+      ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(hx+27,hy+12,6,4.4,0.5,0,6.29);ectx.fill(); /* nose at hole edge */
+      ectx.strokeStyle="#22304a";ectx.lineWidth=2.6;ectx.lineCap="round";
+      ectx.beginPath();ectx.arc(hx+18,hy+16,7,0.3,1.9);ectx.stroke();
+      ectx.fillStyle="rgba(255,179,199,.9)";circle(ectx,hx-8,hy+10,7);
+      if(christmasMode){ectx.save();ectx.translate(hx-6,hy-27);ectx.rotate(-0.35);
+        ectx.fillStyle="#e63946";ectx.beginPath();ectx.moveTo(-24,4);ectx.quadraticCurveTo(-8,-28,16,-24);
+        ectx.quadraticCurveTo(32,-20,28,-4);ectx.quadraticCurveTo(14,4,-24,4);ectx.fill();
+        ectx.fillStyle="#fff";roundRect(ectx,-26,-2,54,11,5);ectx.fill();circle(ectx,29,-6,8);ectx.restore();}
+      /* BOTH front paws: alternating scoop cycles hole -> up -> fling back */
+      function pawPos(off){
+        var pp=calmMode?(off?0.55:0.15):((t*1.75+off)%1),x,y;
+        if(pp<0.38){var q=pp/0.38;x=442+q*26;y=GY-34+q*32;}            /* reach into hole */
+        else if(pp<0.68){var q2=(pp-0.38)/0.3;x=468-q2*40;y=GY-2-q2*46;} /* scoop up/back, dirt in paw */
+        else{var q3=(pp-0.68)/0.32;x=428+q3*14;y=GY-48+q3*14;}          /* fling + return */
+        return {x:x,y:y,pp:pp};
+      }
+      [0.5,0].forEach(function(off,i){
+        var P=pawPos(off),sx=438,sy=GY-34+i*14;
+        ectx.strokeStyle="#2e3440";ectx.lineWidth=15;ectx.lineCap="round";
+        ectx.beginPath();ectx.moveTo(sx,sy);ectx.quadraticCurveTo((sx+P.x)/2+8,(sy+P.y)/2+12,P.x,P.y);ectx.stroke();
+        ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(P.x,P.y,12,9,0.5,0,6.29);ectx.fill();
+        ectx.strokeStyle="#fff";ectx.lineWidth=2.4; /* claw ticks */
+        for(var cl=-1;cl<2;cl++){ectx.beginPath();ectx.moveTo(P.x+8,P.y+cl*5);ectx.lineTo(P.x+15,P.y+cl*6+2);ectx.stroke();}
+        if(P.pp>=0.38&&P.pp<0.72){ectx.fillStyle="#8a5a2b";circle(ectx,P.x+4,P.y-8,8);
+          ectx.fillStyle="#a9743f";circle(ectx,P.x-3,P.y-13,5.5);circle(ectx,P.x+11,P.y-12,4.5);} /* dirt clump in paw */
+      });
+      /* dirt flying in a clear arc from paws, over the back, onto the pile */
+      if(!calmMode)for(var d=0;d<8;d++){
+        var dp=((t*1.75+d/8)%1);
+        var dx=432-dp*72, dy=GY-60-Math.sin(dp*Math.PI)*66+dp*50+Math.sin(d*7.3)*5;
+        ectx.strokeStyle="rgba(138,90,43,.45)";ectx.lineWidth=3;ectx.lineCap="round";
+        ectx.beginPath();ectx.moveTo(dx+13,dy+7);ectx.lineTo(dx+3,dy+2);ectx.stroke(); /* motion streak */
+        ectx.fillStyle=d%2?"#8a5a2b":"#a9743f";circle(ectx,dx,dy,7.5-dp*3);
+        ectx.fillStyle="#6e451f";circle(ectx,dx-6,dy+5,3.2-dp);
+      }
+      /* fresh dirt bursting at the hole rim as paws scoop */
+      if(!calmMode)for(var b2=0;b2<5;b2++){
+        var bp2=((t*3.5+b2/5)%1);
+        ectx.fillStyle=b2%2?"#a9743f":"#8a5a2b";
+        circle(ectx,460+Math.sin(b2*2.4)*20+bp2*8,GY-4-Math.sin(bp2*Math.PI)*20,4-bp2*1.6);
+      }
+    })();
     if(calmMode)stopEntryAnim();
   };
   entryRaf=requestAnimationFrame(frame);
