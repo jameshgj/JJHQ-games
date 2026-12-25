@@ -1514,10 +1514,20 @@ function sayCoord(i,prefix){var c=coord(i);
 function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{});
-/* Release clean-out (25 Dec): TestCaptain battles from testing are gone. */
-Object.keys(games).forEach(function(id){var g=games[id];
- if(g&&(g.opp==="TestCaptain"||g.turn==="TestCaptain"))delete games[id]});
-lsSet("jjhq_bs_games",games); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
+/* Release clean-out (25 Dec): every test battle is gone — TestCaptain
+   bot games (incl. named challenges it joined, where opp stayed the
+   challenged name and only the log/test flag gave it away), legacy
+   Grinch AI games, and any "Test" opponent variant. */
+function isTestName(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
+function isTestGame(g){return !!g&&(g.test||g.ai||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
+ ||(g.log||[]).some(function(l){return /TestCaptain/.test(String(l))}))}
+function purgeTestGames(){var n=0;Object.keys(games).forEach(function(id){
+  if(isTestGame(games[id])){delete games[id];n++}});
+ if(n)lsSet("jjhq_bs_games",games);return n}
+purgeTestGames();
+lsSet("jjhq_bs_games",games);
+try{var _nt=lsGet("jjhq_bs_notices",[])||[];
+ lsSet("jjhq_bs_notices",_nt.filter(function(x){return !/TestCaptain|Grinch/.test(x.text||"")}))}catch(e){} /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
 var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
@@ -1683,7 +1693,7 @@ function deleteBattle(g,after,btn,confirmed){if(!g)return;
   post("bs-lobby",meta);post("bs-"+id,meta)}
  toast(g.winner?"Battle removed.":"Battle deleted"+(involved?" — "+opp+" will be told.":"."));
  if(after)after();else{renderGameList($("gameList"));refreshEntry()}}
-function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return games[b].created-games[a].created});
+function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(function(a,b){return games[b].created-games[a].created});
  var notices=bsNotices();
  if(!ids.length&&!notices.length){el.innerHTML="";return false}
  el.innerHTML=notices.map(function(n){
@@ -1727,8 +1737,8 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
 function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
 function fetchPlayers(){return Promise.all([getBoard("player-profiles"),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
  var names=new Set();res[0].concat(res[1]).forEach(function(r){var n=oneWord(r.name);
-  if(n&&n!==me&&n!=="Test"&&n!=="TestCaptain"&&n!=="Anonymous")names.add(n)});
- var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n&&n!=="TestCaptain")wins[n]=Math.max(wins[n]||0,r.score||0)});
+  if(n&&n!==me&&!isTestName(n)&&n!=="Anonymous")names.add(n)});
+ var wins={};res[2].forEach(function(r){var n=oneWord(r.name);if(n&&!isTestName(n))wins[n]=Math.max(wins[n]||0,r.score||0)});
  return{names:[...names].sort(),wins:wins}})}
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
@@ -1751,7 +1761,7 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  Object.keys(games).forEach(function(id){var g=games[id];
   var serverN=remindCounts[id+"|"+(g.seq||0)]||0;
   if(serverN>reminderCount(g)){g.remindCount=serverN;g.remindSeq=g.seq||0;changed=true}});
- rows.forEach(function(r){var m=metaOf(r);if(!m.id||m.test||m.from==="TestCaptain")return;
+ rows.forEach(function(r){var m=metaOf(r);if(!m.id||m.test||isTestName(m.from)||isTestName(m.to))return;
   if(m.t==="create"&&m.to===me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g=newLocal(m.id,m.from,"joiner",false);
    g.created=Date.parse(r.played_at)||Date.now();games[m.id]=g;changed=true;
    logLine(g,""+m.from+" challenged you! Hide your fleet to begin.")}
@@ -2188,6 +2198,7 @@ function heroShipSVG(){return '<svg viewBox="0 0 520 190" aria-hidden="true">'
    from the lobby + game boards — fleets decode with the game id,
    shot/hit masks and turn come from the latest move rows. */
 function openDeepGame(id){
+ if(games[id]&&isTestGame(games[id])){delete games[id];saveGames();renderLobby();return}
  if(games[id]){openGame(id);return}
  Promise.all([getBoard("bs-lobby"),getBoard("bs-"+id)]).then(function(res){
   var lobby=res[0]||[],rows=res[1]||[],create=null,join=null,moves=[];
@@ -2201,7 +2212,7 @@ function openDeepGame(id){
   var deleted=bsDeleted().indexOf(id)>=0||lobby.concat(rows).some(function(r){var m=metaOf(r);
    return m.id===id&&(m.t==="delete"||m.t==="retract"||m.t==="decline")&&m.from!==me});
   if(deleted){toast("That battle was deleted.");renderLobby();return}
-  if(!create)return;
+  if(!create||create.test||isTestName(create.from)||isTestName(create.to)||(join&&(join.test||isTestName(join.from)))){renderLobby();return}
   var creator=create.from,joiner=join?join.from:null;
   var iAmCreator=eqName(creator,me);
   var opp=iAmCreator?(joiner||create.to||"Anyone"):creator;
@@ -2523,7 +2534,7 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
   rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
   var changed=false,announce=null;
   var deletedBy=null;
-  rows.forEach(function(r){var m=metaOf(r);if(m.test||m.from==="TestCaptain"||m.by==="TestCaptain")return;
+  rows.forEach(function(r){var m=metaOf(r);if(m.test||isTestName(m.from)||isTestName(m.by)||isTestName(m.to))return;
    if(m.t==="delete"&&m.from!==me)deletedBy=m.from;
    if(m.t==="remind"&&m.to===me&&m.from!==me){
     var rk="remind:"+id+":"+(r.played_at||"");
