@@ -2838,19 +2838,19 @@ function initGame(hooks) {
 
   /* ---- garden levels + nectar skins (James, 24 Dec 2026) ----
      Clear the pipe goal in a run to unlock the next garden; the run
-     keeps going for score. Nectar flowers bank 🌸 that unlock bird
+     ends in celebration at the goal (~2 minutes). Nectar flowers bank 🌸 that unlock bird
      skins. Leaderboard boards stay mode+difficulty (no fragmentation). */
   var LEVELS = [
-    { name:'Sunny Garden', icon:'🌻', goal:8,  speedMul:1.00, gapMul:1.00, day:0.00,
-      pipe:'#3fbf5f', pipeDark:'#2a9c47', pipeEdge:'#1e7a36', flower:0.30, movingFrom:8, windFrom:5, gate:0.34, blurb:'the classic garden' },
-    { name:'Flower Meadow', icon:'🌸', goal:10, speedMul:1.06, gapMul:0.97, day:0.14,
-      pipe:'#e75480', pipeDark:'#c23a66', pipeEdge:'#9c2b50', flower:0.55, movingFrom:6, windFrom:5, gate:0.34, blurb:'nectar flowers everywhere!' },
-    { name:'Sunset Canyon', icon:'🌅', goal:12, speedMul:1.12, gapMul:0.94, day:0.50,
-      pipe:'#e07b39', pipeDark:'#b85a24', pipeEdge:'#8f441a', flower:0.40, movingFrom:5, windFrom:3, gate:0.38, blurb:'windy canyon gusts!' },
-    { name:'Moonlit Pond', icon:'🌙', goal:14, speedMul:1.18, gapMul:0.91, day:0.92,
-      pipe:'#2a9d8f', pipeDark:'#1f7a6e', pipeEdge:'#155c52', flower:0.45, movingFrom:4, windFrom:4, gate:0.48, blurb:'fireflies + volume gates!' },
-    { name:'Rainbow Falls', icon:'🌈', goal:16, speedMul:1.25, gapMul:0.88, day:0.30,
-      pipe:'#8b5cf6', pipeDark:'#6d3fd4', pipeEdge:'#522da3', flower:0.60, movingFrom:3, windFrom:3, gate:0.48, blurb:'everything, faster!' }
+    { name:'Sunny Garden', icon:'🌻', goal:36,  speedMul:1.00, gapMul:1.00, day:0.00,
+      pipe:'#3fbf5f', pipeDark:'#2a9c47', pipeEdge:'#1e7a36', flower:0.30, movingFrom:3, windFrom:6, beeFrom:5, gate:0.34, blurb:'the classic garden' },
+    { name:'Flower Meadow', icon:'🌸', goal:38, speedMul:1.06, gapMul:0.97, day:0.14,
+      pipe:'#e75480', pipeDark:'#c23a66', pipeEdge:'#9c2b50', flower:0.55, movingFrom:3, windFrom:5, beeFrom:4, gate:0.34, blurb:'nectar flowers everywhere!' },
+    { name:'Sunset Canyon', icon:'🌅', goal:40, speedMul:1.12, gapMul:0.94, day:0.50,
+      pipe:'#e07b39', pipeDark:'#b85a24', pipeEdge:'#8f441a', flower:0.40, movingFrom:2, windFrom:4, beeFrom:4, gate:0.38, blurb:'windy canyon gusts!' },
+    { name:'Moonlit Pond', icon:'🌙', goal:42, speedMul:1.18, gapMul:0.91, day:0.92,
+      pipe:'#2a9d8f', pipeDark:'#1f7a6e', pipeEdge:'#155c52', flower:0.45, movingFrom:2, windFrom:4, beeFrom:3, gate:0.48, blurb:'fireflies + volume gates!' },
+    { name:'Rainbow Falls', icon:'🌈', goal:44, speedMul:1.25, gapMul:0.88, day:0.30,
+      pipe:'#8b5cf6', pipeDark:'#6d3fd4', pipeEdge:'#522da3', flower:0.60, movingFrom:2, windFrom:3, beeFrom:3, gate:0.48, blurb:'everything, faster!' }
   ];
   var SKINS = [
     { id:'sunny',   name:'Sunny',   icon:'🐤', need:0,   body:'#ffb703', bodyHi:'#ffe45c', belly:'#fff3c4', wing:'#fb8500', crest:'#fb8500' },
@@ -2958,6 +2958,7 @@ function initGame(hooks) {
   var dayT = 0;                       // 0 day → 0.5 sunset → 1 night
   var wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
   var distraction = null, nextDistractionAt = Infinity;
+  var bees = [], beeTimer = 9;
   var warmTime = 0, warmScroll = 0, warmIn = 0, warmTotal = 0;
   var WARM_LEN = 45;
 
@@ -3732,7 +3733,7 @@ function initGame(hooks) {
     soundTime = 0; longestSound = 0; silenceTime = 0; loudestRatio = 0;
     floaters = []; particles = []; trail = []; tuneIndex = 0;
     wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
-    distraction = null; nextDistractionAt = Infinity;
+    distraction = null; nextDistractionAt = Infinity; bees = []; beeTimer = 9;
     nectarRun = 0; levelDoneRun = false;
     dayT = Math.max(lvl().day, darkQuery.matches ? 0.55 : 0);
     scoreEl.textContent = '0';
@@ -3814,19 +3815,20 @@ function initGame(hooks) {
   function loudestText() {
     return loudestRatio > 0 ? '×' + loudestRatio.toFixed(1) + ' hover' : '—';
   }
-  function gameOver() {
+  function gameOver(finished) {
     releaseWakeLock();
     state = 'over';
     /* Tap-through guard starts at the crash itself, so taps still
        flying in during the beat before the results appear (and for
        1.2s in total) can never hit a button. Both modes. */
     startFinishGuard();
-    sfxCrash();
+    if (!finished) sfxCrash();
     var isBest = score > best;
     if (isBest) { best = score; }
     bests[playMode][difficulty] = Math.max(bests[playMode][difficulty] || 0, best);
     saveProfile();
     bestChip.innerHTML = 'Best&nbsp;' + best;
+    $('over-title').textContent = finished ? '🎉 Level complete!' : '💥 Bonk!';
     finalScore.textContent = score;
     var modeLabel = (playMode === 'tap' ? '👆 Tap' : '🎤 Voice') + ' · ' +
       ({ kid: 'Kid', easy: 'Easy', normal: 'Normal' })[difficulty];
@@ -3852,7 +3854,7 @@ function initGame(hooks) {
         statCell('🔊 Loudest moment', loudestText()) +
         statCell('🌸 Nectar', nectarRun + ' (bank ' + nectarBank + ')') +
         statCell('🏆 Score', score);
-    overTip.textContent = playMode === 'tap'
+    overTip.textContent = finished ? '🎉 Level complete — you made it to the end of the garden!' : playMode === 'tap'
       ? 'Tip: short, steady taps keep you level — Tap mode is faster with narrower gaps than Voice.'
       : micOn
         ? 'Tip: louder climbs, quieter sinks, hover volume stays level. If it feels off, recalibrate.'
@@ -3985,7 +3987,7 @@ function initGame(hooks) {
     sfxFlap();
   }
   /* Volume trail: colour, width and glyph follow loudness
-     (Tap mode leaves a 👆 trail instead). */
+     (Tap mode leaves a sparkle trail instead). */
   function updateTrail(dt, speed, ctrl) {
     trailTimer -= dt;
     if ((state === 'playing' || state === 'warmup') && trailTimer <= 0) {
@@ -3995,7 +3997,7 @@ function initGame(hooks) {
       var tapTrail = playMode === 'tap' && state === 'playing';
       trail.push({ x: bird.x - 16, y: bird.y + 4, life: 1,
                    sounding: sounding || tapTrail, ratio: tapTrail ? 1 : ratio,
-                   glyph: tapTrail ? '👆'
+                   glyph: tapTrail ? '✦'
                      : ratio > VOL.deadHigh ? '🔊'
                      : ratio < VOL.deadLow ? '🔈' : '🔉' });
       if (trail.length > 42) trail.shift();
@@ -4047,9 +4049,9 @@ function initGame(hooks) {
       lastGateSpawn = spawnCount;
       p.ring = null;                       // one bonus target per gap
     }
-    if (pipesCleared >= lvl().movingFrom && Math.random() < 0.42) {
-      p.moving = { amp: 24 + Math.random() * 18, phase: Math.random() * 6.28,
-                   speed: 0.9 + Math.random() * 0.5 };
+    if (pipesCleared >= lvl().movingFrom && Math.random() < 0.55) {
+      p.moving = { amp: 26 + Math.random() * 18, phase: Math.random() * 6.28,
+                   speed: 1.0 + Math.random() * 0.7 };
       p.baseGapY = clamp(gapY, margin + p.moving.amp, horizon - margin - gap - p.moving.amp);
       p.gapY = p.baseGapY;
     }
@@ -4201,6 +4203,27 @@ function initGame(hooks) {
     else flyBird(dt, now, ctrl, false);
     updateWind(dt);
     updateDistraction(dt, speed);
+    /* dodge bees: telegraphed, bobbing, sting loses the combo */
+    beeTimer -= dt;
+    if (pipesCleared >= lvl().beeFrom && beeTimer <= 0 && spawnCount < lvl().goal) {
+      bees.push({ x: W + 50, baseY: 90 + Math.random() * Math.max(80, H - groundH - 200),
+                  phase: Math.random() * 6.28, y: 0 });
+      beeTimer = 7 + Math.random() * 5 - level * 0.5;
+    }
+    for (var bi = bees.length - 1; bi >= 0; bi--) {
+      var bee = bees[bi];
+      bee.x -= (speed + 38) * dt;
+      bee.phase += dt * 5.2;
+      bee.y = bee.baseY + Math.sin(bee.phase) * 34;
+      if (bee.x < -50) { bees.splice(bi, 1); continue; }
+      var bdx = bird.x - bee.x, bdy = bird.y - bee.y;
+      if (bdx * bdx + bdy * bdy < 30 * 30) {
+        floaters.push({ x: bird.x + 30, y: bird.y - 44, text: '🐝 Stung! Combo lost', color: '#ffd94d', life: 1.2 });
+        sparkle(bird.x, bird.y, '#ffd94d', 16);
+        combo = 0; bird.vy = Math.max(bird.vy, 260); bees.splice(bi, 1);
+        updateComboChip(); continue;
+      }
+    }
     updateTrail(dt, speed, ctrl);
     updateComboChip();
 
@@ -4213,7 +4236,7 @@ function initGame(hooks) {
     var d = diff();
     var spacing = clamp(W * d.spacingFrac, d.spacingMin, d.spacingMax);
     pipeTimer -= dt;
-    if (pipeTimer <= 0) {
+    if (pipeTimer <= 0 && spawnCount < lvl().goal) {
       spawnPipe();
       pipeTimer = spacing / Math.max(1, pipeSpeed());
     }
@@ -4310,6 +4333,8 @@ function initGame(hooks) {
           if (level < 5) floaters.push({ x: W / 2, y: H * 0.26 + 34, text: LEVELS[level].icon + ' ' + LEVELS[level].name + ' unlocked!', color: '#ffd94d', life: 1.8 });
           sparkle(bird.x, bird.y, '#7CFC9B', 26);
           sfxLevel();
+          gameOver(true);
+          return;
         }
       }
       if (p.x + p.w < -90) { pipes.splice(k, 1); continue; }
@@ -4492,7 +4517,7 @@ function initGame(hooks) {
       ctx.fillStyle = '#92400e';
       ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(playMode === 'tap' ? 'TAP TAP! 👆' : 'SOUND ON! 🔊', 110, 4);
+      ctx.fillText(playMode === 'tap' ? 'TAP TAP!' : 'SOUND ON! 🔊', 110, 4);
     }
     ctx.restore();
   }
@@ -4725,6 +4750,20 @@ function initGame(hooks) {
     ctx.fillStyle = 'rgba(255,255,255,.28)';
     ctx.fillRect(0, horizon, W, 4);
 
+    bees.forEach(function (bee) {
+      ctx.save(); ctx.translate(bee.x, bee.y);
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      ctx.beginPath(); ctx.ellipse(-3, -13, 11, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(7, -13, 10, 5.5, 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f5b301';
+      ctx.beginPath(); ctx.ellipse(0, 0, 17, 12.5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#173042';
+      [-7, 1, 9].forEach(function (sx) { ctx.fillRect(sx - 2.4, -11, 4.8, 22); });
+      ctx.beginPath(); ctx.moveTo(-17, 0); ctx.lineTo(-26, 3); ctx.lineTo(-16, 6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-11, -4, 4.4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#173042'; ctx.beginPath(); ctx.arc(-12.4, -4, 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
     drawTrail();
     drawBird(now);
     drawForegroundCloud();
@@ -4744,6 +4783,23 @@ function initGame(hooks) {
       ctx.restore();
     });
 
+    if (state === 'playing' || state === 'getready') {
+      var goal = lvl().goal, frac = clamp(pipesCleared / goal, 0, 1);
+      var bx = 18, bw = W - 92, by = horizon - 30;
+      ctx.save();
+      ctx.fillStyle = 'rgba(23,48,66,.45)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, 13, 7); ctx.fill();
+      ctx.fillStyle = '#7CFC9B';
+      if (frac > 0) { ctx.beginPath(); ctx.roundRect(bx, by, Math.max(13, bw * frac), 13, 7); ctx.fill(); }
+      ctx.font = '900 15px ui-rounded, system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(23,48,66,.55)';
+      var ptxt = '🐦 ' + pipesCleared + '/' + goal + ' · ' + Math.max(0, goal - pipesCleared) + ' to go';
+      ctx.strokeText(ptxt, bx + 2, by - 13); ctx.fillStyle = '#fff'; ctx.fillText(ptxt, bx + 2, by - 13);
+      ctx.font = '20px ui-rounded, system-ui, sans-serif';
+      ctx.fillText('🏁', bx + bw + 8, by + 7);
+      ctx.restore();
+    }
     /* floating score text */
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -4942,6 +4998,10 @@ function initGame(hooks) {
   requestAnimationFrame(frame);
 
   return {
+    debugState: function () { return { state: state, birdY: bird.y, birdX: bird.x, vy: bird.vy,
+      pipesCleared: pipesCleared, goal: lvl().goal, elapsed: elapsed,
+      pipes: pipes.map(function (q) { return { x: q.x, w: q.w, gapY: q.gapY, gap: q.gap, passed: q.passed }; }),
+      bees: bees.map(function (q) { return { x: q.x, y: q.y }; }) }; },
     setMode: setMode,
     flushNamePing: fireNamePing,
     markSetupDone: function () {
