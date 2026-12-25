@@ -1193,13 +1193,13 @@ function sunkShips(fleet,hits){return fleet.filter(function(s){return s.cells.ev
    layered boom), brighter master, captain voice at natural pitch
    and full volume, utterances QUEUED instead of cancelling each
    other mid-word, coordinates spoken as "Fire. H 7." */
-var AC=null,MASTER=null;
+var AC=null,MASTER=null,COMP=null,VOICE=null;
 function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
  var comp=AC.createDynamicsCompressor();comp.threshold.value=-6;comp.knee.value=12;comp.ratio.value=4;
  comp.attack.value=.003;comp.release.value=.18;
  var lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=8200;lp.Q.value=.2;
- MASTER=AC.createGain();MASTER.gain.value=1.4;
- MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination);window.__bsAC=AC;window.__bsComp=comp}catch(e){}}
+ MASTER=AC.createGain();MASTER.gain.value=1.25;
+ COMP=comp;MASTER.connect(lp);lp.connect(comp);comp.connect(AC.destination);VOICE=AC.createGain();VOICE.gain.value=1.0;VOICE.connect(comp);window.__bsAC=AC;window.__bsComp=comp;window.__bsVoice=VOICE}catch(e){}}
  if(AC&&AC.state==="suspended")AC.resume();return AC}
 function out(){audio();return MASTER||(AC&&AC.destination)}
 function noiseBurst(dur,freq,gain){var ac=audio();if(!ac||muted)return;var n=ac.sampleRate*dur,buf=ac.createBuffer(1,n,ac.sampleRate),
@@ -1262,8 +1262,9 @@ if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pick
    over the top of it (the garble), with an iOS resume() heartbeat so a
    paused synthesiser never wedges the queue shut (the silence). */
 var sayQueue=[],saying=false,sayToken=0,voiceUnlocked=false;
-function unlockVoice(){if(voiceUnlocked||muted||!("speechSynthesis" in window))return;
- voiceUnlocked=true;pickVoice();
+function unlockVoice(){if(voiceUnlocked||muted)return;
+ voiceUnlocked=true;audio();pickVoice();
+ if(window.BS_VOICE)["shot","hit","miss","fire","yourturn"].forEach(loadClip);
  try{speechSynthesis.resume();
   var u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=1;
   speechSynthesis.speak(u)}catch(e){}}
@@ -1276,24 +1277,78 @@ document.addEventListener("pointerdown",function(){
   saying=false;sayToken++;speechSynthesis.resume();sayNext()}
 },{passive:true});
 document.addEventListener("keydown",unlockVoice);
-function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
+/* Pre-recorded captain (voice.js, Piper en_GB-alan): iOS Safari
+   ignores speechSynthesis volume, so clips play through VOICE gain
+   into the compressor at a measured level; SFX duck under him.
+   Player names are skipped in audio (shown on screen). Unknown
+   phrases fall back to speechSynthesis. */
+var voiceBufs={};
+function shipTok(name){name=(name||"").toLowerCase();
+ if(/sleigh/.test(name))return"sleigh";if(/reindeer/.test(name))return"reindeer";
+ if(/elf/.test(name))return"elf";if(/penguin/.test(name))return"penguin";
+ if(/candy/.test(name))return"candy";return null}
+function sayTokens(text){
+ var t=String(text).trim(),m;
+ if(/^Fleet hidden/.test(t))return["fleet"];
+ if(/^Victory!/.test(t))return["victory"];
+ if(/joined the battle/.test(t))return["joined"];
+ if(/reminded you/.test(t))return["reminded"];
+ if(/Grinch sank your whole fleet/.test(t))return["grinchwhole"];
+ if(/sank your whole fleet/.test(t))return["wholefleet"];
+ if(m=t.match(/^Hit! You sank the (.+?)!$/))return["yousankthe",shipTok(m[1])];
+ if(m=t.match(/^Hit! The Grinch sank your (.+?)!$/))return["grinchsankyour",shipTok(m[1])];
+ if(m=t.match(/^Hit! .+ sank your (.+?)!$/))return["theysankyour",shipTok(m[1])];
+ if(/^Hit! Shoot again/.test(t))return["hitshootagain"];
+ if(/^Your turn, Captain/.test(t))return["yourturn"];
+ if(m=t.match(/^Radar\. ([A-J]) (\d+)\. (\d+) ship (square|squares) hiding there\.$/))
+  return["radar","L"+m[1],"N"+m[2],"N"+m[3],m[4]==="square"?"shipsquare":"shipsquares"];
+ if(m=t.match(/^Torpedo away\. Row ([A-J])\.$/))return["torpedoaway","row","L"+m[1]];
+ if(m=t.match(/^Torpedo\. Row ([A-J])\.$/))return["torpedo","row","L"+m[1]];
+ if(m=t.match(/^Salvo away\. ([A-J]) (\d+)\.$/))return["salvoaway","L"+m[1],"N"+m[2]];
+ if(m=t.match(/^Fire\. ([A-J]) (\d+)\.$/))return["fire","L"+m[1],"N"+m[2]];
+ if(m=t.match(/^The Grinch fires\. ([A-J]) (\d+)\.$/))return["grinchfires","L"+m[1],"N"+m[2]];
+ if(m=t.match(/^.+ fires\. ([A-J]) (\d+)\.$/))return["theyfire","L"+m[1],"N"+m[2]];
+ if(m=t.match(/^([A-J]) (\d+)\.$/))return["L"+m[1],"N"+m[2]];
+ var exact={"Shot.":"shot","Torpedo.":"torpedo","Salvo.":"salvo","Radar.":"radar","Hit!":"hit","Miss.":"miss"};
+ if(exact[t])return[exact[t]];
+ return null}
+window.__bsTokens=sayTokens;
+function loadClip(tok){
+ if(voiceBufs[tok])return voiceBufs[tok];
+ var uri=window.BS_VOICE&&window.BS_VOICE[tok];if(!uri||!audio())return Promise.resolve(null);
+ voiceBufs[tok]=fetch(uri).then(function(r){return r.arrayBuffer()})
+  .then(function(b){return AC.decodeAudioData(b)}).catch(function(){return null});
+ return voiceBufs[tok]}
+function playClips(toks,done){
+ Promise.all(toks.map(loadClip)).then(function(bufs){
+  if(muted||bufs.some(function(b){return!b})){done(false);return}
+  if(MASTER&&AC)MASTER.gain.setTargetAtTime(.35,AC.currentTime,.05);
+  var at=AC.currentTime+.02;
+  bufs.forEach(function(b){var src=AC.createBufferSource();src.buffer=b;
+   src.connect(VOICE);src.start(at);at+=b.duration+.07});
+  setTimeout(function(){done(true)},Math.max(0,(at-AC.currentTime)*1000));
+ }).catch(function(){done(false)})}
+function sayNext(){if(saying||muted)return;
  var text=sayQueue.shift();if(!text)return;saying=true;
  var token=++sayToken,done=false;
  function finish(){if(done||token!==sayToken)return;done=true;saying=false;
-  clearInterval(beat);clearTimeout(hard);
-  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(1.4,AC.currentTime,.12);
+  clearTimeout(hard);
+  if(!sayQueue.length&&MASTER&&AC)MASTER.gain.setTargetAtTime(1.25,AC.currentTime,.12);
   sayNext()}
- var beat=setInterval(function(){try{speechSynthesis.resume()}catch(e){}},900);
- var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
-  Math.max(3500,1800+text.length*170));
+ var hard=setTimeout(finish,Math.max(6000,2500+text.length*220));
+ var toks=sayTokens(text);
+ if(toks&&toks.every(Boolean)&&window.BS_VOICE){playClips(toks,function(ok){
+   if(ok)finish();else synthSay(text,finish)});return}
+ synthSay(text,finish)}
+function synthSay(text,finish){
+ if(!("speechSynthesis" in window)){finish();return}
  try{var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;
   u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=.5;
   u.onend=finish;u.onerror=finish;
-  /* duck the battle sounds under the captain so words stay clear */
   if(MASTER&&AC)MASTER.gain.setTargetAtTime(.35,AC.currentTime,.05);
   speechSynthesis.resume();speechSynthesis.speak(u);
  }catch(e){finish()}}
-function say(text,delay){if(muted||!("speechSynthesis" in window))return;
+function say(text,delay){if(muted)return;
  if(delay){setTimeout(function(){say(text)},delay);return}
  if(sayQueue.length>=3)sayQueue.splice(0,sayQueue.length-2);
  sayQueue.push(text);sayNext()}
@@ -2769,5 +2824,5 @@ try{
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
-</script><script src="../updates.js" defer></script>
+</script><script src="voice.js" defer></script><script src="../updates.js" defer></script>
 </body></html>
