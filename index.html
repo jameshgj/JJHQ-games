@@ -878,6 +878,41 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .bell-item .bi-dot{right:52px}
 .bi-act{min-height:44px}
 
+/* Per-game notification colours (James, 25 Dec): each game wears its
+   own colours so a turn is recognisable at a glance, and neither
+   looks like a hello (hellos stay purple-pink, like the wave toast).
+   Battleships = deep-sea navy/teal with a red hull stripe; Connect
+   Four = elf green with Santa red. Your turn / challenge carries a
+   big yellow ! marker on the icon. */
+.bell-item{border:2px solid rgba(255,255,255,.28);border-left-width:7px}
+.bell-item.bi-battleships{background:linear-gradient(140deg,#0d2f4d,#14507e 58%,#0e7c86);
+ border-color:rgba(127,216,255,.65);border-left-color:#e2574c}
+.bell-item.bi-connect4{background:linear-gradient(140deg,#0d4d2b,#128a4c 58%,#1f9d63);
+ border-color:rgba(160,255,200,.6);border-left-color:#e23b3b}
+.bell-item.bi-hello{background:linear-gradient(140deg,#3d2b8f,#7a3fd1 55%,#e84393);
+ border-color:rgba(255,190,230,.6);border-left-color:#ffd93d}
+.bell-item .bi-ic{position:relative;width:42px;height:42px;flex:0 0 42px;
+ display:flex;align-items:center;justify-content:center;border-radius:50%;
+ background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.5);font-size:21px}
+.bell-item .bi-bang{position:absolute;top:-9px;right:-9px;width:23px;height:23px;
+ border-radius:50%;background:linear-gradient(160deg,#ffe066,#ffb703);
+ border:2.5px solid #fff;color:#7a2c00;font-size:16px;font-weight:900;
+ line-height:19px;text-align:center;box-shadow:0 3px 8px rgba(20,10,0,.5);
+ animation:biBang 1.5s ease-in-out infinite}
+@keyframes biBang{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.16) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.bell-item .bi-bang{animation:none}}
+/* Ongoing-game rows wear the same per-game colours + ! marker. */
+.og-row.og-battleships{background:linear-gradient(140deg,#0d2f4d,#14507e 60%,#0e7c86);
+ border-color:rgba(127,216,255,.6);border-left:7px solid #e2574c}
+.og-row.og-connect4{background:linear-gradient(140deg,#0d4d2b,#128a4c 60%,#1f9d63);
+ border-color:rgba(160,255,200,.55);border-left:7px solid #e23b3b}
+.og-ic{position:relative}
+.og-bang{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;
+ background:linear-gradient(160deg,#ffe066,#ffb703);border:2.5px solid #fff;
+ color:#7a2c00;font-size:15px;font-weight:900;line-height:18px;text-align:center;
+ box-shadow:0 3px 8px rgba(20,10,0,.5);animation:biBang 1.5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.og-bang{animation:none}}
+
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
 .prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
   display:inline-flex;align-items:center;justify-content:center;
@@ -4362,9 +4397,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
      all of its tracked time). */
   var HONOURS_WINDOW_MS=48*3600*1000;
   function playTotals(rows){
-    var perDev={},cut=Date.now()-HONOURS_WINDOW_MS;
+    var perDev={},cut=Date.now()-HONOURS_WINDOW_MS,seenRun={};
     (rows||[]).forEach(function(r){
       if(!r||!r.name||isTest(r))return;
+      /* The same row can arrive twice (playtime fetch + presence
+         cache merge) — count each posted row once. */
+      if(r.run_id){if(seenRun[r.run_id])return;seenRun[r.run_id]=1;}
       var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
       if(m.kind!=="playtime"&&m.kind!=="playtime-delta")return;
       /* gameplay-only (James, 25 Dec): presence/splash time never
@@ -4375,11 +4413,17 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,
         delta:0,firstDelta:Infinity,legacy:[]});
       d.name=nm;
-      var t=Date.parse(r.played_at)||0,v=+r.score||0;
+      var t=Date.parse(r.played_at)||0;
       if(m.kind==="playtime-delta"){
         if(t<d.firstDelta)d.firstDelta=t;
-        if(t>=cut)d.delta+=v;
-      }else d.legacy.push({t:t,v:v});});
+        /* v3 rows: score is a recency bucket (so newest rows win
+           the endpoint's top-100-by-score cap — v2's flat ~60s
+           scores meant newer minutes never surfaced); the real
+           gameplay seconds are in meta.secs. v2 rows: score IS
+           the seconds. Sanity-cap one row at an hour. */
+        var secs=(m.v>=3||m.secs!=null)?(+m.secs||0):(+r.score||0);
+        if(t>=cut)d.delta+=Math.max(0,Math.min(secs,3600));
+      }else d.legacy.push({t:t,v:+r.score||0});});
     var out={};
     Object.keys(perDev).forEach(function(k){var d=perDev[k];
       /* Legacy cumulative rows credit only up to the device's first
@@ -4739,7 +4783,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(cached&&cached.visits&&cached.scores)
       renderPresence(cached.visits,cached.scores);
     presenceLoading=true;
-    var since=new Date(Date.now()-36*3600*1000).toISOString().slice(0,10);
+    /* 3 days, not 36h: honours window is 48h and since= is
+       date-truncated, so 36h could starve Most time playing. */
+    var since=new Date(Date.now()-3*864e5).toISOString().slice(0,10);
     var bust="&since="+since+"&t="+Date.now();
     var visitsP=Promise.all(PAGES.map(function(pg){
       return getJSON(boardURL("progressive-drawing-game","visit-"+pg,bust))
@@ -5931,11 +5977,15 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   listEl.hidden=!open;
   listEl.innerHTML='';
   games.forEach(function(g){
-   var row=document.createElement('a');row.className='og-row';row.href=g.href;
+   var row=document.createElement('a');
+   row.className='og-row '+(g.game==='north-pole-battleships'?'og-battleships':'og-connect4');
+   row.href=g.href;
    row.setAttribute('aria-label',(GAME[g.game]||g.game)+' vs '+g.opp+
      ' — '+(PILL[g.state]||g.state));
    var ic=document.createElement('span');ic.className='og-ic';
-   ic.innerHTML=ICON[g.game]||'';
+   ic.innerHTML=(ICON[g.game]||'')+
+     ((g.state==='your-turn'||g.state==='challenge')
+       ?'<span class="og-bang" aria-hidden="true">!</span>':'');
    var main=document.createElement('span');main.className='og-main';
    var vs=document.createElement('span');vs.className='og-vs';
    vs.textContent='vs '+g.opp;
@@ -6098,8 +6148,17 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   it.forEach(function(a){
    var isRead=showAll&&!!r[a._k]&&!sessionNew[a._k]; /* popup rows are always bright/actionable */
    var el=document.createElement('div');
-   el.className='bell-item'+(isRead?' read':'');
-   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
+   /* Per-game colour + ! marker (James, 25 Dec): your turn /
+      challenge / reminder gets the yellow !; hellos, awaiting and
+      notices never do. */
+   var gameCls=a.game==='north-pole-battleships'?' bi-battleships'
+     :a.game==='connect-four'?' bi-connect4'
+     :a.game==='wave'?' bi-hello':'';
+   var needsYou=a.game!=='wave'&&!a.awaiting&&!a.notice;
+   el.className='bell-item'+gameCls+(isRead?' read':'');
+   el.innerHTML='<span class="bi-ic">'+icon(a)+
+     (needsYou?'<span class="bi-bang" aria-hidden="true">!</span>':'')+
+     '</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
    el.querySelector('.bi-t').textContent=a.title||'Your turn!';
    el.querySelector('.bi-s').textContent=a.sub||a.note||'';
    el.querySelector('.bi-when').textContent=ago(a.when);

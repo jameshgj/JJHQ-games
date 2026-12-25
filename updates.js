@@ -161,10 +161,22 @@ var UPDATES={
      "#jjhq-turn-toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
      "transform:translateX(-50%);width:min(94vw,460px);box-sizing:border-box;z-index:100000;"+
      "display:flex;align-items:center;gap:12px;padding:13px 58px 13px 14px;border-radius:24px;"+
-     "background:linear-gradient(135deg,#7a1f3d,#c62828 52%,#e67e22);color:#fff;"+
+     /* Per-game colours (James, 25 Dec): Battleships deep-sea
+        navy/teal, Connect Four elf green — neither like the
+        purple-pink hello toast. Base = battleships. */
+     "background:linear-gradient(135deg,#0d2f4d,#14507e 55%,#0e7c86);color:#fff;"+
      "border:3px solid rgba(255,255,255,.8);box-shadow:0 18px 44px rgba(40,0,20,.55),"+
      "0 0 0 0 rgba(255,209,102,.75);font-family:'Baloo 2',system-ui,sans-serif;"+
      "animation:jjhqTurnIn .45s cubic-bezier(.3,1.4,.4,1),jjhqTurnPulse 1.6s ease-in-out .5s 3}"+
+     "#jjhq-turn-toast.tt-connect4{background:linear-gradient(135deg,#0d4d2b,#128a4c 55%,#1f9d63)}"+
+     "#jjhq-turn-toast .tt-icon{position:relative}"+
+     "#jjhq-turn-toast .tt-bang{position:absolute;top:-10px;right:-10px;width:30px;height:30px;"+
+     "border-radius:50%;background:linear-gradient(160deg,#ffe066,#ffb703);"+
+     "border:3px solid #fff;color:#7a2c00;font-size:21px;font-weight:900;line-height:25px;"+
+     "text-align:center;box-shadow:0 4px 10px rgba(20,10,0,.5);"+
+     "animation:jjhqBang 1.5s ease-in-out infinite}"+
+     "@keyframes jjhqBang{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.16) rotate(4deg)}}"+
+     "@media (prefers-reduced-motion:reduce){#jjhq-turn-toast .tt-bang{animation:none}}"+
      "@keyframes jjhqTurnIn{from{transform:translate(-50%,-28px) scale(.94);opacity:0}"+
      "to{transform:translate(-50%,0) scale(1);opacity:1}}"+
      "@keyframes jjhqTurnPulse{0%,100%{box-shadow:0 18px 44px rgba(40,0,20,.55),0 0 0 0 rgba(255,209,102,.0)}"+
@@ -208,8 +220,13 @@ var UPDATES={
     ensureStyle();
     var a=current,card=document.createElement("div");
     card.id="jjhq-turn-toast";card.setAttribute("role","alert");
+    if(a.game==="connect-four")card.className="tt-connect4";
     card.setAttribute("aria-label",a.title+" "+a.sub+" "+a.note);
-    var icon=document.createElement("div");icon.className="tt-icon";icon.innerHTML=ICONS[a.game]||"";
+    var icon=document.createElement("div");icon.className="tt-icon";
+    /* Your-turn ! marker: turns/challenges/reminders only, never
+       awaiting-sent or notices. */
+    icon.innerHTML=(ICONS[a.game]||"")+
+      (!a.awaiting&&!a.notice?'<span class="tt-bang" aria-hidden="true">!</span>':"");
     var main=document.createElement("div");main.className="tt-main";
     var t=document.createElement("div");t.className="tt-title";t.textContent=a.title;
     var s=document.createElement("div");s.className="tt-sub";s.textContent=a.sub;
@@ -1254,11 +1271,25 @@ else show();
 })();
 
 /* Play-time tracker (James, 25 Dec): GAMEPLAY ONLY — splash, home,
-   entry/menu screens never count. Cumulative active gameplay seconds
-   per device in localStorage, posted to the visit board as kind
-   "playtime" with score = total seconds, so the splash "Most time
-   playing" honour aggregates max-per-device. Active = visible +
-   interacted in last 4 minutes + a gameplay screen actually showing. */
+   entry/menu screens never count.
+   v3 recount (25 Dec, James hero showed 3m/48h): root causes were
+   (1) delta rows all scored ~60, and the endpoint returns only the
+       top 100 rows by score — once 100 minute-rows existed, every
+       newer minute was invisible to the splash;
+   (2) 15s tick quantisation (a 59s game counted 45s, <15s counted 0);
+   (3) a 4-minute no-tap gate stopped counting voice/steering/
+       thinking gameplay (HumBird hum, Battleships/C4 thinking);
+   (4) pending seconds lived only in memory — a killed tab, a failed
+       fetch, or no name/device yet silently dropped them;
+   (5) Battleships fleet placement and RAWR story pages weren't
+       recognised as gameplay, while Minecraft results were.
+   v3: real elapsed seconds on a 5s tick, persisted outbox in
+   localStorage (survives kill/crash, retries with the same run_id —
+   the endpoint dedupes by run_id), flush every 5 gameplay minutes
+   and on hide/pagehide/leaving gameplay, score = recency bucket
+   (like presence rows) so the newest rows always win the 100-row
+   cap, real seconds in meta.secs. 5-minute rows mean the cap covers
+   ~8 family-hours, far beyond a 48h window's real play. */
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;
@@ -1267,61 +1298,124 @@ else show();
     var seg=location.pathname.split("/").filter(function(p){return p&&p!=="index.html"});
     var page=seg.length?seg[seg.length-1]:"splash";
     if(page==="JJHQ-games")page="splash";
-    /* Gameplay screens per game (same screens music ducks for). */
+    /* Gameplay screens per game. Menus/entry/results excluded. */
     var PLAY={
-      "north-pole-battleships":"#s-battle.on",
-      "brighton-seagull":"#screen-game.on,#screen-game.active",
-      "critter-rescue":"#screen-game.on,#screen-game.active",
+      "north-pole-battleships":"#s-battle.on,#s-place.on",
+      "brighton-seagull":"#screen-game.active",
+      "critter-rescue":"#screen-game.on",
       "elf-bowling":"#s-game.on",
-      "minecraft":"#hud:not([hidden])",
       "christmas":"#hud",
-      "connect-four":"#s-game.on,#s-game.active",
-      "rawr":".rush-stats,#tray"
+      "connect-four":"#s-game.on",
+      "rawr":".story-text,.rush-stats,#tray"
     };
     function visible(el){if(!el||el.hidden)return false;
       var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return false;
       var r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
     function inGameplay(){
       if(page==="humbird"){
-        var st=document.getElementById("start-overlay"),
-            ov=document.getElementById("over-overlay");
-        return !!st&&st.hidden&&(!ov||ov.hidden);}
+        var ids=["start-overlay","over-overlay","settings-overlay",
+          "leaderboard-overlay","profile-overlay","cal-overlay","warm-overlay"];
+        for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);
+          if(el&&!el.hidden)return false;}
+        return !!document.getElementById("start-overlay");}
+      if(page==="minecraft"){
+        var hud=document.getElementById("hud"),
+            res=document.getElementById("resultsOverlay"),
+            menu=document.getElementById("menuOverlay");
+        return !!hud&&!hud.hidden&&(!res||res.hidden)&&(!menu||menu.hidden);}
       var sel=PLAY[page];if(!sel)return false; /* splash/books/leaderboards: never */
       try{var els=document.querySelectorAll(sel);
-        for(var i=0;i<els.length;i++)if(visible(els[i]))return true;}catch(e){}
+        for(var j=0;j<els.length;j++)if(visible(els[j]))return true;}catch(e){}
       return false;}
-    var lastInteract=Date.now(),pending=0;
-    ["pointerdown","touchstart","keydown","scroll","jjhq-activity"].forEach(function(ev){
-      window.addEventListener(ev,function(){lastInteract=Date.now()},{passive:true,capture:true});});
-    /* Delta rows on a dedicated quiet board (James, 25 Dec): the old
-       cumulative rows on busy visit boards got crowded out of the
-       endpoint's 100-row cap (presence rows score far higher), so
-       Most time playing starved/lagged. Each post is just the
-       gameplay seconds since the last post; the splash sums the
-       last 48 hours. Legacy cumulative rows still credit until
-       they age out of the window. */
-    function post(){
-      if(pending<5)return;
-      var name=(localStorage.getItem("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
-      if(!name)return;
-      var id=localStorage.getItem("jjhq_device_id");if(!id)return;
-      var secs=pending;pending=0;
-      try{localStorage.setItem("jjhq_play_secs_game",
-        String((+localStorage.getItem("jjhq_play_secs_game")||0)+secs))}catch(e){}
-      try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+    /* Activity: taps, keys, steering moves, scroll, voice-game
+       activity pings. Gate is 10 minutes (was 4): thinking about a
+       Battleships shot or humming a whole HumBird level is gameplay;
+       a phone left on a battle screen still stops within 10. */
+    var lastInteract=Date.now();
+    ["pointerdown","pointermove","touchstart","touchmove","keydown",
+     "wheel","scroll","jjhq-activity"].forEach(function(ev){
+      window.addEventListener(ev,function(){lastInteract=Date.now()},
+        {passive:true,capture:true});});
+    /* Persisted outbox: {secs,page,run_id,at} rows waiting to post,
+       plus the live pending counter, so nothing is lost to a kill,
+       a failed fetch, or playing before a name/device exists. */
+    var OUT="jjhq_play_outbox_v3",PEND="jjhq_play_pending_v3";
+    function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+    function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+    function outbox(){try{return JSON.parse(lsGet(OUT)||"[]")||[]}catch(e){return[]}}
+    function saveOutbox(o){lsSet(OUT,JSON.stringify(o.slice(-40)))}
+    var pending=0;
+    try{var p0=JSON.parse(lsGet(PEND)||"null");
+      if(p0&&p0.page===page&&p0.secs>0)pending=Math.min(p0.secs,3600);}catch(e){}
+    function savePending(){lsSet(PEND,JSON.stringify(
+      {secs:Math.round(pending),page:page,at:Date.now()}));}
+    function deviceId(){
+      var id=lsGet("jjhq_device_id");
+      if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
+        "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+        lsSet("jjhq_device_id",id);}
+      return id;}
+    function queue(secs){
+      if(secs<3)return;
+      var o=outbox();
+      o.push({secs:Math.round(secs),page:page,at:Date.now(),
+        run_id:("playd-"+deviceId()+"-"+Date.now().toString(36)+
+          "-"+Math.random().toString(36).slice(2,8)).slice(0,64)});
+      saveOutbox(o);flush();}
+    var flushing=false;
+    function flush(){
+      if(flushing)return;
+      var name=(lsGet("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
+      if(!name)return; /* rows wait in the outbox until named */
+      var o=outbox();if(!o.length)return;
+      flushing=true;
+      var row=o[0],id=deviceId();
+      /* Score = 10-minute recency bucket (same scheme as presence):
+         the endpoint returns the top 100 rows by score, so newest
+         playtime rows must outscore old ones. Seconds ride in meta. */
+      var bucket=Math.floor((row.at-Date.UTC(2026,0,1))/600000);
+      try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},
+        keepalive:true,
         body:JSON.stringify({game:"progressive-drawing-game",board:"playtime",
-          name:name,score:secs,
-          run_id:("playd-"+id+"-"+Date.now().toString(36)).slice(0,64),
-          played_at:new Date().toISOString(),
-          meta:{device_id:id,page:page,kind:"playtime-delta",scope:"gameplay",v:2}})}).catch(function(){})}catch(e){}
+          name:name,score:bucket,run_id:row.run_id,
+          played_at:new Date(row.at).toISOString(),
+          meta:{device_id:id,page:row.page,kind:"playtime-delta",
+            scope:"gameplay",v:3,secs:row.secs}})})
+        .then(function(r){return r.json()})
+        .then(function(d){
+          flushing=false;
+          if(d&&(d.ok||d.duplicate)){
+            var cur=outbox().filter(function(x){return x.run_id!==row.run_id});
+            saveOutbox(cur);flush();}
+        }).catch(function(){flushing=false;});}
+      catch(e){flushing=false;}
     }
+    function postPending(minSecs){
+      if(pending<minSecs)return;
+      var secs=pending;pending=0;savePending();
+      try{lsSet("jjhq_play_secs_game",
+        String((+lsGet("jjhq_play_secs_game")||0)+Math.round(secs)))}catch(e){}
+      queue(secs);}
+    var lastTick=Date.now(),wasPlaying=false;
     setInterval(function(){
-      if(document.hidden||Date.now()-lastInteract>=4*60*1000)return;
-      if(!inGameplay())return;
-      pending+=15;
-      if(pending>=60)post();
-    },15000);
-    document.addEventListener("visibilitychange",function(){if(document.hidden)post()});
-    window.addEventListener("pagehide",post);
+      var now=Date.now(),elapsed=(now-lastTick)/1000;lastTick=now;
+      var playing=!document.hidden&&
+        now-lastInteract<10*60*1000&&inGameplay();
+      if(playing){
+        /* Real elapsed, capped so a slept/throttled tab can't
+           credit a huge lump for one tick. */
+        pending+=Math.min(elapsed,20);
+        savePending();
+        if(pending>=300)postPending(300);
+      }else if(wasPlaying){
+        /* Left gameplay (menu/results/home): bank what was played. */
+        postPending(10);
+      }
+      wasPlaying=playing;
+    },5000);
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden)postPending(3);else flush();});
+    window.addEventListener("pagehide",function(){postPending(3);});
+    flush(); /* retry anything a previous session left behind */
   }catch(e){}
 })();

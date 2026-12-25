@@ -27,9 +27,29 @@ minecraft:{bpm:72,bpb:4,lead:"box",accomp:"box",pad:"strings",perc:null,bed:"cav
 christmas:{bpm:100,bpb:4,lead:"bell",accomp:"pluck",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:3,duck:.2,
  chords:[[50,[62,66,69]],[43,[55,59,62]],[47,[59,62,66]],[45,[57,61,64]],[50,[62,66,69]],[43,[55,59,62]],[45,[57,61,64]],[50,[62,66,69]]],
  mel:[[[0,74,1],[1,78,1],[2,81,1],[3,78,1]],[[0,79,1.5],[1.5,74,.5],[2,71,2]],[[0,74,1],[1,78,1],[2,74,1],[3,71,1]],[[0,73,2],[2,69,2]],[[0,74,1],[1,78,1],[2,81,1],[3,86,1]],[[0,83,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,73,1],[2,69,1],[3,73,1]],[[0,74,4]]]},
-humbird:{bpm:108,bpb:4,lead:"flute",accomp:"pluck",pad:"strings",perc:"shaker",bed:"wind",wet:.3,decay:2.4,duck:0,
+/* HumBird: one composed loop per level (James, 25 Dec 2026).
+   1 Sunny Garden — C major flute over plucked ukulele, shaker.
+   2 Flower Meadow — G major 3/4 waltz, marimba + music box, woodblock.
+   3 Sunset Canyon — D dorian reed with swung walking piano, brushes.
+   4 Moonlit Pond — A minor sparse music box, strings, pond bed, no perc.
+   5 Rainbow Falls — E major bell + marimba sparkle, sleigh bells, fast.
+   duck:0 keeps gameplay silent for the microphone; the game passes a
+   duck override via setTheme for Tap mode (quiet, not silent). */
+humbird1:{bpm:104,bpb:4,lead:"flute",accomp:"pluck",pad:"strings",perc:"shaker",bed:"wind",wet:.3,decay:2.4,duck:0,
  chords:[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
  mel:[[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,77,1],[2,81,1],[3,77,1]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,88,1]],[[0,86,1.5],[1.5,84,.5],[2,81,2]],[[0,79,1],[1,77,1],[2,74,1],[3,77,1]],[[0,76,4]]]},
+humbird2:{bpm:138,bpb:3,lead:"marimba",accomp:"box",pad:"strings",perc:"wood",bed:"wind",wet:.34,decay:2.8,duck:0,
+ chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,66]]],
+ mel:[[[0,74,1],[1,79,1],[2,83,1]],[[0,84,1.5],[1.5,79,.5],[2,76,1]],[[0,74,1],[1,79,1],[2,74,1]],[[0,72,2],[2,69,1]],[[0,76,1],[1,79,1],[2,84,1]],[[0,86,1.5],[1.5,84,.5],[2,79,1]],[[0,81,1],[1,76,1],[2,72,1]],[[0,74,3]]]},
+humbird3:{bpm:96,bpb:4,swing:.15,lead:"reed",accomp:"piano",pad:null,perc:"brush",bed:"wind",wet:.26,decay:2,duck:0,walk:true,
+ chords:[[38,[50,53,57]],[43,[55,59,62]],[41,[53,57,60]],[45,[57,60,64]],[38,[50,53,57]],[46,[58,62,65]],[43,[55,59,62]],[45,[57,61,64]]],
+ mel:[[[0,74,1.5],[1.5,72,.5],[2,69,1],[3,65,1]],[[0,67,1],[1,71,1],[2,74,2]],[[0,72,1],[1,69,1],[2,65,1.5],[3.5,67,.5]],[[0,69,3],[3,64,1]],[[0,74,1],[1,77,1],[2,81,1.5],[3.5,79,.5]],[[0,77,1],[1,74,1],[2,70,1],[3,74,1]],[[0,71,1.5],[1.5,74,.5],[2,79,1],[3,74,1]],[[0,73,2],[2,69,2]]]},
+humbird4:{bpm:66,bpb:4,lead:"box",accomp:"box",pad:"strings",perc:null,bed:"sea",wet:.5,decay:3.8,duck:0,sparse:true,
+ chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[40,[52,56,59]],[45,[57,60,64]],[43,[55,59,62]],[41,[53,57,60]],[40,[52,56,59]]],
+ mel:[[[0,76,2],[2,72,2]],[[0,69,2],[3,65,1]],[[0,67,2],[2,72,2]],[[0,71,3]],[[0,76,2],[2,81,2]],[[0,79,2],[2,74,2]],[[0,72,2],[2,69,2]],[[0,68,4]]]},
+humbird5:{bpm:132,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:"sea",wet:.38,decay:3,duck:0,
+ chords:[[40,[52,56,59]],[45,[57,61,64]],[47,[59,63,66]],[44,[56,59,63]],[40,[52,56,59]],[42,[54,58,61]],[45,[57,61,64]],[47,[59,63,66]]],
+ mel:[[[0,76,.5],[.5,80,.5],[1,83,1],[2,88,1],[3,83,1]],[[0,85,1],[1,81,1],[2,76,2]],[[0,78,.5],[.5,83,.5],[1,87,1],[2,83,1],[3,78,1]],[[0,80,2],[2,75,2]],[[0,76,.5],[.5,80,.5],[1,83,1],[2,88,1],[3,92,1]],[[0,90,1.5],[1.5,87,.5],[2,83,2]],[[0,85,1],[1,81,1],[2,78,1],[3,81,1]],[[0,83,4]]]},
 rawr:{bpm:116,bpb:4,swing:.12,lead:"marimba",accomp:"piano",pad:null,perc:"wood",bed:null,wet:.2,decay:1.4,duck:0,walk:true,
  chords:[[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,65]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
  mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,81,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,77,1],[2,81,1],[3,77,1]],[[0,79,2],[2,74,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,81,1],[2,79,1],[3,76,1]],[[0,77,1],[1,74,1],[2,72,1],[3,74,1]],[[0,76,4]]]},
@@ -40,10 +60,13 @@ connectfour:{bpm:126,bpb:3,lead:"piano",accomp:"piano",pad:"strings",perc:null,b
 T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",bed:null,wet:.3,decay:2.4,duck:.9,
  chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
  mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
+T.humbird=T.humbird1;
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
  elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":name}
 function mutedFor(name){
+ name=baseName(name);
  try{
   if(name==="battleships")return ls("jjhq_bs_muted")==="true";
   if(name==="brighton")return ls("brighton_seagull_muted")==="1";
@@ -184,6 +207,7 @@ function visible(el){if(!el)return false;var s=getComputedStyle(el);
  return s.display!=="none"&&s.visibility!=="hidden"&&el.getClientRects().length>0}
 var MENU={critter:"#screen-entry",minecraft:"#menuOverlay",humbird:"#start-overlay,#warm-menu,#over-menu",rawr:"#startBtn"};
 function ducked(name){
+ name=baseName(name);
  if(MENU[name]){try{var ms=document.querySelectorAll(MENU[name]);
   for(var j=0;j<ms.length;j++)if(visible(ms[j]))return false}catch(e){}}
  var sel=DUCK[name];
@@ -192,13 +216,17 @@ function ducked(name){
  if(cur&&cur.clickDuck)return true;
  return false}
 function start(name){
- var th=T[name];if(!th||cur)return;
+ var th=T[name];if(!th)return;
+ if(cur){setTheme(name);return}
  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  var ac;try{ac=new AC()}catch(e){return}
  var ch=chain(ac,th);
- cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false};
- function level(){if(mutedFor(name)||document.hidden)return 0;
-  return ducked(name)?(th.duck===0?0:Math.max(.55,th.duck*2.4)):1.7}
+ cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false,duckOverride:null};
+ function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
+  if(!ducked(cur.name))return 1.7;
+  if(cur.duckOverride!==null&&cur.duckOverride!==undefined)
+   return 1.7*Math.max(0,Math.min(1,cur.duckOverride));
+  return cur.th.duck===0?0:Math.max(.55,cur.th.duck*2.4)}
  function tick(){
   if(!cur)return;
   var lv=level();
@@ -206,7 +234,7 @@ function start(name){
   if(lv>0&&cur.started){
    if(cur.next<ac.currentTime+.05)cur.next=ac.currentTime+.08;
    while(cur.next<ac.currentTime+.9){
-    cur.next+=scheduleBar(ac,cur.bus,th,cur.bar,cur.next);cur.bar++}}
+    cur.next+=scheduleBar(ac,cur.bus,cur.th,cur.bar,cur.next);cur.bar++}}
  }
  function gesture(){
   if(!cur)return;
@@ -214,7 +242,7 @@ function start(name){
   if(!cur.unlocked){cur.unlocked=true;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
-  if(mutedFor(name))return;
+  if(mutedFor(cur.name))return;
   cur.started=true;tick()}
  ["pointerdown","touchend","click"].forEach(function(ev){
   document.addEventListener(ev,gesture,{capture:true,passive:true})});
@@ -223,13 +251,36 @@ function start(name){
     used to duck/silence the loop before it was ever heard. Gameplay
     ducking is by the DUCK screen selectors only. */
  document.addEventListener("visibilitychange",tick);
+ cur.tick=tick;cur.levelFn=level;
  cur.timer=setInterval(tick,420);
- window.__jjhqMusic={name:name,isOn:function(){return !!(cur&&cur.started&&level()>0)},
+ window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},
   level:level,state:function(){return ac.state},
   gain:function(){return cur.master.gain.value},
   started:function(){return !!cur.started},bar:function(){return cur.bar}};
 }
-window.JJHQMusic={start:start,themes:T,
+
+/* Switch the playing loop to another theme (e.g. a new HumBird level)
+   with a short crossfade: the old chain fades out while the new theme
+   starts on a fresh chain at bar 0. opts.duck (0..1) overrides the
+   gameplay duck level as a fraction of menu volume — 0 = silent in
+   gameplay (microphone modes), ~0.16 = quiet under Tap play. Menu
+   screens always play at full menu level. Safe before start(): it
+   starts the engine with that theme. Returns true if accepted. */
+function setTheme(name,opts){
+ var th=T[name];if(!th)return false;
+ if(!cur){start(name);if(!cur)return false}
+ if(opts&&"duck" in opts)cur.duckOverride=opts.duck;
+ if(cur.name===name){if(cur.tick)cur.tick();return true}
+ var ac=cur.ac,oldMaster=cur.master;
+ try{oldMaster.gain.setTargetAtTime(.0001,ac.currentTime,.09)}catch(e){}
+ var ch=chain(ac,th);
+ cur.name=name;cur.th=th;cur.master=ch.master;cur.bus=ch.bus;
+ cur.bar=0;cur.next=ac.currentTime+.38;
+ setTimeout(function(){try{oldMaster.disconnect()}catch(e){}},1100);
+ if(cur.tick)cur.tick();
+ return true}
+window.JJHQMusic={start:start,setTheme:setTheme,switchTheme:setTheme,themes:T,
+ current:function(){return cur?cur.name:null},
  renderOffline:function(name,bars){
   var th=T[name],beat=60/th.bpm,dur=beat*th.bpb*(bars||8)+2;
   var ac=new OfflineAudioContext(2,Math.ceil(44100*dur),44100);

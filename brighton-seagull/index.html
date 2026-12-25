@@ -3272,7 +3272,7 @@ document.querySelectorAll('#screen-play .menu-body > p').forEach(function(p){if(
 <style id="thorough-brighton-real-assets">/* Entry scene = the REAL game art (James, 25 Dec): drawScene (pier,
    i360, huts, sea, promenade), drawHuman tourists and drawGull run on
    an entry canvas; the generic hero SVG + scene-props are retired. */
-#screen-play .hero svg,#screen-play .scene-props{display:none!important}
+#screen-play .hero>svg,#screen-play .scene-props{display:none!important}
 #screen-play .hero::after{display:none!important}
 #entry-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 </style>
@@ -3390,5 +3390,17 @@ window.addEventListener("resize",function(){if(active())drawEntry();});
 start();
 })();
 </script>
+<style id="jjhq-play-triangle-fix">/* Play triangle visible + centred (James, 25 Dec): the entry-scene
+   rules above target ".hero svg" and the Play button lives INSIDE
+   .hero, so they hid/blew up the triangle, leaving an empty glass
+   circle. Pin the triangle itself, whatever scene rules say. */
+#screen-play #play-btn{display:grid!important;place-items:center!important}
+#screen-play #play-btn svg{display:block!important;position:static!important;
+ width:36px!important;height:36px!important;max-width:none!important;
+ margin:0 0 0 4px!important;transform:none!important;opacity:1!important;
+ visibility:visible!important;filter:drop-shadow(0 3px 5px rgba(0,20,40,.65))}
+#screen-play #play-btn svg path{fill:#fff!important}
+@media(max-width:380px){#screen-play #play-btn svg{width:32px!important;height:32px!important}}
+</style>
 </body>
 </html>
