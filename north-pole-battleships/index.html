@@ -1090,7 +1090,11 @@ function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
 var me=oneWord(localStorage.getItem("jjhq_player_name")||"");
 var muted=lsGet("jjhq_bs_muted",false);
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0)}
-function toast(msg,btn,fn){var t=$("toast");$("toastText").textContent=msg;$("toastBtn").textContent=btn||"OK";t.hidden=false;
+var lastToast={msg:"",at:0};
+function toast(msg,btn,fn){
+ if(msg===lastToast.msg&&Date.now()-lastToast.at<12000)return;
+ lastToast={msg:msg,at:Date.now()};
+ var t=$("toast");$("toastText").textContent=msg;$("toastBtn").textContent=btn||"OK";t.hidden=false;
  $("toastBtn").onclick=function(){t.hidden=true;if(fn)fn()};setTimeout(function(){t.hidden=true},9000)}
 
 /* ---------- custom drawn icons (no emoji anywhere in this game) ---------- */

@@ -142,7 +142,13 @@ function fetchBoard(game,board){
 var MEDALS=["🥇","🥈","🥉"];
 function rowsHtml(rows){
  if(rows===null)return '<p class="empty">📴 Offline — champions will appear when you are back online.</p>';
- var clean=rows.filter(function(r){return r&&r.name&&isFinite(+r.score);})
+ var byPerson={};
+ rows.filter(function(r){return r&&r.name&&isFinite(+r.score);}).forEach(function(r){
+   var one=String(r.name).trim().split(/\s+/)[0];
+   var k=one.toLowerCase();
+   if(!byPerson[k]||+r.score>+byPerson[k].score)
+     byPerson[k]={name:one,score:+r.score};});
+ var clean=Object.keys(byPerson).map(function(k){return byPerson[k];})
    .sort(function(a,b){return (+b.score)-(+a.score);});
  if(!clean.length)return '<p class="empty">🌱 No scores yet — be the first champion!</p>';
  var mineIdx=-1;
