@@ -265,7 +265,7 @@ var UPDATES={
         var g=games[m.gid];if(!g)return;if(m.test)g.test=true;
         if(!g.reminders)g.reminders=[];
         if(m.t==="join"&&!g.guest&&!eq(row.name,g.host)&&(!g.target||eq(g.target,row.name)))g.guest=row.name;
-        if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n});
+        if(m.t==="move")g.moves.push({by:row.name,col:m.col,n:m.n,at:row.played_at});
         if(m.t==="cancel"&&eq(row.name,g.host)&&!g.over){
           g.over="cancelled";g.deletedBy=row.name;g.deletedAt=row.played_at}
         if(m.t==="resign"&&!g.over)g.over="resign";
@@ -325,11 +325,11 @@ var UPDATES={
           turn=eq(turn,g.host)?(g.guest||g.target):g.host;
         }
         if(!valid||hasWin(board)||g.moves.length>=42)return;
-        var when=Date.parse(g.created)||0;
+        var when=Date.parse(g.moves.length?g.moves[g.moves.length-1].at:g.created)||Date.parse(g.created)||0;
         var isChallenge=!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0;
         if(!g.guest&&g.target&&eq(g.host,me)){
           alerts.push({key:"c4:"+g.gid+":awaiting",muteKey:"c4:"+g.gid+":await",
-            game:"connect-four",challenge:true,awaiting:true,when:when,
+            game:"connect-four",gid:g.gid,opp:g.target,challenge:true,awaiting:true,when:when,
             title:"Challenge sent",sub:"Connect Four vs "+g.target,
             note:"Waiting for them to accept.",href:base+"connect-four/?game="+encodeURIComponent(g.gid)});
           return;}
@@ -343,7 +343,7 @@ var UPDATES={
         if(rems.length){
           var latest=rems[rems.length-1];
           alerts.push({key:"c4:"+g.gid+":remind:"+rems.length+":"+latest.at,
-            muteKey:muteK,reminder:true,game:"connect-four",
+            muteKey:muteK,reminder:true,game:"connect-four",gid:g.gid,opp:opp,
             challenge:isChallenge,when:Date.parse(latest.at)||when,
             title:opp+" reminded you!",
             sub:isChallenge?("Connect Four challenge vs "+opp)
@@ -353,14 +353,14 @@ var UPDATES={
               encodeURIComponent(g.gid)});
         }else if(isChallenge){
           alerts.push({key:"c4:"+g.gid+":challenge:"+g.moves.length,
-            muteKey:muteK,game:"connect-four",challenge:true,when:when,
+            muteKey:muteK,game:"connect-four",gid:g.gid,opp:opp,challenge:true,when:when,
             title:"Challenge waiting!",
             sub:g.host+" challenged you to Connect Four",
             note:"Accept or deny — they're waiting.",
             href:base+"connect-four/?challenge="+encodeURIComponent(g.gid)});
         }else{
           alerts.push({key:"c4:"+g.gid+":turn:"+g.moves.length,
-            muteKey:muteK,game:"connect-four",challenge:false,when:when,
+            muteKey:muteK,game:"connect-four",gid:g.gid,opp:opp,challenge:false,when:when,
             title:"Your turn!",
             sub:"Connect Four vs "+opp,
             note:"They're waiting for your move.",
@@ -422,14 +422,14 @@ var UPDATES={
       return Promise.all(list.map(function(g){
         return fetchBoard("bs-"+g.id).then(function(brows){
           if(!brows)return null;
-          var create=null,join=null,latest=null;
+          var create=null,join=null,latest=null,latestAt=0;
           brows.slice().sort(function(a,b){
             return String(a.played_at).localeCompare(String(b.played_at));
           }).forEach(function(r){
             var m=metaOf(r);
             if(m.t==="create")create=m;
             if(m.t==="join")join=m;
-            if(m.t==="move"&&(!latest||(m.seq||0)>=(latest.seq||0)))latest=m;
+            if(m.t==="move"&&(!latest||(m.seq||0)>=(latest.seq||0))){latest=m;latestAt=Date.parse(r.played_at)||latestAt}
           });
           var creator=(create&&create.from)||g.from;
           var joiner=(join&&join.from)||g.joinedBy;
@@ -439,7 +439,7 @@ var UPDATES={
           var isChallenge=!join&&g.to&&eq(g.to,me);
           if(!join&&g.to&&eq(g.from,me)){
             return {key:"bs:"+g.id+":awaiting",muteKey:"bs:"+g.id+":await",
-              game:"north-pole-battleships",challenge:true,awaiting:true,
+              game:"north-pole-battleships",gid:g.id,opp:g.to,challenge:true,awaiting:true,
               when:g.created||0,title:"Challenge sent",
               sub:"Battleships vs "+g.to,note:"Waiting for them to join.",
               href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};}
@@ -453,7 +453,7 @@ var UPDATES={
           if(rems.length){
             var lastRem=rems[rems.length-1];
             return {key:"bs:"+g.id+":remind:"+rems.length+":"+lastRem.at,
-              muteKey:muteK,reminder:true,game:"north-pole-battleships",
+              muteKey:muteK,reminder:true,game:"north-pole-battleships",gid:g.id,opp:opp,
               challenge:isChallenge,when:Date.parse(lastRem.at)||g.created||0,
               title:opp+" reminded you!",
               sub:isChallenge?("Battleships challenge vs "+opp)
@@ -463,14 +463,14 @@ var UPDATES={
           }
           if(isChallenge){
             return {key:"bs:"+g.id+":challenge",muteKey:muteK,
-              game:"north-pole-battleships",
+              game:"north-pole-battleships",gid:g.id,opp:opp,
               challenge:true,when:g.created||0,title:"Challenge waiting!",
               sub:opp+" challenged you to Battleships",
               note:"Hide your fleet to begin.",
               href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};
           }
           return {key:"bs:"+g.id+":turn:"+seq,muteKey:muteK,
-            game:"north-pole-battleships",challenge:false,when:g.created||0,
+            game:"north-pole-battleships",gid:g.id,opp:opp,challenge:false,when:latestAt||g.created||0,
             title:"Your turn!",sub:"Battleships vs "+opp,
             note:"They're waiting for you to fire.",
             href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};

@@ -822,6 +822,37 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .honour .h-val{order:3;font-size:11.5px;font-weight:900;color:#ffe066;line-height:1.15}
 .honour .h-what{font-size:8.5px}
 #bellPanel{z-index:100001!important}
+/* Leaderboard head (James, 25 Dec): title + link above current
+   leaders; trophy circle removed from the profile pill. */
+.leaders-head{display:flex;align-items:center;justify-content:space-between;
+ gap:10px;margin:2px 2px 7px}
+.leaders-title{display:inline-flex;align-items:center;gap:7px;color:#ffe066;
+ font-family:"Baloo 2",system-ui,sans-serif;font-size:17px;font-weight:800;
+ letter-spacing:.03em;text-shadow:0 1px 2px rgba(20,14,40,.6)}
+.leaders-title svg{width:24px;height:24px;display:block;
+ filter:drop-shadow(0 2px 2px rgba(20,14,40,.4))}
+.leaders-link{display:inline-flex;align-items:center;min-height:36px;
+ padding:5px 13px;border-radius:999px;background:rgba(255,224,102,.92);
+ color:#3a2400!important;font-size:13px;font-weight:900;text-decoration:none;
+ box-shadow:0 2px 0 rgba(20,14,40,.4)}
+.leaders-link:active{transform:translateY(1px) scale(.98)}
+/* Inbox actions + timestamps (James, 25 Dec) */
+.bell-item{flex-wrap:wrap}
+.bell-item .bi-main{flex:1 1 0;min-width:0}
+.bell-item .bi-when{display:block;font-size:11.5px;font-weight:800;
+ color:#ffe066;opacity:.92;margin-top:2px}
+.bell-item .bi-actions{display:flex;gap:8px;width:100%;margin-top:9px;
+ padding-left:31px;box-sizing:border-box}
+.bi-act{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;
+ min-height:40px;padding:7px 10px;border-radius:999px;border:0;cursor:pointer;
+ font-family:inherit;font-size:13.5px;font-weight:900;text-decoration:none;
+ background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;
+ box-shadow:0 2px 0 rgba(20,14,40,.45)}
+.bi-act.deny{background:rgba(255,255,255,.16);color:#fff;
+ border:1px solid rgba(255,255,255,.5);box-shadow:none}
+.bi-act:active{transform:translateY(1px) scale(.98)}
+.bi-act[disabled]{opacity:.65;cursor:default}
+
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
 .prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
   display:inline-flex;align-items:center;justify-content:center;
@@ -1050,7 +1081,6 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         </div>
       </form>
       <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" hidden aria-hidden="true" tabindex="-1" style="display:none">✏️</button></p>
-      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
        player never sees the white empty input flash on reload. */
@@ -1096,6 +1126,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 </svg></div>
     <div class="tag-row"><p class="tagline">Pick a game or a book!</p></div>
     <div class="hero-family">
+    <div class="leaders-head"><span class="leaders-title"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/></svg>Leaderboard</span><a class="leaders-link" href="leaderboards/">All leaderboards ›</a></div>
     <div class="honours" id="honours" hidden></div>
     <p class="presence-strip" id="presenceStrip" hidden></p>
     </div>
@@ -2743,6 +2774,47 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
   #iconPickerOverlay .fl-back{background:rgba(255,255,255,.16);color:#fff;
     border:1px solid rgba(255,255,255,.45)}
   #iconPickerOverlay .fl-muted{color:rgba(255,255,255,.82)}
+  /* Profile layout polish (James, 25 Dec screenshot): one name only,
+     centred hero, even spacing, matched stat cards. */
+  #playerProfileOverlay .fl-card{padding:14px 16px 26px}
+  #playerProfileOverlay .fl-head{min-height:44px}
+  #playerProfileOverlay .prof-title{justify-content:flex-end;font-size:12.5px;
+    font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(255,255,255,.72);text-shadow:none}
+  .prof-hero::after{display:none}
+  .prof-hero{flex-direction:column;flex-wrap:nowrap;align-items:center;
+    text-align:center;gap:0;margin:12px 0 10px;padding:18px 16px 16px}
+  .prof-ava{width:96px;height:96px}
+  .prof-hero-main{display:flex;flex-direction:column;align-items:center;
+    width:100%;flex:none;margin-top:11px}
+  .prof-hero-main h2{font-size:32px}
+  .prof-char{margin-top:8px}
+  .prof-status{margin-top:8px}
+  .prof-prev{margin-top:8px;font-size:12px;font-weight:800;
+    color:rgba(255,255,255,.72)}
+  .prof-actions{display:flex;gap:9px;width:100%;margin-top:15px}
+  .prof-actions .prof-icon-btn{flex:1 1 0;min-height:44px;margin:0;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:9px 8px}
+  .prof-note{margin:10px 6px 0;font-size:12.5px;line-height:1.4;
+    font-weight:700;color:rgba(255,255,255,.78)}
+  .prof-nudges{display:flex;gap:9px;width:100%;margin:15px 0 0;
+    justify-content:center}
+  .prof-nudges .prof-wave{flex:1 1 0;margin:0}
+  .prof-honour{margin:0 0 10px;padding:13px 14px;border-radius:18px}
+  .prof-stats{gap:9px;margin:0}
+  .prof-stat{display:flex;flex-direction:column;align-items:center;
+    justify-content:center;min-height:98px;box-sizing:border-box;
+    padding:12px 6px 10px}
+  .prof-stat .ic{width:30px;height:30px;line-height:0;
+    filter:drop-shadow(0 2px 2px rgba(20,14,40,.35))}
+  .prof-stat .ic svg{width:100%;height:100%;display:block}
+  .prof-stat b{margin-top:5px}
+  .prof-h{margin:19px 0 9px}
+  @media (max-width:380px){.prof-ava{width:84px;height:84px}
+    .prof-hero-main h2{font-size:28px}
+    .prof-actions .prof-icon-btn{font-size:12.5px}}
+
   .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:12px}
   .icon-opt{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;
     border-radius:16px;border:2px solid rgba(255,255,255,.25);cursor:pointer;color:#fff;
@@ -2800,7 +2872,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     <div class="fl-settings-item"><b>✏️ Names &amp; scores</b>
       <p class="fl-muted">One-word names, please. Changing your name (in your profile) takes your leaderboard scores and trophies with you. Scores live safely on the leaderboard, not your phone — clear your cookies and they're still there when you type your name back in. If a name is already playing on another device, we'll check it's really you.</p></div>
     <div class="fl-settings-item"><b>🏆 Leaderboards</b>
-      <p class="fl-muted">Gold trophy on a tile is the leader, silver is second. Tap the trophy in your profile row for every game's board. Finishing a game shows where you rank straight away.</p><div class="info-links"><a href="leaderboards/">🏆 All leaderboards</a></div></div>
+      <p class="fl-muted">Gold trophy on a tile is the leader, silver is second. Tap All leaderboards above the current leaders for every game's board. Finishing a game shows where you rank straight away.</p><div class="info-links"><a href="leaderboards/">🏆 All leaderboards</a></div></div>
     <div class="fl-settings-item"><b>📱 Handy tips</b>
       <p class="fl-muted">Add JJHQ Games to your home screen for one-tap play. Games keep working offline once loaded, and scores sync when you're back. Sound off? Check the silent switch — the speaker icon in each game tests it.</p></div>
     <div class="fl-settings-item"><b>🛟 Lost your profile?</b><div id="recoveryBox"></div></div>
@@ -4228,8 +4300,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       icons[entry.name.toLowerCase()]||null;
     /* Character at the top, not a generic "Player" (James, 25 Dec). */
     var titleEl=document.getElementById("playerProfileTitle");
-    if(titleEl)titleEl.innerHTML='<span class="prof-title-ava">'+
-      (ch?ch.svg:avatarHTML(canon,icons))+"</span>"+esc(canon);
+    if(titleEl)titleEl.textContent="Profile";
     var status=playing?("Playing now · "+(entry.game||"home page"))
       :(d.lastT?("Last active "+ago(d.lastT)):"Recently played");
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
@@ -4241,16 +4312,17 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         '<span class="prof-ava-badge" aria-hidden="true">🎨</span></button>'
       :'<span class="prof-ava" role="img" aria-label="'+
         esc(ch?ch.name:entry.name)+'">'+avatarHTML(entry.name,icons)+"</span>")+
-      '<div class="prof-hero-main"><h2>'+esc(entry.name)+"</h2>"+
-      (ch?'<span class="prof-char">★ '+esc(ch.name)+"</span><br>":"")+
+      '<div class="prof-hero-main"><h2>'+esc(canon)+"</h2>"+
+      (ch?'<span class="prof-char">★ '+esc(ch.name)+"</span>":"")+
       '<span class="prof-status"><span class="prof-dot'+
       (playing?" on":"")+'"></span>'+esc(status)+"</span>"+
       (d.player&&d.player.aliases&&d.player.aliases.length?
-        '<br><span class="prof-status">Previously: '+
+        '<span class="prof-prev">Previously: '+
         esc(d.player.aliases.join(", "))+"</span>":"")+
-      (isMe?'<br><button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>'+
-        '<br><button class="prof-icon-btn" id="profNameBtn" type="button">✏️ Change name</button>'+
-        '<br><span class="prof-status">Changing your name moves your leaderboard scores and trophies to the new name.</span>':"")+
+      (isMe?'<span class="prof-actions">'+
+        '<button class="prof-icon-btn" id="profIconBtn" type="button">🎨 Edit character</button>'+
+        '<button class="prof-icon-btn" id="profNameBtn" type="button">✏️ Change name</button></span>'+
+        '<span class="prof-note">Scores and trophies move with your new name.</span>':"")+
       "</div>";
     if(!isMe)
       h+='<span class="prof-nudges">'+
@@ -4268,15 +4340,15 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         '</span><div><h3>'+esc(hon.title)+'</h3><p>'+
         esc(hon.text)+"</p></div></div>";});
     h+='<div class="prof-stats">'+
-      '<div class="prof-stat"><div class="ic">🏆</div><b>'+d.scores.length+
+      '<div class="prof-stat"><div class="ic">'+AWARD_ICON.awardTrophy+'</div><b>'+d.scores.length+
       '</b><span>scores</span></div>'+
-      '<div class="prof-stat"><div class="ic">🎮</div><b>'+d.bestOrder.length+
+      '<div class="prof-stat"><div class="ic">'+AWARD_ICON.awardGames+'</div><b>'+d.bestOrder.length+
       '</b><span>games</span></div>'+
-      '<div class="prof-stat"><div class="ic">👀</div><b>'+
+      '<div class="prof-stat"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24c6-9 13-13 20-13s14 4 20 13c-6 9-13 13-20 13S10 33 4 24z" fill="#fff" stroke="#8a5a00" stroke-width="2.4"/><circle cx="24" cy="24" r="8" fill="#35a7e8" stroke="#155e8a" stroke-width="2.4"/><circle cx="24" cy="24" r="3.6" fill="#2b2140"/><circle cx="27" cy="20" r="1.8" fill="#fff"/></svg></div><b>'+
       (d.player?d.player.visitCount:0)+'</b><span>visits</span></div></div>';
     if(loadingFull)
       h+='<p class="fl-muted">Loading full score history…</p>';
-    h+='<h3 class="prof-h">🏆 Best scores</h3>';
+    h+='<h3 class="prof-h">Best scores</h3>';
     if(d.bestOrder.length){
       h+='<div class="prof-best-grid">';
       d.bestOrder.forEach(function(g){
@@ -4286,7 +4358,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
           '</div><div class="gm">'+esc(g)+"</div></div>";});
       h+="</div>";
     }else h+='<p class="fl-muted">No scores logged yet — visits only so far.</p>';
-    h+='<h3 class="prof-h">🕒 Recent scores</h3>';
+    h+='<h3 class="prof-h">Recent scores</h3>';
     if(d.scores.length){
       d.scores.slice(0,5).forEach(function(sc){
         var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
@@ -4296,7 +4368,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
           esc(boardLabel(sc))+" · "+esc(ago(timeOf(sc)||Date.now()))+
           '</small></span><span class="sc">'+esc(sc.score)+"</span></div>";});
     }else h+='<p class="fl-muted">Nothing scored yet.</p>';
-    h+='<h3 class="prof-h">🗓️ Lately</h3>';
+    h+='<h3 class="prof-h">Lately</h3>';
     var agg=aggregateActivity(d.activity);
     if(agg.length){
       agg.forEach(function(day){
@@ -4319,7 +4391,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       });
     }else h+='<p class="fl-muted">No activity logged yet.</p>';
     h+='<div class="prof-foot"><a class="prof-boards" href="leaderboards/">'+
-      '🏆 See all leaderboards ›</a>'+
+      'See all leaderboards ›</a>'+
       '<p class="fl-muted">Same family data as the Family log — player name + scores, no IP or location.</p></div>';
     bodyEl.innerHTML=h;
     var ib=document.getElementById("profIconBtn");
@@ -5595,6 +5667,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
     var k=(m.from_name||r.name)+'|'+r.played_at;if(seen[k])return;seen[k]=1;
     var act=m.action||'wave';
     out.push({key:'wave:'+k,game:'wave',when:Date.parse(r.played_at)||0,
+     from:m.from_name||r.name,fromDevice:m.from_device||'',
      title:(m.from_name||r.name)+' said hello!',
      sub:act==='wave'?'👋 Wave':act,href:'#'});});
    return out;}catch(e){return[]}
@@ -5609,21 +5682,55 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  function items(){
   var alerts=window.__jjhqActionAlerts;
   if(!alerts){try{alerts=JSON.parse(localStorage.getItem('jjhq_bell_cache')||'[]')}catch(e){alerts=[]}}
-  var cur=(alerts||[]).concat(waves());
+  var denied={};try{denied=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}')}catch(e){}
+  var cur=(alerts||[]).concat(waves()).filter(function(a){return !denied[keyOf(a)]});
   var byKey={},out=[];
   cur.forEach(function(a){a._k=keyOf(a);if(!byKey[a._k]){byKey[a._k]=a;out.push(a);}});
   /* Read items stay in the drawer as greyed history even after the
      underlying challenge/turn resolves. */
-  history().forEach(function(a){a._k=keyOf(a);
+  history().forEach(function(a){a._k=keyOf(a);if(denied[a._k])return;
     if(Date.now()-(a.when||0)>14*864e5)return;
     if(!byKey[a._k]){byKey[a._k]=a;a._hist=true;out.push(a);}});
   try{localStorage.setItem('jjhq_bell_history',JSON.stringify(
     out.slice().sort(function(a,b){return (b.when||0)-(a.when||0)}).slice(0,30)
-      .map(function(a){return{key:a._k,game:a.game,title:a.title,sub:a.sub||a.note||'',href:a.href,when:a.when||0}})));}catch(e){}
+      .map(function(a){return{key:a._k,game:a.game,title:a.title,sub:a.sub||a.note||'',href:a.href,when:a.when||0,
+        challenge:!!a.challenge,awaiting:!!a.awaiting,notice:!!a.notice,
+        gid:a.gid||'',opp:a.opp||'',from:a.from||'',fromDevice:a.fromDevice||''}})));}catch(e){}
   return out.sort(function(a,b){return (b.when||0)-(a.when||0)});
  }
  function icon(a){return a.game==='north-pole-battleships'?'🚢':a.game==='connect-four'?'🔴':'👋'}
  var sessionNew={};
+ function ago(t){if(!t)return '';
+  var s=Math.max(0,Math.round((Date.now()-t)/1000));
+  if(s<60)return 'just now';
+  var m=Math.round(s/60);if(m<60)return m+' min ago';
+  var h=Math.round(m/60);if(h<24)return h+(h===1?' hr ago':' hrs ago');
+  var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
+ var EP='https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
+ function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
+ function postRow(board,meta,runId){
+  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain'},
+   body:JSON.stringify({game:'progressive-drawing-game',board:board,
+    name:me()||'Someone',score:bucket(),
+    run_id:runId||('bell-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)),
+    played_at:new Date().toISOString(),meta:meta})})
+   .then(function(r){return r.json()}).catch(function(){return null});}
+ function myDevice(){try{return localStorage.getItem('jjhq_device_id')||''}catch(e){return ''}}
+ function sayHiBack(a){
+  return postRow('wave',{kind:'wave',action:'wave',from_device:myDevice(),
+   from_name:me()||'Someone',to_name:a.from||'',to_device:a.fromDevice||''});}
+ function denyChallenge(a){
+  var gid=a.gid||String(a.key||'').split(':')[1]||'';
+  var done=function(){
+    try{var d=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}');
+     d[a._k]=Date.now();localStorage.setItem('jjhq_bell_denied',JSON.stringify(d));}catch(e){}
+    markRead([a._k]);delete sessionNew[a._k];};
+  if(a.game==='connect-four')
+    return postRow('connect4',{t:'decline',gid:gid},'c4-decline-'+gid+'-'+me()).then(done);
+  return postRow('bs-lobby',{t:'decline',id:gid,from:me(),to:a.opp||''}).then(done);}
+ var renderTimer=null;
+ function renderSoon(){clearTimeout(renderTimer);
+  renderTimer=setTimeout(render,900);}
  function render(){
   var it=items(),r=readSet();
   var unread=it.filter(function(a){return !r[a._k]});
@@ -5634,11 +5741,39 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   list.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
   it.forEach(function(a){
    var isRead=!!r[a._k]&&!sessionNew[a._k];
-   var el=document.createElement(a.href&&a.href!=='#'?'a':'div');
-   el.className='bell-item'+(isRead?' read':'');if(el.tagName==='A')el.href=a.href;
-   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span><span class="bi-t"></span><br><span class="bi-s"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Mark read">✕</button>';
+   var el=document.createElement('div');
+   el.className='bell-item'+(isRead?' read':'');
+   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span class="bi-main"><span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Mark read">✕</button><span class="bi-actions"></span>';
    el.querySelector('.bi-t').textContent=a.title||'Your turn!';
    el.querySelector('.bi-s').textContent=a.sub||a.note||'';
+   el.querySelector('.bi-when').textContent=ago(a.when);
+   var acts=el.querySelector('.bi-actions');
+   function jump(label){
+     if(!a.href||a.href==='#')return;
+     var j=document.createElement('a');j.className='bi-act';j.href=a.href;
+     j.textContent=label;
+     j.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
+     acts.appendChild(j);}
+   if(a.game==='wave'){
+     var hi=document.createElement('button');hi.type='button';hi.className='bi-act';
+     hi.textContent='👋 Say hi back';
+     hi.addEventListener('click',function(e){e.stopPropagation();
+       hi.disabled=true;hi.textContent='Sending…';
+       sayHiBack(a).then(function(){hi.textContent='✓ Hi sent';
+         markRead([a._k]);delete sessionNew[a._k];renderSoon();});});
+     acts.appendChild(hi);
+   }else if(a.challenge&&!a.awaiting&&!a.notice){
+     jump('✓ Accept');
+     var dn=document.createElement('button');dn.type='button';
+     dn.className='bi-act deny';dn.textContent='✕ Deny';
+     dn.addEventListener('click',function(e){e.stopPropagation();
+       dn.disabled=true;dn.textContent='Denying…';
+       denyChallenge(a).then(function(){render();});});
+     acts.appendChild(dn);
+   }else{
+     jump(a.awaiting?'Open game ›':'▶ Jump in');
+   }
+   if(!acts.children.length)acts.remove();
    el.addEventListener('click',function(){markRead([a._k]);delete sessionNew[a._k];});
    el.querySelector('.bi-x').addEventListener('click',function(e){
      e.preventDefault();e.stopPropagation();markRead([a._k]);delete sessionNew[a._k];render();});
