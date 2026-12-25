@@ -428,6 +428,10 @@ var UPDATES={
     });
   }
   function battleshipAlerts(me){
+    /* Same test-name purge as the Battleships lobby (James, 25 Dec):
+       a vs Test battle showed in homepage Ongoing but was purged
+       inside the game — homepage filtered only "TestCaptain". */
+    function isBsTest(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
     return fetchBoard("bs-lobby",60).then(function(rows){
       if(!rows)return null;
       var cand={},notices=[];
@@ -436,7 +440,7 @@ var UPDATES={
       rows.slice().sort(function(a,b){
         return String(a.played_at).localeCompare(String(b.played_at));
       }).forEach(function(r){
-        var m=metaOf(r);if(!m.id||m.test||m.from==="TestCaptain")return;var g=ensure(m.id);
+        var m=metaOf(r);if(!m.id||m.test||isBsTest(m.from)||isBsTest(m.to))return;var g=ensure(m.id);
         if(m.t==="create"){g.from=m.from;g.to=m.to||null;
           g.created=Date.parse(r.played_at)||g.created}
         if(m.t==="join"){g.joinedBy=m.from;if(!g.from)g.from=m.to||null}
@@ -465,7 +469,7 @@ var UPDATES={
         try{deletedBs=JSON.parse(lsGet("jjhq_bs_deleted")||"[]")||[]}catch(e){}
         Object.keys(local).forEach(function(id){
           var lg=local[id]||{};
-          if(lg.ai||lg.opp==="TestCaptain"||deletedBs.indexOf(id)>=0)return;
+          if(lg.ai||lg.test||isBsTest(lg.opp)||isBsTest(lg.turn)||isBsTest(lg.winner)||deletedBs.indexOf(id)>=0)return;
           var g=ensure(id);
           if(!g.created)g.created=lg.created||0;
           g.localOpp=lg.opp||null;g.localRole=lg.role||null;
@@ -500,6 +504,7 @@ var UPDATES={
             return String(a.played_at).localeCompare(String(b.played_at));
           }).forEach(function(r){
             var m=metaOf(r);
+            if(m.test||isBsTest(m.from)||isBsTest(m.by)||isBsTest(m.to))return;
             if(m.t==="create")create=m;
             if(m.t==="join")join=m;
             if(m.t==="move"&&(!latest||(m.seq||0)>=(latest.seq||0))){latest=m;latestAt=Date.parse(r.played_at)||latestAt}
@@ -511,8 +516,10 @@ var UPDATES={
             ||(joined?(eq(creator,me)?(g.localOpp||g.to):me):null);
           var opp=eq(creator,me)?(joiner||g.to||g.localOpp):creator;
           if(!opp)opp=g.localOpp;
+          if(isBsTest(opp)||isBsTest(creator)||isBsTest(joiner))return null;
           var hist=[];
           brows.forEach(function(r){var m=metaOf(r);
+            if(m.test||isBsTest(m.from)||isBsTest(m.by)||isBsTest(m.to))return;
             if(m.t==="move"&&!eq(m.by,me)&&eq(m.turn,me))
               hist.push({key:"bs:"+g.id+":turn:"+(m.seq||0),
                 game:"north-pole-battleships",gid:g.id,opp:opp,
@@ -623,6 +630,13 @@ var UPDATES={
         alerts=alerts.concat(r.alerts||[]);
         ongoing=ongoing.concat(r.ongoing||[]);
         hist=hist.concat(r.history||[]);});
+      /* Drop stale test-game rows already cached on a phone. */
+      function isTestOpp(a){var s=String((a&&a.opp)||"").trim().toLowerCase();
+        return s==="test"||s==="testcaptain"||s==="grinch"||s==="captain grinch"||
+          s==="captaingrinch"||s==="testelf"||s==="testsanta"||s==="muse test"}
+      alerts=alerts.filter(function(a){return !isTestOpp(a)});
+      ongoing=ongoing.filter(function(a){return !isTestOpp(a)});
+      hist=hist.filter(function(a){return !isTestOpp(a)});
       window.__jjhqActionAlerts=alerts;
       window.__jjhqOngoing=ongoing;
       try{localStorage.setItem("jjhq_bell_cache",JSON.stringify(alerts))}catch(e){}
@@ -641,7 +655,7 @@ var UPDATES={
             notice:!!a.notice,gid:a.gid||"",opp:a.opp||"",
             histOnly:!!a.histOnly};});
         var merged=Object.keys(byK).map(function(k){return byK[k]})
-          .filter(function(a){return Date.now()-(a.when||0)<=14*864e5})
+          .filter(function(a){return !isTestOpp(a)&&Date.now()-(a.when||0)<=14*864e5})
           .sort(function(a,b){return (b.when||0)-(a.when||0)}).slice(0,40);
         lsSet("jjhq_bell_history",JSON.stringify(merged));
       }catch(e){}

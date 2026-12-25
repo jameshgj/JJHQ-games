@@ -6190,7 +6190,12 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   var games=window.__jjhqOngoing;
   if(!games){try{games=JSON.parse(localStorage.getItem(
     'jjhq_ongoing_cache')||'[]')}catch(e){games=[]}}
-  games=(games||[]).slice().sort(function(a,b){
+  /* Never show test battles the lobby purges (vs Test, 25 Dec) —
+     also covers a stale instant-paint cache. */
+  games=(games||[]).filter(function(g){
+    return !/^(testcaptain|test|grinch|captain ?grinch|testelf|testsanta|muse test)$/i
+      .test(String((g&&g.opp)||'').trim());});
+  games=games.slice().sort(function(a,b){
     return (RANK[a.state]-RANK[b.state])||((b.when||0)-(a.when||0));});
   wrap.hidden=!games.length;
   if(!games.length)return;
@@ -6286,12 +6291,15 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   var alerts=window.__jjhqActionAlerts;
   if(!alerts){try{alerts=JSON.parse(localStorage.getItem('jjhq_bell_cache')||'[]')}catch(e){alerts=[]}}
   var denied={};try{denied=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}')}catch(e){}
-  var cur=(alerts||[]).concat(waves()).filter(function(a){return !denied[keyOf(a)]});
+  function isTestOpp(a){return /^(testcaptain|test|grinch|captain ?grinch|testelf|testsanta|muse test)$/i
+    .test(String((a&&a.opp)||'').trim())}
+  var cur=(alerts||[]).concat(waves()).filter(function(a){
+    return !denied[keyOf(a)]&&!isTestOpp(a)});
   var byKey={},out=[];
   cur.forEach(function(a){a._k=keyOf(a);if(!byKey[a._k]){byKey[a._k]=a;out.push(a);}});
   /* Read items stay in the drawer as greyed history even after the
      underlying challenge/turn resolves. */
-  history().forEach(function(a){a._k=keyOf(a);if(denied[a._k])return;
+  history().forEach(function(a){a._k=keyOf(a);if(denied[a._k]||isTestOpp(a))return;
     if(Date.now()-(a.when||0)>14*864e5)return;
     if(!byKey[a._k]){byKey[a._k]=a;a._hist=true;out.push(a);}});
   try{localStorage.setItem('jjhq_bell_history',JSON.stringify(
