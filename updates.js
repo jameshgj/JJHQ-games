@@ -4,9 +4,9 @@
    (James, 24 Dec 2026 audit): a brand-new game (kind:"new") is
    ✨ NEW! for everyone; an old game with an update (kind:"updated")
    is 🔄 UPDATED! for everyone, even first-time players — never NEW.
-   A NEW badge also stays up for its first couple of days
-   (keepUntil) even after that device plays, so a just-released game
-   still reads NEW on the splash. Opening the game claims the update: promo
+   NEW and UPDATED badges also stay up for their first couple of days
+   (keepUntil) even after that device plays, so a just-released or
+   just-updated game still reads NEW/UPDATED on the splash. Opening the game claims the update: promo
    card explains it once on that visit, tag then leaves their splash
    and tile order normalises. Viewing the splash or dismissing the
    card never claims it. Play history is kept on-device
@@ -24,7 +24,7 @@ var UPDATES={
   "critter-rescue":{id:"2026-12-24-spawn-spacing",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Critter Rescue, now 30 levels!",
     text:"Critters now come out with more space between them, so each one is easier to see and tap. Levels 16-30 have splashy pools, pits and brambles — build stairs over pools and block before the drop!"},
-  "christmas":{id:"2026-12-24-harder-levels",kind:"updated",
+  "christmas":{id:"2026-12-24-harder-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — levels now REALLY get harder!",
     text:"Every level: much smaller, faster lights and more naughty reds. Multi-tap golds from Level 2 (tap the number down!), and from Level 4 ✋ teal hold lights — hold one down while tapping the other golds!"},
   "connect-four":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
@@ -40,10 +40,10 @@ var UPDATES={
   "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
     title:"✨ New game — Shush, Silly Duck!",
     text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
-  "humbird":{id:"2026-12-24-5-garden-levels",kind:"updated",
+  "humbird":{id:"2026-12-24-5-garden-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — 5 garden levels!",
     text:"Sunny Garden to Rainbow Falls: clear the pipe goal to unlock each garden, collect 🌸 nectar flowers and unlock bird skins — Ruby to Galaxy!"},
-  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",
+  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — 5 villain levels!",
     text:"Plains to The End: smash the goal, then bash the crowned villain — Creeper Captain to Enderman King. Tap a level chip to choose!"}
 };
@@ -505,7 +505,7 @@ function effectiveKind(slug,u){
   return u.kind==="new"?"new":"updated";
 }
 function keepNew(u){
-  if(!u||u.kind!=="new"||!u.keepUntil)return false;
+  if(!u||!u.keepUntil)return false;
   var d=new Date(),p=function(n){return (n<10?"0":"")+n;};
   var today=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
   return today<=u.keepUntil;
