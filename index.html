@@ -1114,6 +1114,76 @@ a.leaders-title{text-decoration:none;min-height:44px}
 @media (prefers-reduced-motion:reduce){.og-pill.your-turn{animation:none}
  .ongoing-plus{transition:none}}
 
+</style>
+<style id="ipad-pass-a">
+/* iPad pass A (James, 25 Dec 2026): bigger/better use of iPad space,
+   same beauty/layout; phone (<700px) untouched. Selectors are
+   body .wrap-prefixed to win over the later in-body style block. */
+@media (min-width:700px){
+  body .wrap{max-width:1000px;padding:24px 16px 10px}
+  body .wrap header{padding:18px 22px 16px;border-radius:32px}
+  body .wrap header h1{font-size:48px;padding-right:190px}
+  body .wrap header .tagline{font-size:19px}
+  body .wrap header .hero-chars{width:100%;max-width:640px;margin:0 auto -2px}
+  body .wrap .name-box{top:14px;right:16px}
+  body .wrap .name-box .play-name{font-size:16px}
+  body .wrap .hero-family{padding:12px 14px;border-radius:20px}
+  body .wrap .leaders-title{font-size:20px}
+  body .wrap .honours-window{font-size:12px;margin-bottom:7px}
+  body .wrap .honours{gap:10px}
+  body .wrap .honour{min-height:98px;padding:12px 8px 10px;border-radius:16px;gap:2px}
+  body .wrap .honour .h-ic svg{width:40px;height:40px}
+  body .wrap .honour .h-what{font-size:11px}
+  body .wrap .honour .h-name{font-size:17px}
+  body .wrap .honour .h-val{font-size:14px}
+  body .wrap .hero-family .presence-strip{font-size:14.5px}
+  body .wrap .pres-label{font-size:12px}
+  body .wrap .pres-chip{padding:2px 11px 2px 2px}
+  body .wrap .pres-profile-btn{font-size:14px;min-height:38px}
+  body .wrap .pres-ava{width:38px;height:38px;flex:0 0 38px}
+  body .wrap .hero-family .pres-ava .ava-letter{font-size:17px}
+  body .wrap .ongoing{margin-top:18px;padding:10px 16px;border-radius:24px}
+  body .wrap .ongoing-head .og-title{font-size:21px}
+  body .wrap .ongoing-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  body .wrap .og-row{min-height:64px;padding:9px 10px 9px 12px}
+  body .wrap .og-ic{width:48px;height:48px}
+  body .wrap .og-vs{font-size:17px}
+  body .wrap .og-game{font-size:13.5px}
+  body .wrap h2{font-size:30px;margin:34px 2px 16px}
+  body .wrap .grid{gap:16px}
+  body .wrap .tile{min-height:302px;border-radius:28px}
+  body .wrap .face{min-height:302px;padding:16px 18px;border-radius:28px;gap:6px}
+  body .wrap .scene{min-height:142px;flex-basis:142px}
+  body .wrap .tile .title{font-size:23px}
+  body .wrap .t-c4 .title{font-size:21.5px}
+  body .wrap .t-elf .title{font-size:21px}
+  body .wrap .tile .desc{font-size:15.5px}
+  body .wrap .t-c4 .desc{font-size:15px}
+  body .wrap .badge{font-size:12.5px;padding:5px 11px}
+  body .wrap .tile.coming-soon{min-height:342px}
+  body .wrap .tile.coming-soon .face-front .scene{min-height:102px;flex-basis:102px}
+  body .wrap .t-c4 .face .scene,body .wrap .t-battleships .face .scene{min-height:92px;flex-basis:92px}
+  body .wrap .soon-big{font-size:25px}
+  body .wrap .soon-line{font-size:16px}
+  body .wrap .soon-sub{font-size:14.5px}
+  body .wrap .install-hint{max-width:640px;font-size:15.5px}
+  body .wrap footer{font-size:15px}
+}
+@media (min-width:1000px) and (orientation:landscape){
+  body .wrap{max-width:1120px;padding:20px 20px 10px}
+  body .wrap header{margin-left:-20px;margin-right:-20px;padding:14px 26px 12px}
+  body .wrap header h1{font-size:52px;padding-right:210px}
+  body .wrap header .hero-chars{max-width:660px}
+  body .wrap .honour{min-height:88px;padding:10px 8px 8px}
+  body .wrap .honours{gap:12px}
+  body .wrap .honour .h-ic svg{width:44px;height:44px}
+  body .wrap .honour .h-name{font-size:18px}
+  body .wrap .ongoing-list{grid-template-columns:repeat(3,1fr)}
+  body .wrap .grid{grid-template-columns:repeat(4,1fr);gap:18px}
+  body .wrap .tile,body .wrap .face{min-height:292px}
+  body .wrap .scene{min-height:132px;flex-basis:132px}
+  body .wrap .tile.coming-soon{min-height:332px}
+}
 </style></head>
 <body>
 <div id="diveOverlay" hidden role="dialog" aria-modal="true" aria-label="Pop the balloon to start JJHQ Games">

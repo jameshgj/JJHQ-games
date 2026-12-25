@@ -4299,5 +4299,51 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
    document.getElementById('boardOverlay').hidden=true;
  });
 }catch(e){}})();</script>
+
+<style id="jjhq-ipad">/* iPad pass C: full-width arena (spawn/clamp read arena clientWidth);
+   scenery scaled by CSS only, target sizes/coords untouched. */
+@media (min-width:700px){
+ #app{max-width:none;box-shadow:none}
+ #menuOverlay .jjhq-home,#settingsBtn,#howBtn,.jjhq-home{width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important}
+ #menuOverlay .jjhq-home,.jjhq-home{right:18px!important}
+ #settingsBtn{right:90px!important}#howBtn{right:162px!important}
+ #howBtn::after{font-size:26px}
+ .jjhq-home svg{width:34px;height:34px}
+ body.jjhq-playing .jjhq-home{left:16px!important;top:14px!important}
+ header#hud{padding-left:calc(104px + env(safe-area-inset-left,0px))}
+ .hud-row,.chips{max-width:1040px}
+ .hud-label{font-size:13px}.hud-value{font-size:34px}.hud-sub{font-size:13px}
+ .chips{font-size:14px}.chip{padding:4px 10px}.chip img{width:20px;height:20px}
+ .hills{transform:scaleY(1.7);transform-origin:50% 100%}
+ .terrain{transform:scaleY(1.55);transform-origin:50% 100%}
+ @keyframes cloud-drift{from{transform:translateX(-12%) scale(1.4)}to{transform:translateX(112vw) scale(1.4)}}
+ .cloud{transform-origin:0 50%}
+ .leaf{width:15px;height:15px}
+ #character{left:18px;bottom:118px}
+ #character img{width:112px;height:112px}
+ #speech{max-width:210px;font-size:14px;padding:5px 9px}
+ #hotbar .inner{width:min(72vw,560px)}
+ .hb-hearts img{width:28px;height:28px}.hb-hunger img{width:22px;height:22px}
+ .hb-seconds{font-size:21px}
+ #menuOverlay{padding-top:calc(96px + env(safe-area-inset-top,0px))}
+ #menuOverlay .menu-col{max-width:680px;margin-left:auto;margin-right:auto}
+ h1.title{font-size:72px}
+ #menuOverlay #playBtn{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important;top:calc(50% - 52px)!important;left:calc(50% - 52px)!important}
+ #menuOverlay #playBtn svg{width:48px!important;height:48px!important}
+ #levelPill{min-height:64px;padding:14px 34px;font-size:20px}
+ .jjhq-top-chip{font-size:19px!important;padding:13px 26px!important;min-height:54px!important}
+ .sheet-panel,.onboard-panel,.results-panel{max-width:620px}
+ .level-chip{min-height:58px;font-size:17px}
+ #banner span{font-size:24px;padding:10px 20px}
+ .floater{font-size:23px}.floater.big{font-size:26px}
+}
+@media (min-width:700px) and (orientation:portrait){
+ .hills{transform:scaleY(2.3)}
+ .terrain{transform:scaleY(1.8)}
+}
+@media (min-width:700px) and (orientation:landscape){
+ h1.title{font-size:60px}
+}
+</style>
 </body>
 </html>

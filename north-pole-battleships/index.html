@@ -760,6 +760,8 @@ button[hidden],.chip[hidden]{display:none!important}
 #battleBack .ico{width:24px;height:24px}
 #boatsStrip .mbState{display:none}
 .miniBoat .segs{margin-top:2px!important}
+ .tally .tMain{font-size:14px!important;white-space:nowrap;flex-wrap:nowrap}
+ .tally .tSub{font-size:11.5px!important}
 #s-battle .wpn b{display:block;line-height:0}
 @media(max-height:820px){
  #battleSub{display:none}
@@ -4156,4 +4158,85 @@ if(panel&&!document.getElementById('shareBtn')){
 }
 })();
 </script>
+
+<style id="jjhq-ipad">/* iPad pass (25 Dec): bigger stage on tablet, phone untouched.
+   Portrait widens the 560 column to 760; landscape uses the height
+   for the board: min(92vw, 100dvh - chrome). CSS only — ship art and
+   FX already position from live rects/cell size. */
+@media(min-width:700px){
+ .screen{max-width:760px;padding:18px 20px 26px}
+ #s-entry{padding:0 0 18px}
+ #s-entry .toprow{padding:26px 28px 0}
+ #s-entry .toprow h1{font-size:48px}
+ #s-entry .heroScene .sea{height:170px}
+ #s-entry .heroScene .heroShip{width:min(108%,780px);left:50%;transform:translateX(-50%);bottom:118px}
+ #s-entry .heroScene .heroEnemy{bottom:196px}
+ #s-entry .heroScene .heroAim{width:72px;height:72px;bottom:252px;right:6%}
+ #s-entry .heroScene .moon{width:72px;height:72px;right:44px;top:36px}
+ #s-entry #playBtn{width:112px!important;height:112px!important;min-width:112px;min-height:112px;left:calc(50% - 56px)!important;top:33%!important}
+ #s-entry #playBtn svg{width:50px!important;height:50px!important}
+ .jjhq-top-chip{font-size:17px!important;padding:13px 24px!important;min-height:52px!important}
+ #entryGames,#nameBox{margin:14px 28px 0}
+ #entryGames h2{font-size:22px}
+ .gameRow{min-height:72px;padding:12px 16px}
+ .gameRow .who b{font-size:19px}
+ .gameRow .who span,#entryGames .gameRow .who span{font-size:14.5px}
+ .toprow h1{font-size:38px}
+ #s-lobby .card{padding:22px;border-radius:26px}
+ #s-lobby .card h2{font-size:24px}
+ #s-lobby .opp{min-height:56px;font-size:17px;padding:12px 18px}
+ #s-lobby #newGameBtn{min-height:66px;font-size:26px}
+ .settingsPanel,#gameSettingsPop{width:min(92vw,540px);padding:24px}
+ .settingsPanel .chip{min-height:62px;font-size:18px}
+ #gameSettingsPop .gsBtn{min-height:58px;font-size:18px}
+ .howGrid{gap:16px}
+ .howCard{font-size:17px;padding:20px 16px}
+ #s-battle{--board:min(100%,calc(100dvh - 360px))}
+ #s-place{--board:min(100%,calc(100dvh - 330px))}
+ #s-battle .boardWrap,#s-place .boardWrap{width:var(--board)!important;padding:10px;border-radius:24px}
+ #s-battle .board,#s-place .board{grid-template-columns:26px repeat(10,1fr);grid-template-rows:26px repeat(10,1fr);gap:3px}
+ #s-battle .board .lab,#s-place .board .lab{font-size:15px}
+ #tallyBar,#boatsStrip,#s-battle .weapons,#logBox,.logHelpRow,#s-battle .tabs,#s-battle .fireBtn{width:var(--board);margin-left:auto;margin-right:auto}
+ #s-place .placeTools,#s-place .placeHint,#s-place .play{width:var(--board);margin-left:auto;margin-right:auto}
+ .tally .tMain{font-size:16px!important}
+ .tally .tSub{font-size:13px!important}
+ #s-battle .wpnName{font-size:14px}
+ #s-battle .wpn .cnt{font-size:12px}
+ #s-battle .toprow h1{font-size:24px}
+ #s-battle #battleStatus{font-size:17px}
+ #s-place .toprow h1{font-size:36px}
+ #placeStatus{font-size:22px}
+ .placeTools .chip{min-height:52px;font-size:16px}
+ #s-place #readyBtn{min-height:64px;font-size:26px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ .screen{max-width:1120px}
+ #s-entry .toprow h1{font-size:44px}
+ #s-entry .heroScene .sea{height:118px}
+ #s-entry .heroScene .heroShip{width:min(108%,980px);left:50%;transform:translateX(-50%);bottom:72px}
+ #s-entry .heroScene .heroEnemy{bottom:150px}
+ #s-entry .heroScene .heroAim{bottom:176px;right:8%}
+ #s-entry #playBtn{top:29%!important}
+ #entryGames,#nameBox{width:min(920px,calc(100% - 56px));margin:10px auto 0}
+ #s-lobby .card,#s-how .howGrid{max-width:900px;margin-left:auto;margin-right:auto}
+ #s-battle{--board:min(92vw,calc(100dvh - 366px))}
+ #s-battle .toprow{padding:0 2px 2px}
+ #s-battle #battleStatus{margin-top:2px}
+ #tallyBar{margin-top:3px!important}
+ .tallyBar button.tally{padding:2px 6px!important}
+ #boatsStrip{margin-top:3px!important;padding:3px 6px!important}
+ .miniBoat{padding:2px 2px 3px}
+ .miniBoat .mbArt{height:20px!important}
+ .miniBoat .mbArt svg{height:20px!important;max-height:20px}
+ .miniBoat .mbName{font-size:10px!important}
+ .miniBoat .segs{margin-top:2px!important}
+ #s-place{--board:min(92vw,calc(100dvh - 362px))}
+ #s-place .toprow h1{font-size:29px}
+ #placeStatus{font-size:18px;margin:2px 2px 5px}
+ .placeTools .chip{min-height:46px}
+ .placeHint{margin-top:5px;padding:4px 10px}
+ #s-place #readyBtn{min-height:54px;font-size:22px;margin-top:7px}
+ #s-place [data-back]{margin-top:7px!important;min-height:44px}
+}
+</style>
 </body></html>

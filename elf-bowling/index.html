@@ -55,7 +55,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 #toast{position:fixed;left:14px;right:14px;bottom:18px;background:#fff;color:#333;border-radius:18px;padding:14px;font-weight:900;display:flex;gap:10px;align-items:center;z-index:9}
 #toast[hidden]{display:none}#toast button{border:0;border-radius:999px;background:#ffe066;padding:8px 14px;font-weight:900}
 ol{font-weight:900;line-height:1.8}
-@media(max-height:640px){.screen{padding:8px 12px 10px}h1{font-size:26px}.tagline{font-size:14px;margin:5px 2px}.hero{padding:2px}.hero svg{width:min(72%,300px)}.play{padding:13px;font-size:24px}.chiprow{margin-top:8px}.best{margin-top:6px}#wrap{min-height:0}.scorecard{margin-top:6px}.scorecard div{padding:3px 1px}#ctlLabel{font-size:13px}#goBtn{padding:11px 6px;font-size:22px}#bendBar button{width:76px;height:76px;flex-basis:76px}}
+@media(max-height:640px){.screen{padding:8px 12px 10px}h1{font-size:26px}.tagline{font-size:14px;margin:5px 2px}.hero{padding:2px}.hero svg{width:min(72%,300px)}.play{padding:13px;font-size:24px}.chiprow{margin-top:8px}.best{margin-top:6px}#wrap{min-height:0}.scorecard{margin-top:6px}
+ .scorecard div{padding:7px 2px}.scorecard div{padding:3px 1px}#ctlLabel{font-size:13px}#goBtn{padding:11px 6px;font-size:22px}#bendBar button{width:76px;height:76px;flex-basis:76px}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important}}
 .home-pill{flex:0 0 auto;min-width:max-content}.hud{min-width:0}.hud .chip{flex:0 0 auto}.chip,.ans,.play,#goBtn{white-space:normal;overflow-wrap:break-word;text-align:center}#ctlLabel{overflow-wrap:break-word;line-height:1.25}.scorecard div{min-width:0;overflow:hidden}
 
@@ -993,4 +994,48 @@ scene.innerHTML=
  '<g class="elf-snow">'+snow1+'</g><g class="elf-snow2">'+snow2+'</g>';
 hero.insertBefore(scene,hero.firstChild);
 }catch(e){}})();</script>
+
+<style id="jjhq-ipad">/* iPad pass (25 Dec): bigger stage on tablet, phone untouched.
+   Entry scene is already full-bleed — title/Play/chip scale up.
+   Game lane widens from the 560 column; landscape sizes the lane
+   from the height. CSS only — canvas lane/collision are normalised
+   coordinates read from the wrap rect. */
+@media(min-width:700px){
+ .screen{max-width:760px;padding:20px 24px 24px}
+ #s-entry{max-width:none;padding:0}
+ #s-entry .toprow{padding:24px 28px 0}
+ #s-entry h1{font-size:56px}
+ #s-entry .tagline{font-size:20px;margin:8px 28px 0}
+ #s-entry #playBtn{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;left:calc(50% - 50px)!important;bottom:14%}
+ #s-entry #playBtn svg{width:44px!important;height:44px!important}
+ .jjhq-top-chip{font-size:17px!important;padding:13px 24px!important;min-height:52px!important}
+ #s-entry .best{font-size:17px}
+ h1{font-size:40px}
+ .hud{font-size:18px}
+ #wrap{margin-top:14px;border-radius:32px}
+ .scorecard div{font-size:16px;padding:10px 2px}
+ #bendBar{left:14px;right:14px;bottom:24px}
+ #bendBar button{width:112px;height:112px;flex-basis:112px}
+ #bendPips{bottom:128px;font-size:17px;padding:5px 18px}
+ #controls{width:min(40%,224px)}
+ #ctlLabel{font-size:16px;padding:7px 8px}
+ #goBtn{font-size:30px;padding:18px 6px}
+ .card{font-size:18px;padding:24px}
+ .ans{font-size:24px;padding:22px}
+ .play{font-size:32px;padding:24px}
+ .endboard-row{font-size:18px;padding:7px 10px}
+ .endboard-h{font-size:22px}
+ #overEmoji{font-size:60px!important}
+}
+@media(min-width:700px) and (orientation:landscape){
+ .screen{max-width:1120px}
+ #s-entry h1{font-size:52px}
+ #s-entry #playBtn{bottom:12.5%}
+ #s-game{padding:14px 24px 8px}
+ #s-game .hud,.scorecard{width:min(96vw,calc((100dvh - 150px)*1.22));margin-left:auto;margin-right:auto}
+ #wrap{width:min(96vw,calc((100dvh - 150px)*1.22));margin:8px auto 0}
+ .scorecard{margin-top:6px}
+ #s-over,#s-board,#s-how,#s-gear{max-width:860px}
+}
+</style>
 </body></html>

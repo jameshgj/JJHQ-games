@@ -4043,5 +4043,39 @@ if(card){
 }
 })();
 </script>
+
+<style id="jjhq-ipad">/* iPad pass C: entry/HUD scale. Skill rail + hint stay inside the
+   zones hudInsets() reserves (left 76 / bottom 68 / top 58 portrait). */
+@media (min-width:700px){
+ .wrap{max-width:none;padding:0 28px 10px}
+ #screen-entry.on{min-height:calc(100dvh - 62px)}
+ body.in-game .wrap{padding:0}
+ .brand{font-size:1.35rem}
+ #screen-entry .home-pill,#screen-entry #gearBtn,#screen-entry #howBtn,.toprow .home-pill{
+   width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important}
+ #screen-entry .home-pill,.toprow .home-pill{right:18px!important}
+ #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:162px!important}
+ #screen-entry .home-pill svg,#screen-entry #gearBtn svg{width:34px;height:34px}
+ #screen-entry #howBtn::after{font-size:32px}
+ #screen-entry h1{font-size:64px;padding-right:252px;margin-top:14px}
+ #screen-entry #playBtn{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;left:calc(50% - 56px)!important}
+ #screen-entry #playBtn svg{width:50px!important;height:50px!important}
+ #screen-entry .entry-row{gap:16px}
+ #screen-entry .entry-row .small-btn{max-width:260px;min-height:68px;font-size:1.3rem}
+ #screen-entry .entry-row .small-btn svg{width:30px;height:30px}
+ .jjhq-top-chip{font-size:19px!important;padding:13px 26px!important;min-height:54px!important}
+ #screen-gear .card,#screen-how .card,#screen-board .card,#screen-levels .card{max-width:820px;margin-left:auto;margin-right:auto}
+ .hud .home-pill,.hud .stats,.hud .ctl-btn{font-size:1.02rem}
+ .skill-bar{width:70px;top:calc(66px + env(safe-area-inset-top,0px))}
+ .skill-btn{width:62px;height:62px}
+ .skill-btn .ic{font-size:1.45rem}.skill-btn .nm{font-size:.74rem}.skill-btn .ct{font-size:.8rem}
+ .hint{left:calc(84px + env(safe-area-inset-left,0px));font-size:1.05rem;min-height:56px}
+ .done-btn{font-size:1.2rem;min-height:56px;padding:12px 22px}
+}
+@media (min-width:700px) and (orientation:landscape){
+ #screen-entry h1{font-size:58px}
+ #screen-entry #playBtn{top:32%!important}
+}
+</style>
 </body>
 </html>

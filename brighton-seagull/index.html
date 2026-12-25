@@ -3402,5 +3402,35 @@ start();
 #screen-play #play-btn svg path{fill:#fff!important}
 @media(max-width:380px){#screen-play #play-btn svg{width:32px!important;height:32px!important}}
 </style>
+
+<style id="jjhq-ipad">/* iPad pass C: full-width stage (canvas resize reads #game-wrap
+   clientWidth; entry canvas reads its own clientWidth), bigger chrome. */
+@media (min-width:700px){
+ #app{max-width:none;box-shadow:none}
+ .home-pill,#gear-btn,#howto-btn{width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important;font-size:26px!important}
+ .home-pill{right:18px!important}#gear-btn{right:90px!important}#howto-btn{right:162px!important}
+ .home-pill svg,#gear-btn svg,#howto-btn svg{width:34px;height:34px}
+ #screen-play .title-row{padding:22px 28px 0}
+ #screen-play .title-row h1{font-size:64px;max-width:calc(100vw - 268px)}
+ #screen-play #play-btn{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important}
+ #screen-play #play-btn svg{width:48px!important;height:48px!important;margin-left:6px!important}
+ #screen-play .menu-body{gap:14px;padding:40px 24px calc(26px + env(safe-area-inset-bottom,0px))}
+ .mode-pills{gap:14px}
+ .mode-pill{min-height:64px;padding:14px 38px;font-size:24px}
+ .jjhq-top-chip{font-size:19px!important;padding:13px 26px!important;min-height:54px!important}
+ .screen{padding:22px 34px calc(24px + env(safe-area-inset-bottom,0px))}
+ .q-title{font-size:56px}.option .opt-name{font-size:30px}.option .opt-desc{font-size:17px}
+ .options{max-width:680px;width:100%;margin-left:auto;margin-right:auto}
+ .panel{max-width:560px;padding:34px 36px}.panel h2{font-size:46px}
+ .sheet{max-width:760px;margin:0 auto;border-radius:32px 32px 0 0}
+ .hud{padding:16px 20px 0}.hud-score{font-size:38px}.hud-score small{font-size:17px}
+ #screen-game .hud-row{margin-right:76px}
+ .meter{height:22px}.meter-label{font-size:21px}
+ .countdown{font-size:170px}
+}
+@media (min-width:700px) and (orientation:landscape){
+ #screen-play #play-btn{top:44%!important}
+}
+</style>
 </body>
 </html>

@@ -2268,4 +2268,62 @@ if(box&&!document.getElementById('shareBtn')){
 }
 })();
 </script>
+
+<style id="jjhq-ipad">/* iPad pass (25 Dec): bigger stage on tablet, phone untouched.
+   Portrait widens the 480 column to 760; landscape sizes the board
+   frame from the height: min(92vw, (100dvh - chrome) * 1.14).
+   CSS only — slider/drop FX already read live rects. */
+@media(min-width:700px){
+ .wrap{max-width:760px;padding:14px 20px 28px}
+ .toprow h1{font-size:40px}
+ .garland i{width:14px;height:14px}
+ #s-entry.on{min-height:calc(100dvh - 64px)}
+ #entryHero{width:min(100%,680px);max-height:58dvh;padding:22px 20px;align-items:stretch}
+ #miniBoard{gap:8px;padding:14px;grid-template-rows:repeat(6,1fr)}
+ #miniBoard i{aspect-ratio:auto}
+ #playFamily{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;left:calc(50% - 56px)!important;top:calc(50% - 56px)!important}
+ #playFamily svg{width:50px!important;height:50px!important}
+ .jjhq-top-chip{font-size:17px!important;padding:13px 24px!important;min-height:52px!important}
+ #entryGames{width:min(100%,680px)}
+ #entryGames h2{font-size:22px}
+ #entryGames .empty{min-height:76px;font-size:17px}
+ .gameRow{min-height:68px;font-size:17px;padding:14px}
+ .card{padding:20px}
+ .card h2{font-size:20px}
+ .sidePick button{min-height:132px;font-size:20px}
+ .sidePick svg{width:72px;height:72px}
+ input.name{font-size:22px;padding:18px}
+ .big{font-size:24px;padding:20px}
+ #s-game{--frame:min(100%,calc((100dvh - 330px)*1.14))}
+ #boardFrame{width:var(--frame);padding:16px 14px 18px}
+ #versus{width:100%}
+ .vchip .ava{width:52px!important;height:52px!important;flex-basis:52px!important}
+ .vchip b{font-size:17px!important}
+ .vchip small{font-size:13.5px!important}
+ #status{font-size:20px;padding:8px 20px}
+ #sub{font-size:15px}
+ #dropSlider{height:64px}
+ #sliderPiece{width:60px!important;height:60px!important}
+ #board{gap:7px;padding:10px}
+ #banner{width:100%;font-size:23px}
+ #gameBtns .ghost{min-height:54px;font-size:16.5px}
+ .legs{width:var(--frame)}
+ .menuRow{min-height:78px;font-size:18px;padding:16px}
+ .menuRow .medal{flex-basis:52px;width:52px;height:52px}
+ .how .rule{font-size:18px;padding:16px}
+ .challengeCard{width:min(100%,540px);padding:34px 30px 28px}
+ .challengeCard .bigAva{width:124px;height:124px}
+ .challengeCard h2{font-size:31px}
+ .celeCard{width:min(100%,470px);padding:28px 26px 22px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ .wrap{max-width:1120px}
+ #entryHero{width:min(100%,calc((100dvh - 290px)*1.15));max-height:none}
+ #entryGames{width:min(100%,calc((100dvh - 290px)*1.15))}
+ #s-lobby .card,#s-settings,#s-how{max-width:880px;margin-left:auto;margin-right:auto}
+ .wrap{padding-bottom:12px}
+ #s-entry.on{min-height:calc(100dvh - 64px)}
+ #s-game{--frame:min(92vw,calc((100dvh - 322px)*1.14))}
+}
+</style>
 </body></html>

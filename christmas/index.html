@@ -2538,5 +2538,47 @@ body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{
 #startBtns #levelBtn .lvlGoal{color:#fff3c4;font-weight:900;font-size:14.5px}
 @media(max-width:380px){#startBtns #levelBtn{font-size:14px;min-height:52px;padding:11px 8px}#startBtns #levelBtn .lvlGoal{font-size:13px}}
 </style>
+
+<style id="jjhq-ipad">/* iPad pass (25 Dec): bigger stage on tablet, phone untouched.
+   Portrait widens the 560 column to 760 so the tree grows with the
+   scene; landscape compacts header + controls into rows so the
+   scene (and tree, sized from scene height) gets the height back.
+   CSS only — baubles position from the tree rect. */
+@media(min-width:700px){
+ #app{max-width:760px;padding:16px 20px 28px}
+ #headStart .titleRow h1{font-size:36px!important}
+ .legend .pill{font-size:14.5px!important;padding:7px 13px!important}
+ #scene #playBtn{width:96px!important;height:96px!important;min-width:96px!important;min-height:96px!important;left:calc(50% - 48px)!important;top:calc(50% - 48px)!important}
+ #scene #playBtn svg{width:42px!important;height:42px!important}
+ .jjhq-top-chip{font-size:17px!important;padding:13px 24px!important;min-height:52px!important}
+ #startBtns #levelBtn{font-size:18px;min-height:58px;padding:14px 28px}
+ #startBtns #levelBtn .lvlGoal{font-size:16.5px}
+ #hud .stat b{font-size:30px}
+ #hud .stat span{font-size:13px}
+ .chip{font-size:17px;min-height:54px}
+ .sheet{max-width:680px;padding:28px 30px calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .sheet h2{font-size:29px}
+ .lvlRow{min-height:78px;padding:14px 16px}
+ .lvlRow .lvlName{font-size:19px}
+ .lvlRow .lvlSub{font-size:15px}
+ .obInner{max-width:680px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ #app{max-width:1120px;padding:12px 24px 16px}
+ #headStart{display:flex!important;align-items:center;gap:18px}
+ #headStart[style*="display: none"]{display:none!important}
+ #headStart .titleRow h1{font-size:32px!important}
+ .legend{margin:0 124px 0 auto!important;flex-wrap:nowrap!important}
+ #controls{padding-top:6px}
+ #startBtns{display:flex!important;align-items:center;justify-content:center;gap:14px}
+ #startBtns[style*="display: none"]{display:none!important}
+ #startBtns #levelBtn{margin:0;min-height:52px}
+ #startBtns .jjhq-top-chip{margin:0!important}
+ #gameBtns{max-width:760px;margin:0 auto}
+ #hud .stat b{font-size:24px}
+ #timerBar{margin-top:4px}
+ #lyrics{margin-top:4px;padding:4px 10px 5px}
+}
+</style>
 </body>
 </html>
