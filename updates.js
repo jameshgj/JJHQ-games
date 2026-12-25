@@ -475,6 +475,9 @@ var UPDATES={
     Promise.all([connectAlerts(me),battleshipAlerts(me)]).then(function(res){
       if(res[0]===null&&res[1]===null)return;
       var alerts=(res[0]||[]).concat(res[1]||[]);
+      window.__jjhqActionAlerts=alerts;
+      try{localStorage.setItem("jjhq_bell_cache",JSON.stringify(alerts))}catch(e){}
+      try{document.dispatchEvent(new CustomEvent("jjhq-alerts"))}catch(e){}
       var d=dismissed(),mu=muted();
       alerts=alerts.filter(function(a){
         return d.indexOf(a.key)<0&&mu.indexOf(a.muteKey)<0&&

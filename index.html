@@ -751,6 +751,29 @@ header .hero-chars svg{height:auto;width:100%;display:block}
 .hero-family .pres-ava .ava-letter{font-size:13px}
 .hero-family .pres-label{margin:2px 0 1px}
 .hero-family .pres-chip .wave-btn{padding:2px 6px;margin-left:3px}
+<style id="bell-css">/* Notifications bell (James, 25 Dec 08:58 PT) */
+.name-box .bell-btn{position:relative;width:44px;height:44px;min-height:44px;flex:0 0 auto;
+ display:inline-flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;
+ border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.20);color:#fff}
+.bell-badge{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 4px;
+ display:flex;align-items:center;justify-content:center;border-radius:999px;box-sizing:border-box;
+ background:#e2574c;color:#fff;font-size:11.5px;font-weight:900;border:2px solid #fff}
+.bell-badge[hidden]{display:none}
+#bellPanel{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);right:10px;z-index:40;
+ width:min(340px,calc(100vw - 20px));max-height:70vh;overflow:auto;border-radius:18px;padding:10px;
+ background:linear-gradient(165deg,#241743,#3d1e6e);color:#fff;border:1px solid rgba(255,255,255,.4);
+ box-shadow:0 14px 40px rgba(20,14,40,.55)}
+#bellPanel[hidden]{display:none}
+#bellPanel h3{margin:2px 4px 8px;font-size:16px}
+.bell-item{display:flex;gap:9px;align-items:center;padding:10px;margin:6px 0;border-radius:14px;
+ background:rgba(255,255,255,.14);color:#fff;text-decoration:none;min-height:44px;box-sizing:border-box}
+.bell-item .bi-ic{font-size:22px;flex:0 0 auto}
+.bell-item .bi-t{font-weight:900;font-size:14.5px;line-height:1.2}
+.bell-item .bi-s{font-size:12.5px;opacity:.88;line-height:1.25}
+.bell-empty{padding:10px;font-weight:700;opacity:.9}
+<style id="bell-fit">.name-box{gap:3px!important;max-width:74%}
+.name-box .play-name{font-size:13px}
+@media(max-width:430px){header h1{padding-right:238px;font-size:clamp(15px,4.2vw,38px)}}
 </style></head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -781,6 +804,7 @@ header .hero-chars svg{height:auto;width:100%;display:block}
         </div>
       </form>
       <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <button class="bell-btn" id="bellBtn" type="button" aria-label="Notifications" title="Notifications">🔔<span class="bell-badge" id="bellBadge" hidden></span></button>
       <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -5050,6 +5074,51 @@ if(document.readyState==="loading")
 /* Exposed for Muse/sim checks. */
 window.__jjhqRecovery={pendingRequests:pendingRequests,
   approvalFor:approvalFor,iconForName:iconForName};
+})();
+</script>
+<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Needs you</h3><div id="bellList"></div></div>
+<script>
+(function(){
+ var btn=document.getElementById('bellBtn'),badge=document.getElementById('bellBadge'),
+     panel=document.getElementById('bellPanel'),list=document.getElementById('bellList');
+ function me(){try{return (localStorage.getItem('jjhq_player_name')||'').trim().split(/\s+/)[0]}catch(e){return ''}}
+ function waves(){
+  try{var c=JSON.parse(localStorage.getItem('jjhq_presence_cache_v3')||'null');
+   var rows=((c&&c.visits)||[]).concat((c&&c.scores)||[]);
+   var seen={},out=[];
+   rows.forEach(function(r){var m=r.meta||{};
+    if(m.kind!=='wave'||!m.to_name||m.to_name.toLowerCase()!==me().toLowerCase())return;
+    if(Date.now()-Date.parse(r.played_at)>7*864e5)return;
+    var k=(m.from_name||r.name)+'|'+r.played_at;if(seen[k])return;seen[k]=1;
+    var act=m.action||'wave';
+    out.push({key:'wave:'+k,game:'wave',when:Date.parse(r.played_at)||0,
+     title:(m.from_name||r.name)+' said hello!',
+     sub:act==='wave'?'👋 Wave':act,href:'#'});});
+   return out;}catch(e){return[]}
+ }
+ function items(){
+  var alerts=window.__jjhqActionAlerts;
+  if(!alerts){try{alerts=JSON.parse(localStorage.getItem('jjhq_bell_cache')||'[]')}catch(e){alerts=[]}}
+  return (alerts||[]).concat(waves()).sort(function(a,b){return (b.when||0)-(a.when||0)});
+ }
+ function icon(a){return a.game==='north-pole-battleships'?'🚢':a.game==='connect-four'?'🔴':'👋'}
+ function render(){
+  var it=items();
+  badge.hidden=!it.length;badge.textContent=it.length>9?'9+':String(it.length);
+  btn.setAttribute('aria-label','Notifications'+(it.length?(' — '+it.length+' need you'):''));
+  list.innerHTML=it.length?'':'<div class="bell-empty">All quiet — nothing needs you. 🎉</div>';
+  it.forEach(function(a){
+   var el=document.createElement(a.href&&a.href!=='#'?'a':'div');
+   el.className='bell-item';if(el.tagName==='A')el.href=a.href;
+   el.innerHTML='<span class="bi-ic">'+icon(a)+'</span><span><span class="bi-t"></span><br><span class="bi-s"></span></span>';
+   el.querySelector('.bi-t').textContent=a.title||'Your turn!';
+   el.querySelector('.bi-s').textContent=a.sub||a.note||'';
+   list.appendChild(el);});
+ }
+ btn.addEventListener('click',function(e){e.stopPropagation();render();panel.hidden=!panel.hidden});
+ document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target))panel.hidden=true});
+ document.addEventListener('jjhq-alerts',render);
+ render();setInterval(render,20000);
 })();
 </script>
 <script src="updates.js" defer></script>
