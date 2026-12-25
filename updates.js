@@ -126,7 +126,8 @@ var UPDATES={
   function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
   function fetchBoard(board){
     return fetch(EP+"?game=progressive-drawing-game&board="+encodeURIComponent(board)+
-      "&limit=100&_="+Date.now()).then(function(r){return r.json()})
+      "&limit=500&since="+new Date(Date.now()-21*864e5).toISOString().slice(0,10)+
+      "&_="+Date.now()).then(function(r){return r.json()})
       .then(function(d){return (d&&d.scores)||[]}).catch(function(){return null});
   }
   var seg=location.pathname.split("/").filter(Boolean);
@@ -326,6 +327,12 @@ var UPDATES={
         if(!valid||hasWin(board)||g.moves.length>=42)return;
         var when=Date.parse(g.created)||0;
         var isChallenge=!g.guest&&g.target&&eq(g.target,me)&&g.moves.length>0;
+        if(!g.guest&&g.target&&eq(g.host,me)){
+          alerts.push({key:"c4:"+g.gid+":awaiting",muteKey:"c4:"+g.gid+":await",
+            game:"connect-four",challenge:true,awaiting:true,when:when,
+            title:"Challenge sent",sub:"Connect Four vs "+g.target,
+            note:"Waiting for them to accept.",href:base+"connect-four/?game="+encodeURIComponent(g.gid)});
+          return;}
         var isTurn=g.guest&&(eq(g.host,me)||eq(g.guest,me))&&eq(turn,me);
         if(!isChallenge&&!isTurn)return;
         var opp=isChallenge?g.host:(eq(g.host,me)?g.guest:g.host);
@@ -430,6 +437,12 @@ var UPDATES={
           if(!opp||opp==="Anyone")opp="your opponent";
           if(latest&&latest.winner)return null;
           var isChallenge=!join&&g.to&&eq(g.to,me);
+          if(!join&&g.to&&eq(g.from,me)){
+            return {key:"bs:"+g.id+":awaiting",muteKey:"bs:"+g.id+":await",
+              game:"north-pole-battleships",challenge:true,awaiting:true,
+              when:g.created||0,title:"Challenge sent",
+              sub:"Battleships vs "+g.to,note:"Waiting for them to join.",
+              href:base+"north-pole-battleships/?game="+encodeURIComponent(g.id)};}
           var isTurn=join&&((latest&&eq(latest.turn,me))||(!latest&&eq(joiner,me)));
           if(!isChallenge&&!isTurn)return null;
           var seq=latest?(latest.seq||0):0;
@@ -1133,4 +1146,43 @@ else show();
    var need=false;m.forEach(function(x){if(x.type==='childList')need=true;});
    if(need)swap();}).observe(document.body,{childList:true,subtree:true});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+
+/* Play-time tracker (James, 25 Dec): cumulative active seconds per
+   device in localStorage, posted to the visit board as kind
+   "playtime" with score = total seconds, so the splash "Most time
+   playing" honour aggregates max-per-device. Active = visible +
+   interacted in last 4 minutes (same rule as presence). */
+(function(){
+  try{
+    if(location.hostname!=="jameshgj.github.io")return;
+    if(window.__jjhqPlayTime)return;window.__jjhqPlayTime=1;
+    var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
+    var seg=location.pathname.split("/").filter(function(p){return p&&p!=="index.html"});
+    var page=seg.length?seg[seg.length-1]:"splash";
+    if(page==="JJHQ-games")page="splash";
+    var lastInteract=Date.now(),sincePost=0;
+    ["pointerdown","touchstart","keydown","scroll","jjhq-activity"].forEach(function(ev){
+      window.addEventListener(ev,function(){lastInteract=Date.now()},{passive:true,capture:true});});
+    function total(){return +localStorage.getItem("jjhq_play_secs")||0}
+    function post(){
+      var name=(localStorage.getItem("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
+      if(!name)return;
+      var id=localStorage.getItem("jjhq_device_id");if(!id)return;
+      try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,
+        body:JSON.stringify({game:"progressive-drawing-game",board:"visit-"+page,
+          name:name,score:total(),
+          run_id:("play-"+id+"-"+Date.now().toString(36)).slice(0,64),
+          played_at:new Date().toISOString(),
+          meta:{device_id:id,page:page,kind:"playtime"}})}).catch(function(){})}catch(e){}
+    }
+    setInterval(function(){
+      if(document.hidden||Date.now()-lastInteract>=4*60*1000)return;
+      try{localStorage.setItem("jjhq_play_secs",String(total()+60))}catch(e){}
+      if(++sincePost>=5){sincePost=0;post();}
+    },60000);
+    document.addEventListener("visibilitychange",function(){if(document.hidden)post()});
+    window.addEventListener("pagehide",post);
+    setTimeout(post,8000);
+  }catch(e){}
 })();

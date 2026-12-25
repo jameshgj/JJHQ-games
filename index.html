@@ -798,6 +798,12 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .honour:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 @keyframes honourPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1)}}
 .honour.celebrate{animation:honourPop .55s ease}
+.honours{grid-template-columns:repeat(4,1fr)!important}
+.honour .h-what{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
+.honour .h-name{font-size:12px}
+.honour{min-height:52px;align-items:start}
+.honour .h-what{font-size:8.5px}
+#bellPanel{z-index:100001!important}
 .prof-title{display:flex;align-items:center;gap:8px;min-width:0}
 .prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
   display:inline-flex;align-items:center;justify-content:center;
@@ -814,8 +820,94 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
   filter:drop-shadow(0 2px 2px rgba(43,33,64,.35))}
 .prof-honour h3{margin:0;font-size:17px;line-height:1.2}
 .prof-honour p{margin:3px 0 0;font-size:13px;line-height:1.4;font-weight:600}
+
+/* ===== Dive In portal (James, 25 Dec) ===== */
+#diveOverlay{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 0%,#8a5cf6 0%,#6a3fd4 42%,#3d1e86 78%,#2a1460 100%);transition:opacity .55s ease}
+#diveOverlay.gone{opacity:0;pointer-events:none}
+#diveOverlay .dive-stars i{position:absolute;border-radius:50%;background:#fff;opacity:.8;animation:diveTwinkle 1.6s ease-in-out infinite alternate}
+@keyframes diveTwinkle{from{opacity:.15;transform:scale(.6)}to{opacity:.95;transform:scale(1.35)}}
+.dive-ring{position:absolute;left:50%;top:46%;border:3px solid rgba(255,224,102,.55);border-radius:50%;transform:translate(-50%,-50%);animation:diveRing 2.6s ease-out infinite;pointer-events:none}
+.dive-ring.r2{animation-delay:.85s;border-color:rgba(123,241,211,.5)}
+.dive-ring.r3{animation-delay:1.7s;border-color:rgba(255,179,217,.5)}
+@keyframes diveRing{0%{width:190px;height:190px;opacity:.9}100%{width:min(92vw,560px);height:min(92vw,560px);opacity:0}}
+.dive-inner{position:relative;text-align:center;padding:20px;width:100%;max-width:430px}
+.dive-title{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;color:#fff;font-size:clamp(34px,10vw,48px);line-height:1.02;margin:0 0 4px;text-shadow:0 4px 0 rgba(43,33,64,.45)}
+.dive-title .hl{display:inline-block;animation:letterWave 2.2s ease-in-out infinite;animation-delay:calc(var(--i)*.08s)}
+.dive-sub{color:#ffe9a8;font-weight:800;font-size:17px;margin:0 0 18px;text-shadow:0 2px 0 rgba(43,33,64,.4)}
+#diveBtn{position:relative;border:0;cursor:pointer;width:min(78vw,320px);height:min(78vw,320px);max-height:46vh;aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(circle at 32% 26%,#fff3b0 0%,#ffd93d 34%,#ff9f2e 68%,#f26430 100%);
+ box-shadow:0 14px 0 #b33a12,0 26px 44px rgba(0,0,0,.45),inset 0 -14px 28px rgba(179,58,18,.45),inset 0 10px 22px rgba(255,255,255,.65);
+ font-family:"Baloo 2",system-ui,sans-serif;color:#5b1e00;animation:diveBob 1.5s ease-in-out infinite;overflow:hidden;-webkit-tap-highlight-color:transparent}
+@keyframes diveBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-9px) scale(1.025)}}
+#diveBtn:active{transform:translateY(8px) scale(.97);box-shadow:0 5px 0 #b33a12,0 14px 26px rgba(0,0,0,.4)}
+#diveBtn .dive-word{display:block;font-size:clamp(44px,14vw,64px);font-weight:800;line-height:.95;letter-spacing:.5px;text-shadow:0 3px 0 rgba(255,255,255,.55)}
+#diveBtn .dive-note{display:block;font-size:17px;font-weight:800;margin-top:8px}
+#diveBtn .dive-shine{position:absolute;top:-30%;left:-70%;width:45%;height:170%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:diveShine 2.4s ease-in-out infinite}
+@keyframes diveShine{0%,55%{left:-70%}90%,100%{left:130%}}
+.dive-cast{position:absolute;inset:0;pointer-events:none}
+.dive-cast svg{position:absolute;overflow:visible}
+.dive-duck{left:2%;bottom:7%;width:104px;animation:diveHop 1.15s ease-in-out infinite}
+.dive-gull{right:1%;top:8%;width:126px;animation:diveSwoop 3.2s ease-in-out infinite}
+.dive-hum{left:3%;top:9%;width:104px;animation:diveHover 1.8s ease-in-out infinite}
+.dive-panda{right:4%;bottom:6%;width:92px;animation:diveHop 1.35s .3s ease-in-out infinite}
+@keyframes diveHop{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(3deg)}}
+@keyframes diveSwoop{0%,100%{transform:translate(0,0) rotate(-4deg)}50%{transform:translate(-22px,20px) rotate(4deg)}}
+@keyframes diveHover{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+.dive-confetti{position:absolute;width:11px;height:15px;border-radius:3px;pointer-events:none;z-index:5}
+.dive-splash{position:absolute;left:50%;top:46%;width:60px;height:60px;border:6px solid #fff;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:diveSplash .7s ease-out forwards}
+@keyframes diveSplash{to{width:min(150vw,760px);height:min(150vw,760px);opacity:0;border-width:2px}}
+@media (prefers-reduced-motion:reduce){#diveBtn,.dive-cast svg,.dive-ring{animation:none}}
 </style></head>
 <body>
+<div id="diveOverlay" hidden role="dialog" aria-label="Dive in to JJHQ Games">
+ <div class="dive-stars" aria-hidden="true"></div>
+ <div class="dive-ring" aria-hidden="true"></div><div class="dive-ring r2" aria-hidden="true"></div><div class="dive-ring r3" aria-hidden="true"></div>
+ <div class="dive-cast" aria-hidden="true">
+  <svg class="dive-hum" viewBox="0 0 120 80"><ellipse cx="48" cy="46" rx="34" ry="21" fill="#12b886" transform="rotate(-14 48 46)"/><ellipse cx="41" cy="52" rx="17" ry="11" fill="#d8f7ec" transform="rotate(-14 41 52)"/><circle cx="76" cy="29" r="17" fill="#0ca678"/><path d="M72 15q4-14 17-17q-1 13-9 17z" fill="#e84393"/><circle cx="81" cy="27" r="4" fill="#17301f"/><path d="M91 32 L119 40 L92 44Z" fill="#f5b942"/><ellipse cx="40" cy="34" rx="20" ry="9" fill="#e84393"/></svg>
+  <svg class="dive-gull" viewBox="0 0 140 90"><path d="M48 40 Q22 2 60 12 Q80 20 70 44Z" fill="#e8f4ff"/><ellipse cx="66" cy="52" rx="40" ry="23" fill="#fff" transform="rotate(-7 66 52)"/><circle cx="102" cy="38" r="19" fill="#fff"/><circle cx="107" cy="35" r="4" fill="#17301f"/><circle cx="93" cy="47" r="6" fill="#ffb3d9"/><path d="M119 41 L140 48 L120 54Z" fill="#ff8a3d"/><path d="M86 21q14-16 32-10q-6 13-20 14z" fill="#e2574c"/><circle cx="119" cy="12" r="6" fill="#fff"/></svg>
+  <svg class="dive-duck" viewBox="0 0 110 90"><ellipse cx="46" cy="56" rx="38" ry="27" fill="#ffd93d"/><circle cx="78" cy="30" r="20" fill="#ffd93d"/><circle cx="84" cy="26" r="4.5" fill="#17301f"/><path d="M95 33 L110 39 L95 45Z" fill="#ff8a3d"/><ellipse cx="40" cy="52" rx="20" ry="11" fill="#f5b942"/><circle cx="68" cy="40" r="6" fill="#ffb3d9"/></svg>
+  <svg class="dive-panda" viewBox="0 0 90 90"><circle cx="45" cy="50" r="34" fill="#fff"/><circle cx="20" cy="24" r="14" fill="#2b2140"/><circle cx="70" cy="24" r="14" fill="#2b2140"/><ellipse cx="32" cy="46" rx="9" ry="12" fill="#2b2140" transform="rotate(-16 32 46)"/><ellipse cx="58" cy="46" rx="9" ry="12" fill="#2b2140" transform="rotate(16 58 46)"/><circle cx="34" cy="44" r="3.4" fill="#fff"/><circle cx="56" cy="44" r="3.4" fill="#fff"/><ellipse cx="45" cy="60" rx="6" ry="4.6" fill="#2b2140"/><circle cx="24" cy="60" r="6" fill="#ffb3d9"/><circle cx="66" cy="60" r="6" fill="#ffb3d9"/><path d="M18 26q27-22 54 0l-6 11q-21-11-42 0z" fill="#e2574c"/><circle cx="74" cy="25" r="8" fill="#fff"/></svg>
+ </div>
+ <div class="dive-inner">
+  <p class="dive-title" aria-hidden="true"><span class="hl" style="--i:0">J</span><span class="hl" style="--i:1">J</span><span class="hl" style="--i:2">H</span><span class="hl" style="--i:3">Q</span> <span class="hl" style="--i:4">G</span><span class="hl" style="--i:5">a</span><span class="hl" style="--i:6">m</span><span class="hl" style="--i:7">e</span><span class="hl" style="--i:8">s</span></p>
+  <p class="dive-sub">The whole gang is waiting…</p>
+  <button id="diveBtn" type="button" aria-label="Dive in — start the music and see the games"><span class="dive-shine" aria-hidden="true"></span><span class="dive-word">DIVE<br>IN!</span><span class="dive-note">♪ tap for music ♪</span></button>
+ </div>
+</div>
+<script>
+(function(){
+ var ov=document.getElementById('diveOverlay');if(!ov)return;
+ try{if(sessionStorage.getItem('jjhq_dove_in')==='1'||/[?&]nodive/.test(location.search))return;}catch(e){}
+ ov.hidden=false;document.documentElement.style.overflow='hidden';
+ var stars=ov.querySelector('.dive-stars');
+ for(var i=0;i<46;i++){var s=document.createElement('i');var z=2+Math.random()*4;
+  s.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(Math.random()*1.6)+'s';stars.appendChild(s);}
+ function chime(){try{if(localStorage.getItem('jjhq_sound_off')==='1')return;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;var ac=new AC();
+  [523.25,659.25,783.99,1046.5,1318.5].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();
+   o.type='triangle';o.frequency.value=f;var t=ac.currentTime+i*.09;
+   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.55);
+   o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.6);});}catch(e){}}
+ function burst(){var cols=['#ffd93d','#e85d9e','#35a7e8','#2e9e5b','#ff8a3d','#7bf1d3'];
+  for(var i=0;i<70;i++){var c=document.createElement('span');c.className='dive-confetti';
+   c.style.background=cols[i%cols.length];c.style.left='50%';c.style.top='46%';ov.appendChild(c);
+   var a=Math.random()*Math.PI*2,d=140+Math.random()*300;
+   c.animate([{transform:'translate(-50%,-50%) rotate(0deg)',opacity:1},
+    {transform:'translate('+(Math.cos(a)*d-5)+'px,'+(Math.sin(a)*d+190)+'px) rotate('+(Math.random()*720-360)+'deg)',opacity:0}],
+    {duration:950+Math.random()*550,easing:'cubic-bezier(.17,.67,.35,1)'}).onfinish=(function(el){return function(){el.remove()}})(c);}}
+ var done=false;
+ document.getElementById('diveBtn').addEventListener('click',function(){
+  if(done)return;done=true;
+  try{sessionStorage.setItem('jjhq_dove_in','1');}catch(e){}
+  chime();burst();
+  var sp=document.createElement('span');sp.className='dive-splash';ov.appendChild(sp);
+  setTimeout(function(){ov.classList.add('gone');document.documentElement.style.overflow='';
+   setTimeout(function(){ov.remove();},600);},520);
+ });
+})();
+</script>
+
 <div class="floaters" aria-hidden="true">
   <i style="left:4%;top:9%;font-size:22px;color:#e85d9e">✦</i>
   <i style="left:90%;top:14%;font-size:18px;color:#35a7e8;animation-delay:1.2s">●</i>
@@ -1760,7 +1852,11 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     awardTrophy: function(){ [[1046,0],[1318,.11],[1568,.22],[2093,.36]].forEach(function(n){
       tone(n[0], .65, 'sine', .12, null, n[1]);
       tone(n[0]*2.76, .3, 'sine', .035, null, n[1]);});
-      noise(.25, .028, 5200, .36); }
+      noise(.25, .028, 5200, .36); },
+    awardTime: function(){ [[880,0],[880,.16],[1174,.32],[1568,.5]].forEach(function(n){
+      tone(n[0], .5, 'triangle', .11, null, n[1]);
+      tone(n[0]*2, .25, 'sine', .04, null, n[1]);});
+      tone(2093, .6, 'sine', .07, null, .72); }
   };
   function play(name){ if (sounds[name]) sounds[name](); }
   /* Lets the wave toast chime through the same mute toggle. */
@@ -2691,7 +2787,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
   function isNameSet(r){return !!(r&&r.meta&&
     (r.meta.kind==="name-set"||r.meta.event==="name-set"));}
   function isWave(r){return !!(r&&r.meta&&r.meta.kind==="wave");}
-  function isPresence(r){return !!(r&&r.meta&&r.meta.kind==="presence");}
+  function isPresence(r){return !!(r&&r.meta&&(r.meta.kind==="presence"||r.meta.kind==="playtime"));}
   function pageOf(v){return (v.meta&&v.meta.page)||
     String(v.board||"").replace(/^visit-/,"");}
   function earlierISO(a,b){if(!a)return b;if(!b)return a;
@@ -3931,10 +4027,37 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
   var AWARD_ICON={
     awardCrown:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',
     awardGames:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',
-    awardTrophy:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>'};
+    awardTrophy:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',
+    awardTime:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#7bf1d3" stroke="#0f766e" stroke-width="3"/><path d="M24 15v11l8 5" fill="none" stroke="#134e4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 4h14M24 4v5" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#134e4a"/></svg>'};
   /* Which splash honours this player holds, worked out the same way
      as the cards: best score per game, summed / counted / topped. */
-  function honoursFor(name,scores){
+  function fmtPlay(secs){secs=Math.round(secs||0);
+    if(secs<3600)return Math.max(1,Math.round(secs/60))+"m";
+    var h=Math.floor(secs/3600),m=Math.round((secs%3600)/60);
+    return m?h+"h "+m+"m":h+"h";}
+  /* Play duration per player: playtime rows carry each device's
+     cumulative active seconds (score = total); presence heartbeats
+     (every 2 active minutes) seed an estimate until then. */
+  function playTotals(rows){
+    var perDev={};
+    (rows||[]).forEach(function(r){
+      if(!r||!r.name||isTest(r))return;
+      var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
+      if(m.kind!=="playtime"&&m.kind!=="presence")return;
+      var nm=canonicalName(r.name);
+      if(!nm||nm.toLowerCase()==="anonymous")return;
+      var dev=m.device_id||("name:"+nm.toLowerCase());
+      var d=perDev[dev]||(perDev[dev]={name:nm,total:0,beats:0});
+      d.name=nm;
+      if(m.kind==="playtime")d.total=Math.max(d.total,+r.score||0);
+      else d.beats++;});
+    var out={};
+    Object.keys(perDev).forEach(function(k){var d=perDev[k];
+      var secs=Math.max(d.total,d.beats*120);
+      var a=out[d.name.toLowerCase()]||(out[d.name.toLowerCase()]={name:d.name,secs:0});
+      a.secs+=secs;});
+    return out;}
+  function honoursFor(name,scores,visits){
     var best={},byLabel={};
     (scores||[]).forEach(function(sc){
       if(!sc||!sc.name||isTest(sc)||
@@ -3968,6 +4091,11 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     if(winner("games")===me)out.push({award:"awardGames",title:"Most games",
       text:"Scored in "+me.games+" different games — more of the "+
         "collection than anyone else in the family."});
+    try{var pt=playTotals(visits),ptList=Object.keys(pt).map(function(k){return pt[k];});
+      var ptMe=pt[canonicalName(name).toLowerCase()];
+      if(ptMe&&ptMe.secs>=120&&ptList.every(function(a){return a.secs<=ptMe.secs;}))
+        out.push({award:"awardTime",title:"Most time playing",
+          text:fmtPlay(ptMe.secs)+" of active playing — more time in the games than anyone else in the family."});}catch(e){}
     if(me.crownGames.length&&
        list.every(function(a){return a.crownGames.length<=me.crownGames.length;}))
       out.push({award:"awardTrophy",title:"Most leaderboards",
@@ -4016,7 +4144,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         '<button class="fl-btn prof-wave" type="button" data-nudge="fart">💨 Fart</button>'+
         '<button class="fl-btn prof-wave" type="button" data-nudge="burp">🤭 Burp</button></span>';
     h+="</div>";
-    var honours=honoursFor(entry.name,scores);
+    var honours=honoursFor(entry.name,scores,visits);
     if(entry.honour&&!honours.some(function(x){
         return x.award===entry.honour.award;}))
       honours.unshift(entry.honour);
@@ -4327,7 +4455,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
        celebration noise (James, 25 Dec). Delegation also covers
        cached cards painted before fresh data lands. */
     var honBox=document.getElementById("honours");
-    var AWARD_SOUNDS=["awardCrown","awardGames","awardTrophy"];
+    var AWARD_SOUNDS=["awardCrown","awardGames","awardTrophy","awardTime"];
     function upgradeHonours(){
       if(!honBox)return;
       Array.prototype.forEach.call(honBox.querySelectorAll(".honour"),function(card,i){
@@ -4339,6 +4467,29 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         }
       });
     }
+    /* Captain announces the honour (Piper clips, -18 LUFS peaks
+       ~-3.5dB, played at 0.9) + an amusing praise line. */
+    function captainHonour(name,award){
+      try{if(localStorage.getItem("jjhq_sound_off")==="1")return;}catch(e){}
+      function play(){
+        var V=window.HONOUR_VOICE;if(!V)return;
+        var seq=[];
+        if(V["name_"+name])seq.push(V["name_"+name]);
+        if(V[award])seq.push(V[award]);
+        seq.push(V["praise"+(1+Math.floor(Math.random()*5))]);
+        var i=0;
+        (function next(){if(i>=seq.length)return;
+          var a=new Audio(seq[i++]);a.volume=0.9;
+          a.onended=function(){setTimeout(next,90)};
+          a.onerror=next;
+          var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+        })();
+      }
+      if(window.HONOUR_VOICE)play();
+      else{var sc=document.createElement("script");
+        sc.src="honours-voice.js";sc.onload=play;
+        document.head.appendChild(sc);}
+    }
     function openHonour(card){
       var name=card.getAttribute("data-honour-name");
       if(!name){var nm=card.querySelector(".h-name");name=nm?nm.textContent.trim():"";}
@@ -4347,6 +4498,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       if(!award){var cards=Array.prototype.slice.call(honBox.querySelectorAll(".honour"));
         award=AWARD_SOUNDS[Math.max(0,cards.indexOf(card))]||"awardTrophy";}
       if(window.__jjhqPlaySound)window.__jjhqPlaySound(award);
+      captainHonour(name,award);
       card.classList.remove("celebrate");void card.offsetWidth;
       card.classList.add("celebrate");
       var data=lastPresenceData;
@@ -4361,13 +4513,15 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
             if(m.device_id)deviceId=m.device_id;}catch(e){}}});
       var what=card.querySelector(".h-what");
       var TITLES={awardCrown:"Most points",awardGames:"Most games",
-        awardTrophy:"Most leaderboards"};
+        awardTrophy:"Most leaderboards",awardTime:"Most time playing"};
       var TEXTS={awardCrown:"The sum of "+name+"'s best score in every "+
           "game they've scored in — nobody else's best scores add up to more.",
         awardGames:name+" has scored in more different games than "+
           "anyone else in the family.",
         awardTrophy:name+" sits at #1 on more game leaderboards than "+
-          "anyone else."};
+          "anyone else.",
+        awardTime:name+" has spent more active time playing than "+
+          "anyone else in the family."};
       openPlayerProfile({name:name,device_id:deviceId,game:"home page",
         honour:{award:award,title:TITLES[award]||"Family honour",
           text:((what?what.textContent.trim():"")+" — "+
@@ -4414,11 +4568,20 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       if(cachedHon.tiles)Object.keys(cachedHon.tiles).forEach(function(cls){
         paintTile(cls,cachedHon.tiles[cls]);});}
     var freshHon={honours:null,tiles:{}};
+    var playP=Promise.all(["splash","brighton-seagull","critter-rescue",
+      "humbird","christmas","minecraft","rawr","elf-bowling",
+      "connect-four","north-pole-battleships"].map(function(pg){
+      return getJSON(boardURL("progressive-drawing-game","visit-"+pg,
+        "&since="+new Date(Date.now()-90*864e5).toISOString().slice(0,10)+
+        "&t="+Date.now())).then(function(d){return d.scores||[];})
+        .catch(function(){return[];});}))
+      .then(function(c){return [].concat.apply([],c);})
+      .catch(function(){return[];});
     Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
         .then(function(dd){return (dd.scores||[]).map(function(sc){
           sc.label=b.label;return sc;});}).catch(function(){return[];});}))
-    .then(function(chunks){
+    .then(function(chunks){return playP.then(function(playRows){
       /* Renamed-away + anonymous names never show (25 Dec):
          canonicalise score names through the rename aliases. */
       try{var pc=JSON.parse(localStorage.getItem(
@@ -4448,15 +4611,21 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
             if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
+        var pt=playTotals(playRows);
+        var ptTop=Object.keys(pt).map(function(k){return pt[k];})
+          .sort(function(a,b){return b.secs-a.secs;})[0];
         var cards=[[AWARD_ICON.awardCrown,pick("total"),"Most points","total","awardCrown"],
                    [AWARD_ICON.awardGames,pick("games"),"Most games","games","awardGames"],
                    [AWARD_ICON.awardTrophy,pick("crowns"),"Most leaderboards","crowns","awardTrophy"]];
+        if(ptTop&&ptTop.secs>=120)
+          cards.push([AWARD_ICON.awardTime,{name:ptTop.name,secs:ptTop.secs},
+            "Most time playing","secs","awardTime"]);
         var box=document.getElementById("honours");
         if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
           return '<button type="button" class="honour" data-award="'+c[4]+'" data-honour-name="'+esc(c[1].name)+'" aria-label="'+esc(c[1].name)+' — '+c[2]+'. Tap to see their profile"><div class="h-ic">'+c[0]+'</div>'+
             '<div class="h-tx"><div class="h-name">'+esc(c[1].name)+'</div>'+
-            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]])+'</span></div></div></button>';}).join("");
+            '<div class="h-what">'+c[2]+' <span class="h-val">'+(c[3]==="secs"?fmtPlay(c[1][c[3]]):(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]]))+'</span></div></div></button>';}).join("");
           freshHon.honours=honHTML;
           if(box.innerHTML!==honHTML)box.innerHTML=honHTML;
           box.hidden=false;}
@@ -4476,7 +4645,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         try{localStorage.setItem(HON_CACHE,JSON.stringify(
           {at:Date.now(),honours:freshHon.honours,tiles:freshHon.tiles}));}
         catch(e){}}
-    }).catch(function(){});
+    });}).catch(function(){});
   })();
   loadPresence();
   window.addEventListener("jjhq:name-changed",function(){
@@ -5297,9 +5466,14 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  var btn=document.getElementById('bellBtn'),badge=document.getElementById('bellBadge'),
      panel=document.getElementById('bellPanel'),list=document.getElementById('bellList');
  function me(){try{return (localStorage.getItem('jjhq_player_name')||'').trim().split(/\s+/)[0]}catch(e){return ''}}
+ var waveRows=null;
+ function fetchWaves(){
+  fetch('https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?game=progressive-drawing-game&board=wave&limit=500&_='+Date.now())
+   .then(function(r){return r.json()}).then(function(d){waveRows=d.scores||[];render();})
+   .catch(function(){});}
  function waves(){
   try{var c=JSON.parse(localStorage.getItem('jjhq_presence_cache_v3')||'null');
-   var rows=((c&&c.visits)||[]).concat((c&&c.scores)||[]);
+   var rows=(waveRows||[]).concat(((c&&c.visits)||[]).concat((c&&c.scores)||[]));
    var seen={},out=[];
    rows.forEach(function(r){var m=r.meta||{};
     if(m.kind!=='wave'||!m.to_name||m.to_name.toLowerCase()!==me().toLowerCase())return;
@@ -5333,7 +5507,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  btn.addEventListener('click',function(e){e.stopPropagation();render();panel.hidden=!panel.hidden});
  document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target))panel.hidden=true});
  document.addEventListener('jjhq-alerts',render);
- render();setInterval(render,20000);
+ render();fetchWaves();setInterval(function(){render();fetchWaves();},20000);
 })();
 </script>
 <script src="updates.js" defer></script>
