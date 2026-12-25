@@ -1075,16 +1075,20 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <rect x="234" y="100" width="42" height="14" rx="4" fill="#1e8f52"/>
             <rect x="18" y="118" width="30" height="32" rx="4" fill="#2fbf71" opacity=".55"/>
             <rect x="14" y="110" width="38" height="13" rx="4" fill="#1e8f52" opacity=".55"/>
-            <g transform="translate(88,38) scale(1.9)">
-              <path d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/>
-              <ellipse cx="29" cy="17" rx="6.5" ry="15" transform="rotate(26 29 17)" fill="#7dd3fc" opacity=".5"/>
-              <ellipse cx="36" cy="15" rx="5.5" ry="14" transform="rotate(48 36 15)" fill="#a5f3fc" opacity=".75"/>
+            <g transform="translate(88,38) scale(1.9)"><g class="hb-bird">
+              <path class="hb-tail" d="M16 43 L4 57 L15 55 L9 62 L25 51 Z" fill="#0e7c86"/>
+              <ellipse class="hb-wing hb-wing-back" cx="29" cy="17" rx="6.5" ry="15" fill="#7dd3fc" opacity=".5"/>
+              <ellipse class="hb-wing hb-wing-front" cx="36" cy="15" rx="5.5" ry="14" fill="#a5f3fc" opacity=".75"/>
               <path d="M18 48 C14 36 22 24 34 22 C44 20 50 27 48 35 C46 44 36 50 27 50 C22 50 19 50 18 48 Z" fill="#10b981"/>
               <path d="M24 46 C34 46 43 41 48 35 C46 44 36 50 27 50 C26 49 25 48 24 46 Z" fill="#d1fae5"/>
               <path d="M44 24 C48 26 49 30 48 35 C45 33 43 28 44 24 Z" fill="#e11d48"/>
               <path d="M47 26 L63 21 L48 31 Z" fill="#173042"/>
-              <circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/>
-            </g>
+              <circle cx="37.5" cy="33.5" r="2.6" fill="#fb7185" opacity=".9"/>
+              <g class="hb-eye"><circle cx="41" cy="28" r="2.3" fill="#173042"/><circle cx="41.8" cy="27.2" r=".8" fill="#fff"/></g>
+            </g></g>
+            <text class="hb-note hb-note-1" x="196" y="62" font-size="17" font-weight="900" fill="#0d9488">&#9834;</text>
+            <text class="hb-note hb-note-2" x="214" y="48" font-size="13" font-weight="900" fill="#e11d48">&#9835;</text>
+            <text class="hb-note hb-note-3" x="104" y="52" font-size="13" font-weight="900" fill="#7c3aed">&#9834;</text>
             <path d="M96 128 q10 -8 20 0 q10 8 20 0 q10 -8 20 0" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" opacity=".6"/>
           </svg>
         </div>
@@ -1958,10 +1962,10 @@ function renderModeUI() {
   });
   $('splash-line').textContent = tap
     ? 'Tap anywhere to flap.'
-    : !calibrated
-      ? 'Tap Play, then hum steadily for 2 seconds — then you’re in!'
-      : profileDiff === 'normal'
-        ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
+    : profileDiff === 'normal'
+      ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
+      : !calibrated
+        ? 'Tap Play, then hum steadily for 2 seconds — then you’re in!'
         : '🎤 Hum mode — slow and gentle. Louder climbs, quieter sinks.';
   var desc = tap
     ? { kid: 'tap · gentler, still brisk', easy: 'tap · faster, narrower', normal: 'tap · fastest, tightest' }
@@ -5585,8 +5589,10 @@ sync();
 var line=document.getElementById('splash-line'),busy=false;
 function shorten(){
  if(busy||!line)return;var t=line.textContent||'',s;
- if(/Tap anywhere|Tap to flap/.test(t))s='Tap to flap!';
- else if(/Scream/.test(t))s='Scream to fly fast!';
+ var pressed=document.querySelector('#jjhq-mode-row button[aria-pressed="true"]');
+ var mode=pressed?pressed.dataset.jjmode:null;
+ if(mode==='tap'||/Tap anywhere|Tap to flap/.test(t))s='Tap to flap!';
+ else if(mode==='scream'||/Scream/.test(t))s='Scream to fly fast!';
  else s='Hum to fly!';
  if(t!==s){busy=true;line.textContent=s;busy=false;}
 }
@@ -5594,6 +5600,35 @@ if(line){new MutationObserver(shorten).observe(line,{childList:true,characterDat
 /* Compact mode sublabels. */
 document.querySelectorAll('#jjhq-mode-row button small').forEach(function(el){
  el.textContent=el.textContent.replace('slow & gentle','slow').replace('no microphone','no mic');});
+})();</script>
+<style id="jjhq-humbird-bird-alive">/* Entry bird alive (James, 25 Dec): fluttering wings, idle bob,
+   blink, tail wag, floating notes — like every other game's hero. */
+.hb-bird{animation:hbBob 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 62%}
+@keyframes hbBob{0%,100%{transform:translateY(0) rotate(-1.6deg)}50%{transform:translateY(-3.6px) rotate(2deg)}}
+.hb-wing{transform-box:fill-box;transform-origin:82% 92%}
+.hb-wing-back{animation:hbFlapBack .5s ease-in-out infinite alternate}
+.hb-wing-front{animation:hbFlapFront .5s ease-in-out infinite alternate}
+@keyframes hbFlapBack{from{transform:rotate(30deg) scaleY(1)}to{transform:rotate(6deg) scaleY(.8)}}
+@keyframes hbFlapFront{from{transform:rotate(54deg) scaleY(1)}to{transform:rotate(22deg) scaleY(.8)}}
+.hb-tail{animation:hbWag .85s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:92% 18%}
+@keyframes hbWag{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.hb-eye{animation:hbBlink 4.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes hbBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}98%{transform:scaleY(1)}}
+.hb-note{opacity:0;animation:hbNote 3.2s ease-in infinite}
+.hb-note-2{animation-delay:1.05s}.hb-note-3{animation-delay:2.1s}
+@keyframes hbNote{0%{opacity:0;transform:translateY(5px) rotate(-6deg)}22%{opacity:.95}70%{opacity:.8}100%{opacity:0;transform:translateY(-17px) rotate(9deg)}}
+@media(prefers-reduced-motion:reduce){.hb-bird,.hb-wing,.hb-tail,.hb-eye,.hb-note{animation:none}.hb-note{opacity:.7}}
+</style>
+<script>(function(){/* Line follows mode even before pressed-state syncs. */
+var line=document.getElementById('splash-line');if(!line)return;
+function enforce(){
+ var pressed=document.querySelector('#jjhq-mode-row button[aria-pressed="true"]');
+ if(!pressed)return;
+ var want=pressed.dataset.jjmode==='tap'?'Tap to flap!':
+   pressed.dataset.jjmode==='scream'?'Scream to fly fast!':'Hum to fly!';
+ if(line.textContent!==want)line.textContent=want;
+}
+setInterval(enforce,350);enforce();
 })();</script>
 </body>
 </html>
