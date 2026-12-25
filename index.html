@@ -599,7 +599,8 @@ header{position:relative}
 .name-box .trophy-link{width:32px;height:32px;min-height:32px;font-size:16px}
 .name-box .name-input{width:110px;height:32px;font-size:13px}
 .name-box .name-save{height:32px;padding:4px 10px;font-size:13px}
-.icon-edit-btn.ava-nudge::after{left:auto;right:-6px;transform:none;top:calc(100% + 6px)}
+.icon-edit-btn.ava-nudge::after{left:-4px;right:auto;transform:none;top:calc(100% + 5px);
+  font-size:10px;padding:2px 8px;box-shadow:0 3px 10px rgba(43,33,64,.45)}
 .hero-family{padding:6px 8px}
 .hero-family .presence-strip{border-top:0;padding-top:2px}
 .pres-chip{padding:1px 6px 1px 1px}
@@ -797,6 +798,22 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .honour:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 @keyframes honourPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1)}}
 .honour.celebrate{animation:honourPop .55s ease}
+.prof-title{display:flex;align-items:center;gap:8px;min-width:0}
+.prof-title-ava{width:34px;height:34px;flex:0 0 auto;border-radius:50%;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.25);border:2px solid rgba(255,224,102,.8)}
+.prof-title-ava svg{width:100%;height:100%;display:block}
+.prof-title-ava .ava-letter{width:100%;height:100%;display:flex;align-items:center;
+  justify-content:center;font-weight:900;color:#fff}
+.prof-honour{display:flex;gap:12px;align-items:center;margin:12px 0 0;padding:12px 14px;
+  border-radius:16px;color:#2b2140;
+  background:linear-gradient(140deg,#ffe9a8,#ffd93d 55%,#ffb703);
+  border:2px solid #b8860b;box-shadow:0 4px 14px rgba(184,134,11,.35)}
+.prof-honour .ph-ic{flex:0 0 auto;line-height:0}
+.prof-honour .ph-ic svg{width:46px;height:46px;display:block;
+  filter:drop-shadow(0 2px 2px rgba(43,33,64,.35))}
+.prof-honour h3{margin:0;font-size:17px;line-height:1.2}
+.prof-honour p{margin:3px 0 0;font-size:13px;line-height:1.4;font-weight:600}
 </style></head>
 <body>
 <div class="floaters" aria-hidden="true">
@@ -1957,6 +1974,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
            were buried and never reached other devices. Score is a
            6-hour bucket since 2026 so the newest profile rows are
            always inside the 100-row cap on their own quiet board. */
+        var myIcon = '';
+        try { myIcon = ls.getItem('jjhq_player_icon') || ''; } catch (e) {}
         fetch('https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec', {
           method: 'POST', headers: { 'Content-Type': 'text/plain' }, keepalive: true,
           body: JSON.stringify({ game: 'progressive-drawing-game', board: 'player-profiles',
@@ -1967,7 +1986,10 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
             meta: { device_id: id, page: 'splash', ua_coarse: device + ' ' + browser,
               kind: 'name-set', event: 'name-set',
               previous_name: (previous && previous !== name) ? previous : '',
-              icon: (function(){ try { return ls.getItem('jjhq_player_icon') || ''; } catch (e) { return ''; } })() } })
+              icon: myIcon || undefined } })
+          /* No icon field when this device has none chosen: an empty
+             icon here read as "chose a letter" and wiped the
+             character claimed on another device (James, 25 Dec). */
         }).catch(function(){});
       } catch (e) {}
     }
@@ -1994,6 +2016,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       }
       try { window.localStorage.setItem('jjhq_player_name', name); } catch (e) {}
       if (name !== previous) pingNameSet(name, previous);
+      /* Pull this name's saved character across straight away. */
+      try { window.dispatchEvent(new CustomEvent('jjhq:name-changed')); } catch (e) {}
       render();
       input.blur();
       play('sparkle');
@@ -2586,7 +2610,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 </div>
 <div class="fl-overlay" id="playerProfileOverlay" role="dialog" aria-modal="true" aria-label="Player profile" hidden>
   <div class="fl-card">
-    <div class="fl-head"><button class="fl-back" id="playerProfileBack" type="button">‹ Back</button><h2>👤 Player</h2></div>
+    <div class="fl-head"><button class="fl-back" id="playerProfileBack" type="button">‹ Back</button><h2 class="prof-title" id="playerProfileTitle">Player</h2></div>
     <div id="playerProfileBody"><p class="fl-muted">Loading…</p></div>
   </div>
 </div>
@@ -3597,22 +3621,30 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       var k=name.toLowerCase();
       if(!byPlayer[k])byPlayer[k]={name:name,rows:[]};
       byPlayer[k].name=name;
-      byPlayer[k].rows.push({icon:r.meta.icon,t:timeOf(r)||0});
+      byPlayer[k].rows.push({icon:r.meta.icon,t:timeOf(r)||0,
+        device:deviceIdOf(r),explicit:!!r.meta.icon_explicit});
     });
     var claims={};
     Object.keys(byPlayer).forEach(function(k){
       var p=byPlayer[k];
       p.rows.sort(function(a,b){return a.t-b.t;});
-      var cur=p.rows[p.rows.length-1];
-      if(!cur.icon||!characterByName(cur.icon))return;
-      var since=cur.t;
-      for(var i=p.rows.length-2;i>=0;i--){
-        if(p.rows[i].icon!==cur.icon)break;
-        since=p.rows[i].t;
-      }
+      /* An empty icon only clears the character when it is an
+         explicit letter choice, or comes from the device that set
+         it. A name-set ping from a fresh device (no local icon)
+         must not wipe the profile claimed elsewhere (25 Dec). */
+      var cur=null;
+      p.rows.forEach(function(row){
+        if(row.icon&&characterByName(row.icon)){
+          if(cur&&cur.icon===row.icon){cur.latest=row.t;cur.device=row.device;}
+          else cur={icon:row.icon,since:row.t,latest:row.t,device:row.device};
+        }else if(!row.icon&&cur&&
+            (row.explicit||(row.device&&row.device===cur.device)))
+          cur=null;
+      });
+      if(!cur)return;
       var ex=claims[cur.icon];
-      if(!ex||since<ex.since)
-        claims[cur.icon]={key:k,name:p.name,since:since};
+      if(!ex||cur.since<ex.since)
+        claims[cur.icon]={key:k,name:p.name,since:cur.since,latest:cur.latest};
     });
     return claims;
   }
@@ -3632,7 +3664,19 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     try{lsSet("jjhq_icon_claims",JSON.stringify(claims));}catch(e){}
     var me=canonicalName(ownName()).toLowerCase(),
       mine=lsGet("jjhq_player_icon")||"";
-    if(me&&mine&&(!claims[mine]||claims[mine].key===me))
+    /* Profile follows the name across devices (James, 25 Dec):
+       a character claimed for my canonical name on another device
+       is adopted here (and saved locally) unless I have just made
+       a newer choice on this device that has not landed yet. */
+    var claimedIcon=null,claimedLatest=0;
+    Object.keys(claims).forEach(function(icon){
+      if(claims[icon].key===me){claimedIcon=icon;
+        claimedLatest=claims[icon].latest||claims[icon].since||0;}});
+    var localAt=+lsGet("jjhq_player_icon_at")||0;
+    if(me&&claimedIcon&&localAt<=claimedLatest){
+      map[me]=characterByName(claimedIcon);
+      if(mine!==claimedIcon)lsSet("jjhq_player_icon",claimedIcon);
+    }else if(me&&mine&&(!claims[mine]||claims[mine].key===me))
       map[me]=characterByName(mine);
     else if(me&&mine)map[me]=null; /* claimed by someone earlier */
     return map;
@@ -3644,7 +3688,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'+
       esc((String(name||"?").trim().charAt(0)||"?").toUpperCase())+"</span>";
   }
-  var lastPresenceData=null;
+  var lastPresenceData=null,profileSyncChecked=false;
   function pingIconChoice(){
     try{
       if(location.hostname!=="jameshgj.github.io")return;
@@ -3660,7 +3704,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
           score:Math.floor((Date.now()-Date.UTC(2026,0,1))/21600000),
           run_id:ownDevice(true)+"-icon-"+Date.now().toString(36),
           played_at:new Date().toISOString(),
-          meta:{device_id:ownDevice(true),page:"splash",kind:"name-set",
+          meta:{device_id:ownDevice(true),page:"splash",kind:"name-set",icon_explicit:true,
             event:"name-set",icon:lsGet("jjhq_player_icon")||""}})})
         .catch(function(){});
       lsSet("jjhq_player_icon_pinged",String(Date.now()));
@@ -3676,7 +3720,11 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     var ch=(mine&&(!claim||claim.key===me))?characterByName(mine):null;
     ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
     var btn=document.getElementById("nameIconBtn");
-    if(btn)btn.classList.toggle("ava-nudge",!!ownName()&&!ch);
+    /* No nudge until the saved profile has been checked — it used
+       to flash over the header, then vanish once the character
+       synced across (James, 25 Dec). */
+    if(btn)btn.classList.toggle("ava-nudge",
+      profileSyncChecked&&!!ownName()&&!ch);
   }
 
   /* Hero icons are earned (James, 24 Dec 2026 13:00 PT): the big
@@ -3755,6 +3803,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       }
     }
     lsSet("jjhq_player_icon",charName||"");
+    lsSet("jjhq_player_icon_at",String(Date.now()));
     pingIconChoice();
     refreshOwnAvatar();
     var ov=document.getElementById("iconPickerOverlay");
@@ -3877,12 +3926,68 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
       {icon:"🏆",grad:"linear-gradient(150deg,#7a5fd0,#4527a0)"};
   }
   var profileCharMap=null;
+  /* Same award icons as the honours cards on the splash, reused in
+     the profile so the honour reads as the same award (25 Dec). */
+  var AWARD_ICON={
+    awardCrown:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',
+    awardGames:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',
+    awardTrophy:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>'};
+  /* Which splash honours this player holds, worked out the same way
+     as the cards: best score per game, summed / counted / topped. */
+  function honoursFor(name,scores){
+    var best={},byLabel={};
+    (scores||[]).forEach(function(sc){
+      if(!sc||!sc.name||isTest(sc)||
+         String(sc.name).trim().toLowerCase()==="anonymous")return;
+      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      if(!label)return;
+      var cn=canonicalName(sc.name),k=label+"|"+cn.toLowerCase();
+      if(!best[k]||sc.score>best[k].score)
+        best[k]={label:label,name:cn,score:+sc.score||0};});
+    var agg={};
+    Object.keys(best).forEach(function(k){var e=best[k];
+      (byLabel[e.label]=byLabel[e.label]||[]).push(e);
+      var a=agg[e.name.toLowerCase()]||
+        (agg[e.name.toLowerCase()]={name:e.name,total:0,games:0,crownGames:[]});
+      a.total+=e.score;a.games++;});
+    Object.keys(byLabel).forEach(function(l){
+      var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
+      if(top&&agg[top.name.toLowerCase()])
+        agg[top.name.toLowerCase()].crownGames.push(l);});
+    var list=Object.keys(agg).map(function(k){return agg[k];});
+    if(!list.length)return [];
+    function winner(key){
+      return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
+    var me=agg[canonicalName(name).toLowerCase()];
+    if(!me)return [];
+    var out=[],fmt=function(n){return Number(n).toLocaleString("en-GB");};
+    if(winner("total")===me)out.push({award:"awardCrown",title:"Most points",
+      text:fmt(me.total)+" points in total — the sum of "+me.name+
+        "'s best score in each of the "+me.games+" games they've scored in. "+
+        "Nobody else's best scores add up to more."});
+    if(winner("games")===me)out.push({award:"awardGames",title:"Most games",
+      text:"Scored in "+me.games+" different games — more of the "+
+        "collection than anyone else in the family."});
+    if(me.crownGames.length&&
+       list.every(function(a){return a.crownGames.length<=me.crownGames.length;}))
+      out.push({award:"awardTrophy",title:"Most leaderboards",
+        text:"Top of "+me.crownGames.length+
+          (me.crownGames.length===1?" leaderboard: ":" leaderboards: ")+
+          me.crownGames.join(", ")+". That's more #1 spots than anyone else."});
+    return out;
+  }
   function renderPlayerProfile(entry,visits,scores,playing,loadingFull){
     var bodyEl=document.getElementById("playerProfileBody");
     if(!bodyEl)return;
     var d=profileData(entry.name,visits,scores);
     var icons=profileCharMap||iconMap(visits,scores);
-    var ch=icons[entry.name.toLowerCase()]||null;
+    var canon=canonicalName(entry.name);
+    var ch=icons[canon.toLowerCase()]||
+      icons[entry.name.toLowerCase()]||null;
+    /* Character at the top, not a generic "Player" (James, 25 Dec). */
+    var titleEl=document.getElementById("playerProfileTitle");
+    if(titleEl)titleEl.innerHTML='<span class="prof-title-ava">'+
+      (ch?ch.svg:avatarHTML(canon,icons))+"</span>"+esc(canon);
     var status=playing?("Playing now · "+(entry.game||"home page"))
       :(d.lastT?("Last active "+ago(d.lastT)):"Recently played");
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
@@ -3911,6 +4016,15 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         '<button class="fl-btn prof-wave" type="button" data-nudge="fart">💨 Fart</button>'+
         '<button class="fl-btn prof-wave" type="button" data-nudge="burp">🤭 Burp</button></span>';
     h+="</div>";
+    var honours=honoursFor(entry.name,scores);
+    if(entry.honour&&!honours.some(function(x){
+        return x.award===entry.honour.award;}))
+      honours.unshift(entry.honour);
+    honours.forEach(function(hon){
+      h+='<div class="prof-honour"><span class="ph-ic">'+
+        (AWARD_ICON[hon.award]||AWARD_ICON.awardTrophy)+
+        '</span><div><h3>'+esc(hon.title)+'</h3><p>'+
+        esc(hon.text)+"</p></div></div>";});
     h+='<div class="prof-stats">'+
       '<div class="prof-stat"><div class="ic">🏆</div><b>'+d.scores.length+
       '</b><span>scores</span></div>'+
@@ -4063,6 +4177,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     var pres=presenceFrom(visits,scores,Date.now());
     var icons=iconMap(visits,scores);
     lastPresenceData={visits:visits,scores:scores};
+    profileSyncChecked=true;
+    refreshOwnAvatar();
     var pickerOv=document.getElementById("iconPickerOverlay");
     if(pickerOv&&!pickerOv.hidden)renderIconGrid();
     var profOv=document.getElementById("playerProfileOverlay");
@@ -4084,8 +4200,6 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         pres.playingNowEntries.unshift(e);return false;}return true;});
     pres.playingNowEntries.forEach(function(e){
       if(isSelf(e))e.game="home page";});
-    var myAva=document.getElementById("nameAva");
-    if(myAva&&me)myAva.innerHTML=avatarHTML(ownName(),icons);
     presenceEl.textContent="";
     function row(label,entries,playing){
       if(!entries.length)return;
@@ -4245,7 +4359,19 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
         if(v.name&&v.name.toLowerCase()===name.toLowerCase()){
           try{var m=JSON.parse(v.meta||"{}");
             if(m.device_id)deviceId=m.device_id;}catch(e){}}});
-      openPlayerProfile({name:name,device_id:deviceId,game:"home page"},
+      var what=card.querySelector(".h-what");
+      var TITLES={awardCrown:"Most points",awardGames:"Most games",
+        awardTrophy:"Most leaderboards"};
+      var TEXTS={awardCrown:"The sum of "+name+"'s best score in every "+
+          "game they've scored in — nobody else's best scores add up to more.",
+        awardGames:name+" has scored in more different games than "+
+          "anyone else in the family.",
+        awardTrophy:name+" sits at #1 on more game leaderboards than "+
+          "anyone else."};
+      openPlayerProfile({name:name,device_id:deviceId,game:"home page",
+        honour:{award:award,title:TITLES[award]||"Family honour",
+          text:((what?what.textContent.trim():"")+" — "+
+            (TEXTS[award]||"")).replace(/^ — /,"")}},
         visits,scores,false);
       loadPresence();
     }
@@ -4322,9 +4448,9 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
             if(agg[one.toLowerCase()])agg[one.toLowerCase()].crowns++;}});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
-        var cards=[['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/><circle cx="3" cy="12" r="3.4" fill="#ffe066"/><circle cx="24" cy="6" r="3.8" fill="#ffe066"/><circle cx="45" cy="12" r="3.4" fill="#ffe066"/></svg>',pick("total"),"Most points","total","awardCrown"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',pick("games"),"Most games","games","awardGames"],
-                   ['<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/><path d="M24 10l1.8 3.6 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff3b0"/></svg>',pick("crowns"),"Most leaderboards","crowns","awardTrophy"]];
+        var cards=[[AWARD_ICON.awardCrown,pick("total"),"Most points","total","awardCrown"],
+                   [AWARD_ICON.awardGames,pick("games"),"Most games","games","awardGames"],
+                   [AWARD_ICON.awardTrophy,pick("crowns"),"Most leaderboards","crowns","awardTrophy"]];
         var box=document.getElementById("honours");
         if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
@@ -4353,6 +4479,8 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
     }).catch(function(){});
   })();
   loadPresence();
+  window.addEventListener("jjhq:name-changed",function(){
+    refreshOwnAvatar();loadPresence();});
   setTimeout(loadPresence,3500);
   setInterval(function(){if(!document.hidden)loadPresence();},30*1000);
   document.addEventListener("visibilitychange",function(){
