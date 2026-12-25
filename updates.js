@@ -1012,7 +1012,7 @@ else show();
     "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"]]},
     "minecraft":{anchor:"#boardBtn",parent:true,boards:[["minecraft-block-bash","all"]]},
     "rawr":{anchor:"#startBtn",parent:true,boards:[["the-rawr-burger","burger-rush"]]},
-    "north-pole-battleships":{anchor:"#entryTag",wins:true,boards:[[HOST,"bs-wins"]]}
+    "north-pole-battleships":{anchor:"#playBtn",parent:true,wins:true,boards:[[HOST,"bs-wins"]]}
   };
   var slug=(location.pathname.replace(/\/+$/,"").split("/").pop()||"");
   var cfg=CFG[slug];if(!cfg||window.__jjhqTopChip)return;window.__jjhqTopChip=1;

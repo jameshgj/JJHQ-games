@@ -1009,13 +1009,13 @@ h1,#entryGames h2{color:#fff}
    struck states unmistakable. */
 #s-battle.view-enemy .cell{background:linear-gradient(160deg,#14618f,#0b4568)!important;box-shadow:inset 0 0 0 1.5px rgba(191,233,255,.30),inset 0 -6px 9px rgba(2,30,50,.45)}
 #s-battle.view-enemy .cell:nth-child(odd){background:linear-gradient(160deg,#176a99,#0d4c72)!important}
-#s-battle .cell.miss{background:linear-gradient(160deg,#9fc6d8,#6f9db5)!important}
-#s-battle .cell.miss::after{content:"○"!important;color:#073550;font-size:clamp(15px,4.6vw,22px);font-weight:900}
+#s-battle .cell.miss{background:linear-gradient(160deg,#104e76,#093c5c)!important}
+#s-battle .cell.miss::after{content:"○"!important;color:#d8f3ff;text-shadow:0 0 6px rgba(191,233,255,.9);font-size:clamp(15px,4.6vw,22px);font-weight:900}
 #s-battle .cell.hit{background:radial-gradient(circle at 50% 55%,#ffe066 0 16%,#ff7b33 45%,#c0392b 78%)!important}
 #s-battle .cell.hit::after{content:"🔥"!important;font-size:clamp(13px,4.2vw,20px)}
 #s-battle .cell.sunk{background:radial-gradient(circle at 50% 60%,#3a4654 0 32%,#141c26 80%)!important}
 #s-battle .cell.sunk::after{content:"✖"!important;color:#ff8a7a;font-weight:900;font-size:clamp(13px,4.2vw,20px)}
-#s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#17a398,#0d6e78)!important}
+#s-battle.view-enemy .cell.radar{background:linear-gradient(160deg,#14618f,#0b4568)!important;box-shadow:inset 0 0 0 2px rgba(63,208,201,.95)}
 .logHelpRow{display:flex;gap:8px;width:100%;margin-top:7px;align-items:flex-start}
 .logHelpRow #logBox{flex:1 1 50%;width:auto;margin:0}
 .logHelpRow #wpnHelp{flex:1 1 50%;min-height:34px;border-radius:999px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
@@ -1032,9 +1032,10 @@ h1,#entryGames h2{color:#fff}
 .wpnLegend span{display:inline-flex;align-items:center;gap:6px}
 .wpnLegend .lg{width:20px;height:20px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:12px}
 .wpnLegend .sea{background:linear-gradient(160deg,#14618f,#0b4568)}
-.wpnLegend .miss{background:#9fc6d8;color:#073550;font-weight:900}
+.wpnLegend .miss{background:linear-gradient(160deg,#104e76,#093c5c);color:#d8f3ff;font-weight:900}
 .wpnLegend .hit{background:radial-gradient(circle,#ffe066,#ff7b33 60%,#c0392b)}
 .wpnLegend .sunk{background:#141c26;color:#ff8a7a;font-weight:900}
+.wpnLegend .radarLg{background:linear-gradient(160deg,#14618f,#0b4568);box-shadow:inset 0 0 0 2px rgba(63,208,201,.95)}
 .wpnTip{font-size:13px;line-height:1.5;margin:8px 4px 2px;opacity:.92}
 </style>
 </head><body>
@@ -1107,6 +1108,7 @@ h1,#entryGames h2{color:#fff}
       <span><i class="lg miss">○</i>Miss</span>
       <span><i class="lg hit">🔥</i>Hit</span>
       <span><i class="lg sunk">✖</i>Sunk</span>
+      <span><i class="lg radarLg"></i>Radar peek</span>
     </div>
     <p class="wpnTip">Hit a ship and you shoot again. Tap a square to aim, tap it again to fire.</p>
   </div>
@@ -2554,6 +2556,7 @@ function testFire(g){
   (res.hit?"HIT on your fleet!":"splash, miss.")+(res.sunk?" They sank your "+res.sunk.name+"!":""));
  saveGames();
  if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on")){
+  viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();
   bigCall(coord(target)+"!");sayCoord(target,TEST_NAME+" fires");
   setTimeout(function(){
    if(res.sunk){SFX.bigBoom();say("Hit! "+TEST_NAME+" sank your "+res.sunk.name+"!",2900)}
@@ -2562,6 +2565,8 @@ function testFire(g){
    if(g.winner&&g.winner!==me){SFX.sad();say(TEST_NAME+" sank your whole fleet.",1700)}
    else if(g.turn===me){say("Your turn, Captain "+me+".",1900)}
    renderBattle();
+   if(g.turn===me&&!g.winner)setTimeout(function(){
+    if(cur&&cur.id===g.id){viewMine=false;renderBattle()}},3400);
    var ce=$("battleBoard").querySelector('[data-cell="'+target+'"]');
    if(ce)ce.classList.add("boom");spawnBurst(target,res.sunk?"sunk":res.hit?"hit":"miss");
   },1550);
@@ -2579,7 +2584,7 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
   if(target==null){var opts=[];for(var i=0;i<100;i++)if(!g.oppShots.has(i)&&(Math.floor(i/10)+i%10)%2===0)opts.push(i);
    if(!opts.length)for(var j=0;j<100;j++)if(!g.oppShots.has(j))opts.push(j);
    target=opts[Math.floor(Math.random()*opts.length)]}
-  sayCoord(target,"Grinch fires");bigCall(coord(target)+"!");
+  viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();sayCoord(target,"Grinch fires");bigCall(coord(target)+"!");
   var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
   setTimeout(function(){
    if(res.sunk){SFX.bigBoom();logLine(g,"Grinch sank your "+res.sunk.icon+" "+res.sunk.name+"!");
