@@ -659,8 +659,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="hero-family">
     <p class="presence-strip" id="presenceStrip" hidden></p>
     <div class="name-box">
-      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
-      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-ava" id="nameAva" aria-hidden="true">?</span></button>
+      <button class="icon-edit-btn" id="nameIconBtn" type="button" aria-label="Edit your profile" title="Edit your profile"><span class="play-ava" id="nameAva" aria-hidden="true">?</span><span class="ava-edit-badge" aria-hidden="true">✏️</span></button>
       <form class="name-form" id="nameForm">
         <div class="name-row">
           <input class="name-input" id="nameInput" type="text" maxlength="15" autocomplete="nickname" placeholder="One word name" aria-label="Your player name — games use this name for your scores">
@@ -668,6 +667,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </div>
       </form>
       <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
+      <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
       <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
@@ -2015,6 +2015,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .pres-profile-btn{color:#fff;text-shadow:0 1px 2px rgba(43,33,64,.4)}
   .pres-game{color:rgba(255,255,255,.88)}
   .pres-ago{font-size:9.5px;font-weight:600;opacity:.55;white-space:nowrap;letter-spacing:.01em}
+
+  /* Homepage tidy (James, 24 Dec 22:29 PT): one regular profile pill —
+     avatar with pencil badge integrated, Playing as name inside the
+     same pill; trophy + settings grouped top-right. */
+  .hero-family .name-box{gap:8px}
+  .hero-family .icon-edit-btn{position:relative;width:44px;height:44px;min-height:44px}
+  .ava-edit-badge{position:absolute;right:-3px;bottom:-3px;width:18px;height:18px;
+    display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;
+    background:#ffd93d;border:2px solid rgba(43,33,64,.55);border-radius:50%;
+    box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
+  .hero-family .name-set .name-edit{display:none}
+  .hero-family .name-set{padding:2px 14px 2px 12px}
   .tile-top2{display:block;margin-top:5px;font-size:10.5px;font-weight:700;opacity:.85;line-height:1.25}
   .pres-chev{color:#ffe066}
   .pres-ava{width:25px;height:25px;background:rgba(255,255,255,.28);
