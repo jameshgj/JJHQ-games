@@ -1047,8 +1047,16 @@ else show();
       var n=String(r.name).trim().split(/\s+/)[0];
       if(!best[n]||+r.score>best[n])best[n]=+r.score;});
     var top=Object.keys(best).sort(function(a,b){return best[b]-best[a];})[0];
-    if(!top)return;
-    chip.textContent="🏆 Top: "+top+" · "+best[top].toLocaleString()+
-      (cfg.wins?(best[top]===1?" win":" wins"):"")+" ›";
+    /* Empty state + your own score (James, 25 Dec 00:05 PT): chip
+       always populates, even before anyone has won/scored. */
+    var me="";try{me=String(localStorage.getItem("jjhq_player_name")||"").trim().split(/\s+/)[0];}catch(e){}
+    var mine=null;
+    if(me)Object.keys(best).forEach(function(n){
+      if(n.toLowerCase()===me.toLowerCase())mine=best[n];});
+    function fmt(v){return v.toLocaleString()+(cfg.wins?(v===1?" win":" wins"):"");}
+    var you=me?(" · You: "+fmt(mine||0)):"";
+    if(!top){chip.textContent="🏆 Top scorer — be the first!"+you+" ›";return;}
+    chip.textContent="🏆 Top: "+top+" · "+fmt(best[top])+
+      (me&&top.toLowerCase()===me.toLowerCase()?" — that's you!":you)+" ›";
   }).catch(function(){});
 })();
