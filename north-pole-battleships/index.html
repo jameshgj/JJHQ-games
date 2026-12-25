@@ -921,6 +921,88 @@ h1,#entryGames h2{color:#fff}
  #s-place [data-back]{min-height:40px;padding:6px 20px;margin-top:7px!important}
 }
 </style>
+
+<style id="bs-live-review">
+/* Live review with James, 24 Dec 17:29-17:41 PT: integrated sea
+   scene homepage (no tiles/modules), settings + per-game settings
+   pop-ups, dismissible your-turn pop-up, delete out of the pills. */
+#s-entry{padding:0;overflow:hidden;background:linear-gradient(180deg,#0a2e4a 0%,#0d4468 34%,#0d6ea8 62%,#0a527a 100%)}
+#s-entry::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;
+ background:radial-gradient(120% 60% at 50% 0%,rgba(127,212,247,.30),transparent 60%),
+ linear-gradient(180deg,rgba(13,110,168,.18),rgba(6,52,82,.82))}
+#s-entry>*{position:relative;z-index:2}
+#s-entry .toprow{padding:18px 16px 0;align-items:flex-start}
+#s-entry .toprow h1{font-size:34px;line-height:1.08;padding-top:6px}
+#s-entry .tagline{margin:12px 16px 0;width:auto;background:none;border:0;box-shadow:none;justify-content:flex-start;padding:0 2px}
+#s-entry .hero{margin:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+#s-entry .heroScene{height:268px;border-radius:0;background:none}
+#s-entry .heroScene .heroShip{left:1%;bottom:8px;width:94%}
+#s-entry .heroScene .heroAim{right:4%;bottom:118px;width:50px;height:50px}
+#s-entry .heroScene .callBubble{right:5%;top:16px}
+#s-entry .heroScene .sea{height:64px}
+#s-entry #playBtn{bottom:20px}
+#entryGames,#nameBox{margin:2px 14px 0}
+#entryGames h2{text-shadow:0 2px 6px rgba(0,20,40,.7)}
+#s-entry .gameRow{background:rgba(6,40,64,.62);border-color:rgba(191,233,255,.4);backdrop-filter:blur(3px)}
+#nameBox .card{background:rgba(6,40,64,.62)}
+@media(max-width:380px){#s-entry .heroScene{height:226px}#s-entry .toprow h1{font-size:30px}}
+@media(max-height:760px){#s-entry .heroScene{height:208px}#s-entry #playBtn{bottom:22px}}
+/* pop-ups */
+#popBackdrop{position:fixed;inset:0;background:rgba(2,16,28,.62);z-index:120}
+#popBackdrop[hidden]{display:none}
+.settingsPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:130;
+ width:min(92vw,380px);margin:0;padding:16px;border-radius:24px;
+ background:linear-gradient(180deg,#0d4468,#08304e);border:2px solid rgba(191,233,255,.5);
+ box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.settingsPanel[hidden]{display:none}
+.popHead{display:flex;align-items:center;justify-content:space-between;font-family:"Baloo 2";font-size:21px}
+.popX{width:40px;height:40px;min-height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);
+ background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:16px}
+.settingsPanel .chip{justify-content:flex-start}
+#gameSettingsPop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:131;
+ width:min(92vw,380px);padding:16px;border-radius:24px;color:#fff;
+ background:linear-gradient(180deg,#0d4468,#08304e);border:2px solid rgba(191,233,255,.5);
+ box-shadow:0 24px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px}
+#gameSettingsPop[hidden]{display:none}
+#gameSettingsPop .gsSub{font-weight:800;color:#cfeeff;font-size:14px}
+#gameSettingsPop .gsBtn{min-height:50px;border-radius:16px;border:2px solid rgba(255,255,255,.4);
+ background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:16px;
+ display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px}
+#gameSettingsPop .gsBtn.danger{background:linear-gradient(180deg,#e2574c,#a52a20);border-color:#ffd7d2}
+#gameSettingsPop .gsBtn.armed{background:linear-gradient(180deg,#ff9f1c,#c0392b);border-color:#ffe9a8}
+#turnPop{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);white-space:nowrap;transform:translateX(-50%);
+ z-index:110;display:flex;align-items:center;gap:10px;max-width:min(92vw,400px);
+ padding:10px 8px 10px 16px;border-radius:999px;font-family:"Baloo 2";font-size:18px;
+ background:linear-gradient(180deg,#ffe066,#ffb703);color:#4a2c00;border:2px solid #fff3c4;
+ box-shadow:0 16px 38px rgba(0,0,0,.45)}
+#turnPop[hidden]{display:none}
+#turnPopX{width:38px;height:38px;min-height:38px;border-radius:50%;border:2px solid rgba(74,44,0,.4);
+ background:rgba(255,255,255,.5);color:#4a2c00;font-weight:900;font-size:15px;flex:0 0 auto}
+/* per-game settings gear in rows + battle header */
+.gameSettingsBtn{flex:0 0 auto;width:38px;height:38px;min-width:38px;min-height:38px;border-radius:50%;
+ border:2px solid rgba(255,255,255,.45);background:rgba(0,0,0,.24);color:#fff;
+ display:inline-grid;place-items:center;padding:0}
+.gameSettingsBtn .ico{width:19px;height:19px}
+#battleSettingsBtn{width:40px;height:40px;min-height:40px}
+#battleSettingsBtn .ico{width:21px;height:21px}
+/* battle status is a slim line now, never a YOUR TURN pill */
+#s-battle #battleStatus{width:auto;max-width:100%;padding:3px 10px;font-size:15px;background:none;border:0;box-shadow:none}
+#s-battle #battleStatus .iconTool{width:30px;height:30px;min-width:30px;min-height:30px}
+/* ship-status strip: taller, unsquashed ships, both views */
+#boatsStrip{padding:5px 6px!important}
+.miniBoat .mbArt{height:26px!important;align-items:center}
+.miniBoat .mbArt svg{height:26px;width:100%;max-height:26px}
+.miniBoat .mbName{font-size:10.5px!important}
+.miniBoat .mbState{display:block;font-size:9.5px}
+@media(max-height:760px){.miniBoat .mbArt{height:21px!important}.miniBoat .mbArt svg{height:21px;max-height:21px}}
+/* red anchors where they hit you */
+.marker .redAnchor{filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.oppChipNote{font-weight:800;color:#cfeeff;font-size:13.5px;margin:8px 2px 0;flex:1 1 100%}
+.challengeBtns{display:flex;gap:6px;flex:0 0 auto}
+.challengeBtns button{border:0;border-radius:999px;padding:9px 13px;font:inherit;font-size:14px;font-weight:900;min-height:42px;cursor:pointer}
+.challengeBtns .acceptB{background:linear-gradient(160deg,#7CFC9B,#2e9e5b);color:#0b3d1e}
+.challengeBtns .denyB{background:rgba(255,255,255,.18);color:#fff}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
@@ -930,7 +1012,7 @@ h1,#entryGames h2{color:#fff}
   <div class="hero"><div id="heroScene" aria-hidden="true"></div><button class="play" id="playBtn" aria-label="Play North Pole Battleships" title="Play"></button></div>
   <div id="entryGames" hidden></div>
   <div id="nameBox"></div>
-  <div class="settingsPanel" id="settingsPanel" hidden>
+  <div class="settingsPanel" id="settingsPanel" hidden role="dialog" aria-modal="true" aria-label="Settings"><div class="popHead"><b>Settings</b><button type="button" class="popX" id="settingsX" aria-label="Close settings">✕</button></div>
     <button class="chip" id="howBtn"></button>
     <button class="chip" id="soundBtn"></button>
     <button class="chip" id="muteBtn"></button>
@@ -966,7 +1048,7 @@ h1,#entryGames h2{color:#fff}
 </section>
 
 <section class="screen" id="s-battle">
-  <div class="toprow"><button id="battleBack" aria-label="Back to all battles" title="All battles"></button><h1 id="battleTitle">Battle</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
+  <div class="toprow"><button id="battleBack" aria-label="Back to all battles" title="All battles"></button><h1 id="battleTitle">Battle</h1><button class="gearBtn" id="battleSettingsBtn" aria-label="Battle settings" title="Battle settings"></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
   <div class="tallyBar" id="tallyBar" aria-label="Battle tally"></div>
@@ -988,6 +1070,9 @@ h1,#entryGames h2{color:#fff}
   <button class="play" data-back></button>
 </section>
 
+<div id="turnPop" hidden role="dialog" aria-label="Your turn"><span id="turnPopText"></span><button type="button" id="turnPopX" aria-label="Dismiss your-turn notice">✕</button></div>
+<div id="popBackdrop" hidden></div>
+<div id="gameSettingsPop" hidden role="dialog" aria-modal="true" aria-label="Battle settings"></div>
 <div id="endPop" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle"><div class="endCard" id="endCard"><div class="endMedal" id="endMedal"></div><div class="endTitle" id="endTitle"></div><p class="endSub" id="endSub"></p><div class="endStats" id="endStats"></div><button class="play" id="endRematch"></button><button class="chip" id="endBack"></button></div></div>
 <div id="toast" hidden><span id="toastText"></span><button id="toastBtn">OK</button></div>
 <script>
@@ -1199,7 +1284,7 @@ function sayCoord(i,prefix){var c=coord(i);
 function bigCall(text){var b=$("bigCall");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 /* ---------- game state ---------- */
 var games=lsGet("jjhq_bs_games",{}); /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null;
+var cur=null,selOpp=null,placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
 function saveGames(){var copy={};Object.keys(games).forEach(function(id){var g=games[id];
  copy[id]={id:g.id,opp:g.opp,role:g.role,ai:!!g.ai,fleet:g.fleet,oppFleet:g.ai?g.oppFleet:null,
   myShots:[...g.myShots],myHits:[...g.myHits],oppShots:[...g.oppShots],oppHits:[...g.oppHits],
@@ -1243,19 +1328,36 @@ function remindBtnInner(g,sent){var n=reminderCount(g);
  return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g){var h='<span class="turnTools">';
  if(canRemind(g)){var sent=Date.now()-remindedAt(g.id)<1500;
-  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"' 
+  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"'
    +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):("Remind "+g.opp+" it is their turn"))+'"'
    +' title="'+esc(sent?"Reminder sent":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
- var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
- if(armedDelete.id===g.id&&Date.now()<armedDelete.until)
-  h+='<button type="button" class="iconTool armed" data-delete="'+g.id+'" aria-label="Confirm: '
-   +esc(g.winner?"remove this finished battle":involved?("delete this battle, "+g.opp+" will be told"):"delete this waiting battle")
-   +'">Sure? '+(g.winner?"Tap again to remove":involved?esc(g.opp)+" will be told \u2014 tap again":"Tap again to delete")+'</button>';
- else
-  h+='<button type="button" class="iconTool" data-delete="'+g.id+'" aria-label="'
-   +esc(g.winner?"Remove this finished battle":"Delete this battle")+'" title="'
-   +(g.winner?"Remove battle":"Delete battle")+'">'+ico("trash")+'</button>';
  return h+'</span>'}
+/* Per-game settings pop-up (James, 24 Dec 17:41 PT): delete lives
+   here, not on the turn pill. Confirmation inside the pop-up with
+   an X to escape it; opponent notified exactly as before. */
+function openGameSettings(g,afterDelete){
+ var pop=$("gameSettingsPop"),bd=$("popBackdrop");if(!pop||!g)return;
+ var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
+ armedDelete={id:null,until:0};
+ function draw(armed){
+  pop.innerHTML='<div class="popHead"><b>Battle settings</b>'
+   +'<button type="button" class="popX" id="gsX" aria-label="Close battle settings">✕</button></div>'
+   +'<div class="gsSub">vs '+esc(g.opp)+' — '+esc(stripEmoji(gameStatus(g).replace(/<[^>]+>/g,"")))+'</div>'
+   +(canRemind(g)?'<button type="button" class="gsBtn" id="gsRemind">'+ico("bell")+'<span>'+esc(remindLabel(g,false))+'</span></button>':"")
+   +(armed
+     ?'<button type="button" class="gsBtn danger armed" id="gsDelete">Sure? '
+       +(g.winner?"Tap again to remove":involved?esc(g.opp)+" will be told — tap again":"Tap again to delete")+'</button>'
+       +'<button type="button" class="gsBtn" id="gsCancel">✕ Keep this battle</button>'
+     :'<button type="button" class="gsBtn danger" id="gsDelete">'+ico("trash")+'<span>'
+       +(g.winner?"Remove this finished battle":"Delete this battle")+'</span></button>');
+  $("gsX").onclick=close;
+  var rb=$("gsRemind");if(rb)rb.onclick=function(){sendReminder(g,null);draw(false)};
+  var cb=$("gsCancel");if(cb)cb.onclick=function(){armedDelete={id:null,until:0};draw(false)};
+  $("gsDelete").onclick=function(){
+   if(!armed){armedDelete={id:g.id,until:Date.now()+30000};draw(true);return}
+   close();deleteBattle(g,afterDelete||null,null,true)}}
+ function close(){pop.hidden=true;bd.hidden=true;armedDelete={id:null,until:0}}
+ bd.hidden=false;pop.hidden=false;bd.onclick=close;draw(false)}
 function canRemind(g){if(!g||g.ai||g.winner||!g.opp||g.opp==="Anyone")return false;
  if(g.waiting)return g.role==="creator";
  if(!g.oppFleet)return false;
@@ -1278,7 +1380,7 @@ function sendReminder(g,btn){if(!canRemind(g))return;
    btn.setAttribute("aria-label","Reminder sent to "+g.opp+" — tap again to remind again");
    setTimeout(function(){if(btn.isConnected)btn.innerHTML=remindBtnInner(g,false)},1200)}
  })}
-function deleteBattle(g,after,btn){if(!g)return;
+function deleteBattle(g,after,btn,confirmed){if(!g)return;
  var involved=!g.ai&&g.opp&&g.opp!=="Anyone";
  /* Confirmation inside the pill: first tap on the trash arms it
     ("Sure? Jen will be told — tap again"), second tap deletes.
@@ -1295,7 +1397,7 @@ function deleteBattle(g,after,btn){if(!g)return;
    if(btn.isConnected){btn.classList.remove("armed");btn.innerHTML=orig}}},4100);
   return}
  armedDelete={id:null,until:0};
- if(!btn&&!confirm(g.winner?"Remove this finished battle?"
+ if(!btn&&!confirmed&&!confirm(g.winner?"Remove this finished battle?"
    :involved?("Exit and delete? "+g.opp+" will be told.")
    :"Delete this waiting battle?"))return;
  var id=g.id,opp=g.opp;
@@ -1315,23 +1417,34 @@ function renderGameList(el){var ids=Object.keys(games).sort(function(a,b){return
     +'<button type="button" data-notice="'+esc(n.key)+'" aria-label="Dismiss notice">✕</button></div>'}).join("")
   +(ids.length?"<h2 style='font-family:\"Baloo 2\";margin:14px 2px 0;display:flex;align-items:center;gap:8px'>"+ico("anchor")+"Your battles</h2>"+ids.map(function(id){var g=games[id];
   var mine=!g.winner&&g.oppFleet&&g.turn===me;
-  var pill=mine?ico("cannon")+"<span>Your turn!</span>"
+  var challenged=g.role==="joiner"&&!g.fleet&&!g.openChallenge&&!g.winner;
+  var pill=challenged?ico("swords")+"<span>"+esc(g.opp)+" challenged you!</span>"
+   :g.openChallenge&&!g.fleet?ico("globe")+"<span>Open battle — tap to join</span>"
+   :mine?ico("cannon")+"<span>Your turn!</span>"
    :g.winner?ico("check")+"<span>Finished</span>"
    :g.waiting?ico("hourglass")+"<span>"+(g.opp==="Anyone"?"Waiting to join":"Waiting for "+esc(g.opp))+"</span>"
    :!g.oppFleet?ico("hourglass")+"<span>"+esc(g.opp)+" hiding fleet</span>"
    :ico("hourglass")+"<span>"+esc(g.opp)+"'s turn</span>";
-  var sub=(!g.winner&&g.oppFleet)
+  var sub=challenged?ico("swords")+"<span>challenged you!</span>"
+   :(!g.winner&&g.oppFleet)
    ?ico("target")+"<span>"+g.myHits.size+" struck \u00b7 "+g.oppHits.size+" taken</span>"
    :gameStatus(g);
   return '<div class="gameWrap"><div class="gameRow">'
    +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"santa":"ship")+'</span>'
    +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
-   +'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span></div></div>'}).join(""):"");
+   +(challenged?"":'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span>')
+   +(challenged?'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+id+'">Accept</button><button type="button" class="denyB" data-deny="'+id+'">Deny</button></span>':"")
+   +'<button type="button" class="gameSettingsBtn" data-game-settings="'+id+'" aria-label="Settings for battle vs '+esc(g.opp)+'" title="Battle settings">'+ico("gear")+'</button></div></div>'}).join(""):"");
  el.querySelectorAll("[data-game]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-game"))}});
  el.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
   var g=games[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
- el.querySelectorAll("[data-delete]").forEach(function(b){b.onclick=function(){
-  var g=games[b.getAttribute("data-delete")];if(g)deleteBattle(g,null,b)}});
+ el.querySelectorAll("[data-accept]").forEach(function(b){b.onclick=function(){openGame(b.getAttribute("data-accept"))}});
+ el.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){
+  var g=games[b.getAttribute("data-deny")];if(!g)return;
+  post("bs-lobby",{t:"decline",id:g.id,from:me,to:g.opp});markBsDeleted(g.id);
+  delete games[g.id];saveGames();toast("Challenge declined.");renderGameList(el);refreshEntry()}});
+ el.querySelectorAll("[data-game-settings]").forEach(function(b){b.onclick=function(){
+  var g=games[b.getAttribute("data-game-settings")];if(g)openGameSettings(g)}});
  el.querySelectorAll("[data-notice]").forEach(function(b){b.onclick=function(){
   lsSet("jjhq_bs_notices",bsNotices().filter(function(n){
    return n.key!==b.getAttribute("data-notice")}));
@@ -1345,8 +1458,9 @@ function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
  fetchPlayers().then(function(names){
   var opts=names.map(function(n){return{name:n,label:ico("ship")+"<span>"+n+"</span>"}});
-  opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone — open challenge</span>"});
-  opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("");
+  opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone in the family can join</span>"});
+  opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("")
+   +'<p class="oppChipNote">Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
   opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
    $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
@@ -1366,7 +1480,7 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
    logLine(g,""+m.from+" challenged you! Hide your fleet to begin.")}
   if(m.t==="create"&&!m.to&&m.from!==me&&!games[m.id]&&bsDeleted().indexOf(m.id)<0){var g2=newLocal(m.id,m.from,"joiner",false);
    g2.openChallenge=true;g2.created=Date.parse(r.played_at)||Date.now();if(m.test)g2.test=true;games[m.id]=g2;changed=true;
-   logLine(g2,"Open challenge from "+m.from+" — hide your fleet to join!")}
+   logLine(g2,m.from+" is looking for a battle — hide your fleet to join!")}
   if(m.t==="join"&&games[m.id]&&games[m.id].waiting){games[m.id].waiting=false;
    if(games[m.id].opp==="Anyone")games[m.id].opp=m.from;changed=true}
   if(m.t==="remind"&&m.to===me&&m.from!==me){
@@ -1391,7 +1505,7 @@ function syncLobby(){return getBoard("bs-lobby").then(function(rows){
  else if(bsNotices().length){if($("s-lobby").classList.contains("on"))renderGameList($("gameList"));refreshEntry()}
  var nowMs=Date.now();
  Object.keys(games).forEach(function(id){var g=games[id];
-  if(!g.ai&&!g.oppFleet&&nowMs-g.created>7*24*3600*1000){delete games[id];changed=true}});
+  if(!g.ai&&!g.oppFleet&&nowMs-g.created>48*3600*1000){delete games[id];changed=true}});
  if(changed)saveGames();
  /* refresh states of my server games */
  Object.keys(games).forEach(function(id){scheduleTestOpponent(games[id])});
@@ -1505,9 +1619,10 @@ function shellSVG(kind){
  if(kind==="torpedo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/></svg>';
  if(kind==="salvo")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/></svg>';
  return '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="30" r="13" fill="#2e3a47"/><circle cx="16" cy="24" r="4" fill="#fff" opacity=".85"/><path d="M29 20q8-9 13-10" fill="none" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/><path d="M40 3l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg>'}
-function markersOverlay(shots,hits,sunkSet){
+function redAnchorSVG(){return '<svg class="redAnchor" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6v26M14 14h20M10 28q2 12 14 13 12-1 14-13M10 28l-3 7 8-1M38 28l3 7-8-1" fill="none" stroke="#ff3b30" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="4.5" fill="none" stroke="#ff3b30" stroke-width="4"/></svg>'}
+function markersOverlay(shots,hits,sunkSet,mine){
  var h="";shots.forEach(function(i){var hit=hits.has(i),sunk=sunkSet&&sunkSet.has(i);
-  h+='<div class="marker '+(hit?"":"missM")+'" data-marker="'+i+'">'+markerSVG(sunk?"sunk":hit?"hit":"miss")+"</div>"});
+  h+='<div class="marker '+(hit?"":"missM")+'" data-marker="'+i+'">'+(mine&&hit?redAnchorSVG():markerSVG(sunk?"sunk":hit?"hit":"miss"))+"</div>"});
  return h}
 function positionOverlays(boardEl){
  var cells=boardEl.querySelectorAll("[data-cell]");if(!cells.length)return;
@@ -1728,7 +1843,7 @@ function maybeEndPop(g){
 /* ---------- paint static chrome with custom icons ---------- */
 function paintChrome(){
  $("entryTag").innerHTML=ico("swords")+"<span><b>Live competitive</b> — call <b>B5!</b></span>";
- $("gearBtn").innerHTML=ico("gear");
+ $("gearBtn").innerHTML=ico("gear");var bsb=$("battleSettingsBtn");if(bsb)bsb.innerHTML=ico("gear");
  $("settingsNote").innerHTML=ico("flask")+" TestCaptain joins new battles while testing.";
  $("playBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';
  $("howBtn").innerHTML=ico("lifebuoy")+"<span>How to play</span>";
@@ -1748,8 +1863,8 @@ function paintChrome(){
  $("battleBack").innerHTML=ico("back");
  var cards=[
   ["drag","Drag your ships","Double-tap a ship to turn it. Hide all 5!"],
-  ["cannon","Tap a square to FIRE","The captain calls it — B5! Hit = shoot again."],
-  ["torpedo","Torpedo ×1 · Salvo ×2 · Radar ×3","Limited each battle — one torpedo only! Spent weapons grey out."],
+  ["cannon","Tap to aim, tap again to FIRE","First tap: captain calls B5. Second tap fires. Hit = shoot again."],
+  ["torpedo","Torpedo ×1 · Salvo ×2 · Radar ×3","Torpedo strikes a whole row. Salvo hits a plus. Radar peeks 3×3."],
   ["trophy","Sink all 5 ships","Play live, or take turns over days."]];
  $("howGrid").innerHTML=cards.map(function(c){
   return '<div class="howCard"><div class="medal">'+ico(c[0])+"</div>"+c[1]+"<small>"+c[2]+"</small></div>"}).join("");
@@ -1867,10 +1982,9 @@ function callAim(cell,now){
   if(aimCell!==cell||selWpn!==w||viewMine||!myTurn())return;
   if(aimCalled&&aimCalled.cell===cell&&aimCalled.w===w&&Date.now()-aimCalled.at<6000)return;
   aimCalled={cell:cell,w:w,at:Date.now()};unlockVoice();
-  if(w==="shot")sayCoord(cell,"Fire");
-  else if(w==="salvo")say("Salvo. "+coord(cell)[0]+" "+coord(cell).slice(1)+".");
-  else if(w==="torpedo")say("Torpedo. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
-  else say("Radar. "+coord(cell)[0]+" "+coord(cell).slice(1)+".")};
+  /* first tap: coordinate only (James 17:34 PT) */
+  if(w==="torpedo")say("Torpedo. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
+  else sayCoord(cell)};
  if(now)speak();else aimCallTimer=setTimeout(speak,480)}
 function paintAim(cell){var board=$("battleBoard");if(!board)return;
  if(cell==null)clearTimeout(aimCallTimer);else callAim(cell,false);
@@ -1886,8 +2000,18 @@ function paintAim(cell){var board=$("battleBoard");if(!board)return;
  if(!mark){mark=document.createElement("div");mark.className="marker aimMark";
   mark.innerHTML=aimSVG();board.appendChild(mark)}
  mark.setAttribute("data-marker",cell);positionOverlays(board)}
-function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
+function openBattle(){show("s-battle");viewMine=false;lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";renderBattle();scheduleTestOpponent(cur)}
 function myTurn(){return cur&&!cur.winner&&cur.oppFleet&&cur.turn===me&&!busy}
+function dismissTurnPop(){var t=$("turnPop");if(t)t.hidden=true}
+function maybeTurnPop(g){
+ var t=$("turnPop");if(!t)return;
+ var mine=!g.winner&&g.oppFleet&&g.turn===me;
+ if(!mine||!$("s-battle").classList.contains("on")){t.hidden=true;return}
+ var key=g.id+":"+(g.seq||0);
+ if(turnPopDismissed[key]){t.hidden=true;return}
+ $("turnPopText").textContent="Your turn, Captain "+me+"!";
+ t.hidden=false;
+ $("turnPopX").onclick=function(){turnPopDismissed[key]=1;t.hidden=true}}
 function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML=ico("anchor")+"<span>vs</span><span class='r vsName'>"+g.opp+"</span>";
  var st,sub="";
@@ -1896,22 +2020,24 @@ function renderBattle(){if(!cur)return;var g=cur;
  else if(g.waiting){st=ico(g.test?"flask":"hourglass")+"<span>"+(g.test?"TestCaptain is joining…":"Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…")+"</span>";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
- else if(g.turn===me){st=ico("target")+"<span>YOUR TURN, "+me+"!</span>";sub="Red board — tap a square to FIRE!"}
- else{st=ico("hourglass")+"<span>"+esc(g.opp)+"'s turn</span>";sub="Blue board — watch your fleet. Their move pops in by itself."}
+ else if(g.turn===me&&viewMine){st=ico("shield")+"<span>Your fleet — tap Enemy above to fire</span>";sub=""}
+ else if(g.turn===me){st=ico("target")+"<span>Tap a square to aim — tap again to fire</span>";sub=""}
+ else{st=ico("hourglass")+"<span>Awaiting "+esc(g.opp)+"'s turn</span>";sub=""}
  $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
  $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
   b.onclick=function(){sendReminder(g,b)}});
- $("battleStatus").querySelectorAll("[data-delete]").forEach(function(b){
-  b.onclick=function(){deleteBattle(g,renderLobby,b)}});
+ maybeTurnPop(g);
  var turnKey=g.winner?"done":(g.turn===me&&g.oppFleet)?"mine":"theirs";
- if(turnKey!==lastTurnKey){lastTurnKey=turnKey;manualView=false;
-  /* default view follows the turn: target sea on your turn, your attacked fleet while waiting */
-  viewMine=turnKey==="theirs"||(turnKey==="done"&&g.winner!==me);if(viewMine)aimCell=null}
+ if(turnKey!==lastTurnKey){lastTurnKey=turnKey;
+  /* James 17:38 PT: never auto-flip to my fleet after firing — the
+     result stays on the enemy board. Only a fresh open defaults. */
+  if(turnKey==="mine"&&Date.now()>=resultHoldUntil){viewMine=false}
+  if(viewMine){aimCell=null;lockedCell=null}}
  var bs=$("s-battle");bs.classList.toggle("turn-mine",!g.winner&&g.turn===me&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",!g.winner&&!(g.turn===me&&g.oppFleet));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
- if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Blue board — tap Enemy above, then a square to fire";
- else if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Red board — tap My fleet above to watch your ships";
+ if(viewMine&&g.turn===me&&g.oppFleet&&!g.winner)$("battleSub").textContent="Tap Enemy above to aim and fire";
+ else if(!viewMine&&g.turn!==me&&g.oppFleet&&!g.winner)$("battleSub").textContent="";
  var viewKey=viewMine?"mine":"enemy";
  if(lastViewMine!==viewKey){lastViewMine=viewKey;showViewBanner(viewMine)}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
@@ -1927,19 +2053,22 @@ function renderBattle(){if(!cur)return;var g=cur;
    '<span class="tSub">'+g.oppHits.size+' part'+(g.oppHits.size===1?"":"s")+' struck</span></button>';
   tb.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){
    var mine=b.getAttribute("data-view")==="mine";if(mine===viewMine)return;
-   viewMine=mine;manualView=true;if(viewMine)aimCell=null;audio();SFX.lock();renderBattle()}})}
+   viewMine=mine;manualView=true;if(viewMine){aimCell=null;lockedCell=null}audio();SFX.lock();renderBattle()}})}
  var bp=$("boatsStrip");
- if(bp){bp.hidden=viewMine; /* enemy boats integrated on the enemy screen */
-  if(!viewMine){var fleetE=g.oppFleet||SHIPS,SHORT={sleigh:"Sleigh",reindeer:"Reindeer",elf:"Elf",penguin:"Penguin",candy:"Candy"};
-   bp.innerHTML='<div class="stripHead">'+ico("ship")+'<span>Enemy boats — '+(5-sunkE.length)+' left · orange parts are struck</span></div>'+
-   '<div class="stripRow">'+fleetE.map(function(s,i){var struck=s.cells?s.cells.filter(function(c){return g.myHits.has(c)}).length:0;
-    var sunk=struck>=s.size,segs="";
-    for(var k=0;k<s.size;k++)segs+='<span class="seg'+(k<struck?" struck":"")+'"></span>';
-    return '<div class="miniBoat'+(sunk?" sunk":"")+'" aria-label="'+s.name+': '+(sunk?"sunk":struck+" of "+s.size+" parts struck")+'">'+
-     '<div class="mbArt">'+shipArtSVG(s,i,true)+'</div>'+
-     '<div class="mbName">'+(SHORT[s.id]||s.name)+'</div>'+
-     '<div class="mbState">'+(sunk?"SUNK":struck?struck+"/"+s.size+" struck":"afloat")+'</div>'+
-     '<div class="segs">'+segs+'</div></div>'}).join("")+"</div>"}}
+ if(bp){bp.hidden=false;bp.setAttribute("aria-label",viewMine?"Your boats":"Enemy boats");
+  var stripFleet=viewMine?(g.fleet||SHIPS):(g.oppFleet||SHIPS);
+  var stripHits=viewMine?g.oppHits:g.myHits;
+  var stripLeft=5-(viewMine?sunkM:sunkE).length;
+  var SHORT={sleigh:"Sleigh",reindeer:"Reindeer",elf:"Elf",penguin:"Penguin",candy:"Candy"};
+  bp.innerHTML='<div class="stripHead">'+ico("ship")+'<span>'+(viewMine?"Your boats":"Enemy boats")+' — '+stripLeft+' left</span></div>'
+  +'<div class="stripRow">'+stripFleet.map(function(s,i){var struck=s.cells?s.cells.filter(function(c){return stripHits.has(c)}).length:0;
+   var sunk=struck>=s.size,segs="";
+   for(var k=0;k<s.size;k++)segs+='<span class="seg'+(k<struck?" struck":"")+'"></span>';
+   return '<div class="miniBoat'+(sunk?" sunk":"")+'" aria-label="'+s.name+': '+(sunk?"sunk":struck+" of "+s.size+" parts struck")+'">'
+    +'<div class="mbArt">'+shipArtSVG(s,i,true)+'</div>'
+    +'<div class="mbName">'+(SHORT[s.id]||s.name)+'</div>'
+    +'<div class="mbState">'+(sunk?"SUNK":struck?struck+"/"+s.size+" struck":"afloat")+'</div>'
+    +'<div class="segs">'+segs+'</div></div>'}).join("")+"</div>"}
  /* weapons only on the enemy screen — never on your own fleet */
  $("weapons").style.display=viewMine?"none":"";
  $("weapons").setAttribute("aria-hidden",viewMine?"true":"false");
@@ -1949,7 +2078,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  if(viewMine&&g.fleet)overlay=shipsOverlay(g.fleet,{
    sunk:function(s){return sunkM.indexOf(s)>=0},
    hurt:function(s){return s.cells.some(function(c){return g.oppHits.has(c)})&&sunkM.indexOf(s)<0}})+
-  markersOverlay(g.oppShots,g.oppHits,sunkCellsM);
+  markersOverlay(g.oppShots,g.oppHits,sunkCellsM,true);
  else if(g.oppFleet)overlay=shipsOverlay(g.oppFleet,{
    only:function(s){return sunkE.indexOf(s)>=0},
    sunk:function(){return true}})+
@@ -1975,12 +2104,15 @@ function renderBattle(){if(!cur)return;var g=cur;
    if(e.pointerType==="touch"&&e.buttons&&aimCell!==i){aimCell=i;paintAim(i)}};
   el.onclick=function(){if(viewMine||!myTurn()||busy)return;
    if(selWpn==="shot"&&(g.myShots.has(i)))return;
-   aimCell=i;audio();SFX.lock();callAim(i,true);
+   audio();
+   if(lockedCell===i&&lockedWpn===selWpn){aimCell=i;fire();return}
+   /* first tap aims + captain says the coordinate; second tap fires */
+   lockedCell=i;lockedWpn=selWpn;aimCell=i;SFX.lock();callAim(i,true);
    if(navigator.vibrate)navigator.vibrate(14);
-   renderBattle();setTimeout(fire,260)}}); /* tap a square = FIRE, no extra click */
+   dismissTurnPop();renderBattle()}});
  /* leaving the board clears the hover crosshair, never a locked shot */
  var bb=$("battleBoard");
- bb.onpointerleave=function(e){if(e.pointerType!=="touch"&&!busy){aimCell=null;paintAim(null)}};
+ bb.onpointerleave=function(e){if(e.pointerType!=="touch"&&!busy&&lockedCell==null){aimCell=null;paintAim(null)}};
  document.querySelectorAll("#weapons .wpn").forEach(function(b){var w=b.getAttribute("data-wpn");
   b.classList.toggle("sel",selWpn===w);
   var cnt=b.querySelector("[data-count]");
@@ -1989,7 +2121,7 @@ function renderBattle(){if(!cur)return;var g=cur;
   b.setAttribute("aria-label",w==="shot"?"Shot, unlimited":
    w.charAt(0).toUpperCase()+w.slice(1)+", "+g.wpn[w]+" left this battle");
   b.disabled=!myTurn()||(w!=="shot"&&g.wpn[w]<=0);
-  b.onclick=function(){selWpn=w;aimCell=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
+  b.onclick=function(){selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();if(w==="radar")SFX.sonar();renderBattle()}});
  /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
@@ -2040,21 +2172,20 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    if(shipAt(g.oppFleet,i)&&!g.myHits.has(i))count++}
   setTimeout(function(){SFX.sonar()},650);bigCall(ico("radar")+count);say("Radar. "+coord(cell)[0]+" "+coord(cell).slice(1)+". "+count+" ship square"+(count===1?"":"s")+" hiding there.",800);
   logLine(g,"Radar "+coord(cell)+": "+count+" ship square"+(count===1?"":"s")+" in the patch.");
-  postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;aimCell=null;saveGames();renderBattle();return}
- var results=[],alreadyCalled=aimCalled&&aimCalled.cell===cell&&aimCalled.w===w&&Date.now()-aimCalled.at<8000;
- if(w==="shot"){if(!alreadyCalled)sayCoord(cell,"Fire");bigCall(coord(cell)+"!");results=[cell]}
- else if(w==="salvo"){if(!alreadyCalled)say("Salvo away. "+coord(cell)[0]+" "+coord(cell).slice(1)+".");bigCall(ico("salvo")+coord(cell)+"!");
+  postMove(g,{c:cell,w:w,r:"radar"+count});busy=false;aimCell=null;lockedCell=null;lockedWpn=null;saveGames();renderBattle();return}
+ var results=[];
+ if(w==="shot"){sayCoord(cell,"Fire");bigCall(coord(cell)+"!");results=[cell]}
+ else if(w==="salvo"){say("Salvo away. "+coord(cell)[0]+" "+coord(cell).slice(1)+".");bigCall(ico("salvo")+coord(cell)+"!");
   results=[cell];[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){var r=Math.floor(cell/10)+d[0],c=cell%10+d[1];
    if(r>=0&&r<=9&&c>=0&&c<=9)results.push(r*10+c)})}
- else if(w==="torpedo"){if(!alreadyCalled)say("Torpedo away. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
+ else if(w==="torpedo"){say("Torpedo away. Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+".");
   bigCall(ico("torpedo")+"Row "+"ABCDEFGHIJ"[Math.floor(cell/10)]+"!");setTimeout(function(){SFX.torpedo()},700);
-  var row=Math.floor(cell/10),found=null;
-  for(var c2=0;c2<10;c2++){var i2=row*10+c2;
-   if(shipAt(g.oppFleet,i2)&&!g.myHits.has(i2)){found=i2;break}}
-  results=[found==null?row*10+9:found]}
+  /* torpedo strikes every square in the row, as shaded (James 17:39) */
+  var row=Math.floor(cell/10);results=[];
+  for(var c2=0;c2<10;c2++)results.push(row*10+c2)}
  var anyHit=false,sunkNames=[];
  results=results.filter(function(i){return !g.myShots.has(i)});
- if(!results.length){busy=false;aimCell=null;toast("Already fired there — pick another square!");renderBattle();return}
+ if(!results.length){busy=false;aimCell=null;lockedCell=null;toast("Already fired there — pick another square!");renderBattle();return}
  if(w!=="shot")g.wpn[w]--; /* limited weapon only spent on a real launch */
  results.forEach(function(i){var res=resolveShot(g,g.oppFleet,g.myShots,g.myHits,i);
   if(res.hit)anyHit=true;if(res.sunk)sunkNames.push(res.sunk)});
@@ -2075,7 +2206,7 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
   if(won){SFX.bells();say("Victory! You sank the whole fleet, Captain "+me+"!",1500);
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
-  busy=false;aimCell=null;saveGames();renderBattle();scheduleTestOpponent(g);
+  busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();scheduleTestOpponent(g);
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400);
  },w==="torpedo"?2450:2150);
  renderBattle()}
@@ -2287,8 +2418,13 @@ document.addEventListener("click",function(e){
 function refreshMute(){$("muteBtn").innerHTML=ico(muted?"speakerOff":"speaker")+"<span>"+(muted?"Sound off":"Sound on")+"</span>"}
 $("playBtn").onclick=function(){audio();if(!me){toast("Pick your captain name first!");return}
  SFX.foghorn();renderLobby()};
-$("gearBtn").onclick=function(){var p=$("settingsPanel");p.hidden=!p.hidden;this.setAttribute("aria-expanded",String(!p.hidden))};
-$("howBtn").onclick=function(){show("s-how")};
+function setSettings(open){var p=$("settingsPanel"),bd=$("popBackdrop");
+ p.hidden=!open;bd.hidden=!open;$("gearBtn").setAttribute("aria-expanded",String(open));
+ if(open)bd.onclick=function(){setSettings(false)}}
+$("gearBtn").onclick=function(){setSettings($("settingsPanel").hidden)};
+$("settingsX").onclick=function(){setSettings(false)};
+$("battleSettingsBtn").onclick=function(){if(cur)openGameSettings(cur,renderLobby)};
+$("howBtn").onclick=function(){setSettings(false);show("s-how")};
 $("soundBtn").onclick=function(){audio();SFX.foghorn();setTimeout(function(){SFX.lock()},650);
  unlockVoice();setTimeout(function(){sayCoord(14,"Fire")},950);setTimeout(function(){SFX.launch()},2400);
  setTimeout(function(){SFX.boom()},3150);setTimeout(function(){SFX.splash()},4100);
@@ -2311,7 +2447,7 @@ $("battleBack").onclick=function(){renderLobby()};
 $("declineBtn").onclick=function(){if(cur&&!cur.ai&&cur.role==="joiner"){
  post("bs-lobby",{t:"decline",id:cur.id,from:me,to:cur.opp});delete games[cur.id];saveGames();
  toast("Challenge declined.");renderLobby()}else{show("s-entry");refreshEntry()}};
-paintChrome();renderName();refreshMute();refreshEntry();show("s-entry");
+document.body.appendChild($("settingsPanel"));paintChrome();renderName();refreshMute();refreshEntry();show("s-entry");
 var deepGameId=null;try{deepGameId=new URLSearchParams(location.search).get("game")}catch(e){}
 syncLobby().then(function(){if(deepGameId&&me)openDeepGame(deepGameId)});
 /* live waiting: poll lobby + open battle so joins/moves pop in */

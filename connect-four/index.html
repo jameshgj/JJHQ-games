@@ -497,6 +497,7 @@ div.gameRow{cursor:default}
 @media (max-width:360px){.pill{max-width:58%;font-size:11.5px;padding:4px 5px 4px 8px;gap:4px}
  .iconTool{width:27px;height:27px;min-width:27px}.iconTool svg{width:15px;height:15px}
  .gameRow .who b{font-size:14.5px}}
+@media(max-height:760px){.menuRow{padding:9px 14px;margin:7px 0}.settingsNote{margin:8px 4px}}
 </style>
 <style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -706,8 +707,28 @@ document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(
 var settingsReturn="s-entry";
 document.querySelectorAll("[data-settings]").forEach(function(b){b.onclick=function(){
  settingsReturn=b.getAttribute("data-settings");paintSettings();show("s-settings")}});
+var settingsGameGid=null;
 function paintSettings(){$("nameLabel").textContent=myName()?("Playing as "+myName()):"Not set yet";
- $("settingsGameActions").style.display=(settingsReturn==="s-game")?"":"none"}
+ var g=settingsGameGid?lobbyGames[settingsGameGid]:(mode&&mode.kind==="family"?lobbyGames[mode.gid]:null);
+ $("settingsGameActions").style.display=g?"":"none";
+ if(g)paintSettingsDelete(g)}
+function paintSettingsDelete(g){
+ var me=myName(),opp=oppOf(g,me),box=$("settingsGameActions");if(!box)return;
+ var armed=armedDelete.gid===g.gid&&Date.now()<armedDelete.until;
+ var flag='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 44V6" stroke="#7a3b16" stroke-width="4.5" stroke-linecap="round"/><path d="M12 8c8-4 13 3 22 0v15c-9 3-14-4-22 0z" fill="#fff7ea" stroke="#c9b896" stroke-width="2"/></svg>';
+ box.innerHTML='<button class="menuRow danger" id="settingsDeleteBtn"><span class="medal">'+flag+'</span><span class="grow">'
+  +(armed?("Sure? "+(g.over?"Tap again to remove":opp?esc(opp)+" will be told — tap again":"Tap again to delete"))
+        :(g.over?"Remove this finished game":"Delete this game"))
+  +'<small>vs '+esc(opp||"waiting…")+(armed?"":" — confirmation next")+'</small></span></button>'
+  +(armed?'<button class="menuRow" id="settingsDeleteCancel"><span class="grow">✕ Keep this game<small>Cancel — nothing is deleted</small></span></button>':"")
+  +'<button class="menuRow" id="lobbyBtn2"><span class="medal">'+flag+'</span><span class="grow">Your games<small>Back to the lobby</small></span><span class="chev">&#8250;</span></button>';
+ $("settingsDeleteBtn").onclick=function(){
+  if(!armed){armedDelete={gid:g.gid,until:Date.now()+30000};paintSettingsDelete(g);return}
+  armedDelete={gid:null,until:0};settingsGameGid=null;
+  deleteGame(g,function(){show("s-lobby");refreshLobby()},null,true)};
+ var cb=$("settingsDeleteCancel");
+ if(cb)cb.onclick=function(){armedDelete={gid:null,until:0};paintSettingsDelete(g)};
+ $("lobbyBtn2").onclick=openLobby}
 $("settingsBack").onclick=function(){show(settingsReturn)};
 $("settingsBackTop").onclick=function(){show(settingsReturn)};
 $("gameBackTop").onclick=function(){openLobby()};
@@ -1019,24 +1040,16 @@ function oppOf(g,me){return eq(g.host,me)?(g.guest||g.target||null):g.host}
    repainting the pill can never wipe the confirmation halfway. */
 var armedDelete={gid:null,until:0};
 function bellIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a13 13 0 0 1 13 13c0 8 3 11 5 13H6c2-2 5-5 5-13A13 13 0 0 1 24 5z" fill="#ffd93d" stroke="#a96a00" stroke-width="2.6"/><circle cx="24" cy="38" r="4.6" fill="#c98a2d"/></svg>'}
+function gearIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/></svg>'}
 function trashIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 14h28M18 14V8h12v6M13 14l2 28h18l2-28" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v14M28 21v14" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>'}
 function checkIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 25l11 11L41 12" fill="none" stroke="#7CFC9B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
 function remindBtnInner(g,me,sent){var n=reminderCount(g,me);
  return (sent?checkIcon():bellIcon())+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g,me,showTrash){var opp=oppOf(g,me),h='<span class="turnTools">';
  if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500;
-  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"' 
+  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"'
    +' aria-label="'+esc(sent?("Reminder sent to "+opp):("Remind "+opp+" it is their turn"))+'"'
    +' title="'+esc(sent?"Reminder sent":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
- if(showTrash){
-  if(armedDelete.gid===g.gid&&Date.now()<armedDelete.until)
-   h+='<button type="button" class="iconTool armed" data-delete="'+g.gid+'" aria-label="Confirm: '
-    +esc(g.over?"remove this finished game":opp?("delete this game, "+opp+" will be told"):"delete this waiting game")
-    +'">Sure? '+(g.over?"Tap again to remove":opp?esc(opp)+" will be told \u2014 tap again":"Tap again to delete")+'</button>';
-  else
-   h+='<button type="button" class="iconTool" data-delete="'+g.gid+'" aria-label="'
-    +esc(g.over?"Remove this finished game":"Delete this game")+'" title="'
-    +(g.over?"Remove game":"Delete game")+'">'+trashIcon()+'</button>'}
  return h+'</span>'}
 function canRemind(g,me){var opp=oppOf(g,me);
  return !!opp&&!g.over&&((g.guest&&eq(g.turn,opp))||(!g.guest&&eq(g.host,me)&&eq(g.target,opp)))}
@@ -1065,7 +1078,7 @@ function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind
     btn.setAttribute("aria-label","Reminder sent to "+opp+" — tap again to remind again");
     setTimeout(function(){if(btn.isConnected)btn.innerHTML=remindBtnInner(g,me,false)},1200)}
   })}
-function deleteGame(g,after,btn){var me=myName(),opp=oppOf(g,me);
+function deleteGame(g,after,btn,confirmed){var me=myName(),opp=oppOf(g,me);
  var finished=!!g.over;
  /* Confirmation inside the pill: first tap on the trash arms it
     ("Sure? Jen will be told — tap again"), second tap within a few
@@ -1081,7 +1094,7 @@ function deleteGame(g,after,btn){var me=myName(),opp=oppOf(g,me);
    if(btn.isConnected){btn.classList.remove("armed");btn.innerHTML=orig}}},4100);
   return}
  armedDelete={gid:null,until:0};
- if(!btn&&!confirm(finished?"Remove this finished game?"
+ if(!btn&&!confirmed&&!confirm(finished?"Remove this finished game?"
    :opp?("Exit and delete? "+opp+" will be told."):"Delete this waiting game?"))return;
  hideGame(g.gid);
  if(finished){if(after)after();else refreshLobby();return}
@@ -1115,7 +1128,8 @@ function myGameRowHTML(g,me){
      +'<button type="button" class="denyB" data-deny="'+g.gid+'">Deny</button></span></div>';
    return '<div class="gameWrap'+(g.over?" doneRow":"")+'"><div class="gameRow'+((!g.over&&eq(g.turn,me))?" yourTurn":"")+'">'
     +'<button type="button" class="rowOpen" data-gid="'+g.gid+'">'+ava+who+'</button>'
-    +'<span class="'+cls+'"><span class="pillTxt">'+st+'</span>'+turnToolsHTML(g,me,true)+'</span></div></div>'}
+    +'<span class="'+cls+'"><span class="pillTxt">'+st+'</span>'+turnToolsHTML(g,me,true)+'</span>'
+    +'<button type="button" class="iconTool rowGear" data-game-settings="'+g.gid+'" aria-label="Settings for game vs '+esc(opp)+'" title="Game settings">'+gearIcon()+'</button></div></div>'}
 function openGameRowHTML(g){
    var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
    return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}
@@ -1171,8 +1185,9 @@ function refreshLobby(){if(lobbyRefreshing)return;lobbyRefreshing=true;
  document.querySelectorAll("[data-deny]").forEach(function(b){b.onclick=function(){denyChallenge(b.getAttribute("data-deny"))}});
  document.querySelectorAll("[data-remind]").forEach(function(b){b.onclick=function(){
    var g=lobbyGames[b.getAttribute("data-remind")];if(g)sendReminder(g,b)}});
- document.querySelectorAll("[data-delete]").forEach(function(b){b.onclick=function(){
-   var g=lobbyGames[b.getAttribute("data-delete")];if(g)deleteGame(g,null,b)}});
+ document.querySelectorAll("[data-game-settings]").forEach(function(b){b.onclick=function(){
+   settingsGameGid=b.getAttribute("data-game-settings");settingsReturn="s-lobby";
+   armedDelete={gid:null,until:0};paintSettings();show("s-settings")}});
  paintChallengeModal(challenges.length?challenges[0]:null);
 })}
 /* Forced choice: a challenge prompt with only Accept / Deny — no
@@ -1290,8 +1305,7 @@ function paintGameBtns(g,me){var h="";
   stEl.insertAdjacentHTML("beforeend",turnToolsHTML(g,me,!challengedMe));
   stEl.querySelectorAll("[data-remind]").forEach(function(b){
    b.onclick=function(){sendReminder(g,b)}});
-  stEl.querySelectorAll("[data-delete]").forEach(function(b){
-   b.onclick=function(){deleteGame(g,openLobby,b)}})}
+}
  if(family&&!g.guest&&eq(g.host,me)&&g.moves.length)h+='<button class="ghost" id="shareBtn">Share invite</button>';
  else if(g.over)h='<button class="ghost" id="lobbyBtn">Back to your games</button>';
  $("gameBtns").innerHTML=h;
@@ -1301,9 +1315,8 @@ function paintGameBtns(g,me){var h="";
   sh='<button class="menuRow danger" id="cancelBtn"><span class="medal">'+flag+'</span><span class="grow">Scrap this game<small>Nothing is sent until you drop a piece</small></span></button>';
  else if(!g.guest&&g.target&&eq(g.target,me))
   sh='<button class="menuRow danger" id="declineBtn"><span class="medal">'+flag+'</span><span class="grow">Deny challenge<small>'+esc(g.host)+' will see you declined</small></span></button>';
- /* delete/remind live in the turn pill now — nothing duplicated here */
- sh+='<button class="menuRow" id="lobbyBtn2"><span class="medal">'+flag+'</span><span class="grow">Your games<small>Back to the lobby</small></span><span class="chev">&#8250;</span></button>';
- $("settingsGameActions").innerHTML=sh;
+ /* delete lives in Settings (James 24 Dec 17:44 PT) — paintSettingsDelete owns it */
+ if(sh)$("settingsGameActions").innerHTML=sh;
  var lb=$("lobbyBtn");if(lb)lb.onclick=openLobby;
  var lb2=$("lobbyBtn2");if(lb2)lb2.onclick=openLobby;
  var sb=$("shareBtn");if(sb)sb.onclick=function(){var url="https://jameshgj.github.io/JJHQ-games/connect-four/";
