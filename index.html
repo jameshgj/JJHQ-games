@@ -976,6 +976,57 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 a.leaders-title{text-decoration:none;min-height:44px}
 .leaders-title .leaders-arrow{font-size:20px;line-height:1;color:#ffe066;margin-left:1px}
 
+/* Ongoing games (James, 25 Dec): expandable section above Games,
+   plus button in keeping with the splash chrome. */
+.ongoing{margin:14px 0 2px;background:linear-gradient(160deg,#4b238f,#2b1a5e);color:#fff;box-shadow:0 6px 0 rgba(43,33,64,.18);
+ border:2px solid rgba(255,255,255,.35);border-radius:20px;padding:6px 10px}
+.ongoing[hidden]{display:none}
+.ongoing-head{display:flex;align-items:center;gap:8px;width:100%;
+ min-height:48px;background:none;border:0;color:#fff;cursor:pointer;
+ font-family:inherit;padding:2px 2px;text-align:left;
+ -webkit-tap-highlight-color:transparent}
+.ongoing-head .og-title{font-size:18px;font-weight:900;flex:1 1 auto;min-width:0;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ongoing-count{background:#ff5a4e;color:#fff;font-size:11.5px;white-space:nowrap;font-weight:900;
+ border-radius:999px;padding:2px 9px;flex:0 0 auto}
+.ongoing-count[hidden]{display:none}
+.ongoing-plus{flex:0 0 auto;width:44px;height:44px;border-radius:50%;
+ display:inline-flex;align-items:center;justify-content:center;
+ background:linear-gradient(160deg,#ffe066,#f5b942);color:#7a4a00;
+ font-size:27px;font-weight:900;line-height:1;
+ border:2px solid #fff;box-shadow:0 3px 9px rgba(43,33,64,.45);
+ transition:transform .25s ease}
+.ongoing.open .ongoing-plus{transform:rotate(45deg)}
+.ongoing-list{display:flex;flex-direction:column;gap:8px;padding:2px 0 8px}
+.ongoing-list[hidden]{display:none}
+.og-row{display:flex;align-items:center;gap:10px;min-height:56px;
+ background:rgba(43,33,64,.38);border:1.5px solid rgba(255,255,255,.28);
+ border-radius:16px;padding:7px 8px 7px 10px;color:#fff;text-decoration:none}
+.og-row:active{transform:scale(.985)}
+.og-ic{flex:0 0 auto;width:40px;height:40px}
+.og-ic svg{width:100%;height:100%;display:block}
+.og-main{flex:1 1 auto;min-width:0}
+.og-vs{display:block;font-weight:900;font-size:16px;line-height:1.15;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.og-game{display:block;font-size:12px;font-weight:700;opacity:.85;line-height:1.2}
+.og-pill{flex:0 0 auto;font-size:12.5px;font-weight:900;border-radius:999px;
+ padding:6px 11px;white-space:nowrap}
+.og-pill.your-turn{background:linear-gradient(160deg,#ffe066,#f5b942);color:#5b2c00;
+ box-shadow:0 0 0 0 rgba(255,209,102,.7);animation:ogPulse 1.6s ease-in-out infinite}
+.og-pill.challenge{background:#ff5a4e;color:#fff}
+.og-pill.their-turn,.og-pill.awaiting{background:rgba(255,255,255,.2);color:#fff}
+@keyframes ogPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,209,102,.55)}
+ 50%{box-shadow:0 0 0 7px rgba(255,209,102,0)}}
+.og-nudge{flex:0 0 auto;width:44px;height:44px;border-radius:50%;cursor:pointer;
+ border:2px solid #fff;background:linear-gradient(160deg,#ffe066,#f5b942);
+ display:inline-flex;align-items:center;justify-content:center;padding:0;
+ box-shadow:0 3px 9px rgba(43,33,64,.45);-webkit-tap-highlight-color:transparent}
+.og-nudge svg{width:22px;height:22px;display:block;pointer-events:none}
+.og-nudge.sent{background:linear-gradient(160deg,#7bf1d3,#2ee6a8)}
+@media (max-width:380px){.ongoing-head .og-title{font-size:15.5px}.ongoing-count{padding:2px 7px}}
+@media (prefers-reduced-motion:reduce){.og-pill.your-turn{animation:none}
+ .ongoing-plus{transition:none}}
+
 </style></head>
 <body>
 <div id="diveOverlay" hidden role="dialog" aria-modal="true" aria-label="Pop the balloon to start JJHQ Games">
@@ -1189,6 +1240,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
     </div>
   </header>
 
+  <section class="ongoing" id="ongoingGames" hidden aria-label="Ongoing games">
+    <button type="button" class="ongoing-head" id="ongoingHead" aria-expanded="false" aria-controls="ongoingList">
+      <span class="og-title">⚔️ Ongoing games</span>
+      <span class="ongoing-count" id="ongoingCount" hidden></span>
+      <span class="ongoing-plus" aria-hidden="true">+</span>
+    </button>
+    <div class="ongoing-list" id="ongoingList" hidden></div>
+  </section>
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
     <a class="tile t-battleships" target="_top" data-update="north-pole-battleships" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — new live competitive game!">
@@ -4287,19 +4346,29 @@ a.leaders-title{text-decoration:none;min-height:44px}
     (rows||[]).forEach(function(r){
       if(!r||!r.name||isTest(r))return;
       var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
-      if(m.kind!=="playtime")return; /* gameplay-only (James, 25 Dec):
-         presence/splash time never counts toward Most time playing */
+      if(m.kind!=="playtime"&&m.kind!=="playtime-delta")return;
+      /* gameplay-only (James, 25 Dec): presence/splash time never
+         counts toward Most time playing */
       var nm=canonicalName(r.name);
       if(!nm||nm.toLowerCase()==="anonymous")return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
-      var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,beats:0});
+      var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,
+        delta:0,firstDelta:Infinity,legacy:[]});
       d.name=nm;
       var t=Date.parse(r.played_at)||0,v=+r.score||0;
-      if(t<cut)d.base=Math.max(d.base||0,v);
-      else d.total=Math.max(d.total,v);});
+      if(m.kind==="playtime-delta"){
+        if(t<d.firstDelta)d.firstDelta=t;
+        if(t>=cut)d.delta+=v;
+      }else d.legacy.push({t:t,v:v});});
     var out={};
     Object.keys(perDev).forEach(function(k){var d=perDev[k];
-      var secs=Math.max(0,d.total-(d.base||0));
+      /* Legacy cumulative rows credit only up to the device's first
+         delta row, so the switch-over never double-counts. */
+      d.legacy.forEach(function(x){
+        if(x.t>=d.firstDelta)return;
+        if(x.t<cut)d.base=Math.max(d.base||0,x.v);
+        else d.total=Math.max(d.total,x.v);});
+      var secs=Math.max(0,d.total-(d.base||0))+d.delta;
       var a=out[d.name.toLowerCase()]||(out[d.name.toLowerCase()]={name:d.name,secs:0});
       a.secs+=secs;});
     return out;}
@@ -4796,8 +4865,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v2" /* v2: 48h window */,cachedHon=null;
-    try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null");}
+    var HON_CACHE="jjhq_honours_cache_v3" /* v3: +structured heroes */,
+      cachedHon=null;
+    try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
+      JSON.parse(localStorage.getItem("jjhq_honours_cache_v2")||"null");}
     catch(e){}
     function paintTile(cls,html){
       var tile=document.querySelector(".tile."+cls);if(!tile)return;
@@ -4814,14 +4885,25 @@ a.leaders-title{text-decoration:none;min-height:44px}
         hbox.hidden=false;}
       if(cachedHon.tiles)Object.keys(cachedHon.tiles).forEach(function(cls){
         paintTile(cls,cachedHon.tiles[cls]);});}
-    var freshHon={honours:null,tiles:{}};
-    var playP=Promise.all(["splash","brighton-seagull","critter-rescue",
-      "humbird","christmas","minecraft","rawr","elf-bowling",
-      "connect-four","north-pole-battleships"].map(function(pg){
-      return getJSON(boardURL("progressive-drawing-game","visit-"+pg,
-        "&since="+new Date(Date.now()-90*864e5).toISOString().slice(0,10)+
+    var freshHon={honours:null,tiles:{},heroes:null};
+    /* Playtime: one dedicated board now (delta rows). Legacy
+       cumulative rows on the busy visit boards only need fetching
+       until they age out of the 48h window (28 Dec) — ten board
+       fetches were why the heroes lagged (James, 25 Dec). */
+    var playFetches=[getJSON(boardURL("progressive-drawing-game","playtime",
+        "&since="+new Date(Date.now()-3*864e5).toISOString().slice(0,10)+
         "&t="+Date.now())).then(function(d){return d.scores||[];})
-        .catch(function(){return[];});}))
+        .catch(function(){return[];})];
+    if(Date.now()<Date.parse("2026-12-28T12:00:00Z"))
+      ["brighton-seagull","critter-rescue","humbird","christmas",
+       "minecraft","rawr","elf-bowling","connect-four",
+       "north-pole-battleships"].forEach(function(pg){
+        playFetches.push(getJSON(boardURL("progressive-drawing-game",
+          "visit-"+pg,"&since="+
+          new Date(Date.now()-4*864e5).toISOString().slice(0,10)+
+          "&t="+Date.now())).then(function(d){return d.scores||[];})
+          .catch(function(){return[];}));});
+    var playP=Promise.all(playFetches)
       .then(function(c){return [].concat.apply([],c);})
       .catch(function(){return[];});
     Promise.all(SCORE_BOARDS.map(function(b){
@@ -4875,6 +4957,41 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(ptTop&&ptTop.secs>=120)
           cards.push([AWARD_ICON.awardTime,{name:ptTop.name,secs:ptTop.secs},
             "Most time playing","secs","awardTime"]);
+        /* Structured heroes for the leaderboards page (James,
+           25 Dec): same winners, with detail + silly praise. */
+        var SILLY={
+          awardCrown:["The crown is basically glued on. 👑",
+            "Points? More like a points avalanche! 🏔️",
+            "Somebody check for a points magnet. 🧲"],
+          awardGames:["No game is safe from this one! 🎮",
+            "Collecting games like stickers. ✨",
+            "Everywhere at once, somehow. 🌀"],
+          awardTrophy:["Leaderboards fear this name. 🏆",
+            "Top spot? Reserved parking. 🚗",
+            "The trophies are forming a queue. 🎺"],
+          awardTime:["The sofa has a named dent now. 🛋️",
+            "Professional button-presser. 🕹️",
+            "Time flies when you're winning. ⏰"]};
+        function sillyFor(award,name){
+          var arr=SILLY[award]||["A family legend! 🌟"],h=0;
+          for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+          return arr[h%arr.length];}
+        freshHon.heroes=cards.filter(function(c){return !!c[1];})
+          .map(function(c){
+            var who=list.filter(function(a){
+              return a.name.toLowerCase()===c[1].name.toLowerCase();})[0]||{};
+            var detail=c[4]==="awardCrown"
+              ?Number(c[1].total).toLocaleString("en-GB")+" pts · best in "+
+                (who.games||0)+" games"
+              :c[4]==="awardGames"?"scored in "+c[1].games+" different games"
+              :c[4]==="awardTrophy"?"top of "+c[1].crowns+
+                (c[1].crowns===1?" leaderboard":" leaderboards")
+              :fmtPlay(c[1].secs)+" of gameplay";
+            return {award:c[4],title:c[2],name:c[1].name,
+              val:c[3]==="secs"?fmtPlay(c[1][c[3]])
+                :(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+"k":String(c[1][c[3]])),
+              detail:detail,silly:sillyFor(c[4],c[1].name)};});
+        window.__jjhqHeroes=freshHon.heroes;
         var box=document.getElementById("honours");
         if(box&&list.length){var honHTML=cards.map(function(c){
           if(!c[1])return "";
@@ -4898,7 +5015,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
          on a failed/empty fetch. */
       if(freshHon.honours||Object.keys(freshHon.tiles).length){
         try{localStorage.setItem(HON_CACHE,JSON.stringify(
-          {at:Date.now(),honours:freshHon.honours,tiles:freshHon.tiles}));}
+          {at:Date.now(),honours:freshHon.honours,tiles:freshHon.tiles,
+           heroes:freshHon.heroes}));}
         catch(e){}}
     });}).catch(function(){});
   })();
@@ -5715,6 +5833,104 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   approvalFor:approvalFor,iconForName:iconForName};
 })();
 </script>
+
+<script>
+/* Ongoing games section (James, 25 Dec): Battleships + Connect Four
+   games you're in, above Games under the header. Plus expands;
+   your-turn/challenge auto-expand until you choose otherwise.
+   Rows tap straight into the game; their-turn rows carry the same
+   nudge bell as in-game. Data: updates.js poll (jjhq_ongoing_cache
+   for instant paint). */
+(function(){
+ var wrap=document.getElementById('ongoingGames'),
+     head=document.getElementById('ongoingHead'),
+     listEl=document.getElementById('ongoingList'),
+     countEl=document.getElementById('ongoingCount');
+ if(!wrap||!head||!listEl)return;
+ var EP='https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
+ function me(){try{return (localStorage.getItem('jjhq_player_name')||'').trim().split(/\s+/)[0]}catch(e){return ''}}
+ var ICON={
+  'north-pole-battleships':'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 68 L62 68 Q86 68 94 56 L84 82 Q50 92 18 82Z" fill="#315b7d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 76 Q50 86 88 70 L84 82 Q50 92 18 82Z" fill="#c0392b"/><rect x="34" y="42" width="24" height="18" rx="4" fill="#d7e3ee" stroke="#fff" stroke-width="3"/><path d="M46 42 L46 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M46 14 L70 21 L46 29Z" fill="#e2574c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="74" r="4" fill="#ffe9a8"/><circle cx="44" cy="77" r="4" fill="#ffe9a8"/><circle cx="60" cy="77" r="4" fill="#ffe9a8"/></svg>',
+  'connect-four':'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="38" r="30" fill="#1f9d63" stroke="#fff" stroke-width="5"/><circle cx="34" cy="42" r="16" fill="#ffd9b3"/><path d="M18 34 Q34 12 52 30 L48 40 Q34 28 20 42Z" fill="#128a4c"/><circle cx="28" cy="44" r="2.6" fill="#222"/><circle cx="40" cy="44" r="2.6" fill="#222"/><path d="M28 52 Q34 57 40 52" stroke="#8a4b1d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="68" cy="64" r="30" fill="#e23b3b" stroke="#fff" stroke-width="5"/><circle cx="68" cy="62" r="16" fill="#ffd9b3"/><path d="M52 58 Q68 36 86 54 L82 64 Q68 52 54 66Z" fill="#c62828"/><path d="M54 74 Q68 92 82 74 Q76 66 68 70 Q60 66 54 74Z" fill="#fff7ea"/><circle cx="62" cy="64" r="2.6" fill="#222"/><circle cx="74" cy="64" r="2.6" fill="#222"/></svg>'};
+ var BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4-1.2 5.4-2.4 6.6-.5.5-.1 1.4.7 1.4h15.4c.8 0 1.2-.9.7-1.4C19.2 14.4 18 13 18 9a6 6 0 0 0-6-6Z" fill="#7a4a00"/><circle cx="12" cy="20" r="2.1" fill="#7a4a00"/></svg>';
+ var GAME={'north-pole-battleships':'North Pole Battleships',
+           'connect-four':'Elf vs Santa Connect Four'};
+ var PILL={'your-turn':'Your turn!','challenge':'Challenge!',
+           'their-turn':'Their turn','awaiting':'Waiting…'};
+ var RANK={'your-turn':0,'challenge':1,'their-turn':2,'awaiting':3};
+ function post(board,meta){
+  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain'},
+   body:JSON.stringify({game:'progressive-drawing-game',board:board,
+    name:me()||'Someone',
+    score:Math.floor((Date.now()-Date.UTC(2026,0,1))/600000),
+    run_id:('og-remind-'+Date.now().toString(36)+'-'+
+      Math.random().toString(36).slice(2,8)).slice(0,64),
+    played_at:new Date().toISOString(),meta:meta})})
+   .then(function(r){return r.json()}).catch(function(){return null});}
+ function nudge(g,btn){
+  btn.classList.add('sent');btn.setAttribute('aria-label','Reminder sent to '+g.opp);
+  var done=function(){setTimeout(function(){btn.classList.remove('sent')},1600)};
+  if(g.game==='connect-four')
+    post('connect4',{t:'remind',gid:g.gid,to:g.opp,n:g.seq||0}).then(done);
+  else{
+    var meta={t:'remind',id:g.gid,from:me(),to:g.opp,seq:g.seq||0};
+    Promise.all([post('bs-lobby',meta),post('bs-'+g.gid,meta)]).then(done);}
+ }
+ function openState(games){
+  try{var v=localStorage.getItem('jjhq_ongoing_open');
+    if(v!==null)return v==='1';}catch(e){}
+  return games.some(function(g){
+    return g.state==='your-turn'||g.state==='challenge';});}
+ function render(){
+  var games=window.__jjhqOngoing;
+  if(!games){try{games=JSON.parse(localStorage.getItem(
+    'jjhq_ongoing_cache')||'[]')}catch(e){games=[]}}
+  games=(games||[]).slice().sort(function(a,b){
+    return (RANK[a.state]-RANK[b.state])||((b.when||0)-(a.when||0));});
+  wrap.hidden=!games.length;
+  if(!games.length)return;
+  var need=games.filter(function(g){
+    return g.state==='your-turn'||g.state==='challenge';}).length;
+  countEl.hidden=!need;countEl.textContent=need?need+' need you':'';
+  var open=openState(games);
+  wrap.classList.toggle('open',open);
+  head.setAttribute('aria-expanded',open?'true':'false');
+  listEl.hidden=!open;
+  listEl.innerHTML='';
+  games.forEach(function(g){
+   var row=document.createElement('a');row.className='og-row';row.href=g.href;
+   row.setAttribute('aria-label',(GAME[g.game]||g.game)+' vs '+g.opp+
+     ' — '+(PILL[g.state]||g.state));
+   var ic=document.createElement('span');ic.className='og-ic';
+   ic.innerHTML=ICON[g.game]||'';
+   var main=document.createElement('span');main.className='og-main';
+   var vs=document.createElement('span');vs.className='og-vs';
+   vs.textContent='vs '+g.opp;
+   var gm=document.createElement('span');gm.className='og-game';
+   gm.textContent=GAME[g.game]||g.game;
+   main.appendChild(vs);main.appendChild(gm);
+   var pill=document.createElement('span');
+   pill.className='og-pill '+g.state;
+   pill.textContent=PILL[g.state]||g.state;
+   row.appendChild(ic);row.appendChild(main);row.appendChild(pill);
+   if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'){
+     var nb=document.createElement('button');nb.type='button';
+     nb.className='og-nudge';nb.innerHTML=BELL;
+     nb.setAttribute('aria-label','Nudge '+g.opp);
+     nb.title='Nudge '+g.opp;
+     nb.addEventListener('click',function(e){
+       e.preventDefault();e.stopPropagation();nudge(g,nb);});
+     row.appendChild(nb);}
+   listEl.appendChild(row);});
+ }
+ head.addEventListener('click',function(){
+  var open=listEl.hidden;
+  try{localStorage.setItem('jjhq_ongoing_open',open?'1':'0')}catch(e){}
+  render();});
+ document.addEventListener('jjhq-alerts',render);
+ render();setInterval(render,20000);
+})();
+</script>
 <div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div><button type="button" id="bellViewAll" class="bell-viewall">View all ›</button></div>
 <div id="bellAll" hidden role="dialog" aria-modal="true" aria-label="All notifications"><div class="bell-all-head"><h3>🔔 All notifications</h3><button type="button" id="bellAllClose" aria-label="Close notifications">✕</button></div><div id="bellAllList"></div></div>
 <script>
@@ -5771,7 +5987,8 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
     out.slice().sort(function(a,b){return (b.when||0)-(a.when||0)}).slice(0,30)
       .map(function(a){return{key:a._k,game:a.game,title:a.title,sub:a.sub||a.note||'',href:a.href,when:a.when||0,
         challenge:!!a.challenge,awaiting:!!a.awaiting,notice:!!a.notice,
-        gid:a.gid||'',opp:a.opp||'',from:a.from||'',fromDevice:a.fromDevice||''}})));}catch(e){}
+        gid:a.gid||'',opp:a.opp||'',from:a.from||'',fromDevice:a.fromDevice||'',
+        histOnly:!!a._hist||!!a.histOnly}})));}catch(e){}
   out.sort(function(a,b){return (b.when||0)-(a.when||0)});
   /* Dedupe hellos (James, 25 Dec): one row per sender, latest hello
      shown, the rest counted — dismissing/answering clears them all. */
@@ -5821,6 +6038,9 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  function renderSoon(){clearTimeout(renderTimer);
   renderTimer=setTimeout(function(){render(!document.getElementById('bellAll').hidden,true)},900);}
  function popupEligible(a,dis){
+  /* Resolved/past requests live in View all only — the popup is
+     undismissed, still-actionable items (James, 25 Dec). */
+  if(a._hist||a.histOnly)return false;
   var keys=a._keys||[a._k];
   if(keys.every(function(k){return dis[k]}))return false;
   /* Hellos are ephemeral: after 48h they leave the popup/badge

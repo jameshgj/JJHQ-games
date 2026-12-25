@@ -85,6 +85,27 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 .tabs button{min-height:44px}
 .nm.jjhq-prof-link{display:inline-flex;align-items:center;min-height:44px}
 .rows li{padding-top:2px;padding-bottom:2px}
+
+/* Current heroes (James, 25 Dec): same winners as the homepage
+   honours, with detail + silly praise, above the boards. */
+.heroes{margin:14px 0 4px}
+.heroes[hidden]{display:none}
+.heroes h2{margin:0 2px 2px;font-size:20px}
+.heroes .heroes-window{font-size:11px;font-weight:800;opacity:.7;margin:0 2px 8px}
+.heroes-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.hero-card{background:linear-gradient(160deg,#4b238f,#2b1a5e);color:#fff;
+ border:2px solid rgba(255,255,255,.35);border-radius:18px;
+ padding:10px 10px 9px;text-align:center;min-width:0}
+.hero-card .h-ic svg{width:38px;height:38px;display:block;margin:0 auto;
+ animation:heroBob 2.2s ease-in-out infinite}
+.hero-card .h-what{font-size:10px;font-weight:800;opacity:.9;letter-spacing:.04em}
+.hero-card .h-name{font-size:17px;font-weight:900;line-height:1.15;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero-card .h-val{font-size:14px;font-weight:900;color:#ffe066;line-height:1.15}
+.hero-card .h-detail{font-size:11.5px;font-weight:700;opacity:.9;line-height:1.25;margin-top:2px}
+.hero-card .h-silly{font-size:11.5px;font-weight:700;font-style:italic;
+ color:#ffd9ec;line-height:1.25;margin-top:3px}
+@media (prefers-reduced-motion:reduce){.hero-card .h-ic svg{animation:none}}
 </style></head>
 <body>
 <div class="wrap">
@@ -95,6 +116,11 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
   <span class="me" id="me" hidden></span>
 </header>
 
+<section class="heroes" id="heroes" hidden aria-label="Current heroes">
+<h2>👑 Current heroes</h2>
+<p class="heroes-window">in the last 48 hours</p>
+<div class="heroes-grid" id="heroesGrid"></div>
+</section>
 <div class="rangeToggle" role="group" aria-label="Leaderboard range">
 <button type="button" data-range="all" aria-pressed="true">🏆 All</button>
 <button type="button" data-range="7d" aria-pressed="false">7 days</button>
@@ -608,6 +634,128 @@ try{
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
-</script><script src="../updates.js" defer></script>
+</script>
+<script>
+/* Current heroes (James, 25 Dec): identical winners to the homepage
+   honours. Paints instantly from the homepage's structured cache,
+   then recomputes from the boards + playtime delta board so a
+   direct visit is just as current. Detail + silly praise included. */
+(function(){
+ var box=document.getElementById("heroes"),
+     grid=document.getElementById("heroesGrid");
+ if(!box||!grid)return;
+ var ICON={
+  awardCrown:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 36 L3 14 L16 24 L24 8 L32 24 L45 14 L42 36Z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4" stroke-linejoin="round"/><rect x="6" y="36" width="36" height="6" rx="3" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><circle cx="24" cy="27" r="4" fill="#e84393"/><circle cx="13" cy="31" r="3" fill="#4cc9f0"/><circle cx="35" cy="31" r="3" fill="#2ee6a8"/></svg>',
+  awardGames:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 16h28a8 8 0 0 1 8 8l-2 12a6 6 0 0 1-10 3l-3-4H17l-3 4a6 6 0 0 1-10-3L2 24a8 8 0 0 1 8-8z" fill="#7c5cd6" stroke="#3d1e6e" stroke-width="2.4"/><path d="M14 22v10M9 27h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="34" cy="24" r="2.8" fill="#ffd93d"/><circle cx="39" cy="29" r="2.8" fill="#ff6b9d"/><circle cx="29" cy="29" r="2.8" fill="#2ee6a8"/></svg>',
+  awardTrophy:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd93d" stroke="#b8860b" stroke-width="2.4"/><path d="M14 10H6a8 8 0 0 0 9 8M34 10h8a8 8 0 0 1-9 8" fill="none" stroke="#f5b942" stroke-width="4"/><path d="M24 24v8" stroke="#b8860b" stroke-width="5"/><rect x="15" y="32" width="18" height="5" rx="2" fill="#f5b942" stroke="#b8860b" stroke-width="2"/><rect x="12" y="38" width="24" height="5" rx="2.5" fill="#8a5a2b"/></svg>',
+  awardTime:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#7bf1d3" stroke="#0f766e" stroke-width="3"/><path d="M24 15v11l8 5" fill="none" stroke="#134e4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 4h14M24 4v5" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="26" r="3" fill="#134e4a"/></svg>'};
+ function esc2(x){return String(x==null?"":x).replace(/[&<>"]/g,
+   function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function paint(heroes){
+  if(!heroes||!heroes.length)return;
+  grid.innerHTML=heroes.map(function(h){
+   return '<div class="hero-card"><div class="h-ic">'+(ICON[h.award]||"")+
+    '</div><div class="h-what">'+esc2(h.title)+'</div>'+
+    '<div class="h-name">'+esc2(h.name)+'</div>'+
+    '<div class="h-val">'+esc2(h.val)+'</div>'+
+    '<div class="h-detail">'+esc2(h.detail||"")+'</div>'+
+    '<div class="h-silly">'+esc2(h.silly||"")+'</div></div>';}).join("");
+  box.hidden=false;}
+ try{var c=JSON.parse(localStorage.getItem(
+   "jjhq_honours_cache_v3")||"null");
+  if(c&&c.heroes)paint(c.heroes);}catch(e){}
+ /* Recompute (same maths as homepage): best per game in 48h. */
+ var SILLY={
+  awardCrown:["The crown is basically glued on. 👑",
+   "Points? More like a points avalanche! 🏔️",
+   "Somebody check for a points magnet. 🧲"],
+  awardGames:["No game is safe from this one! 🎮",
+   "Collecting games like stickers. ✨","Everywhere at once, somehow. 🌀"],
+  awardTrophy:["Leaderboards fear this name. 🏆",
+   "Top spot? Reserved parking. 🚗","The trophies are forming a queue. 🎺"],
+  awardTime:["The sofa has a named dent now. 🛋️",
+   "Professional button-presser. 🕹️","Time flies when you're winning. ⏰"]};
+ function sillyFor(award,name){var arr=SILLY[award]||["A family legend! 🌟"],
+  h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
+  return arr[h%arr.length];}
+ function fmtPlay(secs){secs=Math.round(secs||0);
+  if(secs<3600)return Math.max(1,Math.round(secs/60))+"m";
+  var h=Math.floor(secs/3600),m=Math.round((secs%3600)/60);
+  return m?h+"h "+m+"m":h+"h";}
+ var BOARDS=[];
+ GAMES.forEach(function(g){g.boards.forEach(function(b){
+  BOARDS.push({label:g.name,game:b[1],board:b[2]});});});
+ var cut=Date.now()-48*3600*1000;
+ var since="&since="+encodeURIComponent(new Date(cut).toISOString());
+ Promise.all([renameMapP].concat(BOARDS.map(function(b){
+   return fetch(API+"?game="+encodeURIComponent(b.game)+"&board="+
+     encodeURIComponent(b.board)+"&limit=100"+since)
+    .then(function(r){return r.json()})
+    .then(function(d){return (d.scores||[]).map(function(sc){
+      sc.label=b.label;return sc;});}).catch(function(){return[];});}))
+  .concat([fetch(API+"?game="+HOST+"&board=playtime&limit=500"+since)
+    .then(function(r){return r.json()})
+    .then(function(d){return d.scores||[];}).catch(function(){return[];})]))
+ .then(function(res){
+  var rmap=res[0]||{},chunks=res.slice(1,-1),playRows=res[res.length-1];
+  var best={};
+  [].concat.apply([],chunks).forEach(function(sc){
+   if(sc.label==="HumBird Arena"&&
+      (Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return;
+   if(!sc.name||/^(test|testcaptain|muse test|anonymous)$/i
+      .test(String(sc.name).trim()))return;
+   if((Date.parse(sc.played_at)||0)<cut)return;
+   var cn=jjhqCanon(rmap,sc.name),k=sc.label+"|"+cn.toLowerCase();
+   if(!best[k]||+sc.score>best[k].score)
+     best[k]={label:sc.label,name:cn,score:+sc.score||0};});
+  var agg={},byLabel={};
+  Object.keys(best).forEach(function(k){var e=best[k];
+   (byLabel[e.label]=byLabel[e.label]||[]).push(e);
+   var a=agg[e.name.toLowerCase()]||(agg[e.name.toLowerCase()]=
+     {name:e.name,total:0,games:0,crowns:0});
+   a.total+=e.score;a.games++;});
+  Object.keys(byLabel).forEach(function(l){
+   var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
+   if(top&&agg[top.name.toLowerCase()])agg[top.name.toLowerCase()].crowns++;});
+  var list=Object.keys(agg).map(function(k){return agg[k];});
+  if(!list.length)return;
+  function pick(key){return list.slice()
+    .sort(function(x,y){return y[key]-x[key];})[0];}
+  var pt={};
+  (playRows||[]).forEach(function(r){
+   var m=r.meta||{};if(m.kind!=="playtime-delta")return;
+   if(!r.name||(Date.parse(r.played_at)||0)<cut)return;
+   var cn=jjhqCanon(rmap,r.name);
+   var a=pt[cn.toLowerCase()]||(pt[cn.toLowerCase()]={name:cn,secs:0});
+   a.secs+=+r.score||0;});
+  var ptTop=Object.keys(pt).map(function(k){return pt[k];})
+    .sort(function(a,b){return b.secs-a.secs;})[0];
+  var heroes=[];
+  function add(award,title,who,val,detail){
+   if(!who)return;
+   heroes.push({award:award,title:title,name:who.name,val:val,
+     detail:detail,silly:sillyFor(award,who.name)});}
+  var pTotal=pick("total"),pGames=pick("games"),pCrowns=pick("crowns");
+  add("awardCrown","Most points",pTotal,
+    pTotal.total>=1000?Math.round(pTotal.total/1000)+"k":String(pTotal.total),
+    Number(pTotal.total).toLocaleString("en-GB")+" pts · best in "+
+      pTotal.games+" games");
+  add("awardGames","Most games",pGames,String(pGames.games),
+    "scored in "+pGames.games+" different games");
+  add("awardTrophy","Most leaderboards",pCrowns,String(pCrowns.crowns),
+    "top of "+pCrowns.crowns+(pCrowns.crowns===1?" leaderboard":" leaderboards"));
+  if(ptTop&&ptTop.secs>=120)
+    add("awardTime","Most time playing",ptTop,fmtPlay(ptTop.secs),
+      fmtPlay(ptTop.secs)+" of gameplay");
+  paint(heroes);
+  try{var old=JSON.parse(localStorage.getItem(
+      "jjhq_honours_cache_v3")||"null")||{};
+    old.heroes=heroes;old.at=Date.now();
+    localStorage.setItem("jjhq_honours_cache_v3",JSON.stringify(old));
+  }catch(e){}
+ }).catch(function(){});
+})();
+</script>
+<script src="../updates.js" defer></script>
 </body>
 </html>
