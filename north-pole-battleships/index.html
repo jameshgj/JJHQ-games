@@ -1038,6 +1038,19 @@ h1,#entryGames h2{color:#fff}
 .wpnLegend .radarLg{background:linear-gradient(160deg,#14618f,#0b4568);box-shadow:inset 0 0 0 2px rgba(63,208,201,.95)}
 .wpnTip{font-size:13px;line-height:1.5;margin:8px 4px 2px;opacity:.92}
 </style>
+<style>
+.logHelpRow{flex-wrap:wrap}
+.logHelpRow #logBox[open]{display:contents}
+.logHelpRow #logBox summary{flex:1 1 50%}
+.logHelpRow #logBox .log{flex:1 1 100%;order:3;background:rgba(6,40,61,.94);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 12px;margin-top:8px;max-height:240px;overflow:auto;box-sizing:border-box}
+.logEntry{display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:10px;font-size:13.5px;line-height:1.4;color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.logEntry:last-child{border-bottom:0}
+.logEntry svg{flex:0 0 20px;width:20px;height:20px}
+.logHit{background:rgba(255,123,51,.22)}
+.logSunk{background:rgba(192,57,43,.35);font-weight:800}
+.logMiss{opacity:.85}
+.logRadar{background:rgba(63,208,201,.16)}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
@@ -2336,7 +2349,8 @@ function renderBattle(){if(!cur)return;var g=cur;
   b.onclick=function(){selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();unlockVoice();say({shot:"Shot.",torpedo:"Torpedo.",salvo:"Salvo.",radar:"Radar."}[w]);if(w==="radar")setTimeout(function(){SFX.sonar()},650);renderBattle()}});
  /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
-  return "<div>"+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
+  var cls=/sank|sunk/i.test(l)?"logSunk":/HIT/.test(l)?"logHit":/miss|splash/i.test(l)?"logMiss":/Radar/.test(l)?"logRadar":"logInfo";
+  return '<div class="logEntry '+cls+'">'+ico(logIcon(l))+"<span>"+stripEmoji(l)+"</span></div>"}).join("");
  $("battleLog").scrollTop=0;
  maybeEndPop(g)}
 function resolveShot(g,fleet,shots,hits,i){shots.add(i);var s=shipAt(fleet,i);
