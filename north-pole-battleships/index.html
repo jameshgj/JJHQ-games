@@ -1264,6 +1264,13 @@ function unlockVoice(){if(voiceUnlocked||muted||!("speechSynthesis" in window))r
   var u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=1;
   speechSynthesis.speak(u)}catch(e){}}
 document.addEventListener("pointerdown",unlockVoice,{passive:true});
+/* If iOS wedges synthesis (queue stuck, nothing speaking), reset on tap
+   so the captain comes back instead of staying silent. */
+document.addEventListener("pointerdown",function(){
+ if(!("speechSynthesis" in window)||muted)return;
+ if(saying&&!speechSynthesis.speaking&&!speechSynthesis.pending){
+  saying=false;sayToken++;speechSynthesis.resume();sayNext()}
+},{passive:true});
 document.addEventListener("keydown",unlockVoice);
 function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var text=sayQueue.shift();if(!text)return;saying=true;
@@ -1276,7 +1283,7 @@ function sayNext(){if(saying||muted||!("speechSynthesis" in window))return;
  var hard=setTimeout(function(){try{speechSynthesis.cancel()}catch(e){}finish()},
   Math.max(3500,1800+text.length*170));
  try{var u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;
-  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=.6;
+  u.lang=(voice&&voice.lang)||"en-GB";u.rate=.95;u.pitch=1;u.volume=1;
   u.onend=finish;u.onerror=finish;
   /* duck the battle sounds under the captain so words stay clear */
   if(MASTER&&AC)MASTER.gain.setTargetAtTime(.35,AC.currentTime,.05);
