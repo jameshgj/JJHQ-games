@@ -2038,6 +2038,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .hero-family .presence-strip{order:2;border-top:1px solid rgba(255,255,255,.22);
     padding-top:9px;margin-top:0}
   .hero-family .name-set{background:none;border:0;box-shadow:none}
+
+  /* Letter-avatar nudge (James, 24 Dec 22:44 PT): if you have not
+     picked a character, the pencil badge pulses with a hint. */
+  .icon-edit-btn.ava-nudge .ava-edit-badge{animation:avaNudge 1.6s ease-in-out infinite}
+  @keyframes avaNudge{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  .icon-edit-btn.ava-nudge::after{content:"Pick a character!";position:absolute;
+    left:50%;top:calc(100% + 7px);transform:translateX(-18%);white-space:nowrap;
+    background:#ffd93d;color:#2b2140;font-size:11px;font-weight:800;
+    padding:3px 9px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.3);
+    pointer-events:none;z-index:5}
   .tile-top2-score{color:#ffe066;text-shadow:0 1px 2px rgba(0,0,0,.45)}
   .tile-top2{display:block;margin-top:5px;font-size:10.5px;font-weight:700;opacity:.85;line-height:1.25}
   .pres-chev{color:#ffe066}
@@ -3423,6 +3433,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     var claim=mine?currentIconClaims()[mine]:null;
     var ch=(mine&&(!claim||claim.key===me))?characterByName(mine):null;
     ava.innerHTML=ch?ch.svg:avatarHTML(ownName()||"?",null);
+    var btn=document.getElementById("nameIconBtn");
+    if(btn)btn.classList.toggle("ava-nudge",!!ownName()&&!ch);
   }
 
   /* Hero icons are earned (James, 24 Dec 2026 13:00 PT): the big
