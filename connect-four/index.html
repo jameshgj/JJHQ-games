@@ -263,11 +263,6 @@ input.name{background:rgba(255,250,238,.96);border-color:#ffd166;box-shadow:inse
  font:inherit;font-size:15px;font-weight:900;color:#fff7ea;background:rgba(255,247,234,.16);cursor:pointer;min-height:40px}
 .personChip .pava{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
  background:linear-gradient(160deg,#1f9d63,#0f6b3e);color:#fff;font-size:14px}
-.aiLevels[hidden]{display:none!important}
-.aiLevels{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
-.aiLevels .aiLab{font-weight:900}
-.aiLevels button{border:0;border-radius:999px;padding:9px 15px;font:inherit;font-weight:900;min-height:44px;cursor:pointer;background:rgba(255,247,234,.2);color:#fff7ea}
-.aiLevels button.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100}
 .iconTool.cooling{opacity:.45}
 .personChip.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100}
 .personChip.sel .pava{background:linear-gradient(160deg,#e23b3b,#a41623)}
@@ -900,9 +895,15 @@ var profileIconMap={}; /* name-lower -> character */
   if(c&&c.key&&characterByName(icon))profileIconMap[c.key]=characterByName(icon)})}catch(e){}
  try{var mine=localStorage.getItem("jjhq_player_icon")||"",me=myName().toLowerCase();
   if(me&&mine&&characterByName(mine)&&!profileIconMap[me])profileIconMap[me]=characterByName(mine)}catch(e){}})();
-function robotSVG(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#ffe066" stroke="#a96a00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/></svg>'}
+var AI_PLAYERS={"Stupid Intelligence":"easy","Semi-Intelligence":"normal","Super Intelligence":"hard"};
+function aiNameFor(level){for(var n in AI_PLAYERS)if(AI_PLAYERS[n]===level)return n;return "Semi-Intelligence"}
+function robotSVG(name){
+ var lvl=AI_PLAYERS[name]||"hard";
+ if(lvl==="easy")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12q-2-7-9-8" fill="none" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="14" cy="4" r="3.4" fill="#c9a227" stroke="#7a5c00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#c4a484" stroke="#6b5636" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#2a1c10"/><path d="M16.5 21l5 5M21.5 21l-5 5" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="23.5" r="3" fill="none" stroke="#ffb703" stroke-width="2.2"/><path d="M18 36q3-2.4 6 0t6 0" fill="none" stroke="#6b5636" stroke-width="2.8" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#8a97a5"/><path d="M39 14l6-5" stroke="#e2574c" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="8" r="2.4" fill="#ffd93d"/></svg>';
+ if(lvl==="normal")return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#7fd4ff" stroke="#1479c9" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#a8c8e0" stroke="#4a6b84" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><path d="M26 23.5h6" stroke="#ffb703" stroke-width="3" stroke-linecap="round"/><path d="M18 35q6 3 12-1" fill="none" stroke="#4a6b84" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#35a7e8"/><circle cx="42" cy="26" r="3.6" fill="#35a7e8"/></svg>';
+ return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 9l3-6 6 5 6-5 3 6z" fill="#ffd93d" stroke="#a96a00" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/></svg>'}
 function profileAvatarHTML(name){
- if(String(name||"").trim().toLowerCase()==="super intelligence")return robotSVG();
+ if(AI_PLAYERS[String(name||"").trim()])return robotSVG(String(name).trim());
  var ch=profileIconMap[String(name||"").trim().toLowerCase()];
  if(ch)return ch.svg;
  return '<span class="pavaLetter" style="background:'+AVA_COLS[nameHash(name)%AVA_COLS.length]+'">'
@@ -998,7 +999,7 @@ function isTestName(n){var s=String(n||"").trim().toLowerCase();
 function piecesLabel(n){return n+(n===1?" piece":" pieces")+" dropped"}
 /* ---------- state ---------- */
 var mode=null; /* {kind:family|pending|ai, gid, g, mySide} */
-var aiSelected=false,selAiLevel="normal";
+var aiSelected="",selAiLevel="normal";
 var lastMoveCount=-1,pollTimer=null;
 function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
 function startPoll(fn){stopPoll();pollTimer=setInterval(function(){if(!document.hidden)fn()},4000)}
@@ -1051,25 +1052,22 @@ function jjhqCanon(map,name){
 function paintChallengePeople(people){
   knownPeople=people.map(function(p){return p.name});
   var box=$("challengePeople");if(!box)return;
-  box.innerHTML='<button type="button" class="personChip'+(aiSelected?" sel":"")+'" data-person="__ai__"><span class="pava">'+robotSVG()+'</span>Super Intelligence — computer</button>'
-  +'<div class="aiLevels" id="aiLevels"'+(aiSelected?"":" hidden")+'><span class="aiLab">How clever?</span>'
-  +["easy","normal","hard"].map(function(l){return '<button type="button" data-ai-level="'+l+'" class="'+(selAiLevel===l?"sel":"")+'">'+(l==="easy"?"Easy":l==="normal"?"Normal":"Hard")+'</button>'}).join("")+'</div>'
+  box.innerHTML=Object.keys(AI_PLAYERS).map(function(n){
+   return '<button type="button" class="personChip'+(aiSelected===n?" sel":"")+'" data-person="__ai__:'+esc(n)+'"><span class="pava">'+robotSVG(n)+'</span>'+esc(n)+' — computer</button>'}).join("")
   +'<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
    +people.map(function(p){
    return '<button type="button" class="personChip" data-person="'+esc(p.name)+'"><span class="pava">'+profileAvatarHTML(p.name)+'</span>'+esc(p.name)+'</button>'}).join("");
  box.querySelectorAll("[data-person]").forEach(function(b){b.onclick=function(){
   var was=b.classList.contains("sel"),who=b.getAttribute("data-person");
   box.querySelectorAll(".personChip").forEach(function(x){x.classList.remove("sel")});
-  if(who==="__ai__"){aiSelected=!was;if(aiSelected)b.classList.add("sel");
-   $("targetInput").value="";var lv=$("aiLevels");if(lv)lv.hidden=!aiSelected}
-  else{aiSelected=false;var lv2=$("aiLevels");if(lv2)lv2.hidden=true;
+  if(who.indexOf("__ai__:")===0){var an=who.slice(7);
+   aiSelected=was?"":an;selAiLevel=AI_PLAYERS[an]||"normal";
+   if(aiSelected)b.classList.add("sel");$("targetInput").value=""}
+  else{aiSelected="";
    if(was&&who){$("targetInput").value=""}
    else{b.classList.add("sel");$("targetInput").value=who}}
   paintSidePick();
  }});
- box.querySelectorAll("[data-ai-level]").forEach(function(b){b.onclick=function(){
-  selAiLevel=b.getAttribute("data-ai-level");
-  box.querySelectorAll("[data-ai-level]").forEach(function(x){x.classList.toggle("sel",x===b)})}});
   var cur=($("targetInput").value||"").trim().toLowerCase();
   if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
    b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
@@ -1091,7 +1089,7 @@ function loadChallengePeople(force){
   lists.forEach(function(rows){rows.forEach(function(r){
    var name=jjhqCanon(rmap,r.name);
    var key=name.toLowerCase();
-   if(!name||key===me||key==="anonymous"||key==="player"||key==="someone"||isTestName(r.name))return;
+   if(!name||key===me||key==="anonymous"||key==="player"||key==="someone"||AI_PLAYERS[name]||isTestName(r.name))return;
    var at=Date.parse(r.played_at)||0;
    if(!seen[key]||at>seen[key].at)seen[key]={name:name,at:at};
   })});
@@ -1105,7 +1103,7 @@ function loadChallengePeople(force){
  })}
 /* who-against picker is open on the lobby now, like Battleships */
 $("targetInput").addEventListener("input",function(){
- if(this.value.trim()){aiSelected=false;var lv=$("aiLevels");if(lv)lv.hidden=true}
+ if(this.value.trim())aiSelected="";
  var cur=this.value.trim().toLowerCase();
  document.querySelectorAll("#challengePeople .personChip").forEach(function(b){
   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
@@ -1116,7 +1114,7 @@ function chosenTarget(){
  for(var i=0;i<knownPeople.length;i++)if(eq(knownPeople[i],t))return knownPeople[i];
  return t}
 function paintSidePick(){
- var t=aiSelected?"Super Intelligence":chosenTarget();
+ var t=aiSelected||chosenTarget();
  $("newElf").innerHTML=pieceSVG("elf")+(t?("Challenge "+esc(t)+" as Elf"):"Play as Elf");
  $("newSanta").innerHTML=pieceSVG("santa")+(t?("Challenge "+esc(t)+" as Santa"):"Play as Santa")}
 /* Register this player on the player-profiles board (once a day per
@@ -1428,18 +1426,18 @@ function loadAiGame(){try{var g=JSON.parse(localStorage.getItem("jjhq_c4_ai_game
  return g&&g.ai?g:null}catch(e){return null}}
 function paintAiGame(){
  var g=mode.g,me=myName(),mySide=mode.mySide;
- render(g.board,{title:esc(me)+" vs Super Intelligence",
-  status:g.over?(g.over==="draw"?"Draw!":eq(g.over.slice(4),me)?"YOU WIN!":"Super Intelligence wins!")
-   :eq(g.turn,me)?"YOUR TURN!":"Super Intelligence is thinking…",
+ render(g.board,{title:esc(me)+" vs "+esc(g.guest),
+  status:g.over?(g.over==="draw"?"Draw!":eq(g.over.slice(4),me)?"YOU WIN!":esc(g.guest)+" wins!")
+   :eq(g.turn,me)?"YOUR TURN!":esc(g.guest)+" is thinking…",
   sub:g.over?"Tap Lobby for another game.":eq(g.turn,me)?"Slide your piece — let go to drop.":"Watch the board…",
   canPlay:!g.over&&eq(g.turn,me),sliderSide:g.turn?sideOf(g,g.turn):mySide,
   winCells:(winner(g.board)||{}).cells,
   lastCol:g.moves.length?g.moves[g.moves.length-1].col:-1});
  paintGameBtns(g,me)}
-function startAiGame(side,level){
+function startAiGame(side,level,name){
  var me=myName();
  var g={gid:"ai-"+Date.now().toString(36),host:me,hostSide:side,
-  guest:"Super Intelligence",target:null,moves:[],over:null,
+  guest:name||aiNameFor(level||selAiLevel),target:null,moves:[],over:null,
   created:new Date().toISOString(),board:emptyBoard(),turn:me,valid:true,
   ai:true,aiLevel:level||selAiLevel||"normal"};
  mode={kind:"ai",gid:g.gid,g:g,mySide:side};
@@ -1451,23 +1449,23 @@ function openAiGame(){
  mode={kind:"ai",gid:g.gid,g:g,mySide:sideOf(g,myName())};
  lastMoveCount=g.moves.length;animatedMoves=g.moves.length;dropBusy=false;
  show("s-game");paintAiGame();
- if(!g.over&&eq(g.turn,"Super Intelligence"))setTimeout(aiMove,700)}
+ if(!g.over&&eq(g.turn,g.guest))setTimeout(aiMove,700)}
 function aiMove(){
  if(!mode||mode.kind!=="ai")return;
- var g=mode.g;if(g.over||!eq(g.turn,"Super Intelligence"))return;
+ var g=mode.g;if(g.over||!eq(g.turn,g.guest))return;
  var aiSide=other(mode.mySide);
  var col=aiPickColumn(g.board,aiSide,g.aiLevel||"normal");
  if(col<0)return;
  g.board[dropRow(g.board,col)][col]=aiSide;
- g.moves.push({by:"Super Intelligence",col:col,n:g.moves.length});
+ g.moves.push({by:g.guest,col:col,n:g.moves.length});
  var w=winner(g.board);
- if(w)g.over="win:Super Intelligence";else if(boardFull(g.board))g.over="draw";
+ if(w)g.over="win:"+g.guest;else if(boardFull(g.board))g.over="draw";
  g.turn=g.over?null:myName();
  lastMoveCount=g.moves.length;sndDrop(aiSide);
  saveAiGame();paintAiGame()}
 
 function newGame(side,targetOverride){
- if(targetOverride==null&&aiSelected){startAiGame(side,selAiLevel);return}
+ if(targetOverride==null&&aiSelected){startAiGame(side,selAiLevel,aiSelected);return}
  var target=targetOverride!=null?String(targetOverride).trim().split(/\s+/)[0].slice(0,15):chosenTarget();
  if(eq(target,myName()))target="";
  if(targetOverride==null){$("targetInput").value="";
@@ -1616,7 +1614,7 @@ function paintCelebration(g,me){
  $("celeClose").onclick=function(){box.hidden=true};
  $("celeLobby").onclick=function(){box.hidden=true;openLobby()};
  $("celeRematch").onclick=function(){
-   if(mode&&mode.kind==="ai"){box.hidden=true;startAiGame(mode.mySide,g.aiLevel);return}
+   if(mode&&mode.kind==="ai"){box.hidden=true;startAiGame(mode.mySide,g.aiLevel,g.guest);return}
    var opp=eq(g.host,me)?g.guest:g.host;
    var target=(opp&&!isTestName(opp))?opp:"";
    box.hidden=true;newGame(mode.mySide||sideOf(g,me),target)};
@@ -1828,7 +1826,7 @@ function playCol(col){ac();
   ag.moves.push({by:myName(),col:col,n:ag.moves.length});
   var aw=winner(ag.board);
   if(aw)ag.over="win:"+myName();else if(boardFull(ag.board))ag.over="draw";
-  ag.turn=ag.over?null:"Super Intelligence";
+  ag.turn=ag.over?null:ag.guest;
   lastMoveCount=ag.moves.length;sndDrop(mode.mySide);
   saveAiGame();paintAiGame();
   if(!ag.over)setTimeout(aiMove,650);

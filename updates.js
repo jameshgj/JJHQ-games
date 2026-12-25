@@ -1065,6 +1065,7 @@ else show();
     document.querySelectorAll(NAME_SELS).forEach(enhanceNameEl);
     /* Connect Four: avatar opens profile, chip/row still selects/joins */
     document.querySelectorAll(".personChip").forEach(function(chip){
+      if((chip.getAttribute("data-person")||"").indexOf("__ai__")===0)return;
       var ava=chip.querySelector(".pava");
       if(ava)mark(ava,chip.getAttribute("data-person"),true);
     });
@@ -1087,6 +1088,9 @@ else show();
     /* Battleships: opponent picker + battle rows get the profile
        avatar; avatar/name opens profile, row still opens battle */
     document.querySelectorAll(".opp[data-opp]").forEach(function(btn){
+      /* Intelligence robots already carry their robot icon — no
+         letter avatar, no profile (James, 25 Dec). */
+      if(/Intelligence$/.test(btn.getAttribute("data-opp")||""))return;
       var name=validName(btn.getAttribute("data-opp"));
       if(!name||btn.dataset.jjhqProfAva)return;
       btn.dataset.jjhqProfAva="1";
@@ -1097,6 +1101,7 @@ else show();
     });
     document.querySelectorAll(".gameRow .who b").forEach(function(b){
       if(b.dataset.jjhqProfAva)return;
+      if(/Intelligence/.test(b.textContent))return;
       var name=nameFromText(b.textContent);
       if(!name||!/^vs\s/i.test(b.textContent.trim()))return;
       b.dataset.jjhqProfAva="1";
@@ -1355,10 +1360,12 @@ else show();
         "dev-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
         lsSet("jjhq_device_id",id);}
       return id;}
+    var playSession=null;
     function queue(secs){
       if(secs<3)return;
       var o=outbox();
       o.push({secs:Math.round(secs),page:page,at:Date.now(),
+        session:playSession||("play-"+deviceId()+"-"+Date.now().toString(36)),
         run_id:("playd-"+deviceId()+"-"+Date.now().toString(36)+
           "-"+Math.random().toString(36).slice(2,8)).slice(0,64)});
       saveOutbox(o);flush();}
@@ -1380,7 +1387,8 @@ else show();
           name:name,score:bucket,run_id:row.run_id,
           played_at:new Date(row.at).toISOString(),
           meta:{device_id:id,page:row.page,kind:"playtime-delta",
-            scope:"gameplay",v:3,secs:row.secs}})})
+            scope:"gameplay",v:3,secs:row.secs,
+            session:row.session||""}})})
         .then(function(r){return r.json()})
         .then(function(d){
           flushing=false;
@@ -1402,6 +1410,11 @@ else show();
       var playing=!document.hidden&&
         now-lastInteract<10*60*1000&&inGameplay();
       if(playing){
+        /* One unique play = one continuous gameplay stint; its id
+           rides every delta row so stats can count plays per game
+           per player (James, 25 Dec). */
+        if(!wasPlaying)playSession="play-"+deviceId()+"-"+
+          now.toString(36)+"-"+Math.random().toString(36).slice(2,8);
         /* Real elapsed, capped so a slept/throttled tab can't
            credit a huge lump for one tick. */
         pending+=Math.min(elapsed,20);
@@ -1409,7 +1422,7 @@ else show();
         if(pending>=300)postPending(300);
       }else if(wasPlaying){
         /* Left gameplay (menu/results/home): bank what was played. */
-        postPending(10);
+        postPending(10);playSession=null;
       }
       wasPlaying=playing;
     },5000);

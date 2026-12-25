@@ -3027,6 +3027,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     <div class="fl-settings-item"><b>📱 Handy tips</b>
       <p class="fl-muted">Add JJHQ Games to your home screen for one-tap play. Games keep working offline once loaded, and scores sync when you're back. Sound off? Check the silent switch — the speaker icon in each game tests it.</p></div>
     <div class="fl-settings-item"><b>🛟 Lost your profile?</b><div id="recoveryBox"></div></div>
+    <div class="fl-settings-item"><b>📊 Who plays what</b>
+      <div id="popStats"><p class="fl-muted">Loading…</p></div>
+      <p class="fl-muted">Gameplay minutes + plays per game, from today — menus and homepage don't count.</p></div>
     <div class="fl-settings-item" style="border-bottom:0;margin-top:18px">
       <button class="fl-btn primary" id="familyLogBtn" type="button">📋 Family log</button>
       <p class="fl-muted" style="text-align:center">Last 7 days: who's been playing, recent scores, changes, and a quick anything-odd check. Visits counted by name + device only — no IP or location.</p>
@@ -3544,7 +3547,13 @@ a.leaders-title{text-decoration:none;min-height:44px}
     function entries(list){return list.map(function(x){
       return {name:x.name,device_id:x.device_id||"",t:x.t,
         game:(now-x.game_t<=5*60*1000?x.game:"")||"home page"};});}
+    var allOnline=Object.keys(latest).map(function(k){return latest[k];})
+      .filter(function(x){return x.t<=now+5*60*1000;})
+      .sort(function(a,b){return b.t-a.t;});
     return {label:playingNow.length?"Online now":"Recently played",
+      allEntries:entries(allOnline),
+      lastOnlineEntries:entries(allOnline.filter(function(x){
+        return !playingKeys[x.name.toLowerCase()];})),
       names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
       entries:entries(playingNow.length?playingNow:recent),
       playingNow:playingNow.map(function(x){return x.name;}),
@@ -3665,7 +3674,56 @@ a.leaders-title{text-decoration:none;min-height:44px}
   var updated=document.getElementById("familyLogUpdated");
   function open(id){var el=document.getElementById(id);el.hidden=false;el.classList.add("open");}
   function close(id){var el=document.getElementById(id);el.classList.remove("open");el.hidden=true;}
-  document.getElementById("settingsBtn").addEventListener("click",function(){open("settingsOverlay");});
+  document.getElementById("settingsBtn").addEventListener("click",function(){open("settingsOverlay");loadPopStats();});
+  /* Popularity stats (James, 25 Dec): total gameplay minutes +
+     unique plays per game and per player, tucked in the info
+     panel. Source: playtime-delta rows (meta.page/secs/session);
+     older rows without a session count one play per row. */
+  var popStatsAt=0;
+  function loadPopStats(){
+    var box=document.getElementById("popStats");if(!box)return;
+    if(Date.now()-popStatsAt<5*60*1000&&box.dataset.done)return;
+    popStatsAt=Date.now();
+    var since=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
+    getJSON(boardURL("progressive-drawing-game","playtime",
+      "&since="+since+"&t="+Date.now())).then(function(d){
+      var games={},players={};
+      (d.scores||[]).forEach(function(r){
+        var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
+        if(m.kind!=="playtime-delta"||m.scope!=="gameplay")return;
+        var page=m.page||"",label=PAGE_LABEL[page]||page;
+        if(!page||page==="splash")return;
+        var name=oneWordName(r.name);if(!name||name.toLowerCase()==="anonymous")return;
+        var secs=+m.secs||0,sess=m.session||r.run_id||(name+page+r.played_at);
+        var g=games[label]||(games[label]={label:label,secs:0,sessions:{},players:{}});
+        g.secs+=secs;g.sessions[sess]=1;
+        var gp=g.players[name]||(g.players[name]={secs:0,sessions:{}});
+        gp.secs+=secs;gp.sessions[sess]=1;
+        var pl=players[name]||(players[name]={name:name,secs:0,sessions:{},games:{}});
+        pl.secs+=secs;pl.sessions[sess]=1;
+        var pg=pl.games[label]||(pl.games[label]={secs:0,sessions:{}});
+        pg.secs+=secs;pg.sessions[sess]=1;});
+      function mins(s){return s<60?Math.round(s)+"s":Math.round(s/60)+" min"}
+      function plays(o){return Object.keys(o.sessions).length}
+      var gl=Object.keys(games).map(function(k){return games[k]})
+        .sort(function(a,b){return b.secs-a.secs});
+      if(!gl.length){box.innerHTML='<p class="fl-muted">No gameplay logged yet — it starts counting from today.</p>';box.dataset.done="1";return;}
+      var h='<p class="fl-muted" style="margin:8px 0 4px"><b>Most played games</b></p>';
+      gl.forEach(function(g){
+        var top=Object.keys(g.players).sort(function(a,b){
+          return g.players[b].secs-g.players[a].secs})[0];
+        h+='<div class="fl-row"><span style="flex:0 1 auto">'+esc(g.label)+'</span><span class="r" style="white-space:normal">'+
+          mins(g.secs)+' · '+plays(g)+(plays(g)===1?' play':' plays')+' · top: '+esc(top)+'</span></div>';});
+      h+='<p class="fl-muted" style="margin:10px 0 4px"><b>By player</b></p>';
+      Object.keys(players).map(function(k){return players[k]})
+        .sort(function(a,b){return b.secs-a.secs}).forEach(function(pl){
+          var fav=Object.keys(pl.games).sort(function(a,b){
+            return pl.games[b].secs-pl.games[a].secs})[0];
+          h+='<div class="fl-row"><span style="flex:0 0 auto">'+esc(pl.name)+'</span><span class="r" style="white-space:normal">'+
+            mins(pl.secs)+' · '+plays(pl)+(plays(pl)===1?' play':' plays')+' · favourite: '+esc(fav)+'</span></div>';});
+      box.innerHTML=h;box.dataset.done="1";
+    }).catch(function(){box.innerHTML='<p class="fl-muted">Couldn\'t load stats — check connection and reopen.</p>';});
+  }
   document.getElementById("settingsBack").addEventListener("click",function(){close("settingsOverlay");});
 
   document.getElementById("familyLogBtn").addEventListener("click",function(){
@@ -4695,7 +4753,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
       renderPlayerProfile(profileEntry,visits,
         profileFullScores||scores,profilePlaying,!profileFullScores);
     }
-    if(!pres.playingNowEntries.length&&!pres.recentEntries.length){
+    if(!pres.playingNowEntries.length&&!pres.recentEntries.length&&
+       !(pres.lastOnlineEntries||[]).length){
       presenceEl.hidden=true;return;}
     var me=ownName().toLowerCase(),myDevice=ownDevice(false);
     /* Self-correction: rendering on the splash means I am on the
@@ -4765,6 +4824,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     /* Playing now sits on top; Recently played stays underneath. */
     row("🟢 Online now",pres.playingNowEntries,true);
     row("🕒 Recently played",pres.recentEntries,false);
+    /* Last online: EVERY player, any visit counts (James, 25 Dec) —
+       condensed name + how long ago, most recent first. */
+    row("👀 Last online",pres.lastOnlineEntries||[],false);
     presenceEl.hidden=false;
   }
   /* Presence refreshes every 30 s while the splash is visible (and
@@ -4787,8 +4849,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
        date-truncated, so 36h could starve Most time playing. */
     var since=new Date(Date.now()-3*864e5).toISOString().slice(0,10);
     var bust="&since="+since+"&t="+Date.now();
+    /* Visits reach back 30 days so Last online lists every player;
+       scores/playtime keep the tight 3-day honours window. */
+    var visitBust="&since="+new Date(Date.now()-30*864e5)
+      .toISOString().slice(0,10)+"&t="+Date.now();
     var visitsP=Promise.all(PAGES.map(function(pg){
-      return getJSON(boardURL("progressive-drawing-game","visit-"+pg,bust))
+      return getJSON(boardURL("progressive-drawing-game","visit-"+pg,visitBust))
         .then(function(d){return d.scores||[];})
         .catch(function(){return null;});}));
     /* Name/icon claims live on their own quiet board (no since= —

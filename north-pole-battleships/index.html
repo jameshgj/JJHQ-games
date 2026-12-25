@@ -308,12 +308,7 @@ h1{letter-spacing:.2px;line-height:1.14}h1 .r{color:#ffd93d;text-shadow:0 3px 0 
 .fireBubble{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);background:linear-gradient(180deg,#ffd93d,#ff9f1c);color:#5b2100;font-weight:1000;font-size:15px;line-height:1;padding:7px 12px;border-radius:999px;white-space:nowrap;box-shadow:0 5px 14px rgba(0,0,0,.45);animation:fireBob .7s ease-in-out infinite alternate;z-index:9}
 .fireBubble:after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#ff9f1c;border-bottom:0}
 @keyframes fireBob{from{margin-bottom:0}to{margin-bottom:4px}}
-.aiLevels[hidden]{display:none!important}
-.aiLevels{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 2px}
-.aiLevels .aiLab{font-weight:900;opacity:.92}
-.aiLevels button{border:2px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:9px 15px;font:inherit;font-weight:900;min-height:44px;cursor:pointer}
-.aiLevels button.sel{background:linear-gradient(160deg,#ffd166,#ffb703);color:#5b2100;border-color:#ffe9a8}
-.opp[data-opp="Super Intelligence"]{white-space:normal;text-align:left}
+.opp[data-opp$="Intelligence"]{white-space:normal;text-align:left}
 .opp .ico{width:24px;height:24px;vertical-align:-6px;margin-right:5px}
 .iconTool.cooling{opacity:.45}
 .aimMark svg{width:196%;height:196%;margin:-48%;display:block;overflow:visible;filter:drop-shadow(0 3px 7px rgba(0,0,0,.6))}
@@ -1321,7 +1316,9 @@ var ICO={
  torpedo:'<path d="M5 28q12-11 31-5-5 11-22 12-8 0-9-7z" fill="#4cc9f0"/><path d="M34 18l8-8-1 11 6 4-10 2z" fill="#ffd93d"/><circle cx="16" cy="26" r="3" fill="#06283d"/>',
  bell:'<path d="M24 5a13 13 0 0 1 13 13c0 8 3 11 5 13H6c2-2 5-5 5-13A13 13 0 0 1 24 5z" fill="#ffd93d" stroke="#a96a00" stroke-width="2.6"/><circle cx="24" cy="38" r="4.6" fill="#c98a2d"/>',
  trash:'<path d="M10 14h28M18 14V8h12v6M13 14l2 28h18l2-28" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v14M28 21v14" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
- robot:'<path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#ffe066" stroke="#a96a00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/>',
+ robotStupid:'<path d="M24 12q-2-7-9-8" fill="none" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="14" cy="4" r="3.4" fill="#c9a227" stroke="#7a5c00" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#c4a484" stroke="#6b5636" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#2a1c10"/><path d="M16.5 21l5 5M21.5 21l-5 5" stroke="#ffb703" stroke-width="2.6" stroke-linecap="round"/><circle cx="29" cy="23.5" r="3" fill="none" stroke="#ffb703" stroke-width="2.2"/><path d="M29 21.5a2 2 0 1 1-2 2" fill="none" stroke="#ffb703" stroke-width="1.8"/><path d="M18 36q3-2.4 6 0t6 0" fill="none" stroke="#6b5636" stroke-width="2.8" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#8a97a5"/><path d="M39 14l6-5" stroke="#e2574c" stroke-width="3" stroke-linecap="round"/><circle cx="45" cy="8" r="2.4" fill="#ffd93d"/>',
+ robotSemi:'<path d="M24 5v6" stroke="#9aa7b8" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="3.6" fill="#7fd4ff" stroke="#1479c9" stroke-width="1.6"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#a8c8e0" stroke="#4a6b84" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><path d="M26 23.5h6" stroke="#ffb703" stroke-width="3" stroke-linecap="round"/><path d="M18 35q6 3 12-1" fill="none" stroke="#4a6b84" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#35a7e8"/><circle cx="42" cy="26" r="3.6" fill="#35a7e8"/>',
+ robot:'<path d="M15 9l3-6 6 5 6-5 3 6z" fill="#ffd93d" stroke="#a96a00" stroke-width="2" stroke-linejoin="round"/><rect x="8" y="12" width="32" height="27" rx="8" fill="#b9c6d4" stroke="#5f6b7a" stroke-width="2.4"/><rect x="13" y="17" width="22" height="13" rx="5" fill="#10243a"/><circle cx="19" cy="23.5" r="3" fill="#37e08b"/><circle cx="29" cy="23.5" r="3" fill="#37e08b"/><path d="M18 35h12" stroke="#5f6b7a" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="26" r="3.6" fill="#e84393"/><circle cx="42" cy="26" r="3.6" fill="#e84393"/>',
  salvo:'<path d="M24 3l4 13 12-7-7 12 14 1-13 6 9 11-13-6-5 14-5-14-13 6 9-11-13-6 14-1-7-12 12 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/>'
 };
 function ico(n){return '<svg class="ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(ICO[n]||ICO.star)+'</svg>'}
@@ -1728,7 +1725,7 @@ var games=lsGet("jjhq_bs_games",{});
    challenged name and only the log/test flag gave it away), legacy
    Grinch AI games, and any "Test" opponent variant. */
 function isTestName(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
-function isTestGame(g){return !!g&&(g.test||(g.ai&&g.opp!=="Super Intelligence")||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
+function isTestGame(g){return !!g&&(g.test||(g.ai&&!AI_PLAYERS[g.opp])||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
  ||(g.log||[]).some(function(l){return /TestCaptain/.test(String(l))}))}
 function purgeTestGames(){var n=0;Object.keys(games).forEach(function(id){
   if(isTestGame(games[id])){delete games[id];n++}});
@@ -1933,7 +1930,7 @@ function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(fun
    ?ico("target")+"<span>"+g.myHits.size+" struck \u00b7 "+g.oppHits.size+" taken</span>"
    :gameStatus(g);
   return '<div class="gameWrap"><div class="gameRow" data-game-row="'+id+'">'
-   +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?"robot":"ship")+'</span>'
+   +'<button type="button" class="rowOpen" data-game="'+id+'"><span class="medal">'+ico(g.ai?aiIcon(g.opp):"ship")+'</span>'
    +'<span class="who"><b>vs '+esc(g.opp)+'</b><span>'+sub+'</span></span></button>'
    +(challenged?"":'<span class="turnBadge'+(mine?" mine":"")+'">'+pill+turnToolsHTML(g)+'</span>')
    +(challenged?'<span class="challengeBtns"><button type="button" class="acceptB" data-accept="'+id+'">Accept</button><button type="button" class="denyB" data-deny="'+id+'">Deny</button></span>':"")
@@ -1991,13 +1988,15 @@ function jjhqCanon(map,name){
    everywhere. bsRmap is refreshed by syncLobby; C() canonicalises
    any name (case/rename) before comparing with me. */
 var bsRmap={};
-function C(name){return name?jjhqCanon(bsRmap,name):name}
+var AI_PLAYERS={"Stupid Intelligence":"easy","Semi-Intelligence":"normal","Super Intelligence":"hard"};
+function aiIcon(name){return name==="Stupid Intelligence"?"robotStupid":name==="Semi-Intelligence"?"robotSemi":"robot"}
+function C(name){if(name&&AI_PLAYERS[name])return name;return name?jjhqCanon(bsRmap,name):name}
 function isMe(name){return !!name&&!!me&&C(name).toLowerCase()===C(me).toLowerCase()}
 function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBoard("visit-splash"),getBoard("bs-wins")]).then(function(res){
  var rmap=jjhqRenameMap(res[0]);
  var names=new Set();res[0].concat(res[1]).forEach(function(r){
   var n=jjhqCanon(rmap,r.name);
-  if(n&&n!==me&&!isTestName(n)&&n.toLowerCase()!=="anonymous")names.add(n)});
+  if(n&&n!==me&&!AI_PLAYERS[n]&&!isTestName(n)&&n.toLowerCase()!=="anonymous")names.add(n)});
  var wins={};res[2].forEach(function(r){var n=jjhqCanon(rmap,r.name);
   if(n&&!isTestName(n)&&n.toLowerCase()!=="anonymous")
    wins[n]=Math.max(wins[n]||0,r.score||0)});
@@ -2005,20 +2004,17 @@ function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBo
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
  fetchPlayers().then(function(fp){
-  var opts=[{name:"Super Intelligence",label:ico("robot")+"<span>Super Intelligence · computer</span>"}];
+  var opts=Object.keys(AI_PLAYERS).map(function(n){return{name:n,
+   label:ico(aiIcon(n))+"<span>"+n+" · computer</span>"}});
   opts=opts.concat(fp.names.map(function(n){var w=fp.wins[n]||0;
    return{name:n,label:"<span>"+n+"</span><span class=\"wins\">"+ico("trophy")+w+" win"+(w===1?"":"s")+"</span>"}}));
   opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone in the family can join</span>"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("")
-   +'<div class="aiLevels" id="aiLevels" hidden><span class="aiLab">'+ico("robot")+'How clever?</span>'
-   +["easy","normal","hard"].map(function(l){return '<button type="button" data-ai-level="'+l+'" class="'+(selAiLevel===l?"sel":"")+'">'+(l==="easy"?"Easy":l==="normal"?"Normal":"Hard")+'</button>'}).join("")+'</div>'
-   +'<p class="oppChipNote">Super Intelligence plays straight away, even offline. Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
+   +'<p class="oppChipNote">The Intelligence robots play straight away, even offline — Stupid is gentle, Super is ruthless. Pick a person and the challenge lands in their battles — they accept by hiding their fleet, or deny it. Anyone = first family player to join. Unaccepted challenges expire after 48 hours.</p>';
   opp.querySelectorAll("[data-opp]").forEach(function(b){b.onclick=function(){selOpp=b.getAttribute("data-opp");
+   selAiLevel=AI_PLAYERS[selOpp]||"normal";
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
-   var lv=$("aiLevels");if(lv)lv.hidden=selOpp!=="Super Intelligence";
-   $("newGameBtn").disabled=false;audio();SFX.foghorn()}});
-  opp.querySelectorAll("[data-ai-level]").forEach(function(b){b.onclick=function(){selAiLevel=b.getAttribute("data-ai-level");
-   opp.querySelectorAll("[data-ai-level]").forEach(function(x){x.classList.toggle("sel",x===b)});audio();SFX.lock()}})});
+   $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
  syncLobby()}
 function syncLobby(){return Promise.all([getBoard("bs-lobby",60),getBoard("player-profiles",60)]).then(function(res){
  var rows=res[0]||[];
@@ -2411,7 +2407,7 @@ function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
  ship.cells=cells;ship.horiz=hz;audio();SFX.splash();tone(520,.18,"triangle",.2,760);
  renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
- if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,"Super Intelligence hid its fleet ("+(cur.aiLevel||"normal")+"). You fire first, Captain "+me+"!")}
+ if(cur.ai){cur.oppFleet=randomFleet();cur.turn=me;logLine(cur,cur.opp+" hid its fleet. You fire first, Captain "+me+"!")}
  else if(cur.role==="creator"){cur.waiting=true;cur.turn=cur.opp==="Anyone"?null:cur.opp;
   post("bs-"+cur.id,{t:"create",from:me,to:cur.opp==="Anyone"?null:cur.opp,
    fleet:encFleet(cur.fleet,cur.id),hash:hashStr(fleetStr(cur.fleet))});
@@ -2649,7 +2645,7 @@ function renderBattle(){if(!cur)return;var g=cur;
  $("battleTitle").innerHTML=ico("anchor")+"<span>vs</span><span class='r vsName'>"+g.opp+"</span>";
  var st,sub="";
  if(g.winner){st=ico(g.winner===me?"trophy":"flag")+"<span>"+(g.winner===me?"VICTORY, Captain "+me+"!":g.opp+" sank your fleet")+"</span>";
-  sub=g.winner===me?"Santa's fleet is safe!":"Super Intelligence wins this time… rematch?"}
+  sub=g.winner===me?"Santa's fleet is safe!":g.opp+" wins this time… rematch?"}
  else if(g.waiting){st=ico("hourglass")+"<span>Waiting for "+(g.opp==="Anyone"?"a challenger":g.opp)+" to join…</span>";
   sub="This page checks by itself — stay for a live battle, or come back any day."}
  else if(!g.oppFleet){st=ico("hourglass")+"<span>Waiting for "+g.opp+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
@@ -3253,18 +3249,18 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||g.turn!==g.opp)return;
  var target=aiPickTarget(g,g.aiLevel||"normal");
  if(target==null)return;
  viewMine=true;manualView=false;resultHoldUntil=Date.now()+7000;renderBattle();
- sayCoord(target,"Super Intelligence fires");bigCall(coord(target)+"!");
+ sayCoord(target,g.opp+" fires");bigCall(coord(target)+"!");
  launchShell(target,"shot",{fromTop:true,delay:450,flight:1100,big:true});
  var res=resolveShot(g,g.fleet,g.oppShots,g.oppHits,target);
  setTimeout(function(){
-  if(res.sunk){SFX.bigBoom();logLine(g,"Super Intelligence sank your "+res.sunk.name+"!");
-   say("Hit! Super Intelligence sank your "+res.sunk.name+"!",2900)}
-  else if(res.hit){SFX.boom();logLine(g,"Super Intelligence "+coord(target)+" — HIT!");
+  if(res.sunk){SFX.bigBoom();logLine(g,g.opp+" sank your "+res.sunk.name+"!");
+   say("Hit! "+g.opp+" sank your "+res.sunk.name+"!",2900)}
+  else if(res.hit){SFX.boom();logLine(g,g.opp+" "+coord(target)+" — HIT!");
    say("Hit!",1500)}
-  else{SFX.splash();logLine(g,"Super Intelligence "+coord(target)+" — splash, miss!");
+  else{SFX.splash();logLine(g,g.opp+" "+coord(target)+" — splash, miss!");
    say("Miss.",1100)}
   var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
-  if(won){SFX.sad();say("Super Intelligence sank your whole fleet!",1700)}
+  if(won){SFX.sad();say(g.opp+" sank your whole fleet!",1700)}
   saveGames();renderBattle();
   var ce3=$("battleBoard").querySelector('[data-cell="'+target+'"]');
   if(ce3)ce3.classList.add("boom");
@@ -3333,7 +3329,7 @@ document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(
  else{show("s-entry");refreshEntry()}}});
 $("newGameBtn").onclick=function(){if(!selOpp)return;audio();
  var id=Math.random().toString(36).slice(2,8);
- cur=newLocal(id,selOpp,"creator",selOpp==="Super Intelligence");
+ cur=newLocal(id,selOpp,"creator",!!AI_PLAYERS[selOpp]);
  cur.aiLevel=selAiLevel;games[id]=cur;saveGames();startPlacement()};
 $("shuffleBtn").onclick=function(){placeFleet=randomFleet();audio();SFX.splash();renderPlace();placeStatus("Shuffled! Drag any ship to tweak it")};
 $("readyBtn").onclick=function(){audio();confirmPlacement()};
