@@ -764,6 +764,52 @@ button[hidden],.chip[hidden]{display:none!important}
  .tally{padding:4px 10px!important}
 }
 </style>
+<style id="arena-playable">
+/* Playable arena (James, 24 Dec 16:01 PT screenshot "How is that
+   playable"): the board IS the game — full phone width, big cells.
+   Everything else shrinks to slim one-line chrome around it; the
+   height-based board shrink (100dvh-392/450) is gone, it made the
+   grid ~60% of the screen in the in-app browser. */
+#s-battle{padding:4px 6px 8px}
+#s-battle .toprow{padding:2px 2px 5px;gap:7px}
+#s-battle .toprow::after{display:none}
+#s-battle .toprow h1{font-size:18px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#battleBack{width:38px;height:38px}
+#s-battle .home-pill{min-height:38px;padding:4px 8px}
+#s-battle #battleStatus{margin-top:4px;padding:2px 4px 2px 12px;font-size:15.5px;gap:7px}
+#s-battle #battleStatus .iconTool{width:28px;height:28px;min-width:28px}
+#s-battle #battleStatus .iconTool .ico{width:16px;height:16px}
+#battleSub{display:none!important}
+#tallyBar{width:100%;margin-top:5px!important;gap:6px}
+.tallyBar button.tally{flex-direction:column!important;gap:0;padding:3px 6px!important;border-radius:14px;min-width:0}
+.tally .tMain{font-size:13.5px!important}
+.tally .tSub{font-size:11px!important;opacity:.9}
+#boatsStrip{width:100%;margin-top:5px!important;padding:4px 6px!important;border-radius:14px}
+#boatsStrip .stripHead{display:none!important}
+#boatsStrip .stripRow{gap:5px}
+.miniBoat{padding:3px 2px 4px;border-radius:10px}
+.miniBoat .mbArt{height:15px!important}
+.miniBoat .mbArt svg{max-height:15px}
+.miniBoat .mbName{font-size:10px!important;margin-top:1px}
+.miniBoat .segs{margin-top:2px!important;gap:2px}
+.miniBoat .seg{width:9px;height:6px}
+#s-battle .boardWrap,#s-place .boardWrap{width:min(100%,430px)!important;margin-top:5px;padding:5px;border-radius:18px}
+#s-battle .board,#s-place .board{grid-template-columns:16px repeat(10,1fr);grid-template-rows:16px repeat(10,1fr);gap:2px}
+#s-battle .board .lab,#s-place .board .lab{font-size:11px}
+#s-battle .weapons{width:100%;margin-top:5px;gap:6px}
+#s-battle .wpn{flex-direction:column;flex-wrap:nowrap;gap:1px;padding:4px 2px 5px;border-radius:14px;min-width:0}
+#s-battle .wpn b{width:20px;height:20px;flex:0 0 auto}
+#s-battle .wpn b svg{width:19px!important;height:19px!important}
+#s-battle .wpnName{font-size:12px}
+#s-battle .wpn .cnt{font-size:10px;padding:1px 6px;white-space:nowrap}
+#logBox{width:100%;margin-top:5px}
+#logBox summary{padding:5px 12px;font-size:12.5px}
+@media(max-width:380px){
+ .tally .tMain{font-size:12.5px!important}.tally .tSub{font-size:10px!important}
+ #s-battle .wpnName{font-size:11px}#s-battle .wpn{gap:3px}
+ #s-battle .wpn .cnt{padding:1px 4px}
+}
+</style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
 
