@@ -2946,7 +2946,7 @@ function loadFinishBoard(){
     if(!rows.length){ list.innerHTML="<li>No rescues on the board yet — be the first! 🐾</li>"; return; }
     var myIdx=renderBoardRows(list,rows,5);
     line.textContent=myIdx>=0?("⭐ You're #"+(myIdx+1)+" — "+rows[myIdx].score+" critters rescued in all!")
-      :(me?"":"Set your name in ⚙️ Settings to join the board!");
+      :"";
   }).catch(function(){
     var me=playerName(), mine=totalBest();
     if(me&&mine>0){
@@ -3599,5 +3599,21 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 .jjhq-hero-wrap{position:relative;display:block}
 </style>
 <script>(function(){try{var b=document.getElementById('playBtn'),c=document.getElementById('entryCanvas');if(b&&c){var w=document.createElement('div');w.className='jjhq-hero-wrap';c.parentNode.insertBefore(w,c);w.appendChild(c);w.appendChild(b);}}catch(e){}})();</script>
+<style id="jjhq-critter-entry-lift">/* Entry lift (James, 25 Dec): filled scene, no empty half-screen. */
+body{background:linear-gradient(180deg,#bfe6f7 0%,#e8f7ff 46%,#cdeecb 78%,#8fd18b 100%)!important}
+#screen-entry.on{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+#screen-entry h1{font-size:clamp(30px,8vw,38px);margin:8px 0 2px;text-align:left;padding:0 176px 0 4px;line-height:1.05}
+#screen-entry .tag{font-size:15px;margin:0 0 6px;text-align:left;padding-left:4px}
+#screen-entry .jjhq-hero-wrap{width:150vw;max-width:none;margin-left:-25vw;margin-top:13dvh}
+#entryCanvas{width:100%!important;height:auto!important}
+#screen-entry #playBtn{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;bottom:10px;left:calc(50% - 36px + 12.5vw)!important}
+#screen-entry .entry-row{margin-top:auto;padding-top:18px}
+#screen-entry .entry-progress{padding-bottom:10px}
+@media(max-width:380px){#screen-entry #playBtn{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;left:calc(50% - 32px + 12.5vw)!important}}
+</style>
+<style id="jjhq-name-homepage-only">#boardName,#gearName,#boardSaveName,#gearSaveName{display:none!important}</style>
+<style id="jjhq-critter-entry-lift2">#screen-entry .jjhq-hero-wrap{width:230vw!important;margin-left:-65vw!important;margin-top:7dvh!important}
+#screen-entry #playBtn{left:calc(50% - 36px + 32.5vw)!important}
+@media(max-width:380px){#screen-entry #playBtn{left:calc(50% - 32px + 32.5vw)!important}}</style>
 </body>
 </html>

@@ -1100,7 +1100,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <button type="button" class="teaser" id="teaser" aria-label="Open the leaderboard">🏆 Leaderboard ›</button>
           <button type="button" class="gear-btn" id="open-settings" aria-label="Open settings">⚙️</button>
         </div>
-        <p style="text-align:center;color:#5b7a8c;font-weight:700;font-size:12.5px;margin:10px 0 0">🔊 No sound? Check the silent switch!</p>
+        
       </section>
     </div>
   </div>
@@ -1150,7 +1150,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button type="button" class="close-btn" data-close-panel aria-label="Close settings">✕</button>
       </div>
       <div class="btn-row">
-        <button class="btn btn-ghost" id="settings-redo" type="button">↺ Change answers</button>
+        <button class="btn btn-ghost" id="settings-redo" type="button">🎤 Change mode</button>
         <button class="btn btn-ghost" id="settings-how" type="button">❓ How to play</button>
       </div>
       <button class="btn btn-ghost" id="settings-profile" type="button" style="width:100%;margin-top:10px">👤 Profile — who’s playing</button>
@@ -1279,8 +1279,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <div class="overlay-stack">
     <div class="panel" role="dialog" aria-labelledby="cal-title">
       <div class="wizard-progress cal-progress" id="cal-progress" hidden aria-hidden="true"></div>
-      <h1 id="cal-title">🔊 Set your hover volume</h1>
-      <p>Make a comfortable, steady sound — <b>any sound at all</b> — and hold that volume for <b>2 seconds</b>. Louder than it climbs, quieter sinks.</p>
+      <h1 id="cal-title">🎤 Hum steadily…</h1>
+      <p>One comfy volume for <b>2 seconds</b> — then you’re in. Louder climbs, quieter sinks.</p>
       <div class="cal-big" id="cal-big">🎤</div>
       <p id="cal-status">Wait a moment — listening to the room first…</p>
       <div class="cal-level" aria-hidden="true">
@@ -1958,9 +1958,11 @@ function renderModeUI() {
   });
   $('splash-line').textContent = tap
     ? 'Tap anywhere to flap.'
-    : profileDiff === 'normal'
-      ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
-      : '🎤 Hum mode — slow and gentle. Louder climbs, quieter sinks.';
+    : !calibrated
+      ? 'Tap Play, then hum steadily for 2 seconds — then you’re in!'
+      : profileDiff === 'normal'
+        ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
+        : '🎤 Hum mode — slow and gentle. Louder climbs, quieter sinks.';
   var desc = tap
     ? { kid: 'tap · gentler, still brisk', easy: 'tap · faster, narrower', normal: 'tap · fastest, tightest' }
     : { kid: 'gentler gaps, slower', easy: 'relaxed pace', normal: 'faster, tighter gaps' };
@@ -1984,7 +1986,7 @@ function renderCalCard() {
   if (calibrated) $('hover-label').textContent = hoverLabel || 'Set';
   $('wizard-continue').disabled = !calibrated;
   $('cal-continue-hint').hidden = calibrated;
-  $('play-note').hidden = profileMode === 'tap' || calibrated;
+  $('play-note').hidden = true;
   renderWizard();
 }
 function renderSplashName() {
@@ -2044,10 +2046,11 @@ function showWizardStep(n, focus) {
   }
 }
 function enterWizard(step) {
-  wizardMode = true;
+  /* Wizard removed (James, 25 Dec): mode choice lives on the Play page. */
+  wizardMode = false;
   closePanels();
   $('start-overlay').hidden = false;
-  showWizardStep(step || 1, true);
+  showWizardStep(5, true);
 }
 function showLanding() {
   wizardMode = false;
@@ -3093,7 +3096,7 @@ function initGame(hooks) {
       startMicBtn.textContent = '▶ Play Level ' + level;
       return;
     }
-    startMicBtn.disabled = micBusy || !hoverSet;
+    startMicBtn.disabled = micBusy; /* uncalibrated: Play auto-calibrates first */
     if (!micBusy) startMicBtn.textContent = '▶ Play Level ' + level;
   }
   function updateHoverLines() {
@@ -4986,12 +4989,10 @@ gameHandle = initGame({
     /* Returning players with saved answers (mode + difficulty + name,
        plus a hover volume if Hum) land straight on Play. First-time
        or incomplete profiles start at Q1. */
-    var answersSaved = info.setupDone || info.displayName.trim() !== info.slot;
-    if (answersSaved && (profileMode === 'tap' || info.calibrated)) {
-      wizardMode = false; wizardStep = 5;
-    } else {
-      wizardMode = true; wizardStep = 1;
-    }
+    /* Simplified (James, 25 Dec): no setup wizard. Everyone lands on
+       the Play page — mode row + Play. Voice Play auto-calibrates in
+       the first seconds, then starts. */
+    wizardMode = false; wizardStep = 5;
     renderWizard();
     renderBoards();
     fetchBoard(boardKeyFor(profileMode, info.difficulty), 'allTime');
@@ -5001,7 +5002,7 @@ gameHandle = initGame({
   onCalibration: function (info) {
     calibrated = info.calibrated;
     hoverLabel = info.hoverLabel;
-    renderCalCard();
+    renderCalCard(); renderModeUI();
   },
   onCalibrated: function () {
     renderCalCard();
@@ -5406,7 +5407,9 @@ new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree
 #jjhq-mode-row button small{display:block;font-size:11.5px;font-weight:700;opacity:.7}
 #jjhq-mode-row button[aria-pressed="true"]{background:#0d9488;color:#fff;border-color:#0d9488;
  box-shadow:0 6px 16px rgba(13,148,136,.4)}
-#change-answers{margin-top:8px}
+#change-answers{display:none!important}
+#cal-overlay .ranges.sensitivity,#cal-overlay .range-label{display:none!important}
+#wizard-progress{display:none!important}
 </style>
 <script>(function(){
 function setDiff(d){var b=document.querySelector('#settings-overlay [data-diff="'+d+'"]')||document.querySelector('[data-diff="'+d+'"]');if(b)b.click();}
@@ -5457,10 +5460,13 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 .jjhq-home-inline{top:14px!important}
 </style>
 <style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
-#start-mic{position:absolute!important;left:calc(50% - 108px)!important;z-index:6!important;margin:0!important;bottom:2px}
-@media(max-width:380px){#start-mic{left:calc(50% - 98px)!important}}
+#start-mic{position:absolute!important;left:calc(50% - 31px)!important;z-index:6!important;margin:0!important;bottom:6px}
+@media(max-width:380px){#start-mic{left:calc(50% - 28px)!important}}
 .play-hero{position:relative}
 </style>
 <script>(function(){try{var b=document.getElementById('start-mic'),h=document.querySelector('.play-hero');if(b&&h){h.removeAttribute('aria-hidden');h.appendChild(b);}}catch(e){}})();</script>
+<style id="jjhq-name-homepage-only">.splash-name,#wizard-step-4{display:none!important}
+@media(max-height:780px){#over-overlay .over-card{transform:scale(.92);transform-origin:top center}
+#over-tip{display:none!important}}</style>
 </body>
 </html>

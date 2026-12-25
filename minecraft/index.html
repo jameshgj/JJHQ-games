@@ -495,7 +495,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </div>
           <p class="best-line" id="shareStatus" role="status" aria-live="polite" hidden></p>
           <p class="best-line" id="menuBest" hidden></p>
-          <p class="version-line">🔊 No sound? Check the silent switch! · Updated Dec 24, 2026</p>
+          <p class="version-line">Updated Dec 24, 2026</p>
         </div>
       </div>
     </div>
@@ -1584,10 +1584,14 @@ class Sfx {
   }
 
   pop(combo) {
-    const base = 170 + Math.min(combo, 24) * 13;
-    this.knock(base, 0.26);
-    this.noise(0.07, 0.18, 1100 + Math.min(combo, 24) * 60, 0, "bandpass", 500);
-    if (combo >= 6) this.pluck(660 + Math.min(combo, 24) * 30, 0.045);
+    /* Block break: gritty crunch burst, item-pickup plip, XP ding
+       rising with combo — the real game's three signature layers. */
+    const c = Math.min(combo, 24);
+    for (let i = 0; i < 4; i++)
+      this.noise(0.05, 0.16 - i * 0.025, 700 + Math.random() * 1600, i * 0.028, "bandpass", 380);
+    this.knock(150 + c * 9, 0.22);
+    this.tone(520 + c * 22, 0.09, "sine", 0.07, 980 + c * 34, 0.03);
+    if (combo >= 4) this.bell(1318 + c * 36, 0.04, 0.06, 0.3);
   }
   thud() {
     this.knock(105, 0.3);
@@ -1648,21 +1652,23 @@ class Sfx {
     else this.pluck(880, 0.17);
   }
   fanfare() {
-    [523, 659, 784, 1046].forEach((f, i) => {
-      this.pluck(f, 0.07, i * 0.13);
-      this.bell(f * 2, 0.035, i * 0.13);
+    /* Level-up: XP-orb ding arpeggio climbing, sparkle tail. */
+    [1046, 1318, 1568, 2093, 2637].forEach((f, i) => {
+      this.bell(f, 0.055, i * 0.09, 0.5);
+      this.pluck(f / 2, 0.05, i * 0.09);
     });
-    this.noise(0.35, 0.04, 6800, 0.5, "bandpass", 4600);
+    this.noise(0.4, 0.035, 7200, 0.42, "bandpass", 4800);
   }
   start() {
     [392, 523, 659].forEach((f, i) => this.pluck(f, 0.07, i * 0.08));
     this.knock(196, 0.07, 0.16);
   }
   crack(tier) {
-    const f = 900 + tier * 420;
-    this.noise(0.04, 0.24, f, 0, "bandpass", f * 0.45);
-    this.noise(0.035, 0.17, f * 1.35, 0.035, "bandpass", f * 0.6);
-    this.knock(230 + tier * 60, 0.17);
+    /* Pickaxe dig: repeated gritty scrapes, harder tier = brighter. */
+    const f = 800 + tier * 460;
+    for (let i = 0; i < 3; i++)
+      this.noise(0.045, 0.2 - i * 0.04, f * (1 + i * 0.22), i * 0.04, "bandpass", f * 0.42);
+    this.knock(210 + tier * 70, 0.16);
   }
   upgrade() {
     [392, 523, 659, 784, 1046].forEach((f, i) => this.pluck(f, 0.06, i * 0.07));
@@ -3554,6 +3560,11 @@ function renderResults() {
   if (f.enchantsUsed > 0) extras.push("✨ " + f.enchantsUsed + " enchantment" + (f.enchantsUsed === 1 ? "" : "s"));
   $("resExtras").hidden = extras.length === 0;
   $("resExtras").textContent = extras.join(" · ");
+  /* Auto-post (James, 25 Dec): known name posts itself, no form. */
+  if (!savedEntry && f.cleared > 0) {
+    var autoName = (playerName || sharedNameGet() || "").trim().slice(0, 16);
+    if (autoName) { playerName = autoName; postScore(autoName); }
+  }
   renderPostHost();
   renderBoards();
 }
@@ -4172,5 +4183,21 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 .menu-panel{position:relative;margin-top:56px!important}
 </style>
 <script>(function(){try{var b=document.getElementById('playBtn'),p=document.querySelector('.menu-panel');if(b&&p)p.appendChild(b);}catch(e){}})();</script>
+<style id="jjhq-minecraft-layout-fix">/* Gameplay layout (James, 25 Dec): home in its reserved HUD corner,
+   no dead dirt band, finish fits without scroll. */
+#app{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+body.jjhq-playing .jjhq-home{left:12px!important;right:auto!important;top:10px!important}
+.hud-btns{align-items:flex-end}
+#resultsOverlay{overflow:hidden!important}
+#resultsPanel{max-height:calc(100dvh - 16px);overflow:hidden;padding:12px 14px!important}
+#resultsPanel .board li{padding:3px 8px!important}
+#resultsPanel .finish-title{font-size:30px!important}
+</style>
+<script>(function(){try{var hud=document.getElementById('hud');if(!hud)return;
+function sync(){document.body.classList.toggle('jjhq-playing',!hud.hidden)}
+new MutationObserver(sync).observe(hud,{attributes:true,attributeFilter:['hidden']});sync();}catch(e){}})();</script>
+<style id="jjhq-name-homepage-only">#onboardName,#onboardNameError{display:none!important}</style>
+<script>(function(){try{var i=document.getElementById('onboardName');
+if(i&&!i.value)i.value='Player';}catch(e){}})();</script>
 </body>
 </html>

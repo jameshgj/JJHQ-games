@@ -139,7 +139,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 </svg></div>
 <button class="chip setup" id="setupChip"></button><button class="play" id="playBtn">▶ Play</button>
 <div class="chiprow"><button class="chip" id="howBtn">❓ How to play</button><button class="chip" id="boardBtn">🏆 Board</button><button class="chip" id="gearBtn">⚙️ Gear</button></div>
-<div class="best" id="bestLine"></div><p style="text-align:center;font-weight:800">🔊 Elf squeaks ahead — check silent switch!</p></section>
+<div class="best" id="bestLine"></div></section>
 
 <section class="screen" id="s-q"><div class="toprow"><h1>Elf Bowling</h1><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div><div class="dots" id="dots"></div><div id="qBody"></div></section>
 
@@ -313,7 +313,7 @@ let qStep=0;
 function questions(){qStep=0;show("q");renderQ()}
 function renderQ(){$("dots").textContent=[0,2].map(i=>i<=qStep?"●":"○").join("");const b=$("qBody");
  if(qStep===0){b.innerHTML=`<div class="q">How bendy?</div><button class="ans" data-s="cosy">🐢 Cosy — 5 bends, gentle roll</button><button class="ans" data-s="wacky">🐇 Wacky — 4 bends, faster roll</button>`;
-  b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{setup.speed=x.dataset.s;if(playerName()){setup.done=true;store.set("elf_setup",JSON.stringify(setup));refreshEntry();startGame()}else{qStep=2;renderQ()}})}
+  b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{setup.speed=x.dataset.s;setup.done=true;store.set("elf_setup",JSON.stringify(setup));refreshEntry();startGame() /* name: homepage only */})}
 
  else{b.innerHTML=`<div class="q">What's your name?</div><input id="nameIn" maxlength="16" value="${playerName().replace(/"/g,"&quot;")}" placeholder="Your name"><button class="ans" id="nameGo">🎁 Let's bowl!</button>`;
   $("nameGo").onclick=()=>{const n=$("nameIn").value.trim();if(n){store.set("jjhq_player_name",n);nameSetPing()}setup.done=true;store.set("elf_setup",JSON.stringify(setup));refreshEntry();startGame()}}}
@@ -507,7 +507,7 @@ function launchBall(){G.beforeStanding=standing();G.rollSeq=(G.rollSeq||0)+1;G.p
 function gameOver(){const s=scoreRolls(G.rolls,setup.frames).total+(G.bonus||0);best=Math.max(best,s);store.set("elf_best",best);const endRunId=postScore(s);jingle(11);
  $("overEmoji").textContent=s>=setup.frames*18?"🏆🎅":s>=setup.frames*10?"🎅🎄":"🧝🎁";
  $("overText").innerHTML=`<b>${playerName()||"You"}</b> scored <b>${s} ⭐</b>${G.bonus?`<br><small>incl. +${G.bonus} bonus</small>`:""}<br>${s>=setup.frames*18?"Elf Bowling champion!":s>=setup.frames*10?"Santa is impressed!":"The elves demand a rematch!"}`;
- show("over");loadEndBoard(endRunId?{run_id:endRunId,name:playerName(),score:s}:null,s>0&&!playerName()?"Add your name to join the board! 🎳":null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
+ show("over");loadEndBoard(endRunId?{run_id:endRunId,name:playerName(),score:s}:null,null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
  btns.forEach(b=>{b.disabled=true;b.style.opacity=.45;b.style.pointerEvents="none"});
  setTimeout(()=>btns.forEach(b=>{b.disabled=false;b.style.opacity=1;b.style.pointerEvents=""}),1500);
  refreshEntry()}
@@ -932,4 +932,16 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 .hero{position:relative}
 </style>
 <script>(function(){try{var b=document.getElementById('playBtn'),h=document.querySelector('.hero');if(b&&h)h.appendChild(b);}catch(e){}})();</script>
+<style id="jjhq-elf-entry-lift">/* Entry lift (James, 25 Dec): big scene, integrated bottom. */
+#s-entry .hero{border-radius:28px;overflow:hidden;margin-top:6px;box-shadow:0 16px 34px rgba(0,0,0,.35)}
+#s-entry .hero{background:radial-gradient(circle at 50% 38%,#8a4453,#5b2333 72%)}
+#s-entry .hero svg{width:100%!important;height:44dvh!important;display:block}
+#s-entry #playBtn{width:72px!important;height:72px!important;min-width:72px!important;min-height:72px!important;bottom:14px;left:calc(50% - 36px)!important}
+#s-entry .chiprow{margin-top:auto;padding-top:16px}
+#s-entry .best{margin-top:8px}
+@media(max-width:380px){#s-entry .hero svg{height:36dvh!important}#s-entry #playBtn{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;left:calc(50% - 32px)!important}}
+</style>
+<script>(function(){try{var h=document.querySelector('#s-entry .hero svg');if(h)h.setAttribute('preserveAspectRatio','xMidYMid meet');}catch(e){}})();</script>
+<style id="jjhq-elf-play-visible">#playBtn svg path{fill:#fff!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+#playBtn{background:rgba(255,255,255,.28)!important}</style>
 </body></html>
