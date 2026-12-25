@@ -672,7 +672,6 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </form>
       <p class="name-set" id="nameSet" hidden><button class="own-profile-link" id="ownProfileBtn" type="button" aria-label="See your profile" title="See your profile"><span class="play-label">Playing as</span><span class="play-name" id="nameShown"></span></button><button class="name-edit" id="nameEdit" type="button" aria-label="Edit player name" title="Edit player name">✏️</button></p>
       <a class="trophy-link" href="leaderboards/" aria-label="🏆 All leaderboards — see who's winning every game">🏆</a>
-      <button class="gear-btn" id="settingsBtn" type="button" aria-label="Settings — share, sound and more">⚙️</button>
     </div>
     <script>/* Apply saved player name before first paint, so a returning
        player never sees the white empty input flash on reload. */
@@ -1457,6 +1456,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <button class="install-close" id="installClose" type="button" aria-label="Dismiss install hint">✕</button>
   </div>
 
+  <div style="text-align:center;margin:6px 0 2px"><button class="gear-btn" id="settingsBtn" type="button" aria-label="About JJHQ Games — what's new, share and sound" style="width:46px;height:46px;border-radius:50%;font-size:20px">👁️</button></div>
   <footer>Made with ❤️ at JJHQ<br>Updated 24 Dec 2026<br><span style="font-size:12px">Visits counted by name + device. No IP or location.</span></footer>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2029,7 +2029,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;
     background:#ffd93d;border:2px solid rgba(43,33,64,.55);border-radius:50%;
     box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
-  .hero-family .name-set .name-edit{display:none}
+  .hero-family .name-set .name-edit{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
   .hero-family .name-set{padding:2px 14px 2px 12px}
 
   /* Homepage sections (James, 24 Dec 22:42 PT): profile row near the
@@ -2341,6 +2341,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="fl-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="Settings" hidden>
   <div class="fl-card">
     <div class="fl-head"><button class="fl-back" id="settingsBack" type="button">‹ Back</button><h2>Settings</h2></div>
+    <div class="fl-settings-item"><b>✨ What's new this week</b>
+      <p class="fl-muted">New games: Elf vs Santa Connect Four and Santa Elf Bowling are live, Brighton Seagull and Critter Rescue too. North Pole Battleships and Cousin Sunday Stories are coming soon. Every game now shows its top scorer, tiles show the top two, and profile characters, waves and turn alerts keep everyone in the game.</p></div>
     <div class="fl-settings-item"><b>📤 Share</b><p class="fl-muted">Send JJHQ Games &amp; Books to family.</p>
       <button class="settings-share-btn" id="shareBtn" type="button" aria-label="Share this page">Share</button></div>
     <div class="fl-settings-item"><b>🔊 Sounds</b><p class="fl-muted">Tap sounds on this page.</p>
