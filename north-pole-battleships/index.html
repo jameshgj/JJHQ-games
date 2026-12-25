@@ -1061,6 +1061,14 @@ h1,#entryGames h2{color:#fff}
     <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b><span class="wpnName">Salvo</span><span class="cnt" data-count></span></button>
     <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
+  <button type="button" id="wpnHelp" aria-label="What do the special weapons do?" style="align-self:flex-end;width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff;font-weight:900;font-size:17px;cursor:pointer">?</button>
+  <div id="wpnHelpBox" hidden style="background:rgba(6,40,61,.92);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px 14px;color:#fff;line-height:1.5;font-size:14px">
+    <b>Special weapons</b><br>
+    🚀 <b>Torpedo ×1</b> — strikes every square in the row you aim at.<br>
+    💥 <b>Salvo ×2</b> — hits the square you aim at plus the four around it.<br>
+    📡 <b>Radar ×3</b> — peeks at a 3×3 area without using your turn.<br>
+    Hit a ship and you shoot again. Tap a square to aim, tap again to fire.
+  </div>
   <details id="logBox"><summary>Battle log</summary><div class="log" id="battleLog"></div></details>
   <!-- bell + trash live in the battle status pill; back is the chevron up top; moves poll in by themselves -->
 </section>
@@ -2915,4 +2923,5 @@ try{
 }catch(e){}
 })();
 </script><script src="voice.js" defer></script><script src="../updates.js" defer></script>
+<script>document.getElementById("wpnHelp").addEventListener("click",function(){var b=document.getElementById("wpnHelpBox");b.hidden=!b.hidden});</script>
 </body></html>
