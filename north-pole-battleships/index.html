@@ -3028,6 +3028,11 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    var wins=lsGet("jjhq_bs_wins",0)+1;lsSet("jjhq_bs_wins",wins);
    post("bs-wins",{t:"win",vs:g.opp},wins)}
   busy=false;aimCell=null;lockedCell=null;lockedWpn=null;resultHoldUntil=Date.now()+6000;viewMine=false;saveGames();renderBattle();
+  if(!won&&g.turn===g.opp){/* James 25 Dec: after the result, flip to My
+     fleet so awaiting state + nudge bell are unmistakable */
+   var flipId=g.id;setTimeout(function(){
+    if(cur&&cur.id===flipId&&cur.turn===cur.opp&&!cur.winner&&$("s-battle").classList.contains("on")){
+     viewMine=true;manualView=false;renderBattle()}},2600)}
   sunkNames.forEach(function(s){sinkingFX(g.oppFleet.indexOf(s),s.cells)});
   if(g.ai&&!won&&g.turn===g.opp)setTimeout(aiTurn,1400)}
  results.forEach(function(i,k){

@@ -37,6 +37,9 @@ connectfour:{bpm:126,bpb:3,lead:"piano",accomp:"piano",pad:"strings",perc:null,b
  chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]],[45,[57,60,64]],[38,[50,53,57]],[40,[52,56,59]],[45,[57,60,64]]],
  mel:[[[0,69,1],[1,72,1],[2,76,1]],[[0,77,1.5],[1.5,76,.5],[2,72,1]],[[0,74,1],[1,72,1],[2,67,1]],[[0,71,3]],[[0,69,1],[1,72,1],[2,76,1]],[[0,81,1.5],[1.5,77,.5],[2,74,1]],[[0,76,1],[1,71,1],[2,68,1]],[[0,69,3]]]}
 };
+T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",bed:null,wet:.3,decay:2.4,duck:.9,
+ chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
+ mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
  elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#cal-overlay",rawr:null,connectfour:"#s-game.on,#s-game.active"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
