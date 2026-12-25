@@ -2027,6 +2027,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none}
   .hero-family .name-set .name-edit{display:none}
   .hero-family .name-set{padding:2px 14px 2px 12px}
+
+  /* Homepage sections (James, 24 Dec 22:42 PT): profile row near the
+     top as its own section; Playing now + Recently played together
+     in one presence section below, visually separated. */
+  .hero-family{display:flex;flex-direction:column}
+  .hero-family .name-box{order:1;background:rgba(43,33,64,.34);
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;
+    padding:5px 6px 5px 8px;margin:2px 0 10px}
+  .hero-family .presence-strip{order:2;border-top:1px solid rgba(255,255,255,.22);
+    padding-top:9px;margin-top:0}
+  .hero-family .name-set{background:none;border:0;box-shadow:none}
   .tile-top2-score{color:#ffe066;text-shadow:0 1px 2px rgba(0,0,0,.45)}
   .tile-top2{display:block;margin-top:5px;font-size:10.5px;font-weight:700;opacity:.85;line-height:1.25}
   .pres-chev{color:#ffe066}
