@@ -1988,6 +1988,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   .pres-profile-btn{color:#fff;text-shadow:0 1px 2px rgba(43,33,64,.4)}
   .pres-game{color:rgba(255,255,255,.88)}
   .pres-ago{font-size:9.5px;font-weight:600;opacity:.55;white-space:nowrap;letter-spacing:.01em}
+  .tile-top2{display:block;margin-top:5px;font-size:10.5px;font-weight:700;opacity:.85;line-height:1.25}
   .pres-chev{color:#ffe066}
   .pres-ava{width:25px;height:25px;background:rgba(255,255,255,.28);
     border:1.5px solid rgba(255,255,255,.65);overflow:hidden;padding:1px}
@@ -3892,6 +3893,39 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       renderPresence(visits,scores);
     }).catch(function(){presenceLoading=false;});
   }
+  /* Trial (James, 24 Dec 22:17 PT): top two usernames by best score
+     under each live scored game tile. */
+  (function loadTileTop2(){
+    var TILE_LABEL={"t-elf":"Elf Bowling","t-seagull":"Brighton Seagull",
+      "t-critter":"Critter Rescue","t-humbird":"HumBird Arena",
+      "t-xmas":"Christmas Lights Out!","t-minecraft":"Minecraft Block Bash",
+      "t-rawr":"The RAWR Burger"};
+    Promise.all(SCORE_BOARDS.map(function(b){
+      return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
+        .then(function(dd){return (dd.scores||[]).map(function(sc){
+          sc.label=b.label;return sc;});}).catch(function(){return[];});}))
+    .then(function(chunks){
+      var best={};
+      [].concat.apply([],chunks).forEach(function(sc){
+        if(isTest(sc)||!sc.name)return;
+        var k=sc.label+"|"+sc.name.toLowerCase();
+        if(!best[k]||sc.score>best[k].score)
+          best[k]={label:sc.label,name:sc.name,score:sc.score};});
+      var byLabel={};
+      Object.keys(best).forEach(function(k){var e=best[k];
+        (byLabel[e.label]=byLabel[e.label]||[]).push(e);});
+      Object.keys(TILE_LABEL).forEach(function(cls){
+        var tile=document.querySelector(".tile."+cls);if(!tile)return;
+        var top=(byLabel[TILE_LABEL[cls]]||[])
+          .sort(function(a,b){return b.score-a.score;}).slice(0,2);
+        if(!top.length)return;
+        var face=tile.querySelector(".face");if(!face)return;
+        var el=document.createElement("span");el.className="tile-top2";
+        el.textContent="🏆 "+top.map(function(e,i){
+          return (i+1)+". "+e.name+" "+e.score;}).join("  ·  ");
+        face.appendChild(el);});
+    }).catch(function(){});
+  })();
   loadPresence();
   setTimeout(loadPresence,3500);
   setInterval(function(){if(!document.hidden)loadPresence();},30*1000);
