@@ -942,6 +942,9 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
  font-size:16px;box-shadow:0 3px 0 rgba(10,4,30,.4)}
 .bell-item .bi-dot{background:#ff2e2e;width:12px;height:12px;top:7px}
 .bell-item.bi-connect4 .bi-dot{background:#ffd93d} /* red dot would vanish on the red section */
+.bell-item{transition:transform .19s ease,opacity .19s ease}
+.bell-item.removing{transform:translateX(46px);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.bell-item{transition:none}}
 .bell-item .bi-ic{position:relative;width:46px;height:46px;flex:0 0 46px;
  display:flex;align-items:center;justify-content:center;border-radius:50%;
  background:#fff;border:3px solid rgba(255,255,255,.9);font-size:23px;
@@ -3247,8 +3250,21 @@ a.leaders-title{text-decoration:none;min-height:44px}
      a shared device relabels the whole device. Anonymous only when a
      device has never been named. */
   function cleanName(n){return String(n==null?"":n).trim();}
-  function isAnonymousName(n){var c=cleanName(n);
-    return !c||c.toLowerCase()==="anonymous";}
+  /* Nameless players (James, 25 Dec): a device that never entered
+     a name is "Player N" — a stable random-looking number 1-100
+     hashed from its device id, so the same device is the same
+     Player N on every screen and every visit, and different
+     nameless devices can be told apart (unique players, presence,
+     stats). Placeholder score names ("Player" from a game's
+     default) count as nameless too. */
+  function playerNumberFor(deviceId){
+    var h=2166136261,s=String(deviceId||"");
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+    return (h>>>0)%100+1;}
+  function playerLabelFor(deviceId){
+    return deviceId?("Player "+playerNumberFor(deviceId)):"Player";}
+  function isAnonymousName(n){var c=cleanName(n).toLowerCase();
+    return !c||c==="anonymous"||c==="player"||/^player \d+$/.test(c);}
   function displayOriginal(n){return isAnonymousName(n)?"anonymous":cleanName(n);}
   function deviceIdOf(r){return (r&&r.meta&&r.meta.device_id)?String(r.meta.device_id):"";}
   function timeOf(r){var t=new Date(r&&r.played_at).getTime();
@@ -3439,6 +3455,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
           d.name=d.resolvedName=d.displayName=canon;
         }
       }
+      if(d.anonymous){d.playerLabel=playerLabelFor(id);
+        d.displayName=d.playerLabel;}
       d.first_seen=d.firstSeen;
       d.last_seen=d.lastSeen;
       delete d._events;delete d._pageSeen;delete d._gameSeen;
@@ -3449,10 +3467,15 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function resolvedInfo(row,identities){
     var original=displayOriginal(row&&row.name),id=deviceIdOf(row);
     var ident=(id&&identities)?identities[id]:null;
-    var name=canonicalName(ident?ident.name:original);
-    return {name:name,original:original,device_id:id,
+    var anon=ident?!!ident.anonymous:isAnonymousName(original);
+    var name=anon?playerLabelFor(id)
+      :canonicalName(ident?ident.name:original);
+    return {name:name,original:original,device_id:id,anonymous:anon,
+      /* Nameless devices key by device, never by label — two
+         devices can share a number and must not merge. */
+      key:anon?("device:"+(id||"unknown")):("name:"+name.toLowerCase()),
       tag:id?id.slice(0,6):"",
-      differs:name.toLowerCase()!==original.toLowerCase(),
+      differs:!anon&&name.toLowerCase()!==original.toLowerCase(),
       identity:ident||null};
   }
   function resolvedLabel(row,identities){
@@ -3484,8 +3507,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
         pageCounts[p]=d.pageCounts[p];});
       var key=d.anonymous?("anonymous-device:"+id)
         :("name:"+d.name.toLowerCase());
-      personFor(key,d.name,d.anonymous).devices.push({
-        device_id:id,short_id:d.short_id,tag:d.tag,name:d.name,
+      var dLabel=d.anonymous?playerLabelFor(id):d.name;
+      personFor(key,dLabel,d.anonymous).devices.push({
+        device_id:id,short_id:d.short_id,tag:d.tag,name:dLabel,
         anonymous:d.anonymous,previousNames:d.previousNames.slice(),
         visitCount:d.visitCount,scoreCount:d.scoreCount,
         pages:d.pages.slice(),pageCounts:pageCounts,
@@ -3548,13 +3572,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
 
   /* Unique players by resolved name: named devices group under the
      device's latest name; untagged score/visit names join by name.
-     Anonymous never appears as a player. */
+     Nameless devices each count as their own "Player N" (James,
+     25 Dec) — unique players are actually unique. */
   function buildUniquePlayers(visits,scores,identities){
     visits=visits||[];scores=scores||[];
     identities=identities||resolveIdentities(visits,scores);
     var byKey={},list=[];
-    function player(name){
-      var k=name.toLowerCase();
+    function player(name,key){
+      var k=key||name.toLowerCase();
       if(!byKey[k]){byKey[k]={name:name,games:[],_gameSeen:{},
         visitCount:0,scoreCount:0,bests:{},devices:{},deviceCount:0,
         firstSeen:null,lastSeen:null,aliases:[],_aliasSeen:{}};
@@ -3582,9 +3607,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     visits.forEach(function(v){
       if(isTest(v)||isWave(v))return;
       var info=resolvedInfo(v,identities);
-      if(isAnonymousName(info.name)||
-          info.name.toLowerCase()==="muse test")return;
-      var p=player(info.name);
+      if(info.name.toLowerCase()==="muse test")return;
+      if(info.anonymous&&!info.device_id)return;
+      var p=player(info.name,info.key);
       /* Name-set + presence pings establish identity only. */
       if(isNameSet(v)||isPresence(v)){note(p,v,null,true);return;}
       p.visitCount++;
@@ -3594,17 +3619,20 @@ a.leaders-title{text-decoration:none;min-height:44px}
     scores.forEach(function(sc){
       if(isTest(sc))return;
       var info=resolvedInfo(sc,identities);
-      if(isAnonymousName(info.name)||
-          info.name.toLowerCase()==="muse test")return;
-      var p=player(info.name),label=sc.label||sc.game;
+      if(info.name.toLowerCase()==="muse test")return;
+      if(info.anonymous&&!info.device_id)return;
+      var p=player(info.name,info.key),label=sc.label||sc.game;
       p.scoreCount++;
       if(typeof sc.score==="number"&&
           (p.bests[label]==null||sc.score>p.bests[label]))
         p.bests[label]=sc.score;
       note(p,sc,label);
     });
+    /* A device seen only via presence/name-set still counts as a
+       unique player (James, 25 Dec) — otherwise a nameless
+       Player N who is online right now vanishes from the count. */
     list=list.filter(function(p){
-      return p.visitCount+p.scoreCount>0;});
+      return p.visitCount+p.scoreCount>0||p.deviceCount>0;});
     list.forEach(function(p){delete p._gameSeen;delete p._aliasSeen;});
     list.sort(function(a,b){
       var la=timeOf({played_at:a.lastSeen}),
@@ -3631,9 +3659,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(isTest(r))return;
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
-      if(isAnonymousName(info.name)||
-          info.name.toLowerCase()==="muse test")return;
-      var k=info.name.toLowerCase(),e=latest[k];
+      if(info.name.toLowerCase()==="muse test")return;
+      if(info.anonymous&&!info.device_id)return;
+      var k=info.key,e=latest[k];
       if(!e)e=latest[k]={name:info.name,t:t,device_id:"",device_t:-1,
         game:"",game_t:-1};
       if(t>=e.t){e.name=info.name;e.t=t;}
@@ -3647,8 +3675,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(isTest(r))return;
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
-      if(isAnonymousName(info.name)||info.name.toLowerCase()==="muse test")return;
-      var k=info.name.toLowerCase(),e=gameplayLatest[k];
+      if(info.name.toLowerCase()==="muse test")return;
+      if(info.anonymous&&!info.device_id)return;
+      var k=info.key,e=gameplayLatest[k];
       if(!e)e=gameplayLatest[k]={name:info.name,t:t,device_id:"",device_t:-1,game:"",game_t:-1};
       if(t>=e.t){e.name=info.name;e.t=t;}
       if(game&&t>=e.game_t){e.game=game;e.game_t=t;}
@@ -3674,11 +3703,16 @@ a.leaders-title{text-decoration:none;min-height:44px}
       .sort(function(a,b){return b.t-a.t;});
     var playingNow=online;
     var playingKeys={};
-    playingNow.forEach(function(x){playingKeys[x.name.toLowerCase()]=1;});
+    /* latest/gameplayLatest are keyed by resolved key (device for
+       nameless Player N, name otherwise) — carry it through so
+       two devices sharing a number never merge. */
+    Object.keys(latest).forEach(function(k){latest[k].key=k;});
+    Object.keys(gameplayLatest).forEach(function(k){gameplayLatest[k].key=k;});
+    playingNow.forEach(function(x){playingKeys[x.key]=1;});
     var recentOnly=recent.filter(function(x){
-      return !playingKeys[x.name.toLowerCase()];});
+      return !playingKeys[x.key];});
     function entries(list){return list.map(function(x){
-      return {name:x.name,device_id:x.device_id||"",t:x.t,
+      return {name:x.name,key:x.key,device_id:x.device_id||"",t:x.t,
         game:(now-x.game_t<=5*60*1000?x.game:"")||"home page"};});}
     var allOnline=Object.keys(latest).map(function(k){return latest[k];})
       .filter(function(x){return x.t<=now+5*60*1000;})
@@ -3686,7 +3720,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     return {label:playingNow.length?"Online now":"Recently played",
       allEntries:entries(allOnline),
       lastOnlineEntries:entries(allOnline.filter(function(x){
-        return !playingKeys[x.name.toLowerCase()];})),
+        return !playingKeys[x.key];})),
       names:(playingNow.length?playingNow:recent).map(function(x){return x.name;}),
       entries:entries(playingNow.length?playingNow:recent),
       playingNow:playingNow.map(function(x){return x.name;}),
@@ -3740,7 +3774,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var nameCount={},firstResolved={};
     visits.concat(scores).forEach(function(r){
       var info=resolvedInfo(r,identities);
-      if(info.name==="anonymous")return;
+      if(info.anonymous)return;
       var k=info.name.toLowerCase();
       nameCount[k]=(nameCount[k]||0)+1;
       if(r.played_at)
@@ -3787,7 +3821,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var page=pageOf(v);
       if(page)perPage[page]=(perPage[page]||0)+1;
       var info=resolvedInfo(v,identities);
-      if(info.name!=="anonymous"){
+      if(!info.anonymous){
         names[info.name]=laterISO(names[info.name],v.played_at);
         firstName[info.name]=earlierISO(firstName[info.name],v.played_at);}
       var ua=(v.meta&&v.meta.ua_coarse)||"unknown";mix[ua]=(mix[ua]||0)+1;
@@ -3826,7 +3860,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(m.kind!=="playtime-delta"||m.scope!=="gameplay")return;
         var page=m.page||"",label=PAGE_LABEL[page]||page;
         if(!page||page==="splash")return;
-        var name=oneWordName(r.name);if(!name||name.toLowerCase()==="anonymous")return;
+        var rawName=String(r.name||"").trim().toLowerCase();
+        var name;
+        if(!rawName||rawName==="anonymous"||rawName==="player"||
+           /^player \d+$/.test(rawName)){
+          if(!m.device_id)return;
+          name=playerLabelFor(m.device_id);
+        }else name=oneWordName(r.name);
+        if(!name)return;
         var secs=+m.secs||0,sess=m.session||r.run_id||(name+page+r.played_at);
         var g=games[label]||(games[label]={label:label,secs:0,sessions:{},players:{}});
         g.secs+=secs;g.sessions[sess]=1;
@@ -3922,9 +3963,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
         (p.firstSeen?" · first "+esc(when(p.firstSeen)):"")+
         "</div></div>";
     });
-    if(anonDevices)h+='<p class="fl-muted">Plus '+anonDevices+
-      " anonymous device"+(anonDevices===1?"":"s")+
-      " that never set a name.</p>";
+    if(anonDevices)h+='<p class="fl-muted">Including '+anonDevices+
+      " nameless device"+(anonDevices===1?"":"s")+
+      " shown as Player + their number.</p>";
     /* Grouped by device under each device's latest name; the same name
        on several devices groups under one person heading. */
     s.people.forEach(function(p){
@@ -3934,7 +3975,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       h+='<div class="fl-person">';
       if(grouped){
         h+='<div class="fl-person-head"><b>'+
-          esc(p.anonymous?"Anonymous":p.name)+"</b>"+
+          esc(p.name)+"</b>"+
           (isNew?' <span class="fl-new">new</span>':"")+
           '<span class="fl-muted">'+
           (p.deviceCount?p.deviceCount+
@@ -3958,7 +3999,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           return (PAGE_LABEL[pg]||pg)+
             (d.pageCounts[pg]>1?" ×"+d.pageCounts[pg]:"");}).join(", ");
         h+='<div class="fl-device"><div class="fl-device-head"><b>'+
-          esc(d.anonymous?"Anonymous":d.name)+"</b>"+
+          esc(d.name)+"</b>"+
           (!grouped&&isNew?' <span class="fl-new">new</span>':"")+
           ' <span class="fl-tag">'+
           esc(d.untagged?"no device tag":"device "+d.tag)+"</span>"+
@@ -4612,8 +4653,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(m.kind!=="playtime"&&m.kind!=="playtime-delta")return;
       /* gameplay-only (James, 25 Dec): presence/splash time never
          counts toward Most time playing */
-      var nm=canonicalName(r.name);
-      if(!nm||nm.toLowerCase()==="anonymous")return;
+      var rawNm=String(r.name||"").trim().toLowerCase();
+      var anonNm=!rawNm||rawNm==="anonymous"||rawNm==="player"||
+        /^player \d+$/.test(rawNm);
+      if(anonNm&&!m.device_id)return;
+      var nm=anonNm?playerLabelFor(m.device_id):canonicalName(r.name);
+      if(!nm)return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
       var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,
         delta:0,firstDelta:Infinity,legacy:[]});
@@ -4638,30 +4683,37 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(x.t<cut)d.base=Math.max(d.base||0,x.v);
         else d.total=Math.max(d.total,x.v);});
       var secs=Math.max(0,d.total-(d.base||0))+d.delta;
-      var a=out[d.name.toLowerCase()]||(out[d.name.toLowerCase()]={name:d.name,secs:0});
+      /* Nameless devices aggregate per device (Player N), named
+         per name — two Player 42s must not merge. */
+      var outKey=/^Player \d+$/.test(d.name)?("device:"+k):d.name.toLowerCase();
+      var a=out[outKey]||(out[outKey]={name:d.name,secs:0});
       a.secs+=secs;});
     return out;}
   function honoursFor(name,scores,visits){
     var best={},byLabel={};
     (scores||[]).forEach(function(sc){
-      if(!sc||!sc.name||isTest(sc)||
-         String(sc.name).trim().toLowerCase()==="anonymous")return;
+      if(!sc||!sc.name||isTest(sc))return;
+      var scRaw=String(sc.name).trim().toLowerCase();
+      var scAnon=scRaw==="anonymous"||scRaw==="player"||/^player \d+$/.test(scRaw);
+      if(scAnon&&!(sc.meta&&sc.meta.device_id))return;
       if((Date.parse(sc.played_at)||0)<Date.now()-HONOURS_WINDOW_MS)return;
       var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
       if(!label)return;
-      var cn=canonicalName(sc.name),k=label+"|"+cn.toLowerCase();
+      var cn=scAnon?playerLabelFor(sc.meta.device_id):canonicalName(sc.name);
+      var cnKey=scAnon?("device:"+sc.meta.device_id):cn.toLowerCase();
+      var k=label+"|"+cnKey;
       if(!best[k]||sc.score>best[k].score)
-        best[k]={label:label,name:cn,score:+sc.score||0};});
+        best[k]={label:label,name:cn,key:cnKey,score:+sc.score||0};});
     var agg={};
     Object.keys(best).forEach(function(k){var e=best[k];
       (byLabel[e.label]=byLabel[e.label]||[]).push(e);
-      var a=agg[e.name.toLowerCase()]||
-        (agg[e.name.toLowerCase()]={name:e.name,total:0,games:0,crownGames:[]});
+      var a=agg[e.key]||
+        (agg[e.key]={name:e.name,total:0,games:0,crownGames:[]});
       a.total+=e.score;a.games++;});
     Object.keys(byLabel).forEach(function(l){
       var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
-      if(top&&agg[top.name.toLowerCase()])
-        agg[top.name.toLowerCase()].crownGames.push(l);});
+      if(top&&agg[top.key])
+        agg[top.key].crownGames.push(l);});
     var list=Object.keys(agg).map(function(k){return agg[k];});
     if(!list.length)return [];
     function winner(key){
@@ -4977,13 +5029,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
        pull self out of the last-online list into Online now. */
     var onlineNow=pres.playingNowEntries.slice();
     var onlineKeys={};
+    function entryKey(e){return e.key||("name:"+e.name.toLowerCase());}
     onlineNow.forEach(function(e){
-      e.online=true;onlineKeys[e.name.toLowerCase()]=1;});
+      e.online=true;onlineKeys[entryKey(e)]=1;});
     var recentlyPlayed=[];
     (pres.lastOnlineEntries||[]).forEach(function(e){
-      if(onlineKeys[e.name.toLowerCase()])return;
+      if(onlineKeys[entryKey(e)])return;
       if(isSelf(e)){e.online=true;e.game="home page";
-        onlineKeys[e.name.toLowerCase()]=1;onlineNow.unshift(e);return;}
+        onlineKeys[entryKey(e)]=1;onlineNow.unshift(e);return;}
       recentlyPlayed.push(e);});
     row("🟢 Online now",onlineNow,true);
     row("🕒 Recently played",recentlyPlayed,false);
@@ -6257,18 +6310,27 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  var waveRows=null;
  function fetchWaves(){
   fetch('https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?game=progressive-drawing-game&board=wave&limit=500&_='+Date.now())
-   .then(function(r){return r.json()}).then(function(d){waveRows=d.scores||[];render();})
+   .then(function(r){return r.json()}).then(function(d){waveRows=d.scores||[];autoRefresh();})
    .catch(function(){});}
  function waves(){
   try{var c=JSON.parse(localStorage.getItem('jjhq_presence_cache_v3')||'null');
    var rows=(waveRows||[]).concat(((c&&c.visits)||[]).concat((c&&c.scores)||[]));
    var seen={},out=[];
    rows.forEach(function(r){var m=r.meta||{};
-    if(m.kind!=='wave'||!m.to_name||String(m.to_name).trim().split(/\s+/)[0].toLowerCase()!==me().toLowerCase())return;
+    if(m.kind!=='wave')return;
+    var toFirst=String(m.to_name||'').trim().split(/\s+/)[0].toLowerCase();
+    var mine=(me()&&toFirst===me().toLowerCase())||
+      (m.to_device&&myDevice()&&m.to_device===myDevice());
+    if(!mine)return;
     if(Date.now()-Date.parse(r.played_at)>7*864e5)return;
     var k=(m.from_name||r.name)+'|'+r.played_at;if(seen[k])return;seen[k]=1;
     var act=m.action||'wave';
     var fromFirst=String(m.from_name||r.name||'Someone').trim().split(/\s+/)[0];
+    /* Nameless sender = their stable Player N (James, 25 Dec). */
+    if(/^(someone|anonymous|player)$/i.test(fromFirst)&&m.from_device){
+      var hh=2166136261,ss=String(m.from_device);
+      for(var hi=0;hi<ss.length;hi++){hh^=ss.charCodeAt(hi);hh=Math.imul(hh,16777619);}
+      fromFirst='Player '+((hh>>>0)%100+1);}
     out.push({key:'wave:'+k,game:'wave',when:Date.parse(r.played_at)||0,
      from:fromFirst,fromDevice:m.from_device||'',
      title:fromFirst+' said hello!',
@@ -6317,6 +6379,34 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    var gk=String(a.from||a.title||'').trim().split(/\s+/)[0].toLowerCase();
    if(waveBy[gk]){waveBy[gk]._keys.push(a._k);waveBy[gk]._count++;return;}
    a._keys=[a._k];a._count=1;waveBy[gk]=a;grouped.push(a);});
+  /* Auto-remove (James, 25 Dec): a notification whose action has
+     been taken removes itself. Game items reconcile against the
+     fresh poll (updates.js also writes this; here covers the
+     drawer/badge immediately), and a hello I have already replied
+     to — from the bell, a profile, or the toast — clears too. */
+  try{
+   var fresh=window.__jjhqAlertsFresh||{};
+   var curKeys={};cur.forEach(function(a){curKeys[keyOf(a)]=1});
+   var gone=[];
+   out.forEach(function(a){
+     if(a.game==='wave')return;
+     if(fresh[a.game]&&!curKeys[a._k])gone.push(a._k);});
+   if(waveRows){
+     var myReplies={};
+     waveRows.forEach(function(r){var m=r.meta||{};
+       if(m.kind!=='wave'||!m.to_name)return;
+       var from=String(m.from_name||r.name||'').trim().split(/\s+/)[0];
+       if(from.toLowerCase()!==me().toLowerCase())return;
+       var to=String(m.to_name).trim().split(/\s+/)[0].toLowerCase();
+       var t=Date.parse(r.played_at)||0;
+       if(t>(myReplies[to]||0))myReplies[to]=t;});
+     out.forEach(function(a){
+       if(a.game!=='wave')return;
+       var fromKey=String(a.from||'').trim().split(/\s+/)[0].toLowerCase();
+       if(myReplies[fromKey]&&myReplies[fromKey]>=(a.when||0))gone.push(a._k);});
+   }
+   if(gone.length)dismiss(gone);
+  }catch(e){}
   grouped.forEach(function(a){
    if(a.game==='wave'&&a._count>1){
     var base=String(a.sub||a.note||'').replace(/\s*· \+\d+ more hellos?$/,'');
@@ -6372,7 +6462,12 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
   if(!force&&(!panel.hidden||!document.getElementById('bellAll').hidden))return;
   var all=items(),r=readSet(),dis=dismissedSet();
   var it=showAll?all:all.filter(function(a){return popupEligible(a,dis)});
-  var unread=all.filter(function(a){return popupEligible(a,dis)});
+  /* Badge counts only what needs you (turn/challenge/reminder/
+     hello) — awaiting-acceptance and deleted/declined notices
+     sit in the list until resolved/dismissed but never inflate
+     the badge (James, 25 Dec auto-remove pass). */
+  var unread=all.filter(function(a){
+    return popupEligible(a,dis)&&!a.awaiting&&!a.notice});
   badge.hidden=!unread.length;badge.textContent=unread.length>9?'9+':String(unread.length);
   btn.setAttribute('aria-label','Notifications'+(unread.length?(' — '+unread.length+' new'):''));
   var nb=document.getElementById('bellNew');
@@ -6393,6 +6488,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      :a.game==='connect-four'?'Connect Four'
      :a.game==='wave'?'Hello':'';
    el.className='bell-item'+gameCls+(isRead?' read':'');
+   el.dataset.key=a._k;
    el.innerHTML='<span class="bi-ic">'+icon(a)+
      (needsYou?'<span class="bi-bang" aria-hidden="true">!</span>':'')+
      '</span><span class="bi-main">'+(kind?'<span class="bi-kind">'+kind+'</span><br>':'')+'<span class="bi-t"></span><br><span class="bi-s"></span><span class="bi-when"></span></span><span class="bi-dot" aria-hidden="true"></span><button type="button" class="bi-x" aria-label="Dismiss">✕</button><span class="bi-actions"></span>';
@@ -6404,7 +6500,8 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      if(!a.href||a.href==='#')return;
      var j=document.createElement('a');j.className='bi-act';j.href=a.href;
      j.textContent=label;
-     j.addEventListener('click',function(){dismiss(a._keys||[a._k]);delete sessionNew[a._k];});
+     j.addEventListener('click',function(){dismiss(a._keys||[a._k]);delete sessionNew[a._k];
+       if(window.__jjhqDismissSound)window.__jjhqDismissSound();});
      acts.appendChild(j);}
    if(a.game==='wave'){
      var hi=document.createElement('button');hi.type='button';hi.className='bi-act';
@@ -6414,6 +6511,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
        sayHiBack(a).then(function(res){
          if(!res){hi.disabled=false;hi.textContent='👋 Say hi back — retry';return;}
          hi.textContent='✓ Hi sent';
+         if(window.__jjhqDismissSound)window.__jjhqDismissSound();
          dismiss(a._keys||[a._k]);delete sessionNew[a._k];renderSoon();});});
      acts.appendChild(hi);
    }else if(a.challenge&&!a.awaiting&&!a.notice){
@@ -6422,7 +6520,9 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
      dn.className='bi-act deny';dn.textContent='✕ Deny';
      dn.addEventListener('click',function(e){e.stopPropagation();
        dn.disabled=true;dn.textContent='Denying…';
-       denyChallenge(a).then(function(){render(showAll,true);});});
+       denyChallenge(a).then(function(){
+         if(window.__jjhqDismissSound)window.__jjhqDismissSound();
+         render(showAll,true);});});
      acts.appendChild(dn);
    }else{
      jump(a.awaiting?'Open game ›':'▶ Jump in');
@@ -6430,10 +6530,16 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    if(!acts.children.length)acts.remove();
    el.querySelector('.bi-x').addEventListener('click',function(e){
      e.preventDefault();e.stopPropagation();
+     if(el.classList.contains('removing'))return;
+     /* Dismiss noise + slide-out (James, 25 Dec): clearing a long
+        list must be audible and visible, row by row. */
+     if(window.__jjhqDismissSound)window.__jjhqDismissSound();
+     el.classList.add('removing');
      if(showAll){try{var dn=JSON.parse(localStorage.getItem('jjhq_bell_denied')||'{}');
        (a._keys||[a._k]).forEach(function(k){dn[k]=Date.now()});
        localStorage.setItem('jjhq_bell_denied',JSON.stringify(dn));}catch(err){}}
-     dismiss(a._keys||[a._k]);delete sessionNew[a._k];render(showAll,true);});
+     dismiss(a._keys||[a._k]);delete sessionNew[a._k];
+     setTimeout(function(){render(showAll,true);},200);});
    listEl.appendChild(el);});
  }
  btn.addEventListener('click',function(e){e.stopPropagation();
@@ -6448,12 +6554,36 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    if(!panel.hidden&&!panel.contains(e.target)&&!btn.contains(e.target)){
      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
      panel.hidden=true;sessionNew={};render(false,true);}},true);
- document.addEventListener('jjhq-alerts',function(){render();});
+ function autoRefresh(){
+  /* Auto-remove live (James, 25 Dec): if action was taken on a
+     game while the drawer is open, its row leaves by itself with
+     a soft pop — but an unchanged list is never rebuilt under
+     the user's finger, and scroll position is kept. */
+  var showAll=!allBox.hidden;
+  if(panel.hidden&&!showAll){render();return;}
+  var listEl=showAll?document.getElementById('bellAllList'):list;
+  var before={};
+  listEl.querySelectorAll('.bell-item').forEach(function(el){
+    if(el.dataset.key)before[el.dataset.key]=1;});
+  var all=items(),dis=dismissedSet();
+  var it=showAll?all:all.filter(function(a){return popupEligible(a,dis)});
+  var after={};it.forEach(function(a){after[a._k]=1});
+  var same=Object.keys(before).length===Object.keys(after).length&&
+    Object.keys(before).every(function(k){return after[k]});
+  if(same){render();return;}
+  var removed=Object.keys(before).filter(function(k){return !after[k]});
+  var scroll=listEl.scrollTop;
+  render(showAll,true);
+  listEl.scrollTop=scroll;
+  if(removed.length&&window.__jjhqDismissSound)
+    window.__jjhqDismissSound(true);
+ }
+ document.addEventListener('jjhq-alerts',autoRefresh);
  var va=document.getElementById('bellViewAll'),allBox=document.getElementById('bellAll');
  if(va)va.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;allBox.hidden=false;render(true,true);});
  var ac=document.getElementById('bellAllClose');
  if(ac)ac.addEventListener('click',function(){allBox.hidden=true;render(false,true);});
- render();fetchWaves();setInterval(function(){render();fetchWaves();},20000);
+ render();fetchWaves();setInterval(function(){autoRefresh();fetchWaves();},20000);
 })();
 </script>
 <script src="updates.js" defer></script>

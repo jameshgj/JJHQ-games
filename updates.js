@@ -98,6 +98,58 @@ var UPDATES={
    "top:calc(env(safe-area-inset-top,0px) + 92px)!important}";
   (document.head||document.documentElement).appendChild(st);
 })();
+
+/* Notification dismiss noise (James, 25 Dec): a soft pop-swish every
+   time a notification is removed — manual ✕, deny, hi-back, toast
+   dismiss, or auto-removed after action was taken — so clearing a
+   long list is audible. Pitch steps up a little with rapid-fire
+   dismissals, so you can hear how many you've cleared. Respects the
+   homepage sound toggle. */
+(function(){
+  if(window.__jjhqDismissSound)return;
+  var ctx=null,ladder=0,lastAt=0;
+  window.__jjhqDismissSounds=0;
+  window.__jjhqDismissSound=function(auto){
+    try{
+      if(localStorage.getItem("jjhq_sound_off")==="1")return;
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC)return;
+      if(!ctx)ctx=new AC();
+      if(ctx.state==="suspended")ctx.resume();
+      var now=Date.now();
+      ladder=(now-lastAt<2500)?Math.min(ladder+1,7):0;
+      lastAt=now;
+      window.__jjhqDismissSounds++;
+      var t=ctx.currentTime+0.01,step=Math.pow(1.059,ladder);
+      var master=ctx.createGain();
+      master.gain.value=auto?0.10:0.16;
+      master.connect(ctx.destination);
+      /* pop: sine pitch-drop */
+      var osc=ctx.createOscillator(),og=ctx.createGain();
+      osc.type="sine";
+      osc.frequency.setValueAtTime(620*step,t);
+      osc.frequency.exponentialRampToValueAtTime(210*step,t+0.13);
+      og.gain.setValueAtTime(0.9,t);
+      og.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+      osc.connect(og);og.connect(master);
+      osc.start(t);osc.stop(t+0.18);
+      /* swish: filtered noise sweep, like a card flicked away */
+      var len=Math.floor(ctx.sampleRate*0.14);
+      var buf=ctx.createBuffer(1,len,ctx.sampleRate);
+      var data=buf.getChannelData(0);
+      for(var i=0;i<len;i++)data[i]=(Math.random()*2-1)*(1-i/len);
+      var src=ctx.createBufferSource();src.buffer=buf;
+      var bp=ctx.createBiquadFilter();bp.type="bandpass";bp.Q.value=1.1;
+      bp.frequency.setValueAtTime(2400*step,t);
+      bp.frequency.exponentialRampToValueAtTime(650*step,t+0.13);
+      var ng=ctx.createGain();
+      ng.gain.setValueAtTime(0.55,t);
+      ng.gain.exponentialRampToValueAtTime(0.001,t+0.15);
+      src.connect(bp);bp.connect(ng);ng.connect(master);
+      src.start(t);
+    }catch(e){}
+  };
+})();
 /* Competitive turn nudge (James, 24 Dec 2026 15:27 PT): a big toast
    at the top of EVERY page when a live competitive turn (or a forced
    challenge) is waiting in Connect Four or North Pole Battleships.
@@ -242,13 +294,13 @@ var UPDATES={
     var actions=document.createElement("div");actions.className="tt-actions";
     var go=document.createElement("a");go.className="tt-go";go.href=a.href;
     go.textContent=a.notice?"Open games ›":a.challenge?"Open game ›":"Play now ›";
-    go.addEventListener("click",function(){dismissKey(a.key)});
+    go.addEventListener("click",function(){dismissKey(a.key);window.__jjhqDismissSound&&window.__jjhqDismissSound()});
     actions.appendChild(go);
     if(a.notice){main.appendChild(actions);
       var x0=document.createElement("button");x0.className="tt-x";x0.type="button";
       x0.textContent="✕";x0.setAttribute("aria-label","Dismiss this notice");
       x0.addEventListener("click",function(e){
-        e.stopPropagation();dismissKey(a.key);current=null;
+        e.stopPropagation();dismissKey(a.key);window.__jjhqDismissSound&&window.__jjhqDismissSound();current=null;
         var d=dismissed();queue=queue.filter(function(q){return d.indexOf(q.key)<0});
         current=queue.shift()||null;render();});
       card.appendChild(icon);card.appendChild(main);card.appendChild(x0);
@@ -257,7 +309,7 @@ var UPDATES={
     mute.textContent="🔕 Mute turn";
     mute.setAttribute("aria-label","Mute reminders for this turn");
     mute.addEventListener("click",function(e){
-      e.stopPropagation();muteKey(a.muteKey);dismissKey(a.key);current=null;
+      e.stopPropagation();muteKey(a.muteKey);dismissKey(a.key);window.__jjhqDismissSound&&window.__jjhqDismissSound();current=null;
       var d=dismissed(),mu=muted();
       queue=queue.filter(function(q){
         return d.indexOf(q.key)<0&&mu.indexOf(q.muteKey)<0});
@@ -268,7 +320,7 @@ var UPDATES={
     var x=document.createElement("button");x.className="tt-x";x.type="button";
     x.textContent="✕";x.setAttribute("aria-label","Dismiss this turn reminder");
     x.addEventListener("click",function(e){
-      e.stopPropagation();dismissKey(a.key);current=null;
+      e.stopPropagation();dismissKey(a.key);window.__jjhqDismissSound&&window.__jjhqDismissSound();current=null;
       var d=dismissed();queue=queue.filter(function(q){return d.indexOf(q.key)<0});
       current=queue.shift()||null;render();
     });
@@ -639,6 +691,11 @@ var UPDATES={
       hist=hist.filter(function(a){return !isTestOpp(a)});
       window.__jjhqActionAlerts=alerts;
       window.__jjhqOngoing=ongoing;
+      /* Which games' data is fresh this poll — auto-remove only
+         reconciles those, so a failed fetch never clears a live
+         notification (James, 25 Dec). */
+      window.__jjhqAlertsFresh={"connect-four":res[0]!==null,
+        "north-pole-battleships":res[1]!==null};
       try{localStorage.setItem("jjhq_bell_cache",JSON.stringify(alerts))}catch(e){}
       try{localStorage.setItem("jjhq_ongoing_cache",JSON.stringify(ongoing))}catch(e){}
       /* Turn/challenge history lands in the bell history from ANY
@@ -658,6 +715,37 @@ var UPDATES={
           .filter(function(a){return !isTestOpp(a)&&Date.now()-(a.when||0)<=14*864e5})
           .sort(function(a,b){return (b.when||0)-(a.when||0)}).slice(0,40);
         lsSet("jjhq_bell_history",JSON.stringify(merged));
+        /* Auto-remove (James, 25 Dec): once action has actually
+           been taken on a game — you played your turn, accepted or
+           denied the challenge, the opponent joined/declined/
+           deleted, the game ended — that notification is gone by
+           itself: dismissed + read here, so the popup and badge
+           clear without a manual ✕, even from the instant-paint
+           cache on the next load. It stays in View all history.
+           Only games whose fetch succeeded this poll reconcile. */
+        var fresh=window.__jjhqAlertsFresh||{};
+        var currentKeys={};
+        alerts.forEach(function(a){if(a.key)currentKeys[a.key]=1});
+        var autoGone=[];
+        merged.forEach(function(a){
+          if(a.key&&fresh[a.game]&&!currentKeys[a.key])autoGone.push(a.key);});
+        if(autoGone.length){
+          var dis={},rd={};
+          try{dis=JSON.parse(lsGet("jjhq_bell_dismissed")||"{}")||{}}catch(e){}
+          try{rd=JSON.parse(lsGet("jjhq_bell_read")||"{}")||{}}catch(e){}
+          var newly=0,nowMs=Date.now();
+          autoGone.forEach(function(k){
+            if(!dis[k]){dis[k]=nowMs;newly++;}
+            if(!rd[k])rd[k]=nowMs;});
+          function cap(o){var ks=Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,500);
+            var out={};ks.forEach(function(k){out[k]=o[k]});return out;}
+          lsSet("jjhq_bell_dismissed",JSON.stringify(cap(dis)));
+          lsSet("jjhq_bell_read",JSON.stringify(cap(rd)));
+          var td=dismissed();
+          autoGone.forEach(function(k){if(td.indexOf(k)<0)td.push(k);});
+          lsSet("jjhq_turn_dismissed",JSON.stringify(td.slice(-120)));
+          window.__jjhqAutoRemoved=(window.__jjhqAutoRemoved||0)+newly;
+        }
       }catch(e){}
       try{document.dispatchEvent(new CustomEvent("jjhq-alerts"))}catch(e){}
       var d=dismissed(),mu=muted();
@@ -1280,13 +1368,25 @@ else show();
       while(n&&rmap[n.toLowerCase()]&&!seen[n.toLowerCase()]){
         seen[n.toLowerCase()]=1;n=rmap[n.toLowerCase()];}
       return n;}
+    /* Nameless players get a stable number from their device
+       (James, 25 Dec): "Player 42" — same device, same number,
+       on every screen, so nameless players can be told apart. */
+    function playerLabel(dev){
+      var h=2166136261,s=String(dev||"");
+      for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+      return "Player "+((h>>>0)%100+1);}
     var best={};
     [].concat.apply([],chunks).forEach(function(r){
       /* HumBird reset epoch (James, 25 Dec) */
       if(slug==="humbird"&&(Date.parse(r&&r.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return;
-      if(!r||!r.name||isTest(r.name)||!isFinite(+r.score)||
-         String(r.name).trim().toLowerCase()==="anonymous")return;
-      var n=canon(r.name);
+      if(!r||!r.name||isTest(r.name)||!isFinite(+r.score))return;
+      var raw=String(r.name).trim().toLowerCase();
+      var n;
+      if(raw==="anonymous"||raw==="player"||/^player \d+$/.test(raw)){
+        var dev=r.meta&&r.meta.device_id;
+        if(!dev)return;
+        n=playerLabel(dev);
+      }else n=canon(r.name);
       if(!best[n]||+r.score>best[n])best[n]=+r.score;});
     var top=Object.keys(best).sort(function(a,b){return best[b]-best[a];})[0];
     /* Empty state + your own score (James, 25 Dec 00:05 PT): chip
@@ -1440,7 +1540,11 @@ else show();
     function flush(){
       if(flushing)return;
       var name=(lsGet("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
-      if(!name)return; /* rows wait in the outbox until named */
+      /* Nameless gameplay still logs (James, 25 Dec): posted as
+         anonymous with the device id, shown everywhere as that
+         device's stable "Player N" — minutes/plays count per
+         device instead of waiting forever for a name. */
+      if(!name)name="anonymous";
       var o=outbox();if(!o.length)return;
       flushing=true;
       var row=o[0],id=deviceId();
