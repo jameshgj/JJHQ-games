@@ -4311,4 +4311,23 @@ if(panel&&!document.getElementById('shareBtn')){
  #declineBtn{grid-area:decline}
 }
 </style>
+
+<style id="jjhq-ipad3">/* iPad gameplay pass B (25 Dec audit): phone <700 untouched. */
+
+@media(min-width:700px){
+ #gearBtn{width:56px!important;height:56px!important;min-width:56px;min-height:56px}
+}
+@media(min-width:900px) and (orientation:portrait){
+ .screen{max-width:920px}
+ #s-battle{--board:min(100%,calc(100dvh - 438px),760px)}
+ #s-place{--board:min(100%,calc(100dvh - 408px),760px)}
+ #s-lobby .card{max-width:820px}
+ #s-entry .heroScene .heroShip{width:min(92%,820px)}
+}
+@media(min-width:700px) and (orientation:portrait){
+ /* lobby card sat at the top with half the screen empty below */
+ #s-lobby.on{display:flex;flex-direction:column;justify-content:center;min-height:100dvh}
+}
+
+</style>
 </body></html>

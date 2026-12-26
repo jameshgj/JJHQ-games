@@ -1808,19 +1808,44 @@ function drawCritter(ctx,c,x,y,scale,time,calm){
     ctx.strokeStyle="#fff"; ctx.lineWidth=2.6;
     ctx.beginPath(); ctx.moveTo(15.5,-24); ctx.lineTo(24.5,-24); ctx.stroke();
   } else if(c.state==="digger"){
-    /* both front paws scooping alternately in front — never a squat */
-    var ph=calm?0.2:(time*2.6)%1;
-    for(var pawI=0;pawI<2;pawI++){
-      var pp=(ph+pawI*0.5)%1, px2,py2;
-      if(pp<0.4){var q=pp/0.4;px2=10+q*9;py2=-12+q*11;}        /* reach down into the dirt */
-      else if(pp<0.7){var q2=(pp-0.4)/0.3;px2=19-q2*13;py2=-1-q2*13;} /* scoop up and back */
-      else {var q3=(pp-0.7)/0.3;px2=6+q3*4;py2=-14+q3*2;}      /* fling + return */
-      ctx.strokeStyle=col.patch; ctx.lineWidth=3.6;
-      ctx.beginPath(); ctx.moveTo(7,-13+pawI*3); ctx.quadraticCurveTo(13,-8+pawI*3,px2,py2); ctx.stroke();
-      ctx.fillStyle=col.patch; ellipse(ctx,px2,py2,3.6,2.8);
-      if(pp>=0.4&&pp<0.85){ctx.fillStyle="#8a5a2b";circle(ctx,px2+2,py2-2,2.4);} /* dirt in paw */
+    /* PICKAXE dig (James 25 Dec: not paws, not a shovel, never a
+       squat): both paws grip the handle, slow raise overhead, fast
+       chop into the dirt in front, clods burst at the strike. */
+    var ph=calm?0.94:(time*1.8)%1;
+    var swing=ph<0.55?-2.05+(ph/0.55)*0.35:-1.7+Math.pow((ph-0.55)/0.45,1.6)*2.25;
+    var hx=9,hy=-15,dx=Math.cos(swing),dy=Math.sin(swing);
+    var tipX=hx+24*dx,tipY=hy+24*dy;
+    /* dirt pile being dug, in front of the feet */
+    ctx.fillStyle="#a9743f";ctx.beginPath();ctx.ellipse(27,0.5,10,3.6,0,Math.PI,0);ctx.fill();
+    ctx.fillStyle="#8a5a2b";ctx.beginPath();ctx.ellipse(27,0.5,6,2.4,0,Math.PI,0);ctx.fill();
+    /* handle */
+    ctx.strokeStyle="#8a5a2b";ctx.lineWidth=3.6;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(hx-4*dx,hy-4*dy);ctx.lineTo(tipX,tipY);ctx.stroke();
+    /* pick head: curved steel arc across the tip, points swept back */
+    var px3=-dy,py3=dx;
+    ctx.strokeStyle="#9aa7b5";ctx.lineWidth=4.2;
+    ctx.beginPath();
+    ctx.moveTo(tipX+px3*11-dx*5,tipY+py3*11-dy*5);
+    ctx.quadraticCurveTo(tipX+dx*3,tipY+dy*3,tipX-px3*11-dx*5,tipY-py3*11-dy*5);
+    ctx.stroke();
+    ctx.strokeStyle="#c7d2dd";ctx.lineWidth=1.6;
+    ctx.beginPath();
+    ctx.moveTo(tipX+px3*10-dx*5.4,tipY+py3*10-dy*5.4);
+    ctx.quadraticCurveTo(tipX+dx*2.2,tipY+dy*2.2,tipX-px3*10-dx*5.4,tipY-py3*10-dy*5.4);
+    ctx.stroke();
+    /* both arms to grips along the handle, paws wrapped round it */
+    [[7,-14,7],[8,-10,14]].forEach(function(g){
+      var gx=hx+g[2]*dx,gy=hy+g[2]*dy;
+      ctx.strokeStyle=col.patch;ctx.lineWidth=3.6;
+      ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(gx,gy);ctx.stroke();
+      ctx.fillStyle=col.patch;circle(ctx,gx,gy,3.1);
+    });
+    /* clods burst where the pick strikes */
+    if(ph>0.9||ph<0.14){
+      ctx.fillStyle="#8a5a2b";
+      circle(ctx,29,-3,2.3);circle(ctx,24,-6,1.8);circle(ctx,33,-6.5,1.6);
+      ctx.fillStyle="#a9743f";circle(ctx,27,-9,1.5);circle(ctx,36,-2.5,1.4);
     }
-    ctx.fillStyle="#8a5a2b";circle(ctx,20,-1,2);circle(ctx,23,0,1.6); /* kicked-up clods */
   } else if(c.state==="basher"){
     var sw2=calm?-0.4:Math.sin(time*13)*0.9;
     ctx.save(); ctx.translate(9,-15); ctx.rotate(-0.7+sw2);
@@ -1912,10 +1937,11 @@ function roundRect(ctx,x,y,w,h,r){
 
 /* ---------------- scene rendering ---------------- */
 var terrainCanvas=document.createElement("canvas");
-terrainCanvas.width=W; terrainCanvas.height=H;
+terrainCanvas.width=W*3; terrainCanvas.height=H*3;/* 3x backing: 1x terrain upscaled 1.5-2.7x on iPad read blurry (James 25 Dec) */
 function hash2(x,y){ var n=Math.sin(x*127.1+y*311.7)*43758.5453; return n-Math.floor(n); }
 function renderTerrain(g){
   var ctx=terrainCanvas.getContext("2d");
+  ctx.setTransform(3,0,0,3,0,0);
   ctx.clearRect(0,0,W,H);
   for(var cy=0;cy<GH;cy++) for(var cx=0;cx<GW;cx++){
     var v=g.grid[cy*GW+cx]; if(v===EMPTY) continue;
@@ -2016,7 +2042,7 @@ function drawScene(ctx,g,time,calm){
   drawWater(ctx,g,time,calm,0.85);
   /* terrain */
   if(g.terrainDirty) renderTerrain(g);
-  ctx.drawImage(terrainCanvas,0,0);
+  ctx.drawImage(terrainCanvas,0,0,W,H);
   if((g.skills.digger||0)>0||(g.skills.basher||0)>0||(g.skills.miner||0)>0){ ctx.fillStyle="rgba(255,255,220,.95)"; for(var sy=0;sy<GH;sy++)for(var sx=0;sx<GW;sx++){ if(g.grid[sy*GW+sx]!==DIRT)continue; var ab=sy>0?g.grid[(sy-1)*GW+sx]:EMPTY; if(ab!==EMPTY)continue; var hh=hash2(sx*3,sy*5); if(hh>0.82&&Math.sin(time*3+hh*20)>0.2){ var px=sx*CELL+3,py=sy*CELL+7; ctx.fillRect(px-0.7,py-3,1.4,6); ctx.fillRect(px-3,py-0.7,6,1.4);} } }
   drawFeatures(ctx,g,time,calm);
   drawExit(ctx,g,time,calm);
@@ -2663,7 +2689,7 @@ var canvas=$("gameCanvas"), ctx=canvas.getContext("2d");
 function resizeCanvas(){
   var r=canvas.getBoundingClientRect();
   if(r.width<10||r.height<10) return;
-  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var dpr=Math.min(3,window.devicePixelRatio||1);
   canvas.width=Math.round(r.width*dpr);
   canvas.height=Math.round(r.height*dpr);
 }
@@ -2680,6 +2706,18 @@ function hudInsets(r){
      them — portrait: HUD top, skill rail left, hint bottom. Short
      landscape: HUD+hint top, skill dock bottom. Mirrors the
      critter-player-hud CSS. */
+  /* iPad (James 25 Dec: terrible on iPad, Brighton is the template):
+     the 480x960 world is height-limited, so every reserved band
+     shrinks the whole game. On tablet the HUD overlays the sky
+     (hatch sits ~11% down, clear of it), the skill rail + hint live
+     in the dead side margins (landscape) / under the world
+     (portrait), and the world gets nearly the full screen height:
+     Mini landscape world 287px -> 362px wide, Pro portrait
+     609 -> 641. Phone (min side <600) keeps the old zones. */
+  if(Math.min(r.width,r.height)>=600){
+    if(r.height>=r.width) return { top:10, bottom:72, left:10, right:10 };
+    return { top:10, bottom:10, left:10, right:10 };
+  }
   if(r.height>=r.width) return { top:58, bottom:68, left:76, right:6 };
   return { top:104, bottom:66, left:6, right:6 };
 }
@@ -2871,6 +2909,13 @@ function drawStageBackdrop(time,r){
       circle(ctx,fx,fy,2.2+(fi%4)*1.05);
     }
   }
+  if(christmasMode&&r.width>r.height*1.15){
+    /* big trees fill the dead landscape corners behind skill/hint */
+    drawChristmasTree(ctx,64,r.height-4,1.7,time,2.3);
+    drawChristmasTree(ctx,r.width-64,r.height-4,1.7,time,5.1);
+    drawChristmasTree(ctx,r.width*0.16,r.height-2,1.05,time,3.7);
+    drawChristmasTree(ctx,r.width*0.84,r.height-2,1.05,time,6.4);
+  }
   ctx.fillStyle="rgba(88,194,74,.9)";
   ctx.beginPath(); ctx.moveTo(0,r.height);
   ctx.quadraticCurveTo(r.width*0.35,r.height*0.895,r.width*0.65,r.height*0.945);
@@ -2879,7 +2924,7 @@ function drawStageBackdrop(time,r){
 }
 function drawGame(time){
   if(!G) return;
-  var dpr=Math.min(2,window.devicePixelRatio||1);
+  var dpr=Math.min(3,window.devicePixelRatio||1);
   var v=viewTransform();
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawStageBackdrop(time,v.r);
@@ -3105,7 +3150,8 @@ updateExpandUI();
 function startEntryAnim(){
   stopEntryAnim();
   var ec=$("entryCanvas"), ectx=ec.getContext("2d");
-  var W=ec.width,H=ec.height,GY=H-30;
+  if(ec.width<2240){ec.width=2240;ec.height=600;}/* 2x backing, logical 1120x300: stretched splash read blurry on iPad */
+  var W=1120,H=300,GY=H-30;
   function critter(variant,state,id){return {variant:variant,dir:1,state:state,animT:0,id:id,climber:false,floater:false,brollyOpen:false};}
   function heart(x,y,s,a){ectx.save();ectx.globalAlpha=a;ectx.translate(x,y);ectx.scale(s,s);
     ectx.fillStyle="#ef476f";ectx.beginPath();ectx.moveTo(0,6);
@@ -3136,6 +3182,7 @@ function startEntryAnim(){
   var frame=function(now){
     entryRaf=requestAnimationFrame(frame);
     var t=calmMode?2.2:(now-t0)/1000;
+    ectx.setTransform(2,0,0,2,0,0);
     ectx.clearRect(0,0,W,H);
     /* grass + path home */
     ectx.fillStyle="rgba(88,194,74,.9)";
@@ -3186,86 +3233,39 @@ function startEntryAnim(){
       drawCritter(ectx,walker,wx2,GY+16,2.55,t,calmMode);ectx.restore();
       if(wp2>0.86)heart(710+((i*17)%24),GY-80-(wp2-0.86)*260,1.2,Math.max(0,1-(wp2-0.86)*6));
     });
-    /* DIGGER (James 25 Dec: old upright-in-mound read as pooping) —
-       side-on panda, head down over a clear dark hole, BOTH front paws
-       alternating scoop cycles, dirt arcing over its back onto a pile
-       behind, shovel stuck in the pile. Drawn last = front layer. */
+    /* DIGGER (James 25 Dec): the SAME critter as in-game — drawCritter
+       panda in digger state, chopping a PICKAXE into the hole.
+       Not the old custom side-on panda, no paw-scooping, no shovel,
+       no squat. Drawn last = front layer. */
     (function(){
-      var rock=calmMode?0:Math.sin(t*10.5)*0.045;
-      /* dirt pile behind (where the flung dirt lands) + shovel stuck in it */
-      ectx.fillStyle="#a9743f";ectx.beginPath();ectx.ellipse(362,GY+9,54,24,0,Math.PI,0);ectx.fill();
-      ectx.fillStyle="#8a5a2b";ectx.beginPath();ectx.ellipse(362,GY+9,36,15,0,Math.PI,0);ectx.fill();
-      ectx.fillStyle="#6e451f";[[336,GY-2],[362,GY-8],[386,GY-1],[350,GY+3]].forEach(function(pt){circle(ectx,pt[0],pt[1],4);});
-      ectx.save();ectx.translate(346,GY-16);ectx.rotate(-0.5);
-      ectx.strokeStyle="#8a5a2b";ectx.lineWidth=6;ectx.lineCap="round";
-      ectx.beginPath();ectx.moveTo(0,0);ectx.lineTo(0,-44);ectx.stroke();
-      ectx.strokeStyle="#6e451f";ectx.lineWidth=5;
-      ectx.beginPath();ectx.moveTo(-9,-52);ectx.lineTo(9,-52);ectx.stroke();
-      ectx.fillStyle="#9aa7b5";ectx.beginPath();ectx.moveTo(-11,2);ectx.lineTo(11,2);ectx.lineTo(7,22);ectx.quadraticCurveTo(0,27,-7,22);ectx.closePath();ectx.fill();
-      ectx.strokeStyle="rgba(23,58,107,.4)";ectx.lineWidth=2;ectx.stroke();ectx.restore();
-      /* the hole, in FRONT of the panda: dark, rimmed with chunks */
-      ectx.fillStyle="#7a4e24";ectx.beginPath();ectx.ellipse(466,GY+7,44,15,0,0,6.29);ectx.fill();
-      ectx.fillStyle="#3d2612";ectx.beginPath();ectx.ellipse(466,GY+6,34,11,0,0,6.29);ectx.fill();
-      ectx.fillStyle="#2a1908";ectx.beginPath();ectx.ellipse(466,GY+7,23,7,0,0,6.29);ectx.fill();
-      ectx.fillStyle="#a9743f";[[428,GY+2],[504,GY+3],[442,GY+13],[492,GY+13],[466,GY-4]].forEach(function(pt){circle(ectx,pt[0],pt[1],5);});
-      /* shadow + hind feet planted */
-      ectx.fillStyle="rgba(23,58,107,.16)";ellipse(ectx,412,GY+12,50,8);
-      ectx.fillStyle="#2e3440";ellipse(ectx,378,GY+6,15,8);ellipse(ectx,406,GY+9,15,8);
-      /* body leaning head-down toward the hole, rump up behind */
-      ectx.save();ectx.translate(412,GY-36);ectx.rotate(0.42+rock);
-      ectx.fillStyle="#fff";ectx.beginPath();ectx.ellipse(0,0,45,34,0,0,6.29);ectx.fill();
-      ectx.strokeStyle="rgba(23,58,107,.72)";ectx.lineWidth=4;ectx.stroke();
-      ectx.fillStyle="rgba(255,243,214,.8)";ectx.beginPath();ectx.ellipse(8,12,30,20,0,0,6.29);ectx.fill();
-      /* tail puff removed (James 25 Dec: detached white blob behind digger) */
-      ectx.restore();
-      /* head low, nose pointing into the hole */
-      var hx=454,hy=GY-52+(calmMode?0:Math.sin(t*10.5)*3);
-      ectx.fillStyle="#2e3440";circle(ectx,hx-22,hy-22,11);circle(ectx,hx+14,hy-26,11);
-      ectx.fillStyle="#fff";circle(ectx,hx,hy,31);
-      ectx.strokeStyle="rgba(23,58,107,.72)";ectx.lineWidth=4;ectx.beginPath();ectx.arc(hx,hy,31,0,6.29);ectx.stroke();
-      ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(hx+10,hy-4,8,10,0.4,0,6.29);ectx.fill();
-      ectx.fillStyle="#22304a";circle(ectx,hx+12,hy-3,4.4);
-      ectx.fillStyle="#fff";circle(ectx,hx+13.5,hy-4.5,1.7);
-      ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(hx+27,hy+12,6,4.4,0.5,0,6.29);ectx.fill(); /* nose at hole edge */
-      ectx.strokeStyle="#22304a";ectx.lineWidth=2.6;ectx.lineCap="round";
-      ectx.beginPath();ectx.arc(hx+18,hy+16,7,0.3,1.9);ectx.stroke();
-      ectx.fillStyle="rgba(255,179,199,.9)";circle(ectx,hx-8,hy+10,7);
-      if(christmasMode){ectx.save();ectx.translate(hx-6,hy-27);ectx.rotate(-0.35);
-        ectx.fillStyle="#e63946";ectx.beginPath();ectx.moveTo(-24,4);ectx.quadraticCurveTo(-8,-28,16,-24);
-        ectx.quadraticCurveTo(32,-20,28,-4);ectx.quadraticCurveTo(14,4,-24,4);ectx.fill();
-        ectx.fillStyle="#fff";roundRect(ectx,-26,-2,54,11,5);ectx.fill();circle(ectx,29,-6,8);ectx.restore();}
-      /* BOTH front paws: alternating scoop cycles hole -> up -> fling back */
-      function pawPos(off){
-        var pp=calmMode?(off?0.55:0.15):((t*1.75+off)%1),x,y;
-        if(pp<0.38){var q=pp/0.38;x=442+q*26;y=GY-34+q*32;}            /* reach into hole */
-        else if(pp<0.68){var q2=(pp-0.38)/0.3;x=468-q2*40;y=GY-2-q2*46;} /* scoop up/back, dirt in paw */
-        else{var q3=(pp-0.68)/0.32;x=428+q3*14;y=GY-48+q3*14;}          /* fling + return */
-        return {x:x,y:y,pp:pp};
-      }
-      [0.5,0].forEach(function(off,i){
-        var P=pawPos(off),sx=438,sy=GY-34+i*14;
-        ectx.strokeStyle="#2e3440";ectx.lineWidth=15;ectx.lineCap="round";
-        ectx.beginPath();ectx.moveTo(sx,sy);ectx.quadraticCurveTo((sx+P.x)/2+8,(sy+P.y)/2+12,P.x,P.y);ectx.stroke();
-        ectx.fillStyle="#2e3440";ectx.beginPath();ectx.ellipse(P.x,P.y,12,9,0.5,0,6.29);ectx.fill();
-        ectx.strokeStyle="#fff";ectx.lineWidth=2.4; /* claw ticks */
-        for(var cl=-1;cl<2;cl++){ectx.beginPath();ectx.moveTo(P.x+8,P.y+cl*5);ectx.lineTo(P.x+15,P.y+cl*6+2);ectx.stroke();}
-        if(P.pp>=0.38&&P.pp<0.72){ectx.fillStyle="#8a5a2b";circle(ectx,P.x+4,P.y-8,8);
-          ectx.fillStyle="#a9743f";circle(ectx,P.x-3,P.y-13,5.5);circle(ectx,P.x+11,P.y-12,4.5);} /* dirt clump in paw */
-      });
-      /* dirt flying in a clear arc from paws, over the back, onto the pile */
+      /* dirt pile behind (where the flung dirt lands) */
+      ectx.fillStyle="#a9743f";ectx.beginPath();ectx.ellipse(326,GY+9,52,23,0,Math.PI,0);ectx.fill();
+      ectx.fillStyle="#8a5a2b";ectx.beginPath();ectx.ellipse(326,GY+9,34,14,0,Math.PI,0);ectx.fill();
+      ectx.fillStyle="#6e451f";[[302,GY-2],[326,GY-8],[350,GY-1],[314,GY+3]].forEach(function(pt){circle(ectx,pt[0],pt[1],4);});
+      /* the hole in front of the digger: dark, rimmed with chunks */
+      ectx.fillStyle="#7a4e24";ectx.beginPath();ectx.ellipse(478,GY+7,46,15,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#3d2612";ectx.beginPath();ectx.ellipse(478,GY+6,36,11,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#2a1908";ectx.beginPath();ectx.ellipse(478,GY+7,24,7,0,0,6.29);ectx.fill();
+      ectx.fillStyle="#a9743f";[[440,GY+2],[516,GY+3],[454,GY+13],[504,GY+13],[478,GY-4]].forEach(function(pt){circle(ectx,pt[0],pt[1],5);});
+      /* shadow + the in-game panda, pickaxe chopping into the hole
+         (pick tip lands ~x482 at full chop, hole centre 478) */
+      ectx.fillStyle="rgba(23,58,107,.16)";ellipse(ectx,392,GY+8,44,7);
+      var digger=critter("panda","digger",9);digger.animT=t*9;
+      drawCritter(ectx,digger,392,GY+2,3.1,t,calmMode);
+      /* dirt flying in a clear arc from the strike, over to the pile */
       if(!calmMode)for(var d=0;d<8;d++){
-        var dp=((t*1.75+d/8)%1);
-        var dx=432-dp*72, dy=GY-60-Math.sin(dp*Math.PI)*66+dp*50+Math.sin(d*7.3)*5;
+        var dp=((t*1.8+d/8)%1);
+        var dx2=478-dp*152, dy2=GY-14-Math.sin(dp*Math.PI)*92+dp*16+Math.sin(d*7.3)*5;
         ectx.strokeStyle="rgba(138,90,43,.45)";ectx.lineWidth=3;ectx.lineCap="round";
-        ectx.beginPath();ectx.moveTo(dx+13,dy+7);ectx.lineTo(dx+3,dy+2);ectx.stroke(); /* motion streak */
-        ectx.fillStyle=d%2?"#8a5a2b":"#a9743f";circle(ectx,dx,dy,7.5-dp*3);
-        ectx.fillStyle="#6e451f";circle(ectx,dx-6,dy+5,3.2-dp);
+        ectx.beginPath();ectx.moveTo(dx2+13,dy2+7);ectx.lineTo(dx2+3,dy2+2);ectx.stroke();
+        ectx.fillStyle=d%2?"#8a5a2b":"#a9743f";circle(ectx,dx2,dy2,7.5-dp*3);
+        ectx.fillStyle="#6e451f";circle(ectx,dx2-6,dy2+5,3.2-dp);
       }
-      /* fresh dirt bursting at the hole rim as paws scoop */
+      /* fresh dirt bursting at the hole rim on each chop */
       if(!calmMode)for(var b2=0;b2<5;b2++){
-        var bp2=((t*3.5+b2/5)%1);
+        var bp2=((t*1.8+b2/5)%1);
         ectx.fillStyle=b2%2?"#a9743f":"#8a5a2b";
-        circle(ectx,460+Math.sin(b2*2.4)*20+bp2*8,GY-4-Math.sin(bp2*Math.PI)*20,4-bp2*1.6);
+        circle(ectx,470+Math.sin(b2*2.4)*22+bp2*10,GY-4-Math.sin(bp2*Math.PI)*24,4.5-bp2*1.8);
       }
     })();
     if(calmMode)stopEntryAnim();
@@ -4124,9 +4124,15 @@ if(card){
 })();
 </script>
 
-<style id="jjhq-ipad">/* iPad pass C: entry/HUD scale. Skill rail + hint stay inside the
-   zones hudInsets() reserves (left 76 / bottom 68 / top 58 portrait). */
-@media (min-width:700px){
+<style id="jjhq-ipad">/* iPad gameplay pass (25 Dec, James: terrible on iPad, Brighton
+   Seagull is the template — full use of the screen, bigger game
+   space). World is 480x960 and height-limited, so hudInsets() now
+   gives it nearly the full screen height on tablet; here the HUD
+   overlays the sky and skill rail / hint move into the dead side
+   margins (landscape) at proper iPad sizes. Entry canvas was
+   228vw (phone crop-zoom) — on iPad it fits the whole cast.
+   Tablet only: min-height:600px keeps phone landscape untouched. */
+@media (min-width:700px) and (min-height:600px){
  .wrap{max-width:none;padding:0 28px 10px}
  #screen-entry.on{min-height:calc(100dvh - 62px)}
  body.in-game .wrap{padding:0}
@@ -4137,24 +4143,42 @@ if(card){
  #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:162px!important}
  #screen-entry .home-pill svg,#screen-entry #gearBtn svg{width:34px;height:34px}
  #screen-entry #howBtn::after{font-size:32px}
- #screen-entry h1{font-size:64px;padding-right:252px;margin-top:14px}
- #screen-entry #playBtn{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;left:calc(50% - 56px)!important}
+ #screen-entry h1{font-size:clamp(46px,6.4vw,64px);white-space:nowrap;padding-right:244px;margin-top:14px}
+ #screen-entry .jjhq-hero-wrap{min-height:0}
+ #screen-entry #entryCanvas{width:min(165vw,1500px)!important;bottom:0}
+ #screen-entry #playBtn{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;left:calc(50% - 56px)!important;top:auto!important;bottom:calc(min(44.2vw,402px) + 22px)!important}
  #screen-entry #playBtn svg{width:50px!important;height:50px!important}
  #screen-entry .entry-row{gap:16px}
- #screen-entry .entry-row .small-btn{max-width:260px;min-height:68px;font-size:1.3rem}
- #screen-entry .entry-row .small-btn svg{width:30px;height:30px}
+ #screen-entry .entry-row .small-btn{max-width:300px;min-height:72px;font-size:1.35rem}
+ #screen-entry .entry-row .small-btn svg{width:32px;height:32px}
  .jjhq-top-chip{font-size:19px!important;padding:13px 26px!important;min-height:54px!important}
  #screen-gear .card,#screen-how .card,#screen-board .card,#screen-levels .card{max-width:820px;margin-left:auto;margin-right:auto}
- .hud .home-pill,.hud .stats,.hud .ctl-btn{font-size:1.02rem}
- .skill-bar{width:70px;top:calc(66px + env(safe-area-inset-top,0px))}
- .skill-btn{width:62px;height:62px}
- .skill-btn .ic{font-size:1.45rem}.skill-btn .nm{font-size:.74rem}.skill-btn .ct{font-size:.8rem}
- .hint{left:calc(84px + env(safe-area-inset-left,0px));font-size:1.05rem;min-height:56px}
- .done-btn{font-size:1.2rem;min-height:56px;padding:12px 22px}
+ /* gameplay chrome */
+ .hud{padding:14px 16px 8px}
+ .hud .home-pill,.hud .stats,.hud .ctl-btn{font-size:1.08rem;min-height:54px}
+ .hud .ctl-btn{min-width:58px}
+ .skill-bar{left:14px;top:92px;width:82px;padding:6px;gap:8px;border-radius:28px}
+ .skill-btn{width:70px;height:70px}
+ .skill-btn .ic{font-size:1.6rem}.skill-btn .nm{font-size:.8rem}.skill-btn .ct{font-size:.86rem}
+ .skill-empty{width:70px;min-height:70px;font-size:.78rem}
+ .hint{left:14px;right:14px;bottom:12px;font-size:1.12rem;min-height:58px;padding:10px 18px}
+ .done-btn{font-size:1.2rem;min-height:58px;padding:12px 22px;right:14px;bottom:12px}
+ .canvas-wrap.quota-met .hint{right:150px}
 }
-@media (min-width:700px) and (orientation:landscape){
- #screen-entry h1{font-size:58px}
- #screen-entry #playBtn{top:32%!important}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+ #screen-entry h1{font-size:clamp(42px,5vw,58px)}
+ #screen-entry #entryCanvas{width:min(1120px,97vw)!important}
+ #screen-entry #playBtn{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;left:calc(50% - 50px)!important;bottom:calc(min(26vw,300px) + 14px)!important}
+ /* hint + Done live in the right dead margin, skill rail in the
+    left — nothing sits on the world, world gets full height */
+ .skill-bar{left:22px;top:104px;width:98px;padding:8px;gap:10px;border-radius:32px}
+ .skill-btn{width:82px;height:82px}
+ .skill-btn .ic{font-size:1.85rem}.skill-btn .nm{font-size:.9rem}.skill-btn .ct{font-size:.95rem}
+ .skill-empty{width:82px;min-height:82px;font-size:.86rem}
+ .hud .home-pill,.hud .stats,.hud .ctl-btn{font-size:1.16rem;min-height:60px}
+ .hint{left:auto;right:22px;width:min(360px,31vw);bottom:22px;min-height:0;padding:20px 22px;line-height:1.4;font-size:1.22rem}
+ .canvas-wrap.quota-met .hint{right:18px;bottom:96px}
+ .done-btn{right:18px;bottom:18px}
 }
 </style>
 </body>

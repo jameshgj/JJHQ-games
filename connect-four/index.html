@@ -2345,4 +2345,27 @@ if(box&&!document.getElementById('shareBtn')){
  #s-lobby input.name{padding:12px;font-size:18px}
 }
 </style>
+
+<style id="jjhq-ipad3">/* iPad gameplay pass B (25 Dec audit): phone <700 untouched. */
+
+@media(min-width:700px){
+ .iconBtn,.home-pill{width:56px!important;height:56px!important;min-width:56px;min-height:56px}
+ #s-lobby .lobbyConsole{max-width:700px;margin-left:auto;margin-right:auto;width:100%}
+ #s-lobby .peoplePick button{min-height:58px;font-size:17px;padding:12px 18px}
+}
+@media(min-width:700px) and (orientation:portrait){
+ .wrap{max-width:min(96vw,880px)}
+ #s-game{padding-top:max(0px,calc((100dvh - 1040px)/2))}
+ #s-lobby{padding-top:max(0px,calc((100dvh - 980px)/2))}
+}
+@media(min-width:700px) and (orientation:landscape){
+ /* board was a 481px column on mini landscape: use the height */
+ #s-game{--frame:min(100%,calc((100dvh - 242px)*1.06))}
+ #boardFrame{padding:12px 14px 14px}
+ #dropSlider{height:52px}
+ #sliderPiece{width:50px!important;height:50px!important}
+ #status{font-size:18px;padding:5px 16px}
+}
+
+</style>
 </body></html>

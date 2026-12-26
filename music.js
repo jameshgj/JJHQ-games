@@ -6,6 +6,48 @@
    on tab hide. Background level by design (measured peak ~0.1). */
 (function(){
 "use strict";
+/* Audio resume on EVERY gesture (James, 25 Dec 2026) — identical
+   installer to the one at the top of updates.js, duplicated here
+   because music.js loads before deferred updates.js and start()
+   below creates the music context immediately; without this copy
+   that context (and any SFX context created before updates.js
+   runs) would never be tracked. Guarded by __jjhqAudioResume:
+   whichever file runs first installs, the other no-ops. Patches
+   the AudioContext constructor to track every instance (music +
+   each game's private SFX context) and resumes them all on every
+   pointerdown/touchstart/touchend/click/keydown anywhere. */
+(function(){
+  if(window.__jjhqAudioResume)return;
+  var Orig=window.AudioContext||window.webkitAudioContext;
+  var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
+  var lastGesture=0;
+  function track(ctx){if(ctx&&contexts.indexOf(ctx)<0)contexts.push(ctx);return ctx}
+  function resumeOne(ctx){
+    try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
+      var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
+  function resumeAll(){
+    lastGesture=Date.now();
+    for(var i=contexts.length-1;i>=0;i--){
+      if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
+      resumeOne(contexts[i])}}
+  window.__jjhqAudioResume={contexts:contexts,track:track,resumeAll:resumeAll,
+    states:function(){return contexts.map(function(c){return c.state})}};
+  if(Orig&&!Orig.__jjhqTracked){
+    var Tracked=function(opts){
+      var ctx=opts?new Orig(opts):new Orig();
+      track(ctx);
+      if(Date.now()-lastGesture<1500||
+         (navigator.userActivation&&navigator.userActivation.hasBeenActive))
+        resumeOne(ctx);
+      return ctx};
+    Tracked.prototype=Orig.prototype;
+    Tracked.__jjhqTracked=true;Tracked.__jjhqOriginal=Orig;
+    try{window.AudioContext=Tracked}catch(e){}
+    try{if(window.webkitAudioContext)window.webkitAudioContext=Tracked}catch(e){}
+  }
+  ["pointerdown","touchstart","touchend","click","keydown"].forEach(function(ev){
+    document.addEventListener(ev,resumeAll,{capture:true,passive:true})});
+})();
 var M=function(m){return 440*Math.pow(2,(m-69)/12)};
 /* chords: [bassMidi, [chordMidi...]]  melody bars: [beat,midi,beats] */
 var T={
@@ -296,6 +338,10 @@ function start(name){
  if(cur){setTheme(name);return}
  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
  var ac;try{ac=new AC()}catch(e){return}
+ /* Belt-and-braces: tracked by the constructor patch above, but
+    register explicitly too so every-gesture resume reaches the
+    music context even if the patch was somehow bypassed. */
+ try{if(window.__jjhqAudioResume)window.__jjhqAudioResume.track(ac)}catch(e){}
  var ch=chain(ac,th);
  cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false,duckOverride:null};
  /* Level consistency (James 25 Dec: music "stopped" in battle,
@@ -315,7 +361,9 @@ function start(name){
   /* iOS interruption recovery: a phone call / Siri / voice clip can
      leave the context suspended/interrupted; resume on the tick so
      music returns by itself instead of staying stopped. */
-  if(cur.started&&ac.state!=="running"&&!document.hidden&&!mutedFor(cur.name)){
+  /* Resume even while muted: level() keeps gain at 0, and the
+     context is then already running the moment they unmute. */
+  if(cur.started&&ac.state!=="running"&&!document.hidden){
    try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}}
   var lv=level();
   cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
@@ -330,7 +378,9 @@ function start(name){
   if(!cur.unlocked){cur.unlocked=true;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
-  if(mutedFor(cur.name))return;
+  /* Started even if currently muted (level() gates the gain):
+     otherwise unmuting left music unstarted until one more tap,
+     because this capture handler ran before the unmute toggle. */
   cur.started=true;tick()}
  ["pointerdown","touchend","click"].forEach(function(ev){
   document.addEventListener(ev,gesture,{capture:true,passive:true})});
@@ -343,7 +393,7 @@ function start(name){
  cur.tick=tick;cur.levelFn=level;
  cur.timer=setInterval(tick,420);
  window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},
-  level:level,state:function(){return ac.state},
+  level:level,state:function(){return ac.state},context:function(){return ac},
   gain:function(){return cur.master.gain.value},
   started:function(){return !!cur.started},bar:function(){return cur.bar}};
 }

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#232a6e" />
-    <meta name="description" content="HumBird Arena — fly by voice (louder climbs, quieter sinks) or tap to flap. Two modes, separate leaderboards!" />
+    <meta name="description" content="HumBird Arena — fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="HumBird Arena" />
-    <meta property="og:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Separate leaderboards!" />
+    <meta property="og:description" content="Fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
     <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/humbird/" />
     <meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fhumbird%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630" />
 <meta property="og:image:type" content="image/png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HumBird Arena" />
-    <meta name="twitter:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Separate leaderboards!" />
+    <meta name="twitter:description" content="Fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
     <meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fhumbird%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630" />
     <link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
     <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
@@ -1308,21 +1308,18 @@ var MODE_PLAIN = { voice: '🎤 Voice', tap: '👆 Tap' };
 /* Leaderboard boards: Voice keeps the original board names
    (kid/easy/normal, untouched); Tap gets its own tap-* boards so the
    two modes are always counted separately. */
-function boardKeyFor(mode, diff) { return mode === 'tap' ? 'tap-' + diff : diff; }
+/* ONE voice mode, ONE board (James, 25 Dec): new scores post to the
+   canonical 'easy' board; every legacy board (easy/normal/tap-*)
+   is read back and merged into the single leaderboard below.
+   The reset epoch filter in mergedEntries still applies. */
+var LEGACY_BOARDS = ['easy', 'normal', 'tap-easy', 'kid', 'tap-kid', 'tap-normal'];
+function boardKeyFor(mode, diff) { return 'easy'; }
 /* Gameplay reality (James, 25 Dec): three ways to play, three
    boards — Hum (easy), Scream (normal), Tap (tap-easy). Kid /
    tap-kid / tap-normal are dead and never shown or fetched. */
-function normBoard(mode, diff) {
-  if (mode === 'tap') return { mode: 'tap', diff: 'easy' };
-  return { mode: 'voice', diff: diff === 'normal' ? 'normal' : 'easy' };
-}
-function boardJJMode(mode, diff) {
-  var n = normBoard(mode, diff);
-  return n.mode === 'tap' ? 'tap' : (n.diff === 'normal' ? 'scream' : 'hum');
-}
-function boardLabel(mode, diff) {
-  return { hum: '🎤 Hum', scream: '😱 Scream', tap: '👆 Tap' }[boardJJMode(mode, diff)];
-}
+function normBoard(mode, diff) { return { mode: 'voice', diff: 'easy' }; }
+function boardJJMode(mode, diff) { return 'hum'; }
+function boardLabel(mode, diff) { return '🎤 Voice'; }
 /* Anonymous per-device id shared by the JJHQ games (same key the
    visit ping uses), so a leaderboard name can be correlated to a
    device in the family log. No IP, location or fingerprint. */
@@ -1538,29 +1535,42 @@ function playedLocalDate(iso) {
    deduped by run_id. Before the first successful fetch — or offline
    with no cached board — falls back to this device's local entries. */
 function mergedEntries(diff, period) {
-  var cached = loadCache()[cacheKey(diff, period)];
-  var base;
-  if (cached && (cached.fetched || serverOnline !== false)) {
-    base = cached.entries.slice();
-  } else {
+  /* Consolidated: union of every legacy board's cached rows. */
+  var cache = loadCache(), base = [], anyCached = false;
+  LEGACY_BOARDS.forEach(function (b) {
+    var c = cache[cacheKey(b, period)];
+    if (c && (c.fetched || serverOnline !== false)) {
+      anyCached = true;
+      base = base.concat(c.entries);
+    }
+  });
+  if (!anyCached) {
     base = loadEntries()
       .filter(function (e) {
-        return e.difficulty === diff &&
+        return LEGACY_BOARDS.indexOf(e.difficulty) >= 0 &&
           (period !== 'today' || e.localDate === localDateString());
       })
       .map(localAsEntry);
+  } else {
+    /* dedupe by run across boards */
+    var seen0 = {};
+    base = base.filter(function (e) {
+      if (!e.runId) return true;
+      if (seen0[e.runId]) return false;
+      seen0[e.runId] = 1; return true;
+    });
   }
   var seen = {};
   base.forEach(function (e) { if (e.runId) seen[e.runId] = e; });
   loadOutbox().forEach(function (payload) {
-    if (payload.board !== diff) return;
+    if (LEGACY_BOARDS.indexOf(payload.board) < 0) return;
     if (seen[payload.run_id]) { seen[payload.run_id].queued = true; return; }
     if (period === 'today' && playedLocalDate(payload.played_at) !== localDateString()) return;
     var entry = queuedAsEntry(payload);
     seen[payload.run_id] = entry;
     base.push(entry);
   });
-  if (typeof lastSubmit !== 'undefined' && lastSubmit && lastSubmit.board === diff &&
+  if (typeof lastSubmit !== 'undefined' && lastSubmit && LEGACY_BOARDS.indexOf(lastSubmit.board) >= 0 &&
       lastSubmit.runId && !seen[lastSubmit.runId]) {
     base.push({
       name: lastSubmit.name || 'Player', score: lastSubmit.score,
@@ -1611,24 +1621,29 @@ function fetchWithTimeout(url, options) {
 }
 
 function fetchBoard(diff, period) {
-  var key = cacheKey(diff, period);
+  /* Consolidated board: fetch every legacy board, cache each slot;
+     mergedEntries unions them. One failure doesn't blank the rest. */
+  var key = 'all|' + period;
   if (fetchingBoards[key]) return Promise.resolve();
   fetchingBoards[key] = true;
-  var url = LB_API + '?game=' + LB_GAME + '&board=' + diff + '&limit=50' +
-    (period === 'today' ? '&since=' + localDateString() : '');
-  return fetchWithTimeout(url, {}).then(function (res) {
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
-  }).then(function (data) {
-    var cache = loadCache();
-    cache[key] = {
-      fetched: true,
-      entries: (data.scores || []).map(normServerEntry)
-    };
-    saveCache(cache);
-    serverOnline = true;
-  }).catch(function () {
-    serverOnline = false;
+  var jobs = LEGACY_BOARDS.map(function (b) {
+    var url = LB_API + '?game=' + LB_GAME + '&board=' + b + '&limit=50' +
+      (period === 'today' ? '&since=' + localDateString() : '');
+    return fetchWithTimeout(url, {}).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var cache = loadCache();
+      cache[cacheKey(b, period)] = {
+        fetched: true,
+        entries: (data.scores || []).map(normServerEntry)
+      };
+      saveCache(cache);
+      return true;
+    }).catch(function () { return false; });
+  });
+  return Promise.all(jobs).then(function (oks) {
+    serverOnline = oks.some(Boolean);
   }).then(function () {
     fetchingBoards[key] = false;
     renderBoards();
@@ -3009,7 +3024,7 @@ function initGame(hooks) {
   var warmTime = 0, warmScroll = 0, warmIn = 0, warmTotal = 0;
   var WARM_LEN = 45;
 
-  var W = 0, H = 0, groundH = 64;
+  var W = 0, H = 0, groundH = 64, uiScale = 1; /* iPad: bird+pipes scale up (25 Dec audit) */
   function resize() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
@@ -3017,7 +3032,9 @@ function initGame(hooks) {
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     groundH = Math.max(48, Math.min(84, H * 0.09));
-    bird.x = Math.max(84, Math.min(W * 0.30, 340));
+    uiScale = W >= 700 ? Math.max(1, Math.min(1.9, Math.min(W, H) / 500)) : 1;
+    bird.r = 15 * uiScale;
+    bird.x = Math.max(84, Math.min(W * 0.30, 420));
     if (bird.y > H - groundH - 20) bird.y = H - groundH - 20;
   }
   function pipeGap() {
@@ -3190,8 +3207,8 @@ function initGame(hooks) {
        straight on Play. No stored volume -> Step 1 once. */
     hoverSet = typeof p.volume === 'number' && p.volume >= 0.0025 && p.volume <= 0.2;
     hoverVolume = hoverSet ? clamp(p.volume, 0.003, 0.12) : 0.025;
-    difficulty = DIFFS[p.difficulty] ? p.difficulty : 'easy';
-    playMode = p.mode === 'tap' ? 'tap' : 'voice';
+    difficulty = 'easy'; /* one voice mode (James, 25 Dec) */
+    playMode = 'voice';
     bests = migrateBests(p);
     best = currentBest();
     bestChip.innerHTML = 'Best&nbsp;' + best;
@@ -4175,7 +4192,7 @@ function initGame(hooks) {
     var maxY = Math.max(10, horizon - margin * 2 - gap);
     var gapY = margin + Math.random() * maxY;
     var p = {
-      x: W + 60, w: 76, gap: gap, gapY: gapY, baseGapY: gapY, seed: spawnCount,
+      x: W + 60, w: Math.round(76 * uiScale), gap: gap, gapY: gapY, baseGapY: gapY, seed: spawnCount,
       passed: false, minClear: Infinity, ring: null, gate: null, moving: null, flower: null
     };
     if (spawnCount >= 2 && Math.random() < 0.45) {
@@ -5560,6 +5577,7 @@ function initGame(hooks) {
     ctx.save();
     ctx.translate(bird.x, bird.y);
     ctx.rotate(bird.rot);
+    ctx.scale(uiScale, uiScale);
     var sk = skin();
     var bodyCol = sk.rainbow ? 'hsl(' + ((now / 14) % 360) + ',85%,62%)' : sk.body;
     ctx.fillStyle = sk.wing;
@@ -5821,20 +5839,30 @@ function initGame(hooks) {
 
     drawConfetti();
     if (state === 'playing' || state === 'getready' || state === 'celebrate') {
+      /* Progress at the TOP (James, 25 Dec): pretty pill under the
+         score, clear of the fence/ground and the corner buttons. */
       var goal = lvl().goal, frac = clamp(pipesCleared / goal, 0, 1);
-      var bx = 18, bw = W - 92, by = horizon - 30;
+      var bw = Math.min(W - 180, 560), bx = (W - bw) / 2, by = (W >= 700 ? 130 : 108), bh = 20;
       ctx.save();
-      ctx.fillStyle = 'rgba(23,48,66,.45)';
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, 13, 7); ctx.fill();
-      ctx.fillStyle = '#7CFC9B';
-      if (frac > 0) { ctx.beginPath(); ctx.roundRect(bx, by, Math.max(13, bw * frac), 13, 7); ctx.fill(); }
-      ctx.font = '900 15px ui-rounded, system-ui, sans-serif';
-      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(23,48,66,.55)';
-      var ptxt = '🐦 ' + pipesCleared + '/' + goal + ' · ' + Math.max(0, goal - pipesCleared) + ' to go';
-      ctx.strokeText(ptxt, bx + 2, by - 13); ctx.fillStyle = '#fff'; ctx.fillText(ptxt, bx + 2, by - 13);
+      ctx.shadowColor = 'rgba(23,48,66,.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
+      ctx.fillStyle = 'rgba(255,255,255,.82)';
+      ctx.beginPath(); ctx.roundRect(bx - 5, by - 5, bw + 10, bh + 10, 15); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      ctx.fillStyle = 'rgba(23,48,66,.18)';
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 10); ctx.fill();
+      if (frac > 0) {
+        var grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        grad.addColorStop(0, '#2fbf71'); grad.addColorStop(0.7, '#7CFC9B'); grad.addColorStop(1, '#ffd93d');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.roundRect(bx, by, Math.max(bh, bw * frac), bh, 10); ctx.fill();
+      }
+      ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#173042';
+      ctx.fillText('🐦 ' + pipesCleared + '/' + goal + ' · ' + Math.max(0, goal - pipesCleared) + ' to go', W / 2, by + bh / 2 + 1);
       ctx.font = '20px ui-rounded, system-ui, sans-serif';
-      ctx.fillText('🏁', bx + bw + 8, by + 7);
+      ctx.textAlign = 'left';
+      ctx.fillText('🏁', bx + bw + 12, by + bh / 2 + 1);
       ctx.restore();
     }
     /* floating score text */
@@ -6924,5 +6952,38 @@ body[data-hb-level="1"] #over-overlay .score-breakdown .bd-total{color:#3a2a00}
  #start-overlay.jj-entry .play-hero svg{transform:translate(-9%,7%) scale(1.32)}
 }
 </style>
+
+<style id="jjhq-one-mode">/* One voice mode (James, 25 Dec): no Hum/Scream/Tap choice,
+   no board tabs — one leaderboard. */
+#jjhq-mode-row{display:none!important}
+#combo-chip{top:172px!important}#wind-chip{top:212px!important}
+@media(max-width:699px){#combo-chip{top:140px!important}#wind-chip{top:180px!important}}
+.ranges:has([data-board-jjmode]){display:none!important}
+#jjhq-consolidated{order:2;display:flex;align-items:center;gap:8px;margin:2px 0 8px;
+ padding:8px 8px 8px 16px;border-radius:18px;color:#3a2a00;font-weight:900;font-size:16px;
+ background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 rgba(43,33,64,.3)}
+#jjhq-consolidated span{flex:1;line-height:1.25}
+#jjhq-consolidated button{flex:none;width:44px;height:44px;border:none;border-radius:50%;
+ background:rgba(255,255,255,.55);color:#3a2a00;font:inherit;font-weight:900;cursor:pointer}
+@media(min-width:700px){#jjhq-consolidated{font-size:20px;padding:12px 12px 12px 22px;border-radius:22px}
+#jjhq-consolidated button{width:52px;height:52px}}
+</style>
+<script>(function(){/* Consolidated-scores notice, dismissible, stored. */
+try{
+  var SEEN="jjhq_humbird_consolidated_notice_seen";
+  var step=document.getElementById("wizard-step-5");
+  var line=document.getElementById("splash-line");
+  if(step&&line&&!localStorage.getItem(SEEN)&&!document.getElementById("jjhq-consolidated")){
+    var bar=document.createElement("div");bar.id="jjhq-consolidated";bar.setAttribute("role","status");
+    bar.innerHTML="<span>🏆 One voice mode now — Hum, Scream and Tap scores are all on one leaderboard!</span>"+
+      "<button type=\"button\" aria-label=\"Dismiss consolidated leaderboard notice\">✕</button>";
+    line.parentNode.insertBefore(bar,line.nextSibling);
+    bar.querySelector("button").addEventListener("click",function(){
+      try{localStorage.setItem(SEEN,"1");}catch(e){}
+      bar.remove();
+    });
+  }
+}catch(e){}
+})();</script>
 </body>
 </html>

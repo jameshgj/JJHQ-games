@@ -471,7 +471,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <canvas id="demo-canvas"></canvas>
       <div id="tap-layer" aria-label="Tap to snap the cars in frame"></div><div id="snap-flash"></div>
       <div id="reticle" aria-hidden="true"></div>
-      <div id="detect-chip"><span class="dot" id="detect-dot"></span><span id="detect-text">Cars in frame go in your haul!</span></div>
+      <div id="detect-chip"><span class="dot" id="detect-dot"></span><span id="detect-text">Point at cars on the road — SNAP!</span></div>
       <div id="hud-top">
         <span class="hud-pill" id="hud-timer">⏱ 0:00</span>
         <span class="hud-pill" id="hud-mode">📷</span>
@@ -972,72 +972,294 @@ function takeSnapshot(colour,sample){
 /* ================= haul: rapid-fire snaps, sort later =================
    James, 25 Dec: passing a bunch of cars, catch them on camera
    rapid-fire, acquire them later. One snap catches EVERY car in
-   the frame: the frame is colour-clustered and each bounded
-   car-sized blob of a palette colour is a car. Sky/road/grass
-   span the whole frame so they are excluded by shape; anything
-   wrong can be tapped off in the sort screen. Snaps are local
-   thumbnails only, never uploaded. */
-function detectCars(data,w,h){
-  var cls=new Array(w*h), i, x, y;
-  for(i=0;i<w*h;i++) cls[i]=classifyColour(data[i*4],data[i*4+1],data[i*4+2]);
-  var seen=new Uint8Array(w*h), comps=[];
+   the frame. James, 26 Dec: a palette-coloured blob is NOT a car
+   — sofas, signs and people were being recognised. Detection is
+   now strict and multi-cue: a candidate body must pass hard
+   geometry gates (car-like size/aspect/fill/position/profile)
+   AND earn its place with independent car evidence — two dark
+   wheels in a stance at the bottom corners, a glass band inset
+   in the upper body, and asphalt/shadow ground contact below.
+   No single cue is enough; generic objects fail at least two.
+   Anything still wrong can be tapped off in the sort screen, and
+   a missed car can be added there. Snaps are local thumbnails
+   only, never uploaded. */
+function detectCars(data,w,h,debug){
+  var n=w*h, i, x, y;
+  var cls=new Array(n), lum=new Float32Array(n), chr=new Float32Array(n);
+  var red=new Uint8Array(n), grn=new Uint8Array(n), blu=new Uint8Array(n);
+  for(i=0;i<n;i++){
+    var r=data[i*4], g=data[i*4+1], b=data[i*4+2];
+    red[i]=r; grn[i]=g; blu[i]=b;
+    cls[i]=classifyColour(r,g,b);
+    lum[i]=0.299*r+0.587*g+0.114*b;
+    chr[i]=(Math.max(r,g,b)-Math.min(r,g,b))/255;
+  }
+  /* ---- connected components of one palette colour ---- */
+  var seen=new Uint8Array(n), comps=[];
   for(y=0;y<h;y++) for(x=0;x<w;x++){
     i=y*w+x; if(seen[i]) continue;
-    var colour=cls[i], stack=[i], cells=[];
+    var colour=cls[i], seedLum=lum[i], stack=[i], area=0, sr=0, sg=0, sb=0;
     seen[i]=1;
     var minX=x,maxX=x,minY=y,maxY=y;
     while(stack.length){
-      var c=stack.pop(), cx=c%w, cy=(c/w)|0; cells.push(c);
+      var c=stack.pop(), cx=c%w, cy=(c/w)|0;
+      area++; sr+=red[c]; sg+=grn[c]; sb+=blu[c];
       if(cx<minX)minX=cx; if(cx>maxX)maxX=cx;
       if(cy<minY)minY=cy; if(cy>maxY)maxY=cy;
-      var nb=[cx>0?c-1:-1,cx<w-1?c+1:-1,cy>0?c-w:-1,cy<h-1?c+w:-1];
-      for(var k=0;k<4;k++){ var n=nb[k];
-        if(n>=0 && !seen[n] && cls[n]===colour){ seen[n]=1; stack.push(n); } }
+      if(cx>0   && !seen[c-1] && cls[c-1]===colour && Math.abs(lum[c-1]-seedLum)<34){ seen[c-1]=1; stack.push(c-1); }
+      if(cx<w-1 && !seen[c+1] && cls[c+1]===colour && Math.abs(lum[c+1]-seedLum)<34){ seen[c+1]=1; stack.push(c+1); }
+      if(cy>0   && !seen[c-w] && cls[c-w]===colour && Math.abs(lum[c-w]-seedLum)<34){ seen[c-w]=1; stack.push(c-w); }
+      if(cy<h-1 && !seen[c+w] && cls[c+w]===colour && Math.abs(lum[c+w]-seedLum)<34){ seen[c+w]=1; stack.push(c+w); }
     }
-    comps.push({colour:colour,area:cells.length,minX:minX,maxX:maxX,minY:minY,maxY:maxY});
+    if(area>=24) comps.push({colour:colour,area:area,minX:minX,maxX:maxX,
+      minY:minY,maxY:maxY,sr:sr,sg:sg,sb:sb});
   }
-  var frame=w*h, cars=[];
-  comps.forEach(function(c){
-    var bw=c.maxX-c.minX+1, bh=c.maxY-c.minY+1;
-    var neutral=["white","black","grey","silver"].indexOf(c.colour)>=0;
-    if(c.area < frame*(neutral?0.02:0.006)) return;      /* too small */
-    if(bw > w*0.82) return;                                 /* sky/road/grass span */
-    if(bh > h*0.5 || bh < h*0.035) return;
-    if(bw < w*0.05) return;
-    var aspect=bw/bh;
-    if(aspect < 0.75 || aspect > 5.2) return;               /* lane dashes, poles */
-    if(c.area/(bw*bh) < (neutral?0.45:0.34)) return;                       /* wispy = not a car body */
-    var cy=(c.minY+c.maxY)/2/h;
-    if(cy < 0.2) return;                                    /* sun/clouds/skyline */
-    cars.push({colour:c.colour,area:c.area,
-      x:(c.minX+c.maxX)/2/w, y:cy, w:bw/w, h:bh/h,
-      minX:c.minX,maxX:c.maxX,minY:c.minY,maxY:c.maxY});
-  });
-  /* merge same-colour fragments split by windows/wheels */
+  /* ---- merge same-colour fragments split by windows/wheels ----
+     Cabin-over-body and door-split fragments rejoin; two separate
+     cars do not (gap + combined-shape caps). */
   var merged=true;
   while(merged){ merged=false;
-    for(var a=0;a<cars.length && !merged;a++) for(var b=a+1;b<cars.length;b++){
-      var A=cars[a],B=cars[b];
+    for(var a=0;a<comps.length && !merged;a++) for(var b2=a+1;b2<comps.length;b2++){
+      var A=comps[a], B=comps[b2];
       if(A.colour!==B.colour) continue;
+      var lumA=0.299*A.sr/A.area+0.587*A.sg/A.area+0.114*A.sb/A.area;
+      var lumB=0.299*B.sr/B.area+0.587*B.sg/B.area+0.114*B.sb/B.area;
+      if(Math.abs(lumA-lumB)>46) continue;
       var gapX=Math.max(0,Math.max(A.minX,B.minX)-Math.min(A.maxX,B.maxX));
       var gapY=Math.max(0,Math.max(A.minY,B.minY)-Math.min(A.maxY,B.maxY));
-      if(gapX<w*0.05 && gapY<h*0.06){
-        A.area+=B.area;
-        A.minX=Math.min(A.minX,B.minX); A.maxX=Math.max(A.maxX,B.maxX);
-        A.minY=Math.min(A.minY,B.minY); A.maxY=Math.max(A.maxY,B.maxY);
-        A.x=(A.minX+A.maxX)/2/w; A.y=(A.minY+A.maxY)/2/h;
-        A.w=(A.maxX-A.minX+1)/w; A.h=(A.maxY-A.minY+1)/h;
-        cars.splice(b,1); merged=true; break;
-      }
+      if(gapX>Math.max(2,w*0.035) || gapY>Math.max(2,h*0.04)) continue;
+      var ovX=Math.min(A.maxX,B.maxX)-Math.max(A.minX,B.minX)+1;
+      var ovY=Math.min(A.maxY,B.maxY)-Math.max(A.minY,B.minY)+1;
+      var minBw=Math.min(A.maxX-A.minX,B.maxX-B.minX)+1;
+      var minBh=Math.min(A.maxY-A.minY,B.maxY-B.minY)+1;
+      if(ovX<0.22*minBw && ovY<0.35*minBh) continue;   /* diagonal neighbours */
+      var uMinX=Math.min(A.minX,B.minX), uMaxX=Math.max(A.maxX,B.maxX);
+      var uMinY=Math.min(A.minY,B.minY), uMaxY=Math.max(A.maxY,B.maxY);
+      var uBw=uMaxX-uMinX+1, uBh=uMaxY-uMinY+1;
+      if(uBw>w*0.82 || uBh>h*0.5 || uBw/uBh>4.4) continue;
+      A.area+=B.area; A.sr+=B.sr; A.sg+=B.sg; A.sb+=B.sb;
+      A.minX=uMinX; A.maxX=uMaxX; A.minY=uMinY; A.maxY=uMaxY;
+      comps.splice(b2,1); merged=true; break;
     }
   }
-  cars.sort(function(a,b){ return b.area-a.area; });
-  return cars.slice(0,8).map(function(c){
-    var aspect=c.w/Math.max(0.01,c.h);
-    var type = (c.w>0.42&&c.h>0.16)?"bus" : (aspect<1.25&&c.h>0.13)?"van"
-      : (aspect>3.4)?"sports" : (c.h>0.15&&aspect<2.1)?"suv"
-      : (c.w<0.09&&aspect<1.6)?"bike" : "car";
-    return {colour:c.colour,type:type,special:"none",x:c.x,y:c.y,w:c.w,h:c.h,keep:true}; });
+  /* fraction of a bbox-relative rect whose pixels pass pred(idx) */
+  function frac(c,x0,x1,y0,y1,pred){
+    var bw=c.maxX-c.minX+1, bh=c.maxY-c.minY+1;
+    var px0=Math.max(0,Math.round(c.minX+x0*bw)), px1=Math.min(w-1,Math.round(c.minX+x1*bw));
+    var py0=Math.max(0,Math.round(c.minY+y0*bh)), py1=Math.min(h-1,Math.round(c.minY+y1*bh));
+    if(px1<px0 || py1<py0) return -1;
+    var hit=0, tot=0;
+    for(var yy=py0;yy<=py1;yy++) for(var xx=px0;xx<=px1;xx++){
+      tot++; if(pred(yy*w+xx)) hit++;
+    }
+    return tot?hit/tot:0;
+  }
+  var cars=[], rejected=[];
+  comps.forEach(function(c){
+    var bw=c.maxX-c.minX+1, bh=c.maxY-c.minY+1;
+    var aspect=bw/bh, fill=c.area/(bw*bh);
+    var top=c.minY/h, bottom=(c.maxY+1)/h, cy=(c.minY+c.maxY)/2/h;
+    var bodyLum=0.299*(c.sr/c.area)+0.587*(c.sg/c.area)+0.114*(c.sb/c.area);
+    function reject(why,score){
+      if(debug) rejected.push({colour:c.colour,why:why,score:score||0,
+        x:(c.minX+c.maxX)/2/w,y:cy,w:bw/w,h:bh/h,aspect:+aspect.toFixed(2),fill:+fill.toFixed(2)});
+    }
+    /* ---- hard geometry gates: not car-shaped, not a car ---- */
+    if(bw<w*0.105 || bw>w*0.80) return reject("width");
+    if(bh<h*0.042 || bh>h*0.46) return reject("height");
+    if(c.area<n*0.0035 || c.area>n*0.32) return reject("area");
+    if(aspect<0.95 || aspect>7) return reject("aspect");     /* people, poles, dashes */
+    if(fill<0.34 || fill>0.93) return reject("fill");        /* wispy, or solid sign/TV/door */
+    if(top<0.06 || bottom<0.34 || cy<0.30) return reject("position"); /* sky/sun/clouds */
+    if(c.minX<=0 && c.maxX>=w-1) return reject("spans-frame");        /* wall/road/grass */
+    /* ---- body profile: row widths of body-colour pixels ---- */
+    var rowW=[];
+    for(y=c.minY;y<=c.maxY;y++){
+      var lo=-1, hi=-1;
+      for(x=c.minX;x<=c.maxX;x++){ var idx2=y*w+x;
+        if(cls[idx2]===c.colour && Math.abs(lum[idx2]-bodyLum)<42){ if(lo<0)lo=x; hi=x; } }
+      rowW.push(lo<0?0:(hi-lo+1)/bw);
+    }
+    function bandW(y0,y1){
+      var s=0,k=0;
+      for(var j=Math.floor(y0*bh);j<Math.ceil(y1*bh) && j<bh;j++){ s+=rowW[j]; k++; }
+      return k?s/k:0;
+    }
+    var topW=bandW(0.04,0.30), botW=bandW(0.70,0.96);
+    var taper=botW>0?topW/botW:1;
+    if(botW<0.62) return reject("no-body-base");             /* tree, lamp, person legs */
+    if(taper>1.06) return reject("top-heavy");               /* canopy, sign on pole head */
+    var sideProfile = aspect>=1.45 && taper>=0.22 && taper<=0.90;
+    var frontProfile = aspect>=0.95 && aspect<=1.65 && taper>=0.78 && taper<=1.06;
+    var boxyProfile = aspect>1.45 && taper>0.86 && taper<=1.06;  /* van/bus/SUV side */
+    if(!sideProfile && !frontProfile && !boxyProfile) return reject("profile");
+    /* ---- cue 1: wheels — dark clusters at both bottom corners ---- */
+    var isDark=function(idx){ return lum[idx]<52; };
+    var wheelL=frac(c,0.04,0.40,0.66,1.05,isDark);
+    var wheelR=frac(c,0.60,0.96,0.66,1.05,isDark);
+    var wheelC=frac(c,0.42,0.58,0.66,1.05,isDark);
+    /* stance: dark (or dark-body) columns reach the ground line at
+       left+right with a gap in the middle */
+    var darkBody=bodyLum<72;
+    function stanceOcc(x0,x1){
+      var px0=Math.round(c.minX+x0*bw), px1=Math.round(c.minX+x1*bw);
+      var py0=Math.round(c.minY+0.86*bh), py1=Math.min(h-1,Math.round(c.minY+1.04*bh));
+      var occ=0, tot=0;
+      for(var xx=Math.max(0,px0);xx<=Math.min(w-1,px1);xx++){
+        tot++; var hit=false;
+        for(var yy=Math.max(0,py0);yy<=py1;yy++){
+          var idx=yy*w+xx;
+          if(lum[idx]<52 || (darkBody && cls[idx]===c.colour && Math.abs(lum[idx]-bodyLum)<42)){ hit=true; break; }
+        }
+        if(hit) occ++;
+      }
+      return tot?occ/tot:0;
+    }
+    var stL=stanceOcc(0.05,0.40), stR=stanceOcc(0.60,0.95), stC=stanceOcc(0.43,0.57);
+    var stance=(stL>0.32 && stR>0.32 && stC<0.62);
+    var isHub=function(idx){ return lum[idx]>145 && chr[idx]<0.28; };
+    var hubL=frac(c,0.08,0.38,0.70,1.0,isHub), hubR=frac(c,0.62,0.92,0.70,1.0,isHub);
+    var wheels=0;
+    if(wheelL>=0.14 && wheelR>=0.14) wheels=2;
+    else if(Math.max(wheelL,wheelR)>=0.14 && Math.min(wheelL,wheelR)>=0.07) wheels=1.2;
+    else if(Math.max(wheelL,wheelR)>=0.16) wheels=0.7;      /* one wheel: edge-cut car */
+    if(stance) wheels+=1;
+    if(hubL>=0.02 && hubR>=0.02) wheels+=0.6;
+    if(wheels>3) wheels=3;
+    /* a sofa's legs / a sign's pole do not make a stance: thin dark
+       at the extreme corners only scores nothing above */
+    /* ---- cue 2: glass band inset in the upper body ---- */
+    var isGlass=function(idx){
+      if(cls[idx]===c.colour && Math.abs(lum[idx]-bodyLum)<=30) return false;
+      if(blu[idx]>red[idx]+14 && blu[idx]>=grn[idx]-6 && lum[idx]>52) return true;
+      if(lum[idx]<68 && chr[idx]<0.38) return true;          /* tinted glass */
+      if(lum[idx]>172 && blu[idx]>=red[idx]-4 && chr[idx]<0.30) return true;
+      return false;
+    };
+    var glassFrac=frac(c,0.14,0.86,0.06,0.50,isGlass);
+    var roofGlass=frac(c,0.14,0.86,0.0,0.07,isGlass);
+    var glass=0;
+    if(glassFrac>=0.16 && glassFrac<=0.68) glass=2;
+    else if(glassFrac>=0.09 && glassFrac<=0.80) glass=1.2;
+    if(glass>0 && roofGlass<0.4) glass+=0.5;                 /* roof line above glass */
+    if(glass>2.5) glass=2.5;
+    /* ---- cue 3: road — asphalt/shadow ground contact below ---- */
+    var isAsphalt=function(idx){
+      return (chr[idx]<0.17 && lum[idx]>=26 && lum[idx]<=158) ||
+             (chr[idx]<0.12 && lum[idx]>158 && lum[idx]<=182);  /* pale concrete */
+    };
+    var roadNear=frac(c,0.03,0.97,1.02,1.40,isAsphalt);
+    var roadFar=frac(c,0.03,0.97,1.42,1.85,isAsphalt);
+    var roadFrac=roadFar<0?roadNear:(roadNear+roadFar)/2;
+    var contact=frac(c,0.03,0.97,1.0,1.13,function(idx){
+      return isAsphalt(idx) || lum[idx]<52; });
+    var road=0;
+    if(roadFrac>=0.55) road=2;
+    else if(roadFrac>=0.38) road=1.4;
+    else if(roadFrac>=0.24) road=0.7;
+    if(contact>=0.5 && roadFrac>=0.24) road+=0.5;
+    if(road>2.5) road=2.5;
+    /* sign pole: narrow dark/body strip dropping from the centre
+       with empty sides below — a car has road there, not a pole */
+    var poleC=frac(c,0.44,0.56,1.02,1.85,function(idx){
+      return lum[idx]<70 || cls[idx]===c.colour; });
+    var poleSide=Math.max(
+      frac(c,0.08,0.30,1.02,1.85,function(idx){ return lum[idx]<70; }),
+      frac(c,0.70,0.92,1.02,1.85,function(idx){ return lum[idx]<70; }));
+    if(poleC>0.55 && poleSide<0.25 && road<1.4) return reject("pole",0);
+    /* ---- cue 4: shape + lights ---- */
+    var shape=0;
+    if(aspect>=1.25 && aspect<=3.9) shape+=0.8;
+    if(sideProfile) shape+=1.2;
+    else if(frontProfile || boxyProfile) shape+=0.8;
+    if(botW>=0.80) shape+=0.5;
+    if(shape>2) shape=2;
+    var isLight=function(idx){
+      return (lum[idx]>185 && red[idx]>=blu[idx]) ||            /* headlight */
+             (red[idx]>150 && red[idx]>grn[idx]+70 && red[idx]>blu[idx]+70); /* tail */
+    };
+    var lights=Math.max(frac(c,0.0,0.13,0.32,0.78,isLight),
+                        frac(c,0.87,1.0,0.32,0.78,isLight))>=0.05 ? 0.5 : 0;
+    var score=wheels+glass+road+shape+lights;
+    /* ---- verdict: several independent cues, or it is not a car ---- */
+    /* a mid-grey blob the same brightness as the asphalt below it
+       is a patch of road (or a bicycle wheel's worth of road),
+       not a grey car — real grey paint is far lighter or darker */
+    if(c.colour==="grey" && bodyLum>=52 && bodyLum<=90 && roadFrac>=0.35)
+      return reject("road-coloured",+score.toFixed(2));
+    var edgeCut=(c.minX<=1 || c.maxX>=w-2);
+    if(aspect>4.6){
+      /* shallow body band (convertible / low sports): only with
+         full wheels + road + glass evidence, never on shape alone */
+      pass = road>=1.4 && score>=6.8 && wheels>=2 && glass>=1.2 && fill>=0.55;
+      if(!pass) return reject("shallow-band",+score.toFixed(2));
+      cars.push({colour:c.colour,type:"sports",special:"none",
+        x:(c.minX+c.maxX)/2/w, y:cy, w:bw/w, h:bh/h, keep:true,
+        confidence:+Math.min(1,score/9).toFixed(2),
+        cues:{wheels:+wheels.toFixed(1),glass:+glass.toFixed(1),
+              road:+road.toFixed(1),shape:+shape.toFixed(1)},
+        _score:score,_minX:c.minX,_maxX:c.maxX,_minY:c.minY,_maxY:c.maxY});
+      return;
+    }
+    var roadOk=(road>=0.7 || bottom>0.965); /* cropped at frame foot */
+    var pass;
+    if(edgeCut && !frontProfile){
+      /* half a passing car: one wheel + glass + road must all show */
+      pass = score>=5.0 && wheels>=0.7 && glass>=1.2 && road>=1.4;
+    }else if(darkBody){
+      /* black car: glass/wheels merge into the silhouette, so the
+         stance/hubcaps + road + profile must carry it */
+      pass = score>=5.2 && wheels>=1.6 && road>=1.4 && shape>=1.3;
+    }else{
+      pass = roadOk && score>=5.6 && wheels>=1.2 && (glass>=1.2 || road>=2.0) &&
+             (glass+road>=2.4);
+    }
+    if(!pass) return reject("cues w"+wheels.toFixed(1)+" g"+glass.toFixed(1)+
+      " r"+road.toFixed(1)+" s"+shape.toFixed(1),+score.toFixed(2));
+    var type;
+    if(bw/w>0.48 && aspect>2.5 && taper>0.80) type="bus";
+    else if(aspect<1.35) type=(bh/h>0.30?"van":"car");
+    else if(taper>0.86 && aspect<2.3) type=(bh/h>0.16?"van":"suv");
+    else if(aspect>3.05) type="sports";
+    else if(bh/h>0.17 && aspect<2.35) type="suv";
+    else type="car";
+    cars.push({colour:c.colour,type:type,special:"none",
+      x:(c.minX+c.maxX)/2/w, y:cy, w:bw/w, h:bh/h, keep:true,
+      confidence:+Math.min(1,score/9).toFixed(2),
+      cues:{wheels:+wheels.toFixed(1),glass:+glass.toFixed(1),
+            road:+road.toFixed(1),shape:+shape.toFixed(1)},
+      _score:score,_minX:c.minX,_maxX:c.maxX,_minY:c.minY,_maxY:c.maxY});
+  });
+  /* strongest first; suppress duplicates of the same car */
+  cars.sort(function(p,q){ return q._score-p._score; });
+  var kept=[];
+  cars.forEach(function(c){
+    var dup=kept.some(function(k){
+      var kBw=k._maxX-k._minX+1, kBh=k._maxY-k._minY+1;
+      var ix=Math.max(0,Math.min(c._maxX,k._maxX)-Math.max(c._minX,k._minX)+1);
+      var iy=Math.max(0,Math.min(c._maxY,k._maxY)-Math.max(c._minY,k._minY)+1);
+      var inter=ix*iy;
+      var union=(c._maxX-c._minX+1)*(c._maxY-c._minY+1)+kBw*kBh-inter;
+      var smaller=Math.min((c._maxX-c._minX+1)*(c._maxY-c._minY+1),kBw*kBh);
+      /* footprint: body plus the wheel/shadow band beneath it — a
+         dark blob in there is part of that car, not another car */
+      var fx0=k._minX-0.04*kBw, fx1=k._maxX+0.04*kBw;
+      var fy0=k._minY, fy1=k._maxY+0.40*kBh;
+      var fix=Math.max(0,Math.min(c._maxX,fx1)-Math.max(c._minX,fx0)+1);
+      var fiy=Math.max(0,Math.min(c._maxY,fy1)-Math.max(c._minY,fy0)+1);
+      var cArea=(c._maxX-c._minX+1)*(c._maxY-c._minY+1);
+      var roofOverlap=Math.max(0,Math.min(c._maxX,k._maxX)-Math.max(c._minX,k._minX)+1);
+      var perched = c._maxY>=k._minY-0.30*kBh && c._maxY<=k._minY+0.35*kBh &&
+        roofOverlap>=0.75*(c._maxX-c._minX+1) && cArea<0.6*kBw*kBh;
+      return (union>0 && inter/union>0.42) || inter>=0.55*smaller ||
+             fix*fiy>=0.55*cArea || perched;
+    });
+    if(!dup && kept.length<8) kept.push(c);
+  });
+  kept.sort(function(p,q){ return q.w*q.h-p.w*q.h; });
+  kept.forEach(function(c){ delete c._score; delete c._minX; delete c._maxX;
+    delete c._minY; delete c._maxY; });
+  return debug ? {cars:kept,rejected:rejected} : kept;
 }
 window.__carCollectorDetect = detectCars;
 
@@ -1046,7 +1268,7 @@ function frameCanvas(){
   var src = demo ? $("demo-canvas") : $("cam-video");
   if(!demo && (!src.videoWidth || src.readyState<2)) return null;
   var W=160, H=Math.max(90,Math.round(160*rect.height/Math.max(1,rect.width)));
-  H=Math.min(H,200);
+  H=Math.min(H,280); /* keep stage aspect: car shape must stay true */
   var cv=document.createElement("canvas"); cv.width=W; cv.height=H;
   var ctx=cv.getContext("2d",{willReadFrequently:true});
   /* cover-crop the source to the stage shape, like object-fit */
@@ -1129,7 +1351,7 @@ function snapNow(){
   renderHaul();
   toast(cars.length?("📸 Caught "+cars.length+(cars.length===1?" car":" cars")+"!")
                    :"📸 Snapped — no cars spotted",
-        cars.length?"In your haul — sort them later 🎒":"Try again as they pass!");
+        cars.length?"In your haul — sort them later 🎒":"Whole car on the road, then SNAP!");
 }
 function queueManual(colour,x,y){
   if(!tripLive || sorting) return;
@@ -1329,7 +1551,7 @@ function updateDetect(){
     $("reticle").style.borderColor=BY_KEY[cars[0].colour].hex;
   }else{
     $("detect-dot").style.background="#94a3b8";
-    $("detect-text").textContent="Cars in frame go in your haul!";
+    $("detect-text").textContent="Point at cars on the road — SNAP!";
     $("reticle").style.borderColor="#fff";
   }
   refreshCollectBtn();
@@ -1433,7 +1655,7 @@ function startTrip(){
   show("game");
   updateShelf({}); updateHUD(scoreState([]),null); renderSnapStrip(); renderHaul();
   $("hud-timer").textContent="⏱ 0:00";
-  $("detect-text").textContent="Cars in frame go in your haul!";
+  $("detect-text").textContent="Point at cars on the road — SNAP!";
   $("reticle").style.borderColor="#fff";
   var cameraMode = mode==="camera";
   $("manual-wrap").classList.toggle("on",!cameraMode);

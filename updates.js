@@ -17,6 +17,57 @@
    data-update="<slug>" on the tile. */
 (function(){
 "use strict";
+/* Audio resume on EVERY gesture, everywhere (James, 25 Dec 2026):
+   iOS suspends/interrupts AudioContexts (calls, Siri, tab switch,
+   silent-switch flips) and a context created before the first tap
+   starts suspended — music or SFX then stay silent until something
+   happens to resume that exact context. Every game creates its SFX
+   context lazily via new (window.AudioContext||webkitAudioContext)()
+   into a private variable, so patch the constructor to track every
+   instance (music, game SFX, dismiss pop) and resume them all on
+   every pointerdown/touchstart/touchend/click/keydown anywhere.
+   Identical installer at the top of music.js (it loads before this
+   deferred file, and JJHQMusic.start() creates the music context
+   immediately); the __jjhqAudioResume guard makes whichever runs
+   second a no-op, so no double patch / double listeners. Resuming
+   a muted game's context is silent — gain/mute gating is unchanged.
+   OfflineAudioContext is deliberately not patched. */
+(function(){
+  if(window.__jjhqAudioResume)return;
+  var Orig=window.AudioContext||window.webkitAudioContext;
+  var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
+  var lastGesture=0;
+  function track(ctx){if(ctx&&contexts.indexOf(ctx)<0)contexts.push(ctx);return ctx}
+  function resumeOne(ctx){
+    try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
+      var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
+  function resumeAll(){
+    lastGesture=Date.now();
+    for(var i=contexts.length-1;i>=0;i--){
+      if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
+      resumeOne(contexts[i])}}
+  window.__jjhqAudioResume={contexts:contexts,track:track,resumeAll:resumeAll,
+    states:function(){return contexts.map(function(c){return c.state})}};
+  if(Orig&&!Orig.__jjhqTracked){
+    var Tracked=function(opts){
+      var ctx=opts?new Orig(opts):new Orig();
+      track(ctx);
+      /* Created in/just after a gesture (a game's SFX context lazily
+         on first tap, after our capture handler already ran) or any
+         time after the player has interacted: resume immediately so
+         it doesn't sit suspended until the next tap. */
+      if(Date.now()-lastGesture<1500||
+         (navigator.userActivation&&navigator.userActivation.hasBeenActive))
+        resumeOne(ctx);
+      return ctx};
+    Tracked.prototype=Orig.prototype; /* instanceof both ways */
+    Tracked.__jjhqTracked=true;Tracked.__jjhqOriginal=Orig;
+    try{window.AudioContext=Tracked}catch(e){}
+    try{if(window.webkitAudioContext)window.webkitAudioContext=Tracked}catch(e){}
+  }
+  ["pointerdown","touchstart","touchend","click","keydown"].forEach(function(ev){
+    document.addEventListener(ev,resumeAll,{capture:true,passive:true})});
+})();
 /* Horizontal scroll lock (James, 25 Dec 00:44 PT): page wiggled
    left/right while scrolling. Every page loads updates.js, so lock
    here once: no horizontal overflow/pan anywhere; splash + books

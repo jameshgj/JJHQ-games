@@ -352,13 +352,13 @@ var GAMES=[
   boards:[["5 frames",HOST,"elf-bowling-5"]],def:0},
  {name:"Brighton Seagull",icon:"🐦",tag:"Splat the tourists. Steal the chips!",live:true,href:"../brighton-seagull/",
   grad:"linear-gradient(135deg,#0b6e8c,#12809e 55%,#35a7e8)",
-  boards:[["Cheeky",HOST,"seagull-cheeky"],["Seagull Menace",HOST,"seagull-menace"]],def:0},
+  boards:[["All scores",HOST,"seagull-cheeky+seagull-menace"]],def:0},
  {name:"Critter Rescue",icon:"🐹",tag:"Dig, build and guide them home!",live:true,href:"../critter-rescue/",
   grad:"linear-gradient(135deg,#14532d,#1d7a44 55%,#35b36b)",
   boards:[["All critters",HOST,"critter-all"]],def:0},
  {name:"HumBird Arena",icon:"🎤",tag:"Hum through the pipes!",live:true,href:"../humbird/",
   grad:"linear-gradient(135deg,#5b2ea6,#a63fd1 55%,#e85d9e)",
-  boards:[["🎤 Hum","voice-flappy-bird-arena","easy"],["😱 Scream","voice-flappy-bird-arena","normal"],["👆 Tap","voice-flappy-bird-arena","tap-easy"]],def:0},
+  boards:[["🎤 Voice","voice-flappy-bird-arena","easy+normal+tap-easy"]],def:0},
  {name:"Christmas Lights Out!",icon:"🎄",tag:"Tap the gold bauble!",live:true,href:"../christmas/",
   grad:"linear-gradient(135deg,#0b3d2e,#147a4d 55%,#c0392b)",
   boards:[["Easy","christmas-lights-out","30s-easy"],["Normal","christmas-lights-out","30s-normal"],["Hard","christmas-lights-out","30s-hard"]],def:1},
@@ -983,5 +983,14 @@ try{
 </script>
 <script src="../updates.js" defer></script>
 <script src="../music.js"></script><script>JJHQMusic.start("leaderboards")</script>
+
+<style id="jjhq-ipad3">/* iPad gameplay pass B (25 Dec audit): phone <700 untouched. */
+
+@media(min-width:700px) and (orientation:landscape){
+ header{padding:34px 28px 16px}
+ h1{font-size:46px}
+}
+
+</style>
 </body>
 </html>

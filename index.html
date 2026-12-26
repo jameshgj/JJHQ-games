@@ -4324,10 +4324,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var m=b.match(/^(\d+)s-(easy|normal|hard)(?:-l(\d+))?$/);
     if(m)return m[1]+"s "+m[2].charAt(0).toUpperCase()+m[2].slice(1)+
       (m[3]?" · Level "+m[3]:"");
-    var map={easy:"🎤 Hum",normal:"😱 Scream","tap-easy":"👆 Tap",
+    var map={easy:"🎤 Voice",normal:"🎤 Voice","tap-easy":"🎤 Voice",
       all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
-      "seagull-cheeky":"Cheeky",
-      "seagull-menace":"Menace","critter-all":"All critters",
+      "seagull-cheeky":"All scores",
+      "seagull-menace":"All scores","critter-all":"All critters",
       "elf-bowling-5":"5 frames",
       "shush-duck-all":"All ducks","drive-kid":"Kid",
       "drive-easy":"Easy","drive-normal":"Normal",
@@ -6968,5 +6968,19 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
 @media (min-width:700px) and (max-width:920px) and (orientation:portrait){
   body .wrap header h1{font-size:36px;padding-right:170px}
 }
+</style>
+
+<style id="jjhq-ipad3">/* iPad gameplay pass B (25 Dec audit): phone <700 untouched. */
+
+@media(min-width:700px) and (orientation:landscape){
+ /* header hero ate most of a landscape screen; tiles below fold */
+ body .wrap header{padding:12px 22px 10px}
+ body .wrap header h1{font-size:38px}
+ body .wrap header .hero-chars{max-width:460px}
+ body .wrap .hero-family{padding:8px 14px}
+ body .wrap .honour{min-height:82px}
+ body .wrap h2{margin:20px 2px 12px}
+}
+
 </style>
 </body></html>

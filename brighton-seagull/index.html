@@ -624,14 +624,18 @@ function coarseUA() {
 /* ---------- player identity / settings ---------- */
 var player = {
   name: (store("jjhq_player_name") || "").trim(),
-  difficulty: store("brighton_seagull_difficulty")==="menace" ? "menace" : (store("brighton_seagull_difficulty") ? "cheeky" : null) /* Gentle dropped: migrate to Cheeky */
+  /* ONE mode (James, 25 Dec): starts Cheeky, ramps to Menace in-game.
+     New scores post to seagull-cheeky; seagull-menace is read+merged. */
+  difficulty: "cheeky"
 };
 var muted = store("brighton_seagull_muted") === "1";
 var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, on by default Dec */
 function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); var b=$("gear-xmas-btn"); if(b) b.textContent = christmas ? "🎄 Christmas: on" : "🎄 Christmas: off"; }
 var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
 
-function localBest(diff) { return parseInt(store("brighton_seagull_best_" + diff) || "0", 10) || 0; }
+function localBest(diff) { /* consolidated: best across both legacy modes */
+  return Math.max(parseInt(store("brighton_seagull_best_cheeky") || "0", 10) || 0,
+                  parseInt(store("brighton_seagull_best_menace") || "0", 10) || 0); }
 function setLocalBest(diff, score) { if (score > localBest(diff)) store("brighton_seagull_best_" + diff, String(score)); }
 
 /* ---------- network: leaderboard, outbox, pings ---------- */
@@ -699,13 +703,26 @@ function visitPing() {
 }
 
 function fetchBoard(diff) {
-  var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + diff + "&limit=50";
-  return fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (data) {
-    var rows = Array.isArray(data) ? data : (data.scores || data.entries || data.rows || data.data || data.leaderboard || []); /* endpoint returns {scores:[...]} */
-    return rows.map(function (r) {
-      return { name: String(r.name || r.player || "Player"), score: parseInt(r.score || r.points || 0, 10) || 0,
-        run_id: r.run_id || r.id || "", played_at: r.played_at || r.received_at || "" };
-    }).filter(function (r) { return r.score > 0; });
+  /* Consolidated: Cheeky + Menace boards merged, deduped by run_id. */
+  var jobs = ["cheeky", "menace"].map(function (d) {
+    var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + d + "&limit=50";
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (data) {
+      var rows = Array.isArray(data) ? data : (data.scores || data.entries || data.rows || data.data || data.leaderboard || []);
+      return rows.map(function (r) {
+        return { name: String(r.name || r.player || "Player"), score: parseInt(r.score || r.points || 0, 10) || 0,
+          run_id: r.run_id || r.id || "", played_at: r.played_at || r.received_at || "" };
+      }).filter(function (r) { return r.score > 0; });
+    }).catch(function () { return null; });
+  });
+  return Promise.all(jobs).then(function (chunks) {
+    if (chunks.every(function (c) { return c === null; })) throw new Error("offline");
+    var seen = {}, rows = [];
+    chunks.forEach(function (c) { (c || []).forEach(function (r) {
+      if (r.run_id && seen[r.run_id]) return;
+      if (r.run_id) seen[r.run_id] = 1;
+      rows.push(r);
+    }); });
+    return rows;
   });
 }
 function mergedBoard(diff, remote, current) {
@@ -996,7 +1013,7 @@ function refreshPlayPage() {
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
   var best = localBest(diff);
-  $("best-line").textContent = best > 0 ? "Your best on " + d.label + ": " + best : "";
+  $("best-line").textContent = best > 0 ? "Your best: " + best : "";
   $("practice-line").textContent = "";
 }
 function markSelectedDiff() {
@@ -1096,8 +1113,22 @@ var BUBBLES_STEAL = { chips: ["Cor blimey, my chips!", "Not my chips, you rotter
 var BUBBLES_SPECIAL = { santa: ["Ho ho— oh, I say!", "Good heavens, my hat!", "Steady on, little gull!"], elf: ["Crikey, my ears!", "Blimey, that tickles!", "Oh, I say, cheeky!"], royal: ["One is not amused!", "Good heavens!", "My word — steady on!", "One's crown!"] };
 
 var G = null;
+function rampCfg(t) {
+  /* Difficulty ramp (James, 25 Dec): Cheeky at the whistle, Menace
+     by the end — faster humans, more umbrellas, a 6th human from
+     ~20s, wind gusts from ~18s. */
+  var a = DIFFS.cheeky, b = DIFFS.menace;
+  var f = clamp(t / 45, 0, 1); f = f * f * (3 - 2 * f); /* smoothstep */
+  function L(x, y) { return x + (y - x) * f; }
+  return { label: "Brighton Seagull", emoji: "🐦", time: 45,
+    humans: t >= 20 ? 6 : 5,
+    speed: [L(a.speed[0], b.speed[0]), L(a.speed[1], b.speed[1])],
+    umbrella: L(a.umbrella, b.umbrella), carrier: L(a.carrier, b.carrier),
+    waver: L(a.waver, b.waver), gusts: t >= 18, rampF: f };
+}
 function newGame(diffKey) {
-  var cfg = DIFFS[diffKey];
+  diffKey = "cheeky"; /* one mode, canonical board */
+  var cfg = rampCfg(0);
   return {
     diff: diffKey, cfg: cfg, state: "playing", t: 0,
     timeLeft: cfg.time, score: 0, splats: 0, steals: 0, misses: 0, bonks: 0,
@@ -1271,6 +1302,7 @@ var dragTarget = null; /* where the finger is asking the gull to be (relative dr
 function update(dt) {
   if (!G) return;
   G.t += dt;
+  if (!G.practice) G.cfg = rampCfg(G.t);
   var g = G.gull;
 
   if (G.state === "playing" && !G.practice) {
@@ -1398,7 +1430,7 @@ function update(dt) {
   for (var i = G.humans.length - 1; i >= 0; i--) {
     var h = G.humans[i];
     var pause = h.react > 0.55 ? 0.25 : 1;
-    h.x += h.dir * h.speed * pause * dt;
+    h.x += h.dir * h.speed * pause * (1 + 0.35 * (G.cfg.rampF || 0)) * dt;
     h.walkPhase += dt * (4 + h.speed * 0.05) * pause;
     if (h.react > 0) h.react -= dt;
     /* telegraph danger: umbrella pops open + ⚠️ as the gull swoops near */
@@ -2622,7 +2654,7 @@ function showResults(isBest) {
   var wrap = $("results-board");
   var diff = G.diff, current = G.lastRun || null;
   wrap.innerHTML = '<p class="results-board-head">🏆 Leaderboard · ' +
-    DIFFS[diff].emoji + " " + DIFFS[diff].label + '</p>' +
+    "🐦 All scores" + '</p>' +
     '<ol class="board-list" id="results-board-list"></ol><p class="board-note" id="results-board-note"></p>';
   var list = $("results-board-list"), note = $("results-board-note");
   function paintResultsBoard(remote, offline) {
@@ -2633,7 +2665,7 @@ function showResults(isBest) {
       { name: all[idx].name, score: all[idx].score, run_id: all[idx].run_id, rank: idx + 1 }]);
     renderBoard(list, shown, note, offline, current ? current.run_id : null);
     if (!offline && idx >= 0) {
-      note.textContent = "You're #" + (idx + 1) + " on the " + DIFFS[diff].label + " board!";
+      note.textContent = "You're #" + (idx + 1) + " on the leaderboard!";
     }
   }
   note.textContent = "Loading leaderboard…";
@@ -3432,5 +3464,33 @@ start();
  #screen-play #play-btn{top:44%!important}
 }
 </style>
+
+<style id="jjhq-one-mode">/* One mode (James, 25 Dec): no Cheeky/Menace choice or tabs. */
+.mode-pills,#board-tabs{display:none!important}
+#jjhq-consolidated{display:flex;align-items:center;gap:8px;margin:10px auto 2px;max-width:min(92vw,620px);
+ padding:8px 8px 8px 16px;border-radius:18px;color:#3a2a00;font-weight:900;font-size:15px;text-align:left;
+ background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 rgba(43,33,64,.3);position:relative;z-index:5}
+#jjhq-consolidated span{flex:1;line-height:1.25}
+#jjhq-consolidated button{flex:none;width:44px;height:44px;border:none;border-radius:50%;
+ background:rgba(255,255,255,.55);color:#3a2a00;font:inherit;font-weight:900;cursor:pointer}
+@media(min-width:700px){#jjhq-consolidated{font-size:19px;padding:12px 12px 12px 22px;border-radius:22px}
+#jjhq-consolidated button{width:52px;height:52px}}
+</style>
+<script>(function(){/* Consolidated-scores notice, dismissible, stored. */
+try{
+  var SEEN="jjhq_brighton_consolidated_notice_seen";
+  var body=document.querySelector("#screen-play .menu-body");
+  if(body&&!localStorage.getItem(SEEN)&&!document.getElementById("jjhq-consolidated")){
+    var bar=document.createElement("div");bar.id="jjhq-consolidated";bar.setAttribute("role","status");
+    bar.innerHTML="<span>🏆 One mode now — it gets windier as you play, and Cheeky + Menace scores are on one leaderboard!</span>"+
+      "<button type=\"button\" aria-label=\"Dismiss consolidated leaderboard notice\">✕</button>";
+    body.appendChild(bar);
+    bar.querySelector("button").addEventListener("click",function(){
+      try{localStorage.setItem(SEEN,"1");}catch(e){}
+      bar.remove();
+    });
+  }
+}catch(e){}
+})();</script>
 </body>
 </html>

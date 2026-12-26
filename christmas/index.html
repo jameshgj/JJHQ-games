@@ -2580,5 +2580,31 @@ body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{
  #lyrics{margin-top:4px;padding:4px 10px 5px}
 }
 </style>
+
+<style id="jjhq-ipad3">/* iPad gameplay pass B (25 Dec audit): phone <700 untouched. */
+
+@media(min-width:700px){
+ .homeBtn,#gearBtn{width:60px!important;height:60px!important;min-width:60px;min-height:60px}
+ #gameBtns button{min-height:58px!important;font-size:17px}
+}
+@media(min-width:900px) and (orientation:portrait){#app{max-width:880px}}
+@media(min-width:700px) and (orientation:landscape){
+ /* scene gets the full height; HUD/lyrics/controls in a right rail */
+ #app{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 320px;
+  grid-template-rows:auto auto auto 1fr auto;column-gap:18px;padding:12px 20px 16px}
+ #scene{grid-column:1;grid-row:1/-1;min-height:0}
+ #headStart,#hud,#timerBar,#lyrics,#controls{grid-column:2}
+ #headStart{flex-direction:column;align-items:stretch!important;gap:10px}
+ #headStart .titleRow h1{font-size:30px!important}
+ .legend{margin:0!important;flex-wrap:wrap!important}
+ #hud{flex-wrap:nowrap}
+ #hud .stat{flex:1 1 0;min-width:0}
+ #controls{align-self:end}
+ #startBtns{flex-direction:column}
+ #gameBtns{max-width:none}
+ #gameBtns .row,#gameBtns{display:flex;flex-direction:column;gap:8px}
+}
+
+</style>
 </body>
 </html>
