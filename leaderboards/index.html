@@ -158,6 +158,158 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 }
 </style></head>
 <body>
+<!-- HIT THE GONG entry (James, 25 Dec 2026): fun popup whose tap
+     unlocks audio + starts the leaderboard fanfare (iOS needs a gesture).
+     Skipped when sound is off; ?nogong bypasses. -->
+<style id="clonk-style">
+#clonk{position:fixed;inset:0;z-index:9990;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:radial-gradient(120% 90% at 50% 0%,#7a3fd1 0%,#4b238f 45%,#241243 100%);color:#fff;text-align:center;
+ padding:20px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+ transition:opacity .45s ease}
+#clonk.gone{opacity:0;pointer-events:none}
+#clonk .clonk-stars{position:absolute;inset:0;pointer-events:none}
+#clonk .clonk-stars i{position:absolute;border-radius:50%;background:#ffe066;opacity:.75;animation:clonkTw 1.8s ease-in-out infinite}
+@keyframes clonkTw{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.25);opacity:.95}}
+#clonk h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(34px,10vw,52px);line-height:1.02;margin:0;
+ text-shadow:0 4px 0 rgba(36,18,67,.55);letter-spacing:.01em}
+#clonk h2 .gold{color:#ffd93d}
+#clonk p{margin:8px 0 0;font-weight:900;font-size:16px;opacity:.94}
+#clonkBtn{border:0;background:none;padding:0;margin-top:6px;cursor:pointer;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;filter:drop-shadow(0 18px 22px rgba(0,0,0,.4))}
+#clonkBtn:focus-visible{outline:4px solid #ffd93d;outline-offset:6px;border-radius:50%}
+#clonkBtn svg{display:block;width:min(62vw,300px);height:auto;transform-origin:50% 0;
+ animation:clonkSwing 2.6s ease-in-out infinite}
+@keyframes clonkSwing{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+#clonk.clonked #clonkBtn svg{animation:clonkSpin .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes clonkSpin{0%{transform:rotate(0) scale(1)}35%{transform:rotate(-14deg) scale(1.14,.88)}
+ 65%{transform:rotate(11deg) scale(.94,1.1)}100%{transform:rotate(0) scale(1.05)}}
+#clonk .ding{position:absolute;z-index:2;left:50%;top:55%;transform:translate(-50%,-50%) rotate(-8deg) scale(.4);
+ font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(44px,14vw,72px);font-weight:800;color:#ffd93d;
+ text-shadow:0 4px 0 #b25f00,0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;white-space:nowrap}
+#clonk.clonked .ding{animation:dingPop 1.1s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes dingPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(.4)}
+ 30%{opacity:1;transform:translate(-50%,-62%) rotate(3deg) scale(1.15)}
+ 62%{opacity:1;transform:translate(-50%,-78%) rotate(-2deg) scale(1.05)}
+ 100%{opacity:0;transform:translate(-50%,-95%) rotate(-3deg) scale(1)}}
+#clonk .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#clonk .confetti i{position:absolute;top:-4%;border-radius:2px;animation:clonkFall linear both}
+@keyframes clonkFall{to{transform:translateY(112vh) rotate(720deg)}}
+@media(min-width:700px){#clonkBtn svg{width:min(40vw,380px)}#clonk p{font-size:19px}}
+@media(prefers-reduced-motion:reduce){#clonkBtn svg,#clonk .clonk-stars i{animation:none}}
+</style>
+<div id="clonk" role="dialog" aria-label="Hit the gong to start the fanfare">
+ <div class="clonk-stars" aria-hidden="true"></div>
+ <h2>HIT THE <span class="gold">GONG!</span></h2>
+ <button type="button" id="clonkBtn" aria-label="Hit the gong">
+  <svg viewBox="0 0 340 360" aria-hidden="true" focusable="false">
+   <defs>
+    <radialGradient id="clonkGold" cx="38%" cy="32%" r="80%">
+     <stop offset="0%" stop-color="#fff3b0"/><stop offset="45%" stop-color="#ffd93d"/>
+     <stop offset="80%" stop-color="#f5a623"/><stop offset="100%" stop-color="#d97c06"/>
+    </radialGradient>
+    <linearGradient id="clonkWood" x1="0" y1="0" x2="1" y2="0">
+     <stop offset="0" stop-color="#8a451a"/><stop offset=".5" stop-color="#c97b3d"/><stop offset="1" stop-color="#7a3b16"/>
+    </linearGradient>
+   </defs>
+   <!-- gong frame -->
+   <rect x="28" y="18" width="284" height="22" rx="11" fill="url(#clonkWood)"/>
+   <rect x="38" y="18" width="20" height="300" rx="10" fill="url(#clonkWood)"/>
+   <rect x="282" y="18" width="20" height="300" rx="10" fill="url(#clonkWood)"/>
+   <rect x="18" y="310" width="60" height="18" rx="9" fill="#7a3b16"/>
+   <rect x="262" y="310" width="60" height="18" rx="9" fill="#7a3b16"/>
+   <circle cx="48" cy="29" r="7" fill="#ffd93d"/><circle cx="292" cy="29" r="7" fill="#ffd93d"/>
+   <!-- hanging ropes -->
+   <path d="M105 40 L128 92 M235 40 L212 92" stroke="#e85d9e" stroke-width="7" stroke-linecap="round"/>
+   <!-- gong disc -->
+   <circle cx="170" cy="195" r="112" fill="url(#clonkGold)" stroke="#b25f00" stroke-width="6"/>
+   <circle cx="170" cy="195" r="94" fill="none" stroke="#d97c06" stroke-width="4" opacity=".65"/>
+   <circle cx="170" cy="195" r="74" fill="none" stroke="#fff3b0" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round" opacity=".9"/>
+   <circle cx="170" cy="195" r="52" fill="none" stroke="#d97c06" stroke-width="4" opacity=".55"/>
+   <circle cx="170" cy="195" r="30" fill="#f5a623" stroke="#b25f00" stroke-width="5"/>
+   <ellipse cx="160" cy="184" rx="15" ry="9" fill="#fff" opacity=".45" transform="rotate(-28 160 184)"/>
+   <ellipse cx="122" cy="132" rx="38" ry="18" fill="#ffffff" opacity=".32" transform="rotate(-28 122 132)"/>
+   <!-- mallet -->
+   <g transform="rotate(38 282 268)">
+    <rect x="274" y="252" width="16" height="96" rx="8" fill="url(#clonkWood)"/>
+    <circle cx="282" cy="244" r="27" fill="#e85d9e" stroke="#b8326e" stroke-width="5"/>
+    <ellipse cx="272" cy="234" rx="10" ry="6" fill="#fff" opacity=".5" transform="rotate(-28 272 234)"/>
+   </g>
+  </svg>
+ </button>
+ <p>Whack it to start the fanfare 🎺</p>
+ <div class="ding" aria-hidden="true">GONG! ✨</div>
+ <div class="confetti" aria-hidden="true"></div>
+</div>
+<script>
+(function(){
+ var el=document.getElementById("clonk");if(!el)return;
+ function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ if(ls("jjhq_sound_off")==="1"||/[?&](?:nogong|noclonk)\b/.test(location.search)){el.remove();return}
+ /* twinkling backdrop stars */
+ var stars=el.querySelector(".clonk-stars"),i,s;
+ for(i=0;i<42;i++){s=document.createElement("i");
+  var sz=2+Math.random()*4;
+  s.style.cssText="left:"+(Math.random()*100)+"%;top:"+(Math.random()*100)+"%;width:"+sz+"px;height:"+sz+"px;animation-delay:"+(Math.random()*1.8)+"s";
+  stars.appendChild(s);}
+ /* Layered gong strike: low inharmonic partials, long shimmer
+    fundamental, sparkle arpeggio. Takes any context so it can be
+    measured offline. */
+ function ding(ac,dest,t0){
+  var master=ac.createGain();master.gain.value=.55;master.connect(dest);
+  function partial(f,peak,dur,delay){
+   var o=ac.createOscillator(),g=ac.createGain(),t=t0+(delay||0);
+   o.type="sine";o.frequency.value=f;
+   g.gain.setValueAtTime(.0001,t);
+   g.gain.exponentialRampToValueAtTime(peak,t+.006);
+   g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+   o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
+  /* gong body: low inharmonic partials, long decay, slow bloom */
+  partial(196,.22,1.5);partial(294,.16,1.35,.01);partial(415,.12,1.2,.02);
+  partial(587,.09,1.0,.03);partial(831,.06,.8,.04);partial(1175,.04,.6,.05);
+  /* bright ding riding on top */
+  partial(1568,.10,1.0,.012);partial(3136,.035,.6,.012);
+  /* sparkle arpeggio riding the ding */
+  partial(2093,.07,.5,.09);partial(2637,.07,.55,.17);partial(3136,.08,.7,.25);
+  /* strike transient */
+  var len=Math.max(1,ac.sampleRate*.05),buf=ac.createBuffer(1,len,ac.sampleRate),
+      d=buf.getChannelData(0);
+  for(var j=0;j<len;j++)d[j]=(Math.random()*2-1)*(1-j/len);
+  var src=ac.createBufferSource();src.buffer=buf;
+  var bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1800;bp.Q.value=.9;
+  var ng=ac.createGain();ng.gain.value=.16;
+  src.connect(bp);bp.connect(ng);ng.connect(master);src.start(t0);}
+ window.__jjhqClonk={render:function(){
+  var ac=new OfflineAudioContext(1,44100*1.6,44100);
+  ding(ac,ac.destination,.02);
+  return ac.startRendering().then(function(buf){
+   var d=buf.getChannelData(0),peak=0,sum=0;
+   for(var j=0;j<d.length;j++){var a=Math.abs(d[j]);if(a>peak)peak=a;sum+=d[j]*d[j];}
+   return{peak:peak,rmsDb:20*Math.log10(Math.sqrt(sum/d.length))};});}};
+ var done=false;
+ function clonk(){
+  if(done)return;done=true;
+  el.classList.add("clonked");
+  try{
+   var AC=window.AudioContext||window.webkitAudioContext;
+   if(AC){var ac=new AC();if(ac.state==="suspended")ac.resume();
+    ding(ac,ac.destination,ac.currentTime+.01);}
+  }catch(e){}
+  try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}
+  /* confetti burst */
+  var box=el.querySelector(".confetti"),
+      cols=["#ffd93d","#e85d9e","#7bf1d3","#7a3fd1","#ff8a3d","#ffffff"];
+  for(var k=0;k<80;k++){var c=document.createElement("i");
+   c.style.cssText="left:"+(Math.random()*100)+"%;width:"+(5+Math.random()*6)+"px;height:"+(8+Math.random()*8)+
+    "px;background:"+cols[k%cols.length]+";animation-duration:"+(1.1+Math.random()*1.1)+"s;animation-delay:"+(Math.random()*.25)+"s";
+   box.appendChild(c);}
+  setTimeout(function(){el.classList.add("gone");
+   setTimeout(function(){el.remove()},500);},980);
+ }
+ el.addEventListener("click",clonk);
+ document.addEventListener("keydown",function(e){
+  if(!done&&(e.key==="Enter"||e.key===" ")){e.preventDefault();clonk();}});
+})();
+</script>
 <div class="wrap">
 <header>
   <a class="home" href="../" aria-label="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
