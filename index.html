@@ -558,6 +558,9 @@
   .tile.coming-soon{min-height:300px}
   .tile.coming-soon .face-front .scene{min-height:60px;flex-basis:60px}
   .t-c4 .face .scene,.t-battleships .face .scene{min-height:54px;flex-basis:54px}
+@media (min-width:700px) and (max-width:920px) and (orientation:portrait){
+  body .wrap header h1{font-size:37px;padding-right:168px}
+}
 </style>
 <style>/*jjhq-no-zoom*/html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -2067,7 +2070,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       </span>
     </button>
 
-    <button class="tile t-fingering coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Fingering the Maze — coming soon. Tap for more.">
+    <button class="tile t-fingering coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Fingering It — coming soon. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -2080,15 +2083,15 @@ a.leaders-title{text-decoration:none;min-height:44px}
             <path class="twinkle" d="M52 16 l1.9 4.3 4.7.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.7-.6z" fill="#f5b942"/>
             <circle class="twinkle d1" cx="140" cy="88" r="3.4" fill="#35a7e8"/>
           </svg></span>
-          <span class="title">Fingering the Maze</span>
-          <span class="desc">Slide your finger. Don't touch the sides!</span>
+          <span class="title">Fingering It</span>
+          <span class="desc">One finger. Endless maze.</span>
           <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">👆 finger maze</span></span>
         </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
           <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">One finger. One wiggly maze. 👆</span>
-          <span class="soon-sub">Themed levels, checkpoint dings — and a TWO-finger boss level! 👑</span>
+          <span class="soon-line">Endless. Faster. Wobblier. 👆</span>
+          <span class="soon-sub">Checkpoints, high score — boss sections need TWO fingers! 👑</span>
           <span class="soon-back-hint">↩ Tap to go back</span>
         </span>
       </span>
@@ -6575,18 +6578,25 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
       Math.random().toString(36).slice(2,8)).slice(0,64),
     played_at:new Date().toISOString(),meta:meta})})
    .then(function(r){return r.json()}).catch(function(){return null});}
- function nudgeWait(opp){try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
-   return Math.max(0,600000-(Date.now()-(m[String(opp||'').toLowerCase()]||0)))}catch(e){return 0}}
+ function nudgeRec(opp){try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
+   var v=m[String(opp||'').toLowerCase()];if(!v)return null;
+   return typeof v==='number'?{at:v}:v}catch(e){return null}}
+ function nudgeWait(opp){var r=nudgeRec(opp);
+   return r?Math.max(0,600000-(Date.now()-r.at)):0}
+ /* James 25 Dec: after a nudge the bell is unavailable, no countdown;
+    reappears after 10 minutes or once the turn has moved on. */
+ function nudgeAvailable(g){if(nudgeWait(g.opp)<=0)return true;
+   var r=nudgeRec(g.opp);
+   return !!(r&&r.id===g.gid&&r.seq!==(g.seq||0))}
  function nudge(g,btn){
-  var wait=nudgeWait(g.opp);
-  if(wait>0){btn.setAttribute('aria-label','Already nudged '+g.opp+' — again in '+Math.ceil(wait/60000)+' min');
-   btn.title='Nudged — 10 min cooldown';return}
+  if(!nudgeAvailable(g))return;
   try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
-   m[String(g.opp||'').toLowerCase()]=Date.now();
-   Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=600000)delete m[k]});
+   m[String(g.opp||'').toLowerCase()]={at:Date.now(),id:g.gid,seq:g.seq||0};
+   Object.keys(m).forEach(function(k){var v=m[k],at=typeof v==='number'?v:v.at;
+    if(Date.now()-at>=600000)delete m[k]});
    localStorage.setItem('jjhq_nudge_cooldowns',JSON.stringify(m))}catch(e){}
   btn.classList.add('sent');btn.setAttribute('aria-label','Reminder sent to '+g.opp);
-  var done=function(){setTimeout(function(){btn.classList.remove('sent')},1600)};
+  var done=function(){setTimeout(render,1600)};
   if(g.game==='connect-four')
     post('connect4',{t:'remind',gid:g.gid,to:g.opp,n:g.seq||0}).then(done);
   else{
@@ -6639,13 +6649,11 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
    pill.className='og-pill '+g.state;
    pill.textContent=PILL[g.state]||g.state;
    row.appendChild(ic);row.appendChild(main);row.appendChild(pill);
-   if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'){
+   if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'&&nudgeAvailable(g)){
      var nb=document.createElement('button');nb.type='button';
      nb.className='og-nudge';nb.innerHTML=BELL;
-     var cool=nudgeWait(g.opp)>0;
-     if(cool)nb.style.opacity='.45';
-     nb.setAttribute('aria-label',cool?('Already nudged '+g.opp+' — 10 min cooldown'):'Nudge '+g.opp);
-     nb.title=cool?'Nudged — 10 min cooldown':'Nudge '+g.opp;
+     nb.setAttribute('aria-label','Nudge '+g.opp);
+     nb.title='Nudge '+g.opp;
      nb.addEventListener('click',function(e){
        e.preventDefault();e.stopPropagation();nudge(g,nb);});
      row.appendChild(nb);}
@@ -6955,5 +6963,10 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
 })();
 </script>
 <script src="updates.js" defer></script>
-<script src="music.js"></script><script>JJHQMusic.start("home")</script></body>
-</html>
+<script src="music.js"></script><script>JJHQMusic.start("home")</script><style id="jjhq-ipad2">/* iPad portrait header (25 Dec audit): profile pill
+   overlapped "Books" at iPad mini portrait width. */
+@media (min-width:700px) and (max-width:920px) and (orientation:portrait){
+  body .wrap header h1{font-size:36px;padding-right:170px}
+}
+</style>
+</body></html>

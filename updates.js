@@ -95,7 +95,9 @@ var UPDATES={
   var st=document.createElement("style");st.id="jjhq-topcard-clear";
   st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto}"+
    "#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
-   "top:calc(env(safe-area-inset-top,0px) + 92px)!important}";
+   "top:calc(env(safe-area-inset-top,0px) + 92px)!important}"+
+   "@media (min-width:700px){#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
+   "top:calc(env(safe-area-inset-top,0px) + 150px)!important}}";
   (document.head||document.documentElement).appendChild(st);
 })();
 
@@ -872,6 +874,7 @@ function show(){
     "#jjhq-whats-new .wn-x{position:absolute;top:6px;right:6px;width:44px;height:44px;"+
     "border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:19px;"+
     "font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
+    "@media (min-width:700px){#jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 138px);width:min(80vw,460px)}}"+
     "@media (prefers-reduced-motion:reduce){#jjhq-whats-new{animation:none}}";
   document.head.appendChild(style);
   var card=document.createElement("div");

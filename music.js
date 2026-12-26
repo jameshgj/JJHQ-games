@@ -274,13 +274,25 @@ function start(name){
  var ac;try{ac=new AC()}catch(e){return}
  var ch=chain(ac,th);
  cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false,duckOverride:null};
+ /* Level consistency (James 25 Dec: music "stopped" in battle,
+    levels inconsistent entry/home/gameplay). Measured offline RMS
+    home -29.8dB vs battleships -29.0dB at master .9 — themes match;
+    the old gain drop 1.7 menu -> .55 battle was -9.8dB, so battle
+    music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
+    (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
+ var MENU_LEVEL=1.3;
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
-  if(!ducked(cur.name))return 1.7;
+  if(!ducked(cur.name))return MENU_LEVEL;
   if(cur.duckOverride!==null&&cur.duckOverride!==undefined)
-   return 1.7*Math.max(0,Math.min(1,cur.duckOverride));
-  return cur.th.duck===0?0:Math.max(.55,cur.th.duck*2.4)}
+   return MENU_LEVEL*Math.max(0,Math.min(1,cur.duckOverride));
+  return cur.th.duck===0?0:MENU_LEVEL*Math.max(.62,Math.min(.85,cur.th.duck*2.2))}
  function tick(){
   if(!cur)return;
+  /* iOS interruption recovery: a phone call / Siri / voice clip can
+     leave the context suspended/interrupted; resume on the tick so
+     music returns by itself instead of staying stopped. */
+  if(cur.started&&ac.state!=="running"&&!document.hidden&&!mutedFor(cur.name)){
+   try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}}
   var lv=level();
   cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
   if(lv>0&&cur.started){
@@ -303,6 +315,7 @@ function start(name){
     used to duck/silence the loop before it was ever heard. Gameplay
     ducking is by the DUCK screen selectors only. */
  document.addEventListener("visibilitychange",tick);
+ try{ac.onstatechange=function(){tick()}}catch(e){}
  cur.tick=tick;cur.levelFn=level;
  cur.timer=setInterval(tick,420);
  window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},

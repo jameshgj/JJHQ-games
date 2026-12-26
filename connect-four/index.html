@@ -1158,18 +1158,29 @@ function checkIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d
 function remindBtnInner(g,me,sent){var n=reminderCount(g,me);
  return (sent?checkIcon():bellIcon())+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g,me,showTrash){var opp=oppOf(g,me),h='<span class="turnTools">';
- if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500,cool=nudgeWaitMs(opp)>0&&!sent;
-  h+='<button type="button" class="iconTool'+(cool?" cooling":"")+'" data-remind="'+g.gid+'"'
-   +' aria-label="'+esc(sent?("Reminder sent to "+opp):cool?("Already nudged "+opp+" — wait 10 minutes between nudges"):("Remind "+opp+" it is their turn"))+'"'
-   +' title="'+esc(sent?"Reminder sent":cool?"Nudged — 10 min cooldown":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
+ if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500;
+  if(sent||nudgeAvailable(g,me))
+  h+='<button type="button" class="iconTool" data-remind="'+g.gid+'"'
+   +' aria-label="'+esc(sent?("Reminder sent to "+opp):("Remind "+opp+" it is their turn"))+'"'
+   +' title="'+esc(sent?"Reminder sent":("Remind "+opp))+'">'+remindBtnInner(g,me,sent)+'</button>'}
  return h+'</span>'}
 var NUDGE_CD_MS=10*60*1000;
-function nudgeWaitMs(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
- return Math.max(0,NUDGE_CD_MS-(Date.now()-(m[String(opp||"").toLowerCase()]||0)))}catch(e){return 0}}
-function markNudged(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
- m[String(opp||"").toLowerCase()]=Date.now();
- Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=NUDGE_CD_MS)delete m[k]});
+function nudgeRec(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ var v=m[String(opp||"").toLowerCase()];if(!v)return null;
+ return typeof v==="number"?{at:v}:v}catch(e){return null}}
+function nudgeWaitMs(opp){var r=nudgeRec(opp);
+ return r?Math.max(0,NUDGE_CD_MS-(Date.now()-r.at)):0}
+function markNudged(opp,g){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ m[String(opp||"").toLowerCase()]={at:Date.now(),id:g?g.gid:null,seq:g?g.moves.length:null};
+ Object.keys(m).forEach(function(k){var v=m[k],at=typeof v==="number"?v:v.at;
+  if(Date.now()-at>=NUDGE_CD_MS)delete m[k]});
  localStorage.setItem("jjhq_nudge_cooldowns",JSON.stringify(m))}catch(e){}}
+/* James 25 Dec: after a nudge the bell is simply unavailable — no
+   countdown — reappears after 10 minutes or once the turn moved on. */
+function nudgeAvailable(g,me){var opp=oppOf(g,me);
+ if(nudgeWaitMs(opp)<=0)return true;
+ var r=nudgeRec(opp);
+ return !!(r&&r.id===g.gid&&r.seq!==g.moves.length)}
 function canRemind(g,me){var opp=oppOf(g,me);
  return !!opp&&!g.ai&&!g.over&&((g.guest&&eq(g.turn,opp))||(!g.guest&&eq(g.host,me)&&eq(g.target,opp)))}
 function remindedAt(gid){try{return (JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{})[gid]||0}catch(e){return 0}}
@@ -1182,11 +1193,9 @@ function remindLabel(g,me,sent){var opp=oppOf(g,me),n=reminderCount(g,me);
  return sent?("Reminder sent ✓"+(n?" ("+n+"×)":""))
   :("🔔 Remind "+opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind(g,me))return;
- var wait=nudgeWaitMs(opp);
- if(wait>0){var st=$("status");if(st){var old=st.innerHTML;
-   st.textContent="Already nudged "+opp+" — again in "+Math.ceil(wait/60000)+" min";
-   setTimeout(function(){if(st.isConnected)st.innerHTML=old},2200)}return}
- markNudged(opp);markReminded(g.gid);
+ if(!nudgeAvailable(g,me))return;
+ markNudged(opp,g);markReminded(g.gid);
+ setTimeout(function(){if(typeof refreshLobby==="function")refreshLobby()},NUDGE_CD_MS+600);
  if(!g.reminders)g.reminders=[];
  var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
  g.reminders.push(optimistic);
@@ -2324,6 +2333,16 @@ if(box&&!document.getElementById('shareBtn')){
  .wrap{padding-bottom:12px}
  #s-entry.on{min-height:calc(100dvh - 64px)}
  #s-game{--frame:min(92vw,calc((100dvh - 322px)*1.14))}
+}
+</style>
+<style id="jjhq-ipad2">/* iPad landscape lobby (25 Dec audit): challenge
+   buttons fell below the fold on iPad mini landscape. */
+@media(min-width:700px) and (orientation:landscape){
+ #s-lobby .card{padding:14px 18px}
+ #s-lobby .card h2{font-size:18px;margin:8px 0 6px}
+ #s-lobby .sidePick button{min-height:92px;font-size:17px;padding:8px 6px}
+ #s-lobby .sidePick svg{width:44px;height:44px}
+ #s-lobby input.name{padding:12px;font-size:18px}
 }
 </style>
 </body></html>

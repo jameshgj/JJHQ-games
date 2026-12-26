@@ -2048,10 +2048,11 @@ var armedDelete={id:null,until:0};
 function remindBtnInner(g,sent){var n=reminderCount(g);
  return ico(sent?"check":"bell")+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
 function turnToolsHTML(g){var h='<span class="turnTools">';
- if(canRemind(g)&&!oppLive(g)){var sent=Date.now()-remindedAt(g.id)<1500,cool=nudgeWaitMs(g.opp)>0&&!sent;
-  h+='<button type="button" class="iconTool'+(cool?" cooling":"")+'" data-remind="'+g.id+'"'
-   +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):cool?("Already nudged "+g.opp+" — wait 10 minutes between nudges"):("Remind "+g.opp+" it is their turn"))+'"'
-   +' title="'+esc(sent?"Reminder sent":cool?"Nudged — 10 min cooldown":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
+ if(canRemind(g)&&!oppLive(g)){var sent=Date.now()-remindedAt(g.id)<1500;
+  if(sent||nudgeAvailable(g))
+  h+='<button type="button" class="iconTool" data-remind="'+g.id+'"'
+   +' aria-label="'+esc(sent?("Reminder sent to "+g.opp):("Remind "+g.opp+" it is their turn"))+'"'
+   +' title="'+esc(sent?"Reminder sent":("Remind "+g.opp))+'">'+remindBtnInner(g,sent)+'</button>'}
  return h+'</span>'}
 /* Per-game settings pop-up (James, 24 Dec 17:41 PT): delete lives
    here, not on the turn pill. Confirmation inside the pop-up with
@@ -2064,7 +2065,7 @@ function openGameSettings(g,afterDelete){
   pop.innerHTML='<div class="popHead"><b>Battle settings</b>'
    +'<button type="button" class="popX" id="gsX" aria-label="Close battle settings">✕</button></div>'
    +'<div class="gsSub">vs '+esc(g.opp)+' — '+esc(stripEmoji(gameStatus(g).replace(/<[^>]+>/g,"")))+'</div>'
-   +(canRemind(g)&&!oppLive(g)?'<button type="button" class="gsBtn" id="gsRemind">'+ico("bell")+'<span>'+esc(remindLabel(g,false))+'</span></button>':"")
+   +(canRemind(g)&&!oppLive(g)&&nudgeAvailable(g)?'<button type="button" class="gsBtn" id="gsRemind">'+ico("bell")+'<span>'+esc(remindLabel(g,false))+'</span></button>':"")
    +(armed
      ?'<button type="button" class="gsBtn danger armed" id="gsDelete">Sure? '
        +(g.winner?"Tap again to remove":involved?esc(g.opp)+" will be told — tap again":"Tap again to delete")+'</button>'
@@ -2080,12 +2081,22 @@ function openGameSettings(g,afterDelete){
  function close(){pop.hidden=true;bd.hidden=true;armedDelete={id:null,until:0}}
  bd.hidden=false;pop.hidden=false;bd.onclick=close;draw(false)}
 var NUDGE_CD_MS=10*60*1000;
-function nudgeWaitMs(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
- return Math.max(0,NUDGE_CD_MS-(Date.now()-(m[String(opp||"").toLowerCase()]||0)))}catch(e){return 0}}
-function markNudged(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
- m[String(opp||"").toLowerCase()]=Date.now();
- Object.keys(m).forEach(function(k){if(Date.now()-m[k]>=NUDGE_CD_MS)delete m[k]});
+function nudgeRec(opp){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ var v=m[String(opp||"").toLowerCase()];if(!v)return null;
+ return typeof v==="number"?{at:v}:v}catch(e){return null}}
+function nudgeWaitMs(opp){var r=nudgeRec(opp);
+ return r?Math.max(0,NUDGE_CD_MS-(Date.now()-r.at)):0}
+function markNudged(opp,g){try{var m=JSON.parse(localStorage.getItem("jjhq_nudge_cooldowns")||"{}")||{};
+ m[String(opp||"").toLowerCase()]={at:Date.now(),id:g?g.id:null,seq:g?(g.seq||0):null};
+ Object.keys(m).forEach(function(k){var v=m[k],at=typeof v==="number"?v:v.at;
+  if(Date.now()-at>=NUDGE_CD_MS)delete m[k]});
  localStorage.setItem("jjhq_nudge_cooldowns",JSON.stringify(m))}catch(e){}}
+/* James 25 Dec: after a nudge the bell is simply unavailable — no
+   countdown — and reappears after 10 minutes or once the turn has
+   moved on (seq changed since the nudge). */
+function nudgeAvailable(g){if(nudgeWaitMs(g.opp)<=0)return true;
+ var r=nudgeRec(g.opp);
+ return !!(r&&r.id===g.id&&r.seq!==(g.seq||0))}
 function canRemind(g){if(!g||g.ai||g.winner||!g.opp||g.opp==="Anyone")return false;
  var kind=turnState(g).kind;
  return kind==="theirs"||kind==="waiting-join"}
@@ -2095,9 +2106,10 @@ function remindLabel(g,sent){var n=reminderCount(g);
  return sent?("Reminder sent"+(n?" ("+n+"×)":""))
   :("Remind "+g.opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){if(!canRemind(g))return;
- var wait=nudgeWaitMs(g.opp);
- if(wait>0){if(!(btn&&btn.id==="waitNudge"))toast("Already nudged "+g.opp+" — you can nudge again in "+Math.ceil(wait/60000)+" min.");return}
- markNudged(g.opp);
+ if(!nudgeAvailable(g))return;
+ markNudged(g.opp,g);
+ setTimeout(function(){if(cur&&cur.id===g.id)updateWaitPop(g);
+  if(typeof renderLobby==="function")renderLobby()},NUDGE_CD_MS+600);
  var m0=lsGet("jjhq_bs_reminded",{})||{};m0[g.id]=Date.now();lsSet("jjhq_bs_reminded",m0);
  var meta={t:"remind",id:g.id,from:me,to:g.opp,seq:g.seq||0};
  g.remindCount=reminderCount(g)+1;g.remindSeq=g.seq||0;saveGames();
@@ -2931,15 +2943,15 @@ function updateWaitPop(g){
  if(wt.dataset.html!==title){wt.dataset.html=title;wt.innerHTML=title}
  /* nudge only when we KNOW they are not in session */
  var nb=$("waitNudge");
- if(canRemind(g)&&known&&!live){
+ var sentFlash=Date.now()-remindedAt(g.id)<2500;
+ if(canRemind(g)&&known&&!live&&(sentFlash||nudgeAvailable(g))){
   nb.hidden=false;
-  var wait=nudgeWaitMs(g.opp),sent=Date.now()-remindedAt(g.id)<4000;
-  var label=sent?"Sent!":wait>0?Math.ceil(wait/60000)+"m":"Nudge";
+  var sent=sentFlash;
+  var label=sent?"Sent!":"Nudge";
   if(nb.dataset.label!==label){nb.dataset.label=label;
    nb.innerHTML=ico(sent?"check":"bell")+"<span>"+esc(label)+"</span>"}
-  nb.disabled=wait>0||sent;
+  nb.disabled=sent;
   nb.setAttribute("aria-label",sent?("Nudge sent to "+ts.opp)
-   :wait>0?("Already nudged "+ts.opp+" \u2014 wait 10 minutes between nudges")
    :("Nudge "+ts.opp+" \u2014 it is their turn"));
   nb.onclick=function(e){e.stopPropagation();sendReminder(g,nb);updateWaitPop(g)};
  }else nb.hidden=true;
@@ -4212,7 +4224,7 @@ if(panel&&!document.getElementById('shareBtn')){
 @media(min-width:700px) and (orientation:landscape){
  .screen{max-width:1120px}
  #s-entry .toprow h1{font-size:44px}
- #s-entry .heroScene .sea{height:118px}
+ #s-entry .heroScene .sea{height:150px}
  #s-entry .heroScene .heroShip{width:min(108%,980px);left:50%;transform:translateX(-50%);bottom:72px}
  #s-entry .heroScene .heroEnemy{bottom:150px}
  #s-entry .heroScene .heroAim{bottom:176px;right:8%}
@@ -4237,6 +4249,66 @@ if(panel&&!document.getElementById('shareBtn')){
  .placeHint{margin-top:5px;padding:4px 10px}
  #s-place #readyBtn{min-height:54px;font-size:22px;margin-top:7px}
  #s-place [data-back]{margin-top:7px!important;min-height:44px}
+}
+</style>
+<style id="jjhq-ipad2">/* iPad zoom fix (James 25 Dec 21:52 PT "zoomed weird, can't
+   play"): portrait board was full-width so weapons/log fell below
+   Safari's visible height; landscape board was a tiny centred
+   column. Portrait: board sized by height left after ALL chrome.
+   Landscape: board left, controls in a right column. Entry scene
+   capped so ship/Play sit in the scene, not floating in sky. */
+@media(min-width:700px){
+ .screen{max-width:840px}
+ #s-entry .toprow{padding:20px 28px 0}
+ #s-entry .toprow h1{font-size:42px}
+ #s-entry .heroScene .sea{height:118px}
+ #s-entry .heroScene .heroShip{width:min(88%,640px);bottom:132px}
+ #s-entry .heroScene .heroEnemy{bottom:216px;width:40%}
+ #s-entry .heroScene .heroAim{bottom:250px;right:6%;width:60px;height:60px}
+ #s-entry .heroScene .moon{width:56px;height:56px;right:36px;top:26px}
+ #s-entry #playBtn{width:96px!important;height:96px!important;min-width:96px;min-height:96px;left:calc(50% - 48px)!important;top:auto!important;bottom:calc(16dvh + 120px)!important}
+ #s-entry #playBtn svg{width:42px!important;height:42px!important}
+ #s-lobby .card{max-width:760px;margin-left:auto;margin-right:auto;width:100%}
+ #s-lobby .opp{min-height:52px;font-size:16px;padding:10px 16px}
+ #s-lobby #newGameBtn{min-height:60px;font-size:24px}
+ #s-battle{--board:min(100%,calc(100dvh - 438px),660px)}
+ #s-place{--board:min(100%,calc(100dvh - 408px),660px)}
+ #s-battle .toprow h1{font-size:22px}
+ #s-battle #battleStatus{font-size:16px}
+ .tally .tMain{font-size:15px!important}
+}
+@media(min-width:700px) and (orientation:landscape){
+ .screen{max-width:1180px}
+ #s-entry .toprow{padding:14px 28px 0}
+ #s-entry .toprow h1{font-size:40px}
+ #s-entry .heroScene .sea{height:104px}
+ #s-entry .heroScene .heroShip{width:min(70%,760px);bottom:84px}
+ #s-entry .heroScene .heroEnemy{bottom:152px}
+ #s-entry .heroScene .heroAim{bottom:178px;right:7%}
+ #s-entry #playBtn{bottom:calc(12dvh + 96px)!important;width:92px!important;height:92px!important;min-width:92px;min-height:92px;left:calc(50% - 46px)!important}
+ #s-battle.on{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:16px;align-content:start;
+   grid-template-areas:"top top" "board status" "board tally" "board strip" "board weapons" "board log" "board help"}
+ #s-battle{--board:min(100%,calc(100dvh - 128px),640px);padding:10px 16px 12px}
+ #s-battle .toprow{grid-area:top}
+ #battleStatus{grid-area:status;width:100%}
+ #tallyBar{grid-area:tally;width:100%}
+ #boatsStrip{grid-area:strip;width:100%}
+ #battleWrap{grid-area:board;justify-self:center;margin-top:6px}
+ #weapons{grid-area:weapons;width:100%;flex-wrap:wrap}
+ #weapons .wpn{flex:1 1 44%}
+ .logHelpRow{grid-area:log;width:100%}
+ #battleLog,#wpnHelpBox{grid-area:help;width:100%}
+ #s-place.on{display:grid;grid-template-columns:minmax(0,1fr) 320px;column-gap:16px;align-content:start;
+   grid-template-areas:"top top" "board status" "board tools" "board hint" "board ready" "board back" "board decline"}
+ #s-place{--board:min(100%,calc(100dvh - 128px),640px);padding:10px 16px 12px}
+ #s-place .toprow{grid-area:top}
+ #placeStatus{grid-area:status}
+ #s-place .placeTools{grid-area:tools;width:100%}
+ #s-place .boardWrap{grid-area:board;justify-self:center}
+ #placeHint{grid-area:hint;width:100%}
+ #readyBtn{grid-area:ready;width:100%}
+ #s-place [data-back]{grid-area:back}
+ #declineBtn{grid-area:decline}
 }
 </style>
 </body></html>
