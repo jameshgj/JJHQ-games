@@ -60,6 +60,12 @@ connectfour:{bpm:126,bpb:3,lead:"piano",accomp:"piano",pad:"strings",perc:null,b
 T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",bed:null,wet:.3,decay:2.4,duck:.9,
  chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
  mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
+/* Leaderboards — celebration parade (James, 25 Dec 2026): bright
+   D-major fanfare loop, bell lead over marimba + piano, sleigh-bell
+   sparkle, triumphant rising phrases resolving home. */
+T.leaderboards={bpm:132,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:3,duck:.9,
+ chords:[[50,[62,66,69]],[43,[55,59,62]],[47,[59,62,66]],[45,[57,61,64]],[50,[62,66,69]],[43,[55,59,62]],[45,[57,61,64]],[50,[62,66,69]]],
+ mel:[[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1.5],[3.5,81,.5]],[[0,79,1],[1,74,1],[2,71,1],[3,74,1]],[[0,78,.5],[.5,81,.5],[1,83,1],[2,78,2]],[[0,81,1],[1,76,1],[2,73,1],[3,76,1]],[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1],[3,88,1]],[[0,86,1.5],[1.5,83,.5],[2,79,1],[3,74,1]],[[0,76,1],[1,81,1],[2,85,1],[3,81,1]],[[0,86,3],[3,74,1]]]};
 T.humbird=T.humbird1;
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
  elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active"};
@@ -77,6 +83,7 @@ function mutedFor(name){
   if(name==="humbird"){var h=JSON.parse(ls("voiceFlappyBird.v2")||"{}");return !!(h.muted||(h.store&&h.store.muted))}
   if(name==="rawr"){var r=JSON.parse(ls("rawrBurgerSaveV1")||"{}");return !!r.muted}
   if(name==="connectfour")return ls("c4_sound")==="0";
+  if(name==="leaderboards"||name==="home")return ls("jjhq_sound_off")==="1";
  }catch(e){}
  return false}
 function noiseBuf(ac){if(ac._jjNoise)return ac._jjNoise;
