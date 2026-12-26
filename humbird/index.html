@@ -5922,7 +5922,11 @@ function initGame(hooks) {
       /* Progress at the TOP (James, 25 Dec): pretty pill under the
          score, clear of the fence/ground and the corner buttons. */
       var goal = lvl().goal, frac = clamp(pipesCleared / goal, 0, 1);
-      var bw = Math.min(W - 180, 560), bx = (W - bw) / 2, by = (W >= 700 ? 130 : 108), bh = 20;
+      /* Bar right edge + flag clear the mic pill under Home
+         (26 Dec HUD fix): phone bar sits left-of-centre. */
+      var bw = W >= 700 ? Math.min(560, W - 344) : W - 208,
+          bx = W >= 700 ? (W - bw) / 2 : 84,
+          by = (W >= 700 ? 130 : 108), bh = 20;
       ctx.save();
       ctx.shadowColor = 'rgba(23,48,66,.35)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3;
       ctx.fillStyle = 'rgba(255,255,255,.82)';
@@ -5939,10 +5943,10 @@ function initGame(hooks) {
       ctx.font = '900 14px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = '#173042';
-      ctx.fillText('🐦 ' + pipesCleared + '/' + goal + ' · ' + Math.max(0, goal - pipesCleared) + ' to go', W / 2, by + bh / 2 + 1);
+      ctx.fillText('🐦 ' + pipesCleared + '/' + goal + ' · ' + Math.max(0, goal - pipesCleared) + ' to go', bx + bw / 2, by + bh / 2 + 1);
       ctx.font = '20px ui-rounded, system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('🏁', bx + bw + 12, by + bh / 2 + 1);
+      ctx.fillText('🏁', bx + bw + 4, by + bh / 2 + 1);
       ctx.restore();
     }
     /* floating score text */
@@ -7095,5 +7099,17 @@ try{
 
 </style><style id="jjhq-no-dup-mute">/* Global top mute replaces per-game HUD mute (26 Dec) */
 #mute-btn{display:none!important}
+/* Mic pill below the global chrome cluster (26 Dec): it owned the
+   top-right corner, so the normaliser shifted mute/home left and
+   the centred score ran under the mute. Mic now sits under Home,
+   aligned with Best chip opposite; score/cluster stay standard. */
+#mic-btn{top:calc(max(12px,env(safe-area-inset-top)) + 58px)!important;right:14px!important}
+body.inapp-banner #mic-btn{top:calc(max(12px,env(safe-area-inset-top)) + var(--inapp-h,0px) + 64px)!important}
+@media(min-width:700px) and (min-height:600px){#mic-btn{top:calc(max(12px,env(safe-area-inset-top)) + 74px)!important;right:18px!important}}
+/* Recalibrate below Best + progress bar, never over either */
+#recal-btn{top:calc(max(12px,env(safe-area-inset-top)) + 128px)!important}
+@media(min-width:700px) and (min-height:600px){#recal-btn{top:calc(max(12px,env(safe-area-inset-top)) + 146px)!important;left:20px!important}}
+/* Hint pill above the volume-readout card, never over its text */
+#hint{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
 </style></body>
 </html>

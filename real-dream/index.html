@@ -1961,8 +1961,14 @@ function setupInteraction(){
     var askFs=Math.max(22,Math.min(a.fs,Math.floor((a.rx*1.84)/(askLen*0.54))));
     var label=a.text.replace(/<[^>]+>/g,"");
     var askY=a.y+(window.innerWidth<=760?26:0);
+    /* Phone: global chrome cluster owns top-right of the art;
+       centred ask bubbles ran under mute/gear (430 screenshot
+       26 Dec). Shift bubble left so its right edge clears the
+       cluster at 360-430, tail still points at the speaker. */
+    var askX=a.x,askTail=a.tail;
+    if(window.innerWidth<=760&&askX>222){askTail=Math.min(a.rx-24,(a.tail||0)+(askX-222));askX=222}
     if(svg) svg.insertAdjacentHTML("beforeend",
-      bubble(a.x,askY,a.rx,a.ry,a.text,sp.fill,sp.ink,-2,askFs,a.tail,"ask-bubble",
+      bubble(askX,askY,a.rx,a.ry,a.text,sp.fill,sp.ink,-2,askFs,askTail,"ask-bubble",
         'tabindex="0" role="button" data-who="'+a.who+'" aria-label="Help: '+label+'"'));
     announce(label);
     var halos=cfg.halos||(cfg.halo?[cfg.halo]:[]);
