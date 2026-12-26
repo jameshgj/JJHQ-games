@@ -3216,8 +3216,7 @@ function startEntryAnim(){
       ectx.fillStyle="#fff";ectx.beginPath();ectx.ellipse(0,0,45,34,0,0,6.29);ectx.fill();
       ectx.strokeStyle="rgba(23,58,107,.72)";ectx.lineWidth=4;ectx.stroke();
       ectx.fillStyle="rgba(255,243,214,.8)";ectx.beginPath();ectx.ellipse(8,12,30,20,0,0,6.29);ectx.fill();
-      ectx.fillStyle="#fff";circle(ectx,-48,-14,11); /* tail puff, up high */
-      ectx.strokeStyle="rgba(23,58,107,.5)";ectx.lineWidth=3;ectx.beginPath();ectx.arc(-48,-14,11,0,6.29);ectx.stroke();
+      /* tail puff removed (James 25 Dec: detached white blob behind digger) */
       ectx.restore();
       /* head low, nose pointing into the hole */
       var hx=454,hy=GY-52+(calmMode?0:Math.sin(t*10.5)*3);

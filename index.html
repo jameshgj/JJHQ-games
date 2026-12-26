@@ -817,6 +817,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 /* Honours stacked (James, 25 Dec): icon top, achievement label,
    username under it, value last — same order every card. */
 .honour{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:1px;padding:8px 3px 7px}
+.honour.hon-skel{min-height:74px;opacity:.45;animation:honSkel 1.2s ease-in-out infinite alternate}@keyframes honSkel{from{opacity:.28}to{opacity:.55}}
 .honour .h-ic{order:0;line-height:0}
 .honour .h-ic svg{width:29px;height:29px;margin:0 auto}
 .honour .h-tx{display:contents}
@@ -5298,6 +5299,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
       null;}
     catch(e){}
+    /* v3 fallback: the v4 key bump (anon epoch) emptied the cache, so
+       the 4th card popped in late on first load (James, 25 Dec).
+       Reuse v3 unless it names an anonymous Player. */
+    if(!cachedHon||!cachedHon.honours){
+      try{var oldHon=JSON.parse(localStorage.getItem(
+        "jjhq_honours_cache_v3")||"null");
+        if(oldHon&&oldHon.honours&&!/Player(\s|\d|<)/.test(oldHon.honours))
+          cachedHon=oldHon;}catch(e){}}
     function paintTile(cls,html){
       var tile=document.querySelector(".tile."+cls);if(!tile)return;
       var face=tile.querySelector(".face");if(!face)return;
@@ -5310,7 +5319,16 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(cachedHon){
       var hbox=document.getElementById("honours");
       if(hbox&&cachedHon.honours){hbox.innerHTML=cachedHon.honours;
-        hbox.hidden=false;}
+        hbox.hidden=false;}}
+    /* No cache yet: reserve the 4-card space with skeletons so the
+       honours never pop in / shove the page (James, 25 Dec). */
+    (function(){var hb=document.getElementById("honours");
+      if(hb&&hb.hidden){hb.innerHTML=
+        '<div class="honour hon-skel" aria-hidden="true"></div>'.repeat(4);
+        hb.hidden=false;
+        setTimeout(function(){if(hb.querySelector(".hon-skel")){
+          hb.innerHTML="";hb.hidden=true;}},9000);}})();
+    if(cachedHon){
       if(cachedHon.tiles)Object.keys(cachedHon.tiles).forEach(function(cls){
         paintTile(cls,cachedHon.tiles[cls]);});}
     var freshHon={honours:null,tiles:{},heroes:null};
@@ -5429,6 +5447,15 @@ a.leaders-title{text-decoration:none;min-height:44px}
           return '<button type="button" class="honour" data-award="'+c[4]+'" data-honour-name="'+esc(c[1].name)+'" aria-label="'+esc(c[1].name)+' — '+c[2]+'. Tap to see their profile"><div class="h-ic">'+c[0]+'</div>'+
             '<div class="h-what">'+c[2]+'</div><div class="h-name">'+esc(c[1].name)+'</div>'+
             '<div class="h-val">'+(c[3]==="secs"?fmtPlay(c[1][c[3]]):(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+'k':c[1][c[3]]))+'</div></button>';}).join("");
+          /* Never lose the Most-time card to a slow/failed playtime
+             fetch: keep the cached one until a fresh winner lands,
+             so it cannot pop in late / vanish (James, 25 Dec). */
+          if(honHTML.indexOf('data-award="awardTime"')<0&&
+             cachedHon&&cachedHon.honours){
+            var tmp=document.createElement("div");
+            tmp.innerHTML=cachedHon.honours;
+            var tc=tmp.querySelector('[data-award="awardTime"]');
+            if(tc)honHTML+=tc.outerHTML;}
           freshHon.honours=honHTML;
           if(box.innerHTML!==honHTML)box.innerHTML=honHTML;
           box.hidden=false;}
@@ -5445,9 +5472,16 @@ a.leaders-title{text-decoration:none;min-height:44px}
       /* Cache for instant paint next load; never wipe a good cache
          on a failed/empty fetch. */
       if(freshHon.honours||Object.keys(freshHon.tiles).length){
+        var saveHon=freshHon.honours,saveHeroes=freshHon.heroes;
+        function cardCount(h){return h?(h.match(/class="honour"/g)||[]).length:0;}
+        if(cachedHon&&cardCount(cachedHon.honours)>cardCount(saveHon)){
+          saveHon=cachedHon.honours;
+          if(!saveHeroes||(cachedHon.heroes&&
+             cachedHon.heroes.length>saveHeroes.length))
+            saveHeroes=cachedHon.heroes;}
         try{localStorage.setItem(HON_CACHE,JSON.stringify(
-          {at:Date.now(),honours:freshHon.honours,tiles:freshHon.tiles,
-           heroes:freshHon.heroes}));}
+          {at:Date.now(),honours:saveHon,tiles:freshHon.tiles,
+           heroes:saveHeroes}));}
         catch(e){}}
     });}).catch(function(){});
   })();
