@@ -217,11 +217,14 @@ function bossLen(){return 5.4*H;}              /* two thumbs for a proper stretc
 function bossCycle(){return bossLen()+6.2*H;}  /* then a long one-finger tunnel */
 function screens(d){return Math.max(0,(d-demoEnd())/H);}
 function speedAt(d){if(d<demoEnd())return .20*H; /* gentle start (James) */
- return Math.min(.20+.037*screens(d),.55)*H;} /* then properly harder */
+ /* progressive, not a cliff: cap reached ~14 screens in, and the
+    rest stretch after a boss runs ~30% slower (James) */
+ return Math.min(.20+.020*screens(d),.48)*H*(1-.30*restAmt(d));}
 function halfW(d){
  var t=screens(d),h;
  if(d<demoEnd())h=.275*W;
- else h=Math.max(.275-.016*t,.118)*W;
+ else h=Math.max(.275-.008*t,.150)*W;           /* narrows gently, never ridiculously thin */
+ h*=1+.30*restAmt(d);                            /* rest stretch: nice and wide again */
  h*=1+.05*Math.sin(d/(.7*H)*Math.PI*2);          /* breathing pinch */
  h*=1-dualAmt(d)*.16;                            /* boss lanes stay WIDE (James) */
  return Math.max(h,40+9*dualAmt(d));}
@@ -232,6 +235,12 @@ function dualAmt(d){
  if(c<r)return c/r;                              /* split ramp */
  if(c>L-r)return (L-c)/r;                        /* merge ramp */
  return 1;}
+function restAmt(d){ /* 1 just after a boss merges, easing to 0 over
+   2.6 screens — a proper breather before it tightens again (James) */
+ var fb=firstBoss(),L=bossLen();if(d<fb+L)return 0;
+ var c=(d-fb)%bossCycle();if(c<L)return 0;
+ var s=(c-L)/H;if(s>=2.6)return 0;
+ var u=1-s/2.6;return u*u*(3-2*u);}
 function inBoss(d){return dualAmt(d)>.45;}
 function splitPhase(d){var fb=firstBoss();if(d<fb)return false;
  var c=(d-fb)%bossCycle();return c<bossLen()&&c<.5*H;}
@@ -241,7 +250,7 @@ function centerX(d,lane){
  var wob=Math.min(.08+.03*t,.34);
  var s=Math.sin(phase)+wob*Math.sin(phase*2.7+1.3);
  s=s/(1+wob);
- var amp=(d<demoEnd()?.13:Math.min(.15+.012*t,.27))*W*(1-.5*dualAmt(d));
+ var amp=(d<demoEnd()?.13:Math.min(.15+.008*t,.24))*W*(1-.5*dualAmt(d))*(1-.35*restAmt(d));
  var half=halfW(d),sep=W*.258*dualAmt(d);
  /* clamp the shared base so BOTH boss lanes always fit with a real
     gap between them — wobble can never squash them together */
@@ -385,7 +394,7 @@ function loop(ts){
   else if(G.t>=G.cdUntil){var oneFinger=G.cdNeed===1;
    G.cdUntil=0;G.cdShown=0;G.running=true;G.mergeHold=false;
    G.resumeT=G.t;G.graceUntil=G.t+1.1;$("hint").hidden=G.demoDone;
-   banner(oneFinger?"👆 GO!":"👑 GO!",oneFinger?"One finger — easing in…":"One finger per lane — easing in…",1000);goBeep();}
+   banner(oneFinger?"😌 REST!":"👑 GO!",oneFinger?"Wide + gentle — catch your breath…":"One finger per lane — easing in…",1400);goBeep();}
   else{var cdN=Math.ceil((G.cdUntil-G.t)/CD_STEP);
    if(cdN!==G.cdShown&&cdN>=1&&cdN<=3){G.cdShown=cdN;cdBanner(cdN);}}}
  if(G.running&&fl.length>=need&&!G.gateHold){
@@ -455,6 +464,9 @@ function loop(ts){
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
    $("hint").textContent=G.progress<demoEnd()*.4?"👆 Slide to steer — stay in the glow!":
     "〰️ It gets wobblier from here…";}
+  else if(G.running&&restAmt(G.progress)>.25){$("hint").hidden=false;
+   $("hint").textContent="😌 Rest stretch — breathe!";}
+  else if(G.demoDone&&G.running){$("hint").hidden=true;}
  }
  if(G.flash>0)G.flash=Math.max(0,G.flash-dt*2);
  if(G.shake>0)G.shake=Math.max(0,G.shake-dt*2.4);
@@ -753,7 +765,7 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
  demoDone:G.demoDone,mergeHold:G.mergeHold,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
- anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,bossLen:bossLen,bossCycle:bossCycle,cpGap:cpGap,dualAmt:dualAmt,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
+ anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,bossLen:bossLen,bossCycle:bossCycle,cpGap:cpGap,dualAmt:dualAmt,restAmt:restAmt,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
  warp:function(d){if(!G)return;G.progress=d;
   G.cp=Math.max(0,Math.floor((d-demoEnd())/cpGap()));
   G.demoDone=d>=demoEnd();G.graceUntil=G.t+1;hud();}};

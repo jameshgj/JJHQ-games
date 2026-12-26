@@ -26,6 +26,11 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #home{color:#fff;text-decoration:none;padding:8px 12px}
 #home svg{width:24px;height:24px;display:block}
 #score{color:#ffe066}#lives{color:#ff8fab}#combo{color:#ffb26b}
+#hud .pill{flex:none;white-space:nowrap}
+#miss{color:#c9c2dc;padding:6px 11px;font-size:16px;min-height:38px;
+ position:absolute;top:102px;left:0}
+#miss.warn{color:#ff8fab;border-color:rgba(255,143,171,.8)}
+@media (max-width:400px){#hud{gap:5px;left:8px;right:8px}.pill{padding:8px 10px}}
 #goalbar{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;z-index:5;
  display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
 #goalTrack{flex:1;height:13px;background:rgba(20,10,45,.6);border:2px solid rgba(255,255,255,.35);
@@ -130,7 +135,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <div id="hud" hidden>
     <a class="pill" id="home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 4 24h6v19h11V30h6v13h11V24h6z" fill="#fff"/><path d="M24 5 4 24h6L24 11l14 13h6z" fill="#f3d27a"/></svg></a>
     <span class="pill" id="score">0</span><span class="pill" id="combo" hidden>🔥×2</span>
-    <span class="pill" id="lives">❤️❤️❤️</span>
+    <span class="pill" id="lives">❤️❤️❤️</span><span class="pill" id="miss" title="Missed food — 10 misses lose a life">💨 0/10</span>
     <span style="flex:1"></span><span class="pill" id="time">45</span>
   </div>
   <div id="goalbar" hidden><span id="lvLabel">1 · Apple Orchard</span>
@@ -302,7 +307,8 @@ var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[]
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
   chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
   dodgeUntil:0,nextDodge:0,clearUntil:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
-  photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0,heatWarned:false};
+  photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0,heatWarned:false,
+  misses:0,totalMisses:0};
 var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
 /* ---- audio ---- */
@@ -347,8 +353,24 @@ function hud(){$("score").textContent=state.score;
  $("lives").textContent="❤️".repeat(Math.max(state.lives,0))+"🖤".repeat(3-Math.max(state.lives,0));
  var mult=1+Math.floor(state.combo/4);
  $("combo").hidden=mult<2;$("combo").textContent="🔥×"+mult;
+ var mp=$("miss");mp.textContent="💨 "+state.misses+"/10";
+ mp.classList.toggle("warn",state.misses>=7);
  $("goalFill").style.width=Math.min(100,state.score/state.lv.goal*100)+"%";
  $("goalNum").textContent=state.score>=state.lv.goal?"◎ DONE!":"◎ "+state.lv.goal;}
+
+/* 10 missed foods = lose a life (James). A miss is good food that
+   gets away: falls past, bonked off a shut mouth, flies past a full
+   mouth, or caught but not chomped in time. Yucky bonked away is a
+   win, never a miss. Counter resets when a life is lost. */
+function registerMiss(x,y){
+ if(!state.playing)return;
+ state.misses++;state.totalMisses++;state.combo=0;
+ if(state.misses>=10){state.misses=0;state.lives--;state.shake=1;
+  splatSound();if(navigator.vibrate)navigator.vibrate(160);
+  banner("💔 10 MISSED!","Lost a life — catch more food!",1400);hud();
+  if(state.lives<=0)finish();return;}
+ floatText("💨 miss "+state.misses+"/10",state.misses>=7?"#ff8fab":"#c9c2dc",x,y);
+ hud();}
 
 /* Progressive heat (James): the longer a level runs, the harder it is
    to keep your lives — faster food, more yuck, quicker/more frequent
@@ -508,7 +530,8 @@ function yuck(it,x,y){
 function bonk(it,x,y,good){
  bonkSound();it.bonked=true;
  it.vx=(x<$("fx").width/2?-1:1)*(.35+Math.random()*.2);it.vy=-.12;it.vr=6;
- if(good){banner("😮 OPEN WIDE!","Catch it in an open mouth!",800);}
+ if(good){banner("😮 OPEN WIDE!","Catch it in an open mouth!",800);
+  if(!it.missCounted){it.missCounted=true;registerMiss(x,y-60);}}
  else{state.score+=5;floatText("bonk +5","#bfe6ff",x,y-60);
   banner("🤐 BONK!","Nice — mouth shut!",700);hud();}}
 
@@ -885,7 +908,7 @@ function loop(ts){
     if(state.primed===it)state.primed=null;
     poofSound();burst(it.x*W,it.y*H,["#c9c2dc","#ffe9a8","#e8b4c8"],14);
     floatText("💨 gone!","#e8b4c8",it.x*W,it.y*H-56);
-    banner("💨 GONE!","Chomp within 3 · 2 · 1!",800);state.combo=0;hud();
+    banner("💨 GONE!","Chomp within 3 · 2 · 1!",800);registerMiss(it.x*W,it.y*H-56);
     return false;
    }
    if(cdN!==it.tickShown){it.tickShown=cdN;tickSound(cdN);}
@@ -910,7 +933,7 @@ function loop(ts){
    ctx.beginPath();ctx.arc(x,y,44,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);
    ctx.strokeStyle=cd2===1?"#ff8fab":"#f3d27a";ctx.lineWidth=6;ctx.lineCap="round";
    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
-   ctx.font="900 "+Math.round(30*PW/540)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.font="900 "+28+"px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
    ctx.fillStyle=cd2===1?"#ff8fab":"#ffe9a8";ctx.strokeStyle="rgba(18,14,30,.9)";ctx.lineWidth=6;
    ctx.strokeText(cd2,x,y-62);ctx.fillText(cd2,x,y-62);
    ctx.restore();
@@ -933,7 +956,8 @@ function loop(ts){
    if(!state.wasOpen&&!it.spent){bonk(it,x,y,true);return true;}
    return true; /* mouth full already — flies past */
   }
-  if(it.y>1.12){if(!it.bad&&!it.bonked&&state.combo>0){state.combo=0;hud();}return false;}
+  if(it.y>1.12){if(!it.bad&&!it.missCounted){it.missCounted=true;
+    registerMiss(x,H-90);}return false;}
   return it.x>-.15&&it.x<1.15;
  });
  /* particles + floating score */
@@ -948,7 +972,7 @@ function loop(ts){
  state.floats=state.floats.filter(function(fl){
   fl.t+=dt;if(fl.t>1.05)return false;
   ctx.save();ctx.globalAlpha=1-fl.t/1.05;
-  ctx.font="900 "+Math.round(30*PW/540)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";
+  ctx.font="900 "+28+"px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(43,33,64,.9)";ctx.lineWidth=6;
   var fy=fl.y-fl.t*72;ctx.strokeText(fl.txt,fl.x,fy);
   ctx.fillStyle=fl.col;ctx.fillText(fl.txt,fl.x,fy);ctx.restore();return true;});
@@ -987,7 +1011,7 @@ function finish(){
   (win?'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</div>":"")+
   '<p style="font-size:40px;margin:2px 0;color:#ffe066">'+state.score+
   ' <span style="font-size:19px;color:#c9c2dc">/ ◎ '+lv.goal+"</span></p>"+
-  "<p>"+lv.name+" · 😋 "+state.eaten+" eaten · 🔥 combo "+state.bestCombo+"</p>"+
+  "<p>"+lv.name+" · 😋 "+state.eaten+" eaten · 💨 "+state.totalMisses+" missed · 🔥 combo "+state.bestCombo+"</p>"+
   (newUnlock?"<p>🔓 "+LEVELS[state.lvIdx+1].icon+" "+LEVELS[state.lvIdx+1].name+" unlocked!</p>":
    (!win?"<p>Open wide, chomp fast — you can do it!</p>":""))+
   (state.photo?'<p>📸 Most ridiculous face:</p>'+
@@ -1044,6 +1068,7 @@ function startGame(){
   state.playing=true;state.score=0;state.lives=3;state.time=state.lv.time;
   state.items=[];state.particles=[];state.floats=[];state.primed=null;
   state.combo=0;state.bestCombo=0;state.eaten=0;state.chews=0;state.shake=0;
+  state.misses=0;state.totalMisses=0;
   state.filter=state.lv.filter;state.filterBorn=performance.now();state.filterAt=performance.now()+7000;state.nextSurge=performance.now()+12000;state.surgeUntil=0;
   if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
   state.photo=null;state.photoScore=-1;state.photoAt=0;
@@ -1069,7 +1094,7 @@ $("gear").addEventListener("click",function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ How to play</h2>"+
   "<p>😮 Open wide to catch food<br>😬 CHOMP within 3 · 2 · 1<br>"+
-  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck!</p>"+
+  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck!<br>💨 10 missed foods = lose a life</p>"+
   '<p class="privacy">📸 Your silliest face is snapped for the end — it stays on this phone unless you share it.</p>'+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
   '<button class="ghostbtn" id="closeBtn">Done</button>';
@@ -1082,7 +1107,7 @@ $("gear").addEventListener("click",function(){
 $("play").addEventListener("click",startGame);
 renderEntry();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed,heat:heat,drawScene:drawScene};
+window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed,heat:heat,drawScene:drawScene,registerMiss:registerMiss,hud:hud};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>
