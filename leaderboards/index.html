@@ -291,7 +291,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
   el.classList.add("clonked");
   try{
    var AC=window.AudioContext||window.webkitAudioContext;
-   if(AC){var ac=new AC();if(ac.state==="suspended")ac.resume();
+   if(AC){var ac=new AC();if(ac.state==="interrupted"||ac.state==="suspended")ac.resume();
     ding(ac,ac.destination,ac.currentTime+.01);}
   }catch(e){}
   try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}
@@ -341,7 +341,7 @@ var HOST="progressive-drawing-game";
 /* Live games only (James, Dec 24 2026: no All/Play now/Coming soon
    filters — just the current live games). Add a game here when released. */
 var GAMES=[
- {name:"Fingering It",icon:"👆",tag:"One finger. Two-thumb bosses!",live:true,href:"../fingering-it/",
+ {name:"Thumb Runner",icon:"👍",tag:"One finger. Two-thumb bosses!",live:true,href:"../fingering-it/",
   grad:"linear-gradient(135deg,#160b45,#3b1d8f 55%,#0e7490)",
   boards:[["All scores",HOST,"fingering-it-all"]],def:0},
  {name:"In Your Face!",icon:"😮",tag:"Dodge. Chomp. Yum yum.",live:true,href:"../in-your-face/",
@@ -787,7 +787,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -1060,5 +1060,10 @@ try{
 }
 
 </style>
-</body>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){.wrap{max-width:1080px}.grid{gap:20px}.play{min-height:54px;font-size:16.5px;padding:12px 22px}.rangeToggle button{min-height:54px;font-size:16.5px;padding:12px 24px}.card-head{min-height:86px}}
+@media(min-width:1000px) and (orientation:landscape){.wrap{max-width:1200px}}
+
+</style></body>
 </html>

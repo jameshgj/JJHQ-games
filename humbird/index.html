@@ -3066,12 +3066,12 @@ function initGame(hooks) {
   }
   function pipeGap() {
     var d = diff();
-    return Math.max(d.gapMin * 0.86, Math.min(d.gapMax, (H - groundH) * d.gapFrac)) * lvl().gapMul;
+    return Math.max(d.gapMin * 0.86, Math.min(d.gapMax * (W>=700?1.38:1), (H - groundH) * d.gapFrac)) * lvl().gapMul;
   }
   function pipeSpeed() {
     var d = diff();
     var base = Math.min(d.cap * lvl().speedMul, (d.speed + pipesCleared * d.per) * lvl().speedMul);
-    return surge.phase === 'burst' ? base * 1.15 : base;
+    return (surge.phase === 'burst' ? base * 1.15 : base) * (W>=700?0.92:1);
   }
   function comboMult() { return combo > 0 ? Math.min(combo, 5) : 1; }
 
@@ -3360,7 +3360,7 @@ function initGame(hooks) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'interrupted'||audioCtx.state === 'suspended') audioCtx.resume();
     } catch (e) {}
   }
 
@@ -4453,7 +4453,7 @@ function initGame(hooks) {
     }
 
     var d = diff();
-    var spacing = clamp(W * d.spacingFrac, d.spacingMin, d.spacingMax) * lvl().spacingMul;
+    var spacing = clamp(W * d.spacingFrac, d.spacingMin, d.spacingMax * (W>=700?1.3:1)) * lvl().spacingMul;
     pipeTimer -= dt;
     if (pipeTimer <= 0 && spawnCount < lvl().goal) {
       spawnPipe();
@@ -6486,7 +6486,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -7088,5 +7088,10 @@ try{
 @media(max-width:380px){#over-overlay .stats{grid-template-columns:repeat(4,1fr)}
 #over-overlay .stats b{font-size:16px}#over-overlay h1{font-size:26px}}
 </style>
-</body>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){#start-overlay.jj-entry #jjhq-mode-row button{min-height:84px;font-size:21px}}
+
+
+</style></body>
 </html>

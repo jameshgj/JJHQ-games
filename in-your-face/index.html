@@ -350,7 +350,7 @@ var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
 /* ---- audio ---- */
 var audio=null,master=null;
-function ensureAudio(){if(audio){if(audio.state==="suspended")audio.resume();return;}
+function ensureAudio(){if(audio){if(audio.state==="interrupted"||audio.state==="suspended")audio.resume();return;}
  try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
  master=audio.createGain();master.gain.value=.9;
  var comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);}
@@ -532,9 +532,9 @@ function spawn(){
  var pool=bad?state.lv.bad:state.lv.good;
  var pick=golden?["⭐",50]:pool[Math.floor(Math.random()*pool.length)];
  state.items.push({emoji:pick[0],pts:pick[1],bad:bad,golden:golden,
-  x:.12+Math.random()*.76,y:-.07,vy:state.lv.speed*(1+h*.5)*(0.85+Math.random()*.4),
+  x:.12+Math.random()*.76,y:-.07,vy:state.lv.speed*(1+h*.5)*(0.85+Math.random()*.4)*(innerWidth>=700?.85:1),
   vx:(Math.random()-.5)*.05,rot:(Math.random()-.5)*.5,vr:(Math.random()-.5)*1.6,
-  size:golden?58:46+Math.random()*20,primed:0,bonked:false,wob:Math.random()*7});}
+  size:(golden?58:46+Math.random()*20)*(innerWidth>=700?1.35:1),primed:0,bonked:false,wob:Math.random()*7});}
 function mouthPx(W,H){return state.face?{x:state.face.mouth.x*W,y:state.face.mouth.y*H,
  r:Math.max(46,state.face.w*W*.36)}:null;}
 function burst(x,y,cols,n){for(var i=0;i<(n||16);i++){
@@ -1511,7 +1511,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -1622,4 +1622,10 @@ try{
 }catch(e){}
 })();
 </script>
-</body></html>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){.pill{min-height:54px;font-size:21px;padding:10px 18px}.lv{min-height:64px;font-size:20px;padding:12px 24px}}
+@media(min-width:700px) and (orientation:portrait){#entry h1{font-size:min(106px,12.5vw)}.face-art{width:min(86vw,720px)}#play{width:130px;height:130px}#play svg{width:60px;height:60px}}
+@media(min-width:700px) and (orientation:landscape){#entry h1{font-size:78px}.face-art{width:min(50vw,520px)}#play{width:102px;height:102px}}
+
+</style></body></html>
