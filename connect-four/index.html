@@ -665,6 +665,7 @@ button.gameRow .pill{margin-left:auto}
 </div>
 <div id="challengeModal" hidden role="alertdialog" aria-modal="true" aria-labelledby="challengeTitle"></div>
 
+<script src="../rtc.js"></script>
 <script>
 "use strict";
 var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
@@ -1629,12 +1630,58 @@ function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"
 function hideChallengeModal(){var box=$("challengeModal");if(box){box.hidden=true;box.innerHTML=""}challengeModalGid=null}
 function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
  loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")return refreshGame()},"game")}
+/* ---------- direct link (WebRTC, sheet signalling + fallback) ---------- */
+var rtcLink=null,rtcGameId=null,rtcOpp=null,rtcStateLine="";
+function rtcPaint(){var el=$("sub");if(!el)return;
+ var base=el.getAttribute("data-base")||"";
+ el.innerHTML=esc(base)+(rtcStateLine?' <span id="rtcLine">'+esc(rtcStateLine)+"</span>":"")}
+function rtcEnsure(g){
+ if(!g||!g.guest||g.over||!window.JJHQ_RTC||!myName())return;
+ var opp=eq(g.host,myName())?g.guest:g.host;
+ if(rtcLink&&rtcGameId===g.gid&&rtcOpp===opp)return;
+ if(rtcLink)rtcLink.close();
+ rtcGameId=g.gid;rtcOpp=opp;rtcStateLine="";
+ rtcLink=JJHQ_RTC.connect({ep:EP,board:"rtc-c4-"+g.gid,me:myName(),opp:opp,
+  initiator:eq(g.host,myName()),
+  onMessage:function(m){
+   if(!m||m.kind!=="c4-move"||m.gid!==g.gid)return;
+   if(!mode||mode.kind!=="family"||mode.gid!==g.gid||!mode.g)return;
+   var gg=mode.g,me=myName();
+   /* validate exactly like the sheet rebuild would */
+   if(gg.over||m.n!==gg.moves.length||!eq(m.by,gg.turn)||eq(m.by,me))return;
+   if(dropRow(gg.board,m.col)<0)return;
+   gg.board[dropRow(gg.board,m.col)][m.col]=sideOf(gg,m.by);
+   gg.moves.push({by:m.by,col:m.col,n:m.n});
+   var w=winner(gg.board);
+   if(w)gg.over="win:"+m.by;else if(boardFull(gg.board))gg.over="draw";
+   gg.turn=gg.over?null:me;
+   lastMoveCount=gg.moves.length;
+   sndDrop(sideOf(gg,m.by));
+   if(gg.over&&gg.over.indexOf("win:")===0)setTimeout(sndLose,700);
+   else if(!gg.over)setTimeout(sndDing,650);
+   render(gg.board,{title:esc(gg.host)+" vs "+esc(gg.guest||"…"),
+    status:familyStatus(gg,me),sub:familySub(gg,me),
+    canPlay:!gg.over&&eq(gg.turn,me)&&!!gg.guest,
+    sliderSide:gg.turn?sideOf(gg,gg.turn):other(gg.hostSide),
+    winCells:(winner(gg.board)||{}).cells,lastCol:m.col});
+   $("sub").setAttribute("data-base",familySub(gg,me));rtcPaint();
+   paintGameBtns(gg,me);
+  },
+  onState:function(st,info){
+   rtcStateLine=st==="connected"?
+    "\u26a1 Direct link"+(info.path?" \u00b7 "+info.path:"")+(info.rtt?" \u00b7 "+info.rtt+"ms":""):"";
+   rtcPaint();
+  }});
+ window.__c4Rtc=function(){return rtcLink?{state:rtcLink.state(),rtt:rtcLink.rtt(),path:rtcLink.path(),stats:rtcLink.stats}:null};
+}
 function refreshGame(){if(!mode||mode.kind!=="family")return Promise.resolve();
  var gid=mode.gid;
  return fetchRows().then(function(rows){
   if(rows===null||!mode||mode.kind!=="family"||mode.gid!==gid)return;
   var g=buildGames(rows)[mode.gid];
   if(!g){$("status").textContent="Setting up your game…";return}
+  /* a direct-link move may be ahead of the sheet: never flicker back */
+  if(mode.g&&g.moves.length<mode.g.moves.length&&!g.over)return;
   var me=myName(),mySide=sideOf(g,me);
   var isNew=g.moves.length>lastMoveCount&&lastMoveCount>=0;
   if(isNew&&g.moves.length){var lm=g.moves[g.moves.length-1];
@@ -1647,6 +1694,7 @@ function refreshGame(){if(!mode||mode.kind!=="family")return Promise.resolve();
    sliderSide:g.turn?sideOf(g,g.turn):other(g.hostSide),
    winCells:(winner(g.board)||{}).cells,
    lastCol:g.moves.length?g.moves[g.moves.length-1].col:-1});
+  $("sub").setAttribute("data-base",familySub(g,me));rtcEnsure(g);rtcPaint();
   paintGameBtns(g,me);
  })}
 function familyStatus(g,me){
@@ -2014,6 +2062,7 @@ function playCol(col){ac();
  render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
  paintGameBtns(g,myName());
+ if(rtcLink&&rtcGameId===g.gid)rtcLink.send({kind:"c4-move",gid:g.gid,by:myName(),col:col,n:n,sentAt:Date.now()});
  post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){refreshGame()});
 }
 /* Turn-reminder deep links (James, 24 Dec 15:27 PT): the site-wide

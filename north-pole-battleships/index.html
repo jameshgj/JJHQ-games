@@ -1429,6 +1429,7 @@ h1,#entryGames h2{color:#fff}
 <div id="gameSettingsPop" hidden role="dialog" aria-modal="true" aria-label="Battle settings"></div>
 <div id="endPop" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle"><div class="endCard" id="endCard"><div class="endMedal" id="endMedal"></div><div class="endTitle" id="endTitle"></div><p class="endSub" id="endSub"></p><div class="endStats" id="endStats"></div><button class="play" id="endRematch"></button><button class="chip" id="endBack"></button></div></div>
 <div id="toast" hidden><span id="toastText"></span><button id="toastBtn">OK</button></div>
+<script src="../rtc.js"></script>
 <script>
 "use strict";
 var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
@@ -3069,7 +3070,7 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
  else if(ts.kind==="mine"){st=ico("target")+"<span>Shoot the enemy! Tap a square, tap again to fire</span>";sub=""}
  else if(oppLive(g)){st=ico("hourglass")+"<span>"+esc(ts.opp)+" is planning…</span>";sub=""}
  else{st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to shoot…</span>";sub=""}
- $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
+ $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").innerHTML=(sub?esc(sub)+" ":"")+'<span id="rtcLine">'+esc(rtcStateLine)+"</span>";$("battleSub").style.cssText=rtcStateLine?"display:block!important;font-size:11px;opacity:.85;text-align:center;margin-top:2px":"";rtcEnsure(g);
  $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
   b.onclick=function(){sendReminder(g,b)}});
  var turnKey=g.winner?"done":ts.kind==="mine"?"mine":"theirs";
@@ -3572,8 +3573,34 @@ function flushPendingPosts(){
   /* no response: keep queued, next poll/visibility retries */})}
 function postMove(g,last){g.seq++;
  if(g.ai)return;
- queuePendingPost("bs-"+g.id,{t:"move",by:me,seq:g.seq,shots:maskEnc(g.myShots),hits:maskEnc(g.myHits),
-  radar:maskEnc(g.radar),wpn:g.wpn,specialUsed:!!g.specialUsed,turn:g.turn,winner:g.winner,last:last})}
+ var meta={t:"move",by:me,seq:g.seq,shots:maskEnc(g.myShots),hits:maskEnc(g.myHits),
+  radar:maskEnc(g.radar),wpn:g.wpn,specialUsed:!!g.specialUsed,turn:g.turn,winner:g.winner,last:last};
+ queuePendingPost("bs-"+g.id,meta);
+ /* direct fast path: same move, straight to their phone; the sheet
+    post above remains the record + fallback (James, 26 Dec) */
+ if(rtcLink&&rtcGameId===g.id)rtcLink.send({kind:"bs-move",gid:g.id,meta:meta,sentAt:Date.now()})}
+/* ---------- direct link (WebRTC, sheet signalling + fallback) ---------- */
+var rtcLink=null,rtcGameId=null,rtcOpp=null,rtcStateLine="";
+function rtcEnsure(g){
+ if(!g||g.ai||!window.JJHQ_RTC||!me||!g.opp||g.opp==="Anyone"||g.winner)return;
+ if(rtcLink&&rtcGameId===g.id&&rtcOpp===g.opp)return;
+ if(rtcLink)rtcLink.close();
+ rtcGameId=g.id;rtcOpp=g.opp;rtcStateLine="";
+ rtcLink=JJHQ_RTC.connect({ep:EP,board:"rtc-bs-"+g.id,me:me,opp:g.opp,
+  initiator:g.role==="creator",
+  onMessage:function(m){
+   if(!m||m.kind!=="bs-move"||m.gid!==g.id||!m.meta)return;
+   var gg=games[g.id];if(!gg)return;
+   /* apply through the exact sheet-sync path, just without the fetch */
+   syncGameOnce(g.id,false,gg,[{played_at:new Date().toISOString(),meta:m.meta}]);
+  },
+  onState:function(st,info){
+   rtcStateLine=st==="connected"?
+    "\u26a1 Direct link"+(info.path?" \u00b7 "+info.path:"")+(info.rtt?" \u00b7 "+info.rtt+"ms":""):"";
+   var el=$("rtcLine");if(el){el.textContent=rtcStateLine;var bs=$("battleSub");if(bs)bs.style.cssText=rtcStateLine?"display:block!important;font-size:11px;opacity:.85;text-align:center;margin-top:2px":""}
+  }});
+ window.__bsRtc=function(){return rtcLink?{state:rtcLink.state(),rtt:rtcLink.rtt(),path:rtcLink.path(),stats:rtcLink.stats}:null};
+}
 /* ---------- sync ---------- */
 function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve();
  if(syncInFlight[id])return syncInFlight[id]; /* never stack duplicate fetches */
@@ -3581,8 +3608,8 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
  _p.then(function(){if(syncInFlight[id]===_p)delete syncInFlight[id]},
          function(){if(syncInFlight[id]===_p)delete syncInFlight[id]});
  return _p}
-function syncGameOnce(id,quiet,g){
- return getBoard("bs-"+id).then(function(rows){
+function syncGameOnce(id,quiet,g,presetRows){
+ return (presetRows?Promise.resolve(presetRows):getBoard("bs-"+id)).then(function(rows){
   rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
   var changed=false,announce=null;
   var deletedBy=null;
