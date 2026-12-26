@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Pointless Exercise</title>
+<meta name="description" content="Slide your finger. Don't touch the sides!">
+<meta property="og:title" content="Pointless Exercise 👆">
+<meta property="og:description" content="Slide your finger. Don't touch the sides!">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fpointless-exercise%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Pointless Exercise — slide your finger, don't touch the sides!">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/pointless-exercise/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fpointless-exercise%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#241447;color:#fff;
+ font-family:"Baloo 2",system-ui,-apple-system,sans-serif;touch-action:manipulation;
+ -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+#stage{position:fixed;inset:0}
+canvas#game{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;
+ display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+.pill{background:rgba(20,10,45,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;
+ padding:6px 14px;font-weight:900;font-size:18px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+#hud .pill{pointer-events:auto}
+a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+#score{color:#ffe066}#hearts{color:#ff8fab;letter-spacing:1px;white-space:nowrap}#lvName{white-space:nowrap}
+#prog{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;height:12px;z-index:5;
+ background:rgba(20,10,45,.6);border:2px solid rgba(255,255,255,.3);border-radius:999px;overflow:hidden}
+#progFill{height:100%;width:0%;border-radius:999px;
+ background:linear-gradient(90deg,#58b368,#ffd93b,#f08a24);transition:width .15s linear}
+#banner{position:absolute;left:50%;top:24%;transform:translate(-50%,-50%) scale(.8);z-index:6;text-align:center;
+ font-size:clamp(36px,10.5vw,68px);font-weight:900;line-height:1.02;text-shadow:0 4px 0 rgba(0,0,0,.35);
+ opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;width:94vw}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#ffe9a8;margin-top:8px;background:rgba(20,10,45,.78);padding:4px 16px;border-radius:999px;text-shadow:none}
+#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);
+ z-index:6;pointer-events:none;white-space:nowrap}
+#entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:18px 16px;
+ background:radial-gradient(120% 90% at 50% 0%,#4b2a86 0%,#2a1454 55%,#170b33 100%)}
+#entry h1{font-size:clamp(42px,12.5vw,80px);margin:0;line-height:.95;letter-spacing:.5px;
+ background:linear-gradient(180deg,#fff3c4,#ffd93b 55%,#f08a24);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+#entry .tag{font-size:clamp(19px,5.4vw,29px);font-weight:900;color:#ffb3d1;margin:8px 0 0}
+#entry .sub{font-weight:800;color:#d9ccff;margin:4px 0 8px;font-size:16px}
+.maze-art{width:min(88vw,430px);height:auto}
+.march{stroke-dasharray:1 14;animation:march 1.1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-15}}
+.bob{animation:bob 1.7s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#play{width:92px;height:92px;border-radius:50%;border:4px solid rgba(255,255,255,.85);cursor:pointer;
+ background:rgba(255,255,255,.16);backdrop-filter:blur(3px);display:grid;place-items:center;margin-top:4px;
+ box-shadow:0 10px 30px rgba(0,0,0,.4);flex:none}
+#play svg{width:42px;height:42px;margin-left:6px}
+#play:active{transform:scale(.94)}
+#levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px;max-width:94vw}
+.lv{min-height:48px;border-radius:999px;border:3px solid rgba(255,255,255,.35);cursor:pointer;
+ background:rgba(20,10,45,.65);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:8px 14px}
+.lv.sel{border-color:#ffd93b;background:rgba(240,138,36,.35)}
+.lv:disabled{opacity:.45;cursor:default}
+#best{margin-top:12px;color:#2b2140;background:linear-gradient(180deg,#ffe9a8,#f5b942);
+ border:2px solid #fff3c4;font-size:16px}
+.chrome{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9;display:flex;gap:8px}
+.chrome .pill{width:48px;height:48px;padding:0;justify-content:center;font-size:22px}
+#sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;
+ background:rgba(10,4,30,.62)}
+.card{background:linear-gradient(180deg,#3a1e6e,#241447);border:3px solid rgba(255,255,255,.3);
+ border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;
+ box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.card h2{margin:0 0 8px;font-size:32px}
+.card p{font-weight:800;color:#e6dcff;margin:6px 0;font-size:17px}
+.card .stars{font-size:44px;letter-spacing:6px;margin:4px 0}
+.bigbtn{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;cursor:pointer;
+ border:3px solid #fff3c4;background:linear-gradient(180deg,#ffd93b,#f08a24);color:#2b2140;
+ font:inherit;font-weight:900;font-size:20px;padding:12px}
+.ghostbtn{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:999px;cursor:pointer;
+ border:3px solid rgba(255,255,255,.4);background:rgba(20,10,45,.6);color:#fff;
+ font:inherit;font-weight:900;font-size:18px;padding:10px}
+.bigbtn:disabled,.ghostbtn:disabled{opacity:.5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.bob,.march{animation:none}}
+@media (min-width:700px){
+ #entry h1{font-size:96px}.maze-art{width:min(70vw,620px)}#play{width:112px;height:112px}
+ #play svg{width:52px;height:52px}.lv{font-size:19px;min-height:56px;padding:10px 20px}
+}
+</style></head><body>
+<div id="stage">
+  <canvas id="game" aria-label="Pointless Exercise maze. Keep your finger inside the path."></canvas>
+  <div id="hud" hidden>
+    <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
+    <span class="pill" id="score">0</span>
+    <span class="pill" id="hearts">❤️❤️❤️</span>
+    <span style="flex:1"></span>
+    <span class="pill" id="lvName">🌻 Garden</span>
+  </div>
+  <div id="prog" hidden><div id="progFill"></div></div>
+  <div id="banner" aria-live="polite"></div>
+  <span class="pill" id="hint" hidden>👆 Put your finger on the green dot!</span>
+
+  <div id="entry">
+    <div class="chrome">
+      <button class="pill" id="gear" aria-label="Settings">⚙️</button>
+      <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
+    </div>
+    <svg class="maze-art" viewBox="0 0 400 190" aria-hidden="true">
+      <path d="M34 158 Q100 34 175 105 T315 72 Q345 58 366 80" fill="none" stroke="#3a2a63" stroke-width="58" stroke-linecap="round"/>
+      <path d="M34 158 Q100 34 175 105 T315 72 Q345 58 366 80" fill="none" stroke="#ffe9a8" stroke-width="40" stroke-linecap="round"/>
+      <path class="march" d="M34 158 Q100 34 175 105 T315 72 Q345 58 366 80" fill="none" stroke="#f08a24" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="52" cy="128" r="12" fill="#58b368" stroke="#fff" stroke-width="4"/>
+      <g class="bob"><path d="M338 22 v52" stroke="#8a5426" stroke-width="6" stroke-linecap="round"/><path d="M338 22 l42 13 -42 13z" fill="#e2574c"/></g>
+      <g class="bob" style="animation-delay:.3s">
+        <ellipse cx="205" cy="92" rx="21" ry="27" fill="#ffd9a0" stroke="#e8a54b" stroke-width="4"/>
+        <path d="M205 65 q-3 -16 10 -21" stroke="#e8a54b" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <circle cx="197" cy="86" r="3.4" fill="#2b2140"/><circle cx="213" cy="86" r="3.4" fill="#2b2140"/>
+        <path d="M197 102 q8 7 16 0" fill="none" stroke="#2b2140" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="186" cy="97" r="5.5" fill="#ffb3d1"/><circle cx="224" cy="97" r="5.5" fill="#ffb3d1"/>
+      </g>
+      <path class="bob" style="animation-delay:.55s" d="M96 26 l3 7 7.6 1-5.5 5.3 1.4 7.5-6.5-3.7-6.5 3.7 1.4-7.5L85.4 34 93 33z" fill="#f5b942"/>
+      <circle cx="300" cy="150" r="6" fill="#35a7e8"/><circle cx="120" cy="168" r="5" fill="#ef476f"/>
+    </svg>
+    <h1>POINTLESS<br>EXERCISE</h1>
+    <p class="tag">Slide your finger. Don't touch the sides!</p>
+    <p class="sub">The maze moves — you just wiggle 👆</p>
+    <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
+    <div id="levels" role="group" aria-label="Choose a level"></div>
+    <span class="pill" id="best">🏆 Best: 0</span>
+  </div>
+
+  <div id="sheet" hidden><div class="card" id="card"></div></div>
+</div>
+<script>
+"use strict";
+/* POINTLESS EXERCISE prototype (James, 25 Dec 2026) — finger stays on
+   the glass, the maze scrolls underneath, touch a side and you're out
+   (a heart, back to the last checkpoint). Themed levels like HumBird:
+   wider/narrower, slower/faster, moving widths and zigzags, checkpoint
+   dings, stars to steer for. Touch is locked to the game (touch-action
+   none + pointer capture + no scroll/zoom) so sliding never scrolls
+   the page. Unreleased prototype — tile stays Coming soon. */
+var $=function(id){return document.getElementById(id);};
+var LEVELS=[
+ {name:"Sunny Garden",icon:"🌻",theme:"pointless1",half:.28,speed:.155,len:5.6,amp:.16,wave:2.6,shape:"sine",
+  bg:["#2e7d4f","#17452c"],edge:"#3a2a63",path:"#ffe9a8",dash:"#f08a24",deco:"🌻🌷🦋🌼"},
+ {name:"Jelly Wobble",icon:"🍮",theme:"pointless2",half:.245,speed:.175,len:6.2,amp:.20,wave:2.2,shape:"jelly",
+  bg:["#b03a7a","#5c1740"],edge:"#4a1030",path:"#ffd6ec",dash:"#e85d9e",deco:"🍮🍓🍬🧁"},
+ {name:"Lava Caves",icon:"🌋",theme:"pointless3",half:.21,speed:.195,len:6.8,amp:.22,wave:1.9,shape:"sine2",
+  bg:["#5c2410","#2a0d04"],edge:"#1c0703",path:"#ffd9a0",dash:"#e2574c",deco:"🌋🔥🪨✨"},
+ {name:"Space Zigzag",icon:"🚀",theme:"pointless4",half:.185,speed:.215,len:7.4,amp:.24,wave:1.55,shape:"zig",
+  bg:["#1d2a6e","#0a0f33"],edge:"#05081f",path:"#cfe6ff",dash:"#35a7e8",deco:"🚀⭐🪐🌙"},
+ {name:"Rainbow Rush",icon:"🌈",theme:"pointless5",half:.16,speed:.24,len:8.0,amp:.25,wave:1.35,shape:"zig2",
+  bg:["#4b2a86","#1d0b40"],edge:"#2b1454",path:"#fff3c4",dash:"#ef476f",deco:"🌈⭐🎈🍭"}
+];
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var unlocked=store.get("pe_unlocked",1), bests=store.get("pe_bests",{});
+var sel=Math.min(store.get("pe_level",0),unlocked-1);
+var muted=store.get("pe_sound",1)===0;
+
+var cv=$("game"),ctx=cv.getContext("2d");
+var W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+addEventListener("resize",resize);
+
+/* ---- audio: own synth dings, music via shared music.js ---- */
+var audio=null,master=null;
+function ensureAudio(){if(audio){if(audio.state==="suspended")audio.resume();return;}
+ try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+ master=audio.createGain();master.gain.value=.9;
+ var comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);}
+function tone(f,dur,delay,type,vol,slideTo){if(!audio||muted)return;
+ var t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
+ o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.16,t+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
+function noiseBurst(dur,vol,freq){if(!audio||muted)return;
+ var n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ var src=audio.createBufferSource();src.buffer=buf;
+ var f=audio.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;
+ var g=audio.createGain();g.gain.value=vol||.2;
+ src.connect(f);f.connect(g);g.connect(master);src.start();}
+function ding(n){var base=[784,880,988,1175,1319,1568][Math.min(n,5)];
+ tone(base,.4,0,"sine",.17);tone(base*2,.3,.02,"sine",.06);tone(base*1.5,.35,.07,"triangle",.09);}
+function starPling(){tone(1568,.25,0,"sine",.13);tone(2093,.35,.06,"sine",.10);}
+function splat(){noiseBurst(.22,.3,320);tone(240,.35,0,"sawtooth",.11,65);tone(160,.3,.05,"square",.05,55);}
+function fanfare(){[523,659,784,1047,784,1047].forEach(function(f,i){tone(f,.32,i*.13,"triangle",.16);});
+ tone(1319,.6,.8,"sine",.14);noiseBurst(.4,.08,4000);}
+function goBeep(){tone(880,.18,0,"sine",.15);tone(1319,.3,.14,"sine",.15);}
+
+/* ---- track geometry ---- */
+var G=null;
+function anchorY(){return H*.72;}
+function trackLen(){return G.lv.len*H;}
+function centerX(d){
+ var lv=G.lv,t=d/(lv.wave*H)*Math.PI*2,amp=lv.amp*W,s;
+ if(lv.shape==="zig")s=Math.asin(Math.sin(t))*(2/Math.PI);
+ else if(lv.shape==="zig2")s=Math.asin(Math.sin(t))*(2/Math.PI)*.8+Math.sin(t*2)*.2;
+ else if(lv.shape==="sine2")s=Math.sin(t)*.78+Math.sin(t*2.3+1.2)*.22;
+ else if(lv.shape==="jelly")s=Math.sin(t)*.85+Math.sin(t*3.1)*.15;
+ else s=Math.sin(t);
+ var x=W/2+amp*s,half=halfW(d);
+ return Math.max(half+6,Math.min(W-half-6,x));}
+function halfW(d){
+ var lv=G.lv,h=lv.half*W;
+ if(lv.shape==="jelly")h*=1+.16*Math.sin(d/(.55*H)*Math.PI*2+G.t*3.2);
+ if(lv.shape==="zig2")h*=1+.10*Math.sin(d/(.8*H)*Math.PI*2);
+ /* gentle pinch gates later in each level */
+ var frac=d/trackLen();
+ if(frac>.45)h*=1-.14*Math.max(0,Math.sin((frac-.45)/.55*Math.PI*3));
+ return Math.max(h,54);}
+function distAtY(y){return G.progress+(anchorY()-y);}
+function yAtDist(d){return anchorY()-(d-G.progress);}
+
+function newGame(lvIdx){
+ var lv=LEVELS[lvIdx],len=lv.len*H;
+ var cps=[],stars=[],i;
+ for(i=1;i<=4;i++)cps.push({d:len*i/5,hit:false});
+ for(i=0;i<14;i++){var d=len*(.06+.88*i/13);
+  stars.push({d:d,off:(i%3-1)*.55,taken:false});}
+ G={lv:lv,idx:lvIdx,progress:0,score:0,hearts:3,cp:0,cps:cps,stars:stars,
+    finger:null,running:false,started:false,over:false,t:0,lastTs:0,
+    trail:[],flash:0,graceUntil:0,starCount:0,startAt:0,elapsed:0};}
+function banner(main,sub,ms){var b=$("banner");
+ b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
+ clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
+function hud(){$("score").textContent=G.score;
+ $("hearts").textContent="❤️".repeat(Math.max(G.hearts,0))+"🖤".repeat(3-Math.max(G.hearts,0));
+ $("lvName").textContent=G.lv.icon+" "+(G.idx+1);
+ $("progFill").style.width=Math.min(100,G.progress/trackLen()*100)+"%";}
+
+function startLevel(idx){
+ sel=idx;store.set("pe_level",idx);newGame(idx);
+ $("entry").hidden=true;$("sheet").hidden=true;
+ $("hud").hidden=false;$("prog").hidden=false;$("hint").hidden=false;
+ $("hint").textContent="👆 Put your finger on the green dot!";
+ if(window.JJHQMusic)JJHQMusic.setTheme(G.lv.theme);
+ banner(G.lv.icon+" "+G.lv.name,"Slide your finger — don't touch the sides!",1500);
+ hud();draw();requestAnimationFrame(loop);}
+function endToEntry(){
+ G=null;$("hud").hidden=true;$("prog").hidden=true;$("hint").hidden=true;
+ $("sheet").hidden=true;$("entry").hidden=false;renderEntry();
+ if(window.JJHQMusic)JJHQMusic.setTheme(LEVELS[sel].theme);draw();}
+function finish(win){
+ G.over=true;G.running=false;
+ var secs=Math.round(G.elapsed);
+ if(win){fanfare();G.score+=G.hearts*150;
+   if(!bests[G.idx]||G.score>bests[G.idx])bests[G.idx]=G.score;
+   store.set("pe_bests",bests);
+   if(G.idx+2>unlocked&&G.idx+1<LEVELS.length){unlocked=G.idx+2;store.set("pe_unlocked",unlocked);}}
+ else splat();
+ hud();
+ var stars=win?(G.hearts===3?3:G.hearts===2?2:1):0;
+ var hasNext=win&&G.idx+1<LEVELS.length;
+ $("card").innerHTML=
+  "<h2>"+(win?"🏁 You made it!":"💥 Out of hearts!")+"</h2>"+
+  (win?'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</div>":"")+
+  "<p>"+G.lv.icon+" "+G.lv.name+"</p>"+
+  "<p>Score <b>"+G.score+"</b> · ⭐ "+G.starCount+" · ⏱ "+secs+"s</p>"+
+  (win&&hasNext?"<p>🔓 "+LEVELS[G.idx+1].icon+" "+LEVELS[G.idx+1].name+" unlocked!</p>":"")+
+  (hasNext?'<button class="bigbtn" id="nextBtn">▶ Next level</button>':"")+
+  '<button class="'+(hasNext?"ghostbtn":"bigbtn")+'" id="againBtn">↻ Play again</button>'+
+  '<button class="ghostbtn" id="menuBtn">Levels</button>';
+ $("sheet").hidden=false;
+ /* finish tap-through guard: last slide taps can't hit buttons */
+ var btns=$("card").querySelectorAll("button");
+ btns.forEach(function(b){b.disabled=true;});
+ setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},1200);
+ var idx=G.idx;
+ if(hasNext)$("nextBtn").onclick=function(){ensureAudio();startLevel(idx+1);};
+ $("againBtn").onclick=function(){ensureAudio();startLevel(idx);};
+ $("menuBtn").onclick=endToEntry;}
+function hitSide(){
+ if(G.over||G.t<G.graceUntil)return;
+ G.hearts--;G.flash=1;splat();
+ if(navigator.vibrate)navigator.vibrate(120);
+ hud();
+ if(G.hearts<=0){banner("💥 Ouch!","No hearts left",1200);setTimeout(function(){finish(false);},900);G.running=false;return;}
+ banner("💥 Ouch!","Back to the checkpoint — finger on the dot!",1300);
+ G.progress=G.cp>0?G.cps[G.cp-1].d:0;
+ G.cps.forEach(function(c,i){c.hit=i<G.cp;});
+ G.running=false;G.started=false;G.finger=null;G.trail=[];
+ $("hint").hidden=false;$("hint").textContent="👆 Finger on the green dot to go again!";}
+
+/* ---- main loop ---- */
+function loop(ts){
+ if(!G||G.over&&$("sheet").hidden===false){draw();return;}
+ var dt=G.lastTs?Math.min((ts-G.lastTs)/1000,.05):0;G.lastTs=ts;G.t+=dt;
+ if(G.running&&G.finger){
+   G.progress+=G.lv.speed*H*dt;G.elapsed+=dt;
+   G.score+=Math.round(G.lv.speed*H*dt/6);
+   var d=distAtY(G.finger.y),off=Math.abs(G.finger.x-centerX(d));
+   if(off>halfW(d)-8)hitSide();
+   G.cps.forEach(function(c,i){
+     if(!c.hit&&G.progress>=c.d){c.hit=true;G.cp=i+1;G.score+=100;ding(i);
+       banner("🔔 Checkpoint!","+"+100+" — keep wiggling!",900);}});
+   G.stars.forEach(function(s){
+     if(s.taken)return;
+     var sx=centerX(s.d)+s.off*halfW(s.d)*.8;
+     if(Math.abs(d-s.d)<46&&Math.abs(G.finger.x-sx)<48){
+       s.taken=true;G.starCount++;G.score+=50;starPling();}});
+   if(G.progress>=trackLen()){G.progress=trackLen();finish(true);}
+   hud();
+ }
+ if(G.flash>0)G.flash=Math.max(0,G.flash-dt*2.2);
+ draw();
+ if(G)requestAnimationFrame(loop);}
+
+/* ---- drawing ---- */
+function draw(){
+ var lv=G?G.lv:LEVELS[sel];
+ var grad=ctx.createLinearGradient(0,0,0,H);
+ grad.addColorStop(0,lv.bg[0]);grad.addColorStop(1,lv.bg[1]);
+ ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ /* decorations drifting with the world */
+ ctx.font="30px serif";ctx.textAlign="center";
+ var deco=[...lv.deco],step=150,base=G?G.progress:performance.now()/60;
+ for(var i=0;i<Math.ceil(H/step)+2;i++){
+   var wy=i*step+(base%step),seed=Math.floor(base/step)+i;
+   var x1=((seed*137)%100)/100*W,x2=((seed*251+40)%100)/100*W;
+   ctx.globalAlpha=.5;ctx.fillText(deco[Math.abs(seed)%deco.length],x1,wy);
+   ctx.globalAlpha=.35;ctx.fillText(deco[Math.abs(seed+2)%deco.length],x2,wy+70);}
+ ctx.globalAlpha=1;
+ if(!G)return;
+ /* path: border stroke, inner stroke, marching centre dashes */
+ var pts=[];for(var y=-30;y<=H+30;y+=14)pts.push([centerX(distAtY(y)),y,halfW(distAtY(y))]);
+ function strokePath(extra,color,dash){
+   ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+   ctx.lineJoin="round";ctx.lineCap="round";
+   ctx.strokeStyle=color;ctx.setLineDash(dash||[]);
+   /* width varies along the path — stroke in segments */
+   for(var i=1;i<pts.length;i++){ctx.beginPath();
+     ctx.moveTo(pts[i-1][0],pts[i-1][1]);ctx.lineTo(pts[i][0],pts[i][1]);
+     ctx.lineWidth=(pts[i][2]+extra)*2;ctx.stroke();}
+   ctx.setLineDash([]);}
+ strokePath(11,lv.edge);strokePath(0,lv.path);
+ /* rainbow rush: coloured centre bands */
+ if(G.idx===4){var cols=["#ef476f","#f08a24","#ffd93b","#58b368","#35a7e8"];
+   for(var i=1;i<pts.length;i++){ctx.beginPath();
+     ctx.moveTo(pts[i-1][0],pts[i-1][1]);ctx.lineTo(pts[i][0],pts[i][1]);
+     ctx.strokeStyle=cols[Math.abs(Math.floor((distAtY(pts[i][1]))/90))%5];
+     ctx.lineWidth=10;ctx.lineCap="round";ctx.stroke();}}
+ ctx.beginPath();pts.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+ ctx.strokeStyle=lv.dash;ctx.lineWidth=5;ctx.lineCap="round";
+ ctx.setLineDash([1,16]);ctx.lineDashOffset=-(G.progress%17);ctx.stroke();ctx.setLineDash([]);
+ /* checkpoints + finish gate */
+ G.cps.forEach(function(c){var y=yAtDist(c.d);if(y<-40||y>H+40)return;
+   var x=centerX(c.d),h=halfW(c.d);
+   ctx.strokeStyle=c.hit?"#58b368":"#fff";ctx.lineWidth=5;ctx.setLineDash([8,7]);
+   ctx.beginPath();ctx.moveTo(x-h,y);ctx.lineTo(x+h,y);ctx.stroke();ctx.setLineDash([]);
+   ctx.font="26px serif";ctx.fillText(c.hit?"✅":"🔔",x+h-6,y-10);});
+ var fy=yAtDist(trackLen());
+ if(fy>-60&&fy<H+60){var fx=centerX(trackLen()),fh=halfW(trackLen());
+   for(var r=0;r<2;r++)for(var cI=0;cI<8;cI++){
+     ctx.fillStyle=(r+cI)%2?"#2b2140":"#fff";
+     ctx.fillRect(fx-fh+cI*(fh*2/8),fy-14+r*14,fh*2/8,14);}
+   ctx.font="34px serif";ctx.fillText("🏁",fx,fy-26);}
+ /* stars */
+ ctx.font="30px serif";
+ G.stars.forEach(function(s){if(s.taken)return;var y=yAtDist(s.d);
+   if(y<-40||y>H+40)return;
+   var x=centerX(s.d)+s.off*halfW(s.d)*.8;
+   ctx.fillText("⭐",x,y+10+Math.sin(G.t*4+s.d)*3);});
+ /* start dot */
+ if(!G.started){var sy=anchorY(),sx=centerX(G.progress);
+   ctx.beginPath();ctx.arc(sx,sy,30+Math.sin(G.t*5)*5,0,7);
+   ctx.fillStyle="rgba(88,179,104,.35)";ctx.fill();
+   ctx.beginPath();ctx.arc(sx,sy,17,0,7);ctx.fillStyle="#58b368";ctx.fill();
+   ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
+   ctx.font="24px serif";ctx.fillText("👆",sx,sy+8);}
+ /* finger trail + fingertip ring (bigger than the fingertip) */
+ if(G.trail.length>1){ctx.beginPath();
+   G.trail.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+   ctx.strokeStyle="rgba(240,138,36,.55)";ctx.lineWidth=9;ctx.lineCap="round";ctx.stroke();}
+ if(G.finger){var f=G.finger;
+   ctx.beginPath();ctx.arc(f.x,f.y,34,0,7);
+   ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+   ctx.beginPath();ctx.arc(f.x,f.y,26,0,7);
+   ctx.strokeStyle="#f08a24";ctx.lineWidth=4;ctx.stroke();
+   ctx.beginPath();ctx.arc(f.x,f.y,7,0,7);ctx.fillStyle="#ffd9a0";ctx.fill();}
+ if(G.flash>0){ctx.fillStyle="rgba(226,87,76,"+(G.flash*.45)+")";ctx.fillRect(0,0,W,H);}
+}
+
+/* ---- finger input: locked to the game, never scrolls ---- */
+var activePointer=null;
+cv.addEventListener("pointerdown",function(e){
+ e.preventDefault();ensureAudio();
+ if(!G||G.over||activePointer!==null)return;
+ activePointer=e.pointerId;
+ try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ var x=e.clientX,y=e.clientY;
+ if(!G.started){
+   var sx=centerX(G.progress),sy=anchorY();
+   if(Math.hypot(x-sx,y-sy)>Math.max(halfW(G.progress),70)){
+     banner("👆 Start on the dot!","Green dot, then slide!",900);activePointer=null;return;}
+   G.started=true;G.running=true;G.graceUntil=G.t+.6;
+   $("hint").hidden=true;goBeep();banner("GO! 🏃","Don't touch the sides!",800);}
+ else if(!G.running){ /* resume after a lift: finger must be in the path */
+   var d=distAtY(y);
+   if(Math.abs(x-centerX(d))>halfW(d)-10){
+     banner("👆 Back in the path!","Put your finger inside the maze",900);
+     activePointer=null;return;}
+   G.running=true;G.graceUntil=G.t+.4;$("hint").hidden=true;goBeep();}
+ G.finger={x:x,y:y};G.trail=[[x,y]];
+},{passive:false});
+cv.addEventListener("pointermove",function(e){
+ e.preventDefault();
+ if(!G||e.pointerId!==activePointer||!G.finger)return;
+ G.finger.x=e.clientX;G.finger.y=e.clientY;
+ G.trail.push([e.clientX,e.clientY]);
+ if(G.trail.length>26)G.trail.shift();
+},{passive:false});
+function lift(e){
+ if(e.pointerId!==activePointer)return;
+ activePointer=null;
+ if(!G||G.over)return;
+ G.finger=null;G.trail=[];
+ if(G.running){G.running=false;
+   $("hint").hidden=false;
+   $("hint").textContent="⏸️ Paused — finger back in the path!";
+   banner("⏸️ Paused","Finger back in the path to keep going",1100);}}
+cv.addEventListener("pointerup",lift);
+cv.addEventListener("pointercancel",lift);
+document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
+document.addEventListener("gesturestart",function(e){e.preventDefault();});
+document.addEventListener("dblclick",function(e){e.preventDefault();});
+document.addEventListener("contextmenu",function(e){e.preventDefault();});
+
+/* ---- entry ---- */
+function renderEntry(){
+ var box=$("levels");box.innerHTML="";
+ LEVELS.forEach(function(lv,i){
+   var b=document.createElement("button");b.className="lv"+(i===sel?" sel":"");
+   b.textContent=(i<unlocked?lv.icon+" "+(i+1):"🔒 "+(i+1));
+   b.setAttribute("aria-label",lv.name+(i<unlocked?"":" — locked"));
+   b.disabled=i>=unlocked;
+   b.onclick=function(){ensureAudio();sel=i;store.set("pe_level",i);
+     if(window.JJHQMusic)JJHQMusic.setTheme(lv.theme);renderEntry();draw();};
+   box.appendChild(b);});
+ var best=bests[sel]||0;
+ $("best").textContent="🏆 "+LEVELS[sel].name+" best: "+best;}
+$("play").onclick=function(){ensureAudio();startLevel(sel);};
+$("gear").onclick=function(){
+ ensureAudio();
+ $("card").innerHTML="<h2>⚙️ Settings</h2>"+
+  "<p>👆 Finger down on the green dot, slide to steer.<br>"+
+  "🔔 Checkpoints ding. ⭐ Stars are worth 50.<br>"+
+  "💥 Touch a side = lose a heart.<br>"+
+  "⏸️ Lift your finger to pause.</p>"+
+  '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
+  '<button class="ghostbtn" id="closeBtn">Done</button>';
+ $("sheet").hidden=false;
+ $("soundBtn").onclick=function(){muted=!muted;store.set("pe_sound",muted?0:1);
+   this.textContent=muted?"🔇 Sound: off":"🔊 Sound: on";if(!muted)ding(2);};
+ $("closeBtn").onclick=function(){$("sheet").hidden=true;};};
+
+resize();renderEntry();draw();
+/* entry backdrop gently animates behind the menu */
+(function idle(){if(!G){draw();requestAnimationFrame(idle);}})();
+if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
+/* test hook */
+window.__pointless={state:function(){return G?{progress:G.progress,score:G.score,
+ hearts:G.hearts,running:G.running,started:G.started,over:G.over,cp:G.cp,
+ stars:G.starCount,level:G.idx}:null;},
+ centerAt:function(y){return G?centerX(distAtY(y)):null;},
+ halfAt:function(y){return G?halfW(distAtY(y)):null;},
+ anchorY:anchorY,trackLen:function(){return G?trackLen():0;}};
+</script>
+<script src="../music.js"></script>
+<script>if(window.JJHQMusic)JJHQMusic.start(["pointless1","pointless2","pointless3","pointless4","pointless5"][Math.min(JSON.parse(localStorage.getItem("pe_level")||"0"),4)]);</script>
+<script src="../updates.js" defer></script>
+</body></html>

@@ -84,10 +84,29 @@ T.carcollector={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"
  chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]]],
  mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,84,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,79,1],[2,83,1.5],[3.5,81,.5]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,76,1],[2,72,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,74,4]]]};
 T.humbird=T.humbird1;
+/* Pointless Exercise — one loop per level (James, 25 Dec 2026):
+   1 Sunny Garden flute, 2 Jelly Wobble marimba waltz, 3 Lava Caves
+   reed, 4 Space Zigzag sparse music box, 5 Rainbow Rush bells. */
+T.pointless1={bpm:108,bpb:4,lead:"flute",accomp:"pluck",pad:"strings",perc:"shaker",bed:"wind",wet:.3,decay:2.4,duck:.2,
+ chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
+ mel:[[[0,72,.5],[.5,76,.5],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1.5],[3.5,74,.5]],[[0,72,2],[2,69,1],[3,65,1]],[[0,72,.5],[.5,76,.5],[1,79,1],[2,84,1],[3,79,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
+T.pointless2={bpm:150,bpb:3,lead:"marimba",accomp:"box",pad:"strings",perc:"wood",bed:null,wet:.34,decay:2.6,duck:.2,
+ chords:[[41,[53,57,60]],[46,[58,62,65]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]],[41,[53,57,60]],[46,[58,62,65]],[48,[55,60,64]]],
+ mel:[[[0,69,1],[1,72,1],[2,77,1]],[[0,74,1.5],[1.5,70,.5],[2,65,1]],[[0,69,1],[1,72,1],[2,69,1]],[[0,67,2],[2,64,1]],[[0,69,1],[1,74,1],[2,79,1]],[[0,77,1.5],[1.5,74,.5],[2,69,1]],[[0,70,1],[1,74,1],[2,72,1]],[[0,69,3]]]};
+T.pointless3={bpm:100,bpb:4,swing:.12,lead:"reed",accomp:"piano",pad:null,perc:"brush",bed:"cave",wet:.3,decay:2.2,duck:.18,walk:true,
+ chords:[[38,[50,53,57]],[41,[53,57,60]],[43,[55,59,62]],[45,[57,60,64]],[38,[50,53,57]],[46,[58,62,65]],[41,[53,57,60]],[43,[55,59,62]]],
+ mel:[[[0,62,1],[1,65,1],[2,69,1.5],[3.5,68,.5]],[[0,65,2],[2,62,1],[3,60,1]],[[0,62,1],[1,67,1],[2,71,1],[3,67,1]],[[0,69,2],[2,64,2]],[[0,62,1],[1,65,1],[2,69,1],[3,74,1]],[[0,72,1.5],[1.5,70,.5],[2,65,2]],[[0,65,1],[1,62,1],[2,60,1],[3,62,1]],[[0,59,2],[2,55,2]]]};
+T.pointless4={bpm:76,bpb:4,lead:"box",accomp:"box",pad:"strings",perc:null,bed:"cave",wet:.48,decay:3.8,duck:.22,sparse:true,
+ chords:[[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]],[40,[52,56,59]],[45,[57,60,64]],[48,[55,60,64]],[43,[55,59,62]],[40,[52,56,59]]],
+ mel:[[[0,69,1],[1,76,1],[2,72,2]],[[0,77,2],[3,72,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,71,3]],[[0,69,1],[1,81,1],[2,76,2]],[[0,79,2],[2,72,2]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,68,4]]]};
+T.pointless5={bpm:140,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:2.8,duck:.2,
+ chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[50,[57,62,65]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
+ mel:[[[0,72,.5],[.5,76,.5],[1,79,1],[2,84,1],[3,79,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,.5],[.5,81,.5],[1,84,1],[2,81,1],[3,76,1]],[[0,77,2],[2,72,2]],[[0,74,.5],[.5,79,.5],[1,83,1],[2,86,1],[3,83,1]],[[0,84,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
- elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])",carcollector:"#screen-game.active"};
+ elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])",carcollector:"#screen-game.active",
+ pointless1:"#hud:not([hidden])",pointless2:"#hud:not([hidden])",pointless3:"#hud:not([hidden])",pointless4:"#hud:not([hidden])",pointless5:"#hud:not([hidden])"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":name}
+function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":(/^pointless[1-5]$/.test(name)?"pointless":name)}
 function mutedFor(name){
  name=baseName(name);
  try{
@@ -103,6 +122,7 @@ function mutedFor(name){
   if(name==="nerf"){var n=JSON.parse(ls("nerf-settings-v1")||"{}");return n.sound===false}
   if(name==="redlight"){var rl=JSON.parse(ls("rlgl-settings")||"{}");return !!rl.muted}
   if(name==="carcollector")return ls("cc_sound")==="0";
+  if(name==="pointless")return ls("pe_sound")==="0";
   if(name==="leaderboards"||name==="home")return ls("jjhq_sound_off")==="1";
  }catch(e){}
  return false}
