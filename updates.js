@@ -366,6 +366,9 @@ var UPDATES={
     if(/(^|\s)(gearBtn|gear-btn|entryGear|open-settings)(\s|$)/.test(el.className||""))return true;
     if(/^(gearBtn|gear-btn|entryGear|settingsBtn|open-settings|pagesToggle|gear-entry|gearBtnEntry|grownBtn|gear)$/.test(el.id||""))return true;
     return /^(settings|game settings|battle settings|open settings|settings and|how to play and settings|grown-up settings)/i.test(el.getAttribute("aria-label")||"")}
+  function isHow(el){
+    if(/^(howBtn|chromeHow)$/.test(el.id||""))return true;
+    return /^how to play$/i.test(el.getAttribute("aria-label")||"")}
   function rect(el){return el.getBoundingClientRect()}
   function chrome(el){
     var r=rect(el),cs=getComputedStyle(el);
@@ -416,7 +419,7 @@ var UPDATES={
     var els=document.querySelectorAll("a,button,[role=button]");
     for(var i=0;i<els.length;i++){
       var el=els[i];
-      if(el===home||el===gear)continue;
+      if(el===home||el===gear||el.getAttribute("data-jjhq-how"))continue;
       if(el.contains(home)||home.contains(el))continue;
       if(el.closest&&el.closest("#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast"))continue;
       var r=rect(el),cs=getComputedStyle(el);
@@ -429,10 +432,11 @@ var UPDATES={
     if(running||!document.body)return;running=true;
     try{
       var els=document.querySelectorAll("a,button,[role=button]");
-      var homes=[],gears=[],i,el;
+      var homes=[],gears=[],hows=[],i,el;
       for(i=0;i<els.length;i++){el=els[i];
         if(isHome(el)&&chrome(el))homes.push(el);
-        else if(isGear(el)&&chrome(el))gears.push(el)}
+        else if(isGear(el)&&chrome(el))gears.push(el);
+        else if(isHow(el)&&chrome(el))hows.push(el)}
       homes.forEach(function(home){
         var hr=rect(home),vw=innerWidth;
         var gear=null,best=1e9;
@@ -481,6 +485,25 @@ var UPDATES={
             "px + env(safe-area-inset-right,0px))","important");
           mute.style.setProperty("top","calc("+top+
             "px + env(safe-area-inset-top,0px))","important");}
+        /* Consolidated how-to ? (James, 26 Dec): where a game has
+           a top ? button it joins the same cluster — same size,
+           dark-glass shading, 8px gap left of mute, glyph dead
+           centre — instead of each game styling its own. */
+        var how=null;
+        hows.forEach(function(hb){
+          var hbR=rect(hb);
+          if(Math.abs(hbR.top-hr.top)<28)how=hb});
+        if(how){
+          if(!document.getElementById("jjhq-how-css")){
+            var hs=document.createElement("style");hs.id="jjhq-how-css";
+            hs.textContent="[data-jjhq-how]{font-size:0!important;line-height:1!important}"+
+             "[data-jjhq-how]::after{content:'?'!important;display:grid!important;"+
+             "place-items:center!important;width:100%!important;height:100%!important;"+
+             "font-size:27px!important;font-weight:900!important;line-height:1!important;"+
+             "color:#fff!important;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif!important}";
+            (document.head||document.documentElement).appendChild(hs)}
+          how.setAttribute("data-jjhq-how","1");
+          pin(how,right+(gear?3:2)*(w+8),top);uniform(how,w);}
       });
     }catch(e){}
     running=false}
@@ -526,6 +549,24 @@ var UPDATES={
     "tesla-dash":"JJHQ Drive","shush-silly-duck":"Shush, Silly Duck!",
     "car-collector":"Catchy Car"};
   var gameName=NAMES[slug]||(document.title||"this game").replace(/\s*[—|].*$/,"").trim()||"this game";
+  /* Relevant mini tile icon per game (James, 26 Dec: not a random
+     controller) + the homepage POP balloon for JJHQ homepage. */
+  var TILE_ICON={"fingering-it":"👍","in-your-face":"🤪",
+    "north-pole-battleships":"🚢","connect-four":"🔴",
+    "brighton-seagull":"🐦","critter-rescue":"🐹",
+    "humbird":"🐤","christmas":"🎄","minecraft":"⛏️",
+    "rawr":"🍔","real-dream":"🌙","talk-draw":"🎨",
+    "red-light":"🚦","nerf":"🎯","adventure":"🗺️",
+    "elf-bowling":"🎳","pocket-pal":"🥚",
+    "rock-paper-scissors":"✊","tesla-dash":"🚗",
+    "shush-silly-duck":"🦆","car-collector":"🚙"};
+  var BALLOON='<svg viewBox="0 0 100 100" aria-hidden="true">'+
+    '<path d="M50 4C72 4 86 22 86 44C86 68 66 82 50 88C34 82 14 68 14 44C14 22 28 4 50 4Z" fill="#f43f7f"/>'+
+    '<ellipse cx="34" cy="30" rx="9" ry="17" fill="#fff" opacity=".55" transform="rotate(-18 34 30)"/>'+
+    '<path d="M34 44q4-5 8 0M58 44q4-5 8 0" fill="none" stroke="#5c0a30" stroke-width="3" stroke-linecap="round"/>'+
+    '<circle cx="30" cy="56" r="5" fill="#ffabc7"/><circle cx="70" cy="56" r="5" fill="#ffabc7"/>'+
+    '<text x="50" y="74" text-anchor="middle" font-size="17" font-weight="900" fill="#fff" stroke="#8e0e4a" stroke-width="3" paint-order="stroke">POP!</text>'+
+    '<path d="M44 88h12l-6 8z" fill="#8e0e4a"/></svg>';
   function visible(el){if(!el||el.hidden)return false;
     var cs=getComputedStyle(el);
     if(cs.display==="none"||cs.visibility==="hidden"||cs.opacity==="0")return false;
@@ -597,6 +638,7 @@ var UPDATES={
       "-webkit-tap-highlight-color:transparent}"+
      "#jjhq-home-menu button:active{transform:scale(.98)}"+
      "#jjhq-home-menu button:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}"+
+     "#jjhq-home-menu .jhm-ic svg{width:40px;height:40px;display:block}"+
      "#jjhq-home-menu .jhm-ic{font-size:30px;line-height:1;flex:none;width:44px;"+
       "height:44px;display:grid;place-items:center;border-radius:14px;"+
       "background:rgba(255,255,255,.18)}"+
@@ -641,11 +683,11 @@ var UPDATES={
     card.innerHTML=html;return card}
   function showMenu(){
     pendingDest=null;
-    var card=render("<h2>🏠 Where to?</h2>"+
+    var card=render("<h2>Where to?</h2>"+
       '<p class="jhm-sub">You tapped Home</p>');
-    card.appendChild(btn("jhm-game","🎮",gameName+" menu",
+    card.appendChild(btn("jhm-game",TILE_ICON[slug]||"🎮",gameName+" menu",
       "Back to the start of this game",function(){choose("game")}));
-    card.appendChild(btn("jhm-jjhq","🏡","JJHQ homepage",
+    card.appendChild(btn("jhm-jjhq",BALLOON,"JJHQ homepage",
       "All the games & books",function(){choose("jjhq")}));
     card.appendChild(btn("jhm-stay","","✕ Keep playing","",close));
     open()}
