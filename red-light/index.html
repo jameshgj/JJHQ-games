@@ -802,6 +802,25 @@
   .move-meter .track { position: relative; height: 14px; border-radius: 4px; background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.55); overflow: hidden; margin-top: 3px; }
   .move-meter .fill { height: 100%; width: 0%; background: var(--green); transition: width .08s linear; }
   .move-meter .fill.over { background: var(--red); }
+  /* Movement colour follows the phase: on green, moving is exactly right,
+     so an over-threshold meter glows bright green — never red. Red is
+     reserved for moving when you should be frozen. */
+  body[data-state="green"] .move-meter .fill.over,
+  body[data-state="success"] .move-meter .fill.over,
+  body[data-state="ready"] .move-meter .fill.over,
+  body[data-state="green"] .pbox .motionbar i.over,
+  body[data-state="success"] .pbox .motionbar i.over,
+  body[data-state="ready"] .pbox .motionbar i.over {
+    background: #00ff88; box-shadow: 0 0 12px rgba(0,255,136,.95);
+  }
+  body[data-state="spinning"] .move-meter .fill.over,
+  body[data-state="fakeout"] .move-meter .fill.over,
+  body[data-state="paused"] .move-meter .fill.over,
+  body[data-state="spinning"] .pbox .motionbar i.over,
+  body[data-state="fakeout"] .pbox .motionbar i.over,
+  body[data-state="paused"] .pbox .motionbar i.over {
+    background: var(--amber); box-shadow: 0 0 12px rgba(255,179,0,.9);
+  }
   .move-meter .tick { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; }
   .pbox .motionbar { height: 12px; bottom: -17px; }
   /* Freeze grace countdown: you get time to stop before judging */
@@ -1268,26 +1287,27 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   }
   resetPlayers(false);
 
-  /* Sensitivity: zone motion fraction that counts as moving. Tightened so
-     a clear step or arm swing on red is caught, not just a big lunge. */
+  /* Sensitivity: zone motion fraction that counts as moving. Tightened
+     (Dec 25, James playtest) so a small step, sway or arm move on red is
+     caught — the old bar only really saw a big lunge. */
   function baseThreshold() {
-    return { gentle: 0.04, normal: 0.022, strict: 0.011 }[settings.sensitivity];
+    return { gentle: 0.02, normal: 0.01, strict: 0.006 }[settings.sensitivity];
   }
-  /* Per-pixel luminance change that counts as a changed pixel. */
+  /* Per-pixel colour change that counts as a changed pixel. */
   function pixelThreshold() {
-    return { gentle: 34, normal: 26, strict: 18 }[settings.sensitivity];
+    return { gentle: 28, normal: 20, strict: 14 }[settings.sensitivity];
   }
   /* How long motion must stay above threshold before it is a catch —
      long enough to ignore a single noisy frame, short enough to feel fair. */
   function sustainMs() {
-    return { gentle: 500, normal: 350, strict: 250 }[settings.sensitivity];
+    return { gentle: 420, normal: 280, strict: 200 }[settings.sensitivity];
   }
   function thresholdFor(mult) {
     var b = baseThreshold();
     /* Empty-room baseline (camera noise) may raise the bar a little, but
        its contribution is capped so it can never loosen Normal back up
        toward the old Gentle feel. */
-    var baselineTerm = Math.min(S.baseline * 2.2 + b * 0.6, b * 1.3);
+    var baselineTerm = Math.min(S.baseline * 1.8 + b * 0.5, b * 1.15);
     return Math.max(b * mult, baselineTerm);
   }
   function threshold() { return thresholdFor(1); }  // whole-frame motion threshold
@@ -1896,6 +1916,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   var proc = document.createElement("canvas"); proc.width = 160; proc.height = 120;
   var pctx = proc.getContext("2d", { willReadFrequently: true });
   var prevGray = null, prevRGB = null, bgRGB = null;
+  var rgbHistory = [];   // recent frames, for slow-creep comparison
 
   function describeCamera(track) {
     var st = track && track.getSettings ? track.getSettings() : {};
@@ -2003,7 +2024,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function isShadowChange(r, g, b, pr, pg, pb) {
     if (!(r < pr && g < pg && b < pb)) return false;
     var maxd = Math.max(pr - r, pg - g, pb - b);
-    if (maxd >= 65) return false;
+    if (maxd >= 48) return false;
     var rr = (pr - r) / (pr + 24), rg = (pg - g) / (pg + 24), rb = (pb - b) / (pb + 24);
     return Math.max(rr, rg, rb) - Math.min(rr, rg, rb) < 0.16;
   }
@@ -2015,8 +2036,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   /* Movement inside/near the player's own blob counts fully;
      movement elsewhere in the zone (TV, shadow, pet) is discounted. */
   function effectiveMotion(inBox, zoneTotal, zonePixels, hasBox) {
-    if (!hasBox) return (zoneTotal / zonePixels) * 0.35;
-    return (inBox + 0.08 * Math.max(0, zoneTotal - inBox)) / zonePixels;
+    if (!hasBox) return (zoneTotal / zonePixels) * 0.5;
+    return (inBox + 0.18 * Math.max(0, zoneTotal - inBox)) / zonePixels;
   }
   function processFrame() {
     var now = performance.now();
@@ -2026,6 +2047,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     for (z = 0; z < n; z++) { zoneMotion.push(0); zoneCells.push(0); zoneBox.push(null); zoneCentroid.push(0); }
     var motionCells = null, totalChanged = 0, frameMeanLum = null;
     var pixThr = pixelThreshold();
+    /* Slow creep barely changes frame-to-frame at 70ms steps, so also
+       compare against a frame ~230ms ago: a pixel that has clearly
+       changed over that window counts as movement too. */
+    while (rgbHistory.length && now - rgbHistory[0].t > 420) rgbHistory.shift();
+    var delayedRGB = null, delayedAge = 0;
+    for (i = 0; i < rgbHistory.length; i++) {
+      var age = now - rgbHistory[i].t;
+      if (age >= 170 && (!delayedRGB || Math.abs(age - 230) < Math.abs(delayedAge - 230))) {
+        delayedRGB = rgbHistory[i].rgb; delayedAge = age;
+      }
+    }
 
     if (S.stream && video.readyState >= 2 && video.videoWidth > 0) {
       pctx.drawImage(video, 0, 0, W, H);
@@ -2056,7 +2088,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             if (prevGray && prevRGB) {
               var pr = prevRGB[idx * 3], pg = prevRGB[idx * 3 + 1], pb = prevRGB[idx * 3 + 2];
               var maxd = Math.max(Math.abs(r - pr), Math.abs(g - pg), Math.abs(b - pb));
-              if (maxd > pixThr && !isShadowChange(r, g, b, pr, pg, pb)) {
+              var movedPx = maxd > pixThr && !isShadowChange(r, g, b, pr, pg, pb);
+              if (!movedPx && delayedRGB) {
+                var dr2 = delayedRGB[idx * 3], dg2 = delayedRGB[idx * 3 + 1], db2 = delayedRGB[idx * 3 + 2];
+                var maxd2 = Math.max(Math.abs(r - dr2), Math.abs(g - dg2), Math.abs(b - db2));
+                movedPx = maxd2 > pixThr * 1.2 && !isShadowChange(r, g, b, dr2, dg2, db2);
+              }
+              if (movedPx) {
                 totalChanged++; zoneMotion[zone]++;
                 motionCells[(y / 10 | 0) * CELLS_X + (sx / 10 | 0)]++;
               }
@@ -2065,7 +2103,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
               var dr = Math.abs(r - bgRGB[idx * 3]);
               var dg = Math.abs(g - bgRGB[idx * 3 + 1]);
               var db = Math.abs(b - bgRGB[idx * 3 + 2]);
-              if (Math.max(dr, dg, db) > 30) {
+              if (Math.max(dr, dg, db) > 24) {
                 fgCellCount[(y / 10 | 0) * CELLS_X + (sx / 10 | 0)]++;
               } else {
                 /* slow lighting-drift adaptation, background pixels only */
@@ -2077,6 +2115,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           }
         }
         prevGray = gray; prevRGB = rgb;
+        rgbHistory.push({ rgb: rgb, t: now });
         frameMeanLum = lumSum / (W * H);
         S.brightness = S.brightnessOverride != null ? S.brightnessOverride : frameMeanLum;
         /* Segment foreground into connected blobs; keep the biggest
@@ -2085,7 +2124,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         if (S.bgReady) {
           var fgBool = new Uint8Array(CELLS_X * CELLS_Y);
           for (var fc = 0; fc < CELLS_X * CELLS_Y; fc++)
-            fgBool[fc] = fgCellCount[fc] > 22 ? 1 : 0;   // cell >22% foreground
+            fgBool[fc] = fgCellCount[fc] > 16 ? 1 : 0;   // cell >16% foreground
           var seenCell = new Uint8Array(CELLS_X * CELLS_Y);
           for (var sy = 0; sy < CELLS_Y; sy++) for (var sx2 = 0; sx2 < CELLS_X; sx2++) {
             var start = sy * CELLS_X + sx2;
@@ -2179,16 +2218,30 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         var inBox = 0;
         for (var my = 0; my < CELLS_Y; my++) for (var mx = 0; mx < CELLS_X; mx++) {
           var cellCx = (mx + 0.5) / CELLS_X * 100, cellCy = (my + 0.5) / CELLS_Y * 100;
-          if (cellCx >= box.x - 7 && cellCx <= box.x + box.w + 7 &&
-              cellCy >= box.y - 7 && cellCy <= box.y + box.h + 7)
+          if (cellCx >= box.x - 10 && cellCx <= box.x + box.w + 10 &&
+              cellCy >= box.y - 10 && cellCy <= box.y + box.h + 10)
             inBox += motionCells[my * CELLS_X + mx];
         }
         pl.motion = effectiveMotion(inBox, zoneMotion[i], zonePixels, true);
+        /* Box-relative motion: whole-zone fraction dilutes a small or
+           far-away player, so a waving arm barely registers. Movement
+           as a share of the player's own box is scale-invariant — take
+           whichever reading is stronger (floored box area so a tiny
+           speck blob can't explode the ratio). */
+        var boxAreaPx = Math.max((box.w / 100 * W) * (box.h / 100 * H), zonePixels * 0.08);
+        pl.motion = Math.max(pl.motion, (inBox / boxAreaPx) * 0.45);
       } else if (S.bgReady) {
         pl.motion = effectiveMotion(0, zoneMotion[i], zonePixels, false);
       }
       if (S.synthMotion[i] && now < S.synthMotion[i].until)
         pl.motion = Math.max(pl.motion, S.synthMotion[i].frac);
+      /* Peak-hold with decay: an oscillating arm/hand dips between
+         swings, so raw frame motion flickers under the bar and never
+         sustains. Holding the recent peak (decaying ~28%/frame) lets
+         real repeated movement register, while a single noisy frame
+         still dies away inside the sustain window. */
+      pl.motion = Math.max(pl.motion, (pl.motionSmooth || 0) * 0.72);
+      pl.motionSmooth = pl.motion;
 
       pl.frac = frac;
       pl.box = present ? box : pl.box;   // keep last box for the X / close checks
@@ -2212,10 +2265,17 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function drawMotionOverlay(cells) {
     octx.clearRect(0, 0, W, H);
     if (!cells) return;
-    octx.fillStyle = "rgba(255,45,45,.45)";
+    /* The movement blocks follow the phase — green while moving is
+       allowed, amber while it spins, red only when frozen means frozen.
+       (They were always red, which read as "caught" on green.) */
+    octx.fillStyle = (S.state === "red" || S.state === "caught")
+      ? "rgba(255,45,45,.45)"
+      : (S.state === "spinning" || S.state === "fakeout" || S.state === "paused")
+        ? "rgba(255,179,0,.42)"
+        : "rgba(0,255,136,.40)";
     for (var cy = 0; cy < CELLS_Y; cy++)
       for (var cx = 0; cx < CELLS_X; cx++)
-        if (cells[cy * CELLS_X + cx] > 18) octx.fillRect(cx * 10, cy * 10, 10, 10);
+        if (cells[cy * CELLS_X + cx] > 8) octx.fillRect(cx * 10, cy * 10, 10, 10);
   }
 
 
