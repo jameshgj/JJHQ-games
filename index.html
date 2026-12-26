@@ -396,6 +396,7 @@
   .pres-row + .pres-row{margin-top:3px}
   .pres-chip{max-width:100%;box-sizing:border-box}
   .pres-game{font-weight:700;color:#6f6486;white-space:normal;overflow-wrap:anywhere}
+  .pres-mini{font-size:15px;line-height:1;flex:0 0 auto}
   .hero-family .name-box{margin:0}
   .hero-family .presence-strip:not([hidden]) + .name-box{margin-top:6px;border-top:2px dashed rgba(122,63,209,.18);padding-top:7px}
   .hero-family .name-form{background:none;padding:2px 4px}
@@ -4102,7 +4103,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         .replace(/ \(Rush\)$/,"");
       note(sc,label);noteGameplay(sc,label);});
     var online=Object.keys(latest).map(function(k){return latest[k];})
-      .filter(function(x){return now-x.t<=5*60*1000&&x.t<=now+5*60*1000;})
+      .filter(function(x){return now-x.t<=3*60*1000&&x.t<=now+5*60*1000;}) /* 3m: stale background tabs drop fast */
       .sort(function(a,b){return b.t-a.t;});
     var recent=Object.keys(gameplayLatest).map(function(k){return gameplayLatest[k];})
       .filter(function(x){return now-x.t<=24*3600*1000&&x.t<=now+5*60*1000;})
@@ -4119,7 +4120,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       return !playingKeys[x.key];});
     function entries(list){return list.map(function(x){
       return {name:x.name,key:x.key,device_id:x.device_id||"",t:x.t,
-        game:(now-x.game_t<=5*60*1000?x.game:"")||"home page"};});}
+        game:(now-x.game_t<=3*60*1000?x.game:"")||"home page"};});}
     var allOnline=Object.keys(latest).map(function(k){return latest[k];})
       .filter(function(x){return x.t<=now+5*60*1000;})
       .sort(function(a,b){return b.t-a.t;});
@@ -5633,6 +5634,20 @@ a.leaders-title{text-decoration:none;min-height:44px}
           var ag=document.createElement("span");ag.className="pres-ago";
           ag.textContent=ago(entry.t);pbtn.appendChild(ag);}
         if(isOnline&&entry.game){
+          var GAME_ICON={"Thumb Runner":"👍","In Your Face!":"🤪",
+            "North Pole Battleships":"🚢","Connect Four":"🔴",
+            "Brighton Seagull":"🐦","Critter Rescue":"🐾",
+            "Elf Bowling":"🎳","HumBird Arena":"🐤",
+            "Christmas Lights Out!":"🎄","Minecraft Block Bash":"⛏️",
+            "The RAWR Burger":"🍔","The Real Dream":"🌙",
+            "Leaderboards":"🏆","home page":"🏠","Talk & Draw":"🎨",
+            "Red Light Green Light":"🚦","Projector Nerf Targets":"🎯",
+            "Harvey & Quentin's Adventure":"🗺️","Pocket Pal":"🥚",
+            "Rock Paper Scissors":"✊","JJHQ Drive":"🚗",
+            "Shush, Silly Duck!":"🦆","Catchy Car":"🚙"};
+          var mi=document.createElement("span");mi.className="pres-mini";
+          mi.textContent=GAME_ICON[entry.game]||"🎮";
+          mi.setAttribute("aria-hidden","true");pbtn.appendChild(mi);
           var g=document.createElement("span");g.className="pres-game";
           /* Full game name, never an ambiguous abbreviation:
              "Christmas" alone did not say Christmas Lights Out!
@@ -6291,9 +6306,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
       return reg.update();
     }).catch(function(){});
 })();
-</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every minute
    while this page is open, visible AND interacted with in the last
-   4 minutes (tap/click/key/scroll/move/device motion), so
+   2.5 minutes (tap/click/key/scroll/move/device motion), so
    "Playing now" means actually playing — an iPad left on a desk
    stops heartbeating and drops off the splash within a few
    minutes. Opening/returning to the page counts as activity;
@@ -6310,7 +6325,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
     var ls=window.localStorage,last=0,lastInteract=Date.now();
-    var IDLE_MS=4*60*1000;
+    var IDLE_MS=150*1000; /* 2.5m idle: background/stale tabs drop fast (James, 26 Dec) */
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -6372,7 +6387,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       lastAcc={x:a.x,y:a.y,z:a.z};
     },{passive:true});
     send();
-    setInterval(send,2*60*1000);
+    setInterval(send,60*1000); /* 1m heartbeat: presence checked often, accurate */
     function sendSoon(){
       if(document.hidden)return;
       lastInteract=Date.now(); /* returning to the page is activity */
@@ -7248,8 +7263,12 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
 </style>
 <style id="jjhq-home-mute-slot">/* Global mute joins the profile row on the homepage
    (26 Dec audit: fixed third slot sat on the profile pill).
-   Same circle, aligned with name/profile/bell. */
-#jjhq-global-mute{top:calc(36px + env(safe-area-inset-top,0px))!important;
+   Same circle, aligned with name/profile/bell.
+   Anchored to the header (James, 26 Dec): absolute, not fixed —
+   it scrolls away with the profile row instead of floating over
+   the tiles, and is back in place when you return to the top. */
+#jjhq-global-mute{position:absolute!important;
+ top:calc(36px + env(safe-area-inset-top,0px))!important;
  right:calc(165px + env(safe-area-inset-right,0px))!important}
 @media(min-width:700px) and (min-height:600px){
  #jjhq-global-mute{top:calc(38px + env(safe-area-inset-top,0px))!important;

@@ -469,6 +469,18 @@ var UPDATES={
           parent.style.setProperty("padding-right",reserve+"px","important");
           parent.style.setProperty("box-sizing","border-box","important");}
         if(gear){pin(gear,right+w+8,top);uniform(gear,w);}
+        /* No settings gap (James, 26 Dec): mute sits immediately
+           left of gear when this screen has one, immediately left
+           of Home when it doesn't (Brighton/Leaderboards entries,
+           most gameplay screens) — never an empty gear slot.
+           Uniform 8px gaps either way. */
+        var mute=document.getElementById("jjhq-global-mute");
+        if(mute){
+          mute.style.setProperty("right","calc("+
+            (right+(gear?2:1)*(w+8))+
+            "px + env(safe-area-inset-right,0px))","important");
+          mute.style.setProperty("top","calc("+top+
+            "px + env(safe-area-inset-top,0px))","important");}
       });
     }catch(e){}
     running=false}
@@ -631,15 +643,15 @@ var UPDATES={
     pendingDest=null;
     var card=render("<h2>🏠 Where to?</h2>"+
       '<p class="jhm-sub">You tapped Home</p>');
-    card.appendChild(btn("jhm-game","🎮","Game home",
-      "Back to the start of "+gameName,function(){choose("game")}));
+    card.appendChild(btn("jhm-game","🎮",gameName+" menu",
+      "Back to the start of this game",function(){choose("game")}));
     card.appendChild(btn("jhm-jjhq","🏡","JJHQ homepage",
       "All the games & books",function(){choose("jjhq")}));
     card.appendChild(btn("jhm-stay","","✕ Keep playing","",close));
     open()}
   function showConfirm(dest){
     pendingDest=dest;
-    var where=dest==="game"?"the start of "+gameName:"the JJHQ homepage";
+    var where=dest==="game"?"the "+gameName+" menu":"the JJHQ homepage";
     var card=render("<h2>⚠️ Leave this game?</h2>"+
       '<p class="jhm-sub">Your progress in this game will be lost.</p>');
     card.appendChild(btn("jhm-leave","🚪","Yes, leave",
