@@ -203,34 +203,9 @@ var UPDATES={
   "fingering-it":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
     title:"✨ New game — Fingering It is live!",
     text:"One finger in the neon maze — boss tunnels need two thumbs!"},
-  "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
-    title:"✨ New game — Brighton Seagull!",
-    text:"Swoop, steal chips, SPLAT the tourists!"},
-  "critter-rescue":{id:"2026-12-26-35-levels",kind:"new",keepUntil:"2026-12-29",
-    title:"✨ New game — Critter Rescue, now 35 levels!",
-    text:"35 levels of silly rescuing!"},
-  "christmas":{id:"2026-12-24-harder-levels",kind:"updated",keepUntil:"2026-12-27",
-    title:"🔄 Updated — levels now REALLY get harder!",
-    text:"Smaller, faster lights every level!"},
-  "connect-four":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
-    title:"✨ New game — Elf vs Santa Connect Four is live!",
-    text:"⚔️ Live competitive — four in a row!"},
-  "elf-bowling":{id:"2026-12-24-released",kind:"new",keepUntil:"2026-12-27",
-    title:"✨ New game — Santa Elf Bowling is live!",
-    text:"Curve the present ball, strike the elves!"},
-  "north-pole-battleships":{id:"2026-12-25-battleships-released",kind:"new",keepUntil:"2026-12-28",
-    title:"✨ New game — North Pole Battleships!",
-    text:"⚔️ Live competitive — sink their fleet!"},
-  /* unreleased games are NEW, never UPDATED (James, 24 Dec 2026) */
-  "shush-silly-duck":{id:"2026-12-24-new-tantrum",kind:"new",
-    title:"✨ New game — Shush, Silly Duck!",
-    text:"Wishes in plain words now — but he spazzes out: mash Pet / stroke him (up to 50×!) with one finger while the other answers wishes. Santa wakes quicker too!"},
-  "humbird":{id:"2026-12-24-5-garden-levels",kind:"updated",keepUntil:"2026-12-27",
-    title:"🔄 Updated — 5 garden levels!",
-    text:"Clear each garden, unlock bird skins!"},
-  "minecraft":{id:"2026-12-24-5-villain-levels",kind:"updated",keepUntil:"2026-12-27",
-    title:"🔄 Updated — 5 villain levels!",
-    text:"Smash the goal, bash the villain!"}
+  "in-your-face":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
+    title:"✨ New game — In Your Face is live!",
+    text:"Your face is the controller — open wide, CHOMP, dodge the bombs!"}
 };
 
 /* Shared visual depth (James, 24 Dec 2026): Battleships-style layered
@@ -1863,7 +1838,9 @@ else show();
     "christmas":{anchor:"#startBtns .row",boards:[["christmas-lights-out","30s-easy"],["christmas-lights-out","30s-normal"],["christmas-lights-out","30s-hard"]]},
     "minecraft":{anchor:"#boardBtn",parent:true,boards:[["minecraft-block-bash","all"]]},
     "rawr":{anchor:"#startBtn",parent:true,boards:[["the-rawr-burger","burger-rush"]]},
-    "north-pole-battleships":{anchor:"#playBtn",parent:true,wins:true,boards:[[HOST,"bs-wins"]]}
+    "north-pole-battleships":{anchor:"#playBtn",parent:true,wins:true,boards:[[HOST,"bs-wins"]]},
+    "fingering-it":{anchor:"#best",boards:[[HOST,"fingering-it-all"]]},
+    "in-your-face":{anchor:"#best",boards:[[HOST,"in-your-face-all"]]}
   };
   var slug=(location.pathname.replace(/\/+$/,"").split("/").pop()||"");
   var cfg=CFG[slug];if(!cfg||window.__jjhqTopChip)return;window.__jjhqTopChip=1;
@@ -2037,7 +2014,9 @@ else show();
       "elf-bowling":"#s-game.on",
       "christmas":"#hud",
       "connect-four":"#s-game.on",
-      "rawr":".story-text,.rush-stats,#tray"
+      "rawr":".story-text,.rush-stats,#tray",
+      "fingering-it":"#hud:not([hidden])",
+      "in-your-face":"#hud:not([hidden])"
     };
     function visible(el){if(!el||el.hidden)return false;
       var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")return false;

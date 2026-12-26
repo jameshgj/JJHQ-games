@@ -331,7 +331,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 </div>
 <p class="status" id="status" role="status">Loading champions…</p>
 <main class="grid" id="grid" aria-label="JJHQ leaderboards"></main>
-<footer>Made with ❤️ at JJHQ · Updated 25 Dec 2026<br>Scores sync from the family leaderboard.</footer>
+<footer>Made with ❤️ at JJHQ · Updated 26 Dec 2026<br>Scores sync from the family leaderboard.</footer>
 </div>
 
 <script>
@@ -341,6 +341,12 @@ var HOST="progressive-drawing-game";
 /* Live games only (James, Dec 24 2026: no All/Play now/Coming soon
    filters — just the current live games). Add a game here when released. */
 var GAMES=[
+ {name:"Fingering It",icon:"👆",tag:"One finger. Two-thumb bosses!",live:true,href:"../fingering-it/",
+  grad:"linear-gradient(135deg,#160b45,#3b1d8f 55%,#0e7490)",
+  boards:[["All scores",HOST,"fingering-it-all"]],def:0},
+ {name:"In Your Face!",icon:"😮",tag:"Dodge. Chomp. Yum yum.",live:true,href:"../in-your-face/",
+  grad:"linear-gradient(135deg,#241735,#6d28d9 55%,#db2777)",
+  boards:[["All scores",HOST,"in-your-face-all"]],def:0},
  {name:"Elf vs Santa Connect Four",icon:"⚔️",tag:"Live competitive — most wins!",live:true,href:"../connect-four/",
   grad:"linear-gradient(135deg,#14532d,#1d7a44 55%,#c0392b)",
   boards:[["Most wins",HOST,"c4-wins"]],def:0},
@@ -641,7 +647,7 @@ document.querySelectorAll(".rangeToggle button").forEach(function(b){
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;
-    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","leaderboards"];
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","fingering-it","in-your-face","leaderboards"];
     var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";

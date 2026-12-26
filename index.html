@@ -168,6 +168,9 @@
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
   .t-fingering:not(.coming-soon) .face{ background:linear-gradient(160deg,#160b45,#05030f); }
+  .t-face:not(.coming-soon) .face{ background:linear-gradient(160deg,#3b2154,#170d26); }
+  .t-face .badges,.t-fingering .badges{ flex-wrap:nowrap; }
+  body .wrap .t-face .badge,body .wrap .t-fingering .badge{ font-size:11.5px; padding:4px 7px; }
   .t-seagull .badges,.t-critter .badges,.t-elf .badges{ flex-wrap:nowrap; }
   .t-seagull .badge,.t-critter .badge{ padding:4px 7px; }
   .badge[hidden]{ display:none; }
@@ -1570,10 +1573,43 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Fingering It</span>
           <span class="desc">One finger. Two-thumb bosses.</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">👆 finger maze</span></span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">👆 maze</span></span>
       </span>
     </a>
-    <a class="tile t-battleships" target="_top" data-update="north-pole-battleships" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — new live competitive game!">
+    <a class="tile t-face" target="_top" data-update="in-your-face" href="https://jameshgj.github.io/JJHQ-games/in-your-face/" aria-label="In Your Face — new game!">
+      <span class="face">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <rect width="200" height="110" fill="#241735"/>
+            <polygon points="18,0 52,0 96,110 44,110" fill="#f3d27a" opacity=".14"/>
+            <polygon points="148,0 182,0 156,110 104,110" fill="#f2c4d8" opacity=".14"/>
+            <circle cx="52" cy="62" r="9" fill="#ffd9a0" stroke="#e8a54b" stroke-width="2.5"/>
+            <circle cx="148" cy="62" r="9" fill="#ffd9a0" stroke="#e8a54b" stroke-width="2.5"/>
+            <ellipse cx="100" cy="62" rx="49" ry="46" fill="#ffd9a0" stroke="#e8a54b" stroke-width="3.5"/>
+            <g transform="rotate(-7 100 22)"><path d="M72 30 L78 8 L92 22 L100 4 L108 22 L122 8 L128 30 Q100 36 72 30Z" fill="#ffd93b" stroke="#c98a3d" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="78" cy="7" r="3.6" fill="#ef476f"/><circle cx="100" cy="3" r="4" fill="#35a7e8"/><circle cx="122" cy="7" r="3.6" fill="#58b368"/></g>
+            <rect x="60" y="44" width="33" height="18" rx="9" fill="#1d1430"/><rect x="107" y="44" width="33" height="18" rx="9" fill="#1d1430"/>
+            <path d="M93 49 q7-5 14 0" stroke="#1d1430" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M66 58 L80 48 M113 58 L127 48" stroke="#bfe6ff" stroke-width="3.6" stroke-linecap="round"/>
+            <circle cx="68" cy="76" r="7" fill="#ffb3d1" opacity=".85"/><circle cx="132" cy="76" r="7" fill="#ffb3d1" opacity=".85"/>
+            <g class="bob"><ellipse cx="100" cy="88" rx="23" ry="16" fill="#7a2d3b"/>
+            <ellipse cx="100" cy="96" rx="14" ry="7" fill="#ef476f"/>
+            <path d="M79 79 q21-8 42 0 l-3 7 q-18-6-36 0z" fill="#fff"/></g>
+            <g class="bob"><circle cx="26" cy="34" r="14" fill="#f2b25c" stroke="#d98a3d" stroke-width="2.5"/>
+            <path d="M15 28 q6-8 13-5 q9-4 12 4 q5 7-3 11 q-8 5-15 1 q-9-3-7-11z" fill="#ef476f"/>
+            <circle cx="26" cy="34" r="4.8" fill="#241735"/>
+            <path d="M19 25l4 2M32 24l-3 3M34 36l-4 1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>
+            <g class="bob" style="animation-delay:.4s"><path d="M180 44 q-12-11-20-2 q-7 10 1 21 q6 9 13 4 q4 4 10-2 q10-10-4-21z" fill="#e2574c" stroke="#b83a30" stroke-width="2.5"/>
+            <path d="M171 38 q1-8 8-10" stroke="#7a4a21" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="183" cy="31" rx="7" ry="3.8" fill="#58b368" transform="rotate(-26 183 31)"/></g>
+            <path class="twinkle" d="M34 84l1.8 4.6 4.6 1.8-4.6 1.8L34 97l-1.8-4.8-4.6-1.8 4.6-1.8z" fill="#ffe9a8"/>
+            <path class="twinkle d1" d="M168 88l1.8 4.6 4.6 1.8-4.6 1.8L168 101l-1.8-4.8-4.6-1.8 4.6-1.8z" fill="#ffe9a8"/>
+          </svg></span>
+          <span class="title">In Your Face!</span>
+          <span class="desc">Dodge. Chomp. Yum yum.</span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">📷 face cam</span></span>
+      </span>
+    </a>
+    <a class="tile t-battleships" target="_top" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — live competitive game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="26" cy="16" r="2.2" fill="#9fd8f5" class="twinkle"/><circle cx="168" cy="12" r="2.6" fill="#9fd8f5" class="twinkle"/>
@@ -1602,10 +1638,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">North Pole Battleships</span>
           <span class="desc">Live battles vs family — sink their fleet!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
+          <span class="badges"><span class="badge badge-vs">⚔️ Live competitive</span></span>
       </span>
     </a>
-    <a class="tile t-c4" target="_top" data-update="connect-four" href="https://jameshgj.github.io/JJHQ-games/connect-four/" aria-label="Elf vs Santa Connect Four — new live competitive game!">
+    <a class="tile t-c4" target="_top" href="https://jameshgj.github.io/JJHQ-games/connect-four/" aria-label="Elf vs Santa Connect Four — live competitive game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <rect x="34" y="4" width="132" height="100" rx="10" fill="#8a4b1d"/>
@@ -1617,11 +1653,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Elf vs Santa Connect Four</span>
           <span class="desc">Four in a row wins Christmas!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-vs">⚔️ Live competitive</span></span>
+          <span class="badges"><span class="badge badge-vs">⚔️ Live competitive</span></span>
       </span>
     </a>
 
-    <a class="tile t-elf" target="_top" data-update="elf-bowling" href="https://jameshgj.github.io/JJHQ-games/elf-bowling/" aria-label="Santa Elf Bowling — new game!">
+    <a class="tile t-elf" target="_top" href="https://jameshgj.github.io/JJHQ-games/elf-bowling/" aria-label="Santa Elf Bowling">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <path d="M14 96 L120 78 L186 96 L186 104 L14 104 Z" fill="#f3e2c7"/>
@@ -1656,11 +1692,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Santa Elf Bowling 🎳</span>
           <span class="desc">Santa bowls, the elves are the pins!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-flavour" hidden>🎳 bowling</span></span>
+          <span class="badges"><span class="badge badge-flavour">🎳 bowling</span></span>
               </span>
     </a>
 
-    <a class="tile t-seagull" target="_top" data-update="brighton-seagull" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull — new game!">
+    <a class="tile t-seagull" target="_top" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="22" cy="18" r="11" fill="#ffe066" class="glowpulse"/>
@@ -1708,11 +1744,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Brighton Seagull</span>
           <span class="desc">Splat the tourists. Steal the chips!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">🐦 seaside</span></span>
+          <span class="badges"><span class="badge">🐦 seaside</span></span>
               </span>
     </a>
 
-    <a class="tile t-critter" target="_top" data-update="critter-rescue" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — new game, now 30 levels!">
+    <a class="tile t-critter" target="_top" href="https://jameshgj.github.io/JJHQ-games/critter-rescue/" aria-label="Critter Rescue — 35 levels!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <path d="M8 96 L92 96 L92 78 L128 78 L128 60 L192 60 L192 104 L8 104 Z" fill="#b8e0c8"/>
@@ -1747,12 +1783,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Critter Rescue</span>
           <span class="desc">Dig, build and guide the critters home!</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-flavour" hidden>🐹 rescue</span></span>
+          <span class="badges"><span class="badge badge-flavour">🐹 rescue</span></span>
       </span>
     </a>
 
 
-    <a class="tile t-humbird" target="_top" data-sound="humbird" data-update="humbird" href="https://jameshgj.github.io/JJHQ-games/humbird/" aria-label="HumBird Arena — updated, 5 garden levels and bird skins to unlock!">
+    <a class="tile t-humbird" target="_top" data-sound="humbird" href="https://jameshgj.github.io/JJHQ-games/humbird/" aria-label="HumBird Arena — 5 garden levels and bird skins to unlock!">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
           <!-- pipes dominate: two chunky green pipe pairs, bird threads the gap -->
@@ -1785,11 +1821,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
         </svg></span>
         <span class="title">HumBird Arena</span>
         <span class="desc">5 garden levels — unlock bird skins!</span>
-        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>🎤 hum = climb</span></span>
+        <span class="badges"><span class="badge badge-flavour">🎤 hum = climb</span></span>
       </span>
     </a>
 
-    <a class="tile t-xmas" target="_top" data-sound="christmas" data-update="christmas" href="https://jameshgj.github.io/JJHQ-games/christmas/">
+    <a class="tile t-xmas" target="_top" data-sound="christmas" href="https://jameshgj.github.io/JJHQ-games/christmas/">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
           <rect x="92" y="92" width="16" height="15" rx="3" fill="#7a4a21"/>
@@ -1807,11 +1843,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
         </svg></span>
         <span class="title">Christmas Lights Out!</span>
         <span class="desc">6 levels: tree, present, snowman &amp; more!</span>
-        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>🎄 tap the gold</span></span>
+        <span class="badges"><span class="badge badge-flavour">🎄 tap the gold</span></span>
       </span>
     </a>
 
-    <a class="tile t-minecraft" target="_top" data-sound="minecraft" data-update="minecraft" href="https://jameshgj.github.io/JJHQ-games/minecraft/" aria-label="Minecraft Block Bash — updated, 5 villain levels!">
+    <a class="tile t-minecraft" target="_top" data-sound="minecraft" href="https://jameshgj.github.io/JJHQ-games/minecraft/" aria-label="Minecraft Block Bash — 5 villain levels!">
       <span class="face">
         <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
           <g shape-rendering="crispEdges">
@@ -1834,7 +1870,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         </svg></span>
         <span class="title">Minecraft Block Bash</span>
         <span class="desc">5 levels, 5 villains to bash!</span>
-        <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>⛏️ 30 seconds</span></span>
+        <span class="badges"><span class="badge badge-flavour">⛏️ 30 seconds</span></span>
       </span>
     </a>
 
@@ -2069,7 +2105,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         </span>
       </span>
     </button>
-    <button class="tile t-duck coming-soon" type="button" data-coming-soon data-soon-sound="quack" data-update="shush-silly-duck" aria-expanded="false" aria-label="Shush, Silly Duck! — new game, coming soon. Tap for more.">
+    <button class="tile t-duck coming-soon" type="button" data-coming-soon data-soon-sound="quack" aria-expanded="false" aria-label="Shush, Silly Duck! — coming soon. Tap for more.">
       <span class="flip-inner">
         <span class="face face-front">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -2124,7 +2160,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Shush, Silly Duck! 🦆</span>
           <span class="desc">Pet the noisy duck quiet…</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge badge-new">✨ NEW!</span></span>
+          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span></span>
         </span>
         <span class="face face-back">
           <span class="scene" data-scene-clone aria-hidden="true"></span>
@@ -2202,48 +2238,6 @@ a.leaders-title{text-decoration:none;min-height:44px}
       </span>
     </button>
 
-    <button class="tile t-face coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="In Your Face — coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
-          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-            <rect width="200" height="110" fill="#241735"/>
-            <polygon points="18,0 52,0 96,110 44,110" fill="#f3d27a" opacity=".14"/>
-            <polygon points="148,0 182,0 156,110 104,110" fill="#f2c4d8" opacity=".14"/>
-            <circle cx="52" cy="62" r="9" fill="#ffd9a0" stroke="#e8a54b" stroke-width="2.5"/>
-            <circle cx="148" cy="62" r="9" fill="#ffd9a0" stroke="#e8a54b" stroke-width="2.5"/>
-            <ellipse cx="100" cy="62" rx="49" ry="46" fill="#ffd9a0" stroke="#e8a54b" stroke-width="3.5"/>
-            <g transform="rotate(-7 100 22)"><path d="M72 30 L78 8 L92 22 L100 4 L108 22 L122 8 L128 30 Q100 36 72 30Z" fill="#ffd93b" stroke="#c98a3d" stroke-width="2.5" stroke-linejoin="round"/>
-            <circle cx="78" cy="7" r="3.6" fill="#ef476f"/><circle cx="100" cy="3" r="4" fill="#35a7e8"/><circle cx="122" cy="7" r="3.6" fill="#58b368"/></g>
-            <rect x="60" y="44" width="33" height="18" rx="9" fill="#1d1430"/><rect x="107" y="44" width="33" height="18" rx="9" fill="#1d1430"/>
-            <path d="M93 49 q7-5 14 0" stroke="#1d1430" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M66 58 L80 48 M113 58 L127 48" stroke="#bfe6ff" stroke-width="3.6" stroke-linecap="round"/>
-            <circle cx="68" cy="76" r="7" fill="#ffb3d1" opacity=".85"/><circle cx="132" cy="76" r="7" fill="#ffb3d1" opacity=".85"/>
-            <g class="bob"><ellipse cx="100" cy="88" rx="23" ry="16" fill="#7a2d3b"/>
-            <ellipse cx="100" cy="96" rx="14" ry="7" fill="#ef476f"/>
-            <path d="M79 79 q21-8 42 0 l-3 7 q-18-6-36 0z" fill="#fff"/></g>
-            <g class="bob"><circle cx="26" cy="34" r="14" fill="#f2b25c" stroke="#d98a3d" stroke-width="2.5"/>
-            <path d="M15 28 q6-8 13-5 q9-4 12 4 q5 7-3 11 q-8 5-15 1 q-9-3-7-11z" fill="#ef476f"/>
-            <circle cx="26" cy="34" r="4.8" fill="#241735"/>
-            <path d="M19 25l4 2M32 24l-3 3M34 36l-4 1" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></g>
-            <g class="bob" style="animation-delay:.4s"><path d="M180 44 q-12-11-20-2 q-7 10 1 21 q6 9 13 4 q4 4 10-2 q10-10-4-21z" fill="#e2574c" stroke="#b83a30" stroke-width="2.5"/>
-            <path d="M171 38 q1-8 8-10" stroke="#7a4a21" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <ellipse cx="183" cy="31" rx="7" ry="3.8" fill="#58b368" transform="rotate(-26 183 31)"/></g>
-            <path class="twinkle" d="M34 84l1.8 4.6 4.6 1.8-4.6 1.8L34 97l-1.8-4.8-4.6-1.8 4.6-1.8z" fill="#ffe9a8"/>
-            <path class="twinkle d1" d="M168 88l1.8 4.6 4.6 1.8-4.6 1.8L168 101l-1.8-4.8-4.6-1.8 4.6-1.8z" fill="#ffe9a8"/>
-          </svg></span>
-          <span class="title">In Your Face!</span>
-          <span class="desc">Dodge. Chomp. Yum yum.</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">📷 face cam</span></span>
-        </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">Your face is the controller 😮</span>
-          <span class="soon-sub">Open wide, CHOMP to eat! 5 levels, silly face filters, dodge the bombs!</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
-      </span>
-    </button>
 
   </div>
 
@@ -3457,13 +3451,13 @@ a.leaders-title{text-decoration:none;min-height:44px}
 (function(){
   "use strict";
   var EP="https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
-  var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","leaderboards"];
+  var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","fingering-it","in-your-face","leaderboards"];
   var PAGE_LABEL={splash:"home page",humbird:"HumBird Arena",christmas:"Christmas Lights Out!",
     minecraft:"Minecraft Block Bash",rawr:"The RAWR Burger","real-dream":"The Real Dream",
     "talk-draw":"Talk & Draw","red-light":"Red Light Green Light",nerf:"Projector Nerf Targets",adventure:"Harvey & Quentin's Adventure",
     "brighton-seagull":"Brighton Seagull","critter-rescue":"Critter Rescue","elf-bowling":"Elf Bowling","connect-four":"Connect Four",
     "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors","tesla-dash":"JJHQ Drive",
-    "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Catchy Car","north-pole-battleships":"North Pole Battleships",leaderboards:"Leaderboards"};
+    "shush-silly-duck":"Shush, Silly Duck!","car-collector":"Catchy Car","north-pole-battleships":"North Pole Battleships","fingering-it":"Fingering It","in-your-face":"In Your Face!",leaderboards:"Leaderboards"};
   var SCORE_BOARDS=[];
   ["easy","normal","hard"].forEach(function(d){
     SCORE_BOARDS.push({game:"christmas-lights-out",board:"30s-"+d,label:"Christmas Lights Out!"});});
@@ -3477,7 +3471,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
      feed honours, tile leaders or profiles. */
   [["seagull-cheeky","Brighton Seagull"],
    ["seagull-menace","Brighton Seagull"],["critter-all","Critter Rescue"],
-   ["elf-bowling-5","Elf Bowling"]].forEach(function(b){
+   ["elf-bowling-5","Elf Bowling"],["fingering-it-all","Fingering It"],
+   ["in-your-face-all","In Your Face!"]].forEach(function(b){
     SCORE_BOARDS.push({game:"progressive-drawing-game",board:b[0],label:b[1]});});
   var CAPS={"christmas-lights-out":200,"minecraft-block-bash":10000,
     "voice-flappy-bird-arena":200,"the-rawr-burger":10000};
@@ -4591,7 +4586,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
       all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
       "seagull-cheeky":"All scores",
       "seagull-menace":"All scores","critter-all":"All critters",
-      "elf-bowling-5":"5 frames",
+      "elf-bowling-5":"5 frames","fingering-it-all":"All scores",
+      "in-your-face-all":"All scores",
       "shush-duck-all":"All ducks","drive-kid":"Kid",
       "drive-easy":"Easy","drive-normal":"Normal",
       "rps-streak":"Best streak","car-collector-trip":"Road trip",
@@ -5812,7 +5808,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var TILE_LABEL={"t-elf":"Elf Bowling","t-seagull":"Brighton Seagull",
       "t-critter":"Critter Rescue","t-humbird":"HumBird Arena",
       "t-xmas":"Christmas Lights Out!","t-minecraft":"Minecraft Block Bash",
-      "t-rawr":"The RAWR Burger","t-battleships":"North Pole Battleships","t-c4":"Connect Four"};
+      "t-rawr":"The RAWR Burger","t-battleships":"North Pole Battleships","t-c4":"Connect Four",
+      "t-fingering":"Fingering It","t-face":"In Your Face!"};
     /* Instant honours + tile leaders (James, 25 Dec 00:37 PT):
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
@@ -6261,7 +6258,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
 (function(){
   try{
     if(location.hostname!=="jameshgj.github.io")return;
-    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","leaderboards"];
+    var PAGES=["splash","brighton-seagull","critter-rescue","humbird","christmas","minecraft","rawr","real-dream","talk-draw","red-light","nerf","adventure","elf-bowling","connect-four","pocket-pal","rock-paper-scissors","tesla-dash","shush-silly-duck","car-collector","north-pole-battleships","fingering-it","in-your-face","leaderboards"];
     var parts=location.pathname.split("/").filter(function(p){return p&&p!=="index.html";});
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
