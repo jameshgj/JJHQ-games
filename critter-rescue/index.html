@@ -701,6 +701,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           </div>
         </div>
       </div>
+      <div class="overlay" id="homeConfirmOverlay" role="alertdialog" aria-modal="true" aria-labelledby="homeConfirmTitle">
+        <div class="panel">
+          <h2 id="homeConfirmTitle">Leave the rescue?</h2>
+          <p>This level won't be saved — the critters will have to start again.</p>
+          <div class="btn-row">
+            <button class="next-btn" id="homeKeepBtn">▶ Keep playing</button>
+            <button class="small-btn" id="homeGoBtn">🏠 Yes, go home</button>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2679,6 +2689,7 @@ function startLevel(i){
   $("hudLevel").textContent=(i+1)+" · "+G.lv.name;
   $("pauseOverlay").classList.remove("on");
   $("finishOverlay").classList.remove("on");
+  $("homeConfirmOverlay").classList.remove("on");
   document.body.classList.remove("finish-open");
   setSpeedIcon(); $("speedBtn").setAttribute("aria-pressed","false");
   setHint(G.lv.hint);
@@ -3154,6 +3165,28 @@ $("pauseBtn").onclick=function(){ setPaused(true); };
 $("resumeBtn").onclick=function(){ setPaused(false); };
 $("pauseRestartBtn").onclick=function(){ paused=false; startLevel(currentLevel); };
 $("pauseLevelsBtn").onclick=function(){ paused=false; buildLevelGrid(); showScreen("levels"); };
+/* Home pill sits right beside the skill buttons in the top row, so a
+   stray tap must not lose the level (James, 26 Dec): pause and ask.
+   Entry/pause-menu Home pills are deliberate choices and stay direct. */
+var homeConfirmWasPaused=false;
+function closeHomeConfirm(){
+  $("homeConfirmOverlay").classList.remove("on");
+  paused=homeConfirmWasPaused;
+  if(!paused) requestWake();
+}
+document.querySelector(".hud .home-pill").addEventListener("click",function(e){
+  if(!G||G.finished) return;
+  e.preventDefault();
+  homeConfirmWasPaused=paused; paused=true; releaseWake();
+  $("homeConfirmOverlay").classList.add("on");
+  $("homeKeepBtn").focus();
+});
+$("homeKeepBtn").onclick=closeHomeConfirm;
+$("homeGoBtn").onclick=function(){ location.href=document.querySelector(".hud .home-pill").href; };
+$("homeConfirmOverlay").addEventListener("pointerdown",function(e){ if(e.target===this) closeHomeConfirm(); });
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&$("homeConfirmOverlay").classList.contains("on")) closeHomeConfirm();
+});
 function setSpeedIcon(){
   $("speedBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l14 14L8 38zM24 10l14 14-14 14z" fill="currentColor"/></svg><span>'+speedMul+'\u00d7</span>';
 }
@@ -4800,6 +4833,10 @@ body[data-screen="entry"] .brand{display:none}
  #toast{top:calc(84px + env(safe-area-inset-top,0px))}
 }
 </style>
+<style id="critter-home-confirm">#homeConfirmOverlay{z-index:40}
+#homeConfirmOverlay .panel{width:min(400px,100%)}
+#homeConfirmOverlay .next-btn,#homeConfirmOverlay .small-btn{min-height:54px}
+#homeGoBtn{background:#ffe1d8;color:#8f2d12}</style>
 <script>/* skill icons live in the top HUD row (James, 26 Dec) */
 (function(){var bar=document.getElementById('skillBar'),hud=document.querySelector('.canvas-wrap .hud');
 if(bar&&hud)hud.appendChild(bar);})();</script>
