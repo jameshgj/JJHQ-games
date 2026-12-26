@@ -3,253 +3,615 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>In Your Face!</title>
-<meta name="description" content="Dodge. Chomp. Yum yum. Eat the good stuff with your actual face!">
+<meta name="description" content="Dodge. Chomp. Yum yum. Open wide, chomp to eat — your face is the controller!">
 <meta property="og:title" content="IN YOUR FACE!">
 <meta property="og:description" content="Dodge. Chomp. Yum yum.">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1b1035;color:#fff;
- font-family:"Baloo 2",system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ font-family:"Baloo 2",system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #stage{position:fixed;inset:0}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#241447}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:5}
 .pill{background:rgba(20,10,45,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;
- padding:8px 14px;font-weight:900;font-size:19px;min-height:44px;display:inline-flex;align-items:center}
+ padding:8px 14px;font-weight:900;font-size:19px;min-height:44px;display:inline-flex;align-items:center;gap:5px}
 #home{color:#fff;text-decoration:none;font-size:22px;padding:8px 12px}
-#score{color:#ffe066}#lives{color:#ff8fab}
-#banner{position:absolute;left:50%;top:18%;transform:translate(-50%,-50%) scale(.8);z-index:6;text-align:center;
+#score{color:#ffe066}#lives{color:#ff8fab}#combo{color:#ffb26b}
+#goalbar{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;z-index:5;
+ display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+#goalTrack{flex:1;height:13px;background:rgba(20,10,45,.6);border:2px solid rgba(255,255,255,.35);
+ border-radius:999px;overflow:hidden}
+#goalFill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#58b368,#ffd93b,#f08a24);transition:width .2s}
+#banner{position:absolute;left:50%;top:21%;transform:translate(-50%,-50%) scale(.8);z-index:6;text-align:center;
  font-size:clamp(38px,11vw,72px);font-weight:900;line-height:1.02;text-shadow:0 4px 0 rgba(0,0,0,.35);
- opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;width:94vw}
+ opacity:0;transition:opacity .16s,transform .16s;pointer-events:none;width:94vw}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner small{display:block;font-size:clamp(17px,4.6vw,26px);color:#ffe9a8;margin-top:6px}
+#banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#2b2140;background:#ffe9a8;
+ margin-top:8px;padding:4px 18px;border-radius:999px;text-shadow:none}
 #entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;
- text-align:center;padding:20px;background:radial-gradient(120% 90% at 50% 0%,#5b2a86 0%,#2a1454 55%,#170b33 100%)}
+ text-align:center;padding:18px 16px;overflow:hidden;
+ background:radial-gradient(120% 90% at 50% 0%,#5b2a86 0%,#2a1454 55%,#170b33 100%)}
 #entry h1{font-size:clamp(44px,13vw,84px);margin:0;line-height:.95;letter-spacing:.5px;
  background:linear-gradient(180deg,#fff3c4,#ffd93b 55%,#f08a24);-webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
-#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#ffb3d1;margin:8px 0 2px}
-#entry .sub{font-weight:800;color:#d9ccff;margin:0 0 14px;font-size:17px}
-.face-art{width:min(46vw,210px);height:auto;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
-#play{width:92px;height:92px;border-radius:50%;border:4px solid rgba(255,255,255,.85);cursor:pointer;
- background:rgba(255,255,255,.16);backdrop-filter:blur(3px);display:grid;place-items:center;margin-top:6px;
+#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#ffb3d1;margin:7px 0 2px}
+#entry .sub{font-weight:800;color:#d9ccff;margin:0;font-size:16.5px;max-width:94vw}
+.face-art{width:min(44vw,200px);height:auto;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-11px) rotate(2.5deg)}}
+.chomp-mouth{transform-box:fill-box;transform-origin:center;animation:chomp 0.9s ease-in-out infinite}
+@keyframes chomp{0%,100%{transform:scaleY(.35)}45%{transform:scaleY(1.15)}}
+#play{width:92px;height:92px;border-radius:50%;border:4px solid rgba(255,255,255,.85);cursor:pointer;flex:none;
+ background:rgba(255,255,255,.16);backdrop-filter:blur(3px);display:grid;place-items:center;margin-top:8px;
  box-shadow:0 10px 30px rgba(0,0,0,.4)}
 #play svg{width:42px;height:42px;margin-left:6px}
 #play:active{transform:scale(.94)}
-#msg{font-weight:800;color:#ffe9a8;min-height:24px;margin-top:12px;max-width:92vw}
+#levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:13px;max-width:96vw}
+.lv{min-height:48px;border-radius:999px;border:3px solid rgba(255,255,255,.35);cursor:pointer;
+ background:rgba(20,10,45,.65);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:8px 14px}
+.lv.sel{border-color:#ffd93b;background:rgba(240,138,36,.4)}
+.lv:disabled{opacity:.45;cursor:default}
+#best{margin-top:11px;color:#2b2140;background:linear-gradient(180deg,#ffe9a8,#f5b942);
+ border:2px solid #fff3c4;font-size:16px}
+#msg{font-weight:800;color:#ffe9a8;min-height:22px;margin:10px 0 0;max-width:94vw}
+.chrome{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9;display:flex;gap:8px}
+.chrome .pill{width:48px;height:48px;padding:0;justify-content:center;font-size:22px;color:#fff;text-decoration:none}
 #filterBtn{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;
  min-height:52px;border-radius:999px;border:2px solid rgba(255,255,255,.4);cursor:pointer;
  background:rgba(20,10,45,.72);color:#fff;font:inherit;font-weight:900;font-size:17px;padding:10px 16px}
 #chew{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5}
+#sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(10,4,30,.62)}
+.card{background:linear-gradient(180deg,#3a1e6e,#241447);border:3px solid rgba(255,255,255,.3);
+ border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.card h2{margin:0 0 8px;font-size:33px}
+.card p{font-weight:800;color:#e6dcff;margin:6px 0;font-size:17px}
+.card .stars{font-size:44px;letter-spacing:6px;margin:4px 0}
+.bigbtn{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;cursor:pointer;
+ border:3px solid #fff3c4;background:linear-gradient(180deg,#ffd93b,#f08a24);color:#2b2140;
+ font:inherit;font-weight:900;font-size:20px;padding:12px}
+.ghostbtn{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:999px;cursor:pointer;
+ border:3px solid rgba(255,255,255,.4);background:rgba(20,10,45,.6);color:#fff;font:inherit;font-weight:900;font-size:18px;padding:10px}
+.bigbtn:disabled,.ghostbtn:disabled{opacity:.5}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.face-art{animation:none}}
+@media (prefers-reduced-motion:reduce){.face-art,.chomp-mouth{animation:none}}
+@media (min-width:700px){#entry h1{font-size:96px}.face-art{width:250px}#play{width:112px;height:112px}
+ #play svg{width:52px;height:52px}.lv{font-size:19px;min-height:56px;padding:10px 20px}}
 </style></head><body>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="fx"></canvas>
   <div id="hud" hidden>
     <a class="pill" id="home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
-    <span class="pill" id="score">0</span><span class="pill" id="lives">❤️❤️❤️</span>
-    <span style="flex:1"></span><span class="pill" id="time">60</span>
+    <span class="pill" id="score">0</span><span class="pill" id="combo" hidden>🔥×2</span>
+    <span class="pill" id="lives">❤️❤️❤️</span>
+    <span style="flex:1"></span><span class="pill" id="time">45</span>
   </div>
+  <div id="goalbar" hidden><span id="lvLabel">🍎 1</span>
+    <span id="goalTrack"><span id="goalFill" style="display:block"></span></span><span id="goalNum">🎯 150</span></div>
   <div id="banner" aria-live="polite"></div>
   <span class="pill" id="chew" hidden>😮 open wide!</span>
   <button id="filterBtn" hidden>🎭 Filter</button>
   <div id="entry">
+    <div class="chrome">
+      <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
+    </div>
     <svg class="face-art" viewBox="0 0 200 200" aria-hidden="true">
-      <circle cx="100" cy="102" r="78" fill="#ffd9a0" stroke="#e8a54b" stroke-width="5"/>
-      <circle cx="70" cy="82" r="10" fill="#2b2140"/><circle cx="130" cy="82" r="10" fill="#2b2140"/>
-      <circle cx="73" cy="78" r="3.4" fill="#fff"/><circle cx="133" cy="78" r="3.4" fill="#fff"/>
-      <ellipse cx="100" cy="140" rx="34" ry="26" fill="#7a2d3b"/>
-      <ellipse cx="100" cy="150" rx="20" ry="11" fill="#ef476f"/>
-      <path d="M68 126 q32 -14 64 0 l-5 10 q-27 -11 -54 0z" fill="#fff"/>
-      <circle cx="48" cy="118" r="11" fill="#ffb3d1" opacity=".85"/><circle cx="152" cy="118" r="11" fill="#ffb3d1" opacity=".85"/>
-      <g><circle cx="34" cy="34" r="15" fill="#e2574c"/><path d="M34 20 q3 -10 13 -11" stroke="#7a4a21" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="48" cy="14" rx="9" ry="5" fill="#58b368" transform="rotate(-24 48 14)"/></g>
-      <text x="152" y="44" font-size="30">🍩</text><text x="8" y="176" font-size="28">🍓</text><text x="162" y="182" font-size="28">🧦</text>
+      <path d="M52 34 L66 12 L84 30 L100 6 L116 30 L134 12 L148 34 L142 48 L58 48Z" fill="#ffd93b" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="66" cy="14" r="6" fill="#ef476f"/><circle cx="100" cy="8" r="6" fill="#35a7e8"/><circle cx="134" cy="14" r="6" fill="#58b368"/>
+      <circle cx="100" cy="110" r="74" fill="#ffd9a0" stroke="#e8a54b" stroke-width="5"/>
+      <g><rect x="38" y="76" width="50" height="26" rx="12" fill="#2b2140"/><rect x="112" y="76" width="50" height="26" rx="12" fill="#2b2140"/>
+      <path d="M88 86 q12 -7 24 0" stroke="#2b2140" stroke-width="6" fill="none"/>
+      <path d="M46 82 l16 12 M120 82 l16 12" stroke="#bfe6ff" stroke-width="5" stroke-linecap="round"/></g>
+      <g class="chomp-mouth"><ellipse cx="100" cy="146" rx="33" ry="25" fill="#7a2d3b"/>
+      <ellipse cx="100" cy="156" rx="19" ry="10" fill="#ef476f"/>
+      <path d="M69 132 q31 -13 62 0 l-5 9 q-26 -10 -52 0z" fill="#fff"/></g>
+      <circle cx="50" cy="124" r="11" fill="#ffb3d1" opacity=".85"/><circle cx="150" cy="124" r="11" fill="#ffb3d1" opacity=".85"/>
+      <g><circle cx="30" cy="52" r="14" fill="#e2574c"/><path d="M30 39 q3 -9 12 -10" stroke="#7a4a21" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="33" rx="8" ry="4.6" fill="#58b368" transform="rotate(-24 44 33)"/></g>
+      <text x="156" y="62" font-size="28">🍩</text><text x="4" y="180" font-size="26">🍓</text><text x="164" y="186" font-size="26">🧦</text>
     </svg>
     <h1>IN YOUR<br>FACE!</h1>
     <p class="tag">Dodge. Chomp. Yum yum.</p>
-    <p class="sub">📷 Your face is the controller — eat the good stuff!</p>
+    <p class="sub">😮 Open wide… then <b>CHOMP</b> to eat! 🤐 Shut for yucky stuff!</p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
+    <div id="levels" role="group" aria-label="Choose a level"></div>
+    <span class="pill" id="best">🏆 Best: 0</span>
     <p id="msg"></p>
   </div>
+  <div id="sheet" hidden><div class="card" id="card"></div></div>
 </div>
 <script>
 "use strict";
-/* IN YOUR FACE! prototype (James, 25 Dec 2026) — camera ONLY, no touch
-   mode. Front camera + MediaPipe FaceMesh (same CDN route as Rock
-   Paper Scissors): mouth position steers, mouth-open catches, chewing
-   (open-close-open) scores. Good food +, weird stuff -, dodge rounds
-   mean ducking out of frame. Video never leaves the phone. */
+/* IN YOUR FACE! 10x (James, 25 Dec 2026) — camera ONLY, no touch mode.
+   Front camera + MediaPipe FaceMesh. THE RULE: open wide to catch good
+   food in your mouth, then CHOMP (close) to eat it. Yucky stuff: keep
+   your mouth SHUT and it bonks off; open mouth + yucky = splat.
+   5 themed levels, custom-drawn face filters that actually sit on your
+   face (crown/shades/party/clown/cat/pirate/tache/wig, auto-rotating),
+   combos, particles, dodge rounds. Video never leaves the phone. */
 var $=function(id){return document.getElementById(id);};
-var GOOD=[["🍎",10],["🍓",15],["🍌",10],["🍩",20],["🍕",25],["🧀",15],["🍇",15],["🥕",10],["🍦",20],["🍉",15]];
-var BAD=[["🧦",-15],["🪳",-25],["🧅",-10],["🥦",-5],["👞",-20],["🕷️",-25]];
-var FILTERS=["none","shades","crown","tache","party"];
-var state={playing:false,score:0,lives:3,time:60,items:[],filter:0,
-  face:null,mouthOpen:0,chews:0,lastChewAt:0,wasOpen:false,dodgeUntil:0,nextDodge:0,spawnAt:0,lastTs:0};
+var LEVELS=[
+ {name:"Apple Orchard",icon:"🍎",goal:150,time:45,spawn:900,speed:.155,bad:.17,filter:"crown",
+  tint:"rgba(46,125,79,.20)",frame:"#58b368",deco:["🍎","🌳","🍓","🦋"],
+  good:[["🍎",10],["🍓",15],["🍌",10],["🍇",15],["🥕",10],["🍐",15]],
+  bad:[["🧦",-15],["🧅",-10]],scale:[523,587,659,784,880,1047],step:300,wave:"triangle"},
+ {name:"Donut Disco",icon:"🍩",goal:230,time:45,spawn:800,speed:.185,bad:.23,filter:"shades",
+  tint:"rgba(176,58,122,.22)",frame:"#ef476f",deco:["🍩","🪩","🧁","✨"],
+  good:[["🍩",20],["🧁",20],["🍦",20],["🍬",15],["🍓",15],["🍪",15]],
+  bad:[["🧦",-15],["👞",-20],["🧅",-10]],scale:[440,523,587,659,784,880],step:265,wave:"square"},
+ {name:"Pizza Party",icon:"🍕",goal:320,time:45,spawn:720,speed:.215,bad:.27,filter:"party",
+  tint:"rgba(240,138,36,.20)",frame:"#f08a24",deco:["🍕","🎉","🧀","🎈"],
+  good:[["🍕",25],["🍔",25],["🧀",15],["🌮",20],["🍟",15],["🍩",20]],
+  bad:[["🧦",-15],["👞",-20],["🕷️",-25]],scale:[494,587,740,880,988,1175],step:245,wave:"triangle"},
+ {name:"Candy Carnival",icon:"🍭",goal:410,time:45,spawn:650,speed:.245,bad:.31,filter:"clown",
+  tint:"rgba(91,42,134,.24)",frame:"#b388ff",deco:["🍭","🎪","🍫","🎠"],
+  good:[["🍭",25],["🍫",20],["🍪",15],["🍰",25],["🍬",15],["🍦",20]],
+  bad:[["🪳",-25],["🧦",-15],["🕷️",-25],["👞",-20]],scale:[587,659,784,880,1047,1175],step:225,wave:"square"},
+ {name:"Spooky Snacks",icon:"👻",goal:500,time:45,spawn:580,speed:.275,bad:.35,filter:"cat",
+  tint:"rgba(20,60,70,.30)",frame:"#35e0c8",deco:["👻","🎃","🦇","🌙"],
+  good:[["🍬",20],["🍫",20],["🍩",20],["🍎",15],["🧁",25],["🍭",25]],
+  bad:[["🕷️",-25],["🪳",-25],["💀",-30],["🧦",-15]],scale:[392,466,587,698,784,932],step:255,wave:"sawtooth"}
+];
+var FILTERS=["crown","shades","party","clown","cat","pirate","tache","wig"];
+var FILTER_NAMES={crown:"👑 Royal Chomp",shades:"🕶️ Too Cool",party:"🥳 Party Face",
+ clown:"🤡 Clown Nose",cat:"🐱 Cat Face",pirate:"🏴‍☠️ Pirate",tache:"🥸 Fancy Tache",wig:"🌈 Rainbow Wig"};
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var unlocked=store.get("iyf_unlocked",1),bests=store.get("iyf_bests",{});
+var sel=Math.min(store.get("iyf_level",0),unlocked-1);
+var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[],
+  lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
+  chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
+  dodgeUntil:0,nextDodge:0,spawnAt:0,lastTs:0,shake:0,primed:null};
+var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
+
+/* ---- audio ---- */
 var audio=null,master=null,themeTimer=null,noteI=0;
-function ensureAudio(){ if(audio) {if(audio.state==="suspended")audio.resume(); return;}
-  audio=new (window.AudioContext||window.webkitAudioContext)();
-  master=audio.createGain(); master.gain.value=0.9;
-  var comp=audio.createDynamicsCompressor(); master.connect(comp); comp.connect(audio.destination); }
-function tone(f,dur,delay,type,vol,slideTo){ if(!audio)return;
-  var t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
-  o.type=type||"triangle"; o.frequency.setValueAtTime(f,t);
-  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
-  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.16,t+0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur+0.05); }
-function noiseBurst(dur,vol,freq){ if(!audio)return;
-  var n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
-  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
-  var src=audio.createBufferSource(); src.buffer=buf;
-  var f=audio.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||900;
-  var g=audio.createGain(); g.gain.value=vol||0.2;
-  src.connect(f); f.connect(g); g.connect(master); src.start(); }
-/* theme: bouncy C-major chomp-along, bass + pluck melody + ding */
-var MEL=[523,659,784,659,880,784,659,587,523,659,784,1047,880,784,659,587];
-function themeStep(){ if(!state.playing)return;
-  var f=MEL[noteI%MEL.length];
-  tone(f,0.22,0,"triangle",0.10);
-  if(noteI%2===0)tone(f/2,0.3,0,"sine",0.13);
-  if(noteI%8===7)tone(1568,0.35,0,"sine",0.07);
-  noteI++; }
-function chompSound(){ noiseBurst(0.09,0.25,700); tone(320,0.12,0,"sine",0.18,140); tone(1180,0.18,0.05,"sine",0.10); }
-function splatSound(){ noiseBurst(0.22,0.3,300); tone(220,0.35,0,"sawtooth",0.10,70); }
-function banner(main,sub,ms){ var b=$("banner");
-  b.innerHTML=main+(sub?"<small>"+sub+"</small>":""); b.classList.add("on");
-  clearTimeout(banner._t); banner._t=setTimeout(function(){b.classList.remove("on");},ms||1400); }
-function loadScript(src){ return new Promise(function(res,rej){
-  var s=document.createElement("script"); s.src=src; s.onload=res; s.onerror=rej; document.head.appendChild(s); }); }
+function ensureAudio(){if(audio){if(audio.state==="suspended")audio.resume();return;}
+ try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+ master=audio.createGain();master.gain.value=.9;
+ var comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);}
+function tone(f,dur,delay,type,vol,slideTo){if(!audio)return;
+ var t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
+ o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+ if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.015);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
+function noiseBurst(dur,vol,freq){if(!audio)return;
+ var n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
+ for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ var src=audio.createBufferSource();src.buffer=buf;
+ var f=audio.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;
+ var g=audio.createGain();g.gain.value=vol||.2;
+ src.connect(f);f.connect(g);g.connect(master);src.start();}
+var MEL_IDX=[0,2,4,2,5,4,2,1,0,2,4,5,4,2,1,2];
+function themeStep(){if(!state.playing)return;
+ var sc=state.lv.scale,f=sc[MEL_IDX[noteI%16]%sc.length];
+ tone(f,.22,0,state.lv.wave,state.lv.wave==="square"?.045:.09);
+ if(noteI%2===0)tone(f/2,.3,0,"sine",.12);
+ if(noteI%4===2)noiseBurst(.05,.05,6000);
+ if(noteI%8===7)tone(f*2,.3,0,"sine",.05);
+ noteI++;}
+function chompSound(combo){noiseBurst(.09,.26,650);tone(340,.13,0,"sine",.19,130);
+ tone(880+Math.min(combo,10)*60,.2,.05,"sine",.11);tone(1320+Math.min(combo,10)*60,.25,.1,"sine",.07);}
+function splatSound(){noiseBurst(.24,.3,300);tone(220,.38,0,"sawtooth",.10,65);}
+function bonkSound(){tone(180,.14,0,"square",.10,90);noiseBurst(.06,.12,500);}
+function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){
+ tone(f,.34,i*.13,"triangle",.16);});noiseBurst(.5,.07,4000);}
+
+function banner(main,sub,ms){var b=$("banner");
+ b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
+ clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
+function hud(){$("score").textContent=state.score;
+ $("lives").textContent="❤️".repeat(Math.max(state.lives,0))+"🖤".repeat(3-Math.max(state.lives,0));
+ var mult=1+Math.floor(state.combo/4);
+ $("combo").hidden=mult<2;$("combo").textContent="🔥×"+mult;
+ $("goalFill").style.width=Math.min(100,state.score/state.lv.goal*100)+"%";
+ $("goalNum").textContent=state.score>=state.lv.goal?"🎯 DONE!":"🎯 "+state.lv.goal;}
+
+/* ---- face tracking ---- */
+function loadScript(src){return new Promise(function(res,rej){
+ var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 var faceMesh=null,meshReady=false,sending=false;
-function ensureMesh(){ if(meshReady)return Promise.resolve(true);
-  return loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js").then(function(){
-    faceMesh=new FaceMesh({locateFile:function(f){
-      return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/"+f; }});
-    faceMesh.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:0.5,minTrackingConfidence:0.5});
-    faceMesh.onResults(onFace); meshReady=true; return true; }); }
+function ensureMesh(){if(meshReady)return Promise.resolve(true);
+ return loadScript("https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/face_mesh.js").then(function(){
+  faceMesh=new FaceMesh({locateFile:function(f){
+   return "https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@0.4.1633559619/"+f;}});
+  faceMesh.setOptions({maxNumFaces:1,refineLandmarks:false,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  faceMesh.onResults(onFace);meshReady=true;return true;});}
 function onFace(res){
-  var lm=res.multiFaceLandmarks&&res.multiFaceLandmarks[0];
-  if(!lm){ state.face=null; return; }
-  /* mirrored display: flip x so moving right moves right on screen */
-  var P=function(i){return {x:1-lm[i].x,y:lm[i].y};};
-  var top=P(10),chin=P(152),left=P(234),right=P(454),nose=P(1);
-  var lipTop=P(13),lipBot=P(14),mouthL=P(61),mouthR=P(291);
-  var faceH=Math.max(0.05,chin.y-top.y);
-  var open=(lipBot.y-lipTop.y)/faceH; /* ~0.02 closed, 0.12+ wide */
-  state.face={cx:nose.x,cy:nose.y,w:Math.abs(right.x-left.x),h:faceH,
-    mouth:{x:(mouthL.x+mouthR.x)/2,y:(lipTop.y+lipBot.y)/2},
-    eyeL:P(159),eyeR:P(386),browY:(P(105).y+P(334).y)/2,chin:chin,top:top};
-  state.mouthOpen=open;
-  var isOpen=open>0.055;
-  if(state.wasOpen&&!isOpen){ /* a chew = open then close */
-    var now=performance.now();
-    if(now-state.lastChewAt>180){ state.chews++; state.lastChewAt=now;
-      if(state.playing&&state.chews%2===0){ tone(880+((state.chews*37)%300),0.12,0,"sine",0.08); } }
-  }
-  state.wasOpen=isOpen;
-  $("chew").textContent=isOpen?"😋 CHOMP!":"😮 open wide!";
+ var lm=res.multiFaceLandmarks&&res.multiFaceLandmarks[0];
+ if(!lm){state.face=null;return;}
+ var P=function(i){return{x:1-lm[i].x,y:lm[i].y};}; /* mirrored display */
+ var top=P(10),chin=P(152),left=P(234),right=P(454),nose=P(1);
+ var lipTop=P(13),lipBot=P(14),mouthL=P(61),mouthR=P(291);
+ var faceH=Math.max(.05,chin.y-top.y);
+ var open=(lipBot.y-lipTop.y)/faceH;
+ var eyeL=P(159),eyeR=P(386);
+ state.face={cx:nose.x,cy:nose.y,w:Math.abs(right.x-left.x),h:faceH,
+  mouth:{x:(mouthL.x+mouthR.x)/2,y:(lipTop.y+lipBot.y)/2},
+  eyeL:eyeL,eyeR:eyeR,nose:nose,chin:chin,top:top,
+  tilt:Math.atan2(eyeR.y-eyeL.y,eyeR.x-eyeL.x)};
+ state.mouthOpen=open;
+ var isOpen=state.wasOpen?open>CLOSE_T:open>OPEN_T;
+ if(state.wasOpen&&!isOpen)onChomp(); /* open -> shut = CHOMP */
+ state.wasOpen=isOpen;
+ $("chew").textContent=state.primed?"😬 CHOMP! CHOMP!":(isOpen?"😋 open… chomp!":"😮 open wide!");
 }
-function pumpMesh(){ if(!state.playing)return;
-  var v=$("cam");
-  if(meshReady&&!sending&&v.readyState>=2){ sending=true;
-    faceMesh.send({image:v}).then(function(){sending=false;},function(){sending=false;}); }
-  requestAnimationFrame(pumpMesh); }
-function spawn(now){
-  var bad=Math.random()<0.28, pool=bad?BAD:GOOD, pick=pool[Math.floor(Math.random()*pool.length)];
-  state.items.push({emoji:pick[0],pts:pick[1],bad:bad,
-    x:0.12+Math.random()*0.76,y:-0.06,vy:0.16+Math.random()*0.14+ (60-state.time)*0.0016,
-    vx:(Math.random()-0.5)*0.05,rot:(Math.random()-0.5)*0.6,vr:(Math.random()-0.5)*1.4,size:44+Math.random()*22});
+function onChomp(){
+ var now=performance.now();
+ if(now-state.lastChewAt>170){state.chews++;state.lastChewAt=now;
+  if(state.playing&&now<state.chewBonusUntil&&state.chews%2===0){
+   state.score+=5;floatText("chew +5","#7CFC98");tone(990,.12,0,"sine",.08);hud();}}
+ if(state.playing&&state.primed)eatPrimed();
 }
+function pumpMesh(){if(!state.playing)return;
+ var v=$("cam");
+ if(meshReady&&!sending&&v.readyState>=2){sending=true;
+  faceMesh.send({image:v}).then(function(){sending=false;},function(){sending=false;});}
+ requestAnimationFrame(pumpMesh);}
+
+/* ---- gameplay ---- */
+function spawn(){
+ var golden=Math.random()<.045;
+ var bad=!golden&&Math.random()<state.lv.bad;
+ var pool=bad?state.lv.bad:state.lv.good;
+ var pick=golden?["⭐",50]:pool[Math.floor(Math.random()*pool.length)];
+ state.items.push({emoji:pick[0],pts:pick[1],bad:bad,golden:golden,
+  x:.12+Math.random()*.76,y:-.07,vy:state.lv.speed*(0.85+Math.random()*.4),
+  vx:(Math.random()-.5)*.05,rot:(Math.random()-.5)*.5,vr:(Math.random()-.5)*1.6,
+  size:golden?58:46+Math.random()*20,primed:0,bonked:false,wob:Math.random()*7});}
+function mouthPx(W,H){return state.face?{x:state.face.mouth.x*W,y:state.face.mouth.y*H,
+ r:Math.max(46,state.face.w*W*.36)}:null;}
+function burst(x,y,cols,n){for(var i=0;i<(n||16);i++){
+ var a=Math.random()*Math.PI*2,sp=60+Math.random()*220;
+ state.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-90,
+  life:.55+Math.random()*.4,t:0,col:cols[i%cols.length],size:4+Math.random()*7,
+  shape:Math.random()<.4?"star":"dot"});}}
+function floatText(txt,col,x,y){var cv=$("fx");
+ state.floats.push({txt:txt,col:col||"#ffe066",
+  x:x!==undefined?x:cv.width/2,y:y!==undefined?y:cv.height*.42,t:0});}
+function eatPrimed(){
+ var it=state.primed;state.primed=null;
+ var mult=1+Math.floor(state.combo/4),gain=it.pts*mult;
+ state.score+=gain;state.combo++;state.eaten++;
+ state.bestCombo=Math.max(state.bestCombo,state.combo);
+ state.chewBonusUntil=performance.now()+3000;
+ chompSound(state.combo);
+ var cv=$("fx"),m=mouthPx(cv.width,cv.height);
+ if(m){burst(m.x,m.y,it.golden?["#ffd93b","#fff3c4","#f08a24"]:["#7CFC98","#ffe066","#ffb3d1"],it.golden?30:16);
+  floatText("+"+gain+(mult>1?" 🔥×"+mult:""),it.golden?"#ffd93b":"#7CFC98",m.x,m.y-70);}
+ banner(it.golden?"⭐ GOLDEN!":"😋 YUM YUM!",state.combo>=4?state.combo+" in a row!":"+"+gain,650);
+ state.items=state.items.filter(function(o){return o!==it;});
+ hud();}
+function yuck(it,x,y){
+ state.score=Math.max(0,state.score+it.pts);state.combo=0;state.shake=1;
+ splatSound();if(navigator.vibrate)navigator.vibrate(110);
+ burst(x,y,["#9be15d","#6a994e","#386641"],18);
+ floatText(it.pts+" 🤢","#b7e4a8",x,y-60);
+ banner("🤢 YUCK!","Shut your mouth for yucky stuff!",950);hud();}
+function bonk(it,x,y,good){
+ bonkSound();it.bonked=true;
+ it.vx=(x<$("fx").width/2?-1:1)*(.35+Math.random()*.2);it.vy=-.12;it.vr=6;
+ if(good){banner("😮 OPEN WIDE!","Catch it in an open mouth!",800);}
+ else{state.score+=5;floatText("bonk +5","#bfe6ff",x,y-60);
+  banner("🤐 BONK!","Nice — mouth shut!",700);hud();}}
+
+/* ---- custom face filters, drawn on the landmarks ---- */
 function drawFilter(ctx,W,H){
-  var f=state.face; if(!f||FILTERS[state.filter]==="none")return;
-  var cx=f.cx*W, eyeY=((f.eyeL.y+f.eyeR.y)/2)*H, fw=f.w*W;
-  ctx.save(); ctx.textAlign="center"; ctx.textBaseline="middle";
-  var kind=FILTERS[state.filter];
-  if(kind==="shades"){ ctx.font=(fw*0.95)+"px serif"; ctx.fillText("🕶️",cx,eyeY); }
-  else if(kind==="crown"){ ctx.font=(fw*0.8)+"px serif"; ctx.fillText("👑",cx,f.top.y*H-fw*0.18); }
-  else if(kind==="party"){ ctx.font=(fw*0.8)+"px serif"; ctx.fillText("🥳",cx,f.top.y*H-fw*0.1); }
-  else if(kind==="tache"){ ctx.font=(fw*0.62)+"px serif";
-    ctx.fillText("🥸",cx,(f.mouth.y*H)-fw*0.16); }
+ var f=state.face;if(!f)return;
+ var cx=f.cx*W,eyeY=(f.eyeL.y+f.eyeR.y)/2*H,fw=f.w*W,fh=f.h*H;
+ var topY=f.top.y*H,mouthY=f.mouth.y*H,noseX=f.nose.x*W,noseY=f.nose.y*H;
+ var bob=Math.sin(performance.now()/280)*fw*.012;
+ ctx.save();ctx.translate(cx,eyeY);ctx.rotate(f.tilt);ctx.translate(-cx,-eyeY);
+ ctx.lineJoin="round";ctx.lineCap="round";
+ var k=state.filter;
+ if(k==="crown"){
+  var cw=fw*1.02,ch=fw*.5,cy=topY+ch*.16+bob;
+  ctx.beginPath();
+  ctx.moveTo(cx-cw/2,cy);ctx.lineTo(cx-cw/2,cy-ch*.55);ctx.lineTo(cx-cw*.25,cy-ch*.25);
+  ctx.lineTo(cx,cy-ch);ctx.lineTo(cx+cw*.25,cy-ch*.25);ctx.lineTo(cx+cw/2,cy-ch*.55);
+  ctx.lineTo(cx+cw/2,cy);ctx.closePath();
+  ctx.fillStyle="#ffd93b";ctx.fill();ctx.lineWidth=fw*.035;ctx.strokeStyle="#e0a800";ctx.stroke();
+  [[-.5,-.62,"#ef476f"],[0,-1.06,"#35a7e8"],[.5,-.62,"#58b368"]].forEach(function(j){
+   ctx.beginPath();ctx.arc(cx+j[0]*cw,cy+j[1]*ch,fw*.055,0,7);ctx.fillStyle=j[2];ctx.fill();
+   ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();});
+  [[-.26,"#ef476f"],[0,"#35a7e8"],[.26,"#58b368"]].forEach(function(j){
+   ctx.beginPath();ctx.arc(cx+j[0]*cw,cy-ch*.2,fw*.045,0,7);ctx.fillStyle=j[1];ctx.fill();});
+ }else if(k==="shades"){
+  var sw=fw*.46,sh=fw*.30;
+  [-1,1].forEach(function(side){
+   var ex=cx+side*fw*.27;
+   ctx.beginPath();
+   if(ctx.roundRect)ctx.roundRect(ex-sw/2,eyeY-sh/2+bob*.4,sw,sh,sh*.45);
+   else ctx.rect(ex-sw/2,eyeY-sh/2+bob*.4,sw,sh);
+   ctx.fillStyle="#1d1430";ctx.fill();ctx.lineWidth=fw*.03;ctx.strokeStyle="#000";ctx.stroke();
+   ctx.beginPath();ctx.moveTo(ex-sw*.32,eyeY+sh*.28);ctx.lineTo(ex+sw*.05,eyeY-sh*.32);
+   ctx.strokeStyle="rgba(191,230,255,.85)";ctx.lineWidth=fw*.045;ctx.stroke();});
+  ctx.beginPath();ctx.moveTo(cx-fw*.06,eyeY-sh*.18);ctx.quadraticCurveTo(cx,eyeY-sh*.42,cx+fw*.06,eyeY-sh*.18);
+  ctx.strokeStyle="#1d1430";ctx.lineWidth=fw*.05;ctx.stroke();
+ }else if(k==="party"){
+  var pw=fw*.68,ph=fw*.8,py=topY+fh*.08+bob;
+  ctx.beginPath();ctx.moveTo(cx-pw/2,py);ctx.lineTo(cx+pw*.12,py-ph);ctx.lineTo(cx+pw/2,py);ctx.closePath();
+  ctx.fillStyle="#ef476f";ctx.fill();ctx.lineWidth=fw*.03;ctx.strokeStyle="#c9184a";ctx.stroke();
+  ctx.save();ctx.clip();
+  ["#ffd93b","#35a7e8","#58b368","#fff"].forEach(function(c,i){
+   ctx.beginPath();ctx.moveTo(cx-pw/2,py-ph*i/4);ctx.lineTo(cx+pw/2,py-ph*i/4-ph*.16);
+   ctx.lineWidth=ph*.09;ctx.strokeStyle=c;ctx.stroke();});
   ctx.restore();
+  ctx.beginPath();ctx.arc(cx+pw*.12,py-ph,fw*.09,0,7);ctx.fillStyle="#ffd93b";ctx.fill();
+  ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
+ }else if(k==="clown"){
+  [-1,1].forEach(function(side){ /* hair puffs */
+   for(var i=0;i<5;i++){var a=i/5*Math.PI*2;
+    ctx.beginPath();ctx.arc(cx+side*fw*.52+Math.cos(a)*fw*.09,topY+fh*.16+Math.sin(a)*fw*.09,fw*.11,0,7);
+    ctx.fillStyle=["#ef476f","#f08a24","#ffd93b"][i%3];ctx.fill();}});
+  ctx.beginPath();ctx.arc(noseX,noseY,fw*.14,0,7);ctx.fillStyle="#e2574c";ctx.fill();
+  ctx.lineWidth=fw*.025;ctx.strokeStyle="#a4161a";ctx.stroke();
+  ctx.beginPath();ctx.arc(noseX-fw*.045,noseY-fw*.05,fw*.04,0,7);ctx.fillStyle="rgba(255,255,255,.8)";ctx.fill();
+  var by=f.chin.y*H+fh*.05; /* bowtie */
+  [-1,1].forEach(function(side){ctx.beginPath();
+   ctx.moveTo(cx,by);ctx.lineTo(cx+side*fw*.34,by-fw*.15);ctx.lineTo(cx+side*fw*.34,by+fw*.15);
+   ctx.closePath();ctx.fillStyle="#35a7e8";ctx.fill();ctx.strokeStyle="#1d6fb8";ctx.lineWidth=3;ctx.stroke();});
+  ctx.beginPath();ctx.arc(cx,by,fw*.07,0,7);ctx.fillStyle="#ffd93b";ctx.fill();
+ }else if(k==="cat"){
+  [-1,1].forEach(function(side){
+   var ex=cx+side*fw*.34,ey=topY+fh*.05+bob;
+   ctx.beginPath();ctx.moveTo(ex-fw*.17,ey);ctx.lineTo(ex,ey-fw*.34);ctx.lineTo(ex+fw*.19,ey+fw*.02);ctx.closePath();
+   ctx.fillStyle="#3a2a4a";ctx.fill();ctx.strokeStyle="#1d1430";ctx.lineWidth=fw*.025;ctx.stroke();
+   ctx.beginPath();ctx.moveTo(ex-fw*.08,ey-fw*.03);ctx.lineTo(ex+fw*.01,ey-fw*.24);ctx.lineTo(ex+fw*.1,ey-fw*.01);ctx.closePath();
+   ctx.fillStyle="#ffb3d1";ctx.fill();});
+  ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=Math.max(2.5,fw*.014);
+  [-1,1].forEach(function(side){for(var i=-1;i<=1;i++){
+   ctx.beginPath();ctx.moveTo(cx+side*fw*.16,mouthY-fw*.05+i*fw*.05);
+   ctx.lineTo(cx+side*fw*.62,mouthY-fw*.1+i*fw*.11);ctx.stroke();}});
+  ctx.beginPath();ctx.moveTo(noseX-fw*.06,noseY);ctx.lineTo(noseX+fw*.06,noseY);
+  ctx.lineTo(noseX,noseY+fw*.07);ctx.closePath();ctx.fillStyle="#ef476f";ctx.fill();
+ }else if(k==="pirate"){
+  var hw=fw*1.25,hy=topY+fh*.1+bob;
+  ctx.beginPath();ctx.ellipse(cx,hy,hw/2,fw*.17,0,Math.PI,0);ctx.closePath();
+  ctx.fillStyle="#2b2140";ctx.fill();ctx.strokeStyle="#ffd93b";ctx.lineWidth=fw*.035;ctx.stroke();
+  ctx.font="900 "+(fw*.3)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText("☠️",cx,hy-fw*.14);
+  var px=f.eyeR.x*W,py2=f.eyeR.y*H;
+  ctx.beginPath();ctx.arc(px,py2,fw*.17,0,7);ctx.fillStyle="#14101f";ctx.fill();
+  ctx.strokeStyle="#ffd93b";ctx.lineWidth=3;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px-fw*.17,py2-fw*.1);ctx.lineTo(cx-fw*.55,topY+fh*.02);
+  ctx.strokeStyle="#14101f";ctx.lineWidth=fw*.045;ctx.stroke();
+  ctx.beginPath();ctx.arc(cx-fw*.5,eyeY+fh*.34,fw*.055,0,7);
+  ctx.strokeStyle="#ffd93b";ctx.lineWidth=fw*.035;ctx.stroke(); /* earring */
+ }else if(k==="tache"){
+  var my=mouthY-fw*.13;
+  ctx.fillStyle="#4a2c14";
+  [-1,1].forEach(function(side){ctx.beginPath();
+   ctx.moveTo(cx,my);ctx.quadraticCurveTo(cx+side*fw*.3,my-fw*.17,cx+side*fw*.46,my+fw*.02);
+   ctx.quadraticCurveTo(cx+side*fw*.3,my+fw*.13,cx,my+fw*.07);ctx.closePath();ctx.fill();});
+  var mx=f.eyeL.x*W,myy=f.eyeL.y*H; /* monocle */
+  ctx.beginPath();ctx.arc(mx,myy,fw*.2,0,7);
+  ctx.fillStyle="rgba(191,230,255,.28)";ctx.fill();
+  ctx.strokeStyle="#ffd93b";ctx.lineWidth=fw*.035;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(mx+fw*.14,myy+fw*.15);
+  ctx.quadraticCurveTo(mx+fw*.3,myy+fh*.3,mx+fw*.12,f.chin.y*H);
+  ctx.strokeStyle="#ffd93b";ctx.lineWidth=3;ctx.setLineDash([5,5]);ctx.stroke();ctx.setLineDash([]);
+  var by2=f.chin.y*H+fh*.05; /* bowtie */
+  [-1,1].forEach(function(side){ctx.beginPath();
+   ctx.moveTo(cx,by2);ctx.lineTo(cx+side*fw*.3,by2-fw*.13);ctx.lineTo(cx+side*fw*.3,by2+fw*.13);
+   ctx.closePath();ctx.fillStyle="#7b2d8b";ctx.fill();});
+  ctx.beginPath();ctx.arc(cx,by2,fw*.06,0,7);ctx.fillStyle="#ffd93b";ctx.fill();
+ }else if(k==="wig"){
+  var cols=["#ef476f","#f08a24","#ffd93b","#58b368","#35a7e8","#b388ff"];
+  for(var i=0;i<14;i++){var a=Math.PI*(i/13),r=fw*.56;
+   var wx=cx+Math.cos(a)*r*(Math.cos(a)>0?1:1),wy=topY+fh*.22-Math.sin(a)*fw*.34+bob;
+   ctx.beginPath();ctx.arc(cx-Math.cos(a)*r,wy,fw*.15,0,7);
+   ctx.fillStyle=cols[i%cols.length];ctx.fill();
+   ctx.lineWidth=2.5;ctx.strokeStyle="rgba(0,0,0,.18)";ctx.stroke();}
+ }
+ ctx.restore();
 }
+
+function drawScene(ctx,W,H,now){
+ var lv=state.lv;
+ ctx.fillStyle=lv.tint;ctx.fillRect(0,0,W,H);
+ /* themed frame + corner deco */
+ ctx.strokeStyle=lv.frame;ctx.lineWidth=10;ctx.globalAlpha=.75;
+ ctx.strokeRect(5,5,W-10,H-10);ctx.globalAlpha=1;
+ ctx.font="34px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ var bobY=Math.sin(now/420)*5;
+ ctx.fillText(lv.deco[0],34,120+bobY);ctx.fillText(lv.deco[1],W-34,120-bobY);
+ ctx.fillText(lv.deco[2],34,H-110-bobY);ctx.fillText(lv.deco[3],W-34,H-110+bobY);
+ drawFilter(ctx,W,H);
+ /* mouth ring: green = open & ready, gold = food primed, CHOMP! */
+ var m=mouthPx(W,H);
+ if(m){ctx.save();
+  var primed=!!state.primed,open=state.wasOpen;
+  ctx.strokeStyle=primed?"#ffd93b":(open?"#7CFC98":"rgba(255,255,255,.6)");
+  ctx.lineWidth=primed?7:4.5;ctx.setLineDash(primed?[]:[9,8]);
+  ctx.lineDashOffset=-now/28;
+  var rr=m.r*(primed?1+Math.sin(now/70)*.07:1);
+  ctx.beginPath();ctx.arc(m.x,m.y,rr,0,7);ctx.stroke();
+  if(primed){ctx.font="900 "+Math.max(24,m.r*.62)+"px 'Baloo 2',sans-serif";
+   ctx.fillStyle="#ffd93b";ctx.strokeStyle="rgba(43,33,64,.9)";ctx.lineWidth=6;
+   var ty=m.y-m.r-26+Math.sin(now/90)*4;
+   ctx.strokeText("CHOMP!",m.x,ty);ctx.fillText("CHOMP!",m.x,ty);}
+  ctx.restore();}
+}
+
 function loop(ts){
-  if(!state.playing)return;
-  var dt=Math.min(0.05,(ts-state.lastTs)/1000||0.016); state.lastTs=ts;
-  var now=performance.now();
-  state.time-=dt; $("time").textContent=Math.max(0,Math.ceil(state.time));
-  if(state.time<=0)return finish();
-  var dodging=now<state.dodgeUntil;
-  if(!dodging&&now>state.nextDodge&&state.time<52){
-    state.dodgeUntil=now+2600; state.nextDodge=now+13000+Math.random()*6000; dodging=true;
-    banner("🙈 DODGE!","Duck out of frame!",1600); tone(392,0.2,0,"square",0.12); tone(392,0.2,0.25,"square",0.12);
-    for(var i=0;i<5;i++)state.items.push({emoji:"💣",pts:-20,bad:true,dodge:true,
-      x:0.15+i*0.18,y:-0.06-i*0.05,vy:0.34,vx:0,rot:0,vr:1,size:52});
+ if(!state.playing)return;
+ var dt=Math.min(.05,(ts-state.lastTs)/1000||.016);state.lastTs=ts;
+ var now=performance.now(),cv=$("fx"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ state.time-=dt;$("time").textContent=Math.max(0,Math.ceil(state.time));
+ if(state.time<=0)return finish();
+ /* filter auto-rotate so the silly face keeps changing */
+ if(now>state.filterAt){state.filterAt=now+9000;
+  var next=FILTERS[(FILTERS.indexOf(state.filter)+1)%FILTERS.length];
+  state.filter=next;banner(FILTER_NAMES[next],"",800);tone(1175,.16,0,"sine",.08);}
+ var dodging=now<state.dodgeUntil;
+ if(!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
+  state.dodgeUntil=now+2800;state.nextDodge=now+12500+Math.random()*5500;dodging=true;
+  state.dodgeFaceSeen=false;
+  banner("🙈 DODGE!","Duck out of frame!",1700);
+  tone(392,.2,0,"square",.12);tone(392,.2,.25,"square",.12);tone(587,.3,.5,"square",.12);
+  for(var i=0;i<5;i++)state.items.push({emoji:"💣",pts:-20,bad:true,dodge:true,
+   x:.14+i*.18,y:-.07-i*.06,vy:.36,vx:0,rot:0,vr:1.4,size:54,wob:i});}
+ if(dodging&&state.face)state.dodgeFaceSeen=true;
+ if(!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
+  state.dodgeUntil=0;
+  if(!state.dodgeFaceSeen){state.score+=30;floatText("dodged +30","#bfe6ff");
+   banner("🙈 DODGED!","+30",900);tone(880,.2,0,"sine",.11);tone(1175,.3,.12,"sine",.11);hud();}}
+ if(now>state.spawnAt&&!dodging){spawn();
+  state.spawnAt=now+state.lv.spawn*(0.75+Math.random()*.55);}
+ ctx.clearRect(0,0,W,H);
+ ctx.save();
+ if(state.shake>0){ctx.translate((Math.random()-.5)*14*state.shake,(Math.random()-.5)*10*state.shake);
+  state.shake=Math.max(0,state.shake-dt*2.6);}
+ drawScene(ctx,W,H,now);
+ var m=mouthPx(W,H);
+ state.items=state.items.filter(function(it){
+  if(it.primed){
+   if(!m||now>it.primed){ /* spat out / too slow */
+    if(state.primed===it)state.primed=null;
+    it.primed=0;it.spent=true;it.vy=.34;it.vx=(Math.random()-.5)*.35;
+    banner("😛 TOO SLOW!","Chomp quicker!",750);state.combo=0;hud();
+   }else{it.x=m.x/W;it.y=m.y/H;it.rot=Math.sin(now/60)*.25;}
+  }else{
+   it.y+=it.vy*dt;it.x+=it.vx*dt;it.rot+=it.vr*dt;
+   if(it.bonked)it.vy+=.9*dt;
   }
-  if(now>state.spawnAt&&!dodging){ spawn(now); state.spawnAt=now+750+Math.random()*650; }
-  var cv=$("fx"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
-  ctx.clearRect(0,0,W,H);
-  drawFilter(ctx,W,H);
-  var mouth=state.face?{x:state.face.mouth.x*W,y:state.face.mouth.y*H}:null;
-  if(mouth){ ctx.save(); ctx.strokeStyle=state.mouthOpen>0.055?"#7CFC98":"rgba(255,255,255,.55)";
-    ctx.lineWidth=4; ctx.setLineDash([8,7]);
-    ctx.beginPath(); ctx.arc(mouth.x,mouth.y,state.face.w*W*0.34,0,7); ctx.stroke(); ctx.restore(); }
-  state.items=state.items.filter(function(it){
-    it.y+=it.vy*dt; it.x+=it.vx*dt; it.rot+=it.vr*dt;
-    var x=it.x*W,y=it.y*H;
-    ctx.save(); ctx.translate(x,y); ctx.rotate(it.rot);
-    ctx.font=it.size+"px serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.shadowColor="rgba(0,0,0,.45)"; ctx.shadowBlur=8; ctx.fillText(it.emoji,0,0); ctx.restore();
-    if(mouth&&Math.hypot(x-mouth.x,y-mouth.y)<state.face.w*W*0.36){
-      if(it.bad){ state.score=Math.max(0,state.score+it.pts); splatSound();
-        banner(it.dodge?"💥 GOTCHA!":"🤢 YUCK!",it.pts+" points",900);
-        if(it.dodge){state.lives--; $("lives").textContent="❤️".repeat(Math.max(0,state.lives))||"💔";
-          if(state.lives<=0){finish();} }
-      }else if(state.mouthOpen>0.045){ state.score+=it.pts; chompSound();
-        banner("😋 YUM YUM!","+"+it.pts,700);
-      }else{ banner("😮 OPEN WIDE!","",650); tone(520,0.15,0,"square",0.09); return it.y<1.08; }
-      $("score").textContent=state.score; return false;
-    }
-    return it.y<1.1;
-  });
-  if(!state.face&&state.playing)banner("👀 WHERE ARE YOU?","Face in frame!",800);
-  requestAnimationFrame(loop);
+  var x=it.x*W,y=it.y*H;
+  var squash=it.primed?1+Math.sin(now/55)*.16:1+Math.sin(now/180+it.wob)*.07;
+  ctx.save();ctx.translate(x,y);ctx.rotate(it.rot);ctx.scale(2-squash,squash);
+  ctx.font=it.size+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.shadowColor=it.golden?"rgba(255,217,59,.95)":"rgba(0,0,0,.45)";
+  ctx.shadowBlur=it.golden?26:9;ctx.fillText(it.emoji,0,0);ctx.restore();
+  if(it.primed)return true;
+  if(m&&!it.bonked&&Math.hypot(x-m.x,y-m.y)<m.r){
+   if(it.dodge){state.lives--;state.combo=0;state.shake=1;splatSound();
+    if(navigator.vibrate)navigator.vibrate(160);
+    burst(x,y,["#ff8fab","#e2574c","#ffd93b"],26);
+    banner("💥 GOTCHA!","Duck right out of frame!",1100);hud();
+    if(state.lives<=0){finish();}return false;}
+   if(it.bad){
+    if(state.wasOpen){yuck(it,x,y);return false;}
+    bonk(it,x,y,false);return true;}
+   /* good food: needs an OPEN mouth to catch, then a chomp to eat */
+   if(state.wasOpen&&!state.primed&&!it.spent){
+    it.primed=now+950;state.primed=it;
+    tone(660,.12,0,"sine",.1,990);
+    banner("😬 IN YOUR MOUTH!","CHOMP to eat it!",800);
+    return true;}
+   if(!state.wasOpen&&!it.spent){bonk(it,x,y,true);return true;}
+   return true; /* mouth full already — flies past */
+  }
+  if(it.y>1.12){if(!it.bad&&!it.bonked&&state.combo>0){state.combo=0;hud();}return false;}
+  return it.x>-.15&&it.x<1.15;
+ });
+ /* particles + floating score */
+ state.particles=state.particles.filter(function(p){
+  p.t+=dt;if(p.t>p.life)return false;
+  p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=520*dt;
+  ctx.save();ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
+  if(p.shape==="star"){ctx.font=(p.size*2.4)+"px serif";ctx.textAlign="center";
+   ctx.fillText("✦",p.x,p.y);}
+  else{ctx.beginPath();ctx.arc(p.x,p.y,p.size/2,0,7);ctx.fill();}
+  ctx.restore();return true;});
+ state.floats=state.floats.filter(function(fl){
+  fl.t+=dt;if(fl.t>1.05)return false;
+  ctx.save();ctx.globalAlpha=1-fl.t/1.05;
+  ctx.font="900 30px 'Baloo 2',sans-serif";ctx.textAlign="center";
+  ctx.strokeStyle="rgba(43,33,64,.9)";ctx.lineWidth=6;
+  var fy=fl.y-fl.t*72;ctx.strokeText(fl.txt,fl.x,fy);
+  ctx.fillStyle=fl.col;ctx.fillText(fl.txt,fl.x,fy);ctx.restore();return true;});
+ ctx.restore();
+ if(!state.face&&state.playing&&!dodging)banner("👀 WHERE ARE YOU?","Face in frame!",750);
+ requestAnimationFrame(loop);
 }
-function resize(){ var cv=$("fx"); cv.width=innerWidth; cv.height=innerHeight; }
-addEventListener("resize",resize); resize();
-function finish(){ if(!state.playing)return; state.playing=false;
-  clearInterval(themeTimer);
-  banner("🏁 TIME!","Score "+state.score+" · chews "+state.chews,4000);
-  [523,659,784,1047].forEach(function(f,i){tone(f,0.35,i*0.14,"triangle",0.16);});
-  setTimeout(function(){ $("entry").hidden=false; $("hud").hidden=true;
-    $("chew").hidden=true; $("filterBtn").hidden=true;
-    $("msg").textContent="Score "+state.score+"! Chomp again? 😋"; },2600);
-  var v=$("cam"); if(v.srcObject)v.srcObject.getTracks().forEach(function(t){t.stop();});
+function resize(){var cv=$("fx");cv.width=innerWidth;cv.height=innerHeight;}
+addEventListener("resize",resize);resize();
+
+function renderEntry(){
+ var box=$("levels");box.innerHTML="";
+ LEVELS.forEach(function(lv,i){
+  var b=document.createElement("button");b.className="lv"+(i===sel?" sel":"");
+  b.textContent=i<unlocked?lv.icon+" "+(i+1):"🔒 "+(i+1);
+  b.setAttribute("aria-label",lv.name+(i<unlocked?"":" — locked"));
+  b.disabled=i>=unlocked;
+  b.onclick=function(){ensureAudio();sel=i;store.set("iyf_level",i);
+   tone(784,.12,0,"sine",.09);renderEntry();};
+  box.appendChild(b);});
+ $("best").textContent="🏆 "+LEVELS[sel].name+" · goal "+LEVELS[sel].goal+
+  " · best "+(bests[sel]||0);}
+function finish(){
+ if(!state.playing)return;state.playing=false;clearInterval(themeTimer);
+ var lv=state.lv,win=state.score>=lv.goal;
+ if(!bests[state.lvIdx]||state.score>bests[state.lvIdx])bests[state.lvIdx]=state.score;
+ store.set("iyf_bests",bests);
+ var hasNext=state.lvIdx+1<LEVELS.length,newUnlock=false;
+ if(win&&hasNext&&state.lvIdx+2>unlocked){unlocked=state.lvIdx+2;
+  store.set("iyf_unlocked",unlocked);newUnlock=true;}
+ if(win)fanfare();else{tone(392,.3,0,"triangle",.13);tone(330,.4,.18,"triangle",.13);}
+ var stars=win?(state.score>=lv.goal*1.6?3:state.score>=lv.goal*1.25?2:1):0;
+ $("card").innerHTML=
+  "<h2>"+(win?"🏆 CHOMP CHAMPION!":"⏰ Time!")+"</h2>"+
+  (win?'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</div>":"")+
+  "<p>"+lv.icon+" "+lv.name+"</p>"+
+  "<p>Score <b>"+state.score+"</b> / 🎯 "+lv.goal+"</p>"+
+  "<p>😋 "+state.eaten+" eaten · 🦷 "+state.chews+" chews · 🔥 best combo "+state.bestCombo+"</p>"+
+  (newUnlock?"<p>🔓 "+LEVELS[state.lvIdx+1].icon+" "+LEVELS[state.lvIdx+1].name+" unlocked!</p>":
+   (!win?"<p>Open wide, chomp fast — you can do it!</p>":""))+
+  (hasNext&&win?'<button class="bigbtn" id="nextBtn">▶ Next level</button>':"")+
+  '<button class="'+(hasNext&&win?"ghostbtn":"bigbtn")+'" id="againBtn">↻ Chomp again</button>'+
+  '<button class="ghostbtn" id="menuBtn">Levels</button>';
+ $("sheet").hidden=false;
+ var btns=$("card").querySelectorAll("button");
+ btns.forEach(function(b){b.disabled=true;});
+ setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},1200);
+ var idx=state.lvIdx;
+ if(hasNext&&win)$("nextBtn").onclick=function(){sel=idx+1;store.set("iyf_level",sel);startGame();};
+ $("againBtn").onclick=function(){startGame();};
+ $("menuBtn").onclick=function(){
+  $("sheet").hidden=true;$("entry").hidden=false;$("hud").hidden=true;
+  $("goalbar").hidden=true;$("chew").hidden=true;$("filterBtn").hidden=true;
+  renderEntry();stopCam();};
+}
+function stopCam(){var v=$("cam");
+ if(v.srcObject)v.srcObject.getTracks().forEach(function(t){t.stop();});}
+function startGame(){
+ ensureAudio();tone(784,.15,0);tone(1047,.2,.1);
+ $("msg").textContent="📷 Camera on — face in frame!";
+ Promise.all([
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}),
+  ensureMesh()
+ ]).then(function(r){
+  $("cam").srcObject=r[0];
+  state.lv=LEVELS[sel];state.lvIdx=sel;
+  state.playing=true;state.score=0;state.lives=3;state.time=state.lv.time;
+  state.items=[];state.particles=[];state.floats=[];state.primed=null;
+  state.combo=0;state.bestCombo=0;state.eaten=0;state.chews=0;state.shake=0;
+  state.filter=state.lv.filter;state.filterAt=performance.now()+9000;
+  state.spawnAt=performance.now()+650;
+  state.nextDodge=performance.now()+14000;state.dodgeUntil=0;
+  state.lastTs=performance.now();
+  $("time").textContent=state.lv.time;
+  $("lvLabel").textContent=state.lv.icon+" "+(sel+1)+" "+state.lv.name;
+  $("entry").hidden=true;$("sheet").hidden=true;$("hud").hidden=false;
+  $("goalbar").hidden=false;$("chew").hidden=false;$("filterBtn").hidden=false;
+  hud();
+  banner(state.lv.icon+" "+state.lv.name,"Open wide… CHOMP to eat! 🎯 "+state.lv.goal,1800);
+  clearInterval(themeTimer);noteI=0;
+  themeTimer=setInterval(themeStep,state.lv.step);
+  pumpMesh();requestAnimationFrame(loop);
+ }).catch(function(){
+  $("msg").textContent="📷 This one needs your camera — allow it and tap Play again. (No touch mode: your face IS the game!)";
+  $("sheet").hidden=true;$("entry").hidden=false;
+ });
 }
 $("filterBtn").addEventListener("click",function(){
-  state.filter=(state.filter+1)%FILTERS.length; tone(990,0.12,0,"sine",0.1);
-  banner("🎭 "+FILTERS[state.filter].toUpperCase(),"",700); });
-$("play").addEventListener("click",function(){
-  ensureAudio(); tone(784,0.15,0); tone(1047,0.2,0.1);
-  $("msg").textContent="📷 Camera on — face in frame!";
-  Promise.all([
-    navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false}),
-    ensureMesh()
-  ]).then(function(r){
-    $("cam").srcObject=r[0];
-    state.playing=true; state.score=0; state.lives=3; state.time=60; state.items=[];
-    state.chews=0; state.spawnAt=performance.now()+600;
-    state.nextDodge=performance.now()+14000; state.dodgeUntil=0; state.lastTs=performance.now();
-    $("score").textContent="0"; $("lives").textContent="❤️❤️❤️"; $("time").textContent="60";
-    $("entry").hidden=true; $("hud").hidden=false; $("chew").hidden=false; $("filterBtn").hidden=false;
-    banner("🍎 GET THE APPLES!","Open wide… chomp!",1500);
-    clearInterval(themeTimer); noteI=0; themeTimer=setInterval(themeStep,300);
-    pumpMesh(); requestAnimationFrame(loop);
-  }).catch(function(e){
-    $("msg").textContent="📷 This one needs your camera — allow it and tap Play again. (No touch mode: your face IS the game!)";
-  });
-});
-window.__inYourFace={state:state,spawn:spawn,GOOD:GOOD,BAD:BAD};
+ state.filter=FILTERS[(FILTERS.indexOf(state.filter)+1)%FILTERS.length];
+ state.filterAt=performance.now()+9000;
+ tone(1175,.14,0,"sine",.1);banner(FILTER_NAMES[state.filter],"",750);});
+$("play").addEventListener("click",startGame);
+renderEntry();
+window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>

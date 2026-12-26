@@ -19,5 +19,5 @@
 <path d="M300 90 l8 18 20 3-14 14 3 20-17-10-17 10 3-20-14-14 20-3z" fill="#f5b942"/>
 <circle cx="900" cy="470" r="14" fill="#35a7e8"/><circle cx="380" cy="520" r="12" fill="#ef476f"/>
 </g>
-<text x="600" y="585" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="54" font-weight="900" fill="#ffd93b" stroke="#2b1454" stroke-width="2">POINTLESS EXERCISE</text>
+<text x="600" y="585" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="50" font-weight="900" fill="#ffd93b" stroke="#2b1454" stroke-width="2">FINGERING THE MAZE</text>
 </svg>
