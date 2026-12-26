@@ -27,7 +27,15 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;touch-action:none;d
  backdrop-filter:blur(4px)}
 #hud .pill{pointer-events:auto}
 a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
-#score{color:#aef3ff;text-shadow:0 0 12px rgba(80,220,255,.8)}
+#score{color:#aef3ff;text-shadow:0 0 12px rgba(80,220,255,.8);font-size:27px;line-height:1;
+ padding:6px 16px;font-variant-numeric:tabular-nums;border-width:2px;
+ background:rgba(10,6,34,.82);box-shadow:0 0 18px rgba(80,220,255,.35)}
+#score::before{content:"SCORE";font-size:11px;letter-spacing:1.5px;color:#8fd8ff;text-shadow:none}
+#score.boost{color:#ffe9a8;border-color:#f5b942;box-shadow:0 0 24px rgba(245,185,66,.75)}
+#score.pop{animation:scorepop .28s ease-out}
+@keyframes scorepop{40%{transform:scale(1.16)}}
+@media (max-width:400px){#hud{gap:6px;left:8px;right:8px}.pill{padding:6px 10px}
+ #score{font-size:23px;padding:6px 12px}#bestHud{display:none}}
 #cp{color:#ffd9f2;white-space:nowrap}#bestHud{color:#ffe9a8;white-space:nowrap;font-size:15px}
 #prog{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;height:10px;z-index:5;
  background:rgba(10,6,34,.55);border:1.5px solid rgba(140,220,255,.35);border-radius:999px;overflow:hidden}
@@ -42,7 +50,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 #banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#dff6ff;margin-top:8px;
  background:rgba(10,6,34,.78);border:1.5px solid rgba(140,220,255,.45);
  padding:4px 18px;border-radius:999px;text-shadow:none}
-#hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);
+#hint{font-size:16px;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);
  z-index:6;pointer-events:none;white-space:nowrap;max-width:96vw}
 #entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;
  justify-content:center;text-align:center;padding:18px 16px;overflow:hidden;
@@ -127,7 +135,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
     </svg>
     <h1>FINGERING<br>IT</h1>
     <p class="tag">One finger. Endless maze.</p>
-    <p class="sub">Fast from the first second — then faster, narrower, wobblier…<br>👑 Boss sections need <b>two fingers</b>. Touch a side — back to the beginning!</p>
+    <p class="sub">Fast from the first second — then faster, narrower, wobblier…<br>👑 Boss sections need <b>two fingers</b> — it auto-pauses for finger two!<br>⚡ Grab jut-out stars for a speedrun boost. Touch a side — back to the beginning!</p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <span class="pill" id="best">★ High score: 0</span>
   </div>
@@ -205,8 +213,8 @@ function halfW(d){
  if(d<demoEnd())h=.275*W;
  else h=Math.max(.275-.013*t,.125)*W;
  h*=1+.05*Math.sin(d/(.7*H)*Math.PI*2);          /* breathing pinch */
- h*=1-dualAmt(d)*.34;                            /* lanes are narrower */
- return Math.max(h,40);}
+ h*=1-dualAmt(d)*.16;                            /* boss lanes stay WIDE (James) */
+ return Math.max(h,40+9*dualAmt(d));}
 function dualAmt(d){
  var fb=firstBoss();if(d<fb)return 0;
  var c=(d-fb)%bossCycle(),L=bossLen(),r=.5*H;
@@ -223,31 +231,41 @@ function centerX(d,lane){
  var wob=Math.min(.08+.03*t,.34);
  var s=Math.sin(phase)+wob*Math.sin(phase*2.7+1.3);
  s=s/(1+wob);
- var amp=(d<demoEnd()?.13:Math.min(.15+.012*t,.27))*W;
- var x=W/2+amp*s+(lane||0)*W*.235*dualAmt(d);
- var half=halfW(d);
- return Math.max(half+6,Math.min(W-half-6,x));}
+ var amp=(d<demoEnd()?.13:Math.min(.15+.012*t,.27))*W*(1-.5*dualAmt(d));
+ var half=halfW(d),sep=W*.258*dualAmt(d);
+ /* clamp the shared base so BOTH boss lanes always fit with a real
+    gap between them — wobble can never squash them together */
+ var lim=half+6+sep,base=W/2+amp*s;
+ base=lim<W/2?Math.max(lim,Math.min(W-lim,base)):W/2;
+ return base+(lane||0)*sep;}
 function anchorY(){return H*.72;}
 function distAtY(y){return G.progress+(anchorY()-y);}
 function yAtDist(d){return anchorY()-(d-G.progress);}
 function tierAt(d){var cp=Math.max(0,Math.floor((d-demoEnd())/cpGap()));
  return TIERS[Math.floor(cp/2)%TIERS.length];}
-function orbAt(i){ /* deterministic orbs every ~0.55 screens */
+function orbAt(i){ /* deterministic orbs every ~0.55 screens; every 3rd
+   JUTS OUT past the path edge — swerve to the edge to grab it */
  var d=demoEnd()*.45+i*.55*H;
  var lane=dualAmt(d)>.5?(i%2?1:-1):0;
- var off=((i*37)%5-2)/2*.55;
- return{d:d,lane:lane,off:off};}
+ var jut=i%3===2;
+ var off=jut?(lane?-lane:(i%2?1:-1))*1.3:((i*37)%5-2)/2*.55;
+ return{d:d,lane:lane,off:off,jut:jut};}
+function orbX(o){return Math.max(22,Math.min(W-22,
+ centerX(o.d,o.lane)+o.off*halfW(o.d)*.8));}
 
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,wasBoss:false,tier:0,newBest:false,elapsed:0};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0};}
 function banner(main,sub,ms){var b=$("banner");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
 function scoreNow(){return Math.round(G.progress/22)+G.bonus;}
 function hud(){G.score=scoreNow();
  $("score").textContent=G.score;
+ $("score").classList.toggle("boost",G.t<G.boostUntil);
+ if(G.bonus>G.lastBonus){G.lastBonus=G.bonus;var se=$("score");
+  se.classList.remove("pop");void se.offsetWidth;se.classList.add("pop");}
  $("cp").textContent="◆ "+G.cp;
  $("bestHud").textContent=G.score>high&&high>0?"★ NEW BEST!":"★ "+Math.max(high,G.score);
  var nextCp=demoEnd()+(G.cp+1)*cpGap(),prevCp=G.cp?demoEnd()+G.cp*cpGap():0;
@@ -300,9 +318,12 @@ function loop(ts){
    var fd0=distAtY(f.y);
    f.lane=Math.abs(f.x-centerX(fd0,-1))<=Math.abs(f.x-centerX(fd0,1))?-1:1;}});
  /* boss gate: hold progress until the second finger is in */
- G.gateHold=!!(G.started&&amt>.12&&fl.length<2&&splitPhase(G.progress));
+ G.gateHold=!!(G.started&&fl.length===1&&amt>.72); /* lanes clearly apart, no overlap; finger two can land from amt>.12 */
+ if(G.gateHold&&!G.gateAnnounced){G.gateAnnounced=true;
+  banner("⏸️ AUTO-PAUSED","👑 Second finger on the other dot — then GO!",60000);}
+ if(!G.gateHold)G.gateAnnounced=false;
  if(G.running&&fl.length>=need&&!G.gateHold){
-  G.progress+=speedAt(G.progress)*dt;G.elapsed+=dt;
+  G.progress+=speedAt(G.progress)*dt*(G.t<G.boostUntil?1.4:1);G.elapsed+=dt;
   /* demo -> endless */
   if(!G.demoDone&&G.progress>=demoEnd()){G.demoDone=true;ding(3);
    banner("♾️ ENDLESS!","Faster · narrower · wobblier…",1500);
@@ -328,10 +349,16 @@ function loop(ts){
   /* orbs */
   var i0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
   for(var oi=i0;oi<i0+6;oi++){if(G.orbsTaken[oi])continue;
-   var o=orbAt(oi),ox=centerX(o.d,o.lane)+o.off*halfW(o.d)*.8;
+   var o=orbAt(oi),ox=orbX(o),oy=yAtDist(o.d);
    for(var fi=0;fi<fl.length;fi++){
-    if(Math.abs(distAtY(fl[fi].y)-o.d)<48&&Math.abs(fl[fi].x-ox)<50){
-     G.orbsTaken[oi]=true;G.orbCount++;G.bonus+=50;orbPling();break;}}}
+    if(Math.abs(distAtY(fl[fi].y)-o.d)<(o.jut?56:48)&&Math.abs(fl[fi].x-ox)<(o.jut?60:50)){
+     G.orbsTaken[oi]=true;G.orbCount++;
+     if(o.jut){G.bonus+=100;G.boostUntil=G.t+2.6;
+      G.floaters.push({x:ox,y:oy,text:"⚡ +100 SPEEDRUN!",t:G.t,big:true});
+      tone(1175,.2,0,"sine",.14);tone(1568,.22,.07,"sine",.14);tone(2093,.34,.14,"sine",.13);}
+     else{G.bonus+=50;orbPling();
+      G.floaters.push({x:ox,y:oy,text:"+50",t:G.t});}
+     break;}}}
   /* merged back: drop the spare finger */
   if(G.wasBoss&&amt<.2&&fl.length>1){G.wasBoss=false;
    var keep=fl[0],kd=Math.abs(fl[0].x-centerX(distAtY(fl[0].y),0));
@@ -346,7 +373,7 @@ function loop(ts){
  /* hint text by phase */
  if(G.started&&!G.over){
   if(G.gateHold){$("hint").hidden=false;
-   $("hint").textContent="👑👆 Second finger on the other dot!";}
+   $("hint").textContent="⏸️ AUTO-PAUSED — finger two!";}
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
    $("hint").textContent=G.progress<demoEnd()*.4?"👆 Slide to steer — stay in the glow!":
     "〰️ It gets wobblier from here…";}
@@ -414,7 +441,7 @@ function draw(){
   ctx.beginPath();pp.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
   ctx.strokeStyle=pair[1];ctx.lineWidth=5;ctx.setLineDash([2,15]);
   ctx.lineDashOffset=-(G.progress%17);ctx.shadowColor=pair[1];ctx.shadowBlur=10;ctx.stroke();
-  ctx.setLineDash([]);ctx.lineWidth=3.5;ctx.globalAlpha=Math.min(1,amtA)*.8;
+  ctx.setLineDash([]);ctx.lineWidth=3.5;ctx.globalAlpha=Math.max(0,Math.min(1,(amtA-.55)/.45))*.8;
   ctx.beginPath();pp.forEach(function(q,i){var x=q[0]-pair[0]*q[2];i?ctx.lineTo(x,q[1]):ctx.moveTo(x,q[1]);});
   ctx.stroke();ctx.restore();});}
  /* checkpoint gates */
@@ -435,13 +462,24 @@ function draw(){
  var oi0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
  for(var oi=oi0;oi<oi0+7;oi++){if(G.orbsTaken[oi])continue;
   var o=orbAt(oi),oy=yAtDist(o.d);if(oy<-40||oy>H+40)continue;
-  var ox=centerX(o.d,o.lane)+o.off*halfW(o.d)*.8;
-  var pr=11+Math.sin(G.t*5+oi)*2.5;
+  var ox=orbX(o);
+  var pr=(o.jut?16:11)+Math.sin(G.t*5+oi)*2.5;
+  if(o.jut){var ex=centerX(o.d,o.lane)+Math.sign(o.off)*halfW(o.d);
+   ctx.save();ctx.strokeStyle="#f5b942";ctx.lineWidth=5;ctx.lineCap="round";
+   ctx.shadowColor="#f5b942";ctx.shadowBlur=12;
+   ctx.beginPath();ctx.moveTo(ex,oy);ctx.lineTo(ox,oy);ctx.stroke();ctx.restore();}
   var og=ctx.createRadialGradient(ox,oy,0,ox,oy,pr*2.4);
   og.addColorStop(0,"rgba(255,243,196,.95)");og.addColorStop(.4,"rgba(251,191,36,.55)");
   og.addColorStop(1,"rgba(251,191,36,0)");
   ctx.fillStyle=og;ctx.beginPath();ctx.arc(ox,oy,pr*2.4,0,7);ctx.fill();
-  ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.arc(ox,oy,pr*.55,0,7);ctx.fill();}
+  ctx.fillStyle="#fff7d6";ctx.beginPath();ctx.arc(ox,oy,pr*.55,0,7);ctx.fill();
+  if(o.jut){ctx.save();ctx.translate(ox,oy);ctx.rotate(Math.sin(G.t*4+oi)*.25);
+   ctx.beginPath();
+   for(var sp2=0;sp2<10;sp2++){var rr=sp2%2?pr*.48:pr,aa=sp2*Math.PI/5-Math.PI/2;
+    sp2?ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):ctx.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}
+   ctx.closePath();ctx.fillStyle="#fbbf24";ctx.shadowColor="#f5b942";ctx.shadowBlur=18;
+   ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff3c4";ctx.stroke();ctx.restore();
+   ctx.font="15px serif";ctx.textAlign="center";ctx.fillText("⚡",ox,oy+5);}}
  /* start / boss-gate dots */
  var amt=dualAmt(G.progress);
  if(!G.started||G.gateHold){
@@ -471,6 +509,19 @@ function draw(){
   ctx.strokeStyle=col;ctx.lineWidth=4;
   ctx.shadowColor=col;ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
   ctx.beginPath();ctx.arc(f.x,f.y,6.5,0,7);ctx.fillStyle="#ffd9a0";ctx.fill();});
+ if(G.t<G.boostUntil){ctx.save();ctx.strokeStyle="rgba(255,233,168,.55)";
+  ctx.lineWidth=3;ctx.lineCap="round";
+  for(var sl=0;sl<14;sl++){var sx2=((sl*137)%100)/100*W;
+   var sy2=((sl*211+G.t*900)%(H+120))-60;
+   ctx.beginPath();ctx.moveTo(sx2,sy2);ctx.lineTo(sx2,sy2+44);ctx.stroke();}
+  ctx.restore();}
+ G.floaters=G.floaters.filter(function(f){return G.t-f.t<1.15;});
+ G.floaters.forEach(function(f){var age=G.t-f.t;
+  ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.15);
+  ctx.font="900 "+(f.big?27:21)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";
+  ctx.fillStyle=f.big?"#ffe9a8":"#aef3ff";
+  ctx.shadowColor=f.big?"#f5b942":"#22d3ee";ctx.shadowBlur=14;
+  ctx.fillText(f.text,Math.max(90,Math.min(W-90,f.x)),f.y-age*64);ctx.restore();});
  ctx.restore();
  if(G.flash>0){ctx.fillStyle="rgba(251,113,133,"+(G.flash*.4)+")";ctx.fillRect(0,0,W,H);}
  /* vignette */
@@ -502,10 +553,12 @@ cv.addEventListener("pointerdown",function(e){
  G.fingers[e.pointerId]={x:x,y:y,lane:lane,trail:[[x,y]]};
  if(fingerList().length>=need){
   if(!G.started){G.started=true;banner("GO!","Stay in the glow!",800);}
+  else if(need===2)banner("👑 BOTH IN — GO!","One finger per lane!",900);
   G.running=true;G.graceUntil=G.t+.55;$("hint").hidden=G.demoDone;goBeep();
  }else{
   $("hint").hidden=false;
-  $("hint").textContent="👑👆 Second finger on the other dot!";
+  $("hint").textContent="⏸️ AUTO-PAUSED — finger two!";
+  banner("⏸️ AUTO-PAUSED","👑 Second finger on the other dot — then GO!",60000);
   tone(660,.15,0,"sine",.12);}
 },{passive:false});
 cv.addEventListener("pointermove",function(e){
@@ -545,6 +598,8 @@ $("gear").onclick=function(){
   "♾️ Endless — faster, narrower, wobblier.<br>"+
   "◆ Checkpoints ding and deepen the theme.<br>"+
   "👑 Boss sections split — TWO fingers, one per lane!<br>"+
+  "⏸️ It auto-pauses until the second finger lands.<br>"+
+  "⚡ Jut-out stars: +100 and a speedrun boost!<br>"+
   "💥 Touch a side = crash, back to the beginning.<br>"+
   "⏸️ Lift your finger to pause.</p>"+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
@@ -560,7 +615,7 @@ if(window.JJHQMusic)JJHQMusic.start(TIERS[0].theme);
 window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress),
  score:scoreNow(),cp:G.cp,running:G.running,started:G.started,over:G.over,
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
- demoDone:G.demoDone,high:high,crash:G.crashInfo||null}:null;},
+ demoDone:G.demoDone,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
  anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,speedAt:speedAt,halfW:halfW,

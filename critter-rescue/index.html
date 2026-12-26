@@ -2781,25 +2781,17 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  /* Old beautiful layout restored (James, 25 Dec late): the world is
-     fitted BETWEEN reserved bands — HUD in the sky at the top,
-     hint + skill dock on the ground strip at the bottom (phone
-     portrait / iPad portrait), skill rail + hint in the side
-     margins where the screen is wide enough (landscape) — so no
-     button ever covers the playfield bottom or the HOME door.
-     The scenery itself stays full-bleed edge-to-edge behind the
-     world (drawStageBackdrop: sky, hills and dirt run the whole
-     frame), so there is no windowbox and no floating box.
-     These insets mirror the critter-old-layout CSS bands. */
-  var w=r.width, h=r.height;
-  if(w>=700&&h>=600){ /* iPad / tablet */
-    if(w>h) return w>1100
-      ? { top:0, bottom:0, left:0, right:0 }   /* rail + hint fit the margins */
-      : { top:0, bottom:76, left:0, right:0 }; /* hint band below the world */
-    return { top:80, bottom:72, left:0, right:0 };
-  }
-  if(w<h) return { top:62, bottom:134, left:0, right:0 }; /* phone portrait */
-  return { top:0, bottom:0, left:0, right:0 }; /* phone landscape: margins */
+  /* Full-bleed play (James, 25 Dec late): no reserved bands — the
+     world fills the frame edge-to-edge (scenery already did via
+     drawStageBackdrop) and the controls live in the fall space at
+     the top: count top-right in the HUD row, skill/action buttons
+     in a row in the sky above the first ledge, clear of the hatch
+     + its count bubble and of the sun, never covering the bottom
+     (ledges, HOME door, ground). viewLayout() puts any vertical
+     slack at the TOP (ground flush with the screen bottom), so on
+     phones the whole control cluster sits in sky above the hatch.
+     The critter-top-fall CSS mirrors this. */
+  return { top:0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -2809,7 +2801,7 @@ function viewLayout(){
   var fit=Math.min(availW/W,availH/H);
   var scale=fit*view.zoom;
   var worldW=W*scale, worldH=H*scale;
-  var baseOy=ins.top+(availH-worldH)/2;
+  var baseOy=ins.top+(availH-worldH); /* slack at the top = fall space; ground flush bottom */
   return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:ins.left,
           baseOx:ins.left+(availW-worldW)/2,baseOy:baseOy};
 }
@@ -4618,6 +4610,100 @@ body[data-screen="entry"] .brand{display:none}
 }
 @media (min-width:700px) and (min-height:600px) and (orientation:landscape){
  #screen-entry #playBtn{top:34%!important}
+}
+</style>
+<style id="critter-top-fall">/* Action buttons in the top fall space (James, 25 Dec late):
+   full-bleed world (hudInsets all zero, ground flush bottom, slack
+   in the sky), skill/action row at the TOP in the fall space above
+   the first ledge — clear of the hatch + its count bubble on the
+   left and the sun on the right — never covering the bottom.
+   Rescue count sits top-right in the HUD row (left of Home), above
+   the sun so it obscures no graphic; pause/speed move top-left.
+   Each skill's count badge sits OUTSIDE the button's top-right
+   corner so it never obscures the icon graphic. The hint is a slim
+   pill on the plain dirt floor strip only (below the HOME door and
+   every ledge) in portrait, and in the top side margin in
+   landscape. Done joins the top HUD row when the quota is met. */
+.hud #pauseBtn{order:1}.hud #speedBtn{order:2}
+.hud .spacer{order:3}.hud .stats{order:4}
+.canvas-wrap .skill-bar{position:absolute;z-index:20;display:flex;flex-direction:row;
+ flex-wrap:nowrap;gap:6px;align-items:center;justify-content:center;
+ left:auto;right:calc(6px + env(safe-area-inset-right,0px));
+ top:calc(52px + env(safe-area-inset-top,0px));bottom:auto;transform:none;
+ width:auto;max-width:calc(100vw - 12px);padding:8px 10px;border-radius:24px;
+ background:rgba(23,58,107,.30);border:1px solid rgba(255,255,255,.35);
+ box-shadow:0 8px 22px rgba(23,58,107,.28);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{position:relative;
+ flex:0 1 auto;width:50px;height:50px;min-width:46px;border-radius:17px}
+.canvas-wrap .skill-btn .ic svg{width:23px;height:23px}
+.canvas-wrap .skill-btn .nm{font-size:.62rem}
+.canvas-wrap .skill-btn .ct{top:-10px;right:-9px;z-index:2;min-width:18px;
+ padding:0 4px;font-size:.66rem;line-height:1.3;
+ border:2px solid rgba(255,255,255,.95)}
+.canvas-wrap .skill-btn.sel{transform:translateY(-3px)}
+.canvas-wrap .skill-empty{display:none}
+.canvas-wrap.no-skills .skill-bar{display:none}
+.canvas-wrap .hint,.canvas-wrap.no-skills .hint,.canvas-wrap.quota-met .hint,
+.canvas-wrap .fs-hint{left:8px;right:8px;width:auto;max-width:none;transform:none;
+ top:auto;bottom:calc(2px + max(0px,env(safe-area-inset-bottom,0px) - 32px));
+ min-height:36px;font-size:.84rem;line-height:1.12;padding:3px 12px;text-align:center}
+.canvas-wrap .done-btn{position:absolute;z-index:21;transform:none;
+ left:calc(124px + env(safe-area-inset-left,0px));right:auto;
+ top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;
+ height:44px;min-height:44px;padding:8px 13px;font-size:.98rem}
+#toast{top:calc(120px + env(safe-area-inset-top,0px));bottom:auto;
+ transform:translateX(-50%) translateY(-18px)}
+#toast.on{transform:translateX(-50%) translateY(0)}
+@media (orientation:portrait) and (max-width:380px){
+ .canvas-wrap .skill-bar{top:calc(50px + env(safe-area-inset-top,0px))}
+ .canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{width:48px;height:48px}
+ .canvas-wrap .skill-btn .ic svg{width:22px;height:22px}
+ .canvas-wrap .hint,.canvas-wrap.no-skills .hint,.canvas-wrap.quota-met .hint,
+ .canvas-wrap .fs-hint{font-size:.8rem}
+ .canvas-wrap .done-btn{left:calc(118px + env(safe-area-inset-left,0px));padding:8px 10px}
+ .canvas-wrap.quota-met #hudTime{display:none}
+}
+@media (orientation:portrait) and (max-width:760px){
+ /* 1-2 skills: row stops short of Home so the count badge
+    never sits on the Home graphic */
+ .canvas-wrap .skill-bar:has(> .skill-btn:only-child){right:calc(92px + env(safe-area-inset-right,0px))}
+ .canvas-wrap .skill-bar:has(> .skill-btn:nth-child(2):last-child){right:calc(70px + env(safe-area-inset-right,0px))}
+ .canvas-wrap.quota-met #hudTime{display:none}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .canvas-wrap .skill-bar{left:calc(14px + env(safe-area-inset-left,0px));right:auto;
+  top:calc(58px + env(safe-area-inset-top,0px))}
+ .canvas-wrap .hint,.canvas-wrap.no-skills .hint,.canvas-wrap.quota-met .hint,
+ .canvas-wrap .fs-hint{left:auto;right:calc(14px + env(safe-area-inset-right,0px));
+  top:calc(58px + env(safe-area-inset-top,0px));bottom:auto;
+  width:min(260px,32vw);min-height:0}
+ .canvas-wrap .done-btn{top:calc(6px + env(safe-area-inset-top,0px))}
+}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .skill-bar{top:calc(80px + env(safe-area-inset-top,0px))}
+ .canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{width:58px;height:58px}
+ .canvas-wrap .skill-btn .ic svg{width:28px;height:28px}
+ .canvas-wrap .skill-btn .nm{font-size:.72rem}
+ .canvas-wrap .done-btn{left:calc(155px + env(safe-area-inset-left,0px));
+  top:calc(14px + env(safe-area-inset-top,0px))}
+ #toast{top:calc(152px + env(safe-area-inset-top,0px))}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+ /* row in the fall column between hatch bubble and sun */
+ .canvas-wrap .skill-bar{left:50%;right:auto;transform:translateX(-38%);
+  top:calc(74px + env(safe-area-inset-top,0px))}
+ .canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{width:56px;height:56px}
+ .canvas-wrap .hint,.canvas-wrap.no-skills .hint,.canvas-wrap.quota-met .hint,
+ .canvas-wrap .fs-hint{left:50%;right:auto;transform:translateX(-50%);
+  width:min(620px,86vw);bottom:12px;min-height:48px;font-size:1.05rem;padding:8px 18px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+ /* row + hint in the top side margins, clear of the world entirely */
+ .canvas-wrap .skill-bar{left:22px;right:auto;transform:none}
+ .canvas-wrap .hint,.canvas-wrap.no-skills .hint,.canvas-wrap.quota-met .hint,
+ .canvas-wrap .fs-hint{left:auto;right:22px;top:calc(80px + env(safe-area-inset-top,0px));
+  bottom:auto;width:min(340px,31vw);min-height:0;font-size:1.05rem;padding:14px 18px}
 }
 </style>
 </body>

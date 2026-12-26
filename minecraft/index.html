@@ -202,8 +202,9 @@
   .sprite-row .mc-slot-dark { width: 40px; height: 40px; padding: 2px; display: block; }
   .sprite-row img { width: 100%; height: 100%; }
   #playBtn { margin-top: 14px; width: 100%; padding: 14px 8px; font-size: 24px; }
-  .level-row { display:flex; gap:6px; margin-top:12px; }
-  .level-chip { flex:1; min-height:44px; padding:8px 2px; font-size:14px; font-weight:900; }
+  .level-row { display:flex; gap:4px; margin-top:12px; }
+  .level-chip { flex:1; min-width:0; min-height:44px; padding:8px 1px; font-size:13px; font-weight:900; white-space:nowrap; }
+  .level-chip.bonus-chip { background:linear-gradient(to bottom,#e8b93e 0%,#c9931a 45%,#a87a10 100%); }
   .level-chip.sel { outline:3px solid #ffd83d; outline-offset:-3px; }
   .level-chip:disabled { opacity:.45; }
   .level-goal { margin-top:8px; text-align:center; font-size:14px; font-weight:900; line-height:1.35; }
@@ -482,7 +483,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <span><strong>Gold ring = smash it.</strong> <span style="color:#8f1d14"><strong>Red ring = never click!</strong></span></span>
           </p>
           <div class="sprite-row" id="menuSprites" aria-hidden="true"></div>
-          <div class="level-row" id="levelRow" role="group" aria-label="Choose a level"></div>
+          <div class="level-row" id="levelRow" role="group" aria-label="Choose a round"></div>
           <p class="level-goal" id="levelGoal"></p>
           <button type="button" class="mc-btn mc-btn-green" id="playBtn">▶ Play · 30 seconds</button>
           <div class="menu-row">
@@ -513,7 +514,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
             <span class="big-ring"></span>
           </div>
           <h2>Smash the<br />gold ring!</h2>
-          <p>Tap right on the gold weak spot. You have <strong>30 seconds</strong> — hit the smash goal, then bash the villain when it stomps in!</p>
+          <p>Tap right on the gold weak spot. You have <strong>30 seconds</strong> — hit the smash goal, then bash the villain when it stomps in! Pass each round to unlock the next — ★ bonus rounds hide between them!</p>
           <button type="button" class="mc-btn mc-btn-green onboard-next" data-onboard-next>Next ▶</button>
           <div class="onboard-foot"><span class="spacer"></span><button type="button" class="mc-btn" data-onboard-skip>Skip</button></div>
         </section>
@@ -664,7 +665,6 @@ const KINDS = {
 };
 
 const KIND_LIST = Object.keys(KINDS);
-const GAME_MS = 30_000;
 const GROUND_H = 74; // px of terrain + hotbar reserved at the bottom
 const MAX_HEARTS = 3;
 
@@ -741,6 +741,51 @@ const LEVELS = [
 ];
 function levelSpec(n) { return LEVELS[Math.max(1, Math.min(LEVELS.length, n)) - 1]; }
 
+/* Rounds (James, 25 Dec): straightforward progression — Round 1→5 in
+   order, with a bonus round after Round 2 and after Round 4. Pass a
+   round to unlock the next one in the sequence; replay any unlocked
+   round from the entry pill. Bonus rounds are 20-second treasure
+   rushes: no traps, no villain, no horde — just smash the goal of
+   shiny targets for double points. */
+const ROUNDS = [
+  { level: 1 },
+  { level: 2 },
+  { bonus: true, name: "Golden Rush", emoji: "⭐", level: 2, biome: "plains",
+    seconds: 20, goal: 12, scoreMult: 2,
+    kinds: { apple: 6, gold: 4, coal: 3, lapis: 2, redstone: 2, emerald: 1, diamond: 1 } },
+  { level: 3 },
+  { level: 4 },
+  { bonus: true, name: "Diamond Dash", emoji: "💎", level: 4, biome: "snow",
+    seconds: 20, goal: 12, scoreMult: 2,
+    kinds: { diamond: 4, apple: 3, lapis: 3, emerald: 2, redstone: 2, gold: 2, quartz: 2 } },
+  { level: 5 },
+];
+function roundSpec(n) { return ROUNDS[Math.max(1, Math.min(ROUNDS.length, n)) - 1]; }
+function roundName(n) {
+  var r = roundSpec(n);
+  return r.bonus ? r.name : levelSpec(r.level).name;
+}
+function roundEmoji(n) {
+  var r = roundSpec(n);
+  return r.bonus ? r.emoji : BIOMES[levelSpec(r.level).biome].emoji;
+}
+function roundLabel(n) {
+  var r = roundSpec(n);
+  return r.bonus ? "★ Bonus Round · " + r.name : "Round " + r.level + " · " + levelSpec(r.level).name;
+}
+function roundGoal(n) {
+  var r = roundSpec(n);
+  return r.bonus ? r.goal : levelSpec(r.level).goal;
+}
+function roundSeconds(n) {
+  var r = roundSpec(n);
+  return r.bonus ? r.seconds : 30;
+}
+function roundBiome(n) {
+  var r = roundSpec(n);
+  return r.bonus ? r.biome : levelSpec(r.level).biome;
+}
+
 
 const PICKAXES = [
   { label: "Wooden pickaxe", color: "#b08a4e", atCleared: 0 },
@@ -781,6 +826,18 @@ function rand(min, max) {
 }
 const MOB_KINDS = new Set(["creeper", "zombie", "skeleton", "spider", "enderman", "blaze", "shulker"]);
 function pickKind(ramp, hazardCount, biome, night) {
+  // Bonus rounds: treasure only — no traps, no mobs, nothing red-ringed.
+  var round = roundSpec(currentRound);
+  if (round.bonus) {
+    var entries = Object.entries(round.kinds);
+    var totalW = entries.reduce((s, e) => s + e[1], 0);
+    var pick = Math.random() * totalW;
+    for (const [k, w] of entries) {
+      pick -= w;
+      if (pick <= 0) return k;
+    }
+    return entries[0][0];
+  }
   // Hazards get more common as the game goes on, but never flood the screen.
   const hazardBoost = (hazardCount >= 4 ? 0 : 0.65 + ramp * 0.95) * levelSpec(currentLevel).hazardScale;
   const biomeWeights = BIOMES[biome].weights;
@@ -1849,9 +1906,18 @@ var arenaEl = $("arena"), sceneryEl = $("scenery"), nightEl = $("night"), slowmo
 /* ---------------- game state ---------------- */
 var phase = "menu"; // menu | playing | over
 var biome = "plains";
-var unlockedLevel = Math.max(1, Math.min(LEVELS.length, Number(lsGet("mbb-level-unlocked", 1)) || 1));
-var selectedLevel = unlockedLevel;
-var currentLevel = selectedLevel;
+/* Round unlocks migrate from the old level unlocks without taking any
+   round away: old Level 3 unlocked → Round 3 (Snow) still open, with
+   the Golden Rush bonus before it also open. */
+var unlockedRound = (function () {
+  var saved = Number(lsGet("mbb-round-unlocked", 0)) || 0;
+  if (saved >= 1) return Math.max(1, Math.min(ROUNDS.length, saved));
+  var oldLevel = Math.max(1, Math.min(LEVELS.length, Number(lsGet("mbb-level-unlocked", 1)) || 1));
+  return [1, 1, 2, 4, 5, 7][oldLevel];
+})();
+var selectedRound = unlockedRound;
+var currentRound = selectedRound;
+var currentLevel = roundSpec(currentRound).level;
 var bossSpawned = false;
 var hearts = MAX_HEARTS;
 var enchant = null; // {id, until}
@@ -1880,7 +1946,7 @@ function freshStats() {
   return { score: 0, combo: 0, bestCombo: 0, cleared: 0, clicks: 0, hits: 0, traps: 0, veinsCleared: 0, enchantsUsed: 0, bossDefeated: false };
 }
 function arenaSize() { return { w: Math.max(200, arenaEl.clientWidth), h: Math.max(200, arenaEl.clientHeight) }; }
-function timeLeftMs() { return phase === "playing" ? Math.max(0, endAt - clock) : GAME_MS; }
+function timeLeftMs() { return phase === "playing" ? Math.max(0, endAt - clock) : roundSeconds(currentRound) * 1000; }
 
 /* ---------------- scenery ---------------- */
 var sunEl = null, moonEl = null, starEls = [];
@@ -2027,23 +2093,26 @@ function renderHud() {
   var spec = BIOMES[biome];
   var tier = tierForCleared(stats.cleared);
   var pick = PICKAXES[tier], next = PICKAXES[tier + 1];
-  var seconds = phase === "menu" ? 30 : Math.ceil(timeLeftMs() / 1000);
+  var seconds = phase === "menu" ? roundSeconds(selectedRound) : Math.ceil(timeLeftMs() / 1000);
   $("hudScore").textContent = stats.score.toLocaleString();
   $("hudScore").setAttribute("aria-label", "Score " + stats.score);
   var comboMult = (1 + Math.min(stats.combo, 20) * 0.1).toFixed(1);
   var comboEl = $("hudCombo");
   comboEl.textContent = stats.combo > 1 ? "x" + comboMult : "—";
   comboEl.style.color = stats.combo >= 5 ? "#ffb03a" : "";
-  $("hudSmashed").textContent = stats.cleared + "/" + levelSpec(currentLevel).goal + " smashed" + (stats.bossDefeated ? " 👑" : "");
+  $("hudSmashed").textContent = stats.cleared + "/" + roundGoal(currentRound) + " smashed" + (stats.bossDefeated ? " 👑" : "");
   var timeEl = $("hudTime");
   timeEl.textContent = String(seconds);
   timeEl.setAttribute("aria-label", seconds + " seconds left");
   timeEl.className = "hud-value" + (seconds <= 5 && phase === "playing" ? " blink-hard" : "");
   timeEl.style.color = seconds <= 5 && phase === "playing" ? "#ff5545" : "";
   $("hudBest").textContent = "best " + Math.max(best, stats.score).toLocaleString();
-  $("biomeChip").innerHTML = "Lv " + currentLevel + " " + spec.emoji + " " + spec.label +
-    (spec.scoreMult > 1 ? ' <span style="color:#ffd83d">x' + spec.scoreMult + " pts</span>" : "");
-  $("biomeChip").setAttribute("aria-label", "Biome: " + spec.label);
+  var round = roundSpec(currentRound);
+  $("biomeChip").innerHTML = (round.bonus
+    ? "★ BONUS " + round.emoji + " " + round.name + ' <span style="color:#ffd83d">x' + round.scoreMult + " pts</span>"
+    : "Round " + round.level + " " + spec.emoji + " " + spec.label +
+      (spec.scoreMult > 1 ? ' <span style="color:#ffd83d">x' + spec.scoreMult + " pts</span>" : ""));
+  $("biomeChip").setAttribute("aria-label", roundLabel(currentRound));
   $("pickChip").innerHTML = '<img class="pixelated" alt="" src="' + sprites.pickaxes[tier] + '">' +
     '<span style="color:' + pick.color + '">' + pick.label.replace(" pickaxe", "") + "</span>" +
     '<span class="dim">' + (next ? stats.cleared + "/" + next.atCleared : "MAX") + "</span>";
@@ -2062,11 +2131,11 @@ function renderHud() {
     $("enchantNote").textContent = "";
   }
   $("quitBtn").hidden = phase !== "playing";
-  $("hotbar").style.display = phase === "menu" ? "none" : "flex";
+  $("hotbar").style.display = phase === "playing" ? "flex" : "none";
   $("hbSeconds").textContent = String(seconds);
   $("hbSeconds").className = "hb-seconds" + (seconds <= 5 && phase === "playing" ? " blink-hard" : "");
   $("hbSeconds").style.color = seconds <= 5 && phase === "playing" ? "#ff5545" : "";
-  $("xpfill").style.width = (phase === "menu" ? 100 : Math.max(0, Math.min(1, timeLeftMs() / GAME_MS)) * 100) + "%";
+  $("xpfill").style.width = (phase === "menu" ? 100 : Math.max(0, Math.min(1, timeLeftMs() / (roundSeconds(currentRound) * 1000))) * 100) + "%";
   $("xpbar").style.boxShadow = clock - xpPulseAt < 260 ? "0 0 10px 3px rgba(123,227,130,.85)" : "";
   renderHotbar();
   slowmoEl.style.display = enchant && enchant.id === "efficiency" && phase === "playing" ? "block" : "none";
@@ -2402,7 +2471,9 @@ function clearFx() {
 /* ---------------- scoring & hazards ---------------- */
 function potentialPoints(t) {
   var sizeFactor = Math.min(1.7, Math.max(0.75, 92 / t.size));
-  return Math.max(5, Math.round(KINDS[t.kind].points * sizeFactor * BIOMES[biome].scoreMult / 5) * 5);
+  var round = roundSpec(currentRound);
+  var mult = BIOMES[biome].scoreMult * (round.bonus ? round.scoreMult : 1);
+  return Math.max(5, Math.round(KINDS[t.kind].points * sizeFactor * mult / 5) * 5);
 }
 function award(t) {
   var comboFactor = 1 + Math.min(stats.combo, 20) * 0.1;
@@ -2766,7 +2837,17 @@ function endFinishGuard() {
 /* ---------------- game flow ---------------- */
 function setPhase(p) {
   phase = p;
-  $("hud").hidden = p === "menu";
+  if (p === "menu") {
+    /* Splash is always bright plains daytime (James, 25 Dec): returning
+       from The Nether/The End kept that biome's near-black clouds and
+       sky on the entry screen. Gameplay scenery still follows the
+       level — startGame rebuilds it. */
+    if (biome !== "plains") { biome = "plains"; buildScenery(); }
+    else updateSky(0);
+  }
+  /* Finish is a full-screen splash like entry: score/time are already
+     in the panel, and the HUD's 168px is what forced it to clip. */
+  $("hud").hidden = p === "menu" || p === "over";
   $("menuOverlay").hidden = p !== "menu";
   $("resultsOverlay").hidden = p !== "over";
   if (p !== "menu") { $("settingsOverlay").hidden = true; $("onboardOverlay").hidden = true; $("boardOverlay").hidden = true; }
@@ -2801,8 +2882,9 @@ function startGame(e) {
   acquireWakeLock();
   sfx.ensure();
   sfx.start();
-  currentLevel = selectedLevel;
-  biome = levelSpec(currentLevel).biome;
+  currentRound = selectedRound;
+  currentLevel = roundSpec(currentRound).level;
+  biome = roundBiome(currentRound);
   bossSpawned = false;
   buildScenery();
   stats = freshStats();
@@ -2819,7 +2901,7 @@ function startGame(e) {
   savedEntry = null;
   clock = performance.now();
   startAt = clock;
-  endAt = clock + GAME_MS;
+  endAt = clock + roundSeconds(currentRound) * 1000;
   lastSpawn = clock;
   lastNoteAt = clock;
   nextVeinAt = clock + 6500;
@@ -2828,9 +2910,15 @@ function startGame(e) {
   setPhase("playing");
   var spec = BIOMES[biome];
   var lv = levelSpec(currentLevel);
-  showBanner("Lv " + currentLevel + " " + spec.emoji + " " + spec.label + " — smash " + lv.goal + ", bash the " + lv.villainName + "!", "#ffffff");
-  react("happy", "Let's bash!", 1500);
-  for (var i = 0; i < 7; i++) spawn(clock, 0);
+  var round = roundSpec(currentRound);
+  if (round.bonus) {
+    showBanner("★ BONUS ROUND — " + round.name + "! Smash " + round.goal + " treasures!", "#ffd83d");
+    react("celebrate", "Bonus round!", 1500);
+  } else {
+    showBanner("Round " + round.level + " " + spec.emoji + " " + spec.label + " — smash " + lv.goal + ", bash the " + lv.villainName + "!", "#ffffff");
+    react("happy", "Let's bash!", 1500);
+  }
+  for (var i = 0; i < (round.bonus ? 9 : 7); i++) spawn(clock, 0);
   lastTick = clock;
   cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(tick);
@@ -2846,13 +2934,15 @@ function endGame(reason) {
     bestCombo: stats.bestCombo, traps: stats.traps, reason: reason,
     biome: biome, pickaxeTier: tierForCleared(stats.cleared),
     veinsCleared: stats.veinsCleared, enchantsUsed: stats.enchantsUsed,
-    isNewBest: isNewBest, level: currentLevel,
-    goal: levelSpec(currentLevel).goal, bossDefeated: stats.bossDefeated,
-    passed: stats.cleared >= levelSpec(currentLevel).goal && stats.bossDefeated
+    isNewBest: isNewBest, level: currentLevel, round: currentRound,
+    bonus: !!roundSpec(currentRound).bonus,
+    goal: roundGoal(currentRound), bossDefeated: stats.bossDefeated,
+    passed: stats.cleared >= roundGoal(currentRound) &&
+      (roundSpec(currentRound).bonus || stats.bossDefeated)
   };
-  if (finalStats.passed && currentLevel >= unlockedLevel && unlockedLevel < LEVELS.length) {
-    unlockedLevel = currentLevel + 1;
-    lsSet("mbb-level-unlocked", unlockedLevel);
+  if (finalStats.passed && currentRound >= unlockedRound && unlockedRound < ROUNDS.length) {
+    unlockedRound = currentRound + 1;
+    lsSet("mbb-round-unlocked", unlockedRound);
   }
   if (stats.score > best) { best = stats.score; lsSet("mbb-best", best); }
   if (reason === "hearts") {
@@ -2914,8 +3004,9 @@ function tick(now) {
     noteIdx += 1 + Math.floor(Math.random() * 2);
   }
   var elapsed = (now - startAt) / 1000;
-  var ramp = Math.min(1, elapsed / 30);
-  var night = remaining <= 10000;
+  var isBonus = !!roundSpec(currentRound).bonus;
+  var ramp = Math.min(1, elapsed / roundSeconds(currentRound));
+  var night = !isBonus && remaining <= 10000;
   var slowed = enchant && enchant.id === "efficiency";
   if (night && !nightAnnounced) {
     nightAnnounced = true;
@@ -2924,7 +3015,7 @@ function tick(now) {
     sfx.groan();
   }
   var size2 = arenaSize(), w = size2.w, h = size2.h;
-  if (remaining <= 5000 && !hordeDone && dyingAt === 0) {
+  if (!isBonus && remaining <= 5000 && !hordeDone && dyingAt === 0) {
     hordeDone = true;
     showBanner("🧟 ZOMBIE HORDE!", "#7be382");
     react("scared", "Horde!!", 1600);
@@ -2937,17 +3028,17 @@ function tick(now) {
       });
     }
   }
-  if (now >= nextVeinAt && remaining > 6000 && dyingAt === 0) {
+  if (!isBonus && now >= nextVeinAt && remaining > 6000 && dyingAt === 0) {
     nextVeinAt = now + rand(9000, 13000);
     spawnVein(now, ramp);
   }
-  if (now >= nextBookAt && remaining > 5000 && dyingAt === 0 &&
+  if (!isBonus && now >= nextBookAt && remaining > 5000 && dyingAt === 0 &&
       !targets.some(function (t) { return t.kind === "book"; })) {
     nextBookAt = now + rand(10000, 15000);
     spawn(now, ramp, { kind: "book" });
     floater(w / 2, 54, "✨ ENCHANTED BOOK!", "#c86bff", true);
   }
-  if (!bossSpawned && elapsed >= 18 && dyingAt === 0) {
+  if (!isBonus && !bossSpawned && elapsed >= 18 && dyingAt === 0) {
     bossSpawned = true;
     var lv2 = levelSpec(currentLevel);
     showBanner("👑 " + lv2.villainName.toUpperCase() + "! Bash it " + lv2.bossHp + " times!", "#ffd83d");
@@ -2956,8 +3047,8 @@ function tick(now) {
     spawn(now, ramp, { kind: lv2.villain, x: w / 2, y: Math.max(120, h * 0.38),
       size: 118, life: Math.max(1000, remaining + 2000), speedScale: 0.5, boss: true });
   }
-  var maxConcurrent = Math.round(9 + ramp * 7) + (night ? 3 : 0) + levelSpec(currentLevel).extra;
-  var spawnEvery = (600 - ramp * 300) * levelSpec(currentLevel).spawnScale * (slowed ? 1.5 : 1) * (night ? 0.75 : 1);
+  var maxConcurrent = Math.round(9 + ramp * 7) + (night ? 3 : 0) + levelSpec(currentLevel).extra + (isBonus ? 4 : 0);
+  var spawnEvery = (600 - ramp * 300) * levelSpec(currentLevel).spawnScale * (slowed ? 1.5 : 1) * (night ? 0.75 : 1) * (isBonus ? 0.55 : 1);
   if (dyingAt === 0 && targets.length < maxConcurrent && now - lastSpawn > spawnEvery) {
     lastSpawn = now;
     spawn(now, ramp, { night: night });
@@ -3023,7 +3114,7 @@ function tick(now) {
     updateTargetEl(t);
   });
   updateFx(now, dt);
-  var nightFrac = Math.max(0, Math.min(1, (10000 - remaining) / 10000));
+  var nightFrac = isBonus ? 0 : Math.max(0, Math.min(1, (10000 - remaining) / 10000));
   updateSky(nightFrac);
   renderHud();
   renderCharacter();
@@ -3333,7 +3424,8 @@ function boardStatusHtml() {
   }
   return "";
 }
-function boardHtml(highlightId) {
+function boardHtml(highlightId, limit) {
+  limit = limit || 10;
   var all = mergedRows(boardRange);
   /* a stale fetch must never hide the run that just finished */
   if (phase === "over" && savedEntry && finalStats &&
@@ -3361,9 +3453,9 @@ function boardHtml(highlightId) {
         String(a.played_at || "").localeCompare(String(b.played_at || ""));
     });
   }
-  var shown = all.slice(0, 10);
+  var shown = all.slice(0, limit);
   var youIdx = highlightId ? all.findIndex(function (r) { return r.run_id === highlightId; }) : -1;
-  if (youIdx >= 10) {
+  if (youIdx >= limit) {
     shown = shown.concat([{ gap: true },
       Object.assign({}, all[youIdx], { _rank: youIdx + 1 })]);
   }
@@ -3396,9 +3488,12 @@ function boardHtml(highlightId) {
     "</div></div>" + boardStatusHtml() + body + "</div>";
 }
 function renderBoards() {
-  var html = boardHtml(savedEntry ? savedEntry.run_id : null);
-  $("boardSheetHost").innerHTML = html;
-  $("boardResultsHost").innerHTML = phase === "over" ? html : "";
+  var highlightId = savedEntry ? savedEntry.run_id : null;
+  $("boardSheetHost").innerHTML = boardHtml(highlightId, 10);
+  /* Finish panel is condensed to fit without scrolling (James, 25 Dec):
+     top 5 + your own row (with gap) if you're below that. The full
+     top 10 still lives in the leaderboard sheet behind the gear. */
+  $("boardResultsHost").innerHTML = phase === "over" ? boardHtml(highlightId, 5) : "";
   document.querySelectorAll("[data-range]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       boardRange = btn.getAttribute("data-range");
@@ -3417,6 +3512,7 @@ function postScore(name) {
       cleared: finalStats.cleared, accuracy: finalStats.accuracy,
       bestCombo: finalStats.bestCombo, traps: finalStats.traps,
       biome: finalStats.biome, pickaxeTier: finalStats.pickaxeTier,
+      round: finalStats.round, bonus: !!finalStats.bonus,
       veinsCleared: finalStats.veinsCleared, enchantsUsed: finalStats.enchantsUsed,
       device_id: jjhqDeviceId()
     }
@@ -3451,17 +3547,22 @@ window.MBB_LEADERBOARD = {
 
 /* ---------------- screens ---------------- */
 function renderMenu() {
-  var lv = levelSpec(selectedLevel);
-  $("levelRow").innerHTML = LEVELS.map(function (L, i) {
-    var n = i + 1, locked = n > unlockedLevel;
-    return '<button type="button" class="mc-btn level-chip' + (n === selectedLevel ? " sel" : "") +
-      '" data-level="' + n + '"' + (locked ? " disabled" : "") +
-      ' aria-label="Level ' + n + " " + L.name + (locked ? " locked" : "") + '">' +
-      (locked ? "🔒" : BIOMES[L.biome].emoji) + " " + n + "</button>";
+  var round = roundSpec(selectedRound);
+  var lv = levelSpec(round.level);
+  $("levelRow").innerHTML = ROUNDS.map(function (R, i) {
+    var n = i + 1, locked = n > unlockedRound;
+    var chipText = R.bonus ? "★" : String(R.level);
+    return '<button type="button" class="mc-btn level-chip' + (n === selectedRound ? " sel" : "") +
+      (R.bonus ? " bonus-chip" : "") +
+      '" data-round="' + n + '"' + (locked ? " disabled" : "") +
+      ' aria-label="' + roundLabel(n) + (locked ? " locked" : "") + '">' +
+      (locked ? "🔒" : roundEmoji(n)) + " " + chipText + "</button>";
   }).join("");
-  $("levelGoal").textContent = "Level " + selectedLevel + " · " + lv.name +
-    " — smash " + lv.goal + " + bash the 👑 " + lv.villainName;
-  $("playBtn").textContent = "▶ Play Level " + selectedLevel + " · 30 seconds";
+  $("levelGoal").textContent = round.bonus
+    ? roundLabel(selectedRound) + " — " + round.seconds + "s, smash " + round.goal +
+      " treasures, double points, no traps!"
+    : roundLabel(selectedRound) + " — smash " + lv.goal + " + bash the 👑 " + lv.villainName;
+  $("playBtn").textContent = "▶ Play " + roundLabel(selectedRound) + " · " + roundSeconds(selectedRound) + " seconds";
   $("menuSprites").innerHTML = ["creeper", "pig", "diamond", "apple", "spider", "emerald"].map(function (k) {
     return '<span class="mc-slot-dark"><img class="pixelated" alt="" src="' + sprites.targets[k] + '"></span>';
   }).join("");
@@ -3544,15 +3645,19 @@ function renderResults() {
   title.textContent = died ? "💀 YOU DIED!" : "🎉 Finished!";
   title.className = "finish-title" + (died ? " dead" : "");
   $("resKicker").textContent = died ? "GAME OVER" : "TIME'S UP!";
-  $("resBiome").textContent = "Level " + f.level + " " + BIOMES[f.biome].emoji + " " + BIOMES[f.biome].label + " · ⛏️ " + PICKAXES[f.pickaxeTier].label;
+  var fr = f.round || currentRound;
+  $("resBiome").textContent = roundLabel(fr) + " " + roundEmoji(fr) + " · ⛏️ " + PICKAXES[f.pickaxeTier].label;
   $("resLevel").textContent = f.passed
-    ? (f.level >= LEVELS.length ? "👑 CHAMPION! Every villain bashed!" : "✅ Level " + f.level + " complete — Level " + (f.level + 1) + " unlocked!")
-    : "Goal: smash " + f.goal + " (" + f.cleared + "/" + f.goal + ") + bash the 👑 " +
-      levelSpec(f.level).villainName + " (" + (f.bossDefeated ? "✅" : "not yet") + ")";
-  $("nextBtn").hidden = !(f.passed && f.level < LEVELS.length);
-  if (f.passed && f.level < LEVELS.length)
-    $("nextBtn").textContent = "▶ Next: Level " + (f.level + 1) + " " + levelSpec(f.level + 1).name;
-  $("againBtn").textContent = "▶ Replay Level " + f.level;
+    ? (fr >= ROUNDS.length ? "👑 CHAMPION! Every round + bonus bashed!"
+        : "✅ " + roundLabel(fr) + " complete — " + roundLabel(fr + 1) + " unlocked!")
+    : (f.bonus
+        ? "Goal: smash " + f.goal + " treasures (" + f.cleared + "/" + f.goal + ")"
+        : "Goal: smash " + f.goal + " (" + f.cleared + "/" + f.goal + ") + bash the 👑 " +
+          levelSpec(f.level).villainName + " (" + (f.bossDefeated ? "✅" : "not yet") + ")");
+  $("nextBtn").hidden = !(f.passed && fr < ROUNDS.length);
+  if (f.passed && fr < ROUNDS.length)
+    $("nextBtn").textContent = "▶ Next: " + roundLabel(fr + 1);
+  $("againBtn").textContent = "▶ Replay " + (f.bonus ? "Bonus" : "Round " + f.level);
   $("resScore").textContent = f.score.toLocaleString();
   $("resRank").textContent = rankTitle(f.score);
   $("resBest").hidden = !f.isNewBest;
@@ -3640,18 +3745,18 @@ $("muteBtn").addEventListener("click", toggleMute);
 $("soundBtn").addEventListener("click", toggleMute);
 $("quitBtn").addEventListener("click", quitToMenu);
 $("levelRow").addEventListener("click", function (e) {
-  var b = e.target.closest ? e.target.closest("[data-level]") : null;
+  var b = e.target.closest ? e.target.closest("[data-round]") : null;
   if (!b || b.disabled) return;
-  selectedLevel = Math.min(unlockedLevel, Number(b.getAttribute("data-level")) || 1);
+  selectedRound = Math.min(unlockedRound, Number(b.getAttribute("data-round")) || 1);
   renderMenu();
 });
 $("playBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", function (e) {
-  if (finalStats) selectedLevel = finalStats.level;
+  if (finalStats && finalStats.round) selectedRound = finalStats.round;
   startGame(e);
 });
 $("nextBtn").addEventListener("click", function (e) {
-  selectedLevel = Math.min(LEVELS.length, (finalStats ? finalStats.level : selectedLevel) + 1);
+  selectedRound = Math.min(ROUNDS.length, (finalStats && finalStats.round ? finalStats.round : selectedRound) + 1);
   startGame(e);
 });
 $("backBtn").addEventListener("click", quitToMenu);
@@ -4195,9 +4300,85 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 body.jjhq-playing .jjhq-home{left:12px!important;right:auto!important;top:10px!important}
 .hud-btns{align-items:flex-end}
 #resultsOverlay{overflow:hidden!important}
-#resultsPanel{max-height:calc(100dvh - 16px);overflow:hidden;padding:12px 14px!important}
-#resultsPanel .board li{padding:3px 8px!important}
-#resultsPanel .finish-title{font-size:30px!important}
+/* Finish condensed, no scroll (James, 25 Dec): HUD/hotbar hide on the
+   finish splash (setPhase/renderHud), the board shows top 5 + your row,
+   Replay/Back share one row at the bottom, and every block is tightened
+   so the worst case — guard bar + new best + flawless + extras + Next +
+   saved box + offline status + 7 board rows — fits a 360x800 phone. */
+@media(max-width:699px){
+#resultsOverlay{display:flex;padding:10px}
+#resultsPanel{margin:auto;width:100%;max-height:100%;overflow:hidden;position:relative;
+ padding:10px 12px!important;display:flex;flex-wrap:wrap;column-gap:8px}
+#resultsPanel>*{flex:0 0 100%;min-width:0}
+#resultsPanel .finish-title{font-size:27px!important;line-height:1;padding:0 40px}
+/* Guard is an overlay pill, not in-flow: it adds no height (360px phones
+   clipped Replay/Back during the 1.8s lock) and the panel no longer
+   jumps/re-centres when it hides. */
+#resultsPanel #guardWrap{position:absolute;bottom:8px;left:20px;right:20px;z-index:6;
+ margin:0;padding:8px 10px;background:rgba(255,243,205,.97);border:3px solid #000;
+ box-shadow:4px 4px 0 rgba(0,0,0,.4)}
+#resultsPanel #guardLabel{font-size:14px;padding:0;background:none;border:0}
+#resultsPanel #guardBar{margin-top:6px;height:12px}
+#resultsPanel .res-kicker{display:none} /* Finished!/YOU DIED already says it */
+#resultsPanel .res-biome{margin-top:3px;font-size:13px}
+#resultsPanel #resLevel{margin-top:2px;font-size:13.5px;line-height:1.25}
+#resultsPanel .res-score{margin-top:2px;font-size:40px}
+#resultsPanel .res-rank{margin-top:4px}
+#resultsPanel .res-rank span{padding:1px 8px;font-size:13px}
+#resultsPanel .res-best{margin-top:4px;font-size:13px}
+#resultsPanel .stat-grid{margin-top:8px;gap:6px}
+#resultsPanel .stat{padding:5px 2px}
+#resultsPanel .stat .v{font-size:16px}
+#resultsPanel .stat .l{font-size:8.5px}
+#resultsPanel .res-note{margin-top:5px;font-size:13px;line-height:1.25}
+#resultsPanel #nextBtn{margin-top:8px;min-height:44px;padding:10px 6px;font-size:17px}
+#resultsPanel .saved-box{margin-top:8px;padding:6px 8px;font-size:14px;line-height:1.3}
+#resultsPanel .saved-box .sub{font-size:12px}
+#resultsPanel form.post-form{margin-top:8px}
+#resultsPanel form.post-form p{display:none}
+#resultsPanel .post-row{margin-top:4px}
+#resultsPanel .post-row input{padding:6px 8px}
+#resultsPanel .post-row button{min-height:44px;padding:6px 10px}
+#resultsPanel #postHost>p{margin-top:8px!important}
+#resultsPanel .board{margin-top:8px}
+#resultsPanel .board-title{font-size:11px}
+#resultsPanel .board-tabs button{min-height:26px;padding:2px 7px;font-size:11px}
+#resultsPanel .board ol{margin-top:3px}
+#resultsPanel .board li{padding:2px 8px!important;font-size:14px;line-height:1.35}
+#resultsPanel .board .psmashed{display:none!important}
+#resultsPanel .board-status{margin-top:3px;font-size:11px;line-height:1.3}
+#resultsPanel .board-empty{font-size:13px}
+#resultsPanel #againBtn{order:20;flex:1.25 1 0;margin-top:8px;min-height:48px;
+ padding:10px 4px;font-size:15px}
+#resultsPanel #backBtn{order:21;flex:1 1 0;margin-top:8px;min-height:48px;
+ padding:10px 4px;font-size:15px}
+}
+@media(max-width:380px){
+#resultsPanel{padding:9px 12px!important}
+#resultsPanel .finish-title{font-size:25px!important}
+#resultsPanel .res-score{font-size:38px}
+#resultsPanel .res-note{font-size:12.5px}
+#resultsPanel .stat{padding:4px 2px}
+#resultsPanel .stat .v{font-size:15px}
+#resultsPanel .saved-box{padding:5px 8px;font-size:13px}
+#resultsPanel .board li{padding:1px 8px!important;font-size:13.5px;line-height:1.3}
+#resultsPanel .board-status{font-size:10.5px}
+#resultsPanel #againBtn,#resultsPanel #backBtn{font-size:14px}
+}
+@media(max-width:699px) and (max-height:760px){
+#resultsPanel .finish-title{font-size:23px!important}
+#resultsPanel .res-biome,#resultsPanel #resLevel{font-size:12.5px}
+#resultsPanel .res-score{font-size:32px}
+#resultsPanel .res-rank,#resultsPanel .res-best{margin-top:2px}
+#resultsPanel .stat-grid{margin-top:6px}
+#resultsPanel .res-note{margin-top:3px;font-size:12px}
+#resultsPanel .saved-box{font-size:13px}
+#resultsPanel .saved-box .sub{font-size:11px}
+#resultsPanel .board{margin-top:6px}
+#resultsPanel .board li{padding:1px 8px!important;font-size:13px;line-height:1.25}
+#resultsPanel #againBtn,#resultsPanel #backBtn{min-height:44px;margin-top:6px}
+#resultsPanel #nextBtn{min-height:44px;margin-top:6px;padding:8px 6px;font-size:16px}
+}
 </style>
 <script>(function(){try{var hud=document.getElementById('hud');if(!hud)return;
 function sync(){document.body.classList.toggle('jjhq-playing',!hud.hidden)}
@@ -4248,18 +4429,18 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
  var overlay=document.getElementById('menuOverlay');
  var play=document.getElementById('playBtn');
  if(play&&overlay&&play.parentNode!==overlay)overlay.appendChild(play);
- /* Level pill replaces the chip row + goal text on entry. */
+ /* Round pill replaces the chip row + goal text on entry. */
  var pill=document.createElement('button');
- pill.type='button';pill.id='levelPill';pill.setAttribute('aria-label','Choose a level');
+ pill.type='button';pill.id='levelPill';pill.setAttribute('aria-label','Choose a round');
  pill.setAttribute('aria-expanded','false');
  var row=document.getElementById('levelRow'),goal=document.getElementById('levelGoal');
  if(panel&&row)panel.insertBefore(pill,row);
  function syncPill(){
    var sel=row?row.querySelector('.level-chip.sel'):null;
-   var goalText=goal?(goal.textContent||''):''; 
-   var m=goalText.match(/Level (\d+) · ([^—]+)/);
+   var goalText=goal?(goal.textContent||''):'';
+   var m=goalText.match(/((?:★ Bonus Round|Round \d+) · [^—]+)/);
    var emoji=sel?(sel.textContent||'').trim().split(/\s+/)[0]:'';
-   pill.textContent=(emoji?emoji+' ':'')+(m?('Level '+m[1]+' · '+m[2].trim()):'Level')+' ›';
+   pill.textContent=(emoji?emoji+' ':'')+(m?m[1].trim():'Round')+' ›';
  }
  syncPill();
  if(row)new MutationObserver(syncPill).observe(row,{childList:true,subtree:true});
@@ -4269,7 +4450,7 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
    pill.setAttribute('aria-expanded',String(open));
  });
  if(row)row.addEventListener('click',function(e){
-   if(e.target.closest&&e.target.closest('[data-level]')&&!e.target.closest('[data-level]').disabled){
+   if(e.target.closest&&e.target.closest('[data-round]')&&!e.target.closest('[data-round]').disabled){
      panel.classList.remove('levels-open');pill.setAttribute('aria-expanded','false');syncPill();
    }
  });

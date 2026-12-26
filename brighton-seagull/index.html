@@ -51,25 +51,16 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
   font-size:clamp(26px,7.4vw,38px);letter-spacing:.2px;color:var(--ink);
   text-shadow:0 2px 0 rgba(255,255,255,.75);
 }
-.title-row .spacer{width:86px;flex:none}
 .home-pill{
   flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:8px 14px;
   background:rgba(255,255,255,.92);border-radius:999px;text-decoration:none;color:var(--ink);
   font-weight:900;font-size:15px;box-shadow:0 3px 10px rgba(10,60,80,.18);border:2px solid rgba(18,58,77,.08);
 }
 .home-pill:active{transform:scale(.96)}
-.tagline{text-align:center;font-weight:800;color:var(--ink-soft);margin:4px 8px 10px;font-size:16px}
 /* ---------- hero ---------- */
 .hero{border-radius:26px;overflow:hidden;box-shadow:var(--shadow);flex:none;line-height:0}
-.hero svg{width:100%;height:auto;display:block}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
-.hero .hero-gull{transform-origin:200px 92px;animation:bob 2.6s ease-in-out infinite}
-@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
-.hero .hero-cloud{animation:drift 7s ease-in-out infinite alternate}
-@media (prefers-reduced-motion:reduce){.hero .hero-gull,.hero .hero-cloud{animation:none}}
 body.xmas-off .xmas-only{display:none}
-.xmas-tag{display:inline-block;background:#c0392b;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;vertical-align:2px}
-/* ---------- menu / questions ---------- */
+
 .menu-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:12px 2px}
 .big-play{
   display:block;width:100%;padding:20px;border-radius:999px;background:linear-gradient(180deg,#ff8577,var(--coral));
@@ -77,46 +68,20 @@ body.xmas-off .xmas-only{display:none}
   box-shadow:0 8px 0 var(--coral-dark),0 16px 28px rgba(224,74,62,.35);min-height:72px;
 }
 .big-play:active{transform:translateY(5px);box-shadow:0 3px 0 var(--coral-dark)}
-.choice-chip{
-  align-self:center;min-height:44px;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.9);
-  font-weight:900;font-size:15px;color:var(--ink-soft);box-shadow:0 3px 10px rgba(10,60,80,.14);
-}
-.icon-row{display:flex;justify-content:center;gap:16px}
-.icon-btn{
-  width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.92);font-size:25px;
-  box-shadow:0 4px 12px rgba(10,60,80,.16);display:grid;place-items:center;
-}
-.icon-btn:active{transform:scale(.93)}
-.goal-card{background:rgba(255,255,255,.94);border-radius:20px;padding:12px 16px;box-shadow:0 6px 18px rgba(10,60,80,.16);text-align:center;font-weight:900;font-size:17px;line-height:1.45}
-.goal-card b{font-family:"Fredoka",sans-serif;font-size:19px}
-.goal-banner{position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:8;pointer-events:none;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 18px;box-shadow:var(--shadow);text-align:center;font-weight:900;font-size:17px;line-height:1.4;white-space:nowrap;opacity:0;transition:opacity .35s}
+.goal-banner{position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:8;pointer-events:none;background:rgba(255,255,255,.96);border-radius:20px;padding:12px 18px;box-shadow:var(--shadow);text-align:center;font-weight:900;font-size:17px;line-height:1.4;max-width:calc(100vw - 24px);opacity:0;transition:opacity .35s}
 .goal-banner.show{opacity:1}
+.goal-banner:not(.show){transition:none}
 .best-line{text-align:center;font-weight:900;color:var(--sea-dark);min-height:22px;margin:0}
-.dots{display:flex;justify-content:center;gap:8px;margin:8px 0 2px}
-.dots span{width:11px;height:11px;border-radius:50%;background:rgba(18,58,77,.18)}
-.dots span.on{background:var(--coral);transform:scale(1.25)}
-.q-title{font-family:"Fredoka",sans-serif;font-size:clamp(30px,8.6vw,42px);font-weight:700;text-align:center;margin:6px 0 2px}
-.q-sub{text-align:center;color:var(--ink-soft);font-weight:800;margin:0 10px}
-.options{display:flex;flex-direction:column;gap:14px;margin-top:10px}
-.option{
-  display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:18px 20px;min-height:78px;
-  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:3px solid transparent;
-}
-.option:active{transform:scale(.98)}
-.option .emo{font-size:38px;line-height:1}
-.option .opt-name{font-family:"Fredoka",sans-serif;font-size:24px;font-weight:600;display:block}
-.option .opt-desc{color:var(--ink-soft);font-weight:800;font-size:14px;display:block;margin-top:2px}
-.option.selected{border-color:var(--sea);background:#eafafc}
-.name-input{
-  width:100%;padding:18px 20px;font-size:26px;font-family:"Fredoka",sans-serif;font-weight:600;text-align:center;
-  border:3px solid rgba(27,154,170,.45);border-radius:var(--radius);background:#fff;color:var(--ink);min-height:72px;
-}
+.level-line{margin:0;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.88);color:#0d3247;font-weight:900;font-size:15px;box-shadow:0 5px 14px rgba(13,50,71,.25)}
+.level-banner{position:absolute;left:50%;top:118px;transform:translateX(-50%) scale(.85);z-index:8;pointer-events:none;text-align:center;background:linear-gradient(180deg,#ffe066,#ffb703);color:#3a2a00;border-radius:22px;padding:12px 24px;box-shadow:0 8px 24px rgba(13,50,71,.35);font-family:"Fredoka",sans-serif;font-weight:700;font-size:27px;line-height:1.15;opacity:0;transition:all .22s;white-space:nowrap}
+.level-banner small{display:block;font-family:"Nunito",sans-serif;font-weight:900;font-size:16px}
+.level-banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+.results-sub{margin:4px 0 0;font-weight:900;color:var(--sea-dark);font-size:16px}
 .primary-btn{
   display:block;width:100%;padding:17px;border-radius:999px;background:linear-gradient(180deg,#25b8c7,var(--sea));
   color:#fff;font-family:"Fredoka",sans-serif;font-size:23px;font-weight:600;box-shadow:0 6px 0 var(--sea-dark);min-height:62px;
 }
 .primary-btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--sea-dark)}
-.back-btn{align-self:flex-start;min-height:44px;padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.85);font-weight:900;color:var(--ink-soft);box-shadow:0 3px 10px rgba(10,60,80,.12)}
 /* ---------- game ---------- */
 #screen-game{padding:0;overflow:hidden;background:#8fd8f2}
 #game-wrap{position:absolute;inset:0}
@@ -137,8 +102,6 @@ body.xmas-off .xmas-only{display:none}
 .meters{display:flex;gap:10px;align-items:center;margin-top:8px}
 .meter{flex:1;background:rgba(10,50,70,.35);border-radius:999px;height:16px;position:relative;overflow:hidden}
 .meter>i{position:absolute;inset:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#37d0a5,#8be04e);transition:width .15s linear}
-.meter.chips{flex:0 0 34%}
-.meter.chips>i{background:linear-gradient(90deg,#ffb340,var(--sun))}
 .meter-label{font-size:17px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(10,50,70,.6);flex:none}
 .combo-badge{
   flex:none;min-width:52px;text-align:center;padding:3px 9px;border-radius:999px;background:rgba(255,107,94,.92);
@@ -163,13 +126,6 @@ body.xmas-off .xmas-only{display:none}
   transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,#fff,#d9f4fc 58%,#9fd8ea);
   border:3px solid rgba(18,58,77,.18);box-shadow:0 6px 14px rgba(10,60,80,.32);display:grid;place-items:center;font-size:24px}
 .joy-label{position:absolute;left:0;right:0;bottom:2px;z-index:2;text-align:center;font-weight:900;font-size:11px;color:#fff;text-shadow:0 1px 4px rgba(10,60,80,.7)}
-.squawk-btn{
-  pointer-events:auto;position:absolute;left:14px;bottom:calc(146px + env(safe-area-inset-bottom,0px));width:58px;height:58px;flex:none;border-radius:50%;background:rgba(255,255,255,.88);
-  font-size:25px;line-height:1;color:var(--ink);box-shadow:0 4px 14px rgba(10,60,80,.25);
-  touch-action:none;user-select:none;-webkit-user-select:none;
-}
-.squawk-btn span{display:block;font-size:10px;font-weight:900;margin-top:1px}
-.squawk-btn:active{transform:scale(.92);background:#fff}
 .dive-btn{pointer-events:auto;position:relative;overflow:hidden;width:104px;height:96px;flex:none;border-radius:28px;background:linear-gradient(180deg,#ffd34d,#ffb340);color:#6b4a00;font-family:"Fredoka",sans-serif;font-weight:700;font-size:17px;line-height:1.05;box-shadow:0 6px 0 #d98a16,0 12px 22px rgba(160,90,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
 .dive-btn>span{display:block;font-size:24px;position:relative;z-index:2}
 .dive-btn .dive-label{position:relative;z-index:3;font-size:22px}
@@ -183,7 +139,6 @@ body.xmas-off .xmas-only{display:none}
 .dive-btn .dive-meter{height:10px}
 @keyframes divePulse{from{transform:scale(1)}to{transform:scale(1.035)}}
 .dive-btn:active,.dive-btn.held{transform:translateY(4px);box-shadow:0 2px 0 #d98a16;background:#ffe08a}
-.sound-test{margin-top:2px;border:0;background:rgba(255,255,255,.9);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:900;box-shadow:0 3px 10px rgba(10,60,80,.18)}
 .muted-flash{animation:mutedFlash .5s ease-in-out 3}
 @keyframes mutedFlash{50%{background:#ff6b5e;color:#fff;transform:scale(1.15)}}
 .drag-hint{
@@ -224,7 +179,6 @@ body.xmas-off .xmas-only{display:none}
 }
 @keyframes tutPop{0%{transform:translateX(-50%) scale(.85)}60%{transform:translateX(-50%) scale(1.05)}100%{transform:translateX(-50%) scale(1)}}
 .tutorial.pop{animation:tutPop .35s ease-out}
-.practice-line{margin:2px 0 0;text-align:center;font-weight:900;color:var(--sea-dark);font-size:15px;min-height:20px}
 .wind-flag{
   position:absolute;top:118px;left:50%;transform:translateX(-50%) scale(.8);z-index:6;pointer-events:none;
   background:rgba(255,197,61,.95);color:#6b4a00;font-family:"Fredoka",sans-serif;font-weight:700;font-size:20px;
@@ -270,21 +224,6 @@ body.xmas-off .xmas-only{display:none}
 .stat b{font-family:"Fredoka",sans-serif;font-size:24px;display:block}
 .stat span{font-size:12px;font-weight:900;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px}
 .new-best{display:inline-block;background:var(--sun);color:#6b4a00;font-weight:900;border-radius:999px;padding:4px 14px;margin-top:8px}
-/* sheets */
-.sheet-wrap{position:absolute;inset:0;z-index:20;display:none;background:rgba(12,52,72,.45)}
-.sheet-wrap.show{display:block}
-.sheet{
-  position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;box-shadow:var(--shadow);
-  padding:20px 22px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-  max-height:86dvh;overflow-y:auto;
-}
-.sheet h2{font-family:"Fredoka",sans-serif;font-size:28px;margin:0;font-weight:700}
-.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-.sheet-head h2{flex:1}
-.close-btn{width:48px;height:48px;border-radius:50%;background:#eef6f9;font-size:20px;display:grid;place-items:center;flex:none}
-.board-tabs{display:flex;gap:8px;margin-bottom:14px}
-.board-tabs button{flex:1;min-height:48px;border-radius:999px;background:#eef6f9;font-weight:900;font-size:15px;color:var(--ink-soft);padding:8px 4px}
-.board-tabs button.on{background:var(--sea);color:#fff}
 .board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .board-list li{display:flex;align-items:center;gap:12px;background:#f2fafc;border-radius:16px;padding:11px 16px;font-weight:900}
 .board-list .rank{font-family:"Fredoka",sans-serif;font-size:20px;width:34px;text-align:center}
@@ -310,10 +249,6 @@ body.xmas-off .xmas-only{display:none}
 #results-overlay .panel .stack{gap:9px;margin-top:12px}
 #results-overlay .ghost-btn{min-height:50px;padding:12px}
 #results-overlay .primary-btn{min-height:54px;padding:13px}
-.howto{text-align:left;font-weight:700;color:var(--ink);line-height:1.45}
-.howto p{margin:0 0 12px}
-.howto b{color:var(--sea-dark)}
-.sheet .stack{display:flex;flex-direction:column;gap:12px;margin-top:16px}
 /* toast */
 .toast{
   position:absolute;top:12px;left:50%;transform:translate(-50%,-80px);z-index:40;display:flex;align-items:center;gap:8px;
@@ -324,11 +259,6 @@ body.xmas-off .xmas-only{display:none}
 .toast button{background:rgba(255,255,255,.18);color:#fff;width:40px;height:40px;border-radius:50%;font-size:16px;flex:none}
 .toast .toast-main{background:none;width:auto;height:auto;border-radius:0;padding:6px 2px;font-weight:900;font-size:15px}
 .sparkle{position:absolute;z-index:30;pointer-events:none;font-size:26px;transform:translate(-50%,-50%)}
-@media (max-height:640px){
-  .hero{display:none}
-  .q-title{font-size:30px}
-  .option{min-height:64px;padding:12px 16px}
-}
 </style>
 <style>/*jjhq-no-zoom*/html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}button,a,input,select,textarea,label{touch-action:manipulation}canvas{touch-action:none}</style><style id="jjhq-update-toast-fit">
 /* Update toast fit (James, 24 Dec 2026): button/text always inside its pill */
@@ -350,125 +280,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <body>
 <div id="app">
 
-  <!-- Q1: difficulty -->
-  <section class="screen" id="screen-q1" aria-label="Choose difficulty">
-    <div class="title-row">
-      <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-      <h1>Brighton Seagull</h1>
-      <div class="spacer"></div>
-    </div>
-    <p class="tagline">Splat the promenade. Steal the chips! 🍟</p>
-    <div class="dots" aria-hidden="true"><span class="on"></span><span></span></div>
-    <div class="menu-body">
-      <h2 class="q-title">How hard?</h2>
-      <div class="options" id="difficulty-options">
-        <button class="option" data-diff="cheeky"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:34px;height:34px;display:block"><ellipse cx="22" cy="28" rx="13" ry="9" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M14 24 Q4 12 2 20 Q10 30 16 30Z" fill="#eef6f9" stroke="#b9d6e2" stroke-width="2"/><circle cx="34" cy="20" r="7" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M40 19 L47 22 L40 25Z" fill="#ff9f2e"/><circle cx="36" cy="18" r="1.8" fill="#123a4d"/><path d="M20 37 l-2 6 M27 37 l1 6" stroke="#ff9f2e" stroke-width="2.4" stroke-linecap="round"/></svg></span><span><span class="opt-name">Cheeky</span><span class="opt-desc">45 seconds</span></span></button>
-        <button class="option" data-diff="menace"><span class="emo"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:34px;height:34px;display:block"><path d="M4 14 h18 a5 5 0 1 0-5-5 M2 24 h24 a5 5 0 1 1-5 5 M6 34 h14" fill="none" stroke="#37b6d9" stroke-width="3" stroke-linecap="round"/><ellipse cx="30" cy="27" rx="11" ry="8" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><circle cx="39" cy="20" r="6" fill="#fff" stroke="#b9d6e2" stroke-width="2"/><path d="M44 19 L48 21.5 L44 24Z" fill="#ff9f2e"/><circle cx="41" cy="18" r="1.6" fill="#123a4d"/><path d="M34 15 l6-3" stroke="#123a4d" stroke-width="2.2" stroke-linecap="round"/></svg></span><span><span class="opt-name">Seagull Menace</span><span class="opt-desc">45 seconds · wind!</span></span></button>
-      </div>
-      <button class="back-btn" id="q1-back">‹ Back</button>
-    </div>
-  </section>
-
-  <!-- Q2: name -->
-  <section class="screen" id="screen-q2" aria-label="Your name">
-    <div class="title-row">
-      <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-      <h1>Brighton Seagull</h1>
-      <div class="spacer"></div>
-    </div>
-    <p class="tagline">Splat the promenade. Steal the chips! 🍟</p>
-    <div class="dots" aria-hidden="true"><span class="on"></span><span class="on"></span></div>
-    <div class="menu-body">
-      <h2 class="q-title">What's your name?</h2>
-      
-      <input class="name-input" id="name-input" type="text" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Your name" aria-label="Your name">
-      <button class="primary-btn" id="name-next">That's me! ›</button>
-      <button class="back-btn" id="q2-back">‹ Back</button>
-    </div>
-  </section>
-
   <!-- Play page -->
   <section class="screen" id="screen-play" aria-label="Play">
     <div class="title-row">
       <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
       <h1>Brighton Seagull</h1>
-      <div class="spacer"></div>
     </div>
-    <p class="tagline">Steal chips. Splat everyone!</p>
-    <div class="hero" aria-hidden="true">
-      <svg viewBox="0 0 400 215" role="img" aria-label="">
-        <defs>
-          <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3f0"/><stop offset="1" stop-color="#d9f4fc"/></linearGradient>
-          <linearGradient id="hsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#25b8c7"/><stop offset="1" stop-color="#11707e"/></linearGradient>
-        </defs>
-        <rect width="400" height="215" fill="url(#hsky)"/>
-        <circle cx="352" cy="38" r="24" fill="#ffc53d"/><circle cx="352" cy="38" r="33" fill="#ffc53d" opacity=".25"/>
-        <g class="hero-cloud" fill="#fff" opacity=".95"><ellipse cx="66" cy="36" rx="34" ry="14"/><ellipse cx="92" cy="28" rx="24" ry="12"/></g>
-        <g class="hero-cloud" fill="#fff" opacity=".8"><ellipse cx="268" cy="24" rx="26" ry="10"/><ellipse cx="288" cy="18" rx="17" ry="9"/></g>
-        <rect y="118" width="400" height="42" fill="url(#hsea)"/>
-        <path d="M0 130 q14-7 28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0 t28 0" stroke="#bff0f7" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <!-- pier -->
-        <g><rect x="8" y="104" width="168" height="9" rx="3" fill="#8a5a3b"/>
-        <path d="M22 113v34M52 113v34M82 113v34M112 113v34M142 113v34M168 113v34" stroke="#6f452a" stroke-width="5"/>
-        <path d="M96 104 L112 52 L128 104 Z" fill="#ff6b5e"/><path d="M104 78 L120 78 L116 64 L108 64 Z" fill="#fff"/>
-        <circle cx="112" cy="48" r="6" fill="#ffc53d"/>
-        <rect x="24" y="84" width="46" height="20" rx="4" fill="#fff"/><path d="M20 84 L47 70 L74 84 Z" fill="#1b9aaa"/>
-        <path d="M14 92 Q90 112 172 92" stroke="#123a4d" stroke-width="2" fill="none"/>
-        <g fill="#ffc53d"><circle cx="40" cy="99" r="3.4"/><circle cx="70" cy="104" r="3.4"/><circle cx="100" cy="105" r="3.4"/><circle cx="130" cy="103" r="3.4"/><circle cx="156" cy="98" r="3.4"/></g></g>
-        <!-- i360 tower -->
-        <path d="M322 160 L322 26" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
-        <circle cx="322" cy="22" r="5" fill="#ff6b5e"/>
-        <ellipse cx="322" cy="66" rx="34" ry="15" fill="#bfe9f7" stroke="#ffffff" stroke-width="4"/>
-        <path d="M306 54v24M322 52v28M338 54v24" stroke="#ffffff" stroke-width="3"/>
-        <rect x="296" y="146" width="52" height="16" rx="5" fill="#ffffff"/>
-        <rect x="296" y="146" width="52" height="6" rx="3" fill="#1b9aaa"/>
-        <!-- promenade + huts -->
-        <rect y="160" width="400" height="55" fill="#f4c98b"/>
-        <g><rect x="18" y="140" width="34" height="26" fill="#ff6b5e"/><path d="M14 140 L35 126 L56 140Z" fill="#fff"/>
-        <rect x="60" y="140" width="34" height="26" fill="#37d0a5"/><path d="M56 140 L77 126 L98 140Z" fill="#fff"/>
-        <rect x="102" y="140" width="34" height="26" fill="#ffc53d"/><path d="M98 140 L119 126 L140 140Z" fill="#fff"/>
-        <rect x="250" y="140" width="34" height="26" fill="#7c6ff0"/><path d="M246 140 L267 126 L288 140Z" fill="#fff"/></g>
-        <g font-size="21"><text x="168" y="192">🚶</text><text x="216" y="196">🧍</text><text x="330" y="194">🚶‍♀️</text></g>
-        <text x="238" y="176" font-size="17">🍟</text>
-        <!-- hero gull -->
-        <g class="hero-gull">
-          <ellipse cx="200" cy="92" rx="42" ry="24" fill="#fff"/>
-          <path d="M168 84 Q128 44 96 52 Q132 74 158 96 Z" fill="#eef6f9"/>
-          <path d="M214 78 Q246 40 276 46 Q244 70 226 92 Z" fill="#ffffff"/>
-          <circle cx="238" cy="80" r="17" fill="#fff"/>
-          <path d="M252 78 L276 85 L252 92 Z" fill="#ff9f2e"/>
-          <circle cx="242" cy="76" r="3.4" fill="#123a4d"/>
-          <path d="M160 96 L132 106 L162 110 Z" fill="#dfeef4"/>
-          <path d="M196 114 l-4 12 M210 114 l2 12" stroke="#ff9f2e" stroke-width="4" stroke-linecap="round"/>
-          <g class="xmas-only"><path d="M222 68 Q238 34 268 44 Q250 52 252 70 Z" fill="#e23b3b"/><rect x="218" y="64" width="38" height="11" rx="5.5" fill="#fff" transform="rotate(-8 237 70)"/><circle cx="268" cy="46" r="8" fill="#fff"/></g>
-        </g>
-        <g class="xmas-only"><path d="M318 196 L340 138 L362 196Z" fill="#1e8a4c"/><path d="M326 164 L340 128 L354 164Z" fill="#27ae60"/><rect x="336" y="196" width="8" height="10" fill="#8a5a3b"/><text x="340" y="126" font-size="16" text-anchor="middle">⭐</text><circle cx="334" cy="170" r="4" fill="#ff6b5e"/><circle cx="348" cy="182" r="4" fill="#ffc53d"/><circle cx="340" cy="156" r="4" fill="#ff8fab"/></g>
-        <g fill="#fff" stroke="rgba(18,58,77,.25)"><ellipse cx="200" cy="150" rx="13" ry="8"/><ellipse cx="190" cy="154" rx="7" ry="4"/><ellipse cx="211" cy="154" rx="6" ry="4"/></g>
-      </svg>
+    <div class="hero">
+      <button class="big-play" id="play-btn" aria-label="Play">▶ Play</button>
     </div>
-    <div class="scene-props" aria-hidden="true"><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax meet">
-      <g stroke="#0f6b7a" stroke-width="5" stroke-linecap="round"><path d="M42 148V34M358 148V34"/></g>
-      <circle cx="42" cy="26" r="13" fill="#fff3c4" stroke="#0f6b7a" stroke-width="4"/>
-      <circle cx="358" cy="26" r="13" fill="#fff3c4" stroke="#0f6b7a" stroke-width="4"/>
-      <path d="M42 40l-16 8M358 40l16 8" stroke="#ffc53d" stroke-width="5" stroke-linecap="round"/>
-      <g fill="#11707e"><rect x="138" y="104" width="112" height="10" rx="5"/><rect x="138" y="122" width="112" height="10" rx="5"/><rect x="148" y="132" width="9" height="20"/><rect x="231" y="132" width="9" height="20"/></g>
-      <g><rect x="268" y="112" width="30" height="40" rx="5" fill="#1e8a4c"/><rect x="264" y="104" width="38" height="10" rx="5" fill="#14663a"/></g>
-      <g fill="rgba(146,96,44,.4)"><ellipse cx="96" cy="146" rx="7" ry="3.4"/><ellipse cx="116" cy="154" rx="7" ry="3.4"/><ellipse cx="318" cy="150" rx="7" ry="3.4"/></g>
-    </svg></div>
     <div class="menu-body">
-      <button class="big-play" id="play-btn">▶ Play</button>
-      <div class="mode-pills" role="group" aria-label="Mode">
-        <button class="mode-pill" data-mode="cheeky" aria-pressed="true">Cheeky</button>
-        <button class="mode-pill" data-mode="menace" aria-pressed="false">Menace</button>
-      </div>
+      <p class="level-line">🎯 5 levels — beat each target!</p>
       <p class="best-line" id="best-line"></p>
-      <p class="practice-line" id="practice-line"></p>
-      
-      <div class="icon-row">
-        <button class="icon-btn" id="board-btn" aria-label="Leaderboard">🏆</button>
-        <button class="icon-btn" id="howto-btn" aria-label="How to play"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><circle cx="24" cy="24" r="17" fill="#ffd166" stroke="#d99a16" stroke-width="2.5"/><path d="M19 17a5.5 5.5 0 1 1 7 5c-1.6.7-2 1.6-2 4" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#7a4a00"/></svg></button>
-        <button class="icon-btn" id="gear-btn" aria-label="Settings"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M24 6l3 6 6-2 2 6 6 1-2 6 5 4-5 4 2 6-6 1-2 6-6-2-3 6-3-6-6 2-2-6-6-1 2-6-5-4 5-4-2-6 6-1 2-6 6 2z" fill="#8fb6c9" stroke="#5b8296" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#eaf6fb" stroke="#5b8296" stroke-width="2.5"/></svg></button>
-      </div>
     </div>
   </section>
 
@@ -479,7 +302,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <div class="hud">
         <div class="hud-row">
           <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-          <div class="hud-score"><span id="hud-score">0</span><small id="hud-time">45s</small></div>
+          <div class="hud-score"><span id="hud-score">0</span><small id="hud-time">Level 1 · 🎯 80 · 35s</small></div>
           <button class="hud-btn" id="mute-btn" aria-label="Sound on or off">🔊</button>
           <button class="hud-btn" id="pause-btn" aria-label="Pause">⏸️</button>
         </div>
@@ -487,16 +310,14 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <span class="meter-label">⏱️</span>
           <div class="meter"><i id="timer-fill"></i></div>
           <div class="combo-badge" id="combo-badge">×2</div>
-          <span class="meter-label" style="display:none">🍟</span>
-          <div class="meter chips" style="display:none"><i id="chips-fill"></i></div>
         </div>
       </div>
       <div class="wind-flag" id="wind-flag">🌬️ Gust!</div>
-      <div class="goal-banner" id="goal-banner">🍟 Steal food · 🤍 splat everyone!</div>
+      <div class="level-banner" id="level-banner" role="status"></div>
+      <div class="goal-banner" id="goal-banner">🎯 80 pts — steal & splat!</div>
       <div class="tutorial" id="tutorial"><span class="tut-text" id="tut-text"></span><button id="tut-skip">Skip ›</button></div>
       <div class="countdown" id="countdown"></div>
       <div class="controls">
-        <button class="squawk-btn" style="display:none" id="squawk-btn" aria-label="Squawk">🗣️<span>Squawk</span></button>
         <div class="joystick" id="joystick" aria-label="Thumb control — left and right"><div class="joy-knob" id="joy-knob">🐦</div><div class="joy-label">◀ ▶</div></div>
         <div class="drag-hint hide" id="drag-hint">◀ ▶ steer · hold DIVE! to steal 🍟</div>
         <div class="right-btns">
@@ -537,51 +358,23 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <div class="panel">
           <h2 id="results-title">🏆 Top gull!</h2>
           <div class="results-score" id="results-score">0</div>
+          <p class="results-sub" id="results-sub"></p>
           <div id="new-best-wrap"></div>
           <div class="stat-grid">
             <div class="stat"><b id="stat-splats">0</b><span>🤍 Splats</span></div>
             <div class="stat"><b id="stat-steals">0</b><span>🍟 Stolen</span></div>
-            <div class="stat"><b id="stat-best">0</b><span>⭐ Best</span></div>
+            <div class="stat"><b id="stat-level">1/5</b><span>🎯 Level</span></div>
           </div>
           <div id="results-board"></div>
           <div class="stack">
             <button class="primary-btn" id="again-btn">▶ Play again</button>
-            <button class="ghost-btn" id="change-btn">Change mode</button>
+            <button class="ghost-btn" id="pier-btn">🏖️ Back to the pier</button>
             <a class="ghost-btn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
           </div>
         </div>
       </div>
     </div>
   </section>
-
-  <!-- Leaderboard sheet -->
-  <div class="sheet-wrap" id="board-sheet">
-    <div class="sheet" role="dialog" aria-label="Leaderboard">
-      <div class="sheet-head"><h2>🏆 Leaderboard</h2><button class="close-btn" data-close="board-sheet" aria-label="Close">✕</button></div>
-      <div class="board-tabs" id="board-tabs">
-        <button data-board="cheeky">Cheeky</button>
-        <button data-board="menace">Seagull Menace</button>
-      </div>
-      <ol class="board-list" id="board-list"></ol>
-      <p class="board-note" id="board-note"></p>
-    </div>
-  </div>
-
-  <!-- Gear / how to play sheet -->
-  <div class="sheet-wrap" id="gear-sheet">
-    <div class="sheet" role="dialog" aria-label="How to play and settings">
-      <div class="sheet-head"><h2>Settings</h2><button class="close-btn" data-close="gear-sheet" aria-label="Close">✕</button></div>
-      <div class="howto">
-        <p><b>Steer</b> with the thumb pad. Hold <b>DIVE!</b> to steal food.</p>
-        <p>Tap <b>SPLAT!</b> over a human. Hat = bonus!</p>
-        <p>Dodge umbrellas and waving humans.</p>
-      </div>
-      <div class="stack">
-        <button class="ghost-btn" id="gear-mute-btn">Sound: on</button>
-        <button class="ghost-btn" id="gear-share-btn">Share game</button>
-      </div>
-    </div>
-  </div>
 
   <div class="toast" id="update-toast" role="status">
     <button class="toast-main" id="update-apply">Update ready — tap to refresh</button>
@@ -593,10 +386,18 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 /* ================= Brighton Seagull — JJHQ family game ================= */
 var HOME_URL = "https://jameshgj.github.io/JJHQ-games/";
 var LB_ENDPOINT = "https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec";
-var DIFFS = {
-  cheeky: { label: "Cheeky", emoji: "🐦", time: 45, humans: 5, speed: [40, 72], umbrella: 0.20, carrier: 0.36, waver: 0.22, gusts: false },
-  menace: { label: "Seagull Menace", emoji: "🌪️", time: 45, humans: 6, speed: [58, 98], umbrella: 0.34, carrier: 0.34, waver: 0.30, gusts: true }
-};
+/* Five levels, one run: beat each level's score target before its
+   clock runs out to climb. Targets are cumulative; leftover time
+   carries up to +6s. Every level: faster + more defended humans,
+   scarcer food, stronger gusts, slower dive recharge. A decent
+   run finishes in ~2-3 minutes; Level 1 is gentle for little gulls. */
+var LEVELS = [
+  { name: "Pier Promenade",  target: 80,  time: 35, humans: 5, speed: [38, 68],  umbrella: 0.16, carrier: 0.40, waver: 0.16, special: 0.12, gustPower: 0,   gustGap: [9, 13],   diveDrain: 34, diveRecharge: 34, giantGap: [16, 24] },
+  { name: "Beach Huts",      target: 200, time: 35, humans: 5, speed: [48, 82],  umbrella: 0.22, carrier: 0.38, waver: 0.22, special: 0.14, gustPower: 0,   gustGap: [9, 13],   diveDrain: 36, diveRecharge: 32, giantGap: [18, 26] },
+  { name: "i360 Breeze",     target: 360, time: 35, humans: 6, speed: [58, 96],  umbrella: 0.28, carrier: 0.36, waver: 0.28, special: 0.16, gustPower: 170, gustGap: [8, 12],   diveDrain: 38, diveRecharge: 30, giantGap: [20, 28] },
+  { name: "Promenade Rush",  target: 560, time: 35, humans: 6, speed: [68, 110], umbrella: 0.34, carrier: 0.34, waver: 0.34, special: 0.18, gustPower: 220, gustGap: [6.5, 10], diveDrain: 41, diveRecharge: 28, giantGap: [22, 30] },
+  { name: "Seagull Menace",  target: 800, time: 40, humans: 7, speed: [78, 126], umbrella: 0.40, carrier: 0.32, waver: 0.40, special: 0.20, gustPower: 280, gustGap: [5.5, 9],  diveDrain: 44, diveRecharge: 26, giantGap: [24, 32] }
+];
 var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 var TEST_MODE = false;
 
@@ -621,22 +422,22 @@ function coarseUA() {
   return kind + "-" + browser;
 }
 
-/* ---------- player identity / settings ---------- */
-var player = {
-  name: (store("jjhq_player_name") || "").trim(),
-  /* ONE mode (James, 25 Dec): starts Cheeky, ramps to Menace in-game.
-     New scores post to seagull-cheeky; seagull-menace is read+merged. */
-  difficulty: "cheeky"
-};
+/* ---------- player identity ---------- */
+var player = { name: (store("jjhq_player_name") || "").trim() };
 var muted = store("brighton_seagull_muted") === "1";
 var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, on by default Dec */
-function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); var b=$("gear-xmas-btn"); if(b) b.textContent = christmas ? "🎄 Christmas: on" : "🎄 Christmas: off"; }
+function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); }
 var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
 
-function localBest(diff) { /* consolidated: best across both legacy modes */
-  return Math.max(parseInt(store("brighton_seagull_best_cheeky") || "0", 10) || 0,
+function localBest() { /* best score ever, incl. the old mode boards */
+  return Math.max(parseInt(store("brighton_seagull_best") || "0", 10) || 0,
+                  parseInt(store("brighton_seagull_best_cheeky") || "0", 10) || 0,
                   parseInt(store("brighton_seagull_best_menace") || "0", 10) || 0); }
-function setLocalBest(diff, score) { if (score > localBest(diff)) store("brighton_seagull_best_" + diff, String(score)); }
+function setLocalBest(score) { if (score > localBest()) store("brighton_seagull_best", String(score)); }
+function bestFinish() { return parseInt(store("brighton_seagull_best_finish") || "0", 10) || 0; }
+function fmtTime(sec) { sec = Math.round(sec); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
+function bestLevel() { return clamp(parseInt(store("brighton_seagull_best_level") || "0", 10) || 0, 0, LEVELS.length); }
+function setBestLevel(n) { if (n > bestLevel()) store("brighton_seagull_best_level", String(n)); }
 
 /* ---------- network: leaderboard, outbox, pings ---------- */
 function postJSON(payload) {
@@ -661,15 +462,15 @@ function flushOutbox() {
 }
 window.addEventListener("online", flushOutbox);
 
-function submitScore(diff, score, splats, steals) {
+function submitScore(score, splats, steals, level, completed) {
   var payload = {
     game: "progressive-drawing-game",
-    board: "seagull-" + diff,
+    board: "seagull-cheeky",
     name: player.name || "Player",
     score: score,
     run_id: uuid(),
     played_at: new Date().toISOString(),
-    meta: { device_id: deviceId(), game: "brighton-seagull", difficulty: diff, splats: splats, steals: steals }
+    meta: { device_id: deviceId(), game: "brighton-seagull", level: level, completed: !!completed, splats: splats, steals: steals }
   };
   if (TEST_MODE) return payload;
   postJSON(payload).catch(function () {
@@ -702,8 +503,9 @@ function visitPing() {
   ping(null);
 }
 
-function fetchBoard(diff) {
-  /* Consolidated: Cheeky + Menace boards merged, deduped by run_id. */
+function fetchBoard() {
+  /* One board: new scores post to seagull-cheeky; the old Menace
+     board is read + merged so nobody's score disappears. */
   var jobs = ["cheeky", "menace"].map(function (d) {
     var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + d + "&limit=50";
     return fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (data) {
@@ -725,7 +527,7 @@ function fetchBoard(diff) {
     return rows;
   });
 }
-function mergedBoard(diff, remote, current) {
+function mergedBoard(remote, current) {
   var rows = (remote || []).slice();
   if (current) {
     /* the run that just finished is always on its own end-splash board,
@@ -735,7 +537,7 @@ function mergedBoard(diff, remote, current) {
         played_at: current.played_at, local: true });
     }
   } else {
-    var best = localBest(diff);
+    var best = localBest();
     if (best > 0 && player.name) {
       var exists = rows.some(function (r) { return r.name === player.name && r.score === best; });
       if (!exists) rows.push({ name: player.name, score: best, local: true });
@@ -770,29 +572,6 @@ function escapeHtml(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-var boardDiff = "cheeky";
-function openBoard(diff) {
-  boardDiff = diff || player.difficulty || "cheeky";
-  $("board-sheet").classList.add("show");
-  syncBoardTabs();
-  loadBoard();
-}
-function syncBoardTabs() {
-  Array.prototype.forEach.call($("board-tabs").querySelectorAll("button"), function (b) {
-    b.classList.toggle("on", b.getAttribute("data-board") === boardDiff);
-  });
-}
-function loadBoard() {
-  var list = $("board-list"), note = $("board-note");
-  renderBoard(list, mergedBoard(boardDiff, []).slice(0, 10), note, false);
-  note.textContent = "Loading…";
-  fetchBoard(boardDiff).then(function (remote) {
-    renderBoard(list, mergedBoard(boardDiff, remote).slice(0, 10), note, false);
-  }).catch(function () {
-    renderBoard(list, mergedBoard(boardDiff, []).slice(0, 10), note, true);
-  });
-}
-
 /* ---------- synth sounds (no autoplay: ctx born on a tap) ---------- */
 var audioCtx = null, masterGain = null, revNode = null;
 /* Realism pass (overnight audit, Battleships standard): every cue is
@@ -984,8 +763,6 @@ var SFX = {
 function syncMuteUI() {
   $("mute-btn").textContent = muted ? "🔇" : "🔊";
   $("mute-btn").title = muted ? "Sound OFF — tap to turn on" : "Sound on";
-  var st=$("sound-test-btn"); if(st) st.textContent = muted ? "🔇 Sound OFF — tap on" : "🔊 Seagull";
-  $("gear-mute-btn").textContent = muted ? "Sound: off" : "Sound: on";
 }
 function toggleMute() {
   muted = !muted;
@@ -994,99 +771,26 @@ function toggleMute() {
   if (!muted) SFX.ding(2);
 }
 
-/* ---------- screens / question flow ---------- */
+/* ---------- screens: scene entry + game, nothing between ---------- */
 var currentScreen = "play";
 function showScreen(name) {
   currentScreen = name;
-  ["q1", "q2", "play", "game"].forEach(function (s) {
+  ["play", "game"].forEach(function (s) {
     $("screen-" + s).classList.toggle("active", s === name);
   });
   if (name === "play") refreshPlayPage();
   if (name === "game") resizeCanvas();
 }
 function refreshPlayPage() {
-  var diff = player.difficulty || "cheeky";
-  var d = DIFFS[diff];
-  Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function (b) {
-    var on = b.getAttribute("data-mode") === diff;
-    b.classList.toggle("on", on);
-    b.setAttribute("aria-pressed", on ? "true" : "false");
-  });
-  var best = localBest(diff);
-  $("best-line").textContent = best > 0 ? "Your best: " + best : "";
-  $("practice-line").textContent = "";
+  var best = localBest(), lvl = bestLevel();
+  var fin = bestFinish();
+  $("best-line").textContent = best > 0
+    ? "Your best: " + best + (lvl > 0 ? " · Level " + lvl + "/" + LEVELS.length : "") +
+      (fin > 0 ? " · 🏆 " + fmtTime(fin) : "")
+    : "";
 }
-function markSelectedDiff() {
-  Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option"), function (b) {
-    b.classList.toggle("selected", b.getAttribute("data-diff") === player.difficulty);
-  });
-}
-function openQuestions() {
-  /* Entry IS the home scene now: mode pills + Play, no question
-     screens and no name ask (name lives on the homepage only). */
-  showScreen("play");
-}
-Array.prototype.forEach.call($("difficulty-options").querySelectorAll(".option"), function (btn) {
-  btn.addEventListener("click", function () {
-    ensureAudio(); SFX.ding(1);
-    player.difficulty = btn.getAttribute("data-diff");
-    store("brighton_seagull_difficulty", player.difficulty);
-    markSelectedDiff();
-    showScreen("play"); return; /* name lives on homepage only (25 Dec) */
-    setTimeout(function () { try { $("name-input").focus({ preventScroll: true }); } catch (e) {} }, 60);
-  });
-});
-$("q1-back").addEventListener("click", function () { showScreen("play"); });
-$("q2-back").addEventListener("click", function () { openQuestions(); });
-function saveName() {
-  var name = $("name-input").value.trim().slice(0, 16) || "Player";
-  var changed = name !== player.name;
-  player.name = name;
-  store("jjhq_player_name", name);
-  if (changed) ping("name-set");
-  ensureAudio(); SFX.ding(3);
-  showScreen("play");
-}
-$("name-next").addEventListener("click", saveName);
-$("name-input").addEventListener("keydown", function (e) { if (e.key === "Enter") saveName(); });
-Array.prototype.forEach.call(document.querySelectorAll(".mode-pill"), function (btn) {
-  btn.addEventListener("click", function () {
-    ensureAudio(); SFX.ding(1);
-    player.difficulty = btn.getAttribute("data-mode");
-    store("brighton_seagull_difficulty", player.difficulty);
-    refreshPlayPage();
-  });
-});
-$("board-btn").addEventListener("click", function () { openBoard(); });
-$("howto-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
-$("gear-btn").addEventListener("click", function () { $("gear-sheet").classList.add("show"); });
-$("gear-mute-btn").addEventListener("click", toggleMute);
 syncXmasUI();
-$("gear-share-btn").addEventListener("click", function () {
-  var url = "https://jameshgj.github.io/JJHQ-games/brighton-seagull/";
-  var btn = this;
-  if (navigator.share) {
-    navigator.share({ title: "Brighton Seagull", text: "Steal the chips, splat everyone!", url: url }).catch(function () {});
-  } else if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(url).then(function () {
-      btn.textContent = "Link copied!";
-      setTimeout(function () { btn.textContent = "Share game"; }, 2000);
-    }).catch(function () {});
-  }
-});
-($("gear-board-btn")||{addEventListener:function(){}}).addEventListener("click", function () { $("gear-sheet").classList.remove("show"); openBoard(); });
-Array.prototype.forEach.call(document.querySelectorAll("[data-close]"), function (btn) {
-  btn.addEventListener("click", function () { $(btn.getAttribute("data-close")).classList.remove("show"); });
-});
-Array.prototype.forEach.call($("board-tabs").querySelectorAll("button"), function (btn) {
-  btn.addEventListener("click", function () { boardDiff = btn.getAttribute("data-board"); syncBoardTabs(); loadBoard(); });
-});
 $("mute-btn").addEventListener("click", toggleMute);
-function unmuteForTest(){ if (muted) { muted=false; store("brighton_seagull_muted","0"); syncMuteUI(); } ensureAudio(); }
-($("sound-test-btn")||{addEventListener:function(){}}).addEventListener("click", function(){ unmuteForTest(); SFX.longCall();
-  this.textContent = "🗣️ Keow! No sound? Silent switch 🔕"; setTimeout(syncMuteUI, 2800); });
-($("sound-poop-btn")||{addEventListener:function(){}}).addEventListener("click", function(){ unmuteForTest(); SFX.drop(); setTimeout(function(){ SFX.splat(); }, 340); });
-($("sound-jingle-btn")||{addEventListener:function(){}}).addEventListener("click", function(){ unmuteForTest(); SFX.jingleSquawk(); speakBritish("Blimey!"); });
 </script>
 <script>
 "use strict";
@@ -1113,30 +817,23 @@ var BUBBLES_STEAL = { chips: ["Cor blimey, my chips!", "Not my chips, you rotter
 var BUBBLES_SPECIAL = { santa: ["Ho ho— oh, I say!", "Good heavens, my hat!", "Steady on, little gull!"], elf: ["Crikey, my ears!", "Blimey, that tickles!", "Oh, I say, cheeky!"], royal: ["One is not amused!", "Good heavens!", "My word — steady on!", "One's crown!"] };
 
 var G = null;
-function rampCfg(t) {
-  /* Difficulty ramp (James, 25 Dec): Cheeky at the whistle, Menace
-     by the end — faster humans, more umbrellas, a 6th human from
-     ~20s, wind gusts from ~18s. */
-  var a = DIFFS.cheeky, b = DIFFS.menace;
-  var f = clamp(t / 45, 0, 1); f = f * f * (3 - 2 * f); /* smoothstep */
-  function L(x, y) { return x + (y - x) * f; }
-  return { label: "Brighton Seagull", emoji: "🐦", time: 45,
-    humans: t >= 20 ? 6 : 5,
-    speed: [L(a.speed[0], b.speed[0]), L(a.speed[1], b.speed[1])],
-    umbrella: L(a.umbrella, b.umbrella), carrier: L(a.carrier, b.carrier),
-    waver: L(a.waver, b.waver), gusts: t >= 18, rampF: f };
+function levelCfg(n) {
+  var c = LEVELS[clamp(n, 1, LEVELS.length) - 1], out = { level: clamp(n, 1, LEVELS.length), speedScale: 1 };
+  for (var k in c) out[k] = c[k];
+  out.gusts = c.gustPower > 0;
+  return out;
 }
-function newGame(diffKey) {
-  diffKey = "cheeky"; /* one mode, canonical board */
-  var cfg = rampCfg(0);
+function newGame() {
+  var cfg = levelCfg(1);
   return {
-    diff: diffKey, cfg: cfg, state: "playing", t: 0,
-    timeLeft: cfg.time, score: 0, splats: 0, steals: 0, misses: 0, bonks: 0,
+    level: 1, cfg: cfg, state: "playing", t: 0, completed: false,
+    timeLeft: cfg.time, levelTimeTotal: cfg.time, levelElapsed: 0, levelBannerT: 0,
+    score: 0, splats: 0, steals: 0, misses: 0, bonks: 0,
     streak: 0, combo: 1, bestCombo: 1,
     gull: { x: W / 2, y: H * 0.30, vx: 0, vy: 0, bank: 0, pitch: 0, flap: 0, glide: 0, dizzy: 0, invuln: 0, face: 1, chomp: 0, beak: 0 },
     humans: [], drops: [], particles: [], bubbles: [], floaters: [], pavement: [], flyingFood: [],
     practice: false, tutStep: 0, tutDrag: 0, whooshT: 0, ambientT: 7, chipFlash: 0, readyPop: false, divingBtn: false, hintT: 0, diveMeter: 100, diveRechargeDelay: 0, diveLocked: false,
-    camX: 0, cooldown: 0, chips: 70, chipBuff: 0, giantIce: null, giantIceT: rand(14,20),
+    camX: 0, cooldown: 0, chips: 70, chipBuff: 0, giantIce: null, giantIceT: rand(12, 18),
     wind: 0, windState: "calm", windTimer: rand(5, 8),
     lastCount: 99, submitted: false, shake: 0
   };
@@ -1149,7 +846,7 @@ function spawnHuman(opts) {
   var carrier = opts.carrier !== undefined ? opts.carrier : (Math.random() < cfg.carrier ? (christmas ? pick(["chips", "chips", "ice", "pie"]) : pick(["chips", "chips", "ice"])) : null);
   var umbrella = opts.umbrella !== undefined ? opts.umbrella : (!carrier && Math.random() < cfg.umbrella);
   var special = opts.special !== undefined ? opts.special :
-    (christmas && Math.random() < 0.16 ? pick(["elf", "elf", "santa", "royal"]) : null);
+    (christmas && Math.random() < cfg.special ? pick(["elf", "elf", "santa", "royal"]) : null);
   if (special === "santa" && !carrier) carrier = "pie";
   var human = {
     x: x, dir: dir, special: special,
@@ -1302,23 +999,31 @@ var dragTarget = null; /* where the finger is asking the gull to be (relative dr
 function update(dt) {
   if (!G) return;
   G.t += dt;
-  if (!G.practice) G.cfg = rampCfg(G.t);
   var g = G.gull;
 
   if (G.state === "playing" && !G.practice) {
-    G.timeLeft -= dt;
-    var secs = Math.ceil(G.timeLeft);
-    if (secs <= 5 && secs >= 1 && secs !== G.lastCount) {
-      G.lastCount = secs;
-      var cd = $("countdown");
-      cd.textContent = secs;
-      cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
-      SFX.count();
+    if (G.levelBannerT > 0) {
+      G.levelBannerT -= dt; /* banner beat: clock held, gull still flies */
+    } else if (G.score >= G.cfg.target) {
+      advanceLevel();
+    } else {
+      G.levelElapsed += dt;
+      /* humans creep up to +10% faster across each level */
+      G.cfg.speedScale = 1 + 0.10 * clamp(G.levelElapsed / G.cfg.time, 0, 1);
+      G.timeLeft -= dt;
+      var secs = Math.ceil(G.timeLeft);
+      if (secs <= 5 && secs >= 1 && secs !== G.lastCount) {
+        G.lastCount = secs;
+        var cd = $("countdown");
+        cd.textContent = secs;
+        cd.classList.remove("pop"); void cd.offsetWidth; cd.classList.add("pop");
+        SFX.count();
+      }
+      if (G.timeLeft <= 0) { G.timeLeft = 0; finishGame(false); }
     }
-    if (G.timeLeft <= 0) { G.timeLeft = 0; finishGame(); }
   }
 
-  /* wind (menace) */
+  /* wind gusts, from Level 3 up */
   if (G.cfg.gusts && G.state === "playing") {
     G.windTimer -= dt;
     if (G.windState === "calm" && G.windTimer <= 1) {
@@ -1327,13 +1032,14 @@ function update(dt) {
       $("wind-flag").classList.add("show");
     } else if (G.windState === "warning" && G.windTimer <= 0) {
       G.windState = "gusting";
-      G.wind = (Math.random() < 0.5 ? -1 : 1) * rand(170, 260);
+      G.wind = (Math.random() < 0.5 ? -1 : 1) * rand(G.cfg.gustPower * 0.8, G.cfg.gustPower * 1.15);
       G.windTimer = 2.6;
       $("wind-flag").textContent = G.wind > 0 ? "🌬️ Gust! →→→" : "🌬️ Gust! ←←←";
       SFX.gust();
     } else if (G.windState === "gusting" && G.windTimer <= 0) {
-      G.windState = "calm"; G.wind = 0; G.windTimer = rand(6, 10);
+      G.windState = "calm"; G.wind = 0; G.windTimer = rand(G.cfg.gustGap[0], G.cfg.gustGap[1]);
       $("wind-flag").classList.remove("show");
+  $("level-banner").classList.remove("show");
     }
   }
 
@@ -1345,13 +1051,13 @@ function update(dt) {
   /* dive meter: drains diving, recharges after a beat; empty = locked until 35% */
   if (G.state === "playing") {
     if (G.divingBtn && !G.diveLocked) {
-      G.diveMeter -= 38 * dt; G.diveRechargeDelay = 0.6;
+      G.diveMeter -= G.cfg.diveDrain * dt; G.diveRechargeDelay = 0.6;
       if (G.diveMeter <= 0) { G.diveMeter = 0; G.diveLocked = true; G.divingBtn = false;
         var db = $("dive-btn"); if (db) db.classList.remove("held");
         addFloater(g.x, g.y - 56, "⬇️ Dive recharging…", "#ffe3a3", 20); }
     } else {
       if (G.diveRechargeDelay > 0) G.diveRechargeDelay -= dt;
-      else G.diveMeter = clamp(G.diveMeter + 30 * dt, 0, 100);
+      else G.diveMeter = clamp(G.diveMeter + G.cfg.diveRecharge * dt, 0, 100);
       if (G.diveLocked && G.diveMeter >= 35) G.diveLocked = false;
     }
   }
@@ -1430,7 +1136,7 @@ function update(dt) {
   for (var i = G.humans.length - 1; i >= 0; i--) {
     var h = G.humans[i];
     var pause = h.react > 0.55 ? 0.25 : 1;
-    h.x += h.dir * h.speed * pause * (1 + 0.35 * (G.cfg.rampF || 0)) * dt;
+    h.x += h.dir * h.speed * pause * (G.cfg.speedScale || 1) * dt;
     h.walkPhase += dt * (4 + h.speed * 0.05) * pause;
     if (h.react > 0) h.react -= dt;
     /* telegraph danger: umbrella pops open + ⚠️ as the gull swoops near */
@@ -1452,8 +1158,8 @@ function update(dt) {
     if (!G.giantIce) { G.giantIceT -= dt; if (G.giantIceT <= 0) { var gd = Math.random()<0.5?1:-1; G.giantIce = { x: gd>0?-60:W+60, dir: gd, t:0 }; addFloater(W/2, H*0.34, "🍦 GIANT ICE CREAM! Swoop! +50", "#ffe3a3", 26); SFX.ding && SFX.ding(3); } }
     else { var gi=G.giantIce; gi.t+=dt; gi.x += gi.dir*62*dt;
       var gdx=g.x-gi.x, gdy=g.y-(groundY()-92);
-      if (gdx*gdx+gdy*gdy < 62*62) { G.score+=50; G.steals+=1; G.streak+=1; setComboFromStreak(); g.chomp=0.7; addFloater(gi.x, groundY()-150, "🍦 GIANT! +50", "#ffe3a3", 34); burst(gi.x, groundY()-92, 22, ["#ff8fab","#ffffff","#ffc53d"], 170); starBurst(gi.x, groundY()-110, 12); SFX.grab(); SFX.jingle && SFX.jingle(); G.giantIce=null; G.giantIceT=rand(18,28); }
-      else if (gi.x<-90||gi.x>W+90) { G.giantIce=null; G.giantIceT=rand(16,26); } }
+      if (gdx*gdx+gdy*gdy < 62*62) { G.score+=50; G.steals+=1; G.streak+=1; setComboFromStreak(); g.chomp=0.7; addFloater(gi.x, groundY()-150, "🍦 GIANT! +50", "#ffe3a3", 34); burst(gi.x, groundY()-92, 22, ["#ff8fab","#ffffff","#ffc53d"], 170); starBurst(gi.x, groundY()-110, 12); SFX.grab(); SFX.jingle && SFX.jingle(); G.giantIce=null; G.giantIceT=rand(G.cfg.giantGap[0],G.cfg.giantGap[1]); }
+      else if (gi.x<-90||gi.x>W+90) { G.giantIce=null; G.giantIceT=rand(G.cfg.giantGap[0],G.cfg.giantGap[1]); } }
   }
   /* steal + bonk checks */
   if (G.state === "playing") {
@@ -1526,14 +1232,12 @@ function update(dt) {
 function syncHUD() {
   if (!G) return;
   $("hud-score").textContent = G.score;
-  $("hud-time").textContent = G.practice ? "🎓 Practice" : Math.ceil(Math.max(0, G.timeLeft)) + "s";
-  var frac = G.practice ? 1 : clamp(G.timeLeft / G.cfg.time, 0, 1);
+  $("hud-time").textContent = G.practice ? "🎓 Practice"
+    : "Level " + G.level + " · 🎯 " + G.cfg.target + " · " + Math.ceil(Math.max(0, G.timeLeft)) + "s";
+  var frac = G.practice ? 1 : clamp(G.timeLeft / G.levelTimeTotal, 0, 1);
   var fill = $("timer-fill");
   fill.style.width = (frac * 100) + "%";
   fill.style.background = (!G.practice && G.timeLeft <= 5.5) ? "linear-gradient(90deg,#ff6b5e,#ffc53d)" : "";
-  var chipsFill = $("chips-fill");
-  chipsFill.style.width = G.chips + "%";
-  chipsFill.style.filter = G.chipFlash > 0 ? "brightness(1.7)" : "";
   var badge = $("combo-badge");
   badge.textContent = "🔥×" + G.combo;
   badge.classList.toggle("show", G.combo >= 2);
@@ -2484,7 +2188,7 @@ function tutAdvance() {
   if (G.tutStep >= 3) {
     tutorialDone = true;
     store("brighton_seagull_tutorial_done", "1");
-    $("tut-text").textContent = "🎉 That's it — you're a menace!";
+    $("tut-text").textContent = "🎉 That's it — Level 1, go!";
     $("tut-skip").style.display = "none";
     $("tutorial").classList.add("show");
     burst(G.gull.x, G.gull.y, 26, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 210);
@@ -2502,10 +2206,9 @@ $("tut-skip").addEventListener("click", function () {
 
 function startGame(practice) {
   ensureAudio();
-  var diff = player.difficulty || "cheeky";
   showScreen("game");
   resizeCanvas();
-  G = newGame(diff);
+  G = newGame();
   G.practice = !!practice;
   if (practice) {
     /* calm practice cast: one splat target, one chips carrier */
@@ -2528,10 +2231,14 @@ function startGame(practice) {
   $("guard-overlay").classList.remove("show");
   $("results-overlay").classList.remove("show");
   $("wind-flag").classList.remove("show");
+  $("goal-banner").classList.remove("show");
   $("countdown").textContent = "";
   $("drag-hint").classList.add("hide"); /* goal banner replaces hint pill */
   dragTarget = null;
-  var gb = $("goal-banner"); gb.classList.add("show");
+  var gb = $("goal-banner");
+  gb.textContent = practice ? "🍟 Steal food · 🤍 splat everyone!"
+    : "🎯 " + G.cfg.target + " pts — steal & splat!";
+  gb.classList.add("show");
   setTimeout(function(){ gb.classList.remove("show"); }, practice ? 1600 : 2600);
   tutShow();
   syncHUD();
@@ -2603,18 +2310,47 @@ document.addEventListener("pointerdown", function (e) {
   })(start);
 }, true);
 
-function finishGame() {
+function advanceLevel() {
+  if (!G || G.practice || G.state !== "playing") return;
+  if (G.level >= LEVELS.length) { finishGame(true); return; }
+  var carry = Math.min(6, Math.max(0, G.timeLeft)); /* fast finish, small time bonus */
+  G.level += 1;
+  G.cfg = levelCfg(G.level);
+  G.levelElapsed = 0;
+  G.timeLeft = G.cfg.time + carry;
+  G.levelTimeTotal = G.timeLeft;
+  G.levelBannerT = 1.4;
+  G.lastCount = 99;
+  G.wind = 0; G.windState = "calm"; G.windTimer = rand(4, 7);
+  $("wind-flag").classList.remove("show");
+  $("countdown").textContent = "";
+  while (G.humans.length < G.cfg.humans) spawnHuman();
+  var banner = $("level-banner"), game = G;
+  banner.innerHTML = "Level " + G.level + " — " + G.cfg.name +
+    "<small>🎯 " + G.cfg.target + " pts" + (G.cfg.gusts ? " · 🌬️ gusts!" : "") + "</small>";
+  banner.classList.add("show");
+  setTimeout(function () { if (G === game) banner.classList.remove("show"); }, 1500);
+  burst(G.gull.x, G.gull.y, 26, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 210);
+  SFX.jingle(); SFX.ding(3);
+  syncHUD();
+}
+function finishGame(completed) {
   if (!G || G.submitted || G.practice) return;
   $("tutorial").classList.remove("show");
   G.state = "finished";
+  G.completed = !!completed;
+  G.finishTime = G.t;
   G.submitted = true;
   G.drops = []; /* nothing scores after the whistle */
   releaseWakeLock();
   dragTarget = null;
-  var prevBest = localBest(G.diff);
+  var prevBest = localBest();
   var isBest = G.score > prevBest;
-  setLocalBest(G.diff, G.score);
-  var submitted = submitScore(G.diff, G.score, G.splats, G.steals);
+  setLocalBest(G.score);
+  setBestLevel(G.level);
+  if (G.completed && (!bestFinish() || G.finishTime < bestFinish()))
+    store("brighton_seagull_best_finish", String(Math.round(G.finishTime)));
+  var submitted = submitScore(G.score, G.splats, G.steals, G.level, G.completed);
   G.lastRun = { run_id: submitted.run_id, name: submitted.name,
     score: G.score, played_at: submitted.played_at };
   SFX.finish();
@@ -2624,9 +2360,10 @@ function finishGame() {
   /* guard phase */
   guardActive = true;
   guardUntil = performance.now() + 1500;
-  $("guard-sub").textContent = G.score >= 300 ? "SEAGULL MENACE status! 🌪️" :
-    G.score >= 180 ? "What a cheeky seagull! 🐦" :
-    G.score >= 80 ? "Brighton will remember this! 🏖️" : "The chips mostly survived… 🍟";
+  $("guard-sub").textContent = G.completed ? "All 5 levels — PIER CHAMPION! 🏆" :
+    G.level >= 4 ? "SEAGULL MENACE status! 🌪️" :
+    G.level >= 3 ? "What a cheeky seagull! 🐦" :
+    G.level >= 2 ? "Brighton will remember this! 🏖️" : "The chips mostly survived… 🍟";
   $("guard-overlay").classList.add("show");
   var fill = $("guard-fill");
   fill.style.transition = "none"; fill.style.width = "0%";
@@ -2640,25 +2377,30 @@ function finishGame() {
   }, 1500);
 }
 function showResults(isBest) {
-  $("results-title").textContent = G.score >= 300 ? "🌪️ Seagull Menace!" :
-    G.score >= 180 ? "🏆 Top gull!" : G.score >= 80 ? "🐦 Cheeky work!" : "🍟 Chips: 1, Gull: 0";
+  $("results-title").textContent = G.completed ? "🏆 Pier Champion!" :
+    G.level >= 4 ? "🌪️ Seagull Menace!" :
+    G.level >= 3 ? "🏆 Top gull!" : G.level >= 2 ? "🐦 Cheeky work!" : "🍟 Chips: 1, Gull: 0";
   $("results-score").textContent = G.score;
+  $("results-sub").textContent = G.completed
+    ? "Finished all 5 levels in " + fmtTime(G.finishTime || G.t) + "!"
+    : "Reached Level " + G.level + " — " + Math.max(0, G.cfg.target - G.score) + " pts short of " +
+      (G.level >= LEVELS.length ? "Pier Champion!" : "Level " + (G.level + 1));
   $("new-best-wrap").innerHTML = isBest && G.score > 0 ? '<span class="new-best">⭐ New best!</span>' : "";
   $("stat-splats").textContent = G.splats;
   $("stat-steals").textContent = G.steals;
-  $("stat-best").textContent = localBest(G.diff);
+  $("stat-level").textContent = G.level + "/" + LEVELS.length;
   $("results-overlay").classList.add("show");
-  /* end-splash leaderboard: the played difficulty's board, top 5 with
+  /* end-splash leaderboard: top 5 with
      the just-finished run highlighted — plus its own row (with its real
      rank) when it lands outside the top 5 */
   var wrap = $("results-board");
-  var diff = G.diff, current = G.lastRun || null;
+  var current = G.lastRun || null;
   wrap.innerHTML = '<p class="results-board-head">🏆 Leaderboard · ' +
     "🐦 All scores" + '</p>' +
     '<ol class="board-list" id="results-board-list"></ol><p class="board-note" id="results-board-note"></p>';
   var list = $("results-board-list"), note = $("results-board-note");
   function paintResultsBoard(remote, offline) {
-    var all = mergedBoard(diff, remote, current);
+    var all = mergedBoard(remote, current);
     var idx = current ? all.findIndex(function (r) { return r.run_id === current.run_id; }) : -1;
     var shown = all.slice(0, 5);
     if (idx >= 5) shown = shown.concat([{ gap: true },
@@ -2672,7 +2414,7 @@ function showResults(isBest) {
   var timedOut = new Promise(function (resolve, reject) {
     setTimeout(function () { reject(new Error("timeout")); }, 6000);
   });
-  Promise.race([fetchBoard(diff), timedOut]).then(function (remote) {
+  Promise.race([fetchBoard(), timedOut]).then(function (remote) {
     paintResultsBoard(remote, false);
   }).catch(function () {
     paintResultsBoard([], true);
@@ -2684,11 +2426,11 @@ $("again-btn").addEventListener("click", function () {
   lastAgainAt = now;
   startGame(false);
 });
-$("change-btn").addEventListener("click", function () {
+$("pier-btn").addEventListener("click", function () {
   if (G) { G.state = "menu"; G.practice = false; }
   $("tutorial").classList.remove("show");
   $("results-overlay").classList.remove("show");
-  openQuestions();
+  showScreen("play");
 });
 
 /* ================= controls =================
@@ -2769,16 +2511,6 @@ function diveOff(){ if(G){G.divingBtn=false;} diveBtn.classList.remove("held"); 
 diveBtn.addEventListener("pointerdown", diveOn);
 ["pointerup","pointercancel","pointerleave"].forEach(function(ev){ diveBtn.addEventListener(ev, diveOff); });
 diveBtn.addEventListener("contextmenu", function(e){e.preventDefault();});
-$("squawk-btn").addEventListener("click", function () {
-  ensureAudio(); if (christmas) SFX.jingleSquawk(); else SFX.squawk();
-  if (G && G.state === "playing") {
-    G.gull.beak = 0.4;
-    addFloater(G.gull.x, G.gull.y - 52, "SQUAWK! 🗣️", "#ffffff", 22);
-    G.humans.forEach(function (h) {
-      if (Math.abs(h.x - G.gull.x) < 130 && Math.random() < 0.6) addBubble(h, pick(["Blimey, seagull!", "Crikey, hide the chips!", "Oh, I say!"]));
-    });
-  }
-});
 document.addEventListener("keydown", function (e) {
   var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   keys[k] = true;
@@ -2836,18 +2568,18 @@ syncMuteUI();
 flushOutbox();
 visitPing();
 setupServiceWorker();
-if (!player.difficulty) player.difficulty = "cheeky";
-showScreen("play"); /* everyone lands on the scene: Play + mode pills */
+showScreen("play"); /* everyone lands on the scene: one Play button */
 
 /* sim-test hooks (not visible UI) */
 window.BrightonSeagull = {
   setTestMode: function (v) { TEST_MODE = !!v; },
   getState: function () {
     return {
-      screen: currentScreen, name: player.name, difficulty: player.difficulty,
+      screen: currentScreen, name: player.name,
       guardActive: guardActive, tutorialDone: tutorialDone, muted: muted, audioState: audioCtx ? audioCtx.state : "none",
       game: G ? {
-        state: G.state, score: G.score, splats: G.splats, steals: G.steals, misses: G.misses,
+        state: G.state, level: G.level, target: G.cfg.target, completed: G.completed,
+        score: G.score, splats: G.splats, steals: G.steals, misses: G.misses,
         bonks: G.bonks, combo: G.combo, streak: G.streak, timeLeft: G.timeLeft, chips: G.chips,
         humans: G.humans.length, drops: G.drops.length, cooldown: G.cooldown,
         practice: G.practice, tutStep: G.tutStep, dragging: !!dragTarget,
@@ -2856,11 +2588,13 @@ window.BrightonSeagull = {
       } : null
     };
   },
-  start: function (diff, name) {
-    if (diff) { player.difficulty = diff; store("brighton_seagull_difficulty", diff); }
+  start: function (name) {
     if (name) { player.name = name; store("jjhq_player_name", name); }
     startGame(false);
   },
+  setScore: function (n) { if (G) { G.score = n; syncHUD(); } },
+  setLevel: function (n) { if (G) { G.level = clamp(n, 1, LEVELS.length); G.cfg = levelCfg(G.level);
+    G.timeLeft = G.cfg.time; G.levelTimeTotal = G.cfg.time; G.levelElapsed = 0; syncHUD(); } },
   startPractice: function () { startGame(true); },
   setTutorialDone: function (v) { tutorialDone = !!v; store("brighton_seagull_tutorial_done", v ? "1" : "0"); },
   clearHumans: function () { if (G) G.humans = []; },
@@ -2874,15 +2608,15 @@ window.BrightonSeagull = {
     draw();
   },
   setTime: function (s) { if (G) G.timeLeft = s; },
-  finishNow: function () { if (G) { G.timeLeft = 0; finishGame(); } },
+  finishNow: function () { if (G) { G.timeLeft = 0; finishGame(false); } },
   humanDims: function (h) { return humanDims(h); },
   groundY: groundY,
   outbox: outbox,
   submitPayloadPreview: function () {
     return {
-      game: "progressive-drawing-game", board: "seagull-" + (player.difficulty || "cheeky"),
+      game: "progressive-drawing-game", board: "seagull-cheeky",
       name: player.name || "Player", score: G ? G.score : 0,
-      meta: { device_id: deviceId(), game: "brighton-seagull", difficulty: player.difficulty || "cheeky", splats: G ? G.splats : 0, steals: G ? G.steals : 0 }
+      meta: { device_id: deviceId(), game: "brighton-seagull", level: G ? G.level : 1, completed: !!(G && G.completed), splats: G ? G.splats : 0, steals: G ? G.steals : 0 }
     };
   }
 };
@@ -3209,18 +2943,7 @@ min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;m
 display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
 border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
 backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:14px!important;left:auto!important}
-#gear-btn{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
-min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
-display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
-border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
-backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:70px!important;left:auto!important}
-#howto-btn{position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;
-min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
-display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
-border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
-backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:126px!important;left:auto!important}
-#board-btn{display:none!important}
-h1{padding-right:174px;text-align:left!important;margin-left:16px}
+h1{padding-right:84px;text-align:left!important;margin-left:16px}
 </style>
 <style id="jjhq-play-in-header">/* Play inside the header image, Battleships approach (James, 25 Dec 2026) */
 #play-btn{position:absolute!important;left:calc(50% - 31px)!important;z-index:6!important;margin:0!important;bottom:12px}
@@ -3231,11 +2954,8 @@ h1{padding-right:174px;text-align:left!important;margin-left:16px}
 <style id="jjhq-brighton-entry">/* Brighton entry rebuild (James, 25 Dec 2026): header scene always
    visible, Play inside it, no empty gap. */
 #screen-play .hero{display:block!important;height:auto;aspect-ratio:400/215;position:relative}
-#screen-play .hero svg{width:100%;height:100%;display:block}
 #screen-play .menu-body{flex:none;justify-content:flex-start;gap:10px;padding-top:14px}
-#screen-play .tagline{margin-bottom:8px}
 @media(max-height:640px){#screen-play .hero{max-height:170px}}
-.option .emo{display:grid;place-items:center}
 </style>
 <style id="jjhq-brighton-fullscene">/* Brighton home redesign (James, 25 Dec): full-screen integrated
    scene, Christmas/Connect Four standard. Play centred in scene,
@@ -3243,46 +2963,28 @@ h1{padding-right:174px;text-align:left!important;margin-left:16px}
 #screen-play{padding:0!important;overflow:hidden;background:#7fd3f0}
 #screen-play .hero{position:absolute!important;inset:0;height:auto!important;aspect-ratio:auto!important;border-radius:0!important;box-shadow:none!important}
 #screen-play .hero{background:linear-gradient(180deg,#7fd3f0 0%,#d9f4fc 60%,#f4c98b 60%,#eebd7f 100%)}
-#screen-play .hero svg{position:absolute;width:190%!important;max-width:none;height:auto!important;left:50%;top:23%;transform:translateX(-50%);display:block}
 #screen-play .title-row{position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 16px 0;pointer-events:none}
 #screen-play .title-row .home-pill{pointer-events:auto!important}
 #screen-play .title-row h1{text-align:left;font-size:clamp(30px,8.5vw,40px);line-height:1.02;color:#0d3247;text-shadow:0 2px 0 rgba(255,255,255,.65)}
-#screen-play .tagline{position:absolute;top:96px;left:16px;z-index:5;margin:0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(3px);font-size:14px;color:#0d3247}
 @keyframes jjhqPlayBobC{0%,100%{transform:translate(-50%,-50%) translateY(0)}50%{transform:translate(-50%,-50%) translateY(-4px)}}
 #screen-play #play-btn{position:absolute!important;left:50%!important;top:47%!important;bottom:auto!important;width:78px!important;height:78px!important;min-width:78px!important;min-height:78px!important;animation:jjhqPlayBobC 2.6s ease-in-out infinite!important}
 #screen-play #play-btn svg{width:36px!important;height:36px!important}
 #screen-play .menu-body{position:absolute;left:0;right:0;bottom:0;z-index:5;flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;padding:34px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,rgba(13,50,71,.34))}
-#screen-play .choice-chip{background:rgba(255,255,255,.92)!important;min-height:44px;padding:10px 18px;border-radius:999px;font-weight:900;color:#0d3247;box-shadow:0 6px 16px rgba(13,50,71,.28)}
 #screen-play .best-line{color:#fff;text-shadow:0 1px 4px rgba(13,50,71,.7);min-height:0}
 #screen-play .best-line:empty{display:none}
-#screen-play .practice-line{display:none!important}
-#screen-play .icon-row{display:contents!important}
-#screen-play #board-btn{display:none!important}
 #screen-play .jjhq-top-chip{margin:2px auto 0!important}
-@media(max-width:380px){#screen-play #play-btn{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important}#screen-play .tagline{top:88px;font-size:13px}}
+@media(max-width:380px){#screen-play #play-btn{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important}}
 </style>
-<script>(function(){try{var h=document.querySelector('#screen-play .hero svg');if(h)h.setAttribute('preserveAspectRatio','xMidYMid meet');
-document.querySelectorAll('#screen-play .menu-body > p').forEach(function(p){if(/silent switch/.test(p.textContent))p.style.display='none'});}catch(e){}})();</script>
 <style id="jjhq-brighton-hud-fix">/* Gameplay HUD: pause clear of chrome home (25 Dec) */
 #screen-game .hud-row{margin-right:58px}
 </style>
 <style id="thorough-brighton-entry">/* Thorough review slice A (25 Dec): mode pills on the scene,
    title clear of the 48px chrome, gold chip under the pills. */
 #screen-play .title-row{padding-right:0}
-#screen-play .title-row h1{max-width:calc(100vw - 196px);padding-right:0!important;margin-left:0!important}
-.mode-pills{display:flex;gap:8px;justify-content:center}
-.mode-pill{min-height:48px;padding:10px 22px;border-radius:999px;font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;
- color:#0d3247;background:rgba(255,255,255,.78);border:2px solid rgba(255,255,255,.85);
- box-shadow:0 5px 14px rgba(13,50,71,.28);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.mode-pill.on{background:linear-gradient(180deg,#25b8c7,#11707e);color:#fff;border-color:rgba(255,255,255,.9)}
-.mode-pill:active{transform:scale(.96)}
+#screen-play .title-row h1{max-width:calc(100vw - 92px);padding-right:0!important;margin-left:0!important}
 #screen-play .jjhq-top-chip{margin:0 auto!important}
-#gear-sheet .howto p{margin:0 0 8px}
-@media(max-width:380px){.mode-pill{padding:10px 18px;font-size:17px}}
 /* scene fills the screen: bigger gull, promenade decking to the pills,
-   no tagline (title + scene say it; banner used to cover it) */
-#screen-play .tagline{display:none!important}
-#screen-play .hero svg{width:225%!important;top:17%}
+   title + scene say it all */
 #screen-play .hero::after{content:"";position:absolute;left:0;right:0;top:63%;bottom:0;pointer-events:none;
  border-top:4px solid rgba(255,255,255,.55);
  background:
@@ -3297,14 +2999,10 @@ document.querySelectorAll('#screen-play .menu-body > p').forEach(function(p){if(
   linear-gradient(180deg,rgba(244,201,139,0),rgba(232,178,106,.55))}
 #screen-play .menu-body{background:linear-gradient(180deg,transparent,rgba(13,50,71,.20))}
 #screen-play .hero{background:linear-gradient(180deg,#7fd3f0 0%,#7fd3f0 17%,#f4c98b 63%,#eebd7f 100%)}
-.scene-props{position:absolute;left:0;right:0;bottom:112px;height:190px;z-index:2;pointer-events:none}
-.scene-props svg{width:100%;height:100%;display:block}
-@media(max-height:780px){.scene-props{height:150px;bottom:106px}}
 </style>
 <style id="thorough-brighton-real-assets">/* Entry scene = the REAL game art (James, 25 Dec): drawScene (pier,
    i360, huts, sea, promenade), drawHuman tourists and drawGull run on
-   an entry canvas; the generic hero SVG + scene-props are retired. */
-#screen-play .hero>svg,#screen-play .scene-props{display:none!important}
+   an entry canvas inside .hero. */
 #screen-play .hero::after{display:none!important}
 #entry-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 </style>
@@ -3439,22 +3137,17 @@ start();
    clientWidth; entry canvas reads its own clientWidth), bigger chrome. */
 @media (min-width:700px){
  #app{max-width:none;box-shadow:none}
- .home-pill,#gear-btn,#howto-btn{width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important;font-size:26px!important}
- .home-pill{right:18px!important}#gear-btn{right:90px!important}#howto-btn{right:162px!important}
- .home-pill svg,#gear-btn svg,#howto-btn svg{width:34px;height:34px}
+ .home-pill{width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important;font-size:26px!important}
+ .home-pill{right:18px!important}
+ .home-pill svg{width:34px;height:34px}
  #screen-play .title-row{padding:22px 28px 0}
- #screen-play .title-row h1{font-size:64px;max-width:calc(100vw - 268px)}
+ #screen-play .title-row h1{font-size:64px;max-width:calc(100vw - 140px)}
  #screen-play #play-btn{width:104px!important;height:104px!important;min-width:104px!important;min-height:104px!important}
  #screen-play #play-btn svg{width:48px!important;height:48px!important;margin-left:6px!important}
  #screen-play .menu-body{gap:14px;padding:40px 24px calc(26px + env(safe-area-inset-bottom,0px))}
- .mode-pills{gap:14px}
- .mode-pill{min-height:64px;padding:14px 38px;font-size:24px}
  .jjhq-top-chip{font-size:19px!important;padding:13px 26px!important;min-height:54px!important}
  .screen{padding:22px 34px calc(24px + env(safe-area-inset-bottom,0px))}
- .q-title{font-size:56px}.option .opt-name{font-size:30px}.option .opt-desc{font-size:17px}
- .options{max-width:680px;width:100%;margin-left:auto;margin-right:auto}
  .panel{max-width:560px;padding:34px 36px}.panel h2{font-size:46px}
- .sheet{max-width:760px;margin:0 auto;border-radius:32px 32px 0 0}
  .hud{padding:16px 20px 0}.hud-score{font-size:38px}.hud-score small{font-size:17px}
  #screen-game .hud-row{margin-right:76px}
  .meter{height:22px}.meter-label{font-size:21px}
@@ -3465,32 +3158,5 @@ start();
 }
 </style>
 
-<style id="jjhq-one-mode">/* One mode (James, 25 Dec): no Cheeky/Menace choice or tabs. */
-.mode-pills,#board-tabs{display:none!important}
-#jjhq-consolidated{display:flex;align-items:center;gap:8px;margin:10px auto 2px;max-width:min(92vw,620px);
- padding:8px 8px 8px 16px;border-radius:18px;color:#3a2a00;font-weight:900;font-size:15px;text-align:left;
- background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 rgba(43,33,64,.3);position:relative;z-index:5}
-#jjhq-consolidated span{flex:1;line-height:1.25}
-#jjhq-consolidated button{flex:none;width:44px;height:44px;border:none;border-radius:50%;
- background:rgba(255,255,255,.55);color:#3a2a00;font:inherit;font-weight:900;cursor:pointer}
-@media(min-width:700px){#jjhq-consolidated{font-size:19px;padding:12px 12px 12px 22px;border-radius:22px}
-#jjhq-consolidated button{width:52px;height:52px}}
-</style>
-<script>(function(){/* Consolidated-scores notice, dismissible, stored. */
-try{
-  var SEEN="jjhq_brighton_consolidated_notice_seen";
-  var body=document.querySelector("#screen-play .menu-body");
-  if(body&&!localStorage.getItem(SEEN)&&!document.getElementById("jjhq-consolidated")){
-    var bar=document.createElement("div");bar.id="jjhq-consolidated";bar.setAttribute("role","status");
-    bar.innerHTML="<span>🏆 One mode now — it gets windier as you play, and Cheeky + Menace scores are on one leaderboard!</span>"+
-      "<button type=\"button\" aria-label=\"Dismiss consolidated leaderboard notice\">✕</button>";
-    body.appendChild(bar);
-    bar.querySelector("button").addEventListener("click",function(){
-      try{localStorage.setItem(SEEN,"1");}catch(e){}
-      bar.remove();
-    });
-  }
-}catch(e){}
-})();</script>
 </body>
 </html>
