@@ -4266,6 +4266,112 @@ var card=document.querySelector("#startOverlay .card");
 if(card)card.appendChild(chromeHow);
 })();
 </script>
+
+<style id="jjhq-redlight-tv">/* TV-mirror deep pass (25 Dec 2026, James): phone propped landscape
+   in front of the TV, front camera facing the kids, picture mirrored
+   to the big screen. Signals must read across a room: full-screen
+   colour wash, thick signal frame, giant GO/STOP with a pre-reader
+   icon, voice already calls every phase. Entry/guide/gameplay all
+   fit landscape height — Play was clipped off the bottom before. */
+/* room-readable colour wash + frame, every orientation */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:var(--signal);opacity:0;transition:opacity .3s ease}
+body[data-state="green"]::before,body[data-state="success"]::before{opacity:.16}
+body[data-state="red"]::before,body[data-state="caught"]::before{opacity:.22}
+body[data-state="spinning"]::before,body[data-state="fakeout"]::before{opacity:.10}
+#frameBorder{border-width:8px}
+body[data-state="green"] #bigWord::before{content:"🚶 "}
+body[data-state="red"] #bigWord::before{content:"✋ "}
+body[data-state="caught"] #bigWord::before{content:"✗ "}
+#bannerWrap{background:rgba(2,6,8,.55);border-radius:18px;padding:6px 18px 10px;
+ box-shadow:0 10px 40px rgba(0,0,0,.45)}
+body[data-mode="camera"] #bannerWrap{margin:8px auto 0;width:fit-content;max-width:96%}
+@media(orientation:landscape){
+ /* entry: eye left, words + Play right, everything inside the height */
+ #startOverlay .card{display:grid;grid-template-columns:minmax(0,42%) minmax(0,58%);
+  grid-template-areas:"eye title" "eye tag" "eye play" "eye chip";
+  align-content:center;justify-items:center;column-gap:2vw;max-width:1500px;
+  padding:calc(58px + env(safe-area-inset-top,0px)) 3vw calc(14px + env(safe-area-inset-bottom,0px))}
+ #startRobot{grid-area:eye;width:min(38vw,68dvh,560px);align-self:center}
+ #startOverlay h1{grid-area:title;font-size:clamp(34px,11dvh,96px);margin-top:0}
+ #startOverlay .tagline{grid-area:tag;font-size:clamp(14px,3.6dvh,26px);margin-top:2dvh}
+ #startOverlay .row-btns{grid-area:play;margin-top:3dvh}
+ #cameraBtn{width:min(20dvh,128px)!important;height:min(20dvh,128px)!important;
+  min-width:72px;min-height:72px}
+ #cameraBtn svg{width:44%;height:44%}
+ #rlBestChip{grid-area:chip;margin-top:2.4dvh;font-size:clamp(13px,3dvh,20px)}
+ #rlPlayCap{font-size:clamp(11px,2.6dvh,17px)}
+ /* guide pages fit + scale for TV */
+ .guide-page h2{font-size:clamp(30px,10dvh,76px)}
+ .guide-page .guide-sub{font-size:clamp(15px,3.8dvh,26px)}
+ .guide-page .guide-note{font-size:clamp(12px,3dvh,20px)}
+ #guideRobot{width:min(30dvh,240px)}
+ .guide-page .seg button{font-size:clamp(22px,6dvh,40px)}
+ .guide-page .cta{font-size:clamp(19px,5dvh,34px);min-height:12dvh}
+ #setupWord{font-size:clamp(44px,15dvh,150px)}
+ /* gameplay: signal first */
+ #frameBorder{border-width:14px}
+ #bigWord{font-size:min(17dvh,11vw)}
+ #bigWord.long{font-size:min(12.5dvh,6.8vw);line-height:1.04;letter-spacing:.05em;text-indent:.05em}
+ #subWord{font-size:clamp(15px,4.4dvh,34px)}
+ #hearts{font-size:clamp(20px,5dvh,36px)}
+ .pill,.hud-btn{font-size:clamp(14px,3.6dvh,24px);min-height:44px}
+ body[data-mode="referee"] #robotWrap{width:min(38dvh,34vw,460px)}
+ #bannerWrap{max-width:94vw;margin:0 auto}
+ #subWord{display:none}
+ #statusChips{display:none!important}
+ #stage{gap:4px;justify-content:flex-start;padding-top:1dvh}
+ body[data-mode="camera"] #robotWrap{width:min(24dvh,220px);right:14px;bottom:26%}
+ .chip{font-size:clamp(15px,4dvh,28px);padding:6px 20px}
+ #caughtBanner{font-size:clamp(56px,20dvh,200px)}
+ #toast{font-size:clamp(34px,10dvh,90px)}
+ .finish-btn{white-space:normal}
+}
+@media(orientation:landscape) and (max-height:560px){
+ /* phone landscape = the mirrored picture: controls column wide
+    enough that TOUCH TO WIN never clips (was 220px, text cut off) */
+ #app{grid-template-columns:minmax(0,1fr) minmax(250px,34vw)}
+ #controls{padding:6px 12px calc(10px + env(safe-area-inset-bottom,0px)) 4px;gap:8px}
+ #goalStrip{font-size:clamp(15px,4.8dvh,22px);padding:7px 8px}
+ .finish-btn{font-size:clamp(19px,6.4dvh,30px);line-height:1.08;padding:8px 6px}
+ .finish-btn small{font-size:clamp(11px,3.2dvh,15px)}
+ .caught-btn{font-size:clamp(15px,4.6dvh,22px);min-height:52px}
+ #moveMeters{margin-top:6px}
+ #bigWord.long{font-size:min(12dvh,6.2vw)}
+ body[data-mode="referee"] #robotWrap{width:min(36dvh,220px)}
+ #startOverlay .card{padding-top:calc(54px + env(safe-area-inset-top,0px))}
+ #startRobot{width:min(36vw,62dvh)}
+ #cameraBtn{width:72px!important;height:72px!important}
+}
+@media(orientation:portrait){
+ #bigWord.long{font-size:clamp(40px,11.5vw,84px)}
+}
+@media(prefers-reduced-motion:reduce){body::before{transition:none}}
+</style>
+<script>(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* TV-first setup guidance: mirror, prop, camera to the room */
+var cap=$("rlPlayCap");if(cap)cap.textContent="📺 BEST MIRRORED TO THE TV · 6 QUICK STEPS";
+var how=$("rlHowCard");
+if(how){var steps=how.querySelectorAll(".step span:last-child");
+ if(steps[0])steps[0].innerHTML="<b>Mirror the phone to the TV</b> (AirPlay / screen mirroring), then prop it <b>sideways in front of the TV</b>, camera facing the room. The camera is the judge — kids watch the TV.";
+ var note=how.querySelector(".note");
+ if(note)note.textContent="SILENT SWITCH OFF, VOLUME UP — THE BEEP + VOICE CALL EVERY TURN. NO CAMERA? GEAR ⚙ → REFEREE MODE. CAMERA IS CHECKED ON THIS DEVICE ONLY; VIDEO IS NEVER RECORDED OR SENT.";}
+/* guide orient step: say where the phone goes */
+var o=$("guideStep3");
+if(o){var sub=o.querySelector(".guide-sub"),note2=o.querySelector(".guide-note");
+ if(sub)sub.textContent="Prop it sideways in front of the TV, camera facing the players.";
+ if(note2)note2.textContent="Mirroring? The TV follows when you rotate. Unlock rotation first.";}
+/* keep the screen awake in referee mode too (TV mirror must not dim) */
+var lock=null;
+function wake(){try{if(navigator.wakeLock&&!lock)navigator.wakeLock.request("screen").then(function(l){lock=l;l.addEventListener("release",function(){lock=null})}).catch(function(){})}catch(e){}}
+new MutationObserver(function(){var st=document.body.dataset.state;
+ if(st==="green"||st==="red"||st==="ready")wake();})
+ .observe(document.body,{attributes:true,attributeFilter:["data-state"]});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+})();
+</script>
 <script src="../updates.js" defer></script>
 </body>
 </html>
