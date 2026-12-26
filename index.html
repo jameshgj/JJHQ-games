@@ -1360,6 +1360,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       /* One-word usernames, 15 max (James, 24 Dec 2026):
          "Harvey Jones" becomes "Harvey", data merged. */
       var one=n.split(/\s+/)[0].slice(0,15);
+      if(one.toLowerCase()==='pp')one='James'; /* Pp is James */
       if(one&&one!==n){n=one;
         try{localStorage.setItem('jjhq_player_name',n);}catch(e){}}
       if(!n)return;
@@ -3014,6 +3015,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
   .hero-family .name-set .play-name{font-size:19px;font-weight:900}
   .tile-top2-score{color:#ffe066;text-shadow:0 1px 2px rgba(0,0,0,.45)}
   .tile-top2{display:block;margin-top:5px;font-size:10.5px;font-weight:700;opacity:.85;line-height:1.25}
+  .tile-top-line{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
   .pres-chev{color:#ffe066}
   .pres-ava{width:25px;height:25px;background:rgba(255,255,255,.28);
     border:1.5px solid rgba(255,255,255,.65);overflow:hidden;padding:1px}
@@ -3468,9 +3470,58 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function dayOf(iso){var d=new Date(iso);if(isNaN(d))return "";
     function p(n){return (n<10?"0":"")+n;}
     return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());}
+  /* Player 60 / test scrub + Pp->James (25 Dec cascade): use the
+     shared JJHQNames rules when updates.js has loaded, with the
+     same rules seeded here so cached/first paint is scrubbed too. */
+  function scrubbedName(name){
+    if(window.JJHQNames&&window.JJHQNames.isScrubbed)
+      return !!window.JJHQNames.isScrubbed(name);
+    var n=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+    return /^(test|testcaptain|testelf|testsanta|muse test|grinch|captain ?grinch|player ?60)$/.test(n);}
+  function metaOf(r){var m=(r&&r.meta)||{};
+    if(typeof m==="string"){try{m=JSON.parse(m)||{};}catch(e){m={};}}
+    return m;}
+  function coarseLabelOf(meta){
+    if(window.JJHQNames&&window.JJHQNames.coarseLabel)
+      return window.JJHQNames.coarseLabel(meta)||"";
+    return [(meta&&meta.device_class)||"",
+      (meta&&meta.coarse_region)||""].filter(Boolean).join(" \u00b7 ");}
   function isTest(r){var n=String((r&&r.name)||"").trim().toLowerCase();
-    return n==="muse test"||n==="test"||n==="testcaptain"||
-    (r.meta&&(r.meta.device_id==="test-device-0001"));}
+    return scrubbedName(n)||
+    (metaOf(r).device_id==="test-device-0001");}
+  /* HumBird Voice/Tap cascade (25 Dec): Voice merges the easy +
+     normal boards excluding meta.mode="tap" strays; Tap is the
+     tap-easy board plus meta.mode="tap" strays that landed on
+     easy/normal, excluding meta.mode="voice" rows. Only scores
+     from the reset epoch count on either board. */
+  var HUM_EPOCH=Date.parse("2026-12-25T18:40:00Z");
+  function humMode(sc){
+    var board=String((sc&&(sc.board||sc._srcBoard))||""),
+        mode=metaOf(sc).mode;
+    if(board==="tap-easy")return mode==="voice"?null:"tap";
+    if(board==="easy"||board==="normal")
+      return mode==="tap"?"tap":"voice";
+    if(mode==="tap"||mode==="voice")return mode;
+    return null;}
+  function isHumScore(sc){
+    return !!sc&&(sc.game==="voice-flappy-bird-arena"||
+      /^HumBird/.test(String(sc.label||"")));}
+  function humExcluded(sc){ /* pre-epoch or voice stray on tap board */
+    return isHumScore(sc)&&
+      (((Date.parse(sc.played_at)||0)<HUM_EPOCH)||!humMode(sc));}
+  function annotateScore(b,sc){
+    if(!sc)return sc;
+    if(b){sc.game=b.game;if(!sc.board)sc.board=b.board;}
+    if(isHumScore(sc)){
+      var mode=humMode(sc);
+      sc.humMode=mode;
+      sc.label=mode==="tap"?"HumBird Tap":
+        mode==="voice"?"HumBird Voice":"HumBird Arena";
+    }else if(b)sc.label=b.label;
+    return sc;}
+  function annotateScores(scores){
+    (scores||[]).forEach(function(sc){annotateScore(null,sc);});
+    return scores;}
   /* Name history cleared (James, 24 Dec 2026 12:55 PT): testing-era
      aliases (e.g. "Mummy" on Harvey's profile) must not show. Rows
      at/before this moment never contribute a previous name, an
@@ -3610,9 +3661,15 @@ a.leaders-title{text-decoration:none;min-height:44px}
   }
   function canonicalName(name){
     var one=oneWordName(name)||cleanName(name);
+    if(one.toLowerCase()==="pp")return "James"; /* Pp is James */
     var canon=aliasCanonical[cleanName(name).toLowerCase()]||
       aliasCanonical[one.toLowerCase()]||one;
-    return oneWordName(canon)||canon;
+    canon=oneWordName(canon)||canon;
+    if(canon.toLowerCase()==="pp")return "James";
+    if(window.JJHQNames&&window.JJHQNames.canon){
+      var shared=window.JJHQNames.canon(canon);
+      if(shared)canon=shared;}
+    return canon;
   }
   function resolveIdentities(visits,scores){
     visits=visits||[];scores=scores||[];
@@ -3639,6 +3696,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         names:[],history:[],nameHistory:[],firstSeen:null,lastSeen:null,
         first_seen:null,last_seen:null,latestNameAt:null,visitCount:0,
         scoreCount:0,pages:[],pageCounts:{},scoreGames:[],ua_coarse:"",
+        coarse_region:"",device_class:"",coarse_label:"",
         _events:[],_pageSeen:{},_gameSeen:{}};
       if(r.played_at){
         d.firstSeen=earlierISO(d.firstSeen,r.played_at);
@@ -3650,9 +3708,13 @@ a.leaders-title{text-decoration:none;min-height:44px}
           if(!d._pageSeen[p]){d._pageSeen[p]=1;d.pages.push(p);}}}
       if(e.kind==="score"){
         d.scoreCount++;
-        var g=r.label||r.game;
+        var g=annotateScore(null,r).label||r.game;
         if(g&&!d._gameSeen[g]){d._gameSeen[g]=1;d.scoreGames.push(g);}}
-      if(r.meta&&r.meta.ua_coarse)d.ua_coarse=String(r.meta.ua_coarse);
+      var rm=metaOf(r);
+      if(rm.ua_coarse)d.ua_coarse=String(rm.ua_coarse);
+      if(rm.coarse_region)d.coarse_region=String(rm.coarse_region);
+      if(rm.device_class)d.device_class=String(rm.device_class);
+      d.coarse_label=coarseLabelOf(d);
       if(!isAnonymousName(r.name))
         d._events.push({name:cleanName(r.name),
           played_at:r.played_at||null,kind:e.kind,order:e.order});
@@ -3672,7 +3734,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
           else d.names[nameIndex[k]]=ev.name;
           lastUse[k]=ev;});
         d.previousNames=Object.keys(lastUse)
-          .filter(function(k){return k!==latest.name.toLowerCase()&&
+          .filter(function(k){return k!=="pp"&&!scrubbedName(k)&&
+            k!==latest.name.toLowerCase()&&
             !(mergedCanonical(lastUse[k].name)&&
               mergedCanonical(lastUse[k].name).toLowerCase()===
                 canonicalName(latest.name).toLowerCase())&&
@@ -3735,7 +3798,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function resolvedLabel(row,identities){
     var i=resolvedInfo(row,identities),s=i.name;
     if(i.tag)s+=" · device "+i.tag;
-    if(i.differs&&afterNameClear(row)&&!mergedCanonical(i.original))
+    if(i.differs&&afterNameClear(row)&&!mergedCanonical(i.original)&&
+       i.original.toLowerCase()!=="pp"&&!scrubbedName(i.original))
       s+=" (as "+i.original+")";
     return s;
   }
@@ -3758,6 +3822,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
     Object.keys(identities).forEach(function(id){
       var d=identities[id];
       if(isStaleAnonIdentity(d))return;
+      if(scrubbedName(d.anonymous?playerLabelFor(id):
+          canonicalName(d.name)))return; /* Player 60/test: no row */
       var pageCounts={};
       Object.keys(d.pageCounts).forEach(function(p){
         pageCounts[p]=d.pageCounts[p];});
@@ -3770,7 +3836,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
         visitCount:d.visitCount,scoreCount:d.scoreCount,
         pages:d.pages.slice(),pageCounts:pageCounts,
         scoreGames:d.scoreGames.slice(),firstSeen:d.firstSeen,
-        lastSeen:d.lastSeen,ua_coarse:d.ua_coarse,untagged:false};
+        lastSeen:d.lastSeen,ua_coarse:d.ua_coarse,untagged:false,
+        coarse_region:d.coarse_region||"",device_class:d.device_class||"",
+        coarse_label:d.coarse_label||coarseLabelOf(d)};
       if(d.anonymous){
         /* Returning anonymous device: only post-epoch activity
            counts/shows — pre-epoch rows are cleared out. */
@@ -3794,7 +3862,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           devEntry.scoreCount++;
           devEntry.firstSeen=earlierISO(devEntry.firstSeen,sc.played_at);
           devEntry.lastSeen=laterISO(devEntry.lastSeen,sc.played_at);
-          var g=sc.label||sc.game;
+          var g=annotateScore(null,sc).label||sc.game;
           if(g&&!seenG[g]){seenG[g]=1;devEntry.scoreGames.push(g);}});
       }
       personFor(key,dLabel,d.anonymous).devices.push(devEntry);
@@ -3802,6 +3870,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var untagged={};
     (visits||[]).forEach(function(v){
       if(deviceIdOf(v)||isNameSet(v)||isPresence(v))return;
+      if(scrubbedName(canonicalName(v.name)))return;
       if(isAnonymousName(v.name)&&
          ((timeOf(v)||0)<ANON_EPOCH))return;
       var name=displayOriginal(v.name),k=name.toLowerCase(),u=untagged[k];
@@ -3809,6 +3878,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         name:name,anonymous:isAnonymousName(v.name),previousNames:[],
         visitCount:0,scoreCount:0,pages:[],pageCounts:{},scoreGames:[],
         firstSeen:null,lastSeen:null,ua_coarse:"",untagged:true,
+        coarse_region:"",device_class:"",coarse_label:"",
         _pageSeen:{},_uaAt:null};
       u.visitCount++;
       var p=pageOf(v);
@@ -3817,9 +3887,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(v.played_at){
         u.firstSeen=earlierISO(u.firstSeen,v.played_at);
         u.lastSeen=laterISO(u.lastSeen,v.played_at);}
-      if(v.meta&&v.meta.ua_coarse&&
+      var vm=metaOf(v);
+      if((vm.ua_coarse||vm.coarse_region||vm.device_class)&&
           laterISO(u._uaAt,v.played_at)===v.played_at){
-        u._uaAt=v.played_at;u.ua_coarse=String(v.meta.ua_coarse);}
+        u._uaAt=v.played_at;
+        if(vm.ua_coarse)u.ua_coarse=String(vm.ua_coarse);
+        if(vm.coarse_region)u.coarse_region=String(vm.coarse_region);
+        if(vm.device_class)u.device_class=String(vm.device_class);
+        u.coarse_label=coarseLabelOf(u);}
     });
     Object.keys(untagged).forEach(function(k){
       var u=untagged[k];
@@ -3867,7 +3942,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var k=key||name.toLowerCase();
       if(!byKey[k]){byKey[k]={name:name,games:[],_gameSeen:{},
         visitCount:0,scoreCount:0,bests:{},devices:{},deviceCount:0,
-        firstSeen:null,lastSeen:null,aliases:[],_aliasSeen:{}};
+        firstSeen:null,lastSeen:null,aliases:[],_aliasSeen:{},
+        coarse_label:""};
         list.push(byKey[k]);}
       return byKey[k];
     }
@@ -3880,20 +3956,24 @@ a.leaders-title{text-decoration:none;min-height:44px}
         p.firstSeen=earlierISO(p.firstSeen,r.played_at);
         p.lastSeen=laterISO(p.lastSeen,r.played_at);}
       var ident=id?identities[id]:null;
+      if(ident&&ident.coarse_label)p.coarse_label=ident.coarse_label;
+      var cm=coarseLabelOf(metaOf(r));
+      if(cm)p.coarse_label=cm;
       var aliasNames=ident?ident.previousNames.slice():[];
       if(!isAnonymousName(r.name)&&afterNameClear(r)&&
           cleanName(r.name).toLowerCase()!==p.name.toLowerCase())
         aliasNames.push(cleanName(r.name));
       aliasNames.forEach(function(a){
         var k=a.toLowerCase();
-        if(k!==p.name.toLowerCase()&&!mergedCanonical(a)&&!p._aliasSeen[k]){
+        if(k!=="pp"&&!scrubbedName(a)&&
+           k!==p.name.toLowerCase()&&!mergedCanonical(a)&&!p._aliasSeen[k]){
           p._aliasSeen[k]=1;p.aliases.push(a);}});
     }
     visits.forEach(function(v){
       if(isTest(v)||isWave(v))return;
       if(isPreEpochAnonRow(v,identities))return;
       var info=resolvedInfo(v,identities);
-      if(info.name.toLowerCase()==="muse test")return;
+      if(scrubbedName(info.name))return; /* Player 60/test */
       if(info.anonymous&&!info.device_id)return;
       var p=player(info.name,info.key);
       /* Name-set + presence pings establish identity only. */
@@ -3906,11 +3986,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(isTest(sc))return;
       if(isPreEpochAnonRow(sc,identities))return;
       var info=resolvedInfo(sc,identities);
-      if(info.name.toLowerCase()==="muse test")return;
+      if(scrubbedName(info.name))return; /* Player 60/test */
       if(info.anonymous&&!info.device_id)return;
-      var p=player(info.name,info.key),label=sc.label||sc.game;
+      var p=player(info.name,info.key),
+          label=annotateScore(null,sc).label||sc.game;
       p.scoreCount++;
-      if(typeof sc.score==="number"&&
+      if(typeof sc.score==="number"&&!humExcluded(sc)&&
           (p.bests[label]==null||sc.score>p.bests[label]))
         p.bests[label]=sc.score;
       note(p,sc,label);
@@ -3947,7 +4028,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
       if(info.anonymous&&t<ANON_EPOCH)return;
-      if(info.name.toLowerCase()==="muse test")return;
+      if(scrubbedName(info.name))return; /* Player 60/test */
       if(info.anonymous&&!info.device_id)return;
       var k=info.key,e=latest[k];
       if(!e)e=latest[k]={name:info.name,t:t,device_id:"",device_t:-1,
@@ -3964,7 +4045,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var t=timeOf(r);if(t===null)return;
       var info=resolvedInfo(r,identities);
       if(info.anonymous&&t<ANON_EPOCH)return;
-      if(info.name.toLowerCase()==="muse test")return;
+      if(scrubbedName(info.name))return; /* Player 60/test */
       if(info.anonymous&&!info.device_id)return;
       var k=info.key,e=gameplayLatest[k];
       if(!e)e=gameplayLatest[k]={name:info.name,t:t,device_id:"",device_t:-1,game:"",game_t:-1};
@@ -3982,7 +4063,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(vm.kind==="playtime-delta"&&vm.scope==="gameplay")
         noteGameplay(v,PAGE_LABEL[vm.page||pg]||vm.page||pg);});
     scores.forEach(function(sc){
-      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      var label=String(annotateScore(null,sc).label||sc.game||"")
+        .replace(/ \(Rush\)$/,"");
       note(sc,label);noteGameplay(sc,label);});
     var online=Object.keys(latest).map(function(k){return latest[k];})
       .filter(function(x){return now-x.t<=5*60*1000&&x.t<=now+5*60*1000;})
@@ -4022,14 +4104,16 @@ a.leaders-title{text-decoration:none;min-height:44px}
     now=now||Date.now(); var flags=[];
     var identities=resolveIdentities(visits,scores);
     scores=scores.filter(function(s){
-      return !isPreEpochAnonRow(s,identities);});
+      return !isTest(s)&&!isPreEpochAnonRow(s,identities)&&
+        !scrubbedName(resolvedInfo(s,identities).name);});
     var realVisits=visits.filter(function(v){
-      return !isNameSet(v)&&!isPresence(v)&&
-        !isPreEpochAnonRow(v,identities);});
+      return !isTest(v)&&!isNameSet(v)&&!isPresence(v)&&
+        !isPreEpochAnonRow(v,identities)&&
+        !scrubbedName(resolvedInfo(v,identities).name);});
     scores.forEach(function(s){var cap=CAPS[s.game];
       if(cap&&s.score>cap)flags.push("Huge score: "+
         resolvedLabel(s,identities)+" scored "+s.score+" on "+
-        (s.label||s.game)+" ("+when(s.played_at)+
+        (annotateScore(null,s).label||s.game)+" ("+when(s.played_at)+
         ") — over the sensible cap of "+cap+".");});
     var burst={};
     scores.forEach(function(s){
@@ -4074,8 +4158,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(r.played_at)
         firstResolved[k]=earlierISO(firstResolved[k],r.played_at);});
     var topByGame={};
-    scores.forEach(function(s){if(!topByGame[s.game]||s.score>topByGame[s.game].score)
-      topByGame[s.game]=s;});
+    scores.forEach(function(s){
+      if(humExcluded(s))return;
+      var gk=annotateScore(null,s).label||s.game;
+      if(!topByGame[gk]||s.score>topByGame[gk].score)
+        topByGame[gk]=s;});
     Object.keys(topByGame).forEach(function(g){var s=topByGame[g];
       var info=resolvedInfo(s,identities),k=info.name.toLowerCase();
       var seen=firstResolved[k];
@@ -4092,9 +4179,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
     visits=visits||[];scores=scores||[];
     now=now||Date.now();
     var identities=resolveIdentities(visits,scores);
-    var realVisits=visits.filter(function(v){return !isNameSet(v)&&!isPresence(v);});
+    var realVisits=visits.filter(function(v){
+      return !isTest(v)&&!isNameSet(v)&&!isPresence(v)&&
+        !scrubbedName(resolvedInfo(v,identities).name);});
     var devices={},today={},week={},perPage={},names={},mix={},
-        firstDevice={},firstName={};
+        coarseMix={},firstDevice={},firstName={};
     var todayStr=dayOf(new Date(now).toISOString());
     /* Device presence counts every correlated row (visits, name-set
        pings, device-tagged scores) so the totals match the grouped
@@ -4102,7 +4191,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     function presence(r,countUntagged){
       var id=deviceIdOf(r);
       if(!id&&!countUntagged)return;
+      if(isTest(r))return;
       var ident=id?identities[id]:null;
+      if(scrubbedName(resolvedInfo(r,identities).name))return;
       if(((ident&&ident.anonymous)||
           (!id&&isAnonymousName(r.name)))&&
          ((timeOf(r)||0)<ANON_EPOCH))return;
@@ -4116,18 +4207,23 @@ a.leaders-title{text-decoration:none;min-height:44px}
     visits.forEach(function(r){presence(r,true);});
     scores.forEach(function(r){presence(r,false);});
     realVisits.forEach(function(v){
-      if(isPreEpochAnonRow(v,identities))return;
+      if(isTest(v)||isPreEpochAnonRow(v,identities))return;
+      var info=resolvedInfo(v,identities);
+      if(scrubbedName(info.name))return; /* Player 60/test counts */
       var page=pageOf(v);
       if(page)perPage[page]=(perPage[page]||0)+1;
-      var info=resolvedInfo(v,identities);
       if(!info.anonymous){
         names[info.name]=laterISO(names[info.name],v.played_at);
         firstName[info.name]=earlierISO(firstName[info.name],v.played_at);}
-      var ua=(v.meta&&v.meta.ua_coarse)||"unknown";mix[ua]=(mix[ua]||0)+1;
+      var vm=metaOf(v),ua=vm.ua_coarse||"unknown";
+      mix[ua]=(mix[ua]||0)+1;
+      var cl=coarseLabelOf(vm);
+      if(cl)coarseMix[cl]=(coarseMix[cl]||0)+1;
     });
     return {devices:Object.keys(devices).length,
       today:Object.keys(today).length,week:Object.keys(week).length,
-      perPage:perPage,names:names,mix:mix,firstDevice:firstDevice,
+      perPage:perPage,names:names,mix:mix,coarseMix:coarseMix,
+      firstDevice:firstDevice,
       firstName:firstName,total:realVisits.length,
       identities:identities,people:buildPeople(visits,scores,identities)};
   }
@@ -4167,8 +4263,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
           if((Date.parse(r.played_at)||0)<ANON_EPOCH)return;
           name=playerLabelFor(m.device_id);
           playerKey="device:"+m.device_id;
-        }else{name=oneWordName(r.name);playerKey=name.toLowerCase();}
-        if(!name)return;
+        }else{name=canonicalName(r.name);playerKey=name.toLowerCase();}
+        if(!name||scrubbedName(name))return;
         var secs=+m.secs||0,sess=m.session||r.run_id||(name+page+r.played_at);
         var g=games[label]||(games[label]={label:label,secs:0,sessions:{},players:{}});
         g.secs+=secs;g.sessions[sess]=1;
@@ -4232,6 +4328,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     "&board="+encodeURIComponent(board)+"&limit=500"+(extra||"");}
 
   function render(visits,scores,commits,staleNote){
+    annotateScores(scores); /* cached rows get Voice/Tap labels */
     var now=Date.now(), s=summarize(visits,now,scores),
         flags=computeFlags(visits,scores,now), identities=s.identities;
     var h="";
@@ -4246,10 +4343,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var uniquePlayers=buildUniquePlayers(visits,scores,identities);
     var anonDevices=Object.keys(identities).filter(function(id){
       return identities[id].anonymous&&
+        !scrubbedName(playerLabelFor(id))&&
         !isStaleAnonIdentity(identities[id]);}).length;
     var anonJoined=Object.keys(identities).filter(function(id){
       var d=identities[id];
-      return d.anonymous&&
+      return d.anonymous&&!scrubbedName(playerLabelFor(id))&&
         ((timeOf({played_at:d.firstSeen})||0)>=ANON_EPOCH);}).length;
     h+="<h3>👥 Unique players ("+uniquePlayers.length+")</h3>";
     if(!uniquePlayers.length)
@@ -4269,6 +4367,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         (bestText?" · "+esc(bestText):"")+
         " · "+(p.deviceCount?p.deviceCount+
           (p.deviceCount===1?" device":" devices"):"no device tag")+
+        (p.coarse_label?" · "+esc(p.coarse_label):"")+
         (p.firstSeen?" · first "+esc(when(p.firstSeen)):"")+
         "</div></div>";
     });
@@ -4324,6 +4423,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           (d.scoreGames.length?
             " · scored on "+esc(d.scoreGames.join(", ")):"")+
           (d.ua_coarse?" · "+esc(d.ua_coarse):"")+
+          (d.coarse_label?" · "+esc(d.coarse_label):"")+
           (d.firstSeen?" · first "+esc(when(d.firstSeen)):"")+
           (d.lastSeen?" · last "+esc(when(d.lastSeen)):"")+
           "</div></div>";
@@ -4336,23 +4436,35 @@ a.leaders-title{text-decoration:none;min-height:44px}
     if(newDevices.length)h+='<p class="fl-muted">'+newDevices.length+
       " new device"+(newDevices.length===1?"":"s")+" first seen in the last 7 days.</p>";
     var mixList=Object.keys(s.mix).sort(function(a,b){return s.mix[b]-s.mix[a];});
-    if(mixList.length){h+="<h3>📱 Devices</h3>";
+    var coarseList=Object.keys(s.coarseMix||{})
+      .sort(function(a,b){return s.coarseMix[b]-s.coarseMix[a];});
+    if(mixList.length||coarseList.length){h+="<h3>📱 Devices</h3>";
       mixList.forEach(function(m){h+='<div class="fl-row"><span>'+esc(m)+
-        '</span><span class="r">'+s.mix[m]+"</span></div>";});}
+        '</span><span class="r">'+s.mix[m]+"</span></div>";});
+      coarseList.forEach(function(m){
+        h+='<div class="fl-row"><span>🌍 '+esc(m)+
+        '</span><span class="r">'+s.coarseMix[m]+"</span></div>";});}
 
     h+="<h3>🕒 Recent activity</h3>";
     var activity=visits.filter(function(v){
-        return !isPresence(v)&&!isPreEpochAnonRow(v,identities);})
-      .map(function(v){return {t:v.played_at,
-        text:isNameSet(v)
+        return !isTest(v)&&!isPresence(v)&&
+          !isPreEpochAnonRow(v,identities)&&
+          !scrubbedName(resolvedInfo(v,identities).name);})
+      .map(function(v){var cl=coarseLabelOf(metaOf(v));
+        return {t:v.played_at,
+        text:(isNameSet(v)
           ?"✏️ "+resolvedLabel(v,identities)+" set their name"
           :"👀 "+resolvedLabel(v,identities)+" visited "+
-            (PAGE_LABEL[pageOf(v)]||pageOf(v)||"a page")};})
+            (PAGE_LABEL[pageOf(v)]||pageOf(v)||"a page"))+
+          (cl?" · "+cl:"")};})
       .concat(scores.filter(function(sc){
-          return !isPreEpochAnonRow(sc,identities);})
-        .map(function(sc){return {t:sc.played_at,
+          return !isTest(sc)&&!isPreEpochAnonRow(sc,identities)&&
+            !scrubbedName(resolvedInfo(sc,identities).name);})
+        .map(function(sc){var cl=coarseLabelOf(metaOf(sc));
+          return {t:sc.played_at,
         text:"🏆 "+resolvedLabel(sc,identities)+" scored "+sc.score+
-          " on "+(sc.label||sc.game)};}))
+          " on "+(annotateScore(null,sc).label||sc.game)+
+          (cl?" · "+cl:"")};}))
       .sort(function(a,b){return a.t<b.t?1:-1;}).slice(0,40);
     if(!activity.length)h+='<p class="fl-muted">Nothing yet.</p>';
     activity.forEach(function(a){h+='<div class="fl-row"><span>'+esc(a.text)+
@@ -4372,7 +4484,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     body.innerHTML=h;
     updated.textContent="Last updated "+when(new Date(now).toISOString())+
       (staleNote?" · "+staleNote:"")+
-      " · grouped by device under its latest name · no IP or location";
+      " · grouped by device under its latest name · broad region/device only, no IP";
   }
 
   /* Subtle presence strip under the splash tagline: one muted line,
@@ -4383,7 +4495,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
   var presenceEl=document.getElementById("presenceStrip");
   function lsGet(key){try{return localStorage.getItem(key);}catch(e){return null;}}
   function lsSet(key,val){try{localStorage.setItem(key,val);}catch(e){}}
-  function ownName(){return oneWordName(lsGet("jjhq_player_name")||"");}
+  function ownName(){return canonicalName(lsGet("jjhq_player_name")||"");}
   function ownDevice(create){
     var id=lsGet("jjhq_device_id")||"";
     if(!id&&create){
@@ -4452,7 +4564,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var m=b.match(/^(\d+)s-(easy|normal|hard)(?:-l(\d+))?$/);
     if(m)return m[1]+"s "+m[2].charAt(0).toUpperCase()+m[2].slice(1)+
       (m[3]?" · Level "+m[3]:"");
-    var map={easy:"🎤 Voice",normal:"🎤 Voice","tap-easy":"🎤 Voice",
+    if(b==="easy"||b==="normal"||b==="tap-easy"){
+      var hm=humMode(sc);
+      return hm==="tap"?"👆 Tap":hm==="voice"?"🎤 Voice":"👆 Tap";}
+    var map={
       all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
       "seagull-cheeky":"All scores",
       "seagull-menace":"All scores","critter-all":"All critters",
@@ -4474,7 +4589,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var identities=resolveIdentities(visits,scores);
     var key=canonicalName(name).toLowerCase();
     function mine(r){
-      if(isTest(r))return false;
+      if(isTest(r)||scrubbedName(key))return false;
       if(isPreEpochAnonRow(r,identities))return false;
       return resolvedInfo(r,identities).name.toLowerCase()===key;
     }
@@ -4487,7 +4602,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(seenScore[k])return;seenScore[k]=1;dedupScores.push(sc);});
     var bests={},bestOrder=[];
     dedupScores.forEach(function(sc){
-      var g=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      if(humExcluded(sc))return; /* reset epoch / wrong-mode stray */
+      var g=String(annotateScore(null,sc).label||sc.game||"")
+        .replace(/ \(Rush\)$/,"");
       if(bests[g]==null){bests[g]=sc.score;bestOrder.push(g);}
       else if(sc.score>bests[g])bests[g]=sc.score;});
     var activity=[];
@@ -4498,7 +4615,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
         label:PAGE_LABEL[pg]||pg||"a page",
         text:"Visited "+(PAGE_LABEL[pg]||pg||"a page")});});
     dedupScores.forEach(function(sc){
-      var glabel=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      var glabel=String(annotateScore(null,sc).label||sc.game||"")
+        .replace(/ \(Rush\)$/,"");
       activity.push({t:timeOf(sc),icon:"🏆",kind:"score",label:glabel,
         score:sc.score,text:glabel+" · "+boardLabel(sc)});});
     activity=activity.filter(function(a){return a.t!==null;})
@@ -4627,7 +4745,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     (visits||[]).concat(scores||[]).forEach(function(r){
       if(!r||!r.meta||typeof r.meta.icon!=="string")return;
       var name=resolvedInfo(r,identities).name;
-      if(isAnonymousName(name))return;
+      if(isAnonymousName(name)||scrubbedName(name))return;
       var k=name.toLowerCase();
       if(!byPlayer[k])byPlayer[k]={name:name,rows:[]};
       byPlayer[k].name=name;
@@ -4772,7 +4890,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
           lastPresenceData?lastPresenceData.scores:[]);
     if(!ownName()||!scores.length)return{bests:{},games:0};
     var d=profileData(ownName(),visits,scores);
-    return{bests:d.bests,games:d.bestOrder.length};
+    d.bests["HumBird Arena"]=Math.max(d.bests["HumBird Arena"]||0,
+      d.bests["HumBird Voice"]||0,d.bests["HumBird Tap"]||0);
+    var seenGames={};
+    d.bestOrder.forEach(function(g){
+      seenGames[/^HumBird/.test(g)?"HumBird Arena":g]=1;});
+    return{bests:d.bests,games:Object.keys(seenGames).length};
   }
   function ownUnlocks(){
     var earned={};
@@ -4902,7 +5025,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       Promise.all(SCORE_BOARDS.map(function(b){
         return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
           .then(function(dd){return (dd.scores||[]).map(function(sc){
-            sc.label=b.label;return sc;});})
+            return annotateScore(b,sc);});})
           .catch(function(){return null;});}))
       .then(function(chunks){
         profileFetching=false;
@@ -4919,6 +5042,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
     "Brighton Seagull":{icon:"🍟",grad:"linear-gradient(150deg,#35a7e8,#1b6ac9)"},
     "Critter Rescue":{icon:"🐹",grad:"linear-gradient(150deg,#37b24d,#1e7a34)"},
     "HumBird Arena":{icon:"🌸",grad:"linear-gradient(150deg,#e84393,#7a3fd1)"},
+    "HumBird Voice":{icon:"🎤",grad:"linear-gradient(150deg,#e84393,#7a3fd1)"},
+    "HumBird Tap":{icon:"👆",grad:"linear-gradient(150deg,#7a3fd1,#35a7e8)"},
     "Christmas Lights Out!":{icon:"🎄",grad:"linear-gradient(150deg,#2e9e5b,#14532d)"},
     "Minecraft Block Bash":{icon:"⛏️",grad:"linear-gradient(150deg,#7ac74f,#4a7a2b)"},
     "The RAWR Burger":{icon:"🍔",grad:"linear-gradient(150deg,#e2574c,#a83226)"},
@@ -4977,7 +5102,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         /^player \d+$/.test(rawNm);
       if(anonNm&&!m.device_id)return;
       var nm=anonNm?playerLabelFor(m.device_id):canonicalName(r.name);
-      if(!nm)return;
+      if(!nm||scrubbedName(nm))return;
       if(anonNm&&(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
       var dev=m.device_id||("name:"+nm.toLowerCase());
       var d=perDev[dev]||(perDev[dev]={name:nm,base:null,total:0,
@@ -5012,15 +5137,17 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function honoursFor(name,scores,visits){
     var best={},byLabel={};
     (scores||[]).forEach(function(sc){
-      if(!sc||!sc.name||isTest(sc))return;
+      if(!sc||!sc.name||isTest(sc)||humExcluded(sc))return;
       var scRaw=String(sc.name).trim().toLowerCase();
       var scAnon=scRaw==="anonymous"||scRaw==="player"||/^player \d+$/.test(scRaw);
       if(scAnon&&!(sc.meta&&sc.meta.device_id))return;
       if(scAnon&&(Date.parse(sc.played_at)||0)<ANON_EPOCH)return;
       if((Date.parse(sc.played_at)||0)<Date.now()-HONOURS_WINDOW_MS)return;
-      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      var label=String(annotateScore(null,sc).label||sc.game||"")
+        .replace(/ \(Rush\)$/,"");
       if(!label)return;
       var cn=scAnon?playerLabelFor(sc.meta.device_id):canonicalName(sc.name);
+      if(scrubbedName(cn))return;
       var cnKey=scAnon?("device:"+sc.meta.device_id):cn.toLowerCase();
       var k=label+"|"+cnKey;
       if(!best[k]||sc.score>best[k].score)
@@ -5104,7 +5231,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
        began (25 Dec) still appears in time-per-game, with its
        plays and 0m timed, so totals show on every profile. */
     (d.scores||[]).forEach(function(sc){
-      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      var label=String(annotateScore(null,sc).label||sc.game||"")
+        .replace(/ \(Rush\)$/,"");
       if(!label)return;
       var g=games[label]||(games[label]={label:label,secs:0,sessions:{},scorePlays:0});
       g.scorePlays=(g.scorePlays||0)+1;});
@@ -5264,7 +5392,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
     h+='<h3 class="prof-h">Recent scores</h3>';
     if(d.scores.length){
       d.scores.slice(0,5).forEach(function(sc){
-        var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+        var label=String(annotateScore(null,sc).label||sc.game||"")
+          .replace(/ \(Rush\)$/,"");
         var gs=gameStyle(label);
         h+='<div class="prof-row"><span class="ic" style="background:'+gs.grad+
           '">'+gs.icon+'</span><span class="ptx">'+esc(label)+"<small>"+
@@ -5328,7 +5457,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
         .then(function(dd){return (dd.scores||[]).map(function(sc){
-          sc.label=b.label;return sc;});})
+          return annotateScore(b,sc);});})
         .catch(function(){return null;});}))
     .then(function(chunks){
       profileFetching=false;
@@ -5392,6 +5521,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
 
   function renderPresence(visits,scores){
     if(!presenceEl)return;
+    annotateScores(scores);
     var pres=presenceFrom(visits,scores,Date.now());
     var icons=iconMap(visits,scores);
     lastPresenceData={visits:visits,scores:scores};
@@ -5535,7 +5665,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     var scoresP=needScores?Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board,bust)).then(function(d){
         return (d.scores||[]).map(function(sc){
-          sc.label=b.label;return sc;});
+          return annotateScore(b,sc);});
       }).catch(function(){return null;});}))
       :Promise.resolve(null);
     var playP=getJSON(boardURL("progressive-drawing-game","playtime",bust))
@@ -5667,7 +5797,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v4" /* v4: anon epoch */,
+    var HON_CACHE="jjhq_honours_cache_v5" /* v5: Voice/Tap + scrub */,
       cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
       null;}
@@ -5677,8 +5807,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
        Reuse v3 unless it names an anonymous Player. */
     if(!cachedHon||!cachedHon.honours){
       try{var oldHon=JSON.parse(localStorage.getItem(
-        "jjhq_honours_cache_v3")||"null");
-        if(oldHon&&oldHon.honours&&!/Player(\s|\d|<)/.test(oldHon.honours))
+        "jjhq_honours_cache_v4")||"null");
+        var oldTile=(oldHon&&oldHon.tiles&&oldHon.tiles["t-humbird"])||"";
+        if(oldHon&&oldHon.honours&&
+           !/Player(\s|\d|<)|\bPp\b|TestCaptain|Muse test/.test(
+             oldHon.honours+oldTile)&&
+           (!oldTile||/Voice/.test(oldTile)))
           cachedHon=oldHon;}catch(e){}}
     function paintTile(cls,html){
       var tile=document.querySelector(".tile."+cls);if(!tile)return;
@@ -5728,7 +5862,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board)+"&t="+Date.now())
         .then(function(dd){return (dd.scores||[]).map(function(sc){
-          sc.label=b.label;return sc;});}).catch(function(){return[];});}))
+          return annotateScore(b,sc);});}).catch(function(){return[];});}))
     .then(function(chunks){return playP.then(function(playRows){
       /* Renamed-away + anonymous names never show (25 Dec):
          canonicalise score names through the rename aliases. */
@@ -5737,7 +5871,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(pc&&pc.visits)computeAliases(pc.visits);}catch(e){}
       var best={},best48={},cut48=Date.now()-HONOURS_WINDOW_MS;
       [].concat.apply([],chunks).forEach(function(sc){
-        if(sc.label==="HumBird Arena"&&(Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return; /* reset epoch */
+        annotateScore(null,sc);
+        if(humExcluded(sc))return; /* reset epoch / wrong-mode stray */
         if(isTest(sc)||!sc.name)return;
         var scRaw=String(sc.name).trim().toLowerCase();
         var scAnon=isAnonymousName(sc.name);
@@ -5745,6 +5880,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         if(scAnon&&(!scDev||
            (Date.parse(sc.played_at)||0)<ANON_EPOCH))return;
         var cn=scAnon?playerLabelFor(scDev):canonicalName(sc.name);
+        if(scrubbedName(cn))return; /* Player 60/test */
         var personKey=scAnon?("device:"+scDev):cn.toLowerCase();
         var k=sc.label+"|"+personKey;
         if(!best[k]||sc.score>best[k].score)
@@ -5763,11 +5899,13 @@ a.leaders-title{text-decoration:none;min-height:44px}
       try{
         var agg={};
         Object.keys(best48).forEach(function(k){var e=best48[k];
-          var a=agg[e.key]||(agg[e.key]={name:e.name,total:0,games:0,crowns:0});
+          var a=agg[e.key]||(agg[e.key]={name:e.name,total:0,games:0,
+            crowns:0,crownGames:[]});
           a.total+=+e.score||0;a.games++;});
         Object.keys(byLabel48).forEach(function(l){
           var top=byLabel48[l].slice().sort(function(x,y){return y.score-x.score;})[0];
-          if(top&&agg[top.key])agg[top.key].crowns++;});
+          if(top&&agg[top.key]){agg[top.key].crowns++;
+            agg[top.key].crownGames.push(l);}});
         var list=Object.keys(agg).map(function(k){return agg[k];});
         function pick(key){return list.slice().sort(function(x,y){return y[key]-x[key];})[0];}
         var pt=playTotals(playRows);
@@ -5807,7 +5945,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
                 (who.games||0)+" games"
               :c[4]==="awardGames"?"scored in "+c[1].games+" different games"
               :c[4]==="awardTrophy"?"top of "+c[1].crowns+
-                (c[1].crowns===1?" leaderboard":" leaderboards")
+                (c[1].crowns===1?" leaderboard":" leaderboards")+
+                ((who.crownGames&&who.crownGames.length)?
+                  ": "+who.crownGames.join(", "):"")
               :fmtPlay(c[1].secs)+" of gameplay";
             return {award:c[4],title:c[2],name:c[1].name,
               val:c[3]==="secs"?fmtPlay(c[1][c[3]])
@@ -5834,12 +5974,25 @@ a.leaders-title{text-decoration:none;min-height:44px}
           box.hidden=false;}
       }catch(e){}
       Object.keys(TILE_LABEL).forEach(function(cls){
-        var top=(byLabel[TILE_LABEL[cls]]||[])
-          .sort(function(a,b){return b.score-a.score;}).slice(0,2);
-        var html=top.length?top.map(function(e,i){
-          return (i===0?"🏆 ":'<span class="tile-top2-silver">🏆</span> ')+esc(e.name)+
-            ' <span class="tile-top2-score">'+e.score+"</span>";
-          }).join("  ·  "):"";
+        var html="";
+        if(cls==="t-humbird"){
+          /* One top chip per mode, labelled — Voice and Tap are
+             separate leaderboards (25 Dec cascade). */
+          html=[["🎤 Voice","HumBird Voice"],
+                ["👆 Tap","HumBird Tap"]].map(function(m){
+            var top=(byLabel[m[1]]||[]).slice()
+              .sort(function(a,b){return b.score-a.score;})[0];
+            return '<span class="tile-top-line">'+m[0]+" "+
+              (top?"🏆 "+esc(top.name)+
+                ' <span class="tile-top2-score">'+top.score+"</span>"
+                :"— be first!")+"</span>";}).join("");
+        }else{
+          var top=(byLabel[TILE_LABEL[cls]]||[])
+            .sort(function(a,b){return b.score-a.score;}).slice(0,2);
+          html=top.length?top.map(function(e,i){
+            return (i===0?"🏆 ":'<span class="tile-top2-silver">🏆</span> ')+esc(e.name)+
+              ' <span class="tile-top2-score">'+e.score+"</span>";
+            }).join("  ·  "):"";}
         if(html)freshHon.tiles[cls]=html;
         paintTile(cls,html);});
       /* Cache for instant paint next load; never wipe a good cache
@@ -5971,7 +6124,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         .then(function(d){return d.scores||[];}).catch(function(){return null;})]));
     var scoresP=Promise.all(SCORE_BOARDS.map(function(b){
       return getJSON(boardURL(b.game,b.board,since7)).then(function(d){
-        return (d.scores||[]).map(function(s){s.label=b.label;return s;});
+        return (d.scores||[]).map(function(s){return annotateScore(b,s);});
       }).catch(function(){return null;});}));
     var commitsP=getJSON("https://api.github.com/repos/jameshgj/JJHQ-games/commits?per_page=30")
       .then(function(list){
@@ -6440,7 +6593,8 @@ function iconForName(profileRows,name){
   });
   return best?String(metaOf(best).icon||""):"";
 }
-var LABEL_SLUG={"HumBird Arena":"humbird","Brighton Seagull":"brighton-seagull",
+var LABEL_SLUG={"HumBird Arena":"humbird","HumBird Voice":"humbird",
+  "HumBird Tap":"humbird","Brighton Seagull":"brighton-seagull",
   "Critter Rescue":"critter-rescue","Christmas Lights Out!":"christmas",
   "Minecraft Block Bash":"minecraft","The RAWR Burger":"rawr",
   "Elf Bowling":"elf-bowling","Shush, Silly Duck!":"shush-silly-duck",
@@ -6502,10 +6656,13 @@ function setStatus(msg){if(statusEl)statusEl.textContent=msg;}
 function knownNames(profileRows){
   var seen={},names=[];
   function add(n){
-    n=String(n||"").trim();
+    n=String(n||"").trim().split(/\s+/)[0];
+    if(n.toLowerCase()==="pp")n="James"; /* Pp is James */
+    if(window.JJHQNames&&window.JJHQNames.canon)n=JJHQNames.canon(n);
     var k=n.toLowerCase();
     if(!n||k==="anonymous"||k==="player"||/^player \d+$/.test(k)||
-       k==="test"||k==="muse test"||seen[k])return;
+       k==="test"||k==="muse test"||k==="player60"||k==="player 60"||
+       (window.JJHQNames&&JJHQNames.isScrubbed(n))||seen[k])return;
     seen[k]=1;names.push(n);
   }
   (profileRows||[]).forEach(function(r){add(r.name);});

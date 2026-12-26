@@ -477,9 +477,6 @@ div.gameRow{cursor:default}
 .iconTool svg{width:17px;height:17px;display:block}
 .iconTool:active{transform:scale(.93)}
 .iconTool:disabled{opacity:.8;cursor:default}
-.iconTool .cnt{position:absolute;right:-6px;top:-7px;background:#c62828;color:#fff;
- border:1.5px solid #fff;border-radius:999px;font-size:10px;font-weight:1000;
- line-height:1;padding:2px 5px}
 .iconTool.armed{width:auto;height:auto;min-width:0;border-radius:999px;padding:6px 12px;min-height:32px;
  background:linear-gradient(160deg,#ff5a3c,#c62828);color:#fff;font-size:12.5px;font-weight:1000;
  box-shadow:0 0 0 3px rgba(255,209,102,.85);white-space:normal;line-height:1.2;text-align:center}
@@ -561,6 +558,47 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 .challengeBtns button{min-height:44px}
 .vchip b{white-space:normal!important;overflow:visible}
 </style>
+
+<style id="c4-rows-fix">
+/* Rows (James, 25 Dec): the status pill + bell + gear used to squeeze
+   the names column to one letter wide. Names get the full first line
+   (gear at its right), the pill sits on its own line underneath —
+   nothing can overlap or crush at 360/393px. */
+.gameRow{flex-wrap:wrap;row-gap:8px;column-gap:8px}
+.gameRow:has(>.rowOpen){display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"open gear" "pill pill";align-items:center}
+.rowOpen{grid-area:open;min-width:0}
+.gameRow>.pill{grid-area:pill;justify-self:start;max-width:100%;margin:0}
+.gameRow>.rowGear{grid-area:gear}
+.gameRow .who{flex:1 1 auto;min-width:0}
+.gameRow .who b,.gameRow .who small{overflow-wrap:break-word;line-height:1.18}
+.pill{max-width:100%}
+.pill .pillTxt{min-width:0;overflow-wrap:break-word}
+/* open-game join rows + challenged rows: wrap instead of crushing */
+button.gameRow .who{flex:1 1 170px}
+button.gameRow .pill{margin-left:auto}
+.challengeBtns{flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+#finishedCard[hidden]{display:none}
+/* versus chips + status pill in the game: wrap, never clip/overlap */
+#versus{align-items:stretch}
+.vchip{flex:1 1 0;min-width:0}
+.vchip>span:last-child{min-width:0}
+.vchip b{overflow-wrap:anywhere;line-height:1.12}
+.vchip small{overflow-wrap:break-word}
+#status{white-space:normal;flex-wrap:wrap;max-width:100%;text-align:center;line-height:1.15}
+@media (max-width:480px){
+ /* versus names get the room: smaller piece, no duplicate mini
+    profile dot, so a long name never breaks mid-word */
+ .vchip{gap:5px;padding:5px 4px!important}
+ .vchip .ava{width:34px!important;height:34px!important;flex-basis:34px!important}
+ .vchip b{font-size:13.5px!important}
+ .vchip b .pavaSm{display:none}
+}
+@media (max-width:360px){
+ .challengeBtns{flex-direction:row}
+ .vchip b{font-size:13px!important}
+}
+</style>
 </head><body>
 <canvas id="snow"></canvas>
 <div class="wrap">
@@ -587,6 +625,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
  <div class="lobbyConsole">
  <div class="card"><h2>Your games</h2><div id="lobbyNotices"></div><div id="myGames"><p class="empty">Loading…</p></div></div>
  <div class="card"><h2>Waiting to join</h2><div id="openGames"><p class="empty">Loading…</p></div></div>
+ <div class="card" id="finishedCard" hidden><h2>Finished</h2><div id="finishedGames"></div></div>
  <div class="card"><h2>New game — who against?</h2>
   <div class="challengeBox" id="challengeBox">
    <div class="peoplePick" id="challengePeople"><p class="small">Loading family players…</p></div>
@@ -763,7 +802,9 @@ function sndMenu(kind){
 function sndPreview(){sndDrop("elf");setTimeout(function(){sndDrop("santa")},620)}
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});window.scrollTo(0,0);
- if(id==="s-entry"&&typeof refreshLobby==="function")refreshLobby()}
+ if(id==="s-entry"&&typeof refreshLobby==="function"){refreshLobby();
+  if(typeof startPoll==="function")startPoll(function(){if($("s-entry").classList.contains("on"))return refreshLobby()},"entry")}
+ else if((id==="s-game"||id==="s-lobby")&&typeof pollNow==="function")pollNow()}
 document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-back"))}});
 var settingsReturn="s-entry";
 document.querySelectorAll("[data-settings]").forEach(function(b){b.onclick=function(){
@@ -952,8 +993,20 @@ function post(meta,runId){return postAs(myName()||"Someone",meta,runId)}
 function postAs(name,meta,runId){var body={game:"progressive-drawing-game",board:"connect4",name:name,
  score:bucket(),run_id:runId,played_at:new Date().toISOString(),meta:meta};
  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return{ok:false}})}
-function fetchRows(){return fetch(EP+"?game=progressive-drawing-game&board=connect4&limit=100&_="+Date.now())
- .then(function(r){return r.json()}).then(function(d){return d.scores||[]}).catch(function(){return null})}
+/* One rows fetch at a time (James, 25 Dec latency): concurrent
+   callers share it, and a caller arriving mid-flight queues exactly
+   one trailing fetch, so a refresh asked for after a move can never
+   be answered with pre-move rows. */
+var rowsFetch=null,rowsFetchAgain=false,lastRowsOk=true;
+function fetchRows(){
+ if(rowsFetch){
+  if(!rowsFetchAgain){rowsFetchAgain=true;
+   rowsFetch=rowsFetch.then(function(){rowsFetch=null;rowsFetchAgain=false;return fetchRows()})}
+  return rowsFetch}
+ rowsFetch=fetch(EP+"?game=progressive-drawing-game&board=connect4&limit=100&_="+Date.now())
+  .then(function(r){return r.json()}).then(function(d){return d.scores||[]}).catch(function(){return null})
+  .then(function(rows){lastRowsOk=rows!==null;if(!rowsFetchAgain)rowsFetch=null;return rows});
+ return rowsFetch}
 function parseMeta(m){if(!m)return{};if(typeof m==="object")return m;try{return JSON.parse(m)}catch(e){return{}}}
 function buildGames(rows){var games={};
  rows.slice().sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))}).forEach(function(row){
@@ -1000,9 +1053,47 @@ function piecesLabel(n){return n+(n===1?" piece":" pieces")+" dropped"}
 /* ---------- state ---------- */
 var mode=null; /* {kind:family|pending|ai, gid, g, mySide} */
 var aiSelected="",selAiLevel="normal";
-var lastMoveCount=-1,pollTimer=null;
-function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
-function startPoll(fn){stopPoll();pollTimer=setInterval(function(){if(!document.hidden)fn()},4000)}
+var lastMoveCount=-1,pollTimer=null,pollFn=null,pollKind="",pollRunning=false,pollAgain=false,pollGen=0;
+/* Realtime poll (James, 25 Dec): an active game waiting on the other
+   player checks every 1.2s, your-turn/lobby every 2s, entry 3s,
+   finished 4s, offline backs off — and focus / tab-visible / online /
+   pageshow refresh immediately instead of waiting out the timer.
+   One run at a time; events during a run queue one trailing run. */
+function pollDelay(){
+ if(!lastRowsOk)return 3000;
+ if(pollKind==="game"&&mode&&mode.kind==="family"){
+  var g=mode.g;
+  if(!g)return 1000;
+  if(g.over)return 4000;
+  return (g.guest&&eq(g.turn,myName()))?2000:1200}
+ if(pollKind==="lobby")return 2000;
+ if(pollKind==="entry")return 3000;
+ return 2000}
+function schedulePoll(delay){
+ if(pollTimer)clearTimeout(pollTimer);
+ pollTimer=setTimeout(runPoll,delay==null?pollDelay():delay)}
+function runPoll(){
+ if(!pollFn)return;
+ if(document.hidden){schedulePoll(4000);return}
+ if(pollRunning){pollAgain=true;return}
+ pollRunning=true;
+ var gen=++pollGen,fn=pollFn;
+ Promise.resolve().then(fn).catch(function(){}).then(function(){
+  pollRunning=false;
+  if(gen!==pollGen)return;
+  if(pollAgain&&pollFn){pollAgain=false;runPoll();return}
+  if(pollFn)schedulePoll()})}
+function pollNow(){
+ if(!pollFn||document.hidden)return;
+ if(pollTimer){clearTimeout(pollTimer);pollTimer=null}
+ runPoll()}
+function stopPoll(){pollFn=null;pollKind="";pollAgain=false;pollGen++;
+ if(pollTimer){clearTimeout(pollTimer);pollTimer=null}}
+function startPoll(fn,kind){pollFn=fn;pollKind=kind||"";schedulePoll()}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)pollNow()});
+window.addEventListener("focus",pollNow);
+window.addEventListener("online",pollNow);
+window.addEventListener("pageshow",pollNow);
 /* ---------- lobby ---------- */
 $("playFamily").onclick=function(){ac();if(!myName()){nameReturn="s-lobby";show("s-name");return}openLobby()};
 $("nameGo").onclick=function(){var v=$("nameInput").value.trim().split(/\s+/)[0].slice(0,15);
@@ -1011,11 +1102,12 @@ $("nameGo").onclick=function(){var v=$("nameInput").value.trim().split(/\s+/)[0]
  if(nameReturn==="s-settings"){paintSettings();show("s-settings")}else openLobby()};
 function openLobby(){show("s-lobby");$("lobbyHello").textContent="Hello "+myName()+"!";
  registerLoggedPlayer();loadChallengePeople();
- refreshLobby();startPoll(function(){if($("s-lobby").classList.contains("on"))refreshLobby()})}
+ refreshLobby();startPoll(function(){if($("s-lobby").classList.contains("on"))return refreshLobby()},"lobby")}
 /* Logged-in family players for the challenge picker: names from the
    player-profiles board + recent visit boards (same sources the
    splash presence strip and Battleships use), one-word normalised,
-   test/anonymous/self excluded, most recently seen first. Picking a
+   real named only (anonymous/Player N/Test/Pp/self excluded — see
+   isPlaceholderName), most recently seen first. Picking a
    chip fills the exact name the challenge is wired to, so spelling
    can never strand a challenge. */
 var challengePeopleAt=0,knownPeople=[];
@@ -1049,9 +1141,33 @@ function jjhqCanon(map,name){
  while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
    seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
  return n;}
+/* Real named players only in the challenge picker (James, 25 Dec):
+   nameless devices surface on the visit/profile boards as
+   anonymous / Player N, test rows as Test…, and Pp is a
+   renamed-away name that must never come back as a chip. Checked
+   on the raw name (so "Player 42" / "Test Elf" / "Muse Test" are
+   caught before one-word normalising) and again at paint time, so
+   a stale cached picker can never resurrect them either. */
+function isPlaceholderName(n){
+ var s=String(n||"").trim().toLowerCase();
+ if(!s||s==="pp"||s==="someone")return true;
+ if(/^(anonymous|player)[\s\-_]*\d*$/.test(s))return true;
+ if(isTestName(s)||/^test([\s\-_]|\d)/.test(s)||
+    /^test(player|user|account)$/.test(s))return true;
+ return false}
+function realNamedPeople(people){
+ var me=myName().toLowerCase(),seen={},out=[];
+ (Array.isArray(people)?people:[]).forEach(function(p){
+  var raw=String((p&&p.name)||"").trim();
+  var name=raw.split(/\s+/)[0].slice(0,15),key=name.toLowerCase();
+  if(!name||key===me||seen[key]||AI_PLAYERS[raw]||AI_PLAYERS[name]||
+     isPlaceholderName(raw)||isPlaceholderName(name))return;
+  seen[key]=1;out.push({name:name,at:(p&&p.at)||0})});
+ return out}
 function paintChallengePeople(people){
+  people=realNamedPeople(people);
   knownPeople=people.map(function(p){return p.name});
-  var box=$("challengePeople");if(!box)return;
+  var box=$("challengePeople");if(!box)return people;
   box.innerHTML=Object.keys(AI_PLAYERS).map(function(n){
    return '<button type="button" class="personChip'+(aiSelected===n?" sel":"")+'" data-person="__ai__:'+esc(n)+'"><span class="pava">'+robotSVG(n)+'</span>'+esc(n)+' — computer</button>'}).join("")
   +'<button type="button" class="personChip" data-person=""><span class="pava">'+profileAvatarHTML("?")+'</span>Anyone — open game</button>'
@@ -1071,13 +1187,16 @@ function paintChallengePeople(people){
   var cur=($("targetInput").value||"").trim().toLowerCase();
   if(cur)box.querySelectorAll("[data-person]").forEach(function(b){
    b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
-  paintSidePick();}
+  paintSidePick();return people}
 function loadChallengePeople(force){
  /* Instant picker from cache (James, 25 Dec 00:46 PT): Battleships
     renders local state immediately; Connect Four waited on nine
     endpoint boards. Paint cached people now, refresh quietly. */
  try{var cachedPeople=JSON.parse(localStorage.getItem("jjhq_c4_people_cache")||"[]");
-  if(cachedPeople.length&&!knownPeople.length)paintChallengePeople(cachedPeople)}catch(e){}
+  if(Array.isArray(cachedPeople)&&cachedPeople.length&&!knownPeople.length){
+   var cleanCached=paintChallengePeople(cachedPeople);
+   if(cleanCached.length!==cachedPeople.length)
+    localStorage.setItem("jjhq_c4_people_cache",JSON.stringify(cleanCached))}}catch(e){}
  if(!force&&Date.now()-challengePeopleAt<5*60*1000)return;
  challengePeopleAt=Date.now();
  var boards=["player-profiles","visit-splash","visit-christmas","visit-humbird",
@@ -1089,7 +1208,7 @@ function loadChallengePeople(force){
   lists.forEach(function(rows){rows.forEach(function(r){
    var name=jjhqCanon(rmap,r.name);
    var key=name.toLowerCase();
-   if(!name||key===me||key==="anonymous"||key==="player"||key==="someone"||AI_PLAYERS[name]||isTestName(r.name))return;
+   if(!name||key===me||AI_PLAYERS[name]||isPlaceholderName(name)||isTestName(r.name))return;
    var at=Date.parse(r.played_at)||0;
    if(!seen[key]||at>seen[key].at)seen[key]={name:name,at:at};
   })});
@@ -1109,8 +1228,9 @@ $("targetInput").addEventListener("input",function(){
   b.classList.toggle("sel",b.getAttribute("data-person").toLowerCase()===cur)});
  paintSidePick()});
 function chosenTarget(){
- var t=($("targetInput").value||"").trim().split(/\s+/)[0].slice(0,15);
- if(!t||eq(t,myName()))return "";
+ var raw=($("targetInput").value||"").trim();
+ var t=raw.split(/\s+/)[0].slice(0,15);
+ if(!t||eq(t,myName())||isPlaceholderName(raw)||isPlaceholderName(t))return "";
  for(var i=0;i<knownPeople.length;i++)if(eq(knownPeople[i],t))return knownPeople[i];
  return t}
 function paintSidePick(){
@@ -1120,7 +1240,7 @@ function paintSidePick(){
 /* Register this player on the player-profiles board (once a day per
    name) so they show up in everyone else's challenge list even if
    they arrived by deep link and never set a name on the splash. */
-function registerLoggedPlayer(){var name=myName();if(!name||isTestName(name))return;
+function registerLoggedPlayer(){var name=myName();if(!name||isPlaceholderName(name))return;
  var stamp=name+"|"+new Date().toISOString().slice(0,10);
  try{if(localStorage.getItem("jjhq_c4_profile_ping")===stamp)return;
   localStorage.setItem("jjhq_c4_profile_ping",stamp)}catch(e){}
@@ -1155,8 +1275,9 @@ function bellIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d=
 function gearIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l2.6 5.2 5.6-1.7 1 5.8 5.8 1-1.7 5.6L42.5 24l-5.2 2.6 1.7 5.6-5.8 1-1 5.8-5.6-1.7L24 43l-2.6-5.2-5.6 1.7-1-5.8-5.8-1 1.7-5.6L5.5 24l5.2-2.6L9 15.8l5.8-1 1-5.8 5.6 1.7z" fill="#ffd166" stroke="#9a6203" stroke-width="2"/><circle cx="24" cy="24" r="7.5" fill="#14532d" stroke="#fff3c4" stroke-width="2.5"/></svg>'}
 function trashIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 14h28M18 14V8h12v6M13 14l2 28h18l2-28" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 21v14M28 21v14" stroke="currentColor" stroke-width="4.4" stroke-linecap="round"/></svg>'}
 function checkIcon(){return '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 25l11 11L41 12" fill="none" stroke="#7CFC9B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
-function remindBtnInner(g,me,sent){var n=reminderCount(g,me);
- return (sent?checkIcon():bellIcon())+(n?'<span class="cnt">'+n+'\u00d7</span>':"")}
+/* No reminder count on the bell (James, 25 Dec — the count badge is
+   gone); the bell alone, or a tick once sent. */
+function remindBtnInner(g,me,sent){return sent?checkIcon():bellIcon()}
 function turnToolsHTML(g,me,showTrash){var opp=oppOf(g,me),h='<span class="turnTools">';
  if(canRemind(g,me)){var sent=Date.now()-remindedAt(g.gid)<1500;
   if(sent||nudgeAvailable(g,me))
@@ -1186,16 +1307,10 @@ function canRemind(g,me){var opp=oppOf(g,me);
 function remindedAt(gid){try{return (JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{})[gid]||0}catch(e){return 0}}
 function markReminded(gid){try{var m=JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{};
  m[gid]=Date.now();localStorage.setItem("jjhq_c4_reminded",JSON.stringify(m))}catch(e){}}
-function reminderCount(g,me){var opp=oppOf(g,me);
- return (g.reminders||[]).filter(function(r){
-  return eq(r.by,me)&&eq(r.to,opp)&&(r.n==null||r.n===g.moves.length)}).length}
-function remindLabel(g,me,sent){var opp=oppOf(g,me),n=reminderCount(g,me);
- return sent?("Reminder sent ✓"+(n?" ("+n+"×)":""))
-  :("🔔 Remind "+opp+(n?" ("+n+"×)":""))}
 function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind(g,me))return;
  if(!nudgeAvailable(g,me))return;
  markNudged(opp,g);markReminded(g.gid);
- setTimeout(function(){if(typeof refreshLobby==="function")refreshLobby()},NUDGE_CD_MS+600);
+ setTimeout(function(){if(typeof refreshLobby==="function")refreshLobby(true)},NUDGE_CD_MS+600);
  if(!g.reminders)g.reminders=[];
  var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
  g.reminders.push(optimistic);
@@ -1229,9 +1344,9 @@ function deleteGame(g,after,btn,confirmed){var me=myName(),opp=oppOf(g,me);
  if(!btn&&!confirmed&&!confirm(finished?"Remove this finished game?"
    :opp?("Exit and delete? "+opp+" will be told."):"Delete this waiting game?"))return;
  hideGame(g.gid);
- if(finished){if(after)after();else refreshLobby();return}
+ if(finished){if(after)after();else refreshLobby(true);return}
  post({t:"delete",gid:g.gid,to:opp||null},
-  "c4-delete-"+g.gid+"-"+me).then(function(){if(after)after();else refreshLobby()})}
+  "c4-delete-"+g.gid+"-"+me).then(function(){if(after)after();else refreshLobby(true)})}
 function noticeFor(g,me){
  if(!g.deletedBy||eq(g.deletedBy,me))return null;
  if(!(eq(g.guest,me)||eq(g.target,me)||eq(g.host,me)))return null;
@@ -1266,9 +1381,13 @@ function openGameRowHTML(g){
    var lbl=esc(g.host)+' is '+sideLabel(g.hostSide)+' — you\'d be '+sideLabel(other(g.hostSide))+" · first piece already dropped — your turn!";
    return '<button class="gameRow" data-join="'+g.gid+'"><span class="ava"><span class="profAva">'+profileAvatarHTML(g.host)+'</span><span class="sideBadge">'+pieceSVG(other(g.hostSide))+'</span></span><span class="who"><b>'+lbl+'</b><small>'+piecesLabel(g.moves.length)+'</small></span><span class="pill">Join</span></button>'}
 var lobbyRefreshing=false,lastLobbySig="";
-function lobbySig(rows){return rows.length+"|"+(rows.length?String(rows[rows.length-1].run_id||rows[rows.length-1].played_at||""):"")}
-function paintLobby(rows){
- var sig=lobbySig(rows);if(sig===lastLobbySig&&lobbyGames&&Object.keys(lobbyGames).length)return;
+function lobbySig(rows){
+ var ai="";try{ai=localStorage.getItem("jjhq_c4_ai_game")||""}catch(e){}
+ return rows.length+"|"+(rows.length?String(rows[rows.length-1].run_id||rows[rows.length-1].played_at||""):"")
+  +"|"+myName()+"|"+hiddenGames().join(",")+"|"+seenNotices().join(",")+"|"+ai}
+function paintLobby(rows,force){
+ var sig=lobbySig(rows);
+ if(!force&&sig===lastLobbySig&&lobbyGames&&Object.keys(lobbyGames).length)return;
  lastLobbySig=sig;
  var games=buildGames(rows),me=myName(),mine=[],open=[],challenges=[],notices=[];lobbyGames=games;
  Object.keys(games).forEach(function(k){var g=games[k];
@@ -1292,16 +1411,26 @@ function paintLobby(rows){
  document.querySelectorAll("[data-notice]").forEach(function(b){b.onclick=function(){
    var seen=seenNotices(),key=b.getAttribute("data-notice");
    if(seen.indexOf(key)<0)seen.push(key);
-   storeList("jjhq_c4_notice_seen",seen);refreshLobby()}});
+   storeList("jjhq_c4_notice_seen",seen);refreshLobby(true)}});
  challenges.sort(function(a,b){return String(a.created).localeCompare(String(b.created))});
  mine.sort(function(a,b){
    var rank=function(g){return pendingChallengeFor(g,me)?0:(!g.over&&eq(g.turn,me)?1:2)};
    return rank(a)-rank(b)||String(b.created).localeCompare(String(a.created))});
  open.sort(function(a,b){return String(b.created).localeCompare(String(a.created))});
  var aiG=loadAiGame();
- var aiRow=aiG?myGameRowHTML(aiG,me).replace('data-gid="'+aiG.gid+'"','data-ai-game="1"').replace(/<button type="button" class="iconTool rowGear"[^<]*<\/button>/,""):"";
- $("myGames").innerHTML=(aiRow+mine.map(function(g){return myGameRowHTML(g,me)}).join(""))
-  ||'<p class="empty">No games yet — start one below, or join a waiting game!</p>';
+ function rowHTML(g){var h=myGameRowHTML(g,me);
+  return g.ai?h.replace('data-gid="'+g.gid+'"','data-ai-game="1"').replace(/<button type="button" class="iconTool rowGear"[\s\S]*?<\/button>/,""):h}
+ /* Finished/won games leave Your games (James, 25 Dec): live games
+    only up top, finished ones in their own Finished card below. */
+ var mineLive=mine.filter(function(g){return !g.over});
+ var mineDone=mine.filter(function(g){return !!g.over});
+ var liveRows=(aiG&&!aiG.over?[aiG]:[]).concat(mineLive);
+ var doneRows=(aiG&&aiG.over?[aiG]:[]).concat(mineDone).slice(0,12);
+ $("myGames").innerHTML=liveRows.map(rowHTML).join("")
+  ||(doneRows.length?'<p class="empty">No live games — finished games are below. Start a new one!</p>'
+    :'<p class="empty">No games yet — start one below, or join a waiting game!</p>');
+ var fc=$("finishedCard"),fg=$("finishedGames");
+ if(fc&&fg){fg.innerHTML=doneRows.map(rowHTML).join("");fc.hidden=!doneRows.length}
  $("openGames").innerHTML=open.length?open.map(openGameRowHTML).join("")
   :'<p class="empty">Nobody waiting right now — start a game and family can join you!</p>';
  /* Open games on the entry home, like Battleships (James, 24 Dec
@@ -1311,8 +1440,7 @@ function paintLobby(rows){
     as "none right now", not as a missing feature. */
  var eg=$("entryGames"),live=mine.filter(function(g){return !g.over});
   if(aiG&&!aiG.over)live=[aiG].concat(live);
- if(eg){var rowsHtml=live.map(function(g){var h=myGameRowHTML(g,me);
-    return g.ai?h.replace('data-gid="'+g.gid+'"','data-ai-game="1"').replace(/<button type="button" class="iconTool rowGear"[\s\S]*?<\/button>/,""):h}).join("")
+ if(eg){var rowsHtml=live.map(rowHTML).join("")
    +open.map(openGameRowHTML).join("");
   eg.innerHTML='<h2>Open games</h2>'+(rowsHtml||'<p class="empty">No open games right now — tap Play to start one!</p>')}
  document.querySelectorAll("[data-gid]").forEach(function(b){b.onclick=function(){if(!myName()){nameReturn="s-lobby";show("s-name");return}openFamilyGame(b.getAttribute("data-gid"))}});
@@ -1327,20 +1455,21 @@ function paintLobby(rows){
    armedDelete={gid:null,until:0};paintSettings();show("s-settings")}});
  paintChallengeModal(challenges.length?challenges[0]:null);
 }
-function refreshLobby(){
+function refreshLobby(force){
  /* Instant ongoing games from cache, sync quietly behind (James,
     25 Dec 00:46 PT) — same pattern as Battleships local games.
     Previously the lobby/entry waited on the Apps Script endpoint
     before painting anything, hence the slow load. */
  try{var cachedRows=JSON.parse(localStorage.getItem("jjhq_c4_rows_cache")||"null");
-  if(cachedRows&&cachedRows.length)paintLobby(cachedRows)}catch(e){}
- if(lobbyRefreshing)return;lobbyRefreshing=true;
- fetchRows().then(function(rows){lobbyRefreshing=false;
+  if(cachedRows&&cachedRows.length)paintLobby(cachedRows,force)}catch(e){}
+ if(lobbyRefreshing&&!force)return lobbyRefreshing;
+ var p=fetchRows().then(function(rows){if(lobbyRefreshing===p)lobbyRefreshing=false;
  if(rows===null){if(lastLobbySig)return;
   $("myGames").innerHTML='<p class="empty">Couldn\'t reach the family games — check your connection.</p>';$("openGames").innerHTML="";
   var eg0=$("entryGames");if(eg0)eg0.innerHTML='<h2>Open games</h2><p class="empty">Couldn\'t reach the family games — check your connection, then reopen Connect Four.</p>';return}
  try{localStorage.setItem("jjhq_c4_rows_cache",JSON.stringify(rows))}catch(e){}
- paintLobby(rows)})}
+ paintLobby(rows,force)});
+ lobbyRefreshing=p;return p}
 /* Forced choice: a challenge prompt with only Accept / Deny — no
    close button, it stays until they decide (next challenge queues
    behind it). */
@@ -1499,9 +1628,11 @@ function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"
 /* ---------- game screen ---------- */
 function hideChallengeModal(){var box=$("challengeModal");if(box){box.hidden=true;box.innerHTML=""}challengeModalGid=null}
 function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
- loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")refreshGame()})}
-function refreshGame(){if(!mode||mode.kind!=="family")return;
- fetchRows().then(function(rows){if(rows===null||!mode||mode.kind!=="family")return;
+ loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")return refreshGame()},"game")}
+function refreshGame(){if(!mode||mode.kind!=="family")return Promise.resolve();
+ var gid=mode.gid;
+ return fetchRows().then(function(rows){
+  if(rows===null||!mode||mode.kind!=="family"||mode.gid!==gid)return;
   var g=buildGames(rows)[mode.gid];
   if(!g){$("status").textContent="Setting up your game…";return}
   var me=myName(),mySide=sideOf(g,me);
@@ -1820,8 +1951,12 @@ function render(board,opts){
   bd.appendChild(cell)}
  sliderState={canPlay:!!opts.canPlay,side:opts.sliderSide||"elf",board:board};
  if(!sliderDrag)paintSlider();
- var lastSide=(mode&&mode.g&&mode.g.moves.length)?sideOf(mode.g,mode.g.moves[mode.g.moves.length-1].by):null;
- var three=!opts.winCells&&lastSide&&threeInRow(board,lastSide,opts.lastCol);
+ var lastMove=(mode&&mode.g&&mode.g.moves.length)?mode.g.moves[mode.g.moves.length-1]:null;
+ var lastSide=lastMove?sideOf(mode.g,lastMove.by):null;
+ /* "Nearly!" / three-in-a-row is only for YOUR move (James, 25 Dec):
+    when the opponent makes three it is their nearly, not yours —
+    no banner, no speech bubble, no three sound. */
+ var three=!opts.winCells&&lastSide&&eq(lastMove.by,myName())&&threeInRow(board,lastSide,opts.lastCol);
  $("banner").textContent=opts.banner||(opts.winCells?"Four in a row!":three?"Three in a row!":"");
  if(three&&mode&&mode.threeAt!==mode.g.moves.length){mode.threeAt=mode.g.moves.length;setTimeout(sndThree,480)}
  if(willAnimate&&lastSide)reactToDrop(board,opts.lastCol,lastSide,three,opts.winCells);
@@ -1879,7 +2014,7 @@ function playCol(col){ac();
  render(g.board,{title:esc(g.host)+" vs "+esc(g.guest||"…"),status:familyStatus(g,myName()),
   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
  paintGameBtns(g,myName());
- post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){setTimeout(refreshGame,600)});
+ post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){refreshGame()});
 }
 /* Turn-reminder deep links (James, 24 Dec 15:27 PT): the site-wide
    toast sends people straight into the waiting game — a turn opens
@@ -1891,7 +2026,8 @@ function playCol(col){ac();
  else if(!myName())return;
  if(q.get("game"))openFamilyGame(q.get("game"));
  else if(q.get("challenge"))openLobby();
- setInterval(function(){if(!document.hidden&&$("s-entry").classList.contains("on"))refreshLobby()},20000);
+ if(!q.get("game")&&!q.get("challenge"))
+  startPoll(function(){if($("s-entry").classList.contains("on"))return refreshLobby()},"entry");
 }catch(e){}})();
 try{localStorage.setItem("jjhq_played_connect-four","1")}catch(e){}
 </script>

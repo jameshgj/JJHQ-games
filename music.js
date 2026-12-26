@@ -6,47 +6,172 @@
    on tab hide. Background level by design (measured peak ~0.1). */
 (function(){
 "use strict";
-/* Audio resume on EVERY gesture (James, 25 Dec 2026) — identical
-   installer to the one at the top of updates.js, duplicated here
-   because music.js loads before deferred updates.js and start()
-   below creates the music context immediately; without this copy
-   that context (and any SFX context created before updates.js
-   runs) would never be tracked. Guarded by __jjhqAudioResume:
-   whichever file runs first installs, the other no-ops. Patches
-   the AudioContext constructor to track every instance (music +
-   each game's private SFX context) and resumes them all on every
-   pointerdown/touchstart/touchend/click/keydown anywhere. */
+/* Audio resume on EVERY gesture, everywhere (James, 25 Dec 2026;
+   hardened 26 Dec after Critter etc stayed paused despite v337).
+   Why v337 was not enough, in order of likelihood:
+   1. iOS puts contexts in state "interrupted" (call/Siri/speech/
+      mic/tab switch). Every game's ensureAudio() only resumes
+      state==="suspended", never "interrupted" — so only this
+      shared tracker can revive an interrupted SFX context, and
+      only if it knows about it.
+   2. It may not know: SFX contexts are private per game, created
+      lazily via new (window.AudioContext||webkitAudioContext)().
+      If assigning window.AudioContext does not stick (WebKit) or
+      a context was created before this file ran (shared scripts
+      sit at the END of every game page, after the game code, and
+      updates.js is deferred), the constructor patch never sees
+      it. Music survived because music.js track()s its context
+      explicitly and its tick retries resume — SFX had neither.
+      Fix: also wrap AudioContext.prototype node-creation/resume
+      methods; the first time a pre-existing context is USED,
+      `this` reveals it, we track it and resume it if a gesture
+      just happened. That discovers contexts no constructor
+      patch can reach.
+   3. iOS silent switch: WebAudio alone is "ambient" and stays
+      silent (context running, clicking changes nothing) until
+      an <audio> element claims the playback session. On a
+      gesture we play a 50ms silent clip (not on mic games,
+      where it could fight getUserMedia) once per page and
+      again whenever a context is found interrupted/suspended.
+   Resume triggers: pointerdown/up, touchstart/end, mousedown/up,
+   click, keydown, gesturestart (capture, so game handlers that
+   stopPropagation/preventDefault cannot starve it), plus
+   visibilitychange->visible, focus, pageshow, and per-context
+   statechange with timed retries (resume() during an active
+   interruption rejects or no-ops; the retry after it ends is
+   what brings sound back without needing another tap).
+   No game intentionally suspend()s its context (checked all
+   pages), so auto-resume cannot un-mute anything: mute is gain.
+   Identical installer at the top of music.js and updates.js;
+   whichever runs first installs v2, the other no-ops (a cached
+   v1 from either file is upgraded, sharing the contexts list).
+   OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume)return;
-  var Orig=window.AudioContext||window.webkitAudioContext;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=2)return;
+  var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
+    window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
-  var lastGesture=0;
-  function track(ctx){if(ctx&&contexts.indexOf(ctx)<0)contexts.push(ctx);return ctx}
+  var seen=(typeof WeakSet!=="undefined")?new WeakSet():null;
+  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false;
+  var seg=location.pathname.split("/").filter(Boolean);
+  var slug=seg[seg.length-1]==="index.html"?seg[seg.length-2]:seg[seg.length-1];
+  var micGame=(slug==="humbird"||slug==="red-light"||slug==="talk-draw");
+  function retry(ctx,delay){
+    setTimeout(function(){if(!document.hidden)resumeOne(ctx)},delay)}
+  function track(ctx){
+    if(!ctx||typeof ctx.resume!=="function")return ctx;
+    if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
+    else if(contexts.indexOf(ctx)>=0)return ctx;
+    contexts.push(ctx);
+    try{ctx.addEventListener("statechange",function(){
+      if(ctx.state==="interrupted"||ctx.state==="suspended"){
+        /* Interruption may still be active: retry as it ends,
+           and immediately if the player just tapped. */
+        if(Date.now()-lastGesture<2000)resumeOne(ctx);
+        retry(ctx,350);retry(ctx,1400);retry(ctx,3500);
+      }})}catch(e){}
+    return ctx}
   function resumeOne(ctx){
     try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
-      var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
-  function resumeAll(){
-    lastGesture=Date.now();
+      var p=ctx.resume();
+      if(p&&p.catch)p.catch(function(){retry(ctx,600)})}}catch(e){}}
+  function unlockSession(force){
+    if(micGame||document.hidden)return;
+    var now=Date.now();
+    if(!force&&now-lastUnlock<4000)return;
+    lastUnlock=now;
+    try{
+      if(!unlockEl){
+        unlockEl=document.createElement("audio");
+        unlockEl.setAttribute("playsinline","");
+        unlockEl.preload="auto";
+        unlockEl.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg600";
+      }
+      var p=unlockEl.play();
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}}
+  function resumeAll(fromGesture){
+    if(fromGesture)lastGesture=Date.now();
+    var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
-      resumeOne(contexts[i])}}
-  window.__jjhqAudioResume={contexts:contexts,track:track,resumeAll:resumeAll,
-    states:function(){return contexts.map(function(c){return c.state})}};
-  if(Orig&&!Orig.__jjhqTracked){
+      if(contexts[i].state!=="running")stuck=true;
+      resumeOne(contexts[i])}
+    /* First gesture on the page, or a context is stuck: claim
+       the playback session so the silent switch cannot keep
+       WebAudio muted while every state reads "running". */
+    if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
+    return contexts.map(function(c){return c.state})}
+  window.__jjhqAudioResume={v:2,contexts:contexts,track:track,
+    resumeAll:resumeAll,resume:resumeAll,
+    states:function(){return contexts.map(function(c){return c.state})},
+    patched:function(){return patched}};
+  if(Orig&&Orig.prototype){
+    /* Discover contexts created before this file ran (or where
+       the constructor assignment below does not stick): wrap
+       the methods every sound path calls. Cheap: one WeakSet
+       lookup per node creation. */
+    if(!Orig.prototype.__jjhqWrapped){
+      try{Object.defineProperty(Orig.prototype,"__jjhqWrapped",
+        {value:true,configurable:true})}catch(e){}
+      ["createGain","createOscillator","createBufferSource",
+       "createDynamicsCompressor","createBiquadFilter",
+       "createAnalyser","createConvolver","createDelay",
+       "createWaveShaper","createStereoPanner",
+       "createMediaStreamSource","createMediaElementSource",
+       "decodeAudioData"].forEach(function(name){
+        var orig=Orig.prototype[name];
+        if(typeof orig!=="function")return;
+        Orig.prototype[name]=function(){
+          var fresh=!(seen&&seen.has(this));
+          track(this);
+          if(fresh&&this.state!=="running"&&
+             (Date.now()-lastGesture<2500||
+              (navigator.userActivation&&
+               navigator.userActivation.hasBeenActive)))
+            resumeOne(this);
+          return orig.apply(this,arguments)}});
+      var origResume=Orig.prototype.resume;
+      if(typeof origResume==="function"){
+        Orig.prototype.resume=function(){
+          track(this);
+          var p;
+          try{p=origResume.apply(this,arguments)}catch(e){throw e}
+          /* A resume issued mid-interruption rejects/no-ops and
+             the game never asks again (it only checks for
+             "suspended"): retry once the interruption ends. */
+          if(p&&p.catch){var self=this;
+            p.catch(function(){retry(self,600);retry(self,2000)})}
+          return p}}
+    }
     var Tracked=function(opts){
       var ctx=opts?new Orig(opts):new Orig();
       track(ctx);
-      if(Date.now()-lastGesture<1500||
+      /* Created in/just after a gesture (a game's SFX context
+         lazily on first tap, after our capture handler already
+         ran) or any time after the player has interacted:
+         resume immediately so it doesn't sit suspended or
+         interrupted until the next tap. */
+      if(Date.now()-lastGesture<2500||
          (navigator.userActivation&&navigator.userActivation.hasBeenActive))
         resumeOne(ctx);
       return ctx};
-    Tracked.prototype=Orig.prototype;
+    Tracked.prototype=Orig.prototype; /* instanceof both ways */
     Tracked.__jjhqTracked=true;Tracked.__jjhqOriginal=Orig;
     try{window.AudioContext=Tracked}catch(e){}
     try{if(window.webkitAudioContext)window.webkitAudioContext=Tracked}catch(e){}
+    patched=(window.AudioContext===Tracked);
   }
-  ["pointerdown","touchstart","touchend","click","keydown"].forEach(function(ev){
-    document.addEventListener(ev,resumeAll,{capture:true,passive:true})});
+  ["pointerdown","pointerup","touchstart","touchend","mousedown",
+   "mouseup","click","keydown","gesturestart"].forEach(function(ev){
+    document.addEventListener(ev,function(){resumeAll(true)},
+      {capture:true,passive:true})});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){resumeAll(false);
+      contexts.forEach(function(c){retry(c,400);retry(c,1600)})}});
+  window.addEventListener("focus",function(){resumeAll(false)});
+  window.addEventListener("pageshow",function(){resumeAll(false);
+    contexts.forEach(function(c){retry(c,400)})});
 })();
 var M=function(m){return 440*Math.pow(2,(m-69)/12)};
 /* chords: [bassMidi, [chordMidi...]]  melody bars: [beat,midi,beats] */
@@ -362,8 +487,13 @@ function start(name){
      leave the context suspended/interrupted; resume on the tick so
      music returns by itself instead of staying stopped. */
   /* Resume even while muted: level() keeps gain at 0, and the
-     context is then already running the moment they unmute. */
-  if(cur.started&&ac.state!=="running"&&!document.hidden){
+     context is then already running the moment they unmute.
+     Also resume before started once the player has interacted
+     at all (26 Dec: an interrupted context with started=false
+     was never retried by the tick, only by the next tap). */
+  if(ac.state!=="running"&&!document.hidden&&
+     (cur.started||(navigator.userActivation&&
+      navigator.userActivation.hasBeenActive))){
    try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}}
   var lv=level();
   cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
@@ -382,20 +512,25 @@ function start(name){
      otherwise unmuting left music unstarted until one more tap,
      because this capture handler ran before the unmute toggle. */
   cur.started=true;tick()}
- ["pointerdown","touchend","click"].forEach(function(ev){
+ ["pointerdown","pointerup","touchstart","touchend","click"].forEach(function(ev){
   document.addEventListener(ev,gesture,{capture:true,passive:true})});
  document.addEventListener("keydown",gesture,{capture:true});
  /* No click-duck (James, 25 Dec: music not noticed): tapping Play
     used to duck/silence the loop before it was ever heard. Gameplay
     ducking is by the DUCK screen selectors only. */
  document.addEventListener("visibilitychange",tick);
- try{ac.onstatechange=function(){tick()}}catch(e){}
+ window.addEventListener("pageshow",tick);
+ window.addEventListener("focus",tick);
+ try{ac.addEventListener("statechange",function(){
+  tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}
  cur.tick=tick;cur.levelFn=level;
  cur.timer=setInterval(tick,420);
  window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},
   level:level,state:function(){return ac.state},context:function(){return ac},
   gain:function(){return cur.master.gain.value},
-  started:function(){return !!cur.started},bar:function(){return cur.bar}};
+  started:function(){return !!cur.started},bar:function(){return cur.bar},
+  resume:function(){gesture();
+   if(window.__jjhqAudioResume)window.__jjhqAudioResume.resumeAll(true)}};
 }
 
 /* Switch the playing loop to another theme (e.g. a new HumBird level)
@@ -419,6 +554,8 @@ function setTheme(name,opts){
  if(cur.tick)cur.tick();
  return true}
 window.JJHQMusic={start:start,setTheme:setTheme,switchTheme:setTheme,themes:T,
+ resume:function(){if(window.__jjhqMusic)window.__jjhqMusic.resume();
+  else if(window.__jjhqAudioResume)window.__jjhqAudioResume.resumeAll(true)},
  current:function(){return cur?cur.name:null},
  renderOffline:function(name,bars){
   var th=T[name],beat=60/th.bpm,dur=beat*th.bpb*(bars||8)+2;

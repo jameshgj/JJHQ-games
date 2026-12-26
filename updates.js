@@ -17,46 +17,153 @@
    data-update="<slug>" on the tile. */
 (function(){
 "use strict";
-/* Audio resume on EVERY gesture, everywhere (James, 25 Dec 2026):
-   iOS suspends/interrupts AudioContexts (calls, Siri, tab switch,
-   silent-switch flips) and a context created before the first tap
-   starts suspended — music or SFX then stay silent until something
-   happens to resume that exact context. Every game creates its SFX
-   context lazily via new (window.AudioContext||webkitAudioContext)()
-   into a private variable, so patch the constructor to track every
-   instance (music, game SFX, dismiss pop) and resume them all on
-   every pointerdown/touchstart/touchend/click/keydown anywhere.
-   Identical installer at the top of music.js (it loads before this
-   deferred file, and JJHQMusic.start() creates the music context
-   immediately); the __jjhqAudioResume guard makes whichever runs
-   second a no-op, so no double patch / double listeners. Resuming
-   a muted game's context is silent — gain/mute gating is unchanged.
+/* Audio resume on EVERY gesture, everywhere (James, 25 Dec 2026;
+   hardened 26 Dec after Critter etc stayed paused despite v337).
+   Why v337 was not enough, in order of likelihood:
+   1. iOS puts contexts in state "interrupted" (call/Siri/speech/
+      mic/tab switch). Every game's ensureAudio() only resumes
+      state==="suspended", never "interrupted" — so only this
+      shared tracker can revive an interrupted SFX context, and
+      only if it knows about it.
+   2. It may not know: SFX contexts are private per game, created
+      lazily via new (window.AudioContext||webkitAudioContext)().
+      If assigning window.AudioContext does not stick (WebKit) or
+      a context was created before this file ran (shared scripts
+      sit at the END of every game page, after the game code, and
+      updates.js is deferred), the constructor patch never sees
+      it. Music survived because music.js track()s its context
+      explicitly and its tick retries resume — SFX had neither.
+      Fix: also wrap AudioContext.prototype node-creation/resume
+      methods; the first time a pre-existing context is USED,
+      `this` reveals it, we track it and resume it if a gesture
+      just happened. That discovers contexts no constructor
+      patch can reach.
+   3. iOS silent switch: WebAudio alone is "ambient" and stays
+      silent (context running, clicking changes nothing) until
+      an <audio> element claims the playback session. On a
+      gesture we play a 50ms silent clip (not on mic games,
+      where it could fight getUserMedia) once per page and
+      again whenever a context is found interrupted/suspended.
+   Resume triggers: pointerdown/up, touchstart/end, mousedown/up,
+   click, keydown, gesturestart (capture, so game handlers that
+   stopPropagation/preventDefault cannot starve it), plus
+   visibilitychange->visible, focus, pageshow, and per-context
+   statechange with timed retries (resume() during an active
+   interruption rejects or no-ops; the retry after it ends is
+   what brings sound back without needing another tap).
+   No game intentionally suspend()s its context (checked all
+   pages), so auto-resume cannot un-mute anything: mute is gain.
+   Identical installer at the top of music.js and updates.js;
+   whichever runs first installs v2, the other no-ops (a cached
+   v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume)return;
-  var Orig=window.AudioContext||window.webkitAudioContext;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=2)return;
+  var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
+    window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
-  var lastGesture=0;
-  function track(ctx){if(ctx&&contexts.indexOf(ctx)<0)contexts.push(ctx);return ctx}
+  var seen=(typeof WeakSet!=="undefined")?new WeakSet():null;
+  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false;
+  var seg=location.pathname.split("/").filter(Boolean);
+  var slug=seg[seg.length-1]==="index.html"?seg[seg.length-2]:seg[seg.length-1];
+  var micGame=(slug==="humbird"||slug==="red-light"||slug==="talk-draw");
+  function retry(ctx,delay){
+    setTimeout(function(){if(!document.hidden)resumeOne(ctx)},delay)}
+  function track(ctx){
+    if(!ctx||typeof ctx.resume!=="function")return ctx;
+    if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
+    else if(contexts.indexOf(ctx)>=0)return ctx;
+    contexts.push(ctx);
+    try{ctx.addEventListener("statechange",function(){
+      if(ctx.state==="interrupted"||ctx.state==="suspended"){
+        /* Interruption may still be active: retry as it ends,
+           and immediately if the player just tapped. */
+        if(Date.now()-lastGesture<2000)resumeOne(ctx);
+        retry(ctx,350);retry(ctx,1400);retry(ctx,3500);
+      }})}catch(e){}
+    return ctx}
   function resumeOne(ctx){
     try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
-      var p=ctx.resume();if(p&&p.catch)p.catch(function(){})}}catch(e){}}
-  function resumeAll(){
-    lastGesture=Date.now();
+      var p=ctx.resume();
+      if(p&&p.catch)p.catch(function(){retry(ctx,600)})}}catch(e){}}
+  function unlockSession(force){
+    if(micGame||document.hidden)return;
+    var now=Date.now();
+    if(!force&&now-lastUnlock<4000)return;
+    lastUnlock=now;
+    try{
+      if(!unlockEl){
+        unlockEl=document.createElement("audio");
+        unlockEl.setAttribute("playsinline","");
+        unlockEl.preload="auto";
+        unlockEl.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg600";
+      }
+      var p=unlockEl.play();
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}}
+  function resumeAll(fromGesture){
+    if(fromGesture)lastGesture=Date.now();
+    var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
-      resumeOne(contexts[i])}}
-  window.__jjhqAudioResume={contexts:contexts,track:track,resumeAll:resumeAll,
-    states:function(){return contexts.map(function(c){return c.state})}};
-  if(Orig&&!Orig.__jjhqTracked){
+      if(contexts[i].state!=="running")stuck=true;
+      resumeOne(contexts[i])}
+    /* First gesture on the page, or a context is stuck: claim
+       the playback session so the silent switch cannot keep
+       WebAudio muted while every state reads "running". */
+    if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
+    return contexts.map(function(c){return c.state})}
+  window.__jjhqAudioResume={v:2,contexts:contexts,track:track,
+    resumeAll:resumeAll,resume:resumeAll,
+    states:function(){return contexts.map(function(c){return c.state})},
+    patched:function(){return patched}};
+  if(Orig&&Orig.prototype){
+    /* Discover contexts created before this file ran (or where
+       the constructor assignment below does not stick): wrap
+       the methods every sound path calls. Cheap: one WeakSet
+       lookup per node creation. */
+    if(!Orig.prototype.__jjhqWrapped){
+      try{Object.defineProperty(Orig.prototype,"__jjhqWrapped",
+        {value:true,configurable:true})}catch(e){}
+      ["createGain","createOscillator","createBufferSource",
+       "createDynamicsCompressor","createBiquadFilter",
+       "createAnalyser","createConvolver","createDelay",
+       "createWaveShaper","createStereoPanner",
+       "createMediaStreamSource","createMediaElementSource",
+       "decodeAudioData"].forEach(function(name){
+        var orig=Orig.prototype[name];
+        if(typeof orig!=="function")return;
+        Orig.prototype[name]=function(){
+          var fresh=!(seen&&seen.has(this));
+          track(this);
+          if(fresh&&this.state!=="running"&&
+             (Date.now()-lastGesture<2500||
+              (navigator.userActivation&&
+               navigator.userActivation.hasBeenActive)))
+            resumeOne(this);
+          return orig.apply(this,arguments)}});
+      var origResume=Orig.prototype.resume;
+      if(typeof origResume==="function"){
+        Orig.prototype.resume=function(){
+          track(this);
+          var p;
+          try{p=origResume.apply(this,arguments)}catch(e){throw e}
+          /* A resume issued mid-interruption rejects/no-ops and
+             the game never asks again (it only checks for
+             "suspended"): retry once the interruption ends. */
+          if(p&&p.catch){var self=this;
+            p.catch(function(){retry(self,600);retry(self,2000)})}
+          return p}}
+    }
     var Tracked=function(opts){
       var ctx=opts?new Orig(opts):new Orig();
       track(ctx);
-      /* Created in/just after a gesture (a game's SFX context lazily
-         on first tap, after our capture handler already ran) or any
-         time after the player has interacted: resume immediately so
-         it doesn't sit suspended until the next tap. */
-      if(Date.now()-lastGesture<1500||
+      /* Created in/just after a gesture (a game's SFX context
+         lazily on first tap, after our capture handler already
+         ran) or any time after the player has interacted:
+         resume immediately so it doesn't sit suspended or
+         interrupted until the next tap. */
+      if(Date.now()-lastGesture<2500||
          (navigator.userActivation&&navigator.userActivation.hasBeenActive))
         resumeOne(ctx);
       return ctx};
@@ -64,9 +171,18 @@
     Tracked.__jjhqTracked=true;Tracked.__jjhqOriginal=Orig;
     try{window.AudioContext=Tracked}catch(e){}
     try{if(window.webkitAudioContext)window.webkitAudioContext=Tracked}catch(e){}
+    patched=(window.AudioContext===Tracked);
   }
-  ["pointerdown","touchstart","touchend","click","keydown"].forEach(function(ev){
-    document.addEventListener(ev,resumeAll,{capture:true,passive:true})});
+  ["pointerdown","pointerup","touchstart","touchend","mousedown",
+   "mouseup","click","keydown","gesturestart"].forEach(function(ev){
+    document.addEventListener(ev,function(){resumeAll(true)},
+      {capture:true,passive:true})});
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){resumeAll(false);
+      contexts.forEach(function(c){retry(c,400);retry(c,1600)})}});
+  window.addEventListener("focus",function(){resumeAll(false)});
+  window.addEventListener("pageshow",function(){resumeAll(false);
+    contexts.forEach(function(c){retry(c,400)})});
 })();
 /* Horizontal scroll lock (James, 25 Dec 00:44 PT): page wiggled
    left/right while scrolling. Every page loads updates.js, so lock
@@ -87,9 +203,9 @@ var UPDATES={
   "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
     text:"Swoop, steal chips, SPLAT the tourists!"},
-  "critter-rescue":{id:"2026-12-24-spawn-spacing",kind:"new",keepUntil:"2026-12-27",
-    title:"✨ New game — Critter Rescue, now 30 levels!",
-    text:"30 levels of silly rescuing!"},
+  "critter-rescue":{id:"2026-12-26-35-levels",kind:"new",keepUntil:"2026-12-29",
+    title:"✨ New game — Critter Rescue, now 35 levels!",
+    text:"35 levels of silly rescuing!"},
   "christmas":{id:"2026-12-24-harder-levels",kind:"updated",keepUntil:"2026-12-27",
     title:"🔄 Updated — levels now REALLY get harder!",
     text:"Smaller, faster lights every level!"},
@@ -152,6 +268,152 @@ var UPDATES={
   (document.head||document.documentElement).appendChild(st);
 })();
 
+/* Home/gear chrome normalisation (James, 26 Dec 2026: "home
+   buttons inconsistent left/right end-to-end"). Audit at 393x852
+   of every entry + reachable gameplay screen: most games already
+   run the Battleships cluster (gear x275, home x331, y14, 48px,
+   home right-offset 14) and are left completely untouched.
+   Outliers found: adventure + rock-paper-scissors home top-LEFT
+   with gear top-right; talk-draw home top-left (its grown-up
+   gear is a bottom pill — left there, documented exception);
+   leaderboards home top-left; pocket-pal + tesla-dash home LEFT
+   OF gear (gear outermost); christmas onboarding home top-left
+   because Skip owns top-right. Rather than edit 22 game files,
+   this shared pass pins only outlier chrome to the standard
+   cluster: home fixed top-right (right 14, top safe+14, size
+   and artwork unchanged), gear immediately left of it (8px gap,
+   vertically centred). It re-runs on screen changes, so
+   gameplay/HUD copies normalise when their screen shows.
+   Guard rails: only small (36-72px) icon chrome in the top
+   130px is touched — big "Home" result chips, back buttons,
+   book page-turners and bottom pills are never moved. If a
+   visible control already owns the target corner (christmas
+   onboarding Skip, a sheet close X), home slots immediately
+   left of it instead of covering it, and re-pins to the corner
+   once that control goes away. Homepage has no home button. */
+(function(){
+  if(window.__jjhqHomeNorm)return;window.__jjhqHomeNorm=1;
+  var seg=location.pathname.split("/").filter(Boolean);
+  if(seg[seg.length-1]==="index.html")seg.pop();
+  var slug=seg[seg.length-1]||"";
+  if(!slug||slug==="JJHQ-games")return;
+  function isHome(el){
+    if(el.querySelector&&el.querySelector(".jjhq-ginger-home"))return true;
+    if(/(^|\s)(jjhq-home|jjhq-home-inline|home-pill|homepill|homeBtn|home-btn)(\s|$)/.test(el.className||""))return true;
+    if(el.id==="home"&&/(^|\s)pill(\s|$)/.test(el.className||""))return true;
+    return /^(home|back to jjhq)/i.test(el.getAttribute("aria-label")||"")}
+  function isGear(el){
+    if(/(^|\s)(gearBtn|gear-btn|entryGear|open-settings)(\s|$)/.test(el.className||""))return true;
+    if(/^(gearBtn|gear-btn|entryGear|settingsBtn|open-settings|pagesToggle|gear-entry|gearBtnEntry)$/.test(el.id||""))return true;
+    return /^(settings|game settings|battle settings|open settings|settings and|how to play and settings)/i.test(el.getAttribute("aria-label")||"")}
+  function rect(el){return el.getBoundingClientRect()}
+  function chrome(el){
+    var r=rect(el),cs=getComputedStyle(el);
+    return r.width>=36&&r.width<=72&&r.height>=36&&r.height<=72&&
+      r.top>-12&&r.top<130&&r.left>-12&&r.left<innerWidth&&
+      cs.display!=="none"&&cs.visibility!=="hidden"&&cs.opacity!=="0"}
+  function pin(el,right,topExtra){
+    /* A transformed/filtered ancestor would make position:fixed
+       relative to it, not the viewport: reparent to body then.
+       Home is a plain link and gear handlers are on the button
+       itself in every game, so the move is behaviour-neutral. */
+    var p=el.parentElement,need=false;
+    while(p&&p!==document.body){
+      var cs=getComputedStyle(p);
+      if(cs.transform!=="none"||cs.filter!=="none"||
+         cs.perspective!=="none"||/layout|paint/.test(cs.contain||""))
+        {need=true;break}
+      p=p.parentElement}
+    if(need&&el.parentElement!==document.body)document.body.appendChild(el);
+    var s=el.style;
+    s.setProperty("position","fixed","important");
+    s.setProperty("top","calc(env(safe-area-inset-top,0px) + "+topExtra+"px)","important");
+    s.setProperty("right",right+"px","important");
+    s.setProperty("left","auto","important");
+    s.setProperty("bottom","auto","important");
+    s.setProperty("margin","0","important");
+    s.setProperty("z-index","90","important");
+    s.setProperty("flex","none","important");
+    el.setAttribute("data-jjhq-norm","1")}
+  function blocker(home,gear,target){
+    var els=document.querySelectorAll("a,button,[role=button]");
+    for(var i=0;i<els.length;i++){
+      var el=els[i];
+      if(el===home||el===gear)continue;
+      if(el.contains(home)||home.contains(el))continue;
+      if(el.closest&&el.closest("#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast"))continue;
+      var r=rect(el),cs=getComputedStyle(el);
+      if(r.width<24||r.height<24||cs.display==="none"||cs.visibility==="hidden")continue;
+      if(r.left<target.right&&r.right>target.left&&
+         r.top<target.bottom&&r.bottom>target.top)return el}
+    return null}
+  var running=false;
+  function normalize(){
+    if(running||!document.body)return;running=true;
+    try{
+      var els=document.querySelectorAll("a,button,[role=button]");
+      var homes=[],gears=[],i,el;
+      for(i=0;i<els.length;i++){el=els[i];
+        if(isHome(el)&&chrome(el))homes.push(el);
+        else if(isGear(el)&&chrome(el))gears.push(el)}
+      homes.forEach(function(home){
+        var hr=rect(home),vw=innerWidth;
+        var gear=null,best=1e9;
+        gears.forEach(function(g){
+          var gr=rect(g);
+          if(Math.abs(gr.top-hr.top)<28&&
+             Math.abs(gr.left-hr.left)<best){best=Math.abs(gr.left-hr.left);gear=g}});
+        var gr=gear?rect(gear):null;
+        var homeRight=vw-hr.right;
+        var settled=homeRight<=22&&hr.top>=-2&&hr.top<=26&&
+          (!gear||(gr.right<=hr.left+2&&hr.left-gr.right<=26&&
+                    Math.abs(gr.top-hr.top)<=10));
+        if(settled&&!home.hasAttribute("data-jjhq-shifted"))return;
+        /* Target: standard corner, unless another control owns
+           it (Skip/close), in which case slot left of that. */
+        var right=14,w=hr.width,h=hr.height;
+        var target={left:vw-right-w,right:vw-right,top:14,bottom:14+h};
+        var block=blocker(home,gear,target);
+        if(block){
+          var br=rect(block);
+          right=Math.max(14,vw-(br.left-8));
+          home.setAttribute("data-jjhq-shifted","1");
+        }else home.removeAttribute("data-jjhq-shifted");
+        var wasInFlow=/^(static|relative)$/.test(getComputedStyle(home).position);
+        var parent=home.parentElement;
+        pin(home,right,14);
+        /* In-flow header chrome pinned fixed leaves the centred
+           title running under the cluster (adventure/rock-paper
+           titles clipped by the gear): reserve the cluster width
+           on the header row so the title centres clear of it.
+           Skipped when shifted for a Skip/close control, whose
+           row must not move. */
+        if(wasInFlow&&!block&&parent&&parent!==document.body){
+          var reserve=right+w+(gear?rect(gear).width+8:0)+6;
+          parent.style.setProperty("padding-right",reserve+"px","important");
+          parent.style.setProperty("box-sizing","border-box","important");}
+        if(gear){
+          var gw=gr.width,gh=gr.height;
+          pin(gear,right+w+8,Math.round(14+(h-gh)/2));
+        }
+      });
+    }catch(e){}
+    running=false}
+  window.__jjhqNormalizeChrome=normalize;
+  normalize();
+  window.addEventListener("load",normalize);
+  document.addEventListener("pointerup",function(){
+    setTimeout(normalize,350)},{capture:true,passive:true});
+  document.addEventListener("click",function(){
+    setTimeout(normalize,350)},{capture:true,passive:true});
+  var queued=false;
+  function queue(){if(queued)return;queued=true;
+    setTimeout(function(){queued=false;normalize()},400)}
+  try{new MutationObserver(queue).observe(document.documentElement,
+    {childList:true,subtree:true,attributes:true,
+     attributeFilter:["class","hidden"]})}catch(e){}
+  setInterval(normalize,2500);
+})();
 /* Notification dismiss noise (James, 25 Dec): a soft pop-swish every
    time a notification is removed — manual ✕, deny, hi-back, toast
    dismiss, or auto-removed after action was taken — so clearing a
@@ -203,6 +465,216 @@ var UPDATES={
     }catch(e){}
   };
 })();
+/* Canonical names + test scrub + coarse presence meta
+   (James, 26 Dec 2026). Pp was James's rename-test name and kept
+   resurfacing as a separate player (Connect Four picker, ongoing
+   games, presence): the rename map that Battleships/Connect
+   Four/leaderboards each build privately now also lives here,
+   shared, seeded with pp->James and merged with the dynamic map
+   from player-profiles (previous_name + per-device name-set
+   sequence, same algorithm/cutoff as the games). The merged map
+   is written back to the jjhq_lb_renames cache those pages read,
+   window.JJHQNames exposes canon()/isScrubbed()/coarseMeta() for
+   game files to adopt, and a DOM pass rewrites any rendered
+   "Pp" reference (picker chips, vs lines, presence pills) to
+   James without editing game files. Player 60 (the anonymous
+   label of a test device) and test names are scrubbed from
+   display here and from future presence/visit/playtime posts;
+   counts computed inside index.html/game files still need those
+   files to call JJHQNames.isScrubbed() — flagged to parent.
+   Coarse region/device (future rows only): presence, visit,
+   name-set and playtime posts get meta.coarse_region (broad
+   region from the timezone, e.g. "North America (West)",
+   "UK & Ireland" — never the timezone string itself, no IP, no
+   precise location) and meta.device_class (iPhone/iPad/Android
+   phone/Android tablet/Mac/Windows PC/Linux/other — no model)
+   injected by wrapping fetch to the leaderboard endpoint, so
+   every page's heartbeat carries it without game-file edits.
+   Score/move posts are never altered except canonicalising a
+   Pp name field to James. */
+(function(){
+  if(window.JJHQNames)return;
+  var EP_HOST="script.google.com";
+  var SEED={pp:"James"};
+  var SCRUB={test:1,testcaptain:1,testelf:1,testsanta:1,"muse test":1,
+    grinch:1,"captain grinch":1,captaingrinch:1,
+    "player 60":1,player60:1};
+  function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
+  var map={};
+  try{map=JSON.parse(ls("jjhq_lb_renames")||"{}")||{}}catch(e){map={}}
+  Object.keys(SEED).forEach(function(k){map[k]=SEED[k]});
+  function canon(name){
+    var n=oneWord(name),seen={};
+    while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
+      seen[n.toLowerCase()]=1;n=map[n.toLowerCase()]}
+    return n}
+  function isScrubbed(name){
+    var s=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+    return !!SCRUB[s]||!!SCRUB[s.replace(/\s/g,"")]}
+  function playerLabel(dev){
+    var h=2166136261,s=String(dev||"");
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
+    return "Player "+((h>>>0)%100+1)}
+  function coarseRegion(){
+    var tz="";
+    try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+    if(/^(America\/(Los_Angeles|Vancouver|Tijuana|Phoenix|Denver|Edmonton|Boise|Anchorage)|Pacific\/Honolulu)/.test(tz))
+      return "North America (West)";
+    if(/^(America\/(New_York|Toronto|Chicago|Winnipeg|Detroit|Montreal))/.test(tz))
+      return "North America (East)";
+    if(/^America\//.test(tz))return "Americas";
+    if(/^Europe\/(London|Dublin)/.test(tz))return "UK & Ireland";
+    if(/^Europe\//.test(tz))return "Europe";
+    if(/^Asia\/(Shanghai|Hong_Kong|Taipei|Singapore|Tokyo|Seoul)/.test(tz))
+      return "East Asia";
+    if(/^Asia\//.test(tz))return "Asia";
+    if(/^Australia\//.test(tz))return "Australia";
+    if(/^Pacific\//.test(tz))return "Pacific";
+    if(/^Africa\//.test(tz))return "Africa";
+    if(/^Atlantic\//.test(tz))return "Atlantic";
+    return "Unknown region"}
+  function deviceClass(){
+    var ua=navigator.userAgent||"";
+    if(/iPhone|iPod/.test(ua))return "iPhone";
+    if(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))
+      return "iPad";
+    if(/Android/.test(ua))return /Mobile/.test(ua)?"Android phone":"Android tablet";
+    if(/Macintosh|Mac OS/.test(ua))return "Mac";
+    if(/Windows/.test(ua))return "Windows PC";
+    if(/CrOS/.test(ua))return "Chromebook";
+    if(/Linux/.test(ua))return "Linux";
+    return "Other device"}
+  function coarseMeta(){
+    return {coarse_region:coarseRegion(),device_class:deviceClass()}}
+  function coarseLabel(meta){
+    if(!meta)return "";
+    var r=meta.coarse_region||"",d=meta.device_class||"";
+    return [d,r].filter(Boolean).join(" · ")}
+  window.JJHQNames={canon:canon,isScrubbed:isScrubbed,
+    renameMap:function(){return map},playerLabel:playerLabel,
+    coarseMeta:coarseMeta,coarseLabel:coarseLabel,
+    coarseRegion:coarseRegion,deviceClass:deviceClass};
+  /* This device still calling itself Pp becomes James. */
+  try{
+    var mine=ls("jjhq_player_name");
+    if(mine&&canon(mine)!==oneWord(mine))
+      lsSet("jjhq_player_name",canon(mine));
+  }catch(e){}
+  /* Refresh the dynamic rename map (same source/algorithm as the
+     games), seed always wins, cache merged for game pages. */
+  try{
+    if(Date.now()-(+ls("jjhq_lb_renames_at")||0)>10*60*1000)
+    fetch("https://"+EP_HOST+"/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec?game=progressive-drawing-game&board=player-profiles&limit=100&_="+Date.now())
+      .then(function(r){return r.json()})
+      .then(function(d){
+        var byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
+        ((d&&d.scores)||[]).slice().sort(function(a,b){
+          return String(a.played_at||"").localeCompare(String(b.played_at||""))})
+        .forEach(function(r){
+          if(!r||!r.name||(Date.parse(r.played_at)||0)<=CUT)return;
+          var name=oneWord(r.name);
+          if(!name||name.toLowerCase()==="anonymous")return;
+          var m=r.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}
+          var prev=m&&oneWord(m.previous_name||"");
+          if(prev&&prev.toLowerCase()!==name.toLowerCase()&&
+             prev.toLowerCase()!=="anonymous")
+            map[prev.toLowerCase()]=name;
+          var dev=m&&m.device_id;
+          if(dev){var last=byDev[dev];
+            if(last&&last.toLowerCase()!==name.toLowerCase())
+              map[last.toLowerCase()]=name;
+            byDev[dev]=name}});
+        Object.keys(SEED).forEach(function(k){map[k]=SEED[k]});
+        lsSet("jjhq_lb_renames",JSON.stringify(map));
+        lsSet("jjhq_lb_renames_at",String(Date.now()));
+        scrubDOM();
+      }).catch(function(){});
+  }catch(e){}
+  /* Future presence/visit/name-set/playtime posts: add coarse
+     region/device, canonicalise Pp, and silently drop test /
+     Player-60 presence so they stop entering counts. All other
+     posts pass through untouched (except a Pp name field). */
+  if(window.fetch&&!window.__jjhqFetchWrapped){
+    window.__jjhqFetchWrapped=1;
+    var origFetch=window.fetch;
+    window.fetch=function(input,init){
+      try{
+        var url=typeof input==="string"?input:(input&&input.url)||"";
+        if(url.indexOf(EP_HOST)>=0&&init&&init.method==="POST"&&
+           typeof init.body==="string"){
+          var body=JSON.parse(init.body);
+          var board=String(body.board||"");
+          var meta=body.meta;
+          if(typeof meta==="string"){try{meta=JSON.parse(meta)}catch(e){meta=null}}
+          var presence=/^(visit-|player-profiles$|playtime$)/.test(board)||
+            (meta&&/^(presence|visit|name-set|playtime|playtime-delta)$/.test(meta.kind||""));
+          if(body.name&&canon(body.name)!==oneWord(body.name))
+            body.name=canon(body.name);
+          if(presence){
+            var anon=!body.name||String(body.name).toLowerCase()==="anonymous";
+            var devLabel=meta&&meta.device_id?playerLabel(meta.device_id):"";
+            if(isScrubbed(body.name)||(anon&&isScrubbed(devLabel))){
+              return Promise.resolve(new Response(
+                JSON.stringify({ok:true,scrubbed:true}),
+                {status:200,headers:{"Content-Type":"application/json"}}))}
+            if(meta&&typeof meta==="object"){
+              var cm=coarseMeta();
+              if(!meta.coarse_region)meta.coarse_region=cm.coarse_region;
+              if(!meta.device_class)meta.device_class=cm.device_class;
+              body.meta=meta;
+            }
+          }
+          init=Object.assign({},init,{body:JSON.stringify(body)});
+        }
+      }catch(e){/* never break a post for metadata */}
+      return origFetch.call(this,input,init)};
+  }
+  /* Display scrub: rendered Pp references become James; exact
+     Player 60 / test chips, pills and rows are hidden. Inputs,
+     scripts and editable areas are never touched. */
+  var scrubQueued=false;
+  function scrubDOM(){
+    if(!document.body)return;
+    try{
+      var walker=document.createTreeWalker(document.body,
+        NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+          var p=node.parentElement;
+          if(!p)return NodeFilter.FILTER_REJECT;
+          if(/^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|OPTION)$/.test(p.tagName))
+            return NodeFilter.FILTER_REJECT;
+          if(p.isContentEditable)return NodeFilter.FILTER_REJECT;
+          return /\bPp\b/.test(node.nodeValue)?
+            NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+      var nodes=[],n;
+      while((n=walker.nextNode()))nodes.push(n);
+      nodes.forEach(function(node){
+        node.nodeValue=node.nodeValue.replace(/\bPp\b/g,"James")});
+      document.querySelectorAll("[data-opp],[data-person]").forEach(function(el){
+        ["data-opp","data-person"].forEach(function(attr){
+          var v=el.getAttribute(attr);
+          if(v&&canon(v)!==oneWord(v))el.setAttribute(attr,canon(v))})});
+      document.querySelectorAll(
+        "button,a,li,[class*='chip'],[class*='pill'],[class*='row'],[class*='fl-']")
+      .forEach(function(el){
+        if(el.hasAttribute("data-jjhq-scrubbed"))return;
+        var t=(el.textContent||"").trim().replace(/\s+/g," ");
+        if(t.length>90||el.children.length>4)return;
+        var m=t.match(/^(?:👋\s*)?(Player ?60|TestCaptain|TestElf|TestSanta|Muse test|Test)\b/i);
+        if(m&&isScrubbed(m[1])){
+          el.setAttribute("data-jjhq-scrubbed","1");
+          el.style.setProperty("display","none","important")}});
+    }catch(e){}}
+  window.JJHQNames.scrubDOM=scrubDOM;
+  function queueScrub(){if(scrubQueued)return;scrubQueued=true;
+    setTimeout(function(){scrubQueued=false;scrubDOM()},300)}
+  scrubDOM();
+  document.addEventListener("DOMContentLoaded",scrubDOM);
+  window.addEventListener("load",scrubDOM);
+  try{new MutationObserver(queueScrub).observe(document.documentElement,
+    {childList:true,subtree:true})}catch(e){}
+})();
 /* Competitive turn nudge (James, 24 Dec 2026 15:27 PT): a big toast
    at the top of EVERY page when a live competitive turn (or a forced
    challenge) is waiting in Connect Four or North Pole Battleships.
@@ -227,7 +699,7 @@ var UPDATES={
   function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
   function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
   function myName(){return (lsGet("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15)}
-  function eq(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
+  function eq(a,b){if(!a||!b)return false;var C=window.JJHQNames?JJHQNames.canon:function(x){return String(x).trim().split(/\s+/)[0]};return C(a).toLowerCase()===C(b).toLowerCase()}
   function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
   function fetchBoard(board,days){
     return fetch(EP+"?game=progressive-drawing-game&board="+encodeURIComponent(board)+
@@ -406,7 +878,7 @@ var UPDATES={
         if(m.t==="remind")g.reminders.push({by:row.name,to:m.to||null,at:row.played_at,n:m.n});
       });
       function isTest(n){var s=String(n||"").trim().toLowerCase();
-        return s==="test"||s==="testelf"||s==="testsanta"||s==="muse test"}
+        return s==="test"||s==="testelf"||s==="testsanta"||s==="muse test"||s==="player 60"||s==="player60"||s==="testcaptain"}
       function hasWin(b){
         var dirs=[[0,1],[1,0],[1,1],[1,-1]];
         for(var r=0;r<6;r++)for(var c=0;c<7;c++){var v=b[r][c];if(!v)continue;
@@ -536,7 +1008,7 @@ var UPDATES={
     /* Same test-name purge as the Battleships lobby (James, 25 Dec):
        a vs Test battle showed in homepage Ongoing but was purged
        inside the game — homepage filtered only "TestCaptain". */
-    function isBsTest(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
+    function isBsTest(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch|player ?60)$/i.test(String(n).trim())}
     return fetchBoard("bs-lobby",60).then(function(rows){
       if(!rows)return null;
       var cand={},notices=[];
@@ -758,7 +1230,7 @@ var UPDATES={
       /* Drop stale test-game rows already cached on a phone. */
       function isTestOpp(a){var s=String((a&&a.opp)||"").trim().toLowerCase();
         return s==="test"||s==="testcaptain"||s==="grinch"||s==="captain grinch"||
-          s==="captaingrinch"||s==="testelf"||s==="testsanta"||s==="muse test"}
+          s==="captaingrinch"||s==="testelf"||s==="testsanta"||s==="muse test"||s==="player 60"||s==="player60"}
       alerts=alerts.filter(function(a){return !isTestOpp(a)});
       ongoing=ongoing.filter(function(a){return !isTestOpp(a)});
       hist=hist.filter(function(a){return !isTestOpp(a)});
@@ -994,6 +1466,7 @@ else show();
     player:1,you:1,opponent:1,someone:1,waiting:1,captain:1};
   function validName(n){
     n=oneWord(n);
+    if(window.JJHQNames)n=JJHQNames.canon(n);
     return /^[A-Za-z][A-Za-z'-]{1,14}$/.test(n)&&!SKIP[n.toLowerCase()]?n:"";
   }
   function charSVG(inner){
@@ -1392,7 +1865,7 @@ else show();
   var slug=(location.pathname.replace(/\/+$/,"").split("/").pop()||"");
   var cfg=CFG[slug];if(!cfg||window.__jjhqTopChip)return;window.__jjhqTopChip=1;
   function isTest(n){n=String(n||"").trim().toLowerCase();
-    return n==="test"||n==="muse test"||n==="testcaptain"||n==="testelf"||n==="testsanta";}
+    return n==="test"||n==="muse test"||n==="testcaptain"||n==="testelf"||n==="testsanta"||n==="player 60"||n==="player60";}
   function place(chip,tries){
     var a=document.querySelector(cfg.anchor);
     if(!a){if(tries<20)setTimeout(function(){place(chip,tries+1);},400);return;}
@@ -1424,7 +1897,7 @@ else show();
   Promise.all([boardsP,profP]).then(function(res){
     var chunks=res[0].map(function(x){return x.scores;});
     var anyOk=res[0].some(function(x){return x.ok;});
-    var rmap={},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
+    var rmap={pp:"James"},byDev={},CUT=Date.parse("2026-12-24T20:55:00Z");
     res[1].slice().sort(function(a,b){
       return String(a.played_at||"").localeCompare(String(b.played_at||""));})
     .forEach(function(r){
@@ -1464,7 +1937,7 @@ else show();
            anonymous scores never champion a chip. */
         if((Date.parse(r.played_at)||0)<
            Date.parse("2026-12-25T22:31:00Z"))return;
-        n=playerLabel(dev);key="device:"+dev;
+        n=playerLabel(dev);if(n==="Player 60")return;key="device:"+dev;
       }else{n=canon(r.name);key=n.toLowerCase();}
       if(!best[key]||+r.score>best[key].score)
         best[key]={name:n,score:+r.score};});
@@ -1623,6 +2096,7 @@ else show();
     function flush(){
       if(flushing)return;
       var name=(lsGet("jjhq_player_name")||"").trim().split(/\s+/)[0].slice(0,15);
+      if(window.JJHQNames)name=JJHQNames.canon(name);
       /* Nameless gameplay still logs (James, 25 Dec): posted as
          anonymous with the device id, shown everywhere as that
          device's stable "Player N" — minutes/plays count per
@@ -1640,9 +2114,10 @@ else show();
         body:JSON.stringify({game:"progressive-drawing-game",board:"playtime",
           name:name,score:bucket,run_id:row.run_id,
           played_at:new Date(row.at).toISOString(),
-          meta:{device_id:id,page:row.page,kind:"playtime-delta",
+          meta:Object.assign({device_id:id,page:row.page,kind:"playtime-delta",
             scope:"gameplay",v:3,secs:row.secs,
-            session:row.session||""}})})
+            session:row.session||""},
+            window.JJHQNames?JJHQNames.coarseMeta():{})})})
         .then(function(r){return r.json()})
         .then(function(d){
           flushing=false;

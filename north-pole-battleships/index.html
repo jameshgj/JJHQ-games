@@ -292,16 +292,6 @@ h1{letter-spacing:.2px;line-height:1.14}h1 .r{color:#ffd93d;text-shadow:0 3px 0 
 #s-battle.view-enemy .wpn.sel{background:radial-gradient(circle at 50% 0,rgba(255,217,61,.55),transparent 62%),linear-gradient(180deg,#a52a20,#6d140c)}
 #s-battle .boardWrap.viewSwap{animation:boardSwap .62s cubic-bezier(.3,.8,.35,1)}
 @keyframes boardSwap{0%{transform:rotateY(68deg) scale(.955);opacity:.35}55%{transform:rotateY(-7deg) scale(1.012);opacity:1}100%{transform:rotateY(0) scale(1);opacity:1}}
-#viewBanner{position:absolute;left:50%;top:46%;z-index:30;pointer-events:none;text-align:center;
- transform:translate(-50%,-50%);padding:13px 22px 11px;border-radius:24px;max-width:88%;
- border:3px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.55)}
-#viewBanner[hidden]{display:none}
-#viewBanner.enemy{background:linear-gradient(180deg,#e2574c,#a52a20)}
-#viewBanner.mine{background:linear-gradient(180deg,#35a7e8,#1479c9)}
-#viewBanner b{display:block;font-family:"Baloo 2";font-size:clamp(27px,8vw,38px);line-height:1;letter-spacing:.4px;text-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap}
-#viewBanner span{display:block;font-weight:900;font-size:14.5px;margin-top:4px;color:#fff;opacity:.96;white-space:nowrap}
-#viewBanner.pop{animation:viewPop 1.55s cubic-bezier(.25,1.35,.4,1) forwards}
-@keyframes viewPop{0%{opacity:0;transform:translate(-50%,-42%) scale(.55) rotate(-3deg)}16%{opacity:1;transform:translate(-50%,-50%) scale(1.07) rotate(1deg)}26%,78%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-58%) scale(.96)}}
 .cell.hit::after,.cell.sunk::after,.cell.miss::after,.cell.radar::after{content:""}
 .marker svg{width:86%;height:86%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
 .aimMark{overflow:visible}
@@ -326,7 +316,6 @@ h1{letter-spacing:.2px;line-height:1.14}h1 .r{color:#ffd93d;text-shadow:0 3px 0 
 #s-battle.view-enemy .board .cell{cursor:crosshair}
 #s-battle.view-enemy .cell.aim{box-shadow:inset 0 0 0 3px #ffd93d,0 0 14px rgba(255,217,61,.9)}
 #shell svg{width:44px;height:44px;display:block;overflow:visible}
-@media(max-width:380px){#viewBanner{padding:10px 16px 9px}#viewBanner b{font-size:27px}#viewBanner span{font-size:13px}}
 </style>
 
 <style id="bs-design">
@@ -1214,19 +1203,7 @@ h1,#entryGames h2{color:#fff}
 #waitPop .wp-dots i:nth-child(2){animation-delay:.18s}
 #waitPop .wp-dots i:nth-child(3){animation-delay:.36s}
 @keyframes wpDot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
-#waitPop #waitNudge{flex:0 0 auto;min-height:33px;height:33px;padding:0 11px;gap:5px;
- font-size:13px;box-shadow:0 3px 0 #a96a00}
-#waitPop #waitNudge .ico{width:17px;height:17px}
-#waitPop #waitNudge:active{transform:translateY(2px);box-shadow:0 1px 0 #a96a00}
 #s-battle.turn-wait .boardWrap{filter:none}
-#waitPill{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;
- max-width:min(94%,400px);margin:5px auto 0;padding:5px 12px;min-height:30px;box-sizing:border-box;
- border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:1000;color:#dff5ff;
- background:linear-gradient(180deg,rgba(13,68,104,.92),rgba(6,40,64,.92));
- border:1.5px solid rgba(191,233,255,.55);box-shadow:0 5px 14px rgba(0,0,0,.3)}
-#waitPill[hidden]{display:none}
-#waitPill .wp-dot{flex:0 0 auto}
-#waitPill b{color:#ffd93d;overflow-wrap:anywhere}
 @media(max-width:380px){#waitPop .wp-title{font-size:14.5px}}
 .wp-card,.tp-card{width:min(100%,420px);margin:auto;box-sizing:border-box;display:flex;
  flex-direction:column;align-items:stretch;gap:11px;padding:18px 16px 16px;border-radius:28px;
@@ -1257,14 +1234,6 @@ h1,#entryGames h2{color:#fff}
 .wp-dot{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#7bf1a8;
  animation:wpPulse 1.6s ease-in-out infinite}
 @keyframes wpPulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
-#waitNudge{min-height:56px;border:0;border-radius:999px;padding:12px 16px;cursor:pointer;
- font:inherit;font-size:18px;font-weight:1000;color:#5b2100;
- background:linear-gradient(180deg,#ffd93d,#ff9f1c);box-shadow:0 6px 0 #a96a00;
- display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;line-height:1.2}
-#waitNudge .ico{width:24px;height:24px;flex:0 0 auto}
-#waitNudge:active{transform:translateY(3px);box-shadow:0 3px 0 #a96a00}
-#waitNudge:disabled{background:rgba(255,255,255,.18);color:#cfeeff;box-shadow:none;cursor:default}
-#waitNudge[hidden]{display:none}
 .wp-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wp-actions button,.wp-actions a{min-height:52px;border-radius:999px;padding:10px 12px;
  display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
@@ -1289,8 +1258,6 @@ h1,#entryGames h2{color:#fff}
 #endPop{z-index:100005}
 /* overlap fixes: waiting banner + status + tally text wraps inside
    its pill at 360/393 instead of spilling over neighbours */
-#viewBanner{max-width:min(88%,340px);box-sizing:border-box}
-#viewBanner b,#viewBanner span{white-space:normal;overflow-wrap:anywhere}
 #s-battle #battleStatus{flex-wrap:wrap;min-width:0}
 #s-battle #battleStatus>span{min-width:0;overflow-wrap:anywhere;text-align:center}
 .tallyBar .tally .tMain{flex-wrap:wrap;justify-content:center;min-width:0;text-align:center}
@@ -1316,13 +1283,46 @@ h1,#entryGames h2{color:#fff}
 @media(max-height:760px){.wp-card,.tp-card{gap:9px;padding:14px 14px 13px}
  .wp-icon,.tp-icon{width:48px;height:48px}.wp-icon .ico,.tp-icon .ico{width:30px;height:30px}
  .wp-title{font-size:clamp(27px,8.4vw,36px)}#turnPopText{font-size:clamp(32px,10vw,44px)}
- .wp-sub,#turnPopSub{font-size:15px}#waitNudge{min-height:52px;font-size:16.5px}
+ .wp-sub,#turnPopSub{font-size:15px}
  .wp-actions button,.wp-actions a{min-height:48px;font-size:15px}}
 @media(max-width:380px){.wp-summary{gap:7px}.wp-stat b{font-size:19px}
  .wp-actions{gap:8px}}
 .cell.aimDenied{box-shadow:inset 0 0 0 3px #ff3b30,0 0 12px rgba(255,59,48,.85)!important}
 @media(prefers-reduced-motion:reduce){.wp-icon .ico,.wp-dot,.wp-live-dot,.wp-dots i,.alreadyX,.alreadyBubble{animation:none}
  .cell.alreadyShake{animation:none}}
+</style>
+<style id="bs-torpedo-spin">
+/* Torpedo spin made obvious (James, 25 Dec): when Torpedo is selected
+   it wears a big yellow spin badge, its icon turns with the direction,
+   the count pill names the direction, and a full-width Spin bar above
+   the weapons says the direction in words and is itself tappable.
+   No toast — the control is the feedback. */
+.wpn[data-wpn="torpedo"] .torpSpin{position:absolute;top:-11px;right:-5px;width:32px;height:32px;
+ border-radius:50%;display:grid;place-items:center;color:#5b2100;z-index:3;pointer-events:none;
+ background:radial-gradient(circle at 35% 28%,#fff3c4,#ffd93d 58%,#ff9f1c);
+ border:2.5px solid #fff3c4;box-shadow:0 4px 12px rgba(0,0,0,.5);
+ opacity:0;transform:scale(.5) rotate(-70deg);transition:opacity .18s,transform .28s cubic-bezier(.3,1.6,.4,1)}
+.wpn[data-wpn="torpedo"] .torpSpin svg{width:21px;height:21px;display:block}
+.wpn[data-wpn="torpedo"].sel .torpSpin{opacity:1;transform:scale(1) rotate(0);
+ animation:torpSpinWiggle 1.5s ease-in-out infinite}
+.wpn[data-wpn="torpedo"].sel .torpSpin.spinOnce{animation:torpSpinOnce .45s cubic-bezier(.3,1.4,.4,1)}
+@keyframes torpSpinWiggle{0%,72%,100%{transform:scale(1) rotate(0)}82%{transform:scale(1.14) rotate(38deg)}92%{transform:scale(1.05) rotate(-14deg)}}
+@keyframes torpSpinOnce{0%{transform:scale(1.25) rotate(0)}100%{transform:scale(1) rotate(360deg)}}
+.wpn[data-wpn="torpedo"] b svg{transition:transform .32s cubic-bezier(.3,1.5,.4,1)}
+.wpn[data-wpn="torpedo"].torpCol b svg{transform:rotate(90deg)}
+.wpn[data-wpn="torpedo"].sel{box-shadow:0 0 0 3px #ffd93d,0 0 22px rgba(255,217,61,.75),inset 0 1px 0 #fff8,0 8px 0 rgba(3,24,39,.65)}
+#torpBar{display:flex;align-items:center;justify-content:center;gap:9px;width:min(100%,408px);
+ margin:9px auto 0;padding:10px 14px;min-height:48px;border-radius:999px;cursor:pointer;
+ font:inherit;font-size:15.5px;font-weight:1000;line-height:1.2;color:#5b2100;text-align:center;
+ background:linear-gradient(180deg,#ffe066,#ffb703);border:3px solid #fff3c4;
+ box-shadow:0 6px 0 #a96a00,0 12px 24px rgba(0,0,0,.4)}
+#torpBar[hidden]{display:none}
+#torpBar .ico{width:26px;height:26px;flex:0 0 auto}
+#torpBar:active{transform:translateY(3px);box-shadow:0 3px 0 #a96a00}
+#torpBar .torpDirWord{white-space:nowrap}
+@media(max-width:380px){#torpBar{font-size:14px;padding:9px 10px;gap:7px}#torpBar .ico{width:23px;height:23px}}
+@media(prefers-reduced-motion:reduce){.wpn[data-wpn="torpedo"].sel .torpSpin{animation:none}
+ .wpn[data-wpn="torpedo"] b svg{transition:none}}
 </style>
 </head><body>
 <div class="bigCall" id="bigCall"></div><div id="shell" aria-hidden="true"></div>
@@ -1369,7 +1369,7 @@ h1,#entryGames h2{color:#fff}
   <div class="toprow"><button id="battleBack" aria-label="Back to all battles" title="All battles"></button><h1 id="battleTitle">Battle</h1><button class="gearBtn" id="battleSettingsBtn" aria-label="Battle settings" title="Battle settings"></button><a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a></div>
   <div class="status" id="battleStatus">…</div>
   <div class="substatus" id="battleSub"></div>
-<div id="waitPop" hidden role="status" aria-live="polite" aria-labelledby="waitTitle" title="Tap to dismiss"><div class="wp-card">
+<div id="waitPop" hidden role="status" aria-live="polite" aria-labelledby="waitTitle" title="Tap to dismiss — the status line up top stays"><div class="wp-card">
   <button type="button" id="waitX" aria-label="Dismiss — watch the board">✕</button>
   <div class="wp-icon" id="waitIcon"></div>
   <div class="wp-kicker" id="waitKicker">ENEMY'S TURN</div>
@@ -1378,17 +1378,16 @@ h1,#entryGames h2{color:#fff}
   <div class="wp-summary" id="waitSummary"></div>
   <p class="wp-last" id="waitLast"></p>
   <p class="wp-check"><span class="wp-dot" aria-hidden="true"></span><span id="waitCheck">Checking for their move…</span></p>
-  <button type="button" id="waitNudge"></button>
   <div class="wp-actions"><button type="button" id="waitWatch">👀 Watch the board</button><button type="button" id="waitBack"></button></div>
 </div></div>
-  <button type="button" id="waitPill" hidden aria-label="Waiting — tap for details"><span class="wp-dot" aria-hidden="true"></span><span id="waitPillText"></span></button>
   <div class="tallyBar" id="tallyBar" aria-label="Battle tally"></div>
   <div id="boatsStrip" hidden aria-label="Enemy boats remaining"></div>
-  <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div><div id="viewBanner" hidden><b id="viewBannerTitle"></b><span id="viewBannerSub"></span></div></div>
+  <div class="boardWrap" id="battleWrap"><div class="board" id="battleBoard"></div></div>
   <div id="wpnResult" hidden role="status"></div>
+  <button type="button" id="torpBar" hidden></button>
   <div class="weapons" id="weapons">
     <button class="wpn sel" data-wpn="shot"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="20" cy="30" r="11" fill="#2e3a47"/><circle cx="16" cy="25" r="3.5" fill="#fff"/><path d="M27 22 42 10l3 5L32 28z" fill="#8a5a2b"/><path d="M40 6l2 6 6-2-4 5 5 3-7 1-1 7-3-6-7 2 4-6-6-3 7-1z" fill="#ffd93d"/></svg></b><span class="wpnName">Shot</span><span class="cnt">unlimited</span></button>
-    <button class="wpn" data-wpn="torpedo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27c8-8 22-10 34-3-4 9-18 13-30 8z" fill="#4cc9f0"/><path d="M36 18l7-7-1 10 6 4-9 2z" fill="#ffd93d"/><circle cx="17" cy="25" r="2.6" fill="#06283d"/><path d="M10 32q6 5 13 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></b><span class="wpnName">Torpedo</span><span class="cnt" data-count></span></button>
+    <button class="wpn" data-wpn="torpedo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 27c8-8 22-10 34-3-4 9-18 13-30 8z" fill="#4cc9f0"/><path d="M36 18l7-7-1 10 6 4-9 2z" fill="#ffd93d"/><circle cx="17" cy="25" r="2.6" fill="#06283d"/><path d="M10 32q6 5 13 2" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg></b><span class="wpnName">Torpedo</span><span class="cnt" data-count></span><span class="torpSpin" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M39 24a15 15 0 1 1-4.5-11" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M35 3v11H24z" fill="currentColor"/></svg></span></button>
     <button class="wpn" data-wpn="salvo"><b><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l3 12 11-7-7 11 13 1-12 5 8 10-12-5-4 13-4-13-12 5 8-10L4 21l13-1-7-11 11 7z" fill="#ff7b33"/><circle cx="24" cy="24" r="7" fill="#ffd93d"/><circle cx="24" cy="24" r="3" fill="#fff"/></svg></b><span class="wpnName">Salvo</span><span class="cnt" data-count></span></button>
     <button class="wpn" data-wpn="radar"><b><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#073550"/><circle cx="24" cy="24" r="12" fill="none" stroke="#2ee6a8" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#2ee6a8" stroke-width="3"/><path d="M24 24 38 12" stroke="#b6ffd2" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="30" r="3.5" fill="#ffd93d"/></svg></b><span class="wpnName">Radar</span><span class="cnt" data-count></span></button>
   </div>
@@ -1398,7 +1397,7 @@ h1,#entryGames h2{color:#fff}
   </div>
   <div class="log" id="battleLog" hidden></div>
   <div id="wpnHelpBox" hidden>
-    <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row or column</b> you aim at. <b>Tap Torpedo again to turn it ↔/↕</b> — the preview line shows exactly what will be hit.</span></div></div>
+    <div class="wpnCard"><span class="miniGrid torp" style="grid-template-columns:repeat(10,1fr)"><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class="hot"></i></span><div><b>Torpedo ×1</b><span>Strikes <b>every square in the row or column</b> you aim at. <b>Tap Torpedo again — or the yellow Spin bar — to turn it ↔/↕</b>; the preview line flips and shows exactly what will be hit.</span></div></div>
     <div class="wpnCard"><span class="miniGrid salvo" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Salvo ×2</b><span>Hits the square you aim at <b>plus the four around it</b> — a plus shape. The result stays on screen, e.g. “Salvo: 2 hits”.</span></div></div>
     <div class="wpnCard"><span class="miniGrid radar" style="grid-template-columns:repeat(5,1fr)"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class="hot"></i><i class="hot"></i><i class="hot"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i></span><div><b>Radar ×3</b><span><b>Peeks at a 3×3 area</b> — the patch stays marked with a <b>◎ badge counting ship squares still hiding there</b> until you strike them. Doesn't use your turn, but counts as your one special weapon that turn.</span></div></div>
     <div class="wpnRule"><b>One special weapon per turn</b> — Torpedo, Salvo or Radar. Radar still lets you take your normal shot; the other specials grey out until your next turn.</div><div class="wpnLegend">
@@ -1898,7 +1897,20 @@ var games=lsGet("jjhq_bs_games",{});
    bot games (incl. named challenges it joined, where opp stayed the
    challenged name and only the log/test flag gave it away), legacy
    Grinch AI games, and any "Test" opponent variant. */
+var AI_PLAYERS={"Stupid Intelligence":"easy","Semi-Intelligence":"normal","Super Intelligence":"hard"};
 function isTestName(n){return !!n&&/^(testcaptain|test|grinch|captain ?grinch)$/i.test(String(n).trim())}
+/* Challenge picker shows real named people only (James, 25 Dec):
+   no Anonymous, Player N, Test*, Pp or other placeholder names
+   leaking in from profiles/visit rows. A real name is 3+ letters
+   (apostrophe/hyphen ok), no digits, not a placeholder word and
+   not one repeated letter. */
+function isRealPlayerName(n){
+ n=String(n||"").trim();
+ if(n.length<3)return false;
+ if(!/^[A-Za-z][A-Za-z'\u2019-]{2,}$/.test(n))return false;
+ if(/^(.)\1+$/i.test(n))return false;
+ if(/^(anonymous|anon|player|test\w*|guest|unknown|anyone|pp+|abc|xyz|foo|bar|name|none|null|undefined|me|you|admin|demo|sample|temp|tmp|user)$/i.test(n))return false;
+ return true}
 function isTestGame(g){return !!g&&(g.test||(g.ai&&!AI_PLAYERS[g.opp])||isTestName(g.opp)||isTestName(g.turn)||isTestName(g.winner)
  ||(g.log||[]).some(function(l){return /TestCaptain/.test(String(l))}))}
 function purgeTestGames(){var n=0;Object.keys(games).forEach(function(id){
@@ -1908,9 +1920,9 @@ purgeTestGames();
 lsSet("jjhq_bs_games",games);
 try{var _nt=lsGet("jjhq_bs_notices",[])||[];
  lsSet("jjhq_bs_notices",_nt.filter(function(x){return !/TestCaptain|Grinch/.test(x.text||"")}))}catch(e){} /* id -> {id,opp,role,ai,fleet,oppFleet,myShots,myHits,oppShots,oppHits,wpn,oppWpn,radar,turn,winner,seq,log,seenSeq,created} */
-var cur=null,selOpp=null,selAiLevel="normal",placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,viewBannerTimer=null,turnPopDismissed={},resultHoldUntil=0;
+var cur=null,selOpp=null,selAiLevel="normal",placeFleet=null,placeSel=0,placeHoriz=true,aimCell=null,lockedCell=null,lockedWpn=null,selWpn="shot",torpDir="row",viewMine=false,busy=false,lastTurnKey=null,manualView=false,lastViewMine=null,turnPopDismissed={},resultHoldUntil=0;
 /* waiting / your-turn overlay state machine */
-var overlayMode=null,overlayGameId=null,waitDismissed={},waitNotBefore=0,turnNotBefore=0,overlayTimer=null,turnAutoTimer=null,lastSyncAt=0,overlayCameFromWaiting=false,turnPopEligible=false,alreadyTimer=null;
+var overlayMode=null,overlayGameId=null,waitDismissed={},waitNotBefore=0,turnNotBefore=0,overlayTimer=null,lastSyncAt=0,overlayCameFromWaiting=false,turnPopEligible=false,alreadyTimer=null;
 /* opponent-in-session presence (James, 25 Dec): live = a presence
    heartbeat from the Battleships page within 5 min (heartbeat posts
    every 2 min while actively playing). live:null = not checked yet
@@ -2108,8 +2120,8 @@ function remindLabel(g,sent){var n=reminderCount(g);
 function sendReminder(g,btn){if(!canRemind(g))return;
  if(!nudgeAvailable(g))return;
  markNudged(g.opp,g);
- setTimeout(function(){if(cur&&cur.id===g.id)updateWaitPop(g);
-  if(typeof renderLobby==="function")renderLobby()},NUDGE_CD_MS+600);
+ setTimeout(function(){if(cur&&cur.id===g.id&&$("s-battle").classList.contains("on"))renderBattle();
+  else if(typeof renderLobby==="function"&&$("s-lobby").classList.contains("on"))renderLobby()},NUDGE_CD_MS+600);
  var m0=lsGet("jjhq_bs_reminded",{})||{};m0[g.id]=Date.now();lsSet("jjhq_bs_reminded",m0);
  var meta={t:"remind",id:g.id,from:me,to:g.opp,seq:g.seq||0};
  g.remindCount=reminderCount(g)+1;g.remindSeq=g.seq||0;saveGames();
@@ -2118,7 +2130,7 @@ function sendReminder(g,btn){if(!canRemind(g))return;
  Promise.all([post("bs-lobby",meta),post("bs-"+g.id,meta)]).then(function(){
   var m=lsGet("jjhq_bs_reminded",{})||{};m[g.id]=Date.now();
   lsSet("jjhq_bs_reminded",m);
-  if(!(btn&&btn.id==="waitNudge"))toast("Reminder sent to "+g.opp+" — they'll get a your-turn pop-up.");
+  if(!btn)toast("Reminder sent to "+g.opp+" — they'll get a your-turn pop-up.");
   if(cur&&cur.id===g.id)updateWaitPop(g);
   if(btn&&btn.isConnected&&btn.classList.contains("iconTool")){btn.disabled=false;btn.innerHTML=remindBtnInner(g,true);
    btn.setAttribute("aria-label","Reminder sent to "+g.opp+" — tap again to remind again");
@@ -2234,7 +2246,9 @@ function jjhqCanon(map,name){
    everywhere. bsRmap is refreshed by syncLobby; C() canonicalises
    any name (case/rename) before comparing with me. */
 var bsRmap={};
-var AI_PLAYERS={"Stupid Intelligence":"easy","Semi-Intelligence":"normal","Super Intelligence":"hard"};
+/* AI_PLAYERS is defined up with the game state (before the
+   test-game purge runs) — defining it here crashed page load
+   for anyone with a saved computer battle. */
 function aiIcon(name){return name==="Stupid Intelligence"?"robotStupid":name==="Semi-Intelligence"?"robotSemi":"robot"}
 function C(name){if(name&&AI_PLAYERS[name])return name;return name?jjhqCanon(bsRmap,name):name}
 function isMe(name){return !!name&&!!me&&C(name).toLowerCase()===C(me).toLowerCase()}
@@ -2242,9 +2256,9 @@ function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBo
  var rmap=jjhqRenameMap(res[0]);
  var names=new Set();res[0].concat(res[1]).forEach(function(r){
   var n=jjhqCanon(rmap,r.name);
-  if(n&&n!==me&&!AI_PLAYERS[n]&&!isTestName(n)&&n.toLowerCase()!=="anonymous")names.add(n)});
+  if(n&&n!==me&&!AI_PLAYERS[n]&&isRealPlayerName(n))names.add(n)});
  var wins={};res[2].forEach(function(r){var n=jjhqCanon(rmap,r.name);
-  if(n&&!isTestName(n)&&n.toLowerCase()!=="anonymous")
+  if(n&&isRealPlayerName(n))
    wins[n]=Math.max(wins[n]||0,r.score||0)});
  return{names:[...names].sort(),wins:wins}})}
 function renderLobby(){show("s-lobby");renderGameList($("gameList"));
@@ -2252,7 +2266,7 @@ function renderLobby(){show("s-lobby");renderGameList($("gameList"));
  fetchPlayers().then(function(fp){
   var opts=Object.keys(AI_PLAYERS).map(function(n){return{name:n,
    label:ico(aiIcon(n))+"<span>"+n+" · computer</span>"}});
-  opts=opts.concat(fp.names.map(function(n){var w=fp.wins[n]||0;
+  opts=opts.concat(fp.names.filter(isRealPlayerName).map(function(n){var w=fp.wins[n]||0;
    return{name:n,label:"<span>"+n+"</span><span class=\"wins\">"+ico("trophy")+w+" win"+(w===1?"":"s")+"</span>"}}));
   opts.push({name:"Anyone",label:ico("globe")+"<span>Anyone in the family can join</span>"});
   opp.innerHTML=opts.map(function(o){return '<button class="opp" data-opp="'+o.name+'">'+o.label+'</button>'}).join("")
@@ -2262,7 +2276,14 @@ function renderLobby(){show("s-lobby");renderGameList($("gameList"));
    opp.querySelectorAll(".opp").forEach(function(x){x.classList.toggle("sel",x===b)});
    $("newGameBtn").disabled=false;audio();SFX.foghorn()}})});
  syncLobby()}
-function syncLobby(){return Promise.all([getBoard("bs-lobby",60),getBoard("player-profiles",60)]).then(function(res){
+var syncInFlight={},lobbyInFlight=null;
+function syncLobby(){
+ if(lobbyInFlight)return lobbyInFlight;
+ var _lp=syncLobbyOnce();lobbyInFlight=_lp;
+ _lp.then(function(){if(lobbyInFlight===_lp)lobbyInFlight=null},
+          function(){if(lobbyInFlight===_lp)lobbyInFlight=null});
+ return _lp}
+function syncLobbyOnce(){return Promise.all([getBoard("bs-lobby",60),getBoard("player-profiles",60)]).then(function(res){
  var rows=res[0]||[];
  bsRmap=jjhqRenameMap(res[1]||[]);
  if(me&&C(me)!==me){me=C(me);try{localStorage.setItem("jjhq_player_name",me)}catch(e){}renderName()}
@@ -2291,7 +2312,9 @@ function syncLobby(){return Promise.all([getBoard("bs-lobby",60),getBoard("playe
     var rg=games[m.id],rk2=rg?turnState(rg).kind:null;
     if(rg&&(rk2==="mine"||rk2==="challenge")){
      logLine(rg,C(m.from)+" reminded you — your turn!");
-     toast(C(m.from)+" reminded you — your turn!");changed=true}}}});
+     if(!(cur&&cur.id===m.id&&$("s-battle").classList.contains("on")))
+      toast(C(m.from)+" reminded you — your turn!");
+     changed=true}}}});
  Object.keys(cand).forEach(function(id){var c=cand[id],local=games[id];
   if(c.ended){
    /* A delete/decline on ANY of my browsers removes it everywhere;
@@ -2833,21 +2856,27 @@ function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
  openBattle();if(cur.ai&&!cur.winner&&eqName(cur.turn,cur.opp))setTimeout(aiTurn,900);if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
 
-function showViewBanner(mine){
- var b=$("viewBanner");if(!b)return;
- var ts0=cur?turnState(cur):null;
- /* the persistent WAITING / YOUR TURN overlays own this message —
-    the transient banner underneath only overlapped them */
- if(ts0&&(isWaitingKind(ts0.kind)
-   ||(ts0.kind==="mine"&&turnPopEligible
-     &&!turnPopDismissed[cur.id+":"+(cur.seq||0)]))){b.hidden=true;return}
- b.className=(mine?"mine":"enemy")+" pop";b.hidden=false;
- var waiting=!!(ts0&&isWaitingKind(ts0.kind));
- $("viewBannerTitle").textContent=mine?(waiting?"WAITING FOR THE ENEMY":"YOUR SHIPS"):"SHOOT THE ENEMY!";
- $("viewBannerSub").textContent=mine?(waiting?"Enemy's turn — watch your ships":"Blue board — your ships"):"Tap a square, then tap again to fire";
- var w=$("battleWrap");if(w){w.classList.remove("viewSwap");void w.offsetWidth;w.classList.add("viewSwap")}
- clearTimeout(viewBannerTimer);
- viewBannerTimer=setTimeout(function(){b.hidden=true;b.classList.remove("pop")},1580)}
+/* One popup model (James, 25 Dec): the top status line always says
+   whose turn it is (with the one bell nudge in it); the tiny WAITING
+   pill sits mid-board until the turn flips or you tap it away; YOUR
+   TURN is a stable card you tap through. No auto-dismissing
+   "SHOOT THE ENEMY!" banner over the board — switching views just
+   flips the board itself. */
+function boardSwapAnim(){
+ var w=$("battleWrap");if(!w)return;
+ w.classList.remove("viewSwap");void w.offsetWidth;w.classList.add("viewSwap")}
+/* Spin the torpedo (James, 25 Dec): one obvious action — re-tap the
+   Torpedo button or tap the yellow Spin bar. Direction label, icon,
+   badge and the aim preview all flip together; no toast. */
+function rotateTorpedo(){
+ torpDir=torpDir==="row"?"col":"row";audio();SFX.lock();
+ if(navigator.vibrate)navigator.vibrate(16);
+ aimCalled=null;
+ if(aimCell!=null&&myTurn())callAim(aimCell,true);
+ else say(torpDir==="col"?"Torpedo turned. Down the column.":"Torpedo turned. Across the row.");
+ renderBattle();
+ var badge=document.querySelector('.wpn[data-wpn="torpedo"] .torpSpin');
+ if(badge){badge.classList.remove("spinOnce");void badge.offsetWidth;badge.classList.add("spinOnce")}}
 function weaponCells(w,cell){var r=Math.floor(cell/10),c=cell%10,out=[cell];
  if(w==="salvo"){[[-1,0],[1,0],[0,-1],[0,1]].forEach(function(d){
   var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<=9&&cc>=0&&cc<=9)out.push(rr*10+cc)})}
@@ -2894,26 +2923,27 @@ function openBattle(){show("s-battle");
  viewMine=!!(cur&&isWaitingKind(turnState(cur).kind));
  lastTurnKey=null;manualView=false;lastViewMine=null;aimCell=null;lockedCell=null;lockedWpn=null;selWpn="shot";
  waitNotBefore=0;turnNotBefore=0;overlayCameFromWaiting=false;turnPopEligible=true;waitDismissed={};
- renderBattle()}
+ renderBattle();
+ if(typeof syncNow==="function")syncNow()}
 function myTurn(){return !!(cur&&turnState(cur).kind==="mine"&&cur.oppFleet&&!busy)}
 /* ---- waiting / your-turn overlay engine ----
    WAITING is a tiny pill in the middle of the board (most of the
    board visible): opponent live in session = "<opp> is planning…"
    with no nudge; away = "Waiting for <opp>" + small bell nudge.
-   Tap the pill to dismiss it to the smaller pill above the tally.
-   Held back while a shot result or an incoming enemy shot is
-   animating (waitNotBefore/turnNotBefore). YOUR TURN shows on a
-   fresh open or a waiting->mine flip (auto-clearing after a flip)
-   — never after your own hit, when you simply shoot again. */
+   Tap the pill to dismiss it; the top status line (with the one
+   bell nudge) stays. Held back while a shot result or an incoming
+   enemy shot is animating (waitNotBefore/turnNotBefore). YOUR TURN
+   shows on a fresh open or a waiting->mine flip and stays until
+   tapped — never after your own hit, when you simply shoot again. */
 function hideTurnOverlays(clearCame){
- var w=$("waitPop"),t=$("turnPop"),wp=$("waitPill");
- if(w)w.hidden=true;if(t)t.hidden=true;if(wp)wp.hidden=true;
- overlayMode=null;clearTimeout(turnAutoTimer);
+ var w=$("waitPop"),t=$("turnPop");
+ if(w)w.hidden=true;if(t)t.hidden=true;
+ overlayMode=null;
  if(clearCame){overlayCameFromWaiting=false;turnPopEligible=false;clearTimeout(overlayTimer)}}
 function dismissTurnPop(){
  var t=$("turnPop");if(t)t.hidden=true;
  if(overlayMode==="yourturn")overlayMode=null;
- clearTimeout(turnAutoTimer);turnPopEligible=false;
+ turnPopEligible=false;
  if(cur)turnPopDismissed[cur.id+":"+(cur.seq||0)]=1}
 function dismissWaitPop(){
  var w=$("waitPop");if(w)w.hidden=true;
@@ -2941,43 +2971,24 @@ function updateWaitPop(g){
  else title='<span>Waiting for <b>'+esc(oppName)+'</b></span>'+dots;
  var wt=$("waitTitle");
  if(wt.dataset.html!==title){wt.dataset.html=title;wt.innerHTML=title}
- /* nudge only when we KNOW they are not in session */
- var nb=$("waitNudge");
- var sentFlash=Date.now()-remindedAt(g.id)<2500;
- if(canRemind(g)&&known&&!live&&(sentFlash||nudgeAvailable(g))){
-  nb.hidden=false;
-  var sent=sentFlash;
-  var label=sent?"Sent!":"Nudge";
-  if(nb.dataset.label!==label){nb.dataset.label=label;
-   nb.innerHTML=ico(sent?"check":"bell")+"<span>"+esc(label)+"</span>"}
-  nb.disabled=sent;
-  nb.setAttribute("aria-label",sent?("Nudge sent to "+ts.opp)
-   :("Nudge "+ts.opp+" \u2014 it is their turn"));
-  nb.onclick=function(e){e.stopPropagation();sendReminder(g,nb);updateWaitPop(g)};
- }else nb.hidden=true;
- /* tap the tiny pill to dismiss it to the smaller pill above the tally */
- w.onclick=function(e){if(e.target.closest&&e.target.closest("#waitNudge"))return;dismissWaitPop()};
- var pill=$("waitPill");
- $("waitPillText").innerHTML=live&&ts.kind==="theirs"
-  ?"<b>"+esc(oppName)+"</b> is planning\u2026"
-  :"Waiting for <b>"+esc(oppName)+"</b>";
- pill.onclick=function(){if(cur)delete waitDismissed[cur.id+":"+(cur.seq||0)];renderBattle()}}
+ /* No nudge button here (James, 25 Dec): the one bell lives in the
+    top status line. Tap the pill to dismiss it — the status line
+    up top keeps saying who we are waiting for. */
+ w.onclick=function(){dismissWaitPop()}}
 function showWaitPop(g){
  var w=$("waitPop");if(!w)return;
  var wrap=$("battleWrap");
  if(wrap&&w.parentNode!==wrap)wrap.appendChild(w);
- w.hidden=false;$("turnPop").hidden=true;$("waitPill").hidden=true;
+ w.hidden=false;$("turnPop").hidden=true;
  overlayMode="waiting";overlayGameId=g.id;
  overlayCameFromWaiting=true;turnPopEligible=true;
- var vb=$("viewBanner");if(vb)vb.hidden=true;
  updateWaitPop(g)}
 function showTurnPop(g){
  var t=$("turnPop");if(!t)return;
- var ts=turnState(g),auto=overlayCameFromWaiting;
+ var ts=turnState(g);
  turnPopEligible=false;overlayCameFromWaiting=false;
  $("waitPop").hidden=true;t.hidden=false;
  overlayMode="yourturn";overlayGameId=g.id;
- var vb=$("viewBanner");if(vb)vb.hidden=true;
  $("turnPopIcon").innerHTML=ico("target");
  $("turnPopText").textContent="YOUR TURN!";
  var last=g.log&&g.log.length?stripEmoji(g.log[g.log.length-1]):"";
@@ -2987,11 +2998,9 @@ function showTurnPop(g){
  var go=$("turnPopGo");
  go.innerHTML=ico("cannon")+"<span>Shoot the enemy</span>";
  go.onclick=function(){dismissTurnPop();viewMine=false;manualView=false;renderBattle()};
- $("turnPopX").onclick=function(){dismissTurnPop();renderBattle()};
- clearTimeout(turnAutoTimer);
- if(auto)turnAutoTimer=setTimeout(function(){
-  if(cur&&cur.id===g.id&&overlayMode==="yourturn"){
-   dismissTurnPop();viewMine=false;manualView=false;renderBattle()}},2600)}
+ $("turnPopX").onclick=function(){dismissTurnPop();renderBattle()}}
+ /* Stable until tapped (James, 25 Dec): YOUR TURN never auto-clears
+    under you — Shoot the enemy, or See the board first. */
 function updateTurnOverlays(g){
  if(!g||cur!==g||!$("s-battle").classList.contains("on")){
   hideTurnOverlays(true);return}
@@ -3000,13 +3009,13 @@ function updateTurnOverlays(g){
   turnPopEligible=true;overlayCameFromWaiting=true;
   $("turnPop").hidden=true;
   if(Date.now()<waitNotBefore){
-   $("waitPop").hidden=true;$("waitPill").hidden=true;
+   $("waitPop").hidden=true;
    if(overlayMode==="waiting")overlayMode=null;
    scheduleOverlayRender(waitNotBefore);return}
   if(waitDismissed[g.id+":"+(g.seq||0)]){
    $("waitPop").hidden=true;
    if(overlayMode==="waiting")overlayMode=null;
-   updateWaitPop(g);$("waitPill").hidden=false;return}
+   return}
   showWaitPop(g);return}
  if(ts.kind==="mine"&&ts.fleetReady&&!busy&&turnPopEligible){
   $("waitPop").hidden=true;
@@ -3053,13 +3062,13 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
  if(ts.kind==="won"||ts.kind==="lost"){st=ico(ts.kind==="won"?"trophy":"flag")+"<span>"+(ts.kind==="won"?"VICTORY, Captain "+esc(me)+"!":esc(ts.opp)+" sank your fleet")+"</span>";
   sub=ts.kind==="won"?"Santa's fleet is safe!":ts.opp+" wins this time… rematch?"}
  else if(ts.kind==="waiting-join"){st=ico("hourglass")+"<span>Waiting for "+(ts.opp==="Anyone"?"a challenger":esc(ts.opp))+" to join…</span>";
-  sub="This page checks by itself — stay for a live battle, or come back any day."}
- else if(ts.kind==="waiting-fleet"){st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to hide their fleet…</span>";sub="Moves appear by themselves when they play."}
+  sub=""}
+ else if(ts.kind==="waiting-fleet"){st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to hide their fleet…</span>";sub=""}
  else if(ts.kind==="mine"&&!ts.fleetReady){st=ico("hourglass")+"<span>Your turn — loading "+esc(ts.opp)+"'s fleet…</span>";sub="Checking for the latest move…"}
  else if(ts.kind==="mine"&&viewMine){st=ico("shield")+"<span>Your ships — tap Shoot the enemy above</span>";sub=""}
  else if(ts.kind==="mine"){st=ico("target")+"<span>Shoot the enemy! Tap a square, tap again to fire</span>";sub=""}
- else if(oppLive(g)){st=ico("hourglass")+"<span>"+esc(ts.opp)+" is planning…</span>";sub="Enemy's turn — watch your ships."}
- else{st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to shoot…</span>";sub="Enemy's turn — watch your ships."}
+ else if(oppLive(g)){st=ico("hourglass")+"<span>"+esc(ts.opp)+" is planning…</span>";sub=""}
+ else{st=ico("hourglass")+"<span>Waiting for "+esc(ts.opp)+" to shoot…</span>";sub=""}
  $("battleStatus").innerHTML=st+turnToolsHTML(g);$("battleSub").textContent=sub;
  $("battleStatus").querySelectorAll("[data-remind]").forEach(function(b){
   b.onclick=function(){sendReminder(g,b)}});
@@ -3074,10 +3083,8 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
  var bs=$("s-battle");bs.classList.toggle("turn-mine",ts.kind==="mine"&&!!g.oppFleet);
  bs.classList.toggle("turn-wait",isWaitingKind(ts.kind));
  bs.classList.toggle("view-mine",viewMine);bs.classList.toggle("view-enemy",!viewMine);
- if(viewMine&&ts.kind==="mine"&&g.oppFleet)$("battleSub").textContent="Tap Shoot the enemy above to aim and fire";
- else if(!viewMine&&ts.kind==="theirs"&&g.oppFleet)$("battleSub").textContent="";
  var viewKey=viewMine?"mine":"enemy";
- if(lastViewMine!==viewKey){lastViewMine=viewKey;showViewBanner(viewMine)}
+ if(lastViewMine!==viewKey){lastViewMine=viewKey;boardSwapAnim()}
  var sunkE=g.oppFleet?sunkShips(g.oppFleet,g.myHits):[],sunkM=g.fleet?sunkShips(g.fleet,g.oppHits):[];
  var sunkCellsE=new Set(),sunkCellsM=new Set();
  var tb=$("tallyBar");
@@ -3183,12 +3190,26 @@ function renderBattle(){if(!cur)return;var g=cur,ts=turnState(g);
   b.setAttribute("aria-label",w==="shot"?"Shot, unlimited":
    w.charAt(0).toUpperCase()+w.slice(1)+", "+g.wpn[w]+" left this battle");
   b.disabled=!myTurn()||(w!=="shot"&&(g.wpn[w]<=0||g.specialUsed));
-  if(w==="torpedo"){var nm=b.querySelector(".wpnName");if(nm)nm.textContent="Torpedo "+(torpDir==="col"?"↕":"↔");
-   if(cnt&&g.wpn[w]>0&&!g.specialUsed)cnt.textContent=torpDir==="col"?"↕ column":"↔ row"}
+  b.classList.toggle("torpCol",w==="torpedo"&&torpDir==="col");
+  if(w==="torpedo"){var nm=b.querySelector(".wpnName");if(nm)nm.textContent="Torpedo";
+   if(cnt&&g.wpn[w]>0&&!g.specialUsed)
+    cnt.textContent=selWpn==="torpedo"?(torpDir==="col"?"↕ COLUMN":"↔ ROW"):g.wpn[w]+" left";
+   if(selWpn==="torpedo")b.setAttribute("aria-label","Torpedo pointing "
+    +(torpDir==="col"?"down the column":"across the row")+" — tap again to spin it "
+    +(torpDir==="col"?"across the row":"down the column"))}
   b.onclick=function(){
-   if(w==="torpedo"&&selWpn==="torpedo"){torpDir=torpDir==="row"?"col":"row";audio();SFX.lock();
-    toast("Torpedo "+(torpDir==="col"?"↕ down the column":"↔ across the row"));renderBattle();return}
+   if(w==="torpedo"&&selWpn==="torpedo"){rotateTorpedo();return}
    selWpn=w;aimCell=null;lockedCell=null;lockedWpn=null;audio();unlockVoice();say({shot:"Shot.",torpedo:"Torpedo.",salvo:"Salvo.",radar:"Radar."}[w]);if(w==="radar")setTimeout(function(){SFX.sonar()},650);renderBattle()}});
+ /* Spin bar: only while Torpedo is selected on your turn */
+ var tb2=$("torpBar");
+ if(tb2){var showBar=selWpn==="torpedo"&&myTurn()&&!viewMine;
+  tb2.hidden=!showBar;
+  if(showBar){tb2.innerHTML=ico("rotate")+'<span><span class="torpDirWord">'
+    +(torpDir==="col"?"↕ Down the COLUMN":"↔ Across the ROW")
+    +'</span> — tap to spin '+(torpDir==="col"?"↔":"↕")+'</span>';
+   tb2.setAttribute("aria-label","Spin the torpedo to point "
+    +(torpDir==="col"?"across the row":"down the column"));
+   tb2.onclick=function(){rotateTorpedo()}}}
  /* bell + trash are in the status pill — no chips down here */
  $("battleLog").innerHTML=g.log.slice(-12).reverse().map(function(l){
   var cls=/sank|sunk/i.test(l)?"logSunk":/HIT/.test(l)?"logHit":/miss|splash/i.test(l)?"logMiss":/Radar/.test(l)?"logRadar":"logInfo";
@@ -3498,7 +3519,11 @@ function fire(){var g=cur;if(!myTurn()||aimCell==null)return;
    g.lastWpnResult={w:w,c:cell,hits:hitCount,text:label+": "+hitCount+" hit"+(hitCount===1?"":"s")+(sunkNames.length?" — sank "+sunkNames.map(function(x){return x.name}).join(", "):"")};
    logLine(g,(w==="salvo"?"Salvo ":"Torpedo ")+coord(cell)+": "+hitCount+" hit"+(hitCount===1?"":"s")+".")}
   var won=checkWin(g);
-  g.turn=won?null:(w==="salvo"||!anyHit?g.opp:me);
+  /* ANY hit keeps the turn — shot, salvo or torpedo alike
+     (James, 25 Dec: a salvo hit wrongly passed the turn);
+     only a clean miss hands over. Radar never reaches here:
+     it does not consume the turn, only the one special. */
+  g.turn=won?null:(!anyHit?g.opp:me);
   if(eqName(g.turn,g.opp)){g.specialUsed=false; /* next turn gets a fresh special */
    waitNotBefore=Date.now()+2600;overlayCameFromWaiting=true;turnPopEligible=true}
   else if(isMe(g.turn)){turnPopEligible=false;overlayCameFromWaiting=false}
@@ -3548,9 +3573,15 @@ function flushPendingPosts(){
 function postMove(g,last){g.seq++;
  if(g.ai)return;
  queuePendingPost("bs-"+g.id,{t:"move",by:me,seq:g.seq,shots:maskEnc(g.myShots),hits:maskEnc(g.myHits),
-  radar:maskEnc(g.radar),wpn:g.wpn,turn:g.turn,winner:g.winner,last:last})}
+  radar:maskEnc(g.radar),wpn:g.wpn,specialUsed:!!g.specialUsed,turn:g.turn,winner:g.winner,last:last})}
 /* ---------- sync ---------- */
 function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve();
+ if(syncInFlight[id])return syncInFlight[id]; /* never stack duplicate fetches */
+ var _p=syncGameOnce(id,quiet,g);syncInFlight[id]=_p;
+ _p.then(function(){if(syncInFlight[id]===_p)delete syncInFlight[id]},
+         function(){if(syncInFlight[id]===_p)delete syncInFlight[id]});
+ return _p}
+function syncGameOnce(id,quiet,g){
  return getBoard("bs-"+id).then(function(rows){
   rows.sort(function(a,b){return String(a.played_at).localeCompare(String(b.played_at))});
   var changed=false,announce=null;
@@ -3565,7 +3596,9 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
      var rkind=turnState(g).kind;
      if(rkind==="mine"||rkind==="challenge"){
       logLine(g,C(m.from)+" reminded you — your turn!");changed=true;
-      if(cur&&cur.id===id){toast(C(m.from)+" reminded you — your turn!");say(C(m.from)+" reminded you. Your turn, Captain.")}}}}
+      if(cur&&cur.id===id){
+       if(!$("s-battle").classList.contains("on"))toast(C(m.from)+" reminded you — your turn!");
+       say(C(m.from)+" reminded you. Your turn, Captain.")}}}}
    if(m.t==="create"&&m.fleet){
     if(g.role==="joiner"&&!g.oppFleet){g.oppFleet=decFleet(m.fleet,id);g.opp=C(m.from);g.joined=true;g.waiting=false;changed=true}
     if(g.role==="creator"&&!g.fleet&&isMe(m.from)){g.fleet=decFleet(m.fleet,id);changed=true}}
@@ -3583,12 +3616,14 @@ function syncGame(id,quiet){var g=games[id];if(!g||g.ai)return Promise.resolve()
     /* my shot fired on another browser/device (seq tie: bigger mask wins) */
     g.seq=m.seq;g.myShots=maskDec(m.shots);g.myHits=maskDec(m.hits);
     g.radar=maskDec(m.radar);if(m.wpn)g.wpn=m.wpn;g.joined=true;g.waiting=false;
+    if(typeof m.specialUsed==="boolean")g.specialUsed=m.specialUsed;
     g.turn=m.turn?C(m.turn):m.turn;if(m.winner)g.winner=C(m.winner);changed=true}
    if(m.t==="move"&&!isMe(m.by)&&C(m.by)===C(g.opp)&&(m.seq>g.seenSeq
      ||(m.seq===g.seenSeq&&maskDec(m.shots).size>g.oppShots.size))){
     g.seenSeq=m.seq;g.seq=Math.max(g.seq,m.seq);g.oppShots=maskDec(m.shots);g.oppHits=maskDec(m.hits);
     g.joined=true;g.waiting=false;
     if(m.wpn)g.oppWpn=m.wpn;g.turn=m.turn?C(m.turn):m.turn;if(m.winner)g.winner=C(m.winner);changed=true;
+    if(isMe(g.turn))g.specialUsed=false; /* fresh turn, fresh special */
     if(m.last){var L=m.last;
      logLine(g,g.opp+" fired "+coord(L.c)+" — "+(L.r==="hit"?"HIT on your fleet!":"splash, miss.")+
       (L.sunk?" They sank your "+L.sunk+"!":""));
@@ -3707,6 +3742,7 @@ function aiTurn(){var g=cur;if(!g||!g.ai||g.winner||!eqName(g.turn,g.opp))return
   else{SFX.splash();logLine(g,g.opp+" "+coord(target)+" — splash, miss!");
    say("Miss.",1100)}
   var won=checkWin(g);g.turn=won?null:(res.hit?g.opp:me);
+  if(!won&&isMe(g.turn))g.specialUsed=false; /* fresh turn, fresh special */
   if(!won&&isMe(g.turn))turnNotBefore=Date.now()+1300;
   if(!won&&eqName(g.turn,g.opp))waitNotBefore=Date.now()+1000;
   if(won){SFX.sad();say(g.opp+" sank your whole fleet!",1700)}
@@ -3790,22 +3826,54 @@ document.body.appendChild($("settingsPanel"));paintChrome();renderName();refresh
 var deepGameId=null;try{deepGameId=new URLSearchParams(location.search).get("game")}catch(e){}
 flushPendingPosts();
 syncLobby().then(function(){if(deepGameId&&me)openDeepGame(deepGameId)});
-/* live waiting: poll lobby + open battle so joins/moves pop in */
-setInterval(function(){if(document.hidden)return;
+/* Adaptive live sync (James, 25 Dec — sitting next to your opponent
+   must feel instant): an open human battle polls every 1s while
+   waiting for the opponent (1.5s on your own turn) start-to-start
+   while visible; lobby/entry/placement back off to 5s; hidden backs off to 30s and catches up the moment the page is
+   visible, focused, back online or restored. Duplicate concurrent
+   fetches are impossible: syncGame/syncLobby return the in-flight
+   promise, and this scheduler never runs two ticks at once. */
+var syncTimer=null,syncTicking=false,syncAgain=false,lastSyncStart=0;
+function syncDelay(){
+ if(document.hidden)return 30000;
+ if($("s-battle").classList.contains("on")&&cur&&!cur.ai&&!cur.winner)
+  return isWaitingKind(turnState(cur).kind)?1000:1500;
+ if($("s-battle").classList.contains("on"))return 8000;
+ if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on")
+  ||$("s-place").classList.contains("on"))return 5000;
+ return 12000}
+function scheduleSync(ms){clearTimeout(syncTimer);
+ syncTimer=setTimeout(syncTick,ms==null?syncDelay():ms)}
+function syncTick(){
+ if(syncTicking){syncAgain=true;return}
+ syncTicking=true;syncAgain=false;
+ var started=Date.now(),interval=syncDelay(),work=null;lastSyncStart=started;
  flushPendingPosts();
- if($("s-battle").classList.contains("on")&&cur&&!cur.ai){syncGame(cur.id)}
- else if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on")
-  ||$("s-place").classList.contains("on"))syncLobby();
-},8000);
+ if(!document.hidden){
+  if($("s-battle").classList.contains("on")&&cur&&!cur.ai)work=syncGame(cur.id);
+  else if($("s-lobby").classList.contains("on")||$("s-entry").classList.contains("on")
+   ||$("s-place").classList.contains("on"))work=syncLobby()}
+ Promise.resolve(work).catch(function(){}).then(function(){
+  syncTicking=false;
+  if(syncAgain){syncAgain=false;syncTick();return}
+  scheduleSync(Math.max(120,interval-(Date.now()-started)))})}
+function syncNow(){flushPendingPosts();if(document.hidden)return;
+ /* coalesce focus+online+pageshow+visibility firing together:
+    a fetch started <1s ago is already the catch-up */
+ if(syncTicking&&Date.now()-lastSyncStart<1000)return;
+ syncTick()}
+window.__bsSync={delay:syncDelay,tick:syncTick,now:syncNow,
+ inflight:function(){return Object.keys(syncInFlight)}};
+scheduleSync(1200);
 /* waiting overlay cooldown / last-checked line stays live */
 setInterval(function(){if(document.hidden)return;
  var wp=$("waitPop");
  if(wp&&!wp.hidden&&cur&&$("s-battle").classList.contains("on"))updateWaitPop(cur)},1000);
-document.addEventListener("visibilitychange",function(){if(!document.hidden){
- flushPendingPosts();
- if(cur&&!cur.ai&&$("s-battle").classList.contains("on"))syncGame(cur.id);else syncLobby()}});
-window.addEventListener("focus",function(){flushPendingPosts();
- if(cur&&!cur.ai&&$("s-battle").classList.contains("on"))syncGame(cur.id)});
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)syncNow();else scheduleSync(30000)});
+window.addEventListener("focus",syncNow);
+window.addEventListener("online",syncNow);
+window.addEventListener("pageshow",syncNow);
 </script>
 <script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script><script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a
    newer worker takes over within seconds of loading, reload once onto the
@@ -4330,4 +4398,97 @@ if(panel&&!document.getElementById('shareBtn')){
 }
 
 </style>
+<style id="jjhq-ipad-rotate">/* iPad rotate-to-portrait blank fix (James, 25 Dec): Safari
+   can leave the page unpainted / stranded after rotation when
+   full-screen fixed animated layers, backdrop-filter glass and
+   stale 100dvh sizing combine; portrait entry also sank the ship
+   and Play to the bottom of a tall empty sky. Fixes: no
+   backdrop-filter anywhere it sat on fixed/full-screen layers,
+   snow layer is viewport-sized and moves by background-position,
+   board is aspect-locked and sized from a JS-measured --appH
+   (visualViewport, refreshed on rotation) instead of trusting
+   dvh alone, portrait hero is capped so ship/Play/name sit in
+   the first screen. Phone <700 keeps its layout; only the
+   backdrop/snow/appH hardening applies there. */
+#endPop,#turnPop,#waitPop .wp-card,#s-entry #playBtn,
+#s-entry .home-pill,#s-entry #gearBtn,#s-entry .gameRow{
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#s-entry .home-pill,#s-entry #gearBtn{background:rgba(10,50,80,.55)!important}
+#s-entry #playBtn{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(90,170,230,.34) 58%,rgba(10,70,120,.42))}
+body::after{inset:0;animation:jjhqSnow 13s linear infinite}
+@keyframes jjhqSnow{to{background-position:0 340px}}
+body,.screen{min-height:var(--appH,100dvh)}
+#s-entry.on{min-height:var(--appH,100dvh)}
+.board{aspect-ratio:1/1}
+html.jjhq-repaint body{opacity:.999}
+html.jjhq-repaint body::after{animation:none}
+@media(min-width:700px){
+ #s-battle{--board:min(100%,calc(var(--appH,100dvh) - 438px),660px)}
+ #s-place{--board:min(100%,calc(var(--appH,100dvh) - 408px),660px)}
+}
+@media(min-width:900px) and (orientation:portrait){
+ #s-battle{--board:min(100%,calc(var(--appH,100dvh) - 438px),760px)}
+ #s-place{--board:min(100%,calc(var(--appH,100dvh) - 408px),760px)}
+}
+@media(min-width:700px) and (orientation:landscape){
+ #s-battle{--board:min(calc(100vw - 392px),calc(var(--appH,100dvh) - 128px),640px)}
+ #s-place{--board:min(calc(100vw - 392px),calc(var(--appH,100dvh) - 128px),640px)}
+ #battleWrap,#s-place .boardWrap{align-self:start}
+}
+@media(min-width:700px) and (orientation:portrait){
+ #s-lobby.on{min-height:var(--appH,100dvh)}
+ #s-entry .hero{position:relative;flex:0 0 auto;
+  height:min(calc(var(--appH,100dvh)*.66),800px);min-height:480px}
+ #s-entry .heroScene{min-height:0;height:100%}
+ #s-entry .heroScene .sea{height:104px}
+ #s-entry .heroScene .heroShip{bottom:104px}
+ #s-entry .heroScene .heroEnemy{bottom:188px}
+ #s-entry .heroScene .heroAim{bottom:222px}
+ #s-entry #playBtn{bottom:180px!important}
+}
+@media(min-width:900px) and (orientation:portrait){
+ #s-entry .hero{height:min(calc(var(--appH,100dvh)*.68),880px)}
+}
+</style>
+<script id="jjhq-rotate-js">(function(){
+ /* Measure the real visible height and refresh it on rotation;
+    Safari's dvh can stay at the pre-rotation value until the
+    toolbar moves, which sized screens/boards for the wrong
+    orientation. Height-only changes (toolbar collapse) only
+    grow --appH, never shrink it mid-scroll. On every rotation:
+    reposition ship/marker overlays once layout settles, clamp
+    any stranded scroll offset, and force one repaint frame. */
+ var root=document.documentElement,lastW=innerWidth,
+     lastO=innerWidth>innerHeight,appH=0,t1=null,t2=null;
+ function measure(){
+  var h=Math.round(window.visualViewport?visualViewport.height:innerHeight);
+  if(h>0){appH=h;root.style.setProperty("--appH",h+"px")}}
+ function overlays(){
+  if(typeof positionOverlays!=="function")return;
+  ["placeBoard","battleBoard"].forEach(function(id){
+   var b=document.getElementById(id);
+   if(b&&b.children.length)positionOverlays(b)})}
+ function settle(){
+  measure();overlays();
+  var max=Math.max(0,root.scrollHeight-innerHeight);
+  if(scrollY>max)scrollTo(scrollX,max);
+  root.classList.add("jjhq-repaint");
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+   root.classList.remove("jjhq-repaint");overlays()})})}
+ function onResize(){
+  var w=innerWidth,o=w>innerHeight;
+  if(w===lastW&&o===lastO){
+   var h=window.visualViewport?visualViewport.height:innerHeight;
+   if(h>appH+40)measure();
+   return}
+  lastW=w;lastO=o;settle();
+  clearTimeout(t1);clearTimeout(t2);
+  t1=setTimeout(settle,80);t2=setTimeout(settle,350)}
+ addEventListener("resize",onResize);
+ addEventListener("orientationchange",function(){setTimeout(onResize,50)});
+ if(window.visualViewport)visualViewport.addEventListener("resize",onResize);
+ measure();
+ window.__bsRotate={settle:settle,appH:function(){return appH}};
+})();
+</script>
 </body></html>

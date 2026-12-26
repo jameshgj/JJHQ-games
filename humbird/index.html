@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#232a6e" />
-    <meta name="description" content="HumBird Arena — fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
+    <meta name="description" content="HumBird Arena — fly by voice (louder climbs, quieter sinks) or tap to flap. Voice and Tap leaderboards!" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="HumBird Arena" />
-    <meta property="og:description" content="Fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
+    <meta property="og:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Voice and Tap leaderboards!" />
     <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/humbird/" />
     <meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fhumbird%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630" />
 <meta property="og:image:type" content="image/png">
@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HumBird Arena" />
-    <meta name="twitter:description" content="Fly by voice — louder climbs, quieter sinks. One mode, one leaderboard!" />
+    <meta name="twitter:description" content="Fly by voice — louder climbs, quieter sinks — or tap to flap. Voice and Tap leaderboards!" />
     <meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fhumbird%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630" />
     <link rel="icon" type="image/svg+xml" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
     <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg" />
@@ -980,13 +980,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <h1 class="step-title" id="step1-title" tabindex="-1">How do you want to fly?</h1>
         <p class="step-lede">Pick one — you can change it later.</p>
         <div class="answer-list" role="group" aria-label="How do you want to fly?">
-          <button type="button" class="answer-btn" data-mode="voice" data-speed="slow" aria-pressed="true">
+          <button type="button" class="answer-btn" data-mode="voice" aria-pressed="true">
             <span class="answer-ic" aria-hidden="true">🎤</span>
-            <span><span class="answer-main">Hum — slow</span><span class="answer-sub">Gentle pace. Louder climbs, quieter sinks</span></span>
-          </button>
-          <button type="button" class="answer-btn" data-mode="voice" data-speed="fast" aria-pressed="false">
-            <span class="answer-ic" aria-hidden="true">😱</span>
-            <span><span class="answer-main">Scream — fast</span><span class="answer-sub">Fast pace, same voice control. Louder climbs!</span></span>
+            <span><span class="answer-main">Voice</span><span class="answer-sub">Hum or scream — louder climbs, quieter sinks</span></span>
           </button>
           <button type="button" class="answer-btn" data-mode="tap" aria-pressed="false">
             <span class="answer-ic" aria-hidden="true">👆</span>
@@ -1098,7 +1094,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         </div>
         <h1 id="start-title" tabindex="-1"><span class="humberd-word">HumBird</span> Arena</h1>
         <p class="splash-line" id="splash-line">Make a sound — louder to climb, quieter to sink.</p>
-        <button type="button" class="change-chip" id="change-answers" aria-label="Change your answers">🎤 Hum · Easy · Player 1 — tap to change</button>
+        <button type="button" class="change-chip" id="change-answers" aria-label="Change your answers">🎤 Voice · Player 1 — tap to change</button>
         <div class="level-row" id="level-row" role="group" aria-label="Choose a garden level"></div>
         <p class="level-goal" id="level-goal"></p>
         <div class="mic-error-slot" data-error-slot="5"></div>
@@ -1165,7 +1161,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
       <div class="range-label">HOW TO PLAY</div>
       <div class="how">
-        <div><span class="ic">🎤</span><span><b>Hum:</b> louder climbs · quieter sinks</span></div>
+        <div><span class="ic">🎤</span><span><b>Voice:</b> hum or scream — louder climbs · quieter sinks</span></div>
         <div><span class="ic">👆</span><span><b>Tap:</b> tap or press Space to flap</span></div>
         <div><span class="ic">🌸</span><span>Clear levels, collect nectar, unlock skins</span></div>
       </div>
@@ -1186,8 +1182,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-jjmode="hum" aria-pressed="true">🎤 Hum</button>
-        <button type="button" data-board-jjmode="scream" aria-pressed="false">😱 Scream</button>
+        <button type="button" data-board-jjmode="voice" aria-pressed="true">🎤 Voice</button>
         <button type="button" data-board-jjmode="tap" aria-pressed="false">👆 Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
@@ -1229,8 +1224,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h2>🏆 Leaderboard</h2>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-jjmode="hum" aria-pressed="true">🎤 Hum</button>
-        <button type="button" data-board-jjmode="scream" aria-pressed="false">😱 Scream</button>
+        <button type="button" data-board-jjmode="voice" aria-pressed="true">🎤 Voice</button>
         <button type="button" data-board-jjmode="tap" aria-pressed="false">👆 Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
@@ -1262,7 +1256,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <div class="overlay-stack">
     <div class="panel" role="dialog" aria-labelledby="cal-title">
       <div class="wizard-progress cal-progress" id="cal-progress" hidden aria-hidden="true"></div>
-      <h1 id="cal-title">🎤 Hum steadily…</h1>
+      <h1 id="cal-title">🎤 Make a steady sound…</h1>
       <p>One comfy volume for <b>2 seconds</b> — then you’re in. Louder climbs, quieter sinks.</p>
       <div class="cal-big" id="cal-big">🎤</div>
       <p id="cal-status">Wait a moment — listening to the room first…</p>
@@ -1305,21 +1299,34 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 var LB_KEY = 'voiceFlappyArena.localLeaderboard.v1';
 var DIFF_PLAIN = { kid: 'Kid', easy: 'Easy', normal: 'Normal' };
 var MODE_PLAIN = { voice: '🎤 Voice', tap: '👆 Tap' };
-/* Leaderboard boards: Voice keeps the original board names
-   (kid/easy/normal, untouched); Tap gets its own tap-* boards so the
-   two modes are always counted separately. */
-/* ONE voice mode, ONE board (James, 25 Dec): new scores post to the
-   canonical 'easy' board; every legacy board (easy/normal/tap-*)
-   is read back and merged into the single leaderboard below.
-   The reset epoch filter in mergedEntries still applies. */
-var LEGACY_BOARDS = ['easy', 'normal', 'tap-easy', 'kid', 'tap-kid', 'tap-normal'];
-function boardKeyFor(mode, diff) { return 'easy'; }
-/* Gameplay reality (James, 25 Dec): three ways to play, three
-   boards — Hum (easy), Scream (normal), Tap (tap-easy). Kid /
-   tap-kid / tap-normal are dead and never shown or fetched. */
-function normBoard(mode, diff) { return { mode: 'voice', diff: 'easy' }; }
-function boardJJMode(mode, diff) { return 'hum'; }
-function boardLabel(mode, diff) { return '🎤 Voice'; }
+/* Two ways to play (James, 25 Dec): ONE Voice mode — Hum and Scream
+   consolidated — plus Tap restored as its own mode.
+   Boards: new Voice scores post to the canonical 'easy' board and the
+   Voice leaderboard merges the old Hum ('easy') + Scream ('normal')
+   boards, so no voice score is lost. Tap posts to 'tap-easy' and has
+   its own leaderboard. A row whose meta.mode says 'tap' always counts
+   as Tap even if it landed on a voice board during the brief
+   one-board period (and vice versa). The reset epoch filter in
+   mergedEntries still applies to both boards. */
+var VOICE_BOARDS = ['easy', 'normal'];
+var TAP_BOARDS = ['tap-easy'];
+var LEGACY_BOARDS = VOICE_BOARDS.concat(TAP_BOARDS);
+function boardsForMode(mode) { return mode === 'tap' ? TAP_BOARDS : VOICE_BOARDS; }
+function boardKeyFor(mode, diff) { return mode === 'tap' ? 'tap-easy' : 'easy'; }
+function normBoard(mode, diff) {
+  return { mode: mode === 'tap' ? 'tap' : 'voice', diff: 'easy' };
+}
+function boardJJMode(mode, diff) { return mode === 'tap' ? 'tap' : 'voice'; }
+function boardLabel(mode, diff) { return mode === 'tap' ? '👆 Tap' : '🎤 Voice'; }
+/* Which leaderboard a stored row belongs to: its recorded mode wins,
+   else the board it sits on decides. */
+function entryMode(mode, board) {
+  if (mode === 'tap' || mode === 'voice') return mode;
+  return String(board || '').indexOf('tap-') === 0 ? 'tap' : 'voice';
+}
+function groupModeForKey(key) {
+  return String(key || '').indexOf('tap-') === 0 ? 'tap' : 'voice';
+}
 /* Anonymous per-device id shared by the JJHQ games (same key the
    visit ping uses), so a leaderboard name can be correlated to a
    device in the family log. No IP, location or fingerprint. */
@@ -1396,8 +1403,10 @@ function saveEntries(entries) {
 
 function rankAndAbove(entries, diff, entry) {
   var ahead = 0, above = null;
+  var wantMode = entryMode(entry && entry.mode, diff);
   entries.forEach(function (e) {
-    if (e.difficulty !== diff) return;
+    if (entryMode(e.mode, e.difficulty) !== wantMode) return;
+    if (LEGACY_BOARDS.indexOf(e.difficulty) < 0) return;
     if (e.score > entry.score || (e.score === entry.score && e.id < entry.id)) ahead++;
     if (e.score > entry.score &&
         (!above || e.score < above.score || (e.score === above.score && e.id < above.id))) {
@@ -1445,8 +1454,9 @@ function submitLocalRun(run) {
     id: nextId,
     runId: run.runId || ('run-' + Date.now().toString(36)),
     name: String(run.name).trim().slice(0, 16),
-    /* Local entries key on the board name, so Tap scores never mix
-       into the Voice boards (voice entries keep kid/easy/normal). */
+    /* Local entries key on the canonical board ('easy' Voice /
+       'tap-easy' Tap) and carry their mode, so the two leaderboards
+       never mix. */
     difficulty: boardKeyFor(run.mode, run.difficulty),
     mode: run.mode === 'tap' ? 'tap' : 'voice',
     score: run.score, pipes: run.pipes, rings: run.rings,
@@ -1507,13 +1517,15 @@ function cacheKey(diff, period) { return diff + '|' + period; }
 function normServerEntry(s) {
   return {
     name: s.name, score: s.score, runId: s.run_id, playedAt: s.played_at,
+    mode: s.meta && (s.meta.mode === 'tap' || s.meta.mode === 'voice')
+      ? s.meta.mode : null,
     pipes: s.meta && typeof s.meta.pipes === 'number' ? s.meta.pipes : null,
     queued: false
   };
 }
 function localAsEntry(e) {
   return {
-    id: e.id, name: e.name, score: e.score, runId: e.runId,
+    id: e.id, name: e.name, score: e.score, runId: e.runId, mode: e.mode || null,
     playedAt: new Date(e.createdAt || Date.now()).toISOString(),
     localDate: e.localDate, pipes: e.pipes, queued: false
   };
@@ -1521,6 +1533,7 @@ function localAsEntry(e) {
 function queuedAsEntry(payload) {
   return {
     name: payload.name, score: payload.score, runId: payload.run_id,
+    mode: payload.meta && payload.meta.mode ? payload.meta.mode : null,
     playedAt: payload.played_at,
     pipes: payload.meta && typeof payload.meta.pipes === 'number' ? payload.meta.pipes : null,
     queued: true
@@ -1535,19 +1548,26 @@ function playedLocalDate(iso) {
    deduped by run_id. Before the first successful fetch — or offline
    with no cached board — falls back to this device's local entries. */
 function mergedEntries(diff, period) {
-  /* Consolidated: union of every legacy board's cached rows. */
+  /* diff is a canonical board key ('easy' = Voice, 'tap-easy' = Tap).
+     Voice merges Hum 'easy' + Scream 'normal'; Tap is its own board.
+     Rows are claimed by recorded mode first, so a Tap score that
+     landed on 'easy' in the one-board period still shows under Tap. */
+  var wantMode = groupModeForKey(diff);
   var cache = loadCache(), base = [], anyCached = false;
   LEGACY_BOARDS.forEach(function (b) {
     var c = cache[cacheKey(b, period)];
     if (c && (c.fetched || serverOnline !== false)) {
       anyCached = true;
-      base = base.concat(c.entries);
+      (c.entries || []).forEach(function (e) {
+        if (entryMode(e.mode, b) === wantMode) base.push(e);
+      });
     }
   });
   if (!anyCached) {
     base = loadEntries()
       .filter(function (e) {
         return LEGACY_BOARDS.indexOf(e.difficulty) >= 0 &&
+          entryMode(e.mode, e.difficulty) === wantMode &&
           (period !== 'today' || e.localDate === localDateString());
       })
       .map(localAsEntry);
@@ -1564,6 +1584,7 @@ function mergedEntries(diff, period) {
   base.forEach(function (e) { if (e.runId) seen[e.runId] = e; });
   loadOutbox().forEach(function (payload) {
     if (LEGACY_BOARDS.indexOf(payload.board) < 0) return;
+    if (entryMode(payload.meta && payload.meta.mode, payload.board) !== wantMode) return;
     if (seen[payload.run_id]) { seen[payload.run_id].queued = true; return; }
     if (period === 'today' && playedLocalDate(payload.played_at) !== localDateString()) return;
     var entry = queuedAsEntry(payload);
@@ -1571,6 +1592,7 @@ function mergedEntries(diff, period) {
     base.push(entry);
   });
   if (typeof lastSubmit !== 'undefined' && lastSubmit && LEGACY_BOARDS.indexOf(lastSubmit.board) >= 0 &&
+      entryMode(lastSubmit.mode, lastSubmit.board) === wantMode &&
       lastSubmit.runId && !seen[lastSubmit.runId]) {
     base.push({
       name: lastSubmit.name || 'Player', score: lastSubmit.score,
@@ -1621,8 +1643,9 @@ function fetchWithTimeout(url, options) {
 }
 
 function fetchBoard(diff, period) {
-  /* Consolidated board: fetch every legacy board, cache each slot;
-     mergedEntries unions them. One failure doesn't blank the rest. */
+  /* Fetch every board behind both leaderboards (Voice easy+normal,
+     Tap tap-easy), cache each slot; mergedEntries picks its own.
+     One failure doesn't blank the rest. */
   var key = 'all|' + period;
   if (fetchingBoards[key]) return Promise.resolve();
   fetchingBoards[key] = true;
@@ -1956,11 +1979,11 @@ document.addEventListener('keyup', function (e) {
 
 function renderProfileChip() {
   var chip = $('change-answers');
-  chip.textContent = (profileMode === 'tap' ? '👆 Tap' : profileDiff === 'normal' ? '😱 Scream — fast' : '🎤 Hum — slow') +
+  chip.textContent = (profileMode === 'tap' ? '👆 Tap' : '🎤 Voice') +
     ' · ' + displayName + ' — tap to change';
   chip.setAttribute('aria-label',
     'Change your answers. Currently ' +
-    (profileMode === 'tap' ? 'Tap' : profileDiff === 'normal' ? 'Scream fast' : 'Hum slow') +
+    (profileMode === 'tap' ? 'Tap' : 'Voice') +
     ', ' + displayName);
   $('profile-diff-label').textContent = 'DIFFICULTY FOR ' + slot.toUpperCase();
   $('profile-best').innerHTML =
@@ -1977,12 +2000,10 @@ function renderModeUI() {
     b.setAttribute('aria-pressed', b.dataset.mode === profileMode ? 'true' : 'false');
   });
   $('splash-line').textContent = tap
-    ? 'Tap anywhere to flap.'
-    : profileDiff === 'normal'
-      ? '😱 Scream mode — fast! Louder climbs, quieter sinks.'
-      : !calibrated
-        ? 'Tap Play, then hum steadily for 2 seconds — then you’re in!'
-        : '🎤 Hum mode — slow and gentle. Louder climbs, quieter sinks.';
+    ? 'Tap to flap!'
+    : !calibrated
+      ? 'Tap Play, then make a steady sound for 2 seconds — then you’re in!'
+      : 'Hum or scream to fly!';
   var desc = tap
     ? { kid: 'tap · gentler, still brisk', easy: 'tap · faster, narrower', normal: 'tap · fastest, tightest' }
     : { kid: 'gentler gaps, slower', easy: 'relaxed pace', normal: 'faster, tighter gaps' };
@@ -2546,9 +2567,8 @@ $('start-recal').addEventListener('click', closePanels);
 
 document.querySelectorAll('[data-board-jjmode]').forEach(function (b) {
   b.addEventListener('click', function () {
-    if (b.dataset.boardJjmode === 'tap') { boardMode = 'tap'; boardDiff = 'easy'; }
-    else if (b.dataset.boardJjmode === 'scream') { boardMode = 'voice'; boardDiff = 'normal'; }
-    else { boardMode = 'voice'; boardDiff = 'easy'; }
+    boardMode = b.dataset.boardJjmode === 'tap' ? 'tap' : 'voice';
+    boardDiff = 'easy';
     renderBoards(); fetchBoard(boardKeyFor(boardMode, boardDiff), boardPeriod);
   });
 });
@@ -2856,7 +2876,12 @@ function initGame(hooks) {
     var table = playMode === 'tap' ? TAP_DIFFS : DIFFS;
     return table[difficulty] || table.easy;
   }
-  function currentBest() { return bests[playMode][difficulty] || 0; }
+  /* One best per mode: Voice best is the best of the old Hum/Scream
+     (and Kid) bests; Tap best likewise across its old difficulties. */
+  function currentBest() {
+    var b = bests[playMode] || {};
+    return Math.max(b.kid || 0, b.easy || 0, b.normal || 0);
+  }
 
   /* ---- garden levels + nectar skins (James, 24 Dec 2026) ----
      Clear the pipe goal in a run to unlock the next garden; the run
@@ -3210,8 +3235,8 @@ function initGame(hooks) {
        straight on Play. No stored volume -> Step 1 once. */
     hoverSet = typeof p.volume === 'number' && p.volume >= 0.0025 && p.volume <= 0.2;
     hoverVolume = hoverSet ? clamp(p.volume, 0.003, 0.12) : 0.025;
-    difficulty = 'easy'; /* one voice mode (James, 25 Dec) */
-    playMode = 'voice';
+    difficulty = 'easy'; /* one pace per mode (James, 25 Dec) */
+    playMode = p.mode === 'tap' ? 'tap' : 'voice'; /* Tap remembered */
     bests = migrateBests(p);
     best = currentBest();
     bestChip.innerHTML = 'Best&nbsp;' + best;
@@ -3990,8 +4015,7 @@ function initGame(hooks) {
       }
       requestAnimationFrame(step);
     })();
-    var modeLabel = (playMode === 'tap' ? '👆 Tap' : '🎤 Voice') + ' · ' +
-      ({ kid: 'Kid', easy: 'Easy', normal: 'Normal' })[difficulty];
+    var modeLabel = playMode === 'tap' ? '👆 Tap' : '🎤 Voice';
     finalBest.innerHTML = (isBest && score > 0)
       ? '<span class="new-best">★ New ' + modeLabel + ' best for ' + escapeHtml(displayName()) + '!</span>'
       : escapeHtml(displayName()) + '’s ' + modeLabel + ' best ' + best;
@@ -5960,7 +5984,7 @@ function initGame(hooks) {
      [data-diff] button in sync and save per profile as before. */
   document.querySelectorAll('[data-diff]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      difficulty = btn.dataset.diff;
+      difficulty = 'easy'; /* one pace per mode — pickers are retired */
       document.querySelectorAll('[data-diff]').forEach(function (b) {
         b.setAttribute('aria-pressed', b.dataset.diff === difficulty ? 'true' : 'false');
       });
@@ -6611,9 +6635,9 @@ function apply(){if(busy)return;var t=(b.textContent||"").replace(/\s+/g," ").tr
 apply();
 new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree:true});
 })();</script>
-<style id="jjhq-humbird-simple">/* HumBird simplified (James, 25 Dec): Regular for everyone.
-   Two voice modes — Hum slow / Scream fast — plus Tap, chosen
-   clearly on the front screen. No difficulty pickers anywhere. */
+<style id="jjhq-humbird-simple">/* HumBird simplified (James, 25 Dec): one Voice mode (Hum +
+   Scream consolidated) plus Tap, chosen clearly on the front
+   screen. No difficulty pickers anywhere. */
 .difficulty-group,#profile-diff-label,[data-board-diff]{display:none!important}
 #jjhq-mode-row{display:flex;gap:8px;justify-content:center;margin:10px 0 2px}
 #jjhq-mode-row button{flex:1;min-height:56px;border-radius:18px;border:2px solid rgba(13,148,136,.35);
@@ -6628,27 +6652,22 @@ new MutationObserver(apply).observe(b,{childList:true,characterData:true,subtree
 <script>(function(){
 function setDiff(d){var b=document.querySelector('#settings-overlay [data-diff="'+d+'"]')||document.querySelector('[data-diff="'+d+'"]');if(b)b.click();}
 function setMode(m){var b=document.querySelector('#wizard-step-1 [data-mode="'+m+'"]');if(b)b.click();}
-/* speed answers in the wizard */
-document.querySelectorAll('[data-speed]').forEach(function(b){
- b.addEventListener('click',function(){setDiff(b.dataset.speed==='fast'?'normal':'easy');});});
 /* front-screen mode row */
 var chip=document.getElementById('change-answers');
 if(chip&&!document.getElementById('jjhq-mode-row')){
  var row=document.createElement('div');row.id='jjhq-mode-row';
  row.setAttribute('role','group');row.setAttribute('aria-label','How do you want to fly?');
- row.innerHTML='<button type="button" data-jjmode="hum">🎤 Hum<small>slow &amp; gentle</small></button>'+
-  '<button type="button" data-jjmode="scream">😱 Scream<small>fast!</small></button>'+
+ row.innerHTML='<button type="button" data-jjmode="voice">🎤 Voice<small>hum or scream</small></button>'+
   '<button type="button" data-jjmode="tap">👆 Tap<small>no microphone</small></button>';
  chip.parentNode.insertBefore(row,chip);
  row.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
-  if(b.dataset.jjmode==='tap'){setDiff('easy');setMode('tap');}
-  else if(b.dataset.jjmode==='scream'){setMode('voice');setDiff('normal');}
-  else{setMode('voice');setDiff('easy');}
+  setDiff('easy');
+  setMode(b.dataset.jjmode==='tap'?'tap':'voice');
   setTimeout(sync,60);});
  function sync(){
   var t=chip.textContent||'';
-  var cur=/Tap/.test(t)?'tap':/Scream/.test(t)?'scream':'hum';
+  var cur=/Tap/.test(t)?'tap':'voice';
   row.querySelectorAll('button').forEach(function(b){
    b.setAttribute('aria-pressed',b.dataset.jjmode===cur?'true':'false');});}
  sync();setInterval(sync,700);
@@ -6742,14 +6761,13 @@ function shorten(){
  var pressed=document.querySelector('#jjhq-mode-row button[aria-pressed="true"]');
  var mode=pressed?pressed.dataset.jjmode:null;
  if(mode==='tap'||/Tap anywhere|Tap to flap/.test(t))s='Tap to flap!';
- else if(mode==='scream'||/Scream/.test(t))s='Scream to fly fast!';
- else s='Hum to fly!';
+ else s='Hum or scream to fly!';
  if(t!==s){busy=true;line.textContent=s;busy=false;}
 }
 if(line){new MutationObserver(shorten).observe(line,{childList:true,characterData:true,subtree:true});shorten();}
 /* Compact mode sublabels. */
 document.querySelectorAll('#jjhq-mode-row button small').forEach(function(el){
- el.textContent=el.textContent.replace('slow & gentle','slow').replace('no microphone','no mic');});
+ el.textContent=el.textContent.replace('no microphone','no mic');});
 })();</script>
 <style id="jjhq-humbird-bird-alive">/* Entry bird alive (James, 25 Dec): fluttering wings, idle bob,
    blink, tail wag, floating notes — like every other game's hero. */
@@ -6776,8 +6794,7 @@ var line=document.getElementById('splash-line');if(!line)return;
 function enforce(){
  var pressed=document.querySelector('#jjhq-mode-row button[aria-pressed="true"]');
  if(!pressed)return;
- var want=pressed.dataset.jjmode==='tap'?'Tap to flap!':
-   pressed.dataset.jjmode==='scream'?'Scream to fly fast!':'Hum to fly!';
+ var want=pressed.dataset.jjmode==='tap'?'Tap to flap!':'Hum or scream to fly!';
  if(line.textContent!==want)line.textContent=want;
 }
 setInterval(enforce,350);enforce();
@@ -7011,12 +7028,11 @@ body[data-hb-level="1"] #over-overlay .score-breakdown .bd-total{color:#3a2a00}
 }
 </style>
 
-<style id="jjhq-one-mode">/* One voice mode (James, 25 Dec): no Hum/Scream/Tap choice,
-   no board tabs — one leaderboard. */
-#jjhq-mode-row{display:none!important}
+<style id="jjhq-voice-tap">/* Voice + Tap (James, 25 Dec): Hum/Scream consolidated into
+   one Voice mode, Tap restored — mode row and Voice/Tap board
+   tabs shown again, each mode its own leaderboard. */
 #combo-chip{top:172px!important}#wind-chip{top:212px!important}
 @media(max-width:699px){#combo-chip{top:140px!important}#wind-chip{top:180px!important}}
-.ranges:has([data-board-jjmode]){display:none!important}
 #jjhq-consolidated{order:2;display:flex;align-items:center;gap:8px;margin:2px 0 8px;
  padding:8px 8px 8px 16px;border-radius:18px;color:#3a2a00;font-weight:900;font-size:16px;
  background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 4px 0 rgba(43,33,64,.3)}
@@ -7026,18 +7042,33 @@ body[data-hb-level="1"] #over-overlay .score-breakdown .bd-total{color:#3a2a00}
 @media(min-width:700px){#jjhq-consolidated{font-size:20px;padding:12px 12px 12px 22px;border-radius:22px}
 #jjhq-consolidated button{width:52px;height:52px}}
 </style>
-<script>(function(){/* Consolidated-scores notice, dismissible, stored. */
+<script>(function(){/* Tap-is-back notice, dismissible, stored. Supersedes the
+   older reset/consolidated notices so banners never stack. */
 try{
-  var SEEN="jjhq_humbird_consolidated_notice_seen";
+  var SEEN="jjhq_humbird_voice_tap_notice_seen";
   var step=document.getElementById("wizard-step-5");
   var line=document.getElementById("splash-line");
   if(step&&line&&!localStorage.getItem(SEEN)&&!document.getElementById("jjhq-consolidated")){
+    var oldBar=document.getElementById("jjhq-lb-reset");
+    if(oldBar){try{localStorage.setItem("jjhq_humbird_lb_reset_notice_seen","1");}catch(e){}oldBar.remove();}
     var bar=document.createElement("div");bar.id="jjhq-consolidated";bar.setAttribute("role","status");
-    bar.innerHTML="<span>🏆 One voice mode now — Hum, Scream and Tap scores are all on one leaderboard!</span>"+
-      "<button type=\"button\" aria-label=\"Dismiss consolidated leaderboard notice\">✕</button>";
+    bar.innerHTML="<span>👆 Tap is back! 🎤 Voice (Hum + Scream together) and Tap each have their own leaderboard.</span>"+
+      "<button type=\"button\" aria-label=\"Dismiss Tap is back notice\">✕</button>";
     line.parentNode.insertBefore(bar,line.nextSibling);
+    /* The what's-new promo card floats over the top of the entry;
+       slide this banner clear of it while it is up, back when it goes. */
+    var fitTimer=setInterval(function(){
+      if(!bar.isConnected){clearInterval(fitTimer);return;}
+      var wn=document.getElementById("jjhq-whats-new");
+      if(!wn){bar.style.marginTop="";return;}
+      var overlap=wn.getBoundingClientRect().bottom-
+        bar.getBoundingClientRect().top+8;
+      if(overlap>0)bar.style.marginTop=
+        ((parseFloat(bar.style.marginTop)||2)+overlap)+"px";
+    },400);
     bar.querySelector("button").addEventListener("click",function(){
       try{localStorage.setItem(SEEN,"1");}catch(e){}
+      clearInterval(fitTimer);
       bar.remove();
     });
   }

@@ -356,9 +356,10 @@ var GAMES=[
  {name:"Critter Rescue",icon:"🐹",tag:"Dig, build and guide them home!",live:true,href:"../critter-rescue/",
   grad:"linear-gradient(135deg,#14532d,#1d7a44 55%,#35b36b)",
   boards:[["All critters",HOST,"critter-all"]],def:0},
- {name:"HumBird Arena",icon:"🎤",tag:"Hum through the pipes!",live:true,href:"../humbird/",
+ {name:"HumBird Arena",icon:"🎤",tag:"Hum or tap through the pipes!",live:true,href:"../humbird/",
   grad:"linear-gradient(135deg,#5b2ea6,#a63fd1 55%,#e85d9e)",
-  boards:[["🎤 Voice","voice-flappy-bird-arena","easy+normal+tap-easy"]],def:0},
+  boards:[["🎤 Voice","voice-flappy-bird-arena","easy+normal","voice"],
+          ["👆 Tap","voice-flappy-bird-arena","easy+normal+tap-easy","tap"]],def:0},
  {name:"Christmas Lights Out!",icon:"🎄",tag:"Tap the gold bauble!",live:true,href:"../christmas/",
   grad:"linear-gradient(135deg,#0b3d2e,#147a4d 55%,#c0392b)",
   boards:[["Easy","christmas-lights-out","30s-easy"],["Normal","christmas-lights-out","30s-normal"],["Hard","christmas-lights-out","30s-hard"]],def:1},
@@ -369,33 +370,60 @@ var GAMES=[
   grad:"linear-gradient(135deg,#8c2b1d,#c0392b 55%,#ff8a3d)",
   boards:[["Burger Rush","the-rawr-burger","burger-rush"]],def:0}
 ];
-var myName="";try{myName=(localStorage.getItem("jjhq_player_name")||"").trim();}catch(e){}
+/* Player 60/test scrub + Pp->James (25 Dec cascade): shared
+   JJHQNames rules when updates.js has loaded, seeded here too. */
+function jjhqScrubbed(name){
+ if(window.JJHQNames&&window.JJHQNames.isScrubbed)
+   return !!window.JJHQNames.isScrubbed(name);
+ var n=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
+ return /^(test|testcaptain|testelf|testsanta|muse test|grinch|captain ?grinch|player ?60)$/.test(n);}
+function jjhqMeta(r){var m=(r&&r.meta)||{};
+ if(typeof m==="string"){try{m=JSON.parse(m)||{};}catch(e){m={};}}
+ return m;}
+/* HumBird Voice/Tap: Voice = easy+normal excluding meta.mode=tap;
+   Tap = tap-easy plus meta.mode=tap strays on easy/normal,
+   excluding meta.mode=voice. Reset epoch applies to both. */
+var HUM_EPOCH=Date.parse("2026-12-25T18:40:00Z");
+function jjhqHumMode(r){
+ var board=String((r&&(r._srcBoard||r.board))||""),
+     mode=jjhqMeta(r).mode;
+ if(board==="tap-easy")return mode==="voice"?null:"tap";
+ if(board==="easy"||board==="normal")return mode==="tap"?"tap":"voice";
+ if(mode==="tap"||mode==="voice")return mode;
+ return null;}
+function jjhqHumKeep(r,mode){
+ return (Date.parse(r.played_at)||0)>=HUM_EPOCH&&
+   jjhqHumMode(r)===mode;}
+var myName="";try{myName=(localStorage.getItem("jjhq_player_name")||"").trim()
+ .split(/\s+/)[0];if(myName.toLowerCase()==="pp")myName="James";}catch(e){}
 if(myName){var me=document.getElementById("me");me.hidden=false;me.textContent="🏆 Playing as "+myName;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var cache={},rangeMode="all";
 function lsBoard(key){try{return JSON.parse(localStorage.getItem("jjhq_lb_"+key)||"null");}catch(e){return null}}
-function fetchBoard(game,board){
+function boardKey(game,board,mode){
+ return game+"|"+board+"|"+(mode||"")+"|"+rangeMode+"|e4";}
+function fetchBoard(game,board,mode){
  /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
     refresh quietly; offline with cache shows champions, not an error.
     Today = rolling 48h: since= window + client filter. */
- var key=game+"|"+board+"|"+rangeMode+"|e3"; /* e3: Hum/Scream/Tap boards only */
+ var key=boardKey(game,board,mode); /* e4: Voice/Tap split + scrub */
  if(cache[key])return cache[key];
  var RANGE_H={"7d":168,"48h":48,"1d":24};var since=RANGE_H[rangeMode]?"&since="+encodeURIComponent(new Date(Date.now()-RANGE_H[rangeMode]*3600*1000).toISOString()):"";
  cache[key]=Promise.all(board.split("+").map(function(b){
    return fetch(API+"?game="+encodeURIComponent(game)+"&board="+encodeURIComponent(b)+"&limit=100"+since)
     .then(function(r){return r.json();})
-    .then(function(d){return (d&&d.scores)||[];})
+    .then(function(d){return ((d&&d.scores)||[]).map(function(r){
+      r._srcBoard=b;if(!r.board)r.board=b;return r;});})
     .catch(function(){return null;});}))
   .then(function(chunks){
     if(chunks.every(function(c){return c===null;})){
       var saved=lsBoard(key);
       return saved?{rows:saved,offline:true}:null;}
     var rows=[].concat.apply([],chunks.filter(Boolean));
-    /* HumBird leaderboard reset (James, 25 Dec): harder pipes, fresh
-       start — only scores from the reset epoch count. */
-    if(game==="voice-flappy-bird-arena")rows=rows.filter(function(r){
-      return (Date.parse(r.played_at)||0)>=Date.parse("2026-12-25T18:40:00Z");});
+    /* HumBird reset epoch + Voice/Tap split (25 Dec cascade). */
+    if(game==="voice-flappy-bird-arena")
+      rows=rows.filter(function(r){return jjhqHumKeep(r,mode);});
     try{localStorage.setItem("jjhq_lb_"+key,JSON.stringify(rows));}catch(e){}
     return {rows:rows,offline:false};});
  return cache[key];
@@ -413,15 +441,16 @@ function jjhqRenameMap(rows){
   var t=Date.parse(r.played_at)||0;if(t<=CUT)return;
   var name=String(r.name).trim().split(/\s+/)[0].slice(0,15);
   if(!name||name.toLowerCase()==="anonymous")return;
-  var prev=r.meta&&String(r.meta.previous_name||"").trim().split(/\s+/)[0];
+  var prev=String(jjhqMeta(r).previous_name||"").trim().split(/\s+/)[0];
   if(prev&&prev.toLowerCase()!==name.toLowerCase()&&
      prev.toLowerCase()!=="anonymous")map[prev.toLowerCase()]=name;
-  var dev=r.meta&&r.meta.device_id;
+  var dev=jjhqMeta(r).device_id;
   if(dev){var last=byDev[dev];
     if(last&&last.toLowerCase()!==name.toLowerCase())
       map[last.toLowerCase()]=name;
     byDev[dev]=name;}
  });
+ map.pp="James"; /* Pp is James, whatever the rows say */
  return map;}
 /* Anonymous epoch (James, 25 Dec): Player numbers live ~14:31 PT;
    earlier anonymous scores are cleared from boards/heroes. */
@@ -435,28 +464,35 @@ function jjhqAnonName(n){
  return !c||c==="anonymous"||c==="player"||/^player \d+$/.test(c);}
 function jjhqCanon(map,name){
  var n=String(name||"").trim().split(/\s+/)[0].slice(0,15),seen={};
+ if(n.toLowerCase()==="pp")return "James";
  while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
    seen[n.toLowerCase()]=1;n=map[n.toLowerCase()];}
+ if(n.toLowerCase()==="pp")return "James";
+ if(window.JJHQNames&&window.JJHQNames.canon)
+   n=window.JJHQNames.canon(n)||n;
  return n;}
-var renameMapCache={};try{renameMapCache=JSON.parse(localStorage.getItem("jjhq_lb_renames")||"{}");}catch(e){}
+var renameMapCache={pp:"James"};try{renameMapCache=JSON.parse(localStorage.getItem("jjhq_lb_renames")||"{}");renameMapCache.pp="James";}catch(e){}
 var renameMapP=fetch(API+"?game=progressive-drawing-game&board=player-profiles&limit=100")
  .then(function(r){return r.json();})
  .then(function(d){var m=jjhqRenameMap((d&&d.scores)||[]);renameMapCache=m;try{localStorage.setItem("jjhq_lb_renames",JSON.stringify(m));}catch(e){}return m;})
  .catch(function(){return renameMapCache;});
 var MEDALS=["🥇","🥈","🥉"];
-function rowsHtml(result,rmap){
+function rowsHtml(result,rmap,mode){
  if(result===null)return '<p class="empty">🌱 Champions will appear here soon!</p>';
  var rows=result.rows||result;
  var RANGE_H={"7d":168,"48h":48,"1d":24};
  if(RANGE_H[rangeMode]){var cut=Date.now()-RANGE_H[rangeMode]*3600*1000;
   rows=rows.filter(function(r){return (Date.parse(r.played_at)||0)>=cut;});}
  var byPerson={};
- rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&!/^(test|testcaptain|muse test)$/i.test(String(r.name).trim());}).forEach(function(r){
-   var dev=r.meta&&r.meta.device_id,one,k;
+ rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&
+   !jjhqScrubbed(r.name)&&
+   (!mode||jjhqHumKeep(r,mode));}).forEach(function(r){
+   var dev=jjhqMeta(r).device_id,one,k;
    if(jjhqAnonName(r.name)){
      if(!dev||(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
      one=jjhqPlayerLabel(dev);k="device:"+dev;
    }else{one=jjhqCanon(rmap||{},r.name);k=one.toLowerCase();}
+   if(jjhqScrubbed(one))return; /* Player 60/test */
    if(!byPerson[k]||+r.score>+byPerson[k].score)
      byPerson[k]={name:one,score:+r.score};});
  var clean=Object.keys(byPerson).map(function(k){return byPerson[k];})
@@ -510,22 +546,28 @@ GAMES.forEach(function(g,gi){
    card._bi=bi;
    card.querySelectorAll(".tabs button").forEach(function(btn){
      btn.setAttribute("aria-pressed",String(+btn.dataset.b===bi));});
-   var saved=lsBoard(g.boards[bi][1]+"|"+g.boards[bi][2]+"|"+rangeMode);
-   if(saved)body.innerHTML=rowsHtml({rows:saved,offline:false},renameMapCache);
+   var bd=g.boards[bi];
+   var saved=lsBoard(boardKey(bd[1],bd[2],bd[3]));
+   if(saved)body.innerHTML=rowsHtml({rows:saved,offline:false},
+     renameMapCache,bd[3]);
    else body.innerHTML='<p class="loading">Loading… 🏆</p>';
-   Promise.all([fetchBoard(g.boards[bi][1],g.boards[bi][2]),renameMapP])
-    .then(function(res){if(card._bi===bi)body.innerHTML=rowsHtml(res[0],res[1]);});
+   Promise.all([fetchBoard(bd[1],bd[2],bd[3]),renameMapP])
+    .then(function(res){if(card._bi===bi)
+      body.innerHTML=rowsHtml(res[0],res[1],bd[3]);});
  };
  function show(bi){card._show(bi);}
  card.querySelectorAll(".tabs button").forEach(function(btn){
    btn.addEventListener("click",function(){show(+btn.dataset.b);});
  });
  card._bi=g.def;
- var saved0=lsBoard(g.boards[g.def][1]+"|"+g.boards[g.def][2]+"|all");
- if(saved0)body.innerHTML=rowsHtml({rows:saved0,offline:false},renameMapCache);
- Promise.all([fetchBoard(g.boards[g.def][1],g.boards[g.def][2]),renameMapP])
+ var bd0=g.boards[g.def];
+ var saved0=lsBoard(boardKey(bd0[1],bd0[2],bd0[3]));
+ if(saved0)body.innerHTML=rowsHtml({rows:saved0,offline:false},
+   renameMapCache,bd0[3]);
+ Promise.all([fetchBoard(bd0[1],bd0[2],bd0[3]),renameMapP])
   .then(function(res){
-   if(rangeMode==="all"&&card._bi===g.def)body.innerHTML=rowsHtml(res[0],res[1]);
+   if(rangeMode==="all"&&card._bi===g.def)
+     body.innerHTML=rowsHtml(res[0],res[1],bd0[3]);
    loaded++;
    statusEl.textContent=loaded>=GAMES.length
      ?"🌈 "+GAMES.length+" leaderboards · top 5 shown · tap a board to switch"
@@ -867,7 +909,13 @@ try{
  function esc2(x){return String(x==null?"":x).replace(/[&<>"]/g,
    function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function paint(heroes){
-  if(!heroes||!heroes.length)return;
+  heroes=(heroes||[]).filter(function(h){
+    return h&&!jjhqScrubbed(h.name);}).map(function(h){
+    var o={};for(var k in h)o[k]=h[k];
+    o.name=jjhqCanon(renameMapCache,h.name);
+    o.detail=String(h.detail||"").replace(/\bPp\b/g,"James");
+    return o;});
+  if(!heroes.length)return;
   grid.innerHTML=heroes.map(function(h){
    return '<div class="hero-card"><div class="h-ic">'+(ICON[h.award]||"")+
     '</div><div class="h-what">'+esc2(h.title)+'</div>'+
@@ -899,15 +947,24 @@ try{
   return m?h+"h "+m+"m":h+"h";}
  var BOARDS=[];
  GAMES.forEach(function(g){g.boards.forEach(function(b){
-  BOARDS.push({label:g.name,game:b[1],board:b[2]});});});
+  BOARDS.push({label:b[3]?("HumBird "+
+    (b[3]==="tap"?"Tap":"Voice")):g.name,
+    game:b[1],board:b[2],mode:b[3]});});});
  var cut=Date.now()-48*3600*1000;
  var since="&since="+encodeURIComponent(new Date(cut).toISOString());
  Promise.all([renameMapP].concat(BOARDS.map(function(b){
-   return fetch(API+"?game="+encodeURIComponent(b.game)+"&board="+
-     encodeURIComponent(b.board)+"&limit=100"+since)
-    .then(function(r){return r.json()})
-    .then(function(d){return (d.scores||[]).map(function(sc){
-      sc.label=b.label;return sc;});}).catch(function(){return[];});}))
+   return Promise.all(b.board.split("+").map(function(bb){
+     return fetch(API+"?game="+encodeURIComponent(b.game)+"&board="+
+       encodeURIComponent(bb)+"&limit=100"+since)
+      .then(function(r){return r.json()})
+      .then(function(d){return (d.scores||[]).map(function(sc){
+        sc.label=b.label;sc._srcBoard=bb;
+        if(!sc.board)sc.board=bb;return sc;});})
+      .catch(function(){return[];});}))
+    .then(function(chunks){
+      var rows=[].concat.apply([],chunks);
+      return b.mode?rows.filter(function(sc){
+        return jjhqHumKeep(sc,b.mode);}):rows;});}))
   .concat([fetch(API+"?game="+HOST+"&board=playtime&limit=500"+since)
     .then(function(r){return r.json()})
     .then(function(d){return d.scores||[];}).catch(function(){return[];})]))
@@ -915,16 +972,16 @@ try{
   var rmap=res[0]||{},chunks=res.slice(1,-1),playRows=res[res.length-1];
   var best={};
   [].concat.apply([],chunks).forEach(function(sc){
-   if(sc.label==="HumBird Arena"&&
-      (Date.parse(sc.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return;
-   if(!sc.name||/^(test|testcaptain|muse test)$/i
-      .test(String(sc.name).trim()))return;
+   if(/^HumBird/.test(String(sc.label||""))&&
+      (Date.parse(sc.played_at)||0)<HUM_EPOCH)return;
+   if(!sc.name||jjhqScrubbed(sc.name))return;
    if((Date.parse(sc.played_at)||0)<cut)return;
-   var dev=sc.meta&&sc.meta.device_id,cn,personKey;
+   var dev=jjhqMeta(sc).device_id,cn,personKey;
    if(jjhqAnonName(sc.name)){
      if(!dev||(Date.parse(sc.played_at)||0)<ANON_EPOCH)return;
      cn=jjhqPlayerLabel(dev);personKey="device:"+dev;
    }else{cn=jjhqCanon(rmap,sc.name);personKey=cn.toLowerCase();}
+   if(jjhqScrubbed(cn))return; /* Player 60/test */
    var k=sc.label+"|"+personKey;
    if(!best[k]||+sc.score>best[k].score)
      best[k]={label:sc.label,name:cn,key:personKey,score:+sc.score||0};});
@@ -932,11 +989,12 @@ try{
   Object.keys(best).forEach(function(k){var e=best[k];
    (byLabel[e.label]=byLabel[e.label]||[]).push(e);
    var a=agg[e.key]||(agg[e.key]=
-     {name:e.name,total:0,games:0,crowns:0});
+     {name:e.name,total:0,games:0,crowns:0,crownGames:[]});
    a.total+=e.score;a.games++;});
   Object.keys(byLabel).forEach(function(l){
    var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
-   if(top&&agg[top.key])agg[top.key].crowns++;});
+   if(top&&agg[top.key]){agg[top.key].crowns++;
+     agg[top.key].crownGames.push(l);}});
   var list=Object.keys(agg).map(function(k){return agg[k];});
   if(!list.length)return;
   function pick(key){return list.slice()
@@ -951,6 +1009,7 @@ try{
      if(!m.device_id||(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
      cn=jjhqPlayerLabel(m.device_id);ptKey="device:"+m.device_id;
    }else{cn=jjhqCanon(rmap,r.name);ptKey=cn.toLowerCase();}
+   if(jjhqScrubbed(cn))return; /* Player 60/test */
    var a=pt[ptKey]||(pt[ptKey]={name:cn,secs:0});
    a.secs+=(m.secs!=null?+m.secs||0:+r.score||0);});
   var ptTop=Object.keys(pt).map(function(k){return pt[k];})
@@ -968,7 +1027,9 @@ try{
   add("awardGames","Most games",pGames,String(pGames.games),
     "scored in "+pGames.games+" different games");
   add("awardTrophy","Most leaderboards",pCrowns,String(pCrowns.crowns),
-    "top of "+pCrowns.crowns+(pCrowns.crowns===1?" leaderboard":" leaderboards"));
+    "top of "+pCrowns.crowns+(pCrowns.crowns===1?" leaderboard":" leaderboards")+
+    (pCrowns.crownGames&&pCrowns.crownGames.length?
+      ": "+pCrowns.crownGames.join(", "):""));
   if(ptTop&&ptTop.secs>=120)
     add("awardTime","Most time playing",ptTop,fmtPlay(ptTop.secs),
       fmtPlay(ptTop.secs)+" of gameplay");
