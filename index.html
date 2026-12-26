@@ -167,6 +167,7 @@
   .t-elf:not(.coming-soon) .face{ background:linear-gradient(150deg,#c0392b,#7d1f16); }
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
+  .t-fingering:not(.coming-soon) .face{ background:linear-gradient(160deg,#160b45,#05030f); }
   .t-seagull .badges,.t-critter .badges,.t-elf .badges{ flex-wrap:nowrap; }
   .t-seagull .badge,.t-critter .badge{ padding:4px 7px; }
   .badge[hidden]{ display:none; }
@@ -1543,6 +1544,35 @@ a.leaders-title{text-decoration:none;min-height:44px}
 </script>
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
+
+    <a class="tile t-fingering" target="_top" data-update="fingering-it" href="https://jameshgj.github.io/JJHQ-games/fingering-it/" aria-label="Fingering It — new game!">
+      <span class="face">
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
+            <rect width="200" height="110" fill="#120735"/>
+            <circle cx="24" cy="16" r="1.8" fill="#dff6ff"/><circle cx="86" cy="10" r="1.4" fill="#dff6ff"/>
+            <circle cx="150" cy="20" r="1.8" fill="#dff6ff"/><circle cx="182" cy="66" r="1.4" fill="#dff6ff"/>
+            <circle cx="16" cy="78" r="1.4" fill="#dff6ff"/>
+            <path d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#22d3ee" stroke-width="30" stroke-linecap="round" opacity=".92"/>
+            <path d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#f472b6" stroke-width="30" stroke-linecap="round" opacity=".92"/>
+            <path d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#17104a" stroke-width="21" stroke-linecap="round"/>
+            <path d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#17104a" stroke-width="21" stroke-linecap="round"/>
+            <path class="march" d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#aef3ff" stroke-width="3" stroke-linecap="round"/>
+            <path class="march" d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#ffd9f2" stroke-width="3" stroke-linecap="round"/>
+            <g class="bob"><circle cx="46" cy="34" r="16" fill="rgba(34,211,238,.18)"/>
+            <circle cx="46" cy="34" r="13.5" fill="none" stroke="#fff" stroke-width="3.4"/>
+            <circle cx="46" cy="34" r="9.5" fill="none" stroke="#22d3ee" stroke-width="3"/>
+            <circle cx="46" cy="34" r="3" fill="#ffd9a0"/></g>
+            <g class="bob" style="animation-delay:.35s"><circle cx="154" cy="34" r="16" fill="rgba(244,114,182,.18)"/>
+            <circle cx="154" cy="34" r="13.5" fill="none" stroke="#fff" stroke-width="3.4"/>
+            <circle cx="154" cy="34" r="9.5" fill="none" stroke="#f472b6" stroke-width="3"/>
+            <circle cx="154" cy="34" r="3" fill="#ffd9a0"/></g>
+            <path class="twinkle" d="M100 58l2.6 6.6 7 1-5 5 1.2 7-5.8-3.2L94.2 77.6l1.2-7-5-5 7-1z" fill="#fbbf24"/>
+          </svg></span>
+          <span class="title">Fingering It</span>
+          <span class="desc">One finger. Two-thumb bosses.</span>
+          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">👆 finger maze</span></span>
+      </span>
+    </a>
     <a class="tile t-battleships" target="_top" data-update="north-pole-battleships" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — new live competitive game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
@@ -2215,43 +2245,6 @@ a.leaders-title{text-decoration:none;min-height:44px}
       </span>
     </button>
 
-    <button class="tile t-fingering coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Fingering It — coming soon. Tap for more.">
-      <span class="flip-inner">
-        <span class="face face-front">
-          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
-            <rect width="200" height="110" fill="#120735"/>
-            <circle cx="24" cy="16" r="1.8" fill="#dff6ff"/><circle cx="86" cy="10" r="1.4" fill="#dff6ff"/>
-            <circle cx="150" cy="20" r="1.8" fill="#dff6ff"/><circle cx="182" cy="66" r="1.4" fill="#dff6ff"/>
-            <circle cx="16" cy="78" r="1.4" fill="#dff6ff"/>
-            <path d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#22d3ee" stroke-width="30" stroke-linecap="round" opacity=".92"/>
-            <path d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#f472b6" stroke-width="30" stroke-linecap="round" opacity=".92"/>
-            <path d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#17104a" stroke-width="21" stroke-linecap="round"/>
-            <path d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#17104a" stroke-width="21" stroke-linecap="round"/>
-            <path class="march" d="M100 114 C100 88 96 74 82 56 C68 38 48 26 30 14" fill="none" stroke="#aef3ff" stroke-width="3" stroke-linecap="round"/>
-            <path class="march" d="M100 114 C100 88 104 74 118 56 C132 38 152 26 170 14" fill="none" stroke="#ffd9f2" stroke-width="3" stroke-linecap="round"/>
-            <g class="bob"><circle cx="46" cy="34" r="16" fill="rgba(34,211,238,.18)"/>
-            <circle cx="46" cy="34" r="13.5" fill="none" stroke="#fff" stroke-width="3.4"/>
-            <circle cx="46" cy="34" r="9.5" fill="none" stroke="#22d3ee" stroke-width="3"/>
-            <circle cx="46" cy="34" r="3" fill="#ffd9a0"/></g>
-            <g class="bob" style="animation-delay:.35s"><circle cx="154" cy="34" r="16" fill="rgba(244,114,182,.18)"/>
-            <circle cx="154" cy="34" r="13.5" fill="none" stroke="#fff" stroke-width="3.4"/>
-            <circle cx="154" cy="34" r="9.5" fill="none" stroke="#f472b6" stroke-width="3"/>
-            <circle cx="154" cy="34" r="3" fill="#ffd9a0"/></g>
-            <path class="twinkle" d="M100 58l2.6 6.6 7 1-5 5 1.2 7-5.8-3.2L94.2 77.6l1.2-7-5-5 7-1z" fill="#fbbf24"/>
-          </svg></span>
-          <span class="title">Fingering It</span>
-          <span class="desc">One finger. Endless maze.</span>
-          <span class="badges"><span class="badge badge-soon">🚧 Coming soon</span><span class="badge">👆 finger maze</span></span>
-        </span>
-        <span class="face face-back">
-          <span class="scene" data-scene-clone aria-hidden="true"></span>
-          <span class="soon-big">🚧 Coming soon!</span>
-          <span class="soon-line">Endless. Faster. Wobblier. 👆</span>
-          <span class="soon-sub">Checkpoints, high score — boss sections need TWO fingers! 👑</span>
-          <span class="soon-back-hint">↩ Tap to go back</span>
-        </span>
-      </span>
-    </button>
   </div>
 
   <h2 class="books">📚 Books</h2>

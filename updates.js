@@ -200,6 +200,9 @@ try{
   (document.head||document.documentElement).appendChild(stX);
 }catch(e){}
 var UPDATES={
+  "fingering-it":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
+    title:"✨ New game — Fingering It is live!",
+    text:"One finger in the neon maze — boss tunnels need two thumbs!"},
   "brighton-seagull":{id:"2026-12-24-new",kind:"new",keepUntil:"2026-12-27",
     title:"✨ New game — Brighton Seagull!",
     text:"Swoop, steal chips, SPLAT the tourists!"},
