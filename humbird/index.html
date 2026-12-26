@@ -2868,29 +2868,29 @@ function initGame(hooks) {
      moving-pipe swings, stronger wind — still finishable (autopilot
      sim verified L1 + L5 in Tap/Easy). */
   var LEVELS = [
-    { name:'Sunny Garden', icon:'🌻', goal:36,  speedMul:1.00, gapMul:1.00, spacingMul:1.00, day:0.00,
-      pipe:'#3fbf5f', pipeDark:'#2a9c47', pipeEdge:'#1e7a36', flower:0.30, movingFrom:3, moveChance:0.45, moveAmp:30,
-      windFrom:6, windPush:0.080, beeFrom:5, gate:0.34, blurb:'the classic garden',
+    { name:'Sunny Garden', icon:'🌻', goal:36,  speedMul:1.05, gapMul:0.98, spacingMul:0.98, day:0.00,
+      pipe:'#3fbf5f', pipeDark:'#2a9c47', pipeEdge:'#1e7a36', flower:0.30, movingFrom:3, moveChance:0.50, moveAmp:34,
+      windFrom:4, windPush:0.095, beeFrom:4, gate:0.34, blurb:'the classic garden',
       scene:{ skyTop:'#5ec8f2', skyBot:'#d8f6ff', hill:'#8fd694', hill2:'#5fb96e', ground:'#e8d189', groundTop:'#4da856',
               cloud:'#ffffff', cloudA:0.92, accent:'#ffb703', far:'#b7e6c8' } },
-    { name:'Flower Meadow', icon:'🌸', goal:38, speedMul:1.06, gapMul:0.97, spacingMul:0.99, day:0.10,
+    { name:'Flower Meadow', icon:'🌸', goal:38, speedMul:1.10, gapMul:0.95, spacingMul:0.96, day:0.10,
       pipe:'#e75480', pipeDark:'#c23a66', pipeEdge:'#9c2b50', flower:0.55, movingFrom:3, moveChance:0.50, moveAmp:34,
-      windFrom:5, windPush:0.090, beeFrom:4, gate:0.34, blurb:'nectar flowers everywhere!',
+      windFrom:4, windPush:0.105, beeFrom:3, gate:0.34, blurb:'nectar flowers everywhere!',
       scene:{ skyTop:'#7ec8f7', skyBot:'#ffe9f3', hill:'#a5dd8f', hill2:'#74c476', ground:'#f2d492', groundTop:'#63b45e',
               cloud:'#fff5f9', cloudA:0.9, accent:'#ff5d8f', far:'#cdeeb4' } },
-    { name:'Sunset Canyon', icon:'🌅', goal:40, speedMul:1.13, gapMul:0.94, spacingMul:0.97, day:0.52,
+    { name:'Sunset Canyon', icon:'🌅', goal:40, speedMul:1.17, gapMul:0.92, spacingMul:0.94, day:0.52,
       pipe:'#e07b39', pipeDark:'#b85a24', pipeEdge:'#8f441a', flower:0.40, movingFrom:2, moveChance:0.60, moveAmp:38,
-      windFrom:4, windPush:0.105, beeFrom:4, gate:0.38, blurb:'windy canyon gusts!',
+      windFrom:3, windPush:0.120, beeFrom:3, gate:0.38, blurb:'windy canyon gusts!',
       scene:{ skyTop:'#5b4a9e', skyBot:'#ffb26b', hill:'#b56545', hill2:'#96503a', ground:'#d9a05b', groundTop:'#c47b3a',
               cloud:'#ffd6be', cloudA:0.75, accent:'#ff8a3d', far:'#d98a5f' } },
-    { name:'Moonlit Pond', icon:'🌙', goal:42, speedMul:1.22, gapMul:0.89, spacingMul:0.95, day:0.95,
+    { name:'Moonlit Pond', icon:'🌙', goal:42, speedMul:1.25, gapMul:0.88, spacingMul:0.92, day:0.95,
       pipe:'#2a9d8f', pipeDark:'#1f7a6e', pipeEdge:'#155c52', flower:0.45, movingFrom:2, moveChance:0.68, moveAmp:42,
-      windFrom:4, windPush:0.120, beeFrom:3, gate:0.48, blurb:'fireflies + volume gates!',
+      windFrom:3, windPush:0.135, beeFrom:2, gate:0.48, blurb:'fireflies + volume gates!',
       scene:{ skyTop:'#0a1430', skyBot:'#1d3a5f', hill:'#16302e', hill2:'#1f4540', ground:'#1c3d4a', groundTop:'#2a6b62',
               cloud:'#c7d7f5', cloudA:0.22, accent:'#7dd3fc', far:'#12283f' } },
-    { name:'Rainbow Falls', icon:'🌈', goal:44, speedMul:1.32, gapMul:0.85, spacingMul:0.94, day:0.16,
-      pipe:'#8b5cf6', pipeDark:'#6d3fd4', pipeEdge:'#522da3', flower:0.60, movingFrom:2, moveChance:0.75, moveAmp:46,
-      windFrom:3, windPush:0.130, beeFrom:3, gate:0.48, blurb:'everything, faster!',
+    { name:'Rainbow Falls', icon:'🌈', goal:44, speedMul:1.34, gapMul:0.84, spacingMul:0.90, day:0.16,
+      pipe:'#8b5cf6', pipeDark:'#6d3fd4', pipeEdge:'#522da3', flower:0.60, movingFrom:2, moveChance:0.80, moveAmp:50,
+      windFrom:2, windPush:0.150, beeFrom:2, gate:0.48, blurb:'everything, faster!',
       scene:{ skyTop:'#4fb3e8', skyBot:'#e3fbff', hill:'#5fc98e', hill2:'#3da873', ground:'#cfe8a8', groundTop:'#35a06b',
               cloud:'#ffffff', cloudA:0.9, accent:'#8b5cf6', far:'#a8e6cf' } }
   ];
@@ -3021,6 +3021,8 @@ function initGame(hooks) {
   var wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
   var distraction = null, nextDistractionAt = Infinity;
   var bees = [], beeTimer = 9;
+  var acorns = [], acornTimer = 7;
+  var surge = { phase: 'idle', timer: 0, nextAt: Infinity };
   var warmTime = 0, warmScroll = 0, warmIn = 0, warmTotal = 0;
   var WARM_LEN = 45;
 
@@ -3043,7 +3045,8 @@ function initGame(hooks) {
   }
   function pipeSpeed() {
     var d = diff();
-    return Math.min(d.cap * lvl().speedMul, (d.speed + pipesCleared * d.per) * lvl().speedMul);
+    var base = Math.min(d.cap * lvl().speedMul, (d.speed + pipesCleared * d.per) * lvl().speedMul);
+    return surge.phase === 'burst' ? base * 1.15 : base;
   }
   function comboMult() { return combo > 0 ? Math.min(combo, 5) : 1; }
 
@@ -3799,6 +3802,7 @@ function initGame(hooks) {
     floaters = []; particles = []; trail = []; tuneIndex = 0;
     wind = { phase: 'idle', dir: 1, timer: 0, nextAt: Infinity };
     distraction = null; nextDistractionAt = Infinity; bees = []; beeTimer = 9;
+    acorns = []; acornTimer = 7; surge = { phase: 'idle', timer: 0, nextAt: Infinity };
     nectarRun = 0; levelDoneRun = false;
     dayT = Math.max(lvl().day, darkQuery.matches ? 0.55 : 0);
     scoreEl.textContent = '0';
@@ -3991,25 +3995,17 @@ function initGame(hooks) {
     finalBest.innerHTML = (isBest && score > 0)
       ? '<span class="new-best">★ New ' + modeLabel + ' best for ' + escapeHtml(displayName()) + '!</span>'
       : escapeHtml(displayName()) + '’s ' + modeLabel + ' best ' + best;
+    /* Calmer finish (James, 25 Dec: overwhelming) — breakdown line
+       carries pipes/close/bonus/score; four quiet stats only. */
     overStats.innerHTML = playMode === 'tap'
-      ? statCell('🐦 Pipes cleared', pipesCleared) +
-        statCell('⭕ Rings', ringsGot) +
-        statCell('😬 Close! near-misses', nearMisses) +
-        statCell('👆 Flaps', flaps) +
-        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' · ' + maxCombo) +
-        statCell('🎚️ Mode', modeLabel) +
-        statCell('🌸 Nectar (bank)', nectarRun + ' (' + nectarBank + ')') +
-        statCell('🏅 Best', best) +
-        statCell('🏆 Score', score)
-      : statCell('🐦 Pipes cleared', pipesCleared) +
-        statCell('⭕ Rings', ringsGot) +
-        statCell('😬 Close! near-misses', nearMisses) +
-        statCell('🔊 Volume gates', gatesHit + ' / ' + gatesSeen) +
-        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5) + ' · ' + maxCombo) +
-        statCell('🎤 Longest sound', longestSound.toFixed(1) + 's') +
-        statCell('🔊 Loudest moment', loudestText()) +
-        statCell('🌸 Nectar (bank)', nectarRun + ' (' + nectarBank + ')') +
-        statCell('🏆 Score', score);
+      ? statCell('⭕ Rings', ringsGot) +
+        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
+        statCell('🌸 Nectar', nectarRun + ' (' + nectarBank + ')') +
+        statCell('🏅 Best', best)
+      : statCell('🔊 Gates', gatesHit + ' / ' + gatesSeen) +
+        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
+        statCell('🌸 Nectar', nectarRun + ' (' + nectarBank + ')') +
+        statCell('🏅 Best', best);
     overTip.textContent = finished
       ? (level < 5 ? '🎉 ' + LEVELS[level].icon + ' ' + LEVELS[level].name + ' is unlocked — new place, new song!'
                    : '🌈 You finished Rainbow Falls — every garden cleared!')
@@ -4224,13 +4220,13 @@ function initGame(hooks) {
       }
     } else if (wind.phase === 'warn') {
       wind.timer -= dt;
-      if (wind.timer <= 0) { wind.phase = 'gust'; wind.timer = 3; }
+      if (wind.timer <= 0) { wind.phase = 'gust'; wind.timer = 3.2; }
     } else if (wind.phase === 'gust') {
       wind.timer -= dt;
       bird.y += wind.dir * H * lvl().windPush * dt;  // stronger per level
       if (wind.timer <= 0) {
         wind.phase = 'idle';
-        wind.nextAt = elapsed + 10 + Math.random() * 6;
+        wind.nextAt = elapsed + 7 + Math.random() * 5;
       }
     }
     if (wind.phase !== 'idle') {
@@ -4371,22 +4367,58 @@ function initGame(hooks) {
     if (pipesCleared >= lvl().beeFrom && beeTimer <= 0 && spawnCount < lvl().goal) {
       bees.push({ x: W + 50, baseY: 90 + Math.random() * Math.max(80, H - groundH - 200),
                   phase: Math.random() * 6.28, y: 0 });
-      beeTimer = Math.max(3.5, 8 + Math.random() * 5 - level * 0.9);
+      beeTimer = Math.max(3, 6.5 + Math.random() * 4 - level * 0.8);
     }
     for (var bi = bees.length - 1; bi >= 0; bi--) {
       var bee = bees[bi];
-      bee.x -= (speed + 38) * dt;
-      bee.phase += dt * 5.2;
-      bee.y = bee.baseY + Math.sin(bee.phase) * 34;
+      bee.x -= (speed + 55) * dt;
+      bee.phase += dt * 5.8;
+      bee.y = bee.baseY + Math.sin(bee.phase) * 40;
       if (bee.x < -50) { bees.splice(bi, 1); continue; }
       var bdx = bird.x - bee.x, bdy = bird.y - bee.y;
       if (bdx * bdx + bdy * bdy < 30 * 30) {
         floaters.push({ x: bird.x + 30, y: bird.y - 44, text: '🐝 Stung! Combo lost', color: '#ffd94d', life: 1.2 });
         sparkle(bird.x, bird.y, '#ffd94d', 16);
-        combo = 0; bird.vy = Math.max(bird.vy, 260); bees.splice(bi, 1);
+        combo = 0; bird.vy = Math.max(bird.vy, 180); bees.splice(bi, 1);
         updateComboChip(); continue;
       }
     }
+    /* falling acorns (James, 25 Dec): telegraphed by a rustling
+       leaf + dotted fall line, bonk loses the combo like a sting */
+    acornTimer -= dt;
+    if (pipesCleared >= Math.max(2, 6 - level) && acornTimer <= 0 && spawnCount < lvl().goal) {
+      acorns.push({ x: bird.x + 200 + Math.random() * 260, y: -30, vy: 60,
+                    warn: 0.9, rot: Math.random() * 6.28 });
+      acornTimer = Math.max(3.5, 7.5 + Math.random() * 4 - level * 0.7);
+    }
+    for (var ai = acorns.length - 1; ai >= 0; ai--) {
+      var ac = acorns[ai];
+      ac.x -= speed * dt;
+      if (ac.warn > 0) { ac.warn -= dt; }
+      else { ac.vy += 1500 * dt; ac.y += ac.vy * dt; ac.rot += dt * 4; }
+      if (ac.x < -50 || ac.y > H - groundH + 20) { acorns.splice(ai, 1); continue; }
+      var adx = bird.x - ac.x, ady = bird.y - ac.y;
+      if (ac.warn <= 0 && adx * adx + ady * ady < 28 * 28) {
+        floaters.push({ x: bird.x + 30, y: bird.y - 44, text: '🌰 Bonk! Combo lost', color: '#ffb26b', life: 1.2 });
+        sparkle(bird.x, bird.y, '#ffb26b', 14);
+        combo = 0; bird.vy = Math.max(bird.vy, 180); acorns.splice(ai, 1);
+        updateComboChip(); continue;
+      }
+    }
+    /* speed bursts: warned, brief, faster scroll (James, 25 Dec) */
+    if (surge.phase === 'idle') {
+      if (pipesCleared >= 8 && elapsed >= surge.nextAt) {
+        surge.phase = 'warn'; surge.timer = 1;
+        floaters.push({ x: W / 2, y: H * 0.3, text: '⚡ Speed burst coming!', color: '#ffd94d', life: 1.1 });
+      }
+    } else if (surge.phase === 'warn') {
+      surge.timer -= dt;
+      if (surge.timer <= 0) { surge.phase = 'burst'; surge.timer = 2.2; }
+    } else if (surge.phase === 'burst') {
+      surge.timer -= dt;
+      if (surge.timer <= 0) { surge.phase = 'idle'; surge.nextAt = elapsed + 13 + Math.random() * 7; }
+    }
+    if (pipesCleared === 8 && surge.nextAt === Infinity) surge.nextAt = elapsed + 5;
     updateTrail(dt, speed, ctrl);
     updateComboChip();
 
@@ -4473,7 +4505,7 @@ function initGame(hooks) {
         p.passed = true;
         pipesCleared++; combo++;
         if (combo > maxCombo) maxCombo = combo;
-        if (pipesCleared === lvl().windFrom && wind.nextAt === Infinity) wind.nextAt = elapsed + 6;
+        if (pipesCleared === lvl().windFrom && wind.nextAt === Infinity) wind.nextAt = elapsed + 4;
         if (pipesCleared === 2 && nextDistractionAt === Infinity) nextDistractionAt = elapsed + 7;
         var milestone = combo % 5 === 0;
         addScore(1, bird.x + 34, bird.y - 34, null);
@@ -5804,6 +5836,30 @@ function initGame(hooks) {
     drawGroundDecor(now, pal, horizon);
     drawLevelAmbient(now, horizon);
 
+    acorns.forEach(function (ac) {
+      if (ac.warn > 0) {
+        /* telegraph: dotted fall line + rustling leaf at the top */
+        ctx.save();
+        ctx.strokeStyle = 'rgba(180,110,40,.55)'; ctx.lineWidth = 3;
+        ctx.setLineDash([2, 10]); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ac.x, 26); ctx.lineTo(ac.x, H - groundH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.translate(ac.x + Math.sin(now / 60) * 4, 30); ctx.rotate(Math.sin(now / 90) * 0.5);
+        ctx.fillStyle = '#65a30d';
+        ctx.beginPath(); ctx.ellipse(0, 0, 13, 6, 0.6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        return;
+      }
+      ctx.save(); ctx.translate(ac.x, ac.y); ctx.rotate(ac.rot);
+      ctx.fillStyle = '#b4713a';
+      ctx.beginPath(); ctx.ellipse(0, 4, 11, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#7c4a21';
+      ctx.beginPath(); ctx.ellipse(0, -7, 13, 7, 0, Math.PI, Math.PI * 2); ctx.fill();
+      ctx.fillRect(-1.6, -18, 3.2, 7);
+      ctx.fillStyle = 'rgba(255,235,200,.8)';
+      ctx.beginPath(); ctx.ellipse(-4, 2, 3.4, 6, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
     bees.forEach(function (bee) {
       ctx.save(); ctx.translate(bee.x, bee.y);
       ctx.fillStyle = 'rgba(255,255,255,.75)';
@@ -6068,7 +6124,9 @@ function initGame(hooks) {
       level: level, score: score, celebrateT: celebrateT, confetti: confetti.length,
       pipesCleared: pipesCleared, goal: lvl().goal, elapsed: elapsed,
       pipes: pipes.map(function (q) { return { x: q.x, w: q.w, gapY: q.gapY, gap: q.gap, passed: q.passed }; }),
-      bees: bees.map(function (q) { return { x: q.x, y: q.y }; }) }; },
+      bees: bees.map(function (q) { return { x: q.x, y: q.y }; }),
+      acorns: acorns.map(function (q) { return { x: q.x, y: q.y, warn: q.warn }; }),
+      surge: surge.phase }; },
     setMode: setMode,
     debugHooks: /[?&]hbdebug=1/.test(window.location.search) ? {
       setLevel: function (n) {
@@ -6985,5 +7043,19 @@ try{
   }
 }catch(e){}
 })();</script>
+<style id="jjhq-calm-finish">/* Calmer finish (James, 25 Dec) */
+#over-overlay .panel{padding:18px 20px 14px}
+#over-overlay h1{font-size:30px;margin:2px 0 4px}
+#over-overlay .final-score{font-size:54px;line-height:1.05}
+#over-overlay .score-stars{font-size:24px;letter-spacing:6px}
+#over-overlay .stats{grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 4px}
+#over-overlay .stats div{padding:8px 2px;border-radius:14px;background:rgba(99,166,214,.10);animation:none!important}
+#over-overlay .stats b{font-size:19px}
+#over-overlay .stats span{font-size:11.5px;opacity:.75}
+#over-overlay.finish-in .panel,#over-overlay.finish-in .final-score{animation-duration:.35s}
+#over-overlay .fineprint{font-size:13px;opacity:.8;margin-top:8px}
+@media(max-width:380px){#over-overlay .stats{grid-template-columns:repeat(4,1fr)}
+#over-overlay .stats b{font-size:16px}#over-overlay h1{font-size:26px}}
+</style>
 </body>
 </html>

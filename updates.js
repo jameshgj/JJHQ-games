@@ -728,7 +728,27 @@ var UPDATES={
     if(polling||document.hidden)return;
     var me=myName();if(!me)return;
     polling=true;
-    Promise.all([connectAlerts(me),battleshipAlerts(me)]).then(function(res){
+    /* Publish each game's ongoing rows the moment its fetch lands,
+       merged with the other game's cached rows — waiting for both
+       (Battleships = lobby + a fetch per battle) made Ongoing games
+       stagger in seconds late (James, 25 Dec). */
+    var partial={};
+    function publishPartial(game,res){
+      if(!res)return;
+      partial[game]=res.ongoing||[];
+      var cached=[];
+      try{cached=JSON.parse(lsGet("jjhq_ongoing_cache")||"[]")||[]}catch(e){}
+      var merged=[];
+      ["connect-four","north-pole-battleships"].forEach(function(g){
+        merged=merged.concat(partial[g]||
+          cached.filter(function(a){return a.game===g}));});
+      window.__jjhqOngoing=merged;
+      try{lsSet("jjhq_ongoing_cache",JSON.stringify(merged))}catch(e){}
+      try{document.dispatchEvent(new CustomEvent("jjhq-alerts"))}catch(e){}
+    }
+    var c4p=connectAlerts(me).then(function(r){publishPartial("connect-four",r);return r});
+    var bsp=battleshipAlerts(me).then(function(r){publishPartial("north-pole-battleships",r);return r});
+    Promise.all([c4p,bsp]).then(function(res){
       if(res[0]===null&&res[1]===null)return;
       var alerts=[],ongoing=[],hist=[];
       res.forEach(function(r){if(!r)return;
@@ -815,7 +835,7 @@ var UPDATES={
       render();
     }).catch(function(){}).then(function(){polling=false});
   }
-  setTimeout(poll,700);
+  poll();
   setInterval(poll,20000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)poll()});
   window.addEventListener("pageshow",poll);

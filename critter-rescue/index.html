@@ -2018,12 +2018,12 @@ function drawScene(ctx,g,time,calm){
   sky.addColorStop(0,"#7fd0ff"); sky.addColorStop(0.65,"#c4ecff"); sky.addColorStop(1,"#eafaff");
   ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
   /* sun */
-  ctx.fillStyle="#ffd93d"; circle(ctx,424,58,30);
-  ctx.fillStyle="#ffe98a"; circle(ctx,424,58,23);
+  ctx.fillStyle="#ffd93d"; circle(ctx,412,96,30);
+  ctx.fillStyle="#ffe98a"; circle(ctx,412,96,23);
   ctx.fillStyle="#173a6b";
-  circle(ctx,416,54,3); circle(ctx,432,54,3);
+  circle(ctx,404,92,3); circle(ctx,420,92,3);
   ctx.strokeStyle="#173a6b"; ctx.lineWidth=2.6; ctx.lineCap="round";
-  ctx.beginPath(); ctx.arc(424,60,9,0.3,2.85); ctx.stroke();
+  ctx.beginPath(); ctx.arc(412,98,9,0.3,2.85); ctx.stroke();
   /* clouds */
   ctx.fillStyle="rgba(255,255,255,.92)";
   [[110,70,0.9],[330,120,0.7],[150,300,0.55],[380,520,0.6],[120,700,0.5]].forEach(function(cl,i){
@@ -2700,26 +2700,14 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  /* Player-perspective zones (James Dec 24 12:10 Android screenshot):
-     skill icons + hint banner were sitting ON the playfield, covering
-     ledges/critters/HOME. Reserve clear bands and fit the world between
-     them — portrait: HUD top, skill rail left, hint bottom. Short
-     landscape: HUD+hint top, skill dock bottom. Mirrors the
-     critter-player-hud CSS. */
-  /* iPad (James 25 Dec: terrible on iPad, Brighton is the template):
-     the 480x960 world is height-limited, so every reserved band
-     shrinks the whole game. On tablet the HUD overlays the sky
-     (hatch sits ~11% down, clear of it), the skill rail + hint live
-     in the dead side margins (landscape) / under the world
-     (portrait), and the world gets nearly the full screen height:
-     Mini landscape world 287px -> 362px wide, Pro portrait
-     609 -> 641. Phone (min side <600) keeps the old zones. */
-  if(Math.min(r.width,r.height)>=600){
-    if(r.height>=r.width) return { top:10, bottom:72, left:10, right:10 };
-    return { top:10, bottom:10, left:10, right:10 };
-  }
-  if(r.height>=r.width) return { top:58, bottom:68, left:76, right:6 };
-  return { top:104, bottom:66, left:6, right:6 };
+  /* Full-bleed (James, 25 Dec 22:49 phone screenshot): the reserved
+     HUD/skill/hint bands shrank the world into a rounded windowbox
+     floating in sky — "gone back to this box thing". The world now
+     fills the screen: full width on phones, full height on iPad,
+     scenery extended edge-to-edge behind it (drawStageBackdrop),
+     HUD/skills/hint overlaying sky, ground strip and side margins.
+     No insets anywhere. */
+  return { top:0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -2860,46 +2848,59 @@ function startLoop(){
   rafId=requestAnimationFrame(frame);
 }
 function stopLoop(){ if(rafId) cancelAnimationFrame(rafId); rafId=null; }
-function drawStageBackdrop(time,r){
-  /* scenery filling the whole frame around the world stage, so a tall
-     portrait phone reads as sky above and meadow below, not dead space */
-  var sky=ctx.createLinearGradient(0,0,0,r.height);
-  sky.addColorStop(0,"#6fc9ff"); sky.addColorStop(0.55,"#aee3ff"); sky.addColorStop(1,"#dff6e8");
+function drawStageBackdrop(time,r,v){
+  /* One continuous scene edge-to-edge (James, 25 Dec): sky, hills and
+     ground run the full frame aligned to the world, so the level
+     reads full-bleed on phone and iPad — never a boxed stage. */
+  var s=v.scale, oy=v.oy;
+  var sky=ctx.createLinearGradient(0,oy,0,oy+H*s);
+  sky.addColorStop(0,"#7fd0ff"); sky.addColorStop(0.65,"#c4ecff"); sky.addColorStop(1,"#eafaff");
   ctx.fillStyle=sky; ctx.fillRect(0,0,r.width,r.height);
-  /* faint rainbow + birds in the tall portrait sky */
-  if(r.height>r.width*1.15){
-    var rb=["#ff7a59","#ffd93d","#58c24a","#2f9df4","#9b7bff"];
-    ctx.lineWidth=Math.max(7,r.width*0.022); ctx.globalAlpha=0.20;
-    rb.forEach(function(col,i){
-      ctx.strokeStyle=col;
-      ctx.beginPath();
-      ctx.arc(r.width*0.44,r.height*0.56,r.width*(0.46-i*0.028),Math.PI*1.08,Math.PI*1.92);
-      ctx.stroke();
-    });
-    ctx.globalAlpha=1;
-    ctx.strokeStyle="rgba(23,58,107,.55)"; ctx.lineWidth=2.4; ctx.lineCap="round";
-    [[0.24,0.30],[0.34,0.34],[0.62,0.27]].forEach(function(b,i){
-      var bx=b[0]*r.width+(calmMode?0:Math.sin(time*0.7+i*2)*7), by=b[1]*r.height;
-      var flap=calmMode?2:Math.sin(time*7+i*2.4)*3.5;
-      ctx.beginPath();
-      ctx.moveTo(bx-9,by+flap); ctx.quadraticCurveTo(bx-3,by-4,bx,by);
-      ctx.quadraticCurveTo(bx+3,by-4,bx+9,by+flap); ctx.stroke();
-    });
-  }
+  /* clouds across the whole frame */
   ctx.fillStyle="rgba(255,255,255,.85)";
-  var clouds=[[0.16,0.10,1],[0.78,0.07,0.8],[0.55,0.16,0.6],[0.30,0.24,0.5],[0.88,0.22,0.55]];
+  var clouds=[[0.10,0.10,1],[0.86,0.07,0.9],[0.62,0.18,0.65],[0.24,0.30,0.55],[0.94,0.34,0.6],[0.05,0.52,0.5],[0.97,0.62,0.55]];
   clouds.forEach(function(cl,i){
     var cx=cl[0]*r.width+(calmMode?0:Math.sin(time*0.1+i*2.1)*12);
-    var cy=cl[1]*r.height, s=cl[2]*Math.max(0.7,r.width/620);
-    ellipse(ctx,cx,cy,46*s,18*s); ellipse(ctx,cx-30*s,cy+6*s,30*s,14*s);
-    ellipse(ctx,cx+32*s,cy+6*s,32*s,15*s);
+    var cy=oy+cl[1]*H*s, sc=cl[2]*Math.max(0.7,s);
+    ellipse(ctx,cx,cy,46*sc,18*sc); ellipse(ctx,cx-30*sc,cy+6*sc,30*sc,14*sc);
+    ellipse(ctx,cx+32*sc,cy+6*sc,32*sc,15*sc);
   });
-  /* far hills + meadow the skill bar sits on */
-  ctx.fillStyle="rgba(140,220,130,.75)";
-  ctx.beginPath(); ctx.moveTo(0,r.height);
-  ctx.quadraticCurveTo(r.width*0.25,r.height*0.76,r.width*0.52,r.height*0.905);
-  ctx.quadraticCurveTo(r.width*0.78,r.height*0.79,r.width,r.height*0.90);
-  ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
+  /* far hills in the side margins, dipping to the bottom at the
+     world edges exactly where the in-world hills end — no cliff */
+  function marginHills(color,peakY){
+    if(v.ox<30) return;
+    ctx.fillStyle=color;
+    ctx.beginPath(); ctx.moveTo(0,r.height);
+    ctx.quadraticCurveTo(v.ox*0.45,oy+peakY*s,v.ox,r.height);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(v.ox+W*s,r.height);
+    ctx.quadraticCurveTo(v.ox+W*s+(r.width-v.ox-W*s)*0.55,oy+peakY*s,r.width,r.height);
+    ctx.closePath(); ctx.fill();
+  }
+  marginHills("#a8e6a1",760);
+  marginHills("rgba(120,210,110,.55)",845);
+  if(christmasMode&&r.width>r.height*1.15){
+    drawChristmasTree(ctx,64,r.height-4,1.7,time,2.3);
+    drawChristmasTree(ctx,r.width-64,r.height-4,1.7,time,5.1);
+    drawChristmasTree(ctx,r.width*0.16,r.height-2,1.05,time,3.7);
+    drawChristmasTree(ctx,r.width*0.84,r.height-2,1.05,time,6.4);
+  }
+  /* ground band continues the level's dirt floor to both edges */
+  var gy=oy+900*s;
+  if(gy<r.height){
+    /* same speckled dirt cells as renderTerrain, so the floor
+       continues seamlessly to both edges and below the world */
+    var cell=Math.max(4,6*s);
+    for(var yy=gy;yy<r.height;yy+=cell) for(var xx=0;xx<r.width;xx+=cell){
+      if(xx>=v.ox&&xx<v.ox+W*s&&yy<oy+H*s) continue;
+      var hh=hash2(Math.round(xx/cell),Math.round((yy-gy)/cell)+150);
+      ctx.fillStyle=hh<0.33?"#d9a960":(hh<0.66?"#c9934a":"#e5bc73");
+      ctx.fillRect(xx,yy,cell+0.5,cell+0.5);
+    }
+    ctx.fillStyle=christmasMode?"#ffffff":"#58c24a";
+    ctx.fillRect(0,gy,Math.max(0,v.ox),Math.max(3,4.4*s));
+    ctx.fillRect(v.ox+W*s,gy,Math.max(0,r.width-v.ox-W*s),Math.max(3,4.4*s));
+  }
   if(christmasMode){
     ctx.fillStyle="rgba(255,255,255,.95)";
     var flakes=calmMode?36:90;
@@ -2909,43 +2910,20 @@ function drawStageBackdrop(time,r){
       circle(ctx,fx,fy,2.2+(fi%4)*1.05);
     }
   }
-  if(christmasMode&&r.width>r.height*1.15){
-    /* big trees fill the dead landscape corners behind skill/hint */
-    drawChristmasTree(ctx,64,r.height-4,1.7,time,2.3);
-    drawChristmasTree(ctx,r.width-64,r.height-4,1.7,time,5.1);
-    drawChristmasTree(ctx,r.width*0.16,r.height-2,1.05,time,3.7);
-    drawChristmasTree(ctx,r.width*0.84,r.height-2,1.05,time,6.4);
-  }
-  ctx.fillStyle="rgba(88,194,74,.9)";
-  ctx.beginPath(); ctx.moveTo(0,r.height);
-  ctx.quadraticCurveTo(r.width*0.35,r.height*0.895,r.width*0.65,r.height*0.945);
-  ctx.quadraticCurveTo(r.width*0.85,r.height*0.92,r.width,r.height*0.95);
-  ctx.lineTo(r.width,r.height); ctx.closePath(); ctx.fill();
 }
 function drawGame(time){
   if(!G) return;
   var dpr=Math.min(3,window.devicePixelRatio||1);
   var v=viewTransform();
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  drawStageBackdrop(time,v.r);
-  /* world stage: soft shadow + rounded clip */
+  drawStageBackdrop(time,v.r,v);
+  /* full-bleed world: no shadow, no rounded frame, no border —
+     the scene itself fills the screen (James, 25 Dec) */
   var ww=W*v.scale, wh=H*v.scale;
-  /* full-width world: square corners, no inset frame/strip showing */
-  var rad=(ww>=v.r.width-2)?0:Math.min(20,wh*0.06);
   ctx.save();
-  ctx.shadowColor="rgba(23,58,107,.35)"; ctx.shadowBlur=22; ctx.shadowOffsetY=8;
-  ctx.fillStyle="#8fd8ff";
-  roundRect(ctx,v.ox,v.oy,ww,wh,rad); ctx.fill();
-  ctx.restore();
-  ctx.save();
-  roundRect(ctx,v.ox,v.oy,ww,wh,rad); ctx.clip();
+  ctx.beginPath(); ctx.rect(v.ox,v.oy,ww,wh); ctx.clip();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   drawScene(ctx,G,time,calmMode);
-  ctx.restore();
-  ctx.save();
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  if(ww<v.r.width-2){ ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=2;
-  roundRect(ctx,v.ox+1,v.oy+1,ww-2,wh-2,rad); ctx.stroke(); }
   ctx.restore();
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   /* No oval ring sticking to a critter (James Dec 24 09:29): a Blocker
@@ -4179,6 +4157,59 @@ if(card){
  .hint{left:auto;right:22px;width:min(360px,31vw);bottom:22px;min-height:0;padding:20px 22px;line-height:1.4;font-size:1.22rem}
  .canvas-wrap.quota-met .hint{right:18px;bottom:96px}
  .done-btn{right:18px;bottom:18px}
+}
+</style>
+<style id="jjhq-fullbleed">/* Full-bleed gameplay (James, 25 Dec 22:49):
+   world fills the screen; controls overlay sky/ground/margins.
+   Phone portrait: skills = bottom dock on the ground strip, hint
+   slim above it, no "no jobs" circle eating the sky. Phone
+   landscape: rail + hint in the side margins. iPad keeps rail/hint
+   in margins (jjhq-ipad block), hint centred on the ground. */
+@media (orientation:portrait) and (max-width:760px){
+ .skill-bar{left:50%;right:auto;top:auto;transform:translateX(-50%);
+  bottom:calc(6px + var(--frame-bottom-pad));width:auto;flex-direction:row;
+  gap:8px;padding:5px 8px;border-radius:999px}
+ .skill-bar{max-width:calc(100vw - 10px)}
+ .skill-btn{width:56px;height:56px;flex:0 1 56px;min-width:44px}
+ .skill-btn.sel{transform:translateY(-4px)}
+ .skill-empty{display:none}
+ .hint{left:8px;right:8px;bottom:calc(78px + var(--frame-bottom-pad));
+  min-height:40px;font-size:.88rem;padding:6px 12px}
+ .canvas-wrap.quota-met .hint{right:132px}
+ .done-btn{right:8px;bottom:calc(78px + var(--frame-bottom-pad));min-height:44px;padding:8px 14px}
+ .fs-hint{left:8px;right:8px;bottom:calc(78px + var(--frame-bottom-pad));min-height:40px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .hud .lvl{display:none}
+ .skill-bar{left:calc(14px + env(safe-area-inset-left,0px));right:auto;top:50%;
+  bottom:auto;transform:translateY(-50%);width:64px;flex-direction:column;
+  gap:6px;padding:6px 4px;border-radius:24px}
+ .skill-btn{width:54px;height:54px;border-radius:50%}
+ .skill-btn .nm{display:block}
+ .skill-empty{width:54px;min-height:54px;border-radius:50%}
+ .hint{left:auto;right:calc(14px + env(safe-area-inset-right,0px));top:auto;
+  bottom:calc(14px + var(--frame-bottom-pad));width:min(280px,32vw);min-height:0}
+ .canvas-wrap.quota-met .hint{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(76px + var(--frame-bottom-pad))}
+ .done-btn{right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + var(--frame-bottom-pad))}
+ .fs-hint{left:auto;right:calc(14px + env(safe-area-inset-right,0px));top:auto;
+  bottom:calc(14px + var(--frame-bottom-pad));width:min(280px,32vw);min-height:0}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+ .hint{left:50%;right:auto;transform:translateX(-50%);width:min(620px,86vw);
+  bottom:12px;min-height:52px}
+ .canvas-wrap.quota-met .hint{right:auto;bottom:12px}
+ .done-btn{right:14px;bottom:76px}
+}
+@media (orientation:portrait) and (max-width:760px){
+ .hint{right:auto;width:min(296px,66vw);text-align:left}
+ .canvas-wrap.no-skills .hint{bottom:calc(10px + var(--frame-bottom-pad));width:auto;left:8px;right:8px;text-align:center}
+ .canvas-wrap.quota-met .hint{right:auto}
+}
+@media (min-width:700px) and (min-height:600px){
+ .skill-empty{border-radius:24px;width:auto;min-width:76px;padding:10px 8px;font-size:.82rem;line-height:1.25}
+}
+@media (min-width:700px) and (min-height:600px){
+ .hud .lvl{display:none}
 }
 </style>
 </body>

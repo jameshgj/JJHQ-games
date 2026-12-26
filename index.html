@@ -23,6 +23,7 @@
 <link rel="apple-touch-icon" href="https://jameshgj.github.io/JJHQ-games/icon.svg">
 <link rel="manifest" href="https://jameshgj.github.io/JJHQ-games/manifest.webmanifest">
 <title>JJHQ Games &amp; Books</title>
+<link rel="preload" as="script" href="updates.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
@@ -1412,6 +1413,133 @@ a.leaders-title{text-decoration:none;min-height:44px}
     </button>
     <div class="ongoing-list" id="ongoingList" hidden></div>
   </section>
+<script>
+/* Ongoing games section (James, 25 Dec): Battleships + Connect Four
+   games you're in, above Games under the header. Plus expands;
+   your-turn/challenge auto-expand until you choose otherwise.
+   Rows tap straight into the game; their-turn rows carry the same
+   nudge bell as in-game. Data: updates.js poll (jjhq_ongoing_cache
+   for instant paint). */
+(function(){
+ var wrap=document.getElementById('ongoingGames'),
+     head=document.getElementById('ongoingHead'),
+     listEl=document.getElementById('ongoingList'),
+     countEl=document.getElementById('ongoingCount');
+ if(!wrap||!head||!listEl)return;
+ var EP='https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
+ function me(){try{return (localStorage.getItem('jjhq_player_name')||'').trim().split(/\s+/)[0]}catch(e){return ''}}
+ var ICON={
+  'north-pole-battleships':'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 68 L62 68 Q86 68 94 56 L84 82 Q50 92 18 82Z" fill="#315b7d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 76 Q50 86 88 70 L84 82 Q50 92 18 82Z" fill="#c0392b"/><rect x="34" y="42" width="24" height="18" rx="4" fill="#d7e3ee" stroke="#fff" stroke-width="3"/><path d="M46 42 L46 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M46 14 L70 21 L46 29Z" fill="#e2574c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="74" r="4" fill="#ffe9a8"/><circle cx="44" cy="77" r="4" fill="#ffe9a8"/><circle cx="60" cy="77" r="4" fill="#ffe9a8"/></svg>',
+  'connect-four':'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="38" r="30" fill="#1f9d63" stroke="#fff" stroke-width="5"/><circle cx="34" cy="42" r="16" fill="#ffd9b3"/><path d="M18 34 Q34 12 52 30 L48 40 Q34 28 20 42Z" fill="#128a4c"/><circle cx="28" cy="44" r="2.6" fill="#222"/><circle cx="40" cy="44" r="2.6" fill="#222"/><path d="M28 52 Q34 57 40 52" stroke="#8a4b1d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="68" cy="64" r="30" fill="#e23b3b" stroke="#fff" stroke-width="5"/><circle cx="68" cy="62" r="16" fill="#ffd9b3"/><path d="M52 58 Q68 36 86 54 L82 64 Q68 52 54 66Z" fill="#c62828"/><path d="M54 74 Q68 92 82 74 Q76 66 68 70 Q60 66 54 74Z" fill="#fff7ea"/><circle cx="62" cy="64" r="2.6" fill="#222"/><circle cx="74" cy="64" r="2.6" fill="#222"/></svg>'};
+ var BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4-1.2 5.4-2.4 6.6-.5.5-.1 1.4.7 1.4h15.4c.8 0 1.2-.9.7-1.4C19.2 14.4 18 13 18 9a6 6 0 0 0-6-6Z" fill="#7a4a00"/><circle cx="12" cy="20" r="2.1" fill="#7a4a00"/></svg>';
+ var GAME={'north-pole-battleships':'North Pole Battleships',
+           'connect-four':'Elf vs Santa Connect Four'};
+ var PILL={'your-turn':'Your turn!','challenge':'Challenge!',
+           'their-turn':'Their turn','awaiting':'Waiting…'};
+ var RANK={'your-turn':0,'challenge':1,'their-turn':2,'awaiting':3};
+ function post(board,meta){
+  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain'},
+   body:JSON.stringify({game:'progressive-drawing-game',board:board,
+    name:me()||'Someone',
+    score:Math.floor((Date.now()-Date.UTC(2026,0,1))/600000),
+    run_id:('og-remind-'+Date.now().toString(36)+'-'+
+      Math.random().toString(36).slice(2,8)).slice(0,64),
+    played_at:new Date().toISOString(),meta:meta})})
+   .then(function(r){return r.json()}).catch(function(){return null});}
+ function nudgeRec(opp){try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
+   var v=m[String(opp||'').toLowerCase()];if(!v)return null;
+   return typeof v==='number'?{at:v}:v}catch(e){return null}}
+ function nudgeWait(opp){var r=nudgeRec(opp);
+   return r?Math.max(0,600000-(Date.now()-r.at)):0}
+ /* James 25 Dec: after a nudge the bell is unavailable, no countdown;
+    reappears after 10 minutes or once the turn has moved on. */
+ function nudgeAvailable(g){if(nudgeWait(g.opp)<=0)return true;
+   var r=nudgeRec(g.opp);
+   return !!(r&&r.id===g.gid&&r.seq!==(g.seq||0))}
+ function nudge(g,btn){
+  if(!nudgeAvailable(g))return;
+  try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
+   m[String(g.opp||'').toLowerCase()]={at:Date.now(),id:g.gid,seq:g.seq||0};
+   Object.keys(m).forEach(function(k){var v=m[k],at=typeof v==='number'?v:v.at;
+    if(Date.now()-at>=600000)delete m[k]});
+   localStorage.setItem('jjhq_nudge_cooldowns',JSON.stringify(m))}catch(e){}
+  btn.classList.add('sent');btn.setAttribute('aria-label','Reminder sent to '+g.opp);
+  var done=function(){render._sig=null;setTimeout(render,1600)};
+  if(g.game==='connect-four')
+    post('connect4',{t:'remind',gid:g.gid,to:g.opp,n:g.seq||0}).then(done);
+  else{
+    var meta={t:'remind',id:g.gid,from:me(),to:g.opp,seq:g.seq||0};
+    Promise.all([post('bs-lobby',meta),post('bs-'+g.gid,meta)]).then(done);}
+ }
+ function openState(games){
+  try{var v=localStorage.getItem('jjhq_ongoing_open');
+    if(v!==null)return v==='1';}catch(e){}
+  return games.some(function(g){
+    return g.state==='your-turn'||g.state==='challenge';});}
+ function render(){
+  var games=window.__jjhqOngoing;
+  if(!games){try{games=JSON.parse(localStorage.getItem(
+    'jjhq_ongoing_cache')||'[]')}catch(e){games=[]}}
+  /* Never show test battles the lobby purges (vs Test, 25 Dec) —
+     also covers a stale instant-paint cache. */
+  games=(games||[]).filter(function(g){
+    return !/^(testcaptain|test|grinch|captain ?grinch|testelf|testsanta|muse test)$/i
+      .test(String((g&&g.opp)||'').trim());});
+  games=games.slice().sort(function(a,b){
+    return (RANK[a.state]-RANK[b.state])||((b.when||0)-(a.when||0));});
+  wrap.hidden=!games.length;
+  if(!games.length)return;
+  var need=games.filter(function(g){
+    return g.state==='your-turn'||g.state==='challenge';}).length;
+  countEl.hidden=!need;countEl.textContent=need?need+' need you':'';
+  var open=openState(games);
+  var sig=(open?'1':'0')+'|'+games.map(function(g){
+    return g.game+':'+g.gid+':'+g.opp+':'+g.state+':'+(g.seq||0)+':'+
+      (nudgeAvailable(g)?'n':'-');}).join('|');
+  if(sig===render._sig&&!wrap.hidden)return;
+  render._sig=sig;
+  wrap.classList.toggle('open',open);
+  head.setAttribute('aria-expanded',open?'true':'false');
+  listEl.hidden=!open;
+  listEl.innerHTML='';
+  games.forEach(function(g){
+   var row=document.createElement('a');
+   row.className='og-row '+(g.game==='north-pole-battleships'?'og-battleships':'og-connect4');
+   row.href=g.href;
+   row.setAttribute('aria-label',(GAME[g.game]||g.game)+' vs '+g.opp+
+     ' — '+(PILL[g.state]||g.state));
+   var ic=document.createElement('span');ic.className='og-ic';
+   ic.innerHTML=(ICON[g.game]||'')+
+     ((g.state==='your-turn'||g.state==='challenge')
+       ?'<span class="og-bang" aria-hidden="true">!</span>':'');
+   var main=document.createElement('span');main.className='og-main';
+   var vs=document.createElement('span');vs.className='og-vs';
+   vs.textContent='vs '+g.opp;
+   var gm=document.createElement('span');gm.className='og-game';
+   gm.textContent=GAME[g.game]||g.game;
+   main.appendChild(vs);main.appendChild(gm);
+   var pill=document.createElement('span');
+   pill.className='og-pill '+g.state;
+   pill.textContent=PILL[g.state]||g.state;
+   row.appendChild(ic);row.appendChild(main);row.appendChild(pill);
+   if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'&&nudgeAvailable(g)){
+     var nb=document.createElement('button');nb.type='button';
+     nb.className='og-nudge';nb.innerHTML=BELL;
+     nb.setAttribute('aria-label','Nudge '+g.opp);
+     nb.title='Nudge '+g.opp;
+     nb.addEventListener('click',function(e){
+       e.preventDefault();e.stopPropagation();nudge(g,nb);});
+     row.appendChild(nb);}
+   listEl.appendChild(row);});
+ }
+ head.addEventListener('click',function(){
+  var open=listEl.hidden;
+  try{localStorage.setItem('jjhq_ongoing_open',open?'1':'0')}catch(e){}
+  render();});
+ document.addEventListener('jjhq-alerts',render);
+ render();setInterval(render,20000);
+})();
+</script>
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
     <a class="tile t-battleships" target="_top" data-update="north-pole-battleships" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — new live competitive game!">
@@ -6545,128 +6673,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
 })();
 </script>
 
-<script>
-/* Ongoing games section (James, 25 Dec): Battleships + Connect Four
-   games you're in, above Games under the header. Plus expands;
-   your-turn/challenge auto-expand until you choose otherwise.
-   Rows tap straight into the game; their-turn rows carry the same
-   nudge bell as in-game. Data: updates.js poll (jjhq_ongoing_cache
-   for instant paint). */
-(function(){
- var wrap=document.getElementById('ongoingGames'),
-     head=document.getElementById('ongoingHead'),
-     listEl=document.getElementById('ongoingList'),
-     countEl=document.getElementById('ongoingCount');
- if(!wrap||!head||!listEl)return;
- var EP='https://script.google.com/macros/s/AKfycbwIwraL5SWYUls0aAGbZPjsFCDvQKFrQrSJ4E74FXU-_ck3P5h6KdPRjDB1FyPTzkjVZg/exec';
- function me(){try{return (localStorage.getItem('jjhq_player_name')||'').trim().split(/\s+/)[0]}catch(e){return ''}}
- var ICON={
-  'north-pole-battleships':'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 68 L62 68 Q86 68 94 56 L84 82 Q50 92 18 82Z" fill="#315b7d" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M8 76 Q50 86 88 70 L84 82 Q50 92 18 82Z" fill="#c0392b"/><rect x="34" y="42" width="24" height="18" rx="4" fill="#d7e3ee" stroke="#fff" stroke-width="3"/><path d="M46 42 L46 14" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M46 14 L70 21 L46 29Z" fill="#e2574c" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="74" r="4" fill="#ffe9a8"/><circle cx="44" cy="77" r="4" fill="#ffe9a8"/><circle cx="60" cy="77" r="4" fill="#ffe9a8"/></svg>',
-  'connect-four':'<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="34" cy="38" r="30" fill="#1f9d63" stroke="#fff" stroke-width="5"/><circle cx="34" cy="42" r="16" fill="#ffd9b3"/><path d="M18 34 Q34 12 52 30 L48 40 Q34 28 20 42Z" fill="#128a4c"/><circle cx="28" cy="44" r="2.6" fill="#222"/><circle cx="40" cy="44" r="2.6" fill="#222"/><path d="M28 52 Q34 57 40 52" stroke="#8a4b1d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="68" cy="64" r="30" fill="#e23b3b" stroke="#fff" stroke-width="5"/><circle cx="68" cy="62" r="16" fill="#ffd9b3"/><path d="M52 58 Q68 36 86 54 L82 64 Q68 52 54 66Z" fill="#c62828"/><path d="M54 74 Q68 92 82 74 Q76 66 68 70 Q60 66 54 74Z" fill="#fff7ea"/><circle cx="62" cy="64" r="2.6" fill="#222"/><circle cx="74" cy="64" r="2.6" fill="#222"/></svg>'};
- var BELL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6c0 4-1.2 5.4-2.4 6.6-.5.5-.1 1.4.7 1.4h15.4c.8 0 1.2-.9.7-1.4C19.2 14.4 18 13 18 9a6 6 0 0 0-6-6Z" fill="#7a4a00"/><circle cx="12" cy="20" r="2.1" fill="#7a4a00"/></svg>';
- var GAME={'north-pole-battleships':'North Pole Battleships',
-           'connect-four':'Elf vs Santa Connect Four'};
- var PILL={'your-turn':'Your turn!','challenge':'Challenge!',
-           'their-turn':'Their turn','awaiting':'Waiting…'};
- var RANK={'your-turn':0,'challenge':1,'their-turn':2,'awaiting':3};
- function post(board,meta){
-  return fetch(EP,{method:'POST',headers:{'Content-Type':'text/plain'},
-   body:JSON.stringify({game:'progressive-drawing-game',board:board,
-    name:me()||'Someone',
-    score:Math.floor((Date.now()-Date.UTC(2026,0,1))/600000),
-    run_id:('og-remind-'+Date.now().toString(36)+'-'+
-      Math.random().toString(36).slice(2,8)).slice(0,64),
-    played_at:new Date().toISOString(),meta:meta})})
-   .then(function(r){return r.json()}).catch(function(){return null});}
- function nudgeRec(opp){try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
-   var v=m[String(opp||'').toLowerCase()];if(!v)return null;
-   return typeof v==='number'?{at:v}:v}catch(e){return null}}
- function nudgeWait(opp){var r=nudgeRec(opp);
-   return r?Math.max(0,600000-(Date.now()-r.at)):0}
- /* James 25 Dec: after a nudge the bell is unavailable, no countdown;
-    reappears after 10 minutes or once the turn has moved on. */
- function nudgeAvailable(g){if(nudgeWait(g.opp)<=0)return true;
-   var r=nudgeRec(g.opp);
-   return !!(r&&r.id===g.gid&&r.seq!==(g.seq||0))}
- function nudge(g,btn){
-  if(!nudgeAvailable(g))return;
-  try{var m=JSON.parse(localStorage.getItem('jjhq_nudge_cooldowns')||'{}')||{};
-   m[String(g.opp||'').toLowerCase()]={at:Date.now(),id:g.gid,seq:g.seq||0};
-   Object.keys(m).forEach(function(k){var v=m[k],at=typeof v==='number'?v:v.at;
-    if(Date.now()-at>=600000)delete m[k]});
-   localStorage.setItem('jjhq_nudge_cooldowns',JSON.stringify(m))}catch(e){}
-  btn.classList.add('sent');btn.setAttribute('aria-label','Reminder sent to '+g.opp);
-  var done=function(){setTimeout(render,1600)};
-  if(g.game==='connect-four')
-    post('connect4',{t:'remind',gid:g.gid,to:g.opp,n:g.seq||0}).then(done);
-  else{
-    var meta={t:'remind',id:g.gid,from:me(),to:g.opp,seq:g.seq||0};
-    Promise.all([post('bs-lobby',meta),post('bs-'+g.gid,meta)]).then(done);}
- }
- function openState(games){
-  try{var v=localStorage.getItem('jjhq_ongoing_open');
-    if(v!==null)return v==='1';}catch(e){}
-  return games.some(function(g){
-    return g.state==='your-turn'||g.state==='challenge';});}
- function render(){
-  var games=window.__jjhqOngoing;
-  if(!games){try{games=JSON.parse(localStorage.getItem(
-    'jjhq_ongoing_cache')||'[]')}catch(e){games=[]}}
-  /* Never show test battles the lobby purges (vs Test, 25 Dec) —
-     also covers a stale instant-paint cache. */
-  games=(games||[]).filter(function(g){
-    return !/^(testcaptain|test|grinch|captain ?grinch|testelf|testsanta|muse test)$/i
-      .test(String((g&&g.opp)||'').trim());});
-  games=games.slice().sort(function(a,b){
-    return (RANK[a.state]-RANK[b.state])||((b.when||0)-(a.when||0));});
-  wrap.hidden=!games.length;
-  if(!games.length)return;
-  var need=games.filter(function(g){
-    return g.state==='your-turn'||g.state==='challenge';}).length;
-  countEl.hidden=!need;countEl.textContent=need?need+' need you':'';
-  var open=openState(games);
-  wrap.classList.toggle('open',open);
-  head.setAttribute('aria-expanded',open?'true':'false');
-  listEl.hidden=!open;
-  listEl.innerHTML='';
-  games.forEach(function(g){
-   var row=document.createElement('a');
-   row.className='og-row '+(g.game==='north-pole-battleships'?'og-battleships':'og-connect4');
-   row.href=g.href;
-   row.setAttribute('aria-label',(GAME[g.game]||g.game)+' vs '+g.opp+
-     ' — '+(PILL[g.state]||g.state));
-   var ic=document.createElement('span');ic.className='og-ic';
-   ic.innerHTML=(ICON[g.game]||'')+
-     ((g.state==='your-turn'||g.state==='challenge')
-       ?'<span class="og-bang" aria-hidden="true">!</span>':'');
-   var main=document.createElement('span');main.className='og-main';
-   var vs=document.createElement('span');vs.className='og-vs';
-   vs.textContent='vs '+g.opp;
-   var gm=document.createElement('span');gm.className='og-game';
-   gm.textContent=GAME[g.game]||g.game;
-   main.appendChild(vs);main.appendChild(gm);
-   var pill=document.createElement('span');
-   pill.className='og-pill '+g.state;
-   pill.textContent=PILL[g.state]||g.state;
-   row.appendChild(ic);row.appendChild(main);row.appendChild(pill);
-   if((g.state==='their-turn'||g.state==='awaiting')&&g.opp!=='Anyone'&&nudgeAvailable(g)){
-     var nb=document.createElement('button');nb.type='button';
-     nb.className='og-nudge';nb.innerHTML=BELL;
-     nb.setAttribute('aria-label','Nudge '+g.opp);
-     nb.title='Nudge '+g.opp;
-     nb.addEventListener('click',function(e){
-       e.preventDefault();e.stopPropagation();nudge(g,nb);});
-     row.appendChild(nb);}
-   listEl.appendChild(row);});
- }
- head.addEventListener('click',function(){
-  var open=listEl.hidden;
-  try{localStorage.setItem('jjhq_ongoing_open',open?'1':'0')}catch(e){}
-  render();});
- document.addEventListener('jjhq-alerts',render);
- render();setInterval(render,20000);
-})();
-</script>
+
 <div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div><button type="button" id="bellViewAll" class="bell-viewall">View all ›</button></div>
 <div id="bellAll" hidden role="dialog" aria-modal="true" aria-label="All notifications"><div class="bell-all-head"><h3>🔔 All notifications</h3><button type="button" id="bellAllClose" aria-label="Close notifications">✕</button></div><div id="bellAllList"></div></div>
 <script>
