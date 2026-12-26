@@ -2213,7 +2213,15 @@ function renderGameList(el){purgeTestGames();var ids=Object.keys(games).sort(fun
    return n.key!==b.getAttribute("data-notice")}));
   renderGameList(el);refreshEntry()}});
  return true}
-function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has}
+function refreshEntry(){var el=$("entryGames");var has=renderGameList(el);el.hidden=!has;rtcPreconnect()}
+function rtcPreconnect(){
+ /* Warm the direct link from entry/lobby for the newest live battle,
+    so it is already up before the battle screen opens. */
+ try{var ids=Object.keys(games).filter(function(id){var g=games[id];
+   return g&&!g.ai&&!g.winner&&g.opp&&g.opp!=="Anyone"&&g.joined});
+  ids.sort(function(a,b){return games[b].created-games[a].created});
+  if(ids.length&&typeof rtcEnsure==="function")rtcEnsure(games[ids[0]]);
+ }catch(e){}}
 /* Renamed-away names (James, 25 Dec 00:40 PT): a rename (e.g. Pp)
    must vanish from pickers/boards, scores follow to the new name.
    Map built from player-profiles previous_name + device name-set
@@ -2262,7 +2270,7 @@ function fetchPlayers(){return Promise.all([getBoard("player-profiles",60),getBo
   if(n&&isRealPlayerName(n))
    wins[n]=Math.max(wins[n]||0,r.score||0)});
  return{names:[...names].sort(),wins:wins}})}
-function renderLobby(){show("s-lobby");renderGameList($("gameList"));
+function renderLobby(){show("s-lobby");renderGameList($("gameList"));rtcPreconnect();
  var opp=$("oppList");opp.innerHTML="<span>Loading family players…</span>";
  fetchPlayers().then(function(fp){
   var opts=Object.keys(AI_PLAYERS).map(function(n){return{name:n,
@@ -2855,7 +2863,7 @@ function openDeepGame(id){
 function eqName(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
 function openGame(id){cur=games[id];if(!cur)return;
  if(!cur.fleet){startPlacement();return}
- openBattle();if(cur.ai&&!cur.winner&&eqName(cur.turn,cur.opp))setTimeout(aiTurn,900);if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
+ if(!cur.ai)rtcEnsure(cur);openBattle();if(cur.ai&&!cur.winner&&eqName(cur.turn,cur.opp))setTimeout(aiTurn,900);if(!cur.ai)syncGame(id).then(function(){if(cur&&cur.id===id)renderBattle()})}
 
 /* One popup model (James, 25 Dec): the top status line always says
    whose turn it is (with the one bell nudge in it); the tiny WAITING
@@ -3575,10 +3583,9 @@ function postMove(g,last){g.seq++;
  if(g.ai)return;
  var meta={t:"move",by:me,seq:g.seq,shots:maskEnc(g.myShots),hits:maskEnc(g.myHits),
   radar:maskEnc(g.radar),wpn:g.wpn,specialUsed:!!g.specialUsed,turn:g.turn,winner:g.winner,last:last};
- queuePendingPost("bs-"+g.id,meta);
- /* direct fast path: same move, straight to their phone; the sheet
-    post above remains the record + fallback (James, 26 Dec) */
- if(rtcLink&&rtcGameId===g.id)rtcLink.send({kind:"bs-move",gid:g.id,meta:meta,sentAt:Date.now()})}
+ /* direct fast path FIRST (no fetch in front of it), then sheet record */
+ if(rtcLink&&rtcGameId===g.id)rtcLink.send({kind:"bs-move",gid:g.id,meta:meta,sentAt:Date.now()});
+ queuePendingPost("bs-"+g.id,meta)}
 /* ---------- direct link (WebRTC, sheet signalling + fallback) ---------- */
 var rtcLink=null,rtcGameId=null,rtcOpp=null,rtcStateLine="";
 function rtcEnsure(g){

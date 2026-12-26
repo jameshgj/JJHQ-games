@@ -1455,6 +1455,9 @@ function paintLobby(rows,force){
    settingsGameGid=b.getAttribute("data-game-settings");settingsReturn="s-lobby";
    armedDelete={gid:null,until:0};paintSettings();show("s-settings")}});
  paintChallengeModal(challenges.length?challenges[0]:null);
+ /* warm direct link for newest live game from lobby/entry */
+ try{var live=mineLive.filter(function(g){return g.guest});
+  if(live.length&&typeof rtcEnsure==="function")rtcEnsure(live[0])}catch(e){}
 }
 function refreshLobby(force){
  /* Instant ongoing games from cache, sync quietly behind (James,
@@ -1628,7 +1631,7 @@ $("newSanta").onclick=function(){ac();newGame("santa")};
 function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
 /* ---------- game screen ---------- */
 function hideChallengeModal(){var box=$("challengeModal");if(box){box.hidden=true;box.innerHTML=""}challengeModalGid=null}
-function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
+function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};try{if(typeof lobbyGames!=="undefined"&&lobbyGames&&lobbyGames[gid]&&typeof rtcEnsure==="function")rtcEnsure(lobbyGames[gid])}catch(e){}lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
  loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")return refreshGame()},"game")}
 /* ---------- direct link (WebRTC, sheet signalling + fallback) ---------- */
 var rtcLink=null,rtcGameId=null,rtcOpp=null,rtcStateLine="";

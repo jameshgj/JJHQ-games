@@ -25,12 +25,12 @@ function connect(opts){
  var EP=opts.ep,board=opts.board,me=opts.me,opp=opts.opp,initiator=!!opts.initiator;
  var onMessage=opts.onMessage||function(){},onState=opts.onState||function(){};
  var pc=null,dc=null,sid=null,state="idle",rtt=null,path=null,closed=false;
- var pollTimer=null,retryTimer=null,pingTimer=null,answeredSid=null,offerAt=0,attempt=0;
+ var pollTimer=null,retryTimer=null,pingTimer=null,answeredSid=null,offerAt=0,attempt=0,startedAt=now(),queued=[],lastPong=0,restarting=false;
  var stats={attempts:0,connectedAt:0,sent:0,received:0,lastRtt:null,path:null,lastError:null,signalsSeen:0,stage:null,ice:null,conn:null};
  function setState(s){if(state===s)return;state=s;try{onState(s,{rtt:rtt,path:path})}catch(e){}}
  function postSignal(kind,sdp){
   /* endpoint drops meta over ~1k chars: chunk the SDP across rows */
-  var CH=620,parts=[];
+  var CH=700,parts=[];
   for(var i=0;i<sdp.length;i+=CH)parts.push(sdp.slice(i,i+CH));
   return Promise.all(parts.map(function(chunk,idx){
    var body={game:"progressive-drawing-game",board:board,name:me,
@@ -59,33 +59,53 @@ function connect(opts){
  }
  function fetchSignals(){
   return fetch(EP+"?game=progressive-drawing-game&board="+encodeURIComponent(board)+
-   "&limit=100&_="+now()).then(function(r){return r.json()})
+   "&limit=40&_="+now()).then(function(r){return r.json()})
    .then(function(d){return (d&&d.scores)||[]}).catch(function(){return[]});
  }
  function metaOf(row){var m=row&&row.meta;if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m=null}}return m||{}}
+ function slimSdp(sdp){
+  /* Drop lines a data channel never needs; fewer signalling rows,
+     faster sheet round-trip. Keep candidates, dtls, sctp, mid. */
+  return sdp.split(/\r?\n/).filter(function(l){
+   return l && !/^a=(extmap|rtcp-fb|fmtp|rtpmap|ssrc|msid|group:BUNDLE|ice-options:trickle)/.test(l)
+    && !/^a=candidate:.*\btyp (prflx|relay)\b/.test(l)
+    && !/^a=candidate:.*\btcp\b/.test(l);
+  }).join("\r\n")+"\r\n";
+ }
  function waitIce(pc){
+  /* Early-send: host candidates (same Wi-Fi, the common case) appear
+     in ms; one srflx is enough for direct-internet. Don't wait for
+     full gathering (was up to 2.5s) — send at first host+350ms grace
+     for srflx, hard cap 1.1s. */
   return new Promise(function(res){
    if(pc.iceGatheringState==="complete"){res();return}
-   var done=false;function fin(){if(!done){done=true;res()}}
+   var done=false,hostAt=0,srflx=false;
+   function fin(){if(!done){done=true;res()}}
+   pc.addEventListener("icecandidate",function(e){
+    if(!e.candidate){fin();return}
+    var c=e.candidate.candidate||"";
+    if(/ typ host /.test(c)&&!hostAt){hostAt=now();setTimeout(fin,srflx?60:350)}
+    if(/ typ srflx /.test(c)){srflx=true;if(hostAt)setTimeout(fin,60)}
+   });
    pc.addEventListener("icegatheringstatechange",function(){
     if(pc.iceGatheringState==="complete")fin()});
-   setTimeout(fin,2500);
+   setTimeout(fin,1100);
   });
  }
  function wireChannel(ch){
   dc=ch;
   ch.onopen=function(){
-   stats.connectedAt=now();setState("connected");
-   stopPoll();startPing();measurePath();
+   stats.connectedAt=now();lastPong=now();setState("connected");queued.splice(0).forEach(function(q){try{ch.send(JSON.stringify(q));stats.sent++}catch(e){}});
+   startPing();measurePath();pollSignals();
    try{ch.send(JSON.stringify({kind:"hello",from:me,at:now()}))}catch(e){}
   };
-  ch.onclose=function(){if(!closed&&dc===ch){setState("closed");scheduleRetry(4000)}};
+  ch.onclose=function(){if(!closed&&dc===ch){setState("closed");scheduleRetry(500)}};
   ch.onerror=function(){};
   ch.onmessage=function(ev){
    var m;try{m=JSON.parse(ev.data)}catch(e){return}
    if(!m||typeof m!=="object")return;
    if(m.kind==="ping"){try{ch.send(JSON.stringify({kind:"pong",at:m.at}))}catch(e){}return}
-   if(m.kind==="pong"){rtt=Math.max(1,now()-m.at);stats.lastRtt=rtt;
+   if(m.kind==="pong"){lastPong=now();rtt=Math.max(1,now()-m.at);stats.lastRtt=rtt;
     try{onState(state,{rtt:rtt,path:path})}catch(e){}return}
    if(m.kind==="hello")return;
    stats.received++;onMessage(m);
@@ -95,7 +115,8 @@ function connect(opts){
   clearInterval(pingTimer);
   var ping=function(){if(dc&&dc.readyState==="open"){
    try{dc.send(JSON.stringify({kind:"ping",at:now()}))}catch(e){}}};
-  ping();pingTimer=setInterval(ping,5000);
+  ping();pingTimer=setInterval(function(){ping();
+   if(lastPong&&now()-lastPong>9000&&state==="connected"){setState("closed");scheduleRetry(300)}},2000);
  }
  function measurePath(){
   if(!pc||!pc.getStats)return;
@@ -113,15 +134,28 @@ function connect(opts){
  }
  function newPeer(){
   closePeer();
-  pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc=new RTCPeerConnection({iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302","stun:stun.cloudflare.com:3478"]}],
+   iceCandidatePoolSize:4,bundlePolicy:"max-bundle",rtcpMuxPolicy:"require"});
   var mine=pc;
   pc.oniceconnectionstatechange=function(){if(pc===mine)stats.ice=mine.iceConnectionState};
   pc.onconnectionstatechange=function(){
    if(pc===mine)stats.conn=mine.connectionState;
    if(!pc||pc!==mine)return;
-   if(pc.connectionState==="failed"||pc.connectionState==="disconnected"){
+   if(pc.connectionState==="failed"){
     if(state==="connected")setState("closed");
-    scheduleRetry(6000);
+    scheduleRetry(400);
+   }else if(pc.connectionState==="disconnected"&&state==="connected"){
+    /* brief blip (Wi-Fi roam): ICE restart in place first */
+    setTimeout(function(){
+     if(closed||pc!==mine||mine.connectionState==="connected")return;
+     if(initiator&&mine.restartIce&&!restarting){restarting=true;
+      try{mine.restartIce()}catch(e){}
+      mine.createOffer({iceRestart:true}).then(function(o){return mine.setLocalDescription(o)})
+       .then(function(){return waitIce(mine)})
+       .then(function(){restarting=false;sid=rid("s");return postSignal("offer",slimSdp(mine.localDescription.sdp))})
+       .then(function(){pollSignals()}).catch(function(){restarting=false;scheduleRetry(500)});
+     }else scheduleRetry(1500);
+    },1200);
    }
   };
   if(!initiator)pc.ondatachannel=function(ev){wireChannel(ev.channel)};
@@ -151,15 +185,15 @@ function connect(opts){
     .then(function(){
      if(closed||pc!==peer)return;
      offerAt=now();
-     return postSignal("offer",peer.localDescription.sdp);
+     return postSignal("offer",slimSdp(peer.localDescription.sdp));
     }).then(function(){pollSignals()})
-    .catch(function(e){stats.lastError="offer:"+(e&&e.message||e);scheduleRetry(8000)});
+    .catch(function(e){stats.lastError="offer:"+(e&&e.message||e);scheduleRetry(1200)});
   }else{
    pollSignals();
   }
   /* give this attempt 30s, then quietly try again with a fresh sid */
   clearTimeout(retryTimer);
-  var wait=Math.min(30000*Math.pow(2,attempt-1),180000);
+  var wait=Math.min(14000*Math.pow(1.7,attempt-1),120000);
   retryTimer=setTimeout(function(){
    if(!closed&&state!=="connected"){setState("idle");start()}
   },wait);
@@ -167,10 +201,10 @@ function connect(opts){
  function pollSignals(){
   stopPoll();
   var tick=function(){
-   if(closed||state==="connected")return;
+   if(closed)return;
    if(document.hidden){pollTimer=setTimeout(tick,3000);return}
    fetchSignals().then(function(rows){
-    if(closed||state==="connected")return;
+    if(closed)return;
     var sigs=assemble(rows),acted=false;stats.signalsSeen=sigs.length;
     for(var i=sigs.length-1;i>=0&&!acted;i--){
      var m=sigs[i];
@@ -187,20 +221,36 @@ function connect(opts){
        .then(function(){stats.stage="remote-set";return peer.createAnswer()})
        .then(function(a){stats.stage="answer-made";return peer.setLocalDescription(a)})
        .then(function(){stats.stage="local-set";return waitIce(peer)})
-       .then(function(){stats.stage="ice-done";if(!closed&&pc===peer)return postSignal("answer",peer.localDescription.sdp)})
+       .then(function(){stats.stage="ice-done";if(!closed&&pc===peer)return postSignal("answer",slimSdp(peer.localDescription.sdp))})
        .catch(function(e){stats.lastError="answer:"+(e&&e.message||e)});
      }
     }
-    pollTimer=setTimeout(tick,1600);
+    var age=now()-startedAt;
+    pollTimer=setTimeout(tick,state==="connected"?6000:(age<25000?450:age<90000?1200:3500));
    });
   };
   tick();
  }
  function stopPoll(){clearTimeout(pollTimer);pollTimer=null}
+ function wake(){
+  if(closed||document.hidden)return;
+  if(state==="connected"){startPing();return}
+  startedAt=now();
+  if(state==="connecting"){pollSignals()}else start();
+ }
+ document.addEventListener("visibilitychange",wake);
+ window.addEventListener("online",wake);
+ window.addEventListener("focus",wake);
+ window.addEventListener("pageshow",wake);
  start();
  return {
+  wake:wake,
   send:function(obj){
-   if(!dc||dc.readyState!=="open")return false;
+   if(!dc||dc.readyState!=="open"){
+    /* move made while link still connecting: queue it, flush the
+       instant the channel opens (receiver dedupes by seq/n) */
+    if(!closed&&now()-startedAt<120000){queued.push(obj);if(queued.length>4)queued.shift();wake();return "queued"}
+    return false}
    try{dc.send(JSON.stringify(obj));stats.sent++;return true}catch(e){return false}
   },
   close:function(){closed=true;stopPoll();clearTimeout(retryTimer);closePeer();setState("closed")},
