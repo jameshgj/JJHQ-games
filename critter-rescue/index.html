@@ -2827,8 +2827,16 @@ function hudInsets(r){
   /* Full width (James, 26 Dec): NO reserved rail margin — the
      movable skill blob overlays the world and can be dragged
      anywhere, so the world uses the full width and the candy-cane
-     edge rails sit at the screen/world edge, not inset. */
-  return { top:0, bottom:0, left:0, right:0 };
+     edge rails sit at the screen/world edge, not inset.
+     Portrait top band (James, 26 Dec screenshot): the top icons
+     sat on the hatch bubble + critters coming out. Reserve the
+     HUD row height in portrait so hatch/bubble/sun/garland all
+     start below pause/speed/stats/mute/Home; backdrop scenery
+     still fills the whole screen behind the HUD. Landscape
+     world is height-limited and centred, clear of the corners. */
+  var portrait=r.height>=r.width;
+  var ipad=r.width>=700&&r.height>=600;
+  return { top:portrait?(ipad?86:68):0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -3972,9 +3980,9 @@ showScreen("entry");
       return reg.update();
     }).catch(function(){});
 })();
-</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+</script><script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every minute
    while this page is open, visible AND interacted with in the last
-   4 minutes (tap/click/key/scroll/move/device motion), so
+   2.5 minutes (tap/click/key/scroll/move/device motion), so
    "Playing now" means actually playing — an iPad left on a desk
    stops heartbeating and drops off the splash within a few
    minutes. Opening/returning to the page counts as activity;
@@ -3991,7 +3999,7 @@ showScreen("entry");
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
     var ls=window.localStorage,last=0,lastInteract=Date.now();
-    var IDLE_MS=4*60*1000;
+    var IDLE_MS=150*1000; /* 2.5m idle: background/stale tabs drop fast (James, 26 Dec) */
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -4053,7 +4061,7 @@ showScreen("entry");
       lastAcc={x:a.x,y:a.y,z:a.z};
     },{passive:true});
     send();
-    setInterval(send,2*60*1000);
+    setInterval(send,60*1000); /* 1m heartbeat: presence checked often, accurate */
     function sendSoon(){
       if(document.hidden)return;
       lastInteract=Date.now(); /* returning to the page is activity */
@@ -4400,7 +4408,7 @@ if(card){
  #screen-entry .home-pill,#screen-entry #gearBtn,#screen-entry #howBtn,.toprow .home-pill{
    width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important}
  #screen-entry .home-pill,.toprow .home-pill{right:18px!important}
- #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:234px!important}
+ #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:222px!important}
  #screen-entry .home-pill svg,#screen-entry #gearBtn svg{width:34px;height:34px}
  #screen-entry #howBtn::after{font-size:32px}
  #screen-entry h1{font-size:clamp(46px,6.4vw,64px);white-space:nowrap;padding-right:244px;margin-top:14px}
@@ -5038,16 +5046,21 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
    if(bar.style.left)place(r.left,r.top);});
 })();
 </script>
-<style id="critter-stats-side">/* Counter+timer down the left side under pause/speed (James, 26 Dec) */
-.canvas-wrap .hud .stats{position:fixed;z-index:30;
- left:calc(8px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));
- flex-direction:column;justify-content:center;gap:0;line-height:1.2;
- min-height:48px;padding:4px 10px;border-radius:16px;
+<style id="critter-stats-side">/* Counter+timer side by side in the top row next to speed
+   (James, 26 Dec) — the left-side pill sat over the hatch.
+   HUD row reserves mute+Home on the right (no gear in game,
+   mute collapses next to Home) so nothing runs underneath. */
+.canvas-wrap .hud{padding-right:calc(124px + env(safe-area-inset-right,0px))}
+.canvas-wrap .hud .stats{position:static;order:3;flex-direction:row;
+ align-items:center;gap:8px;line-height:1.15;min-height:44px;
+ padding:4px 12px;border-radius:999px;
  background:rgba(20,24,48,.72);color:#fff;border:2px solid rgba(255,255,255,.65);
  box-shadow:0 6px 18px rgba(10,14,40,.35)}
+@media (max-width:380px){
+ .canvas-wrap .hud .stats{gap:6px;padding:4px 9px;font-size:.72rem}}
 @media (min-width:700px) and (min-height:600px){
- .canvas-wrap .hud .stats{left:calc(18px + env(safe-area-inset-left,0px));
-  top:calc(92px + env(safe-area-inset-top,0px));min-height:58px;padding:6px 14px}}
+ .canvas-wrap .hud{padding-right:calc(162px + env(safe-area-inset-right,0px))}
+ .canvas-wrap .hud .stats{min-height:52px;padding:6px 16px}}
 </style>
 </body>
 </html>
