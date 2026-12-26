@@ -3099,6 +3099,58 @@ a.leaders-title{text-decoration:none;min-height:44px}
   .prof-stat .ic svg{width:100%;height:100%;display:block}
   .prof-stat b{margin-top:5px}
   .prof-h{margin:19px 0 9px}
+  /* Profile insights (James, 25 Dec): time per game bars,
+     favourite game and plays, from the gameplay playtime log. */
+  .prof-fav{display:flex;align-items:center;gap:12px;padding:13px 14px;
+    border-radius:18px;color:#fff;border:1px solid rgba(255,255,255,.42);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 0 rgba(20,14,40,.35)}
+  .prof-fav .ic{display:inline-flex;align-items:center;justify-content:center;
+    width:52px;height:52px;flex:0 0 auto;border-radius:16px;font-size:29px;
+    background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);
+    filter:drop-shadow(0 2px 0 rgba(20,14,40,.3))}
+  .prof-fav-main{flex:1 1 0;min-width:0}
+  .prof-fav-main small{display:block;font-size:11px;font-weight:900;
+    letter-spacing:.09em;text-transform:uppercase;color:#ffe066;
+    text-shadow:0 1px 0 rgba(20,14,40,.5)}
+  .prof-fav-main b{display:block;font-family:"Baloo 2",system-ui,sans-serif;
+    font-size:21px;line-height:1.12;overflow-wrap:anywhere;
+    text-shadow:0 2px 0 rgba(20,14,40,.45)}
+  .prof-fav-main span{display:block;margin-top:2px;font-size:12.5px;
+    font-weight:800;color:rgba(255,255,255,.9);line-height:1.3}
+  .prof-insight-totals{display:grid;grid-template-columns:1fr 1fr;gap:9px;
+    margin-top:9px}
+  .prof-insight-total{padding:10px 12px;border-radius:16px;text-align:center;
+    color:#fff;background:rgba(255,255,255,.11);
+    border:1px solid rgba(255,255,255,.26)}
+  .prof-insight-total b{display:block;font-family:"Baloo 2",system-ui,sans-serif;
+    font-size:23px;line-height:1.1;color:#ffe066;
+    text-shadow:0 2px 0 rgba(20,14,40,.45)}
+  .prof-insight-total span{font-size:11px;font-weight:900;
+    letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+  .prof-game-bars{margin-top:11px;padding:12px 13px 5px;border-radius:18px;
+    background:rgba(20,14,40,.30);border:1px solid rgba(255,255,255,.24)}
+  .prof-game-bar{margin:0 0 11px}
+  .prof-game-bar-head{display:flex;align-items:center;gap:8px;color:#fff;
+    font-weight:900;font-size:14px;line-height:1.2}
+  .prof-game-bar-head .ic{display:inline-flex;align-items:center;
+    justify-content:center;width:30px;height:30px;flex:0 0 auto;
+    border-radius:10px;font-size:17px;border:1px solid rgba(255,255,255,.4)}
+  .prof-game-bar-head .gm{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+  .prof-game-bar-head .tm{flex:0 0 auto;color:#ffe066;white-space:nowrap;
+    font-family:"Baloo 2",system-ui,sans-serif;font-size:16px}
+  .prof-game-track{height:13px;margin:6px 0 4px;border-radius:999px;
+    overflow:hidden;background:rgba(255,255,255,.16);
+    box-shadow:inset 0 1px 3px rgba(20,14,40,.45)}
+  .prof-game-track i{display:block;height:100%;border-radius:999px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+  .prof-game-meta{font-size:12px;font-weight:800;
+    color:rgba(255,255,255,.78);line-height:1.3}
+  .prof-insights-note{margin:9px 2px 0;font-size:12px;font-weight:700;
+    line-height:1.4;color:rgba(255,255,255,.72)}
+  .prof-insights-loading{min-height:150px;display:flex;align-items:center;
+    justify-content:center;text-align:center;padding:16px;border-radius:18px;
+    color:rgba(255,255,255,.82);font-weight:800;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22)}
   @media (max-width:380px){.prof-ava{width:84px;height:84px}
     .prof-hero-main h2{font-size:28px}
     .prof-actions .prof-icon-btn{font-size:12.5px}}
@@ -3289,7 +3341,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function isNameSet(r){return !!(r&&r.meta&&
     (r.meta.kind==="name-set"||r.meta.event==="name-set"));}
   function isWave(r){return !!(r&&r.meta&&r.meta.kind==="wave");}
-  function isPresence(r){return !!(r&&r.meta&&(r.meta.kind==="presence"||r.meta.kind==="playtime"));}
+  function isPresence(r){return !!(r&&r.meta&&(r.meta.kind==="presence"||r.meta.kind==="playtime"||r.meta.kind==="playtime-delta"));}
   function pageOf(v){return (v.meta&&v.meta.page)||
     String(v.board||"").replace(/^visit-/,"");}
   function earlierISO(a,b){if(!a)return b;if(!b)return a;
@@ -4209,6 +4261,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
      yesterday) and re-renders — recent scores, best per game, and
      a plain activity log. No IP/location, same data as Family log. */
   var profileOpenName="",profileFullScores=null,profileFetching=false;
+  var profilePlayRows=null,profilePlayFetching=false,profilePlayAt=0;
   function boardLabel(sc){
     var b=String(sc.board||"");
     var m=b.match(/^(\d+)s-(easy|normal|hard)(?:-l(\d+))?$/);
@@ -4275,7 +4328,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       .filter(function(p){return p.name.toLowerCase()===key;});
     var player=players[0]||null;
     return {scores:dedupScores,bests:bests,bestOrder:bestOrder,
-      activity:collapsed,player:player,
+      activity:collapsed,player:player,identities:identities,
       lastT:activity.length?activity[0].t:null};
   }
   /* Aggregated profile log (James, 24 Dec 2026 13:34 PT: the raw
@@ -4685,6 +4738,9 @@ a.leaders-title{text-decoration:none;min-height:44px}
     "Minecraft Block Bash":{icon:"⛏️",grad:"linear-gradient(150deg,#7ac74f,#4a7a2b)"},
     "The RAWR Burger":{icon:"🍔",grad:"linear-gradient(150deg,#e2574c,#a83226)"},
     "Elf Bowling":{icon:"🎳",grad:"linear-gradient(150deg,#1fb6a6,#0f766e)"},
+    "North Pole Battleships":{icon:"⛵",grad:"linear-gradient(150deg,#155e8a,#0b2a4a)"},
+    "Connect Four":{icon:"🔴",grad:"linear-gradient(150deg,#2e9e5b,#c0392b)"},
+    "Elf vs Santa Connect Four":{icon:"🔴",grad:"linear-gradient(150deg,#2e9e5b,#c0392b)"},
     "Shush, Silly Duck!":{icon:"🦆",grad:"linear-gradient(150deg,#ffb703,#e8590c)"},
     "JJHQ Drive":{icon:"🚗",grad:"linear-gradient(150deg,#4a5568,#1a202c)"},
     "Rock Paper Scissors":{icon:"✊",grad:"linear-gradient(150deg,#7a5fd0,#4527a0)"},
@@ -4821,6 +4877,134 @@ a.leaders-title{text-decoration:none;min-height:44px}
           me.crownGames.join(", ")+". That's more #1 spots than anyone else."});
     return out;
   }
+  /* Profile insights (James, 25 Dec): time per game, favourite
+     game and plays on every player's profile. Source is the same
+     gameplay-only playtime-delta log behind Who plays what
+     (meta.page/secs/session; menus/homepage never counted),
+     fetched 90 days on profile open and cached 5 minutes. Until
+     that lands a reserved loading card holds the space. Players
+     with scores but no timed gameplay yet fall back to plays per
+     game from their score history, labelled as such. */
+  function profileInsightsHTML(entry,d){
+    var head='<h3 class="prof-h">Playing insights</h3>';
+    if(profilePlayRows===null)
+      return head+'<div class="prof-insights-loading">Counting '+
+        esc(canonicalName(entry.name))+'’s gameplay time…</div>';
+    var key=canonicalName(entry.name).toLowerCase(),games={},seenRun={};
+    (profilePlayRows||[]).forEach(function(r){
+      if(!r||isTest(r))return;
+      if(r.run_id){if(seenRun[r.run_id])return;seenRun[r.run_id]=1;}
+      var m=r.meta||{};
+      if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
+      if(m.kind!=="playtime-delta"||m.scope!=="gameplay")return;
+      var page=m.page||"";
+      if(!page||page==="splash"||page==="leaderboards")return;
+      var info=resolvedInfo(r,d.identities);
+      var mine=info.anonymous
+        ?!!(entry.device_id&&info.device_id===entry.device_id)
+        :info.name.toLowerCase()===key;
+      if(!mine)return;
+      if(info.anonymous&&(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
+      var label=PAGE_LABEL[page]||page;
+      var g=games[label]||(games[label]={label:label,secs:0,sessions:{}});
+      g.secs+=Math.max(0,Math.min(+m.secs||0,3600));
+      g.sessions[m.session||r.run_id||(label+r.played_at)]=1;
+    });
+    var list=Object.keys(games).map(function(k){var g=games[k];
+      g.plays=Object.keys(g.sessions).length;return g;})
+      .filter(function(g){return g.secs>0||g.plays>0;})
+      .sort(function(a,b){return b.secs-a.secs||b.plays-a.plays;});
+    var byTime=list.some(function(g){return g.secs>0;});
+    if(!byTime&&d.scores.length){
+      /* No timed gameplay yet (tracking began 25 Dec): favourite
+         and bars from score plays instead, honestly labelled. */
+      games={};
+      d.scores.forEach(function(sc){
+        var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+        if(!label)return;
+        var g=games[label]||(games[label]={label:label,secs:0,plays:0});
+        g.plays++;});
+      list=Object.keys(games).map(function(k){return games[k];})
+        .sort(function(a,b){return b.plays-a.plays;});
+    }
+    if(!list.length)
+      return head+'<p class="fl-muted">No gameplay time logged yet — '+
+        'play a game and your favourite will appear here.</p>';
+    var totSecs=list.reduce(function(a,g){return a+g.secs;},0);
+    var totPlays=list.reduce(function(a,g){return a+g.plays;},0);
+    var fav=list[0],fgs=gameStyle(fav.label);
+    var favShare=byTime&&totSecs?Math.round(fav.secs/totSecs*100):0;
+    var h=head+'<div class="prof-fav" style="background:'+fgs.grad+'">'+
+      '<span class="ic" aria-hidden="true">'+fgs.icon+'</span>'+
+      '<span class="prof-fav-main"><small>⭐ Favourite game</small><b>'+
+      esc(fav.label)+'</b><span>'+
+      (byTime?fmtPlay(fav.secs)+' played · ':"")+
+      fav.plays+(fav.plays===1?" play":" plays")+
+      (favShare?" · "+favShare+"% of their gameplay time":"")+
+      '</span></span></div>';
+    h+='<div class="prof-insight-totals">'+
+      '<div class="prof-insight-total"><b>'+
+      (byTime?fmtPlay(totSecs):list.length)+'</b><span>'+
+      (byTime?"gameplay time":(list.length===1?"game tried":"games tried"))+'</span></div>'+
+      '<div class="prof-insight-total"><b>'+totPlays+'</b><span>'+
+      (totPlays===1?"play":"plays")+' · '+list.length+
+      (list.length===1?" game":" games")+'</span></div></div>';
+    var shown=list.slice(0,6),maxV=byTime?(shown[0].secs||1):(shown[0].plays||1);
+    h+='<div class="prof-game-bars">';
+    shown.forEach(function(g){
+      var gs=gameStyle(g.label);
+      var val=byTime?g.secs:g.plays;
+      var share=byTime&&totSecs?Math.round(g.secs/totSecs*100)
+        :Math.round(g.plays/totPlays*100);
+      h+='<div class="prof-game-bar"><div class="prof-game-bar-head">'+
+        '<span class="ic" style="background:'+gs.grad+'" aria-hidden="true">'+
+        gs.icon+'</span><span class="gm">'+esc(g.label)+'</span>'+
+        '<span class="tm">'+(byTime?fmtPlay(g.secs)
+          :g.plays+(g.plays===1?" play":" plays"))+'</span></div>'+
+        '<div class="prof-game-track"><i style="width:'+
+        Math.max(4,Math.round(val/maxV*100))+'%;background:'+gs.grad+
+        '"></i></div><div class="prof-game-meta">'+
+        g.plays+(g.plays===1?" play":" plays")+' · '+share+'%'+
+        (byTime&&g.plays?' · about '+fmtPlay(g.secs/g.plays)+' a play':"")+
+        '</div></div>';});
+    if(list.length>shown.length){
+      var rest=list.slice(shown.length);
+      var restSecs=rest.reduce(function(a,g){return a+g.secs;},0);
+      var restPlays=rest.reduce(function(a,g){return a+g.plays;},0);
+      h+='<p class="prof-more">+ '+rest.length+' more '+
+        (rest.length===1?"game":"games")+' · '+
+        (byTime?fmtPlay(restSecs)+' · ':"")+restPlays+
+        (restPlays===1?" play":" plays")+'</p>';}
+    h+='</div><p class="prof-insights-note">'+
+      (byTime?"Gameplay time only — menus and the home page don’t count. "+
+        "Timing began 25 Dec, so earlier play isn’t in these bars."
+        :"Timed gameplay began 25 Dec — until then this is ranked by "+
+        "score plays.")+'</p>';
+    return h;
+  }
+  function loadProfilePlay(entry,visits,scores,playing){
+    if(profilePlayFetching)return;
+    if(profilePlayRows!==null&&Date.now()-profilePlayAt<5*60*1000)return;
+    profilePlayFetching=true;
+    var since=new Date(Date.now()-90*864e5).toISOString().slice(0,10);
+    getJSON(boardURL("progressive-drawing-game","playtime",
+      "&since="+since+"&t="+Date.now()))
+    .then(function(dd){
+      profilePlayFetching=false;profilePlayAt=Date.now();
+      profilePlayRows=(dd.scores||[]).filter(function(r){return !isTest(r);});
+      var overlay=document.getElementById("playerProfileOverlay");
+      if(profileOpenName===entry.name&&overlay&&!overlay.hidden)
+        renderPlayerProfile(entry,visits,profileFullScores||scores,
+          playing,!profileFullScores);
+    }).catch(function(){
+      profilePlayFetching=false;
+      if(profilePlayRows===null)profilePlayRows=[];
+      var overlay=document.getElementById("playerProfileOverlay");
+      if(profileOpenName===entry.name&&overlay&&!overlay.hidden)
+        renderPlayerProfile(entry,visits,profileFullScores||scores,
+          playing,!profileFullScores);
+    });
+  }
   function renderPlayerProfile(entry,visits,scores,playing,loadingFull){
     var bodyEl=document.getElementById("playerProfileBody");
     if(!bodyEl)return;
@@ -4877,6 +5061,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       '</b><span>games</span></div>'+
       '<div class="prof-stat"><div class="ic"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24c6-9 13-13 20-13s14 4 20 13c-6 9-13 13-20 13S10 33 4 24z" fill="#fff" stroke="#8a5a00" stroke-width="2.4"/><circle cx="24" cy="24" r="8" fill="#35a7e8" stroke="#155e8a" stroke-width="2.4"/><circle cx="24" cy="24" r="3.6" fill="#2b2140"/><circle cx="27" cy="20" r="1.8" fill="#fff"/></svg></div><b>'+
       (d.player?d.player.visitCount:0)+'</b><span>visits</span></div></div>';
+    h+=profileInsightsHTML(entry,d);
     if(loadingFull)
       h+='<p class="fl-muted">Loading full score history…</p>';
     h+='<h3 class="prof-h">Best scores</h3>';
@@ -4950,6 +5135,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     overlay.hidden=false;overlay.classList.add("open");
     var allScores=profileFullScores||scores;
     renderPlayerProfile(entry,visits,allScores,playing,!profileFullScores);
+    loadProfilePlay(entry,visits,scores,playing);
     if(profileFullScores||profileFetching)return;
     profileFetching=true;
     Promise.all(SCORE_BOARDS.map(function(b){
