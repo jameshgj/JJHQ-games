@@ -429,11 +429,9 @@ var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, 
 function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); }
 var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
 
-function localBest() { /* best score ever, incl. the old mode boards */
-  return Math.max(parseInt(store("brighton_seagull_best") || "0", 10) || 0,
-                  parseInt(store("brighton_seagull_best_cheeky") || "0", 10) || 0,
-                  parseInt(store("brighton_seagull_best_menace") || "0", 10) || 0); }
-function setLocalBest(score) { if (score > localBest()) store("brighton_seagull_best", String(score)); }
+function localBest() { /* reset-era best only (26 Dec) */
+  return parseInt(store("brighton_seagull_best_reset") || "0", 10) || 0; }
+function setLocalBest(score) { if (score > localBest()) store("brighton_seagull_best_reset", String(score)); }
 function bestFinish() { return parseInt(store("brighton_seagull_best_finish") || "0", 10) || 0; }
 function fmtTime(sec) { sec = Math.round(sec); return Math.floor(sec / 60) + ":" + ("0" + (sec % 60)).slice(-2); }
 function bestLevel() { return clamp(parseInt(store("brighton_seagull_best_level") || "0", 10) || 0, 0, LEVELS.length); }
@@ -503,9 +501,11 @@ function visitPing() {
   ping(null);
 }
 
+var LB_RESET_EPOCH_MS = Date.parse("2026-12-26T23:42:39Z");
 function fetchBoard() {
-  /* One board: new scores post to seagull-cheeky; the old Menace
-     board is read + merged so nobody's score disappears. */
+  /* Leaderboard reset (James, 26 Dec): the 5-level game scores far
+     lower than the old endless Cheeky/Menace modes, so pre-reset
+     scores are retired (rows stay in the Sheet, never shown). */
   var jobs = ["cheeky", "menace"].map(function (d) {
     var url = LB_ENDPOINT + "?game=progressive-drawing-game&board=seagull-" + d + "&limit=50";
     return fetch(url).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (data) {
@@ -513,7 +513,8 @@ function fetchBoard() {
       return rows.map(function (r) {
         return { name: String(r.name || r.player || "Player"), score: parseInt(r.score || r.points || 0, 10) || 0,
           run_id: r.run_id || r.id || "", played_at: r.played_at || r.received_at || "" };
-      }).filter(function (r) { return r.score > 0; });
+      }).filter(function (r) { return r.score > 0 &&
+          (Date.parse(r.played_at) || 0) >= LB_RESET_EPOCH_MS; });
     }).catch(function () { return null; });
   });
   return Promise.all(jobs).then(function (chunks) {

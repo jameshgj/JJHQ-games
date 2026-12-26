@@ -1712,7 +1712,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
               </span>
     </a>
 
-    <a class="tile t-seagull" target="_top" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull">
+    <a class="tile t-seagull" target="_top" href="https://jameshgj.github.io/JJHQ-games/brighton-seagull/" aria-label="Brighton Seagull, updated" data-update="brighton-seagull">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <circle cx="22" cy="18" r="11" fill="#ffe066" class="glowpulse"/>
@@ -1760,7 +1760,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Brighton Seagull</span>
           <span class="desc">Splat the tourists. Steal the chips!</span>
-          <span class="badges"><span class="badge">🐦 seaside</span></span>
+          <span class="badges"><span class="badge badge-updated">🔄 UPDATED!</span><span class="badge badge-flavour" hidden>🐦 seaside</span></span>
               </span>
     </a>
 
@@ -3531,6 +3531,15 @@ a.leaders-title{text-decoration:none;min-height:44px}
      easy/normal, excluding meta.mode="voice" rows. Only scores
      from the reset epoch count on either board. */
   var HUM_EPOCH=Date.parse("2026-12-25T18:40:00Z");
+  /* Brighton reset epoch (James, 26 Dec): levels replaced the old
+     endless Cheeky/Menace scoring — old ~3.5k scores are
+     unattainable in the 5-level game (top new score ~880), so only
+     scores from the reset count. Rows stay in the Sheet. */
+  var BRIGHTON_EPOCH=Date.parse("2026-12-26T23:42:39Z");
+  function brightonExcluded(sc){
+    return !!sc&&(/seagull-(cheeky|menace)/.test(String(sc.board||sc._srcBoard||""))||
+      String(sc.label||"")==="Brighton Seagull")&&
+      (Date.parse(sc.played_at)||0)<BRIGHTON_EPOCH;}
   function humMode(sc){
     var board=String((sc&&(sc.board||sc._srcBoard))||""),
         mode=metaOf(sc).mode;
@@ -4027,7 +4036,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var p=player(info.name,info.key),
           label=annotateScore(null,sc).label||sc.game;
       p.scoreCount++;
-      if(typeof sc.score==="number"&&!humExcluded(sc)&&
+      if(typeof sc.score==="number"&&!(humExcluded(sc)||brightonExcluded(sc))&&
           (p.bests[label]==null||sc.score>p.bests[label]))
         p.bests[label]=sc.score;
       note(p,sc,label);
@@ -4195,7 +4204,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
         firstResolved[k]=earlierISO(firstResolved[k],r.played_at);});
     var topByGame={};
     scores.forEach(function(s){
-      if(humExcluded(s))return;
+      if((humExcluded(s)||brightonExcluded(s)))return;
       var gk=annotateScore(null,s).label||s.game;
       if(!topByGame[gk]||s.score>topByGame[gk].score)
         topByGame[gk]=s;});
@@ -4656,7 +4665,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       if(seenScore[k])return;seenScore[k]=1;dedupScores.push(sc);});
     var bests={},bestOrder=[];
     dedupScores.forEach(function(sc){
-      if(humExcluded(sc))return; /* reset epoch / wrong-mode stray */
+      if((humExcluded(sc)||brightonExcluded(sc)))return; /* reset epoch / wrong-mode stray */
       var g=String(annotateScore(null,sc).label||sc.game||"")
         .replace(/ \(Rush\)$/,"");
       if(bests[g]==null){bests[g]=sc.score;bestOrder.push(g);}
@@ -5191,7 +5200,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function honoursFor(name,scores,visits){
     var best={},byLabel={};
     (scores||[]).forEach(function(sc){
-      if(!sc||!sc.name||isTest(sc)||humExcluded(sc))return;
+      if(!sc||!sc.name||isTest(sc)||(humExcluded(sc)||brightonExcluded(sc)))return;
       var scRaw=String(sc.name).trim().toLowerCase();
       var scAnon=scRaw==="anonymous"||scRaw==="player"||/^player \d+$/.test(scRaw);
       if(scAnon&&!(sc.meta&&sc.meta.device_id))return;
@@ -5874,23 +5883,11 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v7" /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
+    var HON_CACHE="jjhq_honours_cache_v8" /* v8: Brighton reset */ /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
       cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
       null;}
     catch(e){}
-    /* v3 fallback: the v4 key bump (anon epoch) emptied the cache, so
-       the 4th card popped in late on first load (James, 25 Dec).
-       Reuse v3 unless it names an anonymous Player. */
-    if(!cachedHon||!cachedHon.honours){
-      try{var oldHon=JSON.parse(localStorage.getItem(
-        "jjhq_honours_cache_v4")||"null");
-        var oldTile=(oldHon&&oldHon.tiles&&oldHon.tiles["t-humbird"])||"";
-        if(oldHon&&oldHon.honours&&
-           !/Player(\s|\d|<)|\bPp\b|TestCaptain|Muse test/.test(
-             oldHon.honours+oldTile)&&
-           (!oldTile||/Voice/.test(oldTile)))
-          cachedHon=oldHon;}catch(e){}}
     function paintTile(cls,html){
       var tile=document.querySelector(".tile."+cls);if(!tile)return;
       var face=tile.querySelector(".face");if(!face)return;
@@ -5949,7 +5946,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var best={},best48={},cut48=Date.now()-HONOURS_WINDOW_MS;
       [].concat.apply([],chunks).forEach(function(sc){
         annotateScore(null,sc);
-        if(humExcluded(sc))return; /* reset epoch / wrong-mode stray */
+        if((humExcluded(sc)||brightonExcluded(sc)))return; /* reset epoch / wrong-mode stray */
         if(isTest(sc)||!sc.name)return;
         var scRaw=String(sc.name).trim().toLowerCase();
         var scAnon=isAnonymousName(sc.name);

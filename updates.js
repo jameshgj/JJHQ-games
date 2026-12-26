@@ -287,7 +287,10 @@ var UPDATES={
     text:"One finger in the neon maze — boss tunnels need two thumbs!"},
   "in-your-face":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
     title:"✨ New game — In Your Face is live!",
-    text:"Your face is the controller — open wide, CHOMP, dodge the bombs!"}
+    text:"Your face is the controller — open wide, CHOMP, dodge the bombs!"},
+  "brighton-seagull":{id:"2026-12-26-lb-reset",kind:"updated",keepUntil:"2026-12-29",
+    title:"🏆 Brighton Seagull leaderboard reset!",
+    text:"The new 5 levels score differently, so the old board is retired — fresh start for everyone. Go splat some tourists!"}
 };
 
 /* Shared visual depth (James, 24 Dec 2026): Battleships-style layered
@@ -2228,7 +2231,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":"")+"_a1",cached=""; /* a1: anon epoch */
+  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":slug==="brighton-seagull"?"_e1":"")+"_a1",cached=""; /* a1: anon epoch */
   try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
   chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);
@@ -2274,6 +2277,8 @@ else show();
     [].concat.apply([],chunks).forEach(function(r){
       /* HumBird reset epoch (James, 25 Dec) */
       if(slug==="humbird"&&(Date.parse(r&&r.played_at)||0)<Date.parse("2026-12-25T18:40:00Z"))return;
+      /* Brighton reset epoch (James, 26 Dec) */
+      if(slug==="brighton-seagull"&&(Date.parse(r&&r.played_at)||0)<Date.parse("2026-12-26T23:42:39Z"))return;
       if(!r||!r.name||isTest(r.name)||!isFinite(+r.score))return;
       var raw=String(r.name).trim().toLowerCase();
       var n;

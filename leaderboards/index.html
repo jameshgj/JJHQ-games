@@ -371,7 +371,7 @@ var GAMES=[
  {name:"Santa Elf Bowling",icon:"🎳",tag:"Santa bowls, the elves are the pins!",live:true,href:"../elf-bowling/",
   grad:"linear-gradient(135deg,#7d1f16,#c0392b 55%,#e2574c)",
   boards:[["5 frames",HOST,"elf-bowling-5"]],def:0},
- {name:"Brighton Seagull",icon:"🐦",tag:"Splat the tourists. Steal the chips!",live:true,href:"../brighton-seagull/",
+ {name:"Brighton Seagull",icon:"🐦",tag:"🏆 Leaderboard reset 26 Dec — new levels, fresh start!",live:true,href:"../brighton-seagull/",
   grad:"linear-gradient(135deg,#0b6e8c,#12809e 55%,#35a7e8)",
   boards:[["All scores",HOST,"seagull-cheeky+seagull-menace"]],def:0},
  {name:"Critter Rescue",icon:"🐹",tag:"Dig, build and guide them home!",live:true,href:"../critter-rescue/",
@@ -405,6 +405,12 @@ function jjhqMeta(r){var m=(r&&r.meta)||{};
    Tap = tap-easy plus meta.mode=tap strays on easy/normal,
    excluding meta.mode=voice. Reset epoch applies to both. */
 var HUM_EPOCH=Date.parse("2026-12-25T18:40:00Z");
+/* Brighton reset epoch (James, 26 Dec): 5-level game replaced old
+   endless scoring; pre-reset scores never show. Rows stay in Sheet. */
+var BRIGHTON_EPOCH=Date.parse("2026-12-26T23:42:39Z");
+function jjhqBrightonKeep(r){
+ return !/seagull-(cheeky|menace)/.test(String(r._srcBoard||r.board||""))||
+   (Date.parse(r.played_at)||0)>=BRIGHTON_EPOCH;}
 function jjhqHumMode(r){
  var board=String((r&&(r._srcBoard||r.board))||""),
      mode=jjhqMeta(r).mode;
@@ -423,7 +429,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 var cache={},rangeMode="all";
 function lsBoard(key){try{return JSON.parse(localStorage.getItem("jjhq_lb_"+key)||"null");}catch(e){return null}}
 function boardKey(game,board,mode){
- return game+"|"+board+"|"+(mode||"")+"|"+rangeMode+"|e4";}
+ return game+"|"+board+"|"+(mode||"")+"|"+rangeMode+"|e5"; /* e5: Brighton reset */}
 function fetchBoard(game,board,mode){
  /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
     refresh quietly; offline with cache shows champions, not an error.
@@ -445,6 +451,7 @@ function fetchBoard(game,board,mode){
     /* HumBird reset epoch + Voice/Tap split (25 Dec cascade). */
     if(game==="voice-flappy-bird-arena")
       rows=rows.filter(function(r){return jjhqHumKeep(r,mode);});
+    rows=rows.filter(jjhqBrightonKeep); /* Brighton reset epoch */
     try{localStorage.setItem("jjhq_lb_"+key,JSON.stringify(rows));}catch(e){}
     return {rows:rows,offline:false};});
  return cache[key];
@@ -946,7 +953,7 @@ try{
     '<div class="h-silly">'+esc2(h.silly||"")+'</div></div>';}).join("");
   box.hidden=false;}
  try{var c=JSON.parse(localStorage.getItem(
-   "jjhq_honours_cache_v3")||"null");
+   "jjhq_honours_cache_v4")||"null");
   if(c&&c.heroes)paint(c.heroes);}catch(e){}
  /* Recompute (same maths as homepage): best per game in 48h. */
  var SILLY={
@@ -995,6 +1002,7 @@ try{
   [].concat.apply([],chunks).forEach(function(sc){
    if(/^HumBird/.test(String(sc.label||""))&&
       (Date.parse(sc.played_at)||0)<HUM_EPOCH)return;
+   if(!jjhqBrightonKeep(sc))return; /* Brighton reset epoch */
    if(!sc.name||jjhqScrubbed(sc.name))return;
    if((Date.parse(sc.played_at)||0)<cut)return;
    var dev=jjhqMeta(sc).device_id,cn,personKey;
@@ -1057,9 +1065,9 @@ try{
       ": "+pCrowns.crownGames.join(", "):""));
   paint(heroes);
   try{var old=JSON.parse(localStorage.getItem(
-      "jjhq_honours_cache_v3")||"null")||{};
+      "jjhq_honours_cache_v4")||"null")||{};
     old.heroes=heroes;old.at=Date.now();
-    localStorage.setItem("jjhq_honours_cache_v3",JSON.stringify(old));
+    localStorage.setItem("jjhq_honours_cache_v4",JSON.stringify(old));
   }catch(e){}
  }).catch(function(){});
 })();
