@@ -2,7 +2,7 @@
    Tags persist per device until that person actually plays the game —
    no date expiry. Tag wording follows the game, not the player
    (James, 24 Dec 2026 audit): a brand-new game (kind:"new") is
-   ✨ NEW! for everyone (kind:"super" = 🚀 SUPER NEW!, released today);
+   ✨ NEW! for everyone (kind:"new" = 🚀 SUPER NEW!, released today);
    an old game with an update (kind:"updated")
    is 🔄 UPDATED! for everyone, even first-time players — never NEW.
    NEW and UPDATED badges also stay up for their first couple of days
@@ -201,11 +201,11 @@ try{
   (document.head||document.documentElement).appendChild(stX);
 }catch(e){}
 var UPDATES={
-  "fingering-it":{id:"2026-12-26-released",kind:"super",keepUntil:"2026-12-29",
-    title:"🚀 SUPER NEW game — Fingering It is live!",
+  "fingering-it":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
+    title:"✨ New game — Fingering It is live!",
     text:"One finger in the neon maze — boss tunnels need two thumbs!"},
-  "in-your-face":{id:"2026-12-26-released",kind:"super",keepUntil:"2026-12-29",
-    title:"🚀 SUPER NEW game — In Your Face is live!",
+  "in-your-face":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
+    title:"✨ New game — In Your Face is live!",
     text:"Your face is the controller — open wide, CHOMP, dodge the bombs!"}
 };
 

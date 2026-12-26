@@ -23,7 +23,7 @@
     <path d="M990 450l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
     <path d="M205 480l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/>
   </g>
-  <g transform="rotate(-2 600 330)">
+  <g transform="translate(132 138) scale(.78)"><g transform="rotate(-2 600 330)">
     <circle cx="368" cy="345" r="42" fill="url(#skin)" stroke="#e8a54b" stroke-width="7"/>
     <circle cx="832" cy="345" r="42" fill="url(#skin)" stroke="#e8a54b" stroke-width="7"/>
     <ellipse cx="600" cy="345" rx="236" ry="220" fill="url(#skin)" stroke="#e8a54b" stroke-width="9"/>
@@ -46,7 +46,7 @@
     <ellipse cx="600" cy="469" rx="112" ry="80" fill="url(#mouthg)"/>
     <ellipse cx="600" cy="505" rx="68" ry="34" fill="#ef476f"/>
     <path d="M496 433 q104-40 208 0 l-14 32 q-90-30-180 0z" fill="#fff"/>
-  </g>
+  </g></g>
   <g>
     <circle cx="180" cy="300" r="62" fill="#f2b25c" stroke="#d98a3d" stroke-width="8"/>
     <path d="M130 282 q22-32 54-18 q36-18 54 14 q22 26-10 44 q-30 22-62 4 q-40-10-36-44z" fill="#ef476f"/>
@@ -59,6 +59,9 @@
     <ellipse cx="1060" cy="278" rx="28" ry="15" fill="#58b368" transform="rotate(-26 1060 278)"/>
     <ellipse cx="982" cy="348" rx="17" ry="32" fill="#fff" opacity=".35" transform="rotate(18 982 348)"/>
   </g>
-  <text x="600" y="112" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="92" font-weight="900" letter-spacing="2" fill="url(#gold)">IN YOUR FACE!</text>
-  <text x="600" y="168" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="44" font-weight="900" fill="#f2c4d8">Dodge. Chomp. Yum yum.</text>
+  
+  
+<text x="600" y="100" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="88" font-weight="900" letter-spacing="2" fill="#ffffff" stroke="#241735" stroke-width="4" paint-order="stroke">IN YOUR FACE!</text>
+<g><rect x="1006" y="22" width="170" height="62" rx="31" fill="#ffd166" stroke="#ffffff" stroke-width="5"/><text x="1091" y="66" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="36" font-weight="900" fill="#5b2100">NEW!</text></g>
+<g><rect x="375" y="552" width="450" height="60" rx="30" fill="#ffd166" stroke="#ffffff" stroke-width="4"/><text x="600" y="594" text-anchor="middle" font-family="'Baloo 2',system-ui,sans-serif" font-size="34" font-weight="900" fill="#5b2100">Dodge. Chomp. Yum yum.</text></g>
 </svg>
