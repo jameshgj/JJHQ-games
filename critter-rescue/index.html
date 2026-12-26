@@ -2824,20 +2824,26 @@ function hudInsets(r){
      obscures the playfield and never meets the mute/Home row.
      iPad: 108px (world height-limited, shifts right same size).
      Phone: slim 58px rail margin; no-skill levels keep full width. */
-  if(r.width>=700&&r.height>=600) return { top:0, bottom:0, left:108, right:0 };
-  var hasSkills=!!(typeof G!=="undefined"&&G&&G.lv&&G.lv.skills&&
-    Object.keys(G.lv.skills).some(function(k){return G.lv.skills[k]>0;}));
-  return { top:0, bottom:0, left:hasSkills?58:0, right:0 };
+  /* Full width (James, 26 Dec): NO reserved rail margin — the
+     movable skill blob overlays the world and can be dragged
+     anywhere, so the world uses the full width and the candy-cane
+     edge rails sit at the screen/world edge, not inset. */
+  return { top:0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
   var ins=hudInsets(r);
   var availW=Math.max(160,r.width-ins.left-ins.right);
   var availH=Math.max(200,r.height-ins.top-ins.bottom);
-  var fit=Math.min(availW/W,availH/H);
+  /* Portrait: scale to full width, cropping only empty sky above
+     the hatch (hatch y>=105; crop cap 60 world units, split top/bottom) when Safari
+     chrome makes the viewport squarer than the world. Landscape
+     keeps the whole world in frame. */
+  var fit=(availH>=availW)?Math.min(availW/W,availH/(H-60)):Math.min(availW/W,availH/H);
   var scale=fit*view.zoom;
   var worldW=W*scale, worldH=H*scale;
-  var baseOy=ins.top+(availH-worldH); /* slack at the top = fall space; ground flush bottom */
+  var overflow=Math.max(0,worldH-availH);
+  var baseOy=ins.top+(availH-worldH)+Math.min(40,overflow*0.45); /* slack at top; overflow crop split so hatch clears HUD, ground tucks under hint */
   return {r:r,fit:fit,scale:scale,worldW:worldW,worldH:worldH,ins:ins,rail:ins.left,
           baseOx:ins.left+(availW-worldW)/2,baseOy:baseOy};
 }
@@ -5000,5 +5006,48 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
  addGrip();applySaved();
  addEventListener('resize',applySaved);
 })();
-</script></body>
+</script><style id="critter-fullwidth-blob">/* Full-width world, edge rails, movable overlay blob (James, 26 Dec) */
+.canvas-wrap .hud .skill-bar{left:calc(2px + env(safe-area-inset-left,0px))}
+.canvas-wrap .done-btn{left:calc(8px + env(safe-area-inset-left,0px))}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud .skill-bar{left:calc(8px + env(safe-area-inset-left,0px))}}
+</style>
+<script>/* Blob drags anywhere (x+y), persisted; default flush left edge. */
+(function(){
+ var bar=document.getElementById('skillBar'); if(!bar)return;
+ function clampPos(x,y){var w=bar.offsetWidth||56,h=bar.offsetHeight||200;
+   return {x:Math.max(0,Math.min(innerWidth-w,x)),
+           y:Math.max(64,Math.min(innerHeight-h-64,y))};}
+ function place(x,y){var c=clampPos(x,y);
+   bar.style.left=c.x+'px';bar.style.top=c.y+'px';bar.style.transform='none';}
+ function applySaved(){try{var v=JSON.parse(localStorage.getItem('critter_blob_pos')||'null');
+   if(v&&isFinite(v.x)&&isFinite(v.y))place(v.x,v.y);}catch(e){}}
+ function wire(){var g=document.getElementById('railGrip'); if(!g||g.dataset.any)return;
+   g.dataset.any='1'; var sx=0,sy=0,bx=0,by=0,drag=false;
+   g.addEventListener('pointerdown',function(e){drag=true;sx=e.clientX;sy=e.clientY;
+     var r=bar.getBoundingClientRect();bx=r.left;by=r.top;place(bx,by);
+     try{g.setPointerCapture(e.pointerId)}catch(err){} e.preventDefault();},true);
+   g.addEventListener('pointermove',function(e){if(drag)place(bx+e.clientX-sx,by+e.clientY-sy);},true);
+   function end(){if(!drag)return;drag=false;var r=bar.getBoundingClientRect();
+     try{localStorage.setItem('critter_blob_pos',JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(e){}}
+   g.addEventListener('pointerup',end,true);g.addEventListener('pointercancel',end,true);}
+ if(typeof buildSkillBar==='function'){var orig=buildSkillBar;
+   buildSkillBar=function(){orig();wire();applySaved();};}
+ wire();applySaved();
+ addEventListener('resize',function(){var r=bar.getBoundingClientRect();
+   if(bar.style.left)place(r.left,r.top);});
+})();
+</script>
+<style id="critter-stats-side">/* Counter+timer down the left side under pause/speed (James, 26 Dec) */
+.canvas-wrap .hud .stats{position:fixed;z-index:30;
+ left:calc(8px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));
+ flex-direction:column;justify-content:center;gap:0;line-height:1.2;
+ min-height:48px;padding:4px 10px;border-radius:16px;
+ background:rgba(20,24,48,.72);color:#fff;border:2px solid rgba(255,255,255,.65);
+ box-shadow:0 6px 18px rgba(10,14,40,.35)}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud .stats{left:calc(18px + env(safe-area-inset-left,0px));
+  top:calc(92px + env(safe-area-inset-top,0px));min-height:58px;padding:6px 14px}}
+</style>
+</body>
 </html>

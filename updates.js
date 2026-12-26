@@ -244,7 +244,9 @@
        "border:2px solid rgba(255,255,255,.65);border-radius:50%!important;"+
        "color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;"+
        "display:grid!important;place-items:center!important;"+
+       "box-shadow:0 6px 18px rgba(10,14,40,.35)!important;"+
        "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}"+
+       "body:has(#diveOverlay:not([hidden]):not(.gone)) #jjhq-global-mute{display:none!important}"+
        "@media(min-width:700px) and (min-height:600px){"+
        "#jjhq-global-mute{top:calc(18px + env(safe-area-inset-top,0px))!important;"+
        "right:calc(162px + env(safe-area-inset-right,0px))!important;"+
@@ -362,13 +364,13 @@ var UPDATES={
     return /^(home|back to jjhq)/i.test(el.getAttribute("aria-label")||"")}
   function isGear(el){
     if(/(^|\s)(gearBtn|gear-btn|entryGear|open-settings)(\s|$)/.test(el.className||""))return true;
-    if(/^(gearBtn|gear-btn|entryGear|settingsBtn|open-settings|pagesToggle|gear-entry|gearBtnEntry)$/.test(el.id||""))return true;
-    return /^(settings|game settings|battle settings|open settings|settings and|how to play and settings)/i.test(el.getAttribute("aria-label")||"")}
+    if(/^(gearBtn|gear-btn|entryGear|settingsBtn|open-settings|pagesToggle|gear-entry|gearBtnEntry|grownBtn|gear)$/.test(el.id||""))return true;
+    return /^(settings|game settings|battle settings|open settings|settings and|how to play and settings|grown-up settings)/i.test(el.getAttribute("aria-label")||"")}
   function rect(el){return el.getBoundingClientRect()}
   function chrome(el){
     var r=rect(el),cs=getComputedStyle(el);
     return r.width>=36&&r.width<=72&&r.height>=36&&r.height<=72&&
-      r.top>-12&&r.top<130&&r.left>-12&&r.left<innerWidth&&
+      r.top>-12&&r.top<190&&r.left>-12&&r.left<innerWidth&&
       cs.display!=="none"&&cs.visibility!=="hidden"&&cs.opacity!=="0"}
   function pin(el,right,topExtra){
     /* A transformed/filtered ancestor would make position:fixed
@@ -393,6 +395,23 @@ var UPDATES={
     s.setProperty("z-index","90","important");
     s.setProperty("flex","none","important");
     el.setAttribute("data-jjhq-norm","1")}
+  function uniform(el,w){
+    var s=el.style;
+    s.setProperty("width",w+"px","important");
+    s.setProperty("height",w+"px","important");
+    s.setProperty("min-width",w+"px","important");
+    s.setProperty("min-height",w+"px","important");
+    s.setProperty("max-width",w+"px","important");
+    s.setProperty("max-height",w+"px","important");
+    s.setProperty("padding","0","important");
+    s.setProperty("box-sizing","border-box","important");
+    s.setProperty("border","2px solid rgba(255,255,255,.65)","important");
+    s.setProperty("border-radius","50%","important");
+    s.setProperty("background","rgba(20,24,48,.72)","important");
+    s.setProperty("box-shadow","0 6px 18px rgba(10,14,40,.35)","important");
+    s.setProperty("display","grid","important");
+    s.setProperty("place-items","center","important");
+    s.setProperty("color","#fff","important");}
   function blocker(home,gear,target){
     var els=document.querySelectorAll("a,button,[role=button]");
     for(var i=0;i<els.length;i++){
@@ -422,24 +441,23 @@ var UPDATES={
           if(Math.abs(gr.top-hr.top)<28&&
              Math.abs(gr.left-hr.left)<best){best=Math.abs(gr.left-hr.left);gear=g}});
         var gr=gear?rect(gear):null;
-        var homeRight=vw-hr.right;
-        var settled=homeRight<=22&&hr.top>=-2&&hr.top<=26&&
-          (!gear||(gr.right<=hr.left+2&&hr.left-gr.right<=26&&
-                    Math.abs(gr.top-hr.top)<=10));
-        if(settled&&!home.hasAttribute("data-jjhq-shifted"))return;
+        /* Uniform global buttons (James, 26 Dec): home/gear/mute
+           one aligned cluster, same size, same dark-glass shading
+           + shadow on every page — no settled-skip, always pin. */
         /* Target: standard corner, unless another control owns
            it (Skip/close), in which case slot left of that. */
-        var right=14,w=hr.width,h=hr.height;
-        var target={left:vw-right-w,right:vw-right,top:14,bottom:14+h};
+        var ipad=vw>=700&&innerHeight>=600;
+        var right=ipad?18:14,w=ipad?60:48,h=w,top=ipad?18:14;
+        var target={left:vw-right-w,right:vw-right,top:top,bottom:top+h};
         var block=blocker(home,gear,target);
         if(block){
           var br=rect(block);
-          right=Math.max(14,vw-(br.left-8));
+          right=Math.max(ipad?18:14,vw-(br.left-8));
           home.setAttribute("data-jjhq-shifted","1");
         }else home.removeAttribute("data-jjhq-shifted");
         var wasInFlow=/^(static|relative)$/.test(getComputedStyle(home).position);
         var parent=home.parentElement;
-        pin(home,right,14);
+        pin(home,right,top);uniform(home,w);
         /* In-flow header chrome pinned fixed leaves the centred
            title running under the cluster (adventure/rock-paper
            titles clipped by the gear): reserve the cluster width
@@ -447,13 +465,10 @@ var UPDATES={
            Skipped when shifted for a Skip/close control, whose
            row must not move. */
         if(wasInFlow&&!block&&parent&&parent!==document.body){
-          var reserve=right+w+(gear?rect(gear).width+8:0)+6;
+          var reserve=(ipad?240:176); /* full mute+gear+home cluster */
           parent.style.setProperty("padding-right",reserve+"px","important");
           parent.style.setProperty("box-sizing","border-box","important");}
-        if(gear){
-          var gw=gr.width,gh=gr.height;
-          pin(gear,right+w+8,Math.round(14+(h-gh)/2));
-        }
+        if(gear){pin(gear,right+w+8,top);uniform(gear,w);}
       });
     }catch(e){}
     running=false}

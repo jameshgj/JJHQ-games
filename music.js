@@ -232,7 +232,9 @@
        "border:2px solid rgba(255,255,255,.65);border-radius:50%!important;"+
        "color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;"+
        "display:grid!important;place-items:center!important;"+
+       "box-shadow:0 6px 18px rgba(10,14,40,.35)!important;"+
        "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}"+
+       "body:has(#diveOverlay:not([hidden]):not(.gone)) #jjhq-global-mute{display:none!important}"+
        "@media(min-width:700px) and (min-height:600px){"+
        "#jjhq-global-mute{top:calc(18px + env(safe-area-inset-top,0px))!important;"+
        "right:calc(162px + env(safe-area-inset-right,0px))!important;"+
