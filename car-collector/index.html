@@ -412,6 +412,9 @@
   .sort-chip .dot{width:18px;height:18px;}
   .sort-chip.off{opacity:.38;filter:grayscale(.8);text-decoration:line-through;}
   .sort-none{font-weight:800;color:var(--muted);margin-top:10px;}
+  .sort-car{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;background:rgba(43,33,64,.05);border-radius:999px;padding:4px;}
+  .sort-chip.mini{min-height:44px;padding:8px 10px;font-size:14px;}
+  .sort-chip.special-on{background:linear-gradient(135deg,#ffe066,#f5a623);color:#7a2d00;}
   .sort-head{text-align:center;margin:6px 0 14px;}
   .sort-head h2{font-size:34px;margin:0;font-weight:800;}
   .sort-head p{font-weight:800;color:var(--muted);margin:4px 8px 0;}
@@ -447,12 +450,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <!-- ============ HOME / PLAY PAGE ============ -->
   <section class="screen" id="screen-home">
-    <div class="entry-scene" aria-hidden="true"><svg viewBox="0 0 480 520" preserveAspectRatio="xMidYMid slice"><circle cx="408" cy="66" r="34" fill="#fde047"/><circle cx="408" cy="66" r="46" fill="rgba(253,224,71,.3)"/><g fill="rgba(255,255,255,.55)"><ellipse cx="86" cy="118" rx="52" ry="20"/><ellipse cx="122" cy="108" rx="36" ry="17"/><ellipse cx="300" cy="104" rx="44" ry="16"/><ellipse cx="330" cy="96" rx="28" ry="13"/></g><path d="M0 300 Q120 238 250 292 T480 282 V352 H0Z" fill="#4ade80"/><path d="M0 330 Q160 292 320 322 T480 314 V352 H0Z" fill="#22c55e"/><g><rect x="72" y="252" width="10" height="34" fill="#8a5426"/><circle cx="77" cy="240" r="28" fill="#16a34a"/><circle cx="60" cy="256" r="18" fill="#22c55e"/></g><g><rect x="398" y="244" width="10" height="36" fill="#8a5426"/><circle cx="403" cy="230" r="30" fill="#16a34a"/><circle cx="422" cy="248" r="18" fill="#22c55e"/></g><rect x="0" y="340" width="480" height="180" fill="#2b3542"/><rect x="0" y="340" width="480" height="10" fill="#f8fafc"/><g fill="#fde68a"><rect x="-20" y="424" width="62" height="9" rx="4"/><rect x="86" y="424" width="62" height="9" rx="4"/><rect x="192" y="424" width="62" height="9" rx="4"/><rect x="298" y="424" width="62" height="9" rx="4"/><rect x="404" y="424" width="62" height="9" rx="4"/></g><g class="drive-r"><g transform="translate(0 352) scale(-0.62 0.62)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#9333ea"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g><g class="drive-l2"><g transform="translate(0 398) scale(0.85 0.85)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#facc15"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g><g class="drive-l"><g transform="translate(0 446) scale(1.12 1.12)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#dc2626"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g></svg><div class="entry-title"><h1>Car Collector</h1><p>Snap passing cars — every car in the frame!</p></div><button class="glass-play" id="play-btn" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button></div>
+    <div class="entry-scene" aria-hidden="true"><svg viewBox="0 0 480 520" preserveAspectRatio="xMidYMid slice"><circle cx="408" cy="66" r="34" fill="#fde047"/><circle cx="408" cy="66" r="46" fill="rgba(253,224,71,.3)"/><g fill="rgba(255,255,255,.55)"><ellipse cx="86" cy="118" rx="52" ry="20"/><ellipse cx="122" cy="108" rx="36" ry="17"/><ellipse cx="300" cy="104" rx="44" ry="16"/><ellipse cx="330" cy="96" rx="28" ry="13"/></g><path d="M0 300 Q120 238 250 292 T480 282 V352 H0Z" fill="#4ade80"/><path d="M0 330 Q160 292 320 322 T480 314 V352 H0Z" fill="#22c55e"/><g><rect x="72" y="252" width="10" height="34" fill="#8a5426"/><circle cx="77" cy="240" r="28" fill="#16a34a"/><circle cx="60" cy="256" r="18" fill="#22c55e"/></g><g><rect x="398" y="244" width="10" height="36" fill="#8a5426"/><circle cx="403" cy="230" r="30" fill="#16a34a"/><circle cx="422" cy="248" r="18" fill="#22c55e"/></g><rect x="0" y="340" width="480" height="180" fill="#2b3542"/><rect x="0" y="340" width="480" height="10" fill="#f8fafc"/><g fill="#fde68a"><rect x="-20" y="424" width="62" height="9" rx="4"/><rect x="86" y="424" width="62" height="9" rx="4"/><rect x="192" y="424" width="62" height="9" rx="4"/><rect x="298" y="424" width="62" height="9" rx="4"/><rect x="404" y="424" width="62" height="9" rx="4"/></g><g class="drive-r"><g transform="translate(0 352) scale(-0.62 0.62)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#9333ea"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g><g class="drive-l2"><g transform="translate(0 398) scale(0.85 0.85)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#facc15"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g><g class="drive-l"><g transform="translate(0 446) scale(1.12 1.12)"><ellipse cx="70" cy="58" rx="66" ry="8" fill="rgba(0,0,0,.25)"/><path d="M6 48 Q8 30 30 27 L46 12 Q50 7 60 7 L92 7 Q102 7 108 14 L122 27 Q138 31 138 44 L138 50 Q138 56 130 56 L116 56 A15 15 0 0 0 86 56 L54 56 A15 15 0 0 0 24 56 L12 56 Q6 56 6 48Z" fill="#dc2626"/><path d="M50 24 L60 12 L76 12 L76 24Z M82 24 L82 12 L94 12 L106 24Z" fill="#bae6fd"/><circle cx="126" cy="40" r="5" fill="#fde68a"/><rect x="8" y="38" width="7" height="7" rx="2" fill="#ef4444"/><g class="wheel"><circle cx="39" cy="56" r="13" fill="#111827"/><circle cx="39" cy="56" r="5.5" fill="#e5e7eb"/><path d="M39 45v22M28 56h22" stroke="#9ca3af" stroke-width="3"/></g><g class="wheel"><circle cx="101" cy="56" r="13" fill="#111827"/><circle cx="101" cy="56" r="5.5" fill="#e5e7eb"/><path d="M101 45v22M90 56h22" stroke="#9ca3af" stroke-width="3"/></g></g></g></svg><div class="entry-title"><h1>Car Collector</h1><p>Catch passing cars — every car in the frame!</p></div><button class="glass-play" id="play-btn" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button></div>
     <div class="mode-pills" role="group" aria-label="How to collect">
-      <button class="mode-pill" id="pill-camera" aria-pressed="true">📷 Camera snaps</button>
+      <button class="mode-pill" id="pill-camera" aria-pressed="true">📷 Catch mode</button>
       <button class="mode-pill" id="pill-manual" aria-pressed="false">👆 Tap colours</button>
     </div>
-    <div class="best-chip"><span id="best-line">⭐ Snap them rapid-fire, sort your haul later!</span></div>
+    <div class="best-chip"><span id="best-line">⭐ Catch rapid-fire, review your haul later!</span></div>
     <p class="safety-line">🧑‍🤝‍🧑 Passenger game — the driver keeps eyes on the road!</p>
   </section>
 
@@ -530,7 +533,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <span id="cars-count">🚗 0 cars</span>
         <span id="streak-pill">🔥 streak</span>
       </div>
-      <div class="game-btns"><button id="collect-btn">📸 SNAP!</button><button id="sort-btn" disabled>🎒 Sort haul</button></div>
+      <div class="game-btns"><button id="collect-btn">📸 CATCH!</button><button id="sort-btn" disabled>🎒 Review haul</button></div>
       <div id="shelf" aria-label="Collection shelf"></div>
     </div>
   </section>
@@ -538,8 +541,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   <!-- ============ SORT HAUL ============ -->
   <section class="screen" id="screen-sort">
     <div class="sort-head">
-      <h2>🎒 Sort your haul!</h2>
-      <p>Every car you snapped, acquired. Tap a colour to remove a mistake.</p>
+      <h2>🎒 Review your haul!</h2>
+      <p>Fix the type, mark specials ⭐, tap a car to remove a mistake.</p>
       <div id="sort-score"></div>
     </div>
     <div id="sort-list"></div>
@@ -590,7 +593,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     </div>
     <div class="setting-row">
       <div class="txt"><div class="t">📸 Shelf photos</div>
-        <div class="d">Keep a little photo of each collected car in your shelf. Kept on this phone only — never uploaded, gone when you leave the trip.</div></div>
+        <div class="d">Snap photos + car details are kept on this phone only (never uploaded) so your collection can grow trip to trip.</div></div>
       <button class="switch" id="snap-switch" role="switch" aria-checked="false" aria-label="Car snapshots"></button>
     </div>
     <div class="setting-row">
@@ -601,13 +604,13 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <div class="setting-row" style="display:block">
       <div class="t" style="font-weight:900;font-size:17px">🌈 Colour points</div>
       <div class="d" style="font-weight:700;color:var(--muted);font-size:14px;margin:2px 0 6px">
-        First car of a colour: <b>+50</b>. Collect all 12 colours: <b>+500</b> rainbow bonus!
+        First car of a colour: <b>+50</b>. New type × colour combo: <b>+40</b>. All 12 colours: <b>+500</b> rainbow! Cybertruck <b>+500</b> 🛸. Points follow real rarity on California/US + UK roads.
         Quick collects in a row build a 🔥 streak. Same colour twice in a row, super fast? Fewer points — no farming one car! 😉</div>
       <div class="score-table" id="score-table"></div>
     </div>
     <div class="setting-row">
       <div class="txt"><div class="t">🔒 Privacy</div>
-        <div class="d">Camera stays on this phone — nothing is recorded or sent. Only your name and score go to the family Top trips board when a trip ends.</div></div>
+        <div class="d">Camera stays on this phone — photos and car details are stored only on this device, never sent. Only your name and score go to the family Top trips board when a trip ends.</div></div>
     </div>
     <div class="setting-row">
       <div class="txt"><div class="t">🏆 Top trips</div><div class="d">Best Car Collector trips from the family.</div></div>
@@ -639,20 +642,50 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <script>
 "use strict";
 /* ================= palette & scoring (pure, testable) ================= */
+/* Rarity from real roads (researched 25 Dec 2026): US shares iSeeCars
+   2025 (white 25.7 black 23.4 grey 22.9 blue 9.1 silver 8.4 red 7.0
+   green 2.2 brown/beige 0.4 orange 0.3 yellow 0.1 gold/purple ~0);
+   UK SMMT 2025 (grey 27.6 black 23.0 blue 15.2 white 13.1 silver 6.3
+   red 5.8 green 4.9 yellow/orange 0.5 mauve 0.3, pink/turquoise ~0).
+   Points follow the rarer of the two roads, kid-rounded. */
 var COLOURS = [
-  {key:"white",  name:"White",  hex:"#f8fafc", points:10},
-  {key:"black",  name:"Black",  hex:"#1f2937", points:10},
-  {key:"grey",   name:"Grey",   hex:"#6b7280", points:10},
-  {key:"silver", name:"Silver", hex:"#c3cad4", points:10},
-  {key:"red",    name:"Red",    hex:"#dc2626", points:20},
-  {key:"blue",   name:"Blue",   hex:"#2563eb", points:20},
-  {key:"green",  name:"Green",  hex:"#16a34a", points:20},
-  {key:"brown",  name:"Brown",  hex:"#8a5426", points:30},
-  {key:"orange", name:"Orange", hex:"#f97316", points:50},
-  {key:"pink",   name:"Pink",   hex:"#ec4899", points:75},
-  {key:"purple", name:"Purple", hex:"#9333ea", points:100},
-  {key:"yellow", name:"Yellow", hex:"#facc15", points:150}
+  {key:"white",  name:"White",  hex:"#f8fafc", points:10,  us:25.7, uk:13.1},
+  {key:"black",  name:"Black",  hex:"#1f2937", points:10,  us:23.4, uk:23.0},
+  {key:"grey",   name:"Grey",   hex:"#6b7280", points:10,  us:22.9, uk:27.6},
+  {key:"silver", name:"Silver", hex:"#c3cad4", points:15,  us:8.4,  uk:6.3},
+  {key:"blue",   name:"Blue",   hex:"#2563eb", points:20,  us:9.1,  uk:15.2},
+  {key:"red",    name:"Red",    hex:"#dc2626", points:25,  us:7.0,  uk:5.8},
+  {key:"green",  name:"Green",  hex:"#16a34a", points:40,  us:2.2,  uk:4.9},
+  {key:"brown",  name:"Brown",  hex:"#8a5426", points:70,  us:0.4,  uk:0.3},
+  {key:"orange", name:"Orange", hex:"#f97316", points:90,  us:0.3,  uk:0.5},
+  {key:"pink",   name:"Pink",   hex:"#ec4899", points:130, us:0.05, uk:0.02},
+  {key:"purple", name:"Purple", hex:"#9333ea", points:160, us:0.04, uk:0.3},
+  {key:"yellow", name:"Yellow", hex:"#facc15", points:200, us:0.1,  uk:0.5}
 ];
+/* Vehicle types: kids collect type x colour combos. Type is guessed
+   from the blob shape in Catch mode and fixed by tapping in Review. */
+var TYPES = [
+  {key:"car",    name:"Car",    icon:"🚗", bonus:0},
+  {key:"suv",    name:"SUV",    icon:"🚙", bonus:10},
+  {key:"truck",  name:"Truck",  icon:"🛻", bonus:20},
+  {key:"van",    name:"Van",    icon:"🚐", bonus:20},
+  {key:"bus",    name:"Bus",    icon:"🚌", bonus:40},
+  {key:"sports", name:"Sports", icon:"🏎️", bonus:60},
+  {key:"bike",   name:"Bike",   icon:"🏍️", bonus:50}
+];
+var TYPE_BY_KEY={}; TYPES.forEach(function(t){ TYPE_BY_KEY[t.key]=t; });
+/* Specials: rare/value spots, marked in Review mode (a camera blob
+   cannot honestly tell a Cybertruck from a wedge). */
+var SPECIALS = [
+  {key:"none",       name:"",           icon:"",   bonus:0},
+  {key:"cybertruck", name:"Cybertruck", icon:"🛸", bonus:500},
+  {key:"supercar",   name:"Supercar",   icon:"💎", bonus:300},
+  {key:"classic",    name:"Classic",    icon:"🕰️", bonus:250},
+  {key:"emergency",  name:"Hero vehicle",icon:"🚨",bonus:150},
+  {key:"custom",     name:"Custom colour",icon:"🎨",bonus:200}
+];
+var SPECIAL_BY_KEY={}; SPECIALS.forEach(function(t){ SPECIAL_BY_KEY[t.key]=t; });
+var COMBO_BONUS=40; /* first of a type x colour combination */
 var BY_KEY = {};
 COLOURS.forEach(function(c){ BY_KEY[c.key]=c; });
 var COOLDOWN_MS = 2500;      /* same colour this fast = same car, ignored */
@@ -699,7 +732,7 @@ function scoreState(state){
       for (var i=0;i<state.counts[k];i++) list.push({colour:k, at:list.length*20000});
     });
   }
-  var counts={}, entries=[], seen={}, unique=0, score=0, cars=0;
+  var counts={}, entries=[], seen={}, seenCombo={}, unique=0, combos=0, score=0, cars=0;
   var prev=null, streakLen=0, rainbowAwarded=false;
   list.forEach(function(item){
     var colour = typeof item==="string" ? item : (item.colour||item.color||item.key);
@@ -732,19 +765,24 @@ function scoreState(state){
     var basePts=Math.max(1,Math.round(base*factor));
     streakLen = (prev && dt!=null && dt>=0 && dt<=STREAK_MS) ? streakLen+1 : 1;
     var streakBonus = streakLen>=2 ? Math.min((streakLen-1)*5,25) : 0;
-    var firstBonus=0, rainbowBonus=0;
+    var firstBonus=0, rainbowBonus=0, comboBonus=0;
+    var type=(typeof item==="object"&&item&&TYPE_BY_KEY[item.type])?item.type:"car";
+    var special=(typeof item==="object"&&item&&SPECIAL_BY_KEY[item.special])?item.special:"none";
+    var typeBonus=TYPE_BY_KEY[type].bonus, specialBonus=SPECIAL_BY_KEY[special].bonus;
     if (!seen[colour]){ seen[colour]=true; unique++; firstBonus=FIRST_BONUS; }
+    if (!seenCombo[type+"|"+colour]){ seenCombo[type+"|"+colour]=true; combos++; comboBonus=COMBO_BONUS; }
     if (unique===COLOURS.length && !rainbowAwarded){ rainbowAwarded=true; rainbowBonus=RAINBOW_BONUS; }
-    var delta=basePts+streakBonus+firstBonus+rainbowBonus;
+    var delta=basePts+streakBonus+firstBonus+rainbowBonus+comboBonus+typeBonus+specialBonus;
     score+=delta; cars++;
     counts[colour]=(counts[colour]||0)+1;
-    var entry={colour:colour,at:at,snap:snap,ignored:false,base:basePts,factor:factor,
-      streak:streakLen,streakBonus:streakBonus,firstBonus:firstBonus,
+    var entry={colour:colour,type:type,special:special,at:at,snap:snap,ignored:false,base:basePts,factor:factor,
+      streak:streakLen,streakBonus:streakBonus,firstBonus:firstBonus,comboBonus:comboBonus,
+      typeBonus:typeBonus,specialBonus:specialBonus,
       rainbowBonus:rainbowBonus,delta:delta};
     entries.push(entry);
     prev=entry;
   });
-  var out={score:score,total:score,cars:cars,unique:unique,counts:counts,
+  var out={score:score,total:score,cars:cars,unique:unique,combos:combos,counts:counts,
     entries:entries,rainbow:rainbowAwarded};
   out.valueOf=function(){return score;};
   out.toString=function(){return String(score);};
@@ -752,6 +790,8 @@ function scoreState(state){
 }
 window.__carCollectorClassify = classifyColour;
 window.__carCollectorScore = scoreState;
+window.__carCollectorTypes = TYPES;
+window.__carCollectorSpecials = SPECIALS;
 
 /* ================= helpers & state ================= */
 function $(id){ return document.getElementById(id); }
@@ -899,7 +939,7 @@ function updateShelf(counts){
 function updateHUD(result,entry){
   $("score-big").innerHTML=result.score+" <small>points</small>";
   $("cars-count").textContent="🚗 "+result.cars+(result.cars===1?" car":" cars")+
-    " · 🌈 "+result.unique+"/12";
+    " · 🌈 "+result.unique+"/12 · 🧩 "+(result.combos||0)+" combos";
   var pill=$("streak-pill");
   if(entry && entry.streak>=2){ pill.textContent="🔥 streak ×"+entry.streak; pill.classList.add("on"); }
   else pill.classList.remove("on");
@@ -921,7 +961,7 @@ function collect(colour,x,y,sample,opts){
     rejectSound();
     return false;
   }
-  collects.push({colour:colour,at:now,snap:opts.snap||null,distinct:!!opts.distinct});
+  collects.push({colour:colour,type:opts.type||"car",special:opts.special||"none",at:now,snap:opts.snap||null,distinct:!!opts.distinct});
   var result=scoreState(collects);
   var entry=result.entries[result.entries.length-1];
   lastCollect={colour:colour,at:now};
@@ -939,10 +979,14 @@ function collect(colour,x,y,sample,opts){
   var c=BY_KEY[colour], extras=[];
   if(entry.factor<1) extras.push("same colour again — "+Math.round(entry.factor*100)+"% points");
   if(entry.firstBonus) extras.push("first "+c.name.toLowerCase()+" +"+entry.firstBonus);
+  if(entry.comboBonus) extras.push("new combo "+TYPE_BY_KEY[entry.type].icon+" "+c.name.toLowerCase()+" "+TYPE_BY_KEY[entry.type].name.toLowerCase()+" +"+entry.comboBonus);
+  if(entry.specialBonus) extras.push(SPECIAL_BY_KEY[entry.special].icon+" "+SPECIAL_BY_KEY[entry.special].name+" +"+entry.specialBonus);
   if(entry.streakBonus) extras.push("🔥 streak +"+entry.streakBonus);
   if(entry.rainbowBonus) extras.push("🌈 rainbow set +"+entry.rainbowBonus);
   var main;
-  if(colour==="yellow") main="🟡 YELLOW CAR!!";
+  if(entry.special==="cybertruck") main="🛸 CYBERTRUCK!!!";
+  else if(entry.specialBonus) main=SPECIAL_BY_KEY[entry.special].icon+" "+SPECIAL_BY_KEY[entry.special].name.toUpperCase()+"!";
+  else if(colour==="yellow") main="🟡 YELLOW CAR!!";
   else if(entry.rainbowBonus) main="🌈 RAINBOW SET COMPLETE!";
   else if(entry.firstBonus) main="🎉 First "+c.name.toLowerCase()+" car!";
   else if(c.points>=50) main="✨ "+c.name+" car — rare one!";
@@ -950,7 +994,7 @@ function collect(colour,x,y,sample,opts){
   toast(main,"+"+entry.delta+" points"+(extras.length?" · "+extras.join(" · "):""));
   collectSound(c.points,!!entry.firstBonus,!!entry.rainbowBonus);
   if(c.points>=50 || entry.firstBonus || entry.rainbowBonus)
-    confetti(colour==="yellow"||!!entry.rainbowBonus);
+    confetti(colour==="yellow"||!!entry.rainbowBonus||!!entry.specialBonus);
   if(navigator.vibrate) navigator.vibrate(c.points>=50?[40,40,40]:25);
   refreshCollectBtn();
   return true;
@@ -1031,7 +1075,11 @@ function detectCars(data,w,h){
   }
   cars.sort(function(a,b){ return b.area-a.area; });
   return cars.slice(0,8).map(function(c){
-    return {colour:c.colour,x:c.x,y:c.y,w:c.w,h:c.h,keep:true}; });
+    var aspect=c.w/Math.max(0.01,c.h);
+    var type = (c.w>0.42&&c.h>0.16)?"bus" : (aspect<1.25&&c.h>0.13)?"van"
+      : (aspect>3.4)?"sports" : (c.h>0.15&&aspect<2.1)?"suv"
+      : (c.w<0.09&&aspect<1.6)?"bike" : "car";
+    return {colour:c.colour,type:type,special:"none",x:c.x,y:c.y,w:c.w,h:c.h,keep:true}; });
 }
 window.__carCollectorDetect = detectCars;
 
@@ -1052,6 +1100,34 @@ function frameCanvas(){
 function shutterSound(){
   tone(1900,0.05,0,"square",0.1); tone(900,0.07,0.045,"square",0.12);
 }
+
+/* Pictures + metadata stay on this phone (James, 25 Dec): snap photos
+   in IndexedDB, car metadata (colour/type/special/time/points basis)
+   in localStorage, so value/rarity can be re-pulled later. Nothing
+   is uploaded; caps keep storage small. */
+function idbPut(rec){
+  try{
+    var rq=indexedDB.open("jjhq-car-collector",1);
+    rq.onupgradeneeded=function(){ rq.result.createObjectStore("snaps",{keyPath:"id"}); };
+    rq.onsuccess=function(){ try{ rq.result.transaction("snaps","readwrite").objectStore("snaps").put(rec); }catch(e){} };
+  }catch(e){}
+}
+function saveSnapMeta(snap){
+  idbPut({id:snap.id,at:snap.at,url:snap.url||null,
+    cars:snap.cars.map(function(c){return {colour:c.colour,type:c.type||"car",special:c.special||"none",keep:!!c.keep,x:c.x,y:c.y,w:c.w,h:c.h};})});
+}
+function saveCollectionMeta(item){
+  try{
+    var all=JSON.parse(lsGet("cc_collection")||"[]");
+    all.push({at:item.snap.at,snap:item.snap.id,colour:item.car.colour,
+      type:item.car.type||"car",special:item.car.special||"none",
+      usShare:BY_KEY[item.car.colour].us,ukShare:BY_KEY[item.car.colour].uk});
+    if(all.length>500) all=all.slice(-500);
+    lsSet("cc_collection",JSON.stringify(all));
+  }catch(e){}
+}
+window.__carCollectorSaveSnap = saveSnapMeta;
+
 function haulCarsWaiting(){
   return haul.reduce(function(n,s){ return n+(s.sorted?0:s.cars.filter(function(c){return c.keep;}).length); },0);
 }
@@ -1067,7 +1143,7 @@ function renderHaul(){
   }).join("");
   var btn=$("sort-btn"), cars=haulCarsWaiting();
   btn.disabled=!waiting.length;
-  btn.textContent=waiting.length?("🎒 Sort "+cars+(cars===1?" car":" cars")):"🎒 Sort haul";
+  btn.textContent=waiting.length?("🎒 Review "+cars+(cars===1?" car":" cars")):"🎒 Review haul";
   refreshCollectBtn();
 }
 function snapNow(){
@@ -1088,8 +1164,9 @@ function snapNow(){
   var thumb=document.createElement("canvas"); thumb.width=320; thumb.height=180;
   thumb.getContext("2d").drawImage(cv,0,cv.height*0.34,cv.width,cv.height*0.66,
     0,0,thumb.width,thumb.height);
-  haul.push({id:"snap"+(++snapSeq),at:now,url:thumb.toDataURL("image/jpeg",0.72),
-    cars:cars,sorted:false});
+  var newSnap={id:"snap"+(++snapSeq)+"-"+now,at:now,url:thumb.toDataURL("image/jpeg",0.72),
+    cars:cars,sorted:false};
+  haul.push(newSnap); saveSnapMeta(newSnap);
   if(haul.length>80) haul.shift();
   renderHaul();
   toast(cars.length?("📸 Caught "+cars.length+(cars.length===1?" car":" cars")+"!")
@@ -1099,7 +1176,7 @@ function snapNow(){
 function queueManual(colour,x,y){
   if(!tripLive || sorting) return;
   haul.push({id:"snap"+(++snapSeq),at:Date.now(),url:null,
-    cars:[{colour:colour,x:0.5,y:0.5,w:0.3,h:0.2,keep:true,distinct:true}],sorted:false});
+    cars:[{colour:colour,type:"car",special:"none",x:0.5,y:0.5,w:0.3,h:0.2,keep:true,distinct:true}],sorted:false});
   renderHaul();
   tone(660,0.1,0); tone(880,0.12,0.07);
   flyCar(colour,x,y);
@@ -1124,10 +1201,13 @@ function renderSort(){
       var photo=s.url?'<img src="'+s.url+'" alt="Your snap">'
         :'<div class="sort-manual" style="background:'+(s.cars[0]?BY_KEY[s.cars[0].colour].hex:"#fff")+'">🚗</div>';
       var chips=s.cars.length?s.cars.map(function(c,ci){
-        return '<button class="sort-chip'+(c.keep?"":" off")+'" data-snap="'+s.id+'" data-car="'+ci+'" '+
-          'aria-pressed="'+c.keep+'" aria-label="'+(c.keep?"Remove":"Keep")+' the '+BY_KEY[c.colour].name.toLowerCase()+' car">'+
+        var t=TYPE_BY_KEY[c.type]||TYPE_BY_KEY.car, sp=SPECIAL_BY_KEY[c.special]||SPECIALS[0];
+        return '<span class="sort-car"><button class="sort-chip'+(c.keep?"":" off")+'" data-snap="'+s.id+'" data-car="'+ci+'" '+
+          'aria-pressed="'+c.keep+'" aria-label="'+(c.keep?"Remove":"Keep")+' the '+BY_KEY[c.colour].name.toLowerCase()+' '+t.name.toLowerCase()+'">'+
           '<span class="dot" style="background:'+BY_KEY[c.colour].hex+'"></span>'+
-          BY_KEY[c.colour].name+' · '+BY_KEY[c.colour].points+(c.keep?" ✓":" ✕")+'</button>';
+          BY_KEY[c.colour].name+' '+t.name+' · '+(BY_KEY[c.colour].points+t.bonus+sp.bonus)+(c.keep?" ✓":" ✕")+'</button>'+
+          '<button class="sort-chip mini" data-type="'+ci+'" data-snap="'+s.id+'" aria-label="Change vehicle type">'+t.icon+' type</button>'+
+          '<button class="sort-chip mini'+(sp.bonus?" special-on":"")+'" data-special="'+ci+'" data-snap="'+s.id+'" aria-label="Mark a special vehicle">'+(sp.bonus?sp.icon+" "+sp.name:"⭐ special?")+'</button></span>';
       }).join(""):'<p class="sort-none">No cars spotted in this snap.</p>';
       var add='<button class="sort-chip" data-add="'+s.id+'" aria-label="Add a missed car">＋ Missed one?</button>';
       var palette=s.adding?'<div class="sort-chips">'+COLOURS.map(function(c){
@@ -1147,9 +1227,28 @@ function renderSort(){
       ch.addEventListener("click",function(){
         var snap=haul.filter(function(s){return s.id===ch.dataset.snap;})[0];
         if(!snap) return;
-        snap.cars.push({colour:ch.dataset.addcolour,x:0.5,y:0.6,w:0.3,h:0.2,keep:true});
+        snap.cars.push({colour:ch.dataset.addcolour,type:"car",special:"none",x:0.5,y:0.6,w:0.3,h:0.2,keep:true});
         snap.adding=false; tone(990,0.12,0);
         renderSort(); renderHaul();
+      });
+    });
+    list.querySelectorAll("[data-type]").forEach(function(ch){
+      ch.addEventListener("click",function(){
+        var snap=haul.filter(function(s){return s.id===ch.dataset.snap;})[0]; if(!snap) return;
+        var car=snap.cars[+ch.dataset.type];
+        var i=TYPES.findIndex(function(t){return t.key===(car.type||"car");});
+        car.type=TYPES[(i+1)%TYPES.length].key; tone(760,0.1,0); renderSort(); saveSnapMeta(snap);
+      });
+    });
+    list.querySelectorAll("[data-special]").forEach(function(ch){
+      ch.addEventListener("click",function(){
+        var snap=haul.filter(function(s){return s.id===ch.dataset.snap;})[0]; if(!snap) return;
+        var car=snap.cars[+ch.dataset.special];
+        var i=SPECIALS.findIndex(function(t){return t.key===(car.special||"none");});
+        car.special=SPECIALS[(i+1)%SPECIALS.length].key;
+        if(car.special==="cybertruck") car.type="truck";
+        tone(car.special==="none"?330:1180,0.16,0); if(car.special!=="none") fanfare();
+        renderSort(); saveSnapMeta(snap);
       });
     });
     list.querySelectorAll(".sort-chip[data-car]").forEach(function(ch){
@@ -1197,7 +1296,8 @@ function acquireHaul(){
     var before=scoreState(collects).score;
     collect(item.car.colour, innerWidth/2, innerHeight*0.4,
       item.snap.url?{url:item.snap.url}:null,
-      {at:item.snap.at, snap:item.snap.id, acquire:true, distinct:!!item.car.distinct});
+      {at:item.snap.at, snap:item.snap.id, acquire:true, type:item.car.type||"car", special:item.car.special||"none", distinct:!!item.car.distinct});
+    saveCollectionMeta(item);
     gained+=scoreState(collects).score-before;
     var card=$("sort-"+item.snap.id);
     if(card && item.snap.cars.every(function(c){
@@ -1252,7 +1352,7 @@ function refreshCollectBtn(){
   var btn=$("collect-btn");
   if(mode!=="camera") return;
   btn.classList.remove("cooling");
-  btn.textContent="📸 SNAP!";
+  btn.textContent="📸 CATCH!";
 }
 var lastFrameDetect=0;
 function updateDetect(){
@@ -1686,7 +1786,7 @@ function refreshHome(){
   var best=bestTrip();
   $("best-line").textContent=best?
     "⭐ Best trip: "+best.score+" points · "+best.cars+" cars":
-    "⭐ Snap them rapid-fire, sort your haul later!";
+    "⭐ Catch rapid-fire, review your haul later!";
   $("gear-best").textContent=best?
     best.score+" points · "+best.cars+" cars · 🌈 "+best.unique+"/12":"No trips yet.";
 }
