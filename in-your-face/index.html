@@ -59,9 +59,15 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(10,4,30,.62)}
 .card{background:linear-gradient(180deg,#3a1e6e,#241447);border:3px solid rgba(255,255,255,.3);
  border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
-.card h2{margin:0 0 8px;font-size:33px}
+.card h2{margin:0 0 2px;font-size:25px;white-space:nowrap}
 .card p{font-weight:800;color:#e6dcff;margin:6px 0;font-size:17px}
-.card .stars{font-size:44px;letter-spacing:6px;margin:4px 0}
+.card{max-height:94dvh;overflow-y:auto}
+.photo{width:min(42vw,158px);aspect-ratio:3/4;object-fit:cover;border-radius:18px;
+ border:3px solid #fff3c4;box-shadow:0 12px 30px rgba(0,0,0,.5);margin:6px auto 2px;display:block}
+.photorow{display:flex;gap:8px}.photorow .bigbtn,.photorow .ghostbtn{flex:1;font-size:17px;padding:10px 6px}
+#delBtn{min-height:44px;font-size:15.5px;margin-top:8px}
+.privacy{font-size:13.5px!important;color:#b9a8e8!important}
+.card .stars{font-size:33px;letter-spacing:6px;margin:0}
 .bigbtn{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;cursor:pointer;
  border:3px solid #fff3c4;background:linear-gradient(180deg,#ffd93b,#f08a24);color:#2b2140;
  font:inherit;font-weight:900;font-size:20px;padding:12px}
@@ -106,7 +112,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     </svg>
     <h1>IN YOUR<br>FACE!</h1>
     <p class="tag">Dodge. Chomp. Yum yum.</p>
-    <p class="sub">😮 Open wide… then <b>CHOMP</b> to eat! 🤐 Shut for yucky stuff!</p>
+    <p class="sub">😮 Open wide… then <b>CHOMP</b> to eat! 🤐 Shut for yucky stuff!<br>
+    📸 Your silliest face gets snapped for the end — it stays on your phone unless <b>you</b> share it.</p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <div id="levels" role="group" aria-label="Choose a level"></div>
     <span class="pill" id="best">🏆 Best: 0</span>
@@ -157,7 +164,8 @@ var sel=Math.min(store.get("iyf_level",0),unlocked-1);
 var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[],
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
   chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
-  dodgeUntil:0,nextDodge:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0};
+  dodgeUntil:0,nextDodge:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
+  photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0};
 var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
 /* ---- audio ---- */
@@ -202,6 +210,52 @@ function hud(){$("score").textContent=state.score;
  $("goalFill").style.width=Math.min(100,state.score/state.lv.goal*100)+"%";
  $("goalNum").textContent=state.score>=state.lv.goal?"🎯 DONE!":"🎯 "+state.lv.goal;}
 
+/* ---- silliest-face photo (James): random moments + widest mouth wins.
+   Composite stays in memory on this phone — never uploaded or stored;
+   sharing happens only if the player taps Share on the finish card. */
+function photoScoreNow(){
+ return state.mouthOpen*100+(state.primed?3:0)+
+  (performance.now()<state.surgeUntil?2:0)+(state.combo>=4?1:0);}
+function capturePhoto(score){
+ var v=$("cam");if(!state.face||v.readyState<2||!v.videoWidth)return false;
+ var PW=720,PH=960,c=document.createElement("canvas");c.width=PW;c.height=PH;
+ var x=c.getContext("2d");
+ var sc=Math.max(PW/v.videoWidth,PH/v.videoHeight),dw=v.videoWidth*sc,dh=v.videoHeight*sc;
+ x.save();x.translate(PW,0);x.scale(-1,1); /* mirror like the game view */
+ x.drawImage(v,(PW-dw)/2,(PH-dh)/2,dw,dh);x.restore();
+ var fx=$("fx"),fs=Math.max(PW/fx.width,PH/fx.height),fw=fx.width*fs,fh=fx.height*fs;
+ x.drawImage(fx,(PW-fw)/2,(PH-fh)/2,fw,fh); /* filter, food, frame */
+ var grad=x.createLinearGradient(0,PH-118,0,PH);
+ grad.addColorStop(0,"rgba(23,11,51,0)");grad.addColorStop(1,"rgba(23,11,51,.92)");
+ x.fillStyle=grad;x.fillRect(0,PH-118,PW,118);
+ x.textBaseline="alphabetic";
+ x.font="900 44px 'Baloo 2',sans-serif";x.textAlign="left";
+ x.fillStyle="#ffd93b";x.strokeStyle="rgba(43,33,64,.9)";x.lineWidth=7;
+ x.strokeText("IN YOUR FACE! 😮",26,PH-48);x.fillText("IN YOUR FACE! 😮",26,PH-48);
+ x.font="800 27px 'Baloo 2',sans-serif";x.fillStyle="#fff";
+ x.fillText(state.lv.icon+" "+state.lv.name+" · "+FILTER_NAMES[state.filter],28,PH-14);
+ x.textAlign="right";x.font="900 40px 'Baloo 2',sans-serif";x.fillStyle="#ffe066";
+ x.strokeText(""+state.score,PW-26,PH-48);x.fillText(""+state.score,PW-26,PH-48);
+ c.toBlob(function(blob){
+  if(!blob||score<state.photoScore)return;
+  if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
+  state.photo={blob:blob,url:URL.createObjectURL(blob)};
+  state.photoScore=score;
+  var now=performance.now();
+  if(now-state.photoFlashAt>2600){state.photoFlashAt=now;
+   floatText("📸 silliest yet!","#fff3c4",fx.width-96,120);
+   tone(1568,.07,0,"square",.05);noiseBurst(.04,.08,3200);}
+ },"image/png");
+ return true;}
+function maybePhoto(randomMoment){
+ if(!state.playing||!state.face)return;
+ var now=performance.now();
+ if(!randomMoment&&now-state.photoAt<550)return;
+ if(!randomMoment&&state.mouthOpen<0.085)return; /* only properly wide mouths */
+ var score=photoScoreNow()+(randomMoment?Math.random()*1.5:0);
+ if(score<=state.photoScore+.4&&state.photo)return;
+ state.photoAt=now;capturePhoto(score);}
+
 /* ---- face tracking ---- */
 function loadScript(src){return new Promise(function(res,rej){
  var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -238,6 +292,7 @@ function onFace(res){
    nf[q]={x:o[q].x+(nf[q].x-o[q].x)*k,y:o[q].y+(nf[q].y-o[q].y)*k};});}
  state.face=nf;
  state.mouthOpen=open;
+ maybePhoto(false);
  var isOpen=state.wasOpen?open>CLOSE_T:open>OPEN_T;
  if(state.wasOpen&&!isOpen)onChomp(); /* open -> shut = CHOMP */
  state.wasOpen=isOpen;
@@ -501,6 +556,8 @@ function loop(ts){
   state.dodgeUntil=0;
   if(!state.dodgeFaceSeen){state.score+=30;floatText("dodged +30","#bfe6ff");
    banner("🙈 DODGED!","+30",900);tone(880,.2,0,"sine",.11);tone(1175,.3,.12,"sine",.11);hud();}}
+ if(now>state.nextPhotoAt&&!dodging){state.nextPhotoAt=now+6000+Math.random()*5000;
+  maybePhoto(true);} /* random moment — widest mouth still wins */
  if(now>state.spawnAt&&!dodging){spawn();
   state.spawnAt=now+state.lv.spawn*(0.75+Math.random()*.55);}
  ctx.clearRect(0,0,W,H);
@@ -597,19 +654,40 @@ function finish(){
  $("card").innerHTML=
   "<h2>"+(win?"🏆 CHOMP CHAMPION!":"⏰ Time!")+"</h2>"+
   (win?'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</div>":"")+
-  "<p>"+lv.icon+" "+lv.name+"</p>"+
-  "<p>Score <b>"+state.score+"</b> / 🎯 "+lv.goal+"</p>"+
-  "<p>😋 "+state.eaten+" eaten · 🦷 "+state.chews+" chews · 🔥 best combo "+state.bestCombo+"</p>"+
+  "<p>"+lv.icon+" "+lv.name+" · Score <b>"+state.score+"</b> / 🎯 "+lv.goal+"</p>"+
+  "<p>😋 "+state.eaten+" eaten · 🦷 "+state.chews+" chews · 🔥 combo "+state.bestCombo+"</p>"+
   (newUnlock?"<p>🔓 "+LEVELS[state.lvIdx+1].icon+" "+LEVELS[state.lvIdx+1].name+" unlocked!</p>":
    (!win?"<p>Open wide, chomp fast — you can do it!</p>":""))+
+  (state.photo?'<p>📸 Your most ridiculous face:</p>'+
+   '<img class="photo" id="photoImg" alt="Your silliest mid-game face" src="'+state.photo.url+'">'+
+   '<div class="photorow"><button class="bigbtn" id="shareBtn">📤 Share photo</button>'+
+   '<button class="ghostbtn" id="saveBtn">⬇ Save</button></div>'+
+   '<button class="ghostbtn" id="delBtn">🗑 Delete photo</button>'+
+   '<p class="privacy">🔒 Stays on this phone unless you share it.</p>':"")+
   (hasNext&&win?'<button class="bigbtn" id="nextBtn">▶ Next level</button>':"")+
-  '<button class="'+(hasNext&&win?"ghostbtn":"bigbtn")+'" id="againBtn">↻ Chomp again</button>'+
-  '<button class="ghostbtn" id="menuBtn">Levels</button>';
+  '<div class="photorow"><button class="'+(hasNext&&win?"ghostbtn":"bigbtn")+'" id="againBtn">↻ Again</button>'+
+  '<button class="ghostbtn" id="menuBtn">Levels</button></div>';
  $("sheet").hidden=false;
  var btns=$("card").querySelectorAll("button");
  btns.forEach(function(b){b.disabled=true;});
  setTimeout(function(){btns.forEach(function(b){b.disabled=false;});},1200);
  var idx=state.lvIdx;
+ if(state.photo){
+  $("shareBtn").onclick=function(){
+   var file=new File([state.photo.blob],"in-your-face.png",{type:"image/png"});
+   if(navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:"IN YOUR FACE! 😮",
+     text:"My most ridiculous chomp face — score "+state.score+"!"}).catch(function(){});
+   }else{savePhoto();}};
+  $("saveBtn").onclick=savePhoto;
+  $("delBtn").onclick=function(){
+   if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
+   state.photo=null;state.photoScore=-1;
+   ["photoImg","shareBtn","saveBtn","delBtn"].forEach(function(id){
+    var el=$(id);if(el)el.remove();});
+   var pr=document.querySelector(".privacy");
+   if(pr)pr.textContent="🗑 Photo deleted — gone for good.";};}
+
  if(hasNext&&win)$("nextBtn").onclick=function(){sel=idx+1;store.set("iyf_level",sel);startGame();};
  $("againBtn").onclick=function(){startGame();};
  $("menuBtn").onclick=function(){
@@ -617,6 +695,9 @@ function finish(){
   $("goalbar").hidden=true;$("chew").hidden=true;
   renderEntry();stopCam();};
 }
+function savePhoto(){if(!state.photo)return;
+ var a=document.createElement("a");a.href=state.photo.url;
+ a.download="in-your-face.png";document.body.appendChild(a);a.click();a.remove();}
 function stopCam(){var v=$("cam");
  if(v.srcObject)v.srcObject.getTracks().forEach(function(t){t.stop();});}
 function startGame(){
@@ -632,6 +713,9 @@ function startGame(){
   state.items=[];state.particles=[];state.floats=[];state.primed=null;
   state.combo=0;state.bestCombo=0;state.eaten=0;state.chews=0;state.shake=0;
   state.filter=state.lv.filter;state.filterBorn=performance.now();state.filterAt=performance.now()+7000;state.nextSurge=performance.now()+12000;state.surgeUntil=0;
+  if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
+  state.photo=null;state.photoScore=-1;state.photoAt=0;
+  state.nextPhotoAt=performance.now()+5000+Math.random()*4000;
   state.spawnAt=performance.now()+650;
   state.nextDodge=performance.now()+14000;state.dodgeUntil=0;
   state.lastTs=performance.now();
@@ -651,7 +735,7 @@ function startGame(){
 $("play").addEventListener("click",startGame);
 renderEntry();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace};
+window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>
