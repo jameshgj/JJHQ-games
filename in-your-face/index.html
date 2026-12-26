@@ -7,13 +7,13 @@
 <meta property="og:title" content="IN YOUR FACE!">
 <meta property="og:description" content="Dodge. Chomp. Yum yum.">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#1b1035;color:#fff;
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#14101f;color:#fff;
  font-family:"Baloo 2",system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 #stage{position:fixed;inset:0}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#241447}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);background:#1d1829}
 canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:5}
-.pill{background:rgba(20,10,45,.72);border:2px solid rgba(255,255,255,.25);border-radius:999px;
+.pill{background:rgba(18,14,30,.62);border:1.5px solid rgba(255,233,168,.35);border-radius:999px;backdrop-filter:blur(6px);
  padding:8px 14px;font-weight:900;font-size:19px;min-height:44px;display:inline-flex;align-items:center;gap:5px}
 #home{color:#fff;text-decoration:none;font-size:22px;padding:8px 12px}
 #score{color:#ffe066}#lives{color:#ff8fab}#combo{color:#ffb26b}
@@ -26,29 +26,29 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  font-size:clamp(38px,11vw,72px);font-weight:900;line-height:1.02;text-shadow:0 4px 0 rgba(0,0,0,.35);
  opacity:0;transition:opacity .16s,transform .16s;pointer-events:none;width:94vw}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#2b2140;background:#ffe9a8;
+#banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#ffe9a8;background:rgba(18,14,30,.78);border:1.5px solid rgba(255,233,168,.55);backdrop-filter:blur(5px);
  margin-top:8px;padding:4px 18px;border-radius:999px;text-shadow:none}
 #entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;
  text-align:center;padding:18px 16px;overflow:hidden;
- background:radial-gradient(120% 90% at 50% 0%,#5b2a86 0%,#2a1454 55%,#170b33 100%)}
+ background:radial-gradient(120% 90% at 50% 0%,#3d2b52 0%,#211a33 55%,#100d1a 100%)}
 #entry h1{font-size:clamp(44px,13vw,84px);margin:0;line-height:.95;letter-spacing:.5px;
- background:linear-gradient(180deg,#fff3c4,#ffd93b 55%,#f08a24);-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
-#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#ffb3d1;margin:7px 0 2px}
-#entry .sub{font-weight:800;color:#d9ccff;margin:0;font-size:16.5px;max-width:94vw}
+ background:linear-gradient(180deg,#fff8e6,#f3d27a 55%,#c98a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 6px 22px rgba(243,210,122,.28))}
+#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#e8b4c8;margin:7px 0 2px;letter-spacing:.4px}
+#entry .sub{font-weight:700;color:#c9c2dc;margin:0;font-size:16.5px;max-width:94vw;line-height:1.45}
 .face-art{width:min(44vw,200px);height:auto;animation:bob 1.6s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-11px) rotate(2.5deg)}}
 .chomp-mouth{transform-box:fill-box;transform-origin:center;animation:chomp 0.9s ease-in-out infinite}
 @keyframes chomp{0%,100%{transform:scaleY(.35)}45%{transform:scaleY(1.15)}}
-#play{width:92px;height:92px;border-radius:50%;border:4px solid rgba(255,255,255,.85);cursor:pointer;flex:none;
- background:rgba(255,255,255,.16);backdrop-filter:blur(3px);display:grid;place-items:center;margin-top:8px;
- box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#play{width:92px;height:92px;border-radius:50%;border:2.5px solid rgba(255,233,168,.9);cursor:pointer;flex:none;
+ background:radial-gradient(circle at 35% 30%,rgba(255,233,168,.28),rgba(24,18,40,.55));backdrop-filter:blur(5px);display:grid;place-items:center;margin-top:8px;
+ box-shadow:0 0 34px rgba(243,210,122,.35),0 12px 30px rgba(0,0,0,.5)}
 #play svg{width:42px;height:42px;margin-left:6px}
 #play:active{transform:scale(.94)}
 #levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:13px;max-width:96vw}
-.lv{min-height:48px;border-radius:999px;border:3px solid rgba(255,255,255,.35);cursor:pointer;
- background:rgba(20,10,45,.65);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:8px 14px}
-.lv.sel{border-color:#ffd93b;background:rgba(240,138,36,.4)}
+.lv{min-height:48px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);cursor:pointer;
+ background:rgba(18,14,30,.55);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:8px 14px;backdrop-filter:blur(5px)}
+.lv.sel{border-color:#f3d27a;background:rgba(243,210,122,.22)}
 .lv:disabled{opacity:.45;cursor:default}
 #best{margin-top:11px;color:#2b2140;background:linear-gradient(180deg,#ffe9a8,#f5b942);
  border:2px solid #fff3c4;font-size:16px}
@@ -57,7 +57,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .chrome .pill{width:48px;height:48px;padding:0;justify-content:center;font-size:22px;color:#fff;text-decoration:none}
 #chew{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5}
 #sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(10,4,30,.62)}
-.card{background:linear-gradient(180deg,#3a1e6e,#241447);border:3px solid rgba(255,255,255,.3);
+.card{background:linear-gradient(180deg,#2b213f,#171226);border:1.5px solid rgba(255,233,168,.4);
  border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
 .card h2{margin:0 0 2px;font-size:25px;white-space:nowrap}
 .card p{font-weight:800;color:#e6dcff;margin:6px 0;font-size:17px}
@@ -69,7 +69,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .privacy{font-size:13.5px!important;color:#b9a8e8!important}
 .card .stars{font-size:33px;letter-spacing:6px;margin:0}
 .bigbtn{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;cursor:pointer;
- border:3px solid #fff3c4;background:linear-gradient(180deg,#ffd93b,#f08a24);color:#2b2140;
+ border:2px solid #fff3c4;background:linear-gradient(180deg,#f3d27a,#c98a3d);color:#241a10;
  font:inherit;font-weight:900;font-size:20px;padding:12px}
 .ghostbtn{display:block;width:100%;min-height:52px;margin-top:10px;border-radius:999px;cursor:pointer;
  border:3px solid rgba(255,255,255,.4);background:rgba(20,10,45,.6);color:#fff;font:inherit;font-weight:900;font-size:18px;padding:10px}
@@ -113,6 +113,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
     <h1>IN YOUR<br>FACE!</h1>
     <p class="tag">Dodge. Chomp. Yum yum.</p>
     <p class="sub">😮 Open wide… then <b>CHOMP</b> to eat! 🤐 Shut for yucky stuff!<br>
+    ⏳ Caught food counts down <b>3 · 2 · 1</b> — chomp before it vanishes!<br>
     📸 Your silliest face gets snapped for the end — it stays on your phone unless <b>you</b> share it.</p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <div id="levels" role="group" aria-label="Choose a level"></div>
@@ -134,23 +135,23 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 var $=function(id){return document.getElementById(id);};
 var LEVELS=[
  {name:"Apple Orchard",icon:"🍎",goal:150,time:45,spawn:900,speed:.155,bad:.17,theme:"face1",filter:"crown",
-  tint:"rgba(46,125,79,.20)",frame:"#58b368",deco:["🍎","🌳","🍓","🦋"],
+  tint:"rgba(74,110,82,.18)",frame:"#8fae94",deco:["🍎","🌳","🍓","🦋"],
   good:[["🍎",10],["🍓",15],["🍌",10],["🍇",15],["🥕",10],["🍐",15]],
   bad:[["🧦",-15],["🧅",-10]],scale:[523,587,659,784,880,1047],step:300,wave:"triangle"},
  {name:"Donut Disco",icon:"🍩",goal:230,time:45,spawn:800,speed:.185,bad:.23,theme:"face2",filter:"shades",
-  tint:"rgba(176,58,122,.22)",frame:"#ef476f",deco:["🍩","🪩","🧁","✨"],
+  tint:"rgba(122,58,92,.20)",frame:"#c98aa6",deco:["🍩","🪩","🧁","✨"],
   good:[["🍩",20],["🧁",20],["🍦",20],["🍬",15],["🍓",15],["🍪",15]],
   bad:[["🧦",-15],["👞",-20],["🧅",-10]],scale:[440,523,587,659,784,880],step:265,wave:"square"},
  {name:"Pizza Party",icon:"🍕",goal:320,time:45,spawn:720,speed:.215,bad:.27,theme:"face3",filter:"party",
-  tint:"rgba(240,138,36,.20)",frame:"#f08a24",deco:["🍕","🎉","🧀","🎈"],
+  tint:"rgba(160,96,52,.18)",frame:"#d9a05b",deco:["🍕","🎉","🧀","🎈"],
   good:[["🍕",25],["🍔",25],["🧀",15],["🌮",20],["🍟",15],["🍩",20]],
   bad:[["🧦",-15],["👞",-20],["🕷️",-25]],scale:[494,587,740,880,988,1175],step:245,wave:"triangle"},
  {name:"Candy Carnival",icon:"🍭",goal:410,time:45,spawn:650,speed:.245,bad:.31,theme:"face4",filter:"clown",
-  tint:"rgba(91,42,134,.24)",frame:"#b388ff",deco:["🍭","🎪","🍫","🎠"],
+  tint:"rgba(82,62,122,.22)",frame:"#a793c9",deco:["🍭","🎪","🍫","🎠"],
   good:[["🍭",25],["🍫",20],["🍪",15],["🍰",25],["🍬",15],["🍦",20]],
   bad:[["🪳",-25],["🧦",-15],["🕷️",-25],["👞",-20]],scale:[587,659,784,880,1047,1175],step:225,wave:"square"},
  {name:"Spooky Snacks",icon:"👻",goal:500,time:45,spawn:580,speed:.275,bad:.35,theme:"face5",filter:"cat",
-  tint:"rgba(20,60,70,.30)",frame:"#35e0c8",deco:["👻","🎃","🦇","🌙"],
+  tint:"rgba(24,58,64,.28)",frame:"#7fb5ad",deco:["👻","🎃","🦇","🌙"],
   good:[["🍬",20],["🍫",20],["🍩",20],["🍎",15],["🧁",25],["🍭",25]],
   bad:[["🕷️",-25],["🪳",-25],["💀",-30],["🧦",-15]],scale:[392,466,587,698,784,932],step:255,wave:"sawtooth"}
 ];
@@ -195,6 +196,8 @@ function chompSound(combo){/* layered crunch: teeth snap, wet crunch, jaw thump,
  tone(300,.14,0,"sine",.22,105);tone(180,.22,.09,"sine",.13,420);
  tone(880+Math.min(combo,10)*60,.2,.07,"sine",.11);tone(1320+Math.min(combo,10)*60,.25,.13,"sine",.07);}
 function emptyChomp(){noiseBurst(.05,.12,1600);tone(260,.1,0,"sine",.09,120);}
+function tickSound(n){tone(n===1?1320:990,.12,0,"sine",.13);tone(n===1?1980:1485,.1,.03,"sine",.06);}
+function poofSound(){noiseBurst(.28,.20,650);tone(660,.35,0,"sine",.11,220);}
 function splatSound(){noiseBurst(.24,.3,300);noiseBurst(.16,.18,900);tone(220,.38,0,"sawtooth",.10,65);tone(140,.3,.06,"sine",.12,60);}
 function bonkSound(){tone(180,.14,0,"square",.10,90);tone(520,.18,.02,"sine",.08,240);noiseBurst(.06,.12,500);}
 function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){
@@ -500,12 +503,13 @@ function drawScene(ctx,W,H,now){
  var lv=state.lv;
  ctx.fillStyle=lv.tint;ctx.fillRect(0,0,W,H);
  /* themed frame + corner deco */
- ctx.strokeStyle=lv.frame;ctx.lineWidth=10;ctx.globalAlpha=.75;
- ctx.strokeRect(5,5,W-10,H-10);ctx.globalAlpha=1;
- ctx.font="34px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.strokeStyle=lv.frame;ctx.lineWidth=3;ctx.globalAlpha=.8;
+ ctx.strokeRect(7,7,W-14,H-14);ctx.lineWidth=1.2;ctx.globalAlpha=.45;
+ ctx.strokeRect(14,14,W-28,H-28);ctx.globalAlpha=.85;
+ ctx.font="27px serif";ctx.textAlign="center";ctx.textBaseline="middle";
  var bobY=Math.sin(now/420)*5;
  ctx.fillText(lv.deco[0],34,120+bobY);ctx.fillText(lv.deco[1],W-34,120-bobY);
- ctx.fillText(lv.deco[2],34,H-110-bobY);ctx.fillText(lv.deco[3],W-34,H-110+bobY);
+ ctx.fillText(lv.deco[2],34,H-110-bobY);ctx.fillText(lv.deco[3],W-34,H-110+bobY);ctx.globalAlpha=1;
  drawFilter(ctx,W,H);
  if(performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
   var scx=state.face.cx*W,scy=(state.face.top.y+state.face.chin.y)/2*H;
@@ -568,11 +572,18 @@ function loop(ts){
  var m=mouthPx(W,H);
  state.items=state.items.filter(function(it){
   if(it.primed){
-   if(!m||now>it.primed){ /* spat out / too slow */
+   var remain=it.primed-now,cdN=Math.max(0,Math.ceil(remain/1000));
+   if(remain<=0){ /* not eaten in time — it vanishes (James) */
     if(state.primed===it)state.primed=null;
-    it.primed=0;it.spent=true;it.vy=.34;it.vx=(Math.random()-.5)*.35;
-    banner("😛 TOO SLOW!","Chomp quicker!",750);state.combo=0;hud();
-   }else{it.x=m.x/W;it.y=m.y/H;it.rot=Math.sin(now/60)*.25;it.shrink=Math.max(.35,(it.primed-now)/950);}
+    poofSound();burst(it.x*W,it.y*H,["#c9c2dc","#ffe9a8","#e8b4c8"],14);
+    floatText("💨 gone!","#e8b4c8",it.x*W,it.y*H-56);
+    banner("💨 GONE!","Chomp within 3 · 2 · 1!",800);state.combo=0;hud();
+    return false;
+   }
+   if(cdN!==it.tickShown){it.tickShown=cdN;tickSound(cdN);}
+   $("chew").textContent="😬 CHOMP! "+cdN;
+   if(m){it.x=m.x/W;it.y=m.y/H;}
+   it.rot=Math.sin(now/60)*.25;it.shrink=Math.max(.45,remain/3000);
   }else{
    it.y+=it.vy*dt;it.x+=it.vx*dt;it.rot+=it.vr*dt;
    if(it.bonked)it.vy+=.9*dt;
@@ -583,7 +594,19 @@ function loop(ts){
   ctx.font=it.size+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.shadowColor=it.golden?"rgba(255,217,59,.95)":"rgba(0,0,0,.45)";
   ctx.shadowBlur=it.golden?26:9;ctx.fillText(it.emoji,0,0);ctx.restore();
-  if(it.primed)return true;
+  if(it.primed){
+   var rem2=Math.max(0,it.primed-now),frac=rem2/3000,cd2=Math.max(1,Math.ceil(rem2/1000));
+   ctx.save();
+   ctx.beginPath();ctx.arc(x,y,44,0,7);
+   ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=6;ctx.stroke();
+   ctx.beginPath();ctx.arc(x,y,44,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);
+   ctx.strokeStyle=cd2===1?"#ff8fab":"#f3d27a";ctx.lineWidth=6;ctx.lineCap="round";
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
+   ctx.font="900 30px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.fillStyle=cd2===1?"#ff8fab":"#ffe9a8";ctx.strokeStyle="rgba(18,14,30,.9)";ctx.lineWidth=6;
+   ctx.strokeText(cd2,x,y-62);ctx.fillText(cd2,x,y-62);
+   ctx.restore();
+   return true;}
   if(m&&!it.bonked&&Math.hypot(x-m.x,y-m.y)<m.r){
    if(it.dodge){state.lives--;state.combo=0;state.shake=1;splatSound();
     if(navigator.vibrate)navigator.vibrate(160);
@@ -595,9 +618,9 @@ function loop(ts){
     bonk(it,x,y,false);return true;}
    /* good food: needs an OPEN mouth to catch, then a chomp to eat */
    if(state.wasOpen&&!state.primed&&!it.spent){
-    it.primed=now+950;state.primed=it;
-    tone(660,.12,0,"sine",.1,990);
-    banner("😬 IN YOUR MOUTH!","CHOMP to eat it!",800);
+    it.primed=now+3000;it.tickShown=3;state.primed=it;
+    tone(660,.12,0,"sine",.1,990);tickSound(3);
+    banner("😬 IN YOUR MOUTH!","CHOMP! 3 · 2 · 1…",800);
     return true;}
    if(!state.wasOpen&&!it.spent){bonk(it,x,y,true);return true;}
    return true; /* mouth full already — flies past */
@@ -735,7 +758,7 @@ function startGame(){
 $("play").addEventListener("click",startGame);
 renderEntry();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish};
+window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>
