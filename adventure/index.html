@@ -25,7 +25,7 @@
   :root{
     --bg:#141b3d; --bg2:#1d2757; --card:#fff8ec; --card2:#ffefcf;
     --ink:#23204a; --ink-soft:#5a5480; --line:#e8d9b8;
-    --blue:#2f7fe0; --coral:#ff7a59; --gold:#ffb703; --teal:#12b5a5;
+    --blue:#1c6dd9; --coral:#ff7a59; --coral-ink:#c2410c; --gold:#ffb703; --teal:#12b5a5;
     --pill:rgba(255,248,236,.14); --pill-ink:#fff3d6; --title-ink:#fff3d6;
     --slot:rgba(255,248,236,.13); --slot-line:rgba(255,243,214,.35);
     --shadow:0 18px 44px rgba(4,6,26,.45);
@@ -51,7 +51,7 @@
   }
   .wrap{max-width:720px;margin:0 auto;padding:10px 14px calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   /* ---- title row: Home pill inline, no dedicated bar ---- */
-  .titlerow{display:flex;align-items:center;gap:10px;padding:6px 2px 10px}
+  .titlerow{display:flex;align-items:center;gap:10px;padding:4px 2px 8px}
   .home-pill{
     display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
     background:var(--pill);color:var(--pill-ink);text-decoration:none;
@@ -63,7 +63,7 @@
   h1.title{
     flex:1 1 auto;text-align:center;margin:0;color:var(--title-ink);
     font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;
-    font-size:clamp(1.05rem,4.6vw,1.5rem);font-weight:800;line-height:1.12;letter-spacing:.01em;
+    font-size:clamp(1.2rem,5.4vw,1.55rem);font-weight:800;line-height:1.1;letter-spacing:.01em;white-space:nowrap;
   }
   .gear{
     flex:0 0 auto;width:44px;height:44px;border-radius:999px;cursor:pointer;
@@ -72,10 +72,10 @@
   }
   .gear:active{transform:scale(.94)}
   /* ---- keepsakes row ---- */
-  .keepsakes{display:flex;align-items:center;justify-content:center;gap:8px;padding:0 2px 12px;flex-wrap:wrap}
+  .keepsakes{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 2px 10px;flex-wrap:wrap}
   .keepsakes .klabel{color:var(--title-ink);font-weight:900;font-size:.82rem;opacity:.85;margin-right:2px}
   .slot{
-    width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:1.35rem;
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:1.35rem;
     background:var(--slot);border:2px dashed var(--slot-line);filter:grayscale(1);opacity:.45;
     transition:all .35s ease;
   }
@@ -87,30 +87,30 @@
   .scene{line-height:0;background:#1b2450}
   .scene svg{width:100%;height:auto;display:block}
   .page{padding:20px 22px 24px}
-  .kicker{font-weight:900;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--coral);margin:0 0 6px}
-  h2.ptitle{font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;font-size:clamp(1.7rem,6.4vw,2.3rem);line-height:1.08;margin:0 0 12px;color:var(--ink)}
-  .story{font-size:1.32rem;line-height:1.5;font-weight:700;color:var(--ink)}
-  .story p{margin:0 0 14px}
+  .kicker{font-weight:900;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--coral-ink);margin:0 0 5px}
+  h2.ptitle{font-family:"Baloo 2","Nunito",ui-rounded,system-ui,sans-serif;font-size:clamp(1.7rem,6.4vw,2.3rem);line-height:1.06;margin:0 0 10px;color:var(--ink);text-wrap:balance}
+  .story{font-size:1.32rem;line-height:1.46;font-weight:700;color:var(--ink);text-wrap:pretty}
+  .story p{margin:0 0 11px}
   .story p:last-child{margin-bottom:0}
   .story .say{color:var(--blue)}
   body.bigtext .story{font-size:1.58rem}
   body.bigtext .choice .clabel{font-size:1.42rem}
   .fact{
-    margin-top:16px;background:var(--card2);border:2px solid var(--line);border-radius:18px;
-    padding:13px 16px;font-size:1.08rem;line-height:1.45;font-weight:800;color:var(--ink);
+    margin-top:14px;background:var(--card2);border:2px solid var(--line);border-radius:18px;
+    padding:12px 16px;font-size:1.05rem;line-height:1.42;font-weight:800;color:var(--ink);
   }
-  .fact b{color:var(--coral)}
+  .fact b{color:var(--coral-ink)}
   .banner{
-    margin-top:16px;border-radius:18px;padding:14px 16px;text-align:center;
+    margin-top:14px;border-radius:18px;padding:13px 16px;text-align:center;text-wrap:balance;
     background:linear-gradient(135deg,#ffe29a,#ffc94d);color:#5c3d00;
     font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.28rem;line-height:1.25;
     border:2.5px solid #f0a500;
   }
   /* ---- choices ---- */
-  .choices{display:grid;gap:12px;margin-top:20px}
+  .choices{display:grid;gap:10px;margin-top:16px}
   .choice{
     display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;
-    min-height:68px;padding:14px 18px;border-radius:20px;border:3px solid var(--line);
+    min-height:64px;padding:13px 16px;border-radius:20px;border:3px solid var(--line);
     background:var(--card2);color:var(--ink);font-family:inherit;
     transition:transform .12s ease,border-color .12s ease;
   }
@@ -118,23 +118,23 @@
   @media (hover:hover){.choice:hover{border-color:var(--gold);transform:translateY(-2px)}}
   .choice .cicon{font-size:1.9rem;line-height:1;flex:0 0 auto}
   .choice .ctext{flex:1 1 auto;min-width:0}
-  .choice .clabel{display:block;font-size:1.24rem;font-weight:900;line-height:1.25}
+  .choice .clabel{display:block;font-size:1.24rem;font-weight:900;line-height:1.2;text-wrap:balance}
   .choice .csub{display:block;font-size:.98rem;font-weight:700;color:var(--ink-soft);line-height:1.3;margin-top:2px}
   .tag{
     flex:0 0 auto;font-size:.72rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase;
     padding:5px 9px;border-radius:999px;color:#fff;
   }
-  .tag.brave{background:var(--blue)} .tag.kind{background:#e75480} .tag.silly{background:var(--teal)}
-  .tag.go{background:var(--coral)}
+  .tag.brave{background:var(--blue)} .tag.kind{background:#c2185b} .tag.silly{background:#0b7a6e}
+  .tag.go{background:var(--coral-ink)}
   .choice.primary{
-    background:linear-gradient(135deg,var(--coral),#ff9d3c);border-color:#e85d3d;color:#fff;
+    background:linear-gradient(135deg,#d9480f,#e8590c);border-color:#c2410c;color:#fff;
     justify-content:center;text-align:center;min-height:78px;
   }
-  .choice.primary .clabel{font-family:"Baloo 2",sans-serif;font-size:1.65rem}
+  .choice.primary .clabel{font-family:"Baloo 2",sans-serif;font-size:1.5rem}
   .choice.dest{border-color:var(--line)}
   .choice.dest .done{flex:0 0 auto;font-size:1.3rem}
   /* ---- nav row ---- */
-  .navrow{display:flex;gap:10px;margin-top:18px}
+  .navrow{display:flex;gap:10px;margin-top:14px}
   .navbtn{
     flex:1;min-height:52px;border-radius:16px;cursor:pointer;font-family:inherit;
     font-size:1.05rem;font-weight:900;color:var(--ink);
@@ -194,20 +194,20 @@
     *,*::before,*::after{animation:none !important;transition:none !important}
   }
   /* ---- speech bubbles & introductions ---- */
-  .bubbles{display:grid;gap:10px;margin-top:16px}
+  .bubbles{display:grid;gap:9px;margin-top:14px}
   .bubble{display:flex;gap:11px;align-items:flex-start}
   .bubble .bface{flex:0 0 auto;width:46px;height:46px;border-radius:999px;background:var(--card2);border:2.5px solid var(--line);display:grid;place-items:center;font-size:1.45rem}
   .bubble .bbody{position:relative;background:var(--card2);border:2.5px solid var(--line);border-radius:18px;padding:10px 14px;flex:1 1 auto;min-width:0}
   .bubble .bbody::before{content:"";position:absolute;left:-9px;top:16px;width:14px;height:14px;background:var(--card2);border-left:2.5px solid var(--line);border-bottom:2.5px solid var(--line);transform:rotate(45deg)}
-  .bubble .bname{display:block;font-weight:900;font-size:.86rem;letter-spacing:.04em;color:var(--coral);text-transform:uppercase}
-  .bubble .bline{display:block;font-size:1.14rem;font-weight:800;line-height:1.4;color:var(--ink)}
-  .intro{display:flex;gap:13px;align-items:center;margin-top:16px;background:linear-gradient(135deg,var(--card2),var(--card));border:2.5px dashed var(--gold);border-radius:18px;padding:13px 16px}
+  .bubble .bname{display:block;font-weight:900;font-size:.82rem;letter-spacing:.06em;color:var(--coral-ink);text-transform:uppercase;margin-bottom:1px}
+  .bubble .bline{display:block;font-size:1.14rem;font-weight:800;line-height:1.38;color:var(--ink);text-wrap:pretty}
+  .intro{display:flex;gap:13px;align-items:center;margin-top:14px;background:linear-gradient(135deg,var(--card2),var(--card));border:2.5px dashed var(--gold);border-radius:18px;padding:13px 16px}
   .intro .iface{font-size:2.3rem;line-height:1;flex:0 0 auto}
   .intro .itext{font-size:1.08rem;font-weight:800;line-height:1.4;color:var(--ink)}
   .intro .itext b{font-family:"Baloo 2",sans-serif;font-size:1.22rem}
-  .note{margin-top:16px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:13px 16px;font-size:1.12rem;line-height:1.45;font-weight:800}
+  .note{margin-top:14px;background:var(--card2);border:2px solid var(--line);border-radius:18px;padding:13px 16px;font-size:1.12rem;line-height:1.45;font-weight:800}
   /* ---- silliness ---- */
-  .sillymeter{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border:1.5px solid var(--slot-line);border-radius:999px;padding:7px 13px;font-weight:900;font-size:.88rem;min-height:36px}
+  .sillymeter{display:inline-flex;align-items:center;gap:6px;background:var(--pill);color:var(--pill-ink);border:1.5px solid var(--slot-line);border-radius:999px;padding:6px 11px;font-weight:900;font-size:.84rem;min-height:32px}
   .scene{position:relative;overflow:hidden}
   .hotspot{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:999px;border:0;background:transparent;cursor:pointer;font-size:1.25rem;line-height:1;display:grid;place-items:center;opacity:.85;z-index:3}
   .hotspot:active{transform:scale(1.25)}
@@ -216,7 +216,7 @@
   @keyframes fall{0%{transform:translateY(-30px) rotate(0deg);opacity:1}100%{transform:translateY(300px) rotate(260deg);opacity:0}}
   .burst{position:absolute;z-index:4;pointer-events:none;font-size:2rem;line-height:1;animation:burst 1s ease-out forwards}
   @keyframes burst{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.9) translateY(-46px);opacity:0}}
-  .scenebubble{position:absolute;z-index:5;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#23204a;border:3px solid #23204a;border-radius:18px;padding:9px 15px;font-weight:900;font-size:1.05rem;line-height:1.3;max-width:88%;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:pop .4s ease}
+  .scenebubble{position:absolute;z-index:5;left:50%;top:12px;transform:translateX(-50%);background:#fff;color:#23204a;border:3px solid #23204a;border-radius:18px;padding:9px 15px;font-weight:900;font-size:1.05rem;line-height:1.3;max-width:92%;text-wrap:balance;text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:pop .4s ease}
   .wobble{animation:wobble .7s ease}
   @keyframes wobble{0%,100%{transform:scale(1,1)}25%{transform:scale(1.06,.9)}55%{transform:scale(.94,1.07)}80%{transform:scale(1.03,.97)}}
   .flipped{transform:rotate(180deg)}
@@ -225,11 +225,47 @@
   @keyframes dance{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-12px) rotate(1.2deg)}}
   .spinning svg{animation:spinonce .8s ease}
   @keyframes spinonce{from{transform:rotate(0)}to{transform:rotate(360deg)}}
-  .sillybar{margin-top:20px;border-top:2.5px dashed var(--line);padding-top:16px}
+  .sillybar{margin-top:16px;border-top:2.5px dashed var(--line);padding-top:14px}
   .sillybar .slabel{font-weight:900;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;text-align:center}
   .sillybtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
   .sillybtn{min-height:56px;padding:10px 16px;border-radius:999px;border:3px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
   .sillybtn:active{transform:scale(.93) rotate(-2deg)}
+  /* iPad portrait type scale: bigger story, capped measure */
+  @media (min-width:700px){
+    .wrap{max-width:780px;padding:16px 20px calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    h1.title{font-size:1.7rem}
+    .slot{width:48px;height:48px;font-size:1.5rem}
+    .page{padding:28px 44px 34px}
+    .kicker{font-size:.92rem}
+    h2.ptitle{font-size:2.55rem;margin-bottom:14px}
+    .story{font-size:1.5rem;line-height:1.48;max-width:34em}
+    body.bigtext .story{font-size:1.75rem}
+    .bubble .bface{width:54px;height:54px;font-size:1.7rem}
+    .bubble .bname{font-size:.92rem}
+    .bubble .bline{font-size:1.28rem}
+    .fact{font-size:1.18rem;padding:15px 19px}
+    .banner{font-size:1.45rem}
+    .intro .itext{font-size:1.2rem}
+    .note{font-size:1.22rem}
+    .choices{gap:12px;margin-top:20px}
+    .choice{min-height:76px;padding:16px 20px}
+    .choice .cicon{font-size:2.1rem}
+    .choice .clabel{font-size:1.42rem}
+    .choice .csub{font-size:1.08rem}
+    .choice.primary .clabel{font-size:1.8rem}
+    body.bigtext .choice .clabel{font-size:1.6rem}
+    .sillybtn{font-size:1.15rem;padding:12px 18px;min-height:60px}
+    .navbtn{font-size:1.15rem;min-height:58px}
+  }
+  /* short phones: scene + spacing tighten so cover Start and the
+     first choice are not pushed a full scroll away */
+  @media (max-height:780px){
+    .scene{text-align:center}
+    .scene svg{width:auto;max-width:100%;height:27dvh;margin:0 auto}
+    .page{padding:15px 18px 19px}
+    .choices{margin-top:13px}
+    .bubbles{margin-top:11px}
+  }
   @media (max-width:420px){
     .page{padding:18px 17px 22px}
     .story{font-size:1.24rem}
@@ -251,7 +287,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="wrap">
   <div class="titlerow">
     <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Back to JJHQ Games home"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-    <h1 class="title">Harvey &amp; Quentin's Adventure Map</h1>
+    <h1 class="title">Adventure Map</h1>
     <button class="gear" id="gearBtn" type="button" aria-label="Parent corner: restart, bigger text and sound">⚙️</button>
   </div>
   <div class="keepsakes" id="keepsakesRow" aria-label="Keepsakes collected"></div>

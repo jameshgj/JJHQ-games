@@ -31,18 +31,21 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  /* THE cousin colours — one per character, used for every name,
-     speech line and tap-bubble in the book, cover to end:
-     Quentin gold, Harvey green, Arthur orange, Rhodri yellow,
-     George purple. (Dark shades of their scarf/boot/trail colours,
-     so names stay readable on the cream page.) */
+  /* Typography pass (25 Dec 2026, James: cluttered/messy): ONE calm
+     system cover to end. Narration is ink; only NAMES carry a cousin
+     colour (Quentin gold, Harvey teal, Arthur orange, Rhodri olive —
+     was a yellow-brown indistinguishable from Quentin's gold — and
+     George purple), speech is ink at a heavier weight, and the only
+     other accent is plum for big sound/can-do words. Dream/fly are
+     italic ink; rain/heavy/choose/wiggle are plain. Rainbow is kept
+     for rainbow sleep dust only, where it is literally the thing. */
   :root{
-    --c-quentin:#8a5f06; --c-harvey:#14705f; --c-arthur:#b34d08;
-    --c-rodri:#7d6608;   --c-george:#6b4fa1;
+    --c-quentin:#8a5f06; --c-harvey:#0f6e5c; --c-arthur:#b34d08;
+    --c-rodri:#5f6d00;   --c-george:#6b4fa1; --accent:#5b4396;
     /* lightened cousin tints for names on the purple callout —
        same colours, lifted so they read clearly on deep purple */
     --cl-quentin:#ffd166; --cl-harvey:#7fe3cf; --cl-arthur:#ffb27a;
-    --cl-rodri:#ffe066;   --cl-george:#cdb4ff;
+    --cl-rodri:#d7e36a;   --cl-george:#cdb4ff;
     /* the night-sky purple from the top of the pictures, reused for
        the reader-action callout so top and bottom tie together */
     --night-grad:
@@ -145,7 +148,7 @@
   /* sound lives in Settings now, beside Bigger words / Calm motion */
   #soundToggle{display:inline-flex;align-items:center;gap:8px}
   #soundToggle svg{flex:0 0 auto}
-  .dedication{font-size:15px;line-height:1.4;font-weight:800;color:#5c5578;margin:0}
+  .dedication{font-size:13.5px;line-height:1.45;font-weight:700;color:#665f85;margin:2px 0 0;padding-top:10px;border-top:1px dashed rgba(107,79,161,.28)}
   /* tappable things inside the pictures: toys, moon, boots, rainbow */
   .art .tap-thing{cursor:pointer;-webkit-tap-highlight-color:transparent}
   .art .tap-thing:focus{outline:none}
@@ -176,16 +179,14 @@
   @keyframes burstFly{0%{transform:translate(0,0) scale(1);opacity:1}
     100%{transform:translate(var(--dx),var(--dy)) scale(.35);opacity:0}}
   /* choose where they fly in tonight's dream, under the final question */
-  .dest-label{font-family:"Fredoka",sans-serif;font-weight:600;font-size:18px;color:#fff8ea;margin:4px 0 0;
-    padding:12px 16px;border:1px solid rgba(255,248,234,.28);border-radius:18px;
-    background:var(--night-grad);line-height:1.32;letter-spacing:.01em;
-    box-shadow:0 12px 26px rgba(36,29,94,.34), inset 0 1px 0 rgba(255,255,255,.16)}
+  .dest-label{font-family:"Fredoka",sans-serif;font-weight:600;font-size:17px;color:var(--accent);margin:6px 0 0;
+    line-height:1.3;letter-spacing:.01em}
   .dest-row{display:flex;flex-wrap:wrap;gap:9px}
   .dest-btn{min-height:50px;padding:10px 17px;font-size:17px;background:#f1eaff;color:#3d2c6e;
     border:1.5px solid #d9c9f6;box-shadow:0 4px 0 #c9b8ef, 0 10px 20px rgba(107,79,161,.16)}
   .dest-btn:active{box-shadow:0 1px 0 #c9b8ef}
   .dest-btn[aria-pressed="true"]{background:#ffd166;color:#3a2a00;box-shadow:0 4px 0 #c9932b}
-  .dest-note{font-size:16px;line-height:1.4;font-weight:800;color:#5c5578;margin:0}
+  .dest-note{font-size:15px;line-height:1.4;font-weight:700;color:#5c5578;margin:0}
   /* Interactions live inside the picture: a cousin asks for help in
      their own speech bubble (their locked colour), the reader acts,
      and the picture itself changes and stays changed — a puddle
@@ -235,7 +236,7 @@
   .help-line .n-quentin{color:var(--cl-quentin)}.help-line .n-harvey{color:var(--cl-harvey)}
   .help-line .n-arthur{color:var(--cl-arthur)}.help-line .n-rodri{color:var(--cl-rodri)}
   .help-line .n-george{color:var(--cl-george)}
-  .help-line .w-wiggle{color:var(--cl-george)}
+  .help-line .w-wiggle{color:inherit;font-style:italic}
   .help-line .w-sleepdust{background:linear-gradient(90deg,#ff9d9d 0%,#ffb27a 22%,#ffe066 42%,#8fe6a8 60%,#8fc7ff 80%,#cdb4ff 100%);
     -webkit-background-clip:text;background-clip:text}
   .help-icon{flex:0 0 auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
@@ -329,7 +330,7 @@
     box-shadow:0 4px 12px rgba(20,16,52,.32);-webkit-tap-highlight-color:transparent}
   .jjhq-home:active{box-shadow:0 1px 0 rgba(0,0,0,.35)}
   .jjhq-home:focus-visible{outline:3px solid #8be9e2;outline-offset:3px}
-  .picker-backdrop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  .picker-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
     padding:16px;background:rgba(18,14,46,.68)}
   .picker-backdrop[hidden]{display:none}
   .picker-card{position:relative;width:100%;max-width:640px;max-height:calc(100dvh - 32px);overflow-y:auto;
@@ -356,14 +357,16 @@
     radial-gradient(420px 260px at 110% -10%, rgba(255,227,174,.75) 0%, transparent 60%),
     radial-gradient(300px 220px at -10% 110%, rgba(231,222,255,.8) 0%, transparent 60%),
     linear-gradient(180deg,#fff8ea 0%,#fff6e3 55%,#fdf0d8 100%)}
-  .kicker{font-family:"Fredoka",sans-serif;font-weight:600;letter-spacing:.16em;text-transform:uppercase;font-size:12.5px;color:#97762a}
+  .kicker{font-family:"Fredoka",sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px;color:#7d5f14}
   h1{font-family:"Fredoka",sans-serif;font-size:clamp(38px,5.2vw,62px);line-height:1.02;letter-spacing:-.015em;margin:0;color:#2b2350;text-wrap:balance}
-  h1 .sub{display:block;font-size:.48em;line-height:1.15;color:#6b4fa1;margin-top:10px;font-weight:600}
-  .story{font-size:clamp(23px,2.4vw,30px);line-height:1.4;font-weight:800;letter-spacing:-.008em;margin:0;text-wrap:balance}
-  .story .say{color:var(--c-quentin)}
-  .story .say .big{color:inherit} /* spoken words stay the speaker colour */
-  .story .big{color:#d95d39}
-  .hint{font-size:17px;line-height:1.52;font-weight:700;color:#5c5578;margin:0;text-wrap:balance}
+  h1 .sub{display:block;font-size:.48em;line-height:1.15;color:#554e7a;margin-top:10px;font-weight:600}
+  /* fuller lines (pretty, not balance: balance broke every beat into
+     two short ragged lines) with a breath between story beats */
+  .story{font-size:clamp(23px,2.4vw,30px);line-height:1.44;font-weight:700;letter-spacing:-.008em;margin:0;text-wrap:pretty}
+  .story br,.hint br{content:"";display:block;margin-top:.32em}
+  .story .say{color:inherit;font-weight:900}
+  .story .big{color:var(--accent);font-weight:900}
+  .hint{font-size:17px;line-height:1.5;font-weight:700;color:#4c4570;margin:0;text-wrap:pretty}
   /* Lucid-dreaming explainer: one tappable button on the last page,
      opening a calm overlay card instead of a big block of text. */
   .lucid-btn{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;
@@ -371,7 +374,7 @@
     font-size:19px;min-height:54px;padding:12px 22px}
   .lucid-btn:active{box-shadow:0 1px 0 #c9b8ef}
   .lucid-btn svg{flex:0 0 auto}
-  .lucid-backdrop{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  .lucid-backdrop{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
     padding:16px;background:rgba(18,14,46,.68)}
   .lucid-backdrop[hidden]{display:none}
   .lucid-card{position:relative;width:100%;max-width:520px;max-height:calc(100dvh - 32px);overflow-y:auto;
@@ -392,22 +395,19 @@
   /* playful word accents: meaning you can see, still big and readable */
   /* sleep dust is always rainbow-coloured, words and sparkles alike */
   .w-sleepdust{background:linear-gradient(90deg,#c0392b 0%,#e86a12 20%,#9a7b00 40%,#1e8449 58%,#2471a3 78%,#6b4fa1 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-  .w-dream{color:#6b4fa1;font-style:italic}
-  .w-rain{color:#1f6fb2}
-  .w-heavy{color:#5f6b7d;display:inline-block;transform:rotate(-2deg) translateY(2px)}
-  .w-fly{color:#1c7fb8;display:inline-block;transform:rotate(-4deg) translateY(-3px);font-style:italic}
-  .w-choose{color:#b36b06}
-  .w-thump{color:#c7501f;font-size:1.25em;display:inline-block;transform:rotate(-2deg)}
-  .w-wiggle{color:#6b4fa1;display:inline-block;animation:wiggly 2.4s ease-in-out infinite}
+  .w-dream,.w-fly{color:inherit;font-style:italic;font-weight:800}
+  .w-rain,.w-heavy,.w-choose{color:inherit}
+  .w-thump{color:var(--accent);font-size:1.22em;font-weight:900}
+  .w-wiggle{color:inherit;font-style:italic}
   @keyframes wiggly{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-2px)}}
-  /* Every name, everywhere, in that cousin's one colour (see :root).
-     A name inside someone else's speech keeps its own colour too. */
+  /* Names only carry the cousin colour, at the heaviest weight so
+     they read as the cast list inside the sentence. Speech itself
+     stays ink (see .story .say) — colouring whole quotes as well
+     was the rainbow-soup clutter. */
   .n-quentin{color:var(--c-quentin)}.n-harvey{color:var(--c-harvey)}
   .n-arthur{color:var(--c-arthur)}.n-rodri{color:var(--c-rodri)}.n-george{color:var(--c-george)}
-  .story .say-quentin{color:var(--c-quentin)}.story .say-harvey{color:var(--c-harvey)}
-  .story .say-arthur{color:var(--c-arthur)}.story .say-rodri{color:var(--c-rodri)}
-  .story .say-george{color:var(--c-george)}
-  .w-pop{color:#d95d39;font-size:1.18em}
+  .n-quentin,.n-harvey,.n-arthur,.n-rodri,.n-george{font-weight:900}
+  .w-pop{color:var(--accent);font-size:1.16em;font-weight:900}
   nav{display:flex;align-items:center;gap:14px;margin-top:18px}
   body.is-cover #prev,body.is-cover #count{display:none}
   body.is-cover .progress{visibility:hidden}
@@ -454,22 +454,22 @@
     .book{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;border-radius:22px}
     .art{position:relative;flex:0 1 auto;min-height:118px;aspect-ratio:4/3}
     .art svg{position:absolute;inset:0;width:100%;height:100%}
-    .words{flex:0 0 auto;padding:16px 21px 17px;gap:9px;justify-content:flex-start}
+    .words{flex:0 0 auto;padding:17px 20px 18px;gap:10px;justify-content:flex-start}
     h1{font-size:clamp(33px,9.4vw,40px)}
-    .hint{font-size:16px}
-    .dedication{font-size:14px}
+    .hint{font-size:16.5px}
+    .dedication{font-size:13.5px}
     .dest-banner{font-size:16px;padding:6px 14px;max-width:88%}
     /* story text brought into line with the cover's hint text,
        a touch larger so it stays easy to read aloud */
-    .story{font-size:clamp(18px,min(5vw,2.6dvh),20px);line-height:1.38}
-    body.text-big .story{font-size:clamp(20px,min(5.6vw,3dvh),23px)}
+    .story{font-size:clamp(19px,min(5.2vw,2.7dvh),21px);line-height:1.42}
+    body.text-big .story{font-size:clamp(21px,min(5.8vw,3.1dvh),24px)}
     .dest-btn{min-height:46px;padding:8px 13px;font-size:15px}
     .dest-row{gap:8px}
     .picker-grid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
     .hint{line-height:1.45}
     .help-line{font-size:15.5px;padding:10px 13px;gap:10px;border-radius:18px}
     .help-icon{width:35px;height:35px}
-    .dest-label{font-size:16.5px;padding:10px 14px;border-radius:16px}
+    .dest-label{font-size:16.5px}
     .count{padding:6px 11px}
     .lucid-btn{font-size:18px;min-height:52px;padding:11px 20px}
     .lucid-card{padding:22px 22px 20px;border-radius:22px}
@@ -490,8 +490,8 @@
     max-width:calc(100vw - 32px)}
   .update-toast:disabled{opacity:1;cursor:default}
   @media (max-width:760px) and (max-height:720px){
-    .words{padding:16px 20px 18px;gap:10px}
-    .story{line-height:1.34}
+    .words{padding:15px 19px 16px;gap:9px}
+    .story{line-height:1.38}
     nav{margin-top:10px}
     button{min-height:48px;padding:10px 18px}
     .progress{margin-top:10px}
@@ -1499,7 +1499,7 @@ function scene(kind){
       +'<circle cx="400" cy="350" r="220" fill="url(#glowG)"/>'
       +shadow(400,566,160,.36)
       +animal("rodri",646,208,.66,"fly","joy",10,"light","bobC")
-      +bubble(548,104,118,42,"zoom, then up!","#fff6cf","#7d6608",4,29,0)
+      +bubble(548,104,118,42,"zoom, then up!","#f4f6d8","#5f6d00",4,29,0)
       +animal("quentin",400,386,1.42,"lookdown","lookdown",0,"heavy")
       +drip(168,452,38,true)+drip(636,446,34,true)+drip(576,330,22,false)+drip(224,338,20,false)
       +'<g fill="#ffe9a8"><circle cx="322" cy="580" r="5"/><circle cx="400" cy="588" r="4"/><circle cx="478" cy="580" r="5"/></g>'
@@ -1647,7 +1647,7 @@ function scene(kind){
       +cloud(140,462,.95)+cloud(656,492,1.0,"#e7deff")
       +animal("rodri",628,368,.74,"fly","joy",8,"light","bobC")
       +animal("quentin",368,292,1.36,"fly","joy",-10,"light","bob")
-      +bubble(628,238,128,44,"Follow my zoom!","#fff6cf","#7d6608",4,27,0,"choose-bubble")
+      +bubble(628,238,128,44,"Follow my zoom!","#f4f6d8","#5f6d00",4,27,0,"choose-bubble")
       +sparkles([[520,180,1.1],[240,140,.9,"#ff8fa3"],[600,340,.9]])
       +'<g class="tap-thing" data-tap="rainbow" tabindex="0" role="button" aria-label="Tap the rainbow river to fly with Rhodri"><rect x="0" y="470" width="800" height="130" fill="transparent"/></g>';
   }
@@ -1667,7 +1667,7 @@ function scene(kind){
       +motes([[330,280],[470,270],[400,480],[220,380],[580,380]])
       +sparkles([[262,150,1],[542,150,1,"#ff8fa3"],[120,420,.9],[686,420,.9,"#7fe0d4"]])
       +bubble(262,66,66,30,"See you","#ffe9d2","#b34d08",-3,25,10)
-      +bubble(540,66,92,30,"in the dream","#fff6cf","#7d6608",3,25,-12)
+      +bubble(540,66,92,30,"in the dream","#f4f6d8","#5f6d00",3,25,-12)
       +bubble(664,198,66,30,"tonight!","#efe7ff","#6b4fa1",4,25,0)
 ;
   }
@@ -1762,7 +1762,7 @@ var PAGES=[
  {scene:"homes", alt:"Evening in America, where Quentin the panda cub and Harvey the owl are still awake, sitting up in their two beds side by side in their one cosy home, waving good night, on soft red-and-white striped ground with a blue patch of little white stars. Across the ocean in the UK it is already deep night: brothers Arthur the tiger cub and George the young gorilla share one home, each tucked into his own bed with his head on the pillow and his blanket pulled up, and Rhodri the cheetah cub is tucked into his bed in his own little home nearby, all on soft blue ground with red-and-white cross paths, already fast asleep. A little California grizzly bear plush with a red star sits between Quentin and Harvey’s beds, and little red Welsh dragon plushes with white-and-green tummies sit beside the UK beds. Dotted dream-paths from every bed meet at the same dream cloud",
   html:'<p class="story"><span class="n-quentin">Quentin</span> and <span class="n-harvey">Harvey</span> lived together in America.<br><span class="n-arthur">Arthur</span> and <span class="n-george">George</span> were brothers. They lived together far across the ocean, in the UK.<br><span class="n-rodri">Rhodri</span> lived nearby, in the UK too.<br>In the UK, it was already deep night. They were already fast asleep.</p>'},
  {scene:"bedtime", alt:"One cosy American bedroom with two beds side by side: Quentin the panda cub and Harvey the owl sitting up awake in their beds with the lamp on, waiting to be tucked in, a garland of paper stars and a soft red-and-white striped rug with a starry blue middle, a teddy and a little California grizzly bear plush with a red star and red stripe on its tummy sitting together between the beds, and dotted dream-paths drifting out of the window toward the moon",
-  html:'<p class="story">Before bed, one puzzle piece would not fit.<br><span class="say say-quentin">“I can’t do it,”</span> said <span class="n-quentin">Quentin</span>.<br>Then <span class="n-quentin">Quentin</span> and <span class="n-harvey">Harvey</span> climbed into their beds, side by side.<br><span style="color:#6b4fa1">“Good night!”</span> called a grown-up.<br><span class="say say-harvey">“See you in the <span class="w-dream">dream</span>!”</span> said <span class="n-harvey">Harvey</span>.<br><span class="say say-quentin">“Tonight, my <span class="w-dream">dream</span> is to <span class="w-fly">fly</span>,”</span> whispered <span class="n-quentin">Quentin</span>.</p>'},
+  html:'<p class="story">Before bed, one puzzle piece would not fit.<br><span class="say say-quentin">“I can’t do it,”</span> said <span class="n-quentin">Quentin</span>.<br>Then <span class="n-quentin">Quentin</span> and <span class="n-harvey">Harvey</span> climbed into their beds, side by side.<br><span class="say">“Good night!”</span> called a grown-up.<br><span class="say say-harvey">“See you in the <span class="w-dream">dream</span>!”</span> said <span class="n-harvey">Harvey</span>.<br><span class="say say-quentin">“Tonight, my <span class="w-dream">dream</span> is to <span class="w-fly">fly</span>,”</span> whispered <span class="n-quentin">Quentin</span>.</p>'},
  {scene:"pop", alt:"Quentin and Harvey arriving in Dream Land with a pop, Quentin in big grey rain-cloud boots and Harvey in fluffy white cloud boots, while brothers Arthur and George and their cousin Rhodri, already there in fluffy white cloud boots, wave them in from a cloud",
   html:'<p class="story"><span class="w-pop">Pop! Pop!</span><br><span class="n-quentin">Quentin</span> and <span class="n-harvey">Harvey</span> were in <span class="w-dream">Dream</span> Land.<br><span class="n-arthur">Arthur</span>, <span class="n-george">George</span> and <span class="n-rodri">Rhodri</span> were already there, waving.<br><span class="say say-arthur">“You made it! Come and <span class="w-fly">fly</span>!”</span> called <span class="n-arthur">Arthur</span>.</p>'},
  {scene:"others", alt:"Harvey the owl, brothers Arthur the tiger cub and George the young gorilla, and Rhodri the cheetah cub bouncing, zooming and floating in fluffy white cloud boots above soft clouds with little flowers, while Quentin the panda cub looks up from the ground in his heavy grey rain-cloud boots",
@@ -1855,8 +1855,8 @@ var PAGES=[
    swipe verbs all have tap/keyboard equivalents; mute and calm
    motion are respected (the state still changes, just gentler). */
 var SPEECH={
-  quentin:{fill:"#fff3d6",ink:"#8a5f06",accent:"#ffd166"}, harvey:{fill:"#e6f7f1",ink:"#14705f",accent:"#7fe3cf"},
-  arthur:{fill:"#ffe9d2",ink:"#b34d08",accent:"#ffb27a"}, rodri:{fill:"#fff6cf",ink:"#7d6608",accent:"#ffe066"},
+  quentin:{fill:"#fff3d6",ink:"#8a5f06",accent:"#ffd166"}, harvey:{fill:"#e6f7f1",ink:"#0f6e5c",accent:"#7fe3cf"},
+  arthur:{fill:"#ffe9d2",ink:"#b34d08",accent:"#ffb27a"}, rodri:{fill:"#f4f6d8",ink:"#5f6d00",accent:"#d7e36a"},
   george:{fill:"#efe7ff",ink:"#6b4fa1",accent:"#cdb4ff"}
 };
 var INTERACT={
@@ -4067,6 +4067,10 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
  .jjhq-home,#pagesToggle{width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important;font-size:26px!important}
  .jjhq-home{right:18px!important}#pagesToggle{right:90px!important}
  .jjhq-home svg,#pagesToggle svg{width:34px;height:34px}
+ .help-line{font-size:20px;padding:16px 20px;border-radius:24px}
+ .dest-label{font-size:20px}.dest-btn{font-size:20px;min-height:58px;padding:12px 22px}
+ .dest-note{font-size:17px}.lucid-btn{font-size:21px;min-height:60px}
+ .dedication{font-size:16px}
  .picker-card{max-width:820px;padding:34px 36px 28px}
  .picker-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
  .lucid-card{max-width:680px;padding:36px}
@@ -4075,14 +4079,14 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
  .book{grid-template-columns:1fr;grid-template-rows:1.12fr 1fr}
  .words{padding:30px 44px;gap:12px;justify-content:center}
  h1{font-size:56px}
- .story{font-size:27px;line-height:1.38}
+ .story{font-size:28px;line-height:1.45;max-width:36em}
  .hint{font-size:19px}
 }
 @media (min-width:700px) and (orientation:landscape){
  .book{grid-template-columns:1.35fr 1fr}
  .words{padding:30px 44px;gap:12px}
  h1{font-size:56px}
- .story{font-size:25px;line-height:1.38}
+ .story{font-size:26px;line-height:1.44;max-width:36em}
  .hint{font-size:18px}
 }
 </style>
