@@ -3000,6 +3000,37 @@ function drawStageBackdrop(time,r,v){
     }
   }
 }
+function drawEdgeRails(v){
+  /* Subtle thematic barrier (James, 26 Dec): thin candy-cane rails
+     mark exactly where the level ends at each edge of the world. */
+  var dpr=Math.min(3,window.devicePixelRatio||1);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  var ww=W*v.scale, wh=H*v.scale, wdt=Math.max(4,Math.min(7,9*v.scale));
+  [v.ox+wdt/2+1, v.ox+ww-wdt/2-1].forEach(function(x){
+    ctx.save();
+    ctx.globalAlpha=.88;
+    ctx.beginPath(); ctx.rect(x-wdt/2,v.oy,wdt,wh); ctx.clip();
+    ctx.fillStyle="#fff7ea"; ctx.fillRect(x-wdt/2,v.oy,wdt,wh);
+    ctx.fillStyle="#e63950";
+    var step=Math.max(16,26*v.scale);
+    for(var y=v.oy-step;y<v.oy+wh+step;y+=step){
+      ctx.beginPath();
+      ctx.moveTo(x-wdt/2,y+step*.55); ctx.lineTo(x+wdt/2,y+step*.15);
+      ctx.lineTo(x+wdt/2,y+step*.55); ctx.lineTo(x-wdt/2,y+step*.95);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    ctx.save(); ctx.globalAlpha=.9;
+    ctx.strokeStyle="rgba(23,58,107,.35)"; ctx.lineWidth=1;
+    ctx.strokeRect(x-wdt/2,v.oy,wdt,wh);
+    /* little gold finial balls top + bottom */
+    [v.oy+7, v.oy+wh-7].forEach(function(y){
+      ctx.fillStyle="#ffd93d"; ctx.beginPath(); ctx.arc(x,y,wdt*.85,0,6.29); ctx.fill();
+      ctx.strokeStyle="rgba(23,58,107,.4)"; ctx.stroke();
+    });
+    ctx.restore();
+  });
+}
 function drawGame(time){
   if(!G) return;
   var dpr=Math.min(3,window.devicePixelRatio||1);
@@ -3014,6 +3045,7 @@ function drawGame(time){
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   drawScene(ctx,G,time,calmMode);
   ctx.restore();
+  drawEdgeRails(v);
   ctx.setTransform(dpr*v.scale,0,0,dpr*v.scale,dpr*v.ox,dpr*v.oy);
   /* No oval ring sticking to a critter (James Dec 24 09:29): a Blocker
      just carries a little ✕ badge = tap to unblock. Name label only
@@ -4706,5 +4738,70 @@ body[data-screen="entry"] .brand{display:none}
   bottom:auto;width:min(340px,31vw);min-height:0;font-size:1.05rem;padding:14px 18px}
 }
 </style>
+<style id="critter-top-row">/* All icons one top row (James, 26 Dec): pause, speed,
+   home count + timer right next to speed, then the skill icons,
+   Home pill far right. Nothing in a second row over the playfield.
+   Skill names hide on phones (icon + count; tapping names the job
+   in the hint), show on iPad where there is room. */
+.canvas-wrap .hud{flex-wrap:nowrap;gap:4px;align-items:center;
+ padding:calc(6px + env(safe-area-inset-top,0px))
+  calc(56px + env(safe-area-inset-right,0px)) 6px
+  calc(6px + env(safe-area-inset-left,0px))}
+.hud #pauseBtn{order:1}.hud #speedBtn{order:2}.hud .stats{order:3}
+.canvas-wrap .hud .skill-bar{order:4}
+.hud .spacer{display:none}
+.hud .ctl-btn{min-width:36px;min-height:44px;padding:5px 4px;font-size:.8rem;flex:0 0 auto}
+.hud .stats{flex:0 0 auto;flex-direction:column;justify-content:center;min-height:44px;padding:2px 8px;font-size:.76rem;gap:0;line-height:1.15}
+.canvas-wrap .hud .skill-bar{position:static;transform:none;left:auto;right:auto;top:auto;bottom:auto;
+ display:flex;flex:1 1 auto;min-width:0;flex-direction:row;flex-wrap:nowrap;gap:4px;
+ align-items:center;justify-content:flex-end;width:auto;max-width:none;
+ padding:0;background:none;border:0;box-shadow:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+.canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+ position:relative;flex:1 1 0;width:42px;max-width:44px;min-width:0;height:44px;border-radius:15px}
+.canvas-wrap .hud .skill-btn .ic svg{width:24px;height:24px}
+.canvas-wrap .hud .skill-btn .nm{display:none}
+.canvas-wrap .hud .skill-btn .ct{position:absolute;top:-7px;right:-5px;z-index:2;
+ min-width:18px;padding:0 4px;font-size:.66rem;line-height:1.3;
+ border:2px solid rgba(255,255,255,.95)}
+.canvas-wrap .hud .skill-btn.sel{transform:translateY(-2px)}
+.canvas-wrap.no-skills .hud .skill-bar{display:none}
+.canvas-wrap .hud .home-pill{width:44px;height:44px;min-width:44px;min-height:44px;
+ top:calc(env(safe-area-inset-top,0px) + 6px)!important;
+ right:calc(env(safe-area-inset-right,0px) + 6px)!important}
+.canvas-wrap .hud .home-pill svg{width:28px;height:28px}
+.hud #speedBtn svg{width:16px;height:16px}
+.canvas-wrap .done-btn{left:calc(8px + env(safe-area-inset-left,0px));right:auto;
+ top:calc(58px + env(safe-area-inset-top,0px));bottom:auto}
+#toast{top:calc(64px + env(safe-area-inset-top,0px))}
+@media (max-width:380px){
+ .hud .ctl-btn{min-width:37px;padding:5px 4px}
+ .hud .stats{padding:2px 6px;font-size:.72rem}
+ .canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{min-width:35px;height:42px}
+}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud{padding:calc(12px + env(safe-area-inset-top,0px))
+  calc(92px + env(safe-area-inset-right,0px)) 8px
+  calc(16px + env(safe-area-inset-left,0px));gap:8px}
+ .hud .ctl-btn{min-width:52px;min-height:52px;font-size:1rem}
+ .hud .stats{flex-direction:row;min-height:52px;padding:7px 14px;font-size:1rem;gap:9px}
+ .canvas-wrap .hud .skill-bar{gap:7px}
+ .canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+  flex:0 0 auto;width:60px;max-width:none;height:56px;border-radius:18px}
+ .canvas-wrap .hud .skill-btn .ic svg{width:28px;height:28px}
+ .canvas-wrap .hud .skill-btn .nm{display:block;font-size:.7rem}
+ .canvas-wrap .hud .skill-btn .ct{font-size:.74rem;top:-8px;right:-6px}
+ .canvas-wrap .hud .home-pill{width:60px;height:60px;min-width:60px;min-height:60px;
+  top:calc(env(safe-area-inset-top,0px) + 12px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 16px)!important}
+ .canvas-wrap .hud .home-pill svg{width:37px;height:37px}
+ .canvas-wrap .done-btn{left:calc(16px + env(safe-area-inset-left,0px));
+  top:calc(78px + env(safe-area-inset-top,0px))}
+ #toast{top:calc(84px + env(safe-area-inset-top,0px))}
+}
+</style>
+<script>/* skill icons live in the top HUD row (James, 26 Dec) */
+(function(){var bar=document.getElementById('skillBar'),hud=document.querySelector('.canvas-wrap .hud');
+if(bar&&hud)hud.appendChild(bar);})();</script>
 </body>
 </html>
