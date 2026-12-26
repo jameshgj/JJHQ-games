@@ -140,7 +140,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
     </svg>
     <h1>FINGERING<br>IT</h1>
     <p class="tag">One finger. Endless maze.</p>
-    <p class="sub">Fast from the first second — then faster, narrower, wobblier…<br>👑 Boss sections need <b>two thumbs</b> — it auto-pauses so you can lift &amp; reposition — then <b>3 · 2 · 1</b> before GO!<br>⚡ Jut-out stars = <b>2× SPEEDRUN!</b> 🕳️ Duck into bonus caves for +150 and an <b>extra life ❤️</b>.</p>
+    <p class="sub">Fast from the first second — then faster, narrower, wobblier…<br>👑 Boss sections need <b>two thumbs</b> — it auto-pauses so you can lift &amp; reposition — then <b>3 · 2 · 1</b> before GO!<br>🎵 Cross gates <b>on the beat</b> +25! ⚡ Jut-out stars = <b>2× SPEEDRUN!</b> (not in early bosses) 🕳️ Duck into bonus caves for +150 and an <b>extra life ❤️</b>.</p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <span class="pill" id="best">★ High score: 0</span>
   </div>
@@ -196,13 +196,15 @@ function noiseBurst(dur,vol,freq){if(!audio||muted)return;
  var f=audio.createBiquadFilter();f.type="bandpass";f.frequency.value=freq||900;
  var g=audio.createGain();g.gain.value=vol||.2;
  src.connect(f);f.connect(g);g.connect(master);src.start();}
-function ding(n){var base=[784,880,988,1175,1319,1568,1760][Math.min(n,6)];
+function zap(f0,f1,dur,vol){tone(f0,dur,0,"sawtooth",vol||.06,f1);tone(f0*2.02,dur*.8,0,"square",.025,f1*2);noiseBurst(dur*.7,.05,4200);}
+function buzz(dur){if(!audio||muted)return;var t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain(),lfo=audio.createOscillator(),lg=audio.createGain();o.type="sawtooth";o.frequency.value=120;lfo.frequency.value=30;lg.gain.value=35;lfo.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.045,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(master);o.start(t);lfo.start(t);o.stop(t+dur+.05);lfo.stop(t+dur+.05);}
+function ding(n){zap(1400,2600,.18,.05);var base=[784,880,988,1175,1319,1568,1760][Math.min(n,6)];
  tone(base,.45,0,"sine",.17);tone(base*2,.3,.02,"sine",.06);tone(base*1.5,.38,.07,"triangle",.09);}
-function orbPling(){tone(1568,.25,0,"sine",.12);tone(2093,.35,.06,"sine",.09);}
-function crash(){noiseBurst(.3,.32,300);tone(240,.45,0,"sawtooth",.12,55);tone(120,.5,.05,"square",.07,45);}
+function orbPling(){zap(1800,3200,.15,.05);tone(1568,.25,0,"sine",.12);tone(2093,.35,.06,"sine",.09);}
+function crash(){zap(900,90,.4,.09);buzz(.35);noiseBurst(.3,.32,300);tone(240,.45,0,"sawtooth",.12,55);tone(120,.5,.05,"square",.07,45);}
 function bossHorn(){tone(196,.5,0,"sawtooth",.1);tone(196,.5,.28,"sawtooth",.1);tone(294,.7,.56,"sawtooth",.11);}
-function goBeep(){tone(880,.16,0,"sine",.14);tone(1319,.3,.13,"sine",.15);}
-function speedWhoosh(){noiseBurst(.5,.20,1800);tone(440,.45,0,"sawtooth",.07,1320);tone(880,.4,.08,"sine",.12,1760);}
+function goBeep(){zap(700,1800,.25,.06);buzz(.18);tone(880,.16,0,"sine",.14);tone(1319,.3,.13,"sine",.15);}
+function speedWhoosh(){zap(500,3400,.5,.08);buzz(.45);noiseBurst(.5,.20,1800);tone(440,.45,0,"sawtooth",.07,1320);tone(880,.4,.08,"sine",.12,1760);}
 function caveSound(){tone(392,.5,0,"sine",.13,196);tone(784,.35,.12,"triangle",.12);tone(1047,.45,.24,"sine",.13);tone(1568,.6,.38,"sine",.11);}
 function lifeSound(){[659,784,988,1319].forEach(function(fr,i){tone(fr,.4,i*.11,"triangle",.15);});noiseBurst(.35,.08,2600);}
 
@@ -255,7 +257,8 @@ function orbAt(i){ /* deterministic orbs every ~0.55 screens; every 3rd
    JUTS OUT past the path edge — swerve to the edge to grab it */
  var d=demoEnd()*.45+i*.55*H;
  var lane=dualAmt(d)>.5?(i%2?1:-1):0;
- var jut=i%3===2;
+ var bossIdx=d>=firstBoss()?Math.floor((d-firstBoss())/bossCycle()):-1;
+ var jut=i%3===2&&!(dualAmt(d)>.05&&bossIdx<2); /* no speedrun in first two bosses (James) */
  var off=jut?(lane?-lane:(i%2?1:-1))*1.3:((i*37)%5-2)/2*.55;
  return{d:d,lane:lane,off:off,jut:jut};}
 function orbX(o){return Math.max(22,Math.min(W-22,
@@ -280,7 +283,7 @@ function fingerInCave(fl){ /* returns cave index or -1 */
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0};}
 function banner(main,sub,ms){var b=$("banner");b.classList.remove("cd");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
@@ -407,6 +410,12 @@ function loop(ts){
    var cc=caveAt(ci);
    G.floaters.push({x:caveX(cc),y:yAtDist(cc.d),text:"🕳️ +150 ❤️ EXTRA LIFE!",t:G.t,big:true});
    banner("🕳️ BONUS CAVE!","+150 · ❤️ extra life ("+G.lives+")",1200);hud();}
+  /* beat-synced gates: cross on the beat for +25 */
+  var bpm=[138,104,82,168,156,148][G.tier]||138,beat=(G.t*bpm/60)%1;
+  var gi=Math.floor((G.progress-demoEnd())/(cpGap()/2));
+  if(gi>G.gateIdx&&G.progress>demoEnd()){G.gateIdx=gi;
+   if(beat<.45){G.bonus+=25;zap(1200,2400,.16,.05);
+    G.floaters.push({x:W/2,y:anchorY()-70,text:"🎵 ON BEAT +25",t:G.t,big:true});}}
   /* orbs */
   var i0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
   for(var oi=i0;oi<i0+6;oi++){if(G.orbsTaken[oi])continue;
@@ -451,6 +460,16 @@ function loop(ts){
  else if(G)draw();
 }
 
+function drawNeonHand(x,y,sc,col){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
+ ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle="rgba(34,211,238,.35)";
+ ctx.beginPath();
+ ctx.moveTo(-7,16);ctx.lineTo(-7,2);ctx.quadraticCurveTo(-14,-2,-12,-8);
+ ctx.quadraticCurveTo(-10,-13,-6,-10);ctx.lineTo(-4,-20);
+ ctx.quadraticCurveTo(-4,-25,0,-25);ctx.quadraticCurveTo(4,-25,4,-20);
+ ctx.lineTo(4,-9);ctx.quadraticCurveTo(8,-12,10,-8);ctx.lineTo(11,4);
+ ctx.quadraticCurveTo(11,13,6,16);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.arc(0,-19,2.4,0,7);ctx.fillStyle="#fff";ctx.fill();ctx.restore();}
 /* ---- drawing: deep neon ---- */
 function draw(){
  var tier=G?tierAt(G.progress):TIERS[0];
@@ -524,6 +543,19 @@ function draw(){
    ctx.setLineDash([]);ctx.shadowBlur=0;});
   ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.fillStyle="#fff";ctx.fillText("◆ "+c,W/2,cy-14);}
+ /* beat gates: neon posts pulse open on the beat */
+ var bpm2=[138,104,82,168,156,148][G.tier]||138,beat2=(G.t*bpm2/60)%1;
+ var open=.45+.55*Math.abs(Math.sin(beat2*Math.PI));
+ var gStart=Math.max(1,Math.floor((G.progress-H-demoEnd())/(cpGap()/2)));
+ for(var gg=gStart;gg<gStart+5;gg++){var gd=demoEnd()+gg*cpGap()/2,gy=yAtDist(gd);
+  if(gy<-40||gy>H+40||dualAmt(gd)>.45)continue;
+  var gx2=centerX(gd,0),gh=halfW(gd),gap=gh*(.35+.65*open);
+  ctx.save();ctx.strokeStyle=beat2<.45?"#4ade80":tier.edge;ctx.lineWidth=13;ctx.lineCap="round";
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=20;
+  ctx.beginPath();ctx.moveTo(gx2-gh,gy);ctx.lineTo(gx2-gap,gy);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(gx2+gap,gy);ctx.lineTo(gx2+gh,gy);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(gx2-gap,gy,6,0,7);ctx.arc(gx2+gap,gy,6,0,7);ctx.fill();
+  ctx.font="900 14px sans-serif";ctx.textAlign="center";ctx.fillText("🎵",gx2,gy-14);ctx.restore();}
  /* bonus caves: crystal alcoves off the path */
  var ci0=caveIndexNear(G.progress-H);
  for(var cii=ci0;cii<ci0+3;cii++){if(G.cavesTaken[cii])continue;
@@ -587,7 +619,7 @@ function draw(){
    ctx.fillStyle=held?"#fbbf24":"#22d3ee";ctx.fill();
    ctx.lineWidth=4;ctx.strokeStyle="#fff";
    ctx.shadowColor="#22d3ee";ctx.shadowBlur=16;ctx.stroke();ctx.shadowBlur=0;
-   ctx.font="23px serif";ctx.textAlign="center";ctx.fillText("👆",sx,sy+8);});}
+   drawNeonHand(sx,sy+8,1.35,lane<0?"#22d3ee":lane>0?"#f472b6":"#a78bfa");});}
  /* fingers: trail + rings */
  fingerList().forEach(function(f){
   var col=f.lane<0?"#22d3ee":(f.lane>0?"#f472b6":"#a78bfa");
