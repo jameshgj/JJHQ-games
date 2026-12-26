@@ -293,7 +293,7 @@ function fingerInCave(fl){
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0};}
 function banner(main,sub,ms){var b=$("banner");b.classList.remove("cd");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
@@ -383,16 +383,24 @@ function loop(ts){
  if(amt>.12)fl.forEach(function(f){if(f.lane===0){
    var fd0=distAtY(f.y);
    f.lane=Math.abs(f.x-centerX(fd0,-1))<=Math.abs(f.x-centerX(fd0,1))?-1:1;}});
- /* boss gate: hold progress until the second finger is in */
- G.gateHold=!!(G.started&&fl.length<2&&amt>.30); /* pause EARLY, while lanes still overlap: lift + reposition BOTH thumbs (James) */
- if(G.gateHold&&!G.gateAnnounced){G.gateAnnounced=true;
-  banner("⏸️ AUTO-PAUSED","👑 Lift up — both thumbs on the dots, take your time!",60000);}
- if(!G.gateHold)G.gateAnnounced=false;
+ /* boss gate — ONE transition only (James): the moment the split
+    starts, pause once, clear the finger, ask ONCE for both thumbs.
+    No warning-ask, no lift-ask, no first-thumb-ask: thumbs down -> 3-2-1 -> GO. */
+ if(G.started&&!G.over&&amt>.18&&G.gateStage===0){
+  G.gateStage=1;G.running=false;G.cdUntil=0;G.cdShown=0;
+  Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
+  G.fingers={};fl=[];
+  banner("⏸️ AUTO-PAUSED","👑 Both thumbs on the dots — take your time!",60000);
+  $("hint").hidden=false;
+  $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";}
+ if(amt<.08&&G.gateStage===2)G.gateStage=0; /* boss over: re-arm for next */
+ G.gateHold=(G.gateStage===1);
  /* boss 3-2-1: progress frozen, thumbs may slide, GO resumes eased */
  if(G.cdUntil){
   if(fl.length<(G.cdNeed||2)){G.cdUntil=0;G.cdShown=0;}
   else if(G.t>=G.cdUntil){var oneFinger=G.cdNeed===1;
    G.cdUntil=0;G.cdShown=0;G.running=true;G.mergeHold=false;
+   if(!oneFinger)G.gateStage=2;
    G.resumeT=G.t;G.graceUntil=G.t+1.1;$("hint").hidden=G.demoDone;
    banner(oneFinger?"😌 REST!":"👑 GO!",oneFinger?"Wide + gentle — catch your breath…":"One finger per lane — easing in…",1400);goBeep();}
   else{var cdN=Math.ceil((G.cdUntil-G.t)/CD_STEP);
@@ -417,7 +425,7 @@ function loop(ts){
   if(nextBoss<=G.progress)nextBoss+=bossCycle();
   if(nextBoss-G.progress<cpGap()&&G.bossWarned!==nextBoss){
    G.bossWarned=nextBoss;bossHorn();
-   banner("👑 BOSS SECTION","Get your second finger ready!",1600);}
+   banner("👑 BOSS AHEAD","",1100);}
   /* collision */
   if(G.t>G.graceUntil){
    for(var i=0;i<fl.length;i++){var fd=distAtY(fl[i].y);
@@ -702,10 +710,9 @@ cv.addEventListener("pointerdown",function(e){
   else if(need===2){startCountdown(2);}
   else if(G.mergeHold){startCountdown(1);}
   if((need!==2&&!G.mergeHold)||!G.started){G.running=true;G.graceUntil=G.t+.55;$("hint").hidden=G.demoDone;goBeep();}
- }else{
+ }else{ /* one thumb in — quiet hint, never a second ask */
   $("hint").hidden=false;
-  $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";
-  banner("⏸️ AUTO-PAUSED","👑 Lift up — both thumbs on the dots, take your time!",60000);
+  $("hint").textContent="👑 One more thumb…";
   tone(660,.15,0,"sine",.12);}
 },{passive:false});
 cv.addEventListener("pointermove",function(e){
@@ -725,6 +732,9 @@ function lift(e){
  if(G.mergeHold){G.running=false;$("hint").hidden=false;
   $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";
   banner("🎉 BOSS DONE!","Congrats! Back to ONE finger 👆",60000);}
+ else if(G.gateStage===1){G.running=false; /* still the same one transition */
+  $("hint").hidden=false;
+  $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";}
  else if(G.running||dualAmt(G.progress)>.30){G.running=false;
   $("hint").hidden=false;
   var boss=dualAmt(G.progress)>.30;
@@ -762,7 +772,7 @@ if(window.JJHQMusic)JJHQMusic.start(TIERS[0].theme);
 window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress),
  score:scoreNow(),cp:G.cp,running:G.running,started:G.started,over:G.over,
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
- demoDone:G.demoDone,mergeHold:G.mergeHold,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
+ demoDone:G.demoDone,mergeHold:G.mergeHold,gateStage:G.gateStage,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
  anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,bossLen:bossLen,bossCycle:bossCycle,cpGap:cpGap,dualAmt:dualAmt,restAmt:restAmt,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
