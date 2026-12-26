@@ -227,7 +227,7 @@ let AC=null,master=null,revNode=null;
 /* Realism pass (overnight audit, Battleships standard): layered cues
    (transient + body + breath/noise) into a generated workshop reverb,
    gentle compression only instead of the default heavy squash. */
-function audio(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1.15;const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=18;c.ratio.value=3.5;c.attack.value=.003;c.release.value=.18;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=9000;lp.Q.value=.2;master.connect(lp);lp.connect(c);c.connect(AC.destination)}if(AC.state==="suspended"){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{})}return AC}catch(e){return null}}
+function audio(){if(muted)return null;try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1.15;const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=18;c.ratio.value=3.5;c.attack.value=.003;c.release.value=.18;const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=9000;lp.Q.value=.2;master.connect(lp);lp.connect(c);c.connect(AC.destination)}if(AC.state==="interrupted"||AC.state==="suspended"){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{})}return AC}catch(e){return null}}
 function shopReverb(ac){if(revNode)return revNode;const dur=1.1,n=Math.floor(ac.sampleRate*dur),ir=ac.createBuffer(2,n,ac.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}revNode=ac.createConvolver();revNode.buffer=ir;const wet=ac.createGain();wet.gain.value=.3;const damp=ac.createBiquadFilter();damp.type="lowpass";damp.frequency.value=3600;revNode.connect(damp);damp.connect(wet);wet.connect(master);return revNode}
 function sendOut(ac,g,wetAmt){g.connect(master);if(wetAmt){const wg=ac.createGain();wg.gain.value=wetAmt;g.connect(wg);wg.connect(shopReverb(ac))}}
 function tone(f0,f1,d,type="sine",v=.25,when=0){const ac=audio();if(!ac)return;const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);sendOut(ac,g,.2);o.start(t);o.stop(t+d+.05)}
@@ -495,7 +495,7 @@ function syncControls(){if(!G)return;$("controls").style.display=(G.phase==="aim
  $("ctlLabel").textContent=G.bonusPhase?"🎁 Both items!":aimLabel(3);
  $("goBtn").textContent="BOWL! 🎁";showBend(G.ball.rolling)}
 function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)/1000||.016);last=t;if(!G)return;const b=G.ball;G.t+=dt;
- if(G.phase==="aim"){G.ball.x=0;G.aimT=(G.aimT||0)+dt;const w=2.7;G.aim=-Math.sin(G.aimT*w)*.85;
+ if(G.phase==="aim"){G.ball.x=0;G.aimT=(G.aimT||0)+dt;const w=innerWidth>=700?2.15:2.7;G.aim=-Math.sin(G.aimT*w)*.85;
   if(!G.bonusPhase){const swings=G.aimT*w/Math.PI,left=Math.max(0,3-Math.floor(swings));
    if(left!==G.aimLeft){G.aimLeft=left;$("ctlLabel").textContent=aimLabel(left);
     if(left>0){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}tone(880,880,.09,"square",.10)}}
@@ -844,7 +844,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -1146,4 +1146,8 @@ hero.insertBefore(scene,hero.firstChild);
  #s-over,#s-board,#s-how,#s-gear{max-width:860px}
 }
 </style>
-</body></html>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){#goBtn{min-height:96px;font-size:27px;padding:16px 44px}#ctlLabel{font-size:19px;padding:10px 14px}}
+
+</style></body></html>

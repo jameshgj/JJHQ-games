@@ -722,7 +722,7 @@ function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext
   var nd=NOISEBUF.getChannelData(0);
   for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
  }catch(e){}}
- if(AC&&AC.state==="suspended"){try{var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
+ if(AC&&AC.state==="interrupted"||AC.state==="suspended"){try{var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){})}catch(e){}}
  return AC}
 function sendOut(g){g.connect(MASTER);if(REV)g.connect(REV)}
 function tone(f,t0,dur,type,vol,glide){var a=ac();if(!a||!soundOn)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;
@@ -990,9 +990,9 @@ function winner(b){var dirs=[[0,1],[1,0],[1,1],[1,-1]];
 function boardFull(b){return b[0].every(function(v){return v})}
 /* ---------- server ---------- */
 function bucket(){return Math.floor((Date.now()-Date.UTC(2026,0,1))/600000)}
-function post(meta,runId){return postAs(myName()||"Someone",meta,runId)}
-function postAs(name,meta,runId){var body={game:"progressive-drawing-game",board:"connect4",name:name,
- score:bucket(),run_id:runId,played_at:new Date().toISOString(),meta:meta};
+function post(meta,runId,playedAt){return postAs(myName()||"Someone",meta,runId,playedAt)}
+function postAs(name,meta,runId,playedAt){var body={game:"progressive-drawing-game",board:"connect4",name:name,
+ score:bucket(),run_id:runId,played_at:playedAt||new Date().toISOString(),meta:meta};
  return fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(function(r){return r.json()}).catch(function(){return{ok:false}})}
 /* One rows fetch at a time (James, 25 Dec latency): concurrent
    callers share it, and a caller arriving mid-flight queues exactly
@@ -1313,11 +1313,21 @@ function sendReminder(g,btn){var me=myName(),opp=oppOf(g,me);if(!opp||!canRemind
  markNudged(opp,g);markReminded(g.gid);
  setTimeout(function(){if(typeof refreshLobby==="function")refreshLobby(true)},NUDGE_CD_MS+600);
  if(!g.reminders)g.reminders=[];
- var optimistic={by:me,to:opp,at:new Date().toISOString(),n:g.moves.length};
+ var at=new Date().toISOString();
+ var mid=window.JJHQ_RTC?JJHQ_RTC.mid("nudge"):"nudge-"+Date.now().toString(36);
+ var optimistic={by:me,to:opp,at:at,n:g.moves.length};
  g.reminders.push(optimistic);
  if(btn){btn.innerHTML=remindBtnInner(g,me,true)}
- post({t:"remind",gid:g.gid,to:opp,n:g.moves.length},
-  "c4-remind-"+g.gid+"-"+Date.now().toString(36)).then(function(res){
+ /* Nudge fast path (sheet row below stays the record): open direct
+    link pops their reminder now; toastKey pre-dismisses the same
+    sheet-poll reminder toast so it never doubles. Count = this
+    turn's reminders incl. this one, matching updates.js. */
+ var remCount=g.reminders.filter(function(r){return r.n===g.moves.length}).length;
+ if(typeof rtcFast==="function")rtcFast(opp,{kind:"nudge",action:"remind",
+  game:"connect-four",gid:g.gid,n:g.moves.length,mid:mid,at:at,
+  toastKey:"c4:"+g.gid+":remind:"+remCount+":"+at});
+ post({t:"remind",gid:g.gid,to:opp,n:g.moves.length,mid:mid,at:at},
+  "c4-remind-"+g.gid+"-"+Date.now().toString(36),at).then(function(res){
    if(res&&res.ok===false){g.reminders=g.reminders.filter(function(r){return r!==optimistic});
     try{var m=JSON.parse(localStorage.getItem("jjhq_c4_reminded")||"{}")||{};
      delete m[g.gid];localStorage.setItem("jjhq_c4_reminded",JSON.stringify(m))}catch(e){}
@@ -1345,7 +1355,10 @@ function deleteGame(g,after,btn,confirmed){var me=myName(),opp=oppOf(g,me);
  if(!btn&&!confirmed&&!confirm(finished?"Remove this finished game?"
    :opp?("Exit and delete? "+opp+" will be told."):"Delete this waiting game?"))return;
  hideGame(g.gid);
+ if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(["c4:"+g.gid+":"]);
  if(finished){if(after)after();else refreshLobby(true);return}
+ if(opp&&typeof rtcFast==="function")rtcFast(opp,{kind:"responded",
+  action:"delete",game:"connect-four",gid:g.gid});
  post({t:"delete",gid:g.gid,to:opp||null},
   "c4-delete-"+g.gid+"-"+me).then(function(){if(after)after();else refreshLobby(true)})}
 function noticeFor(g,me){
@@ -1456,8 +1469,10 @@ function paintLobby(rows,force){
    armedDelete={gid:null,until:0};paintSettings();show("s-settings")}});
  paintChallengeModal(challenges.length?challenges[0]:null);
  /* warm direct link for newest live game from lobby/entry */
- try{var live=mineLive.filter(function(g){return g.guest});
-  if(live.length&&typeof rtcEnsure==="function")rtcEnsure(live[0])}catch(e){}
+ try{var live=mineLive.filter(function(g){return g.guest||g.target});
+  if(live.length&&typeof rtcEnsure==="function"
+     &&!(mode&&mode.kind==="family"&&$("s-game").classList.contains("on")))
+   rtcEnsure(live[0])}catch(e){}
 }
 function refreshLobby(force){
  /* Instant ongoing games from cache, sync quietly behind (James,
@@ -1495,6 +1510,10 @@ function paintChallengeModal(g){
 }
 function acceptChallenge(gid){hideChallengeModal();joinGame(gid)}
 function denyChallenge(gid){hideChallengeModal();
+ var dg=lobbyGames&&lobbyGames[gid];
+ if(dg&&typeof rtcFast==="function")rtcFast(dg.host,{kind:"responded",
+  action:"decline",game:"connect-four",gid:gid});
+ if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(["c4:"+gid+":"]);
  post({t:"decline",gid:gid},"c4-decline-"+gid+"-"+myName()).then(refreshLobby)}
 /* No empty games (James, 24 Dec 15:16 PT): starting a game does
    NOT post anything yet. The board opens locally and the create
@@ -1628,25 +1647,77 @@ function newGame(side,targetOverride){
  paintGameBtns(g,me)}
 $("newElf").onclick=function(){ac();newGame("elf")};
 $("newSanta").onclick=function(){ac();newGame("santa")};
-function joinGame(gid){post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
+function joinGame(gid){
+ var jg=lobbyGames&&lobbyGames[gid];
+ if(jg&&typeof rtcFast==="function")rtcFast(jg.host,{kind:"responded",
+  action:"join",game:"connect-four",gid:gid});
+ if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(["c4:"+gid+":challenge:",
+  "c4:"+gid+":remind:"]);
+ post({t:"join",gid:gid,dev:deviceId()},"c4-join-"+gid+"-"+myName()).then(function(){sndJoin();openFamilyGame(gid)})}
 /* ---------- game screen ---------- */
 function hideChallengeModal(){var box=$("challengeModal");if(box){box.hidden=true;box.innerHTML=""}challengeModalGid=null}
 function openFamilyGame(gid){hideChallengeModal();mode={kind:"family",gid:gid};try{if(typeof lobbyGames!=="undefined"&&lobbyGames&&lobbyGames[gid]&&typeof rtcEnsure==="function")rtcEnsure(lobbyGames[gid])}catch(e){}lastMoveCount=-1;animatedMoves=-1;dropBusy=false;var cb=$("celebrate");if(cb){cb.hidden=true;cb.innerHTML=""}show("s-game");
  loadChallengePeople();refreshGame();startPoll(function(){if($("s-game").classList.contains("on")&&mode&&mode.kind==="family")return refreshGame()},"game")}
 /* ---------- direct link (WebRTC, sheet signalling + fallback) ---------- */
 var rtcLink=null,rtcGameId=null,rtcOpp=null,rtcStateLine="";
+var c4OppPresence={opp:null,live:null,at:0};
+function rtcFast(opp,obj){
+ if(!rtcLink||!rtcOpp||!opp||!eq(rtcOpp,opp))return false;
+ if(!rtcLink.sendFast)return false;
+ obj.to=opp;return rtcLink.sendFast(obj);
+}
+window.__jjhqRtcFast=function(opp,obj){return rtcFast(opp,obj)};
+function c4FastToast(msg){
+ var el=document.getElementById("c4FastToast");
+ if(!el){el=document.createElement("div");el.id="c4FastToast";
+  el.setAttribute("role","status");el.setAttribute("aria-live","polite");
+  el.style.cssText="position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:100001;width:min(92vw,420px);box-sizing:border-box;padding:13px 16px;border-radius:20px;background:linear-gradient(118deg,#067a3a,#0cb35c 60%,#c81e1e);color:#fff;font:800 17px system-ui,-apple-system,sans-serif;text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.6)";
+  document.body.appendChild(el)}
+ el.textContent=msg;el.hidden=false;
+ clearTimeout(c4FastToast._t);
+ c4FastToast._t=setTimeout(function(){el.hidden=true},6000);
+}
+function rtcOnFast(m,g,opp){
+ if(!m||!m.kind)return false;
+ if(m.kind==="presence"){
+  c4OppPresence={opp:opp,live:true,at:Date.now()};return true}
+ if(m.kind==="wave"||m.kind==="message"){
+  try{document.dispatchEvent(new CustomEvent("jjhq-rtc-wave",{detail:m}))}catch(e){}
+  return true}
+ if(m.kind==="nudge"&&m.action==="remind"&&m.gid){
+  var seen=[];try{seen=JSON.parse(localStorage.getItem("jjhq_c4_remind_seen")||"[]")||[]}catch(e){}
+  var rk="remind:"+m.gid+":"+(m.at||"");
+  if(seen.indexOf(rk)>=0||(m.mid&&seen.indexOf(m.mid)>=0))return true;
+  seen.push(rk);if(m.mid)seen.push(m.mid);
+  try{localStorage.setItem("jjhq_c4_remind_seen",JSON.stringify(seen.slice(-80)))}catch(e){}
+  if(window.JJHQ_RTC&&m.toastKey)JJHQ_RTC.toastDismiss(m.toastKey);
+  c4FastToast((m.from||opp)+" reminded you — your turn!");
+  try{sndDing()}catch(e){}
+  refreshLobby(true);
+  if(mode&&mode.kind==="family"&&mode.gid===m.gid)refreshGame();
+  return true}
+ if(m.kind==="invite"||m.kind==="responded"){
+  if(m.action==="join"||m.action==="decline"||m.action==="delete"){
+   if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(["c4:"+m.gid+":awaiting"])}
+  refreshLobby(true);
+  if(mode&&mode.kind==="family"&&mode.gid===m.gid)refreshGame();
+  return true}
+ return false;
+}
 function rtcPaint(){var el=$("sub");if(!el)return;
  var base=el.getAttribute("data-base")||"";
  el.innerHTML=esc(base)+(rtcStateLine?' <span id="rtcLine">'+esc(rtcStateLine)+"</span>":"")}
 function rtcEnsure(g){
- if(!g||!g.guest||g.over||!window.JJHQ_RTC||!myName())return;
- var opp=eq(g.host,myName())?g.guest:g.host;
+ if(!g||g.over||!window.JJHQ_RTC||!myName())return;
+ var opp=eq(g.host,myName())?(g.guest||g.target):g.host;
+ if(!opp)return;
  if(rtcLink&&rtcGameId===g.gid&&rtcOpp===opp)return;
  if(rtcLink)rtcLink.close();
  rtcGameId=g.gid;rtcOpp=opp;rtcStateLine="";
  rtcLink=JJHQ_RTC.connect({ep:EP,board:"rtc-c4-"+g.gid,me:myName(),opp:opp,
   initiator:eq(g.host,myName()),
   onMessage:function(m){
+   if(rtcOnFast(m,g,opp))return;
    if(!m||m.kind!=="c4-move"||m.gid!==g.gid)return;
    if(!mode||mode.kind!=="family"||mode.gid!==g.gid||!mode.g)return;
    var gg=mode.g,me=myName();
@@ -2040,6 +2111,8 @@ function playCol(col){ac();
    canPlay:false,sliderSide:other(side),winCells:null,lastCol:col});
   paintGameBtns(pg,myName());
   mode={kind:"family",gid:gid,g:pg,mySide:side};
+  if(target&&typeof rtcFast==="function")rtcFast(target,
+   {kind:"invite",action:"create",game:"connect-four",gid:gid});
   post({t:"create",gid:gid,side:side,target:target||undefined,dev:deviceId()},"c4-create-"+gid)
    .then(function(){return post({t:"move",gid:gid,col:col,n:0},"c4-move-"+gid+"-0")})
    .then(function(){sndJoin();openFamilyGame(gid)});
@@ -2066,6 +2139,8 @@ function playCol(col){ac();
   sub:familySub(g,myName()),canPlay:false,sliderSide:other(mode.mySide),winCells:(w||{}).cells,lastCol:col});
  paintGameBtns(g,myName());
  if(rtcLink&&rtcGameId===g.gid)rtcLink.send({kind:"c4-move",gid:g.gid,by:myName(),col:col,n:n,sentAt:Date.now()});
+ if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(["c4:"+g.gid+":remind:",
+  "c4:"+g.gid+":turn:","c4:"+g.gid+":challenge:"]);
  post({t:"move",gid:g.gid,col:col,n:n},"c4-move-"+g.gid+"-"+n).then(function(){refreshGame()});
 }
 /* Turn-reminder deep links (James, 24 Dec 15:27 PT): the site-wide
@@ -2263,7 +2338,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -2309,6 +2384,16 @@ try{
      played_at:new Date(now).toISOString(),
      meta:{kind:"wave",action:action,from_device:myDevice,from_name:myName,
            to_name:current.from,to_device:current.fromDevice||""}};
+   /* Wave fast path: same run_id over the direct link when one is
+      open to them; the sheet row below is still posted and the
+      receiver dedupes by run_id, so no double toast. Replying also
+      clears their hello from the homepage drawer/badge at once. */
+   try{if(window.__jjhqRtcFast)window.__jjhqRtcFast(current.from,
+     {kind:"wave",action:action,run_id:row.run_id,at:row.played_at,
+      from_name:myName,from_device:myDevice,to_name:current.from,
+      to_device:current.fromDevice||""});}catch(e){}
+   try{if(window.JJHQ_RTC)JJHQ_RTC.bellDismiss(
+     ["wave:"+current.from+"|"]);}catch(e){}
    try{fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain"},keepalive:true,body:JSON.stringify(row)}).catch(function(){});}catch(e){}
    playSound(action);
    try{if(navigator.vibrate)navigator.vibrate(action==="fart"?[50,40,80]:45);}catch(e){}
@@ -2335,7 +2420,7 @@ try{
    btns.forEach(function(b){b.disabled=false;});
    el.classList.add("show");
    playSound(act);
-   try{if(navigator.vibrate)navigator.vibrate(act==="fart"?[60,40,90]:60);}catch(e){}
+   try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(act==="fart"?[60,40,90]:60);}catch(e){}
    armTimer(14000);
  }
  function showNext(){
@@ -2369,6 +2454,20 @@ try{
      showNext();
    }).catch(function(){}).then(function(){polling=false;});
  }
+ document.addEventListener("jjhq-rtc-wave",function(e){
+   var m=e&&e.detail;if(!m||!m.run_id)return;
+   var seen=[];try{seen=JSON.parse(ls("jjhq_waves_seen")||"[]")||[];}catch(err){}
+   if(seen.indexOf(m.run_id)>=0)return;
+   seen.push(m.run_id);ss("jjhq_waves_seen",JSON.stringify(seen.slice(-500)));
+   var r={run_id:m.run_id,played_at:m.at||new Date().toISOString(),
+     name:m.from_name||m.from||"Someone",
+     meta:{kind:"wave",action:m.action||"wave",from_name:m.from_name||m.from,
+       from_device:m.from_device||"",to_name:m.to_name,to_device:m.to_device||""}};
+   if(showing&&current&&((r.meta.from_device&&r.meta.from_device===current.fromDevice)||
+      String(r.meta.from_name||"").toLowerCase()===current.from.toLowerCase())){
+     present(r);
+   }else{queue.push(r);showNext();}
+ });
  poll();setInterval(poll,10000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
@@ -2556,4 +2655,10 @@ if(box&&!document.getElementById('shareBtn')){
 }
 
 </style>
-</body></html>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){#s-name .card,#s-lobby .lobbyConsole{max-width:780px;margin-left:auto;margin-right:auto}#s-name input.name,#s-name button{max-width:780px;margin-left:auto;margin-right:auto;display:block;width:100%}#s-name input.name,#s-lobby input.name{min-height:66px;font-size:21px;padding:14px 18px}#s-game #dropSlider{height:60px}}
+@media(min-width:700px) and (orientation:portrait){.wrap{max-width:min(97vw,920px)}#s-game{--frame:min(100%,calc((100dvh - 292px)*1.14))}}
+@media(min-width:700px) and (orientation:landscape){#s-game{--frame:min(100%,calc((100dvh - 208px)*1.06))}#sliderPiece{width:56px!important;height:56px!important}}
+
+</style></body></html>

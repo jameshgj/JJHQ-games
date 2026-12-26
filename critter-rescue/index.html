@@ -986,47 +986,51 @@ var LEVELS = [
    hazards:[{x:170,y:795,w:100,h:26}],
    teach:{icon:"👑🏆", title:"Grand Master HQ", text:"The ultimate rescue: dig, bash, build stairs over the pool, the belt carries everyone back left, then build over the brambles AND the last pool home. One Digger, one Basher, four Builders — no waste! Save 19 of 20! ⏱"},
    hint:"Dig ⛏️ bash 🔨 build 💦 belt 🎢 🌵+💦!" },
-/* ---- EXTREME levels 31-35 (Dec 25): Lemmings-style scarcity — exact
-   skill counts (ablation-verified: one fewer of any job fails), quota
-   total-1 with three stars only for saving ALL, faster spawn, sealed
-   routes (steel/screen ends, no bypass drops), scripted-solution
-   sim proof in ~/workspace/critter-extreme/ ---- */
-{ name:"No Spares!", extreme:true, total:18, quota:17, spawnEvery:1.2, hatch:{x:80,y:125}, exit:{x:405,y:900}, timeLimit:125,
-  skills:{digger:1,basher:1,builder:4,blocker:1}, water:[{x:235,y:487,w:90,h:36},{x:190,y:632,w:90,h:36}],
-  shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(0,360,440,34),R(360,252,54,108),R(80,505,400,34),R(40,650,300,34),R(40,775,440,34),R(0,900,480,60)],
-  hazards:[{x:170,y:775,w:100,h:26},{x:180,y:900,w:100,h:26}],
-  teach:{icon:"🔥",title:"EXTREME: No Spares!",text:"EXTREME levels! Every job counts — exactly enough, no spares. Dig, bash, build over two pools and two bramble patches, and block the crowd before the pool drop. Save 17 of 18 — save ALL 18 for three stars! ⏱"},
-  hint:"Dig ⛏️ bash 🔨 build 💦 block 🛑 build 💦 🌵 🌵 🧱!" },
-{ name:"Gate Keeper", extreme:true, total:16, quota:15, spawnEvery:1.2, hatch:{x:80,y:115}, exit:{x:405,y:900}, timeLimit:130,
-  skills:{climber:1,builder:3,basher:1,blocker:1}, water:[{x:300,y:442,w:90,h:36},{x:0,y:718,w:72,h:40},{x:205,y:667,w:90,h:36}],
-  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,440,34),R(140,560,340,34),R(140,500,42,60,GATE),R(240,470,42,90),R(40,685,340,34),R(140,810,340,34),R(0,900,480,60)],
+/* ---- EXTREME levels 31-35 (reworked 26 Dec, ~5x harder): quota =
+   save EVERY critter (one loss fails), exact skill counts with no
+   spares (ablation-verified: one fewer of any job cannot save all),
+   7-9 sequential mandatory stages each, faster spawn, tighter clock,
+   no iPad easing, 3 stars only for beating par. Sealed routes:
+   steel/gate/screen ends, no bypass drops, builder-return loops
+   land safe. Scripted-solution proof: __critterTest hard[30..34]
+   saves all within the clock using every job. ---- */
+{ name:"No Spares!", extreme:true, total:22, quota:22, spawnEvery:1.05, hatch:{x:80,y:125}, exit:{x:405,y:900}, timeLimit:118, par:108,
+  skills:{digger:3,basher:1,builder:4,blocker:1}, water:[{x:235,y:487,w:90,h:36},{x:190,y:632,w:90,h:36}],
+  shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(0,360,440,34),R(360,252,54,108),R(80,505,400,34),R(40,650,440,34),R(40,775,440,34),R(40,667,42,108,STEEL),R(0,900,480,60)],
+  hazards:[{x:240,y:775,w:50,h:26},{x:340,y:900,w:50,h:26}],
+  teach:{icon:"🔥",title:"EXTREME: No Spares!",text:"EXTREME, reworked — save EVERY critter, one loss and it is over! Dig, bash, build over the pool, block the drop, build, dig, build over brambles, dig again, build home. Nine exact jobs, no spares. Beat par for three stars! ⏱"},
+  hint:"Dig ⛏️ bash 🔨 build 💦 block 🛑 build 💦 dig ⛏️ 🌵 dig ⛏️ 🌵!" },
+{ name:"Gate Keeper", extreme:true, total:20, quota:20, spawnEvery:0.95, hatch:{x:80,y:115}, exit:{x:405,y:900}, timeLimit:122, par:112,
+  skills:{climber:1,builder:3,basher:1,blocker:1,digger:3}, water:[{x:300,y:442,w:90,h:36},{x:240,y:667,w:65,h:36}],
+  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,440,34),R(140,560,340,34),R(140,500,42,60,GATE),R(240,470,42,90),R(40,685,440,34),R(140,800,340,34),R(140,692,42,108,STEEL),R(0,900,480,60)],
   gates:[{id:0,x:170,y:207,w:42,h:108},{id:1,x:140,y:500,w:42,h:60}],
   switches:[{x:388,y:315,gate:0},{x:425,y:460,gate:1}],
-  hazards:[{x:220,y:810,w:100,h:26}],
-  teach:{icon:"🔥🍬",title:"EXTREME: Gate Keeper",text:"Two candy gates! A Climber scout stomps the first button behind the steel. The second button hides beyond a pool — build stairs over it, stomp it, drop down, bash through the dirt wall and march through the second gate. Then block before the pool drop, build over the pool and the brambles home. No spare jobs! Save 15 of 16 — all 16 for three stars! ⏱"},
-  hint:"Scout 🧗 build 💦 button 🍬 bash 🔨 block 🛑 build 💦 🌵!" },
-{ name:"Brolly Panic", extreme:true, total:16, quota:15, spawnEvery:1.15, hatch:{x:80,y:105}, exit:{x:405,y:900}, timeLimit:70,
-  skills:{floater:32,builder:1,blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
-  shapes:[R(0,160,300,34),R(150,470,330,34),R(150,362,42,108,GATE),R(40,605,300,34),R(0,900,480,60)],
-  gates:[{id:0,x:150,y:362,w:42,h:108}], switches:[{x:240,y:470,gate:0}],
-  teach:{icon:"🔥☂️",title:"EXTREME: Brolly Panic",text:"Two huge drops and EXACTLY enough brollies — every critter needs one for EACH drop, even the Blocker and the Builder! Float down, stomp the gate button, block before the pool drop, build over the pool, brollies on again, and float home. Save 15 of 16 — all 16 for three stars! ⏱"},
-  hint:"☂️ everyone, button 🍬, block 🛑, build 💦, ☂️ everyone again!" },
-{ name:"Steel Prison", extreme:true, total:18, quota:17, spawnEvery:1.2, hatch:{x:80,y:115}, exit:{x:405,y:900}, timeLimit:85,
-  skills:{climber:1,miner:1,builder:3}, water:[{x:90,y:682,w:80,h:36}],
-  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,480,110),R(40,700,440,34),R(0,840,440,34),R(200,780,42,60,STEEL),R(0,900,480,60)],
+  hazards:[{x:285,y:800,w:50,h:26}],
+  teach:{icon:"🔥🍬",title:"EXTREME: Gate Keeper",text:"Save EVERY critter! A Climber scout stomps the first gate button behind the steel. Build over the pool, stomp the second button, drop and bash the dirt wall, dig down between gate and wall, block the drop, build over the pool, dig, build over brambles, dig home. No spare jobs! ⏱"},
+  hint:"Scout 🧗 build 💦 button 🍬 bash 🔨 dig ⛏️ block 🛑 build 💦 dig ⛏️ 🌵 dig ⛏️!" },
+{ name:"Brolly Panic", extreme:true, total:16, quota:16, spawnEvery:1.0, hatch:{x:80,y:105}, exit:{x:405,y:900}, timeLimit:64, par:56,
+  skills:{floater:46,builder:3,blocker:1,digger:1}, water:[{x:380,y:412,w:50,h:36},{x:0,y:882,w:70,h:36},{x:180,y:882,w:65,h:36}],
+  shapes:[R(0,160,300,34),R(150,430,290,34),R(150,322,42,108,STEEL),R(140,670,340,34),R(140,610,42,60,GATE),R(0,900,480,60)],
+  gates:[{id:0,x:140,y:562,w:42,h:108}], switches:[],
+  hazards:[{x:195,y:670,w:40,h:26}],
+  teach:{icon:"🔥☂️",title:"EXTREME: Brolly Panic",text:"Save EVERY critter — exactly 46 brollies for three drops each, and the builders and blocker need theirs too! Float down, build over the pool, dig through, build over the brambles AND the candy gate, float down, block before the pool, build home. Fast clock! ⏱"},
+  hint:"☂️ everyone, build 💦, dig ⛏️, build 🌵🍬, ☂️, block 🛑, build 💦!" },
+{ name:"Steel Prison", extreme:true, total:22, quota:22, spawnEvery:0.9, hatch:{x:80,y:115}, exit:{x:70,y:900}, timeLimit:90, par:81,
+  skills:{climber:1,miner:1,builder:4,basher:1}, water:[{x:90,y:682,w:50,h:36}],
+  shapes:[R(0,170,300,34),R(170,315,310,34),R(330,207,36,108,STEEL),R(170,207,42,108,GATE),R(0,460,480,110),R(40,700,440,34),R(0,840,440,34),R(90,732,42,108),R(200,780,42,60,STEEL),R(0,900,480,60)],
   gates:[{id:0,x:170,y:207,w:42,h:108}], switches:[{x:388,y:315,gate:0}],
-  hazards:[{x:340,y:840,w:80,h:26}],
-  teach:{icon:"🔥🧱",title:"EXTREME: Steel Prison",text:"Scout over the steel for the gate button, mine through the thick floor and build stairs over the pool. Then build over the steel block AND the brambles. One scout, one miner, three builders — no spares! Save 17 of 18 — all 18 for three stars! ⏱"},
-  hint:"Scout 🧗 mine ⚒️ build 💦 steel 🧱 🌵!" },
-{ name:"Twin Extreme", extreme:true, total:22, quota:21, spawnEvery:0.8, hatch:{x:70,y:115}, exit:{x:405,y:900}, timeLimit:75,
+  hazards:[{x:295,y:700,w:50,h:26},{x:320,y:840,w:55,h:26}],
+  teach:{icon:"🔥🧱",title:"EXTREME: Steel Prison",text:"Save EVERY critter — and HOME is on the LEFT! Scout over the steel for the gate button, mine the thick floor so you land right, build over brambles then the pool, drop, bash the dirt wall, build over the steel block and the last brambles, march left home. No spares! ⏱"},
+  hint:"Scout 🧗 mine ⚒️ build 🌵 💦 bash 🔨 steel 🧱 🌵 home LEFT!" },
+{ name:"Twin Extreme", extreme:true, total:26, quota:26, spawnEvery:0.8, hatch:{x:70,y:115}, exit:{x:70,y:900}, timeLimit:92, par:86,
   hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
-  skills:{climber:1,miner:1,blocker:1,builder:2}, water:[{x:0,y:853,w:72,h:40},{x:270,y:802,w:90,h:36}],
-  shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,670,310,34),R(40,820,400,34),R(0,900,480,60)],
+  skills:{climber:1,miner:1,blocker:1,builder:3,digger:1}, water:[{x:120,y:322,w:70,h:36}],
+  shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,670,310,34),R(40,775,440,34),R(40,667,42,108,STEEL),R(0,900,480,60)],
   gates:[{id:0,x:60,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
   conveyors:[{x:170,y:670,w:310,dir:-1,speed:72}],
-  hazards:[{x:220,y:670,w:70,h:26}],
-  teach:{icon:"🔥🥚🥚",title:"EXTREME: Twin Extreme",text:"Twenty-two critters, two hatches, fast! Scout over the steel for the gate button, mine the thick floor, build stairs over the brambles on the belt, ride it down, block before the pool drop, then build over the pool home. Save 21 of 22 — all 22 for three stars! ⏱"},
-  hint:"Scout 🧗 mine ⚒️ build 🌵 belt 🎢 block 🛑 build 💦!" }
+  hazards:[{x:220,y:670,w:70,h:26},{x:205,y:900,w:50,h:26}],
+  teach:{icon:"🔥🥚🥚",title:"EXTREME: Twin Extreme",text:"Twenty-six critters, two hatches, save EVERY one — HOME is on the LEFT! Scout over the steel, build over the pool before the gate drop, mine the thick floor, build over the belt brambles, block to turn everyone right, dig down, build over the last brambles home. No spares! ⏱"},
+  hint:"Scout 🧗 build 💦 mine ⚒️ build 🌵 belt 🎢 block 🛑 dig ⛏️ 🌵 home LEFT!" }
 ];
 
 /* ---------------- engine ---------------- */
@@ -1546,7 +1550,8 @@ function stepGame(g,dt){
 }
 function starsFor(g){
   if(g.saved<g.lv.quota) return 0;
-  var two=Math.ceil((g.lv.quota+g.lv.total)/2), three=g.lv.extreme?g.lv.total:Math.max(two+1,g.lv.total-1);
+  if(g.lv.extreme) return (g.lv.par&&g.t<=g.lv.par)?3:2; /* EXTREME: quota=ALL; 3 stars = beat par */
+  var two=Math.ceil((g.lv.quota+g.lv.total)/2), three=Math.max(two+1,g.lv.total-1);
   if(g.saved>=three) return 3;
   if(g.saved>=two) return 2;
   return 1;
@@ -1757,6 +1762,13 @@ function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){}
 /* ---------------- progress ---------------- */
 function loadProgress(){
   try{
+    var cur=storeGet("critter_progress_v4");
+    if(cur){ var q=JSON.parse(cur);
+      if(q&&q.v===4) return {v:4,unlocked:q.unlocked||1,stars:q.stars||{},best:q.best||{}};
+    }
+    /* EXTREME rework (26 Dec): versioned key. Migrate normal progress
+       (levels 1-30) from the old key; old EXTREME completion (31-35)
+       is cleared so the new levels start fresh. Old key left untouched. */
     var p=JSON.parse(storeGet("critter_progress")||"{}");
     var unlocked=p.unlocked||1;
     if(p.v!==3){ /* levels 16-30 redone with traps/pools/blockers (Dec 24):
@@ -1765,14 +1777,16 @@ function loadProgress(){
       if(p.best) for(var bk in p.best) if(parseInt(bk,10)>=15) delete p.best[bk];
       unlocked=Math.min(unlocked,16);
     }
-    /* levels 11-20 added Dec 24: finishing level 10 unlocks 11 even
-       for heroes who finished before the new levels existed */
-    if(p.stars){ for(var k in p.stars) if(p.stars[k]>0) unlocked=Math.max(unlocked,Math.min(LEVELS.length,parseInt(k,10)+2)); }
-    return { v:3, unlocked:unlocked, stars:p.stars||{}, best:p.best||{} };
-  }catch(e){ return {v:3,unlocked:1,stars:{},best:{}}; }
+    if(p.stars) for(var ek in p.stars) if(parseInt(ek,10)>=30) delete p.stars[ek];
+    if(p.best) for(var eb in p.best) if(parseInt(eb,10)>=30) delete p.best[eb];
+    unlocked=Math.min(unlocked,31); /* at most EXTREME level 31 open */
+    if(p.stars){ for(var k in p.stars) if(p.stars[k]>0) unlocked=Math.max(unlocked,Math.min(31,parseInt(k,10)+2)); }
+    return { v:4, unlocked:unlocked, stars:p.stars||{}, best:p.best||{} };
+  }catch(e){ return {v:4,unlocked:1,stars:{},best:{}}; }
 }
 var progress=loadProgress();
-function saveProgress(){ storeSet("critter_progress",JSON.stringify(progress)); }
+function saveProgress(){ storeSet("critter_progress_v4",JSON.stringify(progress)); }
+saveProgress(); /* persist the v4 migration straight away */
 function totalBest(){
   var s=0; for(var k in progress.best) s+=progress.best[k]||0; return s;
 }
@@ -2652,10 +2666,12 @@ function buildLevelGrid(){
 function showStep(i){
   currentLevel=i;
   var lv=LEVELS[i];
-  $("stepIcon").textContent=lv.teach.icon;
+  var icEl=$("stepIcon"); icEl.textContent=lv.teach.icon;
+  var icN=[...lv.teach.icon].filter(function(ch){return ch!=="\uFE0F";}).length;
+  icEl.style.fontSize=icN>=3?"clamp(2.7rem,12vw,4.3rem)":icN===2?"clamp(3.4rem,15vw,5.2rem)":"clamp(4.5rem,20vw,7rem)";
   $("stepTitle").textContent="Level "+(i+1)+": "+lv.teach.title.replace(/^New job: /,"");
   $("stepText").textContent=lv.teach.text;
-  $("stepMission").textContent=(lv.extreme?"🔥 EXTREME · ":"")+"🏠 Save "+lv.quota+" of "+lv.total+" critters"+(lv.extreme?" · ⭐⭐⭐ save ALL "+lv.total:"")+(lv.timeLimit?" · ⏱ "+Math.floor(lv.timeLimit/60)+":"+(lv.timeLimit%60<10?"0":"")+(lv.timeLimit%60):"");
+  $("stepMission").textContent=(lv.extreme?"🔥 EXTREME · ":"")+"🏠 Save "+lv.quota+" of "+lv.total+" critters"+(lv.extreme?" — EVERY critter! · ⭐⭐⭐ beat "+Math.floor(lv.par/60)+":"+(lv.par%60<10?"0":"")+(lv.par%60):"")+(lv.timeLimit?" · ⏱ "+Math.floor(lv.timeLimit/60)+":"+(lv.timeLimit%60<10?"0":"")+(lv.timeLimit%60):"");
   showScreen("step");
 }
 function isPortraitPhone(){
@@ -2683,7 +2699,7 @@ function defaultView(){
 }
 function startLevel(i){
   currentLevel=i;
-  G=createGame(i,false);
+  G=createGame(i,false);if(innerWidth>=700&&G.lv&&!G.lv.extreme)G.lv=Object.assign({},G.lv,{timeLimit:G.lv.timeLimit?Math.round(G.lv.timeLimit*1.3):G.lv.timeLimit,spawnEvery:G.lv.spawnEvery?G.lv.spawnEvery*1.15:G.lv.spawnEvery});
   selectedSkill=null; paused=false; speedMul=1; finishShown=false; updateHud._doneHinted=false;
   hoverCritter=null; pickedCritter=null;
   $("hudLevel").textContent=(i+1)+" · "+G.lv.name;
@@ -2802,6 +2818,11 @@ function hudInsets(r){
      slack at the TOP (ground flush with the screen bottom), so on
      phones the whole control cluster sits in sky above the hatch.
      The critter-top-fall CSS mirrors this. */
+  /* iPad: reserve the left candy-cane margin for the action rail
+     (26 Dec) so it never obscures the playfield. The world is
+     height-limited on iPad, so this shifts it right, same size.
+     Phones keep the top row and zero insets. */
+  if(r.width>=700&&r.height>=600) return { top:0, bottom:0, left:108, right:0 };
   return { top:0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
@@ -3629,7 +3650,7 @@ $("resetBtn").onclick=function(){
     setTimeout(function(){ resetArmed=false; $("resetBtn").textContent="Reset progress"; },3500);
     return;
   }
-  progress={v:3,unlocked:1,stars:{},best:{}}; saveProgress();
+  progress={v:4,unlocked:1,stars:{},best:{}}; saveProgress();
   resetArmed=false; this.textContent="Reset progress";
   toast("Fresh adventure! 🐾"); refreshEntry();
 };
@@ -3827,36 +3848,45 @@ window.__critterTest=function(){
     jobPick(g,f,"p1","builder",at(505,345,385,-1),"minX");
     jobPick(g,f,"blk","blocker",at(650,52,72,-1),"minX");
     jobPick(g,f,"p2","builder",at(650,160,185,1),"maxX");
-    jobPick(g,f,"b1","builder",at(775,275,300,-1),"minX");
-    jobPick(g,f,"b2","builder",at(900,140,165,1),"maxX"); };
+    jobPick(g,f,"dig2","digger",at(650,325,355,1),"maxX");
+    jobPick(g,f,"b1","builder",at(775,340,370,-1),"minX");
+    jobPick(g,f,"dig3","digger",at(775,120,150,-1),"minX");
+    jobPick(g,f,"b3","builder",at(900,255,285,1),"maxX"); };
   hard[31]=function(g,f){
     job(g,f,"climb","climber",at(315,270,325,1));
-    jobPick(g,f,"p1","builder",at(460,270,295,1),"maxX");
+    jobPick(g,f,"p1","builder",at(460,270,300,1),"maxX");
+    jobPick(g,f,"bash","basher",at(560,290,325,-1),"minX");
+    jobPick(g,f,"dig","digger",at(560,195,225,-1),"minX");
     jobPick(g,f,"blk","blocker",at(685,95,135,-1),"minX");
-    jobPick(g,f,"p2","builder",at(685,175,200,1),"maxX");
-    jobPick(g,f,"br","builder",at(810,325,350,-1),"minX");
-    jobPick(g,f,"bash","basher",at(560,290,325,-1),"minX"); };
+    jobPick(g,f,"p2","builder",at(685,170,200,1),"maxX");
+    jobPick(g,f,"dig2","digger",at(685,400,430,1),"maxX");
+    jobPick(g,f,"hz","builder",at(800,325,355,-1),"minX");
+    jobPick(g,f,"dig3","digger",at(800,190,220,-1),"minX"); };
   hard[32]=function(g,f){
     g.critters.forEach(function(c){
-      if(!c.floater&&c.y<200&&(c.state==="walker"||c.state==="faller"))
-        assignSkill(g,c,"floater");
-      else if(!c.floater&&c.y>560&&c.y<640&&(c.state==="walker"||c.state==="blocker"))
-        assignSkill(g,c,"floater");
+      if(!c.floater&&c.state==="walker"&&c.y<720) assignSkill(g,c,"floater");
     });
-    jobPick(g,f,"blk","blocker",at(605,52,72,-1),"minX");
-    jobPick(g,f,"pool","builder",at(605,175,200,1),"maxX"); };
+    jobPick(g,f,"p1","builder",at(430,310,340,1),"maxX");
+    jobPick(g,f,"dig","digger",at(430,240,270,-1),"minX");
+    jobPick(g,f,"hz","builder",at(670,225,255,-1),"minX");
+    jobPick(g,f,"blk","blocker",at(900,95,125,-1),"minX");
+    jobPick(g,f,"p2","builder",at(900,110,140,1),"maxX"); };
   hard[33]=function(g,f){
     job(g,f,"climb","climber",at(315,270,325,1));
-    job(g,f,"mine","miner",at(460,150,230,1));
-    jobPick(g,f,"pool","builder",at(700,205,230,-1),"minX");
-    jobPick(g,f,"steel","builder",at(840,120,150,1),"maxX");
-    jobPick(g,f,"br","builder",at(840,290,315,1),"maxX"); };
+    job(g,f,"mine","miner",at(460,330,360,1));
+    jobPick(g,f,"br","builder",at(700,395,425,-1),"minX");
+    jobPick(g,f,"pool","builder",at(700,195,225,-1),"minX");
+    jobPick(g,f,"bash","basher",at(840,55,85,1),"maxX");
+    jobPick(g,f,"steel","builder",at(840,150,180,1),"maxX");
+    jobPick(g,f,"hz","builder",at(840,275,305,1),"maxX"); };
   hard[34]=function(g,f){
     job(g,f,"climb","climber",at(340,240,295,1));
+    jobPick(g,f,"pool340","builder",at(340,198,228,-1),"minX");
     jobPick(g,f,"mine","miner",at(485,260,320,1),"maxX");
-    jobPick(g,f,"br","builder",at(670,315,355,-1),"minX");
-    jobPick(g,f,"blk","blocker",at(820,110,145,-1),"minX");
-    jobPick(g,f,"pool","builder",at(820,225,255,1),"maxX"); };
+    jobPick(g,f,"br","builder",at(670,318,358,-1),"minX");
+    jobPick(g,f,"blk","blocker",at(775,108,145,-1),"minX");
+    jobPick(g,f,"dig","digger",at(775,400,448,1),"maxX");
+    jobPick(g,f,"hz","builder",at(900,305,335,-1),"minX"); };
   for(var hi=10;hi<35;hi++) results.push(runSim(hi,hard[hi]));
   /* Blocker regression: a wall on both sides, either facing */
   var bg=createGame(1,true), bOk=true;
@@ -4840,5 +4870,33 @@ body[data-screen="entry"] .brand{display:none}
 <script>/* skill icons live in the top HUD row (James, 26 Dec) */
 (function(){var bar=document.getElementById('skillBar'),hud=document.querySelector('.canvas-wrap .hud');
 if(bar&&hud)hud.appendChild(bar);})();</script>
-</body>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px) and (min-height:600px){.canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{width:66px;height:66px}.canvas-wrap .skill-btn .ic svg{width:32px;height:32px}.hud .ctl-btn{min-width:58px;min-height:58px}#screen-step.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 40px)}}
+
+</style>
+<style id="critter-ipad-rail-intro">/* iPad action rail + intro icons (26 Dec): on iPad the skill
+   icons live in a LEFT rail in the candy-cane margin; hudInsets()
+   reserves 108px so the rail never obscures the playfield.
+   Phones keep the top row exactly. Intro teach icons sit in a
+   pill that grows with the icon count — never over the title. */
+.step .big-ic{width:max-content;max-width:94vw;height:auto;min-width:118px;min-height:118px;
+ padding:10px 22px;margin-bottom:16px;border-radius:999px;white-space:nowrap;line-height:1.15}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud .skill-bar{position:fixed;z-index:30;
+  left:calc(12px + env(safe-area-inset-left,0px));right:auto;
+  top:50%;bottom:auto;transform:translateY(-50%);
+  flex:none;flex-direction:column;flex-wrap:nowrap;gap:8px;
+  align-items:center;justify-content:center;width:84px;max-width:84px;
+  padding:10px 7px;border-radius:28px;
+  background:rgba(23,58,107,.30);border:1px solid rgba(255,255,255,.35);
+  box-shadow:0 8px 22px rgba(23,58,107,.28);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+ .canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+  flex:0 0 auto;width:66px;max-width:66px;height:66px;border-radius:19px}
+ .canvas-wrap .hud .skill-btn.sel{transform:translateX(3px)}
+ .canvas-wrap.no-skills .hud .skill-bar{display:none}
+ #screen-step.on{min-height:calc(100dvh - 84px)}
+}
+</style></body>
 </html>

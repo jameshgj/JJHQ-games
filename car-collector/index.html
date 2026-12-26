@@ -436,7 +436,26 @@
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */main{max-width:920px}.entry-scene{height:min(80dvh,780px);border-radius:32px}@media(min-width:700px){.entry-scene{height:min(84dvh,900px)}.entry-title h1{font-size:76px}}</style></head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */main{max-width:920px}.entry-scene{height:min(80dvh,780px);border-radius:32px}@media(min-width:700px){.entry-scene{height:min(84dvh,900px)}.entry-title h1{font-size:76px}}</style><style id="wow-deep">/* Deep-wow 26 Dec: trip quests + collector levels, passenger warning */
+body:has(#screen-home.active) #top-title{visibility:hidden}
+.entry-scene{height:min(61dvh,720px)}
+.quest-card{margin:12px auto 0;max-width:560px;background:linear-gradient(135deg,#fff7ed,#ffedd5);border:3px solid #fb923c;border-radius:22px;padding:10px 16px;text-align:center;box-shadow:0 10px 24px rgba(154,52,18,.18);color:#7c2d12}
+.quest-card .qt{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:19px}
+.quest-card .qs{font-weight:800;font-size:14px;color:#9a3412}
+.warn-pill{margin:10px auto 0;max-width:560px;display:flex;align-items:center;justify-content:center;gap:8px;background:#7f1d1d;color:#fff;font-weight:900;font-size:15px;border-radius:999px;padding:9px 16px;text-align:center}
+.warn-pill svg{flex:none}
+#quest-chip{display:none;background:#7c2d12;color:#ffedd5;border-radius:999px;padding:5px 12px;font-weight:900;font-size:14px}
+#quest-chip.on{display:inline-block}
+#quest-chip.done{background:#166534;color:#dcfce7}
+#quest-finish{font-weight:900;font-size:17px;margin-top:10px;color:#9a3412}
+@media(max-height:920px){.finish-emoji{font-size:34px!important;line-height:1}.finish-card{padding:10px 14px;margin-bottom:8px}
+.finish-title{font-size:30px!important;margin:2px 0}.finish-score{font-size:40px!important;line-height:1.05}
+.stat-grid{margin-top:8px}.rarest{margin-top:8px!important;font-size:16px}
+#quest-finish{margin-top:6px;font-size:16px}.endboard{margin:0 0 8px;padding:8px 12px}
+.finish-btns{display:flex;flex-direction:row;gap:10px}.finish-btns .big-btn{min-height:54px;font-size:21px}.bd-slot .sdot{width:14px;height:14px}.bd-slot .nm{font-size:11px}.bd-slot .ct{font-size:10px}.finish-btns>*{flex:1}
+.breakdown{margin-top:8px!important;gap:5px}.bd-slot{padding:4px 1px;font-size:11px}}
+@media(min-width:700px){.entry-scene{height:min(76dvh,840px)}}
+</style></head>
 <body>
 
 <header id="topbar">
@@ -895,6 +914,7 @@ function updateShelf(counts){
   });
 }
 function updateHUD(result,entry){
+  if(window.__questHud)__questHud(result);
   $("score-big").innerHTML=result.score+" <small>points</small>";
   $("cars-count").textContent="🚗 "+result.cars+(result.cars===1?" car":" cars")+
     " · 🌈 "+result.unique+"/12 · 🧩 "+(result.combos||0)+" combos";
@@ -1738,6 +1758,7 @@ function finishTrip(){
   var duration=Date.now()-startedAt;
   stopFeeds();
   var result=scoreState(collects);
+  if(window.__questFinish)result=__questFinish(result);
   /* best trip (real trips only) */
   var prev=bestTrip(), isBest=false;
   if(!demo && result.cars>0 && (!prev || result.score>prev.score)){
@@ -2328,5 +2349,83 @@ try{
 })();
 </script><script src="../updates.js" defer></script>
 <script src="../music.js"></script><script>JJHQMusic.start("carcollector")</script><script src="../updates.js" defer></script>
-</body>
+<script id="wow-deep-js">/* Trip quests + Collector levels: one quest at a time, it stays until
+   beaten, targets grow each level (every 3 quests). +150 bonus lands in
+   the trip score (best/board included); practice trips never save. */
+(function(){
+"use strict";
+function done(){try{return parseInt(localStorage.getItem("cc_quests_done")||"0",10)||0;}catch(e){return 0;}}
+function level(){return 1+Math.floor(done()/3);}
+var QUESTS=[
+ {label:function(lv){return "Catch "+(5+2*(lv-1))+" cars in one trip";},
+  goal:function(lv){return 5+2*(lv-1);},prog:function(r){return r.cars;}},
+ {label:function(lv){return "Spot "+Math.min(8,3+lv-1)+" different colours";},
+  goal:function(lv){return Math.min(8,3+lv-1);},prog:function(r){return r.unique;}},
+ {label:function(){return "Catch a red car";},
+  goal:function(lv){return lv>=3?2:1;},prog:function(r){return r.counts.red||0;}},
+ {label:function(lv){return "Make "+(2+lv-1)+" new type-colour combos";},
+  goal:function(lv){return 2+lv-1;},prog:function(r){return r.combos||0;}},
+ {label:function(){return "Build a streak of 3 quick catches";},
+  goal:function(lv){return lv>=3?4:3;},
+  prog:function(r){var m=0;(r.entries||[]).forEach(function(e){if(!e.ignored&&e.streak>m)m=e.streak;});return m;}},
+ {label:function(){return "Find a rare colour (yellow, pink or purple)";},
+  goal:function(){return 1;},
+  prog:function(r){return (r.counts.yellow||0)+(r.counts.pink||0)+(r.counts.purple||0);}}
+];
+function quest(){return QUESTS[done()%QUESTS.length];}
+var celebrated=false;
+function renderEntry(){
+  var home=document.getElementById("screen-home");if(!home)return;
+  var card=document.getElementById("quest-card");
+  if(!card){
+    card=document.createElement("div");card.id="quest-card";card.className="quest-card";
+    var warn=document.createElement("div");warn.className="warn-pill";
+    warn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2Z" fill="#fbbf24" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><rect x="11" y="9" width="2" height="6" fill="#7f1d1d"/><circle cx="12" cy="17.4" r="1.2" fill="#7f1d1d"/></svg><span>Passenger seat only — never play while driving!</span>';
+    var chip=home.querySelector(".best-chip");
+    home.insertBefore(card,chip||null);home.appendChild(warn);
+  }
+  var q=quest(),lv=level();
+  card.innerHTML='<div class="qt">🎯 Trip quest · Collector Lv '+lv+'</div>'
+    +'<div class="qs">'+q.label(lv)+' — bonus +150</div>';
+}
+window.__questHud=function(result){
+  var chip=document.getElementById("quest-chip");
+  if(!chip){chip=document.createElement("span");chip.id="quest-chip";
+    var row=document.getElementById("score-row");if(row)row.appendChild(chip);}
+  var q=quest(),lv=level(),goal=q.goal(lv),prog=Math.min(goal,q.prog(result));
+  chip.className="on"+(prog>=goal?" done":"");chip.id="quest-chip";
+  chip.textContent=(prog>=goal?"🎯 Quest done! +150":"🎯 Quest "+prog+"/"+goal);
+  if(prog>=goal&&!celebrated){celebrated=true;
+    if(typeof toast==="function")toast("🎯 QUEST COMPLETE!","+150 bonus at the end of the trip");
+    if(typeof confetti==="function")confetti(true);}
+  if(result.cars===0)celebrated=false;
+};
+window.__questFinish=function(result){
+  var q=quest(),lv=level(),goal=q.goal(lv),prog=q.prog(result);
+  var line=document.getElementById("quest-finish");
+  if(!line){line=document.createElement("p");line.id="quest-finish";
+    var rarest=document.getElementById("rarest-line");
+    if(rarest&&rarest.parentNode)rarest.parentNode.insertBefore(line,rarest);}
+  if(typeof demo!=="undefined"&&demo){
+    line.textContent=prog>=goal?"🎯 Quest would be complete — practice trips don't count it."
+      :"🎯 Quest: "+Math.min(prog,goal)+"/"+goal+" (practice)";
+    return result;
+  }
+  if(prog>=goal){
+    result.score+=150;result.total=result.score;
+    try{localStorage.setItem("cc_quests_done",String(done()+1));}catch(e){}
+    var nl=level();
+    line.textContent="🎯 Quest complete! +150"+(nl>lv?" · Collector Lv "+nl+"! 🎉":" · Next quest unlocked!");
+  }else{
+    line.textContent="🎯 Quest: "+Math.min(prog,goal)+"/"+goal+" — "+q.label(lv)+" (try again next trip!)";
+  }
+  celebrated=false;renderEntry();
+  return result;
+};
+renderEntry();
+var home=document.getElementById("screen-home");
+if(home)new MutationObserver(function(){if(home.classList.contains("active"))renderEntry();})
+  .observe(home,{attributes:true,attributeFilter:["class"]});
+})();
+</script></body>
 </html>

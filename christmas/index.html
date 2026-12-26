@@ -832,7 +832,7 @@ function audio(){
   var nd=NOISEBUF.getChannelData(0);
   for(var j=0;j<nd.length;j++)nd[j]=Math.random()*2-1;
  }
- if(AC&&AC.state==="suspended")AC.resume().catch(function(){});
+ if(AC&&AC.state==="interrupted"||AC.state==="suspended")AC.resume().catch(function(){});
  return AC;
 }
 function aout(node){node.connect(MASTER);node.connect(REV)}
@@ -963,8 +963,9 @@ function renderBaubles(){
     38px floor meant L6 tap area was barely smaller than L1. Now the tap
     area itself shrinks hard per level (Normal 56px -> 26px, ~24px late
     round); the visible ball fills more of it so it stays seeable. */
- var floorPx=!cfg||cfg.difficulty==="easy"?34:cfg.difficulty==="hard"?21:24;
- var size=Math.max(floorPx,(d.px+14)*lvl.size*scale);
+ var tab=innerWidth>=700?Math.min(1.45,innerWidth/575):1;
+ var floorPx=(!cfg||cfg.difficulty==="easy"?34:cfg.difficulty==="hard"?21:24)*tab;
+ var size=Math.max(floorPx,(d.px+14)*lvl.size*scale*tab);
  $("baubles").style.setProperty("--ballInset",Math.max(6,18-((cfg?cfg.level:levelSel)-1)*2.4)+"%");
  var softCount=blaze?BAUBLES.length:Math.min(BAUBLES.length,Math.floor(total()/2));
  var soft={};SOFT_ORDER.slice(0,softCount).forEach(function(id){soft[id]=1});
@@ -2335,7 +2336,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -2606,5 +2607,9 @@ body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{
 }
 
 </style>
-</body>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){#gameBtns button{min-height:68px;font-size:19px}.obStep h2{font-size:46px}.obStep .obSub{font-size:21px}.obStep button{min-height:68px;font-size:21px}}
+
+</style></body>
 </html>
