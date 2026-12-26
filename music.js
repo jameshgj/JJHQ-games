@@ -66,9 +66,20 @@ T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",
 T.leaderboards={bpm:132,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:3,duck:.9,
  chords:[[50,[62,66,69]],[43,[55,59,62]],[47,[59,62,66]],[45,[57,61,64]],[50,[62,66,69]],[43,[55,59,62]],[45,[57,61,64]],[50,[62,66,69]]],
  mel:[[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1.5],[3.5,81,.5]],[[0,79,1],[1,74,1],[2,71,1],[3,74,1]],[[0,78,.5],[.5,81,.5],[1,83,1],[2,78,2]],[[0,81,1],[1,76,1],[2,73,1],[3,76,1]],[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1],[3,88,1]],[[0,86,1.5],[1.5,83,.5],[2,79,1],[3,74,1]],[[0,76,1],[1,81,1],[2,85,1],[3,81,1]],[[0,86,3],[3,74,1]]]};
+/* Nerf Targets — target-range bounce: bright marimba lead over plucked
+   chords, woodblock ticks, swung walking feel. Ducks on wall/phone. */
+T.nerf={bpm:124,bpb:4,swing:.1,lead:"marimba",accomp:"pluck",pad:"strings",perc:"wood",bed:null,wet:.22,decay:1.6,duck:.2,walk:true,
+ chords:[[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,66]],[43,[55,59,62]],[48,[60,64,67]],[41,[53,57,60]],[50,[57,62,66]]],
+ mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,76,1],[1,72,1],[2,76,1],[3,79,1]],[[0,81,1.5],[1.5,79,.5],[2,76,1],[3,72,1]],[[0,74,2],[2,78,1],[3,74,1]],[[0,74,1],[1,79,1],[2,86,1],[3,83,1]],[[0,79,1],[1,76,1],[2,72,1],[3,76,1]],[[0,77,1],[1,72,1],[2,69,1],[3,72,1]],[[0,74,4]]]};
+/* Red Light Green Light — creeping music-box tiptoe in A minor:
+   sparse box lead over plucked steps, woodblock ticks like a robot
+   counting, cave bed. Ducks hard in play so beeps/voice stay clear. */
+T.redlight={bpm:92,bpb:4,lead:"box",accomp:"pluck",pad:"strings",perc:"wood",bed:"cave",wet:.42,decay:3.2,duck:.12,sparse:true,
+ chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[40,[52,56,59]],[45,[57,60,64]],[38,[50,53,57]],[43,[55,59,62]],[40,[52,56,59]]],
+ mel:[[[0,69,1],[1,72,1],[2,76,1.5],[3.5,75,.5]],[[0,72,2],[2,69,1],[3,65,1]],[[0,67,1],[1,72,1],[2,76,2]],[[0,75,1],[1,71,1],[2,68,2]],[[0,69,1],[1,72,1],[2,76,1],[3,81,1]],[[0,79,1.5],[1.5,74,.5],[2,69,2]],[[0,71,1],[1,74,1],[2,79,1],[3,74,1]],[[0,76,1],[1,71,1],[2,68,2]]]};
 T.humbird=T.humbird1;
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
- elf:"#s-game.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active"};
+ elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":name}
 function mutedFor(name){
@@ -83,6 +94,8 @@ function mutedFor(name){
   if(name==="humbird"){var h=JSON.parse(ls("voiceFlappyBird.v2")||"{}");return !!(h.muted||(h.store&&h.store.muted))}
   if(name==="rawr"){var r=JSON.parse(ls("rawrBurgerSaveV1")||"{}");return !!r.muted}
   if(name==="connectfour")return ls("c4_sound")==="0";
+  if(name==="nerf"){var n=JSON.parse(ls("nerf-settings-v1")||"{}");return n.sound===false}
+  if(name==="redlight"){var rl=JSON.parse(ls("rlgl-settings")||"{}");return !!rl.muted}
   if(name==="leaderboards"||name==="home")return ls("jjhq_sound_off")==="1";
  }catch(e){}
  return false}
@@ -212,7 +225,7 @@ function chain(ac,th){
 var cur=null;
 function visible(el){if(!el)return false;var s=getComputedStyle(el);
  return s.display!=="none"&&s.visibility!=="hidden"&&el.getClientRects().length>0}
-var MENU={critter:"#screen-entry",minecraft:"#menuOverlay",humbird:"#start-overlay,#warm-menu,#over-menu",rawr:"#startBtn"};
+var MENU={critter:"#screen-entry",minecraft:"#menuOverlay",humbird:"#start-overlay,#warm-menu,#over-menu",rawr:"#startBtn",redlight:"#startOverlay:not([hidden]),#endOverlay:not([hidden])"};
 function ducked(name){
  name=baseName(name);
  if(MENU[name]){try{var ms=document.querySelectorAll(MENU[name]);

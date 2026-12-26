@@ -4112,6 +4112,160 @@ try{
  document.addEventListener("visibilitychange",function(){if(!document.hidden)poll();});
 }catch(e){}
 })();
-</script><script src="../updates.js" defer></script>
+</script><script src="../music.js"></script><script>JJHQMusic.start("redlight")</script>
+<style id="jjhq-redlight-entry">/* Red Light entry to current JJHQ standards (25 Dec 2026):
+   full-screen animated robot-eye scene, glass Play circle centred,
+   unified chrome (home top-right, gear, how), settings sheet,
+   local-best chip (family board purged while unreleased — no dead
+   board exposed, name never asked: homepage-only). */
+#startOverlay{overflow:hidden;padding:0;
+ background:
+  radial-gradient(70% 42% at 50% 30%,rgba(255,34,51,.16),transparent 65%),
+  radial-gradient(80% 40% at 50% 108%,rgba(0,230,118,.14),transparent 65%),
+  linear-gradient(180deg,#070a12 0%,#040607 55%,#03130b 100%)}
+#startOverlay::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+ background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.025) 3px 4px);
+ animation:rlScan 7s linear infinite}
+@keyframes rlScan{from{background-position:0 0}to{background-position:0 120px}}
+#startOverlay .card{height:100dvh;max-width:640px;margin:0 auto;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:0;
+ padding:calc(70px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#startRobot{width:min(64vw,36dvh,320px);margin:0;animation:rlBob 4.5s ease-in-out infinite}
+@keyframes rlBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+#startOverlay h1{font-size:clamp(32px,9.5vw,56px);margin-top:10px}
+#startOverlay .tagline{margin-top:10px;font-size:clamp(13px,3.8vw,16px)}
+#startOverlay .row-btns{margin-top:20px;align-items:center}
+#cameraBtn{width:76px!important;height:76px!important;min-width:76px;min-height:76px;border-radius:50%!important;
+ padding:0!important;display:grid!important;place-items:center;font-size:0!important;color:#fff;overflow:hidden;flex:0 0 auto;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.38),rgba(0,200,110,.42) 58%,rgba(0,160,90,.30))!important;
+ border:2px solid rgba(255,255,255,.55)!important;
+ box-shadow:0 10px 26px rgba(0,30,16,.45),0 0 34px rgba(0,230,118,.35),inset 0 2px 0 rgba(255,255,255,.4),inset 0 -8px 16px rgba(0,0,0,.18)!important;
+ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
+ animation:rlPlayBob 2.6s ease-in-out infinite;text-shadow:none!important}
+#cameraBtn svg{width:34px;height:34px;display:block;filter:drop-shadow(0 3px 5px rgba(0,40,20,.65))}
+#cameraBtn:active{transform:scale(.94)}
+@keyframes rlPlayBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+#rlPlayCap{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:12px;letter-spacing:.26em;color:var(--dim);margin-top:10px}
+#rlBestChip{margin-top:14px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:999px;
+ background:linear-gradient(180deg,rgba(255,209,102,.20),rgba(255,170,0,.10));border:1.5px solid rgba(255,209,102,.65);
+ color:#ffe9a8;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px;letter-spacing:.08em;
+ box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#startOverlay .version-stamp{display:none}
+#redoSetupBtn{min-height:44px;padding:10px 18px}
+/* unified chrome: home top-right, gear left of it, how left of gear */
+#startOverlay .jjhq-home,#settingsBtn,#rlHowBtn{position:fixed!important;top:calc(14px + env(safe-area-inset-top,0px))!important;
+ z-index:95!important;width:48px!important;height:48px!important;min-width:48px;min-height:48px;border-radius:50%!important;
+ padding:0!important;margin:0!important;display:grid!important;place-items:center;
+ background:rgba(255,255,255,.14)!important;border:2px solid rgba(200,200,200,.45)!important;
+ box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.3)!important;
+ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);
+ font-size:21px!important;color:#fff}
+#startOverlay .jjhq-home{right:14px!important;left:auto!important}
+#startOverlay .jjhq-home .jjhq-ginger-home{width:32px;height:32px}
+#settingsBtn{right:70px!important;left:auto!important}
+#rlHowBtn{right:126px!important;left:auto!important;font-weight:800}
+#startOverlay .corner-btns{position:static}
+/* settings: compact sheet, everything visible, no page scroll */
+#settingsPanel{position:fixed;z-index:96;left:50%;transform:translateX(-50%);
+ top:calc(72px + env(safe-area-inset-top,0px));width:min(94vw,480px);
+ max-height:calc(100dvh - 88px - env(safe-area-inset-top,0px));overflow-y:auto;margin:0;
+ border-radius:18px;padding:4px 16px 16px;background:rgba(8,12,16,.985);
+ box-shadow:0 24px 60px rgba(0,0,0,.7)}
+#settingsPanel .settings-extras{margin-top:12px}
+#settingsPanel .setting{margin-top:12px}
+#settingsPanel .row-btns{margin-top:14px}
+#settingsPanel .privacy{margin-top:12px}
+#settingsPanel details.g3{display:none}
+#lbBtn,#lbBtnEnd,#winEntry{display:none!important}
+/* how sheet */
+#rlHow{position:fixed;inset:0;z-index:97;display:grid;place-items:center;padding:18px;
+ background:rgba(2,4,6,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#rlHow[hidden]{display:none!important}
+#rlHowCard{width:min(94vw,460px);max-height:calc(100dvh - 36px);overflow-y:auto;border-radius:20px;
+ background:rgba(8,12,16,.97);border:1px solid var(--line);padding:22px 22px 18px;text-align:left;
+ box-shadow:0 24px 60px rgba(0,0,0,.7)}
+#rlHowCard h2{font-size:24px;letter-spacing:.18em;text-align:center;margin:0 0 14px}
+#rlHowCard .step{display:flex;gap:12px;align-items:flex-start;margin:12px 0;font-size:16px;line-height:1.45}
+#rlHowCard .n{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+ background:rgba(0,230,118,.16);border:1.5px solid var(--green);color:#c9ffe2;font-weight:800}
+#rlHowCard .note{font-family:"IBM Plex Mono",monospace;color:var(--dim);font-size:12.5px;line-height:1.6;margin:14px 0 0}
+#rlHowClose{width:100%;min-height:52px;margin-top:16px;border-radius:12px;font-weight:800;letter-spacing:.18em;
+ background:var(--green);color:#02120a;border:2px solid var(--green);font-size:16px}
+/* 44px targets everywhere audited */
+.hud-btn{min-width:44px;min-height:44px}
+#setupCamBtn{min-height:44px}
+#guideBackBtn,#guideCancelBtn{min-width:48px;min-height:48px}
+@media(max-height:640px){#startRobot{width:min(52vw,30dvh)}#startOverlay h1{font-size:30px}
+ #cameraBtn{width:64px!important;height:64px!important;min-width:64px;min-height:64px}#cameraBtn svg{width:29px;height:29px}}
+@media(orientation:landscape) and (max-height:600px){
+ #startOverlay .card{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:28px;padding-top:calc(64px + env(safe-area-inset-top,0px))}
+ #startRobot{width:min(34vw,52dvh)}#startOverlay h1{font-size:clamp(26px,5vw,40px)}
+ #startOverlay .tagline{flex-basis:100%}#startOverlay .row-btns{margin-top:12px}}
+@media(prefers-reduced-motion:reduce){#startRobot,#cameraBtn,#startOverlay::before{animation:none}}
+</style>
+<script>(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* glass Play: triangle only, label for screen readers */
+var play=$("cameraBtn");
+if(play){play.setAttribute("aria-label","Play — 6 quick steps");
+ play.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 10.5v27c0 2.4 2.6 3.9 4.7 2.7l20-13.5c1.9-1.3 1.9-4.1 0-5.4l-20-13.5c-2.1-1.2-4.7.3-4.7 2.7z" fill="#fff"/></svg>';
+ var cap=document.createElement("div");cap.id="rlPlayCap";cap.textContent="6 QUICK STEPS";
+ play.parentNode.appendChild(cap);}
+/* minimal goal line */
+var tag=document.querySelector("#startOverlay .tagline");
+if(tag)tag.innerHTML="MOVE ON <b style='color:var(--green)'>GREEN</b> · FREEZE ON <b style='color:var(--red)'>RED</b><br>TOUCH THE BIG BUTTON TO WIN!";
+/* local best chip — board is purged while unreleased, so no dead
+   leaderboard chip; wins counted on this device only, no name asked */
+function best(){try{return JSON.parse(localStorage.getItem("rlgl-local-best")||"{}")}catch(e){return{}}}
+function paintChip(){var b=best(),chip=$("rlBestChip");if(!chip)return;
+ chip.textContent=b.wins?("🏆 "+b.wins+(b.wins===1?" WIN":" WINS")+" ON THIS DEVICE"):"🏆 NO WINS YET — BE FIRST!";}
+var chip=document.createElement("div");chip.id="rlBestChip";chip.setAttribute("role","status");
+var row=document.querySelector("#startOverlay .row-btns");
+if(row)row.parentNode.insertBefore(chip,row.nextSibling);
+paintChip();
+/* count a local win once per results showing (finishers present) */
+var counted=false;
+new MutationObserver(function(){
+ var end=$("endOverlay"),fo=$("finishOrder");
+ if(end&&!end.hidden&&fo&&fo.children.length&&!counted){counted=true;
+  var b=best();b.wins=(b.wins||0)+1;
+  try{localStorage.setItem("rlgl-local-best",JSON.stringify(b))}catch(e){}
+  paintChip();}
+ var wr=$("winRows");if(wr&&wr.children.length)wr.innerHTML="";/* name never asked */
+ if(end&&end.hidden)counted=false;
+}).observe(document.body,{attributes:true,subtree:true,attributeFilter:["hidden"]});
+/* settings extras: How / Share / Sound (Board hidden while unreleased) */
+var extras=document.querySelector("#settingsPanel .settings-extras");
+var howBtn=document.createElement("button");howBtn.id="howBtn";howBtn.type="button";
+howBtn.textContent="？ How";howBtn.setAttribute("aria-label","How to play");
+if(extras)extras.insertBefore(howBtn,extras.firstChild);
+var priv=document.querySelector("#settingsPanel .privacy");
+if(priv)priv.textContent="CAMERA IS CHECKED ON THIS DEVICE ONLY — VIDEO IS NEVER RECORDED OR SENT.";
+/* how sheet + chrome button */
+var how=document.createElement("div");how.id="rlHow";how.hidden=true;
+how.setAttribute("role","dialog");how.setAttribute("aria-label","How to play");
+how.innerHTML='<div id="rlHowCard"><h2>HOW TO PLAY</h2>'
+ +'<div class="step"><span class="n">1</span><span>Prop the phone up facing the players. The camera is the judge.</span></div>'
+ +'<div class="step"><span class="n">2</span><span><b style="color:var(--green)">GREEN LIGHT — GO!</b> Creep towards the phone.</span></div>'
+ +'<div class="step"><span class="n">3</span><span><b style="color:var(--red)">RED LIGHT — STOP!</b> Freeze like a statue. The beep warns you first — moving after it costs a heart.</span></div>'
+ +'<div class="step"><span class="n">4</span><span>Touch the big button on the phone to win!</span></div>'
+ +'<p class="note">NO CAMERA? GEAR ⚙ → REFEREE MODE — A GROWN-UP JUDGES. CAMERA IS CHECKED ON THIS DEVICE ONLY; VIDEO IS NEVER RECORDED OR SENT. MIRRORING TO A TV? TURN SIDEWAYS, SILENT SWITCH OFF, VOLUME UP.</p>'
+ +'<button id="rlHowClose" type="button">GOT IT</button></div>';
+document.body.appendChild(how);
+function openHow(){how.hidden=false;$("rlHowClose").focus()}
+function closeHow(){how.hidden=true}
+howBtn.addEventListener("click",openHow);
+$("rlHowClose").addEventListener("click",closeHow);
+how.addEventListener("click",function(e){if(e.target===how)closeHow()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeHow()});
+var chromeHow=document.createElement("button");chromeHow.id="rlHowBtn";chromeHow.type="button";
+chromeHow.textContent="？";chromeHow.setAttribute("aria-label","How to play");
+chromeHow.addEventListener("click",openHow);
+var card=document.querySelector("#startOverlay .card");
+if(card)card.appendChild(chromeHow);
+})();
+</script>
+<script src="../updates.js" defer></script>
 </body>
 </html>
