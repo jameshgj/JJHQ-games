@@ -704,7 +704,7 @@ function audio(){
       for(i=0;i<nlen;i++)nd[i]=Math.random()*2-1;
     }catch(e){masterGain=null;REV=null;}
   }
-  if(AC&&(AC.state==="suspended"||AC.state==="interrupted")){
+  if(AC&&(AC.state==="interrupted"||AC.state==="suspended"||AC.state==="interrupted")){
     try{var pr=AC.resume();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}}
   return AC;}
 function outNode(){return masterGain||AC.destination;}
@@ -3164,7 +3164,7 @@ try{
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
    try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   if(AC.state==="interrupted"||AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -3376,5 +3376,11 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 }
 
 </style>
-</body>
+<style id="jjhq-ipad-easy">/* iPad easier (James, 26 Dec): extra space = bigger targets/gaps, gentler difficulty. Phone <700 untouched. */
+
+@media(min-width:700px){.choice-grid{height:min(70dvh,740px);gap:22px}}
+@media(min-width:700px) and (orientation:portrait){.book{max-width:min(97vw,920px)}}
+@media(min-width:700px) and (orientation:landscape){.book{max-width:min(98vw,1420px)}.scene-wrap{margin:6px 12px 0}}
+
+</style></body>
 </html>

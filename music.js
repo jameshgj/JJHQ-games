@@ -47,7 +47,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=2)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=3)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -63,6 +63,8 @@
     if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
     else if(contexts.indexOf(ctx)>=0)return ctx;
     contexts.push(ctx);
+    try{if(localStorage.getItem("jjhq_sound_off")==="1"&&ctx.state==="running")
+      ctx.suspend()}catch(e){}
     try{ctx.addEventListener("statechange",function(){
       if(ctx.state==="interrupted"||ctx.state==="suspended"){
         /* Interruption may still be active: retry as it ends,
@@ -72,11 +74,17 @@
       }})}catch(e){}
     return ctx}
   function resumeOne(ctx){
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
     try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
       var p=ctx.resume();
       if(p&&p.catch)p.catch(function(){retry(ctx,600)})}}catch(e){}}
   function unlockSession(force){
-    if(micGame||document.hidden)return;
+    /* Mic games: only claim playback session when mic is not live
+       (HumBird Tap mode / mic off) — claiming it mid-capture can
+       kill iOS mic input, but excluding Tap left silent-switch
+       muting with no recovery (James, 26 Dec). */
+    if(document.hidden)return;
+    if(micGame&&document.querySelector("#mic-btn.on,.mic-on,[data-mic=on]"))return;
     var now=Date.now();
     if(!force&&now-lastUnlock<4000)return;
     lastUnlock=now;
@@ -92,6 +100,7 @@
     }catch(e){}}
   function resumeAll(fromGesture){
     if(fromGesture)lastGesture=Date.now();
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
@@ -102,7 +111,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:2,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:3,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -135,6 +144,8 @@
       if(typeof origResume==="function"){
         Orig.prototype.resume=function(){
           track(this);
+          try{if(localStorage.getItem("jjhq_sound_off")==="1")
+            return Promise.resolve()}catch(e){}
           var p;
           try{p=origResume.apply(this,arguments)}catch(e){throw e}
           /* A resume issued mid-interruption rejects/no-ops and
@@ -172,7 +183,53 @@
   window.addEventListener("focus",function(){resumeAll(false)});
   window.addEventListener("pageshow",function(){resumeAll(false);
     contexts.forEach(function(c){retry(c,400)})});
+  /* Watchdog (26 Dec): iOS can interrupt a context with no
+     statechange reaching us (route change, mic session flip).
+     After the player has interacted once, a stuck context is
+     resumed within 2s with no tap needed. Mute is gain, so
+     this can never un-mute a muted game. */
+  setInterval(function(){
+    if(document.hidden)return;
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
+    if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
+    for(var i=0;i<contexts.length;i++)
+      if(contexts[i].state!=="running"&&contexts[i].state!=="closed")
+        resumeOne(contexts[i]);
+  },2000);
+  /* Global obvious mute (James, 26 Dec): same top control on
+     homepage + every game; suspends all tracked contexts so SFX
+     silence too, unmute resumes + unlocks. */
+  function globalMuted(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}}
+  function paintMuteBtn(){var b=document.getElementById("jjhq-global-mute");
+    if(!b)return;var m=globalMuted();
+    b.textContent=m?"🔇":"🔊";b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
+    b.setAttribute("aria-pressed",m?"true":"false");
+    b.setAttribute("aria-label",m?"Sound off — tap to turn sound on":"Sound on — tap to mute");
+    b.style.background=m?"rgba(190,40,40,.92)":"rgba(20,24,48,.72)";}
+  function applyGlobalMute(){
+    if(globalMuted()){contexts.forEach(function(c){
+      try{if(c.state==="running")c.suspend()}catch(e){}});}
+    else{resumeAll(true);unlockSession(true);}
+    paintMuteBtn();}
+  function injectMuteBtn(){
+    if(document.getElementById("jjhq-global-mute")||!document.body)return;
+    var b=document.createElement("button");
+    b.id="jjhq-global-mute";b.type="button";
+    b.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));"+
+      "right:118px;z-index:99990;width:46px;height:46px;padding:0;"+
+      "border:2px solid rgba(255,255,255,.65);border-radius:50%;"+
+      "color:#fff;font:800 20px system-ui,sans-serif;cursor:pointer;"+
+      "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)";
+    b.addEventListener("click",function(e){e.stopPropagation();
+      try{localStorage.setItem("jjhq_sound_off",globalMuted()?"0":"1")}catch(err){}
+      applyGlobalMute();});
+    document.body.appendChild(b);paintMuteBtn();
+    if(globalMuted())applyGlobalMute();}
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",injectMuteBtn);
+  else injectMuteBtn();
 })();
+
 var M=function(m){return 440*Math.pow(2,(m-69)/12)};
 /* chords: [bassMidi, [chordMidi...]]  melody bars: [beat,midi,beats] */
 var T={
@@ -327,6 +384,12 @@ function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":(/^fingerin
 function mutedFor(name){
  name=baseName(name);
  try{
+  /* Global mute (James, 26 Dec): explicit global choice overrides
+     every per-game persisted mute, so one obvious top control can
+     always reactivate sound (HumBird's buried persisted mute). */
+  var g=ls("jjhq_sound_off");
+  if(g==="1")return true;
+  if(g==="0")return false;
   if(name==="battleships")return ls("jjhq_bs_muted")==="true";
   if(name==="brighton")return ls("brighton_seagull_muted")==="1";
   if(name==="critter")return ls("critter_muted")==="1";
@@ -508,11 +571,13 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
+ var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.989, "fingering2": 1.0, "fingering3": 1.072, "fingering4": 1.059, "fingering5": 0.861, "fingering6": 0.912, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
-  if(!ducked(cur.name))return MENU_LEVEL;
+  var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
+  if(!ducked(cur.name))return MENU_LEVEL*tr;
   if(cur.duckOverride!==null&&cur.duckOverride!==undefined)
-   return MENU_LEVEL*Math.max(0,Math.min(1,cur.duckOverride));
-  return cur.th.duck===0?0:MENU_LEVEL*Math.max(.62,Math.min(.85,cur.th.duck*2.2))}
+   return MENU_LEVEL*tr*Math.max(0,Math.min(1,cur.duckOverride));
+  return cur.th.duck===0?0:MENU_LEVEL*tr*Math.max(.62,Math.min(.85,cur.th.duck*2.2))}
  function tick(){
   if(!cur)return;
   /* iOS interruption recovery: a phone call / Siri / voice clip can
@@ -523,7 +588,7 @@ function start(name){
      Also resume before started once the player has interacted
      at all (26 Dec: an interrupted context with started=false
      was never retried by the tick, only by the next tap). */
-  if(ac.state!=="running"&&!document.hidden&&
+  if(ac.state!=="running"&&!document.hidden&&ls("jjhq_sound_off")!=="1"&&
      (cur.started||(navigator.userActivation&&
       navigator.userActivation.hasBeenActive))){
    try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}}
@@ -536,7 +601,7 @@ function start(name){
  }
  function gesture(){
   if(!cur)return;
-  if(ac.state!=="running"){try{var p=ac.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  if(ac.state!=="running"&&ls("jjhq_sound_off")!=="1"){try{var p=ac.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
   if(!cur.unlocked){cur.unlocked=true;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}

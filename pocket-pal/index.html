@@ -2268,5 +2268,73 @@ try{
 }catch(e){}
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("pocketpal")</script><script src="../updates.js" defer></script>
+<style id="wow-pocket">
+body{background-image:radial-gradient(circle at 12% 18%,rgba(255,143,171,.28) 0 34px,transparent 36px),radial-gradient(circle at 88% 12%,rgba(255,217,60,.32) 0 26px,transparent 28px),radial-gradient(circle at 84% 86%,rgba(111,216,174,.26) 0 40px,transparent 42px)}
+.mini-egg{width:min(74vw,340px)}
+.shell{box-sizing:border-box;width:min(96vw,380px);padding:40px 30px 26px}.lcd{box-sizing:border-box;width:94%;max-width:94%}.buttons{max-width:100%}
+@media(min-width:700px){.mini-egg{width:min(52vw,470px)}#app{max-width:820px}.tagline{font-size:22px}}
+.big-play{animation:wowPulse 2.2s infinite}
+@keyframes wowPulse{0%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(255,143,171,.5)}70%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 16px rgba(255,143,171,0)}100%{box-shadow:0 6px 0 rgba(0,0,0,.18),0 0 0 0 rgba(255,143,171,0)}}
+.wow-quest{margin:12px auto 4px;max-width:520px;background:rgba(255,255,255,.85);border:3px solid rgba(125,31,69,.18);border-radius:22px;padding:12px 16px;text-align:left;box-shadow:0 10px 24px rgba(90,20,45,.14);color:#5c2440}
+.wow-quest.warn{background:#fff3d6;border-color:#f0a81c}
+.wow-quest h3{margin:0 0 4px;font-size:18px}.wow-quest p{margin:0;font-weight:700;opacity:.85}
+.wow-badges{display:flex;gap:8px;justify-content:space-between;margin-top:10px}
+.wow-badge{flex:1;text-align:center;font-size:11px;font-weight:900;opacity:.38}
+.wow-badge svg{width:38px;height:38px;display:block;margin:0 auto 3px;background:#fff;border:2.5px dashed #d8a7b8;border-radius:50%;padding:6px;box-sizing:border-box}
+.wow-badge.got{opacity:1}.wow-badge.got svg{border-style:solid;border-color:#ef5b87;background:#ffe3ec}
+.wow-ceremony{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(60,16,38,.55);padding:20px}
+.wow-ceremony.on{display:grid}
+.wow-card{background:#fff8ec;color:#5c2440;border-radius:30px;max-width:430px;width:100%;text-align:center;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wow-card h2{font-size:34px;margin:6px 0}.wow-card p{font-weight:800;line-height:1.45}
+.wow-hearts{font-size:30px;letter-spacing:8px;color:#ef5b87;animation:wowFloat 2s ease-in-out infinite}
+@keyframes wowFloat{50%{transform:translateY(-7px)}}
+@media(prefers-reduced-motion:reduce){.big-play,.wow-hearts{animation:none}}
+</style>
+<script>
+(function(){
+var ICONS={
+egg:'<svg viewBox="0 0 48 48"><path d="M24 4c8 0 14 12 14 22a14 14 0 1 1-28 0C10 16 16 4 24 4Z" fill="#ffd9e6" stroke="#c2436f" stroke-width="3"/><path d="M14 27l6-5 6 5 6-5 4 3" fill="none" stroke="#c2436f" stroke-width="3" stroke-linejoin="round"/></svg>',
+feed:'<svg viewBox="0 0 48 48"><path d="M6 24h36c-2 10-9 16-18 16S8 34 6 24Z" fill="#6db9f2" stroke="#2f6da3" stroke-width="3"/><circle cx="17" cy="18" r="6" fill="#ff8fab"/><circle cx="29" cy="15" r="7" fill="#ffd93c"/><path d="M14 44h20" stroke="#2f6da3" stroke-width="3" stroke-linecap="round"/></svg>',
+play:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="#fff" stroke="#c2436f" stroke-width="3"/><path d="M8 18c10 6 22 6 32 0M10 36c9-7 19-7 28 0" fill="none" stroke="#ef5b87" stroke-width="4"/></svg>',
+clean:'<svg viewBox="0 0 48 48"><circle cx="17" cy="28" r="11" fill="#bfe9ff" stroke="#2f8fc9" stroke-width="3"/><circle cx="33" cy="17" r="8" fill="#dff5ff" stroke="#2f8fc9" stroke-width="3"/><circle cx="35" cy="35" r="6" fill="#bfe9ff" stroke="#2f8fc9" stroke-width="3"/><circle cx="13" cy="24" r="3" fill="#fff"/></svg>',
+tuck:'<svg viewBox="0 0 48 48"><path d="M34 6a18 18 0 1 0 8 26A20 20 0 0 1 34 6Z" fill="#ffd93c" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/><path d="M36 8l1.5 4L42 13l-4.5 1.5L36 19l-1.5-4.5L30 13l4.5-1Z" fill="#fff3b0"/></svg>'};
+var QUESTS=[["egg","Hatch","Warm the egg 8 taps"],["feed","First meal","Feed your pal (A to Feed, B to do it)"],["play","Playdate","Play left-or-right (A to Play, B)"],["clean","Sparkly","Clean up — or praise with the bell"],["tuck","Tuck in","Lights off for a cosy nap"]];
+var KEY="jjhq_pocket_quests_v1",q={};
+try{q=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(q))}catch(e){}}
+function pet(){try{return JSON.parse(localStorage.getItem("pocket_pal_pet_v1")||"null")}catch(e){return null}}
+var card=document.createElement("div");card.className="wow-quest";card.id="wowQuest";
+var hint=document.getElementById("hint");if(hint)hint.after(card);
+var strip=document.createElement("div");strip.className="wow-quest";strip.id="wowStrip";
+var status=document.getElementById("petStatus");if(status)status.after(strip);
+var cer=document.createElement("div");cer.className="wow-ceremony";cer.innerHTML='<div class="wow-card"><div class="wow-hearts">♥ ♥ ♥</div><h2>Best Friends!</h2><p id="wowCerText"></p><p>Your pal will keep growing — baby, child, teen, grown-up. Come back and care for it every day.</p><button class="big-play" id="wowCerBtn" disabled>Keep caring</button></div>';
+document.body.appendChild(cer);
+var shown=false;
+function mark(id){if(!q[id]){q[id]=1;save();render();checkDone();}}
+function checkDone(){if(!shown&&QUESTS.every(function(x){return q[x[0]]})){shown=true;var p=pet();document.getElementById("wowCerText").textContent="You hatched, fed, played, tidied and tucked in "+((p&&p.name)||"your pal")+". That is proper best-friend care.";cer.classList.add("on");var b=document.getElementById("wowCerBtn");b.disabled=true;b.textContent="♥";setTimeout(function(){b.disabled=false;b.textContent="Keep caring"},1100);}}
+document.getElementById("wowCerBtn").addEventListener("click",function(){cer.classList.remove("on")});
+function badges(){return '<div class="wow-badges">'+QUESTS.map(function(x){return '<div class="wow-badge'+(q[x[0]]?" got":"")+'">'+ICONS[x[0]]+x[1]+'</div>'}).join("")+"</div>"}
+function render(){
+ var p=pet(),next=QUESTS.filter(function(x){return !q[x[0]]})[0];
+ var warn="";
+ if(p&&!p.dead&&p.stage!=="egg"){if(p.sick)warn=p.name+" feels poorly — medicine, please!";else if(p.hunger<1)warn=p.name+" is hungry — time to feed!";else if(p.poops>1)warn="Poo alert — clean-up time!";else if(p.happy<1)warn=p.name+" wants to play!";}
+ var title=warn?"⚠ "+warn:(next?"Best-friends quest: "+next[1]:"Best Friends — quest complete!");
+ var body=warn?"Use A to pick the icon, B to do it.":(next?next[2]+". Finish all five for the Best Friends ceremony.":"Keep caring — your pal keeps growing for days.");
+ [card,strip].forEach(function(el){el.classList.toggle("warn",!!warn);el.innerHTML="<h3>"+title+"</h3><p>"+body+"</p>"+badges();});
+}
+setInterval(function(){
+ var p=pet(),msg=(document.getElementById("lcdMsg")||{}).textContent||"";
+ if(p&&q.petCreated&&q.petCreated!==p.createdAt){q={};shown=false;save();}
+ if(p&&!q.petCreated){q.petCreated=p.createdAt;save();}
+ if(p&&p.stage!=="egg")mark("egg");
+ if(/Yum yum|Sweet!/.test(msg))mark("feed");
+ if(/Which way|You guessed it/.test(msg))mark("play");
+ if(/Sparkly clean|All clean|Good pal/.test(msg))mark("clean");
+ if(/Night night/.test(msg))mark("tuck");
+ render();
+},700);
+render();
+})();
+</script>
 </body>
 </html>

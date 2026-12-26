@@ -620,7 +620,20 @@ body:not(.on-landing) #entryGear{display:none}
   .entry-cast,.entry-dart,.entry-pop,#entryPlay{animation:none}
   .entry-dart,.entry-pop{display:none}}
 </style>
-<link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */@media(min-width:700px){.entry-wall{width:min(92vw,780px)!important}.entry-title{font-size:64px!important}}</style></head>
+<link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */@media(min-width:700px){.entry-wall{width:min(92vw,780px)!important}.entry-title{font-size:64px!important}}</style><style id="wow-deep">/* Deep-wow 26 Dec: compact phone controls (bigger wall), calm solid
+   finish card over the targets, bigger entry Play */
+.banner.finished{background:rgba(6,10,34,.88);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.banner.finished>div{background:linear-gradient(165deg,#1b2760,#0d153d);border:3px solid var(--line);
+  border-radius:28px;padding:20px 18px;max-width:560px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#entryPlay{width:88px;height:88px}
+@media(max-width:560px){
+  .wall-sub{gap:6px;margin-top:6px}
+  .wall-sub button{min-height:44px;padding:5px 10px;font-size:13px;border-radius:11px}
+  #wallModeLabel{font-size:13px;width:100%}
+  .pcard{padding:4px 10px}
+  #playRect{margin-top:6px}
+}
+</style></head>
 <body>
 <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books" title="Home — JJHQ games &amp; books"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
 <button id="entryGear" type="button" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.3 4.1a1.7 1.7 0 0 1 3.4 0l.3 1.6 1.5-.6a1.7 1.7 0 0 1 2.4 2.4l-.6 1.5 1.6.3a1.7 1.7 0 0 1 0 3.4l-1.6.3.6 1.5a1.7 1.7 0 0 1-2.4 2.4l-1.5-.6-.3 1.6a1.7 1.7 0 0 1-3.4 0l-.3-1.6-1.5.6a1.7 1.7 0 0 1-2.4-2.4l.6-1.5-1.6-.3a1.7 1.7 0 0 1 0-3.4l1.6-.3-.6-1.5a1.7 1.7 0 0 1 2.4-2.4l1.5.6z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -1107,10 +1120,10 @@ function createEngine(config,hooks){
     let best=null,bestScore=-1;
     for(let tries=0;tries<900;tries++){
       const x=r+0.025+rng()*Math.max(0.01,1-2*r-0.05);
-      const y=ry+0.035+rng()*Math.max(0.01,1-2*ry-0.07);
+      const y=ry+0.03+rng()*Math.max(0.01,1-2*ry-0.14); /* pill below needs ~0.08 */
       let minRatio=1e9;
       for(const t of others){
-        const dx=(x-t.x)*aspect,dy=y-t.y,need=(r+t.r)*aspect+0.03;
+        const dx=(x-t.x)*aspect,dy=y-t.y,need=(r+t.r)*aspect+0.075;
         minRatio=Math.min(minRatio,Math.sqrt(dx*dx+dy*dy)/need);
       }
       if(minRatio>=1)return {x,y};
@@ -1119,11 +1132,14 @@ function createEngine(config,hooks){
     return best||{x:0.5,y:0.5};
   }
   function pick(list){return list[(rng()*list.length)|0];}
+  function levelNow(){return Math.min(...S.turnsTaken);}
   function makeTarget(type,others){
-    const def=TARGET_TYPES[type],pos=spawnPos(def.r,others);
+    const def=TARGET_TYPES[type];
+    const scale=[1,0.93,0.86,0.8,0.75][Math.min(4,levelNow())]*(aspect<1?0.92:1);
+    const r=def.r*scale,pos=spawnPos(r,others);
     let points=def.points;
     if(type==='mystery')points=pick([10,20,20,30,50]);
-    return {id:'t'+(++targetSeq),type,x:pos.x,y:pos.y,r:def.r,points,
+    return {id:'t'+(++targetSeq),type,x:pos.x,y:pos.y,r,points,
       color:BALLOON_COLORS[(rng()*BALLOON_COLORS.length)|0],
       bobDelay:-(rng()*2.6),bobDur:2.2+rng()*1.4};
   }
@@ -1138,9 +1154,10 @@ function createEngine(config,hooks){
   }
   function respawnType(){
     const has=t=>S.targets.some(x=>x.type===t),roll=rng();
-    if(roll<0.52)return pick(COMMON_TYPES);
-    if(roll<0.82)return pick(SMALL_TYPES);
-    if(roll<0.89&&!has('star'))return 'star';
+    const bombBoost=Math.min(0.09,levelNow()*0.03); /* Lv2+ : more bombs */
+    if(roll<0.52-bombBoost)return pick(COMMON_TYPES);
+    if(roll<0.82-bombBoost)return pick(SMALL_TYPES);
+    if(roll<0.89-bombBoost&&!has('star'))return 'star';
     if(roll<0.95&&!has('bomb'))return 'bomb';
     if(!has('mystery'))return 'mystery';
     return pick(COMMON_TYPES);
@@ -1758,7 +1775,7 @@ function renderWall(state){
   bar.appendChild(pill);
   $('wallModeLabel').textContent=
     (mode==='practice'?'🎯 Practice':mode==='mirror'?'📱 Mirror mode':'📽 Projector')+
-    (state.rounds?` · Turn ${state.round} of ${state.rounds}`:' · Endless')+
+    (state.rounds?` · Turn ${state.round} of ${state.rounds} · Level ${state.round}`:' · Endless')+
     ` · ${state.players[state.current].name} to shoot`;
   $('pauseBtn').textContent=state.phase==='paused'?'▶ Resume':'⏸ Pause';
   $('pauseBtn').disabled=!(state.phase==='ready'||state.phase==='paused');
@@ -1796,7 +1813,7 @@ function renderWall(state){
   if(state.phase==='banner'){
     const p=state.players[state.current];
     big.textContent=p.name+"'s turn!";big.style.color=p.color;
-    sub.textContent='3 shots — wait for READY…';
+    sub.textContent='3 shots — wait for READY…'+(state.round>1?' Level '+state.round+': new targets are smaller — watch for bombs!':'');
     banner.classList.add('on');
   }else if(state.phase==='paused'){
     big.textContent='⏸ PAUSED';big.style.color='var(--gold)';
