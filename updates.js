@@ -227,11 +227,33 @@
     if(document.getElementById("jjhq-global-mute")||!document.body)return;
     var b=document.createElement("button");
     b.id="jjhq-global-mute";b.type="button";
-    b.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));"+
-      "right:118px;z-index:99990;width:46px;height:46px;padding:0;"+
-      "border:2px solid rgba(255,255,255,.65);border-radius:50%;"+
-      "color:#fff;font:800 20px system-ui,sans-serif;cursor:pointer;"+
-      "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)";
+    /* Fixed chrome slot on every page (26 Dec audit): third from
+       right, aligned with gear/home (48px phone, 60px iPad).
+       !important sizes stop page button CSS stretching it
+       (it measured 46-68px tall across pages). How-buttons on
+       Critter/Minecraft/Red Light sit in the fourth slot. */
+    if(!document.getElementById("jjhq-global-mute-style")){
+      var st=document.createElement("style");st.id="jjhq-global-mute-style";
+      st.textContent="#jjhq-global-mute{position:fixed!important;"+
+       "top:calc(14px + env(safe-area-inset-top,0px))!important;"+
+       "right:calc(122px + env(safe-area-inset-right,0px))!important;"+
+       "z-index:99990;width:48px!important;height:48px!important;"+
+       "min-width:48px!important;min-height:48px!important;"+
+       "max-width:48px!important;max-height:48px!important;"+
+       "padding:0!important;margin:0!important;box-sizing:border-box!important;"+
+       "border:2px solid rgba(255,255,255,.65);border-radius:50%!important;"+
+       "color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;"+
+       "display:grid!important;place-items:center!important;"+
+       "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}"+
+       "@media(min-width:700px) and (min-height:600px){"+
+       "#jjhq-global-mute{top:calc(18px + env(safe-area-inset-top,0px))!important;"+
+       "right:calc(162px + env(safe-area-inset-right,0px))!important;"+
+       "width:60px!important;height:60px!important;min-width:60px!important;"+
+       "min-height:60px!important;max-width:60px!important;max-height:60px!important;"+
+       "font-size:24px!important}}";
+      document.head.appendChild(st);}
+    b.style.cssText="border:2px solid rgba(255,255,255,.65);"+
+      "color:#fff;cursor:pointer;backdrop-filter:blur(4px)";
     b.addEventListener("click",function(e){e.stopPropagation();
       try{localStorage.setItem("jjhq_sound_off",globalMuted()?"0":"1")}catch(err){}
       applyGlobalMute();});

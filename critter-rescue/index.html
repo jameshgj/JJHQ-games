@@ -2818,12 +2818,16 @@ function hudInsets(r){
      slack at the TOP (ground flush with the screen bottom), so on
      phones the whole control cluster sits in sky above the hatch.
      The critter-top-fall CSS mirrors this. */
-  /* iPad: reserve the left candy-cane margin for the action rail
-     (26 Dec) so it never obscures the playfield. The world is
-     height-limited on iPad, so this shifts it right, same size.
-     Phones keep the top row and zero insets. */
+  /* Left action rail on EVERY screen (26 Dec, James's phone
+     screenshot: the global top mute sat on the top-row skills).
+     Reserve the left candy-cane margin for the rail so it never
+     obscures the playfield and never meets the mute/Home row.
+     iPad: 108px (world height-limited, shifts right same size).
+     Phone: slim 58px rail margin; no-skill levels keep full width. */
   if(r.width>=700&&r.height>=600) return { top:0, bottom:0, left:108, right:0 };
-  return { top:0, bottom:0, left:0, right:0 };
+  var hasSkills=!!(typeof G!=="undefined"&&G&&G.lv&&G.lv.skills&&
+    Object.keys(G.lv.skills).some(function(k){return G.lv.skills[k]>0;}));
+  return { top:0, bottom:0, left:hasSkills?58:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -4273,7 +4277,7 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;margin:0!important;
 display:grid!important;place-items:center;background:rgba(255,255,255,.22)!important;
 border:2px solid rgba(140,140,140,.45)!important;box-shadow:0 6px 16px rgba(0,18,36,.22),inset 0 2px 0 rgba(255,255,255,.35)!important;
-backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:126px!important;left:auto!important}
+backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) saturate(1.25);font-size:21px!important;right:182px!important;left:auto!important}
 #screen-entry #muteBtn{display:none!important}
 .toprow .home-pill{right:14px!important;left:auto!important;position:fixed!important;top:14px!important;z-index:90!important;width:48px!important;height:48px!important;border-radius:50%!important;display:grid!important;place-items:center;background:rgba(255,255,255,.5)!important;border:2px solid rgba(140,140,140,.45)!important}
 #muteBtn{display:none!important}
@@ -4390,7 +4394,7 @@ if(card){
  #screen-entry .home-pill,#screen-entry #gearBtn,#screen-entry #howBtn,.toprow .home-pill{
    width:60px!important;height:60px!important;min-width:60px;min-height:60px;top:18px!important}
  #screen-entry .home-pill,.toprow .home-pill{right:18px!important}
- #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:162px!important}
+ #screen-entry #gearBtn{right:90px!important}#screen-entry #howBtn{right:234px!important}
  #screen-entry .home-pill svg,#screen-entry #gearBtn svg{width:34px;height:34px}
  #screen-entry #howBtn::after{font-size:32px}
  #screen-entry h1{font-size:clamp(46px,6.4vw,64px);white-space:nowrap;padding-right:244px;margin-top:14px}
@@ -4897,6 +4901,44 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
  .canvas-wrap .hud .skill-btn.sel{transform:translateX(3px)}
  .canvas-wrap.no-skills .hud .skill-bar{display:none}
  #screen-step.on{min-height:calc(100dvh - 84px)}
+}
+</style>
+<style id="critter-left-rail-all">/* Left action rail on every screen (James, 26 Dec phone
+   screenshot: global mute overlapped the top-row skill icons).
+   Skills leave the top row entirely — pause/speed/count stay
+   top-left, mute + Home top-right, nothing to collide with.
+   hudInsets() reserves the rail margin (58px phone, 108px iPad)
+   so the rail sits beside the candy-cane edge, never over the
+   playfield. Count badge inside the button corner so it cannot
+   poke over the world. Skill names: iPad only; on phones tapping
+   a skill names the job in the hint. */
+.canvas-wrap .hud .skill-bar{position:fixed;z-index:30;
+ left:calc(4px + env(safe-area-inset-left,0px));right:auto;
+ top:50%;bottom:auto;transform:translateY(-50%);
+ flex:none;flex-direction:column;flex-wrap:nowrap;gap:6px;
+ align-items:center;justify-content:center;width:52px;max-width:52px;
+ padding:6px 4px;border-radius:24px;
+ background:rgba(23,58,107,.30);border:1px solid rgba(255,255,255,.35);
+ box-shadow:0 8px 22px rgba(23,58,107,.28);
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+ flex:0 0 auto;width:44px;max-width:44px;min-width:44px;height:44px;border-radius:15px}
+.canvas-wrap .hud .skill-btn .ic svg{width:24px;height:24px}
+.canvas-wrap .hud .skill-btn .nm{display:none}
+.canvas-wrap .hud .skill-btn .ct{top:1px;right:1px}
+.canvas-wrap .hud .skill-btn.sel{transform:translateX(3px)}
+.canvas-wrap.no-skills .hud .skill-bar{display:none}
+/* Done clears the rail instead of sitting under it */
+.canvas-wrap .done-btn{left:calc(62px + env(safe-area-inset-left,0px))}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud .skill-bar{
+  left:calc(12px + env(safe-area-inset-left,0px));
+  gap:8px;width:84px;max-width:84px;padding:10px 7px;border-radius:28px}
+ .canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+  width:66px;max-width:66px;min-width:66px;height:66px;border-radius:19px}
+ .canvas-wrap .hud .skill-btn .ic svg{width:32px;height:32px}
+ .canvas-wrap .hud .skill-btn .nm{display:block}
+ .canvas-wrap .done-btn{left:calc(16px + env(safe-area-inset-left,0px))}
 }
 </style></body>
 </html>

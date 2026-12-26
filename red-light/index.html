@@ -4478,7 +4478,8 @@ try{
 #startOverlay .jjhq-home{right:14px!important;left:auto!important}
 #startOverlay .jjhq-home .jjhq-ginger-home{width:32px;height:32px}
 #settingsBtn{right:70px!important;left:auto!important}
-#rlHowBtn{right:126px!important;left:auto!important;font-weight:800}
+#rlHowBtn{right:182px!important;left:auto!important;font-weight:800}
+@media(min-width:700px) and (min-height:600px){#rlHowBtn{right:234px!important}}
 #startOverlay .corner-btns{position:static}
 /* settings: compact sheet, everything visible, no page scroll */
 #settingsPanel{position:fixed;z-index:96;left:50%;transform:translateX(-50%);
@@ -4902,5 +4903,7 @@ new MutationObserver(paintGoal).observe(document.body,{attributes:true,attribute
 paintGoal();
 })();
 </script>
-</body>
+<style id="jjhq-no-dup-mute">/* Global top mute replaces per-game HUD mute (26 Dec) */
+#muteBtn{display:none!important}
+</style></body>
 </html>

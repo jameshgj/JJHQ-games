@@ -2621,7 +2621,9 @@ try{
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("duck")</script><script src="../updates.js" defer></script>
 <style id="jjhq-duck-wow26">/* Deep-wow 26 Dec: exemplar chrome, custom icons, finish fit */
-#screen-entry .toprow{align-items:center}
+#screen-entry .toprow{align-items:center;gap:8px}
+#screen-entry{padding-right:14px}
+#screen-entry .home-pill{width:48px;height:48px;min-height:48px;padding:0;justify-content:center;flex:0 0 48px}
 #screen-game .hud .score-pill{order:0;flex:1 1 auto;min-width:0}
 #screen-game .hud .home-pill{order:1;flex:0 0 48px;width:48px;height:48px;padding:0;justify-content:center}
 #screen-game .hud #muteBtn{order:2;flex:0 0 48px}
@@ -2711,5 +2713,7 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,c
 paint();
 })();
 </script>
-</body>
+<style id="jjhq-no-dup-mute">/* Global top mute replaces per-game HUD mute (26 Dec) */
+#screen-game #muteBtn{display:none!important}
+</style></body>
 </html>
