@@ -4915,21 +4915,26 @@ a.leaders-title{text-decoration:none;min-height:44px}
       .filter(function(g){return g.secs>0||g.plays>0;})
       .sort(function(a,b){return b.secs-a.secs||b.plays-a.plays;});
     var byTime=list.some(function(g){return g.secs>0;});
-    if(!byTime&&d.scores.length){
-      /* No timed gameplay yet (tracking began 25 Dec): favourite
-         and bars from score plays instead, honestly labelled. */
-      games={};
-      d.scores.forEach(function(sc){
-        var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
-        if(!label)return;
-        var g=games[label]||(games[label]={label:label,secs:0,plays:0});
-        g.plays++;});
-      list=Object.keys(games).map(function(k){return games[k];})
-        .sort(function(a,b){return b.plays-a.plays;});
-    }
+    /* Union with score-play games: a game played before timing
+       began (25 Dec) still appears in time-per-game, with its
+       plays and 0m timed, so totals show on every profile. */
+    (d.scores||[]).forEach(function(sc){
+      var label=String(sc.label||sc.game||"").replace(/ \(Rush\)$/,"");
+      if(!label)return;
+      var g=games[label]||(games[label]={label:label,secs:0,sessions:{},scorePlays:0});
+      g.scorePlays=(g.scorePlays||0)+1;});
+    list=Object.keys(games).map(function(k){var g=games[k];
+      g.plays=Math.max(Object.keys(g.sessions||{}).length,g.scorePlays||0);
+      return g;})
+      .filter(function(g){return g.secs>0||g.plays>0;})
+      .sort(function(a,b){return b.secs-a.secs||b.plays-a.plays;});
     if(!list.length)
-      return head+'<p class="fl-muted">No gameplay time logged yet — '+
-        'play a game and your favourite will appear here.</p>';
+      return head+
+        '<div class="prof-insight-totals">'+
+        '<div class="prof-insight-total"><b>0m</b><span>total gameplay time</span></div>'+
+        '<div class="prof-insight-total"><b>0</b><span>plays · 0 games</span></div></div>'+
+        '<p class="fl-muted">No gameplay logged yet — play a game and '+
+        'your time per game and favourite will appear here.</p>';
     var totSecs=list.reduce(function(a,g){return a+g.secs;},0);
     var totPlays=list.reduce(function(a,g){return a+g.plays;},0);
     var fav=list[0],fgs=gameStyle(fav.label);
@@ -4938,34 +4943,32 @@ a.leaders-title{text-decoration:none;min-height:44px}
       '<span class="ic" aria-hidden="true">'+fgs.icon+'</span>'+
       '<span class="prof-fav-main"><small>⭐ Favourite game</small><b>'+
       esc(fav.label)+'</b><span>'+
-      (byTime?fmtPlay(fav.secs)+' played · ':"")+
+      (fav.secs?fmtPlay(fav.secs):'0m')+' played · '+
       fav.plays+(fav.plays===1?" play":" plays")+
       (favShare?" · "+favShare+"% of their gameplay time":"")+
       '</span></span></div>';
     h+='<div class="prof-insight-totals">'+
       '<div class="prof-insight-total"><b>'+
-      (byTime?fmtPlay(totSecs):list.length)+'</b><span>'+
-      (byTime?"gameplay time":(list.length===1?"game tried":"games tried"))+'</span></div>'+
+      (totSecs?fmtPlay(totSecs):'0m')+'</b><span>total gameplay time</span></div>'+
       '<div class="prof-insight-total"><b>'+totPlays+'</b><span>'+
       (totPlays===1?"play":"plays")+' · '+list.length+
       (list.length===1?" game":" games")+'</span></div></div>';
-    var shown=list.slice(0,6),maxV=byTime?(shown[0].secs||1):(shown[0].plays||1);
+    var shown=list.slice(0,6),maxV=Math.max(shown[0].secs||0,1);
     h+='<div class="prof-game-bars">';
     shown.forEach(function(g){
       var gs=gameStyle(g.label);
-      var val=byTime?g.secs:g.plays;
-      var share=byTime&&totSecs?Math.round(g.secs/totSecs*100)
-        :Math.round(g.plays/totPlays*100);
+      var val=g.secs;
+      var share=totSecs?Math.round(g.secs/totSecs*100)
+        :(totPlays?Math.round(g.plays/totPlays*100):0);
       h+='<div class="prof-game-bar"><div class="prof-game-bar-head">'+
         '<span class="ic" style="background:'+gs.grad+'" aria-hidden="true">'+
         gs.icon+'</span><span class="gm">'+esc(g.label)+'</span>'+
-        '<span class="tm">'+(byTime?fmtPlay(g.secs)
-          :g.plays+(g.plays===1?" play":" plays"))+'</span></div>'+
+        '<span class="tm">'+fmtPlay(g.secs)+'</span></div>'+
         '<div class="prof-game-track"><i style="width:'+
         Math.max(4,Math.round(val/maxV*100))+'%;background:'+gs.grad+
         '"></i></div><div class="prof-game-meta">'+
         g.plays+(g.plays===1?" play":" plays")+' · '+share+'%'+
-        (byTime&&g.plays?' · about '+fmtPlay(g.secs/g.plays)+' a play':"")+
+        (g.secs&&g.plays?' · about '+fmtPlay(g.secs/g.plays)+' a play':"")+
         '</div></div>';});
     if(list.length>shown.length){
       var rest=list.slice(shown.length);
@@ -4973,13 +4976,12 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var restPlays=rest.reduce(function(a,g){return a+g.plays;},0);
       h+='<p class="prof-more">+ '+rest.length+' more '+
         (rest.length===1?"game":"games")+' · '+
-        (byTime?fmtPlay(restSecs)+' · ':"")+restPlays+
+        (restSecs?fmtPlay(restSecs):'0m')+' · '+restPlays+
         (restPlays===1?" play":" plays")+'</p>';}
     h+='</div><p class="prof-insights-note">'+
-      (byTime?"Gameplay time only — menus and the home page don’t count. "+
-        "Timing began 25 Dec, so earlier play isn’t in these bars."
-        :"Timed gameplay began 25 Dec — until then this is ranked by "+
-        "score plays.")+'</p>';
+      "Total and per-game time count gameplay only — menus and the "+
+      "home page don’t count. Timing began 25 Dec, so earlier play "+
+      "shows its plays with 0m timed."+'</p>';
     return h;
   }
   function loadProfilePlay(entry,visits,scores,playing){

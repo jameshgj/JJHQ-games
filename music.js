@@ -77,9 +77,15 @@ T.nerf={bpm:124,bpb:4,swing:.1,lead:"marimba",accomp:"pluck",pad:"strings",perc:
 T.redlight={bpm:92,bpb:4,lead:"box",accomp:"pluck",pad:"strings",perc:"wood",bed:"cave",wet:.42,decay:3.2,duck:.12,sparse:true,
  chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[40,[52,56,59]],[45,[57,60,64]],[38,[50,53,57]],[43,[55,59,62]],[40,[52,56,59]]],
  mel:[[[0,69,1],[1,72,1],[2,76,1.5],[3.5,75,.5]],[[0,72,2],[2,69,1],[3,65,1]],[[0,67,1],[1,72,1],[2,76,2]],[[0,75,1],[1,71,1],[2,68,2]],[[0,69,1],[1,72,1],[2,76,1],[3,81,1]],[[0,79,1.5],[1.5,74,.5],[2,69,2]],[[0,71,1],[1,74,1],[2,79,1],[3,74,1]],[[0,76,1],[1,71,1],[2,68,2]]]};
+/* Car Collector — road-trip bounce: plucked ukulele lead over marimba,
+   shaker like tyres on tarmac, sunny G major. Ducks in game so the
+   shutter click stays clear. */
+T.carcollector={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",bed:null,wet:.24,decay:1.8,duck:.25,
+ chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]]],
+ mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,84,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,79,1],[2,83,1.5],[3.5,81,.5]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,76,1],[2,72,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,74,4]]]};
 T.humbird=T.humbird1;
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
- elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])"};
+ elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])",carcollector:"#screen-game.active"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":name}
 function mutedFor(name){
@@ -96,6 +102,7 @@ function mutedFor(name){
   if(name==="connectfour")return ls("c4_sound")==="0";
   if(name==="nerf"){var n=JSON.parse(ls("nerf-settings-v1")||"{}");return n.sound===false}
   if(name==="redlight"){var rl=JSON.parse(ls("rlgl-settings")||"{}");return !!rl.muted}
+  if(name==="carcollector")return ls("cc_sound")==="0";
   if(name==="leaderboards"||name==="home")return ls("jjhq_sound_off")==="1";
  }catch(e){}
  return false}
