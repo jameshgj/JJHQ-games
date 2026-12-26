@@ -14,19 +14,71 @@
      game backend, no IP shown or stored by us (candidates live only
      inside the two browsers and the private sheet signalling row).
    - Ping/pong every 5s measures real round-trip; state exposed for
-     the tiny "direct link" line and for tests. */
+     the tiny "direct link" line and for tests.
+   - Fast-path message kinds (26 Dec 2026): besides moves, the same
+     channel carries nudge (turn reminder), invite / responded
+     (challenge created, joined, declined, deleted), wave/message
+     (silly hello reply) and presence. Every one is ALSO posted to
+     the sheet exactly as before — the channel only beats the poll,
+     the sheet remains the source of truth. sendFast() never queues:
+     a stale nudge flushed minutes later is worse than the sheet
+     row, so it returns false unless the channel is open right now
+     and the caller just relies on its sheet post. Ackable kinds
+     carry a mid; the receiver acks and drops duplicate mids, so a
+     fast toast + the later sheet row never double-toast. Presence
+     rides the channel on open and every 20s while connected; the
+     sheet heartbeat stays as the away/lobby fallback. */
 (function(){
 "use strict";
 function now(){return Date.now()}
 function rid(p){return p+"-"+now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
 function eq(a,b){return !!a&&!!b&&String(a).toLowerCase()===String(b).toLowerCase()}
+var ACKABLE={nudge:1,invite:1,responded:1,wave:1,message:1,"bs-move":1,"c4-move":1};
+function mid(p){return (p||"m")+"-"+now().toString(36)+"-"+Math.random().toString(36).slice(2,10)}
+/* Optimistic bell clear (26 Dec 2026): responding to a nudge/invite
+   in a game dismisses its homepage drawer row + badge at once, by
+   key prefix over the shared bell cache/history — no waiting for
+   the next alerts poll to reconcile. History rows stay for View
+   all; only popup/badge eligibility clears, exactly like the
+   drawer's own dismiss. Returns the keys cleared. */
+function bellDismiss(prefixes){
+ try{
+  var keys={};
+  ["jjhq_bell_cache","jjhq_bell_history"].forEach(function(store){
+   var rows=[];try{rows=JSON.parse(localStorage.getItem(store)||"[]")||[]}catch(e){}
+   rows.forEach(function(a){if(a&&a.key)keys[a.key]=1})});
+  var hit=Object.keys(keys).filter(function(k){
+   return (prefixes||[]).some(function(px){return px&&k.indexOf(px)===0})});
+  if(!hit.length)return hit;
+  ["jjhq_bell_dismissed","jjhq_bell_read"].forEach(function(store){
+   var o={};try{o=JSON.parse(localStorage.getItem(store)||"{}")||{}}catch(e){}
+   var at=now();hit.forEach(function(k){if(!o[k])o[k]=at});
+   var ks=Object.keys(o).sort(function(a,b){return o[b]-o[a]}).slice(0,500),out={};
+   ks.forEach(function(k){out[k]=o[k]});
+   try{localStorage.setItem(store,JSON.stringify(out))}catch(e){}});
+  return hit;
+ }catch(e){return[]}
+}
+/* Pre-dismiss one exact turn-toast key (updates.js): a reminder
+   shown instantly over the direct link must not pop again when
+   the sheet poll builds the same reminder toast. */
+function toastDismiss(key){
+ if(!key)return;
+ try{var d=JSON.parse(localStorage.getItem("jjhq_turn_dismissed")||"[]")||[];
+  if(d.indexOf(key)<0){d.push(key);
+   localStorage.setItem("jjhq_turn_dismissed",JSON.stringify(d.slice(-120)))}}catch(e){}
+}
 
 function connect(opts){
  var EP=opts.ep,board=opts.board,me=opts.me,opp=opts.opp,initiator=!!opts.initiator;
- var onMessage=opts.onMessage||function(){},onState=opts.onState||function(){};
+ var onMessage=opts.onMessage||function(){},onState=opts.onState||function(){},
+     onAck=opts.onAck||function(){};
  var pc=null,dc=null,sid=null,state="idle",rtt=null,path=null,closed=false;
- var pollTimer=null,retryTimer=null,pingTimer=null,answeredSid=null,offerAt=0,attempt=0,startedAt=now(),queued=[],lastPong=0,restarting=false;
- var stats={attempts:0,connectedAt:0,sent:0,received:0,lastRtt:null,path:null,lastError:null,signalsSeen:0,stage:null,ice:null,conn:null};
+ var pollTimer=null,retryTimer=null,pingTimer=null,presenceTimer=null,answeredSid=null,offerAt=0,attempt=0,startedAt=now(),queued=[],lastPong=0,restarting=false;
+ var seenMids={},seenMidOrder=[];
+ var stats={attempts:0,connectedAt:0,sent:0,received:0,acked:0,deduped:0,
+  presenceSent:0,presenceReceived:0,lastPresenceAt:0,lastRtt:null,path:null,
+  lastError:null,signalsSeen:0,stage:null,ice:null,conn:null};
  function setState(s){if(state===s)return;state=s;try{onState(s,{rtt:rtt,path:path})}catch(e){}}
  function postSignal(kind,sdp){
   /* endpoint drops meta over ~1k chars: chunk the SDP across rows */
@@ -67,7 +119,8 @@ function connect(opts){
   /* Drop lines a data channel never needs; fewer signalling rows,
      faster sheet round-trip. Keep candidates, dtls, sctp, mid. */
   return sdp.split(/\r?\n/).filter(function(l){
-   return l && !/^a=(extmap|rtcp-fb|fmtp|rtpmap|ssrc|msid|group:BUNDLE|ice-options:trickle)/.test(l)
+   /* keep a=group:BUNDLE: max-bundle peers reject an offer without it */
+   return l && !/^a=(extmap|rtcp-fb|fmtp|rtpmap|ssrc|msid|ice-options:trickle)/.test(l)
     && !/^a=candidate:.*\btyp (prflx|relay)\b/.test(l)
     && !/^a=candidate:.*\btcp\b/.test(l);
   }).join("\r\n")+"\r\n";
@@ -92,12 +145,21 @@ function connect(opts){
    setTimeout(fin,1100);
   });
  }
+ function sendPresence(ch){
+  if(!ch||ch.readyState!=="open"||document.hidden)return;
+  try{ch.send(JSON.stringify({kind:"presence",from:me,at:now(),
+   page:location.pathname}));stats.presenceSent++}catch(e){}
+ }
  function wireChannel(ch){
   dc=ch;
   ch.onopen=function(){
-   stats.connectedAt=now();lastPong=now();setState("connected");queued.splice(0).forEach(function(q){try{ch.send(JSON.stringify(q));stats.sent++}catch(e){}});
+   stats.connectedAt=now();lastPong=now();stats.lastPresenceAt=now();
+   setState("connected");queued.splice(0).forEach(function(q){try{ch.send(JSON.stringify(q));stats.sent++}catch(e){}});
    startPing();measurePath();pollSignals();
    try{ch.send(JSON.stringify({kind:"hello",from:me,at:now()}))}catch(e){}
+   sendPresence(ch);
+   clearInterval(presenceTimer);
+   presenceTimer=setInterval(function(){sendPresence(ch)},20000);
   };
   ch.onclose=function(){if(!closed&&dc===ch){setState("closed");scheduleRetry(500)}};
   ch.onerror=function(){};
@@ -107,7 +169,16 @@ function connect(opts){
    if(m.kind==="ping"){try{ch.send(JSON.stringify({kind:"pong",at:m.at}))}catch(e){}return}
    if(m.kind==="pong"){lastPong=now();rtt=Math.max(1,now()-m.at);stats.lastRtt=rtt;
     try{onState(state,{rtt:rtt,path:path})}catch(e){}return}
-   if(m.kind==="hello")return;
+   if(m.kind==="ack"){stats.acked++;try{onAck(m)}catch(e){}return}
+   if(m.kind==="hello"){stats.lastPresenceAt=now();return}
+   if(m.kind==="presence"){stats.presenceReceived++;stats.lastPresenceAt=now();
+    stats.received++;onMessage(m);return}
+   if(m.mid&&ACKABLE[m.kind]){
+    try{ch.send(JSON.stringify({kind:"ack",mid:m.mid,at:now()}))}catch(e){}
+    if(seenMids[m.mid]){stats.deduped++;return}
+    seenMids[m.mid]=1;seenMidOrder.push(m.mid);
+    if(seenMidOrder.length>200)delete seenMids[seenMidOrder.shift()];
+   }
    stats.received++;onMessage(m);
   };
  }
@@ -162,7 +233,7 @@ function connect(opts){
   return pc;
  }
  function closePeer(){
-  clearInterval(pingTimer);
+  clearInterval(pingTimer);clearInterval(presenceTimer);
   try{if(dc)dc.close()}catch(e){}
   try{if(pc)pc.close()}catch(e){}
   dc=null;pc=null;
@@ -243,9 +314,25 @@ function connect(opts){
  window.addEventListener("focus",wake);
  window.addEventListener("pageshow",wake);
  start();
+ function stamp(obj){
+  if(obj&&ACKABLE[obj.kind]&&!obj.mid)obj.mid=mid(obj.kind);
+  if(obj&&!obj.from)obj.from=me;
+  if(obj&&!obj.at)obj.at=new Date(now()).toISOString();
+  return obj;
+ }
  return {
   wake:wake,
+  connected:function(){return state==="connected"&&!!dc&&dc.readyState==="open"},
+  /* Notifications only: deliver now over the open channel or not
+     at all (sheet post is the fallback). True = handed to peer. */
+  sendFast:function(obj){
+   if(closed||!dc||dc.readyState!=="open")return false;
+   try{dc.send(JSON.stringify(stamp(obj)));stats.sent++;return true}
+   catch(e){return false}
+  },
+  sendPresence:function(){sendPresence(dc)},
   send:function(obj){
+   stamp(obj);
    if(!dc||dc.readyState!=="open"){
     /* move made while link still connecting: queue it, flush the
        instant the channel opens (receiver dedupes by seq/n) */
@@ -260,5 +347,7 @@ function connect(opts){
   stats:stats
  };
 }
-window.JJHQ_RTC={connect:connect};
+window.JJHQ_RTC={connect:connect,mid:mid,bellDismiss:bellDismiss,
+ toastDismiss:toastDismiss,
+ kinds:["bs-move","c4-move","nudge","invite","responded","wave","message","presence"]};
 })();

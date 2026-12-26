@@ -2833,5 +2833,189 @@ try{
 }catch(e){}
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("talkdraw")</script><script src="../updates.js" defer></script>
+<style id="jjhq-talk-wow26">/* Deep-wow 26 Dec: exemplar entry, Picture Quest, chrome top-right */
+#app{padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)}
+.jjhq-home{left:auto;right:10px;width:48px;height:48px;min-width:48px;min-height:48px;justify-content:center;border-radius:50%;padding:0}
+#grownBtn{position:fixed;z-index:60;top:calc(max(env(safe-area-inset-top,0px),0px) + 8px);right:66px;
+ width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;font-size:21px;
+ background:rgba(255,255,255,.92);border:2px solid rgba(255,255,255,.9);
+ box-shadow:0 3px 10px rgba(10,50,90,.28);color:#17324f}
+#tools{grid-template-columns:.9fr .9fr .9fr 1.7fr}
+#bubble{left:12px}
+#sunmoon{top:58px}
+#tdEntry{position:fixed;inset:0;z-index:55;overflow:hidden;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;
+ padding:calc(64px + env(safe-area-inset-top,0px)) 18px calc(20px + env(safe-area-inset-bottom,0px));
+ background:linear-gradient(#8fd8ff,#dff6ff 58%,#b8ecb0 58.2%,#7ed37e)}
+#tdEntry[hidden]{display:none!important}
+#tdEntry .td-hills{position:absolute;inset:auto -10% -6% -10%;height:34%;pointer-events:none;
+ background:radial-gradient(55% 100% at 18% 100%,rgba(255,255,255,.35),transparent 70%),
+ radial-gradient(55% 100% at 82% 100%,rgba(255,255,255,.28),transparent 70%)}
+#tdPip{width:min(62vw,36dvh,340px);animation:tdBob 3.4s ease-in-out infinite;position:relative;z-index:1}
+#tdPip svg{width:100%;height:auto;display:block;filter:drop-shadow(0 16px 22px rgba(10,50,90,.30))}
+@keyframes tdBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-10px) rotate(1.5deg)}}
+#tdEntry h1{position:relative;z-index:1;margin:4px 0 0;font-size:clamp(40px,10.5vw,72px);line-height:1.02;
+ color:#17324f;text-shadow:0 3px 0 rgba(255,255,255,.75)}
+#tdEntry h1 .td-amp{color:#e01e3c}
+#tdTag{position:relative;z-index:1;margin:10px 0 0;font-weight:900;font-size:clamp(16px,4.4vw,21px);color:#14507e}
+#tdPlay{position:relative;z-index:1;margin-top:22px;width:92px;height:92px;border-radius:50%;
+ border:5px solid #fff;cursor:pointer;display:grid;place-items:center;
+ background:radial-gradient(circle at 35% 30%,#7bed9f,#0da34e 62%,#087a38);
+ box-shadow:0 10px 0 #065c2c,0 22px 36px rgba(10,50,90,.35)}
+#tdPlay:active{transform:translateY(5px)}
+#tdPlay svg{width:42px;height:42px}
+#tdFriends{position:absolute;left:0;right:0;bottom:3%;display:flex;justify-content:center;gap:6vw;pointer-events:none;z-index:0}
+#tdFriends span{width:clamp(64px,18vw,120px);display:block}
+#tdFriends svg{width:100%;height:auto;display:block}
+#tdPlayCap{position:relative;z-index:1;margin-top:12px;font-weight:900;letter-spacing:.22em;
+ font-size:13px;color:#14507e}
+#tdQuest{margin-top:8px;background:linear-gradient(90deg,#fff3bf,#ffe066);border:3px solid #fff;
+ border-radius:999px;padding:6px 14px;font-weight:900;font-size:14.5px;color:#5a3800;
+ text-align:center;box-shadow:0 4px 12px rgba(10,50,90,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tdQuest .td-dots{letter-spacing:3px;color:#e8590c}
+#tdCelebrate{position:fixed;inset:0;z-index:56;display:grid;place-items:center;padding:18px;
+ background:rgba(10,40,75,.45)}
+#tdCelebrate[hidden]{display:none!important}
+#tdCelebrate .td-card{background:#fff;border:5px solid #fff;border-radius:30px;padding:24px 26px;
+ text-align:center;max-width:min(94vw,440px);box-shadow:0 20px 50px rgba(10,50,90,.45)}
+#tdCelebrate .td-stars{font-size:44px;letter-spacing:6px;color:#ffb703;line-height:1}
+#tdCelebrate h2{margin:8px 0 4px;font-size:32px;color:#17324f}
+#tdCelebrate p{margin:0;font-weight:800;color:#5a7694;font-size:16px;line-height:1.4}
+#tdNext{margin-top:18px;width:100%;min-height:60px;border:0;border-radius:20px;cursor:pointer;
+ background:linear-gradient(#37d67a,#0da34e);color:#fff;font:inherit;font-weight:900;font-size:21px;
+ box-shadow:0 5px 0 #087a38}
+#tdNext:disabled{opacity:.45;box-shadow:none}
+#tdListenBar{height:10px;border-radius:99px;background:#ffe3e3;overflow:hidden;margin-top:8px}
+#tdListenFill{height:100%;width:100%;background:linear-gradient(90deg,#ff5d73,#e01e3c);border-radius:99px}
+@media(min-width:700px){
+ #tdPip{width:min(44vw,42dvh,460px)}
+ #tdQuest{font-size:17px;padding:8px 18px}
+ #talk{height:92px}.bigchoice{height:116px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #tdEntry{flex-direction:row;flex-wrap:wrap;align-content:center;column-gap:28px}
+ #tdPip{width:min(34vw,58dvh)}#tdEntry h1{font-size:clamp(32px,9dvh,56px)}
+ #tdTag{flex-basis:100%}#tdPlay{width:76px;height:76px;margin-top:14px}
+ #tdFriends{justify-content:space-between;padding:0 7vw}
+}
+@media(orientation:landscape){#tdFriends{justify-content:space-between;padding:0 7vw}}
+@media(prefers-reduced-motion:reduce){#tdPip,#tdPlay{animation:none}}
+</style>
+<script>(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* music: quiet while drawing, silent while Pip listens (mic) */
+function duckMusic(){
+ var listening=$("talk")&&$("talk").classList.contains("listening");
+ try{if(window.JJHQMusic)JJHQMusic.setTheme("talkdraw",{duck:listening?0:0.22})}catch(e){}
+}
+duckMusic();
+if($("talk"))new MutationObserver(duckMusic).observe($("talk"),{attributes:true,attributeFilter:["class"]});
+/* gear = grown-ups, top-right beside Home */
+var grown=$("grownBtn");
+if(grown){grown.textContent="⚙";grown.setAttribute("aria-label","Grown-up settings");}
+document.body.appendChild(grown);
+/* exemplar entry */
+var entry=document.createElement("div");entry.id="tdEntry";
+entry.setAttribute("role","dialog");entry.setAttribute("aria-label","Talk and Draw — tap Play");
+entry.innerHTML='<div class="td-hills" aria-hidden="true"></div>'
+ +'<div id="tdPip" aria-hidden="true"></div>'
+ +'<h1>Talk <span class="td-amp">&amp;</span> Draw</h1>'
+ +'<p id="tdTag">Tell Pip what to draw!</p>'
+ +'<button id="tdPlay" type="button" aria-label="Play Talk and Draw">'
+ +'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8v32c0 2.6 2.9 4.2 5.1 2.9l22-16c2-1.5 2-4.4 0-5.8l-22-16C16.9 3.8 14 5.4 14 8z" fill="#fff"/></svg></button>'
+ +'<div id="tdPlayCap">PLAY</div><div id="tdFriends" aria-hidden="true"></div>';
+document.body.appendChild(entry);
+var pipArt=$("setupPip");
+if(pipArt)$("tdPip").innerHTML=pipArt.innerHTML;
+var cardPics=$("setupCardPics");
+if(cardPics)$("tdFriends").innerHTML=cardPics.innerHTML;
+$("tdPlay").addEventListener("click",function(){
+ entry.hidden=true;
+ var setup=$("setupOverlay");
+ if(setup&&!setup.hidden){var h=$("setupTitle");if(h)h.focus();}
+ else{var talk=$("talk");if(talk)talk.focus();}
+});
+/* listening countdown bar: explicit warning before Pip gives up */
+var listen=$("listenbar");
+if(listen&&!$("tdListenBar")){
+ var bar=document.createElement("div");bar.id="tdListenBar";bar.setAttribute("aria-hidden","true");
+ bar.innerHTML='<div id="tdListenFill"></div>';listen.appendChild(bar);
+ var fill=$("tdListenFill"),timer=null;
+ new MutationObserver(function(){
+  var on=listen.classList.contains("on")&&!listen.classList.contains("thinking");
+  clearInterval(timer);
+  if(!on){fill.style.width="100%";return}
+  var t0=Date.now();
+  timer=setInterval(function(){
+   var left=Math.max(0,1-(Date.now()-t0)/6000);
+   fill.style.width=(left*100)+"%";
+   if(left<=0)clearInterval(timer);
+  },100);
+ }).observe(listen,{attributes:true,attributeFilter:["class"]});
+}
+/* Picture Quest: gentle progression, harder each finished picture */
+var KEY="talkdraw-quest-v1",state={level:1,stars:0};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");
+ if(saved&&saved.level>=1)state=saved;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+var quest=document.createElement("div");quest.id="tdQuest";quest.setAttribute("aria-live","polite");
+var heard=$("heardbar");heard.parentNode.insertBefore(quest,heard.nextSibling);
+var cel=document.createElement("div");cel.id="tdCelebrate";cel.hidden=true;
+cel.innerHTML='<div class="td-card"><div class="td-stars" aria-hidden="true">★★★</div>'
+ +'<h2>Picture finished!</h2><p id="tdCelText"></p>'
+ +'<button id="tdNext" type="button">Next quest</button></div>';
+document.body.appendChild(cel);
+var step=0,baseline=null,sceneMark="",guardUntil=0;
+function need(){return Math.min(5,state.level)}
+function count(){var t=$("things");return t?t.children.length:0}
+function sceneMarkNow(){
+ var s=$("scene"),w=$("weather");
+ return (s?s.className:"")+"|"+(w?w.children.length:0)+"|"+($("rainbow")&&$("rainbow").classList.contains("on")?"r":"");
+}
+function paint(){
+ var dots="●○○".slice(0,step)+"●"+"○○".slice(0,2-step);
+ var msg=step===0?("Add "+need()+(need()===1?" friend":" friends")+"! ("+Math.max(0,Math.min(need(),count()-baseline))+"/"+need()+")")
+  :step===1?"Change the scene — or make weather!"
+  :"Make everyone dance!";
+ quest.innerHTML="Picture Quest "+state.level+" · ★"+state.stars+" &nbsp;<span class='td-dots'>"+dots+"</span>&nbsp; "+msg;
+}
+function resetQuest(){
+ step=0;baseline=count();sceneMark=sceneMarkNow();paint();
+}
+function finishQuest(){
+ state.stars+=3;state.level++;save();
+ $("tdCelText").textContent="Pip loves it! Quest "+state.level+" next: add "+need()+(need()===1?" friend":" friends")+", change the scene, then dance!";
+ cel.hidden=false;guardUntil=Date.now()+1200;
+ quest.innerHTML="Picture Quest complete! ★"+state.stars;
+ var btn=$("tdNext");btn.disabled=true;
+ setTimeout(function(){btn.disabled=false;btn.focus()},1250);
+}
+$("tdNext").addEventListener("click",function(){
+ if(Date.now()<guardUntil)return;
+ cel.hidden=true;resetQuest();
+});
+cel.addEventListener("pointerdown",function(e){
+ if(Date.now()<guardUntil)e.preventDefault();
+},true);
+function check(){
+ if(!cel.hidden)return;
+ if(baseline===null)baseline=count();
+ if(count()<baseline&&step===0)baseline=count(); /* New page re-baselines */
+ if(step===0&&count()-baseline>=need()){step=1;sceneMark=sceneMarkNow()}
+ else if(step===1&&sceneMarkNow()!==sceneMark){step=2}
+ else if(step===2){
+  var dancing=document.querySelector("#things .thing.dancing,#things .thing.jumping,#things .thing.spinning,#things .thing.wiggling");
+  if(dancing){finishQuest();return}
+ }
+ paint();
+}
+new MutationObserver(check).observe($("things"),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+new MutationObserver(check).observe($("scene"),{attributes:true,attributeFilter:["class"]});
+new MutationObserver(check).observe($("weather"),{childList:true});
+resetQuest();
+window.__tdQuest={state:function(){return{level:state.level,stars:state.stars,step:step,baseline:baseline,count:count()}}};
+})();
+</script>
 </body>
 </html>

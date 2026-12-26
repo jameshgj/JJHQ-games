@@ -179,7 +179,36 @@ input[type=text]{width:100%;min-height:64px;border-radius:18px;border:3px solid 
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */.wrap{max-width:780px}.hands-hero .hh{width:min(26vw,150px);height:min(26vw,150px);font-size:min(13vw,76px)}@media(min-width:700px){.hero h1{font-size:84px}.hero p{font-size:22px}.bigplay{min-height:92px;font-size:38px}}</style></head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */.wrap{max-width:780px}.hands-hero .hh{width:min(26vw,150px);height:min(26vw,150px);font-size:min(13vw,76px)}@media(min-width:700px){.hero h1{font-size:84px}.hero p{font-size:22px}.bigplay{min-height:92px;font-size:38px}}</style><style id="wow-deep">/* Deep-wow 26 Dec: full-height entry, champion ladder, calm finish */
+body{padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.wrap{display:flex;flex-direction:column;min-height:calc(100dvh - 42px)}
+.screen.on{flex:1}
+#scr-entry.on,#scr-setup.on,#scr-finish.on{display:flex;flex-direction:column}
+#scr-entry .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding-top:2px}
+.hands-hero .hh{border:4px solid #fff;box-shadow:0 16px 34px rgba(49,46,129,.28),inset 0 -10px 0 rgba(0,0,0,.08)}
+.hands-hero .hh:nth-child(1){background:linear-gradient(160deg,#c7d2fe,#818cf8)}
+.hands-hero .hh:nth-child(2){background:linear-gradient(160deg,#a5f3fc,#22d3ee)}
+.hands-hero .hh:nth-child(3){background:linear-gradient(160deg,#fde68a,#f59e0b)}
+.hands-hero .hh small{color:#1e1b4b;background:rgba(255,255,255,.75);border-radius:999px;padding:1px 10px}
+.bigplay{max-width:460px;margin:0 auto}
+.ladder{margin:18px auto 2px;max-width:460px;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:10px 12px 12px;text-align:center}
+.ladder .lt{font-family:Fredoka,sans-serif;font-weight:700;font-size:17px}
+.ladder .lrow{display:flex;justify-content:space-around;margin-top:6px}
+.ladder .lstep{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:30px;opacity:.45;filter:grayscale(.7)}
+.ladder .lstep small{font-size:11px;font-weight:900;color:var(--muted)}
+.ladder .lstep.beaten{opacity:1;filter:none}
+.ladder .lstep.next{opacity:1;filter:none;animation:bounce 1.6s ease-in-out infinite}
+.ladder .lsub{font-size:13px;font-weight:900;color:var(--muted);margin-top:4px}
+.opp-tag{display:inline-block;margin-top:4px;font-size:12px;font-weight:900;border-radius:999px;padding:2px 10px;background:#fef3c7;color:#92400e;border:2px solid #f59e0b}
+.opp-tag.beaten{background:#dcfce7;color:#166534;border-color:#22c55e}
+#scr-setup .backrow{margin-top:auto;padding-top:18px}
+.arena{background:radial-gradient(90% 90% at 50% 0%,var(--bg2),var(--card) 70%)}
+.fighter .hand{background:var(--bg);border:3px solid var(--line);border-radius:50%;width:118px;height:118px;margin:4px auto;display:flex;align-items:center;justify-content:center}
+.finish{background:var(--card);border:2px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:14px 16px 18px;margin-top:8px}
+.finish .trophy{font-size:72px}
+#nextOppBtn{background:linear-gradient(135deg,#f59e0b,#f97316)}
+@media(min-width:700px){.fighter .hand{width:150px;height:150px}.ladder{max-width:640px}.hands-hero .hh{width:168px;height:168px;font-size:84px}.bigplay{max-width:560px}.hero p{font-size:21px}}
+</style></head>
 <body>
 <div class="wrap">
   <div class="toprow">
@@ -880,6 +909,7 @@ function finishMatch(winner){
   $("finStreak").textContent=setup.who==="2p"?"Great game, both of you! 👏"
     :"Best win streak this match: 🔥 x"+match.bestStreak+" · All-time best: 🔥 x"+allTime;
   show("scr-finish");
+  if(window.__rpsLadder)__rpsLadder(winner);
   loadEndBoard(setup.who!=="2p"&&allTime>0?{name:lsGet("jjhq_player_name")||"anonymous",score:allTime}:null,
     setup.who==="2p"?"2-player streaks don't go on the board — computer mode does! 🔥":null);
   if(winner==="a"||setup.who==="2p"){confetti(90);SFX.win();}
@@ -1324,5 +1354,66 @@ try{
 }catch(e){}
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("rps")</script><script src="../updates.js" defer></script>
-</body>
+<script id="wow-deep-js">/* Champion ladder: beat Bao -> Seagull -> Bolt -> Dewi. Nobody is
+   locked out (kids can pick anyone); the ladder just celebrates wins
+   and points at the next challenge. */
+(function(){
+"use strict";
+var LADDER=["panda","seagull","robot","dragon"];
+function beaten(){try{return JSON.parse(localStorage.getItem("rps_beaten")||"[]");}catch(e){return[];}}
+function saveBeaten(b){try{localStorage.setItem("rps_beaten",JSON.stringify(b));}catch(e){}}
+function nextOpp(){var b=beaten();for(var i=0;i<LADDER.length;i++)if(b.indexOf(LADDER[i])<0)return LADDER[i];return null;}
+function renderLadder(){
+  var host=document.getElementById("scr-entry");if(!host)return;
+  var el=document.getElementById("ladderStrip");
+  if(!el){el=document.createElement("div");el.id="ladderStrip";el.className="ladder";
+    var row=host.querySelector(".smallrow");if(row&&row.parentNode)row.parentNode.insertBefore(el,row);else host.appendChild(el);}
+  var b=beaten(),nx=nextOpp();
+  el.innerHTML='<div class="lt">🏆 Champion ladder</div><div class="lrow">'
+    +LADDER.map(function(id){var o=OPPONENTS[id];
+      var cls=b.indexOf(id)>=0?"beaten":(id===nx?"next":"");
+      var tag=b.indexOf(id)>=0?"⭐ beaten":(id===nx?"next!":"");
+      return '<span class="lstep '+cls+'">'+o.face+'<small>'+o.name.split(" ")[0]+'</small><small>'+tag+'</small></span>';}).join("")
+    +'</div><div class="lsub">'+(nx?("Beat "+OPPONENTS[nx].name+" next!"):"👑 Champion! You beat everyone!")+'</div>';
+}
+function tagOpponents(){
+  var b=beaten(),nx=nextOpp();
+  document.querySelectorAll('[data-fn^="opp:"]').forEach(function(btn){
+    if(btn.querySelector(".opp-tag"))return;
+    var id=btn.getAttribute("data-fn").slice(4),t=document.createElement("span");
+    if(b.indexOf(id)>=0){t.className="opp-tag beaten";t.textContent="⭐ Beaten!";}
+    else if(id===nx){t.className="opp-tag";t.textContent="🏆 Next challenge";}
+    else return;
+    btn.appendChild(t);
+  });
+}
+window.__rpsLadder=function(winner){
+  var old=document.getElementById("nextOppBtn");if(old)old.remove();
+  if(typeof setup==="undefined"||!setup||setup.who==="2p")return;
+  if(winner==="a"){
+    var b=beaten();
+    if(b.indexOf(setup.opponent)<0){b.push(setup.opponent);saveBeaten(b);}
+  }
+  var nx=nextOpp(),streak=document.getElementById("finStreak");
+  if(streak)streak.textContent+=(nx?(" · Ladder: beat "+OPPONENTS[nx].name+" next! 🏆"):" · 👑 Ladder complete — Champion!");
+  if(nx&&winner==="a"){
+    var btn=document.createElement("button");
+    btn.id="nextOppBtn";btn.className="primary";
+    btn.textContent="🏆 Next: "+OPPONENTS[nx].face+" "+OPPONENTS[nx].name+" →";
+    btn.disabled=true; /* finish tap-guard also blocks clicks; belt+braces */
+    setTimeout(function(){btn.disabled=false;},1600);
+    btn.onclick=function(){setup.opponent=nx;lsSet("rps_setup",JSON.stringify(setup));startMatch();};
+    var again=document.getElementById("againBtn");
+    again.parentNode.insertBefore(btn,again.nextSibling);
+  }
+  renderLadder();
+};
+renderLadder();
+var sb=document.getElementById("setupBody");
+if(sb)new MutationObserver(tagOpponents).observe(sb,{childList:true});
+var entry=document.getElementById("scr-entry");
+if(entry)new MutationObserver(function(){if(entry.classList.contains("on"))renderLadder();})
+  .observe(entry,{attributes:true,attributeFilter:["class"]});
+})();
+</script></body>
 </html>

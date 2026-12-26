@@ -59,7 +59,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=2)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=3)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -75,6 +75,8 @@
     if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
     else if(contexts.indexOf(ctx)>=0)return ctx;
     contexts.push(ctx);
+    try{if(localStorage.getItem("jjhq_sound_off")==="1"&&ctx.state==="running")
+      ctx.suspend()}catch(e){}
     try{ctx.addEventListener("statechange",function(){
       if(ctx.state==="interrupted"||ctx.state==="suspended"){
         /* Interruption may still be active: retry as it ends,
@@ -84,11 +86,17 @@
       }})}catch(e){}
     return ctx}
   function resumeOne(ctx){
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
     try{if(ctx&&ctx.state!=="running"&&ctx.state!=="closed"){
       var p=ctx.resume();
       if(p&&p.catch)p.catch(function(){retry(ctx,600)})}}catch(e){}}
   function unlockSession(force){
-    if(micGame||document.hidden)return;
+    /* Mic games: only claim playback session when mic is not live
+       (HumBird Tap mode / mic off) — claiming it mid-capture can
+       kill iOS mic input, but excluding Tap left silent-switch
+       muting with no recovery (James, 26 Dec). */
+    if(document.hidden)return;
+    if(micGame&&document.querySelector("#mic-btn.on,.mic-on,[data-mic=on]"))return;
     var now=Date.now();
     if(!force&&now-lastUnlock<4000)return;
     lastUnlock=now;
@@ -104,6 +112,7 @@
     }catch(e){}}
   function resumeAll(fromGesture){
     if(fromGesture)lastGesture=Date.now();
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
@@ -114,7 +123,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:2,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:3,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -147,6 +156,8 @@
       if(typeof origResume==="function"){
         Orig.prototype.resume=function(){
           track(this);
+          try{if(localStorage.getItem("jjhq_sound_off")==="1")
+            return Promise.resolve()}catch(e){}
           var p;
           try{p=origResume.apply(this,arguments)}catch(e){throw e}
           /* A resume issued mid-interruption rejects/no-ops and
@@ -184,7 +195,53 @@
   window.addEventListener("focus",function(){resumeAll(false)});
   window.addEventListener("pageshow",function(){resumeAll(false);
     contexts.forEach(function(c){retry(c,400)})});
+  /* Watchdog (26 Dec): iOS can interrupt a context with no
+     statechange reaching us (route change, mic session flip).
+     After the player has interacted once, a stuck context is
+     resumed within 2s with no tap needed. Mute is gain, so
+     this can never un-mute a muted game. */
+  setInterval(function(){
+    if(document.hidden)return;
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
+    if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
+    for(var i=0;i<contexts.length;i++)
+      if(contexts[i].state!=="running"&&contexts[i].state!=="closed")
+        resumeOne(contexts[i]);
+  },2000);
+  /* Global obvious mute (James, 26 Dec): same top control on
+     homepage + every game; suspends all tracked contexts so SFX
+     silence too, unmute resumes + unlocks. */
+  function globalMuted(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}}
+  function paintMuteBtn(){var b=document.getElementById("jjhq-global-mute");
+    if(!b)return;var m=globalMuted();
+    b.textContent=m?"🔇":"🔊";b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
+    b.setAttribute("aria-pressed",m?"true":"false");
+    b.setAttribute("aria-label",m?"Sound off — tap to turn sound on":"Sound on — tap to mute");
+    b.style.background=m?"rgba(190,40,40,.92)":"rgba(20,24,48,.72)";}
+  function applyGlobalMute(){
+    if(globalMuted()){contexts.forEach(function(c){
+      try{if(c.state==="running")c.suspend()}catch(e){}});}
+    else{resumeAll(true);unlockSession(true);}
+    paintMuteBtn();}
+  function injectMuteBtn(){
+    if(document.getElementById("jjhq-global-mute")||!document.body)return;
+    var b=document.createElement("button");
+    b.id="jjhq-global-mute";b.type="button";
+    b.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));"+
+      "right:118px;z-index:99990;width:46px;height:46px;padding:0;"+
+      "border:2px solid rgba(255,255,255,.65);border-radius:50%;"+
+      "color:#fff;font:800 20px system-ui,sans-serif;cursor:pointer;"+
+      "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)";
+    b.addEventListener("click",function(e){e.stopPropagation();
+      try{localStorage.setItem("jjhq_sound_off",globalMuted()?"0":"1")}catch(err){}
+      applyGlobalMute();});
+    document.body.appendChild(b);paintMuteBtn();
+    if(globalMuted())applyGlobalMute();}
+  if(document.readyState==="loading")
+    document.addEventListener("DOMContentLoaded",injectMuteBtn);
+  else injectMuteBtn();
 })();
+
 /* Horizontal scroll lock (James, 25 Dec 00:44 PT): page wiggled
    left/right while scrolling. Every page loads updates.js, so lock
    here once: no horizontal overflow/pan anywhere; splash + books
@@ -202,7 +259,7 @@ try{
 }catch(e){}
 var UPDATES={
   "fingering-it":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
-    title:"✨ New game — Fingering It is live!",
+    title:"✨ New game — Thumb Runner is live!",
     text:"One finger in the neon maze — boss tunnels need two thumbs!"},
   "in-your-face":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
     title:"✨ New game — In Your Face is live!",
@@ -393,6 +450,200 @@ var UPDATES={
      attributeFilter:["class","hidden"]})}catch(e){}
   setInterval(normalize,2500);
 })();
+/* Home menu (James, 26 Dec 2026): tapping Home in a game offers
+   Game home (this game's start) vs JJHQ homepage (all games),
+   consistently everywhere, instead of jumping straight out.
+   Shared here so every game gets it without editing 22 files:
+   capture-phase intercept of every home control (same shapes the
+   chrome normaliser recognises, plus result-screen Home chips).
+   Cancel / backdrop / Esc stays exactly where you are. If a run
+   is in progress, either leaving choice asks once more before
+   progress is lost. Leaderboards + homepage keep plain Home. */
+(function(){
+  if(window.__jjhqHomeMenu)return;window.__jjhqHomeMenu=1;
+  var seg=location.pathname.split("/").filter(Boolean);
+  if(seg[seg.length-1]==="index.html")seg.pop();
+  var slug=seg[seg.length-1]||"";
+  if(!slug||slug==="JJHQ-games"||slug==="leaderboards")return;
+  var NAMES={"fingering-it":"Thumb Runner","in-your-face":"In Your Face!",
+    "north-pole-battleships":"North Pole Battleships","connect-four":"Connect Four",
+    "brighton-seagull":"Brighton Seagull","critter-rescue":"Critter Rescue",
+    "humbird":"HumBird Arena","christmas":"Christmas Lights Out!",
+    "minecraft":"Minecraft Block Bash","rawr":"The RAWR Burger",
+    "real-dream":"The Real Dream","talk-draw":"Talk & Draw",
+    "red-light":"Red Light Green Light","nerf":"Projector Nerf Targets",
+    "adventure":"Harvey & Quentin's Adventure","elf-bowling":"Elf Bowling",
+    "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors",
+    "tesla-dash":"JJHQ Drive","shush-silly-duck":"Shush, Silly Duck!",
+    "car-collector":"Catchy Car"};
+  var gameName=NAMES[slug]||(document.title||"this game").replace(/\s*[—|].*$/,"").trim()||"this game";
+  function visible(el){if(!el||el.hidden)return false;
+    var cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden"||cs.opacity==="0")return false;
+    var r=el.getBoundingClientRect();return r.width>0&&r.height>0}
+  function anyVisible(sel){try{var els=document.querySelectorAll(sel);
+    for(var i=0;i<els.length;i++)if(visible(els[i]))return true}catch(e){}
+    return false}
+  /* Would leaving lose a run? Gameplay screens only — entry,
+     menus, results, books and saved-state toys never warn. */
+  function progressAtRisk(){
+    if(slug==="humbird"){
+      var ids=["start-overlay","over-overlay","settings-overlay",
+        "leaderboard-overlay","profile-overlay","cal-overlay","warm-overlay"];
+      for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);
+        if(el&&!el.hidden&&visible(el))return false}
+      return !!document.getElementById("start-overlay")}
+    if(slug==="minecraft"){
+      var hud=document.getElementById("hud"),
+          res=document.getElementById("resultsOverlay"),
+          menu=document.getElementById("menuOverlay");
+      return !!hud&&!hud.hidden&&visible(hud)&&
+        (!res||res.hidden||!visible(res))&&(!menu||menu.hidden||!visible(menu))}
+    if(slug==="nerf")return !visible(document.getElementById("entryPlay"));
+    if(anyVisible("#screen-game.on,#screen-game.active,#screen-sort.active,"+
+        "#s-game.on,#s-battle.on,#s-place.on,#scr-play.on"))return true;
+    if(slug==="fingering-it"||slug==="in-your-face"||slug==="christmas"||
+       slug==="red-light"||slug==="tesla-dash")
+      return anyVisible("#hud:not([hidden])");
+    if(slug==="rawr")return anyVisible(".rush-stats");
+    return false}
+  function isHomeControl(el){
+    if(!el||el.nodeType!==1)return false;
+    if(el.closest&&el.closest("#jjhq-home-menu"))return false;
+    if(el.id==="homeKeepBtn"||el.id==="homeGoBtn")return false;
+    var cls=el.className&&el.className.baseVal!==undefined?
+      el.className.baseVal:(el.className||"");
+    if(/(^|\s)(jjhq-home|jjhq-home-inline|home-pill|homepill|homeBtn|home-btn|home)(\s|$)/.test(cls))return true;
+    if(el.id==="home"||el.id==="homePill"||el.id==="finHomeBtn"||
+       el.id==="finish-home"||el.id==="overHome"||el.id==="overHomeBtn")return true;
+    var aria=el.getAttribute&&el.getAttribute("aria-label")||"";
+    if(/^(home|back to jjhq|jjhq games home)/i.test(aria))return true;
+    if(el.querySelector&&el.querySelector(".jjhq-ginger-home"))return true;
+    return false}
+  var overlay=null,lastFocus=null,pendingDest=null;
+  function ensureSheet(){
+    if(overlay)return overlay;
+    var st=document.createElement("style");st.id="jjhq-home-menu-css";
+    st.textContent=
+     "#jjhq-home-menu{position:fixed;inset:0;z-index:100000;display:flex;"+
+      "align-items:flex-end;justify-content:center;padding:14px;"+
+      "padding-bottom:calc(14px + env(safe-area-inset-bottom,0px));"+
+      "background:rgba(16,8,38,.55);backdrop-filter:blur(5px);"+
+      "-webkit-backdrop-filter:blur(5px);box-sizing:border-box;"+
+      "font-family:'Baloo 2',system-ui,-apple-system,sans-serif}"+
+     "#jjhq-home-menu[hidden]{display:none!important}"+
+     "#jjhq-home-menu .jhm-card{width:min(440px,100%);box-sizing:border-box;"+
+      "background:linear-gradient(165deg,#2b1660,#160b45 60%,#0d2b4d);color:#fff;"+
+      "border:2px solid rgba(174,243,255,.55);border-radius:28px;padding:20px 18px 16px;"+
+      "box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.25);"+
+      "animation:jhmUp .26s cubic-bezier(.2,.9,.3,1.2)}"+
+     "@keyframes jhmUp{from{transform:translateY(46px) scale(.97);opacity:0}"+
+      "to{transform:none;opacity:1}}"+
+     "#jjhq-home-menu h2{margin:0 0 4px;font-size:27px;line-height:1.1;text-align:center}"+
+     "#jjhq-home-menu .jhm-sub{margin:0 0 16px;text-align:center;font-weight:800;"+
+      "color:#c9d8ff;font-size:15.5px}"+
+     "#jjhq-home-menu button{display:flex;align-items:center;gap:14px;width:100%;"+
+      "box-sizing:border-box;min-height:64px;margin-top:10px;padding:12px 16px;"+
+      "border-radius:20px;cursor:pointer;text-align:left;color:#fff;font:inherit;"+
+      "-webkit-tap-highlight-color:transparent}"+
+     "#jjhq-home-menu button:active{transform:scale(.98)}"+
+     "#jjhq-home-menu button:focus-visible{outline:3px solid #ffd93b;outline-offset:2px}"+
+     "#jjhq-home-menu .jhm-ic{font-size:30px;line-height:1;flex:none;width:44px;"+
+      "height:44px;display:grid;place-items:center;border-radius:14px;"+
+      "background:rgba(255,255,255,.18)}"+
+     "#jjhq-home-menu .jhm-tx{min-width:0}"+
+     "#jjhq-home-menu .jhm-t{display:block;font-size:19px;font-weight:900;line-height:1.15}"+
+     "#jjhq-home-menu .jhm-d{display:block;font-size:14px;font-weight:700;"+
+      "color:rgba(255,255,255,.82);line-height:1.25;margin-top:1px}"+
+     "#jjhq-home-menu .jhm-game{border:2px solid rgba(103,232,249,.8);"+
+      "background:linear-gradient(135deg,rgba(34,211,238,.42),rgba(124,58,237,.42))}"+
+     "#jjhq-home-menu .jhm-jjhq{border:2px solid rgba(255,217,59,.75);"+
+      "background:linear-gradient(135deg,rgba(245,185,66,.40),rgba(232,93,158,.38))}"+
+     "#jjhq-home-menu .jhm-leave{border:2px solid rgba(255,140,140,.85);"+
+      "background:linear-gradient(135deg,rgba(226,87,76,.5),rgba(190,40,40,.45))}"+
+     "#jjhq-home-menu .jhm-stay{border:2px solid rgba(255,255,255,.4);"+
+      "background:rgba(255,255,255,.12);justify-content:center;text-align:center;"+
+      "min-height:56px}"+
+     "#jjhq-home-menu .jhm-stay .jhm-t{font-size:17px}"+
+     "@media (min-width:700px){#jjhq-home-menu{align-items:center}"+
+      "#jjhq-home-menu .jhm-card{padding:26px 24px 20px}"+
+      "#jjhq-home-menu h2{font-size:31px}}"+
+     "@media (prefers-reduced-motion:reduce){#jjhq-home-menu .jhm-card{animation:none}}";
+    (document.head||document.documentElement).appendChild(st);
+    overlay=document.createElement("div");
+    overlay.id="jjhq-home-menu";overlay.hidden=true;
+    overlay.setAttribute("role","dialog");
+    overlay.setAttribute("aria-modal","true");
+    overlay.setAttribute("aria-label","Home — where to?");
+    overlay.innerHTML='<div class="jhm-card"></div>';
+    overlay.addEventListener("pointerdown",function(e){
+      if(e.target===overlay)close()});
+    document.body.appendChild(overlay);
+    return overlay}
+  function btn(cls,icon,title,desc,fn){
+    var b=document.createElement("button");b.type="button";b.className=cls;
+    b.innerHTML=(icon?'<span class="jhm-ic" aria-hidden="true">'+icon+'</span>':"")+
+      '<span class="jhm-tx"><span class="jhm-t"></span>'+
+      (desc?'<span class="jhm-d"></span>':"")+"</span>";
+    b.querySelector(".jhm-t").textContent=title;
+    if(desc)b.querySelector(".jhm-d").textContent=desc;
+    b.addEventListener("click",fn);return b}
+  function render(html){var card=ensureSheet().querySelector(".jhm-card");
+    card.innerHTML=html;return card}
+  function showMenu(){
+    pendingDest=null;
+    var card=render("<h2>🏠 Where to?</h2>"+
+      '<p class="jhm-sub">You tapped Home</p>');
+    card.appendChild(btn("jhm-game","🎮","Game home",
+      "Back to the start of "+gameName,function(){choose("game")}));
+    card.appendChild(btn("jhm-jjhq","🏡","JJHQ homepage",
+      "All the games & books",function(){choose("jjhq")}));
+    card.appendChild(btn("jhm-stay","","✕ Keep playing","",close));
+    open()}
+  function showConfirm(dest){
+    pendingDest=dest;
+    var where=dest==="game"?"the start of "+gameName:"the JJHQ homepage";
+    var card=render("<h2>⚠️ Leave this game?</h2>"+
+      '<p class="jhm-sub">Your progress in this game will be lost.</p>');
+    card.appendChild(btn("jhm-leave","🚪","Yes, leave",
+      "Go to "+where,function(){go(pendingDest)}));
+    card.appendChild(btn("jhm-stay","","▶ Keep playing","",close));
+    open()}
+  function open(){ensureSheet().hidden=false;
+    var first=overlay.querySelector("button");
+    if(first)try{first.focus({preventScroll:true})}catch(e){first.focus()}}
+  function close(){if(overlay)overlay.hidden=true;pendingDest=null;
+    if(window.__jjhqDismissSound)try{window.__jjhqDismissSound(false)}catch(e){}
+    if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
+  function choose(dest){
+    if(progressAtRisk())showConfirm(dest);else go(dest)}
+  function go(dest){
+    if(overlay)overlay.hidden=true;
+    if(dest==="game")location.href=location.pathname;
+    else location.href="../"}
+  document.addEventListener("click",function(e){
+    if(e.defaultPrevented||e.button>0||e.metaKey||e.ctrlKey||
+       e.shiftKey||e.altKey)return;
+    var el=e.target&&e.target.closest?e.target.closest("a,button"):null;
+    if(!el||!isHomeControl(el))return;
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    lastFocus=el;showMenu();
+  },true);
+  document.addEventListener("keydown",function(e){
+    if(!overlay||overlay.hidden)return;
+    if(e.key==="Escape"){e.preventDefault();close()}
+    if(e.key==="Tab"){
+      var btns=overlay.querySelectorAll("button");
+      if(!btns.length)return;
+      var first=btns[0],last=btns[btns.length-1];
+      if(e.shiftKey&&document.activeElement===first){
+        e.preventDefault();last.focus()}
+      else if(!e.shiftKey&&document.activeElement===last){
+        e.preventDefault();first.focus()}}
+  },true);
+  window.__jjhqHomeMenuShow=showMenu; /* test hook */
+})();
+
 /* Notification dismiss noise (James, 25 Dec): a soft pop-swish every
    time a notification is removed — manual ✕, deny, hi-back, toast
    dismiss, or auto-removed after action was taken — so clearing a

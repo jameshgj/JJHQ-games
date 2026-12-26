@@ -1822,5 +1822,99 @@ try{
 }catch(e){}
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("drive")</script><script src="../updates.js" defer></script>
+<style id="wow-drive">
+#screen-entry{background-image:radial-gradient(circle at 85% 8%,rgba(255,217,59,.5) 0 44px,transparent 46px),linear-gradient(180deg,#bfe6ff,#eaf7ff 55%,#cdeecf)}
+.hero svg{width:min(92vw,430px);height:auto}
+@media(min-width:700px){.hero svg{width:min(62vw,620px)}.panel{max-width:560px;margin:0 auto;width:100%}}
+#play-btn{animation:wowPulse2 2.2s infinite}
+@keyframes wowPulse2{0%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 0 rgba(55,199,120,.55)}70%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 16px rgba(55,199,120,0)}100%{box-shadow:0 6px 0 rgba(0,0,0,.2),0 0 0 0 rgba(55,199,120,0)}}
+.emo svg,.gear-btn svg{width:34px;height:34px;vertical-align:middle}
+.hud{gap:6px}.hud .home-pill{padding:4px 6px;min-height:40px}.hud .jjhq-ginger-home{width:26px;height:26px}
+.hud-pills{margin-left:0;flex:1;justify-content:center;gap:4px}.pill{font-size:12px;padding:4px 7px}.pill small{font-size:9.5px}
+#pause-btn{width:40px;height:40px}
+.gear-btn svg{width:26px;height:26px}
+#frame:has(#over-overlay.on) .hud,#frame:has(#over-overlay.on) #honk-btn,#frame:has(#over-overlay.on) .chev,#frame:has(#pause-overlay.on) .hud,#frame:has(#pause-overlay.on) #honk-btn{opacity:0;pointer-events:none}
+.wow-trip{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;background:rgba(13,34,51,.72);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:7px 12px 9px;color:#fff;pointer-events:none}
+.wow-trip .lbl{display:flex;justify-content:space-between;font-weight:900;font-size:13px}
+.wow-bar{height:10px;background:rgba(255,255,255,.25);border-radius:99px;margin-top:5px;position:relative}
+.wow-fill{height:100%;width:0;background:linear-gradient(90deg,#37c978,#ffd93b);border-radius:99px;transition:width .3s}
+.wow-dot{position:absolute;top:50%;width:16px;height:16px;background:#fff;border:3px solid #17324a;border-radius:50%;transform:translate(-50%,-50%)}
+.wow-warn{position:absolute;left:50%;top:22%;transform:translateX(-50%);z-index:7;background:#e63946;color:#fff;font-weight:900;font-size:20px;padding:10px 18px;border-radius:999px;border:3px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.35);display:none;white-space:nowrap}
+.wow-warn.on{display:block;animation:wowBlink .45s infinite alternate}
+@keyframes wowBlink{from{transform:translateX(-50%) scale(1)}to{transform:translateX(-50%) scale(1.07)}}
+.wow-route{margin:12px auto 0;max-width:520px;background:rgba(255,255,255,.85);border:3px solid rgba(23,50,74,.16);border-radius:20px;padding:11px 15px;font-weight:800;color:#17324a;text-align:center}
+.wow-finish{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:rgba(10,30,45,.55);padding:20px}
+.wow-finish.on{display:grid}
+.wow-fcard{background:#fff8ec;color:#17324a;border-radius:30px;max-width:440px;width:100%;text-align:center;padding:28px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.wow-fcard h2{font-size:36px;margin:4px 0}.wow-fcard p{font-weight:800;line-height:1.45}
+.wow-house svg{width:92px;height:92px}
+@media(prefers-reduced-motion:reduce){#play-btn,.wow-warn.on{animation:none}}
+</style>
+<script>
+(function(){
+var SVG={
+snail:'<svg viewBox="0 0 48 48"><circle cx="20" cy="28" r="13" fill="#ffd93b" stroke="#a86e00" stroke-width="3"/><path d="M20 20a8 8 0 1 1-8 8 5 5 0 1 0 5-5" fill="none" stroke="#a86e00" stroke-width="3"/><path d="M30 38h12l-3-12M40 26l4-8M36 27l1-9" fill="none" stroke="#37a86b" stroke-width="3.5" stroke-linecap="round"/><circle cx="44" cy="16" r="3" fill="#37a86b"/><circle cx="37" cy="16" r="3" fill="#37a86b"/></svg>',
+sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="11" fill="#ffd93b" stroke="#d99a00" stroke-width="3"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4" stroke="#d99a00" stroke-width="3.5" stroke-linecap="round"/><circle cx="20" cy="22" r="1.8" fill="#7a5200"/><circle cx="28" cy="22" r="1.8" fill="#7a5200"/><path d="M19 28c3 3 7 3 10 0" fill="none" stroke="#7a5200" stroke-width="2.5" stroke-linecap="round"/></svg>',
+bolt:'<svg viewBox="0 0 48 48"><path d="M27 3 10 28h11l-4 17L36 19H24Z" fill="#ffd93b" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/></svg>',
+trophy:'<svg viewBox="0 0 48 48"><path d="M13 6h22v9a11 11 0 0 1-22 0Z" fill="#ffd93b" stroke="#c98a00" stroke-width="3"/><path d="M13 10H6a7 7 0 0 0 8 7M35 10h7a7 7 0 0 1-8 7M24 26v8M15 42h18M19 34h10l2 8H17Z" fill="none" stroke="#c98a00" stroke-width="3" stroke-linejoin="round"/></svg>',
+q:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#dff1ff" stroke="#2f6da3" stroke-width="3"/><path d="M18 18a6 6 0 1 1 8 5c-2 1-2 3-2 5" fill="none" stroke="#2f6da3" stroke-width="3.5" stroke-linecap="round"/><circle cx="24" cy="35" r="2.4" fill="#2f6da3"/></svg>',
+gear:'<svg viewBox="0 0 48 48"><path d="M24 6l3 7 7-3 1 8 8 1-3 7 6 5-6 5 3 7-8 1-1 8-7-3-3 7-3-7-7 3-1-8-8-1 3-7-6-5 6-5-3-7 8-1 1-8 7 3Z" fill="currentColor"/><circle cx="24" cy="24" r="7" fill="#fff"/></svg>',
+horn:'<svg viewBox="0 0 48 48"><path d="M8 20v9h7l19 11V9L15 20Z" fill="#e63946" stroke="#8f1d28" stroke-width="3" stroke-linejoin="round"/><path d="M39 17c3 4 3 11 0 15" fill="none" stroke="#17324a" stroke-width="3.5" stroke-linecap="round"/></svg>',
+flag:'<svg viewBox="0 0 48 48"><path d="M12 44V5" stroke="#17324a" stroke-width="4" stroke-linecap="round"/><path d="M12 6h24l-6 8 6 8H12Z" fill="#37c978" stroke="#1e7a46" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+house:'<svg viewBox="0 0 96 96"><path d="M14 46 48 14l34 32-6 6L48 28 20 52Z" fill="#c2432b"/><path d="M24 44h48v38H24Z" fill="#fff3d6" stroke="#a86e00" stroke-width="3"/><rect x="41" y="58" width="14" height="24" rx="7" fill="#7a3b16"/><rect x="29" y="52" width="10" height="10" fill="#ffe9a8"/><rect x="57" y="52" width="10" height="10" fill="#ffe9a8"/><circle cx="48" cy="40" r="6" fill="#ffd93b"/></svg>'};
+var h1=document.querySelector("#screen-entry h1");if(h1)h1.textContent="JJHQ Drive";
+var gear=document.getElementById("gear-entry");if(gear)gear.innerHTML=SVG.gear;
+var honk=document.getElementById("honk-btn");if(honk)honk.innerHTML=SVG.horn;
+var icons={kid:SVG.snail,easy:SVG.sun,normal:SVG.bolt};
+document.querySelectorAll(".choice").forEach(function(c){var e=c.querySelector(".emo");if(e)e.innerHTML=icons[c.getAttribute("data-hard")]||SVG.sun;});
+document.querySelectorAll(".emo").forEach(function(e){if(/🏆/.test(e.textContent))e.innerHTML=SVG.trophy;if(/❓/.test(e.textContent))e.innerHTML=SVG.q;if(/🏁/.test(e.textContent))e.innerHTML=SVG.flag;});
+/* no name ask: difficulty goes straight to Play */
+document.querySelectorAll(".choice").forEach(function(c){c.addEventListener("click",function(){setTimeout(function(){try{if(!playerName){playerName="Player";store("jjhq_player_name",playerName);}showStep("step-play");}catch(e){}},30);});});
+try{if(difficulty&&HARD[difficulty]){if(!playerName){playerName="Player";store("jjhq_player_name",playerName);}showStep("step-play");}}catch(e){}
+setInterval(function(){var chip=document.getElementById("change-chip");if(chip)chip.textContent=chip.textContent.replace(/ · Player/,"").replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]+\s*/u,"");
+["howto-btn","lb-btn"].forEach(function(id){var e=document.getElementById(id);if(e&&/[\u{1F300}-\u{1FAFF}]/u.test(e.textContent))e.textContent=e.textContent.replace(/[\u{1F300}-\u{1FAFF}\uFE0F]+\s*/gu,"");});
+var bl=document.getElementById("best-line");if(bl)bl.textContent=bl.textContent.replace(/🏆\s*/,"Best: ").replace("Your best:","Your best:");
+},800);
+/* trip */
+var STOPS=[[250,"Village"],[600,"Lake"],[1100,"Hills"],[1800,"City lights"],[2800,"Home!"]];
+var frame=document.getElementById("frame");
+var trip=document.createElement("div");trip.className="wow-trip";trip.innerHTML='<div class="lbl"><span id="wowStop">Trip: Village 250 m</span><span id="wowLeft"></span></div><div class="wow-bar"><div class="wow-fill" id="wowFill"></div><div class="wow-dot" id="wowDot" style="left:0%"></div></div>';
+if(frame)frame.appendChild(trip);
+var warn=document.createElement("div");warn.className="wow-warn";warn.id="wowWarn";if(frame)frame.appendChild(warn);
+var route=document.createElement("div");route.className="wow-route";
+function trips(){return parseInt(localStorage.getItem("jjhq_drive_trips")||"0",10)||0}
+function routeText(){route.innerHTML="The trip home: Village → Lake → Hills → City lights → <b>Home (2.8 km)</b>"+(trips()?"<br>Trips finished: "+trips():"<br>Finish the trip — then keep cruising for score!");}
+routeText();var panel=document.querySelector("#screen-entry .panel");if(panel)panel.after(route);
+var fin=document.createElement("div");fin.className="wow-finish";fin.innerHTML='<div class="wow-fcard"><div class="wow-house">'+SVG.house+'</div><h2>You made it home!</h2><p id="wowFinText"></p><button class="big-btn" id="wowAgain" disabled>Drive again</button><div style="height:10px"></div><button class="menu-btn" id="wowMenu">Menu</button></div>';
+document.body.appendChild(fin);
+var finished=false,lastStop=-1;
+document.getElementById("wowAgain").addEventListener("click",function(){fin.classList.remove("on");finished=false;lastStop=-1;try{startGame()}catch(e){}});
+document.getElementById("wowMenu").addEventListener("click",function(){fin.classList.remove("on");finished=false;try{G.playing=false;showScreen(false);}catch(e){}routeText();});
+setInterval(function(){
+ try{
+  var playing=G.playing&&!G.over&&document.getElementById("screen-game").classList.contains("on");
+  trip.style.display=playing?"":"none";
+  if(!playing){warn.classList.remove("on");return;}
+  var d=G.distance,idx=STOPS.findIndex(function(s){return d<s[0]});
+  if(idx===-1)idx=STOPS.length-1;
+  var pct=Math.min(100,d/2800*100);
+  document.getElementById("wowFill").style.width=pct+"%";
+  document.getElementById("wowDot").style.left=pct+"%";
+  document.getElementById("wowStop").textContent="Next: "+STOPS[idx][1];
+  document.getElementById("wowLeft").textContent=Math.max(0,Math.ceil(STOPS[idx][0]-d))+" m";
+  STOPS.forEach(function(s,i){if(d>=s[0]&&lastStop<i&&i<STOPS.length-1){lastStop=i;try{popup(s[1]+"! ✓",W/2,H*0.32,"#8ef0b3");confetti();}catch(e){}}});
+  if(d>=2800&&!finished){finished=true;G.over=true;try{stopEngine()}catch(e){}
+    localStorage.setItem("jjhq_drive_trips",String(trips()+1));
+    document.getElementById("wowFinText").textContent="2.8 km, "+G.coins+" coins, "+G.close+" close ones. Score "+score().toLocaleString()+". Calm driving!";
+    fin.classList.add("on");var b=document.getElementById("wowAgain");b.disabled=true;b.textContent="♥";setTimeout(function(){b.disabled=false;b.textContent="Drive again"},1100);}
+  /* fair warning */
+  var danger=null;
+  G.obstacles.forEach(function(o){if(Math.abs(G.lanePos-o.lane)<0.55&&o.z>0.42&&o.z<0.82)danger=o;});
+  if(danger&&!G.counting){var goLeft=G.lane>0&&(G.lane===2||Math.random()<0.5);warn.textContent="⚠ Car ahead — move "+(G.lane===0?"→":G.lane===2?"←":"← or →");warn.classList.add("on");}
+  else warn.classList.remove("on");
+ }catch(e){}
+},180);
+})();
+</script>
 </body>
 </html>

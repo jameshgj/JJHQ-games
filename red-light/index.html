@@ -1868,7 +1868,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           '<span class="race-pct">0%</span></div>' +
           '<div class="race-track"><div class="race-fill" style="background:' + P.color + '"></div>' +
           '<div class="race-danger"></div><div class="race-tick"></div>' +
-          '<div class="race-runner">🏃</div><div class="race-flag">🏁</div></div>';
+          '<div class="race-runner"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="38" cy="10" r="7" fill="'+P.color+'"/><path d="M34 18 L24 32 L34 40 L28 54 M24 32 L12 40 M34 40 L46 48 M32 22 L46 28 M30 24 L18 18" stroke="'+P.color+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+          '<div class="race-flag"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="10" y="6" width="5" height="48" fill="#fff"/><rect x="15" y="8" width="10" height="9" fill="#fff"/><rect x="25" y="8" width="10" height="9" fill="#111"/><rect x="35" y="8" width="10" height="9" fill="#fff"/><rect x="15" y="17" width="10" height="9" fill="#111"/><rect x="25" y="17" width="10" height="9" fill="#fff"/><rect x="35" y="17" width="10" height="9" fill="#111"/><rect x="15" y="26" width="10" height="9" fill="#fff"/><rect x="25" y="26" width="10" height="9" fill="#111"/><rect x="35" y="26" width="10" height="9" fill="#fff"/></svg></div></div>';
         $("raceBars").appendChild(d); raceEls.push(d);
 
         /* Big target ON the camera view edge: walk up and touch it. */
@@ -2515,9 +2516,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   /* Freeze grace: loud beep (0.5s) -> voice -> 900ms to stop.
      Judging only starts after all of that. No instant caught. */
   var GRACE_MS = 1050, HYPER_GRACE_MS = 700; /* yellow warns first now */
-  function showGrace() {
+  function showGrace(ms) {
     var g = $("graceWrap");
-    g.style.setProperty("--graceMs", GRACE_MS + "ms");
+    g.style.setProperty("--graceMs", (ms || GRACE_MS) + "ms");
     g.hidden = false;
     g.classList.remove("on"); void g.offsetWidth; g.classList.add("on");
   }
@@ -2555,11 +2556,16 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     updateHUD();
     setState("ready"); face(false);
     $("robotWrap").classList.remove("turning", "half");
-    say("READY", "🏃 MOVE ON GREEN TO FILL YOUR BAR!");
-    speak("Ready");
-    tone(220, 0.18, { type: "square", vol: 0.06 }); tone(220, 0.18, { type: "square", vol: 0.06, delay: 0.22 });
-    tone(329.6, 0.32, { type: "square", vol: 0.07, delay: 0.44 });
-    after(1200, goGreen);
+    say("READY…", "GET TO YOUR START SPOT!");
+    speak("Ready. Get to your start spot!");
+    tone(220, 0.18, { type: "square", vol: 0.09 });
+    after(750, function () {
+      if (S.state !== "ready") return;
+      say("STEADY…", "GREEN MEANS GO!");
+      tone(220, 0.18, { type: "square", vol: 0.09 });
+      tone(220, 0.18, { type: "square", vol: 0.09, delay: 0.28 });
+    });
+    after(1650, goGreen);
   }
   function goGreen() {
     if (PLAYING.indexOf(S.state) < 0) return;
@@ -2605,7 +2611,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function spinToRed() {
     setState("spinning");
     $("robotWrap").classList.remove("turning");
-    say("…", "");
+    say("FREEZE\nSOON!", "SHE'S TURNING — STOP MOVING!");
     sndWhir(0.65);
     var w = $("robotWrap");
     w.classList.remove("spinning"); void w.offsetWidth; w.classList.add("spinning");
@@ -2633,7 +2639,11 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     /* 1) VERY LOUD BEEP  2) voice  3) 900ms grace to stop.
        Judging (redArmedAt) starts only after the whole sequence. */
     sndRedBeep();
-    showGrace();
+    /* bar drains to the EARLIEST judging moment (danger included),
+       never slower than the judge — the bar must not lie */
+    var earliest = grace;
+    S.ps.forEach(function (p) { earliest = Math.min(earliest, grace * (1 - 0.35 * p.danger)); });
+    showGrace(Math.max(320, earliest));
     setTimeout(function () { if (S.state === "red") speak("Red light — STOP!"); }, 560);
     startHumAfterVoice();
     startScan();
@@ -2653,7 +2663,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     setState("success"); face(false);
     if (newLevel > S.level) {
       S.level = newLevel;
-      say("LEVEL " + S.level, "");
+      say("LEVEL " + S.level + "!", "FASTER TURNS · LONGER FREEZES");
+      speak("Level " + S.level + "! Faster turns, longer freezes.");
       sndLevelUp();
     } else {
       say("SAFE", S.streak >= 3 ? "×" + S.streak : "");
@@ -2665,7 +2676,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
   function fakeOut() {
     S.lastFakeout = true;
     setState("fakeout");
-    say("…?", "");
+    say("WAIT…", "NOT YET — WATCH HER!");
     sndFakeBeep();
     sndWhir(0.55);
     $("robotWrap").classList.add("half");
@@ -4811,5 +4822,85 @@ body[data-mode="referee"] #robotWrap{width:min(52vw,300px)}
 }
 </style>
 <script src="../updates.js" defer></script>
+<style id="jjhq-redlight-wow26">/* Deep-wow 26 Dec: entry scene depth, portrait fit (stage was
+   overflowing into HUD/controls), state-true goal strip. */
+#rlScene{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#rlScene .rl-light{position:absolute;top:12%;width:clamp(44px,11vw,84px);filter:drop-shadow(0 10px 22px rgba(0,0,0,.7))}
+#rlScene .rl-light.l{left:4%}#rlScene .rl-light.r{right:4%;transform:scaleX(-1)}
+#rlScene .rl-track{position:absolute;left:0;right:0;bottom:0;height:7.5%;
+ background:linear-gradient(180deg,rgba(0,230,118,.10),rgba(0,0,0,.55));
+ border-top:3px dashed rgba(255,255,255,.35)}
+#rlScene .rl-track i{position:absolute;bottom:18%;width:clamp(34px,9vw,64px);animation:rlRun 3.2s ease-in-out infinite alternate}
+#rlScene .rl-track i:nth-child(1){left:9%}#rlScene .rl-track i:nth-child(2){left:44%;animation-delay:.5s}
+#rlScene .rl-track i:nth-child(3){right:9%;animation-delay:1s}
+@keyframes rlRun{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-9px) rotate(3deg)}}
+#startOverlay .card{z-index:2}#rlBestChip{background:rgba(24,18,0,.88)!important}
+@media(orientation:landscape){#rlScene .rl-light{top:16%}#rlScene .rl-track{height:11%}}
+@media(min-width:700px) and (orientation:portrait){
+ #startOverlay h1{font-size:clamp(44px,8.2vw,72px);white-space:nowrap}
+ #startRobot{width:min(52vw,38dvh,430px)}
+}
+@media(orientation:portrait){
+ #stage{justify-content:flex-start;padding-top:12px;gap:4px}
+ #bannerWrap{max-width:96vw}
+ #bigWord.long{font-size:clamp(30px,9vw,44px)}
+ #subWord{font-size:12.5px;letter-spacing:.14em}
+ body[data-mode="referee"] #robotWrap{width:min(58vw,32dvh,300px)}
+ #statusChips{margin-top:2px}
+ .chip{font-size:13px;padding:3px 12px}
+ #hud{padding:8px 10px 0;gap:6px}
+ #hearts{font-size:17px}
+ .pill,.hud-btn{font-size:13px;min-height:40px;padding:3px 9px}
+ #goalStrip{font-size:15px;padding:7px 8px}
+ .finish-btn{min-height:72px}
+ body[data-hyper="warn"] #subWord,body[data-hyper="1"] #subWord{display:none}
+}
+.race-runner svg,.race-flag svg{width:22px;height:22px;display:block}
+.race-tick::after{content:"80";font-size:10px;font-weight:800;color:#fff;top:1px;left:6px;
+ font-family:"IBM Plex Mono",monospace;text-shadow:0 1px 4px #000}
+@media(orientation:landscape){
+ #stage{justify-content:flex-start;padding-top:4px;gap:2px}
+ #bigWord.long{font-size:min(10.5dvh,7vw)}
+ body[data-mode="referee"] #robotWrap{width:min(24dvh,26vw,300px)}
+ #hyperBanner{font-size:clamp(13px,3dvh,22px);padding:4px 16px}
+}
+@media(prefers-reduced-motion:reduce){#rlScene .rl-track i{animation:none}}
+</style>
+<script>(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+try{if(window.JJHQMusic)JJHQMusic.setTheme("redlight",{duck:0.16})}catch(e){}
+var ov=$("startOverlay");
+if(ov&&!$("rlScene")){
+ var light='<svg viewBox="0 0 60 150" aria-hidden="true"><rect x="8" y="4" width="44" height="104" rx="14" fill="#10161c" stroke="rgba(255,255,255,.5)" stroke-width="3"/>'
+  +'<circle cx="30" cy="26" r="13" fill="#ff2233"/><circle cx="30" cy="26" r="19" fill="rgba(255,34,51,.22)"/>'
+  +'<circle cx="30" cy="58" r="13" fill="#ffd400" opacity=".92"/>'
+  +'<circle cx="30" cy="90" r="13" fill="#00e676"/><circle cx="30" cy="90" r="19" fill="rgba(0,230,118,.20)"/>'
+  +'<rect x="26" y="108" width="8" height="42" fill="#2a343d"/></svg>';
+ var runner=function(c){return '<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="38" cy="10" r="7" fill="'+c+'"/>'
+  +'<path d="M34 18 L24 32 L34 40 L28 54 M24 32 L12 40 M34 40 L46 48 M32 22 L46 28 M30 24 L18 18" stroke="'+c+'" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+ var sc=document.createElement("div");sc.id="rlScene";sc.setAttribute("aria-hidden","true");
+ sc.innerHTML='<div class="rl-light l">'+light+'</div><div class="rl-light r">'+light+'</div>'
+  +'<div class="rl-track"><i>'+runner("#ff3355")+'</i><i>'+runner("#00e676")+'</i><i>'+runner("#33aaff")+'</i></div>';
+ ov.insertBefore(sc,ov.firstChild);
+}
+var cap=$("rlPlayCap");if(cap)cap.textContent="PLAY · 6 QUICK STEPS";
+var goal=$("goalStrip"),last="";
+function paintGoal(){
+ if(!goal)return;
+ var st=document.body.dataset.state,hyper=document.body.dataset.hyper,html="";
+ if(st==="green"||st==="success")html="<b>MOVE</b> to fill your bar · touch at <b>80%</b> to finish!";
+ else if(st==="yellow"||st==="spinning")html=hyper==="warn"?"<b>SLOW DOWN!</b> Super-still freeze next — stop soon!":"<b>SLOW DOWN!</b> She is turning — freeze soon!";
+ else if(st==="red")html=hyper==="1"?"<b>SUPER STILL!</b> Tiny moves count — do not wobble!":"<b>FREEZE!</b> Do not move until green!";
+ else if(st==="fakeout")html="<b>WAIT…</b> Watch her — not yet!";
+ else if(st==="caught")html="<b>CAUGHT!</b> Back to green in a moment…";
+ else if(st==="ready")html="Get to your start spot — <b>green means GO!</b>";
+ else html="<b>MOVE</b> on green · <b>FREEZE</b> on red";
+ if(html!==last){last=html;goal.innerHTML=html}
+}
+new MutationObserver(paintGoal).observe(document.body,{attributes:true,attributeFilter:["data-state","data-hyper"]});
+paintGoal();
+})();
+</script>
 </body>
 </html>

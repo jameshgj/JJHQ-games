@@ -359,7 +359,7 @@
 #jjhqUpdateDismiss,#update-dismiss,.update-toast-close,#updateClose,#updateDismiss,.tx,.toast-x,.dismiss,#toastX{flex:0 0 auto!important}
 button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!important;text-align:center}
 </style>
-<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */.screen{max-width:840px}@media(min-width:700px){h1.title{font-size:60px}#entryScene svg{width:100%;height:auto}}</style></head>
+<style id="jjhq-ginger-home-style">.jjhq-ginger-home{width:34px;height:34px;flex:0 0 auto;display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}a:has(>.jjhq-ginger-home),button:has(>.jjhq-ginger-home){min-width:44px;min-height:44px;justify-content:center;padding-left:8px;padding-right:8px}</style><link rel="manifest" href="../manifest.webmanifest"><style id="unreleased-depth">/* Full-bleed/iPad entry scale (26 Dec proactive pass) */.screen{max-width:840px}@media(min-width:700px){h1.title{font-size:60px}.scene{max-height:62dvh}#screen-game .scene{max-height:none}}</style></head>
 <body>
 
 <!-- ============ ENTRY ============ -->
@@ -591,7 +591,8 @@ var muted = storeGet("shush_muted")==="1";
 /* Christmas is the season default (James, Dec 24); gear toggle persists.
    On: duck wears a Santa hat, the sleeper is Santa (elf helper beside
    the bed), snow + garland. Off: the chosen sleeper, plain scene. */
-var xmas = storeGet("shush_christmas")!=="0";
+var xmasStored = storeGet("shush_christmas");
+var xmas = xmasStored!==null ? xmasStored==="1" : (new Date().getMonth()===11);
 function sleeperNow(){ return xmas ? "santa" : setup.sleeper; }
 var best = parseInt(storeGet("shush_best")||"0",10)||0;
 
@@ -746,8 +747,8 @@ function buildScene(el, opts){
           + '<div class="popup" id="popup"></div><div class="banner" id="banner"></div>'
         : opts.sorry
           ? '<div class="bubble quack-bubble" style="font-size:17px;">sorry… 💛</div>'
-          : '<div class="bubble quack-bubble" style="font-size:17px;">quack… 🦆</div>'
-            + '<div class="thought">💭 🪮<span class="want-label">brush me</span></div>');
+          : '<div class="bubble quack-bubble" style="font-size:17px;">quack…</div>'
+            + '<div class="thought"><span class="want-label">brush me</span></div>');
 }
 /* ================= audio (synth) ================= */
 var AC = null, masterGain = null;
@@ -1088,7 +1089,8 @@ function newGame(diffKey, sleeperKey, rng){
     quackT:0.9, cds:{pet:0,brush:0,snack:0,cuddle:0,sing:0},
     channel:null, over:false, events:[], matched:0, actions:0,
     bonusT:0, wrong:0, bonuses:0,
-    spazz:null, spazzT:27+(rng?rng():Math.random())*6, spazzes:0, spazzWon:0
+    spazz:null, spazzT:27+(rng?rng():Math.random())*6, spazzes:0, spazzWon:0,
+    surgeWarned:false, spazzWarned:false, changeWarned:false, wakeWarned:0, prevWant:null, changeGrace:0
   };
 }
 function pickWant(g){
@@ -1174,7 +1176,7 @@ function applyAction(g, kind){
      and a little calm, never the full wish points, and it doesn't
      advance the wish. Bonus only pays once in a while (bonusT) so
      stroking can't farm it. */
-  var comfort = !matched && (kind==="pet" || kind==="cuddle");
+  var comfort = !matched && (kind==="pet" || kind==="cuddle" || (g.changeGrace>0 && kind===g.prevWant));
   var bonus = comfort && g.bonusT <= 0;
   var angry = !matched && !comfort;
   var calm = 0, points = 0, penalty = 0, advanced = false, comboComplete = false;
@@ -1245,7 +1247,9 @@ function stepGame(g, dt){
   g.upset = Math.min(100, g.upset + rise*dt);
   /* silly surge: duck suddenly remembers something upsetting */
   g.surgeT -= dt;
+  if(g.surgeT <= 1.4 && !g.surgeWarned){ g.surgeWarned = true; g.events.push({type:"surgeWarn"}); }
   if(g.surgeT <= 0){
+    g.surgeWarned = false;
     g.surgeT = Math.max(7, 15-g.round) + g.rng()*6;
     g.upset = Math.min(100, g.upset + diff.surge + Math.min(6,g.round));
     g.events.push({type:"surge"});
@@ -1264,13 +1268,19 @@ function stepGame(g, dt){
     }
   } else if(g.round >= 2){
     g.spazzT -= dt;
-    if(g.spazzT <= 0) startSpazz(g);
+    if(g.spazzT <= 1.6 && !g.spazzWarned){ g.spazzWarned = true; g.events.push({type:"spazzWarn"}); }
+    if(g.spazzT <= 0){ g.spazzWarned = false; startSpazz(g); }
   }
   g.wantT += dt;
+  if(g.changeGrace > 0) g.changeGrace = Math.max(0, g.changeGrace - dt);
+  if(g.changeT && g.wantT >= g.changeT - 1.2 && !g.changeWarned){
+    g.changeWarned = true; g.events.push({type:"changeWarn"});
+  }
   if(g.changeT && g.wantT >= g.changeT){
     g.changeT = 0; g.changedMinds++;
     var pool = ACTION_ORDER.filter(function(a){ return a!==g.want && g.cds[a]<=1; });
     if(pool.length){
+      g.prevWant = g.want; g.changeGrace = 1.4; g.changeWarned = false;
       g.want = pool[Math.floor(g.rng()*pool.length)];
       g.clueStyle = g.rng()<0.7 ? "vague" : "clear";
       g.clueIdx = Math.floor(g.rng()*3);
@@ -1322,6 +1332,9 @@ function stepGame(g, dt){
     g.quackT = [2.8,2.2,1.6,1.15,0.9,0.75][st] * (0.85 + g.rng()*0.3) * (g.spazz ? 0.45 : 1);
     g.events.push({type:"quack", stage:st});
   }
+  if(g.wake >= 70 && g.wakeWarned < 1){ g.wakeWarned = 1; g.events.push({type:"wakeWarn", level:70}); }
+  if(g.wake >= 90 && g.wakeWarned < 2){ g.wakeWarned = 2; g.events.push({type:"wakeWarn", level:90}); }
+  if(g.wake < 45) g.wakeWarned = 0;
   if(g.wake >= 100){
     g.wake = 100; g.over = true;
     g.events.push({type:"woke"});
@@ -1530,9 +1543,9 @@ function refreshEntry(){
   $("entryTagline").textContent = xmas
     ? "Keep the duck quiet — don't wake Santa!"
     : "Pet, brush and cuddle the upset duck quiet — don't wake the " + s.label.toLowerCase() + "!";
-  $("setupChip").textContent = s.icon+" "+s.label+" · "+d.icon+" "+d.label+" · "+(playerName()||"no name yet")+" ✏️";
-  $("setupChip").setAttribute("aria-label", s.label+", "+d.label+", "+(playerName()||"no name yet")+" — tap to change");
-  $("bestLine").textContent = best>0 ? "🏆 Your best: "+best : "";
+  $("setupChip").textContent = s.label+" · "+d.label+" duck — tap to change";
+  $("setupChip").setAttribute("aria-label", s.label+", "+d.label+" — tap to change");
+  $("bestLine").textContent = best>0 ? "Your best: "+best : "No best yet — be the first quiet keeper!";
 }
 function refreshMute(){
   $("muteBtn").textContent = muted ? "🔇" : "🔊";
@@ -1549,19 +1562,24 @@ function setMuted(m){
 }
 
 /* ================= questions ================= */
-var qStep = 0;
+var qStep = 0, pendingPlay = false;
 function startQuestions(){
   qStep = 0; buildScene($("qScene"), {sleeperKind:setup.sleeper}); showScreen("q"); renderQuestion();
+}
+function finishQuestions(){
+  setup.done = true; saveSetup(); sndClick(); refreshEntry();
+  if(pendingPlay){ pendingPlay = false; startGame(); }
+  else showScreen("entry");
 }
 function renderQuestion(){
   buildScene($("qScene"), {sleeperKind:setup.sleeper});
   var dots = $("qDots").children;
-  for(var i=0;i<3;i++) dots[i].classList.toggle("on", i===qStep);
+  for(var i=0;i<3;i++){ dots[i].style.display = i<2 ? "" : "none"; dots[i].classList.toggle("on", i===qStep); }
   $("qBack").style.display = qStep===0 ? "none" : "";
   var body = $("qBody");
   if(qStep===0){
     body.innerHTML = '<div class="q-title">Who must stay asleep?</div>'
-      + '<p class="q-sub">'+(xmas?"🎄 Christmas: Santa sleeps tonight — this picks your usual sleeper":"The duck is getting upset right next to them… 🦆")+'</p>'
+      + '<p class="q-sub">'+(xmas?"🎄 Christmas: Santa is sleeping — this picks your usual sleeper":"The duck is getting upset right next to them… 🦆")+'</p>'
       + SLEEPER_CHOICES.map(function(k){
           var s = SLEEPERS[k];
           return '<button class="opt'+(setup.sleeper===k?" picked":"")+'" data-sleeper="'+k+'" type="button">'
@@ -1583,7 +1601,7 @@ function renderQuestion(){
             + '</small></span></button>';
         }).join("");
     Array.prototype.forEach.call(body.querySelectorAll("[data-diff]"), function(b){
-      b.onclick = function(){ setup.difficulty = b.getAttribute("data-diff"); sndClick(); qStep=2; renderQuestion(); };
+      b.onclick = function(){ setup.difficulty = b.getAttribute("data-diff"); finishQuestions(); };
     });
   } else {
     body.innerHTML = '<div class="q-title">What\'s your name?</div>'
@@ -1981,7 +1999,11 @@ function handleEvents(){
       banner("Duck remembered something upsetting! 💢");
       sndQuack(Math.min(5, stageOf(G.upset)));
     }
-    else if(ev.type==="round"){
+    else if(ev.type==="surgeWarn"){ banner("Uh oh… he is remembering something!"); sndQuack(2); }
+    else if(ev.type==="spazzWarn"){ banner("Tantrum brewing… get ready to mash Pet!"); sndQuack(3); if(navigator.vibrate)navigator.vibrate(40); }
+    else if(ev.type==="changeWarn"){ popup("He is changing his mind…", "#ffe9a8"); sndQuack(1); }
+    else if(ev.type==="wakeWarn"){ banner(ev.level>=90 ? "WAKING UP — calm him NOW!" : "Stirring! Keep him quiet!"); sndQuack(4); if(navigator.vibrate)navigator.vibrate([50,40,50]); }
+    else if(ev.type==="round" && ev.round>=2){
       banner(ev.round>=7 ? "🌙 Round "+ev.round+" — TWO wishes, fast patience!"
         : ev.round>=5 ? "🌙 Round "+ev.round+" — he may change his mind!"
         : ev.round>=3 ? "🌙 Round "+ev.round+" — two wishes sometimes!"
@@ -2030,11 +2052,17 @@ function startGame(){
   wireStroking();
   showScreen("game");
   renderGame();
-  banner(muted ? "🔇 Sound OFF — tap 🔊 top right" : "Shush the silly duck! 🤫🦆");
+  banner("Ready…");
+  setTimeout(function(){ if(G && !G.over) banner("Steady… shhh!"); }, 650);
   requestWake();
   stopLoop();
   lastFrame = performance.now();
-  rafId = requestAnimationFrame(loop);
+  setTimeout(function(){
+    if(!G || G.over || !$("screen-game").classList.contains("on")) return;
+    banner(muted ? "Sound OFF — tap the speaker top right" : "Shush the silly duck!");
+    lastFrame = performance.now();
+    rafId = requestAnimationFrame(loop);
+  }, 1300);
 }
 document.addEventListener("visibilitychange", function(){
   if(document.hidden){ lastFrame = performance.now(); }
@@ -2111,7 +2139,8 @@ $("overBoardBtn").onclick = function(){
 };
 
 /* ================= wiring ================= */
-$("playBtn").onclick = function(){ unlockAudio(); sndClick(); startGame(); };
+$("playBtn").onclick = function(){ unlockAudio(); sndClick();
+  if(!setup.done){ pendingPlay = true; startQuestions(); } else startGame(); };
 $("soundTestBtn").onclick = function(){
   if(muted){ muted = false; storeSet("shush_muted","0"); refreshMute(); }
   unlockAudio(); sndHappy();
@@ -2190,6 +2219,7 @@ window.__shushTest = function(){
     var actT = 0;
     for(var t=0;t<180 && !g.over;t+=1/30){
       actT -= 1/30;
+      if(g.spazz) applyAction(g,"pet"); /* kind player mashes the tantrum */
       if(actT<=0){
         actT = 1.6;
         var ev = applyAction(g, g.want);
@@ -2300,8 +2330,7 @@ refreshEntry();
 flushOutbox();
 visitPing();
 registerSW();
-if(setup.done){ showScreen("entry"); }
-else { startQuestions(); }
+refreshEntry(); showScreen("entry"); /* exemplar entry first, always */
 </script>
 <script>/*jjhq-no-zoom*/document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault();},{capture:true});document.addEventListener('gesturestart',function(e){e.preventDefault();});</script><script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a
    newer worker takes over within seconds of loading, reload once onto the
@@ -2591,5 +2620,96 @@ try{
 }catch(e){}
 })();
 </script><script src="../music.js"></script><script>JJHQMusic.start("duck")</script><script src="../updates.js" defer></script>
+<style id="jjhq-duck-wow26">/* Deep-wow 26 Dec: exemplar chrome, custom icons, finish fit */
+#screen-entry .toprow{align-items:center}
+#screen-game .hud .score-pill{order:0;flex:1 1 auto;min-width:0}
+#screen-game .hud .home-pill{order:1;flex:0 0 48px;width:48px;height:48px;padding:0;justify-content:center}
+#screen-game .hud #muteBtn{order:2;flex:0 0 48px}
+#gearBtn{flex:0 0 auto;width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;
+ display:grid;place-items:center;font-size:22px}
+#soundTestBtn{display:none!important}
+#playBtn{width:min(440px,100%);margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px}
+#playBtn svg{width:30px;height:30px;flex:0 0 auto}
+#screen-entry .chip-row .chip{flex:0 1 200px}
+.act .ic svg{width:34px;height:34px;display:block;margin:0 auto}
+#wantIcon svg{width:34px;height:34px;vertical-align:middle}
+#wantIcon .combo-ic svg{width:26px;height:26px}
+.opt .big svg{width:52px;height:52px;display:block}
+#overScene{min-height:0!important;height:158px!important;flex:0 0 auto;margin:8px 0 2px}
+#overScene .duck-wrap{width:34%;left:6%;bottom:4%}
+#overScene .sleeper-wrap{width:36%;right:4%;bottom:6%}
+#overScene .quack-bubble{top:6%}
+#overEmoji svg{width:54px;height:54px}
+@media(min-width:700px){
+ .scene .moon{right:auto;left:45%}
+ #screen-entry{justify-content:center}
+ #screen-entry .scene{flex:0 1 auto;height:46dvh;min-height:340px}
+ #screen-game .scene{flex:0 1 auto;width:100%;height:50dvh;min-height:340px}
+ #screen-game .scene-wrap{align-items:center}
+ #screen-entry .scene{min-height:340px}
+ #screen-q .scene{min-height:260px}
+ .act{min-height:92px}.act .ic svg{width:42px;height:42px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #screen-entry .scene{min-height:180px}
+ #screen-entry h1.title{font-size:30px}
+ #playBtn{padding:12px;font-size:24px}
+}
+</style>
+<script>(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+try{if(window.JJHQMusic)JJHQMusic.setTheme("duck",{duck:0.22})}catch(e){}
+/* gear joins Home top-right on entry */
+var gear=$("gearBtn"),row=document.querySelector("#screen-entry .toprow");
+if(gear&&row){gear.textContent="⚙";gear.setAttribute("aria-label","Gear — sound, Christmas, name");
+ var home=row.querySelector(".home-pill");row.insertBefore(gear,home);}
+var play=$("playBtn");
+if(play)play.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 8v32c0 2.6 2.9 4.2 5.1 2.9l22-16c2-1.5 2-4.4 0-5.8l-22-16C14.9 3.8 12 5.4 12 8z" fill="#4a2c00"/></svg>Play';
+/* custom drawn icons (no emoji action/sleeper/difficulty pictures) */
+var IC={
+ pet:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 42V20a4 4 0 0 1 8 0V12a4 4 0 0 1 8 0v6a4 4 0 0 1 8 0v12c0 8-5 14-13 14S14 40 14 42z" fill="#ffcf9e" stroke="#c47f02" stroke-width="2.5"/><path d="M22 20v8M30 18v8" stroke="#c47f02" stroke-width="2.5" stroke-linecap="round"/></svg>',
+ brush:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="8" width="32" height="13" rx="6" fill="#57b8ff" stroke="#1971c2" stroke-width="2.5"/><path d="M14 21v9M22 21v12M30 21v9M38 21v12" stroke="#232a5e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="33" r="3" fill="#ff8fb2"/><circle cx="30" cy="33" r="3" fill="#ffd93d"/></svg>',
+ snack:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 20c-4-8 4-14 14-14s18 6 14 14l-3 18H13z" fill="#f2c14e" stroke="#b07d2b" stroke-width="2.5"/><path d="M17 16l4 5M26 14l4 5" stroke="#b07d2b" stroke-width="3" stroke-linecap="round"/></svg>',
+ cuddle:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42S6 30 6 17c0-6 5-10 10-10 4 0 7 2 8 5 1-3 4-5 8-5 5 0 10 4 10 10 0 13-18 25-18 25z" fill="#ff8fb2" stroke="#c2255c" stroke-width="2.5"/></svg>',
+ sing:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 38V12l20-5v24" fill="none" stroke="#7048e8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="38" r="7" fill="#9775fa"/><circle cx="33" cy="31" r="7" fill="#ff8fab"/></svg>',
+ baby:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="#ffd9b8"/><path d="M18 12q6-7 12 0" stroke="#8a5a33" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M15 26q3 3 6 0M27 26q3 3 6 0" stroke="#7a4a21" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="33" r="4" fill="#ff8fb2"/></svg>',
+ farmer:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="28" r="14" fill="#f2c49b"/><path d="M6 22q18-10 36 0l-3 5q-15-7-30 0z" fill="#e9c46a"/><path d="M16 20q8-13 16 0z" fill="#d9a441"/><path d="M17 29q3 3 6 0M26 29q3 3 6 0" stroke="#5a3a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+ bear:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="13" cy="13" r="8" fill="#a9713f"/><circle cx="35" cy="13" r="8" fill="#a9713f"/><circle cx="24" cy="27" r="16" fill="#a9713f"/><ellipse cx="24" cy="32" rx="8" ry="6" fill="#e8c39a"/><circle cx="24" cy="29" r="3" fill="#3a2410"/><path d="M14 24q3 3 6 0M28 24q3 3 6 0" stroke="#3a2410" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>',
+ cosy:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42V24" stroke="#2a9d5c" stroke-width="5" stroke-linecap="round"/><path d="M24 26C14 26 8 18 8 8c11 0 16 7 16 18zM24 22c0-10 6-16 16-16 0 11-6 16-16 16z" fill="#5fd68b"/></svg>',
+ normal:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 20l14-2z" fill="#ffd93d" stroke="#d9a441" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ wild:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4c4 10 14 14 14 26a14 14 0 0 1-28 0c0-7 4-11 7-16 1 5 3 7 6 8-1-7 0-13 1-18z" fill="#ff7a59"/><path d="M24 24c3 5 7 7 7 12a7 7 0 0 1-14 0c0-5 4-7 7-12z" fill="#ffd93d"/></svg>'
+};
+function paintActions(){
+ document.querySelectorAll("#actionBar .act").forEach(function(b){
+  var k=b.getAttribute("data-act"),ic=b.querySelector(".ic");
+  if(ic&&IC[k]&&ic.getAttribute("data-wow")!==k){ic.innerHTML=IC[k];ic.setAttribute("data-wow",k)}
+ });
+}
+function paintOpts(){
+ document.querySelectorAll("#qBody .opt").forEach(function(b){
+  var k=b.getAttribute("data-sleeper")||b.getAttribute("data-diff"),big=b.querySelector(".big");
+  if(big&&IC[k]&&big.getAttribute("data-wow")!==k){big.innerHTML=IC[k];big.setAttribute("data-wow",k)}
+ });
+}
+var EMOJI2K={"✋":"pet","🪮":"brush","🍞":"snack","🤗":"cuddle","🎵":"sing"};
+function paintWant(){
+ var w=$("wantIcon");if(!w||w.querySelector("svg"))return;
+ var txt=w.textContent.trim();
+ if(EMOJI2K[txt]){w.innerHTML=IC[EMOJI2K[txt]];return}
+ /* combo: two action emojis with an arrow */
+ var parts=txt.split("➜");
+ if(parts.length===2&&EMOJI2K[parts[0].trim()]&&EMOJI2K[parts[1].trim()])
+  w.innerHTML='<span class="combo-ic">'+IC[EMOJI2K[parts[0].trim()]]+' ➜ '+IC[EMOJI2K[parts[1].trim()]]+'</span>';
+}
+function paintOver(){
+ var o=$("overEmoji");
+ if(o&&!o.querySelector("svg"))o.innerHTML=IC.cuddle;
+}
+function paint(){paintActions();paintOpts();paintWant();paintOver()}
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true,characterData:true});
+paint();
+})();
+</script>
 </body>
 </html>
