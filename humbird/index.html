@@ -3165,6 +3165,12 @@ function initGame(hooks) {
     micBtn.hidden = !flying || playMode === 'tap';
     muteBtn.hidden = !flying;
     recalBtn.hidden = !(playMode === 'voice' && micOn && state === 'playing');
+    var pb = document.getElementById('jjhq-pause');
+    if (pb) { var showP = (state === 'playing' || state === 'getready');
+      if (pb.hidden === showP) { pb.hidden = !showP;
+        if (showP) pb.style.removeProperty('display');
+        else pb.style.setProperty('display', 'none', 'important');
+        if (window.__jjhqNormalizeChrome) setTimeout(window.__jjhqNormalizeChrome, 60); } }
     warmEndBtn.hidden = state !== 'warmup';
     meter.classList.toggle('show', playMode === 'voice' && micOn && flying);
     readout.classList.toggle('show', playMode === 'voice' && micOn && flying);
@@ -4150,7 +4156,7 @@ function initGame(hooks) {
     if (bird.y < bird.r + 2) { bird.y = bird.r + 2; bird.vy = Math.max(bird.vy, 0); }
   }
   function flap(now) {
-    if (playMode !== 'tap') return;
+    if (playMode !== 'tap' || humPaused) return;
     if (state !== 'playing' && state !== 'getready') return;
     ensureAudio();
     if (state === 'getready') {
@@ -5965,8 +5971,9 @@ function initGame(hooks) {
 
   /* ---------------- main loop ---------------- */
   var lastT = performance.now();
+  var humPaused = false, humPausedAt = 0;
   function frame(now) {
-    var dt = Math.min(0.033, (now - lastT) / 1000);
+    var dt = humPaused ? 0 : Math.min(0.033, (now - lastT) / 1000);
     lastT = now;
     update(dt, now);
     draw(now);
@@ -6056,6 +6063,24 @@ function initGame(hooks) {
     if (micOn) { disableMic(); return; }
     micThenStart(mode);
   });
+  /* Pause: freeze flight (dt=0); deadlines shift on resume.
+     Tap-to-flap must not fire from the pause/resume taps. */
+  document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('jjhq-pause').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (state !== 'playing' && state !== 'getready') return;
+    humPaused = true; humPausedAt = performance.now();
+    document.getElementById('jjhq-pause-overlay').hidden = false;
+  });
+  document.getElementById('jjhq-pause-resume').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!humPaused) return;
+    var shift = performance.now() - humPausedAt;
+    graceUntil += shift; getReadyUntil += shift; hintUntil += shift;
+    humPaused = false;
+    document.getElementById('jjhq-pause-overlay').hidden = true;
+  });
+  });
   recalBtn.addEventListener('click', function () {
     if (state === 'playing' && micOn) startCalibration('resume');
   });
@@ -6116,7 +6141,7 @@ function initGame(hooks) {
   });
   document.addEventListener('keydown', function (e) {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'ArrowDown') e.preventDefault();
-    if (playMode !== 'tap' || e.repeat) return;
+    if (playMode !== 'tap' || e.repeat || humPaused) return;
     if (e.code !== 'Space' && e.code !== 'ArrowUp') return;
     if (e.target && e.target.closest &&
         e.target.closest('button, a, input, textarea, select')) return;
@@ -7111,5 +7136,25 @@ body.inapp-banner #mic-btn{top:calc(max(12px,env(safe-area-inset-top)) + var(--i
 @media(min-width:700px) and (min-height:600px){#recal-btn{top:calc(max(12px,env(safe-area-inset-top)) + 146px)!important;left:20px!important}}
 /* Hint pill above the volume-readout card, never over its text */
 #hint{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
-</style></body>
+</style>
+<!-- Pause (James, 26 Dec): same 48px dark-glass cluster button as
+     home/gear/mute; updates.js pins it left of mute. -->
+<style>
+#jjhq-pause{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:126px;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);z-index:90;display:grid;place-items:center;color:#fff;font-size:20px;padding:0;cursor:pointer}
+#jjhq-pause[hidden]{display:none!important}
+.jjhq-pause-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.jjhq-pause-overlay[hidden]{display:none!important}
+.jjhq-pause-card{background:rgba(20,24,48,.92);border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:26px 28px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);max-width:min(360px,92vw)}
+.jjhq-pause-card h2{margin:0 0 6px;font-size:30px}
+.jjhq-pause-card p{margin:0 0 18px;font-weight:700;opacity:.85}
+.jjhq-pause-resume{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:#ffd93b;color:#173a6b;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #d9a90f}
+.jjhq-pause-resume:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a90f}
+@media(min-width:700px) and (min-height:600px){#jjhq-pause{width:60px;height:60px;top:calc(18px + env(safe-area-inset-top,0px));right:222px}}
+</style>
+<button id="jjhq-pause" type="button" aria-label="Pause" hidden>⏸</button>
+<div class="jjhq-pause-overlay" id="jjhq-pause-overlay" hidden>
+  <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
+  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
+</div>
+</body>
 </html>

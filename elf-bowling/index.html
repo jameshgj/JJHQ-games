@@ -494,7 +494,8 @@ function aimLabel(left){return "🧝 "+"●".repeat(left)+"○".repeat(3-left)}
 function syncControls(){if(!G)return;$("controls").style.display=(G.phase==="aim")?"block":"none";
  $("ctlLabel").textContent=G.bonusPhase?"🎁 Both items!":aimLabel(3);
  $("goBtn").textContent="BOWL! 🎁";showBend(G.ball.rolling)}
-function loop(t){raf=requestAnimationFrame(loop);const dt=Math.min(.033,(t-last)/1000||.016);last=t;if(!G)return;const b=G.ball;G.t+=dt;
+let elfPaused=false;
+function loop(t){raf=requestAnimationFrame(loop);const dt=elfPaused?0:Math.min(.033,(t-last)/1000||.016);last=t;if(!G)return;const b=G.ball;G.t+=dt;
  if(G.phase==="aim"){G.ball.x=0;G.aimT=(G.aimT||0)+dt;const w=innerWidth>=700?2.15:2.7;G.aim=-Math.sin(G.aimT*w)*.85;
   if(!G.bonusPhase){const swings=G.aimT*w/Math.PI,left=Math.max(0,3-Math.floor(swings));
    if(left!==G.aimLeft){G.aimLeft=left;$("ctlLabel").textContent=aimLabel(left);
@@ -584,16 +585,16 @@ function gameOver(){const s=scoreRolls(G.rolls,setup.frames).total+(G.bonus||0);
  const bigStars=Math.round(runTotal/5);/* 0-3 headline stars from the 15 */
  $("finishStars").innerHTML=[0,1,2].map(i=>{const on=i<bigStars;return '<svg class="fs-pop" style="animation-delay:'+(i*.22)+'s" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3l6.2 13.4 14.7 1.8-10.8 10.1 2.8 14.5L24 35.7l-12.9 7.1 2.8-14.5L3.1 18.2l14.7-1.8Z" fill="'+(on?"url(#fsGold)":"rgba(255,255,255,.22)")+'" stroke="'+(on?"#c47f02":"rgba(255,255,255,.5)")+'" stroke-width="2.4" stroke-linejoin="round"/>'+(i===0?'<defs><linearGradient id="fsGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe066"/><stop offset="1" stop-color="#ffb703"/></linearGradient></defs>':"")+"</svg>"}).join("");
  $("overText").innerHTML=`<b>${realName(playerName())||"You"}</b> scored <b>${s} ⭐</b>${G.bonus?`<br><small>incl. +${G.bonus} bonus</small>`:""}<br><b>${runTotal} / 15 level stars</b><br><small>best total ${allTotal} / 15</small><br>${s>=setup.frames*18?"Elf Bowling champion!":s>=setup.frames*10?"Santa is impressed!":"The elves demand a rematch!"}`;
- show("over");loadEndBoard(endRunId?{run_id:endRunId,name:realName(playerName()),score:s}:null,null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
+ setPauseUI(false);show("over");loadEndBoard(endRunId?{run_id:endRunId,name:realName(playerName()),score:s}:null,null);guardUntil=Date.now()+1500;const btns=[$("againBtn"),$("overBoard"),$("overMenu"),$("overHome")];
  btns.forEach(b=>{b.disabled=true;b.style.opacity=.45;b.style.pointerEvents="none"});
  setTimeout(()=>btns.forEach(b=>{b.disabled=false;b.style.opacity=1;b.style.pointerEvents=""}),1500);
  refreshEntry()}
 function showBend(on){$("bendBar").classList.toggle("on",!!on);$("bendPips").style.display=on?"block":"none";const left=G?Math.max(0,G.ball.curveLeft||0):0;$("bendL").disabled=$("bendR").disabled=!on||!left;$("bendPips").textContent="●".repeat(left)+"○".repeat(Math.max(0,bendMax()-left))}
-function bend(dir){if(!G||!G.ball.rolling||G.ball.curveLeft<=0||G.ball.y>=.92)return;if(G.ball.y<.79){G.bentAny=(G.bentAny||0)+1;if(G.rack&&dir===G.rack.curve)G.bentCurve=(G.bentCurve||0)+1}const cap=G.bonusPhase?3.8:2.6;G.ball.vx=Math.max(-cap,Math.min(cap,G.ball.vx+dir*(G.bonusPhase?1.65:.5)));G.ball.curveLeft--;tone(dir<0?587:659,dir<0?587:659,.14,"triangle",.16);showBend(true)}
+function bend(dir){if(elfPaused||!G||!G.ball.rolling||G.ball.curveLeft<=0||G.ball.y>=.92)return;if(G.ball.y<.79){G.bentAny=(G.bentAny||0)+1;if(G.rack&&dir===G.rack.curve)G.bentCurve=(G.bentCurve||0)+1}const cap=G.bonusPhase?3.8:2.6;G.ball.vx=Math.max(-cap,Math.min(cap,G.ball.vx+dir*(G.bonusPhase?1.65:.5)));G.ball.curveLeft--;tone(dir<0?587:659,dir<0?587:659,.14,"triangle",.16);showBend(true)}
 $("bendL").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();bend(-1)});
 $("bendR").addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();bend(1)});
 /* input: tap BOWL, bend while rolling */
-function pressGo(){audio();if(!G||G.ball.rolling)return;
+function pressGo(){audio();if(elfPaused||!G||G.ball.rolling)return;
  if(G.phase==="aim"){G.msg=G.bonusPhase?"🎁":"🎳";launchBall();updateHud()}}
 $("goBtn").addEventListener("pointerdown",e=>{e.preventDefault();pressGo()});
 cv.addEventListener("pointerdown",e=>{
@@ -608,7 +609,11 @@ cv.addEventListener("pointerdown",e=>{
    G.ice=G.ice.filter(patch=>patch!==best.patch);iceCrackSound();G.msg="❄️💥";updateHud();return}}
  /* canvas taps never bowl — only the BOWL! button does, so tapping ice can't launch the ball */});
 addEventListener("keydown",e=>{if(e.code==="Space"&&$("s-game").classList.contains("on")){e.preventDefault();pressGo()}});
-function startGame(){newGame();G.frameStartRolls=0;show("game");resize();cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);levelLoadSound()}
+/* Pause: freeze aim/ball/pins (dt=0); overlay blocks lane taps. */
+function setPauseUI(on){var b=$("jjhq-pause");if(b){b.hidden=!on;if(on)b.style.removeProperty("display");else b.style.setProperty("display","none","important")} if(window.__jjhqNormalizeChrome)setTimeout(window.__jjhqNormalizeChrome,60)}
+document.addEventListener("DOMContentLoaded",()=>{$("jjhq-pause").onclick=()=>{if(!$("s-game").classList.contains("on"))return;elfPaused=true;$("jjhq-pause-overlay").hidden=false};
+$("jjhq-pause-resume").onclick=()=>{elfPaused=false;$("jjhq-pause-overlay").hidden=true;last=0}});
+function startGame(){elfPaused=false;$("jjhq-pause-overlay").hidden=true;setPauseUI(true);newGame();G.frameStartRolls=0;show("game");resize();cancelAnimationFrame(raf);last=0;raf=requestAnimationFrame(loop);levelLoadSound()}
 $("playBtn").onclick=()=>{audio();startGame()};/* Play straight into the game (James, 25 Dec): one mode, no setup questions */
 $("howBtn").onclick=()=>show("how");$("gearBtn").onclick=()=>{refreshEntry();show("gear")};
 $("boardBtn").onclick=()=>{show("board");loadBoard()};
@@ -1152,4 +1157,24 @@ hero.insertBefore(scene,hero.firstChild);
 
 </style><style id="jjhq-no-dup-mute">/* Global top mute replaces per-game mute (26 Dec duplicate audit) */
 #muteBtn{display:none!important}
-</style></body></html>
+</style>
+<!-- Pause (James, 26 Dec): same 48px dark-glass cluster button as
+     home/gear/mute; updates.js pins it left of mute. -->
+<style>
+#jjhq-pause{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:126px;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);z-index:90;display:grid;place-items:center;color:#fff;font-size:20px;padding:0;cursor:pointer}
+#jjhq-pause[hidden]{display:none!important}
+.jjhq-pause-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.jjhq-pause-overlay[hidden]{display:none!important}
+.jjhq-pause-card{background:rgba(20,24,48,.92);border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:26px 28px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);max-width:min(360px,92vw)}
+.jjhq-pause-card h2{margin:0 0 6px;font-size:30px}
+.jjhq-pause-card p{margin:0 0 18px;font-weight:700;opacity:.85}
+.jjhq-pause-resume{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:#ffd93b;color:#173a6b;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #d9a90f}
+.jjhq-pause-resume:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a90f}
+@media(min-width:700px) and (min-height:600px){#jjhq-pause{width:60px;height:60px;top:calc(18px + env(safe-area-inset-top,0px));right:222px}}
+</style>
+<button id="jjhq-pause" type="button" aria-label="Pause" hidden>⏸</button>
+<div class="jjhq-pause-overlay" id="jjhq-pause-overlay" hidden>
+  <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
+  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
+</div>
+</body></html>

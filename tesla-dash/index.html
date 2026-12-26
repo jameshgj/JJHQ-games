@@ -1832,6 +1832,9 @@ try{
 .hud{gap:6px}.hud .home-pill{padding:4px 6px;min-height:40px}.hud .jjhq-ginger-home{width:26px;height:26px}
 .hud-pills{margin-left:0;flex:1;justify-content:center;gap:4px}.pill{font-size:12px;padding:4px 7px}.pill small{font-size:9.5px}
 #pause-btn{width:40px;height:40px}
+/* pause cluster reserve (26 Dec): pills end clear of pause/mute/home */
+.hud{padding-right:182px}
+@media(min-width:700px) and (min-height:600px){.hud{padding-right:222px}}
 .gear-btn svg{width:26px;height:26px}
 #frame:has(#over-overlay.on) .hud,#frame:has(#over-overlay.on) #honk-btn,#frame:has(#over-overlay.on) .chev,#frame:has(#pause-overlay.on) .hud,#frame:has(#pause-overlay.on) #honk-btn{opacity:0;pointer-events:none}
 .wow-trip{position:absolute;left:12px;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:6;background:rgba(13,34,51,.72);border:2px solid rgba(255,255,255,.35);border-radius:16px;padding:7px 12px 9px;color:#fff;pointer-events:none}

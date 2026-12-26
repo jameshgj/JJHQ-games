@@ -1036,8 +1036,23 @@ function drawScene(ctx,W,H,now,clean){
   ctx.restore();}
 }
 
+/* Pause: freeze the clock/food; every deadline shifts on resume. */
+var facePaused=false,facePausedAt=0;
+function setPauseUI(on){var b=$("jjhq-pause");if(b){b.hidden=!on;if(on)b.style.removeProperty("display");else b.style.setProperty("display","none","important")} if(window.__jjhqNormalizeChrome)setTimeout(window.__jjhqNormalizeChrome,60)}
+document.addEventListener("DOMContentLoaded",function(){$("jjhq-pause").addEventListener("click",function(){
+ if(!state.playing||facePaused)return;facePaused=true;facePausedAt=performance.now();
+ $("jjhq-pause-overlay").hidden=false;});
+$("jjhq-pause-resume").addEventListener("click",function(){
+ if(!facePaused)return;var shift=performance.now()-facePausedAt;
+ ["filterAt","filterBorn","nextSurge","surgeUntil","nextDodge","dodgeUntil","dodgeLastFace",
+  "clearUntil","nextPhotoAt","spawnAt","chewBonusUntil","actPing"].forEach(function(k){
+   if(state[k])state[k]+=shift});
+ state.items.forEach(function(it){if(it.primed)it.primed+=shift});
+ state.lastTs=performance.now();facePaused=false;
+ $("jjhq-pause-overlay").hidden=true;});});
 function loop(ts){
  if(!state.playing)return;
+ if(facePaused){state.lastTs=ts;requestAnimationFrame(loop);return;}
  var dt=Math.min(.05,(ts-state.lastTs)/1000||.016);state.lastTs=ts;
  var now=performance.now(),cv=$("fx"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
  state.time-=dt;$("time").textContent=Math.max(0,Math.ceil(state.time));
@@ -1239,7 +1254,7 @@ function visitPing(){
   meta:{device_id:lbDeviceId(),kind:"visit"}});}
 
 function finish(){
- if(!state.playing)return;state.playing=false;setAlert("","");
+ if(!state.playing)return;state.playing=false;facePaused=false;setPauseUI(false);$("jjhq-pause-overlay").hidden=true;setAlert("","");
  var lv=state.lv,win=state.score>=lv.goal;
  if(!bests[state.lvIdx]||state.score>bests[state.lvIdx])bests[state.lvIdx]=state.score;
  store.set("iyf_bests",bests);
@@ -1322,6 +1337,7 @@ function startGame(){
   state.lastTs=performance.now();
   $("time").textContent=state.lv.time;
   $("lvLabel").textContent=(sel+1)+" · "+state.lv.name;
+  facePaused=false;$("jjhq-pause-overlay").hidden=true;setPauseUI(true);
   $("entry").hidden=true;$("sheet").hidden=true;$("hud").hidden=false;
   $("goalbar").hidden=false;$("chew").hidden=false;
   hud();
@@ -1649,4 +1665,24 @@ try{
 @media(min-width:700px) and (orientation:portrait){#entry h1{font-size:min(106px,12.5vw)}.face-art{width:min(86vw,720px)}#play{width:130px;height:130px}#play svg{width:60px;height:60px}}
 @media(min-width:700px) and (orientation:landscape){#entry h1{font-size:78px}.face-art{width:min(50vw,520px)}#play{width:102px;height:102px}}
 
-</style></body></html>
+</style>
+<!-- Pause (James, 26 Dec): same 48px dark-glass cluster button as
+     home/gear/mute; updates.js pins it left of mute. -->
+<style>
+#jjhq-pause{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:126px;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);z-index:90;display:grid;place-items:center;color:#fff;font-size:20px;padding:0;cursor:pointer}
+#jjhq-pause[hidden]{display:none!important}
+.jjhq-pause-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.jjhq-pause-overlay[hidden]{display:none!important}
+.jjhq-pause-card{background:rgba(20,24,48,.92);border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:26px 28px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);max-width:min(360px,92vw)}
+.jjhq-pause-card h2{margin:0 0 6px;font-size:30px}
+.jjhq-pause-card p{margin:0 0 18px;font-weight:700;opacity:.85}
+.jjhq-pause-resume{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:#ffd93b;color:#173a6b;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #d9a90f}
+.jjhq-pause-resume:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a90f}
+@media(min-width:700px) and (min-height:600px){#jjhq-pause{width:60px;height:60px;top:calc(18px + env(safe-area-inset-top,0px));right:222px}}
+</style>
+<button id="jjhq-pause" type="button" aria-label="Pause" hidden>⏸</button>
+<div class="jjhq-pause-overlay" id="jjhq-pause-overlay" hidden>
+  <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
+  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
+</div>
+</body></html>

@@ -369,10 +369,13 @@ var UPDATES={
   function isHow(el){
     if(/^(howBtn|chromeHow)$/.test(el.id||""))return true;
     return /^how to play$/i.test(el.getAttribute("aria-label")||"")}
+  function isPause(el){
+    if(/^(pauseBtn|pause-btn|jjhq-pause)$/.test(el.id||""))return true;
+    return /^pause$/i.test(el.getAttribute("aria-label")||"")}
   function rect(el){return el.getBoundingClientRect()}
   function chrome(el){
     var r=rect(el),cs=getComputedStyle(el);
-    return r.width>=36&&r.width<=72&&r.height>=36&&r.height<=72&&
+    return !el.hidden&&r.width>=36&&r.width<=72&&r.height>=36&&r.height<=72&&
       r.top>-12&&r.top<190&&r.left>-12&&r.left<innerWidth&&
       cs.display!=="none"&&cs.visibility!=="hidden"&&cs.opacity!=="0"}
   function pin(el,right,topExtra){
@@ -419,7 +422,7 @@ var UPDATES={
     var els=document.querySelectorAll("a,button,[role=button]");
     for(var i=0;i<els.length;i++){
       var el=els[i];
-      if(el===home||el===gear||el.getAttribute("data-jjhq-how"))continue;
+      if(el===home||el===gear||el.getAttribute("data-jjhq-how")||el.getAttribute("data-jjhq-pause"))continue;
       if(el.contains(home)||home.contains(el))continue;
       if(el.closest&&el.closest("#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast"))continue;
       var r=rect(el),cs=getComputedStyle(el);
@@ -432,11 +435,12 @@ var UPDATES={
     if(running||!document.body)return;running=true;
     try{
       var els=document.querySelectorAll("a,button,[role=button]");
-      var homes=[],gears=[],hows=[],i,el;
+      var homes=[],gears=[],hows=[],pauses=[],i,el;
       for(i=0;i<els.length;i++){el=els[i];
         if(isHome(el)&&chrome(el))homes.push(el);
         else if(isGear(el)&&chrome(el))gears.push(el);
-        else if(isHow(el)&&chrome(el))hows.push(el)}
+        else if(isHow(el)&&chrome(el))hows.push(el);
+        else if(isPause(el)&&chrome(el))pauses.push(el)}
       homes.forEach(function(home){
         var hr=rect(home),vw=innerWidth;
         var gear=null,best=1e9;
@@ -504,6 +508,26 @@ var UPDATES={
             (document.head||document.documentElement).appendChild(hs)}
           how.setAttribute("data-jjhq-how","1");
           pin(how,right+(gear?3:2)*(w+8),top);uniform(how,w);}
+        /* Pause joins the same cluster (James, 26 Dec: poor pause
+           buttons) — 48/60 dark-glass, centred bars, 8px gap left
+           of how/mute, same shading as home/gear/mute. Games
+           without pause are untouched; text pause bars (Nerf)
+           are wider than chrome() and stay in their control bar. */
+        var pause=null;
+        pauses.forEach(function(pb){
+          var pbR=rect(pb);
+          if(Math.abs(pbR.top-hr.top)<28)pause=pb});
+        if(pause){
+          if(!document.getElementById("jjhq-pause-css")){
+            var ps=document.createElement("style");ps.id="jjhq-pause-css";
+            ps.textContent="[data-jjhq-pause]{font-size:0!important;line-height:1!important}"+
+             "[data-jjhq-pause] svg{display:none!important}"+
+             "[data-jjhq-pause]::after{content:''!important;display:block!important;"+
+             "width:16px!important;height:20px!important;border-radius:2px!important;"+
+             "background:linear-gradient(90deg,#fff 0 6px,transparent 6px 10px,#fff 10px 16px)!important}";
+            (document.head||document.documentElement).appendChild(ps)}
+          pause.setAttribute("data-jjhq-pause","1");
+          pin(pause,right+((gear?3:2)+(how?1:0))*(w+8),top);uniform(pause,w);}
       });
     }catch(e){}
     running=false}

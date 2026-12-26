@@ -1426,7 +1426,7 @@ function startGame(){
  tickTimer=iv;
 }
 function beginPlay(){
- phase="playing";startAt=performance.now();
+ phase="playing";startAt=performance.now();setPauseUI(true);
  if(cfg.mode==="timed")banner(curLevel().icon+" Level "+cfg.level+" · score "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!"),"#ffffff",1500,true);
  endAt=startAt+cfg.seconds*1000;
  ensureTargets();spawnRed();renderBaubles();renderHud();
@@ -1479,8 +1479,21 @@ function tick(){
  }
  renderBaubles();renderHud();
 }
+/* Pause: freeze the round clock; deadlines shift on resume so
+   no time is lost (James, 26 Dec — timed games need pause). */
+var pausedAt=0;
+function setPauseUI(on){var b=$("jjhq-pause");if(b){b.hidden=!on;if(on)b.style.removeProperty("display");else b.style.setProperty("display","none","important")} if(window.__jjhqNormalizeChrome)setTimeout(window.__jjhqNormalizeChrome,60)}
+function pauseGame(){if(phase!=="playing")return;phase="paused";pausedAt=performance.now();
+ $("jjhq-pause-overlay").hidden=false;releaseWakeLock()}
+function resumeGame(){if(phase!=="paused")return;var shift=performance.now()-pausedAt;
+ startAt+=shift;endAt+=shift;
+ Object.keys(spawnedAt).forEach(function(k){spawnedAt[k]+=shift});
+ Object.keys(holdStart).forEach(function(k){holdStart[k]+=shift});
+ phase="playing";$("jjhq-pause-overlay").hidden=true;
+ if(cfg&&cfg.mode==="timed")requestWakeLock();renderBaubles();renderHud()}
+document.addEventListener("DOMContentLoaded",function(){$("jjhq-pause").addEventListener("click",pauseGame);$("jjhq-pause-resume").addEventListener("click",resumeGame)});
 function endRound(){
- phase="done";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
+ phase="done";setPauseUI(false);$("jjhq-pause-overlay").hidden=true;releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
  targets=[];redId=-1;targetKind={};tapsLeft={};holdStart={};
  [72,76,79,84].forEach(function(m,i){bell(m,i*0.1,0.07)});
  buzz([60,60,120]);
@@ -1535,7 +1548,7 @@ function endRound(){
 }
 function quitToMenu(){
  clearFinishGuard();
- phase="idle";releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
+ phase="idle";setPauseUI(false);$("jjhq-pause-overlay").hidden=true;releaseWakeLock();clearInterval(tickTimer);starTimers.forEach(clearTimeout);starTimers=[];hideStar();clearDistractions();
  targets=[];redId=-1;targetKind={};tapsLeft={};holdStart={};cfg=null;buildBaubles(levelSel);setScreen("start");refreshStart();showIdleExample();
 }
 /* menu tree doubles as the lesson: one gold ✓ to tap, one naughty red ✕ */
@@ -2616,5 +2629,25 @@ body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{
 #muteBtn{display:none!important}
 #hud{margin-top:54px}
 @media(min-width:700px) and (min-height:600px){#hud{margin-top:68px}}
-</style><style id="jjhq-chrome-title-fix">@media(min-width:700px){h1{max-width:calc(100vw - 270px)}}@media(min-width:700px){#headStart .titleRow h1{padding-right:248px}}</style></body>
+</style><style id="jjhq-chrome-title-fix">@media(min-width:700px){h1{max-width:calc(100vw - 270px)}}@media(min-width:700px){#headStart .titleRow h1{padding-right:248px}}</style>
+<!-- Pause (James, 26 Dec): same 48px dark-glass cluster button as
+     home/gear/mute; updates.js pins it left of mute. -->
+<style>
+#jjhq-pause{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:126px;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);z-index:90;display:grid;place-items:center;color:#fff;font-size:20px;padding:0;cursor:pointer}
+#jjhq-pause[hidden]{display:none!important}
+.jjhq-pause-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.jjhq-pause-overlay[hidden]{display:none!important}
+.jjhq-pause-card{background:rgba(20,24,48,.92);border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:26px 28px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);max-width:min(360px,92vw)}
+.jjhq-pause-card h2{margin:0 0 6px;font-size:30px}
+.jjhq-pause-card p{margin:0 0 18px;font-weight:700;opacity:.85}
+.jjhq-pause-resume{display:block;width:100%;min-height:58px;border:0;border-radius:999px;background:#ffd93b;color:#173a6b;font-size:21px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 #d9a90f}
+.jjhq-pause-resume:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a90f}
+@media(min-width:700px) and (min-height:600px){#jjhq-pause{width:60px;height:60px;top:calc(18px + env(safe-area-inset-top,0px));right:222px}}
+</style>
+<button id="jjhq-pause" type="button" aria-label="Pause" hidden>⏸</button>
+<div class="jjhq-pause-overlay" id="jjhq-pause-overlay" hidden>
+  <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
+  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
+</div>
+</body>
 </html>
