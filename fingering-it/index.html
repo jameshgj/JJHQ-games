@@ -867,9 +867,9 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
     }).catch(function(){});
 })();
 </script>
-<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every minute
    while this page is open, visible AND interacted with in the last
-   4 minutes (tap/click/key/scroll/move/device motion), so
+   2.5 minutes (tap/click/key/scroll/move/device motion), so
    "Playing now" means actually playing — an iPad left on a desk
    stops heartbeating and drops off the splash within a few
    minutes. Opening/returning to the page counts as activity;
@@ -886,7 +886,7 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
     var ls=window.localStorage,last=0,lastInteract=Date.now();
-    var IDLE_MS=4*60*1000;
+    var IDLE_MS=150*1000; /* 2.5m idle: background/stale tabs drop fast (James, 26 Dec) */
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -948,7 +948,7 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
       lastAcc={x:a.x,y:a.y,z:a.z};
     },{passive:true});
     send();
-    setInterval(send,2*60*1000);
+    setInterval(send,60*1000); /* 1m heartbeat: presence checked often, accurate */
     function sendSoon(){
       if(document.hidden)return;
       lastInteract=Date.now(); /* returning to the page is activity */

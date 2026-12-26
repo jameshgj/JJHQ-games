@@ -167,6 +167,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
  padding:20px;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
  transition:opacity .45s ease}
 #clonk.gone{opacity:0;pointer-events:none}
+body:has(#clonk:not(.gone)) #jjhq-global-mute{display:none!important}
 #clonk .clonk-stars{position:absolute;inset:0;pointer-events:none}
 #clonk .clonk-stars i{position:absolute;border-radius:50%;background:#ffe066;opacity:.75;animation:clonkTw 1.8s ease-in-out infinite}
 @keyframes clonkTw{0%,100%{transform:scale(.6);opacity:.35}50%{transform:scale(1.25);opacity:.95}}
@@ -194,8 +195,22 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
 #clonk .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #clonk .confetti i{position:absolute;top:-4%;border-radius:2px;animation:clonkFall linear both}
 @keyframes clonkFall{to{transform:translateY(112vh) rotate(720deg)}}
+/* Mallet stick (James, 26 Dec): idle sway invites the whack, then
+   on tap it winds back, swings in and strikes the gong centre,
+   and rebounds — ding/confetti land on impact, not on tap.
+   Pivot = grip end of the handle in viewBox coords. */
+#clonk .clonk-mallet{transform-box:view-box;transform-origin:233px 331px;
+ animation:malletIdle 1.6s ease-in-out infinite}
+@keyframes malletIdle{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(6deg)}}
+#clonk.clonked .clonk-mallet{animation:malletStrike .6s cubic-bezier(.3,.7,.4,1) both}
+@keyframes malletStrike{0%{transform:rotate(0)}
+ 22%{transform:rotate(13deg)}
+ 42%{transform:rotate(-50deg)}
+ 58%{transform:rotate(-28deg)}
+ 76%{transform:rotate(-38deg)}
+ 100%{transform:rotate(-12deg)}}
 @media(min-width:700px){#clonkBtn svg{width:min(40vw,380px)}#clonk p{font-size:19px}}
-@media(prefers-reduced-motion:reduce){#clonkBtn svg,#clonk .clonk-stars i{animation:none}}
+@media(prefers-reduced-motion:reduce){#clonkBtn svg,#clonk .clonk-stars i,#clonk .clonk-mallet{animation:none}}
 </style>
 <div id="clonk" role="dialog" aria-label="Hit the gong to start the fanfare">
  <div class="clonk-stars" aria-hidden="true"></div>
@@ -228,12 +243,12 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
    <circle cx="170" cy="195" r="30" fill="#f5a623" stroke="#b25f00" stroke-width="5"/>
    <ellipse cx="160" cy="184" rx="15" ry="9" fill="#fff" opacity=".45" transform="rotate(-28 160 184)"/>
    <ellipse cx="122" cy="132" rx="38" ry="18" fill="#ffffff" opacity=".32" transform="rotate(-28 122 132)"/>
-   <!-- mallet -->
-   <g transform="rotate(38 282 268)">
+   <!-- mallet (outer g = animated stick swing, inner = pose) -->
+   <g class="clonk-mallet"><g transform="rotate(38 282 268)">
     <rect x="274" y="252" width="16" height="96" rx="8" fill="url(#clonkWood)"/>
     <circle cx="282" cy="244" r="27" fill="#e85d9e" stroke="#b8326e" stroke-width="5"/>
     <ellipse cx="272" cy="234" rx="10" ry="6" fill="#fff" opacity=".5" transform="rotate(-28 272 234)"/>
-   </g>
+   </g></g>
   </svg>
  </button>
  <p>Whack it to start the fanfare 🎺</p>
@@ -292,18 +307,18 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:12.5px;mar
   try{
    var AC=window.AudioContext||window.webkitAudioContext;
    if(AC){var ac=new AC();if(ac.state==="interrupted"||ac.state==="suspended")ac.resume();
-    ding(ac,ac.destination,ac.currentTime+.01);}
+    ding(ac,ac.destination,ac.currentTime+.25) /* on mallet impact */;}
   }catch(e){}
-  try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}
+  setTimeout(function(){try{if(navigator.vibrate)navigator.vibrate(35)}catch(e){}},250);
   /* confetti burst */
   var box=el.querySelector(".confetti"),
       cols=["#ffd93d","#e85d9e","#7bf1d3","#7a3fd1","#ff8a3d","#ffffff"];
   for(var k=0;k<80;k++){var c=document.createElement("i");
    c.style.cssText="left:"+(Math.random()*100)+"%;width:"+(5+Math.random()*6)+"px;height:"+(8+Math.random()*8)+
-    "px;background:"+cols[k%cols.length]+";animation-duration:"+(1.1+Math.random()*1.1)+"s;animation-delay:"+(Math.random()*.25)+"s";
+    "px;background:"+cols[k%cols.length]+";animation-duration:"+(1.1+Math.random()*1.1)+"s;animation-delay:"+(.25+Math.random()*.25)+"s";
    box.appendChild(c);}
   setTimeout(function(){el.classList.add("gone");
-   setTimeout(function(){el.remove()},500);},980);
+   setTimeout(function(){el.remove()},500);},1250);
  }
  el.addEventListener("click",clonk);
  document.addEventListener("keydown",function(e){
@@ -633,9 +648,9 @@ document.querySelectorAll(".rangeToggle button").forEach(function(b){
     }).catch(function(){});
 })();
 </script>
-<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every minute
    while this page is open, visible AND interacted with in the last
-   4 minutes (tap/click/key/scroll/move/device motion), so
+   2.5 minutes (tap/click/key/scroll/move/device motion), so
    "Playing now" means actually playing — an iPad left on a desk
    stops heartbeating and drops off the splash within a few
    minutes. Opening/returning to the page counts as activity;
@@ -652,7 +667,7 @@ document.querySelectorAll(".rangeToggle button").forEach(function(b){
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
     var ls=window.localStorage,last=0,lastInteract=Date.now();
-    var IDLE_MS=4*60*1000;
+    var IDLE_MS=150*1000; /* 2.5m idle: background/stale tabs drop fast (James, 26 Dec) */
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -714,7 +729,7 @@ document.querySelectorAll(".rangeToggle button").forEach(function(b){
       lastAcc={x:a.x,y:a.y,z:a.z};
     },{passive:true});
     send();
-    setInterval(send,2*60*1000);
+    setInterval(send,60*1000); /* 1m heartbeat: presence checked often, accurate */
     function sendSoon(){
       if(document.hidden)return;
       lastInteract=Date.now(); /* returning to the page is activity */

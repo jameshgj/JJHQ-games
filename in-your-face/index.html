@@ -47,7 +47,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #alert.clear{border-color:#2ecc71;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 0 46px rgba(46,204,113,.65)}
 @keyframes alertPulse{from{border-color:#ff3b30}to{border-color:#ffb3ab}}
 #alertLabel{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);
- white-space:nowrap;font-size:clamp(19px,5.4vw,32px);max-width:94vw;font-weight:900;letter-spacing:.4px;color:#fff;
+ white-space:nowrap;font-size:clamp(16px,4.5vw,30px);max-width:94vw;text-align:center;font-weight:900;letter-spacing:.4px;color:#fff;
  padding:8px 20px;border-radius:999px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
 #alert.danger #alertLabel{background:#d9261c;border:3px solid #fff}
 #alert.clear #alertLabel{background:#159947;border:3px solid #fff}
@@ -1053,16 +1053,27 @@ function loop(ts){
  var dodging=now<state.dodgeUntil;
  if(!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
   state.dodgeUntil=now+2800;state.nextDodge=now+(12500-h*4500)+Math.random()*(5500-h*2000);dodging=true;
-  state.dodgeFaceSeen=false;
-  setAlert("danger","💣 BOMB COMING — DUCK!");
+  state.dodgeLastFace=now;state.dodgeOut=false;
+  setAlert("danger","💣 BOMB COMING — DUCK OUT OF FRAME!");
   tone(392,.2,0,"square",.12);tone(392,.2,.25,"square",.12);tone(587,.3,.5,"square",.12);
   for(var i=0;i<5;i++)state.items.push({emoji:"💣",pts:-20,bad:true,dodge:true,
    x:.14+i*.18,y:-.07-i*.06,vy:.36+h*.16,vx:0,rot:0,vr:1.4,size:54,wob:i});}
- if(dodging&&state.face)state.dodgeFaceSeen=true;
+ /* Duck confirm (James, 26 Dec): say plainly when the face is
+    actually out of frame, and reward staying out for the bomb
+    pass — ducking after the warning counts, not just already
+    being gone. Face back in frame = warning returns. */
+ if(dodging){
+  if(state.face){state.dodgeLastFace=now;
+   if(state.dodgeOut){state.dodgeOut=false;
+    setAlert("danger","💣 BOMB COMING — DUCK OUT OF FRAME!");}}
+  else if(!state.dodgeOut&&now-state.dodgeLastFace>350){
+   state.dodgeOut=true;
+   setAlert("danger","✅ OUT OF FRAME — STAY DOWN!");
+   tone(988,.14,0,"sine",.1);}}
  if(!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
   state.dodgeUntil=0;state.clearUntil=now+1300;setAlert("clear","✅ ALL CLEAR!");
   tone(784,.18,0,"sine",.11);tone(1047,.28,.12,"sine",.11);
-  if(!state.dodgeFaceSeen){state.score+=30;floatText("dodged +30","#bfe6ff");
+  if(now-state.dodgeLastFace>700){state.score+=30;floatText("dodged +30","#bfe6ff");
    hud();}
   }
  if(state.clearUntil&&now>=state.clearUntil){state.clearUntil=0;setAlert("","");}
@@ -1152,6 +1163,11 @@ function loop(ts){
   var fy=fl.y-fl.t*72;ctx.strokeText(fl.txt,fl.x,fy);
   ctx.fillStyle=fl.col;ctx.fillText(fl.txt,fl.x,fy);ctx.restore();return true;});
  ctx.restore();
+ /* Presence accuracy (James, 26 Dec): a face in frame IS activity
+    (no taps in this game) — ping so playing Face shows online,
+    while a backgrounded tab (rAF stopped) goes stale and drops. */
+ if(state.face&&now-(state.actPing||0)>20000){state.actPing=now;
+  try{dispatchEvent(new Event("jjhq-activity"));}catch(e){}}
  if(!state.face&&state.playing&&!dodging&&!(state.clearUntil&&now<state.clearUntil))banner("👀 WHERE ARE YOU?","Face in frame!",750);
  requestAnimationFrame(loop);
 }
@@ -1316,7 +1332,7 @@ $("gear").addEventListener("click",function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ How to play</h2>"+
   "<p>😮 Open wide to catch food<br>😬 CHOMP within 3 · 2 · 1<br>"+
-  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck!<br>💨 10 missed foods = lose a life</p>"+
+  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck right out of frame till ALL CLEAR (+30)<br>💨 10 missed foods = lose a life</p>"+
   '<p class="privacy">📸 Your silliest face is snapped for the end — it stays on this phone unless you share it.</p>'+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
   '<button class="ghostbtn" id="closeBtn">Done</button>';
@@ -1356,9 +1372,9 @@ window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS
     }).catch(function(){});
 })();
 </script>
-<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every 2 minutes
+<script id="jjhq-presence-heartbeat">/* Presence heartbeat, ACTIVE sessions only: ping every minute
    while this page is open, visible AND interacted with in the last
-   4 minutes (tap/click/key/scroll/move/device motion), so
+   2.5 minutes (tap/click/key/scroll/move/device motion), so
    "Playing now" means actually playing — an iPad left on a desk
    stops heartbeating and drops off the splash within a few
    minutes. Opening/returning to the page counts as activity;
@@ -1375,7 +1391,7 @@ window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS
     var page=parts.length?parts[parts.length-1]:"splash";
     if(PAGES.indexOf(page)<0)page="splash";
     var ls=window.localStorage,last=0,lastInteract=Date.now();
-    var IDLE_MS=4*60*1000;
+    var IDLE_MS=150*1000; /* 2.5m idle: background/stale tabs drop fast (James, 26 Dec) */
     function deviceId(){
       var id=ls.getItem("jjhq_device_id");
       if(!id){id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():
@@ -1437,7 +1453,7 @@ window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS
       lastAcc={x:a.x,y:a.y,z:a.z};
     },{passive:true});
     send();
-    setInterval(send,2*60*1000);
+    setInterval(send,60*1000); /* 1m heartbeat: presence checked often, accurate */
     function sendSoon(){
       if(document.hidden)return;
       lastInteract=Date.now(); /* returning to the page is activity */
