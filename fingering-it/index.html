@@ -34,8 +34,21 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 #score.boost{color:#ffe9a8;border-color:#f5b942;box-shadow:0 0 24px rgba(245,185,66,.75)}
 #score.pop{animation:scorepop .28s ease-out}
 @keyframes scorepop{40%{transform:scale(1.16)}}
-@media (max-width:400px){#hud{gap:6px;left:8px;right:8px}.pill{padding:6px 10px}
- #score{font-size:23px;padding:6px 12px}#bestHud{display:none}}
+@media (max-width:430px){#hud{gap:6px;left:8px;right:8px}.pill{padding:6px 10px}
+ #score{font-size:23px;padding:6px 12px}}
+/* HUD rows clear of the fixed chrome cluster (mute right122 +
+   home right14, James 26 Dec screenshot: best pill ran under
+   both). Row 1 score only; row 2 checkpoints/lives/best;
+   progress bar row 3. Nothing can reach the cluster. */
+#hud{padding-right:172px}
+#hud2{position:absolute;top:calc(env(safe-area-inset-top) + 60px);left:12px;right:12px;
+ display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+#hud2 .pill{min-height:36px;font-size:15px;padding:4px 12px;pointer-events:auto}
+#prog{top:calc(env(safe-area-inset-top) + 106px)!important}
+@media (min-width:700px){#hud{padding-right:232px}
+ #hud2{top:calc(env(safe-area-inset-top) + 72px);left:20px;right:20px}
+ #hud2 .pill{min-height:44px;font-size:18px;padding:6px 16px}
+ #prog{top:calc(env(safe-area-inset-top) + 128px)!important}}
 #cp{color:#ffd9f2;white-space:nowrap}#lives{color:#ffb3c7;white-space:nowrap;font-size:16px}#bestHud{color:#ffe9a8;white-space:nowrap;font-size:15px}
 #prog{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;height:10px;z-index:5;
  background:rgba(10,6,34,.55);border:1.5px solid rgba(140,220,255,.35);border-radius:999px;overflow:hidden}
@@ -103,6 +116,8 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
   <div id="hud" hidden>
     <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
     <span class="pill" id="score">0</span>
+  </div>
+  <div id="hud2" hidden>
     <span class="pill" id="cp">◆ 0</span>
     <span class="pill" id="lives" aria-label="Extra lives">❤️×0</span>
     <span style="flex:1"></span>
@@ -322,13 +337,13 @@ function hud(){G.score=scoreNow();
 function startRun(){
  newRun();
  $("entry").hidden=true;$("sheet").hidden=true;
- $("hud").hidden=false;$("prog").hidden=false;$("hint").hidden=false;
+ $("hud").hidden=false;$("hud2").hidden=false;$("prog").hidden=false;$("hint").hidden=false;
  $("hint").textContent="👆 Finger on the glowing dot!";
  if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[0].theme);
  banner("THUMB RUNNER","Fast demo — finger on the dot!",1300);
  hud();draw();requestAnimationFrame(loop);}
 function endToEntry(){
- G=null;$("hud").hidden=true;$("prog").hidden=true;$("hint").hidden=true;
+ G=null;$("hud").hidden=true;$("hud2").hidden=true;$("prog").hidden=true;$("hint").hidden=true;
  $("sheet").hidden=true;$("entry").hidden=false;renderEntry();draw();}
 function crashOut(){
  if(G.over)return;

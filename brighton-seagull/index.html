@@ -2975,8 +2975,11 @@ h1{padding-right:84px;text-align:left!important;margin-left:16px}
 #screen-play .jjhq-top-chip{margin:2px auto 0!important}
 @media(max-width:380px){#screen-play #play-btn{width:70px!important;height:70px!important;min-width:70px!important;min-height:70px!important}}
 </style>
-<style id="jjhq-brighton-hud-fix">/* Gameplay HUD: pause clear of chrome home (25 Dec) */
-#screen-game .hud-row{margin-right:58px}
+<style id="jjhq-brighton-hud-fix">/* Gameplay HUD clear of the whole fixed chrome cluster
+   (mute right122 + home right14; was home-only 58px, score
+   bar ran under mute — James 26 Dec audit) */
+#screen-game .hud-row{margin-right:172px}
+@media (min-width:700px){#screen-game .hud-row{margin-right:232px!important}}
 </style>
 <style id="thorough-brighton-entry">/* Thorough review slice A (25 Dec): mode pills on the scene,
    title clear of the 48px chrome, gold chip under the pills. */
@@ -3165,5 +3168,5 @@ start();
 
 </style><style id="jjhq-no-dup-mute">/* Global top mute replaces per-game mute (26 Dec duplicate audit) */
 #mute-btn{display:none!important}
-</style></body>
+</style><style id="jjhq-chrome-title-fix">@media(min-width:700px){#screen-play .title-row h1{max-width:calc(100vw - 270px)}}</style></body>
 </html>

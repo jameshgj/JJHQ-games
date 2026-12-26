@@ -232,7 +232,7 @@ body{padding-bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom
       <div class="smallrow">
         <button id="howBtn">❓ How to play</button>
         <button id="boardBtn">🏆 Streaks</button>
-        <button id="soundBtn">🔊 Sound on</button>
+        <button id="soundBtn" hidden>🔊 Sound on</button>
       </div>
     </div>
   </section>
@@ -398,7 +398,7 @@ var setup=null;
 try{setup=JSON.parse(lsGet("rps_setup")||"null");}catch(e){}
 var draft={throwMode:"camera",who:"computer",opponent:"panda",bestOf:3,name:lsGet("jjhq_player_name")||""};
 if(setup)Object.assign(draft,setup);
-var muted=lsGet("rps_muted")==="1";
+var muted=lsGet("jjhq_sound_off")==="1"; /* global mute is the one control (26 Dec) */
 var p1Name=lsGet("rps_p1")||"Player 1", p2Name=lsGet("rps_p2")||"Player 2";
 var match=null, wakeLock=null;
 
@@ -1415,5 +1415,5 @@ var entry=document.getElementById("scr-entry");
 if(entry)new MutationObserver(function(){if(entry.classList.contains("on"))renderLadder();})
   .observe(entry,{attributes:true,attributeFilter:["class"]});
 })();
-</script></body>
+</script><style id="jjhq-chrome-title-fix">@media(max-width:430px){.ttl{font-size:15px;padding-right:176px;text-align:left}}</style></body>
 </html>

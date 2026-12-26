@@ -4940,5 +4940,65 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
  .canvas-wrap .hud .skill-btn .nm{display:block}
  .canvas-wrap .done-btn{left:calc(16px + env(safe-area-inset-left,0px))}
 }
-</style></body>
+</style><style id="critter-blob-rail">/* Movable blob controls (James, 26 Dec): neat uniform
+   length, icon centred, counter pill BELOW the icon (never
+   obscuring it), drag grip moves the blob up/down (persisted).
+   World stays centred in the clear area right of the rail. */
+.canvas-wrap .hud .skill-bar{width:56px;max-width:56px;padding:6px 4px 8px;gap:6px;border-radius:28px}
+.canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+ width:48px;max-width:48px;min-width:48px;height:58px;border-radius:20px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+.canvas-wrap .hud .skill-btn .ic{display:grid;place-items:center;width:100%;line-height:1}
+.canvas-wrap .hud .skill-btn .ic svg{width:27px;height:27px;display:block}
+.canvas-wrap .hud .skill-btn .ct{position:static;min-width:34px;padding:0 6px;
+ font-size:.78rem;line-height:1.45;font-variant-numeric:tabular-nums;text-align:center}
+#railGrip{pointer-events:auto;position:relative;z-index:31;width:44px;height:20px;flex:0 0 auto;display:grid;place-items:center;cursor:grab;
+ touch-action:none;color:rgba(255,255,255,.9);font-size:13px;letter-spacing:3px;line-height:1;
+ -webkit-tap-highlight-color:transparent}
+#railGrip:active{cursor:grabbing}
+@media (min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud .skill-bar{width:88px;max-width:88px;padding:8px 7px 10px;border-radius:32px}
+ .canvas-wrap .hud .skill-btn,.canvas-wrap.many-skills .hud .skill-btn{
+  width:70px;max-width:70px;min-width:70px;height:82px;border-radius:22px}
+ .canvas-wrap .hud .skill-btn .ic svg{width:34px;height:34px}
+ .canvas-wrap .hud .skill-btn .ct{font-size:.85rem;min-width:40px}
+ #railGrip{width:60px;height:24px}}
+</style>
+<script>/* Drag grip for the skill blob: vertical move, persisted. */
+(function(){
+ var bar=document.getElementById('skillBar'); if(!bar)return;
+ function clampTop(y){var h=bar.offsetHeight||200;
+   return Math.max(70,Math.min(innerHeight-h-70,y));}
+ function applySaved(){try{var y=parseFloat(localStorage.getItem('critter_rail_top'));
+   if(isFinite(y)){bar.style.top=clampTop(y)+'px';bar.style.transform='none';}}catch(e){}}
+ function addGrip(){
+   if(document.getElementById('railGrip'))return;
+   var g=document.createElement('div');g.id='railGrip';g.textContent='⠿';
+   g.setAttribute('aria-label','Drag to move the job buttons');
+   g.title='Drag to move';
+   bar.insertBefore(g,bar.firstChild);
+   var startY=0,startTop=0,drag=false;
+   g.addEventListener('pointerdown',function(e){
+     drag=true;startY=e.clientY;
+     startTop=bar.getBoundingClientRect().top;
+     bar.style.top=startTop+'px';bar.style.transform='none';
+     try{g.setPointerCapture(e.pointerId)}catch(err){}
+     e.preventDefault();});
+   g.addEventListener('pointermove',function(e){
+     if(!drag)return;
+     bar.style.top=clampTop(startTop+(e.clientY-startY))+'px';});
+   function end(){if(!drag)return;drag=false;
+     try{localStorage.setItem('critter_rail_top',
+       String(Math.round(bar.getBoundingClientRect().top)))}catch(e){}}
+   g.addEventListener('pointerup',end);
+   g.addEventListener('pointercancel',end);
+ }
+ if(typeof buildSkillBar==='function'){
+   var orig=buildSkillBar;
+   buildSkillBar=function(){orig();addGrip();applySaved();};
+ }
+ addGrip();applySaved();
+ addEventListener('resize',applySaved);
+})();
+</script></body>
 </html>
