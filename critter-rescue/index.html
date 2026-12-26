@@ -664,7 +664,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
         <button class="ctl-btn" id="pauseBtn" aria-label="Pause">⏸</button>
         <button class="ctl-btn" id="speedBtn" aria-pressed="false" aria-label="Fast forward">⏩1×</button>
       </div>
-      <button class="done-btn" id="doneBtn" disabled style="display:none">🏁 Done</button>
+      <button class="done-btn" id="doneBtn" disabled style="display:none">Done</button>
       <div class="fs-hint" id="fsHint">
         <span>Add to Home Screen for true fullscreen</span>
         <button id="fsHintClose" aria-label="Dismiss fullscreen hint">✕</button>
@@ -689,15 +689,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <div class="big-stars" id="finishStars">⭐⭐⭐</div>
           <h2 id="finishTitle">You did it!</h2>
           <p id="finishText"></p>
-          <div class="finish-board" id="finishBoard">
-            <h3>🏆 Critter Leaders</h3>
-            <ol class="board-list" id="finishBoardList"><li>Loading… 🐾</li></ol>
+          <div class="finish-board" id="finishBoard" aria-live="polite">
+            <h3>Critter Leaders</h3>
+            <ol class="board-list" id="finishBoardList" aria-label="Leaderboard"></ol>
             <p class="you-line" id="finishYouLine"></p>
           </div>
           <div class="btn-row">
-            <button class="next-btn" id="nextBtn">Next ▶</button>
-            <button class="small-btn" id="replayBtn">↻ Play again</button>
-            <button class="small-btn" id="finishLevelsBtn">🗺️ Levels</button>
+            <button class="next-btn" id="nextBtn">Next</button>
+            <button class="small-btn" id="replayBtn">Play again</button>
+            <button class="small-btn" id="finishLevelsBtn">Levels</button>
           </div>
         </div>
       </div>
@@ -759,14 +759,29 @@ function storeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return nul
 function storeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function storeDel(k){ try{ localStorage.removeItem(k); }catch(e){} }
 
+/* Custom tool icons (James, 25 Dec): every job has its own silhouette
+   so Digger's PICKAXE (curved twin points + orange DOWN arrow) can
+   never be mistaken for Basher's SLEDGEHAMMER (big rectangular head
+   + blue SIDE arrow) or Miner's diagonal pick + diagonal arrow.
+   Labels stay under every icon; emoji field is only for canvas
+   speech bubbles / plain-text hints. */
+var SKILL_SVG = {
+  blocker:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 5h14l12 12v14L31 43H17L5 31V17z" fill="#e63946" stroke="#8f1d2c" stroke-width="2.5" stroke-linejoin="round"/><path d="M15 20v9a9 9 0 0 0 18 0v-9" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M19 14v8M24 12v9M29 14v8" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+  digger:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 15Q24 2 41 15l-4.5 5Q24 10 11.5 20z" fill="#7d8ea3" stroke="#42566b" stroke-width="2.2" stroke-linejoin="round"/><path d="M21 11l6 3-8.5 17-5-2.5z" fill="#a9743f" stroke="#6e451f" stroke-width="2" stroke-linejoin="round"/><path d="M33 27v11m0 0-5-5m5 5 5-5" fill="none" stroke="#f97316" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  builder:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40h13V31h12V22h13v18z" fill="#e2725b" stroke="#9c3d24" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 35.5h38M18 31v9M30 22v9M11.5 35.5V40M24 35.5V40M36.5 35.5V40" stroke="#fff1e6" stroke-width="2.2"/><path d="M31 8l9 9-5 5-9-9z" fill="#c9d6e2" stroke="#5f758c" stroke-width="2.2" stroke-linejoin="round"/><path d="M27 12l-7 7" stroke="#a9743f" stroke-width="4.5" stroke-linecap="round"/></svg>',
+  basher:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="7" width="24" height="15" rx="3.5" fill="#8fa6bb" stroke="#42566b" stroke-width="2.5"/><path d="M9 7v15M23 7v15" stroke="#42566b" stroke-width="2.2"/><path d="M20 19l13 16-5.5 4.5L15 24z" fill="#a9743f" stroke="#6e451f" stroke-width="2.2" stroke-linejoin="round"/><path d="M31 34h11m0 0-5-5m5 5-5 5" fill="none" stroke="#2f9df4" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  miner:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 10Q20 1 34 9l-3.5 5Q20 6 9 15z" fill="#7d8ea3" stroke="#42566b" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 7l5.5 2.5L15 25l-4.5-2z" fill="#a9743f" stroke="#6e451f" stroke-width="2" stroke-linejoin="round"/><path d="M25 27l12 12m0 0H28m9 0v-9" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 43Q18 34 30 40" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 6"/></svg>',
+  climber:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 5h14v38H29z" fill="#b08968" stroke="#6e451f" stroke-width="2.4"/><path d="M29 15h14M29 25h14M29 35h14M36 5v10M36 25v10" stroke="#6e451f" stroke-width="2"/><path d="M17 40V15m0 0-7 7m7-7 7 7" fill="none" stroke="#2e9e5b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="42" r="3.4" fill="#2e9e5b"/></svg>',
+  floater:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 24a19 15 0 0 1 38 0q-4.8-4.5-9.5 0q-4.8-4.5-9.5 0q-4.8-4.5-9.5 0Q9.8 19.5 5 24z" fill="#9b7bff" stroke="#5b3ea8" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 9v22a5 5 0 0 0 10 0" fill="none" stroke="#5b3ea8" stroke-width="3.4" stroke-linecap="round"/><path d="M12 38v5m0 0-3.5-3.5M12 43l3.5-3.5" fill="none" stroke="#7c5cd6" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
 var SKILLS = {
-  blocker:{icon:"🛑", name:"Blocker", color:"#ffb3a3", blurb:"Stands still and turns everyone around."},
-  digger: {icon:"⛏️", name:"Digger",  color:"#ffd9a3", blurb:"Digs straight down through sandy dirt ⛏️ (not grey steel)."},
-  builder:{icon:"🧱", name:"Builder", color:"#ffc4d6", blurb:"Builds stairs up and forwards."},
-  basher: {icon:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
-  miner:  {icon:"⚒️", name:"Miner",   color:"#ffe3a3", blurb:"Mines a diagonal tunnel down and forwards."},
-  climber:{icon:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls (candy gates are too slippery!)."},
-  floater:{icon:"☂️", name:"Floater", color:"#e3d4ff", blurb:"One brolly for one big drop — it folds when you land!"}
+  blocker:{icon:SKILL_SVG.blocker, emoji:"🛑", name:"Blocker", color:"#ffb3a3", blurb:"Stands still and turns everyone around."},
+  digger: {icon:SKILL_SVG.digger, emoji:"⛏️", name:"Digger",  color:"#ffd9a3", blurb:"Digs straight down through sandy dirt (not grey steel)."},
+  builder:{icon:SKILL_SVG.builder, emoji:"🧱", name:"Builder", color:"#ffc4d6", blurb:"Builds stairs up and forwards."},
+  basher: {icon:SKILL_SVG.basher, emoji:"🔨", name:"Basher",  color:"#c3e7ff", blurb:"Bashes a tunnel sideways through dirt."},
+  miner:  {icon:SKILL_SVG.miner, emoji:"⚒️", name:"Miner",   color:"#ffe3a3", blurb:"Mines a diagonal tunnel down and forwards."},
+  climber:{icon:SKILL_SVG.climber, emoji:"🧗", name:"Climber", color:"#c9f2c0", blurb:"Climbs up tall walls (candy gates are too slippery!)."},
+  floater:{icon:SKILL_SVG.floater, emoji:"☂️", name:"Floater", color:"#e3d4ff", blurb:"One brolly for one big drop — it folds when you land!"}
 };
 var SKILL_ORDER = ["blocker","digger","builder","basher","miner","climber","floater"];
 var NAMES = ["Biscuit","Pickle","Noodle","Waffles","Sprout","Bubbles","Mochi","Pepper",
@@ -813,17 +828,17 @@ var LEVELS = [
    teach:{icon:"☂️", title:"New job: Floater!", text:"Those are VERY big drops — much too far to fall! A Floater's brolly opens for one big drop, then folds away when they land. Two big drops means tapping Floater again on the middle ledge!"},
    hint:"Tap ☂️ Floater before EACH big drop — brollies fold on landing!" },
  { name:"Two Jobs", total:10, quota:7, spawnEvery:1.9, hatch:{x:90,y:125}, exit:{x:405,y:852},
-   skills:{digger:3, builder:3, blocker:1}, water:[],
+   skills:{digger:3, builder:3}, water:[],
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,330,34),R(80,505,400,34),R(40,650,300,34),R(0,795,300,34),R(0,900,480,60),R(336,852,144,108)],
    teach:{icon:"⛏️🧱", title:"Two Jobs", text:"Dig through the top floor, drop down the ledges… then build up the final step to home. Two jobs, one team!"},
    hint:"Dig down ⛏️ first, build up 🧱 at the bottom!" },
  { name:"Steel & Water", total:10, quota:7, spawnEvery:1.9, hatch:{x:80,y:115}, exit:{x:70,y:760},
-   skills:{blocker:2, digger:3, floater:3}, water:[{x:340,y:630,w:140,h:60}],
+   skills:{blocker:2, digger:3}, water:[{x:340,y:630,w:140,h:60}],
    shapes:[R(0,170,300,34),R(0,340,240,48),R(240,340,240,48,STEEL),R(80,500,360,34),R(40,650,300,34),R(0,760,300,34),R(0,900,480,60)],
    teach:{icon:"🛑⛏️", title:"Steel & Water", text:"Dig through the dirt half of the floor — steel will not budge! Then block them on the lower ledge before the splashy pool."},
    hint:"⛏️ Dig the sandy half — grey steel won't budge!" },
  { name:"Grand Rescue", total:12, quota:8, spawnEvery:2.0, hatch:{x:80,y:105}, exit:{x:405,y:852},
-   skills:{basher:2, floater:14, builder:3, blocker:2, digger:2, climber:2},
+   skills:{basher:2, floater:14, builder:3},
    water:[],
    shapes:[R(0,160,300,34),R(0,320,440,34),R(360,212,48,108),R(200,640,280,34),R(40,785,300,34),R(0,900,480,60),R(336,852,144,108)],
    teach:{icon:"🎉", title:"Grand Rescue", text:"Everything you have learned: bash the wall, float the huge drop (brollies fold when they land!), then build up the last step home. Bring them all down safely!"},
@@ -846,7 +861,7 @@ var LEVELS = [
    teach:{icon:"🌀", title:"Magic Doorways", text:"Step into the swirly doorway and POP — out of its twin far below! Ride the magic shortcut down, then build up the last step home."},
    hint:"March into the 🌀 doorway — pop! — then build 🧱 home!" },
  { name:"Beltway", total:12, quota:11, spawnEvery:1.65, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:90,
-   skills:{builder:2}, water:[],
+   skills:{builder:1}, water:[],
    shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:78},{x:40,y:605,w:300,dir:-1,speed:66}],
    hazards:[{x:180,y:750,w:100,h:26}],
@@ -854,7 +869,7 @@ var LEVELS = [
    hint:"Belts carry left 🎢 — build 🧱 just before the 🌵!" },
  { name:"Two Hatches", total:14, quota:13, spawnEvery:1.15, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:100,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
-   skills:{basher:1, builder:2, blocker:1}, water:[],
+   skills:{basher:1, builder:1}, water:[],
    shapes:[R(0,170,220,34),R(260,170,220,34),R(110,340,260,34),R(0,485,440,34),R(380,377,54,108),R(170,630,310,34),R(0,775,300,34),R(0,900,480,60),R(336,852,144,108)],
    teach:{icon:"🥚🥚", title:"Two Hatches", text:"Two hatches, two teams, one home! Both teams drop to the middle, bash through the dirt wall together, then build up the final step. Keep an eye on both sides!"},
    hint:"Two teams! Bash 🔨 the wall, build 🧱 the last step!" },
@@ -865,19 +880,19 @@ var LEVELS = [
    teach:{icon:"🧗🍬", title:"Scout Ahead", text:"The candy gate blocks the drop, and its button is trapped behind the steel wall! Send ONE brave Climber over the steel to stomp the button — the gate opens for everyone. The scout climbs back over the steel to join them. Below, a pool guards the left drop — 🛑 Block them before it, turn everyone right, and build stairs over the next pool. Then build home."},
    hint:"Scout 🧗, block 🛑 before the pool, build over 💦!" },
  { name:"Bramble Patch", total:12, quota:11, spawnEvery:1.6, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:80,
-   skills:{builder:3, blocker:1}, water:[{x:315,y:442,w:85,h:36}],
+   skills:{builder:2}, water:[{x:315,y:442,w:85,h:36}],
    shapes:[R(0,170,300,34),R(170,315,270,34),R(200,460,280,34),R(40,605,300,34),R(0,750,300,34),R(260,820,220,34),R(0,900,480,60)],
    hazards:[{x:180,y:750,w:100,h:26}],
    teach:{icon:"🌵", title:"Bramble Patch", text:"A splashy pool blocks the middle ledge AND prickly brambles guard the last one! Build stairs over both — start just before each trap so the stairs carry everyone clear."},
    hint:"Build 🧱 over the 💦 pool, then over the 🌵!" },
  { name:"Deep Down", total:14, quota:13, spawnEvery:1.55, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:70,
-   skills:{miner:1, basher:1, builder:2, blocker:1}, water:[{x:330,y:687,w:90,h:36}],
+   skills:{miner:1, basher:1, builder:2}, water:[{x:330,y:687,w:90,h:36}],
    shapes:[R(0,170,240,34),R(120,315,360,110),R(0,560,440,34),R(360,452,54,108),R(170,705,310,34),R(0,900,480,60),R(336,852,144,108)],
    portals:[{x:240,y:705,x2:300,y2:900,dir2:1}],
    teach:{icon:"⚒️🔨", title:"Deep Down", text:"Mine diagonally through the thick block, bash the dirt wall, build stairs over the pool, pop through the magic doorway below, then build up the last step home. Hurry — the clock is ticking! ⏱"},
    hint:"Mine ⚒️, bash 🔨, build over 💦, doorway 🌀!" },
  { name:"Factory Floor", total:14, quota:13, spawnEvery:1.55, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:75,
-   skills:{builder:2, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
+   skills:{builder:1, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
    shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(110,460,370,34),R(110,352,42,108,GATE),R(40,605,300,34),R(0,750,390,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:78}],
    gates:[{id:0,x:110,y:352,w:42,h:108}], switches:[{x:205,y:460,gate:0}],
@@ -885,7 +900,7 @@ var LEVELS = [
    hint:"Belt 🎢, button 🍬, block 🛑, build over 💦!" },
  { name:"Rescue HQ", total:16, quota:15, spawnEvery:1.0, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:85,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
-   skills:{miner:1, climber:1, builder:2, blocker:1},
+   skills:{miner:1, climber:1, builder:2},
    water:[{x:180,y:802,w:85,h:36}],
    shapes:[R(0,170,220,34),R(260,170,220,34),R(60,340,420,34),R(300,260,36,80,STEEL),R(60,232,42,108,GATE),R(0,485,480,95),R(170,700,270,34),R(0,820,260,34),R(0,900,480,60),R(336,852,144,108)],
    gates:[{id:0,x:60,y:232,w:42,h:108}], switches:[{x:357,y:340,gate:0}],
@@ -904,7 +919,7 @@ var LEVELS = [
    teach:{icon:"🧗⚒️", title:"Scout & Mine", text:"The gate blocks the drop; its button is behind the steel. One Climber scout over the steel stomps it, climbs back, and everyone drops through. Below they march left — mine down-and-left through the thick block. Then 🛑 Block them before the pool drop, turn everyone right, and build stairs over the next pool home. Only one scout! ⏱"},
    hint:"Scout 🧗 mine ⚒️ block 🛑 build over 💦!" },
  { name:"Belt Gate Pools", total:16, quota:15, spawnEvery:1.5, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:75,
-   skills:{builder:2, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
+   skills:{builder:1, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
    shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(110,460,370,34),R(110,352,42,108,GATE),R(40,605,300,34),R(0,750,390,34),R(260,820,220,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:82}],
    gates:[{id:0,x:110,y:352,w:42,h:108}], switches:[{x:205,y:460,gate:0}],
@@ -912,25 +927,25 @@ var LEVELS = [
    hint:"Belt 🎢, button 🍬, block 🛑, build over 💦!" },
  { name:"Twin Trouble", total:18, quota:17, spawnEvery:1.0, hatch:{x:70,y:115}, exit:{x:405,y:852}, timeLimit:95,
    hatches:[{x:70,y:115,dir:1},{x:410,y:115,dir:-1}],
-   skills:{basher:1, builder:4, blocker:1}, water:[{x:300,y:612,w:90,h:36}],
+   skills:{basher:1, builder:3}, water:[{x:300,y:612,w:90,h:36}],
    shapes:[R(0,170,220,34),R(260,170,220,34),R(110,340,260,34),R(0,485,440,34),R(380,377,54,108),R(170,630,310,34),R(0,775,340,34),R(0,900,480,60),R(336,852,144,108)],
    hazards:[{x:170,y:775,w:100,h:26}],
    teach:{icon:"🥚🥚🔨", title:"Twin Trouble", text:"Two teams, one Basher, a pool and brambles below and a step to build. Build stairs over both traps. Watch both hatches and save 17 of 18! ⏱"},
    hint:"Bash 🔨, build over 💦+🌵, build 🧱 home!" },
  { name:"Float & Gate", total:16, quota:15, spawnEvery:1.5, hatch:{x:80,y:105}, exit:{x:405,y:852}, timeLimit:80,
-   skills:{floater:18, builder:2, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
+   skills:{floater:16, builder:2, blocker:1}, water:[{x:0,y:638,w:72,h:40},{x:205,y:587,w:90,h:36}],
    shapes:[R(0,160,300,34),R(150,470,330,34),R(150,362,42,108,GATE),R(40,605,300,34),R(0,750,390,34),R(0,900,480,60),R(336,852,144,108)],
    gates:[{id:0,x:150,y:362,w:42,h:108}], switches:[{x:240,y:470,gate:0}],
-   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop — brollies fold when they land! The gate blocks the next drop: stomp its red button to open it. Then 🛑 Block them before the pool drop, turn everyone right, and build stairs over the next pool. Every critter needs a brolly! ⏱"},
+   teach:{icon:"☂️🍬🌵", title:"Float & Gate", text:"Float the huge drop — exactly one brolly per critter, and brollies fold when they land! The gate blocks the next drop: stomp its red button to open it. Then 🛑 Block them before the pool drop, turn everyone right, and build stairs over the next pool. Every critter needs a brolly! ⏱"},
    hint:"Float ☂️, button 🍬, block 🛑, build over 💦!" },
  { name:"Steel Maze", total:16, quota:15, spawnEvery:1.5, hatch:{x:80,y:115}, exit:{x:405,y:852}, timeLimit:80,
-   skills:{builder:4, miner:1, blocker:1}, water:[],
+   skills:{builder:4, miner:1}, water:[],
    shapes:[R(0,170,300,34),R(170,315,270,34),R(360,255,42,60,STEEL),R(120,460,360,110),R(40,670,400,34),R(0,820,300,34),R(0,900,480,60),R(336,852,144,108)],
    hazards:[{x:180,y:670,w:90,h:26},{x:170,y:820,w:100,h:26}],
    teach:{icon:"🧱⚒️🌵", title:"Steel Maze", text:"Build stairs over the steel block. Below, they march left across the thick floor — mine down-and-left through it. Build over TWO bramble patches and up home. Only four Builders — one for each job! ⏱"},
    hint:"Build steel 🧱, mine ⚒️, build 🌵+🌵!" },
  { name:"Portal Panic", total:16, quota:15, spawnEvery:1.5, hatch:{x:90,y:125}, exit:{x:405,y:852}, timeLimit:85,
-   skills:{digger:1, builder:4, blocker:1}, water:[{x:255,y:587,w:90,h:36}],
+   skills:{digger:1, builder:3}, water:[{x:255,y:587,w:90,h:36}],
    shapes:[R(0,180,240,48),R(240,180,240,48,STEEL),R(110,360,370,34),R(110,252,42,108,GATE),R(140,605,300,34),R(0,750,300,34),R(0,900,480,60),R(336,852,144,108)],
    gates:[{id:0,x:110,y:252,w:42,h:108}], switches:[{x:185,y:360,gate:0}],
    portals:[{x:128,y:360,x2:390,y2:605,dir2:-1}],
@@ -938,7 +953,7 @@ var LEVELS = [
    teach:{icon:"⛏️🍬🌀", title:"Portal Panic", text:"Dig down near the steel edge, so they land past the red button. The candy gate guards the magic doorway — stomp its red button to open it, pop through far right, build stairs over the pool, then over the brambles and home. Save 15 of 16! ⏱"},
    hint:"Dig ⛏️ button 🍬 portal 🌀 build 💦+🌵!" },
  { name:"Clockwork Factory", total:18, quota:17, spawnEvery:1.45, hatch:{x:80,y:115}, exit:{x:405,y:820}, timeLimit:80,
-   skills:{blocker:1, builder:2, miner:1}, water:[{x:0,y:703,w:72,h:40},{x:260,y:652,w:90,h:36}],
+   skills:{blocker:1, builder:1, miner:1}, water:[{x:0,y:703,w:72,h:40},{x:260,y:652,w:90,h:36}],
    shapes:[R(0,170,300,34),R(0,315,200,34),R(264,315,216,34),R(120,460,360,110),R(40,670,400,34),R(0,820,470,34),R(0,900,480,60)],
    conveyors:[{x:264,y:315,w:216,dir:-1,speed:86}],
    teach:{icon:"🏭⏱", title:"Clockwork Factory", text:"The factory at full speed: the belt carries them left to the gap. They march left across the thick floor — mine down-and-left through it — then 🛑 Block them before the pool drop, turn everyone right, and build stairs over the next pool. Save 17 of 18! ⏱"},
@@ -1089,36 +1104,36 @@ function assignSkill(g,c,skill){
     /* mid-fall rescue: if this fall is already too far, open at once */
     if(c.state==="faller"&&c.y-c.fallStart>SAFE_FALL){
       c.brollyOpen=true; c.vy=Math.min(c.vy,56);
-      bubble(g,c,"☂️ Brolly open!");
-    } else bubble(g,c,"☂️ Brolly ready — one big drop!");
+      bubble(g,c,"Brolly open!");
+    } else bubble(g,c,"Brolly ready — one big drop!");
   } else if(skill==="climber"){
     if(c.climber) return no("Already climby!");
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
-    c.climber=true; bubble(g,c,"🧗 Up we go!");
+    c.climber=true; bubble(g,c,"Up we go!");
   } else if(skill==="blocker"){
     if(c.state!=="walker") return no("Not right now!");
-    c.state="blocker"; c.stateT=0; c.wasBlocker=true; bubble(g,c,"🛑 Stop! Turn around!");
+    c.state="blocker"; c.stateT=0; c.wasBlocker=true; bubble(g,c,"Stop! Turn around!");
   } else if(skill==="digger"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
-    if(cellAt(g,c.x,c.y+3)===STEEL||cellAt(g,c.x,c.y+3)===GATE) return no("⛏️✕ Steel — can't dig here!");
-    if(!groundBelow(g,c.x,c.y)) return no("⛏️✕ Nothing to dig here!");
-    c.state="digger"; c.actionT=0.05; c.stateT=0; bubble(g,c,"⛏️ Dig dig dig!");
+    if(cellAt(g,c.x,c.y+3)===STEEL||cellAt(g,c.x,c.y+3)===GATE) return no("Steel — can't dig here!");
+    if(!groundBelow(g,c.x,c.y)) return no("Nothing to dig here!");
+    c.state="digger"; c.actionT=0.05; c.stateT=0; bubble(g,c,"Dig dig dig!");
   } else if(skill==="miner"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
     if(cellAt(g,c.x+c.dir*10,c.y+3)===STEEL||cellAt(g,c.x+c.dir*10,c.y+3)===GATE)
-      return no("⚒️✕ Steel — can't mine here!");
-    if(!groundBelow(g,c.x,c.y)) return no("⚒️✕ Nothing to mine here!");
+      return no("Steel — can't mine here!");
+    if(!groundBelow(g,c.x,c.y)) return no("Nothing to mine here!");
     c.state="miner"; c.actionT=0.05; c.emptySwings=0; c.bashStarted=false; c.stateT=0;
-    bubble(g,c,"⚒️ Mine mine mine!");
+    bubble(g,c,"Mine mine mine!");
   } else if(skill==="builder"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
-    c.state="builder"; c.bricks=12; c.actionT=0.08; c.stateT=0; bubble(g,c,"🧱 Building!");
+    c.state="builder"; c.bricks=12; c.actionT=0.08; c.stateT=0; bubble(g,c,"Building!");
   } else if(skill==="basher"){
     if(c.state!=="walker"&&c.state!=="blocker") return no("Not right now!");
     var wall=false;
     for(var d=8;d<=44;d+=6) if(solidPx(g,c.x+c.dir*d,c.y-12)){ wall=true; break; }
     if(!wall) return no("No wall here!");
-    c.state="basher"; c.actionT=0.05; c.emptySwings=0; c.bashStarted=false; c.stateT=0; bubble(g,c,"🔨 Bash bash!");
+    c.state="basher"; c.actionT=0.05; c.emptySwings=0; c.bashStarted=false; c.stateT=0; bubble(g,c,"Bash bash!");
   }
   g.skills[skill]--;
   emit(g,"assign",c);
@@ -1538,19 +1553,65 @@ var audioCtx=null, masterGain=null, revNode=null;
 /* Realism pass (overnight audit, Battleships standard): layered cues
    (transient + body + noise) into a generated woodland reverb, gentle
    compression only instead of the default heavy squash. */
-function ensureAudio(){
-  if(muted) return null;
+var audioLastGesture=0, audioUnlocked=false;
+function resumeCtx(ctx){
+  if(!ctx||ctx.state==="running"||ctx.state==="closed") return;
+  try{ var p=ctx.resume(); if(p&&p.catch) p.catch(function(){}); }catch(e){}
+}
+function unlockCtx(ctx){
+  if(!ctx||audioUnlocked) return;
   try{
+    var b=ctx.createBuffer(1,1,22050), src=ctx.createBufferSource();
+    src.buffer=b; src.connect(ctx.destination); src.start(0);
+    audioUnlocked=true;
+  }catch(e){}
+}
+function ensureAudio(){
+  if(muted) return null; /* mute is absolute: never resume anything */
+  try{
+    if(audioCtx&&audioCtx.state==="closed"){
+      audioCtx=null; masterGain=null; revNode=null; audioUnlocked=false;
+    }
     if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)();
       masterGain=audioCtx.createGain(); masterGain.gain.value=1.25;
       var comp=audioCtx.createDynamicsCompressor();
       comp.threshold.value=-10; comp.knee.value=18; comp.ratio.value=3.5;
       comp.attack.value=.003; comp.release.value=.18;
       var lp=audioCtx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=9000; lp.Q.value=.2;
-      masterGain.connect(lp); lp.connect(comp); comp.connect(audioCtx.destination); }
-    if(audioCtx.state==="suspended") audioCtx.resume();
+      masterGain.connect(lp); lp.connect(comp); comp.connect(audioCtx.destination);
+      /* iOS leaves contexts "interrupted" (call/Siri/lock), not just
+         "suspended" — the old suspended-only check never recovered.
+         Register with the shared resume registry too, in case this
+         context was created before music.js/updates.js patched the
+         constructor, and self-heal on statechange after a gesture. */
+      try{ if(window.__jjhqAudioResume) window.__jjhqAudioResume.track(audioCtx); }catch(e){}
+      try{ audioCtx.onstatechange=function(){
+        if(!muted&&!document.hidden&&audioCtx&&audioCtx.state!=="running"&&
+           (Date.now()-audioLastGesture<4000||
+            (navigator.userActivation&&navigator.userActivation.hasBeenActive)))
+          resumeCtx(audioCtx);
+      }; }catch(e){}
+    }
+    if(audioCtx.state!=="running") resumeCtx(audioCtx);
+    unlockCtx(audioCtx);
     return audioCtx;
   }catch(e){ return null; }
+}
+/* Every gesture resumes SFX + shared music contexts together.
+   Capture phase so it runs before the tap's own handler schedules
+   sounds; pageshow/focus/visible only resume existing contexts
+   (creating one without a gesture just makes another suspended one). */
+function audioGesture(){
+  audioLastGesture=Date.now();
+  if(muted) return;
+  ensureAudio();
+  try{ if(window.__jjhqAudioResume) window.__jjhqAudioResume.resumeAll(); }catch(e){}
+  try{ if(window.JJHQMusic) window.JJHQMusic.start("critter"); }catch(e){}
+}
+function audioReturn(){
+  if(muted||document.hidden) return;
+  if(audioCtx) resumeCtx(audioCtx);
+  try{ if(window.__jjhqAudioResume) window.__jjhqAudioResume.resumeAll(); }catch(e){}
 }
 function out(){ return masterGain||ensureAudio().destination; }
 function woodReverb(ctx){
@@ -1675,7 +1736,12 @@ function playEvent(kind){
     case "lose": critterVoice(620,520,0.3,0.22,0,0.8); critterVoice(520,340,0.45,0.22,0.3,0.75); break;
   }
 }
-document.addEventListener("pointerdown",function(){ ensureAudio(); },{passive:true});
+["pointerdown","touchstart","touchend","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev,audioGesture,{capture:true,passive:true});
+});
+document.addEventListener("visibilitychange",audioReturn);
+window.addEventListener("pageshow",audioReturn);
+window.addEventListener("focus",audioReturn);
 function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
 
 /* ---------------- progress ---------------- */
@@ -2317,6 +2383,10 @@ var hoverCritter=null, pickedCritter=null, pickedUntil=0, finishGuardUntil=0, fi
 var rafId=null, lastFrameT=0, entryRaf=null;
 
 function showScreen(name){
+  if(showScreen._cur===name&&$("screen-"+name).classList.contains("on")) return;
+  showScreen._cur=name;
+  document.body.dataset.screen=name;
+  if(name!=="game") document.body.classList.remove("finish-open");
   ["entry","how","levels","step","game","board","gear"].forEach(function(s){
     $("screen-"+s).classList.toggle("on",s===name);
   });
@@ -2332,7 +2402,7 @@ function showScreen(name){
     resizeCanvas();
     requestAnimationFrame(resizeCanvas);
   }
-  window.scrollTo(0,0);
+  if(window.scrollY) window.scrollTo(0,0);
 }
 function toast(msg,ms,onTap){
   var t=$("toast"); t.textContent=msg; t.hidden=false;
@@ -2532,6 +2602,9 @@ var LEVEL_CHAPTERS=[
   {at:30, title:"🔥 EXTREME", sub:"31–35 · no spares!"}
 ];
 function buildLevelGrid(){
+  var sig=progress.unlocked+"|"+JSON.stringify(progress.stars)+"|"+(christmasMode?1:0);
+  if(buildLevelGrid._sig===sig&&$("levelGrid").children.length) return;
+  buildLevelGrid._sig=sig;
   var grid=$("levelGrid"); grid.innerHTML="";
   LEVELS.forEach(function(lv,i){
     LEVEL_CHAPTERS.forEach(function(ch){
@@ -2606,7 +2679,8 @@ function startLevel(i){
   $("hudLevel").textContent=(i+1)+" · "+G.lv.name;
   $("pauseOverlay").classList.remove("on");
   $("finishOverlay").classList.remove("on");
-  $("speedBtn").textContent="⏩1×"; $("speedBtn").setAttribute("aria-pressed","false");
+  document.body.classList.remove("finish-open");
+  setSpeedIcon(); $("speedBtn").setAttribute("aria-pressed","false");
   setHint(G.lv.hint);
   buildSkillBar(); updateHud(); resizeCanvas();
   showScreen("game");
@@ -2616,7 +2690,14 @@ function startLevel(i){
   requestWake();
   startLoop();
 }
-function setHint(msg){ $("hintLine").textContent=msg; }
+function setHint(msg){
+  $("hintLine").textContent=String(msg)
+    .replace(/(?:🛑|⛏️|🧱|🔨|⚒️|🧗|☂️)/gu,"").replace(/\s{2,}/g," ").trim();
+}
+function setSkillHint(s){
+  $("hintLine").innerHTML="<span class='hint-ic'>"+SKILLS[s].icon+"</span><span>"+
+    SKILLS[s].name+": "+SKILLS[s].blurb+" Now tap a critter!</span>";
+}
 function buildSkillBar(){
   var bar=$("skillBar"); bar.innerHTML="";
   var skillCount=SKILL_ORDER.filter(function(s){return (G.lv.skills[s]||0)>0;}).length;
@@ -2639,7 +2720,7 @@ function buildSkillBar(){
       if(selectedSkill===s){ selectedSkill=null; setHint(G.lv.hint); }
       else{
         selectedSkill=s; squeak(760);
-        setHint(SKILLS[s].icon+" "+SKILLS[s].name+": "+SKILLS[s].blurb+" Now tap a critter!");
+        setSkillHint(s);
       }
       refreshSkillBar();
     };
@@ -2700,14 +2781,25 @@ window.addEventListener("orientationchange",function(){
 /* HUD zones inside the frame: keep the world clear of the top bar and of
    the hint + skill bar at the bottom whenever it fits between them */
 function hudInsets(r){
-  /* Full-bleed (James, 25 Dec 22:49 phone screenshot): the reserved
-     HUD/skill/hint bands shrank the world into a rounded windowbox
-     floating in sky — "gone back to this box thing". The world now
-     fills the screen: full width on phones, full height on iPad,
-     scenery extended edge-to-edge behind it (drawStageBackdrop),
-     HUD/skills/hint overlaying sky, ground strip and side margins.
-     No insets anywhere. */
-  return { top:0, bottom:0, left:0, right:0 };
+  /* Old beautiful layout restored (James, 25 Dec late): the world is
+     fitted BETWEEN reserved bands — HUD in the sky at the top,
+     hint + skill dock on the ground strip at the bottom (phone
+     portrait / iPad portrait), skill rail + hint in the side
+     margins where the screen is wide enough (landscape) — so no
+     button ever covers the playfield bottom or the HOME door.
+     The scenery itself stays full-bleed edge-to-edge behind the
+     world (drawStageBackdrop: sky, hills and dirt run the whole
+     frame), so there is no windowbox and no floating box.
+     These insets mirror the critter-old-layout CSS bands. */
+  var w=r.width, h=r.height;
+  if(w>=700&&h>=600){ /* iPad / tablet */
+    if(w>h) return w>1100
+      ? { top:0, bottom:0, left:0, right:0 }   /* rail + hint fit the margins */
+      : { top:0, bottom:76, left:0, right:0 }; /* hint band below the world */
+    return { top:80, bottom:72, left:0, right:0 };
+  }
+  if(w<h) return { top:62, bottom:134, left:0, right:0 }; /* phone portrait */
+  return { top:0, bottom:0, left:0, right:0 }; /* phone landscape: margins */
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -2765,7 +2857,7 @@ function tapWorld(wx,wy,scale){
       refreshSkillBar(); updateHud();
     } else {
       setHint(res.why.indexOf("can't dig")>=0
-        ? "⛏️✕ Can't dig steel — try a sandy-brown floor!"
+        ? "Can't dig steel — try a sandy-brown floor!"
         : res.why+" Try another critter!");
       squeak(380);
     }
@@ -2868,7 +2960,7 @@ function drawStageBackdrop(time,r,v){
   /* far hills in the side margins, dipping to the bottom at the
      world edges exactly where the in-world hills end — no cliff */
   function marginHills(color,peakY){
-    if(v.ox<30) return;
+    if(v.ox<12) return;
     ctx.fillStyle=color;
     ctx.beginPath(); ctx.moveTo(0,r.height);
     ctx.quadraticCurveTo(v.ox*0.45,oy+peakY*s,v.ox,r.height);
@@ -2879,11 +2971,16 @@ function drawStageBackdrop(time,r,v){
   }
   marginHills("#a8e6a1",760);
   marginHills("rgba(120,210,110,.55)",845);
-  if(christmasMode&&r.width>r.height*1.15){
-    drawChristmasTree(ctx,64,r.height-4,1.7,time,2.3);
-    drawChristmasTree(ctx,r.width-64,r.height-4,1.7,time,5.1);
-    drawChristmasTree(ctx,r.width*0.16,r.height-2,1.05,time,3.7);
-    drawChristmasTree(ctx,r.width*0.84,r.height-2,1.05,time,6.4);
+  if(christmasMode&&(r.width>r.height*1.15||v.ox>90)){
+    /* trees stand in the side margins on the world's own ground
+       line, clear of the hint band below it */
+    var treeBase=oy+H*s-2, treeS=r.width>r.height?1.7:1.3;
+    drawChristmasTree(ctx,60,treeBase,treeS,time,2.3);
+    drawChristmasTree(ctx,r.width-60,treeBase,treeS,time,5.1);
+    if(r.width>r.height*1.15){
+      drawChristmasTree(ctx,r.width*0.16,treeBase,1.05,time,3.7);
+      drawChristmasTree(ctx,r.width*0.84,treeBase,1.05,time,6.4);
+    }
   }
   /* ground band continues the level's dirt floor to both edges */
   var gy=oy+900*s;
@@ -2948,7 +3045,7 @@ function drawGame(time){
   if(ringCritter&&ringCritter.bubble&&G.t<ringCritter.bubbleUntil) ringCritter=null;
   if(ringCritter&&!paused){ hoverCritter=ringCritter;
     ctx.font="800 14px Nunito, sans-serif"; ctx.textAlign="center";
-    var label=(selectedSkill?SKILLS[selectedSkill].icon+" ":"🐾 ")+hoverCritter.name;
+    var label=(selectedSkill?SKILLS[selectedSkill].emoji+" ":"🐾 ")+hoverCritter.name;
     var tw=ctx.measureText(label).width+16;
     ctx.fillStyle="rgba(23,58,107,.9)";
     var lx=clamp(hoverCritter.x,tw/2+6,W-tw/2-6);
@@ -2981,19 +3078,26 @@ function onFinish(){
       (currentLevel===LEVELS.length-1?" · You finished every level, rescue hero! 🏆":"")
     : "🏠 "+G.saved+" home — you needed "+G.lv.quota+". The critters believe in you, try again!";
   var nextBtn=$("nextBtn");
-  if(pass&&currentLevel<LEVELS.length-1){ nextBtn.style.display=""; nextBtn.textContent="Next ▶"; }
+  if(pass&&currentLevel<LEVELS.length-1){ nextBtn.style.display=""; }
   else nextBtn.style.display="none";
-  /* tap guard: swallow taps for 1.5s so frantic tapping can't skip the party */
+  /* ONE stable finish card (James, 25 Dec): the leaderboard area is
+     reserved at full height with skeleton rows and loads IN PLACE
+     immediately — no second popup, no panel resize, no delayed
+     board, and nothing auto-progresses. Next/Replay/Levels only
+     ever happen on a deliberate tap after a short invisible
+     tap-through guard (buttons keep their exact look, no
+     disabled-flash). External toasts are held off while it is open
+     so the board stays readable. */
   var btns=[$("nextBtn"),$("replayBtn"),$("finishLevelsBtn")];
-  btns.forEach(function(b){ b.disabled=true; });
-  finishGuardUntil=Date.now()+1500;
+  btns.forEach(function(b){ b.setAttribute("aria-disabled","true"); });
+  finishGuardUntil=Date.now()+1200;
+  document.body.classList.add("finish-open");
+  loadFinishBoard();
   $("finishOverlay").classList.add("on");
-  if(pass&&!calmMode){
-    for(var i=0;i<5;i++)
-      burst(G,140+i*170,150+((i*67)%120),CONFETTI,26,190,"rect");
-  }
-  setTimeout(function(){ btns.forEach(function(b){ b.disabled=false; }); },1500);
-  setTimeout(loadFinishBoard,800);
+  if(pass&&!calmMode) burst(G,240,170,CONFETTI,30,190,"rect");
+  setTimeout(function(){
+    btns.forEach(function(b){ b.removeAttribute("aria-disabled"); });
+  },1200);
   updateHud();
 }
 $("finishOverlay").addEventListener("pointerdown",function(e){
@@ -3026,9 +3130,12 @@ $("pauseBtn").onclick=function(){ setPaused(true); };
 $("resumeBtn").onclick=function(){ setPaused(false); };
 $("pauseRestartBtn").onclick=function(){ paused=false; startLevel(currentLevel); };
 $("pauseLevelsBtn").onclick=function(){ paused=false; buildLevelGrid(); showScreen("levels"); };
+function setSpeedIcon(){
+  $("speedBtn").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l14 14L8 38zM24 10l14 14-14 14z" fill="currentColor"/></svg><span>'+speedMul+'\u00d7</span>';
+}
 $("speedBtn").onclick=function(){
   speedMul=speedMul===1?2:1;
-  this.textContent="⏩"+speedMul+"×";
+  setSpeedIcon();
   this.setAttribute("aria-pressed",speedMul===2?"true":"false");
 };
 document.addEventListener("visibilitychange",function(){
@@ -3248,7 +3355,7 @@ function startEntryAnim(){
     })();
     if(calmMode)stopEntryAnim();
   };
-  entryRaf=requestAnimationFrame(frame);
+  frame(performance.now()); /* first frame now, not next vsync */
 }
 function stopEntryAnim(){ if(entryRaf) cancelAnimationFrame(entryRaf); entryRaf=null; }
 
@@ -3344,16 +3451,29 @@ function renderBoardRows(list,rows,cap){
       "<span class='who'></span><span>🏠 "+rows[myIdx].score+"</span></li>";
     show=show.concat([rows[myIdx]]);
   }
+  if(list.id==="finishBoardList"){
+    var shown=show.length;
+    for(var pi=shown;pi<5;pi++)
+      html+="<li class='board-empty' aria-hidden='true'><span class='rank'>"+(pi+1)+
+        "</span><span class='who'>—</span><span>—</span></li>";
+  }
   list.innerHTML=html;
   Array.prototype.forEach.call(list.querySelectorAll(".who"),function(el,i){
     el.textContent=show[i].name+(me&&show[i].name===me?" (you)":"");
   });
   return myIdx;
 }
+function boardSkeleton(list){
+  var html="";
+  for(var i=0;i<5;i++)
+    html+="<li class='skeleton' aria-hidden='true'><span class='rank'>"+(i+1)+
+      "</span><span class='who'><span class='skel-bar'></span></span><span class='skel-bar short'></span></li>";
+  list.innerHTML=html;
+}
 function loadFinishBoard(){
   var list=$("finishBoardList"), line=$("finishYouLine");
   if(!list) return;
-  list.innerHTML="<li>Loading… 🐾</li>"; line.textContent="";
+  boardSkeleton(list); line.textContent="\u00a0";
   var url=LB_ENDPOINT+"?game="+encodeURIComponent("progressive-drawing-game")+
           "&board="+encodeURIComponent("critter-all")+"&limit=50";
   fetch(url).then(function(r){ return r.json(); }).then(function(data){
@@ -3363,32 +3483,33 @@ function loadFinishBoard(){
       rows.push({name:me,score:mine});
       rows.sort(function(a,b){ return b.score-a.score; });
     }
-    if(!rows.length){ list.innerHTML="<li>No rescues on the board yet — be the first! 🐾</li>"; return; }
+    if(!rows.length){ list.innerHTML="<li class='board-note'>No rescues yet — be the first!</li>"; return; }
     var myIdx=renderBoardRows(list,rows,5);
-    line.textContent=myIdx>=0?("⭐ You're #"+(myIdx+1)+" — "+rows[myIdx].score+" critters rescued in all!")
-      :"";
+    line.textContent=myIdx>=0?("You're #"+(myIdx+1)+" \u00b7 "+rows[myIdx].score+" rescued in all")
+      :"\u00a0";
   }).catch(function(){
     var me=playerName(), mine=totalBest();
     if(me&&mine>0){
       renderBoardRows(list,[{name:me,score:mine}],5);
-      line.textContent="Board offline — your "+mine+" rescues are saved and will post.";
-    }else list.innerHTML="<li>🏆 The board is offline right now — your stars are safe.</li>";
+      line.textContent="Offline \u2014 your "+mine+" rescues are saved.";
+    }else list.innerHTML="<li class='board-note'>The board is offline — your stars are safe.</li>";
   });
 }
 function loadBoard(){
   var list=$("boardList");
-  list.innerHTML="<li>Loading… 🐾</li>";
+  if(!list.querySelector(".who")) boardSkeleton(list); /* refresh keeps old rows: no flash */
   var url=LB_ENDPOINT+"?game="+encodeURIComponent("progressive-drawing-game")+
           "&board="+encodeURIComponent("critter-all")+"&limit=50";
   fetch(url).then(function(r){ return r.json(); }).then(function(data){
     var rows=boardRows(data);
     if(!rows.length){
-      list.innerHTML="<li>No rescues on the board yet — be the first! 🐾</li>";
+      list.innerHTML="<li class='board-note'>No rescues yet — be the first!</li>";
       return;
     }
     renderBoardRows(list,rows,10);
   }).catch(function(){
-    list.innerHTML="<li>🏆 The board is offline right now — your stars are safe on this device.</li>";
+    if(!list.querySelector(".who"))
+      list.innerHTML="<li class='board-note'>The board is offline — your stars are safe on this device.</li>";
   });
 }
 function saveName(input){
@@ -3400,12 +3521,15 @@ function saveName(input){
 }
 
 /* ---------------- settings / nav wiring ---------------- */
+var SPEAKER_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h8l13-11v32L15 29H7z" fill="currentColor"/><path d="M33 17q7 7 0 14M37.5 12.5q11 11.5 0 23" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg>';
+var SPEAKER_OFF_SVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h8l13-11v32L15 29H7z" fill="currentColor"/><path d="M34 18l10 12M44 18L34 30" stroke="#e63946" stroke-width="4.2" stroke-linecap="round"/></svg>';
 function refreshMute(){
-  $("muteBtn").textContent=muted?"🔇":"🔊";
+  $("muteBtn").innerHTML=muted?SPEAKER_OFF_SVG:SPEAKER_SVG;
   $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
+  $("muteBtn").setAttribute("aria-label",muted?"Sound off — tap to turn on":"Sound on — tap to turn off");
   var pm=$("pauseMuteBtn");
   if(pm){
-    pm.textContent=muted?"🔇 Sound off":"🔊 Sound on";
+    pm.innerHTML=(muted?SPEAKER_OFF_SVG:SPEAKER_SVG)+"<span>"+(muted?"Sound off":"Sound on")+"</span>";
     pm.setAttribute("aria-pressed",muted?"true":"false");
   }
   var gm=$("gearMute");
@@ -3414,7 +3538,7 @@ function refreshMute(){
 }
 function setMuted(m){
   muted=m; storeSet("critter_muted",m?"1":"0"); refreshMute();
-  if(!m) squeak(880);
+  if(!m){ audioGesture(); squeak(880); }
 }
 $("muteBtn").onclick=function(){ setMuted(!muted); };
 $("gearMute").onclick=function(){ setMuted(!muted); };
@@ -3581,14 +3705,12 @@ window.__critterTest=function(){
      job(g,f,"blk","blocker",at(605,85,130,-1));
      job(g,f,"pool","builder",at(605,195,220,1)); buildHome(g,f); },
    16:function(g,f){ job(g,f,"pool","builder",at(460,410,465,-1));
-     job(g,f,"br","builder",at(750,125,155,1));
-     job(g,f,"home","builder",at(820,300,340,1)); },
+     job(g,f,"br","builder",at(750,125,155,1)); },
    17:function(g,f){ job(g,f,"mine","miner",at(315,150,260,1));
      job(g,f,"bash","basher",at(560,290,355,1));
      job(g,f,"pool","builder",at(705,430,470,-1)); buildHome(g,f); },
    18:function(g,f){ job(g,f,"blk","blocker",at(605,75,125,-1));
-     job(g,f,"pool","builder",at(605,145,180,1));
-     job(g,f,"home","builder",at(820,300,340,1)); },
+     job(g,f,"pool","builder",at(605,145,180,1)); },
    19:function(g,f){ job(g,f,"climb","climber",at(340,250,295,1));
      job(g,f,"mine","miner",at(485,150,320,1));
      job(g,f,"pool","builder",at(820,155,180,1)); buildHome(g,f); },
@@ -3617,7 +3739,7 @@ window.__critterTest=function(){
      job(g,f,"br","builder",at(750,115,145,1)); buildHome(g,f); },
    27:function(g,f){ job(g,f,"mine","miner",at(460,300,430,-1));
      job(g,f,"blk","blocker",at(670,85,130,-1));
-     job(g,f,"pool","builder",at(670,210,235,1)); buildHome(g,f); },
+     job(g,f,"pool","builder",at(670,210,235,1)); },
    28:function(g,f){ job(g,f,"climb","climber",at(340,250,295,1));
      job(g,f,"mine","miner",at(485,150,320,1));
      job(g,f,"br","builder",at(820,115,145,1)); buildHome(g,f); },
@@ -3630,11 +3752,55 @@ window.__critterTest=function(){
   hard[10]=function(g,f){ job(g,f,"mine","miner",at(315,150,260,1)); };
   hard[11]=function(g,f){ buildHome(g,f); };
   hard[12]=function(g,f){ buildHome(g,f); };
-  hard[13]=function(g,f){ job(g,f,"br","builder",at(750,125,155,1));
-    job(g,f,"home","builder",at(820,300,340,1)); };
+  hard[13]=function(g,f){ job(g,f,"br","builder",at(750,125,155,1)); };
   hard[14]=function(g,f){ job(g,f,"bash","basher",at(485,310,375,1)); buildHome(g,f); };
   hard[22]=hard[18];
-  for(var hi=10;hi<30;hi++) results.push(runSim(hi,hard[hi]));
+  /* EXTREME 31-35 scripted solutions (same routes as the external
+     proof): exact skills, save ALL within the clock. */
+  function jobPick(g,f,k,skill,pred,pick){
+    if(f[k]) return;
+    var ms=g.critters.filter(function(c){ return c.state==="walker"&&pred(c); });
+    if(!ms.length) return;
+    ms.sort(function(a,b){ return pick==="minX"?a.x-b.x:b.x-a.x; });
+    if(assignSkill(g,ms[0],skill).ok) f[k]=true;
+  }
+  hard[30]=function(g,f){
+    job(g,f,"dig","digger",at(180,150,215,1));
+    job(g,f,"bash","basher",at(360,320,355,1));
+    jobPick(g,f,"p1","builder",at(505,345,385,-1),"minX");
+    jobPick(g,f,"blk","blocker",at(650,52,72,-1),"minX");
+    jobPick(g,f,"p2","builder",at(650,160,185,1),"maxX");
+    jobPick(g,f,"b1","builder",at(775,275,300,-1),"minX");
+    jobPick(g,f,"b2","builder",at(900,140,165,1),"maxX"); };
+  hard[31]=function(g,f){
+    job(g,f,"climb","climber",at(315,270,325,1));
+    jobPick(g,f,"p1","builder",at(460,270,295,1),"maxX");
+    jobPick(g,f,"blk","blocker",at(685,95,135,-1),"minX");
+    jobPick(g,f,"p2","builder",at(685,175,200,1),"maxX");
+    jobPick(g,f,"br","builder",at(810,325,350,-1),"minX");
+    jobPick(g,f,"bash","basher",at(560,290,325,-1),"minX"); };
+  hard[32]=function(g,f){
+    g.critters.forEach(function(c){
+      if(!c.floater&&c.y<200&&(c.state==="walker"||c.state==="faller"))
+        assignSkill(g,c,"floater");
+      else if(!c.floater&&c.y>560&&c.y<640&&(c.state==="walker"||c.state==="blocker"))
+        assignSkill(g,c,"floater");
+    });
+    jobPick(g,f,"blk","blocker",at(605,52,72,-1),"minX");
+    jobPick(g,f,"pool","builder",at(605,175,200,1),"maxX"); };
+  hard[33]=function(g,f){
+    job(g,f,"climb","climber",at(315,270,325,1));
+    job(g,f,"mine","miner",at(460,150,230,1));
+    jobPick(g,f,"pool","builder",at(700,205,230,-1),"minX");
+    jobPick(g,f,"steel","builder",at(840,120,150,1),"maxX");
+    jobPick(g,f,"br","builder",at(840,290,315,1),"maxX"); };
+  hard[34]=function(g,f){
+    job(g,f,"climb","climber",at(340,240,295,1));
+    jobPick(g,f,"mine","miner",at(485,260,320,1),"maxX");
+    jobPick(g,f,"br","builder",at(670,315,355,-1),"minX");
+    jobPick(g,f,"blk","blocker",at(820,110,145,-1),"minX");
+    jobPick(g,f,"pool","builder",at(820,225,255,1),"maxX"); };
+  for(var hi=10;hi<35;hi++) results.push(runSim(hi,hard[hi]));
   /* Blocker regression: a wall on both sides, either facing */
   var bg=createGame(1,true), bOk=true;
   bg.critters.push({id:901,x:200,y:320,dir:-1,state:"blocker",vy:0,fallStart:320,
@@ -3658,8 +3824,24 @@ window.__critterTest=function(){
       return Math.abs(c.y-605)<8&&c.x>60&&c.x<130&&c.dir<0;
     });
   });
-  return {pass:results.every(function(r){ return r.ok&&r.finished; })&&!hack.ok&&bOk,
-          results:results,parachuteHack:hack,blockerWall:bOk};
+  /* Tool audit (James, 25 Dec): no level hands out a job its route
+     never uses (umbrellas/blockers where you actually dig), and no
+     spare Builder that could stack-bypass a gate/wall/trap. */
+  var auditOk=true, auditNotes=[];
+  function noSkill(lv1,sk){ if(LEVELS[lv1-1].skills[sk]){ auditOk=false;
+    auditNotes.push("L"+lv1+" still gives unused "+sk); } }
+  [8,15,17,18,20,24,26,27].forEach(function(n){ noSkill(n,"blocker"); });
+  noSkill(9,"floater"); noSkill(10,"blocker"); noSkill(10,"digger"); noSkill(10,"climber");
+  [[14,1],[15,1],[17,2],[19,1],[23,1],[24,3],[27,3],[28,1]].forEach(function(pr){
+    if(LEVELS[pr[0]-1].skills.builder!==pr[1]){ auditOk=false;
+      auditNotes.push("L"+pr[0]+" builder="+LEVELS[pr[0]-1].skills.builder+" want "+pr[1]); }
+  });
+  if(LEVELS[24].skills.floater!==16){ auditOk=false; auditNotes.push("L25 floater not exact 16"); }
+  var extremeAll=results.slice(30).every(function(r){ return r.saved===r.total; });
+  if(!extremeAll){ auditOk=false; auditNotes.push("extreme scripted route did not save all"); }
+  return {pass:results.every(function(r){ return r.ok&&r.finished; })&&!hack.ok&&bOk&&auditOk,
+          results:results,parachuteHack:hack,blockerWall:bOk,
+          toolAudit:{ok:auditOk,notes:auditNotes}};
 };
 
 /* ---------------- init ---------------- */
@@ -3846,8 +4028,11 @@ try{
  /* --- silly synth sounds (respect splash sound-off) --- */
  var AC=null;
  function audio(){if(ls("jjhq_sound_off")==="1")return null;
-   try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();
-   if(AC.state==="suspended")AC.resume();return AC;}catch(e){return null}}
+   try{if(AC&&AC.state==="closed")AC=null;
+   if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();
+     if(window.__jjhqAudioResume)window.__jjhqAudioResume.track(AC);}
+   if(AC.state!=="running"){var p=AC.resume();if(p&&p.catch)p.catch(function(){})}
+   return AC;}catch(e){return null}}
  function tone(f0,f1,dur,type,vol,delay){
    var ac=audio();if(!ac)return;var t=ac.currentTime+(delay||0);
    var o=ac.createOscillator(),g=ac.createGain();
@@ -4210,6 +4395,229 @@ if(card){
 }
 @media (min-width:700px) and (min-height:600px){
  .hud .lvl{display:none}
+}
+</style>
+
+<style id="critter-refine">/* Refine/consolidate/beautify (James, 25 Dec): stable menus,
+   one stable finish card, custom tool icons with labels. */
+html{background:linear-gradient(180deg,#aee3ff,#e8f8ff 70%)}
+section.screen.on{animation:none}
+.card{border:2px solid rgba(23,58,107,.10);border-radius:26px}
+.small-btn,.next-btn,.done-btn,.ctl-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.small-btn svg,.next-btn svg,.done-btn svg{width:22px;height:22px;flex:0 0 auto}
+.ctl-btn svg{width:20px;height:20px;flex:0 0 auto}
+#muteBtn svg,#pauseMuteBtn svg{width:24px;height:24px;flex:0 0 auto}
+.step .big-ic{width:118px;height:118px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(255,233,168,.85));
+ border:3px solid rgba(255,255,255,.8);border-radius:50%;box-shadow:0 14px 30px rgba(23,58,107,.20),inset 0 -10px 18px rgba(217,169,15,.18)}
+/* skill dock: icon + label + count badge, nothing clipped */
+.skill-btn{position:relative;gap:1px;padding:4px 2px 3px}
+.skill-btn .ic{display:flex;line-height:0}
+.skill-btn .ic svg{width:29px;height:29px;display:block;filter:drop-shadow(0 2px 2px rgba(23,58,107,.25))}
+.skill-btn .nm{font-size:.66rem;font-weight:900;letter-spacing:.01em}
+.skill-btn .ct{position:absolute;top:2px;right:2px;margin:0;padding:0 6px;min-width:24px;
+ font-size:.7rem;line-height:1.45;background:rgba(255,255,255,.94);box-shadow:0 1px 4px rgba(23,58,107,.25)}
+.skill-btn.sel{outline:3px solid #173a6b;outline-offset:1px}
+.skill-btn:disabled{opacity:.45}
+.skill-btn:disabled .ic svg{filter:grayscale(.7)}
+.hint{display:flex;align-items:center;justify-content:center;gap:8px}
+.hint .hint-ic{display:inline-flex;flex:0 0 auto}
+.hint .hint-ic svg{width:26px;height:26px;display:block}
+.skill-list .sk .ic{display:block;line-height:0;margin-bottom:6px}
+.skill-list .sk .ic svg{width:42px;height:42px;display:block}
+/* finish: one stable card — reserved board, no pop, no resize */
+.overlay{background:rgba(16,38,72,.48)}
+.overlay .panel{animation:none;border:3px solid rgba(255,217,61,.85);
+ background:linear-gradient(180deg,var(--card),var(--bg2));
+ box-shadow:0 18px 44px rgba(10,30,60,.38)}
+#finishOverlay .panel{width:min(440px,100%);padding:18px 20px 20px}
+#finishOverlay .big-stars{font-size:2.15rem;letter-spacing:5px}
+#finishOverlay h2{font-size:1.85rem}
+#finishOverlay p{margin:.25em 0 .7em}
+.finish-board{margin:0 0 12px;background:rgba(255,255,255,.55);border:2px solid rgba(23,58,107,.10);
+ border-radius:18px;padding:8px 10px 6px}
+@media (prefers-color-scheme:dark){.finish-board{background:rgba(255,255,255,.07)}}
+.finish-board h3{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 6px}
+.finish-board h3 svg{width:24px;height:24px}
+.finish-board .board-list{height:210px;overflow-y:auto;margin:0;scrollbar-width:none}
+.finish-board .board-list::-webkit-scrollbar{display:none}
+.finish-board .board-list li{height:42px;min-height:42px;box-sizing:border-box;padding:6px 12px}
+.finish-board .board-list li.board-empty{opacity:.42}
+.finish-board .board-list li.board-note{justify-content:center;text-align:center;height:210px}
+.finish-board .you-line{min-height:1.45em;margin:6px 0 2px}
+.skel-bar{display:inline-block;height:12px;width:72%;border-radius:99px;background:rgba(23,58,107,.14);vertical-align:middle}
+.skel-bar.short{width:34px}
+#finishOverlay .btn-row{gap:8px}
+#finishOverlay .next-btn{min-height:54px;padding:12px 28px}
+#finishOverlay .small-btn{min-height:54px;padding:10px 16px}
+#finishOverlay button[aria-disabled="true"]{opacity:1} /* guard is invisible: no disabled flash */
+/* external popups never cover the finish board */
+body.finish-open #jjhqWaveToast,body.finish-open #jjhq-whats-new,
+body.finish-open #jjhq-turn-toast,body.finish-open #toast{display:none!important}
+@media (orientation:portrait) and (max-width:760px){
+ .skill-btn{width:57px;height:60px;flex:1 1 44px}
+ .skill-btn .ic svg{width:28px;height:28px}
+ .hint{bottom:calc(82px + var(--frame-bottom-pad))}
+ .done-btn{bottom:calc(82px + var(--frame-bottom-pad))}
+ .canvas-wrap.no-skills .hint{bottom:calc(10px + var(--frame-bottom-pad))}
+ #finishOverlay .panel{padding:16px 16px 18px}
+}
+@media (orientation:landscape) and (max-height:560px){
+ .skill-btn .ic svg{width:24px;height:24px}
+ .skill-btn .nm{font-size:.6rem}
+}
+@media (min-width:700px) and (min-height:600px){
+ .skill-btn .ic svg{width:34px;height:34px}
+ .skill-btn .nm{font-size:.76rem}
+}
+@media (prefers-reduced-motion:reduce){.step .big-ic{animation:none}}
+/* promo card lives on entry only, clear of the two-line title;
+   it never flashes over menus/gameplay/finish */
+body[data-screen]:not([data-screen="entry"]) #jjhq-whats-new{display:none!important}
+@media (orientation:portrait) and (max-width:760px){
+ body #jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 148px)!important}
+ .canvas-wrap .skill-btn{height:62px;border-radius:20px}
+ .canvas-wrap.many-skills .skill-btn{height:62px}
+ #screen-how .skill-list{padding-bottom:76px}
+}
+.finish-board .you-line{white-space:nowrap;font-size:.98rem}
+</style>
+<script id="critter-refine-icons">(function(){
+ var CUP='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 6h22v7a11 11 0 0 1-22 0z" fill="#ffd166" stroke="#b7791f" stroke-width="2.5"/><path d="M13 9H6a7 7 0 0 0 8 7M35 9h7a7 7 0 0 1-8 7" fill="none" stroke="#b7791f" stroke-width="3"/><path d="M24 24v7M15 42h18M19 31h10l2 11H17z" fill="#ffb703" stroke="#b7791f" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+ var MAP='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10l12-4 12 4 12-4v32l-12 4-12-4-12 4z" fill="#ffe9a8" stroke="#b7791f" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 6v32M30 10v32" stroke="#b7791f" stroke-width="2.5"/><circle cx="24" cy="20" r="4.5" fill="#e63946"/></svg>';
+ var PLAY='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 9l24 15-24 15z" fill="currentColor"/></svg>';
+ var AGAIN='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 24a14 14 0 1 1-4.1-9.9M38 6v10H28" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ var FLAG='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 44V6" stroke="#42566b" stroke-width="4" stroke-linecap="round"/><path d="M12 8h24l-6 8 6 8H12z" fill="#e63946"/><path d="M18 11h6v5h-6zM27 16h6v5h-6z" fill="#fff"/></svg>';
+ function set(id,html){var el=document.getElementById(id);if(el)el.innerHTML=html;}
+ set('pauseBtn','<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="11" y="9" width="9" height="30" rx="3" fill="currentColor"/><rect x="28" y="9" width="9" height="30" rx="3" fill="currentColor"/></svg>');
+ set('speedBtn','<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 10l14 14L8 38zM24 10l14 14-14 14z" fill="currentColor"/></svg><span>1\u00d7</span>');
+ set('doneBtn',FLAG+'<span>Done</span>');
+ set('nextBtn','<span>Next</span>'+PLAY);
+ set('replayBtn',AGAIN+'<span>Play again</span>');
+ set('finishLevelsBtn',MAP+'<span>Levels</span>');
+ set('resumeBtn',PLAY+'<span>Keep going</span>');
+ set('pauseRestartBtn',AGAIN+'<span>Restart</span>');
+ set('pauseLevelsBtn',MAP+'<span>Levels</span>');
+ var fh=document.querySelector('#finishBoard h3');if(fh)fh.innerHTML=CUP+'<span>Critter Leaders</span>';
+ var bh=document.querySelector('#screen-board h2');
+ if(bh){bh.innerHTML=CUP+'<span>Critter Leaders</span>';
+   bh.style.display='flex';bh.style.alignItems='center';bh.style.gap='10px';
+   var bs=bh.querySelector('svg');if(bs){bs.style.width='34px';bs.style.height='34px';}}
+ var ph=document.querySelector('#pauseOverlay h2');if(ph)ph.textContent='Paused';
+})();
+</script>
+<style id="critter-old-layout">/* Old beautiful layout restored (James, 25 Dec late): reserved
+   bands, buttons never covering the bottom. HUD lives in the sky,
+   hint + skill dock on the ground strip below the world (phone /
+   iPad portrait), skill rail + hint in the side margins when the
+   screen is wide (landscape). Scenery stays full-bleed behind
+   everything — no windowbox. hudInsets() mirrors these bands.
+   Home sits settled in the top-right corner (48px, right 14) so
+   the site chrome normaliser leaves it alone and pause/speed sit
+   clear of it in the HUD row. */
+.hud{padding:calc(8px + env(safe-area-inset-top,0px))
+  calc(70px + env(safe-area-inset-right,0px)) 6px
+  calc(8px + env(safe-area-inset-left,0px))}
+.hud .home-pill{position:fixed!important;
+  top:calc(env(safe-area-inset-top,0px) + 14px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 14px)!important;left:auto!important;
+  width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;
+  padding:0;display:grid;place-items:center;z-index:40;
+  background:rgba(255,255,255,.92);border:2px solid rgba(140,140,140,.45);
+  box-shadow:0 6px 16px rgba(0,18,36,.22)}
+.hud .home-pill svg{width:31px;height:31px}
+.hud .stats,.hud .ctl-btn{min-height:44px}
+
+/* phone portrait: hint pill + skill dock in the ground band */
+@media (orientation:portrait) and (max-width:760px){
+ .canvas-wrap .skill-bar{left:50%;right:auto;top:auto;transform:translateX(-50%);
+  bottom:calc(6px + var(--frame-bottom-pad));width:auto;max-width:calc(100vw - 12px);
+  flex-direction:row;gap:7px;padding:5px 7px;border-radius:24px}
+ .canvas-wrap .skill-btn,.canvas-wrap.many-skills .skill-btn{width:57px;height:50px;flex:0 1 57px;min-width:48px;border-radius:18px}
+ .canvas-wrap .skill-btn .ic svg{width:27px;height:27px}
+ .canvas-wrap .skill-empty{display:flex;width:auto;min-width:min(320px,86vw);
+  height:50px;min-height:50px;border-radius:18px;padding:6px 16px;font-size:.94rem}
+ .canvas-wrap .hint{left:8px;right:8px;width:auto;max-width:none;transform:none;
+  bottom:calc(72px + var(--frame-bottom-pad));min-height:48px;
+  font-size:.86rem;line-height:1.18;padding:5px 14px;text-align:center}
+ .canvas-wrap.no-skills .hint{left:8px;right:8px;width:auto;
+  bottom:calc(72px + var(--frame-bottom-pad));text-align:center}
+ .canvas-wrap.quota-met .hint{right:128px}
+ .canvas-wrap .done-btn{left:auto;right:8px;top:auto;transform:none;
+  bottom:calc(72px + var(--frame-bottom-pad));height:48px;min-height:48px;padding:8px 14px}
+ .canvas-wrap .fs-hint{left:8px;right:8px;width:auto;max-width:none;top:auto;
+  bottom:calc(72px + var(--frame-bottom-pad));min-height:48px}
+ #toast{bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+
+/* phone landscape: rail + hint in the side margins */
+@media (orientation:landscape) and (max-height:560px){
+ .hud{padding-top:calc(6px + env(safe-area-inset-top,0px))}
+ .hud .home-pill{top:calc(env(safe-area-inset-top,0px) + 10px)!important}
+ .canvas-wrap .hint{width:min(260px,32vw)}
+ .canvas-wrap .fs-hint{width:min(260px,32vw)}
+}
+
+/* iPad / tablet */
+@media (min-width:700px) and (min-height:600px){
+ .hud{padding:calc(14px + env(safe-area-inset-top,0px))
+   calc(92px + env(safe-area-inset-right,0px)) 8px
+   calc(16px + env(safe-area-inset-left,0px))}
+ .hud .home-pill{width:60px;height:60px;min-width:60px;min-height:60px;
+  top:calc(env(safe-area-inset-top,0px) + 18px)!important;
+  right:calc(env(safe-area-inset-right,0px) + 18px)!important}
+ .hud .home-pill svg{width:37px;height:37px}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+ /* rail in the left margin, hint in the ground band below HOME */
+ .canvas-wrap .skill-bar{left:14px;top:104px;width:82px}
+ .canvas-wrap .hint{left:50%;right:auto;transform:translateX(-50%);
+  width:min(620px,86vw);bottom:12px;min-height:52px;font-size:1.05rem;padding:8px 18px}
+ .canvas-wrap.quota-met .hint{left:14px;right:164px;width:auto;transform:none;bottom:12px}
+ .canvas-wrap .done-btn{left:auto;right:14px;top:auto;transform:none;
+  bottom:12px;height:52px;min-height:52px;padding:10px 20px}
+ .canvas-wrap .fs-hint{left:50%;right:auto;transform:translateX(-50%);
+  width:min(620px,86vw);max-width:none;top:auto;bottom:12px;min-height:52px}
+ #toast{bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+ .canvas-wrap .hint{width:min(340px,31vw)}
+ .canvas-wrap .fs-hint{width:min(340px,31vw)}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape) and (max-width:1100px){
+ /* margins too narrow for a side hint: hint band below the world */
+ .canvas-wrap .skill-bar{left:14px;top:92px;width:82px;padding:6px;gap:8px}
+ .canvas-wrap .skill-btn{width:70px;height:70px}
+ .canvas-wrap .hint{left:50%;right:auto;transform:translateX(-50%);
+  width:min(620px,86vw);bottom:12px;min-height:52px;font-size:1.05rem;padding:8px 18px}
+ .canvas-wrap.quota-met .hint{left:14px;right:164px;width:auto;transform:none;bottom:12px}
+ .canvas-wrap .done-btn{left:auto;right:14px;top:auto;transform:none;
+  bottom:12px;height:52px;min-height:52px;padding:10px 20px}
+ .canvas-wrap .fs-hint{left:50%;right:auto;transform:translateX(-50%);
+  width:min(620px,86vw);max-width:none;top:auto;bottom:12px;min-height:52px}
+}
+
+/* entry: one title (no duplicate brand), proper ellipse clouds,
+   Play nearer the cast on iPad so the scene fills the screen */
+body[data-screen="entry"] .brand{display:none}
+#screen-entry .jjhq-hero-wrap{
+ background:radial-gradient(circle at 86% 11%,#fff3b0 0 24px,rgba(255,243,176,.45) 25px 44px,transparent 45px),
+ radial-gradient(ellipse min(13vw,112px) min(6vw,46px) at 13% 16%,rgba(255,255,255,.92) 98%,transparent),
+ radial-gradient(ellipse min(16vw,140px) min(7.5vw,54px) at 20% 13%,rgba(255,255,255,.92) 98%,transparent),
+ radial-gradient(ellipse min(13vw,112px) min(6vw,46px) at 27% 16%,rgba(255,255,255,.92) 98%,transparent),
+ radial-gradient(ellipse min(10vw,92px) min(5vw,40px) at 57% 10%,rgba(255,255,255,.8) 98%,transparent),
+ radial-gradient(ellipse min(13vw,116px) min(6vw,46px) at 63% 8%,rgba(255,255,255,.8) 98%,transparent),
+ radial-gradient(ellipse min(10vw,92px) min(5vw,40px) at 69% 10%,rgba(255,255,255,.8) 98%,transparent),
+ radial-gradient(ellipse 120% 46% at 50% 112%,#79c95f 58%,transparent 59%),
+ linear-gradient(180deg,rgba(174,227,255,0) 0 52%,rgba(190,238,170,.75) 76%,#8fd18b 100%)}
+@media (min-width:700px) and (min-height:600px){
+ #screen-entry #playBtn{top:47%!important;bottom:auto!important}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:portrait){
+ #screen-entry #entryCanvas{width:min(185vw,1650px)!important}
+}
+@media (min-width:700px) and (min-height:600px) and (orientation:landscape){
+ #screen-entry #playBtn{top:34%!important}
 }
 </style>
 </body>
