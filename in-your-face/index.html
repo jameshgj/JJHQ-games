@@ -6,6 +6,14 @@
 <meta name="description" content="Dodge. Chomp. Yum yum. Open wide, chomp to eat — your face is the controller!">
 <meta property="og:title" content="IN YOUR FACE!">
 <meta property="og:description" content="Dodge. Chomp. Yum yum.">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fin-your-face%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="In Your Face — dodge, chomp, yum yum!">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/in-your-face/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fin-your-face%2Fpromo.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <style>
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#14101f;color:#fff;
  font-family:"Baloo 2",system-ui,-apple-system,sans-serif;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
@@ -15,7 +23,8 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #hud{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;gap:8px;align-items:center;z-index:5}
 .pill{background:rgba(18,14,30,.62);border:1.5px solid rgba(255,233,168,.35);border-radius:999px;backdrop-filter:blur(6px);
  padding:8px 14px;font-weight:900;font-size:19px;min-height:44px;display:inline-flex;align-items:center;gap:5px}
-#home{color:#fff;text-decoration:none;font-size:22px;padding:8px 12px}
+#home{color:#fff;text-decoration:none;padding:8px 12px}
+#home svg{width:24px;height:24px;display:block}
 #score{color:#ffe066}#lives{color:#ff8fab}#combo{color:#ffb26b}
 #goalbar{position:absolute;top:calc(env(safe-area-inset-top) + 62px);left:16px;right:16px;z-index:5;
  display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6)}
@@ -40,32 +49,50 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#ffe9a8;background:rgba(18,14,30,.78);border:1.5px solid rgba(255,233,168,.55);backdrop-filter:blur(5px);
  margin-top:8px;padding:4px 18px;border-radius:999px;text-shadow:none}
 #entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;
- text-align:center;padding:18px 16px;overflow:hidden;
- background:radial-gradient(120% 90% at 50% 0%,#3d2b52 0%,#211a33 55%,#100d1a 100%)}
-#entry h1{font-size:clamp(44px,13vw,84px);margin:0;line-height:.95;letter-spacing:.5px;
+ text-align:center;padding:14px 12px;overflow:hidden;
+ background:
+  radial-gradient(90% 55% at 50% 18%,rgba(243,210,122,.20) 0%,rgba(243,210,122,0) 60%),
+  radial-gradient(130% 95% at 50% 0%,#4a2c5e 0%,#241735 52%,#0e0a1a 100%)}
+.face-art{width:min(97vw,540px);height:auto;flex:none;
+ filter:drop-shadow(0 18px 34px rgba(0,0,0,.5))}
+.face-bob{animation:bob 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-8px) rotate(1.4deg)}}
+.chomp-mouth{transform-box:fill-box;transform-origin:center;animation:chomp .9s ease-in-out infinite}
+@keyframes chomp{0%,100%{transform:scaleY(.42)}45%{transform:scaleY(1.12)}}
+.float-a{animation:floaty 1.9s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.float-b{animation:floaty 2.3s ease-in-out infinite reverse;transform-box:fill-box;transform-origin:center}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-13px) rotate(7deg)}}
+.twinkle{animation:twk 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twk{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+#entry h1{font-size:clamp(40px,11.2vw,80px);margin:-16px 0 0;line-height:.92;letter-spacing:.5px;white-space:nowrap;z-index:2;
  background:linear-gradient(180deg,#fff8e6,#f3d27a 55%,#c98a3d);-webkit-background-clip:text;background-clip:text;color:transparent;
- filter:drop-shadow(0 6px 22px rgba(243,210,122,.28))}
-#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#e8b4c8;margin:7px 0 2px;letter-spacing:.4px}
-#entry .sub{font-weight:700;color:#c9c2dc;margin:0;font-size:16.5px;max-width:94vw;line-height:1.45}
-.face-art{width:min(44vw,200px);height:auto;animation:bob 1.6s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-11px) rotate(2.5deg)}}
-.chomp-mouth{transform-box:fill-box;transform-origin:center;animation:chomp 0.9s ease-in-out infinite}
-@keyframes chomp{0%,100%{transform:scaleY(.35)}45%{transform:scaleY(1.15)}}
-#play{width:92px;height:92px;border-radius:50%;border:2.5px solid rgba(255,233,168,.9);cursor:pointer;flex:none;
- background:radial-gradient(circle at 35% 30%,rgba(255,233,168,.28),rgba(24,18,40,.55));backdrop-filter:blur(5px);display:grid;place-items:center;margin-top:8px;
- box-shadow:0 0 34px rgba(243,210,122,.35),0 12px 30px rgba(0,0,0,.5)}
-#play svg{width:42px;height:42px;margin-left:6px}
+ filter:drop-shadow(0 6px 22px rgba(243,210,122,.30))}
+#entry .tag{font-size:clamp(20px,5.6vw,30px);font-weight:900;color:#f2c4d8;margin:6px 0 0;letter-spacing:.4px}
+#how{display:inline-flex;align-items:center;gap:9px;margin-top:10px;padding:7px 16px;border-radius:999px;
+ background:rgba(18,14,30,.62);border:1.5px solid rgba(255,233,168,.4);backdrop-filter:blur(5px);
+ font-weight:900;font-size:16.5px;color:#ffe9a8}
+#how svg{width:26px;height:26px;flex:none}
+#play{width:98px;height:98px;border-radius:50%;border:3px solid rgba(255,233,168,.95);cursor:pointer;flex:none;z-index:3;
+ background:radial-gradient(circle at 35% 30%,rgba(255,233,168,.42),rgba(90,40,80,.62));backdrop-filter:blur(4px);
+ display:grid;place-items:center;margin-top:14px;
+ box-shadow:0 0 38px rgba(243,210,122,.5),0 14px 32px rgba(0,0,0,.55)}
+#play svg{width:46px;height:46px;margin-left:7px}
 #play:active{transform:scale(.94)}
-#levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:13px;max-width:96vw}
-.lv{min-height:48px;border-radius:999px;border:1.5px solid rgba(255,255,255,.28);cursor:pointer;
- background:rgba(18,14,30,.55);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:8px 14px;backdrop-filter:blur(5px)}
-.lv.sel{border-color:#f3d27a;background:rgba(243,210,122,.22)}
-.lv:disabled{opacity:.45;cursor:default}
-#best{margin-top:11px;color:#2b2140;background:linear-gradient(180deg,#ffe9a8,#f5b942);
- border:2px solid #fff3c4;font-size:16px}
-#msg{font-weight:800;color:#ffe9a8;min-height:22px;margin:10px 0 0;max-width:94vw}
+#levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:15px;max-width:97vw}
+.lv{min-height:52px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);cursor:pointer;
+ background:rgba(18,14,30,.58);color:#fff;font:inherit;font-weight:900;font-size:16px;padding:6px 11px;
+ backdrop-filter:blur(5px);display:inline-flex;align-items:center;gap:7px}
+.lv svg{width:25px;height:25px;flex:none}
+.lv.sel{border-color:#f3d27a;background:rgba(243,210,122,.24);box-shadow:0 0 18px rgba(243,210,122,.35)}
+.lv:disabled{opacity:.42;cursor:default}
+#best{margin-top:12px;color:#2b2140;background:linear-gradient(180deg,#ffe9a8,#f5b942);
+ border:2px solid #fff3c4;font-size:16px;gap:7px}
+#best svg{width:22px;height:22px;flex:none}
+#msg{font-weight:800;color:#ffe9a8;min-height:0;margin:8px 0 0;max-width:94vw}
+#msg:empty{margin:0}
 .chrome{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9;display:flex;gap:8px}
-.chrome .pill{width:48px;height:48px;padding:0;justify-content:center;font-size:22px;color:#fff;text-decoration:none}
+.chrome .pill{width:48px;height:48px;padding:0;justify-content:center;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
+.chrome svg{width:25px;height:25px}
 #chew{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5}
 #sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(10,4,30,.62)}
 .card{background:linear-gradient(180deg,#2b213f,#171226);border:1.5px solid rgba(255,233,168,.4);
@@ -86,50 +113,140 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  border:3px solid rgba(255,255,255,.4);background:rgba(20,10,45,.6);color:#fff;font:inherit;font-weight:900;font-size:18px;padding:10px}
 .bigbtn:disabled,.ghostbtn:disabled{opacity:.5}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){.face-art,.chomp-mouth{animation:none}}
-@media (min-width:700px){#entry h1{font-size:96px}.face-art{width:250px}#play{width:112px;height:112px}
- #play svg{width:52px;height:52px}.lv{font-size:19px;min-height:56px;padding:10px 20px}}
+@media (prefers-reduced-motion:reduce){.face-bob,.chomp-mouth,.float-a,.float-b,.twinkle{animation:none}}
+@media (min-width:700px){#entry h1{font-size:92px}.face-art{width:min(72vw,600px)}#play{width:114px;height:114px}
+ #play svg{width:54px;height:54px}.lv{font-size:19px;min-height:58px;padding:9px 20px}.lv svg{width:30px;height:30px}}
+@media (max-width:400px){#levels{gap:6px}.lv{padding:5px 8px;gap:5px}.lv svg{width:22px;height:22px}}
+@media (orientation:landscape) and (max-height:900px){.face-art{width:min(56vh,470px)}#entry h1{font-size:56px;margin-top:-10px}
+ #how{display:none}#play{width:84px;height:84px;margin-top:10px}#play svg{width:40px;height:40px}
+ #levels{margin-top:11px}.lv{min-height:48px}#best{margin-top:9px}}
+@media (max-height:700px){.face-art{width:min(62vh,430px)}#entry h1{font-size:52px;margin-top:-8px}
+ #entry .tag{font-size:20px}#how{display:none}#play{width:78px;height:78px;margin-top:9px}
+ #play svg{width:36px;height:36px}#levels{margin-top:10px}.lv{min-height:46px}#best{margin-top:9px}}
 </style></head><body>
 <div id="stage">
   <video id="cam" playsinline muted autoplay></video>
   <canvas id="fx"></canvas>
   <div id="hud" hidden>
-    <a class="pill" id="home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
+    <a class="pill" id="home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 4 24h6v19h11V30h6v13h11V24h6z" fill="#fff"/><path d="M24 5 4 24h6L24 11l14 13h6z" fill="#f3d27a"/></svg></a>
     <span class="pill" id="score">0</span><span class="pill" id="combo" hidden>🔥×2</span>
     <span class="pill" id="lives">❤️❤️❤️</span>
     <span style="flex:1"></span><span class="pill" id="time">45</span>
   </div>
-  <div id="goalbar" hidden><span id="lvLabel">🍎 1</span>
-    <span id="goalTrack"><span id="goalFill" style="display:block"></span></span><span id="goalNum">🎯 150</span></div>
+  <div id="goalbar" hidden><span id="lvLabel">1 · Apple Orchard</span>
+    <span id="goalTrack"><span id="goalFill" style="display:block"></span></span><span id="goalNum">◎ 150</span></div>
   <div id="banner" aria-live="polite"></div>
   <div id="alert" aria-live="assertive"><span id="alertLabel"></span></div>
   <span class="pill" id="chew" hidden>😮 open wide!</span>
   <div id="entry">
     <div class="chrome">
-      <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games">🏠</a>
+      <button class="pill" id="gear" aria-label="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l3.2 6.2 6.8-2.4 1 7.1 7 1.4-2.9 6.5 5.2 4.9-5.9 4 2.2 6.8-7.1.6L29.4 48h-10.8l-4.1-6.8-7.1-.6 2.2-6.8-5.9-4 5.2-4.9L6 17.4l7-1.4 1-7.1 6.8 2.4z" fill="#c9c2dc" transform="translate(0,-2) scale(.96)"/><circle cx="24" cy="23" r="7.5" fill="#241735"/><circle cx="24" cy="23" r="4" fill="#f3d27a"/></svg></button>
+      <a class="pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 4 24h6v19h11V30h6v13h11V24h6z" fill="#fff"/><path d="M24 5 4 24h6L24 11l14 13h6z" fill="#f3d27a"/></svg></a>
     </div>
-    <svg class="face-art" viewBox="0 0 200 200" aria-hidden="true">
-      <path d="M52 34 L66 12 L84 30 L100 6 L116 30 L134 12 L148 34 L142 48 L58 48Z" fill="#ffd93b" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>
-      <circle cx="66" cy="14" r="6" fill="#ef476f"/><circle cx="100" cy="8" r="6" fill="#35a7e8"/><circle cx="134" cy="14" r="6" fill="#58b368"/>
-      <circle cx="100" cy="110" r="74" fill="#ffd9a0" stroke="#e8a54b" stroke-width="5"/>
-      <g><rect x="38" y="76" width="50" height="26" rx="12" fill="#2b2140"/><rect x="112" y="76" width="50" height="26" rx="12" fill="#2b2140"/>
-      <path d="M88 86 q12 -7 24 0" stroke="#2b2140" stroke-width="6" fill="none"/>
-      <path d="M46 82 l16 12 M120 82 l16 12" stroke="#bfe6ff" stroke-width="5" stroke-linecap="round"/></g>
-      <g class="chomp-mouth"><ellipse cx="100" cy="146" rx="33" ry="25" fill="#7a2d3b"/>
-      <ellipse cx="100" cy="156" rx="19" ry="10" fill="#ef476f"/>
-      <path d="M69 132 q31 -13 62 0 l-5 9 q-26 -10 -52 0z" fill="#fff"/></g>
-      <circle cx="50" cy="124" r="11" fill="#ffb3d1" opacity=".85"/><circle cx="150" cy="124" r="11" fill="#ffb3d1" opacity=".85"/>
-      <g><circle cx="30" cy="52" r="14" fill="#e2574c"/><path d="M30 39 q3 -9 12 -10" stroke="#7a4a21" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="33" rx="8" ry="4.6" fill="#58b368" transform="rotate(-24 44 33)"/></g>
-      <text x="156" y="62" font-size="28">🍩</text><text x="4" y="180" font-size="26">🍓</text><text x="164" y="186" font-size="26">🧦</text>
+    <svg class="face-art" viewBox="0 0 400 330" aria-hidden="true">
+      <defs>
+        <radialGradient id="skin" cx="42%" cy="34%" r="80%">
+          <stop offset="0%" stop-color="#ffe3b3"/><stop offset="62%" stop-color="#ffd9a0"/><stop offset="100%" stop-color="#f2b25c"/>
+        </radialGradient>
+        <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff3c4"/><stop offset="55%" stop-color="#ffd93b"/><stop offset="100%" stop-color="#e0a800"/>
+        </linearGradient>
+        <radialGradient id="mouthg" cx="50%" cy="38%" r="75%">
+          <stop offset="0%" stop-color="#a63d50"/><stop offset="100%" stop-color="#5e1f2e"/>
+        </radialGradient>
+      </defs>
+      <!-- stage spotlights -->
+      <polygon points="30,0 96,0 196,300 60,300" fill="#f3d27a" opacity=".10"/>
+      <polygon points="304,0 370,0 340,300 204,300" fill="#f2c4d8" opacity=".10"/>
+      <ellipse cx="200" cy="306" rx="150" ry="17" fill="#000" opacity=".38"/>
+      <!-- sparkles -->
+      <g fill="#ffe9a8">
+        <path class="twinkle" d="M44 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+        <path class="twinkle" style="animation-delay:.5s" d="M356 70l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/>
+        <path class="twinkle" style="animation-delay:.9s" d="M330 238l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z"/>
+        <path class="twinkle" style="animation-delay:.25s" d="M66 252l2.4 6.4 6.4 2.4-6.4 2.4-2.4 6.4-2.4-6.4-6.4-2.4 6.4-2.4z"/>
+      </g>
+      <!-- motion arcs into the mouth -->
+      <g fill="none" stroke="#ffe9a8" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 11" opacity=".8">
+        <path d="M74 128 Q118 168 152 204"/>
+        <path d="M326 118 Q284 162 250 202"/>
+        <path d="M92 272 Q130 250 156 232"/>
+      </g>
+      <g class="face-bob">
+        <!-- ears -->
+        <circle cx="84" cy="188" r="21" fill="url(#skin)" stroke="#e8a54b" stroke-width="4"/>
+        <circle cx="316" cy="188" r="21" fill="url(#skin)" stroke="#e8a54b" stroke-width="4"/>
+        <circle cx="86" cy="188" r="9" fill="#ffb3d1"/><circle cx="314" cy="188" r="9" fill="#ffb3d1"/>
+        <!-- giant face -->
+        <ellipse cx="200" cy="188" rx="118" ry="110" fill="url(#skin)" stroke="#e8a54b" stroke-width="5"/>
+        <ellipse cx="152" cy="122" rx="52" ry="30" fill="#fff" opacity=".20" transform="rotate(-18 152 122)"/>
+        <!-- hair tuft -->
+        <path d="M168 84 q6-26 30-30 q-4 12 2 18 q14-16 30-12 q-12 8-12 22 q-26-10-50 2z" fill="#7a4a21"/>
+        <!-- crown -->
+        <g transform="rotate(-7 200 74)">
+          <path d="M140 88 L150 40 L178 68 L200 28 L222 68 L250 40 L260 88 Q200 102 140 88Z" fill="url(#gold)" stroke="#c98a3d" stroke-width="4" stroke-linejoin="round"/>
+          <circle cx="150" cy="38" r="8" fill="#ef476f" stroke="#fff" stroke-width="3"/>
+          <circle cx="200" cy="26" r="9" fill="#35a7e8" stroke="#fff" stroke-width="3"/>
+          <circle cx="250" cy="38" r="8" fill="#58b368" stroke="#fff" stroke-width="3"/>
+          <circle cx="168" cy="82" r="6.5" fill="#ef476f"/><circle cx="200" cy="86" r="7.5" fill="#35a7e8"/><circle cx="232" cy="82" r="6.5" fill="#58b368"/>
+        </g>
+        <!-- shades -->
+        <g>
+          <rect x="104" y="138" width="80" height="44" rx="21" fill="#1d1430"/>
+          <rect x="216" y="138" width="80" height="44" rx="21" fill="#1d1430"/>
+          <path d="M184 150 q16-11 32 0" stroke="#1d1430" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <path d="M104 148 L86 138 M296 148 L314 138" stroke="#1d1430" stroke-width="8" stroke-linecap="round"/>
+          <path d="M118 172 L152 144 M230 172 L264 144" stroke="#bfe6ff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+          <path d="M136 176 L158 158 M248 176 L270 158" stroke="#bfe6ff" stroke-width="5" stroke-linecap="round" opacity=".6"/>
+        </g>
+        <!-- nose + cheeks -->
+        <path d="M200 184 q10 14 0 22 q-8 6-16 1" fill="none" stroke="#e8a54b" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="122" cy="216" r="17" fill="#ffb3d1" opacity=".8"/>
+        <circle cx="278" cy="216" r="17" fill="#ffb3d1" opacity=".8"/>
+        <!-- huge chomping mouth -->
+        <g class="chomp-mouth">
+          <ellipse cx="200" cy="250" rx="56" ry="40" fill="url(#mouthg)"/>
+          <ellipse cx="200" cy="268" rx="34" ry="17" fill="#ef476f"/>
+          <path d="M148 232 q52-20 104 0 l-7 16 q-45-15-90 0z" fill="#fff"/>
+          <path d="M170 224 v13 M200 220 v14 M230 224 v13" stroke="#e6dcff" stroke-width="3.5" stroke-linecap="round"/>
+        </g>
+      </g>
+      <!-- flying food, custom drawn -->
+      <g class="float-a">
+        <circle cx="52" cy="104" r="27" fill="#f2b25c" stroke="#d98a3d" stroke-width="4"/>
+        <path d="M30 96 q10-14 24-8 q16-8 24 6 q10 12-4 20 q-14 10-28 2 q-18-4-16-20z" fill="#ef476f"/>
+        <circle cx="52" cy="104" r="9.5" fill="#241735"/>
+        <g stroke-linecap="round" stroke-width="4">
+          <path d="M38 88 l7 3" stroke="#fff"/><path d="M62 84 l-6 5" stroke="#ffd93b"/>
+          <path d="M70 104 l-8 2" stroke="#35a7e8"/><path d="M40 118 l7-3" stroke="#58b368"/>
+        </g>
+      </g>
+      <g class="float-b">
+        <path d="M348 150 q-24-22-40-4 q-14 18 2 40 q12 16 24 8 q8 6 20-4 q20-20-6-40z" fill="#e2574c" stroke="#b83a30" stroke-width="4"/>
+        <path d="M330 138 q2-14 14-18" stroke="#7a4a21" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <ellipse cx="352" cy="126" rx="13" ry="7" fill="#58b368" transform="rotate(-26 352 126)"/>
+        <ellipse cx="316" cy="158" rx="8" ry="15" fill="#fff" opacity=".35" transform="rotate(18 316 158)"/>
+      </g>
+      <g class="float-b">
+        <path d="M40 286 L104 262 L78 318z" fill="#ffd93b" stroke="#e0a800" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M40 286 L104 262 L98 274 L48 296z" fill="#f2b25c"/>
+        <circle cx="72" cy="284" r="8" fill="#e2574c"/><circle cx="58" cy="298" r="6.5" fill="#e2574c"/>
+        <path d="M84 288 q4 12-2 18" stroke="#ffd93b" stroke-width="5" fill="none" stroke-linecap="round"/>
+      </g>
+      <g class="float-a">
+        <circle cx="344" cy="282" r="26" fill="#2b2140" stroke="#14101f" stroke-width="4"/>
+        <ellipse cx="334" cy="270" rx="8" ry="13" fill="#fff" opacity=".35" transform="rotate(24 334 270)"/>
+        <rect x="336" y="248" width="16" height="12" rx="3" fill="#8a7a5c"/>
+        <path d="M344 248 q10-12 22-8" stroke="#f2b25c" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M370 228l2.6 7 7 2.6-7 2.6-2.6 7-2.6-7-7-2.6 7-2.6z" fill="#ffd93b"/>
+      </g>
     </svg>
-    <h1>IN YOUR<br>FACE!</h1>
+    <h1>IN YOUR FACE!</h1>
     <p class="tag">Dodge. Chomp. Yum yum.</p>
-    <p class="sub">😮 Open wide… then <b>CHOMP</b> to eat! 🤐 Shut for yucky stuff!<br>
-    ⏳ Caught food counts down <b>3 · 2 · 1</b> — chomp before it vanishes!<br>
-    📸 Your silliest face gets snapped for the end — it stays on your phone unless <b>you</b> share it.</p>
+    <span id="how"><svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="25" rx="17" ry="14" fill="#7a2d3b"/><ellipse cx="24" cy="31" rx="10" ry="6" fill="#ef476f"/><path d="M9 18 q15-7 30 0 l-3 6 q-12-5-24 0z" fill="#fff"/></svg>Open wide… CHOMP!</span>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <div id="levels" role="group" aria-label="Choose a level"></div>
-    <span class="pill" id="best">🏆 Best: 0</span>
+    <span class="pill" id="best"></span>
     <p id="msg"></p>
   </div>
   <div id="sheet" hidden><div class="card" id="card"></div></div>
@@ -167,12 +284,19 @@ var LEVELS=[
   good:[["🍬",20],["🍫",20],["🍩",20],["🍎",15],["🧁",25],["🍭",25]],
   bad:[["🕷️",-25],["🪳",-25],["💀",-30],["🧦",-15]],scale:[392,466,587,698,784,932],step:255,wave:"sawtooth"}
 ];
+var LV_SVG=[
+ '<svg viewBox="-26 -26 52 52" aria-hidden="true"><circle cx="0" cy="5" r="19" fill="#e2574c"/><circle cx="-9" cy="-3" r="11" fill="#e2574c"/><circle cx="9" cy="-3" r="11" fill="#e2574c"/><path d="M0-11 L4-21" stroke="#7a4a21" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="12" cy="-18" rx="9" ry="4.6" fill="#58b368" transform="rotate(-26 12 -18)"/><ellipse cx="-9" cy="1" rx="4.5" ry="8" fill="#fff" opacity=".4" transform="rotate(20 -9 1)"/></svg>',
+ '<svg viewBox="-26 -26 52 52" aria-hidden="true"><circle r="21" fill="#f2b25c"/><path d="M-19-4 Q-12-20 2-17 Q18-20 19-4 Q20 10 8 13 Q-4 18-13 10 Q-22 6-19-4Z" fill="#ef476f"/><circle r="7.5" fill="#241735"/><path d="M-13-11l6 3M8-13l5 4M13 5l-6 2M-14 6l6-3" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>',
+ '<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M-20-12 L20-12 L0 24Z" fill="#ffd93b"/><rect x="-22" y="-20" width="44" height="11" rx="5.5" fill="#f2b25c"/><circle cx="-9" cy="0" r="6" fill="#e2574c"/><circle cx="9" cy="-2" r="6" fill="#e2574c"/><circle cx="0" cy="11" r="5.5" fill="#e2574c"/></svg>',
+ '<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M0 8 V24" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/><circle cx="0" cy="-6" r="17" fill="#ef476f"/><path d="M-9-13 A11 11 0 1 0 9 1" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="0" cy="-6" r="4" fill="#ffd93b"/></svg>',
+ '<svg viewBox="-26 -26 52 52" aria-hidden="true"><path d="M-16 20 V-2 a16 16 0 0 1 32 0 V20 l-6-6-5 6-5-6-5 6-5-6z" fill="#f4f1e8"/><circle cx="-6" cy="-4" r="3.4" fill="#2b2140"/><circle cx="6" cy="-4" r="3.4" fill="#2b2140"/><ellipse cx="0" cy="5" rx="4.6" ry="5.6" fill="#2b2140"/><circle cx="-12" cy="4" r="3.6" fill="#ffb3d1"/><circle cx="12" cy="4" r="3.6" fill="#ffb3d1"/></svg>'];
 var FILTERS=["crown","shades","party","clown","cat","pirate","tache","wig","googly","hero"];
 var FILTER_NAMES={crown:"👑 Royal Chomp",shades:"🕶️ Too Cool",party:"🥳 Party Face",
  clown:"🤡 Clown Nose",cat:"🐱 Cat Face",pirate:"🏴‍☠️ Pirate",tache:"🥸 Fancy Tache",wig:"🌈 Rainbow Wig",googly:"👀 Googly Eyes",hero:"🦸 Super Chomp"};
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var unlocked=store.get("iyf_unlocked",1),bests=store.get("iyf_bests",{});
+var muted=store.get("iyf_sound",1)===0;
 var sel=Math.min(store.get("iyf_level",0),unlocked-1);
 var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[],
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
@@ -187,14 +311,14 @@ function ensureAudio(){if(audio){if(audio.state==="suspended")audio.resume();ret
  try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
  master=audio.createGain();master.gain.value=.9;
  var comp=audio.createDynamicsCompressor();master.connect(comp);comp.connect(audio.destination);}
-function tone(f,dur,delay,type,vol,slideTo){if(!audio)return;
+function tone(f,dur,delay,type,vol,slideTo){if(!audio||muted)return;
  var t=audio.currentTime+(delay||0),o=audio.createOscillator(),g=audio.createGain();
  o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.015);
  g.gain.exponentialRampToValueAtTime(.0001,t+dur);
  o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.05);}
-function noiseBurst(dur,vol,freq){if(!audio)return;
+function noiseBurst(dur,vol,freq){if(!audio||muted)return;
  var n=Math.floor(audio.sampleRate*dur),buf=audio.createBuffer(1,n,audio.sampleRate),d=buf.getChannelData(0);
  for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
  var src=audio.createBufferSource();src.buffer=buf;
@@ -224,7 +348,7 @@ function hud(){$("score").textContent=state.score;
  var mult=1+Math.floor(state.combo/4);
  $("combo").hidden=mult<2;$("combo").textContent="🔥×"+mult;
  $("goalFill").style.width=Math.min(100,state.score/state.lv.goal*100)+"%";
- $("goalNum").textContent=state.score>=state.lv.goal?"🎯 DONE!":"🎯 "+state.lv.goal;}
+ $("goalNum").textContent=state.score>=state.lv.goal?"◎ DONE!":"◎ "+state.lv.goal;}
 
 /* ---- silliest-face photo (James): random moments + widest mouth wins.
    Composite stays in memory on this phone — never uploaded or stored;
@@ -373,6 +497,154 @@ function bonk(it,x,y,good){
  else{state.score+=5;floatText("bonk +5","#bfe6ff",x,y-60);
   banner("🤐 BONK!","Nice — mouth shut!",700);hud();}}
 
+/* ---- custom-drawn food & yuck icons (James: big custom graphics,
+   not emoji). Drawn in a -25..25 box, scaled to size px. ---- */
+function drawIcon(ctx,emoji,size){
+ ctx.save();var u=size/50;ctx.scale(u,u);
+ ctx.lineJoin="round";ctx.lineCap="round";
+ function C(x,y,r,f,st,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=f;ctx.fill();
+  if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||3;ctx.stroke();}}
+ function E(x,y,rx,ry,f,rot){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot||0,0,7);
+  ctx.fillStyle=f;ctx.fill();}
+ function RR(x,y,w,h,r,f,st){ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
+  ctx.fillStyle=f;ctx.fill();if(st){ctx.strokeStyle=st;ctx.lineWidth=3;ctx.stroke();}}
+ function P(pts,f,st){ctx.beginPath();pts.forEach(function(q,i){
+  i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});ctx.closePath();
+  ctx.fillStyle=f;ctx.fill();if(st){ctx.strokeStyle=st;ctx.lineWidth=3;ctx.stroke();}}
+ function L(x1,y1,x2,y2,st,lw){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+  ctx.strokeStyle=st;ctx.lineWidth=lw||4;ctx.stroke();}
+ function shine(x,y){E(x,y,4.5,8,"rgba(255,255,255,.4)",.4);}
+ switch(emoji){
+ case "🍎":C(0,4,19,"#e2574c","#b83a30");C(-9,-4,11,"#e2574c");C(9,-4,11,"#e2574c");
+  L(0,-12,4,-22,"#7a4a21",4.5);E(12,-19,9,4.6,"#58b368",-.45);shine(-9,0);break;
+ case "🍓":P([[-16,-8],[16,-8],[10,10],[0,23],[-10,10]],"#ef476f","#c9184a");
+  E(0,-11,15,6,"#58b368");L(0,-14,2,-22,"#386641",4);
+  [[-8,0],[0,2],[8,0],[-4,10],[5,11],[0,16]].forEach(function(q){C(q[0],q[1],1.9,"#ffe9a8");});break;
+ case "🍌":ctx.beginPath();ctx.moveTo(-18,-16);ctx.quadraticCurveTo(-16,16,16,18);
+  ctx.quadraticCurveTo(2,8,-6,-18);ctx.closePath();ctx.fillStyle="#ffd93b";ctx.fill();
+  ctx.strokeStyle="#e0a800";ctx.lineWidth=3.5;ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-12,-8);ctx.quadraticCurveTo(-8,10,8,14);
+  ctx.strokeStyle="#f5b942";ctx.lineWidth=4;ctx.stroke();L(-14,-18,-18,-23,"#7a4a21",5);break;
+ case "🍇":L(2,-14,6,-23,"#7a4a21",4.5);E(13,-19,9,4.6,"#58b368",-.4);
+  [[-10,-8],[4,-10],[13,-4],[-14,3],[0,1],[12,7],[-7,12],[5,14],[-1,21]].forEach(function(q){
+   C(q[0],q[1],8.5,"#7b2d8b","#5a1f68",2.5);});
+  C(-13,0,2.6,"rgba(255,255,255,.55)");C(-3,-4,2.4,"rgba(255,255,255,.55)");break;
+ case "🥕":P([[-13,-6],[13,-6],[0,24]],"#f08a24","#c96a12");
+  L(-6,-8,-13,-21,"#58b368",5);L(0,-9,0,-23,"#58b368",5);L(6,-8,13,-21,"#58b368",5);
+  L(-7,4,3,4,"#c96a12",3.5);L(-4,12,4,12,"#c96a12",3.5);break;
+ case "🍐":C(0,10,15,"#a7c957","#6a994e");C(0,-6,10,"#a7c957","#6a994e");
+  L(0,-14,4,-23,"#7a4a21",4.5);E(12,-19,8,4.2,"#58b368",-.45);shine(-6,6);break;
+ case "🍩":C(0,0,21,"#f2b25c","#d98a3d",3.5);
+  ctx.beginPath();ctx.moveTo(-19,-4);ctx.quadraticCurveTo(-12,-20,2,-17);
+  ctx.quadraticCurveTo(18,-20,19,-4);ctx.quadraticCurveTo(20,10,8,13);
+  ctx.quadraticCurveTo(-4,18,-13,10);ctx.quadraticCurveTo(-22,6,-19,-4);
+  ctx.closePath();ctx.fillStyle="#ef476f";ctx.fill();
+  C(0,0,7.5,"#241735","#d98a3d",3);
+  L(-13,-11,-7,-8,"#fff",4);L(8,-13,13,-9,"#ffd93b",4);L(13,5,7,7,"#35a7e8",4);
+  L(-14,6,-8,3,"#58b368",4);L(-2,13,3,10,"#fff",4);break;
+ case "🧁":P([[-15,2],[15,2],[10,23],[-10,23]],"#35a7e8","#1d6fb8");
+  L(-8,5,-6,20,"#bfe6ff",3.5);L(0,5,0,21,"#bfe6ff",3.5);L(8,5,6,20,"#bfe6ff",3.5);
+  C(-10,-3,9,"#ffb3d1");C(10,-3,9,"#ffb3d1");C(0,-9,11,"#ffc9dd");C(0,-17,6,"#ffe3ee");
+  C(0,-22,4.5,"#e2574c","#b83a30",2);break;
+ case "🍦":P([[-13,0],[13,0],[0,24]],"#f2b25c","#d98a3d");
+  L(-8,6,6,16,"#d98a3d",3);L(8,6,-6,16,"#d98a3d",3);
+  C(-9,-5,10,"#fff3c4");C(9,-5,10,"#ffb3d1");C(0,-13,11,"#fff");
+  C(0,-23,4,"#e2574c");break;
+ case "🍬":P([[-12,0],[-23,-11],[-21,0],[-23,11]],"#35a7e8");
+  P([[12,0],[23,-11],[21,0],[23,11]],"#35a7e8");
+  C(0,0,14,"#ef476f","#c9184a",3.5);
+  ctx.beginPath();ctx.arc(0,0,8,.4,3.6);ctx.strokeStyle="#fff";ctx.lineWidth=4.5;ctx.stroke();
+  C(0,0,3,"#ffd93b");break;
+ case "🍪":C(0,0,20,"#d99a4e","#a96f2c",3.5);
+  [[-9,-8],[7,-11],[12,3],[-3,2],[-12,8],[4,12]].forEach(function(q){C(q[0],q[1],3.6,"#5a3a1a");});
+  shine(-8,-6);break;
+ case "🍕":P([[-20,-14],[20,-14],[0,24]],"#ffd93b","#e0a800");
+  RR(-22,-21,44,11,5.5,"#f2b25c","#d98a3d");
+  C(-9,-2,6,"#e2574c","#b83a30",2.5);C(9,-4,6,"#e2574c","#b83a30",2.5);C(0,10,5.5,"#e2574c","#b83a30",2.5);
+  C(-15,-6,2.4,"#58b368");C(14,6,2.4,"#58b368");break;
+ case "🍔":ctx.beginPath();ctx.arc(0,-2,20,Math.PI,0);ctx.closePath();
+  ctx.fillStyle="#f2b25c";ctx.fill();ctx.strokeStyle="#d98a3d";ctx.lineWidth=3;ctx.stroke();
+  [[-10,-14],[0,-18],[10,-14]].forEach(function(q){E(q[0],q[1],3,1.8,"#fff3c4",.5);});
+  RR(-21,-3,42,7,3.5,"#58b368");RR(-20,3,40,8,4,"#7a4a21");
+  RR(-21,11,42,6,3,"#ffd93b");RR(-19,16,38,8,4,"#f2b25c","#d98a3d");break;
+ case "🧀":P([[-21,14],[21,14],[21,-16]],"#ffd93b","#e0a800");
+  C(8,4,5,"#f5b942");C(-6,8,3.6,"#f5b942");C(14,-6,3.4,"#f5b942");C(2,-2,2.6,"#f5b942");break;
+ case "🌮":ctx.beginPath();ctx.arc(0,8,21,Math.PI,0);ctx.closePath();
+  ctx.fillStyle="#f5c86b";ctx.fill();ctx.strokeStyle="#d98a3d";ctx.lineWidth=3.5;ctx.stroke();
+  C(-13,-9,6,"#58b368");C(0,-14,7,"#e2574c");C(13,-9,6,"#58b368");C(-6,-13,5,"#ffd93b");C(7,-13,5,"#ffd93b");
+  C(-8,6,3,"#d98a3d");C(7,9,3,"#d98a3d");break;
+ case "🍟":[-14,-5,4,13].forEach(function(x,i){
+  RR(x,-22+(i%2)*4,8,30,2.5,"#ffd93b","#e0a800");});
+  P([[-18,-2],[18,-2],[13,23],[-13,23]],"#e2574c","#b83a30");
+  C(0,10,6,"#fff3c4");break;
+ case "🍭":L(0,8,0,24,"#fff",5.5);C(0,-6,17,"#ef476f","#c9184a",3.5);
+  ctx.beginPath();ctx.arc(0,-6,11,.5,4.2);ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,-6,5.5,3.4,7.2);ctx.strokeStyle="#ffd93b";ctx.stroke();break;
+ case "🍫":RR(-15,-21,30,42,4,"#7a4a21","#5a3a1a");
+  [-14,0].forEach(function(y){[-8,8].forEach(function(x){
+   RR(x-6,y-6,12,12,2.5,"#96603a","#5a3a1a");});});
+  RR(-8,8,12,12,2.5,"#96603a","#5a3a1a");RR(2,8,12,12,2.5,"#96603a","#5a3a1a");
+  P([[-15,14],[15,8],[15,21],[-15,21]],"#ef476f");break;
+ case "🍰":P([[-20,16],[18,16],[18,-12]],"#fff3c4","#e8a54b");
+  P([[-20,16],[18,16],[18,4],[-8,4]],"#ffb3d1");
+  P([[-14,-2],[18,-12],[18,-6],[-6,3]],"#ef476f");
+  C(14,-16,5.5,"#e2574c","#b83a30",2.5);L(14,-20,18,-25,"#386641",3.5);break;
+ case "⭐":ctx.beginPath();
+  for(var i=0;i<10;i++){var rr=i%2?10:23,aa=i*Math.PI/5-Math.PI/2;
+   i?ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):ctx.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}
+  ctx.closePath();ctx.fillStyle="#ffd93b";ctx.fill();
+  ctx.strokeStyle="#e0a800";ctx.lineWidth=3.5;ctx.stroke();
+  C(-4,-3,2.4,"#2b2140");C(5,-3,2.4,"#2b2140");
+  ctx.beginPath();ctx.arc(0,2,5,.3,Math.PI-.3);ctx.strokeStyle="#2b2140";ctx.lineWidth=3;ctx.stroke();break;
+ case "🧦":ctx.beginPath();ctx.moveTo(-8,-22);ctx.lineTo(10,-22);ctx.lineTo(10,4);
+  ctx.quadraticCurveTo(22,10,18,19);ctx.quadraticCurveTo(14,26,2,22);
+  ctx.lineTo(-8,16);ctx.closePath();ctx.fillStyle="#b388ff";ctx.fill();
+  ctx.strokeStyle="#7b2d8b";ctx.lineWidth=3.5;ctx.stroke();
+  RR(-8,-22,18,8,2,"#ef476f");L(-8,-6,10,-6,"#fff",4.5);L(-8,2,10,2,"#ffd93b",4.5);
+  ctx.beginPath();ctx.arc(13,17,7,.4,2.6);ctx.strokeStyle="#7b2d8b";ctx.lineWidth=4;ctx.stroke();break;
+ case "🧅":C(0,5,18,"#e6dcff","#a793c9",3.5);
+  ctx.beginPath();ctx.arc(0,5,11,-1.2,1.6);ctx.strokeStyle="#c9b8ec";ctx.lineWidth=3.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(0,5,11,1.9,4.4);ctx.stroke();
+  L(0,-12,-4,-23,"#58b368",4.5);L(2,-12,5,-22,"#58b368",4.5);shine(-7,0);break;
+ case "👞":ctx.beginPath();ctx.moveTo(-20,12);ctx.lineTo(-20,-6);
+  ctx.quadraticCurveTo(-6,-8,2,0);ctx.quadraticCurveTo(14,6,21,9);
+  ctx.quadraticCurveTo(24,16,16,16);ctx.lineTo(-20,16);ctx.closePath();
+  ctx.fillStyle="#7a4a21";ctx.fill();ctx.strokeStyle="#5a3a1a";ctx.lineWidth=3.5;ctx.stroke();
+  RR(-21,14,43,8,3,"#2b2140");L(-14,-2,-6,2,"#fff3c4",3.5);L(-10,-5,-2,-1,"#fff3c4",3.5);break;
+ case "🕷️":[-1,1].forEach(function(sd){for(var i=0;i<4;i++){
+   var yy=-12+i*8;ctx.beginPath();ctx.moveTo(sd*8,yy);
+   ctx.quadraticCurveTo(sd*20,yy-8,sd*23,yy+4);
+   ctx.strokeStyle="#2b2140";ctx.lineWidth=4.5;ctx.stroke();}});
+  C(0,4,14,"#3a2a4a","#14101f",3);C(0,-11,9,"#2b2140");
+  C(-3.5,-12,2.4,"#ff3b30");C(3.5,-12,2.4,"#ff3b30");
+  L(-4,-5,-7,-1,"#fff",3);L(4,-5,7,-1,"#fff",3);break;
+ case "🪳":[-1,1].forEach(function(sd){for(var i=0;i<3;i++){
+   var yy=-4+i*9;ctx.beginPath();ctx.moveTo(sd*9,yy);
+   ctx.quadraticCurveTo(sd*19,yy-4,sd*22,yy+5);
+   ctx.strokeStyle="#5a3a1a";ctx.lineWidth=4;ctx.stroke();}
+  ctx.beginPath();ctx.moveTo(sd*4,-16);ctx.quadraticCurveTo(sd*14,-26,sd*20,-24);
+  ctx.strokeStyle="#5a3a1a";ctx.lineWidth=3.5;ctx.stroke();});
+  E(0,2,12,19,"#96603a");ctx.strokeStyle="#5a3a1a";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,2,12,19,0,0,7);ctx.stroke();
+  L(0,-16,0,20,"#5a3a1a",3.5);C(-4,-13,2.6,"#2b2140");C(4,-13,2.6,"#2b2140");break;
+ case "💀":C(0,-4,18,"#f4f1e8","#c9c2dc",3.5);RR(-10,8,20,13,4,"#f4f1e8","#c9c2dc");
+  C(-7,-5,5.5,"#2b2140");C(7,-5,5.5,"#2b2140");
+  P([[0,1],[-3.5,8],[3.5,8]],"#2b2140");
+  L(-6,12,-6,19,"#a793c9",3);L(0,12,0,20,"#a793c9",3);L(6,12,6,19,"#a793c9",3);break;
+ case "💣":C(0,4,19,"#2b2140","#14101f",3.5);shine(-8,-2);
+  RR(-7,-20,14,9,3,"#8a7a5c","#5a4a32");
+  ctx.beginPath();ctx.moveTo(0,-20);ctx.quadraticCurveTo(10,-30,18,-26);
+  ctx.strokeStyle="#f2b25c";ctx.lineWidth=4;ctx.stroke();
+  P([[20,-32],[22.5,-25],[29,-23],[22.5,-20.5],[20,-14],[17.5,-20.5],[11,-23],[17.5,-25]],"#ffd93b","#e0a800");
+  C(-6,2,2.6,"#ff3b30");C(6,2,2.6,"#ff3b30");
+  ctx.beginPath();ctx.arc(0,10,6,.3,Math.PI-.3);ctx.strokeStyle="#fff";ctx.lineWidth=3.5;ctx.stroke();break;
+ default:ctx.font="42px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillText(emoji,0,2);
+ }
+ ctx.restore();
+}
+
 /* ---- custom face filters, drawn on the landmarks ---- */
 function drawFilter(ctx,W,H){
  var f=state.face;if(!f)return;
@@ -519,10 +791,11 @@ function drawScene(ctx,W,H,now){
  ctx.strokeStyle=lv.frame;ctx.lineWidth=3;ctx.globalAlpha=.8;
  ctx.strokeRect(7,7,W-14,H-14);ctx.lineWidth=1.2;ctx.globalAlpha=.45;
  ctx.strokeRect(14,14,W-28,H-28);ctx.globalAlpha=.85;
- ctx.font="27px serif";ctx.textAlign="center";ctx.textBaseline="middle";
  var bobY=Math.sin(now/420)*5;
- ctx.fillText(lv.deco[0],34,120+bobY);ctx.fillText(lv.deco[1],W-34,120-bobY);
- ctx.fillText(lv.deco[2],34,H-110-bobY);ctx.fillText(lv.deco[3],W-34,H-110+bobY);ctx.globalAlpha=1;
+ [[lv.deco[0],36,122+bobY],[lv.deco[1],W-36,122-bobY],
+  [lv.deco[2],36,H-112-bobY],[lv.deco[3],W-36,H-112+bobY]].forEach(function(q){
+   ctx.save();ctx.translate(q[1],q[2]);drawIcon(ctx,q[0],42);ctx.restore();});
+ ctx.globalAlpha=1;
  drawFilter(ctx,W,H);
  if(performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
   var scx=state.face.cx*W,scy=(state.face.top.y+state.face.chin.y)/2*H;
@@ -607,9 +880,9 @@ function loop(ts){
   var x=it.x*W,y=it.y*H;
   var squash=it.primed?1+Math.sin(now/55)*.16:1+Math.sin(now/180+it.wob)*.07;
   ctx.save();ctx.translate(x,y);ctx.rotate(it.rot);var shk=it.primed?(it.shrink||1):1;ctx.scale((2-squash)*shk,squash*shk);
-  ctx.font=it.size+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.shadowColor=it.golden?"rgba(255,217,59,.95)":"rgba(0,0,0,.45)";
-  ctx.shadowBlur=it.golden?26:9;ctx.fillText(it.emoji,0,0);ctx.restore();
+  ctx.shadowColor=it.golden?"rgba(255,217,59,.95)":(it.bad?"rgba(155,225,93,.8)":"rgba(0,0,0,.45)");
+  ctx.shadowBlur=it.golden?30:13;
+  drawIcon(ctx,it.emoji,it.size*1.18);ctx.restore();
   if(it.primed){
    var rem2=Math.max(0,it.primed-now),frac=rem2/3000,cd2=Math.max(1,Math.ceil(rem2/1000));
    ctx.save();
@@ -671,15 +944,15 @@ function renderEntry(){
  var box=$("levels");box.innerHTML="";
  LEVELS.forEach(function(lv,i){
   var b=document.createElement("button");b.className="lv"+(i===sel?" sel":"");
-  b.textContent=i<unlocked?lv.icon+" "+(i+1):"🔒 "+(i+1);
+  b.innerHTML=(i<unlocked?LV_SVG[i]:'<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="20" width="30" height="22" rx="5" fill="#8a7a9e"/><path d="M15 20v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#c9c2dc" stroke-width="5"/><circle cx="24" cy="31" r="4" fill="#241735"/></svg>')+"<span>"+(i+1)+"</span>";
   b.setAttribute("aria-label",lv.name+(i<unlocked?"":" — locked"));
   b.disabled=i>=unlocked;
   b.onclick=function(){ensureAudio();sel=i;store.set("iyf_level",i);
    tone(784,.12,0,"sine",.09);renderEntry();
    if(window.JJHQMusic)JJHQMusic.setTheme(LEVELS[sel].theme);};
   box.appendChild(b);});
- $("best").textContent="🏆 "+LEVELS[sel].name+" · goal "+LEVELS[sel].goal+
-  " · best "+(bests[sel]||0);}
+ $("best").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 6h22v7a11 11 0 0 1-22 0z" fill="#c98a3d"/><path d="M13 9H6a7 7 0 0 0 8 8M35 9h7a7 7 0 0 1-8 8" fill="none" stroke="#c98a3d" stroke-width="4"/><path d="M21 23h6l1.5 9h-9z" fill="#c98a3d"/><rect x="14" y="32" width="20" height="6" rx="3" fill="#a96f2c"/><path d="M24 9l1.8 3.8 4.2.5-3.1 2.9.8 4.1L24 18.3l-3.7 2 .8-4.1-3.1-2.9 4.2-.5z" fill="#fff3c4"/></svg>'+
+  "<span>"+LEVELS[sel].name+" · ◎ "+LEVELS[sel].goal+" · best "+(bests[sel]||0)+"</span>";}
 function finish(){
  if(!state.playing)return;state.playing=false;setAlert("","");
  var lv=state.lv,win=state.score>=lv.goal;
@@ -693,11 +966,12 @@ function finish(){
  $("card").innerHTML=
   "<h2>"+(win?"🏆 CHOMP CHAMPION!":"⏰ Time!")+"</h2>"+
   (win?'<div class="stars">'+"⭐".repeat(stars)+"☆".repeat(3-stars)+"</div>":"")+
-  "<p>"+lv.icon+" "+lv.name+" · Score <b>"+state.score+"</b> / 🎯 "+lv.goal+"</p>"+
-  "<p>😋 "+state.eaten+" eaten · 🦷 "+state.chews+" chews · 🔥 combo "+state.bestCombo+"</p>"+
+  '<p style="font-size:40px;margin:2px 0;color:#ffe066">'+state.score+
+  ' <span style="font-size:19px;color:#c9c2dc">/ ◎ '+lv.goal+"</span></p>"+
+  "<p>"+lv.name+" · 😋 "+state.eaten+" eaten · 🔥 combo "+state.bestCombo+"</p>"+
   (newUnlock?"<p>🔓 "+LEVELS[state.lvIdx+1].icon+" "+LEVELS[state.lvIdx+1].name+" unlocked!</p>":
    (!win?"<p>Open wide, chomp fast — you can do it!</p>":""))+
-  (state.photo?'<p>📸 Your most ridiculous face:</p>'+
+  (state.photo?'<p>📸 Most ridiculous face:</p>'+
    '<img class="photo" id="photoImg" alt="Your silliest mid-game face" src="'+state.photo.url+'">'+
    '<div class="photorow"><button class="bigbtn" id="shareBtn">📤 Share photo</button>'+
    '<button class="ghostbtn" id="saveBtn">⬇ Save</button></div>'+
@@ -759,11 +1033,11 @@ function startGame(){
   state.nextDodge=performance.now()+14000;state.dodgeUntil=0;state.clearUntil=0;setAlert("","");
   state.lastTs=performance.now();
   $("time").textContent=state.lv.time;
-  $("lvLabel").textContent=state.lv.icon+" "+(sel+1)+" "+state.lv.name;
+  $("lvLabel").textContent=(sel+1)+" · "+state.lv.name;
   $("entry").hidden=true;$("sheet").hidden=true;$("hud").hidden=false;
   $("goalbar").hidden=false;$("chew").hidden=false;
   hud();
-  banner(state.lv.icon+" "+state.lv.name,"Open wide… CHOMP to eat! 🎯 "+state.lv.goal,1800);
+  banner(state.lv.name,"Open wide… CHOMP! ◎ "+state.lv.goal,1800);
   if(window.JJHQMusic)JJHQMusic.setTheme(state.lv.theme);
   pumpMesh();requestAnimationFrame(loop);
  }).catch(function(){
@@ -771,10 +1045,24 @@ function startGame(){
   $("sheet").hidden=true;$("entry").hidden=false;
  });
 }
+$("gear").addEventListener("click",function(){
+ ensureAudio();
+ $("card").innerHTML="<h2>⚙️ How to play</h2>"+
+  "<p>😮 Open wide to catch food<br>😬 CHOMP within 3 · 2 · 1<br>"+
+  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck!</p>"+
+  '<p class="privacy">📸 Your silliest face is snapped for the end — it stays on this phone unless you share it.</p>'+
+  '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
+  '<button class="ghostbtn" id="closeBtn">Done</button>';
+ $("sheet").hidden=false;
+ $("soundBtn").onclick=function(){muted=!muted;store.set("iyf_sound",muted?0:1);
+  this.textContent=muted?"🔇 Sound: off":"🔊 Sound: on";
+  if(window.JJHQMusic)JJHQMusic.setTheme(LEVELS[sel].theme);
+  if(!muted)tone(880,.15,0,"sine",.12);};
+ $("closeBtn").onclick=function(){$("sheet").hidden=true;};});
 $("play").addEventListener("click",startGame);
 renderEntry();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed};
+window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>

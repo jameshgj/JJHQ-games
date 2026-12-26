@@ -314,6 +314,7 @@ function mutedFor(name){
   if(name==="redlight"){var rl=JSON.parse(ls("rlgl-settings")||"{}");return !!rl.muted}
   if(name==="carcollector")return ls("cc_sound")==="0";
   if(name==="fingering")return (ls("fm_sound")||ls("pe_sound"))==="0";
+  if(name==="face")return ls("iyf_sound")==="0";
   if(name==="leaderboards"||name==="home")return ls("jjhq_sound_off")==="1";
  }catch(e){}
  return false}

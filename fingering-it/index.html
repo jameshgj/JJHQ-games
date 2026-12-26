@@ -140,7 +140,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
     </svg>
     <h1>FINGERING<br>IT</h1>
     <p class="tag">One finger. Endless maze.</p>
-    <p class="sub">Fast from the first second — then faster, narrower, wobblier…<br>👑 Boss sections need <b>two thumbs</b> — it auto-pauses so you can lift &amp; reposition — then <b>3 · 2 · 1</b> before GO!<br>🎵 Cross gates <b>on the beat</b> +25! ⚡ Jut-out stars = <b>2× SPEEDRUN!</b> (not in early bosses) 🕳️ Duck into bonus caves for +150 and an <b>extra life ❤️</b>.</p>
+    <p class="sub">👆 Don't touch the sides!<br>👑 Boss = <b>two thumbs</b> · 🕳️ Caves = <b>extra lives</b></p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
     <span class="pill" id="best">★ High score: 0</span>
   </div>
@@ -211,10 +211,10 @@ function lifeSound(){[659,784,988,1319].forEach(function(fr,i){tone(fr,.4,i*.11,
 /* ---- endless geometry (all distances in px, difficulty by screens) ---- */
 var G=null;
 function demoEnd(){return .8*H;}
-function cpGap(){return .78*H;}
-function firstBoss(){return demoEnd()+4*cpGap();}
-function bossLen(){return 1.8*H;}
-function bossCycle(){return 6*cpGap();}
+function cpGap(){return 1.15*H;}
+function firstBoss(){return demoEnd()+3.4*H;} /* ~15s of one-finger tunnel first */
+function bossLen(){return 5.4*H;}              /* two thumbs for a proper stretch */
+function bossCycle(){return bossLen()+6.2*H;}  /* then a long one-finger tunnel */
 function screens(d){return Math.max(0,(d-demoEnd())/H);}
 function speedAt(d){if(d<demoEnd())return .20*H; /* gentle start (James) */
  return Math.min(.20+.037*screens(d),.55)*H;} /* then properly harder */
@@ -265,35 +265,37 @@ function orbX(o){return Math.max(22,Math.min(W-22,
  centerX(o.d,o.lane)+o.off*halfW(o.d)*.8));}
 /* bonus caves (James): alcoves off the path — duck in for +150 and
    an extra life. Never inside a boss split. */
-function caveAt(i){var d=demoEnd()+1.15*H+i*2.35*H,guard=0;
- while(dualAmt(d)>.05&&guard++<6)d+=.85*H;
- return{d:d,side:(i%2?1:-1)};}
-function caveX(c){return Math.max(54,Math.min(W-54,
- centerX(c.d,0)+c.side*(halfW(c.d)+30)));}
-function caveIndexNear(d){return Math.max(0,Math.floor((d-demoEnd()-1.15*H)/(2.35*H)));}
-function fingerInCave(fl){ /* returns cave index or -1 */
+function caveAt(i){var d=demoEnd()+1.15*H+i*2.0*H;
+ var lane=dualAmt(d)>.3?(i%2?1:-1):0; /* in a boss, off a lane's outer edge */
+ return{d:d,lane:lane,side:lane||(i%2?1:-1)};}
+function caveX(c){return Math.max(48,Math.min(W-48,
+ centerX(c.d,c.lane)+c.side*(halfW(c.d)+24)));}
+function caveIndexNear(d){return Math.max(0,Math.floor((d-demoEnd()-1.15*H)/(2.0*H)));}
+function fingerCave(f){ /* cave index sheltering THIS finger, or -1 */
  var i0=caveIndexNear(G.progress-H);
  for(var i=i0;i<i0+3;i++){ /* taken caves still shelter you while inside */
   var c=caveAt(i),cy=yAtDist(c.d);if(cy<-80||cy>H+80)continue;
-  var cx=caveX(c);
-  for(var j=0;j<fl.length;j++)
-   if(Math.hypot(fl[j].x-cx,fl[j].y-cy)<66)return i;}
+  if(Math.hypot(f.x-caveX(c),f.y-cy)<58)return i;}
+ return -1;}
+function fingerInCave(fl){
+ for(var j=0;j<fl.length;j++){var i=fingerCave(fl[j]);if(i>=0)return i;}
  return -1;}
 
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2};}
 function banner(main,sub,ms){var b=$("banner");b.classList.remove("cd");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
 var CD_STEP=.65; /* 3-2-1, .65s each: time to settle both thumbs (James) */
 function cdBanner(n){var b=$("banner");b.classList.add("cd");
- b.innerHTML=n+'<br><small>👑 Both thumbs comfy?</small>';b.classList.add("on");
+ b.innerHTML=n+'<br><small>'+(G.cdNeed===1?"👆 One finger comfy?":"👑 Both thumbs comfy?")+'</small>';b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},CD_STEP*1000+120);
  tone([0,880,770,660][n]||660,.18,0,"sine",.15);}
-function startCountdown(){G.cdUntil=G.t+CD_STEP*3;G.cdShown=3;G.running=false;
- $("hint").hidden=false;$("hint").textContent="👑 Slide both thumbs into place…";
+function startCountdown(need){G.cdNeed=need||2;G.cdUntil=G.t+CD_STEP*3;G.cdShown=3;G.running=false;
+ $("hint").hidden=false;
+ $("hint").textContent=G.cdNeed===1?"👆 Slide your finger into place…":"👑 Slide both thumbs into place…";
  cdBanner(3);}
 function scoreNow(){return Math.round(G.progress/22)+G.bonus;}
 function hud(){G.score=scoreNow();
@@ -359,8 +361,16 @@ function fingerList(){return Object.keys(G.fingers).map(function(k){return G.fin
 function loop(ts){
  if(!G)return;
  var dt=G.lastTs?Math.min((ts-G.lastTs)/1000,.066):0;G.lastTs=ts;G.t+=dt;
- var fl=fingerList(),amt=dualAmt(G.progress),need=amt>.30?2:1;
+ var fl=fingerList(),amt=dualAmt(G.progress),need=G.mergeHold?1:(amt>.30?2:1);
  if(amt>.45)G.wasBoss=true;
+ if(G.wasBoss&&amt<.08&&G.started&&!G.over&&!G.mergeHold){
+  G.wasBoss=false;G.mergeHold=true;G.running=false;G.cdUntil=0;G.cdShown=0;
+  Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
+  G.fingers={};fl=[];
+  ding(5);setTimeout(lifeSound,180);
+  banner("🎉 BOSS DONE!","Congrats! Lift up — back to ONE finger 👆",60000);
+  $("hint").hidden=false;
+  $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";}
  if(amt>.12)fl.forEach(function(f){if(f.lane===0){
    var fd0=distAtY(f.y);
    f.lane=Math.abs(f.x-centerX(fd0,-1))<=Math.abs(f.x-centerX(fd0,1))?-1:1;}});
@@ -371,10 +381,11 @@ function loop(ts){
  if(!G.gateHold)G.gateAnnounced=false;
  /* boss 3-2-1: progress frozen, thumbs may slide, GO resumes eased */
  if(G.cdUntil){
-  if(fl.length<2){G.cdUntil=0;G.cdShown=0;}
-  else if(G.t>=G.cdUntil){G.cdUntil=0;G.cdShown=0;G.running=true;
+  if(fl.length<(G.cdNeed||2)){G.cdUntil=0;G.cdShown=0;}
+  else if(G.t>=G.cdUntil){var oneFinger=G.cdNeed===1;
+   G.cdUntil=0;G.cdShown=0;G.running=true;G.mergeHold=false;
    G.resumeT=G.t;G.graceUntil=G.t+1.1;$("hint").hidden=G.demoDone;
-   banner("👑 GO!","One finger per lane — easing in…",1000);goBeep();}
+   banner(oneFinger?"👆 GO!":"👑 GO!",oneFinger?"One finger — easing in…":"One finger per lane — easing in…",1000);goBeep();}
   else{var cdN=Math.ceil((G.cdUntil-G.t)/CD_STEP);
    if(cdN!==G.cdShown&&cdN>=1&&cdN<=3){G.cdShown=cdN;cdBanner(cdN);}}}
  if(G.running&&fl.length>=need&&!G.gateHold){
@@ -400,9 +411,8 @@ function loop(ts){
    banner("👑 BOSS SECTION","Get your second finger ready!",1600);}
   /* collision */
   if(G.t>G.graceUntil){
-   var safeCave=fingerInCave(fl);
    for(var i=0;i<fl.length;i++){var fd=distAtY(fl[i].y);
-    if(Math.abs(fl[i].x-centerX(fd,fl[i].lane))>halfW(fd)-7&&safeCave<0){G.crashInfo={x:Math.round(fl[i].x),c:Math.round(centerX(fd,fl[i].lane)),half:Math.round(halfW(fd)),lane:fl[i].lane,prog:Math.round(G.progress)};crashOut();break;}}}
+    if(Math.abs(fl[i].x-centerX(fd,fl[i].lane))>halfW(fd)-7&&fingerCave(fl[i])<0){G.crashInfo={x:Math.round(fl[i].x),c:Math.round(centerX(fd,fl[i].lane)),half:Math.round(halfW(fd)),lane:fl[i].lane,prog:Math.round(G.progress)};crashOut();break;}}}
   /* bonus cave collect */
   var ci=fingerInCave(fl);
   if(ci>=0&&!G.cavesTaken[ci]){G.cavesTaken[ci]=true;G.caveCount++;
@@ -430,21 +440,14 @@ function loop(ts){
      else{G.bonus+=50;orbPling();
       G.floaters.push({x:ox,y:oy,text:"+50",t:G.t});}
      break;}}}
-  /* merged back: drop the spare finger */
-  if(G.wasBoss&&amt<.2&&fl.length>1){G.wasBoss=false;
-   var keep=fl[0],kd=Math.abs(fl[0].x-centerX(distAtY(fl[0].y),0));
-   fl.forEach(function(f){var dd=Math.abs(f.x-centerX(distAtY(f.y),0));
-    if(dd<kd){kd=dd;keep=f;}});
-   Object.keys(G.fingers).forEach(function(k){
-    if(G.fingers[k]!==keep){G.dead[k]=true;delete G.fingers[k];}});
-   keep.lane=0;
-   banner("✨ Merged!","Back to one finger",900);}
   hud();
  }
  /* hint text by phase */
  if(G.started&&!G.over){
   if(G.cdUntil){$("hint").hidden=false;
-   $("hint").textContent="👑 Slide both thumbs into place…";}
+   $("hint").textContent=G.cdNeed===1?"👆 Slide your finger into place…":"👑 Slide both thumbs into place…";}
+  else if(G.mergeHold){$("hint").hidden=false;
+   $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";}
   else if(G.reviveHold){$("hint").hidden=false;
    $("hint").textContent="❤️ Extra life! Finger back on the dot…";}
   else if(G.gateHold){$("hint").hidden=false;
@@ -560,27 +563,27 @@ function draw(){
  var ci0=caveIndexNear(G.progress-H);
  for(var cii=ci0;cii<ci0+3;cii++){if(G.cavesTaken[cii])continue;
   var cv2=caveAt(cii),cy2=yAtDist(cv2.d);if(cy2<-90||cy2>H+90)continue;
-  var cx2=caveX(cv2),edgeX=centerX(cv2.d,0)+cv2.side*halfW(cv2.d);
+  var cx2=caveX(cv2),edgeX=centerX(cv2.d,cv2.lane)+cv2.side*halfW(cv2.d);
   ctx.save();
-  ctx.strokeStyle="rgba(167,139,250,.75)";ctx.lineWidth=30;ctx.lineCap="round";
+  ctx.strokeStyle="rgba(167,139,250,.75)";ctx.lineWidth=21;ctx.lineCap="round";
   ctx.beginPath();ctx.moveTo(edgeX,cy2);ctx.lineTo(cx2,cy2);ctx.stroke();
-  ctx.strokeStyle="#17104a";ctx.lineWidth=20;
+  ctx.strokeStyle="#17104a";ctx.lineWidth=13;
   ctx.beginPath();ctx.moveTo(edgeX,cy2);ctx.lineTo(cx2,cy2);ctx.stroke();
-  var cg=ctx.createRadialGradient(cx2,cy2,4,cx2,cy2,58);
+  var cg=ctx.createRadialGradient(cx2,cy2,4,cx2,cy2,50);
   cg.addColorStop(0,"#2a1656");cg.addColorStop(.72,"#120735");cg.addColorStop(1,"rgba(18,7,53,0)");
-  ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx2,cy2,58,0,7);ctx.fill();
+  ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx2,cy2,50,0,7);ctx.fill();
   ctx.strokeStyle="#a78bfa";ctx.lineWidth=4;ctx.shadowColor="#a78bfa";ctx.shadowBlur=14;
-  ctx.beginPath();ctx.arc(cx2,cy2,47,0,7);ctx.stroke();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(cx2,cy2,41,0,7);ctx.stroke();ctx.shadowBlur=0;
   /* crystals */
-  [[-34,26,20],[30,30,15],[36,-24,12],[-30,-28,13]].forEach(function(cr){
+  [[-29,22,17],[26,26,13],[31,-21,11],[-26,-24,12]].forEach(function(cr){
    ctx.beginPath();ctx.moveTo(cx2+cr[0],cy2+cr[1]);
    ctx.lineTo(cx2+cr[0]+6,cy2+cr[1]-cr[2]);ctx.lineTo(cx2+cr[0]+12,cy2+cr[1]);
    ctx.closePath();ctx.fillStyle="rgba(103,232,249,.85)";ctx.fill();});
   var pulse2=1+Math.sin(G.t*5+cii)*.12;
-  ctx.font=Math.round(34*pulse2)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font=Math.round(30*pulse2)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.shadowColor="#ff8fab";ctx.shadowBlur=18;ctx.fillText("❤️",cx2,cy2-4);ctx.shadowBlur=0;
   ctx.font="900 15px 'Baloo 2',sans-serif";ctx.fillStyle="#ffe9a8";
-  ctx.fillText("+150",cx2,cy2+30);
+  ctx.fillText("+150",cx2,cy2+27);
   ctx.restore();}
  /* orbs */
  var oi0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
@@ -606,8 +609,8 @@ function draw(){
    ctx.font="15px serif";ctx.textAlign="center";ctx.fillText("⚡",ox,oy+5);}}
  /* start / boss-gate dots */
  var amt=dualAmt(G.progress);
- if(!G.started||G.gateHold||G.reviveHold){
-  var sy=anchorY(),dotLanes=amt>.12?[-1,1]:[0];
+ if(!G.started||G.gateHold||G.reviveHold||G.mergeHold){
+  var sy=anchorY(),dotLanes=(!G.mergeHold&&amt>.12)?[-1,1]:[0];
   dotLanes.forEach(function(lane){
    var held=fingerList().some(function(f){return f.lane===lane;});
    if(held&&G.started)return;
@@ -662,7 +665,7 @@ function laneTaken(lane){return fingerList().some(function(f){return f.lane===la
 cv.addEventListener("pointerdown",function(e){
  e.preventDefault();ensureAudio();
  if(!G||G.over||G.fingers[e.pointerId]||G.dead[e.pointerId])return;
- var amt=dualAmt(G.progress),need=amt>.12?2:1;
+ var amt=dualAmt(G.progress),need=G.mergeHold?1:(amt>.12?2:1);
  if(fingerList().length>=need)return;
  var x=e.clientX,y=e.clientY;
  var lane=need===2?(x<W/2?-1:1):0;
@@ -671,6 +674,9 @@ cv.addEventListener("pointerdown",function(e){
   var sx=centerX(G.progress,lane),sy=anchorY();
   if(Math.hypot(x-sx,y-sy)>Math.max(halfW(G.progress),72)){
    banner("👆 Start on the dot!","Glowing dot, then slide!",950);return;}
+ }else if(G.mergeHold){
+  if(Math.hypot(x-centerX(G.progress,0),y-anchorY())>Math.max(halfW(G.progress),72)){
+   banner("👆 On the dot!","One finger, glowing dot",950);return;}
  }else{
   var d=distAtY(y);
   if(Math.abs(x-centerX(d,lane))>halfW(d)+(G.gateHold?26:-8)){
@@ -681,8 +687,9 @@ cv.addEventListener("pointerdown",function(e){
  if(fingerList().length>=need){
   if(G.reviveHold&&need===1){G.reviveHold=false;banner("❤️ GO!","Extra life — keep going!",900);}
   if(!G.started){G.started=true;banner("GO!","Stay in the glow!",800);}
-  else if(need===2){startCountdown();}
-  if(need!==2||!G.started){G.running=true;G.graceUntil=G.t+.55;$("hint").hidden=G.demoDone;goBeep();}
+  else if(need===2){startCountdown(2);}
+  else if(G.mergeHold){startCountdown(1);}
+  if((need!==2&&!G.mergeHold)||!G.started){G.running=true;G.graceUntil=G.t+.55;$("hint").hidden=G.demoDone;goBeep();}
  }else{
   $("hint").hidden=false;
   $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";
@@ -703,7 +710,10 @@ function lift(e){
  delete G.fingers[e.pointerId];
  if(G.cdUntil){G.cdUntil=0;G.cdShown=0;G.running=false;}
  if(G.over)return;
- if(G.running||dualAmt(G.progress)>.30){G.running=false;
+ if(G.mergeHold){G.running=false;$("hint").hidden=false;
+  $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";
+  banner("🎉 BOSS DONE!","Congrats! Back to ONE finger 👆",60000);}
+ else if(G.running||dualAmt(G.progress)>.30){G.running=false;
   $("hint").hidden=false;
   var boss=dualAmt(G.progress)>.30;
   $("hint").textContent=boss?"⏸️ AUTO-PAUSED — both thumbs on the dots!":"⏸️ Paused — finger back in the path!";
@@ -723,15 +733,10 @@ $("play").onclick=function(){ensureAudio();startRun();};
 $("gear").onclick=function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ Settings</h2>"+
-  "<p>👆 Finger down on the glowing dot, slide to steer.<br>"+
-  "♾️ Endless — faster, narrower, wobblier.<br>"+
-  "◆ Checkpoints ding and deepen the theme.<br>"+
-  "👑 Boss sections split — TWO fingers, one per lane!<br>"+
-  "⏸️ It auto-pauses at the split — lift up, both thumbs on the dots, then 3 · 2 · 1 before GO.<br>"+
-  "⚡ Jut-out stars: +100 and a 2× speedrun boost!<br>"+
-  "🕳️ Bonus caves off the path: duck in for +150 and an extra life ❤️ — crash and you carry on from there!<br>"+
-  "💥 Touch a side = crash, back to the beginning.<br>"+
-  "⏸️ Lift your finger to pause.</p>"+
+  "<p>👆 Stay in the glow<br>👑 Boss: two thumbs (it pauses for you)<br>"+
+  "🎉 Boss done: pauses again — back to one finger<br>"+
+  "🕳️ Slim side caves: +150 and an extra life ❤️<br>"+
+  "⚡ Stars = 2× speedrun · 🎵 gates on the beat +25</p>"+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
   '<button class="ghostbtn" id="closeBtn">Done</button>';
  $("sheet").hidden=false;
@@ -745,10 +750,10 @@ if(window.JJHQMusic)JJHQMusic.start(TIERS[0].theme);
 window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress),
  score:scoreNow(),cp:G.cp,running:G.running,started:G.started,over:G.over,
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
- demoDone:G.demoDone,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
+ demoDone:G.demoDone,mergeHold:G.mergeHold,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
- anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
+ anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,bossLen:bossLen,bossCycle:bossCycle,cpGap:cpGap,dualAmt:dualAmt,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
  warp:function(d){if(!G)return;G.progress=d;
   G.cp=Math.max(0,Math.floor((d-demoEnd())/cpGap()));
   G.demoDone=d>=demoEnd();G.graceUntil=G.t+1;hud();}};
