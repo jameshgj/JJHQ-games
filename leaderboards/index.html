@@ -995,7 +995,7 @@ try{
   Object.keys(best).forEach(function(k){var e=best[k];
    (byLabel[e.label]=byLabel[e.label]||[]).push(e);
    var a=agg[e.key]||(agg[e.key]=
-     {name:e.name,total:0,games:0,crowns:0,crownGames:[]});
+     {name:e.name,key:e.key,total:0,games:0,crowns:0,crownGames:[]});
    a.total+=e.score;a.games++;});
   Object.keys(byLabel).forEach(function(l){
    var top=byLabel[l].slice().sort(function(x,y){return y.score-x.score;})[0];
@@ -1018,27 +1018,28 @@ try{
    if(jjhqScrubbed(cn))return; /* Player 60/test */
    var a=pt[ptKey]||(pt[ptKey]={name:cn,secs:0});
    a.secs+=(m.secs!=null?+m.secs||0:+r.score||0);});
-  var ptTop=Object.keys(pt).map(function(k){return pt[k];})
-    .sort(function(a,b){return b.secs-a.secs;})[0];
+  var maxG=Math.max.apply(null,list.map(function(a){return a.games;}).concat([1]));
+  var maxS=Math.max.apply(null,Object.keys(pt).map(function(k){return pt[k].secs;}).concat([1]));
+  list.forEach(function(a){var t=pt[a.key]||pt[a.name.toLowerCase()];
+   a.secs=(t&&t.secs)||0;a.combo=.5*(a.games/maxG)+.5*(a.secs/maxS);});
   var heroes=[];
   function add(award,title,who,val,detail){
    if(!who)return;
    heroes.push({award:award,title:title,name:who.name,val:val,
      detail:detail,silly:sillyFor(award,who.name)});}
-  var pTotal=pick("total"),pGames=pick("games"),pCrowns=pick("crowns");
+  var pTotal=pick("total"),pGames=pick("combo"),pCrowns=pick("crowns");
   add("awardCrown","Most points",pTotal,
     pTotal.total>=1000?Math.round(pTotal.total/1000)+"k":String(pTotal.total),
     Number(pTotal.total).toLocaleString("en-GB")+" pts · best in "+
       pTotal.games+" games");
-  add("awardGames","Most games",pGames,String(pGames.games),
-    "scored in "+pGames.games+" different games");
+  add("awardGames","Most games + time",pGames,
+    pGames.games+" games · "+fmtPlay(pGames.secs||0),
+    pGames.games+" different games · "+fmtPlay(pGames.secs||0)+
+    " playing — best mix of breadth and time");
   add("awardTrophy","Most leaderboards",pCrowns,String(pCrowns.crowns),
     "top of "+pCrowns.crowns+(pCrowns.crowns===1?" leaderboard":" leaderboards")+
     (pCrowns.crownGames&&pCrowns.crownGames.length?
       ": "+pCrowns.crownGames.join(", "):""));
-  if(ptTop&&ptTop.secs>=120)
-    add("awardTime","Most time playing",ptTop,fmtPlay(ptTop.secs),
-      fmtPlay(ptTop.secs)+" of gameplay");
   paint(heroes);
   try{var old=JSON.parse(localStorage.getItem(
       "jjhq_honours_cache_v3")||"null")||{};
