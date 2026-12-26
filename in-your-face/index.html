@@ -263,23 +263,23 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
    combos, particles, dodge rounds. Video never leaves the phone. */
 var $=function(id){return document.getElementById(id);};
 var LEVELS=[
- {name:"Apple Orchard",icon:"🍎",goal:150,time:45,spawn:900,speed:.155,bad:.17,theme:"face1",filter:"crown",
+ {name:"Apple Orchard",icon:"🍎",goal:150,time:45,spawn:900,speed:.155,badRate:.17,theme:"face1",filter:"crown",
   tint:"rgba(74,110,82,.18)",frame:"#8fae94",deco:["🍎","🌳","🍓","🦋"],
   good:[["🍎",10],["🍓",15],["🍌",10],["🍇",15],["🥕",10],["🍐",15]],
   bad:[["🧦",-15],["🧅",-10]],scale:[523,587,659,784,880,1047],step:300,wave:"triangle"},
- {name:"Donut Disco",icon:"🍩",goal:230,time:45,spawn:800,speed:.185,bad:.23,theme:"face2",filter:"shades",
+ {name:"Donut Disco",icon:"🍩",goal:230,time:45,spawn:800,speed:.185,badRate:.23,theme:"face2",filter:"shades",
   tint:"rgba(122,58,92,.20)",frame:"#c98aa6",deco:["🍩","🪩","🧁","✨"],
   good:[["🍩",20],["🧁",20],["🍦",20],["🍬",15],["🍓",15],["🍪",15]],
   bad:[["🧦",-15],["👞",-20],["🧅",-10]],scale:[440,523,587,659,784,880],step:265,wave:"square"},
- {name:"Pizza Party",icon:"🍕",goal:320,time:45,spawn:720,speed:.215,bad:.27,theme:"face3",filter:"party",
+ {name:"Pizza Party",icon:"🍕",goal:320,time:45,spawn:720,speed:.215,badRate:.27,theme:"face3",filter:"party",
   tint:"rgba(160,96,52,.18)",frame:"#d9a05b",deco:["🍕","🎉","🧀","🎈"],
   good:[["🍕",25],["🍔",25],["🧀",15],["🌮",20],["🍟",15],["🍩",20]],
   bad:[["🧦",-15],["👞",-20],["🕷️",-25]],scale:[494,587,740,880,988,1175],step:245,wave:"triangle"},
- {name:"Candy Carnival",icon:"🍭",goal:410,time:45,spawn:650,speed:.245,bad:.31,theme:"face4",filter:"clown",
+ {name:"Candy Carnival",icon:"🍭",goal:410,time:45,spawn:650,speed:.245,badRate:.31,theme:"face4",filter:"clown",
   tint:"rgba(82,62,122,.22)",frame:"#a793c9",deco:["🍭","🎪","🍫","🎠"],
   good:[["🍭",25],["🍫",20],["🍪",15],["🍰",25],["🍬",15],["🍦",20]],
   bad:[["🪳",-25],["🧦",-15],["🕷️",-25],["👞",-20]],scale:[587,659,784,880,1047,1175],step:225,wave:"square"},
- {name:"Spooky Snacks",icon:"👻",goal:500,time:45,spawn:580,speed:.275,bad:.35,theme:"face5",filter:"cat",
+ {name:"Spooky Snacks",icon:"👻",goal:500,time:45,spawn:580,speed:.275,badRate:.35,theme:"face5",filter:"cat",
   tint:"rgba(24,58,64,.28)",frame:"#7fb5ad",deco:["👻","🎃","🦇","🌙"],
   good:[["🍬",20],["🍫",20],["🍩",20],["🍎",15],["🧁",25],["🍭",25]],
   bad:[["🕷️",-25],["🪳",-25],["💀",-30],["🧦",-15]],scale:[392,466,587,698,784,932],step:255,wave:"sawtooth"}
@@ -302,7 +302,7 @@ var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[]
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
   chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
   dodgeUntil:0,nextDodge:0,clearUntil:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
-  photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0};
+  photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0,heatWarned:false};
 var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
 /* ---- audio ---- */
@@ -350,6 +350,12 @@ function hud(){$("score").textContent=state.score;
  $("goalFill").style.width=Math.min(100,state.score/state.lv.goal*100)+"%";
  $("goalNum").textContent=state.score>=state.lv.goal?"◎ DONE!":"◎ "+state.lv.goal;}
 
+/* Progressive heat (James): the longer a level runs, the harder it is
+   to keep your lives — faster food, more yuck, quicker/more frequent
+   bombs. Gentle first third, full heat by the final seconds. */
+function heat(){var f=1-state.time/state.lv.time;
+ return Math.max(0,Math.min(1,(f-.22)/.68));}
+
 /* ---- silliest-face photo (James): random moments + widest mouth wins.
    Composite stays in memory on this phone — never uploaded or stored;
    sharing happens only if the player taps Share on the finish card. */
@@ -358,24 +364,33 @@ function photoScoreNow(){
   (performance.now()<state.surgeUntil?2:0)+(state.combo>=4?1:0);}
 function capturePhoto(score){
  var v=$("cam");if(!state.face||v.readyState<2||!v.videoWidth)return false;
- var PW=720,PH=960,c=document.createElement("canvas");c.width=PW;c.height=PH;
+ /* No upscale past the camera (James: screenshot upscaled too much):
+    output at most 540x720, and never larger than the source crop. */
+ var PW=Math.min(540,Math.round(v.videoHeight*.75)),PH=Math.round(PW*4/3);
+ var c=document.createElement("canvas");c.width=PW;c.height=PH;
  var x=c.getContext("2d");
  var sc=Math.max(PW/v.videoWidth,PH/v.videoHeight),dw=v.videoWidth*sc,dh=v.videoHeight*sc;
  x.save();x.translate(PW,0);x.scale(-1,1); /* mirror like the game view */
  x.drawImage(v,(PW-dw)/2,(PH-dh)/2,dw,dh);x.restore();
- var fx=$("fx"),fs=Math.max(PW/fx.width,PH/fx.height),fw=fx.width*fs,fh=fx.height*fs;
- x.drawImage(fx,(PW-fw)/2,(PH-fh)/2,fw,fh); /* filter, food, frame */
- var grad=x.createLinearGradient(0,PH-118,0,PH);
+ var fx=$("fx");
+ /* Clean photo (James): ONLY the silly face filter + frame — no CHOMP!
+    sign, countdown, mouth ring, food, score floats or corner deco
+    obscuring the face. Rendered fresh, not copied from the game canvas. */
+ var oc=document.createElement("canvas");oc.width=fx.width;oc.height=fx.height;
+ drawScene(oc.getContext("2d"),fx.width,fx.height,performance.now(),true);
+ var fs=Math.max(PW/fx.width,PH/fx.height),fw=fx.width*fs,fh=fx.height*fs;
+ x.drawImage(oc,(PW-fw)/2,(PH-fh)/2,fw,fh);
+ var grad=x.createLinearGradient(0,PH-88,0,PH);
  grad.addColorStop(0,"rgba(23,11,51,0)");grad.addColorStop(1,"rgba(23,11,51,.92)");
- x.fillStyle=grad;x.fillRect(0,PH-118,PW,118);
+ x.fillStyle=grad;x.fillRect(0,PH-88,PW,88);
  x.textBaseline="alphabetic";
- x.font="900 44px 'Baloo 2',sans-serif";x.textAlign="left";
+ x.font="900 "+Math.round(33*PW/540)+"px 'Baloo 2',sans-serif";x.textAlign="left";
  x.fillStyle="#ffd93b";x.strokeStyle="rgba(43,33,64,.9)";x.lineWidth=7;
- x.strokeText("IN YOUR FACE! 😮",26,PH-48);x.fillText("IN YOUR FACE! 😮",26,PH-48);
- x.font="800 27px 'Baloo 2',sans-serif";x.fillStyle="#fff";
- x.fillText(state.lv.icon+" "+state.lv.name+" · "+FILTER_NAMES[state.filter],28,PH-14);
- x.textAlign="right";x.font="900 40px 'Baloo 2',sans-serif";x.fillStyle="#ffe066";
- x.strokeText(""+state.score,PW-26,PH-48);x.fillText(""+state.score,PW-26,PH-48);
+ x.strokeText("IN YOUR FACE! 😮",20,PH-36);x.fillText("IN YOUR FACE! 😮",20,PH-36);
+ x.font="800 "+Math.round(20*PW/540)+"px 'Baloo 2',sans-serif";x.fillStyle="#fff";
+ x.fillText(state.lv.icon+" "+state.lv.name+" · "+FILTER_NAMES[state.filter],21,PH-11);
+ x.textAlign="right";x.font="900 "+Math.round(30*PW/540)+"px 'Baloo 2',sans-serif";x.fillStyle="#ffe066";
+ x.strokeText(""+state.score,PW-20,PH-36);x.fillText(""+state.score,PW-20,PH-36);
  c.toBlob(function(blob){
   if(!blob||score<state.photoScore)return;
   if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
@@ -453,12 +468,12 @@ function pumpMesh(){if(!state.playing)return;
 
 /* ---- gameplay ---- */
 function spawn(){
- var golden=Math.random()<.045;
- var bad=!golden&&Math.random()<state.lv.bad;
+ var h=heat(),golden=Math.random()<.045;
+ var bad=!golden&&Math.random()<Math.min(.55,state.lv.badRate+h*.13);
  var pool=bad?state.lv.bad:state.lv.good;
  var pick=golden?["⭐",50]:pool[Math.floor(Math.random()*pool.length)];
  state.items.push({emoji:pick[0],pts:pick[1],bad:bad,golden:golden,
-  x:.12+Math.random()*.76,y:-.07,vy:state.lv.speed*(0.85+Math.random()*.4),
+  x:.12+Math.random()*.76,y:-.07,vy:state.lv.speed*(1+h*.5)*(0.85+Math.random()*.4),
   vx:(Math.random()-.5)*.05,rot:(Math.random()-.5)*.5,vr:(Math.random()-.5)*1.6,
   size:golden?58:46+Math.random()*20,primed:0,bonked:false,wob:Math.random()*7});}
 function mouthPx(W,H){return state.face?{x:state.face.mouth.x*W,y:state.face.mouth.y*H,
@@ -784,7 +799,7 @@ function drawFilter(ctx,W,H){
  ctx.restore();
 }
 
-function drawScene(ctx,W,H,now){
+function drawScene(ctx,W,H,now,clean){
  var lv=state.lv;
  ctx.fillStyle=lv.tint;ctx.fillRect(0,0,W,H);
  /* themed frame + corner deco */
@@ -792,19 +807,20 @@ function drawScene(ctx,W,H,now){
  ctx.strokeRect(7,7,W-14,H-14);ctx.lineWidth=1.2;ctx.globalAlpha=.45;
  ctx.strokeRect(14,14,W-28,H-28);ctx.globalAlpha=.85;
  var bobY=Math.sin(now/420)*5;
+ if(!clean)
  [[lv.deco[0],36,122+bobY],[lv.deco[1],W-36,122-bobY],
   [lv.deco[2],36,H-112-bobY],[lv.deco[3],W-36,H-112+bobY]].forEach(function(q){
    ctx.save();ctx.translate(q[1],q[2]);drawIcon(ctx,q[0],42);ctx.restore();});
  ctx.globalAlpha=1;
  drawFilter(ctx,W,H);
- if(performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
+ if(!clean&&performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
   var scx=state.face.cx*W,scy=(state.face.top.y+state.face.chin.y)/2*H;
   var sr=Math.max(state.face.w*W,state.face.h*H)*.78;
   ctx.font="30px serif";ctx.textAlign="center";ctx.textBaseline="middle";
   for(var si=0;si<8;si++){var sa=performance.now()/260+si*Math.PI/4;
    ctx.fillText(si%2?"⭐":"🌀",scx+Math.cos(sa)*sr,scy+Math.sin(sa)*sr);}}
  /* mouth ring: green = open & ready, gold = food primed, CHOMP! */
- var m=mouthPx(W,H);
+ var m=clean?null:mouthPx(W,H); /* no mouth ring / CHOMP! in the photo */
  if(m){ctx.save();
   var primed=!!state.primed,open=state.wasOpen;
   ctx.strokeStyle=primed?"#ffd93b":(open?"#7CFC98":"rgba(255,255,255,.6)");
@@ -825,6 +841,9 @@ function loop(ts){
  var now=performance.now(),cv=$("fx"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
  state.time-=dt;$("time").textContent=Math.max(0,Math.ceil(state.time));
  if(state.time<=0)return finish();
+ var h=heat();
+ if(h>.45&&!state.heatWarned){state.heatWarned=true;
+  banner("🔥 SPEEDING UP!","Faster food — guard your lives!",1300);boing();}
  /* filter auto-rotate so the silly face keeps changing */
  if(now>state.filterAt){state.filterAt=now+6000+Math.random()*2500;
   var pool=FILTERS.filter(function(x){return x!==state.filter;});
@@ -835,12 +854,12 @@ function loop(ts){
   state.surgeUntil=now+2600;banner("🤪 SILLY SURGE!","Don't get distracted!",1000);boing();}
  var dodging=now<state.dodgeUntil;
  if(!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
-  state.dodgeUntil=now+2800;state.nextDodge=now+12500+Math.random()*5500;dodging=true;
+  state.dodgeUntil=now+2800;state.nextDodge=now+(12500-h*4500)+Math.random()*(5500-h*2000);dodging=true;
   state.dodgeFaceSeen=false;
   setAlert("danger","💣 BOMB COMING — DUCK!");
   tone(392,.2,0,"square",.12);tone(392,.2,.25,"square",.12);tone(587,.3,.5,"square",.12);
   for(var i=0;i<5;i++)state.items.push({emoji:"💣",pts:-20,bad:true,dodge:true,
-   x:.14+i*.18,y:-.07-i*.06,vy:.36,vx:0,rot:0,vr:1.4,size:54,wob:i});}
+   x:.14+i*.18,y:-.07-i*.06,vy:.36+h*.16,vx:0,rot:0,vr:1.4,size:54,wob:i});}
  if(dodging&&state.face)state.dodgeFaceSeen=true;
  if(!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
   state.dodgeUntil=0;state.clearUntil=now+1300;setAlert("clear","✅ ALL CLEAR!");
@@ -852,7 +871,7 @@ function loop(ts){
  if(now>state.nextPhotoAt&&!dodging){state.nextPhotoAt=now+6000+Math.random()*5000;
   maybePhoto(true);} /* random moment — widest mouth still wins */
  if(now>state.spawnAt&&!dodging){spawn();
-  state.spawnAt=now+state.lv.spawn*(0.75+Math.random()*.55);}
+  state.spawnAt=now+state.lv.spawn*(1-h*.38)*(0.75+Math.random()*.55);}
  ctx.clearRect(0,0,W,H);
  ctx.save();
  if(state.shake>0){ctx.translate((Math.random()-.5)*14*state.shake,(Math.random()-.5)*10*state.shake);
@@ -872,7 +891,7 @@ function loop(ts){
    if(cdN!==it.tickShown){it.tickShown=cdN;tickSound(cdN);}
    $("chew").textContent="😬 CHOMP! "+cdN;
    if(m){it.x=m.x/W;it.y=m.y/H;}
-   it.rot=Math.sin(now/60)*.25;it.shrink=Math.max(.45,remain/3000);
+   it.rot=Math.sin(now/60)*.25;it.shrink=Math.max(.45,remain/(it.primedTotal||3000));
   }else{
    it.y+=it.vy*dt;it.x+=it.vx*dt;it.rot+=it.vr*dt;
    if(it.bonked)it.vy+=.9*dt;
@@ -884,14 +903,14 @@ function loop(ts){
   ctx.shadowBlur=it.golden?30:13;
   drawIcon(ctx,it.emoji,it.size*1.18);ctx.restore();
   if(it.primed){
-   var rem2=Math.max(0,it.primed-now),frac=rem2/3000,cd2=Math.max(1,Math.ceil(rem2/1000));
+   var rem2=Math.max(0,it.primed-now),frac=rem2/(it.primedTotal||3000),cd2=Math.max(1,Math.ceil(rem2/1000));
    ctx.save();
    ctx.beginPath();ctx.arc(x,y,44,0,7);
    ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=6;ctx.stroke();
    ctx.beginPath();ctx.arc(x,y,44,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);
    ctx.strokeStyle=cd2===1?"#ff8fab":"#f3d27a";ctx.lineWidth=6;ctx.lineCap="round";
    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;ctx.stroke();ctx.shadowBlur=0;
-   ctx.font="900 30px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+   ctx.font="900 "+Math.round(30*PW/540)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
    ctx.fillStyle=cd2===1?"#ff8fab":"#ffe9a8";ctx.strokeStyle="rgba(18,14,30,.9)";ctx.lineWidth=6;
    ctx.strokeText(cd2,x,y-62);ctx.fillText(cd2,x,y-62);
    ctx.restore();
@@ -907,7 +926,7 @@ function loop(ts){
     bonk(it,x,y,false);return true;}
    /* good food: needs an OPEN mouth to catch, then a chomp to eat */
    if(state.wasOpen&&!state.primed&&!it.spent){
-    it.primed=now+3000;it.tickShown=3;state.primed=it;
+    it.primed=now+(3000-heat()*600);it.primedTotal=it.primed-now;it.tickShown=3;state.primed=it;
     tone(660,.12,0,"sine",.1,990);tickSound(3);
     banner("😬 IN YOUR MOUTH!","CHOMP! 3 · 2 · 1…",800);
     return true;}
@@ -929,7 +948,7 @@ function loop(ts){
  state.floats=state.floats.filter(function(fl){
   fl.t+=dt;if(fl.t>1.05)return false;
   ctx.save();ctx.globalAlpha=1-fl.t/1.05;
-  ctx.font="900 30px 'Baloo 2',sans-serif";ctx.textAlign="center";
+  ctx.font="900 "+Math.round(30*PW/540)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.strokeStyle="rgba(43,33,64,.9)";ctx.lineWidth=6;
   var fy=fl.y-fl.t*72;ctx.strokeText(fl.txt,fl.x,fy);
   ctx.fillStyle=fl.col;ctx.fillText(fl.txt,fl.x,fy);ctx.restore();return true;});
@@ -1028,6 +1047,7 @@ function startGame(){
   state.filter=state.lv.filter;state.filterBorn=performance.now();state.filterAt=performance.now()+7000;state.nextSurge=performance.now()+12000;state.surgeUntil=0;
   if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
   state.photo=null;state.photoScore=-1;state.photoAt=0;
+  state.heatWarned=false;
   state.nextPhotoAt=performance.now()+5000+Math.random()*4000;
   state.spawnAt=performance.now()+650;
   state.nextDodge=performance.now()+14000;state.dodgeUntil=0;state.clearUntil=0;setAlert("","");
@@ -1062,7 +1082,7 @@ $("gear").addEventListener("click",function(){
 $("play").addEventListener("click",startGame);
 renderEntry();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed};
+window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed,heat:heat,drawScene:drawScene};
 </script>
 <script src="../updates.js" defer></script>
 </body></html>
