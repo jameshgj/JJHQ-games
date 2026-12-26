@@ -26,6 +26,17 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
  font-size:clamp(38px,11vw,72px);font-weight:900;line-height:1.02;text-shadow:0 4px 0 rgba(0,0,0,.35);
  opacity:0;transition:opacity .16s,transform .16s;pointer-events:none;width:94vw}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#alert{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0;transition:opacity .15s;
+ border:10px solid transparent;border-radius:18px}
+#alert.on{opacity:1}
+#alert.danger{border-color:#ff3b30;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 0 46px rgba(255,59,48,.75);animation:alertPulse .45s ease-in-out infinite alternate}
+#alert.clear{border-color:#2ecc71;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 0 46px rgba(46,204,113,.65)}
+@keyframes alertPulse{from{border-color:#ff3b30}to{border-color:#ffb3ab}}
+#alertLabel{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 104px);transform:translateX(-50%);
+ white-space:nowrap;font-size:clamp(19px,5.4vw,32px);max-width:94vw;font-weight:900;letter-spacing:.4px;color:#fff;
+ padding:8px 20px;border-radius:999px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+#alert.danger #alertLabel{background:#d9261c;border:3px solid #fff}
+#alert.clear #alertLabel{background:#159947;border:3px solid #fff}
 #banner small{display:inline-block;font-size:clamp(16px,4.6vw,25px);color:#ffe9a8;background:rgba(18,14,30,.78);border:1.5px solid rgba(255,233,168,.55);backdrop-filter:blur(5px);
  margin-top:8px;padding:4px 18px;border-radius:999px;text-shadow:none}
 #entry{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -91,6 +102,7 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <div id="goalbar" hidden><span id="lvLabel">🍎 1</span>
     <span id="goalTrack"><span id="goalFill" style="display:block"></span></span><span id="goalNum">🎯 150</span></div>
   <div id="banner" aria-live="polite"></div>
+  <div id="alert" aria-live="assertive"><span id="alertLabel"></span></div>
   <span class="pill" id="chew" hidden>😮 open wide!</span>
   <div id="entry">
     <div class="chrome">
@@ -165,7 +177,7 @@ var sel=Math.min(store.get("iyf_level",0),unlocked-1);
 var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[],
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
   chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
-  dodgeUntil:0,nextDodge:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
+  dodgeUntil:0,nextDodge:0,clearUntil:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
   photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0};
 var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
@@ -206,6 +218,7 @@ function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){
 function banner(main,sub,ms){var b=$("banner");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
+function setAlert(kind,text){var a=$("alert");a.className=kind?"on "+kind:"";$("alertLabel").textContent=text||"";}
 function hud(){$("score").textContent=state.score;
  $("lives").textContent="❤️".repeat(Math.max(state.lives,0))+"🖤".repeat(3-Math.max(state.lives,0));
  var mult=1+Math.floor(state.combo/4);
@@ -551,15 +564,18 @@ function loop(ts){
  if(!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
   state.dodgeUntil=now+2800;state.nextDodge=now+12500+Math.random()*5500;dodging=true;
   state.dodgeFaceSeen=false;
-  banner("🙈 DODGE!","Duck out of frame!",1700);
+  setAlert("danger","💣 BOMB COMING — DUCK!");
   tone(392,.2,0,"square",.12);tone(392,.2,.25,"square",.12);tone(587,.3,.5,"square",.12);
   for(var i=0;i<5;i++)state.items.push({emoji:"💣",pts:-20,bad:true,dodge:true,
    x:.14+i*.18,y:-.07-i*.06,vy:.36,vx:0,rot:0,vr:1.4,size:54,wob:i});}
  if(dodging&&state.face)state.dodgeFaceSeen=true;
  if(!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
-  state.dodgeUntil=0;
+  state.dodgeUntil=0;state.clearUntil=now+1300;setAlert("clear","✅ ALL CLEAR!");
+  tone(784,.18,0,"sine",.11);tone(1047,.28,.12,"sine",.11);
   if(!state.dodgeFaceSeen){state.score+=30;floatText("dodged +30","#bfe6ff");
-   banner("🙈 DODGED!","+30",900);tone(880,.2,0,"sine",.11);tone(1175,.3,.12,"sine",.11);hud();}}
+   hud();}
+  }
+ if(state.clearUntil&&now>=state.clearUntil){state.clearUntil=0;setAlert("","");}
  if(now>state.nextPhotoAt&&!dodging){state.nextPhotoAt=now+6000+Math.random()*5000;
   maybePhoto(true);} /* random moment — widest mouth still wins */
  if(now>state.spawnAt&&!dodging){spawn();
@@ -645,7 +661,7 @@ function loop(ts){
   var fy=fl.y-fl.t*72;ctx.strokeText(fl.txt,fl.x,fy);
   ctx.fillStyle=fl.col;ctx.fillText(fl.txt,fl.x,fy);ctx.restore();return true;});
  ctx.restore();
- if(!state.face&&state.playing&&!dodging)banner("👀 WHERE ARE YOU?","Face in frame!",750);
+ if(!state.face&&state.playing&&!dodging&&!(state.clearUntil&&now<state.clearUntil))banner("👀 WHERE ARE YOU?","Face in frame!",750);
  requestAnimationFrame(loop);
 }
 function resize(){var cv=$("fx");cv.width=innerWidth;cv.height=innerHeight;}
@@ -665,7 +681,7 @@ function renderEntry(){
  $("best").textContent="🏆 "+LEVELS[sel].name+" · goal "+LEVELS[sel].goal+
   " · best "+(bests[sel]||0);}
 function finish(){
- if(!state.playing)return;state.playing=false;
+ if(!state.playing)return;state.playing=false;setAlert("","");
  var lv=state.lv,win=state.score>=lv.goal;
  if(!bests[state.lvIdx]||state.score>bests[state.lvIdx])bests[state.lvIdx]=state.score;
  store.set("iyf_bests",bests);
@@ -740,7 +756,7 @@ function startGame(){
   state.photo=null;state.photoScore=-1;state.photoAt=0;
   state.nextPhotoAt=performance.now()+5000+Math.random()*4000;
   state.spawnAt=performance.now()+650;
-  state.nextDodge=performance.now()+14000;state.dodgeUntil=0;
+  state.nextDodge=performance.now()+14000;state.dodgeUntil=0;state.clearUntil=0;setAlert("","");
   state.lastTs=performance.now();
   $("time").textContent=state.lv.time;
   $("lvLabel").textContent=state.lv.icon+" "+(sel+1)+" "+state.lv.name;
