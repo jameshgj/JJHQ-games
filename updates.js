@@ -2,7 +2,8 @@
    Tags persist per device until that person actually plays the game —
    no date expiry. Tag wording follows the game, not the player
    (James, 24 Dec 2026 audit): a brand-new game (kind:"new") is
-   ✨ NEW! for everyone; an old game with an update (kind:"updated")
+   ✨ NEW! for everyone (kind:"super" = 🚀 SUPER NEW!, released today);
+   an old game with an update (kind:"updated")
    is 🔄 UPDATED! for everyone, even first-time players — never NEW.
    NEW and UPDATED badges also stay up for their first couple of days
    (keepUntil) even after that device plays, so a just-released or
@@ -200,11 +201,11 @@ try{
   (document.head||document.documentElement).appendChild(stX);
 }catch(e){}
 var UPDATES={
-  "fingering-it":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
-    title:"✨ New game — Fingering It is live!",
+  "fingering-it":{id:"2026-12-26-released",kind:"super",keepUntil:"2026-12-29",
+    title:"🚀 SUPER NEW game — Fingering It is live!",
     text:"One finger in the neon maze — boss tunnels need two thumbs!"},
-  "in-your-face":{id:"2026-12-26-released",kind:"new",keepUntil:"2026-12-29",
-    title:"✨ New game — In Your Face is live!",
+  "in-your-face":{id:"2026-12-26-released",kind:"super",keepUntil:"2026-12-29",
+    title:"🚀 SUPER NEW game — In Your Face is live!",
     text:"Your face is the controller — open wide, CHOMP, dodge the bombs!"}
 };
 
@@ -1317,8 +1318,8 @@ function playedBefore(slug,u){
   return false;
 }
 function effectiveKind(slug,u){
-  /* Old game = UPDATED, new game = NEW, for every player. */
-  return u.kind==="new"?"new":"updated";
+  /* Old game = UPDATED, new game = NEW, just-released = SUPER NEW. */
+  return u.kind==="super"?"super":(u.kind==="new"?"new":"updated");
 }
 function keepNew(u){
   if(!u||!u.keepUntil)return false;
@@ -1339,7 +1340,7 @@ if(!slug){
       tile._base=i;
       var s=tile.getAttribute("data-update"),u=s?UPDATES[s]:null;
       var soon=tile.classList.contains("coming-soon");
-      var badge=tile.querySelector(".badge-new,.badge-updated");
+      var badge=tile.querySelector(".badge-new,.badge-updated,.badge-super");
       var flavour=tile.querySelector(".badge-flavour");
       if(soon||!u||(getSeen(s)===u.id&&!keepNew(u))){
         if(badge)badge.style.display="none";
@@ -1349,15 +1350,16 @@ if(!slug){
       }
       var kind=effectiveKind(s,u);
       if(badge){
-        badge.className="badge "+(kind==="new"?"badge-new":"badge-updated");
-        badge.textContent=kind==="new"?"✨ NEW!":"🔄 UPDATED!";
+        badge.className="badge "+(kind==="super"?"badge-super":kind==="new"?"badge-new":"badge-updated");
+        badge.textContent=kind==="super"?"🚀 SUPER NEW!":kind==="new"?"✨ NEW!":"🔄 UPDATED!";
         badge.style.display="";
       }
       if(flavour)flavour.hidden=true;
       var label=tile.getAttribute("aria-label");
       if(label)tile.setAttribute("aria-label",
-        label.replace(/updated|new game/i,kind==="new"?"new game":"updated"));
-      tile._rank=soon?3:(kind==="new"?0:1);
+        label.replace(/super new game|updated|new game/i,
+          kind==="super"?"super new game":kind==="new"?"new game":"updated"));
+      tile._rank=soon?3:(kind==="new"||kind==="super"?0:1);
       if(!soon)tile.addEventListener("click",function(){
         record("jjhq_clicked_",s,u.id);
       });

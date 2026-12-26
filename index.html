@@ -178,6 +178,14 @@
     box-shadow:0 3px 0 rgba(0,0,0,.25); transform-origin:center; animation:newWiggle 1.6s ease-in-out infinite; }
   @keyframes newWiggle{ 0%,100%{ transform:rotate(4deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.06); } }
   @media (prefers-reduced-motion:reduce){ .badge-new{ animation:none; } }
+  /* SUPER NEW tag (James, 26 Dec 2026): Fingering It + In Your Face
+     released today — hotter than plain NEW, magenta-to-orange rocket. */
+  .badge.badge-super{ background:linear-gradient(135deg,#ff2e88,#ff7a18); color:#fff; letter-spacing:.2px;
+    box-shadow:0 3px 0 rgba(0,0,0,.25),0 0 12px rgba(255,46,136,.55); transform-origin:center;
+    animation:superPulse 1.3s ease-in-out infinite; }
+  @keyframes superPulse{ 0%,100%{ transform:rotate(3deg) scale(1); } 50%{ transform:rotate(-2deg) scale(1.08); } }
+  body .wrap .t-face .badge.badge-super,body .wrap .t-fingering .badge.badge-super{ font-size:11px; padding:4px 6px; }
+  @media (prefers-reduced-motion:reduce){ .badge-super{ animation:none; } }
   /* UPDATED tag (James, 24 Dec 2026): teal sibling of NEW; replaces the
      flavour badge while an update is fresh, hides once seen in-game */
   .badge.badge-updated{ background:linear-gradient(135deg,#12c2a0,#0b8fb8); color:#fff; letter-spacing:.4px;
@@ -1548,7 +1556,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
   <h2 class="games">🎮 Games</h2>
   <div class="grid">
 
-    <a class="tile t-fingering" target="_top" data-update="fingering-it" href="https://jameshgj.github.io/JJHQ-games/fingering-it/" aria-label="Fingering It — new game!">
+    <a class="tile t-fingering" target="_top" data-update="fingering-it" href="https://jameshgj.github.io/JJHQ-games/fingering-it/" aria-label="Fingering It — super new game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <rect width="200" height="110" fill="#120735"/>
@@ -1573,10 +1581,10 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">Fingering It</span>
           <span class="desc">One finger. Two-thumb bosses.</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">👆 maze</span></span>
+          <span class="badges"><span class="badge badge-super">🚀 SUPER NEW!</span><span class="badge badge-flavour" hidden>👆 maze</span></span>
       </span>
     </a>
-    <a class="tile t-face" target="_top" data-update="in-your-face" href="https://jameshgj.github.io/JJHQ-games/in-your-face/" aria-label="In Your Face — new game!">
+    <a class="tile t-face" target="_top" data-update="in-your-face" href="https://jameshgj.github.io/JJHQ-games/in-your-face/" aria-label="In Your Face — super new game!">
       <span class="face">
           <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110">
             <rect width="200" height="110" fill="#241735"/>
@@ -1606,7 +1614,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           </svg></span>
           <span class="title">In Your Face!</span>
           <span class="desc">Dodge. Chomp. Yum yum.</span>
-          <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge">📷 face cam</span></span>
+          <span class="badges"><span class="badge badge-super">🚀 SUPER NEW!</span><span class="badge badge-flavour" hidden>📷 face cam</span></span>
       </span>
     </a>
     <a class="tile t-battleships" target="_top" href="https://jameshgj.github.io/JJHQ-games/north-pole-battleships/" aria-label="North Pole Battleships — live competitive game!">
