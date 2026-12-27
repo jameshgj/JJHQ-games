@@ -688,7 +688,7 @@ function loop(ts){
    G.floaters.push({x:caveX(cc),y:yAtDist(cc.d),text:"+6 EXTRA LIFE!",t:G.t,big:true});
    banner("BONUS CAVE!","+6 · extra life ("+G.lives+")",2100);hud();}
   /* beat-synced gates: cross on the beat for +25 */
-  var bpm=[100,104,96,108,112,116][G.tier]||76,beat=(G.t*bpm/60)%1;
+  var bpm=[112,116,108,120,124,128][G.tier]||76,beat=(G.t*bpm/60)%1;
   var gi=Math.floor((G.progress-demoEnd())/(cpGap()/2));
   if(gi>G.gateIdx&&G.progress>demoEnd()){G.gateIdx=gi;
    if(beat<.45){G.bonus+=25;zap(1200,2400,.16,.05);
@@ -1034,7 +1034,7 @@ function draw(){
   ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.fillStyle="#fff";ctx.fillText("◆ "+c,W/2,cy-14);}
  /* beat gates: neon posts pulse open on the beat */
- var bpm2=[100,104,96,108,112,116][G.tier]||76,beat2=(G.t*bpm2/60)%1;
+ var bpm2=[112,116,108,120,124,128][G.tier]||76,beat2=(G.t*bpm2/60)%1;
  var open=.45+.55*Math.abs(Math.sin(beat2*Math.PI));
  var gStart=Math.max(1,Math.floor((G.progress-H-demoEnd())/(cpGap()/2)));
  for(var gg=gStart;gg<gStart+5;gg++){var gd=demoEnd()+gg*cpGap()/2,gy=yAtDist(gd);

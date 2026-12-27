@@ -267,24 +267,24 @@ setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive
 var M=function(m){return 440*Math.pow(2,(m-69)/12)};
 /* chords: [bassMidi, [chordMidi...]]  melody bars: [beat,midi,beats] */
 var T={
-battleships:{bpm:94,bpb:4,lead:"reed",accomp:"pluck",pad:"strings",perc:"sleigh",bed:"sea",wet:.32,decay:2.6,duck:.18,
- chords:[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[38,[50,53,57]],[43,[55,59,62]]],
- mel:[[[0,64,1],[1,67,1],[2,72,1.5],[3.5,71,.5]],[[0,69,1.5],[1.5,67,.5],[2,64,1],[3,62,1]],[[0,65,1],[1,69,1],[2,72,1],[3,69,1]],[[0,71,1.5],[1.5,74,.5],[2,72,1],[3,67,1]],[[0,64,1],[1,67,1],[2,72,2]],[[0,69,1],[1,72,1],[2,71,1],[3,69,1]],[[0,65,1.5],[1.5,64,.5],[2,62,1],[3,65,1]],[[0,67,1],[1,71,1],[2,74,1],[3,71,1]]]},
-brighton:{bpm:132,bpb:3,lead:"reed",accomp:"pluck",pad:"strings",perc:"shaker",bed:"sea",wet:.28,decay:2.2,duck:.22,
- chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[43,[55,59,62]],[52,[59,64,67]],[48,[60,64,67]],[50,[57,62,66]]],
- mel:[[[0,71,1],[1,74,1],[2,79,1]],[[0,76,1.5],[1.5,74,.5],[2,72,1]],[[0,71,1],[1,74,1],[2,71,1]],[[0,69,2],[2,66,1]],[[0,71,1],[1,74,1],[2,79,1]],[[0,81,1.5],[1.5,79,.5],[2,76,1]],[[0,74,1],[1,72,1],[2,71,1]],[[0,74,3]]]},
-critter:{bpm:104,bpb:4,lead:"flute",accomp:"marimba",pad:"strings",perc:"wood",bed:"wind",wet:.3,decay:2.4,duck:.2,
- chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
- mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1.5],[1.5,71,.5],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1.5],[3.5,74,.5]],[[0,72,2],[2,69,1],[3,65,1]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]},
-elf:{bpm:112,bpb:4,swing:.16,lead:"organ",accomp:"piano",pad:"strings",perc:"brush",bed:null,wet:.24,decay:1.8,duck:.22,walk:true,
- chords:[[41,[53,57,60]],[46,[58,62,65]],[41,[53,57,60]],[48,[55,60,64]],[41,[53,57,60]],[46,[58,62,65]],[43,[55,59,62]],[48,[55,60,64]]],
- mel:[[[0,65,1],[1,69,1],[2,72,1],[3,69,1]],[[0,70,1],[1,74,1],[2,72,1],[3,70,1]],[[0,69,1.5],[1.5,65,.5],[2,60,2]],[[0,64,1],[1,67,1],[2,72,2]],[[0,65,1],[1,69,1],[2,72,1],[3,77,1]],[[0,76,1],[1,74,1],[2,70,1],[3,74,1]],[[0,71,1],[1,74,1],[2,79,1],[3,74,1]],[[0,72,2],[2,67,2]]]},
-minecraft:{bpm:72,bpb:4,lead:"box",accomp:"box",pad:"strings",perc:null,bed:"cave",wet:.45,decay:3.6,duck:.25,sparse:true,
- chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[38,[50,53,57]],[40,[52,56,59]]],
- mel:[[[0,69,2],[2,76,2]],[[0,72,2],[3,69,1]],[[0,67,2],[2,72,2]],[[0,71,3]],[[0,69,2],[2,64,2]],[[0,65,2],[2,69,2]],[[0,62,2],[2,65,2]],[[0,64,4]]]},
-christmas:{bpm:100,bpb:4,lead:"bell",accomp:"pluck",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:3,duck:.2,
- chords:[[50,[62,66,69]],[43,[55,59,62]],[47,[59,62,66]],[45,[57,61,64]],[50,[62,66,69]],[43,[55,59,62]],[45,[57,61,64]],[50,[62,66,69]]],
- mel:[[[0,74,1],[1,78,1],[2,81,1],[3,78,1]],[[0,79,1.5],[1.5,74,.5],[2,71,2]],[[0,74,1],[1,78,1],[2,74,1],[3,71,1]],[[0,73,2],[2,69,2]],[[0,74,1],[1,78,1],[2,81,1],[3,86,1]],[[0,83,1.5],[1.5,79,.5],[2,74,2]],[[0,76,1],[1,73,1],[2,69,1],[3,73,1]],[[0,74,4]]]},
+battleships:{bpm:72,bpb:4,lead:"brass",accomp:"sonar",pad:"strings",perc:"drum",bed:"sea",wet:0.4,decay:3.4,duck:0.18,
+ chords:[[38, [50, 53, 57]], [34, [46, 50, 53]], [43, [55, 58, 62]], [45, [57, 61, 64]], [38, [50, 53, 57]], [41, [53, 57, 60]], [43, [55, 58, 62]], [45, [57, 61, 64]]],
+ mel:[[[0, 62, 3]], [[0, 58, 2], [2, 53, 2]], [[0, 62, 2], [2, 65, 2]], [[0, 64, 3.5]], [[0, 69, 2], [2, 65, 2]], [[0, 65, 2], [2, 60, 2]], [[0, 62, 2], [2, 58, 2]], [[0, 61, 4]]]},
+brighton:{bpm:168,bpb:4,lead:"brass",accomp:"pluck",pad:null,perc:"shaker",bed:"sea",wet:0.18,decay:1.4,duck:0.22,arp:true,
+ chords:[[40, [52, 56, 59]], [45, [57, 61, 64]], [47, [59, 63, 66]], [40, [52, 56, 59]], [44, [56, 59, 63]], [45, [57, 61, 64]], [47, [59, 63, 66]], [40, [52, 56, 59]]],
+ mel:[[[0, 76, 0.5], [0.5, 76, 0.5], [1, 80, 1], [2, 83, 1.5]], [[0, 81, 0.5], [1, 76, 1], [2.5, 73, 0.5], [3, 76, 1]], [[0, 78, 0.5], [0.5, 78, 0.5], [1, 83, 2]], [[0, 80, 1], [2, 76, 2]], [[0, 76, 0.5], [0.5, 80, 0.5], [1, 83, 1], [2, 88, 1.5]], [[0, 85, 1], [1.5, 81, 0.5], [2, 76, 2]], [[0, 78, 1], [1, 83, 1], [2, 87, 2]], [[0, 88, 3]]]},
+critter:{bpm:168,bpb:3,lead:"marimba",accomp:"pluck",pad:null,perc:"wood",bed:"wind",wet:0.26,decay:2,duck:0.2,
+ chords:[[41, [53, 57, 60]], [46, [58, 62, 65]], [48, [55, 60, 64]], [43, [55, 59, 62]], [41, [53, 57, 60]], [45, [57, 60, 64]], [46, [58, 62, 65]], [48, [55, 60, 64]]],
+ mel:[[[0, 77, 0.5], [0.5, 81, 0.5], [1, 84, 1], [2, 81, 1]], [[0, 82, 1], [1, 77, 1], [2, 74, 1]], [[0, 79, 0.5], [0.5, 76, 0.5], [1, 72, 2]], [[0, 74, 1], [1, 79, 1], [2, 74, 1]], [[0, 77, 0.5], [0.5, 81, 0.5], [1, 84, 1], [2, 89, 1]], [[0, 88, 1], [1, 84, 1], [2, 81, 1]], [[0, 82, 1], [1, 79, 1], [2, 74, 1]], [[0, 77, 3]]]},
+elf:{bpm:148,bpb:4,lead:"brass",accomp:"piano",pad:null,perc:"brush",bed:null,wet:0.2,decay:1.6,duck:0.22,swing:.18,walk:true,
+ chords:[[48, [60, 64, 67]], [45, [57, 60, 64]], [50, [57, 62, 65]], [43, [55, 59, 62]], [48, [60, 64, 67]], [53, [57, 60, 65]], [50, [57, 62, 65]], [43, [55, 59, 62]]],
+ mel:[[[0, 72, 0.5], [0.5, 76, 0.5], [1.5, 79, 0.5], [2, 76, 1], [3, 72, 1]], [[0, 81, 0.5], [1, 79, 0.5], [1.5, 76, 0.5], [2.5, 72, 0.5], [3, 69, 1]], [[0, 74, 0.5], [0.5, 77, 0.5], [1.5, 81, 0.5], [2, 77, 2]], [[0, 79, 1], [1, 74, 1], [2, 71, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1.5, 84, 0.5], [2, 79, 1], [3, 76, 1]], [[0, 81, 1], [1, 77, 0.5], [1.5, 74, 0.5], [2, 77, 2]], [[0, 74, 0.5], [0.5, 79, 0.5], [1, 83, 1], [2, 79, 2]], [[0, 84, 3]]]},
+minecraft:{bpm:84,bpb:4,lead:"chip",accomp:"chip",pad:null,perc:null,bed:"cave",wet:0.4,decay:3.2,duck:0.25,sparse:true,
+ chords:[[45, [57, 60, 64]], [41, [53, 57, 60]], [48, [55, 60, 64]], [43, [55, 59, 62]], [45, [57, 60, 64]], [41, [53, 57, 60]], [38, [50, 53, 57]], [40, [52, 56, 59]]],
+ mel:[[[0, 69, 1], [2, 76, 1]], [[1, 72, 1]], [[0, 67, 1], [3, 72, 1]], [[2, 71, 1]], [[0, 76, 1], [2, 69, 1]], [[1, 65, 1]], [[0, 62, 1], [2, 65, 1]], [[0, 64, 2]]]},
+christmas:{bpm:132,bpb:3,lead:"bell",accomp:"pluck",pad:"strings",perc:"sleigh",bed:null,wet:0.36,decay:3,duck:0.2,
+ chords:[[43, [55, 59, 62]], [48, [60, 64, 67]], [43, [55, 59, 62]], [50, [57, 62, 66]], [43, [55, 59, 62]], [52, [59, 64, 67]], [48, [60, 64, 67]], [50, [57, 62, 66]]],
+ mel:[[[0, 74, 1], [1, 71, 1], [2, 67, 1]], [[0, 72, 2], [2, 76, 1]], [[0, 74, 1], [1, 79, 1], [2, 74, 1]], [[0, 72, 3]], [[0, 74, 1], [1, 79, 1], [2, 83, 1]], [[0, 81, 2], [2, 76, 1]], [[0, 79, 1], [1, 76, 1], [2, 72, 1]], [[0, 74, 3]]]},
 /* HumBird: one composed loop per level (James, 25 Dec 2026).
    1 Sunny Garden — C major flute over plucked ukulele, shaker.
    2 Flower Meadow — G major 3/4 waltz, marimba + music box, woodblock.
@@ -293,37 +293,37 @@ christmas:{bpm:100,bpb:4,lead:"bell",accomp:"pluck",pad:"strings",perc:"sleigh",
    5 Rainbow Falls — E major bell + marimba sparkle, sleigh bells, fast.
    duck:0 keeps gameplay silent for the microphone; the game passes a
    duck override via setTheme for Tap mode (quiet, not silent). */
-humbird1:{bpm:104,bpb:4,lead:"flute",accomp:"pluck",pad:"strings",perc:"shaker",bed:"wind",wet:.3,decay:2.4,duck:0,
- chords:[[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
- mel:[[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,77,1],[2,81,1],[3,77,1]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,88,1]],[[0,86,1.5],[1.5,84,.5],[2,81,2]],[[0,79,1],[1,77,1],[2,74,1],[3,77,1]],[[0,76,4]]]},
-humbird2:{bpm:138,bpb:3,lead:"marimba",accomp:"box",pad:"strings",perc:"wood",bed:"wind",wet:.34,decay:2.8,duck:0,
- chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,66]]],
- mel:[[[0,74,1],[1,79,1],[2,83,1]],[[0,84,1.5],[1.5,79,.5],[2,76,1]],[[0,74,1],[1,79,1],[2,74,1]],[[0,72,2],[2,69,1]],[[0,76,1],[1,79,1],[2,84,1]],[[0,86,1.5],[1.5,84,.5],[2,79,1]],[[0,81,1],[1,76,1],[2,72,1]],[[0,74,3]]]},
-humbird3:{bpm:96,bpb:4,swing:.15,lead:"reed",accomp:"piano",pad:null,perc:"brush",bed:"wind",wet:.26,decay:2,duck:0,walk:true,
- chords:[[38,[50,53,57]],[43,[55,59,62]],[41,[53,57,60]],[45,[57,60,64]],[38,[50,53,57]],[46,[58,62,65]],[43,[55,59,62]],[45,[57,61,64]]],
- mel:[[[0,74,1.5],[1.5,72,.5],[2,69,1],[3,65,1]],[[0,67,1],[1,71,1],[2,74,2]],[[0,72,1],[1,69,1],[2,65,1.5],[3.5,67,.5]],[[0,69,3],[3,64,1]],[[0,74,1],[1,77,1],[2,81,1.5],[3.5,79,.5]],[[0,77,1],[1,74,1],[2,70,1],[3,74,1]],[[0,71,1.5],[1.5,74,.5],[2,79,1],[3,74,1]],[[0,73,2],[2,69,2]]]},
-humbird4:{bpm:66,bpb:4,lead:"box",accomp:"box",pad:"strings",perc:null,bed:"sea",wet:.5,decay:3.8,duck:0,sparse:true,
- chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[40,[52,56,59]],[45,[57,60,64]],[43,[55,59,62]],[41,[53,57,60]],[40,[52,56,59]]],
- mel:[[[0,76,2],[2,72,2]],[[0,69,2],[3,65,1]],[[0,67,2],[2,72,2]],[[0,71,3]],[[0,76,2],[2,81,2]],[[0,79,2],[2,74,2]],[[0,72,2],[2,69,2]],[[0,68,4]]]},
-humbird5:{bpm:132,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:"sea",wet:.38,decay:3,duck:0,
- chords:[[40,[52,56,59]],[45,[57,61,64]],[47,[59,63,66]],[44,[56,59,63]],[40,[52,56,59]],[42,[54,58,61]],[45,[57,61,64]],[47,[59,63,66]]],
- mel:[[[0,76,.5],[.5,80,.5],[1,83,1],[2,88,1],[3,83,1]],[[0,85,1],[1,81,1],[2,76,2]],[[0,78,.5],[.5,83,.5],[1,87,1],[2,83,1],[3,78,1]],[[0,80,2],[2,75,2]],[[0,76,.5],[.5,80,.5],[1,83,1],[2,88,1],[3,92,1]],[[0,90,1.5],[1.5,87,.5],[2,83,2]],[[0,85,1],[1,81,1],[2,78,1],[3,81,1]],[[0,83,4]]]},
-rawr:{bpm:116,bpb:4,swing:.12,lead:"marimba",accomp:"piano",pad:null,perc:"wood",bed:null,wet:.2,decay:1.4,duck:0,walk:true,
- chords:[[48,[60,64,67]],[45,[57,60,64]],[50,[57,62,65]],[43,[55,59,62]],[48,[60,64,67]],[45,[57,60,64]],[41,[53,57,60]],[43,[55,59,62]]],
- mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,81,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,77,1],[2,81,1],[3,77,1]],[[0,79,2],[2,74,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,81,1],[2,79,1],[3,76,1]],[[0,77,1],[1,74,1],[2,72,1],[3,74,1]],[[0,76,4]]]},
-connectfour:{bpm:126,bpb:3,lead:"piano",accomp:"piano",pad:"strings",perc:null,bed:null,wet:.3,decay:2.6,duck:.25,
- chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]],[45,[57,60,64]],[38,[50,53,57]],[40,[52,56,59]],[45,[57,60,64]]],
- mel:[[[0,69,1],[1,72,1],[2,76,1]],[[0,77,1.5],[1.5,76,.5],[2,72,1]],[[0,74,1],[1,72,1],[2,67,1]],[[0,71,3]],[[0,69,1],[1,72,1],[2,76,1]],[[0,81,1.5],[1.5,77,.5],[2,74,1]],[[0,76,1],[1,71,1],[2,68,1]],[[0,69,3]]]}
+humbird1:{bpm:120,bpb:4,lead:"piano",accomp:"marimba",pad:null,perc:"shaker",bed:"wind",wet:0.26,decay:2,duck:0,
+ chords:[[48, [60, 64, 67]], [55, [67, 71, 74]], [57, [69, 72, 76]], [53, [65, 69, 72]], [48, [60, 64, 67]], [55, [67, 71, 74]], [53, [65, 69, 72]], [55, [67, 71, 74]]],
+ mel:[[[0, 76, 0.5], [0.5, 79, 0.5], [1.5, 84, 0.5], [2, 79, 1], [3, 76, 1]], [[0, 81, 1], [1, 79, 1], [2, 76, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 76, 2]], [[0, 77, 2], [2, 74, 2]], [[0, 76, 0.5], [0.5, 79, 0.5], [1, 84, 1], [2, 88, 1.5]], [[0, 86, 1], [1, 83, 1], [2, 79, 2]], [[0, 81, 1], [1, 76, 1], [2, 72, 1], [3, 76, 1]], [[0, 79, 3]]]},
+humbird2:{bpm:152,bpb:3,lead:"piano",accomp:"box",pad:null,perc:"wood",bed:"wind",wet:0.3,decay:2.4,duck:0,
+ chords:[[43, [55, 59, 62]], [50, [62, 66, 69]], [52, [64, 67, 71]], [48, [60, 64, 67]], [43, [55, 59, 62]], [50, [62, 66, 69]], [48, [60, 64, 67]], [50, [62, 66, 69]]],
+ mel:[[[0, 71, 1], [1, 74, 1], [2, 71, 1]], [[0, 69, 2], [2, 66, 1]], [[0, 67, 1], [1, 71, 1], [2, 74, 1]], [[0, 72, 3]], [[0, 71, 1], [1, 74, 1], [2, 79, 1]], [[0, 78, 2], [2, 74, 1]], [[0, 76, 1], [1, 71, 1], [2, 67, 1]], [[0, 71, 3]]]},
+humbird3:{bpm:126,bpb:4,lead:"piano",accomp:"pluck",pad:null,perc:"brush",bed:"wind",wet:0.24,decay:1.8,duck:0,swing:.12,walk:true,
+ chords:[[50, [62, 66, 69]], [57, [69, 73, 76]], [59, [71, 74, 78]], [55, [67, 71, 74]], [50, [62, 66, 69]], [57, [69, 73, 76]], [55, [67, 71, 74]], [57, [69, 73, 76]]],
+ mel:[[[0, 78, 0.5], [0.5, 81, 0.5], [1.5, 86, 0.5], [2, 81, 1], [3, 78, 1]], [[0, 83, 1], [1, 81, 1], [2, 78, 2]], [[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 78, 2]], [[0, 79, 2], [2, 76, 2]], [[0, 78, 0.5], [0.5, 81, 0.5], [1, 86, 1], [2, 90, 1.5]], [[0, 88, 1], [1, 85, 1], [2, 81, 2]], [[0, 83, 1], [1, 78, 1], [2, 74, 1], [3, 78, 1]], [[0, 81, 3]]]},
+humbird4:{bpm:104,bpb:4,lead:"piano",accomp:"box",pad:"strings",perc:null,bed:"sea",wet:0.42,decay:3.2,duck:0,sparse:true,
+ chords:[[45, [57, 61, 64]], [52, [64, 68, 71]], [54, [66, 69, 73]], [50, [62, 66, 69]], [45, [57, 61, 64]], [52, [64, 68, 71]], [50, [62, 66, 69]], [52, [64, 68, 71]]],
+ mel:[[[0, 73, 0.5], [0.5, 76, 0.5], [1.5, 81, 0.5], [2, 76, 1], [3, 73, 1]], [[0, 78, 1], [1, 76, 1], [2, 73, 2]], [[0, 69, 0.5], [0.5, 73, 0.5], [1, 76, 1], [2, 73, 2]], [[0, 74, 2], [2, 71, 2]], [[0, 73, 0.5], [0.5, 76, 0.5], [1, 81, 1], [2, 85, 1.5]], [[0, 83, 1], [1, 80, 1], [2, 76, 2]], [[0, 78, 1], [1, 73, 1], [2, 69, 1], [3, 73, 1]], [[0, 76, 3]]]},
+humbird5:{bpm:140,bpb:4,lead:"piano",accomp:"marimba",pad:null,perc:"sleigh",bed:"sea",wet:0.32,decay:2.6,duck:0,
+ chords:[[52, [64, 68, 71]], [59, [71, 75, 78]], [61, [73, 76, 80]], [57, [69, 73, 76]], [52, [64, 68, 71]], [59, [71, 75, 78]], [57, [69, 73, 76]], [59, [71, 75, 78]]],
+ mel:[[[0, 80, 0.5], [0.5, 83, 0.5], [1.5, 88, 0.5], [2, 83, 1], [3, 80, 1]], [[0, 85, 1], [1, 83, 1], [2, 80, 2]], [[0, 76, 0.5], [0.5, 80, 0.5], [1, 83, 1], [2, 80, 2]], [[0, 81, 2], [2, 78, 2]], [[0, 80, 0.5], [0.5, 83, 0.5], [1, 88, 1], [2, 92, 1.5]], [[0, 90, 1], [1, 87, 1], [2, 83, 2]], [[0, 85, 1], [1, 80, 1], [2, 76, 1], [3, 80, 1]], [[0, 83, 3]]]},
+rawr:{bpm:176,bpb:3,lead:"brass",accomp:"pluck",pad:null,perc:"wood",bed:null,wet:0.22,decay:1.6,duck:0,walk:true,
+ chords:[[50, [62, 66, 69]], [43, [55, 59, 62]], [45, [57, 61, 64]], [50, [62, 66, 69]], [47, [59, 62, 66]], [43, [55, 59, 62]], [45, [57, 61, 64]], [50, [62, 66, 69]]],
+ mel:[[[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 78, 1]], [[0, 79, 1], [1, 74, 1], [2, 71, 1]], [[0, 73, 0.5], [0.5, 76, 0.5], [1, 81, 2]], [[0, 78, 1], [1, 74, 1], [2, 69, 1]], [[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 86, 1]], [[0, 83, 1], [1, 79, 1], [2, 74, 1]], [[0, 76, 1], [1, 73, 1], [2, 69, 1]], [[0, 74, 3]]]},
+connectfour:{bpm:136,bpb:4,lead:"piano",accomp:"organ",pad:null,perc:"sleigh",bed:null,wet:0.26,decay:2.2,duck:0.25,swing:.16,walk:true,
+ chords:[[46, [58, 62, 65]], [41, [53, 57, 60]], [43, [55, 58, 62]], [48, [55, 60, 64]], [46, [58, 62, 65]], [51, [63, 67, 70]], [48, [55, 60, 64]], [46, [58, 62, 65]]],
+ mel:[[[0, 70, 0.5], [0.5, 74, 0.5], [1.5, 77, 0.5], [2, 74, 1], [3, 70, 1]], [[0, 77, 0.5], [1, 74, 0.5], [1.5, 70, 0.5], [2.5, 65, 0.5], [3, 69, 1]], [[0, 70, 1], [1, 74, 1], [2, 79, 2]], [[0, 76, 1], [1, 72, 1], [2, 67, 2]], [[0, 70, 0.5], [0.5, 74, 0.5], [1.5, 82, 0.5], [2, 77, 1], [3, 74, 1]], [[0, 79, 1], [1, 75, 0.5], [1.5, 72, 0.5], [2, 75, 2]], [[0, 74, 1], [1, 72, 1], [2, 69, 1], [3, 72, 1]], [[0, 70, 3]]]},
 };
-T.home={bpm:104,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"shaker",bed:null,wet:.3,decay:2.4,duck:.9,
- chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
- mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
+T.home={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:null,perc:"shaker",bed:null,wet:0.24,decay:1.8,duck:0.9,
+ chords:[[43, [55, 59, 62]], [52, [59, 64, 67]], [48, [60, 64, 67]], [50, [57, 62, 66]], [43, [55, 59, 62]], [52, [59, 64, 67]], [45, [57, 60, 64]], [50, [57, 62, 66]]],
+ mel:[[[0, 74, 0.5], [0.5, 79, 0.5], [1.5, 83, 0.5], [2, 79, 1], [3, 74, 1]], [[0, 76, 1], [1, 71, 1], [2, 67, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 76, 2]], [[0, 74, 2], [2, 69, 2]], [[0, 74, 0.5], [0.5, 79, 0.5], [1, 83, 1], [2, 86, 1.5]], [[0, 83, 1], [1, 79, 1], [2, 76, 2]], [[0, 81, 1], [1, 76, 1], [2, 72, 2]], [[0, 74, 3]]]};
 /* Leaderboards — celebration parade (James, 25 Dec 2026): bright
    D-major fanfare loop, bell lead over marimba + piano, sleigh-bell
    sparkle, triumphant rising phrases resolving home. */
-T.leaderboards={bpm:132,bpb:4,lead:"bell",accomp:"marimba",pad:"strings",perc:"sleigh",bed:null,wet:.36,decay:3,duck:.9,
- chords:[[50,[62,66,69]],[43,[55,59,62]],[47,[59,62,66]],[45,[57,61,64]],[50,[62,66,69]],[43,[55,59,62]],[45,[57,61,64]],[50,[62,66,69]]],
- mel:[[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1.5],[3.5,81,.5]],[[0,79,1],[1,74,1],[2,71,1],[3,74,1]],[[0,78,.5],[.5,81,.5],[1,83,1],[2,78,2]],[[0,81,1],[1,76,1],[2,73,1],[3,76,1]],[[0,74,.5],[.5,78,.5],[1,81,1],[2,86,1],[3,88,1]],[[0,86,1.5],[1.5,83,.5],[2,79,1],[3,74,1]],[[0,76,1],[1,81,1],[2,85,1],[3,81,1]],[[0,86,3],[3,74,1]]]};
+T.leaderboards={bpm:144,bpb:4,lead:"brass",accomp:"piano",pad:null,perc:"sleigh",bed:null,wet:0.3,decay:2.4,duck:0.9,
+ chords:[[50, [62, 66, 69]], [43, [55, 59, 62]], [47, [59, 62, 66]], [45, [57, 61, 64]], [50, [62, 66, 69]], [43, [55, 59, 62]], [45, [57, 61, 64]], [50, [62, 66, 69]]],
+ mel:[[[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 86, 1.5]], [[0, 83, 1], [1, 79, 1], [2, 74, 2]], [[0, 78, 0.5], [0.5, 81, 0.5], [1, 83, 1], [2, 78, 2]], [[0, 81, 1], [1, 76, 1], [2, 73, 2]], [[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 86, 1], [3, 88, 1]], [[0, 86, 1.5], [1.5, 83, 0.5], [2, 79, 2]], [[0, 81, 1], [1, 85, 1], [2, 81, 2]], [[0, 86, 3]]]};
 /* Nerf Targets — target-range bounce: bright marimba lead over plucked
    chords, woodblock ticks, swung walking feel. Ducks on wall/phone. */
 T.nerf={bpm:124,bpb:4,swing:.1,lead:"marimba",accomp:"pluck",pad:"strings",perc:"wood",bed:null,wet:.22,decay:1.6,duck:.2,walk:true,
@@ -342,55 +342,50 @@ T.carcollector={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"
  chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]]],
  mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,84,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,79,1],[2,83,1.5],[3.5,81,.5]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,76,1],[2,72,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,74,4]]]};
 T.humbird=T.humbird1;
-/* Thumb Runner — TRON SYNTH (James, 26 Dec 2026, final word:
-   warm meditative pads "doesn't sound like Tron at all";
-   earlier laser lead was annoying/cat-like. Tron Legacy-inspired
-   ORIGINAL music: deep warm analog synth pads (detuned saws
-   through a slow lowpass), pulsing synth bass, gentle synth
-   arpeggios, cinematic minor-key i-VI-III-VII progressions,
-   soft electronic drums / heartbeat pulse, spacious reverb.
-   No pitch-sweep laser, no copyrighted melody. Tiers build
-   relaxing -> driving; bosses epic with 16th bass pulse,
-   four-on-floor soft kick, snare + hats. tron:1/2/3 intensity
-   drives the custom scheduler branch in scheduleBar. */
-T.fingering1={bpm:100,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.42,decay:3.8,duck:.24,tron:1,
- chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[46,[58,62,65,69]],[43,[55,58,62,65]],[45,[57,61,64,67]]],
- mel:[[[0,69,1.5],[1.5,72,.5],[2,74,2]],[[0,70,2],[2,65,2]],[[0,69,1],[1,65,1],[2,72,2]],[[0,67,3],[3,64,1]],[[0,69,1.5],[1.5,74,.5],[2,77,2]],[[0,74,2],[2,70,2]],[[0,72,1],[1,70,1],[2,67,2]],[[0,69,4]]]};
-T.fingering2={bpm:104,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.44,decay:4,duck:.24,tron:1,
- chords:[[41,[53,56,60,63]],[49,[61,65,68,72]],[44,[56,60,63,68]],[39,[51,55,58,63]],[41,[53,56,60,63]],[49,[61,65,68,72]],[46,[58,61,65,68]],[48,[60,64,67,70]]],
- mel:[[[0,72,1.5],[1.5,75,.5],[2,77,2]],[[0,73,2],[2,68,2]],[[0,72,1],[1,68,1],[2,75,2]],[[0,70,3],[3,67,1]],[[0,72,1.5],[1.5,77,.5],[2,80,2]],[[0,77,2],[2,73,2]],[[0,75,1],[1,73,1],[2,70,2]],[[0,72,4]]]};
-T.fingering3={bpm:96,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:"cave",wet:.5,decay:4.6,duck:.24,tron:1,
- chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,63]],[34,[46,50,53,58]],[36,[48,51,55,58]],[44,[56,60,63,67]],[41,[53,56,60,63]],[43,[55,59,62,65]]],
- mel:[[[0,67,2],[2,70,2]],[[0,68,2],[2,63,2]],[[0,67,1],[1,63,1],[2,70,2]],[[0,65,3],[3,62,1]],[[0,67,2],[2,75,2]],[[0,72,2],[2,68,2]],[[0,70,1],[1,68,1],[2,65,2]],[[0,67,4]]]};
-T.fingering4={bpm:108,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.4,decay:3.6,duck:.24,tron:2,
- chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,67]],[38,[50,54,57,62]],[40,[52,55,59,62]],[48,[60,64,67,71]],[45,[57,60,64,67]],[47,[59,63,66,69]]],
- mel:[[[0,71,1],[1,74,1],[2,76,2]],[[0,72,2],[2,67,2]],[[0,71,1],[1,67,1],[2,74,2]],[[0,69,3],[3,66,1]],[[0,71,1],[1,76,1],[2,79,2]],[[0,76,2],[2,72,2]],[[0,74,1],[1,72,1],[2,69,2]],[[0,71,4]]]};
-T.fingering5={bpm:112,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.38,decay:3.4,duck:.24,tron:2,
- chords:[[42,[54,57,61,64]],[50,[62,66,69,73]],[45,[57,61,64,69]],[40,[52,56,59,64]],[42,[54,57,61,64]],[50,[62,66,69,73]],[47,[59,62,66,69]],[49,[61,65,68,71]]],
- mel:[[[0,73,1],[1,76,1],[2,78,2]],[[0,74,2],[2,69,2]],[[0,73,1],[1,69,1],[2,76,2]],[[0,71,3],[3,68,1]],[[0,73,1],[1,78,1],[2,81,2]],[[0,78,2],[2,74,2]],[[0,76,1],[1,74,1],[2,71,2]],[[0,73,4]]]};
-T.fingering6={bpm:116,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.36,decay:3.2,duck:.22,tron:2,
- chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[51,[63,67,70,74]],[45,[57,61,64,67]],[43,[55,58,62,65]]],
- mel:[[[0,69,1],[1,72,1],[2,74,1],[3,77,1]],[[0,74,2],[2,70,2]],[[0,72,1],[1,69,1],[2,77,2]],[[0,76,3],[3,72,1]],[[0,74,1],[1,77,1],[2,81,2]],[[0,79,2],[2,75,2]],[[0,77,1],[1,74,1],[2,70,2]],[[0,69,4]]]};
-/* Thumb Runner BOSS phases: epic Tron — 16th pulsing bass,
-   four-on-floor soft kick, electronic snare/hats, brighter
-   arpeggio, heroic synth lead. Still warm: lowpass-capped,
-   no pitch sweeps, no screech. */
-T.fingeringboss1={bpm:122,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.34,decay:3,duck:.2,tron:3,
- chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[46,[58,62,65,69]],[43,[55,58,62,65]],[45,[57,61,64,67]]],
- mel:[[[0,74,1],[1,77,1],[2,81,2]],[[0,79,1.5],[1.5,74,.5],[2,70,2]],[[0,72,1],[1,77,1],[2,81,2]],[[0,79,3],[3,76,1]],[[0,74,1],[1,81,1],[2,86,2]],[[0,84,2],[2,79,2]],[[0,81,1],[1,77,1],[2,74,2]],[[0,74,4]]]};
-T.fingeringboss2={bpm:128,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.32,decay:2.8,duck:.2,tron:3,
- chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,67]],[38,[50,54,57,62]],[40,[52,55,59,62]],[48,[60,64,67,71]],[45,[57,60,64,67]],[47,[59,63,66,69]]],
- mel:[[[0,76,1],[1,79,1],[2,83,2]],[[0,81,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,79,1],[2,83,2]],[[0,81,3],[3,78,1]],[[0,76,1],[1,83,1],[2,88,2]],[[0,86,2],[2,81,2]],[[0,83,1],[1,79,1],[2,76,2]],[[0,76,4]]]};
-T.fingeringboss3={bpm:134,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.3,decay:2.6,duck:.2,tron:3,
- chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,63]],[34,[46,50,53,58]],[36,[48,51,55,58]],[44,[56,60,63,67]],[41,[53,56,60,63]],[43,[55,59,62,65]]],
- mel:[[[0,72,1],[1,75,1],[2,79,2]],[[0,77,1.5],[1.5,72,.5],[2,68,2]],[[0,70,1],[1,75,1],[2,79,2]],[[0,77,3],[3,74,1]],[[0,72,1],[1,79,1],[2,84,2]],[[0,82,2],[2,77,2]],[[0,79,1],[1,75,1],[2,72,2]],[[0,72,4]]]};
+/* Thumb Runner — TRON, DARKER (James, 26 Dec 19:05: v377/379
+   music "still too whimsical, not Tron enough"). Tron Legacy-
+   inspired ORIGINAL: Andalusian minor i-i-VI-V / i-iv-VI-V
+   (harmonic-minor dominant tension, no major III lift), driving
+   16th pulsing synth-bass ostinato at every tier, analog saw
+   arpeggios, cinematic strings-like synth pads, heroic lead
+   SPARINGLY (silent first two bars, low motif only), four-on-
+   floor electronic drums building tiers -> bosses. No bouncy
+   pentatonic, no pitch-sweep laser, no copyrighted melody.
+   Node budget held: 3-note pads + sparse lead pay for 16th bass. */
+T.fingering1={bpm:112,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.36,decay:3.4,duck:0.24,tron:1,
+chords:[[38,[50,53,57]],[38,[53,57,62]],[46,[58,62,65]],[45,[57,61,64]],[38,[50,53,57]],[43,[55,58,62]],[46,[58,62,65]],[45,[57,61,64]]],
+mel:[[],[],[[0,69,2],[2,65,1.5]],[[0,73,3]],[[0,69,1.5],[1.5,65,0.5],[2,62,2]],[[0,67,2],[2,65,2]],[[0,69,2],[2,72,2]],[[0,73,3.5]]]};
+T.fingering2={bpm:116,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.36,decay:3.4,duck:0.24,tron:1,
+chords:[[39,[51,54,58]],[39,[54,58,63]],[47,[59,63,66]],[46,[58,62,65]],[39,[51,54,58]],[44,[56,59,63]],[47,[59,63,66]],[46,[58,62,65]]],
+mel:[[],[],[[0,70,2],[2,66,1.5]],[[0,74,3]],[[0,70,1.5],[1.5,66,0.5],[2,63,2]],[[0,68,2],[2,66,2]],[[0,70,2],[2,73,2]],[[0,74,3.5]]]};
+T.fingering3={bpm:108,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:"cave",wet:0.44,decay:4,duck:0.24,tron:1,
+chords:[[36,[48,51,55]],[36,[51,55,60]],[44,[56,60,63]],[43,[55,59,62]],[36,[48,51,55]],[41,[53,56,60]],[44,[56,60,63]],[43,[55,59,62]]],
+mel:[[],[],[[0,67,2],[2,63,1.5]],[[0,71,3]],[[0,67,1.5],[1.5,63,0.5],[2,60,2]],[[0,65,2],[2,63,2]],[[0,67,2],[2,70,2]],[[0,71,3.5]]]};
+T.fingering4={bpm:120,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.34,decay:3.2,duck:0.24,tron:2,
+chords:[[40,[52,55,59]],[40,[55,59,64]],[48,[60,64,67]],[47,[59,63,66]],[40,[52,55,59]],[45,[57,60,64]],[48,[60,64,67]],[47,[59,63,66]]],
+mel:[[],[],[[0,71,2],[2,67,1.5]],[[0,75,3]],[[0,71,1.5],[1.5,67,0.5],[2,64,2]],[[0,69,2],[2,67,2]],[[0,71,2],[2,74,2]],[[0,75,3.5]]]};
+T.fingering5={bpm:124,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.32,decay:3,duck:0.24,tron:2,
+chords:[[42,[54,57,61]],[42,[57,61,66]],[50,[62,66,69]],[49,[61,65,68]],[42,[54,57,61]],[47,[59,62,66]],[50,[62,66,69]],[49,[61,65,68]]],
+mel:[[],[],[[0,73,2],[2,69,1.5]],[[0,77,3]],[[0,73,1.5],[1.5,69,0.5],[2,66,2]],[[0,71,2],[2,69,2]],[[0,73,2],[2,76,2]],[[0,77,3.5]]]};
+T.fingering6={bpm:128,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.3,decay:2.8,duck:0.22,tron:2,
+chords:[[38,[50,53,57]],[38,[53,57,62]],[46,[58,62,65]],[45,[57,61,64]],[38,[50,53,57]],[43,[55,58,62]],[46,[58,62,65]],[45,[57,61,64]]],
+mel:[[],[],[[0,69,2],[2,65,1.5]],[[0,73,3]],[[0,69,1.5],[1.5,65,0.5],[2,62,2]],[[0,67,2],[2,65,2]],[[0,69,2],[2,72,2]],[[0,73,3.5]]]};
+T.fingeringboss1={bpm:132,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.3,decay:2.8,duck:0.2,tron:3,
+chords:[[38,[50,53,57]],[38,[53,57,62]],[46,[58,62,65]],[45,[57,61,64]],[38,[50,53,57]],[43,[55,58,62]],[46,[58,62,65]],[45,[57,61,64]]],
+mel:[[[0,74,1],[1,81,2]],[[0,77,2],[2,74,2]],[[0,81,2],[2,77,1.5]],[[0,85,3]],[[0,81,1.5],[1.5,77,0.5],[2,74,2]],[[0,79,2],[2,77,2]],[[0,81,2],[2,84,2]],[[0,85,3.5]]]};
+T.fingeringboss2={bpm:138,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.28,decay:2.6,duck:0.2,tron:3,
+chords:[[40,[52,55,59]],[40,[55,59,64]],[48,[60,64,67]],[47,[59,63,66]],[40,[52,55,59]],[45,[57,60,64]],[48,[60,64,67]],[47,[59,63,66]]],
+mel:[[[0,76,1],[1,83,2]],[[0,79,2],[2,76,2]],[[0,83,2],[2,79,1.5]],[[0,87,3]],[[0,83,1.5],[1.5,79,0.5],[2,76,2]],[[0,81,2],[2,79,2]],[[0,83,2],[2,86,2]],[[0,87,3.5]]]};
+T.fingeringboss3={bpm:144,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.26,decay:2.4,duck:0.2,tron:3,
+chords:[[36,[48,51,55]],[36,[51,55,60]],[44,[56,60,63]],[43,[55,59,62]],[36,[48,51,55]],[41,[53,56,60]],[44,[56,60,63]],[43,[55,59,62]]],
+mel:[[[0,72,1],[1,79,2]],[[0,75,2],[2,72,2]],[[0,79,2],[2,75,1.5]],[[0,83,3]],[[0,79,1.5],[1.5,75,0.5],[2,72,2]],[[0,77,2],[2,75,2]],[[0,79,2],[2,82,2]],[[0,83,3.5]]]};
 /* In Your Face — a DIFFERENT genre per level (James, 25 Dec):
    1 Orchard folk flute, 2 Donut Disco organ funk, 3 Pizza
    tarantella 3/4 reed, 4 Candy Carnival waltz bells,
    5 Spooky sparse music-box. Ducks under chomp SFX. */
-T.face1={bpm:112,bpb:4,lead:"flute",accomp:"pluck",pad:"strings",perc:"shaker",bed:"wind",wet:.3,decay:2.4,duck:.3,
- chords:[[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[48,[60,64,67]],[43,[55,59,62]],[41,[53,57,60]],[43,[55,59,62]]],
- mel:[[[0,72,1],[1,76,1],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,1],[1,72,1],[2,76,1],[3,72,1]],[[0,74,2],[2,69,2]],[[0,72,1],[1,76,1],[2,79,1],[3,84,1]],[[0,83,1],[1,79,1],[2,74,2]],[[0,76,1],[1,72,1],[2,69,1],[3,72,1]],[[0,71,2],[2,67,2]]]};
+T.face1={bpm:124,bpb:4,lead:"marimba",accomp:"pluck",pad:null,perc:"shaker",bed:"wind",wet:0.22,decay:1.6,duck:0.3,swing:.1,kick:true,
+ chords:[[48, [60, 64, 67]], [45, [57, 60, 64]], [50, [57, 62, 65]], [43, [55, 59, 62]], [48, [60, 64, 67]], [45, [57, 60, 64]], [41, [53, 57, 60]], [43, [55, 59, 62]]],
+ mel:[[[0, 72, 0.5], [0.5, 72, 0.5], [1.5, 76, 0.5], [2, 79, 1], [3.5, 76, 0.5]], [[0, 81, 0.5], [1, 79, 0.5], [1.5, 76, 0.5], [2.5, 72, 0.5], [3, 69, 1]], [[0, 74, 0.5], [0.5, 77, 0.5], [1.5, 81, 0.5], [2, 77, 2]], [[0, 79, 1], [1, 74, 1], [2, 71, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1.5, 84, 0.5], [2, 79, 1], [3, 76, 1]], [[0, 81, 1], [1, 79, 0.5], [1.5, 76, 0.5], [2, 72, 2]], [[0, 77, 0.5], [0.5, 74, 0.5], [1, 72, 1], [2, 74, 2]], [[0, 76, 3]]]};
 T.face2={bpm:122,bpb:4,swing:.14,lead:"organ",accomp:"piano",pad:null,perc:"brush",bed:null,wet:.18,decay:1.2,duck:.3,walk:true,kick:true,
  chords:[[45,[57,60,64]],[50,[57,62,65]],[43,[55,59,62]],[48,[55,60,64]],[45,[57,60,64]],[53,[57,60,65]],[50,[57,62,65]],[52,[56,59,64]]],
  mel:[[[0,69,.5],[.5,72,.5],[1.5,76,.5],[2,74,1],[3,69,1]],[[0,74,.5],[1,77,.5],[1.5,74,.5],[2.5,72,.5],[3,69,1]],[[0,71,1],[1,67,.5],[1.5,64,.5],[2,67,1],[3,71,1]],[[0,72,.5],[.5,76,.5],[1,79,1.5],[2.5,76,.5],[3,72,1]],[[0,69,.5],[.5,72,.5],[1.5,81,.5],[2,79,1],[3,76,1]],[[0,77,1],[1,74,.5],[1.5,72,.5],[2,74,2]],[[0,74,.5],[.5,77,.5],[1,74,1],[2,72,.5],[2.5,69,.5],[3,65,1]],[[0,64,2],[2,59,2]]]};
@@ -547,40 +542,37 @@ function note(ac,dest,kind,midi,t,dur,vel){
  else if(kind==="tronlead"){/* Tron synth lead: detuned saws +
     triangle sub through a resonant lowpass that opens then
     settles. NO pitch sweep (that was the cat-like laser). */
-  var tlp=ac.createBiquadFilter();tlp.type="lowpass";tlp.Q.value=2.2;
-  tlp.frequency.setValueAtTime(Math.min(3200,1100+f*2.2),t);
-  tlp.frequency.exponentialRampToValueAtTime(Math.max(900,750+f*1.3),t+Math.min(dur,.9));
+  var tlp=ac.createBiquadFilter();tlp.type="lowpass";tlp.Q.value=1.6;
+  tlp.frequency.setValueAtTime(Math.min(2400,800+f*1.5),t);
+  tlp.frequency.exponentialRampToValueAtTime(Math.max(650,550+f*.9),t+Math.min(dur,.9));
   tlp.connect(dest);
-  [-6,6].forEach(function(det,di){
+  [-5,5].forEach(function(det){
    var to=osc(ac,"sawtooth",f,t,dur);to.detune.value=det;
-   if(!di)vibrato(ac,to,t,4,4.6);
-   to.connect(env(ac,tlp,t,.035,.016*v,dur,.14))});
+   to.connect(env(ac,tlp,t,.05,.019*v,dur,.16))});
   var tsub=osc(ac,"triangle",f/2,t,dur);
   tsub.connect(env(ac,dest,t,.04,.010*v,dur,.14));
   var tsh=osc(ac,"sine",f*2,t,dur);
   tsh.connect(env(ac,tlp,t,.06,.004*v,dur,.16))}
  else if(kind==="tronarp"){/* gentle synth arpeggio pluck:
     square+triangle, short lowpass envelope, soft attack */
-  var alp=ac.createBiquadFilter();alp.type="lowpass";alp.Q.value=1.4;
-  alp.frequency.setValueAtTime(Math.min(3400,900+f*2),t);
-  alp.frequency.exponentialRampToValueAtTime(Math.max(700,f*.9),t+.22);
+  var alp=ac.createBiquadFilter();alp.type="lowpass";alp.Q.value=2.6;
+  alp.frequency.setValueAtTime(Math.min(3000,700+f*2.4),t);
+  alp.frequency.exponentialRampToValueAtTime(Math.max(420,f*.7),t+.16);
   alp.connect(dest);
-  var ao=osc(ac,"square",f,t,dur);
+  var ao=osc(ac,"sawtooth",f,t,dur);
   ao.connect(env(ac,alp,t,.006,.011*v,Math.min(dur,.42),.18));
-  var ao2=osc(ac,"triangle",f*2,t,dur);
-  ao2.connect(env(ac,alp,t,.006,.005*v,Math.min(dur,.3),.14))}
+  }
  else if(kind==="tronpad"){/* deep warm analog pad: detuned
     saws through a slow-opening lowpass + sine root warmth */
-  var dlp=ac.createBiquadFilter();dlp.type="lowpass";dlp.Q.value=.6;
-  dlp.frequency.setValueAtTime(620,t);
-  dlp.frequency.linearRampToValueAtTime(1350,t+dur*.55);
-  dlp.frequency.linearRampToValueAtTime(760,t+dur);
+  var dlp=ac.createBiquadFilter();dlp.type="lowpass";dlp.Q.value=.5;
+  dlp.frequency.setValueAtTime(480,t);
+  dlp.frequency.linearRampToValueAtTime(980,t+dur*.55);
+  dlp.frequency.linearRampToValueAtTime(560,t+dur);
   dlp.connect(dest);
   [-6,6].forEach(function(det){
    var po2=osc(ac,"sawtooth",f,t,dur);po2.detune.value=det;
    po2.connect(env(ac,dlp,t,Math.min(1.2,dur*.4),.0095*v,dur,Math.min(1.1,dur*.4)))});
-  var dsub=osc(ac,"sine",f,t,dur);
-  dsub.connect(env(ac,dest,t,Math.min(1,dur*.35),.006*v,dur,Math.min(1,dur*.35)))}
+  }
  else if(kind==="laser"){/* neon zap lead: saw sweep + square sub */
   var lp3=ac.createBiquadFilter();lp3.type="lowpass";lp3.Q.value=7;
   lp3.frequency.setValueAtTime(Math.min(5200,f*7),t);
@@ -592,6 +584,28 @@ function note(ac,dest,kind,midi,t,dur,vel){
   o6.connect(env(ac,lp3,t,.008,.026*v,dur,.06));
   var o7=osc(ac,"square",f/2,t,dur);
   o7.connect(env(ac,dest,t,.01,.010*v,dur,.08))}
+ else if(kind==="brass"){/* cheeky/big-band brass: detuned saws,
+    lowpass swell, no vibrato */
+  var blp=ac.createBiquadFilter();blp.type="lowpass";blp.Q.value=1.1;
+  blp.frequency.setValueAtTime(Math.min(2200,600+f*1.8),t);
+  blp.frequency.exponentialRampToValueAtTime(Math.max(700,500+f*1.1),t+Math.min(dur,.5));
+  blp.connect(dest);
+  [-4,4].forEach(function(det){var bo=osc(ac,"sawtooth",f,t,dur);bo.detune.value=det;
+   bo.connect(env(ac,blp,t,.055,.021*v,dur,.1))});
+  var bsub=osc(ac,"triangle",f/2,t,dur);
+  bsub.connect(env(ac,dest,t,.05,.008*v,dur,.1))}
+ else if(kind==="chip"){/* blocky chiptune square, short + octave */
+  var co=osc(ac,"square",f,t,dur);
+  co.connect(env(ac,dest,t,.004,.016*v,Math.min(dur,.5),.3));
+  var co2=osc(ac,"sine",f*2,t,dur);
+  co2.connect(env(ac,dest,t,.004,.005*v,Math.min(dur,.35),.25))}
+ else if(kind==="sonar"){/* naval sonar ping: pure sine, long ring */
+  var so2=osc(ac,"sine",f,t,2.4);
+  var sg2=ac.createGain();sg2.gain.setValueAtTime(.032*v,t);
+  sg2.gain.exponentialRampToValueAtTime(.0001,t+2.2);
+  so2.connect(sg2);sg2.connect(dest);
+  var so3=osc(ac,"sine",f*3,t,.8);
+  so3.connect(env(ac,dest,t,.004,.004*v,.8,.6))}
  else{var o5=osc(ac,"triangle",f,t,dur);o5.connect(env(ac,dest,t,.04,.035*v,dur,.12))}}
 function bass(ac,dest,midi,t,dur,vel){
  var f=M(midi);
@@ -599,14 +613,14 @@ function bass(ac,dest,midi,t,dur,vel){
  var o2=osc(ac,"triangle",f*2,t,dur);o2.connect(env(ac,dest,t,.02,.012*(vel||1),dur,.1))}
 function tronBass(ac,dest,midi,t,dur,vel){
  var f=M(midi),v=vel||1;
- var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=3;
- lp.frequency.setValueAtTime(950,t);
- lp.frequency.exponentialRampToValueAtTime(320,t+Math.min(dur,.24));
+ var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=4.5;
+ lp.frequency.setValueAtTime(1500,t);
+ lp.frequency.exponentialRampToValueAtTime(260,t+Math.min(dur,.2));
  lp.connect(dest);
  var o=osc(ac,"sawtooth",f,t,dur);
- o.connect(env(ac,lp,t,.008,.030*v,dur,.05));
+ o.connect(env(ac,lp,t,.006,.036*v,dur,.04));
  var s=osc(ac,"sine",f,t,dur);
- s.connect(env(ac,dest,t,.008,.034*v,dur,.05))}
+ s.connect(env(ac,dest,t,.006,.038*v,dur,.04))}
 function perc(ac,dest,kind,t,vel){
  var v=vel||1;
  if(kind==="sleigh"){note(ac,dest,"bell",96+((Math.random()*3)|0)*2,t,.4,.16*v);return}
@@ -622,6 +636,13 @@ function perc(ac,dest,kind,t,vel){
   ss.connect(sf);sf.connect(sg);sg.connect(dest);ss.start(t);ss.stop(t+.2);
   var so=osc(ac,"triangle",196,t,.12);
   so.connect(env(ac,dest,t,.004,.010*v,.12,.08));return}
+ if(kind==="drum"){var do2=osc(ac,"sine",118,t,.5);do2.frequency.exponentialRampToValueAtTime(52,t+.42);
+  do2.connect(env(ac,dest,t,.004,.075*v,.5,.4));
+  var ds=ac.createBufferSource();ds.buffer=noiseBuf(ac);ds.loop=true;
+  var df=ac.createBiquadFilter();df.type="lowpass";df.frequency.value=900;
+  var dg=ac.createGain();dg.gain.setValueAtTime(.012*v,t);
+  dg.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  ds.connect(df);df.connect(dg);dg.connect(dest);ds.start(t);ds.stop(t+.25);return}
  if(kind==="kick"){var ko=osc(ac,"sine",150,t,.16);ko.frequency.exponentialRampToValueAtTime(48,t+.14);
   ko.connect(env(ac,dest,t,.003,.09*v,.16,.1));return}
  var src=ac.createBufferSource();src.buffer=noiseBuf(ac);src.loop=true;
@@ -652,31 +673,26 @@ function bed(ac,dest,kind,t,dur){
 function scheduleBar(ac,dest,th,bar,t){
  var beat=60/th.bpm,barDur=beat*th.bpb,ch=th.chords[bar%th.chords.length];
  var sw=function(bt){return t+bt*beat+((bt%1===.5&&th.swing)?th.swing*beat:0)};
- if(th.tron){/* Tron engine: pulsing synth bass + arpeggio +
-    analog pad + heroic lead + soft electronic drums.
-    tron:1 heartbeat, 2 driving, 3 boss epic. */
+ if(th.tron){/* Tron engine (dark): 16th pulsing bass ostinato
+    + analog arp + strings-like pad + sparse heroic lead +
+    four-on-floor electronic drums. tron:1 driving, 2 harder,
+    3 boss epic. Scheduler fix v379 untouched. */
   var inten=th.tron;
-  if(th.pad)ch[1].forEach(function(mm){note(ac,dest,th.pad,mm,t,barDur,.95)});
-  /* pulsing bass: 8ths tiers, 16ths bosses, root/octave/fifth */
-  var steps=inten>=3?16:8;
-  for(var si=0;si<steps;si++){
-   var iv=(si%8===6)?7:((si%4===2)?12:0);
-   var acc=(si%(steps/4)===0)?1:((si%2===0)?.78:.55);
-   tronBass(ac,dest,ch[0]+iv,sw(si*4/steps),beat*(4/steps)*.92,acc*(inten>=3?.95:.85))}
-  /* gentle arpeggio: chord tones up/down, octave sparkle */
-  var pat=[0,1,2,3,2,1,2,3];
+  if(th.pad)ch[1].forEach(function(mm){note(ac,dest,th.pad,mm,t,barDur,.8)});
+  for(var si=0;si<16;si++){
+   var iv=(si===14)?10:((si%4===2)?12:((si%8===6)?7:0));
+   var acc=(si%4===0)?1:((si%2===0)?.72:.5);
+   tronBass(ac,dest,ch[0]+iv,sw(si*.25),beat*.23,acc*(inten>=3?1:.92))}
+  var pat=[0,1,2,1,0,1,2,1];
   for(var ai2=0;ai2<8;ai2++){
-   var am=ch[1][pat[ai2]%ch[1].length]+12+(ai2===7?12:0);
-   note(ac,dest,"tronarp",am,sw(ai2*.5),beat*.48,(inten>=3?.95:.8)*(ai2%2?.82:1))}
+   var am=ch[1][pat[ai2]%ch[1].length]+12;
+   note(ac,dest,"tronarp",am,sw(ai2*.5),beat*.46,(inten>=3?.95:.85)*(ai2%2?.8:1))}
   if(inten>=2)for(var ai3=0;ai3<8;ai3+=2)
-   note(ac,dest,"tronarp",ch[1][(pat[ai3]+2)%ch[1].length]+24,sw(ai3*.5+.25),beat*.3,.34);
-  /* soft electronic drums */
-  if(inten===1){perc(ac,dest,"kick",sw(0),.62);perc(ac,dest,"kick",sw(2),.55);
-   perc(ac,dest,"tronhat",sw(1.5),.8);perc(ac,dest,"tronhat",sw(3.5),.8)}
-  else{for(var ki2=0;ki2<4;ki2++)perc(ac,dest,"kick",sw(ki2),inten>=3?.85:.68);
-   perc(ac,dest,"tronsnare",sw(1),inten>=3?1:.7);
-   perc(ac,dest,"tronsnare",sw(3),inten>=3?1:.7);
-   for(var hi=0;hi<8;hi++)perc(ac,dest,"tronhat",sw(hi*.5),hi%2?.9:.5)}
+   note(ac,dest,"tronarp",ch[1][(pat[ai3]+1)%ch[1].length]+24,sw(ai3*.5+.25),beat*.28,.3);
+  for(var ki2=0;ki2<4;ki2++)perc(ac,dest,"kick",sw(ki2),inten===1?.6:(inten>=3?.9:.72));
+  perc(ac,dest,"tronsnare",sw(1),inten===1?.45:(inten>=3?1:.72));
+  perc(ac,dest,"tronsnare",sw(3),inten===1?.45:(inten>=3?1:.72));
+  for(var hi=0;hi<8;hi++)perc(ac,dest,"tronhat",sw(hi*.5),(hi%2?.85:.45)*(inten===1?.7:1));
   th.mel[bar%th.mel.length].forEach(function(n){
    note(ac,dest,th.lead,n[1],sw(n[0]),n[2]*beat*.96,1)});
   if(bar%2===0)bed(ac,dest,th.bed,t,barDur*2);
@@ -748,7 +764,7 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
- var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.822, "fingering2": 0.803, "fingering3": 0.794, "fingering4": 0.750, "fingering5": 0.787, "fingering6": 0.787, "fingeringboss1": 0.816, "fingeringboss2": 0.759, "fingeringboss3": 0.750, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
+ var TRIM={"battleships": 0.862, "brighton": 1.162, "critter": 1.06, "elf": 1.085, "minecraft": 1.162, "christmas": 1.085, "humbird1": 1.085, "humbird2": 1.036, "humbird3": 1.048, "humbird4": 1.024, "humbird5": 1.06, "rawr": 1.036, "connectfour": 1.012, "home": 1.11, "leaderboards": 1.072, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 1.26, "fingering2": 1.231, "fingering3": 1.189, "fingering4": 1.11, "fingering5": 1.189, "fingering6": 1.274, "fingeringboss1": 1.11, "fingeringboss2": 1.001, "fingeringboss3": 1.012, "face1": 0.913, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
   var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
   if(!ducked(cur.name))return MENU_LEVEL*tr;
