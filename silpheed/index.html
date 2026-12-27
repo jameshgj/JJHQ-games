@@ -2,9 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
-<title>Silpheed — JJHQ Games (Coming Soon)</title>
+<title>Starskull — JJHQ Games (Coming Soon)</title>
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 21 battle areas, tender weapon choices, and the skull battleship Gloire.">
-<meta property="og:title" content="COMING SOON — Silpheed">
+<meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 21 areas to the skull battleship Gloire.">
 <meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-26-silpheed.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -85,7 +85,7 @@ border:1.5px solid rgba(140,200,255,.5);background:rgba(6,12,26,.8);color:#cfe8f
 <canvas id="entryArt"></canvas>
 <div id="entryInner">
 <div class="soon">COMING SOON · PRIVATE TEST</div>
-<h1>SILPHEED</h1>
+<h1>STARSKULL</h1>
 <div class="tag">21 battle areas to the skull battleship GLOIRE</div>
 <p class="sub">Drag to fly — your cannons fire by themselves. Dock with the tender between areas to swap each wing's weapon.</p>
 <button id="playBtn">▶ PLAY</button>
@@ -247,7 +247,7 @@ $("launchBtn").onclick=()=>{audio();G.area++;startArea();};
 function finish(won){G.mode="finish";bossMode=false;warn(false);show("finish");G.finLock=performance.now()+900;
 save.best=Math.max(save.best,G.score);save.bestArea=Math.max(save.bestArea,won?21:G.area);
 if(won){save.area=1;save.score=0}store.set("silpheed_save",save);
-$("finTitle").textContent=won?"GLOIRE DESTROYED!":"SILPHEED DOWN";
+$("finTitle").textContent=won?"GLOIRE DESTROYED!":"STARSKULL DOWN";
 $("finText").textContent=(won?"The skull battleship breaks apart over Earth. Galaxy saved, "+playerName()+"!":
 `Shot down in Area ${G.area} — ${AREAS[G.area-1][5]}. The tender will rebuild you. `)+
 ` Score ${G.score.toLocaleString()} · Best ${save.best.toLocaleString()}.`;

@@ -755,7 +755,7 @@ var UPDATES={
     "adventure":"Harvey & Quentin's Adventure","elf-bowling":"Elf Bowling",
     "pocket-pal":"Pocket Pal","rock-paper-scissors":"Rock Paper Scissors",
     "tesla-dash":"JJHQ Drive","shush-silly-duck":"Shush, Silly Duck!",
-    "car-collector":"Catchy Car"};
+    "car-collector":"Catchy Car","silpheed":"Starskull"};
   var gameName=NAMES[slug]||(document.title||"this game").replace(/\s*[—|].*$/,"").trim()||"this game";
   /* Relevant mini tile icon per game (James, 26 Dec: not a random
      controller) + the homepage POP balloon for JJHQ homepage. */
@@ -922,27 +922,13 @@ var UPDATES={
       "All the games & books",function(){choose("jjhq")}));
     card.appendChild(row);
     open()}
-  function showConfirm(dest){
-    pendingDest=dest;
-    var where=dest==="game"?"the "+gameName+" menu":"the JJHQ homepage";
-    var card=render("<h2>Leave this game?</h2>"+
-      '<p class="jhm-sub">Your progress in this game will be lost.</p>');
-    addX(card);
-    var row2=document.createElement("div");row2.className="jhm-row";
-    row2.appendChild(btn("jhm-game",TILE_ICON[slug]||BALLOON,gameName+" menu",
-      "Back to the start of this game",function(){go("game")}));
-    row2.appendChild(btn("jhm-jjhq",BALLOON,"JJHQ homepage",
-      "All the games & books",function(){go("jjhq")}));
-    card.appendChild(row2);
-    open()}
   function open(){ensureSheet().hidden=false;
     var first=overlay.querySelector("button");
     if(first)try{first.focus({preventScroll:true})}catch(e){first.focus()}}
   function close(){if(overlay)overlay.hidden=true;pendingDest=null;
     if(window.__jjhqDismissSound)try{window.__jjhqDismissSound(false)}catch(e){}
     if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
-  function choose(dest){
-    if(progressAtRisk())showConfirm(dest);else go(dest)}
+  function choose(dest){go(dest)} /* no double confirmation (James 26 Dec 23:53) */
   function go(dest){
     if(overlay)overlay.hidden=true;
     if(dest==="game")location.href=location.pathname;
