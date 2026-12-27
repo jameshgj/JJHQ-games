@@ -6,7 +6,7 @@
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 20 battle areas plus the skull battleship Gloire, tender weapon choices for each wing.">
 <meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 20 areas, then the skull battleship Gloire.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-glow.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-calm.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="COMING SOON — Starskull: 20 battle areas, then the skull Gloire">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/silpheed/">
@@ -35,15 +35,15 @@ border-radius:999px;padding:5px 14px;background:rgba(24,2,6,.72)}
 h1{margin:8px 0 0;font-size:clamp(46px,13.5vw,96px);line-height:.95;letter-spacing:.14em;font-weight:900;
 background:linear-gradient(180deg,#fff 8%,#cfe4ff 42%,#6d8db4 72%,#eaf4ff 100%);
 -webkit-background-clip:text;background-clip:text;color:transparent;
-filter:drop-shadow(0 0 20px rgba(120,190,255,.4)) drop-shadow(0 3px 2px rgba(0,0,0,.8))}
-.tag{margin:7px 0 0;font-size:clamp(15px,4.4vw,23px);font-weight:900;color:#ffb9be;text-shadow:0 0 16px rgba(255,40,60,.65),0 2px 2px #000}
+filter:drop-shadow(0 0 8px rgba(120,190,255,.18)) drop-shadow(0 3px 2px rgba(0,0,0,.8))}
+.tag{margin:7px 0 0;font-size:clamp(15px,4.4vw,23px);font-weight:900;color:#ffb9be;text-shadow:0 0 6px rgba(255,40,60,.30),0 2px 2px #000}
 .sub{margin:6px 0 0;font-size:14.5px;font-weight:700;color:#b7cfe9;max-width:540px;text-shadow:0 1px 3px #000;line-height:1.4}
 #playBtn{margin-top:16px;width:88px;height:88px;min-width:88px;min-height:88px;border-radius:50%;
 border:3px solid rgba(255,255,255,.55);cursor:pointer;color:#fff;font-family:inherit;font-size:0;
 background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.30),rgba(120,190,255,.14) 55%,rgba(20,6,16,.38));
 backdrop-filter:blur(4px) saturate(1.3);-webkit-backdrop-filter:blur(4px) saturate(1.3);
 display:flex;align-items:center;justify-content:center;
-box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.5),0 0 30px rgba(255,40,60,.35);
+box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.5),0 0 12px rgba(255,40,60,.16);
 animation:playBob 2.6s ease-in-out infinite}
 @keyframes playBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){#playBtn{animation:none}}
@@ -781,12 +781,12 @@ ctx.drawImage(ART.sheet,(i%4)*256,Math.floor(i/4)*256,256,256,-w/2,-h/2,w,h);ctx
 function drawSkull(x,y,r,flash,eyeGlow,detail){
 if(artReady(ART.skull)){const w=r*1.82,h=w*542/487;
 const halo=ctx.createRadialGradient(x,y,r*.2,x,y,r*1.5);
-halo.addColorStop(0,"rgba(150,190,240,.13)");halo.addColorStop(.7,"rgba(255,40,60,.06)");
+halo.addColorStop(0,"rgba(150,190,240,.05)");halo.addColorStop(.7,"rgba(255,40,60,.02)");
 halo.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=halo;
 ctx.beginPath();ctx.arc(x,y,r*1.5,0,TAU);ctx.fill();
-if(detail)for(let i=0;i<12;i++){const a=i/12*TAU+.4,rr=r*(1.02+hash(i*7)*.36);
+if(detail)for(let i=0;i<7;i++){const a=i/7*TAU+.4,rr=r*(1.06+hash(i*7)*.30);
 drawCell(i%2?6:10,x+Math.cos(a)*rr,y+Math.sin(a)*rr*.95+Math.sin(G.t*1.3+i)*4,
-r*.16,r*.16,false,G.t*.3*(i%2?1:-1)+i,.9);}
+r*.10,r*.10,false,G.t*.3*(i%2?1:-1)+i,.45);}
 drawArt(ART.skull,x,y,w,h,flash);
 /* animated eye flare over sprite eye-bar */
 const ex=x-r*.36,ey=y-r*.10,flick=.88+.12*Math.sin(G.t*23);
@@ -881,7 +881,7 @@ function drawShip(x,y,s,tilt,flash){
 if(artReady(ART.ship)){const w=134*s,h=w*328/488;
 const fl=10+Math.sin(G.t*36)*4;
 for(const sd of[-1,1]){const gr=ctx.createRadialGradient(x+sd*w*.17,y+h*.42,1,x+sd*w*.17,y+h*.42,26*s+fl);
-gr.addColorStop(0,"rgba(205,248,255,.45)");gr.addColorStop(.4,"rgba(80,200,255,.22)");
+gr.addColorStop(0,"rgba(205,248,255,.28)");gr.addColorStop(.4,"rgba(80,200,255,.12)");
 gr.addColorStop(1,"rgba(0,90,255,0)");ctx.fillStyle=gr;
 ctx.beginPath();ctx.ellipse(x+sd*w*.17,y+h*.42+fl*.3,7*s+3,12*s+fl,0,0,TAU);ctx.fill();}
 drawArt(ART.ship,x,y,w,h,flash,tilt||0);return;}
@@ -1393,13 +1393,13 @@ ctx.shadowColor="#ff1626";ctx.shadowBlur=16;ctx.fillText("PAUSED",W/2,H*.42);
 ctx.font="800 15px system-ui";ctx.fillStyle="#ffb9be";ctx.fillText("touch to keep flying",W/2,H*.42+30);ctx.shadowBlur=0;}}}
 function drawEntryArt(){
 const short=H<720;
-const r=Math.min(W*.34,short?H*.17:H*.20,215);
-const sx=W/2,sy=short?H*.20:H*.225;
+const r=Math.min(W*.30,short?H*.15:H*.175,190);
+const sx=W/2,sy=short?H*.185:H*.205;
 drawSkull(sx,sy,r,false,.85+.15*Math.sin(G.t*3),true);
-const shipY=H-(short?58:76),shipS=W>=700?1.25:1.12;
+const shipY=H-(short?52:64),shipS=W>=700?1.05:.92;
 const halo=ctx.createRadialGradient(W/2,shipY,4,W/2,shipY,120*shipS);
-halo.addColorStop(0,"rgba(90,200,255,.42)");halo.addColorStop(.55,"rgba(30,110,255,.16)");halo.addColorStop(1,"rgba(0,60,255,0)");
-ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(W/2,shipY,125*shipS,58*shipS,0,0,TAU);ctx.fill();
+halo.addColorStop(0,"rgba(90,200,255,.10)");halo.addColorStop(.55,"rgba(30,110,255,.04)");halo.addColorStop(1,"rgba(0,60,255,0)");
+ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(W/2,shipY,92*shipS,38*shipS,0,0,TAU);ctx.fill();
 drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.04,false);
 /* subtle top HUD homage ticks */
 line([14,64],[W-14,64],"rgba(255,60,72,.28)",1);
