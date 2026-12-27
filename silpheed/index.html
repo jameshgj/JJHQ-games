@@ -6,7 +6,7 @@
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 20 battle areas plus the skull battleship Gloire, tender weapon choices for each wing.">
 <meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 20 areas, then the skull battleship Gloire.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-glow.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="COMING SOON — Starskull: 20 battle areas, then the skull Gloire">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/silpheed/">
@@ -116,8 +116,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <div class="soon">COMING SOON · PRIVATE TEST</div>
 <h1>STARSKULL</h1>
 <div class="tag">20 battle areas — then the skull battleship GLOIRE</div>
-<p class="sub">Drag to fly the SA-08 — lift your thumb to pause. Tap FIRE to shoot — like the original.
-Dock with the tender between areas to choose each wing's weapon.</p>
+<p class="sub">Drag to fly · lift to pause · tap FIRE</p>
 <button id="playBtn" aria-label="Play Starskull"><svg viewBox="0 0 24 24" width="38" height="38" style="margin-left:5px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
 <div class="rowBtns">
 <button class="smallBtn" id="contBtn" hidden></button>
@@ -882,7 +881,7 @@ function drawShip(x,y,s,tilt,flash){
 if(artReady(ART.ship)){const w=134*s,h=w*328/488;
 const fl=10+Math.sin(G.t*36)*4;
 for(const sd of[-1,1]){const gr=ctx.createRadialGradient(x+sd*w*.17,y+h*.42,1,x+sd*w*.17,y+h*.42,26*s+fl);
-gr.addColorStop(0,"rgba(205,248,255,.8)");gr.addColorStop(.4,"rgba(80,200,255,.4)");
+gr.addColorStop(0,"rgba(205,248,255,.45)");gr.addColorStop(.4,"rgba(80,200,255,.22)");
 gr.addColorStop(1,"rgba(0,90,255,0)");ctx.fillStyle=gr;
 ctx.beginPath();ctx.ellipse(x+sd*w*.17,y+h*.42+fl*.3,7*s+3,12*s+fl,0,0,TAU);ctx.fill();}
 drawArt(ART.ship,x,y,w,h,flash,tilt||0);return;}
@@ -1394,10 +1393,14 @@ ctx.shadowColor="#ff1626";ctx.shadowBlur=16;ctx.fillText("PAUSED",W/2,H*.42);
 ctx.font="800 15px system-ui";ctx.fillStyle="#ffb9be";ctx.fillText("touch to keep flying",W/2,H*.42+30);ctx.shadowBlur=0;}}}
 function drawEntryArt(){
 const short=H<720;
-const r=Math.min(W*.385,short?H*.19:H*.225,240);
-const sx=W/2,sy=short?H*.215:H*.235;
+const r=Math.min(W*.34,short?H*.17:H*.20,215);
+const sx=W/2,sy=short?H*.20:H*.225;
 drawSkull(sx,sy,r,false,.85+.15*Math.sin(G.t*3),true);
-drawShip(W/2,H-(short?52:64),W>=700?.66:.58,Math.sin(G.t*1.4)*.05,false);
+const shipY=H-(short?58:76),shipS=W>=700?1.25:1.12;
+const halo=ctx.createRadialGradient(W/2,shipY,4,W/2,shipY,120*shipS);
+halo.addColorStop(0,"rgba(90,200,255,.42)");halo.addColorStop(.55,"rgba(30,110,255,.16)");halo.addColorStop(1,"rgba(0,60,255,0)");
+ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(W/2,shipY,125*shipS,58*shipS,0,0,TAU);ctx.fill();
+drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.04,false);
 /* subtle top HUD homage ticks */
 line([14,64],[W-14,64],"rgba(255,60,72,.28)",1);
 for(let i=0;i<8;i++)line([30+i*(W-60)/7,58],[30+i*(W-60)/7,70],"rgba(255,60,72,.45)",1.2);
