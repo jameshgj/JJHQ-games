@@ -6,7 +6,8 @@
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 20 battle areas plus the skull battleship Gloire, tender weapon choices for each wing.">
 <meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 20 areas, then the skull battleship Gloire.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-26-silpheed.svg%3Fv%3D2&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="COMING SOON — Starskull: 20 battle areas, then the skull Gloire">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/silpheed/">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,11 +38,15 @@ background:linear-gradient(180deg,#fff 8%,#cfe4ff 42%,#6d8db4 72%,#eaf4ff 100%);
 filter:drop-shadow(0 0 20px rgba(120,190,255,.4)) drop-shadow(0 3px 2px rgba(0,0,0,.8))}
 .tag{margin:7px 0 0;font-size:clamp(15px,4.4vw,23px);font-weight:900;color:#ffb9be;text-shadow:0 0 16px rgba(255,40,60,.65),0 2px 2px #000}
 .sub{margin:6px 0 0;font-size:14.5px;font-weight:700;color:#b7cfe9;max-width:540px;text-shadow:0 1px 3px #000;line-height:1.4}
-#playBtn{margin-top:18px;width:min(74%,308px);min-height:64px;border-radius:999px;border:2px solid rgba(255,185,190,.65);cursor:pointer;
-background:linear-gradient(180deg,rgba(150,24,38,.78),rgba(52,4,12,.86));color:#fff;font-family:inherit;
-font-size:30px;font-weight:900;letter-spacing:2px;display:flex;align-items:center;justify-content:center;gap:10px;
-backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
-box-shadow:inset 0 2px 0 rgba(255,255,255,.32),inset 0 -10px 18px rgba(0,0,0,.35),0 12px 26px rgba(0,0,0,.45),0 0 26px rgba(255,40,60,.35)}
+#playBtn{margin-top:16px;width:88px;height:88px;min-width:88px;min-height:88px;border-radius:50%;
+border:3px solid rgba(255,255,255,.55);cursor:pointer;color:#fff;font-family:inherit;font-size:0;
+background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.30),rgba(120,190,255,.14) 55%,rgba(20,6,16,.38));
+backdrop-filter:blur(4px) saturate(1.3);-webkit-backdrop-filter:blur(4px) saturate(1.3);
+display:flex;align-items:center;justify-content:center;
+box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.5),0 0 30px rgba(255,40,60,.35);
+animation:playBob 2.6s ease-in-out infinite}
+@keyframes playBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){#playBtn{animation:none}}
 #playBtn:active{transform:scale(.97)}
 .rowBtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .smallBtn{min-height:48px;padding:8px 18px;border-radius:13px;border:1.5px solid rgba(140,200,255,.55);
@@ -93,7 +98,7 @@ box-shadow:inset 0 0 0 7px rgba(255,70,82,.10),0 0 22px rgba(255,40,60,.28)}
 box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 #fireBtn[hidden]{display:none}
 @media (max-height:720px){
- h1{font-size:clamp(38px,11.5vw,60px)} .sub{display:none} #playBtn{min-height:56px;margin-top:12px;font-size:24px}
+ h1{font-size:clamp(38px,11.5vw,60px)} .sub{display:none} #playBtn{width:80px;height:80px;min-width:80px;min-height:80px;margin-top:12px}
  .tag{font-size:15px} .best{margin-top:8px} .rowBtns{margin-top:8px} .smallBtn{min-height:44px}
  #entry{padding-bottom:calc(env(safe-area-inset-bottom) + 88px)}
 }
@@ -113,7 +118,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <div class="tag">20 battle areas — then the skull battleship GLOIRE</div>
 <p class="sub">Drag to fly the SA-08 — lift your thumb to pause. Tap FIRE to shoot — like the original.
 Dock with the tender between areas to choose each wing's weapon.</p>
-<button id="playBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> PLAY</button>
+<button id="playBtn" aria-label="Play Starskull"><svg viewBox="0 0 24 24" width="38" height="38" style="margin-left:5px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
 <div class="rowBtns">
 <button class="smallBtn" id="contBtn" hidden></button>
 <button class="smallBtn" id="howBtn">How to fly</button>
@@ -1392,7 +1397,7 @@ const short=H<720;
 const r=Math.min(W*.385,short?H*.19:H*.225,240);
 const sx=W/2,sy=short?H*.215:H*.235;
 drawSkull(sx,sy,r,false,.85+.15*Math.sin(G.t*3),true);
-drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.05,false);
+drawShip(W/2,H-(short?52:64),W>=700?.66:.58,Math.sin(G.t*1.4)*.05,false);
 /* subtle top HUD homage ticks */
 line([14,64],[W-14,64],"rgba(255,60,72,.28)",1);
 for(let i=0;i<8;i++)line([30+i*(W-60)/7,58],[30+i*(W-60)/7,70],"rgba(255,60,72,.45)",1.2);
