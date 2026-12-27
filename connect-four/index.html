@@ -2664,4 +2664,68 @@ if(box&&!document.getElementById('shareBtn')){
 </style><style id="jjhq-mute-slot">/* Reserve global mute slot between lobby title and gear */
 #s-lobby .toprow h1{margin-right:56px}
 @media(min-width:700px) and (min-height:600px){#s-lobby .toprow h1{margin-right:72px}}
-</style></body></html>
+</style><style id="jjhq-gaps-fix">/* Gaps fix (26 Dec audit): gameplay left the bottom ~35%
+   as empty starfield. The wooden console now fills the screen: board
+   rows stretch, holes stay round, and a piece tray under the board
+   shows pieces left per side + move count (Battleships density). */
+#s-game.on{display:flex;flex-direction:column;min-height:calc(100dvh - 18px)}
+#boardFrame{flex:1 1 auto;display:flex;flex-direction:column;width:min(100%,560px)}
+#board{flex:1 1 auto;min-height:300px;grid-template-rows:repeat(6,1fr);
+ align-items:center;justify-items:center}
+#board .cell{width:min(100%,14.5dvh)}
+#gapsTray{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;
+ margin-top:10px}
+#gapsTray .gt-side{background:linear-gradient(160deg,rgba(255,247,234,.16),rgba(0,0,0,.18));
+ border:2px solid rgba(255,233,168,.45);border-radius:16px;padding:7px 9px;min-width:0}
+#gapsTray .gt-side b{display:block;font-size:13.5px;line-height:1.15;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis}
+#gapsTray .gt-side small{font-weight:800;opacity:.92;font-size:12px}
+#gapsTray .gt-dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+#gapsTray .gt-dots i{width:11px;height:11px;border-radius:50%;display:block;
+ box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.4)}
+#gapsTray .gt-elf .gt-dots i{background:radial-gradient(circle at 38% 30%,#7be382,#1f9d63 72%)}
+#gapsTray .gt-santa .gt-dots i{background:radial-gradient(circle at 38% 30%,#ffb3ab,#e23b3b 72%)}
+#gapsTray .gt-mid{align-self:center;text-align:center;background:radial-gradient(circle at 35% 30%,#fff3c4,#ffd166 72%);
+ color:#5b2100;border:3px solid #fff7ea;border-radius:999px;padding:8px 12px;
+ font-weight:1000;font-size:13px;line-height:1.2;box-shadow:0 8px 18px rgba(0,0,0,.35);white-space:nowrap}
+#gapsTray .gt-mid small{display:block;font-size:11.5px;font-weight:900}
+.legs i{height:34px}
+@media(min-width:700px) and (min-height:600px){
+ #boardFrame{width:min(100%,680px)}
+ #gapsTray .gt-side b{font-size:16px}#gapsTray .gt-dots i{width:14px;height:14px}
+ #gapsTray .gt-mid{font-size:15px;padding:10px 16px}}
+</style>
+<script id="jjhq-gaps-fix-js">(function(){try{
+ var board=document.getElementById('board');if(!board)return;
+ var tray=document.createElement('div');tray.id='gapsTray';
+ tray.setAttribute('aria-label','Pieces left');
+ board.parentNode.insertBefore(tray,board.nextSibling);
+ function dots(n){var h='';for(var i=0;i<n;i++)h+='<i></i>';return h;}
+ function esc(t){return String(t||'').replace(/[&<>"]/g,function(c){
+   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+ function update(){
+   var elf=0,santa=0;
+   board.querySelectorAll('.cell svg').forEach(function(sv){
+     if(sv.closest('.ghost'))return;
+     var a=sv.getAttribute('aria-label')||'';
+     if(/elf/i.test(a))elf++;else if(/santa/i.test(a))santa++;});
+   var chips=document.querySelectorAll('#versus .vchip b');
+   var names=['Elf','Santa'];
+   chips.forEach(function(b){var c=b.cloneNode(true);
+     c.querySelectorAll('.pavaSm').forEach(function(x){x.remove();});
+     var t=(c.textContent||'').trim();
+     if(t&&names.indexOf(t)<0)names.push(t);});
+   var move=elf+santa;
+   tray.innerHTML=
+    '<div class="gt-side gt-elf"><b>'+esc(names[2]||'Elf')+' · Elf</b>'+
+    '<small>'+(21-elf)+' pieces left</small><div class="gt-dots">'+dots(Math.max(0,21-elf))+'</div></div>'+
+    '<div class="gt-mid">First to 4<small>Move '+(move+1)+'</small></div>'+
+    '<div class="gt-side gt-santa"><b>'+esc(names[3]||'Santa')+' · Santa</b>'+
+    '<small>'+(21-santa)+' pieces left</small><div class="gt-dots">'+dots(Math.max(0,21-santa))+'</div></div>';
+ }
+ update();
+ new MutationObserver(update).observe(board,{childList:true,subtree:true});
+ var versus=document.getElementById('versus');
+ if(versus)new MutationObserver(update).observe(versus,{childList:true,subtree:true,characterData:true});
+}catch(e){}})();</script>
+</body></html>

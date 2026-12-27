@@ -438,4 +438,52 @@ show("hub");syncLater(null);
 </script>
 <script src="../music.js"></script><script>JJHQMusic.start("carcollector")</script><script src="../updates.js" defer></script>
 <script>document.addEventListener('dblclick',function(e){if(e.target.closest&&e.target.closest('input,textarea'))return;e.preventDefault()},{capture:true})</script>
+<style id="jjhq-gaps-fix">/* Gaps fix (26 Dec audit): photo-real SUV hero
+   vs the cartoon collection = art-direction mix, no custom title
+   art beyond the photo. The photos stay (spotting real cars is
+   the game) but every picture now wears the same illustrated
+   poster treatment — saturated print colour, halftone dot
+   overlay, white sticker frame — and lock/hero get a road-sign
+   sticker, dashed road line and sticker title, so Catchy reads
+   as a deliberate poster in the family set, not a photo album. */
+.pic{position:relative;filter:saturate(1.38) contrast(1.13) brightness(1.04)}
+.pic:after{content:"";position:absolute;inset:0;pointer-events:none;
+ background:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1.7px);
+ background-size:7px 7px;mix-blend-mode:overlay}
+.tile{border:3px solid #fff;border-radius:18px;
+ box-shadow:0 5px 0 rgba(16,42,67,.2),0 10px 20px rgba(16,42,67,.16)}
+.tile .lab{background:linear-gradient(180deg,#fff7d6,#fff);font-size:14.5px;
+ padding:5px 2px 6px;color:#102a43}
+.jrow .pic,.entry .pic,.preview .pic,#toast .pic{border:3px solid #fff;
+ box-shadow:0 4px 10px rgba(16,42,67,.25)}
+.hero{border:4px solid #fff;box-shadow:0 8px 0 rgba(16,42,67,.18),0 18px 34px rgba(16,42,67,.28)}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;
+ background:repeating-linear-gradient(90deg,#ffd23f 0 34px,#102a43 34px 68px)}
+.hero h1,#lock h1{text-shadow:0 3px 0 #102a43,0 6px 0 rgba(16,42,67,.45),0 12px 24px rgba(4,47,80,.55)}
+#lock .shade:after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;
+ background:repeating-linear-gradient(90deg,#ffd23f 0 38px,#102a43 38px 76px)}
+#lock .inner{background:rgba(4,47,80,.42);backdrop-filter:blur(7px);
+ -webkit-backdrop-filter:blur(7px);border:3px solid rgba(255,255,255,.8);
+ border-radius:28px;padding:18px 16px 14px;box-shadow:0 18px 40px rgba(4,47,80,.5)}
+.gaps-sticker{position:absolute;top:14px;right:12px;z-index:5;transform:rotate(6deg);
+ background:linear-gradient(180deg,#ffd23f,#ffb703);color:#5b2100;
+ border:3px solid #fff;border-radius:999px;padding:7px 14px;
+ font-family:"Baloo 2",Nunito,sans-serif;font-weight:800;font-size:15px;
+ box-shadow:0 8px 18px rgba(16,42,67,.4);pointer-events:none;white-space:nowrap}
+.card{border:3px solid #fff7d6}
+@media(min-width:700px){.gaps-sticker{font-size:19px;padding:9px 18px}}
+#lock-msg{margin:6px 0 0;min-height:18px}
+</style>
+<script id="jjhq-gaps-fix-js">(function(){try{
+ document.querySelectorAll('.hero').forEach(function(hero){
+   if(hero.querySelector('.gaps-sticker'))return;
+   var st=document.createElement('div');st.className='gaps-sticker';
+   st.textContent='Spot it! Tap it!';hero.appendChild(st);});
+ var lock=document.getElementById('lock');
+ if(lock&&!lock.querySelector('.gaps-sticker')){
+   var st2=document.createElement('div');st2.className='gaps-sticker';
+   st2.textContent='Spot it! Tap it! Collect it!';
+   st2.style.top='calc(env(safe-area-inset-top,0px) + 86px)';
+   lock.appendChild(st2);}
+}catch(e){}})();</script>
 </body></html>

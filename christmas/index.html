@@ -2824,6 +2824,31 @@ body:has(#hud[style*="display: flex"]):has(#jjhq-pause-overlay[hidden]) #jjhqUpd
 </style>
 <script>/* fill icon slots that live after the main script (pause card) */
 if(window.cxFill)cxFill(document);</script>
+<style id="jjhq-gaps-fix">/* Gaps fix (26 Dec audit): entry legend
+   chips cramped tiny text, Restart/Quit generic dark buttons vs
+   the themed tree, lyric line small. Legend is now readable at
+   arm's length, Restart is candy-red and Quit pine-green with
+   bigger custom icons, lyrics step up. */
+.legend{flex-wrap:wrap!important;gap:7px!important}
+.legend .pill{font-size:14.5px!important;padding:8px 13px!important;
+ display:inline-flex;align-items:center;gap:6px}
+.legend .cxIco{width:20px!important;height:20px!important}
+#lyricWords{font-size:16.5px!important;min-height:22px}
+#songMeta{font-size:12.5px!important}
+#gameBtns .chip{min-height:56px;font-size:17px;font-weight:900;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ border:2px solid rgba(255,213,79,.7)!important;color:#fff!important}
+#gameBtns .chip .cxIco{width:24px;height:24px}
+#restartBtn{background:linear-gradient(180deg,#e53935,#a51f1f)!important;
+ box-shadow:0 6px 0 #6d0f0f,0 12px 22px rgba(0,0,0,.4)!important}
+#quitBtn{background:linear-gradient(180deg,#2e9e5b,#14532d)!important;
+ box-shadow:0 6px 0 #0a2e18,0 12px 22px rgba(0,0,0,.4)!important}
+#restartBtn:active,#quitBtn:active{transform:translateY(4px)}
+@media(max-width:380px){.legend .pill{font-size:13.5px!important;padding:7px 11px!important}}
+@media(min-width:700px) and (min-height:600px){
+ .legend .pill{font-size:17px!important;padding:10px 16px!important}
+ #lyricWords{font-size:19px!important}}
+</style>
 </body>
 
 </html>

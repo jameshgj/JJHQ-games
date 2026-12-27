@@ -4825,5 +4825,89 @@ header#hud{padding:calc(14px + env(safe-area-inset-top,0px)) 12px 0 14px}
 #onboardOverlay .big-visual{width:min(52vw,190px,25dvh);height:min(52vw,190px,25dvh);margin-top:14px}
 @media(min-width:700px) and (min-height:600px){
  #onboardOverlay{padding-top:calc(env(safe-area-inset-top,0px) + 276px)}
- #onboardOverlay .big-visual{width:min(40vw,230px,28dvh);height:min(40vw,230px,28dvh)}}</style></body>
+ #onboardOverlay .big-visual{width:min(40vw,230px,28dvh);height:min(40vw,230px,28dvh)}}</style><style id="jjhq-gaps-fix">/* Gaps fix (26 Dec audit): sparsest entry in the
+   collection (empty sky, tiny bee), generic grey quit square and
+   hotbar slots, washed-out round banner. Entry now has a floating
+   parade of the game's own block sprites in smash rings around a
+   bigger Play; quit is a TNT crate; hotbar is a labelled dirt
+   shelf; the banner is a solid gold-edged plaque. */
+#menuOverlay #playBtn{width:78px!important;height:78px!important;min-width:78px!important;
+ min-height:78px!important;left:calc(50% - 39px)!important;top:calc(50% - 39px)!important;
+ background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.5),rgba(46,160,67,.62) 58%,rgba(27,94,32,.55))!important;
+ border:3px solid rgba(255,255,255,.85)!important;
+ box-shadow:0 12px 28px rgba(0,18,36,.4),inset 0 2px 0 rgba(255,255,255,.5),0 0 0 6px rgba(255,216,61,.35)!important}
+#menuOverlay #playBtn svg{width:34px;height:34px}
+.gaps-parade{position:absolute;inset:0;pointer-events:none;z-index:1}
+.gaps-parade .gp{position:absolute;border-radius:50%;padding:7px;
+ background:rgba(255,255,255,.16);border:4px solid #ffd83d;
+ box-shadow:0 10px 22px rgba(0,18,36,.35),inset 0 0 0 2px rgba(0,0,0,.25);
+ animation:jjhqPlayBob 3s ease-in-out infinite}
+.gaps-parade .gp.red{border-color:#ff3b30}
+.gaps-parade .gp img{width:100%;height:100%;display:block;image-rendering:pixelated;
+ filter:drop-shadow(3px 4px 0 rgba(10,6,2,.3))}
+#banner span{background:linear-gradient(180deg,#4a2c12,#211305)!important;
+ border:3px solid #ffd83d!important;color:#fff!important;padding:12px 18px!important;
+ box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.25);
+ text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000!important}
+#quitBtn{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important;flex:0 0 48px;
+ background:repeating-linear-gradient(0deg,#c62828 0 9px,#a51f1f 9px 18px)!important;
+ border:3px solid #1d1206!important;border-radius:8px!important;padding:3px!important;
+ box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 5px 12px rgba(0,0,0,.4)!important}
+#quitBtn svg{width:100%;height:100%;display:block}
+.hb-slots{background:linear-gradient(180deg,rgba(74,44,18,.92),rgba(43,26,10,.95))!important;
+ border:3px solid #1d1206!important;box-shadow:inset 0 2px 0 rgba(255,216,61,.45),0 6px 16px rgba(0,0,0,.45);
+ padding:4px!important;gap:3px}
+.hb-slot{background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.22);
+ box-shadow:inset 0 3px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.18)}
+.hb-slot[data-lbl]:after{content:attr(data-lbl);position:absolute;left:0;right:0;bottom:1px;
+ text-align:center;font-size:8.5px;font-weight:900;letter-spacing:.04em;color:#ffe082;
+ text-shadow:1px 1px 0 #000;pointer-events:none}
+@media(min-width:700px) and (min-height:600px){
+ #menuOverlay #playBtn{width:92px!important;height:92px!important;min-width:92px!important;
+  min-height:92px!important;left:calc(50% - 46px)!important;top:calc(50% - 46px)!important}
+ .hb-slot[data-lbl]:after{font-size:10px}
+ .gaps-parade .gp{width:132px!important;height:132px!important}
+ .gaps-parade .gp:nth-child(3),.gaps-parade .gp:nth-child(4){width:104px!important;height:104px!important}}
+@media(prefers-reduced-motion:reduce){.gaps-parade .gp{animation:none}}
+</style>
+<script id="jjhq-gaps-fix-js">(function(){try{
+ /* Floating parade from the game's own menu sprites. */
+ var overlay=document.getElementById('menuOverlay');
+ var spots=[['4%','23%','min(19vw,92px)','red','0s'],['76%','21%','min(17vw,84px)','','.5s'],
+  ['9%','41%','min(14vw,68px)','','1s'],['79%','43%','min(14vw,68px)','','.25s'],
+  ['5%','59%','min(16vw,78px)','','.75s'],['78%','61%','min(15vw,72px)','','1.25s']];
+ function parade(){
+   if(!overlay||overlay.querySelector('.gaps-parade'))return;
+   var imgs=document.querySelectorAll('#menuSprites img');
+   if(!imgs.length)return;
+   var wrap=document.createElement('div');wrap.className='gaps-parade';
+   wrap.setAttribute('aria-hidden','true');
+   spots.forEach(function(sp,i){
+     var img=imgs[i%imgs.length];if(!img||!img.src)return;
+     var d=document.createElement('div');d.className='gp'+(sp[3]?' '+sp[3]:'');
+     d.style.left=sp[0];d.style.top=sp[1];d.style.width=sp[2];d.style.height=sp[2];
+     d.style.animationDelay=sp[4];
+     var im=document.createElement('img');im.alt='';im.src=img.src;
+     d.appendChild(im);wrap.appendChild(d);});
+   overlay.appendChild(wrap);
+ }
+ parade();
+ var ms=document.getElementById('menuSprites');
+ if(ms)new MutationObserver(parade).observe(ms,{childList:true,subtree:true});
+ /* TNT quit crate instead of the generic grey square. */
+ var quit=document.getElementById('quitBtn');
+ var TNT='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="34" rx="3" fill="#d32f2f" stroke="#1d1206" stroke-width="2.5"/><rect x="5" y="20" width="38" height="13" fill="#fff7ea"/><text x="24" y="30.5" text-anchor="middle" font-family="Arial Black,Arial" font-size="10.5" font-weight="900" fill="#1d1206">TNT</text><path d="M24 9c0-4 3-5 6-5" fill="none" stroke="#1d1206" stroke-width="2.5" stroke-linecap="round"/><path d="M31 2l1.5 3M35 3l-2.5 2M29 6l3 .5" stroke="#ffb703" stroke-width="2" stroke-linecap="round"/></svg>';
+ function paintQuit(){if(quit&&!quit.querySelector('svg'))quit.innerHTML=TNT;}
+ paintQuit();setInterval(paintQuit,1500);
+ /* Hotbar slot labels. */
+ var labels=['Pick','Sword','Torch','Apple','Book','','','',''];
+ function labelSlots(){
+   document.querySelectorAll('#hbSlots .hb-slot').forEach(function(slot,i){
+     if(labels[i]&&slot.getAttribute('data-lbl')!==labels[i])
+       slot.setAttribute('data-lbl',labels[i]);});}
+ labelSlots();
+ var hb=document.getElementById('hbSlots');
+ if(hb)new MutationObserver(labelSlots).observe(hb,{childList:true});
+}catch(e){}})();</script>
+</body>
 </html>

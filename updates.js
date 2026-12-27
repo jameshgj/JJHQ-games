@@ -368,7 +368,19 @@ var UPDATES={
   var st=document.createElement("style");st.id="jjhq-topcard-clear";
   /* What's-new sits just under the chrome cluster (84 phone /
      92 iPad; games with taller entry titles pin their own lower
-     offset, e.g. Brighton 112). Turn/wave toasts keep 92/150. */
+     offset, e.g. Brighton 112). Turn/wave toasts keep 92/150.
+     Gaps fix (26 Dec audit): cross-game cards must never cover
+     gameplay. The turn toast is 404x152 at 430 and sat over the
+     flight area / board / lane in every other game until X'd;
+     what's-new persisted into a run when Play was tapped by
+     voice/keyboard/programmatically (no pointerdown to dismiss
+     it); wave replies covered the top of the arena. Generalising
+     the Christmas precedent (external toasts wait out the round)
+     collection-wide: while a gameplay screen is up, all three
+     cards are hidden and untappable; they return, undismissed,
+     the moment gameplay ends (menu/results/home). Nothing is
+     auto-dismissed — the turn toast still stays until X'd, it
+     just never sits on top of a live game. */
   st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto;"+
    "top:calc(env(safe-area-inset-top,0px) + 84px)!important}"+
    "#jjhq-turn-toast,#jjhqWaveToast{"+
@@ -376,8 +388,57 @@ var UPDATES={
    "@media (min-width:700px){#jjhq-whats-new{"+
    "top:calc(env(safe-area-inset-top,0px) + 92px)!important}"+
    "#jjhq-turn-toast,#jjhqWaveToast{"+
-   "top:calc(env(safe-area-inset-top,0px) + 150px)!important}}";
+   "top:calc(env(safe-area-inset-top,0px) + 150px)!important}}"+
+   "body.jjhq-in-gameplay #jjhq-turn-toast,"+
+   "body.jjhq-in-gameplay #jjhqWaveToast,"+
+   "body.jjhq-in-gameplay #jjhq-whats-new{"+
+   "visibility:hidden!important;pointer-events:none!important}";
   (document.head||document.documentElement).appendChild(st);
+  /* Gameplay screens per game (same map the play-time tracker
+     uses, plus Catchy Car's spot/colour screens). Splash,
+     leaderboards and books never count, so cards show there. */
+  var PLAY={
+    "north-pole-battleships":"#s-battle.on,#s-place.on",
+    "brighton-seagull":"#screen-game.active",
+    "critter-rescue":"#screen-game.on",
+    "elf-bowling":"#s-game.on",
+    "christmas":"#hud",
+    "connect-four":"#s-game.on",
+    "rawr":".story-text,.rush-stats,#tray,.choice-row,.gauge-zone",
+    "fingering-it":"#hud:not([hidden])",
+    "in-your-face":"#hud:not([hidden])",
+    "car-collector":"#scr-spot.on,#scr-colour.on,#scr-special.on"
+  };
+  function vis(el){if(!el||el.hidden)return false;
+    var cs=getComputedStyle(el);
+    if(cs.display==="none"||cs.visibility==="hidden")return false;
+    var r=el.getBoundingClientRect();return r.width>0&&r.height>0;}
+  window.__jjhqInGameplay=function(){
+    var seg=location.pathname.split("/").filter(Boolean);
+    if(seg[seg.length-1]==="index.html")seg.pop();
+    var slug=seg[seg.length-1]||"";
+    if(slug==="humbird"){
+      var ids=["start-overlay","over-overlay","settings-overlay",
+        "leaderboard-overlay","profile-overlay","cal-overlay","warm-overlay"];
+      for(var i=0;i<ids.length;i++){var el=document.getElementById(ids[i]);
+        if(el&&!el.hidden)return false;}
+      return !!document.getElementById("start-overlay");}
+    if(slug==="minecraft"){
+      var hud=document.getElementById("hud"),
+          res=document.getElementById("resultsOverlay"),
+          menu=document.getElementById("menuOverlay");
+      return !!hud&&!hud.hidden&&(!res||res.hidden)&&(!menu||menu.hidden);}
+    var sel=PLAY[slug];if(!sel)return false;
+    try{var els=document.querySelectorAll(sel);
+      for(var j=0;j<els.length;j++)if(vis(els[j]))return true;}catch(e){}
+    return false;};
+  function sync(){
+    if(document.body)document.body.classList.toggle(
+      "jjhq-in-gameplay",window.__jjhqInGameplay());}
+  sync();
+  setInterval(sync,700);
+  document.addEventListener("pointerdown",function(){
+    setTimeout(sync,60);setTimeout(sync,350);},true);
 })();
 
 /* iPad sheet/HUD scaling (26 Dec 2026 HUD sweep, class 3): pause/
@@ -1979,9 +2040,10 @@ function show(){
   btn.setAttribute("aria-label","Got it, dismiss update note");
   card.appendChild(t);card.appendChild(x);card.appendChild(btn);
   document.body.appendChild(card);
-  var timer=null;
+  var timer=null,watch=null;
   function dismiss(){
     if(timer)clearTimeout(timer);
+    if(watch)clearInterval(watch);
     document.removeEventListener("pointerdown",outside,true);
     document.removeEventListener("keydown",outside,true);
     if(card.parentNode)card.parentNode.removeChild(card);
@@ -1999,7 +2061,15 @@ function show(){
   document.addEventListener("keydown",outside,true);
   btn.addEventListener("click",function(e){e.stopPropagation();dismiss();});
   card.addEventListener("click",dismiss);
-  timer=setTimeout(dismiss,10000);
+  function arm(){if(timer)clearTimeout(timer);
+    timer=setTimeout(dismiss,10000);}
+  arm();
+  /* Gaps fix: hidden during gameplay (topcard rule) must not burn
+     the 10s unseen — pause while playing, re-arm on return. */
+  watch=setInterval(function(){
+    if(window.__jjhqInGameplay&&window.__jjhqInGameplay()){
+      if(timer){clearTimeout(timer);timer=null;}}
+    else if(!timer&&card.parentNode)arm();},700);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);
 else show();
