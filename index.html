@@ -168,7 +168,11 @@
   .t-critter:not(.coming-soon) .face{ background:linear-gradient(150deg,#177a40,#0c4f27); }
   .t-seagull:not(.coming-soon) .face{ background:linear-gradient(150deg,#00739b,#004f73); }
   .t-fingering:not(.coming-soon) .face{ background:linear-gradient(160deg,#160b45,#05030f); }
-  .t-face:not(.coming-soon) .face{ background:linear-gradient(160deg,#3b2154,#170d26); }
+  /* Face tile uniform with the rest (James, 27 Dec 2026): scene art sits
+     directly on the tile's own full-bleed sky gradient like every other
+     tile — no inset promo rectangle, no inner border-radius, no cropped
+     portals. Gradient deepens to teal so title/desc stay readable. */
+  .t-face:not(.coming-soon) .face{ background:linear-gradient(165deg,#19a7f5 0%,#1fb6e8 30%,#0b84b4 60%,#065a7d 100%); }
   .t-face .badges,.t-fingering .badges{ flex-wrap:nowrap; }
   body .wrap .t-face .badge,body .wrap .t-fingering .badge{ font-size:11.5px; padding:4px 7px; }
   .t-seagull .badges,.t-critter .badges,.t-elf .badges{ flex-wrap:nowrap; }
@@ -250,7 +254,17 @@
   .t-duck .soon-big{ color:#b96f00; }
   .t-duck .face-back .scene{ min-height:54px; flex-basis:54px; }
   .t-duck .soon-sub{ font-size:12.5px; }
-  .t-cars .face{ border-color:#e0a800 !important; }
+  .t-cars .face{ border-color:#e0a800 !important;
+    background:linear-gradient(165deg,#1593b8 0%,#0b6e94 48%,#074a66 100%); }
+  /* Starskull tile uniform (27 Dec 2026): dark scene sits on the tile's own
+     full-bleed background, no inset black screenshot rectangle. */
+  .t-starskull .face{ background:linear-gradient(165deg,#1a0510 0%,#07030f 55%,#010204 100%) !important;
+    border-color:#ff4652 !important; color:#fff; }
+  .t-starskull .face::before{ background:rgba(255,70,82,.14); }
+  .t-starskull .title{ color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+  .t-starskull .desc{ color:#ffb9be !important; }
+  .t-starskull .soon-big{ color:#ff8a92; }
+  .t-starskull .soon-line,.t-starskull .soon-sub,.t-starskull .soon-back-hint{ color:#cfe4ff; }
   .t-cars .face::before{ background:rgba(245,185,66,.16); }
   .t-cars .soon-big{ color:#8a5f00; }
   .t-cars .face-back .scene{ min-height:54px; flex-basis:54px; }
@@ -1598,7 +1612,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
     </a>
     <a class="tile t-face" target="_top" data-update="in-your-face" href="https://jameshgj.github.io/JJHQ-games/in-your-face/" aria-label="In Your Face — super new game!">
       <span class="face">
-          <span class="scene" aria-hidden="true"><svg viewBox="140 162 920 368" preserveAspectRatio="xMidYMid slice" style="width:100%;margin-left:0;overflow:hidden;border-radius:14px"><image href="in-your-face/promo.svg?v=face2" width="1200" height="630"/></svg></span>
+          <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110"><defs><clipPath id="tf-monkey"><circle cx="29" cy="24" r="14.4"/></clipPath><clipPath id="tf-vacuum"><circle cx="171" cy="24" r="14.4"/></clipPath><clipPath id="tf-whale"><circle cx="24" cy="67" r="13.4"/></clipPath><clipPath id="tf-flytrap"><circle cx="176" cy="67" r="13.4"/></clipPath><clipPath id="tf-blackhole"><circle cx="56" cy="95" r="12.4"/></clipPath><clipPath id="tf-astronaut"><circle cx="144" cy="95" r="12.4"/></clipPath><clipPath id="tf-centre"><circle cx="100" cy="55" r="38.5"/></clipPath></defs><ellipse cx="18" cy="6" rx="34" ry="10" fill="#fff" opacity=".8"/><ellipse cx="184" cy="4" rx="36" ry="11" fill="#fff" opacity=".8"/><ellipse cx="8" cy="104" rx="30" ry="9" fill="#fff" opacity=".55"/><ellipse cx="194" cy="106" rx="32" ry="10" fill="#fff" opacity=".55"/><circle cx="100" cy="55" r="49" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="5 5" opacity=".75"/><circle cx="29" cy="24" r="16" fill="#fff"/><g clip-path="url(#tf-monkey)"><image href="in-your-face/promo.svg?v=face2" x="-4.9" y="-43.8" width="271.3" height="142.4" preserveAspectRatio="none"/></g><circle cx="171" cy="24" r="16" fill="#fff"/><g clip-path="url(#tf-vacuum)"><image href="in-your-face/promo.svg?v=face2" x="-66.4" y="-43.8" width="271.3" height="142.4" preserveAspectRatio="none"/></g><circle cx="24" cy="67" r="15" fill="#fff"/><g clip-path="url(#tf-whale)"><image href="in-your-face/promo.svg?v=face2" x="-13.5" y="-59.2" width="300.0" height="157.5" preserveAspectRatio="none"/></g><circle cx="176" cy="67" r="15" fill="#fff"/><g clip-path="url(#tf-flytrap)"><image href="in-your-face/promo.svg?v=face2" x="-86.5" y="-59.2" width="300.0" height="157.5" preserveAspectRatio="none"/></g><circle cx="56" cy="95" r="14" fill="#fff"/><g clip-path="url(#tf-blackhole)"><image href="in-your-face/promo.svg?v=face2" x="-26.8" y="-26.3" width="280.0" height="147.0" preserveAspectRatio="none"/></g><circle cx="144" cy="95" r="14" fill="#fff"/><g clip-path="url(#tf-astronaut)"><image href="in-your-face/promo.svg?v=face2" x="-53.2" y="-26.3" width="280.0" height="147.0" preserveAspectRatio="none"/></g><circle cx="100" cy="55" r="41.5" fill="#ffd93b"/><circle cx="100" cy="55" r="40" fill="#fff"/><g clip-path="url(#tf-centre)"><image href="in-your-face/promo.svg?v=face2" x="-42.9" y="-27.1" width="285.7" height="150.0" preserveAspectRatio="none"/></g></svg></span>
           <span class="title">In Your Face!</span>
           <span class="desc">Unlock 6 silly chompers — dodge, chomp, yum yum!</span>
           <span class="badges"><span class="badge badge-new">✨ NEW!</span><span class="badge badge-flavour" hidden>📷 face cam</span></span>
@@ -1876,7 +1890,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
 
     <button class="tile t-starskull coming-soon" type="button" data-coming-soon aria-expanded="false" aria-label="Starskull — coming soon. Tap for more.">
       <span class="flip-inner"><span class="face face-front">
-        <span class="scene" aria-hidden="true"><svg viewBox="6 0 180 110" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Starskull wireframe skull boss"><defs>
+        <span class="scene" aria-hidden="true"><svg viewBox="0 0 200 110" role="img" aria-label="Starskull wireframe skull boss"><defs>
 <radialGradient id="halo"><stop offset="0" stop-color="#96bef0" stop-opacity=".16"/><stop offset=".7" stop-color="#ff283c" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 <radialGradient id="eyeglow"><stop offset="0" stop-color="#fff5f5" stop-opacity=".55"/><stop offset=".25" stop-color="#ff2030" stop-opacity=".38"/><stop offset="1" stop-color="#ff0020" stop-opacity="0"/></radialGradient>
 <linearGradient id="eyebar" x1="0" x2="1"><stop offset="0" stop-color="#ff1428" stop-opacity=".3"/><stop offset=".25" stop-color="#ff2438"/><stop offset=".5" stop-color="#fff1f2"/><stop offset=".75" stop-color="#ff2438"/><stop offset="1" stop-color="#ff1428" stop-opacity=".3"/></linearGradient>
@@ -1884,7 +1898,6 @@ a.leaders-title{text-decoration:none;min-height:44px}
 <radialGradient id="engine"><stop offset="0" stop-color="#cdf8ff" stop-opacity=".95"/><stop offset=".4" stop-color="#50c8ff" stop-opacity=".55"/><stop offset="1" stop-color="#005aff" stop-opacity="0"/></radialGradient>
 <linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff0f0"/><stop offset=".3" stop-color="#ff5a69" stop-opacity=".8"/><stop offset="1" stop-color="#ff283c" stop-opacity="0"/></linearGradient>
 </defs>
-<rect width="200" height="110" fill="#03020a"/>
 <circle cx="126" cy="69" r="1.7" fill="#dceeff" opacity="0.84"/>
 <circle cx="35" cy="4" r="1.8" fill="#dceeff" opacity="0.73"/>
 <circle cx="11" cy="79" r="0.8" fill="#dceeff" opacity="0.94"/>
