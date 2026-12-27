@@ -1498,6 +1498,25 @@ function draw(){
    drawRainbowSphere(sx,sy-52,14+Math.sin(G.t*6)*1.8,G.t*3);
    drawNeonHand(sx,sy+8+Math.sin(G.t*6)*4,1.35,lane<0?"#22d3ee":lane>0?"#f472b6":"#a78bfa");});}
  
+
+ /* Merge/unmerge spheres (James): thumbs move into the spaces,
+    rainbow spheres travel the tube course, overlap and become
+    ONE on merge (reverse on split) with a merge sound. Repeats
+    every boss — merge/unmerge cycles get harder each level. */
+ if(G.transAnim){var _ta=G.transAnim,_tu=Math.min(1,Math.max(0,(G.t-_ta.t0)/_ta.dur));
+  var _e=_tu*_tu*(3-2*_tu),_y=restartY()-52;
+  var _c=courseDot(0,restartY()).x,_l=courseDot(-1,restartY()).x,_r=courseDot(1,restartY()).x;
+  if(_ta.kind==="merge"){
+   var _lx=_l+(_c-_l)*_e,_rx=_r+(_c-_r)*_e;
+   if(_e<.92){drawRainbowSphere(_lx,_y,15,G.t*3);drawRainbowSphere(_rx,_y,15,-G.t*3);}
+   else{drawRainbowSphere(_c,_y,15+10*Math.sin((_e-.92)/.08*Math.PI),G.t*5);
+    if(!_ta.merged){_ta.merged=true;
+     try{tone(523,.16,0,"sine",.12,784);tone(784,.22,.1,"sine",.12,1047);}catch(e){}}}}
+  else{var _lx2=_c+(_l-_c)*_e,_rx2=_c+(_r-_c)*_e;
+   if(_e<.08)drawRainbowSphere(_c,_y,20,G.t*5);
+   else{drawRainbowSphere(_lx2,_y,15,G.t*3);drawRainbowSphere(_rx2,_y,15,-G.t*3);
+    if(!_ta.merged){_ta.merged=true;
+     try{tone(784,.16,0,"sine",.12,523);tone(1047,.2,.1,"sine",.1,784);}catch(e){}}}}}}
 /* Rainbow glowing sphere (James): reference dot sits at the TOP
    of the ring, visible above the thumb, never under it. */
 function drawRainbowSphere(x,y,r,t){
