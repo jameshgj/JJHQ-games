@@ -459,6 +459,16 @@ function bossEndAt(i){return bossStartAt(i)+bossLen();}
 function nextBossIdx(){var fb=firstBoss();if(G.progress<fb)return 0;
  var i=Math.floor((G.progress-fb)/bossCycle());
  return G.progress<bossEndAt(i)?i:i+1;}
+
+/* Transition dot ON the tube course line at its own y (James):
+   x = lane centre at the distance drawn at that height, clamped
+   so the whole ring stays inside the tube boundary — never a
+   straight-screen position, never outside. */
+function courseDot(lane,y){
+ var d=distAtY(y),x=centerX(d,lane);
+ var lim=Math.max(66,halfW(d)-56);
+ x=Math.max(lim,Math.min(W-lim,x));
+ return{lane:lane,x:x,y:y};}
 function setTransDots(kind,dots,from,to){G.transKind=kind;G.transDots=dots;
  G.transFrom=from;G.transTo=to;}
 function clearTransDots(){G.transDots=null;G.transKind="";G.transFrom=0;G.transTo=0;}
@@ -511,8 +521,8 @@ function crashOut(){
   G.lives--;G.running=false;G.reviveHold=true;clearResumeSpots();G.flash=1;G.shake=1;
   var rAmt=dualAmt(G.progress);
   setTransDots("revive",rAmt>.3?[-1,1].map(function(lane){
-   return{lane:lane,x:centerX(G.progress,lane),y:anchorY()};}):
-   [{lane:0,x:centerX(G.progress,0),y:anchorY()}],G.progress,G.progress);
+   return courseDot(lane,restartY());}):
+   [courseDot(0,restartY())],G.progress,G.progress);
   G.cdUntil=0;G.cdShown=0;crash();setTimeout(lifeSound,220);
   if(navigator.vibrate)navigator.vibrate([90,40,90]);
   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
@@ -581,7 +591,7 @@ function loop(ts){
  else if(G.mirrorPhase==="turning"){
   var mu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=mu*mu*(3-2*mu);
   if(mu>=1){G.mirrorPhase="hold";G.mirrorHold=true;
-   setTransDots("mirror",[{lane:0,x:centerX(G.progress,0),y:anchorY()}],G.progress,G.progress);
+   setTransDots("mirror",[courseDot(0,restartY())],G.progress,G.progress);
    banner("NOW THE MIRRORED DOT","3 · Dot",60000,30);
    $("hint").hidden=false;$("hint").textContent="Mirrored dot";}}
  else if(G.mirrorPhase==="backprep"&&G.t-G.mirrorPhaseT>1.05){
@@ -591,7 +601,7 @@ function loop(ts){
  else if(G.mirrorPhase==="backturning"){
   var mbu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=1-mbu*mbu*(3-2*mbu);
   if(mbu>=1){G.mirrorPhase="backhold";G.mirrorHold=true;
-   setTransDots("mirrorback",[{lane:0,x:centerX(G.progress,0),y:anchorY()}],G.progress,G.progress);
+   setTransDots("mirrorback",[courseDot(0,restartY())],G.progress,G.progress);
    banner("NOW THE NORMAL DOT","3 · Dot",60000,30);
    $("hint").hidden=false;$("hint").textContent="Dot";}}
  if(G.mirrorOverride!==null&&!G.mirrorPhase&&
@@ -604,7 +614,7 @@ function loop(ts){
  else if(G.flipPhase==="turning"){
   var fu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=fu*fu*(3-2*fu);
   if(fu>=1){G.flipPhase="hold";G.flipHold=true;
-   setTransDots("flip",[{lane:0,x:centerX(G.progress,0),y:H-anchorY()}],G.progress,G.progress);
+   setTransDots("flip",[courseDot(0,H-restartY())],G.progress,G.progress);
    banner("NOW THE TOP DOT","3 · TOP dot",60000,64);
    $("hint").hidden=false;$("hint").textContent="TOP dot";}}
  else if(G.flipPhase==="backprep"&&G.t-G.flipPhaseT>1.05){
@@ -614,7 +624,7 @@ function loop(ts){
  else if(G.flipPhase==="backturning"){
   var bu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=1-bu*bu*(3-2*bu);
   if(bu>=1){G.flipPhase="backhold";G.flipHold=true;
-   setTransDots("flipback",[{lane:0,x:centerX(G.progress,0),y:anchorY()}],G.progress,G.progress);
+   setTransDots("flipback",[courseDot(0,restartY())],G.progress,G.progress);
    banner("NOW THE BOTTOM DOT","3 · BOTTOM dot",60000,30);
    $("hint").hidden=false;$("hint").textContent="BOTTOM dot";}}
  /* once progress itself agrees with the override, hand control back */
@@ -632,12 +642,12 @@ function loop(ts){
    var dotY=restartY(),dotD=G.progress-(dotY-anchorY()); /* lower-third dots, exactly on lane centres as drawn there */
    if(ta.kind==="split"){
     setTransDots("split",[-1,1].map(function(lane){
-     return{lane:lane,x:centerX(dotD,lane),y:dotY};}),G.progress,G.progress);
+     return courseDot(lane,dotY);}),G.progress,G.progress);
     var bp2=bossPhaseAt(bossStartAt(ta.boss));
     banner("BOSS "+(ta.boss+1)+" · "+bp2.name,ta.boss%6===2?"STROBE BOSS!":"",60000);
     $("hint").hidden=false;setHint("Thumbs on the dots");ding(4);}
    else{
-    setTransDots("merge",[{lane:0,x:centerX(dotD,0),y:dotY}],G.progress,G.progress);
+    setTransDots("merge",[courseDot(0,dotY)],G.progress,G.progress);
     banner("MERGE","",60000);
     $("hint").hidden=false;setHint("One thumb — dot");ding(5);}}}
  if(amt>.45)G.wasBoss=true;
@@ -670,7 +680,7 @@ function loop(ts){
   G.wasBoss=false;G.mergeHold=true;clearResumeSpots();G.gateStage=0;G.running=false;G.cdUntil=0;G.cdShown=0;
   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
   G.fingers={};fl=[];
-  setTransDots("merge",[{lane:0,x:centerX(G.progress,0),y:anchorY()}],G.progress,G.progress);
+  setTransDots("merge",[courseDot(0,restartY())],G.progress,G.progress);
   ding(5);setTimeout(lifeSound,180);partyHorn();
   if(G.bossMusic){G.bossMusic=false;
    if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[G.tier].theme);}
@@ -695,7 +705,7 @@ function loop(ts){
   var bp=bossPhaseAt(nbStart),splitTo=nbStart+.75*H;
   if(amt>.18){splitTo=G.progress;
    setTransDots("split",[-1,1].map(function(lane){
-    return{lane:lane,x:centerX(G.progress,lane),y:anchorY()};}),
+    return courseDot(lane,restartY());}),
     G.progress,G.progress);}
   else{G.transDots=null;G.transKind="split";G.transFrom=G.progress;G.transTo=G.progress;
    G.transAnim={kind:"split",from:G.progress,to:nbStart+.78*H,t0:G.t,dur:1.25,boss:nbIdx};
@@ -1335,7 +1345,7 @@ function draw(){
  if(G.flipPhase){
   var toTop=G.flipPhase.indexOf("back")!==0;
   var destY=toTop?H-anchorY():anchorY();
-  var destX=centerX(G.progress,0);
+  var destX=courseDot(0,toTop?H-restartY():restartY()).x;
   ctx.save();
   ctx.beginPath();ctx.arc(destX,destY,58+Math.sin(G.t*5)*6,0,7);
   ctx.fillStyle="rgba(251,191,36,.20)";ctx.fill();
@@ -1370,7 +1380,7 @@ function draw(){
   ctx.restore();}
  /* Mirror guidance: destination dot + left-right arrows */
  if(G.mirrorPhase){
-  var mDestX=centerX(G.progress,0),mDestY=anchorY();
+  var _md=courseDot(0,restartY()),mDestX=_md.x,mDestY=_md.y;
   ctx.save();
   ctx.beginPath();ctx.arc(mDestX,mDestY,58+Math.sin(G.t*5)*6,0,7);
   ctx.fillStyle="rgba(103,232,249,.20)";ctx.fill();
