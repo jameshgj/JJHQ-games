@@ -171,9 +171,9 @@ const $=id=>document.getElementById(id);
 const cv=$("game"),ctx=cv.getContext("2d");
 let W=0,H=0,DPR=1,RAIL=86,PW=0,CX=0;
 function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
-RAIL=W>=1000?176:(W>=700?148:86);PW=W;CX=(W-RAIL)/2; /* full-screen playfield: scoring overlays the background, no lost rail space */
+RAIL=0;PW=W;CX=W/2; /* full-screen playfield; stats integrated across the top, no right rail */
 cv.width=W*DPR;cv.height=H*DPR;
-$("banner").style.width=(W-RAIL)+"px";$("warn").style.width=(W-RAIL)+"px";
+$("banner").style.width=W+"px";$("warn").style.width=W+"px";
 if(typeof G!=="undefined"&&G.ship)G.ship.x=Math.min(G.ship.x,W-26);}
 addEventListener("resize",resize);
 addEventListener("orientationchange",()=>setTimeout(resize,60));
@@ -412,7 +412,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.mode==="
 /* ===== SPAWNING ===== */
 const diff=()=>1+(G.area-1)*.13;
 function spawnWave(){const A=AREAS[G.area-1],type=A.type,d=diff(),r=Math.random();
-const cx=type==="fortress"?rnd(CX-70,CX+70):rnd(W*.16,(W-RAIL)*.92);
+const cx=type==="fortress"?rnd(CX-70,CX+70):rnd(W*.16,W*.84);
 if(type==="asteroid"||(r<.13&&type!=="planet")){const n=2+Math.floor(rnd(0,3));
 for(let i=0;i<n;i++)G.rocks.push({x:rnd(34,PW-34),y:-50-i*95,r:rnd(20,44),vx:rnd(-22,22),
 vy:rnd(62,108)*Math.sqrt(d),rot:rnd(0,TAU),vr:rnd(-.7,.7),hp:3,golan:false});return;}
@@ -442,7 +442,7 @@ banner(fam==="Gloire"?"GLOIRE":fam.toUpperCase()+(vr?" "+vr:""),BOSS_TIP[fam],22
 const hpBase={Olleyus:95,Robayon:85+vr*20,Gerdi:140,Gleynius:180,Gloire:560}[fam];
 const hp=hpBase*Math.sqrt(diff());
 G.boss={fam,vr,x:CX,y:-110,ty:fam==="Gloire"?Math.min(H*.30,300):Math.min(H*.235,240),
-t:0,hp,maxhp:hp,r:fam==="Gloire"?Math.min((W-RAIL)*.46,215):64,fireT:1.5,flash:0,phase:0,
+t:0,hp,maxhp:hp,r:fam==="Gloire"?Math.min(W*.46,230):68,fireT:1.5,flash:0,phase:0,
 beamT:0,beamX:0,beamWarn:0,sats:[],dead:false};
 if(fam==="Olleyus"||fam==="Gleynius")
 for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*TAU/3,hp:16});}
@@ -735,7 +735,7 @@ ctx.save();ctx.clip(skullPath(x,y,r));
 for(const f of SKULL_FACETS){
 const topLight=clamp(1.06-(f.cy+1)*.34,0,1);
 const sideLight=clamp(.82-f.cx*.30,0,1);
-let lum=clamp(.13+topLight*.58*sideLight+(f.h-.5)*.20,0,1);
+let lum=clamp(.05+topLight*.42*sideLight+(f.h-.5)*.16,0,1);
 const rim=clamp((Math.abs(f.cx)-.62)*2.2,0,1)*.22;lum=clamp(lum+rim,0,1);
 const eyeDist=Math.hypot(f.cx+.38,f.cy+.10);
 const red=clamp(1-eyeDist/.85,0,1)*eyeGlow;
@@ -743,8 +743,8 @@ let R=Math.round(46+lum*196+red*70),Gc=Math.round(56+lum*188-red*26),
 B=Math.round(76+lum*178-red*40);
 if(flash){R=Math.min(255,R+110);Gc=Math.min(255,Gc+110);B=Math.min(255,B+110);}
 poly(f.t.map(p=>[x+p[0]*r,y+p[1]*r]),
-"rgba("+R+","+Gc+","+B+",.52)",
-"rgba(218,236,255,"+(.34+lum*.46)+")",Math.max(.5,r/300));}
+"rgba("+R+","+Gc+","+B+",.66)",
+"rgba(205,226,248,"+(.26+lum*.42)+")",Math.max(.5,r/300));}
 ctx.restore();
 ctx.strokeStyle=flash?"#ffffff":"rgba(232,245,255,.82)";
 ctx.lineWidth=Math.max(1.1,r/95);ctx.stroke(skullPath(x,y,r));
@@ -988,9 +988,9 @@ function drawBG(fullW){const FW=fullW?W:PW;
 ctx.fillStyle="#010204";ctx.fillRect(0,0,W,H);
 const type=(G.mode==="play"||G.mode==="tender"||G.mode==="finish")?AREAS[G.area-1].type:"space";
 /* nebula wisps */
-for(let i=0;i<4;i++){const nx=FW*(.18+.24*i),ny=H*(.14+.2*i)+Math.sin(G.t*.12+i)*14;
+for(let i=0;i<6;i++){const nx=FW*(.08+.18*i),ny=H*(.14+.2*i)+Math.sin(G.t*.12+i)*14;
 const gr=ctx.createRadialGradient(nx,ny,4,nx,ny,FW*.42);
-gr.addColorStop(0,i%2?"rgba(70,40,130,.13)":"rgba(30,70,140,.13)");
+gr.addColorStop(0,i%3==0?"rgba(255,40,70,.07)":i%2?"rgba(70,40,130,.16)":"rgba(30,70,140,.16)");
 gr.addColorStop(1,"rgba(0,0,0,0)");ctx.fillStyle=gr;
 ctx.beginPath();ctx.arc(nx,ny,FW*.42,0,TAU);ctx.fill();}
 for(const st of G.stars){const tw=.55+.45*Math.sin(G.t*2.4+st.tw);
@@ -1023,7 +1023,7 @@ ctx.beginPath();ctx.ellipse(cx2,cy2,9+hash(i*7)*20,3.5+hash(i*11)*6,0,0,TAU);
 ctx.strokeStyle="rgba(220,240,255,.18)";ctx.stroke();}}
 else if(type==="fortress"&&!fullW){
 const blink=G.area===13&&Math.sin(G.t*2.2)>.55;
-for(const sd of[0,1]){const x0=sd?W-RAIL-46:0;
+for(const sd of[0,1]){const x0=sd?W-46:0;
 ctx.fillStyle=blink?"rgba(2,2,7,.92)":"rgba(22,29,50,.9)";ctx.fillRect(x0,0,46,H);
 ctx.strokeStyle=blink?"rgba(255,85,96,.3)":"rgba(255,85,96,.7)";ctx.lineWidth=1.7;
 ctx.strokeRect(x0+2,-4,42,H+8);
@@ -1033,7 +1033,7 @@ poly([[x0+23,y],[x0+42,y+19],[x0+42,y+57],[x0+23,y+76],[x0+4,y+57],[x0+4,y+19]],
 ctx.beginPath();ctx.arc(x0+23,y+38,3.2,0,TAU);
 ctx.fillStyle=Math.sin(G.t*4+y)>.2?"#ff4652":"rgba(255,70,82,.3)";ctx.fill();}}
 if(G.area===13)for(let i=0;i<4;i++){
-const y=((G.t*72+i*235)%(H+190))-95,x=(W-RAIL)*(.25+.17*i);
+const y=((G.t*72+i*235)%(H+190))-95,x=W*(.25+.17*i);
 ctx.fillStyle="rgba(4,4,11,.94)";ctx.fillRect(x-35,y-35,70,70);
 ctx.strokeStyle="rgba(255,85,96,.85)";ctx.lineWidth=1.9;ctx.strokeRect(x-35,y-35,70,70);
 line([x-35,y-35],[x+35,y+35],"rgba(255,85,96,.4)");
@@ -1096,87 +1096,41 @@ const vg=ctx.createRadialGradient(FW/2,H*.46,Math.min(FW,H)*.36,FW/2,H*.52,Math.
 vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,4,.52)");
 ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
 
-/* ===== HUD RAIL — thin mock rail: hairlines, red labels, white mono ===== */
-function drawHUD(){const x=W-RAIL+7,w=RAIL-14,big=RAIL>=140;
-/* scoring integrated into the background: starfield/grid show through a
-   soft right-edge shade, hairline only — playfield stays full screen */
-const shade=ctx.createLinearGradient(W-RAIL-46,0,W,0);
-shade.addColorStop(0,"rgba(3,1,6,0)");shade.addColorStop(.45,"rgba(3,1,6,.20)");
-shade.addColorStop(1,"rgba(3,1,6,.48)");ctx.fillStyle=shade;
-ctx.fillRect(W-RAIL-46,0,RAIL+46,H);
-line([W-RAIL,0],[W-RAIL,H],"rgba(255,60,72,.34)",1);
-line([W-3,60],[W-3,H-40],"rgba(255,60,72,.35)",1);
-ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=5;
-let y=calcTop()+16;
-const label=(t,yy)=>{ctx.fillStyle="#ff5560";ctx.font="900 "+(big?14:10.5)+"px system-ui";
-ctx.textAlign="right";ctx.fillText(t,x+w,yy);};
-const num=(v,yy,fs)=>{ctx.fillStyle="#f2f8ff";
-ctx.font="900 "+fs+"px ui-monospace,SFMono-Regular,monospace";ctx.textAlign="right";
-ctx.fillText(v,x+w,yy);};
-const rule=yy=>line([x,yy],[x+w,yy],"rgba(255,70,82,.4)",1);
-label("SCORE",y);num(String(G.score).padStart(6,"0"),y+(big?32:25),big?28:18.5);
-y+=big?48:40;rule(y-8);
-label("HI-SCORE",y+6);num(String(Math.max(save.best,G.score)).padStart(6,"0"),y+(big?38:31),big?28:18.5);
-y+=big?58:48;rule(y-8);
-label("AREA",y+6);num(String(G.area).padStart(2,"0"),y+(big?46:38),big?40:30);
-ctx.fillStyle="#ff8a92";ctx.font="800 "+(big?12:9.5)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(AREAS[G.area-1].type.toUpperCase(),x+w,y+(big?64:52));
-y+=big?80:66;rule(y-8);
-/* target portrait */
-label(G.boss?(G.boss.half?"MID-BOSS":"TARGET"):"TARGET",y+6);
-const th=big?128:96;
-ctx.save();ctx.beginPath();ctx.rect(x,y+10,w,th);ctx.clip();
-if(G.boss&&G.boss.fam==="Gloire")drawSkull(x+w/2,y+10+th/2,Math.min(w,th)*.40,false,.9,false);
-else if(G.boss){const saveBoss=G.boss;
-drawBossMini(saveBoss,x+w/2,y+10+th/2);}
-else{ctx.strokeStyle="rgba(140,200,255,.55)";ctx.lineWidth=1.3;
-ctx.beginPath();ctx.arc(x+w/2,y+10+th/2,big?30:22,0,TAU);ctx.stroke();
-ctx.beginPath();ctx.arc(x+w/2,y+10+th/2,big?17:12,0,TAU);ctx.stroke();
-line([x+4,y+10+th/2],[x+w-4,y+10+th/2],"rgba(255,85,96,.7)");
-line([x+w/2,y+16],[x+w/2,y+4+th],"rgba(255,85,96,.7)");}
-ctx.restore();
-ctx.fillStyle="#cfe4ff";ctx.font="800 "+(big?12.5:9.5)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(G.boss?G.boss.fam.toUpperCase()+(G.boss.vr?" "+G.boss.vr:""):"— clear —",x+w,y+th+26);
-y+=th+38;rule(y-8);
-/* shield + hull */
-const s=G.ship;label("SHIELD",y+6);
-if(s)for(let i=0;i<s.maxShield;i++){
-ctx.fillStyle=i<s.shield?"#57d8ff":"rgba(87,216,255,.14)";
-const bw=w/s.maxShield;ctx.fillRect(x+i*bw,y+14,bw-3,big?17:13);}
-label("HULL",y+(big?52:44));
-if(s){const dmg=(s.wingL?1:0)+(s.wingR?1:0)+(s.engDmg?1:0);
-for(let i=0;i<3;i++)drawShipIcon(x+w-15-i*(big?36:27),y+(big?72:60),big?.6:.42,i<3-dmg);}
-ctx.fillStyle=s&&(s.wingL||s.wingR||s.engDmg)?"#ffb84d":"#86a6c9";
-ctx.font="800 "+(big?11.5:9)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(!s?"":s.engDmg?"ENGINES DAMAGED":s.wingL&&s.wingR?"BOTH WINGS DOWN":
-s.wingL?"LEFT WING DOWN":s.wingR?"RIGHT WING DOWN":"SYSTEMS OK",x+w,y+(big?102:86));
-y+=big?116:98;rule(y-8);
-/* weapons */
-label("WEAPONS",y+6);
-const wn=k=>WEAPONS.find(v=>v[0]===k)[1].replace(" Beam","").replace(" Cannon","");
-ctx.fillStyle="#d6ecff";ctx.font="800 "+(big?13:10)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(wn(G.left),x+w,y+28);
-ctx.fillText(wn(G.right),x+w,y+48);
-ctx.fillStyle="#ff8a92";ctx.font="900 9px system-ui";ctx.textAlign="left";
-ctx.fillText("L",x,y+28);ctx.fillText("R",x,y+48);
-drawWeaponIcon(G.left,x+17,y+21,"#8fe8ff");
-drawWeaponIcon(G.right,x+17,y+41,"#ffb9be");
-ctx.fillStyle="#86a6c9";ctx.font="700 "+(big?11:9)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(unlockedCount()<5?"next at "+unlockAt(unlockedCount()).toLocaleString():"all 5 weapons",x+w,y+68);
-if(s&&(s.sUp||s.fUp||s.wUp||s.barrier||s.guard>0)){
-ctx.fillStyle="#ffd94d";ctx.font="800 "+(big?11.5:9.5)+"px system-ui";
-const bits=[];if(s.wUp)bits.push("POWER "+(s.wUp+1));if(s.sUp)bits.push("SPEED");
-if(s.fUp)bits.push("RAPID");if(s.barrier)bits.push("BARRIER");if(s.guard>0)bits.push("GUARD");
-ctx.fillText(bits.join(" · "),x+w,y+88);}
-const by2=H-(big?86:72);rule(by2-14);label("PROGRESS",by2);
+/* ===== HUD — stats integrated across the top, subtle left/right, no rail ===== */
+function drawHUD(){const s=G.ship,top=calcTop();
+const shade=ctx.createLinearGradient(0,0,0,top+76);
+shade.addColorStop(0,"rgba(2,1,8,.62)");shade.addColorStop(.72,"rgba(2,1,8,.28)");shade.addColorStop(1,"rgba(2,1,8,0)");
+ctx.fillStyle=shade;ctx.fillRect(0,0,W,top+76);
+line([0,top+58],[W,top+58],"rgba(255,70,82,.28)",1);
+ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=5;
+const lab=(t,x,y,a)=>{ctx.fillStyle="#ff6670";ctx.font="900 9.5px system-ui";ctx.textAlign=a||"left";ctx.fillText(t,x,y);};
+const num=(v,x,y,fs,a)=>{ctx.fillStyle="#f2f8ff";ctx.font="900 "+fs+"px ui-monospace,SFMono-Regular,monospace";ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
+/* left: score */
+lab("SCORE",14,top+2);num(String(G.score).padStart(6,"0"),14,top+24,21);
+lab("HI "+String(Math.max(save.best,G.score)).padStart(6,"0"),14,top+42);
+/* centre: area + progress */
+ctx.textAlign="center";ctx.fillStyle="#ff6670";ctx.font="900 9.5px system-ui";
+ctx.fillText("AREA "+String(G.area).padStart(2,"0")+" · "+AREAS[G.area-1].type.toUpperCase(),W/2,top+2);
 const dur2=AREAS[G.area-1].type==="planet"?27:33;
 const pf=G.phase==="boss"||G.phase==="clear"?1:clamp(G.areaT/dur2,0,1);
-ctx.fillStyle="rgba(255,70,82,.18)";ctx.fillRect(x,by2+10,w,7);
-ctx.fillStyle="#ff4652";ctx.fillRect(x,by2+10,w*pf,7);
-ctx.fillStyle="#86a6c9";ctx.font="700 "+(big?11.5:9.5)+"px system-ui";ctx.textAlign="right";
-ctx.fillText(G.phase==="boss"?"BOSS FIGHT":G.phase==="clear"?"AREA CLEAR":"wave "+Math.min(99,Math.round(pf*100))+"%",x+w,by2+34);
-ctx.fillText(playerName()+" · "+G.kills+" downed",x+w,by2+52);ctx.shadowBlur=0;}
-function calcTop(){return 54;}
+const bw=Math.min(150,W*.34),bx=W/2-bw/2;
+ctx.fillStyle="rgba(255,70,82,.18)";ctx.fillRect(bx,top+10,bw,5);
+ctx.fillStyle="#ff4652";ctx.fillRect(bx,top+10,bw*pf,5);
+ctx.fillStyle="#cfe4ff";ctx.font="800 10px system-ui";
+ctx.fillText(G.boss?(G.boss.half?"MID-BOSS · ":"")+G.boss.fam.toUpperCase()+(G.boss.vr?" "+G.boss.vr:""):G.phase==="clear"?"AREA CLEAR":playerName()+" · "+G.kills+" downed",W/2,top+34);
+if(s&&(s.sUp||s.fUp||s.wUp||s.barrier||s.guard>0)){ctx.fillStyle="#ffd94d";ctx.font="800 9.5px system-ui";
+const bits=[];if(s.wUp)bits.push("POWER "+(s.wUp+1));if(s.sUp)bits.push("SPEED");if(s.fUp)bits.push("RAPID");if(s.barrier)bits.push("BARRIER");if(s.guard>0)bits.push("GUARD");
+ctx.fillText(bits.join(" · "),W/2,top+50);}
+/* right: shield, hull, weapons — clear of chrome cluster (top-right buttons sit above) */
+const rx=W-14;
+lab("SHIELD",rx,top+2,"right");
+if(s)for(let i=0;i<s.maxShield;i++){ctx.fillStyle=i<s.shield?"#57d8ff":"rgba(87,216,255,.14)";
+ctx.fillRect(rx-66+i*11,top+8,8,10);}
+if(s){const dmg=(s.wingL?1:0)+(s.wingR?1:0)+(s.engDmg?1:0);
+for(let i=0;i<3;i++)drawShipIcon(rx-12-i*26,top+34,.34,i<3-dmg);}
+drawWeaponIcon(G.left,rx-64,top+47,"#8fe8ff");drawWeaponIcon(G.right,rx-38,top+47,"#ffb9be");
+ctx.shadowBlur=0;}
+function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 const col=lit?"#dcf0ff":"rgba(255,85,96,.45)";
 poly([[0,-24],[6,-6],[30,14],[32,19],[8,14],[0,18],[-8,14],[-32,19],[-30,14],[-6,-6]],
@@ -1331,9 +1285,9 @@ gr.addColorStop(0,"rgba(255,240,240,.85)");gr.addColorStop(.25,"rgba(255,90,105,
 gr.addColorStop(1,"rgba(255,40,60,0)");
 ctx.fillStyle=gr;ctx.fillRect(bx-1.6,sy+r*.75,3.2,shipY-22-(sy+r*.75));}
 drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.05,false);
-/* HUD-rail homage ticks right edge */
-line([W-14,132],[W-14,H-90],"rgba(255,60,72,.4)",1);
-for(let i=0;i<6;i++)line([W-20,168+i*54],[W-8,168+i*54],"rgba(255,60,72,.55)",1.4);
+/* subtle top HUD homage ticks */
+line([14,64],[W-14,64],"rgba(255,60,72,.28)",1);
+for(let i=0;i<8;i++)line([30+i*(W-60)/7,58],[30+i*(W-60)/7,70],"rgba(255,60,72,.45)",1.2);
 }
 
 /* ===== BOOT + TEST HOOKS ===== */
