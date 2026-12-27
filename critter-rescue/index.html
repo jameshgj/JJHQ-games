@@ -1560,7 +1560,7 @@ function starsFor(g){
 <script>
 "use strict";
 /* ---------------- sound (synth squeaks only) ---------------- */
-var muted = storeGet("critter_muted")==="1";
+var muted = storeGet("critter_muted")==="1"||(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 var christmasMode = storeGet("critter_christmas")!=="0"; /* seasonal default on */
 var calmMode = storeGet("critter_calm")==="1" ||
   (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -2836,7 +2836,7 @@ function hudInsets(r){
      world is height-limited and centred, clear of the corners. */
   var portrait=r.height>=r.width;
   var ipad=r.width>=700&&r.height>=600;
-  return { top:portrait?(ipad?86:68):0, bottom:0, left:0, right:0 };
+  return { top:portrait?(ipad?112:92):0, bottom:0, left:0, right:0 };
 }
 function viewLayout(){
   var r=canvas.getBoundingClientRect();
@@ -5067,5 +5067,13 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
 .hud .stats,.hud .ctl-btn{min-height:48px;height:48px;display:inline-flex;align-items:center}
 @media(min-width:700px) and (min-height:600px){.hud{padding-top:calc(18px + env(safe-area-inset-top,0px))!important}
 .hud .stats,.hud .ctl-btn{min-height:60px;height:60px}}
+</style><style id="jjhq-hud-fix2">/* HUD sweep fix (26 Dec): speed pill inset from the left edge
+   (was 6px, clipped by the candy-cane rail) on the same 14px grid
+   as the mute/Home cluster; hudInsets() top band grew (92 phone /
+   112 iPad) so hatch queue badge, arrow and sun all start below
+   the HUD row instead of touching/under it. */
+.canvas-wrap .hud{padding-left:calc(14px + env(safe-area-inset-left,0px))}
+@media(min-width:700px) and (min-height:600px){
+ .canvas-wrap .hud{padding-left:calc(16px + env(safe-area-inset-left,0px))}}
 </style></body>
 </html>

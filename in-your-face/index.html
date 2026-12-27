@@ -99,6 +99,35 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .chrome .pill{width:48px;height:48px;padding:0;justify-content:center;color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 .chrome svg{width:25px;height:25px}
 #chew{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5}
+/* Boss interjection panel: sits below HUD/goal/miss rows, above the
+   mouth, so prompt + countdown + progress never cover the action. */
+#boss{position:absolute;top:calc(env(safe-area-inset-top) + 148px);left:50%;
+ transform:translateX(-50%);width:min(94vw,640px);z-index:6;
+ background:rgba(18,10,38,.78);border:2.5px solid #f3d27a;border-radius:24px;
+ padding:10px 16px 12px;backdrop-filter:blur(7px);
+ box-shadow:0 14px 38px rgba(0,0,0,.5),0 0 26px rgba(243,210,122,.35)}
+#bossTop{display:flex;align-items:center;gap:12px}
+#bossText{flex:1;min-width:0;text-align:left}
+#bossTitle{font-size:13px;font-weight:900;letter-spacing:1.1px;color:#f3d27a;white-space:nowrap}
+#bossPrompt{font-size:clamp(23px,5.8vw,36px);letter-spacing:-.3px;font-weight:900;line-height:1.02;white-space:nowrap}
+#bossSub{font-size:15.5px;font-weight:800;color:#e6dcff;white-space:nowrap}
+#bossCount{flex:none;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;
+ font-size:29px;font-weight:900;color:#241a10;
+ background:radial-gradient(circle at 35% 30%,#fff3c4,#f3d27a 62%,#c98a3d);
+ border:3px solid #fff3c4;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#bossCount.low{background:radial-gradient(circle at 35% 30%,#ffd6de,#ff8fab 62%,#d9261c);color:#fff}
+#bossBarRow{display:flex;align-items:center;gap:10px;margin-top:9px}
+#bossTrack{flex:1;height:16px;background:rgba(255,255,255,.16);
+ border:2px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden}
+#bossFill{height:100%;width:0%;border-radius:999px;
+ background:linear-gradient(90deg,#ef476f,#ffd93b,#7CFC98);transition:width .15s}
+#bossProg{font-weight:900;font-size:16px;color:#ffe9a8;white-space:nowrap;min-width:86px;text-align:right}
+@media (min-width:700px){#boss{top:calc(env(safe-area-inset-top) + 158px);padding:14px 22px 16px}
+ #bossTitle{font-size:17px}#bossSub{font-size:19px}
+ #bossCount{width:84px;height:84px;font-size:40px}#bossProg{font-size:19px}}
+@media (orientation:landscape) and (max-height:600px){#boss{top:calc(env(safe-area-inset-top) + 104px);
+ padding:7px 14px 9px}#bossPrompt{font-size:24px}#bossSub{font-size:13.5px}
+ #bossCount{width:52px;height:52px;font-size:24px}#bossBarRow{margin-top:6px}}
 #sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:rgba(10,4,30,.62)}
 .card{background:linear-gradient(180deg,#2b213f,#171226);border:1.5px solid rgba(255,233,168,.4);
  border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.5)}
@@ -148,6 +177,14 @@ canvas#fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <div id="banner" aria-live="polite"></div>
   <div id="alert" aria-live="assertive"><span id="alertLabel"></span></div>
   <span class="pill" id="chew" hidden>😮 open wide!</span>
+  <div id="boss" hidden aria-live="polite">
+    <div id="bossTop"><div id="bossText">
+      <div id="bossTitle">BOSS!</div><div id="bossPrompt">Get ready…</div>
+      <div id="bossSub"></div></div>
+      <div id="bossCount">3</div></div>
+    <div id="bossBarRow"><span id="bossTrack"><span id="bossFill" style="display:block"></span></span>
+      <span id="bossProg"></span></div>
+  </div>
   <div id="entry">
     <div class="chrome">
       <button class="pill" id="gear" aria-label="Settings"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 6l3.2 6.2 6.8-2.4 1 7.1 7 1.4-2.9 6.5 5.2 4.9-5.9 4 2.2 6.8-7.1.6L29.4 48h-10.8l-4.1-6.8-7.1-.6 2.2-6.8-5.9-4 5.2-4.9L6 17.4l7-1.4 1-7.1 6.8 2.4z" fill="#c9c2dc" transform="translate(0,-2) scale(.96)"/><circle cx="24" cy="23" r="7.5" fill="#241735"/><circle cx="24" cy="23" r="4" fill="#f3d27a"/></svg></button>
@@ -343,14 +380,16 @@ function slapSound(){noiseBurst(.07,.34,1800);tone(700,.22,.02,"sine",.16,140);
 var store={get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
  set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 var unlocked=store.get("iyf_unlocked",1),bests=store.get("iyf_bests",{});
-var muted=store.get("iyf_sound",1)===0;
+var muted=store.get("iyf_sound",1)===0||(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 var sel=Math.min(store.get("iyf_level",0),unlocked-1);
 var state={playing:false,score:0,lives:3,time:45,items:[],particles:[],floats:[],
   lv:LEVELS[0],lvIdx:0,filter:"crown",filterAt:0,face:null,mouthOpen:0,wasOpen:false,
   chews:0,lastChewAt:0,chewBonusUntil:0,combo:0,bestCombo:0,eaten:0,
   dodgeUntil:0,nextDodge:0,clearUntil:0,spawnAt:0,lastTs:0,shake:0,primed:null,filterBorn:0,surgeUntil:0,nextSurge:0,
   photo:null,photoScore:-1,photoAt:0,nextPhotoAt:0,photoFlashAt:0,heatWarned:false,
-  misses:0,totalMisses:0};
+  misses:0,totalMisses:0,
+  boss:null,bossDone:false,bossResult:null,testSignal:null,
+  tongue:{score:0,x:0,frac:0,motion:0,at:0},tongueBase:.08,tonguePrev:null,tongueAt:0};
 var OPEN_T=0.052,CLOSE_T=0.034; /* hysteresis: open wide, chomp shut */
 
 /* ---- audio ---- */
@@ -387,7 +426,8 @@ function bonkSound(){tone(180,.14,0,"square",.10,90);tone(520,.18,.02,"sine",.08
 function fanfare(){[523,659,784,1047,784,1047,1319].forEach(function(f,i){
  tone(f,.34,i*.13,"triangle",.16);});noiseBurst(.5,.07,4000);}
 
-function banner(main,sub,ms){var b=$("banner");
+function banner(main,sub,ms){if(state.boss)return; /* boss panel owns the screen */
+ var b=$("banner");
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||1300);}
 function setAlert(kind,text){var a=$("alert");a.className=kind?"on "+kind:"";$("alertLabel").textContent=text||"";}
@@ -420,12 +460,238 @@ function registerMiss(x,y){
 function heat(){var f=1-state.time/state.lv.time;
  return Math.max(0,Math.min(1,(f-.22)/.68));}
 
+/* ================= BOSS INTERJECTIONS (James, 26 Dec) =================
+   One boss bursts in mid-level (~16s in), sillier + harder each level:
+   L1 hold your mouth WIDE OPEN for 10s, L2 lick a giant ice cream
+   (tongue out-in), L3 windscreen-wiper tongue side-to-side fast,
+   L4 popcorn-popper rapid chomps, L5 Mega Mouth Monster medley of
+   all four with tighter thresholds. The level clock, food, bombs and
+   filter rotation PAUSE during a boss — it is a bonus round, never a
+   life-or-death trap: beating it pays big points, failing pays a
+   partial bonus and loses no life. Everything is judged on-device;
+   no video or pixels ever leave the phone.
+
+   DETECTION HONESTY: mouth openness is real FaceMesh geometry
+   (inner-lip gap / face height). FaceMesh has NO tongue landmarks,
+   so tongue-out is an APPROXIMATION: we sample a small strip of
+   pixels just below the outer lower lip and look for tongue-pink
+   pixels (red-dominant) above the player's own calibrated baseline
+   (skin/lips/lighting differ per person), plus motion in that strip.
+   The pink blob's centroid gives an approximate left/right for the
+   wiper. Lips, a pink top or warm light can fool it a bit, so
+   thresholds are forgiving and licks count on out-in pulses. */
+var BOSSES=[
+ {title:"BOSS · BIG-MOUTH HIPPO",bonus:100,limit:17,color:"#ef476f",phases:[
+  {type:"wide",need:10,thr:.068,drain:0,prompt:"OPEN WIDE — HOLD!",
+   sub:"Keep your mouth wide open",unit:"s"}]},
+ {title:"BOSS · GIANT ICE CREAM",bonus:130,limit:19,color:"#ffb3d1",phases:[
+  {type:"lick",need:6,prompt:"LICK THE ICE CREAM!",
+   sub:"Tongue OUT… then back IN",unit:"licks"}]},
+ {title:"BOSS · WINDSCREEN WIPER",bonus:160,limit:17,color:"#35a7e8",phases:[
+  {type:"side",need:10,prompt:"WIPER TONGUE!",
+   sub:"Side to side — FAST!",unit:"wipes"}]},
+ {title:"BOSS · POPCORN POPPER",bonus:190,limit:13,color:"#ffd93b",phases:[
+  {type:"chomp",need:14,prompt:"CHOMP! CHOMP!",
+   sub:"Pop every kernel — fast!",unit:"chomps"}]},
+ {title:"BOSS · MEGA MOUTH MONSTER",bonus:300,limit:36,color:"#b388ff",phases:[
+  {type:"wide",need:5,thr:.078,drain:.3,prompt:"WIDE OPEN — HOLD!",
+   sub:"Monster mouth, monster wide",unit:"s"},
+  {type:"lick",need:4,prompt:"LICK! LICK! LICK!",
+   sub:"Tongue OUT… then back IN",unit:"licks"},
+  {type:"side",need:8,prompt:"WIPER TONGUE!",
+   sub:"Side to side — FAST!",unit:"wipes"},
+  {type:"chomp",need:10,prompt:"FINISH IT — CHOMP!",
+   sub:"Chomp the monster away",unit:"chomps"}]}
+];
+function bossPhase(){return state.boss?state.boss.def.phases[state.boss.phaseIdx]:null;}
+function bossMouthOpen(){return state.testSignal?state.testSignal.mouthOpen:state.mouthOpen;}
+function bossTongue(){return state.testSignal?
+ {score:state.testSignal.tongue||0,x:state.testSignal.x||0}:state.tongue;}
+function bossFrac(){var b=state.boss;if(!b)return 0;var ph=bossPhase();
+ return Math.min(1,(b.phaseIdx+Math.min(1,b.progress/ph.need))/b.def.phases.length);}
+function bossPanel(warn){
+ var b=state.boss;if(!b)return;var ph=bossPhase();
+ $("bossTitle").textContent=b.def.title+
+  (b.def.phases.length>1?" · "+(b.phaseIdx+1)+"/"+b.def.phases.length:"");
+ if(b.stage==="intro"){
+  $("bossPrompt").textContent="BOSS INCOMING!";
+  $("bossSub").textContent=warn||ph.prompt;
+  $("bossCount").textContent=Math.max(1,Math.ceil(b.introT/.8));
+ }else{
+  $("bossPrompt").textContent=ph.prompt;
+  var sub=ph.sub;
+  if(ph.type==="side"&&b.sideTarget)sub+="  "+(b.sideTarget<0?"← LEFT!":"RIGHT! →");
+  if(ph.type==="lick")sub=b.lickArmed?"Tongue OUT!":"Back IN…";
+  if(ph.type==="wide")sub=bossMouthOpen()>=ph.thr?"YES — keep holding!":"Wider… wider…";
+  $("bossSub").textContent=warn||sub;
+  $("bossCount").textContent=Math.max(0,Math.ceil(b.limitLeft));
+ }
+ $("bossCount").classList.toggle("low",b.stage==="active"&&b.limitLeft<=5);
+ $("bossFill").style.width=(bossFrac()*100)+"%";
+ $("bossProg").textContent=ph.type==="wide"?
+  b.progress.toFixed(1)+" / "+ph.need+"s":
+  Math.floor(b.progress)+" / "+ph.need+" "+ph.unit;
+}
+function startBoss(forceIdx){
+ if(!state.playing||state.boss)return false;
+ var idx=forceIdx!==undefined?forceIdx:state.lvIdx;
+ state.boss={def:BOSSES[idx],idx:idx,phaseIdx:0,stage:"intro",introT:2.4,
+  limitLeft:BOSSES[idx].limit,progress:0,lickArmed:true,sideTarget:0,
+  lastWhole:-1,lastTickSec:-1,popAt:0,born:performance.now()};
+ state.bossDone=true;
+ /* Food clears with a poof — never counted as misses. */
+ var cv=$("fx");
+ state.items.forEach(function(it){burst(it.x*cv.width,it.y*cv.height,
+  ["#ffe9a8","#f2c4d8","#bfe6ff"],8);});
+ state.items=[];state.primed=null;setAlert("","");
+ $("chew").hidden=true;$("miss").hidden=true;$("boss").hidden=false;
+ var wn=$("jjhq-whats-new");if(wn)wn.style.display="none"; /* promo must not cover the boss prompt */
+ $("banner").classList.remove("on");
+ tone(98,.35,0,"sine",.22,65);tone(98,.35,.32,"sine",.22,65);
+ tone(147,.5,.64,"sine",.2,98);honk();
+ if(navigator.vibrate)navigator.vibrate([60,40,60]);
+ bossPanel();return true;
+}
+function endBoss(success){
+ var b=state.boss;if(!b)return;
+ var frac=bossFrac();
+ var bonus=success?b.def.bonus:Math.floor(b.def.bonus*frac/2);
+ if(success)maybePhoto(true); /* boss face = silliest-face material */
+ state.score+=bonus;
+ state.bossResult={success:success,bonus:bonus,title:b.def.title};
+ state.boss=null;$("boss").hidden=true;
+ if(state.playing){$("chew").hidden=false;$("miss").hidden=false;}
+ var now=performance.now();
+ state.spawnAt=now+1300;state.nextDodge=Math.max(state.nextDodge,now+7000);
+ state.nextSurge=Math.max(state.nextSurge,now+9000);
+ state.filterAt=Math.max(state.filterAt,now+4500);
+ state.nextPhotoAt=Math.max(state.nextPhotoAt,now+5000);
+ var cv=$("fx"),m=mouthPx(cv.width,cv.height);
+ burst(m?m.x:cv.width/2,m?m.y:cv.height/2,
+  success?["#ffd93b","#ef476f","#7CFC98","#35a7e8"]:["#c9c2dc","#ffe9a8"],
+  success?42:16);
+ if(success){fanfare();honk();if(navigator.vibrate)navigator.vibrate(120);}
+ else{tone(392,.25,0,"triangle",.12,330);tone(330,.35,.2,"triangle",.12,262);}
+ hud();
+ banner(success?"BOSS BEATEN!":"BOSS ESCAPED!",
+  (bonus>0?"+"+bonus+" bonus":"No bonus")+
+  (success?"":" — no life lost"),1700);
+}
+function bossPhaseCheck(){
+ var b=state.boss;if(!b||b.stage!=="active")return;
+ var ph=bossPhase();
+ if(b.progress<ph.need)return;
+ if(b.phaseIdx+1>=b.def.phases.length){endBoss(true);return;}
+ b.phaseIdx++;b.progress=0;b.lickArmed=true;b.sideTarget=0;b.lastWhole=-1;
+ [784,988,1175,1568].forEach(function(f,i){tone(f,.22,i*.09,"triangle",.13);});
+ floatText("PHASE CLEAR!","#7CFC98");
+ maybePhoto(true);bossPanel();
+}
+function updateBoss(dt){
+ var b=state.boss;if(!b)return;
+ var noFace=!state.face&&!state.testSignal;
+ if(noFace){bossPanel("Face in frame — boss paused!");return;}
+ if(b.stage==="intro"){
+  b.introT-=dt;
+  if(b.introT<=0){b.stage="active";tone(1047,.25,0,"square",.1);
+   tone(1568,.35,.12,"square",.09);}
+  bossPanel();return;
+ }
+ b.limitLeft-=dt;
+ var ph=bossPhase(),tg=bossTongue();
+ if(ph.type==="wide"){
+  if(bossMouthOpen()>=ph.thr)b.progress+=dt;
+  else b.progress=Math.max(0,b.progress-dt*(ph.drain||0));
+ }else if(ph.type==="lick"){
+  if(b.lickArmed&&tg.score>.62){b.progress++;b.lickArmed=false;b.popAt=performance.now();
+   noiseBurst(.09,.16,1400);tone(520,.22,0,"sine",.12,980);
+   var cv=$("fx"),m=mouthPx(cv.width,cv.height);
+   if(m)burst(m.x,m.y+70,["#ffb3d1","#fff3c4","#ef476f"],12);}
+  else if(!b.lickArmed&&tg.score<.36)b.lickArmed=true;
+ }else if(ph.type==="side"){
+  if(tg.score>.42&&Math.abs(tg.x)>.36){
+   var side=tg.x<0?-1:1;
+   if(!b.sideTarget||side===b.sideTarget){
+    b.progress++;b.sideTarget=-side;b.popAt=performance.now();
+    tone(side<0?740:1047,.14,0,"sine",.11,side<0?980:740);
+    noiseBurst(.05,.1,2200);}}
+ }
+ /* chomp progress is counted in onChomp (real open->shut transitions) */
+ var whole=Math.floor(b.progress);
+ if(whole!==b.lastWhole){b.lastWhole=whole;
+  if(whole>0&&whole<ph.need)tone(880+whole*40,.12,0,"sine",.08);}
+ bossPhaseCheck();
+ if(!state.boss)return;
+ var sec=Math.ceil(b.limitLeft);
+ if(sec<=3&&sec>0&&sec!==b.lastTickSec){b.lastTickSec=sec;tickSound(sec);}
+ if(b.limitLeft<=0){endBoss(false);return;}
+ bossPanel();
+}
+
+/* Tongue-ish pixel approximation (see honesty note above). Pure core
+   so tests can feed synthetic strips: returns pink fraction and the
+   raw (unmirrored) centroid x in -1..1. */
+function tongueStats(data,w,h){
+ var pink=0,sumX=0,pinkW=0,total=w*h;
+ for(var y=0;y<h;y++)for(var x=0;x<w;x++){
+  var i=(y*w+x)*4,r=data[i],g=data[i+1],bl=data[i+2];
+  /* Tongue is much pinker than skin: big red-green gap + ratio.
+     (Loose thresholds read light skin as one giant tongue.) */
+  if(r>85&&r-g>58&&r-bl>30&&r>g*1.38){pink++;sumX+=x*(r-g);pinkW+=r-g;}}
+ return{frac:total?pink/total:0,
+  cx:pink>6?((sumX/pinkW)/(w-1||1))*2-1:0,count:pink};
+}
+var tongueCv=null;
+function sampleTongue(lm,mouthOpen){
+ if(state.testSignal)return;
+ var now=performance.now();
+ if(now-state.tongueAt<70)return;state.tongueAt=now;
+ var v=$("cam");if(v.readyState<2||!v.videoWidth)return;
+ if(!tongueCv){tongueCv=document.createElement("canvas");
+  tongueCv.width=160;tongueCv.height=120;}
+ var x=tongueCv.getContext("2d",{willReadFrequently:true});
+ x.drawImage(v,0,0,160,120);
+ var mx=(lm[61].x+lm[291].x)/2,mw=Math.abs(lm[291].x-lm[61].x);
+ var faceH=Math.max(.05,lm[152].y-lm[10].y);
+ var x0=Math.max(0,Math.round((mx-.62*mw)*160)),
+     x1=Math.min(160,Math.round((mx+.62*mw)*160));
+ var y0=Math.max(0,Math.round(lm[17].y*120)+2),
+     y1=Math.min(120,Math.round((lm[17].y+.19*faceH)*120));
+ if(x1-x0<8||y1-y0<4)return;
+ var img;
+ try{img=x.getImageData(x0,y0,x1-x0,y1-y0);}catch(e){return;}
+ var st=tongueStats(img.data,img.width,img.height);
+ var motion=0;
+ var prev=state.tonguePrev;
+ if(prev&&prev.w===img.width&&prev.h===img.height){
+  var moved=0,tot=img.width*img.height;
+  for(var i=0;i<img.data.length;i+=4){
+   if(Math.abs(img.data[i]-prev.data[i])+
+      Math.abs(img.data[i+1]-prev.data[i+1])>52)moved++;}
+  motion=moved/tot;
+ }
+ state.tonguePrev={data:img.data,w:img.width,h:img.height};
+ /* Calibrate this player's skin/lip baseline while the mouth is shut
+    and no tongue phase is running; freeze it during lick/wipe. */
+ var ph=bossPhase();
+ if(mouthOpen<CLOSE_T&&(!ph||(ph.type!=="lick"&&ph.type!=="side"))){
+  state.tongueBase=Math.max(.02,Math.min(.35,
+   state.tongueBase+(st.frac-state.tongueBase)*.03));}
+ var raw=Math.max(0,Math.min(1,(st.frac-state.tongueBase)/.20));
+ if(motion>.16&&st.frac>state.tongueBase+.02)raw=Math.min(1,raw+.18);
+ var t=state.tongue;
+ t.score+=(raw-t.score)*.55;
+ if(st.count>6)t.x+=((-st.cx)-t.x)*.5; /* raw -> mirrored display */
+ t.frac=st.frac;t.motion=motion;t.at=now;
+}
+
 /* ---- silliest-face photo (James): random moments + widest mouth wins.
    Composite stays in memory on this phone — never uploaded or stored;
    sharing happens only if the player taps Share on the finish card. */
 function photoScoreNow(){
  return state.mouthOpen*100+(state.primed?3:0)+
-  (performance.now()<state.surgeUntil?2:0)+(state.combo>=4?1:0);}
+  (performance.now()<state.surgeUntil?2:0)+(state.combo>=4?1:0)+
+  (state.boss?4+bossTongue().score*3:0);}
 function capturePhoto(score){
  var v=$("cam");if(!state.face||v.readyState<2||!v.videoWidth)return false;
  /* No upscale past the camera (James: screenshot upscaled too much):
@@ -462,7 +728,7 @@ function capturePhoto(score){
   state.photoScore=score;
   var now=performance.now();
   if(now-state.photoFlashAt>2600){state.photoFlashAt=now;
-   floatText("📸 silliest yet!","#fff3c4",fx.width-96,120);
+   floatText("📸 silliest yet!","#fff3c4",fx.width-112,120);
    tone(1568,.07,0,"square",.05);noiseBurst(.04,.08,3200);}
  },"image/png");
  return true;}
@@ -511,17 +777,24 @@ function onFace(res){
    nf[q]={x:o[q].x+(nf[q].x-o[q].x)*k,y:o[q].y+(nf[q].y-o[q].y)*k};});}
  state.face=nf;
  state.mouthOpen=open;
+ sampleTongue(lm,open);
  maybePhoto(false);
  var isOpen=state.wasOpen?open>CLOSE_T:open>OPEN_T;
  if(state.wasOpen&&!isOpen)onChomp(); /* open -> shut = CHOMP */
  state.wasOpen=isOpen;
- $("chew").textContent=state.primed?"😬 CHOMP! CHOMP!":(isOpen?"😋 open… chomp!":"😮 open wide!");
+ if(!state.boss)
+  $("chew").textContent=state.primed?"😬 CHOMP! CHOMP!":(isOpen?"😋 open… chomp!":"😮 open wide!");
 }
 function onChomp(){
  var now=performance.now();
  if(now-state.lastChewAt>170){state.chews++;state.lastChewAt=now;
   if(state.playing&&now<state.chewBonusUntil&&state.chews%2===0){
    state.score+=5;floatText("chew +5","#7CFC98");tone(990,.12,0,"sine",.08);hud();}}
+ if(state.boss&&state.boss.stage==="active"&&bossPhase().type==="chomp"){
+  state.boss.progress++;state.boss.popAt=now;
+  noiseBurst(.06,.2,1800);tone(660+Math.random()*440,.16,0,"sine",.12,990);
+  bossPhaseCheck();return;}
+ if(state.boss)return; /* no food during a boss */
  if(state.playing&&state.primed)eatPrimed();else if(state.playing)emptyChomp();
 }
 function pumpMesh(){if(!state.playing)return;
@@ -1000,6 +1273,193 @@ function drawFilter(ctx,W,H){
  ctx.restore();
 }
 
+/* Custom boss art (drawn, never emoji/generic icons): hippo jaws that
+   open with your mouth, a shrinking giant ice cream under your chin,
+   a windscreen + wiper that follows your tongue, a popcorn bucket
+   that fills per chomp, monster horns for the medley. */
+function bossPr(i){var s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s);}
+function drawBoss(ctx,W,H,now){
+ var b=state.boss;if(!b)return;var ph=bossPhase();
+ var frac=bossFrac(),m=mouthPx(W,H);
+ var mx=m?m.x:W/2,my=m?m.y:H*.62;
+ ctx.save();
+ /* boss-colour edge glow + corner sparkles */
+ ctx.strokeStyle=b.def.color;ctx.globalAlpha=.55+.3*Math.sin(now/240);
+ ctx.lineWidth=7;ctx.strokeRect(4,4,W-8,H-8);ctx.globalAlpha=1;
+ ctx.fillStyle="#ffe9a8";
+ for(var si=0;si<10;si++){
+  var sx=bossPr(si*3+1)*W,sy=bossPr(si*3+2)*H*.3+(si%2?H*.68:0);
+  var sr=5+7*Math.abs(Math.sin(now/380+si));
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(now/900+si);
+  ctx.beginPath();
+  ctx.moveTo(0,-sr);ctx.lineTo(sr*.28,-sr*.28);ctx.lineTo(sr,0);
+  ctx.lineTo(sr*.28,sr*.28);ctx.lineTo(0,sr);ctx.lineTo(-sr*.28,sr*.28);
+  ctx.lineTo(-sr,0);ctx.lineTo(-sr*.28,-sr*.28);ctx.closePath();ctx.fill();
+  ctx.restore();}
+ function circ(x,y,r,f,st,lw){ctx.beginPath();ctx.arc(x,y,r,0,7);
+  ctx.fillStyle=f;ctx.fill();
+  if(st){ctx.strokeStyle=st;ctx.lineWidth=lw||4;ctx.stroke();}}
+ function ell(x,y,rx,ry,f,rot){ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot||0,0,7);
+  ctx.fillStyle=f;ctx.fill();}
+ if(b.idx===4){ /* mega monster horns + eyes at the sides */
+  [-1,1].forEach(function(sd){
+   ctx.save();ctx.translate(W/2+sd*W*.40,H*.34);ctx.scale(sd*.85,.85);
+   ctx.beginPath();ctx.moveTo(0,34);ctx.quadraticCurveTo(52,6,58,-64);
+   ctx.quadraticCurveTo(30,-24,6,-16);ctx.closePath();
+   ctx.fillStyle="#8e6cc8";ctx.fill();ctx.strokeStyle="#5a3d8a";
+   ctx.lineWidth=5;ctx.stroke();
+   circ(6,58,25,"#fff","#5a3d8a",5);
+   circ(6+Math.sin(now/500)*6,58+Math.cos(now/640)*5,11,"#2b2140");
+   circ(10+Math.sin(now/500)*6,53+Math.cos(now/640)*5,4,"#fff");
+   ctx.restore();});
+ }
+ if(ph.type==="wide"){
+  var openN=Math.max(0,Math.min(1,(bossMouthOpen()-.03)/.07));
+  var jawTop=H*.145-openN*H*.055,jawBot=H*.855+openN*H*.055;
+  /* upper + lower hippo jaws framing the screen */
+  ctx.fillStyle="#c98aa6";
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,jawTop-26);
+  ctx.quadraticCurveTo(W/2,jawTop+30,0,jawTop-26);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(W,H);ctx.lineTo(W,jawBot+26);
+  ctx.quadraticCurveTo(W/2,jawBot-30,0,jawBot+26);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#a96f8c";
+  ctx.fillRect(0,jawTop-30,W,7);ctx.fillRect(0,jawBot+23,W,7);
+  var teeth=Math.max(6,Math.round(W/64));
+  for(var ti=0;ti<teeth;ti++){
+   var tx=(ti+.5)*W/teeth,tw=W/teeth*.34;
+   var ty1=jawTop-14+Math.sin(tx/W*Math.PI)*22;
+   ctx.fillStyle="#fff8e6";
+   ctx.beginPath();ctx.moveTo(tx-tw,ty1);ctx.lineTo(tx+tw,ty1);
+   ctx.lineTo(tx,ty1+34);ctx.closePath();ctx.fill();
+   var ty2=jawBot+14-Math.sin(tx/W*Math.PI)*22;
+   ctx.beginPath();ctx.moveTo(tx-tw,ty2);ctx.lineTo(tx+tw,ty2);
+   ctx.lineTo(tx,ty2-34);ctx.closePath();ctx.fill();}
+  /* hippo snouts bottom corners */
+  [-1,1].forEach(function(sd){
+   var hx=W/2+sd*(W/2-58),hy=H-64;
+   ell(hx,hy,56,40,"#d9a7bd");
+   ell(hx-16,hy-8,10,7,"#8a5570");ell(hx+16,hy-8,10,7,"#8a5570");
+   circ(hx-sd*30,hy-40,13,"#fff","#8a5570",4);
+   circ(hx-sd*30,hy-40,6,"#2b2140");});
+ }else if(ph.type==="lick"){
+  var R0=Math.min(W*.20,150);
+  var R=R0*(1-.34*frac);
+  var cx=mx,cy=Math.min(H-R0*1.85,my+R0*1.28);
+  /* dashed tongue-target ring */
+  ctx.strokeStyle="#ef476f";ctx.lineWidth=5;ctx.setLineDash([12,10]);
+  ctx.lineDashOffset=-now/30;
+  ctx.beginPath();ctx.arc(cx,cy-R*.1,R*1.22+Math.sin(now/200)*5,0,7);ctx.stroke();
+  ctx.setLineDash([]);
+  /* cone */
+  ctx.beginPath();ctx.moveTo(cx-R0*.82,cy+R0*.34);ctx.lineTo(cx+R0*.82,cy+R0*.34);
+  ctx.lineTo(cx,cy+R0*1.78);ctx.closePath();
+  ctx.fillStyle="#f2b25c";ctx.fill();ctx.strokeStyle="#d98a3d";
+  ctx.lineWidth=5;ctx.stroke();
+  ctx.save();ctx.clip();ctx.strokeStyle="rgba(160,96,52,.65)";ctx.lineWidth=5;
+  for(var ci=-3;ci<=3;ci++){
+   ctx.beginPath();ctx.moveTo(cx+ci*R0*.34-R0*.5,cy+R0*.32);
+   ctx.lineTo(cx+ci*R0*.34+R0*.5,cy+R0*1.78);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(cx+ci*R0*.34+R0*.5,cy+R0*.32);
+   ctx.lineTo(cx+ci*R0*.34-R0*.5,cy+R0*1.78);ctx.stroke();}
+  ctx.restore();
+  /* scoops: mint, strawberry, cream — shrink as you lick */
+  circ(cx,cy+R*.26,R*.84,"#9be15d","#6a994e",5);
+  circ(cx-R*.14,cy-R*.16,R*.76,"#ffb3d1","#ef476f",5);
+  circ(cx+R*.08,cy-R*.56,R*.58,"#fff3c4","#e8a54b",5);
+  /* drips + sprinkles + cherry */
+  ell(cx-R*.55,cy+R*.52,R*.13,R*.28,"#ffb3d1");
+  ell(cx+R*.42,cy+R*.46,R*.11,R*.22,"#9be15d");
+  var cols=["#ef476f","#35a7e8","#ffd93b","#7b2d8b","#58b368"];
+  for(var pi=0;pi<16;pi++){
+   var px=cx+(bossPr(pi*7+3)-.5)*R*1.25;
+   var py=cy-R*.78+bossPr(pi*7+4)*R*1.35;
+   ctx.save();ctx.translate(px,py);ctx.rotate(bossPr(pi)*3);
+   ctx.fillStyle=cols[pi%5];ctx.fillRect(-8,-3,16,6);ctx.restore();}
+  circ(cx+R*.08,cy-R*1.08,R*.2,"#e2574c","#b83a30",4);
+  ctx.beginPath();ctx.moveTo(cx+R*.08,cy-R*1.24);
+  ctx.quadraticCurveTo(cx+R*.3,cy-R*1.48,cx+R*.48,cy-R*1.42);
+  ctx.strokeStyle="#386641";ctx.lineWidth=5;ctx.stroke();
+ }else if(ph.type==="side"){
+  var f=state.face;
+  var fcx=f?f.cx*W:W/2,fcy=f?(f.top.y+f.chin.y)/2*H:H*.48;
+  var fr=Math.min(W*.54,Math.max(W*.42,(f?f.w*W:W*.6)*.8));
+  /* windscreen arc */
+  ctx.strokeStyle="rgba(191,230,255,.9)";ctx.lineWidth=9;
+  ctx.beginPath();ctx.arc(fcx,fcy,fr,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+  ctx.strokeStyle="rgba(191,230,255,.35)";ctx.lineWidth=26;
+  ctx.beginPath();ctx.arc(fcx,fcy,fr-20,Math.PI*1.14,Math.PI*1.86);ctx.stroke();
+  /* droplet targets left/right; the needed side glows */
+  [-1,1].forEach(function(sd){
+   var dx=Math.max(44,Math.min(W-44,fcx+sd*fr*.94)),dy=fcy-fr*.3;
+   var hot=!b.sideTarget||b.sideTarget===sd;
+   ctx.save();ctx.translate(dx,dy);
+   if(hot){ctx.shadowColor="#35a7e8";ctx.shadowBlur=26+10*Math.sin(now/160);}
+   ctx.beginPath();ctx.moveTo(0,-42);
+   ctx.quadraticCurveTo(30,4,24,24);ctx.quadraticCurveTo(14,44,0,44);
+   ctx.quadraticCurveTo(-14,44,-24,24);ctx.quadraticCurveTo(-30,4,0,-42);
+   ctx.fillStyle=hot?"#35a7e8":"rgba(53,167,232,.35)";ctx.fill();
+   ctx.strokeStyle="#dff3ff";ctx.lineWidth=4;ctx.stroke();
+   ell(-9,16,6,11,"rgba(255,255,255,.55)",.4);
+   ctx.restore();});
+  /* wiper arm follows the tongue centroid */
+  var tg=bossTongue();
+  var ang=tg.x*.95;
+  var bx=fcx,by=Math.min(H-26,fcy+fr*.86);
+  var ex=bx+Math.sin(ang)*fr*1.02,ey=by-Math.cos(ang)*fr*1.02;
+  ctx.strokeStyle="#2b2140";ctx.lineWidth=13;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle="#ffd93b";ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.save();ctx.translate(ex,ey);ctx.rotate(ang);
+  ctx.fillStyle="#2b2140";
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect(-58,-9,116,18,9);ctx.fill();}
+  else ctx.fillRect(-58,-9,116,18);
+  ctx.restore();
+  circ(bx,by,17,"#ffd93b","#c98a3d",5);
+ }else if(ph.type==="chomp"){
+  var bw=Math.min(W*.56,320),bh=bw*.62;
+  var bx2=W/2-bw/2,by2=H-bh-16;
+  /* popped kernels pile up with progress */
+  var popped=Math.floor(b.progress);
+  for(var ki=0;ki<popped+7;ki++){
+   var kx=W/2+(bossPr(ki*11+2)-.5)*bw*.92;
+   var ky=by2-8-bossPr(ki*11+5)*34-Math.max(0,(ki-6))*2.2;
+   var kr=15+bossPr(ki*11+7)*9;
+   circ(kx,ky,kr,"#fff8e6","#e8c87a",3.5);
+   circ(kx-kr*.4,ky-kr*.3,kr*.55,"#fff3c4");
+   circ(kx+kr*.42,ky-kr*.22,kr*.5,"#ffe9a8");
+   circ(kx,ky+kr*.3,kr*.34,"#f5b942");}
+  /* a kernel flies on each chomp */
+  var popAge=(now-b.popAt)/520;
+  if(b.popAt&&popAge<1){
+   var fx2=W/2+(bossPr(popped*13+1)-.5)*bw*.7;
+   var fy2=by2-30-Math.sin(popAge*Math.PI)*150;
+   circ(fx2,fy2,19,"#fff8e6","#e8c87a",4);
+   circ(fx2,fy2+7,7,"#f5b942");}
+  /* striped bucket */
+  ctx.beginPath();ctx.moveTo(bx2,by2);ctx.lineTo(bx2+bw,by2);
+  ctx.lineTo(bx2+bw*.88,by2+bh);ctx.lineTo(bx2+bw*.12,by2+bh);
+  ctx.closePath();ctx.fillStyle="#fff8e6";ctx.fill();
+  ctx.save();ctx.clip();
+  ctx.fillStyle="#e2574c";
+  for(var sti=0;sti<5;sti++)ctx.fillRect(bx2+sti*bw/5,by2,bw/10,bh);
+  ctx.restore();
+  ctx.strokeStyle="#b83a30";ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(bx2,by2);ctx.lineTo(bx2+bw,by2);
+  ctx.lineTo(bx2+bw*.88,by2+bh);ctx.lineTo(bx2+bw*.12,by2+bh);
+  ctx.closePath();ctx.stroke();
+  /* gold star badge */
+  ctx.save();ctx.translate(W/2,by2+bh*.52);
+  ctx.beginPath();
+  for(var gi=0;gi<10;gi++){var gr=gi%2?17:38,ga=gi*Math.PI/5-Math.PI/2;
+   gi?ctx.lineTo(Math.cos(ga)*gr,Math.sin(ga)*gr):
+      ctx.moveTo(Math.cos(ga)*gr,Math.sin(ga)*gr);}
+  ctx.closePath();ctx.fillStyle="#ffd93b";ctx.fill();
+  ctx.strokeStyle="#c98a3d";ctx.lineWidth=4;ctx.stroke();ctx.restore();
+ }
+ ctx.restore();
+}
+
 function drawScene(ctx,W,H,now,clean){
  var lv=state.lv;
  ctx.fillStyle=lv.tint;ctx.fillRect(0,0,W,H);
@@ -1013,8 +1473,9 @@ function drawScene(ctx,W,H,now,clean){
   [lv.deco[2],36,H-112-bobY],[lv.deco[3],W-36,H-112+bobY]].forEach(function(q){
    ctx.save();ctx.translate(q[1],q[2]);drawIcon(ctx,q[0],42);ctx.restore();});
  ctx.globalAlpha=1;
- drawFilter(ctx,W,H);
- if(!clean&&performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
+ if(clean||!state.boss)drawFilter(ctx,W,H);
+ if(!clean&&state.boss)drawBoss(ctx,W,H,now);
+ if(!clean&&!state.boss&&performance.now()<state.surgeUntil&&state.face){ /* distracting star ring */
   var scx=state.face.cx*W,scy=(state.face.top.y+state.face.chin.y)/2*H;
   var sr=Math.max(state.face.w*W,state.face.h*H)*.78;
   ctx.font="30px serif";ctx.textAlign="center";ctx.textBaseline="middle";
@@ -1024,11 +1485,22 @@ function drawScene(ctx,W,H,now,clean){
  var m=clean?null:mouthPx(W,H); /* no mouth ring / CHOMP! in the photo */
  if(m){ctx.save();
   var primed=!!state.primed,open=state.wasOpen;
-  ctx.strokeStyle=primed?"#ffd93b":(open?"#7CFC98":"rgba(255,255,255,.6)");
-  ctx.lineWidth=primed?7:4.5;ctx.setLineDash(primed?[]:[9,8]);
+  var bph=state.boss?bossPhase():null;
+  var bossGood=bph&&((bph.type==="wide"&&bossMouthOpen()>=bph.thr)||
+   ((bph.type==="lick"||bph.type==="side")&&bossTongue().score>.5));
+  ctx.strokeStyle=primed?"#ffd93b":(bossGood?"#7CFC98":
+   (bph?"#ef476f":(open?"#7CFC98":"rgba(255,255,255,.6)")));
+  ctx.lineWidth=primed||bph?7:4.5;ctx.setLineDash(primed||bossGood?[]:[9,8]);
   ctx.lineDashOffset=-now/28;
   var rr=m.r*(primed?1+Math.sin(now/70)*.07:1);
   ctx.beginPath();ctx.arc(m.x,m.y,rr,0,7);ctx.stroke();
+  if(bph&&(bph.type==="lick"||bph.type==="side")){
+   /* tongue-approx dot: where the pink blob centroid sits */
+   var tg2=bossTongue();
+   ctx.fillStyle=tg2.score>.42?"#ef476f":"rgba(239,71,111,.35)";
+   ctx.beginPath();
+   ctx.arc(m.x+tg2.x*m.r*.8,m.y+m.r*.72,11,0,7);ctx.fill();
+   ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.stroke();}
   if(primed){ctx.font="900 "+Math.max(24,m.r*.62)+"px 'Baloo 2',sans-serif";
    ctx.fillStyle="#ffd93b";ctx.strokeStyle="rgba(43,33,64,.9)";ctx.lineWidth=6;
    var ty=m.y-m.r-26+Math.sin(now/90)*4;
@@ -1055,23 +1527,31 @@ function loop(ts){
  if(facePaused){state.lastTs=ts;requestAnimationFrame(loop);return;}
  var dt=Math.min(.05,(ts-state.lastTs)/1000||.016);state.lastTs=ts;
  var now=performance.now(),cv=$("fx"),ctx=cv.getContext("2d"),W=cv.width,H=cv.height;
+ /* Boss interjection: level clock + food + bombs all pause. */
+ if(state.boss)updateBoss(dt);
+ else{
  state.time-=dt;$("time").textContent=Math.max(0,Math.ceil(state.time));
  if(state.time<=0)return finish();
- var h=heat();
- if(h>.45&&!state.heatWarned){state.heatWarned=true;
+ }
+ var h=heat(),dodging=false;
+ if(!state.boss&&h>.45&&!state.heatWarned){state.heatWarned=true;
   banner("🔥 SPEEDING UP!","Faster food — guard your lives!",1300);boing();}
  /* filter auto-rotate so the silly face keeps changing */
- if(now>state.filterAt){state.filterAt=now+5000+Math.random()*2500;
+ if(!state.boss&&now>state.filterAt){state.filterAt=now+5000+Math.random()*2500;
   state.filter=nextFilter();
   state.filterBorn=now;banner(FILTER_NAMES[state.filter],"",850);
   if(state.filter==="clown")honk();
   else if(state.filter==="slap"){slapSound();state.shake=Math.max(state.shake,9);}
   else if(state.filter==="poo")tone(300,.4,0,"sawtooth",.07,90);
   else boing();}
- if(now>state.nextSurge&&state.time<state.lv.time-6){state.nextSurge=now+11000+Math.random()*6000;
+ if(!state.boss&&now>state.nextSurge&&state.time<state.lv.time-6){state.nextSurge=now+11000+Math.random()*6000;
   state.surgeUntil=now+2600;banner("🤪 SILLY SURGE!","Don't get distracted!",1000);boing();}
- var dodging=now<state.dodgeUntil;
- if(!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
+ dodging=!state.boss&&now<state.dodgeUntil;
+ /* Boss bursts in ~16s into every level (waits out a bomb/primed
+    mouth, and never starts with under 13s of level left). */
+ if(!state.boss&&!state.bossDone&&state.time<=state.lv.time-16&&
+    state.time>13&&!dodging&&!state.primed)startBoss();
+ if(!state.boss&&!dodging&&now>state.nextDodge&&state.time<state.lv.time-8){
   state.dodgeUntil=now+2800;state.nextDodge=now+(12500-h*4500)+Math.random()*(5500-h*2000);dodging=true;
   state.dodgeLastFace=now;state.dodgeOut=false;
   setAlert("danger","💣 BOMB COMING — DUCK OUT OF FRAME!");
@@ -1090,16 +1570,16 @@ function loop(ts){
    state.dodgeOut=true;
    setAlert("danger","✅ OUT OF FRAME — STAY DOWN!");
    tone(988,.14,0,"sine",.1);}}
- if(!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
+ if(!state.boss&&!dodging&&state.dodgeUntil&&now>=state.dodgeUntil){
   state.dodgeUntil=0;state.clearUntil=now+1300;setAlert("clear","✅ ALL CLEAR!");
   tone(784,.18,0,"sine",.11);tone(1047,.28,.12,"sine",.11);
   if(now-state.dodgeLastFace>700){state.score+=30;floatText("dodged +30","#bfe6ff");
    hud();}
   }
  if(state.clearUntil&&now>=state.clearUntil){state.clearUntil=0;setAlert("","");}
- if(now>state.nextPhotoAt&&!dodging){state.nextPhotoAt=now+6000+Math.random()*5000;
+ if(!state.boss&&now>state.nextPhotoAt&&!dodging){state.nextPhotoAt=now+6000+Math.random()*5000;
   maybePhoto(true);} /* random moment — widest mouth still wins */
- if(now>state.spawnAt&&!dodging){spawn();
+ if(!state.boss&&now>state.spawnAt&&!dodging){spawn();
   state.spawnAt=now+state.lv.spawn*(1-h*.38)*(0.75+Math.random()*.55);}
  ctx.clearRect(0,0,W,H);
  ctx.save();
@@ -1188,7 +1668,7 @@ function loop(ts){
     while a backgrounded tab (rAF stopped) goes stale and drops. */
  if(state.face&&now-(state.actPing||0)>20000){state.actPing=now;
   try{dispatchEvent(new Event("jjhq-activity"));}catch(e){}}
- if(!state.face&&state.playing&&!dodging&&!(state.clearUntil&&now<state.clearUntil))banner("👀 WHERE ARE YOU?","Face in frame!",750);
+ if(!state.face&&state.playing&&!state.boss&&!dodging&&!(state.clearUntil&&now<state.clearUntil))banner("👀 WHERE ARE YOU?","Face in frame!",750);
  requestAnimationFrame(loop);
 }
 function resize(){var cv=$("fx");cv.width=innerWidth;cv.height=innerHeight;}
@@ -1255,10 +1735,13 @@ function visitPing(){
 
 function finish(){
  if(!state.playing)return;state.playing=false;facePaused=false;setPauseUI(false);$("jjhq-pause-overlay").hidden=true;setAlert("","");
+ state.boss=null;$("boss").hidden=true;
  var lv=state.lv,win=state.score>=lv.goal;
  if(!bests[state.lvIdx]||state.score>bests[state.lvIdx])bests[state.lvIdx]=state.score;
  store.set("iyf_bests",bests);
- postScore(state.score,{level:lv.name,levelIdx:state.lvIdx,eaten:state.eaten,combo:state.bestCombo});
+ postScore(state.score,{level:lv.name,levelIdx:state.lvIdx,eaten:state.eaten,combo:state.bestCombo,
+  boss:state.bossResult?(state.bossResult.success?"beaten":"escaped"):"none",
+  bossBonus:state.bossResult?state.bossResult.bonus:0});
  var hasNext=state.lvIdx+1<LEVELS.length,newUnlock=false;
  if(win&&hasNext&&state.lvIdx+2>unlocked){unlocked=state.lvIdx+2;
   store.set("iyf_unlocked",unlocked);newUnlock=true;}
@@ -1270,6 +1753,8 @@ function finish(){
   '<p style="font-size:40px;margin:2px 0;color:#ffe066">'+state.score+
   ' <span style="font-size:19px;color:#c9c2dc">/ ◎ '+lv.goal+"</span></p>"+
   "<p>"+lv.name+" · 😋 "+state.eaten+" eaten · 💨 "+state.totalMisses+" missed · 🔥 combo "+state.bestCombo+"</p>"+
+  (state.bossResult?"<p>"+(state.bossResult.success?"👑 Boss beaten":"💨 Boss escaped")+
+   " · +"+state.bossResult.bonus+" bonus</p>":"")+
   (newUnlock?"<p>🔓 "+LEVELS[state.lvIdx+1].icon+" "+LEVELS[state.lvIdx+1].name+" unlocked!</p>":
    (!win?"<p>Open wide, chomp fast — you can do it!</p>":""))+
   (state.photo?'<p>📸 Most ridiculous face:</p>'+
@@ -1327,6 +1812,10 @@ function startGame(){
   state.items=[];state.particles=[];state.floats=[];state.primed=null;
   state.combo=0;state.bestCombo=0;state.eaten=0;state.chews=0;state.shake=0;
   state.misses=0;state.totalMisses=0;
+  state.boss=null;state.bossDone=false;state.bossResult=null;
+  state.testSignal=null;state.tongue={score:0,x:0,frac:0,motion:0,at:0};
+  state.tongueBase=.08;state.tonguePrev=null;$("boss").hidden=true;
+  $("miss").hidden=false;
   state.filter=state.lv.filter;state.filterBorn=performance.now();state.filterAt=performance.now()+7000;state.nextSurge=performance.now()+12000;state.surgeUntil=0;
   if(state.photo&&state.photo.url)URL.revokeObjectURL(state.photo.url);
   state.photo=null;state.photoScore=-1;state.photoAt=0;
@@ -1353,7 +1842,8 @@ $("gear").addEventListener("click",function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ How to play</h2>"+
   "<p>😮 Open wide to catch food<br>😬 CHOMP within 3 · 2 · 1<br>"+
-  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck right out of frame till ALL CLEAR (+30)<br>💨 10 missed foods = lose a life</p>"+
+  "🤐 Mouth shut for yucky stuff<br>💣 BOMB COMING — duck right out of frame till ALL CLEAR (+30)<br>💨 10 missed foods = lose a life<br>"+
+  "👑 BOSS halfway through every level — hold wide, lick, wipe, chomp for big bonus points!</p>"+
   '<p class="privacy">📸 Your silliest face is snapped for the end — it stays on this phone unless you share it.</p>'+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
   '<button class="ghostbtn" id="closeBtn">Done</button>';
@@ -1366,7 +1856,15 @@ $("gear").addEventListener("click",function(){
 $("play").addEventListener("click",startGame);
 renderEntry();lbFlush();visitPing();
 if(window.JJHQMusic)JJHQMusic.start(LEVELS[sel].theme);
-window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed,heat:heat,drawScene:drawScene,registerMiss:registerMiss,hud:hud,nextFilter:nextFilter,filterBag:function(){return filterBag.length;}};
+window.__inYourFace={drawIcon:drawIcon,state:state,LEVELS:LEVELS,FILTERS:FILTERS,spawn:spawn,drawFilter:drawFilter,onFace:onFace,capturePhoto:capturePhoto,maybePhoto:maybePhoto,finish:finish,loop:loop,eatPrimed:eatPrimed,heat:heat,drawScene:drawScene,registerMiss:registerMiss,hud:hud,nextFilter:nextFilter,filterBag:function(){return filterBag.length;},
+ /* boss test hooks: fake signals stand in for camera landmarks/pixels */
+ BOSSES:BOSSES,startBoss:startBoss,updateBoss:updateBoss,endBoss:endBoss,
+ drawBoss:drawBoss,tongueStats:tongueStats,onChomp:onChomp,
+ bossSignal:function(sig){state.testSignal=sig;},
+ bossState:function(){var b=state.boss;return b?{idx:b.idx,stage:b.stage,
+  phaseIdx:b.phaseIdx,type:bossPhase().type,progress:b.progress,
+  need:bossPhase().need,limitLeft:b.limitLeft,frac:bossFrac(),
+  sideTarget:b.sideTarget,lickArmed:b.lickArmed}:null;}};
 </script>
 <script src="../updates.js" defer></script>
 <script id="jjhq-fresh-check">/* Fresh check: bypass HTTP cache for the SW update check on load; if a

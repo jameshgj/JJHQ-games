@@ -325,22 +325,23 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h1>Christmas <span class="g">Lights Out!</span></h1>
     </div>
     <div class="legend" aria-label="Tap gold, do not tap the naughty red">
-      <span class="pill goldP">⭐ ✓ gold +1 · 🎁 good +2</span>
-      <span class="pill redP">✕ red −1 · 💚 bad −2</span>
+      <span class="pill goldP"><span data-cx="gold"></span> gold +1 · <span data-cx="present"></span> good +2</span>
+      <span class="pill redP"><span data-cx="red"></span> red −1 · <span data-cx="green"></span> bad −2</span>
     </div>
   </div>
   <div id="hud">
     <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
     <div class="stat"><b id="hudScore">0</b><span id="scoreLbl">Score</span></div>
     <div class="stat" id="timerStat"><b id="hudTimer">30</b><span id="timerLbl">Seconds</span></div>
-    <div class="stat" id="streakStat"><b id="hudStreak">0</b><span id="streakLbl">Streak 🔥</span></div>
+    <div class="stat" id="streakStat"><b id="hudStreak">0</b><span id="streakLbl"></span></div>
   </div>
   <div id="timerBar"><div id="timerFill"></div></div>
   <div id="lyrics">
     <div id="lyricWords"></div>
-    <div id="songMeta"><span>🎵</span><div id="songTrack"><div id="songFill"></div></div><span id="songCount">0/51</span></div>
+    <div id="songMeta"><span data-cx="bells"></span><div id="songTrack"><div id="songFill"></div></div><span id="songCount">0/51</span></div>
   </div>
 
+  <div id="bannerZone" aria-live="polite"><div id="banner"></div></div>
   <div id="scene">
     <div id="treeWrap">
       <div id="tree">
@@ -367,13 +368,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <g><rect x="57" y="111" width="10" height="7" rx="1.5" fill="#ef6c00"/><rect x="60.8" y="111" width="2.4" height="7" fill="#fff3e0"/></g>
         </svg>
         <div id="levelArt" aria-hidden="true"></div>
-        <div id="topStar">⭐</div>
+        <div id="topStar" data-cx="star"></div>
         <div id="baubles"></div>
-        <button id="star" aria-label="Golden star bonus, plus 5 — grab it quick!">🌟</button>
+        <button id="star" aria-label="Golden star bonus, plus 5 — grab it quick!" data-cx="star"></button>
       </div>
     </div>
     <div id="distract"></div>
-    <div id="banner"></div>
     <div id="results">
       <div class="titleRow">
         <a class="homeBtn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to the JJHQ Games menu"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
@@ -387,7 +387,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
       <div id="savedMsg">Saved ✓</div>
       <div id="resBoard" hidden>
-        <div class="resBoardHead"><span id="resBoardTitle">🏆 Leaderboard</span><span id="resBoardRank"></span></div>
+        <div class="resBoardHead"><span id="resBoardTitle">Leaderboard</span><span id="resBoardRank"></span></div>
         <div id="resBoardList"></div>
         <div id="resBoardNote" role="status"></div>
       </div>
@@ -396,27 +396,27 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
   <div id="controls">
     <div id="startBtns">
-      <button id="levelBtn" aria-label="Choose a level">🎄 Level 1 · Christmas Tree</button>
+      <button id="levelBtn" aria-label="Choose a level">Level 1 · Christmas Tree</button>
       <button id="playBtn">▶&nbsp; Play</button>
       <div class="row">
-        <button class="chip" id="boardBtn">🏆 Best: —</button>
+        <button class="chip" id="boardBtn">Best: —</button>
         <button class="iconBtn" id="gearBtn" aria-label="Settings">⚙️</button>
       </div>
       
     </div>
     <div id="gameBtns">
-      <button class="chip" id="restartBtn">↻ Restart</button>
-      <button class="chip" id="muteBtn">🔊 Sound</button>
-      <button class="chip" id="quitBtn">✕ Quit</button>
-      <button class="chip" id="endPracticeBtn" style="display:none">🏁 End practice</button>
+      <button class="chip" id="restartBtn"><span data-cx="candy"></span> Restart</button>
+      <button class="chip" id="muteBtn"><span data-cx="bells"></span> Sound</button>
+      <button class="chip" id="quitBtn"><span data-cx="red"></span> Quit</button>
+      <button class="chip" id="endPracticeBtn" style="display:none"><span data-cx="tree"></span> End practice</button>
     </div>
     <div id="resBtns" style="display:none">
-      <button id="nextBtn" style="display:none;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#69f0ae,#2e7d32);color:#fff;font-size:clamp(18px,5.4vw,22px);line-height:1.2;font-weight:900;box-shadow:0 6px 0 #1b5e20;margin-bottom:10px;white-space:normal;overflow-wrap:break-word">▶ Next level</button>
-      <button id="againBtn" style="display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900">▶&nbsp; Play again</button>
+      <button id="nextBtn" style="display:none;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#69f0ae,#2e7d32);color:#fff;font-size:clamp(18px,5.4vw,22px);line-height:1.2;font-weight:900;box-shadow:0 6px 0 #1b5e20;margin-bottom:10px;white-space:normal;overflow-wrap:break-word">Next level</button>
+      <button id="againBtn" style="display:block;width:100%;padding:16px;border-radius:20px;background:linear-gradient(180deg,#ffd54f,#ffb300);color:#4e2c00;font-size:24px;font-weight:900;box-shadow:0 6px 0 #c17900"><span data-cx="play"></span> Play again</button>
       <div class="row">
-        <button class="chip" id="resBoardBtn">🏆 Leaderboard</button>
+        <button class="chip" id="resBoardBtn"><span data-cx="trophy"></span> Leaderboard</button>
         <button class="chip" id="resGearBtn">⚙️ Settings</button>
-        <button class="chip" id="resMenuBtn">🎄 Menu</button>
+        <button class="chip" id="resMenuBtn"><span data-cx="tree"></span> Menu</button>
       </div>
     </div>
   </div>
@@ -427,9 +427,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
      guard after a round ends (see startFinishGuard). -->
 <div id="finishGuard" role="status" aria-live="polite">
   <div class="finishCard">
-    <div class="finishTree" aria-hidden="true">⭐🎄⭐</div>
+    <div class="finishTree" aria-hidden="true"><span data-cx="star"></span><span data-cx="tree"></span><span data-cx="star"></span></div>
     <div class="finishWord">Finished!</div>
-    <div class="finishSub">✨ Lights settling…</div>
+    <div class="finishSub"><span data-cx="sparkle"></span> Lights settling…</div>
     <div class="finishBar" aria-hidden="true"><div class="finishFill"></div></div>
   </div>
 </div>
@@ -465,9 +465,9 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
           <g><rect x="33" y="110" width="11" height="8" rx="1.5" fill="#6a1b9a"/><rect x="37.2" y="110" width="2.6" height="8" fill="#ffd54f"/></g>
           <g><rect x="57" y="111" width="10" height="7" rx="1.5" fill="#ef6c00"/><rect x="60.8" y="111" width="2.4" height="7" fill="#fff3e0"/></g>
         </svg>
-        <div class="obTreeStar">⭐</div>
+        <div class="obTreeStar" data-cx="star"></div>
         <span class="obPeek" style="left:-4%;bottom:9%">🎅</span>
-        <span class="obPeek" style="right:-4%;bottom:16%;animation-delay:.25s">⛄</span>
+        <span class="obPeek" style="right:-4%;bottom:16%;animation-delay:.25s" data-cx="snowman"></span>
         <div class="obTreeBauble gold" style="left:38%;top:44%">✓</div>
         <div class="obTreeBauble red" style="left:66%;top:66%">✕</div>
       </div>
@@ -476,7 +476,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
     <section class="obStep left" id="obStep2">
       <h2>Pick your speed</h2>
       <h3>Difficulty</h3>
-      <div class="seg" id="obDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+      <div class="seg" id="obDiff"><button data-v="easy"><span data-cx="snowflake"></span> Easy</button><button data-v="normal"><span data-cx="tree"></span> Normal</button><button data-v="hard"><span data-cx="blaze"></span> Hard</button></div>
       <div class="obBtns">
         <button class="obNext" id="obNext2">Next →</button>
         <button class="obBack" id="obBack2">← Back</button>
@@ -487,7 +487,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <h2>Ready to light it up?</h2>
       <p id="obSummary"></p>
       <div class="obBtns">
-        <button class="obNext" id="obPlay">▶&nbsp; Play</button>
+        <button class="obNext" id="obPlay"><span data-cx="play"></span> Play</button>
         <button class="obBack" id="obBack3">← Back</button>
       </div>
     </section>
@@ -496,15 +496,15 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <div class="sheetWrap" id="settingsWrap" role="dialog" aria-label="Settings">
   <div class="sheet">
-    <h2>⚙️ Settings</h2>
+    <h2><span data-cx="wreath"></span> Settings</h2>
     <h3>Difficulty</h3>
-    <div class="seg" id="segDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
-    <div class="toggleRow"><span>🔊 Sound</span><button class="switch" id="tglSound" aria-label="Sound"></button></div>
-    <div class="toggleRow"><span>📳 Haptics</span><button class="switch" id="tglHaptics" aria-label="Haptics"></button></div>
-    <div class="toggleRow"><span>🎅 Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
+    <div class="seg" id="segDiff"><button data-v="easy"><span data-cx="snowflake"></span> Easy</button><button data-v="normal"><span data-cx="tree"></span> Normal</button><button data-v="hard"><span data-cx="blaze"></span> Hard</button></div>
+    <div class="toggleRow"><span><span data-cx="bells"></span> Sound</span><button class="switch" id="tglSound" aria-label="Sound"></button></div>
+    <div class="toggleRow"><span><span data-cx="vibrate"></span> Haptics</span><button class="switch" id="tglHaptics" aria-label="Haptics"></button></div>
+    <div class="toggleRow"><span><span data-cx="sparkle"></span> Distractions</span><button class="switch" id="tglDistract" aria-label="Distractions"></button></div>
     <div class="row">
-      <button class="chip" id="howBtn">❓ How to play</button>
-      <button class="chip" id="shareBtn" aria-label="Share game" title="Share game"><span class="shareIcon" aria-hidden="true">📤</span><span class="shareLbl">Share</span></button>
+      <button class="chip" id="howBtn"><span data-cx="how"></span> How to play</button>
+      <button class="chip" id="shareBtn" aria-label="Share game" title="Share game"><span class="shareIcon" aria-hidden="true" data-cx="share"></span><span class="shareLbl">Share</span></button>
     </div>
     <button class="doneBtn" id="settingsDone">Done</button>
   </div>
@@ -512,12 +512,12 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <div class="sheetWrap" id="boardWrap" role="dialog" aria-label="Leaderboard">
   <div class="sheet">
-    <h2>🏆 Leaderboard</h2>
+    <h2><span data-cx="trophy"></span> Leaderboard</h2>
     <p class="note" id="boardSyncNote" style="margin:0">Shared <b>family leaderboard</b> — synced via Google Sheets.</p>
     <h3>Difficulty</h3>
-    <div class="seg" id="segBoardDiff"><button data-v="easy">😊 Easy</button><button data-v="normal">🎄 Normal</button><button data-v="hard">🔥 Hard</button></div>
+    <div class="seg" id="segBoardDiff"><button data-v="easy"><span data-cx="snowflake"></span> Easy</button><button data-v="normal"><span data-cx="tree"></span> Normal</button><button data-v="hard"><span data-cx="blaze"></span> Hard</button></div>
     <h3>Level</h3>
-    <div class="seg" id="segBoardLevel"><button data-v="1">🎄 1</button><button data-v="2">🎁 2</button><button data-v="3">⛄ 3</button><button data-v="4">🎀 4</button><button data-v="5">🏠 5</button><button data-v="6">⭐ 6</button></div>
+    <div class="seg" id="segBoardLevel"><button data-v="1"><span data-cx="tree"></span> 1</button><button data-v="2"><span data-cx="present"></span> 2</button><button data-v="3"><span data-cx="snowman"></span> 3</button><button data-v="4"><span data-cx="wreath"></span> 4</button><button data-v="5"><span data-cx="ginger"></span> 5</button><button data-v="6"><span data-cx="star"></span> 6</button></div>
     <div id="boardList" style="margin-top:10px"></div>
     <button class="doneBtn" id="boardDone">Done</button>
   </div>
@@ -534,7 +534,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 
 <div class="sheetWrap" id="shareWrap" role="dialog" aria-label="Share game">
   <div class="sheet">
-    <h2>📤 Share game</h2>
+    <h2><span data-cx="share"></span> Share game</h2>
     <p class="note">Anyone with the link can play.</p>
     <input id="shareUrl" readonly value="https://jameshgj.github.io/JJHQ-games/christmas/" aria-label="Game link">
     <button class="doneBtn" id="shareDone">Done</button>
@@ -544,6 +544,46 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
+/* Custom Christmas icons (James, 26 Dec 21:18: no generic target /
+   fire / snail emoji). Every glyph is drawn for this game — gold
+   bauble to pass, string-of-lights streak, sleigh turbo, melting
+   snowman too-slow, candy-cane pause — as inline SVG, so HUD, banner,
+   finish and pause all speak the same Christmas language. */
+var CX={
+ gold:'<path d="M24 3v5" stroke="#ffd54f" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#c17900"/><circle cx="24" cy="28" r="16" fill="#ffb300"/><circle cx="24" cy="28" r="16" fill="none" stroke="#ff8f00" stroke-width="2.4"/><ellipse cx="18" cy="21" rx="5.5" ry="3.6" fill="#fff8e1" opacity=".9" transform="rotate(-24 18 21)"/><path d="M17.5 28.5l4.6 4.6 8.4-9.4" fill="none" stroke="#6d3b00" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>',
+ red:'<path d="M24 3v5" stroke="#ef9a9a" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#5f0000"/><circle cx="24" cy="28" r="16" fill="#e53935"/><circle cx="24" cy="28" r="16" fill="none" stroke="#8e0000" stroke-width="2.4"/><ellipse cx="18" cy="21" rx="5.5" ry="3.6" fill="#ffcdd2" opacity=".85" transform="rotate(-24 18 21)"/><path d="M19 23l10 10M29 23L19 33" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>',
+ green:'<path d="M24 3v5" stroke="#a5d6a7" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#1b5e20"/><circle cx="24" cy="28" r="16" fill="#43a047"/><circle cx="24" cy="28" r="16" fill="none" stroke="#1b5e20" stroke-width="2.4"/><ellipse cx="18" cy="21" rx="5.5" ry="3.6" fill="#e8f5e9" opacity=".85" transform="rotate(-24 18 21)"/><path d="M19 23l10 10M29 23L19 33" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>',
+ multi:'<path d="M24 3v5" stroke="#ffcc80" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#bf360c"/><circle cx="24" cy="28" r="16" fill="#fb8c00"/><path d="M24 12v32M8.6 20h30.8M11 37h26" stroke="#bf360c" stroke-width="2.6" fill="none"/><ellipse cx="18" cy="20" rx="5" ry="3.2" fill="#fff3e0" opacity=".9" transform="rotate(-24 18 20)"/>',
+ present:'<path d="M24 13c-7-8-16-6-15 0 .8 5 8 5 15 0zm0 0c7-8 16-6 15 0-.8 5-8 5-15 0z" fill="none" stroke="#ffd54f" stroke-width="3.4"/><rect x="7" y="14" width="34" height="9" rx="3" fill="#ef5350"/><rect x="10" y="23" width="28" height="20" rx="3" fill="#c62828"/><rect x="21" y="14" width="6" height="29" fill="#ffd54f"/>',
+ tree:'<path d="M24 4l3.2 6.4L34 11l-4.8 4.8 1.2 6.8L24 19.4l-6.4 3.2 1.2-6.8L14 11l6.8-.6z" fill="#ffd54f"/><path d="M24 14l11 14H13z" fill="#2e9e57"/><path d="M24 22l14 16H10z" fill="#1e7a43"/><rect x="21" y="38" width="6" height="6" rx="1.5" fill="#6d4c41"/><circle cx="20" cy="27" r="2.4" fill="#ef5350"/><circle cx="28" cy="31" r="2.4" fill="#ffd54f"/><circle cx="17" cy="34" r="2.4" fill="#64b5f6"/><circle cx="31" cy="36" r="2.4" fill="#f48fb1"/><circle cx="24" cy="35" r="2.2" fill="#fff59d"/>',
+ blaze:'<path d="M24 2v5M8 8l3.5 3.5M40 8l-3.5 3.5M4 22h5M39 22h5" stroke="#ffd54f" stroke-width="2.8" stroke-linecap="round"/><path d="M24 9l10 13H14z" fill="#2e9e57"/><path d="M24 17l13 15H11z" fill="#1e7a43"/><rect x="21" y="32" width="6" height="6" rx="1.5" fill="#6d4c41"/><circle cx="20" cy="23" r="2.8" fill="#ffd54f"/><circle cx="28" cy="27" r="2.8" fill="#ef5350"/><circle cx="16" cy="30" r="2.8" fill="#64b5f6"/><circle cx="32" cy="31" r="2.8" fill="#f48fb1"/><path d="M10 42q14-6 28 0" fill="none" stroke="#ffd54f" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0.1 5"/>',
+ snowman:'<circle cx="24" cy="15" r="8.5" fill="#f4faff"/><circle cx="24" cy="34" r="12" fill="#eaf4ff"/><rect x="15" y="4" width="18" height="4" rx="2" fill="#37474f"/><rect x="18" y="-2" width="12" height="8" rx="2" fill="#455a64" transform="translate(0 4)"/><circle cx="21" cy="14" r="1.5" fill="#263238"/><circle cx="27" cy="14" r="1.5" fill="#263238"/><path d="M24 16l8 2-8 2z" fill="#fb8c00"/><path d="M16 22h16l-2 5H18z" fill="#e53935"/><circle cx="24" cy="31" r="1.8" fill="#37474f"/><circle cx="24" cy="37" r="1.8" fill="#37474f"/>',
+ melt:'<ellipse cx="24" cy="43" rx="18" ry="4.5" fill="#b3e5fc"/><path d="M11 43q2-13 13-13t13 13z" fill="#eaf4ff"/><circle cx="26" cy="20" r="10.5" fill="#f4faff"/><circle cx="22.5" cy="18.5" r="1.9" fill="#263238"/><circle cx="29.5" cy="18.5" r="1.9" fill="#263238"/><path d="M26 21.5l10 4-10.5.5z" fill="#fb8c00"/><path d="M16 29q10 5 19 1.5L33.5 35q-9 3-16-1z" fill="#e53935"/>',
+ wreath:'<circle cx="24" cy="25" r="15" fill="none" stroke="#1e7a43" stroke-width="9"/><circle cx="24" cy="25" r="15" fill="none" stroke="#2e9e57" stroke-width="9" stroke-dasharray="4 7"/><circle cx="14" cy="16" r="2.6" fill="#ef5350"/><circle cx="34" cy="16" r="2.6" fill="#ffd54f"/><circle cx="12" cy="30" r="2.6" fill="#ffd54f"/><circle cx="36" cy="30" r="2.6" fill="#ef5350"/><path d="M24 40c-6-6-13-4-12 1 .8 4 6.5 4 12-1zm0 0c6-6 13-4 12 1-.8 4-6.5 4-12-1z" fill="#e53935"/>',
+ ginger:'<path d="M6 22L24 7l18 15-3.4 3.6L24 13.4 9.4 25.6z" fill="#fff7ea"/><rect x="11" y="22" width="26" height="20" rx="3" fill="#a85a24"/><rect x="20.5" y="31" width="7" height="11" rx="3.5" fill="#5d2b10"/><rect x="13.5" y="27" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8"/><rect x="29" y="27" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8"/><circle cx="16" cy="17" r="2.2" fill="#ef476f"/><circle cx="24" cy="13.5" r="2.3" fill="#06d6a0"/><circle cx="32" cy="17" r="2.2" fill="#ffd166"/><path d="M24 24.5c1.1-1.6 3.8-.6 3.8 1.1 0 1.6-2.1 2.7-3.8 3.8-1.7-1.1-3.8-2.2-3.8-3.8 0-1.7 2.7-2.7 3.8-1.1z" fill="#ef476f"/>',
+ star:'<path d="M24 3l4.7 14.3L43 22l-14.3 4.7L24 41l-4.7-14.3L5 22l14.3-4.7z" fill="#ffd54f"/><path d="M24 10l2.6 9.4L36 22l-9.4 2.6L24 34l-2.6-9.4L12 22l9.4-2.6z" fill="#ffb300"/><circle cx="24" cy="22" r="3.4" fill="#fff8e1"/>',
+ sparkle:'<path d="M20 6l3 10 10 3-10 3-3 10-3-10-10-3 10-3z" fill="#ffd54f"/><path d="M37 24l1.8 6.2L45 32l-6.2 1.8L37 40l-1.8-6.2L29 32l6.2-1.8z" fill="#fff59d"/><path d="M10 30l1.4 4.6L16 36l-4.6 1.4L10 42l-1.4-4.6L4 36l4.6-1.4z" fill="#f48fb1"/>',
+ lights:'<path d="M2 10q11 10 22 6t22-6" fill="none" stroke="#81c784" stroke-width="3.4" stroke-linecap="round"/><circle cx="9" cy="25" r="7.5" fill="#ef5350"/><circle cx="24" cy="28" r="7.5" fill="#ffd54f"/><circle cx="39" cy="25" r="7.5" fill="#64b5f6"/><ellipse cx="6.5" cy="22.5" rx="2.4" ry="1.6" fill="#fff" opacity=".9"/><ellipse cx="21.5" cy="25.5" rx="2.4" ry="1.6" fill="#fff" opacity=".9"/><ellipse cx="36.5" cy="22.5" rx="2.4" ry="1.6" fill="#fff" opacity=".9"/>',
+ sleigh:'<path d="M3 14h13M1 22h15M5 30h11" stroke="#ffd54f" stroke-width="3.2" stroke-linecap="round"/><path d="M20 12h17l-3 13H23z" fill="#c62828"/><path d="M20 12h17l-1.2 5H21.5z" fill="#ef5350"/><rect x="26" y="4" width="9" height="9" rx="2" fill="#2e7d32"/><rect x="29.8" y="4" width="2.4" height="9" fill="#ffd54f"/><path d="M16 33q14 5 27 1" fill="none" stroke="#ffd54f" stroke-width="3.4" stroke-linecap="round"/><path d="M22 25v6M36 25v5" stroke="#8d6e63" stroke-width="3" stroke-linecap="round"/>',
+ bells:'<path d="M24 10c-6-6-13-4-12 1 .8 4 6.5 4 12-1zm0 0c6-6 13-4 12 1-.8 4-6.5 4-12-1z" fill="#e53935"/><path d="M15 14a7 7 0 0 1 7 7c0 6-2 8-2 11H9c0-3-1-5-1-11a7 7 0 0 1 7-7z" fill="#ffd54f" transform="translate(2 2)"/><path d="M33 14a7 7 0 0 1 7 7c0 6-2 8-2 11H27c0-3-1-5-1-11a7 7 0 0 1 7-7z" fill="#ffb300" transform="translate(-2 2)"/><circle cx="16.5" cy="37" r="3" fill="#c17900"/><circle cx="31.5" cy="37" r="3" fill="#c17900"/>',
+ mitten:'<path d="M17 42V20a9 9 0 0 1 18 0v4l4.5-3.4a4.6 4.6 0 0 1 6 6.6L38 35v7z" fill="#e53935" transform="translate(-4 -2)"/><rect x="12" y="37" width="23" height="7" rx="3" fill="#fff7ea"/><path d="M23.5 14v14M17 18l13 7M30 18L17 25" stroke="#fff" stroke-width="2.2" stroke-linecap="round" transform="translate(0 1)"/>',
+ clock:'<path d="M24 3v5" stroke="#90caf9" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#1565c0"/><circle cx="24" cy="28" r="16" fill="#e3f2fd"/><circle cx="24" cy="28" r="16" fill="none" stroke="#42a5f5" stroke-width="3"/><path d="M24 19v9l6.5 4" fill="none" stroke="#1565c0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="28" r="2.4" fill="#e53935"/>',
+ trophy:'<path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffd54f"/><path d="M14 9H7a7 7 0 0 0 8 8M34 9h7a7 7 0 0 1-8 8" fill="none" stroke="#ffb300" stroke-width="3.4"/><path d="M24 10l1.7 3.6 3.9.5-2.9 2.7.8 3.9-3.5-2-3.5 2 .8-3.9-2.9-2.7 3.9-.5z" fill="#c17900"/><rect x="21" y="23" width="6" height="7" fill="#ffb300"/><rect x="14" y="30" width="20" height="5" rx="2" fill="#8d6e63"/><circle cx="17" cy="40" r="3" fill="#ef5350"/><circle cx="24" cy="41.5" r="3" fill="#2e9e57"/><circle cx="31" cy="40" r="3" fill="#ef5350"/>',
+ lock:'<path d="M15 21v-5a9 9 0 0 1 18 0v5" fill="none" stroke="#ffd54f" stroke-width="4.4"/><rect x="11" y="20" width="26" height="21" rx="6" fill="#ffb300"/><path d="M24 25l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.9-3.3 1.9.7-3.7-2.7-2.6 3.7-.5z" fill="#6d3b00"/>',
+ snowflake:'<path d="M24 4v40M7 14l34 20M41 14L7 34" stroke="#b3e5fc" stroke-width="3.4" stroke-linecap="round"/><path d="M24 4l-5 6M24 4l5 6M24 44l-5-6M24 44l5-6M7 14l7.5.6M7 14l3.4 6.8M41 34l-7.5-.6M41 34l-3.4-6.8M41 14l-7.5.6M41 14l-3.4 6.8M7 34l7.5-.6M7 34l3.4-6.8" stroke="#e1f5fe" stroke-width="2.8" stroke-linecap="round" fill="none"/>',
+ candy:'<path d="M30 44V16a9 9 0 1 0-18 0" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M30 44V16a9 9 0 1 0-18 0" fill="none" stroke="#e53935" stroke-width="9" stroke-linecap="round" stroke-dasharray="6 8"/>',
+ play:'<path d="M24 3v5" stroke="#ffd54f" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#c17900"/><circle cx="24" cy="28" r="16" fill="#ffb300"/><ellipse cx="18" cy="20" rx="5.5" ry="3.6" fill="#fff8e1" opacity=".9" transform="rotate(-24 18 20)"/><path d="M20 20.5v15l13-7.5z" fill="#6d3b00"/>',
+ share:'<path d="M24 5v18M16 13l8-8 8 8" fill="none" stroke="#ffd54f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="25" width="30" height="18" rx="4" fill="#c62828"/><rect x="21" y="25" width="6" height="18" fill="#ffd54f"/>',
+ how:'<path d="M24 3v5" stroke="#a5d6a7" stroke-width="2.6" stroke-linecap="round"/><rect x="19" y="7" width="10" height="6" rx="2" fill="#1b5e20"/><circle cx="24" cy="28" r="16" fill="#2e9e57"/><ellipse cx="18" cy="20" rx="5.5" ry="3.6" fill="#e8f5e9" opacity=".85" transform="rotate(-24 18 20)"/><text x="24" y="36" text-anchor="middle" font-size="21" font-weight="900" fill="#fff" font-family="inherit">?</text>',
+ vibrate:'<path d="M24 6v4" stroke="#f48fb1" stroke-width="2.6" stroke-linecap="round"/><rect x="20" y="9" width="8" height="5" rx="2" fill="#ad1457"/><circle cx="24" cy="27" r="13" fill="#ec407a"/><ellipse cx="19" cy="21" rx="4.4" ry="2.9" fill="#fce4ec" opacity=".9" transform="rotate(-24 19 21)"/><path d="M7 18a13 13 0 0 0 0 18M41 18a13 13 0 0 1 0 18" fill="none" stroke="#f48fb1" stroke-width="3" stroke-linecap="round"/>'
+};
+function cx(name){return '<svg class="cxIco" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(CX[name]||CX.star)+'</svg>'}
+function cxStars(n){var s="";for(var i=0;i<n;i++)s+=cx("star");return s}
+function cxMedal(rank){var c=rank===1?"#ffd54f":rank===2?"#cfd8dc":"#ffab91",d=rank===1?"#c17900":rank===2?"#78909c":"#bf360c";
+ return '<svg class="cxIco cxMedal" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 3l7 13L31 3l6 3-8 15H19L11 6z" fill="#2e7d32"/><circle cx="24" cy="33" r="12" fill="'+c+'" stroke="'+d+'" stroke-width="2.6"/><path d="M24 26l2 4.2 4.6.6-3.4 3.2.9 4.6-4.1-2.3-4.1 2.3.9-4.6-3.4-3.2 4.6-.6z" fill="'+d+'"/></svg>'}
+function cxFill(root){(root||document).querySelectorAll("[data-cx]").forEach(function(el){
+ if(!el.innerHTML)el.innerHTML=cx(el.getAttribute("data-cx"))})}
+cxFill(document);
 function lsGet(k,d){try{var v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 /* Shared player name across all JJHQ games (set once on the splash or in any
@@ -647,23 +687,23 @@ function starPts(){var verts=[],out=[],i,a;
   out.push([+((v[0]+w[0])/2).toFixed(1),+((v[1]+w[1])/2).toFixed(1)])}
  return out.concat(ringPts(50,50,10,9,5,-Math.PI/2),[[50,50]])}
 var LEVELS=[
- {name:"Christmas Tree",short:"Tree",icon:"🎄",tag:"The classic tree",goal30:50,size:1,speed:1,decoy:0,sway:0,multi:0,hold:0,spread:17,
+ {name:"Christmas Tree",short:"Tree",icon:"🎄",cx:"tree",tag:"The classic tree",goal30:50,size:1,speed:1,decoy:0,sway:0,multi:0,hold:0,spread:17,
   layout:(function(){var rows=[{y:15,count:1,spread:0},{y:27,count:2,spread:22},{y:39,count:3,spread:36},
    {y:51,count:4,spread:50},{y:63,count:5,spread:62},{y:75,count:6,spread:74}],out=[];
    rows.forEach(function(row){for(var i=0;i<row.count;i++)
     out.push([row.count===1?50:50-row.spread/2+row.spread*i/(row.count-1),row.y])});return out})()},
- {name:"Giant Present",short:"Giant Present",icon:"🎁",tag:"Smaller lights · some need 2 taps!",goal30:48,size:0.85,speed:0.86,decoy:0.06,sway:2,multi:0.18,hold:0,spread:15,
+ {name:"Giant Present",short:"Giant Present",icon:"🎁",cx:"present",tag:"Smaller lights · some need 2 taps!",goal30:48,size:0.85,speed:0.86,decoy:0.06,sway:2,multi:0.18,hold:0,spread:15,
   layout:gridPts([26,38,50,62,74],[38,50,62,74,85])},
- {name:"Snowman",short:"Snowman",icon:"⛄",tag:"Tiny lights · multi-tap golds",goal30:45,size:0.74,speed:0.74,decoy:0.12,sway:3.5,multi:0.28,hold:0,spread:14,
+ {name:"Snowman",short:"Snowman",icon:"⛄",cx:"snowman",tag:"Tiny lights · multi-tap golds",goal30:45,size:0.74,speed:0.74,decoy:0.12,sway:3.5,multi:0.28,hold:0,spread:14,
   layout:ringPts(50,26,17,12,6,-Math.PI/2).concat([[50,26]],
    ringPts(50,66,29,24,10,-Math.PI/2),ringPts(50,66,16,13,6,-Math.PI/2+0.5),[[50,66]])},
- {name:"Christmas Wreath",short:"Wreath",icon:"🎀",tag:"✋ Hold lights appear!",goal30:42,size:0.64,speed:0.63,decoy:0.18,sway:5,multi:0.34,hold:0.14,spread:13,
+ {name:"Christmas Wreath",short:"Wreath",icon:"🎀",cx:"wreath",tag:cx("mitten")+" Hold lights appear!",goal30:42,size:0.64,speed:0.63,decoy:0.18,sway:5,multi:0.34,hold:0.14,spread:13,
   layout:ringPts(50,52,34,30,16,-Math.PI/2).concat(ringPts(50,52,34,30,12,-Math.PI/2+Math.PI/12)
    .map(function(p){return [50+(p[0]-50)*0.72,52+(p[1]-52)*0.72]}))},
- {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",tag:"Hold + multi-tap + speedy reds",goal30:38,size:0.55,speed:0.53,decoy:0.24,sway:7,multi:0.4,hold:0.2,spread:12,
+ {name:"Gingerbread House",short:"Gingerbread",icon:"🏠",cx:"ginger",tag:"Hold + multi-tap + speedy reds",goal30:38,size:0.55,speed:0.53,decoy:0.24,sway:7,multi:0.4,hold:0.2,spread:12,
   layout:[[35,24],[50,24],[65,24],[28,34],[40,34],[50,34],[60,34],[72,34]]
    .concat(gridPts([26,38,50,62,74],[48,60,72,84]))},
- {name:"North Star",short:"North Star",icon:"⭐",tag:"Tiniest, fastest — hold & multi-tap!",goal30:34,size:0.47,speed:0.45,decoy:0.3,sway:9,multi:0.45,hold:0.26,spread:11,
+ {name:"North Star",short:"North Star",icon:"⭐",cx:"star",tag:"Tiniest, fastest — hold & multi-tap!",goal30:34,size:0.47,speed:0.45,decoy:0.3,sway:9,multi:0.45,hold:0.26,spread:11,
   layout:starPts()}
 ];
 /* scene art behind the lights, drawn in the tree's 100x122 box */
@@ -946,11 +986,12 @@ function requestWakeLock(){
 function releaseWakeLock(){
  if(wakeLock){try{wakeLock.release()}catch(e){}wakeLock=null}
 }
-function banner(text,color,ms,small){var b=$("banner");b.textContent=text;b.style.color=color||"#ffd54f";
+function banner(text,color,ms,small,icon){var b=$("banner");
+ b.innerHTML=(icon?cx(icon):"")+'<span>'+text+'</span>';b.style.color=color||"#ffd54f";
  b.classList.toggle("small",!!small);
  b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove("show")},ms||900)}
-function floater(x,y,text,bad){var f=document.createElement("div");f.className="floater"+(bad?" bad":"");
- f.textContent=text;var scene=$("scene").getBoundingClientRect(),tree=$("tree").getBoundingClientRect();
+function floater(x,y,text,bad,icon){var f=document.createElement("div");f.className="floater"+(bad?" bad":"");
+ f.innerHTML=(icon?cx(icon)+" ":"")+text;var scene=$("scene").getBoundingClientRect(),tree=$("tree").getBoundingClientRect();
  f.style.left=(tree.left-scene.left+tree.width*x/100)+"px";
  f.style.top=(tree.top-scene.top+tree.height*y/100)+"px";
  $("scene").appendChild(f);setTimeout(function(){f.remove()},850)}
@@ -993,7 +1034,7 @@ function renderBaubles(){
   var sig=cls+"|"+ringBucket+"|"+(tapsLeft[b.id]||0);
   if(el._sig!==sig){
    el._sig=sig;el.className=cls;
-   el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(kind==="multi"?'<span class="cue">'+(tapsLeft[b.id]||2)+'</span>':kind==="hold"?'<span class="cue">✋</span>':targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
+   el.innerHTML=ring+'<span class="ball" style="background:radial-gradient(circle at 35% 30%,#ffffff88,'+b.color+' 45%,'+b.color+')"></span>'+(kind==="multi"?'<span class="cue">'+(tapsLeft[b.id]||2)+'</span>':kind==="hold"?'<span class="cue">'+cx("mitten")+'</span>':targets.indexOf(b.id)>=0?'<span class="cue">✓</span>':b.id===redId?'<span class="x">✕</span>':"");
    el.setAttribute("aria-label",kind==="multi"?"Multi-tap gold — tap "+(tapsLeft[b.id]||2)+" more times!":kind==="hold"?"Hold light — press and hold while tapping other golds!":targets.indexOf(b.id)>=0?"Gold bauble — tap!":b.id===redId?"Naughty red bauble — do not tap!":"Bauble");
   }
   var sway=(cfg&&phase==="playing")?((frenzy||progress()>0.6)?d.sway+lvl.sway:lvl.sway*0.7):0;
@@ -1003,14 +1044,14 @@ function renderBaubles(){
 }
 function renderHud(){
  $("hudScore").textContent=total();
- $("scoreLbl").textContent=cfg&&cfg.mode==="timed"?"🎯 "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+" to pass":"Score";
+ $("scoreLbl").innerHTML=cx("gold")+" "+(cfg&&cfg.mode==="timed"?goalFor(cfg.level,cfg.seconds,cfg.difficulty)+" to pass":"Score");
  $("hudStreak").textContent=streak;
  $("streakStat").className="stat"+(streak>=5?" hot":"");
  var tw=targetWant();
- $("streakLbl").textContent=tw>=3?"⚡ TURBO ×3":tw===2?"⚡ TURBO ×2":"Streak 🔥";
- if(cfg&&cfg.mode==="practice"){$("hudTimer").textContent=hits;$("timerLbl").textContent="Hits"}
+ $("streakLbl").innerHTML=tw>=2?cx("sleigh")+" TURBO ×"+tw:cx("lights")+" Streak";
+ if(cfg&&cfg.mode==="practice"){$("hudTimer").textContent=hits;$("timerLbl").innerHTML=cx("gold")+" Hits"}
  else{var left=Math.max(0,(endAt-performance.now())/1000);
-  $("hudTimer").textContent=Math.ceil(left);
+  $("hudTimer").textContent=Math.ceil(left);$("timerLbl").innerHTML=cx("clock")+" Seconds";
   $("timerStat").className="stat"+(frenzy?" hot":"");
   $("timerFill").style.width=(cfg?left/cfg.seconds*100:100)+"%"}
  renderLyrics();
@@ -1076,7 +1117,7 @@ function assignKind(id){
 function releaseHold(id){
  if(!holdStart[id])return;
  delete holdStart[id];
- if(phase==="playing"&&targets.indexOf(id)>=0){var b=BAUBLES[id];floater(b.x,b.y,"✋ Keep holding!",true);sfxMiss()}
+ if(phase==="playing"&&targets.indexOf(id)>=0){var b=BAUBLES[id];floater(b.x,b.y,"Keep holding!",true,"mitten");sfxMiss()}
  renderBaubles();
 }
 function spawnReplacement(oldId){
@@ -1124,7 +1165,7 @@ function playSongNote(){
  if(songPos>=song.notes.length){
   bonus+=5;blaze=true;chorusDone=true;
   [72,76,79,84].forEach(function(m,i){bell(m+Math.min(songCycle*2,6),i*0.09,0.07)});
-  banner("🎵 Song complete! +5","#ffd54f",1600);buzz([50,50,50,50,120]);
+  banner("Song complete! +5","#ffd54f",1600,false,"bells");buzz([50,50,50,50,120]);
   songCycle++;song=buildCycle(songCycle);songPos=0;
   setTimeout(function(){if(total()<35)blaze=false;renderBaubles()},2200);
  }
@@ -1140,7 +1181,7 @@ function tapBauble(id){
  if(targets.indexOf(id)>=0&&targetKind[id]==="hold"){
   if(holdStart[id])return; /* already holding with the other finger */
   holdStart[id]=performance.now();buzz(15);
-  floater(b.x,b.y,"✋ Hold… tap others!");
+  floater(b.x,b.y,"Hold… tap others!",false,"mitten");
   renderBaubles();return;
  }
  if(targets.indexOf(id)>=0&&targetKind[id]==="multi"&&(tapsLeft[id]||1)>1){
@@ -1153,7 +1194,7 @@ function tapBauble(id){
   $("tree").classList.remove("shake");void $("tree").offsetWidth;$("tree").classList.add("shake");
   var scene=$("scene");scene.classList.add("naughty");
   setTimeout(function(){scene.classList.remove("naughty")},380);
-  bonus=Math.max(-hits,bonus-1);floater(b.x,b.y,"✕ −1",true);banner("Naughty red! ✕ −1","#ff8a80",900);
+  bonus=Math.max(-hits,bonus-1);floater(b.x,b.y,"✕ −1",true);banner("Naughty red! −1","#ff8a80",900,false,"red");
   spawnRed(); /* a fresh naughty red pops up somewhere else */
  }else{
   misses++;breakStreak();sfxMiss();floater(b.x,b.y,"·",true);
@@ -1169,8 +1210,8 @@ function countHit(id){
   var now=performance.now();
   if(spawnedAt[id])reactions.push(now-spawnedAt[id]);
   hits++;streak++;bestStreak=Math.max(bestStreak,streak);
-  if(streak===6){banner("⚡ 2 GOLDS!","#ffd54f",1000);sfxJingle()}
-  else if(streak===15&&cfg.difficulty!=="easy"){banner("⚡⚡ 3 GOLDS!","#ffd54f",1000);sfxJingle()}
+  if(streak===6){banner("2 GOLDS!","#ffd54f",1000,false,"sleigh");sfxJingle()}
+  else if(streak===15&&cfg.difficulty!=="easy"){banner("3 GOLDS!","#ffd54f",1000,false,"sleigh");sfxJingle()}
   playSongNote();
   /* streak ladder shimmer under melody */
   tone(60+ladderBase+LADDER[ladderStep%LADDER.length],0.22,"sine",0.09);
@@ -1178,10 +1219,10 @@ function countHit(id){
   if(streak%10===0){/* PERFECT: 10 golds in a row, no miss/red/timeout — bonus points */
    bonus+=5;perfects++;
    [0,4,7,12].forEach(function(s,i){bell(84+ladderBase+s,i*0.06,0.06)});
-   ladderBase=Math.min(6,ladderBase+2);banner("✨ PERFECT "+streak+"! +5","#ffd54f",1100);buzz([30,40,30])}
+   ladderBase=Math.min(6,ladderBase+2);banner("PERFECT "+streak+"! +5","#ffd54f",1100,false,"sparkle");buzz([30,40,30])}
   buzz(18);
   floater(b.x,b.y,"+1");
-  if(total()>=35&&!blaze){blaze=true;banner("🌟 Full blaze!","#ffd54f",1100)}
+  if(total()>=35&&!blaze){blaze=true;banner("Full blaze!","#ffd54f",1100,false,"blaze")}
   spawnReplacement(id);
   ensureTargets(); /* streak may have just lit an extra gold */
  }
@@ -1195,7 +1236,7 @@ $("scene").addEventListener("pointerdown",function(e){
 $("star").addEventListener("pointerdown",function(e){
  e.preventDefault();e.stopPropagation();
  if(phase!=="playing"||!starShown)return;
- hideStar();bonus+=5;starsCaught++;sfxStar();banner("🌟 +5","#ffd54f",800);buzz([25,35,25]);renderBaubles();renderHud();
+ hideStar();bonus+=5;starsCaught++;sfxStar();banner("+5","#ffd54f",800,false,"star");buzz([25,35,25]);renderBaubles();renderHud();
 });
 function showStar(){
  var b=BAUBLES[pickBauble(targets.concat(redId>=0?[redId]:[]))];
@@ -1242,7 +1283,7 @@ function showDistraction(kind){
  else if(kind==="snowman"){peek('<span class="wig">⛄</span><span class="bubble">Brrr!</span>')}
  else if(kind==="sleigh"){el.innerHTML='<span class="wig">🛷🎅</span>';el.style.top="4%";el.style.left="0";
   el.style.animation="cross "+dur+"ms linear forwards";sfxJingle()}
- else if(kind==="snowball"){el.className="cameo softFx";el.innerHTML="💥❄️";el.style.left=(Math.random()<0.5?2:76)+"%";el.style.top=(12+Math.random()*34)+"%";
+ else if(kind==="snowball"){el.className="cameo softFx";el.innerHTML=cx("snowflake");el.style.left=(Math.random()<0.5?2:76)+"%";el.style.top=(12+Math.random()*34)+"%";
   el.style.animation="splat "+dur+"ms ease-out forwards";tone(48,0.2,"sine",0.1)}
  else if(kind==="gingerbread"){el.innerHTML='<span class="wig">🍪</span><span class="bubble">Catch me!</span>';el.style.bottom="4%";el.style.left="0";
   el.style.animation="cross "+dur+"ms linear forwards";tone(84,0.12,"square",0.03)}
@@ -1250,7 +1291,7 @@ function showDistraction(kind){
   if(Math.random()<0.5)el.style.left="2%";else{el.style.right="2%";el.className="cameo fromR"}
   el.style.bottom="6%";
   el.style.animation="flop "+dur+"ms ease-in forwards";tone(70,0.25,"sine",0.07,0.5)}
- else if(kind==="presents"){el.innerHTML='<span class="wig">🎁</span><span class="bubble">For me?!</span>';
+ else if(kind==="presents"){el.innerHTML='<span class="wig">'+cx("present")+'</span><span class="bubble">For me?!</span>';
   if(Math.random()<0.5)el.style.left="2%";else{el.style.right="2%";el.className="cameo fromR"}
   el.style.bottom="3%";
   el.style.animation="bounceP "+dur+"ms ease-in-out forwards";tone(79,0.15,"triangle",0.07)}
@@ -1263,14 +1304,14 @@ function showDistraction(kind){
    el.appendChild(d)});
   sfxJingle();
  }
- else if(kind==="gust"){el.className="cameo softFx";el.innerHTML="🌬️❄️❄️❄️";el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="68px";
+ else if(kind==="gust"){el.className="cameo softFx";el.innerHTML=cx("snowflake")+cx("snowflake")+cx("snowflake");el.style.top=(20+Math.random()*30)+"%";el.style.left="0";el.style.fontSize="68px";
   el.style.animation="gust "+dur+"ms ease-in-out forwards";tone(60,0.7,"sine",0.04)}
  else if(kind==="bichons"){el.classList.add("bichons");peek('<span class="wig">🐩🐩</span><span class="bubble">Woof woof!</span><span class="lbl">Coco &amp; Chanel</span>');tone(93,0.12,"sine",0.06);tone(93,0.12,"sine",0.06,0.18)}
  else if(kind==="grinch"){
   var pool=BAUBLES.filter(function(b){return targets.indexOf(b.id)<0&&b.id!==redId});
   var victim=pool[Math.floor(Math.random()*pool.length)];
   stolenId=victim.id;renderBaubles();
-  peek('<span class="wig">💚</span><span class="bubble">Mine! 😏</span>');tone(50,0.4,"sawtooth",0.05);
+  peek('<span class="wig">'+cx("green")+'</span><span class="bubble">Mine!</span>');tone(50,0.4,"sawtooth",0.05);
   setTimeout(function(){stolenId=-1;if(phase==="playing")renderBaubles()},dur-300);
  }
  /* Good vs bad, unmistakable (James, 25 Dec): gold ring ✓ +2 badge
@@ -1284,8 +1325,8 @@ function showDistraction(kind){
  el.addEventListener("pointerdown",function(ev){
   ev.preventDefault();ev.stopPropagation();
   if(phase!=="playing"||el.dataset.done)return;el.dataset.done="1";
-  if(good){bonus+=2;sfxJingle();banner("🎁 Bonus! ✓ +2","#ffd54f",900);buzz([25,35,25])}
-  else{bonus=Math.max(-hits,bonus-2);breakStreak();sfxBad();banner("💚 Gotcha! ✕ −2","#ff8a80",900);buzz(60)}
+  if(good){bonus+=2;sfxJingle();banner("Bonus! +2","#ffd54f",900,false,"present");buzz([25,35,25])}
+  else{bonus=Math.max(-hits,bonus-2);breakStreak();sfxBad();banner("Gotcha! −2","#ff8a80",900,false,"green");buzz(60)}
   renderHud();el.remove();
  });
  box.appendChild(el);
@@ -1304,7 +1345,7 @@ var guardUntil=0,guardWindowEnd=0,guardTimer=null,swallowedPresses=[],lastAgainT
 function spawnGuardSparkles(x,y){
  if(!x&&!y)return;
  var reduced=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
- var glyphs=["✦","⭐","✦","🟡","✦"],cols=["#ffd54f","#fff59d","#ffb300","#ffe082","#ffffff"];
+ var glyphs=["✦","✧","✦","✧","✦"],cols=["#ffd54f","#fff59d","#ffb300","#ffe082","#ffffff"];
  for(var i=0;i<glyphs.length;i++){
   (function(i){
    var s=document.createElement("span");
@@ -1397,6 +1438,7 @@ function setScreen(name){
  $("results").style.display=name==="results"?"block":"none";
  $("startBtns").style.display=name==="start"?"block":"none";
  $("gameBtns").style.display=name==="game"?"flex":"none";
+ $("bannerZone").style.display=name==="results"?"none":"flex";
  $("resBtns").style.display=name==="results"?"block":"none";
  $("endPracticeBtn").style.display=cfg&&cfg.mode==="practice"?"block":"none";
  $("quitBtn").style.display=cfg&&cfg.mode==="practice"?"none":"block";
@@ -1421,13 +1463,13 @@ function startGame(){
  var iv=setInterval(function(){
   n--;
   if(n>0){banner(n,"#fff",650);tone(72,0.2,"triangle",0.16)}
-  else{clearInterval(iv);banner("GO! 🎄","#69f0ae",600);tone(84,0.35,"triangle",0.16);bell(96,0,0.06);beginPlay()}
+  else{clearInterval(iv);banner("GO!","#69f0ae",600,false,"tree");tone(84,0.35,"triangle",0.16);bell(96,0,0.06);beginPlay()}
  },700);
  tickTimer=iv;
 }
 function beginPlay(){
  phase="playing";startAt=performance.now();setPauseUI(true);
- if(cfg.mode==="timed")banner(curLevel().icon+" Level "+cfg.level+" · score "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!"),"#ffffff",1500,true);
+ if(cfg.mode==="timed")banner("Level "+cfg.level+" · score "+goalFor(cfg.level,cfg.seconds,cfg.difficulty)+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!"),"#ffffff",1500,true,curLevel().cx);
  endAt=startAt+cfg.seconds*1000;
  ensureTargets();spawnRed();renderBaubles();renderHud();
  /* first few rounds: say the rule out loud, in the game */
@@ -1436,7 +1478,7 @@ function beginPlay(){
   lsSet("clo-hint-rounds",hintRounds+1);
   setTimeout(function(){
    if(phase==="playing"&&hits<3)
-    banner("⭐ Tap gold — not the naughty red! ✕","#ffffff",1700,true);
+    banner("Tap gold — not the naughty red!","#ffffff",1700,true,"gold");
   },1000);
  }
  /* golden star: flashes up briefly (+5) — once in a short round,
@@ -1458,12 +1500,12 @@ function tick(){
  var now=performance.now();
  if(cfg.mode==="timed"&&now>=endAt){endRound();return}
  var f=isFrenzy();
- if(f&&!frenzy){frenzy=true;banner("⚡ FRENZY!","#ffd54f",900);ensureTargets();sfxJingle()}
+ if(f&&!frenzy){frenzy=true;banner("FRENZY!","#ffd54f",900,false,"sleigh");ensureTargets();sfxJingle()}
  if(!f&&frenzy){frenzy=false;ensureTargets()}
  /* hold lights complete while the other finger keeps tapping */
  targets.slice().forEach(function(id){
   if(targetKind[id]==="hold"&&holdStart[id]&&now-holdStart[id]>=holdMsFor()){
-   banner("✋ Held it!","#69f0ae",700);countHit(id);
+   banner("Held it!","#69f0ae",700,false,"mitten");countHit(id);
   }
  });
  /* target timeouts */
@@ -1472,7 +1514,7 @@ function tick(){
    if(targets.indexOf(id)<0)return;
    if(now-(spawnedAt[id]||now)>targetLimit(id)){
     timeouts++;misses++;breakStreak();songBack();
-    banner("Too slow! 🐌","#ffcc80",650);tone(55,0.25,"triangle",0.12);buzz(50);
+    banner("Too slow!","#ffcc80",650,false,"melt");tone(55,0.25,"triangle",0.12);buzz(50);
     spawnReplacement(id);ensureTargets();
    }
   });
@@ -1509,29 +1551,29 @@ function endRound(){
    levelUnlocked=cfg.level+1;lsSet("clo-unlocked",levelUnlocked)}
  }
  var lvlLine=cfg.mode==="practice"
-  ?"<br>"+curLevel().icon+" Level "+cfg.level+" target is <b>"+goal+" points</b> in a timed round — practice doesn't unlock levels."
+  ?"<br>"+cx(curLevel().cx)+" Level "+cfg.level+" target is <b>"+goal+" points</b> in a timed round — practice doesn't unlock levels."
   :passed
-   ?"<br>🎉 <b>Level "+cfg.level+" complete!</b> "+"⭐".repeat(stars)
-     +(cfg.level<LEVELS.length?" Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name+" unlocked!":" You beat every level! 🏆")
-   :"<br>🎯 Level "+cfg.level+" target: <b>"+total()+"/"+goal+" points</b> — "+(goal-total())+" more"+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!");
+   ?"<br>"+cx("sparkle")+" <b>Level "+cfg.level+" complete!</b> "+cxStars(stars)
+     +(cfg.level<LEVELS.length?" Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name+" unlocked!":" You beat every level! "+cx("trophy"))
+   :"<br>"+cx("gold")+" Level "+cfg.level+" target: <b>"+total()+"/"+goal+" points</b> — "+(goal-total())+" more"+(cfg.level<LEVELS.length?" to unlock Level "+(cfg.level+1)+"!":" to win!");
  var nextB=$("nextBtn");
  if(passed&&cfg.level<LEVELS.length){
   nextB.style.display="block";
-  nextB.textContent="▶ Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name;
+  nextB.innerHTML=cx("play")+" Level "+(cfg.level+1)+" · "+LEVELS[cfg.level].name;
  }else nextB.style.display="none";
  if(cfg.mode==="practice"){
-  $("resTitle").textContent="Practice done 🌲";
+  $("resTitle").innerHTML=cx("tree")+" Practice done";
   $("resScore").textContent=hits;
   $("resStats").innerHTML="hits · best streak <b>"+bestStreak+"</b> · accuracy <b>"+acc+"%</b>"+
    (avg?"<br>average reaction <b>"+avg+"ms</b>":"")+lvlLine+"<br>Practice scores aren't saved to the leaderboard.";
   $("nameRow").style.display="none";
  }else{
-  $("resTitle").textContent=passed?"🎉 Level complete!":total()>=35?"🌟 Full blaze — amazing!":total()>=25?"🎄 Brilliant!":total()>=15?"✨ Lovely work!":"Time's up!";
+  $("resTitle").innerHTML=passed?cx("sparkle")+" Level complete!":total()>=35?cx("blaze")+" Full blaze — amazing!":total()>=25?cx("tree")+" Brilliant!":total()>=15?cx("sparkle")+" Lovely work!":cx("clock")+" Time's up!";
   $("resScore").textContent=total();
   $("resStats").innerHTML="<b>"+hits+"</b> hits"+(bonus?" + <b>"+bonus+"</b> bonus":"")+
    " · best streak <b>"+bestStreak+"</b><br>accuracy <b>"+acc+"%</b>"+
    (avg?" · average reaction <b>"+avg+"ms</b>":"")+
-   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+curLevel().icon+" Level "+cfg.level+(chorusDone?" · 🎵 chorus complete!":"")+(turboBest>=2?" · ⚡ Turbo ×"+turboBest+" golds":"")+(perfects?" · ✨ Perfect ×"+perfects:"")+(starsCaught?" · 🌟 Star ×"+starsCaught:"")+(multiDone?" · 🔨 Multi-tap ×"+multiDone:"")+(holdDone?" · ✋ Held ×"+holdDone:"")+lvlLine;
+   "<br>"+cfg.seconds+"s · "+DIFF[cfg.difficulty].label+" · "+cx(curLevel().cx)+" Level "+cfg.level+(chorusDone?" · "+cx("bells")+" chorus complete!":"")+(turboBest>=2?" · "+cx("sleigh")+" Turbo ×"+turboBest+" golds":"")+(perfects?" · "+cx("sparkle")+" Perfect ×"+perfects:"")+(starsCaught?" · "+cx("star")+" Star ×"+starsCaught:"")+(multiDone?" · "+cx("multi")+" Multi-tap ×"+multiDone:"")+(holdDone?" · "+cx("mitten")+" Held ×"+holdDone:"")+lvlLine;
   $("nameRow").style.display="none"; /* name lives on homepage only */
   $("nameInput").value=getSharedName()||lsGet("clo-name","");
  }
@@ -1582,11 +1624,11 @@ function newRunId(){
 function refreshStart(){
  var lvl=LEVELS[levelSel-1];
  var lb=$("levelBtn");
- lb.innerHTML=lvl.icon+" Level "+levelSel+" · "+(lvl.short||lvl.name)
-  +(levelStars[levelSel]?" "+"⭐".repeat(levelStars[levelSel]):"")
-  +' <span class="lvlGoal">🎯 '+goalFor(levelSel,settings.seconds,settings.difficulty)+' pts'+(levelSel<LEVELS.length?' → L'+(levelSel+1):' to win')+'</span>';
+ lb.innerHTML=cx(lvl.cx)+" Level "+levelSel+" · "+(lvl.short||lvl.name)
+  +(levelStars[levelSel]?" "+cxStars(levelStars[levelSel]):"")
+  +' <span class="lvlGoal">'+cx("gold")+' '+goalFor(levelSel,settings.seconds,settings.difficulty)+' pts'+(levelSel<LEVELS.length?' → L'+(levelSel+1):' to win')+'</span>';
  var mine=board().filter(function(s){return s.seconds===settings.seconds&&(s.level||1)===levelSel});
- $("boardBtn").textContent=mine.length?"🏆 Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"🏆 Leaderboard";
+ $("boardBtn").innerHTML=cx("trophy")+" "+(mine.length?"Best: "+Math.max.apply(null,mine.map(function(s){return s.score})):"Leaderboard");
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){
  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -1691,7 +1733,7 @@ function updateSyncNote(){
  var el=$("boardSyncNote");if(!el)return;
  var pending=outbox().length;
  if(boardOffline){
-  el.innerHTML="📴 <b>Offline</b> — showing "+(boardFromCache?"the <b>last-seen</b> family board":"local scores")+". New scores are saved and <b>will sync later</b>."+
+  el.innerHTML=cx("snowflake")+" <b>Offline</b> — showing "+(boardFromCache?"the <b>last-seen</b> family board":"local scores")+". New scores are saved and <b>will sync later</b>."+
    (pending?" ("+pending+" waiting)":"");
  }else if(pending){
   el.innerHTML="Shared <b>family leaderboard</b> · syncing "+pending+" score"+(pending===1?"":"s")+"…";
@@ -1766,7 +1808,7 @@ function renderResultsBoard(syncBoard){
  if(syncBoard){boardFilter=cfg.seconds;boardDiff=cfg.difficulty;boardLevel=cfg.level}
  else if(boardFilter!==cfg.seconds||boardDiff!==cfg.difficulty||boardLevel!==cfg.level)return;
  host.hidden=false;
- $("resBoardTitle").textContent="🏆 "+curLevel().icon+" L"+cfg.level+" · "+cfg.seconds+"s · "+DIFF[cfg.difficulty].label;
+ $("resBoardTitle").innerHTML=cx("trophy")+" "+cx(curLevel().cx)+" L"+cfg.level+" · "+cfg.seconds+"s · "+DIFF[cfg.difficulty].label;
  var rows=mergedRows().sort(function(a,b){
   return b.score-a.score||String(a.date).localeCompare(String(b.date))});
  var highlightId=null;
@@ -1785,17 +1827,16 @@ function renderResultsBoard(syncBoard){
  $("resBoardRank").textContent=idx>=0?"You're #"+(idx+1):"";
  var shown=rows.slice(0,5);
  if(idx>=5)shown=shown.concat([{gap:true},Object.assign({},rows[idx],{rank:idx+1})]);
- var medals=["🥇","🥈","🥉"];
  $("resBoardList").innerHTML=shown.length?shown.map(function(s,i){
   if(s.gap)return '<div class="lbGap" aria-hidden="true">···</div>';
   var rank=s.rank||(i+1),me=highlightId&&s.run_id===highlightId;
-  return '<div class="lbRow'+(me?" me":"")+'"><span class="rank">'+(medals[rank-1]||rank)+'</span>'+
+  return '<div class="lbRow'+(me?" me":"")+'"><span class="rank">'+(rank<=3?cxMedal(rank):rank)+'</span>'+
    '<span class="who">'+escapeHtml(s.name)+(me?" (you)":"")+
    (s.queued?' <span class="syncing">syncing…</span>':"")+'</span>'+
    '<span class="pts">'+escapeHtml(s.score)+"</span></div>"}).join("")
-  :'<div class="empty" style="padding:12px 6px">No scores yet — be the first! 🎄</div>';
+  :'<div class="empty" style="padding:12px 6px">No scores yet — be the first! '+cx("tree")+'</div>';
  $("resBoardNote").textContent=resBoardLoading?"Loading leaderboard…"
-  :boardOffline?"📴 Offline — showing scores saved on this device; new scores sync later."
+  :boardOffline?"Offline — showing scores saved on this device; new scores sync later."
   :(highlightId==="__you__"?"That's you — tap Save to put it on the family board.":"");
 }
 function renderBoardList(){
@@ -1808,13 +1849,12 @@ function renderBoardList(){
  var rows=mergedRows().sort(function(a,b){
   return b.score-a.score||String(a.date).localeCompare(String(b.date))}).slice(0,20);
  if(!rows.length){
-  $("boardList").innerHTML='<div class="empty">No '+LEVELS[boardLevel-1].icon+' Level '+boardLevel+' · '+boardFilter+'s · '+DIFF[boardDiff].label+
-   ' scores yet.<br>Play a round and be the first! 🎄</div>';return}
- var medals=["🥇","🥈","🥉"];
+  $("boardList").innerHTML='<div class="empty">No '+cx(LEVELS[boardLevel-1].cx)+' Level '+boardLevel+' · '+boardFilter+'s · '+DIFF[boardDiff].label+
+   ' scores yet.<br>Play a round and be the first! '+cx("tree")+'</div>';return}
  $("boardList").innerHTML=rows.map(function(s,i){
   var d=new Date(s.date);
   var when=isNaN(d)?"":d.toLocaleDateString(undefined,{day:"numeric",month:"short"});
-  return '<div class="lbRow"><span class="rank">'+(medals[i]||(i+1))+'</span>'+
+  return '<div class="lbRow"><span class="rank">'+(i<3?cxMedal(i+1):(i+1))+'</span>'+
    '<span class="who">'+escapeHtml(s.name)+'<br><span class="meta">'+
    (DIFF[s.difficulty]?DIFF[s.difficulty].label:"")+(when?" · "+when:"")+
    (s.queued?' · <span class="syncing">syncing…</span>':"")+"</span></span>"+
@@ -1874,7 +1914,7 @@ function syncSettings(){
  $("tglSound").className="switch"+(settings.sound?" on":"");
  $("tglHaptics").className="switch"+(settings.haptics?" on":"");
  $("tglDistract").className="switch"+(settings.distractions?" on":"");
- $("muteBtn").textContent=settings.sound?"🔊 Sound":"🔇 Muted";
+ $("muteBtn").innerHTML=cx("bells")+" "+(settings.sound?"Sound":"Muted");
 }
 function openSheet(id){$(id).classList.add("open")}
 function closeSheet(id){$(id).classList.remove("open")}
@@ -1891,9 +1931,9 @@ function obSaveName(){}
 function obSync(){
  syncSettings();
  var name=getSharedName();
- $("obSummary").textContent=(name?name+" · ":"")
+ $("obSummary").innerHTML=(name?name+" · ":"")
   +settings.seconds+"s · "+DIFF[settings.difficulty].label
-  +" · "+LEVELS[levelSel-1].icon+" Level "+levelSel;
+  +" · "+cx(LEVELS[levelSel-1].cx)+" Level "+levelSel;
 }
 /* step 3 reuses the step-1 tree (gradient id renamed so the clone does
    not depend on the hidden step-1 SVG) */
@@ -1930,7 +1970,7 @@ function showSharePrompt(){
 function copyShareLink(){
  if(navigator.clipboard&&navigator.clipboard.writeText){
   navigator.clipboard.writeText(SHARE_URL).then(function(){
-   banner("Link copied!","#69f0ae",1600);
+   banner("Link copied!","#69f0ae",1600,false,"share");
   }).catch(showSharePrompt);
  }else{
   showSharePrompt();
@@ -1967,15 +2007,15 @@ function renderLevelList(){
   var n=i+1,locked=n>levelUnlocked;
   var goal=goalFor(n,settings.seconds,settings.difficulty);
   var prevGoal=n>1?goalFor(n-1,settings.seconds,settings.difficulty):0;
-  var sub=locked?"🔒 Score "+prevGoal+" pts on Level "+(n-1)+" to unlock"
+  var sub=locked?cx("lock")+" Score "+prevGoal+" pts on Level "+(n-1)+" to unlock"
      +(levelBest[n-1]?" · your best "+levelBest[n-1]:"")
-   :lvl.tag+" · 🎯 "+goal+" pts to "+(n<LEVELS.length?"unlock L"+(n+1):"win")
+   :lvl.tag+" · "+cx("gold")+" "+goal+" pts to "+(n<LEVELS.length?"unlock L"+(n+1):"win")
     +(levelBest[n]?" · best "+levelBest[n]:"");
   return '<button class="lvlRow'+(n===levelSel?" sel":"")+(locked?" locked":"")+'" data-level="'+n+'"'+(locked?" disabled":"")+'>'
-   +'<span class="lvlIcon">'+lvl.icon+'</span>'
+   +'<span class="lvlIcon">'+cx(lvl.cx)+'</span>'
    +'<span class="lvlMain"><span class="lvlName">Level '+n+' · '+lvl.name+'</span><br>'
    +'<span class="lvlSub">'+sub+'</span></span>'
-   +'<span class="lvlStars">'+(locked?"🔒":levelStars[n]?"⭐".repeat(levelStars[n]):"")+'</span></button>';
+   +'<span class="lvlStars">'+(locked?cx("lock"):levelStars[n]?cxStars(levelStars[n]):"")+'</span></button>';
  }).join("");
  document.querySelectorAll("#levelList .lvlRow").forEach(function(b){
   b.addEventListener("click",function(){
@@ -2110,7 +2150,7 @@ setInterval(function(){flushOutbox(false)},60000);
   var toast = document.createElement("div");
   toast.id = "jjhqUpdateToast";
   toast.setAttribute("role", "status");
-  toast.innerHTML = '<button id="jjhqUpdateBtn" type="button">✨ Update ready — tap to refresh</button>' +
+  toast.innerHTML = '<button id="jjhqUpdateBtn" type="button">'+cx("sparkle")+' Update ready — tap to refresh</button>' +
     '<button id="jjhqUpdateDismiss" type="button" aria-label="Dismiss update">✕</button>';
   document.body.appendChild(toast);
   function suppressed() {
@@ -2644,10 +2684,146 @@ body:has(.sheetWrap.open) #gearBtn,body:has(.sheetWrap.open) .titleRow .homeBtn{
 .jjhq-pause-resume:active{transform:translateY(3px);box-shadow:0 2px 0 #d9a90f}
 @media(min-width:700px) and (min-height:600px){#jjhq-pause{width:60px;height:60px;top:calc(18px + env(safe-area-inset-top,0px));right:222px}}
 </style>
-<button id="jjhq-pause" type="button" aria-label="Pause" hidden>⏸</button>
+<button id="jjhq-pause" type="button" aria-label="Pause" hidden></button>
 <div class="jjhq-pause-overlay" id="jjhq-pause-overlay" hidden>
-  <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
-  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
+  <div class="jjhq-pause-card"><div class="jjhq-pause-art" aria-hidden="true"><span data-cx="snowman"></span><span data-cx="tree"></span><span data-cx="present"></span></div><h2>Paused</h2><p>Take your time.</p>
+  <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button"><span data-cx="play"></span> Keep playing</button></div>
 </div>
+<style id="jjhq-christmas-hud-banner">/* Top HUD + banner rebuild (James, 26 Dec 21:18 screenshot):
+   the chrome cluster (pause/mute/home) owns the top row, the HUD
+   stat cards own the full-width row under it — edges aligned with
+   timer bar, lyrics, banner strip, scene and controls — and every
+   banner/toast lands in its own reserved strip between lyrics and
+   scene, so nothing ever sits on the baubles or the HUD.
+   Root cause of the ragged HUD: the home button sat in-flow inside
+   #hud, so the chrome normaliser reserved 176px of padding-right
+   inside the HUD *and* #hud dropped below the chrome row — double
+   reserve, cards squeezed to the left 60%. The HUD home is now
+   fixed in the chrome corner by construction, so the normaliser
+   pins it without reserving anything inside the HUD. */
+.cxIco{width:1.18em;height:1.18em;display:inline-block;vertical-align:-.24em;flex:none}
+[data-cx]{display:inline-flex;align-items:center}
+#hud .homeBtn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:90;
+ width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;padding:0;margin:0;
+ display:grid;place-items:center;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);
+ box-shadow:0 6px 18px rgba(10,14,40,.35)}
+/* chrome row = 14 + 48; HUD row starts 8px under it, full width */
+#hud{margin-top:60px;padding-right:0!important;gap:8px}
+#hud .stat{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:58px;padding:5px 4px;border-radius:16px}
+#hud .stat b{font-size:25px;line-height:1.05}
+#hud .stat span{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
+#hud .stat span .cxIco{width:19px;height:19px}
+#timerBar{margin-top:7px}
+#lyrics{margin-top:7px;padding:5px 10px 6px}
+#lyricWords{font-size:14.5px;min-height:19px}
+#songMeta{margin-top:3px}
+#songMeta .cxIco{width:19px;height:19px}
+/* reserved banner strip: always in flow on entry + gameplay (no
+   layout shift when a banner lands), hidden on results where the
+   board needs the height. The scene starts below it, always. */
+#bannerZone{display:flex;align-items:center;justify-content:center;height:54px;margin-top:6px;flex:none}
+#banner{position:static;transform:translateY(5px);display:inline-flex;align-items:center;gap:9px;
+ max-width:100%;padding:7px 18px;border-radius:999px;white-space:nowrap;
+ background:rgba(8,18,44,.78);border:1.5px solid rgba(255,213,79,.55);
+ box-shadow:0 8px 22px rgba(0,0,0,.4);font-size:clamp(23px,6.4vw,32px);line-height:1.1;
+ transition:opacity .15s,transform .15s}
+#banner.show{transform:translateY(0)}
+#banner .cxIco{width:1.25em;height:1.25em}
+#banner.small{font-size:16.5px;white-space:normal;text-align:center;line-height:1.25;padding:7px 16px;width:auto}
+#banner.small .cxIco{width:22px;height:22px}
+#scene{margin-top:2px}
+/* external toasts (wave / what's-new / update) wait out the round:
+   mid-play they would cover HUD or baubles; they show again on
+   pause, menu and results, where nothing is being tapped. */
+body:has(#hud[style*="display: flex"]):has(#jjhq-pause-overlay[hidden]) #jjhqWaveToast,
+body:has(#hud[style*="display: flex"]):has(#jjhq-pause-overlay[hidden]) #jjhq-whats-new,
+body:has(#hud[style*="display: flex"]):has(#jjhq-pause-overlay[hidden]) #jjhqUpdateToast{
+ visibility:hidden!important;pointer-events:none!important}
+/* candy-cane pause bars instead of plain white bars */
+#jjhq-pause[data-jjhq-pause]::after{
+ background:repeating-linear-gradient(45deg,#e53935 0 3px,#fff7ea 3px 6px)!important;
+ -webkit-mask:linear-gradient(90deg,#000 0 6px,transparent 6px 10px,#000 10px 16px);
+ mask:linear-gradient(90deg,#000 0 6px,transparent 6px 10px,#000 10px 16px)}
+.jjhq-pause-art{display:flex;justify-content:center;gap:10px;margin-bottom:8px}
+.jjhq-pause-art .cxIco{width:46px;height:46px}
+.jjhq-pause-resume{display:flex;align-items:center;justify-content:center;gap:9px}
+.jjhq-pause-resume .cxIco{width:26px;height:26px}
+/* icon sizing in the places the custom set lands */
+.legend{margin:8px 0 2px!important;justify-content:flex-start!important;flex-wrap:nowrap!important}
+.legend .pill{display:inline-flex;align-items:center;gap:5px}
+.legend .cxIco{width:17px;height:17px}
+#topStar{font-size:0}
+#topStar .cxIco{width:clamp(38px,7vh,54px);height:clamp(38px,7vh,54px)}
+#star{font-size:0}
+#star .cxIco{width:46px;height:46px}
+.obTreeStar{font-size:0}
+.obTreeStar .cxIco{width:48px;height:48px}
+.finishTree{display:flex;justify-content:center;align-items:center;gap:8px;font-size:0}
+.finishTree .cxIco{width:58px;height:58px}
+.finishTree [data-cx="star"] .cxIco{width:36px;height:36px}
+.finishSub{display:flex;align-items:center;justify-content:center;gap:7px}
+.finishSub .cxIco{width:20px;height:20px}
+#resTitle{display:flex;align-items:center;justify-content:center;gap:8px}
+#resTitle .cxIco{width:28px;height:28px}
+#resStats .cxIco{width:17px;height:17px}
+.resBoardHead .cxIco{width:19px;height:19px}
+.lbRow .rank .cxMedal{width:26px;height:26px;vertical-align:-7px}
+.lvlRow .lvlIcon{font-size:0}
+.lvlRow .lvlIcon .cxIco{width:40px;height:40px}
+.lvlRow .lvlStars .cxIco{width:19px;height:19px}
+.lvlSub .cxIco{width:15px;height:15px}
+#levelBtn .cxIco{width:21px;height:21px}
+#levelBtn .lvlGoal .cxIco{width:16px;height:16px}
+.chip .cxIco{width:20px;height:20px}
+#resBtns .row .chip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px}
+#againBtn .cxIco,#nextBtn .cxIco{width:26px;height:26px}
+#obPlay .cxIco{width:32px;height:32px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.seg .cxIco{width:20px;height:20px}
+.sheet h2{display:flex;align-items:center;gap:9px}
+.sheet h2 .cxIco{width:28px;height:28px}
+.toggleRow>span{display:inline-flex;align-items:center;gap:8px}
+.toggleRow .cxIco{width:22px;height:22px}
+#shareBtn .shareIcon .cxIco{width:20px;height:20px}
+.bauble .cue .cxIco{width:.95em;height:.95em}
+.floater{display:inline-flex;align-items:center;gap:5px}
+.floater .cxIco{width:21px;height:21px}
+.empty .cxIco{width:19px;height:19px}
+.cameo .wig .cxIco{width:92px;height:92px}
+.cameo.softFx .cxIco{width:76px;height:76px}
+.obPeek .cxIco{width:54px;height:54px}
+#jjhqUpdateBtn .cxIco{width:19px;height:19px}
+#obSummary .cxIco{width:20px;height:20px}
+@media(min-width:700px) and (min-height:600px){
+ #hud .homeBtn{top:calc(18px + env(safe-area-inset-top,0px));right:18px;width:60px;height:60px;min-width:60px;min-height:60px}
+ /* chrome row = 18 + 60; HUD 10px under it */
+ #hud{margin-top:72px}
+ #hud .stat{min-height:70px}
+ #hud .stat b{font-size:31px}
+ #hud .stat span{font-size:13px}
+ #hud .stat span .cxIco{width:20px;height:20px}
+ #bannerZone{height:66px;margin-top:8px}
+ #banner{font-size:36px;padding:9px 24px}
+ #banner.small{font-size:19px}
+ #lyricWords{font-size:17px}
+}
+@media(max-width:380px){
+ #hud .stat span{font-size:10.5px;letter-spacing:.05em;gap:4px}
+ #hud .stat span .cxIco{width:16px;height:16px}
+}
+@media(min-width:700px) and (orientation:landscape){
+ /* banner strip joins the right rail with HUD/lyrics/controls */
+ #bannerZone{grid-column:2}
+ #hud .stat span{font-size:10.5px;letter-spacing:.05em;gap:4px}
+ #hud .stat span .cxIco{width:16px;height:16px}
+ #banner{font-size:27px;padding:8px 16px}
+ #banner.small{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){#banner{transition:none}}
+</style>
+<script>/* fill icon slots that live after the main script (pause card) */
+if(window.cxFill)cxFill(document);</script>
 </body>
+
 </html>

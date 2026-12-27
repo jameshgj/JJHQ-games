@@ -59,7 +59,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=6)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=7)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -109,16 +109,23 @@
         unlockEl.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg600";
       }
       var p=unlockEl.play();
-      if(p&&p.catch)p.catch(function(){});
+      if(p&&p.catch)p.catch(function(){lastUnlock=0;pendingUnlock=true});
     }catch(e){}}
   function resumeAll(fromGesture){
+    var gap=Date.now()-lastGesture;
     if(fromGesture)lastGesture=Date.now();
     /* Stability (26 Dec): gestures fire up to 7x per tap; if
        every context is already running there is nothing to do. */
-    if(lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+    if(gap<4000&&lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
       return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
-    var stuck=false;
+    var stuck=contexts.some(function(c){return c.state!=="running"&&c.state!=="closed"});
+    /* Safari (James, 26 Dec): claim the playback session BEFORE
+       resume, and reclaim it on a gesture after a gap even when
+       every context claims "running" — iOS can report running
+       while the session belongs to another app. */
+    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock||gap>=4000)){
+      unlockSession(pendingUnlock||gap>=4000);pendingUnlock=false;}
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
       if(contexts[i].state!=="running")stuck=true;
@@ -126,10 +133,9 @@
     /* First gesture on the page, or a context is stuck: claim
        the playback session so the silent switch cannot keep
        WebAudio muted while every state reads "running". */
-    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock)){
-      unlockSession(pendingUnlock);pendingUnlock=false;}
+    if(fromGesture&&stuck)contexts.forEach(function(c){retry(c,150)});
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:6,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
+  window.__jjhqAudioResume={v:7,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -206,6 +212,12 @@
   document.addEventListener("visibilitychange",returned);
   window.addEventListener("focus",returned);
   window.addEventListener("pageshow",returned);
+  window.addEventListener("orientationchange",returned);
+  document.addEventListener("resume",returned);
+  function left(){pendingUnlock=true}
+  window.addEventListener("pagehide",left);
+  window.addEventListener("blur",left);
+  document.addEventListener("freeze",left);
   /* Watchdog (26 Dec): iOS can interrupt a context with no
      statechange reaching us (route change, mic session flip).
      After the player has interacted once, a stuck context is
@@ -214,7 +226,7 @@
   setInterval(function(){
     if(document.hidden)return;
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
-    if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
+    if(!lastGesture&&!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
     for(var i=0;i<contexts.length;i++)
       if(contexts[i].state!=="running"&&contexts[i].state!=="closed")
         resumeOne(contexts[i]);
@@ -610,15 +622,29 @@ var UPDATES={
   var gameName=NAMES[slug]||(document.title||"this game").replace(/\s*[—|].*$/,"").trim()||"this game";
   /* Relevant mini tile icon per game (James, 26 Dec: not a random
      controller) + the homepage POP balloon for JJHQ homepage. */
-  var TILE_ICON={"fingering-it":"👍","in-your-face":"🤪",
-    "north-pole-battleships":"🚢","connect-four":"🔴",
-    "brighton-seagull":"🐦","critter-rescue":"🐹",
-    "humbird":"🐤","christmas":"🎄","minecraft":"⛏️",
-    "rawr":"🍔","real-dream":"🌙","talk-draw":"🎨",
-    "red-light":"🚦","nerf":"🎯","adventure":"🗺️",
-    "elf-bowling":"🎳","pocket-pal":"🥚",
-    "rock-paper-scissors":"✊","tesla-dash":"🚗",
-    "shush-silly-duck":"🦆","car-collector":"🚙"};
+  function _svg(inner){return '<svg viewBox="0 0 100 100" aria-hidden="true">'+inner+'</svg>'}
+  var TILE_ICON={
+   "fingering-it":_svg('<path d="M28 88 C28 58 20 44 8 28" fill="none" stroke="#22d3ee" stroke-width="13" stroke-linecap="round"/><path d="M72 88 C72 58 80 44 92 28" fill="none" stroke="#f472b6" stroke-width="13" stroke-linecap="round"/><circle cx="28" cy="70" r="15" fill="none" stroke="#fff" stroke-width="5"/><circle cx="72" cy="70" r="15" fill="none" stroke="#fff" stroke-width="5"/>'),
+   "in-your-face":_svg('<circle cx="50" cy="50" r="38" fill="#ffd93b" stroke="#fff" stroke-width="4"/><circle cx="36" cy="42" r="5" fill="#222"/><circle cx="64" cy="42" r="5" fill="#222"/><ellipse cx="50" cy="66" rx="14" ry="10" fill="#7c2d12"/>'),
+   "north-pole-battleships":_svg('<path d="M8 68 L62 68 Q86 68 94 56 L84 82 Q50 92 18 82Z" fill="#315b7d" stroke="#fff" stroke-width="4"/><rect x="34" y="42" width="24" height="18" rx="4" fill="#d7e3ee"/><path d="M46 42 L46 14" stroke="#fff" stroke-width="5"/><path d="M46 14 L70 21 L46 29Z" fill="#e2574c"/>'),
+   "connect-four":_svg('<circle cx="34" cy="38" r="28" fill="#1f9d63" stroke="#fff" stroke-width="5"/><circle cx="68" cy="64" r="28" fill="#e23b3b" stroke="#fff" stroke-width="5"/><circle cx="34" cy="38" r="11" fill="#ffd9b3"/><circle cx="68" cy="64" r="11" fill="#ffd9b3"/>'),
+   "brighton-seagull":_svg('<ellipse cx="50" cy="58" rx="34" ry="20" fill="#fff"/><circle cx="76" cy="42" r="15" fill="#fff"/><path d="M88 42 L100 48 L88 53Z" fill="#f59e0b"/><circle cx="79" cy="40" r="3" fill="#222"/><path d="M24 52 Q44 28 66 48 Q44 58 24 52Z" fill="#cbd5e1"/>'),
+   "critter-rescue":_svg('<circle cx="50" cy="56" r="30" fill="#fbbf24" stroke="#fff" stroke-width="4"/><circle cx="28" cy="32" r="12" fill="#f59e0b"/><circle cx="72" cy="32" r="12" fill="#f59e0b"/><circle cx="40" cy="54" r="4" fill="#222"/><circle cx="60" cy="54" r="4" fill="#222"/><ellipse cx="50" cy="66" rx="8" ry="6" fill="#92400e"/>'),
+   "humbird":_svg('<ellipse cx="48" cy="56" rx="30" ry="22" fill="#38bdf8"/><circle cx="72" cy="42" r="16" fill="#7dd3fc"/><path d="M86 42 L100 48 L86 54Z" fill="#f97316"/><circle cx="75" cy="40" r="3.5" fill="#222"/><path d="M30 50 Q48 30 62 52 Q44 62 30 50Z" fill="#0369a1"/><circle cx="66" cy="26" r="7" fill="#f472b6"/>'),
+   "christmas":_svg('<path d="M50 8 L78 52 L64 52 L86 84 L14 84 L36 52 L22 52Z" fill="#16a34a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="42" cy="58" r="6" fill="#fbbf24"/><circle cx="60" cy="70" r="6" fill="#ef4444"/><path d="M50 4 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#fde047"/>'),
+   "minecraft":_svg('<path d="M50 12 L86 32 L50 52 L14 32Z" fill="#65a30d" stroke="#fff" stroke-width="3"/><path d="M14 32 L50 52 L50 90 L14 70Z" fill="#92400e"/><path d="M86 32 L50 52 L50 90 L86 70Z" fill="#78350f"/><path d="M28 62 h10 M62 66 h10 M40 76 h9" stroke="#451a03" stroke-width="5"/>'),
+   "rawr":_svg('<path d="M14 42 Q50 14 86 42 Q50 54 14 42Z" fill="#f59e0b"/><rect x="16" y="50" width="68" height="11" rx="5" fill="#65a30d"/><rect x="16" y="63" width="68" height="11" rx="5" fill="#92400e"/><path d="M14 78 Q50 94 86 78 Q50 86 14 78Z" fill="#fbbf24"/>'),
+   "real-dream":_svg('<path d="M68 12 A38 38 0 1 0 88 64 A30 30 0 0 1 68 12Z" fill="#fde047" stroke="#fff" stroke-width="3"/><path d="M74 18 l2.5 6 6 .8-4.4 4.2 1 6-5.1-2.8-5.1 2.8 1-6-4.4-4.2 6-.8Z" fill="#fff"/>'),
+   "talk-draw":_svg('<path d="M18 82 L26 58 L68 16 L84 32 L42 74Z" fill="#f472b6" stroke="#fff" stroke-width="3"/><path d="M18 82 L30 78 L26 66Z" fill="#222"/><circle cx="76" cy="76" r="13" fill="#38bdf8"/>'),
+   "red-light":_svg('<rect x="34" y="8" width="32" height="84" rx="10" fill="#1f2937" stroke="#fff" stroke-width="3"/><circle cx="50" cy="28" r="11" fill="#ef4444"/><circle cx="50" cy="52" r="11" fill="#f59e0b"/><circle cx="50" cy="76" r="11" fill="#22c55e"/>'),
+   "nerf":_svg('<circle cx="50" cy="50" r="38" fill="#fff"/><circle cx="50" cy="50" r="27" fill="#ef4444"/><circle cx="50" cy="50" r="16" fill="#fff"/><circle cx="50" cy="50" r="7" fill="#ef4444"/><path d="M50 50 L84 16" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>'),
+   "adventure":_svg('<path d="M12 26 L36 16 L64 26 L88 16 L88 78 L64 88 L36 78 L12 88Z" fill="#fef3c7" stroke="#92400e" stroke-width="4"/><path d="M36 16 L36 78 M64 26 L64 88" stroke="#d97706" stroke-width="3"/><circle cx="50" cy="50" r="8" fill="none" stroke="#dc2626" stroke-width="4"/>'),
+   "elf-bowling":_svg('<circle cx="38" cy="62" r="27" fill="#16a34a" stroke="#fff" stroke-width="4"/><circle cx="30" cy="54" r="5" fill="#14532d"/><circle cx="45" cy="66" r="5" fill="#14532d"/><path d="M68 88 L76 52 Q78 40 70 34 Q62 40 64 52 L72 88Z" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><path d="M66 58 h9" stroke="#ef4444" stroke-width="5"/>'),
+   "pocket-pal":_svg('<ellipse cx="50" cy="54" rx="30" ry="38" fill="#fef9c3" stroke="#fff" stroke-width="4"/><circle cx="40" cy="52" r="4" fill="#222"/><circle cx="60" cy="52" r="4" fill="#222"/><path d="M42 66 Q50 72 58 66" fill="none" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>'),
+   "rock-paper-scissors":_svg('<circle cx="30" cy="62" r="22" fill="#94a3b8" stroke="#fff" stroke-width="4"/><rect x="52" y="24" width="34" height="46" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="3"/><path d="M58 78 L84 52 M84 78 L58 52" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>'),
+   "tesla-dash":_svg('<path d="M14 64 Q20 42 42 36 L58 36 Q80 42 86 64 L82 76 L18 76Z" fill="#dc2626" stroke="#fff" stroke-width="3"/><path d="M30 48 Q50 38 70 48 L74 58 L26 58Z" fill="#bae6fd"/><circle cx="30" cy="78" r="9" fill="#111827"/><circle cx="70" cy="78" r="9" fill="#111827"/>'),
+   "shush-silly-duck":_svg('<ellipse cx="48" cy="62" rx="32" ry="22" fill="#fde047"/><circle cx="72" cy="40" r="17" fill="#fde047"/><path d="M86 40 L100 47 L86 54Z" fill="#f97316"/><circle cx="75" cy="38" r="3.5" fill="#222"/><path d="M28 56 Q46 38 60 58 Q42 68 28 56Z" fill="#facc15"/>'),
+   "car-collector":_svg('<path d="M10 66 Q16 44 40 38 L62 38 Q84 44 90 66 L86 78 L14 78Z" fill="#2563eb" stroke="#fff" stroke-width="3"/><path d="M28 50 Q50 40 72 50 L76 60 L24 60Z" fill="#bae6fd"/><circle cx="29" cy="79" r="9" fill="#111827"/><circle cx="71" cy="79" r="9" fill="#111827"/>')};
   var BALLOON='<svg viewBox="0 0 100 100" aria-hidden="true">'+
     '<path d="M50 4C72 4 86 22 86 44C86 68 66 82 50 88C34 82 14 68 14 44C14 22 28 4 50 4Z" fill="#f43f7f"/>'+
     '<ellipse cx="34" cy="30" rx="9" ry="17" fill="#fff" opacity=".55" transform="rotate(-18 34 30)"/>'+
@@ -681,7 +707,7 @@ var UPDATES={
       "-webkit-backdrop-filter:blur(5px);box-sizing:border-box;"+
       "font-family:'Baloo 2',system-ui,-apple-system,sans-serif}"+
      "#jjhq-home-menu[hidden]{display:none!important}"+
-     "#jjhq-home-menu .jhm-card{width:min(440px,100%);box-sizing:border-box;"+
+     "#jjhq-home-menu .jhm-card{position:relative;width:min(440px,100%);box-sizing:border-box;"+
       "background:linear-gradient(165deg,#2b1660,#160b45 60%,#0d2b4d);color:#fff;"+
       "border:2px solid rgba(174,243,255,.55);border-radius:28px;padding:20px 18px 16px;"+
       "box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.25);"+
@@ -714,6 +740,9 @@ var UPDATES={
      "#jjhq-home-menu .jhm-stay{border:2px solid rgba(255,255,255,.4);"+
       "background:rgba(255,255,255,.12);justify-content:center;text-align:center;"+
       "min-height:56px}"+
+     "#jjhq-home-menu .jhm-row{display:flex;gap:10px;margin-top:10px}"+
+     "#jjhq-home-menu .jhm-row button{flex:1 1 0;width:auto;margin-top:0;flex-direction:column;align-items:center;text-align:center;gap:8px;min-height:118px;padding:14px 10px}"+
+     "#jjhq-home-menu .jhm-x{position:absolute;top:10px;left:10px;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.14);z-index:2}"+
      "#jjhq-home-menu .jhm-stay .jhm-t{font-size:17px}"+
      "@media (min-width:700px){#jjhq-home-menu{align-items:center}"+
       "#jjhq-home-menu .jhm-card{padding:26px 24px 20px}"+
@@ -740,24 +769,34 @@ var UPDATES={
     b.addEventListener("click",fn);return b}
   function render(html){var card=ensureSheet().querySelector(".jhm-card");
     card.innerHTML=html;return card}
+  function addX(card){var x=document.createElement("button");
+    x.type="button";x.className="jhm-x";x.textContent="✕";
+    x.setAttribute("aria-label","Keep playing");
+    x.addEventListener("click",close);card.appendChild(x)}
   function showMenu(){
     pendingDest=null;
     var card=render("<h2>Where to?</h2>"+
       '<p class="jhm-sub">You tapped Home</p>');
-    card.appendChild(btn("jhm-game",TILE_ICON[slug]||"🎮",gameName+" menu",
+    addX(card);
+    var row=document.createElement("div");row.className="jhm-row";
+    row.appendChild(btn("jhm-game",TILE_ICON[slug]||BALLOON,gameName+" menu",
       "Back to the start of this game",function(){choose("game")}));
-    card.appendChild(btn("jhm-jjhq",BALLOON,"JJHQ homepage",
+    row.appendChild(btn("jhm-jjhq",BALLOON,"JJHQ homepage",
       "All the games & books",function(){choose("jjhq")}));
-    card.appendChild(btn("jhm-stay","","✕ Keep playing","",close));
+    card.appendChild(row);
     open()}
   function showConfirm(dest){
     pendingDest=dest;
     var where=dest==="game"?"the "+gameName+" menu":"the JJHQ homepage";
-    var card=render("<h2>⚠️ Leave this game?</h2>"+
+    var card=render("<h2>Leave this game?</h2>"+
       '<p class="jhm-sub">Your progress in this game will be lost.</p>');
-    card.appendChild(btn("jhm-leave","🚪","Yes, leave",
-      "Go to "+where,function(){go(pendingDest)}));
-    card.appendChild(btn("jhm-stay","","▶ Keep playing","",close));
+    addX(card);
+    var row2=document.createElement("div");row2.className="jhm-row";
+    row2.appendChild(btn("jhm-game",TILE_ICON[slug]||BALLOON,gameName+" menu",
+      "Back to the start of this game",function(){go("game")}));
+    row2.appendChild(btn("jhm-jjhq",BALLOON,"JJHQ homepage",
+      "All the games & books",function(){go("jjhq")}));
+    card.appendChild(row2);
     open()}
   function open(){ensureSheet().hidden=false;
     var first=overlay.querySelector("button");
@@ -1798,7 +1837,7 @@ function show(){
     "#jjhq-whats-new .wn-x{position:absolute;top:6px;right:6px;width:44px;height:44px;"+
     "border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:19px;"+
     "font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
-    "@media (min-width:700px){#jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 138px);width:min(80vw,460px)}}"+
+    "@media (min-width:700px){#jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 138px);width:min(80vw,640px)}}"+
     "@media (prefers-reduced-motion:reduce){#jjhq-whats-new{animation:none}}";
   document.head.appendChild(style);
   var card=document.createElement("div");

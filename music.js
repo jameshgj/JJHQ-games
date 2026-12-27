@@ -47,7 +47,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=6)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=7)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -97,16 +97,23 @@
         unlockEl.src="data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAg600";
       }
       var p=unlockEl.play();
-      if(p&&p.catch)p.catch(function(){});
+      if(p&&p.catch)p.catch(function(){lastUnlock=0;pendingUnlock=true});
     }catch(e){}}
   function resumeAll(fromGesture){
+    var gap=Date.now()-lastGesture;
     if(fromGesture)lastGesture=Date.now();
     /* Stability (26 Dec): gestures fire up to 7x per tap; if
        every context is already running there is nothing to do. */
-    if(lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+    if(gap<4000&&lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
       return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
-    var stuck=false;
+    var stuck=contexts.some(function(c){return c.state!=="running"&&c.state!=="closed"});
+    /* Safari (James, 26 Dec): claim the playback session BEFORE
+       resume, and reclaim it on a gesture after a gap even when
+       every context claims "running" — iOS can report running
+       while the session belongs to another app. */
+    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock||gap>=4000)){
+      unlockSession(pendingUnlock||gap>=4000);pendingUnlock=false;}
     for(var i=contexts.length-1;i>=0;i--){
       if(contexts[i].state==="closed"){contexts.splice(i,1);continue}
       if(contexts[i].state!=="running")stuck=true;
@@ -114,10 +121,9 @@
     /* First gesture on the page, or a context is stuck: claim
        the playback session so the silent switch cannot keep
        WebAudio muted while every state reads "running". */
-    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock)){
-      unlockSession(pendingUnlock);pendingUnlock=false;}
+    if(fromGesture&&stuck)contexts.forEach(function(c){retry(c,150)});
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:6,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
+  window.__jjhqAudioResume={v:7,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -194,6 +200,12 @@
   document.addEventListener("visibilitychange",returned);
   window.addEventListener("focus",returned);
   window.addEventListener("pageshow",returned);
+  window.addEventListener("orientationchange",returned);
+  document.addEventListener("resume",returned);
+  function left(){pendingUnlock=true}
+  window.addEventListener("pagehide",left);
+  window.addEventListener("blur",left);
+  document.addEventListener("freeze",left);
   /* Watchdog (26 Dec): iOS can interrupt a context with no
      statechange reaching us (route change, mic session flip).
      After the player has interacted once, a stuck context is
@@ -202,7 +214,7 @@
   setInterval(function(){
     if(document.hidden)return;
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
-    if(!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
+    if(!lastGesture&&!(navigator.userActivation&&navigator.userActivation.hasBeenActive))return;
     for(var i=0;i<contexts.length;i++)
       if(contexts[i].state!=="running"&&contexts[i].state!=="closed")
         resumeOne(contexts[i]);
@@ -539,6 +551,28 @@ function note(ac,dest,kind,midi,t,dur,vel){
   hg.gain.exponentialRampToValueAtTime(.0001,t+.045);
   ham.connect(hbp);hbp.connect(hg);hg.connect(dest);
   ham.start(t);ham.stop(t+.07)}
+ else if(kind==="guitar"){/* surf twang: bright saw+square through
+    a snapping lowpass, short springy decay */
+  var glp=ac.createBiquadFilter();glp.type="lowpass";glp.Q.value=2.2;
+  glp.frequency.setValueAtTime(Math.min(5200,1600+f*4),t);
+  glp.frequency.exponentialRampToValueAtTime(Math.max(800,700+f),t+.28);
+  glp.connect(dest);
+  ["sawtooth","square"].forEach(function(w,i){var go=osc(ac,w,f,t,dur);
+   go.connect(env(ac,glp,t,.004,(i?.008:.020)*v,Math.min(dur,.8),.18))});
+  var gp=ac.createBufferSource();gp.buffer=noiseBuf(ac);gp.loop=true;
+  var gbp=ac.createBiquadFilter();gbp.type="bandpass";gbp.frequency.value=2600;gbp.Q.value=1;
+  gp.connect(gbp);gbp.connect(env(ac,dest,t,.002,.010*v,.05,.04));
+  gp.start(t);gp.stop(t+.08)}
+ else if(kind==="harp"){[[1,.045],[2,.016],[3,.006]].forEach(function(pp){
+   var ho=osc(ac,"triangle",f*pp[0],t,1.6);var hg2=ac.createGain();
+   hg2.gain.setValueAtTime(pp[1]*v,t);
+   hg2.gain.exponentialRampToValueAtTime(.0001,t+1.5/(1+pp[0]*.4));
+   ho.connect(hg2);hg2.connect(dest)})}
+ else if(kind==="choir"){var clp=ac.createBiquadFilter();clp.type="bandpass";
+  clp.frequency.value=Math.min(1100,420+f*.8);clp.Q.value=.8;clp.connect(dest);
+  [-4,0,4].forEach(function(det){var co=osc(ac,"sawtooth",f,t,dur);co.detune.value=det;
+   vibrato(ac,co,t,5,4.6);co.connect(env(ac,clp,t,.28,.016*v,dur,.3))});
+  var csub=osc(ac,"sine",f,t,dur);csub.connect(env(ac,dest,t,.25,.010*v,dur,.3))}
  else if(kind==="organ"){[[1,.030],[2,.014],[3,.007],[4,.004]].forEach(function(p){
    var o=osc(ac,"sine",f*p[0],t,dur);o.connect(env(ac,dest,t,.05,p[1]*v,dur,.12))})}
  else if(kind==="strings"){var lp2=ac.createBiquadFilter();lp2.type="lowpass";
@@ -675,6 +709,13 @@ function perc(ac,dest,kind,t,vel){
   ds.connect(df);df.connect(dg);dg.connect(dest);ds.start(t);ds.stop(t+.25);return}
  if(kind==="kick"){var ko=osc(ac,"sine",150,t,.16);ko.frequency.exponentialRampToValueAtTime(48,t+.14);
   ko.connect(env(ac,dest,t,.003,.09*v,.16,.1));return}
+ if(kind==="cowbell"){note(ac,dest,"bell",88,t,.3,.5*v);note(ac,dest,"bell",93,t,.3,.3*v);return}
+ if(kind==="ride"){var rs=ac.createBufferSource();rs.buffer=noiseBuf(ac);rs.loop=true;
+  var rf=ac.createBiquadFilter();rf.type="highpass";rf.frequency.value=8200;
+  var rg=ac.createGain();rg.gain.setValueAtTime(.009*v,t);
+  rg.gain.exponentialRampToValueAtTime(.0001,t+.32);
+  rs.connect(rf);rf.connect(rg);rg.connect(dest);rs.start(t);rs.stop(t+.4);return}
+ if(kind==="snare"){perc(ac,dest,"tronsnare",t,.8*v);return}
  var src=ac.createBufferSource();src.buffer=noiseBuf(ac);src.loop=true;
  var f=ac.createBiquadFilter(),g=ac.createGain();
  if(kind==="shaker"){f.type="highpass";f.frequency.value=6500;
@@ -700,6 +741,15 @@ function bed(ac,dest,kind,t,dur){
  if(kind==="cave"&&Math.random()<.7){ /* distant drip */
   var dt=t+dur*(.25+Math.random()*.5);
   note(ac,dest,"bell",88+((Math.random()*3)|0)*3,dt,.8,.25)}}
+/* Arrangement craft per game (James, 26 Dec: Thumb/Battleships
+   differentiation level for EVERY game). Each style is its own
+   rhythm section + counter-line, not a recoloured chord loop. */
+var ARR={battleships:"naval",brighton:"surf",critter:"woodland",elf:"bigband",
+ minecraft:"cavechip",christmas:"carol",rawr:"hymn",connectfour:"sleighjazz",
+ home:"ukulele",leaderboards:"fanfare",face1:"folk",face2:"funk",face3:"tarantella",
+ face4:"carnival",face5:"spooky",nerf:"range",redlight:"tiptoe",carcollector:"roadtrip",
+ talkdraw:"doodle",adventure:"lullaby",pocketpal:"chipbounce",rps:"duel",drive:"synthwave",duck:"duckling"};
+Object.keys(ARR).forEach(function(k){if(T[k])T[k].arr=ARR[k]});
 function scheduleBar(ac,dest,th,bar,t){
  var beat=60/th.bpm,barDur=beat*th.bpb,ch=th.chords[bar%th.chords.length];
  var sw=function(bt){return t+bt*beat+((bt%1===.5&&th.swing)?th.swing*beat:0)};
@@ -754,6 +804,134 @@ function scheduleBar(ac,dest,th,bar,t){
    if(n[0]===0&&bar%2===0)note(ac,dest,"piano",n[1]-12,sw(n[0]),n[2]*beat,.28)});
   if(th.perc){var pb=th.bpb===3?[.5,1.5,2.5]:[.5,1.5,2.5,3.5];
    pb.forEach(function(bt,i){perc(ac,dest,th.perc,sw(bt),i%2?.45:.65)})}
+  return barDur}
+ if(th.arr){var A=th.arr,root=ch[0],voi=ch[1];
+  var mel=function(inst,vel,oct){th.mel[bar%th.mel.length].forEach(function(n){
+   note(ac,dest,inst,n[1]+(oct||0),sw(n[0]),n[2]*beat*.96,vel||1)})};
+  var stab=function(inst,beats,vel,oct){beats.forEach(function(bt){
+   voi.forEach(function(m){note(ac,dest,inst,m+(oct||0),sw(bt),beat*.7,vel)})})};
+  var arp=function(inst,steps,vel,oct){steps.forEach(function(bt,i){
+   note(ac,dest,inst,voi[i%voi.length]+12+(oct||0),sw(bt),beat*.5,vel)})};
+  var walk=function(vel){[0,4,7,11].forEach(function(iv,i){
+   if(i<th.bpb)bass(ac,dest,root+iv,sw(i),beat*.95,vel||.75)})};
+  var hats=function(kind,vel){for(var i=0;i<th.bpb*2;i++)
+   perc(ac,dest,kind,sw(i*.5),(i%2?1:.55)*(vel||1))};
+  if(A==="naval"){ /* dramatic: low strings drone, brass motif,
+      sonar ping, timpani heartbeat, sea swell */
+   voi.forEach(function(m){note(ac,dest,"strings",m-12,t,barDur,1.1)});
+   bass(ac,dest,root,t,barDur,.9);mel("brass",1);
+   if(bar%2===0)note(ac,dest,"sonar",voi[2]+24,sw(2.5),1.4,.8);
+   perc(ac,dest,"drum",t,1);perc(ac,dest,"drum",sw(2.5),.55);
+   if(bar%4===3)stab("brass",[3.5],.5)}
+  else if(A==="surf"){ /* Brighton surf: twang lead, tremolo
+      chord chops, driving bass, shaker + snare backbeat */
+   mel("guitar",1.15);stab("guitar",[.5,1.5,2.5,3.5],.34);
+   [0,0,7,0].forEach(function(iv,i){bass(ac,dest,root+iv,sw(i),beat*.9,.85)});
+   perc(ac,dest,"snare",sw(1),.8);perc(ac,dest,"snare",sw(3),.8);hats("shaker",.8);
+   if(bar%2===0)bed(ac,dest,"sea",t,barDur*2)}
+  else if(A==="woodland"){ /* Critter: marimba hop, flute
+      counter-line, pizzicato pluck bass, woodblock */
+   mel("marimba",1.05);arp("flute",[1,2],.5,12);
+   [0,7,12].forEach(function(iv,i){note(ac,dest,"pluck",root+iv,sw(i),beat,.9)});
+   [.5,1.5,2.5].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.7)});
+   if(bar%4===3)note(ac,dest,"flute",voi[2]+24,sw(2.5),beat,.4)}
+  else if(A==="bigband"){ /* Elf: brass section stabs, walking
+      bass, ride cymbal, piano comping, sleigh sparkle */
+   mel("brass",1);stab("brass",[1.5,3.5],.42);walk(.8);
+   stab("piano",[0,2.5],.30);hats("ride",.9);
+   perc(ac,dest,"sleigh",sw(3),.6)}
+  else if(A==="cavechip"){ /* Minecraft: sparse ambient piano
+      in a cave, chip sparkle echoes, deep root, cave bed */
+   mel("piano",.9);note(ac,dest,"piano",root,t,barDur,.8);
+   if(bar%2===1)arp("chip",[2.5,3.5],.35,12);
+   if(bar%4===2)note(ac,dest,"box",voi[1]+24,sw(1.5),2,.5);
+   if(bar%2===0)bed(ac,dest,"cave",t,barDur*2)}
+  else if(A==="carol"){ /* Christmas waltz: bells, choir pad,
+      harp arpeggio, sleigh bells on every beat */
+   mel("bell",1);voi.forEach(function(m){note(ac,dest,"choir",m,t,barDur,.8)});
+   arp("harp",[0,1,2],.7);bass(ac,dest,root,t,beat*1.6,.8);
+   [0,1,2].forEach(function(bt){perc(ac,dest,"sleigh",sw(bt),bt?.5:.9)})}
+  else if(A==="hymn"){ /* RAWR Welsh hymn: brass + choir in
+      harmony, harp runs, marching woodblock */
+   mel("brass",1);mel("choir",.7,-12);arp("harp",[0,.5,1,1.5,2,2.5],.5);
+   bass(ac,dest,root,t,beat*1.4,.9);bass(ac,dest,root+7,sw(2),beat,.7);
+   [0,1,2].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.55)})}
+  else if(A==="sleighjazz"){ /* Connect Four: swung piano trio,
+      walking bass, brush + sleigh bells, organ pads */
+   mel("piano",1);stab("piano",[1.5,3.5],.32);walk(.8);
+   voi.forEach(function(m){note(ac,dest,"organ",m,t,barDur,.55)});
+   hats("brush",.8);perc(ac,dest,"sleigh",sw(2),.7)}
+  else if(A==="ukulele"){ /* Home: sunny uke strums, marimba
+      melody, root/fifth bass, shaker */
+   mel("marimba",1);for(var ui=0;ui<8;ui++)
+    voi.forEach(function(m){note(ac,dest,"pluck",m+12,sw(ui*.5),beat*.4,ui%2?.20:.30)});
+   bass(ac,dest,root,t,beat*1.4,.8);bass(ac,dest,root+7,sw(2),beat*1.4,.7);
+   hats("shaker",.7)}
+  else if(A==="fanfare"){ /* Leaderboards: brass fanfare chords,
+      timpani, snare rolls, bell sparkle */
+   mel("brass",1.1);stab("brass",[0,2],.5);bass(ac,dest,root,t,beat*1.6,.9);
+   perc(ac,dest,"drum",t,1);perc(ac,dest,"drum",sw(2),.8);
+   [3,3.25,3.5,3.75].forEach(function(bt){perc(ac,dest,"snare",sw(bt),.5)});
+   perc(ac,dest,"sleigh",sw(1),.6)}
+  else if(A==="folk"){mel("flute",1);arp("pluck",[0,.5,1,1.5,2,2.5,3,3.5],.5);
+   bass(ac,dest,root,t,beat*1.4,.8);bass(ac,dest,root+7,sw(2),beat*1.4,.7);
+   hats("shaker",.7);if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else if(A==="funk"){ /* Face disco funk: syncopated bass,
+      wah-style guitar chops, organ stabs, cowbell */
+   mel("organ",1);[0,.75,1.5,2.25,3,3.5].forEach(function(bt,i){
+    bass(ac,dest,root+[0,12,7,10,12,7][i],sw(bt),beat*.5,.95)});
+   stab("guitar",[.5,2.5],.36);stab("organ",[1.5,3.5],.4);
+   perc(ac,dest,"cowbell",sw(0),.7);perc(ac,dest,"cowbell",sw(2),.7);
+   perc(ac,dest,"kick",sw(0),.9);perc(ac,dest,"kick",sw(2),.9);
+   perc(ac,dest,"snare",sw(1),.8);perc(ac,dest,"snare",sw(3),.8)}
+  else if(A==="tarantella"){mel("reed",1.05);
+   arp("marimba",[0,.5,1,1.5,2,2.5],.55);
+   bass(ac,dest,root,t,beat,.9);bass(ac,dest,root+7,sw(1),beat,.7);
+   bass(ac,dest,root+12,sw(2),beat,.7);
+   [.5,1.5,2.5].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.8)})}
+  else if(A==="carnival"){mel("bell",1);arp("box",[0,1,2],.6,12);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.7)});
+   bass(ac,dest,root,t,beat*1.2,.85);
+   [0,1,2].forEach(function(bt){perc(ac,dest,"sleigh",sw(bt),.6)})}
+  else if(A==="spooky"){mel("box",1);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.85)});
+   if(bar%2===0)note(ac,dest,"sonar",voi[0]+24,sw(3),1.6,.5);
+   bass(ac,dest,root,t,barDur,.7);
+   if(bar%2===0)bed(ac,dest,"cave",t,barDur*2)}
+  else if(A==="range"){mel("marimba",1);walk(.75);
+   stab("pluck",[.5,2.5],.5);hats("wood",.6)}
+  else if(A==="tiptoe"){mel("box",1);
+   [0,2].forEach(function(bt){note(ac,dest,"pluck",root+12,sw(bt),beat,.7)});
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.6)});
+   [1,3].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.5)});
+   if(bar%2===0)bed(ac,dest,"cave",t,barDur*2)}
+  else if(A==="roadtrip"){mel("pluck",1.05);arp("marimba",[0,.5,1,1.5,2,2.5,3,3.5],.45);
+   bass(ac,dest,root,t,beat*1.2,.85);bass(ac,dest,root+7,sw(2),beat*1.2,.75);
+   hats("shaker",.75);perc(ac,dest,"kick",sw(0),.6);perc(ac,dest,"kick",sw(2),.6)}
+  else if(A==="doodle"){mel("reed",1);arp("marimba",[0,1,2],.6);
+   bass(ac,dest,root,t,beat,.85);bass(ac,dest,root+7,sw(2),beat,.7);
+   [.5,1.5,2.5].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.65)})}
+  else if(A==="lullaby"){mel("box",1);arp("harp",[0,1,2],.6);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.65)});
+   bass(ac,dest,root,t,barDur,.6);
+   if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else if(A==="chipbounce"){mel("chip",.95);
+   arp("chip",[0,.5,1,1.5,2,2.5,3,3.5],.4);
+   [0,7,12,7].forEach(function(iv,i){bass(ac,dest,root+iv,sw(i),beat*.8,.8)});
+   hats("wood",.5)}
+  else if(A==="duel"){mel("marimba",1);
+   [0,1,2,3].forEach(function(bt){perc(ac,dest,"drum",sw(bt),bt%2?.5:.95)});
+   stab("pluck",[1.5,3.5],.5);walk(.7)}
+  else if(A==="synthwave"){mel("guitar",.9);
+   arp("tronarp",[0,.5,1,1.5,2,2.5,3,3.5],.65);
+   [0,0,0,0].forEach(function(iv,i){bass(ac,dest,root,sw(i),beat*.9,.9);
+    perc(ac,dest,"kick",sw(i),.85)});
+   perc(ac,dest,"snare",sw(1),.7);perc(ac,dest,"snare",sw(3),.7)}
+  else if(A==="duckling"){mel("flute",1);arp("harp",[0,1,2],.55);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.6)});
+   bass(ac,dest,root,t,barDur,.55);
+   if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else{mel(th.lead,1);bass(ac,dest,root,t,beat*1.8,1)}
   return barDur}
  bass(ac,dest,ch[0],t,beat*1.8,1);
  if(th.walk){[0,4,7,9].forEach(function(iv,i){
@@ -822,7 +1000,7 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
- var TRIM={"battleships": 0.862, "brighton": 1.162, "critter": 1.06, "elf": 1.085, "minecraft": 1.162, "christmas": 1.085, "humbird1": 1.085, "humbird2": 1.036, "humbird3": 1.048, "humbird4": 1.024, "humbird5": 1.06, "rawr": 1.036, "connectfour": 1.012, "home": 1.11, "leaderboards": 1.072, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 1.26, "fingering2": 1.231, "fingering3": 1.189, "fingering4": 1.11, "fingering5": 1.189, "fingering6": 1.274, "fingeringboss1": 1.11, "fingeringboss2": 1.001, "fingeringboss3": 1.012, "face1": 0.913, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
+ var TRIM={"battleships": 0.852, "brighton": 1.274, "critter": 1.759, "elf": 1.11, "minecraft": 1.284, "christmas": 1.217, "humbird1": 0.689, "humbird2": 0.556, "humbird3": 0.685, "humbird4": 0.702, "humbird5": 0.707, "rawr": 1.289, "connectfour": 0.7, "home": 1.335, "leaderboards": 1.136, "nerf": 1.244, "redlight": 2.187, "carcollector": 1.273, "fingering1": 1.289, "fingering2": 1.245, "fingering3": 1.203, "fingering4": 1.123, "fingering5": 1.175, "fingering6": 1.259, "fingeringboss1": 1.097, "fingeringboss2": 0.978, "fingeringboss3": 0.989, "face1": 1.163, "face2": 1.023, "face3": 1.084, "face4": 1.396, "face5": 1.202, "talkdraw": 1.303, "adventure": 1.274, "pocketpal": 1.513, "rps": 1.047, "drive": 1.0, "duck": 0.977}; /* measured 26 Dec offline 8 bars/theme: menu RMS -26dB, peak capped .62 (piano crest ~23dB was clipping/loud: HumBird2 was -20.5dB, +5.5dB over target) */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
   var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
   if(!ducked(cur.name))return MENU_LEVEL*tr;
@@ -845,15 +1023,35 @@ function start(name){
   cur._lv=undefined; /* re-apply gain: interruption can strand it at 0 */
   try{if(window.__jjhqAudioResume&&window.__jjhqAudioResume.unlock)
     window.__jjhqAudioResume.unlock(!!fromGesture)}catch(e){}
-  if(cur.ac&&cur.ac.state==="closed"){
+  function recreate(){
+   /* Safari dead-context recovery (James, 26 Dec: Safari needed
+      tab close/reopen; Chrome homepage restarted but in-game did
+      not): an interrupted context whose resume() never reaches
+      "running", or a "running" context whose clock is frozen,
+      is closed and rebuilt — graph, theme, bar and duck kept. */
+   if(Date.now()-(cur.lastRecreate||0)<5000)return false;
+   cur.lastRecreate=Date.now();
    var AC2=window.AudioContext||window.webkitAudioContext;
    if(!AC2)return false;
+   var old=cur.ac;
    try{cur.ac=new AC2()}catch(e){return false}
+   try{if(old&&old.state!=="closed")old.close()}catch(e){}
    try{if(window.__jjhqAudioResume)window.__jjhqAudioResume.track(cur.ac)}catch(e){}
    var ch2=chain(cur.ac,cur.th);
-   cur.master=ch2.master;cur.bus=ch2.bus;cur.next=0;
+   cur.master=ch2.master;cur.bus=ch2.bus;cur.next=0;cur._lv=undefined;
    try{cur.ac.addEventListener("statechange",function(){
-     tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}}
+     tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}
+   try{var rp2=cur.ac.resume();if(rp2&&rp2.catch)rp2.catch(function(){})}catch(e){}
+   return true}
+  if(cur.ac&&cur.ac.state==="closed"){if(!recreate())return false}
+  else if(cur.ac&&fromGesture&&!document.hidden){
+   var probe=cur.ac,probeT=probe.currentTime;
+   setTimeout(function(){
+    if(!cur||cur.ac!==probe||document.hidden||ls("jjhq_sound_off")==="1")return;
+    var dead=probe.state!=="running"||
+      (cur.started&&probe.currentTime-probeT<.1);
+    if(dead&&recreate()){cur.next=cur.ac.currentTime+.08;tick()}
+   },750)}
   var ac=cur.ac;
   if(ac.state!=="running"&&!document.hidden){
    try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}
@@ -905,7 +1103,8 @@ function start(name){
  function gesture(){
   if(!cur)return;
   var ac=cur.ac;
-  if(ls("jjhq_sound_off")!=="1"&&(cur.returned||ac.state!=="running"||!cur.started||Date.now()-(cur.lastTick||0)>1500))revive(true);
+  var gap=Date.now()-(cur.lastGesture||0);cur.lastGesture=Date.now();
+  if(ls("jjhq_sound_off")!=="1"&&(cur.returned||ac.state!=="running"||!cur.started||gap>4000||Date.now()-(cur.lastTick||0)>1500))revive(true);
   cur.returned=false;
   if(!cur.unlocked||cur._wasReturned){cur.unlocked=true;cur._wasReturned=false;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
@@ -927,6 +1126,12 @@ function start(name){
  document.addEventListener("visibilitychange",musicReturned);
  window.addEventListener("pageshow",musicReturned);
  window.addEventListener("focus",musicReturned);
+ window.addEventListener("orientationchange",musicReturned);
+ document.addEventListener("resume",musicReturned);
+ function musicLeft(){cur.returned=true;cur._wasReturned=true}
+ window.addEventListener("pagehide",musicLeft);
+ window.addEventListener("blur",musicLeft);
+ document.addEventListener("freeze",musicLeft);
  window.addEventListener("online",function(){revive(false)});
  try{ac.addEventListener("statechange",function(){
   tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}

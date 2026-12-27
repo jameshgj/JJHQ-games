@@ -3918,9 +3918,9 @@ function initGame(hooks) {
     });
   }
   function statCell(label, value) {
-    var sp = label.indexOf(' ');
-    var icon = sp > 0 ? label.slice(0, sp) : '';
-    var text = sp > 0 ? label.slice(sp + 1) : label;
+    var end = label.indexOf('</svg>');
+    var icon = end >= 0 ? label.slice(0, end + 6) : '';
+    var text = end >= 0 ? label.slice(end + 6).trim() : label;
     return '<div><span class="stat-ic" aria-hidden="true">' + icon + '</span>' +
       '<b>' + value + '</b><span class="stat-lb">' + text + '</span></div>';
   }

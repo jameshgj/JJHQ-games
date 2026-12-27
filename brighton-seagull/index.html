@@ -290,7 +290,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <button class="big-play" id="play-btn" aria-label="Play">▶ Play</button>
     </div>
     <div class="menu-body">
-      <p class="level-line">🎯 5 levels — beat each target!</p>
+      <p class="level-line"><svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 14.6 6.4 21l3.8-1.9 1.9 2.9 1-6.2zM15.8 14.6l1.8 6.4-3.8-1.9-1.9 2.9-1-6.2z" fill="#1b9aaa"/><circle cx="12" cy="10" r="8" fill="#ff6b5e" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="10" r="5.3" fill="#ffe3a3"/><path d="M12 6.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z" fill="#e04a3e"/></svg><span>5 levels — beat each target!</span></p>
       <p class="best-line" id="best-line"></p>
     </div>
   </section>
@@ -302,39 +302,38 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <div class="hud">
         <div class="hud-row">
           <a class="home-pill" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
-          <div class="hud-score"><span id="hud-score">0</span><small id="hud-time">Level 1 · 🎯 80 · 35s</small></div>
+          <div class="hud-score"><div class="hud-main"><span id="hud-score">0</span><span class="hud-level" id="hud-level">Level 1</span></div><div class="hud-sub"><span class="hud-stat"><svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 14.6 6.4 21l3.8-1.9 1.9 2.9 1-6.2zM15.8 14.6l1.8 6.4-3.8-1.9-1.9 2.9-1-6.2z" fill="#1b9aaa"/><circle cx="12" cy="10" r="8" fill="#ff6b5e" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="10" r="5.3" fill="#ffe3a3"/><path d="M12 6.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z" fill="#e04a3e"/></svg><span id="hud-target">80</span></span><span class="hud-stat"><svg class="hud-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.4v2.2" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="2.4" r="1.9" fill="#ff6b5e" stroke="#fff" stroke-width="1"/><circle cx="12" cy="14" r="8.2" fill="#fff" stroke="#11707e" stroke-width="2.4"/><path d="M12 14V9.6M12 14l3.3 2" stroke="#123a4d" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="12" cy="14" r="1.4" fill="#ff6b5e"/></svg><span id="hud-time">35s</span></span></div></div>
           <button class="hud-btn" id="mute-btn" aria-label="Sound on or off">🔊</button>
           <button class="hud-btn" id="pause-btn" aria-label="Pause">⏸️</button>
         </div>
         <div class="meters">
-          <span class="meter-label">⏱️</span>
           <div class="meter"><i id="timer-fill"></i></div>
           <div class="combo-badge" id="combo-badge">×2</div>
         </div>
       </div>
-      <div class="wind-flag" id="wind-flag">🌬️ Gust!</div>
+      <div class="wind-flag" id="wind-flag">Gust!</div>
       <div class="level-banner" id="level-banner" role="status"></div>
-      <div class="goal-banner" id="goal-banner">🎯 80 pts — steal & splat!</div>
+      <div class="goal-banner" id="goal-banner">80 pts — steal &amp; splat!</div>
       <div class="tutorial" id="tutorial"><span class="tut-text" id="tut-text"></span><button id="tut-skip">Skip ›</button></div>
       <div class="countdown" id="countdown"></div>
       <div class="controls">
-        <div class="joystick" id="joystick" aria-label="Thumb control — left and right"><div class="joy-knob" id="joy-knob">🐦</div><div class="joy-label">◀ ▶</div></div>
-        <div class="drag-hint hide" id="drag-hint">◀ ▶ steer · hold DIVE! to steal 🍟</div>
+        <div class="joystick" id="joystick" aria-label="Thumb control — left and right"><svg class="joy-chev joy-chev-l" viewBox="0 0 16 24" aria-hidden="true"><path d="M12 3 4 12l8 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="joy-chev joy-chev-r" viewBox="0 0 16 24" aria-hidden="true"><path d="M4 3l8 9-8 9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="joy-knob" id="joy-knob"><svg class="joy-art" viewBox="0 0 50 42" aria-hidden="true"><ellipse cx="23" cy="25" rx="17" ry="13.5" fill="#fff"/><path d="M8 20c3-7 12-10.4 20-8-3 5.4-10 8.4-20 8z" fill="#cfe3ec"/><path d="M38 24.6 49 30l-11 .8z" fill="#ff9f2e"/><circle cx="30" cy="22" r="2.6" fill="#123a4d"/><circle cx="30.9" cy="21.1" r=".8" fill="#fff"/><circle cx="24" cy="29.4" r="3" fill="#ffb3c2"/><path d="M11 15.4C14 6.6 24 2.4 33.6 5.6c-5.4 1-8.4 3.6-9.8 7.4z" fill="#e04a3e"/><rect x="9.4" y="13.6" width="17" height="5" rx="2.5" transform="rotate(-9 18 16)" fill="#fff"/><circle cx="35.4" cy="6" r="4" fill="#fff"/></svg></div></div>
+        <div class="drag-hint hide" id="drag-hint">Steer with your thumb · hold DIVE! to steal chips</div>
         <div class="right-btns">
-          <button class="dive-btn" id="dive-btn" aria-label="Dive to steal food"><span class="dive-fill" id="dive-fill"></span><span>⬇️🍟</span><span class="dive-label" id="dive-label">DIVE!</span><span class="dive-meter"><i id="dive-meter-fill"></i></span></button>
-          <button class="drop-btn" id="drop-btn" aria-label="Splat"><span class="cd-ring"></span><span class="poo"><svg viewBox="0 0 48 38" aria-hidden="true"><path d="M24 3c3 6 12 8 13 16 1 9-6 15-13 15S10 28 11 19C12 11 21 9 24 3z" fill="#fff" stroke="rgba(18,58,77,.25)" stroke-width="2"/><ellipse cx="17" cy="25" rx="7" ry="4" fill="#eef6f9"/><ellipse cx="32" cy="27" rx="6" ry="3.5" fill="#fff"/></svg></span><span class="splat-label">SPLAT!</span></button>
+          <button class="dive-btn" id="dive-btn" aria-label="Dive to steal food"><span class="dive-fill" id="dive-fill"></span><span class="ctl-icon"><svg class="dive-art" viewBox="0 0 58 42" aria-hidden="true"><path d="M5 20c-2.5-3-2-7 .5-9.5C8 13 9 16 8.6 19z" fill="#9fc6d8"/><path d="M9 13c7-7 20-8 27-2 4.5 4 3.6 10-1.6 13.4C26 29.6 14 28.4 9.6 23 6.4 19.6 6 16.4 9 13z" fill="#fff" stroke="rgba(18,58,77,.28)" stroke-width="1.6"/><path d="M15 15c3.4-6.4 11-10 18-9-2.8 6-9.4 10-16 10.6z" fill="#cfe3ec"/><circle cx="39" cy="19" r="7.4" fill="#fff" stroke="rgba(18,58,77,.28)" stroke-width="1.6"/><path d="M34.5 13.4c2.6-2.4 6.6-2.6 9.6-.6-2.4 2-6 2.8-9.6.6z" fill="#d7e9f1"/><path d="M45.6 20.4 56 27l-10.8.8z" fill="#ff9f2e"/><circle cx="41.4" cy="17.6" r="1.7" fill="#123a4d"/><circle cx="42" cy="17" r=".55" fill="#fff"/><circle cx="36.6" cy="22.6" r="2.1" fill="#ffb3c2"/><path d="M38.6 30.4l1.2-5.6M43.4 30l.2-6.2M48.4 30.4l-1.4-5.4M52.2 31l-2.6-4.6" stroke="#f2a93b" stroke-width="3" stroke-linecap="round"/><path d="M35.4 29.4h18.4l-2.6 10.6a1.5 1.5 0 0 1-1.5 1.2H39.5a1.5 1.5 0 0 1-1.5-1.2z" fill="#e04a3e"/><path d="M42.2 29.4h3.8l-1 11.8h-2z" fill="#fff"/><rect x="35.4" y="29.4" width="18.4" height="2.8" rx="1.4" fill="#fff"/></svg></span><span class="dive-label" id="dive-label">DIVE!</span><span class="dive-meter"><i id="dive-meter-fill"></i></span></button>
+          <button class="drop-btn" id="drop-btn" aria-label="Splat"><span class="cd-ring"></span><span class="poo ctl-icon"><svg viewBox="0 0 48 38" aria-hidden="true"><path d="M24 3c3 6 12 8 13 16 1 9-6 15-13 15S10 28 11 19C12 11 21 9 24 3z" fill="#fff" stroke="rgba(18,58,77,.25)" stroke-width="2"/><ellipse cx="17" cy="25" rx="7" ry="4" fill="#eef6f9"/><ellipse cx="32" cy="27" rx="6" ry="3.5" fill="#fff"/></svg></span><span class="splat-label">SPLAT!</span></button>
         </div>
       </div>
 
       <!-- pause -->
       <div class="overlay" id="pause-overlay">
         <div class="panel">
-          <h2>⏸️ Paused</h2>
+          <h2><span class="pause-bars" aria-hidden="true"></span> Paused</h2>
           <p class="sub">The chips aren't going anywhere. Probably.</p>
           <div class="stack">
             <button class="primary-btn" id="resume-btn">▶ Keep flying</button>
             <button class="ghost-btn" id="restart-btn">↻ Start again</button>
-            <button class="ghost-btn" id="quit-btn">🏖️ Back to the pier</button>
+            <button class="ghost-btn" id="quit-btn">Back to the pier</button>
             <a class="ghost-btn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
           </div>
         </div>
@@ -343,7 +342,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <!-- finished guard -->
       <div class="overlay" id="guard-overlay">
         <div class="panel guard-panel">
-          <h2>🎉 Finished!</h2>
+          <h2>Finished!</h2>
           <p class="sub" id="guard-sub">What a cheeky seagull!</p>
           <div class="guard-bar"><i id="guard-fill"></i></div>
           <div class="stack" aria-hidden="true">
@@ -356,19 +355,19 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <!-- results -->
       <div class="overlay" id="results-overlay">
         <div class="panel">
-          <h2 id="results-title">🏆 Top gull!</h2>
+          <h2 id="results-title">Top gull!</h2>
           <div class="results-score" id="results-score">0</div>
           <p class="results-sub" id="results-sub"></p>
           <div id="new-best-wrap"></div>
           <div class="stat-grid">
-            <div class="stat"><b id="stat-splats">0</b><span>🤍 Splats</span></div>
-            <div class="stat"><b id="stat-steals">0</b><span>🍟 Stolen</span></div>
-            <div class="stat"><b id="stat-level">1/5</b><span>🎯 Level</span></div>
+            <div class="stat"><b id="stat-splats">0</b><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c2.4 4.6 8 6.4 8.6 11.6.6 4.8-3.4 7.4-8.6 7.4S3.8 19 4.4 14.1C5 8.9 9.6 7.1 12 2.5z" fill="#dceef6" stroke="#8fb8c9" stroke-width="1.6"/><ellipse cx="8.6" cy="16.6" rx="3.4" ry="2" fill="#e4f1f7"/></svg>Splats</span></div>
+            <div class="stat"><b id="stat-steals">0</b><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5 8.6 10M11 2.8l.4 7.2M15 3.2l-1.2 6.8M18.4 5l-2.8 5.4" stroke="#f2a93b" stroke-width="3" stroke-linecap="round"/><path d="M4.5 9.5h15l-2.3 11.2a1.6 1.6 0 0 1-1.6 1.3H8.4a1.6 1.6 0 0 1-1.6-1.3z" fill="#e04a3e"/><path d="M9.2 9.5h3.4l-.9 12.5H9.9zM15.6 9.5h2.2l-1.4 7.4-1.6-1.2z" fill="#fff"/><rect x="4.5" y="9.5" width="15" height="2.6" rx="1.3" fill="#fff"/></svg>Stolen</span></div>
+            <div class="stat"><b id="stat-level">1/5</b><span class="stat-label"><svg class="stat-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 14.6 6.4 21l3.8-1.9 1.9 2.9 1-6.2zM15.8 14.6l1.8 6.4-3.8-1.9-1.9 2.9-1-6.2z" fill="#1b9aaa"/><circle cx="12" cy="10" r="8" fill="#ff6b5e" stroke="#fff" stroke-width="1.6"/><circle cx="12" cy="10" r="5.3" fill="#ffe3a3"/><path d="M12 6.5l1.1 2.3 2.5.4-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.4z" fill="#e04a3e"/></svg>Level</span></div>
           </div>
           <div id="results-board"></div>
           <div class="stack">
             <button class="primary-btn" id="again-btn">▶ Play again</button>
-            <button class="ghost-btn" id="pier-btn">🏖️ Back to the pier</button>
+            <button class="ghost-btn" id="pier-btn">Back to the pier</button>
             <a class="ghost-btn" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ Games" title="Home — back to JJHQ Games"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
           </div>
         </div>
@@ -424,7 +423,7 @@ function coarseUA() {
 
 /* ---------- player identity ---------- */
 var player = { name: (store("jjhq_player_name") || "").trim() };
-var muted = store("brighton_seagull_muted") === "1";
+var muted = store("brighton_seagull_muted") === "1"||(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 var christmas = store("brighton_seagull_christmas") !== "0"; /* seasonal theme, on by default Dec */
 function syncXmasUI(){ document.body.classList.toggle("xmas-off", !christmas); }
 var tutorialDone = store("brighton_seagull_tutorial_done") === "1";
@@ -551,7 +550,7 @@ function mergedBoard(remote, current) {
   return rows;
 }
 function renderBoard(el, rows, noteEl, offline, highlightRunId) {
-  var medals = ["🥇", "🥈", "🥉"];
+  var medals = ["1", "2", "3"];
   if (!rows.length) {
     el.innerHTML = "";
     if (noteEl) noteEl.textContent = offline ? "No scores yet on this device — be the first cheeky gull!" : "No scores yet — be the first cheeky gull!";
@@ -563,7 +562,7 @@ function renderBoard(el, rows, noteEl, offline, highlightRunId) {
     var me = highlightRunId ? (r.run_id && r.run_id === highlightRunId)
       : (player.name && r.name === player.name);
     return '<li class="' + (me ? "me" : "") + '"><span class="rank">' + (medals[rank - 1] || rank) + '</span>' +
-      '<span class="who">' + escapeHtml(r.name) + (me && highlightRunId ? " (you)" : "") + (r.local && !highlightRunId ? " ⭐" : "") + '</span>' +
+      '<span class="who">' + escapeHtml(r.name) + (me && highlightRunId ? " (you)" : "") + '</span>' +
       '<span class="pts">' + r.score + "</span></li>";
   }).join("");
   if (noteEl) noteEl.textContent = offline ? "Showing scores from this device (leaderboard unreachable)." : "";
@@ -787,7 +786,7 @@ function refreshPlayPage() {
   var fin = bestFinish();
   $("best-line").textContent = best > 0
     ? "Your best: " + best + (lvl > 0 ? " · Level " + lvl + "/" + LEVELS.length : "") +
-      (fin > 0 ? " · 🏆 " + fmtTime(fin) : "")
+      (fin > 0 ? " · finished " + fmtTime(fin) : "")
     : "";
 }
 syncXmasUI();
@@ -876,8 +875,11 @@ function addBubble(h, text) {
   G.bubbles = G.bubbles.filter(function (b) { return b.human !== h; });
   G.bubbles.push({ human: h, text: text, t: 0, life: 1.5 });
 }
-function addFloater(x, y, text, color, size) {
-  G.floaters.push({ x: x, y: y, text: text, color: color || "#fff", size: size || 24, t: 0, life: 1.15 });
+function addFloater(x, y, text, color, size, pill) {
+  /* one status pill at a time: a new one replaces the old, so two
+     clamped-to-the-edge pills can never stack on each other */
+  if (pill) G.floaters = G.floaters.filter(function (f) { return !f.pill; });
+  G.floaters.push({ x: x, y: y, text: text, color: color || "#fff", size: size || 24, t: 0, life: 1.15, pill: !!pill });
 }
 function starBurst(x, y, n) {
   if (REDUCED) n = Math.ceil(n / 3);
@@ -928,7 +930,7 @@ function scoreHit(h, kind, x, y) {
   G.splats += 1;
   h.react = 1.1; h.reactKind = "hit";
   addBubble(h, h.special ? pick(BUBBLES_SPECIAL[h.special]) : kind === "hat" ? "Right on the hat, blimey!" : pick(BUBBLES_HIT));
-  addFloater(x, y - 30, multi ? ("⭐ +25" + (h.hitsLeft > 0 ? "  · " + h.hitsLeft + " more!" : "  · GOT THEM!")) : (h.special ? "⭐ " : "") + "+" + pts + (G.combo > 1 ? "  🔥×" + G.combo : ""), h.special ? "#ffe3a3" : "#ffffff", h.special ? 30 : kind === "hat" ? 30 : 26);
+  addFloater(x, y - 30, multi ? ("+25" + (h.hitsLeft > 0 ? "  · " + h.hitsLeft + " more!" : "  · GOT THEM!")) : "+" + pts + (G.combo > 1 ? "  ×" + G.combo : ""), h.special ? "#ffe3a3" : "#ffffff", h.special ? 30 : kind === "hat" ? 30 : 26);
   if (multi && h.hitsLeft === 0) { starBurst(x, y - 20, 16); SFX.jingle && SFX.jingle(); }
   burst(x, y, 16, ["#ffffff", "#eef6f9", "#ffe3a3"], 150);
   starBurst(x, y - 8, kind === "hat" ? 9 : 6);
@@ -950,7 +952,7 @@ function scoreMiss(x) {
 }
 function scoreBlocked(h, x, y) {
   h.react = 0.9; h.reactKind = "blocked";
-  addBubble(h, "Ha! Blocked, old chap! ☂️");
+  addBubble(h, "Ha! Blocked, old chap!");
   addFloater(x, y - 24, "Blocked!", "#ffe3a3");
   burst(x, y, 10, ["#ffffff", "#bfe9f7"], 120);
   SFX.blocked();
@@ -970,7 +972,7 @@ function stealFood(h) {
   var d = humanDims(h);
   G.flyingFood.push({ x: d.foodX, y: d.foodY, kind: kind, t: 0, life: 0.55, spin: 0 });
   addBubble(h, pick(BUBBLES_STEAL[kind]));
-  addFloater(G.gull.x, G.gull.y - 48, (kind === "pie" ? "🥧 MINCE PIE" : kind === "ice" ? "🍦" : "🍟") + " STOLEN! +" + pts, "#ffe3a3", 30);
+  addFloater(G.gull.x, G.gull.y - 48, (kind === "pie" ? "MINCE PIE" : kind === "ice" ? "ICE CREAM" : "CHIPS") + " STOLEN! +" + pts, "#ffe3a3", 30);
   burst(d.foodX, d.foodY, 14, ["#ffc53d", "#ffffff", "#ff8fab"], 140);
   starBurst(d.foodX, d.foodY, 7);
   SFX.grab(); if (kind === "pie") SFX.jingle();
@@ -987,7 +989,7 @@ function bonk(h) {
   if (!REDUCED) G.shake = 0.35;
   h.react = 1.0; h.reactKind = "bonk";
   addBubble(h, pick(["Steady on!", "Good heavens, bonk!", "Serves you right, blighter!"]));
-  addFloater(G.gull.x, G.gull.y - 46, "BONK! 💫", "#ffd9d4", 30);
+  addFloater(G.gull.x, G.gull.y - 46, "BONK!", "#ffd9d4", 30);
   burst(G.gull.x, G.gull.y, 14, ["#ffffff", "#ffc53d"], 150);
   SFX.bonk();
   syncHUD();
@@ -1029,13 +1031,13 @@ function update(dt) {
     G.windTimer -= dt;
     if (G.windState === "calm" && G.windTimer <= 1) {
       G.windState = "warning";
-      $("wind-flag").textContent = "🌬️ Gust coming…";
+      $("wind-flag").textContent = "Gust coming…";
       $("wind-flag").classList.add("show");
     } else if (G.windState === "warning" && G.windTimer <= 0) {
       G.windState = "gusting";
       G.wind = (Math.random() < 0.5 ? -1 : 1) * rand(G.cfg.gustPower * 0.8, G.cfg.gustPower * 1.15);
       G.windTimer = 2.6;
-      $("wind-flag").textContent = G.wind > 0 ? "🌬️ Gust! →→→" : "🌬️ Gust! ←←←";
+      $("wind-flag").textContent = G.wind > 0 ? "Gust! →→→" : "Gust! ←←←";
       SFX.gust();
     } else if (G.windState === "gusting" && G.windTimer <= 0) {
       G.windState = "calm"; G.wind = 0; G.windTimer = rand(G.cfg.gustGap[0], G.cfg.gustGap[1]);
@@ -1055,7 +1057,7 @@ function update(dt) {
       G.diveMeter -= G.cfg.diveDrain * dt; G.diveRechargeDelay = 0.6;
       if (G.diveMeter <= 0) { G.diveMeter = 0; G.diveLocked = true; G.divingBtn = false;
         var db = $("dive-btn"); if (db) db.classList.remove("held");
-        addFloater(g.x, g.y - 56, "⬇️ Dive recharging…", "#ffe3a3", 20); }
+        addFloater(g.x, g.y - 56, "Dive recharging…", "#ffe3a3", 20, true); }
     } else {
       if (G.diveRechargeDelay > 0) G.diveRechargeDelay -= dt;
       else G.diveMeter = clamp(G.diveMeter + G.cfg.diveRecharge * dt, 0, 100);
@@ -1119,7 +1121,7 @@ function update(dt) {
   if (G.state==="playing" && !G.practice) {
     G.hintT -= dt;
     var carrierNear = G.humans.some(function(hh){return hh.carrier && Math.abs(hh.x-g.x)<260;});
-    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "⬇️🍟", "#ffe3a3", 19); G.hintT=7; }
+    if (carrierNear && g.y < H*0.5 && G.hintT<=0) { addFloater(g.x, g.y-58, "DIVE for chips!", "#ffe3a3", 19, true); G.hintT=7; }
   }
   if (G.chipFlash > 0) G.chipFlash -= dt;
   if (g.chomp > 0) g.chomp -= dt;
@@ -1156,10 +1158,10 @@ function update(dt) {
 
   /* giant ice cream bonus: rolls by now and again, swoop to eat +50 */
   if (G.state === "playing" && !G.practice) {
-    if (!G.giantIce) { G.giantIceT -= dt; if (G.giantIceT <= 0) { var gd = Math.random()<0.5?1:-1; G.giantIce = { x: gd>0?-60:W+60, dir: gd, t:0 }; addFloater(W/2, H*0.34, "🍦 GIANT ICE CREAM! Swoop! +50", "#ffe3a3", 26); SFX.ding && SFX.ding(3); } }
+    if (!G.giantIce) { G.giantIceT -= dt; if (G.giantIceT <= 0) { var gd = Math.random()<0.5?1:-1; G.giantIce = { x: gd>0?-60:W+60, dir: gd, t:0 }; addFloater(W/2, H*0.34, "GIANT ICE CREAM! Swoop! +50", "#ffe3a3", 26, true); SFX.ding && SFX.ding(3); } }
     else { var gi=G.giantIce; gi.t+=dt; gi.x += gi.dir*62*dt;
       var gdx=g.x-gi.x, gdy=g.y-(groundY()-92);
-      if (gdx*gdx+gdy*gdy < 62*62) { G.score+=50; G.steals+=1; G.streak+=1; setComboFromStreak(); g.chomp=0.7; addFloater(gi.x, groundY()-150, "🍦 GIANT! +50", "#ffe3a3", 34); burst(gi.x, groundY()-92, 22, ["#ff8fab","#ffffff","#ffc53d"], 170); starBurst(gi.x, groundY()-110, 12); SFX.grab(); SFX.jingle && SFX.jingle(); G.giantIce=null; G.giantIceT=rand(G.cfg.giantGap[0],G.cfg.giantGap[1]); }
+      if (gdx*gdx+gdy*gdy < 62*62) { G.score+=50; G.steals+=1; G.streak+=1; setComboFromStreak(); g.chomp=0.7; addFloater(gi.x, groundY()-150, "GIANT! +50", "#ffe3a3", 34); burst(gi.x, groundY()-92, 22, ["#ff8fab","#ffffff","#ffc53d"], 170); starBurst(gi.x, groundY()-110, 12); SFX.grab(); SFX.jingle && SFX.jingle(); G.giantIce=null; G.giantIceT=rand(G.cfg.giantGap[0],G.cfg.giantGap[1]); }
       else if (gi.x<-90||gi.x>W+90) { G.giantIce=null; G.giantIceT=rand(G.cfg.giantGap[0],G.cfg.giantGap[1]); } }
   }
   /* steal + bonk checks */
@@ -1233,20 +1235,21 @@ function update(dt) {
 function syncHUD() {
   if (!G) return;
   $("hud-score").textContent = G.score;
-  $("hud-time").textContent = G.practice ? "🎓 Practice"
-    : "Level " + G.level + " · 🎯 " + G.cfg.target + " · " + Math.ceil(Math.max(0, G.timeLeft)) + "s";
+  $("hud-level").textContent = G.practice ? "Practice" : "Level " + G.level;
+  $("hud-target").textContent = G.practice ? "Warm-up" : G.cfg.target;
+  $("hud-time").textContent = G.practice ? "--" : Math.ceil(Math.max(0, G.timeLeft)) + "s";
   var frac = G.practice ? 1 : clamp(G.timeLeft / G.levelTimeTotal, 0, 1);
   var fill = $("timer-fill");
   fill.style.width = (frac * 100) + "%";
   fill.style.background = (!G.practice && G.timeLeft <= 5.5) ? "linear-gradient(90deg,#ff6b5e,#ffc53d)" : "";
   var badge = $("combo-badge");
-  badge.textContent = "🔥×" + G.combo;
+  badge.textContent = "×" + G.combo;
   badge.classList.toggle("show", G.combo >= 2);
   /* SPLAT cooldown ring: fills back up, pops when ready */
   var dm = $("dive-meter-fill"), df = $("dive-fill"), dl = $("dive-label"), dbtn = $("dive-btn");
   if (dm) { dm.style.width = G.diveMeter + "%"; dm.style.background = G.diveLocked ? "#ff6b5e" : G.diveMeter < 35 ? "#ffc53d" : "#37d0a5"; }
   if (df) df.style.height = G.diveMeter + "%";
-  if (dl) dl.textContent = G.diveLocked ? Math.ceil(G.diveMeter/35*100)+"%" : G.diveMeter>=99 ? "DIVE!" : "DIVE!";
+  if (dl) dl.textContent = G.diveLocked ? Math.round(G.diveMeter)+"%" : G.diveMeter>=99 ? "DIVE!" : "DIVE!";
   if (dbtn) { dbtn.classList.toggle("empty", G.diveLocked); dbtn.classList.toggle("charging", !G.divingBtn && G.diveMeter<100); dbtn.classList.toggle("ready", G.diveMeter>=99); }
   if (G.diveMeter>=99 && !G.diveReadyPop) { G.diveReadyPop=true; if(G.state==="playing"&&G.t>2) SFX.ding&&SFX.ding(2); }
   if (G.diveMeter<90) G.diveReadyPop=false;
@@ -1266,6 +1269,54 @@ function syncHUD() {
 <script>
 "use strict";
 /* ================= drawing ================= */
+function drawStarShape(x, y, r, fill) {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = fill || "#ffc53d";
+  ctx.beginPath();
+  for (var i = 0; i < 10; i++) {
+    var pr = i % 2 ? r * 0.46 : r, pa = i * Math.PI / 5 - Math.PI / 2;
+    if (i === 0) ctx.moveTo(Math.cos(pa) * pr, Math.sin(pa) * pr);
+    else ctx.lineTo(Math.cos(pa) * pr, Math.sin(pa) * pr);
+  }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+/* Brighton food, drawn: striped chip cone / 99 ice cream / mince pie */
+function drawFoodIcon(kind, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.lineJoin = "round";
+  if (kind === "ice") {
+    ctx.fillStyle = "#e8a04c"; ctx.strokeStyle = "rgba(120,66,10,.45)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-8, 2); ctx.lineTo(8, 2); ctx.lineTo(0, 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = "rgba(120,66,10,.5)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(-5.4, 7.6); ctx.lineTo(5.4, 7.6); ctx.moveTo(-3, 12.6); ctx.lineTo(3, 12.6); ctx.stroke();
+    ctx.fillStyle = "#fff7ea"; ctx.strokeStyle = "rgba(150,175,195,.8)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(0, -3, 9.6, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(-4.6, 3.4, 5.2, 0, 6.29); ctx.arc(4.8, 3.2, 5, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "#8a5a2b"; ctx.lineWidth = 3.4; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(4.6, -8.6); ctx.lineTo(9.4, -17.4); ctx.stroke();
+    ctx.fillStyle = "#e04a3e"; ctx.beginPath(); ctx.arc(-3.4, -9.6, 3, 0, 6.29); ctx.fill();
+  } else if (kind === "pie") {
+    ctx.fillStyle = "#c97e35"; ctx.strokeStyle = "rgba(110,58,8,.5)"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(0, 4, 15, 10.4, 0, 0, 6.29); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#e8a95c";
+    ctx.beginPath(); ctx.ellipse(0, 1.6, 13, 8.4, 0, 0, 6.29); ctx.fill();
+    drawStarShape(0, 0.6, 6.4, "#fff3d6");
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    [[-8,-3],[8.4,-2.6],[-5.4,5.6],[6,5.8]].forEach(function (d) {
+      ctx.beginPath(); ctx.arc(d[0], d[1], 1.5, 0, 6.29); ctx.fill(); });
+  } else {
+    ctx.strokeStyle = "#f2a93b"; ctx.lineWidth = 4.6; ctx.lineCap = "round";
+    [[-7,-15,-5,-4],[-2.4,-17,-1.6,-4],[2.6,-16.6,1.8,-4],[7.4,-14,5.4,-4]].forEach(function (c) {
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[2], c[3]); ctx.stroke(); });
+    ctx.fillStyle = "#e04a3e";
+    ctx.beginPath(); ctx.moveTo(-11, -5); ctx.lineTo(11, -5); ctx.lineTo(7.6, 15.4);
+    ctx.quadraticCurveTo(7.2, 17.6, 5, 17.6); ctx.lineTo(-5, 17.6);
+    ctx.quadraticCurveTo(-7.2, 17.6, -7.6, 15.4); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(-3.6, -5); ctx.lineTo(1.4, -5); ctx.lineTo(0, 17.6); ctx.lineTo(-2.8, 17.6); ctx.closePath(); ctx.fill();
+    rr(-11, -7.6, 22, 4.4, 2.2); ctx.fill();
+  }
+  ctx.restore();
+}
 function rr(x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -1519,7 +1570,7 @@ function drawScene() {
     var treeX = wrapX(430 - cam * 0.9, 1250) - 90, treeBase = promY() + 30;
     ctx.fillStyle = "#8a5a3b"; ctx.fillRect(treeX-6, treeBase-14, 12, 16);
     [[64,0],[50,44],[36,84]].forEach(function(l){ ctx.fillStyle="#1e8a4c"; ctx.beginPath(); ctx.moveTo(treeX-l[0],treeBase-10-l[1]); ctx.lineTo(treeX,treeBase-78-l[1]); ctx.lineTo(treeX+l[0],treeBase-10-l[1]); ctx.closePath(); ctx.fill(); });
-    ctx.font="22px serif"; ctx.textAlign="center"; ctx.fillText("⭐",treeX,treeBase-168);
+    drawStarShape(treeX, treeBase - 166, 13, "#ffc53d");
     for(var tb=0;tb<16;tb++){ var tx=treeX+Math.sin(tb*2.4)*(18+(tb%4)*11), ty=treeBase-28-tb*8; ctx.fillStyle=["#ff6b5e","#ffc53d","#ff8fab","#4a90d9"][tb%4]; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=9; ctx.beginPath(); ctx.arc(tx,ty,4.2,0,6.29); ctx.fill(); }
     ctx.shadowBlur=0;
     /* fairy lights along railing */
@@ -1827,7 +1878,7 @@ function drawHuman(h) {
     }
   }
   if (h.special) { /* bonus tag, small */
-    var btag = h.hitsLeft > 0 ? "⭐+25 " + "●".repeat(h.hitsLeft) + "○".repeat(Math.max(0,h.hitsTotal-h.hitsLeft)) : "⭐ DONE!";
+    var btag = h.hitsLeft > 0 ? "+25  " + "●".repeat(h.hitsLeft) + "○".repeat(Math.max(0,h.hitsTotal-h.hitsLeft)) : "DONE!";
     ctx.font = "700 " + Math.round(14*s) + "px Fredoka, sans-serif";
     var btw = ctx.measureText(btag).width + 12*s;
     ctx.fillStyle = "rgba(255,255,255,.92)"; rr(x-btw/2, headY-52*s, btw, 19*s, 9.5*s); ctx.fill();
@@ -1857,11 +1908,9 @@ function drawHuman(h) {
   }
   /* food */
   if (h.carrier) {
-    ctx.font = Math.round(32 * s) + "px serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     var pulse=1+Math.sin(G.t*5+h.walkPhase)*0.12;
     ctx.save();ctx.globalAlpha=.85;ctx.strokeStyle="#ffc53d";ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(d.foodX,d.foodY-4*s,24*s*pulse,0,6.29);ctx.stroke();ctx.globalAlpha=.35;ctx.fillStyle="#ffe9a8";ctx.beginPath();ctx.arc(d.foodX,d.foodY-4*s,24*s*pulse,0,6.29);ctx.fill();ctx.restore();
-    ctx.fillText(h.carrier === "pie" ? "🥧" : h.carrier === "ice" ? "🍦" : "🍟", d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2);
+    drawFoodIcon(h.carrier, d.foodX, d.foodY - 4 * s + Math.sin(G.t * 4 + h.walkPhase) * 2, s);
     var tagY = headY - 40 * s + Math.sin(G.t * 4.5 + h.walkPhase) * 3.5;
     ctx.font = "700 " + Math.round(16 * s) + "px Fredoka, sans-serif";
     var tag = h.carrier === "pie" ? "+40" : h.carrier === "ice" ? "+30" : "+25";
@@ -2001,10 +2050,9 @@ function drawGull() {
   ctx.restore();
   /* dizzy stars */
   if (g.dizzy > 0) {
-    ctx.font = "17px serif"; ctx.textAlign = "center";
     for (var st = 0; st < 3; st++) {
       var sa = G.t * 7 + st * 2.1;
-      ctx.fillText("⭐", g.x + Math.cos(sa) * 30, g.y - 34 + Math.sin(sa) * 8);
+      drawStarShape(g.x + Math.cos(sa) * 30, g.y - 34 + Math.sin(sa) * 8, 8, "#ffc53d");
     }
   }
 }
@@ -2064,8 +2112,7 @@ function drawFX() {
     ctx.rotate(Math.sin(f.spin) * 0.5);
     var fs = 1 + Math.sin(Math.min(1, f.t / 0.55) * Math.PI) * 0.25;
     ctx.scale(fs, fs);
-    ctx.font = "32px serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(f.kind === "pie" ? "🥧" : f.kind === "ice" ? "🍦" : "🍟", 0, 0);
+    drawFoodIcon(f.kind, 0, 0, 1);
     ctx.restore();
   });
   /* particles */
@@ -2119,12 +2166,23 @@ function drawFX() {
     ctx.save();
     ctx.globalAlpha = a;
     ctx.font = "700 " + (f.size || 24) + "px Fredoka, sans-serif";
-    ctx.textAlign = "center";
-    ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,60,80,.55)";
-    var fy = f.y - f.t * 46;
-    ctx.strokeText(f.text, f.x, fy);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    /* clamp by measured width: a status at the screen edge (gull
+       hard right, "Dive recharging…") can never clip off-screen */
+    var ftw = ctx.measureText(f.text).width;
+    var fx = clamp(f.x, ftw / 2 + 14, Math.max(ftw / 2 + 14, W - ftw / 2 - 14));
+    var fy = clamp(f.y - f.t * 46, 24, H - 24);
+    if (f.pill) {
+      ctx.fillStyle = "rgba(13,50,71,.82)";
+      rr(fx - ftw / 2 - 13, fy - (f.size || 24) * 0.78, ftw + 26, (f.size || 24) * 1.56, (f.size || 24) * 0.78);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      ctx.lineWidth = 5; ctx.strokeStyle = "rgba(10,60,80,.55)";
+      ctx.strokeText(f.text, fx, fy);
+    }
     ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x, fy);
+    ctx.fillText(f.text, fx, fy);
     ctx.restore();
   });
 }
@@ -2170,9 +2228,9 @@ function startLoop() {
 }
 
 var TUT_TEXT = [
-  "◀ ▶ Thumb left / right",
-  "🤍 Line up the dots, tap SPLAT!",
-  "⬇️ Hold DIVE!, steer ◀ ▶, steal 🍟"
+  "Thumb left / right to steer",
+  "Line up the dots, tap SPLAT!",
+  "Hold DIVE!, steer, steal the chips"
 ];
 function tutShow() {
   var el = $("tutorial");
@@ -2189,7 +2247,7 @@ function tutAdvance() {
   if (G.tutStep >= 3) {
     tutorialDone = true;
     store("brighton_seagull_tutorial_done", "1");
-    $("tut-text").textContent = "🎉 That's it — Level 1, go!";
+    $("tut-text").textContent = "That's it — Level 1, go!";
     $("tut-skip").style.display = "none";
     $("tutorial").classList.add("show");
     burst(G.gull.x, G.gull.y, 26, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 210);
@@ -2237,15 +2295,15 @@ function startGame(practice) {
   $("drag-hint").classList.add("hide"); /* goal banner replaces hint pill */
   dragTarget = null;
   var gb = $("goal-banner");
-  gb.textContent = practice ? "🍟 Steal food · 🤍 splat everyone!"
-    : "🎯 " + G.cfg.target + " pts — steal & splat!";
+  gb.textContent = practice ? "Steal food · splat everyone!"
+    : G.cfg.target + " pts — steal & splat!";
   gb.classList.add("show");
   setTimeout(function(){ gb.classList.remove("show"); }, practice ? 1600 : 2600);
   tutShow();
   syncHUD();
   startLoop();
   requestWakeLock();
-  if (muted) { var mb=$("mute-btn"); mb.classList.remove("muted-flash"); void mb.offsetWidth; mb.classList.add("muted-flash"); addFloater(W/2, 150, "🔇 Sound OFF — tap 🔊 top right", "#ffffff", 20); }
+  if (muted) { var mb=$("mute-btn"); mb.classList.remove("muted-flash"); void mb.offsetWidth; mb.classList.add("muted-flash"); addFloater(W/2, 150, "Sound OFF — tap the speaker top right", "#ffffff", 20, true); }
   SFX.squawk();
   if (G.gull) G.gull.beak = 0.35;
 }
@@ -2297,7 +2355,10 @@ document.addEventListener("pointerdown", function (e) {
   if (!guardActive) return;
   var spark = document.createElement("div");
   spark.className = "sparkle";
-  spark.textContent = pick(["🪶", "💦", "✨", "🤍"]);
+  spark.innerHTML = pick([
+    '<svg viewBox="0 0 24 24"><path d="M19 3c-6 1-12 7-13.4 15L3 21l2.6-2.6C13.6 17 19.4 10.6 19 3z" fill="#fff" stroke="#b9d6e2"/><path d="M5 19C9 13 13 8.4 18 4.6" stroke="#9fc6d8" fill="none" stroke-width="1.6"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M12 2.5c2.4 4.6 8 6.4 8.6 11.6.6 4.8-3.4 7.4-8.6 7.4S3.8 19 4.4 14.1C5 8.9 9.6 7.1 12 2.5z" fill="#fff" stroke="#b9d6e2" stroke-width="1.6"/></svg>',
+    '<svg viewBox="0 0 24 24"><path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" fill="#ffc53d"/></svg>']);
   spark.style.left = e.clientX + "px";
   spark.style.top = e.clientY + "px";
   $("app").appendChild(spark);
@@ -2328,7 +2389,7 @@ function advanceLevel() {
   while (G.humans.length < G.cfg.humans) spawnHuman();
   var banner = $("level-banner"), game = G;
   banner.innerHTML = "Level " + G.level + " — " + G.cfg.name +
-    "<small>🎯 " + G.cfg.target + " pts" + (G.cfg.gusts ? " · 🌬️ gusts!" : "") + "</small>";
+    "<small>Target " + G.cfg.target + " pts" + (G.cfg.gusts ? " · gusts!" : "") + "</small>";
   banner.classList.add("show");
   setTimeout(function () { if (G === game) banner.classList.remove("show"); }, 1500);
   burst(G.gull.x, G.gull.y, 26, ["#ffc53d", "#ff8fab", "#37d0a5", "#ffffff"], 210);
@@ -2361,10 +2422,10 @@ function finishGame(completed) {
   /* guard phase */
   guardActive = true;
   guardUntil = performance.now() + 1500;
-  $("guard-sub").textContent = G.completed ? "All 5 levels — PIER CHAMPION! 🏆" :
-    G.level >= 4 ? "SEAGULL MENACE status! 🌪️" :
-    G.level >= 3 ? "What a cheeky seagull! 🐦" :
-    G.level >= 2 ? "Brighton will remember this! 🏖️" : "The chips mostly survived… 🍟";
+  $("guard-sub").textContent = G.completed ? "All 5 levels — PIER CHAMPION!" :
+    G.level >= 4 ? "SEAGULL MENACE status!" :
+    G.level >= 3 ? "What a cheeky seagull!" :
+    G.level >= 2 ? "Brighton will remember this!" : "The chips mostly survived…";
   $("guard-overlay").classList.add("show");
   var fill = $("guard-fill");
   fill.style.transition = "none"; fill.style.width = "0%";
@@ -2378,15 +2439,15 @@ function finishGame(completed) {
   }, 1500);
 }
 function showResults(isBest) {
-  $("results-title").textContent = G.completed ? "🏆 Pier Champion!" :
-    G.level >= 4 ? "🌪️ Seagull Menace!" :
-    G.level >= 3 ? "🏆 Top gull!" : G.level >= 2 ? "🐦 Cheeky work!" : "🍟 Chips: 1, Gull: 0";
+  $("results-title").textContent = G.completed ? "Pier Champion!" :
+    G.level >= 4 ? "Seagull Menace!" :
+    G.level >= 3 ? "Top gull!" : G.level >= 2 ? "Cheeky work!" : "Chips: 1, Gull: 0";
   $("results-score").textContent = G.score;
   $("results-sub").textContent = G.completed
     ? "Finished all 5 levels in " + fmtTime(G.finishTime || G.t) + "!"
     : "Reached Level " + G.level + " — " + Math.max(0, G.cfg.target - G.score) + " pts short of " +
       (G.level >= LEVELS.length ? "Pier Champion!" : "Level " + (G.level + 1));
-  $("new-best-wrap").innerHTML = isBest && G.score > 0 ? '<span class="new-best">⭐ New best!</span>' : "";
+  $("new-best-wrap").innerHTML = isBest && G.score > 0 ? '<span class="new-best">New best!</span>' : "";
   $("stat-splats").textContent = G.splats;
   $("stat-steals").textContent = G.steals;
   $("stat-level").textContent = G.level + "/" + LEVELS.length;
@@ -2396,8 +2457,7 @@ function showResults(isBest) {
      rank) when it lands outside the top 5 */
   var wrap = $("results-board");
   var current = G.lastRun || null;
-  wrap.innerHTML = '<p class="results-board-head">🏆 Leaderboard · ' +
-    "🐦 All scores" + '</p>' +
+  wrap.innerHTML = '<p class="results-board-head">Leaderboard · All scores</p>' +
     '<ol class="board-list" id="results-board-list"></ol><p class="board-note" id="results-board-note"></p>';
   var list = $("results-board-list"), note = $("results-board-note");
   function paintResultsBoard(remote, offline) {
@@ -2506,7 +2566,7 @@ joyEl.addEventListener("contextmenu", function(e){e.preventDefault();});
 
 var diveBtn=$("dive-btn");
 function diveOn(e){ e.preventDefault(); ensureAudio();
-  if (G && (G.diveLocked || G.diveMeter < 12)) { addFloater(G.gull.x, G.gull.y-56, "⬇️ Dive recharging…", "#ffe3a3", 20); return; }
+  if (G && (G.diveLocked || G.diveMeter < 12)) { addFloater(G.gull.x, G.gull.y-56, "Dive recharging…", "#ffe3a3", 20, true); return; }
   if(G){G.divingBtn=true;} diveBtn.classList.add("held"); SFX.whoosh(); }
 function diveOff(){ if(G){G.divingBtn=false;} diveBtn.classList.remove("held"); }
 diveBtn.addEventListener("pointerdown", diveOn);
@@ -3178,5 +3238,113 @@ start();
 .meters{margin-top:8px;padding-right:160px}
 @media(min-width:700px) and (min-height:600px){.hud{padding-top:calc(18px + env(safe-area-inset-top,0px))}
 .hud-row{padding-right:220px}.hud-score{height:60px;flex-basis:240px;font-size:27px}.meters{padding-right:220px}}
+</style>
+<style id="jjhq-brighton-hud-2126">/* Brighton HUD by construction (James 21:16 screenshot, 26 Dec):
+   root cause was a 48px pill holding two text rows AND the chrome
+   reserve applied twice (margin 172 + padding 160), squeezing the
+   pill to ~86px so Level/target/time spilled out of it. Now ONE
+   reserve: left column = viewport - left pad - pause/mute/home
+   cluster (14 + 3x48 + 2x8 + 8 gap). Pill height fits its two
+   rows; timer bar is exactly the pill's width, same left edge. */
+#screen-game .hud{--hud-col:min(238px,calc(100vw - 194px));
+ padding:calc(14px + env(safe-area-inset-top,0px)) 12px 0!important}
+#screen-game .hud-row{margin:0!important;padding:0!important;width:var(--hud-col)}
+#screen-game .hud-score{flex:none;width:100%;height:64px;display:grid;
+ grid-template-rows:31px 23px;align-content:center;justify-items:stretch;gap:1px;
+ padding:5px 13px 6px;border-radius:20px;text-align:left;
+ background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);
+ box-shadow:0 6px 18px rgba(10,14,40,.35);color:#fff}
+.hud-main{display:flex;align-items:baseline;gap:8px;min-width:0;line-height:1}
+#hud-score{font-family:"Fredoka",sans-serif;font-weight:700;font-size:29px;
+ line-height:1;font-variant-numeric:tabular-nums}
+.hud-level{margin-left:auto;font-family:"Nunito",sans-serif;font-weight:900;
+ font-size:13px;letter-spacing:.8px;text-transform:uppercase;color:#ffe3a3;white-space:nowrap}
+.hud-sub{display:flex;align-items:center;gap:10px;min-width:0;line-height:1}
+.hud-stat{display:inline-flex;align-items:center;gap:5px;font-family:"Nunito",sans-serif;
+ font-weight:900;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-stat:last-child{margin-left:auto}
+.hud-icon{width:19px;height:19px;flex:none;display:block}
+#screen-game .meters{position:relative;width:var(--hud-col);margin:8px 0 0!important;
+ padding:0!important;display:block}
+#screen-game .meter{height:16px;border:2px solid rgba(255,255,255,.65);
+ background:rgba(20,24,48,.55);box-shadow:0 4px 12px rgba(10,14,40,.30)}
+#screen-game .combo-badge{position:absolute;right:3px;top:50%;min-width:0;
+ padding:1px 8px;font-size:13px;line-height:1.25;pointer-events:none;
+ transform:translateY(-50%) scale(.7)}
+#screen-game .combo-badge.show{transform:translateY(-50%) scale(1)}
+/* pause pinned to the cluster slot by construction (updates.js
+   normaliser pins the same spot; no dependence on its timing) */
+#screen-game #pause-btn{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));
+ right:126px;z-index:90;margin:0}
+/* banners clear the pill + timer column */
+#screen-game .goal-banner,#screen-game .level-banner,
+#screen-game .tutorial,#screen-game .wind-flag{top:calc(112px + env(safe-area-inset-top,0px))}
+#jjhq-whats-new{top:calc(112px + env(safe-area-inset-top,0px))!important}
+body:has(#jjhq-whats-new) #screen-game .goal-banner,
+body:has(#jjhq-whats-new) #screen-game .level-banner,
+body:has(#jjhq-whats-new) #screen-game .tutorial,
+body:has(#jjhq-whats-new) #screen-game .wind-flag{top:calc(282px + env(safe-area-inset-top,0px))}
+/* entry + finish custom-icon rows */
+.level-line{display:inline-flex;align-items:center;gap:8px}
+.level-line .hud-icon{width:21px;height:21px}
+.stat-label{display:flex;align-items:center;justify-content:center;gap:5px}
+.stat-icon{width:17px;height:17px;flex:none;display:block}
+.pause-bars{display:inline-block;width:17px;height:20px;vertical-align:-2px;border-radius:2px;
+ background:linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 11px,var(--ink) 11px 17px)}
+.board-list .rank{color:#b97a00}
+.sparkle svg{width:26px;height:26px;display:block}
+/* controls: dive + SPLAT one size/baseline system. Same width,
+   height, icon zone, label size, bottom reserve and shadow depth;
+   charging no longer scale-pulses off the shared baseline. */
+.controls{--ctl-w:104px;--ctl-h:96px}
+@media (max-width:400px){.controls{--ctl-w:88px}}
+.right-btns{display:grid;grid-template-columns:var(--ctl-w) var(--ctl-w);gap:10px;align-items:end}
+.dive-btn,.drop-btn{width:var(--ctl-w);height:var(--ctl-h);display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-start;gap:3px;padding:8px 6px 19px;border-radius:28px}
+.dive-btn{box-shadow:0 7px 0 #d98a16,0 14px 24px rgba(160,90,0,.35)}
+.drop-btn{box-shadow:0 7px 0 var(--coral-dark),0 14px 24px rgba(224,74,62,.40)}
+.ctl-icon{height:42px;flex:none;display:grid!important;place-items:center;position:relative;z-index:2;line-height:0}
+.dive-art{width:62px;height:42px;display:block}
+.drop-btn .poo svg{width:44px;height:35px}
+.dive-btn .dive-label,.drop-btn .splat-label{font-size:22px;line-height:1;
+ font-family:"Fredoka",sans-serif;font-weight:700;position:relative;z-index:3}
+.dive-btn .dive-meter{left:10px;right:10px;bottom:8px;height:9px;z-index:2}
+.dive-btn.charging{animation:diveGlow .55s ease-in-out infinite alternate}
+@keyframes diveGlow{from{filter:saturate(.75) brightness(1.04)}to{filter:saturate(1.05) brightness(1.12)}}
+.dive-btn:active,.dive-btn.held,.drop-btn:active,.drop-btn.pressed{
+ transform:translateY(4px)}
+.dive-btn:active,.dive-btn.held{box-shadow:0 3px 0 #d98a16,0 8px 16px rgba(160,90,0,.30)}
+.drop-btn:active,.drop-btn.pressed{box-shadow:0 3px 0 var(--coral-dark),0 8px 16px rgba(224,74,62,.35)}
+.dive-btn.ready{box-shadow:0 7px 0 #d98a16,0 0 0 4px rgba(55,208,165,.75),0 14px 24px rgba(160,90,0,.35)}
+/* joystick: same bottom baseline as the buttons, custom gull knob */
+.joystick{height:var(--ctl-h)}
+.joy-knob{width:60px;height:60px;background:radial-gradient(circle at 38% 30%,#ffffff,#d9f4fc 62%,#a8dcee)}
+.joy-art{width:46px;height:39px;display:block}
+.joy-chev{position:absolute;top:50%;width:13px;height:20px;transform:translateY(-50%);
+ opacity:.85;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(10,60,80,.6))}
+.joy-chev-l{left:9px}.joy-chev-r{right:9px}
+@media (min-width:700px) and (min-height:600px){
+ #screen-game .hud{--hud-col:min(302px,calc(100vw - 244px));
+  padding:calc(18px + env(safe-area-inset-top,0px)) 20px 0!important}
+ #screen-game .hud-score{height:78px;grid-template-rows:38px 27px;padding:7px 16px;border-radius:24px}
+ #hud-score{font-size:36px}.hud-level{font-size:15px}
+ .hud-stat{font-size:17px}.hud-icon{width:22px;height:22px}
+ #screen-game .meter{height:20px}
+ #screen-game #pause-btn{top:calc(18px + env(safe-area-inset-top,0px));right:154px}
+ #screen-game .goal-banner,#screen-game .level-banner,
+ #screen-game .tutorial,#screen-game .wind-flag{top:calc(136px + env(safe-area-inset-top,0px))}
+ .controls{--ctl-w:128px;--ctl-h:114px}
+ .dive-btn,.drop-btn{padding-top:12px}
+ #jjhq-whats-new{top:calc(136px + env(safe-area-inset-top,0px))!important}
+ body:has(#jjhq-whats-new) #screen-game .goal-banner,
+ body:has(#jjhq-whats-new) #screen-game .level-banner,
+ body:has(#jjhq-whats-new) #screen-game .tutorial,
+ body:has(#jjhq-whats-new) #screen-game .wind-flag{top:calc(276px + env(safe-area-inset-top,0px))}
+ .ctl-icon{height:50px}.dive-art{width:68px;height:49px}
+ .drop-btn .poo svg{width:52px;height:41px}
+ .dive-btn .dive-label,.drop-btn .splat-label{font-size:25px}
+ .joystick{width:168px}
+ .joy-knob{width:72px;height:72px}.joy-art{width:55px;height:46px}
+}
 </style></body>
 </html>

@@ -2792,7 +2792,7 @@ document.addEventListener("click",function(e){
      Arthur the tiger    — tiny breathy chuff-puffs
      Rhodri the cheetah   — chirpy mew
      George the gorilla  — soft happy grunt */
-var audioCtx=null, masterGain=null, noiseBuffer=null, lastPlayed={}, soundOn=true;
+var audioCtx=null, masterGain=null, noiseBuffer=null, lastPlayed={}, soundOn=!(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 function ensureAudio(){
   if(!audioCtx){
     var AC=window.AudioContext||window.webkitAudioContext;
@@ -4116,5 +4116,13 @@ backdrop-filter:blur(3px) saturate(1.25);-webkit-backdrop-filter:blur(3px) satur
 @media(min-width:700px) and (orientation:portrait){.story{font-size:31px}}
 
 </style>
-<style id="jjhq-chrome-title-fix">@media(min-width:700px) and (orientation:landscape){.words{padding-top:98px}}</style></body>
+<style id="jjhq-chrome-title-fix">@media(min-width:700px) and (orientation:landscape){.words{padding-top:98px}}</style><style id="jjhq-hud-fix2">/* HUD sweep fix (26 Dec): while the Settings/page-picker (or
+   lucid) sheet is open it owns sound via its own Sound toggle and
+   close X; the fixed global mute (z99990, above the sheet) is
+   hidden so it cannot sit over the sheet header centre. Home/gear
+   already sit under the backdrop. */
+body:has(#picker-panel:not([hidden])) #jjhq-global-mute,
+body:has(#lucid-panel:not([hidden])) #jjhq-global-mute{
+ visibility:hidden!important;pointer-events:none!important}
+</style></body>
 </html>

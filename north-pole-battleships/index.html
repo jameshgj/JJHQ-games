@@ -1442,7 +1442,7 @@ function lsGet(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.pars
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function oneWord(n){return String(n||"").trim().split(/\s+/)[0].slice(0,15)}
 var me=oneWord(localStorage.getItem("jjhq_player_name")||"");
-var muted=lsGet("jjhq_bs_muted",false);
+var muted=lsGet("jjhq_bs_muted",false)||(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.toggle("on",s.id===id)});if(id!=="s-battle")hideTurnOverlays();window.scrollTo(0,0);if(typeof musicScreen==="function")musicScreen(id)}
 var lastToast={msg:"",at:0};
 function toast(msg,btn,fn){
@@ -4635,4 +4635,11 @@ html.jjhq-repaint body::after{animation:none}
 @media(min-width:700px) and (orientation:portrait){#s-lobby.on{display:flex;flex-direction:column;justify-content:center;min-height:var(--appH,100dvh)}#s-entry .heroScene .heroShip{width:min(99%,900px)}}
 @media(min-width:700px) and (orientation:landscape){#s-lobby .card{max-width:940px;margin-left:auto;margin-right:auto;width:100%}#s-lobby.on{display:flex;flex-direction:column;justify-content:center;min-height:var(--appH,100dvh)}}
 
+</style><style id="jjhq-hud-fix2">/* HUD sweep fix (26 Dec): fleet-placement header reserves the
+   full mute/Home cluster band (48px at top14 phone, 60px at top18
+   iPad) so the instruction line starts below the icons instead of
+   running underneath them. */
+#s-place .toprow{min-height:58px}
+@media(min-width:700px) and (min-height:600px){
+ #s-place .toprow{min-height:76px}}
 </style></body></html>

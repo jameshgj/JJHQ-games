@@ -136,7 +136,11 @@
   #night { background: linear-gradient(to bottom, rgba(5,8,40,.9), rgba(10,10,50,.55)); opacity: 0; z-index: 5; }
   #slowmo { background: rgba(77,232,224,.10); z-index: 6; display: none; }
   #flash { opacity: 0; z-index: 190; }
-  .target-wrap { position: absolute; left: 0; top: 0; will-change: transform; }
+  /* Clouds sit ABOVE the #night overlay (z 5) so they stay white/pale
+     moonlit at night instead of being dimmed to murk; targets (z 10)
+     still paint over them. */
+  .cloud[data-cloud] { z-index: 6; }
+  .target-wrap { position: absolute; left: 0; top: 0; z-index: 10; will-change: transform; }
   .target-btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: none; cursor: crosshair; min-height: 0; }
   .target-btn img.sprite { width: 100%; height: 100%; display: block; pointer-events: none; }
   .ring {
@@ -671,6 +675,10 @@ const MAX_HEARTS = 3;
 /* ---------------- biomes, pickaxe tiers, enchantments ---------------- */
 
 
+/* Cloud colours are ALWAYS white/light in every biome (James, 26 Dec:
+   dark brown/black blocky clouds are never acceptable, even in The
+   Nether/The End — pale peach/lavender there). At night updateSky
+   tints them pale moonlit, never dark. */
 const BIOMES = {
   plains: {
     label: "Plains", emoji: "🌳", scoreMult: 1,
@@ -704,7 +712,7 @@ const BIOMES = {
     sky: "linear-gradient(to bottom, #2b0a08 0%, #57150d 45%, #8f2410 78%, #c33d12 100%)",
     hillA: "#6e1f14", hillB: "#57150d",
     groundTop: "netherrack", groundMid: "netherrack", groundDeep: "basalt",
-    cloud: "#5a2015", ambient: "#ffb03a",
+    cloud: "#ffd9b0", ambient: "#ffb03a",
     weights: {
       netherrack: 30, quartz: 16, glowstone: 14, blaze: 30, lava: 3.4,
       grass: 0.03, dirt: 0.1, leaves: 0.03, pig: 0.15, sheep: 0.05, chicken: 0.05,
@@ -717,7 +725,7 @@ const BIOMES = {
     sky: "linear-gradient(to bottom, #07050f 0%, #140e2b 50%, #241545 82%, #33205e 100%)",
     hillA: "#2c2145", hillB: "#1e1633",
     groundTop: "endStone", groundMid: "endStone", groundDeep: "obsidian",
-    cloud: "#241545", ambient: "#c86bff",
+    cloud: "#e9e2ff", ambient: "#c86bff",
     weights: {
       endStone: 30, shulker: 30, enderman: 5, grass: 0.03, dirt: 0.08, leaves: 0.03,
       pig: 0.05, sheep: 0.05, chicken: 0.05, log: 0.05, cactus: 0.03, villager: 0.2,
@@ -1804,7 +1812,7 @@ function lsSet(key, value) { try { localStorage.setItem(key, JSON.stringify(valu
 
 var sprites = makeSprites();
 var sfx = new Sfx();
-var muted = lsGet("mbb-muted", false) === true;
+var muted = lsGet("mbb-muted", false) === true||(function(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}})();
 sfx.muted = muted;
 var best = Number(lsGet("mbb-best", 0)) || 0;
 var character = lsGet("mbb-character", "steve") === "alex" ? "alex" : "steve";
@@ -1949,7 +1957,7 @@ function arenaSize() { return { w: Math.max(200, arenaEl.clientWidth), h: Math.m
 function timeLeftMs() { return (phase === "playing" || phase === "paused") ? Math.max(0, endAt - clock) : roundSeconds(currentRound) * 1000; }
 
 /* ---------------- scenery ---------------- */
-var sunEl = null, moonEl = null, starEls = [];
+var sunEl = null, moonEl = null, starEls = [], cloudPartEls = [], cloudBaseRgb = [255, 255, 255], lastCloudNight = -1;
 function tileBg(name, size) {
   return "background-image:url(" + sprites.tiles[name] + ");background-size:" + size + "px " + size + "px;";
 }
@@ -1965,7 +1973,8 @@ function buildScenery() {
   var dark = biome === "nether" || biome === "end";
   arenaEl.style.background = spec.sky;
   sceneryEl.innerHTML = "";
-  sunEl = moonEl = null; starEls = [];
+  sunEl = moonEl = null; starEls = []; cloudPartEls = []; lastCloudNight = -1;
+  cloudBaseRgb = [1, 3, 5].map(function (i) { return parseInt(spec.cloud.slice(i, i + 2), 16); });
   var stars = [[6,8,3],[16,20,2],[27,6,3],[38,15,2],[49,9,3],[58,22,2],[67,7,2],[76,17,3],[85,10,2],[93,24,3],[12,34,2],[44,30,2],[71,33,2],[90,38,2],[33,38,3],[55,42,2]];
   stars.forEach(function (s, i) {
     var el = div("star", "left:" + s[0] + "%;top:" + s[1] + "%;width:" + s[2] + "px;height:" + s[2] + "px;opacity:0;animation-delay:" + (i * 0.23) + "s");
@@ -1982,11 +1991,11 @@ function buildScenery() {
     div("", "position:absolute;right:12%;top:7%;width:56px;height:56px;background:rgba(255,176,58,.7);box-shadow:0 0 44px 20px rgba(255,120,40,.45)");
   }
   [7, 20, 36].forEach(function (top, i) {
-    var c = div("cloud", "top:" + top + "%;animation-duration:" + (60 + i * 26) + "s;animation-delay:" + (-i * 21) + "s;opacity:" + (dark ? 0.55 : 1));
+    var c = div("cloud", "top:" + top + "%;animation-duration:" + (60 + i * 26) + "s;animation-delay:" + (-i * 21) + "s;opacity:1");
     c.dataset.cloud = "1";
-    div("", "margin-left:32px;width:80px;height:16px;background:" + spec.cloud, c);
-    div("", "width:144px;height:16px;background:" + spec.cloud, c);
-    div("", "margin-left:20px;width:96px;height:16px;background:" + spec.cloud + ";filter:brightness(.92)", c);
+    cloudPartEls.push(div("", "margin-left:32px;width:80px;height:16px;background:" + spec.cloud, c));
+    cloudPartEls.push(div("", "width:144px;height:16px;background:" + spec.cloud, c));
+    cloudPartEls.push(div("", "margin-left:20px;width:96px;height:16px;background:" + spec.cloud + ";filter:brightness(.92)", c));
   });
   if (biome === "plains") {
     var bee = div("cloud", "top:24%;animation-duration:26s;animation-delay:-9s");
@@ -2060,8 +2069,15 @@ function updateSky(nightFrac) {
   starEls.forEach(function (el) { el.style.opacity = String(starOpacity); });
   if (sunEl) { sunEl.style.transform = "translateY(" + nightFrac * 130 + "px)"; sunEl.style.opacity = String(1 - nightFrac); }
   if (moonEl) { moonEl.style.transform = "translateY(" + (1 - nightFrac) * 70 + "px)"; moonEl.style.opacity = String(nightFrac); }
-  if (!dark) {
-    sceneryEl.querySelectorAll("[data-cloud]").forEach(function (c) { c.style.opacity = String(1 - nightFrac * 0.5); });
+  /* Clouds stay light at night: tint the biome's light cloud colour
+     toward pale moonlit blue-grey (#cddbf2), fully opaque, painted
+     above the night overlay — never dimmed to grey/brown/black. */
+  if (Math.abs(nightFrac - lastCloudNight) > 0.02 || nightFrac === 0 || nightFrac === 1) {
+    lastCloudNight = nightFrac;
+    var moonlit = [205, 219, 242];
+    var rgb = cloudBaseRgb.map(function (v, i) { return Math.round(v + (moonlit[i] - v) * nightFrac); });
+    var bg = "rgb(" + rgb.join(",") + ")";
+    cloudPartEls.forEach(function (p) { p.style.background = bg; });
   }
 }
 

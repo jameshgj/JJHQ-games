@@ -398,6 +398,14 @@ function jjhqScrubbed(name){
    return !!window.JJHQNames.isScrubbed(name);
  var n=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
  return /^(test|testcaptain|testelf|testsanta|muse test|grinch|captain ?grinch|player ?60)$/.test(n);}
+/* Muse test devices (26 Dec audit): exact device ids, never the
+   Player N label (hash collisions could hit a real device).
+   89ce… = "Player 7", posted scores as "Test" on 24 Dec.
+   2c88… = "Player 50", seven level-5 Brighton completions in
+   ~3 minutes on 26 Dec — a test harness, not a person. */
+var JJHQ_TEST_DEVICES={"89ce4be1-d84a-4072-b40d-5d75a8fbff02":1,"2c88d563-54e1-46a5-87ae-ef6e5f35661a":1};
+function jjhqScrubbedRow(r){
+ return !!JJHQ_TEST_DEVICES[String(jjhqMeta(r).device_id||"")];}
 function jjhqMeta(r){var m=(r&&r.meta)||{};
  if(typeof m==="string"){try{m=JSON.parse(m)||{};}catch(e){m={};}}
  return m;}
@@ -516,7 +524,7 @@ function rowsHtml(result,rmap,mode){
   rows=rows.filter(function(r){return (Date.parse(r.played_at)||0)>=cut;});}
  var byPerson={};
  rows.filter(function(r){return r&&r.name&&isFinite(+r.score)&&
-   !jjhqScrubbed(r.name)&&
+   !jjhqScrubbed(r.name)&&!jjhqScrubbedRow(r)&&
    (!mode||jjhqHumKeep(r,mode));}).forEach(function(r){
    var dev=jjhqMeta(r).device_id,one,k;
    if(jjhqAnonName(r.name)){
@@ -958,7 +966,7 @@ try{
     '<div class="h-silly">'+esc2(h.silly||"")+'</div></div>';}).join("");
   box.hidden=false;}
  try{var c=JSON.parse(localStorage.getItem(
-   "jjhq_honours_cache_v4")||"null");
+   "jjhq_honours_cache_v10")||"null");
   if(c&&c.heroes)paint(c.heroes);}catch(e){}
  /* Recompute (same maths as homepage): best per game in 48h. */
  var SILLY={
@@ -1010,7 +1018,7 @@ try{
    if(!jjhqBrightonKeep(sc))return; /* Brighton reset epoch */
    if(String(sc._srcBoard||sc.board||"")==="fingering-it-all"&&!sc._thumbScaled){
      sc._thumbScaled=1;if(isFinite(+sc.score))sc.score=Math.round(+sc.score/25);}
-   if(!sc.name||jjhqScrubbed(sc.name))return;
+   if(!sc.name||jjhqScrubbed(sc.name)||jjhqScrubbedRow(sc))return;
    if((Date.parse(sc.played_at)||0)<cut)return;
    var dev=jjhqMeta(sc).device_id,cn,personKey;
    if(jjhqAnonName(sc.name)){
@@ -1039,7 +1047,7 @@ try{
   (playRows||[]).forEach(function(r){
    var m=r.meta||{};if(typeof m==="string"){try{m=JSON.parse(m)}catch(e){m={}}}
    if(m.kind!=="playtime-delta")return;
-   if(!r.name||(Date.parse(r.played_at)||0)<cut)return;
+   if(!r.name||jjhqScrubbedRow(r)||(Date.parse(r.played_at)||0)<cut)return;
    var cn,ptKey;
    if(jjhqAnonName(r.name)){
      if(!m.device_id||(Date.parse(r.played_at)||0)<ANON_EPOCH)return;
@@ -1070,11 +1078,23 @@ try{
     "top of "+pCrowns.crowns+(pCrowns.crowns===1?" leaderboard":" leaderboards")+
     (pCrowns.crownGames&&pCrowns.crownGames.length?
       ": "+pCrowns.crownGames.join(", "):""));
+  /* Most time restored as its own hero (James, 26 Dec: only three
+     heroes — the fourth title was dropped when Most games + time
+     combined on 26 Dec; grid was still built for four). Winner is
+     pure gameplay time in 48h, even with no scores. */
+  var pTime=Object.keys(pt).map(function(k){return pt[k];})
+    .sort(function(x,y){return y.secs-x.secs;})[0];
+  if(!pTime||!(pTime.secs>0))
+    pTime={name:pGames.name,secs:pGames.secs||0};
+  add("awardTime","Most time",pTime,
+    pTime.secs>0?fmtPlay(pTime.secs):"—",
+    pTime.secs>0?fmtPlay(pTime.secs)+" of gameplay in 48 hours"
+      :"gameplay time starts counting as you play");
   paint(heroes);
   try{var old=JSON.parse(localStorage.getItem(
-      "jjhq_honours_cache_v4")||"null")||{};
+      "jjhq_honours_cache_v10")||"null")||{};
     old.heroes=heroes;old.at=Date.now();
-    localStorage.setItem("jjhq_honours_cache_v4",JSON.stringify(old));
+    localStorage.setItem("jjhq_honours_cache_v10",JSON.stringify(old));
   }catch(e){}
  }).catch(function(){});
 })();

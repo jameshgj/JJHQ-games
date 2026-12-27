@@ -704,7 +704,7 @@ function pieceSVG(side){
    (James, 24 Dec: audio garbled): master stays modest and layers
    are distinct — wood clack for pieces, bells for Elf, formant
    ho-ho for Santa. Cue timings unchanged; live play untouched. */
-var AC=null,MASTER=null,REV=null,NOISEBUF=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"}catch(e){}
+var AC=null,MASTER=null,REV=null,NOISEBUF=null,soundOn=true;try{soundOn=localStorage.getItem("c4_sound")!=="0"&&localStorage.getItem("jjhq_sound_off")!=="1"}catch(e){}
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();
   MASTER=AC.createGain();MASTER.gain.value=1.55;
   var comp=AC.createDynamicsCompressor();comp.threshold.value=-12;
