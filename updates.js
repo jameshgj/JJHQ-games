@@ -2231,7 +2231,7 @@ else show();
     "font:700 14px/1.3 system-ui,sans-serif;color:#3a2a00;"+
     "background:linear-gradient(180deg,#ffe066,#ffb703);"+
     "box-shadow:0 3px 0 rgba(43,33,64,.35);touch-action:manipulation";
-  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":slug==="brighton-seagull"?"_e1":"")+"_a1",cached=""; /* a1: anon epoch */
+  var cacheKey="jjhq_topchip_"+slug+(slug==="humbird"?"_e3":slug==="brighton-seagull"?"_e1":slug==="fingering-it"?"_s25":"")+"_a1",cached=""; /* a1: anon epoch */
   try{cached=localStorage.getItem(cacheKey)||"";}catch(e){}
   chip.textContent=cached||"🏆 Top scorer ›";
   place(chip,0);
@@ -2292,8 +2292,10 @@ else show();
            Date.parse("2026-12-25T22:31:00Z"))return;
         n=playerLabel(dev);if(n==="Player 60")return;key="device:"+dev;
       }else{n=canon(r.name);key=n.toLowerCase();}
-      if(!best[key]||+r.score>best[key].score)
-        best[key]={name:n,score:+r.score};});
+      var scv=+r.score;
+      if(slug==="fingering-it")scv=Math.round(scv/25); /* Thumb /25 (James, 26 Dec) */
+      if(!best[key]||scv>best[key].score)
+        best[key]={name:n,score:scv};});
     var topKey=Object.keys(best).sort(function(a,b){
       return best[b].score-best[a].score;})[0];
     var top=topKey?best[topKey].name:null;

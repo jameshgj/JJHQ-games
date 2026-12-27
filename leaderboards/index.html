@@ -429,7 +429,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
 var cache={},rangeMode="all";
 function lsBoard(key){try{return JSON.parse(localStorage.getItem("jjhq_lb_"+key)||"null");}catch(e){return null}}
 function boardKey(game,board,mode){
- return game+"|"+board+"|"+(mode||"")+"|"+rangeMode+"|e5"; /* e5: Brighton reset */}
+ return game+"|"+board+"|"+(mode||"")+"|"+rangeMode+"|e6"; /* e6: Thumb /25 */}
 function fetchBoard(game,board,mode){
  /* Cached fallback (James, 25 Dec): paint last saved rows instantly,
     refresh quietly; offline with cache shows champions, not an error.
@@ -452,6 +452,9 @@ function fetchBoard(game,board,mode){
     if(game==="voice-flappy-bird-arena")
       rows=rows.filter(function(r){return jjhqHumKeep(r,mode);});
     rows=rows.filter(jjhqBrightonKeep); /* Brighton reset epoch */
+    /* Thumb Runner /25 display scale (James, 26 Dec) */
+    if(board==="fingering-it-all")rows.forEach(function(r){
+      if(isFinite(+r.score))r.score=Math.round(+r.score/25);});
     try{localStorage.setItem("jjhq_lb_"+key,JSON.stringify(rows));}catch(e){}
     return {rows:rows,offline:false};});
  return cache[key];
@@ -1003,6 +1006,8 @@ try{
    if(/^HumBird/.test(String(sc.label||""))&&
       (Date.parse(sc.played_at)||0)<HUM_EPOCH)return;
    if(!jjhqBrightonKeep(sc))return; /* Brighton reset epoch */
+   if(String(sc._srcBoard||sc.board||"")==="fingering-it-all"&&!sc._thumbScaled){
+     sc._thumbScaled=1;if(isFinite(+sc.score))sc.score=Math.round(+sc.score/25);}
    if(!sc.name||jjhqScrubbed(sc.name))return;
    if((Date.parse(sc.played_at)||0)<cut)return;
    var dev=jjhqMeta(sc).device_id,cn,personKey;

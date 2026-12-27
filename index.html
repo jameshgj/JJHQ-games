@@ -3557,6 +3557,14 @@ a.leaders-title{text-decoration:none;min-height:44px}
   function annotateScore(b,sc){
     if(!sc)return sc;
     if(b){sc.game=b.game;if(!sc.board)sc.board=b.board;}
+    /* Thumb Runner score scale (James, 26 Dec): raw board rows are
+       tens of thousands; display /25 everywhere (honours, tiles,
+       profiles) so they sit with the other games' hundreds.
+       Rows themselves are untouched — no scores lost. */
+    if(!sc._thumbScaled&&(String(sc.board||sc._srcBoard||"")==="fingering-it-all"||
+       String(sc.label||"")==="Thumb Runner"||(b&&b.board==="fingering-it-all"))){
+      sc._thumbScaled=1;
+      if(typeof sc.score==="number")sc.score=Math.round(sc.score/25);}
     if(isHumScore(sc)){
       var mode=humMode(sc);
       sc.humMode=mode;
@@ -5883,7 +5891,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v8" /* v8: Brighton reset */ /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
+    var HON_CACHE="jjhq_honours_cache_v9" /* v9: Thumb /25 */ /* v8: Brighton reset */ /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
       cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
       null;}
