@@ -80,7 +80,7 @@ text-shadow:0 0 26px rgba(255,40,60,.85),0 3px 0 rgba(0,0,0,.65)}
 letter-spacing:4px;color:#ff5560;font-size:clamp(16px,4.8vw,26px);text-shadow:0 0 18px rgba(255,0,30,.95);opacity:0}
 #warn.on{opacity:1;animation:blink .46s steps(2) infinite}
 @keyframes blink{50%{opacity:.22}}
-#pauseBtn{position:absolute;z-index:12;left:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);
+#pauseBtn{position:absolute;z-index:12;left:12px;bottom:calc(env(safe-area-inset-bottom) + 122px);
 width:50px;height:50px;border-radius:50%;border:1.5px solid rgba(255,110,120,.65);
 background:rgba(10,3,7,.72);color:#ffd9dc;font-size:16px;cursor:pointer;font-family:inherit}
 #pauseBtn[hidden]{display:none} #pauseBtn:active{transform:scale(.94)}
@@ -300,7 +300,7 @@ shards:[],boss:null,queue:[],halfDone:false,left:"forward",right:"forward",pause
 reflectWarned:false,prevScreen:"entry",kills:0};
 for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),v:rnd(.015,.14),tw:rnd(0,TAU)});
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
-function newShip(){return{x:CX,y:H*.78,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
+function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
 barrier:false,guard:0,inv:0,hurt:0,dead:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
 const unlockedCount=()=>clamp(1+Math.floor(G.score/50000),1,5);
 function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent=a;
@@ -330,7 +330,7 @@ function startArea(){const A=AREAS[G.area-1];G.mode="play";G.paused=false;G.phas
 G.areaT=0;G.waveT=1.1;G.enemies=[];G.bullets=[];G.ebullets=[];G.caps=[];G.rocks=[];
 G.boss=null;G.queue=[];G.halfDone=false;G.reflectWarned=false;
 if(!G.ship||G.ship.dead)G.ship=newShip();
-G.ship.x=CX;G.ship.y=H*.78;G.ship.inv=Math.max(G.ship.inv,1.4);
+G.ship.x=CX;G.ship.y=H-178;G.ship.inv=Math.max(G.ship.inv,1.4);
 show(null);setTheme(A.type);
 save.area=G.area;save.score=G.score;persist();
 if(G.area===1){banner("AREA 1","Xacalite: “You can never defeat me!”",2600);sfx.taunt();}
@@ -526,7 +526,7 @@ drag={id:e.pointerId,lx:e.clientX,ly:e.clientY};
 try{cv.setPointerCapture(e.pointerId)}catch(err){}});
 cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id||!G.ship)return;
 const s=G.ship,k=s.engDmg?.6:1.28,dx=(e.clientX-drag.lx)*k;
-s.x=clamp(s.x+dx,26,PW-26);s.y=clamp(s.y+(e.clientY-drag.ly)*k,H*.32,H-58);
+s.x=clamp(s.x+dx,26,PW-26);s.y=clamp(s.y+(e.clientY-drag.ly)*k,H*.30,H-138);
 s.tilt=clamp(s.tilt+dx*.004,-.34,.34);drag.lx=e.clientX;drag.ly=e.clientY;});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null;};
 cv.addEventListener("pointerup",endDrag);cv.addEventListener("pointercancel",endDrag);
@@ -699,10 +699,10 @@ if(!inside)return false;
 const hole=ell(-.38,-.10,.235,.185)||ell(.38,-.10,.235,.185)||
  ell(0,.30,.105,.17)||ell(-.58,.40,.10,.085)||ell(.58,.40,.10,.085);
 return !hole;}
-const SKULL_FACETS=(()=>{const NX=34,NY=40,pts=[];
+const SKULL_FACETS=(()=>{const NX=17,NY=21,pts=[];
 for(let j=0;j<=NY;j++){pts.push([]);
 for(let i=0;i<=NX;i++){let x=-1+2*i/NX,y=-1.05+2.1*j/NY;
-if(i>0&&i<NX&&j>0&&j<NY){x+=(hash(i*31+j*7)-.5)*.055;y+=(hash(i*17+j*41)-.5)*.055;}
+if(i>0&&i<NX&&j>0&&j<NY){x+=(hash(i*31+j*7)-.5)*.11;y+=(hash(i*17+j*41)-.5)*.11;}
 pts[j].push([x,y]);}}
 const facets=[];
 for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
@@ -734,32 +734,32 @@ poly(P(sx,sy,[[0,-1],[.55,.7],[-.5,.55]],ss,G.t*.25*(i%2?1:-1)+i),
 ctx.save();ctx.clip(skullPath(x,y,r));
 for(const f of SKULL_FACETS){
 const topLight=clamp(1.06-(f.cy+1)*.34,0,1);
-const sideLight=clamp(.82-f.cx*.30,0,1);
-let lum=clamp(.05+topLight*.42*sideLight+(f.h-.5)*.16,0,1);
+const sideLight=clamp(.95-f.cx*.55-Math.max(0,f.cy)*.18,0,1);
+let lum=clamp(.02+topLight*.34*sideLight+(f.h-.5)*.22,0,1);
 const rim=clamp((Math.abs(f.cx)-.62)*2.2,0,1)*.22;lum=clamp(lum+rim,0,1);
 const eyeDist=Math.hypot(f.cx+.38,f.cy+.10);
 const red=clamp(1-eyeDist/.85,0,1)*eyeGlow;
-let R=Math.round(46+lum*196+red*70),Gc=Math.round(56+lum*188-red*26),
-B=Math.round(76+lum*178-red*40);
+let R=Math.round(18+lum*205+red*80),Gc=Math.round(24+lum*198-red*30),
+B=Math.round(34+lum*190-red*46);
 if(flash){R=Math.min(255,R+110);Gc=Math.min(255,Gc+110);B=Math.min(255,B+110);}
 poly(f.t.map(p=>[x+p[0]*r,y+p[1]*r]),
-"rgba("+R+","+Gc+","+B+",.66)",
-"rgba(205,226,248,"+(.26+lum*.42)+")",Math.max(.5,r/300));}
+"rgba("+R+","+Gc+","+B+","+(.24+lum*.4)+")",
+"rgba(215,233,252,"+(.34+lum*.5)+")",Math.max(.7,r/210));}
 ctx.restore();
-ctx.strokeStyle=flash?"#ffffff":"rgba(232,245,255,.82)";
-ctx.lineWidth=Math.max(1.1,r/95);ctx.stroke(skullPath(x,y,r));
+ctx.strokeStyle=flash?"#ffffff":"rgba(232,245,255,.38)";
+ctx.lineWidth=Math.max(.9,r/150);ctx.stroke(skullPath(x,y,r));
 /* cheekbones + jaw rim */
 for(const sd of[-1,1]){
 line([x+sd*r*.74,y+r*.10],[x+sd*r*.44,y+r*.46],"rgba(235,246,255,.75)",Math.max(1,r/110));
 line([x+sd*r*.44,y+r*.46],[x+sd*r*.40,y+r*.82],"rgba(235,246,255,.55)",Math.max(1,r/130));}
 /* eye sockets */
 for(const sd of[-1,1]){const ex=x+sd*r*.38,ey=y-r*.10;
-ctx.beginPath();ctx.ellipse(ex,ey,r*.235,r*.185,sd*.18,0,TAU);
-ctx.fillStyle="#010208";ctx.fill();
-ctx.strokeStyle=sd<0?"rgba(255,70,82,.9)":"rgba(190,215,245,.55)";
-ctx.lineWidth=Math.max(1.1,r/105);ctx.stroke();
-ctx.beginPath();ctx.ellipse(ex,ey,r*.27,r*.22,sd*.18,Math.PI*.08,Math.PI*.62);
-ctx.strokeStyle="rgba(255,90,100,.5)";ctx.lineWidth=Math.max(1,r/150);ctx.stroke();}
+/* angular faceted socket like the mock, not an oval */
+poly([[ex-r*.23,ey-r*.08],[ex-r*.10,ey-r*.18],[ex+r*.13,ey-r*.16],[ex+r*.24,ey-r*.01],
+[ex+r*.17,ey+r*.13],[ex-r*.02,ey+r*.18],[ex-r*.19,ey+r*.11]],"#010208",
+sd<0?"rgba(255,70,82,.85)":"rgba(190,215,245,.5)",Math.max(1,r/130));
+poly([[ex-r*.27,ey-r*.10],[ex-r*.12,ey-r*.21],[ex,ey-r*.04]],"rgba(120,160,205,.16)",null);
+line([ex-r*.24,ey+r*.16],[ex+r*.18,ey+r*.17],"rgba(255,90,100,.45)",Math.max(.8,r/170));}
 /* THE red eye-bar (left eye) with horizontal flare */
 const ex=x-r*.38,ey=y-r*.10,flick=.88+.12*Math.sin(G.t*23)+.05*Math.sin(G.t*57);
 const glow=ctx.createRadialGradient(ex,ey,1,ex,ey,r*.36);
@@ -790,7 +790,7 @@ poly([[x,y+r*.13],[x+r*.05,y+r*.42],[x,y+r*.34]],"rgba(255,70,82,.18)",null);
 for(let i=0;i<9;i++){const tx=x-r*.34+i*r*.085,tw=r*.038;
 const top=y+r*.64,bot=y+r*(.94-Math.abs(i-4)*.018);
 poly([[tx-tw,top],[tx+tw,top],[tx+tw*.8,bot],[tx-tw*.8,bot]],
-"rgba(205,226,248,.26)","rgba(238,248,255,.72)",Math.max(.7,r/190));
+"rgba(160,190,225,.20)","rgba(238,248,255,.6)",Math.max(.7,r/190));
 line([tx,top+2],[tx,bot-2],"rgba(120,155,195,.6)",.8);}
 line([x-r*.42,y+r*.62],[x+r*.42,y+r*.62],"rgba(255,90,100,.85)",Math.max(1.2,r/95));
 /* red cracks */
@@ -975,13 +975,13 @@ if(mini)return;
 /* segmented boss bar under the boss (mock) */
 const bw=Math.min(PW*.72,b.fam==="Gloire"?b.r*1.7:190),bx=b.x-bw/2,
 by=b.y+(b.fam==="Gloire"?b.r*1.08:72);
-ctx.fillStyle="rgba(20,2,6,.78)";ctx.fillRect(bx-3,by-3,bw+6,15);
-ctx.strokeStyle="rgba(255,70,82,.85)";ctx.lineWidth=1.2;ctx.strokeRect(bx-3,by-3,bw+6,15);
+ctx.fillStyle="rgba(20,2,6,.78)";ctx.fillRect(bx-3,by-3,bw+6,11);
+ctx.strokeStyle="rgba(255,70,82,.85)";ctx.lineWidth=1.2;ctx.strokeRect(bx-3,by-3,bw+6,11);
 const frac=clamp(b.hp/b.maxhp,0,1),seg=24;
 for(let i=0;i<seg;i++){ctx.fillStyle=i/seg<frac?"#ff1f34":"rgba(255,60,75,.16)";
-ctx.fillRect(bx+i*(bw/seg)+1,by,bw/seg-2,9);}
+ctx.fillRect(bx+i*(bw/seg)+1,by,bw/seg-2,5);}
 ctx.fillStyle="#ffb9be";ctx.font="900 10.5px system-ui";ctx.textAlign="center";
-ctx.fillText((b.half?"MID-BOSS · ":"")+b.fam.toUpperCase()+(b.vr?" "+b.vr:""),b.x,by+27);}
+ctx.fillText((b.half?"MID-BOSS · ":"")+b.fam.toUpperCase()+(b.vr?" "+b.vr:""),b.x,by+22);}
 
 /* ===== BACKGROUNDS ===== */
 function drawBG(fullW){const FW=fullW?W:PW;
@@ -1096,39 +1096,76 @@ const vg=ctx.createRadialGradient(FW/2,H*.46,Math.min(FW,H)*.36,FW/2,H*.52,Math.
 vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,4,.52)");
 ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
 
-/* ===== HUD — stats integrated across the top, subtle left/right, no rail ===== */
-function drawHUD(){const s=G.ship,top=calcTop();
-const shade=ctx.createLinearGradient(0,0,0,top+76);
-shade.addColorStop(0,"rgba(2,1,8,.62)");shade.addColorStop(.72,"rgba(2,1,8,.28)");shade.addColorStop(1,"rgba(2,1,8,0)");
-ctx.fillStyle=shade;ctx.fillRect(0,0,W,top+76);
-line([0,top+58],[W,top+58],"rgba(255,70,82,.28)",1);
+/* ===== HUD — ALL sidebar info integrated bottom under the shuttle,
+   subtle left/right edge ticks, nothing dropped, no rail, no top band ===== */
+function drawHUD(){const s=G.ship;
+const bandH=W>=700?112:104,by=H-bandH;
+/* translucent shade over grid floor, playfield stays full-screen */
+const shade=ctx.createLinearGradient(0,by-34,0,H);
+shade.addColorStop(0,"rgba(1,1,6,0)");shade.addColorStop(.34,"rgba(1,1,6,.58)");
+shade.addColorStop(1,"rgba(1,1,6,.86)");
+ctx.fillStyle=shade;ctx.fillRect(0,by-34,W,bandH+34);
+line([0,by],[W,by],"rgba(255,70,82,.42)",1);
+for(let i=0;i<9;i++)line([24+i*(W-48)/8,by-4],[24+i*(W-48)/8,by+4],"rgba(255,70,82,.5)",1.1);
+/* subtle left/right edge frame like mock */
+for(const sd of[0,1]){const ex=sd?W-7:7;
+line([ex,H*.30],[ex,by-14],"rgba(255,70,82,.30)",1);
+for(let i=0;i<5;i++){const ty=H*.34+i*(by-H*.40)/4;
+line([ex-(sd?5:0),ty],[ex+(sd?0:5),ty],"rgba(255,70,82,.55)",1.2);}}
 ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=5;
-const lab=(t,x,y,a)=>{ctx.fillStyle="#ff6670";ctx.font="900 9.5px system-ui";ctx.textAlign=a||"left";ctx.fillText(t,x,y);};
-const num=(v,x,y,fs,a)=>{ctx.fillStyle="#f2f8ff";ctx.font="900 "+fs+"px ui-monospace,SFMono-Regular,monospace";ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
-/* left: score */
-lab("SCORE",14,top+2);num(String(G.score).padStart(6,"0"),14,top+24,21);
-lab("HI "+String(Math.max(save.best,G.score)).padStart(6,"0"),14,top+42);
-/* centre: area + progress */
-ctx.textAlign="center";ctx.fillStyle="#ff6670";ctx.font="900 9.5px system-ui";
-ctx.fillText("AREA "+String(G.area).padStart(2,"0")+" · "+AREAS[G.area-1].type.toUpperCase(),W/2,top+2);
+const lab=(t,x,y,a,col)=>{ctx.fillStyle=col||"#ff6670";ctx.font="900 9px system-ui";
+ctx.textAlign=a||"left";ctx.fillText(t,x,y);};
+const num=(v,x,y,fs,a)=>{ctx.fillStyle="#f2f8ff";
+ctx.font="300 "+fs+"px ui-monospace,SFMono-Regular,monospace";
+ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
+const wname=k=>(WEAPONS.find(w=>w[0]===k)||[])[1]||k;
+const narrow=W<520, cx=W/2;
+/* LEFT: score / hi / pilot+kills */
+lab("SCORE",14,by+18);num(String(G.score).padStart(6,"0"),13,by+42,narrow?21:25);
+lab("HI-SCORE",14,by+58);num(String(Math.max(save.best,G.score)).padStart(6,"0"),13,by+76,narrow?14:16);
+lab(playerName().toUpperCase()+" · "+G.kills+" DOWNED",14,by+94,narrow?"left":"left","#9fc2e8");
+/* CENTRE: ship diagram with wing/engine damage + both wing weapons */
+lab("SA-08",cx,by+16,"center","#9fc2e8");
+if(s){const dmg=(s.wingL?1:0)+(s.wingR?1:0)+(s.engDmg?1:0);
+drawShipIcon(cx,by+42,.62,true);
+/* damage markers on diagram */
+ctx.font="900 8px system-ui";ctx.textAlign="center";
+if(s.wingL){ctx.fillStyle="#ff4652";ctx.fillText("✕",cx-20,by+50);}
+if(s.wingR){ctx.fillStyle="#ff4652";ctx.fillText("✕",cx+20,by+50);}
+if(s.engDmg){ctx.fillStyle="#ff4652";ctx.fillText("✕",cx,by+58);}}
+drawWeaponIcon(G.left,cx-(narrow?58:76),by+40,"#8fe8ff");
+drawWeaponIcon(G.right,cx+(narrow?58:76),by+40,"#ffb9be");
+lab("L WING",cx-(narrow?58:76),by+62,"center","#8fe8ff");
+lab("R WING",cx+(narrow?58:76),by+62,"center","#ffb9be");
+ctx.fillStyle="#cfe4ff";ctx.font="800 8.5px system-ui";ctx.textAlign="center";
+ctx.fillText(wname(G.left).replace(" Beam","").replace(" Cannon","").toUpperCase(),
+cx-(narrow?58:76),by+74);
+ctx.fillText(wname(G.right).replace(" Beam","").replace(" Cannon","").toUpperCase(),
+cx+(narrow?58:76),by+74);
+const bits=[];if(s){if(s.wUp)bits.push("POWER "+(s.wUp+1));if(s.sUp)bits.push("SPEED");
+if(s.fUp)bits.push("RAPID");if(s.barrier)bits.push("BARRIER");
+if(s.guard>0)bits.push("GUARD "+s.guard);if(s.inv>2)bits.push("INVINCIBLE");}
+ctx.fillStyle=bits.length?"#ffd94d":"rgba(159,194,232,.75)";
+ctx.font="800 9px system-ui";
+ctx.fillText(bits.length?bits.join(" · "):"SYS. OK",cx,by+94);
+/* RIGHT: area/type/progress/boss, shield, hull lives */
+const rx=W-14;
+lab("AREA",rx,by+16,"right");
+num(String(G.area).padStart(2,"0"),rx-44,by+40,narrow?22:26,"right");
+lab(AREAS[G.area-1].type.toUpperCase(),rx,by+40,"right","#9fc2e8");
 const dur2=AREAS[G.area-1].type==="planet"?27:33;
 const pf=G.phase==="boss"||G.phase==="clear"?1:clamp(G.areaT/dur2,0,1);
-const bw=Math.min(150,W*.34),bx=W/2-bw/2;
-ctx.fillStyle="rgba(255,70,82,.18)";ctx.fillRect(bx,top+10,bw,5);
-ctx.fillStyle="#ff4652";ctx.fillRect(bx,top+10,bw*pf,5);
-ctx.fillStyle="#cfe4ff";ctx.font="800 10px system-ui";
-ctx.fillText(G.boss?(G.boss.half?"MID-BOSS · ":"")+G.boss.fam.toUpperCase()+(G.boss.vr?" "+G.boss.vr:""):G.phase==="clear"?"AREA CLEAR":playerName()+" · "+G.kills+" downed",W/2,top+34);
-if(s&&(s.sUp||s.fUp||s.wUp||s.barrier||s.guard>0)){ctx.fillStyle="#ffd94d";ctx.font="800 9.5px system-ui";
-const bits=[];if(s.wUp)bits.push("POWER "+(s.wUp+1));if(s.sUp)bits.push("SPEED");if(s.fUp)bits.push("RAPID");if(s.barrier)bits.push("BARRIER");if(s.guard>0)bits.push("GUARD");
-ctx.fillText(bits.join(" · "),W/2,top+50);}
-/* right: shield, hull, weapons — clear of chrome cluster (top-right buttons sit above) */
-const rx=W-14;
-lab("SHIELD",rx,top+2,"right");
+const bw=narrow?104:140,bx=rx-bw;
+ctx.fillStyle="rgba(255,70,82,.18)";ctx.fillRect(bx,by+46,bw,4);
+ctx.fillStyle="#ff4652";ctx.fillRect(bx,by+46,bw*pf,4);
+lab(G.boss?(G.boss.half?"MID-BOSS · ":"")+G.boss.fam.toUpperCase()+(G.boss.vr?" "+G.boss.vr:"")
+:G.phase==="clear"?"AREA CLEAR":"PROGRESS "+Math.round(pf*100)+"%",rx,by+60,"right","#ffb9be");
+lab("SHIELD",rx,by+74,"right","#57d8ff");
 if(s)for(let i=0;i<s.maxShield;i++){ctx.fillStyle=i<s.shield?"#57d8ff":"rgba(87,216,255,.14)";
-ctx.fillRect(rx-66+i*11,top+8,8,10);}
+ctx.fillRect(rx-104+i*11,by+66,8,9);}
+lab("HULL",rx,by+94,"right");
 if(s){const dmg=(s.wingL?1:0)+(s.wingR?1:0)+(s.engDmg?1:0);
-for(let i=0;i<3;i++)drawShipIcon(rx-12-i*26,top+34,.34,i<3-dmg);}
-drawWeaponIcon(G.left,rx-64,top+47,"#8fe8ff");drawWeaponIcon(G.right,rx-38,top+47,"#ffb9be");
+for(let i=0;i<3;i++)drawShipIcon(rx-44-i*27,by+88,.36,i<3-dmg);}
 ctx.shadowBlur=0;}
 function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){ctx.save();ctx.translate(x,y);ctx.scale(s,s);
