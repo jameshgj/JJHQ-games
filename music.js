@@ -522,7 +522,7 @@ function note(ac,dest,kind,midi,t,dur,vel){
   plp.frequency.exponentialRampToValueAtTime(Math.max(700,600+f*1.1),t+.55);
   plp.connect(dest);
   var tail=Math.max(1.1,Math.min(3.2,900/Math.max(f,80)));
-  (v<.5?[[1,.058,1],[2,.030,.72],[3.01,.016,.5],[4.02,.009,.36]]:[[1,.058,1],[2,.030,.72],[3.01,.016,.5],[4.02,.009,.36],[5.04,.005,.26],[6.27,.0028,.18]]).forEach(function(p){
+  (v<.5?[[1,.078,1],[2,.042,.72],[3.01,.023,.5],[4.02,.013,.36]]:[[1,.078,1],[2,.042,.72],[3.01,.023,.5],[4.02,.013,.36],[5.04,.0075,.26],[6.27,.004,.18]]).forEach(function(p){
    var o=osc(ac,"triangle",f*p[0],t,tail);
    var g=ac.createGain();
    g.gain.setValueAtTime(p[1]*v,t);
@@ -530,12 +530,12 @@ function note(ac,dest,kind,midi,t,dur,vel){
    g.gain.exponentialRampToValueAtTime(.0001,t+tail*p[2]);
    o.connect(g);g.connect(plp)});
   var uni=osc(ac,"sine",f,t,tail);uni.detune.value=3;
-  var ug=ac.createGain();ug.gain.setValueAtTime(.020*v,t);
+  var ug=ac.createGain();ug.gain.setValueAtTime(.028*v,t);
   ug.gain.exponentialRampToValueAtTime(.0001,t+tail*.9);
   uni.connect(ug);ug.connect(plp);
   var ham=ac.createBufferSource();ham.buffer=noiseBuf(ac);ham.loop=true;
   var hbp=ac.createBiquadFilter();hbp.type="bandpass";hbp.frequency.value=Math.min(4200,900+f*2);hbp.Q.value=1.1;
-  var hg=ac.createGain();hg.gain.setValueAtTime(.016*v,t);
+  var hg=ac.createGain();hg.gain.setValueAtTime(.026*v,t);
   hg.gain.exponentialRampToValueAtTime(.0001,t+.045);
   ham.connect(hbp);hbp.connect(hg);hg.connect(dest);
   ham.start(t);ham.stop(t+.07)}

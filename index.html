@@ -895,6 +895,10 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
  box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;
  max-height:min(540px,calc(100dvh - env(safe-area-inset-top,0px) - 84px))}
 #bellPanel h3{flex:0 0 auto}
+.bell-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto}
+.bell-head h3{margin:2px 4px 8px}
+#bellClose{width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.14);color:#fff;font-size:17px;cursor:pointer;display:grid;place-items:center;margin-bottom:6px}
+#bellClose:active{transform:scale(.94)}
 #bellPanel[hidden]{display:none}
 #bellList{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;
  overscroll-behavior:contain}
@@ -6932,7 +6936,7 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
 </script>
 
 
-<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><div id="bellList"></div><button type="button" id="bellViewAll" class="bell-viewall">View all ›</button></div>
+<div id="bellPanel" hidden role="dialog" aria-label="Notifications"><div class="bell-head"><h3>🔔 Notifications <span class="bell-new" id="bellNew"></span></h3><button type="button" id="bellClose" aria-label="Close notifications">✕</button></div><div id="bellList"></div><button type="button" id="bellViewAll" class="bell-viewall">View all ›</button></div>
 <div id="bellAll" hidden role="dialog" aria-modal="true" aria-label="All notifications"><div class="bell-all-head"><h3>🔔 All notifications</h3><button type="button" id="bellAllClose" aria-label="Close notifications">✕</button></div><div id="bellAllList"></div></div>
 <script>
 (function(){
@@ -7237,6 +7241,8 @@ window.__jjhqRecovery={pendingRequests:pendingRequests,
  document.addEventListener('jjhq-alerts',autoRefresh);
  var va=document.getElementById('bellViewAll'),allBox=document.getElementById('bellAll');
  if(va)va.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;allBox.hidden=false;render(true,true);});
+ var bc=document.getElementById('bellClose');
+ if(bc)bc.addEventListener('click',function(e){e.stopPropagation();panel.hidden=true;sessionNew={};render(false,true);});
  var ac=document.getElementById('bellAllClose');
  if(ac)ac.addEventListener('click',function(){allBox.hidden=true;render(false,true);});
  render();fetchWaves();setInterval(function(){autoRefresh();fetchWaves();},20000);

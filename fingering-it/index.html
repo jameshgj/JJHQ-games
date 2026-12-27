@@ -288,7 +288,7 @@ function halfW(d){
  else h=(W>=700?Math.max(.285-.006*t,.175):Math.max(.275-.008*t,.150))*W;           /* narrows gently, never ridiculously thin */
  h*=1+.30*restAmt(d);                            /* rest stretch: nice and wide again */
  h*=1+.05*Math.sin(d/(.7*H)*Math.PI*2);          /* breathing pinch */
- h*=1-dualAmt(d)*.16;                            /* boss lanes stay WIDE (James) */
+ h*=1-dualAmt(d)*.30;                            /* two DISTINCT tubes with a real gap (James 19:58), still wide */
  h*=1+.20*fig8Amt(d)+.14*flipAmt(d)+.28*mirrorAmt(d)+.10*undAmt(d); /* variations get room */
  h*=1-.16*spikyAmt(d);                           /* spiky walls bite (warned) */
  return Math.max(h,40+9*dualAmt(d));}
@@ -422,7 +422,7 @@ function fingerHeart(fl){ /* extra life ONLY on touching the heart
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boostPendingUntil:0,boostCdShown:0,speedWarned:{},mirrorPhase:"",mirrorOverride:null,mirrorPhaseT:0,mirrorAnimT:0,mirrorHold:false,transDots:null,transKind:"",transFrom:0,transTo:0,mergeWarned:-1,boardTop:0,boardTopName:"",particles:[],overT:0};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boostPendingUntil:0,boostCdShown:0,speedWarned:{},mirrorPhase:"",mirrorOverride:null,mirrorPhaseT:0,mirrorAnimT:0,mirrorHold:false,transDots:null,transKind:"",transFrom:0,transTo:0,transAnim:null,mergeWarned:-1,boardTop:0,boardTopName:"",particles:[],overT:0};}
 function banner(main,sub,ms,topPct){var b=$("banner");b.classList.remove("cd");
  b.style.top=topPct?topPct+"%":"";
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
@@ -431,7 +431,7 @@ var _hintCache="";
 function setHint(t){if(t!==_hintCache||$("hint").textContent!==t){_hintCache=t;$("hint").textContent=t}}
 var CD_STEP=.65; /* 3-2-1, .65s each: time to settle both thumbs (James) */
 function cdBanner(n){var b=$("banner");b.classList.add("cd");
- b.style.top=G.cdKind==="flip"?"62%":(G.cdKind==="flipback"||G.cdKind==="mirror"||G.cdKind==="mirrorback")?"30%":"";
+ b.style.top=(G.cdKind==="flip"||G.cdKind==="boss"||G.cdKind==="merge")?"62%":(G.cdKind==="flipback"||G.cdKind==="mirror"||G.cdKind==="mirrorback")?"30%":"";
  b.innerHTML=n;b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},CD_STEP*1000+120);
  tone([0,880,770,660][n]||660,.18,0,"sine",.15);}
@@ -443,6 +443,8 @@ function startCountdown(need,kind){G.cdNeed=need||2;G.cdKind=kind||(need===2?"bo
   G.cdKind==="mirror"?"Mirrored dot":
   G.cdKind==="mirrorback"?"Dot":
   G.cdKind==="revive"?(G.cdNeed===1?"Dot":"Both dots"):
+  G.cdKind==="boss"?"Thumbs UP — hold the dots":
+  G.cdKind==="merge"?"Thumb UP — hold the dot":
   G.cdNeed===1?"Dot":"Both dots";
  cdBanner(3);}
 function resumeSpotList(){return Object.keys(G.resumeSpots).map(function(k){return G.resumeSpots[k];});}
@@ -460,7 +462,7 @@ function clearTransDots(){G.transDots=null;G.transKind="";G.transFrom=0;G.transT
 function dotForLane(lane){if(!G.transDots)return null;
  for(var i=0;i<G.transDots.length;i++)if(G.transDots[i].lane===lane)return G.transDots[i];
  return null;}
-function awaitingPlacement(){return !!(G&&(G.cdUntil||G.gateHold||G.mergeHold||
+function awaitingPlacement(){return !!(G&&(G.cdUntil||G.transAnim||G.gateHold||G.mergeHold||
  G.flipHold||G.mirrorHold||G.reviveHold||resumeSpotList().length));}
 function scoreNow(){return Math.round(G.progress/22)+G.bonus;}
 var _hudCache={};
@@ -509,7 +511,7 @@ function crashOut(){
   $("hint").hidden=false;
   setHint(rAmt>.3?"Both thumbs — dots":"Extra life — dot");
   hud();return;}
- G.over=true;G.running=false;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;crash();derezz();
+ G.over=true;G.running=false;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;G.boostPendingUntil=0;$('hint').hidden=true;$('banner').classList.remove('on');crash();derezz();
  for(var pi=0;pi<36;pi++)G.particles.push({x:W/2+(Math.random()-.5)*W*.7,
   y:anchorY()+(Math.random()-.5)*220,vx:(Math.random()-.5)*260,
   vy:-40-Math.random()*220,s:2+Math.random()*5,t:G.t,
@@ -608,6 +610,26 @@ function loop(ts){
  /* once progress itself agrees with the override, hand control back */
  if(G.flipOverride!==null&&!G.flipPhase&&
     Math.abs(flipAmt(G.progress)-G.flipOverride)<.02)G.flipOverride=null;
+ /* Staged tube handoff (James, 26 Dec 19:58): reach the end of
+    one tube, the NEW tube comes out (world animates forward,
+    fingers off, no collision), THEN thumbs move UP the screen
+    onto dots inside the new tube. Dots sit in the tube as drawn
+    at that exact distance; countdown does not move the world,
+    so a frozen thumb can never be swept off its tube. */
+ if(G.transAnim){var ta=G.transAnim,tu=Math.min(1,(G.t-ta.t0)/ta.dur);
+  G.progress=ta.from+(ta.to-ta.from)*(tu*tu*(3-2*tu));
+  if(tu>=1){G.transAnim=null;
+   var dotY=anchorY()-.26*H,dotD=G.progress+.26*H;
+   if(ta.kind==="split"){
+    setTransDots("split",[-1,1].map(function(lane){
+     return{lane:lane,x:centerX(dotD,lane),y:dotY};}),G.progress,G.progress);
+    var bp2=bossPhaseAt(bossStartAt(ta.boss));
+    banner("BOSS "+(ta.boss+1)+" · "+bp2.name,"",60000);
+    $("hint").hidden=false;setHint("Move thumbs UP — dots");ding(4);}
+   else{
+    setTransDots("merge",[{lane:0,x:centerX(dotD,0),y:dotY}],G.progress,G.progress);
+    banner("MERGE","",60000);
+    $("hint").hidden=false;setHint("Move one thumb UP — dot");ding(5);}}}
  if(amt>.45)G.wasBoss=true;
  /* MERGE telegraph + hold BEFORE the lanes converge (James,
     26 Dec 19:31: merging 2->1 was unclear and caused crashes).
@@ -627,12 +649,12 @@ function loop(ts){
   G.cdUntil=0;G.cdShown=0;
   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
   G.fingers={};fl=[];
-  setTransDots("merge",[{lane:0,x:centerX(bEnd+.05*H,0),y:anchorY()}],
-   G.progress,bEnd+.05*H);
+  G.transDots=null;G.transKind="merge";G.transFrom=G.progress;G.transTo=G.progress;
+  G.transAnim={kind:"merge",from:G.progress,to:bEnd+.10*H,t0:G.t,dur:1.25};
   ding(5);
-  banner("MERGE","One thumb — centre dot",60000);
+  banner("END OF DOUBLE TUBE","Single tube coming out…",60000);
   $("hint").hidden=false;
-  setHint("One thumb — centre dot");}
+  setHint("Watch — single tube");}
  else if(G.wasBoss&&amt<.08&&G.started&&!G.over&&!G.mergeHold){
   /* fallback: somehow past the merge (revive/warp) */
   G.wasBoss=false;G.mergeHold=true;clearResumeSpots();G.gateStage=0;G.running=false;G.cdUntil=0;G.cdShown=0;
@@ -665,14 +687,13 @@ function loop(ts){
    setTransDots("split",[-1,1].map(function(lane){
     return{lane:lane,x:centerX(G.progress,lane),y:anchorY()};}),
     G.progress,G.progress);}
-  else setTransDots("split",[-1,1].map(function(lane){
-    return{lane:lane,x:centerX(splitTo,lane),y:anchorY()};}),
-   G.progress,splitTo);
-  banner("BOSS "+(nbIdx+1)+" · "+bp.name,"Two thumbs",60000);
+  else{G.transDots=null;G.transKind="split";G.transFrom=G.progress;G.transTo=G.progress;
+   G.transAnim={kind:"split",from:G.progress,to:nbStart+.45*H,t0:G.t,dur:1.25,boss:nbIdx};
+   banner("END OF TUBE","Double tube coming out…",60000);
+   $("hint").hidden=false;setHint("Watch — double tube");}
   saber();
   if(window.JJHQMusic){JJHQMusic.setTheme(bp.theme);G.bossMusic=true;}
-  $("hint").hidden=false;
-  setHint("Both thumbs — dots");}
+  if(amt>.18){$("hint").hidden=false;setHint("Both thumbs — dots");}}
  if(amt<.08&&G.gateStage===2)G.gateStage=0; /* boss over: re-arm for next */
  G.gateHold=(G.gateStage===1);
  /* 3-2-1 unpause: fingers FROZEN to their rings (pointermove
@@ -818,18 +839,22 @@ function loop(ts){
  /* hint text by phase */
  if(G.started&&!G.over){
   if(G.cdUntil){$("hint").hidden=false;
-   $("hint").textContent=G.cdKind==="flip"?"TOP dot":
+   $("hint").textContent=G.cdKind==="boss"?"Thumbs UP — hold the dots":
+   G.cdKind==="merge"?"Thumb UP — hold the dot":
+   G.cdKind==="flip"?"TOP dot":
     G.cdKind==="flipback"?"BOTTOM dot":
     G.cdKind==="mirror"?"Mirrored dot":
     G.cdKind==="mirrorback"?"Dot":
     G.cdKind==="merge"?"Centre dot":
     G.cdNeed===1?"Dot":"Both dots";}
+  else if(G.transAnim){$("hint").hidden=false;
+   setHint(G.transAnim.kind==="split"?"Watch — double tube":"Watch — single tube");}
   else if(G.mergeHold){$("hint").hidden=false;
-   setHint("One thumb — centre dot");}
+   setHint("Move one thumb UP — dot");}
   else if(G.reviveHold){$("hint").hidden=false;
    setHint("Extra life — dot");}
   else if(G.gateHold){$("hint").hidden=false;
-   setHint("Both thumbs — dots");}
+   setHint("Move thumbs UP — dots");}
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
    setHint("Stay in the glow");}
   else if(resumeSpotList().length&&!G.cdUntil){$("hint").hidden=false;
@@ -1097,7 +1122,7 @@ function draw(){
   ctx.beginPath();pp.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
   ctx.strokeStyle=pair[1];ctx.lineWidth=5;ctx.setLineDash([2,15]);
   ctx.lineDashOffset=-(G.progress%17);ctx.shadowColor=pair[1];ctx.shadowBlur=0;ctx.stroke();
-  ctx.setLineDash([]);ctx.lineWidth=3.5;ctx.globalAlpha=Math.max(0,Math.min(1,(amtA-.55)/.45))*.8;
+  ctx.setLineDash([]);ctx.lineWidth=4;ctx.globalAlpha=Math.max(0,Math.min(1,(amtA-.2)/.5))*.9;
   ctx.beginPath();pp.forEach(function(q,i){var x=q[0]-pair[0]*q[2];i?ctx.lineTo(x,q[1]):ctx.moveTo(x,q[1]);});
   ctx.stroke();ctx.restore();});}
  /* spiky walls: teeth on both edges through the spiky stretch */
@@ -1338,18 +1363,18 @@ function draw(){
    var sy2=anchorY(),cx1=centerX(G.transFrom,0);
    G.transDots.forEach(function(dt){
     var col=dt.lane<0?"#22d3ee":"#f472b6";
-    arrow(cx1,sy2-215,dt.x,dt.y-72,col);
+    arrow(cx1,sy2-30,dt.x,dt.y+78,col);
     pill(dt.lane<0?"LEFT THUMB":"RIGHT THUMB",dt.x,dt.y-118,col);});}
   if(G.mergeHold&&G.transDots){ /* merge hold: converging arrows */
    var dt0=G.transDots[0],sy3=anchorY();
    [-1,1].forEach(function(lane){
     var col=lane<0?"#22d3ee":"#f472b6";
-    arrow(centerX(G.transFrom,lane),sy3-215,dt0.x,dt0.y-72,col);});
+    arrow(centerX(G.transFrom,lane),sy3-30,dt0.x,dt0.y+78,col);});
    pill("ONE THUMB",dt0.x,dt0.y-118,"rgba(251,191,36,.9)");}
  })();
  /* start / boss-gate dots */
  var amt=dualAmt(G.progress);
- if((!G.started||G.gateHold||G.reviveHold||G.mergeHold)&&!G.flipPhase&&!G.mirrorPhase){
+ if((!G.started||G.gateHold||G.reviveHold||G.mergeHold)&&!G.transAnim&&!G.flipPhase&&!G.mirrorPhase){
   var sy=yAtDist(G.progress);
   var dotList=G.transDots?G.transDots:
    ((!G.mergeHold&&amt>.12)?[-1,1]:[0]).map(function(lane){
@@ -1371,7 +1396,7 @@ function draw(){
    var firstSplit=G.transKind==="split"&&bossIdxAt(G.transTo)<=0;
    for(var rp=0;rp<(firstSplit?3:2);rp++){
     var ph2=((G.t*.9)+rp/(firstSplit?3:2))%1;
-    ctx.beginPath();ctx.arc(sx,sy,64+ph2*(firstSplit?46:30),0,7);
+    ctx.beginPath();ctx.arc(sx,sy,64+ph2*(firstSplit?26:18),0,7);
     ctx.strokeStyle=lane<0?"rgba(34,211,238,":"rgba(244,114,182,";
     if(lane===0)ctx.strokeStyle="rgba(167,139,250,";
     ctx.strokeStyle+=(0.55*(1-ph2))+")";ctx.lineWidth=4;ctx.stroke();}
@@ -1451,6 +1476,7 @@ cv.addEventListener("pointerdown",function(e){
  var amt=dualAmt(G.progress),need=G.mergeHold?1:((G.gateHold||amt>.12||(G.reviveHold&&G.transDots&&G.transDots.length===2))?2:1);
  if(fingerList().length>=need)return;
  var x=e.clientX,y=e.clientY;
+ if(G.transAnim){banner("Wait for the dots","New tube coming out…",1500);return;}
  /* No finger accepted while the world is turning. */
  if(G.flipPhase==="prep"||G.flipPhase==="turning"||
     G.flipPhase==="backprep"||G.flipPhase==="backturning"||
@@ -1683,7 +1709,7 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
  demoDone:G.demoDone,mergeHold:G.mergeHold,gateStage:G.gateStage,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,
  flipPhase:G.flipPhase,flipNow:+flipNow().toFixed(3),mirrorPhase:G.mirrorPhase,mirrorNow:+mirrorNow().toFixed(3),boostPending:G.boostPendingUntil?Math.max(0,+(G.boostPendingUntil-G.t).toFixed(2)):0,
- transDots:G.transDots?G.transDots.map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,transKind:G.transKind,cdKind:G.cdKind,resumeSpots:resumeSpotList().map(function(sp){return{x:Math.round(sp.x),y:Math.round(sp.y),lane:sp.lane};}),
+ transAnim:!!G.transAnim,transDots:G.transDots?G.transDots.map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,transKind:G.transKind,cdKind:G.cdKind,resumeSpots:resumeSpotList().map(function(sp){return{x:Math.round(sp.x),y:Math.round(sp.y),lane:sp.lane};}),
  high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},

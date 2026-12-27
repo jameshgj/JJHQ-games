@@ -338,6 +338,20 @@ var UPDATES={
    gingerbread home / back / gear hit the card). Every floating top
    card (what's-new, turn toast, wave toast) starts below the header
    row instead; X / reply dismissal unchanged. */
+/* No text selection / long-press callout anywhere (James, 26 Dec
+   19:59: "clicking screen selects text now"). Games + homepage.
+   Inputs/textareas and explicit copy-me spans stay selectable. */
+(function(){
+  var st=document.createElement("style");st.id="jjhq-no-select";
+  st.textContent="html,body,*{-webkit-user-select:none!important;user-select:none!important;"+
+   "-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent}"+
+   "input,textarea,select,[contenteditable='true'],.share-fallback span{"+
+   "-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important}";
+  (document.head||document.documentElement).appendChild(st);
+  document.addEventListener("selectstart",function(e){
+    if(e.target&&e.target.closest&&e.target.closest("input,textarea,select,[contenteditable='true']"))return;
+    e.preventDefault();},true);
+})();
 (function(){
   var st=document.createElement("style");st.id="jjhq-topcard-clear";
   st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto}"+

@@ -2863,13 +2863,13 @@ function initGame(hooks) {
   var TAP_DIFFS = {
     kid:    { speed: 130, per: 1.6, cap: 185, gapFrac: 0.36,  gapMin: 205, gapMax: 300,
               spacingMin: 400, spacingMax: 500, spacingFrac: 1.00, firstDelay: 2.2,
-              gravityFrac: 1.85, flapFrac: 0.58, maxFallFrac: 0.85 },
+              gravityFrac: 2.18, flapFrac: 0.63, maxFallFrac: 0.90 },
     easy:   { speed: 155, per: 2.0, cap: 230, gapFrac: 0.31,  gapMin: 178, gapMax: 272,
               spacingMin: 350, spacingMax: 440, spacingFrac: 0.90, firstDelay: 1.9,
-              gravityFrac: 2.05, flapFrac: 0.62, maxFallFrac: 0.92 },
+              gravityFrac: 2.42, flapFrac: 0.68, maxFallFrac: 0.97 },
     normal: { speed: 195, per: 2.8, cap: 265, gapFrac: 0.27,  gapMin: 158, gapMax: 232,
               spacingMin: 315, spacingMax: 405, spacingFrac: 0.82, firstDelay: 1.4,
-              gravityFrac: 2.25, flapFrac: 0.66, maxFallFrac: 1.00 }
+              gravityFrac: 2.66, flapFrac: 0.72, maxFallFrac: 1.05 }
   };
   var difficulty = 'easy';
   function diff() {
@@ -3313,7 +3313,7 @@ function initGame(hooks) {
       return audioCtx.resume().then(function () {
         var source = audioCtx.createMediaStreamSource(stream);
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 2048;
+        analyser.fftSize = 1024; /* 21ms window: voice onset reaches the bird ~2x sooner */
         source.connect(analyser);
         timeBuf = new Float32Array(analyser.fftSize);
         micOn = true; micBusy = false;
@@ -3376,13 +3376,17 @@ function initGame(hooks) {
      (full climb at 2.2x hover, full sink at 0.42x). Silence falls
      gently at 0.20 screen-heights/s. A 280ms dropout hold keeps the
      last target through brief gaps between sounds. */
+  /* Feel pass (James, 26 Dec 19:56: voice "doesn't do much"):
+     narrower deadband, full climb at 1.9x hover (was 2.2x),
+     stronger max climb/sink, faster smoothing. Loudness only —
+     pitch never controlled the bird. */
   var VOL = {
-    deadLow: 0.80, deadHigh: 1.25,
-    fullClimb: 2.2, fullSink: 0.42,
-    maxFrac: 0.38, silenceFrac: 0.20,
-    holdMs: 280, smoothTau: 0.09
+    deadLow: 0.85, deadHigh: 1.18,
+    fullClimb: 1.9, fullSink: 0.50,
+    maxFrac: 0.46, silenceFrac: 0.22,
+    holdMs: 240, smoothTau: 0.05
   };
-  var GATE_BANDS = { loud: [1.5, 2.6], quiet: [0.42, 0.72] };
+  var GATE_BANDS = { loud: [1.35, 2.3], quiet: [0.50, 0.78] };
 
   function volumeTargetFrac(ratio) {
     if (!(ratio > 0)) return VOL.silenceFrac;
@@ -4119,7 +4123,7 @@ function initGame(hooks) {
   }
   function flyBird(dt, now, ctrl, gentle) {
     if (ctrl && !(now < graceUntil && ctrl.mode !== 'sound')) {
-      bird.vy += (ctrl.vyFrac * H - bird.vy) * Math.min(1, dt * 5);
+      bird.vy += (ctrl.vyFrac * H - bird.vy) * Math.min(1, dt * 8); /* snappier lift response */
       if (ctrl.mode === 'sound') graceUntil = 0;
     } else if (now < graceUntil) {
       bird.vy *= Math.pow(0.001, dt);
@@ -4162,6 +4166,8 @@ function initGame(hooks) {
       updateMicUI();
     }
     bird.vy = tapFlapVelocity();
+    bird.y += bird.vy * 0.016; /* instant response: no dead frame after the tap */
+    bird.wing += 2.2;
     flaps++;
     sfxFlap();
   }
