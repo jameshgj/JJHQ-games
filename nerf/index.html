@@ -763,6 +763,162 @@ body.nerf-needs-landscape{--bottom-reserve:10px}
   .meter-row{margin:5px 0}.status-line{min-height:40px;padding:7px 12px}
 }
 </style>
+
+<style id="nerf-preview-first">
+/* ===== Preview-first corners + hand-shadow hits (James, 26 Dec 2026) =====
+   The white wall rectangle stays FULL screen in mirror setup, exactly the
+   size it is in play, so the corners you drag still match when the game
+   starts. The live camera preview is a big overlay card on top of it:
+   drag corners 1-4 (or the white edge pills) in the preview onto the
+   matching corners of the white rectangle as the camera sees them. */
+.cam-live{position:absolute;left:8px;top:8px;z-index:6;background:#dc2626;color:#fff;
+  font-weight:900;font-size:12px;letter-spacing:.6px;border-radius:999px;padding:4px 10px;
+  pointer-events:none;box-shadow:0 3px 10px #000a}
+.corner-edge{position:absolute;width:46px;height:30px;margin:-15px 0 0 -23px;border-radius:999px;
+  background:#ffffff;color:#0a1030;border:3px solid #0a1030;z-index:4;display:grid;place-items:center;
+  font-weight:900;font-size:16px;line-height:1;touch-action:none;cursor:grab;opacity:.94;
+  box-shadow:0 3px 10px #0009}
+.corner-edge.locked{opacity:.45}
+#wallScreen.mirror-setup-mode{flex-direction:column}
+#wallScreen.mirror-setup-mode #playRect{flex:1;width:100%}
+/* Inset from every edge so all four numbered wall corners stay visible
+   around the card — those are what you drag onto in the preview. */
+#mirrorSetup{position:absolute;left:58px;top:52px;bottom:10px;z-index:20;
+  width:min(640px,calc(100vw - 150px));overflow:visible}
+#mirrorSetup .card{position:relative;height:100%;padding:10px 12px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr);
+  grid-template-rows:auto auto auto auto auto 1fr auto auto;column-gap:12px;row-gap:5px;
+  background:rgba(13,20,56,.96);box-shadow:0 18px 44px #000c}
+#mirrorSetup .wiz-dots{display:none}
+#mirrorSetup .wiz-step-label{display:none}
+#mirrorSetup h2{grid-column:2;font-size:19px;margin:0;line-height:1.15}
+#mirrorSetup p{grid-column:2;font-size:12.5px;line-height:1.35;margin:0}
+#mirrorSetup .cam-box{grid-column:1;grid-row:1/-1;align-self:center;justify-self:center;
+  --cam-maxh:calc(100dvh - 92px);max-height:calc(100dvh - 92px);width:100%}
+#mirrorSetup .note{grid-column:2}
+#mirrorSetup .cam-debug{grid-column:2;font-size:10.5px;padding:4px 8px;margin-top:0}
+#mirrorSetup[data-phase="corners"] .cam-debug{display:none}
+#mirrorSetup #mirrorSensBlock{grid-column:2}
+#mirrorSetup .meter-row{margin:2px 0}
+#mirrorSetup .sens-labels{display:none}
+#mirrorSetup input[type=range]{min-height:36px}
+#mirrorSetup .setup-btns{grid-column:2;margin-top:2px;flex-wrap:nowrap;align-self:end}
+#mirrorSetup .setup-btns button{flex:1 1 0;min-height:48px;font-size:14.5px;padding:8px 5px}
+#mirrorSetup .setup-btns:last-child button{flex:1 1 0;min-height:40px;font-size:12.5px}
+#mirrorSetup[data-phase="ready"]{width:min(430px,calc(100vw - 150px))}
+#mirrorSetup[data-phase="ready"] .card{grid-template-columns:1fr}
+#mirrorSetup[data-phase="ready"] h2,#mirrorSetup[data-phase="ready"] p,
+#mirrorSetup[data-phase="ready"] .setup-btns{grid-column:1}
+body:has(#wallScreen.mirror-setup-mode) #jjhq-global-mute,
+body:has(#wallScreen.mirror-setup-mode) #entryGear,
+body:has(#wallScreen.mirror-setup-mode) .jjhq-home{visibility:hidden!important;pointer-events:none!important}
+@media(orientation:landscape) and (max-height:560px){
+  /* Wizard camera steps: preview is the hero, words/controls in the side column */
+  .wizard:has(.cam-box){grid-template-columns:1.35fr .65fr}
+  .wizard:has(.cam-box) .wiz-instruction{font-size:22px}
+  .wizard:has(.cam-box) .wiz-sub{font-size:13px;margin-bottom:4px}
+  .wiz-body .cam-box{--cam-maxh:40dvh;max-height:40dvh}
+  .wizard:has(.cam-box) .wiz-step-label{display:none}
+  .wizard:has(.cam-box) .wiz-dots{margin-bottom:2px}
+  .wizard:has(.cam-box) .wiz-extra{align-self:stretch;justify-content:center;gap:8px}
+  .wizard:has(.cam-box) .wiz-extra .wiz-status{margin-top:0;font-size:13.5px}
+  .wizard:has(.cam-box) .wiz-extra .cam-debug{margin-top:0}
+  .wizard:has(.cam-box) .wiz-extra .meter-row{margin:2px 0}
+  .wizard:has(.cam-box) .wiz-extra .sens-labels{display:none}
+  /* Phone referee: preview left, controls right, one screen */
+  #phoneScreen .wrap{display:grid;grid-template-columns:1.35fr .65fr;column-gap:14px;align-items:start;
+    height:100dvh;overflow:hidden;padding:8px 12px}
+  #phoneScreen .phone-head{grid-column:1/-1;flex-wrap:nowrap;padding-right:178px;margin-bottom:4px}
+  #phoneScreen .phone-head h2{font-size:21px;white-space:nowrap}
+  #phoneScreen .conn-pill{font-size:12px;padding:4px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #phoneScreen .room-code{font-size:17px;white-space:nowrap}
+  #phoneScreen .big-ready{grid-column:1/-1;font-size:19px;padding:4px;margin:2px 0}
+  #phoneScreen .mini-scores{grid-column:1/-1;margin:2px 0;min-height:0}
+  #phoneScreen .mini-scores:empty{display:none}
+  #phoneScreen #phoneCamBox{grid-column:1;grid-row:4/span 7;--cam-maxh:52dvh;max-height:52dvh;align-self:center}
+  #phoneScreen .ref-bar,#phoneScreen .meter-row,#phoneScreen .cam-debug,
+  #phoneScreen .status-line,#phoneScreen .guard-progress{grid-column:2}
+  #phoneScreen .ref-bar button{flex:1 1 70px;font-size:15px;padding:10px 6px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  #mirrorSetup{width:calc(100vw - 20px)}
+  #mirrorSetup .cam-box{--cam-maxh:38dvh;max-height:38dvh}
+}
+</style>
+
+<style id="nerf-preview-fit">
+/* Fit pass: every landscape setup screen on one screen, nothing clipped */
+#mirrorSetup h2{font-size:17.5px}
+#mirrorSetup p{font-size:12px;line-height:1.3}
+#mirrorSetup .cam-debug{font-size:10px;line-height:1.35}
+#mirrorSetup .setup-btns button{min-height:44px}
+#mirrorSetup .setup-btns:last-child button{min-height:36px}
+#mirrorSetup input[type=range]{min-height:30px}
+@media(orientation:landscape) and (max-height:560px){
+  .wizard:has(.cam-box) .wiz-dots{display:none}
+  .wizard:has(.cam-box) .wiz-instruction{font-size:21px;margin-bottom:2px}
+  .wizard:has(.cam-box) .wiz-sub{font-size:12.5px;line-height:1.3}
+  .wizard:has(.cam-box) .wiz-body{align-self:start}
+  .wizard:has(.cam-box) .wiz-extra{gap:6px;justify-content:start}
+  .wizard:has(.cam-box) .wiz-extra .wiz-status{font-size:12.5px;padding:7px 10px;line-height:1.35}
+  .wizard:has(.cam-box) .wiz-extra .cam-debug{font-size:10px;line-height:1.35;padding:5px 8px}
+  .wizard:has(.cam-box) .wiz-extra button{min-height:44px;font-size:15px}
+  .wizard:has(.cam-box) .wiz-nav button{min-height:44px}
+  #phoneScreen .phone-head{height:42px}
+  #phoneScreen .phone-head button{min-height:40px;padding:6px 12px;white-space:nowrap}
+  #phoneScreen #phoneCamBox{--cam-maxh:46dvh;max-height:46dvh;align-self:start}
+  #phoneScreen .ref-bar{margin:4px 0;gap:7px}
+  #phoneScreen .ref-bar button{min-height:44px;font-size:14.5px}
+  #phoneScreen .meter-row{margin:3px 0;font-size:14px}
+  #phoneScreen input[type=range]{min-height:32px}
+  #phoneScreen .cam-debug{font-size:10px;line-height:1.35;padding:5px 8px;margin-top:4px}
+  #phoneScreen .status-line{min-height:36px;font-size:13px;padding:6px 10px}
+}
+</style>
+
+<style id="nerf-preview-fit2">
+#mirrorSetup .card{row-gap:4px}
+#mirrorSetup[data-phase="test"] h2{font-size:16.5px}
+#mirrorSetup[data-phase="test"] p{font-size:11.5px}
+#mirrorSetup .cam-debug{font-size:9.5px}
+@media(orientation:landscape) and (max-height:560px){
+  .wizard:has(.cam-box) .wiz-instruction,.wizard:has(.cam-box) .wiz-sub{padding-right:178px}
+  .wizard:has(.cam-box) .wiz-extra{display:grid;grid-template-columns:1fr 1fr;align-content:start}
+  .wizard:has(.cam-box) .wiz-extra>*{grid-column:1/-1}
+  .wizard:has(.cam-box) .wiz-extra>button{grid-column:auto}
+  .wizard:has(.cam-box) .wiz-extra .meter-row{font-size:14px}
+  .wizard:has(.cam-box) .wiz-extra input[type=range]{min-height:30px}
+  #phoneScreen #phoneCamBox{align-self:start!important;margin-top:2px}
+  #phoneScreen .ref-bar button{min-height:44px;padding:5px}
+  #phoneScreen .meter-row{font-size:13px}
+  #phoneScreen .status-line{font-size:12.5px;min-height:34px}
+}
+</style>
+
+<style id="nerf-preview-fit3">
+#mirrorSetup[data-phase="test"] .setup-btns{flex-wrap:wrap}
+#mirrorSetup[data-phase="test"] .setup-btns button{flex:1 1 42%}
+#mirrorSetup .meter-row{font-size:13px;gap:7px}
+#mirrorSetup .meter-row input{min-width:0}
+@media(orientation:landscape) and (max-height:560px){
+  #phoneScreen .wrap{position:relative}
+  #phoneScreen #phoneCamBox{position:absolute;left:12px;top:96px;width:min(54vw,calc(52dvh*var(--cam-ratio,1.7778)))}
+}
+</style>
+
+<style id="nerf-preview-fit4">
+#mirrorSetup[data-phase="test"] .setup-btns{flex-wrap:nowrap}
+#mirrorSetup[data-phase="test"] .setup-btns button{flex:1 1 0;min-width:0;font-size:12.5px;padding:6px 2px}
+@media(orientation:landscape) and (max-height:560px){
+  #phoneScreen #phoneCamBox{grid-area:auto}
+}
+</style>
+
+<style id="nerf-preview-fit5">
+@media(orientation:landscape) and (max-height:560px){
+  #phoneScreen .status-line{position:absolute;grid-area:auto;left:12px;bottom:8px;width:min(54vw,430px)}
+}
+</style>
 </head>
 <body>
 <a class="jjhq-home" href="https://jameshgj.github.io/JJHQ-games/" aria-label="Home — back to JJHQ games and books" title="Home — JJHQ games &amp; books"><svg class="jjhq-ginger-home" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M7 21 24 6l17 15-3.2 3.4L24 12.2 10.2 24.4Z" fill="#7a3b16"/><path d="M7 21 24 6l17 15-2.4 2.6c-2.8-2.7-5-2.7-7.4-.4-2.3 2.2-4.5 2.2-7.2-.3-2.7 2.5-4.9 2.5-7.2.3-2.4-2.3-4.6-2.3-7.4.4Z" fill="#fff7ea"/><path d="M12 22h24v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#a85a24"/><path d="M12 22h24v4H12Z" fill="#8a451a"/><rect x="20" y="31" width="8" height="13" rx="4" fill="#5d2b10"/><circle cx="26.2" cy="38" r="1.1" fill="#ffd166"/><rect x="14.5" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><rect x="28" y="29" width="5.5" height="5.5" rx="1.4" fill="#ffe9a8" stroke="#fff7ea" stroke-width="1.4"/><circle cx="16" cy="17.5" r="2" fill="#ef476f"/><circle cx="24" cy="13.8" r="2.1" fill="#06d6a0"/><circle cx="32" cy="17.5" r="2" fill="#ffd166"/><path d="M24 24.2c1.2-1.7 4-.6 4 1.2 0 1.7-2.2 2.8-4 4-1.8-1.2-4-2.3-4-4 0-1.8 2.8-2.9 4-1.2Z" fill="#ef476f"/><circle cx="14" cy="41" r="2" fill="#06d6a0"/><circle cx="34" cy="41" r="2" fill="#ef476f"/></svg></a>
@@ -1147,7 +1303,8 @@ function analyzeFrame(rgba,w,h,bg,prev,masks,threshold){
   const {mask,edge,area:quadArea}=masks;
   const onset=new Uint8Array(w*h),bgDiff=new Uint8Array(w*h);
   const onsetVals=new Uint8Array(w*h),bgVals=new Uint8Array(w*h);
-  let onsetCount=0,bgCount=0,lumDelta=0,haloCount=0,satCount=0;
+  const dark=new Uint8Array(w*h),darkVals=new Uint8Array(w*h);
+  let onsetCount=0,bgCount=0,lumDelta=0,haloCount=0,satCount=0,darkCount=0;
   for(let p=0;p<w*h;p++){
     if(!mask[p])continue;
     const i=p*4;
@@ -1163,6 +1320,10 @@ function analyzeFrame(rgba,w,h,bg,prev,masks,threshold){
         if(Math.max(rgba[i],rgba[i+1],rgba[i+2])-Math.min(rgba[i],rgba[i+1],rgba[i+2])>80)satCount++;
       }
       else if(d>threshold*0.35)haloCount++;
+      /* Hand-shadow channel: a hand held over the wall makes a big patch
+         DARKER than the learned empty wall, whatever its colour. */
+      const drop=((bg[i]+bg[i+1]+bg[i+2])-(rgba[i]+rgba[i+1]+rgba[i+2]))/3;
+      if(drop>Math.max(16,threshold*0.5)){dark[p]=1;darkCount++;darkVals[p]=Math.min(255,drop);}
       lumDelta+=((rgba[i]+rgba[i+1]+rgba[i+2])-(bg[i]+bg[i+1]+bg[i+2]))/3;
     }
   }
@@ -1171,8 +1332,10 @@ function analyzeFrame(rgba,w,h,bg,prev,masks,threshold){
     changedFrac:quadArea?bgCount/quadArea:0,
     meanShift:(bg&&quadArea)?lumDelta/quadArea:0,haloCount,
     satFrac:bgCount?satCount/bgCount:0,
+    darkFrac:quadArea?darkCount/quadArea:0,
     onsetBlobs:findBlobs(onset,w,h,edge,onsetVals),
-    bgBlobs:bg?findBlobs(bgDiff,w,h,edge,bgVals):[]
+    bgBlobs:bg?findBlobs(bgDiff,w,h,edge,bgVals):[],
+    darkBlobs:bg?findBlobs(dark,w,h,edge,darkVals):[]
   };
 }
 /* Dart vs shadow: a dart is compact, roughly round, sudden, and vanishes
@@ -1217,6 +1380,22 @@ function transientVerdict(track){
 function trackIsShadow(track){return !transientVerdict(track).accept;}
 /* A soft shadow has a wide halo of faint darkening around its core;
    a dart's edge is sharp, so its halo is tiny. */
+/* A hand shadow held over a target IS a hit (James's test method, and a
+   fair way to play): a large dark patch inside the rectangle, held
+   roughly still for a beat. Too small = dart/shadow fleck; too big =
+   whole room went dark. */
+function shadowHitBlob(res,quadArea){
+  if(!res||!res.darkBlobs||!quadArea)return null;
+  for(const b of res.darkBlobs){
+    const frac=b.area/quadArea;
+    if(frac>=0.012&&frac<=0.42&&b.fill>=0.16&&b.aspect<=6.5)return b;
+  }
+  return null;
+}
+function shadowHoldReady(track,now){
+  if(!track)return false;
+  return (now-track.stableSince>=260)||(now-track.t0>=1100);
+}
 function shadowHalo(res,blob){
   if(!res||!blob)return false;
   const halo=res.haloCount||0;
@@ -2047,8 +2226,8 @@ class CameraRig{
     this.locked=false;this.armed=false;this.wantArmed=false;
     this.stream=null;this.raf=null;this.lastFrame=0;
     this.bg=null;this.prev=null;this.masks=null;this.maskKey='';
-    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
-    this.ring=[];this.persistentSince=0;
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.shadowTrack=null;
+    this.ring=[];this.persistentSince=0;this.shadowTrack=null;
     this.capturing=false;this.clearFrames=0;this.captureFrames=[];
     this.tapEnabled=true;this.handlesVisible=true;this.lastStatus='';
     this.debugState='camera off';this.lastReject='';this.lastDebugAt=0;this.fpsFrames=0;this.fpsAt=0;this.fps=0;
@@ -2071,6 +2250,17 @@ class CameraRig{
     this.poly.setAttribute('stroke-dasharray','2.4 1.6');
     this.svg.appendChild(this.poly);
     this.marker=document.createElement('div');this.marker.className='last-point';
+    this.liveLabel=document.createElement('div');this.liveLabel.className='cam-live';
+    this.liveLabel.textContent='\u25CF LIVE PREVIEW';
+    this.liveLabel.style.display='none';
+    this.edgeHandles=[0,1,2,3].map(i=>{
+      const h=document.createElement('div');
+      h.className='corner-edge e'+(i+1);
+      h.textContent=(i%2===0)?'\u2195':'\u2194';
+      h.setAttribute('role','slider');h.setAttribute('aria-label','Drag wall edge '+(i+1));
+      h.addEventListener('pointerdown',e=>this.dragEdge(e,i));
+      return h;
+    });
     this.handles=this.corners.map((c,i)=>{
       const h=document.createElement('div');
       h.className='corner-handle c'+(i+1);h.textContent=i+1;
@@ -2081,7 +2271,7 @@ class CameraRig{
   }
   attachTo(box){
     this.box=box;box.innerHTML='';
-    box.append(this.video,this.msg,this.svg,this.marker,...this.handles);
+    box.append(this.video,this.msg,this.svg,this.marker,...this.edgeHandles,...this.handles,this.liveLabel);
     box.onpointerdown=e=>this.tapStart(e);
     box.onpointerup=e=>this.tapEnd(e);
     this.layout();
@@ -2100,6 +2290,16 @@ class CameraRig{
       h.classList.toggle('highlight',i===this.highlightCorner);
     });
     this.svg.style.display=this.handlesVisible?'block':'none';
+    this.edgeHandles.forEach((h,i)=>{
+      const a=this.corners[i],b=this.corners[(i+1)%4];
+      h.style.left=((a.x+b.x)/2*100)+'%';
+      h.style.top=((a.y+b.y)/2*100)+'%';
+      h.style.display=this.handlesVisible?'grid':'none';
+      h.classList.toggle('locked',this.locked);
+    });
+    this.liveLabel.style.display=this.stream?'block':'none';
+    this.liveLabel.textContent=this.handlesVisible?
+      '\u25CF LIVE PREVIEW — drag 1–4':'\u25CF LIVE PREVIEW';
   }
   status(msg){
     if(msg===this.lastStatus)return;this.lastStatus=msg;
@@ -2121,8 +2321,29 @@ class CameraRig{
     window.addEventListener('pointermove',move);
     window.addEventListener('pointerup',up);
   }
+  dragEdge(e,i){
+    /* Drag a whole edge: both its corners move together, in/out. */
+    e.preventDefault();e.stopPropagation();
+    if(this.locked){this.setLocked(false);this.status('Corners unlocked — drag 1–4 or an edge, then lock again.');}
+    const a0={...this.corners[i]},b0={...this.corners[(i+1)%4]};
+    const ex=b0.x-a0.x,ey=b0.y-a0.y,len=Math.hypot(ex,ey)||1;
+    const px=-ey/len,py=ex/len;
+    const r0=this.box.getBoundingClientRect();
+    const sx=e.clientX,sy=e.clientY;
+    const move=ev=>{
+      const dx=(ev.clientX-sx)/r0.width,dy=(ev.clientY-sy)/r0.height;
+      const d=dx*px+dy*py;
+      this.corners[i]={x:clamp(a0.x+px*d,0.01,0.99),y:clamp(a0.y+py*d,0.01,0.99)};
+      this.corners[(i+1)%4]={x:clamp(b0.x+px*d,0.01,0.99),y:clamp(b0.y+py*d,0.01,0.99)};
+      this.maskKey='';this.layout();
+    };
+    const up=()=>{window.removeEventListener('pointermove',move);
+      window.removeEventListener('pointerup',up);this.saveCal();};
+    window.addEventListener('pointermove',move);
+    window.addEventListener('pointerup',up);
+  }
   tapStart(e){
-    if(e.target.classList.contains('corner-handle'))return;
+    if(e.target.classList.contains('corner-handle')||e.target.classList.contains('corner-edge'))return;
     this.tapDown={x:e.clientX,y:e.clientY,t:performance.now()};
   }
   tapEnd(e){
@@ -2179,7 +2400,7 @@ class CameraRig{
       this.video.srcObject=this.stream;
       await this.video.play().catch(()=>{});
       await this.lockCameraSettings();
-      this.msg.style.display='none';
+      this.msg.style.display='none';this.layout();
       const vw=this.video.videoWidth,vh=this.video.videoHeight;
       if(vw&&vh&&this.box){this.box.style.aspectRatio=vw+'/'+vh;this.box.style.setProperty('--cam-ratio',(vw/vh).toFixed(4));}
       this.status('Camera on. Drag corners 1–4 onto the matching wall corners, then lock.');
@@ -2221,13 +2442,13 @@ class CameraRig{
   }
   disarm(){
     this.wantArmed=false;this.armed=false;this.capturing=false;
-    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.shadowTrack=null;
     this.ring=[];this.persistentSince=0;
   }
   beginCapture(){
     if(!this.stream){this.armed=false;return;}
     this.capturing=true;this.armed=false;this.clearFrames=0;this.captureFrames=[];
-    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.shadowTrack=null;
     this.status('Learning the empty wall… keep everyone clear of the rectangle.');
   }
   recapture(){if(this.locked)this.beginCapture();}
@@ -2236,7 +2457,7 @@ class CameraRig{
     if(this.locked)this.beginCapture();
   }
   fire(x,y,source){
-    this.armed=false;this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;
+    this.armed=false;this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.shadowTrack=null;
     const accepted=this.opts.onShot?this.opts.onShot(x,y,source):false;
     if(!accepted&&this.wantArmed&&this.locked)this.beginCapture();
     return accepted;
@@ -2255,13 +2476,15 @@ class CameraRig{
       blobTxt='biggest change '+big.area+'px '+(v.ok?'dart-like ✓':'rejected: '+v.reason)+
         ' ('+big.width+'×'+big.height+')';
     }
+    const sBlob=shadowHitBlob(res,this.masks?this.masks.area:0);
+    if(sBlob)blobTxt+=' · hand-shadow '+(100*sBlob.area/(this.masks.area||1)).toFixed(1)+'% of wall \u2713';
+    else if(res.darkFrac>0.003)blobTxt+=' · dark '+(res.darkFrac*100).toFixed(1)+'% (no hand blob)';
     const state=this.capturing?'learning empty wall':this.armed?'ARMED — watching':
       this.wantArmed?'waiting to arm':'not armed';
     this.opts.onDebug('📷 '+(this.video.videoWidth||'?')+'×'+(this.video.videoHeight||'?')+
-      ' · ~'+this.fps+'fps · '+state+' · motion '+(res.motionFrac*100).toFixed(1)+
-      '% · changed '+(res.changedFrac*100).toFixed(1)+'% · sensitivity '+this.sensitivity+
-      ' (threshold '+Math.round(threshold)+') · '+blobTxt+
-      (this.lastReject?' · last ignored: '+this.lastReject:''));
+      ' '+this.fps+'fps · '+state+' · motion '+(res.motionFrac*100).toFixed(1)+
+      '% · changed '+(res.changedFrac*100).toFixed(1)+'% · sens '+this.sensitivity+
+      ' · '+blobTxt+(this.lastReject?' · ignored: '+this.lastReject:''));
   }
   loop(){
     if(!this.stream)return;
@@ -2289,7 +2512,12 @@ class CameraRig{
     const prevCopy=new Uint8ClampedArray(frame);
     /* --- background capture: only from a clear, still wall --- */
     if(this.capturing){
-      if(res.motionFrac<0.02){
+      const handInWay=this.bg&&shadowHitBlob(res,this.masks.area)&&
+        shadowHitBlob(res,this.masks.area).area>this.masks.area*0.025;
+      if(handInWay){
+        this.clearFrames=0;this.captureFrames=[];
+        this.status('Take your hand away from the wall — I learn the empty wall, then READY means go.');
+      }else if(res.motionFrac<0.02){
         this.clearFrames++;
         this.captureFrames.push(new Uint8ClampedArray(frame));
         if(this.captureFrames.length>=8){
@@ -2314,9 +2542,38 @@ class CameraRig{
        that vanishes within a few frames, locate it from the peak-
        difference frame in the ring buffer, and fire immediately.
        Persistent or gradually growing/sweeping change = shadow/person. */
+    /* Hand-shadow hit: hold a hand so its shadow covers a target. */
+    const sBlob=shadowHitBlob(res,this.masks.area);
+    if(sBlob){
+      const Hshadow=homographyFrom(this.corners,UNIT_SQUARE);
+      const pt=Hshadow?applyH(Hshadow,sBlob.cx,sBlob.cy):null;
+      if(pt&&pt.x>=-0.03&&pt.x<=1.03&&pt.y>=-0.03&&pt.y<=1.03){
+        if(!this.shadowTrack){
+          this.shadowTrack={t0:now,stableSince:now,ax:sBlob.cx,ay:sBlob.cy,cx:sBlob.cx,cy:sBlob.cy};
+          this.status('Hand shadow seen — hold it over the target\u2026');
+        }else{
+          const tr=this.shadowTrack;
+          if(Math.hypot(sBlob.cx-tr.ax,sBlob.cy-tr.ay)>0.045){
+            tr.ax=sBlob.cx;tr.ay=sBlob.cy;tr.stableSince=now;
+          }
+          tr.cx=sBlob.cx;tr.cy=sBlob.cy;
+        }
+        if(shadowHoldReady(this.shadowTrack,now)){
+          const tr=this.shadowTrack;this.shadowTrack=null;
+          const hit=Hshadow?applyH(Hshadow,tr.cx,tr.cy):pt;
+          this.showMarker(tr.cx,tr.cy);
+          this.status('Hand shadow hit! Take your hand away, then wait for READY.');
+          this.ring=[];this.prev=prevCopy;
+          this.fire(clamp(hit.x,0,1),clamp(hit.y,0,1),'hand-shadow');
+          return;
+        }
+        this.prev=prevCopy;return;
+      }
+    }
+    this.shadowTrack=null;
     if(res.changedFrac>0.22||(res.changedFrac>0.12&&Math.abs(res.meanShift)>16)){
-      this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.ring=[];
-      this.lastReject='too much changed at once (person/shadow/light)';this.status('Too much changed at once — that looks like a person, a shadow, or a lighting change, not a dart. Ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+      this.candidate=null;this.onsetTrack=null;this.pendingBounce=null;this.shadowTrack=null;this.ring=[];
+      this.lastReject='too much changed at once (person/shadow/light)';this.status('Too much changed at once — that looks like a person, a shadow, or a lighting change, not a dart. Try a dart, or hold a hand shadow over the target.');
       this.prev=prevCopy;return;
     }
     const saturated=res.satFrac>0.45;
@@ -2334,7 +2591,7 @@ class CameraRig{
     if((bgBlob&&shadowHalo(res,bgBlob))||(onsetBlob&&shadowHalo(res,onsetBlob))){
       /* wide faint halo around the core = soft shadow, not a sharp dart */
       bgBlob=null;onsetBlob=null;
-      this.lastReject='soft shadow halo';this.status('That looked like a soft shadow, not a dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+      this.lastReject='soft shadow halo';this.status('That looked like a soft shadow, not a dart — ignoring it. Hold a hand shadow over the target to count a hit.');
     }
     const Hm=homographyFrom(this.corners,UNIT_SQUARE);
     /* ring buffer of recent frames for peak-frame location */
@@ -2356,7 +2613,7 @@ class CameraRig{
       }
       /* still changing after ~0.45s: persistent = shadow/person, give up */
       if(now-this.onsetTrack.t0>450){
-        this.lastReject='change hung around >0.45s (shadow/person)';this.status('That change is hanging around like a shadow, not bouncing like a dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+        this.lastReject='change hung around >0.45s (shadow/person)';this.status('That change is hanging around like a shadow, not bouncing like a dart — ignoring it. Hold a hand shadow over the target to count a hit.');
         this.onsetTrack=null;this.ring=[];
       }
     }else if(this.onsetTrack){
@@ -2377,14 +2634,14 @@ class CameraRig{
         this.fire(clamp(pt.x,0,1),clamp(pt.y,0,1),'camera');
         return;
       }
-      this.lastReject='shadow-shaped ('+verdict.reason+')';this.status('That looked like a shadow ('+verdict.reason+'), not a bouncing dart — ignoring it. Stand to the side so your shadow isn\'t on the wall.');
+      this.lastReject='shadow-shaped ('+verdict.reason+')';this.status('That looked like a shadow ('+verdict.reason+'), not a bouncing dart — ignoring it. Hold a hand shadow over the target to count a hit.');
       this.ring=[];
     }
     /* a blob that just sits there (no onset) is never a dart */
     if(bgBlob&&!onsetBlob){
       if(!this.persistentSince)this.persistentSince=now;
       else if(now-this.persistentSince>600)
-        this.status('Something is sitting in front of the wall — a shadow or a person, not a dart. Stand to the side so your shadow isn\'t on the wall.');
+        this.status('Something is sitting in front of the wall — a shadow or a person, not a hit. Try a dart, or hold a hand shadow over the target.');
     }else this.persistentSince=0;
     /* Background is refreshed only when arming for a new READY (between
        turns, after WAIT settles) — never adapted mid-READY, so a slow
@@ -2946,6 +3203,7 @@ function mirrorDots(stepIdx,total){
   $('mirrorStepLabel').textContent='Step '+(stepIdx+1)+' of '+total;
 }
 function mirrorSetupUI(){
+  $('mirrorSetup').dataset.phase=mirrorPhase;
   const title=$('mirrorSetupTitle'),text=$('mirrorSetupText'),
         primary=$('mirrorLockBtn'),skip=$('mirrorSkipBtn'),retest=$('mirrorRetestBtn');
   $('mirrorSensBlock').hidden=mirrorPhase!=='test';
@@ -2959,23 +3217,21 @@ function mirrorSetupUI(){
   if(mirrorPhase==='corners'){
     if(mirrorGuided){
       title.textContent='Drag corner '+(mirrorCorner+1)+' onto the wall';
-      text.innerHTML='In the camera picture below, drag the glowing <b>'+(mirrorCorner+1)+
-        '</b> onto the <b>'+CORNER_NAMES[mirrorCorner]+'</b> corner of the white rectangle on the wall. Then tap Next.';
+      text.innerHTML='In the <b>big live preview</b>, drag the glowing <b>'+(mirrorCorner+1)+
+        '</b> onto the <b>'+CORNER_NAMES[mirrorCorner]+'</b> corner of the white rectangle as the camera sees it. The white edge pills drag a whole edge. Then tap Next.';
       primary.textContent=mirrorCorner<3?'Next corner →':'Lock corners →';
     }else{
       title.textContent='📱 Mirror mode setup';
-      text.innerHTML='Mirror this phone to the projector, prop it so its <b>rear camera</b> sees the whole white rectangle, drag corners <b>1–4</b> onto the matching wall corners, then lock. The camera picture never leaves this phone.';
+      text.innerHTML='In the <b>big live preview</b>, drag corners <b>1–4</b> (or an edge pill) onto the matching corners of the white rectangle. Video never leaves this phone.';
       primary.textContent='Lock corners & play';
     }
   }else if(mirrorPhase==='test'){
-    title.textContent='Shoot one dart at the wall';
-    text.innerHTML='Inside the white rectangle — it bounces off, I watch the hit moment. '+
-      '<b>Stand aside so your shadow isn\'t on the wall.</b> Hand taps are ignored (shadow-shaped).';
+    title.textContent='Test: dart or hand shadow';
+    text.innerHTML='Shoot a dart, <b>or hold your hand so its shadow covers a spot</b> inside the white rectangle. Either counts.';
     primary.textContent='Next →';
   }else{ /* ready */
     title.textContent='Foam darts only — you\'re ready!';
-    text.innerHTML='Shoot <b>only on READY</b> — <b>3 shots each</b>. Don\'t shoot the bomb (−20). '+
-      'Missed a dart? Tap <b>Miss</b> or <b>Undo</b>.';
+    text.innerHTML='Shoot <b>only on READY</b> — <b>3 shots each</b>. A dart <b>or a hand shadow held over a target</b> counts. Don\'t shoot the bomb (−20). Missed? Tap <b>Miss</b> or <b>Undo</b>.';
     primary.textContent='▶ Play';
   }
   if(mirrorRig){
@@ -2999,11 +3255,10 @@ function mirrorArmTest(){
   clearTimeout(mirrorTestTimer);
   mirrorTestTimer=setTimeout(()=>{
     if(!mirrorTestActive)return;
-    $('mirrorSetupStatus').textContent='I haven\'t seen a dart yet. If you already shot one, '+
-      'slide sensitivity right, tap Retest, and shoot again. Also check nobody\'s shadow is on the wall.';
+    $('mirrorSetupStatus').textContent='I haven\'t seen a hit yet. Hold your hand still so its shadow covers a spot inside the rectangle, or slide sensitivity right, tap Retest, and shoot again.';
   },12000);
   playRect.querySelectorAll('.test-marker').forEach(e=>e.remove());
-  $('mirrorSetupStatus').textContent='Watching… shoot one dart at the white rectangle.';
+  $('mirrorSetupStatus').textContent='Watching… shoot a dart, or hold a hand shadow inside the white rectangle.';
   if(mirrorRig){
     $('mirrorSensRange').value=mirrorRig.sensitivity;
     $('mirrorSensVal').textContent=mirrorRig.sensitivity;
@@ -3027,12 +3282,13 @@ function startMirror(opts){
   mirrorRig.opts.onDebug=msg=>{const el=$('mirrorDebug');if(el)el.textContent=msg;};
   mirrorRig.opts.onStatus=msg=>{
     if(mirrorPhase==='test'&&mirrorTestActive&&/READY/.test(msg))
-      msg='Watching… shoot one dart at the white rectangle.';
-    $('mirrorSetupStatus').textContent=msg+' Video never leaves this phone.';
+      msg='Watching… shoot a dart, or hold a hand shadow inside the white rectangle.';
+    $('mirrorSetupStatus').textContent=msg;
   };
   mirrorRig.handlesVisible=true;mirrorRig.tapEnabled=false;mirrorRig.setLocked(false);
   mirrorRig.attachTo($('mirrorSetupCamBox'));
   mirrorSetupLayout(true);
+  if(mirrorRig.stream)$('mirrorSetupStatus').textContent='Camera on — drag corners 1–4 in the preview.';
   if(opts.savedPlay&&mirrorNoCamera){
     mirrorPhase='ready';mirrorSetupUI();mirrorLock();return;
   }
@@ -3436,7 +3692,7 @@ function ensureWizRig(){
   wizRig.opts.onStatus=msg=>{
     const el=$('wizStatus');
     if(!el)return;
-    if(wizTestActive&&/READY/.test(msg))msg='Watching… shoot one dart at the white rectangle.';
+    if(wizTestActive&&/READY/.test(msg))msg='Watching… shoot a dart, or hold a hand shadow inside the white rectangle.';
     el.textContent=msg;
   };
   wizRig.opts.onMotion=null;
@@ -3455,9 +3711,7 @@ function wizTestShot(x,y){
   const el=$('wizStatus');
   if(el){
     el.className='wiz-status good';
-    el.textContent='✓ Saw it — '+wizWhere(x,y)+' of the rectangle (red ring). Sensitivity '+
-      (wizRig?wizRig.sensitivity:'')+' looks right. '+
-      'Wrong place? Go Back and drag the corners again. Happy? Tap Next.';
+    el.textContent='✓ Saw it — '+wizWhere(x,y)+' (red ring). Wrong place? Back and drag corners again. Happy? Next.';
   }
   Sound.pop();
   return true;
@@ -3470,8 +3724,7 @@ function wizEnterTest(){
     const el=$('wizStatus');
     if(el){
       el.className='wiz-status';
-      el.textContent='I haven\'t seen a dart yet. If you already shot one, sensitivity is probably too low — '+
-        'tap “Turn sensitivity up”, then shoot again. Also check nobody\'s shadow is on the wall.';
+      el.textContent='I haven\'t seen a hit yet. Hold your hand still so its shadow covers a spot inside the rectangle — or tap “Turn sensitivity up”, then shoot again.';
     }
     const extra=$('wizExtra');
     if(extra&&!$('wizSensUpBtn')){
@@ -3487,7 +3740,7 @@ function wizEnterTest(){
   },12000);
   const rig=ensureWizRig();
   const el=$('wizStatus');
-  if(el){el.className='wiz-status';el.textContent='Watching… shoot one dart at the white rectangle.';}
+  if(el){el.className='wiz-status';el.textContent='Watching… shoot a dart, or hold a hand shadow inside the white rectangle.';}
   rig.testArm();
 }
 function wizChoice(title,desc,sel,onclick){
@@ -3522,10 +3775,10 @@ function renderWizard(){
   back.textContent=(wiz.summary||wiz.step===0)?'‹':'← Back';
   back.setAttribute('aria-label',(wiz.summary||wiz.step===0)?'Back to start':'Back');
   next.disabled=false;next.textContent='Next →';
-  const statusBox=(text,good)=>{
+  const statusBox=(text,good,parent)=>{
     const d=document.createElement('div');
     d.className='wiz-status'+(good?' good':'');d.id='wizStatus';d.textContent=text;
-    body.appendChild(d);return d;
+    (parent||body).appendChild(d);return d;
   };
   if(wiz.summary){
     ins.textContent='Ready to play?';
@@ -3636,8 +3889,7 @@ function renderWizard(){
        'iPhone (same Wi-Fi) → swipe down → <b>Screen Mirroring</b> → pick the <b>Whale TV</b> name. '+
        'Picture <b>big on a plain wall</b>, room dim. Then prop the phone '
       :'Prop the phone ')+
-      '<b>front-on, centred, sideways, steady — don\u2019t hold it</b>, close enough that the whole picture fits, '+
-      'out of the projector beam so shadows stay off the wall.<br><br>'+
+      '<b>front-on, centred, sideways, steady — don\u2019t hold it</b>, close enough that the whole white rectangle fits in the preview.<br><br>'+
       'Then tap <b>Allow camera</b> and say yes. The picture <b>never leaves this phone</b>.';
     const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
     body.appendChild(camBox);
@@ -3645,11 +3897,11 @@ function renderWizard(){
       ensureWizRig();
       wizRig.handlesVisible=false;wizRig.tapEnabled=false;
       wizRig.attachTo(camBox);
-      statusBox('✓ Camera on — whole rectangle in the picture? Tap Next.',true);
+      statusBox('✓ Camera on — whole rectangle in the big preview? Tap Next.',true,extra);
     }else if(wiz.noCamera){
-      statusBox('No camera — you\u2019ll tap where each dart lands to score it by hand. Tap Next.');
+      statusBox('No camera — you\u2019ll tap where each dart lands to score it by hand. Tap Next.',false,extra);
     }else{
-      statusBox('Prop the phone first, then tap \u201cAllow camera\u201d.');
+      statusBox('Prop the phone first, then tap \u201cAllow camera\u201d.',false,extra);
       next.disabled=true;
     }
     const camBtn=document.createElement('button');
@@ -3683,10 +3935,8 @@ function renderWizard(){
       'shoot one test dart, and lock them. Nothing to do on this screen.';
     statusBox('Keep this picture big and the room dim while the phone calibrates.');
   }else if(key==='corners'&&wiz.corner>=4){
-    ins.textContent='Shoot one dart at the wall';
-    sub.innerHTML='Anywhere inside the white rectangle. It will bounce off — that\u2019s fine, '+
-      'I watch for the moment it hits. I\u2019ll tell you if I saw it, and where. '+
-      '<b>Stand to the side so your shadow isn\u2019t on the wall.</b>';
+    ins.textContent='Test: dart or hand shadow';
+    sub.innerHTML='Shoot a dart anywhere inside the white rectangle, <b>or hold your hand so its shadow covers a spot inside it</b>. I\u2019ll tell you if I saw it, and where.';
     const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
     body.appendChild(camBox);
     const rig=ensureWizRig();
@@ -3694,9 +3944,9 @@ function renderWizard(){
     rig.attachTo(camBox);
     statusBox(wiz.testSeen
       ?'✓ Saw it — '+wizWhere(wiz.testSeen.x,wiz.testSeen.y)+' of the rectangle. Happy? Tap Next.'
-      :'Watching… shoot one real foam dart at the white rectangle. (Tapping the wall with a hand is ignored on purpose — it looks like a shadow.)',!!wiz.testSeen);
+      :'Watching… shoot a dart, or hold a hand shadow inside the white rectangle.',!!wiz.testSeen,extra);
     const dbg=document.createElement('div');dbg.className='cam-debug';dbg.id='wizDebug';
-    dbg.textContent='Camera debug will appear here…';body.appendChild(dbg);
+    dbg.textContent='Camera debug will appear here…';extra.appendChild(dbg);
     const row=document.createElement('div');row.className='meter-row';
     row.innerHTML='<label for="wizSensRange">Sensitivity</label>';
     const range=document.createElement('input');
@@ -3704,11 +3954,11 @@ function renderWizard(){
     range.value=rig.sensitivity;
     const val=document.createElement('span');val.textContent=rig.sensitivity;
     range.oninput=()=>{val.textContent=range.value;rig.setSensitivity(Number(range.value));};
-    row.append(range,val);body.appendChild(row);
+    row.append(range,val);extra.appendChild(row);
     const labels=document.createElement('div');labels.className='sens-labels';
-    labels.innerHTML='<span>Seeing things that aren\u2019t darts? Slide left.</span>'+
-      '<span>Not seeing darts? Slide right.</span>';
-    body.appendChild(labels);
+    labels.innerHTML='<span>Seeing things that aren\u2019t hits? Slide left.</span>'+
+      '<span>Not seeing hits? Slide right.</span>';
+    extra.appendChild(labels);
     const retest=document.createElement('button');retest.textContent='↻ Retest';
     retest.onclick=()=>{renderWizard();wizEnterTest();};
     const skip=document.createElement('button');skip.textContent='Skip test';
@@ -3716,14 +3966,14 @@ function renderWizard(){
     extra.append(retest,skip);
   }else if(key==='corners'){
     ins.textContent='Drag corner '+(wiz.corner+1)+' onto the wall';
-    sub.innerHTML='In the camera picture, drag the glowing <b>'+(wiz.corner+1)+'</b> onto the <b>'+
-      CORNER_NAMES[wiz.corner]+'</b> corner of the white rectangle. Then tap Next.';
+    sub.innerHTML='In the <b>big live preview</b>, drag the glowing <b>'+(wiz.corner+1)+'</b> onto the <b>'+
+      CORNER_NAMES[wiz.corner]+'</b> corner of the white rectangle. White edge pills drag a whole edge. Then tap Next.';
     const camBox=document.createElement('div');camBox.className='cam-box';camBox.id='wizCamBox';
     body.appendChild(camBox);
     const rig=ensureWizRig();
     rig.handlesVisible=true;rig.tapEnabled=false;rig.highlightCorner=wiz.corner;
     rig.attachTo(camBox);
-    statusBox('One corner at a time — '+(wiz.corner+1)+' of 4.');
+    statusBox('One corner at a time — '+(wiz.corner+1)+' of 4. Drag in the preview.',false,extra);
     next.textContent=wiz.corner<3?'Next corner →':'Lock corners →';
   }else if(key==='ready'){
     ins.textContent='Foam darts only — you\u2019re ready!';
@@ -4085,7 +4335,7 @@ window.__nerf={createEngine,homographyFrom,applyH,analyzeFrame,buildQuadMasks,
   startPractice,startProjector,startMirror,startPhone,localControl,exitToLanding,
   sendPhoneShot,settings,LB,openLeaderboard,maybePostMatch,shareGame,SHARE_URL,
   TARGET_TYPES,targetSVG,wiz,wizSteps,renderWizard,wizNext,wizBack,
-  classifyBlob,trackIsShadow,transientVerdict,shadowHalo,findBlobs,
+  classifyBlob,trackIsShadow,transientVerdict,shadowHalo,findBlobs,shadowHitBlob,shadowHoldReady,
   get wizRig(){return wizRig;},get mirrorPhase(){return mirrorPhase;},
   sharedPlayerName,setSharedPlayerName,requestWakeLock,releaseWakeLock,
   get wakeLockWanted(){return wakeLockWanted;}};
