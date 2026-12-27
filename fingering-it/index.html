@@ -419,7 +419,8 @@ function fingerHeart(fl){ /* extra life ONLY on touching the heart
  for(var j=0;j<fl.length;j++)for(var i=i0;i<i0+3;i++){
   if(G.cavesTaken[i])continue;
   var c=caveAt(i),cy=yAtDist(c.d);if(cy<-80||cy>H+80)continue;
-  if(Math.hypot(fl[j].x-caveX(c),fl[j].y-cy)<24)return i;}
+  /* front rainbow sphere nudges the heart to collect (James) */
+  if(Math.hypot(fl[j].x-caveX(c),(fl[j].y-54)-cy)<34)return i;}
  return -1;}
 
 function newRun(){
@@ -845,7 +846,7 @@ function loop(ts){
   for(var oi=i0;oi<i0+6;oi++){if(G.orbsTaken[oi])continue;
    var o=orbAt(oi),ox=orbX(o),oy=yAtDist(o.d);
    for(var fi=0;fi<fl.length;fi++){
-    if(Math.abs(distAtY(fl[fi].y)-o.d)<(o.jut?56:48)&&Math.abs(fl[fi].x-ox)<(o.jut?60:50)){
+    if(Math.hypot(fl[fi].x-ox,(fl[fi].y-54)-oy)<(o.jut?42:36)){ /* sphere nudges orb */
      G.orbsTaken[oi]=true;G.orbCount++;
      if(o.jut){G.bonus+=100;G.boostPendingUntil=G.t+3.2;G.boostCdShown=0;
       G.floaters.push({x:ox,y:oy,text:"SPEEDRUN +4!",t:G.t,big:true});
@@ -1516,7 +1517,8 @@ function draw(){
    if(_e<.08)drawRainbowSphere(_c,_y,20,G.t*5);
    else{drawRainbowSphere(_lx2,_y,15,G.t*3);drawRainbowSphere(_rx2,_y,15,-G.t*3);
     if(!_ta.merged){_ta.merged=true;
-     try{tone(784,.16,0,"sine",.12,523);tone(1047,.2,.1,"sine",.1,784);}catch(e){}}}}}}
+     try{tone(784,.16,0,"sine",.12,523);tone(1047,.2,.1,"sine",.1,784);}catch(e){}}}}
+ }
 /* Rainbow glowing sphere (James): reference dot sits at the TOP
    of the ring, visible above the thumb, never under it. */
 function drawRainbowSphere(x,y,r,t){
