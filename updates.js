@@ -59,7 +59,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=4)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=5)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -112,6 +112,10 @@
     }catch(e){}}
   function resumeAll(fromGesture){
     if(fromGesture)lastGesture=Date.now();
+    /* Stability (26 Dec): gestures fire up to 7x per tap; if
+       every context is already running there is nothing to do. */
+    if(lastUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+      return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
@@ -123,7 +127,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:4,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:5,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -251,7 +255,7 @@ setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive
        "color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;"+
        "display:grid!important;place-items:center!important;"+
        "box-shadow:0 6px 18px rgba(10,14,40,.35)!important;"+
-       "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}"+
+       "-webkit-tap-highlight-color:transparent;}"+
        "body:has(#diveOverlay:not([hidden]):not(.gone)) #jjhq-global-mute{display:none!important}"+
        "@media(min-width:700px) and (min-height:600px){"+
        "#jjhq-global-mute{top:calc(18px + env(safe-area-inset-top,0px))!important;"+
@@ -261,7 +265,7 @@ setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive
        "font-size:24px!important}}";
       document.head.appendChild(st);}
     b.style.cssText="border:2px solid rgba(255,255,255,.65);"+
-      "color:#fff;cursor:pointer;backdrop-filter:blur(4px)";
+      "color:#fff;cursor:pointer;";
     b.addEventListener("click",function(e){e.stopPropagation();
       try{localStorage.setItem("jjhq_sound_off",globalMuted()?"0":"1")}catch(err){}
       applyGlobalMute();});

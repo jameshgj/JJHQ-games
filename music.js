@@ -47,7 +47,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=4)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=5)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -100,6 +100,10 @@
     }catch(e){}}
   function resumeAll(fromGesture){
     if(fromGesture)lastGesture=Date.now();
+    /* Stability (26 Dec): gestures fire up to 7x per tap; if
+       every context is already running there is nothing to do. */
+    if(lastUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+      return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
     for(var i=contexts.length-1;i>=0;i--){
@@ -111,7 +115,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:4,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:5,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -239,7 +243,7 @@ setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive
        "color:#fff;font:800 20px/1 system-ui,sans-serif;cursor:pointer;"+
        "display:grid!important;place-items:center!important;"+
        "box-shadow:0 6px 18px rgba(10,14,40,.35)!important;"+
-       "-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}"+
+       "-webkit-tap-highlight-color:transparent;}"+
        "body:has(#diveOverlay:not([hidden]):not(.gone)) #jjhq-global-mute{display:none!important}"+
        "@media(min-width:700px) and (min-height:600px){"+
        "#jjhq-global-mute{top:calc(18px + env(safe-area-inset-top,0px))!important;"+
@@ -249,7 +253,7 @@ setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive
        "font-size:24px!important}}";
       document.head.appendChild(st);}
     b.style.cssText="border:2px solid rgba(255,255,255,.65);"+
-      "color:#fff;cursor:pointer;backdrop-filter:blur(4px)";
+      "color:#fff;cursor:pointer;";
     b.addEventListener("click",function(e){e.stopPropagation();
       try{localStorage.setItem("jjhq_sound_off",globalMuted()?"0":"1")}catch(err){}
       applyGlobalMute();});
@@ -547,9 +551,9 @@ function note(ac,dest,kind,midi,t,dur,vel){
   tlp.frequency.setValueAtTime(Math.min(3200,1100+f*2.2),t);
   tlp.frequency.exponentialRampToValueAtTime(Math.max(900,750+f*1.3),t+Math.min(dur,.9));
   tlp.connect(dest);
-  [-6,6].forEach(function(det){
+  [-6,6].forEach(function(det,di){
    var to=osc(ac,"sawtooth",f,t,dur);to.detune.value=det;
-   vibrato(ac,to,t,4,4.6);
+   if(!di)vibrato(ac,to,t,4,4.6);
    to.connect(env(ac,tlp,t,.035,.016*v,dur,.14))});
   var tsub=osc(ac,"triangle",f/2,t,dur);
   tsub.connect(env(ac,dest,t,.04,.010*v,dur,.14));
@@ -572,9 +576,9 @@ function note(ac,dest,kind,midi,t,dur,vel){
   dlp.frequency.linearRampToValueAtTime(1350,t+dur*.55);
   dlp.frequency.linearRampToValueAtTime(760,t+dur);
   dlp.connect(dest);
-  [-9,-3,3,9].forEach(function(det){
+  [-6,6].forEach(function(det){
    var po2=osc(ac,"sawtooth",f,t,dur);po2.detune.value=det;
-   po2.connect(env(ac,dlp,t,Math.min(1.2,dur*.4),.0062*v,dur,Math.min(1.1,dur*.4)))});
+   po2.connect(env(ac,dlp,t,Math.min(1.2,dur*.4),.0095*v,dur,Math.min(1.1,dur*.4)))});
   var dsub=osc(ac,"sine",f,t,dur);
   dsub.connect(env(ac,dest,t,Math.min(1,dur*.35),.006*v,dur,Math.min(1,dur*.35)))}
  else if(kind==="laser"){/* neon zap lead: saw sweep + square sub */
@@ -664,7 +668,7 @@ function scheduleBar(ac,dest,th,bar,t){
   for(var ai2=0;ai2<8;ai2++){
    var am=ch[1][pat[ai2]%ch[1].length]+12+(ai2===7?12:0);
    note(ac,dest,"tronarp",am,sw(ai2*.5),beat*.48,(inten>=3?.95:.8)*(ai2%2?.82:1))}
-  if(inten>=2)for(var ai3=0;ai3<8;ai3++)
+  if(inten>=2)for(var ai3=0;ai3<8;ai3+=2)
    note(ac,dest,"tronarp",ch[1][(pat[ai3]+2)%ch[1].length]+24,sw(ai3*.5+.25),beat*.3,.34);
   /* soft electronic drums */
   if(inten===1){perc(ac,dest,"kick",sw(0),.62);perc(ac,dest,"kick",sw(2),.55);
@@ -708,8 +712,8 @@ function chain(ac,th){
  var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=8200;lp.Q.value=.2;
  master.connect(lp);lp.connect(comp);comp.connect(ac.destination);
  var dry=ac.createGain();dry.gain.value=.92;dry.connect(master);
- var conv=ac.createConvolver();var irk=Math.round((th.decay||2.4)*2);conv.buffer=IRcache[irk]||(IRcache[irk]=makeIR(ac,th.decay||2.4));
- var wet=ac.createGain();wet.gain.value=th.wet||.3;
+ var decay=Math.min(th.decay||2.4,2.2);var conv=ac.createConvolver();var irk=Math.round(decay*2);conv.buffer=IRcache[irk]||(IRcache[irk]=makeIR(ac,decay));
+ var wet=ac.createGain();wet.gain.value=Math.min(th.wet||.3,.35);
  conv.connect(wet);wet.connect(master);
  var bus=ac.createGain();bus.connect(dry);bus.connect(conv);
  return{master:master,bus:bus}}
@@ -784,8 +788,8 @@ function start(name){
   /* scheduler: restart a dead/throttled interval, unstrand next */
   if(!cur.timer||Date.now()-(cur.lastTick||0)>1500){
    if(cur.timer)clearInterval(cur.timer);
-   cur.timer=setInterval(tick,300);}
-  if(cur.next>ac.currentTime+2||cur.next<ac.currentTime-.5)
+   cur.timer=setInterval(tick,250);}
+  if(cur.next>ac.currentTime+6||cur.next<ac.currentTime-.5)
    cur.next=ac.currentTime+.08;
   tick();
   return true}
@@ -806,10 +810,19 @@ function start(name){
       navigator.userActivation.hasBeenActive))){
    try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}}
   var lv=level();
-  cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
+  if(cur._lv===undefined||Math.abs(lv-cur._lv)>.001){
+   cur._lv=lv;cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12)}
   if(lv>0&&cur.started){
-   if(cur.next<ac.currentTime+.05||cur.next>ac.currentTime+2)cur.next=ac.currentTime+.08;
-   while(cur.next<ac.currentTime+.9){
+   /* CRASH/STUTTER ROOT CAUSE (26 Dec): a bar is ~2.4s but the
+      old stranded check reset next whenever it was >2s ahead —
+      i.e. after EVERY scheduled bar — so every 420ms tick
+      scheduled another full overlapping bar (~250 audio
+      nodes/sec, music like buffering, main-thread/GPU pressure
+      killing the iOS tab). Lookahead 1.4s, stranded only >6s,
+      max 2 bars per tick, never catch-up burst. */
+   if(cur.next<ac.currentTime-.25||cur.next>ac.currentTime+6)cur.next=ac.currentTime+.06;
+   var guard=0;
+   while(cur.next<ac.currentTime+1.4&&guard++<2){
     cur.next+=scheduleBar(ac,cur.bus,cur.th,cur.bar,cur.next);cur.bar++}}
  }
  function gesture(){
@@ -822,7 +835,8 @@ function start(name){
   /* Started even if currently muted (level() gates the gain):
      otherwise unmuting left music unstarted until one more tap,
      because this capture handler ran before the unmute toggle. */
-  cur.started=true;tick()}
+  var wasStarted=cur.started;cur.started=true;
+  if(!wasStarted||ac.state!=="running")tick()}
  ["pointerdown","pointerup","touchstart","touchend","click"].forEach(function(ev){
   document.addEventListener(ev,gesture,{capture:true,passive:true})});
  document.addEventListener("keydown",gesture,{capture:true});
@@ -837,7 +851,7 @@ function start(name){
  try{ac.addEventListener("statechange",function(){
   tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}
  cur.tick=tick;cur.levelFn=level;cur.revive=revive;
- cur.timer=setInterval(tick,420);
+ cur.timer=setInterval(tick,250);
  window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},
   level:level,state:function(){return cur.ac.state},context:function(){return cur.ac},revive:revive,
   gain:function(){return cur.master.gain.value},
@@ -858,12 +872,13 @@ function setTheme(name,opts){
  if(!cur){start(name);if(!cur)return false}
  if(opts&&"duck" in opts)cur.duckOverride=opts.duck;
  if(cur.name===name){if(cur.tick)cur.tick();return true}
- var ac=cur.ac,oldMaster=cur.master;
- try{oldMaster.gain.setTargetAtTime(.0001,ac.currentTime,.09)}catch(e){}
- var ch=chain(ac,th);
- cur.name=name;cur.th=th;cur.master=ch.master;cur.bus=ch.bus;
- cur.bar=0;cur.next=ac.currentTime+.06;
- setTimeout(function(){try{oldMaster.disconnect()}catch(e){}},1100);
+ var ac=cur.ac;
+ /* Reuse the one chain/convolver (26 Dec stability): a fresh
+    chain + convolver + gain dip on every tier/boss switch was
+    audible churn. New theme queues after the already-scheduled
+    bar, so the switch is seamless with no dip. */
+ cur.name=name;cur.th=th;cur.bar=0;cur._lv=undefined;
+ if(cur.next<ac.currentTime+.06)cur.next=ac.currentTime+.06;
  if(cur.tick)cur.tick();
  return true}
 window.JJHQMusic={start:start,setTheme:setTheme,switchTheme:setTheme,themes:T,

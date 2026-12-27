@@ -24,7 +24,7 @@ canvas#game{position:absolute;inset:0;width:100%;height:100%;touch-action:none;d
  display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
 .pill{background:rgba(10,6,34,.66);border:1.5px solid rgba(140,220,255,.4);border-radius:999px;
  padding:6px 14px;font-weight:900;font-size:18px;min-height:44px;display:inline-flex;align-items:center;gap:6px;
- backdrop-filter:blur(4px)}
+ }
 #hud .pill{pointer-events:auto}
 a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 #score{color:#aef3ff;text-shadow:0 0 12px rgba(80,220,255,.8);font-size:27px;line-height:1;
@@ -82,7 +82,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 @keyframes pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.18);opacity:1}}
 #play{width:96px;height:96px;border-radius:50%;border:3px solid rgba(174,243,255,.9);cursor:pointer;flex:none;
  background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.4),rgba(20,10,60,.55));
- backdrop-filter:blur(3px);display:grid;place-items:center;margin-top:8px;
+ display:grid;place-items:center;margin-top:8px;
  box-shadow:0 0 34px rgba(103,232,249,.55),0 12px 30px rgba(0,0,0,.5)}
 #play svg{width:44px;height:44px;margin-left:6px}
 #play:active{transform:scale(.94)}
@@ -91,7 +91,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
 .chrome{position:absolute;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:9;display:flex;gap:8px}
 .chrome .pill{width:48px;height:48px;padding:0;justify-content:center;font-size:22px}
 #sheet{position:absolute;inset:0;z-index:10;display:grid;place-items:center;padding:18px;
- background:rgba(4,2,18,.66);backdrop-filter:blur(3px)}
+ background:rgba(4,2,18,.66);}
 .card{background:linear-gradient(180deg,#1d0f4d,#0c0630);border:2px solid rgba(140,220,255,.45);
  border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;
  box-shadow:0 0 44px rgba(103,232,249,.3),0 18px 50px rgba(0,0,0,.55)}
@@ -225,7 +225,7 @@ var muted=store.get("fm_sound",store.get("pe_sound",1))===0;
 
 var cv=$("game"),ctx=cv.getContext("2d");
 var W=0,H=0,DPR=1;
-function resize(){DPR=Math.min(devicePixelRatio||1,1.5) /* iOS Chrome crash cap (James 26 Dec) */;W=innerWidth;H=innerHeight;
+function resize(){DPR=1 /* iOS Chrome crash cap (James 26 Dec): DPR1 canvas, stability over sharpness */;W=innerWidth;H=innerHeight;
  cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
 addEventListener("resize",resize);
 
@@ -414,6 +414,8 @@ function banner(main,sub,ms,topPct){var b=$("banner");b.classList.remove("cd");
  b.style.top=topPct?topPct+"%":"";
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||2100);} /* nudges linger (James: too quick) */
+var _hintCache="";
+function setHint(t){if(t!==_hintCache||$("hint").textContent!==t){_hintCache=t;$("hint").textContent=t}}
 var CD_STEP=.65; /* 3-2-1, .65s each: time to settle both thumbs (James) */
 function cdBanner(n){var b=$("banner");b.classList.add("cd");
  b.style.top=G.cdKind==="flip"?"62%":(G.cdKind==="flipback"||G.cdKind==="mirror"||G.cdKind==="mirrorback")?"30%":"";
@@ -434,17 +436,22 @@ function clearResumeSpots(){G.resumeSpots={};}
 function resumeHint(){var n=resumeSpotList().length;
  return n>1?"Both thumbs — same spots":"Same spot";}
 function scoreNow(){return Math.round(G.progress/22)+G.bonus;}
+var _hudCache={};
+function hudSet(id,val){if(_hudCache[id]!==val){_hudCache[id]=val;$(id).textContent=val}}
 function hud(){G.score=scoreNow();
- $("score").textContent=disp(G.score);
- $("score").classList.toggle("boost",G.t<G.boostUntil);
+ /* DOM writes only on change (26 Dec stability: hud ran every
+    frame with 6 text writes + layout-affecting width). */
+ hudSet("score",disp(G.score));
+ var boost=G.t<G.boostUntil;
+ if(_hudCache.boost!==boost){_hudCache.boost=boost;$("score").classList.toggle("boost",boost)}
  if(G.bonus>G.lastBonus){G.lastBonus=G.bonus;var se=$("score");
   se.classList.remove("pop");void se.offsetWidth;se.classList.add("pop");}
- $("cp").textContent="◆ "+G.cp;
- $("livesN").textContent="×"+G.lives;
- $("bestHud").textContent=G.score>high&&high>0?"NEW BEST!":"Best "+disp(Math.max(high,G.score));
+ hudSet("cp","◆ "+G.cp);
+ hudSet("livesN","×"+G.lives);
+ hudSet("bestHud",G.score>high&&high>0?"NEW BEST!":"Best "+disp(Math.max(high,G.score)));
  var nextCp=demoEnd()+(G.cp+1)*cpGap(),prevCp=G.cp?demoEnd()+G.cp*cpGap():0;
- $("progFill").style.width=Math.min(100,Math.max(0,
-   (G.progress-prevCp)/(nextCp-prevCp)*100))+"%";}
+ var pct=Math.round(Math.min(100,Math.max(0,(G.progress-prevCp)/(nextCp-prevCp)*100)));
+ if(_hudCache.pct!==pct){_hudCache.pct=pct;$("progFill").style.width=pct+"%"}}
 
 var loopOn=false;
 function startRun(){
@@ -452,7 +459,7 @@ function startRun(){
  newRun();
  $("entry").hidden=true;$("sheet").hidden=true;
  $("hud").hidden=false;$("hud2").hidden=false;$("prog").hidden=false;$("hint").hidden=false;
- $("hint").textContent="Finger on the dot";
+ setHint("Finger on the dot");
  if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[0].theme);
  banner("THUMB RUNNER","",900);fetchBoardTop();
  hud();draw();if(!loopOn){loopOn=true;requestAnimationFrame(loop);}}
@@ -469,10 +476,10 @@ function crashOut(){
   G.fingers={};
   banner("EXTRA LIFE!","",60000);
   $("hint").hidden=false;
-  $("hint").textContent="Extra life — dot";
+  setHint("Extra life — dot");
   hud();return;}
  G.over=true;G.running=false;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;crash();derezz();
- for(var pi=0;pi<70;pi++)G.particles.push({x:W/2+(Math.random()-.5)*W*.7,
+ for(var pi=0;pi<36;pi++)G.particles.push({x:W/2+(Math.random()-.5)*W*.7,
   y:anchorY()+(Math.random()-.5)*220,vx:(Math.random()-.5)*260,
   vy:-40-Math.random()*220,s:2+Math.random()*5,t:G.t,
   c:["#22d3ee","#f472b6","#fbbf24","#aef3ff"][pi%4]});
@@ -527,7 +534,7 @@ function loop(ts){
  if(G.mirrorPhase==="prep"&&G.t-G.mirrorPhaseT>1.05){
   G.mirrorPhase="turning";G.mirrorAnimT=G.t;
   banner("MIRRORING SIDEWAYS…","2 · Finger off — watch the dot swap sides",60000,30);
-  $("hint").hidden=false;$("hint").textContent="Turning…";}
+  $("hint").hidden=false;setHint("Turning…");}
  else if(G.mirrorPhase==="turning"){
   var mu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=mu*mu*(3-2*mu);
   if(mu>=1){G.mirrorPhase="hold";G.mirrorHold=true;
@@ -536,7 +543,7 @@ function loop(ts){
  else if(G.mirrorPhase==="backprep"&&G.t-G.mirrorPhaseT>1.05){
   G.mirrorPhase="backturning";G.mirrorAnimT=G.t;
   banner("MIRRORING BACK…","2 · Finger off — watch the dot swap back",60000,30);
-  $("hint").hidden=false;$("hint").textContent="Mirroring back slowly… finger off!";}
+  $("hint").hidden=false;setHint("Mirroring back slowly… finger off!");}
  else if(G.mirrorPhase==="backturning"){
   var mbu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=1-mbu*mbu*(3-2*mbu);
   if(mbu>=1){G.mirrorPhase="backhold";G.mirrorHold=true;
@@ -548,7 +555,7 @@ function loop(ts){
  if(G.flipPhase==="prep"&&G.t-G.flipPhaseT>1.05){
   G.flipPhase="turning";G.flipAnimT=G.t;
   banner("TURNING UPSIDE DOWN…","2 · Finger off — watch the TOP dot",60000,64);
-  $("hint").hidden=false;$("hint").textContent="Turning…";}
+  $("hint").hidden=false;setHint("Turning…");}
  else if(G.flipPhase==="turning"){
   var fu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=fu*fu*(3-2*fu);
   if(fu>=1){G.flipPhase="hold";G.flipHold=true;
@@ -557,7 +564,7 @@ function loop(ts){
  else if(G.flipPhase==="backprep"&&G.t-G.flipPhaseT>1.05){
   G.flipPhase="backturning";G.flipAnimT=G.t;
   banner("TURNING BACK…","2 · Turning",60000,30);
-  $("hint").hidden=false;$("hint").textContent="Turning…";}
+  $("hint").hidden=false;setHint("Turning…");}
  else if(G.flipPhase==="backturning"){
   var bu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=1-bu*bu*(3-2*bu);
   if(bu>=1){G.flipPhase="backhold";G.flipHold=true;
@@ -576,7 +583,7 @@ function loop(ts){
    if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[G.tier].theme);}
   banner("BOSS DONE!","",60000);
   $("hint").hidden=false;
-  $("hint").textContent="One finger — dot";}
+  setHint("One finger — dot");}
  if(amt>.12)fl.forEach(function(f){if(f.lane===0){
    var fd0=distAtY(f.y);
    f.lane=Math.abs(f.x-centerX(fd0,-1))<=Math.abs(f.x-centerX(fd0,1))?-1:1;}});
@@ -592,7 +599,7 @@ function loop(ts){
   saber();
   if(window.JJHQMusic){JJHQMusic.setTheme(bp.theme);G.bossMusic=true;}
   $("hint").hidden=false;
-  $("hint").textContent="Both thumbs — dots";}
+  setHint("Both thumbs — dots");}
  if(amt<.08&&G.gateStage===2)G.gateStage=0; /* boss over: re-arm for next */
  G.gateHold=(G.gateStage===1);
  /* boss 3-2-1: progress frozen, thumbs may slide, GO resumes eased */
@@ -644,7 +651,7 @@ function loop(ts){
    G.mirrorOverride=0;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
    banner("MIRROR FLIP","1 · Lift up",60000,30);
-   $("hint").hidden=false;$("hint").textContent="Lift up";}
+   $("hint").hidden=false;setHint("Lift up");}
   if(vk==="mirror"&&vc>4.55&&vc<5.02&&!G.varWarned[vkey+":backwarn"]){
    G.varWarned[vkey+":backwarn"]=1;G.varBannerUntil=G.t+3.2;saber();
    banner("MIRROR BACK SOON","",3200,30);}
@@ -653,13 +660,13 @@ function loop(ts){
    G.mirrorOverride=1;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
    banner("MIRRORING BACK","1 · Lift up",60000,30);
-   $("hint").hidden=false;$("hint").textContent="Lift up";}
+   $("hint").hidden=false;setHint("Lift up");}
   if(vk==="flip"&&vc>=3.12&&!G.flipPhase&&!G.varWarned[vkey+":prep"]){
    G.varWarned[vkey+":prep"]=1;G.flipPhase="prep";G.flipPhaseT=G.t;
    G.flipOverride=0;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
    banner("GRAVITY FLIP","1 · Lift up",60000,64);
-   $("hint").hidden=false;$("hint").textContent="Lift up";}
+   $("hint").hidden=false;setHint("Lift up");}
   if(vk==="flip"&&vc>4.55&&vc<5.02&&!G.varWarned[vkey+":backwarn"]){
    G.varWarned[vkey+":backwarn"]=1;G.varBannerUntil=G.t+3.2;saber();
    banner("FLIP BACK SOON","",3200,30);}
@@ -668,7 +675,7 @@ function loop(ts){
    G.flipOverride=1;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
    banner("FLIPPING BACK","1 · Lift up",60000,30);
-   $("hint").hidden=false;$("hint").textContent="Lift up";}
+   $("hint").hidden=false;setHint("Lift up");}
   /* collision */
   if(G.t>G.graceUntil){
    for(var i=0;i<fl.length;i++){var fd=distAtY(fl[i].y);
@@ -731,49 +738,48 @@ function loop(ts){
     G.cdKind==="mirrorback"?"Dot":
     G.cdNeed===1?"Dot":"Both dots";}
   else if(G.mergeHold){$("hint").hidden=false;
-   $("hint").textContent="One finger — dot";}
+   setHint("One finger — dot");}
   else if(G.reviveHold){$("hint").hidden=false;
-   $("hint").textContent="Extra life — dot";}
+   setHint("Extra life — dot");}
   else if(G.gateHold){$("hint").hidden=false;
-   $("hint").textContent="Both thumbs — dots";}
+   setHint("Both thumbs — dots");}
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
-   $("hint").textContent=G.progress<demoEnd()*.4?"Stay in the glow":
-    "Stay in the glow";}
+   setHint("Stay in the glow");}
   else if(resumeSpotList().length&&!G.cdUntil){$("hint").hidden=false;
-   $("hint").textContent=resumeHint();}
+   setHint(resumeHint());}
   else if(G.flipPhase==="prep"){$("hint").hidden=false;
-   $("hint").textContent="Lift up";}
+   setHint("Lift up");}
   else if(G.flipPhase==="turning"){$("hint").hidden=false;
-   $("hint").textContent="Turning…";}
+   setHint("Turning…");}
   else if(G.flipPhase==="backprep"){$("hint").hidden=false;
-   $("hint").textContent="Lift up";}
+   setHint("Lift up");}
   else if(G.flipPhase==="backturning"){$("hint").hidden=false;
-   $("hint").textContent="Turning…";}
+   setHint("Turning…");}
   else if(G.flipPhase==="backhold"){$("hint").hidden=false;
-   $("hint").textContent="BOTTOM dot";}
+   setHint("BOTTOM dot");}
   else if(G.flipHold){$("hint").hidden=false;
-   $("hint").textContent="TOP dot";}
+   setHint("TOP dot");}
   else if(G.mirrorPhase==="prep"||G.mirrorPhase==="backprep"){$("hint").hidden=false;
-   $("hint").textContent="Lift up";}
+   setHint("Lift up");}
   else if(G.mirrorPhase==="turning"||G.mirrorPhase==="backturning"){$("hint").hidden=false;
-   $("hint").textContent="Turning…";}
+   setHint("Turning…");}
   else if(G.mirrorHold){$("hint").hidden=false;
-   $("hint").textContent="Mirrored dot";}
+   setHint("Mirrored dot");}
   else if(G.running&&varKind(G.progress)==="mirror"&&mirrorNow()<.5&&tunnelC(G.progress)/H>2.3&&tunnelC(G.progress)/H<3.12){
-   $("hint").hidden=false;$("hint").textContent="Mirror flip soon";}
+   $("hint").hidden=false;setHint("Mirror flip soon");}
   else if(G.running&&varKind(G.progress)==="mirror"&&mirrorNow()>.5&&tunnelC(G.progress)/H>4.55&&tunnelC(G.progress)/H<5.02){
-   $("hint").hidden=false;$("hint").textContent="Mirror back soon";}
+   $("hint").hidden=false;setHint("Mirror back soon");}
   else if(G.running&&G.boostPendingUntil>G.t){$("hint").hidden=false;
-   $("hint").textContent="Speedrun soon";}
+   setHint("Speedrun soon");}
   else if(G.running&&varKind(G.progress)==="flip"&&flipNow()<.5&&tunnelC(G.progress)/H>2.3&&tunnelC(G.progress)/H<3.12){
-   $("hint").hidden=false;$("hint").textContent="Gravity flip soon";}
+   $("hint").hidden=false;setHint("Gravity flip soon");}
   else if(G.running&&varKind(G.progress)==="flip"&&flipNow()>.5&&tunnelC(G.progress)/H>4.55&&tunnelC(G.progress)/H<5.02){
-   $("hint").hidden=false;$("hint").textContent="Flip back soon";}
+   $("hint").hidden=false;setHint("Flip back soon");}
   else if(G.running&&varAmt(G.progress)>.25){$("hint").hidden=false;
-   $("hint").textContent=varKind(G.progress)==="fig8"?"∞ Figure-eight — snake it!":
-    varKind(G.progress)==="mirror"?(mirrorNow()>.5?"Mirrored — left is right!":"Normal — stay in the glow!"):varKind(G.progress)==="flip"?(flipNow()>.5?"Upside down — stay in the glow!":"Right way up — stay in the glow!"):"Spiky walls — stay centred!";}
+   setHint(varKind(G.progress)==="fig8"?"∞ Figure-eight — snake it!":
+    varKind(G.progress)==="mirror"?(mirrorNow()>.5?"Mirrored — left is right!":"Normal — stay in the glow!"):varKind(G.progress)==="flip"?(flipNow()>.5?"Upside down — stay in the glow!":"Right way up — stay in the glow!"):"Spiky walls — stay centred!");}
   else if(G.running&&restAmt(G.progress)>.25){$("hint").hidden=false;
-   $("hint").textContent="Rest stretch — breathe!";}
+   setHint("Rest stretch — breathe!");}
   else if(G.demoDone&&G.running){$("hint").hidden=true;}
  }
  if(G.flash>0)G.flash=Math.max(0,G.flash-dt*2);
@@ -787,7 +793,7 @@ function drawIdentityDisc(x,y,r,color,rot){
  /* Thumb Runner identity disc: segmented outer ring with two
     gaps, inner C-ring, four rim ticks — drawn art, no emoji. */
  ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
- ctx.shadowColor=color;ctx.shadowBlur=Math.min(6,Math.max(3,r*.2));
+ ctx.shadowBlur=0;
  ctx.strokeStyle=color;ctx.lineCap="round";
  ctx.lineWidth=Math.max(2.5,r*.13);
  ctx.beginPath();ctx.arc(0,0,r,-2.75,-.35);ctx.stroke();
@@ -803,7 +809,7 @@ function drawIdentityDisc(x,y,r,color,rot){
  ctx.restore();}
 function drawNeonHand(x,y,sc,col){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
  ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.lineJoin="round";ctx.lineCap="round";
- ctx.shadowColor=col;ctx.shadowBlur=6;ctx.fillStyle="rgba(34,211,238,.35)";
+ ctx.shadowColor=col;ctx.shadowBlur=0;ctx.fillStyle="rgba(34,211,238,.35)";
  ctx.beginPath();
  ctx.moveTo(-7,16);ctx.lineTo(-7,2);ctx.quadraticCurveTo(-14,-2,-12,-8);
  ctx.quadraticCurveTo(-10,-13,-6,-10);ctx.lineTo(-4,-20);
@@ -819,11 +825,11 @@ function drawNeonAnimal(kind,x,y,s,flip,color,t){
  ctx.save();ctx.translate(x,y+Math.sin(t*2.2+x*.05)*3);ctx.scale(flip*s,s);
  ctx.strokeStyle=color;ctx.fillStyle="rgba(8,4,32,.72)";
  ctx.lineWidth=2.6/s*.9;ctx.lineJoin="round";ctx.lineCap="round";
- ctx.shadowColor=color;ctx.shadowBlur=6;
+ ctx.shadowColor=color;ctx.shadowBlur=0;
  function P(pts,close){ctx.beginPath();pts.forEach(function(p,i){
    i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
   if(close)ctx.closePath();ctx.fill();ctx.stroke();}
- function eye(ex,ey){ctx.save();ctx.shadowBlur=8;ctx.fillStyle="#fff";
+ function eye(ex,ey){ctx.save();ctx.shadowBlur=0;ctx.fillStyle="#fff";
   ctx.beginPath();ctx.arc(ex,ey,2.1,0,7);ctx.fill();ctx.restore();}
  if(kind==="cat"){ /* sitting cat, tail curl */
   P([[-13,16],[-15,2],[-9,-8],[-11,-19],[-4,-13],[3,-14],[9,-20],[10,-9],[14,2],[13,16]],true);
@@ -870,7 +876,7 @@ function drawBorderCreatures(tier){
   drawNeonAnimal(kinds[i%6],x,y,W>=700?1.25:.95,side<0?1:-1,cols[i%6],G.t+i);
   /* little plasma crystal beside it */
   ctx.save();ctx.translate(x-side*30,y+26);ctx.rotate(Math.sin(G.t*1.8+i)*.18);
-  ctx.fillStyle="rgba(103,232,249,.8)";ctx.shadowColor="#22d3ee";ctx.shadowBlur=6;
+  ctx.fillStyle="rgba(103,232,249,.8)";ctx.shadowColor="#22d3ee";ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(6,4);ctx.lineTo(0,13);ctx.lineTo(-6,4);
   ctx.closePath();ctx.fill();ctx.restore();}}
 function lightningState(){
@@ -888,17 +894,18 @@ function lightningState(){
 /* ---- drawing: deep neon ---- */
 function draw(){
  var tier=G?tierAt(G.progress):TIERS[0];
- var grad=ctx.createLinearGradient(0,0,0,H);
- grad.addColorStop(0,tier.bg[0]);grad.addColorStop(1,tier.bg[1]);
- ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ if(!draw._bg||draw._bgTier!==tier||draw._bgH!==H){
+  draw._bg=ctx.createLinearGradient(0,0,0,H);
+  draw._bg.addColorStop(0,tier.bg[0]);draw._bg.addColorStop(1,tier.bg[1]);
+  draw._bgTier=tier;draw._bgH=H}
+ ctx.fillStyle=draw._bg;ctx.fillRect(0,0,W,H);
  var base=G?G.progress:performance.now()/55;
  /* nebula blobs */
  for(var n=0;n<4;n++){
   var ny=((n*397+(base*.35)%(H+420))%(H+420))-210;
   var nx=((n*271)%100)/100*W;
-  var rg=ctx.createRadialGradient(nx,ny,0,nx,ny,190);
-  rg.addColorStop(0,tier.neb);rg.addColorStop(1,"rgba(0,0,0,0)");
-  ctx.fillStyle=rg;ctx.fillRect(nx-190,ny-190,380,380);}
+  ctx.fillStyle=tier.neb;ctx.beginPath();ctx.arc(nx,ny,150,0,7);ctx.fill();
+  ctx.globalAlpha=.5;ctx.beginPath();ctx.arc(nx,ny,95,0,7);ctx.fill();ctx.globalAlpha=1;}
  /* starfield, two parallax layers */
  for(var layer=0;layer<2;layer++){
   var sp=layer?.55:.28,step=layer?86:130;
@@ -932,7 +939,7 @@ function draw(){
   bg2.addColorStop(0,bp2.bg);bg2.addColorStop(.55,"rgba(0,0,0,0)");bg2.addColorStop(1,bp2.bg);
   ctx.save();ctx.globalAlpha=Math.min(1,bAmt*.8);ctx.fillStyle=bg2;ctx.fillRect(0,0,W,H);
   ctx.fillStyle=bp2.spark;
-  for(var sk=0;sk<46;sk++){var sxk=((sk*197)%100)/100*W;
+  for(var sk=0;sk<24;sk++){var sxk=((sk*197)%100)/100*W;
    var syk=((sk*311+G.progress*1.35)%(H+40))-20;
    var tw=.35+.65*Math.abs(Math.sin(G.t*3.2+sk*1.7));
    ctx.globalAlpha=bAmt*tw;ctx.beginPath();
@@ -948,8 +955,9 @@ function draw(){
  drawBorderCreatures(tier);
  ctx.save();
  if(G.shake>0)ctx.translate((Math.random()-.5)*16*G.shake,(Math.random()-.5)*12*G.shake);
- function lanePts(lane){var a=[];for(var y=-30;y<=H+30;y+=16)
-  a.push([centerX(distAtY(y),lane),y,halfW(distAtY(y)),dualAmt(distAtY(y))]);return a;}
+ function lanePts(lane){var a=[],mir=mirrorNow();
+  for(var y=-30;y<=H+30;y+=24){var d=distAtY(y),dual=dualAmt(d);
+   a.push([centerX(d,0)+lane*W*.258*dual*(1-2*mir),y,halfW(d),dual]);}return a;}
  var lanes=[-1,0,1].map(lanePts);
  var amtA=dualAmt(G.progress);
  function laneAlpha(idx){return idx===1?1-amtA:amtA;}
@@ -959,7 +967,7 @@ function draw(){
   ctx.save();ctx.globalAlpha=al;ctx.lineJoin="round";ctx.lineCap="round";
   ctx.beginPath();pp.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
   ctx.strokeStyle=tier.edge;ctx.lineWidth=pp[Math.floor(pp.length/2)][2]*2+13;
-  ctx.shadowColor=tier.edge;ctx.shadowBlur=6;ctx.stroke();ctx.restore();});
+  ctx.shadowColor=tier.edge;ctx.shadowBlur=0;ctx.stroke();ctx.restore();});
  lanes.forEach(function(pp,idx){
   var al=laneAlpha(idx);if(al<.03)return;
   ctx.save();ctx.globalAlpha=al;ctx.lineJoin="round";ctx.lineCap="round";
@@ -979,10 +987,10 @@ function draw(){
    ctx.beginPath();pp.forEach(function(q,i){var x=q[0]+side*(q[2]+7);
     i?ctx.lineTo(x,q[1]):ctx.moveTo(x,q[1]);});
    ctx.strokeStyle=side<0?"#22d3ee":"#fb923c";ctx.lineWidth=3.4;
-   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;ctx.stroke();ctx.restore();});});
+   ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=0;ctx.stroke();ctx.restore();});});
  if(bolt){var bx2=bolt.hash<.5?20:W-20;
   ctx.save();ctx.strokeStyle="rgba(255,255,255,.97)";ctx.lineWidth=4.6;
-  ctx.lineJoin="round";ctx.shadowColor="#aef3ff";ctx.shadowBlur=6;
+  ctx.lineJoin="round";ctx.shadowColor="#aef3ff";ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(bx2,-10);
   var by2=0,bxx=bx2;
   for(var bs=0;bs<7;bs++){by2+=H/7;bxx+=(Math.abs(Math.sin(bolt.hash*99+bs*7.3))-.5)*64;
@@ -997,13 +1005,13 @@ function draw(){
   ctx.save();ctx.globalAlpha=Math.min(1,amtA*1.4);ctx.lineJoin="round";ctx.lineCap="round";
   ctx.beginPath();pp.forEach(function(q,i){i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]);});
   ctx.strokeStyle=pair[1];ctx.lineWidth=5;ctx.setLineDash([2,15]);
-  ctx.lineDashOffset=-(G.progress%17);ctx.shadowColor=pair[1];ctx.shadowBlur=6;ctx.stroke();
+  ctx.lineDashOffset=-(G.progress%17);ctx.shadowColor=pair[1];ctx.shadowBlur=0;ctx.stroke();
   ctx.setLineDash([]);ctx.lineWidth=3.5;ctx.globalAlpha=Math.max(0,Math.min(1,(amtA-.55)/.45))*.8;
   ctx.beginPath();pp.forEach(function(q,i){var x=q[0]-pair[0]*q[2];i?ctx.lineTo(x,q[1]):ctx.moveTo(x,q[1]);});
   ctx.stroke();ctx.restore();});}
  /* spiky walls: teeth on both edges through the spiky stretch */
  if(spikyAmt(G.progress)>.03||spikyAmt(G.progress+H*.6)>.03){
-  ctx.save();ctx.fillStyle="#fb7185";ctx.shadowColor="#fb7185";ctx.shadowBlur=6;
+  ctx.save();ctx.fillStyle="#fb7185";ctx.shadowColor="#fb7185";ctx.shadowBlur=0;
   for(var sy3=-20;sy3<H+20;sy3+=48){var sd=distAtY(sy3),sa=spikyAmt(sd);
    if(sa<.08)continue;var scx=centerX(sd,0),shw=halfW(sd);
    [-1,1].forEach(function(side){ctx.globalAlpha=sa;
@@ -1020,7 +1028,7 @@ function draw(){
   var gateLanes=camt>.45?[-1,1]:[0];
   gateLanes.forEach(function(lane){var gx=centerX(cd,lane);
    ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.setLineDash([9,8]);
-   ctx.shadowColor=tier.edge;ctx.shadowBlur=6;
+   ctx.shadowColor=tier.edge;ctx.shadowBlur=0;
    ctx.beginPath();ctx.moveTo(gx-ch,cy);ctx.lineTo(gx+ch,cy);ctx.stroke();
    ctx.setLineDash([]);ctx.shadowBlur=0;});
   ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";
@@ -1033,7 +1041,7 @@ function draw(){
   if(gy<-40||gy>H+40||dualAmt(gd)>.45)continue;
   var gx2=centerX(gd,0),gh=halfW(gd),gap=gh*(.35+.65*open);
   ctx.save();ctx.strokeStyle=beat2<.45?"#4ade80":tier.edge;ctx.lineWidth=13;ctx.lineCap="round";
-  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=6;
+  ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(gx2-gh,gy);ctx.lineTo(gx2-gap,gy);ctx.stroke();
   ctx.beginPath();ctx.moveTo(gx2+gap,gy);ctx.lineTo(gx2+gh,gy);ctx.stroke();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(gx2-gap,gy,6,0,7);ctx.arc(gx2+gap,gy,6,0,7);ctx.fill();
@@ -1051,7 +1059,7 @@ function draw(){
   var cg=ctx.createRadialGradient(cx2,cy2,4,cx2,cy2,50);
   cg.addColorStop(0,"#2a1656");cg.addColorStop(.72,"#120735");cg.addColorStop(1,"rgba(18,7,53,0)");
   ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx2,cy2,50,0,7);ctx.fill();
-  ctx.strokeStyle="#a78bfa";ctx.lineWidth=4;ctx.shadowColor="#a78bfa";ctx.shadowBlur=6;
+  ctx.strokeStyle="#a78bfa";ctx.lineWidth=4;ctx.shadowColor="#a78bfa";ctx.shadowBlur=0;
   ctx.beginPath();ctx.arc(cx2,cy2,41,0,7);ctx.stroke();ctx.shadowBlur=0;
   /* crystals */
   [[-29,22,17],[26,26,13],[31,-21,11],[-26,-24,12]].forEach(function(cr){
@@ -1060,7 +1068,7 @@ function draw(){
    ctx.closePath();ctx.fillStyle="rgba(103,232,249,.85)";ctx.fill();});
   var pulse2=1+Math.sin(G.t*5+cii)*.12;
   ctx.save();ctx.translate(cx2,cy2-6);ctx.scale(pulse2,pulse2);
-  ctx.shadowColor="#f472b6";ctx.shadowBlur=6;
+  ctx.shadowColor="#f472b6";ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(0,13);
   ctx.bezierCurveTo(-17,2,-13,-13,-5,-13);ctx.bezierCurveTo(-1,-13,0,-9,0,-7);
   ctx.bezierCurveTo(0,-9,1,-13,5,-13);ctx.bezierCurveTo(13,-13,17,2,0,13);
@@ -1077,7 +1085,7 @@ function draw(){
   var pr=(o.jut?16:11)+Math.sin(G.t*5+oi)*2.5;
   if(o.jut){var ex=centerX(o.d,o.lane)+Math.sign(o.off)*halfW(o.d);
    ctx.save();ctx.strokeStyle="#f5b942";ctx.lineWidth=5;ctx.lineCap="round";
-   ctx.shadowColor="#f5b942";ctx.shadowBlur=6;
+   ctx.shadowColor="#f5b942";ctx.shadowBlur=0;
    ctx.beginPath();ctx.moveTo(ex,oy);ctx.lineTo(ox,oy);ctx.stroke();ctx.restore();}
   var og=ctx.createRadialGradient(ox,oy,0,ox,oy,pr*2.4);
   og.addColorStop(0,"rgba(255,243,196,.95)");og.addColorStop(.4,"rgba(251,191,36,.55)");
@@ -1088,9 +1096,9 @@ function draw(){
    ctx.beginPath();
    for(var sp2=0;sp2<10;sp2++){var rr=sp2%2?pr*.48:pr,aa=sp2*Math.PI/5-Math.PI/2;
     sp2?ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):ctx.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}
-   ctx.closePath();ctx.fillStyle="#fbbf24";ctx.shadowColor="#f5b942";ctx.shadowBlur=6;
+   ctx.closePath();ctx.fillStyle="#fbbf24";ctx.shadowColor="#f5b942";ctx.shadowBlur=0;
    ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff3c4";ctx.stroke();ctx.restore();
-   ctx.save();ctx.translate(ox,oy);ctx.beginPath();ctx.moveTo(3,-10);ctx.lineTo(-5,2);ctx.lineTo(0,2);ctx.lineTo(-3,10);ctx.lineTo(6,-3);ctx.lineTo(1,-3);ctx.closePath();ctx.fillStyle="#fff7d6";ctx.shadowColor="#f5b942";ctx.shadowBlur=6;ctx.fill();ctx.restore();}}
+   ctx.save();ctx.translate(ox,oy);ctx.beginPath();ctx.moveTo(3,-10);ctx.lineTo(-5,2);ctx.lineTo(0,2);ctx.lineTo(-3,10);ctx.lineTo(6,-3);ctx.lineTo(1,-3);ctx.closePath();ctx.fillStyle="#fff7d6";ctx.shadowColor="#f5b942";ctx.shadowBlur=0;ctx.fill();ctx.restore();}}
  /* Same-spot resume rings (James, 26 Dec: pausing then putting
     your finger somewhere easier is cheating). Gold dashed ring
     exactly where the finger lifted; only a finger inside it
@@ -1121,7 +1129,7 @@ function draw(){
   if(ctx.roundRect)ctx.roundRect(lx-lw/2,ly-20,lw,40,20);else ctx.rect(lx-lw/2,ly-20,lw,40);
   ctx.fill();ctx.strokeStyle="rgba(251,191,36,.9)";ctx.lineWidth=2;ctx.stroke();
   drawIdentityDisc(lx-lw/2+25,ly,11,"#fbbf24",G.t*.7);
-  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#fbbf24";ctx.shadowBlur=6;
+  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#fbbf24";ctx.shadowBlur=0;
   ctx.fillText(label,lx-lw/2+44,ly+1);
   ctx.restore();});
  /* Flip guidance: destination dot ghost + big curved arrow while
@@ -1134,7 +1142,7 @@ function draw(){
   ctx.beginPath();ctx.arc(destX,destY,58+Math.sin(G.t*5)*6,0,7);
   ctx.fillStyle="rgba(251,191,36,.20)";ctx.fill();
   ctx.lineWidth=6;ctx.strokeStyle="#fbbf24";ctx.setLineDash([13,9]);
-  ctx.lineDashOffset=-G.t*40;ctx.shadowColor="#fbbf24";ctx.shadowBlur=6;ctx.stroke();
+  ctx.lineDashOffset=-G.t*40;ctx.shadowColor="#fbbf24";ctx.shadowBlur=0;ctx.stroke();
   ctx.setLineDash([]);
   ctx.beginPath();ctx.arc(destX,destY,20,0,7);ctx.fillStyle="#fbbf24";ctx.fill();
   ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
@@ -1154,7 +1162,7 @@ function draw(){
   var fromY=toTop?anchorY():H-anchorY();
   var ax=Math.min(W-44,destX+118);
   ctx.strokeStyle="#aef3ff";ctx.lineWidth=7;ctx.lineCap="round";
-  ctx.shadowColor="#22d3ee";ctx.shadowBlur=6;
+  ctx.shadowColor="#22d3ee";ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(ax,fromY);
   ctx.quadraticCurveTo(ax+34,H/2,ax,destY);ctx.stroke();
   var ah=toTop?-1:1;
@@ -1184,7 +1192,7 @@ function draw(){
   ctx.fillStyle="#cffafe";ctx.fillText(mlabel,mx,my+1);
   /* double-headed swap arrow above the dot */
   var ay=mDestY-150;ctx.strokeStyle="#f472b6";ctx.lineWidth=6;ctx.lineCap="round";
-  ctx.shadowColor="#f472b6";ctx.shadowBlur=6;
+  ctx.shadowColor="#f472b6";ctx.shadowBlur=0;
   ctx.beginPath();ctx.moveTo(W/2-72,ay);ctx.lineTo(W/2+72,ay);ctx.stroke();
   [[-1,W/2-72],[1,W/2+72]].forEach(function(pr){
    ctx.beginPath();ctx.moveTo(pr[1],ay);
@@ -1205,7 +1213,7 @@ function draw(){
    ctx.beginPath();ctx.arc(sx,sy,19,0,7);
    ctx.fillStyle=held?"#fbbf24":"#22d3ee";ctx.fill();
    ctx.lineWidth=4;ctx.strokeStyle="#fff";
-   ctx.shadowColor="#22d3ee";ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
+   ctx.shadowColor="#22d3ee";ctx.shadowBlur=0;ctx.stroke();ctx.shadowBlur=0;
    drawNeonHand(sx,sy+8,1.35,lane<0?"#22d3ee":lane>0?"#f472b6":"#a78bfa");});}
  /* fingers: trail + rings */
  fingerList().forEach(function(f){
@@ -1213,20 +1221,20 @@ function draw(){
   if(f.trail&&f.trail.length>1){ctx.beginPath();
    f.trail.forEach(function(p,i){i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
    ctx.strokeStyle=col;ctx.globalAlpha=.55;ctx.lineWidth=8;ctx.lineCap="round";
-   ctx.shadowColor=col;ctx.shadowBlur=6;ctx.stroke();
+   ctx.shadowColor=col;ctx.shadowBlur=0;ctx.stroke();
    ctx.globalAlpha=1;ctx.shadowBlur=0;}
   ctx.beginPath();ctx.arc(f.x,f.y,64,0,7);          /* halo wider than a thumb */
   ctx.fillStyle=col;ctx.globalAlpha=.14;ctx.fill();ctx.globalAlpha=1;
   ctx.beginPath();ctx.arc(f.x,f.y,54,0,7);          /* white edge ring, clear of the thumb */
-  ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.shadowColor="#fff";ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle="#fff";ctx.lineWidth=6;ctx.shadowColor="#fff";ctx.shadowBlur=0;ctx.stroke();ctx.shadowBlur=0;
   ctx.beginPath();ctx.arc(f.x,f.y,44,0,7);
   ctx.strokeStyle=col;ctx.lineWidth=5;
-  ctx.shadowColor=col;ctx.shadowBlur=6;ctx.stroke();ctx.shadowBlur=0;
+  ctx.shadowColor=col;ctx.shadowBlur=0;ctx.stroke();ctx.shadowBlur=0;
   ctx.beginPath();ctx.arc(f.x,f.y,7,0,7);ctx.fillStyle="#ffd9a0";ctx.fill();});
  /* identity disc spinning around each finger */
  fingerList().forEach(function(f){
   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(G.t*2.6);
-  ctx.strokeStyle="#aef3ff";ctx.lineWidth=3;ctx.shadowColor="#22d3ee";ctx.shadowBlur=6;
+  ctx.strokeStyle="#aef3ff";ctx.lineWidth=3;ctx.shadowColor="#22d3ee";ctx.shadowBlur=0;
   for(var seg=0;seg<3;seg++){ctx.beginPath();
    ctx.arc(0,0,58,seg*2.1,seg*2.1+1.35);ctx.stroke();}
   ctx.restore();});
@@ -1235,7 +1243,7 @@ function draw(){
   G.particles=G.particles.filter(function(p){return G.t-p.t<1.05;});
   G.particles.forEach(function(p){var age=G.t-p.t;
    ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.05);ctx.fillStyle=p.c;
-   ctx.shadowColor=p.c;ctx.shadowBlur=6;
+   ctx.shadowColor=p.c;ctx.shadowBlur=0;
    ctx.fillRect(p.x+p.vx*age,p.y+p.vy*age+190*age*age,p.s,p.s);ctx.restore();});}
  if(G.boostPendingUntil>G.t){var prem=Math.max(0,G.boostPendingUntil-G.t);
   var bw=Math.min(260,W-64),bx=(W-bw)/2,by=H-138;
@@ -1247,7 +1255,7 @@ function draw(){
   ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx+5,by+27,(bw-10)*(1-prem/3.2),11,6);else ctx.rect(bx+5,by+27,(bw-10)*(1-prem/3.2),11);
   ctx.fill();
   ctx.font="900 17px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#f5b942";ctx.shadowBlur=8;
+  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#f5b942";ctx.shadowBlur=0;
   ctx.fillText("SPEEDRUN IN "+Math.ceil(prem),W/2,by+15);
   ctx.restore();}
  if(G.t<G.boostUntil){ctx.save();ctx.strokeStyle="rgba(255,233,168,.55)";
@@ -1261,14 +1269,16 @@ function draw(){
   ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.9);
   ctx.font="900 "+(f.big?27:21)+"px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.fillStyle=f.big?"#ffe9a8":"#aef3ff";
-  ctx.shadowColor=f.big?"#f5b942":"#22d3ee";ctx.shadowBlur=6;
+  ctx.shadowColor=f.big?"#f5b942":"#22d3ee";ctx.shadowBlur=0;
   ctx.fillText(f.text,Math.max(90,Math.min(W-90,f.x)),f.y-age*64);ctx.restore();});
  ctx.restore();
  if(G.flash>0){ctx.fillStyle="rgba(251,113,133,"+(G.flash*.4)+")";ctx.fillRect(0,0,W,H);}
  /* vignette */
- var vg=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.85);
- vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,.5)");
- ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(!draw._vg||draw._vgH!==H||draw._vgW!==W){
+  draw._vg=ctx.createRadialGradient(W/2,H/2,H*.42,W/2,H/2,H*.85);
+  draw._vg.addColorStop(0,"rgba(0,0,0,0)");draw._vg.addColorStop(1,"rgba(0,0,0,.5)");
+  draw._vgH=H;draw._vgW=W}
+ ctx.fillStyle=draw._vg;ctx.fillRect(0,0,W,H);
 }
 
 /* ---- input: locked to the game, never scrolls ---- */
@@ -1298,7 +1308,7 @@ cv.addEventListener("pointerdown",function(e){
   else if(need===1||spots.length>=need||laneTaken(lane)||
           spots.some(function(sp){return sp.lane===lane;})){
    banner("Same spot!","Finger back inside the identity disc",1900);
-   $("hint").hidden=false;$("hint").textContent=resumeHint();return;}
+   $("hint").hidden=false;setHint(resumeHint());return;}
  }
  if(matchedSpot){
   /* accepted below; spot cleared once the finger is registered */
@@ -1363,10 +1373,10 @@ function lift(e){
   G.resumeSpots[String(lifted.lane)]={x:lifted.x,y:lifted.y,lane:lifted.lane};
  var spots=resumeSpotList().length;
  if(G.mergeHold&&!spots){G.running=false;$("hint").hidden=false;
-  $("hint").textContent="One finger — dot";
+  setHint("One finger — dot");
   banner("BOSS DONE!","Congrats! Back to ONE finger",60000);}
  else if(G.started){G.running=false;
-  $("hint").hidden=false;$("hint").textContent=resumeHint();
+  $("hint").hidden=false;setHint(resumeHint());
   banner("Paused",spots>1?"Both thumbs back on their identity discs — same spots!":
    "Same spot",60000);}
  else if(!G.started&&fingerList().length===0){
