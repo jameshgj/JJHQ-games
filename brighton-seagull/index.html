@@ -3169,5 +3169,14 @@ start();
 
 </style><style id="jjhq-no-dup-mute">/* Global top mute replaces per-game mute (26 Dec duplicate audit) */
 #mute-btn{display:none!important}
-</style><style id="jjhq-chrome-title-fix">@media(min-width:700px){#screen-play .title-row h1{max-width:calc(100vw - 270px)}}</style></body>
+</style><style id="jjhq-chrome-title-fix">@media(min-width:700px){#screen-play .title-row h1{max-width:calc(100vw - 270px)}}</style><style id="jjhq-hud-grid-2626">/* HUD grid (26 Dec): score pill top-left on cluster row, timer under */
+.hud{padding:calc(14px + env(safe-area-inset-top,0px)) 12px 0}
+.hud-row{padding-right:160px}
+.hud-score{flex:0 1 190px;height:48px;display:grid;place-items:center;padding:2px 14px;border-radius:999px;
+ background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);font-size:22px}
+.hud-score small{font-size:12.5px}
+.meters{margin-top:8px;padding-right:160px}
+@media(min-width:700px) and (min-height:600px){.hud{padding-top:calc(18px + env(safe-area-inset-top,0px))}
+.hud-row{padding-right:220px}.hud-score{height:60px;flex-basis:240px;font-size:27px}.meters{padding-right:220px}}
+</style></body>
 </html>

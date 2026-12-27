@@ -5062,5 +5062,10 @@ if(bar&&hud)hud.appendChild(bar);})();</script>
  .canvas-wrap .hud{padding-right:calc(162px + env(safe-area-inset-right,0px))}
  .canvas-wrap .hud .stats{min-height:52px;padding:6px 16px}}
 </style>
-</body>
+<style id="jjhq-hud-grid-2626">/* HUD grid (26 Dec): stats+speed on cluster row (14px/48, iPad 18/60) */
+.hud{padding-top:calc(14px + env(safe-area-inset-top,0px))!important}
+.hud .stats,.hud .ctl-btn{min-height:48px;height:48px;display:inline-flex;align-items:center}
+@media(min-width:700px) and (min-height:600px){.hud{padding-top:calc(18px + env(safe-area-inset-top,0px))!important}
+.hud .stats,.hud .ctl-btn{min-height:60px;height:60px}}
+</style></body>
 </html>

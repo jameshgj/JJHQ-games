@@ -47,12 +47,12 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=5)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=6)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
   var seen=(typeof WeakSet!=="undefined")?new WeakSet():null;
-  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false;
+  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false,pendingUnlock=false;
   var seg=location.pathname.split("/").filter(Boolean);
   var slug=seg[seg.length-1]==="index.html"?seg[seg.length-2]:seg[seg.length-1];
   var micGame=(slug==="humbird"||slug==="red-light"||slug==="talk-draw");
@@ -84,6 +84,7 @@
        kill iOS mic input, but excluding Tap left silent-switch
        muting with no recovery (James, 26 Dec). */
     if(document.hidden)return;
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
     if(micGame&&document.querySelector("#mic-btn.on,.mic-on,[data-mic=on]"))return;
     var now=Date.now();
     if(!force&&now-lastUnlock<4000)return;
@@ -102,7 +103,7 @@
     if(fromGesture)lastGesture=Date.now();
     /* Stability (26 Dec): gestures fire up to 7x per tap; if
        every context is already running there is nothing to do. */
-    if(lastUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+    if(lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
       return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
@@ -113,9 +114,10 @@
     /* First gesture on the page, or a context is stuck: claim
        the playback session so the silent switch cannot keep
        WebAudio muted while every state reads "running". */
-    if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
+    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock)){
+      unlockSession(pendingUnlock);pendingUnlock=false;}
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:5,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:6,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -181,12 +183,17 @@
    "mouseup","click","keydown","gesturestart"].forEach(function(ev){
     document.addEventListener(ev,function(){resumeAll(true)},
       {capture:true,passive:true})});
-  document.addEventListener("visibilitychange",function(){
-    if(!document.hidden){resumeAll(false);
-      contexts.forEach(function(c){retry(c,400);retry(c,1600)})}});
-  window.addEventListener("focus",function(){resumeAll(false)});
-  window.addEventListener("pageshow",function(){resumeAll(false);
-    contexts.forEach(function(c){retry(c,400)})});
+  function returned(){if(document.hidden)return;
+    /* App-switch return (James, 26 Dec 19:33): iOS may keep the
+       context "running" while taking the audio session for the
+       other app — state checks pass, silence remains. Mark a
+       session reclaim for the first gesture, try now, retry. */
+    pendingUnlock=true;resumeAll(false);unlockSession(true);
+    contexts.forEach(function(c){retry(c,400);retry(c,1600)});
+    setTimeout(function(){if(!document.hidden)resumeAll(false)},900);}
+  document.addEventListener("visibilitychange",returned);
+  window.addEventListener("focus",returned);
+  window.addEventListener("pageshow",returned);
   /* Watchdog (26 Dec): iOS can interrupt a context with no
      statechange reaching us (route change, mic session flip).
      After the player has interacted once, a stuck context is
@@ -352,10 +359,10 @@ T.humbird=T.humbird1;
    floor electronic drums building tiers -> bosses. No bouncy
    pentatonic, no pitch-sweep laser, no copyrighted melody.
    Node budget held: 3-note pads + sparse lead pay for 16th bass. */
-T.fingering1={bpm:112,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.36,decay:3.4,duck:0.24,tron:1,
+T.fingering1={bpm:112,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.30,decay:3.0,duck:0.24,tron:1,
 chords:[[38,[50,53,57]],[38,[53,57,62]],[46,[58,62,65]],[45,[57,61,64]],[38,[50,53,57]],[43,[55,58,62]],[46,[58,62,65]],[45,[57,61,64]]],
 mel:[[],[],[[0,69,2],[2,65,1.5]],[[0,73,3]],[[0,69,1.5],[1.5,65,0.5],[2,62,2]],[[0,67,2],[2,65,2]],[[0,69,2],[2,72,2]],[[0,73,3.5]]]};
-T.fingering2={bpm:116,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.36,decay:3.4,duck:0.24,tron:1,
+T.fingering2={bpm:116,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:0.30,decay:3.0,duck:0.24,tron:1,
 chords:[[39,[51,54,58]],[39,[54,58,63]],[47,[59,63,66]],[46,[58,62,65]],[39,[51,54,58]],[44,[56,59,63]],[47,[59,63,66]],[46,[58,62,65]]],
 mel:[[],[],[[0,70,2],[2,66,1.5]],[[0,74,3]],[[0,70,1.5],[1.5,66,0.5],[2,63,2]],[[0,68,2],[2,66,2]],[[0,70,2],[2,73,2]],[[0,74,3.5]]]};
 T.fingering3={bpm:108,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:"cave",wet:0.44,decay:4,duck:0.24,tron:1,
@@ -681,8 +688,10 @@ function scheduleBar(ac,dest,th,bar,t){
   if(th.pad)ch[1].forEach(function(mm){note(ac,dest,th.pad,mm,t,barDur,.8)});
   for(var si=0;si<16;si++){
    var iv=(si===14)?10:((si%4===2)?12:((si%8===6)?7:0));
+   if(bar%4===3&&si===11)iv=3; /* minor-third turn into the dominant */
    var acc=(si%4===0)?1:((si%2===0)?.72:.5);
    tronBass(ac,dest,ch[0]+iv,sw(si*.25),beat*.23,acc*(inten>=3?1:.92))}
+  if(inten>=2)tronBass(ac,dest,ch[0],sw(3.75),beat*.2,.42); /* ghost pickup */
   var pat=[0,1,2,1,0,1,2,1];
   for(var ai2=0;ai2<8;ai2++){
    var am=ch[1][pat[ai2]%ch[1].length]+12;
@@ -692,7 +701,11 @@ function scheduleBar(ac,dest,th,bar,t){
   for(var ki2=0;ki2<4;ki2++)perc(ac,dest,"kick",sw(ki2),inten===1?.6:(inten>=3?.9:.72));
   perc(ac,dest,"tronsnare",sw(1),inten===1?.45:(inten>=3?1:.72));
   perc(ac,dest,"tronsnare",sw(3),inten===1?.45:(inten>=3?1:.72));
-  for(var hi=0;hi<8;hi++)perc(ac,dest,"tronhat",sw(hi*.5),(hi%2?.85:.45)*(inten===1?.7:1));
+  for(var hi=0;hi<8;hi++){if(inten===1&&hi%2===0)continue;
+   perc(ac,dest,"tronhat",sw(hi*.5),(hi%2?.85:.45)*(inten===1?.7:1))}
+  if(inten>=3&&bar%4===3){/* cinematic stab into next cycle, 2 notes */
+   note(ac,dest,"tronarp",ch[1][0]+12,sw(3.5),beat*.4,.8);
+   note(ac,dest,"tronarp",ch[1][2]+12,sw(3.5),beat*.4,.7)}
   th.mel[bar%th.mel.length].forEach(function(n){
    note(ac,dest,th.lead,n[1],sw(n[0]),n[2]*beat*.96,1)});
   if(bar%2===0)bed(ac,dest,th.bed,t,barDur*2);
@@ -784,6 +797,9 @@ function start(name){
   if(!cur)return false;
   if(ls("jjhq_sound_off")==="1")return false;
   if(fromGesture||cur.started)cur.started=true;
+  cur._lv=undefined; /* re-apply gain: interruption can strand it at 0 */
+  try{if(window.__jjhqAudioResume&&window.__jjhqAudioResume.unlock)
+    window.__jjhqAudioResume.unlock(!!fromGesture)}catch(e){}
   if(cur.ac&&cur.ac.state==="closed"){
    var AC2=window.AudioContext||window.webkitAudioContext;
    if(!AC2)return false;
@@ -844,8 +860,9 @@ function start(name){
  function gesture(){
   if(!cur)return;
   var ac=cur.ac;
-  if(ls("jjhq_sound_off")!=="1"&&(ac.state!=="running"||!cur.started||Date.now()-(cur.lastTick||0)>1500))revive(true);
-  if(!cur.unlocked){cur.unlocked=true;
+  if(ls("jjhq_sound_off")!=="1"&&(cur.returned||ac.state!=="running"||!cur.started||Date.now()-(cur.lastTick||0)>1500))revive(true);
+  cur.returned=false;
+  if(!cur.unlocked||cur._wasReturned){cur.unlocked=true;cur._wasReturned=false;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
   /* Started even if currently muted (level() gates the gain):
@@ -859,10 +876,12 @@ function start(name){
  /* No click-duck (James, 25 Dec: music not noticed): tapping Play
     used to duck/silence the loop before it was ever heard. Gameplay
     ducking is by the DUCK screen selectors only. */
- document.addEventListener("visibilitychange",function(){
-   if(!document.hidden)revive(false)});
- window.addEventListener("pageshow",function(){revive(false)});
- window.addEventListener("focus",function(){revive(false)});
+ function musicReturned(){if(document.hidden)return;
+   cur.returned=true;cur._wasReturned=true;revive(false);
+   setTimeout(function(){if(cur&&!document.hidden)revive(false)},700);}
+ document.addEventListener("visibilitychange",musicReturned);
+ window.addEventListener("pageshow",musicReturned);
+ window.addEventListener("focus",musicReturned);
  window.addEventListener("online",function(){revive(false)});
  try{ac.addEventListener("statechange",function(){
   tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}

@@ -1177,4 +1177,12 @@ hero.insertBefore(scene,hero.firstChild);
   <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
   <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
 </div>
-</body></html>
+<style id="jjhq-hud-grid-2626">/* HUD grid (26 Dec): level+stars pills on cluster row, reserve cluster */
+#s-game .hud{padding-right:174px;min-height:48px;justify-content:flex-start;gap:8px}
+#s-game .hud .sp{display:none}
+#frameLbl,#scoreLbl{display:inline-grid;place-items:center;height:48px;padding:0 16px;border-radius:999px;
+ background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35)}
+@media(min-width:700px) and (min-height:600px){#s-game .hud{padding-right:246px;min-height:60px}
+#frameLbl,#scoreLbl{height:60px;padding:0 20px;font-size:18px}
+#levelPill{top:84px}}
+</style></body></html>

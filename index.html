@@ -4636,7 +4636,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       (m[3]?" · Level "+m[3]:"");
     if(b==="easy"||b==="normal"||b==="tap-easy"){
       var hm=humMode(sc);
-      return hm==="tap"?"👆 Tap":hm==="voice"?"🎤 Voice":"👆 Tap";}
+      return hm==="tap"?"Tap":hm==="voice"?"🎤 Voice":"Tap";}
     var map={
       all:"All-time","burger-rush":"Burger Rush",wins:"Winners",
       "seagull-cheeky":"All scores",
@@ -6066,7 +6066,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
           /* One top chip per mode, labelled — Voice and Tap are
              separate leaderboards (25 Dec cascade). */
           html=[["🎤 Voice","HumBird Voice"],
-                ["👆 Tap","HumBird Tap"]].map(function(m){
+                ["Tap","HumBird Tap"]].map(function(m){
             var top=(byLabel[m[1]]||[]).slice()
               .sort(function(a,b){return b.score-a.score;})[0];
             return '<span class="tile-top-line">'+m[0]+" "+

@@ -59,12 +59,12 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=5)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=6)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
   var seen=(typeof WeakSet!=="undefined")?new WeakSet():null;
-  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false;
+  var lastGesture=0,lastUnlock=0,unlockEl=null,patched=false,pendingUnlock=false;
   var seg=location.pathname.split("/").filter(Boolean);
   var slug=seg[seg.length-1]==="index.html"?seg[seg.length-2]:seg[seg.length-1];
   var micGame=(slug==="humbird"||slug==="red-light"||slug==="talk-draw");
@@ -96,6 +96,7 @@
        kill iOS mic input, but excluding Tap left silent-switch
        muting with no recovery (James, 26 Dec). */
     if(document.hidden)return;
+    try{if(localStorage.getItem("jjhq_sound_off")==="1")return}catch(e){}
     if(micGame&&document.querySelector("#mic-btn.on,.mic-on,[data-mic=on]"))return;
     var now=Date.now();
     if(!force&&now-lastUnlock<4000)return;
@@ -114,7 +115,7 @@
     if(fromGesture)lastGesture=Date.now();
     /* Stability (26 Dec): gestures fire up to 7x per tap; if
        every context is already running there is nothing to do. */
-    if(lastUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
+    if(lastUnlock&&!pendingUnlock&&contexts.length&&contexts.every(function(c){return c.state==="running"}))
       return contexts.map(function(c){return c.state});
     try{if(localStorage.getItem("jjhq_sound_off")==="1")return[]}catch(e){}
     var stuck=false;
@@ -125,9 +126,10 @@
     /* First gesture on the page, or a context is stuck: claim
        the playback session so the silent switch cannot keep
        WebAudio muted while every state reads "running". */
-    if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
+    if(fromGesture&&(stuck||!lastUnlock||pendingUnlock)){
+      unlockSession(pendingUnlock);pendingUnlock=false;}
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:5,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:6,contexts:contexts,track:track,unlock:function(f){unlockSession(!!f);pendingUnlock=false},
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -193,12 +195,17 @@
    "mouseup","click","keydown","gesturestart"].forEach(function(ev){
     document.addEventListener(ev,function(){resumeAll(true)},
       {capture:true,passive:true})});
-  document.addEventListener("visibilitychange",function(){
-    if(!document.hidden){resumeAll(false);
-      contexts.forEach(function(c){retry(c,400);retry(c,1600)})}});
-  window.addEventListener("focus",function(){resumeAll(false)});
-  window.addEventListener("pageshow",function(){resumeAll(false);
-    contexts.forEach(function(c){retry(c,400)})});
+  function returned(){if(document.hidden)return;
+    /* App-switch return (James, 26 Dec 19:33): iOS may keep the
+       context "running" while taking the audio session for the
+       other app — state checks pass, silence remains. Mark a
+       session reclaim for the first gesture, try now, retry. */
+    pendingUnlock=true;resumeAll(false);unlockSession(true);
+    contexts.forEach(function(c){retry(c,400);retry(c,1600)});
+    setTimeout(function(){if(!document.hidden)resumeAll(false)},900);}
+  document.addEventListener("visibilitychange",returned);
+  window.addEventListener("focus",returned);
+  window.addEventListener("pageshow",returned);
   /* Watchdog (26 Dec): iOS can interrupt a context with no
      statechange reaching us (route change, mic session flip).
      After the player has interacted once, a stuck context is
@@ -513,9 +520,9 @@ var UPDATES={
         if(how){
           if(!document.getElementById("jjhq-how-css")){
             var hs=document.createElement("style");hs.id="jjhq-how-css";
-            hs.textContent="[data-jjhq-how]{font-size:0!important;line-height:1!important}"+
+            hs.textContent="[data-jjhq-how]{font-size:0!important;line-height:1!important;position:relative!important}"+
              "[data-jjhq-how]::after{content:'?'!important;display:grid!important;"+
-             "place-items:center!important;width:100%!important;height:100%!important;"+
+             "place-items:center!important;position:absolute!important;inset:0!important;"+
              "font-size:27px!important;font-weight:900!important;line-height:1!important;"+
              "color:#fff!important;font-family:'Baloo 2',ui-rounded,system-ui,sans-serif!important}";
             (document.head||document.documentElement).appendChild(hs)}
@@ -533,9 +540,10 @@ var UPDATES={
         if(pause){
           if(!document.getElementById("jjhq-pause-css")){
             var ps=document.createElement("style");ps.id="jjhq-pause-css";
-            ps.textContent="[data-jjhq-pause]{font-size:0!important;line-height:1!important}"+
+            ps.textContent="[data-jjhq-pause]{font-size:0!important;line-height:1!important;position:relative!important}"+
              "[data-jjhq-pause] svg{display:none!important}"+
              "[data-jjhq-pause]::after{content:''!important;display:block!important;"+
+             "position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;"+
              "width:16px!important;height:20px!important;border-radius:2px!important;"+
              "background:linear-gradient(90deg,#fff 0 6px,transparent 6px 10px,#fff 10px 16px)!important}";
             (document.head||document.documentElement).appendChild(ps)}

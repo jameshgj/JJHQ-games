@@ -4589,5 +4589,8 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
   <div class="jjhq-pause-card"><h2>Paused</h2><p>Take your time.</p>
   <button class="jjhq-pause-resume" id="jjhq-pause-resume" type="button">▶ Keep playing</button></div>
 </div>
-</body>
+<style id="jjhq-hud-grid-2626">/* HUD grid (26 Dec): bar top aligns cluster row; home is right now */
+header#hud{padding:calc(14px + env(safe-area-inset-top,0px)) 12px 0 14px}
+@media(min-width:700px) and (min-height:600px){header#hud{padding-top:calc(18px + env(safe-area-inset-top,0px))}}
+</style></body>
 </html>
