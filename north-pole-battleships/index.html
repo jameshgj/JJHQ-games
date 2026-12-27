@@ -2568,13 +2568,15 @@ function positionOverlays(boardEl){
   var r=+el.getAttribute("data-r"),c=+el.getAttribute("data-c"),
       size=+el.getAttribute("data-size"),hz=el.getAttribute("data-horiz")==="1";
   var cell=cells[r*10+c];if(!cell)return;
-  /* art is 1.14 cells tall: readable, without covering labels/neighbours */
+  /* art fits inside its own row/column (0.98 cell, 26 Dec HUD
+     sweep): at 1.14 cells adjacent ships visually overlapped,
+     worst on the bottom rows. Mast/sail stay in-cell. */
   if(hz){el.style.left=cell.offsetLeft+"px";
-   el.style.top=(cell.offsetTop-cw*.14)+"px";
-   el.style.width=(size*cw+(size-1)*gap)+"px";el.style.height=(1.14*cw)+"px"}
-  else{el.style.left=Math.max(2,cell.offsetLeft-cw*.07)+"px";
+   el.style.top=(cell.offsetTop+cw*.01)+"px";
+   el.style.width=(size*cw+(size-1)*gap)+"px";el.style.height=(.98*cw)+"px"}
+  else{el.style.left=(cell.offsetLeft+cw*.01)+"px";
    el.style.top=cell.offsetTop+"px";
-   el.style.width=(1.14*cw)+"px";el.style.height=(size*cw+(size-1)*gap)+"px"}});
+   el.style.width=(.98*cw)+"px";el.style.height=(size*cw+(size-1)*gap)+"px"}});
  boardEl.querySelectorAll("[data-marker]").forEach(function(el){
   var cell=cells[+el.getAttribute("data-marker")];if(!cell)return;
   el.style.left=cell.offsetLeft+"px";el.style.top=cell.offsetTop+"px";
@@ -2709,7 +2711,8 @@ function placeAt(i){var ship=placeFleet[placeSel],hz=shipHoriz(ship);
  if(!cells||!cellsFree(cells,placeSel)){
   cells=candidateCells(ship,r,c,hz);
   if(!cells||!cellsFree(cells,placeSel)){
-   toast("No room there — drag the "+ship.name+" instead!");return}}
+   tone(180,.2,"sine",.18);
+   placeStatus("No room there — drag the "+ship.name+" instead!");return}}
  ship.cells=cells;ship.horiz=hz;audio();SFX.splash();tone(520,.18,"triangle",.2,760);
  renderPlace()}
 function confirmPlacement(){if(!cur)return;cur.fleet=placeFleet;
@@ -4642,4 +4645,13 @@ html.jjhq-repaint body::after{animation:none}
 #s-place .toprow{min-height:58px}
 @media(min-width:700px) and (min-height:600px){
  #s-place .toprow{min-height:76px}}
-</style></body></html>
+</style><style id="jjhq-bs-toast-handle">/* Toast clear of the bottom buttons (26 Dec HUD sweep): it sat
+   at bottom:18 over Lock my fleet / Back on placement. Top,
+   under the chrome cluster, like the other top cards. Rotate
+   handle centred on the ship's end inside the board instead of
+   straddling the row above / board edge. */
+#toast{top:calc(env(safe-area-inset-top,0px) + 76px);bottom:auto;z-index:95}
+@media(min-width:700px) and (min-height:600px){
+ #toast{top:calc(env(safe-area-inset-top,0px) + 92px)}}
+.shipArt[data-horiz="1"] .rotHandle{top:50%;right:-2px;transform:translateY(-50%)}
+.shipArt[data-horiz="0"] .rotHandle{top:auto;bottom:-2px;right:auto;left:50%;transform:translateX(-50%)}</style></body></html>

@@ -418,6 +418,31 @@ T.face5={bpm:84,bpb:4,lead:"box",accomp:"pluck",pad:"strings",perc:null,bed:"cav
  chords:[[45,[57,60,63]],[44,[56,59,62]],[45,[57,60,63]],[38,[50,53,57]],[45,[57,60,63]],[41,[53,56,60]],[40,[52,56,59]],[45,[57,60,63]]],
  mel:[[[0,69,2],[2,63,2]],[[0,62,3]],[[0,69,1],[1,72,1],[2,75,2]],[[0,74,2],[2,69,2]],[[0,69,2],[2,81,2]],[[0,79,2],[2,72,2]],[[0,71,1],[2,68,2]],[[0,63,4]]]};
 
+/* In Your Face THEMES — one genre per chomper (James, 26 Dec):
+   Monkey jungle marimba, Vacuum household clatter + hum,
+   Whale underwater flute/sonar, Flytrap sneaky minor reed,
+   Black Hole deep synth drift, Astronaut bell/harp space.
+   Same scheduler/chain/duck as every theme; trims measured
+   offline like the rest (menu RMS -26dB target). */
+T.facemonkey={bpm:132,bpb:4,lead:"marimba",accomp:"pluck",pad:null,perc:"wood",bed:"wind",wet:.24,decay:1.8,duck:.3,swing:.08,
+ chords:[[43,[55,59,62]],[52,[59,64,67]],[48,[60,64,67]],[50,[57,62,66]],[43,[55,59,62]],[52,[59,64,67]],[45,[57,60,64]],[50,[57,62,66]]],
+ mel:[[[0,74,.5],[.5,74,.5],[1,79,.5],[1.5,83,.5],[2,79,1],[3,74,1]],[[0,76,.5],[.5,79,.5],[1,76,1],[2,71,1],[3,67,1]],[[0,72,.5],[.5,76,.5],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,78,1],[2,74,2]],[[0,74,.5],[.5,79,.5],[1,83,.5],[1.5,86,.5],[2,83,1],[3,79,1]],[[0,76,1],[1,72,1],[2,69,2]],[[0,71,.5],[.5,74,.5],[1,78,1],[2,74,1],[3,71,1]],[[0,67,3]]]};
+T.facevacuum={bpm:116,bpb:4,lead:"reed",accomp:"piano",pad:null,perc:"wood",bed:null,wet:.16,decay:1.1,duck:.3,swing:.06,
+ chords:[[48,[60,64,67]],[53,[57,60,65]],[48,[60,64,67]],[43,[55,59,62]],[45,[57,60,64]],[50,[57,62,65]],[48,[60,64,67]],[43,[55,59,62]]],
+ mel:[[[0,72,.5],[.5,72,.5],[1,76,.5],[1.5,72,.5],[2,79,1],[3,76,1]],[[0,77,.5],[.5,76,.5],[1,74,1],[2,72,1],[3,69,1]],[[0,72,.5],[.5,76,.5],[1,79,.5],[1.5,84,.5],[2,79,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,2]],[[0,69,.5],[.5,72,.5],[1,76,1],[2,81,1],[3,76,1]],[[0,74,.5],[.5,77,.5],[1,74,1],[2,72,2]],[[0,76,.5],[.5,74,.5],[1,72,1],[2,71,1],[3,67,1]],[[0,72,3]]]};
+T.facewhale={bpm:72,bpb:4,lead:"flute",accomp:"harp",pad:"strings",perc:null,bed:"sea",wet:.42,decay:3.4,duck:.3,sparse:true,
+ chords:[[39,[51,55,58]],[44,[56,60,63]],[41,[53,57,60]],[46,[58,62,65]],[39,[51,55,58]],[44,[56,60,63]],[36,[48,51,55]],[46,[58,62,65]]],
+ mel:[[[0,75,2],[2,70,2]],[[0,72,3]],[[0,77,2],[2,75,2]],[[0,74,2],[2,70,2]],[[0,75,2],[2,82,2]],[[0,79,2],[2,75,2]],[[0,72,2],[2,70,2]],[[0,67,4]]]};
+T.faceflytrap={bpm:104,bpb:4,lead:"reed",accomp:"marimba",pad:null,perc:"wood",bed:"wind",wet:.28,decay:2,duck:.3,swing:.05,
+ chords:[[45,[57,60,64]],[45,[57,60,64]],[41,[53,57,60]],[40,[52,56,59]],[45,[57,60,64]],[50,[57,62,65]],[40,[52,56,59]],[45,[57,60,64]]],
+ mel:[[[0,69,.5],[.5,69,.5],[1,72,1],[2,68,1],[3,69,1]],[[0,76,1],[1,72,1],[2,69,2]],[[0,77,.5],[.5,76,.5],[1,72,1],[2,69,1],[3,65,1]],[[0,68,2],[2,64,2]],[[0,69,.5],[.5,72,.5],[1,76,.5],[1.5,81,.5],[2,76,1],[3,72,1]],[[0,74,1],[1,71,1],[2,68,2]],[[0,72,.5],[.5,71,.5],[1,68,1],[2,64,1],[3,68,1]],[[0,69,3]]]};
+T.faceblackhole={bpm:80,bpb:4,lead:"warmsynth",accomp:"box",pad:"warmpad",perc:null,bed:"cave",wet:.46,decay:3.8,duck:.3,sparse:true,
+ chords:[[38,[50,53,57]],[46,[58,62,65]],[41,[53,57,60]],[36,[48,51,55]],[38,[50,53,57]],[43,[55,58,62]],[45,[57,61,64]],[38,[50,53,57]]],
+ mel:[[[0,74,3]],[[0,70,2],[2,65,2]],[[0,72,3]],[[0,67,2],[2,63,2]],[[0,74,2],[2,81,2]],[[0,77,3]],[[0,73,2],[2,69,2]],[[0,62,4]]]};
+T.faceastronaut={bpm:96,bpb:4,lead:"bell",accomp:"harp",pad:"strings",perc:"sleigh",bed:null,wet:.38,decay:3,duck:.3,
+ chords:[[41,[53,57,60]],[48,[55,60,64]],[50,[57,62,65]],[46,[58,62,65]],[41,[53,57,60]],[45,[57,60,64]],[43,[55,59,62]],[48,[55,60,64]]],
+ mel:[[[0,77,1],[1,81,1],[2,84,2]],[[0,79,1],[1,76,1],[2,72,2]],[[0,74,1],[1,77,1],[2,81,2]],[[0,82,2],[2,77,2]],[[0,77,1],[1,81,1],[2,89,2]],[[0,84,1],[1,81,1],[2,77,2]],[[0,79,1],[1,74,1],[2,71,1],[3,74,1]],[[0,72,3]]]};
+
 /* Unreleased depth pass (26 Dec, James: learn Fingering/Face care,
    apply proactively before review). Six titles had NO shared music
    at all — each now gets a differentiated genre, not a recolour:
@@ -445,9 +470,9 @@ T.duck={bpm:76,bpb:3,lead:"flute",accomp:"pluck",pad:"strings",perc:null,bed:"wi
  mel:[[[0,65,1],[1,69,1],[2,72,1]],[[0,74,2],[2,72,1]],[[0,70,1],[1,74,1],[2,77,1]],[[0,74,3]],[[0,65,1],[1,69,1],[2,77,1]],[[0,76,2],[2,72,1]],[[0,74,1],[1,71,1],[2,67,1]],[[0,65,3]]]};
 var DUCK={battleships:"#s-battle.on",brighton:"#screen-game.on,#screen-game.active",critter:"#screen-game.on,#screen-game.active",
  elf:"#s-game.on",nerf:"#wallScreen.on,#phoneScreen.on",minecraft:"#hud",christmas:"#hud",humbird:"#game,#cal-overlay",rawr:"body",connectfour:"#s-game.on,#s-game.active",redlight:"#controls:not([hidden])",carcollector:"#screen-game.active",
- fingering1:"#hud:not([hidden])",fingering2:"#hud:not([hidden])",fingering3:"#hud:not([hidden])",fingering4:"#hud:not([hidden])",fingering5:"#hud:not([hidden])",fingering6:"#hud:not([hidden])",fingeringboss1:"#hud:not([hidden])",fingeringboss2:"#hud:not([hidden])",fingeringboss3:"#hud:not([hidden])",face1:"#hud:not([hidden])",face2:"#hud:not([hidden])",face3:"#hud:not([hidden])",face4:"#hud:not([hidden])",face5:"#hud:not([hidden])",talkdraw:"#dock",adventure:"#backBtn:not([hidden])",pocketpal:"#device",rps:"#arena",drive:"#screen-game.on",duck:"#screen-game.on,#screen-game.active"};
+ fingering1:"#hud:not([hidden])",fingering2:"#hud:not([hidden])",fingering3:"#hud:not([hidden])",fingering4:"#hud:not([hidden])",fingering5:"#hud:not([hidden])",fingering6:"#hud:not([hidden])",fingeringboss1:"#hud:not([hidden])",fingeringboss2:"#hud:not([hidden])",fingeringboss3:"#hud:not([hidden])",face1:"#hud:not([hidden])",face2:"#hud:not([hidden])",face3:"#hud:not([hidden])",face4:"#hud:not([hidden])",face5:"#hud:not([hidden])",face:"#hud:not([hidden])",talkdraw:"#dock",adventure:"#backBtn:not([hidden])",pocketpal:"#device",rps:"#arena",drive:"#screen-game.on",duck:"#screen-game.on,#screen-game.active"};
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":(/^fingering([1-6]|boss[1-3])$/.test(name)?"fingering":(/^face[1-5]$/.test(name)?"face":name))}
+function baseName(name){return /^humbird[1-5]$/.test(name)?"humbird":(/^fingering([1-6]|boss[1-3])$/.test(name)?"fingering":(/^face([1-5]|monkey|vacuum|whale|flytrap|blackhole|astronaut)$/.test(name)?"face":name))}
 function mutedFor(name){
  name=baseName(name);
  try{
@@ -747,7 +772,7 @@ function bed(ac,dest,kind,t,dur){
 var ARR={battleships:"naval",brighton:"surf",critter:"woodland",elf:"bigband",
  minecraft:"cavechip",christmas:"carol",rawr:"hymn",connectfour:"sleighjazz",
  home:"ukulele",leaderboards:"fanfare",face1:"folk",face2:"funk",face3:"tarantella",
- face4:"carnival",face5:"spooky",nerf:"range",redlight:"tiptoe",carcollector:"roadtrip",
+ face4:"carnival",face5:"spooky",facemonkey:"jungle",facevacuum:"household",facewhale:"underwater",faceflytrap:"sneakyjungle",faceblackhole:"eventhorizon",faceastronaut:"orbit",nerf:"range",redlight:"tiptoe",carcollector:"roadtrip",
  talkdraw:"doodle",adventure:"lullaby",pocketpal:"chipbounce",rps:"duel",drive:"synthwave",duck:"duckling"};
 Object.keys(ARR).forEach(function(k){if(T[k])T[k].arr=ARR[k]});
 function scheduleBar(ac,dest,th,bar,t){
@@ -931,6 +956,49 @@ function scheduleBar(ac,dest,th,bar,t){
    voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.6)});
    bass(ac,dest,root,t,barDur,.55);
    if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else if(A==="jungle"){ /* Monkey: marimba bounce, flute
+      bird-calls, hand-drum + woodblock, root/fifth hop */
+   mel("marimba",1.05);arp("flute",[1.5,3.5],.45,12);
+   [0,7,12,7].forEach(function(iv,i){bass(ac,dest,root+iv,sw(i),beat*.85,.85)});
+   perc(ac,dest,"drum",sw(0),.8);perc(ac,dest,"drum",sw(2.5),.55);
+   [.5,1.5,2.5,3.5].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.55)});
+   hats("shaker",.55);if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else if(A==="household"){ /* Vacuum: reed tune over oompah
+      piano, woodblock clatter, low hum drone = the motor */
+   mel("reed",1);stab("piano",[1,3],.34);
+   bass(ac,dest,root,t,beat*1.1,.9);bass(ac,dest,root+7,sw(2),beat*1.1,.8);
+   note(ac,dest,"strings",root-12,t,barDur,.55);
+   [.5,1.5,2.5,3.5].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.6)});
+   if(bar%4===3)perc(ac,dest,"cowbell",sw(3.5),.45)}
+  else if(A==="underwater"){ /* Whale: slow flute over harp
+      currents, string swell, sonar call, sea bed */
+   mel("flute",1);arp("harp",[0,1,2,3],.55);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.75)});
+   bass(ac,dest,root,t,barDur,.65);
+   if(bar%2===1)note(ac,dest,"sonar",voi[2]+12,sw(2.5),1.8,.55);
+   if(bar%2===0)bed(ac,dest,"sea",t,barDur*2)}
+  else if(A==="sneakyjungle"){ /* Flytrap: creeping reed,
+      marimba tiptoe, heartbeat drum, leaves in the wind */
+   mel("reed",1);arp("marimba",[.5,1.5,2.5,3.5],.45);
+   bass(ac,dest,root,t,beat*1.6,.85);bass(ac,dest,root,sw(2),beat,.6);
+   perc(ac,dest,"drum",sw(0),.85);perc(ac,dest,"drum",sw(.5),.5);
+   perc(ac,dest,"drum",sw(2),.7);
+   [1,3].forEach(function(bt){perc(ac,dest,"wood",sw(bt),.55)});
+   if(bar%2===0)bed(ac,dest,"wind",t,barDur*2)}
+  else if(A==="eventhorizon"){ /* Black Hole: warm synth
+      drift, music-box starlight, deep root, cave rumble */
+   mel("warmsynth",1);
+   voi.forEach(function(m){note(ac,dest,"warmpad",m,t,barDur,.85)});
+   arp("box",[1.5,3.5],.4,12);
+   bass(ac,dest,root,t,barDur,.8);
+   if(bar%2===0)note(ac,dest,"sonar",voi[0]+24,sw(3),1.8,.4);
+   if(bar%2===0)bed(ac,dest,"cave",t,barDur*2)}
+  else if(A==="orbit"){ /* Astronaut: bell melody, harp
+      starlight, string swell, sleigh sparkle, steady bass */
+   mel("bell",1);arp("harp",[0,1,2,3],.5);
+   voi.forEach(function(m){note(ac,dest,"strings",m,t,barDur,.65)});
+   bass(ac,dest,root,t,beat*1.8,.8);bass(ac,dest,root+7,sw(2),beat*1.6,.7);
+   perc(ac,dest,"sleigh",sw(1),.45);perc(ac,dest,"sleigh",sw(3),.45)}
   else{mel(th.lead,1);bass(ac,dest,root,t,beat*1.8,1)}
   return barDur}
  bass(ac,dest,ch[0],t,beat*1.8,1);
@@ -1000,7 +1068,7 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
- var TRIM={"battleships": 0.852, "brighton": 1.274, "critter": 1.759, "elf": 1.11, "minecraft": 1.284, "christmas": 1.217, "humbird1": 0.689, "humbird2": 0.556, "humbird3": 0.685, "humbird4": 0.702, "humbird5": 0.707, "rawr": 1.289, "connectfour": 0.7, "home": 1.335, "leaderboards": 1.136, "nerf": 1.244, "redlight": 2.187, "carcollector": 1.273, "fingering1": 1.289, "fingering2": 1.245, "fingering3": 1.203, "fingering4": 1.123, "fingering5": 1.175, "fingering6": 1.259, "fingeringboss1": 1.097, "fingeringboss2": 0.978, "fingeringboss3": 0.989, "face1": 1.163, "face2": 1.023, "face3": 1.084, "face4": 1.396, "face5": 1.202, "talkdraw": 1.303, "adventure": 1.274, "pocketpal": 1.513, "rps": 1.047, "drive": 1.0, "duck": 0.977}; /* measured 26 Dec offline 8 bars/theme: menu RMS -26dB, peak capped .62 (piano crest ~23dB was clipping/loud: HumBird2 was -20.5dB, +5.5dB over target) */
+ var TRIM={"battleships": 0.852, "brighton": 1.274, "critter": 1.759, "elf": 1.11, "minecraft": 1.284, "christmas": 1.217, "humbird1": 0.689, "humbird2": 0.556, "humbird3": 0.685, "humbird4": 0.702, "humbird5": 0.707, "rawr": 1.289, "connectfour": 0.7, "home": 1.335, "leaderboards": 1.136, "nerf": 1.244, "redlight": 2.187, "carcollector": 1.273, "fingering1": 1.289, "fingering2": 1.245, "fingering3": 1.203, "fingering4": 1.123, "fingering5": 1.175, "fingering6": 1.259, "fingeringboss1": 1.097, "fingeringboss2": 0.978, "fingeringboss3": 0.989, "face1": 1.163, "face2": 1.023, "face3": 1.084, "face4": 1.396, "face5": 1.202, "facemonkey": 1.06, "facevacuum": 1.149, "facewhale": 0.892, "faceflytrap": 1.072, "faceblackhole": 0.913, "faceastronaut": 1.231, "talkdraw": 1.303, "adventure": 1.274, "pocketpal": 1.513, "rps": 1.047, "drive": 1.0, "duck": 0.977}; /* measured 26 Dec offline 8 bars/theme: menu RMS -26dB, peak capped .62 (piano crest ~23dB was clipping/loud: HumBird2 was -20.5dB, +5.5dB over target) */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
   var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
   if(!ducked(cur.name))return MENU_LEVEL*tr;

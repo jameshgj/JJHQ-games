@@ -366,11 +366,148 @@ var UPDATES={
 })();
 (function(){
   var st=document.createElement("style");st.id="jjhq-topcard-clear";
-  st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto}"+
-   "#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
+  /* What's-new sits just under the chrome cluster (84 phone /
+     92 iPad; games with taller entry titles pin their own lower
+     offset, e.g. Brighton 112). Turn/wave toasts keep 92/150. */
+  st.textContent="#jjhq-whats-new{max-height:46vh;overflow-y:auto;"+
+   "top:calc(env(safe-area-inset-top,0px) + 84px)!important}"+
+   "#jjhq-turn-toast,#jjhqWaveToast{"+
    "top:calc(env(safe-area-inset-top,0px) + 92px)!important}"+
-   "@media (min-width:700px){#jjhq-whats-new,#jjhq-turn-toast,#jjhqWaveToast{"+
+   "@media (min-width:700px){#jjhq-whats-new{"+
+   "top:calc(env(safe-area-inset-top,0px) + 92px)!important}"+
+   "#jjhq-turn-toast,#jjhqWaveToast{"+
    "top:calc(env(safe-area-inset-top,0px) + 150px)!important}}";
+  (document.head||document.documentElement).appendChild(st);
+})();
+
+/* iPad sheet/HUD scaling (26 Dec 2026 HUD sweep, class 3): pause/
+   settings sheets were phone-width centred (jjhq-pause-card capped
+   360px, HumBird sheet 450px, Critter panel 440px, Battleships
+   settings 540px) and HUD text phone-size on a full-bleed iPad
+   arena. One shared pass here instead of editing every game:
+   common sheet shapes scale for every title, per-slug rules cover
+   each game's own HUD pills/strip. Tablet only — min-width 700px
+   AND min-height 600px excludes phones in both orientations, so
+   the approved phone layout is untouched. Widths use min(…,92vw)
+   so landscape (1180x820) and small tablets never overflow. */
+(function(){
+  var seg=location.pathname.split("/").filter(Boolean);
+  if(seg[seg.length-1]==="index.html")seg.pop();
+  var slug=seg[seg.length-1]||"";
+  var css=
+   "@media (min-width:700px) and (min-height:600px){"+
+   /* Shared pause card (Christmas/Elf/HumBird/Minecraft/Face) */
+   ".jjhq-pause-card{width:min(560px,92vw)!important;max-width:min(560px,92vw)!important;"+
+    "padding:40px 44px!important;border-radius:34px!important;box-sizing:border-box!important}"+
+   ".jjhq-pause-card h2{font-size:44px!important;margin-bottom:10px!important}"+
+   ".jjhq-pause-card p{font-size:20px!important;margin-bottom:24px!important}"+
+   ".jjhq-pause-card .jjhq-pause-resume{min-height:74px!important;font-size:26px!important}"+
+   ".jjhq-pause-card button:not(.jjhq-pause-resume){min-height:64px!important;font-size:22px!important}"+
+   /* Overlay panels (Brighton/Critter pause, HumBird settings) */
+   ".overlay .panel:not(.splash){width:min(640px,94vw)!important;"+
+    "max-width:min(640px,94vw)!important;box-sizing:border-box!important}"+
+   ".overlay .panel:not(.splash) button:not(.close-btn):not(.popX):not(.iconBtn)"+
+    "{min-height:64px!important}"+
+   /* Bottom/settings sheets (Christmas, HumBird) */
+   ".sheet{max-width:min(760px,94vw)!important}"+
+   ".sheet h2{font-size:34px!important}.sheet h3{font-size:16px!important}"+
+   ".sheet button:not(.close-btn){min-height:60px!important;font-size:18px!important}"+
+   /* Battleships settings + YOUR TURN pop */
+   "#settingsPanel,.settingsPanel{width:min(640px,92vw)!important;max-width:min(640px,92vw)!important;box-sizing:border-box!important}"+
+   ".settingsPanel .chip{min-height:72px!important;font-size:21px!important}"+
+   "#gameSettingsPop{width:min(640px,92vw)!important;max-width:min(640px,92vw)!important;box-sizing:border-box!important}"+
+   "#gameSettingsPop .gsBtn{min-height:68px!important;font-size:21px!important}"+
+   "#gameSettingsPop .gsSub{font-size:17px!important}"+
+   ".turnPop{width:min(560px,92vw)!important;max-width:min(560px,92vw)!important;box-sizing:border-box!important}"+
+   "#turnPopText{font-size:56px!important}#turnPopSub{font-size:20px!important}"+
+   ".turnPopGo{min-height:68px!important;font-size:24px!important}"+
+   ".turnBadge{font-size:16px!important;padding:9px 14px!important}"+
+   "}";
+  var per={
+   /* Thumb Runner: settings card + score pills */
+   "fingering-it":
+    ".card{width:min(600px,92vw)!important;max-width:min(600px,92vw)!important;padding:34px!important;box-sizing:border-box!important}"+
+    ".card h2{font-size:42px!important}.card p{font-size:20px!important}"+
+    ".card button{min-height:68px!important;font-size:22px!important}"+
+    "#hud .pill{min-height:60px!important;font-size:22px!important;padding:10px 20px!important}"+
+    "#hud2 .pill{min-height:54px!important;font-size:20px!important;padding:8px 18px!important}"+
+    "#score{font-size:30px!important}#bestHud{font-size:19px!important}"+
+    "#hint{font-size:20px!important;padding:12px 24px!important}",
+   /* In Your Face: how-to/settings + finish card, HUD pills */
+   "in-your-face":
+    ".card{width:min(600px,92vw)!important;max-width:min(600px,92vw)!important;padding:34px!important;box-sizing:border-box!important}"+
+    ".card h2{font-size:36px!important}.card p{font-size:20px!important}"+
+    ".card button{min-height:68px!important;font-size:22px!important}"+
+    "#hud .pill{min-height:60px!important;font-size:22px!important;padding:10px 20px!important}",
+   /* Connect Four: settings rows + board HUD strip */
+   "connect-four":
+    "#s-settings .menuRow{min-height:92px!important;font-size:22px!important;padding:20px!important}"+
+    ".menuRow small{font-size:16px!important}.menuRow .medal{flex-basis:64px!important;width:64px!important;height:64px!important}"+
+    "#versus{width:min(100%,600px)!important;font-size:19px!important}"+
+    "#status{font-size:26px!important;min-height:36px!important;padding:8px 18px!important}"+
+    "#sub{font-size:17px!important}",
+   /* Critter Rescue: pause panel buttons, HUD stats, settings rows */
+   "critter-rescue":
+    "#pauseOverlay .panel h2{font-size:42px!important}"+
+    "#pauseOverlay .panel button{font-size:21px!important;padding:12px 22px!important}"+
+    ".hud .stats{font-size:1.08rem!important;padding:12px 16px!important;gap:10px!important}"+
+    ".gear-row{font-size:1.2rem!important;min-height:72px!important;padding:14px 18px!important}"+
+    ".gear-row .toggle{min-height:56px!important;font-size:18px!important;padding:10px 22px!important}",
+   /* HumBird: settings sheet head + HUD buttons */
+   "humbird":
+    "#settings-overlay .overlay-stack{width:min(640px,94vw)!important;max-width:min(640px,94vw)!important;margin-left:auto!important;margin-right:auto!important}"+
+    "#settings-overlay .panel{flex:0 1 auto!important;margin-left:auto!important;margin-right:auto!important}"+
+    ".panel-head h2{font-size:32px!important}"+
+    ".hud-btn{min-width:64px!important;min-height:64px!important;font-size:20px!important;padding:12px 22px!important}",
+   /* Christmas: HUD stat cards + lyrics strip */
+   "christmas":
+    "#hud .stat{padding:10px 6px!important;border-radius:18px!important}"+
+    "#hud .stat b{font-size:38px!important}#hud .stat span{font-size:15px!important}"+
+    "#lyrics{font-size:20px!important}",
+   /* Minecraft: HUD labels/values, chips, hotbar, settings sheet */
+   "minecraft":
+    ".hud-label{font-size:16px!important}.hud-sub{font-size:16px!important}"+
+    ".hud-value{font-size:44px!important}"+
+    ".chips{font-size:17px!important}.chip{padding:8px 14px!important}"+
+    "#hotbar .inner{width:min(84vw,760px)!important}"+
+    ".sheet-panel{max-width:min(720px,94vw)!important;padding:26px!important;box-sizing:border-box!important}"+
+    ".sheet-head h2{font-size:28px!important}"+
+    ".sheet-panel button{min-height:58px!important;font-size:18px!important}",
+   /* Elf Bowling: level pill, scorecard, settings card */
+   "elf-bowling":
+    "#levelPill{font-size:19px!important;padding:10px 20px!important}"+
+    ".hud .chip{font-size:20px!important;padding:12px 16px!important}"+
+    ".scorecard div{font-size:20px!important;padding:12px 2px!important}"+
+    ".card{font-size:21px!important}.card button{min-height:68px!important;font-size:22px!important}",
+   /* Brighton: pause panel type (panel width handled commonly) */
+   "brighton-seagull":
+    "#pause-overlay .panel p{font-size:20px!important}"+
+    "#pause-overlay .panel button{font-size:22px!important}",
+   /* RAWR: full-screen settings column + order pill */
+   "rawr":
+    ".settings-scroll{max-width:880px!important;margin:0 auto!important;width:100%!important;box-sizing:border-box!important;font-size:19px!important}"+
+    ".settings-head h2{font-size:34px!important}"+
+    ".set-label{font-size:15px!important}"+
+    "#settings button{min-height:64px!important;font-size:20px!important}"+
+    ".order-pill .who{font-size:15px!important}",
+   /* Real Dream: page picker + lucid sheet */
+   "real-dream":
+    ".picker-card{max-width:min(880px,94vw)!important}"+
+    ".picker-card h2{font-size:34px!important}.picker-item{font-size:17px!important}"+
+    ".picker-settings button{min-height:60px!important;font-size:19px!important}"+
+    ".lucid-card{max-width:min(760px,94vw)!important}"+
+    ".lucid-card h2{font-size:34px!important}.lucid-card p,.lucid-steps li{font-size:20px!important}"+
+    ".lucid-btn,.lucid-done{min-height:64px!important;font-size:22px!important}"
+  };
+  if(per[slug])
+    css+="@media (min-width:700px) and (min-height:600px){"+per[slug]+"}";
+  /* Portrait-only: Critter hint bar (landscape hint is already a
+     large side card; shrinking it would regress that layout). */
+  if(slug==="critter-rescue")
+    css+="@media (min-width:700px) and (min-height:600px) and (orientation:portrait){"+
+     ".hint{font-size:1.12rem!important;min-height:60px!important;padding:14px 20px!important}}";
+  var st=document.createElement("style");st.id="jjhq-ipad-sheet-hud";
+  st.textContent=css;
   (document.head||document.documentElement).appendChild(st);
 })();
 
@@ -1828,10 +1965,10 @@ function show(){
   if(document.getElementById("jjhq-whats-new"))return;
   var style=document.createElement("style");
   style.textContent=
-    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 92px);left:50%;"+
+    "#jjhq-whats-new{position:fixed;top:calc(env(safe-area-inset-top,0px) + 84px);left:50%;"+
     "transform:translateX(-50%);width:min(92vw,430px);z-index:99980;box-sizing:border-box;"+
     "background:linear-gradient(135deg,#0ca678,#0b8fb8 60%,#7a5fd0);color:#fff;"+
-    "border:3px solid rgba(255,255,255,.85);border-radius:20px;padding:12px 52px 12px 16px;"+
+    "border:3px solid rgba(255,255,255,.85);border-radius:20px;padding:10px 52px 10px 14px;"+
     "box-shadow:0 10px 28px rgba(0,0,0,.4);font-family:'Baloo 2',system-ui,sans-serif;"+
     "animation:jjhqNewIn .45s cubic-bezier(.3,1.4,.4,1)}"+
     "@keyframes jjhqNewIn{from{transform:translate(-50%,-24px) scale(.94);opacity:0}"+
@@ -1842,7 +1979,7 @@ function show(){
     "#jjhq-whats-new .wn-x{position:absolute;top:6px;right:6px;width:44px;height:44px;"+
     "border:0;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:19px;"+
     "font-weight:800;cursor:pointer;-webkit-tap-highlight-color:transparent}"+
-    "@media (min-width:700px){#jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 138px);width:min(80vw,640px)}}"+
+    "@media (min-width:700px){#jjhq-whats-new{top:calc(env(safe-area-inset-top,0px) + 92px);width:min(80vw,640px)}}"+
     "@media (prefers-reduced-motion:reduce){#jjhq-whats-new{animation:none}}";
   document.head.appendChild(style);
   var card=document.createElement("div");
@@ -1856,12 +1993,27 @@ function show(){
   btn.setAttribute("aria-label","Got it, dismiss update note");
   card.appendChild(t);card.appendChild(x);card.appendChild(btn);
   document.body.appendChild(card);
+  var timer=null;
   function dismiss(){
+    if(timer)clearTimeout(timer);
+    document.removeEventListener("pointerdown",outside,true);
+    document.removeEventListener("keydown",outside,true);
     if(card.parentNode)card.parentNode.removeChild(card);
   }
+  /* First tap/key anywhere else dismisses (26 Dec HUD sweep):
+     tapping Play or the gear must never carry the banner into
+     gameplay or over the settings heading (Brighton reset
+     banner persisted into the run). The tap itself is untouched
+     (capture listener, no preventDefault), so Play still plays. */
+  function outside(e){
+    if(e.target&&card.contains(e.target))return;
+    dismiss();
+  }
+  document.addEventListener("pointerdown",outside,true);
+  document.addEventListener("keydown",outside,true);
   btn.addEventListener("click",function(e){e.stopPropagation();dismiss();});
   card.addEventListener("click",dismiss);
-  setTimeout(dismiss,16000);
+  timer=setTimeout(dismiss,10000);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",show);
 else show();

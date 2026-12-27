@@ -3407,5 +3407,15 @@ body{background:#fffdf4}
 .book{width:100%;max-width:none}
 #app:has(.cover-title) .topbar{height:0;padding:0;overflow:visible}
 #app:has(.cover-title) .scene-wrap{margin:0;border-radius:0;box-shadow:none}
-</style></body>
+</style><style id="jjhq-rawr-topbar-reserve">/* Reserve the fixed chrome band in flow (26 Dec HUD sweep):
+   home/gear pin fixed (updates.js) and mute is fixed, so the
+   topbar collapsed to its padding and the order pill slid up
+   under the cluster — sound covered "Practice burger", gear/
+   Home straddled the pill edge. Cover keeps its zero-height
+   topbar (full-bleed scene). */
+.topbar{min-height:62px;box-sizing:border-box}
+#app:has(.cover-title) .topbar{min-height:0}
+@media(min-width:700px) and (min-height:600px){
+ .topbar{min-height:86px}
+ #app:has(.cover-title) .topbar{min-height:0}}</style></body>
 </html>

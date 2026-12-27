@@ -140,7 +140,13 @@
      moonlit at night instead of being dimmed to murk; targets (z 10)
      still paint over them. */
   .cloud[data-cloud] { z-index: 6; }
-  .target-wrap { position: absolute; left: 0; top: 0; z-index: 10; will-change: transform; }
+  /* Targets/FX live in their own clipped stacking contexts: a target's
+     y-based z-index orders it only against other targets, so it can
+     never paint over the banner (220), sheets, pause overlay or the
+     finish tap-shield however low on screen it drifts. */
+  #targets { position: absolute; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; }
+  #fx { position: absolute; inset: 0; z-index: 210; overflow: hidden; pointer-events: none; }
+  .target-wrap { position: absolute; left: 0; top: 0; z-index: 10; will-change: transform; pointer-events: auto; }
   .target-btn { position: relative; display: block; width: 100%; height: 100%; padding: 0; margin: 0; background: transparent; border: none; cursor: crosshair; min-height: 0; }
   .target-btn img.sprite { width: 100%; height: 100%; display: block; pointer-events: none; }
   .ring {
@@ -161,7 +167,7 @@
   .orb { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; pointer-events: none; z-index: 205;
     background: radial-gradient(circle at 35% 35%, #d8ffb0, #7be382 55%, #2e7d32);
     box-shadow: 0 0 10px 3px rgba(123,227,130,.75); animation: xp-orb 300ms steps(2) infinite; }
-  .floater { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 900; font-size: 18px; pointer-events: none; z-index: 210;
+  .floater { position: absolute; left: 0; top: 0; white-space: nowrap; max-width: calc(100% - 12px); text-align: center; font-weight: 900; font-size: 18px; pointer-events: none; z-index: 210;
     text-shadow: 2px 2px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208; will-change: transform, opacity; }
   .floater.big { font-size: 20px; }
   #banner { position: absolute; left: 12px; right: 12px; top: 16%; z-index: 220; text-align: center; pointer-events: none; display: none; }
@@ -2185,6 +2191,10 @@ function showBanner(text, color) {
   bannerEl.classList.remove("banner-pop");
   void bannerEl.offsetWidth;
   bannerEl.classList.add("banner-pop");
+  /* Banner reserve: anything already under the banner is nudged clear
+     of it (and re-separated) the moment it appears, so the banner
+     never sits over a target a player is trying to hit. */
+  if (targets.length) { separateTargets(); targets.forEach(updateTargetEl); }
 }
 function renderBanner() {
   if (!banner || phase !== "playing" || clock - banner.at >= 1900) { bannerEl.style.display = "none"; return; }
@@ -2336,6 +2346,163 @@ function clearAllTargets() {
   targets = [];
 }
 
+/* ---- spawn separation + banner reserve ----
+   A new target must land clear of every live target (extra clearance
+   around hazards like lava, so a good block never spawns half-hidden
+   under a red-ring trap) and clear of the banner's measured box.
+   Placement tries the preferred point, jitter rings around it, random
+   points, then a full grid; a regular spawn with no clear spot is
+   deferred to the next spawn tick instead of overlapping. Forced
+   spawns (boss/vein/horde/book) take the least-bad spot and the
+   per-tick separation pass then pushes neighbours apart. */
+function minTargetDistance(size, kind, other, atSpawn) {
+  var d = (size + other.size) / 2 + (atSpawn ? 12 : 6);
+  if (KINDS[kind].hazard || KINDS[other.kind].hazard) d += atSpawn ? 12 : 8;
+  if (other.boss) d += atSpawn ? 14 : 8;
+  return d;
+}
+function bannerReserveRect() {
+  if (!banner || phase !== "playing" || clock - banner.at >= 1900) return null;
+  if (bannerEl.style.display === "none") return null;
+  var a = arenaEl.getBoundingClientRect(), b = bannerText.getBoundingClientRect();
+  if (!b.width || !b.height) return null;
+  return { left: b.left - a.left - 8, right: b.right - a.left + 8,
+           top: b.top - a.top - 8, bottom: b.bottom - a.top + 8 };
+}
+function spawnBounds(size, kind, opts, w, h) {
+  opts = opts || {};
+  var mx = size / 2 + 8;
+  if (opts.boss) mx = Math.max(mx, 96); /* villain name label above the boss */
+  if (opts.veinId !== undefined && opts.veinId !== null) mx += 4; /* dashed vein border */
+  var top = size / 2 + (opts.boss ? 40 : (opts.veinId !== undefined && opts.veinId !== null) ? 16 : 14);
+  var bottom = h - GROUND_H - size / 2 - 6;
+  return { left: Math.min(mx, w / 2), right: Math.max(w - mx, w / 2),
+           top: Math.min(top, Math.max(top, bottom)), bottom: Math.max(bottom, top) };
+}
+function reserveRects() {
+  var rects = [];
+  var bannerRect = bannerReserveRect();
+  if (bannerRect) rects.push(bannerRect);
+  /* Steve + speech bubble bottom-left: a target behind him has its
+     ring hidden, so he is a reserve too. */
+  if (phase === "playing" && characterEl.style.display !== "none") {
+    var a = arenaEl.getBoundingClientRect(), c = characterEl.getBoundingClientRect();
+    if (c.width && c.height) rects.push({ left: c.left - a.left - 6, right: c.right - a.left + 6,
+                                          top: c.top - a.top - 6, bottom: c.bottom - a.top + 6 });
+  }
+  return rects;
+}
+function placementSlack(x, y, size, kind, reserves) {
+  var slack = Infinity;
+  for (var i = 0; i < targets.length; i++) {
+    var o = targets[i];
+    slack = Math.min(slack, Math.hypot(x - o.x, y - o.y) - minTargetDistance(size, kind, o, true));
+  }
+  (reserves || []).forEach(function (reserve) {
+    var r = size / 2 + 6;
+    var dx = Math.max(reserve.left - x, 0, x - reserve.right);
+    var dy = Math.max(reserve.top - y, 0, y - reserve.bottom);
+    var rectSlack = (dx || dy) ? Math.hypot(dx, dy) - r
+      : -(Math.min(x - reserve.left, reserve.right - x, y - reserve.top, reserve.bottom - y) + r);
+    slack = Math.min(slack, rectSlack);
+  });
+  return slack;
+}
+function findSpawnPoint(size, kind, opts, w, h) {
+  var b = spawnBounds(size, kind, opts, w, h);
+  var reserve = reserveRects();
+  var hasPref = opts.x !== undefined && opts.y !== undefined;
+  var px = hasPref ? Math.min(Math.max(opts.x, b.left), b.right) : 0;
+  var py = hasPref ? Math.min(Math.max(opts.y, b.top), b.bottom) : 0;
+  var best = null;
+  function tryPoint(x, y) {
+    x = Math.min(Math.max(x, b.left), b.right);
+    y = Math.min(Math.max(y, b.top), b.bottom);
+    var s = placementSlack(x, y, size, kind, reserve);
+    if (!best || s > best.slack) best = { x: x, y: y, slack: s };
+    return s >= 0 ? best : null;
+  }
+  var found = null, i, a, d;
+  if (hasPref) {
+    found = tryPoint(px, py);
+    var rings = [26, 52, 84, 124, 176, 240];
+    for (var ri = 0; ri < rings.length && !found; ri++) {
+      var off = Math.random() * Math.PI * 2;
+      for (i = 0; i < 10 && !found; i++) {
+        a = off + i / 10 * Math.PI * 2;
+        found = tryPoint(px + Math.cos(a) * rings[ri], py + Math.sin(a) * rings[ri] * 0.82);
+      }
+    }
+  }
+  for (i = 0; i < 120 && !found; i++) {
+    found = tryPoint(rand(b.left, Math.max(b.left + 1, b.right)), rand(b.top, Math.max(b.top + 1, b.bottom)));
+  }
+  if (!found) { /* grid sweep for the least-bad / last clear pocket */
+    for (var gy = b.top; gy <= b.bottom + 1; gy += 16) {
+      for (var gx = b.left; gx <= b.right + 1; gx += 16) tryPoint(gx, gy);
+    }
+    if (best && best.slack >= 0) found = best;
+  }
+  return found || best;
+}
+function keepTargetOutOfRect(t, reserve, w, h) {
+  if (!reserve) return;
+  var r = t.size / 2 + 6;
+  if (t.x <= reserve.left - r || t.x >= reserve.right + r ||
+      t.y <= reserve.top - r || t.y >= reserve.bottom + r) return;
+  var b = spawnBounds(t.size, t.kind, t, w, h);
+  var exits = [
+    { x: t.x, y: reserve.bottom + r, vy: 1 },
+    { x: t.x, y: reserve.top - r, vy: -1 },
+    { x: reserve.left - r, y: t.y, vx: -1 },
+    { x: reserve.right + r, y: t.y, vx: 1 }
+  ];
+  var chosen = null;
+  exits.forEach(function (e) {
+    e.x = Math.min(Math.max(e.x, b.left), b.right);
+    e.y = Math.min(Math.max(e.y, b.top), b.bottom);
+    var stillIn = e.x > reserve.left - r && e.x < reserve.right + r &&
+                  e.y > reserve.top - r && e.y < reserve.bottom + r;
+    e.cost = Math.hypot(e.x - t.x, e.y - t.y) + (stillIn ? 10000 : 0);
+    if (!chosen || e.cost < chosen.cost) chosen = e;
+  });
+  t.x = chosen.x; t.y = chosen.y;
+  if (chosen.vy) t.vy = Math.abs(t.vy) * chosen.vy;
+  if (chosen.vx) t.vx = Math.abs(t.vx) * chosen.vx;
+}
+/* Drift separation: targets move, so spawn clearance alone would
+   decay into overlaps (especially onto lava). Push overlapping pairs
+   apart each tick, keep everyone in bounds and out of the banner. */
+function separateTargets() {
+  if (!targets.length) return;
+  var size2 = arenaSize(), w = size2.w, h = size2.h;
+  var reserves = reserveRects();
+  for (var pass = 0; pass < 6; pass++) {
+    targets.forEach(function (t) { reserves.forEach(function (r) { keepTargetOutOfRect(t, r, w, h); }); });
+    for (var i = 0; i < targets.length; i++) {
+      for (var j = i + 1; j < targets.length; j++) {
+        var a = targets[i], c = targets[j];
+        var minD = minTargetDistance(a.size, a.kind, c, false);
+        var dx = c.x - a.x, dy = c.y - a.y;
+        var dist = Math.hypot(dx, dy);
+        if (dist >= minD) continue;
+        if (dist < 0.01) { var ang = (a.id * 2.399 + c.id) % (Math.PI * 2); dx = Math.cos(ang); dy = Math.sin(ang); dist = 1; }
+        var push = (minD - dist) / 2, ux = dx / dist, uy = dy / dist;
+        var wa = a.boss ? 0.3 : 1, wc = c.boss ? 0.3 : 1, wt = wa + wc;
+        a.x -= ux * push * 2 * (wa / wt); a.y -= uy * push * 2 * (wa / wt);
+        c.x += ux * push * 2 * (wc / wt); c.y += uy * push * 2 * (wc / wt);
+        if (pass === 0) { a.vx -= ux * 14; a.vy -= uy * 10; c.vx += ux * 14; c.vy += uy * 10; }
+      }
+    }
+    targets.forEach(function (t) {
+      var b = spawnBounds(t.size, t.kind, t, w, h);
+      t.x = Math.min(Math.max(t.x, b.left), b.right);
+      t.y = Math.min(Math.max(t.y, b.top), b.bottom);
+      reserves.forEach(function (r) { keepTargetOutOfRect(t, r, w, h); });
+    });
+  }
+}
+
 function spawn(now, ramp, opts) {
   opts = opts || {};
   var size2 = arenaSize(), w = size2.w, h = size2.h;
@@ -2343,15 +2510,14 @@ function spawn(now, ramp, opts) {
   var kind = opts.kind || pickKind(ramp, hazardCount, biome, !!opts.night);
   var spec = KINDS[kind];
   var size = (opts.size || rand(spec.size[0], spec.size[1]) * levelSpec(currentLevel).sizeScale) * (innerWidth>=700?1.3:1);
-  var margin = size / 2 + 6;
   var angle = Math.random() * Math.PI * 2;
   var speed = rand(spec.speed[0], spec.speed[1]) * (1 + ramp * 0.35) * levelSpec(currentLevel).speedScale * (opts.speedScale || 1);
-  var clampX = function (v) { return Math.min(Math.max(v, margin), Math.max(margin, w - margin)); };
-  var clampY = function (v) { return Math.min(Math.max(v, margin + 4), Math.max(margin + 4, h - GROUND_H - margin)); };
+  var point = findSpawnPoint(size, kind, opts, w, h);
+  var forced = opts.force || opts.x !== undefined || opts.y !== undefined;
+  if (!forced && point.slack < 0) return null; /* no clear spot: defer, never overlap */
   var t = {
     id: nextId++, kind: kind,
-    x: clampX(opts.x !== undefined ? opts.x : rand(margin, Math.max(margin + 1, w - margin))),
-    y: clampY(opts.y !== undefined ? opts.y : rand(margin + 8, Math.max(margin + 9, h - GROUND_H - margin))),
+    x: point.x, y: point.y,
     size: size,
     vx: Math.cos(angle) * speed,
     vy: Math.sin(angle) * speed * 0.75,
@@ -2372,20 +2538,35 @@ function spawnVein(now, ramp) {
   var size2 = arenaSize(), w = size2.w, h = size2.h;
   var veinId = nextId++;
   var count = 3 + Math.floor(Math.random() * 3);
-  var cx = rand(w * 0.28, w * 0.72);
-  var cy = rand(h * 0.3, Math.max(h * 0.32, h - GROUND_H - 130));
   var rich = Math.random() < 0.55;
+  /* Ring geometry sized from the members themselves: centre-to-ring
+     and neighbour-to-neighbour both clear the spawn separation, so a
+     vein reads as a cluster of distinct blocks, never a merged blob
+     (the old 52-78px ring overlapped 52-66px blocks, worse on iPad). */
+  var scale = innerWidth >= 700 ? 1.3 : 1;
+  var sizes = [];
+  for (var s = 0; s < count; s++) sizes.push(rand(52, 66));
+  var eff = sizes.map(function (v) { return v * scale; });
+  var maxEff = Math.max.apply(null, eff);
+  var ringR = maxEff + 22;
+  if (count > 2) ringR = Math.max(ringR, (maxEff + 16) / (2 * Math.sin(Math.PI / (count - 1))));
+  var reach = ringR + maxEff / 2 + 14;
+  var cx = rand(Math.min(reach, w / 2), Math.max(w - reach, w / 2));
+  var cyTop = Math.min(reach + 30, h / 2), cyBot = Math.max(h - GROUND_H - reach, cyTop);
+  var cy = rand(cyTop, cyBot);
   veins.set(veinId, { total: count, cleared: 0, broken: false });
+  /* Banner first, so its reserve is measured before members spawn. */
+  showBanner("⛏️ ORE VEIN! Clear it all!", "#4de8e0");
+  var baseA = Math.random() * Math.PI * 2;
   for (var i = 0; i < count; i++) {
-    var a = (i / count) * Math.PI * 2 + rand(-0.3, 0.3);
-    var d = i === 0 ? 0 : rand(52, 78);
+    var a = baseA + ((i - 1) / Math.max(1, count - 1)) * Math.PI * 2;
     spawn(now, ramp, {
       kind: rich ? (i % 2 === 0 ? "diamond" : "gold") : (i % 2 === 0 ? "gold" : "emerald"),
-      x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * 0.8,
-      size: rand(52, 66), life: 6500, veinId: veinId, speedScale: 0.35
+      x: i === 0 ? cx : cx + Math.cos(a) * ringR,
+      y: i === 0 ? cy : cy + Math.sin(a) * ringR,
+      size: sizes[i], life: 6500, veinId: veinId, speedScale: 0.35, force: true
     });
   }
-  showBanner("⛏️ ORE VEIN! Clear it all!", "#4de8e0");
   sfx.vein();
   react("happy", "A vein!", 1200);
 }
@@ -2425,7 +2606,21 @@ function floater(x, y, text, color, big) {
   el.textContent = text;
   el.style.color = color || "#fff";
   fxEl.appendChild(el);
-  floaters.push({ id: nextId++, x: x, y: y, bornAt: clock, el: el });
+  /* Clamp by the label's own measured size (a fixed 70px margin
+     clipped long labels like VEIN CLEARED at the arena edge), and
+     position it now so its first frame is never at the 0,0 corner. */
+  var f = { id: nextId++, x: x, y: y, bornAt: clock, el: el,
+            halfW: el.offsetWidth / 2, halfH: el.offsetHeight / 2 };
+  floaters.push(f);
+  positionFloater(f, 0);
+}
+function positionFloater(f, age) {
+  var size2 = arenaSize();
+  var hw = Math.min(f.halfW || 70, Math.max(0, size2.w / 2 - 6));
+  var hh = f.halfH || 12;
+  var fx = Math.min(Math.max(f.x, hw + 6), Math.max(hw + 6, size2.w - hw - 6));
+  var fy = Math.min(Math.max(f.y - age * 0.055, hh + 6), Math.max(hh + 6, size2.h - GROUND_H - hh - 2));
+  f.el.style.transform = "translate(" + fx + "px," + fy + "px) translate(-50%,-50%)";
 }
 function spawnOrbs(x, y, count) {
   for (var i = 0; i < count; i++) {
@@ -2450,8 +2645,7 @@ function updateFx(now, dt) {
   floaters = floaters.filter(function (f) {
     var age = now - f.bornAt;
     if (age >= 950) { f.el.remove(); return false; }
-    var fx = Math.min(Math.max(f.x, 70), Math.max(70, w - 70));
-    f.el.style.transform = "translate(" + fx + "px," + (f.y - age * 0.055) + "px) translate(-50%,-50%)";
+    positionFloater(f, age);
     f.el.style.opacity = String(1 - age / 950);
     return true;
   });
@@ -2923,6 +3117,7 @@ function startGame(e) {
   nextVeinAt = clock + 6500;
   nextBookAt = clock + rand(4500, 7500);
   noteIdx = 0;
+  document.body.classList.remove("jjhq-paused");
   setPhase("playing"); setPauseUI(true);
   var spec = BIOMES[biome];
   var lv = levelSpec(currentLevel);
@@ -2943,8 +3138,10 @@ function startGame(e) {
 var pausedAt = 0;
 function setPauseUI(on) { var b = $("jjhq-pause"); if (b) { b.hidden = !on; if (on) b.style.removeProperty("display"); else b.style.setProperty("display", "none", "important"); } if (window.__jjhqNormalizeChrome) setTimeout(window.__jjhqNormalizeChrome, 60); }
 function pauseGame() { if (phase !== "playing") return; phase = "paused"; pausedAt = performance.now();
+  document.body.classList.add("jjhq-paused");
   $("jjhq-pause-overlay").hidden = false; releaseWakeLock(); }
 function resumeGame() { if (phase !== "paused") return; var shift = performance.now() - pausedAt;
+  document.body.classList.remove("jjhq-paused");
   startAt += shift; endAt += shift; lastSpawn += shift; lastNoteAt += shift;
   nextVeinAt += shift; nextBookAt += shift; if (dyingAt) dyingAt += shift;
   if (enchant && isFinite(enchant.until)) enchant.until += shift;
@@ -2955,6 +3152,7 @@ function resumeGame() { if (phase !== "paused") return; var shift = performance.
   cancelAnimationFrame(rafId); rafId = requestAnimationFrame(tick); }
 document.addEventListener("DOMContentLoaded", function () { $("jjhq-pause").addEventListener("click", pauseGame); $("jjhq-pause-resume").addEventListener("click", resumeGame); });
 function endGame(reason) {
+  document.body.classList.remove("jjhq-paused");
   setPauseUI(false); $("jjhq-pause-overlay").hidden = true;
   releaseWakeLock();
   targets.slice().forEach(function (t) { burst(t.x, t.y, t.kind, 10, 220); });
@@ -3004,6 +3202,7 @@ function endGame(reason) {
 function quitToMenu(e) {
   if (finishGuarding) return; // results buttons are locked during the guard
   noteTransitionTap(e);
+  document.body.classList.remove("jjhq-paused");
   releaseWakeLock();
   clearAllTargets();
   clearFx();
@@ -3067,8 +3266,8 @@ function tick(now) {
   if (!isBonus && now >= nextBookAt && remaining > 5000 && dyingAt === 0 &&
       !targets.some(function (t) { return t.kind === "book"; })) {
     nextBookAt = now + rand(10000, 15000);
-    spawn(now, ramp, { kind: "book" });
-    floater(w / 2, 54, "✨ ENCHANTED BOOK!", "#c86bff", true);
+    var bookT = spawn(now, ramp, { kind: "book", force: true });
+    if (bookT) floater(bookT.x, bookT.y - bookT.size / 2 - 16, "✨ ENCHANTED BOOK!", "#c86bff", true);
   }
   if (!isBonus && !bossSpawned && elapsed >= 18 && dyingAt === 0) {
     bossSpawned = true;
@@ -3126,9 +3325,13 @@ function tick(now) {
     if (t.kind === "enderman" && !t.boss && now >= t.teleportAt) {
       t.teleportAt = now + rand(900, 1500);
       burst(t.x, t.y, "enderman", 12, 180);
-      var margin = t.size / 2 + 6;
-      t.x = rand(margin, Math.max(margin + 1, w - margin));
-      t.y = rand(margin + 8, Math.max(margin + 9, h - GROUND_H - margin));
+      /* Teleport obeys the same separation/banner reserve as spawn:
+         temporarily lift itself out of the field, then place. */
+      var selfIdx = targets.indexOf(t);
+      if (selfIdx >= 0) targets.splice(selfIdx, 1);
+      var tp = findSpawnPoint(t.size, t.kind, { boss: t.boss, veinId: t.veinId }, w, h);
+      if (selfIdx >= 0) targets.splice(selfIdx, 0, t);
+      t.x = tp.x; t.y = tp.y;
       burst(t.x, t.y, "enderman", 12, 180);
       sfx.teleport();
     }
@@ -3145,6 +3348,8 @@ function tick(now) {
     if (t.y > h - GROUND_H - m) { t.y = h - GROUND_H - m; t.vy = -Math.abs(t.vy); }
     updateTargetEl(t);
   });
+  separateTargets();
+  targets.forEach(updateTargetEl);
   updateFx(now, dt);
   var nightFrac = isBonus ? 0 : Math.max(0, Math.min(1, (10000 - remaining) / 10000));
   updateSky(nightFrac);
@@ -4591,7 +4796,10 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
 <style>
 #jjhq-pause{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:126px;width:48px;height:48px;min-width:48px;min-height:48px;border-radius:50%;background:rgba(20,24,48,.72);border:2px solid rgba(255,255,255,.65);box-shadow:0 6px 18px rgba(10,14,40,.35);z-index:90;display:grid;place-items:center;color:#fff;font-size:20px;padding:0;cursor:pointer}
 #jjhq-pause[hidden]{display:none!important}
-.jjhq-pause-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.jjhq-pause-overlay{position:fixed;inset:0;z-index:2000;background:rgba(10,14,40,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+/* Paused: targets/FX/banner/character are hidden outright (and clipped
+   inside #targets/#fx), so nothing pokes out over or around the sheet. */
+body.jjhq-paused #targets,body.jjhq-paused #fx,body.jjhq-paused #banner,body.jjhq-paused #character{visibility:hidden!important}
 .jjhq-pause-overlay[hidden]{display:none!important}
 .jjhq-pause-card{background:rgba(20,24,48,.92);border:2px solid rgba(255,255,255,.35);border-radius:26px;padding:26px 28px;text-align:center;color:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);max-width:min(360px,92vw)}
 .jjhq-pause-card h2{margin:0 0 6px;font-size:30px}
@@ -4608,5 +4816,14 @@ body:has(#boardOverlay:not([hidden])) #jjhq-whats-new{display:none!important}
 <style id="jjhq-hud-grid-2626">/* HUD grid (26 Dec): bar top aligns cluster row; home is right now */
 header#hud{padding:calc(14px + env(safe-area-inset-top,0px)) 12px 0 14px}
 @media(min-width:700px) and (min-height:600px){header#hud{padding-top:calc(18px + env(safe-area-inset-top,0px))}}
-</style></body>
+</style><style id="jjhq-mc-howto-clear">/* How-to panel clear of the title (26 Dec HUD sweep): the tall
+   centred panel covered "BLOCK BASH". Reserve the chrome+title
+   band at the top, shrink the visual a touch so the whole step
+   still fits a phone; overlay scrolls if a short screen needs. */
+#onboardOverlay{padding-top:calc(env(safe-area-inset-top,0px) + 176px)}
+#onboardOverlay .onboard-panel{margin-top:0;margin-bottom:auto}
+#onboardOverlay .big-visual{width:min(52vw,190px,25dvh);height:min(52vw,190px,25dvh);margin-top:14px}
+@media(min-width:700px) and (min-height:600px){
+ #onboardOverlay{padding-top:calc(env(safe-area-inset-top,0px) + 276px)}
+ #onboardOverlay .big-visual{width:min(40vw,230px,28dvh);height:min(40vw,230px,28dvh)}}</style></body>
 </html>

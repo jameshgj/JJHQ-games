@@ -1115,5 +1115,21 @@ try{
 @media(min-width:700px){.wrap{max-width:1080px}.grid{gap:20px}.play{min-height:54px;font-size:16.5px;padding:12px 22px}.rangeToggle button{min-height:54px;font-size:16.5px;padding:12px 24px}.card-head{min-height:86px}}
 @media(min-width:1000px) and (orientation:landscape){.wrap{max-width:1200px}}
 
-</style></body>
+</style><style id="jjhq-lb-chrome-scroll">/* Fixed mute/Home slide away while scrolling down the boards
+   (26 Dec HUD sweep): they sat over each card's Play button as it
+   passed the top. Back at the top, or on a clear scroll up, they
+   return to the same cluster spot. */
+a.home,#jjhq-global-mute{transition:transform .25s ease,opacity .25s ease}
+html.lb-chrome-away a.home,html.lb-chrome-away #jjhq-global-mute{
+ transform:translateY(-84px);opacity:0!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){a.home,#jjhq-global-mute{transition:none}}</style><script>/* hide fixed chrome on scroll down, show on scroll up/top */
+(function(){var lastY=window.scrollY||0,away=false;
+ function paint(){document.documentElement.classList.toggle("lb-chrome-away",away)}
+ function onScroll(){var y=window.scrollY||0;
+  if(y<=120)away=false;
+  else if(y>lastY+4)away=true;
+  else if(y<lastY-24)away=false;
+  lastY=y;paint()}
+ window.addEventListener("scroll",onScroll,{passive:true});onScroll();})();
+</script></body>
 </html>

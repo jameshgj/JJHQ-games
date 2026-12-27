@@ -125,7 +125,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
  border:2px solid rgba(140,220,255,.45);background:rgba(10,6,34,.6);color:#fff;
  font:inherit;font-weight:900;font-size:18px;padding:10px}
 .bigbtn:disabled,.ghostbtn:disabled{opacity:.5}
-.balloon{position:absolute;bottom:-50px;z-index:12;pointer-events:none;border-radius:50% 50% 48% 52%/55% 55% 45% 45%;
+.balloon{position:absolute;bottom:-50px;z-index:9;pointer-events:none;border-radius:50% 50% 48% 52%/55% 55% 45% 45%;
  box-shadow:inset -8px -10px 18px rgba(0,0,0,.22),inset 7px 9px 14px rgba(255,255,255,.35),0 0 22px rgba(255,255,255,.18);
  animation:balloonrise linear forwards}
 .balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:64px;
@@ -133,7 +133,7 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
  transform:translateX(-50%) rotate(4deg);transform-origin:top}
 @keyframes balloonrise{0%{transform:translate(0,0) rotate(-4deg)}25%{transform:translate(18px,-34vh) rotate(5deg)}
  55%{transform:translate(-16px,-68vh) rotate(-5deg)}100%{transform:translate(10px,-118vh) rotate(4deg)}}
-.confetti{position:absolute;top:-24px;z-index:11;pointer-events:none;border-radius:2px;
+.confetti{position:absolute;top:-24px;z-index:9;pointer-events:none;border-radius:2px;
  animation:confettifall linear forwards}
 @keyframes confettifall{to{transform:translateY(112vh) rotate(720deg)}}
 [hidden]{display:none!important}
@@ -502,6 +502,13 @@ function startRun(){
  if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[0].theme);
  banner("THUMB RUNNER","",900);fetchBoardTop();
  hud();draw();if(!loopOn){loopOn=true;requestAnimationFrame(loop);}}
+/* finish tap-through guard: HUD Home (keyboard/AT or a stray tap
+   above the card) is held until the card buttons wake */
+document.addEventListener("click",function(e){
+ if(!G||!G.over||Date.now()>=(G.guardUntil||0))return;
+ var el=e.target&&e.target.closest?e.target.closest("a,button"):null;if(!el)return;
+ if(el.closest("#sheet")||el.classList.contains("pill")){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();}},true);
 function endToEntry(){
  G=null;$("hud").hidden=true;$("hud2").hidden=true;$("prog").hidden=true;$("hint").hidden=true;
  $("sheet").hidden=true;$("entry").hidden=false;renderEntry();draw();}
@@ -521,7 +528,7 @@ function crashOut(){
   $("hint").hidden=false;
   setHint(rAmt>.3?"Both thumbs — dots":"Extra life — dot");
   hud();return;}
- G.over=true;G.running=false;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;G.boostPendingUntil=0;$('hint').hidden=true;$('banner').classList.remove('on');crash();derezz();
+ G.over=true;G.running=false;G.guardUntil=Date.now()+2050;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;G.boostPendingUntil=0;$('hint').hidden=true;$('banner').classList.remove('on');crash();derezz();
  for(var pi=0;pi<36;pi++)G.particles.push({x:W/2+(Math.random()-.5)*W*.7,
   y:anchorY()+(Math.random()-.5)*220,vx:(Math.random()-.5)*260,
   vy:-40-Math.random()*220,s:2+Math.random()*5,t:G.t,

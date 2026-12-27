@@ -759,6 +759,14 @@ $("muteBtn").onclick=()=>{muted=!muted;store.set("elf_muted",muted?"1":"0");refr
 $("gearMute").onclick=()=>$("muteBtn").onclick();
 $("gearTest").onclick=()=>{elfVoice("squeak",1.15);setTimeout(()=>starSound(3),450);setTimeout(()=>targetSound("gate"),1750);setTimeout(()=>{pinClatter(5);levelClearSound()},2400);setTimeout(santaHo,3400)};
 $("againBtn").onclick=()=>{if(Date.now()<guardUntil)return;startGame()};
+/* document capture, registered before updates.js (defer): its
+   Home-sheet handler is also document-capture, so an element-level
+   guard would run too late. Swallow finish-card + Home clicks for
+   the whole guard window, pointer and keyboard/AT alike. */
+document.addEventListener("click",e=>{if(Date.now()>=guardUntil)return;
+ const el=e.target&&e.target.closest?e.target.closest("a,button"):null;if(!el)return;
+ if(el.closest("#s-over")||el.classList.contains("home-pill")||/^home/i.test(el.getAttribute("aria-label")||"")){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
 $("overMenu").onclick=()=>{if(Date.now()<guardUntil)return;refreshEntry();show("entry")};
 $("overBoard").onclick=()=>{if(Date.now()<guardUntil)return;show("board");loadBoard()};
 /* leaderboard/visit/outbox */
