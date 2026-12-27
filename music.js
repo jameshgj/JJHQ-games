@@ -202,7 +202,7 @@
   function globalMuted(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}}
   function paintMuteBtn(){var b=document.getElementById("jjhq-global-mute");
     if(!b)return;var m=globalMuted();
-    b.innerHTML=m?'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#22d3ee" stroke="#cffafe" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/></svg>';b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
+    b.innerHTML=m?'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#ff8a5c" stroke="#fff3e0" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#ff6b81" stroke-width="3" stroke-linecap="round"/></svg>';b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
     b.setAttribute("aria-pressed",m?"true":"false");
     b.setAttribute("aria-label",m?"Sound off — tap to turn sound on":"Sound on — tap to mute");
     b.style.background=m?"rgba(190,40,40,.92)":"rgba(20,24,48,.72)";}
@@ -700,6 +700,7 @@ function scheduleBar(ac,dest,th,bar,t){
   beats.forEach(function(bt,i){perc(ac,dest,th.perc,sw(bt),i%2?.7:1)})}
  if(bar%2===0)bed(ac,dest,th.bed,t,barDur*2);
  return barDur}
+var IRcache={};
 function chain(ac,th){
  var master=ac.createGain();master.gain.value=0;
  var comp=ac.createDynamicsCompressor();comp.threshold.value=-16;comp.knee.value=20;
@@ -707,7 +708,7 @@ function chain(ac,th){
  var lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=8200;lp.Q.value=.2;
  master.connect(lp);lp.connect(comp);comp.connect(ac.destination);
  var dry=ac.createGain();dry.gain.value=.92;dry.connect(master);
- var conv=ac.createConvolver();conv.buffer=makeIR(ac,th.decay||2.4);
+ var conv=ac.createConvolver();var irk=Math.round((th.decay||2.4)*2);conv.buffer=IRcache[irk]||(IRcache[irk]=makeIR(ac,th.decay||2.4));
  var wet=ac.createGain();wet.gain.value=th.wet||.3;
  conv.connect(wet);wet.connect(master);
  var bus=ac.createGain();bus.connect(dry);bus.connect(conv);
@@ -781,11 +782,11 @@ function start(name){
       try{var p2=ac.resume();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}}
      tick()},d)})}
   /* scheduler: restart a dead/throttled interval, unstrand next */
-  if(cur.timer)clearInterval(cur.timer);
-  cur.timer=setInterval(tick,420);
+  if(!cur.timer||Date.now()-(cur.lastTick||0)>1500){
+   if(cur.timer)clearInterval(cur.timer);
+   cur.timer=setInterval(tick,300);}
   if(cur.next>ac.currentTime+2||cur.next<ac.currentTime-.5)
    cur.next=ac.currentTime+.08;
-  try{cur.master.gain.cancelScheduledValues(ac.currentTime)}catch(e){}
   tick();
   return true}
  function tick(){
@@ -814,7 +815,7 @@ function start(name){
  function gesture(){
   if(!cur)return;
   var ac=cur.ac;
-  if(ls("jjhq_sound_off")!=="1")revive(true);
+  if(ls("jjhq_sound_off")!=="1"&&(ac.state!=="running"||!cur.started||Date.now()-(cur.lastTick||0)>1500))revive(true);
   if(!cur.unlocked){cur.unlocked=true;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
@@ -861,9 +862,9 @@ function setTheme(name,opts){
  try{oldMaster.gain.setTargetAtTime(.0001,ac.currentTime,.09)}catch(e){}
  var ch=chain(ac,th);
  cur.name=name;cur.th=th;cur.master=ch.master;cur.bus=ch.bus;
- cur.bar=0;cur.next=ac.currentTime+.38;
+ cur.bar=0;cur.next=ac.currentTime+.06;
  setTimeout(function(){try{oldMaster.disconnect()}catch(e){}},1100);
- if(cur.revive)cur.revive(false);else if(cur.tick)cur.tick();
+ if(cur.tick)cur.tick();
  return true}
 window.JJHQMusic={start:start,setTheme:setTheme,switchTheme:setTheme,themes:T,
  revive:function(fromGesture){return cur&&cur.revive?cur.revive(fromGesture):false},
