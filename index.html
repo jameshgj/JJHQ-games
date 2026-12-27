@@ -834,7 +834,7 @@ button.honour{font:inherit;color:inherit;cursor:pointer;min-height:44px;-webkit-
 .honour:focus-visible{outline:3px solid #ffe066;outline-offset:2px}
 @keyframes honourPop{0%{transform:scale(1)}35%{transform:scale(1.07) rotate(-1deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1)}}
 .honour.celebrate{animation:honourPop .55s ease}
-.honours{grid-template-columns:repeat(3,1fr)!important}/* Games+Time combined (James 26 Dec) */
+.honours{grid-template-columns:repeat(4,1fr)!important}/* four heroes restored (James 26 Dec) */
 .honour .h-what{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.15}
 .honour .h-name{font-size:12px}
 .honour{min-height:52px;align-items:start}
@@ -5860,7 +5860,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
       var what=card.querySelector(".h-what");
       var hval=card.querySelector(".h-val");
       var TITLES={awardCrown:"Most points",awardGames:"Most games + time",
-        awardTrophy:"Most leaderboards"};
+        awardTrophy:"Most leaderboards",awardTime:"Most time"};
       var TEXTS={awardCrown:"The sum of "+name+"'s best score in every "+
           "game they've scored in — nobody else's best scores add up to more.",
         awardGames:"Best mix of breadth and time: different games "+
@@ -5868,6 +5868,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
           "family best — components on the card.",
         awardTrophy:name+" sits at #1 on more game leaderboards than "+
           "anyone else.",
+        awardTime:name+" has spent the most time playing in the "+
+          "last 48 hours.",
         };
       openPlayerProfile({name:name,device_id:deviceId,game:"home page",
         honour:{award:award,title:TITLES[award]||"Family honour",
@@ -5898,7 +5900,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        render last computed winners from localStorage immediately,
        then refresh quietly from the endpoint and update only if
        changed — no 1-2s empty winners board on load. */
-    var HON_CACHE="jjhq_honours_cache_v9" /* v9: Thumb /25 */ /* v8: Brighton reset */ /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
+    var HON_CACHE="jjhq_honours_cache_v10" /* v9: Thumb /25 */ /* v8: Brighton reset */ /* v7: Thumb Runner rename */ /* v6 games+time combined */ /* v5: Voice/Tap + scrub */,
       cachedHon=null;
     try{cachedHon=JSON.parse(localStorage.getItem(HON_CACHE)||"null")||
       null;}
@@ -6007,7 +6009,8 @@ a.leaders-title{text-decoration:none;min-height:44px}
           a.combo=.5*(a.games/maxG)+.5*(a.secs/maxS);});
         var cards=[[AWARD_ICON.awardCrown,pick("total"),"Most points","total","awardCrown"],
                    [AWARD_ICON.awardGames,pick("combo"),"Most games + time","combo","awardGames"],
-                   [AWARD_ICON.awardTrophy,pick("crowns"),"Most leaderboards","crowns","awardTrophy"]];
+                   [AWARD_ICON.awardTrophy,pick("crowns"),"Most leaderboards","crowns","awardTrophy"],
+                   [AWARD_ICON.awardTime,pick("secs"),"Most time","secs","awardTime"]];
         /* Structured heroes for the leaderboards page (James,
            25 Dec): same winners, with detail + silly praise. */
         var SILLY={
@@ -6041,7 +6044,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
                   ": "+who.crownGames.join(", "):"")
               :fmtPlay(c[1].secs)+" of gameplay";
             return {award:c[4],title:c[2],name:c[1].name,
-              val:c[3]==="combo"?c[1].games+" games · "+fmtPlay(c[1].secs||0)
+              val:c[3]==="secs"?fmtPlay(c[1].secs||0):c[3]==="combo"?c[1].games+" games · "+fmtPlay(c[1].secs||0)
                 :(c[1][c[3]]>=1000?Math.round(c[1][c[3]]/1000)+"k":String(c[1][c[3]])),
               detail:detail,silly:sillyFor(c[4],c[1].name)};});
         window.__jjhqHeroes=freshHon.heroes;

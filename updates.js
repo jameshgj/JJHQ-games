@@ -929,9 +929,14 @@ var UPDATES={
     while(n&&map[n.toLowerCase()]&&!seen[n.toLowerCase()]){
       seen[n.toLowerCase()]=1;n=map[n.toLowerCase()]}
     return n}
-  function isScrubbed(name){
+  var TEST_DEVICES={"89ce4be1-d84a-4072-b40d-5d75a8fbff02":1,
+    "2c88d563-54e1-46a5-87ae-ef6e5f35661a":1}; /* Player 7/50 Muse test devices */
+  function isScrubbed(name,row){
     var s=String(name||"").trim().toLowerCase().replace(/\s+/g," ");
-    return !!SCRUB[s]||!!SCRUB[s.replace(/\s/g,"")]}
+    if(SCRUB[s]||SCRUB[s.replace(/\s/g,"")])return true;
+    try{var m=row&&row.meta?JSON.parse(row.meta):null;
+      if(m&&TEST_DEVICES[m.device_id])return true}catch(e){}
+    return false}
   function playerLabel(dev){
     var h=2166136261,s=String(dev||"");
     for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}
