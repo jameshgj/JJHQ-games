@@ -332,41 +332,43 @@ T.carcollector={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"
  chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]]],
  mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,84,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,79,1],[2,83,1.5],[3.5,81,.5]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,76,1],[2,72,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,74,4]]]};
 T.humbird=T.humbird1;
-/* Fingering It — deliberately DIFFERENT genres per tier (James,
-   25 Dec: "music sucks, too samey across everything"):
-   1 Neon Drive synthwave arp+kick, 2 Jelly Funk swung reed,
-   3 Lava Dub slow sparse box, 4 Space Waltz fast 3/4 marimba,
-   5 Rainbow Rush 156bpm bells, 6 Boss organ+kick D minor. */
-T.fingering1={bpm:140,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"shaker",bed:null,wet:.18,decay:1.2,duck:.2,arp:true,kick:true,
- chords:[[45,[57,60,64]],[41,[53,57,60]],[48,[55,60,64]],[43,[55,59,62]],[45,[57,60,64]],[41,[53,57,60]],[38,[50,53,57]],[40,[52,56,59]]],
- mel:[[[0,69,.5],[.5,72,.5],[1,76,1],[2,72,.5],[2.5,69,.5],[3,64,1]],[[0,65,.5],[.5,69,.5],[1,72,1.5],[2.5,69,.5],[3,65,1]],[[0,67,.5],[.5,72,.5],[1,76,1],[2,79,1],[3,76,1]],[[0,74,.5],[.5,71,.5],[1,67,1],[2,71,2]],[[0,69,.5],[.5,72,.5],[1,76,1],[2,81,1],[3,76,1]],[[0,77,.5],[.5,72,.5],[1,69,1],[2,65,2]],[[0,62,.5],[.5,65,.5],[1,69,1],[2,74,1],[3,69,1]],[[0,68,2],[2,64,2]]]};
-T.fingering2={bpm:116,bpb:4,swing:.12,lead:"laser",accomp:"pluck",pad:null,perc:"brush",bed:null,wet:.16,decay:1.1,duck:.2,walk:true,
- chords:[[41,[53,57,60]],[46,[58,62,65]],[41,[53,57,60]],[48,[55,58,64]],[41,[53,57,60]],[43,[55,58,62]],[46,[58,62,65]],[48,[55,60,64]]],
- mel:[[[0,65,.5],[.5,68,.5],[1.5,72,.5],[2,70,1],[3,65,1]],[[0,70,.5],[1,74,.5],[1.5,72,.5],[2.5,70,.5],[3,65,1]],[[0,68,1],[1,65,.5],[1.5,60,.5],[2,63,1],[3,65,1]],[[0,64,.5],[.5,67,.5],[1,72,1.5],[2.5,70,.5],[3,67,1]],[[0,65,.5],[.5,68,.5],[1.5,77,.5],[2,75,1],[3,72,1]],[[0,70,1],[1,67,.5],[1.5,63,.5],[2,67,2]],[[0,70,.5],[.5,74,.5],[1,72,1],[2,70,.5],[2.5,67,.5],[3,65,1]],[[0,64,2],[2,60,2]]]};
-T.fingering3={bpm:82,bpb:4,lead:"box",accomp:"pluck",pad:"strings",perc:null,bed:"cave",wet:.52,decay:4.2,duck:.2,sparse:true,
- chords:[[38,[50,53,57]],[34,[46,50,53]],[41,[53,57,60]],[36,[48,52,55]],[38,[50,53,57]],[43,[55,58,62]],[41,[53,57,60]],[36,[48,51,55]]],
- mel:[[[0,62,2],[2,57,2]],[[0,53,3]],[[0,60,2],[3,57,1]],[[0,55,4]],[[0,62,1],[1,65,1],[2,69,2]],[[0,67,2],[2,62,2]],[[0,60,1],[2,57,2]],[[0,51,4]]]};
-T.fingering4={bpm:168,bpb:3,lead:"laser",accomp:"pluck",pad:null,perc:"wood",bed:null,wet:.3,decay:2.2,duck:.2,
- chords:[[43,[55,59,62]],[47,[59,62,66]],[52,[59,64,67]],[50,[57,62,66]],[43,[55,59,62]],[45,[57,61,64]],[50,[57,62,66]],[43,[55,59,62]]],
- mel:[[[0,74,.5],[.5,79,.5],[1,83,1],[2,79,1]],[[0,78,1],[1,74,1],[2,71,1]],[[0,76,.5],[.5,79,.5],[1,83,1],[2,88,1]],[[0,86,1.5],[1.5,83,.5],[2,79,1]],[[0,74,.5],[.5,79,.5],[1,83,1],[2,86,1]],[[0,85,1],[1,81,1],[2,76,1]],[[0,78,.5],[.5,81,.5],[1,86,1],[2,81,1]],[[0,74,3]]]};
-T.fingering5={bpm:156,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"sleigh",bed:null,wet:.34,decay:2.4,duck:.2,arp:true,kick:true,
- chords:[[40,[52,56,59]],[45,[57,61,64]],[47,[59,63,66]],[44,[56,59,63]],[40,[52,56,59]],[42,[54,58,61]],[45,[57,61,64]],[47,[59,63,66]]],
- mel:[[[0,76,.5],[.5,80,.5],[1,83,.5],[1.5,88,.5],[2,83,1],[3,80,1]],[[0,85,.5],[.5,81,.5],[1,76,1],[2,81,2]],[[0,78,.5],[.5,83,.5],[1,87,.5],[1.5,83,.5],[2,78,1],[3,83,1]],[[0,80,1],[1,75,1],[2,71,2]],[[0,76,.5],[.5,80,.5],[1,83,.5],[1.5,88,.5],[2,92,1],[3,88,1]],[[0,90,1],[1,85,1],[2,81,2]],[[0,85,.5],[.5,81,.5],[1,78,1],[2,81,2]],[[0,83,4]]]};
-T.fingering6={bpm:152,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"shaker",bed:null,wet:.22,decay:1.4,duck:.18,arp:true,kick:true,
- chords:[[38,[50,53,57]],[38,[50,53,57]],[41,[53,57,60]],[43,[55,58,62]],[38,[50,53,57]],[46,[58,62,65]],[45,[57,61,64]],[38,[50,53,57]]],
- mel:[[[0,74,.5],[.5,74,.5],[1,74,.5],[1.5,77,.5],[2,81,1],[3,79,1]],[[0,77,.5],[.5,74,.5],[1,72,1],[2,69,2]],[[0,70,.5],[.5,74,.5],[1,77,.5],[1.5,74,.5],[2,70,1],[3,74,1]],[[0,73,1],[1,69,1],[2,65,2]],[[0,74,.5],[.5,74,.5],[1,79,.5],[1.5,82,.5],[2,81,1],[3,77,1]],[[0,79,.5],[.5,77,.5],[1,74,1],[2,70,2]],[[0,72,.5],[.5,76,.5],[1,79,1],[2,76,1],[3,73,1]],[[0,74,4]]]};
-/* Thumb Runner BOSS phases (James, 26 Dec: Matrix/neon-party,
-   electric): driving minor laser-arp + kick, one per phase colour,
-   faster each. Boss music replaces the tier theme during a boss. */
-T.fingeringboss1={bpm:150,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"shaker",bed:null,wet:.16,decay:1.1,duck:.16,arp:true,kick:true,
- chords:[[38,[50,53,57]],[38,[50,53,57]],[46,[58,62,65]],[41,[53,57,60]],[38,[50,53,57]],[43,[55,58,62]],[45,[57,61,64]],[38,[50,53,57]]],
- mel:[[[0,74,.5],[.5,74,.5],[1,77,.5],[1.5,74,.5],[2,81,1],[3,79,1]],[[0,77,.5],[.5,74,.5],[1,72,1],[2,69,2]],[[0,70,.5],[.5,74,.5],[1,77,.5],[1.5,82,.5],[2,81,1],[3,77,1]],[[0,76,1],[1,72,1],[2,69,2]],[[0,74,.5],[.5,79,.5],[1,82,.5],[1.5,79,.5],[2,86,1],[3,82,1]],[[0,81,.5],[.5,77,.5],[1,74,1],[2,70,2]],[[0,73,.5],[.5,76,.5],[1,79,.5],[1.5,76,.5],[2,73,1],[3,69,1]],[[0,74,4]]]};
-T.fingeringboss2={bpm:160,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"shaker",bed:null,wet:.14,decay:1,duck:.16,arp:true,kick:true,
- chords:[[40,[52,55,59]],[40,[52,55,59]],[48,[60,64,67]],[43,[55,59,62]],[40,[52,55,59]],[45,[57,60,64]],[47,[59,63,66]],[40,[52,55,59]]],
- mel:[[[0,76,.5],[.5,76,.5],[1,79,.5],[1.5,76,.5],[2,83,1],[3,81,1]],[[0,79,.5],[.5,76,.5],[1,74,1],[2,71,2]],[[0,72,.5],[.5,76,.5],[1,79,.5],[1.5,84,.5],[2,83,1],[3,79,1]],[[0,78,1],[1,74,1],[2,71,2]],[[0,76,.5],[.5,81,.5],[1,84,.5],[1.5,81,.5],[2,88,1],[3,84,1]],[[0,83,.5],[.5,79,.5],[1,76,1],[2,72,2]],[[0,75,.5],[.5,78,.5],[1,81,.5],[1.5,78,.5],[2,75,1],[3,71,1]],[[0,76,4]]]};
-T.fingeringboss3={bpm:170,bpb:4,lead:"laser",accomp:"pluck",pad:null,perc:"shaker",bed:null,wet:.13,decay:.95,duck:.16,arp:true,kick:true,
- chords:[[36,[48,51,55]],[36,[48,51,55]],[44,[56,60,63]],[39,[51,55,58]],[36,[48,51,55]],[41,[53,56,60]],[43,[55,59,62]],[36,[48,51,55]]],
- mel:[[[0,72,.5],[.5,72,.5],[1,75,.5],[1.5,72,.5],[2,79,1],[3,77,1]],[[0,75,.5],[.5,72,.5],[1,70,1],[2,67,2]],[[0,68,.5],[.5,72,.5],[1,75,.5],[1.5,80,.5],[2,79,1],[3,75,1]],[[0,74,1],[1,70,1],[2,67,2]],[[0,72,.5],[.5,77,.5],[1,80,.5],[1.5,77,.5],[2,84,1],[3,80,1]],[[0,79,.5],[.5,75,.5],[1,72,1],[2,68,2]],[[0,71,.5],[.5,74,.5],[1,77,.5],[1.5,74,.5],[2,71,1],[3,67,1]],[[0,72,4]]]};
+/* Thumb Runner — WARM MEDITATIVE SYNTH (James, 26 Dec 2026:
+   previous laser/neon-party music "really annoying… sounds like
+   a cat"; the game overall is relaxing). Every tier + boss is
+   now slow warm-synth over breathing pads: no laser lead, no
+   kick, no shaker/sleigh/wood, no arp, long pentatonic notes in
+   a low register, major7/minor7/add9 chords, deep reverb.
+   Tiers differ by key/mode/tempo only, gently; bosses add a
+   soft brush pulse and a little more movement, still warm. */
+T.fingering1={bpm:76,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.52,decay:4.4,duck:.24,sparse:true,
+ chords:[[45,[57,60,64,67]],[41,[53,57,60,64]],[48,[55,60,64,71]],[43,[55,59,62,65]],[45,[57,60,64,67]],[41,[53,57,60,64]],[38,[50,53,57,60]],[40,[52,56,59,64]]],
+ mel:[[[0,69,2],[2,72,2]],[[0,65,3]],[[0,67,2],[2,64,2]],[[0,62,4]],[[0,69,2],[2,76,2]],[[0,72,3]],[[0,69,2],[2,65,2]],[[0,64,4]]]};
+T.fingering2={bpm:72,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.55,decay:4.8,duck:.24,sparse:true,
+ chords:[[41,[53,57,60,64]],[46,[58,62,65,69]],[41,[53,57,60,64]],[48,[55,58,64,67]],[41,[53,57,60,64]],[43,[55,58,62,65]],[46,[58,62,65,69]],[48,[55,60,64,67]]],
+ mel:[[[0,65,2],[2,69,2]],[[0,70,3]],[[0,68,2],[2,65,2]],[[0,64,4]],[[0,65,2],[2,72,2]],[[0,70,3]],[[0,69,2],[2,65,2]],[[0,64,4]]]};
+T.fingering3={bpm:68,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:"cave",wet:.58,decay:5.2,duck:.24,sparse:true,
+ chords:[[38,[50,53,57,60]],[34,[46,50,53,57]],[41,[53,57,60,64]],[36,[48,51,55,58]],[38,[50,53,57,60]],[43,[55,58,62,65]],[41,[53,57,60,64]],[36,[48,51,55,58]]],
+ mel:[[[0,62,2],[2,65,2]],[[0,57,4]],[[0,60,3]],[[0,55,4]],[[0,62,2],[2,69,2]],[[0,67,3]],[[0,65,2],[2,62,2]],[[0,58,4]]]};
+T.fingering4={bpm:84,bpb:3,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.5,decay:4.2,duck:.24,sparse:true,
+ chords:[[43,[55,59,62,66]],[47,[59,62,66,69]],[52,[59,64,67,71]],[50,[57,62,66,69]],[43,[55,59,62,66]],[45,[57,61,64,67]],[50,[57,62,66,69]],[43,[55,59,62,66]]],
+ mel:[[[0,67,2],[2,71,1]],[[0,74,3]],[[0,71,2],[2,67,1]],[[0,66,3]],[[0,67,2],[2,74,1]],[[0,72,3]],[[0,71,2],[2,67,1]],[[0,67,3]]]};
+T.fingering5={bpm:88,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.5,decay:4.2,duck:.24,sparse:true,
+ chords:[[40,[52,56,59,63]],[45,[57,61,64,68]],[47,[59,63,66,70]],[44,[56,59,63,66]],[40,[52,56,59,63]],[42,[54,58,61,65]],[45,[57,61,64,68]],[47,[59,63,66,70]]],
+ mel:[[[0,64,2],[2,68,2]],[[0,71,3]],[[0,68,2],[2,64,2]],[[0,63,4]],[[0,64,2],[2,71,2]],[[0,68,3]],[[0,66,2],[2,64,2]],[[0,63,4]]]};
+T.fingering6={bpm:92,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.48,decay:4,duck:.22,sparse:true,
+ chords:[[38,[50,53,57,60]],[41,[53,57,60,64]],[43,[55,58,62,65]],[45,[57,61,64,67]],[38,[50,53,57,60]],[46,[58,62,65,69]],[45,[57,61,64,67]],[38,[50,53,57,60]]],
+ mel:[[[0,62,2],[2,65,2]],[[0,69,3]],[[0,67,2],[2,62,2]],[[0,61,4]],[[0,62,2],[2,69,2]],[[0,70,3]],[[0,69,2],[2,65,2]],[[0,62,4]]]};
+/* Thumb Runner BOSS phases: warm synth with a gentle pulse —
+   a little more movement than the tiers, never harsh. */
+T.fingeringboss1={bpm:96,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.46,decay:3.8,duck:.2,sparse:true,
+ chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,64]],[43,[55,58,62,65]],[38,[50,53,57,60]],[45,[57,61,64,67]],[43,[55,58,62,65]],[38,[50,53,57,60]]],
+ mel:[[[0,62,1.5],[1.5,65,1],[2.5,69,1.5]],[[0,70,2],[2,65,2]],[[0,65,1.5],[1.5,69,1],[2.5,72,1.5]],[[0,69,4]],[[0,62,1.5],[1.5,69,1],[2.5,74,1.5]],[[0,72,2],[2,69,2]],[[0,67,1.5],[1.5,65,1],[2.5,62,1.5]],[[0,62,4]]]};
+T.fingeringboss2={bpm:102,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.44,decay:3.6,duck:.2,sparse:true,
+ chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,66]],[45,[57,60,64,67]],[40,[52,55,59,62]],[47,[59,63,66,70]],[45,[57,60,64,67]],[40,[52,55,59,62]]],
+ mel:[[[0,64,1.5],[1.5,67,1],[2.5,71,1.5]],[[0,72,2],[2,67,2]],[[0,67,1.5],[1.5,71,1],[2.5,74,1.5]],[[0,71,4]],[[0,64,1.5],[1.5,71,1],[2.5,76,1.5]],[[0,74,2],[2,71,2]],[[0,69,1.5],[1.5,67,1],[2.5,64,1.5]],[[0,64,4]]]};
+T.fingeringboss3={bpm:108,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.42,decay:3.4,duck:.2,sparse:true,
+ chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,62]],[41,[53,56,60,63]],[36,[48,51,55,58]],[43,[55,59,62,66]],[41,[53,56,60,63]],[36,[48,51,55,58]]],
+ mel:[[[0,60,1.5],[1.5,63,1],[2.5,67,1.5]],[[0,68,2],[2,63,2]],[[0,63,1.5],[1.5,67,1],[2.5,70,1.5]],[[0,67,4]],[[0,60,1.5],[1.5,67,1],[2.5,72,1.5]],[[0,70,2],[2,67,2]],[[0,65,1.5],[1.5,63,1],[2.5,60,1.5]],[[0,60,4]]]};
 /* In Your Face — a DIFFERENT genre per level (James, 25 Dec):
    1 Orchard folk flute, 2 Donut Disco organ funk, 3 Pizza
    tarantella 3/4 reed, 4 Candy Carnival waltz bells,
@@ -503,6 +505,30 @@ function note(ac,dest,kind,midi,t,dur,vel){
   lp2.frequency.value=1500;lp2.connect(dest);
   [-6,0,6].forEach(function(det){var o=osc(ac,"sawtooth",f,t,dur);o.detune.value=det;
    o.connect(env(ac,lp2,t,.5,.0075*v,dur,.5))})}
+ else if(kind==="warmsynth"){/* Warm meditative synth (James, 26 Dec:
+    Thumb Runner music was annoying/cat-like; game is relaxing).
+    Detuned triangles + sine sub through a gentle lowpass, slow
+    attack, NO pitch sweep, NO saw/square. */
+  var wlp=ac.createBiquadFilter();wlp.type="lowpass";wlp.Q.value=.35;
+  wlp.frequency.setValueAtTime(Math.min(2400,900+f*1.6),t);
+  wlp.frequency.exponentialRampToValueAtTime(Math.max(650,520+f*.9),t+Math.min(dur,1.4));
+  wlp.connect(dest);
+  [-5,0,5].forEach(function(det,i){
+   var wo=osc(ac,"triangle",f,t,dur);wo.detune.value=det;
+   if(i===1)vibrato(ac,wo,t,3.5,4.2);
+   wo.connect(env(ac,wlp,t,.16,.020*v/(i===1?1:1.7),dur,.35))});
+  var wsub=osc(ac,"sine",f/2,t,dur);
+  wsub.connect(env(ac,dest,t,.18,.012*v,dur,.35));
+  var wsh=osc(ac,"sine",f*2,t,dur);
+  wsh.connect(env(ac,wlp,t,.25,.004*v,dur,.4))}
+ else if(kind==="warmpad"){/* warm chord pad: slow-breathing triangles */
+  var plp=ac.createBiquadFilter();plp.type="lowpass";plp.frequency.value=1050;plp.Q.value=.3;
+  plp.connect(dest);
+  [-7,0,7].forEach(function(det){
+   var po=osc(ac,"triangle",f,t,dur);po.detune.value=det;
+   po.connect(env(ac,plp,t,Math.min(1.15,dur*.35),.010*v,dur,Math.min(1.1,dur*.35)))});
+  var psub=osc(ac,"sine",f,t,dur);
+  psub.connect(env(ac,dest,t,Math.min(1,dur*.3),.007*v,dur,Math.min(1,dur*.3)))}
  else if(kind==="laser"){/* neon zap lead: saw sweep + square sub */
   var lp3=ac.createBiquadFilter();lp3.type="lowpass";lp3.Q.value=7;
   lp3.frequency.setValueAtTime(Math.min(5200,f*7),t);
@@ -618,7 +644,7 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
- var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.90, "fingering2": 1.0, "fingering3": 1.072, "fingering4": 1.216, "fingering5": 0.81, "fingering6": 0.86, "fingeringboss1": 0.94, "fingeringboss2": 0.91, "fingeringboss3": 0.94, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
+ var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.822, "fingering2": 0.803, "fingering3": 0.794, "fingering4": 0.822, "fingering5": 0.841, "fingering6": 0.861, "fingeringboss1": 0.871, "fingeringboss2": 0.922, "fingeringboss3": 0.944, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
   var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
   if(!ducked(cur.name))return MENU_LEVEL*tr;
