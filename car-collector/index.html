@@ -88,7 +88,13 @@ input.name{width:100%;min-height:60px;border:3px solid var(--line);border-radius
 @media(min-width:700px){.hero{height:320px}.hero h1{font-size:76px}.grid{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)}.combos{grid-template-columns:repeat(6,1fr)}.tile .lab,.ctile .lab{font-size:16px}}
 @media(max-height:740px){.hero{height:178px}.hero h1{font-size:42px;bottom:32px}.big{min-height:62px;font-size:23px}}
 </style></head><body>
-<a class="home" href="../">⌂ Home</a>
+<button class="home" id="home-btn" aria-label="Home">⌂ Home</button>
+<div id="home-sheet" hidden style="position:fixed;inset:0;z-index:120;background:rgba(10,30,50,.55);display:flex;align-items:flex-end;justify-content:center">
+<div style="background:#fff;border-radius:28px 28px 0 0;width:100%;max-width:560px;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);position:relative">
+<button id="home-x" aria-label="Keep playing" style="position:absolute;top:10px;left:12px;width:44px;height:44px;border-radius:50%;background:#f0f9ff;font-size:22px;font-weight:900">×</button>
+<h2 class="baloo" style="text-align:center;margin:4px 0 14px;font-size:25px">Where to?</h2>
+<div class="row"><button class="btn" id="home-game" style="min-height:76px">Catchy Car<br>journeys</button>
+<a class="btn" href="../" style="min-height:76px;text-decoration:none;color:inherit">JJHQ<br>homepage</a></div></div></div>
 <div id="lock"><div class="bg" id="lock-bg"></div><div class="shade"></div><div class="inner">
 <h1>Catchy <span>Car</span></h1><p style="font-weight:900;margin:6px 0 0">JJHQ only · passenger seat only</p>
 <form id="lock-form"><input id="lock-in" type="password" placeholder="Password" autocomplete="current-password" autocapitalize="off">
@@ -425,6 +431,9 @@ $("lock-form").addEventListener("submit",function(e){e.preventDefault();
  if(lockHash($("lock-in").value)===LOCK_HASH){try{sessionStorage.setItem("cc2_unlocked","1")}catch(err){}
   $("lock").classList.remove("on");sfx("rare")}
  else{$("lock-msg").textContent="Not quite — try again";var f=$("lock-form");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");sfx("undo")}});
+$("home-btn").onclick=function(){$("home-sheet").hidden=false};
+$("home-x").onclick=function(){$("home-sheet").hidden=true};
+$("home-game").onclick=function(){$("home-sheet").hidden=true;show("hub")};
 show("hub");syncLater(null);
 </script>
 <script src="../music.js"></script><script>JJHQMusic.start("carcollector")</script><script src="../updates.js" defer></script>
