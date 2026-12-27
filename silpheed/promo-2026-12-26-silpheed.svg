@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#02030a"/>
+<g fill="#cfe8ff"><circle cx="90" cy="70" r="2"/><circle cx="240" cy="140" r="1.6"/><circle cx="1050" cy="90" r="2"/><circle cx="950" cy="520" r="1.6"/><circle cx="150" cy="500" r="2"/><circle cx="700" cy="60" r="1.5"/><circle cx="480" cy="90" r="1.5"/></g>
+<g transform="translate(330,300)" fill="rgba(140,160,190,.35)" stroke="#cfe0f5" stroke-width="2">
+<polygon points="0,-190 120,-150 165,-60 150,40 95,95 70,170 0,185 -70,170 -95,95 -150,40 -165,-60 -120,-150"/>
+<polygon points="0,-190 120,-150 60,-40 0,-80" fill="rgba(190,210,235,.3)"/>
+<polygon points="-165,-60 -60,-40 -95,95 -150,40" fill="rgba(110,130,165,.3)"/>
+<polygon points="165,-60 60,-40 95,95 150,40" fill="rgba(110,130,165,.3)"/>
+<ellipse cx="-62" cy="-30" rx="36" ry="30" fill="#02030a" stroke="#ff5560"/>
+<ellipse cx="62" cy="-30" rx="36" ry="30" fill="#02030a" stroke="#ff5560"/>
+<circle cx="-62" cy="-30" r="13" fill="#ff2233"/>
+<polygon points="-18,45 18,45 0,12" fill="#02030a" stroke="#ff5560"/>
+<g fill="rgba(215,232,250,.6)"><polygon points="-55,125 -38,125 -46,158"/><polygon points="-18,125 -1,125 -9,158"/><polygon points="18,125 35,125 26,158"/><polygon points="52,125 68,125 60,158"/></g>
+</g>
+<g transform="translate(330,545)"><polygon points="0,-42 44,26 12,17 0,28 -12,17 -44,26" fill="rgba(150,195,240,.4)" stroke="#cfe8ff" stroke-width="2"/><ellipse cx="0" cy="34" rx="10" ry="16" fill="#57c8ff" opacity=".8"/></g>
+<text x="640" y="215" font-family="Arial Black,Arial" font-size="34" letter-spacing="8" fill="#ff5560">COMING SOON</text>
+<text x="636" y="320" font-family="Arial Black,Arial" font-size="104" letter-spacing="6" fill="#eaf6ff">SILPHEED</text>
+<text x="642" y="392" font-family="Arial" font-weight="bold" font-size="33" fill="#ffb3b8">21 areas to the skull battleship GLOIRE</text>
+<text x="642" y="448" font-family="Arial" font-size="27" fill="#a9c4e8">Wireframe polygon shooter · drag to fly</text>
+</svg>
