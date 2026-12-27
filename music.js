@@ -47,7 +47,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=3)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=4)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -60,8 +60,8 @@
     setTimeout(function(){if(!document.hidden)resumeOne(ctx)},delay)}
   function track(ctx){
     if(!ctx||typeof ctx.resume!=="function")return ctx;
-    if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
-    else if(contexts.indexOf(ctx)>=0)return ctx;
+    if(contexts.indexOf(ctx)>=0){if(seen)seen.add(ctx);return ctx}
+    if(seen)seen.add(ctx);
     contexts.push(ctx);
     try{if(localStorage.getItem("jjhq_sound_off")==="1"&&ctx.state==="running")
       ctx.suspend()}catch(e){}
@@ -111,7 +111,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:3,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:4,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -202,14 +202,20 @@
   function globalMuted(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}}
   function paintMuteBtn(){var b=document.getElementById("jjhq-global-mute");
     if(!b)return;var m=globalMuted();
-    b.textContent=m?"🔇":"🔊";b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
+    b.innerHTML=m?'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#22d3ee" stroke="#cffafe" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/></svg>';b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
     b.setAttribute("aria-pressed",m?"true":"false");
     b.setAttribute("aria-label",m?"Sound off — tap to turn sound on":"Sound on — tap to mute");
     b.style.background=m?"rgba(190,40,40,.92)":"rgba(20,24,48,.72)";}
   function applyGlobalMute(){
     if(globalMuted()){contexts.forEach(function(c){
       try{if(c.state==="running")c.suspend()}catch(e){}});}
-    else{resumeAll(true);unlockSession(true);}
+    else{resumeAll(true);unlockSession(true);/* Chrome (James, 26 Dec): mute/unmute did not fix audio that
+   stopped after leaving/returning or changing screens. Unmute
+   must explicitly revive the music context + scheduler (and
+   recreate a closed context), retrying while resume settles. */
+try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}
+setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}},350);
+setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}},1300);}
     paintMuteBtn();}
   function injectMuteBtn(){
     if(document.getElementById("jjhq-global-mute")||!document.body)return;
@@ -332,43 +338,48 @@ T.carcollector={bpm:118,bpb:4,lead:"pluck",accomp:"marimba",pad:"strings",perc:"
  chords:[[43,[55,59,62]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]],[52,[59,64,67]],[48,[60,64,67]],[43,[55,59,62]],[50,[57,62,66]]],
  mel:[[[0,74,1],[1,79,1],[2,83,1],[3,79,1]],[[0,84,1],[1,79,1],[2,76,1],[3,72,1]],[[0,74,1],[1,79,1],[2,83,1.5],[3.5,81,.5]],[[0,79,2],[2,74,2]],[[0,76,1],[1,79,1],[2,84,1],[3,79,1]],[[0,81,1],[1,76,1],[2,72,1],[3,76,1]],[[0,74,1],[1,71,1],[2,67,1],[3,71,1]],[[0,74,4]]]};
 T.humbird=T.humbird1;
-/* Thumb Runner — WARM MEDITATIVE SYNTH (James, 26 Dec 2026:
-   previous laser/neon-party music "really annoying… sounds like
-   a cat"; the game overall is relaxing). Every tier + boss is
-   now slow warm-synth over breathing pads: no laser lead, no
-   kick, no shaker/sleigh/wood, no arp, long pentatonic notes in
-   a low register, major7/minor7/add9 chords, deep reverb.
-   Tiers differ by key/mode/tempo only, gently; bosses add a
-   soft brush pulse and a little more movement, still warm. */
-T.fingering1={bpm:76,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.52,decay:4.4,duck:.24,sparse:true,
- chords:[[45,[57,60,64,67]],[41,[53,57,60,64]],[48,[55,60,64,71]],[43,[55,59,62,65]],[45,[57,60,64,67]],[41,[53,57,60,64]],[38,[50,53,57,60]],[40,[52,56,59,64]]],
- mel:[[[0,69,2],[2,72,2]],[[0,65,3]],[[0,67,2],[2,64,2]],[[0,62,4]],[[0,69,2],[2,76,2]],[[0,72,3]],[[0,69,2],[2,65,2]],[[0,64,4]]]};
-T.fingering2={bpm:72,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.55,decay:4.8,duck:.24,sparse:true,
- chords:[[41,[53,57,60,64]],[46,[58,62,65,69]],[41,[53,57,60,64]],[48,[55,58,64,67]],[41,[53,57,60,64]],[43,[55,58,62,65]],[46,[58,62,65,69]],[48,[55,60,64,67]]],
- mel:[[[0,65,2],[2,69,2]],[[0,70,3]],[[0,68,2],[2,65,2]],[[0,64,4]],[[0,65,2],[2,72,2]],[[0,70,3]],[[0,69,2],[2,65,2]],[[0,64,4]]]};
-T.fingering3={bpm:68,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:"cave",wet:.58,decay:5.2,duck:.24,sparse:true,
- chords:[[38,[50,53,57,60]],[34,[46,50,53,57]],[41,[53,57,60,64]],[36,[48,51,55,58]],[38,[50,53,57,60]],[43,[55,58,62,65]],[41,[53,57,60,64]],[36,[48,51,55,58]]],
- mel:[[[0,62,2],[2,65,2]],[[0,57,4]],[[0,60,3]],[[0,55,4]],[[0,62,2],[2,69,2]],[[0,67,3]],[[0,65,2],[2,62,2]],[[0,58,4]]]};
-T.fingering4={bpm:84,bpb:3,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.5,decay:4.2,duck:.24,sparse:true,
- chords:[[43,[55,59,62,66]],[47,[59,62,66,69]],[52,[59,64,67,71]],[50,[57,62,66,69]],[43,[55,59,62,66]],[45,[57,61,64,67]],[50,[57,62,66,69]],[43,[55,59,62,66]]],
- mel:[[[0,67,2],[2,71,1]],[[0,74,3]],[[0,71,2],[2,67,1]],[[0,66,3]],[[0,67,2],[2,74,1]],[[0,72,3]],[[0,71,2],[2,67,1]],[[0,67,3]]]};
-T.fingering5={bpm:88,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:null,bed:null,wet:.5,decay:4.2,duck:.24,sparse:true,
- chords:[[40,[52,56,59,63]],[45,[57,61,64,68]],[47,[59,63,66,70]],[44,[56,59,63,66]],[40,[52,56,59,63]],[42,[54,58,61,65]],[45,[57,61,64,68]],[47,[59,63,66,70]]],
- mel:[[[0,64,2],[2,68,2]],[[0,71,3]],[[0,68,2],[2,64,2]],[[0,63,4]],[[0,64,2],[2,71,2]],[[0,68,3]],[[0,66,2],[2,64,2]],[[0,63,4]]]};
-T.fingering6={bpm:92,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.48,decay:4,duck:.22,sparse:true,
- chords:[[38,[50,53,57,60]],[41,[53,57,60,64]],[43,[55,58,62,65]],[45,[57,61,64,67]],[38,[50,53,57,60]],[46,[58,62,65,69]],[45,[57,61,64,67]],[38,[50,53,57,60]]],
- mel:[[[0,62,2],[2,65,2]],[[0,69,3]],[[0,67,2],[2,62,2]],[[0,61,4]],[[0,62,2],[2,69,2]],[[0,70,3]],[[0,69,2],[2,65,2]],[[0,62,4]]]};
-/* Thumb Runner BOSS phases: warm synth with a gentle pulse —
-   a little more movement than the tiers, never harsh. */
-T.fingeringboss1={bpm:96,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.46,decay:3.8,duck:.2,sparse:true,
- chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,64]],[43,[55,58,62,65]],[38,[50,53,57,60]],[45,[57,61,64,67]],[43,[55,58,62,65]],[38,[50,53,57,60]]],
- mel:[[[0,62,1.5],[1.5,65,1],[2.5,69,1.5]],[[0,70,2],[2,65,2]],[[0,65,1.5],[1.5,69,1],[2.5,72,1.5]],[[0,69,4]],[[0,62,1.5],[1.5,69,1],[2.5,74,1.5]],[[0,72,2],[2,69,2]],[[0,67,1.5],[1.5,65,1],[2.5,62,1.5]],[[0,62,4]]]};
-T.fingeringboss2={bpm:102,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.44,decay:3.6,duck:.2,sparse:true,
- chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,66]],[45,[57,60,64,67]],[40,[52,55,59,62]],[47,[59,63,66,70]],[45,[57,60,64,67]],[40,[52,55,59,62]]],
- mel:[[[0,64,1.5],[1.5,67,1],[2.5,71,1.5]],[[0,72,2],[2,67,2]],[[0,67,1.5],[1.5,71,1],[2.5,74,1.5]],[[0,71,4]],[[0,64,1.5],[1.5,71,1],[2.5,76,1.5]],[[0,74,2],[2,71,2]],[[0,69,1.5],[1.5,67,1],[2.5,64,1.5]],[[0,64,4]]]};
-T.fingeringboss3={bpm:108,bpb:4,lead:"warmsynth",accomp:"warmsynth",pad:"warmpad",perc:"brush",bed:null,wet:.42,decay:3.4,duck:.2,sparse:true,
- chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,62]],[41,[53,56,60,63]],[36,[48,51,55,58]],[43,[55,59,62,66]],[41,[53,56,60,63]],[36,[48,51,55,58]]],
- mel:[[[0,60,1.5],[1.5,63,1],[2.5,67,1.5]],[[0,68,2],[2,63,2]],[[0,63,1.5],[1.5,67,1],[2.5,70,1.5]],[[0,67,4]],[[0,60,1.5],[1.5,67,1],[2.5,72,1.5]],[[0,70,2],[2,67,2]],[[0,65,1.5],[1.5,63,1],[2.5,60,1.5]],[[0,60,4]]]};
+/* Thumb Runner — TRON SYNTH (James, 26 Dec 2026, final word:
+   warm meditative pads "doesn't sound like Tron at all";
+   earlier laser lead was annoying/cat-like. Tron Legacy-inspired
+   ORIGINAL music: deep warm analog synth pads (detuned saws
+   through a slow lowpass), pulsing synth bass, gentle synth
+   arpeggios, cinematic minor-key i-VI-III-VII progressions,
+   soft electronic drums / heartbeat pulse, spacious reverb.
+   No pitch-sweep laser, no copyrighted melody. Tiers build
+   relaxing -> driving; bosses epic with 16th bass pulse,
+   four-on-floor soft kick, snare + hats. tron:1/2/3 intensity
+   drives the custom scheduler branch in scheduleBar. */
+T.fingering1={bpm:100,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.42,decay:3.8,duck:.24,tron:1,
+ chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[46,[58,62,65,69]],[43,[55,58,62,65]],[45,[57,61,64,67]]],
+ mel:[[[0,69,1.5],[1.5,72,.5],[2,74,2]],[[0,70,2],[2,65,2]],[[0,69,1],[1,65,1],[2,72,2]],[[0,67,3],[3,64,1]],[[0,69,1.5],[1.5,74,.5],[2,77,2]],[[0,74,2],[2,70,2]],[[0,72,1],[1,70,1],[2,67,2]],[[0,69,4]]]};
+T.fingering2={bpm:104,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.44,decay:4,duck:.24,tron:1,
+ chords:[[41,[53,56,60,63]],[49,[61,65,68,72]],[44,[56,60,63,68]],[39,[51,55,58,63]],[41,[53,56,60,63]],[49,[61,65,68,72]],[46,[58,61,65,68]],[48,[60,64,67,70]]],
+ mel:[[[0,72,1.5],[1.5,75,.5],[2,77,2]],[[0,73,2],[2,68,2]],[[0,72,1],[1,68,1],[2,75,2]],[[0,70,3],[3,67,1]],[[0,72,1.5],[1.5,77,.5],[2,80,2]],[[0,77,2],[2,73,2]],[[0,75,1],[1,73,1],[2,70,2]],[[0,72,4]]]};
+T.fingering3={bpm:96,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:"cave",wet:.5,decay:4.6,duck:.24,tron:1,
+ chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,63]],[34,[46,50,53,58]],[36,[48,51,55,58]],[44,[56,60,63,67]],[41,[53,56,60,63]],[43,[55,59,62,65]]],
+ mel:[[[0,67,2],[2,70,2]],[[0,68,2],[2,63,2]],[[0,67,1],[1,63,1],[2,70,2]],[[0,65,3],[3,62,1]],[[0,67,2],[2,75,2]],[[0,72,2],[2,68,2]],[[0,70,1],[1,68,1],[2,65,2]],[[0,67,4]]]};
+T.fingering4={bpm:108,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.4,decay:3.6,duck:.24,tron:2,
+ chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,67]],[38,[50,54,57,62]],[40,[52,55,59,62]],[48,[60,64,67,71]],[45,[57,60,64,67]],[47,[59,63,66,69]]],
+ mel:[[[0,71,1],[1,74,1],[2,76,2]],[[0,72,2],[2,67,2]],[[0,71,1],[1,67,1],[2,74,2]],[[0,69,3],[3,66,1]],[[0,71,1],[1,76,1],[2,79,2]],[[0,76,2],[2,72,2]],[[0,74,1],[1,72,1],[2,69,2]],[[0,71,4]]]};
+T.fingering5={bpm:112,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.38,decay:3.4,duck:.24,tron:2,
+ chords:[[42,[54,57,61,64]],[50,[62,66,69,73]],[45,[57,61,64,69]],[40,[52,56,59,64]],[42,[54,57,61,64]],[50,[62,66,69,73]],[47,[59,62,66,69]],[49,[61,65,68,71]]],
+ mel:[[[0,73,1],[1,76,1],[2,78,2]],[[0,74,2],[2,69,2]],[[0,73,1],[1,69,1],[2,76,2]],[[0,71,3],[3,68,1]],[[0,73,1],[1,78,1],[2,81,2]],[[0,78,2],[2,74,2]],[[0,76,1],[1,74,1],[2,71,2]],[[0,73,4]]]};
+T.fingering6={bpm:116,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.36,decay:3.2,duck:.22,tron:2,
+ chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[51,[63,67,70,74]],[45,[57,61,64,67]],[43,[55,58,62,65]]],
+ mel:[[[0,69,1],[1,72,1],[2,74,1],[3,77,1]],[[0,74,2],[2,70,2]],[[0,72,1],[1,69,1],[2,77,2]],[[0,76,3],[3,72,1]],[[0,74,1],[1,77,1],[2,81,2]],[[0,79,2],[2,75,2]],[[0,77,1],[1,74,1],[2,70,2]],[[0,69,4]]]};
+/* Thumb Runner BOSS phases: epic Tron — 16th pulsing bass,
+   four-on-floor soft kick, electronic snare/hats, brighter
+   arpeggio, heroic synth lead. Still warm: lowpass-capped,
+   no pitch sweeps, no screech. */
+T.fingeringboss1={bpm:122,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.34,decay:3,duck:.2,tron:3,
+ chords:[[38,[50,53,57,60]],[46,[58,62,65,69]],[41,[53,57,60,65]],[36,[48,52,55,60]],[38,[50,53,57,60]],[46,[58,62,65,69]],[43,[55,58,62,65]],[45,[57,61,64,67]]],
+ mel:[[[0,74,1],[1,77,1],[2,81,2]],[[0,79,1.5],[1.5,74,.5],[2,70,2]],[[0,72,1],[1,77,1],[2,81,2]],[[0,79,3],[3,76,1]],[[0,74,1],[1,81,1],[2,86,2]],[[0,84,2],[2,79,2]],[[0,81,1],[1,77,1],[2,74,2]],[[0,74,4]]]};
+T.fingeringboss2={bpm:128,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.32,decay:2.8,duck:.2,tron:3,
+ chords:[[40,[52,55,59,62]],[48,[60,64,67,71]],[43,[55,59,62,67]],[38,[50,54,57,62]],[40,[52,55,59,62]],[48,[60,64,67,71]],[45,[57,60,64,67]],[47,[59,63,66,69]]],
+ mel:[[[0,76,1],[1,79,1],[2,83,2]],[[0,81,1.5],[1.5,76,.5],[2,72,2]],[[0,74,1],[1,79,1],[2,83,2]],[[0,81,3],[3,78,1]],[[0,76,1],[1,83,1],[2,88,2]],[[0,86,2],[2,81,2]],[[0,83,1],[1,79,1],[2,76,2]],[[0,76,4]]]};
+T.fingeringboss3={bpm:134,bpb:4,lead:"tronlead",accomp:"tronarp",pad:"tronpad",perc:null,bed:null,wet:.3,decay:2.6,duck:.2,tron:3,
+ chords:[[36,[48,51,55,58]],[44,[56,60,63,67]],[39,[51,55,58,63]],[34,[46,50,53,58]],[36,[48,51,55,58]],[44,[56,60,63,67]],[41,[53,56,60,63]],[43,[55,59,62,65]]],
+ mel:[[[0,72,1],[1,75,1],[2,79,2]],[[0,77,1.5],[1.5,72,.5],[2,68,2]],[[0,70,1],[1,75,1],[2,79,2]],[[0,77,3],[3,74,1]],[[0,72,1],[1,79,1],[2,84,2]],[[0,82,2],[2,77,2]],[[0,79,1],[1,75,1],[2,72,2]],[[0,72,4]]]};
 /* In Your Face — a DIFFERENT genre per level (James, 25 Dec):
    1 Orchard folk flute, 2 Donut Disco organ funk, 3 Pizza
    tarantella 3/4 reed, 4 Candy Carnival waltz bells,
@@ -529,6 +540,43 @@ function note(ac,dest,kind,midi,t,dur,vel){
    po.connect(env(ac,plp,t,Math.min(1.15,dur*.35),.010*v,dur,Math.min(1.1,dur*.35)))});
   var psub=osc(ac,"sine",f,t,dur);
   psub.connect(env(ac,dest,t,Math.min(1,dur*.3),.007*v,dur,Math.min(1,dur*.3)))}
+ else if(kind==="tronlead"){/* Tron synth lead: detuned saws +
+    triangle sub through a resonant lowpass that opens then
+    settles. NO pitch sweep (that was the cat-like laser). */
+  var tlp=ac.createBiquadFilter();tlp.type="lowpass";tlp.Q.value=2.2;
+  tlp.frequency.setValueAtTime(Math.min(3200,1100+f*2.2),t);
+  tlp.frequency.exponentialRampToValueAtTime(Math.max(900,750+f*1.3),t+Math.min(dur,.9));
+  tlp.connect(dest);
+  [-6,6].forEach(function(det){
+   var to=osc(ac,"sawtooth",f,t,dur);to.detune.value=det;
+   vibrato(ac,to,t,4,4.6);
+   to.connect(env(ac,tlp,t,.035,.016*v,dur,.14))});
+  var tsub=osc(ac,"triangle",f/2,t,dur);
+  tsub.connect(env(ac,dest,t,.04,.010*v,dur,.14));
+  var tsh=osc(ac,"sine",f*2,t,dur);
+  tsh.connect(env(ac,tlp,t,.06,.004*v,dur,.16))}
+ else if(kind==="tronarp"){/* gentle synth arpeggio pluck:
+    square+triangle, short lowpass envelope, soft attack */
+  var alp=ac.createBiquadFilter();alp.type="lowpass";alp.Q.value=1.4;
+  alp.frequency.setValueAtTime(Math.min(3400,900+f*2),t);
+  alp.frequency.exponentialRampToValueAtTime(Math.max(700,f*.9),t+.22);
+  alp.connect(dest);
+  var ao=osc(ac,"square",f,t,dur);
+  ao.connect(env(ac,alp,t,.006,.011*v,Math.min(dur,.42),.18));
+  var ao2=osc(ac,"triangle",f*2,t,dur);
+  ao2.connect(env(ac,alp,t,.006,.005*v,Math.min(dur,.3),.14))}
+ else if(kind==="tronpad"){/* deep warm analog pad: detuned
+    saws through a slow-opening lowpass + sine root warmth */
+  var dlp=ac.createBiquadFilter();dlp.type="lowpass";dlp.Q.value=.6;
+  dlp.frequency.setValueAtTime(620,t);
+  dlp.frequency.linearRampToValueAtTime(1350,t+dur*.55);
+  dlp.frequency.linearRampToValueAtTime(760,t+dur);
+  dlp.connect(dest);
+  [-9,-3,3,9].forEach(function(det){
+   var po2=osc(ac,"sawtooth",f,t,dur);po2.detune.value=det;
+   po2.connect(env(ac,dlp,t,Math.min(1.2,dur*.4),.0062*v,dur,Math.min(1.1,dur*.4)))});
+  var dsub=osc(ac,"sine",f,t,dur);
+  dsub.connect(env(ac,dest,t,Math.min(1,dur*.35),.006*v,dur,Math.min(1,dur*.35)))}
  else if(kind==="laser"){/* neon zap lead: saw sweep + square sub */
   var lp3=ac.createBiquadFilter();lp3.type="lowpass";lp3.Q.value=7;
   lp3.frequency.setValueAtTime(Math.min(5200,f*7),t);
@@ -545,9 +593,31 @@ function bass(ac,dest,midi,t,dur,vel){
  var f=M(midi);
  var o=osc(ac,"sine",f,t,dur);o.connect(env(ac,dest,t,.02,.052*(vel||1),dur,.1));
  var o2=osc(ac,"triangle",f*2,t,dur);o2.connect(env(ac,dest,t,.02,.012*(vel||1),dur,.1))}
+function tronBass(ac,dest,midi,t,dur,vel){
+ var f=M(midi),v=vel||1;
+ var lp=ac.createBiquadFilter();lp.type="lowpass";lp.Q.value=3;
+ lp.frequency.setValueAtTime(950,t);
+ lp.frequency.exponentialRampToValueAtTime(320,t+Math.min(dur,.24));
+ lp.connect(dest);
+ var o=osc(ac,"sawtooth",f,t,dur);
+ o.connect(env(ac,lp,t,.008,.030*v,dur,.05));
+ var s=osc(ac,"sine",f,t,dur);
+ s.connect(env(ac,dest,t,.008,.034*v,dur,.05))}
 function perc(ac,dest,kind,t,vel){
  var v=vel||1;
  if(kind==="sleigh"){note(ac,dest,"bell",96+((Math.random()*3)|0)*2,t,.4,.16*v);return}
+ if(kind==="tronhat"){var hs=ac.createBufferSource();hs.buffer=noiseBuf(ac);hs.loop=true;
+  var hf=ac.createBiquadFilter();hf.type="highpass";hf.frequency.value=7800;
+  var hg=ac.createGain();hg.gain.setValueAtTime(.007*v,t);
+  hg.gain.exponentialRampToValueAtTime(.0001,t+.05);
+  hs.connect(hf);hf.connect(hg);hg.connect(dest);hs.start(t);hs.stop(t+.08);return}
+ if(kind==="tronsnare"){var ss=ac.createBufferSource();ss.buffer=noiseBuf(ac);ss.loop=true;
+  var sf=ac.createBiquadFilter();sf.type="bandpass";sf.frequency.value=1900;sf.Q.value=.8;
+  var sg=ac.createGain();sg.gain.setValueAtTime(.016*v,t);
+  sg.gain.exponentialRampToValueAtTime(.0001,t+.16);
+  ss.connect(sf);sf.connect(sg);sg.connect(dest);ss.start(t);ss.stop(t+.2);
+  var so=osc(ac,"triangle",196,t,.12);
+  so.connect(env(ac,dest,t,.004,.010*v,.12,.08));return}
  if(kind==="kick"){var ko=osc(ac,"sine",150,t,.16);ko.frequency.exponentialRampToValueAtTime(48,t+.14);
   ko.connect(env(ac,dest,t,.003,.09*v,.16,.1));return}
  var src=ac.createBufferSource();src.buffer=noiseBuf(ac);src.loop=true;
@@ -578,6 +648,35 @@ function bed(ac,dest,kind,t,dur){
 function scheduleBar(ac,dest,th,bar,t){
  var beat=60/th.bpm,barDur=beat*th.bpb,ch=th.chords[bar%th.chords.length];
  var sw=function(bt){return t+bt*beat+((bt%1===.5&&th.swing)?th.swing*beat:0)};
+ if(th.tron){/* Tron engine: pulsing synth bass + arpeggio +
+    analog pad + heroic lead + soft electronic drums.
+    tron:1 heartbeat, 2 driving, 3 boss epic. */
+  var inten=th.tron;
+  if(th.pad)ch[1].forEach(function(mm){note(ac,dest,th.pad,mm,t,barDur,.95)});
+  /* pulsing bass: 8ths tiers, 16ths bosses, root/octave/fifth */
+  var steps=inten>=3?16:8;
+  for(var si=0;si<steps;si++){
+   var iv=(si%8===6)?7:((si%4===2)?12:0);
+   var acc=(si%(steps/4)===0)?1:((si%2===0)?.78:.55);
+   tronBass(ac,dest,ch[0]+iv,sw(si*4/steps),beat*(4/steps)*.92,acc*(inten>=3?.95:.85))}
+  /* gentle arpeggio: chord tones up/down, octave sparkle */
+  var pat=[0,1,2,3,2,1,2,3];
+  for(var ai2=0;ai2<8;ai2++){
+   var am=ch[1][pat[ai2]%ch[1].length]+12+(ai2===7?12:0);
+   note(ac,dest,"tronarp",am,sw(ai2*.5),beat*.48,(inten>=3?.95:.8)*(ai2%2?.82:1))}
+  if(inten>=2)for(var ai3=0;ai3<8;ai3++)
+   note(ac,dest,"tronarp",ch[1][(pat[ai3]+2)%ch[1].length]+24,sw(ai3*.5+.25),beat*.3,.34);
+  /* soft electronic drums */
+  if(inten===1){perc(ac,dest,"kick",sw(0),.62);perc(ac,dest,"kick",sw(2),.55);
+   perc(ac,dest,"tronhat",sw(1.5),.8);perc(ac,dest,"tronhat",sw(3.5),.8)}
+  else{for(var ki2=0;ki2<4;ki2++)perc(ac,dest,"kick",sw(ki2),inten>=3?.85:.68);
+   perc(ac,dest,"tronsnare",sw(1),inten>=3?1:.7);
+   perc(ac,dest,"tronsnare",sw(3),inten>=3?1:.7);
+   for(var hi=0;hi<8;hi++)perc(ac,dest,"tronhat",sw(hi*.5),hi%2?.9:.5)}
+  th.mel[bar%th.mel.length].forEach(function(n){
+   note(ac,dest,th.lead,n[1],sw(n[0]),n[2]*beat*.96,1)});
+  if(bar%2===0)bed(ac,dest,th.bed,t,barDur*2);
+  return barDur}
  bass(ac,dest,ch[0],t,beat*1.8,1);
  if(th.walk){[0,4,7,9].forEach(function(iv,i){
    if(i) bass(ac,dest,ch[0]+iv,sw(i),beat*.95,.72)})}
@@ -636,7 +735,7 @@ function start(name){
     music context even if the patch was somehow bypassed. */
  try{if(window.__jjhqAudioResume)window.__jjhqAudioResume.track(ac)}catch(e){}
  var ch=chain(ac,th);
- cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false,duckOverride:null};
+ cur={name:name,th:th,ac:ac,master:ch.master,bus:ch.bus,bar:0,next:0,timer:null,clickDuck:false,started:false,duckOverride:null,lastTick:0,reviving:false};
  /* Level consistency (James 25 Dec: music "stopped" in battle,
     levels inconsistent entry/home/gameplay). Measured offline RMS
     home -29.8dB vs battleships -29.0dB at master .9 — themes match;
@@ -644,15 +743,55 @@ function start(name){
     music vanished under SFX. Menu 1.3, gameplay floor 62% of menu
     (-4.1dB): present, still under voice/SFX. duck:0 stays silent. */
  var MENU_LEVEL=1.3;
- var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.822, "fingering2": 0.803, "fingering3": 0.794, "fingering4": 0.822, "fingering5": 0.841, "fingering6": 0.861, "fingeringboss1": 0.871, "fingeringboss2": 0.922, "fingeringboss3": 0.944, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
+ var TRIM={"battleships": 0.966, "brighton": 1.096, "critter": 0.891, "elf": 0.933, "minecraft": 1.012, "christmas": 1.072, "humbird1": 0.891, "humbird2": 1.059, "humbird3": 1.0, "humbird4": 1.0, "humbird5": 1.072, "rawr": 1.047, "connectfour": 1.047, "home": 1.096, "leaderboards": 1.035, "nerf": 1.035, "redlight": 1.047, "carcollector": 1.096, "fingering1": 0.822, "fingering2": 0.803, "fingering3": 0.794, "fingering4": 0.750, "fingering5": 0.787, "fingering6": 0.787, "fingeringboss1": 0.816, "fingeringboss2": 0.759, "fingeringboss3": 0.750, "face1": 0.881, "face2": 0.891, "face3": 1.109, "face4": 1.035, "face5": 1.084, "talkdraw": 1.096, "adventure": 1.012, "pocketpal": 1.059, "rps": 1.035, "drive": 0.989, "duck": 0.813}; /* measured 26 Dec, target -29.4dB RMS */
  function level(){if(!cur||mutedFor(cur.name)||document.hidden)return 0;
   var tr=TRIM[baseName(cur.name)]||TRIM[cur.name]||1;
   if(!ducked(cur.name))return MENU_LEVEL*tr;
   if(cur.duckOverride!==null&&cur.duckOverride!==undefined)
    return MENU_LEVEL*tr*Math.max(0,Math.min(1,cur.duckOverride));
   return cur.th.duck===0?0:MENU_LEVEL*tr*Math.max(.62,Math.min(.85,cur.th.duck*2.2))}
+ function revive(fromGesture){
+  /* Chrome lifecycle (James, 26 Dec): audio stopped after
+     leaving/returning or changing screens, and mute/unmute
+     did not fix it. Causes handled: context suspended by
+     autoplay policy on the new screen (resume needs the
+     first gesture), context closed/discarded, scheduler
+     interval throttled dead in a hidden tab, next-bar time
+     stranded in the future. Revive keeps theme + bar count
+     (no restart from zero), recreates only a closed context,
+     and always respects the global mute. */
+  if(!cur)return false;
+  if(ls("jjhq_sound_off")==="1")return false;
+  if(fromGesture||cur.started)cur.started=true;
+  if(cur.ac&&cur.ac.state==="closed"){
+   var AC2=window.AudioContext||window.webkitAudioContext;
+   if(!AC2)return false;
+   try{cur.ac=new AC2()}catch(e){return false}
+   try{if(window.__jjhqAudioResume)window.__jjhqAudioResume.track(cur.ac)}catch(e){}
+   var ch2=chain(cur.ac,cur.th);
+   cur.master=ch2.master;cur.bus=ch2.bus;cur.next=0;
+   try{cur.ac.addEventListener("statechange",function(){
+     tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}}
+  var ac=cur.ac;
+  if(ac.state!=="running"&&!document.hidden){
+   try{var rp=ac.resume();if(rp&&rp.catch)rp.catch(function(){})}catch(e){}
+   [180,650,1600].forEach(function(d){setTimeout(function(){
+     if(cur&&cur.ac===ac&&ac.state!=="running"&&!document.hidden&&
+        ls("jjhq_sound_off")!=="1"){
+      try{var p2=ac.resume();if(p2&&p2.catch)p2.catch(function(){})}catch(e){}}
+     tick()},d)})}
+  /* scheduler: restart a dead/throttled interval, unstrand next */
+  if(cur.timer)clearInterval(cur.timer);
+  cur.timer=setInterval(tick,420);
+  if(cur.next>ac.currentTime+2||cur.next<ac.currentTime-.5)
+   cur.next=ac.currentTime+.08;
+  try{cur.master.gain.cancelScheduledValues(ac.currentTime)}catch(e){}
+  tick();
+  return true}
  function tick(){
   if(!cur)return;
+  cur.lastTick=Date.now();
+  var ac=cur.ac;
   /* iOS interruption recovery: a phone call / Siri / voice clip can
      leave the context suspended/interrupted; resume on the tick so
      music returns by itself instead of staying stopped. */
@@ -668,13 +807,14 @@ function start(name){
   var lv=level();
   cur.master.gain.setTargetAtTime(lv,ac.currentTime,.12);
   if(lv>0&&cur.started){
-   if(cur.next<ac.currentTime+.05)cur.next=ac.currentTime+.08;
+   if(cur.next<ac.currentTime+.05||cur.next>ac.currentTime+2)cur.next=ac.currentTime+.08;
    while(cur.next<ac.currentTime+.9){
     cur.next+=scheduleBar(ac,cur.bus,cur.th,cur.bar,cur.next);cur.bar++}}
  }
  function gesture(){
   if(!cur)return;
-  if(ac.state!=="running"&&ls("jjhq_sound_off")!=="1"){try{var p=ac.resume();if(p&&p.catch)p.catch(function(){})}catch(e){}}
+  var ac=cur.ac;
+  if(ls("jjhq_sound_off")!=="1")revive(true);
   if(!cur.unlocked){cur.unlocked=true;
    try{var b=ac.createBuffer(1,1,22050),src=ac.createBufferSource();
     src.buffer=b;src.connect(ac.destination);src.start(0)}catch(e){}}
@@ -688,15 +828,17 @@ function start(name){
  /* No click-duck (James, 25 Dec: music not noticed): tapping Play
     used to duck/silence the loop before it was ever heard. Gameplay
     ducking is by the DUCK screen selectors only. */
- document.addEventListener("visibilitychange",tick);
- window.addEventListener("pageshow",tick);
- window.addEventListener("focus",tick);
+ document.addEventListener("visibilitychange",function(){
+   if(!document.hidden)revive(false)});
+ window.addEventListener("pageshow",function(){revive(false)});
+ window.addEventListener("focus",function(){revive(false)});
+ window.addEventListener("online",function(){revive(false)});
  try{ac.addEventListener("statechange",function(){
   tick();setTimeout(tick,400);setTimeout(tick,1600)})}catch(e){}
- cur.tick=tick;cur.levelFn=level;
+ cur.tick=tick;cur.levelFn=level;cur.revive=revive;
  cur.timer=setInterval(tick,420);
  window.__jjhqMusic={get name(){return cur?cur.name:name},isOn:function(){return !!(cur&&cur.started&&level()>0)},
-  level:level,state:function(){return ac.state},context:function(){return ac},
+  level:level,state:function(){return cur.ac.state},context:function(){return cur.ac},revive:revive,
   gain:function(){return cur.master.gain.value},
   started:function(){return !!cur.started},bar:function(){return cur.bar},
   resume:function(){gesture();
@@ -721,9 +863,10 @@ function setTheme(name,opts){
  cur.name=name;cur.th=th;cur.master=ch.master;cur.bus=ch.bus;
  cur.bar=0;cur.next=ac.currentTime+.38;
  setTimeout(function(){try{oldMaster.disconnect()}catch(e){}},1100);
- if(cur.tick)cur.tick();
+ if(cur.revive)cur.revive(false);else if(cur.tick)cur.tick();
  return true}
 window.JJHQMusic={start:start,setTheme:setTheme,switchTheme:setTheme,themes:T,
+ revive:function(fromGesture){return cur&&cur.revive?cur.revive(fromGesture):false},
  resume:function(){if(window.__jjhqMusic)window.__jjhqMusic.resume();
   else if(window.__jjhqAudioResume)window.__jjhqAudioResume.resumeAll(true)},
  current:function(){return cur?cur.name:null},

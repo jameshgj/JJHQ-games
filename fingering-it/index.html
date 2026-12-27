@@ -4,7 +4,7 @@
 <meta name="color-scheme" content="dark">
 <title>Thumb Runner</title>
 <meta name="description" content="New game! One finger. Two-thumb bosses. Don't touch the sides!">
-<meta property="og:title" content="✨ NEW — Thumb Runner 👍">
+<meta property="og:title" content="NEW — Thumb Runner 👍">
 <meta property="og:description" content="New game! One finger. Two-thumb bosses. Don't touch the sides!">
 <meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Ffingering-it%2Fpromo-2026-12-26-thumb-runner.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png">
@@ -96,6 +96,26 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
  border-radius:26px;padding:22px;max-width:min(92vw,420px);width:100%;text-align:center;
  box-shadow:0 0 44px rgba(103,232,249,.3),0 18px 50px rgba(0,0,0,.55)}
 .card h2{margin:0 0 8px;font-size:34px}
+.card.finish{padding:26px 22px 22px;border-color:rgba(103,232,249,.65);
+ background:linear-gradient(180deg,rgba(29,15,77,.96),rgba(8,4,32,.97))}
+.finish-disc{width:54px;height:54px;margin:0 auto 10px;display:block;
+ filter:drop-shadow(0 0 12px rgba(34,211,238,.8))}
+.card.finish h2{margin:0;font-size:38px;letter-spacing:3px;color:#eafcff;
+ text-shadow:0 0 22px rgba(34,211,238,.75)}
+.card.finish .big{font-size:64px;line-height:1.05;margin:8px 0 2px}
+.finish-best{display:inline-block;margin:8px auto 2px;padding:6px 16px;border-radius:999px;
+ font-weight:900;font-size:16px;color:#2b1600;
+ background:linear-gradient(135deg,#ffe9a8,#f5b942);box-shadow:0 0 22px rgba(245,185,66,.55)}
+.finish-high{color:#9fd8f2;font-weight:800;font-size:15px;margin-top:8px}
+.finish-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 6px}
+.finish-chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+ background:rgba(10,6,34,.72);border:1.5px solid rgba(140,220,255,.4);
+ font-weight:900;font-size:16px;color:#eafcff;font-variant-numeric:tabular-nums}
+.finish-chip svg{width:19px;height:19px;display:block;flex:none}
+.finish-chip small{font-size:11px;letter-spacing:.6px;color:#8fd8ff;font-weight:900}
+@media (min-width:700px){.card.finish{max-width:480px;padding:34px 30px 26px}
+ .card.finish h2{font-size:46px}.card.finish .big{font-size:78px}
+ .finish-disc{width:66px;height:66px}}
 .card p{font-weight:800;color:#dbe7ff;margin:6px 0;font-size:17px}
 .card .big{font-size:52px;color:#aef3ff;text-shadow:0 0 20px rgba(80,220,255,.8);margin:2px 0}
 .bigbtn{display:block;width:100%;min-height:56px;margin-top:12px;border-radius:999px;cursor:pointer;
@@ -130,13 +150,13 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
   </div>
   <div id="hud2" hidden>
     <span class="pill" id="cp">◆ 0</span>
-    <span class="pill" id="lives" aria-label="Extra lives">❤️×0</span>
+    <span class="pill" id="lives" aria-label="Extra lives"><svg viewBox="0 0 48 48" aria-hidden="true" style="width:19px;height:19px;display:block"><path d="M24 41C10 30 6 21 10 13c3-6 11-6 14 1 3-7 11-7 14-1 4 8 0 17-14 28Z" fill="rgba(244,114,182,.3)" stroke="#f472b6" stroke-width="3.4" stroke-linejoin="round"/></svg><span id="livesN">×0</span></span>
     <span style="flex:1"></span>
-    <span class="pill" id="bestHud">★ 0</span>
+    <span class="pill" id="bestHud">Best 0</span>
   </div>
   <div id="prog" hidden><div id="progFill"></div></div>
   <div id="banner" aria-live="polite"></div>
-  <span class="pill" id="hint" hidden>👆 Finger on the glowing dot!</span>
+  <span class="pill" id="hint" hidden>Finger on the glowing dot!</span>
 
   <div id="entry">
     <div class="chrome">
@@ -162,13 +182,13 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
       <circle cx="282" cy="56" r="19" fill="none" stroke="#f472b6" stroke-width="4"/>
       <circle cx="282" cy="56" r="5" fill="#ffd9a0"/>
       <path d="M200 96 l5 12 13 2-9 9 2 13-11-6-11 6 2-13-9-9 13-2z" fill="#fbbf24" stroke="#fff3c4" stroke-width="2"/>
-      <text x="356" y="34" font-size="24">👑</text>
+      <path d="M338 36l4-14 8 9 7-13 7 13 8-9 4 14Z" fill="#fbbf24" stroke="#ffe9a8" stroke-width="2" stroke-linejoin="round"/>
     </svg>
     <h1>THUMB<br>RUNNER</h1>
     <p class="tag">One finger. Two-thumb bosses.</p>
-    <p class="sub">👆 Don't touch the sides!<br>👑 Boss = <b>two thumbs</b> · 🕳️ Caves = <b>extra lives</b></p>
+    <p class="sub">Don't touch the sides!<br>Boss = <b>two thumbs</b> · Caves = <b>extra lives</b></p>
     <button id="play" aria-label="Play"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8 L40 24 L14 40Z" fill="#fff"/></svg></button>
-    <span class="pill" id="best">★ High score: 0</span>
+    <span class="pill" id="best">High score: 0</span>
   </div>
 
   <div id="sheet" hidden><div class="card" id="card"></div></div>
@@ -261,7 +281,7 @@ function speedAt(d){var tab=W>=700?.88:1;if(d<demoEnd())return .20*H*tab; /* gen
  /* progressive, not a cliff: cap reached ~14 screens in, and the
     rest stretch after a boss runs ~30% slower (James) */
  return Math.min(.20+.020*screens(d),.48)*H*(1-.30*restAmt(d))*
-  (1-.30*fig8Amt(d))*(1-.22*flipAmt(d))*(1-.18*undAmt(d))*tab;}
+  (1-.30*fig8Amt(d))*(1-.22*flipAmt(d))*(1-.38*mirrorAmt(d))*(1-.18*undAmt(d))*tab;}
 function halfW(d){
  var t=screens(d),h;
  if(d<demoEnd())h=.275*W;
@@ -269,7 +289,7 @@ function halfW(d){
  h*=1+.30*restAmt(d);                            /* rest stretch: nice and wide again */
  h*=1+.05*Math.sin(d/(.7*H)*Math.PI*2);          /* breathing pinch */
  h*=1-dualAmt(d)*.16;                            /* boss lanes stay WIDE (James) */
- h*=1+.20*fig8Amt(d)+.14*flipAmt(d)+.10*undAmt(d); /* variations get room */
+ h*=1+.20*fig8Amt(d)+.14*flipAmt(d)+.28*mirrorAmt(d)+.10*undAmt(d); /* variations get room */
  h*=1-.16*spikyAmt(d);                           /* spiky walls bite (warned) */
  return Math.max(h,40+9*dualAmt(d));}
 function dualAmt(d){
@@ -309,7 +329,7 @@ function bossPhaseAt(d){var i=bossIdxAt(d);return BOSS_PHASES[Math.max(0,i)%BOSS
 function tunnelC(d){var fb=firstBoss();if(d<fb)return -1;
  var c=(d-fb)%bossCycle();return c<bossLen()?-1:c-bossLen();}
 function varKind(d){var i=bossIdxAt(d);if(i<1||tunnelC(d)<0)return null;
- return ["fig8","flip","spiky"][(i-1)%3];}
+ return ["fig8","flip","spiky","mirror"][(i-1)%4];}
 function varAmt(d){var c=tunnelC(d);if(c<0)return 0;
  var s=c/H;if(s<3.3||s>5.5)return 0;
  var u=(s-3.3)/2.2;return Math.sin(u*Math.PI);}
@@ -318,6 +338,12 @@ function flipAmt(d){if(varKind(d)!=="flip")return 0;
  var s=tunnelC(d)/H;if(s<3.3||s>5.5)return 0;
  if(s>5.25)return (5.5-s)/.25; /* flip back gradually, warned */
  return 1;} /* plateau: hold pauses with world fully flipped */
+function mirrorAmt(d){if(varKind(d)!=="mirror")return 0;
+ var s=tunnelC(d)/H;if(s<3.3||s>5.5)return 0;
+ if(s>5.25)return (5.5-s)/.25;
+ return 1;} /* plateau: hold pauses with world fully mirrored */
+function mirrorNow(){if(!G)return 0;
+ return G.mirrorOverride!==null&&G.mirrorOverride!==undefined?G.mirrorOverride:mirrorAmt(G.progress);}
 function spikyAmt(d){return varKind(d)==="spiky"?varAmt(d):0;}
 function undAmt(d){return varKind(d)==="spiky"?varAmt(d):0;}
 function centerX(d,lane){
@@ -336,7 +362,9 @@ function centerX(d,lane){
     gap between them — wobble can never squash them together */
  var lim=half+6+sep,base=W/2+amp*s;
  base=lim<W/2?Math.max(lim,Math.min(W-lim,base)):W/2;
- return base+(lane||0)*sep;}
+ var mir=mirrorNow();
+ if(mir>0)base=base+(W-2*base)*mir;
+ return base+(lane||0)*sep*(1-2*mir);}
 function anchorY(){return H*.72;} /* world anchor; yAtDist mirrors it to the top in a flip */
 /* Gravity flip: the whole world renders mirrored and the finger
    works from the top. effY maps a physical finger y into world
@@ -381,30 +409,34 @@ function fingerInCave(fl){
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boardTop:0,boardTopName:"",particles:[],overT:0};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boostPendingUntil:0,boostCdShown:0,speedWarned:{},mirrorPhase:"",mirrorOverride:null,mirrorPhaseT:0,mirrorAnimT:0,mirrorHold:false,boardTop:0,boardTopName:"",particles:[],overT:0};}
 function banner(main,sub,ms,topPct){var b=$("banner");b.classList.remove("cd");
  b.style.top=topPct?topPct+"%":"";
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},ms||2100);} /* nudges linger (James: too quick) */
 var CD_STEP=.65; /* 3-2-1, .65s each: time to settle both thumbs (James) */
 function cdBanner(n){var b=$("banner");b.classList.add("cd");
- b.style.top=G.cdKind==="flip"?"62%":G.cdKind==="flipback"?"30%":"";
- b.innerHTML=n+'<br><small>'+(G.cdKind==="flip"?"🙃 Stay on the TOP dot…":
-  G.cdKind==="flipback"?"👆 Stay on the BOTTOM dot…":
-  G.cdNeed===1?"👆 One finger comfy?":"👑 Both thumbs comfy?")+'</small>';b.classList.add("on");
+ b.style.top=G.cdKind==="flip"?"62%":(G.cdKind==="flipback"||G.cdKind==="mirror"||G.cdKind==="mirrorback")?"30%":"";
+ b.innerHTML=n+'<br><small>'+(G.cdKind==="flip"?"Stay on the TOP dot…":
+  G.cdKind==="flipback"?"Stay on the BOTTOM dot…":
+  G.cdKind==="mirror"?"Stay on the mirrored dot…":
+  G.cdKind==="mirrorback"?"Stay on the dot…":
+  G.cdNeed===1?"One finger comfy?":"Both thumbs comfy?")+'</small>';b.classList.add("on");
  clearTimeout(banner._t);banner._t=setTimeout(function(){b.classList.remove("on");},CD_STEP*1000+120);
  tone([0,880,770,660][n]||660,.18,0,"sine",.15);}
 function startCountdown(need,kind){G.cdNeed=need||2;G.cdKind=kind||(need===2?"boss":"merge");
  G.cdUntil=G.t+CD_STEP*3;G.cdShown=3;G.running=false;
  $("hint").hidden=false;
- $("hint").textContent=G.cdKind==="flip"?"🙃 Stay on the TOP dot…":
-  G.cdKind==="flipback"?"👆 Stay on the BOTTOM dot…":
-  G.cdNeed===1?"👆 Slide your finger into place…":"👑 Slide both thumbs into place…";
+ $("hint").textContent=G.cdKind==="flip"?"Stay on the TOP dot…":
+  G.cdKind==="flipback"?"Stay on the BOTTOM dot…":
+  G.cdKind==="mirror"?"Stay on the mirrored dot…":
+  G.cdKind==="mirrorback"?"Stay on the dot…":
+  G.cdNeed===1?"Slide your finger into place…":"Slide both thumbs into place…";
  cdBanner(3);}
 function resumeSpotList(){return Object.keys(G.resumeSpots).map(function(k){return G.resumeSpots[k];});}
 function clearResumeSpots(){G.resumeSpots={};}
 function resumeHint(){var n=resumeSpotList().length;
- return n>1?"🎯 Both thumbs back on their gold rings!":"🎯 Finger back on the gold ring — same spot!";}
+ return n>1?"Both thumbs back on their identity discs!":"Finger back on the identity disc — same spot!";}
 function scoreNow(){return Math.round(G.progress/22)+G.bonus;}
 function hud(){G.score=scoreNow();
  $("score").textContent=disp(G.score);
@@ -412,8 +444,8 @@ function hud(){G.score=scoreNow();
  if(G.bonus>G.lastBonus){G.lastBonus=G.bonus;var se=$("score");
   se.classList.remove("pop");void se.offsetWidth;se.classList.add("pop");}
  $("cp").textContent="◆ "+G.cp;
- $("lives").textContent="❤️×"+G.lives;
- $("bestHud").textContent=G.score>high&&high>0?"★ NEW BEST!":"★ "+disp(Math.max(high,G.score));
+ $("livesN").textContent="×"+G.lives;
+ $("bestHud").textContent=G.score>high&&high>0?"NEW BEST!":"Best "+disp(Math.max(high,G.score));
  var nextCp=demoEnd()+(G.cp+1)*cpGap(),prevCp=G.cp?demoEnd()+G.cp*cpGap():0;
  $("progFill").style.width=Math.min(100,Math.max(0,
    (G.progress-prevCp)/(nextCp-prevCp)*100))+"%";}
@@ -423,7 +455,7 @@ function startRun(){
  newRun();
  $("entry").hidden=true;$("sheet").hidden=true;
  $("hud").hidden=false;$("hud2").hidden=false;$("prog").hidden=false;$("hint").hidden=false;
- $("hint").textContent="👆 Finger on the glowing dot!";
+ $("hint").textContent="Finger on the glowing dot!";
  if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[0].theme);
  banner("THUMB RUNNER","Fast demo — finger on the dot!",2100);fetchBoardTop();
  hud();draw();requestAnimationFrame(loop);}
@@ -438,9 +470,9 @@ function crashOut(){
   if(navigator.vibrate)navigator.vibrate([90,40,90]);
   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
   G.fingers={};
-  banner("❤️ EXTRA LIFE!","Lift up — finger back on the dot to carry on",60000);
+  banner("EXTRA LIFE!","Lift up — finger back on the dot to carry on",60000);
   $("hint").hidden=false;
-  $("hint").textContent="❤️ Extra life! Finger back on the dot…";
+  $("hint").textContent="Extra life! Finger back on the dot…";
   hud();return;}
  G.over=true;G.running=false;clearResumeSpots();G.flash=1;G.shake=1;G.overT=G.t;crash();derezz();
  for(var pi=0;pi<70;pi++)G.particles.push({x:W/2+(Math.random()-.5)*W*.7,
@@ -455,13 +487,25 @@ function crashOut(){
  postScore(G.score,{checkpoints:G.cp,orbs:G.orbCount,caves:G.caveCount,display_score:disp(G.score)});
  hud();
  setTimeout(function(){
-  $("card").innerHTML=
-   "<h2>💥 CRASHED!</h2>"+
+  $("card").className="card finish";
+  var chip=function(svg,val,label){return '<span class="finish-chip">'+svg+val+
+   ' <small>'+label+'</small></span>';};
+  var icCp='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 41 24 24 43 7 24Z" fill="none" stroke="#f472b6" stroke-width="4" stroke-linejoin="round"/><circle cx="24" cy="24" r="5" fill="#ffd9f2"/></svg>';
+  var icOrb='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="14" fill="rgba(34,211,238,.25)" stroke="#22d3ee" stroke-width="4"/><circle cx="24" cy="24" r="4.5" fill="#eafcff"/></svg>';
+  var icCave='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42V26a16 16 0 0 1 32 0v16" fill="none" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><path d="M24 14l4 9-4 7-4-7Z" fill="#c4b5fd"/></svg>';
+  var icTime='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="16" fill="none" stroke="#fbbf24" stroke-width="4"/><path d="M24 16v10l7 5M18 5h12" fill="none" stroke="#ffe9a8" stroke-width="4" stroke-linecap="round"/></svg>';
+  var disc='<svg class="finish-disc" viewBox="0 0 48 48" aria-hidden="true"><path d="M8.5 15A17 17 0 0 1 39.5 15" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/><path d="M39.5 33A17 17 0 0 1 8.5 33" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="9" fill="none" stroke="#eafcff" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="#ffe9a8"/></svg>';
+  $("card").innerHTML=disc+
+   "<h2>CRASHED</h2>"+
    '<p class="big">'+disp(G.score)+"</p>"+
-   (G.boardBest?"<p>👑 NEW LEADERBOARD HIGH! 👑</p>":G.newBest?"<p>🎈 NEW HIGH SCORE! 🎈</p>":"<p>★ High score: "+disp(high)+"</p>")+
-   "<p>◆ "+G.cp+" checkpoints · ✨ "+G.orbCount+" orbs · 🕳️ "+G.caveCount+" caves · ⏱ "+Math.round(G.elapsed)+"s</p>"+
-   "<p>Back to the beginning — go further this time!</p>"+
-   '<button class="bigbtn" id="againBtn">↻ Run it again</button>'+
+   (G.boardBest?'<span class="finish-best">NEW LEADERBOARD HIGH</span>':
+    G.newBest?'<span class="finish-best">NEW HIGH SCORE</span>':
+    '<div class="finish-high">High score '+disp(high)+"</div>")+
+   '<div class="finish-chips">'+
+   chip(icCp,G.cp,"CHECKPOINTS")+chip(icOrb,G.orbCount,"ORBS")+
+   chip(icCave,G.caveCount,"CAVES")+chip(icTime,Math.round(G.elapsed)+"s","TIME")+
+   "</div>"+
+   '<button class="bigbtn" id="againBtn">Run it again</button>'+
    '<button class="ghostbtn" id="menuBtn">Menu</button>';
   $("sheet").hidden=false;
   var btns=$("card").querySelectorAll("button");
@@ -478,25 +522,50 @@ function loop(ts){
  if(!G)return;
  var dt=G.lastTs?Math.min((ts-G.lastTs)/1000,.066):0;G.lastTs=ts;G.t+=dt;
  var fl=fingerList(),amt=dualAmt(G.progress),need=G.mergeHold?1:(amt>.30?2:1);
+ /* speedrun timers freeze while paused: warning/boost never
+    expire unfairly under a lifted finger (James, 26 Dec) */
+ if(!G.running){if(G.boostPendingUntil>G.t)G.boostPendingUntil+=dt;
+  if(G.boostUntil>G.t)G.boostUntil+=dt;}
+ /* staged mirror clock: prep -> turning -> hold, like gravity flip */
+ if(G.mirrorPhase==="prep"&&G.t-G.mirrorPhaseT>1.05){
+  G.mirrorPhase="turning";G.mirrorAnimT=G.t;
+  banner("MIRRORING SIDEWAYS…","2 · Finger off — watch the dot swap sides",60000,30);
+  $("hint").hidden=false;$("hint").textContent="Mirroring slowly… finger off!";}
+ else if(G.mirrorPhase==="turning"){
+  var mu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=mu*mu*(3-2*mu);
+  if(mu>=1){G.mirrorPhase="hold";G.mirrorHold=true;
+   banner("NOW THE MIRRORED DOT","3 · Finger on the glowing dot",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Finger on the mirrored dot…";}}
+ else if(G.mirrorPhase==="backprep"&&G.t-G.mirrorPhaseT>1.05){
+  G.mirrorPhase="backturning";G.mirrorAnimT=G.t;
+  banner("MIRRORING BACK…","2 · Finger off — watch the dot swap back",60000,30);
+  $("hint").hidden=false;$("hint").textContent="Mirroring back slowly… finger off!";}
+ else if(G.mirrorPhase==="backturning"){
+  var mbu=Math.min(1,(G.t-G.mirrorAnimT)/1.6);G.mirrorOverride=1-mbu*mbu*(3-2*mbu);
+  if(mbu>=1){G.mirrorPhase="backhold";G.mirrorHold=true;
+   banner("NOW THE NORMAL DOT","3 · Finger on the glowing dot",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Finger on the dot…";}}
+ if(G.mirrorOverride!==null&&!G.mirrorPhase&&
+    Math.abs(mirrorAmt(G.progress)-G.mirrorOverride)<.02)G.mirrorOverride=null;
  /* staged flip clock: prep (lift) -> turning (slow) -> hold (dot) */
  if(G.flipPhase==="prep"&&G.t-G.flipPhaseT>1.05){
   G.flipPhase="turning";G.flipAnimT=G.t;
-  banner("🙃 TURNING UPSIDE DOWN…","2 · Finger off — watch the TOP dot",60000,64);
-  $("hint").hidden=false;$("hint").textContent="🙃 Turning slowly… finger off!";}
+  banner("TURNING UPSIDE DOWN…","2 · Finger off — watch the TOP dot",60000,64);
+  $("hint").hidden=false;$("hint").textContent="Turning slowly… finger off!";}
  else if(G.flipPhase==="turning"){
   var fu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=fu*fu*(3-2*fu);
   if(fu>=1){G.flipPhase="hold";G.flipHold=true;
-   banner("🙃 NOW THE TOP DOT","3 · Finger on the glowing TOP dot 👆",60000,64);
-   $("hint").hidden=false;$("hint").textContent="🙃 Finger on the TOP dot…";}}
+   banner("NOW THE TOP DOT","3 · Finger on the glowing TOP dot",60000,64);
+   $("hint").hidden=false;$("hint").textContent="Finger on the TOP dot…";}}
  else if(G.flipPhase==="backprep"&&G.t-G.flipPhaseT>1.05){
   G.flipPhase="backturning";G.flipAnimT=G.t;
-  banner("🙃 TURNING BACK…","2 · Finger off — watch the BOTTOM dot",60000,30);
-  $("hint").hidden=false;$("hint").textContent="🙃 Turning back slowly… finger off!";}
+  banner("TURNING BACK…","2 · Finger off — watch the BOTTOM dot",60000,30);
+  $("hint").hidden=false;$("hint").textContent="Turning back slowly… finger off!";}
  else if(G.flipPhase==="backturning"){
   var bu=Math.min(1,(G.t-G.flipAnimT)/1.6);G.flipOverride=1-bu*bu*(3-2*bu);
   if(bu>=1){G.flipPhase="backhold";G.flipHold=true;
-   banner("👆 NOW THE BOTTOM DOT","3 · Finger on the glowing BOTTOM dot",60000,30);
-   $("hint").hidden=false;$("hint").textContent="👆 Finger on the BOTTOM dot…";}}
+   banner("NOW THE BOTTOM DOT","3 · Finger on the glowing BOTTOM dot",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Finger on the BOTTOM dot…";}}
  /* once progress itself agrees with the override, hand control back */
  if(G.flipOverride!==null&&!G.flipPhase&&
     Math.abs(flipAmt(G.progress)-G.flipOverride)<.02)G.flipOverride=null;
@@ -508,9 +577,9 @@ function loop(ts){
   ding(5);setTimeout(lifeSound,180);partyHorn();
   if(G.bossMusic){G.bossMusic=false;
    if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[G.tier].theme);}
-  banner("🎉 BOSS DONE!","Congrats! Lift up — back to ONE finger 👆",60000);
+  banner("BOSS DONE!","Congrats! Lift up — back to ONE finger",60000);
   $("hint").hidden=false;
-  $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";}
+  $("hint").textContent="Congrats! Lift up — one finger on the dot!";}
  if(amt>.12)fl.forEach(function(f){if(f.lane===0){
    var fd0=distAtY(f.y);
    f.lane=Math.abs(f.x-centerX(fd0,-1))<=Math.abs(f.x-centerX(fd0,1))?-1:1;}});
@@ -522,11 +591,11 @@ function loop(ts){
   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});
   G.fingers={};fl=[];
   var bp=bossPhaseAt(G.progress);
-  banner("👑 BOSS "+(bossIdxAt(G.progress)+1)+" · "+bp.name,"⏸️ Both thumbs on the dots — take your time!",60000);
+  banner("BOSS "+(bossIdxAt(G.progress)+1)+" · "+bp.name,"Both thumbs on the dots — take your time!",60000);
   saber();
   if(window.JJHQMusic){JJHQMusic.setTheme(bp.theme);G.bossMusic=true;}
   $("hint").hidden=false;
-  $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";}
+  $("hint").textContent="AUTO-PAUSED — both thumbs on the dots!";}
  if(amt<.08&&G.gateStage===2)G.gateStage=0; /* boss over: re-arm for next */
  G.gateHold=(G.gateStage===1);
  /* boss 3-2-1: progress frozen, thumbs may slide, GO resumes eased */
@@ -535,12 +604,15 @@ function loop(ts){
   else if(G.t>=G.cdUntil){var oneFinger=G.cdNeed===1,cdKind=G.cdKind;
    G.cdUntil=0;G.cdShown=0;G.cdKind="";G.running=true;G.mergeHold=false;
    if(cdKind==="flip"||cdKind==="flipback"){G.flipHold=false;G.flipPhase="";}
+   if(cdKind==="mirror"||cdKind==="mirrorback"){G.mirrorHold=false;G.mirrorPhase="";}
    if(!oneFinger)G.gateStage=2;
    G.resumeT=G.t;G.graceUntil=G.t+1.1;$("hint").hidden=G.demoDone;
-   banner(cdKind==="flip"?"🙃 GO — UPSIDE DOWN!":cdKind==="flipback"?"👆 GO — RIGHT WAY UP!":
-    oneFinger?"😌 REST!":"👑 GO!",
+   banner(cdKind==="flip"?"GO — UPSIDE DOWN!":cdKind==="flipback"?"GO — RIGHT WAY UP!":cdKind==="mirror"?"GO — MIRRORED!":cdKind==="mirrorback"?"GO — NORMAL AGAIN!":
+    oneFinger?"REST!":"GO!",
     cdKind==="flip"?"Slow + wide — stay in the glow…":
     cdKind==="flipback"?"Gravity is back — stay in the glow…":
+    cdKind==="mirror"?"Left and right swapped — slow + wide…":
+    cdKind==="mirrorback"?"Mirror off — stay in the glow…":
     oneFinger?"Wide + gentle — catch your breath…":bossPhaseAt(G.progress).name+" — one finger per lane, easing in…",2300);goBeep();}
   else{var cdN=Math.ceil((G.cdUntil-G.t)/CD_STEP);
    if(cdN!==G.cdShown&&cdN>=1&&cdN<=3){G.cdShown=cdN;cdBanner(cdN);}}}
@@ -549,12 +621,12 @@ function loop(ts){
   G.progress+=speedAt(G.progress)*dt*ramp*(G.t<G.boostUntil?2:1);G.elapsed+=dt; /* speedrun = TWICE as fast (James) */
   /* demo -> endless */
   if(!G.demoDone&&G.progress>=demoEnd()){G.demoDone=true;ding(3);
-   banner("♾️ ENDLESS!","Faster · narrower · wobblier…",2400);
+   banner("ENDLESS!","Faster · narrower · wobblier…",2400);
    $("hint").hidden=true;}
   /* checkpoints */
   var cpNow=Math.floor((G.progress-demoEnd())/cpGap());
   if(cpNow>G.cp){G.cp=cpNow;var bonus=50+25*G.cp;G.bonus+=bonus;ding(G.cp);
-   if(G.t>(G.varBannerUntil||0))banner("◆ Checkpoint "+G.cp,"+"+disp(bonus),1700);
+   if(G.t>(G.varBannerUntil||0))banner("Checkpoint "+G.cp,"+"+disp(bonus),1700);
    var tier=Math.floor(G.cp/2)%TIERS.length;
    if(tier!==G.tier){G.tier=tier;
     if(window.JJHQMusic)JJHQMusic.setTheme(TIERS[tier].theme);}}
@@ -564,7 +636,7 @@ function loop(ts){
   if(nextBoss<=G.progress)nextBoss+=bossCycle();
   if(nextBoss-G.progress<cpGap()&&G.bossWarned!==nextBoss){
    G.bossWarned=nextBoss;bossHorn();
-   banner("👑 BOSS AHEAD",bossPhaseAt(nextBoss).name+" is coming…",1900);}
+   banner("BOSS AHEAD",bossPhaseAt(nextBoss).name+" is coming…",1900);}
   /* Tunnel variations. Gravity flip is STAGED and slow (James,
      26 Dec: sudden inversion was confusing): early warning ->
      pause BEFORE anything moves + "lift up" -> world turns
@@ -572,24 +644,40 @@ function loop(ts){
      Flip-back gets the same staged treatment. */
   var vk=varKind(G.progress),vc=tunnelC(G.progress)/H,vkey=bossIdxAt(G.progress)+":"+vk;
   if(vk&&vc>2.3&&vc<3.12&&!G.varWarned[vkey]){G.varWarned[vkey]=1;G.varBannerUntil=G.t+3.2;saber();
-   banner(vk==="fig8"?"∞ FIGURE-EIGHT AHEAD":vk==="flip"?"🙃 GRAVITY FLIP SOON":"⚠️ SPIKY WALLS AHEAD",
+   banner(vk==="fig8"?"∞ FIGURE-EIGHT AHEAD":vk==="flip"?"GRAVITY FLIP SOON":vk==="mirror"?"MIRROR FLIP SOON":"SPIKY WALLS AHEAD",
     vk==="fig8"?"Snake your finger — it slows down…":
-    vk==="flip"?"Keep going — I'll pause, then turn the world slowly":"Undulating walls with teeth — stay centred!",3200,30);}
+    vk==="flip"?"Keep going — I'll pause, then turn the world slowly":
+    vk==="mirror"?"Keep going — I'll pause, then mirror left-right slowly":"Undulating walls with teeth — stay centred!",3200,30);}
+  if(vk==="mirror"&&vc>=3.12&&!G.mirrorPhase&&!G.varWarned[vkey+":prep"]){
+   G.varWarned[vkey+":prep"]=1;G.mirrorPhase="prep";G.mirrorPhaseT=G.t;
+   G.mirrorOverride=0;G.running=false;clearResumeSpots();
+   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
+   banner("MIRROR FLIP","1 · Lift your finger up — nothing moves yet",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Lift up — I'll mirror the world slowly…";}
+  if(vk==="mirror"&&vc>4.55&&vc<5.02&&!G.varWarned[vkey+":backwarn"]){
+   G.varWarned[vkey+":backwarn"]=1;G.varBannerUntil=G.t+3.2;saber();
+   banner("MIRROR BACK SOON","Keep going — I'll pause, then mirror it back slowly",3200,30);}
+  if(vk==="mirror"&&vc>=5.02&&!G.mirrorPhase&&!G.varWarned[vkey+":backprep"]){
+   G.varWarned[vkey+":backprep"]=1;G.mirrorPhase="backprep";G.mirrorPhaseT=G.t;
+   G.mirrorOverride=1;G.running=false;clearResumeSpots();
+   Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
+   banner("MIRRORING BACK","1 · Lift your finger up — nothing moves yet",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Lift up — I'll mirror it back slowly…";}
   if(vk==="flip"&&vc>=3.12&&!G.flipPhase&&!G.varWarned[vkey+":prep"]){
    G.varWarned[vkey+":prep"]=1;G.flipPhase="prep";G.flipPhaseT=G.t;
    G.flipOverride=0;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
-   banner("🙃 GRAVITY FLIP","1 · Lift your finger up — nothing moves yet",60000,64);
-   $("hint").hidden=false;$("hint").textContent="🙃 Lift up — I'll turn the world slowly…";}
+   banner("GRAVITY FLIP","1 · Lift your finger up — nothing moves yet",60000,64);
+   $("hint").hidden=false;$("hint").textContent="Lift up — I'll turn the world slowly…";}
   if(vk==="flip"&&vc>4.55&&vc<5.02&&!G.varWarned[vkey+":backwarn"]){
    G.varWarned[vkey+":backwarn"]=1;G.varBannerUntil=G.t+3.2;saber();
-   banner("🙃 FLIP BACK SOON","Keep going — I'll pause, then turn it back slowly",3200,30);}
+   banner("FLIP BACK SOON","Keep going — I'll pause, then turn it back slowly",3200,30);}
   if(vk==="flip"&&vc>=5.02&&!G.flipPhase&&!G.varWarned[vkey+":backprep"]){
    G.varWarned[vkey+":backprep"]=1;G.flipPhase="backprep";G.flipPhaseT=G.t;
    G.flipOverride=1;G.running=false;clearResumeSpots();
    Object.keys(G.fingers).forEach(function(k){G.dead[k]=true;});G.fingers={};fl=[];
-   banner("🙃 FLIPPING BACK","1 · Lift your finger up — nothing moves yet",60000,30);
-   $("hint").hidden=false;$("hint").textContent="🙃 Lift up — I'll turn it back slowly…";}
+   banner("FLIPPING BACK","1 · Lift your finger up — nothing moves yet",60000,30);
+   $("hint").hidden=false;$("hint").textContent="Lift up — I'll turn it back slowly…";}
   /* collision */
   if(G.t>G.graceUntil){
    for(var i=0;i<fl.length;i++){var fd=distAtY(fl[i].y);
@@ -599,14 +687,34 @@ function loop(ts){
   if(ci>=0&&!G.cavesTaken[ci]){G.cavesTaken[ci]=true;G.caveCount++;
    G.bonus+=150;G.lives=Math.min(3,G.lives+1);G.graceUntil=Math.max(G.graceUntil,G.t+.8);caveSound();
    var cc=caveAt(ci);
-   G.floaters.push({x:caveX(cc),y:yAtDist(cc.d),text:"🕳️ +6 ❤️ EXTRA LIFE!",t:G.t,big:true});
-   banner("🕳️ BONUS CAVE!","+6 · ❤️ extra life ("+G.lives+")",2100);hud();}
+   G.floaters.push({x:caveX(cc),y:yAtDist(cc.d),text:"+6 EXTRA LIFE!",t:G.t,big:true});
+   banner("BONUS CAVE!","+6 · extra life ("+G.lives+")",2100);hud();}
   /* beat-synced gates: cross on the beat for +25 */
-  var bpm=[76,72,68,84,88,92][G.tier]||76,beat=(G.t*bpm/60)%1;
+  var bpm=[100,104,96,108,112,116][G.tier]||76,beat=(G.t*bpm/60)%1;
   var gi=Math.floor((G.progress-demoEnd())/(cpGap()/2));
   if(gi>G.gateIdx&&G.progress>demoEnd()){G.gateIdx=gi;
    if(beat<.45){G.bonus+=25;zap(1200,2400,.16,.05);
-    G.floaters.push({x:W/2,y:yAtDist(G.progress)-70,text:"🎵 ON BEAT +1",t:G.t,big:true});}}
+    G.floaters.push({x:W/2,y:yAtDist(G.progress)-70,text:"ON BEAT +1",t:G.t,big:true});}}
+  /* Speedrun warning (James, 26 Dec: warning not long enough):
+     star warned a full stretch ahead, and grabbing it starts a
+     clear 3-2-1 countdown at NORMAL speed — 2x only begins
+     after the countdown, never as a surprise. */
+  var si0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
+  for(var swi=si0;swi<si0+7;swi++){if(G.orbsTaken[swi]||G.speedWarned[swi])continue;
+   var so=orbAt(swi);
+   if(so.jut&&so.d>G.progress&&so.d-G.progress<1.55*H){
+    G.speedWarned[swi]=1;G.varBannerUntil=G.t+2.8;saber();
+    banner("SPEEDRUN STAR AHEAD","Grab it — then 3 · 2 · 1 before double speed",2800,30);break;}}
+  if(G.boostPendingUntil){
+   var rem=G.boostPendingUntil-G.t;
+   if(rem<=0){G.boostPendingUntil=0;G.boostCdShown=0;G.boostUntil=G.t+2.4;
+    G.graceUntil=Math.max(G.graceUntil,G.t+.7);
+    banner("SPEEDRUN!","Double speed — hold on!",1900,30);speedWhoosh();
+    tone(1175,.2,0,"sine",.14);tone(1568,.22,.07,"sine",.14);tone(2093,.34,.14,"sine",.13);}
+   else{var cdS=Math.ceil(rem);
+    if(cdS!==G.boostCdShown&&cdS>=1&&cdS<=3){G.boostCdShown=cdS;
+     banner("SPEEDRUN IN "+cdS,"Normal speed for now — get ready…",1150,30);
+     tone([0,880,770,660][cdS]||660,.18,0,"sine",.14);}}}
   /* orbs */
   var i0=Math.max(0,Math.floor((G.progress-H)/(.55*H)));
   for(var oi=i0;oi<i0+6;oi++){if(G.orbsTaken[oi])continue;
@@ -614,10 +722,10 @@ function loop(ts){
    for(var fi=0;fi<fl.length;fi++){
     if(Math.abs(distAtY(fl[fi].y)-o.d)<(o.jut?56:48)&&Math.abs(fl[fi].x-ox)<(o.jut?60:50)){
      G.orbsTaken[oi]=true;G.orbCount++;
-     if(o.jut){G.bonus+=100;G.boostUntil=G.t+2.4;
-      G.floaters.push({x:ox,y:oy,text:"⚡×2 SPEEDRUN +4!",t:G.t,big:true});
-      speedWhoosh();
-      tone(1175,.2,0,"sine",.14);tone(1568,.22,.07,"sine",.14);tone(2093,.34,.14,"sine",.13);}
+     if(o.jut){G.bonus+=100;G.boostPendingUntil=G.t+3.2;G.boostCdShown=0;
+      G.floaters.push({x:ox,y:oy,text:"SPEEDRUN +4!",t:G.t,big:true});
+      banner("SPEEDRUN IN 3","Normal speed for now — get ready…",1150,30);
+      tone(660,.2,0,"sine",.14);}
      else{G.bonus+=50;orbPling();
       G.floaters.push({x:ox,y:oy,text:"+2",t:G.t});}
      break;}}}
@@ -626,41 +734,55 @@ function loop(ts){
  /* hint text by phase */
  if(G.started&&!G.over){
   if(G.cdUntil){$("hint").hidden=false;
-   $("hint").textContent=G.cdKind==="flip"?"🙃 Stay on the TOP dot…":
-    G.cdKind==="flipback"?"👆 Stay on the BOTTOM dot…":
-    G.cdNeed===1?"👆 Slide your finger into place…":"👑 Slide both thumbs into place…";}
+   $("hint").textContent=G.cdKind==="flip"?"Stay on the TOP dot…":
+    G.cdKind==="flipback"?"Stay on the BOTTOM dot…":
+    G.cdKind==="mirror"?"Stay on the mirrored dot…":
+    G.cdKind==="mirrorback"?"Stay on the dot…":
+    G.cdNeed===1?"Slide your finger into place…":"Slide both thumbs into place…";}
   else if(G.mergeHold){$("hint").hidden=false;
-   $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";}
+   $("hint").textContent="Congrats! Lift up — one finger on the dot!";}
   else if(G.reviveHold){$("hint").hidden=false;
-   $("hint").textContent="❤️ Extra life! Finger back on the dot…";}
+   $("hint").textContent="Extra life! Finger back on the dot…";}
   else if(G.gateHold){$("hint").hidden=false;
-   $("hint").textContent="⏸️ AUTO-PAUSED — both thumbs on the dots!";}
+   $("hint").textContent="AUTO-PAUSED — both thumbs on the dots!";}
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
-   $("hint").textContent=G.progress<demoEnd()*.4?"👆 Slide to steer — stay in the glow!":
+   $("hint").textContent=G.progress<demoEnd()*.4?"Slide to steer — stay in the glow!":
     "〰️ It gets wobblier from here…";}
   else if(resumeSpotList().length&&!G.cdUntil){$("hint").hidden=false;
    $("hint").textContent=resumeHint();}
   else if(G.flipPhase==="prep"){$("hint").hidden=false;
-   $("hint").textContent="🙃 Lift up — I'll turn the world slowly…";}
+   $("hint").textContent="Lift up — I'll turn the world slowly…";}
   else if(G.flipPhase==="turning"){$("hint").hidden=false;
-   $("hint").textContent="🙃 Turning slowly… finger off!";}
+   $("hint").textContent="Turning slowly… finger off!";}
   else if(G.flipPhase==="backprep"){$("hint").hidden=false;
-   $("hint").textContent="🙃 Lift up — I'll turn it back slowly…";}
+   $("hint").textContent="Lift up — I'll turn it back slowly…";}
   else if(G.flipPhase==="backturning"){$("hint").hidden=false;
-   $("hint").textContent="🙃 Turning back slowly… finger off!";}
+   $("hint").textContent="Turning back slowly… finger off!";}
   else if(G.flipPhase==="backhold"){$("hint").hidden=false;
-   $("hint").textContent="👆 Finger on the BOTTOM dot…";}
+   $("hint").textContent="Finger on the BOTTOM dot…";}
   else if(G.flipHold){$("hint").hidden=false;
-   $("hint").textContent="🙃 Finger on the TOP dot…";}
+   $("hint").textContent="Finger on the TOP dot…";}
+  else if(G.mirrorPhase==="prep"||G.mirrorPhase==="backprep"){$("hint").hidden=false;
+   $("hint").textContent="Lift up — I'll mirror the world slowly…";}
+  else if(G.mirrorPhase==="turning"||G.mirrorPhase==="backturning"){$("hint").hidden=false;
+   $("hint").textContent="Mirroring slowly… finger off!";}
+  else if(G.mirrorHold){$("hint").hidden=false;
+   $("hint").textContent="Finger on the mirrored dot…";}
+  else if(G.running&&varKind(G.progress)==="mirror"&&mirrorNow()<.5&&tunnelC(G.progress)/H>2.3&&tunnelC(G.progress)/H<3.12){
+   $("hint").hidden=false;$("hint").textContent="Mirror flip soon — I'll pause first";}
+  else if(G.running&&varKind(G.progress)==="mirror"&&mirrorNow()>.5&&tunnelC(G.progress)/H>4.55&&tunnelC(G.progress)/H<5.02){
+   $("hint").hidden=false;$("hint").textContent="Mirror back soon — I'll pause first";}
+  else if(G.running&&G.boostPendingUntil>G.t){$("hint").hidden=false;
+   $("hint").textContent="Speedrun coming — normal speed, get ready…";}
   else if(G.running&&varKind(G.progress)==="flip"&&flipNow()<.5&&tunnelC(G.progress)/H>2.3&&tunnelC(G.progress)/H<3.12){
-   $("hint").hidden=false;$("hint").textContent="🙃 Gravity flip soon — I'll pause first";}
+   $("hint").hidden=false;$("hint").textContent="Gravity flip soon — I'll pause first";}
   else if(G.running&&varKind(G.progress)==="flip"&&flipNow()>.5&&tunnelC(G.progress)/H>4.55&&tunnelC(G.progress)/H<5.02){
-   $("hint").hidden=false;$("hint").textContent="🙃 Flip back soon — I'll pause first";}
+   $("hint").hidden=false;$("hint").textContent="Flip back soon — I'll pause first";}
   else if(G.running&&varAmt(G.progress)>.25){$("hint").hidden=false;
    $("hint").textContent=varKind(G.progress)==="fig8"?"∞ Figure-eight — snake it!":
-    varKind(G.progress)==="flip"?(flipNow()>.5?"🙃 Upside down — stay in the glow!":"👆 Right way up — stay in the glow!"):"⚠️ Spiky walls — stay centred!";}
+    varKind(G.progress)==="mirror"?(mirrorNow()>.5?"Mirrored — left is right!":"Normal — stay in the glow!"):varKind(G.progress)==="flip"?(flipNow()>.5?"Upside down — stay in the glow!":"Right way up — stay in the glow!"):"Spiky walls — stay centred!";}
   else if(G.running&&restAmt(G.progress)>.25){$("hint").hidden=false;
-   $("hint").textContent="😌 Rest stretch — breathe!";}
+   $("hint").textContent="Rest stretch — breathe!";}
   else if(G.demoDone&&G.running){$("hint").hidden=true;}
  }
  if(G.flash>0)G.flash=Math.max(0,G.flash-dt*2);
@@ -670,6 +792,24 @@ function loop(ts){
  else if(G)draw();
 }
 
+function drawIdentityDisc(x,y,r,color,rot){
+ /* Thumb Runner identity disc: segmented outer ring with two
+    gaps, inner C-ring, four rim ticks — drawn art, no emoji. */
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot||0);
+ ctx.shadowColor=color;ctx.shadowBlur=Math.max(6,r*.32);
+ ctx.strokeStyle=color;ctx.lineCap="round";
+ ctx.lineWidth=Math.max(2.5,r*.13);
+ ctx.beginPath();ctx.arc(0,0,r,-2.75,-.35);ctx.stroke();
+ ctx.beginPath();ctx.arc(0,0,r,.35,2.75);ctx.stroke();
+ ctx.shadowBlur=0;
+ ctx.lineWidth=Math.max(1.8,r*.07);ctx.strokeStyle="rgba(255,255,255,.9)";
+ ctx.beginPath();ctx.arc(0,0,r*.78,.5,5.1);ctx.stroke();
+ ctx.strokeStyle=color;ctx.lineWidth=Math.max(2,r*.09);
+ for(var ti=0;ti<4;ti++){var ta=ti*Math.PI/2+.78;
+  ctx.beginPath();
+  ctx.moveTo(Math.cos(ta)*r*.86,Math.sin(ta)*r*.86);
+  ctx.lineTo(Math.cos(ta)*r*1.02,Math.sin(ta)*r*1.02);ctx.stroke()}
+ ctx.restore();}
 function drawNeonHand(x,y,sc,col){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc);
  ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.lineJoin="round";ctx.lineCap="round";
  ctx.shadowColor=col;ctx.shadowBlur=12;ctx.fillStyle="rgba(34,211,238,.35)";
@@ -680,6 +820,80 @@ function drawNeonHand(x,y,sc,col){ctx.save();ctx.translate(x,y);ctx.scale(sc,sc)
  ctx.lineTo(4,-9);ctx.quadraticCurveTo(8,-12,10,-8);ctx.lineTo(11,4);
  ctx.quadraticCurveTo(11,13,6,16);ctx.closePath();ctx.fill();ctx.stroke();
  ctx.beginPath();ctx.arc(0,-19,2.4,0,7);ctx.fillStyle="#fff";ctx.fill();ctx.restore();}
+
+/* Neon border creatures (James, 26 Dec: borders boring — custom
+   Tron/plasma animals along the way, no generic emoji). Line-art
+   silhouettes drawn per kind, glowing rim, bobbing as they pass. */
+function drawNeonAnimal(kind,x,y,s,flip,color,t){
+ ctx.save();ctx.translate(x,y+Math.sin(t*2.2+x*.05)*3);ctx.scale(flip*s,s);
+ ctx.strokeStyle=color;ctx.fillStyle="rgba(8,4,32,.72)";
+ ctx.lineWidth=2.6/s*.9;ctx.lineJoin="round";ctx.lineCap="round";
+ ctx.shadowColor=color;ctx.shadowBlur=12;
+ function P(pts,close){ctx.beginPath();pts.forEach(function(p,i){
+   i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]);});
+  if(close)ctx.closePath();ctx.fill();ctx.stroke();}
+ function eye(ex,ey){ctx.save();ctx.shadowBlur=8;ctx.fillStyle="#fff";
+  ctx.beginPath();ctx.arc(ex,ey,2.1,0,7);ctx.fill();ctx.restore();}
+ if(kind==="cat"){ /* sitting cat, tail curl */
+  P([[-13,16],[-15,2],[-9,-8],[-11,-19],[-4,-13],[3,-14],[9,-20],[10,-9],[14,2],[13,16]],true);
+  ctx.beginPath();ctx.moveTo(13,14);ctx.quadraticCurveTo(26,12,24,-2);ctx.stroke();
+  eye(-4,-6);eye(5,-6);}
+ else if(kind==="owl"){ /* round owl, ear tufts, big eyes */
+  P([[-13,-14],[-7,-9],[7,-9],[13,-14],[15,4],[8,17],[-8,17],[-15,4]],true);
+  ctx.beginPath();ctx.arc(-6,-2,5,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(6,-2,5,0,7);ctx.stroke();
+  eye(-6,-2);eye(6,-2);
+  P([[-3,5],[3,5],[0,10]],true);}
+ else if(kind==="fox"){ /* fox head, pointed ears + snout */
+  P([[-14,-18],[-6,-9],[6,-9],[14,-18],[13,-2],[4,14],[0,19],[-4,14],[-13,-2]],true);
+  P([[-5,6],[5,6],[0,17]],true);eye(-6,-4);eye(6,-4);}
+ else if(kind==="turtle"){ /* turtle dome + head + flippers */
+  ctx.beginPath();ctx.arc(0,8,17,Math.PI,0);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.arc(0,8,10,Math.PI,0);ctx.stroke();
+  ctx.beginPath();ctx.arc(20,4,5.5,0,7);ctx.fill();ctx.stroke();eye(21,3);
+  P([[-14,10],[-21,17],[-9,17]],true);P([[8,12],[14,19],[3,18]],true);}
+ else if(kind==="bird"){ /* songbird on a light-twig */
+  P([[-6,14],[-14,2],[-8,-10],[2,-16],[10,-10],[16,-13],[11,-5],[13,6],[4,14]],true);
+  ctx.beginPath();ctx.moveTo(-4,2);ctx.quadraticCurveTo(4,-4,9,4);
+  ctx.quadraticCurveTo(2,9,-4,2);ctx.stroke();eye(6,-9);
+  ctx.beginPath();ctx.moveTo(-16,19);ctx.lineTo(16,15);ctx.stroke();}
+ else{ /* fish with circuit fins */
+  P([[-18,0],[-6,-11],[8,-9],[18,0],[8,9],[-6,11]],true);
+  P([[-16,0],[-25,-10],[-24,10]],true);
+  ctx.beginPath();ctx.arc(2,0,7,-1.1,1.1);ctx.stroke();eye(11,-3);}
+ ctx.restore();}
+function drawBorderCreatures(tier){
+ /* one creature per ~1.25 screens, alternating edges, outside
+    the tunnel; deterministic by distance so they scroll past */
+ var kinds=["cat","owl","fox","turtle","bird","fish"];
+ var cols=["#22d3ee","#f472b6","#a78bfa","#4ade80","#fbbf24","#fb923c"];
+ var seg=1.25*H,i0=Math.floor((G.progress-H)/seg);
+ for(var i=i0;i<i0+4;i++){if(i<0)continue;
+  var d=i*seg+seg*.55,y=yAtDist(d);
+  if(y<-70||y>H+70)continue;
+  var side=i%2?1:-1;
+  var cx=centerX(d,0),hw=halfW(d);
+  var x=cx+side*(hw+58);
+  x=Math.max(36,Math.min(W-36,x));
+  if(Math.abs(x-cx)<hw+26)continue; /* tunnel too wide here: skip, never overlap play */
+  drawNeonAnimal(kinds[i%6],x,y,W>=700?1.25:.95,side<0?1:-1,cols[i%6],G.t+i);
+  /* little plasma crystal beside it */
+  ctx.save();ctx.translate(x-side*30,y+26);ctx.rotate(Math.sin(G.t*1.8+i)*.18);
+  ctx.fillStyle="rgba(103,232,249,.8)";ctx.shadowColor="#22d3ee";ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(6,4);ctx.lineTo(0,13);ctx.lineTo(-6,4);
+  ctx.closePath();ctx.fill();ctx.restore();}}
+function lightningState(){
+ /* Dramatic irregular lightning in speed/boss areas (James):
+    whole-background white flash + bolt, but at most one strike
+    per ~1.13s slot and ~90ms long — never a >3/sec strobe.
+    Flash is painted under the tunnel/HUD so play stays readable. */
+ if(!G||!G.started||G.over)return null;
+ var speed=G.t<G.boostUntil,boss=dualAmt(G.progress)>.3;
+ if(!speed&&!boss)return null;
+ var slot=Math.floor(G.t/1.13),ph=G.t-slot*1.13;
+ var hash=Math.abs(Math.sin(slot*127.1)*43758.5453)%1;
+ if(hash<(speed?.18:.42)||ph>.095)return null;
+ return{alpha:(1-ph/.095)*(speed?.62:.45),hash:hash,speed:speed};}
 /* ---- drawing: deep neon ---- */
 function draw(){
  var tier=G?tierAt(G.progress):TIERS[0];
@@ -716,6 +930,9 @@ function draw(){
   ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();}
  ctx.restore();
  if(!G)return;
+ var bolt=lightningState();
+ if(bolt){ctx.save();ctx.fillStyle="rgba(255,255,255,"+bolt.alpha+")";
+  ctx.fillRect(0,0,W,H);ctx.restore();}
  /* boss phase wash + sparkles (James: different background colour,
     sparkling, prominent) — fades in with the split, phase palette */
  var bAmt=Math.max(dualAmt(G.progress),dualAmt(G.progress+H*.55));
@@ -737,6 +954,7 @@ function draw(){
  if(spikyAmt(G.progress+H*.4)>.05){ctx.save();
   ctx.globalAlpha=spikyAmt(G.progress+H*.4)*.5;ctx.fillStyle="rgba(251,113,133,.16)";
   ctx.fillRect(0,0,14,H);ctx.fillRect(W-14,0,14,H);ctx.restore();}
+ drawBorderCreatures(tier);
  ctx.save();
  if(G.shake>0)ctx.translate((Math.random()-.5)*16*G.shake,(Math.random()-.5)*12*G.shake);
  function lanePts(lane){var a=[];for(var y=-30;y<=H+30;y+=16)
@@ -771,6 +989,16 @@ function draw(){
     i?ctx.lineTo(x,q[1]):ctx.moveTo(x,q[1]);});
    ctx.strokeStyle=side<0?"#22d3ee":"#fb923c";ctx.lineWidth=3.4;
    ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=16;ctx.stroke();ctx.restore();});});
+ if(bolt){var bx2=bolt.hash<.5?20:W-20;
+  ctx.save();ctx.strokeStyle="rgba(255,255,255,.97)";ctx.lineWidth=4.6;
+  ctx.lineJoin="round";ctx.shadowColor="#aef3ff";ctx.shadowBlur=22;
+  ctx.beginPath();ctx.moveTo(bx2,-10);
+  var by2=0,bxx=bx2;
+  for(var bs=0;bs<7;bs++){by2+=H/7;bxx+=(Math.abs(Math.sin(bolt.hash*99+bs*7.3))-.5)*64;
+   bxx=Math.max(12,Math.min(W-12,bxx));ctx.lineTo(bxx,by2);}
+  ctx.stroke();
+  ctx.strokeStyle="rgba(103,232,249,.8)";ctx.lineWidth=1.6;ctx.stroke();
+  ctx.restore();}
  /* boss lanes read as TWO: coloured centre guides + inner edges */
  if(amtA>.05){var bph=bossPhaseAt(G.progress);
   [[-1,bph.edge],[1,bph.edge2]].forEach(function(pair){
@@ -807,7 +1035,7 @@ function draw(){
   ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";
   ctx.fillStyle="#fff";ctx.fillText("◆ "+c,W/2,cy-14);}
  /* beat gates: neon posts pulse open on the beat */
- var bpm2=[76,72,68,84,88,92][G.tier]||76,beat2=(G.t*bpm2/60)%1;
+ var bpm2=[100,104,96,108,112,116][G.tier]||76,beat2=(G.t*bpm2/60)%1;
  var open=.45+.55*Math.abs(Math.sin(beat2*Math.PI));
  var gStart=Math.max(1,Math.floor((G.progress-H-demoEnd())/(cpGap()/2)));
  for(var gg=gStart;gg<gStart+5;gg++){var gd=demoEnd()+gg*cpGap()/2,gy=yAtDist(gd);
@@ -818,7 +1046,7 @@ function draw(){
   ctx.beginPath();ctx.moveTo(gx2-gh,gy);ctx.lineTo(gx2-gap,gy);ctx.stroke();
   ctx.beginPath();ctx.moveTo(gx2+gap,gy);ctx.lineTo(gx2+gh,gy);ctx.stroke();
   ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(gx2-gap,gy,6,0,7);ctx.arc(gx2+gap,gy,6,0,7);ctx.fill();
-  ctx.font="900 14px sans-serif";ctx.textAlign="center";ctx.fillText("🎵",gx2,gy-14);ctx.restore();}
+  drawIdentityDisc(gx2,gy-16,8,"#4ade80",G.t*3);ctx.restore();}
  /* bonus caves: crystal alcoves off the path */
  var ci0=caveIndexNear(G.progress-H);
  for(var cii=ci0;cii<ci0+3;cii++){if(G.cavesTaken[cii])continue;
@@ -840,8 +1068,13 @@ function draw(){
    ctx.lineTo(cx2+cr[0]+6,cy2+cr[1]-cr[2]);ctx.lineTo(cx2+cr[0]+12,cy2+cr[1]);
    ctx.closePath();ctx.fillStyle="rgba(103,232,249,.85)";ctx.fill();});
   var pulse2=1+Math.sin(G.t*5+cii)*.12;
-  ctx.font=Math.round(30*pulse2)+"px serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  ctx.shadowColor="#ff8fab";ctx.shadowBlur=18;ctx.fillText("❤️",cx2,cy2-4);ctx.shadowBlur=0;
+  ctx.save();ctx.translate(cx2,cy2-6);ctx.scale(pulse2,pulse2);
+  ctx.shadowColor="#f472b6";ctx.shadowBlur=18;
+  ctx.beginPath();ctx.moveTo(0,13);
+  ctx.bezierCurveTo(-17,2,-13,-13,-5,-13);ctx.bezierCurveTo(-1,-13,0,-9,0,-7);
+  ctx.bezierCurveTo(0,-9,1,-13,5,-13);ctx.bezierCurveTo(13,-13,17,2,0,13);
+  ctx.fillStyle="rgba(244,114,182,.35)";ctx.fill();
+  ctx.strokeStyle="#f472b6";ctx.lineWidth=3;ctx.stroke();ctx.restore();
   ctx.font="900 15px 'Baloo 2',sans-serif";ctx.fillStyle="#ffe9a8";
   ctx.fillText("+6",cx2,cy2+27);
   ctx.restore();}
@@ -866,36 +1099,39 @@ function draw(){
     sp2?ctx.lineTo(Math.cos(aa)*rr,Math.sin(aa)*rr):ctx.moveTo(Math.cos(aa)*rr,Math.sin(aa)*rr);}
    ctx.closePath();ctx.fillStyle="#fbbf24";ctx.shadowColor="#f5b942";ctx.shadowBlur=18;
    ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#fff3c4";ctx.stroke();ctx.restore();
-   ctx.font="15px serif";ctx.textAlign="center";ctx.fillText("⚡",ox,oy+5);}}
+   ctx.save();ctx.translate(ox,oy);ctx.beginPath();ctx.moveTo(3,-10);ctx.lineTo(-5,2);ctx.lineTo(0,2);ctx.lineTo(-3,10);ctx.lineTo(6,-3);ctx.lineTo(1,-3);ctx.closePath();ctx.fillStyle="#fff7d6";ctx.shadowColor="#f5b942";ctx.shadowBlur=10;ctx.fill();ctx.restore();}}
  /* Same-spot resume rings (James, 26 Dec: pausing then putting
     your finger somewhere easier is cheating). Gold dashed ring
     exactly where the finger lifted; only a finger inside it
     resumes. Label sits clear of the ring. */
  resumeSpotList().forEach(function(sp){
-  var pulse=1+Math.sin(G.t*5)*.05;
+  /* Custom Thumb Runner identity disc (James, 26 Dec: no
+     generic icons): segmented Tron disc with rotating outer
+     arcs, inner C-ring, four rim ticks and the game's own
+     neon hand at its centre. Label pill carries a matching
+     mini disc drawn the same way, evenly padded. */
+  var pulse=1+Math.sin(G.t*5)*.04;
   ctx.save();
-  ctx.beginPath();ctx.arc(sp.x,sp.y,64*pulse,0,7);
-  ctx.fillStyle="rgba(251,191,36,.16)";ctx.fill();
-  ctx.beginPath();ctx.arc(sp.x,sp.y,54*pulse,0,7);
-  ctx.strokeStyle="#fbbf24";ctx.lineWidth=6;ctx.setLineDash([12,9]);
-  ctx.lineDashOffset=-G.t*36;ctx.shadowColor="#fbbf24";ctx.shadowBlur=18;ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();ctx.arc(sp.x,sp.y,34,0,7);
-  ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.stroke();
-  ctx.beginPath();ctx.arc(sp.x,sp.y,8,0,7);ctx.fillStyle="#ffe9a8";ctx.fill();
-  drawNeonHand(sp.x,sp.y+7,1.15,"#fbbf24");
-  var label="🎯 SAME SPOT";
-  ctx.font="900 16px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
-  var lw=ctx.measureText(label).width+28;
-  var lx=Math.max(lw/2+8,Math.min(W-lw/2-8,sp.x));
-  var ly=sp.y>150?sp.y-86:sp.y+86;
-  ly=Math.max(132,Math.min(H-64,ly));
-  ctx.fillStyle="rgba(10,6,34,.88)";
+  ctx.beginPath();ctx.arc(sp.x,sp.y,66*pulse,0,7);
+  ctx.fillStyle="rgba(251,191,36,.14)";ctx.fill();
+  drawIdentityDisc(sp.x,sp.y,56*pulse,"#fbbf24",G.t*.7);
+  ctx.beginPath();ctx.arc(sp.x,sp.y,36,0,7);
+  ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3.5;ctx.stroke();
+  drawNeonHand(sp.x,sp.y+8,1.15,"#fbbf24");
+  var label="SAME SPOT";
+  ctx.font="900 16px 'Baloo 2',sans-serif";ctx.textAlign="left";ctx.textBaseline="middle";
+  var tw=ctx.measureText(label).width;
+  var lw=tw+58; /* 14 pad + 22 disc + 8 gap + text + 14 pad */
+  var lx=Math.max(lw/2+10,Math.min(W-lw/2-10,sp.x));
+  var ly=sp.y>170?sp.y-102:sp.y+102; /* clear of 66px disc + glow */
+  ly=Math.max(140,Math.min(H-56,ly));
+  ctx.fillStyle="rgba(10,6,34,.90)";
   ctx.beginPath();
-  if(ctx.roundRect)ctx.roundRect(lx-lw/2,ly-19,lw,38,19);else ctx.rect(lx-lw/2,ly-19,lw,38);
-  ctx.fill();ctx.strokeStyle="rgba(251,191,36,.85)";ctx.lineWidth=2;ctx.stroke();
-  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#fbbf24";ctx.shadowBlur=8;
-  ctx.fillText(label,lx,ly+1);
+  if(ctx.roundRect)ctx.roundRect(lx-lw/2,ly-20,lw,40,20);else ctx.rect(lx-lw/2,ly-20,lw,40);
+  ctx.fill();ctx.strokeStyle="rgba(251,191,36,.9)";ctx.lineWidth=2;ctx.stroke();
+  drawIdentityDisc(lx-lw/2+25,ly,11,"#fbbf24",G.t*.7);
+  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#fbbf24";ctx.shadowBlur=6;
+  ctx.fillText(label,lx-lw/2+44,ly+1);
   ctx.restore();});
  /* Flip guidance: destination dot ghost + big curved arrow while
     the world is being turned, so the reset is obvious. */
@@ -912,11 +1148,11 @@ function draw(){
   ctx.beginPath();ctx.arc(destX,destY,20,0,7);ctx.fillStyle="#fbbf24";ctx.fill();
   ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
   drawNeonHand(destX,destY+8,1.35,"#fbbf24");
-  var dlabel=toTop?"👆 TOP DOT":"👆 BOTTOM DOT";
+  var dlabel=toTop?"TOP DOT":"BOTTOM DOT";
   ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   var dw=ctx.measureText(dlabel).width+32;
   var dx=Math.max(dw/2+8,Math.min(W-dw/2-8,destX));
-  var dy=destY+88;
+  var dy=destY+102;
   dy=Math.max(140,Math.min(H-70,dy));
   ctx.fillStyle="rgba(10,6,34,.9)";
   ctx.beginPath();
@@ -935,9 +1171,38 @@ function draw(){
   ctx.lineTo(ax-15,destY-ah*24);ctx.lineTo(ax+15,destY-ah*24);ctx.closePath();
   ctx.fillStyle="#aef3ff";ctx.fill();
   ctx.restore();}
+ /* Mirror guidance: destination dot + left-right arrows */
+ if(G.mirrorPhase){
+  var mDestX=centerX(G.progress,0),mDestY=anchorY();
+  ctx.save();
+  ctx.beginPath();ctx.arc(mDestX,mDestY,58+Math.sin(G.t*5)*6,0,7);
+  ctx.fillStyle="rgba(103,232,249,.20)";ctx.fill();
+  drawIdentityDisc(mDestX,mDestY,52,"#22d3ee",-G.t*.7);
+  ctx.beginPath();ctx.arc(mDestX,mDestY,20,0,7);ctx.fillStyle="#22d3ee";ctx.fill();
+  ctx.lineWidth=4;ctx.strokeStyle="#fff";ctx.stroke();
+  drawNeonHand(mDestX,mDestY+8,1.35,"#22d3ee");
+  var mlabel=G.mirrorPhase.indexOf("back")===0?"NORMAL DOT":"MIRRORED DOT";
+  ctx.font="900 19px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  var mw=ctx.measureText(mlabel).width+32;
+  var mx=Math.max(mw/2+8,Math.min(W-mw/2-8,mDestX));
+  var my=Math.max(150,mDestY-104);
+  ctx.fillStyle="rgba(10,6,34,.9)";
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(mx-mw/2,my-21,mw,42,21);else ctx.rect(mx-mw/2,my-21,mw,42);
+  ctx.fill();ctx.strokeStyle="rgba(103,232,249,.9)";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#cffafe";ctx.fillText(mlabel,mx,my+1);
+  /* double-headed swap arrow above the dot */
+  var ay=mDestY-150;ctx.strokeStyle="#f472b6";ctx.lineWidth=6;ctx.lineCap="round";
+  ctx.shadowColor="#f472b6";ctx.shadowBlur=14;
+  ctx.beginPath();ctx.moveTo(W/2-72,ay);ctx.lineTo(W/2+72,ay);ctx.stroke();
+  [[-1,W/2-72],[1,W/2+72]].forEach(function(pr){
+   ctx.beginPath();ctx.moveTo(pr[1],ay);
+   ctx.lineTo(pr[1]-pr[0]*20,ay-13);ctx.lineTo(pr[1]-pr[0]*20,ay+13);
+   ctx.closePath();ctx.fillStyle="#f472b6";ctx.fill();});
+  ctx.restore();}
  /* start / boss-gate dots */
  var amt=dualAmt(G.progress);
- if((!G.started||G.gateHold||G.reviveHold||G.mergeHold)&&!G.flipPhase){
+ if((!G.started||G.gateHold||G.reviveHold||G.mergeHold)&&!G.flipPhase&&!G.mirrorPhase){
   var sy=yAtDist(G.progress),dotLanes=(!G.mergeHold&&amt>.12)?[-1,1]:[0];
   dotLanes.forEach(function(lane){
    var held=fingerList().some(function(f){return f.lane===lane;});
@@ -981,6 +1246,19 @@ function draw(){
    ctx.save();ctx.globalAlpha=Math.max(0,1-age/1.05);ctx.fillStyle=p.c;
    ctx.shadowColor=p.c;ctx.shadowBlur=10;
    ctx.fillRect(p.x+p.vx*age,p.y+p.vy*age+190*age*age,p.s,p.s);ctx.restore();});}
+ if(G.boostPendingUntil>G.t){var prem=Math.max(0,G.boostPendingUntil-G.t);
+  var bw=Math.min(260,W-64),bx=(W-bw)/2,by=H-138;
+  ctx.save();
+  ctx.fillStyle="rgba(10,6,34,.88)";ctx.strokeStyle="rgba(245,185,66,.9)";ctx.lineWidth=2;
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,bw,44,22);else ctx.rect(bx,by,bw,44);
+  ctx.fill();ctx.stroke();
+  ctx.fillStyle="rgba(245,185,66,.28)";
+  ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx+5,by+27,(bw-10)*(1-prem/3.2),11,6);else ctx.rect(bx+5,by+27,(bw-10)*(1-prem/3.2),11);
+  ctx.fill();
+  ctx.font="900 17px 'Baloo 2',sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.fillStyle="#ffe9a8";ctx.shadowColor="#f5b942";ctx.shadowBlur=8;
+  ctx.fillText("SPEEDRUN IN "+Math.ceil(prem),W/2,by+15);
+  ctx.restore();}
  if(G.t<G.boostUntil){ctx.save();ctx.strokeStyle="rgba(255,233,168,.55)";
   ctx.lineWidth=3;ctx.lineCap="round";
   for(var sl=0;sl<14;sl++){var sx2=((sl*137)%100)/100*W;
@@ -1012,8 +1290,10 @@ cv.addEventListener("pointerdown",function(e){
  var x=e.clientX,y=e.clientY;
  /* No finger accepted while the world is turning. */
  if(G.flipPhase==="prep"||G.flipPhase==="turning"||
-    G.flipPhase==="backprep"||G.flipPhase==="backturning"){
-  banner("🙃 Wait for the dot","Finger off while it turns…",1600);return;}
+    G.flipPhase==="backprep"||G.flipPhase==="backturning"||
+    G.mirrorPhase==="prep"||G.mirrorPhase==="turning"||
+    G.mirrorPhase==="backprep"||G.mirrorPhase==="backturning"){
+  banner("Wait for the dot","Finger off while it turns…",1600);return;}
  var lane=need===2?(x<W/2?-1:1):0;
  if(need===2&&laneTaken(lane))lane=-lane;
  /* Same-spot resume: a lifted finger's gold ring is the ONLY
@@ -1026,7 +1306,7 @@ cv.addEventListener("pointerdown",function(e){
   if(nearestD<=64){matchedSpot=nearest;lane=nearest.lane;}
   else if(need===1||spots.length>=need||laneTaken(lane)||
           spots.some(function(sp){return sp.lane===lane;})){
-   banner("🎯 Same spot!","Finger back inside the gold ring",1900);
+   banner("Same spot!","Finger back inside the identity disc",1900);
    $("hint").hidden=false;$("hint").textContent=resumeHint();return;}
  }
  if(matchedSpot){
@@ -1034,34 +1314,36 @@ cv.addEventListener("pointerdown",function(e){
  }else if(!G.started){
   var sx=centerX(G.progress,lane),sy=yAtDist(G.progress);
   if(Math.hypot(x-sx,y-sy)>Math.max(halfW(G.progress),72)){
-   banner("👆 Start on the dot!","Glowing dot, then slide!",1700);return;}
- }else if(G.flipPhase==="hold"||G.flipPhase==="backhold"){
+   banner("Start on the dot!","Glowing dot, then slide!",1700);return;}
+ }else if(G.flipPhase==="hold"||G.flipPhase==="backhold"||G.mirrorPhase==="hold"||G.mirrorPhase==="backhold"){
   if(Math.hypot(x-centerX(G.progress,0),y-yAtDist(G.progress))>Math.max(halfW(G.progress),76)){
-   banner(G.flipPhase==="hold"?"👆 TOP dot!":"👆 BOTTOM dot!",
-    "Finger on the glowing gold dot",1900);return;}
+   banner(G.flipPhase==="hold"?"TOP dot!":G.flipPhase==="backhold"?"BOTTOM dot!":"MIRRORED dot!",
+    "Finger on the glowing dot",1900);return;}
  }else if(G.mergeHold){
   if(Math.hypot(x-centerX(G.progress,0),y-yAtDist(G.progress))>Math.max(halfW(G.progress),72)){
-   banner("👆 On the dot!","One finger, glowing dot",1700);return;}
+   banner("On the dot!","One finger, glowing dot",1700);return;}
  }else{
   var d=distAtY(y);
   if(Math.abs(x-centerX(d,lane))>halfW(d)+(G.gateHold?26:-8)){
-   banner("👆 Back in the path!","Finger inside the glow",1600);return;}
+   banner("Back in the path!","Finger inside the glow",1600);return;}
  }
  try{cv.setPointerCapture(e.pointerId);}catch(_){}
  G.fingers[e.pointerId]={x:x,y:y,lane:lane,trail:[[x,y]]};
  if(matchedSpot)delete G.resumeSpots[String(matchedSpot.lane)];
  if(fingerList().length>=need){
-  if(G.reviveHold&&need===1){G.reviveHold=false;banner("❤️ GO!","Extra life — keep going!",1600);}
+  if(G.reviveHold&&need===1){G.reviveHold=false;banner("GO!","Extra life — keep going!",1600);}
   if(!G.started){G.started=true;banner("GO!","Stay in the glow!",1500);}
   else if(need===2){startCountdown(2,"boss");}
   else if(G.flipPhase==="hold"){startCountdown(1,"flip");}
   else if(G.flipPhase==="backhold"){startCountdown(1,"flipback");}
+  else if(G.mirrorPhase==="hold"){startCountdown(1,"mirror");}
+  else if(G.mirrorPhase==="backhold"){startCountdown(1,"mirrorback");}
   else if(G.mergeHold){startCountdown(1,"merge");}
-  if(need!==2&&!G.mergeHold&&!G.flipPhase||!G.started){
+  if(need!==2&&!G.mergeHold&&!G.flipPhase&&!G.mirrorPhase||!G.started){
    G.running=true;G.graceUntil=G.t+.55;$("hint").hidden=G.demoDone;goBeep();}
  }else{ /* one thumb in */
   $("hint").hidden=false;
-  $("hint").textContent=resumeSpotList().length?resumeHint():"👑 One more thumb…";
+  $("hint").textContent=resumeSpotList().length?resumeHint():"One more thumb…";
   tone(660,.15,0,"sine",.12);}
 },{passive:false});
 cv.addEventListener("pointermove",function(e){
@@ -1084,18 +1366,20 @@ function lift(e){
     easier (James, 26 Dec). Intentional resets (boss gate, boss
     done, flip turn, extra life) clear spots and use their dots. */
  if(G.started&&G.flipPhase!=="prep"&&G.flipPhase!=="turning"&&
-    G.flipPhase!=="backprep"&&G.flipPhase!=="backturning")
+    G.flipPhase!=="backprep"&&G.flipPhase!=="backturning"&&
+    G.mirrorPhase!=="prep"&&G.mirrorPhase!=="turning"&&
+    G.mirrorPhase!=="backprep"&&G.mirrorPhase!=="backturning")
   G.resumeSpots[String(lifted.lane)]={x:lifted.x,y:lifted.y,lane:lifted.lane};
  var spots=resumeSpotList().length;
  if(G.mergeHold&&!spots){G.running=false;$("hint").hidden=false;
-  $("hint").textContent="🎉 Congrats! Lift up — one finger on the dot!";
-  banner("🎉 BOSS DONE!","Congrats! Back to ONE finger 👆",60000);}
+  $("hint").textContent="Congrats! Lift up — one finger on the dot!";
+  banner("BOSS DONE!","Congrats! Back to ONE finger",60000);}
  else if(G.started){G.running=false;
   $("hint").hidden=false;$("hint").textContent=resumeHint();
-  banner("⏸️ Paused",spots>1?"Both thumbs back on their gold rings — same spots!":
-   "Finger back on the gold ring — same spot!",60000);}
+  banner("Paused",spots>1?"Both thumbs back on their identity discs — same spots!":
+   "Finger back on the identity disc — same spot!",60000);}
  else if(!G.started&&fingerList().length===0){
-  $("hint").textContent="👆 Finger on the glowing dot!";}}
+  $("hint").textContent="Finger on the glowing dot!";}}
 cv.addEventListener("pointerup",lift);
 cv.addEventListener("pointercancel",lift);
 document.addEventListener("touchmove",function(e){e.preventDefault();},{passive:false});
@@ -1181,21 +1465,21 @@ function visitPing(){
   meta:{device_id:lbDeviceId(),kind:"visit"}});}
 
 /* ---- entry ---- */
-function renderEntry(){$("best").textContent="★ High score: "+disp(high);}
+function renderEntry(){$("best").textContent="Best High score: "+disp(high);}
 $("play").onclick=function(){ensureAudio();startRun();};
 $("gear").onclick=function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ Settings</h2>"+
-  "<p>👆 Stay in the glow<br>👑 Boss: two thumbs (it pauses for you)<br>"+
-  "🎉 Boss done: pauses again — back to one finger<br>"+
-  "🕳️ Slim side caves: +6 and an extra life ❤️<br>"+
-  "⚡ Stars = 2× speedrun +4 · 🎵 gates on the beat +1<br>"+
-  "⏸️ Lift = pause — resume on the gold ring, same spot<br>"+
-  "∞ Figure-eight · 🙃 gravity flip (pauses + turns slowly) · ⚠️ spiky walls</p>"+
+  "<p>Stay in the glow<br>Boss: two thumbs (it pauses for you)<br>"+
+  "Boss done: pauses again — back to one finger<br>"+
+  "Slim side caves: +6 and an extra life Heart <br>"+
+  " Stars = 2× speedrun +4 · gates on the beat +1<br>"+
+  "Lift = pause — resume on the identity disc, same spot<br>"+
+  "∞ Figure-eight · gravity flip · mirror flip · spiky walls (all pause + warn first)</p>"+
   '<button class="bigbtn" id="soundBtn">'+(muted?"🔇 Sound: off":"🔊 Sound: on")+"</button>"+
   '<button class="ghostbtn" id="closeBtn">Done</button>';
  $("sheet").hidden=false;
- $("soundBtn").onclick=function(){muted=!muted;store.set("fm_sound",muted?0:1);
+ $("soundBtn").onclick=function(){muted=!muted;store.set("fm_sound",muted?0:1);if(!muted&&window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true);
   this.textContent=muted?"🔇 Sound: off":"🔊 Sound: on";if(!muted)ding(2);};
  $("closeBtn").onclick=function(){$("sheet").hidden=true;};};
 
@@ -1206,13 +1490,13 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
  score:scoreNow(),cp:G.cp,running:G.running,started:G.started,over:G.over,
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
  demoDone:G.demoDone,mergeHold:G.mergeHold,gateStage:G.gateStage,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,
- flipPhase:G.flipPhase,flipNow:+flipNow().toFixed(3),
+ flipPhase:G.flipPhase,flipNow:+flipNow().toFixed(3),mirrorPhase:G.mirrorPhase,mirrorNow:+mirrorNow().toFixed(3),boostPending:G.boostPendingUntil?Math.max(0,+(G.boostPendingUntil-G.t).toFixed(2)):0,
  resumeSpots:resumeSpotList().map(function(sp){return{x:Math.round(sp.x),y:Math.round(sp.y),lane:sp.lane};}),
  high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
  anchorY:anchorY,demoEnd:demoEnd,firstBoss:firstBoss,bossLen:bossLen,bossCycle:bossCycle,cpGap:cpGap,dualAmt:dualAmt,restAmt:restAmt,speedAt:speedAt,halfW:halfW,caveAt:caveAt,caveX:caveX,yAtDist:yAtDist,
- disp:disp,varKind:varKind,varAmt:varAmt,flipAmt:flipAmt,spikyAmt:spikyAmt,
+ disp:disp,lightning:lightningState,varKind:varKind,varAmt:varAmt,flipAmt:flipAmt,spikyAmt:spikyAmt,
  bossPhaseAt:bossPhaseAt,celebrate:celebrate,
  warp:function(d){if(!G)return;G.progress=d;
   G.cp=Math.max(0,Math.floor((d-demoEnd())/cpGap()));

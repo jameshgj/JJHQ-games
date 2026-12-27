@@ -59,7 +59,7 @@
    v1 from either file is upgraded, sharing the contexts list).
    OfflineAudioContext is deliberately not patched. */
 (function(){
-  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=3)return;
+  if(window.__jjhqAudioResume&&window.__jjhqAudioResume.v>=4)return;
   var Orig=(window.AudioContext&&window.AudioContext.__jjhqOriginal)||
     window.AudioContext||window.webkitAudioContext;
   var contexts=window.__jjhqAudioContexts||(window.__jjhqAudioContexts=[]);
@@ -72,8 +72,8 @@
     setTimeout(function(){if(!document.hidden)resumeOne(ctx)},delay)}
   function track(ctx){
     if(!ctx||typeof ctx.resume!=="function")return ctx;
-    if(seen){if(seen.has(ctx))return ctx;seen.add(ctx)}
-    else if(contexts.indexOf(ctx)>=0)return ctx;
+    if(contexts.indexOf(ctx)>=0){if(seen)seen.add(ctx);return ctx}
+    if(seen)seen.add(ctx);
     contexts.push(ctx);
     try{if(localStorage.getItem("jjhq_sound_off")==="1"&&ctx.state==="running")
       ctx.suspend()}catch(e){}
@@ -123,7 +123,7 @@
        WebAudio muted while every state reads "running". */
     if(fromGesture&&(stuck||!lastUnlock))unlockSession(false);
     return contexts.map(function(c){return c.state})}
-  window.__jjhqAudioResume={v:3,contexts:contexts,track:track,
+  window.__jjhqAudioResume={v:4,contexts:contexts,track:track,
     resumeAll:resumeAll,resume:resumeAll,
     states:function(){return contexts.map(function(c){return c.state})},
     patched:function(){return patched}};
@@ -214,14 +214,20 @@
   function globalMuted(){try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}}
   function paintMuteBtn(){var b=document.getElementById("jjhq-global-mute");
     if(!b)return;var m=globalMuted();
-    b.textContent=m?"🔇":"🔊";b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
+    b.innerHTML=m?'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#22d3ee" stroke="#cffafe" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/></svg>';b.title=m?"Sound off — tap for sound":"Sound on — tap to mute";
     b.setAttribute("aria-pressed",m?"true":"false");
     b.setAttribute("aria-label",m?"Sound off — tap to turn sound on":"Sound on — tap to mute");
     b.style.background=m?"rgba(190,40,40,.92)":"rgba(20,24,48,.72)";}
   function applyGlobalMute(){
     if(globalMuted()){contexts.forEach(function(c){
       try{if(c.state==="running")c.suspend()}catch(e){}});}
-    else{resumeAll(true);unlockSession(true);}
+    else{resumeAll(true);unlockSession(true);/* Chrome (James, 26 Dec): mute/unmute did not fix audio that
+   stopped after leaving/returning or changing screens. Unmute
+   must explicitly revive the music context + scheduler (and
+   recreate a closed context), retrying while resume settles. */
+try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}
+setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}},350);
+setTimeout(function(){try{if(window.JJHQMusic&&JJHQMusic.revive)JJHQMusic.revive(true)}catch(e){}},1300);}
     paintMuteBtn();}
   function injectMuteBtn(){
     if(document.getElementById("jjhq-global-mute")||!document.body)return;
@@ -2325,26 +2331,45 @@ else show();
    speaker/mode emoji replaced with consistent drawn icons everywhere. */
 (function(){
  var S={
- gear:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M24 6l3 6 6-2 2 6 6 1-2 6 5 4-5 4 2 6-6 1-2 6-6-2-3 6-3-6-6 2-2-6-6-1 2-6-5-4 5-4-2-6 6-1 2-6 6 2z" fill="#8fb6c9" stroke="#5b8296" stroke-width="2" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#eaf6fb" stroke="#5b8296" stroke-width="2.5"/></svg>',
- info:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><circle cx="24" cy="24" r="17" fill="#ffd166" stroke="#d99a16" stroke-width="2.5"/><path d="M19 17a5.5 5.5 0 1 1 7 5c-1.6.7-2 1.6-2 4" fill="none" stroke="#7a4a00" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.6" fill="#7a4a00"/></svg>',
- trophy:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:24px;height:24px;display:inline-block;vertical-align:-5px"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="#ffcf4d" stroke="#d99a16" stroke-width="2"/><path d="M14 9H7a7 7 0 0 0 8 7M34 9h7a7 7 0 0 1-8 7" fill="none" stroke="#d99a16" stroke-width="3"/><path d="M24 24v7M15 40h18M19 31h10l2 9H17z" fill="#ffcf4d" stroke="#d99a16" stroke-width="2" stroke-linejoin="round"/></svg>',
- speaker:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#7fc8e8" stroke="#3d7ea6" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#3d7ea6" stroke-width="3" stroke-linecap="round"/></svg>',
- mute:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#b9c6cc" stroke="#71838c" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#e2574c" stroke-width="3.4" stroke-linecap="round"/></svg>',
- mic:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><rect x="19" y="5" width="10" height="22" rx="5" fill="#5b7a8c"/><path d="M13 22a11 11 0 0 0 22 0M24 33v8M16 43h16" fill="none" stroke="#5b7a8c" stroke-width="3.2" stroke-linecap="round"/></svg>',
- scream:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><circle cx="24" cy="24" r="17" fill="#ffd166"/><circle cx="17" cy="20" r="2.6" fill="#5b3a00"/><circle cx="31" cy="20" r="2.6" fill="#5b3a00"/><ellipse cx="24" cy="32" rx="5" ry="7" fill="#5b3a00"/><path d="M6 12l5 5M42 12l-5 5" stroke="#e2574c" stroke-width="3" stroke-linecap="round"/></svg>',
- tap:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><path d="M24 5v14M15 10l4 8M33 10l-4 8" stroke="#ffb703" stroke-width="3.4" stroke-linecap="round"/><path d="M17 42V24a4 4 0 0 1 8 0v-3a4 4 0 0 1 8 1v9a13 13 0 0 1-13 13h-1a12 12 0 0 1-10-6l-4-8a4 4 0 0 1 7-3l5 6z" fill="#ffd9a8" stroke="#d99a5b" stroke-width="2" stroke-linejoin="round"/></svg>'};
- var single={'⚙️':'gear','⚙':'gear','❓':'info','🏆':'trophy','🔊':'speaker','🔇':'mute','🔔':'speaker'};
- var lead={'🎤':'mic','😱':'scream','👆':'tap'};
+ gear:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><defs><linearGradient id="jjPlasmaGear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M24 5l3.2 6.4 6.6-2.2 2.2 6.6 6.6 1.2-2.2 6.4 5.4 4.6-5.4 4.6 2.2 6.4-6.6 1.2-2.2 6.6-6.6-2.2L24 43l-3.2-6.4-6.6 2.2-2.2-6.6-6.6-1.2 2.2-6.4L2.2 24l5.4-4.6-2.2-6.4 6.6-1.2 2.2-6.6 6.6 2.2z" fill="url(#jjPlasmaGear)" stroke="#cffafe" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24" cy="24" r="7" fill="#0b0630" stroke="#f472b6" stroke-width="2.6"/></svg>',
+ info:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><circle cx="24" cy="24" r="18" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="2.8"/><path d="M19 17a5.5 5.5 0 1 1 7 5c-1.6.7-2 1.6-2 4" fill="none" stroke="#eafcff" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.8" fill="#f472b6"/></svg>',
+ trophy:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:24px;height:24px;display:inline-block;vertical-align:-5px"><path d="M14 6h20v8a10 10 0 0 1-20 0z" fill="rgba(251,191,36,.3)" stroke="#fbbf24" stroke-width="2.4"/><path d="M14 9H7a7 7 0 0 0 8 7M34 9h7a7 7 0 0 1-8 7" fill="none" stroke="#f472b6" stroke-width="3"/><path d="M24 24v7M15 40h18M19 31h10l2 9H17z" fill="rgba(251,191,36,.3)" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round"/></svg>',
+ speaker:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#22d3ee" stroke="#cffafe" stroke-width="2" stroke-linejoin="round"/><path d="M33 17a10 10 0 0 1 0 14M37 12a17 17 0 0 1 0 24" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/></svg>',
+ mute:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M8 19h8l12-11v32L16 29H8z" fill="#334155" stroke="#94a3b8" stroke-width="2" stroke-linejoin="round"/><path d="M33 18l10 12M43 18L33 30" stroke="#fb7185" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ bell:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:25px;height:25px;display:inline-block;vertical-align:-6px"><path d="M24 6a13 13 0 0 1 13 13c0 9 3 12 5 14H6c2-2 5-5 5-14A13 13 0 0 1 24 6Z" fill="rgba(167,139,250,.3)" stroke="#a78bfa" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="39" r="4" fill="#f472b6"/><path d="M24 2v4" stroke="#22d3ee" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ home:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:26px;height:26px;display:block"><path d="M7 24 24 8l17 16" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 22v17h22V22" fill="rgba(34,211,238,.16)" stroke="#a78bfa" stroke-width="3.2" stroke-linejoin="round"/><circle cx="24" cy="30" r="5" fill="none" stroke="#f472b6" stroke-width="3"/><circle cx="24" cy="30" r="1.8" fill="#ffe9a8"/></svg>',
+ spark:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:15px;height:15px;display:inline-block;vertical-align:-2px"><path d="M24 3l4.5 15.5L44 23l-15.5 4.5L24 43l-4.5-15.5L4 23l15.5-4.5Z" fill="#fff7d6" stroke="#f59e0b" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+ refresh:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:15px;height:15px;display:inline-block;vertical-align:-2px"><path d="M39 24a15 15 0 1 1-4.4-10.6" fill="none" stroke="#22d3ee" stroke-width="4.4" stroke-linecap="round"/><path d="M40 5v11H29" fill="none" stroke="#f472b6" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ rocket:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:15px;height:15px;display:inline-block;vertical-align:-2px"><path d="M24 3c7 6 10 14 9 24l-9 7-9-7C14 17 17 9 24 3Z" fill="rgba(244,114,182,.35)" stroke="#f472b6" stroke-width="2.8" stroke-linejoin="round"/><circle cx="24" cy="19" r="5" fill="none" stroke="#22d3ee" stroke-width="3"/><path d="M19 36c1 4 3 7 5 9 2-2 4-5 5-9" fill="#fbbf24"/></svg>',
+ mic:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><rect x="19" y="5" width="10" height="22" rx="5" fill="rgba(34,211,238,.3)" stroke="#22d3ee" stroke-width="2.6"/><path d="M13 22a11 11 0 0 0 22 0M24 33v8M16 43h16" fill="none" stroke="#a78bfa" stroke-width="3.2" stroke-linecap="round"/></svg>',
+ scream:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><circle cx="24" cy="24" r="17" fill="rgba(251,191,36,.28)" stroke="#fbbf24" stroke-width="2.6"/><circle cx="17" cy="20" r="2.6" fill="#eafcff"/><circle cx="31" cy="20" r="2.6" fill="#eafcff"/><ellipse cx="24" cy="32" rx="5" ry="7" fill="#0b0630" stroke="#f472b6" stroke-width="2"/><path d="M6 12l5 5M42 12l-5 5" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/></svg>',
+ pick:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M8 14c10-8 22-8 32 0-6-1-10 1-13 5M27 19L12 40" fill="none" stroke="#22d3ee" stroke-width="3.6" stroke-linecap="round"/></svg>',
+ tree:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M24 4l10 14H29l9 12H10l9-12H14Z" fill="rgba(74,222,128,.3)" stroke="#4ade80" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 30v12" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/></svg>',
+ bowl:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><circle cx="17" cy="31" r="12" fill="rgba(167,139,250,.3)" stroke="#a78bfa" stroke-width="3"/><circle cx="14" cy="27" r="2" fill="#eafcff"/><circle cx="20" cy="27" r="2" fill="#eafcff"/><path d="M34 8c3 6 3 12 0 18l-4 8h8l-4-8c-3-6-3-12 0-18Z" fill="rgba(244,114,182,.3)" stroke="#f472b6" stroke-width="2.6" stroke-linejoin="round"/></svg>',
+ hamster:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><circle cx="13" cy="13" r="7" fill="rgba(251,191,36,.3)" stroke="#fbbf24" stroke-width="2.6"/><circle cx="35" cy="13" r="7" fill="rgba(251,191,36,.3)" stroke="#fbbf24" stroke-width="2.6"/><circle cx="24" cy="27" r="15" fill="rgba(251,191,36,.22)" stroke="#fbbf24" stroke-width="2.8"/><circle cx="18" cy="25" r="2.2" fill="#eafcff"/><circle cx="30" cy="25" r="2.2" fill="#eafcff"/><path d="M21 32h6" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/></svg>',
+ swords:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M10 6l24 24M38 6L14 30" stroke="#22d3ee" stroke-width="3.6" stroke-linecap="round"/><path d="M30 34l8 8M18 34l-8 8" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/></svg>',
+ moon:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M36 32A16 16 0 1 1 16 8a13 13 0 0 0 20 24Z" fill="rgba(167,139,250,.3)" stroke="#a78bfa" stroke-width="2.8" stroke-linejoin="round"/></svg>',
+ disc:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M8 15a17 17 0 0 1 32 0M40 33a17 17 0 0 1-32 0" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="24" r="6" fill="none" stroke="#f472b6" stroke-width="3"/></svg>',
+ camera:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><rect x="6" y="14" width="36" height="26" rx="6" fill="rgba(34,211,238,.2)" stroke="#22d3ee" stroke-width="3"/><circle cx="24" cy="27" r="8" fill="none" stroke="#f472b6" stroke-width="3"/><path d="M17 14l4-6h6l4 6" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linejoin="round"/></svg>',
+ car:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M8 32l5-13a6 6 0 0 1 6-4h10a6 6 0 0 1 6 4l5 13" fill="rgba(251,146,60,.25)" stroke="#fb923c" stroke-width="3" stroke-linejoin="round"/><path d="M6 32h36v7H6z" fill="rgba(251,146,60,.25)" stroke="#fb923c" stroke-width="3"/><circle cx="15" cy="39" r="4" fill="#0b0630" stroke="#22d3ee" stroke-width="2.6"/><circle cx="33" cy="39" r="4" fill="#0b0630" stroke="#22d3ee" stroke-width="2.6"/></svg>',
+ egg:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M24 5c8 7 13 16 13 25a13 13 0 0 1-26 0c0-9 5-18 13-25Z" fill="rgba(244,114,182,.25)" stroke="#f472b6" stroke-width="3" stroke-linejoin="round"/><path d="M15 27l6-4 6 4 6-4" fill="none" stroke="#22d3ee" stroke-width="2.8" stroke-linecap="round"/></svg>',
+ cone:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:16px;height:16px;display:inline-block;vertical-align:-3px"><path d="M24 6l11 30H13Z" fill="rgba(251,146,60,.3)" stroke="#fb923c" stroke-width="3" stroke-linejoin="round"/><path d="M18 24h12M8 42h32" stroke="#eafcff" stroke-width="3.4" stroke-linecap="round"/></svg>',
+ tap:'<svg viewBox="0 0 48 48" aria-hidden="true" style="width:22px;height:22px;display:inline-block;vertical-align:-4px"><path d="M24 4v13M14 9l4 8M34 9l-4 8" stroke="#fbbf24" stroke-width="3.4" stroke-linecap="round"/><path d="M17 43V24a4 4 0 0 1 8 0v-3a4 4 0 0 1 8 1v9a13 13 0 0 1-13 13h-1a12 12 0 0 1-10-6l-4-8a4 4 0 0 1 7-3l5 6z" fill="rgba(255,217,168,.35)" stroke="#f5b942" stroke-width="2.2" stroke-linejoin="round"/></svg>'};
+ var single={'⚙️':'gear','⚙':'gear','❓':'info','🏆':'trophy','🔊':'speaker','🔇':'mute','🔔':'bell','🏠':'home'};
+ var lead={'🎤':'mic','😱':'scream','👆':'tap','🔔':'bell','🔊':'speaker','🔇':'mute','🏆':'trophy','✨':'spark','🔄':'refresh','🚀':'rocket','⚙️':'gear','⛏️':'pick','🎄':'tree','🎳':'bowl','🐹':'hamster','⚔️':'swords','🌙':'moon','🎯':'disc','📷':'camera','🚗':'car','🥚':'egg','🚧':'cone','👍':'tap','🎮':'disc'};
  function swap(){
-  document.querySelectorAll('button,a').forEach(function(el){
-   if(el.dataset.jjhqIcon)return;
+  document.querySelectorAll('button,a,h3,.badge,.tile-top-line,.tile-top2-line').forEach(function(el){
    var t=(el.textContent||'').trim();
+   if(el.dataset.jjhqIcon&&!/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u.test(t))return;
    if(single[t]){el.dataset.jjhqIcon=single[t];el.innerHTML=S[single[t]];return;}
    if(el.classList.contains('jjhq-top-chip')&&t.indexOf('🏆')===0){
      el.dataset.jjhqIcon='chip';el.innerHTML=S.trophy+' '+t.slice(2);return;}
-   var first=t.slice(0,2);
-   if(lead[first]&&el.children.length===0){el.dataset.jjhqIcon=lead[first];
-     el.innerHTML=S[lead[first]]+' '+t.slice(2);}
+   var first=[...t][0]||'';
+   if(t.slice(first.length).indexOf('\uFE0F')===0)first+='\uFE0F';
+   if(lead[first]&&(el.children.length===0||el.tagName==='H3')){
+     el.dataset.jjhqIcon=lead[first];
+     if(el.tagName==='H3')el.innerHTML=el.innerHTML.replace(first,S[lead[first]]);
+     else el.innerHTML=S[lead[first]]+' '+t.slice(first.length).trim();}
   });
  }
  function start(){swap();new MutationObserver(function(m){
