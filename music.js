@@ -300,19 +300,19 @@ christmas:{bpm:132,bpb:3,lead:"bell",accomp:"pluck",pad:"strings",perc:"sleigh",
    5 Rainbow Falls — E major bell + marimba sparkle, sleigh bells, fast.
    duck:0 keeps gameplay silent for the microphone; the game passes a
    duck override via setTheme for Tap mode (quiet, not silent). */
-humbird1:{bpm:120,bpb:4,lead:"piano",accomp:"marimba",pad:null,perc:"shaker",bed:"wind",wet:0.26,decay:2,duck:0,
+humbird1:{bpm:120,bpb:4,lead:"piano",accomp:"piano",pad:null,perc:"shaker",bed:null,piano:1,wet:0.26,decay:2,duck:0,
  chords:[[48, [60, 64, 67]], [55, [67, 71, 74]], [57, [69, 72, 76]], [53, [65, 69, 72]], [48, [60, 64, 67]], [55, [67, 71, 74]], [53, [65, 69, 72]], [55, [67, 71, 74]]],
  mel:[[[0, 76, 0.5], [0.5, 79, 0.5], [1.5, 84, 0.5], [2, 79, 1], [3, 76, 1]], [[0, 81, 1], [1, 79, 1], [2, 76, 2]], [[0, 72, 0.5], [0.5, 76, 0.5], [1, 79, 1], [2, 76, 2]], [[0, 77, 2], [2, 74, 2]], [[0, 76, 0.5], [0.5, 79, 0.5], [1, 84, 1], [2, 88, 1.5]], [[0, 86, 1], [1, 83, 1], [2, 79, 2]], [[0, 81, 1], [1, 76, 1], [2, 72, 1], [3, 76, 1]], [[0, 79, 3]]]},
-humbird2:{bpm:152,bpb:3,lead:"piano",accomp:"box",pad:null,perc:"wood",bed:"wind",wet:0.3,decay:2.4,duck:0,
+humbird2:{bpm:152,bpb:3,lead:"piano",accomp:"piano",pad:null,perc:"wood",bed:null,piano:1,wet:0.3,decay:2.4,duck:0,
  chords:[[43, [55, 59, 62]], [50, [62, 66, 69]], [52, [64, 67, 71]], [48, [60, 64, 67]], [43, [55, 59, 62]], [50, [62, 66, 69]], [48, [60, 64, 67]], [50, [62, 66, 69]]],
  mel:[[[0, 71, 1], [1, 74, 1], [2, 71, 1]], [[0, 69, 2], [2, 66, 1]], [[0, 67, 1], [1, 71, 1], [2, 74, 1]], [[0, 72, 3]], [[0, 71, 1], [1, 74, 1], [2, 79, 1]], [[0, 78, 2], [2, 74, 1]], [[0, 76, 1], [1, 71, 1], [2, 67, 1]], [[0, 71, 3]]]},
-humbird3:{bpm:126,bpb:4,lead:"piano",accomp:"pluck",pad:null,perc:"brush",bed:"wind",wet:0.24,decay:1.8,duck:0,swing:.12,walk:true,
+humbird3:{bpm:126,bpb:4,lead:"piano",accomp:"piano",pad:null,perc:"brush",bed:null,piano:1,wet:0.24,decay:1.8,duck:0,swing:.12,walk:true,
  chords:[[50, [62, 66, 69]], [57, [69, 73, 76]], [59, [71, 74, 78]], [55, [67, 71, 74]], [50, [62, 66, 69]], [57, [69, 73, 76]], [55, [67, 71, 74]], [57, [69, 73, 76]]],
  mel:[[[0, 78, 0.5], [0.5, 81, 0.5], [1.5, 86, 0.5], [2, 81, 1], [3, 78, 1]], [[0, 83, 1], [1, 81, 1], [2, 78, 2]], [[0, 74, 0.5], [0.5, 78, 0.5], [1, 81, 1], [2, 78, 2]], [[0, 79, 2], [2, 76, 2]], [[0, 78, 0.5], [0.5, 81, 0.5], [1, 86, 1], [2, 90, 1.5]], [[0, 88, 1], [1, 85, 1], [2, 81, 2]], [[0, 83, 1], [1, 78, 1], [2, 74, 1], [3, 78, 1]], [[0, 81, 3]]]},
-humbird4:{bpm:104,bpb:4,lead:"piano",accomp:"box",pad:"strings",perc:null,bed:"sea",wet:0.42,decay:3.2,duck:0,sparse:true,
+humbird4:{bpm:104,bpb:4,lead:"piano",accomp:"piano",pad:"strings",perc:null,bed:null,piano:1,wet:0.42,decay:3.2,duck:0,sparse:true,
  chords:[[45, [57, 61, 64]], [52, [64, 68, 71]], [54, [66, 69, 73]], [50, [62, 66, 69]], [45, [57, 61, 64]], [52, [64, 68, 71]], [50, [62, 66, 69]], [52, [64, 68, 71]]],
  mel:[[[0, 73, 0.5], [0.5, 76, 0.5], [1.5, 81, 0.5], [2, 76, 1], [3, 73, 1]], [[0, 78, 1], [1, 76, 1], [2, 73, 2]], [[0, 69, 0.5], [0.5, 73, 0.5], [1, 76, 1], [2, 73, 2]], [[0, 74, 2], [2, 71, 2]], [[0, 73, 0.5], [0.5, 76, 0.5], [1, 81, 1], [2, 85, 1.5]], [[0, 83, 1], [1, 80, 1], [2, 76, 2]], [[0, 78, 1], [1, 73, 1], [2, 69, 1], [3, 73, 1]], [[0, 76, 3]]]},
-humbird5:{bpm:140,bpb:4,lead:"piano",accomp:"marimba",pad:null,perc:"sleigh",bed:"sea",wet:0.32,decay:2.6,duck:0,
+humbird5:{bpm:140,bpb:4,lead:"piano",accomp:"piano",pad:null,perc:"sleigh",bed:null,piano:1,wet:0.32,decay:2.6,duck:0,
  chords:[[52, [64, 68, 71]], [59, [71, 75, 78]], [61, [73, 76, 80]], [57, [69, 73, 76]], [52, [64, 68, 71]], [59, [71, 75, 78]], [57, [69, 73, 76]], [59, [71, 75, 78]]],
  mel:[[[0, 80, 0.5], [0.5, 83, 0.5], [1.5, 88, 0.5], [2, 83, 1], [3, 80, 1]], [[0, 85, 1], [1, 83, 1], [2, 80, 2]], [[0, 76, 0.5], [0.5, 80, 0.5], [1, 83, 1], [2, 80, 2]], [[0, 81, 2], [2, 78, 2]], [[0, 80, 0.5], [0.5, 83, 0.5], [1, 88, 1], [2, 92, 1.5]], [[0, 90, 1], [1, 87, 1], [2, 83, 2]], [[0, 85, 1], [1, 80, 1], [2, 76, 1], [3, 80, 1]], [[0, 83, 3]]]},
 rawr:{bpm:176,bpb:3,lead:"brass",accomp:"pluck",pad:null,perc:"wood",bed:null,wet:0.22,decay:1.6,duck:0,walk:true,
@@ -512,10 +512,33 @@ function note(ac,dest,kind,midi,t,dur,vel){
    var o=osc(ac,"sine",f*p[0],t,long);var g=ac.createGain();
    g.gain.setValueAtTime(p[1]*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+long/(1+p[0]*.35));
    o.connect(g);g.connect(dest)})}
- else if(kind==="piano"){[[1,"triangle",.042],[2,"sine",.016],[3,"sine",.006],[4.2,"sine",.0025]].forEach(function(p){
-   var o=osc(ac,p[1],f*p[0],t,1.8);var g=ac.createGain();
-   g.gain.setValueAtTime(p[2]*v,t);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
-   o.connect(g);g.connect(dest)})}
+ else if(kind==="piano"){/* Rich piano (James, 26 Dec: "no piano
+    at all" — was thin triangle+sines buried under marimba/box):
+    hammer thump + inharmonic string harmonics through a velocity
+    lowpass, two-stage decay (bright attack, long singing tail),
+    detuned unison on the fundamental. Unmistakably a piano. */
+  var plp=ac.createBiquadFilter();plp.type="lowpass";plp.Q.value=.4;
+  plp.frequency.setValueAtTime(Math.min(6500,1400+f*3.2)*(.7+.45*v),t);
+  plp.frequency.exponentialRampToValueAtTime(Math.max(700,600+f*1.1),t+.55);
+  plp.connect(dest);
+  var tail=Math.max(1.1,Math.min(3.2,900/Math.max(f,80)));
+  (v<.5?[[1,.058,1],[2,.030,.72],[3.01,.016,.5],[4.02,.009,.36]]:[[1,.058,1],[2,.030,.72],[3.01,.016,.5],[4.02,.009,.36],[5.04,.005,.26],[6.27,.0028,.18]]).forEach(function(p){
+   var o=osc(ac,"triangle",f*p[0],t,tail);
+   var g=ac.createGain();
+   g.gain.setValueAtTime(p[1]*v,t);
+   g.gain.exponentialRampToValueAtTime(p[1]*v*.38,t+.16);
+   g.gain.exponentialRampToValueAtTime(.0001,t+tail*p[2]);
+   o.connect(g);g.connect(plp)});
+  var uni=osc(ac,"sine",f,t,tail);uni.detune.value=3;
+  var ug=ac.createGain();ug.gain.setValueAtTime(.020*v,t);
+  ug.gain.exponentialRampToValueAtTime(.0001,t+tail*.9);
+  uni.connect(ug);ug.connect(plp);
+  var ham=ac.createBufferSource();ham.buffer=noiseBuf(ac);ham.loop=true;
+  var hbp=ac.createBiquadFilter();hbp.type="bandpass";hbp.frequency.value=Math.min(4200,900+f*2);hbp.Q.value=1.1;
+  var hg=ac.createGain();hg.gain.setValueAtTime(.016*v,t);
+  hg.gain.exponentialRampToValueAtTime(.0001,t+.045);
+  ham.connect(hbp);hbp.connect(hg);hg.connect(dest);
+  ham.start(t);ham.stop(t+.07)}
  else if(kind==="organ"){[[1,.030],[2,.014],[3,.007],[4,.004]].forEach(function(p){
    var o=osc(ac,"sine",f*p[0],t,dur);o.connect(env(ac,dest,t,.05,p[1]*v,dur,.12))})}
  else if(kind==="strings"){var lp2=ac.createBiquadFilter();lp2.type="lowpass";
@@ -709,6 +732,28 @@ function scheduleBar(ac,dest,th,bar,t){
   th.mel[bar%th.mel.length].forEach(function(n){
    note(ac,dest,th.lead,n[1],sw(n[0]),n[2]*beat*.96,1)});
   if(bar%2===0)bed(ac,dest,th.bed,t,barDur*2);
+  return barDur}
+ if(th.piano){/* Joyful piano arrangement (Thumb-level craft):
+    left-hand root/fifth/octave bounce, syncopated chord comping
+    (add9 voicings), melody on top with occasional octave sparkle,
+    light brush/shaker only. Node budget ~55/bar. */
+  var root=ch[0],voicing=ch[1];
+  note(ac,dest,"piano",root,t,beat*1.6,.95);
+  note(ac,dest,"piano",root+7,sw(1),beat*.9,.55);
+  note(ac,dest,"piano",root+12,sw(2),beat*.9,.6);
+  note(ac,dest,"piano",root+7,sw(3),beat*.9,.5);
+  if(th.bpb===3){note(ac,dest,"piano",root+7,sw(1),beat,.5);
+   note(ac,dest,"piano",root+12,sw(2),beat,.45)}
+  var comp=th.bpb===3?[0,1.5,2.5]:[0,1.5,2,3.5];
+  comp.forEach(function(bt,ci){
+   voicing.forEach(function(m,mi){
+    note(ac,dest,"piano",m+(ci%2?12:0),sw(bt),beat*1.1,(ci===0?.42:.34)*(mi===0?1:.82))});
+   note(ac,dest,"piano",voicing[1]+14,sw(bt),beat,.16)}); /* add9 colour */
+  th.mel[bar%th.mel.length].forEach(function(n){
+   note(ac,dest,"piano",n[1],sw(n[0]),n[2]*beat*1.15,1);
+   if(n[0]===0&&bar%2===0)note(ac,dest,"piano",n[1]-12,sw(n[0]),n[2]*beat,.28)});
+  if(th.perc){var pb=th.bpb===3?[.5,1.5,2.5]:[.5,1.5,2.5,3.5];
+   pb.forEach(function(bt,i){perc(ac,dest,th.perc,sw(bt),i%2?.45:.65)})}
   return barDur}
  bass(ac,dest,ch[0],t,beat*1.8,1);
  if(th.walk){[0,4,7,9].forEach(function(iv,i){

@@ -1182,7 +1182,7 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       </div>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-jjmode="voice" aria-pressed="true">🎤 Voice</button>
+        <button type="button" data-board-jjmode="voice" aria-pressed="true">Voice</button>
         <button type="button" data-board-jjmode="tap" aria-pressed="false">Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
@@ -1198,8 +1198,8 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
 <div class="overlay" id="over-overlay" hidden>
   <div class="overlay-stack">
     <div class="panel" role="dialog" aria-labelledby="over-title">
-      <h1 id="over-title">💥 Bonk!</h1>
-      <p class="finish-line" id="finish-line" role="status">🎉 Finished! Catch your breath…</p>
+      <h1 id="over-title">Bonk!</h1>
+      <p class="finish-line" id="finish-line" role="status">Catch your breath…</p>
       <div class="finish-guard" id="finish-guard" aria-hidden="true"><div id="finish-guard-bar"></div></div>
       <div class="score-label" id="score-label">SCORE</div>
       <div class="final-score" id="final-score">0</div>
@@ -1209,22 +1209,22 @@ button#updateToast,button#toast,button.toast,.update-toast{white-space:normal!im
       <p class="submit-line" id="submit-line" hidden></p>
       <div class="stats" id="over-stats"></div>
       <div class="mic-error" id="mic-error-2" role="alert"></div>
-      <button class="btn btn-primary" id="next-level" type="button" hidden>🌻 Next level ›</button>
+      <button class="btn btn-primary" id="next-level" type="button" hidden>Next level ›</button>
       <button class="btn btn-primary" id="again" type="button">Play again</button>
-      <button class="btn btn-ghost" id="again-mic" type="button" hidden>🎤 Enable microphone &amp; play</button>
+      <button class="btn btn-ghost" id="again-mic" type="button" hidden>Enable microphone &amp; play</button>
       <div class="btn-row">
-        <button class="btn btn-ghost" id="over-warm" type="button">🌊 Warm-up</button>
+        <button class="btn btn-ghost" id="over-warm" type="button">Warm-up</button>
         <button class="btn btn-ghost" id="over-menu" type="button">Menu</button>
       </div>
-      <button class="btn btn-ghost" id="again-recal" type="button" hidden>🔊 Recalibrate my hover volume</button>
+      <button class="btn btn-ghost" id="again-recal" type="button" hidden>Recalibrate hover volume</button>
       <p class="hover-line" id="over-hover" hidden></p>
       <p class="fineprint" id="over-tip">Tip: louder climbs, quieter sinks, hover volume stays level.</p>
     </div>
     <div class="panel board" aria-label="Shared family leaderboard">
-      <h2>🏆 Leaderboard</h2>
+      <h2>Leaderboard</h2>
       <p class="board-sub">Shared family leaderboard</p>
       <div class="ranges" role="group" aria-label="Leaderboard mode">
-        <button type="button" data-board-jjmode="voice" aria-pressed="true">🎤 Voice</button>
+        <button type="button" data-board-jjmode="voice" aria-pressed="true">Voice</button>
         <button type="button" data-board-jjmode="tap" aria-pressed="false">Tap</button>
       </div>
       <div class="ranges" role="group" aria-label="Leaderboard period">
@@ -1861,7 +1861,7 @@ function endFinishGuard() {
   var track = $('finish-guard'), line = $('finish-line'), bar = $('finish-guard-bar');
   if (bar) { bar.style.transition = 'none'; bar.style.width = '100%'; }
   if (track) track.classList.add('done');
-  if (line && !$('over-overlay').hidden) line.textContent = '🎉 Finished! Great flying!';
+  if (line && !$('over-overlay').hidden) line.textContent = 'Great flying!';
 }
 function startFinishGuard() {
   var now = performance.now();
@@ -1874,7 +1874,7 @@ function startFinishGuard() {
   }
   var track = $('finish-guard'), line = $('finish-line'), bar = $('finish-guard-bar');
   if (track) track.classList.remove('done');
-  if (line) line.textContent = '🎉 Finished! Catch your breath…';
+  if (line) line.textContent = 'Catch your breath…';
   if (bar) { bar.style.transition = 'none'; bar.style.width = '0%'; }
   setFinishGuardUI(true);
   if (finishGuardTimer) clearTimeout(finishGuardTimer);
@@ -2201,14 +2201,14 @@ function renderSubmit(state) {
       var pts = state.aboveScore - state.score;
       behind = ' — ' + pts + ' point' + (pts === 1 ? '' : 's') + ' behind ' + state.aboveName;
     } else if (state.rank === 1) {
-      behind = ' — top of the board! 👑';
+      behind = ' — top of the board!';
     }
     var syncNote = state.syncState === 'queued'
       ? (serverOnline === false
           ? ' · saved on this device — will sync later'
           : ' · syncing…')
       : '';
-    el.textContent = '🏆 You’re #' + state.rank + ' on ' +
+    el.textContent = 'You’re #' + state.rank + ' on ' +
       boardLabel(state.mode, state.difficulty) + behind + syncNote;
   }
 }
@@ -2947,7 +2947,7 @@ function initGame(hooks) {
   function musicLevelTheme(duckOverride) {
     if (!window.JJHQMusic || !JJHQMusic.setTheme) return;
     var duck = (typeof duckOverride === 'number') ? duckOverride
-      : (playMode === 'tap' ? 0.16 : 0);
+      : (playMode === 'tap' ? 0.62 : 0);
     var key = level + ':' + duck;
     if (key === lastMusicKey) return;
     lastMusicKey = key;
@@ -3994,8 +3994,8 @@ function initGame(hooks) {
     saveProfile();
     bestChip.innerHTML = 'Best&nbsp;' + best;
     $('over-title').textContent = finished
-      ? lvl().icon + ' Level ' + level + ' complete!'
-      : '💥 Bonk!';
+      ? 'Level ' + level + ' complete!'
+      : 'Bonk!';
     $('score-label').textContent = finished
       ? lvl().name.toUpperCase() + ' · SCORE' : 'SCORE';
     var frac = clamp(pipesCleared / lvl().goal, 0, 1);
@@ -4003,11 +4003,8 @@ function initGame(hooks) {
     $('score-stars').innerHTML = [1, 2, 3].map(function (i) {
       return '<span class="' + (i <= stars ? 'star-on' : 'star-off') + '">★</span>';
     }).join('');
-    $('score-breakdown').innerHTML =
-      '<span>🐦 ' + pipesCleared + ' pipes</span><i>+</i>' +
-      '<span>😬 ' + nearMisses + ' close</span><i>+</i>' +
-      '<span>⭐ ' + bonusPoints + ' bonus</span><i>=</i>' +
-      '<span class="bd-total">' + score + '</span>';
+    $('score-breakdown').textContent =
+      pipesCleared + ' pipes · ' + nearMisses + ' close · +' + bonusPoints + ' bonus';
     /* Tally count-up as the panel lands (guard covers the buttons). */
     finalScore.textContent = '0';
     (function tally() {
@@ -4021,24 +4018,21 @@ function initGame(hooks) {
       }
       requestAnimationFrame(step);
     })();
-    var modeLabel = playMode === 'tap' ? 'Tap' : '🎤 Voice';
+    var modeLabel = playMode === 'tap' ? 'Tap' : 'Voice';
     finalBest.innerHTML = (isBest && score > 0)
       ? '<span class="new-best">★ New ' + modeLabel + ' best for ' + escapeHtml(displayName()) + '!</span>'
       : escapeHtml(displayName()) + '’s ' + modeLabel + ' best ' + best;
     /* Calmer finish (James, 25 Dec: overwhelming) — breakdown line
        carries pipes/close/bonus/score; four quiet stats only. */
     overStats.innerHTML = playMode === 'tap'
-      ? statCell('⭕ Rings', ringsGot) +
-        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
-        statCell('🌸 Nectar', nectarRun + ' (' + nectarBank + ')') +
-        statCell('🏅 Best', best)
-      : statCell('🔊 Gates', gatesHit + ' / ' + gatesSeen) +
-        statCell('🔥 Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
-        statCell('🌸 Nectar', nectarRun + ' (' + nectarBank + ')') +
-        statCell('🏅 Best', best);
+      ? statCell('<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="15" fill="none" stroke="#ffb703" stroke-width="6"/><circle cx="24" cy="24" r="5" fill="#ffd94d"/></svg> Rings', ringsGot) +
+        statCell('<svg viewBox="0 0 64 64"><path d="M46 34 C40 20 28 9 13 5 C20 17 24 28 27 38 C31 37 40 36 46 34 Z" fill="#38bdf8"/><path d="M42 33 C36 23 28 15 19 11 C24 20 27 28 29 35 C33 34 38 34 42 33Z" fill="#a5f3fc"/></svg> Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
+        statCell('<svg viewBox="0 0 48 48"><g fill="#ff8fb8"><circle cx="24" cy="13" r="8"/><circle cx="35" cy="21" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="13" cy="21" r="8"/></g><circle cx="24" cy="24" r="6" fill="#ffd94d"/></svg> Nectar', nectarRun + ' (' + nectarBank + ')')
+      : statCell('<svg viewBox="0 0 48 48"><path d="M10 18v12h7l12 10V8L17 18Z" fill="#c084fc"/><path d="M34 16c4 5 4 11 0 16M39 12c6 7 6 17 0 24" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round"/></svg> Gates', gatesHit + ' / ' + gatesSeen) +
+        statCell('<svg viewBox="0 0 64 64"><path d="M46 34 C40 20 28 9 13 5 C20 17 24 28 27 38 C31 37 40 36 46 34 Z" fill="#38bdf8"/><path d="M42 33 C36 23 28 15 19 11 C24 20 27 28 29 35 C33 34 38 34 42 33Z" fill="#a5f3fc"/></svg> Max combo', '×' + Math.min(Math.max(maxCombo, 1), 5)) +
+        statCell('<svg viewBox="0 0 48 48"><g fill="#ff8fb8"><circle cx="24" cy="13" r="8"/><circle cx="35" cy="21" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="13" cy="21" r="8"/></g><circle cx="24" cy="24" r="6" fill="#ffd94d"/></svg> Nectar', nectarRun + ' (' + nectarBank + ')');
     overTip.textContent = finished
-      ? (level < 5 ? '🎉 ' + LEVELS[level].icon + ' ' + LEVELS[level].name + ' is unlocked — new place, new song!'
-                   : '🌈 You finished Rainbow Falls — every garden cleared!')
+      ? (level < 5 ? '' : 'Every garden cleared!')
       : playMode === 'tap'
       ? 'Tip: short, steady taps keep you level — Tap mode is faster with narrower gaps than Voice.'
       : micOn
@@ -4046,7 +4040,7 @@ function initGame(hooks) {
         : 'Voice mode is flown by sound, so a microphone is needed — or switch to Tap on the menu.';
     var nextBtn = $('next-level');
     nextBtn.hidden = !(levelDoneRun && level < 5) || (playMode === 'voice' && !micOn);
-    if (!nextBtn.hidden) nextBtn.textContent = LEVELS[level].icon + ' Next: Level ' + (level + 1) + ' ' + LEVELS[level].name + ' ›';
+    if (!nextBtn.hidden) nextBtn.textContent = 'Next: Level ' + (level + 1) + ' ' + LEVELS[level].name + ' ›';
     againBtn.hidden = playMode === 'voice' && !micOn;
     againMicBtn.hidden = playMode === 'tap' || micOn;
     againRecalBtn.hidden = playMode === 'tap' || !micOn;
@@ -6642,7 +6636,7 @@ try{
  if(prof&&prof.mode==="tap")mode="tap";
 }catch(e){}
 JJHQMusic.start("humbird"+lv);
-JJHQMusic.setTheme("humbird"+lv,{duck:mode==="tap"?0.16:0});
+JJHQMusic.setTheme("humbird"+lv,{duck:mode==="tap"?0.62:0});
 })()</script><style id="jjhq-circle-play">/* Battleships-style Play (James, 25 Dec 2026): big partially-transparent
    glass circle, play triangle only, gentle bob — same on every game. */
 @keyframes jjhqPlayBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -7168,6 +7162,32 @@ body.inapp-banner #score,body.inapp-banner #best-chip{top:calc(20px + env(safe-a
  #combo-chip{left:20px!important;top:calc(120px + env(safe-area-inset-top,0px))!important}
  #wind-chip{left:20px!important;top:calc(162px + env(safe-area-inset-top,0px))!important}
  #recal-btn{left:20px!important;top:calc(204px + env(safe-area-inset-top,0px))!important}}
+</style>
+<style id="jjhq-humbird-finish-simple">/* Simple finish (James, 26 Dec 19:52 chaos):
+   chrome reserved, minimal text, custom icons, compact board */
+#over-overlay{padding-top:calc(76px + env(safe-area-inset-top,0px))}
+#over-overlay .panel{padding:16px 18px 14px}
+#over-overlay h1{font-size:30px;margin:0 0 2px}
+#over-overlay .finish-line{margin:0 0 4px;font-size:15px}
+#over-overlay .score-label{font-size:12px;letter-spacing:.14em;opacity:.7;font-weight:900}
+#over-overlay .final-score{font-size:56px;margin:0}
+#over-overlay .score-stars{font-size:24px;letter-spacing:5px;line-height:1.1}
+#over-overlay .final-best{margin:2px 0 6px}
+#over-overlay .score-breakdown{font-weight:800;opacity:.85;margin:0 0 8px}
+#over-overlay .submit-line{margin:0 0 10px;padding:9px 12px;border-radius:14px}
+#over-overlay .stats{grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+#over-overlay .stats div{padding:8px 2px 6px}
+#over-overlay .stat-ic svg{width:24px;height:24px;display:block;margin:0 auto 2px}
+#over-overlay .btn{min-height:52px;margin-top:8px}
+#over-overlay .btn-row{display:flex;gap:8px}
+#over-overlay .btn-row .btn{flex:1}
+#over-overlay .fineprint{margin:8px 0 0}
+#over-overlay .fineprint:empty{display:none}
+#over-overlay .panel.board h2{font-size:20px;margin:0 0 8px}
+#over-overlay .board-sub{display:none}
+#over-overlay .ranges{gap:8px;margin:0 0 8px}
+#over-overlay .ranges button{min-height:44px}
+@media(min-width:700px) and (min-height:600px){#over-overlay{padding-top:calc(92px + env(safe-area-inset-top,0px))}}
 </style>
 <!-- Pause (James, 26 Dec): same 48px dark-glass cluster button as
      home/gear/mute; updates.js pins it left of mute. -->
