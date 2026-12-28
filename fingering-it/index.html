@@ -200,8 +200,9 @@ a.pill,button.pill{color:#fff;text-decoration:none;cursor:pointer;font:inherit}
    Checkpoints ding + bonus + theme deepens; touch a side = crash,
    back to the beginning, high score kept. BOSS sections are
    USER-DRIVEN: fork opens around the thumb, world pauses at that
-   thumb, player adds a 2nd thumb behind/front and slides the two
-   blobs into the tubes; merge = bring thumbs together until the
+   thumb, an empty ring appears BESIDE that thumb for the 2nd thumb
+   to land in, then both slide apart sideways into left/right rings
+   at the same height; merge = bring thumbs together until the
    blobs overlap into one, lift one. No auto transition ever.
    Lift = pause at the exact spot. Released 26 Dec 2026. */
 var $=function(id){return document.getElementById(id);};
@@ -429,7 +430,7 @@ function fingerHeart(fl){ /* extra life ONLY on touching the heart
 function newRun(){
  G={progress:0,score:0,bonus:0,cp:0,fingers:{},dead:{},running:false,started:false,
     over:false,t:0,lastTs:0,flash:0,shake:0,graceUntil:0,orbsTaken:{},orbCount:0,
-    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boostPendingUntil:0,boostCdShown:0,speedWarned:{},mirrorPhase:"",mirrorOverride:null,mirrorPhaseT:0,mirrorAnimT:0,mirrorHold:false,transDots:null,transKind:"",transFrom:0,transTo:0,transAnim:null,strobeUntil:0,mergeWarned:-1,splitHold:false,splitBoss:-1,splitDoneIdx:-1,mergeBoss:-1,mergeDoneIdx:-1,merged:false,mergedSpot:null,transGhosts:[],splitSettle:0,boardTop:0,boardTopName:"",particles:[],overT:0};}
+    demoDone:false,bossWarned:-1,gateHold:false,gateAnnounced:false,wasBoss:false,tier:0,newBest:false,elapsed:0,boostUntil:0,floaters:[],lastBonus:0,resumeT:0,cdUntil:0,cdShown:0,lives:0,cavesTaken:{},caveCount:0,reviveHold:false,gateIdx:0,mergeHold:false,cdNeed:2,gateStage:0,varWarned:{},flipHold:false,flipPhase:"",flipOverride:null,flipPhaseT:0,flipAnimT:0,resumeSpots:{},cdKind:"",bossMusic:false,boostPendingUntil:0,boostCdShown:0,speedWarned:{},mirrorPhase:"",mirrorOverride:null,mirrorPhaseT:0,mirrorAnimT:0,mirrorHold:false,transDots:null,transKind:"",transFrom:0,transTo:0,transAnim:null,strobeUntil:0,mergeWarned:-1,splitHold:false,splitBoss:-1,splitDoneIdx:-1,mergeBoss:-1,mergeDoneIdx:-1,merged:false,mergedSpot:null,transGhosts:[],splitSettle:0,splitAnchor:null,splitNextSide:1,boardTop:0,boardTopName:"",particles:[],overT:0};}
 function banner(main,sub,ms,topPct){var b=$("banner");b.classList.remove("cd");
  b.style.fontSize="";b.style.top=topPct?topPct+"%":"";
  b.innerHTML=main+(sub?"<small>"+sub+"</small>":"");b.classList.add("on");
@@ -484,15 +485,46 @@ function dotForLane(lane){if(!G.transDots)return null;
 /* USER-DRIVEN SPLIT / MERGE (James, 26 Dec late): NO auto
    transition, NO world/thumbs moving for the player. The fork
    opens around the running thumb, then the world PAUSES at that
-   exact thumb. Player adds a second thumb behind or in front
-   (two visible blobs), then slides the blobs apart into the two
-   tubes themselves. Merge mirrors it: pause with both thumbs
-   down, player brings them together until the blobs overlap
-   into ONE, then lifts one thumb. Targets follow the tube
-   course; lifted blobs keep an exact-spot ghost. */
-function splitTargets(){var y=H*.42;
- return[-1,1].map(function(lane){var dt=courseDot(lane,y);
-  dt.y=y;return dt;});}
+   exact thumb. Player lands a second thumb in the empty ring
+   beside it (two visible blobs), then slides both apart sideways
+   into left/right rings at the same height. Merge mirrors it:
+   pause with both thumbs down, player brings them together until
+   the blobs overlap into ONE, then lifts one thumb. Lifted blobs
+   keep an exact-spot ghost. */
+/* Split geometry (James, 28 Dec: the old split was a mess — targets
+   up at 42% height, 2nd thumb stacked behind/in front, banners
+   overlapping the tube pills). Human form instead, staged:
+   1) an EMPTY ring beside the thumb already down, same height,
+      a comfortable thumb-to-thumb distance away — the new thumb
+      just lands in the empty space next to the one on screen;
+   2) only then do LEFT/RIGHT rings appear, at that same thumb
+      height (next to the same-spot indicator, never mid-screen),
+      and both thumbs slide apart sideways into them. Final
+      separation is the fully-open fork (~222px at 430 wide =
+      natural two-thumb grip), capped on wide screens. */
+function splitAnchorY(){var a=G&&G.splitAnchor;
+ return a?a.y:Math.max(H*.48,Math.min(H*.80,restartY()));}
+function splitTargets(){var y=splitAnchorY();
+ var idx=G&&G.splitBoss>=0?G.splitBoss:nextBossIdx();
+ var dOpen=bossStartAt(idx)+.78*H; /* fork fully open there */
+ var tg=[-1,1].map(function(lane){
+  var x=centerX(dOpen,lane);
+  x=Math.max(66,Math.min(W-66,x));
+  return{lane:lane,x:x,y:y};});
+ var mid=(tg[0].x+tg[1].x)/2,maxSep=Math.min(W*.62,480);
+ if(tg[1].x-tg[0].x>maxSep){tg[0].x=mid-maxSep/2;tg[1].x=mid+maxSep/2;}
+ return tg;}
+function splitNextSpot(f){ /* empty space beside the current thumb,
+   following it live if it slides; side fixed at split start so the
+   ring never jumps across, unless it would leave the screen */
+ var gap=Math.max(124,Math.min(148,W*.31)); /* rings are 108 across:
+   124-148 centre-to-centre is an easy, physical thumb landing */
+ var side=(G&&G.splitNextSide)||(f.x<=W/2?1:-1);
+ var x=f.x+side*gap;
+ if(x<72||x>W-72){side=-side;x=f.x+side*gap;}
+ x=Math.max(72,Math.min(W-72,x));
+ var y=Math.max(H*.42,Math.min(H-104,f.y));
+ return{x:x,y:y,side:side,gap:Math.abs(x-f.x)};}
 function splitAssignment(){var fl=fingerList();if(fl.length!==2)return null;
  var tg=splitTargets();
  var d00=Math.hypot(fl[0].x-tg[0].x,fl[0].y-tg[0].y),
@@ -510,14 +542,22 @@ function splitInTubes(){var fl=fingerList();if(fl.length!==2)return false;
 function blobDist(){var fl=fingerList();if(fl.length!==2)return 1e9;
  return Math.hypot(fl[0].x-fl[1].x,fl[0].y-fl[1].y);}
 function bossBannerSub(){var bp=bossPhaseAt(bossStartAt(G.splitBoss));
- return bp.name+" — 2nd thumb behind or in front";}
+ return bp.name+" — 2nd thumb: empty ring";}
 function startSplit(idx){G.splitHold=true;G.gateHold=true;G.gateStage=1;
  G.splitBoss=idx;G.splitSettle=0;G.transGhosts=[];G.running=false;
  G.cdUntil=0;G.cdShown=0;clearResumeSpots();
- fingerList().forEach(function(f){f.blobCol="#22d3ee";f.lockX=f.x;f.lockY=f.y;});
+ /* know where the current thumb actually is: the empty ring and
+    the left/right rings are all placed around THAT spot */
+ var cur=fingerList()[0]||{x:W/2,y:restartY()};
+ G.splitAnchor={x:cur.x,y:Math.max(H*.48,Math.min(H*.80,cur.y))};
+ G.splitNextSide=cur.x<=W/2?1:-1;
+ fingerList().forEach(function(f){
+  f.blobCol=G.splitNextSide>0?"#22d3ee":"#f472b6"; /* current thumb
+   keeps the side it is on; the arriving thumb takes the other */
+  f.lockX=f.x;f.lockY=f.y;});
  var bp=bossPhaseAt(bossStartAt(idx));
  banner("BOSS "+(idx+1),bossBannerSub(),60000);
- $("hint").hidden=false;setHint("2nd thumb — behind or in front");
+ $("hint").hidden=false;setHint("2nd thumb — empty ring beside yours");
  saber();ding(4);
  if(window.JJHQMusic){JJHQMusic.setTheme(bp.theme);G.bossMusic=true;}}
 function startMerge(idx){G.mergeHold=true;G.mergeBoss=idx;G.merged=false;
@@ -738,8 +778,8 @@ function loop(ts){
     lanes visibly move onto the thumbs — never beyond. */
  if(G.cdUntil){
   if(G.cdKind==="boss"&&!splitInTubes()){G.cdUntil=0;G.cdShown=0;
-   banner("BOSS "+(G.splitBoss+1),"Slide both blobs into the tubes",60000);
-   $("hint").hidden=false;setHint("Blob into each tube");}
+   banner("BOSS "+(G.splitBoss+1),"Slide apart — left and right rings",60000);
+   $("hint").hidden=false;setHint("Slide apart — left / right");}
   else if(fl.length<(G.cdNeed||2)){G.cdUntil=0;G.cdShown=0;
    if(G.transTo>G.transFrom)G.progress=G.transFrom;}
   else if(G.t>=G.cdUntil){var oneFinger=G.cdNeed===1,cdKind=G.cdKind;
@@ -902,8 +942,8 @@ function loop(ts){
    setHint("Extra life — dot");}
   else if(G.splitHold){$("hint").hidden=true;
    setHint(G.transGhosts.length?"Blob back on its spot":
-    fingerList().length<2?"2nd thumb — behind or in front":
-    "Slide apart — blob into each tube");}
+    fingerList().length<2?"2nd thumb — empty ring beside yours":
+    "Slide apart — left / right rings");}
   else if(!G.demoDone&&G.running){$("hint").hidden=false;
    setHint("Stay in the glow");}
   else if(resumeSpotList().length&&!G.cdUntil){$("hint").hidden=true;}
@@ -1592,44 +1632,56 @@ function draw(){
     var lx=centerX(be-.95*H,-1),rx=centerX(be-.95*H,1);
     chev(lx+30,my2,1,"#22d3ee",al2);chev(rx-30,my2,-1,"#f472b6",al2);
     pill("MERGE — ONE THUMB",(lx+rx)/2,H*.34,"rgba(251,191,36,.9)");}}
-  if(G.splitHold){ /* USER splits: course-following target rings
-     inside each tube; arrows only guide, thumbs do the moving */
-   var tg=splitTargets(),sfl=fingerList();
-   tg.forEach(function(dt){
-    var col=dt.lane<0?"#22d3ee":"#f472b6";
-    var inT=sfl.some(function(f){return Math.hypot(f.x-dt.x,f.y-dt.y)<=58;});
-    ctx.save();
-    ctx.beginPath();ctx.arc(dt.x,dt.y,58,0,7);
-    ctx.fillStyle=inT?"rgba(74,222,128,.30)":"rgba(10,6,34,.28)";ctx.fill();
-    ctx.lineWidth=inT?7:5;ctx.strokeStyle=inT?"#4ade80":col;
-    ctx.setLineDash(inT?[]:[11,8]);ctx.lineDashOffset=-G.t*36;ctx.stroke();
-    ctx.setLineDash([]);
-    drawIdentityDisc(dt.x,dt.y,46,inT?"#4ade80":col,G.t*1.4);
-    drawRainbowSphere(dt.x,dt.y-58,13+Math.sin(G.t*6)*1.6,G.t*3);
-    ctx.restore();
-    pill(dt.lane<0?"LEFT TUBE":"RIGHT TUBE",dt.x,dt.y-104,col);});
+  if(G.splitHold){ /* USER splits, staged around the thumb already
+     down (James, 28 Dec): first ONE empty ring beside it for the
+     arriving thumb, then LEFT/RIGHT rings at that same height.
+     Never both stages at once — that was the overlapping mess. */
+   var sfl=fingerList();
+   function pillClear(text,x,y,col){ /* pill above the ring, or
+      below it when the ring is high — never under the banner */
+    pill(text,x,y>H*.55?y-94:y+94,col);}
    if(sfl.length===1&&!G.transGhosts.length){
-    /* show BOTH places the 2nd thumb may land: behind / in front */
-    var f0=sfl[0];
-    [-118,118].forEach(function(dy){
-     var gy=Math.max(168,Math.min(H-96,f0.y+dy));
-     ctx.save();ctx.beginPath();ctx.arc(f0.x,gy,46,0,7);
-     ctx.fillStyle="rgba(244,114,182,.16)";ctx.fill();
-     ctx.lineWidth=4;ctx.strokeStyle="#f472b6";
-     ctx.setLineDash([10,8]);ctx.lineDashOffset=G.t*30;ctx.stroke();
-     ctx.setLineDash([]);
-     drawIdentityDisc(f0.x,gy,36,"#f472b6",-G.t*1.4);
-     drawRainbowSphere(f0.x,gy-46,12+Math.sin(G.t*6)*1.4,-G.t*3);
-     ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.lineCap="round";
-     ctx.beginPath();ctx.moveTo(f0.x-13,gy);ctx.lineTo(f0.x+13,gy);
-     ctx.moveTo(f0.x,gy-13);ctx.lineTo(f0.x,gy+13);ctx.stroke();
-     ctx.restore();
-     pill(dy<0?"IN FRONT":"BEHIND",f0.x,gy+(dy<0?-78:78),"rgba(244,114,182,.95)");});}
+    var f0=sfl[0],ns=splitNextSpot(f0);
+    var ncol=ns.side>0?"#f472b6":"#22d3ee";
+    /* dotted link from the thumb down to its empty space */
+    ctx.save();ctx.strokeStyle=ncol;ctx.globalAlpha=.65;
+    ctx.lineWidth=4;ctx.lineCap="round";ctx.setLineDash([2,12]);
+    ctx.lineDashOffset=-G.t*36;
+    ctx.beginPath();ctx.moveTo(f0.x+ns.side*58,f0.y);
+    ctx.lineTo(ns.x-ns.side*58,ns.y);ctx.stroke();
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(ns.x,ns.y,54+Math.sin(G.t*5)*3,0,7);
+    ctx.fillStyle=ns.side>0?"rgba(244,114,182,.18)":"rgba(34,211,238,.18)";
+    ctx.fill();
+    ctx.lineWidth=5;ctx.strokeStyle=ncol;
+    ctx.setLineDash([11,8]);ctx.lineDashOffset=-G.t*36;ctx.stroke();
+    ctx.setLineDash([]);
+    drawIdentityDisc(ns.x,ns.y,44,ncol,-G.t*1.4);
+    drawRainbowSphere(ns.x,ns.y-56,13+Math.sin(G.t*6)*1.6,-G.t*3);
+    drawNeonHand(ns.x,ns.y+8,1.2,ncol);
+    ctx.restore();
+    pillClear("2ND THUMB HERE",ns.x,ns.y,ncol);}
    else if(sfl.length===2){
-    var mx0=(sfl[0].x+sfl[1].x)/2,my0=(sfl[0].y+sfl[1].y)/2;
-    tg.forEach(function(dt){
-     if(Math.hypot(mx0-dt.x,my0-dt.y)>120)
-      arrow(mx0,my0,dt.x-dt.lane*70,dt.y+34,dt.lane<0?"#22d3ee":"#f472b6");});}}
+    var tg=splitTargets(),asg=splitAssignment();
+    tg.forEach(function(dt,ti){
+     var col=dt.lane<0?"#22d3ee":"#f472b6";
+     var inT=asg&&asg.dists[ti]<=58;
+     ctx.save();
+     ctx.beginPath();ctx.arc(dt.x,dt.y,58,0,7);
+     ctx.fillStyle=inT?"rgba(74,222,128,.30)":"rgba(10,6,34,.28)";ctx.fill();
+     ctx.lineWidth=inT?7:5;ctx.strokeStyle=inT?"#4ade80":col;
+     ctx.setLineDash(inT?[]:[11,8]);ctx.lineDashOffset=-G.t*36;ctx.stroke();
+     ctx.setLineDash([]);
+     drawIdentityDisc(dt.x,dt.y,46,inT?"#4ade80":col,G.t*1.4);
+     drawRainbowSphere(dt.x,dt.y-58,13+Math.sin(G.t*6)*1.6,G.t*3);
+     ctx.restore();
+     pillClear(dt.lane<0?"LEFT THUMB":"RIGHT THUMB",dt.x,dt.y,
+      inT?"#4ade80":col);});
+    if(asg)tg.forEach(function(dt,ti){
+     var f=asg.fingers[ti];
+     if(asg.dists[ti]>76)
+      arrow(f.x,f.y-64,dt.x+(f.x<dt.x?-56:56),dt.y-44,
+       dt.lane<0?"#22d3ee":"#f472b6");});}}
   if(G.mergeHold){ /* USER merges: single-tube guide ring ahead
      on the course + inward arrows; overlap is the player's doing */
    var gd=courseDot(0,H*.42);gd.y=H*.42;
@@ -1879,23 +1931,25 @@ cv.addEventListener("pointerdown",function(e){
    acceptBlob(ghBest.lane,ghBest.col);
    if(G.splitHold){
     if(fingerList().length<2){banner("BOSS "+(G.splitBoss+1),
-      bossBannerSub(),60000);setHint("2nd thumb — behind or in front");}
+      bossBannerSub(),60000);setHint("2nd thumb — empty ring beside yours");}
     else{banner("BOSS "+(G.splitBoss+1),
-      "Slide apart — a blob into each tube",60000);
-     setHint("Slide apart — blob into each tube");}}
+      "Slide apart — left and right rings",60000);
+     setHint("Slide apart — left / right rings");}}
    else{banner("MERGE","Bring thumbs together — overlap the blobs!",60000);
     setHint("Thumbs together — overlap!");}
    return;}
   if(G.splitHold&&flNow.length===1){
-   var f0=flNow[0],dx=x-f0.x,dy=y-f0.y;
-   if(Math.abs(dx)>125||Math.abs(dy)<34||Math.abs(dy)>210){
-    banner("2nd thumb — behind or in front",
-     "Stack it with your thumb, then slide apart",1900);
-    $("hint").hidden=false;setHint("2nd thumb — behind or in front");return;}
-   acceptBlob(0,"#f472b6");
+   /* the arriving thumb lands in the empty ring beside the thumb
+      already down — same height, human distance, no stacking */
+   var ns=splitNextSpot(flNow[0]);
+   if(Math.hypot(x-ns.x,y-(ns.y+HIT_DY))>76){
+    banner("2nd thumb — empty ring",
+     "In the ring beside your thumb",1900);
+    $("hint").hidden=false;setHint("2nd thumb — empty ring beside yours");return;}
+   acceptBlob(0,ns.side>0?"#f472b6":"#22d3ee");
    banner("BOSS "+(G.splitBoss+1),
-    "Slide apart — a blob into each tube",60000);
-   $("hint").hidden=false;setHint("Slide apart — blob into each tube");
+    "Slide apart — left and right rings",60000);
+   $("hint").hidden=false;setHint("Slide apart — left / right rings");
    ding(3);return;}
   return;}
  /* No finger accepted while the world is turning. */
@@ -2125,7 +2179,7 @@ $("play").onclick=function(){ensureAudio();startRun();};
 $("gear").onclick=function(){
  ensureAudio();
  $("card").innerHTML="<h2>⚙️ Settings</h2>"+
-  "<p>Stay in the glow<br>Boss: it pauses at your thumb — add a 2nd thumb behind or in front, then slide the two blobs apart into both tubes yourself<br>"+
+  "<p>Stay in the glow<br>Boss: it pauses at your thumb — put your 2nd thumb in the empty ring beside it, then slide both thumbs apart into the left and right rings<br>"+
   "Merge: bring your thumbs together until the blobs overlap into one, then lift one thumb<br>"+
   "Slim side caves: +6 and an extra life Heart <br>"+
   " Stars = 2× speedrun +4 · gates on the beat +1<br>"+
@@ -2146,7 +2200,7 @@ window.__fingeringIt={state:function(){return G?{progress:Math.round(G.progress)
  fingers:fingerList().length,lanes:fingerList().map(function(f){return f.lane;}),gateHold:G.gateHold,dual:+dualAmt(G.progress).toFixed(2),
  demoDone:G.demoDone,mergeHold:G.mergeHold,gateStage:G.gateStage,countdown:G.cdUntil?Math.max(0,Math.ceil((G.cdUntil-G.t)/CD_STEP)):0,
  flipPhase:G.flipPhase,flipNow:+flipNow().toFixed(3),mirrorPhase:G.mirrorPhase,mirrorNow:+mirrorNow().toFixed(3),boostPending:G.boostPendingUntil?Math.max(0,+(G.boostPendingUntil-G.t).toFixed(2)):0,
- transAnim:!!G.transAnim,splitHold:G.splitHold,splitBoss:G.splitBoss,merged:G.merged,mergedSpot:G.mergedSpot?{x:Math.round(G.mergedSpot.x),y:Math.round(G.mergedSpot.y)}:null,transGhosts:(G.transGhosts||[]).map(function(gh){return{x:Math.round(gh.x),y:Math.round(gh.y),lane:gh.lane};}),splitTargets:G.splitHold?splitTargets().map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,blobDist:Math.round(blobDist()),bossPhase:bossPhaseAt(G.progress).name,bossMotif:bossPhaseAt(G.progress).motif,tunnelScreens:+(bossCycle()-bossLen())/H,transDots:G.transDots?G.transDots.map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,transKind:G.transKind,cdKind:G.cdKind,resumeSpots:resumeSpotList().map(function(sp){return{x:Math.round(sp.x),y:Math.round(sp.y),lane:sp.lane};}),
+ transAnim:!!G.transAnim,splitHold:G.splitHold,splitBoss:G.splitBoss,merged:G.merged,mergedSpot:G.mergedSpot?{x:Math.round(G.mergedSpot.x),y:Math.round(G.mergedSpot.y)}:null,transGhosts:(G.transGhosts||[]).map(function(gh){return{x:Math.round(gh.x),y:Math.round(gh.y),lane:gh.lane};}),splitTargets:G.splitHold?splitTargets().map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,splitAnchor:G.splitAnchor?{x:Math.round(G.splitAnchor.x),y:Math.round(G.splitAnchor.y)}:null,splitNext:(G.splitHold&&fingerList().length===1)?(function(ns){return{x:Math.round(ns.x),y:Math.round(ns.y),side:ns.side,gap:Math.round(ns.gap)};})(splitNextSpot(fingerList()[0])):null,fingerPos:fingerList().map(function(f){return{x:Math.round(f.x),y:Math.round(f.y),lane:f.lane};}),blobDist:Math.round(blobDist()),bossPhase:bossPhaseAt(G.progress).name,bossMotif:bossPhaseAt(G.progress).motif,tunnelScreens:+(bossCycle()-bossLen())/H,transDots:G.transDots?G.transDots.map(function(dt){return{x:Math.round(dt.x),y:Math.round(dt.y),lane:dt.lane};}):null,transKind:G.transKind,cdKind:G.cdKind,resumeSpots:resumeSpotList().map(function(sp){return{x:Math.round(sp.x),y:Math.round(sp.y),lane:sp.lane};}),
  high:high,crash:G.crashInfo||null,boost:G.t<G.boostUntil,orbs:G.orbCount,bonus:G.bonus,lives:G.lives,caves:G.caveCount,reviveHold:G.reviveHold}:null;},
  centerAt:function(y,lane){return G?centerX(distAtY(y),lane||0):null;},
  halfAt:function(y){return G?halfW(distAtY(y)):null;},
