@@ -207,11 +207,12 @@ function nearestLem(px,py,k){let best=null,bd=60,any=null,ad=60;
   if(d<ad){ad=d;any=a}
   if(k&&!eligible(a,k))return;if(d<bd){bd=d;best=a}});
  return k?(best||null):any}
+function blockerBadgeY(a){return Math.max(64,a.y-118)}
 function assign(px,py){let k=SK[sel][0];
- /* tap a blocker to unblock him (bomb selected still bombs him) */
- if(k!=='bomb'){let blk=null,bd=56;
-  lems.forEach(a=>{if(!a.alive||a.state!=='block')return;let d=Math.hypot(a.x-px,a.y-16-py);
-   if(d<bd){bd=d;blk=a}});
+ /* Only the raised TAP badge unblocks — taps on/near lemmings below assign skills. */
+ {let blk=null,bd=1e9;
+  lems.forEach(a=>{if(!a.alive||a.state!=='block')return;let dx=(a.x-px)/44,dy=(blockerBadgeY(a)-py)/32,d=dx*dx+dy*dy;
+   if(d<1&&d<bd){bd=d;blk=a}});
   if(blk){blk.state='walk';blk.dir=Math.sign(L[li].exit[0]-blk.x)||1;
    targetMark={a:blk,t:Date.now()};beep(990,.09);hint('Unblocked! Off he goes',1600);return}}
  if(!skills[sel]){hint('No '+SK[sel][1]+' left — pick another skill');beep(220,.09);return}
@@ -226,7 +227,7 @@ function assign(px,py){let k=SK[sel][0];
  if(assignTo(best,k)){skills[sel]--;beep(880,.07);buildBar();
   hint(k==='dig'?'Digging down!':k==='bash'?'Bashing sideways!'
    :k==='mine'?'Mining diagonally down!':k==='float'?'Floater ready!'
-   :k==='block'?'Blocking! Tap him to unblock'
+   :k==='block'?'Blocking! Tap the TAP badge above him'
    :SK[sel][1]+'!',k==='block'?2600:1400);
   if(!skills[sel]){let nx=skills.findIndex((v,i)=>v>0&&levelSkills[i]>0);
    if(nx>=0){sel=nx;setTimeout(()=>{if(playing)hint(DESC[SK[sel][0]]+' — tap a lemming')},1500);buildBar()}}}}
@@ -280,7 +281,7 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
  if(spawned>=l.n&&!aliveN)finish();
  else if(saved+aliveN+(l.n-spawned)<l.n*l.goal/100&&!lems.some(a=>a.alive&&a.bomb>=0))finish(); /* impossible: don't wait out the clock */
  else if(spawned>=l.n&&aliveN&&lems.every(a=>!a.alive||a.state==='block')&&!blockHinted){
-  blockHinted=true;hint('Tap a blocker to unblock him',3400)}
+  blockHinted=true;hint('Tap the TAP badge above a blocker',3400)}
  buildBar()}
 function finish(){if(!playing)return;playing=false;let pct=Math.round(saved/L[li].n*100),win=pct>=L[li].goal,lv=li;
  $('finTitle').textContent=win?'Saved!':'Oh no!';$('finText').textContent='You saved '+pct+'% — needed '+L[li].goal+'%. '+(win?'The crowd marches on!':'Try a different skill, or restart and rethink.');
@@ -610,10 +611,13 @@ function draw(){let l=L[li];background(x,H);
   x.shadowColor='#39e639';x.shadowBlur=8;x.beginPath();x.ellipse(a.x,a.y-16,r,r*1.18,0,0,7);x.stroke();
   x.fillStyle='#8dff6a';x.beginPath();x.moveTo(a.x-6,a.y-16-r*1.18-9);x.lineTo(a.x+6,a.y-16-r*1.18-9);x.lineTo(a.x,a.y-16-r*1.18-1);x.closePath();x.fill();x.restore()};
  if(playing)lems.forEach(a=>{if(!a.alive||a.state!=='block')return;
-  let pu=1+Math.sin(performance.now()/280)*.12;x.save();x.translate(a.x,a.y-52);x.scale(pu,pu);
-  x.fillStyle='rgba(5,32,10,.92)';x.strokeStyle='#39e639';x.lineWidth=2;
-  x.beginPath();x.arc(0,36,26,0,7);x.strokeStyle='rgba(57,230,57,.45)';x.lineWidth=2;x.stroke();x.strokeStyle='#39e639';x.beginPath();x.roundRect(-20,-10,40,19,9);x.fill();x.stroke();
-  x.fillStyle='#d8ffd0';x.font='950 10.5px system-ui';x.textAlign='center';x.fillText('TAP',0,3.5);x.restore()});
+  let by=blockerBadgeY(a),pu=1+Math.sin(performance.now()/280)*.08;
+  x.save();x.strokeStyle='rgba(57,230,57,.55)';x.lineWidth=2;x.setLineDash([3,5]);
+  x.beginPath();x.moveTo(a.x,by+15);x.lineTo(a.x,a.y-42);x.stroke();x.setLineDash([]);
+  x.translate(a.x,by);x.scale(pu,pu);
+  x.fillStyle='rgba(5,32,10,.94)';x.strokeStyle='#39e639';x.lineWidth=2.5;
+  x.beginPath();x.roundRect(-27,-13,54,26,13);x.fill();x.stroke();
+  x.fillStyle='#d8ffd0';x.font='950 13px system-ui';x.textAlign='center';x.fillText('TAP',0,4.5);x.restore()});
  if(hoverLem&&hoverLem.alive&&playing&&!paused)ring(hoverLem,.45,23);
  if(targetMark&&targetMark.a.alive){let age=(Date.now()-targetMark.t)/1500;
   if(age<1)ring(targetMark.a,1-age*.4,24+Math.sin(age*Math.PI)*5);else targetMark=null}}
