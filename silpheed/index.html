@@ -30,7 +30,7 @@ text-align:center;padding:64px 14px calc(env(safe-area-inset-bottom) + 16px)}
 .screen[hidden]{display:none}
 #entry{justify-content:flex-start;padding:0;pointer-events:none}
 #entry .soon{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);white-space:nowrap}
-#entry h1{position:absolute;top:47.2%;left:0;right:0;margin:0;font-size:clamp(38px,11vw,64px)}
+#entry h1{position:absolute;top:47.2%;left:0;right:0;margin:0;font-size:clamp(38px,11vw,80px)}
 #entry .tag{position:absolute;top:54.6%;left:0;right:0;margin:0;font-size:clamp(13px,3.8vw,18px)}
 #entry .sub{display:none}
 #entry #playBtn{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);margin:0}
@@ -122,7 +122,18 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
  .tag{font-size:15px} .best{margin-top:8px} .rowBtns{margin-top:8px} .smallBtn{min-height:44px}
  #entry h1{top:46.5%}
 }
-@media (min-width:700px){ .sub{font-size:16px} .panel{padding:24px 26px} }
+@media (min-width:700px){ .sub{font-size:16px} .panel{padding:24px 26px}
+ #playBtn{width:104px;height:104px;min-width:104px;min-height:104px}
+ #fireBtn{width:104px;height:104px;bottom:calc(env(safe-area-inset-bottom) + 118px)} }
+#brief .panel{padding-top:14px}
+#brief .kv{font-size:14px}
+#brief .bigBtn{position:sticky;bottom:0;z-index:2}
+.wgrid{grid-template-columns:repeat(6,1fr)}
+.wgrid .wbtn{grid-column:span 2}
+.wgrid .wbtn:nth-child(4){grid-column:2/span 2}
+.wgrid .wbtn:nth-child(5){grid-column:4/span 2}
+#contBtn{max-width:138px;line-height:1.25}
+@media (max-width:430px){ .soon{font-size:10.5px;letter-spacing:1.6px;padding:5px 10px} }
 </style></head><body>
 <div id="stage">
 <canvas id="game"></canvas>
@@ -136,7 +147,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <div class="soon">COMING SOON · PRIVATE TEST</div>
 <h1>STARSKULL</h1>
 <div class="tag">20 battle areas — then GLOIRE</div>
-<p class="sub">Drag to fly · hold FIRE · lift to pause</p>
+<p class="sub">Drag to fly · guns fire while you drag · lift to pause</p>
 <button id="playBtn" aria-label="Play Starskull"><svg viewBox="0 0 24 24" width="38" height="38" style="margin-left:5px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
 <div class="rowBtns">
 <button class="smallBtn" id="contBtn" hidden></button>
@@ -152,10 +163,10 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 20 battle areas to destroy the stolen battleship Gloire. A big enemy guards the end of every area.</p>
 <div class="kv">
 <b>Drag</b><span>Fly (your finger never covers the ship)</span>
-<b>Fire</b><span>Hold FIRE to keep shooting (Settings can switch back to the original tap-per-shot). Catch the triple-bolt capsule for Automatic Fire — even faster shots. Left and right wings can carry different weapons</span>
+<b>Fire</b><span>Guns fire automatically while your finger is down — one thumb flies and shoots, like Sky Force / Cave phone shmups (Settings: hold-FIRE button, or the original tap-per-shot). Catch the triple-bolt capsule for Rapid Fire — even faster shots. Left and right wings can carry different weapons</span>
 <b>Shield</b><span>Takes hits first. Then wings, then engines break. Three body hits and you're down</span>
-<b>Tenders</b><span>Wolf repairs 3 shield levels · Vince repairs everything and fits Speed + Automatic Fire</span>
-<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = automatic fire (faster hold-fire) · wing = repair · hex shield = barrier · orbiting rocks = asteroid guard · star core = invincible · burst = destroy-all · gem = bonus · whole ship = all repair</span>
+<b>Tenders</b><span>Wolf repairs your ship + 3 shield levels · Vince repairs everything, full shield, and fits Speed + Rapid Fire</span>
+<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · hex shield = barrier · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair</span>
 <b>Planet areas</b><span>No capsules at all — fly carefully</span>
 </div>
 <button class="bigBtn" id="briefPlayBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> PLAY</button>
@@ -190,10 +201,10 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <h2>SETTINGS</h2>
 <p>Music and firing sounds switch separately, like the original F1 / F2 keys.
 If you hear nothing, check the phone silent switch.
-FIRE holds to keep firing; tap mode is the original one shot per tap. The FIRE button stays fixed while you play — pick its side here.</p>
-<button class="bigBtn" id="musicBtn">Music: ON</button>
+Auto-fire (recommended): guns fire while your finger is down flying — same shot rate as holding FIRE, so no extra power, just no second thumb. Hold = FIRE button; Tap = original one shot per tap.</p>
+<button class="ghostBtn" id="musicBtn">Music: ON</button>
 <button class="ghostBtn" id="sfxBtn">Sound effects: ON</button>
-<button class="ghostBtn" id="fireModeBtn">FIRE button: hold to fire</button>
+<button class="ghostBtn" id="fireModeBtn">Firing: auto while flying</button>
 <button class="ghostBtn" id="fireSideBtn">FIRE button side: right</button>
 <button class="ghostBtn" id="lastBtn">Continue — last area</button>
 <button class="ghostBtn" id="highBtn">Continue — furthest area</button>
@@ -218,10 +229,16 @@ const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
 set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const playerName=()=>store.get("jjhq_player_name","")||"Pilot";
-/* Hold-to-fire is the default (Dec 28, James: tap-per-shot made flying
-   hard); "tap" keeps the 1986 one-shot-per-press. FIRE side is a
-   Settings choice only — the button never moves during play. */
-let fireMode=store.get("silpheed_fire_mode","hold")==="tap"?"tap":"hold";
+/* Auto-fire while flying is the default (Dec 28, James + mobile-shmup
+   research: Sky Force Reloaded, Danmaku Unlimited and Cave's phone
+   ports all fire automatically with one-thumb relative drag — a FIRE
+   button fights the flying thumb, especially flying right). Balance:
+   auto uses the SAME cooldown as hold/tap, and only while a finger is
+   down, so DPS is unchanged — positioning is still the game. "hold"
+   keeps the FIRE button; "tap" keeps 1986 one-shot-per-press. New
+   storage key so the old hold default migrates to auto once. */
+let fireMode=["auto","hold","tap"].includes(store.get("silpheed_fire_mode2",""))?
+ store.get("silpheed_fire_mode2",""):(store.get("silpheed_fire_mode","")==="tap"?"tap":"auto");
 let fireSide=store.get("silpheed_fire_side","right")==="left"?"left":"right";
 function applyFireSide(){$("fireBtn").classList.toggle("left",fireSide==="left");}
 
@@ -343,7 +360,7 @@ reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false};
 for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),v:rnd(.015,.14),tw:rnd(0,TAU)});
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
 function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
-barrier:false,guard:0,inv:0,hurt:0,dead:0,deadT:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
+barrier:false,guard:0,guardT:0,inv:0,invItem:false,hurt:0,dead:0,deadT:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
 const unlockedCount=()=>clamp(1+Math.floor(G.score/50000),1,5);
 function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent=a;
 el.querySelector(".b2 span").textContent=b||"";el.querySelector(".b2").style.display=b?"":"none";
@@ -353,7 +370,7 @@ function warn(on){$("warn").classList.toggle("on",!!on)}
 const SCREENS=["entry","brief","tender","pause","finish","settings"];
 function show(id){for(const s of SCREENS)$(s).hidden=s!==id;
 if(id)$("banner").classList.remove("on");
-$("fireBtn").hidden=!(id===null&&G.mode==="play");if(id!==null)releaseFire();
+$("fireBtn").hidden=!(id===null&&G.mode==="play"&&fireMode!=="auto");if(id!==null)releaseFire();
 $("gearPill").style.display=id===null?"none":"";}
 function refreshEntry(){const b=$("bestLine");
 b.textContent=save.best?("Best "+save.best.toLocaleString()+" · furthest Area "+save.bestArea+" · "+playerName()):"";
@@ -392,8 +409,8 @@ if(tender==="Vince"){s.shield=s.maxShield;s.engDmg=s.wingL=s.wingR=false;s.sUp=t
 else{s.shield=Math.min(s.maxShield,s.shield+3);s.engDmg=s.wingL=s.wingR=false;}
 $("tenderTitle").textContent="TENDER "+tender.toUpperCase()+" — DOCKED";
 const uc=unlockedCount();
-$("tenderText").textContent="Area "+G.area+" clear! Shield "+
-(tender==="Vince"?"fully repaired, Speed + Automatic Fire fitted":"repaired +3 levels")+
+$("tenderText").textContent="Area "+G.area+" clear! "+
+(tender==="Vince"?"Shield fully repaired, Speed + Rapid Fire fitted":"Ship repaired, shield +3 levels")+
 ". Next: Area "+(G.area+1)+" — "+next.note+". Score "+G.score.toLocaleString()+
 " · weapons unlocked "+uc+"/5"+(uc<5?" (next at "+unlockAt(uc).toLocaleString()+" pts)":" — all weapons!")+
 ". Choose each wing:";
@@ -429,13 +446,13 @@ $("briefCloseBtn").onclick=()=>{show("entry");refreshEntry();};
 function openSettings(from){audio();G.prevScreen=from;show("settings");syncSettings();}
 function syncSettings(){$("musicBtn").textContent="Music: "+(musicOn?"ON":"OFF");
 $("sfxBtn").textContent="Sound effects: "+(sfxOn?"ON":"OFF");
-$("fireModeBtn").textContent="FIRE button: "+(fireMode==="hold"?"hold to fire":"tap per shot (original)");
+$("fireModeBtn").textContent="Firing: "+(fireMode==="auto"?"auto while flying":fireMode==="hold"?"hold FIRE button":"tap per shot (original)");
 $("fireSideBtn").textContent="FIRE button side: "+fireSide;refreshEntry();}
 $("gearPill").onclick=()=>{if(G.mode==="play"&&!G.paused)setPaused(true);openSettings(G.mode==="play"?"pause":G.mode);};
 $("musicBtn").onclick=()=>{musicOn=!musicOn;store.set("silpheed_music",musicOn);audio();syncSettings();};
 $("sfxBtn").onclick=()=>{sfxOn=!sfxOn;store.set("silpheed_sfx",sfxOn);audio();sfx.ui();syncSettings();};
-$("fireModeBtn").onclick=()=>{fireMode=fireMode==="hold"?"tap":"hold";
-store.set("silpheed_fire_mode",fireMode);audio();sfx.ui();syncSettings();};
+$("fireModeBtn").onclick=()=>{fireMode=fireMode==="auto"?"hold":fireMode==="hold"?"tap":"auto";
+store.set("silpheed_fire_mode2",fireMode);releaseFire();audio();sfx.ui();syncSettings();};
 $("fireSideBtn").onclick=()=>{fireSide=fireSide==="right"?"left":"right";
 store.set("silpheed_fire_side",fireSide);applyFireSide();audio();sfx.ui();syncSettings();};
 $("lastBtn").onclick=()=>startRun(save.area,save.score);
@@ -508,7 +525,9 @@ explode(b.x,b.y,110,"#ffb9be");explode(b.x,b.y,60,"#ffffff");explode(b.x,b.y,40,
 G.score+=b.half?10000:(b.fam==="Gloire"?100000:12000+3000*G.area);
 const wasHalf=b.half;G.boss=null;G.ebullets=[];
 if(wasHalf){G.phase="waves";banner("MID-BOSS DOWN!","+10,000",1300);return;}
-if(G.queue.length){G.phase="waves";G.areaT=0;G.waveT=2.4;
+if(G.queue.length){G.phase="waves";
+/* short breather only — not a whole new wave phase between big enemies */
+const _t=AREAS[G.area-1].type;G.areaT=(_t==="planet"?46:_t==="asteroid"?50:56)-7;G.waveT=1.6;
 banner("NEXT BIG ENEMY…",G.queue.length+" to go in Area "+G.area,1500);return;}
 G.phase="clear";setTheme(AREAS[G.area-1].type);
 banner(G.area>=21?"GLOIRE DESTROYED!":"AREA CLEAR!",
@@ -529,7 +548,7 @@ const B=(vx,vy,extra)=>G.bullets.push(Object.assign({x,y,vx,vy,dmg,r:5,life:1.35
 if(kind==="forward"){B(0,-560);}
 else if(kind==="vbeam"){B(side*128,-520);B(-side*60,-540);}
 else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*50,-520);B(side*270,-215);}
-else if(kind==="laser"){B(0,-920,{laser:true,r:7,dmg:dmg*2.3,life:.4});}
+else if(kind==="laser"){B(0,-920,{laser:true,r:7,dmg:dmg*2.3,life:.58}); /* ~530px: short, but reaches a boss */}
 else if(kind==="autoaim"){let best=null,bd=1e12;
 const all=G.boss?[G.boss,...G.enemies]:G.enemies;
 for(const e of all){if(side!==0&&(e.x-x)*side<-14)continue; /* original: own side only */
@@ -558,24 +577,27 @@ G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
 function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;
 if(L==="W"){s.wUp=Math.min(3,s.wUp+1);banner("WEAPON UP!","power "+(s.wUp+1),900);}
 else if(L==="S"){s.sUp=true;banner("SPEED UP!","",900);}
-else if(L==="F"){s.fUp=true;banner("AUTOMATIC FIRE!","hold FIRE — faster shots",1100);}
+else if(L==="F"){s.fUp=true;banner("RAPID FIRE!","faster shots",1100);}
 else if(L==="H"){if(s.wingL)s.wingL=false;else if(s.wingR)s.wingR=false;
 else if(s.engDmg)s.engDmg=false;else s.shield=Math.min(s.maxShield,s.shield+1);
 banner("REPAIRED!","shield "+s.shield,900);}
 else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;banner("ALL REPAIR!","",1100);}
 else if(L==="B"){s.barrier=true;banner("BARRIER!","blocks bullets, not crashes",1100);}
-else if(L==="A"){s.guard=3;banner("ASTEROID GUARD!","rocks orbit you",1100);}
-else if(L==="I"){s.inv=8;banner("INVINCIBLE!","ram them for bonus points",1100);}
-else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);G.ebullets=[];
-banner("DESTROY!","everything on screen",900);}
+else if(L==="A"){s.guard=3;s.guardT=30;banner("ASTEROID GUARD!","rocks orbit you for 30 seconds",1100);}
+else if(L==="I"){s.inv=8;s.invItem=true;banner("INVINCIBLE!","8 seconds — ram them for bonus points",1100);}
+else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);
+for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");
+G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}
+G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);
+banner("DESTROY!","everything small on screen down",900);}
 else{G.score+=5000;banner("BONUS 5,000","",900);}}
 
 /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
-/* Hold-to-fire by default at the SAME cooldown as tap-per-shot, so
-   balance is unchanged; the Automatic Fire item (F) still shoots
-   faster (fireRate *.55). Settings "tap" = original 1986 behaviour,
-   where only the F item lets holding repeat. */
+/* Auto/hold/tap all share the SAME cooldown, so balance is
+   unchanged whichever James picks; the Rapid Fire item (F) still
+   shoots faster (fireRate *.55). Auto fires only while the flying
+   finger is down (or space held) — lift and it stops + pauses. */
 function fireRate(){const s=G.ship;const base=(G.left==="phalanx"||G.right==="phalanx")?.44:.30;
 return s&&s.fUp?base*.55:base;}
 function volley(){const s=G.ship;if(!s||s.dead||G.mode!=="play"||G.paused)return false;
@@ -665,7 +687,8 @@ G.parts=G.parts.filter(p=>p.t<p.life);
 G.shake*=Math.pow(.001,dt);G.flash=Math.max(0,G.flash-dt*1.7);
 if(G.mode!=="play"||G.paused)return;
 const s=G.ship,d=diff(),A=AREAS[G.area-1];
-if(s.inv>0)s.inv-=dt;if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
+if(s.inv>0){s.inv-=dt;if(s.inv<=0&&s.invItem){s.invItem=false;banner("INVINCIBLE OVER","careful now",900);}}
+if(s.guard>0){s.guardT-=dt;if(s.guardT<=0){s.guard=0;banner("ASTEROID GUARD GONE","",900);}}if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
 const spd=s.engDmg?195:s.sUp?440:338;
 if(keys.arrowleft||keys.a){s.x-=spd*dt;s.tilt=clamp(s.tilt-dt*1.6,-.34,.34);}
 if(keys.arrowright||keys.d){s.x+=spd*dt;s.tilt=clamp(s.tilt+dt*1.6,-.34,.34);}
@@ -674,7 +697,7 @@ if(keys.arrowdown||keys.s)s.y+=spd*dt;
 const minX=A.type==="fortress"?58:26;
 s.x=clamp(s.x,26,PW-26);s.y=clamp(s.y,46,H-112);
 if(!s.dead){s.fireT-=dt;
-if((fireMode==="hold"||s.fUp)&&fireHeld&&s.fireT<=0)volley();}
+if(s.fireT<=0&&((fireMode==="auto"&&(drag||keys[" "]))||((fireMode==="hold"||s.fUp)&&fireHeld)))volley();}
 if(G.phase==="waves"){G.areaT+=dt;G.waveT-=dt;
 const dur=A.type==="planet"?46:A.type==="asteroid"?50:56;
 if(A.half&&!G.halfDone&&G.areaT>dur*.48&&!G.boss){G.halfDone=true;startHalfBoss();}
@@ -704,12 +727,12 @@ G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*124,vy:Math.sin(a)*124,r:5,dead:fals
 else if(e.kind==="tank"){eShoot(e,245);eShoot(e,245,false);}
 else eShoot(e,162+14*d);}
 if(s&&!s.dead&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+12){
-if(s.inv>2){G.score+=500;hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
+if(s.invItem){G.score+=500;hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
 G.enemies=G.enemies.filter(e=>!e.dead&&e.y<H+95&&e.x>-95&&e.x<PW+95&&e.y>-280);
 for(const r of G.rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;
 if(s&&!s.dead&&Math.hypot(r.x-s.x,r.y-s.y)<r.r*.8+15){
 r.hp=0;explode(r.x,r.y,28,r.golan?"#ff8a92":"#d8c8b8");
-if(s.inv>2)G.score+=500;else hurtShip();}}
+if(s.invItem)G.score+=500;else hurtShip();}}
 G.rocks=G.rocks.filter(r=>r.hp>0&&r.y<H+85);
 if(s&&s.guard>0)for(let i=0;i<s.guard;i++){
 const a=G.t*2.6+i*TAU/s.guard,gx=s.x+Math.cos(a)*40,gy=s.y+Math.sin(a)*40;
@@ -1440,8 +1463,11 @@ function drawBossPhoto(b,f){const x=b.x,y=b.y,bs=bossScale(),half=b.half?.76:1;
 if(b.fam==="Robayon"){const w=Math.min(W*.94,368)*bs*half;
 if(!drawPhoto("robayon",x,y,w,f))return false;const h=photoH("robayon",w);
 for(let i=0;i<b.vr+1;i++){const sx=x+(i-b.vr/2)*30*bs*half;
-poly([[sx-7*bs,y+h*.46],[sx+7*bs,y+h*.46],[sx,y+h*.46+26*bs]],
-f?"#fff":"rgba(255,85,96,.6)","#ff8a92",1.4);}
+const sg=ctx.createLinearGradient(0,y+h*.46,0,y+h*.46+26*bs);
+sg.addColorStop(0,f?"#ffffff":"#7a1622");sg.addColorStop(.7,f?"#ffffff":"#c81e30");
+sg.addColorStop(1,"#ffd9dc");
+poly([[sx-7*bs,y+h*.46],[sx+7*bs,y+h*.46],[sx,y+h*.46+26*bs]],sg,"#ff8a92",1.2);
+line([sx,y+h*.46+3*bs],[sx,y+h*.46+22*bs],"rgba(255,235,240,.8)",1.4);}
 drawBossCore(x,y+h*.30,15*bs,f);return true;}
 if(b.fam==="Olleyus"){const w=Math.min(W*.82,300)*bs*half;
 if(!drawPhoto("olleyus",x,y,w,f))return false;
@@ -1451,9 +1477,10 @@ if(b.fam==="Gerdi"){const w=Math.min(162*bs,H*.52*297/680);
 if(!drawPhoto("gerdi",x,y,w,f))return false;const h=photoH("gerdi",w);
 const fl=(b.vr===1?30:20)+Math.sin(G.t*30)*8;
 const gr=ctx.createRadialGradient(x,y+h*.5,2,x,y+h*.5,54*bs);
-gr.addColorStop(0,"rgba(255,242,218,.9)");gr.addColorStop(.4,"rgba(255,140,60,.5)");
+gr.addColorStop(0,"rgba(255,252,240,.98)");gr.addColorStop(.35,"rgba(255,170,70,.75)");
+gr.addColorStop(.7,"rgba(255,80,30,.35)");
 gr.addColorStop(1,"rgba(255,60,0,0)");ctx.fillStyle=gr;ctx.beginPath();
-ctx.ellipse(x,y+h*.5+fl*.3,17*bs,(22+fl)*bs,0,0,TAU);ctx.fill();
+ctx.ellipse(x,y+h*.5+fl*.3,13*bs,(22+fl)*bs,0,0,TAU);ctx.fill();
 if(b.vr===2)for(const sd of[-1,1])drawPhoto("missile",x+sd*(w*.62),y+h*.10,30*bs,f,Math.PI);
 if(b.vr===3)for(const sd of[-1,1])drawPhoto("dart",x+sd*(w*.66),y+h*.30,40*bs,f,sd*.3);
 drawBossCore(x,y-h*.30,13*bs,f);return true;}
@@ -1551,7 +1578,8 @@ for(const sd of[-1,1]){
 const ex=sd<0?0:W,ix=sd<0?W*.20:W*.80;
 ctx.beginPath();ctx.moveTo(ex,-10);ctx.lineTo(vx+sd*W*.085,vy);
 ctx.lineTo(ix,H+10);ctx.lineTo(ex,H+10);ctx.closePath();
-ctx.fillStyle=blink?"rgba(2,2,7,.88)":FC[1]+".94)";ctx.fill();
+if(blink)ctx.fillStyle="rgba(2,2,7,.88)";else{const wg=ctx.createLinearGradient(0,0,0,H);
+wg.addColorStop(0,FC[1]+".96)");wg.addColorStop(1,FC[1]+".60)");ctx.fillStyle=wg;}ctx.fill();
 ctx.save();ctx.clip();
 for(let i=0;i<26;i++){const f=i/25;
 const xTop=ex+(vx+sd*W*.085-ex)*f,xBot=ex+(ix-ex)*f;
@@ -1572,7 +1600,9 @@ line([ex,-10],[vx+sd*W*.085,vy],FC[1]+".55)",1.6);}
    horizontal bands edge to edge over the black trench */
 for(let i=0;i<3;i++){const f=((G.t*.22+i/3)%1);if(f<.04)continue;
 const y=vy+f*f*(H-vy),hh=8+f*58;
-ctx.fillStyle=blink?"rgba(2,2,7,.92)":FC[1]+(.97)+")";ctx.fillRect(0,y-hh,W,hh);
+if(blink)ctx.fillStyle="rgba(2,2,7,.92)";else{const bg2=ctx.createLinearGradient(0,y-hh,0,y);
+bg2.addColorStop(0,FC[1]+".97)");bg2.addColorStop(1,FC[1]+".68)");ctx.fillStyle=bg2;}
+ctx.fillRect(0,y-hh,W,hh);
 ctx.fillStyle="rgba(0,0,0,.42)";ctx.fillRect(0,y-3,W,3);
 for(let k=0;k<26;k++){const x=k/25*W;
 line([x,y-hh],[x+(x-CX)*.24,y],blink?FC[1]+".18)":"rgba(0,0,0,.45)",1+f*1.4);}
@@ -1586,8 +1616,8 @@ line([x-35,y-35],[x+35,y+35],"rgba(255,85,96,.4)");
 line([x+35,y-35],[x-35,y+35],"rgba(255,85,96,.4)");}}
 else if(type==="asteroid"&&!fullW){
 for(let i=0;i<30;i++){const x=hash(i*37)*PW,y=((G.t*(52+(i%7)*9)+i*149)%(H+140))-70;
-const ss=34+(i%6)*15;
-if(!drawPhoto(i%5===4?"crystalR":"asteroid",x,y,ss,false,G.t*(.05+(i%5)*.03)*(i%2?1:-1)+i,.92)){
+const ss=30+(i%6)*11;
+if(!drawPhoto(i%5===4?"crystalR":"asteroid",x,y,ss,false,G.t*(.05+(i%5)*.03)*(i%2?1:-1)+i,.40) /* dim: decoration, not shootable */){
 const pts=[];for(let k=0;k<8;k++){const a=k/8*TAU+G.t*(.06+(i%5)*.03);
 const rr=(7+(i%6)*4.6)*(0.68+hash(i*13+k*7)*0.62);pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.82]);}
 poly(pts,"rgba(112,88,66,.94)","rgba(238,220,196,.92)",1.6);}}}
@@ -1602,7 +1632,7 @@ ctx.fillStyle="rgba(255,155,85,.85)";ctx.beginPath();ctx.arc(x,y,2.7,0,TAU);ctx.
    at the edges, directionally like the original fleet war */
 if(!fullW&&[2,9,14,15,19,20].includes(G.area))for(let i=0;i<4;i++){
 const sd=i%2?1:-1,x=sd<0?W*.10:W*.90,y=((G.t*62+i*263)%(H+380))-190;
-if(drawPhoto("carrier",x,y,96,false,sd*.06,.5))continue;
+if(drawPhoto("carrier",x,y,96,false,sd*.06,.38))continue; /* dim fleet deco */
 ctx.save();ctx.translate(x,y);ctx.scale(sd,1);
 ctx.fillStyle="rgba(38,52,84,.92)";ctx.strokeStyle="rgba(150,200,255,.65)";ctx.lineWidth=1.6;
 ctx.beginPath();ctx.moveTo(-34,-118);ctx.lineTo(16,-84);ctx.lineTo(26,64);ctx.lineTo(8,118);
@@ -1655,23 +1685,23 @@ ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
    next to it, FIRE fixed right above the band (side in Settings).
    Phone: the two boxes fill the band width in the old size ratio. */
 const narrow=W<520;
-const rw=narrow?Math.round((W-28)*158/284):260;
-const cw=narrow?(W-28-rw):210;
+const rw=narrow?Math.round((W-28)*158/284):330;
+const cw=narrow?(W-28-rw):290;
 const rx=10,cx=rx+rw+8+cw/2;
 /* SCORE + AREA one box, leftmost */
 box(rx,rw);lab("SCORE",rx+10,by+24);
-num(String(G.score),rx+9,by+47,narrow?19:23);
+num(String(G.score),rx+9,by+(narrow?47:52),narrow?19:27);
 lab("AREA",rx+10,by+68);
-num(String(G.area).padStart(2,"0"),rx+rw-9,by+69,narrow?19:23,"right");
+num(String(G.area).padStart(2,"0"),rx+rw-9,by+(narrow?69:76),narrow?19:27,"right");
 /* ship status next: diagram + wing weapons + shield bars */
 box(cx-cw/2,cw);
-if(s)for(let i=0;i<s.maxShield;i++){
+if(s)for(let i=0;i<s.maxShield;i++){const bw2=narrow?7:9,sp=narrow?11:13;
 ctx.fillStyle=i<s.shield?"#ff2438":"rgba(255,36,56,.14)";
-ctx.fillRect(cx-33+i*11,by+15,7,11);}
-const woff=Math.min(64,Math.round(cw*.34));
-drawWeaponIcon(G.left,cx-woff,by+42,"#eaf4ff");
-drawWeaponIcon(G.right,cx+woff,by+42,"#eaf4ff");
-drawShipIcon(cx,by+51,.95,true);}
+ctx.fillRect(cx-(sp*5+bw2)/2+i*sp,by+15,bw2,narrow?11:13);}
+const woff=Math.min(88,Math.round(cw*.34)),wy=by+(narrow?42:50);
+drawWeaponIcon(G.left,cx-woff,wy,"#eaf4ff");
+drawWeaponIcon(G.right,cx+woff,wy,"#eaf4ff");
+drawShipIcon(cx,by+(narrow?51:58),narrow?.95:1.15,true);}
 function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){const sh=G.ship;
 if(artReady(ART.ship)){const w=58*s,h=photoH("ship",w);
@@ -1829,7 +1859,7 @@ if(s.barrier&&!s.dead){ctx.beginPath();ctx.arc(s.x,s.y,34+Math.sin(G.t*7)*3,0,TA
 ctx.strokeStyle="rgba(180,148,255,.88)";ctx.lineWidth=2.5;ctx.stroke();
 ctx.beginPath();ctx.arc(s.x,s.y,29+Math.sin(G.t*7+1)*3,0,TAU);
 ctx.strokeStyle="rgba(180,148,255,.35)";ctx.lineWidth=1.4;ctx.stroke();}
-if(s.guard>0&&!s.dead)for(let i=0;i<s.guard;i++){const a=G.t*2.6+i*TAU/s.guard;
+if(s.guard>0&&!s.dead&&!(s.guardT<3&&Math.floor(G.t*6)%2))for(let i=0;i<s.guard;i++){const a=G.t*2.6+i*TAU/s.guard;
 drawRock({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,r:13,rot:a,golan:false});}
 const blink=s.inv>0&&s.inv<2&&Math.floor(G.t*14)%2===0;
 if(drag&&G.mode==="play"&&!s.dead){ctx.beginPath();ctx.arc(drag.px,drag.py,26,0,TAU);
@@ -1841,7 +1871,7 @@ ctx.moveTo(drag.px,drag.py-26);ctx.lineTo(s.x,s.y+26);
 ctx.strokeStyle="rgba(140,210,255,.22)";ctx.stroke();ctx.restore();}
 if(blink&&s.hurt<=0)ctx.globalAlpha=.72;
 drawShip(s.x,s.y,W>=700?.74:.58,s.tilt,s.hurt>0);ctx.globalAlpha=1;
-if(s.inv>2){ctx.beginPath();ctx.arc(s.x,s.y,38,0,TAU);
+if(s.invItem){ctx.beginPath();ctx.arc(s.x,s.y,38,0,TAU);
 ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3;ctx.stroke();}}
 for(const p of G.parts){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
 ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);}
@@ -1851,7 +1881,9 @@ ctx.fillRect(0,0,W,H);}
 if(G.mode==="play"&&$("settings").hidden&&(!G.paused||G.liftPaused))drawHUD();
 if(G.paused&&G.mode==="play"){ctx.fillStyle="rgba(2,4,10,.5)";ctx.fillRect(0,0,W,H);
 if(G.liftPaused){ctx.fillStyle="#ffd9dc";ctx.font="900 26px system-ui";ctx.textAlign="center";
-ctx.shadowColor="#ff1626";ctx.shadowBlur=16;ctx.fillText("PAUSED",W/2,H*.42);
+ctx.shadowColor="#ff1626";ctx.shadowBlur=16;
+ctx.font="900 14px system-ui";ctx.fillStyle="#ff4652";ctx.fillText("S T A R S K U L L",W/2,H*.42-38);
+ctx.font="900 26px system-ui";ctx.fillStyle="#ffd9dc";ctx.fillText("PAUSED",W/2,H*.42);
 ctx.font="800 15px system-ui";ctx.fillStyle="#ffb9be";ctx.fillText("touch to keep flying",W/2,H*.42+30);ctx.shadowBlur=0;}}}
 
 /* Photo backdrop behind panel pages so every screen carries the
@@ -1893,7 +1925,7 @@ poly([[0,-gs*.62],[gs*.20,gs*.30],[-gs*.13,gs*.44]],"rgba(190,220,250,.06)","rgb
 line([0,-gs*.62],[gs*.02,gs*.36],"rgba(230,246,255,.28)",.8);
 ctx.restore();}
 /* red diamond crystals round skull + mid-field, mock */
-const gems=[[.20,.405,11],[.80,.39,10],[.13,.52,12],[.68,.60,11],[.435,.625,10],
+const gems=[[.20,.405,11],[.80,.39,10],[.10,.565,12],[.68,.60,11],[.435,.625,10],
 [.335,.655,9],[.72,.645,9],[.255,.60,8],[.865,.545,9],[.60,.52,8]];
 for(let i=0;i<gems.length;i++){const d=gems[i];
 const gx=W*d[0],gy=H*d[1]+Math.sin(G.t*1.3+i*2.3)*3,gs=d[2]*u;
@@ -1926,7 +1958,7 @@ k%2?"rgba(255,150,165,.75)":"rgba(255,70,95,.9)",1.3);}
 ctx.fillStyle="rgba(255,235,240,.95)";ctx.beginPath();ctx.arc(bx2,by2,2.1,0,TAU);ctx.fill();
 ctx.restore();}
 /* segmented red boss bar under skull, mock chevron ends + glow */
-const bw=Math.min(W*.50,skullH*1.31),bx=sx-bw/2,by=H*.471;
+const bw=Math.min(W*.44,skullH*1.31),bx=sx-bw/2,by=H*.460;
 ctx.save();ctx.shadowColor="rgba(255,25,50,.9)";ctx.shadowBlur=13;
 ctx.fillStyle="rgba(60,2,8,.9)";ctx.fillRect(bx,by-6,bw,12);
 ctx.strokeStyle="rgba(255,80,95,.95)";ctx.lineWidth=1.4;ctx.strokeRect(bx,by-6,bw,12);
@@ -1936,8 +1968,8 @@ poly([[bx-11,by],[bx,by-6],[bx,by+6]],"rgba(120,4,16,.9)","rgba(255,80,95,.9)",1
 poly([[bx+bw+11,by],[bx+bw,by-6],[bx+bw,by+6]],"rgba(120,4,16,.9)","rgba(255,80,95,.9)",1.2);
 ctx.restore();
 /* ice rocks + tetra, mock mid-field, bigger/brighter */
-const deco=[[.865,.52,52,"crystalB"],[.11,.61,50,"crystalR"],[.195,.685,58,"asteroid"],
-[.875,.625,40,"crystalR"],[.09,.50,34,"crystalB"],[.90,.70,44,"asteroid"],
+const deco=[[.905,.585,42,"crystalB"],[.11,.61,50,"crystalR"],[.195,.685,58,"asteroid"],
+[.875,.625,40,"crystalR"],[.065,.575,30,"crystalB"],[.90,.70,44,"asteroid"],
 [.125,.375,28,"crystalB"],[.875,.385,28,"crystalR"]];
 for(let i=0;i<deco.length;i++){const d=deco[i];
 drawPhoto(d[3],W*d[0],H*d[1]+Math.sin(G.t+i*2.1)*3,d[2]*u,false,Math.sin(G.t*.5+i)*.22,.95);}
@@ -2009,7 +2041,7 @@ wingL:!!(G.ship&&G.ship.wingL),wingR:!!(G.ship&&G.ship.wingR),
 engDmg:!!(G.ship&&G.ship.engDmg),fireMode,fireSide,fireHeld,liftGrace:!!liftTimer})};
 if(q.get("auto")){const out=[];const A=(n,c)=>out.push(n+":"+(c?"PASS":"FAIL"));
 startRun(1,0);for(let i=0;i<90;i++)update(1/30);
-A("manual-no-autofire",G.bullets.length===0);
+A("auto-no-finger-no-fire",G.bullets.length===0);
 pressFire();A("manual-tap-fires",G.bullets.length===2);releaseFire();
 for(let i=0;i<9;i++){pressFire();releaseFire();}A("fire-rate-limited",G.bullets.length===2);
 fireMode="hold";G.bullets=[];G.ship.fireT=0;let maxB=0;
@@ -2017,7 +2049,12 @@ pressFire();for(let i=0;i<31;i++){update(1/30);maxB=Math.max(maxB,G.bullets.leng
 A("hold-fire-repeats",maxB>=4);releaseFire();
 fireMode="tap";G.bullets=[];G.ship.fireT=0;maxB=0;
 pressFire();for(let i=0;i<31;i++){update(1/30);maxB=Math.max(maxB,G.bullets.length);}
-A("tap-mode-single-volley",maxB===2);releaseFire();fireMode="hold";
+A("tap-mode-single-volley",maxB===2);releaseFire();
+fireMode="auto";G.bullets=[];G.ship.fireT=0;maxB=0;drag={id:99,px:0,py:0,tx:G.ship.x,ty:G.ship.y};
+for(let i=0;i<31;i++){update(1/30);maxB=Math.max(maxB,G.bullets.length);}
+A("auto-drag-fires",maxB>=4);drag=null;G.bullets=[];G.ship.fireT=0;
+for(let i=0;i<31;i++)update(1/30);
+A("auto-lift-stops",G.bullets.length===0);
 {const cvEl=$("game"),sx0=G.ship.x,sy0=G.ship.y;
 const pe=(ty,x,y)=>cvEl.dispatchEvent(new PointerEvent(ty,
 {pointerId:7,clientX:x,clientY:y,bubbles:true}));
@@ -2028,12 +2065,15 @@ pe("pointermove",160,-2000);A("drag-fullscreen-top",G.ship.y===46);
 pe("pointerup",160,560);A("lift-grace-not-paused",!G.paused&&!!liftTimer);}
 G.ship.x=innerWidth/2;G.ship.y=innerHeight-178;cancelLiftGrace();
 A("no-pause-btn",!document.getElementById("pauseBtn"));
+G.ship.inv=999; /* stationary test ship: survival is not what waves-score tests */
 for(let i=0;i<810;i++){if(i%10===0){pressFire();releaseFire();}update(1/30);}
 A("waves-score",G.score>0);A("ship-alive",!G.ship.dead);
 A("area1-type",AREAS[0].type==="space");A("area14-space",AREAS[13].type==="space");
 A("areas-21",AREAS.length===21);
 startBoss();A("boss",!!G.boss&&G.boss.fam==="Olleyus");
-for(let i=0;i<300;i++){if(i%10===0){pressFire();releaseFire();}update(1/30);}A("boss-fires",G.ebullets.length>=0);
+G.ship.inv=999;let maxEB=0;
+for(let i=0;i<300;i++){if(i%10===0){pressFire();releaseFire();}update(1/30);maxEB=Math.max(maxEB,G.ebullets.length);}
+A("boss-fires",maxEB>0);
 if(!G.boss)startBoss();const hp0=G.boss.hp;hurtBoss(40,true);A("laser-reflect",!!G.boss&&G.boss.hp>hp0-40);
 hurtBoss(99999);A("boss-down",!G.boss);
 for(let i=0;i<10;i++)update(1/30);
@@ -2050,6 +2090,10 @@ hurtBoss(99999);areaCleared();A("win",G.mode==="finish");
 startRun(3,0);G.ship.shield=0;G.ship.inv=0;
 hurtShip();G.ship.inv=0;hurtShip();G.ship.inv=0;hurtShip();G.ship.inv=0;hurtShip();
 A("death",G.ship.dead===1);
+startRun(20,300000);startBoss();hurtBoss(99999);
+A("queue-breather",G.phase==="waves"&&G.areaT>40&&G.queue.length===4);
+startRun(1,0);applyCapsule("A");A("guard-30s",G.ship.guard===3&&G.ship.guardT===30);
+applyCapsule("I");A("inv-8s",G.ship.inv===8&&G.ship.invItem===true);
 const d=document.createElement("div");d.id="testOut";d.textContent=out.join(" ");
 d.style.cssText="position:fixed;z-index:99;background:#000;color:#0f0;font:15px monospace;padding:8px;max-width:96vw";
 document.body.appendChild(d);}
