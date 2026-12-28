@@ -157,6 +157,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 </div></section>
 
 <section class="screen" id="pause" hidden><div class="panel">
+<div style="letter-spacing:6px;font-weight:900;color:#ff4652;font-size:15px;margin-bottom:6px">STARSKULL</div>
 <h2>PAUSED</h2><p id="pauseText"></p>
 <button class="bigBtn" id="resumeBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> KEEP FLYING</button>
 <button class="ghostBtn" id="pauseSetBtn">Settings</button>
@@ -459,15 +460,19 @@ warn(true);sfx.alarm();setTimeout(()=>warn(false),2400);
 banner(fam==="Gloire"?"GLOIRE":fam.toUpperCase()+(vr?" "+vr:""),BOSS_TIP[fam],2200);
 const hpBase={Olleyus:42,Robayon:36+vr*9,Gerdi:62,Gleynius:80,Gloire:250}[fam];
 const hp=hpBase*Math.sqrt(diff());
-G.boss={fam,vr,x:CX,y:-110,ty:fam==="Gloire"?Math.min(H*.30,300):Math.min(H*.235,240),
-t:0,hp,maxhp:hp,r:fam==="Gloire"?Math.min(W*.38,230):68,fireT:1.5,flash:0,phase:0,
+G.boss={fam,vr,x:CX,y:-140,ty:fam==="Gloire"?Math.min(H*.30,300):Math.min(H*.235,240),
+t:0,hp,maxhp:hp,r:{Olleyus:104,Robayon:150,Gerdi:86,Gleynius:112,Gloire:Math.min(W*.38,230)}[fam],
+hw:{Olleyus:122,Robayon:168,Gerdi:88,Gleynius:120,Gloire:Math.min(W*.47,285)}[fam],
+hh:{Olleyus:64,Robayon:72,Gerdi:84,Gleynius:80,Gloire:Math.min(W*.38,230)*.82}[fam],
+fireT:1.5,flash:0,phase:0,
 beamT:0,beamX:0,beamWarn:0,sats:[],dead:false};
 if(fam==="Olleyus"||fam==="Gleynius")
 for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*TAU/3,hp:8});}
 function startHalfBoss(){const A=AREAS[G.area-1];if(!A.half)return;
 const fam=A.half[0],vr=A.half[1];banner(fam.toUpperCase()+" "+vr,"mid-boss — bonus points!",1600);
 const hp=26*Math.sqrt(diff());
-G.boss={fam,vr,x:CX,y:-90,ty:Math.min(H*.22,225),t:0,hp,maxhp:hp,r:56,fireT:1.6,
+G.boss={fam,vr,x:CX,y:-110,ty:Math.min(H*.22,225),t:0,hp,maxhp:hp,r:82,
+hw:fam==="Olleyus"?96:126,hh:fam==="Olleyus"?52:56,fireT:1.6,
 flash:0,phase:0,beamT:0,beamX:0,beamWarn:0,sats:[],dead:false,half:true};
 if(fam==="Olleyus")for(let i=0;i<3;i++)G.boss.sats.push({a:i*TAU/3,hp:12});}
 function bossDown(){const b=G.boss;sfx.boom(true);G.shake=16;G.flash=.5;G.kills++;
@@ -686,8 +691,8 @@ if(r.golan)dropCapsule(r.x,r.y,true);
 else if(r.r>34)for(let i=0;i<2;i++)G.rocks.push({x:r.x+rnd(-18,18),y:r.y,
 vx:rnd(-72,72),vy:rnd(92,152),r:r.r*.55,rot:rnd(0,TAU),vr:rnd(-1.4,1.4),hp:2,golan:false});}
 break;}
-if(b.life>0&&G.boss){const bs=G.boss,rr=bs.fam==="Gloire"?bs.r*.8:bs.r;
-if(Math.hypot(bs.x-b.x,bs.y-b.y)<rr){hurtBoss(b.dmg,b.laser);
+if(b.life>0&&G.boss){const bs=G.boss;
+if(((b.x-bs.x)/(bs.hw||bs.r))**2+((b.y-bs.y)/(bs.hh||bs.r))**2<1){hurtBoss(b.dmg,b.laser);
 if(!b.laser)b.life=0;explode(b.x,b.y,3,"#ffd9dc");}}}
 G.bullets=G.bullets.filter(b=>b.life>0&&b.y>-45&&b.y<H+45&&b.x>-45&&b.x<PW+45);
 for(const b of G.ebullets){b.x+=b.vx*dt;b.y+=b.vy*dt;
@@ -699,7 +704,7 @@ G.caps=G.caps.filter(c=>!c.dead&&c.y<H+32);}
 function updateBoss(dt){const b=G.boss;if(!b)return;const s=G.ship;
 b.t+=dt;if(b.flash>0)b.flash-=dt;
 b.y+=(b.ty-b.y)*Math.min(1,dt*1.35);
-const sway=b.fam==="Gloire"?.05:(AREAS[G.area-1].type==="fortress"?.14:.20);
+const sway={Gloire:.035,Robayon:.045,Olleyus:.09,Gleynius:.085,Gerdi:.15}[b.fam]||.12;
 b.x=CX+Math.sin(b.t*(b.fam==="Gerdi"?.72:.55))*(W-RAIL)*sway;
 for(const st of b.sats)st.a+=dt*(b.fam==="Gleynius"?1.5:1.1);
 if(b.beamWarn>0){b.beamWarn-=dt;
@@ -710,7 +715,7 @@ b.fireT-=dt;
 if(b.fireT>0||b.y<b.ty-34){bossCollide(b,s);return;}
 const d=diff();
 if(b.fam==="Olleyus"){b.fireT=1.55;
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*88,sy=b.y+Math.sin(st.a)*55;
+for(const st of b.sats){const sx=b.x+Math.cos(st.a)*112,sy=b.y+Math.sin(st.a)*66;
 const a=Math.atan2(s.y-sy,s.x-sx);
 G.ebullets.push({x:sx,y:sy,vx:Math.cos(a)*172,vy:Math.sin(a)*172,r:5,dead:false});}
 if(!b.half)G.enemies.push(mkE("dart",b.x,b.y+52,{}));}
@@ -727,7 +732,7 @@ else if(b.vr===2){G.enemies.push(mkE("diver",b.x-46,b.y+42,{ph:1}));
 G.enemies.push(mkE("diver",b.x+46,b.y+42,{ph:3}));}
 else for(let i=0;i<3;i++)G.enemies.push(mkE("dart",b.x+(i-1)*58,b.y+46,{}));}
 else if(b.fam==="Gleynius"){b.fireT=1.65;
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*98,sy=b.y+Math.sin(st.a)*62;
+for(const st of b.sats){const sx=b.x+Math.cos(st.a)*126,sy=b.y+Math.sin(st.a)*72;
 G.ebullets.push({x:sx,y:sy,vx:0,vy:435,r:6,laserB:true,dead:false});}
 if(b.vr===2)for(let i=0;i<3;i++)G.ebullets.push({x:b.x+(i-1)*72,y:b.y+52,
 vx:(i-1)*62,vy:152,r:9,mine:true,dead:false});}
@@ -740,7 +745,7 @@ G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*196,vy:Math.sin(a)*196,r:6,d
 if(Math.random()<.55)G.enemies.push(mkE("tetra",b.x+rnd(-95,95),b.y+b.r*.62,{}));}}
 bossCollide(b,s);}
 function bossCollide(b,s){if(s&&!s.dead&&
-Math.hypot(b.x-s.x,b.y-s.y)<(b.fam==="Gloire"?b.r*.68:b.r)+15)hurtShip();}
+((s.x-b.x)/((b.hw||b.r)+10))**2+((s.y-b.y)/((b.hh||b.r)+10))**2<1)hurtShip();}
 
 /* ===== ART — own triangulated wireframe mesh (mock quality bar,
    original geometry; the mock image itself is never used) ===== */
@@ -1055,11 +1060,185 @@ if(r.golan){const pu=1+Math.sin(G.t*7)*.14;
 poly(P(r.x,r.y,[[0,-10],[7.5,0],[0,10],[-7.5,0]],pu,G.t*1.6),
 "rgba(255,240,240,.92)","#ff2438",1.6);
 ctx.beginPath();ctx.arc(r.x,r.y,3.1,0,TAU);ctx.fillStyle="#ff2438";ctx.fill();}}
+/* Boss variety (James Dec 27 last-10%): the skull is Gloire ONLY.
+   Every other family gets its own hull, directionally like the
+   originals — Robayon the giant wide battleship (original AREA 04
+   entering-base shot: huge oval hull + central tower), Olleyus a
+   ring cruiser with orbiting satellites, Gerdi a tall carrier with
+   exhaust/missile pods, Gleynius an angular laser platform.
+   Gloire keeps the mock skull, mounted as the prow of the giant
+   blue/red winged battleship from the original AREA 20 shot. */
+function bossFacet(x,y,pts,fill,edge){poly(P(x,y,pts),fill,edge,1.4);}
+function drawBossCore(x,y,r,f){const cg=ctx.createRadialGradient(x,y,1,x,y,r);
+cg.addColorStop(0,"#fff2f2");cg.addColorStop(.45,"#ff2438");
+cg.addColorStop(1,"rgba(255,0,32,0)");ctx.fillStyle=cg;
+ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();
+ctx.beginPath();ctx.arc(x,y,r*.52+Math.sin(G.t*6)*1.6,0,TAU);
+ctx.strokeStyle=f?"#fff":"#ffd9dc";ctx.lineWidth=1.4;ctx.stroke();}
+function drawBossSats(b,f,rx,ry){for(const st of b.sats){
+const sx=b.x+Math.cos(st.a)*rx,sy=b.y+Math.sin(st.a)*ry;
+line([b.x,b.y],[sx,sy],"rgba(255,150,160,.35)",1);
+poly(P(sx,sy,[[0,-17],[15,12],[-15,12]],1,st.a),
+f?"rgba(255,238,230,.92)":"rgba(255,154,124,.42)",f?"#fff":"#ffb9a0",1.6);
+poly(P(sx,sy,[[0,-17],[15,12],[0,2]],1,st.a),
+f?"#fff":"rgba(255,220,200,.32)",null);
+ctx.beginPath();ctx.arc(sx,sy,4.8,0,TAU);ctx.fillStyle="#ff3348";ctx.fill();}}
+function drawRobayon(b,f){const x=b.x,y=b.y,s=b.half?.74:1;
+ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);
+/* giant oval battleship hull, red dithered armour like original */
+const hull=[[-168,6],[-148,-34],[-96,-58],[-38,-66],[38,-66],[96,-58],
+[148,-34],[168,6],[142,40],[84,58],[30,64],[-30,64],[-84,58],[-142,40]];
+bossFacet(x,y,hull,f?"rgba(235,240,255,.9)":"rgba(96,18,26,.94)",f?"#fff":"#ff5560");
+bossFacet(x,y,[[-148,-34],[-96,-58],[-38,-66],[0,-30],[-70,-6],[-128,8]],
+f?"#fff":"rgba(178,34,44,.85)",f?"#fff":"rgba(255,150,158,.7)");
+bossFacet(x,y,[[148,-34],[96,-58],[38,-66],[0,-30],[70,-6],[128,8]],
+f?"#fff":"rgba(140,24,36,.88)",f?"#fff":"rgba(255,150,158,.7)");
+bossFacet(x,y,[[-128,8],[-70,-6],[0,26],[70,-6],[128,8],[84,58],[30,64],[-30,64],[-84,58]],
+f?"rgba(255,255,255,.85)":"rgba(64,10,18,.92)",f?"#fff":"rgba(255,120,130,.55)");
+/* armour panel seams + portholes */
+for(let i=-5;i<=5;i++){if(!i)continue;
+line([x+i*26,y-52+Math.abs(i)*7],[x+i*30,y+50-Math.abs(i)*5],
+f?"#fff":"rgba(255,140,150,.34)",1);}
+for(let i=0;i<14;i++){const px=x-132+i*20.3,py=y+22+Math.sin(i*1.7)*9;
+ctx.fillStyle=i%3?"rgba(255,196,96,.9)":"rgba(150,225,255,.9)";
+ctx.fillRect(px,py,5,3);}
+/* central tower / bridge */
+bossFacet(x,y,[[-26,-64],[-16,-96],[16,-96],[26,-64],[18,-34],[-18,-34]],
+f?"#fff":"rgba(52,64,96,.96)",f?"#fff":"#9fd0ff");
+bossFacet(x,y,[[-16,-96],[16,-96],[10,-74],[-10,-74]],
+f?"#fff":"rgba(120,170,225,.5)",f?"#fff":"#dcf0ff");
+line([x,y-96],[x,y-116],f?"#fff":"#ff8a92",2);
+ctx.beginPath();ctx.arc(x,y-119,4+Math.sin(G.t*7)*1.2,0,TAU);
+ctx.fillStyle="#ff2438";ctx.fill();
+for(let i=-2;i<=2;i++){ctx.fillStyle="rgba(170,228,255,.95)";
+ctx.fillRect(x+i*9-2.5,y-88,5,4);}
+/* turrets: count grows with Robayon type, barrels angled down-out */
+const nt=1+b.vr;
+for(let i=0;i<nt;i++){const tx=x+(i-(nt-1)/2)*52,ty=y+34;
+bossFacet(tx,ty,[[-15,-9],[15,-9],[10,9],[-10,9]],
+f?"#fff":"rgba(70,84,120,.97)",f?"#fff":"#b9dcff");
+const dir=tx<x?-1:tx>x?1:0;
+line([tx,ty+6],[tx+dir*17,ty+30],f?"#fff":"#ff8a92",4);
+line([tx,ty+6],[tx+dir*17,ty+30],f?"#fff":"#ffd9dc",1.6);}
+/* spike launchers under the hull — its signature weapon */
+for(let i=0;i<b.vr+1;i++){const sx=x+(i-b.vr/2)*30;
+poly([[sx-7,y+58],[sx+7,y+58],[sx,y+84]],
+f?"#fff":"rgba(255,85,96,.55)","#ff8a92",1.4);}
+drawBossCore(x,y-8,17,f);ctx.restore();}
+function drawOlleyus(b,f){const x=b.x,y=b.y,s=b.half?.78:1;
+ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.translate(-x,-y);
+/* light cruiser: crescent ring hull around a domed core */
+for(const sd of[-1,1]){
+bossFacet(x,y,[[sd*18,-44],[sd*86,-58],[sd*122,-18],[sd*108,34],[sd*58,52],[sd*24,26],[sd*52,-6],[sd*30,-30]],
+f?"rgba(255,244,230,.92)":"rgba(150,74,30,.94)",f?"#fff":"#ff9a5c");
+bossFacet(x,y,[[sd*86,-58],[sd*122,-18],[sd*74,-2],[sd*52,-30]],
+f?"#fff":"rgba(232,130,52,.85)",f?"#fff":"rgba(255,210,170,.75)");
+for(let i=0;i<4;i++){ctx.fillStyle="rgba(255,220,160,.92)";
+ctx.fillRect(x+sd*(58+i*16)-2.5,y+18-i*13,5,3);}}
+bossFacet(x,y,[[-34,-30],[34,-30],[46,22],[20,52],[-20,52],[-46,22]],
+f?"#fff":"rgba(84,52,66,.96)",f?"#fff":"#ffc9a0");
+ctx.beginPath();ctx.ellipse(x,y-30,30,17,0,Math.PI,TAU);
+ctx.fillStyle=f?"#fff":"rgba(255,170,110,.55)";ctx.fill();
+ctx.strokeStyle=f?"#fff":"#ffd9b0";ctx.lineWidth=1.6;ctx.stroke();
+line([x,y-47],[x,y-64],f?"#fff":"#ff9a5c",2);
+ctx.beginPath();ctx.arc(x,y-67,3.6+Math.sin(G.t*7)*1.1,0,TAU);
+ctx.fillStyle="#ffb060";ctx.fill();
+/* satellite launch bays */
+for(const sd of[-1,1])bossFacet(x+sd*40,y+44,[[-11,-7],[11,-7],[7,9],[-7,9]],
+f?"#fff":"rgba(60,40,54,.97)",f?"#fff":"#ff9a5c");
+drawBossCore(x,y+4,16,f);ctx.restore();
+drawBossSats(b,f,112,66);}
+function drawGerdi(b,f){const x=b.x,y=b.y;
+/* tall carrier: hangar mouth, exhaust, variant pods */
+bossFacet(x,y,[[-52,-72],[52,-72],[76,-16],[56,52],[24,72],[-24,72],[-56,52],[-76,-16]],
+f?"rgba(240,232,255,.92)":"rgba(66,36,104,.95)",f?"#fff":"#c98aff");
+bossFacet(x,y,[[-52,-72],[52,-72],[38,-34],[-38,-34]],
+f?"#fff":"rgba(140,92,210,.8)",f?"#fff":"rgba(230,205,255,.8)");
+bossFacet(x,y,[[-76,-16],[-38,-34],[-30,30],[-56,52]],
+f?"#fff":"rgba(96,54,150,.88)",f?"#fff":"rgba(201,138,255,.65)");
+bossFacet(x,y,[[76,-16],[38,-34],[30,30],[56,52]],
+f?"#fff":"rgba(80,44,128,.9)",f?"#fff":"rgba(201,138,255,.65)");
+for(let i=0;i<8;i++){ctx.fillStyle=i%3?"rgba(255,196,96,.9)":"rgba(190,240,255,.9)";
+ctx.fillRect(x-44+(i%4)*26,y-58+Math.floor(i/4)*13,6,3.4);}
+/* hangar mouth with lit interior + doors by variant */
+bossFacet(x,y,[[-30,-16],[30,-16],[24,44],[-24,44]],
+f?"#fff":"rgba(10,4,22,.97)",f?"#fff":"#e6c8ff");
+const hg=ctx.createRadialGradient(x,y+14,2,x,y+14,34);
+hg.addColorStop(0,"rgba(255,190,110,.85)");hg.addColorStop(1,"rgba(255,120,40,0)");
+ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(x,y+14,26,30,0,0,TAU);ctx.fill();
+for(let i=0;i<3;i++)line([x-24,y-2+i*15],[x+24,y-2+i*15],
+"rgba(201,138,255,.5)",1.2);
+if(b.vr===2)for(const sd of[-1,1]){ /* homing missile pods */
+bossFacet(x+sd*84,y+6,[[-13,-30],[13,-30],[16,26],[-16,26]],
+f?"#fff":"rgba(52,30,84,.97)",f?"#fff":"#c98aff");
+for(let i=0;i<3;i++){poly(P(x+sd*84,y+16+i*0,[[-5,10],[5,10],[0,26]]),
+"rgba(255,120,90,.8)","#ffb9a0",1.2);
+ctx.fillStyle="rgba(255,220,200,.95)";ctx.fillRect(x+sd*84-6,y-22+i*15,12,5);}}
+if(b.vr===3)for(const sd of[-1,1]){ /* ship-launch rails */
+line([x+sd*56,y+30],[x+sd*92,y+66],f?"#fff":"#c98aff",3);
+line([x+sd*50,y+44],[x+sd*82,y+76],f?"#fff":"rgba(201,138,255,.6)",2);}
+/* exhaust blast — Gerdi 1's signature, present on all */
+const fl=20+Math.sin(G.t*30)*8;
+const gr=ctx.createRadialGradient(x,y+72,2,x,y+72,52);
+gr.addColorStop(0,"rgba(255,242,218,.96)");gr.addColorStop(.4,"rgba(255,140,60,.62)");
+gr.addColorStop(1,"rgba(255,60,0,0)");ctx.fillStyle=gr;
+ctx.beginPath();ctx.ellipse(x,y+72+fl*.32,19,24+fl,0,0,TAU);ctx.fill();
+drawBossCore(x,y-44,14,f);}
+function drawGleynius(b,f){const x=b.x,y=b.y;
+/* angular laser platform: diamond fortress + twin laser satellites */
+bossFacet(x,y,[[0,-84],[88,-30],[118,26],[52,72],[-52,72],[-118,26],[-88,-30]],
+f?"rgba(232,250,255,.92)":"rgba(18,64,86,.95)",f?"#fff":"#6ce8ff");
+bossFacet(x,y,[[0,-84],[88,-30],[34,-8],[0,-40],[-34,-8],[-88,-30]],
+f?"#fff":"rgba(52,150,190,.82)",f?"#fff":"rgba(205,245,255,.8)");
+bossFacet(x,y,[[-118,26],[-34,-8],[0,44],[-52,72]],
+f?"#fff":"rgba(24,96,128,.9)",f?"#fff":"rgba(108,232,255,.6)");
+bossFacet(x,y,[[118,26],[34,-8],[0,44],[52,72]],
+f?"#fff":"rgba(16,76,104,.92)",f?"#fff":"rgba(108,232,255,.6)");
+for(const sd of[-1,1]){ /* side laser cannons angled down-out */
+bossFacet(x+sd*96,y+30,[[-16,-12],[16,-12],[11,13],[-11,13]],
+f?"#fff":"rgba(30,80,110,.97)",f?"#fff":"#a8f0ff");
+line([x+sd*96,y+40],[x+sd*122,y+82],f?"#fff":"#6ce8ff",4.4);
+line([x+sd*96,y+40],[x+sd*122,y+82],f?"#fff":"#eaffff",1.7);}
+for(let i=0;i<10;i++){ctx.fillStyle=i%3?"rgba(170,240,255,.92)":"rgba(255,196,96,.9)";
+ctx.fillRect(x-66+i*14.6,y+34+Math.abs(i-4.5)*3.4,5.4,3);}
+if(b.vr===2)for(let i=-1;i<=1;i++){ /* homing mine racks */
+const mx=x+i*44;poly(P(mx,y+78,[[0,-13],[11,0],[0,13],[-11,0]]),
+f?"#fff":"rgba(255,90,80,.5)","#ff8a92",1.5);
+ctx.beginPath();ctx.arc(mx,y+78,3.6,0,TAU);ctx.fillStyle="#ff3348";ctx.fill();}
+drawBossCore(x,y-2,17,f);
+drawBossSats(b,f,126,72);}
+function drawGloireHull(b,f){const x=b.x,y=b.y+6,r=b.r;
+/* giant winged battleship behind the skull — original AREA 20:
+   wide blue hull, red trim, long cannons angled down-out */
+for(const sd of[-1,1]){
+bossFacet(x,y,[[sd*r*.28,-r*.52],[sd*r*1.02,-r*.38],[sd*r*1.24,-r*.02],
+[sd*r*1.02,r*.34],[sd*r*.52,r*.46],[sd*r*.30,r*.10]],
+f?"rgba(235,242,255,.9)":"rgba(26,44,140,.95)",f?"#fff":"#ff5560");
+bossFacet(x,y,[[sd*r*.52,-r*.46],[sd*r*1.02,-r*.38],[sd*r*.84,-r*.04],[sd*r*.44,-r*.10]],
+f?"#fff":"rgba(52,84,210,.85)",f?"#fff":"rgba(255,150,158,.75)");
+bossFacet(x,y,[[sd*r*.30,r*.10],[sd*r*.52,r*.46],[sd*r*.86,r*.30],[sd*r*.60,r*.02]],
+f?"#fff":"rgba(16,28,96,.92)",f?"#fff":"rgba(255,120,130,.6)");
+for(let i=0;i<5;i++){ctx.fillStyle=i%2?"rgba(255,196,96,.92)":"rgba(160,228,255,.92)";
+ctx.fillRect(x+sd*(r*.52+i*r*.13)-3,y+r*.16+((i%2)*r*.07),6,3.6);}
+/* long cannon angled down-out, original silhouette */
+line([x+sd*r*.78,y+r*.26],[x+sd*r*1.22,y+r*.86],f?"#fff":"#ff5560",7);
+line([x+sd*r*.78,y+r*.26],[x+sd*r*1.22,y+r*.86],f?"#fff":"#ffd9dc",2.4);
+bossFacet(x+sd*r*.74,y+r*.22,[[-19,-14],[19,-14],[13,15],[-13,15]],
+f?"#fff":"rgba(40,58,120,.97)",f?"#fff":"#b9dcff");}
+/* keel under the skull jaw only — never a slab over the face */
+bossFacet(x,y,[[-r*.30,r*.34],[r*.30,r*.34],[r*.20,r*.66],[-r*.20,r*.66]],
+f?"rgba(235,242,255,.88)":"rgba(20,34,112,.94)",f?"#fff":"rgba(255,120,130,.8)");
+for(const sd of[-1,1]){ /* wing panel seams + second armour layer */
+bossFacet(x,y,[[sd*r*.62,-r*.30],[sd*r*1.08,-r*.20],[sd*r*.96,r*.10],[sd*r*.58,-r*.02]],
+f?"#fff":"rgba(70,110,235,.55)",f?"#fff":"rgba(255,170,178,.6)");
+for(let i=0;i<4;i++)line([x+sd*r*(.44+i*.18),y-r*.34+i*r*.05],
+[x+sd*r*(.52+i*.17),y+r*.30-i*r*.04],f?"#fff":"rgba(255,140,150,.4)",1.1);}}
 function drawBoss(b,mini){const f=b.flash>0;ctx.save();
 if(b.fam==="Gloire"){
 if(b.beamWarn>0){ctx.save();ctx.setLineDash([7,9]);
 line([b.x-b.r*.38,b.y-b.r*.10],[b.beamX,H],"rgba(255,80,92,.75)",2);ctx.restore();}
-drawSkull(b.x,b.y,b.r,f,.8+.2*Math.sin(G.t*5),true);
+drawGloireHull(b,f);
+drawSkull(b.x,b.y,b.r*.82,f,.8+.2*Math.sin(G.t*5),true);
 if(b.beamT>0){const ex=b.x-b.r*.38,ey=b.y-b.r*.10;
 const gr=ctx.createLinearGradient(ex,ey,b.beamX,H);
 gr.addColorStop(0,"rgba(255,238,238,.96)");gr.addColorStop(.25,"rgba(255,60,75,.75)");
@@ -1067,50 +1246,10 @@ gr.addColorStop(1,"rgba(255,30,50,.14)");
 poly([[ex-8,ey],[ex+8,ey],[b.beamX+28,H],[b.beamX-28,H]],gr,null);
 ctx.fillStyle="rgba(255,90,100,.3)";ctx.beginPath();
 ctx.ellipse(b.beamX,H-9,48,14,0,0,TAU);ctx.fill();}}
-else if(drawCell(11,b.x,b.y,228,228,f,Math.sin(G.t*1.4)*.04)){
-const cg=ctx.createRadialGradient(b.x,b.y+5,1,b.x,b.y+5,20);
-cg.addColorStop(0,"#fff2f2");cg.addColorStop(.45,"#ff2438");cg.addColorStop(1,"rgba(255,0,32,0)");
-ctx.fillStyle=cg;ctx.beginPath();ctx.arc(b.x,b.y+5,20,0,TAU);ctx.fill();
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*98,sy=b.y+Math.sin(st.a)*62;
-line([b.x,b.y],[sx,sy],"rgba(255,150,160,.35)",1);
-drawCell(6,sx,sy,46,46,f,st.a);}}
-else{
-const col={Olleyus:"#ff9a5c",Robayon:"#ff5560",Gerdi:"#c98aff",Gleynius:"#6ce8ff"}[b.fam];
-const hull=b.fam==="Olleyus"?[[-66,10],[-46,-26],[-16,-40],[16,-40],[46,-26],[66,10],[40,36],[14,46],[-14,46],[-40,36]]:
-b.fam==="Gerdi"?[[-40,-38],[40,-38],[58,4],[30,44],[10,54],[-10,54],[-30,44],[-58,4]]:
-b.fam==="Gleynius"?[[-62,-6],[-34,-42],[34,-42],[62,-6],[38,40],[12,50],[-12,50],[-38,40]]:
-[[-56,12],[-38,-34],[-12,-48],[12,-48],[38,-34],[56,12],[32,40],[11,50],[-11,50],[-32,40]];
-poly(P(b.x,b.y,hull),f?"rgba(225,238,255,.85)":"rgba(92,114,156,.38)",f?"#fff":col,2.1);
-poly(P(b.x,b.y,[hull[1],hull[2],[0,-6],hull[4]]),
-f?"rgba(255,255,255,.9)":"rgba(208,232,255,.26)",f?"#fff":"#dcf0ff",1.2);
-poly(P(b.x,b.y,[[0,-6],hull[5],[14,44],[-14,44]]),
-f?"rgba(240,248,255,.8)":"rgba(130,162,212,.22)",f?"#fff":"rgba(190,220,250,.7)",1.1);
-for(const sd of[-1,1]){
-poly(P(b.x+sd*64,b.y+20,[[0,-27],[17,18],[-10,25]],1,sd*.38),
-f?"rgba(225,238,255,.85)":"rgba(92,114,156,.38)",f?"#fff":col,1.7);
-line([b.x+sd*30,b.y-30],[b.x+sd*30,b.y+38],f?"#fff":"rgba(255,120,130,.55)",1.2);}
-if(b.fam==="Robayon")for(let i=0;i<b.vr;i++){const sx=b.x+(i-(b.vr-1)/2)*22;
-poly([[sx-6,b.y+42],[sx+6,b.y+42],[sx,b.y+64]],"rgba(255,85,96,.4)","#ff8a92",1.3);}
-if(b.fam==="Gerdi"){const fl=16+Math.sin(G.t*30)*7;
-const gr=ctx.createRadialGradient(b.x,b.y+52,2,b.x,b.y+52,44);
-gr.addColorStop(0,"rgba(255,240,215,.95)");gr.addColorStop(.4,"rgba(255,140,60,.6)");
-gr.addColorStop(1,"rgba(255,60,0,0)");ctx.fillStyle=gr;
-ctx.beginPath();ctx.ellipse(b.x,b.y+52+fl*.3,17,20+fl,0,0,TAU);ctx.fill();}
-poly(P(b.x,b.y+10,[[-21,-15],[21,-15],[14,22],[-14,22]]),
-f?"rgba(255,225,228,.9)":"rgba(255,60,80,.32)",f?"#fff":"#ff8a92",1.7);
-const cg=ctx.createRadialGradient(b.x,b.y+5,1,b.x,b.y+5,17);
-cg.addColorStop(0,"#fff2f2");cg.addColorStop(.45,"#ff2438");cg.addColorStop(1,"rgba(255,0,32,0)");
-ctx.fillStyle=cg;ctx.beginPath();ctx.arc(b.x,b.y+5,17,0,TAU);ctx.fill();
-ctx.beginPath();ctx.arc(b.x,b.y+5,9+Math.sin(G.t*6)*1.6,0,TAU);
-ctx.strokeStyle="#ffd9dc";ctx.lineWidth=1.4;ctx.stroke();
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*(b.fam==="Gleynius"?98:88),
-sy=b.y+Math.sin(st.a)*(b.fam==="Gleynius"?62:55);
-line([b.x,b.y],[sx,sy],"rgba(255,150,160,.35)",1);
-poly(P(sx,sy,[[0,-16],[14,11],[-14,11]],1,st.a),
-f?"rgba(255,238,230,.9)":"rgba(255,154,124,.38)",f?"#fff":"#ffb9a0",1.6);
-poly(P(sx,sy,[[0,-16],[14,11],[0,2]],1,st.a),
-f?"#fff":"rgba(255,220,200,.3)",null);
-ctx.beginPath();ctx.arc(sx,sy,4.6,0,TAU);ctx.fillStyle="#ff3348";ctx.fill();}}
+else if(b.fam==="Robayon")drawRobayon(b,f);
+else if(b.fam==="Olleyus")drawOlleyus(b,f);
+else if(b.fam==="Gerdi")drawGerdi(b,f);
+else drawGleynius(b,f);
 ctx.restore();
 if(mini)return;
 }
@@ -1317,7 +1456,7 @@ line([0,-26],[0,19],col,1);
 for(const sd of[-1,1])poly([[sd*7,10],[sd*13,12],[sd*13,20],[sd*7,20]],
 dmgE?"rgba(255,36,56,.85)":"rgba(96,146,205,.4)",dmgE?red:col,1.3);
 ctx.restore();}
-function drawBossMini(b,x,y){ctx.save();ctx.translate(x,y);ctx.scale(.58,.58);ctx.translate(-b.x,-b.y);
+function drawBossMini(b,x,y){ctx.save();ctx.translate(x,y);ctx.scale(.4,.4);ctx.translate(-b.x,-b.y);
 const keep={beamWarn:b.beamWarn,beamT:b.beamT,flash:b.flash};
 b.beamWarn=0;b.beamT=0;b.flash=0;drawBoss(b,true);
 b.beamWarn=keep.beamWarn;b.beamT=keep.beamT;b.flash=keep.flash;ctx.restore();}
