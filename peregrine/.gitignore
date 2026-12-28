@@ -1,0 +1,9 @@
+# build outputs: regenerate with the scripts
+ship/*.npz
+ship/paint_*.png
+ship/paint_preview.jpg
+ship/*.log
+ship/jobs_*.json
+assets/
+out/
+__pycache__/

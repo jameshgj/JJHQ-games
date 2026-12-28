@@ -1,12 +1,13 @@
 import puppeteer from 'puppeteer-core';
 import fs from 'fs';
-const N=+process.argv[2]||96, fps=24, dir='/home/claude/work/out/film';
+const N=+process.argv[2]||96, fps=24, dir=process.env.FILM_DIR||'/home/claude/work/out/film';
 fs.mkdirSync(dir,{recursive:true});
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 const p=await b.newPage();
 p.on('pageerror',e=>console.log('[pageerror]',e.message));
-await p.goto('file:///home/claude/work/photoreal/index.html');
+const pg=process.env.PAGE||new URL('./photoreal/index.html',import.meta.url).href;
+await p.goto(/^(file|https?):/.test(pg)?pg:'file://'+pg);
 await p.waitForFunction('window.__ready===true',{timeout:60000});
 await p.evaluate(()=>window.__simInit());
 const t=Date.now();

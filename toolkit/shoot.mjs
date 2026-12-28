@@ -7,7 +7,9 @@ const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless
 const p=await b.newPage();
 p.on('console',m=>console.log('[page]',m.text()));
 p.on('pageerror',e=>console.log('[pageerror]',e.message));
-await p.goto('file:///home/claude/work/photoreal/index.html');
+// PAGE picks the harness: a path or URL. Default is the cutaway renderer beside this script.
+const pg=process.env.PAGE||new URL('./photoreal/index.html',import.meta.url).href;
+await p.goto(/^(file|https?):/.test(pg)?pg:'file://'+pg);
 await p.waitForFunction('window.__ready===true',{timeout:60000});
 const t=Date.now();
 const list=Array.isArray(args)?args:[args];
