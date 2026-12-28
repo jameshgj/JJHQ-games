@@ -616,7 +616,7 @@ try{cv.setPointerCapture(e.pointerId)}catch(err){}});
 cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id||!G.ship)return;
 const s=G.ship,dx=e.clientX-drag.px,dy=e.clientY-drag.py;
 drag.px=e.clientX;drag.py=e.clientY;
-if(!s.dead){s.x=clamp(s.x+dx,26,PW-26);s.y=clamp(s.y+dy,H*.32,H-112);
+if(!s.dead){s.x=clamp(s.x+dx,26,PW-26);s.y=clamp(s.y+dy,46,H-112);
 drag.tx=s.x;drag.ty=s.y;}
 s.tilt=clamp(s.tilt+dx*.005,-.34,.34);});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null;
@@ -656,7 +656,7 @@ if(keys.arrowright||keys.d){s.x+=spd*dt;s.tilt=clamp(s.tilt+dt*1.6,-.34,.34);}
 if(keys.arrowup||keys.w)s.y-=spd*dt;
 if(keys.arrowdown||keys.s)s.y+=spd*dt;
 const minX=A.type==="fortress"?58:26;
-s.x=clamp(s.x,26,PW-26);s.y=clamp(s.y,H*.32,H-112);
+s.x=clamp(s.x,26,PW-26);s.y=clamp(s.y,46,H-112);
 if(!s.dead){s.fireT-=dt;
 if((fireMode==="hold"||s.fUp)&&fireHeld&&s.fireT<=0)volley();}
 if(G.phase==="waves"){G.areaT+=dt;G.waveT-=dt;
@@ -1995,6 +1995,7 @@ const pe=(ty,x,y)=>cvEl.dispatchEvent(new PointerEvent(ty,
 pe("pointerdown",100,600);A("drag-no-jump",G.ship.x===sx0&&G.ship.y===sy0);
 pe("pointermove",160,560);
 A("drag-relative-1to1",Math.round(G.ship.x-sx0)===60&&Math.round(G.ship.y-sy0)===-40);
+pe("pointermove",160,-2000);A("drag-fullscreen-top",G.ship.y===46);
 pe("pointerup",160,560);A("lift-grace-not-paused",!G.paused&&!!liftTimer);}
 G.ship.x=innerWidth/2;G.ship.y=innerHeight-178;cancelLiftGrace();
 A("no-pause-btn",!document.getElementById("pauseBtn"));
