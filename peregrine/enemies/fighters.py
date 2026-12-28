@@ -22,16 +22,19 @@ os.makedirs(BUILD, exist_ok=True)
 # Local frame: +Y is the nose, X the span, Z up, metres.
 # fus rows: (y, half width, top z, bottom z).  wing poly: half planform, first edge is the leading edge.
 KIT = {
-    'dart': dict(                                   # red: a needle body, cropped delta, a long lance on each wingtip
-        color=(0.40, 0.022, 0.018), dark=0.36, accent=(0.60, 0.58, 0.54), light=(1.0, 0.045, 0.02), seed=8,
-        fus=[(-4.8, 0.42, 0.36, -0.30), (-2.2, 0.60, 0.52, -0.42), (0.6, 0.58, 0.60, -0.40), (2.6, 0.42, 0.46, -0.30), (4.4, 0.20, 0.22, -0.16), (5.6, 0.03, 0.04, -0.03)], p=2.3,
-        wings=[dict(poly=[(0.45, 1.9), (3.6, -2.6), (3.75, -3.7), (2.3, -3.3), (0.45, -3.9)], t=(0.16, 0.045), z0=-0.06, dz=-0.025)],
-        caps=[dict(a=(3.68, -3.9, -0.15), b=(3.68, 1.2, -0.15), r=0.115, k=0.05, mat='metal'),
-              dict(a=(0.86, -4.7, -0.02), b=(0.86, 0.7, -0.02), r=0.37, k=0.16)],
-        carve=[dict(a=(0.90, 0.25, -0.02), b=(0.90, 1.5, -0.02), r=0.27)],
-        fins=[dict(poly=[(-4.6, 0.0), (-2.1, 0.0), (-3.6, 1.55), (-4.5, 1.55)], x=0.80, z=0.28, cant=24, t=0.05)],
-        canopy=((0, 2.25, 0.47), (0.30, 1.05, 0.27)), nozzles=[(0.0, -4.8, 0.03, 0.34)],
-        guns=[], nav=(3.68, -3.6, -0.15), frame=12.0, number='07'),
+    'dart': dict(                                   # red: a needle body between two long forward blades, twin canted fins, missiles on the wingtips
+        color=(0.33, 0.012, 0.010), accent=(0.58, 0.57, 0.55), light=(1.0, 0.03, 0.015), seed=8,
+        fus=[(-4.8, 0.40, 0.34, -0.30), (-2.2, 0.56, 0.50, -0.40), (0.6, 0.54, 0.58, -0.38), (2.6, 0.38, 0.44, -0.28), (4.4, 0.17, 0.20, -0.14), (5.9, 0.02, 0.03, -0.02)], p=1.9,
+        wings=[dict(poly=[(0.45, 2.3), (1.45, 0.9), (1.62, 1.3), (1.95, 4.9), (2.42, 0.5), (3.9, -2.3), (4.15, -3.7), (2.7, -3.25), (0.45, -3.9)],
+                    le=((0.45, 2.3), (3.9, -2.3)), t=(0.15, 0.04), z0=-0.06, dz=-0.03)],
+        caps=[dict(a=(0, -4.2, 0.46), b=(0, 0.9, 0.52), r=0.17, k=0.06),
+              dict(a=(4.14, -3.9, -0.16), b=(4.14, -1.3, -0.16), r=0.07, k=0.03, mat='metal')],
+        boxes=[dict(c=(0.94, -1.9, 0.0), h=(0.40, 2.8, 0.34), r=0.09, k=0.05)],
+        carve_boxes=[dict(c=(0.96, 0.7, 0.0), h=(0.29, 0.8, 0.23), r=0.04)], carve=[],
+        fins=[dict(poly=[(-4.6, 0.0), (-2.2, 0.0), (-3.9, 1.75), (-4.8, 1.75)], x=0.98, z=0.30, cant=26, t=0.05)],
+        canopy=((0, 2.3, 0.45), (0.29, 1.05, 0.27)), nozzles=[(0.94, -4.7, 0.0, 0.30)],
+        guns=[], missiles=[(4.14, -4.3, -1.5, -0.03)], antennas=[(0, -1.0, 0.70), (0, -3.0, 0.66)],
+        nav=(3.75, -2.25, -0.13), lights=[(0.50, 0.3), (0.0, -2.6), (2.9, -2.2)], mark=(0.55, 1.25), frame=12.5, number='07'),
     'scout': dict(                                  # orange: a round crew pod under a big bubble, an engine pod each side
         color=(0.60, 0.110, 0.012), dark=0.30, accent=(0.035, 0.035, 0.04), light=(1.0, 0.40, 0.04), seed=11,
         fus=[(-3.0, 0.80, 0.72, -0.58), (-1.0, 1.22, 0.98, -0.80), (1.2, 1.14, 0.94, -0.76), (2.8, 0.64, 0.52, -0.48), (3.5, 0.06, 0.04, -0.10)], p=2.2,
@@ -40,7 +43,7 @@ KIT = {
         carve=[dict(a=(2.3, 1.1, 0.08), b=(2.3, 2.8, 0.08), r=0.47)],
         fins=[dict(poly=[(-2.8, 0.0), (-1.1, 0.0), (-2.2, 1.05), (-2.85, 1.05)], x=2.3, z=0.62, cant=10, t=0.05)],
         canopy=((0, 1.50, 0.60), (0.84, 1.36, 0.56)), nozzles=[(2.3, -2.8, 0.08, 0.50)],
-        guns=[(0.42, 2.8, -0.50, 1.0)], nav=(2.92, -0.6, 0.08), frame=10.0, number='23'),
+        guns=[(0.42, 2.8, -0.50, 1.0)], nav=(2.92, -0.6, 0.08), lights=[(1.5, 0.5), (0.0, -2.2), (2.3, -2.2)], mark=(0.5, 1.2), frame=10.0, number='23'),
     'diver': dict(                                  # purple: a drooped beak and wings swept forward, built to stoop
         color=(0.165, 0.050, 0.400), dark=0.42, accent=(0.62, 0.06, 0.40), light=(0.10, 0.24, 1.0), seed=29,
         fus=[(-5.0, 0.55, 0.42, -0.34), (-2.0, 0.84, 0.66, -0.46), (1.0, 0.74, 0.70, -0.46), (3.2, 0.50, 0.52, -0.42), (5.0, 0.24, 0.20, -0.44), (6.0, 0.04, -0.22, -0.40)], p=2.4,
@@ -50,7 +53,7 @@ KIT = {
         carve=[dict(a=(1.10, -1.45, 0.14), b=(1.10, -0.2, 0.14), r=0.31)],
         fins=[dict(poly=[(-4.9, 0.0), (-2.7, 0.0), (-4.1, 1.45), (-4.95, 1.45)], x=1.06, z=0.48, cant=32, t=0.05)],
         canopy=((0, 2.45, 0.58), (0.36, 1.2, 0.30)), nozzles=[(1.06, -5.1, 0.14, 0.38)],
-        guns=[], nav=(4.52, 1.0, -0.44), frame=13.0, number='41'),
+        guns=[], nav=(4.52, 1.0, -0.44), lights=[(0.6, 0.6), (0.0, -3.0), (3.0, -0.6)], mark=(0.55, 1.2), frame=13.0, number='41'),
 }
 
 
@@ -108,7 +111,7 @@ def build(kind, vox=0.026):
         d2 = d2[:, :, None].astype(np.float32); dzw = np.abs(Z - zm[:, :, None].astype(np.float32)) - t2[:, :, None].astype(np.float32)
         rr = 0.02
         dw = np.sqrt(np.maximum(d2 + rr, 0) ** 2 + np.maximum(dzw + rr, 0) ** 2) + np.minimum(np.maximum(d2 + rr, dzw + rr), 0) - rr
-        d = smin(d, dw, 0.16)
+        d = smin(d, dw, 0.07)
 
     def capsule(a, b, r):
         a = np.array(a); b = np.array(b); ba = b - a
@@ -117,6 +120,12 @@ def build(kind, vox=0.026):
         return (np.sqrt((px - ba[0] * h) ** 2 + (py - ba[1] * h) ** 2 + (pz - ba[2] * h) ** 2) - r).astype(np.float32)
     for cp in c['caps']:
         d = smin(d, capsule(cp['a'], cp['b'], cp['r']), cp.get('k', 0.14))
+
+    def rbox(c_, h_, r_):
+        qx, qy, qz = np.abs(ax - c_[0]) - h_[0] + r_, np.abs(Y - c_[1]) - h_[1] + r_, np.abs(Z - c_[2]) - h_[2] + r_
+        return (np.sqrt(np.maximum(qx, 0) ** 2 + np.maximum(qy, 0) ** 2 + np.maximum(qz, 0) ** 2) + np.minimum(np.maximum(qx, np.maximum(qy, qz)), 0) - r_).astype(np.float32)
+    for bx in c.get('boxes', []):                                   # square-sided engine trunks
+        d = smin(d, rbox(bx['c'], bx['h'], bx['r']), bx.get('k', 0.05))
     for f in c['fins']:                                             # canted fins, thinning toward the tip
         ca, sa = math.cos(math.radians(f['cant'])), math.sin(math.radians(f['cant']))
         i0, i1 = np.searchsorted(xs, f['x'] - 1.0), np.searchsorted(xs, f['x'] + 1.6)
@@ -133,6 +142,8 @@ def build(kind, vox=0.026):
         d[sl] = smin(d[sl], dfin.astype(np.float32), 0.08)
     for cv in c['carve']:                                           # open intakes
         d = np.maximum(d, -capsule(cv['a'], cv['b'], cv['r']))
+    for bx in c.get('carve_boxes', []):
+        d = np.maximum(d, -rbox(bx['c'], bx['h'], bx['r']))
     v, f, n, _ = measure.marching_cubes(d, level=0.0, spacing=(vox, vox, vox))
     v += np.array([xs[0], ys[0], zs[0]], np.float32); n = -n; v[:, 0] = np.maximum(v[:, 0], 0)
     p0, p1, p2 = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
@@ -144,11 +155,26 @@ def build(kind, vox=0.026):
 
 
 # ------------------------------------------------------------------ paint
+def plating(XX, YY, u, v, su, sv, RT, seed=0):
+    """Armour laid in separate plates: returns, per pixel, distance to the plate edge (m), three random numbers
+    for the plate, and the position inside it (m from its centre). Some plates are split in two for a mix of sizes."""
+    iu = np.floor(u).astype(np.int32)
+    v = v + 0.5 * (iu & 1)
+    iv = np.floor(v).astype(np.int32)
+    split = RT[(iu * 13 + seed) % 1024, (iv * 29 + 7) % 1024] < 0.38
+    v2 = np.where(split, v * 2, v); iv2 = np.floor(v2).astype(np.int32) + split * 5000
+    svv = np.where(split, sv / 2, sv).astype(np.float32)
+    fu = (u - iu).astype(np.float32); fv = (v2 - np.floor(v2)).astype(np.float32)
+    ed = np.minimum(np.minimum(fu, 1 - fu) * su, np.minimum(fv, 1 - fv) * svv)
+    h1 = RT[(iu * 7 + seed * 3) % 1024, (iv2 * 11 + 3) % 1024]; h2 = RT[(iu * 17 + 5) % 1024, (iv2 * 5 + seed) % 1024]; h3 = RT[(iu * 3 + 11) % 1024, (iv2 * 23 + 1) % 1024]
+    return ed, h1, h2, h3, (fu - 0.5) * su, (fv - 0.5) * svv, su * np.ones_like(svv), svv
+
+
 def paint(kind):
     import cv2
     import cairocffi as cairo
     c = KIT[kind]; ext = extents(c)
-    PX = 0.01
+    PX = 0.006
     X1, Y0, Y1 = ext['X1'], ext['Y0'], ext['Y1']; X0 = -X1
     W, H = int(round((X1 - X0) / PX)), int(round((Y1 - Y0) / PX))
     rng = np.random.default_rng(c['seed'])
@@ -170,23 +196,41 @@ def paint(kind):
     dwing = np.full((H, W), 1e9, np.float32)
     for wg in c['wings']:
         dwing = np.minimum(dwing, sd_poly(AX, YY, wg['poly']).astype(np.float32))
-    a, b = c['wings'][0]['poly'][0], c['wings'][0]['poly'][1]
+    a, b = c['wings'][0].get('le', (c['wings'][0]['poly'][0], c['wings'][0]['poly'][1]))
     ex, ey = b[0] - a[0], b[1] - a[1]; le_len = math.hypot(ex, ey); ex /= le_len; ey /= le_len
-    s_al = (AX - a[0]) * ex + (YY - a[1]) * ey                    # along the leading edge
-    s_pp = (AX - a[0]) * ey - (YY - a[1]) * ex                    # distance behind it
-    dle = seg_dist(AX, YY, a, b).astype(np.float32)
+    s_al = (AX - a[0]) * ex + (YY - a[1]) * ey
+    s_pp = (AX - a[0]) * ey - (YY - a[1]) * ex
     dcp = np.full((H, W), 1e9, np.float32); dcm = np.full((H, W), 1e9, np.float32)
     for cp in c['caps']:
         dd = (seg_dist(AX, YY, cp['a'][:2], cp['b'][:2]) - cp['r']).astype(np.float32)
         if cp.get('mat') == 'metal': dcm = np.minimum(dcm, dd)
         else: dcp = np.minimum(dcp, dd)
+    for bx in c.get('boxes', []):
+        dcp = np.minimum(dcp, np.maximum(AX - bx['c'][0] - bx['h'][0], np.maximum(bx['c'][0] - bx['h'][0] - AX, np.abs(YY - bx['c'][1]) - bx['h'][1])).astype(np.float32))
     body = np.minimum(dfus, dcp)
     d_on = np.minimum(np.minimum(body, dwing), dcm)
-    on = aa(d_on - 0.03); near = aa(d_on - 0.12)
+    on = aa(d_on - 0.03)
     onwing = (dwing < 0) & (body > 0)
+    # distance in from the outline of the wing: its outer strip is the leading and trailing edge metal
+    dedge = -np.minimum(dwing, 0)
 
-    col = np.zeros((H, W, 3), np.float32); rough = np.full((H, W), 0.50, np.float32); height = np.full((H, W), 0.5, np.float32)
-    metal = np.zeros((H, W), np.float32); glow = np.zeros((H, W), np.float32)
+    BASE = np.array(c['color'], np.float32)
+    RT = rng.random((1024, 1024)).astype(np.float32)
+    u = np.where(onwing, s_pp / 0.84, YY / 0.90); v = np.where(onwing, s_al / 1.5, AX / 0.52)
+    ed, h1, h2, h3, lu, lv, su, sv = plating(XX, YY, u + onwing * 40, v, np.where(onwing, 0.84, 0.90).astype(np.float32), np.where(onwing, 1.5, 0.52).astype(np.float32), RT, c['seed'])
+    GAP = 0.009
+    gap = aa(ed - GAP, 0.005) * on
+    rise = np.clip((ed - GAP) / 0.010, 0, 1)
+    level = np.floor(h2 * 3)
+    kind_p = np.where(h1 < 0.05, 1, np.where(h1 < 0.085, 2, 0))               # 0 painted, 1 dark armour, 2 pale accent
+    tone = 0.86 + 0.24 * h3 + 0.10 * (noise(1.6, 3, 1) - 0.5)
+    col = BASE[None, None, :] * tone[..., None]
+    col = np.where((kind_p == 1)[..., None], np.array([0.030, 0.030, 0.034], np.float32) * (0.7 + 0.8 * h3)[..., None], col)
+    col = np.where((kind_p == 2)[..., None], np.array(c['accent'], np.float32) * (0.75 + 0.4 * h3)[..., None], col).astype(np.float32)
+    rough = (0.26 + 0.20 * h2 + np.where(kind_p == 1, 0.12, 0.0)).astype(np.float32)
+    metal = np.where(kind_p == 1, 0.55, 0.0).astype(np.float32)
+    height = (0.08 + rise * (0.42 + 0.16 * level - 0.08)).astype(np.float32)
+    glow = np.zeros((H, W), np.float32)
     S = dict(col=col, rough=rough, metal=metal, height=height)
 
     def put(mask, cc=None, r=None, m=None, h=None):
@@ -198,53 +242,59 @@ def paint(kind):
         if m is not None: S['metal'] = S['metal'] * (1 - mask) + m * mask
         if h is not None: S['height'] = S['height'] * (1 - mask) + h * mask
 
-    # ---- two tones in hard-edged splinters, the way aggressor squadrons paint (cells round random points)
-    BASE = np.array(c['color'], np.float32)
-    n_s = 11; sx_ = rng.uniform(X0, X1, n_s); sy_ = rng.uniform(Y0, Y1, n_s); st = (np.arange(n_s) % 2 == 0)
-    best = np.full((H, W), 1e9, np.float32); lab = np.zeros((H, W), bool)
-    for i in range(n_s):
-        dd = (XX - sx_[i]) ** 2 * 0.55 + (YY - sy_[i]) ** 2
-        m_ = dd < best; best = np.where(m_, dd, best); lab = np.where(m_, st[i], lab)
-    # ---- skin panels: rows parallel to the leading edge on the wing, frames and stringers on the body
-    u = np.where(onwing, s_pp / 0.62, YY / 0.80); v = np.where(onwing, s_al / 0.95, AX / 0.46)
-    iu = np.floor(u).astype(np.int32); v = v + 0.5 * (iu & 1); iv = np.floor(v).astype(np.int32)
-    RT = rng.random((1024, 1024)).astype(np.float32)
-    pr = RT[(iu + onwing * 37) % 1024, (iv * 7 + (XX > 0) * 131) % 1024]
-    tone = 0.84 + 0.30 * pr + 0.12 * (noise(1.6, 3, 1) - 0.5)
-    fade = 1.0 + 0.22 * np.clip(noise(2.2, 3, 2) - 0.5, 0, 1)          # sun-chalked patches lift toward pale
-    two = np.where(lab, c['dark'], 1.0).astype(np.float32)
-    base = BASE[None, None, :] * (tone * two)[..., None]
-    base = base * (2 - fade)[..., None] + (fade - 1)[..., None] * (BASE.mean() * 1.6)
-    S['col'] = base.astype(np.float32).copy()
-    fu, fv = u - np.floor(u), v - np.floor(v)
-    edge = np.minimum(np.minimum(fu, 1 - fu) * np.where(onwing, 0.62, 0.80), np.minimum(fv, 1 - fv) * np.where(onwing, 0.95, 0.46))
-    line = aa(edge - 0.005, 0.004) * on
-    put(line * 0.85, cc=BASE * 0.10, r=0.65, h=0.20)
-    rivet = aa(np.abs(edge - 0.028) - 0.004, 0.003) * (((s_al * 29 + AX * 17 + YY * 23) % 1.0) < 0.5) * on
-    put(rivet * (1 - line) * 0.6, cc=base * 0.7, h=0.44)
-    # ---- dark erosion strips on the leading edges, control-surface hinge lines
-    put(aa(dle - 0.11) * aa(dwing - 0.02), cc=np.array([0.028, 0.030, 0.034]) * (0.8 + 0.5 * noise(0.3, 3, 4))[..., None], r=0.55)
-    te = c['wings'][0]['poly']
-    dte = np.minimum.reduce([seg_dist(AX, YY, te[i], te[i + 1]) for i in range(2, len(te) - 1)]).astype(np.float32)
-    put(aa(np.abs(dte - 0.55) - 0.007, 0.004) * (dwing < -0.05) * (body > 0.1), cc=BASE * 0.06, h=0.12)
-    # ---- bare metal: lances and pods flagged as metal, intake lips, hot section at the tail
+    inplate = aa(GAP + 0.03 - ed, 0.006)                                       # well inside a plate
+    big = (su > 0.5) & (sv > 0.4)
+    # hatches: a framed door let into about one plate in six
+    hd = np.maximum(np.abs(lu) - su * 0.26, np.abs(lv) - sv * 0.27)
+    hm = (h3 > 0.80) & big
+    put(aa(np.abs(hd) - 0.006, 0.004) * hm * inplate, cc=(0.012, 0.012, 0.014), r=0.8, h=0.18)
+    for cu in (-1, 1):
+        for cv_ in (-1, 1):
+            put(aa(np.hypot(lu - cu * su * 0.215, lv - cv_ * sv * 0.225) - 0.011, 0.004) * hm * inplate, cc=(0.10, 0.10, 0.11), r=0.3, m=0.9, h=0.62)
+    # louvred vents on a few plates
+    vm = (h3 > 0.62) & (h3 < 0.70) & big
+    vd = np.maximum(np.abs(lu) - su * 0.24, np.abs(lv) - sv * 0.30)
+    slat = (((lu / 0.05) % 1.0) < 0.48)
+    put(aa(vd, 0.004) * vm * inplate * slat, cc=(0.006, 0.006, 0.007), r=0.9, h=0.10)
+    put(aa(np.abs(vd) - 0.007, 0.004) * vm * inplate, cc=(0.16, 0.16, 0.17), r=0.35, m=0.9, h=0.60)
+    # a fastener at each plate corner, and rows of them along the long edges
+    cd = np.hypot(np.abs(lu) - (su * 0.5 - 0.055), np.abs(lv) - (sv * 0.5 - 0.055))
+    put(aa(cd - 0.012, 0.004) * on, cc=(0.09, 0.09, 0.10), r=0.3, m=0.9, h=0.75)
+    row = aa(np.abs(ed - 0.045) - 0.006, 0.004) * ((((lu + lv) / 0.085) % 1.0) < 0.36) * on
+    put(row * 0.8, cc=S['col'] * 0.55, h=0.34)
+    # stencilled lines of lettering on a few plates
+    sm = (h3 > 0.30) & (h3 < 0.40) & big
+    dash = (RT[(np.floor(lu / 0.012).astype(np.int32) * 5 + np.floor(lv / 0.06).astype(np.int32) * 131) % 1024, (np.floor(h1 * 900)).astype(np.int32) % 1024] > 0.45)
+    for k_, yy in enumerate((0.10, 0.04)):
+        put(aa(np.abs(lv - sv * yy) - 0.012, 0.004) * (np.abs(lu) < su * (0.28 - 0.08 * k_)) * dash * sm * inplate * 0.85, cc=(0.62, 0.60, 0.56))
+    # gaps between plates: dark, rough, with dirt creeping out of them
+    put(gap, cc=(0.006, 0.006, 0.007), r=0.9, m=0.0)
+    dirt = np.clip((ed - GAP) / 0.06, 0, 1)
+    S['col'] *= (0.62 + 0.38 * dirt)[..., None] ** np.where(gap[..., None] > 0.5, 0.0, 1.0)
+    # leading and trailing edges: a strip of bare dark metal, bright where it is worn
     hn = noise(0.4, 4, 9, aniso=(0.3, 2.0))
-    ti = np.stack([0.36 + 0.10 * hn, 0.35 + 0.09 * hn, 0.34 + 0.08 * hn], -1)
-    put(aa(dcm - 0.01), cc=ti, r=0.30, m=0.95)
+    ti = np.stack([0.30 + 0.10 * hn, 0.29 + 0.09 * hn, 0.28 + 0.08 * hn], -1)
+    strip = aa(dedge - 0.09, 0.008) * (dwing < 0.0) * (body > 0.03)
+    put(strip, cc=ti * 0.55, r=0.32, m=0.95, h=0.55)
+    put(aa(dcm - 0.01), cc=ti, r=0.28, m=0.95, h=0.5)
     for cv in c['carve']:
         lip = aa(np.abs(seg_dist(AX, YY, cv['a'][:2], cv['b'][:2]) - cv['r'] - 0.035) - 0.04, 0.01) * (YY > cv['a'][1] + 0.25)
         put(lip, cc=ti * 1.2, r=0.22, m=0.95)
+    for bx in c.get('carve_boxes', []):
+        lip = aa(np.abs(np.maximum(np.abs(AX - bx['c'][0]) - bx['h'][0], 0)) - 0.10, 0.01) * (np.abs(YY - (bx['c'][1] + bx['h'][1])) < 0.10)
+        put(lip * on, cc=ti * 1.2, r=0.22, m=0.95)
     for (nx, ny, nz, nr) in c['nozzles']:
-        k = np.clip((ny + 1.1 - YY) / 1.1, 0, 1) * aa(np.abs(AX - nx) - nr - 0.12, 0.08) * on
-        tint = np.stack([0.26 + 0.08 * hn, 0.22 + 0.06 * hn, 0.30 + 0.12 * hn], -1)
-        put(k, cc=ti * 0.8 * (1 - k[..., None]) + tint * k[..., None], r=0.32, m=0.9)
-    # ---- formation lights: thin strips in the squadron colour, one along each leading edge, two down the spine
+        k = np.clip((ny + 1.0 - YY) / 1.0, 0, 1) * aa(np.abs(AX - nx) - nr - 0.14, 0.08) * on
+        tint = np.stack([0.24 + 0.08 * hn, 0.20 + 0.06 * hn, 0.28 + 0.12 * hn], -1)
+        put(k * (1 - gap), cc=ti * 0.8 * (1 - k[..., None]) + tint * k[..., None], r=0.30, m=0.9)
+    # the well round the canopy
     cy, cr = c['canopy']
-    glow = np.maximum(glow, onwing * aa(np.abs(s_pp - 0.24) - 0.011, 0.006) * (s_al > 0.12 * le_len) * (s_al < 0.80 * le_len))
-    glow = np.maximum(glow, aa(np.abs(AX - 0.17) - 0.009, 0.006) * (YY < cy[1] - cr[1] - 0.15) * (YY > fy[0] + 0.9) * (dfus < -0.05))
-    coam = aa(np.hypot((AX - cy[0]) / (cr[0] + 0.07), (YY - cy[1]) / (cr[1] + 0.09)) - 1.0, 0.02)                 # dark coaming under and round the glass
-    put(coam, cc=(0.012, 0.012, 0.014), r=0.6)
-    put(glow, cc=np.array(c['light']) * 0.6, r=0.25)
+    put(aa(np.hypot((AX - cy[0]) / (cr[0] + 0.07), (YY - cy[1]) / (cr[1] + 0.09)) - 1.0, 0.02), cc=(0.012, 0.012, 0.014), r=0.6, m=0.0, h=0.3)
+    # small lights, as real craft carry: a lamp in a dark bezel
+    for (lx, ly) in c.get('lights', []):
+        dl = np.hypot(AX - lx, YY - ly)
+        put(aa(dl - 0.085, 0.006), cc=(0.02, 0.02, 0.022), r=0.4, m=0.8, h=0.7)
+        g_ = aa(dl - 0.055, 0.006); glow = np.maximum(glow, g_); put(g_, cc=np.array(c['light']) * 0.5, r=0.2, m=0.0)
 
     # ---- markings
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H); cx = cairo.Context(surf)
@@ -262,72 +312,78 @@ def paint(kind):
         cx.new_path(); cx.set_source_rgb(*rgb); cx.set_line_width(er * 0.16); cx.arc(ex_, ey_, er, 0, 2 * math.pi); cx.stroke()
         cx.rectangle(ex_ - er * 1.35, ey_ - er * 0.14, er * 2.7, er * 0.28); cx.fill()
 
-    PALE = (0.66, 0.64, 0.60); ACC = c['accent']
+    PALE = (0.66, 0.64, 0.60)
     mid = lambda t_, back: (a[0] + ex * le_len * t_ + ey * back, a[1] + ey * le_len * t_ - ex * back)
-    if kind == 'dart':
-        for sx in (-1, 1):                                          # a pale band across each wing, parallel to the leading edge
-            cx.new_path(); cx.set_source_rgb(*ACC)
-            p0, p1, p2, p3 = mid(0.22, 0.95), mid(0.92, 0.95), mid(0.92, 1.62), mid(0.22, 1.62)
-            cx.move_to(sx * p0[0], p0[1]); cx.line_to(sx * p1[0], p1[1]); cx.line_to(sx * p2[0], p2[1]); cx.line_to(sx * p3[0], p3[1]); cx.close_path(); cx.fill()
-        cx.new_path(); cx.set_source_rgb(0.02, 0.02, 0.022)          # anti-glare panel ahead of the windscreen
-        cx.move_to(-0.20, 3.2); cx.line_to(0.20, 3.2); cx.line_to(0.08, 4.9); cx.line_to(-0.08, 4.9); cx.close_path(); cx.fill()
-        DK = (0.10, 0.012, 0.010); q = mid(0.60, 1.285)
-        text(c['number'], -q[0] + 0.42, q[1] + 0.21, 0.48, rgb=DK, spacing=0.04); emblem(q[0], q[1], 0.23, DK)
+    q = mid(*c.get('mark', (0.55, 1.3)))
+    text(c['number'], -q[0] + 0.40, q[1] + 0.2, 0.50, rgb=PALE, spacing=0.04); emblem(q[0], q[1], 0.25, PALE)
+    cx.new_path(); cx.set_source_rgb(0.015, 0.015, 0.017)            # anti-glare panel ahead of the windscreen
+    y_a = cy[1] + cr[1] + 0.05; w_a = cr[0] * 0.8
+    cx.move_to(-w_a, y_a); cx.line_to(w_a, y_a); cx.line_to(w_a * 0.35, y_a + 1.5); cx.line_to(-w_a * 0.35, y_a + 1.5); cx.close_path(); cx.fill()
+    if kind == 'scout':
         for sx in (-1, 1):
-            cx.set_source_rgb(0.30, 0.02, 0.02); cx.rectangle(sx * 3.68 - 0.13, 0.55, 0.26, 0.22); cx.fill()
-    elif kind == 'scout':
-        cx.new_path(); cx.set_source_rgb(0.02, 0.02, 0.022)
-        cx.move_to(-0.52, 2.55); cx.line_to(0.52, 2.55); cx.line_to(0.20, 3.45); cx.line_to(-0.20, 3.45); cx.close_path(); cx.fill()
-        for sx in (-1, 1):
-            cx.set_source_rgb(*ACC); cx.rectangle(sx * 1.5 - 0.42, -1.9, 0.84, 2.7); cx.fill()     # black walkway on each stub wing
             for k in range(7):                                      # hazard band round each pod: yellow and black
                 cx.set_source_rgb(*((0.62, 0.42, 0.02) if k % 2 else (0.02, 0.02, 0.022)))
                 cx.rectangle(sx * 2.3 - 0.66 + k * 0.19, 0.10, 0.19, 0.30); cx.fill()
-            cx.set_source_rgb(*PALE); cx.rectangle(sx * 2.3 - 0.66, -1.55, 1.32, 0.22); cx.fill()
-        text(c['number'], 0.42, -1.35, 0.60, rgb=(0.03, 0.03, 0.035), spacing=0.05); emblem(0.0, -2.35, 0.30, (0.03, 0.03, 0.035))
-    else:
-        for sx in (-1, 1):                                          # a thin bright stripe behind each leading edge
-            cx.new_path(); cx.set_source_rgb(*ACC)
-            p0, p1, p2, p3 = mid(0.10, 0.58), mid(0.97, 0.58), mid(0.97, 0.80), mid(0.10, 0.80)
-            cx.move_to(sx * p0[0], p0[1]); cx.line_to(sx * p1[0], p1[1]); cx.line_to(sx * p2[0], p2[1]); cx.line_to(sx * p3[0], p3[1]); cx.close_path(); cx.fill()
-        cx.new_path(); cx.set_source_rgb(0.02, 0.02, 0.022)
-        cx.move_to(-0.22, 3.6); cx.line_to(0.22, 3.6); cx.line_to(0.10, 5.3); cx.line_to(-0.10, 5.3); cx.close_path(); cx.fill()
-        text(c['number'], -1.55, -1.75, 0.58, rgb=PALE, spacing=0.05); emblem(2.15, -1.45, 0.32, PALE)
-    for sx in (-1, 1):                                              # small stencils every aircraft carries
-        text('NO STEP', sx * (a[0] + 1.3) + 0.25, a[1] + ey * 1.3 - 1.1, 0.075, rgb=PALE)
-        cx.set_source_rgb(0.62, 0.42, 0.02); cx.set_line_width(0.012)
-        cx.rectangle(sx * (cy[0] + cr[0] + 0.16) - 0.09, cy[1] - 0.25, 0.18, 0.12); cx.stroke()
     buf = np.frombuffer(surf.get_data(), np.uint8).reshape(H, W, 4).astype(np.float32) / 255.0
     ma = buf[..., 3]
     mrgb = np.where(ma[..., None] > 1e-4, buf[..., 2::-1] / np.maximum(ma[..., None], 1e-4), 0)
     mrgb = np.where(mrgb <= 0.04045, mrgb / 12.92, ((mrgb + 0.055) / 1.055) ** 2.4)
-    ma = ma * (0.74 + 0.26 * (noise(0.07, 3, 31) > 0.33)) * on * (1 - glow) * (dcm > 0.02)
+    ma = ma * (0.70 + 0.30 * (noise(0.06, 3, 31) > 0.36)) * on * (1 - glow) * (dcm > 0.02) * (1 - gap)
     col = S['col'] * (1 - ma[..., None]) + mrgb * ma[..., None] * (0.85 + 0.3 * noise(0.8, 3, 33))[..., None]
-    col = col * (1 - 0.5 * line[..., None] * ma[..., None])          # panel lines show through the markings
-    # ---- wear: soot back from the intakes and guns and round the tail, streaks trailing aft, chipped leading edges
+    # ---- wear: paint chipped back to metal along plate edges, soot, streaks trailing aft
+    chip = (noise(0.035, 3, 61) > 0.60) * aa(ed - GAP - 0.022, 0.006) * (1 - gap) * on * (S['metal'] < 0.5)
+    chip = np.maximum(chip, (noise(0.05, 3, 62) > 0.55) * aa(dedge - 0.16, 0.02) * (dwing < 0) * (body > 0.03) * (1 - strip))
+    col = col * (1 - chip[..., None]) + np.array([0.42, 0.42, 0.43]) * chip[..., None]
+    metal = np.maximum(S['metal'], chip * 0.95); rough = S['rough'] * (1 - chip) + 0.28 * chip
     soot = np.zeros((H, W), np.float32)
     for cv in c['carve']:
-        soot = np.maximum(soot, 0.35 * np.exp(-((AX - cv['a'][0]) / (cv['r'] * 1.3)) ** 2) * np.clip(1 - (cv['a'][1] - YY) / 3.2, 0, 1) * (YY < cv['a'][1]))
-    soot = np.maximum(soot, 0.55 * np.clip((fy[0] + 1.0 - YY) / 1.0, 0, 1))
+        soot = np.maximum(soot, 0.3 * np.exp(-((AX - cv['a'][0]) / (cv['r'] * 1.3)) ** 2) * np.clip(1 - (cv['a'][1] - YY) / 3.2, 0, 1) * (YY < cv['a'][1]))
+    soot = np.maximum(soot, 0.6 * np.clip((fy[0] + 1.1 - YY) / 1.1, 0, 1))
     soot = np.clip(soot * (0.5 + 1.0 * noise(0.15, 3, 41)), 0, 1) * on * (1 - glow)
     col = col * (1 - 0.8 * soot[..., None]) + np.array([0.02, 0.018, 0.016]) * 0.25 * soot[..., None]
-    S['rough'] = np.clip(S['rough'] + 0.2 * soot, 0, 1)
-    streak = noise(0.5, 4, 51, aniso=(0.10, 6.0))
-    grime = 1.0 - 0.28 * np.clip(noise(1.4, 4, 52) - 0.35, 0, 1) - 0.24 * np.clip(streak - 0.45, 0, 1) * 2
+    rough = np.clip(rough + 0.3 * soot, 0, 1)
+    streak = noise(0.5, 4, 51, aniso=(0.08, 6.0))
+    grime = 1.0 - 0.30 * np.clip(noise(1.4, 4, 52) - 0.35, 0, 1) - 0.30 * np.clip(streak - 0.45, 0, 1) * 2
     col *= np.where(glow > 0.3, 1.0, grime)[..., None]
-    chip = (noise(0.05, 3, 61) > 0.72) * near * aa(dle - 0.09) * aa(dwing - 0.02) * 0.8
-    col = col * (1 - chip[..., None]) + np.array([0.38, 0.38, 0.39]) * chip[..., None]
-    metal = np.maximum(S['metal'], chip * 0.9)
+    rough = np.clip(rough + 0.25 * np.clip(streak - 0.5, 0, 1) + 0.10 * (noise(0.02, 2, 71) - 0.5), 0.05, 1)
 
     to_srgb = lambda a_: np.where(np.clip(a_, 0, 1) <= 0.0031308, np.clip(a_, 0, 1) * 12.92, 1.055 * np.power(np.clip(a_, 0, 1), 1 / 2.4) - 0.055)
     P = os.path.join(BUILD, kind)
     cv2.imwrite(P + '_col.png', (to_srgb(col)[..., ::-1] * 255 + 0.5).astype(np.uint8))
-    cv2.imwrite(P + '_aux.png', (np.stack([metal, np.clip(S['height'], 0, 1), np.clip(S['rough'], 0, 1)], -1) * 255 + 0.5).astype(np.uint8))   # R rough, G height, B metal
-    cv2.imwrite(P + '_aux2.png', (np.stack([glow, on, np.zeros_like(on)], -1) * 255 + 0.5).astype(np.uint8))                                # G on, B lights
+    cv2.imwrite(P + '_aux.png', (np.stack([metal, np.clip(S['height'], 0, 1), np.clip(rough, 0, 1)], -1) * 255 + 0.5).astype(np.uint8))   # R rough, G height, B metal
+    cv2.imwrite(P + '_aux2.png', (np.stack([glow, on, gap], -1) * 255 + 0.5).astype(np.uint8))                                               # R gaps, G on, B lights
     prev = to_srgb(col * on[..., None] + glow[..., None] * np.array(c['light']))
     cv2.imwrite(P + '_paint_preview.jpg', cv2.resize((prev[..., ::-1] * 255).astype(np.uint8), (W // 2, H // 2), interpolation=cv2.INTER_AREA))
     json.dump(dict(X0=X0, X1=X1, Y0=Y0, Y1=Y1), open(P + '_paint.json', 'w'))
     print(kind, 'paint', W, H)
+
+
+def side_tile():
+    """A tileable sheet of the same plating for flanks, fins and bellies, laid on by box projection.
+    R = plate tone, G = height, B = roughness, and a second image with the gaps and bare metal."""
+    import cv2
+    N, SZ = 1024, 5.12; PX = SZ / N
+    rng = np.random.default_rng(77); RT = rng.random((1024, 1024)).astype(np.float32)
+    x = ((np.arange(N) + 0.5) * PX).astype(np.float32); XX, YY = np.meshgrid(x, x)
+    nu, nv = 6, 10; su, sv = SZ / nu, SZ / nv
+    u = XX / su; iu = np.floor(u).astype(np.int32) % nu
+    v = YY / sv + 0.5 * (iu & 1); iv = np.floor(v).astype(np.int32) % nv
+    fu = u - np.floor(u); fv = v - np.floor(v)
+    ed = np.minimum(np.minimum(fu, 1 - fu) * su, np.minimum(fv, 1 - fv) * sv)
+    h1, h2, h3 = RT[iu * 7 + 3, iv * 11 + 5], RT[iu * 17 + 9, iv * 5 + 2], RT[iu * 3 + 1, iv * 23 + 7]
+    GAP = 0.009; gap = np.clip(0.5 - (ed - GAP) / 0.006, 0, 1); rise = np.clip((ed - GAP) / 0.010, 0, 1)
+    tone = (0.86 + 0.24 * h3) * (0.62 + 0.38 * np.clip((ed - GAP) / 0.06, 0, 1)); tone = np.where(h1 < 0.05, 0.14, tone) * (1 - gap) + 0.01 * gap
+    height = 0.08 + rise * (0.34 + 0.16 * np.floor(h2 * 3))
+    lu, lv = (fu - 0.5) * su, (fv - 0.5) * sv
+    bolt = np.clip(0.5 - (np.hypot(np.abs(lu) - (su * 0.5 - 0.055), np.abs(lv) - (sv * 0.5 - 0.055)) - 0.012) / 0.005, 0, 1)
+    nz = cv2.resize(rng.random((64, 64)).astype(np.float32), (N, N), interpolation=cv2.INTER_CUBIC)
+    chip = (cv2.resize(rng.random((256, 256)).astype(np.float32), (N, N), interpolation=cv2.INTER_CUBIC) > 0.60) * np.clip(0.5 - (ed - GAP - 0.022) / 0.006, 0, 1) * (1 - gap)
+    metal = np.maximum(np.maximum(bolt, chip), np.where(h1 < 0.05, 0.55, 0.0))
+    rough = np.clip(0.26 + 0.20 * h2 + 0.5 * gap + 0.1 * (nz - 0.5), 0, 1)
+    height = np.maximum(height, bolt * 0.75)
+    cv2.imwrite(os.path.join(BUILD, 'side_a.png'), (np.stack([rough, np.clip(height, 0, 1), np.clip(tone / 1.25, 0, 1)], -1) * 255 + 0.5).astype(np.uint8))   # R tone, G height, B rough
+    cv2.imwrite(os.path.join(BUILD, 'side_b.png'), (np.stack([np.zeros_like(gap), np.clip(metal, 0, 1), np.maximum(chip, bolt * 0.6)], -1) * 255 + 0.5).astype(np.uint8))   # R bare, G metal
+    print('side tile', N)
 
 
 # ------------------------------------------------------------------ small parts
@@ -364,45 +420,71 @@ def merge(ms):
     return np.vstack(V), np.vstack(F)
 
 
+def box_mesh(c, h):
+    V = [(c[0] + sx * h[0], c[1] + sy * h[1], c[2] + sz * h[2]) for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]
+    F = [(0, 2, 3), (0, 3, 1), (4, 5, 7), (4, 7, 6), (0, 1, 5), (0, 5, 4), (2, 6, 7), (2, 7, 3), (0, 4, 6), (0, 6, 2), (1, 3, 7), (1, 7, 5)]
+    return np.array(V, np.float32), np.array(F, np.int32)
+
+
 def parts(kind):
     c = KIT[kind]; out = {}
     cc, cr = c['canopy']
     out['canopy'] = ellipsoid(cc, cr, 64, 32)
-    out['tub'] = ellipsoid((cc[0], cc[1], cc[2] - cr[2] * 0.10), (cr[0] * 0.90, cr[1] * 0.93, cr[2] * 0.42), 32, 16)       # the dark well under the glass
-    # these are robot craft: under the glass sits a sensor ball on a gimbal, its lens looking where the nose points
-    er = min(cr[0], cr[2]) * 0.50; ec = (cc[0], cc[1] + cr[1] * 0.30, cc[2] + cr[2] * 0.30)
-    out['eyeball'] = ellipsoid(ec, (er, er, er), 24, 14)
-    out['lens'] = ellipsoid((ec[0], ec[1] + er * 0.62, ec[2] + er * 0.52), (er * 0.52, er * 0.34, er * 0.44), 16, 10)
-    fr = []                                                         # the canopy bow
-    for yy in (cc[1] - cr[1] * 0.30,):
-        k = math.sqrt(max(1 - ((yy - cc[1]) / cr[1]) ** 2, 0)); pts = []
-        for i in range(37):
-            th = math.radians(-6 + 192 * i / 36)
-            pts.append((cc[0] + (cr[0] * k + 0.012) * math.cos(th), yy, cc[2] + (cr[2] * k + 0.012) * math.sin(th)))
-        fr += [tube(pts[i], pts[i + 1], 0.026, 8) for i in range(36)]
-    fy = c['fus'][-1][0]
-    fr.append(tube((0, fy - 0.1, c['fus'][-1][2] - 0.03), (0, fy + 0.75, c['fus'][-1][2] - 0.03), 0.022, 8, 0.008))    # pitot probe
+    fr = []                                                         # canopy bow and sill
+    yy = cc[1] - cr[1] * 0.30; k = math.sqrt(max(1 - ((yy - cc[1]) / cr[1]) ** 2, 0)); pts = []
+    for i in range(37):
+        th = math.radians(-6 + 192 * i / 36)
+        pts.append((cc[0] + (cr[0] * k + 0.012) * math.cos(th), yy, cc[2] + (cr[2] * k + 0.012) * math.sin(th)))
+    fr += [tube(pts[i], pts[i + 1], 0.024, 8) for i in range(36)]
     out['frame'] = merge(fr)
     mt = []
+    fy = c['fus'][-1][0]
+    mt.append(tube((0, fy - 0.1, c['fus'][-1][2] - 0.03), (0, fy + 0.75, c['fus'][-1][2] - 0.03), 0.022, 8, 0.008))    # pitot probe
     for (gx, gy, gz, gl) in c['guns']:
         for sx in (-1, 1):
             mt.append(tube((sx * gx, gy - 0.1, gz), (sx * gx, gy + gl, gz), 0.045)); mt.append(tube((sx * gx, gy + gl - 0.16, gz), (sx * gx, gy + gl, gz), 0.07))
     for cp in c['caps']:
-        if cp.get('mat') == 'metal':
-            for sx in (-1, 1):                                      # a muzzle sleeve on each lance
+        if cp.get('mat') == 'metal' and cp.get('lance', False):
+            for sx in (-1, 1):
                 mt.append(tube((sx * cp['a'][0], cp['b'][1] + cp['r'] - 0.02, cp['a'][2]), (sx * cp['a'][0], cp['b'][1] + cp['r'] + 0.55, cp['a'][2]), 0.05, 12))
-    for (nx, ny, nz, nr) in c['nozzles']:
+    for (nx, ny, nz, nr) in c['nozzles']:                           # engine nozzles: a ring of overlapping petals closing toward the exit
         for sx in ((-1, 1) if nx else (1,)):
-            mt.append(tube((sx * nx, ny + 0.10, nz), (sx * nx, ny - 0.42, nz), nr, 24, nr * 0.86))
+            mt.append(tube((sx * nx, ny + 0.12, nz), (sx * nx, ny - 0.10, nz), nr * 1.04, 28))
+            for i in range(14):
+                a0 = 2 * math.pi * i / 14; a1 = a0 + 2 * math.pi / 14 * 0.92
+                p = [(sx * nx + r_ * math.cos(a_), y_, nz + r_ * math.sin(a_)) for (r_, y_) in ((nr, ny - 0.08), (nr * 0.80, ny - 0.62)) for a_ in (a0, a1)]
+                q_ = [(sx * nx + r_ * math.cos(a_), y_, nz + r_ * math.sin(a_)) for (r_, y_) in ((nr - 0.025, ny - 0.08), (nr * 0.80 - 0.02, ny - 0.62)) for a_ in (a0, a1)]
+                mt.append((np.array(p + q_, np.float32), np.array([(0, 1, 3), (0, 3, 2), (4, 7, 5), (4, 6, 7), (0, 2, 6), (0, 6, 4), (1, 5, 7), (1, 7, 3), (2, 3, 7), (2, 7, 6), (0, 4, 5), (0, 5, 1)], np.int32)))
+    for (ax_, ay, az) in c.get('antennas', []):                     # blade aerials on the spine
+        mt.append(box_mesh((ax_, ay, az + 0.10), (0.010, 0.13, 0.11)))
     out['metal'] = merge(mt)
     dk = []
     for cv in c['carve']:
         for sx in (-1, 1):
             dk.append(tube((sx * cv['a'][0], cv['a'][1] + 0.10, cv['a'][2]), (sx * cv['a'][0], cv['a'][1] + 0.16, cv['a'][2]), cv['r'] * 1.05, 20))
+    for bx in c.get('carve_boxes', []):
+        for sx in (-1, 1):
+            dk.append(box_mesh((sx * bx['c'][0], bx['c'][1] - bx['h'][1] + 0.12, bx['c'][2]), (bx['h'][0] * 1.02, 0.03, bx['h'][2] * 1.02)))
+    for (nx, ny, nz, nr) in c['nozzles']:
+        for sx in ((-1, 1) if nx else (1,)):
+            dk.append(tube((sx * nx, ny - 0.02, nz), (sx * nx, ny - 0.08, nz), nr * 0.97, 24))
     out['dark'] = merge(dk)
+    ms, md = [], []
+    for (mx, y0, y1, mz) in c.get('missiles', []):                  # a missile on each wingtip rail
+        for sx in (-1, 1):
+            X_ = sx * mx; zc = mz + 0.11
+            ms.append(tube((X_, y0, zc), (X_, y1 - 0.32, zc), 0.072, 16)); md.append(tube((X_, y1 - 0.32, zc), (X_, y1, zc), 0.072, 16, 0.012))
+            md.append(tube((X_, y0 + 0.9, zc), (X_, y0 + 1.0, zc), 0.074, 16))
+            for a_ in (45, 135, 225, 315):
+                ca, sa = math.cos(math.radians(a_)), math.sin(math.radians(a_))
+                for (yc, hl, hh) in ((y0 + 0.20, 0.17, 0.11), (y1 - 0.75, 0.08, 0.06)):
+                    v_, f_ = box_mesh((0, yc, 0), (0.006, hl, hh))
+                    v_ = v_.copy(); v_[:, 2] += 0.072 + hh; xr = v_[:, 0] * ca - v_[:, 2] * sa; zr = v_[:, 0] * sa + v_[:, 2] * ca
+                    v_[:, 0] = xr + X_; v_[:, 2] = zr + zc; ms.append((v_, f_))
+    if ms: out['missile'] = merge(ms); out['missile_dark'] = merge(md)
     nx, ny, nz = c['nav']
-    out['nav_port'] = ellipsoid((-nx, ny, nz + 0.02), (0.07, 0.10, 0.07), 10, 6)       # red on the left wingtip, green on the right, as on every aircraft
-    out['nav_star'] = ellipsoid((nx, ny, nz + 0.02), (0.07, 0.10, 0.07), 10, 6)
+    out['nav_port'] = ellipsoid((-nx, ny, nz + 0.05), (0.045, 0.07, 0.035), 10, 6)     # red on the left wingtip, green on the right, as on every aircraft
+    out['nav_star'] = ellipsoid((nx, ny, nz + 0.05), (0.045, 0.07, 0.035), 10, 6)
     return out
 
 
@@ -431,6 +513,8 @@ def render(jobfile):
         return n.outputs['Result']
 
     def mat_hull(kind):
+        """Gloss paint over armour plate. Upward faces take the craft's own painted map; flanks, fins and bellies take the
+        same plating as a box-projected tile. Dirt gathers wherever the surface is hemmed in; plate edges are chipped to metal."""
         c = KIT[kind]; pj = json.load(open(os.path.join(BUILD, kind + '_paint.json')))
         m = bpy.data.materials.new('hull'); m.use_nodes = True
         nt = m.node_tree; L = nt.links; bsdf = nt.nodes['Principled BSDF']
@@ -441,38 +525,44 @@ def render(jobfile):
         v = mnode(nt, 'MULTIPLY_ADD', sy, 1 / (pj['Y1'] - pj['Y0']), -pj['Y0'] / (pj['Y1'] - pj['Y0']))
         uv = N('ShaderNodeCombineXYZ'); L.new(u, uv.inputs[0]); L.new(v, uv.inputs[1])
 
-        def tex(suffix, cs):
-            t = N('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(BUILD, kind + suffix)); t.image.colorspace_settings.name = cs
-            t.extension = 'EXTEND'; t.interpolation = 'Cubic'; L.new(uv.outputs[0], t.inputs['Vector']); return t
-        tcol, taux, taux2 = tex('_col.png', 'sRGB'), tex('_aux.png', 'Non-Color'), tex('_aux2.png', 'Non-Color')
+        def tex(path, cs, box=False):
+            t = N('ShaderNodeTexImage'); t.image = bpy.data.images.load(path); t.image.colorspace_settings.name = cs; t.interpolation = 'Cubic'
+            if box:
+                t.projection = 'BOX'; t.projection_blend = 0.25; t.extension = 'REPEAT'
+                mp = N('ShaderNodeVectorMath'); mp.operation = 'SCALE'; mp.inputs['Scale'].default_value = 1 / 5.12; L.new(tc.outputs['Object'], mp.inputs[0]); L.new(mp.outputs[0], t.inputs['Vector'])
+            else:
+                t.extension = 'EXTEND'; L.new(uv.outputs[0], t.inputs['Vector'])
+            return t
+        P = os.path.join(BUILD, kind)
+        tcol, taux, taux2 = tex(P + '_col.png', 'sRGB'), tex(P + '_aux.png', 'Non-Color'), tex(P + '_aux2.png', 'Non-Color')
+        sA, sB = tex(os.path.join(BUILD, 'side_a.png'), 'Non-Color', True), tex(os.path.join(BUILD, 'side_b.png'), 'Non-Color', True)
         sa = N('ShaderNodeSeparateColor'); L.new(taux.outputs['Color'], sa.inputs[0])
         sb = N('ShaderNodeSeparateColor'); L.new(taux2.outputs['Color'], sb.inputs[0])
+        qa = N('ShaderNodeSeparateColor'); L.new(sA.outputs['Color'], qa.inputs[0])
+        qb = N('ShaderNodeSeparateColor'); L.new(sB.outputs['Color'], qb.inputs[0])
         p_rough, p_height, p_metal, p_light = sa.outputs[0], sa.outputs[1], sa.outputs[2], sb.outputs[2]
+        s_tone, s_height, s_rough, s_bare, s_metal = qa.outputs[0], qa.outputs[1], qa.outputs[2], qb.outputs[0], qb.outputs[1]
         col_ = c['color']
-        sv = N('ShaderNodeCombineXYZ'); L.new(sy, sv.inputs[0]); L.new(sz, sv.inputs[1])
-        brick = N('ShaderNodeTexBrick'); brick.offset = 0.5; L.new(sv.outputs[0], brick.inputs['Vector'])
-        brick.inputs['Color1'].default_value = (col_[0] * 0.50, col_[1] * 0.50, col_[2] * 0.50, 1); brick.inputs['Color2'].default_value = (col_[0] * 0.66, col_[1] * 0.66, col_[2] * 0.66, 1)
-        brick.inputs['Mortar'].default_value = (col_[0] * 0.10, col_[1] * 0.10, col_[2] * 0.10, 1); brick.inputs['Scale'].default_value = 1.0
-        brick.inputs['Mortar Size'].default_value = 0.005; brick.inputs['Brick Width'].default_value = 0.8; brick.inputs['Row Height'].default_value = 0.42
+        sc_ = N('ShaderNodeVectorMath'); sc_.operation = 'SCALE'; sc_.inputs[0].default_value = (col_[0] * 1.25, col_[1] * 1.25, col_[2] * 1.25); L.new(s_tone, sc_.inputs['Scale'])
+        side = mix(nt, 'RGBA', s_bare, sc_.outputs[0], (0.40, 0.40, 0.41))
         top = N('ShaderNodeMapRange'); top.interpolation_type = 'SMOOTHSTEP'
-        top.inputs['From Min'].default_value = 0.05; top.inputs['From Max'].default_value = 0.30
+        top.inputs['From Min'].default_value = 0.50; top.inputs['From Max'].default_value = 0.72
         L.new(nsep.outputs['Z'], top.inputs['Value']); topf = top.outputs[0]
+        col = mix(nt, 'RGBA', topf, side, tcol.outputs['Color'])
+        ao = N('ShaderNodeAmbientOcclusion'); ao.inputs['Distance'].default_value = 0.45; ao.samples = 8
+        aof = mnode(nt, 'POWER', ao.outputs['AO'], 1.6)
+        dirt = N('ShaderNodeVectorMath'); dirt.operation = 'SCALE'; L.new(col, dirt.inputs[0]); L.new(mnode(nt, 'MULTIPLY_ADD', aof, 0.72, 0.28), dirt.inputs['Scale'])
         noise = N('ShaderNodeTexNoise'); L.new(tc.outputs['Object'], noise.inputs['Vector'])
-        noise.inputs['Scale'].default_value = 2.4; noise.inputs['Detail'].default_value = 6.0
-        wob = mnode(nt, 'MULTIPLY_ADD', noise.outputs[0], 0.18, -0.09)
-        col = mix(nt, 'RGBA', topf, brick.outputs['Color'], tcol.outputs['Color'])
-        rough = mnode(nt, 'ADD', mix(nt, 'FLOAT', topf, 0.5, p_rough), wob, clamp=True)
-        hgt = mix(nt, 'FLOAT', topf, mnode(nt, 'SUBTRACT', 0.5, mnode(nt, 'MULTIPLY', brick.outputs['Fac'], 0.3)), p_height)
-        hgt = mnode(nt, 'ADD', hgt, mnode(nt, 'MULTIPLY', noise.outputs[0], 0.30))
-        metal = mnode(nt, 'MAXIMUM', mnode(nt, 'MULTIPLY', p_metal, topf), 0.06)
-        bump = N('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45; bump.inputs['Distance'].default_value = 0.012
+        noise.inputs['Scale'].default_value = 3.0; noise.inputs['Detail'].default_value = 6.0
+        rough = mnode(nt, 'ADD', mix(nt, 'FLOAT', topf, s_rough, p_rough), mnode(nt, 'MULTIPLY_ADD', noise.outputs[0], 0.14, -0.07), clamp=True)
+        hgt = mix(nt, 'FLOAT', topf, s_height, p_height)
+        metal = mix(nt, 'FLOAT', topf, s_metal, p_metal)
+        bump = N('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.85; bump.inputs['Distance'].default_value = 0.03
         L.new(hgt, bump.inputs['Height'])
-        L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(metal, bsdf.inputs['Metallic']); L.new(bump.outputs[0], bsdf.inputs['Normal'])
-        try:
-            bsdf.inputs['Coat Weight'].default_value = 0.12; bsdf.inputs['Coat Roughness'].default_value = 0.35
-        except Exception: pass
+        L.new(dirt.outputs[0], bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(metal, bsdf.inputs['Metallic']); L.new(bump.outputs[0], bsdf.inputs['Normal'])
+        bsdf.inputs['Coat Weight'].default_value = 0.85; bsdf.inputs['Coat Roughness'].default_value = 0.09
         bsdf.inputs['Emission Color'].default_value = (*c['light'], 1)
-        L.new(mnode(nt, 'MULTIPLY', mnode(nt, 'MULTIPLY', p_light, topf), 2.4), bsdf.inputs['Emission Strength'])
+        L.new(mnode(nt, 'MULTIPLY', mnode(nt, 'MULTIPLY', p_light, topf), 14.0), bsdf.inputs['Emission Strength'])
         return m
 
     def plain(name, color, rough, metal_=0.0, emit=None, coat=0.0):
@@ -482,37 +572,52 @@ def render(jobfile):
         if emit:
             b.inputs['Emission Color'].default_value = (*emit[0], 1); b.inputs['Emission Strength'].default_value = emit[1]
         if coat:
-            try:
-                b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.03
-            except Exception: pass
+            b.inputs['Coat Weight'].default_value = coat; b.inputs['Coat Roughness'].default_value = 0.02
         return m
 
-    def smoked():                                                   # smoked canopy glass: you see in, dimly, and the sun glints off it
-        m = bpy.data.materials.new('smoked'); m.use_nodes = True
-        nt = m.node_tree; L = nt.links; nt.nodes.remove(nt.nodes['Principled BSDF'])
-        tr = nt.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs['Color'].default_value = (0.36, 0.27, 0.15, 1)
-        gl = nt.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.03
-        fr_ = nt.nodes.new('ShaderNodeFresnel'); fr_.inputs['IOR'].default_value = 1.6
-        mx = nt.nodes.new('ShaderNodeMixShader'); L.new(fr_.outputs[0], mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(gl.outputs[0], mx.inputs[2])
-        L.new(mx.outputs[0], nt.nodes['Material Output'].inputs['Surface'])
+    def worn_metal(name, color, rough):
+        m = bpy.data.materials.new(name); m.use_nodes = True
+        nt = m.node_tree; L = nt.links; b = nt.nodes['Principled BSDF']; b.inputs['Metallic'].default_value = 1.0
+        tc = nt.nodes.new('ShaderNodeTexCoord'); no = nt.nodes.new('ShaderNodeTexNoise'); L.new(tc.outputs['Object'], no.inputs['Vector'])
+        no.inputs['Scale'].default_value = 11.0; no.inputs['Detail'].default_value = 6.0
+        mul = nt.nodes.new('ShaderNodeVectorMath'); mul.operation = 'SCALE'; mul.inputs[0].default_value = color
+        L.new(mnode(nt, 'MULTIPLY_ADD', no.outputs[0], 0.7, 0.65), mul.inputs['Scale']); L.new(mul.outputs[0], b.inputs['Base Color'])
+        L.new(mnode(nt, 'MULTIPLY_ADD', no.outputs[0], 0.3, rough - 0.15), b.inputs['Roughness'])
         return m
+
+    def ground_world(sc, level):
+        """Black sky above. Below, the mare as the game shows it, with darker patches, so gloss paint and glass have real ground to reflect."""
+        B.world_ground_bounce(sc, strength=level, sky=(0.55, 0.62, 0.80), sky_strength=0.02)
+        nt = sc.world.node_tree; L = nt.links
+        geo = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeNewGeometry'); e1 = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeEmission' and n.inputs['Strength'].default_value > 0.01)
+        sp = nt.nodes.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Incoming'], sp.inputs[0])
+        dz = nt.nodes.new('ShaderNodeMath'); dz.operation = 'MAXIMUM'; dz.inputs[1].default_value = 0.06; L.new(sp.outputs['Z'], dz.inputs[0])
+        px = nt.nodes.new('ShaderNodeMath'); px.operation = 'DIVIDE'; L.new(sp.outputs['X'], px.inputs[0]); L.new(dz.outputs[0], px.inputs[1])
+        py = nt.nodes.new('ShaderNodeMath'); py.operation = 'DIVIDE'; L.new(sp.outputs['Y'], py.inputs[0]); L.new(dz.outputs[0], py.inputs[1])
+        cv = nt.nodes.new('ShaderNodeCombineXYZ'); L.new(px.outputs[0], cv.inputs[0]); L.new(py.outputs[0], cv.inputs[1])
+        no = nt.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 1.6; no.inputs['Detail'].default_value = 5.0; no.inputs['Roughness'].default_value = 0.62
+        L.new(cv.outputs[0], no.inputs['Vector'])
+        mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.34; mr.inputs['From Max'].default_value = 0.68
+        mr.inputs['To Min'].default_value = 0.25; mr.inputs['To Max'].default_value = 1.0; L.new(no.outputs[0], mr.inputs['Value'])
+        ml = nt.nodes.new('ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = level; L.new(mr.outputs[0], ml.inputs[0])
+        e1.inputs['Color'].default_value = (0.52, 0.50, 0.47, 1); L.new(ml.outputs[0], e1.inputs['Strength'])
 
     for job in json.load(open(jobfile)):
         t0 = time.time(); kind = job['kind']; c = KIT[kind]
         sc = B.reset(samples=job.get('samples', 128), res=tuple(job.get('res', (288, 288))), transparent=True)
         sun = job.get('sun', [-145, 30, 4.0])
-        B.world_ground_bounce(sc, strength=job.get('bounce', 0.17), sky=(0.55, 0.62, 0.80), sky_strength=0.02)
+        ground_world(sc, job.get('ground', 0.36))
         B.add_sun(sc, sun[0], sun[1], sun[2])
         d = np.load(os.path.join(BUILD, kind + '_mesh.npz'))
         root = bpy.data.objects.new('enemy', None); sc.collection.objects.link(root)
         o = B.add_mesh_fast(sc, 'hull', d['verts'], d['faces'], d['normals']); o.data.materials.append(mat_hull(kind)); o.parent = root
-        mats = {'canopy': smoked(), 'tub': plain('tub', (0.010, 0.010, 0.012), 0.7), 'eyeball': plain('ball', (0.05, 0.05, 0.055), 0.30, 0.9),
-                'lens': plain('lens', (0.02, 0.02, 0.02), 0.1, emit=(c['light'], 7.0), coat=1.0), 'frame': plain('frame', (0.03, 0.03, 0.035), 0.45),
-                'metal': plain('metal', (0.20, 0.20, 0.21), 0.34, 1.0), 'dark': plain('dark', (0.006, 0.006, 0.007), 0.8),
+        mats = {'canopy': plain('glass', (0.008, 0.010, 0.014), 0.03, 0.0, coat=1.0), 'frame': worn_metal('frame', (0.16, 0.16, 0.17), 0.35),
+                'metal': worn_metal('metal', (0.22, 0.21, 0.21), 0.36), 'dark': plain('dark', (0.006, 0.006, 0.007), 0.8),
+                'missile': plain('missile', (0.50, 0.50, 0.48), 0.35, coat=0.5), 'missile_dark': plain('mdark', (0.03, 0.03, 0.035), 0.4),
                 'nav_port': plain('np', (0.2, 0.01, 0.01), 0.3, emit=((1.0, 0.05, 0.03), 40.0)), 'nav_star': plain('ns', (0.01, 0.2, 0.03), 0.3, emit=((0.05, 1.0, 0.25), 40.0))}
         for k_, (v_, f_) in parts(kind).items():
             o = B.add_mesh_fast(sc, k_, v_, f_)
-            try: o.data.shade_auto_smooth(angle=math.radians(50))
+            try: o.data.shade_auto_smooth(angle=math.radians(40))
             except Exception: pass
             o.data.materials.append(mats[k_]); o.parent = root
         root.rotation_mode = 'ZXY'                                   # enemies fly toward the camera: nose to -Y
@@ -531,4 +636,5 @@ if __name__ == '__main__':
     cmd = sys.argv[1]
     if cmd == 'mesh': build(sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 0.026)
     elif cmd == 'paint': paint(sys.argv[2])
+    elif cmd == 'tile': side_tile()
     elif cmd == 'render': render(sys.argv[2])

@@ -80,6 +80,13 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - scikit-image marching cubes returns normals that point inward for a signed-distance field. Negate them.
 - Commons thumbnails now come from `thumb.wikimedia.org`. With the browser pane hidden, the media search page stays empty; use `Special:Search` with `profile=images` instead.
 
+## Lessons from Peregrine (2026-12-28)
+
+- Commons contact sheets with the browser pane hidden: MediaSearch thumbnails are lazy and never load on their own. Set `loading="eager"` on every `img` in the page, wait for them, then screenshot. Open one photo large with `Special:FilePath/<name>?width=1000`.
+- "Too cartoony" on hard-surface models came from four things, in this order: soft rounded joins, flat saturated colour, long neon strips, and glowing balls for eyes. What fixed it: separate plates with dark gaps, gloss paint chipped to metal at plate edges, ambient-occlusion dirt, fasteners and hatches, small lamps only, crisp joins. At sprite size a height map through a bump node reads the same as real displacement.
+- Glass needs something to look at. A crystal object rendered against a plain grey ground comes out flat; give the world a ground with light and dark patches and every facet picks up a different tone. Dispersion (`Transmission Dispersion Scale`) gives the coloured fire of cut crystal. Bevelling the facets with a modifier makes sliver faces; round the edges in the shader with a Bevel node instead.
+- Sprites that turn in steps must be close together. Bank frames 12 degrees apart, cross-faded, show two outlines at once and read as shimmer. 3 degrees apart is clean.
+
 ## Games
 
 - `burrow/`: photoreal lemming digging game. See `burrow/STATUS.md`.

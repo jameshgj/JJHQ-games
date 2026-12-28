@@ -7,7 +7,7 @@ const wrap=$('wrap'),cv=$('gl'),hudC=$('hud'),hx=hudC.getContext('2d');
 const A=12;                                             // flight altitude above the plain
 const CAM={h:A+41,y:-57,pitch:-19.2,fov:55,roll:0};
 const SUN={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
-const BX=12.6,BY0=-9,BY1=46,SCROLL=72;                  // play bounds, ground speed m/s
+const BX=12.6,BY0=-14,BY1=88,SCROLL=72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
 const HERO_F=[];for(let r=-36;r<=36;r+=3)HERO_F.push(r);       // one path-traced frame every 3 degrees of bank
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
@@ -15,7 +15,7 @@ function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>1
 const R=(a,b)=>a+(b-a)*rnd();
 let E=null,W=390,H=844,DPR=1,scale=1,frameAvg=16;
 
-const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:6,hullMax:6,inv:0,shake:0,kills:0,fired:0,landed:0,
+const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:4,hullMax:4,shield:3,shieldMax:5,pow:1,rapid:false,fast:false,barrier:0,guard:0,over:0,shFl:0,lab:null,labT:0,dropI:0,kc:0,inv:0,shake:0,kills:0,fired:0,landed:0,
   hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true},
   en:[],sh:[],es:[],sp:[],fl:[],sc:[],pk:[],pops:[],hits:[],ev:[],evI:0,boss:null,toast:null,toastT:0,told:{},endT:0,auto:false,firing:false,paused:false};
 
@@ -57,16 +57,17 @@ const Snd=(function(){
     hurt(){ noise(.3,500,120,2,.5,'lowpass');tone(190,95,.32,.35,'sawtooth');tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.05:0);tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.2:0); },
     pick(){ tone(660,660,.09,.16,'triangle');tone(990,990,.16,.16,'triangle',null,ac?ac.currentTime+.08:0); },
     warn(){ for(let i=0;i<3;i++)tone(330,330,.16,.16,'square',null,ac?ac.currentTime+i*.26:0); },
-    charge(){ tone(110,520,.78,.20,'sawtooth');tone(220,1040,.78,.07,'square'); }};
+    charge(){ tone(110,520,.78,.20,'sawtooth');tone(220,1040,.78,.07,'square'); },
+    shield(down){ noise(.22,2400,500,3,.32,'bandpass');tone(down?520:760,down?130:420,down?.5:.2,.2,'sine');if(down)tone(180,60,.5,.25,'sawtooth'); }};
 })();
 
 // ------------------------------------------------------------------ level one
 // The cast: three robot fighters and the glass skull. size is the sprite frame in metres; eng are the nozzles
 // (x, y behind the centre), eye is how far ahead the sensor lens sits, tip is the wingtip light (x, y).
-const FOE={dart:{size:15.6,r:4.0,hp:6,score:100,gain:1.08,col:[1,.10,.04],eng:[[0,6.2]],eye:3.3,tip:[4.8,4.7]},
+const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:1.08,col:[1,.10,.04],eng:[[-1.22,6.1],[1.22,6.1]],eye:3.3,tip:[4.9,2.9]},
   scout:{size:14.5,r:4.4,hp:10,score:150,gain:1.05,col:[1,.48,.06],eng:[[-3.3,4.1],[3.3,4.1]],eye:2.8,tip:[4.2,.9]},
   diver:{size:16.9,r:4.0,hp:4,score:120,gain:1.15,col:[.22,.40,1],eng:[[-1.4,6.6],[1.4,6.6]],eye:3.6,tip:[5.9,-1.3]},
-  skull:{size:42,r:10.5,hp:220,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
+  skull:{size:42,r:10.5,hp:520,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
 function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0},o);
   e.type=e.type||(e.heavy?'skull':e.kind==='hold'?'scout':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
   if(e.hp==null)e.hp=F.hp;if(e.r==null)e.r=F.r;if(e.size==null)e.size=F.size;if(e.score==null)e.score=F.score;
@@ -89,7 +90,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
-function reset(){ G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
+function reset(){ G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
@@ -115,15 +116,38 @@ function boom(x,y,z,s){
 function hitGround(h){ const y=h.yw-G.scroll;
   G.sc.push({x:h.x,yw:h.yw,r:h.r,k:1});if(G.sc.length>8)G.sc.shift();
   flash(h.x,y,h.r*1.1,h.r*3.2,h.r*5,.9,4,.30,.28,.25,.8,true); }
+// Capsules: supply canisters knocked loose from the craft that carried them. Catch one and its name and effect show on screen.
+const CAPS={P:['POWER UP','guns hit harder',[1,.80,.22]],R:['RAPID FIRE','shots come much faster',[1,.50,.82]],T:['THRUSTERS','the ship answers your thumb faster',[.32,.85,1]],
+  H:['REPAIR','hull +1',[.32,1,.58]],F:['FULL REPAIR','hull and shield restored',[.32,1,.58]],S:['SHIELD CELLS','shield +2',[.45,.78,1]],
+  B:['BARRIER','stops their fire for 12 seconds',[.72,.58,1]],G:['ESCORT','three guards circle you for 30 seconds',[.95,.86,.72]],
+  O:['OVERDRIVE','8 seconds: nothing can hurt you. Ram them',[1,1,.9]],X:['PULSE','everything small on screen is destroyed',[1,.32,.36]],N:['BONUS','+5,000 points',[1,.90,.62]]};
+const DROPS=['P','R','S','T','P','B','G','P','O','X','N','P'];
+function nextCap(){ if(G.hull<=1)return 'F';if(G.hull<=2)return 'H';let k=DROPS[G.dropI++%DROPS.length];
+  if(k==='P'&&G.pow>=4)k='N';if(k==='R'&&G.rapid)k='S';if(k==='T'&&G.fast)k='N';if(k==='S'&&G.shield>=G.shieldMax)k='N';return k; }
+function pulse(){ const h=G.hero;for(const e of G.en){ if(e.heavy){e.hp-=14;e.flash=.25;}else if(e.y<220)e.hp=0; }
+  G.es.length=0;flash(h.x,h.y,A+1,18,230,.7,3,1,.5,.5,2.2);flash(h.x,h.y,A+1,30,60,.35,1,1,.6,.5,1.6);G.shake=Math.max(G.shake,.4);Snd.boom(true); }
+function applyCap(k){ const c=CAPS[k],h=G.hero;let eff=c[1];G.score+=250;Snd.pick();
+  if(k==='P'){ if(G.pow>=4){G.score+=2000;eff='already at full power: +2,000';}else{G.pow++;eff='guns hit harder: power '+G.pow+' of 4';} }
+  else if(k==='R')G.rapid=true;else if(k==='T')G.fast=true;
+  else if(k==='H'){ if(G.hull<G.hullMax){G.hull++;eff='hull '+G.hull+' of '+G.hullMax;}else{G.shield=Math.min(G.shieldMax,G.shield+1);eff='hull is whole: shield +1';} }
+  else if(k==='F'){G.hull=G.hullMax;G.shield=G.shieldMax;}
+  else if(k==='S'){G.shield=Math.min(G.shieldMax,G.shield+2);eff='shield '+G.shield+' of '+G.shieldMax;}
+  else if(k==='B')G.barrier=12;else if(k==='G')G.guard=30;else if(k==='O')G.over=8;else if(k==='X')pulse();else if(k==='N')G.score+=5000;
+  G.lab=[c[0],eff,c[2]];G.labT=2.6;G.shFl=Math.max(G.shFl,.3);
+  flash(h.x,h.y,A+.3,7,24,.45,3,c[2][0],c[2][1],c[2][2],1.8);for(let i=0;i<10;i++)spark(h.x,h.y,A+.5,R(-22,22),R(-22,22),R(2,20),R(.4,.9),.5,c[2][0],c[2][1],c[2][2],2.4,true); }
 function kill(e){ G.kills++;G.mult=Math.min(8,G.mult+(e.heavy?0:1));G.comboT=2.2;
   const pts=e.score*G.mult;G.score+=pts;pop(e.x,e.y,e.z+3,'+'+pts,e.heavy);
   boom(e.x,e.y,e.z,e.heavy?3.0:1.5);Snd.boom(e.heavy);G.shake=Math.max(G.shake,e.heavy?.6:.12);
   tell('air','No air on the Moon: no smoke, no fireball. Pieces fall slowly in one-sixth gravity.');
-  if(e.drop&&G.hull<G.hullMax)G.pk.push({x:e.x,y:e.y,z:A,t:0});
+  if(!e.heavy&&(e.drop||++G.kc%7===0))G.pk.push({x:clamp(e.x,-16,16),y:e.y,z:A,t:0,k:nextCap()});
   if(e.heavy){G.boss=null;G.endT=G.t+2.6;Snd.heat(0);for(const o of G.en)if(o!==e)o.hp=0;G.es.length=0;} }
-function hurt(){ if(G.inv>0||!G.hero.alive)return;G.hull--;G.inv=1.5;G.shake=.4;G.mult=1;G.comboT=0;Snd.hurt();
+function hurt(){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;
+  if(G.shield>0){ G.shield--;G.inv=.7;G.shFl=.5;G.shake=Math.max(G.shake,.16);Snd.shield(G.shield===0);        // the shield takes it, and shows where
+    if(G.shield===0){toast('SHIELD DOWN. The next hits reach the hull.',2.4);flash(h.x,h.y,A+.3,16,26,.5,3,.4,.8,1,2.2);for(let i=0;i<14;i++)spark(h.x,h.y,A+.5,R(-30,30),R(-30,30),R(0,22),R(.3,.8),.4,.5,.85,1,2.2,true);}
+    return; }
+  G.hull--;G.inv=1.5;G.shake=.4;G.mult=1;G.comboT=0;Snd.hurt();if(G.pow>1)G.pow--;
   $('hurt').style.opacity=1;
-  const h=G.hero;for(let i=0;i<12;i++)spark(h.x,h.y,h.z,R(-26,26),R(-30,10),R(-8,22),R(.3,.7),.08,1,.8,.5,2.5);
+  for(let i=0;i<12;i++)spark(h.x,h.y,h.z,R(-26,26),R(-30,10),R(-8,22),R(.3,.7),.08,1,.8,.5,2.5);
   if(G.hull<=0){h.alive=false;boom(h.x,h.y,h.z,2.2);Snd.boom(true);G.endT=G.t+1.8;Snd.music(false);} }
 
 // ------------------------------------------------------------------ update
@@ -133,21 +157,23 @@ function update(dt){
   // hero: ease toward the finger target, bank into the move
   if(h.alive){
     if(G.auto)bot(dt);
-    const k=1-Math.exp(-dt/.055),ox=h.x,oy=h.y;h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k;
+    const k=1-Math.exp(-dt/(G.fast?.036:.055)),ox=h.x,oy=h.y;h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k;
     h.vy+=((h.y-oy)/Math.max(dt,1e-4)-h.vy)*(1-Math.exp(-dt/.14));
     const vx=(h.x-ox)/Math.max(dt,1e-4);h.vx+=(vx-h.vx)*(1-Math.exp(-dt/.09));
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
     h.fire-=dt;
-    if((G.firing||G.auto)&&h.fire<=0){ h.fire=.12;G.fired+=2;
-      for(let g=-1;g<=1;g+=2){const gx=h.x+g*2.62;G.sh.push({x:gx,y:h.y+3.3,py:h.y+3.3,y0:h.y});flash(gx,h.y+3.6,A+.2,1.9,0,.06,2,.45,.85,1,2.6);}
+    if((G.firing||G.auto)&&h.fire<=0){ h.fire=G.rapid?.075:.12;const d=G.pow>=2?2:1,sh=(x_,y_,vx,d_)=>{G.sh.push({x:x_,y:y_,py:y_,y0:h.y,vx,d:d_});G.fired++;};
+      for(let g=-1;g<=1;g+=2){const gx=h.x+g*2.62;sh(gx,h.y+3.3,0,d);flash(gx,h.y+3.6,A+.2,1.9+.4*d,0,.06,2,.45,.85,1,2.6);}
+      if(G.pow>=3){sh(h.x,h.y+6.4,0,d);flash(h.x,h.y+6.6,A+.2,2.2,0,.06,2,.45,.85,1,2.4);}                 // power 3: a third gun in the nose
+      if(G.pow>=4){sh(h.x-2.62,h.y+3.3,-58,1);sh(h.x+2.62,h.y+3.3,58,1);}                                  // power 4: two more, angled out
       Snd.shot(); }
   }
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
   // our rounds
-  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;let gone=s.y-s.y0>132;
+  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;
     for(let j=0;j<G.en.length&&!gone;j++){ const e=G.en[j];if(e.hp<=0||e.y>134)continue;
-      if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;e.hp--;e.flash=e.heavy?.03:.07;G.landed++;Snd.hit();
+      if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;e.hp-=e.heavy?1:s.d;e.flash=e.heavy?.03:.07;G.landed++;Snd.hit();
         for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
         flash(s.x,e.y-e.r*.6,A+.5,3.6,2,.08,2,.5,.85,1,2.6); } }
     if(gone)G.sh.splice(i,1); }
@@ -166,20 +192,30 @@ function update(dt){
     if(e.y<128&&e.y>22&&Math.abs(e.x)<17&&h.alive){ e.fire-=dt;
       if(e.fire<=0){ if(e.heavy){ const m=(e.shots=(e.shots||0)+1)%4;
             if(m===3){e.charge=.8;e.fire=2.4;Snd.charge();}                 // the jaw drops and the mouth lights: the wide volley follows
-            else{eshot(e,-7,-6);eshot(e,0,0);eshot(e,7,6);e.fire=e.hp<e.max*.4?.85:1.15;} }
+            else{eshot(e,-7,-6,1);eshot(e,0,0,1);eshot(e,7,6,1);Snd.shot();e.fire=e.hp<e.max*.4?.85:1.15;} }
         else{eshot(e,0);e.fire=e.kind==='hold'||e.kind==='sweep'?R(1.4,2.1):R(2.4,4.2);} } }
     if(e.heavy){ if(e.charge>0){e.charge-=dt;if(e.charge<=0&&h.alive){const n=e.hp<e.max*.4?3:2;for(let a=-n;a<=n;a++)eshot(e,a*8,0);e.jawHold=.3;G.shake=Math.max(G.shake,.1);Snd.boom(false);}}
       if(e.jawHold>0)e.jawHold-=dt;e.jaw+=((e.charge>0||e.jawHold>0?1:0)-e.jaw)*(1-Math.exp(-dt/.13)); }
-    if(h.alive&&G.inv<=0){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){hurt();if(!e.heavy)e.hp=0;} }
+    if(h.alive&&(G.inv<=0||G.over>0)){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){ if(G.over>0){if(!e.heavy){e.hp=0;G.score+=500;}}else{hurt();if(!e.heavy)e.hp=0;} } }
     if(e.y<-34||Math.abs(e.x)>34){G.en.splice(i,1);if(e.y<-34&&G.comboT>0){G.mult=1;G.comboT=0;}} }
   // their rounds: green tracer, slow enough to read and dodge
   for(let i=G.es.length-1;i>=0;i--){ const s=G.es[i];s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.y<-26||Math.abs(s.x)>40){G.es.splice(i,1);continue;}
-    if(h.alive&&G.inv<=0){ const dx=s.x-h.x,dy=s.y-h.y;if(dx*dx+dy*dy<2.9){G.es.splice(i,1);hurt();} } }
-  // repair cells
-  for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=30*dt;
-    if(p.y<-28){G.pk.splice(i,1);continue;}
-    const dx=p.x-h.x,dy=p.y-h.y;if(h.alive&&dx*dx+dy*dy<26){G.pk.splice(i,1);G.hull=Math.min(G.hullMax,G.hull+1);pop(h.x,h.y+4,A+3,'HULL +1');Snd.pick();} }
+    if(h.alive){ const dx=s.x-h.x,dy=s.y-h.y,d2=dx*dx+dy*dy;
+      if(G.barrier>0&&d2<34){G.es.splice(i,1);G.shFl=Math.max(G.shFl,.22);Snd.hit();flash(s.x,s.y,A+.3,3.4,5,.16,2,.75,.6,1,2.4);continue;}      // the barrier stops their fire
+      if(G.inv<=0&&G.over<=0&&d2<2.9){G.es.splice(i,1);hurt();} } }
+  // capsules drift back toward you; fly through one to catch it
+  for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=26*dt;
+    if(p.y<-30){G.pk.splice(i,1);continue;}
+    const dx=p.x-h.x,dy=p.y-h.y,d2=dx*dx+dy*dy;
+    if(h.alive&&d2<170){p.x-=dx*dt*2.2;p.y-=dy*dt*1.2;}                                                   // close enough, and it is drawn in
+    if(h.alive&&d2<30){G.pk.splice(i,1);applyCap(p.k);} }
+  // timed gear
+  G.barrier=Math.max(0,G.barrier-dt);G.over=Math.max(0,G.over-dt);G.shFl=Math.max(0,G.shFl-dt);if(G.labT>0)G.labT-=dt;
+  if(G.guard>0){ G.guard-=dt;                                                                              // three guards circle the ship and break what they touch
+    for(let k_=0;k_<3;k_++){ const a=G.t*2.7+k_*2.094,gx=h.x+8*Math.cos(a),gy=h.y+7*Math.sin(a);
+      for(const e of G.en){ const dx=e.x-gx,dy=e.y-gy,rr=e.r+1.6;if(dx*dx+dy*dy<rr*rr){e.hp-=(e.heavy?14:40)*dt;e.flash=.05;} }
+      for(let i=G.es.length-1;i>=0;i--){ const s=G.es[i],dx=s.x-gx,dy=s.y-gy;if(dx*dx+dy*dy<5){G.es.splice(i,1);flash(gx,gy,A+.3,3,4,.14,2,1,.9,.7,2);} } } }
   // fragments: straight lines, then a slow lunar fall (1.62 m/s2)
   for(let i=G.sp.length-1;i>=0;i--){ const s=G.sp[i];s.t+=dt;if(s.t>s.life||s.z<.3){G.sp.splice(i,1);continue;}
     s.vz-=1.62*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt; }
@@ -193,13 +229,14 @@ function update(dt){
   if(G.t>31)tell('plume','With no air to hold it in, real rocket exhaust spreads into a wide, faint fan. Ours is drawn bright so you can see the thrust.');
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);}
 }
-function eshot(e,deg,ox){ const h=G.hero,x0=e.x+(ox||0),dx=h.x-x0,dy=h.y-(e.y-e.r*.5),l=Math.hypot(dx,dy)||1,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  const ux=(dx*c-dy*s)/l,uy=(dx*s+dy*c)/l,sp=e.heavy?50:44;G.es.push({x:x0,y:e.y-e.r*.5,vx:ux*sp,vy:uy*sp}); }
+function eshot(e,deg,ox,laser){ const h=G.hero,x0=e.x+(ox||0),dx=h.x-x0,dy=h.y-(e.y-e.r*.5),l=Math.hypot(dx,dy)||1,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const ux=(dx*c-dy*s)/l,uy=(dx*s+dy*c)/l,sp=laser?74:e.heavy?50:44;G.es.push({x:x0,y:e.y-e.r*.5,vx:ux*sp,vy:uy*sp,l:laser?1:0}); }
 // the autopilot used for the title backdrop and for filmed clips
 function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
   for(const e of G.en){ if(e.y<12||e.y>130||Math.abs(e.x)>15)continue;const d=e.y+Math.abs(e.x-h.x)*5;if(d<best){best=d;tx=e.x+e.vx*.25;} }
   let push=0;for(const s of G.es){ const ty=(h.y-s.y)/(s.vy||-1);if(ty<0||ty>.9)continue;const px=s.x+s.vx*ty-h.x;if(Math.abs(px)<3.6)push+=(px>0?-1:1)*(3.8-Math.abs(px))*6; }
   for(const e of G.en){ if(e.y<30&&e.y>-8&&Math.abs(e.x-h.x)<e.r+4)push+=(e.x>h.x?-1:1)*12; }
+  for(const p of G.pk)if(p.y<42&&p.y>-6&&Math.abs(push)<4)tx=p.x;
   h.tx=clamp(h.tx+clamp(tx+push-h.tx,-34*dt,34*dt),-BX,BX);h.ty=6+4*Math.sin(G.t*.7); }
 
 // ------------------------------------------------------------------ draw
@@ -226,8 +263,8 @@ function draw(){
   }
   for(let i=0;i<G.en.length&&n<pool.length-1;i++){ const e=G.en[i],F=FOE[e.type],c=F.col;let s=pool[n++];
     if(e.heavy){ const jf=clamp(e.jaw,0,.999)*2,j0=Math.floor(jf),fr=jf-j0,sway=2.2*Math.sin(e.t*.8),pul=.72+.28*Math.sin(G.t*5.2);      // the skull: three jaw frames, cross-faded
-      s.tex='skull_j'+j0+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.3:0;sp.push(s);
-      if(fr>.03){s=pool[n++];s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.3:0;sp.push(s);}
+      s.tex='skull_j'+j0+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.07:0;sp.push(s);
+      if(fr>.03){s=pool[n++];s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.07:0;sp.push(s);}
       E.glow(e.x,e.y-11,e.z-.7,30,.16,sway,1,c[0],c[1],c[2],.8*pul);                                        // the eye bar breathes
       if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-11.5,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
       if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-15;d.half=12;d.hero=false;d.aspect=1;sh.push(d);}
@@ -236,16 +273,24 @@ function draw(){
     if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.2;d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
     for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1];                                                    // engines burn behind them, seen past the airframe
       E.rib(ex,ey,e.z+.1,ex,ey+3.4,e.z+.1,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,e.z+.1,2.6,1,0,1,c[0],c[1],c[2],.8); }
-    E.glow(e.x,e.y-F.eye,e.z+.7,1.2+e.y*.004,1,0,1,c[0],c[1],c[2],1.6);                                      // the sensor eye shows as a point of light long before the craft does
+    E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                       // its lamp shows as a point of light long before the craft does
     if(e.y<170){ E.glow(e.x+F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
-  for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4);      // laser bolts: white-hot core in a cyan sheath
-    E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.50,2,.10,.55,1,1.6*f);E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.12,2,.75,.95,1,9.0*f);}
-  for(const s of G.es){ const l=Math.hypot(s.vx,s.vy)||1;E.rib(s.x-s.vx/l*6.5,s.y-s.vy/l*6.5,A+.4,s.x,s.y,A+.3,.24,0,.35,1,.45,5.0);E.glow(s.x,s.y,A+.3,2.0,1,0,1,.3,1,.4,1.3); }
+  for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4),tx=s.x-s.vx*(s.y-t0)/420,w=s.d>1?1.5:1;      // laser bolts: white-hot core in a cyan sheath, heavier at higher power
+    E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.50*w,2,.10,.55,1,1.6*f);E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.12*w,2,.75,.95,1,9.0*f);}
+  if(h.alive){ const fl=G.shFl*2.6;
+    if(G.shield>0||G.shFl>0)E.glow(h.x,h.y+.6,A+.3,21,.86,0,5,.30,.72,1,(G.shield>0?.055+.012*G.shield:0)+fl);                // the shield: faint at rest, bright where it has just been struck
+    if(G.barrier>0)E.glow(h.x,h.y+.6,A+.3,27,.86,0,5,.70,.52,1,(G.barrier<2?.22*(.5+.5*Math.sin(G.t*18)):.24)+fl);         // the barrier flickers as it runs out
+    if(G.over>0){const q=G.over<1.5?.5+.5*Math.sin(G.t*22):1;E.glow(h.x,h.y,A+.3,24,1,0,1,1,.86,.45,.9*q);E.glow(h.x,h.y,A+.3,13,1,G.t*90,2,1,.9,.6,1.2*q);}
+    if(G.guard>0)for(let k_=0;k_<3;k_++){ const a=G.t*2.7+k_*2.094,gx=h.x+8*Math.cos(a),gy=h.y+7*Math.sin(a),q=G.guard<3?.5+.5*Math.sin(G.t*16):1;
+      E.glow(gx,gy,A+.3,2.0,1,G.t*140,2,1,.88,.66,1.5*q);E.glow(gx,gy,A+.3,3.2,1,0,3,1,.8,.5,.5*q);E.rib(gx+2.6*Math.sin(a),gy-2.3*Math.cos(a),A+.3,gx,gy,A+.3,.5,0,1,.8,.5,1.6*q); } }
+  for(const s of G.es){ const l=Math.hypot(s.vx,s.vy)||1;
+    if(s.l){E.rib(s.x-s.vx/l*15,s.y-s.vy/l*15,A+.4,s.x,s.y,A+.3,.55,2,1,.05,.03,2.2);E.rib(s.x-s.vx/l*15,s.y-s.vy/l*15,A+.4,s.x,s.y,A+.3,.14,2,1,.55,.45,8);E.glow(s.x,s.y,A+.3,2.2,1,0,1,1,.1,.06,1.4);}   // the skull's visor fires red laser bolts
+    else{E.rib(s.x-s.vx/l*6.5,s.y-s.vy/l*6.5,A+.4,s.x,s.y,A+.3,.24,0,.35,1,.45,5.0);E.glow(s.x,s.y,A+.3,2.0,1,0,1,.3,1,.4,1.3);} }
   for(const p of G.sp){ const k=1-p.t/p.life;
     if(p.glint)E.glow(p.x,p.y,p.z,p.w*(.6+.8*Math.abs(Math.sin(p.t*23+p.x))),1,0,1,p.r,p.g,p.b,p.gain*k);
     else E.rib(p.x-p.vx*.04,p.y-p.vy*.04,p.z-p.vz*.04,p.x,p.y,p.z,p.w,0,p.r,p.g,p.b,p.gain*k); }
   for(const f of G.fl){ const k=f.t/f.life;E.glow(f.x,f.y,f.z,f.size+f.grow*k,f.kind===4?.7:1,f.kind===2?f.roll:0,f.kind,f.r,f.g,f.b,f.gain*(f.kind===3?(1-k):(1-k)*(1-k))); }
-  for(const p of G.pk){ const q=.75+.25*Math.sin(p.t*7);E.glow(p.x,p.y,p.z,3.4,1,0,3,.3,.9,1,1.3*q);E.glow(p.x,p.y,p.z,1.5,1,0,1,.5,1,1,2.2*q); }
+  for(const p of G.pk){ const q=.75+.25*Math.sin(p.t*7),c=CAPS[p.k][2];E.glow(p.x,p.y,p.z,5.2,1,0,3,c[0],c[1],c[2],1.5*q);E.glow(p.x,p.y,p.z,2.0,1,p.t*60,2,c[0],c[1],c[2],2.4*q);E.glow(p.x,p.y,p.z,7,1,0,1,c[0],c[1],c[2],.35); }
   const sc=S.scars;sc.length=0;for(let i=0;i<G.sc.length;i++){const a=G.sc[i],o=scp[i];o.x=a.x;o.y=a.yw-G.scroll;o.r=a.r;o.k=a.k;if(o.y>-80)sc.push(o);}
   E.frame(S);drawHud();
 }
@@ -279,7 +324,22 @@ function drawHud(){
     x.fillRect(W/2-34*k,H*.36+10*k,68*k,1.5*k);x.globalAlpha=1; }
   const bot=H-22*k;
   x.textAlign='left';x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('HULL',18*k,bot-16*k);
-  for(let i=0;i<G.hullMax;i++){ x.fillStyle=i<G.hull?(G.hull<=2?'rgba(255,110,90,.98)':ink(.94)):ink(.22);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
+  for(let i=0;i<G.hullMax;i++){ x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':ink(.94)):ink(.22);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
+  x.fillStyle=ink(.62);x.fillText('SHIELD',18*k,bot-40*k);
+  for(let i=0;i<G.shieldMax;i++){ x.fillStyle=i<G.shield?'rgba(110,200,255,.98)':ink(.20);x.fillRect(18*k+i*17*k,bot-34*k,13*k,6*k); }
+  // what the ship is carrying: gun power, and anything on a timer
+  { let yy=bot-64*k;x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('POWER',18*k,yy);
+    for(let i=0;i<4;i++){ x.fillStyle=i<G.pow?'rgba(255,205,70,.98)':ink(.22);x.fillRect(64*k+i*9*k,yy-7*k,6*k,7*k); }
+    let xx=106*k;if(G.rapid){x.fillStyle='rgba(255,140,215,.98)';x.fillText('RAPID',xx,yy);xx+=44*k;}if(G.fast){x.fillStyle='rgba(110,215,255,.98)';x.fillText('FAST',xx,yy);}
+    const tm=[['BARRIER',G.barrier,12,'rgba(185,150,255,.98)'],['ESCORT',G.guard,30,'rgba(245,220,185,.98)'],['OVERDRIVE',G.over,8,'rgba(255,255,230,.98)']];
+    for(const t of tm)if(t[1]>0){ yy-=15*k;x.fillStyle=t[3];x.fillText(t[0],18*k,yy);x.fillStyle=ink(.22);x.fillRect(92*k,yy-6*k,60*k,4*k);x.fillStyle=t[3];x.fillRect(92*k,yy-6*k,60*k*clamp(t[1]/t[2],0,1),4*k); } }
+  // each capsule wears its letter, so you know what you are reaching for
+  for(const p of G.pk){ const q=E.project(p.x,p.y,p.z+1.2);if(q[2]<=0)continue;const c=CAPS[p.k][2],col='rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')',r=clamp(900/(p.y+70),7,13)*k;
+    x.beginPath();x.arc(q[0],q[1],r,0,6.283);x.fillStyle='rgba(8,10,14,.72)';x.fill();x.lineWidth=1.6*k;x.strokeStyle=col;x.stroke();
+    x.fillStyle=col;x.textAlign='center';x.font=font(800,r*1.25/k);ls(0);x.fillText(p.k==='O'?'★':p.k==='X'?'✸':p.k==='N'?'◆':p.k,q[0],q[1]+r*.44);x.textAlign='left'; }
+  if(G.labT>0&&G.lab){ const a=clamp(Math.min(G.labT,.5)*4,0,1)*clamp((2.6-G.labT)*8,0,1),c=G.lab[2],col='rgb('+Math.round(c[0]*255)+','+Math.round(c[1]*255)+','+Math.round(c[2]*255)+')',by=H*.25;
+    x.globalAlpha=a;x.fillStyle='rgba(6,8,12,.62)';x.fillRect(W/2-128*k,by,256*k,46*k);x.fillStyle=col;x.fillRect(W/2-128*k,by,256*k,2.5*k);
+    x.textAlign='center';x.font=font(800,17);ls(3);x.fillText(G.lab[0],W/2+1.5*k,by+21*k);x.fillStyle=ink(.92);x.font=font(500,11);ls(.3);x.fillText(G.lab[1],W/2,by+37*k);x.globalAlpha=1;x.textAlign='left'; }
   x.textAlign='center';x.fillStyle=ink(.92);x.font=font(600,10);ls(2.2);x.fillText('MARE SMYTHII',W/2,bot-16*k);
   const pw=86*k,px=W/2-pw/2,py=bot-7*k,pr=clamp(G.t/66,0,1);x.fillStyle=ink(.32);x.fillRect(px,py,pw,1);x.fillStyle=ink(.95);x.fillRect(px,py-.5*k,pw*pr,2*k);
   x.textAlign='right';const rows=[['ALT',A+' m'],['SPD',SCROLL+' m/s']];
@@ -306,18 +366,20 @@ function pause(on){ if(G.mode!=='play')return;G.paused=on;show('paused',on);if(o
 
 // input: the ship moves by exactly what the finger moves, from wherever it touches
 let pid=null,lx=0,ly=0,sxT=0,syT=0;
-function toTarget(){ const p=E.unproject(sxT,syT,A);if(!p)return;G.hero.tx=clamp(p[0],-BX,BX);G.hero.ty=clamp(p[1],BY0,BY1);
+// The ship may go anywhere the finger can: edge to edge, from just above the gauges up to well ahead of the camera.
+function toTarget(){ sxT=clamp(sxT,W*.07,W*.93);syT=clamp(syT,E.project(0,BY1,A)[1],H-112*k);
+  const p=E.unproject(sxT,syT,A);if(!p)return;G.hero.tx=p[0];G.hero.ty=clamp(p[1],BY0,BY1);
   const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1]; }
 cv.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused)return;e.preventDefault();pid=e.pointerId;lx=e.clientX;ly=e.clientY;G.firing=true;Snd.resume();
   const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1];try{cv.setPointerCapture(pid);}catch(_){} });
-cv.addEventListener('pointermove',e=>{ if(e.pointerId!==pid)return;e.preventDefault();sxT+=(e.clientX-lx)*1.12;syT+=(e.clientY-ly)*1.12;lx=e.clientX;ly=e.clientY;toTarget(); });
+cv.addEventListener('pointermove',e=>{ if(e.pointerId!==pid)return;e.preventDefault();const gn=G.fast?1.3:1.12;sxT+=(e.clientX-lx)*gn;syT+=(e.clientY-ly)*gn;lx=e.clientX;ly=e.clientY;toTarget(); });
 const up=e=>{ if(e.pointerId===pid){pid=null;G.firing=false;} };
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 const keys={};
 addEventListener('keydown',e=>{ keys[e.code]=1;if(e.code==='KeyP'||e.code==='Escape')pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
 addEventListener('keyup',e=>{keys[e.code]=0;});
 function keyMove(dt){ const dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
-  if(dx||dy){G.hero.tx=clamp(G.hero.tx+dx*30*dt,-BX,BX);G.hero.ty=clamp(G.hero.ty+dy*34*dt,BY0,BY1);}
+  if(dx||dy){ const q=E.project(G.hero.tx+dx*(G.fast?40:30)*dt,G.hero.ty+dy*(G.fast?44:34)*dt,A);sxT=q[0];syT=q[1];toTarget(); }
   if(pid===null)G.firing=!!keys.Space; }
 $('start').addEventListener('click',()=>{Snd.init();Snd.resume();start();});
 $('again').addEventListener('click',()=>{Snd.init();Snd.resume();start();});

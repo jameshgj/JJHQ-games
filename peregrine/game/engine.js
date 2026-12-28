@@ -168,6 +168,10 @@ void main(){
   if(vKind==2){ float a=atan(p.y,p.x); float sp=pow(abs(cos(a*2.)),40.)+.5*pow(abs(cos(a*2.+.785)),60.); g+=sp*exp(-r*3.2)*.9; }
   if(vKind==3){ float ring=exp(-pow((r-.72)/.045,2.)); g=g*.35+ring*.55; }
   if(vKind==4){ g=smoothstep(1.,.2,r)*(.55+.45*smoothstep(.9,.0,abs(p.x)))*smoothstep(-1.,-.2,p.y); }
+  if(vKind==5){ float rr=r/.80,zz=sqrt(max(1.-rr*rr,0.)); vec2 q=p/.80/(1.+zz)*7.5;                     // shield: a dome of six-sided cells, bright at the limb
+    vec2 ha=mod(q,vec2(1.,1.732))-vec2(.5,.866),hb=mod(q+vec2(.5,.866),vec2(1.,1.732))-vec2(.5,.866);
+    float cell=sqrt(min(dot(ha,ha),dot(hb,hb))),edge=smoothstep(.40,.50,cell),inside=step(rr,1.);
+    g=exp(-pow((r-.775)/.035,2.))*.9+(edge*(.05+.6*pow(rr,3.))+.02)*inside; }
   g*=smoothstep(1.,.82,r);
   if(vKind==4) fragColor=vec4(vCol.rgb*g*vCol.a*uExp,g*vCol.a); else fragColor=vec4(vCol.rgb*g*vCol.a*uExp,0.);
 }`;
@@ -251,7 +255,7 @@ function create(canvas,opt){
   let nGlow=0,nPuff=0,nRib=0;
   const glowB=buf(glowData.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW),ribB=buf(ribData.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);
   function begin(){nGlow=nPuff=nRib=0;}
-  // kind: 1 soft glow, 2 star flash, 3 thin shell, 4 dust (alpha-blended)
+  // kind: 1 soft glow, 2 star flash, 3 thin shell, 4 dust (alpha-blended), 5 shield dome
   function glow(x,y,z,size,aspect,roll,kind,r,g,b,gain){
     const dust=kind===4,arr=dust?puffData:glowData,n=dust?nPuff:nGlow;if(n>=MAXG)return;const o=n*11;
     arr[o]=x;arr[o+1]=y;arr[o+2]=z;arr[o+3]=size;arr[o+4]=size*aspect;arr[o+5]=roll*D2R;arr[o+6]=kind;arr[o+7]=r;arr[o+8]=g;arr[o+9]=b;arr[o+10]=gain;

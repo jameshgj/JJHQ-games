@@ -81,6 +81,7 @@ def upper(X, Y, Z):
     na = np.minimum(na, ell(ax, Y, Z, (0, 6.4, -1.5), (1.55, 2.6, 1.7)))             # the nasal cavity opens out behind the rim
     d = smax(d, -na, 0.25)                                                      # nasal opening: narrow above, wide below
     d = smax(d, -ell(ax, Y, Z, (0, 4.6, -5.3), (2.3, 3.4, 1.6)), 0.4)           # the roof of the mouth
+    d = smax(d, -rbox(ax, Y, Z, (0, 9.4, 1.25), (6.7, 3.3, 1.0), 0.25), 0.12)   # the visor: one channel cut across both sockets
     return d
 
 
@@ -122,8 +123,8 @@ def build(vox=0.14):
 
 
 # ------------------------------------------------------------------ teeth: fourteen cut-crystal crowns in each jaw
-UP_W = [(0.86, 0.60, 1.00), (0.66, 0.58, 0.92), (0.78, 0.74, 1.05), (0.70, 0.86, 0.82), (0.68, 0.88, 0.80), (1.02, 1.05, 0.74), (0.96, 1.02, 0.70)]
-LO_W = [(0.54, 0.56, 0.86), (0.60, 0.58, 0.88), (0.70, 0.70, 0.98), (0.70, 0.80, 0.80), (0.72, 0.84, 0.78), (1.10, 1.00, 0.72), (1.04, 0.98, 0.68)]
+UP_W = [(0.90, 0.66, 1.15), (0.70, 0.62, 1.05), (0.80, 0.78, 1.18), (0.72, 0.88, 0.92), (0.70, 0.90, 0.90), (1.04, 1.05, 0.82), (0.98, 1.02, 0.78)]
+LO_W = [(0.56, 0.60, 0.98), (0.62, 0.62, 1.00), (0.72, 0.72, 1.10), (0.72, 0.82, 0.90), (0.74, 0.84, 0.88), (1.12, 1.00, 0.80), (1.06, 0.98, 0.76)]
 
 
 def teeth(upper_row):
@@ -214,13 +215,17 @@ def render(jobfile):
         me.polygons.foreach_set('use_smooth', np.zeros(len(me.polygons), dtype=bool)); me.update()
         return len(me.polygons)
 
-    def crystal(rough=0.18, dens=0.05, ior=1.54):
+    def crystal(rough=0.18, dens=0.05, ior=1.62, edge=0.0, disp=0.0):
         """Cloudy rock crystal with polished faces: light goes in, scatters in the milky interior, and each cut face keeps a sharp glint."""
         m = bpy.data.materials.new('crystal'); m.use_nodes = True
         nt = m.node_tree; L = nt.links; g = nt.nodes['Principled BSDF']
         g.inputs['Base Color'].default_value = (0.93, 0.97, 1.0, 1); g.inputs['Roughness'].default_value = rough; g.inputs['IOR'].default_value = ior
         g.inputs['Transmission Weight'].default_value = 1.0
         g.inputs['Coat Weight'].default_value = 1.0; g.inputs['Coat Roughness'].default_value = 0.012; g.inputs['Coat IOR'].default_value = 1.5
+        g.inputs['Transmission Dispersion Scale'].default_value = disp                # lead crystal splits light into colours at the cuts
+        if edge > 0:                                                                 # each cut edge is very slightly rounded, and that is what glints
+            bv = nt.nodes.new('ShaderNodeBevel'); bv.inputs['Radius'].default_value = edge; bv.samples = 6
+            L.new(bv.outputs[0], g.inputs['Normal']); L.new(bv.outputs[0], g.inputs['Coat Normal'])
         tr = nt.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs['Color'].default_value = (0.90, 0.93, 0.96, 1)
         lp = nt.nodes.new('ShaderNodeLightPath'); mx = nt.nodes.new('ShaderNodeMixShader')
         L.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); L.new(g.outputs[0], mx.inputs[1]); L.new(tr.outputs[0], mx.inputs[2])   # sunlight gets inside
@@ -297,13 +302,24 @@ def render(jobfile):
             nf = job.get('facets', (800, 240))
             bv = job.get('bevel', 0.09)
             print('facets', facet(o_up, nf[0], bv), facet(o_jw, nf[1], bv))
-            cr = crystal(job.get('rough', 0.18), job.get('dens', 0.05))
+            cr = crystal(job.get('rough', 0.18), job.get('dens', 0.05), job.get('ior', 1.62), job.get('edge', 0.0), job.get('disp', 0.0))
             for o in (o_up, o_jw, o_tu, o_tl): o.data.materials.append(cr)
             if job.get('veils', False):
                 ov = mesh_obj(sc, 'veils', *veils(), smooth=True); ov.data.materials.append(veil_mat()); ov.parent = root
             # one bar of red light across both sockets
-            ob = mesh_obj(sc, 'bar', *box_mesh((0, 6.9, 1.2), (5.45, 0.42, 0.5))); ob.parent = root
-            ob.data.materials.append(plain('bar', (0.02, 0.0, 0.0), 0.4, emit=((1.0, 0.012, 0.006), job.get('bar', 2.6))))
+            # one line of laser light across the visor: a thin tube, white-hot at the core, dipping at the bridge of the nose
+            pts = [(-5.9, 1.30), (-0.85, 1.30), (0.0, 1.02), (0.85, 1.30), (5.9, 1.30)]; V_, F_ = [], []; nseg = 10; rr = job.get('beam_r', 0.10)
+            for (x_, z_) in pts:
+                for i in range(nseg):
+                    th = 2 * math.pi * i / nseg; V_.append((x_, 7.5 + rr * math.cos(th), z_ + rr * math.sin(th)))
+            for j in range(len(pts) - 1):
+                for i in range(nseg):
+                    a_, b_ = j * nseg + i, j * nseg + (i + 1) % nseg; F_ += [(a_, b_, b_ + nseg), (a_, b_ + nseg, a_ + nseg)]
+            ob = mesh_obj(sc, 'beam', V_, F_, smooth=True); ob.parent = root
+            ob.data.materials.append(plain('beam', (0.02, 0.0, 0.0), 0.4, emit=((1.0, 0.07, 0.045), job.get('bar', 34.0))))
+            V2 = [(x_, 7.28 + 0.36 * math.cos(2 * math.pi * i / nseg), z_ + 0.36 * math.sin(2 * math.pi * i / nseg)) for (x_, z_) in pts for i in range(nseg)]
+            oh = mesh_obj(sc, 'beam_halo', V2, F_, smooth=True); oh.parent = root        # the frosted rod the beam runs through: a dim red sheath round the core
+            oh.data.materials.append(plain('halo', (0.03, 0.0, 0.0), 0.5, emit=((1.0, 0.02, 0.012), job.get('halo', 1.6))))
             def blob(c_, r_, nu=20, nv=10):
                 V_, F_ = [], []
                 for j in range(nv + 1):
@@ -318,8 +334,9 @@ def render(jobfile):
             if job.get('enamel', True):
                 # the recesses are filled with black enamel, as engravers do, so the nose, the sockets and the mouth read as dark hollows
                 en = plain('enamel', (0.006, 0.006, 0.007), 1.0); en.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 0.0
-                for c_, r_ in (((3.35, 5.5, 1.2), (1.6, 1.1, 1.35)), ((-3.35, 5.5, 1.2), (1.6, 1.1, 1.35)), ((0, 2.9, -6.2), (2.3, 1.5, 1.9))):
+                for c_, r_ in (((0, 2.9, -6.2), (2.3, 1.5, 1.9)),):
                     oe = mesh_obj(sc, 'enamel', *blob(c_, r_), smooth=True); oe.parent = root; oe.data.materials.append(en)
+                oe = mesh_obj(sc, 'enamel_visor', *box_mesh((0, 6.35, 1.25), (6.35, 0.22, 0.92))); oe.parent = root; oe.data.materials.append(en)
                 V_, F_ = [], []; nu, nv = 20, 14                                     # the nasal opening is pear shaped: wide below, narrowing upward
                 for j in range(nv + 1):
                     t = j / nv; z = -3.05 + 3.5 * t; sn = max(math.sin(math.pi * t), 0.0)
