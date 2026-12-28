@@ -102,7 +102,7 @@ transition:opacity .18s,transform .18s;transform:scale(.92);padding:0 8px}
 text-shadow:0 0 26px rgba(255,40,60,.85),0 3px 0 rgba(0,0,0,.65)}
 #banner .b2{margin-top:8px;font-size:clamp(13.5px,4vw,19px);font-weight:900;color:#ffd9dc}
 #banner .b2 span{background:transparent;border:none;padding:0;display:inline-block;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.95)}
-/* Pickup label: transparent text only, NO box (James, Dec 28) — the opaque panel obscured the game. Readability from text-shadow alone; game shows through everywhere around the glyphs. */ #pickup{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);z-index:11;transform:translate(-50%,-8px) scale(.94);opacity:0;pointer-events:none;text-align:center;background:transparent;border:none;border-radius:0;padding:0;box-shadow:none;transition:opacity .16s,transform .16s;width:max-content;max-width:92vw} #pickup.on{opacity:1;transform:translate(-50%,0) scale(1)} #pickup .p1{white-space:nowrap;font-size:clamp(19px,5.6vw,27px);font-weight:900;letter-spacing:2px;line-height:1.05;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)} #pickup .p2{font-size:clamp(12.5px,3.8vw,16px);font-weight:800;color:rgba(207,230,255,.92);margin-top:2px;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)} #warn{position:absolute;left:0;top:13.5%;z-index:8;text-align:center;pointer-events:none;font-weight:900;
+/* Pickup label: transparent text only, NO box (James, Dec 28) — the opaque panel obscured the game. Readability from text-shadow alone; game shows through everywhere around the glyphs. */ #pickup{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);z-index:11;transform:translate(-50%,-8px) scale(.94);opacity:0;pointer-events:none;text-align:center;background:transparent;border:none;border-radius:0;padding:0;box-shadow:none;transition:opacity .16s,transform .16s;width:max-content;max-width:94vw;display:flex;align-items:center;gap:11px;text-align:left} #pickup .pIcon{width:46px;height:46px;flex:0 0 46px;filter:drop-shadow(0 0 9px currentColor) drop-shadow(0 2px 3px rgba(0,0,0,.9))} #pickup .pIcon:empty{display:none} #pickup .pIcon svg{width:100%;height:100%;display:block} #pickup.on{opacity:1;transform:translate(-50%,0) scale(1)} #pickup .p1{white-space:nowrap;font-size:clamp(19px,5.6vw,27px);font-weight:900;letter-spacing:2px;line-height:1.05;color:#fff;text-shadow:0 0 14px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)} #pickup .p2{font-size:clamp(12.5px,3.8vw,16px);font-weight:800;color:rgba(207,230,255,.92);margin-top:2px;text-shadow:0 0 12px rgba(0,0,0,.9),0 2px 3px rgba(0,0,0,.95),0 0 3px rgba(0,0,0,.9)} #warn{position:absolute;left:0;top:13.5%;z-index:8;text-align:center;pointer-events:none;font-weight:900;
 letter-spacing:4px;color:#ff5560;font-size:clamp(16px,4.8vw,26px);text-shadow:0 0 18px rgba(255,0,30,.95);opacity:0}
 #warn.on{opacity:1;animation:blink .46s steps(2) infinite}
 @keyframes blink{50%{opacity:.22}}
@@ -139,7 +139,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <canvas id="game"></canvas>
 <a class="pill" id="homePill" href="../" aria-label="Home"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3 21 11h-2.6v9h-4.6v-6h-3.6v6H5.6v-9H3z" fill="none" stroke="#ffb9be" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 6.2 17.8 11" stroke="#ff5560" stroke-width="1.4"/></svg></a>
 <button class="pill" id="gearPill" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#ffb9be"><g><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(90 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(180 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(270 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.7" fill="#14040a"/></g></svg></button>
-<div id="banner"><div class="b1"></div><div class="b2"><span></span></div></div><div id="pickup" aria-live="polite"><div class="p1"></div><div class="p2"></div></div>
+<div id="banner"><div class="b1"></div><div class="b2"><span></span></div></div><div id="pickup" aria-live="polite"><div class="pIcon" aria-hidden="true"></div><div class="pTxt"><div class="p1"></div><div class="p2"></div></div></div>
 <div id="warn"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3 22 20H2z" fill="none" stroke="#ff5560" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#fff"/></svg> WARNING <svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3 22 20H2z" fill="none" stroke="#ff5560" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#fff"/></svg></div>
 <button id="fireBtn" hidden aria-label="Fire"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#ffb9be" stroke-width="1.6"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6" stroke="#ff5560" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#fff"/></svg>FIRE</button>
 
@@ -166,7 +166,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <b>Fire</b><span>Guns fire automatically while your finger is down — one thumb flies and shoots, like Sky Force / Cave phone shmups (Settings: hold-FIRE button, or the original tap-per-shot). Catch the triple-bolt capsule for Rapid Fire — even faster shots. You start with the Forward Beam on both wings — that twin double barrel is the original, not an unlock. Every 50,000 points earns the next weapon for ONE wing (100,000 before both wings can carry it); you choose each wing at the tender between areas</span>
 <b>Shield</b><span>Takes hits first. Then wings, then engines break. Three body hits and you're down</span>
 <b>Tenders</b><span>Wolf repairs your ship + 3 shield levels · Vince repairs everything, full shield, and fits Speed + Rapid Fire</span>
-<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · hex shield = barrier · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair. Whatever you catch, its name and what it does flash at the top of the screen</span>
+<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · shield = barrier force field · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair. Whatever you catch, its icon, name and what it does flash at the top of the screen. The shield icon by your SCORE shows shield level (FULL when full); a green glow hugging your jet means the shield is up</span>
 <b>Planet areas</b><span>No capsules at all — fly carefully</span>
 </div>
 <button class="bigBtn" id="briefPlayBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> PLAY</button>
@@ -536,7 +536,21 @@ function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent
 el.querySelector(".b2 span").textContent=b||"";el.querySelector(".b2").style.display=b?"":"none";
 el.classList.add("on");clearTimeout(banner._t);
 banner._t=setTimeout(()=>el.classList.remove("on"),ms||2100);}
-function warn(on){$("warn").classList.toggle("on",!!on)} /* Pickup label at the TOP of the screen (James, Dec 28): the centre banner sat at 53% height, right under the flying thumb, so what a capsule did was never readable. Name + effect, top, 2.2s. */ function pickupLabel(title,effect,col){const el=$("pickup");el.querySelector(".p1").textContent=title;el.querySelector(".p2").textContent=effect||"";el.querySelector(".p1").style.color=col||"#ffd94d";el.classList.add("on");pickupLabel._until=Date.now()+2200;clearTimeout(pickupLabel._t);pickupLabel._t=setTimeout(()=>el.classList.remove("on"),2200);} function checkWeaponUnlock(){const st=unlockSteps();if(st<=G.unlockStep)return;const prev=G.unlockStep;G.unlockStep=st;if(G.mode!=="play")return;const wi=Math.ceil(st/2),wname=WEAPONS[wi][1];const both=st%2===0;const showIt=()=>{if(G.mode==="play")pickupLabel(wname.toUpperCase()+" EARNED",both?"now fits BOTH wings — choose at the tender":"for ONE wing — fit it at the tender","#8fe8ff");};const wait=Math.max(0,(pickupLabel._until||0)-Date.now());if(wait>150)setTimeout(showIt,wait+120);else showIt();}
+function warn(on){$("warn").classList.toggle("on",!!on)} /* Pickup label at the TOP of the screen (James, Dec 28): the centre banner sat at 53% height, right under the flying thumb, so what a capsule did was never readable. Name + effect, top, 2.2s. */ /* Graphical pickup icons (James Dec 28): the thing you caught, drawn
+   beside its name — a full shield looks full, never a letter. */
+const PICKUP_ICONS={
+SH:'<svg viewBox="0 0 48 48"><defs><linearGradient id="shg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#baffd2"/><stop offset=".45" stop-color="#39ff7a"/><stop offset="1" stop-color="#07983d"/></linearGradient></defs><path d="M24 3 41 9v13c0 11-7.4 18.6-17 23C14.4 40.6 7 33 7 22V9Z" fill="url(#shg)" stroke="#d9ffe6" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 8.5 36 12.7V22c0 8.2-5.2 14-12 17.8C17.2 36 12 30.2 12 22v-9.3Z" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/><ellipse cx="19" cy="17" rx="4.6" ry="7" fill="rgba(255,255,255,.5)"/></svg>',
+W:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 40V14M32 40V14"/><path d="M16 5l6 10H10Z M32 5l6 10H26Z" fill="currentColor" stroke="none"/><path d="M8 44h32l-5-8H13Z" fill="rgba(255,255,255,.18)"/></svg>',
+S:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M8 36 24 22l16 14v7L24 29 8 43Z" opacity=".45"/><path d="M8 24 24 10l16 14v7L24 17 8 31Z" opacity=".72"/><path d="M8 12 24-2l16 14v7L24 5 8 19Z" transform="translate(0 4)"/></svg>',
+F:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M13 4 5 26h7l-4 18L20 20h-7Z"/><path d="M27 4l-8 22h7l-4 18 12-24h-7Z" opacity=".85"/><path d="M41 4l-8 22h7l-4 18 12-24h-7Z" opacity=".65"/></svg>',
+H:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M24 5 43 36l-11 5-8-9-8 9-11-5Z" fill="rgba(255,255,255,.16)"/><path d="M24 5v27"/><path d="M21 18h6v6h6v6h-6v6h-6v-6h-6v-6h6Z" fill="#fff" stroke="none"/></svg>',
+R:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M24 3l7 15 14 17 2 6-15-5-8 6-8-6-15 5 2-6 14-17Z" fill="rgba(255,255,255,.16)"/><path d="M21.5 18h5v5h5v5h-5v5h-5v-5h-5v-5h5Z" fill="#fff" stroke="none"/></svg>',
+B:'<svg viewBox="0 0 48 48"><path d="M24 3 41 9v13c0 11-7.4 18.6-17 23C14.4 40.6 7 33 7 22V9Z" fill="currentColor" fill-opacity=".38" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M24 10l11 4v8c0 7-4.6 12-11 15.4C17.6 34 13 29 13 22v-8Z" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2"/></svg>',
+A:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="24" r="7"/><ellipse cx="24" cy="24" rx="20" ry="10.5" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2" transform="rotate(-24 24 24)"/><path d="M40 8l6 8-9 3Z"/><path d="M6 32l9-2-2 9Z"/><path d="M24 42l5-8 5 8Z" opacity=".85"/></svg>',
+I:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 2l5 17 17 5-17 5-5 17-5-17-17-5 17-5Z"/><circle cx="24" cy="24" r="5.5" fill="#fff"/></svg>',
+D:'<svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M24 4v13M24 31v13M4 24h13M31 24h13M10 10l9 9M29 29l9 9M38 10l-9 9M19 29l-9 9"/><circle cx="24" cy="24" r="5" fill="#fff" stroke="none"/></svg>',
+N:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M24 4 40 19 24 44 8 19Z" fill="rgba(255,255,255,.2)"/><path d="M8 19h32M24 4 16 19l8 25 8-25Z"/></svg>'};
+function pickupLabel(title,effect,col,icon){const el=$("pickup");el.querySelector(".p1").textContent=title;el.querySelector(".p2").textContent=effect||"";el.querySelector(".p1").style.color=col||"#ffd94d";const ic=el.querySelector(".pIcon");ic.innerHTML=PICKUP_ICONS[icon]||"";ic.style.color=col||"#ffd94d";el.classList.add("on");pickupLabel._until=Date.now()+2200;clearTimeout(pickupLabel._t);pickupLabel._t=setTimeout(()=>el.classList.remove("on"),2200);} function checkWeaponUnlock(){const st=unlockSteps();if(st<=G.unlockStep)return;const prev=G.unlockStep;G.unlockStep=st;if(G.mode!=="play")return;const wi=Math.ceil(st/2),wname=WEAPONS[wi][1];const both=st%2===0;const showIt=()=>{if(G.mode==="play")pickupLabel(wname.toUpperCase()+" EARNED",both?"fits BOTH wings — choose at tender":"for ONE wing — fit at tender","#8fe8ff","W");};const wait=Math.max(0,(pickupLabel._until||0)-Date.now());if(wait>150)setTimeout(showIt,wait+120);else showIt();}
 const SCREENS=["entry","brief","tender","pause","finish","settings"];
 function show(id){for(const s of SCREENS)$(s).hidden=s!==id;
 if(id){$("banner").classList.remove("on");$("pickup").classList.remove("on");}
@@ -753,7 +767,7 @@ else if(!s.wingR){s.wingR=true;s.fUp=false;banner("RIGHT WING DAMAGED!","catch a
 else if(!s.engDmg){s.engDmg=true;s.sUp=false;banner("ENGINES DAMAGED!","slow — catch a falling wing capsule",1500);}
 else{s.dead=1;s.deadT=G.t;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
 G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
-function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","every shot hits harder · power "+(s.wUp+1)+" of 4",COL.W);}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S);}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F);}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel("REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H);}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("ALL REPAIR","shield, both wings and engines fixed",COL.R);}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","blocks bullets — not crashes",COL.B);}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","3 rocks orbit and smash enemies · 30s",COL.A);}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8 seconds — ram them for bonus points",COL.I);}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D);}else{G.score+=5000;pickupLabel("BONUS","+5,000 points",COL.N);}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
+function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","shots hit harder · power "+(s.wUp+1)+" of 4",COL.W,"W");}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{G.score+=5000;pickupLabel("BONUS","+5,000 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
 /* Auto/hold/tap all share the SAME cooldown, so balance is
    unchanged whichever James picks; the Rapid Fire item (F) still
@@ -848,8 +862,8 @@ G.parts=G.parts.filter(p=>p.t<p.life);
 G.shake*=Math.pow(.001,dt);G.flash=Math.max(0,G.flash-dt*1.7);
 if(G.mode!=="play"||G.paused)return;
 const s=G.ship,d=diff(),A=AREAS[G.area-1];
-if(s.inv>0){s.inv-=dt;if(s.inv<=0&&s.invItem){s.invItem=false;pickupLabel("INVINCIBLE OVER","careful now","#ffffff");}}
-if(s.guard>0){s.guardT-=dt;if(s.guardT<=0){s.guard=0;pickupLabel("ASTEROID GUARD GONE","orbiting rocks spent","#e0d0bc");}}if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
+if(s.inv>0){s.inv-=dt;if(s.inv<=0&&s.invItem){s.invItem=false;pickupLabel("INVINCIBLE OVER","careful now","#ffffff","I");}}
+if(s.guard>0){s.guardT-=dt;if(s.guardT<=0){s.guard=0;pickupLabel("ASTEROID GUARD GONE","orbiting rocks spent","#e0d0bc","A");}}if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
 const spd=s.engDmg?195:s.sUp?440:338;
 if(keys.arrowleft||keys.a){s.x-=spd*dt;s.tilt=clamp(s.tilt-dt*1.6,-.34,.34);}
 if(keys.arrowright||keys.d){s.x+=spd*dt;s.tilt=clamp(s.tilt+dt*1.6,-.34,.34);}
@@ -1229,6 +1243,29 @@ for(let i=0;i<Math.min(stage,SHIP_PIECES.length);i++){
 ctx.save();ctx.beginPath();
 SHIP_PIECES[i].forEach((q,j)=>j?ctx.lineTo(q[0]*w,q[1]*h):ctx.moveTo(q[0]*w,q[1]*h));
 ctx.closePath();ctx.clip();ctx.drawImage(red,-w/2,-h/2,w,h);ctx.restore();}
+ctx.restore();}
+/* Force-field glow (James Dec 28): a coloured silhouette of the jet
+   itself, layered slightly larger behind the craft so the glow hugs
+   the nose/wings/tail contour — never a ring or bubble around it.
+   Green = shield up (strength follows shield level), violet =
+   barrier, white = invincible. */
+const shipTintCache={};
+function shipSilhouette(col){if(shipTintCache[col])return shipTintCache[col];
+if(!artReady(ART.ship))return null;
+const c=document.createElement("canvas");
+c.width=ART.ship.naturalWidth;c.height=ART.ship.naturalHeight;
+const g=c.getContext("2d");g.drawImage(ART.ship,0,0);
+g.globalCompositeOperation="source-in";g.fillStyle=col;
+g.fillRect(0,0,c.width,c.height);
+shipTintCache[col]=c;return c;}
+function drawShipGlow(x,y,s,tilt,col,strength){
+const sil=shipSilhouette(col);if(!sil)return;
+const w=140*s,h=photoH("ship",w);
+const pulse=.90+.10*Math.sin(G.t*5.2);
+ctx.save();ctx.shadowColor=col;
+for(const [sc,al,bl] of [[1.17,.16,20],[1.10,.30,13],[1.045,.52,7]]){
+ctx.shadowBlur=bl*s*2;
+drawArt(sil,x,y,w*sc,h*sc,false,tilt||0,al*strength*pulse);}
 ctx.restore();}
 function drawShip(x,y,s,tilt,flash){
 if(artReady(ART.ship)){const w=140*s,h=photoH("ship",w);
@@ -1840,6 +1877,30 @@ ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
 
 /* ===== HUD — ALL sidebar info integrated bottom under the shuttle,
    subtle left/right edge ticks, nothing dropped, no rail, no top band ===== */
+function shieldPath(cx,cy,w,h){ctx.beginPath();
+ctx.moveTo(cx,cy-h/2);
+ctx.lineTo(cx+w/2,cy-h*.34);ctx.lineTo(cx+w/2,cy+h*.08);
+ctx.quadraticCurveTo(cx+w/2,cy+h*.36,cx,cy+h/2);
+ctx.quadraticCurveTo(cx-w/2,cy+h*.36,cx-w/2,cy+h*.08);
+ctx.lineTo(cx-w/2,cy-h*.34);ctx.closePath();}
+function drawShieldIcon(cx,cy,w,h,frac,col){
+ctx.save();
+shieldPath(cx,cy,w,h);
+ctx.fillStyle="rgba(4,14,8,.72)";ctx.fill();
+ctx.save();shieldPath(cx,cy,w,h);ctx.clip();
+const fh=h*frac,fy=cy+h/2-fh;
+const gr=ctx.createLinearGradient(0,fy,0,cy+h/2);
+gr.addColorStop(0,"#baffd2");gr.addColorStop(.35,col);gr.addColorStop(1,col);
+ctx.globalAlpha=frac>0?.92:0;ctx.fillStyle=gr;
+ctx.fillRect(cx-w/2,fy,w,fh);
+ctx.globalAlpha=.10+.38*frac;ctx.fillStyle="#ffffff";
+ctx.beginPath();ctx.ellipse(cx-w*.18,cy-h*.16,w*.16,h*.24,-.25,0,TAU);ctx.fill();
+ctx.restore();
+ctx.shadowColor=col;ctx.shadowBlur=frac>=1?13:6;
+shieldPath(cx,cy,w,h);ctx.strokeStyle=col;ctx.lineWidth=2.2;ctx.stroke();
+ctx.shadowBlur=0;shieldPath(cx,cy,w*.72,h*.76);
+ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=1.2;ctx.stroke();
+ctx.restore();}
 function drawHUD(){const s=G.ship;
 /* Strictly the original sidebar information, integrated across the
    bottom under the shuttle so portrait keeps full width:
@@ -1873,11 +1934,40 @@ box(rx,rw);lab("SCORE",rx+10,by+24);
 num(String(G.score),rx+9,by+(narrow?47:52),narrow?19:27);
 lab("AREA",rx+10,by+68);
 num(String(G.area).padStart(2,"0"),rx+rw-9,by+(narrow?69:76),narrow?19:27,"right");
-/* ship status next: diagram + wing weapons + shield bars */
+/* Shield by the score (James Dec 28, mock-approved): a shield icon
+   that fills to the actual level + SHIELD FULL / n of max, inside
+   the SCORE box. Green full, amber low, red nearly gone. */
+if(s){const frac=Math.max(0,Math.min(1,s.shield/s.maxShield));
+const scol=frac>=1?"#39ff7a":frac>.5?"#57ff9a":frac>.25?"#ffd94d":frac>0?"#ff8a5c":"#ff4652";
+const ix=rx+rw-(narrow?74:122),iy=by+(narrow?34:40),iw=narrow?27:36,ih=narrow?34:45;
+drawShieldIcon(ix,iy,iw,ih,frac,scol);
+if(s.barrier){/* violet hex badge: barrier riding on the shield */
+ctx.save();ctx.translate(ix+iw*.52,iy-ih*.42);ctx.rotate(.5);
+ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU;
+i?ctx.lineTo(Math.cos(a)*8,Math.sin(a)*8):ctx.moveTo(Math.cos(a)*8,Math.sin(a)*8);}
+ctx.closePath();ctx.fillStyle="rgba(180,148,255,.9)";ctx.shadowColor="#b49aff";
+ctx.shadowBlur=8;ctx.fill();ctx.strokeStyle="#efe8ff";ctx.lineWidth=1.2;ctx.stroke();ctx.restore();}
+ctx.fillStyle=scol;ctx.textAlign="left";
+ctx.shadowColor=scol;ctx.shadowBlur=frac>=1?9:4;
+ctx.font="900 "+(narrow?11:14)+"px system-ui";
+ctx.fillText("SHIELD",ix+iw*.68,by+(narrow?31:37));
+ctx.font="900 "+(narrow?12:15)+"px system-ui";
+ctx.fillText(frac>=1?"FULL":s.shield+" / "+s.maxShield,ix+iw*.68,by+(narrow?47:56));
+ctx.shadowBlur=0;}
+/* ship status next: diagram + wing weapons + active pickup icons */
 box(cx-cw/2,cw);
-if(s)for(let i=0;i<s.maxShield;i++){const bw2=narrow?7:9,sp=narrow?11:13;
-ctx.fillStyle=i<s.shield?"#ff2438":"rgba(255,36,56,.14)";
-ctx.fillRect(cx-(sp*5+bw2)/2+i*sp,by+15,bw2,narrow?11:13);}
+if(s){const act=[];
+if(s.wUp>0)act.push(["W","#ffd94d",String(s.wUp+1)]);
+if(s.sUp)act.push(["S","#57d8ff",""]);
+if(s.fUp)act.push(["F","#ff9ad5",""]);
+if(s.barrier)act.push(["B","#b49aff",""]);
+if(s.guard>0)act.push(["A","#e0d0bc",String(Math.ceil(s.guardT))]);
+if(s.invItem)act.push(["I","#ffffff",String(Math.ceil(Math.max(0,s.inv)))]);
+const asp=narrow?30:36,ax0=cx-(act.length-1)*asp/2;
+act.forEach((a,i)=>{drawCapsuleIcon(a[0],ax0+i*asp,by+(narrow?19:23),a[1],.62);
+if(a[2]){ctx.fillStyle="#f2f8ff";ctx.font="900 9px system-ui";ctx.textAlign="left";
+ctx.shadowColor="rgba(0,0,0,.9)";ctx.shadowBlur=3;
+ctx.fillText(a[2],ax0+i*asp+8,by+(narrow?23:27));ctx.shadowBlur=0;}});}
 const woff=Math.min(88,Math.round(cw*.34)),wy=by+(narrow?42:50);
 drawWeaponIcon(G.left,cx-woff,wy,"#eaf4ff");
 drawWeaponIcon(G.right,cx+woff,wy,"#eaf4ff");
@@ -1885,6 +1975,8 @@ drawShipIcon(cx,by+(narrow?51:58),narrow?.95:1.15,true);}
 function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){const sh=G.ship;
 if(artReady(ART.ship)){const w=58*s,h=photoH("ship",w);
+if(lit&&sh&&sh.shield>0){const sil=shipSilhouette(sh.barrier?"#b49aff":"#39ff7a");
+if(sil)drawArt(sil,x,y,w*1.13,h*1.13,false,0,.5);}
 drawArt(ART.ship,x,y,w,h,false,0,lit?1:.55);
 if(lit&&sh&&(sh.hurt>0||sh.wingL||sh.wingR||sh.engDmg||sh.shield<sh.maxShield)){
 ctx.save();ctx.translate(x,y);
@@ -1915,8 +2007,8 @@ b.beamWarn=keep.beamWarn;b.beamT=keep.beamT;b.flash=keep.flash;ctx.restore();}
 
 
 /* ===== GRAPHICAL CAPSULE / WEAPON ICONS — themed drawings, never letters ===== */
-function drawCapsuleIcon(L,x,y,col){
-ctx.save();ctx.translate(x,y);ctx.strokeStyle=col;ctx.fillStyle=col;
+function drawCapsuleIcon(L,x,y,col,sc){
+ctx.save();ctx.translate(x,y);if(sc)ctx.scale(sc,sc);ctx.strokeStyle=col;ctx.fillStyle=col;
 ctx.lineWidth=2;ctx.lineJoin="round";ctx.lineCap="round";
 ctx.shadowColor=col;ctx.shadowBlur=7;
 if(L==="W"){/* twin cannon */
@@ -2035,10 +2127,14 @@ ctx.shadowColor="#ff2233";ctx.shadowBlur=11;ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x,b.y,b.r*.42,0,TAU);ctx.fill();}
 const s=G.ship;
 if(s&&(G.mode==="play"||G.mode==="tender")&&(!s.dead||G.t-(s.deadT||0)<.9)){
-if(s.barrier&&!s.dead){ctx.beginPath();ctx.arc(s.x,s.y,34+Math.sin(G.t*7)*3,0,TAU);
-ctx.strokeStyle="rgba(180,148,255,.88)";ctx.lineWidth=2.5;ctx.stroke();
-ctx.beginPath();ctx.arc(s.x,s.y,29+Math.sin(G.t*7+1)*3,0,TAU);
-ctx.strokeStyle="rgba(180,148,255,.35)";ctx.lineWidth=1.4;ctx.stroke();}
+/* force field hugs the jet: green shield glow, violet barrier,
+   white invincible — strength follows shield level, flickers low */
+if(!s.dead){const shipSc=W>=700?.74:.58;
+if(s.invItem)drawShipGlow(s.x,s.y,shipSc,s.tilt,"#ffffff",1.15);
+else if(s.barrier)drawShipGlow(s.x,s.y,shipSc,s.tilt,"#b49aff",1.05);
+else if(s.shield>0){const fr=s.shield/s.maxShield;
+const flick=fr<=.25?(Math.floor(G.t*9)%2?.45:1):1;
+drawShipGlow(s.x,s.y,shipSc,s.tilt,"#39ff7a",(.42+.58*fr)*flick);}}
 if(s.guard>0&&!s.dead&&!(s.guardT<3&&Math.floor(G.t*6)%2))for(let i=0;i<s.guard;i++){const a=G.t*2.6+i*TAU/s.guard;
 drawRock({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,r:13,rot:a,golan:false});}
 const blink=s.inv>0&&s.inv<2&&Math.floor(G.t*14)%2===0;
@@ -2050,9 +2146,7 @@ ctx.save();ctx.setLineDash([3,6]);ctx.beginPath();
 ctx.moveTo(drag.px,drag.py-26);ctx.lineTo(s.x,s.y+26);
 ctx.strokeStyle="rgba(140,210,255,.22)";ctx.stroke();ctx.restore();}
 if(blink&&s.hurt<=0)ctx.globalAlpha=.72;
-drawShip(s.x,s.y,W>=700?.74:.58,s.tilt,s.hurt>0);ctx.globalAlpha=1;
-if(s.invItem){ctx.beginPath();ctx.arc(s.x,s.y,38,0,TAU);
-ctx.strokeStyle="rgba(255,255,255,.92)";ctx.lineWidth=3;ctx.stroke();}}
+drawShip(s.x,s.y,W>=700?.74:.58,s.tilt,s.hurt>0);ctx.globalAlpha=1;}
 for(const p of G.parts){ctx.globalAlpha=1-p.t/p.life;ctx.fillStyle=p.col;
 ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);}
 ctx.globalAlpha=1;
@@ -2274,6 +2368,9 @@ startRun(20,300000);startBoss();hurtBoss(99999);
 A("queue-breather",G.phase==="waves"&&G.areaT>30&&G.queue.length===4);
 startRun(1,0);applyCapsule("A");A("guard-30s",G.ship.guard===3&&G.ship.guardT===30);
 applyCapsule("I");A("inv-8s",G.ship.inv===8&&G.ship.invItem===true);
+A("pickup-icon",document.querySelector("#pickup .pIcon svg")!==null);
+applyCapsule("R");A("shield-full-label",$("pickup").querySelector(".p1").textContent==="SHIELD FULL"&&G.ship.shield===G.ship.maxShield);
+A("shield-silhouette",typeof shipSilhouette==="function"&&(!artReady(ART.ship)||!!shipSilhouette("#39ff7a")));
 const d=document.createElement("div");d.id="testOut";d.textContent=out.join(" ");
 d.style.cssText="position:fixed;z-index:99;background:#000;color:#0f0;font:15px monospace;padding:8px;max-width:96vw";
 document.body.appendChild(d);}
