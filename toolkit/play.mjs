@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core';
 import fs from 'fs';
 const OUT=process.env.OUT||'.';
 const times=(process.argv[2]||'3,9,18,28,40,62').split(',').map(Number);
-const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
+const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});
 p.on('console',m=>{const t=m.text();if(!/GL Driver/.test(t))console.log('[page]',t);});
