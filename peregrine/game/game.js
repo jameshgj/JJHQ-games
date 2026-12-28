@@ -8,7 +8,7 @@ const A=12;                                             // flight altitude above
 const CAM={h:A+41,y:-57,pitch:-19.2,fov:55,roll:0};
 const SUN={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
 const BX=12.6,BY0=-9,BY1=46,SCROLL=72;                  // play bounds, ground speed m/s
-const HERO_F=[-36,-24,-12,0,12,24,36];
+const HERO_F=[];for(let r=-36;r<=36;r+=3)HERO_F.push(r);       // one path-traced frame every 3 degrees of bank
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
 function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -56,11 +56,20 @@ const Snd=(function(){
     boom(big){ noise(big?.9:.42,big?900:1400,60,1,big?.75:.42,'lowpass');tone(big?90:120,34,big?.6:.3,big?.6:.36,'sine'); },
     hurt(){ noise(.3,500,120,2,.5,'lowpass');tone(190,95,.32,.35,'sawtooth');tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.05:0);tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.2:0); },
     pick(){ tone(660,660,.09,.16,'triangle');tone(990,990,.16,.16,'triangle',null,ac?ac.currentTime+.08:0); },
-    warn(){ for(let i=0;i<3;i++)tone(330,330,.16,.16,'square',null,ac?ac.currentTime+i*.26:0); }};
+    warn(){ for(let i=0;i<3;i++)tone(330,330,.16,.16,'square',null,ac?ac.currentTime+i*.26:0); },
+    charge(){ tone(110,520,.78,.20,'sawtooth');tone(220,1040,.78,.07,'square'); }};
 })();
 
 // ------------------------------------------------------------------ level one
-function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,hp:8,r:4.6,size:15.5,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),score:100,heavy:false,drop:false},o);
+// The cast: three robot fighters and the glass skull. size is the sprite frame in metres; eng are the nozzles
+// (x, y behind the centre), eye is how far ahead the sensor lens sits, tip is the wingtip light (x, y).
+const FOE={dart:{size:15.6,r:4.0,hp:6,score:100,gain:1.08,col:[1,.10,.04],eng:[[0,6.2]],eye:3.3,tip:[4.8,4.7]},
+  scout:{size:14.5,r:4.4,hp:10,score:150,gain:1.05,col:[1,.48,.06],eng:[[-3.3,4.1],[3.3,4.1]],eye:2.8,tip:[4.2,.9]},
+  diver:{size:16.9,r:4.0,hp:4,score:120,gain:1.15,col:[.22,.40,1],eng:[[-1.4,6.6],[1.4,6.6]],eye:3.6,tip:[5.9,-1.3]},
+  skull:{size:42,r:10.5,hp:220,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
+function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0},o);
+  e.type=e.type||(e.heavy?'skull':e.kind==='hold'?'scout':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
+  if(e.hp==null)e.hp=F.hp;if(e.r==null)e.r=F.r;if(e.size==null)e.size=F.size;if(e.score==null)e.score=F.score;
   e.x=e.x0+e.amp*Math.sin(e.ph);e.px=e.x;e.max=e.hp;G.en.push(e);return e; }
 function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   [[1.2,'WAVE 1'],[7.6,'WAVE 2'],[15,'WAVE 3'],[25.4,'WAVE 4'],[33,'WAVE 5'],[43.4,'WAVE 6']].forEach(w=>at(w[0],()=>banner(w[1])));
@@ -74,8 +83,10 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   for(let i=0;i<4;i++)at(50+i*.8,()=>spawn({kind:'dive',x0:(i-1.5)*5,amp:1,om:3,hp:3,fire:99}));
   const sweep=(t,dir,hold)=>at(t,()=>spawn({kind:'sweep',dir,x0:-dir*27,y:hold,hold,amp:0,fire:R(.8,1.6),hp:6}));
   sweep(12,1,34);sweep(19.5,-1,30);sweep(21,1,52);sweep(29,-1,40);sweep(30.5,1,26);sweep(38,1,46);sweep(39.5,-1,30);sweep(47,-1,36);sweep(48,1,54);sweep(53,1,30);
-  at(57,()=>{toast('HEAVY TINKER INBOUND',3);Snd.warn();Snd.heat(1);});
-  at(59.5,()=>{G.boss=spawn({kind:'heavy',heavy:true,x0:0,amp:0,hold:70,hp:190,r:8.6,size:30,score:2500,fire:2.2,z:A+3.5});});
+  at(57,()=>{toast('GLASS SKULL INBOUND',3);Snd.warn();Snd.heat(1);});
+  at(59.5,()=>{G.boss=spawn({kind:'heavy',heavy:true,x0:0,amp:0,hold:74,fire:2.2,z:A+9});});
+  at(63,()=>tell('skull','The crystal skull in the British Museum is real rock crystal: clear quartz. It was cut on spinning wheels, probably in the 1800s.'));
+  at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
 function reset(){ G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
@@ -140,7 +151,7 @@ function update(dt){
         for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
         flash(s.x,e.y-e.r*.6,A+.5,3.6,2,.08,2,.5,.85,1,2.6); } }
     if(gone)G.sh.splice(i,1); }
-  // drones
+  // the enemy
   for(let i=G.en.length-1;i>=0;i--){ const e=G.en[i];
     if(e.hp<=0){kill(e);G.en.splice(i,1);continue;}
     e.t+=dt;e.flash=Math.max(0,e.flash-dt);let vy;
@@ -154,8 +165,11 @@ function update(dt){
     e.y+=vy*dt;e.px=e.x;e.x=e.x0+e.amp*Math.sin(e.om*e.t+e.ph);e.vx=(e.x-e.px)/Math.max(dt,1e-4);
     if(e.y<128&&e.y>22&&Math.abs(e.x)<17&&h.alive){ e.fire-=dt;
       if(e.fire<=0){ if(e.heavy){ const m=(e.shots=(e.shots||0)+1)%4;
-            if(m===3){for(let a=-2;a<=2;a++)eshot(e,a*8);e.fire=1.5;}else{eshot(e,-7);eshot(e,0);eshot(e,7);e.fire=e.hp<e.max*.4?.85:1.15;} }
+            if(m===3){e.charge=.8;e.fire=2.4;Snd.charge();}                 // the jaw drops and the mouth lights: the wide volley follows
+            else{eshot(e,-7,-6);eshot(e,0,0);eshot(e,7,6);e.fire=e.hp<e.max*.4?.85:1.15;} }
         else{eshot(e,0);e.fire=e.kind==='hold'||e.kind==='sweep'?R(1.4,2.1):R(2.4,4.2);} } }
+    if(e.heavy){ if(e.charge>0){e.charge-=dt;if(e.charge<=0&&h.alive){const n=e.hp<e.max*.4?3:2;for(let a=-n;a<=n;a++)eshot(e,a*8,0);e.jawHold=.3;G.shake=Math.max(G.shake,.1);Snd.boom(false);}}
+      if(e.jawHold>0)e.jawHold-=dt;e.jaw+=((e.charge>0||e.jawHold>0?1:0)-e.jaw)*(1-Math.exp(-dt/.13)); }
     if(h.alive&&G.inv<=0){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){hurt();if(!e.heavy)e.hp=0;} }
     if(e.y<-34||Math.abs(e.x)>34){G.en.splice(i,1);if(e.y<-34&&G.comboT>0){G.mult=1;G.comboT=0;}} }
   // their rounds: green tracer, slow enough to read and dodge
@@ -179,8 +193,8 @@ function update(dt){
   if(G.t>31)tell('plume','With no air to hold it in, real rocket exhaust spreads into a wide, faint fan. Ours is drawn bright so you can see the thrust.');
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);}
 }
-function eshot(e,deg){ const h=G.hero,dx=h.x-e.x,dy=h.y-(e.y-e.r*.5),l=Math.hypot(dx,dy)||1,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
-  const ux=(dx*c-dy*s)/l,uy=(dx*s+dy*c)/l,sp=e.heavy?50:44;G.es.push({x:e.x,y:e.y-e.r*.5,vx:ux*sp,vy:uy*sp}); }
+function eshot(e,deg,ox){ const h=G.hero,x0=e.x+(ox||0),dx=h.x-x0,dy=h.y-(e.y-e.r*.5),l=Math.hypot(dx,dy)||1,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  const ux=(dx*c-dy*s)/l,uy=(dx*s+dy*c)/l,sp=e.heavy?50:44;G.es.push({x:x0,y:e.y-e.r*.5,vx:ux*sp,vy:uy*sp}); }
 // the autopilot used for the title backdrop and for filmed clips
 function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
   for(const e of G.en){ if(e.y<12||e.y>130||Math.abs(e.x)>15)continue;const d=e.y+Math.abs(e.x-h.x)*5;if(d<best){best=d;tx=e.x+e.vx*.25;} }
@@ -193,12 +207,12 @@ const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex
 const pool=[];for(let i=0;i<24;i++)pool.push({tex:'',x:0,y:0,z:0,size:1,roll:0,gain:1,alpha:1,add:0});
 const shp=[];for(let i=0;i<12;i++)shp.push({x:0,y:0,alt:A,half:3,hero:false,aspect:1});
 const scp=[];for(let i=0;i<8;i++)scp.push({x:0,y:0,r:1,k:1});
-function droneTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return el<10?'drone_e6.png':el<19?'drone_e14.png':el<29?'drone_e24.png':'drone_e34.png'; }
+function foeTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return e.type+(el<10?'_e6.png':el<19?'_e14.png':el<29?'_e24.png':'_e34.png'); }   // the frame rendered nearest the angle we see it from
 function draw(){
   const h=G.hero;S.scrollY=G.scroll;
   const sk=G.shake>0?G.shake*G.shake*6:0;CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);
   E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;
-  if(h.alive){ const f=clamp((h.bank+36)/12,0,5.999),i0=Math.floor(f),fr=f-i0,blink=G.inv>0&&((G.t*12)|0)%2?.45:1;
+  if(h.alive){ const f=clamp((h.bank+36)/3,0,23.999),i0=Math.floor(f),fr=clamp((f-i0-.25)*2,0,1),blink=G.inv>0&&((G.t*12)|0)%2?.45:1;   // neighbours are 3 degrees apart, and only the middle of each step is blended
     let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
     if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
     const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
@@ -210,10 +224,20 @@ function draw(){
       E.rib(ex,ey,A+.2,ex-sw,ey-L,A-.2,k?.30:.36,1,.72,.90,1,3.6*fl);
       E.glow(ex,ey-.1,A+.2,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl);E.glow(ex,ey-.3,A+.2,4.4,1,0,1,.25,.5,1,.55*fl);}
   }
-  for(let i=0;i<G.en.length&&n<pool.length;i++){ const e=G.en[i],s=pool[n++];
-    s.tex=droneTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=1.15;s.alpha=1;s.add=e.flash>0?(e.heavy?.3:.9):0;sp.push(s);
-    if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.6;d.half=e.size*.3;d.hero=false;d.aspect=1;sh.push(d);}
-    E.glow(e.x,e.y-e.size*.16,e.z+.1,(1.3+e.y*.004)*(e.heavy?2:1),1,0,1,1,.10,.05,1.7); }      // the red ranging ring shows as a point of light long before the drone does
+  for(let i=0;i<G.en.length&&n<pool.length-1;i++){ const e=G.en[i],F=FOE[e.type],c=F.col;let s=pool[n++];
+    if(e.heavy){ const jf=clamp(e.jaw,0,.999)*2,j0=Math.floor(jf),fr=jf-j0,sway=2.2*Math.sin(e.t*.8),pul=.72+.28*Math.sin(G.t*5.2);      // the skull: three jaw frames, cross-faded
+      s.tex='skull_j'+j0+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.3:0;sp.push(s);
+      if(fr>.03){s=pool[n++];s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.3:0;sp.push(s);}
+      E.glow(e.x,e.y-11,e.z-.7,30,.16,sway,1,c[0],c[1],c[2],.8*pul);                                        // the eye bar breathes
+      if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-11.5,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
+      if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-15;d.half=12;d.hero=false;d.aspect=1;sh.push(d);}
+      continue; }
+    s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
+    if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.2;d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
+    for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1];                                                    // engines burn behind them, seen past the airframe
+      E.rib(ex,ey,e.z+.1,ex,ey+3.4,e.z+.1,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,e.z+.1,2.6,1,0,1,c[0],c[1],c[2],.8); }
+    E.glow(e.x,e.y-F.eye,e.z+.7,1.2+e.y*.004,1,0,1,c[0],c[1],c[2],1.6);                                      // the sensor eye shows as a point of light long before the craft does
+    if(e.y<170){ E.glow(e.x+F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
   for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4);      // laser bolts: white-hot core in a cyan sheath
     E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.50,2,.10,.55,1,1.6*f);E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.12,2,.75,.95,1,9.0*f);}
   for(const s of G.es){ const l=Math.hypot(s.vx,s.vy)||1;E.rib(s.x-s.vx/l*6.5,s.y-s.vy/l*6.5,A+.4,s.x,s.y,A+.3,.24,0,.35,1,.45,5.0);E.glow(s.x,s.y,A+.3,2.0,1,0,1,.3,1,.4,1.3); }
@@ -244,11 +268,11 @@ function drawHud(){
     x.beginPath();x.moveTo(p[0]-r,p[1]-2*k);x.lineTo(p[0]-r-14*k,p[1]-9*k);x.lineTo(p[0]-r-24*k,p[1]-9*k);x.stroke();
     x.textAlign='right';x.fillStyle=ink(.95);x.font=font(600,10.5);ls(1.8);x.fillText('EARTH',p[0]-r-28*k,p[1]-5.5*k);
     x.fillStyle=ink(.66);x.font=font(500,9.5);ls(.6);x.fillText('384,400 km away',p[0]-r-28*k,p[1]+8*k);x.globalAlpha=1; }
-  // the heavy drone's armour
+  // the skull's strength
   if(G.boss){ const bw=150*k,bx=W/2-bw/2,by=104*k,f=clamp(G.boss.hp/G.boss.max,0,1);
-    x.textAlign='center';x.fillStyle=ink(.9);x.font=font(600,9.5);ls(2);x.fillText('HEAVY TINKER',W/2,by-7*k);
-    x.fillStyle=ink(.25);x.fillRect(bx,by,bw,3*k);x.fillStyle='rgba(255,170,70,.98)';x.fillRect(bx,by,bw*f,3*k); }
-  // score pops rise from where the drone was
+    x.textAlign='center';x.fillStyle=ink(.9);x.font=font(600,9.5);ls(2);x.fillText('GLASS SKULL',W/2,by-7*k);
+    x.fillStyle=ink(.25);x.fillRect(bx,by,bw,3*k);x.fillStyle='rgba(255,70,60,.98)';x.fillRect(bx,by,bw*f,3*k); }
+  // score pops rise from where the craft was
   for(const p of G.pops){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const a=clamp(1.2-p.t,0,1);
     x.globalAlpha=a;x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,p.big?20:13.5);ls(.5);x.fillText(p.text,q[0],q[1]-p.t*34*k);x.globalAlpha=1; }
   if(G.banT>0&&G.ban){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
@@ -331,7 +355,8 @@ async function boot(saved){
     E=Flight.create(cv,{preserve:location.hash==='#film'});
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
-    const sprites=HERO_F.map(r=>'hero_r'+r+'.png').concat(['drone_e6.png','drone_e14.png','drone_e24.png','drone_e34.png','hero_shadow.png']);
+    const sprites=HERO_F.map(r=>'hero_r'+r+'.png').concat(['hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png']);
+    for(const t of ['dart','scout','diver'])for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');
     await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
   reset();G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('start').textContent='TAP TO LAUNCH';
