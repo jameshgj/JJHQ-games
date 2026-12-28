@@ -102,7 +102,7 @@ transition:opacity .18s,transform .18s;transform:scale(.92);padding:0 8px}
 text-shadow:0 0 26px rgba(255,40,60,.85),0 3px 0 rgba(0,0,0,.65)}
 #banner .b2{margin-top:8px;font-size:clamp(13.5px,4vw,19px);font-weight:900;color:#ffd9dc}
 #banner .b2 span{background:rgba(12,2,6,.82);border:1px solid rgba(255,70,82,.6);border-radius:999px;padding:4px 16px;display:inline-block}
-#warn{position:absolute;left:0;top:13.5%;z-index:8;text-align:center;pointer-events:none;font-weight:900;
+#pickup{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);z-index:11;transform:translate(-50%,-8px) scale(.94);opacity:0;pointer-events:none;text-align:center;background:rgba(4,6,18,.88);border:1.5px solid #ffd94d;border-radius:14px;padding:7px 18px 8px;box-shadow:0 0 22px rgba(0,0,0,.55);transition:opacity .16s,transform .16s;max-width:92vw} #pickup.on{opacity:1;transform:translate(-50%,0) scale(1)} #pickup .p1{font-size:clamp(19px,5.6vw,27px);font-weight:900;letter-spacing:2px;line-height:1.05;color:#fff;white-space:nowrap} #pickup .p2{font-size:clamp(12.5px,3.8vw,16px);font-weight:800;color:#cfe6ff;margin-top:2px;white-space:nowrap} #warn{position:absolute;left:0;top:13.5%;z-index:8;text-align:center;pointer-events:none;font-weight:900;
 letter-spacing:4px;color:#ff5560;font-size:clamp(16px,4.8vw,26px);text-shadow:0 0 18px rgba(255,0,30,.95);opacity:0}
 #warn.on{opacity:1;animation:blink .46s steps(2) infinite}
 @keyframes blink{50%{opacity:.22}}
@@ -139,7 +139,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <canvas id="game"></canvas>
 <a class="pill" id="homePill" href="../" aria-label="Home"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 3 21 11h-2.6v9h-4.6v-6h-3.6v6H5.6v-9H3z" fill="none" stroke="#ffb9be" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 6.2 17.8 11" stroke="#ff5560" stroke-width="1.4"/></svg></a>
 <button class="pill" id="gearPill" aria-label="Settings"><svg viewBox="0 0 24 24" fill="#ffb9be"><g><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(45 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(90 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(135 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(180 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(225 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(270 12 12)"/><rect x="10.6" y="1.8" width="2.8" height="4.4" rx="1" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="2.7" fill="#14040a"/></g></svg></button>
-<div id="banner"><div class="b1"></div><div class="b2"><span></span></div></div>
+<div id="banner"><div class="b1"></div><div class="b2"><span></span></div></div><div id="pickup" aria-live="polite"><div class="p1"></div><div class="p2"></div></div>
 <div id="warn"><svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3 22 20H2z" fill="none" stroke="#ff5560" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#fff"/></svg> WARNING <svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align:-3px" aria-hidden="true"><path d="M12 3 22 20H2z" fill="none" stroke="#ff5560" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17" r="1.4" fill="#fff"/></svg></div>
 <button id="fireBtn" hidden aria-label="Fire"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="#ffb9be" stroke-width="1.6"/><path d="M12 1.5v6M12 16.5v6M1.5 12h6M16.5 12h6" stroke="#ff5560" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#fff"/></svg>FIRE</button>
 
@@ -163,10 +163,10 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 20 battle areas to destroy the stolen battleship Gloire. A big enemy guards the end of every area.</p>
 <div class="kv">
 <b>Drag</b><span>Fly (your finger never covers the ship)</span>
-<b>Fire</b><span>Guns fire automatically while your finger is down — one thumb flies and shoots, like Sky Force / Cave phone shmups (Settings: hold-FIRE button, or the original tap-per-shot). Catch the triple-bolt capsule for Rapid Fire — even faster shots. Left and right wings can carry different weapons</span>
+<b>Fire</b><span>Guns fire automatically while your finger is down — one thumb flies and shoots, like Sky Force / Cave phone shmups (Settings: hold-FIRE button, or the original tap-per-shot). Catch the triple-bolt capsule for Rapid Fire — even faster shots. You start with the Forward Beam on both wings — that twin double barrel is the original, not an unlock. Every 50,000 points earns the next weapon for ONE wing (100,000 before both wings can carry it); you choose each wing at the tender between areas</span>
 <b>Shield</b><span>Takes hits first. Then wings, then engines break. Three body hits and you're down</span>
 <b>Tenders</b><span>Wolf repairs your ship + 3 shield levels · Vince repairs everything, full shield, and fits Speed + Rapid Fire</span>
-<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · hex shield = barrier · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair</span>
+<b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · hex shield = barrier · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair. Whatever you catch, its name and what it does flash at the top of the screen</span>
 <b>Planet areas</b><span>No capsules at all — fly carefully</span>
 </div>
 <button class="bigBtn" id="briefPlayBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> PLAY</button>
@@ -357,21 +357,21 @@ let save=Object.assign({area:1,score:0,best:0,bestArea:0,highest:1},
  store.get("silpheed_save",{}));
 const G={mode:"entry",area:1,score:0,t:0,areaT:0,waveT:0,phase:"waves",shake:0,flash:0,
 finLock:0,ship:null,enemies:[],bullets:[],ebullets:[],parts:[],caps:[],rocks:[],stars:[],
-shards:[],boss:null,queue:[],halfDone:false,left:"forward",right:"forward",paused:false,
+shards:[],boss:null,queue:[],halfDone:false,left:"forward",right:"forward",unlockStep:0,paused:false,
 reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false};
 for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),v:rnd(.015,.14),tw:rnd(0,TAU)});
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
 function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
 barrier:false,guard:0,guardT:0,inv:0,invItem:false,hurt:0,dead:0,deadT:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
-const unlockedCount=()=>clamp(1+Math.floor(G.score/50000),1,5);
+/* Original progression (manual + PixelatedArcade): start with the Forward Beam on BOTH wings (the double barrel James sees is normal, not an unlock). Every 50,000 pts adds the next weapon to ONE wing — 100,000 before both wings can carry it. unlockSteps = additions earned (0-8); the tender allocation across both wings may not exceed it. */ const unlockSteps=()=>clamp(Math.floor(G.score/50000),0,8); const unlockedCount=()=>clamp(1+Math.ceil(unlockSteps()/2),1,5); const weaponIdx=k=>Math.max(0,WEAPONS.findIndex(w=>w[0]===k)); function clampWeapons(){let li=weaponIdx(G.left),ri=weaponIdx(G.right);while(li+ri>unlockSteps()){if(ri>=li&&ri>0)ri--;else if(li>0)li--;else break;}G.left=WEAPONS[li][0];G.right=WEAPONS[ri][0];} function defaultWeapons(){const st=unlockSteps();G.right=WEAPONS[Math.ceil(st/2)][0];G.left=WEAPONS[Math.floor(st/2)][0];}
 function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent=a;
 el.querySelector(".b2 span").textContent=b||"";el.querySelector(".b2").style.display=b?"":"none";
 el.classList.add("on");clearTimeout(banner._t);
 banner._t=setTimeout(()=>el.classList.remove("on"),ms||2100);}
-function warn(on){$("warn").classList.toggle("on",!!on)}
+function warn(on){$("warn").classList.toggle("on",!!on)} /* Pickup label at the TOP of the screen (James, Dec 28): the centre banner sat at 53% height, right under the flying thumb, so what a capsule did was never readable. Name + effect, top, 2.2s. */ function pickupLabel(title,effect,col){const el=$("pickup");el.querySelector(".p1").textContent=title;el.querySelector(".p2").textContent=effect||"";el.style.borderColor=col||"#ffd94d";el.classList.add("on");pickupLabel._until=Date.now()+2200;clearTimeout(pickupLabel._t);pickupLabel._t=setTimeout(()=>el.classList.remove("on"),2200);} function checkWeaponUnlock(){const st=unlockSteps();if(st<=G.unlockStep)return;const prev=G.unlockStep;G.unlockStep=st;if(G.mode!=="play")return;const wi=Math.ceil(st/2),wname=WEAPONS[wi][1];const both=st%2===0;const showIt=()=>{if(G.mode==="play")pickupLabel("NEW WEAPON — "+wname.toUpperCase(),both?"now fits BOTH wings — choose at the tender":"earned for ONE wing — fit it at the tender","#8fe8ff");};const wait=Math.max(0,(pickupLabel._until||0)-Date.now());if(wait>150)setTimeout(showIt,wait+120);else showIt();}
 const SCREENS=["entry","brief","tender","pause","finish","settings"];
 function show(id){for(const s of SCREENS)$(s).hidden=s!==id;
-if(id)$("banner").classList.remove("on");
+if(id){$("banner").classList.remove("on");$("pickup").classList.remove("on");}
 $("fireBtn").hidden=!(id===null&&G.mode==="play"&&fireMode!=="auto");if(id!==null)releaseFire();
 $("gearPill").style.display=id===null?"none":"";}
 function refreshEntry(){const b=$("bestLine");
@@ -385,10 +385,9 @@ function persist(){save.best=Math.max(save.best,G.score);
 save.bestArea=Math.max(save.bestArea,G.area);save.highest=Math.max(save.highest,G.area);
 store.set("silpheed_save",save);}
 function startRun(area,score){audio();sfx.ui();G.area=clamp(area,1,21);G.score=score||0;
-G.kills=0;G.ship=newShip();G.left="forward";
-G.right=WEAPONS[Math.min(unlockedCount(),3)-1][0];startArea();}
+G.kills=0;G.ship=newShip();defaultWeapons();G.unlockStep=unlockSteps();startArea();}
 function startArea(){drag=null;cancelLiftGrace();const A=AREAS[G.area-1];G.mode="play";G.paused=false;G.liftPaused=false;G.phase="waves";
-G.areaT=0;G.waveT=1.1;G.enemies=[];G.bullets=[];G.ebullets=[];G.caps=[];G.rocks=[];
+G.areaT=0;G.waveT=0.35;G.enemies=[];G.bullets=[];G.ebullets=[];G.caps=[];G.rocks=[];
 G.boss=null;G.queue=[];G.halfDone=false;G.reflectWarned=false;
 if(!G.ship||G.ship.dead)G.ship=newShip();
 G.ship.x=CX;G.ship.y=H-178;G.ship.inv=Math.max(G.ship.inv,1.4);
@@ -403,27 +402,14 @@ const tender=AREAS[G.area-1].tender||"Wolf",next=AREAS[G.area];
 save.area=G.area+1;save.score=G.score;persist();
 openTender(tender,next);}
 function openTender(tender,next){drag=null;cancelLiftGrace();G.mode="tender";show("tender");setTheme("title");sfx.dock();
-const uc0=unlockedCount();
-if(WEAPONS.findIndex(w=>w[0]===G.left)>=uc0)G.left="forward";
-if(WEAPONS.findIndex(w=>w[0]===G.right)>=uc0)G.right=WEAPONS[uc0-1][0];
+clampWeapons();G.unlockStep=unlockSteps();/*alloc*/
 const s=G.ship;
 if(tender==="Vince"){s.shield=s.maxShield;s.engDmg=s.wingL=s.wingR=false;s.sUp=true;s.fUp=true;}
 else{s.shield=Math.min(s.maxShield,s.shield+3);s.engDmg=s.wingL=s.wingR=false;}
 $("tenderTitle").textContent="TENDER "+tender.toUpperCase()+" — DOCKED";
-const uc=unlockedCount();
-$("tenderText").textContent="Area "+G.area+" clear! "+
-(tender==="Vince"?"Shield fully repaired, Speed + Rapid Fire fitted":"Ship repaired, shield +3 levels")+
-". Next: Area "+(G.area+1)+" — "+next.note+". Score "+G.score.toLocaleString()+
-" · weapons unlocked "+uc+"/5"+(uc<5?" (next at "+unlockAt(uc).toLocaleString()+" pts)":" — all weapons!")+
-". Choose each wing:";
+const st=unlockSteps(); $("tenderText").textContent="Area "+G.area+" clear! "+(tender==="Vince"?"Shield fully repaired, Speed + Rapid Fire fitted":"Ship repaired, shield +3 levels")+". Next: Area "+(G.area+1)+" — "+next.note+". Score "+G.score.toLocaleString()+" · weapon unlocks "+st+"/8"+(st<8?" (every 50,000 pts adds the next weapon to ONE wing; next at "+((st+1)*50000).toLocaleString()+" pts)":" — every weapon, both wings!")+". Choose each wing (upgrades across both wings share your "+st+" unlock"+(st===1?"":"s")+"):";
 buildGrids();}
-function buildGrids(){const uc=unlockedCount();
-const mk=(el,sel,cb)=>{el.innerHTML="";WEAPONS.forEach((it,i)=>{
-const b=document.createElement("button");b.className="wbtn"+(sel===it[0]?" sel":"");
-b.innerHTML=WEAPON_SVG[it[0]]+it[1]+"<small>"+(i>=uc?"unlocks at "+unlockAt(i).toLocaleString()+" pts":it[2])+"</small>";
-b.disabled=i>=uc;b.onclick=()=>{audio();sfx.ui();cb(it[0]);buildGrids();};el.appendChild(b);});};
-mk($("leftGrid"),G.left,v=>G.left=v);mk($("rightGrid"),G.right,v=>G.right=v);}
-$("launchBtn").onclick=()=>{audio();G.area++;startArea();};
+function buildGrids(){const st=unlockSteps();const mk=(el,sel,otherKey,cb)=>{el.innerHTML="";WEAPONS.forEach((it,i)=>{const ok=i<=st;const b=document.createElement("button");b.className="wbtn"+(sel===it[0]?" sel":"");b.innerHTML=WEAPON_SVG[it[0]]+it[1]+"<small>"+(ok?it[2]:"needs "+(i*50000).toLocaleString()+" pts")+"</small>";b.disabled=!ok;b.onclick=()=>{audio();sfx.ui();cb(it[0]);if(i+weaponIdx(G[otherKey])>st)G[otherKey]=WEAPONS[st-i][0];buildGrids();};el.appendChild(b);});};mk($("leftGrid"),G.left,"right",v=>G.left=v);mk($("rightGrid"),G.right,"left",v=>G.right=v);} $("launchBtn").onclick=()=>{audio();G.area++;startArea();};
 function finish(won){drag=null;cancelLiftGrace();G.mode="finish";warn(false);show("finish");setTheme("title");
 G.finLock=performance.now()+900;persist();
 if(won){save.area=1;save.score=0;store.set("silpheed_save",save);}
@@ -481,7 +467,7 @@ function spawnWave(){const A=AREAS[G.area-1],type=A.type,d=diff(),r=Math.random(
 const cx=type==="fortress"?rnd(CX-70,CX+70):rnd(W*.16,W*.84);
 if(type==="asteroid"||(r<.13&&type!=="planet")){const n=2+Math.floor(rnd(0,3));
 for(let i=0;i<n;i++)G.rocks.push({x:rnd(34,PW-34),y:-50-i*95,r:rnd(20,44),vx:rnd(-22,22),
-vy:rnd(48,84)*Math.sqrt(d),rot:rnd(0,TAU),vr:rnd(-.7,.7),hp:3,golan:false});return;}
+vy:rnd(60,100)*Math.sqrt(d),rot:rnd(0,TAU),vr:rnd(-.7,.7),hp:3,golan:false});return;}
 if(r<.20&&type!=="planet"){G.rocks.push({x:cx,y:-46,r:24,vx:rnd(-14,14),vy:74,rot:0,vr:.5,hp:5,golan:true});return;}
 if(r<.38){for(let i=0;i<4;i++)G.enemies.push(mkE("dart",cx+(i-1.5)*52,-42-Math.abs(i-1.5)*36,{ph:i*.5}));}
 else if(r<.54){for(let i=0;i<3;i++)G.enemies.push(mkE("sine",i%2?PW+32:-32,80+i*66,{dir:i%2?-1:1,ph:i}));}
@@ -542,7 +528,7 @@ const wasHalf=b.half;G.boss=null;G.ebullets=[];
 if(wasHalf){G.phase="waves";banner("MID-BOSS DOWN!","+10,000",1300);return;}
 if(G.queue.length){G.phase="waves";
 /* short breather only — not a whole new wave phase between big enemies */
-const _t=AREAS[G.area-1].type;G.areaT=(_t==="planet"?46:_t==="asteroid"?50:56)-7;G.waveT=1.6;
+const _t=AREAS[G.area-1].type;G.areaT=(_t==="planet"?36:_t==="asteroid"?40:44)-7;G.waveT=1.2;
 banner("NEXT BIG ENEMY…",G.queue.length+" to go in Area "+G.area,1500);return;}
 G.phase="clear";setTheme(AREAS[G.area-1].type);
 banner(G.area>=21?"GLOIRE DESTROYED!":"AREA CLEAR!",
@@ -555,14 +541,14 @@ if(A.type==="planet"&&!force)return;
 const pool=["W","H","N","S","F","H","N"];if(A.special)pool.push(A.special,A.special);
 if(G.area===17)pool.push("B");if(Math.random()<.06)pool.push("I");
 if(Math.random()<.05)pool.push("D");if(Math.random()<.05)pool.push("R");
-G.caps.push({x,y,vy:96,letter:pool[Math.floor(Math.random()*pool.length)],t:0,dead:false});}
+G.caps.push({x,y,vy:114,letter:pool[Math.floor(Math.random()*pool.length)],t:0,dead:false});}
 
 /* ===== COMBAT ===== */
 function fireWeapon(kind,side){const s=G.ship,x=s.x+side*12,y=s.y-14,dmg=1+s.wUp*.6;
 const B=(vx,vy,extra)=>G.bullets.push(Object.assign({x,y,vx,vy,dmg,r:5,life:1.35,kind},extra||{}));
-if(kind==="forward"){B(0,-560);}
-else if(kind==="vbeam"){B(side*128,-520);B(-side*60,-540);}
-else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*50,-520);B(side*270,-215);}
+if(kind==="forward"){B(0,-660);}
+else if(kind==="vbeam"){B(side*150,-610);B(-side*70,-630);}
+else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*58,-610);B(side*310,-250);}
 else if(kind==="laser"){B(0,-920,{laser:true,r:7,dmg:dmg*2.3,life:.58}); /* ~530px: short, but reaches a boss */}
 else if(kind==="autoaim"){let best=null,bd=1e12;
 const all=G.boss?[G.boss,...G.enemies]:G.enemies;
@@ -589,31 +575,13 @@ else if(!s.wingR){s.wingR=true;s.fUp=false;banner("RIGHT WING DAMAGED!","catch a
 else if(!s.engDmg){s.engDmg=true;s.sUp=false;banner("ENGINES DAMAGED!","slow — catch a falling wing capsule",1500);}
 else{s.dead=1;s.deadT=G.t;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
 G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
-function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;
-if(L==="W"){s.wUp=Math.min(3,s.wUp+1);banner("WEAPON UP!","power "+(s.wUp+1),900);}
-else if(L==="S"){s.sUp=true;banner("SPEED UP!","",900);}
-else if(L==="F"){s.fUp=true;banner("RAPID FIRE!","faster shots",1100);}
-else if(L==="H"){if(s.wingL)s.wingL=false;else if(s.wingR)s.wingR=false;
-else if(s.engDmg)s.engDmg=false;else s.shield=Math.min(s.maxShield,s.shield+1);
-banner("REPAIRED!","shield "+s.shield,900);}
-else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;banner("ALL REPAIR!","",1100);}
-else if(L==="B"){s.barrier=true;banner("BARRIER!","blocks bullets, not crashes",1100);}
-else if(L==="A"){s.guard=3;s.guardT=30;banner("ASTEROID GUARD!","rocks orbit you for 30 seconds",1100);}
-else if(L==="I"){s.inv=8;s.invItem=true;banner("INVINCIBLE!","8 seconds — ram them for bonus points",1100);}
-else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);
-for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");
-G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}
-G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);
-banner("DESTROY!","everything small on screen down",900);}
-else{G.score+=5000;banner("BONUS 5,000","",900);}}
-
-/* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
+function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","every shot hits harder · power "+(s.wUp+1)+" of 4",COL.W);}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S);}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F);}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel("REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H);}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("ALL REPAIR","shield, both wings and engines fixed",COL.R);}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","blocks bullets — not crashes",COL.B);}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","3 rocks orbit and smash enemies · 30s",COL.A);}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8 seconds — ram them for bonus points",COL.I);}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D);}else{G.score+=5000;pickupLabel("BONUS","+5,000 points",COL.N);}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
 /* Auto/hold/tap all share the SAME cooldown, so balance is
    unchanged whichever James picks; the Rapid Fire item (F) still
    shoots faster (fireRate *.55). Auto fires only while the flying
    finger is down (or space held) — lift and it stops + pauses. */
-function fireRate(){const s=G.ship;const base=(G.left==="phalanx"||G.right==="phalanx")?.44:.30;
+function fireRate(){const s=G.ship;const base=(G.left==="phalanx"||G.right==="phalanx")?.36:.24;
 return s&&s.fUp?base*.55:base;}
 function volley(){const s=G.ship;if(!s||s.dead||G.mode!=="play"||G.paused)return false;
 if(s.fireT>0)return false;s.fireT=fireRate();
@@ -653,7 +621,7 @@ try{cv.setPointerCapture(e.pointerId)}catch(err){}});
 cv.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id||!G.ship)return;
 const s=G.ship,dx=e.clientX-drag.px,dy=e.clientY-drag.py;
 drag.px=e.clientX;drag.py=e.clientY;
-if(!s.dead){s.x=clamp(s.x+dx,26,PW-26);s.y=clamp(s.y+dy,46,H-112);
+if(!s.dead){const gain=s.engDmg?.8:s.sUp?1.18:1;s.x=clamp(s.x+dx*gain,26,PW-26);s.y=clamp(s.y+dy*gain,46,H-112);
 drag.tx=s.x;drag.ty=s.y;}
 s.tilt=clamp(s.tilt+dx*.005,-.34,.34);});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id){drag=null;
@@ -692,8 +660,8 @@ function eShoot(e,spd,aim){const s=G.ship;let a=Math.PI/2;
 if(aim!==false&&s)a=Math.atan2(s.y-e.y,s.x-e.x);
 G.ebullets.push({x:e.x,y:e.y+12,vx:Math.cos(a)*(spd||215),vy:Math.sin(a)*(spd||215),r:5,dead:false});
 sfx.eshoot();}
-function update(dt){G.t+=dt;
-for(const st of G.stars){st.y+=st.v*dt*(G.mode==="play"&&!G.paused?2.3:.65);
+function update(dt){G.t+=dt;checkWeaponUnlock();
+for(const st of G.stars){st.y+=st.v*dt*(G.mode==="play"&&!G.paused?3.4:.65);
 if(st.y>1){st.y=0;st.x=Math.random();}}
 for(const sh of G.shards){sh.y+=sh.v*dt*(G.mode==="play"?1.6:.5);sh.rot+=sh.vr*dt;
 if(sh.y>1.05){sh.y=-.05;sh.x=Math.random();}}
@@ -702,8 +670,8 @@ G.parts=G.parts.filter(p=>p.t<p.life);
 G.shake*=Math.pow(.001,dt);G.flash=Math.max(0,G.flash-dt*1.7);
 if(G.mode!=="play"||G.paused)return;
 const s=G.ship,d=diff(),A=AREAS[G.area-1];
-if(s.inv>0){s.inv-=dt;if(s.inv<=0&&s.invItem){s.invItem=false;banner("INVINCIBLE OVER","careful now",900);}}
-if(s.guard>0){s.guardT-=dt;if(s.guardT<=0){s.guard=0;banner("ASTEROID GUARD GONE","",900);}}if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
+if(s.inv>0){s.inv-=dt;if(s.inv<=0&&s.invItem){s.invItem=false;pickupLabel("INVINCIBLE OVER","careful now","#ffffff");}}
+if(s.guard>0){s.guardT-=dt;if(s.guardT<=0){s.guard=0;pickupLabel("ASTEROID GUARD GONE","orbiting rocks spent","#e0d0bc");}}if(s.hurt>0)s.hurt-=dt;s.tilt*=.9;
 const spd=s.engDmg?195:s.sUp?440:338;
 if(keys.arrowleft||keys.a){s.x-=spd*dt;s.tilt=clamp(s.tilt-dt*1.6,-.34,.34);}
 if(keys.arrowright||keys.d){s.x+=spd*dt;s.tilt=clamp(s.tilt+dt*1.6,-.34,.34);}
@@ -714,29 +682,29 @@ s.x=clamp(s.x,26,PW-26);s.y=clamp(s.y,46,H-112);
 if(!s.dead){s.fireT-=dt;
 if(s.fireT<=0&&((fireMode==="auto"&&(drag||keys[" "]))||((fireMode==="hold"||s.fUp)&&fireHeld)))volley();}
 if(G.phase==="waves"){G.areaT+=dt;G.waveT-=dt;
-const dur=A.type==="planet"?46:A.type==="asteroid"?50:56;
+const dur=A.type==="planet"?36:A.type==="asteroid"?40:44;
 if(A.half&&!G.halfDone&&G.areaT>dur*.48&&!G.boss){G.halfDone=true;startHalfBoss();}
 if(G.waveT<=0&&G.areaT<dur&&!G.boss){spawnWave();
-G.waveT=clamp(3.6-d*.18,2.0,3.6)*rnd(.85,1.15);}
+G.waveT=clamp(2.55-d*.16,1.55,2.55)*rnd(.8,1.1);}
 if(G.areaT>=dur&&G.enemies.length===0&&G.rocks.length===0&&!G.boss){
 if(G.queue.length)nextBoss();else startBoss();}}
 for(const e of G.enemies){e.t+=dt;if(e.flash>0)e.flash-=dt;
-if(e.kind==="dart"){e.y+=(116+30*d)*dt;e.x+=Math.sin(e.t*2.4+e.ph)*56*dt;}
-else if(e.kind==="sine"){e.x+=e.dir*(94+20*d)*dt;e.y+=(Math.sin(e.t*3+e.ph)*74+22)*dt;}
-else if(e.kind==="diver"){e.y+=74*dt;
+if(e.kind==="dart"){e.y+=(140+32*d)*dt;e.x+=Math.sin(e.t*2.4+e.ph)*64*dt;}
+else if(e.kind==="sine"){e.x+=e.dir*(112+22*d)*dt;e.y+=(Math.sin(e.t*3+e.ph)*82+28)*dt;}
+else if(e.kind==="diver"){e.y+=90*dt;
 if(e.y>H*.3&&s)e.x+=clamp(s.x-e.x,-1,1)*118*dt;
 e.y+=Math.max(0,e.y-H*.3)*1.35*dt;}
-else if(e.kind==="orbiter"){e.y+=44*dt;e.x+=Math.sin(e.t*1.6+e.ph)*94*dt;}
-else if(e.kind==="carrier"){e.y+=34*dt;
+else if(e.kind==="orbiter"){e.y+=54*dt;e.x+=Math.sin(e.t*1.6+e.ph)*104*dt;}
+else if(e.kind==="carrier"){e.y+=42*dt;
 if(Math.random()<dt*.45&&e.y>0)G.enemies.push(mkE("dart",e.x+rnd(-32,32),e.y+36,{}));}
-else if(e.kind==="tank")e.y+=68*dt;
-else if(e.kind==="tetra"){e.y+=102*dt;e.x+=Math.sin(e.t*4+e.ph)*70*dt;}
+else if(e.kind==="tank")e.y+=82*dt;
+else if(e.kind==="tetra"){e.y+=122*dt;e.x+=Math.sin(e.t*4+e.ph)*70*dt;}
 else if(e.kind==="missile"){e.y-=305*dt;
 if(s)e.x+=clamp(s.x-e.x,-1,1)*96*dt;
 if(Math.random()<.6)explode(e.x,e.y+16,1,"#ff8a92");}
 e.fireT-=dt;
 if(e.fireT<=0&&e.y>6&&e.y<H*.74&&e.kind!=="missile"&&e.kind!=="dart"){
-e.fireT=rnd(2.1,3.4)/Math.sqrt(d);
+e.fireT=rnd(1.9,3.0)/Math.sqrt(d);
 if(e.kind==="orbiter")for(let i=0;i<6;i++){const a=i*TAU/6+e.t;
 G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*124,vy:Math.sin(a)*124,r:5,dead:false});}
 else if(e.kind==="tank"){eShoot(e,245);eShoot(e,245,false);}
@@ -1565,7 +1533,7 @@ for(const sh of G.shards){const sx=sh.x*FW,sy=sh.y*H,ss=sh.s*1.5;
 if(!drawPhoto(sh.red?"crystalR":"crystalB",sx,sy,ss,false,sh.rot,.34))
 poly(P(sx,sy,[[0,-1],[.6,.65],[-.55,.5]],sh.s*.5,sh.rot),
 "rgba(170,205,245,.02)","rgba(190,220,250,.08)",.8);}
-const scroll=(G.t*48)%76;
+const scroll=(G.t*74)%76;
 if(type==="planet"&&!fullW){
 const cols={3:"#0018c8",8:"#8a94a2",12:"#0050c8",16:"#c87828"};
 const base=cols[G.area]||"#0018c8";
@@ -2110,7 +2078,7 @@ areaCleared();A("tender",G.mode==="tender");
 $("launchBtn").click();A("area2",G.area===2&&G.mode==="play");
 G.ship.shield=0;G.ship.inv=0;hurtShip();A("wing-dmg",G.ship.wingL);
 applyCapsule("H");A("repair",!G.ship.wingL);
-G.score=120000;A("unlock-3",unlockedCount()===3);
+G.score=120000;A("unlock-steps-2",unlockSteps()===2&&unlockedCount()===2);G.left="phalanx";G.right="phalanx";clampWeapons();A("both-wings-at-100k",G.left==="phalanx"&&G.right==="phalanx");G.score=50000;clampWeapons();A("one-wing-at-50k",weaponIdx(G.left)+weaponIdx(G.right)===1);G.score=0;defaultWeapons();A("twin-forward-start",G.left==="forward"&&G.right==="forward");applyCapsule("W");A("pickup-top-label",$("pickup").classList.contains("on")&&$("pickup").querySelector(".p1").textContent.includes("WEAPON"));
 startRun(10,200000);startBoss();A("queue10",G.queue.length===2);
 hurtBoss(99999);A("queue-next",G.phase==="waves");
 startRun(20,300000);startBoss();A("rush5",G.queue.length===4);
@@ -2120,7 +2088,7 @@ startRun(3,0);G.ship.shield=0;G.ship.inv=0;
 hurtShip();G.ship.inv=0;hurtShip();G.ship.inv=0;hurtShip();G.ship.inv=0;hurtShip();
 A("death",G.ship.dead===1);
 startRun(20,300000);startBoss();hurtBoss(99999);
-A("queue-breather",G.phase==="waves"&&G.areaT>40&&G.queue.length===4);
+A("queue-breather",G.phase==="waves"&&G.areaT>30&&G.queue.length===4);
 startRun(1,0);applyCapsule("A");A("guard-30s",G.ship.guard===3&&G.ship.guardT===30);
 applyCapsule("I");A("inv-8s",G.ship.inv===8&&G.ship.invItem===true);
 const d=document.createElement("div");d.id="testOut";d.textContent=out.join(" ");
