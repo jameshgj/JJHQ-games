@@ -19,11 +19,14 @@ A phone-first shooter for the family site, flown into the screen over a tilted l
 
 - Nothing is confirmed yet. Two looks for level one were shown on 2026-12-28 (see `mocks/`): A, a higher tilted view that shows more of the field, and B, a lower chase view with a bigger ship and more sky.
 - James's reaction to the stills: he could not see how it looked like a game. A photoreal still with a few small craft reads as a photograph. So a playable test level was built the same day on look A and sent as a private page with a filmed clip. Judge this game in motion, not in stills.
+- After playing it James said he likes it, but not the shuttle. He wants the design to follow the game he already built (the earlier shooter page on `main`) and have that made realistic. Its ship is a glowing blue delta with three engines in a row and a twin-prong nose, seen from behind and above. The hero was rebuilt that day as a delta fighter of the same kind in real materials (`ship_delta/`): blue-grey paint in panels, dark leading edges, thin cyan edge lights standing in for the old glowing outline, heat-stained metal round three blue engines. It is our own airframe, not a trace of the old picture. The shuttle (`ship/`) is retired.
+- Still to carry across from that earlier page, if James wants it: its enemy craft (red, orange and purple fighters, a dark carrier) and the faceted glass skull with the red eye-bar. The names and level table it took from the 1986 game are not carried across.
 - Nothing has been committed to `main`.
 
 ## Where the work stands
 
 - Ship (`ship/`): structure first. `geom.py` holds the hard points (keel line, wing planform, fin roots, engine mounts); `build_mesh.py` turns them into a signed-distance airframe meshed with marching cubes; `paint.py` paints top-projected colour, roughness, height, metal and glass maps from the same geometry; `parts.py` adds bells, guns and fittings; `render_ship.py` path-traces it. Seven bank frames are baked at 512 px (about 15 s each).
+- Hero, current (`ship_delta/`): the delta fighter, same pipeline as the shuttle (`geom.py` hard points, `build_mesh.py`, `paint.py`, `parts.py`, `render.py`). Seven bank frames at 512 px, about 20 s each. Wing-root cannons sit 2.62 m off the centreline; engines at 0 and 1.68 m.
 - Drone (`ship/drone.py`): six approach frames at 288 px (about 5 s each).
 - Ground: `toolkit/blend/ground_tile.py` makes tileable crater tiles with a baked sun shadow; `toolkit/flight/` draws them at five scales with a lunar photometric law, distant highland massifs and the Earth.
 - Mock-up scene: `mock/scene.py` builds the job, `mock/hud.js` draws the HUD. Render with `PAGE=toolkit/flight/index.html node toolkit/shoot.mjs "$(cat jobs.json)"`.
@@ -59,7 +62,8 @@ Sources: [Designing smart, meaningful SHMUPs](https://gamedeveloper.com/design/d
 
 ## Open items (James's call)
 
-- Does the playable test level feel like a game now? What is off: speed, size of things, the camera, how busy it is?
+- Rebuild the enemy craft and the glass skull from the earlier page the same way, in place of the foil drones?
+- Does the playable test level feel right? What is off: speed, size of things, the camera, how busy it is?
 - Is "Peregrine" the name?
 - Look A or look B for the camera? (The playable level uses A.)
 - Enemies: keep the invented Tinker drones, or model each world's enemies on the real probes that visited it (the premise would be a runaway factory building armed copies)?

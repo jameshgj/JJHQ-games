@@ -7,3 +7,8 @@ ship/jobs_*.json
 /assets/
 out/
 __pycache__/
+ship_delta/*.npz
+ship_delta/paint_*.png
+ship_delta/paint_preview.jpg
+ship_delta/*.log
+ship_delta/jobs_*.json

@@ -127,8 +127,8 @@ function update(dt){
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
     h.fire-=dt;
     if((G.firing||G.auto)&&h.fire<=0){ h.fire=.06;h.gun=-h.gun;G.fired++;
-      const gx=h.x+h.gun*3.25;G.sh.push({x:gx,y:h.y+4.6,py:h.y+4.6,y0:h.y});
-      flash(gx,h.y+4.9,A+.15,1.5,0,.05,2,1,.82,.55,2.2);Snd.shot(); }
+      const gx=h.x+h.gun*2.62;G.sh.push({x:gx,y:h.y+3.3,py:h.y+3.3,y0:h.y});
+      flash(gx,h.y+3.5,A+.2,1.5,0,.05,2,1,.82,.55,2.2);Snd.shot(); }
   }
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
@@ -198,10 +198,10 @@ function draw(){
   if(h.alive){ const f=clamp((h.bank+36)/12,0,5.999),i0=Math.floor(f),fr=f-i0,blink=G.inv>0&&((G.t*12)|0)%2?.45:1;
     let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
     if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
-    const d=shp[ns++];d.x=h.x;d.y=h.y;d.alt=A;d.half=8;d.hero=true;sh.push(d);
-    // exhaust: almost nothing to see in vacuum, a faint blue plume that flickers
-    const fl=.16+.05*Math.sin(G.t*47)+.03*Math.sin(G.t*113);
-    for(let k=-1;k<=1;k+=2)E.rib(h.x+k*.59,h.y-7.6,A+.05,h.x+k*.59-h.vx*.02,h.y-13.5,A-.6,.62,1,.45,.62,1,fl);
+    const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
+    // three engines in a row: thin blue plumes that flicker (in vacuum there is little to see)
+    const fl=.26+.07*Math.sin(G.t*47)+.04*Math.sin(G.t*113);
+    for(let k=-1;k<=1;k++){const ex=h.x+k*1.68,ey=h.y-(k?5.85:6.35);E.rib(ex,ey,A+.2,ex-h.vx*.02,ey-(k?4.6:5.6),A-.25,k?.5:.58,1,.40,.66,1,fl);}
   }
   for(let i=0;i<G.en.length&&n<pool.length;i++){ const e=G.en[i],s=pool[n++];
     s.tex=droneTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=1.15;s.alpha=1;s.add=e.flash>0?(e.heavy?.3:.9):0;sp.push(s);
