@@ -6,7 +6,7 @@
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 20 battle areas plus the skull battleship Gloire, tender weapon choices for each wing.">
 <meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 20 areas, then the skull battleship Gloire.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-craft.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-centred.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="COMING SOON — Starskull: 20 battle areas, then the skull Gloire">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/silpheed/">
@@ -94,7 +94,7 @@ text-shadow:0 0 26px rgba(255,40,60,.85),0 3px 0 rgba(0,0,0,.65)}
 letter-spacing:4px;color:#ff5560;font-size:clamp(16px,4.8vw,26px);text-shadow:0 0 18px rgba(255,0,30,.95);opacity:0}
 #warn.on{opacity:1;animation:blink .46s steps(2) infinite}
 @keyframes blink{50%{opacity:.22}}
-#fireBtn{position:absolute;z-index:12;left:10px;bottom:calc(env(safe-area-inset-bottom) + 7px);
+#fireBtn{position:absolute;z-index:12;right:14px;bottom:calc(env(safe-area-inset-bottom) + 104px);
 width:72px;height:72px;border-radius:50%;border:1.5px solid rgba(255,110,120,.75);
 background:radial-gradient(circle at 50% 42%,rgba(120,10,22,.55),rgba(10,3,7,.72) 68%);
 color:#ffd9dc;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:2.5px;
@@ -552,10 +552,28 @@ sfx.shoot();return true;}
 function pressFire(){audio();fireHeld=true;$("fireBtn").classList.add("on");volley();}
 function releaseFire(){fireHeld=false;$("fireBtn").classList.remove("on");}
 const fireBtnEl=$("fireBtn");
+/* Floating FIRE: right side by default, drag to move (tap still fires
+   instantly), position remembered. */
+try{const fp=JSON.parse(localStorage.getItem("silpheed_fire_pos")||"null");
+if(fp){fireBtnEl.style.left=fp.x+"px";fireBtnEl.style.top=fp.y+"px";fireBtnEl.style.right="auto";fireBtnEl.style.bottom="auto";}}catch(err){}
+let fireDrag=null;
 fireBtnEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
-try{fireBtnEl.setPointerCapture(e.pointerId)}catch(err){}pressFire();});
+try{fireBtnEl.setPointerCapture(e.pointerId)}catch(err){}
+const r=fireBtnEl.getBoundingClientRect();
+fireDrag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,moved:false};pressFire();});
+fireBtnEl.addEventListener("pointermove",e=>{if(!fireDrag||e.pointerId!==fireDrag.id)return;
+const dx=e.clientX-fireDrag.sx,dy=e.clientY-fireDrag.sy;
+if(!fireDrag.moved&&Math.hypot(dx,dy)<12)return;fireDrag.moved=true;
+const r=fireBtnEl.getBoundingClientRect();
+const nx=Math.max(4,Math.min(innerWidth-r.width-4,fireDrag.ox+dx));
+const ny=Math.max(60,Math.min(innerHeight-r.height-4,fireDrag.oy+dy));
+fireBtnEl.style.left=nx+"px";fireBtnEl.style.top=ny+"px";
+fireBtnEl.style.right="auto";fireBtnEl.style.bottom="auto";});
 ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
-fireBtnEl.addEventListener(ev,e=>{e.preventDefault();releaseFire();}));
+fireBtnEl.addEventListener(ev,e=>{e.preventDefault();releaseFire();
+if(fireDrag&&fireDrag.moved){const r=fireBtnEl.getBoundingClientRect();
+try{localStorage.setItem("silpheed_fire_pos",JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(err){}}
+fireDrag=null;}));
 fireBtnEl.addEventListener("contextmenu",e=>e.preventDefault());
 /* Ship hovers in front of the thumb: it flies to a point
    THUMB_LIFT px above the touch, so the thumb never covers it. */
@@ -891,7 +909,21 @@ for(const sd of[-1,1]){const gr=ctx.createRadialGradient(x+sd*w*.17,y+h*.42,1,x+
 gr.addColorStop(0,"rgba(205,248,255,.28)");gr.addColorStop(.4,"rgba(80,200,255,.12)");
 gr.addColorStop(1,"rgba(0,90,255,0)");ctx.fillStyle=gr;
 ctx.beginPath();ctx.ellipse(x+sd*w*.17,y+h*.42+fl*.3,7*s+3,12*s+fl,0,0,TAU);ctx.fill();}
-drawArt(ART.ship,x,y,w,h,flash,tilt||0);return;}
+drawArt(ART.ship,x,y,w,h,flash,tilt||0);
+const sh=G.ship;
+if(sh&&(sh.wingL||sh.wingR||sh.engDmg)){ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);
+ctx.globalCompositeOperation="lighter";
+const redFill=(pts,a)=>{ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));
+ctx.closePath();ctx.fillStyle="rgba(255,28,44,"+a+")";ctx.fill();
+ctx.strokeStyle="rgba(255,90,100,.9)";ctx.lineWidth=1.4;ctx.stroke();};
+if(sh.wingL)redFill([[-w*.10,-h*.18],[-w*.50,h*.30],[-w*.46,h*.46],[-w*.14,h*.34]],.55);
+if(sh.wingR)redFill([[w*.10,-h*.18],[w*.50,h*.30],[w*.46,h*.46],[w*.14,h*.34]],.55);
+if(sh.engDmg)for(const sd of[-1,1]){ctx.beginPath();
+ctx.ellipse(sd*w*.17,h*.30,w*.085,h*.20,0,0,TAU);
+ctx.fillStyle="rgba(255,28,44,.65)";ctx.fill();
+ctx.strokeStyle="rgba(255,120,130,.95)";ctx.lineWidth=1.4;ctx.stroke();}
+ctx.restore();}
+return;}
 ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);ctx.scale(s,s);
 /* engine glow + exhaust */
 const fl=13+Math.sin(G.t*36)*5+Math.random()*4;
@@ -1198,7 +1230,7 @@ ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
 function drawHUD(){const s=G.ship;
 /* Strictly the original sidebar information, integrated across the
    bottom under the shuttle so portrait keeps full width:
-   FIRE bottom-left · ship diagram centre · SCORE+AREA one box right. */
+   FIRE floating right (draggable) · ship diagram centre-left · SCORE+AREA one box right. */
 const bandH=W>=700?96:86,by=H-bandH;
 const shade=ctx.createLinearGradient(0,by-30,0,H);
 shade.addColorStop(0,"rgba(1,1,6,0)");shade.addColorStop(.4,"rgba(1,1,6,.5)");
@@ -1216,11 +1248,11 @@ ctx.textAlign=a||"left";ctx.fillText(t,x,y);};
 const num=(v,x,y,fs,a)=>{ctx.fillStyle="#f2f8ff";
 ctx.font="300 "+fs+"px ui-monospace,SFMono-Regular,monospace";
 ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
-/* FIRE button sits bottom-left in this band (DOM, left:10);
+/* FIRE floats right above the band, draggable (DOM);
    ship diagram centre; SCORE + AREA integrated in one box right. */
 const narrow=W<520,cw=narrow?126:170;
-const fireW=82,rx=W-(narrow?168:210),rw=W-10-rx;
-const cx=fireW+(rx-fireW)/2;
+const rx=W-(narrow?168:210),rw=W-10-rx;
+const cx=rx/2;
 /* ship diagram + wing weapons + shield bars (original centre box) */
 box(cx-cw/2,cw);
 if(s)for(let i=0;i<s.maxShield;i++){
