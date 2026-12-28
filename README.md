@@ -30,6 +30,8 @@ See `toolkit/`.
   - `rig.py` (numpy only): the skeleton with real bone lengths, a trot gait as a function of stride phase, two-bone IK that keeps feet planted, the body as signed-distance shapes hung on the bones, paws modelled finger by finger, and the list of past footprints. Run it alone for a stick-figure check of the gait.
   - `lemming2.py`: meshes the body with marching cubes, grows and colours the fur, builds snow that carries the footprints, loose snow and grass stems, then renders. `VIEW=xray` gives the labelled anatomy view with the skeleton inside. `PHI` picks the moment in the stride.
   - `walk.sh`: renders the anatomy view through one stride and makes a looping clip.
+  - `VIEW=sprite` renders the game sprite: pure side view, transparent background, lit like the snow level. `sprites.sh` bakes a whole stride. Fur is defined once on a rest pose and carried with the skin (`FURCACHE` stores it), so every hair keeps its place between frames and the coat does not flicker.
+  - `compose_level.py` drops baked sprites into a level render for mock-ups; `floors.mjs` asks the level for floor heights. This is a mock-up tool, not the game engine.
   - `lemming.py` is the first, legless version. Keep it only as a record.
 - Level look (`toolkit/photoreal/`): WebGL2 cutaway. The level is a 2D mask turned into signed-distance textures, ray-marched as a slab with depth, soft shadows, procedural materials, HDR with bloom and tone mapping. Phone portrait first (9:19.5).
 - Headless renders (`toolkit/shoot.mjs`, `toolkit/film.mjs`): Chrome for Testing driven by puppeteer-core with SwiftShader, tiled rendering, then ffmpeg for clips. `toolkit/examples/` has sample job files.
@@ -61,6 +63,9 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - Never model a coat pattern from memory. The first lemming had the wrong pattern until real photos were looked at.
 - Keep the sun at least 40 degrees off the lens axis. Front light makes fur and snow look flat and hides the shadow.
 - Heavy subsurface scattering on snow wipes out footprints and grain. Keep the scatter radius small.
+- Fur regrown from scratch for each frame flickers. Define each hair once on a rest pose and carry it with the skin.
+- The level renderer is quick without animals in it (a phone-size frame in about 12 s), because the old shader-drawn animals were most of the cost. Baked sprites are the cheap path.
+- In a side-on cutaway, footprints are seen edge-on and barely show. Ground reaction in the game has to come from contact shadows, planted feet and puffs of snow.
 - A long coat hides the legs from the side, as on the real animal. Use the anatomy view to check the limbs, and pick a mid-step pose so a paw shows.
 - Blender 5.3: `scene.cycles_curves.shape` must be `'THICK'`.
 - Do not send the owner's name or handle to outside sites, for example in a User-Agent string.

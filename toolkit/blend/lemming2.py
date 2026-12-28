@@ -118,46 +118,77 @@ def coat(q, n, limbw):
     return c, bk
 
 # ================================================================= fur strands
+# Every hair is defined once, on a rest pose, and carried to the current pose with the skin.
+# Its identity, length and colour stay fixed from frame to frame, so the coat does not flicker in animation.
 K = 7
 have_fur = FUR and not XRAY
-if have_fur:
-    a = V[F[:, 0]]; b = V[F[:, 1]]; c = V[F[:, 2]]
+SPRITE = VIEW == "sprite"
+REST_PHI = 0.25; FURCACHE = os.environ.get("FURCACHE", ""); HAIRW = float(os.environ.get("HAIRW", 1.0))
+if SPRITE: SINK = 0.15
+def build_rest(n):
+    rg = np.random.default_rng(777)
+    Pc = rig.set_pose(REST_PHI); bob0 = np.array([0.0, Pc['bob'], 0.0])
+    V0, F0 = mc(lambda p: rig.lem(p)[0], (-15.0, -0.6, -6.8), (16.6, 10.6, 6.8), 0.14)
+    a = V0[F0[:, 0]]; b = V0[F0[:, 1]]; c = V0[F0[:, 2]]
     area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
-    idx = rng.choice(len(F), size=int(NHAIR * 1.1), p=area / area.sum())
-    u = rng.random(len(idx)); v = rng.random(len(idx)); mm = u + v > 1; u[mm] = 1 - u[mm]; v[mm] = 1 - v[mm]
-    roots = a[idx] + (b[idx] - a[idx]) * u[:, None] + (c[idx] - a[idx]) * v[:, None]
-    _, T = rig.lem(roots); nrm = rig.grad(roots)
-    keep = T > 0.06; roots = roots[keep]; T = T[keep]; nrm = nrm[keep]; N = len(roots); q = roots - BOB
+    idx = rg.choice(len(F0), size=int(n * 1.1), p=area / area.sum())
+    u = rg.random(len(idx)); v = rg.random(len(idx)); mm = u + v > 1; u[mm] = 1 - u[mm]; v[mm] = 1 - v[mm]
+    r0_ = a[idx] + (b[idx] - a[idx]) * u[:, None] + (c[idx] - a[idx]) * v[:, None]
+    _, T0 = rig.lem(r0_); keep = T0 > 0.06; r0_ = r0_[keep]; T0 = T0[keep]; N = len(r0_)
+    n0 = rig.grad(r0_); q0 = r0_ - bob0; segs = rig.seg_list(Pc)
+    D = np.stack([np.maximum(rig.trunk_d(r0_), 0)] + [np.maximum(cap(r0_, sa, sb, sr, sr), 0) for sa, sb, sr in segs], 1)
+    Wt = np.exp(-D / 0.55); Wt /= Wt.sum(1, keepdims=True)                     # how much each root rides the trunk or a limb segment
+    ld, _ = rig.limb_field(r0_); lw0 = smooth(0.55, 0.05, ld)
+    base, bk = coat(q0, n0, lw0); gd = rg.random(N) < 0.03
+    return dict(roots0=r0_, T0=T0, W=Wt, bob0=bob0, segA=np.array([s_[0] for s_ in segs]), segB=np.array([s_[1] for s_ in segs]), base=base, bk=bk,
+                skirt=0.30 + 0.70 * smooth(1.4, 5.0, q0[:, 1]), lenj=0.8 + 0.45 * rg.random(N), guard=rg.random(N) < 0.14,
+                fr0=rg.normal(0, 0.10, (N, 3)), frk=rg.normal(0, 0.05, (N, K - 1, 3)), gd=gd, gi=cKDTree(r0_[gd]).query(r0_)[1],
+                cl=0.28 + 0.35 * rg.random(N), var=0.82 + 0.36 * rg.random(N), tipd=rg.random(N) < 0.22, pale=rg.random(N) < 0.10)
+if have_fur:
+    cache = FURCACHE and (FURCACHE if FURCACHE.endswith(".npz") else FURCACHE + ".npz")
+    if cache and os.path.exists(cache): R = dict(np.load(cache))
+    else:
+        R = build_rest(NHAIR)
+        if cache: np.savez(cache, **R)
+    P = rig.set_pose(PHI)                                                       # back to the pose being rendered
+    roots0 = R['roots0']; N = len(roots0); Wt = R['W']; T = R['T0']
+    roots = Wt[:, 0:1] * (roots0 + (BOB - R['bob0']))
+    for i_, (a1, b1, r_) in enumerate(rig.seg_list(P)):
+        Rm = rig.seg_frame(a1, b1) @ rig.seg_frame(R['segA'][i_], R['segB'][i_]).T
+        roots = roots + Wt[:, i_ + 1:i_ + 2] * ((roots0 - R['segA'][i_]) @ Rm.T + a1)
+    for _ in range(3):                                                          # settle the carried roots back onto the skin
+        d_, _t = rig.lem(roots); roots = roots - rig.grad(roots) * d_[:, None]
+    nrm = rig.grad(roots); q = roots - BOB
     ld, ldir = rig.limb_field(roots); lw = smooth(0.55, 0.05, ld)
     low = smooth(5.2, 2.2, q[:, 1])[:, None]
     comb = np.array([-1.0, -0.25, 0.0]) * (1 - low) + np.array([-0.55, -0.85, 0.0]) * low
     comb = comb * (1 - lw[:, None]) + ldir * lw[:, None]; comb /= np.linalg.norm(comb, axis=1, keepdims=True)
     ct = comb - nrm * np.sum(comb * nrm, axis=1, keepdims=True); ct /= np.maximum(np.linalg.norm(ct, axis=1, keepdims=True), 1e-6)
-    skirt = 0.30 + 0.70 * smooth(1.4, 5.0, q[:, 1])
-    length = T * skirt * (0.8 + 0.45 * rng.random(N)); guard = rng.random(N) < 0.14; length[guard] *= 1.28
-    d = nrm * 0.80 + ct * 0.75 + rng.normal(0, 0.10, (N, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
+    guard = R['guard']; length = T * R['skirt'] * R['lenj']; length = np.where(guard, length * 1.28, length)
+    d = nrm * 0.80 + ct * 0.75 + R['fr0']; d /= np.linalg.norm(d, axis=1, keepdims=True)
     pts = np.zeros((N, K, 3)); pts[:, 0] = roots; seg = (length / (K - 1))[:, None]
     for k in range(1, K):
-        d = d + ct * 0.20 + np.array([0, -0.09, 0]) + rng.normal(0, 0.05, (N, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
+        d = d + ct * 0.20 + np.array([0, -0.09, 0]) + R['frk'][:, k - 1]; d /= np.linalg.norm(d, axis=1, keepdims=True)
         pts[:, k] = pts[:, k - 1] + d * seg
-    gd = rng.random(N) < 0.03; tree = cKDTree(roots[gd]); _, gi = tree.query(roots); gp = pts[gd][gi]
-    sK = (np.arange(K) / (K - 1))[None, :, None]; cl = (0.28 + 0.35 * rng.random(N))[:, None, None]
+    gp = pts[R['gd']][R['gi']]
+    sK = (np.arange(K) / (K - 1))[None, :, None]; cl = R['cl'][:, None, None]
     pts = pts + (gp - pts) * cl * sK ** 1.6 * np.clip(T / 2.4, 0.2, 1)[:, None, None]
-    gy = ground(pts[..., 0], pts[..., 2], fine=False) + 0.05                                      # fur rests on the snow
+    gy = (SINK + 0.05) if SPRITE else ground(pts[..., 0], pts[..., 2], fine=False) + 0.05          # fur rests on the snow
     pts[..., 1] = np.maximum(pts[..., 1], gy)
-    base, bk = coat(q, nrm, lw)
-    var = (0.82 + 0.36 * rng.random(N))[:, None]; col = np.zeros((N, K, 3))
-    pale_tip = (bk > 0.5) & (rng.random(N) < 0.10)
+    base, bk = R['base'], R['bk']
+    var = R['var'][:, None]; col = np.zeros((N, K, 3))
+    pale_tip = (bk > 0.5) & R['pale']
     for k in range(K):
         sk = np.full(N, k / (K - 1))
         root_c = base * 0.30 + np.array([0.03, 0.03, 0.035]); mid = base * var
-        tip = np.where((guard | (rng.random(N) < 0.22))[:, None], base * 0.25, np.clip(base * 1.35, 0, 1))
+        tip = np.where((guard | R['tipd'])[:, None], base * 0.25, np.clip(base * 1.35, 0, 1))
         tip = np.where(pale_tip[:, None], np.array([0.30, 0.26, 0.20]), tip)
         cc = root_c + (mid - root_c) * smooth(0.12, 0.45, sk)[:, None]
         col[:, k] = cc + (tip - cc) * smooth(0.72, 0.98, sk)[:, None]
-    r0 = np.where(guard, 0.026, 0.020) * np.clip(T / 1.2, 0.5, 1.0)
+    r0 = np.where(guard, 0.026, 0.020) * np.clip(T / 1.2, 0.5, 1.0) * HAIRW
     rad = r0[:, None] * (1 - 0.86 * (np.arange(K) / (K - 1))[None, :] ** 1.3)
     print("hairs", N)
+    rng = np.random.default_rng(4242)                                           # whiskers and paw hair: fixed too
     # whiskers from the whisker pads, and a couple over each eye
     wp = []
     for sgn in (1, -1):
@@ -263,8 +294,8 @@ if XRAY:
     for key, lb, Vp, Fp, claw in paws: mesh_np("paw" + key, B(Vp), Fp, xs_skin, flip=True)
 else:
     earm = rig.ear_d(np.stack([(V - BOB)[:, 0], (V - BOB)[:, 1], np.abs((V - BOB)[:, 2])], -1)) < 0.2
-    _, bkV = coat(V - BOB, rig.grad(V), np.zeros(len(V)))
-    vcol = SKINC + (np.array([0.02, 0.018, 0.018]) - SKINC) * bkV[:, None]
+    baseV, bkV = coat(V - BOB, rig.grad(V), smooth(0.55, 0.05, rig.limb_field(V)[0]))             # skin takes the colour of the fur over it, so thin fur never shows pink
+    vcol = 0.25 * SKINC + 0.75 * baseV * 0.6
     vcol = np.where(earm[:, None], np.array([0.06, 0.045, 0.04]), vcol)
     skin_m = vc_mat("skin", 0.62, 0.35); mesh_np("skin", B(V), F, skin_m, colors=vcol, flip=True)
     paw_m = vc_mat("paw", 0.5, 0.45)
@@ -384,6 +415,23 @@ if XRAY:
     sun("key", (-0.45, 0.62, -0.64), 4.2, (1.0, 0.97, 0.92), 4.0)
     ORTHO = 39.0; CX, CZ = 0.6, 5.0
     cam.type = 'ORTHO'; cam.ortho_scale = ORTHO; co.location = (CX, -200, CZ); co.rotation_euler = (math.pi / 2, 0, 0); cam.clip_end = 2000
+elif SPRITE:
+    # ---- game sprite: pure side view, no ground, transparent background, lit like the snow level
+    for nd in list(wt.nodes): wt.nodes.remove(nd)
+    wo = wt.nodes.new("ShaderNodeOutputWorld"); bg = wt.nodes.new("ShaderNodeBackground"); tc = wt.nodes.new("ShaderNodeTexCoord")
+    sep = wt.nodes.new("ShaderNodeSeparateXYZ"); mp = wt.nodes.new("ShaderNodeMath"); mp.operation = 'MULTIPLY_ADD'; mp.inputs[1].default_value = 0.5; mp.inputs[2].default_value = 0.5
+    ramp = wt.nodes.new("ShaderNodeValToRGB"); wt.links.new(tc.outputs["Generated"], sep.inputs[0]); wt.links.new(sep.outputs["Z"], mp.inputs[0]); wt.links.new(mp.outputs[0], ramp.inputs["Fac"])
+    ramp.color_ramp.elements[0].position = 0.44; ramp.color_ramp.elements[0].color = (0.80, 0.86, 0.97, 1)       # light bouncing up off the snow
+    ramp.color_ramp.elements[1].position = 0.56; ramp.color_ramp.elements[1].color = (0.36, 0.52, 0.86, 1)       # sky
+    wt.links.new(ramp.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = float(os.environ.get("SKY", 0.9)); wt.links.new(bg.outputs[0], wo.inputs["Surface"])
+    LX = float(os.environ.get("LIGHTX", 0.41))                                  # the level's key light comes from the upper left and front
+    sun("key", (LX, 0.84, -0.35), float(os.environ.get("SUN", 3.6)), (1.0, 0.95, 0.88), 6.0)
+    eyeb = B(np.array([rig.EYE_XY[0], rig.EYE_XY[1], -eye_z]) + BOB); tol = np.array([-LX, -0.8, 0.45]); tol = tol / np.linalg.norm(tol)
+    cl_ = bpy.data.lights.new("catch", 'AREA'); cl_.shape = 'DISK'; cl_.size = 130.0; cl_.energy = float(os.environ.get("CATCH", 250000.0))
+    clo = bpy.data.objects.new("catch", cl_); clo.location = tuple(eyeb + tol * 260.0); clo.rotation_euler = Vector(-tol).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(clo)
+    ORTHO = 44.0; CX, CZ = 0.5, 5.6
+    cam.type = 'ORTHO'; cam.ortho_scale = ORTHO; co.location = (CX, -200, CZ); co.rotation_euler = (math.pi / 2, 0, 0); cam.clip_end = 2000
+    sc.render.film_transparent = True
 else:
     # ---- snow surface: fine where the animal and its trail are, coarser further out
     def axis(lo_f, hi_f, step, lo, hi, ratio=1.13):
@@ -489,6 +537,7 @@ except Exception as e: print("curves", e)
 sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
 sc.render.resolution_x = RES; sc.render.resolution_y = int(RES * ASPECT); sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = OUT
+if SPRITE: sc.render.image_settings.color_mode = 'RGBA'
 if os.environ.get("BORDER"):                               # render only part of the frame, for quick close checks
     bx = [float(v) for v in os.environ["BORDER"].split(",")]; sc.render.use_border = True; sc.render.use_crop_to_border = True
     sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = bx
@@ -496,7 +545,7 @@ try: sc.view_settings.look = 'AgX - Medium High Contrast'
 except Exception as e:
     try: sc.view_settings.look = 'Medium High Contrast'
     except Exception as e2: print("look", e2)
-sc.view_settings.exposure = float(os.environ.get("EXPO", 0.0 if XRAY else (-0.75 if CAMV == "low" else -0.4)))
+sc.view_settings.exposure = float(os.environ.get("EXPO", 0.0 if XRAY else (-0.6 if SPRITE else (-0.75 if CAMV == "low" else -0.4))))
 bpy.ops.render.render(write_still=True)
 print("rendered", OUT)
 

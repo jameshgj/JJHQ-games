@@ -99,8 +99,7 @@ def ear_d(qz):
     q = np.stack([e[..., 0], e[..., 1] * ca - e[..., 2] * sa, e[..., 1] * sa + e[..., 2] * ca], -1)
     return ell(q, [0, 0.4, 0], [0.9, 0.95, 0.26])
 
-def lem(p):
-    """(distance, fur length) at points p[...,3]"""
+def _trunk(p):
     P = POSE; one = np.ones(p.shape[:-1])
     q = p - np.array([0, P['bob'], 0]); qz = np.stack([q[..., 0], q[..., 1], np.abs(q[..., 2])], -1)
     d, T = ell(q, [-1.8, 5.6, 0], [9.0, 3.7, 4.4]), 3.6 * one                      # trunk (skin, not coat)
@@ -110,6 +109,20 @@ def lem(p):
     dh, Th = smin2(dh, Th, ell(q, [13.0, 4.6, 0], [2.2, 1.75, 1.8]), 0.5, 1.7)     # muzzle
     dh, Th = smin2(dh, Th, ell(qz, [11.0, 4.4, 2.2], [2.5, 2.0, 1.8]), 2.0, 1.3)   # cheeks and whisker pads
     d, T = smin2(d, T, dh, Th, 2.6)
+    return d, T, q, qz
+def trunk_d(p): return _trunk(p)[0]
+def seg_list(P=None):
+    """the fourteen limb segments (a, b, radius) in a fixed order"""
+    P = P or POSE; out = []
+    for sd in 'LR':
+        f = P['F' + sd]; h = P['H' + sd]
+        out += [(f['S'], f['G'], 1.4), (f['G'], f['E'], 1.0), (f['E'], f['W'], 0.65), (f['W'], f['B'], 0.46), (h['H'], h['K'], 1.6), (h['K'], h['A'], 0.85), (h['A'], h['B'], 0.5)]
+    return out
+def seg_frame(a, b):
+    x = (b - a) / np.linalg.norm(b - a); y = np.cross(np.array([0, 0, 1.0]), x); y /= np.linalg.norm(y); return np.stack([x, y, np.cross(x, y)], 1)
+def lem(p):
+    """(distance, fur length) at points p[...,3]"""
+    P = POSE; d, T, q, qz = _trunk(p)
     for sd in 'LR':
         f = P['F' + sd]; h = P['H' + sd]
         d, T = smin2(d, T, cap(p, f['S'], f['G'], 1.5, 1.3), 2.4, 1.5)             # shoulder blade and its muscle
