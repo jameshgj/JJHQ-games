@@ -677,11 +677,171 @@ function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(playing&&!paused)step(dt);
  if($('entry').style.display!=='none'&&!playing)drawEntry();else draw();
  requestAnimationFrame(loop)}
-function beep(f,d=.1,type='square'){if(muted)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+function beep(f,d=.1,type='square'){if(muted)return;try{if(!musAudio())return;
  let o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);
- g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
-function music(){if(musicT)return;let seq=[523,659,784,659,587,740,880,740,523,659,784,1046,880,784,659,587,494,587,740,587,440,554,659,554];
- musicT=setInterval(()=>{if(!muted&&playing&&!paused)beep(seq[note++%seq.length],.22,'triangle')},250)}
+ g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(musGain||ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+/* ===== MUSIC — jaunty rotating band (Dec 28 wow pass).
+   Analysis of the original: Lemmings (Amiga, 1991) music is a rotating
+   set of cheerful arrangements of public-domain classical/folk tunes
+   (Can-Can, Rondo alla Turca, London Bridge...) plus originals, in a
+   bouncy oom-pah band style. Same approach here: four tunes rotate by
+   level — two originals and two public-domain arrangements (London
+   Bridge, Mozart's Rondo alla Turca) — each with its own lead
+   instrument (xylophone / clarinet / music box / pizzicato), tuba
+   oom-pah bass, banjo chord stabs, brush hats and woodblock, through
+   a light hall reverb. No copyrighted melodies. */
+let musGain=null,musVerb=null,musAnalyser=null,musNoise=null,musStep=0,musNextT=0,musTimer=null,musTune=-1,musLoop=0;
+const musStats={lead:0,bass:0,stabs:0,hats:0,tune:"",loops:0};
+function musAudio(){if(ac&&musGain){if(ac.state==='suspended')ac.resume();return ac}
+ if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
+ const comp=ac.createDynamicsCompressor();
+ comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=4;
+ comp.attack.value=.004;comp.release.value=.2;musAnalyser=ac.createAnalyser();musAnalyser.fftSize=512;comp.connect(musAnalyser);musAnalyser.connect(ac.destination);
+ musGain=ac.createGain();musGain.gain.value=.9;musGain.connect(comp);
+ musVerb=ac.createGain();musVerb.gain.value=.5;
+ const conv=ac.createConvolver(),len=ac.sampleRate*1.4|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
+ conv.buffer=ir;const wet=ac.createGain();wet.gain.value=.22;
+ musVerb.connect(conv);conv.connect(wet);wet.connect(musGain);
+ musNoise=ac.createBuffer(1,ac.sampleRate*.4|0,ac.sampleRate);
+ const nd=musNoise.getChannelData(0);
+ for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ return ac}
+const mfq=m=>440*Math.pow(2,(m-69)/12);
+function musEnv(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(peak,t+a);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur)}
+function leadNote(midi,t,dur,inst,vol){
+ const f=mfq(midi),o=ac.createOscillator(),g=ac.createGain();
+ if(inst==='xylo'){o.type='sine';
+  const h=ac.createOscillator(),hg=ac.createGain();
+  h.type='sine';h.frequency.value=f*3.98;musEnv(hg,t,.002,vol*.35,.09);
+  h.connect(hg);hg.connect(musGain);h.start(t);h.stop(t+.12);
+  musEnv(g,t,.003,vol,Math.max(.16,dur*.8));}
+ else if(inst==='box'){o.type='sine';
+  const h=ac.createOscillator(),hg=ac.createGain();
+  h.type='sine';h.frequency.value=f*2;musEnv(hg,t,.002,vol*.25,.3);
+  h.connect(hg);hg.connect(musGain);h.start(t);h.stop(t+.35);
+  musEnv(g,t,.003,vol,Math.max(.3,dur));}
+ else if(inst==='clarinet'){o.type='square';
+  const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1500;
+  const lfo=ac.createOscillator(),lg=ac.createGain();
+  lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);
+  lg.gain.linearRampToValueAtTime(f*.005,t+Math.min(dur,.35));
+  lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+dur+.05);
+  o.connect(fl);fl.connect(g);musEnv(g,t,.03,vol,dur);
+  g.connect(musGain);g.connect(musVerb);
+  o.frequency.value=f;o.start(t);o.stop(t+dur+.05);musStats.lead++;return;}
+ else{o.type='triangle';musEnv(g,t,.005,vol,Math.max(.14,dur*.65));}
+ o.frequency.value=f;o.connect(g);g.connect(musGain);g.connect(musVerb);
+ o.start(t);o.stop(t+Math.max(dur,.35)+.05);musStats.lead++}
+function tuba(midi,t,dur,vol){
+ const f=mfq(midi),o=ac.createOscillator(),o2=ac.createOscillator(),
+ fl=ac.createBiquadFilter(),g=ac.createGain();
+ o.type='triangle';o.frequency.value=f;
+ o2.type='sine';o2.frequency.value=f/2;
+ fl.type='lowpass';fl.frequency.value=650;
+ musEnv(g,t,.015,vol,dur);
+ o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(musGain);
+ o.start(t);o2.start(t);o.stop(t+dur+.03);o2.stop(t+dur+.03);musStats.bass++}
+function stab(midis,t,vol){
+ for(const m of midis){const o=ac.createOscillator(),g=ac.createGain();
+  o.type='square';o.frequency.value=mfq(m);
+  const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2100;
+  musEnv(g,t,.003,vol,.11);
+  o.connect(fl);fl.connect(g);g.connect(musGain);
+  o.start(t);o.stop(t+.14);}
+ musStats.stabs++}
+function brush(t,vol,open){
+ const s=ac.createBufferSource();s.buffer=musNoise;
+ const fl=ac.createBiquadFilter(),g=ac.createGain();
+ fl.type='highpass';fl.frequency.value=6500;
+ musEnv(g,t,.001,vol,open?.16:.05);
+ s.connect(fl);fl.connect(g);g.connect(musGain);
+ s.start(t,Math.random()*.25);s.stop(t+.2);musStats.hats++}
+function woodblock(t,vol){
+ const o=ac.createOscillator(),g=ac.createGain();
+ o.type='sine';o.frequency.setValueAtTime(1180,t);
+ o.frequency.exponentialRampToValueAtTime(760,t+.05);
+ musEnv(g,t,.001,vol,.07);o.connect(g);g.connect(musGain);g.connect(musVerb);
+ o.start(t);o.stop(t+.1)}
+/* tunes: 8 bars of 8th-note steps (64). lead [step,midi,lenSteps].
+   chords per bar [rootMidi,quality]. */
+const TUNES=[
+{name:'Postcard from Lemmingland (original)',bpm:132,inst:'xylo',
+ chords:[[48,'M'],[53,'M'],[48,'M'],[55,'M'],[48,'M'],[53,'M'],[48,'M'],[55,'M']],
+ lead:[[0,72,1],[1,76,1],[2,79,2],[4,76,1],[5,72,1],[6,74,2],
+  [8,77,1],[9,81,1],[10,79,2],[12,76,1],[13,74,1],[14,72,2],
+  [16,72,1],[17,76,1],[18,79,2],[20,84,1],[21,81,1],[22,79,2],
+  [24,79,1],[25,76,1],[26,74,1],[27,71,1],[28,72,4],
+  [32,76,1],[33,79,1],[34,84,2],[36,81,1],[37,79,1],[38,76,2],
+  [40,77,1],[41,81,1],[42,79,2],[44,76,1],[45,74,1],[46,71,2],
+  [48,72,1],[49,74,1],[50,76,1],[51,79,1],[52,81,2],[54,79,2],
+  [56,76,1],[57,74,1],[58,71,1],[59,74,1],[60,72,4]]},
+{name:'London Bridge (trad.)',bpm:116,inst:'box',
+ chords:[[53,'M'],[48,'M'],[53,'M'],[48,'M'],[53,'M'],[48,'M'],[53,'M'],[53,'M']],
+ lead:[[0,65,2],[2,67,1],[3,65,1],[4,64,1],[5,62,1],[6,64,2],
+  [8,62,2],[10,64,2],[12,64,4],
+  [16,64,2],[18,65,2],[20,65,4],
+  [24,65,2],[26,67,1],[27,65,1],[28,64,1],[29,62,1],[30,64,2],
+  [32,62,2],[34,65,2],[36,64,2],[38,60,2],
+  [40,65,2],[42,67,1],[43,65,1],[44,64,1],[45,62,1],[46,64,2],
+  [48,62,2],[50,65,2],[52,64,2],[54,60,2],
+  [56,65,4],[60,65,4]]},
+{name:'Rondo alla Turca (Mozart)',bpm:152,inst:'pizz',
+ chords:[[57,'m'],[52,'M'],[57,'m'],[52,'M'],[57,'m'],[50,'m'],[57,'m'],[52,'M']],
+ lead:[[0,71,1],[1,69,1],[2,68,1],[3,69,1],[4,72,3],
+  [8,74,1],[9,72,1],[10,71,1],[11,72,1],[12,76,3],
+  [16,77,1],[17,76,1],[18,75,1],[19,76,1],[20,71,1],[21,69,1],[22,68,1],[23,69,1],
+  [24,71,4],[28,69,4],
+  [32,72,1],[33,71,1],[34,69,1],[35,71,1],[36,72,3],
+  [40,74,1],[41,72,1],[42,71,1],[43,72,1],[44,76,3],
+  [48,77,1],[49,76,1],[50,75,1],[51,76,1],[52,71,1],[53,69,1],[54,68,1],[55,69,1],
+  [56,71,4],[60,69,4]]},
+{name:'Mind the Step (original)',bpm:138,inst:'clarinet',
+ chords:[[55,'M'],[48,'M'],[50,'M'],[55,'M'],[55,'M'],[48,'M'],[50,'M'],[55,'M']],
+ lead:[[0,74,1],[1,71,1],[2,67,2],[4,69,1],[5,71,1],[6,74,2],
+  [8,72,1],[9,76,1],[10,74,2],[12,71,1],[13,69,1],[14,67,2],
+  [16,69,1],[17,74,1],[18,72,1],[19,69,1],[20,71,4],
+  [24,74,1],[25,71,1],[26,67,2],[28,74,4],
+  [32,79,1],[33,76,1],[34,74,2],[36,71,1],[37,74,1],[38,79,2],
+  [40,76,1],[41,72,1],[42,74,2],[44,71,1],[45,69,1],[46,67,2],
+  [48,69,1],[49,71,1],[50,72,1],[51,74,1],[52,76,2],[54,74,2],
+  [56,71,1],[57,69,1],[58,66,1],[59,69,1],[60,67,4]]}];
+const QUALM={M:[0,4,7],m:[0,3,7]};
+function musScheduleStep(s,t){
+ const tune=TUNES[musTune],stepDur=60/tune.bpm/2;
+ const pos=s%64,bar=(pos/8)|0,st=pos%8;
+ const[root,qual]=tune.chords[bar],tones=QUALM[qual];
+ if(st===0)tuba(root,t,stepDur*1.9,.20);
+ if(st===4)tuba(root+7,t,stepDur*1.9,.16);
+ if(st===2||st===6)stab(tones.map(o=>root+12+o),t,.030);
+ if(st%2===1)brush(t,.028,st===7);
+ if(st===0||st===4)woodblock(t,.045);
+ for(const[ls,midi,len]of tune.lead)if(ls===pos){
+  leadNote(midi,t,stepDur*len*.95,tune.inst,.15);
+  /* second time round: harmony a third below, quieter */
+  if(musLoop%2===1)leadNote(midi-4,t,stepDur*len*.95,tune.inst,.055);}
+ if(pos===63){musLoop++;musStats.loops=musLoop;}
+}
+function music(){
+ if(!musAudio())return;
+ if(musTimer)return;
+ musNextT=ac.currentTime+.06;
+ musTimer=setInterval(()=>{
+  if(!ac)return;
+  const want=((playing?li:1)%TUNES.length+TUNES.length)%TUNES.length;
+  if(want!==musTune){musTune=want;musStep=0;musLoop=0;
+   musStats.tune=TUNES[want].name;
+   musNextT=Math.max(musNextT,ac.currentTime+.05);}
+  while(musNextT<ac.currentTime+.24){
+   if(!muted&&(playing&&!paused||!playing))musScheduleStep(musStep,musNextT);
+   musNextT+=60/TUNES[musTune].bpm/2;musStep++;}
+ },70);
+}
+addEventListener('pointerdown',()=>{music()},{once:false});
+
 function startGame(i){if(i!==undefined)load(i);$('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';playing=true;paused=false;music();beep(784,.15);
  hint(DESC[SK[sel][0]]+' — tap a lemming',3400)}
 $('hud').style.display='none';$('play').onclick=()=>startGame();
@@ -711,7 +871,7 @@ $('closeLevels').onclick=()=>{$('levels').style.display='none';if(levelsFromPaus
 L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b.style.margin='0';b.style.padding='10px 2px';b.style.fontSize='13px';
  b.textContent=({Fun:'F',Tricky:'Tr',Taxing:'Ta',Mayhem:'M'})[l.tier]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
 load(li);requestAnimationFrame(loop);
-window.__lem={get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
+window.__lem={musStats,musRms:()=>{if(!musAnalyser)return 0;const a=new Uint8Array(musAnalyser.fftSize);musAnalyser.getByteTimeDomainData(a);let s2=0;for(const v of a)s2+=((v-128)/128)**2;return Math.sqrt(s2/a.length)},get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
  get playing(){return playing},get paused(){return paused},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
  start:i=>startGame(i),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
    if(a&&skills[si]>0&&assignTo(a,k)){skills[si]--;buildBar();return true}return false},
