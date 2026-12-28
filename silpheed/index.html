@@ -343,7 +343,7 @@ reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false};
 for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),v:rnd(.015,.14),tw:rnd(0,TAU)});
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
 function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
-barrier:false,guard:0,inv:0,hurt:0,dead:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
+barrier:false,guard:0,inv:0,hurt:0,dead:0,deadT:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
 const unlockedCount=()=>clamp(1+Math.floor(G.score/50000),1,5);
 function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent=a;
 el.querySelector(".b2 span").textContent=b||"";el.querySelector(".b2").style.display=b?"":"none";
@@ -553,7 +553,7 @@ if(s.shield>0){s.shield--;banner("SHIELD "+s.shield,s.shield===0?"next hits brea
 if(!s.wingL){s.wingL=true;s.fUp=false;banner("LEFT WING DAMAGED!","catch a falling wing capsule",1500);}
 else if(!s.wingR){s.wingR=true;s.fUp=false;banner("RIGHT WING DAMAGED!","catch a falling wing capsule",1500);}
 else if(!s.engDmg){s.engDmg=true;s.sUp=false;banner("ENGINES DAMAGED!","slow — catch a falling wing capsule",1500);}
-else{s.dead=1;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
+else{s.dead=1;s.deadT=G.t;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
 G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
 function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;
 if(L==="W"){s.wUp=Math.min(3,s.wUp+1);banner("WEAPON UP!","power "+(s.wUp+1),900);}
@@ -953,49 +953,64 @@ ctx.strokeStyle="rgba(255,60,75,.5)";ctx.lineWidth=Math.max(.7,r/240);
 for(const cr of[[[.1,-.92],[.2,-.7],[.13,-.52]],[[ -.62,-.55],[-.5,-.38],[-.56,-.2]],
 [[.55,.05],[.46,.24],[.52,.4]]]){ctx.beginPath();
 cr.forEach((p,i)=>i?ctx.lineTo(x+p[0]*r,y+p[1]*r):ctx.moveTo(x+p[0]*r,y+p[1]*r));ctx.stroke();}}
-/* Solid-red damage (Dec 28): a red silhouette of the ship sprite,
-   clipped to the damaged wing / engine region, so the actual wing
-   fills solid red in its true shape. The old translucent "lighter"
-   wash sat below the wing as a detached slab and read as nothing.
-   Region geometry from the sprite alpha: wingtips at y +0.20..0.36h,
-   engines at x +-0.13w, y +0.40h. Caller translates to ship centre. */
+/* Damage hue-shift (James Dec 28): the damaged component keeps the
+   exact same shading/detail, only its blue hue becomes a red hue -
+   no solid-red overlay drawings on top. A hue-shifted copy of the
+   ship sprite is built once (saturation/value/alpha preserved per
+   pixel, hue remapped blue/cyan -> red with slight variation kept).
+   Each hit reddens one more piece of the aircraft, wingtips inward:
+   6 shield hits + left wing + right wing + engines = 9 pieces red
+   with only the nose piece still blue; the last hit turns the whole
+   craft red and kills it. Repairs reverse the sequence. */
 let redShipCv=null;
 function redShipSprite(){if(redShipCv)return redShipCv;
 if(!artReady(ART.ship))return null;
 const c=document.createElement("canvas");
 c.width=ART.ship.naturalWidth;c.height=ART.ship.naturalHeight;
 const g=c.getContext("2d");g.drawImage(ART.ship,0,0);
-g.globalCompositeOperation="source-in";g.fillStyle="#ff1626";
-g.fillRect(0,0,c.width,c.height);redShipCv=c;return c;}
-function paintShipFlash(w,h,alpha){const red=redShipSprite();if(!red)return;
-ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(red,-w/2,-h/2,w,h);ctx.restore();}
+try{const img=g.getImageData(0,0,c.width,c.height),d=img.data;
+for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;
+const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255;
+const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),df=mx-mn;
+if(df<.04)continue;/* white/grey highlights stay unchanged */
+let h;if(mx===r)h=((gg-b)/df)%6;else if(mx===gg)h=(b-r)/df+2;else h=(r-gg)/df+4;
+h*=60;if(h<0)h+=360;
+const sat=df/mx,val=mx;
+/* blue/cyan hue -> red hue, keeping a little of the original
+   hue spread so panels still differ from each other */
+let nh=350+(h-190)*.18;nh=((nh%360)+360)%360;
+const cc=val*sat,x=cc*(1-Math.abs((nh/60)%2-1)),m=val-cc;
+let R,G,B;if(nh<60){R=cc;G=x;B=0}else if(nh<120){R=x;G=cc;B=0}
+else if(nh<180){R=0;G=cc;B=x}else if(nh<240){R=0;G=x;B=cc}
+else if(nh<300){R=x;G=0;B=cc}else{R=cc;G=0;B=x}
+d[i]=Math.round((R+m)*255);d[i+1]=Math.round((G+m)*255);d[i+2]=Math.round((B+m)*255);}
+g.putImageData(img,0,0);}catch(e){/* tainted canvas: fall back to plain sprite */}
+redShipCv=c;return c;}
+/* Pieces in hit order, normalized coords (x/w, y/h from centre).
+   Together they tile the whole craft except the centre nose piece,
+   which is the last blue piece standing before the killing hit. */
+const SHIP_PIECES=[
+[[-.52,-.52],[-.335,-.52],[-.375,.52],[-.52,.52]],          /* left wingtip */
+[[.335,-.52],[.52,-.52],[.52,.52],[.375,.52]],              /* right wingtip */
+[[-.335,-.52],[-.205,-.52],[-.235,.52],[-.375,.52]],        /* left wing */
+[[.205,-.52],[.335,-.52],[.375,.52],[.235,.52]],            /* right wing */
+[[-.205,-.52],[-.095,-.52],[-.105,.52],[-.235,.52]],        /* left hull/engine */
+[[.095,-.52],[.205,-.52],[.235,.52],[.105,.52]],            /* right hull/engine */
+[[-.095,-.52],[-.048,-.52],[-.048,.52],[-.105,.52]],        /* left fuselage */
+[[.048,-.52],[.095,-.52],[.105,.52],[.048,.52]],            /* right fuselage */
+[[-.048,-.15],[.048,-.15],[.048,.52],[-.048,.52]]];         /* centre spine/engines */
+function shipDamageStage(sh){if(!sh)return 0;
+if(sh.dead)return 10;
+return Math.max(0,(sh.maxShield||6)-sh.shield)+(sh.wingL?1:0)+(sh.wingR?1:0)+(sh.engDmg?1:0);}
 function paintShipDamage(w,h,sh,alpha){const red=redShipSprite();if(!red||!sh)return;
-/* Damage painted ON the craft itself, in the sprite's true shapes
-   (measured from the sprite alpha Dec 28): wings are the drooping
-   outer triangles root (+-0.24w,0) tip (+-0.48w,+0.33h); engines are
-   the three bottom nacelles. No outline stroke - the old stroked
-   polygon read as a red flag/slab hanging off the wing, and shield
-   hits reddened only the HUD, never the craft (James Dec 28). */
-const paint=(pts,a)=>{ctx.save();ctx.beginPath();
-pts.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.clip();
-ctx.globalAlpha=a;ctx.drawImage(red,-w/2,-h/2,w,h);ctx.restore();};
-const wing=sd=>[[sd*w*.235,-h*.01],[sd*w*.455,h*.235],[sd*w*.485,h*.335],
-[sd*w*.275,h*.295],[sd*w*.255,h*.12]];
-const missing=Math.max(0,(sh.maxShield||6)-sh.shield);
-for(const sd of[-1,1]){const broken=sd<0?sh.wingL:sh.wingR;
-if(broken)paint(wing(sd),alpha);
-else if(missing>0){/* shield scorch creeping in from both wingtips,
-   further + stronger with every shield level lost; shield gone =
-   half of each wing red and pulsing, before anything breaks */
-const reach=.045*missing,pulse=sh.shield===0?.82+.18*Math.sin(G.t*9):1;
-paint([[sd*w*.455,h*.235],[sd*w*.485,h*.335],
-[sd*w*(.40-reach),h*.30],[sd*w*(.415-reach),h*.165]],
-Math.min(.95,(.5+.075*missing)*pulse)*alpha);}}
-if(sh.engDmg){/* all three engine nacelles solid red, tapered to
-   the nacelle shape (lower hull only, not a red skirt over the body) */
-paint([[-w*.19,h*.16],[-w*.085,h*.16],[-w*.08,h*.44],[-w*.185,h*.44],[-w*.20,h*.30]],alpha);
-paint([[w*.085,h*.16],[w*.19,h*.16],[w*.20,h*.30],[w*.185,h*.44],[w*.08,h*.44]],alpha);
-paint([[-w*.062,h*.18],[w*.062,h*.18],[w*.068,h*.50],[-w*.068,h*.50]],alpha);}}
+const stage=shipDamageStage(sh);if(stage<=0)return;
+ctx.save();ctx.globalAlpha=alpha;
+if(stage>=10){ctx.drawImage(red,-w/2,-h/2,w,h);ctx.restore();return;}
+for(let i=0;i<Math.min(stage,SHIP_PIECES.length);i++){
+ctx.save();ctx.beginPath();
+SHIP_PIECES[i].forEach((q,j)=>j?ctx.lineTo(q[0]*w,q[1]*h):ctx.moveTo(q[0]*w,q[1]*h));
+ctx.closePath();ctx.clip();ctx.drawImage(red,-w/2,-h/2,w,h);ctx.restore();}
+ctx.restore();}
 function drawShip(x,y,s,tilt,flash){
 if(artReady(ART.ship)){const w=140*s,h=photoH("ship",w);
 const fl=10+Math.sin(G.t*36)*4;
@@ -1010,7 +1025,6 @@ drawArt(ART.ship,x,y,w,h,false,tilt||0);
 const sh=(G.mode==="play"||G.mode==="tender")?G.ship:null;
 if(sh&&(flash||sh.wingL||sh.wingR||sh.engDmg||sh.shield<sh.maxShield)){
 ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);
-if(flash)paintShipFlash(w,h,sh.hurt>0?clamp(.45+sh.hurt*1.6,0,1):.7);
 paintShipDamage(w,h,sh,1);
 ctx.restore();}
 return;}
@@ -1648,7 +1662,6 @@ if(artReady(ART.ship)){const w=58*s,h=photoH("ship",w);
 drawArt(ART.ship,x,y,w,h,false,0,lit?1:.55);
 if(lit&&sh&&(sh.hurt>0||sh.wingL||sh.wingR||sh.engDmg||sh.shield<sh.maxShield)){
 ctx.save();ctx.translate(x,y);
-if(sh.hurt>0)paintShipFlash(w,h,clamp(.45+sh.hurt*1.6,0,1));
 paintShipDamage(w,h,sh,1);
 ctx.restore();}
 return;}
@@ -1795,15 +1808,15 @@ ctx.fillStyle=b.flame?"#ffb84d":b.mine?"#c98aff":"#ff3348";
 ctx.shadowColor="#ff2233";ctx.shadowBlur=11;ctx.fill();ctx.shadowBlur=0;
 ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(b.x,b.y,b.r*.42,0,TAU);ctx.fill();}
 const s=G.ship;
-if(s&&!s.dead&&(G.mode==="play"||G.mode==="tender")){
-if(s.barrier){ctx.beginPath();ctx.arc(s.x,s.y,34+Math.sin(G.t*7)*3,0,TAU);
+if(s&&(G.mode==="play"||G.mode==="tender")&&(!s.dead||G.t-(s.deadT||0)<.9)){
+if(s.barrier&&!s.dead){ctx.beginPath();ctx.arc(s.x,s.y,34+Math.sin(G.t*7)*3,0,TAU);
 ctx.strokeStyle="rgba(180,148,255,.88)";ctx.lineWidth=2.5;ctx.stroke();
 ctx.beginPath();ctx.arc(s.x,s.y,29+Math.sin(G.t*7+1)*3,0,TAU);
 ctx.strokeStyle="rgba(180,148,255,.35)";ctx.lineWidth=1.4;ctx.stroke();}
-if(s.guard>0)for(let i=0;i<s.guard;i++){const a=G.t*2.6+i*TAU/s.guard;
+if(s.guard>0&&!s.dead)for(let i=0;i<s.guard;i++){const a=G.t*2.6+i*TAU/s.guard;
 drawRock({x:s.x+Math.cos(a)*40,y:s.y+Math.sin(a)*40,r:13,rot:a,golan:false});}
 const blink=s.inv>0&&s.inv<2&&Math.floor(G.t*14)%2===0;
-if(drag&&G.mode==="play"){ctx.beginPath();ctx.arc(drag.px,drag.py,26,0,TAU);
+if(drag&&G.mode==="play"&&!s.dead){ctx.beginPath();ctx.arc(drag.px,drag.py,26,0,TAU);
 ctx.strokeStyle="rgba(140,210,255,.35)";ctx.lineWidth=1.6;ctx.stroke();
 ctx.beginPath();ctx.arc(drag.px,drag.py,3,0,TAU);
 ctx.fillStyle="rgba(140,210,255,.5)";ctx.fill();
