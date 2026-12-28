@@ -553,8 +553,9 @@ function pressFire(){audio();fireHeld=true;$("fireBtn").classList.add("on");voll
 function releaseFire(){fireHeld=false;$("fireBtn").classList.remove("on");}
 const fireBtnEl=$("fireBtn");
 /* Floating FIRE: right side by default, drag to move (tap still fires
-   instantly), position remembered. */
-try{const fp=JSON.parse(localStorage.getItem("silpheed_fire_pos")||"null");
+   instantly), position remembered. Key bumped Dec 27 so a stored
+   off-right spot resets once to the right-edge default James asked for. */
+try{const fp=JSON.parse(localStorage.getItem("silpheed_fire_pos2")||"null");
 if(fp){fireBtnEl.style.left=fp.x+"px";fireBtnEl.style.top=fp.y+"px";fireBtnEl.style.right="auto";fireBtnEl.style.bottom="auto";}}catch(err){}
 let fireDrag=null;
 fireBtnEl.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
@@ -572,7 +573,7 @@ fireBtnEl.style.right="auto";fireBtnEl.style.bottom="auto";});
 ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>
 fireBtnEl.addEventListener(ev,e=>{e.preventDefault();releaseFire();
 if(fireDrag&&fireDrag.moved){const r=fireBtnEl.getBoundingClientRect();
-try{localStorage.setItem("silpheed_fire_pos",JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(err){}}
+try{localStorage.setItem("silpheed_fire_pos2",JSON.stringify({x:Math.round(r.left),y:Math.round(r.top)}))}catch(err){}}
 fireDrag=null;}));
 fireBtnEl.addEventListener("contextmenu",e=>e.preventDefault());
 /* Ship hovers in front of the thumb: it flies to a point
@@ -1138,12 +1139,12 @@ poly(P(sx,sy,[[0,-1],[.6,.65],[-.55,.5]],sh.s*.5,sh.rot),
 "rgba(170,205,245,.02)","rgba(190,220,250,.08)",.8);}
 const scroll=(G.t*48)%76;
 if(type==="planet"&&!fullW){
-const cols={3:"#3d7ac8",8:"#9aa4b2",12:"#2e8ac8",16:"#c89858"};
-const base=cols[G.area]||"#3d7ac8";
+const cols={3:"#0018c8",8:"#8a94a2",12:"#0050c8",16:"#c87828"};
+const base=cols[G.area]||"#0018c8";
 ctx.save();ctx.beginPath();ctx.rect(0,H*.56,W,H*.44);ctx.clip();
 const pcx=CX,pcy=H*1.76,pr=H*1.20;
-const g=ctx.createLinearGradient(0,H*.68,0,H);
-g.addColorStop(0,base);g.addColorStop(.45,base);g.addColorStop(1,"#0a1e5c");
+const g=ctx.createLinearGradient(0,H*.60,0,H);
+g.addColorStop(0,base);g.addColorStop(.55,base);g.addColorStop(1,G.area===8?"#3a4250":G.area===16?"#7a3c10":"#000a78");
 ctx.fillStyle=g;ctx.globalAlpha=.96;ctx.beginPath();ctx.arc(pcx,pcy,pr,0,TAU);ctx.fill();
 ctx.globalAlpha=1;ctx.strokeStyle="rgba(150,210,255,.55)";ctx.lineWidth=1.8;
 ctx.beginPath();ctx.arc(pcx,pcy,pr,0,TAU);ctx.stroke();
@@ -1156,7 +1157,15 @@ ctx.fillStyle=i%3?"rgba(0,0,40,.35)":"rgba(170,220,255,.28)";
 ctx.beginPath();ctx.ellipse(cx2,cy2,4+hash(i*7)*22,2+hash(i*11)*5,0,0,TAU);ctx.fill();}
 for(let i=0;i<7;i++){ctx.beginPath();let rx=hash(i*31)*PW;
 ctx.moveTo(rx,H*.60);for(let k=1;k<6;k++)ctx.lineTo(rx+Math.sin(k*1.7+i)*26,H*.60+k*H*.07);
-ctx.strokeStyle="rgba(190,230,255,.35)";ctx.lineWidth=2;ctx.stroke();}}
+ctx.strokeStyle="rgba(190,230,255,.35)";ctx.lineWidth=2;ctx.stroke();}
+if(G.area===12)for(let i=0;i<9;i++){const cx2=hash(i*23)*PW,cy2=H*.63+((G.t*46+i*97)%(H*.36));
+ctx.fillStyle="rgba(24,160,72,.75)";ctx.beginPath();
+ctx.ellipse(cx2,cy2,26+hash(i*5)*44,10+hash(i*9)*16,hash(i)*.8,0,TAU);ctx.fill();}
+if(G.area===16)for(let i=0;i<7;i++){const y=H*.60+((G.t*46+i*64)%(H*.42));
+ctx.fillStyle=i%2?"rgba(255,214,150,.34)":"rgba(146,64,18,.40)";ctx.fillRect(0,y,W,13+((i*17)%20));}
+if(G.area===8)for(let i=0;i<26;i++){const cx2=hash(i*29)*PW,cy2=H*.61+((G.t*46+i*53)%(H*.40));
+ctx.strokeStyle="rgba(30,36,46,.55)";ctx.lineWidth=2;ctx.beginPath();
+ctx.arc(cx2,cy2,5+hash(i*3)*15,0,TAU);ctx.stroke();}}
 else if(type==="fortress"&&!fullW){
 /* Original fortress: striped perspective walls converging ahead,
    colour varies by area (Area 4 green, Area 7 magenta in the
@@ -1167,7 +1176,7 @@ const FC={4:["#18c832","rgba(24,200,50,"],7:["#d81fd8","rgba(216,31,216,"],
 const blink=G.area===13&&Math.sin(G.t*2.2)>.55;
 const vx=CX,vy=H*.16; /* vanishing point */
 for(const sd of[-1,1]){
-const ex=sd<0?0:W,ix=sd<0?W*.15:W*.85;
+const ex=sd<0?0:W,ix=sd<0?W*.20:W*.80;
 ctx.beginPath();ctx.moveTo(ex,-10);ctx.lineTo(vx+sd*W*.085,vy);
 ctx.lineTo(ix,H+10);ctx.lineTo(ex,H+10);ctx.closePath();
 ctx.fillStyle=blink?"rgba(2,2,7,.88)":FC[1]+".94)";ctx.fill();
@@ -1187,14 +1196,16 @@ ctx.stroke();}
 ctx.restore();
 line([vx+sd*W*.085,vy],[ix,H+10],FC[0],2.2);
 line([ex,-10],[vx+sd*W*.085,vy],FC[1]+".55)",1.6);}
-/* overhead bridges sweeping past, like Area 4 */
-for(let i=0;i<3;i++){const f=((G.t*.22+i/3)%1);if(f<.06)continue;
-const y=vy+f*f*(H-vy),hh=6+f*44;
-const xl=vx-W*.045-(W*.15-W*.085)*f,xr=vx+W*.045+(W*.15-W*.085)*f;
-ctx.fillStyle=FC[1]+(.92)+")";ctx.fillRect(xl,y-hh,xr-xl,hh);
-ctx.strokeStyle=FC[1]+(.35+f*.4)+")";ctx.lineWidth=1.4;
-ctx.strokeRect(xl,y-hh,xr-xl,hh);
-for(let k=1;k<9;k++)line([xl+(xr-xl)*k/9,y-hh],[xl+(xr-xl)*k/9,y],FC[1]+".3)",1);}
+/* overhead bridges sweeping past — original Area 4/7: full-width
+   horizontal bands edge to edge over the black trench */
+for(let i=0;i<3;i++){const f=((G.t*.22+i/3)%1);if(f<.04)continue;
+const y=vy+f*f*(H-vy),hh=8+f*58;
+ctx.fillStyle=blink?"rgba(2,2,7,.92)":FC[1]+(.97)+")";ctx.fillRect(0,y-hh,W,hh);
+ctx.fillStyle="rgba(0,0,0,.42)";ctx.fillRect(0,y-3,W,3);
+for(let k=0;k<26;k++){const x=k/25*W;
+line([x,y-hh],[x+(x-CX)*.24,y],blink?FC[1]+".18)":"rgba(0,0,0,.45)",1+f*1.4);}
+ctx.strokeStyle=FC[0];ctx.lineWidth=1.6;
+ctx.beginPath();ctx.moveTo(0,y-hh);ctx.lineTo(W,y-hh);ctx.stroke();}
 if(G.area===13)for(let i=0;i<4;i++){
 const y=((G.t*72+i*235)%(H+190))-95,x=W*(.25+.17*i);
 ctx.fillStyle="rgba(4,4,11,.94)";ctx.fillRect(x-35,y-35,70,70);
@@ -1202,19 +1213,35 @@ ctx.strokeStyle="rgba(255,85,96,.85)";ctx.lineWidth=1.9;ctx.strokeRect(x-35,y-35
 line([x-35,y-35],[x+35,y+35],"rgba(255,85,96,.4)");
 line([x+35,y-35],[x-35,y+35],"rgba(255,85,96,.4)");}}
 else if(type==="asteroid"&&!fullW){
-for(let i=0;i<16;i++){const x=(i*97+44)%PW,y=((G.t*(34+i*3)+i*179)%(H+100))-50;
-const pts=[];for(let k=0;k<7;k++){const a=k/7*TAU+G.t*.12;
-const rr=(9+(i%5)*3.2)*(0.72+hash(i*13+k*7)*0.55);pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.82]);}
-poly(pts,"rgba(105,95,88,.88)","rgba(230,215,195,.9)",1.6);
-line([x,y],pts[1],"rgba(216,200,184,.08)",.9);line([x,y],pts[4],"rgba(216,200,184,.08)",.9);}}
+for(let i=0;i<38;i++){const x=hash(i*37)*PW,y=((G.t*(52+(i%7)*9)+i*137)%(H+120))-60;
+const pts=[];for(let k=0;k<8;k++){const a=k/8*TAU+G.t*(.06+(i%5)*.03);
+const rr=(7+(i%6)*4.6)*(0.68+hash(i*13+k*7)*0.62);pts.push([x+Math.cos(a)*rr,y+Math.sin(a)*rr*.82]);}
+poly(pts,i%3?"rgba(112,88,66,.94)":"rgba(96,96,104,.94)","rgba(238,220,196,.92)",1.6);
+line([x,y],pts[1],"rgba(40,28,18,.5)",1.1);line([x,y],pts[4],"rgba(40,28,18,.5)",1.1);
+ctx.fillStyle="rgba(255,236,205,.5)";ctx.beginPath();ctx.arc(x-3,y-3,2.2,0,TAU);ctx.fill();}}
 else{
 if(G.area===5&&!fullW)for(let i=0;i<48;i++){const a=i/48*TAU,r0=((G.t*270+i*67)%350)+18;
 line([CX+Math.cos(a)*r0,H*.42+Math.sin(a)*r0],
 [CX+Math.cos(a)*(r0+46),H*.42+Math.sin(a)*(r0+46)],"rgba(155,215,255,.5)",1.6);}
 if(G.area===9&&!fullW)for(let i=0;i<6;i++){
 const x=(i*83+32)%PW,y=((G.t*95+i*211)%(H+70))-35;
-ctx.fillStyle="rgba(255,155,85,.85)";ctx.beginPath();ctx.arc(x,y,2.7,0,TAU);ctx.fill();}}
-/* perspective grid floor + horizon glow (mock) */
+ctx.fillStyle="rgba(255,155,85,.85)";ctx.beginPath();ctx.arc(x,y,2.7,0,TAU);ctx.fill();}
+/* fleet / capital-ship areas: big hull silhouettes scrolling past
+   at the edges, directionally like the original fleet war */
+if(!fullW&&[2,9,14,15,19,20].includes(G.area))for(let i=0;i<4;i++){
+const sd=i%2?1:-1,x=sd<0?W*.10:W*.90,y=((G.t*62+i*263)%(H+320))-160;
+ctx.save();ctx.translate(x,y);ctx.scale(sd,1);
+ctx.fillStyle="rgba(38,52,84,.92)";ctx.strokeStyle="rgba(150,200,255,.65)";ctx.lineWidth=1.6;
+ctx.beginPath();ctx.moveTo(-34,-118);ctx.lineTo(16,-84);ctx.lineTo(26,64);ctx.lineTo(8,118);
+ctx.lineTo(-22,118);ctx.lineTo(-34,40);ctx.closePath();ctx.fill();ctx.stroke();
+ctx.fillStyle="rgba(24,34,60,.95)";ctx.fillRect(-18,-70,30,150);
+for(let k=0;k<9;k++){ctx.fillStyle=k%3?"rgba(255,196,96,.85)":"rgba(140,220,255,.85)";
+ctx.fillRect(-12+(k%3)*11,-58+Math.floor(k/3)*46,5,3);}
+ctx.fillStyle="rgba(255,90,80,.9)";ctx.beginPath();ctx.arc(-2,124,4.5,0,TAU);ctx.fill();
+ctx.restore();}}
+/* perspective grid floor + horizon glow (mock) — space/entry only,
+   never washing over fortress/planet/asteroid themes */
+if(type==="space"||G.mode==="entry"){
 const horizon=(G.mode==="entry"?H*.679:H*.795);
 const hg=ctx.createLinearGradient(0,horizon-26,0,horizon+30);
 hg.addColorStop(0,"rgba(120,80,255,0)");hg.addColorStop(.5,"rgba(140,100,255,.20)");
@@ -1223,7 +1250,7 @@ line([0,horizon],[FW,horizon],"rgba(165,150,255,.18)",1.2);
 for(let i=0;i<=14;i++){const f=(i-7)/7;
 line([FW/2+f*FW*.16,horizon],[FW/2+f*FW*.78,H],"rgba(82,124,220,.09)",1);}
 for(let i=0;i<7;i++){const p=((G.t*.55+i/7)%1),y=horizon+p*p*(H-horizon);
-line([0,y],[FW,y],"rgba(82,124,220,"+(.03+p*.07)+")",1);}
+line([0,y],[FW,y],"rgba(82,124,220,"+(.03+p*.07)+")",1);}}
 const vg=ctx.createRadialGradient(FW/2,H*.46,Math.min(FW,H)*.36,FW/2,H*.52,Math.max(FW,H)*.78);
 vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,4,.52)");
 ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
@@ -1233,7 +1260,7 @@ ctx.fillStyle=vg;ctx.fillRect(0,0,FW,H);}
 function drawHUD(){const s=G.ship;
 /* Strictly the original sidebar information, integrated across the
    bottom under the shuttle so portrait keeps full width:
-   FIRE floating right (draggable) · ship diagram centre-left · SCORE+AREA one box right. */
+   SCORE+AREA leftmost · ship status next to it · FIRE floating right (draggable). */
 const bandH=W>=700?96:86,by=H-bandH;
 const shade=ctx.createLinearGradient(0,by-30,0,H);
 shade.addColorStop(0,"rgba(1,1,6,0)");shade.addColorStop(.4,"rgba(1,1,6,.5)");
@@ -1251,24 +1278,27 @@ ctx.textAlign=a||"left";ctx.fillText(t,x,y);};
 const num=(v,x,y,fs,a)=>{ctx.fillStyle="#f2f8ff";
 ctx.font="300 "+fs+"px ui-monospace,SFMono-Regular,monospace";
 ctx.textAlign=a||"left";ctx.fillText(v,x,y);};
-/* FIRE floats right above the band, draggable (DOM);
-   ship diagram centre; SCORE + AREA integrated in one box right. */
-const narrow=W<520,cw=narrow?126:170;
-const rx=W-(narrow?168:210),rw=W-10-rx;
-const cx=rx/2;
-/* ship diagram + wing weapons + shield bars (original centre box) */
+/* James Dec 27 order, left to right: SCORE leftmost, ship status
+   next to it, FIRE default right above the band (draggable DOM).
+   Phone: the two boxes fill the band width in the old size ratio. */
+const narrow=W<520;
+const rw=narrow?Math.round((W-28)*158/284):260;
+const cw=narrow?(W-28-rw):210;
+const rx=10,cx=rx+rw+8+cw/2;
+/* SCORE + AREA one box, leftmost */
+box(rx,rw);lab("SCORE",rx+10,by+24);
+num(String(G.score),rx+9,by+47,narrow?19:23);
+lab("AREA",rx+10,by+68);
+num(String(G.area).padStart(2,"0"),rx+rw-9,by+69,narrow?19:23,"right");
+/* ship status next: diagram + wing weapons + shield bars */
 box(cx-cw/2,cw);
 if(s)for(let i=0;i<s.maxShield;i++){
 ctx.fillStyle=i<s.shield?"#ff2438":"rgba(255,36,56,.14)";
 ctx.fillRect(cx-33+i*11,by+15,7,11);}
-drawWeaponIcon(G.left,cx-(narrow?42:56),by+42,"#eaf4ff");
-drawWeaponIcon(G.right,cx+(narrow?42:56),by+42,"#eaf4ff");
-drawShipIcon(cx,by+53,.95,true);
-/* SCORE + AREA one box */
-box(rx,rw);lab("SCORE",rx+10,by+24);
-num(String(G.score),rx+9,by+47,narrow?19:23);
-lab("AREA",rx+10,by+68);
-num(String(G.area).padStart(2,"0"),W-19,by+69,narrow?19:23,"right");}
+const woff=Math.min(64,Math.round(cw*.34));
+drawWeaponIcon(G.left,cx-woff,by+42,"#eaf4ff");
+drawWeaponIcon(G.right,cx+woff,by+42,"#eaf4ff");
+drawShipIcon(cx,by+53,.95,true);}
 function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){const sh=G.ship;ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 const col=lit?"#e8f4ff":"rgba(255,85,96,.45)",red="#ff2438";
