@@ -4,6 +4,6 @@ ship/paint_*.png
 ship/paint_preview.jpg
 ship/*.log
 ship/jobs_*.json
-assets/
+/assets/
 out/
 __pycache__/

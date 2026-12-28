@@ -18,6 +18,7 @@ A phone-first shooter for the family site, flown into the screen over a tilted l
 ## Decisions so far
 
 - Nothing is confirmed yet. Two looks for level one were shown on 2026-12-28 (see `mocks/`): A, a higher tilted view that shows more of the field, and B, a lower chase view with a bigger ship and more sky.
+- James's reaction to the stills: he could not see how it looked like a game. A photoreal still with a few small craft reads as a photograph. So a playable test level was built the same day on look A and sent as a private page with a filmed clip. Judge this game in motion, not in stills.
 - Nothing has been committed to `main`.
 
 ## Where the work stands
@@ -26,7 +27,10 @@ A phone-first shooter for the family site, flown into the screen over a tilted l
 - Drone (`ship/drone.py`): six approach frames at 288 px (about 5 s each).
 - Ground: `toolkit/blend/ground_tile.py` makes tileable crater tiles with a baked sun shadow; `toolkit/flight/` draws them at five scales with a lunar photometric law, distant highland massifs and the Earth.
 - Mock-up scene: `mock/scene.py` builds the job, `mock/hud.js` draws the HUD. Render with `PAGE=toolkit/flight/index.html node toolkit/shoot.mjs "$(cat jobs.json)"`.
-- Not started: the playable level, sound and music, more enemy types, later worlds.
+- Playable test level (`game/`): `engine.js` is the real-time version of the flight renderer (instanced tracers, sparks and flashes; HDR with an 8-bit fallback), `game.js` holds the level, input, HUD and synthesised sound, `index.html` is the page. About 70 seconds: six waves and a heavy drone. Drag to fly, guns fire while the finger is down, hull of six, repair cells, score multiplier, pause, best score kept on the device.
+- What made it read as a game: the fight happens within 130 m of the ship (rounds burn out there, drones are only vulnerable there), drones are 15 m across and hold or sweep in the near field, rounds are a dense bright stream, hits flash, kills throw a shell and sparks, and wave banners and score pops sit on top.
+- Testing without a phone: `PAGE=peregrine/game/index.html OUT=<dir> node toolkit/play.mjs 5,12,18` runs the seeded autopilot and saves stills; `SIM_SKIP=14 SIM_ARGS='{"scale":1.5}' FILM_DIR=<dir> PAGE=peregrine/game/index.html node toolkit/film.mjs 336` films a clip.
+- Not done: feel has not been tuned by a person yet, only one enemy type, placeholder sound and loop, look B has only one hero frame, no later worlds.
 
 ## Lifelike check: what still differs from the photos
 
@@ -55,7 +59,8 @@ Sources: [Designing smart, meaningful SHMUPs](https://gamedeveloper.com/design/d
 
 ## Open items (James's call)
 
+- Does the playable test level feel like a game now? What is off: speed, size of things, the camera, how busy it is?
 - Is "Peregrine" the name?
-- Look A or look B for the camera?
+- Look A or look B for the camera? (The playable level uses A.)
 - Enemies: keep the invented Tinker drones, or model each world's enemies on the real probes that visited it (the premise would be a runaway factory building armed copies)?
 - Go-ahead to build the playable level one.

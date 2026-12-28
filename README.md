@@ -17,6 +17,7 @@ This branch is the shared memory for the photoreal game projects on this site. I
 - Build animals skeleton first: bones, legs and feet, then skin, then fur. Animation uses the animal's real gait with feet planted, and the ground reacts (prints, contact shadows, kicked-up snow or soil).
 - Machines follow the same rule: structure first (frame, tanks, engines, hard points), then hull, then surface (tiles, blankets, markings, wear). Light them the way the real place is lit, and let the ground react (shadows that soften with height, scars, dust).
 - Judge every render beside a real photo and say what still differs.
+- A photoreal still does not show that something is a game. For anything with action, send a clip or a playable test early, not only stills.
 - Later levels must be truly hard, through level design and scarce tools, not pixel-perfect taps. Research how classic puzzle games build difficulty before designing levels.
 - Every game is original: own name, characters, art, levels and music. Real animals and familiar kinds of play are fine. Another game's characters or levels are not copied.
 
@@ -36,6 +37,7 @@ See `toolkit/`.
 - Hard-surface craft (`toolkit/blend/bl_common.py`, used by `peregrine/ship/`): the same signed-distance airframe and marching cubes, then paint maps projected from above, generated from the same geometry file so paint and structure agree. A 512 px sprite frame takes about 15 s. `bake_sprite.py` turns a linear render into a sprite with HDR headroom.
 - Flight look (`toolkit/flight/`): a tilted, into-the-screen pass over ground tiles. `toolkit/blend/ground_tile.py` makes a tileable crater tile with a baked sun shadow; the page reuses it at five scales, lights it with a lunar photometric law, and draws path-traced sprites, tracers and craft shadows over it. It shares the cutaway renderer's post grade.
 - `shoot.mjs` and `film.mjs` take `PAGE=<path to a harness index.html>`; the default is the cutaway renderer. Any harness page exposes `window.__ready` and `window.__render(job)`.
+- A playable page can be tested headless if it exposes `window.__simInit()`, `window.__simFrame({w,h,dt})` and `window.__simSkip(seconds)`, driven by a seeded autopilot: `toolkit/play.mjs` saves stills at given game times and prints the game state, and `film.mjs` films it (`SIM_SKIP` fast-forwards, `SIM_ARGS` adds frame arguments).
 - In-game plan: bake materials at load, update the distance field locally when the terrain changes, animals as baked sprite atlases, deterministic simulation, and a solver bot that proves every level can be beaten.
 
 ## Setting up the toolkit in a fresh workspace

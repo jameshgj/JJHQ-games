@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Peregrine: Mare Smythii test flight</title>
+<meta name="claude:search" content="Peregrine is a playable test level of an original photoreal shooter. You drag to fly a white spaceplane low over the Moon while it fires at waves of gold-foil lander drones, with score, hull and a heavy drone at the end. It is an into-the-screen shoot-'em-up seen from behind and above, in phone portrait.">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  #wrap{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);overflow:hidden;background:#000;touch-action:none}
+  #gl,#hud{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+  #hud{pointer-events:none}
+  #hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,40,20,0) 45%,rgba(255,40,20,.55) 100%)}
+  .btn{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:1.5px solid rgba(255,255,255,.8);background:rgba(0,0,0,.25);color:#fff;
+    display:none;align-items:center;justify-content:center;padding:0;font:inherit;cursor:pointer}
+  .btn svg{width:18px;height:18px;display:block}
+  .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,rgba(0,0,0,.66))}
+  .ov.on{display:flex}
+  .kick{font-size:11px;font-weight:600;letter-spacing:.26em;opacity:.72;margin:0 0 10px}
+  h1{font-size:44px;line-height:1;font-weight:700;letter-spacing:.16em;margin:0 0 0 .16em}
+  h2{font-size:24px;font-weight:700;letter-spacing:.14em;margin:0 0 6px}
+  .sub{font-size:14px;line-height:1.45;opacity:.86;max-width:290px;margin:14px 0 22px}
+  .go{appearance:none;border:1.5px solid #fff;background:#fff;color:#0b0b0c;font:inherit;font-weight:700;font-size:14px;letter-spacing:.18em;
+    padding:15px 26px;border-radius:999px;min-width:210px;cursor:pointer}
+  .go.ghost{background:transparent;color:#fff;margin-top:12px}
+  .go:disabled{opacity:.55}
+  .stat{display:flex;gap:26px;margin:16px 0 22px}
+  .stat div{font-size:10px;font-weight:600;letter-spacing:.2em;opacity:.7}
+  .stat b{display:block;font-size:22px;letter-spacing:.02em;opacity:1;margin-top:5px;font-variant-numeric:tabular-nums}
+  .fine{font-size:11.5px;line-height:1.5;opacity:.62;max-width:280px;margin-top:20px}
+  #bar{width:180px;height:2px;background:rgba(255,255,255,.25);margin:0 0 18px}
+  #bar i{display:block;height:100%;width:0;background:#fff}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl"></canvas>
+  <canvas id="hud"></canvas>
+  <div id="hurt"></div>
+  <button class="btn" id="pause" aria-label="Pause"><svg viewBox="0 0 18 18"><rect x="3.5" y="2.5" width="3.6" height="13" fill="#fff"/><rect x="10.9" y="2.5" width="3.6" height="13" fill="#fff"/></svg></button>
+
+  <div class="ov on" id="title">
+    <p class="kick">TEST FLIGHT · LEVEL ONE</p>
+    <h1>PEREGRINE</h1>
+    <p class="sub">Fly low over Mare Smythii on the Moon. Drag anywhere to steer. The guns fire while your finger is down.</p>
+    <div id="bar"><i></i></div>
+    <button class="go" id="start" disabled>LOADING</button>
+    <p class="fine">On a keyboard: arrow keys to fly, space to fire, P to pause.</p>
+  </div>
+
+  <div class="ov" id="paused">
+    <h2>PAUSED</h2>
+    <p class="sub">Drag to steer. Hold to fire. Green rounds are theirs.</p>
+    <button class="go" id="resume">RESUME</button>
+    <button class="go ghost" id="sound">SOUND: ON</button>
+    <button class="go ghost" id="restart">START AGAIN</button>
+  </div>
+
+  <div class="ov" id="end">
+    <p class="kick" id="endKick">MARE SMYTHII</p>
+    <h2 id="endTitle">CLEARED</h2>
+    <div class="stat"><div>SCORE<b id="endScore">0</b></div><div>BEST<b id="endBest">0</b></div><div>HITS<b id="endAcc">0%</b></div></div>
+    <button class="go" id="again">FLY AGAIN</button>
+    <p class="fine" id="endNote"></p>
+  </div>
+</div>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
