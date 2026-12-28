@@ -146,7 +146,7 @@ function setG(px,py,v,r=0){for(let yy=py-r;yy<=py+r;yy+=C)for(let xx=px-r;xx<=px
 function load(i){li=(i+L.length)%L.length;localStorage.lemfallLevel=li;let l=L[li];grid=new Uint8Array(GW*GH);
  l.p.forEach(poly=>{for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)if(inPoly(gx*C+1,gy*C+1,poly))grid[gy*GW+gx]=1});
  (l.steel||[]).forEach(r=>{for(let yy=r[1];yy<r[1]+r[3];yy+=C)for(let xx=r[0];xx<r[0]+r[2];xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx>=0&&gx<GW&&gy>=0&&gy<GH)grid[gy*GW+gx]=2}});
- lems=[];spawned=saved=dead=0;skills=[...l.sk];rate=l.rate;clock=l.time;spawnT=0;sel=skills.findIndex(s=>s>0);if(sel<0)sel=7;terrainDirty=true;
+ lems=[];parts=[];spawned=saved=dead=0;skills=[...l.sk];rate=l.rate;clock=l.time;spawnT=0;sel=skills.findIndex(s=>s>0);if(sel<0)sel=7;terrainDirty=true;
  $('hud').innerHTML=(l.tier+' '+(li+1)+' · '+l.name).toUpperCase()+'<small>Save '+l.goal+'% · '+l.n+' lemmings</small>';buildBar();draw();
  if(playing)hint(SK[sel][1]+' selected — tap a lemming',3400)}
 let barBtns=null,hintT=null;
@@ -189,6 +189,11 @@ function assignTo(a,k){if(!eligible(a,k))return false;
  else if(k==='bomb'){if(a.bomb>=0)return false;a.bomb=5}else if(k==='block'){a.state='block'}
  else if(k==='build'){a.state='build';a.build=12}else{a.state=k;a.dig=0}return true}
 let targetMark=null,hoverLem=null;
+let parts=[];
+function debris(px,py,n){for(let i=0;i<n;i++)parts.push({x:px+(Math.random()-.5)*10,y:py+(Math.random()-.5)*8,
+ vx:(Math.random()-.5)*70,vy:-30-Math.random()*70,life:.45+Math.random()*.3,
+ c:['#8a4a12','#c26a16','#5d3208','#eda13c'][i%4]});
+ if(parts.length>240)parts.splice(0,parts.length-240)}
 function nearestLem(px,py,k){let best=null,bd=74,any=null,ad=74;
  lems.forEach(a=>{if(!a.alive)return;let d=Math.hypot(a.x-px,a.y-16-py);
   if(d<ad){ad=d;any=a}
@@ -214,12 +219,24 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
  let feet=solid(a.x,a.y+2);
  if(a.state==='block')return;
  if(a.state==='climb'){a.y-=46*dt;if(!solid(a.x+a.dir*5,a.y-16)){a.x+=a.dir*7;a.state='walk'}else if(!solid(a.x+a.dir*5,a.y-4))a.state='fall';return}
- if(a.state==='dig'||a.state==='mine'||a.state==='bash'){a.dig+=dt;if(a.dig>.15){a.dig=0;
-   if(a.state==='dig'){setG(a.x,a.y+4,0,9);a.y+=3}
-   else if(a.state==='mine'){setG(a.x+a.dir*8,a.y+2,0,9);a.x+=a.dir*3;a.y+=2}
-   else{setG(a.x+a.dir*10,a.y-8,0,10);a.x+=a.dir*3}
-   if(a.state==='dig'&&!solid(a.x,a.y+15))a.state='fall';if(a.state==='mine'&&!solid(a.x,a.y+5))a.state='fall';
-   if(a.state==='bash'&&!solid(a.x+a.dir*13,a.y-8))a.state='walk'}return}
+ if(a.state==='dig'||a.state==='mine'||a.state==='bash'){a.dig+=dt;if(a.dig>.12){a.dig=0;
+   /* termination checks sample BEYOND the cleared radius: sampling inside it
+      (old bash +13 / mine below-feet) read empty after one swing, so bash and
+      mine quit after ~0.15s. Steel ahead stops the skill instead of sinking. */
+   if(a.state==='dig'){if(solid(a.x,a.y+14)===2)a.state='walk';
+     else{setG(a.x,a.y+4,0,9);debris(a.x,a.y+2,5);a.y+=4;
+      if(!solid(a.x,a.y+14))a.state='fall'}}
+   else if(a.state==='mine'){if(solid(a.x+a.dir*14,a.y+8)===2)a.state='walk';
+     else{setG(a.x+a.dir*8,a.y+2,0,9);debris(a.x+a.dir*10,a.y-2,5);a.x+=a.dir*4;a.y+=3;
+      if(!solid(a.x+a.dir*14,a.y+8))a.state='fall'}}
+   else{let ahead=[-8,8,22,36].map(dy=>solid(a.x+a.dir*18,a.y+dy));
+     if(ahead.includes(2))a.state='walk';
+     else{setG(a.x+a.dir*10,a.y-8,0,10);debris(a.x+a.dir*14,a.y-8,6);a.x+=a.dir*4;
+      /* organic slopes have no vertical wall at tunnel height and the surface
+         falls away downhill: keep bashing while earth is ahead at tunnel
+         height or below feet (tunnelling into the slope), stop at cliff face */
+      ahead=[-8,8,22,36].map(dy=>solid(a.x+a.dir*18,a.y+dy));
+      if(!ahead.some(v=>v))a.state='walk'}}}return}
  if(a.state==='build'){a.dig+=dt;if(a.dig>.26){a.dig=0;for(let i=0;i<14;i+=2)setG(a.x+a.dir*i,a.y+2-Math.floor(i/5)*2,1);
    a.x+=a.dir*10;a.y-=4;a.build--;if(a.build<=0||solid(a.x+a.dir*8,a.y-20))a.state='walk'}return}
  if(!feet){if(a.state!=='fall'){a.state='fall';a.fallFrom=a.y}a.vy=Math.min(a.float?44:270,a.vy+540*dt);a.y+=a.vy*dt;
@@ -367,12 +384,12 @@ function drawLem(c,a,s=1){
  if(a.bomb>=0&&a.bomb<=1.05){key='dizzy';h=34;ax=.5}
  else if(a.state==='fall'){if(a.float){key='float';h=54;ax=.5;rot=Math.sin(a.anim*.8)*.07;bob=Math.sin(a.anim*.8)*1.6}
    else{key='fall';h=40;ax=.5;rot=Math.sin(a.anim*.7)*.05}}
- else if(a.state==='block'){key='block';h=40;ax=.5}
+ else if(a.state==='block'){key='block';h=40;ax=.5;rot=Math.sin(a.anim*.9)*.05;bob=Math.sin(a.anim*.9)*1.1}
  else if(a.state==='climb'){key='climb';h=42;ax=.58;bob=Math.sin(a.anim*1.4)*1.2}
- else if(a.state==='build'){key='build';h=40;ax=.5;ay=4;rot=Math.sin(a.anim*1.7)*.045}
- else if(a.state==='dig'){key='dig';h=40;ax=.48;ay=4;rot=Math.sin(a.anim*1.7)*.06}
- else if(a.state==='bash'){key='bash';h=40;ax=.42;ay=3;rot=Math.sin(a.anim*1.7)*.07}
- else if(a.state==='mine'){key='mine';h=40;ax=.44;ay=3;rot=Math.sin(a.anim*1.7)*.06}
+ else if(a.state==='build'){key='build';h=40;ax=.5;ay=4;rot=Math.sin(a.anim*1.7)*.09;bob=Math.abs(Math.sin(a.anim*1.7))*1.6}
+ else if(a.state==='dig'){key='dig';h=40;ax=.48;ay=4;rot=Math.sin(a.anim*1.7)*.13;bob=Math.abs(Math.sin(a.anim*1.7))*2}
+ else if(a.state==='bash'){key='bash';h=40;ax=.42;ay=3;rot=Math.sin(a.anim*1.7)*.14;bob=Math.abs(Math.sin(a.anim*1.7))*1.6}
+ else if(a.state==='mine'){key='mine';h=40;ax=.44;ay=3;rot=Math.sin(a.anim*1.7)*.13;bob=Math.abs(Math.sin(a.anim*1.7))*1.8}
  else{key='walk'+(Math.floor(a.anim/1.6)%4);bob=-Math.abs(Math.sin(a.anim))*1.7;rot=Math.sin(a.anim)*.035}
  let im=SPR[key];if(!im)return drawLemCanvas(c,a,s);
  let w=h*im.naturalWidth/im.naturalHeight;
@@ -542,6 +559,11 @@ function draw(){let l=L[li];background(x,H);
  if(terrainDirty)renderTerrain();x.drawImage(terr,0,0);
  drawHatch(x,l.hatch[0],l.hatch[1]);drawExit(x,l.exit[0],l.exit[1]);
  lems.forEach(a=>{if(a.alive)drawLem(x,a)});
+ if(parts.length){let now=performance.now(),pdt=Math.min(.05,(now-(draw._pt||now))/1000);draw._pt=now;
+  parts=parts.filter(q=>(q.life-=pdt)>0);
+  parts.forEach(q=>{q.vy+=420*pdt;q.x+=q.vx*pdt;q.y+=q.vy*pdt;
+   x.fillStyle=q.c;x.globalAlpha=Math.min(1,q.life*2.4);x.fillRect(q.x,q.y,3.4,3.4)});
+  x.globalAlpha=1}
  const ring=(a,alpha,r)=>{x.save();x.globalAlpha=alpha;x.strokeStyle='#8dff6a';x.lineWidth=3;
   x.shadowColor='#39e639';x.shadowBlur=8;x.beginPath();x.ellipse(a.x,a.y-16,r,r*1.18,0,0,7);x.stroke();
   x.fillStyle='#8dff6a';x.beginPath();x.moveTo(a.x-6,a.y-16-r*1.18-9);x.lineTo(a.x+6,a.y-16-r*1.18-9);x.lineTo(a.x,a.y-16-r*1.18-1);x.closePath();x.fill();x.restore()};
@@ -630,7 +652,7 @@ L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b
  b.textContent=l.tier[0]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
 load(li);requestAnimationFrame(loop);
 window.__lem={get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
- get playing(){return playing},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
+ get playing(){return playing},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
  start:i=>startGame(i),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
    if(a&&skills[si]>0&&assignTo(a,k)){skills[si]--;buildBar();return true}return false},
  fast:s=>{for(let t=0;t<s;t+=1/30)if(playing)step(1/30)}};
