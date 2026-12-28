@@ -14,6 +14,10 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 #soon{position:absolute;top:148px;left:50%;transform:translateX(-50%);background:rgba(6,10,8,.85);color:#8dff6a;border:2px solid #8dff6a;padding:4px 14px;border-radius:999px;font-size:12px;font-weight:950;letter-spacing:.16em}
 #play{pointer-events:auto;position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:92px;height:92px;border-radius:50%;background:rgba(20,90,40,.5);border:3px solid rgba(255,255,255,.9);box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 24px rgba(141,255,106,.4);display:grid;place-items:center;animation:bob 1.6s ease-in-out infinite}
 #play span{width:0;height:0;border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:8px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+#levelPlay{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);z-index:7;display:none;flex-direction:column;align-items:center;gap:12px}
+#levelPlayBtn{width:96px;height:96px;border-radius:50%;background:rgba(20,90,40,.55);border:3px solid rgba(255,255,255,.92);box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 0 24px rgba(141,255,106,.45);display:grid;place-items:center;animation:bob 1.6s ease-in-out infinite}
+#levelPlayBtn span{width:0;height:0;border-left:31px solid #fff;border-top:20px solid transparent;border-bottom:20px solid transparent;margin-left:8px;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+#levelPlayTxt{background:rgba(5,20,8,.92);border:2px solid rgba(57,230,57,.8);color:#d8ffd0;font-weight:950;font-size:15px;padding:7px 16px;border-radius:999px;text-shadow:0 1px 2px #000;white-space:nowrap}
 @keyframes bob{50%{margin-top:-6px}}
 #bar{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#05060f;border-top:3px solid #3a2410;padding:4px 4px calc(4px + env(safe-area-inset-bottom));display:none}
 #stats{display:flex;align-items:center;justify-content:space-between;color:#39e639;font-weight:950;font-size:15px;padding:0 2px 4px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.04em}
@@ -41,7 +45,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 <button class="pill" id="home" aria-label="JJHQ homepage"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 11l9-8 9 8M6 9.5V21h12V9.5"/></svg></button>
 <div id="hud"></div>
 <div id="entry"><h1>LEMMINGFALL</h1><p>Dig · Build · Bash · Float</p><div id="soon">COMING SOON</div><button id="play" aria-label="Play"><span></span></button></div>
-<div id="hint"></div><div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
+<div id="levelPlay"><button id="levelPlayBtn" aria-label="Play this level"><span></span></button><div id="levelPlayTxt">Plan your rescue — tap Play</div></div><div id="hint"></div><div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
 <div class="overlay" id="pause"><div class="card"><h2>LEMMINGFALL</h2><p id="pauseInfo"></p><button class="big" id="resume">▶ Keep rescuing</button><button class="big alt" id="restart">↻ Restart level</button><button class="big alt" id="levelsBtn">▦ Levels</button><button class="big alt" id="mute">♪ Music on</button><button class="big alt" id="nuke">☢ Nuke — end level</button><button class="big alt" id="pauseHome">⌂ JJHQ home</button></div></div>
 <div class="overlay" id="finish"><div class="card"><h2 id="finTitle">Saved!</h2><p id="finText"></p><button class="big" id="next">Next level ▶</button><button class="big alt" id="retry">↻ Try again</button><button class="big alt" id="finLevels">▦ Levels</button><button class="big alt" id="finHome">⌂ JJHQ home</button></div></div>
 <div class="overlay" id="levels"><div class="card"><h2>LEMMINGFALL</h2><p>Fun → Tricky → Taxing → Mayhem<br><small>F Fun · Tr Tricky · Ta Taxing · M Mayhem</small></p><div id="levelGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:46vh;overflow:auto"></div><button class="big alt" id="levelsMute">♪ Music on</button><button class="big alt" id="closeLevels">Back</button></div></div>
@@ -56,25 +60,25 @@ const L=[
  p:[[[0,118],[130,146],[275,200],[430,232],[430,352],[345,418],[205,446],[82,414],[0,338]],[[0,478],[150,512],[300,548],[430,566],[430,752],[0,752]]]},
 {name:'Only floaters can survive this',tier:'Fun',n:20,goal:50,rate:50,time:300,hatch:[84,128],exit:[352,640],sk:[0,20,0,0,0,0,0,0],
  p:[[[0,150],[120,168],[205,205],[215,262],[140,300],[40,285],[0,250]],[[190,640],[320,622],[430,638],[430,752],[190,752]],[[0,660],[90,648],[130,700],[110,752],[0,752]]]},
-{name:'Tailor-made for blockers',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[215,150],exit:[368,214],sk:[0,0,0,10,0,0,0,0],alt:1,
+{name:'Tailor-made for blockers',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[215,150],exit:[368,214],sk:[0,0,0,3,0,0,0,0],alt:1,
  p:[[[25,205],[180,182],[330,196],[405,228],[400,300],[300,338],[120,330],[30,292]],[[0,470],[150,448],[320,458],[430,478],[430,752],[0,752]],[[0,205],[25,205],[30,292],[0,340]]]},
 {name:'Now use miners and climbers',tier:'Fun',n:20,goal:50,rate:30,time:300,hatch:[70,150],exit:[362,640],sk:[10,0,0,0,0,0,10,0],
  p:[[[0,175],[150,205],[255,250],[265,420],[200,500],[60,470],[0,400]],[[255,250],[345,285],[360,640],[300,640],[265,420]],[[120,640],[300,622],[430,642],[430,752],[120,752]]]},
-{name:'You need bashers this time',tier:'Fun',n:30,goal:40,rate:50,time:300,hatch:[66,168],exit:[366,640],sk:[0,0,0,0,0,20,0,0],
+{name:'You need bashers this time',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[66,168],exit:[366,640],sk:[0,0,0,0,0,5,0,0],
  p:[[[0,195],[130,215],[185,250],[180,430],[90,470],[0,420]],[[185,250],[285,270],[300,640],[235,640],[180,430]],[[90,640],[300,620],[430,640],[430,752],[90,752]]]},
-{name:'Builders will help you here',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[62,150],exit:[368,252],sk:[0,0,0,5,20,0,0,0],
+{name:'Builders will help you here',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[62,150],exit:[368,252],sk:[0,0,0,2,8,0,0,0],
  p:[[[0,178],[110,196],[168,232],[160,330],[70,368],[0,330]],[[262,238],[360,252],[430,262],[430,752],[262,752]],[[0,640],[120,622],[190,660],[180,752],[0,752]]]},
-{name:'A task for blockers and bombers',tier:'Tricky',n:30,goal:40,rate:50,time:300,hatch:[76,150],exit:[366,640],sk:[0,0,10,10,0,0,0,0],
+{name:'A task for blockers and bombers',tier:'Tricky',n:30,goal:60,rate:55,time:300,hatch:[76,150],exit:[366,640],sk:[0,0,3,3,0,0,0,0],
  p:[[[0,178],[150,200],[215,238],[210,470],[110,520],[0,460]],[[215,238],[320,262],[335,640],[268,640],[210,470]],[[110,640],[335,620],[430,640],[430,752],[110,752]]]},
-{name:'Cascade',tier:'Tricky',n:40,goal:40,rate:70,time:300,hatch:[58,118],exit:[372,652],sk:[5,25,0,0,10,0,0,5],
+{name:'Cascade',tier:'Tricky',n:40,goal:50,rate:70,time:300,hatch:[58,118],exit:[372,652],sk:[5,25,0,0,10,0,0,5],
  p:[[[0,145],[130,162],[175,205],[120,255],[0,245]],[[120,330],[260,318],[305,368],[240,420],[130,405]],[[30,505],[170,492],[215,542],[150,592],[40,580]],[[245,652],[360,638],[430,652],[430,752],[245,752]]]},
-{name:'Steel works',tier:'Taxing',n:30,goal:60,rate:55,time:300,hatch:[70,168],exit:[368,326],sk:[20,20,0,5,10,10,10,10],
+{name:'Steel works',tier:'Taxing',n:30,goal:60,rate:65,time:300,hatch:[70,168],exit:[368,326],sk:[20,20,0,5,10,10,10,10],
  p:[[[0,195],[150,215],[195,260],[190,380],[120,430],[0,400]],[[188,640],[320,620],[430,640],[430,752],[0,752]],[[255,300],[360,318],[430,330],[430,430],[340,470],[262,400]]],steel:[[205,300,64,340]]},
-{name:'The long drop',tier:'Taxing',n:30,goal:70,rate:65,time:240,hatch:[215,118],exit:[215,652],sk:[0,30,0,10,10,0,0,0],alt:1,
+{name:'The long drop',tier:'Taxing',n:30,goal:85,rate:75,time:240,hatch:[215,118],exit:[215,652],sk:[0,30,0,3,5,0,0,0],alt:1,
  p:[[[105,150],[215,138],[325,152],[340,215],[260,258],[160,255],[95,212]],[[0,652],[160,632],[300,640],[430,656],[430,752],[0,752]],[[0,440],[95,428],[120,478],[60,520],[0,505]],[[335,440],[430,428],[430,505],[375,520],[315,478]]]},
-{name:'Mayhem bridge',tier:'Mayhem',n:40,goal:70,rate:75,time:240,hatch:[56,138],exit:[376,588],sk:[5,30,2,5,15,10,5,5],
+{name:'Mayhem bridge',tier:'Mayhem',n:40,goal:70,rate:75,time:210,hatch:[56,138],exit:[376,588],sk:[5,30,2,5,15,10,5,5],
  p:[[[0,165],[105,185],[150,228],[135,345],[45,385],[0,345]],[[185,420],[255,405],[285,470],[270,640],[205,640],[180,520]],[[280,592],[430,578],[430,752],[280,752]]]},
-{name:'Save almost everyone',tier:'Mayhem',n:40,goal:90,rate:80,time:240,hatch:[215,108],exit:[362,566],sk:[10,40,0,5,15,10,10,10],
+{name:'Save almost everyone',tier:'Mayhem',n:40,goal:95,rate:80,time:240,hatch:[215,108],exit:[362,566],sk:[10,40,0,5,15,10,10,10],
  p:[[[70,140],[215,128],[360,142],[385,205],[300,250],[130,248],[55,205]],[[0,548],[180,532],[340,542],[430,556],[430,752],[0,752]],[[28,368],[130,355],[165,405],[90,450],[28,435]],[[300,368],[398,355],[402,435],[345,450],[275,405]]],steel:[[198,248,34,190]]}];
 
 /* LEMFALL_VARIANTS: researched original names/archetypes (Fun/Tricky/Taxing/Mayhem lists);
@@ -86,27 +90,27 @@ const VARIANTS=[
  {src:1,name:'Smile if you love Lemmings',tier:'Fun',goal:70,rate:60},
  {src:0,name:'Patience',tier:'Fun',goal:20,mirror:1,rate:40},
  // Tricky +7
- {src:6,name:'This should be a doddle',tier:'Tricky',goal:50,mirror:1},
- {src:7,name:'Lemming Drops',tier:'Tricky',goal:50,rate:80},
- {src:4,name:'One-way digging to freedom',tier:'Tricky',goal:60,mirror:1,sk:[0,10,0,0,0,10,0,0]},
- {src:3,name:'A ladder would be handy',tier:'Tricky',goal:70,rate:50},
- {src:5,name:'Tightrope City',tier:'Tricky',goal:70,mirror:1,sk:[0,0,0,2,8,0,0,0]},
- {src:2,name:'Turn around young lemmings!',tier:'Tricky',goal:70,rate:65},
- {src:9,name:'Rainbow Island',tier:'Tricky',goal:80,mirror:1},
+ {src:6,name:'This should be a doddle',tier:'Tricky',goal:70,rate:60,mirror:1},
+ {src:7,name:'Lemming Drops',tier:'Tricky',goal:55,rate:80},
+ {src:4,name:'One-way digging to freedom',tier:'Tricky',goal:80,rate:60,mirror:1,sk:[0,5,0,0,0,3,0,0]},
+ {src:3,name:'A ladder would be handy',tier:'Tricky',goal:85,rate:55,sk:[5,0,0,0,0,0,3,0]},
+ {src:5,name:'Tightrope City',tier:'Tricky',goal:90,rate:70,time:180,mirror:1,sk:[0,0,0,1,3,0,0,0]},
+ {src:2,name:'Turn around young lemmings!',tier:'Tricky',goal:85,rate:65},
+ {src:9,name:'Rainbow Island',tier:'Tricky',goal:90,rate:75,mirror:1},
  // Taxing +7
- {src:8,name:'The Prison!',tier:'Taxing',goal:60,mirror:1},
- {src:10,name:'Perseverance',tier:'Taxing',goal:70,rate:80},
- {src:7,name:'Livin\' On The Edge',tier:'Taxing',goal:55,mirror:1,rate:85},
- {src:11,name:'X marks the spot',tier:'Taxing',goal:90,rate:85},
- {src:3,name:'Bomboozal',tier:'Taxing',goal:80,mirror:1,sk:[8,0,2,0,0,0,4,0]},
- {src:6,name:'Watch out, there\'s traps about',tier:'Taxing',goal:60,rate:70,sk:[0,0,4,4,0,0,0,0]},
- {src:1,name:'Heaven can wait',tier:'Taxing',goal:90,mirror:1,rate:75},
+ {src:8,name:'The Prison!',tier:'Taxing',goal:60,rate:70,mirror:1},
+ {src:10,name:'Perseverance',tier:'Taxing',goal:70,rate:80,time:210},
+ {src:7,name:'Livin\' On The Edge',tier:'Taxing',goal:60,mirror:1,rate:85,time:240},
+ {src:11,name:'X marks the spot',tier:'Taxing',goal:95,rate:85},
+ {src:3,name:'Bomboozal',tier:'Taxing',goal:90,rate:45,mirror:1,sk:[8,0,2,0,0,0,4,0]},
+ {src:6,name:'Watch out, there\'s traps about',tier:'Taxing',goal:80,rate:70,sk:[0,0,2,2,0,0,0,0]},
+ {src:1,name:'Heaven can wait',tier:'Taxing',goal:90,mirror:1,rate:85,time:240},
  // Mayhem +7
  {src:11,name:'Save Me',tier:'Mayhem',goal:95,mirror:1,rate:90,time:210},
  {src:10,name:'Just a Minute...',tier:'Mayhem',goal:70,rate:90,time:180},
- {src:8,name:'The Steel Mines of Kessel',tier:'Mayhem',goal:65,mirror:1,rate:75,time:210},
- {src:9,name:'Poles Apart',tier:'Mayhem',goal:90,rate:90,time:180},
- {src:7,name:'Stepping Stones',tier:'Mayhem',goal:60,mirror:1,rate:90,time:210},
+ {src:8,name:'The Steel Mines of Kessel',tier:'Mayhem',goal:65,mirror:1,rate:85,time:210},
+ {src:9,name:'Poles Apart',tier:'Mayhem',goal:95,rate:90,time:180},
+ {src:7,name:'Stepping Stones',tier:'Mayhem',goal:60,mirror:1,rate:90,time:180},
  {src:10,name:'Pillars of Hercules',tier:'Mayhem',goal:65,mirror:1,rate:85,time:210},
  {src:11,name:'Rendezvous at the Mountain',tier:'Mayhem',goal:95,rate:95,time:180}];
 VARIANTS.forEach(v=>{const b=L[v.src];const l={...b,...v,p:b.p,steel:b.steel,sk:v.sk||[...b.sk]};
@@ -115,7 +119,7 @@ VARIANTS.forEach(v=>{const b=L[v.src];const l={...b,...v,p:b.p,steel:b.steel,sk:
  L.push(l)});
 const TIERORD={Fun:0,Tricky:1,Taxing:2,Mayhem:3};
 L.sort((a,b)=>TIERORD[a.tier]-TIERORD[b.tier]);
-let li=Math.min(L.length-1,+(localStorage.lemfallLevel||0)),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
+let li=Math.min(L.length-1,+(localStorage.lemfallLevel||0)),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,preview=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
 const $=id=>document.getElementById(id);
 const terr=document.createElement('canvas');terr.width=W;terr.height=BOT;const tx=terr.getContext('2d');
 /* Photorealistic sprites (generated sheets, black-keyed, embedded) */
@@ -873,20 +877,28 @@ function music(){
 }
 addEventListener('pointerdown',()=>{music()},{once:false});
 
-function startGame(i){if(i!==undefined)load(i);$('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';playing=true;paused=false;music();beep(784,.15);
+/* Pre-level preview (James Dec 28): every level first shows the terrain,
+   hatch, exit and the skill options with the clock stopped and nobody
+   spawning, so he can plan. Big Play starts the level. */
+function showPreview(i){if(i!==undefined)load(i);preview=true;playing=false;paused=false;
+ $('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';
+ $('levelPlay').style.display='flex';$('hint').style.opacity=0;buildBar();draw();music()}
+function beginLevel(){if(!preview)return;preview=false;$('levelPlay').style.display='none';
+ playing=true;paused=false;spawnT=.7;music();beep(784,.15);
  hint(DESC[SK[sel][0]]+' — tap a lemming',3400)}
-$('hud').style.display='none';$('play').onclick=()=>startGame();
+function startGame(i,instant){showPreview(i);if(instant)beginLevel()}
+$('hud').style.display='none';$('play').onclick=()=>startGame();$('levelPlayBtn').onclick=()=>beginLevel();
 cv.addEventListener('pointerdown',e=>{if(!playing||paused)return;let r=cv.getBoundingClientRect();assign((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 cv.addEventListener('pointermove',e=>{if(!playing||paused){hoverLem=null;return}let r=cv.getBoundingClientRect();hoverLem=nearestLem((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 cv.addEventListener('pointerleave',()=>hoverLem=null);
-function showPause(){if(!playing)return;paused=true;$('pauseInfo').textContent=L[li].tier+' '+(li+1)+' · '+L[li].name+' — save '+L[li].goal+'%';
+function showPause(){if(preview){hint('Tap Play to start the level',1800);return}if(!playing)return;paused=true;$('pauseInfo').textContent=L[li].tier+' '+(li+1)+' · '+L[li].name+' — save '+L[li].goal+'%';
  syncMute();$('pause').style.display='grid'}
 $('gear').onclick=()=>{if(playing)showPause();else{levelsFromPause=false;syncMute();$('levels').style.display='grid'}};
 $('home').onclick=()=>location.href='../';
 $('resume').onclick=()=>{paused=false;$('pause').style.display='none'};
-$('restart').onclick=()=>{$('pause').style.display='none';paused=false;playing=true;load(li)};
-$('retry').onclick=()=>{$('finish').style.display='none';playing=true;load(li)};
-$('next').onclick=()=>{$('finish').style.display='none';playing=true;load(li+1)};
+$('restart').onclick=()=>{$('pause').style.display='none';showPreview(li)};
+$('retry').onclick=()=>{$('finish').style.display='none';showPreview(li)};
+$('next').onclick=()=>{$('finish').style.display='none';showPreview(li+1)};
 function syncMute(){let t=muted?'♪ Music off':'♪ Music on';$('mute').textContent=t;$('levelsMute').textContent=t}
 $('mute').onclick=()=>{muted=!muted;localStorage.lemfallMute=muted?'1':'0';syncMute()};
 $('levelsMute').onclick=$('mute').onclick;
@@ -903,8 +915,8 @@ L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b
  b.textContent=({Fun:'F',Tricky:'Tr',Taxing:'Ta',Mayhem:'M'})[l.tier]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
 load(li);requestAnimationFrame(loop);
 window.__lem={musStats,musRms:()=>{if(!musAnalyser)return 0;const a=new Uint8Array(musAnalyser.fftSize);musAnalyser.getByteTimeDomainData(a);let s2=0;for(const v of a)s2+=((v-128)/128)**2;return Math.sqrt(s2/a.length)},get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
- get playing(){return playing},get paused(){return paused},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
- start:i=>startGame(i),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
+ get playing(){return playing},get paused(){return paused},get preview(){return preview},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
+ start:i=>startGame(i,true),previewLevel:i=>showPreview(i),begin:()=>beginLevel(),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
    if(a&&skills[si]>0&&assignTo(a,k)){skills[si]--;buildBar();return true}return false},
  fast:s=>{for(let t=0;t<s;t+=1/30)if(playing)step(1/30)}};
 </script></body></html>
