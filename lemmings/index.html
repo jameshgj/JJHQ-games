@@ -27,7 +27,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 .skill i{position:absolute;right:2px;top:2px;pointer-events:none;font-style:normal;font-size:12.5px;font-weight:950;color:#39e639;font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.68);border:1px solid rgba(57,230,57,.55);border-radius:999px;padding:0 4px;line-height:1.35}
 .skill.sel{border-color:#39e639;box-shadow:0 0 0 2px #39e639,inset 0 0 14px rgba(57,230,57,.35)}
 .skill.off{filter:grayscale(.88) brightness(.62);opacity:.6;border-color:#4a3418}
-#hint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(5,20,8,.88);border:2px solid #39e639;color:#d8ffd0;font-weight:950;font-size:15px;padding:8px 16px;border-radius:999px;max-width:92vw;text-align:center;opacity:0;transition:opacity .18s;box-shadow:0 6px 20px rgba(0,0,0,.55)}
+#hint{position:absolute;left:0;right:0;bottom:109px;z-index:6;pointer-events:none;background:rgba(5,20,8,.92);border-top:1px solid rgba(57,230,57,.75);border-bottom:1px solid rgba(57,230,57,.35);color:#d8ffd0;font-weight:900;font-size:13px;line-height:24px;height:26px;padding:0 8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s}
 .overlay{position:absolute;inset:0;z-index:8;background:rgba(3,5,20,.74);display:none;place-items:center;padding:24px}
 .card{width:min(360px,100%);background:linear-gradient(165deg,#3a1e08,#141033 70%);border:3px solid #a8641e;border-radius:24px;padding:22px;text-align:center;box-shadow:0 24px 60px #000,inset 0 0 0 2px #05060f}
 .card h2{margin:0 0 6px;color:#ffe95c;font-size:36px;font-style:italic;font-weight:950;text-shadow:0 3px 0 #7a2d00}
@@ -209,10 +209,10 @@ function nearestLem(px,py,k){let best=null,bd=60,any=null,ad=60;
  return k?(best||null):any}
 function assign(px,py){let k=SK[sel][0];
  /* tap a blocker to unblock him (bomb selected still bombs him) */
- if(k!=='bomb'){let blk=null,bd=34,wd=1e9;
-  lems.forEach(a=>{if(!a.alive)return;let d=Math.hypot(a.x-px,a.y-16-py);
-   if(a.state==='block'){if(d<bd){bd=d;blk=a}}else if(eligible(a,k)&&d<wd)wd=d});
-  if(blk&&bd<=wd+6){blk.state='walk';blk.dir=Math.sign(L[li].exit[0]-blk.x)||1;
+ if(k!=='bomb'){let blk=null,bd=56;
+  lems.forEach(a=>{if(!a.alive||a.state!=='block')return;let d=Math.hypot(a.x-px,a.y-16-py);
+   if(d<bd){bd=d;blk=a}});
+  if(blk){blk.state='walk';blk.dir=Math.sign(L[li].exit[0]-blk.x)||1;
    targetMark={a:blk,t:Date.now()};beep(990,.09);hint('Unblocked! Off he goes',1600);return}}
  if(!skills[sel]){hint('No '+SK[sel][1]+' left — pick another skill');beep(220,.09);return}
  let best=nearestLem(px,py,k);
@@ -612,7 +612,7 @@ function draw(){let l=L[li];background(x,H);
  if(playing)lems.forEach(a=>{if(!a.alive||a.state!=='block')return;
   let pu=1+Math.sin(performance.now()/280)*.12;x.save();x.translate(a.x,a.y-52);x.scale(pu,pu);
   x.fillStyle='rgba(5,32,10,.92)';x.strokeStyle='#39e639';x.lineWidth=2;
-  x.beginPath();x.roundRect(-17,-10,34,19,9);x.fill();x.stroke();
+  x.beginPath();x.arc(0,36,26,0,7);x.strokeStyle='rgba(57,230,57,.45)';x.lineWidth=2;x.stroke();x.strokeStyle='#39e639';x.beginPath();x.roundRect(-20,-10,40,19,9);x.fill();x.stroke();
   x.fillStyle='#d8ffd0';x.font='950 10.5px system-ui';x.textAlign='center';x.fillText('TAP',0,3.5);x.restore()});
  if(hoverLem&&hoverLem.alive&&playing&&!paused)ring(hoverLem,.45,23);
  if(targetMark&&targetMark.a.alive){let age=(Date.now()-targetMark.t)/1500;
