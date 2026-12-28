@@ -1086,7 +1086,7 @@ if(mini)return;
 function drawBG(fullW){const FW=fullW?W:PW;
 ctx.fillStyle="#010204";ctx.fillRect(0,0,W,H);
 if(artReady(ART.bg)){const sc=Math.max(W/540,H/960),bw=540*sc,bh=960*sc;
-ctx.globalAlpha=G.mode==="entry"?.24:.42;ctx.drawImage(ART.bg,(W-bw)/2,(H-bh)/2,bw,bh);ctx.globalAlpha=1;}
+ctx.globalAlpha=G.mode==="entry"?.40:.42;ctx.drawImage(ART.bg,(W-bw)/2,(H-bh)/2,bw,bh);ctx.globalAlpha=1;}
 const type=(G.mode==="play"||G.mode==="tender"||G.mode==="finish")?AREAS[G.area-1].type:"space";
 /* nebula wisps */
 for(let i=0;i<6;i++){const nx=FW*(.08+.18*i),ny=H*(.14+.2*i)+Math.sin(G.t*.12+i)*14;
@@ -1399,69 +1399,116 @@ if(G.liftPaused){ctx.fillStyle="#ffd9dc";ctx.font="900 26px system-ui";ctx.textA
 ctx.shadowColor="#ff1626";ctx.shadowBlur=16;ctx.fillText("PAUSED",W/2,H*.42);
 ctx.font="800 15px system-ui";ctx.fillStyle="#ffb9be";ctx.fillText("touch to keep flying",W/2,H*.42+30);ctx.shadowBlur=0;}}}
 function drawEntryArt(){
-/* Mock proportions (measured, between-mock): skull visible 52.4%W x
-   38.1%H centred cy 26.7%H; red bar y 47.1%H w 45.4%W; twin lasers
-   x 47/53.7%W y 57-76.8%H; ship visible 27%W cy 78.5%H; grid 67.9%H;
-   glass shards round skull, red crystals + rocks mid-field. */
+/* Mock proportions + density (between-mock, side-by-side gated):
+   skull 52.4%W x 38.1%H cy 26.7%H ringed by glass shards; red bar
+   47.1%H; mid-field red diamond crystals, ice rocks, spark bursts,
+   diagonal red bolts; twin lasers 57-76.8%H; ship 27%W cy 78.5%H;
+   grid horizon 67.9%H. Title/Play sit in mock negative space. */
+const u=Math.min(W,H*.55)/430;
 const skullH=H*.381,skullW=skullH*1.048,sx=W/2,sy=H*.267;
-const halo=ctx.createRadialGradient(sx,sy,skullH*.1,sx,sy,skullH*.72);
-halo.addColorStop(0,"rgba(150,190,240,.05)");halo.addColorStop(1,"rgba(0,0,0,0)");
-ctx.fillStyle=halo;ctx.beginPath();ctx.arc(sx,sy,skullH*.72,0,TAU);ctx.fill();
-/* glass shards orbiting skull, mock positions */
-const shards=[[.20,.16,30,9],[.79,.13,26,9],[.185,.245,20,9],[.805,.285,22,9],
-[.20,.35,16,9],[.795,.335,18,9],[.285,.395,14,9],[.70,.435,26,9],[.215,.405,20,6]];
+const halo=ctx.createRadialGradient(sx,sy,skullH*.1,sx,sy,skullH*.78);
+halo.addColorStop(0,"rgba(150,190,240,.07)");halo.addColorStop(1,"rgba(0,0,0,0)");
+ctx.fillStyle=halo;ctx.beginPath();ctx.arc(sx,sy,skullH*.78,0,TAU);ctx.fill();
+/* dense starfield, mock */
+for(let i=0;i<150;i++){const px=hash(i*3.7)*W,py=hash(i*9.1)*H*.72;
+const tw=.35+.65*Math.abs(Math.sin(G.t*1.7+i));
+ctx.fillStyle="rgba(210,230,255,"+(.55*tw)+")";
+ctx.fillRect(px,py,hash(i*5.3)>.92?2:1.2,hash(i*5.3)>.92?2:1.2);}
+/* glass shards orbiting skull — elongated translucent triangles, mock */
+const shards=[[.155,.115,44,.5],[.845,.095,38,-.6],[.13,.19,34,.9],[.865,.175,30,-1.1],
+[.145,.27,26,1.2],[.855,.26,28,-.8],[.165,.35,22,.6],[.84,.345,34,-.4],
+[.21,.415,20,.9],[.79,.41,30,-.7],[.26,.09,22,.3],[.74,.07,20,-.3],
+[.115,.44,18,1.4],[.885,.44,20,-1.3],[.30,.455,16,.5],[.70,.455,24,-.5]];
 for(let i=0;i<shards.length;i++){const d=shards[i];
-drawCell(d[3],W*d[0],H*d[1]+Math.sin(G.t*1.2+i*1.7)*3,d[2],d[2],false,G.t*.25*(i%2?1:-1)+i,.55);}
+const gx=W*d[0],gy=H*d[1]+Math.sin(G.t*1.1+i*1.7)*3.5,gs=d[2]*.72*u,gr=d[3]+Math.sin(G.t*.4+i)*.12;
+ctx.save();ctx.translate(gx,gy);ctx.rotate(gr);
+poly([[0,-gs*.62],[gs*.20,gs*.30],[-gs*.13,gs*.44]],"rgba(190,220,250,.06)","rgba(200,225,250,.42)",1.1);
+line([0,-gs*.62],[gs*.02,gs*.36],"rgba(230,246,255,.28)",.8);
+ctx.restore();}
+/* red diamond crystals round skull + mid-field, mock */
+const gems=[[.20,.405,11],[.80,.39,10],[.13,.52,12],[.68,.60,11],[.435,.625,10],
+[.335,.655,9],[.72,.645,9],[.255,.60,8],[.865,.545,9],[.60,.52,8]];
+for(let i=0;i<gems.length;i++){const d=gems[i];
+const gx=W*d[0],gy=H*d[1]+Math.sin(G.t*1.3+i*2.3)*3,gs=d[2]*u;
+ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.sin(G.t*.7+i)*.25);
+ctx.shadowColor="rgba(255,30,55,.9)";ctx.shadowBlur=8;
+poly([[0,-gs],[gs*.62,0],[0,gs],[-gs*.62,0]],"rgba(190,8,30,.30)","rgba(255,70,90,.95)",1.4);
+line([-gs*.62,0],[gs*.62,0],"rgba(255,120,140,.7)",.9);
+line([0,-gs],[0,gs],"rgba(255,120,140,.55)",.9);
+ctx.restore();}
 if(artReady(ART.skull))drawArt(ART.skull,sx,sy,skullW,skullH,false);
 else drawSkull(sx,sy,skullH*.42,false,.9,true);
-/* eye flare, mock: horizontal red streak from left eye */
+/* eye flare, mock: long horizontal red streak from left eye */
 const ey=sy-skullH*.045,flick=.88+.12*Math.sin(G.t*23);
-const flare=ctx.createLinearGradient(sx-skullW*.62,ey,sx+skullW*.05,ey);
+const flare=ctx.createLinearGradient(sx-skullW*.95,ey,sx+skullW*.05,ey);
 flare.addColorStop(0,"rgba(255,30,48,0)");
-flare.addColorStop(.72,"rgba(255,30,48,"+(.45*flick)+")");
-flare.addColorStop(1,"rgba(255,120,130,.65)");
-ctx.fillStyle=flare;ctx.fillRect(sx-skullW*.62,ey-1.2,skullW*.67,2.4);
-/* segmented red boss bar under skull, mock y/w */
-const bw=Math.min(W*.454,skullH*1.19),bx=sx-bw/2,by=H*.471;
-ctx.fillStyle="rgba(60,2,8,.85)";ctx.fillRect(bx,by-5,bw,10);
-ctx.strokeStyle="rgba(255,70,82,.8)";ctx.lineWidth=1.2;ctx.strokeRect(bx,by-5,bw,10);
-for(let i=0;i<28;i++){ctx.fillStyle=i%2?"rgba(255,36,56,.95)":"rgba(200,16,36,.95)";
-ctx.fillRect(bx+3+i*(bw-6)/28,by-3,(bw-6)/28-1.5,6);}
-/* mid-field decoration, mock positions: red crystals, rocks, sparks */
-const deco=[[.18,.505,24,6],[.79,.52,34,9],[.125,.595,32,9],[.195,.675,32,8],
-[.435,.64,20,6],[.59,.59,24,6],[.335,.66,13,6],[.645,.575,16,6]];
+flare.addColorStop(.62,"rgba(255,30,48,"+(.5*flick)+")");
+flare.addColorStop(1,"rgba(255,120,130,.7)");
+ctx.fillStyle=flare;ctx.fillRect(sx-skullW*.95,ey-1.4,skullW,2.8);
+ctx.fillStyle="rgba(255,60,80,"+(.16*flick)+")";
+ctx.fillRect(sx-skullW*.8,ey-5,skullW*.85,10);
+/* spark bursts under jaw + mid-field, mock */
+const bursts=[[.365,.425,17],[.55,.475,14],[.275,.535,15],[.345,.575,12],
+[.655,.505,11],[.46,.53,10],[.71,.60,10]];
+for(let i=0;i<bursts.length;i++){const d=bursts[i];
+const bx2=W*d[0],by2=H*d[1],bs=d[2]*u*(.8+.35*Math.abs(Math.sin(G.t*3.1+i*1.9)));
+ctx.save();ctx.shadowColor="rgba(255,50,75,.95)";ctx.shadowBlur=9;
+for(let k=0;k<9;k++){const a=k/9*TAU+i,rr=bs*(k%2?.55:1);
+line([bx2,by2],[bx2+Math.cos(a)*rr,by2+Math.sin(a)*rr],
+k%2?"rgba(255,150,165,.75)":"rgba(255,70,95,.9)",1.3);}
+ctx.fillStyle="rgba(255,235,240,.95)";ctx.beginPath();ctx.arc(bx2,by2,2.1,0,TAU);ctx.fill();
+ctx.restore();}
+/* segmented red boss bar under skull, mock chevron ends + glow */
+const bw=Math.min(W*.50,skullH*1.31),bx=sx-bw/2,by=H*.471;
+ctx.save();ctx.shadowColor="rgba(255,25,50,.9)";ctx.shadowBlur=13;
+ctx.fillStyle="rgba(60,2,8,.9)";ctx.fillRect(bx,by-6,bw,12);
+ctx.strokeStyle="rgba(255,80,95,.95)";ctx.lineWidth=1.4;ctx.strokeRect(bx,by-6,bw,12);
+for(let i=0;i<30;i++){ctx.fillStyle=i%2?"rgba(255,36,56,.98)":"rgba(205,14,34,.98)";
+ctx.fillRect(bx+3+i*(bw-6)/30,by-4,(bw-6)/30-1.6,8);}
+poly([[bx-11,by],[bx,by-6],[bx,by+6]],"rgba(120,4,16,.9)","rgba(255,80,95,.9)",1.2);
+poly([[bx+bw+11,by],[bx+bw,by-6],[bx+bw,by+6]],"rgba(120,4,16,.9)","rgba(255,80,95,.9)",1.2);
+ctx.restore();
+/* ice rocks + tetra, mock mid-field, bigger/brighter */
+const deco=[[.865,.52,44,9],[.11,.61,42,6],[.195,.685,40,8],[.875,.625,32,9],
+[.09,.50,26,8],[.90,.70,32,6]];
 for(let i=0;i<deco.length;i++){const d=deco[i];
-drawCell(d[3],W*d[0],H*d[1]+Math.sin(G.t+i*2.1)*2.5,d[2],d[2],false,Math.sin(G.t*.6+i)*.3,.85);}
-for(const sp of[[.365,.545],[.55,.485],[.345,.575],[.28,.545]]){
-ctx.fillStyle="rgba(255,190,200,.8)";ctx.beginPath();
-ctx.arc(W*sp[0],H*sp[1],1.6,0,TAU);ctx.fill();
-line([W*sp[0]-6,H*sp[1]],[W*sp[0]+6,H*sp[1]],"rgba(255,120,140,.45)",1);
-line([W*sp[0],H*sp[1]-6],[W*sp[0],H*sp[1]+6],"rgba(255,120,140,.45)",1);}
-/* brighter mock grid floor from horizon 67.9%H */
+drawCell(d[3],W*d[0],H*d[1]+Math.sin(G.t+i*2.1)*3,d[2]*u,d[2]*u,false,Math.sin(G.t*.5+i)*.35,1);}
+/* diagonal red bolts / enemy fire, mock */
+const bolts=[[.145,.50,.105,.54],[.26,.615,.195,.675],[.845,.475,.87,.50],
+[.595,.565,.625,.61],[.73,.63,.755,.66],[.155,.45,.185,.475]];
+for(const st of bolts){
+ctx.save();ctx.shadowColor="rgba(255,30,55,1)";ctx.shadowBlur=11;
+line([W*st[0],H*st[1]],[W*st[2],H*st[3]],"rgba(255,45,70,.95)",3.4);
+line([W*st[0],H*st[1]],[W*st[2],H*st[3]],"rgba(255,220,228,.95)",1.3);
+ctx.fillStyle="rgba(255,240,245,.98)";ctx.beginPath();
+ctx.arc(W*st[2],H*st[3],2.6,0,TAU);ctx.fill();ctx.restore();}
+/* brighter mock grid floor, horizon 67.9%H + purple horizon glow */
 {const hz=H*.679;
-for(let i=0;i<=14;i++){const f=(i-7)/7;
-line([W/2+f*W*.16,hz],[W/2+f*W*.85,H],"rgba(92,140,235,.16)",1);}
-for(let i=0;i<8;i++){const q=i/8,y=hz+q*q*(H-hz);
-line([0,y],[W,y],"rgba(92,140,235,"+(.05+q*.13)+")",1);}}
-/* diagonal red streaks, mock mid-field */
-for(const st of[[.16,.545,.24,.62],[.615,.50,.645,.525],[.72,.615,.75,.645]]){
-ctx.save();ctx.shadowColor="rgba(255,40,60,.9)";ctx.shadowBlur=7;
-line([W*st[0],H*st[1]],[W*st[2],H*st[3]],"rgba(255,70,90,.8)",2.2);ctx.restore();}
-/* ship, mock cy/width; twin lasers up from its cannons */
-const shipY=H*.80,shipS=Math.min(W*.33/124,H*.00105);
-const pool=ctx.createRadialGradient(W/2,shipY+34*shipS,4,W/2,shipY+34*shipS,105*shipS);
-pool.addColorStop(0,"rgba(90,200,255,.13)");pool.addColorStop(1,"rgba(0,60,255,0)");
+const hg=ctx.createLinearGradient(0,hz-14,0,hz+16);
+hg.addColorStop(0,"rgba(120,60,255,0)");hg.addColorStop(.5,"rgba(150,80,255,.28)");
+hg.addColorStop(1,"rgba(120,60,255,0)");ctx.fillStyle=hg;ctx.fillRect(0,hz-14,W,30);
+for(let i=0;i<=18;i++){const f=(i-9)/9;
+line([W/2+f*W*.15,hz],[W/2+f*W*.92,H],"rgba(105,155,250,.24)",1);}
+for(let i=0;i<10;i++){const q=i/10,y=hz+q*q*(H-hz);
+line([0,y],[W,y],"rgba(105,155,250,"+(.07+q*.20)+")",1);}}
+/* ship, mock cy/width; long twin lasers up from cannons, glow pool */
+const shipY=H*.795,shipS=Math.min(W*.40/124,H*.00122);
+const pool=ctx.createRadialGradient(W/2,shipY+30*shipS,4,W/2,shipY+30*shipS,120*shipS);
+pool.addColorStop(0,"rgba(90,205,255,.24)");pool.addColorStop(1,"rgba(0,60,255,0)");
 ctx.fillStyle=pool;ctx.beginPath();
-ctx.ellipse(W/2,shipY+34*shipS,88*shipS,30*shipS,0,0,TAU);ctx.fill();
-const pulse=.82+.18*Math.sin(G.t*17);
+ctx.ellipse(W/2,shipY+30*shipS,102*shipS,34*shipS,0,0,TAU);ctx.fill();
+ctx.strokeStyle="rgba(120,210,255,.30)";ctx.lineWidth=1.2;ctx.beginPath();
+ctx.ellipse(W/2,shipY+30*shipS,86*shipS,26*shipS,0,0,TAU);ctx.stroke();
+const pulse=.85+.15*Math.sin(G.t*17);
 for(const sd of[-1,1]){
-const lx0=W/2+sd*17*shipS/.87,ly0=shipY-16*shipS/.87;
-const lx1=W/2+sd*8*shipS/.87,ly1=H*.570;
-ctx.save();ctx.shadowColor="rgba(255,60,90,.9)";ctx.shadowBlur=9*pulse;
-line([lx0,ly0],[lx1,ly1],"rgba(255,120,150,"+(.75*pulse)+")",3.2);
-line([lx0,ly0],[lx1,ly1],"rgba(255,255,255,.95)",1.3);ctx.restore();
-ctx.fillStyle="rgba(255,230,240,.95)";ctx.beginPath();
-ctx.arc(lx0,ly0,3.2*pulse,0,TAU);ctx.fill();}
+const lx0=W/2+sd*20*shipS/.87,ly0=shipY-18*shipS/.87;
+const lx1=W/2+sd*9*shipS/.87,ly1=H*.555;
+ctx.save();ctx.shadowColor="rgba(255,60,90,.95)";ctx.shadowBlur=12*pulse;
+line([lx0,ly0],[lx1,ly1],"rgba(255,90,120,"+(.85*pulse)+")",4.2);
+line([lx0,ly0],[lx1,ly1],"rgba(255,255,255,.98)",1.7);ctx.restore();
+ctx.save();ctx.shadowColor="rgba(255,200,215,1)";ctx.shadowBlur=14;
+ctx.fillStyle="rgba(255,240,248,.98)";ctx.beginPath();
+ctx.arc(lx0,ly0,4*pulse,0,TAU);ctx.fill();ctx.restore();}
 drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.03,false);
 }
 /* ===== BOOT + TEST HOOKS ===== */
