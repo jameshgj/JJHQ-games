@@ -25,7 +25,8 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 .skill .lab{position:absolute;left:3px;bottom:3px;font-size:8px;font-weight:950;letter-spacing:.03em;text-transform:uppercase;color:#d7e6ff;text-shadow:0 1px 2px #000;pointer-events:none}
 .skill i{position:absolute;right:2px;top:2px;pointer-events:none;font-style:normal;font-size:12.5px;font-weight:950;color:#39e639;font-family:ui-monospace,Menlo,monospace;background:rgba(0,0,0,.68);border:1px solid rgba(57,230,57,.55);border-radius:999px;padding:0 4px;line-height:1.35}
 .skill.sel{border-color:#39e639;box-shadow:0 0 0 2px #39e639,inset 0 0 14px rgba(57,230,57,.35)}
-.skill:disabled{filter:grayscale(.88) brightness(.62);opacity:.6;border-color:#4a3418}
+.skill.off{filter:grayscale(.88) brightness(.62);opacity:.6;border-color:#4a3418}
+#hint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:6;pointer-events:none;background:rgba(5,20,8,.88);border:2px solid #39e639;color:#d8ffd0;font-weight:950;font-size:15px;padding:8px 16px;border-radius:999px;max-width:92vw;text-align:center;opacity:0;transition:opacity .18s;box-shadow:0 6px 20px rgba(0,0,0,.55)}
 .overlay{position:absolute;inset:0;z-index:8;background:rgba(3,5,20,.74);display:none;place-items:center;padding:24px}
 .card{width:min(360px,100%);background:linear-gradient(165deg,#3a1e08,#141033 70%);border:3px solid #a8641e;border-radius:24px;padding:22px;text-align:center;box-shadow:0 24px 60px #000,inset 0 0 0 2px #05060f}
 .card h2{margin:0 0 6px;color:#ffe95c;font-size:36px;font-style:italic;font-weight:950;text-shadow:0 3px 0 #7a2d00}
@@ -39,7 +40,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 <button class="pill" id="home" aria-label="JJHQ homepage"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 11l9-8 9 8M6 9.5V21h12V9.5"/></svg></button>
 <div id="hud"></div>
 <div id="entry"><h1>LEMMINGFALL</h1><p>Dig · Build · Bash · Float</p><div id="soon">COMING SOON</div><button id="play" aria-label="Play"><span></span></button></div>
-<div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
+<div id="hint"></div><div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
 <div class="overlay" id="pause"><div class="card"><h2>LEMMINGFALL</h2><p id="pauseInfo"></p><button class="big" id="resume">▶ Keep rescuing</button><button class="big alt" id="restart">↻ Restart level</button><button class="big alt" id="levelsBtn">▦ Levels</button><button class="big alt" id="mute">♪ Music on</button></div></div>
 <div class="overlay" id="finish"><div class="card"><h2 id="finTitle">Saved!</h2><p id="finText"></p><button class="big" id="next">Next level ▶</button><button class="big alt" id="retry">↻ Try again</button></div></div>
 <div class="overlay" id="levels"><div class="card"><h2>LEMMINGFALL</h2><p>Fun → Tricky → Taxing → Mayhem</p><div id="levelGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:46vh;overflow:auto"></div><button class="big alt" id="closeLevels">Back</button></div></div>
@@ -146,31 +147,66 @@ function load(i){li=(i+L.length)%L.length;localStorage.lemfallLevel=li;let l=L[l
  l.p.forEach(poly=>{for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)if(inPoly(gx*C+1,gy*C+1,poly))grid[gy*GW+gx]=1});
  (l.steel||[]).forEach(r=>{for(let yy=r[1];yy<r[1]+r[3];yy+=C)for(let xx=r[0];xx<r[0]+r[2];xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx>=0&&gx<GW&&gy>=0&&gy<GH)grid[gy*GW+gx]=2}});
  lems=[];spawned=saved=dead=0;skills=[...l.sk];rate=l.rate;clock=l.time;spawnT=0;sel=skills.findIndex(s=>s>0);if(sel<0)sel=7;terrainDirty=true;
- $('hud').innerHTML=(l.tier+' '+(li+1)+' · '+l.name).toUpperCase()+'<small>Save '+l.goal+'% · '+l.n+' lemmings</small>';buildBar();draw()}
-let barBtns=null;
-function buildBar(){ /* build buttons ONCE; later calls only update in place */
+ $('hud').innerHTML=(l.tier+' '+(li+1)+' · '+l.name).toUpperCase()+'<small>Save '+l.goal+'% · '+l.n+' lemmings</small>';buildBar();draw();
+ if(playing)hint(SK[sel][1]+' selected — tap a lemming',3400)}
+let barBtns=null,hintT=null;
+function hint(msg,ms=2600){let h=$('hint');h.textContent=msg;h.style.opacity=1;
+ clearTimeout(hintT);hintT=setTimeout(()=>h.style.opacity=0,ms)}
+function pickSkill(i){if(!skills[i]){hint('No '+SK[i][1]+' on this level');beep(220,.09);return}
+ sel=i;beep(660,.05);hint(SK[i][1]+' — now tap a lemming');buildBar()}
+function buildBar(){ /* build buttons ONCE; later calls update only changed values,
+   so no DOM mutation during a tap can swallow the click on iOS/WebKit */
  if(!barBtns){let s=$('skills');barBtns=[];
   SK.forEach((k,i)=>{let b=document.createElement('button');b.className='skill';b.setAttribute('aria-label',k[1]);
    b.innerHTML='<img alt="" src="'+SPRSRC[k[0]]+'"><span class="lab">'+k[1]+'</span><i></i>';
-   b.onclick=()=>{sel=i;beep(660,.05);buildBar()};s.append(b);barBtns.push({b,cnt:b.querySelector('i')})});
+   let lastPick=0;
+   b.addEventListener('pointerdown',e=>{e.preventDefault();lastPick=Date.now();pickSkill(i)});
+   b.onclick=()=>{if(Date.now()-lastPick>450)pickSkill(i)};
+   s.append(b);barBtns.push({b,cnt:b.querySelector('i'),sel:null,off:null,n:null})});
   let p=document.createElement('button');p.className='skill';p.setAttribute('aria-label','Pause');
-  p.innerHTML=ICON.pause+'<span class="lab">Pause</span><i></i>';p.onclick=()=>showPause();s.append(p)}
- SK.forEach((k,i)=>{let o=barBtns[i];o.b.classList.toggle('sel',i===sel);
-  o.b.disabled=!skills[i];o.cnt.textContent=skills[i]});
- $('out').textContent='OUT '+lems.filter(a=>a.alive).length;$('inn').textContent='IN '+Math.round(saved/L[li].n*100)+'%';
- $('time').textContent='TIME '+Math.floor(clock/60)+'-'+String(Math.floor(clock%60)).padStart(2,'0');$('rateV').textContent=rate}
+  p.innerHTML=ICON.pause+'<span class="lab">Pause</span><i></i>';
+  let lastPause=0;
+  p.addEventListener('pointerdown',e=>{e.preventDefault();lastPause=Date.now();showPause()});
+  p.onclick=()=>{if(Date.now()-lastPause>450)showPause()};
+  s.append(p)}
+ SK.forEach((k,i)=>{let o=barBtns[i],isSel=i===sel,isOff=!skills[i];
+  if(o.sel!==isSel){o.sel=isSel;o.b.classList.toggle('sel',isSel)}
+  if(o.off!==isOff){o.off=isOff;o.b.classList.toggle('off',isOff);o.b.setAttribute('aria-disabled',isOff)}
+  if(o.n!==skills[i]){o.n=skills[i];o.cnt.textContent=skills[i]}});
+ const setT=(id,v)=>{let el=$(id);if(el.textContent!==v)el.textContent=v};
+ setT('out','OUT '+lems.filter(a=>a.alive).length);
+ setT('inn','IN '+Math.round(saved/L[li].n*100)+'%');
+ setT('time','TIME '+Math.floor(clock/60)+'-'+String(Math.floor(clock%60)).padStart(2,'0'));
+ setT('rateV',''+rate)}
 $('rateDn').onclick=()=>{rate=Math.max(L[li].rate,rate-5);buildBar()};
 $('rateUp').onclick=()=>{rate=Math.min(99,rate+5);buildBar()};
 function spawn(){let l=L[li];lems.push({x:l.hatch[0],y:l.hatch[1]+16,dir:(l.dir||1)*(l.alt&&(spawned%2)?-1:1),vy:0,state:'fall',alive:true,climb:false,float:false,bomb:-1,build:0,dig:0,anim:Math.random()*9,fallFrom:l.hatch[1]});spawned++}
-function assignTo(a,k){if(!a||!a.alive)return false;
+function eligible(a,k){if(!a||!a.alive)return false;
+ if(k==='climb')return !a.climb;if(k==='float')return !a.float;
+ if(k==='bomb')return a.bomb<0;return a.state==='walk'}
+function assignTo(a,k){if(!eligible(a,k))return false;
  if(k==='climb'){if(a.climb)return false;a.climb=true}else if(k==='float'){if(a.float)return false;a.float=true}
  else if(k==='bomb'){if(a.bomb>=0)return false;a.bomb=5}else if(k==='block'){a.state='block'}
  else if(k==='build'){a.state='build';a.build=12}else{a.state=k;a.dig=0}return true}
 let targetMark=null,hoverLem=null;
-function nearestLem(px,py){let best=null,bd=56;lems.forEach(a=>{if(!a.alive)return;let d=Math.hypot(a.x-px,a.y-14-py);if(d<bd){bd=d;best=a}});return best}
-function assign(px,py){let best=nearestLem(px,py);if(!best)return;
+function nearestLem(px,py,k){let best=null,bd=74,any=null,ad=74;
+ lems.forEach(a=>{if(!a.alive)return;let d=Math.hypot(a.x-px,a.y-16-py);
+  if(d<ad){ad=d;any=a}
+  if(k&&!eligible(a,k))return;if(d<bd){bd=d;best=a}});
+ return k?(best||null):any}
+function assign(px,py){let k=SK[sel][0];
+ if(!skills[sel]){hint('No '+SK[sel][1]+' left — pick another skill');beep(220,.09);return}
+ let best=nearestLem(px,py,k);
+ if(!best){let near=nearestLem(px,py);
+  if(near){targetMark={a:near,t:Date.now()};
+   hint(k==='float'?'Already floating — tap another lemming'
+     :'Tap a walking lemming to '+k);beep(220,.09)}
+  else hint('Tap a lemming to '+k);
+  return}
  targetMark={a:best,t:Date.now()};
- if(!skills[sel])return;if(assignTo(best,SK[sel][0])){skills[sel]--;beep(880,.07);buildBar()}}
+ if(assignTo(best,k)){skills[sel]--;beep(880,.07);buildBar();
+  hint(k==='dig'?'Digging!':k==='float'?'Floater ready!'
+   :SK[sel][1]+'!',1400)}}
 function explode(a){setG(a.x,a.y-8,0,26);a.alive=false;dead++;beep(90,.35,'sawtooth')}
 function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if(a.alive){a.alive=false;dead++}});finish();return}
  spawnT-=dt;if(spawned<l.n&&spawnT<=0){spawn();spawnT=Math.max(.2,1.65-rate/62)}
@@ -344,6 +380,11 @@ function drawLem(c,a,s=1){
   c.ellipse(a.x,a.y+3.5*s,w*.34*s,3.4*s,0,0,7);c.fill()}
  c.save();c.translate(a.x,a.y+(ay+bob)*s);c.scale((a.dir||1)*s,s);c.rotate(rot);
  c.drawImage(im,-w*ax,-h,w,h);c.restore();
+ if(a.float&&a.state!=='fall'){c.save();c.translate(a.x,a.y-h*s-8);
+  c.fillStyle='#ff5c8a';c.beginPath();c.arc(0,0,11,Math.PI,0);c.fill();
+  c.fillStyle='#ffd23e';c.beginPath();c.arc(0,0,11,Math.PI,Math.PI*1.5);c.lineTo(0,0);c.fill();
+  c.fillStyle='#3ad6c8';c.beginPath();c.arc(0,0,11,Math.PI*1.5,0);c.lineTo(0,0);c.fill();
+  c.strokeStyle='#fff';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);c.lineTo(0,7);c.stroke();c.restore()}
  if(a.bomb>=0){c.font='950 15px system-ui';c.textAlign='center';
   c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';c.strokeText(Math.ceil(a.bomb),a.x,a.y-h*s-5);
   c.fillStyle='#fff';c.fillText(Math.ceil(a.bomb),a.x,a.y-h*s-5)}}
@@ -568,7 +609,8 @@ function beep(f,d=.1,type='square'){if(muted)return;try{ac=ac||new(window.AudioC
  g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function music(){if(musicT)return;let seq=[523,659,784,659,587,740,880,740,523,659,784,1046,880,784,659,587,494,587,740,587,440,554,659,554];
  musicT=setInterval(()=>{if(!muted&&playing&&!paused)beep(seq[note++%seq.length],.22,'triangle')},250)}
-function startGame(i){if(i!==undefined)load(i);$('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';playing=true;paused=false;music();beep(784,.15)}
+function startGame(i){if(i!==undefined)load(i);$('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';playing=true;paused=false;music();beep(784,.15);
+ hint(SK[sel][1]+' selected — tap a lemming',3400)}
 $('hud').style.display='none';$('play').onclick=()=>startGame();
 cv.addEventListener('pointerdown',e=>{if(!playing||paused)return;let r=cv.getBoundingClientRect();assign((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 cv.addEventListener('pointermove',e=>{if(!playing||paused){hoverLem=null;return}let r=cv.getBoundingClientRect();hoverLem=nearestLem((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
