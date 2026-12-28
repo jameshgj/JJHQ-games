@@ -290,6 +290,11 @@ def paint(kind):
     # the well round the canopy
     cy, cr = c['canopy']
     put(aa(np.hypot((AX - cy[0]) / (cr[0] + 0.07), (YY - cy[1]) / (cr[1] + 0.09)) - 1.0, 0.02), cc=(0.012, 0.012, 0.014), r=0.6, m=0.0, h=0.3)
+    # neon: a thin line of light behind each leading edge and two down the spine, in the squadron colour
+    le_in = aa(np.abs(s_pp - 0.30) - 0.010, 0.006) * onwing * (s_al > 0.16 * le_len) * (s_al < 0.74 * le_len) * (dedge > 0.16)
+    sp_in = aa(np.abs(AX - 0.15) - 0.009, 0.006) * (YY < cy[1] - cr[1] - 0.2) * (YY > fy[0] + 1.0) * (dfus < -0.05)
+    for g_ in (le_in, sp_in):
+        put(g_, cc=np.array(c['light']) * 0.5, r=0.2, m=0.0, h=0.5); glow = np.maximum(glow, g_)
     # small lights, as real craft carry: a lamp in a dark bezel
     for (lx, ly) in c.get('lights', []):
         dl = np.hypot(AX - lx, YY - ly)
@@ -512,7 +517,7 @@ def render(jobfile):
             else: nt.links.new(v, sock)
         return n.outputs['Result']
 
-    def mat_hull(kind):
+    def mat_hull(kind, job_metal=0.35):
         """Gloss paint over armour plate. Upward faces take the craft's own painted map; flanks, fins and bellies take the
         same plating as a box-projected tile. Dirt gathers wherever the surface is hemmed in; plate edges are chipped to metal."""
         c = KIT[kind]; pj = json.load(open(os.path.join(BUILD, kind + '_paint.json')))
@@ -554,15 +559,15 @@ def render(jobfile):
         dirt = N('ShaderNodeVectorMath'); dirt.operation = 'SCALE'; L.new(col, dirt.inputs[0]); L.new(mnode(nt, 'MULTIPLY_ADD', aof, 0.72, 0.28), dirt.inputs['Scale'])
         noise = N('ShaderNodeTexNoise'); L.new(tc.outputs['Object'], noise.inputs['Vector'])
         noise.inputs['Scale'].default_value = 3.0; noise.inputs['Detail'].default_value = 6.0
-        rough = mnode(nt, 'ADD', mix(nt, 'FLOAT', topf, s_rough, p_rough), mnode(nt, 'MULTIPLY_ADD', noise.outputs[0], 0.14, -0.07), clamp=True)
+        rough = mnode(nt, 'ADD', mnode(nt, 'MULTIPLY', mix(nt, 'FLOAT', topf, s_rough, p_rough), 0.62), mnode(nt, 'MULTIPLY_ADD', noise.outputs[0], 0.10, -0.05), clamp=True)
         hgt = mix(nt, 'FLOAT', topf, s_height, p_height)
-        metal = mix(nt, 'FLOAT', topf, s_metal, p_metal)
+        metal = mnode(nt, 'MAXIMUM', mix(nt, 'FLOAT', topf, s_metal, p_metal), job_metal)          # candy paint: colour carried in the reflection
         bump = N('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.85; bump.inputs['Distance'].default_value = 0.03
         L.new(hgt, bump.inputs['Height'])
         L.new(dirt.outputs[0], bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(metal, bsdf.inputs['Metallic']); L.new(bump.outputs[0], bsdf.inputs['Normal'])
-        bsdf.inputs['Coat Weight'].default_value = 0.85; bsdf.inputs['Coat Roughness'].default_value = 0.09
+        bsdf.inputs['Coat Weight'].default_value = 1.0; bsdf.inputs['Coat Roughness'].default_value = 0.035
         bsdf.inputs['Emission Color'].default_value = (*c['light'], 1)
-        L.new(mnode(nt, 'MULTIPLY', mnode(nt, 'MULTIPLY', p_light, topf), 14.0), bsdf.inputs['Emission Strength'])
+        L.new(mnode(nt, 'MULTIPLY', mnode(nt, 'MULTIPLY', p_light, topf), 34.0), bsdf.inputs['Emission Strength'])
         return m
 
     def plain(name, color, rough, metal_=0.0, emit=None, coat=0.0):
@@ -605,14 +610,22 @@ def render(jobfile):
     for job in json.load(open(jobfile)):
         t0 = time.time(); kind = job['kind']; c = KIT[kind]
         sc = B.reset(samples=job.get('samples', 128), res=tuple(job.get('res', (288, 288))), transparent=True)
-        sun = job.get('sun', [-145, 30, 4.0])
-        ground_world(sc, job.get('ground', 0.36))
+        sun = job.get('sun', [-145, 30, 2.0])
+        # Lit for beauty, like a product shot: a soft key from the sun's side, a box high behind that only curved and tilted faces can see, so flat
+        # panels keep their colour and edges take the shine, a cool rim from the left and a warm one from the right, a top box. The real sun stays for hard glints.
+        B.studio_world(sc, [
+            dict(dir=(-0.50, -0.71, 0.50), cos0=0.80, cos1=0.90, color=(1.0, 0.96, 0.90), strength=job.get('key', 2.2)),
+            dict(dir=(0.0, 0.60, 0.80), cos0=0.90, cos1=0.96, color=(0.90, 0.95, 1.0), strength=job.get('sheen', 3.0)),
+            dict(dir=(-0.85, 0.35, 0.38), cos0=0.78, cos1=0.90, color=(0.55, 0.80, 1.0), strength=job.get('rim', 3.6)),
+            dict(dir=(0.85, 0.35, 0.38), cos0=0.78, cos1=0.90, color=(1.0, 0.80, 0.66), strength=job.get('rim', 3.6) * 0.8),
+            dict(dir=(0.0, 0.1, 1.0), cos0=0.86, cos1=0.95, color=(1, 1, 1), strength=job.get('top', 1.2))],
+            ground_strength=job.get('ground', 0.12))
         B.add_sun(sc, sun[0], sun[1], sun[2])
         d = np.load(os.path.join(BUILD, kind + '_mesh.npz'))
         root = bpy.data.objects.new('enemy', None); sc.collection.objects.link(root)
         o = B.add_mesh_fast(sc, 'hull', d['verts'], d['faces'], d['normals']); o.data.materials.append(mat_hull(kind)); o.parent = root
-        mats = {'canopy': plain('glass', (0.008, 0.010, 0.014), 0.03, 0.0, coat=1.0), 'frame': worn_metal('frame', (0.16, 0.16, 0.17), 0.35),
-                'metal': worn_metal('metal', (0.22, 0.21, 0.21), 0.36), 'dark': plain('dark', (0.006, 0.006, 0.007), 0.8),
+        mats = {'canopy': plain('glass', (0.008, 0.010, 0.014), 0.03, 0.0, coat=1.0), 'frame': worn_metal('frame', (0.50, 0.50, 0.52), 0.20),
+                'metal': worn_metal('metal', (0.42, 0.42, 0.44), 0.22), 'dark': plain('dark', (0.01, 0.006, 0.006), 0.8, emit=(c['light'], 1.6)),
                 'missile': plain('missile', (0.50, 0.50, 0.48), 0.35, coat=0.5), 'missile_dark': plain('mdark', (0.03, 0.03, 0.035), 0.4),
                 'nav_port': plain('np', (0.2, 0.01, 0.01), 0.3, emit=((1.0, 0.05, 0.03), 40.0)), 'nav_star': plain('ns', (0.01, 0.2, 0.03), 0.3, emit=((0.05, 1.0, 0.25), 40.0))}
         for k_, (v_, f_) in parts(kind).items():

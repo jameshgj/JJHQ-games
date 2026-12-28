@@ -268,24 +268,18 @@ def render(jobfile):
             sc.cycles.max_bounces = 24; sc.cycles.transmission_bounces = 18; sc.cycles.glossy_bounces = 12; sc.cycles.transparent_max_bounces = 16
             sc.cycles.caustics_reflective = True; sc.cycles.caustics_refractive = True; sc.cycles.adaptive_threshold = 0.012
             sc.cycles.volume_bounces = 3; sc.cycles.volume_step_rate = 1.0
-        sun = job.get('sun', [-145, 30, 4.0])
+        sun = job.get('sun', [-145, 30, 4.0 if clay else 1.6])
         B.world_ground_bounce(sc, strength=job.get('bounce', 0.17), sky=(0.55, 0.62, 0.80), sky_strength=0.02)
         if not clay:
-            # Glass shows what is round it. Below the horizon it sees the mare as the game shows it: sunlit regolith broken by
-            # darker patches and crater shadow, so every cut face picks up a different piece of ground.
-            nt = sc.world.node_tree; L = nt.links
-            geo = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeNewGeometry'); e1 = next(n for n in nt.nodes if n.bl_idname == 'ShaderNodeEmission' and n.inputs['Strength'].default_value > 0.05)
-            sp = nt.nodes.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Incoming'], sp.inputs[0])
-            dz = nt.nodes.new('ShaderNodeMath'); dz.operation = 'MAXIMUM'; dz.inputs[1].default_value = 0.06; L.new(sp.outputs['Z'], dz.inputs[0])
-            px = nt.nodes.new('ShaderNodeMath'); px.operation = 'DIVIDE'; L.new(sp.outputs['X'], px.inputs[0]); L.new(dz.outputs[0], px.inputs[1])
-            py = nt.nodes.new('ShaderNodeMath'); py.operation = 'DIVIDE'; L.new(sp.outputs['Y'], py.inputs[0]); L.new(dz.outputs[0], py.inputs[1])
-            cv = nt.nodes.new('ShaderNodeCombineXYZ'); L.new(px.outputs[0], cv.inputs[0]); L.new(py.outputs[0], cv.inputs[1])
-            no = nt.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = job.get('gscale', 1.6); no.inputs['Detail'].default_value = 5.0; no.inputs['Roughness'].default_value = 0.62
-            L.new(cv.outputs[0], no.inputs['Vector'])
-            mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = 0.34; mr.inputs['From Max'].default_value = 0.68
-            mr.inputs['To Min'].default_value = 0.10; mr.inputs['To Max'].default_value = 1.0; L.new(no.outputs[0], mr.inputs['Value'])
-            ml = nt.nodes.new('ShaderNodeMath'); ml.operation = 'MULTIPLY'; ml.inputs[1].default_value = job.get('ground', 0.62); L.new(mr.outputs[0], ml.inputs[0])
-            e1.inputs['Color'].default_value = (0.52, 0.50, 0.47, 1); L.new(ml.outputs[0], e1.inputs['Strength'])
+            # Cut crystal is photographed in a dark room with strips of light round it, so every facet goes either bright or
+            # black. That is the look here: bars of light all round, a cool box above, a soft key from the sun's side.
+            B.studio_world(sc, [
+                dict(dir=(-0.50, -0.71, 0.50), cos0=0.78, cos1=0.90, color=(1.0, 0.97, 0.93), strength=job.get('key', 1.5)),
+                dict(dir=(0.0, 0.2, 1.0), cos0=0.80, cos1=0.93, color=(0.80, 0.90, 1.0), strength=job.get('top', 1.5)),
+                dict(dir=(-0.9, 0.3, 0.2), cos0=0.86, cos1=0.94, color=(0.70, 0.86, 1.0), strength=job.get('rim', 3.0)),
+                dict(dir=(0.9, 0.3, 0.2), cos0=0.86, cos1=0.94, color=(1.0, 0.90, 0.84), strength=job.get('rim', 3.0))],
+                ground=(0.5, 0.5, 0.52), ground_strength=job.get('ground', 0.05),
+                stripes=dict(n=job.get('bars', 7), strength=job.get('bar_light', 2.3), color=(0.95, 0.97, 1.0), zmax=0.72, edge=0.66))
         B.add_sun(sc, sun[0], sun[1], sun[2])
         root = bpy.data.objects.new('skull', None); sc.collection.objects.link(root)
         hinge = bpy.data.objects.new('hinge', None); sc.collection.objects.link(hinge); hinge.parent = root
@@ -308,7 +302,7 @@ def render(jobfile):
                 ov = mesh_obj(sc, 'veils', *veils(), smooth=True); ov.data.materials.append(veil_mat()); ov.parent = root
             # one bar of red light across both sockets
             # one line of laser light across the visor: a thin tube, white-hot at the core, dipping at the bridge of the nose
-            pts = [(-5.9, 1.30), (-0.85, 1.30), (0.0, 1.02), (0.85, 1.30), (5.9, 1.30)]; V_, F_ = [], []; nseg = 10; rr = job.get('beam_r', 0.10)
+            pts = [(-6.0, 1.34), (-0.9, 1.34), (0.0, 1.0), (0.9, 1.34), (6.0, 1.34)]; V_, F_ = [], []; nseg = 12; rr = job.get('beam_r', 0.17)
             for (x_, z_) in pts:
                 for i in range(nseg):
                     th = 2 * math.pi * i / nseg; V_.append((x_, 7.5 + rr * math.cos(th), z_ + rr * math.sin(th)))
@@ -316,10 +310,10 @@ def render(jobfile):
                 for i in range(nseg):
                     a_, b_ = j * nseg + i, j * nseg + (i + 1) % nseg; F_ += [(a_, b_, b_ + nseg), (a_, b_ + nseg, a_ + nseg)]
             ob = mesh_obj(sc, 'beam', V_, F_, smooth=True); ob.parent = root
-            ob.data.materials.append(plain('beam', (0.02, 0.0, 0.0), 0.4, emit=((1.0, 0.07, 0.045), job.get('bar', 34.0))))
-            V2 = [(x_, 7.28 + 0.36 * math.cos(2 * math.pi * i / nseg), z_ + 0.36 * math.sin(2 * math.pi * i / nseg)) for (x_, z_) in pts for i in range(nseg)]
+            ob.data.materials.append(plain('beam', (0.02, 0.0, 0.0), 0.4, emit=((1.0, 0.12, 0.08), job.get('bar', 70.0))))
+            V2 = [(x_, 7.22 + 0.50 * math.cos(2 * math.pi * i / nseg), z_ + 0.50 * math.sin(2 * math.pi * i / nseg)) for (x_, z_) in pts for i in range(nseg)]
             oh = mesh_obj(sc, 'beam_halo', V2, F_, smooth=True); oh.parent = root        # the frosted rod the beam runs through: a dim red sheath round the core
-            oh.data.materials.append(plain('halo', (0.03, 0.0, 0.0), 0.5, emit=((1.0, 0.02, 0.012), job.get('halo', 1.6))))
+            oh.data.materials.append(plain('halo', (0.03, 0.0, 0.0), 0.5, emit=((1.0, 0.02, 0.012), job.get('halo', 1.5))))
             def blob(c_, r_, nu=20, nv=10):
                 V_, F_ = [], []
                 for j in range(nv + 1):

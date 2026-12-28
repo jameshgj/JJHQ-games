@@ -63,6 +63,60 @@ def world_ground_bounce(sc, ground=(0.30, 0.29, 0.27), strength=0.35, sky=(0, 0,
     nt.links.new(mix.outputs[0], out.inputs[0])
 
 
+def studio_world(sc, panels, ground=(0.5, 0.48, 0.45), ground_strength=0.2, stripes=None):
+    """A studio in the sky, for subjects that should look beautiful rather than documentary: soft boxes and strips
+    described by direction. They light the subject and show in its gloss and glass, never in the picture (the film is
+    transparent). panels: dicts with dir, cos0, cos1 (edge and core of the disc, as cosines), color, strength, and an
+    optional band=(nx, ny, nz, w0, w1) that squeezes the disc into a strip lying in the plane with that normal.
+    stripes: dict(n, strength, color, zmax): vertical bars all round, the dark-field lighting used for cut glass."""
+    w = sc.world; w.use_nodes = True; nt = w.node_tree; nt.nodes.clear(); L = nt.links
+    N = lambda k: nt.nodes.new(k)
+    geo = N('ShaderNodeNewGeometry')
+    neg = N('ShaderNodeVectorMath'); neg.operation = 'SCALE'; neg.inputs['Scale'].default_value = -1.0; L.new(geo.outputs['Incoming'], neg.inputs[0])
+    D = neg.outputs[0]                                   # the way the ray is heading
+    sep = N('ShaderNodeSeparateXYZ'); L.new(D, sep.inputs[0])
+
+    def sstep(val, a, b, lo=0.0, hi=1.0):
+        m = N('ShaderNodeMapRange'); m.interpolation_type = 'SMOOTHSTEP'
+        m.inputs['From Min'].default_value = a; m.inputs['From Max'].default_value = b; m.inputs['To Min'].default_value = lo; m.inputs['To Max'].default_value = hi
+        L.new(val, m.inputs['Value']); return m.outputs[0]
+
+    def mul(a, b):
+        m = N('ShaderNodeMath'); m.operation = 'MULTIPLY'
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): m.inputs[i].default_value = v
+            else: L.new(v, m.inputs[i])
+        return m.outputs[0]
+
+    shaders = []
+
+    def emit(mask, color, strength):
+        e = N('ShaderNodeEmission'); e.inputs['Color'].default_value = (*color, 1); L.new(mul(mask, strength), e.inputs['Strength']); shaders.append(e.outputs[0])
+
+    for p in panels:
+        d = Vector(p['dir']).normalized()
+        dot = N('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; L.new(D, dot.inputs[0]); dot.inputs[1].default_value = d
+        mask = sstep(dot.outputs['Value'], p.get('cos0', 0.85), p.get('cos1', 0.93))
+        if p.get('band'):
+            bx, by, bz, w0, w1 = p['band']; n = Vector((bx, by, bz)).normalized()
+            dn = N('ShaderNodeVectorMath'); dn.operation = 'DOT_PRODUCT'; L.new(D, dn.inputs[0]); dn.inputs[1].default_value = n
+            ab = N('ShaderNodeMath'); ab.operation = 'ABSOLUTE'; L.new(dn.outputs['Value'], ab.inputs[0])
+            mask = mul(mask, sstep(ab.outputs[0], w0, w1, 1.0, 0.0))
+        emit(mask, p.get('color', (1, 1, 1)), p.get('strength', 1.0))
+    if stripes:
+        az = N('ShaderNodeMath'); az.operation = 'ARCTAN2'; L.new(sep.outputs['X'], az.inputs[0]); L.new(sep.outputs['Y'], az.inputs[1])
+        sn = N('ShaderNodeMath'); sn.operation = 'SINE'; L.new(mul(az.outputs[0], float(stripes.get('n', 9))), sn.inputs[0])
+        za = N('ShaderNodeMath'); za.operation = 'ABSOLUTE'; L.new(sep.outputs['Z'], za.inputs[0])
+        zm = stripes.get('zmax', 0.8)
+        emit(mul(sstep(sn.outputs[0], stripes.get('edge', 0.25), stripes.get('edge', 0.25) + 0.25), sstep(za.outputs[0], zm - 0.12, zm, 1.0, 0.0)), stripes.get('color', (1, 1, 1)), stripes.get('strength', 3.0))
+    if ground_strength > 0:
+        emit(sstep(sep.outputs['Z'], -0.05, 0.03, 1.0, 0.0), ground, ground_strength)
+    cur = shaders[0]
+    for sh in shaders[1:]:
+        a = N('ShaderNodeAddShader'); L.new(cur, a.inputs[0]); L.new(sh, a.inputs[1]); cur = a.outputs[0]
+    out = N('ShaderNodeOutputWorld'); L.new(cur, out.inputs[0])
+
+
 def add_sun(sc, az_deg, el_deg, strength=4.0, angle_deg=0.53, color=(1, 0.97, 0.92)):
     """az: direction the light comes FROM, degrees clockwise from +Y (forward) toward +X."""
     l = bpy.data.lights.new('sun', 'SUN')

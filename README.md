@@ -87,6 +87,8 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - Glass needs something to look at. A crystal object rendered against a plain grey ground comes out flat; give the world a ground with light and dark patches and every facet picks up a different tone. Dispersion (`Transmission Dispersion Scale`) gives the coloured fire of cut crystal. Bevelling the facets with a modifier makes sliver faces; round the edges in the shader with a Bevel node instead.
 - Sprites that turn in steps must be close together. Bank frames 12 degrees apart, cross-faded, show two outlines at once and read as shimmer. 3 degrees apart is clean.
 
+- Not every game wants documentary realism. On Peregrine the owner asked for the craft to look like his concept art: shiny, neon, "beyond real life", while keeping real structure and motion. For that look use `studio_world` (soft boxes and rims described by direction; keep bright boxes out of the mirror direction of flat panels or they wash out), gloss paint with some metallic so colour rides in the reflection, and `bake_sprite.py in.npy out.png size hdr glow` to bake bloom into the sprite. Cut glass wants a dark room and bars of light, clear glass and a high index; ground-grey surroundings make it dull. Check which look a game wants in its STATUS.md before lighting anything.
+
 ## Games
 
 - `burrow/`: photoreal lemming digging game. See `burrow/STATUS.md`.
