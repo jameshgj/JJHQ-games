@@ -65,6 +65,7 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - Scripted calls to Wikimedia get rate-limited. Use the browser.
 - Long turns get interrupted. Send interim results early.
 - Another session also pushes to `main`. Fetch before any push there.
+- Other chats push to `studio` too. Run `git pull --rebase origin studio` before every push. If both sides changed a shared script, keep the version already on the branch and re-apply your change on top.
 - This repository is public. Keep personal details and anything private out of this branch.
 - All commands in a session share one memory limit. A full-size numpy paint map (4,000 px, many float layers) was killed without an error message; check that the output file really changed, and work at three-quarter size.
 - scikit-image marching cubes returns normals that point inward for a signed-distance field. Negate them.
