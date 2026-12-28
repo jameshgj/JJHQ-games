@@ -141,7 +141,7 @@ def build_rest(n):
     ld, _ = rig.limb_field(r0_); lw0 = smooth(0.55, 0.05, ld)
     base, bk = coat(q0, n0, lw0); gd = rg.random(N) < 0.03
     return dict(roots0=r0_, T0=T0, W=Wt, bob0=bob0, segA=np.array([s_[0] for s_ in segs]), segB=np.array([s_[1] for s_ in segs]), base=base, bk=bk,
-                skirt=0.30 + 0.70 * smooth(1.4, 5.0, q0[:, 1]), lenj=0.8 + 0.45 * rg.random(N), guard=rg.random(N) < 0.14,
+                skirt=(0.30 + 0.70 * smooth(1.4, 5.0, q0[:, 1])) * (1 - 0.25 * smooth(-6.0, -9.5, q0[:, 0])), lenj=0.8 + 0.45 * rg.random(N), guard=rg.random(N) < 0.14,
                 fr0=rg.normal(0, 0.10, (N, 3)), frk=rg.normal(0, 0.05, (N, K - 1, 3)), gd=gd, gi=cKDTree(r0_[gd]).query(r0_)[1],
                 cl=0.28 + 0.35 * rg.random(N), var=0.82 + 0.36 * rg.random(N), tipd=rg.random(N) < 0.22, pale=rg.random(N) < 0.10)
 if have_fur:
@@ -162,6 +162,7 @@ if have_fur:
     ld, ldir = rig.limb_field(roots); lw = smooth(0.55, 0.05, ld)
     low = smooth(5.2, 2.2, q[:, 1])[:, None]
     comb = np.array([-1.0, -0.25, 0.0]) * (1 - low) + np.array([-0.55, -0.85, 0.0]) * low
+    rear = (0.8 * smooth(-6.0, -9.5, q[:, 0]))[:, None]; comb = comb * (1 - rear) + np.array([-0.40, -0.92, 0.0]) * rear
     comb = comb * (1 - lw[:, None]) + ldir * lw[:, None]; comb /= np.linalg.norm(comb, axis=1, keepdims=True)
     ct = comb - nrm * np.sum(comb * nrm, axis=1, keepdims=True); ct /= np.maximum(np.linalg.norm(ct, axis=1, keepdims=True), 1e-6)
     guard = R['guard']; length = T * R['skirt'] * R['lenj']; length = np.where(guard, length * 1.28, length)
@@ -387,9 +388,9 @@ def build_bones():
         for (base, mid, tip, cmid, ctip), zl in zip(rig.paw_points(f), rig.FORE_DIG['z']):
             add(tube([W + z3 * (sg * zl * 0.5), base], 0.085, n=6)); add(tube([base, mid, tip], [0.085, 0.08, 0.065], n=6)); add(tube([tip, cmid, ctip], [0.075, 0.055, 0.015], n=6), CLAW)
         H, Kn, A = h['H'], h['K'], h['A']
-        add(tube([np.array([-5.2, 7.5, sg * 1.1]) + BOB, np.array([-6.2, 6.3, sg * 1.9]) + BOB, H], [0.2, 0.33, 0.4], n=8))
-        add(tube([H, np.array([-8.3, 4.7, sg * 2.0]) + BOB, np.array([-9.4, 4.4, sg * 1.6]) + BOB], [0.38, 0.26, 0.3], n=8))
-        add(tube([H, np.array([-8.0, 3.75, sg * 0.7]) + BOB, np.array([-9.4, 4.4, sg * 1.6]) + BOB], 0.15, n=6))
+        add(tube([np.array([-5.6, 7.5, sg * 1.1]) + BOB, np.array([-6.6, 6.3, sg * 1.9]) + BOB, H], [0.2, 0.33, 0.4], n=8))
+        add(tube([H, np.array([-8.6, 4.7, sg * 2.0]) + BOB, np.array([-9.6, 4.4, sg * 1.6]) + BOB], [0.38, 0.26, 0.3], n=8))
+        add(tube([H, np.array([-8.3, 3.75, sg * 0.7]) + BOB, np.array([-9.6, 4.4, sg * 1.6]) + BOB], 0.15, n=6))
         add(bone(H, Kn, 0.3)); add(sph(Kn + np.array([0.3, 0.05, 0]), 0.17)); add(bone(Kn, A, 0.24))
         add(tube([Kn + np.array([-0.25, -0.1, sg * 0.15]), A + np.array([-0.1, 0.25, sg * 0.1])], 0.08, n=6))
         root, Bp, e1, e2, e3, Lp = rig.paw_frame(h); add(sph(A, 0.3)); add(tube([A, A - e1 * 0.6 + e2 * 0.05], [0.24, 0.2], n=6))

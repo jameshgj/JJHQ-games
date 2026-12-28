@@ -66,6 +66,8 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - Fur regrown from scratch for each frame flickers. Define each hair once on a rest pose and carry it with the skin.
 - The level renderer is quick without animals in it (a phone-size frame in about 12 s), because the old shader-drawn animals were most of the cost. Baked sprites are the cheap path.
 - In a side-on cutaway, footprints are seen edge-on and barely show. Ground reaction in the game has to come from contact shadows, planted feet and puffs of snow.
+- Check side-view proportions against photos before baking sprites: hind feet sit under the rump, not mid-body, and rear fur lies down, not straight back.
+- When James asks for a mock of the game he means a still of the screen as it should look, menus included. Do not build anything playable until he has reacted to that.
 - A long coat hides the legs from the side, as on the real animal. Use the anatomy view to check the limbs, and pick a mid-step pose so a paw shows.
 - Blender 5.3: `scene.cycles_curves.shape` must be `'THICK'`.
 - Do not send the owner's name or handle to outside sites, for example in a User-Agent string.

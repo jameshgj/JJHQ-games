@@ -23,8 +23,8 @@ def smin2(d1, T1, d2, T2, k):
 # Bone lengths follow a ~140 mm animal: humerus 14 mm, forearm 14.5, femur 17, tibia 19.5, hind foot ~19.
 LEN = dict(scap=2.9, hum=2.8, rad=2.9, palm=1.1, fem=3.4, tib=3.9, meta=2.4)
 SCAP_TOP = np.array([4.7, 7.4, 1.5]); SCAP_A0 = math.radians(33); SCAP_SWING = math.radians(13)
-HIP = np.array([-6.8, 4.9, 2.2])
-FORE_X0, HIND_X0 = 6.6, -4.6          # where the ball of each foot sits at mid-stance
+HIP = np.array([-7.2, 4.9, 2.2])
+FORE_X0, HIND_X0 = 6.6, -5.6          # where the ball of each foot sits at mid-stance
 FORE_Z, HIND_Z = 3.3, 3.5             # half the trail width at the ball of the foot
 STRIDE, DUTY = 14.0, 0.5              # 70 mm stride, half the cycle on the ground: a trot
 SOLE = 0.28                           # joint centre above the sole
@@ -33,7 +33,7 @@ SIDE = dict(L=1.0, R=-1.0)
 EAR_C = np.array([8.2, 8.3, 2.7]); EYE_XY = (11.95, 6.65); NOSE_C = np.array([15.0, 4.7, 0.0])
 SPINE = [(-8.4, 6.9), (-6.0, 7.8), (-3.0, 8.3), (0.5, 8.2), (3.4, 7.7), (5.8, 7.0), (7.6, 6.6)]
 SKULL = [(8.2, 6.5), (14.6, 4.7)]
-TAILB = [(-8.4, 6.9), (-10.0, 6.0), (-11.6, 5.0), (-13.0, 4.35)]
+TAILB = [(-8.4, 6.9), (-9.6, 6.0), (-10.6, 5.1), (-11.7, 4.5)]
 
 def ik2(a, c, L1, L2, bend):
     """middle joint of a two-bone chain from a to c; returns (joint, reachable end point)"""
@@ -102,8 +102,8 @@ def ear_d(qz):
 def _trunk(p):
     P = POSE; one = np.ones(p.shape[:-1])
     q = p - np.array([0, P['bob'], 0]); qz = np.stack([q[..., 0], q[..., 1], np.abs(q[..., 2])], -1)
-    d, T = ell(q, [-1.8, 5.6, 0], [9.0, 3.7, 4.4]), 3.6 * one                      # trunk (skin, not coat)
-    d, T = smin2(d, T, ell(q, [-6.6, 5.2, 0], [5.2, 3.5, 4.3]), 3.9, 2.6)          # rump
+    d, T = ell(q, [-1.2, 5.7, 0], [8.4, 3.9, 4.4]), 3.6 * one                      # trunk (skin, not coat)
+    d, T = smin2(d, T, ell(q, [-6.3, 5.3, 0], [4.3, 3.7, 4.3]), 3.3, 2.6)          # rump
     d, T = smin2(d, T, ell(q, [4.0, 5.5, 0], [5.4, 3.6, 4.1]), 3.1, 2.6)           # chest and shoulders
     dh, Th = ell(q, [9.6, 5.8, 0], [4.5, 3.5, 3.85]), 1.9 * one                     # skull and jaw muscles
     dh, Th = smin2(dh, Th, ell(q, [13.0, 4.6, 0], [2.2, 1.75, 1.8]), 0.5, 1.7)     # muzzle
@@ -132,7 +132,7 @@ def lem(p):
         d, T = smin2(d, T, cap(p, h['H'], h['K'], 1.9, 1.35), 2.8, 1.8)             # thigh
         d, T = smin2(d, T, cap(p, h['K'], h['A'], 1.1, 0.56), 1.3, 0.7)          # shin
         d, T = smin2(d, T, cap(p, h['A'], h['B'], 0.56, 0.48), 0.28, 0.3)          # heel into foot
-    d, T = smin2(d, T, cap(q, [-10.6, 5.0, 0], [-13.0, 4.3, 0], 0.6, 0.35), 1.5, 0.8)   # tail
+    d, T = smin2(d, T, cap(q, [-9.8, 5.0, 0], [-11.8, 4.4, 0], 0.55, 0.32), 1.4, 0.8)   # tail
     d, T = smin2(d, T, ear_d(qz), 0.5, 0.45)
     ev = qz - EYE_C; ev = ev * np.where(ev[..., :1] > 0, np.array([1 / 2.4, 1.0, 1.0]), np.array([1.0, 1.0, 1.0]))   # fur in front of the eye is short, so it cannot lie back over it
     de = np.linalg.norm(ev, axis=-1); dn = np.linalg.norm(q - NOSE_C, axis=-1)
