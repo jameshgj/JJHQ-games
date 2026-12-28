@@ -40,7 +40,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 <div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
 <div class="overlay" id="pause"><div class="card"><h2>LEMMINGFALL</h2><p id="pauseInfo"></p><button class="big" id="resume">▶ Keep rescuing</button><button class="big alt" id="restart">↻ Restart level</button><button class="big alt" id="levelsBtn">▦ Levels</button><button class="big alt" id="mute">♪ Music on</button></div></div>
 <div class="overlay" id="finish"><div class="card"><h2 id="finTitle">Saved!</h2><p id="finText"></p><button class="big" id="next">Next level ▶</button><button class="big alt" id="retry">↻ Try again</button></div></div>
-<div class="overlay" id="levels"><div class="card"><h2>LEMMINGFALL</h2><p>Fun → Tricky → Taxing → Mayhem</p><div id="levelGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"></div><button class="big alt" id="closeLevels">Back</button></div></div>
+<div class="overlay" id="levels"><div class="card"><h2>LEMMINGFALL</h2><p>Fun → Tricky → Taxing → Mayhem</p><div id="levelGrid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-height:46vh;overflow:auto"></div><button class="big alt" id="closeLevels">Back</button></div></div>
 </div><script>
 const cv=document.getElementById('cv'),x=cv.getContext('2d'),W=430,H=852,BOT=752,GW=215,GH=376,C=2;
 const ICON={
@@ -80,6 +80,45 @@ const L=[
  p:[[[0,165],[105,185],[150,228],[135,345],[45,385],[0,345]],[[185,420],[255,405],[285,470],[270,640],[205,640],[180,520]],[[280,592],[430,578],[430,752],[280,752]]]},
 {name:'Save almost everyone',tier:'Mayhem',n:40,goal:90,rate:80,time:240,hatch:[215,108],exit:[362,566],sk:[10,40,0,5,15,10,10,10],
  p:[[[70,140],[215,128],[360,142],[385,205],[300,250],[130,248],[55,205]],[[0,548],[180,532],[340,542],[430,556],[430,752],[0,752]],[[28,368],[130,355],[165,405],[90,450],[28,435]],[[300,368],[398,355],[402,435],[345,450],[275,405]]],steel:[[198,248,34,190]]}];
+
+/* LEMFALL_VARIANTS: researched original names/archetypes (Fun/Tricky/Taxing/Mayhem lists);
+   mirrored + remixed proven caverns, scarcer skills, higher goals, faster rates. */
+L.forEach((l,i)=>l.src=i);
+const VARIANTS=[
+ // Fun +3
+ {src:5,name:'Not as complicated as it looks',tier:'Fun',goal:60,mirror:1},
+ {src:1,name:'Smile if you love Lemmings',tier:'Fun',goal:70,rate:60},
+ {src:0,name:'Patience',tier:'Fun',goal:20,mirror:1,rate:40},
+ // Tricky +7
+ {src:6,name:'This should be a doddle',tier:'Tricky',goal:50,mirror:1},
+ {src:7,name:'Lemming Drops',tier:'Tricky',goal:50,rate:80},
+ {src:4,name:'One-way digging to freedom',tier:'Tricky',goal:60,mirror:1,sk:[0,10,0,0,0,10,0,0]},
+ {src:3,name:'A ladder would be handy',tier:'Tricky',goal:70,rate:50},
+ {src:5,name:'Tightrope City',tier:'Tricky',goal:70,mirror:1,sk:[0,0,0,2,8,0,0,0]},
+ {src:2,name:'Turn around young lemmings!',tier:'Tricky',goal:70,rate:65},
+ {src:9,name:'Rainbow Island',tier:'Tricky',goal:80,mirror:1},
+ // Taxing +7
+ {src:8,name:'The Prison!',tier:'Taxing',goal:60,mirror:1},
+ {src:10,name:'Perseverance',tier:'Taxing',goal:70,rate:80},
+ {src:7,name:'Livin\' On The Edge',tier:'Taxing',goal:55,mirror:1,rate:85},
+ {src:11,name:'X marks the spot',tier:'Taxing',goal:90,rate:85},
+ {src:3,name:'Bomboozal',tier:'Taxing',goal:80,mirror:1,sk:[8,0,2,0,0,0,4,0]},
+ {src:6,name:'Watch out, there\'s traps about',tier:'Taxing',goal:60,rate:70,sk:[0,0,4,4,0,0,0,0]},
+ {src:1,name:'Heaven can wait',tier:'Taxing',goal:90,mirror:1,rate:75},
+ // Mayhem +7
+ {src:11,name:'Save Me',tier:'Mayhem',goal:95,mirror:1,rate:90,time:210},
+ {src:10,name:'Just a Minute...',tier:'Mayhem',goal:70,rate:90,time:180},
+ {src:8,name:'The Steel Mines of Kessel',tier:'Mayhem',goal:65,mirror:1,rate:75,time:210},
+ {src:9,name:'Poles Apart',tier:'Mayhem',goal:90,rate:90,time:180},
+ {src:7,name:'Stepping Stones',tier:'Mayhem',goal:60,mirror:1,rate:90,time:210},
+ {src:10,name:'Pillars of Hercules',tier:'Mayhem',goal:70,mirror:1,rate:85,time:210},
+ {src:11,name:'Rendezvous at the Mountain',tier:'Mayhem',goal:95,rate:95,time:180}];
+VARIANTS.forEach(v=>{const b=L[v.src];const l={...b,...v,p:b.p,steel:b.steel,sk:v.sk||[...b.sk]};
+ if(v.mirror){l.p=b.p.map(poly=>poly.map(pt=>[430-pt[0],pt[1]]));l.hatch=[430-b.hatch[0],b.hatch[1]];l.exit=[430-b.exit[0],b.exit[1]];
+  l.steel=(b.steel||[]).map(r=>[430-r[0]-r[2],r[1],r[2],r[3]]);l.dir=-1}
+ L.push(l)});
+const TIERORD={Fun:0,Tricky:1,Taxing:2,Mayhem:3};
+L.sort((a,b)=>TIERORD[a.tier]-TIERORD[b.tier]);
 let li=Math.min(L.length-1,+(localStorage.lemfallLevel||0)),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],sel=7,rate=50,clock=300,playing=false,paused=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
 const $=id=>document.getElementById(id);
 const terr=document.createElement('canvas');terr.width=W;terr.height=BOT;const tx=terr.getContext('2d');
@@ -98,7 +137,7 @@ function buildBar(){let s=$('skills');s.innerHTML='';
  $('time').textContent='TIME '+Math.floor(clock/60)+'-'+String(Math.floor(clock%60)).padStart(2,'0');$('rateV').textContent=rate}
 $('rateDn').onclick=()=>{rate=Math.max(L[li].rate,rate-5);buildBar()};
 $('rateUp').onclick=()=>{rate=Math.min(99,rate+5);buildBar()};
-function spawn(){let l=L[li];lems.push({x:l.hatch[0],y:l.hatch[1]+16,dir:l.alt&&(spawned%2)?-1:1,vy:0,state:'fall',alive:true,climb:false,float:false,bomb:-1,build:0,dig:0,anim:Math.random()*9,fallFrom:l.hatch[1]});spawned++}
+function spawn(){let l=L[li];lems.push({x:l.hatch[0],y:l.hatch[1]+16,dir:(l.dir||1)*(l.alt&&(spawned%2)?-1:1),vy:0,state:'fall',alive:true,climb:false,float:false,bomb:-1,build:0,dig:0,anim:Math.random()*9,fallFrom:l.hatch[1]});spawned++}
 function assignTo(a,k){if(!a||!a.alive)return false;
  if(k==='climb'){if(a.climb)return false;a.climb=true}else if(k==='float'){if(a.float)return false;a.float=true}
  else if(k==='bomb'){if(a.bomb>=0)return false;a.bomb=5}else if(k==='block'){a.state='block'}
@@ -260,7 +299,7 @@ $('mute').onclick=()=>{muted=!muted;localStorage.lemfallMute=muted?'1':'0';$('mu
 $('levelsBtn').onclick=()=>{$('pause').style.display='none';$('levels').style.display='grid'};
 $('closeLevels').onclick=()=>{$('levels').style.display='none';if(playing)paused=false};
 L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b.style.margin='0';b.style.padding='10px 2px';b.style.fontSize='13px';
- b.textContent=l.tier[0]+(i+1);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
+ b.textContent=l.tier[0]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
 load(li);requestAnimationFrame(loop);
 window.__lem={get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
  get playing(){return playing},get li(){return li},get skills(){return skills},L,
