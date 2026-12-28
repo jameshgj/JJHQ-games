@@ -1,0 +1,19 @@
+import puppeteer from 'puppeteer-core';
+import fs from 'fs';
+const N=+process.argv[2]||96, fps=24, dir='/home/claude/work/out/film';
+fs.mkdirSync(dir,{recursive:true});
+const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
+  args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
+const p=await b.newPage();
+p.on('pageerror',e=>console.log('[pageerror]',e.message));
+await p.goto('file:///home/claude/work/photoreal/index.html');
+await p.waitForFunction('window.__ready===true',{timeout:60000});
+await p.evaluate(()=>window.__simInit());
+const t=Date.now();
+for(let i=0;i<N;i++){
+  const url=await p.evaluate(async(a)=>{try{return await window.__simFrame(a);}catch(e){return 'ERR '+e.message;}},{look:0,w:540,h:1170,ss:2,exposure:0.62,dt:1/fps,period:N/fps,tile:1300});
+  if(url.startsWith('ERR')){console.log(url);break;}
+  fs.writeFileSync(`${dir}/f${String(i).padStart(4,'0')}.jpg`,Buffer.from(url.split(',')[1],'base64'));
+  if(i%12===0)console.log('frame',i,(Date.now()-t)/1000);
+}
+await b.close();

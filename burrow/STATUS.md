@@ -1,0 +1,39 @@
+# Burrow: status
+
+Last updated: 2026-12-28
+
+## What it is
+
+A phone-first puzzle game for the family site. A crowd of lifelike lemmings walks blindly through a snow-burrow world shown as a cutaway, and the player hands out jobs so that enough of them reach the exit. It is an original game. "Burrow" is the working title and James has not confirmed it yet.
+
+## Decisions so far
+
+- Look: the cutaway burrow (look A of the first three mock-ups), now in a snow and tundra setting.
+- Cast: the Norway lemming, the real animal, rendered photoreal. Rabbit variants are parked.
+- Jobs, with our own names: Guard, Dig, Tunnel, Slant, Climb, Glide, Build. A timed-blast eighth job is proposed and not decided.
+- V1: one playable level first, solver-checked levels with three medals, rewind, slow-time touch controls, a field-guide card per animal, original sound, offline play.
+- V2: two-player co-op and the level editor. Daily level and replay races probably V2 as well.
+- Nothing has been committed to `main`. James reviews mock-ups first.
+
+## Where the work stands
+
+- Level renderer: working test harness with three worlds and several casts (`toolkit/photoreal`).
+- Lemming: path-traced Blender model (`toolkit/blend/lemming.py`). The first version had no real legs and a coat pattern built from memory. A rebuild on a skeleton, with legs, feet, a trot gait, a coat matched to photos and snow that reacts, is in progress.
+- Reference notes: `reference/norway-lemming.md`.
+- Mock-ups shown so far: `mocks/`.
+
+## Difficulty notes
+
+Difficulty is James's main concern. From research on how the classic crowd-puzzle games build it:
+
+- Difficulty comes from five dials: the obstacles, which jobs are available, the time limit, the release rate, and the share that must be saved.
+- Early levels hand out plenty of every job. Later ones remove the slack until each job is needed exactly once.
+- A strong trick is to reuse an earlier map with tighter limits, so the player has to find a second, harder solution.
+- The best hard levels offer several plausible plans and one scarce builder. The hardest classic levels lean on pixel-exact placement, which is a poor fit for touch screens, so we avoid it.
+- Target 3 to 6 minutes for a solved level. Every level is proven solvable by the solver bot before it ships.
+
+## Open items (James's call)
+
+- Is "Burrow" the name?
+- Add the timed-blast job?
+- Go-ahead to build the playable level and push it to a `burrow/` folder on `main`.
