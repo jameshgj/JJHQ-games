@@ -16,7 +16,7 @@ const R=(a,b)=>a+(b-a)*rnd();
 let E=null,W=390,H=844,DPR=1,scale=1,frameAvg=16;
 
 const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:6,hullMax:6,inv:0,shake:0,kills:0,fired:0,landed:0,
-  hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,bank:0,fire:0,gun:1,alive:true},
+  hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true},
   en:[],sh:[],es:[],sp:[],fl:[],sc:[],pk:[],pops:[],hits:[],ev:[],evI:0,boss:null,toast:null,toastT:0,told:{},endT:0,auto:false,firing:false,paused:false};
 
 // ------------------------------------------------------------------ sound (all synthesised; original cues and loop)
@@ -51,7 +51,7 @@ const Snd=(function(){
     heat(v){hot=v;},
     mute(b){muted=b;if(out)out.gain.value=b?0:.9;},
     get muted(){return muted;},
-    shot(){ if(!ac)return;const n=ac.currentTime;if(n-lastShot<.07)return;lastShot=n;noise(.05,2600,900,2,.10,'bandpass');tone(240,120,.045,.07,'square'); },
+    shot(){ if(!ac)return;const n=ac.currentTime;if(n-lastShot<.08)return;lastShot=n;tone(1250,330,.10,.085,'sawtooth');tone(1900,520,.07,.05,'square');noise(.03,6000,2500,2,.04,'bandpass'); },
     hit(){ noise(.04,3200,1800,3,.10,'bandpass');tone(900,500,.04,.04,'triangle'); },
     boom(big){ noise(big?.9:.42,big?900:1400,60,1,big?.75:.42,'lowpass');tone(big?90:120,34,big?.6:.3,big?.6:.36,'sine'); },
     hurt(){ noise(.3,500,120,2,.5,'lowpass');tone(190,95,.32,.35,'sawtooth');tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.05:0);tone(880,880,.09,.12,'square',null,ac?ac.currentTime+.2:0); },
@@ -80,7 +80,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
 
 function reset(){ G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=0;
-  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
+  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
 // ------------------------------------------------------------------ effects
 function flash(x,y,z,size,grow,life,kind,r,g,b,gain,world){G.fl.push({x,y,z,size,grow,t:0,life,kind,r,g,b,gain,world:!!world,roll:R(0,90)});}
@@ -122,22 +122,23 @@ function update(dt){
   // hero: ease toward the finger target, bank into the move
   if(h.alive){
     if(G.auto)bot(dt);
-    const k=1-Math.exp(-dt/.055),ox=h.x;h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k;
+    const k=1-Math.exp(-dt/.055),ox=h.x,oy=h.y;h.x+=(h.tx-h.x)*k;h.y+=(h.ty-h.y)*k;
+    h.vy+=((h.y-oy)/Math.max(dt,1e-4)-h.vy)*(1-Math.exp(-dt/.14));
     const vx=(h.x-ox)/Math.max(dt,1e-4);h.vx+=(vx-h.vx)*(1-Math.exp(-dt/.09));
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
     h.fire-=dt;
-    if((G.firing||G.auto)&&h.fire<=0){ h.fire=.06;h.gun=-h.gun;G.fired++;
-      const gx=h.x+h.gun*2.62;G.sh.push({x:gx,y:h.y+3.3,py:h.y+3.3,y0:h.y});
-      flash(gx,h.y+3.5,A+.2,1.5,0,.05,2,1,.82,.55,2.2);Snd.shot(); }
+    if((G.firing||G.auto)&&h.fire<=0){ h.fire=.12;G.fired+=2;
+      for(let g=-1;g<=1;g+=2){const gx=h.x+g*2.62;G.sh.push({x:gx,y:h.y+3.3,py:h.y+3.3,y0:h.y});flash(gx,h.y+3.6,A+.2,1.9,0,.06,2,.45,.85,1,2.6);}
+      Snd.shot(); }
   }
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
   // our rounds
-  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=200*dt;let gone=s.y-s.y0>128;
+  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;let gone=s.y-s.y0>132;
     for(let j=0;j<G.en.length&&!gone;j++){ const e=G.en[j];if(e.hp<=0||e.y>134)continue;
       if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;e.hp--;e.flash=e.heavy?.03:.07;G.landed++;Snd.hit();
-        for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,1,.85,.55,2.6);
-        flash(s.x,e.y-e.r*.6,A+.5,3.2,2,.08,2,1,.8,.5,2.2); } }
+        for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
+        flash(s.x,e.y-e.r*.6,A+.5,3.6,2,.08,2,.5,.85,1,2.6); } }
     if(gone)G.sh.splice(i,1); }
   // drones
   for(let i=G.en.length-1;i>=0;i--){ const e=G.en[i];
@@ -174,6 +175,8 @@ function update(dt){
   if(G.toastT>0)G.toastT-=dt;
   if(G.banT>0)G.banT-=dt;
   if(G.t>1.5)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it never sets.');
+  if(G.t>11&&G.fired)tell('laser','Real laser beams are invisible in space. With no air or dust, nothing scatters the light sideways to your eye.');
+  if(G.t>31)tell('plume','With no air to hold it in, real rocket exhaust spreads into a wide, faint fan. Ours is drawn bright so you can see the thrust.');
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);}
 }
 function eshot(e,deg){ const h=G.hero,dx=h.x-e.x,dy=h.y-(e.y-e.r*.5),l=Math.hypot(dx,dy)||1,a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
@@ -199,15 +202,20 @@ function draw(){
     let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
     if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
     const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
-    // three engines in a row: thin blue plumes that flicker (in vacuum there is little to see)
-    const fl=.26+.07*Math.sin(G.t*47)+.04*Math.sin(G.t*113);
-    for(let k=-1;k<=1;k++){const ex=h.x+k*1.68,ey=h.y-(k?5.85:6.35);E.rib(ex,ey,A+.2,ex-h.vx*.02,ey-(k?4.6:5.6),A-.25,k?.5:.58,1,.40,.66,1,fl);}
+    // three engines in a row: a white-blue core inside a wider blue plume, with a flare at each nozzle.
+    // The plumes stretch when you push forward and shorten when you fall back.
+    const thr=clamp(1+h.vy/34,.55,1.7),fl=1+.13*Math.sin(G.t*47)+.08*Math.sin(G.t*113+1);
+    for(let k=-1;k<=1;k++){const ex=h.x+k*1.68,ey=h.y-(k?5.87:6.37),L=(k?6.0:7.4)*thr*fl,sw=h.vx*.03;
+      E.rib(ex,ey,A+.2,ex-sw*1.5,ey-L*1.55,A-.35,k?.9:1.05,1,.20,.42,1,1.05*fl);
+      E.rib(ex,ey,A+.2,ex-sw,ey-L,A-.2,k?.30:.36,1,.72,.90,1,3.6*fl);
+      E.glow(ex,ey-.1,A+.2,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl);E.glow(ex,ey-.3,A+.2,4.4,1,0,1,.25,.5,1,.55*fl);}
   }
   for(let i=0;i<G.en.length&&n<pool.length;i++){ const e=G.en[i],s=pool[n++];
     s.tex=droneTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=1.15;s.alpha=1;s.add=e.flash>0?(e.heavy?.3:.9):0;sp.push(s);
     if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.6;d.half=e.size*.3;d.hero=false;d.aspect=1;sh.push(d);}
     E.glow(e.x,e.y-e.size*.16,e.z+.1,(1.3+e.y*.004)*(e.heavy?2:1),1,0,1,1,.10,.05,1.7); }      // the red ranging ring shows as a point of light long before the drone does
-  for(const s of G.sh){const f=clamp((128-(s.y-s.y0))/30,0,1);E.rib(s.x,s.y-8,A+.2,s.x,s.y,A+.22,.2,0,1,.80,.52,5.2*f);}
+  for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4);      // laser bolts: white-hot core in a cyan sheath
+    E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.50,2,.10,.55,1,1.6*f);E.rib(s.x,t0,A+.2,s.x,s.y,A+.22,.12,2,.75,.95,1,9.0*f);}
   for(const s of G.es){ const l=Math.hypot(s.vx,s.vy)||1;E.rib(s.x-s.vx/l*6.5,s.y-s.vy/l*6.5,A+.4,s.x,s.y,A+.3,.24,0,.35,1,.45,5.0);E.glow(s.x,s.y,A+.3,2.0,1,0,1,.3,1,.4,1.3); }
   for(const p of G.sp){ const k=1-p.t/p.life;
     if(p.glint)E.glow(p.x,p.y,p.z,p.w*(.6+.8*Math.abs(Math.sin(p.t*23+p.x))),1,0,1,p.r,p.g,p.b,p.gain*k);

@@ -189,6 +189,7 @@ in vec2 vQ; in vec4 vCol; flat in int vKind; uniform float uExp; out vec4 fragCo
 void main(){
   float x=vQ.x,t=vQ.y,g;
   if(vKind==0){ g=exp(-x*x*9.)*smoothstep(0.,.75,t)*smoothstep(1.,.93,t); g+=.25*exp(-x*x*2.)*smoothstep(0.,.9,t)*smoothstep(1.,.8,t); }
+  else if(vKind==2){ g=(exp(-x*x*10.)+.18*exp(-x*x*2.))*smoothstep(0.,.10,t)*smoothstep(1.,.90,t); }                     // laser bolt: even along its length
   else { g=exp(-x*x*5.)*pow(1.-t,1.6)*smoothstep(0.,.06,t); }
   fragColor=vec4(vCol.rgb*g*vCol.a*uExp,0.);
 }`;
@@ -255,7 +256,7 @@ function create(canvas,opt){
     const dust=kind===4,arr=dust?puffData:glowData,n=dust?nPuff:nGlow;if(n>=MAXG)return;const o=n*11;
     arr[o]=x;arr[o+1]=y;arr[o+2]=z;arr[o+3]=size;arr[o+4]=size*aspect;arr[o+5]=roll*D2R;arr[o+6]=kind;arr[o+7]=r;arr[o+8]=g;arr[o+9]=b;arr[o+10]=gain;
     if(dust)nPuff++;else nGlow++;}
-  // kind: 0 tracer or spark (head at b), 1 exhaust (bright at a)
+  // kind: 0 tracer or spark (head at b), 1 exhaust (bright at a), 2 laser bolt
   function rib(ax,ay,az,bx,by,bz,w,kind,r,g,b,gain){
     if(nRib>=MAXR)return;const o=nRib*12;
     ribData[o]=ax;ribData[o+1]=ay;ribData[o+2]=az;ribData[o+3]=bx;ribData[o+4]=by;ribData[o+5]=bz;ribData[o+6]=w;ribData[o+7]=kind;ribData[o+8]=r;ribData[o+9]=g;ribData[o+10]=b;ribData[o+11]=gain;nRib++;}
