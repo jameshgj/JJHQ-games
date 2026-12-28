@@ -28,8 +28,15 @@ text-decoration:none;font-weight:800;font-size:15px;cursor:pointer;font-family:i
 .screen{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
 text-align:center;padding:64px 14px calc(env(safe-area-inset-bottom) + 16px)}
 .screen[hidden]{display:none}
-#entry{justify-content:flex-end;padding-bottom:calc(env(safe-area-inset-bottom) + 104px);pointer-events:none}
-#entryInner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;pointer-events:auto}
+#entry{justify-content:flex-start;padding:0;pointer-events:none}
+#entry .soon{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);white-space:nowrap}
+#entry h1{position:absolute;top:47.2%;left:0;right:0;margin:0;font-size:clamp(38px,11vw,64px)}
+#entry .tag{position:absolute;top:54.6%;left:0;right:0;margin:0;font-size:clamp(13px,3.8vw,18px)}
+#entry .sub{display:none}
+#entry #playBtn{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);margin:0}
+#entry .rowBtns{position:absolute;right:14px;bottom:calc(env(safe-area-inset-bottom) + 44px);margin:0}
+#entry .best{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 52px);margin:0;text-align:left}
+#entryInner{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;pointer-events:auto}
 .soon{font-size:11.5px;font-weight:900;letter-spacing:3px;color:#ff6a74;border:1px solid rgba(255,70,82,.65);
 border-radius:999px;padding:5px 14px;background:rgba(24,2,6,.72)}
 h1{margin:8px 0 0;font-size:clamp(46px,13.5vw,96px);line-height:.95;letter-spacing:.14em;font-weight:900;
@@ -45,9 +52,9 @@ backdrop-filter:blur(4px) saturate(1.3);-webkit-backdrop-filter:blur(4px) satura
 display:flex;align-items:center;justify-content:center;
 box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 14px 34px rgba(0,0,0,.5),0 0 12px rgba(255,40,60,.16);
 animation:playBob 2.6s ease-in-out infinite}
-@keyframes playBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes playBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
 @media (prefers-reduced-motion:reduce){#playBtn{animation:none}}
-#playBtn:active{transform:scale(.97)}
+#playBtn:active{transform:translateX(-50%) scale(.97)}
 .rowBtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .smallBtn{min-height:48px;padding:8px 18px;border-radius:13px;border:1.5px solid rgba(140,200,255,.55);
 background:rgba(6,14,30,.85);color:#d6ecff;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
@@ -100,7 +107,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 @media (max-height:720px){
  h1{font-size:clamp(38px,11.5vw,60px)} .sub{display:none} #playBtn{width:80px;height:80px;min-width:80px;min-height:80px;margin-top:12px}
  .tag{font-size:15px} .best{margin-top:8px} .rowBtns{margin-top:8px} .smallBtn{min-height:44px}
- #entry{padding-bottom:calc(env(safe-area-inset-bottom) + 88px)}
+ #entry h1{top:46.5%}
 }
 @media (min-width:700px){ .sub{font-size:16px} .panel{padding:24px 26px} }
 </style></head><body>
@@ -115,7 +122,7 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <section class="screen" id="entry"><div id="entryInner">
 <div class="soon">COMING SOON · PRIVATE TEST</div>
 <h1>STARSKULL</h1>
-<div class="tag">20 battle areas — then the skull battleship GLOIRE</div>
+<div class="tag">20 battle areas — then GLOIRE</div>
 <p class="sub">Drag to fly · lift to pause · tap FIRE</p>
 <button id="playBtn" aria-label="Play Starskull"><svg viewBox="0 0 24 24" width="38" height="38" style="margin-left:5px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="rgba(255,255,255,.85)" stroke-width="1.4" stroke-linejoin="round"/></svg></button>
 <div class="rowBtns">
@@ -1079,7 +1086,7 @@ if(mini)return;
 function drawBG(fullW){const FW=fullW?W:PW;
 ctx.fillStyle="#010204";ctx.fillRect(0,0,W,H);
 if(artReady(ART.bg)){const sc=Math.max(W/540,H/960),bw=540*sc,bh=960*sc;
-ctx.globalAlpha=.42;ctx.drawImage(ART.bg,(W-bw)/2,(H-bh)/2,bw,bh);ctx.globalAlpha=1;}
+ctx.globalAlpha=G.mode==="entry"?.24:.42;ctx.drawImage(ART.bg,(W-bw)/2,(H-bh)/2,bw,bh);ctx.globalAlpha=1;}
 const type=(G.mode==="play"||G.mode==="tender"||G.mode==="finish")?AREAS[G.area-1].type:"space";
 /* nebula wisps */
 for(let i=0;i<6;i++){const nx=FW*(.08+.18*i),ny=H*(.14+.2*i)+Math.sin(G.t*.12+i)*14;
@@ -1173,7 +1180,7 @@ if(G.area===9&&!fullW)for(let i=0;i<6;i++){
 const x=(i*83+32)%PW,y=((G.t*95+i*211)%(H+70))-35;
 ctx.fillStyle="rgba(255,155,85,.85)";ctx.beginPath();ctx.arc(x,y,2.7,0,TAU);ctx.fill();}}
 /* perspective grid floor + horizon glow (mock) */
-const horizon=H*.795;
+const horizon=(G.mode==="entry"?H*.679:H*.795);
 const hg=ctx.createLinearGradient(0,horizon-26,0,horizon+30);
 hg.addColorStop(0,"rgba(120,80,255,0)");hg.addColorStop(.5,"rgba(140,100,255,.20)");
 hg.addColorStop(1,"rgba(60,40,180,0)");ctx.fillStyle=hg;ctx.fillRect(0,horizon-26,FW,56);
@@ -1392,20 +1399,71 @@ if(G.liftPaused){ctx.fillStyle="#ffd9dc";ctx.font="900 26px system-ui";ctx.textA
 ctx.shadowColor="#ff1626";ctx.shadowBlur=16;ctx.fillText("PAUSED",W/2,H*.42);
 ctx.font="800 15px system-ui";ctx.fillStyle="#ffb9be";ctx.fillText("touch to keep flying",W/2,H*.42+30);ctx.shadowBlur=0;}}}
 function drawEntryArt(){
-const short=H<720;
-const r=Math.min(W*.30,short?H*.15:H*.175,190);
-const sx=W/2,sy=short?H*.185:H*.205;
-drawSkull(sx,sy,r,false,.85+.15*Math.sin(G.t*3),true);
-const shipY=H-(short?52:64),shipS=W>=700?1.05:.92;
-const halo=ctx.createRadialGradient(W/2,shipY,4,W/2,shipY,120*shipS);
-halo.addColorStop(0,"rgba(90,200,255,.10)");halo.addColorStop(.55,"rgba(30,110,255,.04)");halo.addColorStop(1,"rgba(0,60,255,0)");
-ctx.fillStyle=halo;ctx.beginPath();ctx.ellipse(W/2,shipY,92*shipS,38*shipS,0,0,TAU);ctx.fill();
-drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.04,false);
-/* subtle top HUD homage ticks */
-line([14,64],[W-14,64],"rgba(255,60,72,.28)",1);
-for(let i=0;i<8;i++)line([30+i*(W-60)/7,58],[30+i*(W-60)/7,70],"rgba(255,60,72,.45)",1.2);
+/* Mock proportions (measured, between-mock): skull visible 52.4%W x
+   38.1%H centred cy 26.7%H; red bar y 47.1%H w 45.4%W; twin lasers
+   x 47/53.7%W y 57-76.8%H; ship visible 27%W cy 78.5%H; grid 67.9%H;
+   glass shards round skull, red crystals + rocks mid-field. */
+const skullH=H*.381,skullW=skullH*1.048,sx=W/2,sy=H*.267;
+const halo=ctx.createRadialGradient(sx,sy,skullH*.1,sx,sy,skullH*.72);
+halo.addColorStop(0,"rgba(150,190,240,.05)");halo.addColorStop(1,"rgba(0,0,0,0)");
+ctx.fillStyle=halo;ctx.beginPath();ctx.arc(sx,sy,skullH*.72,0,TAU);ctx.fill();
+/* glass shards orbiting skull, mock positions */
+const shards=[[.20,.16,30,9],[.79,.13,26,9],[.185,.245,20,9],[.805,.285,22,9],
+[.20,.35,16,9],[.795,.335,18,9],[.285,.395,14,9],[.70,.435,26,9],[.215,.405,20,6]];
+for(let i=0;i<shards.length;i++){const d=shards[i];
+drawCell(d[3],W*d[0],H*d[1]+Math.sin(G.t*1.2+i*1.7)*3,d[2],d[2],false,G.t*.25*(i%2?1:-1)+i,.55);}
+if(artReady(ART.skull))drawArt(ART.skull,sx,sy,skullW,skullH,false);
+else drawSkull(sx,sy,skullH*.42,false,.9,true);
+/* eye flare, mock: horizontal red streak from left eye */
+const ey=sy-skullH*.045,flick=.88+.12*Math.sin(G.t*23);
+const flare=ctx.createLinearGradient(sx-skullW*.62,ey,sx+skullW*.05,ey);
+flare.addColorStop(0,"rgba(255,30,48,0)");
+flare.addColorStop(.72,"rgba(255,30,48,"+(.45*flick)+")");
+flare.addColorStop(1,"rgba(255,120,130,.65)");
+ctx.fillStyle=flare;ctx.fillRect(sx-skullW*.62,ey-1.2,skullW*.67,2.4);
+/* segmented red boss bar under skull, mock y/w */
+const bw=Math.min(W*.454,skullH*1.19),bx=sx-bw/2,by=H*.471;
+ctx.fillStyle="rgba(60,2,8,.85)";ctx.fillRect(bx,by-5,bw,10);
+ctx.strokeStyle="rgba(255,70,82,.8)";ctx.lineWidth=1.2;ctx.strokeRect(bx,by-5,bw,10);
+for(let i=0;i<28;i++){ctx.fillStyle=i%2?"rgba(255,36,56,.95)":"rgba(200,16,36,.95)";
+ctx.fillRect(bx+3+i*(bw-6)/28,by-3,(bw-6)/28-1.5,6);}
+/* mid-field decoration, mock positions: red crystals, rocks, sparks */
+const deco=[[.18,.505,24,6],[.79,.52,34,9],[.125,.595,32,9],[.195,.675,32,8],
+[.435,.64,20,6],[.59,.59,24,6],[.335,.66,13,6],[.645,.575,16,6]];
+for(let i=0;i<deco.length;i++){const d=deco[i];
+drawCell(d[3],W*d[0],H*d[1]+Math.sin(G.t+i*2.1)*2.5,d[2],d[2],false,Math.sin(G.t*.6+i)*.3,.85);}
+for(const sp of[[.365,.545],[.55,.485],[.345,.575],[.28,.545]]){
+ctx.fillStyle="rgba(255,190,200,.8)";ctx.beginPath();
+ctx.arc(W*sp[0],H*sp[1],1.6,0,TAU);ctx.fill();
+line([W*sp[0]-6,H*sp[1]],[W*sp[0]+6,H*sp[1]],"rgba(255,120,140,.45)",1);
+line([W*sp[0],H*sp[1]-6],[W*sp[0],H*sp[1]+6],"rgba(255,120,140,.45)",1);}
+/* brighter mock grid floor from horizon 67.9%H */
+{const hz=H*.679;
+for(let i=0;i<=14;i++){const f=(i-7)/7;
+line([W/2+f*W*.16,hz],[W/2+f*W*.85,H],"rgba(92,140,235,.16)",1);}
+for(let i=0;i<8;i++){const q=i/8,y=hz+q*q*(H-hz);
+line([0,y],[W,y],"rgba(92,140,235,"+(.05+q*.13)+")",1);}}
+/* diagonal red streaks, mock mid-field */
+for(const st of[[.16,.545,.24,.62],[.615,.50,.645,.525],[.72,.615,.75,.645]]){
+ctx.save();ctx.shadowColor="rgba(255,40,60,.9)";ctx.shadowBlur=7;
+line([W*st[0],H*st[1]],[W*st[2],H*st[3]],"rgba(255,70,90,.8)",2.2);ctx.restore();}
+/* ship, mock cy/width; twin lasers up from its cannons */
+const shipY=H*.80,shipS=Math.min(W*.27/124,H*.00105);
+const pool=ctx.createRadialGradient(W/2,shipY+34*shipS,4,W/2,shipY+34*shipS,105*shipS);
+pool.addColorStop(0,"rgba(90,200,255,.13)");pool.addColorStop(1,"rgba(0,60,255,0)");
+ctx.fillStyle=pool;ctx.beginPath();
+ctx.ellipse(W/2,shipY+34*shipS,88*shipS,30*shipS,0,0,TAU);ctx.fill();
+const pulse=.82+.18*Math.sin(G.t*17);
+for(const sd of[-1,1]){
+const lx0=W/2+sd*17*shipS/.87,ly0=shipY-16*shipS/.87;
+const lx1=W/2+sd*8*shipS/.87,ly1=H*.570;
+ctx.save();ctx.shadowColor="rgba(255,60,90,.9)";ctx.shadowBlur=9*pulse;
+line([lx0,ly0],[lx1,ly1],"rgba(255,120,150,"+(.75*pulse)+")",3.2);
+line([lx0,ly0],[lx1,ly1],"rgba(255,255,255,.95)",1.3);ctx.restore();
+ctx.fillStyle="rgba(255,230,240,.95)";ctx.beginPath();
+ctx.arc(lx0,ly0,3.2*pulse,0,TAU);ctx.fill();}
+drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.03,false);
 }
-
 /* ===== BOOT + TEST HOOKS ===== */
 resize();refreshEntry();show("entry");setTheme("title");
 const q=new URLSearchParams(location.search);
