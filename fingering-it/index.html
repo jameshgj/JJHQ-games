@@ -536,12 +536,20 @@ function updateSplitMerge(dt){
   else G.splitSettle=0;}
  if(G.mergeHold&&fingerList().length===2){
   var bd=blobDist();
-  if(!G.merged&&bd<=52){G.merged=true;
+  /* Merge distance (James, 28 Dec: overlap physically impossible
+     with thumbs): blob bodies are 47px radius, white rings 54px,
+     so rings touch at 108px centre-to-centre. The old 52px needed
+     thumb centres closer than two thumb pads can physically get
+     (and iOS merges/cancels touches that close). 116px = rings
+     essentially touching + a little forgiveness; lane centres in a
+     boss are ~222px apart at 430 wide, so this still needs a
+     deliberate bring-together, never an accidental trigger. */
+  if(!G.merged&&bd<=116){G.merged=true;
    tone(523,.2,0,"sine",.13,784);tone(784,.28,.1,"sine",.13,1047);
    if(navigator.vibrate)navigator.vibrate(45);
    banner("ONE BLOB!","Lift one thumb — keep the other down",60000);
    $("hint").hidden=false;setHint("One blob — lift one thumb");}
-  else if(G.merged&&bd>64&&!G.cdUntil){G.merged=false;
+  else if(G.merged&&bd>142&&!G.cdUntil){G.merged=false; /* hysteresis above the 116 merge distance */
    banner("MERGE","Bring thumbs together — overlap the blobs!",60000);
    $("hint").hidden=false;setHint("Thumbs together — overlap!");}}}
 function awaitingPlacement(){return !!(G&&(G.cdUntil||G.splitHold||G.gateHold||G.mergeHold||
@@ -1633,7 +1641,9 @@ function draw(){
    drawIdentityDisc(gd.x,gd.y,46,G.merged?"#4ade80":"#fbbf24",G.t*1.4);
    drawRainbowSphere(gd.x,gd.y-58,13+Math.sin(G.t*6)*1.6,G.t*3);
    ctx.restore();
-   pill("ONE TUBE",gd.x,gd.y-104,"rgba(251,191,36,.95)");
+   /* No ONE TUBE pill: above the ring the MERGE banner covered it
+      (James screenshot 28 Dec), below it collided with the
+      OVERLAP TO MERGE pill — banner + that pill already say it. */
    var mfl=fingerList();
    if(mfl.length===2&&!G.merged){
     var mmx=(mfl[0].x+mfl[1].x)/2,mmy=(mfl[0].y+mfl[1].y)/2;
