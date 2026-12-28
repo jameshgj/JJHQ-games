@@ -794,7 +794,7 @@ ctx.beginPath();ctx.arc(x,y,r*1.5,0,TAU);ctx.fill();
 if(detail)for(let i=0;i<7;i++){const a=i/7*TAU+.4,rr=r*(1.06+hash(i*7)*.30);
 drawCell(i%2?6:10,x+Math.cos(a)*rr,y+Math.sin(a)*rr*.95+Math.sin(G.t*1.3+i)*4,
 r*.10,r*.10,false,G.t*.3*(i%2?1:-1)+i,.45);}
-drawArt(ART.skull,x,y,w,h,flash);
+drawArt(ART.skull,x-w*.062,y,w,h,flash);/* same sprite centre correction as splash */
 /* animated eye flare over sprite eye-bar */
 const ex=x-r*.36,ey=y-r*.10,flick=.88+.12*Math.sin(G.t*23);
 const flare=ctx.createLinearGradient(x-r*1.7,ey,x+r*.2,ey);
@@ -1436,7 +1436,7 @@ poly([[0,-gs],[gs*.62,0],[0,gs],[-gs*.62,0]],"rgba(190,8,30,.30)","rgba(255,70,9
 line([-gs*.62,0],[gs*.62,0],"rgba(255,120,140,.7)",.9);
 line([0,-gs],[0,gs],"rgba(255,120,140,.55)",.9);
 ctx.restore();}
-if(artReady(ART.skull))drawArt(ART.skull,sx,sy,skullW,skullH,false);
+if(artReady(ART.skull))drawArt(ART.skull,sx-skullW*.062,sy,skullW,skullH,false);/* sprite content cx +6.2%W right of frame: offset so skull centre = screen centre exact */
 else drawSkull(sx,sy,skullH*.42,false,.9,true);
 /* eye flare, mock: long horizontal red streak from left eye */
 const ey=sy-skullH*.045,flick=.88+.12*Math.sin(G.t*23);
