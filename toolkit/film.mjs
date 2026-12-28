@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer-core';
 import fs from 'fs';
 const N=+process.argv[2]||96, fps=24, dir=process.env.FILM_DIR||'/home/claude/work/out/film';
 fs.mkdirSync(dir,{recursive:true});
-const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
+const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:3600000,
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 const p=await b.newPage();
 p.on('pageerror',e=>console.log('[pageerror]',e.message));

@@ -18,7 +18,8 @@ A phone-first puzzle game for the family site. A crowd of lifelike lemmings walk
 ## Where the work stands
 
 - Level renderer: working test harness with three worlds and several casts (`toolkit/photoreal`).
-- Lemming: path-traced Blender model (`toolkit/blend/lemming.py`). The first version had no real legs and a coat pattern built from memory. A rebuild on a skeleton, with legs, feet, a trot gait, a coat matched to photos and snow that reacts, is in progress.
+- Lemming: rebuilt on a skeleton (`toolkit/blend/rig.py`, `lemming2.py`). It has real legs and feet, a trot gait with planted feet, a coat matched to photos, and snow that carries its footprints. The first version (`lemming.py`) had no real legs and a coat pattern built from memory.
+- Still to do on the lemming: carry the fur between frames so it does not flicker in animation, bake side-view sprite frames for the game, add the other job poses (dig, climb, build, glide, guard), and check the gait against slow-motion footage.
 - Reference notes: `reference/norway-lemming.md`.
 - Mock-ups shown so far: `mocks/`.
 

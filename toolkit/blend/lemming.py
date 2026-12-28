@@ -5,7 +5,7 @@ from skimage import measure
 from scipy.spatial import cKDTree
 
 RES=int(os.environ.get("RES",700)); SPP=int(os.environ.get("SPP",48)); NHAIR=int(os.environ.get("NHAIR",120000))
-OUT=os.environ.get("OUT","/home/claude/work/out/lem_pt.png"); SEED=int(os.environ.get("SEED",3))
+OUT=os.environ.get("OUT","./out/lem_pt.png"); SEED=int(os.environ.get("SEED",3))
 VIEW=os.environ.get("VIEW","beauty")      # beauty (3/4) or side (game sprite view)
 rng=np.random.default_rng(SEED)
 

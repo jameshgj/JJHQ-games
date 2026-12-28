@@ -25,7 +25,11 @@ This branch is the shared memory for the photoreal game projects on this site. I
 See `toolkit/`.
 
 - Workspace: cloud Linux, 2 CPU cores, no GPU. Budget render time accordingly.
-- Hero art (`toolkit/blend/`): Blender as the `bpy` pip module (5.3.x), Cycles on CPU, with numpy, scipy and scikit-image. Body from signed-distance shapes, meshed with marching cubes, fur as hair curves with the Principled Hair shader, OIDN denoise. About 40 s for a 560 px test, about 6 min for a 960 px still with 220,000 hairs.
+- Hero art (`toolkit/blend/`): Blender as the `bpy` pip module (5.3.x), Cycles on CPU, with numpy, scipy and scikit-image. Fur is hair curves with the Principled Hair shader, OIDN denoise. A 720 px test with 110,000 hairs takes about 90 s; a 1280 px still with 320,000 hairs takes over ten minutes.
+  - `rig.py` (numpy only): the skeleton with real bone lengths, a trot gait as a function of stride phase, two-bone IK that keeps feet planted, the body as signed-distance shapes hung on the bones, paws modelled finger by finger, and the list of past footprints. Run it alone for a stick-figure check of the gait.
+  - `lemming2.py`: meshes the body with marching cubes, grows and colours the fur, builds snow that carries the footprints, loose snow and grass stems, then renders. `VIEW=xray` gives the labelled anatomy view with the skeleton inside. `PHI` picks the moment in the stride.
+  - `walk.sh`: renders the anatomy view through one stride and makes a looping clip.
+  - `lemming.py` is the first, legless version. Keep it only as a record.
 - Level look (`toolkit/photoreal/`): WebGL2 cutaway. The level is a 2D mask turned into signed-distance textures, ray-marched as a slab with depth, soft shadows, procedural materials, HDR with bloom and tone mapping. Phone portrait first (9:19.5).
 - Headless renders (`toolkit/shoot.mjs`, `toolkit/film.mjs`): Chrome for Testing driven by puppeteer-core with SwiftShader, tiled rendering, then ffmpeg for clips. `toolkit/examples/` has sample job files.
 - Real-time fur shaders in WebGL top out at toy-like. Path-trace the animals and bake them to sprites.
@@ -34,8 +38,28 @@ See `toolkit/`.
 - `shoot.mjs` and `film.mjs` take `PAGE=<path to a harness index.html>`; the default is the cutaway renderer. Any harness page exposes `window.__ready` and `window.__render(job)`.
 - In-game plan: bake materials at load, update the distance field locally when the terrain changes, animals as baked sprite atlases, deterministic simulation, and a solver bot that proves every level can be beaten.
 
+## Setting up the toolkit in a fresh workspace
+
+```
+pip install --break-system-packages bpy scikit-image scipy numpy pillow
+cd toolkit && npm install            # puppeteer-core; needs Chrome at /usr/bin/google-chrome or CHROME=/path
+mkdir -p out
+python3 blend/rig.py                                             # stick-figure gait check, writes gait_check.png
+VIEW=xray RES=1400 SPP=48 OUT=out/anatomy.png python3 blend/lemming2.py
+RES=720 SPP=24 NHAIR=110000 OUT=out/test.png python3 blend/lemming2.py        # trail shot, about 90 s
+CAM=low PHI=0.04 RES=1280 SPP=56 NHAIR=300000 OUT=out/low.png python3 blend/lemming2.py
+node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # WebGL level renderer
+```
+
+`BORDER=x0,x1,y0,y1` renders only part of the frame at full detail, which is the quick way to check a face or a paw.
+
 ## Gotchas
 
+- Model the body under the coat, not the silhouette. A furry animal's skin is far slimmer than its outline; get the skin and bones to real size, then add fur length. Building the outline as the body leaves no room for legs.
+- Never model a coat pattern from memory. The first lemming had the wrong pattern until real photos were looked at.
+- Keep the sun at least 40 degrees off the lens axis. Front light makes fur and snow look flat and hides the shadow.
+- Heavy subsurface scattering on snow wipes out footprints and grain. Keep the scatter radius small.
+- A long coat hides the legs from the side, as on the real animal. Use the anatomy view to check the limbs, and pick a mid-step pose so a paw shows.
 - Blender 5.3: `scene.cycles_curves.shape` must be `'THICK'`.
 - Do not send the owner's name or handle to outside sites, for example in a User-Agent string.
 - Scripted calls to Wikimedia get rate-limited. Use the browser.
