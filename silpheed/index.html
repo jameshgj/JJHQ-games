@@ -6,7 +6,7 @@
 <meta name="description" content="Coming soon: wireframe polygon vertical shooter. 20 battle areas plus the skull battleship Gloire, tender weapon choices for each wing.">
 <meta property="og:title" content="COMING SOON — Starskull">
 <meta property="og:description" content="Wireframe polygon shooter: 20 areas, then the skull battleship Gloire.">
-<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-side.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
+<meta property="og:image" content="https://wsrv.nl/?url=jameshgj.github.io%2FJJHQ-games%2Fsilpheed%2Fpromo-2026-12-27-starskull-final.svg%3Fv%3D1&amp;output=png&amp;w=1200&amp;h=630">
 <meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="COMING SOON — Starskull: 20 battle areas, then the skull Gloire">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://jameshgj.github.io/JJHQ-games/silpheed/">
@@ -83,6 +83,18 @@ font-size:22px;font-weight:900;letter-spacing:2.5px;cursor:pointer;box-shadow:0 
 .ghostBtn{margin-top:10px;width:100%;min-height:50px;border-radius:14px;border:1.5px solid rgba(140,200,255,.5);
 background:rgba(8,16,34,.7);color:#d6ecff;font-family:inherit;font-size:16px;font-weight:900;cursor:pointer}
 .ghostBtn:active{transform:scale(.98)}
+/* Pause menu: clipped-corner wireframe buttons in the game's own
+   red/cyan language, STARSKULL above PAUSED (present in markup). */
+#pause .panel{background:linear-gradient(180deg,rgba(16,4,10,.96),rgba(3,6,16,.97));
+border:1.5px solid rgba(255,70,82,.65);border-radius:6px;
+clip-path:polygon(18px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 18px)}
+#pause .bigBtn,#pause .ghostBtn{border-radius:0;letter-spacing:2.5px;text-transform:uppercase;
+clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+#pause .bigBtn{background:linear-gradient(90deg,rgba(150,12,26,.95),rgba(70,4,14,.95) 60%,rgba(30,8,30,.95));
+border:2px solid #ff4652;box-shadow:0 0 24px rgba(255,40,60,.45),inset 0 0 18px rgba(255,70,82,.25)}
+#pause .ghostBtn{background:linear-gradient(90deg,rgba(10,26,52,.92),rgba(6,12,28,.92));
+border:1.5px solid rgba(108,200,255,.55);color:#d6ecff}
+#pause .ghostBtn:active,#pause .bigBtn:active{transform:scale(.98)}
 #banner{position:absolute;left:0;top:53%;z-index:8;text-align:center;pointer-events:none;opacity:0;
 transition:opacity .18s,transform .18s;transform:scale(.92);padding:0 8px}
 #banner.on{opacity:1;transform:scale(1)}
@@ -1069,6 +1081,30 @@ ctx.beginPath();ctx.arc(r.x,r.y,3.1,0,TAU);ctx.fillStyle="#ff2438";ctx.fill();}}
    Gloire keeps the mock skull, mounted as the prow of the giant
    blue/red winged battleship from the original AREA 20 shot. */
 function bossFacet(x,y,pts,fill,edge){poly(P(x,y,pts),fill,edge,1.4);}
+/* Richer hulls (final pass): clipped dither speckle + top-light/bottom
+   shade + deck seams over the flat facets, echoing the originals'
+   dithered armour. Deterministic hash — no flicker between frames. */
+function bossDither(x,y,pts,cols,n,seed){ctx.save();ctx.beginPath();
+pts.forEach((q,i)=>i?ctx.lineTo(x+q[0],y+q[1]):ctx.moveTo(x+q[0],y+q[1]));
+ctx.closePath();ctx.clip();
+let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
+for(const q of pts){mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);
+mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1]);}
+const g=ctx.createLinearGradient(0,y+mny,0,y+mxy);
+g.addColorStop(0,"rgba(255,255,255,.22)");g.addColorStop(.42,"rgba(255,255,255,0)");
+g.addColorStop(1,"rgba(0,0,0,.45)");ctx.fillStyle=g;
+ctx.fillRect(x+mnx,y+mny,mxx-mnx,mxy-mny);
+for(let i=0;i<n;i++){const px=x+mnx+hash(seed+i*3.7)*(mxx-mnx),
+py=y+mny+hash(seed+i*7.3+9)*(mxy-mny),sz=1.5+hash(seed+i*1.3)*2.7;
+ctx.fillStyle=cols[i%cols.length];ctx.fillRect(px,py,sz,sz*.72);}
+ctx.strokeStyle="rgba(0,0,0,.30)";ctx.lineWidth=1;
+for(let i=1;i<5;i++){const yy=y+mny+(mxy-mny)*i/5;
+ctx.beginPath();ctx.moveTo(x+mnx,yy);ctx.lineTo(x+mxx,yy);ctx.stroke();}
+ctx.restore();}
+function bossGreebles(x,y,list,f,edge){for(const q of list)
+bossFacet(x+q[0],y+q[1],[[-q[2]/2,-q[3]/2],[q[2]/2,-q[3]/2],
+[q[2]/2,q[3]/2],[-q[2]/2,q[3]/2]],
+f?"#fff":"rgba(8,12,26,.55)",f?"#fff":edge);}
 function drawBossCore(x,y,r,f){const cg=ctx.createRadialGradient(x,y,1,x,y,r);
 cg.addColorStop(0,"#fff2f2");cg.addColorStop(.45,"#ff2438");
 cg.addColorStop(1,"rgba(255,0,32,0)");ctx.fillStyle=cg;
@@ -1095,6 +1131,10 @@ bossFacet(x,y,[[148,-34],[96,-58],[38,-66],[0,-30],[70,-6],[128,8]],
 f?"#fff":"rgba(140,24,36,.88)",f?"#fff":"rgba(255,150,158,.7)");
 bossFacet(x,y,[[-128,8],[-70,-6],[0,26],[70,-6],[128,8],[84,58],[30,64],[-30,64],[-84,58]],
 f?"rgba(255,255,255,.85)":"rgba(64,10,18,.92)",f?"#fff":"rgba(255,120,130,.55)");
+if(!f)bossDither(x,y,hull,["rgba(255,130,140,.20)","rgba(0,0,0,.32)",
+"rgba(255,196,150,.15)","rgba(120,180,255,.10)"],300,11);
+bossGreebles(x,y,[[-118,-18,26,12],[118,-18,26,12],[-72,2,20,10],[72,2,20,10],
+[-38,-44,18,9],[38,-44,18,9]],f,"rgba(255,150,158,.55)");
 /* armour panel seams + portholes */
 for(let i=-5;i<=5;i++){if(!i)continue;
 line([x+i*26,y-52+Math.abs(i)*7],[x+i*30,y+50-Math.abs(i)*5],
@@ -1133,6 +1173,9 @@ bossFacet(x,y,[[sd*18,-44],[sd*86,-58],[sd*122,-18],[sd*108,34],[sd*58,52],[sd*2
 f?"rgba(255,244,230,.92)":"rgba(150,74,30,.94)",f?"#fff":"#ff9a5c");
 bossFacet(x,y,[[sd*86,-58],[sd*122,-18],[sd*74,-2],[sd*52,-30]],
 f?"#fff":"rgba(232,130,52,.85)",f?"#fff":"rgba(255,210,170,.75)");
+if(!f)bossDither(x,y,[[sd*18,-44],[sd*86,-58],[sd*122,-18],[sd*108,34],
+[sd*58,52],[sd*24,26],[sd*52,-6],[sd*30,-30]],
+["rgba(255,190,130,.22)","rgba(0,0,0,.30)","rgba(255,230,190,.14)"],150,sd*7+31);
 for(let i=0;i<4;i++){ctx.fillStyle="rgba(255,220,160,.92)";
 ctx.fillRect(x+sd*(58+i*16)-2.5,y+18-i*13,5,3);}}
 bossFacet(x,y,[[-34,-30],[34,-30],[46,22],[20,52],[-20,52],[-46,22]],
@@ -1146,6 +1189,8 @@ ctx.fillStyle="#ffb060";ctx.fill();
 /* satellite launch bays */
 for(const sd of[-1,1])bossFacet(x+sd*40,y+44,[[-11,-7],[11,-7],[7,9],[-7,9]],
 f?"#fff":"rgba(60,40,54,.97)",f?"#fff":"#ff9a5c");
+bossGreebles(x,y,[[-88,-34,22,11],[88,-34,22,11],[-64,30,18,9],[64,30,18,9]],
+f,"rgba(255,201,160,.6)");
 drawBossCore(x,y+4,16,f);ctx.restore();
 drawBossSats(b,f,112,66);}
 function drawGerdi(b,f){const x=b.x,y=b.y;
@@ -1158,6 +1203,11 @@ bossFacet(x,y,[[-76,-16],[-38,-34],[-30,30],[-56,52]],
 f?"#fff":"rgba(96,54,150,.88)",f?"#fff":"rgba(201,138,255,.65)");
 bossFacet(x,y,[[76,-16],[38,-34],[30,30],[56,52]],
 f?"#fff":"rgba(80,44,128,.9)",f?"#fff":"rgba(201,138,255,.65)");
+if(!f)bossDither(x,y,[[-52,-72],[52,-72],[76,-16],[56,52],[24,72],
+[-24,72],[-56,52],[-76,-16]],
+["rgba(215,170,255,.20)","rgba(0,0,0,.32)","rgba(255,210,160,.12)"],240,47);
+bossGreebles(x,y,[[-58,-40,16,22],[58,-40,16,22],[-62,18,14,18],[62,18,14,18]],
+f,"rgba(201,138,255,.6)");
 for(let i=0;i<8;i++){ctx.fillStyle=i%3?"rgba(255,196,96,.9)":"rgba(190,240,255,.9)";
 ctx.fillRect(x-44+(i%4)*26,y-58+Math.floor(i/4)*13,6,3.4);}
 /* hangar mouth with lit interior + doors by variant */
@@ -1194,6 +1244,13 @@ bossFacet(x,y,[[-118,26],[-34,-8],[0,44],[-52,72]],
 f?"#fff":"rgba(24,96,128,.9)",f?"#fff":"rgba(108,232,255,.6)");
 bossFacet(x,y,[[118,26],[34,-8],[0,44],[52,72]],
 f?"#fff":"rgba(16,76,104,.92)",f?"#fff":"rgba(108,232,255,.6)");
+if(!f)bossDither(x,y,[[0,-84],[88,-30],[118,26],[52,72],[-52,72],
+[-118,26],[-88,-30]],
+["rgba(170,240,255,.20)","rgba(0,0,0,.32)","rgba(255,210,160,.10)"],260,63);
+for(const q of [[-88,-30],[88,-30],[-118,26],[118,26],[0,72],[-52,72],[52,72]])
+line([x,y-2],[x+q[0],y+q[1]],f?"#fff":"rgba(170,240,255,.28)",1);
+bossGreebles(x,y,[[-58,-38,20,10],[58,-38,20,10],[-34,52,18,9],[34,52,18,9]],
+f,"rgba(168,240,255,.6)");
 for(const sd of[-1,1]){ /* side laser cannons angled down-out */
 bossFacet(x+sd*96,y+30,[[-16,-12],[16,-12],[11,13],[-11,13]],
 f?"#fff":"rgba(30,80,110,.97)",f?"#fff":"#a8f0ff");
@@ -1207,38 +1264,50 @@ f?"#fff":"rgba(255,90,80,.5)","#ff8a92",1.5);
 ctx.beginPath();ctx.arc(mx,y+78,3.6,0,TAU);ctx.fillStyle="#ff3348";ctx.fill();}
 drawBossCore(x,y-2,17,f);
 drawBossSats(b,f,126,72);}
-function drawGloireHull(b,f){const x=b.x,y=b.y+6,r=b.r;
-/* giant winged battleship behind the skull — original AREA 20:
-   wide blue hull, red trim, long cannons angled down-out */
+function r0(b){return b.r*.18;}
+function drawGloireHull(b,f){const x=b.x,y=b.y+16,r=b.r*1.14;
+/* Giant winged battleship BEHIND the skull — original AREA 20:
+   layered blue feather-wings with red trim sweeping out past the
+   skull, turret rows and long cannons angled down-out. The skull
+   (drawn after, r*.52) is the prow; no slab covers the face. */
+/* central layered deck connecting wings behind skull prow */
+for(let i=0;i<3;i++){const dw=r*(.62-i*.13),dy=-r*.52+i*r*.30;
+bossFacet(x,y,[[-dw,dy],[dw,dy],[dw*.78,dy+r*.34],[-dw*.78,dy+r*.34]],
+f?"rgba(235,242,255,.9)":`rgba(${30+i*16},${52+i*18},${160-i*12},.96)`,f?"#fff":"#ff5560");}
 for(const sd of[-1,1]){
-bossFacet(x,y,[[sd*r*.28,-r*.52],[sd*r*1.02,-r*.38],[sd*r*1.24,-r*.02],
-[sd*r*1.02,r*.34],[sd*r*.52,r*.46],[sd*r*.30,r*.10]],
-f?"rgba(235,242,255,.9)":"rgba(26,44,140,.95)",f?"#fff":"#ff5560");
-bossFacet(x,y,[[sd*r*.52,-r*.46],[sd*r*1.02,-r*.38],[sd*r*.84,-r*.04],[sd*r*.44,-r*.10]],
-f?"#fff":"rgba(52,84,210,.85)",f?"#fff":"rgba(255,150,158,.75)");
-bossFacet(x,y,[[sd*r*.30,r*.10],[sd*r*.52,r*.46],[sd*r*.86,r*.30],[sd*r*.60,r*.02]],
-f?"#fff":"rgba(16,28,96,.92)",f?"#fff":"rgba(255,120,130,.6)");
+for(let k=2;k>=0;k--){const yo=-r*.34+k*r*.27,tip=r*(1.22-k*.06);
+const wing=[[sd*r*.08,yo],[sd*r*.78,yo-r*.10],[sd*tip,yo+r*.10],
+[sd*r*1.06,yo+r*.30],[sd*r*.82,yo+r*.22],[sd*r*.66,yo+r*.38],
+[sd*r*.44,yo+r*.30]];
+bossFacet(x,y,wing,f?"rgba(235,242,255,.9)":
+["rgba(38,66,190,.96)","rgba(26,46,150,.96)","rgba(16,30,110,.97)"][k],
+f?"#fff":"#ff5560");
+if(!f)bossDither(x,y,wing,["rgba(150,200,255,.22)","rgba(0,0,0,.34)",
+"rgba(255,120,130,.16)","rgba(255,210,160,.12)"],170,sd*13+k*29+71);
+line([x+sd*r*.40,y+yo+r*.02],[x+sd*tip*.96,y+yo+r*.10],
+f?"#fff":"rgba(255,150,158,.65)",1.4);}
 for(let i=0;i<5;i++){ctx.fillStyle=i%2?"rgba(255,196,96,.92)":"rgba(160,228,255,.92)";
-ctx.fillRect(x+sd*(r*.52+i*r*.13)-3,y+r*.16+((i%2)*r*.07),6,3.6);}
-/* long cannon angled down-out, original silhouette */
-line([x+sd*r*.78,y+r*.26],[x+sd*r*1.22,y+r*.86],f?"#fff":"#ff5560",7);
-line([x+sd*r*.78,y+r*.26],[x+sd*r*1.22,y+r*.86],f?"#fff":"#ffd9dc",2.4);
-bossFacet(x+sd*r*.74,y+r*.22,[[-19,-14],[19,-14],[13,15],[-13,15]],
-f?"#fff":"rgba(40,58,120,.97)",f?"#fff":"#b9dcff");}
+ctx.fillRect(x+sd*(r*.56+i*r*.15)-3,y+r*.30+((i%2)*r*.08),6,3.6);}
+/* turret row along the wing + long cannons down-out */
+for(let i=0;i<3;i++){const tx=x+sd*r*(.58+i*.22),ty=y+r*(.06+i*.10);
+bossFacet(tx,ty,[[-16,-11],[16,-11],[11,12],[-11,12]],
+f?"#fff":"rgba(74,104,196,.97)",f?"#fff":"#b9dcff");
+ctx.beginPath();ctx.arc(tx,ty,5,0,TAU);ctx.fillStyle="#ff4652";ctx.fill();
+line([tx,ty+8],[tx+sd*r*.16,ty+r*.38],f?"#fff":"#ff5560",i===2?7:5);
+line([tx,ty+8],[tx+sd*r*.16,ty+r*.38],f?"#fff":"#ffd9dc",2);}}
 /* keel under the skull jaw only — never a slab over the face */
-bossFacet(x,y,[[-r*.30,r*.34],[r*.30,r*.34],[r*.20,r*.66],[-r*.20,r*.66]],
-f?"rgba(235,242,255,.88)":"rgba(20,34,112,.94)",f?"#fff":"rgba(255,120,130,.8)");
-for(const sd of[-1,1]){ /* wing panel seams + second armour layer */
-bossFacet(x,y,[[sd*r*.62,-r*.30],[sd*r*1.08,-r*.20],[sd*r*.96,r*.10],[sd*r*.58,-r*.02]],
-f?"#fff":"rgba(70,110,235,.55)",f?"#fff":"rgba(255,170,178,.6)");
-for(let i=0;i<4;i++)line([x+sd*r*(.44+i*.18),y-r*.34+i*r*.05],
-[x+sd*r*(.52+i*.17),y+r*.30-i*r*.04],f?"#fff":"rgba(255,140,150,.4)",1.1);}}
+const keel=[[-r*.20,r*.28],[r*.20,r*.28],[r*.13,r*.80],[-r*.13,r*.80]];
+bossFacet(x,y,keel,f?"rgba(235,242,255,.88)":"rgba(20,34,112,.95)",
+f?"#fff":"rgba(255,120,130,.8)");
+if(!f)bossDither(x,y,keel,["rgba(150,200,255,.22)","rgba(0,0,0,.34)"],70,97);
+for(let i=-1;i<=1;i++){ctx.fillStyle="rgba(255,196,96,.92)";
+ctx.fillRect(x+i*r*.11-3,y+r*.58,6,3.6);}}
 function drawBoss(b,mini){const f=b.flash>0;ctx.save();
 if(b.fam==="Gloire"){
 if(b.beamWarn>0){ctx.save();ctx.setLineDash([7,9]);
 line([b.x-b.r*.38,b.y-b.r*.10],[b.beamX,H],"rgba(255,80,92,.75)",2);ctx.restore();}
 drawGloireHull(b,f);
-drawSkull(b.x,b.y,b.r*.82,f,.8+.2*Math.sin(G.t*5),true);
+drawSkull(b.x,b.y-r0(b),b.r*.44,f,.8+.2*Math.sin(G.t*5),true);
 if(b.beamT>0){const ex=b.x-b.r*.38,ey=b.y-b.r*.10;
 const gr=ctx.createLinearGradient(ex,ey,b.beamX,H);
 gr.addColorStop(0,"rgba(255,238,238,.96)");gr.addColorStop(.25,"rgba(255,60,75,.75)");
