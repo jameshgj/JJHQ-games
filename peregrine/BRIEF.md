@@ -20,6 +20,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Decided
 
 - Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
+- Real hardware (29 Dec): nothing is called ready until it has drawn correctly on a real Apple graphics chip (the `#gpucheck` run on the Mac, STATUS). Headless tests alone are not enough. James is asked first for a ten-second look, not a full test.
 - Rounds (29 Dec): the private page is the "current production" demo. James is told once when a round is merged, tested and ready there, not piece by piece. This round: the rendering upgrade plus the first enemy flight.
 - Narrow gates (29 Dec): on edge, over or round all pass; wings level into a gate narrower than the span loses the ship. Flagged to James as harsh; his to soften.
 - View: close chase, behind and just above the ship (picked 29 Dec from mock A). The raised view goes once the chase view plays.
@@ -36,6 +37,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Where it stands
 
+- **Round 1 does not draw on James's iPhone** (29 Dec, 15:10): a black square hides the ship. It reproduces on his MacBook's Apple M2 chip; a fix is in hand (see STATUS). Everything below describes the build as it runs in our tests.
 - Round 1 is on the private page (29 Dec, 14:55), which James tests as the "current production" demo. The main button starts the chase view: a 13.2 m ship flown with height and roll down a canyon built to its size (floor about 105 m, walls about 75 m), with rock damaging the part it touches and a damage picture on the HUD.
 - Rock: house-sized angular blocks as 3D meshes (a kit of eight, about 5,200 placed), V-shaped walls with rubble and ledges, two gates that are one giant block split in two. What is drawn is what is hit, within about 1 m.
 - Enemies in the chase view: one kind so far, the scout, a 3D mesh with generated art. Two flights of three: a head-on pass, an Immelmann behind the player, gun runs from behind that a hard break beats, an overshoot and a weave; then a split-S entry from above the rim. Both come after the second gate; the first 37 s have no enemies.
@@ -47,7 +49,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## In hand
 
-- Nothing is running. James is testing round 1.
+- The black square on Apple graphics chips: a helper is finding the source on the M2, making every shader safe and adding guards. The game chat then runs the fixed build on the M2 itself before telling James.
 
 ## Next, in this order unless James says otherwise
 
