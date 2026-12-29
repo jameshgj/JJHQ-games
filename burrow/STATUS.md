@@ -4,12 +4,12 @@ Last updated: 2026-12-28
 
 ## What it is
 
-A phone-first puzzle game for the family site. A crowd of lifelike lemmings walks blindly through a snow-burrow world shown as a cutaway, and the player hands out jobs so that enough of them reach the exit. It is an original game. "Burrow" is the working title and James has not confirmed it yet.
+A phone-first puzzle game for the family site. A crowd of small upright lemmings, cute but with real fur and light, walks blindly through a snow-burrow world shown as a cutaway, and the player hands out jobs so that enough of them reach the exit. It is an original game. "Burrow" is the working title and James has not confirmed it yet.
 
 ## Decisions so far
 
 - Look: the cutaway burrow (look A of the first three mock-ups), now in a snow and tundra setting.
-- Cast: the Norway lemming, the real animal, rendered photoreal. Rabbit variants are parked.
+- Cast: changed 2026-12-28. James found the lifelike four-legged lemming silly once it was doing the jobs, falling above all. The cast is now an upright storybook lemming of our own design, with the same path-traced fur and the Norway lemming's coat (`toolkit/blend/lemkin.py`). Three versions were sent (A closest to the real animal, B storybook, C full cartoon charm, mock-up 18); the level mock-ups use B until he picks. The lifelike four-legged lemming moves to the second game idea, `lemming-run/`. Other casts follow the same rule: real fur and light, upright and cute.
 - Jobs, with our own names: Guard, Dig, Tunnel, Slant, Climb, Glide, Build. A timed-blast eighth job is proposed and not decided.
 - V1: one playable level first, solver-checked levels with three medals, rewind, slow-time touch controls, a field-guide card per animal, original sound, offline play.
 - V2: two-player co-op and the level editor. Daily level and replay races probably V2 as well.
@@ -17,6 +17,7 @@ A phone-first puzzle game for the family site. A crowd of lifelike lemmings walk
 
 ## Where the work stands
 
+- Upright lemming: eight job poses baked as sprites for version B (`sprites/upright/`: walkA, walkM, walkB, guard, fall, float, dig, build; 384 by 480, feet 86 percent of the way down the frame, 44 rig units across; one rig unit is 1.25 level units). Mock-ups 19 to 22 show them in the level and on the game screen. There is no climb pose yet: with a head this size the arms cannot reach a wall in front of it. Faces are simple, the mouth is a soft dark line, and nothing is animated between poses.
 - Terrain rebuilt 2026-12-28 after James said it was not up to the lemming's standard. It is now a path-traced cutaway (`toolkit/blend/terrain.py`): a layered snowpack lying on tundra ground, with the level's tunnels carved through both. The lower gallery runs along the ground under the snow, as real lemming runs do. Blue refrozen ice is what cannot be dug in the snow; boulders and bedrock in the earth. Dead grass mat, roots, stones, a pool, the twig stair and the red door are real geometry. Mock-ups 14 to 17.
 - The bare terrain renders, without lemmings, are in `plates/`: `level1-terrain-whole.jpg` is the whole level (480 by 1040 units at 1075 by 2329) and `level1-terrain-close.jpg` is the view rectangle x 60, y 129, 218 by 472.5 units at the same pixel size.
 - Known weak spots in the terrain: the ice still looks a little soapy, the inside of the snow tunnels is smoother than the ground, the skyline is soft, and nothing is animated (no drifting snow, no water movement).
@@ -43,7 +44,8 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 
 ## Open items (James's call)
 
-- Does the rebuilt terrain pass? Snow over tundra ground replaced the blue ice world; he was offered the choice and has not answered.
+- Which upright lemming: A, B, C, or between two?
+- Does the rebuilt terrain pass? He has not objected to the snow over tundra ground and called the standard of design good.
 - Whole level on screen with pinch to zoom, or a closer camera that scrolls?
 - Is "Burrow" the name?
 - Add the timed-blast job?

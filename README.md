@@ -12,7 +12,8 @@ This branch is the shared memory for the photoreal game projects on this site. I
 
 ## What good looks like
 
-- Photoreal means lifelike: real anatomy, lighting, shadow and texture. Toy-like or cartoony is a miss. His kids should learn the real animal from the game.
+- Photoreal means lifelike: real anatomy, lighting, shadow and texture. Toy-like or cartoony rendering is a miss. His kids should learn the real animal from the game.
+- Realism of rendering is not the same as realism of body plan. On 2026-12-28 James saw the lifelike four-legged lemming doing puzzle jobs (dropping down a shaft, drifting, building) and called it stupid-looking and odd. For a puzzle game with jobs he wants the same real fur and light on an upright, cute character in the spirit of animated-film animals, of our own design. Lifelike four-legged animals belong in a game whose play is their natural movement. Other casts follow the same rule.
 - Look at real reference before modelling. The image search tool returns titles only, so open photo pages in the browser, enlarge them into contact sheets and screenshot them. Write what you saw into the game's `reference/` notes. Do not copy photos into the repo.
 - Build animals skeleton first: bones, legs and feet, then skin, then fur. Animation uses the animal's real gait with feet planted, and the ground reacts (prints, contact shadows, kicked-up snow or soil).
 - Machines follow the same rule: structure first (frame, tanks, engines, hard points), then hull, then surface (tiles, blankets, markings, wear). Light them the way the real place is lit, and let the ground react (shadows that soften with height, scars, dust).
@@ -34,6 +35,8 @@ See `toolkit/`.
   - `VIEW=sprite` renders the game sprite: pure side view, transparent background, lit like the snow level. `sprites.sh` bakes a whole stride. Fur is defined once on a rest pose and carried with the skin (`FURCACHE` stores it), so every hair keeps its place between frames and the coat does not flicker.
   - `compose_level.py` drops baked sprites into a level render for mock-ups; `floors.mjs` asks the level for floor heights. This is a mock-up tool, not the game engine.
   - `lemming.py` is the first, legless version. Keep it only as a record.
+- Upright character (`toolkit/blend/lemkin.py`): the storybook lemming. A signed-distance body posed from a small pose table (arms by where the wrist goes, legs by where the ankle goes), marched to a mesh, with the same hair-curve fur as the lifelike animal and the Norway lemming's coat laid out for an upright body. `CUTE` runs from 0 (real proportions standing up) to 1 (very large head and eyes). `VIEW=lineup` renders the three versions side by side; `VIEW=sprite POSE=...` bakes a job pose (`kin_sprites.sh` bakes the set); `compose_kin.py` places them in a terrain render.
+- Chase view for an into-the-screen game (`toolkit/blend/run_scene.py`): builds the lifelike four-legged lemming several times at different points of its stride, straight from `lemming2.py`, and sets the animals along a trodden trail on a snowfield that is meshed as a fan following the view, so detail is even from the nearest snow to the horizon.
 - Level terrain, path-traced (`toolkit/blend/terrain.py`): the cutaway is built from the level's own mask, so sprites placed by the game's maths still line up. `export_level.mjs` saves the mask textures; marching cubes turns them into a slab with depth, with tunnels that round off at the back. Ground materials are free scanned textures at true scale (1 level unit is 4 mm, a lemming is 35 units), box-projected, with real displacement; one material blends snow, ice, litter, soil layers, boulders and bedrock by where each point is. Stones, roots, grass and crumbs are scattered as real geometry. Light is a photographed winter sky plus a sun lamp and a soft bounce on the earth. The camera is the game's camera; `VIEW="x,y,w,h"` renders any rectangle of the level and `H=0.5` builds a finer mesh for close-ups. A whole level at 1075 by 2330 and 22 samples takes about 25 minutes.
   - `fetch_assets.py` downloads the textures and sky from Poly Haven (CC0) into `toolkit/assets/`, which is not committed.
   - `compose_game.py` places baked sprites in a terrain render for mock-ups and writes where the marked ones landed; `make_boards.py` refits the design-canvas game screens to new art.
@@ -89,6 +92,12 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 - Keep tunnel floors level for the front 24 units of depth and start the cove behind that. Sprites walk in lanes 5 to 20 units deep, where the sun still reaches.
 - Scattered objects must land in the same place in every view. Draw all the random numbers for a candidate before testing whether it is in view.
 - Filmic tone curves squeeze whites together. Do not rely on brightness to separate snow surfaces; use shadow and shape.
+- A big-headed character cannot reach above or in front of its own head. Poses that need raised arms read better with the arms flung out to the sides, and a carried prop has to be held low or to one side.
+- Sprites of an upright character look best turned about 25 degrees toward the camera, so both eyes show; a pure profile loses the face.
+- Pale fur on sunlit snow has little contrast. Keep the pale cream for the face and throat and give the belly and sides more colour.
+- Seen from directly behind and above, a running animal is a furry ball. Run the trail diagonally near the camera and put one animal side-on in the foreground so the species reads.
+- Water seen at a grazing angle mirrors the pale horizon and reads as ice. Roughen it and darken its body colour if it has to read as open water.
+- A ground mesh on a regular grid is either too coarse far away or too heavy near the camera. Mesh it as a fan from the camera with row spacing that grows with the square of the distance.
 - Blender 5.3: `scene.cycles_curves.shape` must be `'THICK'`.
 - Do not send the owner's name or handle to outside sites, for example in a User-Agent string.
 - Scripted calls to Wikimedia get rate-limited. Use the browser.
@@ -116,6 +125,7 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 
 - `burrow/`: photoreal lemming digging game. See `burrow/STATUS.md`.
 - `peregrine/`: photoreal into-the-screen shooter over real places in the solar system. See `peregrine/STATUS.md`.
+- `lemming-run/`: an idea so far. Lifelike lemmings running through their habitat, seen from behind, with lemming-style jobs. See `lemming-run/STATUS.md`.
 
 ## Keeping this current
 
