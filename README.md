@@ -33,6 +33,10 @@ See `toolkit/`.
   - `VIEW=sprite` renders the game sprite: pure side view, transparent background, lit like the snow level. `sprites.sh` bakes a whole stride. Fur is defined once on a rest pose and carried with the skin (`FURCACHE` stores it), so every hair keeps its place between frames and the coat does not flicker.
   - `compose_level.py` drops baked sprites into a level render for mock-ups; `floors.mjs` asks the level for floor heights. This is a mock-up tool, not the game engine.
   - `lemming.py` is the first, legless version. Keep it only as a record.
+- Level terrain, path-traced (`toolkit/blend/terrain.py`): the cutaway is built from the level's own mask, so sprites placed by the game's maths still line up. `export_level.mjs` saves the mask textures; marching cubes turns them into a slab with depth, with tunnels that round off at the back. Ground materials are free scanned textures at true scale (1 level unit is 4 mm, a lemming is 35 units), box-projected, with real displacement; one material blends snow, ice, litter, soil layers, boulders and bedrock by where each point is. Stones, roots, grass and crumbs are scattered as real geometry. Light is a photographed winter sky plus a sun lamp and a soft bounce on the earth. The camera is the game's camera; `VIEW="x,y,w,h"` renders any rectangle of the level and `H=0.5` builds a finer mesh for close-ups. A whole level at 1075 by 2330 and 22 samples takes about 25 minutes.
+  - `fetch_assets.py` downloads the textures and sky from Poly Haven (CC0) into `toolkit/assets/`, which is not committed.
+  - `compose_game.py` places baked sprites in a terrain render for mock-ups and writes where the marked ones landed; `make_boards.py` refits the design-canvas game screens to new art.
+  - The earlier WebGL look below is now the layout and mask source, and the fast preview.
 - Level look (`toolkit/photoreal/`): WebGL2 cutaway. The level is a 2D mask turned into signed-distance textures, ray-marched as a slab with depth, soft shadows, procedural materials, HDR with bloom and tone mapping. Phone portrait first (9:19.5).
 - Headless renders (`toolkit/shoot.mjs`, `toolkit/film.mjs`): Chrome for Testing driven by puppeteer-core with SwiftShader, tiled rendering, then ffmpeg for clips. `toolkit/examples/` has sample job files.
 - Real-time fur shaders in WebGL top out at toy-like. Path-trace the animals and bake them to sprites.
@@ -53,6 +57,12 @@ VIEW=xray RES=1400 SPP=48 OUT=out/anatomy.png python3 blend/lemming2.py
 RES=720 SPP=24 NHAIR=110000 OUT=out/test.png python3 blend/lemming2.py        # trail shot, about 90 s
 CAM=low PHI=0.04 RES=1280 SPP=56 NHAIR=300000 OUT=out/low.png python3 blend/lemming2.py
 node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # WebGL level renderer
+mkdir -p out/terrain && node export_level.mjs out/terrain                     # the level's mask textures
+python3 fetch_assets.py                                                       # free textures and sky, about 250 MB
+RS=0.35 SPP=12 OUT=out/terrain/test.png python3 blend/terrain.py              # quick whole-level look, about 2 minutes
+VIEW="60,129,218,472.5" H=0.5 SPP=22 OUT=out/terrain/close.png python3 blend/terrain.py
+KEYDIR="0.35,0.50,-0.79" SUN=5.5 EXPO=-0.2 blend/sprites.sh 12 384 "$PWD/out/spr/walk"     # sprites lit by the terrain's sun
+python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,1040" 36
 ```
 
 `BORDER=x0,x1,y0,y1` renders only part of the frame at full detail, which is the quick way to check a face or a paw.
@@ -69,6 +79,15 @@ node shoot.mjs "$(cat examples/lemming-solo-job.json)" out/level.png          # 
 - Check side-view proportions against photos before baking sprites: hind feet sit under the rump, not mid-body, and rear fur lies down, not straight back.
 - When James asks for a mock of the game he means a still of the screen as it should look, menus included. Do not build anything playable until he has reacted to that.
 - A long coat hides the legs from the side, as on the real animal. Use the anatomy view to check the limbs, and pick a mid-step pose so a paw shows.
+- Ground drawn with procedural noise looks painted and flat however it is lit. Scanned textures at true scale, with real displacement and real stones, are what made the soil look photographed.
+- Look at a scanned texture flat before using it. Snow scans carry boot prints and forest-floor scans carry leaves and seedlings, which are wrong inside a soil profile. Use only the fine speckle of a snow scan, clamped.
+- Image textures are linear inside the shader. Normalise by the linear mean, not the sRGB mean, or the surface comes out a third darker.
+- In a cutaway, aim the sun steeply from above and in front, so the back wall of every tunnel falls in shadow. With a lower sun the lit back wall matches the cut face and the tunnel stops reading as a hole.
+- Sunlit snow floors and the sunlit snow face come out the same white, so animals look as if they stand on the face below the tunnel. Let trodden floors stand a little proud of the cut; the thin shadow under the lip marks every floor edge.
+- Earth tunnels need a paler lining and a soft bounce light, or dark fur disappears against them.
+- Keep tunnel floors level for the front 24 units of depth and start the cove behind that. Sprites walk in lanes 5 to 20 units deep, where the sun still reaches.
+- Scattered objects must land in the same place in every view. Draw all the random numbers for a candidate before testing whether it is in view.
+- Filmic tone curves squeeze whites together. Do not rely on brightness to separate snow surfaces; use shadow and shape.
 - Blender 5.3: `scene.cycles_curves.shape` must be `'THICK'`.
 - Do not send the owner's name or handle to outside sites, for example in a User-Agent string.
 - Scripted calls to Wikimedia get rate-limited. Use the browser.

@@ -1,0 +1,19 @@
+# Rewrites the two game-screen boards for new art: picture address, description, selection ring and job badges.
+# Usage: make_boards.py Game.dc.html marks.json /_blob/<id> "alt text"
+import sys, json, re
+path, marks, blob, alt = sys.argv[1], json.load(open(sys.argv[2])), sys.argv[3], sys.argv[4]
+W, Hh = 390.0, 845.0; s = open(path).read()
+s = re.sub(r'<img src="/_blob/[0-9a-f]+" alt="[^"]*"', '<img src="%s" alt="%s"' % (blob, alt), s, count=1)
+def ring(m):
+    sx, sy, L = m[0] * W, m[1] * Hh, m[2] * W; w, h = 1.32 * L, 0.66 * L
+    return "left: %.1fpx; top: %.1fpx; width: %.1fpx; height: %.1fpx; border-radius: 50%%; border: 2px solid {{accent}}" % (sx - w / 2, sy - 0.19 * L - h / 2, w, h)
+def badge(m):
+    sx, sy, L = m[0] * W, m[1] * Hh, m[2] * W; d = max(16.0, 0.52 * L)
+    return "left: %.1fpx; top: %.1fpx; width: %.1fpx; height: %.1fpx; border-radius: 50%%; background: rgba(20,16,12,.82)" % (sx - d / 2, sy - 0.80 * L - d / 2, d, d), d
+s, n = re.subn(r'left: [\d.]+px; top: [\d.]+px; width: [\d.]+px; height: [\d.]+px; border-radius: 50%; border: 2px solid \{\{accent\}\}', ring(marks["selected"]), s, count=1); assert n == 1
+for key, label in (("guard", "Guard job"), ("builder", "Build job")):
+    if not marks.get(key): continue
+    st, d = badge(marks[key])
+    pat = r'(aria-label="%s" style="position: absolute; )left: [\d.]+px; top: [\d.]+px; width: [\d.]+px; height: [\d.]+px; border-radius: 50%%; background: rgba\(20,16,12,\.82\)(.*?<svg aria-hidden="true" width=")[\d.]+(" height=")[\d.]+(")' % label
+    s, n = re.subn(pat, lambda m_: m_.group(1) + st + m_.group(2) + "%.1f" % (d * 0.65) + m_.group(3) + "%.1f" % (d * 0.65) + m_.group(4), s, count=1); assert n == 1, key
+open(path, "w").write(s); print("updated", path)

@@ -426,7 +426,8 @@ elif SPRITE:
     ramp.color_ramp.elements[1].position = 0.56; ramp.color_ramp.elements[1].color = (0.36, 0.52, 0.86, 1)       # sky
     wt.links.new(ramp.outputs["Color"], bg.inputs["Color"]); bg.inputs["Strength"].default_value = float(os.environ.get("SKY", 0.9)); wt.links.new(bg.outputs[0], wo.inputs["Surface"])
     LX = float(os.environ.get("LIGHTX", 0.41))                                  # the level's key light comes from the upper left and front
-    sun("key", (LX, 0.84, -0.35), float(os.environ.get("SUN", 3.6)), (1.0, 0.95, 0.88), 6.0)
+    KD = [float(v) for v in os.environ["KEYDIR"].split(",")] if os.environ.get("KEYDIR") else [LX, 0.84, -0.35]; LX = KD[0]   # KEYDIR: the way the level's sun travels (x right, y into the screen, z up)
+    sun("key", tuple(KD), float(os.environ.get("SUN", 3.6)), (1.0, 0.95, 0.88), float(os.environ.get("SUNANGLE", 6.0)))
     eyeb = B(np.array([rig.EYE_XY[0], rig.EYE_XY[1], -eye_z]) + BOB); tol = np.array([-LX, -0.8, 0.45]); tol = tol / np.linalg.norm(tol)
     cl_ = bpy.data.lights.new("catch", 'AREA'); cl_.shape = 'DISK'; cl_.size = 130.0; cl_.energy = float(os.environ.get("CATCH", 250000.0))
     clo = bpy.data.objects.new("catch", cl_); clo.location = tuple(eyeb + tol * 260.0); clo.rotation_euler = Vector(-tol).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(clo)

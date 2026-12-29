@@ -17,10 +17,14 @@ A phone-first puzzle game for the family site. A crowd of lifelike lemmings walk
 
 ## Where the work stands
 
-- Level renderer: working test harness with three worlds and several casts (`toolkit/photoreal`).
+- Terrain rebuilt 2026-12-28 after James said it was not up to the lemming's standard. It is now a path-traced cutaway (`toolkit/blend/terrain.py`): a layered snowpack lying on tundra ground, with the level's tunnels carved through both. The lower gallery runs along the ground under the snow, as real lemming runs do. Blue refrozen ice is what cannot be dug in the snow; boulders and bedrock in the earth. Dead grass mat, roots, stones, a pool, the twig stair and the red door are real geometry. Mock-ups 14 to 17.
+- The bare terrain renders, without lemmings, are in `plates/`: `level1-terrain-whole.jpg` is the whole level (480 by 1040 units at 1075 by 2329) and `level1-terrain-close.jpg` is the view rectangle x 60, y 129, 218 by 472.5 units at the same pixel size.
+- Known weak spots in the terrain: the ice still looks a little soapy, the inside of the snow tunnels is smoother than the ground, the skyline is soft, and nothing is animated (no drifting snow, no water movement).
+- For the game the plan is to bake this render as the level's starting picture and draw freshly dug holes live from two more baked plates (solid cut face and tunnel lining). Not built yet.
+- Level renderer: working test harness with three worlds and several casts (`toolkit/photoreal`). It is now the layout and mask source for the path-traced terrain.
 - Lemming: rebuilt on a skeleton (`toolkit/blend/rig.py`, `lemming2.py`). It has real legs and feet, a trot gait with planted feet, a coat matched to photos, and snow that carries its footprints. The first version (`lemming.py`) had no real legs and a coat pattern built from memory.
-- Walk sprites are baked: twelve side-view frames with fur that holds still (`sprites/lemming-walk-sheet-12x384.png`, six columns by two rows, 384 by 246 each, feet on row 172). Mock-ups 10 and 11 show them composited into the snow level.
-- Game-screen visual (mock-ups 12 and 13, also on the design canvas "Burrow — look and feel mockups"): whole level at phone size and a zoomed-in view, with the top bar, counters, hint line and seven-job tray. Walking is the only real pose; the faller, glider and stair-climbers are the walk sprite reused. Waiting on James's feedback before engine work.
+- Walk sprites are baked: twelve side-view frames with fur that holds still (`sprites/lemming-walk-sheet-12x384.png`, six columns by two rows, 384 by 246 each, feet on row 172). Re-baked 2026-12-28 with the terrain's sun (steep, from the upper left in front). Mock-ups 10 and 11 show the earlier set composited into the first snow level.
+- Game-screen visual (mock-ups 16 and 17 with the rebuilt terrain, 12 and 13 with the first one; also on the design canvas "Burrow — look and feel mockups"): whole level at phone size and a zoomed-in view, with the top bar, counters, hint line and seven-job tray. Walking is the only real pose; the faller, glider and stair-climbers are the walk sprite reused. Waiting on James's feedback before engine work.
 - The rump was too long (hind legs too far forward, rear fur combed straight back). Fixed 2026-12-28: shorter rump, hips and hind feet further back, rear fur combed down. Mock-ups 05 to 11 predate the fix.
 - Still to do on the lemming: the other job poses (dig, climb, build, glide, guard, fall), a mirrored-light set for walking left, and a check of the gait against slow-motion footage.
 - Still to do on the game: the real-time engine for one playable level (sprites as textured quads, terrain that can be dug and built, touch controls), then the solver bot.
@@ -39,6 +43,8 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 
 ## Open items (James's call)
 
+- Does the rebuilt terrain pass? Snow over tundra ground replaced the blue ice world; he was offered the choice and has not answered.
+- Whole level on screen with pinch to zoom, or a closer camera that scrolls?
 - Is "Burrow" the name?
 - Add the timed-blast job?
 - Go-ahead to build the playable level and push it to a `burrow/` folder on `main`.
