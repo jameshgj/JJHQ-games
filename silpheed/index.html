@@ -568,7 +568,8 @@ if(save.area>1){c.hidden=false;c.textContent="Continue — Area "+save.area+" ·
 else c.hidden=true;
 $("lastBtn").textContent="Continue — last area ("+save.area+")";
 $("highBtn").textContent="Continue — furthest area ("+save.highest+")";}
-function persist(){save.best=Math.max(save.best,G.score);
+function persist(){if(G.preview)return;/* final-level preview never touches save/progression */
+save.best=Math.max(save.best,G.score);
 save.bestArea=Math.max(save.bestArea,G.area);save.highest=Math.max(save.highest,G.area);
 store.set("silpheed_save",save);}
 function startRun(area,score){audio();sfx.ui();G.area=clamp(area,1,21);G.score=score||0;
@@ -599,7 +600,7 @@ buildGrids();}
 function buildGrids(){const st=unlockSteps();const mk=(el,sel,otherKey,cb)=>{el.innerHTML="";WEAPONS.forEach((it,i)=>{const ok=i<=st;const b=document.createElement("button");b.className="wbtn"+(sel===it[0]?" sel":"");b.innerHTML=WEAPON_SVG[it[0]]+it[1]+"<small>"+(ok?it[2]:"needs "+(i*50000).toLocaleString()+" pts")+"</small>";b.disabled=!ok;b.onclick=()=>{audio();sfx.ui();cb(it[0]);if(i+weaponIdx(G[otherKey])>st)G[otherKey]=WEAPONS[st-i][0];buildGrids();};el.appendChild(b);});};mk($("leftGrid"),G.left,"right",v=>G.left=v);mk($("rightGrid"),G.right,"left",v=>G.right=v);} $("launchBtn").onclick=()=>{audio();G.area++;startArea();};
 function finish(won){drag=null;cancelLiftGrace();G.mode="finish";warn(false);show("finish");setTheme("title");
 G.finLock=performance.now()+900;persist();
-if(won){save.area=1;save.score=0;store.set("silpheed_save",save);}
+if(won&&!G.preview){save.area=1;save.score=0;store.set("silpheed_save",save);}
 $("finTitle").textContent=won?"GLOIRE DESTROYED!":"SA-08 DOWN";
 $("finText").textContent=won?
  "The skull battleship breaks apart and the Union is safe. Galaxy saved, "+playerName()+"!":
@@ -805,6 +806,48 @@ else if(!s.wingR){s.wingR=true;s.fUp=false;banner("RIGHT WING DAMAGED!","catch a
 else if(!s.engDmg){s.engDmg=true;s.sUp=false;banner("ENGINES DAMAGED!","slow — catch a falling wing capsule",1500);}
 else{s.dead=1;s.deadT=G.t;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
 G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
+
+/* Player hitbox = drawn craft silhouette (James Dec 28: bullets flew
+   under the wings without hitting). The sprite is 458x361, drawn
+   140*scale wide (81px phone, 104px iPad), but enemy bullets tested
+   a 9px circle at the centre, so wings/nose/tail were ghost.
+   Polygon below is alpha-measured from the sprite (normalized
+   x/w,y/h from centre), shrunk 0.94 so it stays fair: a bullet that
+   visually strikes wing/nose/tail/nacelle registers, a near miss
+   that visually clears the craft still misses. Tilt is honoured. */
+const SHIP_HIT_POLY=[[0.02,-0.49],[0.10,-0.40],[0.16,-0.27],[0.25,-0.10],[0.36,0.05],[0.45,0.18],[0.49,0.29],[0.47,0.35],[0.26,0.37],[0.20,0.50],[0.16,0.50],[-0.19,0.50],[-0.25,0.37],[-0.47,0.35],[-0.49,0.29],[-0.43,0.13],[-0.31,-0.02],[-0.19,-0.20],[-0.08,-0.38]];
+function shipHitPoly(){const s=G.ship;if(!s)return[];
+ const sc=W>=700?.74:.58,w=140*sc,h=w*361/458,ct=Math.cos(s.tilt||0),st=Math.sin(s.tilt||0);
+ return SHIP_HIT_POLY.map(q=>{const lx=q[0]*w*.94,ly=q[1]*h*.94;
+  return[s.x+lx*ct-ly*st,s.y+lx*st+ly*ct]});}
+function ptSegDist(px,py,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy;
+ let t=L?((px-x0)*dx+(py-y0)*dy)/L:0;t=clamp(t,0,1);
+ return Math.hypot(px-(x0+dx*t),py-(y0+dy*t));}
+function ptInPoly(px,py,poly){let inside=false;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+  const xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];
+  if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside;}
+ return inside;}
+function segSegDist(a,b,c,d){
+ const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);
+ if(o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0)return 0;
+ return Math.min(ptSegDist(a[0],a[1],c[0],c[1],d[0],d[1]),
+  ptSegDist(b[0],b[1],c[0],c[1],d[0],d[1]),
+  ptSegDist(c[0],c[1],a[0],a[1],b[0],b[1]),
+  ptSegDist(d[0],d[1],a[0],a[1],b[0],b[1]));}
+/* circle (centre+radius) vs craft silhouette */
+function shipHitCircle(x,y,rad){const poly=shipHitPoly();if(!poly.length)return false;
+ if(ptInPoly(x,y,poly))return true;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++)
+  if(ptSegDist(x,y,poly[j][0],poly[j][1],poly[i][0],poly[i][1])<=rad)return true;
+ return false;}
+/* swept segment (bullet path this frame) vs craft silhouette, so a
+   fast bullet cannot tunnel through a wing between frames */
+function shipHitSegment(x0,y0,x1,y1,rad){const poly=shipHitPoly();if(!poly.length)return false;
+ if(ptInPoly(x0,y0,poly)||ptInPoly(x1,y1,poly))return true;
+ for(let i=0,j=poly.length-1;i<poly.length;j=i++)
+  if(segSegDist([x0,y0],[x1,y1],poly[j],poly[i])<=rad)return true;
+ return false;}
 function applyCapsule(L){const s=G.ship;sfx.power();addScore(250);const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","shots hit harder · power "+(s.wUp+1)+" of 4",COL.W,"W");}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");addScore(r.golan?1000:400);if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{addScore(5000);pickupLabel("BONUS","+2,250 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
 /* Auto/hold/tap all share the SAME cooldown, so balance is
@@ -941,11 +984,11 @@ if(e.kind==="orbiter")for(let i=0;i<6;i++){const a=i*TAU/6+e.t;
 G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*124,vy:Math.sin(a)*124,r:5,dead:false});}
 else if(e.kind==="tank"){eShoot(e,245);eShoot(e,245,false);}
 else eShoot(e,162+14*d);}
-if(s&&!s.dead&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+12){
+if(s&&!s.dead&&shipHitCircle(e.x+(e.ox||0),e.y,e.r)){
 if(s.invItem){addScore(500);hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
 G.enemies=G.enemies.filter(e=>!e.dead&&e.y<H+95&&e.x>-95&&e.x<PW+95&&e.y>-280);
 for(const r of G.rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;
-if(s&&!s.dead&&Math.hypot(r.x-s.x,r.y-s.y)<r.r*.8+15){
+if(s&&!s.dead&&shipHitCircle(r.x,r.y,r.r*.8)){
 r.hp=0;explode(r.x,r.y,28,r.golan?"#ff8a92":"#d8c8b8");
 if(s.invItem)addScore(500);else hurtShip();}}
 G.rocks=G.rocks.filter(r=>r.hp>0&&r.y<H+85);
@@ -1008,11 +1051,11 @@ explode(b.x,b.y,4,"#ffd9dc");}}
 if(b.life<=0)break;}
 }
 G.bullets=G.bullets.filter(b=>b.life>0&&b.y>-45&&b.y<H+45&&b.x>-45&&b.x<PW+45);
-for(const b of G.ebullets){b.x+=b.vx*dt;b.y+=b.vy*dt;
-if(s&&!s.dead&&Math.hypot(b.x-s.x,b.y-s.y)<b.r+9){b.dead=true;hurtShip();}}
+for(const b of G.ebullets){const bx=b.x,by=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;
+if(s&&!s.dead&&shipHitSegment(bx,by,b.x,b.y,b.r*.8)){b.dead=true;hurtShip();}}
 G.ebullets=G.ebullets.filter(b=>!b.dead&&b.y>-35&&b.y<H+35&&b.x>-35&&b.x<PW+35);
 for(const c of G.caps){c.t+=dt;c.y+=c.vy*dt;c.x+=Math.sin(c.t*3)*26*dt;
-if(s&&!s.dead&&Math.hypot(c.x-s.x,c.y-s.y)<36){c.dead=true;applyCapsule(c.letter);}}
+if(s&&!s.dead&&shipHitCircle(c.x,c.y,20)){c.dead=true;applyCapsule(c.letter);}}
 G.caps=G.caps.filter(c=>!c.dead&&c.y<H+32);}
 function updateBoss(dt){const b=G.boss;if(!b)return;const s=G.ship;
 b.t+=dt;if(b.flash>0)b.flash-=dt;
@@ -1034,7 +1077,7 @@ for(const st of b.sats)st.a+=dt*(b.fam==="Gleynius"?1.5:1.1);
 if(b.beamWarn>0){b.beamWarn-=dt;
 if(b.beamWarn<=0){b.beamT=.85;sfx.beam();}}
 if(b.beamT>0){b.beamT-=dt;
-if(s&&!s.dead&&Math.abs(s.x-b.beamX)<25&&s.y>b.y)hurtShip();}
+if(s&&!s.dead&&s.y>b.y&&shipHitSegment(b.x,b.y-24*bossScale(),b.beamX,H,18))hurtShip();}
 b.fireT-=dt;
 if(b.fireT>0||b.t<1.1){bossCollide(b,s);return;}
 const d=diff();
@@ -1078,8 +1121,9 @@ for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*.165;
 G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*182,vy:Math.sin(a)*182,r:6,dead:false});}
 if(b.phase>=1&&Math.random()<.4)G.enemies.push(mkE("tetra",b.x+rnd(-95,95),b.y+b.r*.62,{}));}}
 bossCollide(b,s);}
-function bossCollide(b,s){if(s&&!s.dead&&
-((s.x-b.x)/((b.hw||b.r)+10))**2+((s.y-b.y)/((b.hh||b.r)+10))**2<1)hurtShip();}
+function bossCollide(b,s){if(!s||s.dead)return;
+const pts=shipHitPoly();pts.push([s.x,s.y]);
+for(const q of pts)if(((q[0]-b.x)/(b.hw||b.r))**2+((q[1]-b.y)/(b.hh||b.r))**2<1){hurtShip();return;}}
 
 /* ===== ART — own triangulated wireframe mesh (mock quality bar,
    original geometry; the mock image itself is never used) ===== */
@@ -2421,7 +2465,17 @@ drawShip(W/2,shipY,shipS,Math.sin(G.t*1.4)*.03,false);
 /* ===== BOOT + TEST HOOKS ===== */
 resize();refreshEntry();show("entry");setTheme("title");
 const q=new URLSearchParams(location.search);
-if(q.get("area")){G.ship=newShip();
+if(q.get("final")){/* Final-level preview (James Dec 28): Area 21/Gloire with a
+ realistic carried loadout, not a base ship. Score 400,000 = all 8 weapon
+ unlock steps; Laser Cannon left + Auto-Aim right; Weapon Power 2 of 3;
+ Rapid Fire + Speed fitted; shield full 6/6. Preview flag stops every
+ save/progression write, so normal play is untouched. */
+ G.preview=true;G.ship=newShip();startRun(21,400000);
+ G.left="laser";G.right="autoaim";G.unlockStep=8;
+ G.ship.wUp=2;G.ship.fUp=true;G.ship.sUp=true;G.ship.shield=G.ship.maxShield;
+ G.enemies=[];G.rocks=[];startBoss();if(G.boss)G.boss.y=G.boss.ty;
+ setTimeout(()=>pickupLabel("FINAL PREVIEW","Laser + Auto-Aim · W2 · Rapid · shield full","#8fe8ff","W"),2800);}
+else if(q.get("area")){G.ship=newShip();
 startRun(clamp(+q.get("area")||1,1,21),+q.get("score")||0);
 if(q.get("boss")){G.enemies=[];G.rocks=[];startBoss();
 if(G.boss)G.boss.y=G.boss.ty;}
@@ -2433,7 +2487,7 @@ if(q.get("screen")==="brief")show("brief");
 if(q.get("screen")==="settings")openSettings("entry");
 if(q.get("screen")==="finish"){G.score=+q.get("score")||12340;finish(q.get("win")==="1");}
 window.__silpheed={G,AREAS,WEAPONS,startRun,startBoss,startHalfBoss,nextBoss,bossCore,satPos,drawBossHealth,hurtBoss,pressFire,releaseFire,volley,mkE,update,
-hurtShip,areaCleared,applyCapsule,unlockedCount,
+hurtShip,areaCleared,applyCapsule,unlockedCount,shipHitPoly,shipHitCircle,shipHitSegment,
 audioState:()=>({ctx:AC?AC.state:"none",theme,musicOn,sfxOn,stats:{...musicStats},
 rms:(()=>{if(!analyser)return 0;const a=new Uint8Array(analyser.fftSize);
 analyser.getByteTimeDomainData(a);let s2=0;
@@ -2504,6 +2558,12 @@ applyCapsule("I");A("inv-8s",G.ship.inv===8&&G.ship.invItem===true);
 A("pickup-icon",document.querySelector("#pickup .pIcon svg")!==null);
 applyCapsule("R");A("shield-full-label",$("pickup").querySelector(".p1").textContent==="SHIELD FULL"&&G.ship.shield===G.ship.maxShield);
 A("shield-silhouette",typeof shipSilhouette==="function"&&(!artReady(ART.ship)||!!shipSilhouette("#39ff7a")));
+startRun(1,0);G.ship.tilt=0;{const sc=W>=700?.74:.58,sw=140*sc,sh2=sw*361/458,sx=G.ship.x,sy=G.ship.y;
+A("hit-wingtip",shipHitSegment(sx+sw*.46,sy-30,sx+sw*.46,sy+sh2*.32,4));
+A("hit-wingtip-miss",!shipHitSegment(sx+sw*.46+14,sy-30,sx+sw*.46+14,sy+sh2*.32,4));
+A("hit-nose",shipHitCircle(sx+sw*.02,sy-sh2*.46,4));
+A("hit-tail",shipHitCircle(sx,sy+sh2*.47,4));
+A("hit-underwing-miss",!shipHitCircle(sx+sw*.40,sy+sh2*.52,4));}
 const d=document.createElement("div");d.id="testOut";d.textContent=out.join(" ");
 d.style.cssText="position:fixed;z-index:99;background:#000;color:#0f0;font:15px monospace;padding:8px;max-width:96vw";
 document.body.appendChild(d);}
