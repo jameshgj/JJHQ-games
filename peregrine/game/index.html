@@ -97,6 +97,8 @@ if(location.hash.indexOf('gpucheck')>=0){
       document.title=s;d.textContent=s;};
     b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);
     // &at=6,38,54: after the first check, jump to each of those moments of the level on the autopilot, draw six frames there and add what was seen to the report (a scan of the whole level on a real chip)
+    // &shot=40: jump to that moment on the autopilot and draw six frames at once, so a screenshot taken afterwards shows it
+    var mS=/shot=([\d.]+)/.exec(location.hash);if(mS)setTimeout(function(){window.__fly(+mS[1],true);next=0;[.3,.3,.3,.3,.3,.3].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},600);
     var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad);}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
       var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
