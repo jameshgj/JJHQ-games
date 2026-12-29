@@ -5,6 +5,8 @@ This branch is the shared memory for the photoreal game projects on this site. I
 ## How James wants to work
 
 - Mock-ups before anything is committed or pushed to `main`. Push with git from the command line, and only after he says yes. This `studio` branch is the exception: keep it current without asking.
+- Mock-ups he has agreed to before anything new is built, not only before it is committed. He repeated this on 2026-12-28 after an animation pass and new job buttons were built on a proposal he had not answered: "Remember to do mocks we agree on before build". Fixing what he has asked to be fixed is fine; a new feature, animal, world, rule or look gets a still (or a short clip for movement) and waits for his yes.
+- Real research first: "do real research for your inspiration so it's grounded in reality". Read real sources and look at real pictures before designing an animal, a hunter, a plant or a place, and write what was found, with links, into the game's `reference/` folder. Do not design from memory.
 - One level first to settle look, feel and controls. Then the rest.
 - Keep the work moving without check-ins. Ask only for real decisions. Send results early and keep replies short; he is usually on his phone.
 - One thing to paste, not a pile of files. Handoffs are a line or two that point here.
@@ -23,6 +25,7 @@ This branch is the shared memory for the photoreal game projects on this site. I
 - Feature-animation eyes are a craft to study, not a glint to add. Asked for cuter eyes, a painted highlight and a glow were added and James answered "you've just put more glare on it" and told us to study how the animation studios build eyes. What appeal comes from is written under the upright character below.
 - Later levels must be truly hard, through level design and scarce tools, not pixel-perfect taps. Research how classic puzzle games build difficulty before designing levels.
 - Every game is original: own name, characters, art, levels and music. Real animals and familiar kinds of play are fine. Another game's characters or levels are not copied.
+- The games are meant to teach wildlife (2026-12-28): the hunters are the real animals that prey on the hero, using their real tactics, so the kids learn about prey and predator both, and plants and habitat too; the realistic game even more than the cute one. Later worlds he has in mind: water with ducks, desert with snakes. Losing an animal is gentle: it goes in a poof of cloud and nothing else is shown.
 
 ## Pipeline that works
 

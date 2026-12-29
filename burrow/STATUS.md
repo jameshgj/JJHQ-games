@@ -13,6 +13,9 @@ A phone-first puzzle game for the family site. A crowd of small upright lemmings
 - Jobs, with our own names: Guard, Dig, Tunnel, Slant, Climb, Glide, Build. A timed-blast eighth job is proposed and not decided.
 - V1: one playable level first, solver-checked levels with three medals, rewind, slow-time touch controls, a field-guide card per animal, original sound, offline play.
 - V2: two-player co-op and the level editor. Daily level and replay races probably V2 as well.
+- Losing a lemming (decided 2026-12-28): gentle. "poof gone in some smoke cloud". Built in the demo as a soft cloud of path-traced puffs where it stood, with rings on the water at the pool; clip `Burrow-gentle-poof.mp4` sent for his yes or no.
+- Direction for later (2026-12-28): other places, such as water with ducks and desert with snakes; real hunters that really prey on the hero, with their real tactics, so the kids learn prey and predator, plants and habitat. Research notes for the lemming's own world are in `reference/hunters-and-habitat.md`. Nothing of this is designed yet: research, then mock-ups he agrees, then build.
+- Name: "Burrow" no longer fits, because water scenes have no burrows. James floated "Critter Escape or something like that" and asked for ideas. Note that "Critter Escape!" was a 2012 phone game from Kiz Studios and Chillingo, which only matters if this is ever published. Not decided.
 - Nothing has been committed to `main`. James reviews mock-ups and demos first.
 
 ## The level-one demo (2026-12-28)
@@ -30,7 +33,7 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 - Controls: the magnifier zooms on the chosen lemming, pinch zooms from 1 to 3.2 times, a finger drags the view when zoomed, the wheel zooms on a computer. While the demo plays, the camera follows the action; the magnifier switches it to the whole level, and pinching or dragging moves it for five seconds without taking over play. A round arrow starts the level again. "Tap here to watch the demo" hands play back.
 - Drawing: the level picture is the path-traced render. The shaft at x 262 and the stair over the pool are revealed from a second path-traced plate as they are dug and built. Holes and stairs made anywhere else are drawn by the page (see the README) and are plainer.
 - Animation, first pass (2026-12-28, after James's comment; clip `Burrow-level-one-animation-pass.mp4` sent in chat): the door swings open for anyone near it, on a warm-lit way in, and shuts after the last one; a leaving lemming turns its back, walks up to the sill getting smaller and goes through the doorway; the one who completes the level turns and waves first; digging down, tunnelling and building are four-frame cycles (slanting uses the tunnelling frames tilted); a walker faces us for an instant when it turns round; a crouch after a drop; two falling poses in turn. Frames are in `sprites/upright/anim/`; mock-ups 34 to 36.
-- Still placeholders: a lost lemming is a puff of snow or a splash and a fade (waiting on James's answer about tone); gliding is one pose that sways; the guard does not blink or shift; walking left is the right-facing set mirrored, so its light is mirrored too. Climb has no use on this level.
+- Still placeholders: gliding is one pose that sways; the guard does not blink or shift; walking left is the right-facing set mirrored, so its light is mirrored too. Climb has no use on this level.
 - Job buttons now show the lemming doing the job, with a small arrow on Dig, Tunnel and Slant.
 - Checks run in a headless phone-sized browser (see `toolkit/demos/`): the self-playing solution ends with four home; every job by rule in the upper gallery and on the surface; the losing path to its end card; start again, watch the demo, faster; real taps on a job and a lemming; pinch out, pinch in, drag and the magnifier with real two-finger events. Not tested on a real phone or inside the artifact viewer.
 - `assets/mask.png` is the collision map the rules read (red solid, green cannot be dug, blue water, one cell per unit). It came from the level's exported mask with the two mock-up shafts filled in and the stair removed, and is now the source of truth for this level's ground.
@@ -49,9 +52,9 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 
 ## Next
 
-1. Being lost, once James says gentle or slapstick. Then the smaller gaps in movement: glide frames, a guard that blinks, a set lit for walking left, in-between frames so cycles run at eight or more frames.
-2. Sound, and a true-fact card after each level.
-3. Then the engine work proper: levels as data, the solver bot, more levels.
+1. Mock-ups for James to agree before anything more is built: the hunters in this world (weasel in the tunnels, fox above the snow, owl at the openings), drawn from the research notes and from reference photos still to be gathered; and a fact card.
+2. Only after his yes: build what was agreed. Smaller gaps in movement he has already asked about can go on: glide frames, a guard that blinks, a set lit for walking left.
+3. Sound. Then the engine work proper: levels as data, the solver bot, more levels.
 
 ## Difficulty notes
 
@@ -65,9 +68,9 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 
 ## Open items (James's call)
 
-- When a lemming is lost, for the kids: gentle (lands dizzy, shakes off the snow, scampers away) or classic slapstick (a poof)? Suggested: gentle.
+- Does the poof pass?
+- The name.
 - Keep levels open to unplanned second solutions, or one answer only?
-- Is "Burrow" the name?
 - Do version C's rebuilt eyes and teeth pass?
 - Add the timed-blast job?
 - Go-ahead to put anything on `main`. Not asked for yet; the demo is private.

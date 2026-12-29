@@ -185,7 +185,7 @@ function reset(auto) {
   const m = IMG.maskData; solid = new Uint8Array(LW * LH); hard = new Uint8Array(LW * LH); water = new Uint8Array(LW * LH); wood = new Uint8Array(LW * LH); dug = new Uint8Array(LW * LH); dirty = null; hctx.clearRect(0, 0, holes.width, holes.height);
   for (let k = 0; k < LW * LH; k++) { solid[k] = m[k * 4] > 127 ? 1 : 0; hard[k] = m[k * 4 + 1] > 127 ? 1 : 0; water[k] = m[k * 4 + 2] > 127 ? 1 : 0; }
   lctx.clearRect(0, 0, layer.width, layer.height);
-  Object.assign(G, {time: 0, paused: false, over: false, speed: 1, lems: [], spawned: 0, nextSpawn: 0.6, home: 0, lost: 0, job: null, sel: -1, parts: [], say: SAY.start, auto: auto, lastTouch: -1e9, script: {}, tap: null, zoomed: false, lastJob: 0, nudged: false, camHold: 0, wide: false, door: 0, doorHold: 0,
+  Object.assign(G, {time: 0, paused: false, over: false, speed: 1, lems: [], spawned: 0, nextSpawn: 0.6, home: 0, lost: 0, job: null, sel: -1, parts: [], clouds: [], rings: [], say: SAY.start, auto: auto, lastTouch: -1e9, script: {}, tap: null, zoomed: false, lastJob: 0, nudged: false, camHold: 0, wide: false, door: 0, doorHold: 0,
     counts: Object.fromEntries(JOBS.map(j => [j[0], j[2]])), cam: {x: 240, y: 520, z: 1}, camTo: {x: 240, y: 520, z: 1}});
   UI.end.style.display = 'none'; G.speed = document.getElementById('fast').classList.contains('on') ? 2.5 : 1; document.getElementById('zoom').classList.toggle('on', !!auto);
   UI.pauseIcon.setAttribute('d', 'M9 6v12M15 6v12'); document.getElementById('pause').setAttribute('aria-label', 'Pause'); hud();
@@ -215,7 +215,13 @@ function give(b, job) {
   } else return false;
   G.counts[job]--; G.job = null; G.lastJob = G.time; G.nudged = false; say(TIP[job]); return true;                 // one tap on a job, one tap on a lemming
 }
-function die(b, how) { if (!b.alive) return; b.state = 'dead'; b.t = 0; b.how = how; G.lost++; puff(b.x, b.y - 6, 16, how === 'water' ? '190,220,235' : '245,248,255', 46); say(how === 'water' ? 'One went into the pool.' : 'That drop was too far without a seed to glide on.'); }
+function poof(x, y) {
+  // a ring of soft puffs that swell out from where it stood and thin away, with a couple in the middle to hide it at the start
+  for (let i = 0; i < 12; i++) { const mid = i < 3, a = i / 12 * 6.283 + Math.random() * 0.5, r = mid ? Math.random() * 3 : 5 + Math.random() * 5, v = mid ? 3 + Math.random() * 5 : 17 + Math.random() * 16;
+    G.clouds.push({x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.85, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8 - 6, t: -Math.random() * 0.05, life: (mid ? 0.55 : 0.8) + Math.random() * 0.4, s0: (mid ? 22 : 15) + Math.random() * 6, s1: (mid ? 40 : 32) + Math.random() * 16, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 1.2, k: i % 3}); }
+}
+function die(b, how) { if (!b.alive) return; b.state = 'dead'; b.t = 0; b.how = how; G.lost++; poof(b.x, b.y - 14); if (how === 'water') puff(b.x, b.y - 4, 6, '205,232,240', 60);                  // a few drops fly up from the pool
+  if (how === 'water') for (let k = 0; k < 2; k++) G.rings.push({x: b.x, y: 859.5, t: -k * 0.22}); say(how === 'water' ? 'Poof. One went into the pool.' : 'Poof. That drop was too far without a seed to glide on.'); }
 function stepLem(b, dt) {
   b.t += dt;
   if (b.state === 'walk' && (b.turn > 0 || b.land > 0)) { b.turn -= dt; b.land -= dt; return; }          // facing us for a moment mid-turn, or crouched after a drop
@@ -256,7 +262,7 @@ function stepLem(b, dt) {
       if (b.q >= STAIR.n) { b.state = 'walk'; say('The stair is finished.'); }
     }
   } else if (b.state === 'exit') { if (b.t > b.wave + EXIT_TIME) { b.alive = false; G.home++; say(G.home >= NEED ? 'Four are home.' : G.home + ' home. ' + (NEED - G.home) + ' to go.'); } }
-  else if (b.state === 'dead') { if (b.t > 0.7) b.alive = false; }
+  else if (b.state === 'dead') { if (b.t > 0.42) b.alive = false; }
 }
 function step(dtReal) {
   if (G.paused || G.over) return;
@@ -267,6 +273,8 @@ function step(dtReal) {
   if (near) G.doorHold = 0.45; else G.doorHold -= dt; G.door = Math.min(1, Math.max(0, G.door + (G.doorHold > 0 ? dt / 0.3 : -dt / 0.4)));
   for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }
   G.parts = G.parts.filter(p => p.t < p.life);
+  for (const c of G.clouds) { c.t += dt; if (c.t > 0) { const drag = Math.exp(-2.6 * dt); c.vx *= drag; c.vy = c.vy * drag - 3 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; } }
+  G.clouds = G.clouds.filter(c => c.t < c.life); for (const r of G.rings) r.t += dt; G.rings = G.rings.filter(r => r.t < 0.9);
   const left = G.lems.filter(b => b.alive && b.state !== 'guard').length;
   if (G.home >= NEED || (G.spawned >= TOTAL && G.home + G.lems.filter(b => b.alive).length < NEED) || (G.spawned >= TOTAL && left === 0)) finish();
   if (!G.auto && !G.over && !G.nudged && G.home === 0 && G.time - G.lastJob > 75) { G.nudged = true; say('Nothing moving forward? The round arrow at the top starts the level again.'); }
@@ -297,7 +305,7 @@ function tick(now, dt) {
     ctx.globalAlpha = a; ctx.drawImage(IMG.door, 0, 0, D.tw, D.th, D.x, D.y, D.w, D.h); if (o > 0) { ctx.globalAlpha = o; ctx.drawImage(IMG.door, D.tw, 0, D.tw, D.th, D.x, D.y, D.w, D.h); } ctx.globalAlpha = 1; }
   const order = G.lems.filter(b => b.alive).sort((a, b) => a.lane - b.lane);
   for (const b of order) {
-    let fade = b.state === 'dead' ? 1 - b.t / 0.7 : 1, sc = 0.96 + 0.06 * b.lane, xx = b.x, yy = b.y - b.lane * 1.5, f, rot = 0, bob = 0, face = b.dir, inside = false;
+    let fade = b.state === 'dead' ? 1 - smooth(0.1, 0.32, b.t) : 1, sc = (0.96 + 0.06 * b.lane) * (b.state === 'dead' ? 1 + 0.1 * smooth(0, 0.08, b.t) - 0.5 * smooth(0.1, 0.34, b.t) : 1), xx = b.x, yy = b.y - b.lane * 1.5, f, rot = 0, bob = 0, face = b.dir, inside = false;
     if (b.state === 'walk') f = b.turn > 0 ? FRAME.front : (b.land > 0 ? FRAME.land : Math.floor(b.ph * 8) % 8);
     else if (b.state === 'fall') { f = b.gliding ? FRAME.float : (Math.floor(b.t / 0.14) % 2 ? FRAME.fall2 : FRAME.fall); rot = b.gliding ? Math.sin(G.time * 2.2 + b.id) * 0.07 : 0; }
     else if (b.state === 'dig') { f = FRAME.dig + Math.floor(b.t * 9) % 4; bob = Math.sin(b.t * 18) * 0.5; }
@@ -318,6 +326,10 @@ function tick(now, dt) {
     if (b.state === 'guard' || b.state === 'build') { ctx.fillStyle = 'rgba(20,16,12,.82)'; ctx.beginPath(); ctx.arc(b.x, yy - 38, 5.2, 0, 7); ctx.fill(); ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 0.9; ctx.beginPath();
       if (b.state === 'guard') { ctx.arc(b.x, yy - 38, 2.9, 0, 7); ctx.moveTo(b.x - 1.6, yy - 38); ctx.lineTo(b.x + 1.6, yy - 38); } else { ctx.moveTo(b.x - 2.6, yy - 36); ctx.lineTo(b.x - 0.9, yy - 36); ctx.lineTo(b.x - 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 40); ctx.lineTo(b.x + 2.6, yy - 40); } ctx.stroke(); }
   }
+  for (const r of G.rings) if (r.t > 0) { const u = r.t / 0.9; ctx.strokeStyle = 'rgba(225,242,246,' + (0.7 * (1 - u)).toFixed(3) + ')'; ctx.lineWidth = 1.1 - 0.5 * u; ctx.beginPath(); ctx.ellipse(r.x, r.y, 4 + 20 * u, 1.2 + 4.2 * u, 0, 0, 7); ctx.stroke(); }
+  for (const c of G.clouds) { if (c.t <= 0) continue; const u = c.t / c.life, e = 1 - (1 - u) * (1 - u), sz = c.s0 + (c.s1 - c.s0) * e, al = 0.96 * smooth(0, 0.07, u) * Math.pow(1 - u, 1.25), P = 160;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = al * 0.42; ctx.drawImage(IMG.puff, c.k * P, P, P, P, -sz / 2 + 1.2, -sz / 2 + 1.8, sz, sz);       // its shaded copy, a little down and to the right
+    ctx.globalAlpha = al; ctx.drawImage(IMG.puff, c.k * P, 0, P, P, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
   for (const p of G.parts) { ctx.fillStyle = 'rgba(' + p.col + ',' + (0.9 * (1 - p.t / p.life)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
 }
 
@@ -392,7 +404,7 @@ UI.who.addEventListener('click', () => { if (!G.auto) reset(true); });
 function load(src) { return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('could not load ' + src)); im.src = src; }); }
 async function start(saved) {
   try {
-    [IMG.start, IMG.built, IMG.lem, IMG.mask, IMG.door] = await Promise.all(['assets/start.jpg', 'assets/built.jpg', 'assets/lem.webp', 'assets/mask.png', 'assets/door.webp'].map(load));
+    [IMG.start, IMG.built, IMG.lem, IMG.mask, IMG.door, IMG.puff] = await Promise.all(['assets/start.jpg', 'assets/built.jpg', 'assets/lem.webp', 'assets/mask.png', 'assets/door.webp', 'assets/puff.webp'].map(load));
     const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true}); mx.drawImage(IMG.mask, 0, 0); IMG.maskData = mx.getImageData(0, 0, LW, LH).data;
     layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');
     holes = document.createElement('canvas'); holes.width = layer.width; holes.height = layer.height; hctx = holes.getContext('2d');

@@ -44,4 +44,11 @@ for i, (job, f) in enumerate(JOBPIC):
     if job == "slant": im = im.rotate(-20, resample=Image.BICUBIC, center=(cx, cy))
     t = im.crop((int(cx - side / 2), int(cy - side / 2), int(cx + side / 2), int(cy + side / 2))).resize((TS, TS), Image.LANCZOS); strip.paste(t, (i * TS, 0))
 strip.save(os.path.join(DST, "jobs.webp"), "WEBP", quality=88, method=6)
+# cloud puffs for the poof when one is lost: three shapes, each also as a blue-grey copy that is drawn underneath so a white puff still shows against snow
+if os.path.exists(W0 + "/poof/p1.png"):
+    PT = 160; pf = Image.new("RGBA", (PT * 3, PT * 2), (0, 0, 0, 0))
+    for k in range(3):
+        t = Image.open(W0 + "/poof/p%d.png" % (k + 1)).convert("RGBA").resize((PT, PT), Image.LANCZOS); pf.paste(t, (k * PT, 0)); q = np.asarray(t).astype(np.float32)
+        q[:, :, 0] *= 0.50; q[:, :, 1] *= 0.60; q[:, :, 2] *= 0.80; pf.paste(Image.fromarray(q.astype(np.uint8), "RGBA"), (k * PT, PT))
+    pf.save(os.path.join(DST, "puff.webp"), "WEBP", quality=86, method=6)
 print({f: round(os.path.getsize(os.path.join(DST, f)) / 1024) for f in sorted(os.listdir(DST))})
