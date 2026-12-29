@@ -1,0 +1,52 @@
+# Critter Escape: the one-page brief
+
+Read this first, every time: at the start of a session, after a long chat has been condensed, and before any helper starts work. It is the short version. `STATUS.md` in this folder has the detail, and `../README.md` has the working rules, lessons and tools shared by all the games. Open those only for the part you are working on.
+
+Keep it to one page. Update it in the same commit as any decision.
+
+Last updated: 2026-12-29.
+
+## What it is
+
+An original crowd-puzzle game for James's family games site, played on a phone. A band of small animals walks on its own through a cutaway of real ground. The player taps a job, then an animal, and has to get enough of them home. The ground is path-traced and the animals have real fur. The wildlife is true: real hunters with their real tactics, real plants and habitat, so children learn about prey and predator. It comes out in seasons. Season 1 is lemmings under the snow.
+
+## James's rules
+
+1. Mock-ups first. Nothing is built until he has seen a mock-up and said yes.
+2. Real research first, with sources. Look at real photographs before modelling an animal.
+3. Nothing goes on `main`, the live site, without his go-ahead. Notes and tools live on this `studio` branch, pushed with git from the command line. The repository is public: no personal details in it.
+4. He is usually on his phone. Short replies, results sent early.
+5. The top model is the project manager. Helpers on cheaper models do the work; the manager checks it, and does a job itself only when the job needs its judgement. Give helpers jobs that need only local files: their web reading raises permission prompts on his phone, which he does not want, and nobody may answer those for him. Web reading stays in the main session.
+6. One chat. Do not ask him to start new chats: he finds it unwieldy and worries about losing context. The app condenses a long chat by itself. This brief and the notes are the memory, so every decision is written here in the same step it is made. Suggest a new chat only if there is no other way.
+7. An original game: our own name, characters, art, levels and music. Other games are studied for how they play, never copied.
+8. His name or handle is never sent to outside sites.
+
+## Decided
+
+- Name: Critter Escape. The folder stays `burrow`.
+- Look: a cutaway burrow; an upright, cute lemming with real fur.
+- Jobs: Guard, Dig, Tunnel, Slant, Climb, Glide, Build.
+- A lost animal goes in a gentle poof that matches the cause: snow, dust or water mist.
+- Hunters are real animals drawn in the cute style (the least weasel, style B). Eyes and markings must read with the whole level on a phone screen.
+- A season is one world whose levels get harder. Season 1 is lemmings and snow. Levels a season: about twenty is his latest steer (it was ten), to be settled later.
+- Co-op and a level editor wait for version 2.
+
+## Where it stands
+
+- Level 1, "First Snow", is a playable demo in `demo/`: ten lemmings, four must get home. Every job has been played by rule with test scripts, and the level plays its own solution. It has not been tried on a real phone.
+- The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
+- Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified.
+- The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
+
+## In hand
+
+- A helper has written up how the two crowd-puzzle games on the live site play (`reference/unchecked/site-gameplay.md`), for how they play only. Confirm its numbers against the code before relying on them.
+- A helper is splitting the demo into an engine plus one small folder of data per level, so that new levels are cheap. Its work is in the workspace, not on this branch, until it has been reviewed.
+- Next: a solver that proves and scores a level; levels 2 to 4 as layout sketches for James's yes; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+
+## Waiting on James
+
+- Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
+- Keep the chase view as a short run between seasons, rather than a second game?
+- May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
+- The go-ahead to put anything on `main`.

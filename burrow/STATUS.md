@@ -1,5 +1,7 @@
 # Critter Escape (folder `burrow`): status
 
+The one-page version is `BRIEF.md` in this folder. Read that first.
+
 Last updated: 2026-12-29
 
 ## What it is
@@ -16,7 +18,7 @@ A phone-first puzzle game for the family site. A crowd of small upright lemmings
 - Losing a lemming (decided 2026-12-28, approved 2026-12-29: "Death animations look good"): gentle, a poof, and the cloud matches the cause: powder on snow, dust on dry earth, a splash and mist at the pool. In the demo; mock-up 40.
 - Shape of the whole game (2026-12-29): about ten levels in a world, then a new theme, each harder than the last. Inside a world: three levels that teach one job each, three that mix them, two that bring in that world's hunters, two with no spare jobs. Each new world brings its own animal, real hunters, ground and a job or two, and starts a notch harder than the last began. Suggested order: Snow, Pond, Desert. James asked for the ten-levels-then-a-new-theme shape; the detail is a proposal he has not answered.
 - Direction for later (2026-12-28): other places, such as water with ducks and desert with snakes; real hunters that really prey on the hero, with their real tactics, so the kids learn prey and predator, plants and habitat. Research notes for the lemming's own world are in `reference/hunters-and-habitat.md`. Nothing of this is designed yet: research, then mock-ups he agrees, then build.
-- Seasons (James, 2026-12-29): the game is released in seasons. Season 1 is lemmings and snow. He wants agreement on what later seasons would be, without much time spent designing them yet. Sketch put to him the same day, not answered: 2 Pond (ducklings), 3 Desert (a kangaroo rat or jerboa, with snakes), 4 Meadow (rabbits and their warren), 5 Savanna (meerkats). Seasons 2 onward are placeholders from general knowledge; each gets real research before anything is designed. A season is one world of about ten levels with its own animal, real hunters and ground.
+- Seasons (James, 2026-12-29): the game is released in seasons. Season 1 is lemmings and snow. He wants agreement on what later seasons would be, without much time spent designing them yet. Sketch put to him the same day, not answered: 2 Pond (ducklings), 3 Desert (a kangaroo rat or jerboa, with snakes), 4 Meadow (rabbits and their warren), 5 Savanna (meerkats). Seasons 2 onward are placeholders from general knowledge; each gets real research before anything is designed. A season is one world with its own animal, real hunters and ground. Levels a season: he said later the same day "we'd also want like 20 levels per season, but we can deal with that later"; this replaces the earlier ten.
 - Name: Critter Escape (James, 2026-12-29, after seeing other ideas). "Critter Escape!" was also a 2012 phone game from Kiz Studios and Chillingo, which only matters if this is ever published; he was told. The demo page and the chat carry the new name.
 - Nothing has been committed to `main`. James reviews mock-ups and demos first.
 
@@ -54,7 +56,7 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 
 ## In hand (2026-12-29)
 
-- The live site's own crowd-puzzle games, `lemmings/` (now titled Lemmingfall, twelve levels being tuned by another session) and `critter-rescue/`, are being read in depth by a helper on a lighter model, at James's request ("make sure that you looked at all that gameplay deeply", without letting it taint the look). Its write-up lands in the workspace at `research/site-gameplay.md`; check it and move the useful part into `reference/`.
+- The live site's own crowd-puzzle games, `lemmings/` (now titled Lemmingfall) and `critter-rescue/`, were read in depth by a helper on a lighter model, at James's request ("make sure that you looked at all that gameplay deeply", without letting it taint the look). Its write-up is `reference/unchecked/site-gameplay.md`: every job, rule and level of both, with the code names to find each fact again. Unchecked: confirm a number against the code before relying on it. It also reports what look like bugs in both live games; confirm those before telling James they are bugs.
 - A second helper is splitting the demo into an engine and level files in the workspace folder `critter/` (rules with no drawing in them, runnable in Node; one folder of data per level), with the existing checks as its acceptance test. This is what makes more levels cheap. Review its report and its diff of behaviour before using it.
 - After that: a solver on the Node rules; levels 2 to 4 as quick layout sketches for James's yes, then rendered and playable.
 
@@ -77,7 +79,7 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 ## Open items (James's call)
 
 - The chase-view game: James is sad to drop it but worried about token cost. Proposal put to him: keep it as a short run between worlds (the band travels to the next place) instead of a second full game. Not answered.
-- Is the ten-levels-a-world plan and the order Snow, Pond, Desert right?
+- Seasons: is the list and order right (Snow, then Pond, Desert, Meadow, Savanna)? Levels a season: he leans to about twenty, to settle later.
 - Keep levels open to unplanned second solutions, or one answer only?
 - Do version C's rebuilt eyes and teeth pass?
 - Add the timed-blast job?
