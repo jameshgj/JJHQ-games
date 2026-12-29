@@ -95,7 +95,10 @@ if(location.hash.indexOf('gpucheck')>=0){
       worst=Math.min(worst,r.ship);badMax=Math.max(badMax,bad);n++;r.shipDarkest=worst;r.bad=bad;r.badMax=badMax;if(bad)r.badBox=bx;r.checks=n;r.quality=E.quality.level;r.fps=Math.round(1000/(window.__frameMs||1e9));r.gfx=window.__gfx||E.quality;r.size=q.w+'x'+q.h;r.errors=errs;r.chip=chip;
       window.__gpucheck=r;var s='ship '+r.ship+' ground '+r.ground+' darkest '+worst+' | bad '+bad+' max '+badMax+(bad?' box '+bx:'')+' | '+r.quality+' '+r.fps+'fps '+r.size+' t'+r.t+' n'+n+' | errors '+(errs.join()||'none')+' | '+Object.keys(r.gfx).map(function(k){return k+':'+r.gfx[k];}).join(' ')+' | '+chip;
       document.title=s;d.textContent=s;};
-    b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);},250);}
+    b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);
+    // &at=6,38,54: after the first check, jump to each of those moments of the level on the autopilot, draw six frames there and add what was seen to the report (a scan of the whole level on a real chip)
+    var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad);}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
+      var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
 </body>
 </html>
