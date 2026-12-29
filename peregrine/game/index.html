@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Peregrine: Mare Smythii test flight</title>
-<meta name="claude:search" content="Peregrine is a playable test level of an original photoreal shooter. You drag to fly a delta-wing fighter low over the Moon while it fires lasers at waves of red, orange and purple robot fighters, with score, hull and a glass skull boss at the end. It is an into-the-screen shoot-'em-up seen from behind and above, in phone portrait.">
+<meta name="claude:search" content="Peregrine is a playable test level of an original photoreal shooter. You drag to fly a delta-wing fighter low through a canyon on the Moon, seen from just behind it, climbing, diving and rolling onto its side to slip through narrow gaps, with damage to each wing. An older raised view with waves of robot fighters and a glass skull boss is there too. Phone portrait.">
 <style>
   :root{color-scheme:dark}
   *{box-sizing:border-box}
@@ -27,7 +27,9 @@
   .go{appearance:none;border:1.5px solid #fff;background:#fff;color:#0b0b0c;font:inherit;font-weight:700;font-size:14px;letter-spacing:.18em;
     padding:15px 26px;border-radius:999px;min-width:210px;cursor:pointer}
   .go.ghost{background:transparent;color:#fff;margin-top:12px}
-  .go:disabled{opacity:.55}
+  .go:disabled,.mini:disabled{opacity:.55}
+  .old{display:flex;gap:10px;margin-top:16px}
+  .mini{appearance:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-weight:600;font-size:10.5px;letter-spacing:.1em;padding:0 14px;min-height:44px;border-radius:999px;cursor:pointer}
   .stat{display:flex;gap:26px;margin:16px 0 22px}
   .stat div{font-size:10px;font-weight:600;letter-spacing:.2em;opacity:.7}
   .stat b{display:block;font-size:22px;letter-spacing:.02em;opacity:1;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -47,16 +49,16 @@
   <div class="ov on" id="title">
     <p class="kick">TEST FLIGHT · LEVEL ONE</p>
     <h1>PEREGRINE</h1>
-    <p class="sub">Fly low over Mare Smythii on the Moon. Drag anywhere to steer. The guns fire while your finger is down. Catch the capsules that fall from what you shoot.</p>
+    <p class="sub">Fly low over Mare Smythii on the Moon. Drag to steer, climb and dive. The guns fire while your finger is down. Hold a second finger down to roll onto your side.</p>
     <div id="bar"><i></i></div>
     <button class="go" id="start" disabled>LOADING</button>
-    <button class="go ghost" id="toBoss" disabled>STRAIGHT TO THE SKULL</button>
-    <p class="fine">On a keyboard: arrow keys to fly, space to fire, P to pause.</p>
+    <div class="old"><button class="mini" id="raised" disabled>OLD RAISED VIEW</button><button class="mini" id="toBoss" disabled>OLD VIEW: SKULL</button></div>
+    <p class="fine">On a keyboard: arrows or WASD to fly, Q and E to roll on edge, space to fire, P to pause.</p>
   </div>
 
   <div class="ov" id="paused">
     <h2>PAUSED</h2>
-    <p class="sub">Drag to steer, anywhere on screen. Hold to fire. Fly through capsules to catch them. Green rounds are theirs.</p>
+    <p class="sub">Drag to steer and climb, anywhere on screen. Hold to fire. A second finger rolls the ship onto its side. Rock breaks what it touches.</p>
     <button class="go" id="resume">RESUME</button>
     <button class="go ghost" id="sound">SOUND: ON</button>
     <button class="go ghost" id="restart">START AGAIN</button>
@@ -67,11 +69,12 @@
     <h2 id="endTitle">CLEARED</h2>
     <div class="stat"><div>SCORE<b id="endScore">0</b></div><div>BEST<b id="endBest">0</b></div><div>HITS<b id="endAcc">0%</b></div></div>
     <button class="go" id="again">FLY AGAIN</button>
-    <button class="go ghost" id="toBoss2">STRAIGHT TO THE SKULL</button>
+    <div class="old"><button class="mini" id="toBoss2">OLD VIEW: SKULL</button></div>
     <p class="fine" id="endNote"></p>
   </div>
 </div>
 <script src="engine.js"></script>
+<script src="music.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

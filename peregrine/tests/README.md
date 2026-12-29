@@ -12,3 +12,9 @@ Small snippets for `toolkit/clip.mjs`, which films the playable frame by frame. 
 
 Then `ffmpeg -framerate 30 -i <dir>/f_%04d.jpg -c:v libx264 -pix_fmt yuv420p clip.mp4`. Film at 60 frames a second and play at 30 for slow motion.
 - The solid ship in the chase view: eight attitudes, one a frame (`ship3d_sheet_*.js`, `clip.mjs 22.6 0.268`), and a weave, a full roll and a hold on its side (`ship3d_clip_*.js`, `clip.mjs 21.5 8`).
+
+The playable chase view:
+
+- `node peregrine/tests/chase_test.mjs`: real touches, staged contacts with rock, both narrow gaps, the HUD picture and the whole level on the autopilot. Exit code 1 on failure.
+- `PAGE="<full path>/index.html#raised" node toolkit/touch_test.mjs`: the old raised view (`#raised` makes the main button start it).
+- Clips: `clip.mjs 0 10.6` with `chase_play_setup.js` and `chase_play_each.js` (round a pillar, over one, on edge through a gap); `clip.mjs 0 7.8` with `chase_clip_*.js` (a wing clipped, then lost). `window.__fly(seconds, autopilot)` starts the chase flight for any other scene.
