@@ -16,8 +16,11 @@ How the cut is made (ask the generator for "plain flat black background", crisp 
     and the game's bloom treat them as lights.  Bright paint is left alone; white glints get a third of the lift.
   * the craft is centred and scaled so its longer side fills `fill` of the frame.
 check.png shows the cut over mid grey and over a bright colour, to spot fringes and holes.
+CONTRAST=1.6 in the environment deepens the mid-tones (for glass and crystal shown over a bright ground).
+It prints the window it used as BOX=x,y,side.  Give that back in the environment (BOX=...) to cut the other
+frames of one animation with the same window, so nothing jumps between frames.
 """
-import sys
+import os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
@@ -66,6 +69,8 @@ def main():
     rgb = np.asarray(Image.open(src).convert("RGB")).astype(np.float32) / 255
     a, rgb2 = cut(rgb, t0)
     lin = srgb2lin(rgb2) * gain
+    if os.environ.get("CONTRAST"):                              # >1 deepens the mid-tones: clear crystal needs it to read against a bright ground
+        lin = np.where(lin < 1, lin ** float(os.environ["CONTRAST"]), lin)
     mx, mn = rgb2.max(-1), rgb2.min(-1)
     sat = (mx - mn) / np.maximum(mx, 1e-4)
     # A lamp is bright AND clearly brighter than what surrounds it; bright paint is not (an orange hull stays paint).
@@ -76,13 +81,18 @@ def main():
     lin = lin * (1 + (lamp - 1) * lampm[..., None])
     ys, xs = np.where(a > 0.02)
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-    side = int(round(max(y1 - y0, x1 - x0) / fill))
+    if os.environ.get("BOX"):                                   # frames of one animation must share one window
+        sx0, sy0, side = [int(round(float(v))) for v in os.environ["BOX"].split(",")]
+    else:
+        side = int(round(max(y1 - y0, x1 - x0) / fill))
+        sx0, sy0 = x0 - (side - (x1 - x0)) // 2, y0 - (side - (y1 - y0)) // 2
     out = np.zeros((side, side, 4), np.float32)
-    oy, ox = (side - (y1 - y0)) // 2, (side - (x1 - x0)) // 2
-    out[oy:oy + y1 - y0, ox:ox + x1 - x0, :3] = lin[y0:y1, x0:x1] * a[y0:y1, x0:x1, None]
-    out[oy:oy + y1 - y0, ox:ox + x1 - x0, 3] = a[y0:y1, x0:x1]
+    H, W = a.shape
+    cx0, cy0, cx1, cy1 = max(sx0, 0), max(sy0, 0), min(sx0 + side, W), min(sy0 + side, H)
+    out[cy0 - sy0:cy1 - sy0, cx0 - sx0:cx1 - sx0, :3] = lin[cy0:cy1, cx0:cx1] * a[cy0:cy1, cx0:cx1, None]
+    out[cy0 - sy0:cy1 - sy0, cx0 - sx0:cx1 - sx0, 3] = a[cy0:cy1, cx0:cx1]
     np.save(dst, out)
-    print("cut", src, "->", dst, out.shape, "craft", x1 - x0, "x", y1 - y0, "px, lamps", int((lampm > 0.5).sum()), "px")
+    print("cut", src, "->", dst, out.shape, "craft", x1 - x0, "x", y1 - y0, "px, lamps", int((lampm > 0.5).sum()), "px, BOX=%d,%d,%d" % (sx0, sy0, side))
     if chk:
         tiles = []
         for bgc in ((0.22, 0.22, 0.24), (0.1, 0.55, 0.9)):

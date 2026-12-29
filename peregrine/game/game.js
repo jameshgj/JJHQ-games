@@ -8,7 +8,6 @@ const A=12;                                             // flight altitude above
 const CAM={h:A+41,y:-57,pitch:-19.2,fov:55,roll:0};
 const SUN={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
 const BX=12.6,BY0=-14,BY1=88,SCROLL=72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
-const HERO_F=[];for(let r=-36;r<=36;r+=3)HERO_F.push(r);       // one path-traced frame every 3 degrees of bank
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
 function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -67,7 +66,7 @@ const Snd=(function(){
 const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.75,1.55,4.45],[.75,1.55,4.45]],eye:3.3,tip:[5.0,.9,2.6]},
   scout:{size:14.5,r:4.4,hp:10,score:150,gain:.68,gen:1,col:[1,.48,.06],eng:[[-1.93,-.97,-2.79,0],[2.08,-.98,-2.8,0]],eye:2.8,tip:[5.75,.76,2.18]},
   diver:{size:16.9,r:4.0,hp:4,score:120,gain:.85,gen:1,col:[.45,.25,1],eng:[[-2.2,1.65,4.7],[2.2,1.65,4.7]],eye:3.6,tip:[6.24,.91,2.6]},
-  skull:{size:42,r:10.5,hp:520,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
+  skull:{size:42,r:10.5,hp:520,score:2500,gain:.75,gen:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
 function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0},o);
   e.type=e.type||(e.heavy?'skull':e.kind==='hold'?'scout':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
   if(e.hp==null)e.hp=F.hp;if(e.r==null)e.r=F.r;if(e.size==null)e.size=F.size;if(e.score==null)e.score=F.score;
@@ -249,24 +248,25 @@ function draw(){
   const h=G.hero;S.scrollY=G.scroll;
   const sk=G.shake>0?G.shake*G.shake*6:0;CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);
   E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;
-  if(h.alive){ const f=clamp((h.bank+36)/3,0,23.999),i0=Math.floor(f),fr=clamp((f-i0-.25)*2,0,1),blink=G.inv>0&&((G.t*12)|0)%2?.45:1;   // neighbours are 3 degrees apart, and only the middle of each step is blended
-    let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
-    if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
+  if(h.alive){ const blink=G.inv>0&&((G.t*12)|0)%2?.45:1,hb=-h.bank*.9;                                   // one generated picture; the shader banks it, so there are no frames to step between
+    let s=pool[n++];s.tex='hero.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=hb;s.bankK=.8;s.gain=.95;s.alpha=blink;s.add=0;sp.push(s);
     const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
     // three engines in a row: a white-blue core inside a wider blue plume, with a flare at each nozzle.
     // The plumes stretch when you push forward and shorten when you fall back.
     const thr=clamp(1+h.vy/34,.55,1.7),fl=1+.13*Math.sin(G.t*47)+.08*Math.sin(G.t*113+1);
-    for(let k=-1;k<=1;k++){const ex=h.x+k*1.68,ey=h.y-(k?5.87:6.37),L=(k?6.0:7.4)*thr*fl,sw=h.vx*.03;
-      E.rib(ex,ey,A+.2,ex-sw*1.5,ey-L*1.55,A-.35,k?.9:1.05,1,.20,.42,1,1.05*fl);
-      E.rib(ex,ey,A+.2,ex-sw,ey-L,A-.2,k?.30:.36,1,.72,.90,1,3.6*fl);
-      E.glow(ex,ey-.1,A+.2,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl);E.glow(ex,ey-.3,A+.2,4.4,1,0,1,.25,.5,1,.55*fl);}
+    // The nozzles are where the picture shows them (1.37 m apart, 3.65 m down the card), and they follow the bank.
+    const cb=Math.cos(hb*.01745),sb=Math.sin(hb*.01745);
+    for(let k=-1;k<=1;k++){const u=-3.65+k*1.37*sb*.8,ex=h.x+k*1.37*cb,ey=h.y+u*.329-.4,ez=h.z+u*.944,L=(k?6.0:7.4)*thr*fl,sw=h.vx*.03;
+      E.rib(ex,ey,ez,ex-sw*1.5,ey-L*1.55,ez-.55,k?.9:1.05,1,.20,.42,1,1.05*fl);
+      E.rib(ex,ey,ez,ex-sw,ey-L,ez-.4,k?.30:.36,1,.72,.90,1,3.6*fl);
+      E.glow(ex,ey-.1,ez,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl);E.glow(ex,ey-.3,ez,4.4,1,0,1,.25,.5,1,.55*fl);}
   }
   for(let i=0;i<G.en.length&&n<pool.length-1;i++){ const e=G.en[i],F=FOE[e.type],c=F.col;let s=pool[n++];s.bank=0;
     if(e.heavy){ const jf=clamp(e.jaw,0,.999)*2,j0=Math.floor(jf),fr=jf-j0,sway=2.2*Math.sin(e.t*.8),pul=.72+.28*Math.sin(G.t*5.2);      // the skull: three jaw frames, cross-faded
       s.tex='skull_j'+j0+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.07:0;sp.push(s);
       if(fr>.03){s=pool[n++];s.bank=0;s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.07:0;sp.push(s);}
-      E.glow(e.x,e.y-11,e.z-.7,30,.16,sway,1,c[0],c[1],c[2],.8*pul);                                        // the eye bar breathes
-      if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-11.5,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
+      E.glow(e.x,e.y-11,e.z+4.9,30,.16,sway,1,c[0],c[1],c[2],.8*pul);                                        // the eye bar breathes
+      if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-6.7,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
       if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-15;d.half=12;d.hero=false;d.aspect=1;sh.push(d);}
       continue; }
     s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=F.gen?clamp(-e.vx*.3,-5,5):clamp(-e.vx*.9,-14,14);s.bank=F.gen?clamp(-e.vx*2.2,-35,35):0;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
@@ -417,7 +417,7 @@ async function boot(saved){
     E=Flight.create(cv,{preserve:location.hash==='#film'});
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
-    const sprites=HERO_F.map(r=>'hero_r'+r+'.png').concat(['hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png']);
+    const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png'];
     for(const t of ['dart','scout','diver'])for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');
     await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
