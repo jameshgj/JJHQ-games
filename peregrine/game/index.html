@@ -80,12 +80,12 @@
 <script src="game.js"></script>
 <script>setInterval(function(){var p=document.getElementById("perf"),m=window.__frameMs;if(p&&m)p.textContent="Speed: "+Math.round(1000/m)+" frames a second, detail "+(window.__quality||"?");},500);</script>
 <script>
-// #gpucheck: for checks on real hardware.  Starts the flight by itself, names the graphics chip, and just after the start, at 3 s and then once a second prints what is really on the screen.
+// #gpucheck: for checks on real hardware.  Starts the flight by itself, names the graphics chip, and up to 3 s (stepped here at once, because a headless page gets few frames of its own) and then once a second prints what is really on the screen.
 if(location.hash.indexOf('gpucheck')>=0){
   var gcT=setInterval(function(){var b=document.getElementById('start');if(!(window.__ready&&b&&!b.disabled))return;clearInterval(gcT);
-    var d=document.createElement('div'),E=window.__engine,gl=E.gl,errs=[],next=.3,n=0,worst=1e9,badMax=0,x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):'no renderer info';
+    var d=document.createElement('div'),E=window.__engine,gl=E.gl,errs=[],next=0,n=0,worst=1e9,badMax=0,x=gl.getExtension('WEBGL_debug_renderer_info'),chip=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):'no renderer info';
     d.id='gpucheck';d.textContent=chip;document.body.appendChild(d);
-    E.dbg.after=function(){var G=window.__game,e;if(G.mode!=='play'||G.t<next)return;next=G.t<3?Math.min(3,G.t+.7):G.t+1;
+    E.dbg.after=function(){var G=window.__game,e;if(G.mode!=='play'||G.t<next)return;next=G.t+(G.t<3?0:1);
       while((e=gl.getError())&&errs.length<8&&!gl.isContextLost())errs.push('0x'+e.toString(16));
       var S=window.__ship.SHIP,c=E.project(S.x,S.y,S.z),W=E.cam.W,H=E.cam.H,k=gl.drawingBufferWidth/W,bw=.08*W;gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       function mean(cx,cy,w,h){w=Math.round(w*k);h=Math.round(h*k);var X=Math.max(0,Math.min(gl.drawingBufferWidth-w,Math.round(cx*k-w/2))),Y=Math.max(0,Math.min(gl.drawingBufferHeight-h,Math.round((H-cy)*k-h/2))),a=new Uint8Array(w*h*4),s=0;
@@ -95,7 +95,7 @@ if(location.hash.indexOf('gpucheck')>=0){
       worst=Math.min(worst,r.ship);badMax=Math.max(badMax,bad);n++;r.shipDarkest=worst;r.bad=bad;r.badMax=badMax;if(bad)r.badBox=bx;r.checks=n;r.quality=E.quality.level;r.fps=Math.round(1000/(window.__frameMs||1e9));r.gfx=window.__gfx||E.quality;r.size=q.w+'x'+q.h;r.errors=errs;r.chip=chip;
       window.__gpucheck=r;var s='ship '+r.ship+' ground '+r.ground+' darkest '+worst+' | bad '+bad+' max '+badMax+(bad?' box '+bx:'')+' | '+r.quality+' '+r.fps+'fps '+r.size+' t'+r.t+' n'+n+' | errors '+(errs.join()||'none')+' | '+Object.keys(r.gfx).map(function(k){return k+':'+r.gfx[k];}).join(' ')+' | '+chip;
       document.title=s;d.textContent=s;};
-    b.click();},250);}
+    b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);},250);}
 </script>
 </body>
 </html>
