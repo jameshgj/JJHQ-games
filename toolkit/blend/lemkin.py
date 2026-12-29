@@ -46,25 +46,34 @@ def vnoise3(p):
 # ================================================================= poses
 # arms: where the wrist goes from the shoulder (forward, up, outward).  legs: where the ankle goes from the ground under the hip (forward, height, outward).
 BASE = dict(yaw=30.0, lean=3.0, roll=0.0, root=(0.0, 0.0), head=(0.0, 15.0, 0.0), armL=(3.0, -2.4, -1.4), armR=(3.0, -2.4, -1.4), poleL=(-0.3, -1.0, 0.6), poleR=(-0.3, -1.0, 0.6),
-            legL=(0.7, 1.05, 0.2), legR=(0.7, 1.05, 0.2), footL=None, footR=None, palmL=None, palmR=None, curlL=0.6, curlR=0.6, lid=0.60, brow=0.30, mouth=0.0, smile=0.8, teeth=1.0, wind=(0.0, 0.0, 0.0), prop=None)
+            legL=(0.7, 1.05, 0.2), legR=(0.7, 1.05, 0.2), footL=None, footR=None, palmL=None, palmR=None, curlL=0.6, curlR=0.6, lid=0.60, brow=0.30, squint=0.22, mouth=0.0, smile=0.8, teeth=1.0, wind=(0.0, 0.0, 0.0), prop=None)
 POSES = {
-    "stand": dict(yaw=60, head=(2, 24, 6), armL=(1.2, -6.0, 2.2), armR=(1.2, -6.0, 2.2), smile=0.9),
-    "wave": dict(yaw=62, head=(-2, 24, 7), armL=(1.2, -6.0, 2.2), armR=(2.0, 3.8, 5.0), poleR=(-0.2, -0.6, 1.0), palmR=(1.0, 0.1, 0.0), curlR=0.12, mouth=0.55, smile=1.0, brow=0.6),
+    "stand": dict(yaw=60, head=(2, 24, 6), armL=(1.2, -6.0, 2.2), armR=(1.2, -6.0, 2.2), smile=0.9, squint=0.26),
+    "wave": dict(yaw=62, head=(-2, 24, 7), armL=(1.2, -6.0, 2.2), armR=(2.0, 3.8, 5.0), poleR=(-0.2, -0.6, 1.0), palmR=(1.0, 0.1, 0.0), curlR=0.12, mouth=0.55, smile=1.0, brow=0.6, lid=0.66, squint=0.36),
     "walkA": dict(yaw=24, lean=9, head=(-3, 16, 3), root=(0, 0.2), legL=(3.2, 1.25, 0.1), legR=(-2.6, 2.9, 0.1), footR=(0.88, -0.47), armL=(-2.6, -5.6, 1.6), armR=(4.6, -3.6, 1.2)),
     "walkB": dict(yaw=24, lean=9, head=(-3, 16, -3), root=(0, 0.2), legR=(3.2, 1.25, 0.1), legL=(-2.6, 2.9, 0.1), footL=(0.88, -0.47), armR=(-2.6, -5.6, 1.6), armL=(4.6, -3.6, 1.2)),
     "walkM": dict(yaw=24, lean=7, head=(-3, 16, 0), root=(0, 0.75), legL=(0.9, 1.05, 0.1), legR=(0.5, 2.6, 0.1), footR=(0.96, -0.28), armL=(1.4, -6.0, 1.8), armR=(0.2, -6.2, 1.8)),
     "guard": dict(yaw=88, lean=1, head=(4, 0, 0), armL=(0.8, -1.2, 6.5), armR=(0.8, -1.2, 6.5), poleL=(-0.2, -1, 0.2), poleR=(-0.2, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.1, curlR=0.1,
-                  legL=(0.4, 1.05, 1.5), legR=(0.4, 1.05, 1.5), lid=0.36, brow=-0.9, smile=-0.8),
+                  legL=(0.4, 1.05, 1.5), legR=(0.4, 1.05, 1.5), lid=0.40, brow=-0.9, smile=-0.8, squint=0.10),
     "fall": dict(yaw=62, lean=-8, roll=7, head=(-10, 14, -8), armL=(0.6, 3.0, 6.0), armR=(1.0, 2.2, 6.4), poleL=(-0.4, -1, 0.2), poleR=(-0.4, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.05, curlR=0.05,
-                 legL=(1.6, 2.9, 1.8), legR=(-0.6, 2.2, 1.6), footL=(0.8, -0.6), footR=(0.5, -0.87), lid=1.0, brow=1.0, mouth=1.0, smile=-0.5, wind=(0.0, 0.7, 0.0), root=(0, 1.8)),
+                 legL=(1.6, 2.9, 1.8), legR=(-0.6, 2.2, 1.6), footL=(0.8, -0.6), footR=(0.5, -0.87), lid=1.0, brow=1.0, squint=0.0, mouth=1.0, smile=-0.5, wind=(0.0, 0.7, 0.0), root=(0, 1.8)),
     "float": dict(yaw=42, lean=2, roll=-3, head=(-10, 20, 4), armR=(0.8, 4.6, 5.0), poleR=(-0.2, -0.6, 1.0), curlR=1.5, armL=(1.6, -5.6, 2.4),
-                  legL=(1.0, 2.0, 0.3), legR=(-0.2, 1.5, 0.2), footL=(0.6, -0.8), footR=(0.45, -0.89), lid=0.55, brow=0.8, mouth=0.45, smile=1.0, root=(0, 1.0), prop="seed"),
+                  legL=(1.0, 2.0, 0.3), legR=(-0.2, 1.5, 0.2), footL=(0.6, -0.8), footR=(0.45, -0.89), lid=0.66, brow=0.8, squint=0.34, mouth=0.45, smile=1.0, root=(0, 1.0), prop="seed"),
     "dig": dict(yaw=34, lean=34, head=(34, 12, 0), root=(-1.0, -0.4), armL=(4.2, -4.6, 1.4), armR=(2.6, -5.8, 2.0), poleL=(-0.2, 0.2, 1), poleR=(-0.2, 0.2, 1), curlL=0.9, curlR=0.9,
                 legL=(-0.4, 1.05, 1.5), legR=(-0.1, 1.05, 1.5), lid=0.50, brow=-0.6, smile=0.2, prop="crumbs"),
     "build": dict(yaw=30, lean=14, head=(8, 18, 0), armL=(5.2, -2.4, -0.6), armR=(5.2, -2.4, -0.6), curlL=1.3, curlR=1.3, legL=(1.6, 1.05, 0.2), legR=(-0.9, 1.05, 0.2), prop="twig"),
     "climb": dict(yaw=4, lean=-4, head=(-22, 8, 0), armR=(4.6, 3.6, 3.2), armL=(5.0, 0.4, 3.0), poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8), curlL=1.0, curlR=1.0,
                   legL=(2.6, 3.0, 0.4), legR=(2.2, 1.2, 0.4), footL=(0.5, 0.87), footR=(0.5, 0.87), root=(0, 0.6), smile=0.3),
 }
+def walk_pose(phi):
+    """one stride as a function of phase: 0 has the left leg forward, 0.5 the right.  The leg that is coming forward is lifted; arms swing against the legs"""
+    c_, s_ = math.cos(2 * math.pi * phi), math.sin(2 * math.pi * phi); liftL = max(0.0, -s_); liftR = max(0.0, s_)
+    P = dict(yaw=24, lean=8.5 + 0.8 * math.cos(4 * math.pi * phi), head=(-3, 16, 3.0 * c_), root=(0, 0.2 + 0.55 * s_ * s_),
+             legL=(0.3 + 2.9 * c_, 1.05 + 1.75 * liftL, 0.1), legR=(0.3 - 2.9 * c_, 1.05 + 1.75 * liftR, 0.1),
+             armL=(1.0 - 3.6 * c_, -4.6 - 1.0 * c_, 1.4), armR=(1.0 + 3.6 * c_, -4.6 + 1.0 * c_, 1.4))
+    if liftL > 0.25: P["footL"] = unit((0.97 - 0.10 * liftL, -0.25 - 0.25 * liftL))
+    if liftR > 0.25: P["footR"] = unit((0.97 - 0.10 * liftR, -0.25 - 0.25 * liftR))
+    return P
 ORANGE = np.array([0.50, 0.20, 0.045]); RUST = np.array([0.40, 0.125, 0.03]); BUFF = np.array([0.60, 0.37, 0.12]); CREAM = np.array([0.74, 0.58, 0.33])
 MUZC = np.array([0.80, 0.72, 0.56]); LIPC = np.array([0.075, 0.035, 0.03]); MOUTHC = np.array([0.62, 0.10, 0.12])
 BLACK = np.array([0.020, 0.018, 0.018]); PALE = np.array([0.72, 0.66, 0.52]); SKINC = np.array([0.20, 0.13, 0.11]); PAWC = np.array([0.50, 0.33, 0.28]); CLAWC = np.array([0.52, 0.46, 0.38])
@@ -126,21 +135,23 @@ class Lem:
             cc_ = hw(mf - 0.30, lipU, 0)
             self.cavf = lambda p: np.maximum(ellR(p, cc_, HF, (0.37 * hr, cdep * hr, wl * hr)), (p - cc_) @ Uh)
             self.cuts.append((self.cavf, 0.02 * hr))
-        self.re = re = (0.165 + 0.115 * c) * hr; self.eyes = []
+        self.re = re = (0.165 + 0.115 * c) * hr * (1 + 0.20 * c); self.eyes = []; dep = 0.42 + 0.18 * c                      # set deeper on the stylised versions, so they sit in the face and do not bulge
         for s in (1, -1):
-            e = unit(Fh * 0.80 + Uh * (0.06 - 0.05 * c) + Lh * s * (0.50 - 0.04 * c)); lo, hi = 0.3 * hr, 2.2 * hr
+            e = unit(Fh * 0.80 + Uh * (0.06 - 0.10 * c) + Lh * s * (0.50 - 0.04 * c)); lo, hi = 0.3 * hr, 2.2 * hr
             for _ in range(30):
                 mid = 0.5 * (lo + hi)
                 if head_sdf((Ch + e * mid)[None])[0] < 0: lo = mid
                 else: hi = mid
-            self.eyes.append((Ch + e * (lo - 0.42 * re), s))
+            self.eyes.append((Ch + e * (lo - dep * re), s)); self.eyen = getattr(self, 'eyen', []) + [e]
         self.er = er = (0.20 + 0.17 * c) * hr; self.earc = []
         for s in (1, -1):
             ne = unit(Lh * s * 0.75 + Fh * 0.55 + Uh * 0.25); a1 = unit(Uh - ne * (Uh @ ne)); a2 = np.cross(ne, a1); ec_ = hw(-0.10, 0.80, 0.76 * s); self.earc.append(ec_)
             parts.append((2, lambda p, A=np.stack([ne, a1, a2]), ec_=ec_: ellR(p, ec_, A, (0.085 * hr, er, er * 0.92)), 0.12 * hr))
-        for (ec, s) in self.eyes:                                              # upper lids: a furred hood over the top of each eye
-            nl = unit(Uh - Fh * 0.25 + Lh * s * 0.22 * P["brow"])
+        self.lids = []
+        for (ec, s) in self.eyes:                                              # lids: a furred hood over the top of each eye, and a lower lid that a smile pushes up
+            nl = unit(Uh - Fh * 0.25 + Lh * s * 0.22 * P["brow"]); n2 = unit(Uh - Fh * 0.45 - Lh * s * 0.10); h2 = -(1.00 - 0.60 * P["squint"]) * re; self.lids.append((nl, P["lid"] * re, n2, h2))
             parts.append((1, lambda p, ec=ec, nl=nl: np.maximum(np.linalg.norm(p - ec, axis=1) - 1.13 * re, -((p - ec) @ nl - P["lid"] * re)), 0.16 * re))
+            parts.append((1, lambda p, ec=ec, n2=n2, h2=h2: np.maximum(np.linalg.norm(p - ec, axis=1) - 1.12 * re, (p - ec) @ n2 - h2), 0.12 * re))
         self.arm = {}; self.leg = {}; self.lr = (2.0 + 0.25 * c, 1.5 + 0.30 * c, 1.05 + 0.30 * c); self.al = (3.3 + 0.40 * c, 3.1 + 0.20 * c); self.hs = 1.0 + 0.27 * c; self.ar = (1.45 + 0.17 * c, 1.15 + 0.17 * c, 0.85 + 0.20 * c)
         for s, key in ((1, "L"), (-1, "R")):
             S = tw(0.6, (0.86 - 0.05 * c) * tl, (4.2 + 0.9 * c) * s); t = P["arm" + key]; pl = P["pole" + key]
@@ -232,9 +243,11 @@ class Lem:
             m = g == gi; ax = A - H; t = np.clip(((p - H) @ ax) / (ax @ ax), 0, 1); T = np.where(m, 2.0 - (1.4 - 0.55 * c) * smooth(0.5, 1.0, t), T)
             lc_ = PALE + (BUFF - PALE) * 0.5 * c; col = np.where(m[:, None], col + (lc_ - col) * smooth(0.55, 0.95, t)[:, None], col); bk = np.where(m, 0.0, bk); comb = np.where(m[:, None], unit(A - Kn), comb)
         for (S, E, W, s) in self.arm.values(): hc_ = W + unit(W - E) * 1.1 * self.hs; T = np.minimum(T, 0.25 + 1.2 * np.maximum(np.linalg.norm(p - hc_, axis=1) - 1.0 * self.hs, 0) / 2.0)
-        rim = np.zeros(N)
-        for (ec, s) in self.eyes:
-            de = np.linalg.norm(p - ec, axis=1) / self.re; T = np.minimum(T, 0.16 + 1.3 * np.maximum(de - 1.08, 0)); rim = np.maximum(rim, smooth(1.42, 1.12, de))
+        rim = np.zeros(N); re = self.re
+        for (ec, s), (nl, hu, n2, h2) in zip(self.eyes, self.lids):
+            q = p - ec; de = np.linalg.norm(q, axis=1) / re; T = np.minimum(T, 0.16 + 1.3 * np.maximum(de - 1.08, 0)); old = smooth(1.42, 1.12, de)
+            lash = smooth(1.34, 1.18, de) * np.maximum(smooth(0.26 * re, 0.05 * re, np.abs(q @ nl - hu)), 0.40 * smooth(0.12 * re, 0.02 * re, np.abs(q @ n2 - h2)))
+            rim = np.maximum(rim, old * (1 - c) + c * np.maximum(lash, 0.22 * smooth(1.50, 1.15, de)))
             T = np.where(de < 1.02, 0.0, T)
         bk = smooth(0.40, 0.62, bk + 0.24 * nz); col = col + (BLACK - col) * bk[:, None]; col = col + (np.array([0.05, 0.032, 0.025]) - col) * (0.85 * rim)[:, None]
         # muzzle: paler and close-cropped, so the mouth can be seen; the mouth itself is a real crease, dark inside, and a hollow when open
@@ -300,22 +313,58 @@ def vc_mat(name, rough=0.6, sss=0.3):
     if name in _MATS: return _MATS[name]
     m, nodes, links = new_mat(name); bs = nodes["Principled BSDF"]; at = nodes.new("ShaderNodeAttribute"); at.attribute_name = "vc"
     links.new(at.outputs["Color"], bs.inputs["Base Color"]); setin(bs, ["Roughness"], rough); setin(bs, ["Subsurface Weight", "Subsurface"], sss); _MATS[name] = m; return m
+def eye_angles(c): return math.radians(54.0 + 9.0 * c), math.radians(30.0 + 5.0 * c)          # where the iris and the pupil end, as angles from the line of sight
+def eye_shell(name, re, c, mat, cornea):
+    """the eyeball, with the iris pushed back into it as a shallow bowl so that light gathers in the half away from the lamp; or the clear cornea that domes over it.  Its own z axis is the line of sight"""
+    ai, ap = eye_angles(c); nr, ns = 72, 72; al = np.linspace(0.0, math.pi, nr + 1); ph = np.linspace(0.0, 2 * math.pi, ns, endpoint=False)
+    if cornea: r = re * (1.016 + (0.030 + 0.030 * c) * smooth(ai * 1.30, 0.0, al))
+    else: r = re * (1.0 - (0.06 + 0.17 * c) * smooth(ai * 1.03, ai * 0.34, al))
+    A, Pp = np.meshgrid(al, ph, indexing='ij'); Rr = r[:, None]; V = np.stack([Rr * np.sin(A) * np.cos(Pp), Rr * np.sin(A) * np.sin(Pp), Rr * np.cos(A)], -1).reshape(-1, 3)
+    ii, jj = np.meshgrid(np.arange(nr), np.arange(ns), indexing='ij'); j2 = (jj + 1) % ns; Fq = np.stack([(ii * ns + jj).ravel(), ((ii + 1) * ns + jj).ravel(), ((ii + 1) * ns + j2).ravel(), (ii * ns + j2).ravel()], 1)
+    return mesh_np(name, V, Fq, mat)
 def eye_mat(name, c):
-    """a dark rodent eye with a warm iris; the object's own z axis is the line of sight"""
+    """the ball: off-white, a soft dark ring where the iris begins, a warm brown iris with fine spokes that is darkest at its rim and round the pupil, a black pupil"""
     m, nodes, links = new_mat(name); b = nodes["Principled BSDF"]; tc = nodes.new("ShaderNodeTexCoord"); nr = nodes.new("ShaderNodeVectorMath"); nr.operation = 'NORMALIZE'
     sep = nodes.new("ShaderNodeSeparateXYZ"); ramp = nodes.new("ShaderNodeValToRGB"); links.new(tc.outputs["Object"], nr.inputs[0]); links.new(nr.outputs[0], sep.inputs[0])
     mp = nodes.new("ShaderNodeMath"); mp.operation = 'MULTIPLY_ADD'; mp.inputs[1].default_value = 0.5; mp.inputs[2].default_value = 0.5; links.new(sep.outputs["Z"], mp.inputs[0]); links.new(mp.outputs[0], ramp.inputs["Fac"])
-    iris_in = (0.030 + 0.07 * c, 0.016 + 0.028 * c, 0.008 + 0.008 * c); iris_out = (0.05 + 0.26 * c, 0.03 + 0.11 * c, 0.015 + 0.02 * c); scl = (0.05 + 0.5 * c, 0.04 + 0.46 * c, 0.035 + 0.42 * c)
-    stops = [(0.0, scl), (0.74, scl), (0.775, (0.012, 0.008, 0.006)), (0.80, iris_out), (0.90, iris_in), (0.925, (0.004, 0.003, 0.003)), (1.0, (0.004, 0.003, 0.003))]
+    ai, ap = eye_angles(c); po = 0.5 + 0.5 * math.cos(ai); pp = 0.5 + 0.5 * math.cos(ap)
+    rim_c = (0.020 + 0.022 * c, 0.012 + 0.008 * c, 0.008 + 0.001 * c); mid_c = (0.035 + 0.245 * c, 0.020 + 0.112 * c, 0.012 + 0.022 * c); in_c = (0.030 + 0.105 * c, 0.016 + 0.040 * c, 0.008 + 0.007 * c)
+    scl = (0.05 + 0.73 * c, 0.04 + 0.71 * c, 0.035 + 0.67 * c); pupil = (0.003, 0.002, 0.002)
+    stops = [(0.0, scl), (po - 0.060, scl), (po - 0.012, (0.016, 0.010, 0.007)), (po + 0.030, rim_c), (po + 0.58 * (pp - po), mid_c), (pp - 0.016, in_c), (pp + 0.004, pupil), (1.0, pupil)]
     el = ramp.color_ramp.elements; el[0].position = 0.0; el[0].color = (*stops[0][1], 1); el[1].position = 1.0; el[1].color = (*stops[-1][1], 1)
     for pos, col in stops[1:-1]: e = el.new(pos); e.color = (*col, 1)
-    links.new(ramp.outputs["Color"], b.inputs["Base Color"]); setin(b, ["Roughness"], 0.25); setin(b, ["Coat Weight", "Clearcoat"], 1.0); setin(b, ["Coat Roughness", "Clearcoat Roughness"], 0.015); return m
+    # fine spokes running out from the pupil
+    xy = nodes.new("ShaderNodeCombineXYZ"); links.new(sep.outputs["X"], xy.inputs["X"]); links.new(sep.outputs["Y"], xy.inputs["Y"]); n2 = nodes.new("ShaderNodeVectorMath"); n2.operation = 'NORMALIZE'; links.new(xy.outputs[0], n2.inputs[0])
+    nz = nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 17.0; nz.inputs["Detail"].default_value = 3.0; links.new(n2.outputs[0], nz.inputs["Vector"])
+    sp = nodes.new("ShaderNodeMapRange"); sp.inputs["From Min"].default_value = 0.30; sp.inputs["From Max"].default_value = 0.70; sp.inputs["To Min"].default_value = 0.86; sp.inputs["To Max"].default_value = 1.14; links.new(nz.outputs["Fac"], sp.inputs["Value"])
+    inm = nodes.new("ShaderNodeMapRange"); inm.interpolation_type = 'SMOOTHSTEP'; inm.inputs["From Min"].default_value = math.cos(ai) - 0.02; inm.inputs["From Max"].default_value = math.cos(ai) + 0.05; links.new(sep.outputs["Z"], inm.inputs["Value"])
+    one = nodes.new("ShaderNodeMix"); one.data_type = 'FLOAT'; links.new(inm.outputs["Result"], one.inputs["Factor"]); one.inputs["A"].default_value = 1.0; links.new(sp.outputs["Result"], one.inputs["B"])
+    lo = nodes.new("ShaderNodeMapRange"); lo.interpolation_type = 'SMOOTHSTEP'; lo.inputs["From Min"].default_value = 0.42; lo.inputs["From Max"].default_value = -0.48; lo.inputs["To Min"].default_value = 1.0 - 0.50 * c; lo.inputs["To Max"].default_value = 1.0 + 0.42 * c; links.new(sep.outputs["Y"], lo.inputs["Value"])
+    both = nodes.new("ShaderNodeMath"); both.operation = 'MULTIPLY'; links.new(one.outputs["Result"], both.inputs[0]); links.new(lo.outputs["Result"], both.inputs[1])
+    mul = nodes.new("ShaderNodeVectorMath"); mul.operation = 'SCALE'; links.new(ramp.outputs["Color"], mul.inputs[0]); links.new(both.outputs[0], mul.inputs["Scale"]); links.new(mul.outputs[0], b.inputs["Base Color"])
+    setin(b, ["Roughness"], 0.5); setin(b, ["Subsurface Weight", "Subsurface"], 0.12 * c); setin(b, ["Coat Weight", "Clearcoat"], 0.0); return m
+def cornea_mat(name, ldir, c):
+    """the clear front of the eye: lets light through, carries a faint sheen toward its edge and one small soft highlight, placed like a lighter would place it instead of mirroring the whole bright sky"""
+    m, nodes, links = new_mat(name)
+    for nd in list(nodes):
+        if nd.type != 'OUTPUT_MATERIAL': nodes.remove(nd)
+    outn = [nd for nd in nodes if nd.type == 'OUTPUT_MATERIAL'][0]; tr = nodes.new("ShaderNodeBsdfTransparent"); gl = nodes.new("ShaderNodeBsdfGlossy"); gl.inputs["Roughness"].default_value = 0.06; em = nodes.new("ShaderNodeEmission")
+    geo = nodes.new("ShaderNodeNewGeometry"); d1 = nodes.new("ShaderNodeVectorMath"); d1.operation = 'DOT_PRODUCT'; links.new(geo.outputs["Normal"], d1.inputs[0]); links.new(geo.outputs["Incoming"], d1.inputs[1])
+    two = nodes.new("ShaderNodeMath"); two.operation = 'MULTIPLY'; two.inputs[1].default_value = 2.0; links.new(d1.outputs["Value"], two.inputs[0])
+    sc_ = nodes.new("ShaderNodeVectorMath"); sc_.operation = 'SCALE'; links.new(geo.outputs["Normal"], sc_.inputs[0]); links.new(two.outputs[0], sc_.inputs["Scale"])
+    rf = nodes.new("ShaderNodeVectorMath"); rf.operation = 'SUBTRACT'; links.new(sc_.outputs[0], rf.inputs[0]); links.new(geo.outputs["Incoming"], rf.inputs[1])
+    d2 = nodes.new("ShaderNodeVectorMath"); d2.operation = 'DOT_PRODUCT'; links.new(rf.outputs[0], d2.inputs[0]); d2.inputs[1].default_value = tuple(unit(ldir))
+    size = math.radians(float(os.environ.get("HLSIZE", 10.0 + 4.0 * c)))                                  # how big the lamp it mirrors is, as an angle
+    hl = nodes.new("ShaderNodeMapRange"); hl.interpolation_type = 'SMOOTHSTEP'; hl.inputs["From Min"].default_value = math.cos(size * 1.35); hl.inputs["From Max"].default_value = math.cos(size * 0.75); hl.inputs["To Max"].default_value = float(os.environ.get("HLGAIN", 5.5)); links.new(d2.outputs["Value"], hl.inputs["Value"])
+    em.inputs["Color"].default_value = (1.0, 0.98, 0.95, 1); links.new(hl.outputs["Result"], em.inputs["Strength"]); add = nodes.new("ShaderNodeAddShader"); links.new(tr.outputs[0], add.inputs[0]); links.new(em.outputs[0], add.inputs[1])
+    fr = nodes.new("ShaderNodeFresnel"); fr.inputs["IOR"].default_value = 1.38; fk = nodes.new("ShaderNodeMath"); fk.operation = 'MULTIPLY'; fk.inputs[1].default_value = float(os.environ.get("SHEEN", 0.30)); links.new(fr.outputs[0], fk.inputs[0])
+    mx = nodes.new("ShaderNodeMixShader"); links.new(fk.outputs[0], mx.inputs[0]); links.new(add.outputs[0], mx.inputs[1]); links.new(gl.outputs[0], mx.inputs[2]); links.new(mx.outputs[0], outn.inputs["Surface"]); return m
 def sun(name, dirn, strength, color, angle):
     l = bpy.data.lights.new(name, 'SUN'); l.energy = strength; l.color = color; l.angle = math.radians(angle)
     o = bpy.data.objects.new(name, l); o.rotation_euler = Vector(dirn).normalized().to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(o); return o
 
 # ================================================================= build one character into the scene
-def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None):
+def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None, lamp=(-0.42, -1.0, 0.55)):
     L = Lem(cute, pose, origin); rg = np.random.default_rng(777); hres = float(os.environ.get("MESH", 0.17))
     V, Fc = mc(L.sdf, L.lo, L.hi, hres); nV = L.grad(V); colV, bkV, TV, _, gV = L.coat(V, nV)
     mesh_np("skin" + tag, B(V), Fc, vc_mat("skin", 0.62, 0.35), colors=0.25 * SKINC + 0.75 * colV * 0.6, flip=True)
@@ -324,12 +373,12 @@ def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None):
         for kind, (fn, lo, hi, nrm) in (("hand", L.hand(key)), ("foot", L.foot(key))):
             Vp, Fp = mc(lambda p: fn(p)[0], lo, hi, 0.06); claw = fn(Vp)[1]; t = smooth(0.05, -0.01, claw)[:, None]
             mesh_np(kind + key + tag, B(Vp), Fp, vc_mat("paw", 0.5, 0.45), colors=PAWC + (CLAWC - PAWC) * t, flip=True); ends.append((Vp, Fp, claw, nrm, kind, unit(L.arm[key][2] - L.arm[key][1]) if kind == "hand" else L.fwd))
-    em = eye_mat("eye%.2f" % cute, cute); nm_, nodes, links = new_mat("nose" + tag); nb = nodes["Principled BSDF"]
+    em = eye_mat("eye%.2f" % cute, cute); cm_ = cornea_mat("cornea%.2f" % cute + tag, lamp, cute); nm_, nodes, links = new_mat("nose" + tag); nb = nodes["Principled BSDF"]
     setin(nb, ["Base Color"], (0.07 + 0.045 * cute, 0.035 + 0.012 * cute, 0.035 + 0.012 * cute, 1)); setin(nb, ["Roughness"], 0.22); setin(nb, ["Subsurface Weight", "Subsurface"], 0.15); setin(nb, ["Coat Weight", "Clearcoat"], 0.6)
-    for (ec, s) in L.eyes:
-        gz = unit((np.asarray(look_at, float) - ec)) if look_at is not None else L.HF[0]; gz = unit(gz * 0.75 + L.HF[0] * 0.25)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=L.re, location=tuple(B(ec))); o = bpy.context.active_object; o.name = "eye" + tag
-        o.rotation_euler = Vector(B(gz)).to_track_quat('Z', 'Y').to_euler(); bpy.ops.object.shade_smooth(); o.data.materials.append(em)
+    for (ec, s), en in zip(L.eyes, L.eyen):
+        gz = unit((np.asarray(look_at, float) - ec)) if look_at is not None else L.HF[0]; gz = unit(gz * 0.75 + L.HF[0] * 0.25); gz = unit(gz * (1 - 0.52 * cute) + en * 0.52 * cute)     # big eyes look best with the pupil near the middle
+        for nm2, mt, cor in (("eye", em, False), ("cornea", cm_, True)):
+            o = eye_shell(nm2 + tag, L.re, cute, mt, cor); o.location = tuple(B(ec)); o.rotation_euler = Vector(B(gz)).to_track_quat('Z', 'Y').to_euler()
     bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=(0.125 + 0.02 * cute) * L.hr, location=tuple(B(L.nose))); o = bpy.context.active_object; o.name = "nose" + tag
     o.rotation_euler = Vector(B(L.HF[0])).to_track_quat('X', 'Z').to_euler(); o.scale = (0.72, 1.25, 0.9); bpy.ops.object.shade_smooth(); o.data.materials.append(nm_)
     if L.op >= 0.12:                                                           # inside an open mouth: a tongue on the floor of it, two front teeth under the lip
@@ -337,11 +386,13 @@ def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None):
         tm_, nodes, links = new_mat("tongue" + tag); tb = nodes["Principled BSDF"]; setin(tb, ["Base Color"], (0.78, 0.27, 0.30, 1)); setin(tb, ["Roughness"], 0.32); setin(tb, ["Subsurface Weight", "Subsurface"], 0.5); setin(tb, ["Subsurface Radius"], (0.9, 0.35, 0.3))
         tc_ = L.hw(L.mf - 0.41, L.lipU - L.cdep * 0.93, 0); bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=hr_, location=tuple(B(tc_))); o = bpy.context.active_object; o.name = "tongue" + tag
         frame(o); o.scale = (0.25, 0.72 * L.wl, max(0.055, 0.30 * L.cdep)); bpy.ops.object.shade_smooth(); o.data.materials.append(tm_)
-        if L.P["teeth"] > 0:
-            im_, nodes, links = new_mat("tooth" + tag); ib = nodes["Principled BSDF"]; setin(ib, ["Base Color"], (0.90, 0.86, 0.74, 1)); setin(ib, ["Roughness"], 0.18); setin(ib, ["Subsurface Weight", "Subsurface"], 0.25)
+        if L.P["teeth"] > 0:                                                   # two small front teeth: flat plates with soft edges, warm ivory, mostly tucked under the lip and in its shade
+            im_, nodes, links = new_mat("tooth" + tag); ib = nodes["Principled BSDF"]; setin(ib, ["Base Color"], (0.72, 0.62, 0.44, 1)); setin(ib, ["Roughness"], 0.32); setin(ib, ["Subsurface Weight", "Subsurface"], 0.45)
+            setin(ib, ["Subsurface Radius"], (0.5, 0.35, 0.25)); setin(ib, ["Subsurface Scale"], 0.3); setin(ib, ["Coat Weight", "Clearcoat"], 0.2)
             for s in (1, -1):
-                th_ = min(0.082, 0.50 * L.cdep); pc = L.hw(L.mf - 0.075, L.lipU + 0.03 - th_ * 0.5, 0.039 * s); bpy.ops.mesh.primitive_cube_add(size=2.0, location=tuple(B(pc))); o = bpy.context.active_object; o.name = "tooth" + tag
-                frame(o); o.scale = (0.028 * hr_, 0.034 * hr_, (th_ * 0.5 + 0.03) * hr_); bv = o.modifiers.new("b", 'BEVEL'); bv.width = 0.024 * hr_; bv.segments = 5; bpy.ops.object.shade_smooth(); o.data.materials.append(im_)
+                th_ = min(0.036, 0.30 * L.cdep) * L.P["teeth"]; pc = L.hw(L.mf - 0.125, L.lipU + 0.045 - th_ * 0.5 - 0.02, 0.0265 * s); bpy.ops.mesh.primitive_cube_add(size=2.0, location=tuple(B(pc))); o = bpy.context.active_object; o.name = "tooth" + tag
+                frame(o); o.scale = (0.016 * hr_, 0.0245 * hr_, (th_ * 0.5 + 0.045) * hr_); bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+                bv = o.modifiers.new("b", 'BEVEL'); bv.width = 0.011 * hr_; bv.segments = 4; bpy.ops.object.shade_smooth(); o.data.materials.append(im_)
     if nhair <= 0: return L
     # ---- fur
     a = V[Fc[:, 0]]; b = V[Fc[:, 1]]; c_ = V[Fc[:, 2]]; area = 0.5 * np.linalg.norm(np.cross(b - a, c_ - a), axis=1)
@@ -419,7 +470,7 @@ for nd in list(wt.nodes): wt.nodes.remove(nd)
 wo = wt.nodes.new("ShaderNodeOutputWorld"); bg = wt.nodes.new("ShaderNodeBackground"); tc = wt.nodes.new("ShaderNodeTexCoord")
 def catch_light(eye, tol, energy=250000.0):
     tol = unit(tol); cl_ = bpy.data.lights.new("catch", 'AREA'); cl_.shape = 'DISK'; cl_.size = 130.0; cl_.energy = float(os.environ.get("CATCH", energy)); cl_.color = (1.0, 0.97, 0.92)
-    clo = bpy.data.objects.new("catch", cl_); clo.location = tuple(B(eye) + tol * 260.0); clo.rotation_euler = Vector(-tol).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(clo)
+    clo = bpy.data.objects.new("catch", cl_); clo.location = tuple(B(eye) + tol * 260.0); clo.rotation_euler = Vector(-tol).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(clo); clo.visible_glossy = False      # it fills the face; the highlight in the eye is placed by the cornea's own shading
 if SPRITE:
     # pure side view for the game: no ground, transparent background, lit like the level
     sep = wt.nodes.new("ShaderNodeSeparateXYZ"); mp = wt.nodes.new("ShaderNodeMath"); mp.operation = 'MULTIPLY_ADD'; mp.inputs[1].default_value = 0.5; mp.inputs[2].default_value = 0.5
@@ -429,7 +480,7 @@ if SPRITE:
     KD = [float(v) for v in os.environ.get("KEYDIR", "0.35,0.50,-0.79").split(",")]
     sun("key", tuple(KD), float(os.environ.get("SUN", 5.5)), (1.0, 0.95, 0.88), 6.0)
     ASPECT = float(os.environ.get("ASPECT", 1.25)); ORTHO = float(os.environ.get("ORTHO", 44.0)); GROUNDROW = 0.86                      # the feet stand this far down the frame
-    cz = ORTHO * ASPECT * (GROUNDROW - 0.5); pose = dict(POSES[POSE]); camp = np.array([0.0, 14.0, -200.0])
+    cz = ORTHO * ASPECT * (GROUNDROW - 0.5); pose = walk_pose(float(os.environ.get("PHI", 0.0))) if POSE == "walk" else dict(POSES[POSE]); camp = np.array([0.0, 14.0, -200.0])
     Lm = build(CUTE, pose, (0, 0, 0), NHAIR, look_at=np.array([14.0, 16.0, -60.0]), ground=None if pose.get("root", (0, 0))[1] > 0.8 else 0.0)
     catch_light(Lm.eyes[1][0], np.array([-KD[0], -0.8, 0.45]))
     cam.type = 'ORTHO'; cam.sensor_fit = 'HORIZONTAL'; cam.ortho_scale = ORTHO; co.location = (0.0, -200, cz); co.rotation_euler = (math.pi / 2, 0, 0); cam.clip_end = 2000; sc.render.film_transparent = True
@@ -448,7 +499,8 @@ else:
     for cu_, ps_, x0, tg in cast:
         pz = dict(POSES[ps_])
         if os.environ.get("YAW"): pz["yaw"] = float(os.environ["YAW"])
-        Ls.append(build(cu_, pz, (x0, 0.0, 0.0), NHAIR, look_at=camp, tag=tg, ground=0.0))
+        vf = unit(B(tgt) - B(camp)); vr = unit(np.cross(vf, np.array([0.0, 0.0, 1.0]))); vu = np.cross(vr, vf)                                  # the eye highlight sits up and to the left as the camera sees it
+        Ls.append(build(cu_, pz, (x0, 0.0, 0.0), NHAIR, look_at=camp, tag=tg, ground=0.0, lamp=tuple(-vf + 0.55 * vu - 0.42 * vr)))
     catch_light(Ls[len(Ls) // 2].eyes[1][0], np.array([-KD[0], -0.9, 0.5]))
     # snow: fine near the feet, with a dent under each foot
     def axis(lo_f, hi_f, step, lo, hi, ratio=1.14):

@@ -336,7 +336,7 @@ for q in range(stl["n"]):
         parts.append(tube([(cx_, cy_ + rng.uniform(-0.3, 0.3), 2.0 + rng.uniform(0, 1.5)), (cx_ + rng.uniform(-0.6, 0.6), cy_, 18), (cx_ + rng.uniform(-0.8, 0.8), cy_ + rng.uniform(-0.3, 0.3), 31 + rng.uniform(-2, 2))], [r_, r_ * 0.95, r_ * 0.85], 10))
 xa, ya = stl["x"] - 6, stl["y"] + 5.0; xb, yb = stl["x"] + stl["n"] * stl["run"] + 16, stl["y"] - stl["n"] * stl["rise"] + 2.5
 for zr in (5.5, 27.0): parts.append(tube([(xa, ya, zr), ((xa + xb) / 2, (ya + yb) / 2 + 0.8, zr + 0.6), (xb, yb, zr)], [1.7, 1.6, 1.3], 10))
-if in_view(stl["x"] + 60, stl["y"]):
+if in_view(stl["x"] + 60, stl["y"]) and not os.environ.get("NOSTAIR"):                    # NOSTAIR=1: the chamber before anyone has built across the pool
     Vt, Ft = merged(parts); mesh_np("stair", BL(Vt), Ft, [bark.m])
 # ---- the pool: still water in a hollow of the ground, cut through like the rest
 w = LAY["water"]

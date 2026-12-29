@@ -407,7 +407,7 @@ def build_bones():
 sc.unit_settings.system = 'METRIC'; sc.unit_settings.scale_length = 0.005
 cam = bpy.data.cameras.new("cam"); co = bpy.data.objects.new("cam", cam); sc.collection.objects.link(co); sc.camera = co
 w = sc.world or bpy.data.worlds.new("w"); sc.world = w; w.use_nodes = True; wt = w.node_tree
-ASPECT = 9 / 14
+ASPECT = float(os.environ.get("ASPECT", 9 / 14))
 if XRAY:
     Vb_, Fb_, Cb_ = build_bones(); mesh_np("bones", B(Vb_), Fb_, vc_mat("bone", 0.5, 0.0, 0.10), colors=Cb_)
     bg = wt.nodes.get("Background"); bg.inputs[0].default_value = (0.05, 0.065, 0.10, 1); bg.inputs[1].default_value = 1.0
@@ -433,6 +433,10 @@ elif SPRITE:
     clo = bpy.data.objects.new("catch", cl_); clo.location = tuple(eyeb + tol * 260.0); clo.rotation_euler = Vector(-tol).to_track_quat('-Z', 'Y').to_euler(); sc.collection.objects.link(clo)
     ORTHO = 44.0; CX, CZ = 0.5, 5.6
     cam.type = 'ORTHO'; cam.ortho_scale = ORTHO; co.location = (CX, -200, CZ); co.rotation_euler = (math.pi / 2, 0, 0); cam.clip_end = 2000
+    if os.environ.get("SPRCAM"):                                               # "azimuth,elevation,width": seen from behind (0 is straight behind, positive toward its left side) and above, for a chase view
+        az_, el_, ow_ = [float(v) for v in os.environ["SPRCAM"].split(",")]; az_, el_ = math.radians(az_), math.radians(el_)
+        dv = np.array([-math.cos(el_) * math.cos(az_), math.cos(el_) * math.sin(az_), math.sin(el_)]); ctr = np.array([float(os.environ.get("SPRCX", 1.5)), 0.0, float(os.environ.get("SPRCZ", 6.5))])
+        cam.ortho_scale = ow_; co.location = tuple(ctr + dv * 300.0); co.rotation_euler = Vector(tuple(-dv)).to_track_quat('-Z', 'Y').to_euler()
     sc.render.film_transparent = True
 else:
     # ---- snow surface: fine where the animal and its trail are, coarser further out

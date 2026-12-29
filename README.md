@@ -19,6 +19,8 @@ This branch is the shared memory for the photoreal game projects on this site. I
 - Machines follow the same rule: structure first (frame, tanks, engines, hard points), then hull, then surface (tiles, blankets, markings, wear). Light them the way the real place is lit, and let the ground react (shadows that soften with height, scars, dust).
 - Judge every render beside a real photo and say what still differs.
 - A photoreal still does not show that something is a game. For anything with action, send a clip or a playable test early, not only stills.
+- A playable demo is judged on movement as much as on the picture. On the first Burrow demo (2026-12-28) James called it good for a first go "with lots of room to improve animations, especially exit", and asked what losing a lemming looks like. A pose that bobs is a placeholder; arriving, leaving, turning, landing and being lost each need real frames.
+- Feature-animation eyes are a craft to study, not a glint to add. Asked for cuter eyes, a painted highlight and a glow were added and James answered "you've just put more glare on it" and told us to study how the animation studios build eyes. What appeal comes from is written under the upright character below.
 - Later levels must be truly hard, through level design and scarce tools, not pixel-perfect taps. Research how classic puzzle games build difficulty before designing levels.
 - Every game is original: own name, characters, art, levels and music. Real animals and familiar kinds of play are fine. Another game's characters or levels are not copied.
 
@@ -36,6 +38,8 @@ See `toolkit/`.
   - `compose_level.py` drops baked sprites into a level render for mock-ups; `floors.mjs` asks the level for floor heights. This is a mock-up tool, not the game engine.
   - `lemming.py` is the first, legless version. Keep it only as a record.
 - Upright character (`toolkit/blend/lemkin.py`): the storybook lemming. A signed-distance body posed from a small pose table (arms by where the wrist goes, legs by where the ankle goes), marched to a mesh, with the same hair-curve fur as the lifelike animal and the Norway lemming's coat laid out for an upright body. `CUTE` runs from 0 (real proportions standing up) to 1 (very large head and eyes). `VIEW=lineup` renders the three versions side by side; `VIEW=sprite POSE=...` bakes a job pose (`kin_sprites.sh` bakes the set); `compose_kin.py` places them in a terrain render. James chose version C (`CUTE=1`). The mouth is built, not painted: whisker pads, a jaw that drops with the pose's `mouth` (0 to 1), a crease cut along the lip whose corners follow `smile` (-1 to 1), and when open a hollow with a tongue and two front teeth. Arm length, thickness and hand size grow with `CUTE`; above 0.6 the hand has three fingers and a thumb. `NHAIR=0` renders the bare body in about 25 seconds, for checking poses and faces. `LENS`, `TGTX`, `TGTY` frame a close-up.
+  - Eyes, rebuilt 2026-12-28 on how feature animation builds them: the eyeball is a shell whose iris is pushed in as a shallow bowl, under a separate clear cornea dome. The bowl is why the top half of the iris sits in shade and light gathers in its lower half, opposite the highlight. Lids have thickness, an upper and a lower one, and they shade the eye; the iris rests a little under the upper lid (white showing above the iris reads as fright, which the falling pose uses on purpose). One highlight only, placed by hand through the reflection vector and tied to the key light (`HLSIZE`, `HLGAIN`), plus a faint glossy sheen; the fill lamp is hidden from glossy rays so the room does not mirror in the eye. Big pupil, brown iris with a dark rim and fine spokes, each eye turned a little outward. Pose table entries `lid`, `squint`, `brow` drive expression. Teeth are two small flat ivory plates tucked under the lip, not white blocks.
+  - `POSE=walk PHI=0..1` gives any moment of an eight-frame walk (`walk_pose`). Nothing else is animated between poses yet.
 - Chase view for an into-the-screen game (`toolkit/blend/run_scene.py`): builds the lifelike four-legged lemming several times at different points of its stride, straight from `lemming2.py`, and sets the animals along a trodden trail on a snowfield that is meshed as a fan following the view, so detail is even from the nearest snow to the horizon.
 - Level terrain, path-traced (`toolkit/blend/terrain.py`): the cutaway is built from the level's own mask, so sprites placed by the game's maths still line up. `export_level.mjs` saves the mask textures; marching cubes turns them into a slab with depth, with tunnels that round off at the back. Ground materials are free scanned textures at true scale (1 level unit is 4 mm, a lemming is 35 units), box-projected, with real displacement; one material blends snow, ice, litter, soil layers, boulders and bedrock by where each point is. Stones, roots, grass and crumbs are scattered as real geometry. Light is a photographed winter sky plus a sun lamp and a soft bounce on the earth. The camera is the game's camera; `VIEW="x,y,w,h"` renders any rectangle of the level and `H=0.5` builds a finer mesh for close-ups. A whole level at 1075 by 2330 and 22 samples takes about 25 minutes.
   - `fetch_assets.py` downloads the textures and sky from Poly Haven (CC0) into `toolkit/assets/`, which is not committed.
@@ -48,6 +52,9 @@ See `toolkit/`.
 - Flight look (`toolkit/flight/`): a tilted, into-the-screen pass over ground tiles. `toolkit/blend/ground_tile.py` makes a tileable crater tile with a baked sun shadow; the page reuses it at five scales, lights it with a lunar photometric law, and draws path-traced sprites, tracers and craft shadows over it. It shares the cutaway renderer's post grade.
 - `shoot.mjs` and `film.mjs` take `PAGE=<path to a harness index.html>`; the default is the cutaway renderer. Any harness page exposes `window.__ready` and `window.__render(job)`.
 - A playable page can be tested headless if it exposes `window.__simInit()`, `window.__simFrame({w,h,dt})` and `window.__simSkip(seconds)`, driven by a seeded autopilot: `toolkit/play.mjs` saves stills at given game times and prints the game state, and `film.mjs` films it (`SIM_SKIP` fast-forwards, `SIM_ARGS` adds frame arguments).
+- Playable level from baked plates (`burrow/demo/`): one HTML page, 2D canvas. The path-traced level render is the picture; a collision map at one cell per level unit (`assets/mask.png`: red solid, green cannot be dug, blue water) is what the rules read. Two plates of the same level, one before anything is dug or built and one with the solution's shaft and stair in place (`toolkit/pack_burrow.py`, `NOSTAIR=1` on `terrain.py`), let the page reveal path-traced pixels as the player digs and builds in those two places. Anywhere else, holes are shaded cell by cell from the shape of the opening, using colours measured inside the baked cavities times a softened copy of the picture, so a hole is always darker than the ground it cuts. Sprites are the baked poses on one sheet. It plays its own solution with a ghost finger until a job button is tapped.
+- Chase-view demo (`lemming-run/demo/`): one HTML page, WebGL 1. The ground is a full-screen shader (ray against a plane) fed by a baked top-down snow tile and a trail strip; animals and props are path-traced sprites on upright quads (`toolkit/blend/chase_bake.py`, `chase_run.sh`, `toolkit/pack_chase.py`), with baked shadows multiplied onto the snow. Same self-play and take-over scheme.
+- Demo test tools (`toolkit/demos/`): both pages have a film mode (`?film=1`, then `window.__film(dt)` steps and draws one frame) and expose `window.__demo`, `__step`, `__give`, `__reset`. `burrow_run.mjs` and `chase_run.mjs` play the self-playing solution and print the outcome; `burrow_jobs.mjs` plays every job by rule and presses the buttons; `burrow_touch.mjs` and `burrow_pinch.mjs` use real tap and two-finger touch events; `burrow_look2.mjs` screenshots what a player can dig and build; `*_film.mjs` save frames for ffmpeg. Block every request that is not localhost in these scripts, or a blocked web font stalls the page load.
 - In-game plan: bake materials at load, update the distance field locally when the terrain changes, animals as baked sprite atlases, deterministic simulation, and a solver bot that proves every level can be beaten.
 
 ## Setting up the toolkit in a fresh workspace
@@ -70,6 +77,15 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 ```
 
 `BORDER=x0,x1,y0,y1` renders only part of the frame at full detail, which is the quick way to check a face or a paw.
+
+Checking the playable demos (from `toolkit/`, with a server running in the demo folder, for example `cd ../burrow/demo && python3 -m http.server 8766`):
+
+```
+node demos/burrow_run.mjs http://localhost:8766/index.html out/run 56 6      # plays itself: must end with 4 home and 0 lost
+node demos/burrow_jobs.mjs http://localhost:8766/index.html                  # every job by rule, the losing path, the buttons
+node demos/burrow_pinch.mjs http://localhost:8766/index.html                 # pinch, drag and the magnifier with real touch events
+node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # chase demo plays itself: 10 of 10 reach the wood
+```
 
 ## Gotchas
 
@@ -108,6 +124,14 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 - Another session also pushes to `main`. Fetch before any push there.
 - Other chats push to `studio` too. Run `git pull --rebase origin studio` before every push. If both sides changed a shared script, keep the version already on the branch and re-apply your change on top.
 - This repository is public. Keep personal details and anything private out of this branch.
+- A self-playing demo proves only its own path. Burrow's scripted solution passed every run while a hole dug anywhere else stopped one cell short of the gallery below and trapped the whole crowd: the digger saw open air ahead and stopped digging with a one-cell roof still under it, and only the uneven ceiling at the scripted spot hid that. Before sending a playable, play every job by rule in several places and let the losing paths run to their end (`toolkit/demos/burrow_jobs.mjs`).
+- When a digger breaks through, clear whatever roof is left under the whole width of the hole, and when a tunnel opens into a space, clear its last few units at full height. Otherwise followers stand on slivers.
+- Level edges are part of the rules. A tunnel dug sideways ran off the map for ever, and a crowd turned back on the surface walked out the way it came in. Refuse to dig within two units of the sides and turn walkers back at the entry.
+- A crowd trapped in a pit never ends a level. Give every playable a start-again button from the first build, and a line that points to it when nothing has moved forward for a while.
+- In a self-playing demo, only a job button takes over play. A stray touch on the scene must not, pinching and dragging move the camera without taking over, and taking over keeps the view. Do not hand play back to the demo on a timer: the player may just be waiting for a digger to finish.
+- Holes filled with a flat colour look pasted on beside path-traced cavities. Measure the baked ones (in Burrow's snow the back wall is the snow colour times about 0.82, 0.86, 0.90 with a lighter left face; in soil about 0.68, 0.58, 0.43 with the right side lit; tunnels darken toward a bright floor lip) and shade from those.
+- Canvas 2D `filter` (blur) is missing in iPhone browsers. For soft edges, draw the same small picture nine times, each a fraction of a cell off, with `globalCompositeOperation = 'lighter'` and one-ninth alpha.
+- Job buttons with ten-pixel labels get misread: James read Glide as "guide". Buttons need a picture of the job, not a line icon and a word.
 - All commands in a session share one memory limit. A full-size numpy paint map (4,000 px, many float layers) was killed without an error message; check that the output file really changed, and work at three-quarter size.
 - scikit-image marching cubes returns normals that point inward for a signed-distance field. Negate them.
 - Commons thumbnails now come from `thumb.wikimedia.org`. With the browser pane hidden, the media search page stays empty; use `Special:Search` with `profile=images` instead.
@@ -128,7 +152,7 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 
 - `burrow/`: photoreal lemming digging game. See `burrow/STATUS.md`.
 - `peregrine/`: photoreal into-the-screen shooter over real places in the solar system. See `peregrine/STATUS.md`.
-- `lemming-run/`: an idea so far. Lifelike lemmings running through their habitat, seen from behind, with lemming-style jobs. See `lemming-run/STATUS.md`.
+- `lemming-run/`: a second game idea with one running demo stretch. Lifelike lemmings running through their habitat, seen from behind, with lemming-style jobs. See `lemming-run/STATUS.md`.
 
 ## Keeping this current
 
