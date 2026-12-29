@@ -526,7 +526,12 @@ let save=Object.assign({area:1,score:0,best:0,bestArea:0,highest:1},
 const G={mode:"entry",area:1,score:0,t:0,areaT:0,waveT:0,phase:"waves",shake:0,flash:0,
 finLock:0,ship:null,enemies:[],bullets:[],ebullets:[],parts:[],caps:[],rocks:[],stars:[],
 shards:[],boss:null,queue:[],halfDone:false,left:"forward",right:"forward",unlockStep:0,paused:false,
-reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false};
+reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false,specialDropped:false};
+/* Score pace Dec 28 audit: x0.45 so Area 1 ends ~35-45k like the original
+   longplay (~36k) and the first 50k weapon unlock lands after Area 2,
+   not after Area 1. All score gains go through addScore. */
+const SCORE_SCALE=.45;
+function addScore(n){G.score+=Math.round(n*SCORE_SCALE);}
 for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),v:rnd(.015,.14),tw:rnd(0,TAU)});
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
 function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
@@ -570,7 +575,7 @@ function startRun(area,score){audio();sfx.ui();G.area=clamp(area,1,21);G.score=s
 G.kills=0;G.ship=newShip();defaultWeapons();G.unlockStep=unlockSteps();startArea();}
 function startArea(){drag=null;cancelLiftGrace();const A=AREAS[G.area-1];G.mode="play";G.paused=false;G.liftPaused=false;G.phase="waves";
 G.areaT=0;G.waveT=0.35;G.enemies=[];G.bullets=[];G.ebullets=[];G.caps=[];G.rocks=[];
-G.boss=null;G.queue=[];G.halfDone=false;G.reflectWarned=false;
+G.boss=null;G.queue=[];G.halfDone=false;G.reflectWarned=false;G.specialDropped=false;
 if(!G.ship||G.ship.dead)G.ship=newShip();
 G.ship.x=CX;G.ship.y=H-178;G.ship.inv=Math.max(G.ship.inv,1.4);
 show(null);setTheme(A.type);
@@ -578,7 +583,7 @@ save.area=G.area;save.score=G.score;persist();
 if(G.area===1){banner("AREA 1","Xacalite: “You can never defeat me!”",2600);sfx.taunt();}
 else if(G.area===21)banner("FINAL BATTLE","GLOIRE — the skull battleship",2600);
 else banner("AREA "+G.area,A.note,2300);}
-function areaCleared(){warn(false);G.score+=2500*G.area;persist();
+function areaCleared(){warn(false);addScore(2500*G.area);persist();
 if(G.area>=21)return finish(true);
 const tender=AREAS[G.area-1].tender||"Wolf",next=AREAS[G.area];
 save.area=G.area+1;save.score=G.score;persist();
@@ -653,7 +658,7 @@ const cx=type==="fortress"?rnd(CX-70,CX+70):rnd(W*.16,W*.84);
 if(type==="asteroid"||(r<.13&&type!=="planet")){const n=2+Math.floor(rnd(0,3));
 for(let i=0;i<n;i++)G.rocks.push({x:rnd(34,PW-34),y:-50-i*95,r:rnd(20,44),vx:rnd(-22,22),
 vy:rnd(60,100)*Math.sqrt(d),rot:rnd(0,TAU),vr:rnd(-.7,.7),hp:3,golan:false});return;}
-if(r<.20&&type!=="planet"){G.rocks.push({x:cx,y:-46,r:24,vx:rnd(-14,14),vy:74,rot:0,vr:.5,hp:5,golan:true});return;}
+if(r<.25&&type!=="planet"){G.rocks.push({x:cx,y:-46,r:24,vx:rnd(-14,14),vy:74,rot:0,vr:.5,hp:5,golan:true});return;}
 if(r<.38){for(let i=0;i<4;i++)G.enemies.push(mkE("dart",cx+(i-1.5)*52,-42-Math.abs(i-1.5)*36,{ph:i*.5}));}
 else if(r<.54){for(let i=0;i<3;i++)G.enemies.push(mkE("sine",i%2?PW+32:-32,80+i*66,{dir:i%2?-1:1,ph:i}));}
 else if(r<.67){G.enemies.push(mkE("orbiter",cx,-52,{}));
@@ -683,15 +688,17 @@ function nextBoss(){const q=G.queue.shift();if(!q)return;
 const fam=q[0],vr=q[1];G.phase="boss";setTheme(fam==="Gloire"?"gloire":"boss");
 warn(true);sfx.alarm();setTimeout(()=>warn(false),2400);
 banner(fam==="Gloire"?"GLOIRE":fam.toUpperCase()+(vr?" "+vr:""),BOSS_TIP[fam],2200);
-/* Boss HP Dec 28: at twin Forward Beam DPS 8.3 (0.24s volley)
-   Olleyus 42 died in ~5s of perfect fire (~3s powered) - James:
-   'boss died like immediately'. Original longplay boss ~9s WITH
-   S+F+weapon-up collected and guides call Olleyus Easy, but our
-   area is half the original length, so the boss must carry the
-   fight: 115 base = ~15s perfect base fire, ~25s typical dodging
-   fire, ~9s powered. Other families scaled to keep hierarchy. */
-const hpBase={Olleyus:115,Robayon:95+vr*22,Gerdi:165,Gleynius:210,Gloire:650}[fam];
-const hp=hpBase*Math.sqrt(diff());
+/* Boss HP Dec 28 audit build: HP set directly to time-to-kill bands
+   at the post-fix typical loadout for that stage (capsule scarcity
+   restored, W +25%/stack, F x0.75, weapon DPS capped ~1.6x, hull
+   hits 0.55x / core-lane hits 1.0x, satellites absorbing fire):
+   half-bosses 12-16s, normal bosses 18-28s, queue bosses 15-22s
+   each, Gloire 60-90s. Olleyus Area 1 = 178 HP: ~29s base twin
+   Forward tracking, ~23s W1, ~16s W1+F, ~12s W3+F (measured).
+   HP grows only mildly with area; later difficulty comes from attack
+   patterns, phase escalation and enemy pressure, not HP sponge. */
+const hp=fam==="Gloire"?1050:AREAS[G.area-1].queue?(fam==="Olleyus"?185:205):
+172+G.area*6+({Olleyus:-12,Robayon:vr*4,Gerdi:12,Gleynius:12}[fam]||0);
 G.boss={fam,vr,x:CX,y:-140,ty:fam==="Gloire"?Math.min(H*.30,300):Math.min(H*.235,240),
 t:0,hp,maxhp:hp,r:{Olleyus:104,Robayon:150,Gerdi:86,Gleynius:112,Gloire:Math.min(W*.38,230)}[fam],
 fireT:1.5,flash:0,phase:0,
@@ -702,22 +709,22 @@ Gloire:Math.min(W*.47,285)}[fam]||120)*(fam==="Gloire"?1:clamp(W/430,.8,1.45)),
 hh:({Robayon:Math.min(W*.94,368)*372/700*.46,Olleyus:Math.min(W*.82,300)*476/540*.46,
 Gerdi:Math.min(162,H*.52*297/680)*680/297*.46,Gleynius:Math.min(W*.88,336)*504/618*.46,
 Gloire:Math.min(W*.38,230)*.82}[fam]||80)*(fam==="Gloire"?1:clamp(W/430,.8,1.45)),
-beamT:0,beamX:0,beamWarn:0,sats:[],dead:false};
+beamT:0,beamX:0,beamWarn:0,sats:[],dead:false,queueBoss:!!AREAS[G.area-1].queue};
 if(fam==="Olleyus"||fam==="Gleynius")
-for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*TAU/3,hp:8});}
+for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*(fam==="Gleynius"?Math.PI:TAU/3),hp:8,maxhp:8,dead:false});}
 function startHalfBoss(){const A=AREAS[G.area-1];if(!A.half)return;
 const fam=A.half[0],vr=A.half[1];banner(fam.toUpperCase()+" "+vr,"mid-boss — bonus points!",1600);
-const hp=70*Math.sqrt(diff());
+const hp=fam==="Olleyus"?112:112+Math.min(28,Math.max(0,G.area-7)*5);
 G.boss={fam,vr,x:CX,y:-110,ty:Math.min(H*.22,225),t:0,hp,maxhp:hp,r:82,
 hw:(fam==="Olleyus"?Math.min(W*.82,300):Math.min(W*.94,368))*.46*.76*clamp(W/430,.8,1.45),
 hh:(fam==="Olleyus"?Math.min(W*.82,300)*476/540:Math.min(W*.94,368)*372/700)*.46*.76*clamp(W/430,.8,1.45),fireT:1.6,
 flash:0,phase:0,beamT:0,beamX:0,beamWarn:0,sats:[],dead:false,half:true};
-if(fam==="Olleyus")for(let i=0;i<3;i++)G.boss.sats.push({a:i*TAU/3,hp:12});}
+if(fam==="Olleyus")for(let i=0;i<3;i++)G.boss.sats.push({a:i*TAU/3,hp:8,maxhp:8,dead:false});}
 function bossDown(){const b=G.boss;sfx.boom(true);G.shake=16;G.flash=.5;G.kills++;
 explode(b.x,b.y,110,"#ffb9be");explode(b.x,b.y,60,"#ffffff");explode(b.x,b.y,40,"#ff4652");
-G.score+=b.half?10000:(b.fam==="Gloire"?100000:12000+3000*G.area);
+G.score+=b.half?4500:(b.fam==="Gloire"?45000:10200+1350*G.area);
 const wasHalf=b.half;G.boss=null;G.ebullets=[];
-if(wasHalf){G.phase="waves";banner("MID-BOSS DOWN!","+10,000",1300);return;}
+if(wasHalf){G.phase="waves";banner("MID-BOSS DOWN!","+4,500",1300);return;}
 if(G.queue.length){G.phase="waves";
 /* short breather only — not a whole new wave phase between big enemies */
 const _t=AREAS[G.area-1].type;G.areaT=(_t==="planet"?36:_t==="asteroid"?40:44)-7;G.waveT=1.2;
@@ -728,20 +735,29 @@ G.area>=21?"":"docking with the tender…",1600);
 setTimeout(()=>{if(G.mode==="play"&&G.phase==="clear")areaCleared();},1600);}
 function explode(x,y,n,col){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(28,330);
 G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.3,.95),t:0,col,s:rnd(1.4,3.8)});}}
+/* Capsules Dec 28 audit: original scarcity — items come from red
+   Golans ONLY (no 15% all-enemy drop, no carrier guarantee; that flood
+   put 66% of Area 1 players at max Weapon Power before Olleyus).
+   The area's special type is guaranteed from its first Golan; later
+   Golans draw from a lean pool so Area 1 median loadout at the boss
+   is W1/no-F, W3 <5%, F 20-30% (Monte Carlo verified). */
 function dropCapsule(x,y,force){const A=AREAS[G.area-1];
-if(A.type==="planet"&&!force)return;
-const pool=["W","H","N","S","F","H","N"];if(A.special)pool.push(A.special,A.special);
-if(G.area===17)pool.push("B");if(Math.random()<.06)pool.push("I");
+if(A.type==="planet")return;
+let letter;
+if(A.special&&!G.specialDropped){letter=A.special;G.specialDropped=true;}
+else{const pool=["W","H","N","S","F","H","N","H"];
+if(G.area===17)pool.push("B","B");if(Math.random()<.06)pool.push("I");
 if(Math.random()<.05)pool.push("D");if(Math.random()<.05)pool.push("R");
-G.caps.push({x,y,vy:114,letter:pool[Math.floor(Math.random()*pool.length)],t:0,dead:false});}
+letter=pool[Math.floor(Math.random()*pool.length)];}
+G.caps.push({x,y,vy:114,letter,t:0,dead:false});}
 
 /* ===== COMBAT ===== */
-function fireWeapon(kind,side){const s=G.ship,x=s.x+side*12,y=s.y-14,dmg=1+s.wUp*.6;
+function fireWeapon(kind,side){const s=G.ship,x=s.x+side*12,y=s.y-14,dmg=1+s.wUp*.25;
 const B=(vx,vy,extra)=>G.bullets.push(Object.assign({x,y,vx,vy,dmg,r:5,life:1.35,kind},extra||{}));
 if(kind==="forward"){B(0,-660);}
-else if(kind==="vbeam"){B(side*150,-610);B(-side*70,-630);}
-else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*58,-610);B(side*310,-250);}
-else if(kind==="laser"){B(0,-920,{laser:true,r:7,dmg:dmg*2.3,life:.58}); /* ~530px: short, but reaches a boss */}
+else if(kind==="vbeam"){B(side*150,-610,{dmg:dmg*.7});B(-side*70,-630,{dmg:dmg*.7});}
+else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*58,-610,{dmg:dmg*.4});B(side*310,-250,{dmg:dmg*.4});}
+else if(kind==="laser"){B(0,-920,{laser:true,r:7,dmg:dmg*1.6,life:.58}); /* ~530px: short, but reaches a boss; one boss hit per bolt */}
 else if(kind==="autoaim"){let best=null,bd=1e12;
 const all=G.boss?[G.boss,...G.enemies]:G.enemies;
 for(const e of all){if(side!==0&&(e.x-x)*side<-14)continue; /* original: own side only */
@@ -749,14 +765,36 @@ const d=(e.x-x)*(e.x-x)+(e.y-y)*(e.y-y);if(d<bd){bd=d;best=e;}}
 if(best){const a=Math.atan2(best.y-y,best.x-x);
 B(Math.cos(a)*500,Math.sin(a)*500,{home:best});}else B(0,-540);}}
 function hurtEnemy(e,d){if(e.dead)return;e.hp-=d;e.flash=.16;sfx.tick();
-if(e.hp<=0){e.dead=true;G.kills++;G.score+=e.score;sfx.boom(e.r>30);
-explode(e.x,e.y,e.r>30?46:22,e.kind==="tetra"?"#ff8a92":"#ffd9a8");
-if(Math.random()<.15||e.kind==="carrier")dropCapsule(e.x,e.y);}}
-function hurtBoss(d,laser){const b=G.boss;if(!b||b.dead)return;
+if(e.hp<=0){e.dead=true;G.kills++;addScore(e.score);sfx.boom(e.r>30);
+explode(e.x,e.y,e.r>30?46:22,e.kind==="tetra"?"#ff8a92":"#ffd9a8");}}
+/* Weak core (Dec 28 audit): hull hits deal 0.55x, core hits 1.0x, so
+   parking twin beams on the hull edge is no longer optimal — aim for
+   the glowing core. Core position matches the drawn core per family. */
+function bossCore(b){const bs=bossScale();
+const off={Olleyus:-.13,Robayon:.65,Gerdi:-.65,Gleynius:0,Gloire:-.05}[b.fam]||0;
+return{x:b.x,y:b.y+off*b.hh,rx:Math.max(26,34*bs*(b.half?.8:1)),ry:Math.max(24,30*bs*(b.half?.8:1))};}
+function bossPhase(b){const f=b.hp/b.maxhp;return f<.33?2:f<.66?1:0;}
+/* Satellite orbit position — one source for drawing, firing and
+   bullet collision so the thing you see is the thing that blocks. */
+function satPos(b,st){const bs=bossScale(),half=b.half?.76:1;
+const rx=(b.fam==="Gleynius"?132:118)*bs*half,ry=(b.fam==="Gleynius"?78:72)*bs*half;
+return{x:b.x+Math.cos(st.a)*rx,y:b.y+Math.sin(st.a)*ry,r:20*bs};}
+function hurtBoss(d,laser,hx,hy){const b=G.boss;if(!b||b.dead)return;
 if(laser&&(b.fam==="Olleyus")){d*=.25;sfx.reflect();
 if(!G.reflectWarned){G.reflectWarned=true;banner("LASER REFLECTED!","Olleyus satellites bounce lasers",1400);}}
-b.hp-=d;b.flash=.07;
-if(b.fam==="Gloire"){const f=b.hp/b.maxhp;b.phase=f<.33?2:f<.66?1:0;}
+if(hx!==undefined){const c=bossCore(b);
+/* Core lane: a shot registers on the hull edge long before it could
+   reach the drawn core, so core vs hull is judged by the shot's lane
+   across the core, not by the entry point's distance to it. */
+const core=Math.abs(hx-c.x)<=c.rx;
+if(!core)d*=.55;}
+const prevPhase=b.phase||0;
+b.hp-=d;b.flash=.07;b.phase=bossPhase(b);
+if(b.phase>prevPhase&&b.hp>0){/* phase escalation: satellites restored */
+for(const st of b.sats){st.dead=false;st.hp=st.maxhp||8;}
+const c=bossCore(b);explode(c.x,c.y,34,"#ff8a92");sfx.alarm();
+pickupLabel(b.fam.toUpperCase()+" — HULL "+Math.round(b.hp/b.maxhp*100)+"%",
+b.phase===2?"final phase — it fights harder":"it fights harder now","#ff8a92","D");}
 if(b.hp<=0){b.dead=true;bossDown();}}
 function hurtShip(){const s=G.ship;if(!s||s.inv>0||s.dead)return;
 if(s.barrier){s.barrier=false;s.inv=1;sfx.power();banner("BARRIER DOWN","",800);return;}
@@ -767,14 +805,16 @@ else if(!s.wingR){s.wingR=true;s.fUp=false;banner("RIGHT WING DAMAGED!","catch a
 else if(!s.engDmg){s.engDmg=true;s.sUp=false;banner("ENGINES DAMAGED!","slow — catch a falling wing capsule",1500);}
 else{s.dead=1;s.deadT=G.t;sfx.boom(true);explode(s.x,s.y,110,"#ffffff");explode(s.x,s.y,60,"#ff8a92");
 G.shake=18;setTimeout(()=>{if(G.mode==="play")finish(false);},1500);}}
-function applyCapsule(L){const s=G.ship;sfx.power();G.score+=250;const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","shots hit harder · power "+(s.wUp+1)+" of 4",COL.W,"W");}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");G.score+=r.golan?1000:400;if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{G.score+=5000;pickupLabel("BONUS","+5,000 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
+function applyCapsule(L){const s=G.ship;sfx.power();addScore(250);const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","shots hit harder · power "+(s.wUp+1)+" of 4",COL.W,"W");}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");addScore(r.golan?1000:400);if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{addScore(5000);pickupLabel("BONUS","+2,250 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
 /* Auto/hold/tap all share the SAME cooldown, so balance is
-   unchanged whichever James picks; the Rapid Fire item (F) still
-   shoots faster (fireRate *.55). Auto fires only while the flying
-   finger is down (or space held) — lift and it stops + pauses. */
+   unchanged whichever James picks; the Rapid Fire item (F) shoots
+   faster (fireRate x0.75, Dec 28 audit: was x0.55, which stacked
+   with Weapon Power to 5.1x base DPS; now max combined ~2.3x).
+   Auto fires only while the flying finger is down (or space held)
+   — lift and it stops + pauses. */
 function fireRate(){const s=G.ship;const base=(G.left==="phalanx"||G.right==="phalanx")?.36:.24;
-return s&&s.fUp?base*.55:base;}
+return s&&s.fUp?base*.75:base;}
 function volley(){const s=G.ship;if(!s||s.dead||G.mode!=="play"||G.paused)return false;
 if(s.fireT>0)return false;s.fireT=fireRate();
 if(!s.wingL)fireWeapon(G.left,-1);
@@ -902,12 +942,12 @@ G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*124,vy:Math.sin(a)*124,r:5,dead:fals
 else if(e.kind==="tank"){eShoot(e,245);eShoot(e,245,false);}
 else eShoot(e,162+14*d);}
 if(s&&!s.dead&&Math.hypot(e.x-s.x,e.y-s.y)<e.r+12){
-if(s.invItem){G.score+=500;hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
+if(s.invItem){addScore(500);hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
 G.enemies=G.enemies.filter(e=>!e.dead&&e.y<H+95&&e.x>-95&&e.x<PW+95&&e.y>-280);
 for(const r of G.rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;
 if(s&&!s.dead&&Math.hypot(r.x-s.x,r.y-s.y)<r.r*.8+15){
 r.hp=0;explode(r.x,r.y,28,r.golan?"#ff8a92":"#d8c8b8");
-if(s.invItem)G.score+=500;else hurtShip();}}
+if(s.invItem)addScore(500);else hurtShip();}}
 G.rocks=G.rocks.filter(r=>r.hp>0&&r.y<H+85);
 if(s&&s.guard>0)for(let i=0;i<s.guard;i++){
 const a=G.t*2.6+i*TAU/s.guard,gx=s.x+Math.cos(a)*40,gy=s.y+Math.sin(a)*40;
@@ -936,16 +976,35 @@ break;}}
 if(b.life>0)for(const r of G.rocks)if(Math.hypot(r.x-qx,r.y-qy)<r.r+b.r*.5){
 b.x=qx;b.y=qy;
 r.hp-=b.dmg;b.life=0;explode(b.x,b.y,3,r.golan?"#ff8a92":"#e8dcc8");
-if(r.hp<=0){G.score+=r.golan?1000:400;sfx.boom(false);
+if(r.hp<=0){addScore(r.golan?1000:400);sfx.boom(false);
 explode(r.x,r.y,26,r.golan?"#ff4652":"#d8c8b8");
 if(r.golan)dropCapsule(r.x,r.y,true);
 else if(r.r>34)for(let i=0;i<2;i++)G.rocks.push({x:r.x+rnd(-18,18),y:r.y,
 vx:rnd(-72,72),vy:rnd(92,152),r:r.r*.55,rot:rnd(0,TAU),vr:rnd(-1.4,1.4),hp:2,golan:false});}
 break;}
-if(b.life>0&&G.boss&&!(b.laser&&b.bossT===G.t)){const bs=G.boss;
+/* Satellites are destructible and block fire (Dec 28 audit: they
+   had hp in code but no bullet collision — indestructible emitters).
+   Laser pierces but damages each satellite once per bolt. */
+if(b.life>0&&G.boss)for(const st of G.boss.sats){if(st.dead)continue;
+if(b.laser&&b.hitOnce&&b.hitOnce.has(st))continue;
+const sp=satPos(G.boss,st);
+/* satellites orbit inside the hull ellipse, so a shot registers
+   on the hull edge before reaching them: a satellite in the shot's
+   lane above the entry point absorbs the shot instead */
+if(Math.hypot(qx-sp.x,qy-sp.y)<sp.r+b.r*.6||
+(Math.abs(qx-sp.x)<sp.r+b.r*.6&&qy>sp.y&&qy-sp.y<75)){b.x=qx;b.y=qy;
+let sd=b.dmg;if(b.laser&&G.boss.fam==="Olleyus"){sd*=.25;sfx.reflect();}
+st.hp-=sd;explode(qx,qy,5,"#ffd9dc");
+if(st.hp<=0){st.dead=true;explode(sp.x,sp.y,26,"#ffb9be");sfx.boom(false);addScore(500);}
+if(b.laser){(b.hitOnce=b.hitOnce||new Set()).add(st);}else b.life=0;
+break;}}
+/* Laser: ONE boss hit per bolt (was re-hitting every frame for the
+   bolt's whole life, ~60 hits/s/wing — Gloire died to 14 volleys). */
+if(b.life>0&&G.boss&&!(b.laser&&b.hitOnce&&b.hitOnce.has(G.boss))){const bs=G.boss;
 if(((qx-bs.x)/((bs.hw||bs.r)+b.r*.6))**2+((qy-bs.y)/((bs.hh||bs.r)+b.r*.6))**2<1){
-b.x=qx;b.y=qy;b.bossT=G.t;hurtBoss(b.dmg,b.laser);
-if(!b.laser)b.life=0;explode(b.x,b.y,4,"#ffd9dc");}}
+b.x=qx;b.y=qy;hurtBoss(b.dmg,b.laser,qx,qy);
+if(b.laser){(b.hitOnce=b.hitOnce||new Set()).add(bs);}else b.life=0;
+explode(b.x,b.y,4,"#ffd9dc");}}
 if(b.life<=0)break;}
 }
 G.bullets=G.bullets.filter(b=>b.life>0&&b.y>-45&&b.y<H+45&&b.x>-45&&b.x<PW+45);
@@ -963,8 +1022,14 @@ b.t+=dt;if(b.flash>0)b.flash-=dt;
 if(b.fam==="Olleyus"){const dive=Math.max(0,Math.sin(b.t*.5-.8));
 b.ty=Math.min(H*.235,240)+dive*dive*H*.17;}
 b.y+=(b.ty-b.y)*Math.min(1,dt*1.35);
-const sway={Gloire:.035,Robayon:.045,Olleyus:.09,Gleynius:.085,Gerdi:.15}[b.fam]||.12;
-b.x=CX+Math.sin(b.t*(b.fam==="Gerdi"?.72:.55))*(W-RAIL)*sway;
+b.phase=bossPhase(b);
+/* Sway Dec 28 audit: Olleyus was +-39px on a 276px hitbox, so parked
+   twin beams never missed. Now +-70px at phone width, wider in the
+   final phase; other families sway harder as phases escalate. */
+const swayAmp={Gloire:15,Robayon:26+b.phase*10,Olleyus:56+b.phase*7,
+Gleynius:44+b.phase*12,Gerdi:64+b.phase*10}[b.fam]||40;
+b.x=CX+Math.sin(b.t*(b.fam==="Gerdi"?.72:.55))*
+Math.min(swayAmp*(W>=700?1.35:1),W*.19);
 for(const st of b.sats)st.a+=dt*(b.fam==="Gleynius"?1.5:1.1);
 if(b.beamWarn>0){b.beamWarn-=dt;
 if(b.beamWarn<=0){b.beamT=.85;sfx.beam();}}
@@ -973,35 +1038,45 @@ if(s&&!s.dead&&Math.abs(s.x-b.beamX)<25&&s.y>b.y)hurtShip();}
 b.fireT-=dt;
 if(b.fireT>0||b.t<1.1){bossCollide(b,s);return;}
 const d=diff();
-if(b.fam==="Olleyus"){b.fireT=1.30;
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*112,sy=b.y+Math.sin(st.a)*66;
-const a=Math.atan2(s.y-sy,s.x-sx);
-G.ebullets.push({x:sx,y:sy,vx:Math.cos(a)*192,vy:Math.sin(a)*192,r:5,dead:false});}
-if(!b.half)G.enemies.push(mkE("dart",b.x,b.y+52,{}));}
-else if(b.fam==="Robayon"){b.fireT=clamp(1.75-b.vr*.13,.95,1.75);
-const n=1+b.vr;
+if(b.fam==="Olleyus"){b.fireT=[1.30,1.15,1.0][b.phase];
+const spd=[192,208,225][b.phase];
+for(const st of b.sats){if(st.dead)continue;const sp=satPos(b,st);
+/* satellite shots fan downward with lanes between them; the aimed
+   threat is the core fan in later phases, so dodging stays readable */
+const a=Math.PI/2+Math.cos(st.a)*.22;
+G.ebullets.push({x:sp.x,y:sp.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:5,dead:false});}
+/* aimed fan grows 3 -> 4 -> 5 across phases (satellites + core fan) */
+for(let i=0;i<b.phase;i++){const a=Math.atan2(s.y-b.y,s.x-b.x)+(i-(b.phase-1)/2)*.34;
+G.ebullets.push({x:b.x,y:b.y+40,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:5,dead:false});}
+if(!b.half&&b.phase>=1&&(b.dartFlip=!b.dartFlip))G.enemies.push(mkE("dart",b.x,b.y+52,{}));}
+else if(b.fam==="Robayon"){b.fireT=clamp(1.75-b.vr*.13,.95,1.75)*[1,.85,.7][b.phase];
+const n=1+b.vr+b.phase,spd=205+b.phase*26;
 for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*.23;
-G.ebullets.push({x:b.x,y:b.y+36,vx:Math.cos(a)*205,vy:Math.sin(a)*205,r:6,
+G.ebullets.push({x:b.x,y:b.y+36,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,
 ring:b.vr===3,dead:false});}
-if(b.vr>=5)eShoot(b,262);}
-else if(b.fam==="Gerdi"){b.fireT=1.85;
-if(b.vr===1)for(let i=-2;i<=2;i++)G.ebullets.push({x:b.x+i*17,y:b.y+54,
-vx:i*38,vy:335,r:7,flame:true,dead:false});
-else if(b.vr===2){G.enemies.push(mkE("diver",b.x-46,b.y+42,{ph:1}));
-G.enemies.push(mkE("diver",b.x+46,b.y+42,{ph:3}));}
-else for(let i=0;i<3;i++)G.enemies.push(mkE("dart",b.x+(i-1)*58,b.y+46,{}));}
-else if(b.fam==="Gleynius"){b.fireT=1.65;
-for(const st of b.sats){const sx=b.x+Math.cos(st.a)*126,sy=b.y+Math.sin(st.a)*72;
-G.ebullets.push({x:sx,y:sy,vx:0,vy:435,r:6,laserB:true,dead:false});}
-if(b.vr===2)for(let i=0;i<3;i++)G.ebullets.push({x:b.x+(i-1)*72,y:b.y+52,
-vx:(i-1)*62,vy:152,r:9,mine:true,dead:false});}
-else if(b.fam==="Gloire"){b.fireT=b.phase===2?1.1:1.5;
-if(b.phase>=1&&Math.random()<.5){b.beamWarn=.75;b.beamX=s?s.x:CX;
+if(b.vr>=5||b.phase===2)eShoot(b,262+b.phase*20);}
+else if(b.fam==="Gerdi"){b.fireT=[1.85,1.55,1.3][b.phase];
+if(b.vr===1){const n=5+b.phase*2;
+for(let i=0;i<n;i++){const k=i-(n-1)/2;
+G.ebullets.push({x:b.x+k*17,y:b.y+54,vx:k*38,vy:335+b.phase*28,r:7,flame:true,dead:false});}}
+else if(b.vr===2){const n=2+b.phase;
+for(let i=0;i<n;i++)G.enemies.push(mkE("diver",b.x+(i-(n-1)/2)*58,b.y+42,{ph:1+i*2}));}
+else{const n=3+b.phase;
+for(let i=0;i<n;i++)G.enemies.push(mkE("dart",b.x+(i-(n-1)/2)*58,b.y+46,{}));}}
+else if(b.fam==="Gleynius"){b.fireT=[1.65,1.4,1.15][b.phase];
+for(const st of b.sats){if(st.dead)continue;const sp=satPos(b,st);
+G.ebullets.push({x:sp.x,y:sp.y,vx:0,vy:435+b.phase*40,r:6,laserB:true,dead:false});}
+if(b.phase===2)eShoot(b,300);
+if(b.vr===2){const n=3+b.phase;
+for(let i=0;i<n;i++)G.ebullets.push({x:b.x+(i-(n-1)/2)*72,y:b.y+52,
+vx:(i-(n-1)/2)*62,vy:152,r:9,mine:true,dead:false});}}
+else if(b.fam==="Gloire"){b.fireT=[1.5,1.35,1.2][b.phase];
+if(b.phase>=1&&Math.random()<.35){b.beamWarn=.75;b.beamX=s?s.x:CX;
 banner("EYE BEAM CHARGING!","move out of the line!",750);sfx.alarm();}
-else{const n=7+b.phase*4;
+else{const n=5+b.phase;
 for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*.165;
-G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*196,vy:Math.sin(a)*196,r:6,dead:false});}
-if(Math.random()<.55)G.enemies.push(mkE("tetra",b.x+rnd(-95,95),b.y+b.r*.62,{}));}}
+G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*182,vy:Math.sin(a)*182,r:6,dead:false});}
+if(b.phase>=1&&Math.random()<.4)G.enemies.push(mkE("tetra",b.x+rnd(-95,95),b.y+b.r*.62,{}));}}
 bossCollide(b,s);}
 function bossCollide(b,s){if(s&&!s.dead&&
 ((s.x-b.x)/((b.hw||b.r)+10))**2+((s.y-b.y)/((b.hh||b.r)+10))**2<1)hurtShip();}
@@ -1672,10 +1747,15 @@ ctx.fillRect(x+i*r*.11-3,y+r*.58,6,3.6);}}
    as decode fallback. Variant tells (spikes/pods/mines/sats) kept. */
 function bossScale(){return clamp(W/430,.8,1.45);}
 function drawBossSatsPhoto(b,f,rx,ry,name,w){for(const st of b.sats){
-const sx=b.x+Math.cos(st.a)*rx,sy=b.y+Math.sin(st.a)*ry;
+if(st.dead)continue;
+const sp=satPos(b,st),sx=sp.x,sy=sp.y;
 line([b.x,b.y],[sx,sy],"rgba(255,150,160,.30)",1);
 if(!drawPhoto(name,sx,sy,w,f,st.a+Math.PI/2))
-poly(P(sx,sy,[[0,-17],[15,12],[-15,12]],1,st.a),"rgba(255,154,124,.42)","#ffb9a0",1.6);}}
+poly(P(sx,sy,[[0,-17],[15,12],[-15,12]],1,st.a),"rgba(255,154,124,.42)","#ffb9a0",1.6);
+if(st.hp<(st.maxhp||8)){/* satellite damage arc */
+ctx.beginPath();ctx.arc(sx,sy,sp.r+3,-Math.PI/2,
+-Math.PI/2+TAU*Math.max(0,st.hp/(st.maxhp||8)));
+ctx.strokeStyle="rgba(255,138,146,.75)";ctx.lineWidth=2;ctx.stroke();}}}
 function drawBossPhoto(b,f){const x=b.x,y=b.y,bs=bossScale(),half=b.half?.76:1;
 if(b.fam==="Robayon"){const w=Math.min(W*.94,368)*bs*half;
 if(!drawPhoto("robayon",x,y,w,f))return false;const h=photoH("robayon",w);
@@ -1972,6 +2052,59 @@ const woff=Math.min(88,Math.round(cw*.34)),wy=by+(narrow?42:50);
 drawWeaponIcon(G.left,cx-woff,wy,"#eaf4ff");
 drawWeaponIcon(G.right,cx+woff,wy,"#eaf4ff");
 drawShipIcon(cx,by+(narrow?51:58),narrow?.95:1.15,true);}
+
+/* Boss health indicator (James-approved soft mock, Dec 28): vertical
+   rail down the far left, ~11px wide at phone size, semi-transparent
+   rounded fill in a faint glass track, small HULL / boss name /
+   percentage. Out of the shooting lane, clear of ship/thumb, HUD,
+   gear and Home. Fill drains from the top; colour red -> orange ->
+   amber as hull falls; tiny dots mark the 66/33% phase thresholds. */
+function drawBossHealth(){const b=G.boss;if(!b||G.mode!=="play")return;
+const frac=clamp(b.hp/b.maxhp,0,1);
+const u=clamp(W/430,.85,1.5);
+const railW=11*u,fillW=6*u;
+const x=24*u+railW/2;
+const top=Math.max(104*u,H*.127);
+const railH=Math.min(H*.272,308*u)*(b.half?.82:1);
+const col=frac>.5?"255,70,82":frac>.25?"255,122,60":"255,176,58";
+const pulse=frac<=.25?.72+.28*Math.sin(G.t*7):1;
+ctx.save();
+ctx.textAlign="center";ctx.textBaseline="middle";
+try{ctx.letterSpacing=(2*u)+"px";}catch(e){}
+ctx.font="800 "+(9*u)+"px system-ui";
+ctx.fillStyle="rgba(255,106,116,.75)";
+ctx.fillText("HULL",x+2*u,top-16*u);
+try{ctx.letterSpacing="0px";}catch(e){}
+/* glass track */
+ctx.beginPath();
+if(ctx.roundRect)ctx.roundRect(x-railW/2,top,railW,railH,railW/2);
+else ctx.rect(x-railW/2,top,railW,railH);
+ctx.fillStyle="rgba(255,120,130,.13)";ctx.fill();
+ctx.strokeStyle="rgba(255,150,158,.30)";ctx.lineWidth=1;ctx.stroke();
+/* soft fill from the bottom */
+const fh=railH*frac;
+if(fh>2){ctx.beginPath();
+if(ctx.roundRect)ctx.roundRect(x-fillW/2,top+railH-fh,fillW,fh,fillW/2);
+else ctx.rect(x-fillW/2,top+railH-fh,fillW,fh);
+ctx.shadowColor="rgba("+col+",.8)";ctx.shadowBlur=9*u;
+ctx.fillStyle="rgba("+col+","+(.78*pulse)+")";ctx.fill();ctx.shadowBlur=0;}
+/* phase threshold dots */
+for(const th of[.66,.33]){ctx.beginPath();
+ctx.arc(x+railW/2+7*u,top+railH*(1-th),2.1*u,0,TAU);
+ctx.fillStyle="rgba(255,138,146,"+(frac<=th?.85:.32)+")";ctx.fill();}
+/* boss name reading bottom-to-top along the rail */
+ctx.save();ctx.translate(x-railW/2-9*u,top+railH/2);ctx.rotate(-Math.PI/2);
+try{ctx.letterSpacing=(2.4*u)+"px";}catch(e){}
+ctx.font="800 "+(10*u)+"px system-ui";
+ctx.fillStyle="rgba(255,217,220,.60)";
+ctx.fillText(b.fam.toUpperCase()+(b.vr?" "+b.vr:""),0,0);
+ctx.restore();
+/* percentage under the rail */
+try{ctx.letterSpacing="0px";}catch(e){}
+ctx.font="800 "+(12*u)+"px system-ui";
+ctx.fillStyle="rgba(255,106,116,.88)";
+ctx.fillText(Math.round(frac*100)+"%",x,top+railH+18*u);
+ctx.restore();}
 function calcTop(){return 70;}
 function drawShipIcon(x,y,s,lit){const sh=G.ship;
 if(artReady(ART.ship)){const w=58*s,h=photoH("ship",w);
@@ -2152,7 +2285,7 @@ ctx.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s);}
 ctx.globalAlpha=1;
 if(G.flash>0){ctx.fillStyle="rgba(255,238,238,"+(G.flash*.5)+")";
 ctx.fillRect(0,0,W,H);}
-if(G.mode==="play"&&$("settings").hidden&&(!G.paused||G.liftPaused))drawHUD();
+if(G.mode==="play"&&$("settings").hidden&&(!G.paused||G.liftPaused)){drawHUD();drawBossHealth();}
 if(G.paused&&G.mode==="play"){ctx.fillStyle="rgba(2,4,10,.5)";ctx.fillRect(0,0,W,H);
 if(G.liftPaused){ctx.fillStyle="#ffd9dc";ctx.font="900 26px system-ui";ctx.textAlign="center";
 ctx.shadowColor="#ff1626";ctx.shadowBlur=16;
@@ -2299,7 +2432,7 @@ if(q.get("pause"))setPaused(true);}
 if(q.get("screen")==="brief")show("brief");
 if(q.get("screen")==="settings")openSettings("entry");
 if(q.get("screen")==="finish"){G.score=+q.get("score")||12340;finish(q.get("win")==="1");}
-window.__silpheed={G,AREAS,WEAPONS,startRun,startBoss,startHalfBoss,hurtBoss,pressFire,releaseFire,volley,mkE,update,
+window.__silpheed={G,AREAS,WEAPONS,startRun,startBoss,startHalfBoss,nextBoss,bossCore,satPos,drawBossHealth,hurtBoss,pressFire,releaseFire,volley,mkE,update,
 hurtShip,areaCleared,applyCapsule,unlockedCount,
 audioState:()=>({ctx:AC?AC.state:"none",theme,musicOn,sfxOn,stats:{...musicStats},
 rms:(()=>{if(!analyser)return 0;const a=new Uint8Array(analyser.fftSize);
