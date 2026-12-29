@@ -61,7 +61,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 | Game | Folder | Chat | Where it stands | Next |
 |---|---|---|---|---|
 | Critter Escape | `burrow/` | Critter Escape chat | Level 1 playable; engine plus one folder per level; four teaching levels as playable blueprints (two approved); a five-level private preview build | James tries the five-level preview; full renders of the approved levels; the rendering pass on what the page draws live (rule 10), as a clip for his yes; then preview 1 on the live site |
-| Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo; parked | James: keep it as a short run between seasons? It is drawn live, so all of rule 10 applies if it is kept |
+| Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo. Kept: James calls it "the 3D version that we're building" (2026-12-29) | A look test at the rendering standard (rule 10 applies in full), built on Peregrine's post-processing once that is in `toolkit/`. James: a run between seasons, or a game of its own? |
 | Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon in the old raised view (waves, three-phase skull boss, rock that breaks). James chose a close chase view on 29 Dec; the ship is now a real 3D model there and the music is built as looping stems; the first playable in that view and a rendering upgrade are in hand. Brief: `peregrine/BRIEF.md` | First playable in the chase view: flying with height and roll, collisions by the ship's true shape, wing damage and a damage picture; the engine raised to James's rendering checklist (`peregrine/reference/render-checklist.md`); then enemies and the boss as 3D |
 | Games already on the live site | `main` | Not owned by these chats | A check found faults in Lemmingfall and Critter Rescue: `burrow/reference/site-gameplay-check.md` | James: fix the Critter Rescue faults? |
 
@@ -77,7 +77,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 
 One list for all games, so he is asked once.
 
-- Critter Escape: a yes on the reworked Soft Landing and the new Turn Back, once their sketches are sent. The list and order of later seasons. Keep the chase view as a short run between seasons? May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no. Levels a season (he leans to about twenty).
+- Critter Escape: a yes on the reworked Soft Landing and the new Turn Back, once their sketches are sent. The list and order of later seasons. The 3D chase version is kept: a short run between seasons, or a game of its own? May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no. Levels a season (he leans to about twenty).
 - Live site: fix the confirmed faults in Critter Rescue on `main`?
 - Peregrine: the name (working title Peregrine; Starskull was suggested for the game, Peregrine for the ship). Which world follows the Moon, and a yes on the world names offered on 29 Dec. Beside the live shooter on the site, or in its place?
 

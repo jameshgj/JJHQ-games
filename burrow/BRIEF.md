@@ -32,7 +32,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - Co-op and a level editor wait for version 2.
 - Release plan (James, 2026-12-29): a small preview on the live site first, then more levels in batches. Each release still needs his go-ahead when it is ready.
 - Teaching levels Dig Down and Stand Guard are approved as sketched (`mocks/41`), 2026-12-29.
-- Rendering standard (James, 2026-12-29, rule 10 of the command centre). The level pictures and sprites are path-traced, so materials, light and tone are physically based before they reach the page. What the standard asks of this game is everything drawn live on top: a contact shadow under every lemming and built step; lemmings lit by where they stand (dim in a gallery, bright on the snow); the pool reflecting what stands at its edge; a soft glow on sunlit snow and the open door; clean edges on scaled sprites; a short blur on a long fall only if it reads well. No haze underground. Judged by James in a clip on his phone.
+- Rendering standard (James, 2026-12-29, rule 10 of the command centre). The level pictures and sprites are path-traced, so materials, light and tone are physically based before they reach the page. What the standard asks of this game is everything drawn live on top: a contact shadow under every lemming and built step; lemmings lit by where they stand (dim in a gallery, bright on the snow); the pool reflecting what stands at its edge; a soft glow on sunlit snow and the open door; clean edges on scaled sprites; a short blur on a long fall only if it reads well. No haze underground. Judged by James in a clip on his phone. James, later the same day: this top-to-bottom game cannot be made hyper-real in the way the list describes, so it keeps to these live touches; the standard is carried forward above all in the 3D version.
 
 ## Where it stands
 
@@ -40,19 +40,19 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule. `tools/pack.mjs` packs the game and any list of levels into one page that needs no server, with a plain level switcher: that is the build for James's private preview page, which holds First Snow and the four teaching levels since 2026-12-29 (checked from disk and in the real viewer; not yet on a real phone).
 - The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
 - Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified. `reference/site-gameplay.md` is how the two crowd-puzzle games on the live site play: every job, rule and level, checked against the code by a second helper (`site-gameplay-check.md`). Use it for how such games play, never for their look or levels.
-- The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
+- The 3D chase-view version, "Lemming run" (`../lemming-run/`), has a rough demo. James calls it "the 3D version that we're building" (2026-12-29), so it is kept, and the rendering standard applies to it in full. Its live rendering will be built on Peregrine's post-processing once that is measured on a phone, not on a second stack.
 
 ## In hand
 
 - A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist: Dig Down and Stand Guard (approved by James), Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
-- Also in hand: a helper is making the terrain renderer take any blueprint level, so Dig Down and Stand Guard can be path-traced in level 1's look. The manager judges small test renders before any full render.
+- Also in hand: `game/tools/render_level.py` path-traces any blueprint level with level 1's materials and light, lined up with the collision map to within 2.5 units. The first test renders matched in material but looked drawn with a ruler (straight edges, slab stones, hexagon ice), so a helper is making the blueprint shapes natural before any full render.
 - Next: James tries the preview; full renders of the approved levels once the test renders are judged; the rendering pass on what the page draws live, as a mock-up clip first; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
 - A yes on the reworked Soft Landing and the new Turn Back (`mocks/42`, sent 2026-12-29), and his try of the five-level preview on his phone.
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
-- Keep the chase view as a short run between seasons, rather than a second game?
+- The 3D chase version is kept. Is it a short run between seasons, or a game of its own?
 - May levels have a second solution? (Level 1 can be won with two digs alone.) A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
 - The live games on `main` have confirmed faults (listed in `reference/site-gameplay-check.md`). Fix them there, yes or no?
 - The go-ahead to put anything on `main`.
