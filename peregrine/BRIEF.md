@@ -20,6 +20,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Decided
 
 - Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
+- Rounds (29 Dec): the private page is the "current production" demo. James is told once when a round is merged, tested and ready there, not piece by piece. This round: the rendering upgrade plus the first enemy flight.
 - Narrow gates (29 Dec): on edge, over or round all pass; wings level into a gate narrower than the span loses the ship. Flagged to James as harsh; his to soften.
 - View: close chase, behind and just above the ship (picked 29 Dec from mock A). The raised view goes once the chase view plays.
 - One ship; a head-on crash restarts the level. Damage lands on the part that was actually hit: a clipped wing damages that wing, the ship never overlaps rock, and a damage picture on the HUD says what broke and why. Per-wing weapons stay.
@@ -36,12 +37,13 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Where it stands
 
 - A private playable test level (updated 29 Dec, 13:05). The main button starts the chase view: a 13.2 m ship flown with height and roll through a canyon built to its size (floor about 105 m, walls about 85 m), on edge through two narrow gates, with rock damaging the part it touches and a damage picture on the HUD. No enemies in that view yet. The old raised view (waves, the flip move, the three-phase skull) is behind a small button. Headless tests cover touch steering, collisions, both gates and a full run; nobody has tried it on a real phone.
+- Rendering (29 Dec): models lit by their surroundings, smoothed edges, motion blur, true shadows from each mesh, creases darkened by the sky they see, three detail levels with an automatic drop. Not measured on a phone; the pause screen shows frames a second and the detail level.
 - Music is hooked in as looping stems that change with the section of the level; checked by measurement only, nobody has heard it in the game.
 - Research with sources: the Moon and spacecraft, Hadley Rille, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
 
 ## In hand
 
-- The engine raised to the rendering standard (helper): light from the surroundings on models, anti-aliasing, motion blur, shadows that touch.
+- The first enemy flight in the chase view, as a mock in real code (helper): three 3D scouts flying a head-on pass, an Immelmann and a gun run from behind that a break beats, and a split-S entry (`reference/air-combat.md`).
 - After that: rock that holds up close (layers zigzag on steep faces, pillars read as striped cones); enemies and the skull as 3D with real manoeuvres in the chase view; power-ups and the rest of the HUD; sound effects for the new damage; the post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
 
 ## Waiting on James

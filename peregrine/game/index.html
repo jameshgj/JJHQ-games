@@ -62,6 +62,7 @@
     <button class="go" id="resume">RESUME</button>
     <button class="go ghost" id="sound">SOUND: ON</button>
     <button class="go ghost" id="restart">START AGAIN</button>
+    <p class="fine" id="perf"></p>
   </div>
 
   <div class="ov" id="end">
@@ -76,5 +77,6 @@
 <script src="engine.js"></script>
 <script src="music.js"></script>
 <script src="game.js"></script>
+<script>setInterval(function(){var p=document.getElementById("perf"),m=window.__frameMs;if(p&&m)p.textContent="Speed: "+Math.round(1000/m)+" frames a second, detail "+(window.__quality||"?");},500);</script>
 </body>
 </html>

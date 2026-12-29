@@ -601,7 +601,7 @@ function create(canvas,opt){
   // ---- one frame ----
   let seed=1,lastT=0,avg=16,late=0,crawl=0,badge=null;const was={x:0,y:0,h:0,s:0,t:null},move=[0,0,0];
   // frame time, averaged over about the last forty frames: read by tests as window.__frameMs, shown with #fps in the address
-  function clock(S){ const t=performance.now(),d=t-lastT;lastT=t;if(d>0&&d<1000)avg+=(d-avg)*.05;window.__frameMs=avg;
+  function clock(S){ const t=performance.now(),d=t-lastT;lastT=t;if(d>0&&d<1000)avg+=(d-avg)*.05;window.__frameMs=avg;window.__quality=level;
     if(want==='auto'&&!opt.preserve){ crawl=d>90&&d<4000?crawl+1:0;                                                                    // three very slow frames running: go straight to low
       if(avg>21&&d<400)late++;else late=0;
       if(level!=='low'&&(late>60||crawl>2)){level=crawl>2?'low':ORDER[ORDER.indexOf(level)-1];tune=LEVELS[level];dirty=true;late=crawl=0;avg=16;} }
