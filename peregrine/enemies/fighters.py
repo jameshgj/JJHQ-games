@@ -636,6 +636,22 @@ def render(jobfile):
         root.rotation_mode = 'ZXY'                                   # enemies fly toward the camera: nose to -Y
         root.rotation_euler = Euler((math.radians(job.get('pitch', 0.0)), math.radians(job.get('roll', 0.0)), math.radians(180 + job.get('yaw', 0.0))), 'ZXY')
         cam = job['cam']; B.add_camera(sc, cam['pos'], cam['target'], fov_deg=cam.get('fov'))
+        if job.get('depth'):                                         # a depth picture of the same view, near = white: the guide a picture model paints over
+            dm = bpy.data.materials.new('depth'); dm.use_nodes = True; nt = dm.node_tree; nt.nodes.clear()
+            cd = nt.nodes.new('ShaderNodeCameraData'); mr = nt.nodes.new('ShaderNodeMapRange')
+            mr.inputs['From Min'].default_value = job['depth'][0]; mr.inputs['From Max'].default_value = job['depth'][1]; mr.inputs['To Min'].default_value = 1.0; mr.inputs['To Max'].default_value = 0.06
+            nt.links.new(cd.outputs['View Z Depth'], mr.inputs['Value'])
+            em = nt.nodes.new('ShaderNodeEmission'); nt.links.new(mr.outputs[0], em.inputs['Color'])
+            om = nt.nodes.new('ShaderNodeOutputMaterial'); nt.links.new(em.outputs[0], om.inputs['Surface'])
+            for o_ in sc.objects:
+                if o_.type == 'MESH': o_.data.materials.clear(); o_.data.materials.append(dm)
+            sc.cycles.samples = 12
+            exr = job['out'].rsplit('.', 1)[0] + '.exr'; a = B.render_linear(sc, exr)
+            import cv2
+            cv2.imwrite(job['out'], (np.clip(a[..., 0], 0, 1) * np.clip(a[..., 3], 0, 1) * 255 + 0.5).astype(np.uint8))
+            try: os.remove(exr)
+            except Exception: pass
+            print('job', job['out'], round(time.time() - t0, 1), 's'); continue
         exr = job['out'].rsplit('.', 1)[0] + '.exr'
         a = B.render_linear(sc, exr)
         if job.get('npy', True): np.save(job['out'].rsplit('.', 1)[0] + '.npy', a.astype(np.float16))
