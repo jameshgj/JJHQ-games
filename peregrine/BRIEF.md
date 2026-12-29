@@ -28,6 +28,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 - HUD, pick-up and upgrade mock-ups of 29 Dec: agreed as the direction.
 - Music: four sketches approved. They are the Moon's sections (open ground, canyon, heavy fight, boss) with layers that rise with danger; every later world gets its own set.
 - Worlds: real places with invented activity, "astronomically relevant". Earth appears at different times (prehistoric, today, the year 3000 as our own neon city, after a collapse). Later: a channel through orbital wreckage, and a black hole.
+- Rendering standard (29 Dec, from a video James sent): light from the surroundings, physically based materials, contact shadows, reflections, film-style tone mapping, soft glow, anti-aliasing, motion blur from speed, haze only on worlds that have air; the same treatment on everything, real time on a phone. The list against our engine: `reference/render-checklist.md`.
 - No names, characters or designs from the 1986 game behind the live shooter, or from any film.
 
 ## Where it stands
@@ -41,6 +42,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 - The ship as a real 3D model drawn by a new mesh pass (helper).
 - Music as looping stems for the game, plus a music map for the later worlds (helper).
 - Next: the first playable in the chase view. Flying with height and roll, including on its side through narrow gaps; collisions by the ship's true shape; wing damage and the damage picture. No enemies yet.
+- Then the engine raised to the rendering standard, starting with the models, anti-aliasing and motion blur.
 - After that: terrain that holds up close; enemies and the skull as 3D with real manoeuvres; power-ups and the new HUD; music and sound hooked in.
 
 ## Waiting on James

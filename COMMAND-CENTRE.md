@@ -61,7 +61,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 |---|---|---|---|---|
 | Critter Escape | `burrow/` | Critter Escape chat | Level 1 playable; the game runs from an engine plus one folder per level; three teaching levels drafted as blueprints | Render Dig Down and Stand Guard (approved 2026-12-29); a phone preview; then preview 1 on the live site |
 | Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo; parked | James: keep it as a short run between seasons? |
-| Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon in the old raised view (waves, three-phase skull boss, rock that breaks). James chose a close chase view on 29 Dec; a real 3D ship for it and game-ready music are being built. Brief: `peregrine/BRIEF.md` | First playable in the chase view: flying with height and roll, collisions by the ship's true shape, wing damage and a damage picture; then enemies and the boss as 3D |
+| Peregrine | `peregrine/` | Peregrine chat | Private playable test level on the Moon in the old raised view (waves, three-phase skull boss, rock that breaks). James chose a close chase view on 29 Dec; a real 3D ship for it and game-ready music are being built. Brief: `peregrine/BRIEF.md` | First playable in the chase view: flying with height and roll, collisions by the ship's true shape, wing damage and a damage picture; the engine raised to James's rendering checklist (`peregrine/reference/render-checklist.md`); then enemies and the boss as 3D |
 | Games already on the live site | `main` | Not owned by these chats | A check found faults in Lemmingfall and Critter Rescue: `burrow/reference/site-gameplay-check.md` | James: fix the Critter Rescue faults? |
 
 ## 7. Releases
