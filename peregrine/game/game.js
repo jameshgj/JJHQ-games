@@ -89,7 +89,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
-function reset(){ G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
+function reset(){ G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
@@ -149,6 +149,53 @@ function hurt(){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;
   for(let i=0;i<12;i++)spark(h.x,h.y,h.z,R(-26,26),R(-30,10),R(-8,22),R(.3,.7),.08,1,.8,.5,2.5);
   if(G.hull<=0){h.alive=false;boom(h.x,h.y,h.z,2.2);Snd.boom(true);G.endT=G.t+1.8;Snd.music(false);} }
 
+// ------------------------------------------------------------------ terrain
+// The level's relief is one long strip of heights, built once from the description below and shared by the picture
+// (engine.js draws it) and the rules (you can fly into it).  Along the strip: open mare with a few house-sized rocks,
+// the way down into a rille, the canyon with its bends, pinches and rock stacks, then a wide floor for the boss.
+// x is metres across (0 = the middle of your lane), s is metres along (the ground you have covered, G.scroll, plus y).
+const TRK={w:256,l:3072,mpt:2,H:null,data:null};
+const TS=()=>G.scroll-(G.s0||0);                               // metres flown since this run began: where we are along the strip
+const smooth=(a,b,x)=>{x=clamp((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+function hsh(i,j){let n=Math.imul(i,374761393)+Math.imul(j,668265263)|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296;}
+function vn(x,y){const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return(hsh(i,j)*(1-u)+hsh(i+1,j)*u)*(1-v)+(hsh(i,j+1)*(1-u)+hsh(i+1,j+1)*u)*v;}
+function fbm2(x,y){return vn(x,y)*.55+vn(x*2.1+5.3,y*2.1+1.7)*.30+vn(x*4.3+2.2,y*4.3+8.1)*.15;}
+const PINCH=[2050,3150,3720];                                   // where the walls close in
+// D: how deep we are (0 mare, 1 canyon).  c: where the middle of the floor is.  w: half the floor's width.
+function canyonAt(s){ const D=smooth(820,1320,s)*(1-.55*smooth(4150,4520,s)),m=smooth(1150,1750,s)*(1-smooth(3950,4300,s));
+  let w=17+3*Math.sin(s/131+2)+70*smooth(4150,4520,s);for(const p of PINCH)w-=6*Math.exp(-(((s-p)/55)**2));
+  return {D,c:m*(5.5*Math.sin(s/178)+3*Math.sin(s/71+1.3)+1.2*Math.sin(s/37+.4))*Math.min(1,Math.max(0,w-8.5)/9.7),w}; }   // the bends never take the floor out of your lane
+// Rock stacks standing in the lane: [s, metres left or right of the floor's middle, radius, height]
+const STACKS=[[430,-5,6,19],[640,6,6.5,21],[790,-1,5.5,18]];
+(function(){let a=7;const r=()=>{a=Math.imul(a,1103515245)+12345|0;return((a>>>8)&0xffff)/65535;};let side=1;
+  for(let s=1560;s<4050;s+=185+r()*90){ if(PINCH.some(p=>Math.abs(s-p)<110))continue;STACKS.push([s,side*(2+r()*6.5),5+r()*1.6,17+r()*7]);side=-side; }})();
+function heightAt(x,s){ const q=canyonAt(s);let h=0;
+  if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w;
+    if(e>0){ const n=fbm2(x*.045,s*.045),n2=fbm2(x*.011+7,s*.011);
+      const top=30+8*n2,rib=1-Math.abs(2*vn(x*.05+s*.012,s*.085)-1);                                   // ribs and gullies running down the face
+      let inner=Math.min((e+3.5*rib-1.2)*(dx<0?1.55:2.3),top);if(inner<0)inner=0;                      // the cliff; the sunward wall is less steep so light still reaches the floor
+      const st=inner/9,fl=Math.floor(st),fr=st-fl;inner=(fl+smooth(.12,.62,fr))*9;                      // it climbs in ledges, like stacked lava flows
+      h=(Math.min(inner,top)+Math.min(Math.max(0,e-24)*(.28+.25*n2),95))*(.88+.24*n)*q.D; }
+    else if(e>-5)h=(e+5)*.35*fbm2(x*.2,s*.2)*q.D; }                          // rubble at the foot of the walls
+  for(const k of STACKS){ const ds=s-k[0];if(ds>12||ds<-12)continue;const d=Math.hypot(x-(canyonAt(k[0]).c+k[1]),ds);
+    if(d<k[2])h=Math.max(h,k[3]*(1-smooth(k[2]*.52,k[2],d*(.86+.28*vn(x*.3+k[0],s*.3))))*(.92+.16*vn(x*.4,s*.4))); }   // flat-topped pillars with ragged sides
+  return h; }
+function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=new Float32Array(w*l),d=new Float32Array(w*l*4),x0=-w*m/2;
+  for(let j=0;j<l;j++)for(let i=0;i<w;i++)H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+  // sun shadow: from every point walk toward the sun and see whether rock stands in the way
+  const az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180),sh=new Float32Array(w*l);
+  for(let j=0;j<l;j++)for(let i=0;i<w;i++){ const h0=H[j*w+i];let lit=1;
+    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;
+      if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
+    sh[j*w+i]=lit; }
+  for(let j=0;j<l;j++)for(let i=0;i<w;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
+    d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
+    d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; }
+  TRK.H=H;TRK.data=d; }
+function trkH(x,s){ const H=TRK.H;if(!H)return 0;const w=TRK.w,l=TRK.l,m=TRK.mpt,u=clamp(x/m+w/2-.5,0,w-1.001),v=clamp(s/m-.5,0,l-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*w+i;
+  return (H[k]*(1-fu)+H[k+1]*fu)*(1-fv)+(H[k+w]*(1-fu)+H[k+w+1]*fu)*fv; }
+// the clear part of the floor at s, for things that fly themselves
+function laneAt(s){ const q=canyonAt(s);if(q.D<.25)return[-BX,BX];return[Math.max(-BX,q.c-q.w+3.5),Math.min(BX,q.c+q.w-3.5)]; }
 // ------------------------------------------------------------------ update
 function update(dt){
   const h=G.hero;G.t+=dt;G.scroll+=SCROLL*dt;
@@ -160,6 +207,10 @@ function update(dt){
     h.vy+=((h.y-oy)/Math.max(dt,1e-4)-h.vy)*(1-Math.exp(-dt/.14));
     const vx=(h.x-ox)/Math.max(dt,1e-4);h.vx+=(vx-h.vx)*(1-Math.exp(-dt/.09));
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
+    { const gs=TS()+h.y,hl=trkH(h.x-2.6,gs),hr=trkH(h.x+2.6,gs),hf=trkH(h.x,gs+3);
+      if(Math.max(hl,hr,hf)>A-1.8){ const dir=hl>hr?1:hl<hr?-1:(canyonAt(gs).c>h.x?1:-1);       // rock is solid: it shoves you toward open ground and costs a shield cell
+        h.x+=dir*26*dt;h.tx=clamp(h.x+dir*5,-BX,BX);if(E){const p=E.project(h.tx,h.ty,A);sxT=p[0];syT=p[1];}
+        if(G.inv<=0&&G.over<=0){ hurt();flash(h.x-dir*3,h.y+1,A,5,30,.3,1,1,.85,.6,2);for(let k=0;k<10;k++)spark(h.x-dir*3,h.y,A,R(-10,10)+dir*14,R(-20,30),R(4,16),R(.5,1.1),.5,.8,.75,.7,1.5);G.shake=Math.max(G.shake,.3);tell('rock','Rock is solid. Steer round the stacks and stay off the canyon walls.'); } } }
     h.fire-=dt;
     if((G.firing||G.auto)&&h.fire<=0){ h.fire=G.rapid?.075:.12;const d=G.pow>=2?2:1,sh=(x_,y_,vx,d_)=>{G.sh.push({x:x_,y:y_,py:y_,y0:h.y,vx,d:d_});G.fired++;};
       for(let g=-1;g<=1;g+=2){const gx=h.x+g*2.62;sh(gx,h.y+3.3,0,d);flash(gx,h.y+3.6,A+.2,1.9+.4*d,0,.06,2,.45,.85,1,2.6);}
@@ -170,7 +221,7 @@ function update(dt){
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
   // our rounds
-  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;
+  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;if(!gone&&trkH(s.x,TS()+s.y)>A-1){gone=true;flash(s.x,s.y,A,3,16,.16,1,.8,.9,1,1.3);}
     for(let j=0;j<G.en.length&&!gone;j++){ const e=G.en[j];if(e.hp<=0||e.y>134)continue;
       if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;e.hp-=e.heavy?1:s.d;e.flash=e.heavy?.03:.07;G.landed++;Snd.hit();
         for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
@@ -187,7 +238,7 @@ function update(dt){
     else if(e.kind==='leave')vy=-84;
     else { vy=-clamp((e.y-e.hold)*1.3,0,60);if(e.y<e.hold+3){e.life-=dt;if(!e.heavy&&e.life<0)e.kind='leave';}
       if(e.heavy)e.x0=7*Math.sin(e.t*.45); }
-    e.y+=vy*dt;e.px=e.x;e.x=e.x0+e.amp*Math.sin(e.om*e.t+e.ph);e.vx=(e.x-e.px)/Math.max(dt,1e-4);
+    e.y+=vy*dt;e.px=e.x;e.x=e.x0+e.amp*Math.sin(e.om*e.t+e.ph);{const q=laneAt(TS()+e.y);e.x=clamp(e.x,q[0],q[1]);}e.vx=(e.x-e.px)/Math.max(dt,1e-4);
     if(e.y<128&&e.y>22&&Math.abs(e.x)<17&&h.alive){ e.fire-=dt;
       if(e.fire<=0){ if(e.heavy){ const m=(e.shots=(e.shots||0)+1)%4;
             if(m===3){e.charge=.8;e.fire=2.4;Snd.charge();}                 // the jaw drops and the mouth lights: the wide volley follows
@@ -236,7 +287,13 @@ function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
   let push=0;for(const s of G.es){ const ty=(h.y-s.y)/(s.vy||-1);if(ty<0||ty>.9)continue;const px=s.x+s.vx*ty-h.x;if(Math.abs(px)<3.6)push+=(px>0?-1:1)*(3.8-Math.abs(px))*6; }
   for(const e of G.en){ if(e.y<30&&e.y>-8&&Math.abs(e.x-h.x)<e.r+4)push+=(e.x>h.x?-1:1)*12; }
   for(const p of G.pk)if(p.y<42&&p.y>-6&&Math.abs(push)<4)tx=p.x;
-  h.tx=clamp(h.tx+clamp(tx+push-h.tx,-34*dt,34*dt),-BX,BX);h.ty=6+4*Math.sin(G.t*.7); }
+  // It looks where it is going: it keeps to the open floor, never crosses in front of rock, and if rock is dead ahead it slides to the nearer open side.
+  let want=tx+push;{ const q=laneAt(TS()+h.y+30),lo0=q[0]+1.5,hi0=q[1]-1.5;
+    const blocked=x=>{for(let y=6;y<=78;y+=8)if(Math.max(trkH(x-3.6,TS()+h.y+y),trkH(x+3.6,TS()+h.y+y),trkH(x,TS()+h.y+y))>A-3.5)return true;return false;};
+    let c=clamp(h.tx,lo0,hi0);if(blocked(c)){ for(let o=1;o<=24;o++){ if(c-o>=lo0&&!blocked(c-o)){c-=o;break;} if(c+o<=hi0&&!blocked(c+o)){c+=o;break;} } }
+    let lo=c,hi=c;while(lo-1>=lo0&&!blocked(lo-1))lo--;while(hi+1<=hi0&&!blocked(hi+1))hi++;
+    want=clamp(want,lo,hi); }
+  h.tx=clamp(h.tx+clamp(want-h.tx,-40*dt,40*dt),-BX,BX);h.ty=6+4*Math.sin(G.t*.7); }
 
 // ------------------------------------------------------------------ draw
 const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex:'hero_shadow.png',sprites:[],shadows:[],scars:[]};
@@ -245,7 +302,7 @@ const shp=[];for(let i=0;i<12;i++)shp.push({x:0,y:0,alt:A,half:3,hero:false,aspe
 const scp=[];for(let i=0;i<8;i++)scp.push({x:0,y:0,r:1,k:1});
 function foeTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return e.type+(el<10?'_e6.png':el<19?'_e14.png':el<29?'_e24.png':'_e34.png'); }   // the frame rendered nearest the angle we see it from
 function draw(){
-  const h=G.hero;S.scrollY=G.scroll;
+  const h=G.hero;S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
   const sk=G.shake>0?G.shake*G.shake*6:0;CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);
   E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;
   if(h.alive){ const blink=G.inv>0&&((G.t*12)|0)%2?.45:1,hb=-h.bank*.9;                                   // one generated picture; the shader banks it, so there are no frames to step between
@@ -414,13 +471,14 @@ async function boot(saved){
   if(saved&&saved.best>G.best)G.best=saved.best;
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>({best:G.best}));}catch(e){}
   try{
-    E=Flight.create(cv,{preserve:location.hash==='#film'});
+    E=Flight.create(cv,{preserve:location.hash==='#film',gx:176,gy:600});
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
     const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png'];
     for(const t of ['dart','scout','diver'])for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205,dNear:4},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
+  buildTrack();E.setTrack(TRK);
   reset();G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('start').textContent='TAP TO LAUNCH';
   window.__ready=true;requestAnimationFrame(loop);
 }

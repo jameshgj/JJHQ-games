@@ -18,6 +18,7 @@ uniform mat4 uVP; uniform float uCamH,uAzHalf,uDNear,uDFar,uInvTwoR;
 uniform sampler2D uTB0,uTB1;
 uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform float uHA[5]; uniform float uHB[5];
 uniform vec2 uFarOff; uniform float uFarAmp,uFarInvT;
+uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkK;   // level relief: 1/width, 1/length, track position of the camera's ground point, on; grid step per texel
 out vec2 vRel; out vec2 vFarSl; out float vH; out float vFar;
 float farH(vec2 rel){ float d=length(rel);
   float hv=textureLod(uTB1,rel*uFarInvT+uFarOff,4.2).g;
@@ -39,7 +40,9 @@ void main(){
   float fh=0.; vFarSl=vec2(0.);
   if(d>8000.){ fh=farH(rel); const float E=700.;
     vFarSl=vec2(farH(rel+vec2(E,0.))-farH(rel-vec2(E,0.)),farH(rel+vec2(0.,E))-farH(rel-vec2(0.,E)))/(2.*E); }
-  h+=fh; vH=h; vFar=fh/max(uFarAmp,1.);
+  h+=fh;
+  if(uTrkP.w>0.) h+=textureLod(uTrk,vec2(rel.x*uTrkP.x+.5,(uTrkP.z+rel.y)*uTrkP.y),log2(max(d*uTrkK,1.))).r;
+  vH=h; vFar=fh/max(uFarAmp,1.);
   float z=-uCamH-d*d*uInvTwoR+h;
   vRel=rel;
   gl_Position=uVP*vec4(rel,z,1.);
@@ -51,6 +54,7 @@ uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform floa
 uniform vec3 uSunTex,uGround; uniform float uCamH,uAmb,uSMax,uExp;
 uniform vec4 uShA[12]; uniform vec4 uShB[12]; uniform int uShN;
 uniform vec4 uScar[8]; uniform int uScarN;
+uniform sampler2D uTrk; uniform vec4 uTrkP;
 out vec4 fragColor;
 float dec(float e){ float q=e*2.-1.; return sign(q)*q*q*uSMax; }
 void main(){
@@ -64,6 +68,14 @@ void main(){
     alb*=1.+(b.r-.5)*uAlbW[i];
   }
   sl+=vec2(dot(vFarSl,uLt),dot(vFarSl,uLp));
+  // The level's relief (canyon walls, rock stacks): its slope tilts the normal, its baked sun shadow darkens the floor,
+  // and steep faces show layered rock instead of dust.  In shadow, light bounced off the sunlit wall fills in.
+  float bounce=0.;
+  if(uTrkP.w>0.){ vec4 tk=texture(uTrk,vec2(vRel.x*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y));
+    float steep=smoothstep(.55,1.5,length(tk.gb));
+    sl=sl*(1.+1.4*steep)+vec2(dot(tk.gb,uLt),dot(tk.gb,uLp));              // bare rock is rougher than dust
+    sh=min(sh,tk.a); bounce=.10*(1.-tk.a)+.02*steep;
+    alb*=mix(1.,.74+.5*alb*alb,steep); }                                   // and patchier: darker faces, brighter fresh breaks
   alb*=1.+.55*smoothstep(.0,.25,vFar);
   // fresh impact scars: a dark-floored pit with a bright thrown-out apron (the ground reacts)
   for(int i=0;i<uScarN;i++){ vec2 q=(vRel-uScar[i].xy)/uScar[i].z; float r=length(q);
@@ -87,7 +99,7 @@ void main(){
     else { float e=length(q/vec2(s,s*uShB[i].z)); k=smoothstep(1.+uShA[i].w,1.-uShA[i].w,e); }
     shd*=1.-k;
   }
-  fragColor=vec4(uGround*alb*(I*sh*shd+uAmb)*uExp,1.);
+  fragColor=vec4(uGround*alb*(I*sh*shd+uAmb+bounce*shd)*uExp,1.);
 }`;
 const SKY_FS=FS_HEAD+`
 uniform vec2 uRes; uniform vec3 uR,uU,uF; uniform vec2 uTan; uniform vec3 uEarth,uSun; uniform float uEarthR,uExp;
@@ -324,6 +336,20 @@ function create(canvas,opt){
     const d=[cam.F[0]+nx*cam.tan[0]*cam.R[0]+ny*cam.tan[1]*cam.U[0],cam.F[1]+nx*cam.tan[0]*cam.R[1]+ny*cam.tan[1]*cam.U[1],cam.F[2]+nx*cam.tan[0]*cam.R[2]+ny*cam.tan[1]*cam.U[2]];
     if(d[2]>-1e-3)return null;const t=(z-cam.h)/d[2];return [d[0]*t,cam.y+d[1]*t];}
 
+  // ---- level relief: a strip of heights the game builds (see game.js), as a half-float texture with its own mip levels ----
+  let trk=null;
+  function setTrack(o){ if(!o){trk=null;return;}
+    const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+    let w=o.w,l=o.l,d=o.data,lv=0;
+    for(;;){ gl.texImage2D(gl.TEXTURE_2D,lv,gl.RGBA16F,w,l,0,gl.RGBA,gl.FLOAT,d);
+      if(lv>=5||w<2||l<2)break;
+      const w2=w>>1,l2=l>>1,e=new Float32Array(w2*l2*4);
+      for(let j=0;j<l2;j++)for(let i=0;i<w2;i++){const a=((j*2)*w+i*2)*4,b=a+4,c=a+w*4,f=c+4,k=(j*w2+i)*4;for(let q=0;q<4;q++)e[k+q]=(d[a+q]+d[b+q]+d[c+q]+d[f+q])*.25;}
+      d=e;w=w2;l=l2;lv++; }
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,lv);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    if(ANISO)gl.texParameterf(gl.TEXTURE_2D,ANISO.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    trk={t,w:o.w,l:o.l,mpt:o.mpt}; }
   // ---- ground set-up ----
   const G={T:[28,121,530,2300,10100],amp:[1,1,1,.12,.03],shOn:[1,1,1,0,0],albW:[.6,.9,1,.9,.7],color:[.52,.49,.45],gain:.27,amb:.02,farAmp:1500,farOff:[.80,.33],dNear:26,dFar:90000,azHalf:25,R:1737400};
   let meta=[{hmin:-.02,hmax:.015,smax:2},{hmin:-.02,hmax:.015,smax:2}];
@@ -368,6 +394,8 @@ function create(canvas,opt){
     gl.uniform2f(u.uFarOff,G.farOff[0],G.farOff[1]);gl.uniform1f(u.uFarAmp,G.farAmp);gl.uniform1f(u.uFarInvT,1/52000);
     gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
+    if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/G.dNear)/GY/trk.mpt);}
+    else{bind(5,tex.ta0,u.uTrk);gl.uniform4f(u.uTrkP,0,0,0,0);gl.uniform1f(u.uTrkK,1);}
     const shs=S.shadows,ns=Math.min(12,shs.length);
     for(let i=0;i<ns;i++){const s=shs[i],k=s.alt/Math.tan(el),x=s.x+Lt[0]*k,y=s.y-cam.y+Lt[1]*k,pen=s.alt*.0093/Math.sin(el),j=i*4;
       if(s.hero){shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.log2(Math.max(pen/(2*s.half)*256,1));shB[j]=1;shB[j+1]=0;shB[j+2]=1;shB[j+3]=1;}
@@ -401,7 +429,7 @@ function create(canvas,opt){
     bind(0,ft,u.uScene);gl.uniform2f(u.uOut,FW,FH);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,1);gl.uniform1f(u.uSeed,(seed=(seed*7+3)%977));gl.uniform3f(u.uGrade,1,0,0);
     gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
   }
-  return {gl,load,resize,frame,begin,glow,rib,project,dirToScreen,unproject,cam,get hdr(){return hdr;},get size(){return [FW,FH];}};
+  return {gl,load,resize,frame,begin,glow,rib,setTrack,project,dirToScreen,unproject,cam,get hdr(){return hdr;},get size(){return [FW,FH];}};
 }
 window.Flight={create};
 })();
