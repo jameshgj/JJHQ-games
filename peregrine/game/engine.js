@@ -234,6 +234,7 @@ void main(){ vO=aP.xyz*uR; vPart=int(aP.w*32767.+.5); vNO=aN.xyz; vN=uM*aN.xyz; 
 const MESH_FS=FS_HEAD+`
 in vec3 vO,vN,vNO,vW; flat in int vPart;
 uniform sampler2D uTex; uniform vec4 uBox[3],uCell[3],uEng[4]; uniform vec3 uSun,uAdd,uGlowC,uTint; uniform float uSunK,uGain,uGlow,uExp,uHdr,uSelf;
+uniform uint uBad;                                    // test switch (#nan): the bits written over the engine throats, 0 = off
 uniform float uFloor; uniform vec4 uWall,uWallL;       // surroundings; walls left and right: foot and top (rise over run), then their light
 out vec4 fragColor;
 `+AIR+CRAFT_SHADOW+ENV_LOOK+`
@@ -270,8 +271,10 @@ void main(){
   vec3 fillTerm=dif*(envSoft(N)*uFloor+wallIn)*2.2;                                 // soft light: all the ground, wall and Earth that this face sees
   vec3 specTerm=min(sunC*nl*Fh*(a*a/(dn*dn))*.25/max((nl*(1.-k)+k)*(nv*(1.-k)+k),.05),vec3(5.));
   vec3 envTerm=around(Rf,roughness)*envFresnel(F0,roughness,nv)*2.2;                                           // shine: the surroundings along the mirror direction, stronger at a glancing angle
+  /*TERMS*/
   vec3 lin=uHdr*uGain*(sunTerm+fillTerm+specTerm+envTerm+uAdd)+emissive*uGlow*(vPart==2?1.:uHdr*uGain);
   fragColor=vec4(air(lin,length(vW))*uExp,0.);                                                    // linear HDR; tone mapping is the post pass's job
+  if(uBad!=0u&&vPart==2) fragColor=vec4(uBad==1u?0.:uintBitsToFloat(uBad));
 }`;
 // Loose rock (part 3 of the mesh format): the kit's blocks, many at a time, each with its own turn, size and place in the level.  Same Sun, dust and shadows as the ground pass.
 const ROCK_VS=`#version 300 es
@@ -396,7 +399,7 @@ void main(){
 // the shared toolkit grade (toolkit/photoreal/shaders.js POST): bloom from mips, ACES, grain
 const POST_FS=`#version 300 es
 precision highp float; out vec4 fragColor;
-uniform sampler2D uScene; uniform vec2 uOut; uniform float uSS; uniform float uExposure; uniform float uSeed; uniform vec3 uGrade; uniform float uEdge;
+uniform sampler2D uScene; uniform vec2 uOut; uniform float uSS; uniform float uExposure; uniform float uSeed; uniform vec3 uGrade; uniform float uEdge,uGlow;
 float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float lm(vec2 u){ vec3 c=textureLod(uScene,u,0.).rgb; float l=dot(c,vec3(.299,.587,.114)); return sqrt(l/(1.+l)); }
 // Edge filter for targets without multisampling: find which way the edge runs from the four corners, then average along it (weighted so a bright side cannot swamp a dark one)
@@ -416,7 +419,7 @@ void main(){
   vec2 off=c*r2*.0022;
   vec3 col=vec3(textureLod(uScene,uv+off,base).r,textureLod(uScene,uv,base).g,textureLod(uScene,uv-off,base).b)*uExposure;
   if(uEdge>0.) col=smoothEdge(uv)*uExposure;
-  col=grade(tone(col+bloom(uScene,uv,base,uExposure),r2),uGrade);
+  col=grade(tone(uGlow>0.?col+bloom(uScene,uv,base,uExposure):col,r2),uGrade);
   col+=(hash12(gl_FragCoord.xy+uSeed)-.5)*.030*(1.-dot(col,vec3(.299,.587,.114))*.6);
   fragColor=vec4(col,1.);
 }`;
@@ -440,7 +443,7 @@ function Stages(gl,prog){
   // soft glow, first half: smaller and smaller copies of the scene.  The second half is bloom() in POST_FS, which adds them back
   function bloom(t){ gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D); }
   // the picture on screen: edge filter (anti-aliasing 2, edge 1 = on), glow, tone curve, grade, grain.  o: scene (with its small copies), w, h, exposure, edge, seed, grade [saturation, warmth, 0]
-  function finish(f,o){ const u=use(P.post,f,o.w,o.h);input(o.scene,u.uScene);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,o.exposure);gl.uniform1f(u.uEdge,o.edge);gl.uniform1f(u.uSeed,o.seed);gl.uniform3fv(u.uGrade,o.grade);draw(); }
+  function finish(f,o){ const u=use(P.post,f,o.w,o.h);input(o.scene,u.uScene);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,o.exposure);gl.uniform1f(u.uEdge,o.edge);gl.uniform1f(u.uGlow,o.glow===false?0:1);gl.uniform1f(u.uSeed,o.seed);gl.uniform3fv(u.uGrade,o.grade);draw(); }
   function cube(n,lv,fmt){ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_CUBE_MAP,t);gl.texStorage2D(gl.TEXTURE_CUBE_MAP,lv,fmt,n,n);
     gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,lv>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t; }
   // the surroundings as two small cubes for ENV_LOOK: spec (blurrier in each level) and soft.  o: sun, earth (directions), earthR, ground (colour), amb, air [r,g,b,per metre], hdr.  What they show is look() in ENV_FS
@@ -459,16 +462,19 @@ function create(canvas,opt){
   opt=opt||{};
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!opt.preserve});
   if(!gl)throw new Error('This device has no WebGL2.');
-  const hdrOK=!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
+  const hdrOK=!/hdr=0/.test(location.hash)&&!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
   gl.getExtension('OES_texture_float_linear');
   const ANISO=gl.getExtension('EXT_texture_filter_anisotropic');
   function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('SHADER: '+gl.getShaderInfoLog(s));return s;}
+  // for checks on real hardware: #off=<names> leaves stages out (bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline) or single terms of the craft's light (tsun, tfill, tspec, tenv, temit, tself); #hdr=0 uses 8-bit targets
+  const OFF=new Set((/off=([\w,]+)/.exec(location.hash)||['',''])[1].split(',')),TERMS={tsun:'sunTerm',tfill:'fillTerm',tspec:'specTerm',tenv:'envTerm',temit:'emissive'};
+  const terms=src=>src.replace('/*TERMS*/',Object.keys(TERMS).filter(k=>OFF.has(k)).map(k=>TERMS[k]+'=vec3(0.);').join(''));
   function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('LINK: '+gl.getProgramInfoLog(p));
     const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
     p.u=u;return p;}
-  const P={ground:prog(GROUND_VS,GROUND_FS),sky:prog(TRI_VS,SKY_FS),sprite:prog(SPRITE_VS,SPRITE_FS),mesh:prog(MESH_VS,MESH_FS),glow:prog(GLOW_VS,GLOW_FS),rib:prog(RIB_VS,RIB_FS),out:prog(OUT_VS,OUT_FS),rock:prog(ROCK_VS,ROCK_FS),rocksun:prog(ROCKSUN_VS,OUT_FS)},X=Stages(gl,prog);
+  const P={ground:prog(GROUND_VS,GROUND_FS),sky:prog(TRI_VS,SKY_FS),sprite:prog(SPRITE_VS,SPRITE_FS),mesh:prog(MESH_VS,terms(MESH_FS)),glow:prog(GLOW_VS,GLOW_FS),rib:prog(RIB_VS,RIB_FS),out:prog(OUT_VS,OUT_FS),rock:prog(ROCK_VS,ROCK_FS),rocksun:prog(ROCKSUN_VS,OUT_FS)},X=Stages(gl,prog);
 
   // ---- geometry ----
   const buf=(data,target,usage)=>{const b=gl.createBuffer();gl.bindBuffer(target||gl.ARRAY_BUFFER,b);gl.bufferData(target||gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);return b;};
@@ -524,6 +530,7 @@ function create(canvas,opt){
 
   // ---- quality: what each level switches.  'auto' starts high and steps down when frames keep coming late ----
   const LEVELS={low:{ms:0,blur:0,craft:256,soft:0,self:0},medium:{ms:2,blur:6,craft:512,soft:1,self:0},high:{ms:4,blur:12,craft:512,soft:1,self:1}},ORDER=['low','medium','high'];
+  for(const k in LEVELS){if(OFF.has('blur'))LEVELS[k].blur=0;if(OFF.has('msaa'))LEVELS[k].ms=0;if(OFF.has('tself'))LEVELS[k].self=0;}
   const asked=(/q=(low|medium|high)/.exec(location.hash)||[])[1];let level='high',want='',tune=null,dirty=true;
   function setQuality(q){ want=q;const n=LEVELS[q]?q:'high';if(n!==level||tune!==LEVELS[n]){level=n;tune=LEVELS[n];dirty=true;} }
   // ---- HDR target (falls back to 8-bit where float targets are missing).  Drawn multisampled where the device can, then resolved into a plain texture ----
@@ -685,6 +692,11 @@ function create(canvas,opt){
     if(dt!==0){ if(dt>0&&dt<=.12&&Math.abs(sy-was.s)<40){const q=k*.009/dt;move[0]=(cam.x-was.x)*q;move[1]=(cam.y-was.y+sy-was.s)*q;move[2]=(cam.h-was.h)*q;}else move[0]=move[1]=move[2]=0;
       was.x=cam.x;was.y=cam.y;was.h=cam.h;was.s=sy;was.t=now; } }
   const rocky={};
+  // for tests.  #nan or window.__forceNaN = 1 writes NaN over the engine throats, past every guard in that shader; 'inf' writes infinity; 'zero' writes black (what a guarded NaN should look like)
+  const badBits=()=>{const f=window.__forceNaN===undefined?/nan/.test(location.hash):window.__forceNaN;return !f?0:f==='zero'?1:f==='inf'?0x7F800000:0x7FC00000;};
+  const dbg={seed:null,after:null,
+    scene(){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.flat.f);const a=new Float32Array(FW*FH*4);if(hdr)gl.readPixels(0,0,FW,FH,gl.RGBA,gl.FLOAT,a);else{const b=new Uint8Array(FW*FH*4);gl.readPixels(0,0,FW,FH,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let i=0;i<b.length;i++)a[i]=b[i]/255;}
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);return {w:FW,h:FH,a}; } };   // the HDR scene of the last frame, after the resolve, as floats
   function frame(S){
     const exp=S.exposure||2.45;
     const q=asked||S.quality||'auto';if(q!==want)setQuality(q);if(dirty)target(FW,FH);clock(S);
@@ -693,7 +705,7 @@ function create(canvas,opt){
       ed=[Math.sin(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.cos(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.sin(S.earth.el*D2R)];
     const cs=S.scrollY+(S.trackOff||0)+cam.y;                                                                                          // the camera's place along the strip
     if(S.meshes&&S.meshes.length||RK.list.length)surround(S,sd,ed,at);
-    drawOutlines(S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);rockSun(cs);}const main=(F.ms||F.flat).f;
+    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);rockSun(cs);}const main=(F.ms||F.flat).f;
     gl.bindFramebuffer(gl.FRAMEBUFFER,main);gl.viewport(0,0,FW,FH);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const az=S.sun.az*D2R,el=S.sun.el*D2R,Lt=[-Math.sin(az),-Math.cos(az)],Lp=[-Lt[1],Lt[0]];
     // sky
@@ -707,7 +719,7 @@ function create(canvas,opt){
     // ground
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     // loose rock first: what it covers, the costlier ground pass then skips
-    if(RK.list.length&&trk&&RK.see.length){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
+    if(RK.list.length&&trk&&RK.see.length&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
       gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
       bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),0,1);bind(6,tex.skin,u.uSkin);useOutlines(u,8);useRockSun(u,9,cs);
       gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
@@ -736,7 +748,7 @@ function create(canvas,opt){
     gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
     // solid craft: opaque, so the depth buffer sorts them against the ground and each other
     const ms=S.meshes;
-    if(ms&&ms.length){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);
+    if(ms&&ms.length&&!OFF.has('mesh')){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);gl.uniform1ui(u.uBad,badBits());
       useOutlines(u,8);gl.uniform1f(u.uSelf,tune.self&&smN?1:0);gl.uniform4fv(u.uAir,at);gl.uniform1f(u.uEnvTop,env.top);
       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.spec);gl.uniform1i(u.uEnv,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
       gl.uniform3f(u.uSun,Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));gl.enable(gl.CULL_FACE);
@@ -750,7 +762,7 @@ function create(canvas,opt){
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.CONSTANT_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     p=P.sprite;u=p.u;gl.useProgram(p);gl.bindVertexArray(quadVAO);
     gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
-    const sp=S.sprites;sp.sort((a,b)=>b.y-a.y);
+    const sp=OFF.has('sprite')?[]:S.sprites;sp.sort((a,b)=>b.y-a.y);
     for(let i=0;i<sp.length;i++){const s=sp[i],t=tex[s.tex];if(!t)continue;const rk=rocky[s.tex]===undefined?(rocky[s.tex]=/^(rock|block)_/.test(s.tex)):rocky[s.tex];
       gl.blendColor(0,0,0,rk?Math.min(1,NEAR/Math.max(1,(s.y-cam.y)*cam.F[1]+(s.z-cam.h)*cam.F[2])):0);                                  // rock belongs to the ground: it streaks with it.  Craft do not
       if(rk)gl.uniform3f(u.uTint,.56,.53,.48);else gl.uniform3f(u.uTint,1,1,1);                                                     // the rock pictures were painted as pale stone; this brings them to the ground's own reflectance
@@ -761,6 +773,7 @@ function create(canvas,opt){
     // dust (alpha), then light (additive)
     p=P.glow;u=p.u;gl.useProgram(p);gl.bindVertexArray(glowVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
     gl.bindBuffer(gl.ARRAY_BUFFER,glowB);
+    if(OFF.has('glow'))nPuff=nGlow=0;if(OFF.has('rib'))nRib=0;
     if(nPuff){gl.bufferSubData(gl.ARRAY_BUFFER,0,puffData,0,nPuff*11);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nPuff);}
     if(nGlow){gl.bufferSubData(gl.ARRAY_BUFFER,0,glowData,0,nGlow*11);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nGlow);}
     if(nRib){p=P.rib;u=p.u;gl.useProgram(p);gl.bindVertexArray(ribVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
@@ -771,9 +784,10 @@ function create(canvas,opt){
     let pic=F.flat.t;
     if(F.blur){X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
     X.bloom(pic);
-    X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,edge:msaa?0:1,seed:(seed=(seed*7+3)%977),grade:S.grade||[1,0,0]});
+    X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,glow:!OFF.has('bloom'),edge:msaa?0:1,seed:dbg.seed!=null?dbg.seed:(seed=(seed*7+3)%977),grade:S.grade||[1,0,0]});
+    if(dbg.after)dbg.after();
   }
-  return {gl,stages:X,load,resize,frame,begin,glow,rib,setTrack,patchTrack,setRocks,rocks:RK,meshAt,mesh,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get quality(){return {level,samples:msaa,blur:tune?tune.blur:0,hdr};},get size(){return [FW,FH];}};
+  return {gl,stages:X,dbg,load,resize,frame,begin,glow,rib,setTrack,patchTrack,setRocks,rocks:RK,meshAt,mesh,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get quality(){return {level,samples:msaa,blur:tune?tune.blur:0,hdr};},get size(){return [FW,FH];}};
 }
 window.Flight={create};
 })();
