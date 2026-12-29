@@ -47,7 +47,7 @@ button{font:inherit;color:#fff;border:0;cursor:pointer;background:none}
 <button class="pill" id="home" aria-label="JJHQ homepage"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M3 11l9-8 9 8M6 9.5V21h12V9.5"/></svg></button>
 <div id="hud"></div>
 <div id="entry"><h1>LEMMINGFALL</h1><p>Dig · Build · Bash · Float</p><div id="soon">COMING SOON</div><button id="play" aria-label="Play"><span></span></button></div>
-<div id="levelPlay"><button id="levelPlayBtn" aria-label="Play this level"><span></span></button></div><div id="hint"></div><div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5-00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
+<div id="levelPlay"><button id="levelPlayBtn" aria-label="Play this level"><span></span></button></div><div id="hint"></div><div id="bar"><div id="stats"><span id="out">OUT 0</span><span id="inn">IN 0%</span><span id="time">TIME 5:00</span><span class="rate">RATE <button id="rateDn" aria-label="Slower release">−</button><b id="rateV">50</b><button id="rateUp" aria-label="Faster release">+</button></span></div><div id="skills"></div></div>
 <div class="overlay" id="pause"><div class="card"><h2>LEMMINGFALL</h2><p id="pauseInfo"></p><button class="big" id="resume">Keep rescuing</button><button class="big alt" id="restart">Restart level</button><button class="big alt" id="levelsBtn">Levels</button><button class="big alt" id="mute">Music on</button><button class="big alt" id="nuke">Nuke — end level</button><button class="big alt" id="pauseHome">JJHQ home</button></div></div>
 <div class="overlay" id="finish"><div class="card"><h2 id="finTitle">Saved!</h2><p id="finText"></p><button class="big" id="next">Next level</button><button class="big alt" id="retry">Try again</button><button class="big alt" id="finLevels">Levels</button><button class="big alt" id="finHome">JJHQ home</button></div></div>
 <div class="overlay" id="levels"><div class="card"><h2>LEMMINGFALL</h2><p>Fun → Tricky → Taxing → Mayhem<br><small>F Fun · Tr Tricky · Ta Taxing · M Mayhem</small></p><div id="levelGrid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:46vh;overflow:auto;overflow-x:hidden"></div><button class="big alt" id="levelsMute">Music on</button><button class="big alt" id="closeLevels">Back</button></div></div>
@@ -89,17 +89,39 @@ const L=[
  p:[[[70,302],[140,292],[202,302],[202,222],[258,214],[262,432],[140,410],[74,382]],[[255,408],[430,400],[430,752],[255,752]],[[0,700],[430,700],[430,752],[0,752]]]},
 {name:'Three tools, one road',tier:'Tricky',n:24,save:20,rate:50,time:210,hatch:[290,278],exit:[18,250],alt:1,sk:[0,0,0,1,1,1,0,0],water:[[180,660,220,70]],
  p:[[[210,302],[300,290],[372,302],[376,430],[300,462],[214,430]],[[70,254],[130,246],[134,430],[74,430]],[[30,150],[70,142],[74,430],[34,430]],[[0,254],[30,248],[34,430],[0,430]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'The One-Way Door',tier:'Tricky',n:30,save:26,rate:70,time:180,sk:[0,0,0,2,1,1,0,0],hatch:[40,148],exit:[220,240],
+ oneway:[[300,110,40,120,1]],steel:[[382,252,10,48],[8,110,12,60]],lava:[[386,300,44,60],[255,322,75,50]],water:[[0,690,430,62]],
+ p:[[[20,170],[300,170],[300,230],[20,230]],[[320,300],[392,300],[392,430],[320,430]],[[200,240],[260,240],[260,300],[200,300]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Mine Under the Mountain',tier:'Tricky',n:30,save:27,rate:70,time:200,sk:[0,0,0,1,1,1,1,0],hatch:[60,148],exit:[422,360],
+ steel:[[230,225,70,75],[8,110,12,60]],lava:[[222,360,108,60]],
+ p:[[[20,170],[300,170],[300,225],[20,225]],[[20,360],[430,360],[430,752],[20,752]],[[365,240],[400,240],[400,360],[365,360]],[[350,302],[365,302],[365,316],[350,316]]]},
+{name:'The Athlete Opens the Door',tier:'Tricky',n:30,save:27,rate:40,time:180,sk:[1,1,0,0,0,1,0,0],hatch:[50,378],exit:[400,400],oneway:[[205,340,80,60,-1]],steel:[[8,320,12,80]],water:[[285,690,145,62]],p:[[[18,400],[205,400],[205,470],[18,470]],[[205,140],[315,140],[315,170],[285,170],[285,400],[205,400]],[[205,400],[430,400],[430,470],[205,470]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Tightrope City',tier:'Tricky',n:30,save:27,rate:70,time:150,sk:[0,0,0,2,3,0,0,0],hatch:[60,278],exit:[392,132],
+ steel:[[386,180,14,64],[66,124,14,64],[28,240,12,60]],water:[[0,660,430,92]],
+ p:[[[40,300],[300,300],[300,314],[40,314]],[[340,244],[400,244],[400,258],[340,258]],[[80,188],[220,188],[220,202],[80,202]],[[300,132],[430,132],[430,146],[300,146]]]},
+{name:'Two Hatches, One Exit',tier:'Tricky',n:30,save:26,rate:45,time:210,hatches:[[60,198,20,1],[390,338,10,-1]],hatch:[60,198],dir:1,exit:[85,340],sk:[0,0,0,2,1,0,0,1],water:[[130,360,110,60]],steel:[[170,140,12,60],[418,280,12,60]],p:[[[0,200],[170,200],[170,218],[0,218]],[[40,340],[130,340],[130,430],[40,430]],[[240,340],[430,340],[430,430],[240,430]]]},
+{name:'The Furnace Door',tier:'Tricky',n:30,save:27,rate:50,time:210,hatch:[60,278],dir:1,exit:[422,430],sk:[0,0,2,1,1,1,0,0],lava:[[250,450,120,70]],steel:[[8,220,12,60],[190,120,40,120]],oneway:[[190,240,40,60,-1]],p:[[[0,280],[190,280],[190,340],[0,340]],[[180,430],[250,430],[250,520],[180,520]],[[370,430],[430,430],[430,520],[370,520]],[[380,330],[410,330],[410,430],[380,430]]]},
+{name:"Bomboozal",tier:"Taxing",n:32,save:25,rate:50,time:240,hatch:[60,182],dir:1,exit:[390,708],sk:[0,0,6,0,0,0,0,0],steel:[[0,200,125,24],[175,200,255,24],[0,285,275,24],[325,285,105,24],[0,370,125,24],[175,370,255,24],[0,455,275,24],[325,455,105,24],[0,540,125,24],[175,540,255,24],[0,625,275,24],[325,625,105,24]],lava:[[0,706,200,16]],p:[[[125,200],[175,200],[175,224],[125,224]],[[275,285],[325,285],[325,309],[275,309]],[[125,370],[175,370],[175,394],[125,394]],[[275,455],[325,455],[325,479],[275,479]],[[125,540],[175,540],[175,564],[125,564]],[[275,625],[325,625],[325,649],[275,649]],[[200,710],[430,710],[430,752],[200,752]]]},
+{name:"The Prison!",tier:"Taxing",n:30,save:27,rate:45,time:240,hatch:[90,412],dir:1,exit:[415,618],sk:[0,0,0,1,2,2,0,2],steel:[[40,330,16,100],[40,330,200,16],[240,250,40,80],[350,330,16,68],[396,500,34,120]],water:[[0,700,430,52]],p:[[[40,430],[240,430],[240,466],[40,466]],[[240,330],[280,330],[280,430],[240,430]],[[280,398],[350,398],[350,434],[280,434]],[[280,520],[370,520],[370,540],[280,540]],[[40,520],[240,520],[240,540],[40,540]],[[40,620],[430,620],[430,660],[40,660]],[[380,560],[396,560],[396,620],[380,620]]]},
+{name:"One-Way Street",tier:"Taxing",n:30,save:28,rate:40,time:210,hatch:[60,152],dir:1,exit:[390,638],sk:[0,0,0,1,1,1,3,0],steel:[[200,380,230,16]],lava:[[150,636,70,14]],oneway:[[120,260,220,90,1],[60,470,220,90,-1],[300,560,50,80,1]],p:[[[0,170],[200,170],[200,206],[0,206]],[[120,260],[340,260],[340,350],[120,350]],[[60,470],[280,470],[280,560],[60,560]],[[300,560],[350,560],[350,640],[300,640]],[[0,640],[430,640],[430,680],[0,680]]]},
+{name:"Raise It or Lose Them",tier:"Taxing",n:50,save:45,rate:10,time:60,hatch:[60,172],dir:1,exit:[390,558],sk:[0,0,0,1,2,1,0,0],water:[[0,690,430,62]],steel:[[120,500,10,60]],p:[[[0,190],[240,190],[240,226],[0,226]],[[260,190],[430,190],[430,220],[260,220]],[[260,130],[288,130],[288,190],[260,190]],[[230,300],[290,300],[290,320],[230,320]],[[190,380],[270,380],[270,400],[190,400]],[[150,470],[220,470],[220,490],[150,490]],[[120,560],[430,560],[430,600],[120,600]]]},
+{name:"Two Hatches, One Bridge",tier:"Taxing",n:40,save:36,rate:45,time:120,hatch:[60,282],dir:1,exit:[335,608],sk:[0,0,0,2,3,0,0,2],hatches:[[60,282,20,1],[380,282,20,-1]],water:[[0,690,430,62]],p:[[[0,300],[160,300],[160,336],[0,336]],[[185,340],[255,340],[255,430],[185,430]],[[290,300],[430,300],[430,336],[290,336]],[[185,450],[290,450],[290,470],[185,470]],[[150,610],[290,610],[290,650],[150,650]],[[290,550],[306,550],[306,610],[290,610]],[[306,610],[360,610],[360,650],[306,650]],[[340,450],[430,450],[430,470],[340,470]]]},
+{name:"Under the Steel, Over the Trap",tier:"Taxing",n:30,save:27,rate:45,time:210,hatch:[50,262],dir:1,exit:[410,460],sk:[0,0,1,1,1,0,1,0],steel:[[90,280,60,12],[200,100,60,180]],trap:[[300,496,110,14]],water:[[0,690,430,62]],p:[[[0,280],[200,280],[200,370],[0,370]],[[200,280],[280,280],[280,520],[200,520]],[[260,500],[430,500],[430,536],[260,536]],[[390,460],[430,460],[430,500],[390,500]]]},
+{name:"The Sacrifice Pit",tier:"Taxing",n:30,save:26,rate:50,time:210,hatch:[70,172],dir:1,exit:[390,428],sk:[0,0,3,1,1,0,0,0],steel:[[70,190,120,60]],lava:[[240,520,60,40]],p:[[[0,190],[330,190],[330,214],[190,214],[190,290],[0,290]],[[280,148],[320,148],[320,190],[280,190]],[[360,240],[430,240],[430,320],[360,320]],[[50,320],[430,320],[430,390],[160,390],[160,344],[50,344]],[[80,278],[120,278],[120,320],[80,320]],[[0,390],[40,390],[40,470],[0,470]],[[0,470],[240,470],[240,560],[0,560]],[[300,430],[430,430],[430,560],[300,560]],[[0,560],[430,560],[430,752],[0,752]]]},
+{name:"Mind Your Head",tier:"Taxing",n:30,save:28,rate:40,time:210,hatch:[50,242],dir:1,exit:[390,498],sk:[0,0,0,1,2,2,0,0],steel:[[0,170,300,40]],lava:[[240,590,60,40]],p:[[[0,260],[330,260],[330,330],[0,330]],[[260,210],[300,210],[300,260],[260,260]],[[350,190],[430,190],[430,400],[350,400]],[[90,400],[430,400],[430,470],[90,470]],[[150,330],[190,330],[190,400],[150,400]],[[0,330],[60,330],[60,540],[0,540]],[[0,540],[240,540],[240,630],[0,630]],[[300,500],[430,500],[430,630],[300,630]],[[0,630],[430,630],[430,752],[0,752]]]},
+{name:"Once Each",tier:"Taxing",n:40,save:35,rate:50,time:270,hatch:[60,182],dir:1,exit:[50,638],sk:[1,1,1,1,1,1,1,1],p:[[[0,200],[260,200],[260,286],[0,286]],[[220,110],[260,110],[260,200],[220,200]],[[0,300],[380,300],[380,380],[0,380]],[[280,210],[320,210],[320,300],[280,300]],[[120,420],[430,420],[430,500],[260,500],[260,436],[120,436]],[[200,380],[240,380],[240,420],[200,420]],[[140,560],[430,560],[430,626],[140,626]],[[180,500],[210,500],[210,560],[180,560]],[[0,640],[90,640],[90,752],[0,752]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:"Three Towers",tier:"Mayhem",n:40,save:36,rate:45,time:300,hatch:[60,202],dir:1,exit:[402,378],sk:[0,0,0,1,3,1,0,1],p:[[[350,0],[430,0],[430,200],[350,200]],[[0,220],[190,220],[190,470],[0,470]],[[230,260],[320,260],[320,470],[230,470]],[[270,120],[290,120],[290,260],[270,260]],[[350,260],[430,260],[430,300],[350,300]],[[350,300],[385,300],[385,470],[350,470]],[[420,300],[430,300],[430,470],[420,470]],[[350,380],[430,380],[430,470],[350,470]],[[0,470],[430,470],[430,752],[0,752]]]},
+{name:"Save Me",tier:"Mayhem",n:40,save:35,rate:50,time:300,hatch:[50,102],dir:1,exit:[415,718],sk:[0,0,0,1,9,0,0,0],steel:[[290,155,10,40],[110,230,10,40],[290,305,10,40],[110,380,10,40],[290,455,10,40],[110,530,10,40]],lava:[[0,700,270,20]],p:[[[0,120],[110,120],[110,144],[0,144]],[[210,195],[300,195],[300,219],[210,219]],[[110,270],[200,270],[200,294],[110,294]],[[210,345],[300,345],[300,369],[210,369]],[[110,420],[200,420],[200,444],[110,444]],[[210,495],[300,495],[300,519],[210,519]],[[110,570],[200,570],[200,594],[110,594]],[[210,645],[300,645],[300,669],[210,669]],[[270,720],[430,720],[430,752],[270,752]]]},
+{name:"Two Rivers",tier:"Mayhem",n:40,save:36,rate:45,time:300,hatch:[40,462],dir:1,exit:[215,480],sk:[2,0,2,2,2,2,0,0],hatches:[[40,462,20,1],[385,462,20,-1]],oneway:[[110,420,30,60,-1],[290,420,30,60,1]],steel:[[0,610,430,18],[0,692,430,18],[20,480,90,14],[110,350,30,70],[290,350,30,70],[322,480,108,14]],water:[[170,486,30,26],[230,486,30,26]],p:[[[0,480],[170,480],[170,512],[200,512],[200,480],[230,480],[230,512],[260,512],[260,480],[430,480],[430,752],[0,752]],[[0,84],[96,84],[44,178],[0,224]],[[430,84],[334,84],[386,178],[430,224]]]},
+{name:"Just a Minute...",tier:"Mayhem",n:40,save:39,rate:40,time:45,hatch:[60,462],dir:1,exit:[410,480],sk:[1,0,0,1,2,1,0,0],oneway:[[240,370,60,110,-1]],steel:[[0,610,430,18],[0,692,430,18],[222,480,16,14]],trap:[[345,498,40,14]],p:[[[0,480],[345,480],[345,512],[385,512],[385,480],[430,480],[430,752],[0,752]],[[0,84],[96,84],[44,178],[0,224]],[[430,84],[334,84],[386,178],[430,224]]]},
+{name:"The Steel Mines of Kessel",tier:"Mayhem",n:30,save:27,rate:60,time:300,hatch:[45,462],dir:1,exit:[410,480],sk:[2,0,1,1,2,2,0,0],oneway:[[130,420,35,60,-1]],steel:[[0,610,430,18],[0,692,430,18],[20,480,100,14],[130,320,35,100],[285,430,35,50]],trap:[[200,498,35,14],[355,498,35,14]],p:[[[0,480],[200,480],[200,512],[235,512],[235,480],[355,480],[355,512],[390,512],[390,480],[430,480],[430,752],[0,752]],[[335,400],[355,400],[355,480],[335,480]],[[0,84],[96,84],[44,178],[0,224]],[[430,84],[334,84],[386,178],[430,224]]]},
+{name:"Poles Apart",tier:"Mayhem",n:30,save:28,rate:45,time:300,hatch:[45,462],dir:1,exit:[410,480],sk:[2,2,1,1,2,2,0,0],oneway:[[120,290,35,190,-1],[275,380,35,50,-1]],steel:[[0,610,430,18],[0,692,430,18],[20,480,100,14],[102,480,16,14],[328,480,16,14]],trap:[[190,498,35,14],[345,498,35,14]],p:[[[0,480],[190,480],[190,512],[225,512],[225,480],[345,480],[345,512],[380,512],[380,480],[430,480],[430,752],[0,752]],[[275,430],[310,430],[310,480],[275,480]],[[230,350],[260,350],[255,435],[235,435]],[[0,84],[96,84],[44,178],[0,224]],[[430,84],[334,84],[386,178],[430,224]]]},
+{name:"Stepping Stones",tier:"Mayhem",n:40,save:35,rate:50,time:240,hatch:[380,102],dir:-1,exit:[15,718],sk:[0,0,0,1,9,0,0,0],steel:[[130,155,10,47],[310,237,10,47],[130,319,10,47],[310,401,10,47],[130,483,10,47],[310,565,10,47]],lava:[[120,700,310,20]],p:[[[320,120],[430,120],[430,144],[320,144]],[[130,202],[220,202],[220,226],[130,226]],[[230,284],[320,284],[320,308],[230,308]],[[130,366],[220,366],[220,390],[130,390]],[[230,448],[320,448],[320,472],[230,472]],[[130,530],[220,530],[220,554],[130,554]],[[230,612],[320,612],[320,636],[230,636]],[[140,694],[230,694],[230,718],[140,718]],[[0,720],[120,720],[120,752],[0,752]]]},
+{name:"The Last Umbrella",tier:"Mayhem",n:30,save:28,rate:50,time:240,hatch:[40,162],dir:1,exit:[415,438],sk:[0,1,1,1,2,1,0,0],steel:[[30,198,80,18],[280,440,150,12]],lava:[[160,656,140,20]],water:[[0,700,430,52]],p:[[[0,180],[100,180],[100,260],[0,260]],[[240,400],[280,400],[280,440],[240,440]],[[0,440],[430,440],[430,500],[0,500]]]},
+{name:"Lemmingfall",tier:"Mayhem",n:40,save:36,rate:85,time:300,hatch:[50,152],dir:1,exit:[410,518],sk:[1,1,1,2,1,2,1,2],hatches:[[50,152,25,1],[380,127,15,-1]],steel:[[40,278,10,44],[392,262,8,60],[110,322,36,12],[188,322,18,12],[250,322,18,12]],lava:[[0,516,50,14]],water:[[0,700,430,52]],p:[[[0,170],[170,170],[170,322],[110,322],[110,214],[0,214]],[[300,145],[430,145],[430,185],[300,185]],[[40,322],[400,322],[400,520],[40,520]],[[230,282],[250,282],[250,322],[230,322]],[[0,520],[430,520],[430,560],[0,560]]]},
 ];
-/* Levels 13-36: design sheets written, not built. Locked until James
-   approves the first 12 — the old mirrored/spam levels are gone, not
-   quietly kept playable. */
-['Tricky','Tricky','Tricky','Tricky','Tricky','Tricky',
- 'Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing',
- 'Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem']
- .forEach(t=>L.push({name:'Design stage',tier:t,locked:1,n:0,save:0,rate:50,time:180,
-  hatch:[215,140],exit:[215,640],sk:[0,0,0,0,0,0,0,0],p:[]}));
-const PLAYABLE=12;
-let li=Math.min(PLAYABLE-1,Math.max(0,+(localStorage.lemfallLevel||0))),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,preview=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
+const PLAYABLE=36;
+let li=Math.min(PLAYABLE-1,Math.max(0,+(localStorage.lemfallLevel||0))),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,preview=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true,hatchQueue=[];
 const $=id=>document.getElementById(id);
 const terr=document.createElement('canvas');terr.width=W;terr.height=BOT;const tx=terr.getContext('2d');
 /* Photorealistic sprites (generated sheets, black-keyed, embedded) */
@@ -129,11 +151,13 @@ document.body.style.backgroundImage='linear-gradient(rgba(4,6,26,.82),rgba(4,6,2
 function earthPattern(c){if(!SPR.earth)return null;if(!earthPat)earthPat=c.createPattern(SPR.earth,'repeat');return earthPat}
 function inPoly(px,py,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}return inside}
 function solid(px,py){let gx=Math.floor(px/C),gy=Math.floor(py/C);if(gx<0||gx>=GW)return 0;if(gy<0||gy>=GH)return 0;return grid[gy*GW+gx]}
-function setGE(px,py,v,rx,ry){for(let yy=py-ry;yy<=py+ry;yy+=C)for(let xx=px-rx;xx<=px+rx;xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx<0||gx>=GW||gy<0||gy>=GH)continue;let cur=grid[gy*GW+gx];if(cur===2)continue;grid[gy*GW+gx]=v}terrainDirty=true}
+function setGE(px,py,v,rx,ry,dir=0){for(let yy=py-ry;yy<=py+ry;yy+=C)for(let xx=px-rx;xx<=px+rx;xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx<0||gx>=GW||gy<0||gy>=GH)continue;let cur=grid[gy*GW+gx];if(cur===2)continue;if(cur===4&&dir<1)continue;if(cur===5&&dir>-1)continue;grid[gy*GW+gx]=v}terrainDirty=true}
 function setG(px,py,v,r=0){for(let yy=py-r;yy<=py+r;yy+=C)for(let xx=px-r;xx<=px+r;xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx<0||gx>=GW||gy<0||gy>=GH)continue;let cur=grid[gy*GW+gx];if(cur===2)continue;if(v===3&&cur)continue;grid[gy*GW+gx]=v}terrainDirty=true}
 function load(i){li=(i+L.length)%L.length;localStorage.lemfallLevel=li;let l=L[li];grid=new Uint8Array(GW*GH);
  l.p.forEach(poly=>{for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)if(inPoly(gx*C+1,gy*C+1,poly))grid[gy*GW+gx]=1});
  (l.steel||[]).forEach(r=>{for(let yy=r[1];yy<r[1]+r[3];yy+=C)for(let xx=r[0];xx<r[0]+r[2];xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx>=0&&gx<GW&&gy>=0&&gy<GH)grid[gy*GW+gx]=2}});
+ (l.oneway||[]).forEach(r=>{let v=r[4]<0?5:4;for(let yy=r[1];yy<r[1]+r[3];yy+=C)for(let xx=r[0];xx<r[0]+r[2];xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx>=0&&gx<GW&&gy>=0&&gy<GH)grid[gy*GW+gx]=v}});
+ hatchQueue=[];if(l.hatches){let rem=l.hatches.map(h=>h[2]);let tot=rem.reduce((a,b)=>a+b,0);for(let i=0;i<tot;i++){let best=0;for(let j=1;j<rem.length;j++)if(rem[j]/l.hatches[j][2]>rem[best]/l.hatches[best][2])best=j;hatchQueue.push(best);rem[best]--}}
  lems=[];parts=[];corpses=[];spawned=saved=dead=0;['finish','pause','levels'].forEach(id=>$(id).style.display='none');paused=false;skills=[...l.sk];levelSkills=[...l.sk];blockHinted=false;rate=l.rate;clock=l.time;spawnT=0;sel=skills.findIndex(s=>s>0);if(sel<0)sel=7;terrainDirty=true;
  $('hud').className=l.name.length>21?'long':'';$('hud').innerHTML=l.name.toUpperCase()+'<small>'+l.tier+' '+(li+1)+' of '+L.length+' · Save '+l.save+' of '+l.n+' lemmings</small>';buildBar();draw();
  if(playing)hint(DESC[SK[sel][0]]+' — tap a lemming',3400)}
@@ -164,16 +188,23 @@ function buildBar(){ /* build buttons ONCE; later calls update only changed valu
   if(o.sel!==isSel){o.sel=isSel;o.b.classList.toggle('sel',isSel)}
   if(o.off!==isOff){o.off=isOff;o.b.classList.toggle('off',isOff);o.b.setAttribute('aria-disabled',isOff)}
   if(o.n!==skills[i]){o.n=skills[i];o.cnt.textContent=skills[i]}});
- let cols='repeat('+(vis+1)+',minmax(0,19cqw))',skEl=$('skills');
+ if(barBtns.pause)barBtns.pause.style.display=preview?'none':'';
+ let cols='repeat('+(vis+(preview?0:1))+',minmax(0,19cqw))',skEl=$('skills');
  if(skEl.style.gridTemplateColumns!==cols)skEl.style.gridTemplateColumns=cols;
  const setT=(id,v)=>{let el=$(id);if(el.textContent!==v)el.textContent=v};
  setT('out','OUT '+lems.filter(a=>a.alive).length);
- setT('inn','IN '+saved+'/'+L[li].save);
- setT('time','TIME '+Math.floor(clock/60)+'-'+String(Math.floor(clock%60)).padStart(2,'0'));
+ setT('inn','IN '+saved+'/'+L[li].n);
+ setT('time','TIME '+Math.floor(clock/60)+':'+String(Math.floor(clock%60)).padStart(2,'0'));
  setT('rateV',''+rate);$('rateDn').disabled=rate<=L[li].rate;$('rateUp').disabled=rate>=99}
-$('rateDn').onclick=()=>{rate=Math.max(L[li].rate,rate-5);buildBar()};
-$('rateUp').onclick=()=>{rate=Math.min(99,rate+5);buildBar()};
-function spawn(){let l=L[li];lems.push({x:l.hatch[0],y:l.hatch[1]+16,dir:(l.dir||1)*(l.alt&&(spawned%2)?-1:1),vy:0,state:'fall',alive:true,climb:false,float:false,bomb:-1,build:0,dig:0,anim:Math.random()*9,vscale:.94+Math.random()*.11,phase:Math.random()*6.28,fallFrom:l.hatch[1]});spawned++;debris(l.hatch[0],l.hatch[1]+8,4)}
+function rateHold(el,delta){let t1=null,t2=null,held=false;
+ const step=()=>{rate=delta>0?Math.min(99,rate+delta):Math.max(L[li].rate,rate+delta);buildBar()};
+ const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();held=false;step();
+  t1=setTimeout(()=>{held=true;t2=setInterval(step,70)},380)});
+ ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,stop));
+ el.onclick=()=>{if(!held&&!t1)step()}}
+rateHold($('rateDn'),-5);rateHold($('rateUp'),5);
+function spawn(){let l=L[li];let hx=l.hatch[0],hy=l.hatch[1],hd=l.dir||1,hi=0;if(l.hatches&&hatchQueue.length){hi=hatchQueue[spawned%hatchQueue.length];let h=l.hatches[hi];hx=h[0];hy=h[1];hd=h[3]||1}let hseq=lems.filter(a=>a.hatchIdx===hi).length;lems.push({x:hx,y:hy+16,dir:hd*(l.alt&&(spawned%2)?-1:1),vy:0,state:'fall',alive:true,climb:false,float:false,bomb:-1,build:0,dig:0,anim:Math.random()*9,vscale:.94+Math.random()*.11,phase:Math.random()*6.28,fallFrom:hy,hatchIdx:hi,hatchSeq:hseq});spawned++;debris(hx,hy+8,4)}
 function eligible(a,k){if(!a||!a.alive)return false;
  if(k==='climb')return !a.climb;if(k==='float')return !a.float;
  if(k==='bomb')return a.bomb<0;return a.state==='walk'}
@@ -187,7 +218,7 @@ function debris(px,py,n){for(let i=0;i<n;i++)parts.push({x:px+(Math.random()-.5)
  vx:(Math.random()-.5)*70,vy:-30-Math.random()*70,life:.45+Math.random()*.3,
  c:['#8a4a12','#c26a16','#5d3208','#eda13c'][i%4]});
  if(parts.length>240)parts.splice(0,parts.length-240)}
-function nearestLem(px,py,k){let best=null,bd=48,any=null,ad=48;
+function nearestLem(px,py,k){let best=null,bd=k==='build'?84:48,any=null,ad=48;
  lems.forEach(a=>{if(!a.alive)return;let d=Math.hypot(a.x-px,a.y-16-py);
   if(d<ad){ad=d;any=a}
   if(k&&!eligible(a,k))return;
@@ -195,7 +226,7 @@ function nearestLem(px,py,k){let best=null,bd=48,any=null,ad=48;
      front of the march must not assign the one behind, or the leader
      walks off the cliff while the tunnel starts too late. */
   let score=d-((k&&d>14&&['dig','bash','mine','build','block'].includes(k))?a.dir*a.x*.22:0);
-  if(d<60&&score<bd){bd=score;best=a}});
+  if(d<(k==='build'?92:60)&&score<bd){bd=score;best=a}});
  return k?(best||null):any}
 function blockerBadgeY(a){return Math.max(64,a.y-118)}
 function assign(px,py){let k=SK[sel][0];
@@ -225,6 +256,7 @@ function assign(px,py){let k=SK[sel][0];
   else hint('Tap a lemming to '+k);
   return}
  targetMark={a:best,t:Date.now()};
+ if(['bash','build','mine'].includes(k)&&Math.abs(px-best.x)>8)best.dir=px<best.x?-1:1;
  if(assignTo(best,k)){skills[sel]--;beep({climb:660,float:990,bomb:440,block:550,build:740,bash:330,mine:390,dig:300}[k]||880,.09);buildBar();
   hint(k==='dig'?'Digging down!':k==='bash'?'Bashing sideways!'
    :k==='mine'?'Mining diagonally down!':k==='float'?'Floater ready!'
@@ -239,10 +271,13 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
   if(a.bomb<=1)return} /* oh-no: stops, dizzy, then boom (original) */
  if(Math.abs(a.x-l.exit[0])<25&&a.y>l.exit[1]-38&&a.y<l.exit[1]+8&&a.state!=='block'){
   a.alive=false;saved++;beep(990,.12);buildBar();return}
-  if(l.water&&l.water.some(w=>a.x>w[0]&&a.x<w[0]+w[2]&&a.y>w[1]&&a.y<w[1]+w[3])){
+  if(((l.water||[]).concat(l.lava||[],l.trap||[])).some(w=>a.x>w[0]&&a.x<w[0]+w[2]&&a.y>w[1]&&a.y<w[1]+w[3])){
    a.alive=false;dead++;debris(a.x,a.y-4,10);beep(160,.25);buildBar();return}
  let feet=solid(a.x,a.y+2);
- if(a.state==='block'){if(!feet){a.state='fall';a.fallFrom=a.y;a.vy=0}return}
+ if(a.state==='block'){if(!feet){a.state='fall';a.fallFrom=a.y;a.vy=0;return}
+  /* build-over release (Taxing/Mayhem tool cost): bricks laid over his
+     head free him to duck under the staircase and rejoin the crowd */
+  for(let dy=18;dy<=56;dy+=6)if(solid(a.x,a.y-dy)===3){a.state='walk';a.dir=Math.sign(L[li].exit[0]-a.x)||1;hint('Blocker freed by the build!',1400);break}return}
  if(a.state==='shrug'){a.dig-=dt;if(a.dig<=0)a.state='walk';return}
  if(a.state==='climb'){a.y-=46*dt;
   if(solid(a.x-a.dir*3,a.y-40)){a.state='fall';a.fallFrom=a.y;a.vy=0}
@@ -254,19 +289,19 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
       mine quit after ~0.15s. Steel ahead stops the skill instead of sinking. */
    if(a.state==='dig'){if(solid(a.x,a.y+14)===2)a.state='walk';
      else if(!solid(a.x,a.y+10)&&!solid(a.x,a.y+6)){a.state='fall';a.fallFrom=a.y;a.vy=0}
-     else{setGE(a.x,a.y+2,0,20,8);debris(a.x,a.y+2,5);a.y+=4}}
-   else if(a.state==='mine'){if(solid(a.x+a.dir*20,a.y)===2)a.state='walk';
+     else{setGE(a.x,a.y+2,0,20,8,0);debris(a.x,a.y+2,5);a.y+=4}}
+   else if(a.state==='mine'){let ah=solid(a.x+a.dir*20,a.y);if(ah===2||(ah===4&&a.dir<0)||(ah===5&&a.dir>0))a.state='walk';
      else if(!solid(a.x+a.dir*6,a.y+12)){a.state='fall';a.fallFrom=a.y;a.vy=0}
-     else{setGE(a.x+a.dir*8,a.y-2,0,11,13);debris(a.x+a.dir*10,a.y-2,5);a.x+=a.dir*4;a.y+=2}}
+     else{setGE(a.x+a.dir*8,a.y-4,0,11,16,a.dir);debris(a.x+a.dir*10,a.y-2,5);a.x+=a.dir*4;a.y+=2}}
    else{let ahead=[-8,8,22,36].map(dy=>solid(a.x+a.dir*18,a.y+dy));
-     if(ahead.includes(2))a.state='walk';
-     else{setGE(a.x+a.dir*10,a.y-10,0,12,14);debris(a.x+a.dir*14,a.y-8,6);a.x+=a.dir*4;
+     if(ahead.includes(2)||ahead.includes(a.dir>0?5:4))a.state='walk';
+     else{setGE(a.x+a.dir*10,a.y-14,0,12,13,a.dir);debris(a.x+a.dir*14,a.y-8,6);a.x+=a.dir*4;
       /* organic slopes have no vertical wall at tunnel height and the surface
          falls away downhill: keep bashing while earth is ahead at tunnel
          height or below feet (tunnelling into the slope), stop at cliff face */
       ahead=[-8,8,22,36].map(dy=>solid(a.x+a.dir*18,a.y+dy));
-      if(!ahead.some(v=>v))a.state='walk'}}}return}
- if(a.state==='build'){a.dig+=dt;if(a.dig>.26){a.dig=0;for(let i=0;i<14;i+=2)setG(a.x+a.dir*i,a.y+2-Math.floor(i/5)*2,3);
+      if(!ahead[0]&&!ahead[1])a.state='walk'}}}return}
+ if(a.state==='build'){a.dig+=dt;if(a.dig>.26){a.dig=0;for(let i=0;i<14;i+=2)setG(a.x+a.dir*i,a.y+2-Math.floor(i/5)*2,3,2);
    a.x+=a.dir*10;a.y-=4;a.build--;
    if(a.build<=0||solid(a.x+a.dir*8,a.y-20)){a.state='shrug';a.dig=.6;hint('Out of bricks!',900)}}return}
  if(!feet){if(a.state!=='fall'){a.state='fall';if((a.groundT||0)>0.4||a.fallFrom==null){a.fallFrom=a.y;a.airX=a.x}}a.groundT=Math.max(0,(a.groundT||0)-dt*2);a.walkDist=Math.max(0,(a.walkDist||0)-25*dt);a.vy=Math.min(a.float?50:270,a.vy+540*dt);a.y+=a.vy*dt;
@@ -285,12 +320,15 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
  let aliveN=lems.filter(a=>a.alive).length;
  if(spawned>=l.n&&!aliveN)finish();
  else if(saved+aliveN+(l.n-spawned)<l.save&&!lems.some(a=>a.alive&&a.bomb>=0))finish(); /* impossible: don't wait out the clock */
- else if(saved>=l.save&&aliveN&&(lems.every(a=>!a.alive||a.state==='block')||(spawned>=l.n&&aliveN<=1)))finish();
+ else if(spawned>=l.n&&aliveN&&lems.every(a=>!a.alive||a.state==='block'))finish();
+ else if(saved>=l.save&&aliveN&&spawned>=l.n&&aliveN<=1)finish();
  else if(spawned>=l.n&&aliveN&&lems.every(a=>!a.alive||a.state==='block')&&!blockHinted){
   blockHinted=true;hint((l.tier==='Taxing'||l.tier==='Mayhem')?'Free a blocker with a tool \u2014 dig, build or bomb':'Tap the TAP badge above a blocker',3400)}
  buildBar()}
 let finishAt=0;function finish(){if(!playing)return;playing=false;finishAt=Date.now();let win=saved>=L[li].save,lv=li;
- $('finTitle').textContent=win?'Saved!':'Oh no!';$('finText').textContent='You saved '+saved+' of '+L[li].n+' \u2014 needed '+L[li].save+'. '+(win?(li>=PLAYABLE-1?'That is the first 12 proved \u2014 the rest are still being designed.':'The crowd marches on!'):'Try a different skill, or restart and rethink.');
+ if(win){try{let d=JSON.parse(localStorage.lemfallDone||'[]');if(!d.includes(li)){d.push(li);localStorage.lemfallDone=JSON.stringify(d)}}catch(e){}}
+ $('next').style.display=(li+1<PLAYABLE&&!L[li+1].locked)?'':'none';
+ $('finTitle').textContent=win?'Saved!':'Oh no!';$('finText').textContent='You saved '+saved+' of '+L[li].n+' \u2014 needed '+L[li].save+'. '+(win?(li>=PLAYABLE-1?'Every lemming home. Lemmingfall complete!':'The crowd marches on!'):'Try a different skill, or restart and rethink.');
  $('next').style.display=(win&&li<PLAYABLE-1)?'block':'none';$('hint').style.opacity=0;
  setTimeout(()=>{if(!playing&&li===lv)$('finish').style.display='grid'},500)}
 function hash(a,b){let n=(a*374761393+b*668265263)%4294967296;n=(n^(n>>13))*1274126177%4294967296;return((n^(n>>16))>>>0)/4294967296}
@@ -364,8 +402,8 @@ function renderTerrain(){
  if(!SPR.earth||!SPR.grass||!SPR.fringe)return renderTerrainCanvas();
  tx.clearRect(0,0,W,BOT);
  tx.save();tx.beginPath();
- for(let gy=0;gy<GH;gy++){let gx=0;while(gx<GW){if(grid[gy*GW+gx]!==1){gx++;continue}
-   let x0=gx;while(gx<GW&&grid[gy*GW+gx]===1)gx++;tx.rect(x0*C,gy*C,(gx-x0)*C,C)}}
+ for(let gy=0;gy<GH;gy++){let gx=0;while(gx<GW){let v=grid[gy*GW+gx];if(v!==1&&v!==4&&v!==5){gx++;continue}
+   let x0=gx;while(gx<GW&&[1,4,5].includes(grid[gy*GW+gx]))gx++;tx.rect(x0*C,gy*C,(gx-x0)*C,C)}}
  tx.clip();
  /* vary the earth tile per level: flip, scale, offset and tint, so the
     same photoreal texture never repeats identically level to level */
@@ -413,6 +451,13 @@ function renderTerrain(){
   let px=gx*C,py=gy*C;
   if(gx===0||grid[gy*GW+gx-1]!==1){tx.fillStyle='rgba(255,196,120,.28)';tx.fillRect(px,py,2,C)}
   if(gx===GW-1||grid[gy*GW+gx+1]!==1){tx.fillStyle='rgba(24,10,2,.45)';tx.fillRect(px+C-2,py,2,C)}}
+ /* one-way earth: bold chevrons show the only bash/mine direction */
+ (L[li].oneway||[]).forEach(r=>{tx.save();tx.beginPath();tx.rect(r[0],r[1],r[2],r[3]);tx.clip();
+  tx.fillStyle='rgba(30,16,40,.16)';tx.fillRect(r[0],r[1],r[2],r[3]);
+  tx.strokeStyle='rgba(255,230,120,.72)';tx.lineWidth=3;tx.lineCap='round';
+  for(let py=r[1]+16;py<r[1]+r[3];py+=26)for(let px=r[0]+14;px<r[0]+r[2];px+=26){
+   tx.beginPath();tx.moveTo(px-r[4]*7,py-8);tx.lineTo(px+r[4]*7,py);tx.lineTo(px-r[4]*7,py+8);tx.stroke()}
+  tx.strokeStyle='rgba(255,230,120,.45)';tx.lineWidth=2;tx.strokeRect(r[0]+1,r[1]+1,r[2]-2,r[3]-2);tx.restore()});
  /* builder bricks: distinct planks, like the mock bridge */
  for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++){if(grid[gy*GW+gx]!==3)continue;
   let px=gx*C,py=gy*C;
@@ -430,7 +475,7 @@ function renderTerrain(){
      if(fl<0){tx.save();tx.translate(xx+tw,py);tx.scale(-1,1);tx.drawImage(img,0,0,tw,ph);tx.restore()}
      else tx.drawImage(img,xx,py,tw,ph)}
     tx.restore()}}};
- strip(SPR.fringe,false);strip(SPR.grass,true);
+ strip(SPR.grass,true);
  for(let i=0;i<70;i++){let gx=(hash(i+li*13,471)*GW)|0,gy=(hash(i+li*17,473)*GH)|0;
   if(grid[gy*GW+gx]!==1)continue;let px=gx*C,py=gy*C;
   if(gy<GH-2&&grid[(gy+1)*GW+gx]!==1){tx.strokeStyle='rgba(90,60,26,.8)';tx.lineWidth=2;
@@ -705,7 +750,29 @@ function draw(){let l=L[li];
   [w[0]-9,w[0]+w[2]+9].forEach((bx,bi)=>{x.fillStyle='#5d3208';x.beginPath();x.ellipse(bx,wy+8,19,11,0,0,7);x.fill();x.fillStyle='#7a4210';x.beginPath();x.ellipse(bx,wy+4,15,8,0,0,7);x.fill();
    x.strokeStyle='#54d63a';x.lineWidth=2;for(let b=-2;b<=2;b++){x.beginPath();x.moveTo(bx+b*4,wy+3);
     x.quadraticCurveTo(bx+b*5,wy-5,bx+b*7,wy-9-Math.abs(b)*1.5);x.stroke()}})});
- drawHatch(x,l.hatch[0],l.hatch[1]);drawExit(x,l.exit[0],l.exit[1]);
+ if(l.lava)l.lava.forEach(w=>{let wy=w[1],wb=Math.min(BOT,w[1]+Math.max(26,w[3]+14));
+  let lg=x.createLinearGradient(0,wy,0,wb);lg.addColorStop(0,'#ffb03a');lg.addColorStop(.3,'#f06414');lg.addColorStop(1,'#8f1d05');
+  x.fillStyle='#3a1408';x.beginPath();x.ellipse(w[0]+w[2]/2,wb-4,w[2]/2+16,17,0,0,7);x.fill();
+  x.save();x.beginPath();x.moveTo(w[0]-6,wy+4);
+  for(let px=w[0]-6;px<=w[0]+w[2]+6;px+=8)x.lineTo(px,wy+2+Math.sin(px*.11+Date.now()/240)*2.4);
+  x.lineTo(w[0]+w[2]+4,wb-6);x.quadraticCurveTo(w[0]+w[2]/2,wb+8,w[0]-4,wb-6);x.closePath();x.clip();
+  x.fillStyle=lg;x.fillRect(w[0]-8,wy-3,w[2]+16,wb-wy+12);
+  for(let i=0;i<w[2]/16;i++){let bx=w[0]+hash(i,w[1])*w[2],by=wy+8+((hash(i,w[0])*40+Date.now()/60*(1+i%3))%Math.max(10,wb-wy-14));
+   x.fillStyle=i%2?'rgba(255,230,150,.85)':'rgba(120,20,0,.55)';x.beginPath();x.arc(bx,by,2.6+(i%3),0,7);x.fill()}
+  x.restore();x.strokeStyle='rgba(255,240,190,.95)';x.lineWidth=2.6;x.beginPath();
+  for(let px=w[0]-6;px<=w[0]+w[2]+6;px+=8){let py=wy+2+Math.sin(px*.11+Date.now()/240)*2.4;px===w[0]-6?x.moveTo(px,py):x.lineTo(px,py)}x.stroke()});
+ if(l.trap)l.trap.forEach(w=>{x.fillStyle='#2b2f38';x.fillRect(w[0],w[1],w[2],10);
+  x.fillStyle='#454c5c';x.fillRect(w[0],w[1],w[2],3);
+  for(let px=w[0]+5;px<w[0]+w[2]-4;px+=11){x.fillStyle='#c8d2e0';x.beginPath();
+   x.moveTo(px,w[1]+1);x.lineTo(px+4,w[1]-13);x.lineTo(px+8,w[1]+1);x.closePath();x.fill();
+   x.fillStyle='rgba(200,40,40,.85)';x.beginPath();x.arc(px+4,w[1]-11,1.8,0,7);x.fill()}
+  x.strokeStyle='#c9a227';x.lineWidth=2;x.strokeRect(w[0]+1,w[1]+1,w[2]-2,8)});
+ if(l.hatches)l.hatches.forEach(h=>{drawHatch(x,h[0],h[1]);
+  x.fillStyle='rgba(5,6,15,.88)';x.strokeStyle='#8dff6a';x.lineWidth=2;
+  x.beginPath();x.roundRect(h[0]-17,h[1]-58,34,20,10);x.fill();x.stroke();
+  x.fillStyle='#d8ffd0';x.font='950 12px system-ui';x.textAlign='center';x.fillText(h[2]+'',h[0],h[1]-44)});
+ else drawHatch(x,l.hatch[0],l.hatch[1]);
+ drawExit(x,l.exit[0],l.exit[1]);
  lems.forEach(a=>{if(a.alive)drawLem(x,a)});
  corpses=corpses.filter(q=>(q.t+=1/60)<0.85);
  corpses.forEach(q=>{if(SPR.dizzy){x.save();x.translate(q.x,q.y+2);x.scale(q.dir,0.55);
@@ -777,27 +844,12 @@ function drawEntry(){
  {let px=30;for(let i=0;i<7;i++){onGround(ENTRY_P[3],px,1,'walk',t+i*1.9,i+41);px+=29+hash(i,469)*12}}
  drawLem(x,{x:362,y:712,gy:712,tilt:0,dir:1,state:'walk',anim:t,bomb:-1}); /* arch floor */
  drawLem(x,{x:390,y:712,gy:712,tilt:0,dir:-1,state:'walk',anim:t+2,bomb:-1});
- /* mock skill strip: same detailed icons as play bar */
- x.fillStyle='#05060f';x.fillRect(0,762,W,90);
- x.fillStyle='#3a2410';x.fillRect(0,762,W,3);
- x.fillStyle='#39e639';x.font='950 15px ui-monospace,Menlo,monospace';
- x.textAlign='left';x.fillText('OUT 12',8,786);
- x.textAlign='center';x.fillText('IN 6/8',150,786);x.fillText('TIME 3-42',292,786);
- x.textAlign='right';x.fillText('RATE 50',422,786);
- SK.forEach((k,i)=>{let bw=(W-16-7*3)/8,bx=8+i*(bw+3);
-  let grd=x.createRadialGradient(bx+bw/2,812,4,bx+bw/2,820,36);
-  grd.addColorStop(0,'#232e6e');grd.addColorStop(1,'#070d33');
-  x.fillStyle=grd;x.beginPath();x.roundRect(bx,794,bw,52,5);x.fill();
-  x.strokeStyle=i===4?'#39e639':'#7d4c16';x.lineWidth=i===4?4:3;x.stroke();
-  let im=SPR[k[0]];
-  if(im){let ih=36,iw=ih*im.naturalWidth/im.naturalHeight;if(iw>bw-8){iw=bw-8;ih=iw*im.naturalHeight/im.naturalWidth}
-   x.drawImage(im,bx+(bw-iw)/2,796+(36-ih)/2,iw,ih)}
-  x.fillStyle='#d7e6ff';x.font='950 7.5px system-ui';x.textAlign='center';
-  x.fillText(k[1].toUpperCase(),bx+bw/2,843);
-  x.fillStyle='rgba(0,0,0,.68)';x.beginPath();x.roundRect(bx+bw-19,797,16,13,6);x.fill();
-  x.strokeStyle='rgba(57,230,57,.55)';x.lineWidth=1;x.stroke();
-  x.fillStyle='#39e639';x.font='950 11px ui-monospace,monospace';
-  x.fillText(['10','5','5','10','10','10','10','10'][i],bx+bw-11,807)});
+ /* cavern floor continues to the bottom edge — no fake HUD on entry */
+ {let fg=x.createLinearGradient(0,758,0,H);fg.addColorStop(0,'#3a1e08');fg.addColorStop(1,'#120802');
+  x.fillStyle=fg;x.fillRect(0,758,W,H-758);
+  x.fillStyle='rgba(47,174,38,.55)';x.fillRect(0,759,W,3);
+  for(let i=0;i<70;i++){x.fillStyle=i%3?'#2fae26':'#8dff6a';
+   x.fillRect(hash(i,601)*W,752-hash(i,603)*5,2,5+hash(i,605)*5)}}
  x.textAlign='left'}
 function loop(ts){let dt=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(playing&&!paused)step(dt);
@@ -816,162 +868,349 @@ function beep(f,d=.1,type='square'){if(muted)return;try{if(!musAudio())return;
    instrument (xylophone / clarinet / music box / pizzicato), tuba
    oom-pah bass, banjo chord stabs, brush hats and woodblock, through
    a light hall reverb. No copyrighted melodies. */
-let musGain=null,musVerb=null,musAnalyser=null,musNoise=null,musStep=0,musNextT=0,musTimer=null,musTune=-1,musLoop=0;
-const musStats={lead:0,bass:0,stabs:0,hats:0,tune:"",loops:0};
-function musAudio(){if(ac&&musGain){if(ac.state==='suspended')ac.resume();return ac}
+/* ===== MUSIC — Lemmingfall rotating band, redo proposal (Dec 28) =====
+   DROP-IN REPLACEMENT for the old music block: replace everything from
+   `let musGain=null,...` through `addEventListener('pointerdown',()=>{music()});`
+   with this file's contents. Keep `beep()` above it. It uses the game globals
+   ac / muted / playing / paused / li / L and keeps music() + musStats, so
+   showPreview()/beginLevel()/window.__lem keep working unchanged.
+
+   Why the old set sounded generic/plunky (diagnosis in README.md): one
+   oom-pah + stab + hat pattern under every tune, thin sine plink leads,
+   8-bar loops, a constant -4-semitone "harmony", no kick/snare body,
+   hats high-passed at 6.5kHz (inaudible on a phone), weakest tune first.
+   This set: 7 original tunes (no copyrighted or public-domain melodies),
+   16 bars each (A / A' / B-break / A-lift), each with its own lead,
+   countermelody instrument, bass pattern, drum kit + pattern, chord-stab
+   rhythm, swing and key/tempo. Rotation is by tier pool + level, entry
+   screen gets the parade tune. Phone balance: lead/bass carry midrange
+   harmonics, kick has a 190Hz body, hats sit at 5.8kHz not 6.5kHz+,
+   gentle 55Hz high-pass + compressor, peak ceiling via gain staging. */
+let musGain=null,musVerb=null,musAnalyser=null,musNoise=null,musStep=0,musNextT=0,musTimer=null,musTune=-1,musLoop=0,musPending=-1;
+const musStats={lead:0,counter:0,harmony:0,bass:0,stabs:0,hats:0,drums:0,tune:"",loops:0,steps:0};
+const MUS_POOLS={entry:[0],Fun:[1,2],Tricky:[3,6,2],Taxing:[4,6,3],Mayhem:[5,4]};
+function musPickTune(){
+ if(typeof playing==='undefined'||!playing)return 0;
+ const tier=(typeof L!=='undefined'&&L[li]&&L[li].tier)||'Fun';
+ const pool=MUS_POOLS[tier]||[1,2,3,4,5,6];
+ return pool[((li%pool.length)+pool.length)%pool.length];
+}
+/* deterministic noise/IR so offline proof renders are reproducible */
+function musRand(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function musAudio(){
+ if(ac&&musGain){if(ac.state==='suspended'&&!ac.startRendering)ac.resume();return ac}
  if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}
  const comp=ac.createDynamicsCompressor();
- comp.threshold.value=-18;comp.knee.value=20;comp.ratio.value=4;
- comp.attack.value=.004;comp.release.value=.2;musAnalyser=ac.createAnalyser();musAnalyser.fftSize=512;comp.connect(musAnalyser);musAnalyser.connect(ac.destination);
- musGain=ac.createGain();musGain.gain.value=.9;musGain.connect(comp);
+ comp.threshold.value=-16;comp.knee.value=18;comp.ratio.value=5;
+ comp.attack.value=.003;comp.release.value=.18;
+ musAnalyser=ac.createAnalyser();musAnalyser.fftSize=512;
+ const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=55;
+ const presence=ac.createBiquadFilter();presence.type='peaking';
+ presence.frequency.value=900;presence.Q.value=.7;presence.gain.value=1.6;
+ musGain=ac.createGain();musGain.gain.value=.8;
+ musGain.connect(hp);hp.connect(presence);presence.connect(comp);
+ comp.connect(musAnalyser);musAnalyser.connect(ac.destination);
  musVerb=ac.createGain();musVerb.gain.value=.5;
- const conv=ac.createConvolver(),len=ac.sampleRate*1.4|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+ const conv=ac.createConvolver(),len=ac.sampleRate*1.15|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+ const rnd=musRand(20261228);
  for(let c=0;c<2;c++){const d=ir.getChannelData(c);
-  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8);}
- conv.buffer=ir;const wet=ac.createGain();wet.gain.value=.22;
+  for(let i=0;i<len;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/len,3.1);}
+ conv.buffer=ir;const wet=ac.createGain();wet.gain.value=.15;
  musVerb.connect(conv);conv.connect(wet);wet.connect(musGain);
- musNoise=ac.createBuffer(1,ac.sampleRate*.4|0,ac.sampleRate);
- const nd=musNoise.getChannelData(0);
- for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ musNoise=ac.createBuffer(1,ac.sampleRate*.5|0,ac.sampleRate);
+ const nd=musNoise.getChannelData(0),rnd2=musRand(987654);
+ for(let i=0;i<nd.length;i++)nd[i]=rnd2()*2-1;
  return ac}
 const mfq=m=>440*Math.pow(2,(m-69)/12);
-function musEnv(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);
- g.gain.linearRampToValueAtTime(peak,t+a);
- g.gain.exponentialRampToValueAtTime(.0008,t+dur)}
-function leadNote(midi,t,dur,inst,vol){
- const f=mfq(midi),o=ac.createOscillator(),g=ac.createGain();
- if(inst==='xylo'){o.type='sine';
-  const h=ac.createOscillator(),hg=ac.createGain();
-  h.type='sine';h.frequency.value=f*3.98;musEnv(hg,t,.002,vol*.35,.09);
-  h.connect(hg);hg.connect(musGain);h.start(t);h.stop(t+.12);
-  musEnv(g,t,.003,vol,Math.max(.16,dur*.8));}
- else if(inst==='box'){o.type='sine';
-  const h=ac.createOscillator(),hg=ac.createGain();
-  h.type='sine';h.frequency.value=f*2;musEnv(hg,t,.002,vol*.25,.3);
-  h.connect(hg);hg.connect(musGain);h.start(t);h.stop(t+.35);
-  musEnv(g,t,.003,vol,Math.max(.3,dur));}
- else if(inst==='clarinet'){o.type='square';
-  const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=1500;
-  const lfo=ac.createOscillator(),lg=ac.createGain();
-  lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);
-  lg.gain.linearRampToValueAtTime(f*.005,t+Math.min(dur,.35));
-  lfo.connect(lg);lg.connect(o.frequency);lfo.start(t);lfo.stop(t+dur+.05);
-  o.connect(fl);fl.connect(g);musEnv(g,t,.03,vol,dur);
-  g.connect(musGain);g.connect(musVerb);
-  o.frequency.value=f;o.start(t);o.stop(t+dur+.05);musStats.lead++;return;}
- else{o.type='triangle';musEnv(g,t,.005,vol,Math.max(.14,dur*.65));}
- o.frequency.value=f;o.connect(g);g.connect(musGain);g.connect(musVerb);
- o.start(t);o.stop(t+Math.max(dur,.35)+.05);musStats.lead++}
-function tuba(midi,t,dur,vol){
- const f=mfq(midi),o=ac.createOscillator(),o2=ac.createOscillator(),
- fl=ac.createBiquadFilter(),g=ac.createGain();
- o.type='triangle';o.frequency.value=f;
- o2.type='sine';o2.frequency.value=f/2;
- fl.type='lowpass';fl.frequency.value=650;
- musEnv(g,t,.015,vol,dur);
- o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(musGain);
- o.start(t);o2.start(t);o.stop(t+dur+.03);o2.stop(t+dur+.03);musStats.bass++}
-function stab(midis,t,vol){
- for(const m of midis){const o=ac.createOscillator(),g=ac.createGain();
-  o.type='square';o.frequency.value=mfq(m);
-  const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=2100;
-  musEnv(g,t,.003,vol,.11);
-  o.connect(fl);fl.connect(g);g.connect(musGain);
-  o.start(t);o.stop(t+.14);}
- musStats.stabs++}
-function brush(t,vol,open){
+/* ---- instrument recipes: harmonics carry the phone midrange ---- */
+const MUS_INST={
+ brass:   {harm:[[1,.5,'sawtooth'],[2,.2,'square'],[.5,.34,'triangle']],lp:[850,3400],atk:.024,sus:.72,vib:9,verb:.22,scoop:1},
+ horn:    {harm:[[1,.46,'sawtooth'],[.5,.4,'triangle'],[2,.1,'sine']],lp:[650,1350],atk:.045,sus:.8,vib:7,verb:.3},
+ marimba: {harm:[[1,.62,'sine'],[2,.3,'triangle'],[4,.16,'sine'],[.5,.22,'sine']],lp:[4000,4000],atk:.003,sus:.16,dec:.32,verb:.14,click:2600},
+ uke:     {harm:[[1,.5,'triangle'],[2,.26,'sawtooth'],[3,.1,'sine']],lp:[3000,3000],atk:.003,sus:.1,dec:.2,verb:.1,click:3200},
+ clarinet:{harm:[[1,.55,'square'],[.5,.42,'sine'],[3,.12,'sine']],lp:[1500,2200],atk:.03,sus:.78,vib:8,verb:.2,breath:1900},
+ accordion:{harm:[[1,.42,'square'],[1,.42,'square',9],[2,.14,'sine']],lp:[1700,2600],atk:.035,sus:.85,vib:5,verb:.16},
+ trumpet: {harm:[[1,.5,'sawtooth'],[2,.24,'square'],[.5,.3,'triangle']],lp:[1100,3600],atk:.018,sus:.7,vib:10,verb:.2,scoop:1,fall:1},
+ pizz:    {harm:[[1,.58,'triangle'],[2,.24,'sine'],[.5,.2,'sine']],lp:[2100,2100],atk:.004,sus:.08,dec:.22,verb:.12,click:1800},
+ piano:   {harm:[[1,.5,'triangle'],[1,.3,'triangle',6],[2,.26,'sine'],[3,.1,'square']],lp:[3600,3600],atk:.003,sus:.3,dec:.55,verb:.16,click:2400},
+ banjo:   {harm:[[1,.46,'square'],[2,.2,'triangle'],[3,.12,'sine']],lp:[4200,4200],atk:.002,sus:.07,dec:.17,verb:.08,click:3800},
+ organ:   {harm:[[1,.44,'square'],[2,.3,'sine'],[3,.16,'sine'],[4,.1,'sine'],[.5,.3,'triangle']],lp:[2400,3400],atk:.012,sus:.92,vib:4,verb:.18,trem:6.2},
+ flute:   {harm:[[1,.58,'sine'],[2,.24,'triangle'],[.5,.26,'sine']],lp:[3200,3200],atk:.04,sus:.8,vib:11,verb:.26,breath:2600},
+ harp:    {harm:[[1,.52,'sine'],[2,.26,'triangle'],[3,.1,'sine']],lp:[3800,3800],atk:.003,sus:.2,dec:.5,verb:.22},
+ tuba:    {harm:[[1,.6,'triangle'],[2,.3,'sine'],[3,.1,'sine']],lp:[620,900],atk:.016,sus:.7,verb:.06},
+ upright: {harm:[[1,.6,'triangle'],[2,.34,'sine'],[3,.12,'triangle']],lp:[950,1300],atk:.006,sus:.42,dec:.4,verb:.05,click:900},
+ electric:{harm:[[1,.52,'sawtooth'],[2,.3,'square'],[.5,.3,'sine']],lp:[750,1500],atk:.005,sus:.62,verb:.04},
+ stride:  {harm:[[1,.56,'triangle'],[2,.3,'sine'],[3,.12,'square']],lp:[1600,1600],atk:.004,sus:.3,dec:.45,verb:.1,click:1400}
+};
+function musVoice(midi,t,dur,inst,vol,pan){
+ const R=MUS_INST[inst]||MUS_INST.marimba,f=mfq(midi);
+ const g=ac.createGain(),fl=ac.createBiquadFilter();
+ fl.type='lowpass';fl.Q.value=.6;
+ fl.frequency.setValueAtTime(R.lp[0],t);
+ fl.frequency.exponentialRampToValueAtTime(R.lp[1],t+Math.min(.12,R.atk*4+.03));
+ fl.frequency.exponentialRampToValueAtTime(Math.max(400,R.lp[1]*.72),t+Math.max(dur,.1));
+ const sus=Math.max(.02,vol*(R.sus==null?.6:R.sus));
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+R.atk);
+ g.gain.exponentialRampToValueAtTime(sus,t+R.atk+Math.min(dur,R.dec||dur*.55));
+ g.gain.setValueAtTime(sus,t+Math.max(R.atk+ .01,dur-.03));
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur+.045);
+ let out=g;
+ if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}
+ fl.connect(g);out.connect(musGain);
+ if(R.verb){const vg=ac.createGain();vg.gain.value=R.verb;out.connect(vg);vg.connect(musVerb)}
+ let lfo=null,lg=null;
+ if(R.vib&&dur>.18){lfo=ac.createOscillator();lg=ac.createGain();
+  lfo.frequency.value=5.4;lg.gain.setValueAtTime(0,t);
+  lg.gain.linearRampToValueAtTime(R.vib,t+Math.min(dur,.4));
+  lfo.connect(lg);lfo.start(t);lfo.stop(t+dur+.06)}
+ for(const h of R.harm){
+  const o=ac.createOscillator(),og=ac.createGain();
+  o.type=h[2];og.gain.value=h[1];
+  if(R.scoop){o.frequency.setValueAtTime(f*h[0]*.986,t);
+   o.frequency.exponentialRampToValueAtTime(f*h[0],t+.06)}
+  else o.frequency.value=f*h[0];
+  if(R.fall&&dur>.25){o.frequency.setValueAtTime(f*h[0],t+dur-.08);
+   o.frequency.exponentialRampToValueAtTime(f*h[0]*.972,t+dur+.02)}
+  if(h[3])o.detune.value=h[3];
+  if(lg)lg.connect(o.detune);
+  o.connect(og);og.connect(fl);o.start(t);o.stop(t+dur+.07)}
+ if(R.trem){const tl=ac.createOscillator(),tg=ac.createGain();
+  tl.frequency.value=R.trem;tg.gain.value=vol*.09;
+  tl.connect(tg);tg.connect(g.gain);tl.start(t);tl.stop(t+dur+.06)}
+ const nz=R.click||R.breath;
+ if(nz&&musNoise){const s=ac.createBufferSource();s.buffer=musNoise;
+  const nf=ac.createBiquadFilter(),ng=ac.createGain();
+  nf.type='bandpass';nf.frequency.value=nz;nf.Q.value=.9;
+  const nd=R.click?.035:Math.min(dur,.22);
+  ng.gain.setValueAtTime(vol*(R.click?.16:.07),t);
+  ng.gain.exponentialRampToValueAtTime(.0008,t+nd);
+  s.connect(nf);nf.connect(ng);ng.connect(musGain);
+  s.start(t,(midi%17)/40);s.stop(t+nd+.02)}
+}
+function leadNote(midi,t,dur,inst,vol){musVoice(midi,t,dur,inst,vol,0);musStats.lead++}
+function musNoiseHit(t,vol,type,freq,q,dur,pan,atk){
  const s=ac.createBufferSource();s.buffer=musNoise;
  const fl=ac.createBiquadFilter(),g=ac.createGain();
- fl.type='highpass';fl.frequency.value=6500;
- musEnv(g,t,.001,vol,open?.16:.05);
- s.connect(fl);fl.connect(g);g.connect(musGain);
- s.start(t,Math.random()*.25);s.stop(t+.2);musStats.hats++}
-function woodblock(t,vol){
+ fl.type=type;fl.frequency.value=freq;fl.Q.value=q||.8;
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(vol,t+(atk||.001));
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ let out=g;
+ if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}
+ s.connect(fl);fl.connect(g);out.connect(musGain);
+ s.start(t,(t*7)% .3);s.stop(t+dur+.03)}
+function musToneHit(t,vol,f0,f1,dur,type,pan){
  const o=ac.createOscillator(),g=ac.createGain();
- o.type='sine';o.frequency.setValueAtTime(1180,t);
- o.frequency.exponentialRampToValueAtTime(760,t+.05);
- musEnv(g,t,.001,vol,.07);o.connect(g);g.connect(musGain);g.connect(musVerb);
- o.start(t);o.stop(t+.1)}
-/* tunes: 8 bars of 8th-note steps (64). lead [step,midi,lenSteps].
-   chords per bar [rootMidi,quality]. */
+ o.type=type||'sine';
+ o.frequency.setValueAtTime(f0,t);
+ o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+dur*.85);
+ g.gain.setValueAtTime(vol,t);
+ g.gain.exponentialRampToValueAtTime(.0008,t+dur);
+ let out=g;
+ if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;g.connect(p);out=p}
+ o.connect(g);out.connect(musGain);o.start(t);o.stop(t+dur+.03)}
+function musDrum(kind,t,vol){
+ musStats.drums++;
+ if(kind==='kick'){musToneHit(t,vol,152,47,.13,'sine',0);
+  musToneHit(t,vol*.52,196,96,.055,'triangle',0);
+  musNoiseHit(t,vol*.2,'highpass',2100,.7,.018,0)}
+ else if(kind==='snare'){musNoiseHit(t,vol,'bandpass',1850,.75,.115,-.08);
+  musToneHit(t,vol*.62,198,150,.07,'triangle',-.08)}
+ else if(kind==='clap'){for(let i=0;i<3;i++)musNoiseHit(t+i*.013,vol*.8,'bandpass',1250,1.4,.05,.12);
+  musNoiseHit(t+.026,vol*.55,'bandpass',1250,1.1,.16,.12)}
+ else if(kind==='hat'){musNoiseHit(t,vol,'highpass',5800,.7,.038,.16);musStats.hats++}
+ else if(kind==='open'){musNoiseHit(t,vol,'highpass',5600,.7,.17,.16);musStats.hats++}
+ else if(kind==='shaker'){musNoiseHit(t,vol,'bandpass',4600,1.15,.075,.14,.009);musStats.hats++}
+ else if(kind==='brush'){musNoiseHit(t,vol,'bandpass',3900,.65,.13,-.1,.022);musStats.hats++}
+ else if(kind==='rim'){musNoiseHit(t,vol,'bandpass',1750,2.2,.032,-.14);
+  musToneHit(t,vol*.5,640,520,.04,'sine',-.14)}
+ else if(kind==='wood'){musToneHit(t,vol,985,725,.065,'sine',.2)}
+ else if(kind==='tamb'){musNoiseHit(t,vol,'highpass',6900,.7,.09,.22);
+  musNoiseHit(t,vol*.6,'bandpass',5300,3,.07,.22)}
+ else if(kind==='washboard'){musNoiseHit(t,vol,'bandpass',2650,1.6,.032,.18)}
+ else if(kind==='conga'){musToneHit(t,vol,325,212,.12,'sine',.18);
+  musNoiseHit(t,vol*.25,'bandpass',1500,1,.04,.18)}
+ else if(kind==='tomHi'){musToneHit(t,vol,218,128,.16,'sine',-.12);
+  musNoiseHit(t,vol*.2,'bandpass',1100,.8,.05,-.12)}
+ else if(kind==='tomLo'){musToneHit(t,vol,164,88,.19,'sine',.1);
+  musNoiseHit(t,vol*.2,'bandpass',850,.8,.05,.1)}
+}
+/* TUNES-DATA-START (generated by compose.py — edit notation there) */
 const TUNES=[
-{name:'Postcard from Lemmingland (original)',bpm:132,inst:'xylo',
- chords:[[48,'M'],[53,'M'],[48,'M'],[55,'M'],[48,'M'],[53,'M'],[48,'M'],[55,'M']],
- lead:[[0,72,1],[1,76,1],[2,79,2],[4,76,1],[5,72,1],[6,74,2],
-  [8,77,1],[9,81,1],[10,79,2],[12,76,1],[13,74,1],[14,72,2],
-  [16,72,1],[17,76,1],[18,79,2],[20,84,1],[21,81,1],[22,79,2],
-  [24,79,1],[25,76,1],[26,74,1],[27,71,1],[28,72,4],
-  [32,76,1],[33,79,1],[34,84,2],[36,81,1],[37,79,1],[38,76,2],
-  [40,77,1],[41,81,1],[42,79,2],[44,76,1],[45,74,1],[46,71,2],
-  [48,72,1],[49,74,1],[50,76,1],[51,79,1],[52,81,2],[54,79,2],
-  [56,76,1],[57,74,1],[58,71,1],[59,74,1],[60,72,4]]},
-{name:'London Bridge (trad.)',bpm:116,inst:'box',
- chords:[[53,'M'],[48,'M'],[53,'M'],[48,'M'],[53,'M'],[48,'M'],[53,'M'],[53,'M']],
- lead:[[0,65,2],[2,67,1],[3,65,1],[4,64,1],[5,62,1],[6,64,2],
-  [8,62,2],[10,64,2],[12,64,4],
-  [16,64,2],[18,65,2],[20,65,4],
-  [24,65,2],[26,67,1],[27,65,1],[28,64,1],[29,62,1],[30,64,2],
-  [32,62,2],[34,65,2],[36,64,2],[38,60,2],
-  [40,65,2],[42,67,1],[43,65,1],[44,64,1],[45,62,1],[46,64,2],
-  [48,62,2],[50,65,2],[52,64,2],[54,60,2],
-  [56,65,4],[60,65,4]]},
-{name:'Rondo alla Turca (Mozart)',bpm:152,inst:'pizz',
- chords:[[57,'m'],[52,'M'],[57,'m'],[52,'M'],[57,'m'],[50,'m'],[57,'m'],[52,'M']],
- lead:[[0,71,1],[1,69,1],[2,68,1],[3,69,1],[4,72,3],
-  [8,74,1],[9,72,1],[10,71,1],[11,72,1],[12,76,3],
-  [16,77,1],[17,76,1],[18,75,1],[19,76,1],[20,71,1],[21,69,1],[22,68,1],[23,69,1],
-  [24,71,4],[28,69,4],
-  [32,72,1],[33,71,1],[34,69,1],[35,71,1],[36,72,3],
-  [40,74,1],[41,72,1],[42,71,1],[43,72,1],[44,76,3],
-  [48,77,1],[49,76,1],[50,75,1],[51,76,1],[52,71,1],[53,69,1],[54,68,1],[55,69,1],
-  [56,71,4],[60,69,4]]},
-{name:'Mind the Step (original)',bpm:138,inst:'clarinet',
- chords:[[55,'M'],[48,'M'],[50,'M'],[55,'M'],[55,'M'],[48,'M'],[50,'M'],[55,'M']],
- lead:[[0,74,1],[1,71,1],[2,67,2],[4,69,1],[5,71,1],[6,74,2],
-  [8,72,1],[9,76,1],[10,74,2],[12,71,1],[13,69,1],[14,67,2],
-  [16,69,1],[17,74,1],[18,72,1],[19,69,1],[20,71,4],
-  [24,74,1],[25,71,1],[26,67,2],[28,74,4],
-  [32,79,1],[33,76,1],[34,74,2],[36,71,1],[37,74,1],[38,79,2],
-  [40,76,1],[41,72,1],[42,74,2],[44,71,1],[45,69,1],[46,67,2],
-  [48,69,1],[49,71,1],[50,72,1],[51,74,1],[52,76,2],[54,74,2],
-  [56,71,1],[57,69,1],[58,66,1],[59,69,1],[60,67,4]]}];
-const QUALM={M:[0,4,7],m:[0,3,7]};
+ {name:'Green Hair Parade (original)',tier:'entry',bpm:126,trim:1.05,spb:8,swing:0.04,inst:'brass',counterInst:'horn',bassInst:'tuba',bassPat:'oompah',stabInst:'horn',stabPat:['..x...x.','..x.x.x.'],snareKind:'snare',hatKind:'hat',percKind:'tamb',drums:{kick:['x...x...','x..x.x..'],snare:['..x...x.','..x...xX'],hat:['x.x.x.x.','xxxxxxxx'],perc:['....x...','x...x.x.']},scale:[0,2,4,5,7,9,11],counterEarly:true,lead:[[0,67,1],[1,72,1],[2,76,2],[4,79,2],[6,76,2],[8,81,2],[10,79,1],[11,76,1],[12,74,2],[14,76,2],[16,77,2],[18,81,1],[19,79,1],[20,77,2],[22,76,2],[24,74,1],[25,76,1],[26,77,1],[27,79,1],[28,81,2],[30,79,2],[32,76,1],[33,79,1],[34,84,3],[37,83,1],[38,81,2],[40,79,2],[42,76,2],[44,81,2],[46,79,1],[47,76,1],[48,77,2],[50,76,1],[51,74,1],[52,77,2],[54,81,2],[56,79,3],[59,77,1],[60,76,1],[61,74,1],[62,71,2],[64,81,2],[66,84,2],[68,81,1],[69,77,1],[70,81,2],[72,79,2],[74,83,2],[76,79,1],[77,76,1],[78,79,2],[80,81,2],[82,76,2],[84,72,1],[85,74,1],[86,76,2],[88,77,2],[90,81,2],[92,86,2],[94,84,1],[95,81,1],[96,82,2],[98,81,1],[99,79,1],[100,77,2],[102,76,2],[104,74,1],[105,77,1],[106,81,1],[107,83,1],[108,86,2],[110,83,2],[112,84,3],[115,83,1],[116,81,1],[117,79,1],[118,76,2],[120,74,1],[121,76,1],[122,77,1],[123,79,1],[124,81,2],[126,83,2]],chords:[[48,'M'],[45,'m'],[41,'M'],[43,'M'],[48,'M'],[45,'m'],[50,'m'],[43,'M'],[41,'M'],[40,'m'],[45,'m'],[50,'m'],[41,'M'],[43,'M'],[48,'M'],[43,'M']],counter:[[16,72,4],[20,65,4],[24,71,4],[28,74,4],[32,64,4],[36,67,4],[40,72,4],[44,64,4],[48,65,4],[52,69,4],[56,74,4],[60,71,4],[64,65,4],[68,69,4],[72,64,4],[76,67,4],[80,72,4],[84,64,4],[88,65,4],[92,74,4],[96,65,4],[100,69,4],[104,71,4],[108,74,4],[112,64,4],[116,67,4],[120,71,4],[124,74,4]]},
+ {name:'Cliffside Picnic (original)',tier:'Fun',bpm:140,trim:1.1,spb:8,swing:0.07,inst:'marimba',counterInst:'pizz',bassInst:'upright',bassPat:'bounce',stabInst:'uke',stabPat:['.x.x.x.x','.x.xx.x.'],snareKind:'clap',hatKind:'shaker',percKind:'tamb',drums:{kick:['x.....x.','x..x..x.'],snare:['..x...x.','..x...xX'],hat:['xxxxxxxx','xxxxxxxx'],perc:['....x...','..x...x.']},scale:[2,4,6,7,9,11,1],counterEarly:true,lead:[[1,74,1],[2,79,1],[3,83,2],[5,81,1],[6,79,2],[8,76,2],[10,79,1],[11,78,1],[12,76,2],[14,74,2],[16,76,1],[17,79,1],[18,84,2],[20,83,1],[21,81,1],[22,79,2],[24,81,2],[26,78,2],[28,74,1],[29,76,1],[30,78,2],[32,79,1],[33,83,1],[34,86,2],[36,83,1],[37,81,1],[38,79,2],[40,76,1],[41,79,1],[42,83,2],[44,81,1],[45,79,1],[46,76,2],[48,81,2],[50,84,1],[51,83,1],[52,81,2],[54,79,2],[56,78,1],[57,81,1],[58,86,3],[61,84,1],[62,83,2],[64,84,2],[66,83,1],[67,81,1],[68,79,2],[70,76,2],[72,78,2],[74,81,2],[76,83,1],[77,81,1],[78,78,2],[80,79,2],[82,83,1],[83,81,1],[84,79,2],[86,76,2],[88,85,2],[90,83,1],[91,81,1],[92,79,1],[93,76,1],[94,73,2],[96,74,1],[97,76,1],[98,79,1],[99,81,1],[100,83,2],[102,81,2],[104,81,1],[105,78,1],[106,74,2],[108,78,1],[109,81,1],[110,86,2],[112,83,3],[115,81,1],[116,79,2],[118,74,2],[120,76,1],[121,78,1],[122,79,1],[123,81,1],[124,83,2],[126,86,2]],chords:[[43,'M'],[40,'m'],[48,'M'],[50,'M'],[43,'M'],[40,'m'],[45,'m'],[50,'M'],[48,'M'],[47,'m'],[40,'m'],[45,'7'],[48,'M'],[50,'M'],[43,'M'],[50,'M']],counter:[[11,62,1],[14,66,1],[19,74,1],[22,67,1],[27,69,1],[30,73,1],[35,66,1],[38,69,1],[43,66,1],[46,59,1],[51,64,1],[54,67,1],[59,73,1],[62,76,1],[67,74,1],[70,67,1],[75,66,1],[78,69,1],[83,62,1],[86,66,1],[91,74,1],[94,64,1],[99,67,1],[102,71,1],[107,73,1],[110,76,1],[115,69,1],[118,62,1],[123,69,1],[126,73,1]]},
+ {name:'Builder\u2019s Staircase (original)',tier:'Fun/Tricky',bpm:132,trim:0.97,spb:8,swing:0.16,inst:'clarinet',counterInst:'accordion',bassInst:'upright',bassPat:'walk',stabInst:'accordion',stabPat:['..x...x.','.x..x.x.'],snareKind:'brush',hatKind:'hat',percKind:'wood',drums:{kick:['x.......','x.....x.'],snare:['..x...x.','..x...x.'],hat:['x.x.x.x.','xxxxxxxx'],perc:['....x...','..x...x.']},scale:[5,7,9,10,0,2,4],counterEarly:false,lead:[[0,65,1],[1,69,1],[2,72,1],[3,77,1],[4,76,2],[6,74,2],[8,74,1],[9,77,1],[10,81,2],[12,79,1],[13,77,1],[14,76,2],[16,74,1],[17,77,1],[18,82,2],[20,81,1],[21,79,1],[22,77,2],[24,76,1],[25,79,1],[26,82,1],[27,81,1],[28,79,2],[30,76,2],[32,77,1],[33,81,1],[34,84,2],[36,82,1],[37,81,1],[38,79,2],[40,81,2],[42,77,2],[44,74,1],[45,76,1],[46,77,2],[48,79,1],[49,82,1],[50,86,2],[52,84,1],[53,82,1],[54,81,2],[56,82,2],[58,81,1],[59,79,1],[60,76,2],[62,72,2],[64,74,1],[65,77,1],[66,82,3],[69,81,1],[70,79,2],[72,76,2],[74,81,2],[76,84,1],[77,83,1],[78,81,2],[80,86,2],[82,84,1],[83,82,1],[84,81,2],[86,77,2],[88,77,1],[89,81,1],[90,83,2],[92,81,1],[93,79,1],[94,77,2],[96,82,2],[98,81,1],[99,79,1],[100,77,2],[102,74,2],[104,76,1],[105,79,1],[106,84,2],[108,82,1],[109,81,1],[110,79,2],[112,81,2],[114,77,2],[116,72,1],[117,74,1],[118,77,2],[120,76,1],[121,79,1],[122,82,1],[123,84,1],[124,86,2],[126,84,2]],chords:[[41,'M'],[50,'m'],[46,'M'],[48,'7'],[41,'M'],[50,'m'],[43,'m'],[48,'7'],[46,'M'],[45,'m'],[50,'m'],[43,'7'],[46,'M'],[48,'7'],[41,'M'],[48,'7']],counter:[[32,62,4],[36,65,4],[40,70,4],[44,74,4],[48,63,4],[52,67,4],[56,69,4],[60,72,4],[64,67,4],[68,70,4],[72,65,4],[76,69,4],[80,70,4],[84,74,4],[88,64,4],[92,67,4],[96,67,4],[100,70,4],[104,69,4],[108,72,4],[112,62,4],[116,65,4],[120,69,4],[124,72,4]]},
+ {name:'Umbrella Weather (original)',tier:'Tricky',bpm:146,trim:1.18,spb:8,swing:0.03,inst:'trumpet',counterInst:'pizz',bassInst:'upright',bassPat:'tango',stabInst:'pizz',stabPat:['...x..x.','..x.x.x.'],snareKind:'rim',hatKind:'hat',percKind:'conga',drums:{kick:['x..x..x.','x..x..xx'],snare:['..x...x.','..x..xx.'],hat:['x.x.x.x.','xxxxxxxx'],perc:['..x...x.','x..x.x..']},scale:[2,4,5,7,9,10,0],counterEarly:true,lead:[[0,69,1],[1,74,1],[2,77,2],[4,76,1],[5,74,1],[6,73,2],[8,74,3],[12,69,1],[13,73,1],[14,74,2],[16,74,1],[17,79,1],[18,82,2],[20,81,1],[21,79,1],[22,77,2],[24,76,1],[25,79,1],[26,85,2],[28,83,1],[29,81,1],[30,79,2],[32,81,1],[33,77,1],[34,74,2],[36,77,1],[37,81,1],[38,86,2],[40,82,2],[42,81,1],[43,79,1],[44,77,2],[46,74,2],[48,79,2],[50,82,1],[51,81,1],[52,79,2],[54,77,1],[55,76,1],[56,73,1],[57,76,1],[58,81,3],[61,79,1],[62,77,1],[63,76,1],[64,77,1],[65,81,1],[66,84,2],[68,82,1],[69,81,1],[70,79,2],[72,76,1],[73,79,1],[74,84,2],[76,83,1],[77,81,1],[78,79,2],[80,81,2],[82,86,2],[84,84,1],[85,82,1],[86,81,2],[88,85,2],[90,83,1],[91,81,1],[92,79,2],[94,76,2],[96,82,2],[98,86,1],[99,84,1],[100,82,2],[102,81,2],[104,79,1],[105,76,1],[106,73,2],[108,76,1],[109,79,1],[110,81,2],[112,86,3],[115,84,1],[116,82,1],[117,81,1],[118,77,2],[120,76,1],[121,77,1],[122,79,1],[123,81,1],[124,85,2],[126,83,2]],chords:[[50,'m'],[50,'m'],[43,'m'],[45,'7'],[50,'m'],[46,'M'],[43,'m'],[45,'7'],[41,'M'],[48,'M'],[50,'m'],[45,'7'],[46,'M'],[45,'7'],[50,'m'],[45,'7']],counter:[[11,72,1],[14,76,1],[19,69,1],[22,62,1],[27,74,1],[30,64,1],[35,72,1],[38,76,1],[43,72,1],[46,65,1],[51,62,1],[54,65,1],[59,74,1],[62,64,1],[67,67,1],[70,60,1],[75,67,1],[78,71,1],[83,72,1],[86,76,1],[91,74,1],[94,64,1],[99,65,1],[102,69,1],[107,68,1],[110,71,1],[115,76,1],[118,69,1],[123,74,1],[126,64,1]]},
+ {name:'Mine Shaft Rag (original)',tier:'Taxing',bpm:154,trim:1.08,spb:8,swing:0.1,inst:'piano',counterInst:'banjo',bassInst:'stride',bassPat:'stride',stabInst:'banjo',stabPat:['.x.x.x.x','.x.xx.xx'],snareKind:'snare',hatKind:'hat',percKind:'washboard',drums:{kick:['x...x...','x..x.x..'],snare:['..x...x.','..x...xX'],hat:['x.x.x.x.','xxxxxxxx'],perc:['.x.x.x.x','.xxxxxxx']},scale:[9,11,0,2,4,5,7],counterEarly:false,lead:[[1,76,1],[2,81,1],[3,84,1],[4,83,2],[6,81,2],[8,80,1],[9,83,1],[10,86,1],[11,83,1],[12,80,2],[14,76,2],[16,81,1],[17,84,2],[19,83,1],[20,81,1],[21,80,1],[22,81,2],[24,83,2],[26,80,1],[27,76,1],[28,74,1],[29,76,1],[30,80,2],[32,76,1],[33,81,1],[34,84,2],[36,86,1],[37,84,1],[38,83,2],[40,86,2],[42,84,1],[43,82,1],[44,81,2],[46,77,2],[48,80,1],[49,83,1],[50,86,2],[52,83,1],[53,81,1],[54,80,2],[56,81,4],[60,76,2],[62,72,2],[64,77,1],[65,81,1],[66,84,2],[68,82,1],[69,81,1],[70,79,2],[72,76,1],[73,79,1],[74,84,2],[76,83,1],[77,81,1],[78,79,2],[80,86,2],[82,84,1],[83,82,1],[84,81,2],[86,77,2],[88,83,1],[89,86,1],[90,80,2],[92,83,1],[93,81,1],[94,80,2],[96,84,2],[98,82,1],[99,81,1],[100,77,2],[102,81,2],[104,80,2],[106,83,1],[107,86,1],[108,83,2],[110,80,2],[112,81,1],[113,84,1],[114,83,1],[115,81,1],[116,80,2],[118,81,2],[120,83,1],[121,86,1],[122,83,1],[123,80,1],[124,76,4]],chords:[[45,'m'],[40,'7'],[45,'m'],[40,'7'],[45,'m'],[50,'m'],[40,'7'],[45,'m'],[41,'M'],[48,'M'],[50,'m'],[40,'7'],[41,'M'],[40,'7'],[45,'m'],[40,'7']],counter:[[33,72,1],[35,76,1],[37,69,1],[39,72,1],[41,81,1],[43,74,1],[45,77,1],[47,81,1],[49,71,1],[51,74,1],[53,64,1],[55,68,1],[57,72,1],[59,76,1],[61,69,1],[63,72,1],[65,72,1],[67,65,1],[69,69,1],[71,72,1],[73,72,1],[75,76,1],[77,79,1],[79,72,1],[81,77,1],[83,81,1],[85,74,1],[87,77,1],[89,74,1],[91,64,1],[93,68,1],[95,71,1],[97,65,1],[99,69,1],[101,72,1],[103,65,1],[105,68,1],[107,71,1],[109,74,1],[111,64,1],[113,76,1],[115,69,1],[117,72,1],[119,76,1],[121,74,1],[123,64,1],[125,68,1],[127,71,1]]},
+ {name:'Nuke Button Boogie (original)',tier:'Mayhem',bpm:162,trim:1.12,spb:8,swing:0.05,inst:'organ',counterInst:'brass',bassInst:'electric',bassPat:'riff',stabInst:'brass',stabPat:['......xx','..x...xx'],snareKind:'snare',hatKind:'hat',percKind:'tamb',drums:{kick:['x...x.x.','x.x.x.x.'],snare:['..x...x.','..x...xX'],hat:['xxxxxxxx','xxxxxxxx'],perc:['....x...','x.x.x.x.']},scale:[4,6,7,9,11,0,2],counterEarly:false,lead:[[0,76,1],[2,79,1],[3,81,1],[4,83,2],[6,81,1],[7,79,1],[8,76,1],[10,79,1],[11,81,1],[12,83,1],[13,86,1],[14,83,2],[16,84,2],[18,83,1],[19,81,1],[20,79,2],[22,76,2],[24,78,1],[25,82,1],[26,83,2],[28,81,1],[29,78,1],[30,75,2],[32,79,1],[33,83,1],[34,86,2],[36,83,1],[37,81,1],[38,79,2],[40,76,2],[42,74,1],[43,71,1],[44,76,2],[46,79,2],[48,84,2],[50,83,1],[51,79,1],[52,76,2],[54,79,2],[56,78,1],[57,82,1],[58,83,3],[61,81,1],[62,78,2],[64,81,1],[65,84,2],[67,83,1],[68,81,1],[69,79,1],[70,76,2],[72,79,1],[73,83,1],[74,86,2],[76,84,1],[77,83,1],[78,81,2],[80,78,1],[81,81,1],[82,84,2],[84,83,1],[85,81,1],[86,78,2],[88,83,2],[90,82,1],[91,78,1],[92,75,2],[94,78,2],[96,84,2],[98,83,1],[99,79,1],[100,76,2],[102,72,2],[104,78,1],[105,82,1],[106,83,2],[108,81,2],[110,78,2],[112,76,1],[113,79,1],[114,83,1],[115,86,1],[116,88,2],[118,86,1],[119,83,1],[120,81,1],[121,79,1],[122,78,1],[123,75,1],[124,71,4]],chords:[[40,'m'],[40,'m'],[45,'m'],[47,'7'],[40,'m'],[40,'m'],[48,'M'],[47,'7'],[45,'m'],[40,'m'],[42,'dim'],[47,'7'],[48,'M'],[47,'7'],[40,'m'],[47,'7']],counter:[[38,62,1],[39,66,1],[46,66,1],[47,59,1],[54,67,1],[55,71,1],[62,76,1],[63,66,1],[70,71,1],[71,64,1],[78,59,1],[79,62,1],[86,64,1],[87,67,1],[94,76,1],[95,66,1],[102,67,1],[103,71,1],[110,70,1],[111,73,1],[118,66,1],[119,59,1],[126,76,1],[127,66,1]]},
+ {name:'Floater\u2019s Waltz (original)',tier:'Tricky/Taxing',bpm:150,trim:1.0,spb:6,swing:0.02,inst:'flute',counterInst:'harp',bassInst:'upright',bassPat:'waltz',stabInst:'harp',stabPat:['..x.x.','..x.xx'],snareKind:'brush',hatKind:'shaker',percKind:'tamb',drums:{kick:['x.....','x.....'],snare:['..x.x.','..x.x.'],hat:['x.x.x.','xxxxxx'],perc:['....x.','..x.x.']},scale:[10,0,2,3,5,7,9],counterEarly:true,lead:[[0,74,2],[2,77,2],[4,82,2],[6,81,2],[8,79,2],[10,74,2],[12,75,2],[14,79,2],[16,82,2],[18,81,2],[20,84,2],[22,81,2],[24,82,3],[27,81,1],[28,79,2],[30,74,2],[32,79,2],[34,82,2],[36,84,2],[38,82,2],[40,79,2],[42,81,2],[44,77,2],[46,72,2],[48,82,2],[50,79,2],[52,75,2],[54,81,2],[56,77,2],[58,74,2],[60,82,3],[63,81,1],[64,79,2],[66,76,2],[68,79,2],[70,82,2],[72,84,2],[74,82,2],[76,79,2],[78,81,2],[80,84,2],[82,77,2],[84,86,3],[87,84,1],[88,82,2],[90,81,2],[92,84,2],[94,77,2]],chords:[[46,'M'],[43,'m'],[51,'M'],[41,'M'],[46,'M'],[43,'m'],[48,'m'],[41,'M'],[51,'M'],[50,'m'],[43,'m'],[48,'7'],[51,'M'],[41,'M'],[46,'M'],[41,'M']],counter:[[1,70,1],[3,74,1],[5,77,1],[7,70,1],[9,74,1],[11,67,1],[13,82,1],[15,75,1],[17,79,1],[19,65,1],[21,69,1],[23,72,1],[25,74,1],[27,77,1],[29,70,1],[31,74,1],[33,67,1],[35,70,1],[37,72,1],[39,75,1],[41,79,1],[43,69,1],[45,72,1],[47,65,1],[49,82,1],[51,75,1],[53,79,1],[55,74,1],[57,77,1],[59,81,1],[61,70,1],[63,74,1],[65,67,1],[67,82,1],[69,72,1],[71,76,1],[73,75,1],[75,79,1],[77,82,1],[79,69,1],[81,72,1],[83,65,1],[85,77,1],[87,70,1],[89,74,1],[91,65,1],[93,69,1],[95,72,1]]}
+];
+/* TUNES-DATA-END */
+const QUALM={M:[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],M7:[0,4,7,11],'6':[0,4,7,9],m6:[0,3,7,9],dim:[0,3,6]};
+function musBassEvent(tune,bar,st,root,qual,nextRoot,section){
+ const tones=QUALM[qual],third=root+tones[1],fifth=root+(qual==='dim'?6:7);
+ let approach=nextRoot-1;
+ while(approach<root+2)approach+=12;while(approach>root+13)approach-=12;
+ const P=tune.bassPat,spb=tune.spb;
+ if(P==='oompah'){
+  if(st===0)return[root,2,1];if(st===4)return[fifth,2,.86];
+  if(section>=3&&st===6)return[root+12,1,.55];
+  if(section>=1&&st===7)return[approach,1,.5];return null}
+ if(P==='bounce'){
+  if(st===0)return[root,2,1];if(st===3)return[fifth,1,.72];
+  if(st===4)return[root+12,1,.8];if(st===6)return[fifth,1,.72];
+  if(st===7)return[approach,1,.58];return null}
+ if(P==='walk'){
+  if(st===0)return[root,2,1];if(st===2)return[third,2,.84];
+  if(st===4)return[fifth,2,.9];
+  if(section===2&&st===5)return[approach-1,1,.62];
+  if(st===6)return[approach,2,.8];return null}
+ if(P==='tango'){
+  if(st===0)return[root,3,1];if(st===3)return[fifth,2,.85];
+  if(st===6)return[root+12,1,.78];
+  if(section>=3&&st===7)return[approach,1,.55];return null}
+ if(P==='stride'){
+  const up=m=>m>64?m-12:m;
+  if(st===0)return[root,2,1];if(st===2)return[up(fifth+12),1,.62];
+  if(st===4)return[fifth,2,.88];if(st===6)return[up(third+12),1,.62];
+  if(section>=3&&st===7)return[approach,1,.5];return null}
+ if(P==='riff'){
+  if(st===0)return[root,1,1];if(st===1)return[root,1,.62];
+  if(st===3)return[root+12,1,.82];if(st===4)return[root,1,.9];
+  if(st===6)return[fifth,1,.8];if(st===7)return[approach,1,.66];return null}
+ if(P==='waltz'){
+  if(st===0)return[root,2,1];if(st===2)return[fifth,2,.72];
+  if(st===4)return[bar%2?third:fifth,2,.68];return null}
+ return null}
+function musHarmonyMidi(tune,midi){
+ /* diatonic third below via the tune scale (never a fixed interval) */
+ const sc=tune.scale;let best=null,bd=99;
+ for(let m=midi-7;m<midi-1;m++){
+  if(!sc.includes(((m%12)+12)%12))continue;
+  const d=Math.abs((midi-m)-4);if(d<bd){bd=d;best=m}}
+ return best}
 function musScheduleStep(s,t){
- const tune=TUNES[musTune],stepDur=60/tune.bpm/2;
- const pos=s%64,bar=(pos/8)|0,st=pos%8;
+ const tune=TUNES[musTune],stepDur=60/tune.bpm/2,spb=tune.spb;
+ const total=tune.chords.length*spb,pos=((s%total)+total)%total;
+ const bar=(pos/spb)|0,st=pos%spb;
+ const section=bar<4?0:bar<8?1:bar<12?2:3; /* A A' B lift */
+ const intensity=[.94,1,.97,1.09][section]*(musLoop>0?1.02:1)*(tune.trim||1);
+ const tt=t+(st%2===1?(tune.swing||0)*stepDur:0); /* groove */
+ const accent=(st===0?1:st%2? .88:.96)*(1+(((pos*2654435761)>>>9)%13-6)*.008);
  const[root,qual]=tune.chords[bar],tones=QUALM[qual];
- if(st===0)tuba(root,t,stepDur*1.9,.20);
- if(st===4)tuba(root+7,t,stepDur*1.9,.16);
- if(st===2||st===6)stab(tones.map(o=>root+12+o),t,.030);
- if(st%2===1)brush(t,.028,st===7);
- if(st===0||st===4)woodblock(t,.045);
+ const nextRoot=tune.chords[(bar+1)%tune.chords.length][0];
+ const isBreak=bar===8&&st<4; /* B-section dropout, then build */
+ /* drums */
+ const dv=section===2&&bar>8?1:0;
+ const pat=(layer)=>tune.drums[layer][dv]||tune.drums[layer][0];
+ const hit=(layer,kind,vol)=>{const c=pat(layer)[st];
+  if(c==='x'||c==='X')musDrum(kind,tt,vol*intensity*accent*(c==='X'?1.18:.86))};
+ if(isBreak){if(st===0)musDrum('kick',tt,.34*intensity)}
+ else{
+  hit('kick','kick',.34);hit('snare',tune.snareKind||'snare',.21);
+  hit('hat',st===spb-1&&section>=1?'open':(tune.hatKind||'hat'),.085);
+  hit('perc',tune.percKind||'tamb',.1);
+  if(bar%4===3&&st>=spb-2){ /* fill into next phrase */
+   musDrum(st===spb-2?'tomHi':'tomLo',tt,.2*intensity);
+   if(bar===15&&st===spb-1)musDrum('snare',tt,.16*intensity)}}
+ /* bass */
+ const be=isBreak?(st===0?[root,4,1]:null)
+  :musBassEvent(tune,bar,st,root,qual,nextRoot,section);
+ if(be){musVoice(be[0],tt,stepDur*be[1]*.94,tune.bassInst,.3*be[2]*intensity*accent,0);
+  musStats.bass++}
+ /* chord stabs, inversion rotates by bar so the voicing moves */
+ const stabPat=tune.stabPat[section===2?1:0]||tune.stabPat[0];
+ if(!isBreak&&(stabPat[st]==='x'||stabPat[st]==='X')){
+  const inv=bar%tones.length;
+  const notes=tones.map((o,i)=>{let m=root+12+o+(i<inv?12:0);
+   while(m>74)m-=12;return m});
+  for(const m of notes)musVoice(m,tt,stepDur*1.15,tune.stabInst,
+   .085*intensity*accent*(stabPat[st]==='X'?1.2:1),.3);
+  musStats.stabs++}
+ /* lead + lift harmony */
  for(const[ls,midi,len]of tune.lead)if(ls===pos){
-  leadNote(midi,t,stepDur*len*.95,tune.inst,.15);
-  /* second time round: harmony a third below, quieter */
-  if(musLoop%2===1)leadNote(midi-4,t,stepDur*len*.95,tune.inst,.055);}
- if(pos===63){musLoop++;musStats.loops=musLoop;}
+  leadNote(midi,tt,stepDur*len*.96,tune.inst,.21*intensity*accent);
+  if(section===3||(musLoop>0&&section>=1)){
+   const hm=musHarmonyMidi(tune,midi);
+   if(hm){musVoice(hm,tt,stepDur*len*.96,tune.inst,.075*intensity,-.18);
+    musStats.harmony++}}}
+ /* countermelody: answers in A, full voice from A' on */
+ if(section>=1||tune.counterEarly)for(const[ls,midi,len]of tune.counter)if(ls===pos){
+  musVoice(midi,tt,stepDur*len*.94,tune.counterInst,
+   .115*intensity*accent*(section===0?.8:1),-.34);
+  musStats.counter++}
+ musStats.steps++;
+ if(pos===total-1){musLoop++;musStats.loops=musLoop}
+}
+function musResume(){
+ if(typeof document!=='undefined'&&document.hidden)return;
+ if(!musAudio())return;
+ if(ac.state==='suspended'&&ac.resume)ac.resume();
+ if(musTimer&&musNextT<ac.currentTime-.2)musNextT=ac.currentTime+.06; /* no catch-up burst */
+ music();
 }
 function music(){
  if(!musAudio())return;
+ if(ac.state==='suspended'&&ac.resume)ac.resume();
  if(musTimer)return;
+ if(musTune<0){musTune=musPickTune();musStats.tune=TUNES[musTune].name}
  musNextT=ac.currentTime+.06;
  musTimer=setInterval(()=>{
   if(!ac)return;
-  const want=((playing?li:1)%TUNES.length+TUNES.length)%TUNES.length;
-  if(want!==musTune){musTune=want;musStep=0;musLoop=0;
-   musStats.tune=TUNES[want].name;
-   musNextT=Math.max(musNextT,ac.currentTime+.05);}
+  if(typeof paused!=='undefined'&&paused&&playing){
+   musNextT=ac.currentTime+.06;return} /* freeze tune while paused */
+  if(musNextT<ac.currentTime-.25)musNextT=ac.currentTime+.06;
+  const want=musPickTune();
+  if(want!==musTune)musPending=want;
   while(musNextT<ac.currentTime+.24){
-   if(!muted&&(playing&&!paused||!playing))musScheduleStep(musStep,musNextT);
-   musNextT+=60/TUNES[musTune].bpm/2;musStep++;}
+   const tune=TUNES[musTune],total=tune.chords.length*tune.spb;
+   if(musPending>=0&&musStep%2===0){ /* switch on a beat, not mid-note */
+    musTune=musPending;musPending=-1;musStep=0;musLoop=0;
+    musStats.tune=TUNES[musTune].name}
+   if(!muted)musScheduleStep(musStep,musNextT);
+   musNextT+=60/TUNES[musTune].bpm/2;musStep++;
+   if(musStep>=total*64)musStep%=total; /* keep the counter bounded */
+  }
  },70);
 }
-addEventListener('pointerdown',()=>{music()},{once:false});
+function musStop(){if(musTimer){clearInterval(musTimer);musTimer=null}}
+/* Offline proof render: exact same scheduler/instruments, no speakers. */
+async function musRenderOffline(tuneIdx,loops,sampleRate){
+ loops=loops||1;sampleRate=sampleRate||44100;
+ const tune=TUNES[tuneIdx],total=tune.chords.length*tune.spb;
+ const stepDur=60/tune.bpm/2,dur=total*loops*stepDur+1.2;
+ const saved={ac,musGain,musVerb,musAnalyser,musNoise,musTune,musStep,musLoop,
+  stats:JSON.parse(JSON.stringify(musStats))};
+ ac=new OfflineAudioContext(2,Math.ceil(dur*sampleRate),sampleRate);
+ musGain=null;musVerb=null;musAnalyser=null;musNoise=null;
+ musAudio();musTune=tuneIdx;musStep=0;musLoop=0;
+ const before=JSON.parse(JSON.stringify(musStats));
+ for(let s=0;s<total*loops;s++)musScheduleStep(s,.05+s*stepDur);
+ const counts={};for(const k of['lead','counter','harmony','bass','stabs','hats','drums','steps'])
+  counts[k]=musStats[k]-before[k];
+ counts.loops=musLoop;
+ const buffer=await ac.startRendering();
+ ac=saved.ac;musGain=saved.musGain;musVerb=saved.musVerb;
+ musAnalyser=saved.musAnalyser;musNoise=saved.musNoise;
+ musTune=saved.musTune;musStep=saved.musStep;musLoop=saved.musLoop;
+ Object.assign(musStats,saved.stats);
+ return{buffer,counts,duration:dur-1.2};
+}
+if(typeof addEventListener!=='undefined'){
+ addEventListener('pointerdown',musResume);
+ addEventListener('pageshow',musResume);
+ addEventListener('focus',musResume);
+ if(typeof document!=='undefined')
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)musResume()});
+}
+if(typeof module!=='undefined'&&module.exports)
+ module.exports={TUNES,MUS_POOLS,QUALM,musHarmonyMidi,musBassEvent};
 
 /* Pre-level preview (James Dec 28): every level first shows the terrain,
    hatch, exit and the skill options with the clock stopped and nobody
    spawning, so he can plan. Big Play starts the level. */
-function showPreview(i){if(i!==undefined&&L[i]&&L[i].locked){hint('Still being designed \u2014 first 12 first',2400);return}if(i!==undefined)load(i);preview=true;playing=false;paused=false;
+function showPreview(i){if(i!==undefined&&L[i]&&L[i].locked){hint('Still being designed',2400);return}if(i!==undefined)load(i);preview=true;playing=false;paused=false;
  $('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';
  $('levelPlay').style.display='flex';$('hint').style.opacity=0;buildBar();draw();music()}
 function beginLevel(){if(!preview)return;preview=false;$('levelPlay').style.display='none';
@@ -984,13 +1223,13 @@ cv.addEventListener('pointermove',e=>{if(!playing||paused){hoverLem=null;return}
 cv.addEventListener('pointerleave',()=>hoverLem=null);
 function showPause(){if(preview){hint('Tap Play to start the level',1800);return}if(!playing)return;paused=true;$('pauseInfo').textContent=L[li].tier+' '+(li+1)+' · '+L[li].name+' — save '+L[li].save+' of '+L[li].n;
  syncMute();$('pause').style.display='grid'}
-$('gear').onclick=()=>{if(playing)showPause();else{levelsFromPause=false;syncMute();$('levels').style.display='grid'}};
+$('gear').onclick=()=>{if(playing)showPause();else{levelsFromPause=false;syncMute();buildLevels();$('levels').style.display='grid'}};
 $('home').onclick=()=>location.href='../';
 $('resume').onclick=()=>{paused=false;$('pause').style.display='none'};
 $('restart').onclick=()=>{$('pause').style.display='none';showPreview(li)};
 $('retry').onclick=()=>{if(Date.now()-finishAt<700)return;$('finish').style.display='none';showPreview(li)};
 $('next').onclick=()=>{if(Date.now()-finishAt<700)return;$('finish').style.display='none';showPreview(li+1)};
-function syncMute(){let t=muted?'♪ Music off':'Music on';$('mute').textContent=t;$('levelsMute').textContent=t}
+function syncMute(){let t=muted?'Music: off — tap to turn on':'Music: on — tap to turn off';$('mute').textContent=t;$('levelsMute').textContent=t}
 $('mute').onclick=()=>{muted=!muted;localStorage.lemfallMute=muted?'1':'0';syncMute()};
 $('levelsMute').onclick=$('mute').onclick;
 $('nuke').onclick=()=>{$('pause').style.display='none';paused=false;spawned=L[li].n;
@@ -998,23 +1237,27 @@ $('nuke').onclick=()=>{$('pause').style.display='none';paused=false;spawned=L[li
  hint('Oh no!',1600);beep(140,.3,'sawtooth')};
 $('pauseHome').onclick=()=>location.href='../';
 $('finHome').onclick=()=>location.href='../';
-$('finLevels').onclick=()=>{$('finish').style.display='none';levelsFromPause=false;syncMute();$('levels').style.display='grid'};
+$('finLevels').onclick=()=>{$('finish').style.display='none';levelsFromPause=false;syncMute();buildLevels();$('levels').style.display='grid'};
 let levelsFromPause=false;
-$('levelsBtn').onclick=()=>{levelsFromPause=true;$('pause').style.display='none';syncMute();$('levels').style.display='grid'};
+$('levelsBtn').onclick=()=>{levelsFromPause=true;$('pause').style.display='none';syncMute();buildLevels();$('levels').style.display='grid'};
 $('closeLevels').onclick=()=>{$('levels').style.display='none';if(levelsFromPause&&playing)$('pause').style.display='grid';levelsFromPause=false};
-L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b.style.margin='0';b.style.padding='10px 2px';b.style.fontSize='13px';
- b.innerHTML=(i+1)+'<small>'+(l.locked?'locked':l.name)+'</small>';
- b.title=l.locked?'Still being designed':l.name;
- if(l.locked){b.disabled=true;b.style.opacity=.45}
- else b.onclick=()=>{$('levels').style.display='none';startGame(i)};
- $('levelGrid').append(b)});
+function buildLevels(){let done=[];try{done=JSON.parse(localStorage.lemfallDone||'[]')}catch(e){}
+ $('levelGrid').innerHTML='';
+ L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b.style.margin='0';b.style.padding='10px 2px';b.style.fontSize='13px';
+  b.innerHTML=(done.includes(i)?'✓ ':'')+(i+1)+'<small>'+(l.locked?'locked':l.name)+'</small>';
+  b.title=l.locked?'Still being designed':l.name;
+  if(i===li&&!l.locked){b.style.outline='3px solid #8dff6a';b.style.outlineOffset='-3px'}
+  if(l.locked){b.disabled=true;b.style.opacity=.45}
+  else b.onclick=()=>{$('levels').style.display='none';startGame(i)};
+  $('levelGrid').append(b)})}
+buildLevels();
 load(li);
 {let ql=+(new URLSearchParams(location.search).get('level')||0);
  if(ql>=1&&ql<=PLAYABLE)showPreview(ql-1)}
 requestAnimationFrame(loop);
 window.__lem={musStats,musRms:()=>{if(!musAnalyser)return 0;const a=new Uint8Array(musAnalyser.fftSize);musAnalyser.getByteTimeDomainData(a);let s2=0;for(const v of a)s2+=((v-128)/128)**2;return Math.sqrt(s2/a.length)},get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
- get saveN(){return L[li].save},unblock:idx=>{let a=lems[idx];if(a&&a.alive&&a.state==='block'&&L[li].tier!=='Taxing'&&L[li].tier!=='Mayhem'){a.state='walk';a.dir=Math.sign(L[li].exit[0]-a.x)||1;return true}return false},get playing(){return playing},get paused(){return paused},get preview(){return preview},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
- start:i=>startGame(i,true),previewLevel:i=>showPreview(i),begin:()=>beginLevel(),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
+ get saveN(){return L[li].save},unblock:idx=>{let a=lems[idx];if(a&&a.alive&&a.state==='block'&&L[li].tier!=='Taxing'&&L[li].tier!=='Mayhem'){a.state='walk';a.dir=Math.sign(L[li].exit[0]-a.x)||1;return true}return false},get playing(){return playing},get paused(){return paused},get preview(){return preview},get clock(){return clock},get rate(){return rate},setRate:v=>{rate=Math.max(L[li].rate,Math.min(99,v));buildBar();return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
+ start:i=>startGame(i,true),previewLevel:i=>showPreview(i),begin:()=>beginLevel(),assign:(idx,k,dir)=>{let a=lems[idx];if(a&&dir)a.dir=dir;let si=SK.findIndex(s=>s[0]===k);
    if(a&&skills[si]>0&&assignTo(a,k)){skills[si]--;buildBar();return true}return false},
  fast:s=>{for(let t=0;t<s;t+=1/30)if(playing)step(1/30)}};
 </script></body></html>
