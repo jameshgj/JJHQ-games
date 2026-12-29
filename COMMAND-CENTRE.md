@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 1 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 2 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -59,7 +59,7 @@ Every decision is written down in the same step it is made, and the brief is upd
 
 | Game | Folder | Chat | Where it stands | Next |
 |---|---|---|---|---|
-| Critter Escape | `burrow/` | Critter Escape chat | Level 1 playable; the game runs from an engine plus one folder per level; three teaching levels drafted as blueprints | James's yes on the level sketches, then rendered levels and the first hunter |
+| Critter Escape | `burrow/` | Critter Escape chat | Level 1 playable; the game runs from an engine plus one folder per level; three teaching levels drafted as blueprints | Render Dig Down and Stand Guard (approved 2026-12-29); a phone preview; then preview 1 on the live site |
 | Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo; parked | James: keep it as a short run between seasons? |
 | Peregrine | `peregrine/` | Peregrine chat | Playable test level on the Moon; see its `STATUS.md` (its chat keeps this row) | Its chat fills this in |
 | Games already on the live site | `main` | Not owned by these chats | A check found faults in Lemmingfall and Critter Rescue: `burrow/reference/site-gameplay-check.md` | James: fix the Critter Rescue faults? |
@@ -70,14 +70,13 @@ Every decision is written down in the same step it is made, and the brief is upd
 - Before asking for the go-ahead: every level plays its own solution in the checks; the page has no errors; James has tried a private preview page on his phone; nothing is copied; every fact has a source.
 - How: private preview first. On his yes, copy the game's folder to `main` with git from the command line, add or update its tile on the home page, tag the commit `<game>-v<N>`, and record the release in the game's `STATUS.md` and in section 6.
 - Release small and early: a preview with a few good levels, then more levels in batches. Do not wait for a whole season.
-- Plan (proposed, waiting on James): Critter Escape preview 1 is First Snow plus the teaching levels he approves, rendered and tried on his phone. Peregrine: its chat proposes.
+- Plan (James said yes on 2026-12-29): a small preview on the live site first, then more levels in batches. Critter Escape preview 1 is First Snow plus the teaching levels he has approved (Dig Down and Stand Guard so far), rendered and tried on his phone. It still needs his go-ahead when it is ready. Peregrine: its chat proposes its first preview.
 
 ## 8. Waiting on James
 
 One list for all games, so he is asked once.
 
-- Studio: is "a small preview on the live site first, then levels in batches" the release plan?
-- Critter Escape: a yes on the teaching-level sketches. The list and order of later seasons. Keep the chase view as a short run between seasons? May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no. Levels a season (he leans to about twenty).
+- Critter Escape: a yes on the reworked Soft Landing and the new Turn Back, once their sketches are sent. The list and order of later seasons. Keep the chase view as a short run between seasons? May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no. Levels a season (he leans to about twenty).
 - Live site: fix the confirmed faults in Critter Rescue on `main`?
 - Peregrine: its chat lists its open decisions here.
 
@@ -96,3 +95,4 @@ One list for all games, so he is asked once.
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
+- Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
