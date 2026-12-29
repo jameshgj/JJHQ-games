@@ -31,7 +31,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - A season is one world whose levels get harder. Season 1 is lemmings and snow. Levels a season: about twenty is his latest steer (it was ten), to be settled later.
 - Co-op and a level editor wait for version 2.
 - Release plan (James, 2026-12-29): a small preview on the live site first, then more levels in batches. Each release still needs his go-ahead when it is ready.
-- Teaching levels Dig Down and Stand Guard are approved as sketched (`mocks/41`), 2026-12-29.
+- All four teaching levels are approved by James (2026-12-29): Dig Down and Stand Guard as sketched in `mocks/41`, Soft Landing and Turn Back as in `mocks/42`. They teach how to play, one or two jobs each, before First Snow mixes several.
 - Rendering standard (James, 2026-12-29, rule 10 of the command centre). The level pictures and sprites are path-traced, so materials, light and tone are physically based before they reach the page. What the standard asks of this game is everything drawn live on top: a contact shadow under every lemming and built step; lemmings lit by where they stand (dim in a gallery, bright on the snow); the pool reflecting what stands at its edge; a soft glow on sunlit snow and the open door; clean edges on scaled sprites; a short blur on a long fall only if it reads well. No haze underground. Judged by James in a clip on his phone. James, later the same day: this top-to-bottom game cannot be made hyper-real in the way the list describes, so it keeps to these live touches; the standard is carried forward above all in the 3D version.
 
 ## Where it stands
@@ -44,13 +44,13 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 
 ## In hand
 
-- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist: Dig Down and Stand Guard (approved by James), Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
+- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist, all approved by James: Dig Down, Stand Guard, Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
 - Also in hand: `game/tools/render_level.py` path-traces any blueprint level with level 1's materials and light, lined up with the collision map to within 2.5 units. The first test renders matched in material but looked drawn with a ruler (straight edges, slab stones, hexagon ice), so a helper is making the blueprint shapes natural before any full render.
 - Next: James tries the preview; full renders of the approved levels once the test renders are judged; the rendering pass on what the page draws live, as a mock-up clip first; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
-- A yes on the reworked Soft Landing and the new Turn Back (`mocks/42`, sent 2026-12-29), and his try of the five-level preview on his phone.
+- His try of the five-level preview on his phone. Whether the teaching levels are called lessons (the top bar says LESSON for now).
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
 - The 3D chase version is kept. Is it a short run between seasons, or a game of its own?
 - May levels have a second solution? (Level 1 can be won with two digs alone.) A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
