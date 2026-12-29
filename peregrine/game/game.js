@@ -7,7 +7,7 @@ const wrap=$('wrap'),cv=$('gl'),hudC=$('hud'),hx=hudC.getContext('2d');
 const A=12;                                             // flight altitude above the plain
 const CAM={h:A+41,y:-57,pitch:-19.2,fov:55,roll:0};
 const SUN={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
-const BX=12.6,BY0=-14,BY1=88,SCROLL=72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
+const BX=12.6,BY0=-14,BY1=150,SCROLL=72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
 function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -153,8 +153,8 @@ function hurt(){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;
   for(let i=0;i<12;i++)spark(h.x,h.y,h.z,R(-26,26),R(-30,10),R(-8,22),R(.3,.7),.08,1,.8,.5,2.5);
   if(G.hull<=0){h.alive=false;boom(h.x,h.y,h.z,2.2);Snd.boom(true);G.endT=G.t+1.8;Snd.music(false);} }
 
-function crash(){ const h=G.hero;if(!h.alive)return;G.hull=0;G.shield=0;h.alive=false;boom(h.x,h.y,h.z,2.6);flash(h.x,h.y+2,A,22,90,.5,3,1,.8,.5,2.4);
-  Snd.boom(true);G.shake=.7;G.endT=G.t+1.8;Snd.music(false);toast('You flew into rock. The ship is lost.',3); }
+function crash(why){ const h=G.hero;if(!h.alive)return;G.hull=0;G.shield=0;h.alive=false;boom(h.x,h.y,h.z,2.6);flash(h.x,h.y+2,A,22,90,.5,3,1,.8,.5,2.4);
+  Snd.boom(true);G.shake=.7;G.endT=G.t+1.8;Snd.music(false);toast(why||'You flew into rock. The ship is lost.',3); }
 // ------------------------------------------------------------------ terrain
 // The level's relief is one long strip of heights, built once from the description below and shared by the picture
 // (engine.js draws it) and the rules (you can fly into it).  Along the strip: open mare with a few house-sized rocks,
@@ -274,7 +274,7 @@ function update(dt){
         else{eshot(e,0);e.fire=e.kind==='run'?R(1.5,2.4):R(2.4,4.2);} } }
     if(e.heavy){ if(e.charge>0){e.charge-=dt;if(e.charge<=0&&h.alive){const n=e.hp<e.max*.4?3:2;for(let a=-n;a<=n;a++)eshot(e,a*8,0);e.jawHold=.3;G.shake=Math.max(G.shake,.1);Snd.boom(false);}}
       if(e.jawHold>0)e.jawHold-=dt;e.jaw+=((e.charge>0||e.jawHold>0?1:0)-e.jaw)*(1-Math.exp(-dt/.13)); }
-    if(h.alive&&(G.inv<=0||G.over>0)&&!(e.kind==='run'&&e.st!==1)&&e.z<A+6){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){ if(G.over>0){if(!e.heavy){e.hp=0;G.score+=500;}}else{hurt();if(!e.heavy)e.hp=0;} } }
+    if(h.alive&&(e.heavy||((G.inv<=0||G.over>0)&&!(e.kind==='run'&&e.st!==1)&&e.z<A+6))){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){ if(e.heavy)crash('You flew into the skull. The ship is lost.');else if(G.over>0){e.hp=0;G.score+=500;}else{hurt();e.hp=0;} } }
     if(e.y<-46||e.y>760||Math.abs(e.x)>64||e.z>A+70){G.en.splice(i,1);if(e.y<-46&&e.kind!=='run'&&G.comboT>0){G.mult=1;G.comboT=0;}} }
   // their rounds: green tracer, slow enough to read and dodge
   for(let i=G.es.length-1;i>=0;i--){ const s=G.es[i];s.x+=s.vx*dt;s.y+=s.vy*dt;
@@ -518,7 +518,7 @@ async function boot(saved){
 window.__simInit=()=>{seedRng(11);Snd.mute(true);start();G.auto=true;G.paused=true;return 1;};
 window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.width=W+'px';wrap.style.height=H+'px';hudC.width=W;hudC.height=H;scale=o.scale||1;E.resize(W,H,scale);}
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
 window.__game=G;window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
