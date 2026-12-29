@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Burrow level one demo</title>
+<title>Critter Escape: level one demo</title>
 <meta name="claude:search" content="A phone-sized playable demo of a dig-and-build crowd puzzle. Small upright lemmings with real fur walk through a cutaway of snow over tundra soil. Tap a job, then a lemming: Guard, Dig, Tunnel, Slant, Glide or Build, to bring four of ten to the red door. It plays itself until you tap. One level, in the style of classic walk-and-dig puzzle games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <div id="top">
 <button class="round" id="pause" aria-label="Pause"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path id="pauseIcon" d="M9 6v12M15 6v12"/></svg></button>
 <button class="round" id="again" aria-label="Start again"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8h3.5"/></svg></button>
-<div id="title"><small>Level 1 demo</small><b>First Snow</b></div>
+<div id="title"><small>Critter Escape · level 1</small><b>First Snow</b></div>
 <button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
 <button class="round" id="fast" aria-label="Faster"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
 </div>
@@ -215,13 +215,23 @@ function give(b, job) {
   } else return false;
   G.counts[job]--; G.job = null; G.lastJob = G.time; G.nudged = false; say(TIP[job]); return true;                 // one tap on a job, one tap on a lemming
 }
-function poof(x, y) {
-  // a ring of soft puffs that swell out from where it stood and thin away, with a couple in the middle to hide it at the start
-  for (let i = 0; i < 12; i++) { const mid = i < 3, a = i / 12 * 6.283 + Math.random() * 0.5, r = mid ? Math.random() * 3 : 5 + Math.random() * 5, v = mid ? 3 + Math.random() * 5 : 17 + Math.random() * 16;
-    G.clouds.push({x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.85, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.8 - 6, t: -Math.random() * 0.05, life: (mid ? 0.55 : 0.8) + Math.random() * 0.4, s0: (mid ? 22 : 15) + Math.random() * 6, s1: (mid ? 40 : 32) + Math.random() * 16, rot: Math.random() * 6.283, vr: (Math.random() - 0.5) * 1.2, k: i % 3}); }
+// Losing one is gentle, and the cloud it goes in tells you what happened: powder where it came down on snow, a low spreading cloud of dust on dry earth,
+// a splash and a rising wisp of mist at the pool.  kind: 0 snow, 1 dust, 2 mist (the rows of puffs in the picture file)
+function poof(x, y, kind) {
+  const R = Math.random;
+  for (let i = 0; i < (kind === 2 ? 9 : 12); i++) {
+    const mid = i < 3, a = i / 12 * 6.283 + R() * 0.5; let r = mid ? R() * 3 : 5 + R() * 5, v = mid ? 3 + R() * 5 : 17 + R() * 16, vx = Math.cos(a) * v, vy = Math.sin(a) * v * 0.8 - 6, life = (mid ? 0.55 : 0.8) + R() * 0.4, s0 = (mid ? 22 : 15) + R() * 6, s1 = (mid ? 40 : 32) + R() * 16, oy = Math.sin(a) * r * 0.85, lift = 3;
+    if (kind === 1) { vx = Math.cos(a) * v * 1.5; vy = -Math.abs(Math.sin(a)) * v * 0.3 - 2; oy = -Math.abs(oy) * 0.5 + 7; life *= 1.45; s1 += 6; lift = 1.2; }          // dust rolls out along the ground and hangs
+    if (kind === 2) { vx = Math.cos(a) * v * 0.45; vy = -(14 + R() * 22); oy = 6 - R() * 6; life *= 1.15; s0 -= 2; lift = 9; }                                     // mist goes up and thins
+    G.clouds.push({x: x + Math.cos(a) * r, y: y + oy, vx, vy, t: -R() * 0.05, life, s0, s1, rot: R() * 6.283, vr: (R() - 0.5) * 1.2, k: i % 3, kind, lift});
+  }
+  if (kind === 0) for (let i = 0; i < 7; i++) G.parts.push({x: x + (R() - 0.5) * 22, y: y - R() * 10, vx: (R() - 0.5) * 14, vy: -10 - R() * 16, t: 0, life: 1.0 + R() * 0.6, r: 0.5 + R() * 0.6, col: '250,252,255', g: 26});      // a few flakes sift down
+  if (kind === 1) for (let i = 0; i < 7; i++) G.parts.push({x: x + (R() - 0.5) * 14, y: y + 10, vx: (R() - 0.5) * 70, vy: -18 - R() * 34, t: 0, life: 0.5 + R() * 0.3, r: 0.5 + R() * 0.7, col: '128,96,66', g: 150});        // crumbs of earth hop
+  if (kind === 2) for (let i = 0; i < 14; i++) { const a = -1.571 + (R() - 0.5) * 1.9, v = 38 + R() * 46; G.parts.push({x: x + (R() - 0.5) * 8, y: y + 12, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 0.55 + R() * 0.35, r: 0.5 + R() * 0.8, col: '216,238,246', g: 190}); }   // a crown of drops
 }
-function die(b, how) { if (!b.alive) return; b.state = 'dead'; b.t = 0; b.how = how; G.lost++; poof(b.x, b.y - 14); if (how === 'water') puff(b.x, b.y - 4, 6, '205,232,240', 60);                  // a few drops fly up from the pool
-  if (how === 'water') for (let k = 0; k < 2; k++) G.rings.push({x: b.x, y: 859.5, t: -k * 0.22}); say(how === 'water' ? 'Poof. One went into the pool.' : 'Poof. That drop was too far without a seed to glide on.'); }
+function soilAt(x, y) { const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= LW || j >= LH) return false; const c = (j * LW + i) * 3; return IMG.soft[c] - IMG.soft[c + 2] > 26; }
+function die(b, how) { if (!b.alive) return; b.state = 'dead'; b.t = 0; b.how = how; G.lost++; poof(b.x, b.y - 14, how === 'water' ? 2 : (soilAt(b.x, b.y + 3) ? 1 : 0));
+  if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x: b.x, y: 859.5, t: -k * 0.2}); say(how === 'water' ? 'Splash. One went into the pool.' : 'Poof. That drop was too far without a seed to glide on.'); }
 function stepLem(b, dt) {
   b.t += dt;
   if (b.state === 'walk' && (b.turn > 0 || b.land > 0)) { b.turn -= dt; b.land -= dt; return; }          // facing us for a moment mid-turn, or crouched after a drop
@@ -271,9 +281,9 @@ function step(dtReal) {
   for (let n = Math.max(1, Math.ceil(dt / 0.02)), i = 0; i < n; i++) for (const b of G.lems) if (b.alive) stepLem(b, dt / n);
   const near = G.lems.some(b => b.alive && (b.state === 'exit' || (b.state === 'walk' && Math.abs(b.x - DOOR[0]) < 36 && Math.abs(b.y - DOOR[1]) < 14)));
   if (near) G.doorHold = 0.45; else G.doorHold -= dt; G.door = Math.min(1, Math.max(0, G.door + (G.doorHold > 0 ? dt / 0.3 : -dt / 0.4)));
-  for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; }
+  for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 120) * dt; }
   G.parts = G.parts.filter(p => p.t < p.life);
-  for (const c of G.clouds) { c.t += dt; if (c.t > 0) { const drag = Math.exp(-2.6 * dt); c.vx *= drag; c.vy = c.vy * drag - 3 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; } }
+  for (const c of G.clouds) { c.t += dt; if (c.t > 0) { const drag = Math.exp(-2.6 * dt); c.vx *= drag; c.vy = c.vy * drag - c.lift * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt; } }
   G.clouds = G.clouds.filter(c => c.t < c.life); for (const r of G.rings) r.t += dt; G.rings = G.rings.filter(r => r.t < 0.9);
   const left = G.lems.filter(b => b.alive && b.state !== 'guard').length;
   if (G.home >= NEED || (G.spawned >= TOTAL && G.home + G.lems.filter(b => b.alive).length < NEED) || (G.spawned >= TOTAL && left === 0)) finish();
@@ -328,8 +338,9 @@ function tick(now, dt) {
   }
   for (const r of G.rings) if (r.t > 0) { const u = r.t / 0.9; ctx.strokeStyle = 'rgba(225,242,246,' + (0.7 * (1 - u)).toFixed(3) + ')'; ctx.lineWidth = 1.1 - 0.5 * u; ctx.beginPath(); ctx.ellipse(r.x, r.y, 4 + 20 * u, 1.2 + 4.2 * u, 0, 0, 7); ctx.stroke(); }
   for (const c of G.clouds) { if (c.t <= 0) continue; const u = c.t / c.life, e = 1 - (1 - u) * (1 - u), sz = c.s0 + (c.s1 - c.s0) * e, al = 0.96 * smooth(0, 0.07, u) * Math.pow(1 - u, 1.25), P = 160;
-    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = al * 0.42; ctx.drawImage(IMG.puff, c.k * P, P, P, P, -sz / 2 + 1.2, -sz / 2 + 1.8, sz, sz);       // its shaded copy, a little down and to the right
-    ctx.globalAlpha = al; ctx.drawImage(IMG.puff, c.k * P, 0, P, P, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
+    const row = c.kind * 2 * P, mist = c.kind === 2;
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = al * (mist ? 0.3 : c.kind === 0 ? 0.6 : 0.42); ctx.drawImage(IMG.puff, c.k * P, row + P, P, P, -sz / 2 + 1.2, -sz / 2 + 1.8, sz, sz);       // its darker copy, a little down and to the right
+    ctx.globalAlpha = al; ctx.drawImage(IMG.puff, c.k * P, row, P, P, -sz / 2, -sz / 2, sz, sz); ctx.restore(); }
   for (const p of G.parts) { ctx.fillStyle = 'rgba(' + p.col + ',' + (0.9 * (1 - p.t / p.life)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
 }
 

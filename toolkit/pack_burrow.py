@@ -44,11 +44,13 @@ for i, (job, f) in enumerate(JOBPIC):
     if job == "slant": im = im.rotate(-20, resample=Image.BICUBIC, center=(cx, cy))
     t = im.crop((int(cx - side / 2), int(cy - side / 2), int(cx + side / 2), int(cy + side / 2))).resize((TS, TS), Image.LANCZOS); strip.paste(t, (i * TS, 0))
 strip.save(os.path.join(DST, "jobs.webp"), "WEBP", quality=88, method=6)
-# cloud puffs for the poof when one is lost: three shapes, each also as a blue-grey copy that is drawn underneath so a white puff still shows against snow
+# cloud puffs for the poof when one is lost, by what it was lost to: powder snow, dry earth dust, water mist. Three shapes of each, and under each a darker copy
+# that the page draws just below and right of it, so a pale puff still shows against pale ground.
 if os.path.exists(W0 + "/poof/p1.png"):
-    PT = 160; pf = Image.new("RGBA", (PT * 3, PT * 2), (0, 0, 0, 0))
-    for k in range(3):
-        t = Image.open(W0 + "/poof/p%d.png" % (k + 1)).convert("RGBA").resize((PT, PT), Image.LANCZOS); pf.paste(t, (k * PT, 0)); q = np.asarray(t).astype(np.float32)
-        q[:, :, 0] *= 0.50; q[:, :, 1] *= 0.60; q[:, :, 2] *= 0.80; pf.paste(Image.fromarray(q.astype(np.uint8), "RGBA"), (k * PT, PT))
+    PT = 160; KINDS = [("p", (0.50, 0.60, 0.80), 1.0), ("dust", (0.52, 0.42, 0.33), 1.0), ("mist", (0.50, 0.68, 0.80), 0.8)]; pf = Image.new("RGBA", (PT * 3, PT * 2 * len(KINDS)), (0, 0, 0, 0))
+    for r, (name, shade, al) in enumerate(KINDS):
+        for k in range(3):
+            t = Image.open(W0 + "/poof/%s%d.png" % (name, k + 1)).convert("RGBA").resize((PT, PT), Image.LANCZOS); pf.paste(t, (k * PT, r * 2 * PT)); q = np.asarray(t).astype(np.float32)
+            q[:, :, 0] *= shade[0]; q[:, :, 1] *= shade[1]; q[:, :, 2] *= shade[2]; q[:, :, 3] *= al; pf.paste(Image.fromarray(q.astype(np.uint8), "RGBA"), (k * PT, (r * 2 + 1) * PT))
     pf.save(os.path.join(DST, "puff.webp"), "WEBP", quality=86, method=6)
 print({f: round(os.path.getsize(os.path.join(DST, f)) / 1024) for f in sorted(os.listdir(DST))})
