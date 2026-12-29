@@ -34,15 +34,14 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Where it stands
 
 - A private playable test level in the old raised view: waves, the flip move, the three-phase skull, a Hadley-style canyon, boulders that break slab by slab. Steering and a full autopilot run are tested headless; it has not been tried on a real phone.
-- The chase view exists for filming only (clip and mock-up shown 29 Dec). The engine camera can follow the ship sideways.
+- The chase view exists for filming only (clips shown 29 Dec). In it the ship is a real 3D model that rolls, pitches and yaws; the engine camera follows it sideways.
+- Music is built as looping stems with a player that switches on the bar line; checked by measurement, not yet heard in a browser.
 - Research with sources: the Moon and spacecraft, Hadley Rille, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
 
 ## In hand
 
-- The ship as a real 3D model drawn by a new mesh pass (helper).
-- Music as looping stems for the game, plus a music map for the later worlds (helper).
-- Next: the first playable in the chase view. Flying with height and roll, including on its side through narrow gaps; collisions by the ship's true shape; wing damage and the damage picture. No enemies yet.
-- Then the engine raised to the rendering standard, starting with the models, anti-aliasing and motion blur.
+- The first playable in the chase view (helper). Flying with height and roll, including on its side through narrow gaps; collisions by the ship's true shape; wing damage and the damage picture. No enemies yet.
+- The engine raised to the rendering standard, starting with the models, anti-aliasing and motion blur (second helper, alongside).
 - After that: terrain that holds up close; enemies and the skull as 3D with real manoeuvres; power-ups and the new HUD; music and sound hooked in.
 
 ## Waiting on James
