@@ -1,0 +1,1 @@
+__fly(29.4);const G=__game,h=G.hero,T=__terrain;G.auto=false;G.toastT=0;G.edge=0;G.told.edge=1;G.parts.L=G.parts.R=0;G.dmg=null;h.x=h.tx=T.canyonAt(T.TS()).c-4;h.a=h.ta=20;h.vx=h.va=0;for(let i=0;i<30;i++){G.scroll-=1.2;__simSkip(1/60);}

@@ -186,7 +186,7 @@ const STACKS=[[430,-5,6,19],[640,6,6.5,21],[790,-1,5.5,18]];
 // Blocks that have come down off the walls, after Apollo 15's photographs of Hadley Rille: angular pieces of the lava layers lying on the
 // rubble slopes and out on the floor.  Seen from above each is a box with its corners knocked off and a tilted top.  A grid decides where.
 const CQ=new Map(),cq=j=>{let q=CQ.get(j);if(!q){q=canyonAt((j+.5)*11);CQ.set(j,q);}return q;};
-function fallen(x,s){ if(G.big)return fallenBig(x,s);const C=11,ci=Math.floor(x/C),cj=Math.floor(s/C);let h=0;
+function fallen(x,s){ const C=11,ci=Math.floor(x/C),cj=Math.floor(s/C);let h=0;
   for(let b=-1;b<=1;b++){ const j=cj+b,q=cq(j);if(q.D<.6)continue;
     for(let a=-1;a<=1;a++){ const i=ci+a,cx=(i+.25+.5*hsh(i*3+1,j))*C,cs=(j+.25+.5*hsh(i,j*5+2))*C,e=Math.abs(cx-q.c)-q.w;
       if(e<-9||e>10||hsh(i*7+3,j*13+5)>.42*smooth(-9,-2,e))continue;                                   // thick on the rubble at the foot of the wall, a few out on the floor
@@ -194,44 +194,85 @@ function fallen(x,s){ if(G.big)return fallenBig(x,s);const C=11,ci=Math.floor(x/
       const u=((x-cx)*ct+(s-cs)*sn)/rr,v=(-(x-cx)*sn+(s-cs)*ct)/(rr*(.62+.5*hsh(i+5,j+8))),d=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.64);
       if(d<1)h=Math.max(h,(1.8+3.6*hsh(i+9,j+3))*(1+.3*u*(hsh(i,j+7)*2-1)+.25*v*(hsh(i+7,j)*2-1))*(1-smooth(.6,1,d))); } }
   return h; }
-// The same in the big canyon: the largest are about 9 m across and 6 m high, a house beside the ship.
-function fallenBig(x,s){ const C=15,ci=Math.floor(x/C),cj=Math.floor(s/C);let h=0;
-  for(let b=-1;b<=1;b++){ const j=cj+b;let q=CQ.get(j);if(!q){q=canyonAt((j+.5)*C);CQ.set(j,q);}if(q.D<.5)continue;
-    for(let a=-1;a<=1;a++){ const i=ci+a,cx=(i+.25+.5*hsh(i*3+1,j))*C,cs=(j+.25+.5*hsh(i,j*5+2))*C,e=Math.abs(cx-q.c)-q.w;
-      if(e<-22||e>16||hsh(i*7+3,j*13+5)>.5*smooth(-22,-2,e))continue;
-      const z=hsh(i+11,j+4),rr=2+2.6*z*z,th=6.283*hsh(i+6,j+17),ct=Math.cos(th),sn=Math.sin(th),u=((x-cx)*ct+(s-cs)*sn)/rr,v=(-(x-cx)*sn+(s-cs)*ct)/(rr*(.62+.5*hsh(i+5,j+8))),d=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.64);
-      if(d<1)h=Math.max(h,rr*(.7+.7*hsh(i+9,j+3))*(1+.3*u*(hsh(i,j+7)*2-1)+.25*v*(hsh(i+7,j)*2-1))*(1-smooth(.6,1,d))); } }
-  return h; }
 // How big a standing block is drawn (w by h metres) and the plainer shape the strip holds for it (a, b: half-sizes across and along; hm: height).
 // Each slab shot off takes 7% off it.  BLK gives each picture's width over height and how much of the square sprite it fills.
 const BLK={a:{asp:.60,fill:.938},b:{asp:.82,fill:.938}};
 function blockDims(k){ if(G.big){const h=k[3]*(1-.1*(k[6]||0));return {h,w:2*k[2],a:k[2],b:k[2],hm:h};}const P=BLK[k[9]||(k[9]=hsh(k[0]|0,11)>.5?'a':'b')],f=1-.07*(k[6]||0),h=Math.min(k[3],14/P.asp)*f,w=h*P.asp;return {P,w,h,a:.40*w,b:.46*w,hm:.88*h}; }
-// Pillars of the big canyon: [s, metres off the middle, radius, height].  What is left of a lava flow after the rest has gone: steep-sided, with broken shoulders.
-// They are part of the relief itself, drawn and hit as one.  Two pairs stand closer together than the ship's 13.2 m span: the narrow gaps (GATES).
-// The way past is on edge between them, round either side, or over the top.
-const GATES=[{s:1080,off:-12,r:12,h:46,side:-1},{s:2640,off:14,r:13.5,h:58,side:1}],GAP=3.6;
-const SMALL=STACKS.map(k=>k.slice()),BIG=[[380,-24,9,44],[545,20,11,57],[720,-8,8.5,37]];
-BIG.push([1500,-20,10,52],[1760,16,12,40],[2290,-24,9,62],[2400,-8,8,38],[2900,-14,13,50],[3080,18,9,36],[3560,-18,10,66],[3640,26,12,44],[4060,8,13,58],[4260,-26,9,40],[4560,18,12,64]);
-(function(){
-  for(const g of GATES)for(const q of [-1,1])BIG.push([g.s,g.off+q*(GAP+g.r),g.r,g.h-(q>0?7:0)]);})();
-for(const g of GATES){g.len=2*g.r;g.x=bigCanyon(g.s).c+g.off;}
-function pillarH(k,x,s){ const cx=k[7]===undefined?(k[7]=canyonAt(k[0]).c+k[1]):k[7],dx=x-cx,ds=s-k[0],r=k[2];if(Math.abs(dx)>r+13||Math.abs(ds)>r+13)return 0;
-  const gate=GATES.some(g=>g.s===k[0]),sk=k[0]|0,n=vn(x*.22+sk,s*.22),d=Math.pow(Math.abs(dx)**3.2+Math.abs(ds)**3.2,.3125)+(gate?.8:2.6)*n,rub=Math.max(0,1-(Math.hypot(dx,ds)-r*.7)/(r*.3+9))*(3.2+2*n)*(gate?.35:1);
-  if(k[5])return Math.max(0,1-Math.hypot(dx,ds)/(r*1.5))*(6+4*n);                                              // brought down: a heap
-  const H=k[3]*(1-.1*(k[6]||0)),sec=hsh(Math.floor((Math.atan2(ds,dx)+3.1416)*1.1),sk),sh=.45+.4*sec,in_=gate?1.5:2.5+3*sec;      // the shoulder: each side is broken off at its own height, and the core stands higher
-  return Math.max(rub,H*(sh*smooth(r,r-2.4,d)+(1-sh)*smooth(r-in_,r-in_-2.4,d))*(.94+.12*vn(x*.2,s*.2+sk))); }
-function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;for(const k of big?BIG:SMALL)STACKS.push(k.slice(0,4));CQ.clear();TRK.dirty=true; }      // two worlds, one strip: the next buildTrack() makes the other one
-function bigHeight(x,s){ const q=canyonAt(s);let h=0;
-  if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w,sd=dx<0?0:1;
-    if(e>-9){ const n=fbm2(x*.03,s*.03),n2=fbm2(x*.008+7,s*.008),top=74+16*n2,ta=Math.min((e+9)*.6,17)*(.7+.6*fbm2(x*.09,s*.09));
-      // eight layers of lava, each about ten metres thick, over a slope of rubble; the sunward wall leans back further
-      const rw=sd?2.4:3.0,lw=sd?3.2:6.0,P=rw+lw,L=10;let rise=0,rem=e-7;
-      for(let k=0;k<9;k++){ const r0=rem-5.5*(vn(s*.03+k*5.7,k*3.1+sd*9)-.5)-(hsh(Math.floor(s/11)+k*13,k+sd*7)>.7?3.2:0);
-        if(r0<=0)break;if(r0<rw){rise+=L*smooth(0,rw,r0);break;}rise+=L;if(r0<P){rise+=1.2*(r0-rw)/lw;break;}rise+=1.2;rem-=P; }
-      h=(Math.max(ta,rise>0?Math.min(8+rise,top):0)+Math.min(Math.max(0,e-75)*(.10+.12*n2),40))*(.9+.2*n)*q.D; }
-    if(e>-26&&e<20)h+=fallen(x,s)*q.D; }
-  for(const k of STACKS)if(Math.abs(s-k[0])<k[2]+13)h=Math.max(h,pillarH(k,x,s));
+// The big canyon's rock to fly round, after Hadley Rille: house-sized blocks of basalt that fell from the rim, alone, in piles, or leaning together.  No pillars.
+// Each group: metres along, metres off the middle, then its pieces [shape from the kit, across, along, size in metres, turn, lift].  Its radius and height are read off the finished shape.
+// Two groups are one giant block split in two (GATES): the crack is narrower than the ship's 13.2 m span.  The way past is on edge through it, round either side, or over the top.
+const GATES=[{s:1080,off:-12,h:32,side:-1,yaw:0},{s:2640,off:14,h:33,side:1,yaw:180}],GAP=4.75;
+const SMALL=STACKS.map(k=>k.slice()),BIG=[
+  [380,-24,[['a',0,0,25,20,0],['e',15,-9,9,70,0]]],
+  [545,20,[['d',0,0,29,-62,0],['b',-15,6,15,35,0],['e',12,-14,8,10,0]]],
+  [720,-8,[['c',-5,0,24,15,0],['c',9,3,21,188,0]]],                                                  // two wedges leaning on each other
+  [1500,-20,[['e',0,0,27,40,0],['b',16,-8,16,-30,0]]],
+  [1760,16,[['a',-7,0,20,-35,0],['d',9,5,21,80,0],['b',3,3,14,15,8]]],                                // a pile: a slab across two blocks
+  [2262,-24,[['d',0,0,30,150,0],['a',17,8,13,60,0]]],
+  [2400,-8,[['a',0,0,24,-20,0]]],
+  [2900,-14,[['b',0,-7,24,75,0],['a',-4,6,22,10,0],['c',11,6,18,170,0]]],
+  [3080,18,[['c',0,0,27,-80,0],['e',-13,-7,10,0,0]]],
+  [3530,-22,[['d',-6,0,24,20,0],['a',11,-2,18,-50,0],['e',-5,3,12,30,15]]],
+  [3690,27,[['c',0,0,27,200,0],['b',4,-16,14,55,0]]],
+  [4060,8,[['a',-8,3,24,75,0],['c',12,0,25,176,0]]],
+  [4260,-26,[['e',0,0,29,200,0],['d',17,-10,12,25,0]]],
+  [4560,18,[['d',0,0,28,-15,0],['a',-16,7,17,40,0],['b',3,-17,15,100,0]]]];
+for(const g of GATES){g.len=31;g.x=bigCanyon(g.s).c+g.off;BIG.push([g.s,g.off,[['l',0,0,30,g.yaw,0],['r',0,0,30,g.yaw,0]]]);}
+function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;for(const k of big?BIG:SMALL)STACKS.push(big?[k[0],k[1],14,20,0,0,0,undefined,-9,undefined,k[2]]:k.slice(0,4));CQ.clear();TRK.dirty=true; }      // two worlds, one strip: the next buildTrack() makes the other one
+// The big canyon's own ground: a V, not a slot.  Rubble lies against each side at 32 to 35 degrees; near the top the lava beds it fell from stand out as two broken ledges,
+// each a cliff 12 to 18 m high with bites out of it; above them the plain.  e: metres beyond the edge of the floor.  Gives where the ledges are too, so blocks can be set on them.
+function wallShape(e,s,sd){ const u=e+6+9*(vn(s*.013+sd*40,3)-.5)+4*(vn(s*.045+sd*7,8)-.5),t=.62+.08*vn(s*.02+sd*17,5),foot=v=>t*(v-6*(1-Math.exp(-v/6)));
+  const u1=(43+8*vn(s*.007+sd*5,2))/t+6+8*(vn(s*.05+sd*31,1)-.5)+(hsh(Math.floor(s/13),sd+3)>.62?3.5:0),L1=13+5*vn(s*.012+sd*3,6),b=4+4*vn(s*.02+sd*11,9),L2=12+4*vn(s*.012+sd*13,4),u2=u1+3+b+6*(vn(s*.06+sd*23,7)-.5)+(hsh(Math.floor(s/17),sd+9)>.6?3:0);
+  if(u<=0)return {h:0,e1:0,e2:0,z1:0,z2:0};
+  const h1=foot(u1),a=u-u1,c=u-u2;let h=foot(Math.min(u,u1));if(a>0)h+=L1*smooth(0,3,a)+.42*Math.max(0,Math.min(u,u2)-u1-3);if(c>0)h+=L2*smooth(0,3,c)+Math.min(Math.max(0,c-3)*.10,16);
+  return {h,e1:u1-u+e,e2:u2-u+e,z1:h1+L1,z2:h1+L1+.42*Math.max(0,u2-u1-3)+L2}; }
+function bigHeight(x,s){ const q=canyonAt(s);if(!(q.D>0))return 0;const dx=x-q.c,e=Math.abs(dx)-q.w;if(e<-14)return 0;const w=wallShape(e,s,dx<0?0:1);
+  return w.h?(w.h+Math.min(1,w.h/9)*(3.4*(fbm2(x*.05,s*.05)-.5)+1.7*(fbm2(x*.16+3,s*.16)-.5)))*q.D:0; }
+// ---- loose rock: every block is a real shape from the kit (peregrine/rock/kit.py).  One list serves the picture (engine.js draws it) and the rules: each block's own
+// shape, turned and sized as it stands, is read into a fine map of heights (0.25 to 0.42 m), and trkH() takes the higher of ground and block.  What is drawn is what you hit. ----
+const ROCKS={list:[],near:new Map(),s0:null};
+const groundAt=(x,s)=>stripAt(TRK.Hr,x,s);
+// yaw in degrees; the block leans part of the way with the slope it lies on, plus tilt [x,y].  col: is it big enough to hit?
+function setBlock(kit,x,s,size,yaw,o){ o=o||{};const g=groundAt(x,s),r=size*.3,gx=(groundAt(x+r,s)-groundAt(x-r,s))/(2*r),gy=(groundAt(x,s+r)-groundAt(x,s-r))/(2*r),f=o.lean==null?.28:o.lean,sl=Math.hypot(gx,gy),cap=sl>.8?.8/sl:1,t=o.tilt||[0,0];
+  let ux=-gx*f*cap+t[0],uy=-gy*f*cap+t[1],uz=1;let n=Math.hypot(ux,uy,uz);ux/=n;uy/=n;uz/=n;const a=yaw*Math.PI/180;let X=[Math.cos(a),Math.sin(a),0];const d=X[0]*ux+X[1]*uy;X=[X[0]-d*ux,X[1]-d*uy,-d*uz];n=Math.hypot(...X);X=X.map(v=>v/n);
+  const Y=[uy*X[2]-uz*X[1],uz*X[0]-ux*X[2],ux*X[1]-uy*X[0]];
+  let z0=o.z==null?g-size*(o.sink==null?.05:o.sink):o.z;const F=E.mesh['kit_'+kit];if(!F.foot){F.foot=[];for(let i=0;i<F.V.length;i+=8)if(F.V[i+2]*F.r<-.27*32767)F.foot.push([F.V[i]*F.r/32767,F.V[i+1]*F.r/32767,F.V[i+2]*F.r/32767]);}
+  if(!o.lift)for(const f of F.foot)z0=Math.min(z0,groundAt(x+size*(X[0]*f[0]+Y[0]*f[1]+ux*f[2]),s+size*(X[1]*f[0]+Y[1]*f[1]+uy*f[2]))-size*(X[2]*f[0]+Y[2]*f[1]+uz*f[2])-.1);      // never hanging over a drop: its foot is always in the ground
+  const b={kit:'kit_'+kit,x,s,z0,z:0,rel:0,size,m:[...X,...Y,ux,uy,uz].map(v=>v*size),seed:hsh((x*7)|0,(s*3)|0)*20,tone:.93+.16*hsh((s*5)|0,(x*3)|0),k:o.k||null,Z:null};
+  ROCKS.list.push(b);if(size>1.25)mapBlock(b);return b; }
+function mapBlock(b){ const M=E.mesh[b.kit],m=b.m,V=M.V,lod=M.lods[0],I=M.I,q=M.r/32767,n=V.length/8,P=new Float32Array(n*3);let x0=1e9,x1=-1e9,s0=1e9,s1=-1e9;
+  for(let i=0;i<n;i++){const x=V[i*8]*q,y=V[i*8+1]*q,z=V[i*8+2]*q,X=m[0]*x+m[3]*y+m[6]*z+b.x,Y=m[1]*x+m[4]*y+m[7]*z+b.s;P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=m[2]*x+m[5]*y+m[8]*z+b.z0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<s0)s0=Y;if(Y>s1)s1=Y;}
+  const d=clamp(b.size/36,.25,.42),w=Math.ceil((x1-x0)/d)+3,l=Math.ceil((s1-s0)/d)+3,low=b.z0-60,Z=new Float32Array(w*l).fill(low);x0-=d;s0-=d;let top=low;
+  for(let k=0;k<lod[1];k+=3){ const a=I[k]*3,c=I[k+1]*3,e=I[k+2]*3,ax=(P[a]-x0)/d,ay=(P[a+1]-s0)/d,bx=(P[c]-x0)/d,by=(P[c+1]-s0)/d,cx=(P[e]-x0)/d,cy=(P[e+1]-s0)/d,D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(D<1e-6)continue;            // faces that look down add nothing
+    for(let j=Math.max(0,Math.ceil(Math.min(ay,by,cy)));j<=Math.max(ay,by,cy)&&j<l;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));i<=Math.max(ax,bx,cx)&&i<w;i++){
+      const u=((i-ax)*(cy-ay)-(cx-ax)*(j-ay))/D,v=((bx-ax)*(j-ay)-(i-ax)*(by-ay))/D;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const z=P[a+2]+u*(P[c+2]-P[a+2])+v*(P[e+2]-P[a+2]);if(z>Z[j*w+i]){Z[j*w+i]=z;if(z>top)top=z;} } }
+  Object.assign(b,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(b.s0/16);j<=Math.floor(b.s1/16);j++){let a=ROCKS.near.get(j);if(!a)ROCKS.near.set(j,a=[]);a.push(b);} }
+function unmap(b){ for(const a of ROCKS.near.values()){const i=a.indexOf(b);if(i>=0)a.splice(i,1);} }
+// top of the highest block over this spot, in strip heights (rel: the low hills under each block's middle, which the block does not follow), or -99
+function blockTop(x,s,flat){ const a=ROCKS.near.get(Math.floor(s/16));if(!a)return -99;let h=-99,r=null;
+  for(const b of a){ if(x<=b.x0||x>=b.x1||s<=b.s0||s>=b.s1||b.top+4<h)continue;const u=(x-b.x0)/b.d,v=(s-b.s0)/b.d,i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*b.w+i,Z=b.Z;let z=(Z[k]*(1-fu)+Z[k+1]*fu)*(1-fv)+(Z[k+b.w]*(1-fu)+Z[k+b.w+1]*fu)*fv;
+    if(!flat){if(r===null)r=relief(x,s);z+=b.rel-r;}if(z>h)h=z; }
   return h; }
+function settleRocks(){ ROCKS.s0=G.s0;for(const b of ROCKS.list){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}E.setRocks(ROCKS.list); }     // the low hills under the strip shift with the start of the run
+function groupUp(k){ const P=k[10],cx=k[7];for(const [kit,dx,ds,size,yaw,lift] of P){ const gate=kit==='l'||kit==='r',sd=(kit==='l'?-1:1)*(Math.cos(yaw*.01745)>0?1:-1),x=cx+(gate?sd*GAP:dx),s=k[0]+ds,g=groundAt(x,s);
+    setBlock(kit,x,s,size,yaw,{k,lean:gate?0:.28,z:g-size*.04+(lift||0),lift,tilt:gate?[0,0]:[.05*(hsh(s|0,size|0)-.5),.05*(hsh(size|0,s|0)-.5)]}); }
+  const mine=ROCKS.list.filter(b=>b.k===k);k[2]=Math.max(...mine.map(b=>Math.max(b.x1-cx,cx-b.x0,b.s1-k[0],k[0]-b.s0)))-1;k[3]=Math.max(...mine.map(b=>b.top))-groundAt(cx,k[0]); }
+function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();let a=20261;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0];
+  const gate=(x,s,z)=>GATES.some(g=>Math.abs(s-g.s)<70&&Math.abs(x-g.x)<9+z);
+  for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=GATES.some(g=>g.s===k[0])?14:26;
+    for(let i=0;i<n;i++){ const an=r()*6.283,d=k[2]*(.75+.75*r()*r()+.1),z=.7+2.6*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360); } }                                   // what broke off as it landed
+  for(let i=0;i<46;i++){ const s=60+r()*1000,x=(r()*2-1)*150,z=1.2+6*r()*r()*r();if(!gate(x,s,z))setBlock(pick('abde'),x,s,z,r()*360); }                                                            // the open plain
+  for(let s=930;s<5000;s+=4)for(const sd of [0,1]){ const q=canyonAt(s);if(q.D<.12)continue;const sg=sd?1:-1,W=wallShape(40,s,sd),X=e=>q.c+sg*(q.w+e),dn=smooth(0,.6,q.D),put=(e,z,kit,o)=>{const x=X(e),y=s+4*r();if(Math.abs(x)<250&&!gate(x,y,z))setBlock(kit,x,y,z,r()*360,o);};
+    if(r()<.95*dn)put(-15+22*r(),.6+1.5*r()*r(),pick('abe'));                                                                                                                                           // small rubble along the foot
+    if(r()<.55*dn){const z=2.2+11*r()*r()*r();put(-12+W.e1*.9*Math.sqrt(r()),z,pick('aabcdee'));}                                                                                                     // blocks lying on the slope and at its foot
+    if(r()<.06*dn)put(-6+30*r(),9+8*r(),pick('aabcde'));                                                                                                                                                // the big ones came furthest
+    if(r()<.30*dn)put(W.e1-3-20*r()*r(),2+6*r()*r(),pick('abde'));                                                                                                                                      // thicker just under the ledges they came from
+    if(r()<.035*dn)put(-q.w*(.25+.7*r()),1.6+4.2*r()*r(),pick('abde')); }                                                                                                                              // a few rolled right out on the floor
+  for(const sd of [0,1])for(const lv of [1,2]){ let s=1000+sd*5;while(s<4990){ const q=canyonAt(s),size=12+11*r()*r()+2*r();if(q.D>.35&&r()<.84){ const W=wallShape(40,s,sd),e=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,sg=sd?1:-1,x=q.c+sg*(q.w+e+size*.16+2*r()),kit=pick('ffabbd'),T={f:.55,a:.58,b:.34,d:.62}[kit];
+        const c1=canyonAt(s-6),c2=canyonAt(s+6),along=Math.atan2(12,(c2.c+sg*c2.w)-(c1.c+sg*c1.w))*57.3;                                                                                              // the broken ends of the beds: the kit's outcrop laid along the ledge
+        if(Math.abs(x)<248)setBlock(kit,x,s,size,along+(sd?0:180)+(r()-.5)*26,{lean:0,z:top-size*T+(3.2*r()-.6)*q.D,tilt:[(r()-.5)*.08,(r()-.5)*.08]}); }
+      s+=size*(.66+.62*r()*r()); } }
+  ROCKS.list.sort((p,q)=>p.s-q.s); }
 function heightAt(x,s,rv){ if(G.big)return bigHeight(x,s);const q=canyonAt(s);let h=0;                          // rv: the version that is drawn, where a standing block is only a low heap for its picture to stand on
   if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w,sd=dx<0?0:1;
     if(e>-4){ const n=fbm2(x*.045,s*.045),n2=fbm2(x*.011+7,s*.011),top=30+8*n2;
@@ -256,31 +297,38 @@ function heightAt(x,s,rv){ if(G.big)return bigHeight(x,s);const q=canyonAt(s);le
     if(d<1.1)h=Math.max(h,B.hm*(1+.12*u*(hsh(sk,7)*2-1))*(1-smooth(.84,1.1,d))); }
   return h; }
 const SKY8=[0,1,2,3,4,5,6,7].map(a=>[Math.cos(a*.7854),Math.sin(a*.7854)]);
-function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
-  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const h0=H[j*w+i];let lit=1;                                              // walk toward the sun: does rock stand in the way?
-    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
-    let up=0;for(let a=0;a<8;a++){ const dx=SKY8[a][0],dy=SKY8[a][1];let k=0;                                              // and how much open sky does it see?  Eight ways round, out to 62 m, on the version that is drawn
-      for(let r=1;r<32;r+=r<3?1:r<7?2:r<15?8:16){const ii=i+Math.round(dx*r),jj=j+Math.round(dy*r);if(ii<0||ii>=w||jj<0||jj>=l)break;const q=(TRK.Hr[jj*w+ii]-TRK.Hr[j*w+i])/(r*m);if(q>k)k=q;}
+// For every cell: is it in the sun, and how much open sky does it see?  In the big canyon the ground (Hr) and the loose rock on it (H) throw their shadows separately:
+// the engine draws the rock's own shadow sharply near you, and uses this coarse one only far off.
+function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,big=G.big,H=TRK.H,Hr=TRK.Hr,C=big?Hr:H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const c=j*w+i,h0=C[c];let e=-9,er=-9;                                              // walk toward the sun: does rock stand in the way?
+    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;const n=jj*w+ii,z=h0+t*tn;if(H[n]-z>er){er=H[n]-z;if(C[n]-z>e)e=C[n]-z;} if(e>1.6)break; }      // e: how far the ground's own shadow line stands above this cell, so its edge can be soft instead of stepping from cell to cell
+    const lit=big?1-smooth(-.5,1.5,e):e>.5?0:1,rock=er>.5?0:1;
+    let up=0;for(let a=0;a<8;a++){ const dx=SKY8[a][0],dy=SKY8[a][1];let k=0;                                              // and how much open sky does it see?  Eight ways round, out to 62 m
+      for(let r=1;r<32;r+=r<3?1:r<7?2:r<15?8:16){const ii=i+Math.round(dx*r),jj=j+Math.round(dy*r);if(ii<0||ii>=w||jj<0||jj>=l)break;const q=((big?H:Hr)[jj*w+ii]-Hr[c])/(r*m);if(q>k)k=q;}
       up+=1/(1+k*k); }
-    TRK.sky[j*w+i]=up*31.875;
-    TRK.lit[j*w+i]=lit; } }
+    TRK.sky[c*2]=up*31.875;TRK.sky[c*2+1]=big&&!rock?0:255;TRK.lit[c]=lit*255;TRK.lit2[c]=rock?lit*255:0; } }
 function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.lit,d=TRK.data;                    // what is drawn: heights and slopes of the drawn version, shadows cast by the real one
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
     d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
-    d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; } }
-function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l);TRK.data=new Float32Array(w*l*4);
+    d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/2040; } }
+function stampRocks(a0,a1,b0,b1){ const w=TRK.w,m=TRK.mpt,x0=-w*m/2;for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=Math.max(TRK.Hr[j*w+i],blockTop(x0+(i+.5)*m,(j+.5)*m,true)); }      // the blocks in the coarse strip, for far shadows and for the sky each cell sees
+function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.lit2=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l*2);TRK.data=new Float32Array(w*l*4);
   for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
-  TRK.Hr=TRK.H.slice();const cl=(v,a,b)=>v<a?a:v>b?b:v;
+  TRK.Hr=TRK.H.slice();if(G.big){strewRocks();stampRocks(0,w-1,0,l-1);settleRocks();shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false;return;}E.setRocks(null);const cl=(v,a,b)=>v<a?a:v>b?b:v;
   for(const k of STACKS){ if(k[7]===undefined)continue;const a0=cl(Math.floor((k[7]-17-x0)/m),0,w-1),a1=cl(Math.ceil((k[7]+17-x0)/m),0,w-1),b0=cl(Math.floor((k[0]-21)/m),0,l-1),b1=cl(Math.ceil((k[0]+17)/m),0,l-1);
     for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true); }
   shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false; }
 // Rock can be shot.  A block takes 16 hits.  Every fourth knocks a slab off the top; the last brings it down as rubble.  Each time its heights,
 // its cast shadow and the picture are redone for that patch of the strip.
-function patchStack(k){ TRK.dirty=true;const r=G.big?k[2]+13:16;patchBox(k[7]-r,k[7]+r,k[0]-(G.big?r:21),k[0]+r); }
+// a slab off: the group settles a tenth lower.  Brought down: its blocks go, and smaller ones lie where they stood
+function dropGroup(k){ const mine=ROCKS.list.filter(b=>b.k===k),h=.1*k[3];for(const b of mine)unmap(b);
+  if(k[5]){ ROCKS.list=ROCKS.list.filter(b=>b.k!==k);for(let i=0;i<9;i++){const a=i*2.4,d=k[2]*.6*Math.sqrt(i/9);setBlock('abdeb'[i%5],k[7]+d*Math.cos(a),k[0]+d*Math.sin(a),4.5+3*hsh(i,k[0]|0),i*77,{sink:.12});}ROCKS.list.sort((p,q)=>p.s-q.s); }
+  else for(const b of mine){b.z0-=h;mapBlock(b);}settleRocks(); }
+function patchStack(k){ TRK.dirty=true;if(G.big)dropGroup(k);const r=G.big?k[2]+13:16;patchBox(k[7]-r,k[7]+r,k[0]-(G.big?r:21),k[0]+r); }
 function patchBox(xa,xb,sa,sb){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cl=(v,a,b)=>v<a?a:v>b?b:v;
   const a0=cl(Math.floor((xa-x0)/m)-1,0,w-1),a1=cl(Math.ceil((xb-x0)/m)+1,0,w-1),b0=cl(Math.floor(sa/m)-1,0,l-1),b1=cl(Math.ceil(sb/m)+1,0,l-1);
-  for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true);}
+  if(G.big)stampRocks(a0,a1,b0,b1);else for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true);}
   const i0=cl(a0-2,0,w-1),i1=cl(a1+(G.big?38:34),0,w-1),j0=cl(b0-2,0,l-1),j1=cl(b1+(G.big?54:46),0,l-1);shadeRect(i0,i1,j0,j1);packRect(cl(i0-1,0,w-1),cl(i1+1,0,w-1),cl(j0-1,0,l-1),cl(j1+1,0,l-1));
   for(let lv=0;lv<3;lv++){ const f=1<<lv,p0=(i0-1>0?i0-1:0)>>lv,p1=Math.min((i1+1)>>lv,(w>>lv)-1),q0=(j0-1>0?j0-1:0)>>lv,q1=Math.min((j1+1)>>lv,(l>>lv)-1),pw=p1-p0+1,pl=q1-q0+1,o=new Float32Array(pw*pl*4);
     for(let q=q0;q<=q1;q++)for(let p=p0;p<=p1;p++){ const t=((q-q0)*pw+(p-p0))*4;for(let c=0;c<4;c++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=TRK.data[((q*f+v)*w+p*f+u)*4+c];o[t+c]=a/(f*f);} }
@@ -305,7 +353,7 @@ function rockHit(x,y,dmg,z){ if(z==null)z=A; const sv=TS()+y;flash(x,y,z,3,16,.1
   for(const k of STACKS){ if(k[5]||k[7]===undefined||Math.abs(sv-k[0])>(G.big?k[2]+3:11))continue;if(Math.abs(x-k[7])>(G.big?k[2]+3:10))continue;if(G.big)dmg*=GATES.some(g=>g.s===k[0])?.1:.3;if(G.t-(k[8]||-9)>.3)k[4]-=dmg;                // a moment between slabs, whatever the guns, so it comes apart piece by piece
     if(rnd()<.5)chunk(x+R(-1,1),y-1,z+R(-1,2),R(-9,9),R(-26,-5),R(1,7),R(.5,1.0));                                                         // chips come back off the face toward you
     if(k[4]<=0)breakStack(k);else{ const st=4-Math.ceil(k[4]/4);if(st>(k[6]||0)){k[6]=st;k[8]=G.t;slabOff(k);} } return; } }
-function litAt(x,s){ const L=TRK.lit;if(!L)return 1;const w=TRK.w,l=TRK.l,m=TRK.mpt,i=clamp(Math.round(x/m+w/2-.5),0,w-1),j=clamp(Math.round(s/m-.5),0,l-1);return L[j*w+i]; }   // is this spot of the strip in the sun?
+function litAt(x,s){ const L=G.big?TRK.lit2:TRK.lit;if(!L)return 1;const w=TRK.w,l=TRK.l,m=TRK.mpt,i=clamp(Math.round(x/m+w/2-.5),0,w-1),j=clamp(Math.round(s/m-.5),0,l-1);return L[j*w+i]/255; }   // is this spot of the strip in the sun?
 // The engine lays low hills from its ground pictures under the strip (three sizes: 530 m, 2.3 km and 10.1 km).  The same sum here, so what you hit is what you see.
 const REL={g:[null,null],l:[]};
 async function loadRelief(meta){ const T=[530,2300,10100],am=[1,.12,.03],su=SUN.az*Math.PI/180;
@@ -318,8 +366,9 @@ function relief(x,s){ if(!REL.g[0]||!REL.g[1])return 0;const gx=40+x,gy=s+(G.s0|
     h+=((g[j0*n+i0]*(1-fu)+g[j0*n+i1]*fu)*(1-fv)+(g[j1*n+i0]*(1-fu)+g[j1*n+i1]*fu)*fv)/255*L.a+L.b; }
   return h; }
 const floorH=(x,s)=>trkH(x,s)+relief(x,s),gH=(x,s)=>G.fly?floorH(x,s):trkH(x,s);
-function trkH(x,s){ const H=TRK.H;if(!H)return 0;const w=TRK.w,l=TRK.l,m=TRK.mpt,u=clamp(x/m+w/2-.5,0,w-1.001),v=clamp(s/m-.5,0,l-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*w+i;
+function stripAt(H,x,s){ if(!H)return 0;const w=TRK.w,l=TRK.l,m=TRK.mpt,u=clamp(x/m+w/2-.5,0,w-1.001),v=clamp(s/m-.5,0,l-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*w+i;
   return (H[k]*(1-fu)+H[k+1]*fu)*(1-fv)+(H[k+w]*(1-fu)+H[k+w+1]*fu)*fv; }
+function trkH(x,s){ if(!G.big)return stripAt(TRK.H,x,s);if(ROCKS.s0!==G.s0)settleRocks();return Math.max(stripAt(TRK.Hr,x,s),blockTop(x,s)); }
 // the clear part of the floor at s, for things that fly themselves
 function laneAt(s){ const q=canyonAt(s);if(q.D<.25)return[-BX,BX];return[Math.max(-BX,q.c-q.w+3.5),Math.min(BX,q.c+q.w-3.5)]; }
 // ------------------------------------------------------------------ the flip
@@ -543,7 +592,8 @@ const PTS=(()=>{const o=[['N',0,7,0],['N',.7,6.6,0],['N',-.7,6.6,0],['N',1.1,5,0
   for(const [n,s] of [['L',-1],['R',1]])for(const p of [[2.85,3.2,.1],[3.0,-3.4,-.1],[3.97,1.1,.05],[4.0,-3.4,.05],[5.2,-.45,.1],[5.4,-3.8,.1],[6.05,-1.4,.11],[6.58,-2.3,.11],[6.58,-4.25,.11],[6.58,-3.3,.11]])o.push([n,s*p[0],p[1],p[2]]);
   return o;})();
 function hullPoints(){ shipPose();const o=[];for(const p of PTS){ if(G.parts[p[0]]===2&&Math.abs(p[1])>3.5&&p[0]!=='E')continue;const w=E.meshAt(SHIP,p[1],p[2],p[3]);o.push([p[0],w[0],w[1],w[2],Math.abs(p[1])]);}return o; }
-function rockName(x,s){ const H=trkH(x,s);for(const k of STACKS)if(!k[5]&&k[7]!==undefined&&Math.abs(s-k[0])<k[2]+4&&Math.abs(x-k[7])<k[2]+4&&H>5)return 'a rock pillar';
+const onSlope=(x,s)=>{const q=canyonAt(s);return Math.abs(x-q.c)>q.w+4&&q.D>.3;};
+function rockName(x,s){ const H=trkH(x,s);for(const k of STACKS)if(!k[5]&&k[7]!==undefined&&Math.abs(s-k[0])<k[2]+4&&Math.abs(x-k[7])<k[2]+4&&H>5)return 'a giant block';if(G.big&&H>1&&blockTop(x,s)>=H-.01)return onSlope(x,s)?'a boulder on the canyon wall':'a fallen block';
   const q=canyonAt(s),e=Math.abs(x-q.c)-q.w;return q.D>.15&&e>-8&&H>1.5?(H<17*q.D&&e<16?'the rubble slope':'the canyon wall'):H>1.6?'a fallen block':'the ground'; }
 const PART={L:'LEFT WING',R:'RIGHT WING',H:'HULL',E:'ENGINES'},STATE=['REPAIRED','DAMAGED','LOST'];
 function setPart(k,st,why){ G.parts[k]=st;G.partT[k]=G.t;G.dmg={head:PART[k]+' '+STATE[st],why,st,t:0};if(st){Snd.hurt();G.shake=Math.max(G.shake,.4);$('hurt').style.opacity=.8;G.mult=1;} }
@@ -636,7 +686,7 @@ function vents(dt){ const h=G.hero;h.vent-=dt;if(h.vent>0)return;h.vent=.03;
 // the autopilot for tests and film: open lane at its height, on its side through the gates
 function botFly(dt){ const h=G.hero,s=TS();let g=null;for(const q of GATES)if(s>q.s-300&&s<q.s+q.len/2+7)g=q;
   if(g){ h.tx+=clamp(clamp(g.x-h.tx,-45*dt,45*dt),-9,9);if(!G.edge)h.ta=22;G.edge=s>g.s-g.len/2-70?g.side:0;return; }
-  G.edge=0;h.ta=24+7*Math.sin(G.t*.7);const lvl=baseAt(s)+14,bad=x=>{for(let y=0;y<=210;y+=6)for(const o of [-12,-6,0,6,12])if(floorH(x+o,s+y)>lvl)return true;return false;};
+  G.edge=0;h.ta=24+7*Math.sin(G.t*.7);const lvl=baseAt(s)+10,bad=x=>{for(let y=0;y<=210;y+=6)for(const o of [-12,-6,0,6,12])if(floorH(x+o,s+y)>lvl)return true;return false;};
   const c=clamp(h.tx+16*Math.cos(G.t*.8)*dt,-XL,XL);let best=c;if(bad(c)){best=null;for(let o=.5;o<70&&best===null;o+=.75){if(c-o>-XL&&!bad(c-o))best=c-o;else if(c+o<XL&&!bad(c+o))best=c+o;}if(best===null)best=canyonAt(s+70).c;}
   h.tx+=clamp(best-h.tx,-40*dt,40*dt); }
 // The camera trails the ship in height as well as sideways, with a little lag, and stays out of the rock behind it.
@@ -678,7 +728,7 @@ function aimCam(sk){ const v=VIEWS[G.view],h=G.hero;
   const dt=Math.min(G.t-vwT,.1);vwT=G.t;v.x+=(h.x*.9-v.x)*(1-Math.exp(-dt*5));v.y+=(h.y-v.y)*(1-Math.exp(-dt*3));v.r+=(-h.bank*.16-v.r)*(1-Math.exp(-dt*5));   // it trails the ship a little, and leans with it
   CAM.x=v.x;CAM.y=v.y-v.d;CAM.h=A+v.up;CAM.fov=v.fov;E.ground.azHalf=v.az;CAM.pitch=v.pitch+sk*.6*Math.sin(G.t*71);CAM.roll=v.r+sk*.8*Math.sin(G.t*53); }
 function draw(){
-  const h=G.hero;S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
+  const h=G.hero;if(G.big&&ROCKS.s0!==G.s0)settleRocks();S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
   const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);
   E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;S.meshes.length=0;
   if(h.alive){ const blink=!G.fly&&G.inv>0&&((G.t*12)|0)%2?.45:1,hb=-h.bank*.9;                                   // one generated picture; the shader banks it, so there are no frames to step between
@@ -933,7 +983,7 @@ async function boot(saved){
     const meta=await (await fetch('assets/meta.json')).json();
     const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
     for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,rock:'cliff.jpg',meshes:['ship'],ground:{gain:.205,dNear:4,rockSpan:44},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,meshes:['ship',...'abcdeflr'].map(k=>k.length>1?k:'kit_'+k),ground:{gain:.205,dNear:4},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
   await loadRelief(await (await fetch('assets/meta.json')).json());await wingCuts();
   setWorld(true);buildTrack();E.setTrack(TRK);
@@ -948,6 +998,6 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
-window.__game=G;window.__scene=S;window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,floorH,GATES,setWorld};window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
+window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,floorH,GATES,setWorld,ROCKS,blockTop,groundAt};window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
