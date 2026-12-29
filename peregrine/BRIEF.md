@@ -19,6 +19,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Decided
 
+- Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
 - View: close chase, behind and just above the ship (picked 29 Dec from mock A). The raised view goes once the chase view plays.
 - One ship; a head-on crash restarts the level. Damage lands on the part that was actually hit: a clipped wing damages that wing, the ship never overlaps rock, and a damage picture on the HUD says what broke and why. Per-wing weapons stay.
 - Power-ups are both visible add-ons on the ship and new weapons.
