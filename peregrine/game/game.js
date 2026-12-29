@@ -16,7 +16,7 @@ let E=null,W=390,H=844,DPR=1,scale=1,frameAvg=16;
 
 const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:4,hullMax:4,shield:3,shieldMax:5,pow:1,rapid:false,fast:false,barrier:0,guard:0,over:0,shFl:0,lab:null,labT:0,dropI:0,kc:0,inv:0,shake:0,kills:0,fired:0,landed:0,
   hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true},
-  en:[],sh:[],es:[],sp:[],fl:[],sc:[],pk:[],pops:[],hits:[],ev:[],evI:0,boss:null,toast:null,toastT:0,told:{},endT:0,auto:false,firing:false,paused:false};
+  en:[],sh:[],es:[],sp:[],fl:[],sc:[],pk:[],pops:[],hits:[],ch:[],ev:[],evI:0,boss:null,toast:null,toastT:0,told:{},endT:0,auto:false,firing:false,paused:false};
 
 // ------------------------------------------------------------------ sound (all synthesised; original cues and loop)
 const Snd=(function(){
@@ -104,7 +104,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   return ev.sort((a,b)=>a.t-b.t); }
 
 function reset(){ if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
-  G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=0;
+  G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
 // ------------------------------------------------------------------ effects
@@ -185,43 +185,89 @@ function canyonAt(s){ const D=smooth(820,1320,s)*(1-.55*smooth(4150,4520,s)),m=s
 const STACKS=[[430,-5,6,19],[640,6,6.5,21],[790,-1,5.5,18]];
 (function(){let a=7;const r=()=>{a=Math.imul(a,1103515245)+12345|0;return((a>>>8)&0xffff)/65535;};let side=1;
   for(let s=1560;s<4050;s+=185+r()*90){ if(PINCH.some(p=>Math.abs(s-p)<110))continue;STACKS.push([s,side*(2+r()*6.5),5+r()*1.6,17+r()*7]);side=-side; }})();
-function heightAt(x,s){ const q=canyonAt(s);let h=0;
-  if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w;
-    if(e>0){ const n=fbm2(x*.045,s*.045),n2=fbm2(x*.011+7,s*.011);
-      const top=30+8*n2,rib=1-Math.abs(2*vn(x*.05+s*.012,s*.085)-1);                                   // ribs and gullies running down the face
-      let inner=Math.min((e+3.5*rib-1.2)*(dx<0?1.55:2.3),top);if(inner<0)inner=0;                      // the cliff; the sunward wall is less steep so light still reaches the floor
-      const st=inner/9,fl=Math.floor(st),fr=st-fl;inner=(fl+smooth(.12,.62,fr))*9;                      // it climbs in ledges, like stacked lava flows
-      h=(Math.min(inner,top)+Math.min(Math.max(0,e-24)*(.28+.25*n2),95))*(.88+.24*n)*q.D; }
-    else if(e>-5)h=(e+5)*.35*fbm2(x*.2,s*.2)*q.D; }                          // rubble at the foot of the walls
-  for(const k of STACKS){ const ds=s-k[0];if(ds>12||ds<-12)continue;const d=Math.hypot(x-(canyonAt(k[0]).c+k[1]),ds);
-    if(k[5]){ if(d<k[2]*1.4)h=Math.max(h,3.4*(1-smooth(0,k[2]*1.4,d))*(.5+vn(x*.7,s*.7))); continue; }                 // shot to pieces: a heap you can fly over
-    if(d<k[2])h=Math.max(h,k[3]*(1-smooth(k[2]*.52,k[2],d*(.86+.28*vn(x*.3+k[0],s*.3))))*(.92+.16*vn(x*.4,s*.4))); }   // flat-topped pillars with ragged sides
+// Blocks that have come down off the walls, after Apollo 15's photographs of Hadley Rille: angular pieces of the lava layers lying on the
+// rubble slopes and out on the floor.  Seen from above each is a box with its corners knocked off and a tilted top.  A grid decides where.
+const CQ=new Map(),cq=j=>{let q=CQ.get(j);if(!q){q=canyonAt((j+.5)*11);CQ.set(j,q);}return q;};
+function fallen(x,s){ const C=11,ci=Math.floor(x/C),cj=Math.floor(s/C);let h=0;
+  for(let b=-1;b<=1;b++){ const j=cj+b,q=cq(j);if(q.D<.6)continue;
+    for(let a=-1;a<=1;a++){ const i=ci+a,cx=(i+.25+.5*hsh(i*3+1,j))*C,cs=(j+.25+.5*hsh(i,j*5+2))*C,e=Math.abs(cx-q.c)-q.w;
+      if(e<-9||e>10||hsh(i*7+3,j*13+5)>.42*smooth(-9,-2,e))continue;                                   // thick on the rubble at the foot of the wall, a few out on the floor
+      const rr=2.2+2.6*hsh(i+11,j+4),th=6.283*hsh(i+6,j+17),ct=Math.cos(th),sn=Math.sin(th);
+      const u=((x-cx)*ct+(s-cs)*sn)/rr,v=(-(x-cx)*sn+(s-cs)*ct)/(rr*(.62+.5*hsh(i+5,j+8))),d=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.64);
+      if(d<1)h=Math.max(h,(1.8+3.6*hsh(i+9,j+3))*(1+.3*u*(hsh(i,j+7)*2-1)+.25*v*(hsh(i+7,j)*2-1))*(1-smooth(.6,1,d))); } }
+  return h; }
+// How big a standing block is drawn (w by h metres) and the plainer shape the strip holds for it (a, b: half-sizes across and along; hm: height).
+// Each slab shot off takes 7% off it.  BLK gives each picture's width over height and how much of the square sprite it fills.
+const BLK={a:{asp:.60,fill:.938},b:{asp:.82,fill:.938}};
+function blockDims(k){ const P=BLK[k[9]||(k[9]=hsh(k[0]|0,11)>.5?'a':'b')],f=1-.07*(k[6]||0),h=Math.min(k[3],14/P.asp)*f,w=h*P.asp;return {P,w,h,a:.40*w,b:.46*w,hm:.88*h}; }
+function heightAt(x,s,rv){ const q=canyonAt(s);let h=0;                          // rv: the version that is drawn, where a standing block is only a low heap for its picture to stand on
+  if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w,sd=dx<0?0:1;
+    if(e>-4){ const n=fbm2(x*.045,s*.045),n2=fbm2(x*.011+7,s*.011),top=30+8*n2;
+      // The wall, after Hadley Rille: rubble lying at its angle of rest against the foot, then layers of lava about ten metres thick,
+      // each a broken riser and a ledge, each standing a little proud of or back from the one below, with pieces missing.
+      // No columns and no flutes: the real flows are barely jointed.  The sunward wall is less steep so light still reaches the floor.
+      const ta=Math.min((e+4)*.62,9)*(.72+.56*fbm2(x*.11,s*.11));
+      const rw=sd?2.4:3.0,lw=sd?2.8:5.0,P=rw+lw,L=10;let rise=0,rem=e-1.5;
+      for(let k=0;k<4;k++){ const r0=rem-3.2*(vn(s*.045+k*5.7,k*3.1+sd*9)-.5)-(hsh(Math.floor(s/7.5)+k*13,k+sd*7)>.7?2.6:0);
+        if(r0<=0)break;if(r0<rw){rise+=L*smooth(0,rw,r0);break;}rise+=L;if(r0<P){rise+=1.2*(r0-rw)/lw;break;}rise+=1.2;rem-=P; }
+      const cl=rise>0?Math.min(3.5+rise,top):0;
+      h=(Math.max(ta,cl)+Math.min(Math.max(0,e-24)*(.28+.25*n2),95))*(.88+.24*n)*q.D; }
+    if(e>-12&&e<13)h+=fallen(x,s)*q.D; }
+  // The rocks standing in your lane are the biggest of those blocks: house-sized and angular.  The strip holds a plain shape for each: what you hit,
+  // what stops a bolt and what casts the shadow.  That shape is never drawn: the picture of the boulder stands at its near face (blockDims, draw()),
+  // on a low heap of rubble that is drawn.
+  for(const k of STACKS){ const ds=s-k[0];if(ds>16||ds<-20)continue;const cx=k[7]===undefined?(k[7]=canyonAt(k[0]).c+k[1]):k[7],ddx=x-cx;if(ddx>16||ddx<-16)continue;
+    const B=blockDims(k),dh=Math.hypot(ddx,ds+.85*B.b+3);                                                                                // where the picture's foot is
+    if(k[5]){ if(dh<k[2]*1.6)h=Math.max(h,3.6*(1-smooth(0,k[2]*1.6,dh))*(.5+vn(x*.7,s*.7)));continue; }                               // shot to pieces: a heap you can fly over
+    if(rv){ if(dh<B.w*.62)h=Math.max(h,2.2*(1-smooth(B.w*.2,B.w*.62,dh))*(.45+vn(x*.7,s*.7)));continue; }
+    const sk=k[0]|0,th=.6*(hsh(sk,1)-.5),ct=Math.cos(th),sn=Math.sin(th),u=(ddx*ct+ds*sn)/B.a,v=(-ddx*sn+ds*ct)/B.b,d=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.64);
+    if(d<1.1)h=Math.max(h,B.hm*(1+.12*u*(hsh(sk,7)*2-1))*(1-smooth(.84,1.1,d))); }
   return h; }
 function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const h0=H[j*w+i];let lit=1;                                              // walk toward the sun: does rock stand in the way?
     for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
     TRK.lit[j*w+i]=lit; } }
-function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,sh=TRK.lit,d=TRK.data;
+function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.lit,d=TRK.data;                    // what is drawn: heights and slopes of the drawn version, shadows cast by the real one
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
     d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
     d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; } }
 function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.data=new Float32Array(w*l*4);
-  for(const k of STACKS){k[4]=16;k[5]=0;}                                                                                    // every stack whole again: 16 hits each
+  for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+  TRK.Hr=TRK.H.slice();const cl=(v,a,b)=>v<a?a:v>b?b:v;
+  for(const k of STACKS){ if(k[7]===undefined)continue;const a0=cl(Math.floor((k[7]-17-x0)/m),0,w-1),a1=cl(Math.ceil((k[7]+17-x0)/m),0,w-1),b0=cl(Math.floor((k[0]-21)/m),0,l-1),b1=cl(Math.ceil((k[0]+17)/m),0,l-1);
+    for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true); }
   shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false; }
-// Rock can be shot.  A stack takes 16 hits, then comes down as rubble: its heights, its shadow and the picture are all redone.
-function breakStack(k){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cx=canyonAt(k[0]).c+k[1],cl=(v,a,b)=>v<a?a:v>b?b:v;k[5]=1;TRK.dirty=true;
-  const a0=cl(Math.floor((cx-k[2]*1.5-x0)/m)-1,0,w-1),a1=cl(Math.ceil((cx+k[2]*1.5-x0)/m)+1,0,w-1),b0=cl(Math.floor((k[0]-k[2]*1.5)/m)-1,0,l-1),b1=cl(Math.ceil((k[0]+k[2]*1.5)/m)+1,0,l-1);
-  for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+// Rock can be shot.  A block takes 16 hits.  Every fourth knocks a slab off the top; the last brings it down as rubble.  Each time its heights,
+// its cast shadow and the picture are redone for that patch of the strip.
+function patchStack(k){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cx=k[7],cl=(v,a,b)=>v<a?a:v>b?b:v,rr=16;TRK.dirty=true;
+  const a0=cl(Math.floor((cx-rr-x0)/m)-1,0,w-1),a1=cl(Math.ceil((cx+rr-x0)/m)+1,0,w-1),b0=cl(Math.floor((k[0]-rr-5)/m)-1,0,l-1),b1=cl(Math.ceil((k[0]+rr)/m)+1,0,l-1);
+  for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true);}
   const i0=cl(a0-2,0,w-1),i1=cl(a1+34,0,w-1),j0=cl(b0-2,0,l-1),j1=cl(b1+46,0,l-1);shadeRect(i0,i1,j0,j1);packRect(cl(i0-1,0,w-1),cl(i1+1,0,w-1),cl(j0-1,0,l-1),cl(j1+1,0,l-1));
   for(let lv=0;lv<3;lv++){ const f=1<<lv,p0=(i0-1>0?i0-1:0)>>lv,p1=Math.min((i1+1)>>lv,(w>>lv)-1),q0=(j0-1>0?j0-1:0)>>lv,q1=Math.min((j1+1)>>lv,(l>>lv)-1),pw=p1-p0+1,pl=q1-q0+1,o=new Float32Array(pw*pl*4);
     for(let q=q0;q<=q1;q++)for(let p=p0;p<=p1;p++){ const t=((q-q0)*pw+(p-p0))*4;for(let c=0;c<4;c++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=TRK.data[((q*f+v)*w+p*f+u)*4+c];o[t+c]=a/(f*f);} }
-    E.patchTrack(lv,p0,q0,pw,pl,o); }
-  const y=k[0]-TS();boom(cx,y,A-2,2.4);flash(cx,y,A-3,7,16,.8,1,.7,.68,.64,.9);flash(cx+3,y+2,A-5,5,12,1.1,1,.6,.58,.55,.7);for(let n=0;n<26;n++)spark(cx+R(-4,4),y+R(-4,4),R(2,k[3]),R(-16,16),R(-10,26),R(2,22),R(1.2,2.6),.9,.62,.6,.57,1.1);
-  G.score+=500;pop(cx,y,A+4,'+500',false);G.shake=Math.max(G.shake,.3);Snd.boom(false);if(++G.rocks%2===1)G.pk.push({x:clamp(cx,-12,12),y,z:A,t:0,k:nextCap()});
-  tell('rubble','Shoot a rock stack enough and it comes down. On the Moon the pieces fall slowly: one-sixth of Earth gravity.'); }
+    E.patchTrack(lv,p0,q0,pw,pl,o); } }
+// A piece of rock in flight.  vx, vy, vz are its speed over the ground (the ground itself goes by at SCROLL).
+function chunk(x,y,z,vx,vy,vz,size){ if(G.ch.length>=44)return;G.ch.push({x,y,z,vx,vy,vz,size,k:'abc'[(rnd()*3)|0],rot:R(0,360),spin:R(-150,150)*(size>3?.45:1),tb:R(0,6.28),tw:R(1.2,3.2),t:0,bn:0,rest:false,hp:size>2.2?2:0,fl:0}); }
+function shatter(c,i){ G.ch.splice(i,1);flash(c.x,c.y,c.z,c.size*1.2,14,.25,1,.75,.72,.68,1.1);
+  if(c.size>1.3)for(let n=0;n<3;n++)chunk(c.x+R(-1,1),c.y+R(-1,1),c.z+R(-.5,.5),c.vx+R(-9,9),c.vy+R(-8,14),c.vz+R(-2,5),c.size*R(.42,.58));
+  for(let n=0;n<8;n++)spark(c.x,c.y,c.z,R(-14,14),R(-20,10),R(-4,12),R(.6,1.3),.5,.62,.6,.57,1.2); }
+function slabOff(k){ const B=blockDims(k),top=B.h/(1-.07*k[6])*(1-.07*(k[6]-1)),cx=k[7],y=k[0]-TS()-.85*B.b,sd=rnd()<.5?-1:1;patchStack(k);
+  chunk(cx+sd*R(1,3),y+R(-1,2),top-R(1,3),sd*R(4,10),R(18,40),R(-1.5,3.5),R(3.6,5.2));                                                    // the slab itself, sliding off one side
+  for(let n=0;n<5;n++)chunk(cx+R(-4,4),y+R(-3,2),top-R(0,5),R(-11,11),R(0,46),R(-2,7),R(.9,2.1));
+  flash(cx,y-2,top,6,18,.5,1,.72,.7,.66,.9);for(let n=0;n<16;n++)spark(cx+R(-4,4),y+R(-4,2),top-R(0,6),R(-14,14),R(-12,22),R(-2,12),R(1.0,2.2),.8,.62,.6,.57,1.1);
+  G.score+=100;pop(cx,y,top+3,'+100',false);G.shake=Math.max(G.shake,.18);Snd.boom(false);
+  tell('rubble','Shoot a block and it loses a slab at a time. On the Moon the pieces fall slowly and bounce far: one-sixth of Earth gravity.'); }
+function breakStack(k){ const B=blockDims(k),cx=k[7],top=B.h;k[5]=1;patchStack(k);
+  const y=k[0]-TS()-.85*B.b;boom(cx,y,A-2,2.4);flash(cx,y,A-3,7,16,.8,1,.7,.68,.64,.9);flash(cx+3,y+2,A-5,5,12,1.1,1,.6,.58,.55,.7);for(let n=0;n<26;n++)spark(cx+R(-4,4),y+R(-4,4),R(2,top),R(-16,16),R(-10,26),R(2,22),R(1.2,2.6),.9,.62,.6,.57,1.1);
+  for(let n=0;n<3;n++)chunk(cx+R(-3,3),y+R(-2,2),R(3,top*.8),R(-13,13),R(16,42),R(0,6),R(3.2,4.8));                                          // what is left of it goes every way, and the big pieces come down slowly
+  for(let n=0;n<9;n++)chunk(cx+R(-4,4),y+R(-3,3),R(1,top),R(-16,16),R(-4,48),R(-1,9),R(.9,2.2));
+  G.score+=500;pop(cx,y,A+4,'+500',false);G.shake=Math.max(G.shake,.3);Snd.boom(false);if(++G.rocks%2===1)G.pk.push({x:clamp(cx,-12,12),y,z:A,t:0,k:nextCap()}); }
 function rockHit(x,y,dmg){ const sv=TS()+y;flash(x,y,A,3,16,.16,1,.8,.9,1,1.3);for(let n=0;n<3;n++)spark(x,y-1,A,R(-9,9),R(-26,-6),R(2,12),R(.5,1.1),.5,.7,.68,.64,1.2);
-  for(const k of STACKS){ if(k[5]||Math.abs(sv-k[0])>k[2]+3)continue;if(Math.abs(x-(canyonAt(k[0]).c+k[1]))>k[2]+2)continue;k[4]-=dmg;if(k[4]<=0)breakStack(k);return; } }
+  for(const k of STACKS){ if(k[5]||k[7]===undefined||Math.abs(sv-k[0])>11)continue;if(Math.abs(x-k[7])>10)continue;if(G.t-(k[8]||-9)>.3)k[4]-=dmg;                // a moment between slabs, whatever the guns, so it comes apart piece by piece
+    if(rnd()<.5)chunk(x+R(-1,1),y-1,A+R(-1,2),R(-9,9),R(-26,-5),R(1,7),R(.5,1.0));                                                         // chips come back off the face toward you
+    if(k[4]<=0)breakStack(k);else{ const st=4-Math.ceil(k[4]/4);if(st>(k[6]||0)){k[6]=st;k[8]=G.t;slabOff(k);} } return; } }
+function litAt(x,s){ const L=TRK.lit;if(!L)return 1;const w=TRK.w,l=TRK.l,m=TRK.mpt,i=clamp(Math.round(x/m+w/2-.5),0,w-1),j=clamp(Math.round(s/m-.5),0,l-1);return L[j*w+i]; }   // is this spot of the strip in the sun?
 function trkH(x,s){ const H=TRK.H;if(!H)return 0;const w=TRK.w,l=TRK.l,m=TRK.mpt,u=clamp(x/m+w/2-.5,0,w-1.001),v=clamp(s/m-.5,0,l-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*w+i;
   return (H[k]*(1-fu)+H[k+1]*fu)*(1-fv)+(H[k+w]*(1-fu)+H[k+w+1]*fu)*fv; }
 // the clear part of the floor at s, for things that fly themselves
@@ -321,6 +367,8 @@ function update(dt){
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
   // our rounds
   for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;if(!gone&&trkH(s.x,TS()+s.y)>A-1){gone=true;rockHit(s.x,s.y,s.d||1);}
+    if(!gone)for(let j=G.ch.length-1;j>=0;j--){ const c=G.ch[j];if(c.rest||c.size<1.6||c.y<s.py-2||c.y>s.y+2||Math.abs(c.x-s.x)>c.size*.5+.6||Math.abs(c.z-A)>c.size*.5+1.4)continue;     // a bolt meets rock in flight
+      gone=true;c.fl=.06;flash(s.x,c.y-1,A,2.6,14,.14,1,.8,.9,1,1.2);if(--c.hp<0||c.size<2.4){shatter(c,j);G.score+=20;}else{c.vy+=7;c.vz+=1.5;c.spin+=R(-60,60);} break; }
     for(let j=0;j<G.en.length&&!gone;j++){ const e=G.en[j];if(e.hp<=0||e.y>134||(!e.heavy&&(e.z>A+7||e.kind==='flip'&&e.st>0&&e.st<3)))continue;   // out of reach while it is above you or turning
       if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;if(e.heavy){const d=e.st<2?0:e.jaw>.5?2:1;if(e.bud>=d&&d>0){e.bud-=d;e.hp-=d;e.flash=.03;}}else{e.hp-=s.d;e.flash=.07;}G.landed++;Snd.hit();
         for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
@@ -380,6 +428,19 @@ function update(dt){
       for(const e of G.en){ const dx=e.x-gx,dy=e.y-gy,rr=e.r+1.6;if(dx*dx+dy*dy<rr*rr){e.hp-=(e.heavy?14:40)*dt;e.flash=.05;} }
       for(let i=G.es.length-1;i>=0;i--){ const s=G.es[i],dx=s.x-gx,dy=s.y-gy;if(dx*dx+dy*dy<5){G.es.splice(i,1);flash(gx,gy,A+.3,3,4,.14,2,1,.9,.7,2);} } } }
   // fragments: straight lines, then a slow lunar fall (1.62 m/s2)
+  // rock in flight: one-sixth gravity, so it turns slowly and comes down in long arcs, and it bounces on whatever the strip says is under it
+  for(let i=G.ch.length-1;i>=0;i--){ const c=G.ch[i];c.t+=dt;c.fl=Math.max(0,c.fl-dt);
+    if(c.rest)c.y-=SCROLL*dt;
+    else { c.vz-=1.62*dt;c.x+=c.vx*dt;c.y+=(c.vy-SCROLL)*dt;c.z+=c.vz*dt;c.rot+=c.spin*dt;c.tb+=c.tw*dt;
+      const sv=TS()+c.y,g=trkH(c.x,sv)+c.size*.3;
+      if(c.z<g){ const nx=(trkH(c.x-1.5,sv)-trkH(c.x+1.5,sv))/3,ny=(trkH(c.x,sv-1.5)-trkH(c.x,sv+1.5))/3,nl=Math.hypot(nx,ny,1),ux=nx/nl,uy=ny/nl,uz=1/nl,vn_=c.vx*ux+c.vy*uy+c.vz*uz;c.z=g;
+        if(vn_<0){ c.vx=(c.vx-1.42*vn_*ux)*.7;c.vy=(c.vy-1.42*vn_*uy)*.7;c.vz-=1.42*vn_*uz;c.spin=c.spin*.6+R(-40,40);c.bn++;                    // it keeps well under half its speed off the ground
+          if(vn_<-2){ for(let n=0;n<(c.size>2.5?7:3);n++)spark(c.x+R(-1,1),c.y+R(-1,1),g,R(-5,5),R(-5,5),R(1.5,6),R(.7,1.5),.35,.62,.6,.57,.9);        // dust thrown out in arcs: there is no air for it to hang in
+            if(c.size>2.5)G.hits.push({t:G.t,x:c.x,yw:c.y+G.scroll,r:c.size*.3}); }
+          if(c.bn>4||Math.hypot(c.vx,c.vy,c.vz)<1.6)c.rest=true; } } }
+    if(c.y<-46||c.t>10||Math.abs(c.x)>70){G.ch.splice(i,1);continue;}
+    if(!c.rest&&c.size>=2.6&&h.alive&&G.inv<=0&&G.over<=0&&Math.abs(c.z-A)<c.size*.42+1&&Math.hypot(c.x-h.x,(c.y-h.y)*.8)<c.size*.42+2){               // a slab at your height is still rock
+      hurt();shatter(c,i);G.shake=Math.max(G.shake,.3);tell('slab','A slab in flight is still rock. Shoot it to pieces or go round it.'); } }
   for(let i=G.sp.length-1;i>=0;i--){ const s=G.sp[i];s.t+=dt;if(s.t>s.life||s.z<.3){G.sp.splice(i,1);continue;}
     s.vz-=1.62*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.z+=s.vz*dt; }
   for(let i=G.fl.length-1;i>=0;i--){ const f=G.fl[i];f.t+=dt;if(f.t>f.life){G.fl.splice(i,1);continue;}if(f.world)f.y-=SCROLL*dt; }
@@ -401,6 +462,7 @@ function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
   for(const e of G.en){ if(e.y<30&&e.y>-8&&Math.abs(e.x-h.x)<e.r+4)push+=(e.x>h.x?-1:1)*12; }
   for(const p of G.pk)if(p.y<42&&p.y>-6&&Math.abs(push)<4)tx=p.x;
   for(const e of G.en)if(e.kind==='flip'&&(e.st===2||e.st===3)&&Math.abs(e.x-h.x)<5)push+=(e.x>h.x?-1:1)*18;                    // one lining up on you: keep moving
+  for(const c of G.ch)if(!c.rest&&c.size>=2.6&&c.y>h.y-4&&c.y<h.y+46&&Math.abs(c.z-A)<c.size*.5+3&&Math.abs(c.x-h.x)<c.size*.5+4.5)push+=(c.x>h.x?-1:1)*16;        // a slab coming down in its way
   const bs=G.boss;if(bs&&bs.beams){ let bx=null,bd=1e9;for(const x_ of LANE)if(!bs.beams.some(q=>q.x===x_)){const d=Math.abs(x_-h.x);if(d<bd){bd=d;bx=x_;}}if(bx!=null){tx=bx;push=0;} }   // the bar: go to a lane it has not marked
   if(bs&&bs.mark&&Math.abs(h.x-bs.mark.x)<8)push+=(h.x>=bs.mark.x?1:-1)*(h.x>9?-1:h.x<-9?-1:1)*20;                            // the mouth: get off the ring
   for(const o of G.orb){ const t_=(o.z-A)/Math.max(-o.vz,1),px=o.x+o.vx*t_-h.x,py=o.y+o.vy*t_-h.y;if(Math.abs(px)<7&&Math.abs(py)<9)push+=(px>0?-1:1)*18; }
@@ -414,7 +476,7 @@ function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
 
 // ------------------------------------------------------------------ draw
 const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex:'hero_shadow.png',sprites:[],shadows:[],scars:[]};
-const pool=[];for(let i=0;i<24;i++)pool.push({tex:'',x:0,y:0,z:0,size:1,roll:0,gain:1,alpha:1,add:0});
+const pool=[];for(let i=0;i<72;i++)pool.push({tex:'',x:0,y:0,z:0,size:1,roll:0,gain:1,alpha:1,add:0});
 const shp=[];for(let i=0;i<12;i++)shp.push({x:0,y:0,alt:A,half:3,hero:false,aspect:1});
 const scp=[];for(let i=0;i<8;i++)scp.push({x:0,y:0,r:1,k:1});
 function foeTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return e.type+(el<10?'_e6.png':el<19?'_e14.png':el<29?'_e24.png':'_e34.png'); }   // the frame rendered nearest the angle we see it from
@@ -473,12 +535,17 @@ function draw(){
         if(g[3]!==0)E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }
       if(e.y>150)E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                         // its lamp shows as a point of light long before the craft does
       if(e.y<170){ const tz=e.z+(F.tip[2]||0);E.glow(e.x+F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,.04,1,.22,1.5); } } }   // wingtip lights: red on its left, green on its right
+  for(const k of STACKS){ if(k[5]||k[7]===undefined||n>=pool.length)continue;const y=k[0]-TS();if(y<-44||y>330)continue;                       // the standing blocks: each picture stands just in front of its plain shape in the strip
+    const B=blockDims(k),s=pool[n++];s.tex='block_'+k[9]+'.png';s.size=B.h/B.P.fill;s.x=k[7];s.y=y-.85*B.b;s.z=B.h*.5-.6;s.roll=((k[0]|0)%2?1:-1)*1.5*(k[6]||0);s.bank=0;s.bankK=.8;s.squash=1;s.gain=.38*(.3+.7*litAt(k[7],k[0]));s.alpha=1;s.add=G.t-(k[8]||-9)<.07?.2:0;sp.push(s); }
+  for(const c of G.ch){ if(n>=pool.length)break;if(c.y>250)continue;const s=pool[n++];s.tex='rock_'+c.k+'.png';s.x=c.x;s.y=c.y;s.z=c.z;s.size=c.size*1.25;s.roll=c.rot;s.bank=0;s.bankK=.8;     // rock in flight: it turns, and its outline changes as it tumbles
+    s.squash=c.rest?.8:.78+.22*Math.cos(c.tb);s.gain=.38*(c.z>16?1:.3+.7*litAt(c.x,TS()+c.y));s.alpha=1;s.add=c.fl>0?.25:0;sp.push(s);
+    if(c.size>2.5&&ns<12){const d=shp[ns++];d.x=c.x;d.y=c.y;d.alt=Math.max(.5,c.z-trkH(c.x,TS()+c.y));d.half=c.size*.5;d.hero=false;d.aspect=1;sh.push(d);} }
   for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4),tx=s.x-s.vx*(s.y-t0)/420,w=s.d>1?1.5:1;      // laser bolts: white-hot core in a cyan sheath, heavier at higher power
     E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.50*w,2,.10,.55,1,1.6*f);E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.12*w,2,.75,.95,1,9.0*f);}
   if(h.alive){ const fl=G.shFl*2.6;
     if(G.shield>0||G.shFl>0)E.glow(h.x,h.y+.6,A+.3,21,.86,0,5,.30,.72,1,(G.shield>0?.055+.012*G.shield:0)+fl);                // the shield: faint at rest, bright where it has just been struck
     if(G.barrier>0)E.glow(h.x,h.y+.6,A+.3,27,.86,0,5,.70,.52,1,(G.barrier<2?.22*(.5+.5*Math.sin(G.t*18)):.24)+fl);         // the barrier flickers as it runs out
-    if(G.over>0){const q=G.over<1.5?.5+.5*Math.sin(G.t*22):1;E.glow(h.x,h.y,A+.3,22,1,0,1,1,.80,.35,.14*q);E.glow(h.x,h.y,A+.3,10+.5*Math.sin(G.t*9),1,G.t*40,3,1,.84,.42,1.0*q);E.glow(h.x,h.y+1.5,A+.3,5,1,G.t*90,2,1,.9,.6,.3*q);}
+    if(G.over>0){const q=G.over<1.5?.5+.5*Math.sin(G.t*22):1;E.glow(h.x,h.y,A+.3,24,1,0,1,1,.80,.35,.10*q);E.glow(h.x,h.y,A+.3,13.5+.5*Math.sin(G.t*9),1,0,3,1,.80,.36,.5*q);}
     if(G.guard>0)for(let k_=0;k_<3;k_++){ const a=G.t*2.7+k_*2.094,gx=h.x+8*Math.cos(a),gy=h.y+7*Math.sin(a),q=G.guard<3?.5+.5*Math.sin(G.t*16):1;
       E.glow(gx,gy,A+.3,2.0,1,G.t*140,2,1,.88,.66,1.5*q);E.glow(gx,gy,A+.3,3.2,1,0,3,1,.8,.5,.5*q);E.rib(gx+2.6*Math.sin(a),gy-2.3*Math.cos(a),A+.3,gx,gy,A+.3,.5,0,1,.8,.5,1.6*q); } }
   for(const s of G.es){ const l=Math.hypot(s.vx,s.vy)||1;
@@ -621,9 +688,9 @@ async function boot(saved){
     E=Flight.create(cv,{preserve:location.hash==='#film',gx:176,gy:600});
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
-    const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png'];
+    const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
     for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205,dNear:4},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,rock:'cliff.jpg',ground:{gain:.205,dNear:4,rockSpan:44},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
   buildTrack();E.setTrack(TRK);
   reset();G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('start').textContent='TAP TO LAUNCH';

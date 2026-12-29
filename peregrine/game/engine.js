@@ -55,8 +55,11 @@ uniform vec3 uSunTex,uGround; uniform float uCamH,uAmb,uSMax,uExp;
 uniform vec4 uShA[12]; uniform vec4 uShB[12]; uniform int uShN;
 uniform vec4 uScar[8]; uniform int uScarN;
 uniform sampler2D uTrk; uniform vec4 uTrkP;
+uniform sampler2D uRock; uniform vec2 uRockP;                        // rock picture: 1/metres it spans, on
 out vec4 fragColor;
 float dec(float e){ float q=e*2.-1.; return sign(q)*q*q*uSMax; }
+float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float vn2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
 void main(){
   vec2 base=vec2(dot(vRel,uLt),dot(vRel,uLp));
   vec2 sl=vec2(0.); float sh=1.,alb=1.;
@@ -72,10 +75,18 @@ void main(){
   // and steep faces show layered rock instead of dust.  In shadow, light bounced off the sunlit wall fills in.
   float bounce=0.;
   if(uTrkP.w>0.){ vec4 tk=texture(uTrk,vec2(vRel.x*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y));
-    float steep=smoothstep(.55,1.5,length(tk.gb));
+    float sl1=length(tk.gb),steep=smoothstep(.55,1.5,sl1);
+    vec2 tp=vec2(vRel.x,uTrkP.z+vRel.y);                                   // metres across and along the strip, so the rock's markings stay on the rock
+    // Rock faces, after the layered walls of Hadley Rille: a straight-on picture of stacked lava layers is laid on every steep face,
+    // across by distance along the strip and up by height, so its layers lie level and stay on the rock.  Far off it runs together.
+    float rock=.9+.2*vn2(tp*.05);
+    if(uRockP.y>0.){ float hs=textureLod(uTrk,vec2(vRel.x*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y),1.6).r;       // height read coarsely, so the layers run in long level lines and do not kink at every cell
+      float rl=dot(texture(uRock,vec2((tp.x+tp.y)*uRockP.x,hs*uRockP.x)).rgb,vec3(.3333));
+      rock*=mix(1.,clamp(rl*2.,.42,1.6),smoothstep(520.,170.,length(vRel))); }
+    float tal=smoothstep(.22,.5,sl1)*(1.-steep);                           // rubble slopes: dust with blocks in it, speckled
     sl=sl*(1.+1.4*steep)+vec2(dot(tk.gb,uLt),dot(tk.gb,uLp));              // bare rock is rougher than dust
     sh=min(sh,tk.a); bounce=.10*(1.-tk.a)+.02*steep;
-    alb*=mix(1.,.74+.5*alb*alb,steep); }                                   // and patchier: darker faces, brighter fresh breaks
+    alb*=mix(1.+tal*(.08+.34*(vn2(tp*.8)-.5)),rock*(.70+.4*alb*alb),steep); }
   alb*=1.+.55*smoothstep(.0,.25,vFar);
   // fresh impact scars: a dark-floored pit with a bright thrown-out apron (the ground reacts)
   for(int i=0;i<uScarN;i++){ vec2 q=(vRel-uScar[i].xy)/uScar[i].z; float r=length(q);
@@ -290,7 +301,7 @@ function create(canvas,opt){
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    const w=repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);
+    const w=repeat==='mirror'?gl.MIRRORED_REPEAT:repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);   // 'mirror': a picture that was not made to tile still joins up with itself
     if(ANISO&&repeat)gl.texParameterf(gl.TEXTURE_2D,ANISO.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     tex[name]=t;res(t);};im.onerror=()=>rej(new Error('Could not load '+url));im.src=url;});}
   const bind=(unit,t,loc)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,unit);};
@@ -359,6 +370,7 @@ function create(canvas,opt){
     const A=o.assets||'assets/';meta=o.meta||meta;Object.assign(G,o.ground||{});
     const jobs=[loadTex('ta0',A+o.tiles[0]+'_a.'+o.tileExt,true),loadTex('tb0',A+o.tiles[0]+'_b.'+o.tileExt,true),loadTex('ta1',A+o.tiles[1]+'_a.'+o.tileExt,true),loadTex('tb1',A+o.tiles[1]+'_b.'+o.tileExt,true)];
     (o.sprites||[]).forEach(n=>jobs.push(loadTex(n,A+n,false)));
+    if(o.rock)jobs.push(loadTex('rock',A+o.rock,'mirror'));                 // a straight-on picture of a layered cliff, laid on every steep face of the level's relief
     let done=0;jobs.forEach(j=>j.then(()=>{done++;o.progress&&o.progress(done/jobs.length);}));
     await Promise.all(jobs);
     for(let i=0;i<5;i++){invT[i]=1/G.T[i];const m=meta[(i===1||i===3)?1:0];hA[i]=G.T[i]*G.amp[i]*(m.hmax-m.hmin);hB[i]=G.T[i]*G.amp[i]*m.hmin;}
@@ -397,6 +409,7 @@ function create(canvas,opt){
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
     if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/G.dNear)/GY/trk.mpt);}
     else{bind(5,tex.ta0,u.uTrk);gl.uniform4f(u.uTrkP,0,0,0,0);gl.uniform1f(u.uTrkK,1);}
+    bind(6,tex.rock||tex.ta0,u.uRock);gl.uniform2f(u.uRockP,1/(G.rockSpan||18),tex.rock?1:0);
     const shs=S.shadows,ns=Math.min(12,shs.length);
     for(let i=0;i<ns;i++){const s=shs[i],k=s.alt/Math.tan(el),x=s.x+Lt[0]*k,y=s.y-cam.y+Lt[1]*k,pen=s.alt*.0093/Math.sin(el),j=i*4;
       if(s.hero){shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.log2(Math.max(pen/(2*s.half)*256,1));shB[j]=1;shB[j+1]=0;shB[j+2]=1;shB[j+3]=1;}
