@@ -17,7 +17,7 @@ const R=(a,b)=>a+(b-a)*rnd();
 let E=null,W=390,H=844,DPR=1,scale=1,frameAvg=16;
 
 const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:4,hullMax:4,shield:3,shieldMax:5,pow:1,rapid:false,fast:false,barrier:0,guard:0,over:0,shFl:0,lab:null,labT:0,dropI:0,kc:0,inv:0,shake:0,kills:0,fired:0,landed:0,
-  hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true},
+  hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true},
   en:[],sh:[],es:[],sp:[],fl:[],sc:[],pk:[],pops:[],hits:[],ch:[],ev:[],evI:0,boss:null,toast:null,toastT:0,told:{},endT:0,auto:false,firing:false,paused:false};
 
 // ------------------------------------------------------------------ sound (all synthesised; original cues and loop)
@@ -107,7 +107,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
 
 function reset(){ if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
-  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
+  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
 // ------------------------------------------------------------------ effects
 function flash(x,y,z,size,grow,life,kind,r,g,b,gain,world){G.fl.push({x,y,z,size,grow,t:0,life,kind,r,g,b,gain,world:!!world,roll:R(0,90)});}
@@ -353,6 +353,7 @@ function update(dt){
     h.vy+=((h.y-oy)/Math.max(dt,1e-4)-h.vy)*(1-Math.exp(-dt/.14));
     const vx=(h.x-ox)/Math.max(dt,1e-4);h.vx+=(vx-h.vx)*(1-Math.exp(-dt/.09));
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
+    if(!h.pose){h.roll=h.bank*1.15;h.pitch=clamp(h.vy*.16,-5,5);h.yaw=clamp(h.vx*.28,-7,7);}                    // attitude of the solid ship, degrees (right wing down, nose up, nose right); set h.pose to steer it from elsewhere
     { const gs=TS()+h.y,hl=trkH(h.x-2.6,gs),hr=trkH(h.x+2.6,gs),hc=Math.max(trkH(h.x,gs),trkH(h.x,gs+2.5));
       if(hc>A-1.8)crash();                                                                        // rock dead ahead of the nose: the ship is lost and the level starts again
       else if(Math.max(hl,hr)>A-1.8){ const dir=hl>hr?1:-1;                                         // a wingtip on rock: it shoves you toward open ground and costs a shield cell
@@ -477,7 +478,8 @@ function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
   h.tx=clamp(h.tx+clamp(want-h.tx,-40*dt,40*dt),-BX,BX);h.ty=6+4*Math.sin(G.t*.7); }
 
 // ------------------------------------------------------------------ draw
-const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex:'hero_shadow.png',baseY:-57,sprites:[],shadows:[],scars:[]};
+const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex:'hero_shadow.png',baseY:-57,sprites:[],shadows:[],scars:[],meshes:[]};
+const SHIP={mesh:'ship',x:0,y:0,z:0,roll:0,pitch:0,yaw:0,scale:1,gain:.5,tint:[.55,.95,1.75],sun:1,glow:1},TRIM=9;                                  // the solid ship of the chase views; it flies a little nose-up (and, on its side, a little into the turn), which shows its back or belly to the camera
 const pool=[];for(let i=0;i<72;i++)pool.push({tex:'',x:0,y:0,z:0,size:1,roll:0,gain:1,alpha:1,add:0});
 const shp=[];for(let i=0;i<12;i++)shp.push({x:0,y:0,alt:A,half:3,hero:false,aspect:1});
 const scp=[];for(let i=0;i<8;i++)scp.push({x:0,y:0,r:1,k:1});
@@ -491,17 +493,21 @@ function aimCam(sk){ const v=VIEWS[G.view],h=G.hero;
 function draw(){
   const h=G.hero;S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
   const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);
-  E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;
+  E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;S.meshes.length=0;
   if(h.alive){ const blink=G.inv>0&&((G.t*12)|0)%2?.45:1,hb=-h.bank*.9;                                   // one generated picture; the shader banks it, so there are no frames to step between
-    let s=pool[n++];s.squash=1;s.tex='hero.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=hb;s.bankK=.8;s.gain=.95;s.alpha=blink;s.add=0;sp.push(s);
-    if(vw){s.tex='hero_chase.png';s.size=14.7;s.gain=.5;s.squash=.62;s.bank=0;s.roll=hb*1.1-CAM.roll;}                              // trial view: the picture from behind, rolled as a card
-    const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
+    let s=pool[n++];s.squash=1;s.tex='hero.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=hb;s.bankK=.8;s.gain=.95;s.alpha=blink;s.add=0;if(!vw)sp.push(s);
+    else{ n--;const m=SHIP;m.x=h.x;m.y=h.y;m.z=h.z;m.roll=h.roll;m.pitch=h.pitch+TRIM;m.yaw=h.yaw+TRIM*1.5*Math.sin(h.roll*.01745);m.gain=.5*blink;m.glow=blink;                     // chase views: a real solid model
+      const lt=.4+.6*litAt(h.x,TS()+h.y);m.sun+=(lt-m.sun)*.12;S.meshes.push(m); }
+    const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;d.widen=1;if(vw){const a=h.roll*.01745;d.widen=1/Math.max(.14,Math.abs(Math.cos(a)-.99*Math.sin(a)));}sh.push(d);   // rolled, the ship throws a narrower or wider shadow (sun low on the left)
     // three engines in a row: a white-blue core inside a wider blue plume, with a flare at each nozzle.
     // The plumes stretch when you push forward and shorten when you fall back.
     const thr=clamp(1+h.vy/34,.55,1.7),fl=1+.13*Math.sin(G.t*47)+.08*Math.sin(G.t*113+1);
     // The nozzles are where the picture shows them (1.37 m apart, 3.65 m down the card), and they follow the bank.
     const cb=Math.cos(hb*.01745),sb=Math.sin(hb*.01745);
-    for(let k=-1;k<=1;k++){const u=vw?-1.84*cb+k*1.4*sb:-3.65+k*1.37*sb*.8,ex=h.x+k*1.37*cb+(vw?1.84*sb:0),ey=h.y+u*(vw?.12:.329)-.4,ez=h.z+u*(vw?.99:.944),L=(k?6.0:7.4)*thr*fl*(vw?.8:1),sw=h.vx*.03,ek=vw?.42:1;
+    if(vw)for(const q of E.mesh.ship.engines){ const c=q[0]?1:1.2,L=(q[0]?3.4:4.2)*thr*fl,a=E.meshAt(SHIP,q[0],q[1]+.05,q[2]),b=E.meshAt(SHIP,q[0],q[1]-L,q[2]),b2=E.meshAt(SHIP,q[0],q[1]-L*1.7,q[2]),g=E.meshAt(SHIP,q[0],q[1]-.35,q[2]);      // plumes leave the real nozzles, along the ship's own axis
+      E.rib(a[0],a[1],a[2],b2[0],b2[1],b2[2],1.0*c,1,.16,.40,1,.30*fl);E.rib(a[0],a[1],a[2],b[0],b[1],b[2],.42*c,1,.55,.82,1,.60*fl);
+      E.glow(g[0],g[1],g[2],3.6,1,0,1,.15,.42,1,.11*fl);E.glow(g[0],g[1],g[2],1.5,1,0,1,.5,.8,1,.16*fl); }
+    else for(let k=-1;k<=1;k++){const u=-3.65+k*1.37*sb*.8,ex=h.x+k*1.37*cb,ey=h.y+u*.329-.4,ez=h.z+u*.944,L=(k?6.0:7.4)*thr*fl,sw=h.vx*.03,ek=1;
       E.rib(ex,ey,ez,ex-sw*1.5,ey-L*1.55,ez-.55,k?.9:1.05,1,.20,.42,1,1.05*fl*ek);
       E.rib(ex,ey,ez,ex-sw,ey-L,ez-.4,k?.30:.36,1,.72,.90,1,3.6*fl*ek);
       E.glow(ex,ey-.1,ez,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl*ek);E.glow(ex,ey-.3,ez,4.4,1,0,1,.25,.5,1,.55*fl*ek);}
@@ -697,9 +703,9 @@ async function boot(saved){
     E=Flight.create(cv,{preserve:location.hash==='#film',gx:176,gy:600});
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
-    const sprites=['hero.png','hero_chase.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
+    const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
     for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,rock:'cliff.jpg',ground:{gain:.205,dNear:4,rockSpan:44},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,rock:'cliff.jpg',meshes:['ship'],ground:{gain:.205,dNear:4,rockSpan:44},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
   buildTrack();E.setTrack(TRK);
   reset();G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('start').textContent='TAP TO LAUNCH';

@@ -65,7 +65,7 @@ def plan_d2(x, y):
     """Signed distance to the full (mirrored) planform; negative inside."""
     ax = np.abs(x)
     # the half polygon is closed along the centreline; distance to that closing edge must not count
-    half = np.vstack([PLAN, [[-0.5, -5.75], [-0.5, 4.70]]])
+    half = np.vstack([PLAN, [[-0.5, PLAN[-1, 1]], [-0.5, PLAN[0, 1]]]])
     return sd_polygon(ax, y, half)
 
 
@@ -113,3 +113,20 @@ RIDGE_ZS = 0.82                      # ridges are a little flattened
 ENGINES = [(0.0, 0.20, Y_TAIL_C, 0.56), (-1.68, 0.21, Y_TAIL_S, 0.50), (1.68, 0.21, Y_TAIL_S, 0.50)]   # x, z, y of the face, radius
 GUN_X, GUN_Y0, GUN_Y1 = 2.62, 0.2, 2.35       # wing-root cannon fairings
 CANOPY = (1.55, 3.75)                         # y range of the glass
+
+
+# ---------------- the real-time model: the same ship, its outline and engines moved to where the approved picture has them ----------------
+GAME_PLAN = np.array([
+    [0.00, 4.55], [0.24, 5.00], [0.56, 7.05], [0.80, 6.40], [1.22, 4.60], [1.55, 3.20], [2.05, 2.15],     # notch, prong, chine
+    [6.30, -2.55], [6.55, -4.20],                                                                        # wingtip
+    [4.80, -3.30], [3.45, -2.72], [2.80, -3.85],                                                         # sawtooth trailing edge
+    [2.10, -4.50], [0.78, -4.50], [0.74, -4.80], [0.00, -4.80]])
+GAME_ENGINES = [(0.0, 0.18, -4.80, 0.60), (-1.46, 0.14, -4.50, 0.68), (1.46, 0.14, -4.50, 0.68)]          # x, z, y of the face, radius
+GAME_NOZ = 0.50                                                                                           # how far a nozzle sticks out
+GAME_GUN_X = 2.74
+
+
+def use_game():
+    global PLAN, RIDGE
+    PLAN = GAME_PLAN
+    RIDGE = RIDGE.copy(); RIDGE[2:, 0] = [0.98, 1.24, 1.44, 1.46, 1.46]

@@ -11,3 +11,4 @@ Small snippets for `toolkit/clip.mjs`, which films the playable frame by frame. 
   `PAGE=peregrine/game/index.html OUT=<dir> W=584 H=1264 SETUP=peregrine/tests/rock_setup.js EACH=peregrine/tests/rock_each.js node toolkit/clip.mjs 3.9 4.6`
 
 Then `ffmpeg -framerate 30 -i <dir>/f_%04d.jpg -c:v libx264 -pix_fmt yuv420p clip.mp4`. Film at 60 frames a second and play at 30 for slow motion.
+- The solid ship in the chase view: eight attitudes, one a frame (`ship3d_sheet_*.js`, `clip.mjs 22.6 0.268`), and a weave, a full roll and a hold on its side (`ship3d_clip_*.js`, `clip.mjs 21.5 8`).

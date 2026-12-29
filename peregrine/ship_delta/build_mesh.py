@@ -1,4 +1,5 @@
-"""Delta fighter airframe: signed-distance shapes -> marching cubes. usage: build_mesh.py <voxel> <out.npz>"""
+"""Delta fighter airframe: signed-distance shapes -> marching cubes. usage: build_mesh.py <voxel> <out.npz> [game]
+'game' adds round engine barrels that stand proud above and below, for the real-time model (see game_mesh.py)."""
 import sys, time
 import numpy as np
 from skimage import measure
@@ -6,10 +7,14 @@ from geom import *
 
 vox = float(sys.argv[1]) if len(sys.argv) > 1 else 0.04
 out = sys.argv[2] if len(sys.argv) > 2 else 'mesh.npz'
+GAME = len(sys.argv) > 3 and sys.argv[3] == 'game'
+if GAME:
+    import geom; geom.use_game(); from geom import *
+    ENGINES, GUN_X, Y_TAIL_C, Y_TAIL_S = GAME_ENGINES, GAME_GUN_X, GAME_ENGINES[0][2], GAME_ENGINES[1][2]
 t0 = time.time()
 xs = np.arange(-2 * vox, 7.0, vox, dtype=np.float32)
 ys = np.arange(-6.3, 7.45, vox, dtype=np.float32)
-zs = np.arange(-0.85, 1.35, vox, dtype=np.float32)
+zs = np.arange(-1.0 if GAME else -0.85, 1.35, vox, dtype=np.float32)
 X, Y, Z = np.meshgrid(xs, ys, zs, indexing='ij')
 print('grid', X.shape, round(X.size / 1e6, 1), 'M')
 
@@ -79,15 +84,22 @@ d_g = np.sqrt((ax - GUN_X) ** 2 + (Y - py) ** 2 + ((Z - gz) / 0.8) ** 2) - 0.17
 d = smin(d, d_g.astype(np.float32), 0.16)
 del d_g, py
 
+if GAME:
+    for (ex, ez, ey, er) in ENGINES[::2]:                 # a barrel round each engine, tapering into the body, and a belly keel under it
+        y0 = ey + (3.0 if ex else 2.5)
+        rad = np.sqrt((ax - ex) ** 2 + (Z - ez) ** 2)
+        d_b = np.maximum(rad - er - 0.05 * np.clip((Y - ey) / 2.0, 0, 1), Y - y0 + 0.9 * np.clip(rad - er + 0.35, 0, None))
+        d = smin(d, d_b.astype(np.float32), 0.05)
+    del rad, d_b
 # ---- flat engine faces ----
-cut = np.where(ax < 0.84, Y_TAIL_C - Y, Y_TAIL_S - Y).astype(np.float32)
+cut = np.where(ax < (0.76 if GAME else 0.84), Y_TAIL_C - Y, Y_TAIL_S - Y).astype(np.float32)
 d = smax(d, cut, 0.03)
 # shallow wells for the three nozzles
 for (ex, ez, ey, er) in ENGINES:
     if ex < 0:
         continue
     rad = np.sqrt((ax - ex) ** 2 + (Z - ez) ** 2)
-    well = np.maximum(rad - er * 0.86, np.abs(Y - ey) - 0.22)
+    well = np.maximum(rad - er * (0.90 if GAME else 0.86), np.abs(Y - ey) - 0.22)
     d = smax(d, -well.astype(np.float32), 0.025)
     del rad, well
 

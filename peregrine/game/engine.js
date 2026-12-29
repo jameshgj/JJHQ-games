@@ -106,7 +106,7 @@ void main(){
     vec2 q=vRel-uShA[i].xy; float s=uShA[i].z,k;
     if(abs(q.x)>s*2.2||abs(q.y)>s*2.2) continue;
     q=vec2(q.x*uShB[i].x+q.y*uShB[i].y,-q.x*uShB[i].y+q.y*uShB[i].x);
-    if(uShB[i].w>.5){ vec2 t=q/(2.*s)+.5; t.y=1.-t.y; k=textureLod(uShTex,t,uShA[i].w).r*step(abs(t.x-.5),.5)*step(abs(t.y-.5),.5); }
+    if(uShB[i].w>.5){ vec2 t=vec2(q.x*uShB[i].z,q.y)/(2.*s)+.5; t.y=1.-t.y; k=textureLod(uShTex,t,uShA[i].w).r*step(abs(t.x-.5),.5)*step(abs(t.y-.5),.5); }
     else { float e=length(q/vec2(s,s*uShB[i].z)); k=smoothstep(1.+uShA[i].w,1.-uShA[i].w,e); }
     shd*=1.-k;
   }
@@ -172,6 +172,40 @@ void main(){
   vec4 t=texture(uTex,vUV); if(t.a<.03) discard;
   vec3 lin=uHdr*pow(t.rgb,vec3(2.2))*uGain+uAdd;
   fragColor=vec4(lin*t.a*uExp,t.a)*uAlpha;
+}`;
+// Solid craft: real triangles at any attitude.  Three pictures of the craft (from above, from below, from behind) sit side by side in one texture and are
+// laid on along the craft's own axes, whichever way each face points, so no unwrapping is needed.
+const MESH_VS=`#version 300 es
+precision highp float;
+layout(location=0) in vec4 aP; layout(location=1) in vec4 aN;
+uniform mat4 uV,uP; uniform mat3 uM; uniform vec3 uC; uniform float uR;
+out vec3 vO,vN,vNO,vW; flat out int vPart;
+void main(){ vO=aP.xyz*uR; vPart=int(aP.w*32767.+.5); vNO=aN.xyz; vN=uM*aN.xyz; vW=uM*vO+uC; gl_Position=uP*(uV*vec4(vW,1.)); }`;
+const MESH_FS=FS_HEAD+`
+in vec3 vO,vN,vNO,vW; flat in int vPart;
+uniform sampler2D uTex; uniform vec4 uBox[3],uCell[3]; uniform vec3 uSun,uAdd,uGlowC,uTint; uniform float uSunK,uGain,uGlow,uExp,uHdr;
+out vec4 fragColor;
+vec3 art(int i,vec2 p,vec2 dx,vec2 dy){ vec2 k=uCell[i].zw*vec2(.5,-.5)/uBox[i].zw,q=clamp((p-uBox[i].xy)/uBox[i].zw*.5+.5,.004,.996); return pow(textureGrad(uTex,uCell[i].xy+vec2(q.x,1.-q.y)*uCell[i].zw,dx*k,dy*k).rgb,vec3(2.2)); }
+void main(){
+  vec3 N=normalize(vN),V=normalize(-vW),o=normalize(vNO);                                      // world normal, direction to the eye, normal along the craft's own axes
+  float wr=smoothstep(.62,.84,-o.y),wt=smoothstep(-.10,.10,o.z);
+  vec3 dx=dFdx(vO),dy=dFdy(vO);
+  vec3 c=mix(mix(art(1,vO.xy,dx.xy,dy.xy),art(0,vO.xy,dx.xy,dy.xy),wt),art(2,vO.xz,dx.xz,dy.xz),wr);
+  // ---- material: four named terms ----
+  float line=vPart==0?smoothstep(.16,.50,min(c.g*1.25,c.b)):0.;                               // the bright painted lines light themselves
+  vec3 albedo=vPart==1?vec3(.030,.045,.085):c*uTint*(1.-line);
+  float roughness=vPart==1?.38:.34, metalness=vPart==1?.9:.35;
+  vec3 emissive=vPart==2?uGlowC:c*line*.70+(vPart==1?vec3(.02,.20,.42)*smoothstep(.0,-1.,o.y):vec3(0.));
+  // ---- light: each term on its own line, linear and unclamped ----
+  vec3 sunC=vec3(1.,.97,.92)*uSunK, F0=mix(vec3(.04),albedo*2.,metalness), H=normalize(uSun+V), R=reflect(-V,N);
+  float nl=max(dot(N,uSun),0.),nv=max(dot(N,V),0.);
+  vec3 F=F0+(1.-F0)*pow(1.-nv,5.)*(1.-roughness);
+  vec3 sunTerm=albedo*sunC*nl*1.5;
+  vec3 fillTerm=albedo*1.5*mix(vec3(.34,.33,.31)*(.35+.65*uSunK),vec3(.13,.15,.20),N.z*.5+.5);  // the ground throws light up, the sky gives a little
+  vec3 specTerm=sunC*nl*(F0+.10)*pow(max(dot(N,H),0.),mix(160.,8.,roughness))*3.;
+  vec3 envTerm=F*mix(vec3(.16,.155,.15)*(.3+.7*uSunK),vec3(.012,.020,.040),smoothstep(-.25,.15,R.z));   // stand-in for an environment map: grey ground below, dark sky above, looked up along R
+  vec3 lin=uHdr*uGain*(sunTerm+fillTerm+specTerm+envTerm+uAdd)+emissive*uGlow*(vPart==2?1.:uHdr*uGain);
+  fragColor=vec4(lin*uExp,1.);                                                                  // linear HDR; tone mapping is the post pass's job
 }`;
 // instanced glows: flashes, shells, dust
 const GLOW_VS=`#version 300 es
@@ -265,7 +299,7 @@ function create(canvas,opt){
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('LINK: '+gl.getProgramInfoLog(p));
     const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
     p.u=u;return p;}
-  const P={ground:prog(GROUND_VS,GROUND_FS),sky:prog(TRI_VS,SKY_FS),sprite:prog(SPRITE_VS,SPRITE_FS),glow:prog(GLOW_VS,GLOW_FS),rib:prog(RIB_VS,RIB_FS),post:prog(TRI_VS,POST_FS)};
+  const P={ground:prog(GROUND_VS,GROUND_FS),sky:prog(TRI_VS,SKY_FS),sprite:prog(SPRITE_VS,SPRITE_FS),mesh:prog(MESH_VS,MESH_FS),glow:prog(GLOW_VS,GLOW_FS),rib:prog(RIB_VS,RIB_FS),post:prog(TRI_VS,POST_FS)};
 
   // ---- geometry ----
   const buf=(data,target,usage)=>{const b=gl.createBuffer();gl.bindBuffer(target||gl.ARRAY_BUFFER,b);gl.bufferData(target||gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);return b;};
@@ -301,9 +335,21 @@ function create(canvas,opt){
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,gl.NONE);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    const w=repeat==='mirror'?gl.MIRRORED_REPEAT:repeat?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);   // 'mirror': a picture that was not made to tile still joins up with itself
+    const w=repeat==='mirror'?gl.MIRRORED_REPEAT:repeat&&repeat!=='clamp'?gl.REPEAT:gl.CLAMP_TO_EDGE;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,w);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,w);   // 'mirror': a picture that was not made to tile still joins up with itself
     if(ANISO&&repeat)gl.texParameterf(gl.TEXTURE_2D,ANISO.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ANISO.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     tex[name]=t;res(t);};im.onerror=()=>rej(new Error('Could not load '+url));im.src=url;});}
+  // ---- solid craft: <name>.json + <name>.bin (peregrine/ship_delta/game_mesh.py writes them) and <name>_art.jpg ----
+  const mesh={};
+  async function loadMesh(name,A){
+    const [j,b]=await Promise.all([fetch(A+name+'.json').then(r=>r.json()),fetch(A+name+'.bin').then(r=>r.arrayBuffer()),loadTex(name+'_art',A+name+'_art.jpg','clamp')]);
+    const v=gl.createVertexArray();gl.bindVertexArray(v);buf(new Int16Array(b,0,j.v*8));
+    for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
+    buf(new Uint16Array(b,j.v*16,j.i),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
+    const c=j.cells,k=['top','under','rear'];mesh[name]={vao:v,n:j.i,r:j.r,engines:j.engines,box:new Float32Array(k.flatMap(q=>j.views[q])),cell:new Float32Array(k.flatMap(q=>c[q]))}; }
+  // Attitude in degrees: roll + right wing down, pitch + nose up, yaw + nose to the right.  Column-major, and the scale is in it.
+  function meshMat(o){ const r=(o.roll||0)*D2R,p=(o.pitch||0)*D2R,w=-(o.yaw||0)*D2R,k=o.scale||1,cr=Math.cos(r)*k,sr=Math.sin(r)*k,cp=Math.cos(p),sp=Math.sin(p),cw=Math.cos(w),sw=Math.sin(w);
+    return [cr*cw-sw*sp*sr,cr*sw+cw*sp*sr,-cp*sr, -sw*cp*k,cw*cp*k,sp*k, sr*cw+sw*sp*cr,sr*sw-cw*sp*cr,cp*cr]; }
+  function meshAt(o,x,y,z){ const m=meshMat(o);return [o.x+m[0]*x+m[3]*y+m[6]*z,o.y+m[1]*x+m[4]*y+m[7]*z,o.z+m[2]*x+m[5]*y+m[8]*z]; }   // a point on the craft -> the world: nozzles, guns, wingtips
   const bind=(unit,t,loc)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,unit);};
 
   // ---- HDR target (falls back to 8-bit where float targets are missing) ----
@@ -371,6 +417,7 @@ function create(canvas,opt){
     const jobs=[loadTex('ta0',A+o.tiles[0]+'_a.'+o.tileExt,true),loadTex('tb0',A+o.tiles[0]+'_b.'+o.tileExt,true),loadTex('ta1',A+o.tiles[1]+'_a.'+o.tileExt,true),loadTex('tb1',A+o.tiles[1]+'_b.'+o.tileExt,true)];
     (o.sprites||[]).forEach(n=>jobs.push(loadTex(n,A+n,false)));
     if(o.rock)jobs.push(loadTex('rock',A+o.rock,'mirror'));                 // a straight-on picture of a layered cliff, laid on every steep face of the level's relief
+    (o.meshes||[]).forEach(n=>jobs.push(loadMesh(n,A)));
     let done=0;jobs.forEach(j=>j.then(()=>{done++;o.progress&&o.progress(done/jobs.length);}));
     await Promise.all(jobs);
     for(let i=0;i<5;i++){invT[i]=1/G.T[i];const m=meta[(i===1||i===3)?1:0];hA[i]=G.T[i]*G.amp[i]*(m.hmax-m.hmin);hB[i]=G.T[i]*G.amp[i]*m.hmin;}
@@ -413,12 +460,21 @@ function create(canvas,opt){
     bind(6,tex.rock||tex.ta0,u.uRock);gl.uniform2f(u.uRockP,1/(G.rockSpan||18),tex.rock?1:0);
     const shs=S.shadows,ns=Math.min(12,shs.length);
     for(let i=0;i<ns;i++){const s=shs[i],k=s.alt/Math.tan(el),x=s.x-cam.x+Lt[0]*k,y=s.y-cam.y+Lt[1]*k,pen=s.alt*.0093/Math.sin(el),j=i*4;
-      if(s.hero){shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.log2(Math.max(pen/(2*s.half)*256,1));shB[j]=1;shB[j+1]=0;shB[j+2]=1;shB[j+3]=1;}
+      if(s.hero){shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.log2(Math.max(pen/(2*s.half)*256,1));shB[j]=1;shB[j+1]=0;shB[j+2]=s.widen||1;shB[j+3]=1;}
       else{shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.min(.9,pen/s.half+.12);shB[j]=1;shB[j+1]=0;shB[j+2]=s.aspect||1;shB[j+3]=0;}}
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
     const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
     gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
+    // solid craft: opaque, so the depth buffer sorts them against the ground and each other
+    const ms=S.meshes;
+    if(ms&&ms.length){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,3);
+      gl.uniform3f(u.uSun,Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));gl.enable(gl.CULL_FACE);
+      for(const o of ms){const m=mesh[o.mesh];if(!m)continue;const ad=o.add||0,gc=o.glowCol||[.42,.85,1.25];
+        gl.bindVertexArray(m.vao);gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform3f(u.uC,o.x-cam.x,o.y-cam.y,o.z-cam.h);gl.uniform1f(u.uR,m.r);gl.uniform4fv(u.uBox,m.box);gl.uniform4fv(u.uCell,m.cell);
+        gl.uniform1f(u.uGain,o.gain==null?1:o.gain);gl.uniform1f(u.uSunK,o.sun==null?1:o.sun);gl.uniform1f(u.uGlow,o.glow==null?1:o.glow);gl.uniform3fv(u.uGlowC,gc);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
+        bind(0,tex[o.mesh+'_art'],u.uTex);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);}
+      gl.disable(gl.CULL_FACE); }
     // sprites, far to near; they write depth so tracers and flashes pass behind them correctly
     gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
     p=P.sprite;u=p.u;gl.useProgram(p);gl.bindVertexArray(quadVAO);
@@ -444,7 +500,7 @@ function create(canvas,opt){
     bind(0,ft,u.uScene);gl.uniform2f(u.uOut,FW,FH);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,1);gl.uniform1f(u.uSeed,(seed=(seed*7+3)%977));gl.uniform3f(u.uGrade,1,0,0);
     gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
   }
-  return {gl,load,resize,frame,begin,glow,rib,setTrack,patchTrack,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get size(){return [FW,FH];}};
+  return {gl,load,resize,frame,begin,glow,rib,setTrack,patchTrack,meshAt,mesh,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get size(){return [FW,FH];}};
 }
 window.Flight={create};
 })();
