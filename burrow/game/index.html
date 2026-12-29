@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Critter Escape: level one demo</title>
+<meta name="claude:search" content="A phone-sized playable demo of a dig-and-build crowd puzzle. Small upright lemmings with real fur walk through a cutaway of snow over tundra soil. Tap a job, then a lemming: Guard, Dig, Tunnel, Slant, Glide or Build, to bring four of ten to the red door. It plays itself until you tap. One level, in the style of classic walk-and-dig puzzle games.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* One visual world, single theme by choice: a game screen. Layout: a phone-shaped stage, the level full-bleed, menus pinned to its top and bottom. */
+:root{--ink:#ffffff;--pill:rgba(20,16,12,.74);--line:rgba(255,255,255,.22);--tray:rgba(16,13,10,.86);--accent:#F4C152;--body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:dark}
+html,body{height:100%;margin:0;background:#0c1622;color:var(--ink);font-family:var(--body)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;background:#dfe6f0;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;left:10px;right:10px;top:12px;display:flex;align-items:center;gap:8px}
+.round{width:44px;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.round.on{border-color:var(--accent);color:var(--accent)}
+#title{flex:1;min-width:0;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
+#title small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+#title b{font-size:15px;font-weight:700;line-height:18px}
+#chips{position:absolute;left:10px;right:10px;top:64px;display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.chip{height:28px;padding:0 11px;border-radius:14px;background:var(--pill);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<div id="stage">
+<canvas id="view" aria-label="A cutaway of snow over soil with small lemmings walking through tunnels"></canvas>
+<div id="top">
+<button class="round" id="pause" aria-label="Pause"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path id="pauseIcon" d="M9 6v12M15 6v12"/></svg></button>
+<button class="round" id="again" aria-label="Start again"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8h3.5"/></svg></button>
+<div id="title"><small>Critter Escape · level 1</small><b>First Snow</b></div>
+<button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
+<button class="round" id="fast" aria-label="Faster"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+</div>
+<div id="chips">
+<div class="chip"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v9h12v-9"/></svg><span id="cHome">Home 0 of 10</span></div>
+<div class="chip" id="cOut">Out 0</div>
+<div class="chip" id="cTime">0:00</div>
+</div>
+
+<style>
+#talk{position:absolute;left:10px;right:10px;bottom:100px;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#who button{min-height:32px;padding:0 12px;border-radius:16px;background:rgba(20,16,12,.66);display:flex;align-items:center;font-size:11px;font-weight:600;letter-spacing:.02em;pointer-events:auto}
+#who button[disabled]{cursor:default}
+#who button:not([disabled]){border:1px solid var(--line)}
+#hint span{display:block;min-height:28px;box-sizing:border-box;padding:5px 12px;border-radius:14px;background:rgba(20,16,12,.80);font-size:12px;font-weight:600;line-height:18px;text-align:center;text-wrap:balance}
+#tray{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:92px;padding:8px 6px 16px;background:var(--tray);border-top:1px solid rgba(255,255,255,.16);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.job{position:relative;height:68px;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.16);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;transition:transform .12s,background .2s,border-color .2s}
+.job b{font-size:10.5px;font-weight:700;line-height:12px}
+.job .pic{position:relative;width:42px;height:42px;margin-top:-2px;background:url(assets/jobs.webp) 0 0/294px 42px no-repeat}
+.job .pic svg{position:absolute;right:-5px;bottom:-1px;width:17px;height:17px;padding:2px;box-sizing:border-box;border-radius:9px;background:rgba(16,13,10,.86);color:var(--accent)}
+.job.sel .pic svg{background:var(--accent);color:#17120c}
+.job i{position:absolute;top:-5px;right:-3px;min-width:18px;height:18px;box-sizing:border-box;padding:0 4px;border-radius:9px;background:#f3ede4;color:#17120c;font-size:11px;font-weight:700;font-style:normal;line-height:18px;text-align:center}
+.job.sel{background:rgba(244,193,82,.20);border-color:var(--accent);color:var(--accent)}
+.job.sel i{background:var(--accent)}
+.job.none{opacity:.42}
+.job.press{transform:scale(.93)}
+#finger{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:20px;background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.85);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .25s}
+#finger.down{background:rgba(244,193,82,.55)}
+#end{position:absolute;inset:0;display:none;place-items:center;background:rgba(10,14,20,.42)}
+#end div{width:min(300px,80%);padding:20px;border-radius:18px;background:rgba(20,16,12,.90);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#end h2{margin:0;font-size:20px;font-weight:700;line-height:26px;text-wrap:balance}
+#end p{margin:0;font-size:13px;font-weight:500;line-height:19px;color:rgba(255,255,255,.82)}
+#end button{height:44px;padding:0 22px;border-radius:22px;background:var(--accent);color:#17120c;font-size:15px;font-weight:700}
+#end button.quiet{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;font-weight:600}
+#fail{position:absolute;inset:0;display:none;place-items:center;padding:24px;text-align:center;font-size:14px;line-height:21px;background:#0c1622}
+</style>
+<div id="talk"><div id="who"><button id="whoText" disabled>Playing itself. Tap a job to take over.</button></div><div id="hint"><span id="hintText">Ten lemmings are on their way. Bring four to the red door.</span></div></div>
+<div id="tray"></div>
+<div id="finger"></div>
+<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endAgain">Play it yourself</button><button id="endWatch" class="quiet">Watch the demo</button></div></div>
+<div id="fail"></div>
+</div>
+
+<script type="module">
+import {startGame} from './engine/view.js';
+// which level: ?level=name (letters, digits, _ and - only), default level1
+const asked = new URLSearchParams(location.search).get('level') || '';
+startGame(/^[\w-]+$/.test(asked) ? asked : 'level1');
+</script>
+</body>
+</html>

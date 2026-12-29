@@ -1,0 +1,101 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Critter Escape · level 1",
+    "name": "First Snow",
+    "start": "Ten lemmings are on their way. Bring four to the red door.",
+    "allHome": "Four are home.",
+    "lostHint": " Try gliders down the drops and a guard to hold the rest."
+  },
+  "total": 10,
+  "need": 4,
+  "jobs": {
+    "guard": 2,
+    "dig": 3,
+    "tunnel": 2,
+    "slant": 1,
+    "climb": 0,
+    "glide": 4,
+    "build": 2
+  },
+  "spawn": {
+    "x": -12,
+    "y": 172,
+    "dir": 1,
+    "first": 0.6,
+    "every": 1.5
+  },
+  "backLimit": -14,
+  "leftEdgeSolidFromY": 172,
+  "door": {
+    "x": 412,
+    "y": 842
+  },
+  "wayIn": {
+    "x": 410.5,
+    "y": 824,
+    "s": 0.62
+  },
+  "doorPicture": {
+    "x": 364,
+    "y": 780.446511627907,
+    "w": 96,
+    "h": 95.55348837209303,
+    "tw": 215,
+    "th": 214
+  },
+  "doorway": {
+    "x0": 405.3,
+    "x1": 416.3,
+    "sill": 824.8,
+    "arch": 810.3,
+    "cx": 408,
+    "r": 8.3
+  },
+  "waterRingY": 859.5,
+  "snowLineY": 504,
+  "shaft": {
+    "x": 262,
+    "x0": 243,
+    "x1": 281,
+    "snap": 9,
+    "fromY": 290,
+    "toY": 320,
+    "halfWidth": 11.5,
+    "belowX1": 292
+  },
+  "stair": {
+    "x": 196,
+    "y": 852,
+    "from": {
+      "x0": 172,
+      "x1": 204,
+      "y0": 843,
+      "y1": 862
+    },
+    "runners": {
+      "x0": 320,
+      "x1": 334
+    },
+    "picture": {
+      "x0": 184,
+      "x1": 340,
+      "y0": 778,
+      "y1": 906
+    }
+  },
+  "camera": {
+    "overview": {
+      "x": 240,
+      "y": 520
+    },
+    "noLemmingY": 300,
+    "lowY": 800,
+    "lowLead": 30
+  }
+}

@@ -34,6 +34,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 ## Where it stands
 
 - Level 1, "First Snow", is a playable demo in `demo/`: ten lemmings, four must get home. Every job has been played by rule with test scripts, and the level plays its own solution. It has not been tried on a real phone.
+- The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule, and the page must be served, not opened as a file.
 - The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
 - Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified.
 - The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
@@ -41,8 +42,8 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 ## In hand
 
 - A helper has written up how the two crowd-puzzle games on the live site play (`reference/unchecked/site-gameplay.md`), for how they play only. Confirm its numbers against the code before relying on them.
-- A helper is splitting the demo into an engine plus one small folder of data per level, so that new levels are cheap. Its work is in the workspace, not on this branch, until it has been reviewed.
-- Next: a solver that proves and scores a level; levels 2 to 4 as layout sketches for James's yes; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- Three helpers are at work, in the workspace until reviewed: a solver that proves and scores a level; a blueprint tool that turns a short level description into a sketch and a plain playable version, with drafts of three teaching levels; and a check of the bugs the write-up reports in the live games.
+- Next: the three level sketches to James for his yes, then render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
