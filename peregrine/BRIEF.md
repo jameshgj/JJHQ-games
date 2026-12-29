@@ -36,19 +36,31 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Where it stands
 
-- A private playable test level (updated 29 Dec, 13:05). The main button starts the chase view: a 13.2 m ship flown with height and roll through a canyon built to its size (floor about 105 m, walls about 85 m), on edge through two narrow gates, with rock damaging the part it touches and a damage picture on the HUD. No enemies in that view yet. The old raised view (waves, the flip move, the three-phase skull) is behind a small button. Headless tests cover touch steering, collisions, both gates and a full run; nobody has tried it on a real phone.
-- Rendering (29 Dec): models lit by their surroundings, smoothed edges, motion blur, true shadows from each mesh, creases darkened by the sky they see, three detail levels with an automatic drop. Not measured on a phone; the pause screen shows frames a second and the detail level.
+- Round 1 is on the private page (29 Dec, 14:55), which James tests as the "current production" demo. The main button starts the chase view: a 13.2 m ship flown with height and roll down a canyon built to its size (floor about 105 m, walls about 75 m), with rock damaging the part it touches and a damage picture on the HUD.
+- Rock: house-sized angular blocks as 3D meshes (a kit of eight, about 5,200 placed), V-shaped walls with rubble and ledges, two gates that are one giant block split in two. What is drawn is what is hit, within about 1 m.
+- Enemies in the chase view: one kind so far, the scout, a 3D mesh with generated art. Two flights of three: a head-on pass, an Immelmann behind the player, gun runs from behind that a hard break beats, an overshoot and a weave; then a split-S entry from above the rim. Both come after the second gate; the first 37 s have no enemies.
+- Rendering: models lit by their surroundings, smoothed edges, motion blur, true shadows, creases darkened by the sky they see, three detail levels with an automatic drop. Not measured on a phone; the pause screen shows frames a second and the detail level.
 - Music is hooked in as looping stems that change with the section of the level; checked by measurement only, nobody has heard it in the game.
-- Research with sources: the Moon and spacecraft, Hadley Rille, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
+- The old raised view (waves, the flip move, the three-phase skull) is behind a small button and keeps its own small canyon.
+- Tests, all passing on the merged build: `chase_test` (26), `rock_test` (9), `enemy_test` (14), the old view's `touch_test` (6). Nobody has tried any of it on a real phone.
+- Research with sources: the Moon and spacecraft, Hadley Rille, air-combat moves, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
 
 ## In hand
 
-- The first enemy flight in the chase view, as a mock in real code (helper): three 3D scouts flying a head-on pass, an Immelmann and a gun run from behind that a break beats, and a split-S entry (`reference/air-combat.md`).
-- Rock that holds up close (helper): the striped pillars replaced by house-sized angular blocks as 3D meshes, as `reference/hadley-rille.md` says; V-shaped walls with ledges and rubble; what is drawn is what is hit.
-- After that: the other enemy kinds and the skull as 3D with real manoeuvres; power-ups and the rest of the HUD; sound effects for the new damage; the post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
+- Nothing is running. James is testing round 1.
+
+## Next, in this order unless James says otherwise
+
+- A rear view for the Immelmann (a small mirror or inset, which needs an engine pass) and a shorter wait before the first gun run.
+- Enemies from the start of the level, with the flights spaced out; aim help against weaving scouts if he finds them too hard to hit.
+- Rock polish: ledges that read as massive beds, not masonry; no black patches where the Sun grazes; sharper faces close up; more boulders along the sides, toward the painted target.
+- The other enemy kinds and the skull as 3D with real manoeuvres; power-ups and the rest of the HUD; sound for the new damage and the enemy calls.
+- The post-processing lifted into `toolkit/` for the other games, once a phone has measured it (board, 29 Dec).
 
 ## Waiting on James
 
+- His verdict on round 1, and the speed line from the pause screen on his phone.
+- Whether wings level into a gate should lose the ship (as built) or only wreck both wings.
 - The name. Working title Peregrine; Starskull was suggested for the game, with Peregrine as the ship.
 - Which world follows the Moon, and a yes on the world names offered on 29 Dec.
 - Whether Peregrine sits beside the live shooter on the site or takes its place.

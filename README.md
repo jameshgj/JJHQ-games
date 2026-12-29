@@ -167,6 +167,17 @@ node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # c
 - Concept-art finish comes from generated assets, not from more shader work. If the owner's reference pictures were made by an image generator, do not try to match them with hand-coded shapes and procedural textures: several passes on Peregrine did not get close and cost a day. Ask first which generator made the reference and for its full-size originals, and get the model from an image-to-3D tool; then use this toolkit for what it is good at (angles, lighting, motion, sprites). Blender here imports glTF.
 - What can and cannot be reached for generation (checked 2026-12-28). Hugging Face file downloads work and are fast. Public Hugging Face Spaces answer, but their free GPU time is zero without a signed-in account. The AI Horde accepts anonymous jobs, but the queue for current models was longer than the 20 minutes a job is kept. Pollinations' anonymous model is too crude. So generate locally with `toolkit/gen/klein_cpu.py`. An SDXL model with a depth ControlNet also runs here (7 s a step) but its finish was toy-like; the newer model is far better.
 
+Added 2026-12-29, from a day of parallel helpers:
+
+- A level sized for a raised view is a ditch in a chase view. Size the world in the player's own spans (ours: canyon 8 wide, 6 high) and prove it with one picture of the same craft in the old world and the new.
+- The reference note outranks the brief. A helper was asked for "pillars" while our own Hadley note said "blocks, no pillars", and the fix cost a second job. Name the reference file in every brief about look.
+- Helpers in parallel: one git worktree and branch each (`git worktree add -b <branch> <dir> HEAD`), a list of the functions each may touch, cherry-pick each onto `studio`, then run every test on the merged tree. The clashes were few and all in shared lines: the asset list, the test hooks, the autopilot.
+- After a merge, read a failing check before changing code or test. Ours waited a fixed 9 s for an event that another job had moved to 12.5 s.
+- Git traps: `info/exclude` inside a worktree's own git folder is ignored (use the main `.git/info/exclude`), and `node_modules/` in `.gitignore` does not match a link named `node_modules`.
+- The picture generator takes 5.8 GB of a 7.5 GB limit. Nothing heavy may run beside it, plain Python included: `pgrep -f klein_cpu.py` before every heavy start, and a lock file while the manager uses Chrome.
+- Film with `#q=high` at the end of PAGE: automatic quality drops to low in the software renderer. `FPS=5` or `6` shows a whole flight in two or three minutes.
+- Multisampling smooths outlines only. Lines painted inside a surface still shimmer; that needs filtering of the picture itself.
+
 ## Games
 
 - `burrow/`: Critter Escape, the digging game, first world (lemmings under the snow). James named it Critter Escape on 2026-12-29; "Burrow" was the working title and stays as the folder name so paths do not break. Write Critter Escape in anything he sees. See `burrow/STATUS.md`.

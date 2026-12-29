@@ -49,7 +49,7 @@ const K=await p.evaluate(()=>{ const G=__game;__fly(41.5);G.shield=5;const k0=G.
 say('a scout can be shot down',K.kills===1&&K.score>=150&&K.fragments>20,K);
 // markers: what the edge of the screen shows while they are behind
 const M=await p.evaluate(async()=>{ const G=__game,x=document.getElementById('hud').getContext('2d');__fly(41.5);G.steady=false;const f=()=>__simFrame({w:390,h:844,dt:1/60,sub:1,scale:.4});const red=()=>{const d=x.getImageData(0,740,390,40).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<190&&d[i+2]<140&&d[i+3]>150)n++;return n;};
-  let w=null;for(let i=0;i<9*60&&!w;i++){__simSkip(1/60);w=G.fo.find(e=>e.warn);}G.t+=.06;await f();const on=red(),cap=G.cap&&G.cap.k;G.fo.length=0;await f();return {marks:on,without:red(),caption:cap};});
+  let w=null;for(let i=0;i<16*60&&!w;i++){__simSkip(1/60);w=G.fo.find(e=>e.warn);}/* 16 s, was 9: with the canyon's new rock the first gun run comes about 12.5 s after this start */G.t+=.06;await f();const on=red(),cap=G.cap&&G.cap.k;G.fo.length=0;await f();return {marks:on,without:red(),caption:cap};});
 say('a mark at the edge for those behind, and the warning',M.marks>M.without+60&&M.caption==='behind',M);
 const A=await p.evaluate(async()=>{ const G=__game,h=G.hero;__fly(0);let bad=0;for(let i=0;i<70*60&&G.mode==='play';i++){__simSkip(1/60);if(G.fo.some(e=>![e.x,e.s,e.z,...e.v,...e.u].every(Number.isFinite)))bad++;if(i%20===0)await __simFrame({w:390,h:844,dt:0,sub:1,scale:.4});}
   return {t:+G.t.toFixed(1),mode:G.mode,alive:h.alive,flights:G.encI,kills:G.kills,shield:G.shield,hull:G.hull,bad};});
