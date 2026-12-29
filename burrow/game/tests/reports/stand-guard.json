@@ -85,30 +85,30 @@
  ],
  "search": {
   "sims": 3000,
-  "winningRuns": 931,
+  "winningRuns": 1042,
   "mostHome": 8,
   "fewerThanDesigner": false,
   "jobSets": [
    "guard + tunnel",
-   "guard x2 + tunnel",
    "guard + tunnel x2",
+   "guard x2 + tunnel",
    "guard x2 + tunnel x2"
   ],
   "cheapest": {
    "jobs": "guard + tunnel",
    "home": 7,
-   "time": 47.9,
+   "time": 48.6,
    "actions": [
     {
-     "t": 2.07,
-     "step": 62,
+     "t": 1.93,
+     "step": 58,
      "id": 0,
      "job": "guard"
     },
     {
-     "t": 7.03,
-     "step": 211,
-     "id": 2,
+     "t": 5.23,
+     "step": 157,
+     "id": 1,
      "job": "tunnel"
     }
    ]
@@ -117,18 +117,43 @@
    {
     "jobs": "guard + tunnel",
     "home": 7,
-    "time": 47.9,
+    "time": 48.6,
     "actions": [
      {
-      "t": 2.07,
-      "step": 62,
+      "t": 1.93,
+      "step": 58,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 7.03,
-      "step": 211,
-      "id": 2,
+      "t": 5.23,
+      "step": 157,
+      "id": 1,
+      "job": "tunnel"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + tunnel x2",
+    "home": 7,
+    "time": 48.333,
+    "actions": [
+     {
+      "t": 1.97,
+      "step": 59,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 4.93,
+      "step": 148,
+      "id": 1,
+      "job": "tunnel"
+     },
+     {
+      "t": 7.93,
+      "step": 238,
+      "id": 3,
       "job": "tunnel"
      }
     ]
@@ -136,80 +161,55 @@
    {
     "jobs": "guard x2 + tunnel",
     "home": 7,
-    "time": 44.733,
+    "time": 49.1,
     "actions": [
      {
-      "t": 3.2,
-      "step": 96,
+      "t": 1.97,
+      "step": 59,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 8.37,
-      "step": 251,
-      "id": 2,
+      "t": 7.93,
+      "step": 238,
+      "id": 3,
       "job": "tunnel"
      },
      {
-      "t": 35.6,
-      "step": 1068,
-      "id": 2,
+      "t": 45.47,
+      "step": 1364,
+      "id": 4,
       "job": "guard"
-     }
-    ]
-   },
-   {
-    "jobs": "guard + tunnel x2",
-    "home": 7,
-    "time": 47.7,
-    "actions": [
-     {
-      "t": 2.07,
-      "step": 62,
-      "id": 0,
-      "job": "guard"
-     },
-     {
-      "t": 6.9,
-      "step": 207,
-      "id": 2,
-      "job": "tunnel"
-     },
-     {
-      "t": 11.37,
-      "step": 341,
-      "id": 2,
-      "job": "tunnel"
      }
     ]
    },
    {
     "jobs": "guard x2 + tunnel x2",
     "home": 7,
-    "time": 44.7,
+    "time": 48.633,
     "actions": [
      {
-      "t": 3.23,
-      "step": 97,
+      "t": 1.93,
+      "step": 58,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 8.37,
-      "step": 251,
-      "id": 2,
+      "t": 7.8,
+      "step": 234,
+      "id": 3,
       "job": "tunnel"
      },
      {
-      "t": 28.9,
-      "step": 867,
+      "t": 12.57,
+      "step": 377,
+      "id": 6,
+      "job": "tunnel"
+     },
+     {
+      "t": 35.9,
+      "step": 1077,
       "id": 4,
-      "job": "tunnel"
-     },
-     {
-      "t": 35.63,
-      "step": 1069,
-      "id": 2,
       "job": "guard"
      }
     ]

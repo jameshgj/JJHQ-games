@@ -7,7 +7,7 @@
   "won": true,
   "home": 8,
   "lost": 0,
-  "time": 65.533,
+  "time": 72.667,
   "jobsUsed": 2,
   "jobs": "dig x2",
   "problems": [],
@@ -39,12 +39,12 @@
      true,
      true,
      true,
-     false,
+     true,
      false,
      false
     ],
-    "safe": 1,
-    "longest": 1
+    "safe": 2,
+    "longest": 2
    },
    {
     "key": "dig2",
@@ -61,7 +61,7 @@
     "longest": 1
    }
   ],
-  "tightest": "dig1"
+  "tightest": "dig2"
  },
  "sloppy": [
   {
@@ -79,13 +79,13 @@
   {
    "D": 2,
    "runs": 200,
-   "share": 0.765,
-   "home": 6.12
+   "share": 0.835,
+   "home": 6.68
   }
  ],
  "search": {
   "sims": 3000,
-  "winningRuns": 674,
+  "winningRuns": 792,
   "mostHome": 9,
   "fewerThanDesigner": false,
   "jobSets": [
@@ -95,18 +95,18 @@
   "cheapest": {
    "jobs": "dig x2",
    "home": 8,
-   "time": 80.567,
+   "time": 65.067,
    "actions": [
     {
-     "t": 10.47,
-     "step": 314,
-     "id": 2,
+     "t": 7.03,
+     "step": 211,
+     "id": 0,
      "job": "dig"
     },
     {
-     "t": 21.97,
-     "step": 659,
-     "id": 2,
+     "t": 19.43,
+     "step": 583,
+     "id": 1,
      "job": "dig"
     }
    ]
@@ -115,18 +115,18 @@
    {
     "jobs": "dig x2",
     "home": 8,
-    "time": 80.567,
+    "time": 65.067,
     "actions": [
      {
-      "t": 10.47,
-      "step": 314,
-      "id": 2,
+      "t": 7.03,
+      "step": 211,
+      "id": 0,
       "job": "dig"
      },
      {
-      "t": 21.97,
-      "step": 659,
-      "id": 2,
+      "t": 19.43,
+      "step": 583,
+      "id": 1,
       "job": "dig"
      }
     ]
@@ -134,29 +134,29 @@
    {
     "jobs": "dig x3",
     "home": 8,
-    "time": 77.4,
+    "time": 57.633,
     "actions": [
      {
-      "t": 9.7,
-      "step": 291,
-      "id": 2,
+      "t": 7.17,
+      "step": 215,
+      "id": 0,
       "job": "dig"
      },
      {
-      "t": 14.03,
-      "step": 421,
-      "id": 4,
+      "t": 19.43,
+      "step": 583,
+      "id": 0,
       "job": "dig"
      },
      {
-      "t": 21.97,
-      "step": 659,
-      "id": 2,
+      "t": 27.93,
+      "step": 838,
+      "id": 8,
       "job": "dig"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 2 jobs (dig x2); tightest tap dig1 1 s; won at D=1: 100%"
+ "summary": "cheapest known win 2 jobs (dig x2); tightest tap dig2 1 s; won at D=1: 100%"
 }

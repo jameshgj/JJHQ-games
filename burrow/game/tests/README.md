@@ -24,7 +24,7 @@ To compare with the old page, serve /home/claude/work/burrow on another port (87
 ## A packed page (no modules, no fetch)
     cd /home/claude/work && npm install --no-save esbuild     # once
     node critter/tools/pack.mjs /home/claude/work/out/preview level1 dig-down stand-guard
-    node out/pack/check_packed.mjs out/preview                # from disk: every level wins its own solution, and switching is clean
+    node critter/tests/check_packed.mjs out/preview           # from disk: every level wins its own solution, and switching is clean
 With more than one level, small arrows beside the title step through them, and `level=<name>` in the address picks one.
 
 ## A new level
@@ -35,3 +35,10 @@ Write `levels/<name>/demo.js` by hand, try it with `node tests/sim.mjs <name>` (
 For a painted level, make `start.jpg`, `built.jpg` (only if it has a shaft or a stair to reveal), `mask.png` and `level.json` yourself, then
     python3 tools/mask_to_bin.py levels/<name>
 Run it again whenever mask.png changes. Both the browser and Node read mask.bin.
+
+## The path-traced picture of a blueprint level
+    python3 tools/render_level.py <name> --width 1075 --tiles --out <somewhere>.png      # about 20 minutes on two cores
+Writes the door tiles (levels/<name>/door.webp) and `wayIn`, `doorPicture`, `doorway` into level.json, and measures the alignment with
+the collision map. Save the PNG as levels/<name>/start.jpg (keep the flat one as start_flat.jpg). After this, tools/blueprint.py leaves
+start.jpg alone and writes start_flat.jpg. `--tiles-only` with the same --out makes the tiles again without rendering the picture again.
+A level uses its own tiles when `doorPicture.src` names them; without it, assets/door.webp as before.

@@ -497,7 +497,8 @@ export function startGame(levelName, opts = {}) {
     // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
     const painted = level.shaft || level.stair?.picture;
     const [pictures, cells, script, sample] = await Promise.all([
-      Promise.all([dir + 'start.jpg', 'assets/lem.webp', 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
+      // the door tiles: the level's own, named by doorPicture.src and kept in its folder, else the shared ones
+      Promise.all([dir + 'start.jpg', 'assets/lem.webp', level.doorPicture?.src ? dir + level.doorPicture.src : 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
       packed ? packed.cells : fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
       packed ? packed.script : import(demoAt).then((m) => m.default),
       packed?.sample ? load(packed.sample) : null

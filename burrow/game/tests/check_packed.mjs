@@ -1,6 +1,6 @@
 // Checks a packed page opened straight from disk: every level plays its own solution to a win, rapid and one-by-one level switching
 // leaves nothing behind, and there are no console errors but the blocked web font.
-// Usage: node check_packed.mjs <packed folder>
+// Works for any number of levels from two up. Usage: node tests/check_packed.mjs <packed folder>
 import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const url = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href + '?film=1';
@@ -32,19 +32,24 @@ for (;;) {       // go round once to learn the levels, playing each
   if (s.name === names[0]) break;
   names.push(s.name);
 }
-// five switches one after another, each in the middle of play, ending back on the first level
+// five switches one after another, each in the middle of play, then as many more as it takes to be back on the first level
 let i = 0;
 for (const id of ['next', 'next', 'prev', 'next', 'next']) {
   await p.evaluate(() => { for (let k = 0; k < 240; k++) window.__film(1 / 30); });
   await p.click('#' + id); i = (i + (id === 'next' ? 1 : -1) + names.length) % names.length; await at(names[i]);
 }
-check(i === 0, 'five switches end on the first level');
+while (i !== 0) {
+  await p.evaluate(() => { for (let k = 0; k < 240; k++) window.__film(1 / 30); });
+  await p.click('#next'); i = (i + 1) % names.length; await at(names[i]);
+}
+check((await state()).name === names[0], 'five switches and the way round end on the first level');
 report(await play(), 'after five switches, ');
-const r = await state(); check(r.home === 4 && r.lost === 0, 'still 4 home, 0 lost');
-// five taps without waiting for any level to load: the last one asked for wins
-await p.evaluate(() => { for (const id of ['next', 'next', 'next', 'next', 'next']) document.getElementById(id).click(); });
-await at(names[5 % names.length]); await new Promise((ok) => setTimeout(ok, 1500));
-check((await state()).name === names[5 % names.length], 'five quick taps land on ' + names[5 % names.length]);
+const r = await state(); if (names[0] === 'First Snow') check(r.home === 4 && r.lost === 0, 'still 4 home, 0 lost');
+// quick taps without waiting for any level to load: the last one asked for wins. Two more than a full round, so it does not end where it began
+const taps = names.length + 2;
+await p.evaluate((n) => { for (let k = 0; k < n; k++) document.getElementById('next').click(); }, taps);
+await at(names[taps % names.length]); await new Promise((ok) => setTimeout(ok, 1500));
+check((await state()).name === names[taps % names.length], taps + ' quick taps land on ' + names[taps % names.length]);
 // one button press does one thing: listeners have not piled up
 const toggles = await p.evaluate(() => { const b = document.getElementById('pause'); b.click(); const a = window.__demo.paused; b.click(); return [a, window.__demo.paused, document.querySelectorAll('#tray .job').length]; });
 check(toggles[0] === true && toggles[1] === false && toggles[2] === 7, 'pause toggles once per press, seven job buttons');

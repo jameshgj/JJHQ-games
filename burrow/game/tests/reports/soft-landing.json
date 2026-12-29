@@ -7,7 +7,7 @@
   "won": true,
   "home": 8,
   "lost": 2,
-  "time": 49.433,
+  "time": 48.233,
   "jobsUsed": 8,
   "jobs": "glide x8",
   "problems": [],
@@ -17,9 +17,9 @@
  "noInput": {
   "won": false,
   "home": 0,
-  "lost": 3,
+  "lost": 4,
   "ended": true,
-  "time": 19.3
+  "time": 20.1
  },
  "lateTaps": {
   "onTopOf": 0,
@@ -168,8 +168,8 @@
   }
  ],
  "search": {
-  "sims": 500,
-  "winningRuns": 75,
+  "sims": 3000,
+  "winningRuns": 371,
   "mostHome": 8,
   "fewerThanDesigner": false,
   "jobSets": [
@@ -180,7 +180,7 @@
   "cheapest": {
    "jobs": "glide x8",
    "home": 8,
-   "time": 48.6,
+   "time": 47.4,
    "actions": [
     {
      "t": 1.03,
@@ -236,7 +236,7 @@
    {
     "jobs": "glide x8",
     "home": 8,
-    "time": 48.6,
+    "time": 47.4,
     "actions": [
      {
       "t": 1.03,
@@ -291,7 +291,7 @@
    {
     "jobs": "glide x9",
     "home": 8,
-    "time": 48.6,
+    "time": 47.1,
     "actions": [
      {
       "t": 1.03,
@@ -336,14 +336,14 @@
       "job": "glide"
      },
      {
-      "t": 11.53,
-      "step": 346,
-      "id": 7,
+      "t": 15.73,
+      "step": 472,
+      "id": 9,
       "job": "glide"
      },
      {
-      "t": 13.03,
-      "step": 391,
+      "t": 24.87,
+      "step": 746,
       "id": 8,
       "job": "glide"
      }
@@ -352,7 +352,7 @@
    {
     "jobs": "glide x10",
     "home": 8,
-    "time": 48.6,
+    "time": 47.4,
     "actions": [
      {
       "t": 1.03,
