@@ -26,3 +26,8 @@ The enemy flights of the chase view:
 - `node peregrine/tests/enemy_test.mjs`: speed, bank against the path, clearance from rock with six different players, the order of the moves, the gun run against a steady, a drifting and a breaking player, a kill, the edge marks and the whole level. Exit code 1 on failure.
 - Clip of both flights: `clip.mjs 0 30.6` with `enemy_clip_setup.js` and `enemy_clip_each.js` (prints each change of move). Eight attitudes of the scout: `clip.mjs 0 0.3` with `scout_sheet_*.js` (skip the first frame).
 - Rebuild the scout: `enemies/scout_mesh.py` (mesh, views, art). `enemies/scout_art_jobs.json` holds the picture jobs; its two reference paths under /tmp are the plain renders from `views` and a small crop of painted armour, used so that the generator copies the paint and not the pose.
+
+Bad numbers and real graphics chips:
+
+- `node peregrine/tests/nan_test.mjs`: forces NaN and infinity over the engine throats and checks they stay there, then scans the HDR scene at 15 moments and every quality: as it is, on a strict chip (`strict.js` makes undefined shader operations really give NaN), and strict with the guards off. Exit code 1 on failure.
+- `index.html#gpucheck` on a real chip prints brightness of ship and ground, bad pixels, live paths and errors. Add `&q=high`, `&nan`, `&hdr=0`, or `&off=` with any of bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline, guard, tsun, tfill, tspec, tenv, temit, tself.
