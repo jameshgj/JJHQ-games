@@ -167,7 +167,8 @@ box-shadow:inset 0 0 0 7px rgba(255,255,255,.14),0 0 34px rgba(255,40,60,.75)}
 <b>Shield</b><span>Takes hits first. Then wings, then engines break. Three body hits and you're down</span>
 <b>Tenders</b><span>Wolf repairs your ship + 3 shield levels · Vince repairs everything, full shield, and fits Speed + Rapid Fire</span>
 <b>Capsules</b><span>Shoot red Golans and catch the falling icon: cannon = weapon up · chevrons = speed · triple bolt = rapid fire (faster shots) · wing = repair · shield = barrier force field · orbiting rocks = asteroid guard (30s) · star core = invincible (8s) · burst = destroy-all · gem = bonus · whole ship = all repair. Whatever you catch, its icon, name and what it does flash at the top of the screen. The shield icon by your SCORE shows shield level (FULL when full); a green glow hugging your jet means the shield is up</span>
-<b>Planet areas</b><span>No capsules at all — fly carefully</span>
+<b>Build up</b><span>You start at zero with the basic cannon. Collecting and earning weapons visibly builds it up — charged bolts, one wing refitted, twin epic cannon, final form — and the build carries forward between areas. Dying drops one stage. The five pips under your ship show the stage</span>
+<b>Area problems</b><span>Fortress gates close (shoot the core or thread the gap) · big asteroids split with a Golan hidden inside · carrier hangars launch until destroyed · planet turrets track you with no capsules · warp enemies materialise behind you. Bosses have destructible parts — break them to remove their attacks. Gloire's core is shielded until its four wing turrets are down</span>
 </div>
 <button class="bigBtn" id="briefPlayBtn"><svg viewBox="0 0 24 24" width="24" height="24" style="vertical-align:-4px" aria-hidden="true"><path d="M6 3.5 20 12 6 20.5z" fill="#fff" stroke="#ff8a92" stroke-width="1.6" stroke-linejoin="round"/></svg> PLAY</button>
 <button class="ghostBtn" id="briefCloseBtn">Back</button>
@@ -283,7 +284,7 @@ Gerdi:"watch its exhaust / missiles",Gleynius:"mind the satellite lasers",Gloire
 let AC=null,master=null,musicGain=null,sfxGain=null,analyser=null;
 let musicOn=store.get("silpheed_music",true),sfxOn=store.get("silpheed_sfx",true);
 const masterOff=()=>{try{return localStorage.getItem("jjhq_sound_off")==="1"}catch(e){return false}};
-function audio(){if(AC){if(AC.state==="suspended")AC.resume();return}
+function audio(){if(AC){if(AC.state!=="running")AC.resume();return}
 try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
 master=AC.createGain();master.gain.value=masterOff()?0:.9;
 analyser=AC.createAnalyser();analyser.fftSize=512;
@@ -307,7 +308,10 @@ s.connect(f);f.connect(g);g.connect(dest||sfxGain);s.start(t);}
 let lastShootSfx=0;
 const sfx={
 shoot(){if(!sfxOn)return;const n=performance.now();if(n-lastShootSfx<90)return;lastShootSfx=n;
- tone(rnd(920,1040),.07,"square",.022,-560)},
+ tone(rnd(920,1040)-G.stage*70,.07+G.stage*.012,"square",.022+G.stage*.004,-560)},
+stageUp(){if(sfxOn)[523,659,784,1046].forEach((f,i)=>tone(f,.16,"triangle",.14,0,i*.08))},
+part(){if(!sfxOn)return;noiseHit(.34,.24,760);tone(196,.3,"sawtooth",.14,-90)},
+charge(){if(sfxOn)tone(320,.62,"sawtooth",.05,980)},
 eshoot(){if(sfxOn)tone(300,.11,"sawtooth",.016,-130)},
 boom(big){if(!sfxOn)return;noiseHit(big?.75:.3,big?.32:.16,big?460:1050);
  tone(big?64:118,big?.65:.24,"triangle",.2,-44)},
@@ -494,39 +498,55 @@ const QUAL={M:[0,4,7],m:[0,3,7]};
 function scheduleStep(s,t){
  if(!musicOn||masterOff()||document.hidden)return;
  const th=THEMES[theme],stepDur=60/th.bpm/4,barLen=16,bars=th.chords.length;
+const inten=(theme==="boss"||theme==="gloire")&&typeof G!=="undefined"&&G.boss?
+1+(G.boss.phase||0)*.5:1;
+const finalStrip=theme==="gloire"&&typeof G!=="undefined"&&G.boss&&
+G.boss.hp/G.boss.maxhp<.10; /* last 10%: drums + choir duel */
  const pos=s%(barLen*bars),bar=(pos/barLen)|0,st=pos%barLen;
  const[chOff,qual]=th.chords[bar],chordRoot=th.key+chOff,tones=QUAL[qual];
  if(st===0){musicStats.bars++;
-  padChord(tones.map(o=>chordRoot+12+o),t,stepDur*16,.020,th.choir);}
- /* driving bass: 8ths root/octave, fifth push at bar end */
- if(st%2===0){const oct=(st/2)%2===1;
-  bassNote(chordRoot+(oct?12:0),t,stepDur*1.8,.135);}
- if(st===14)bassNote(chordRoot+19,t,stepDur*1.6,.10);
- /* 16th arpeggio cycling chord tones, stereo bounce */
- const arpTone=tones[[0,1,2,1][s%4]]+24+((s>>2)%2)*0;
- arpNote(chordRoot+arpTone,t,(s%2? .45:-.45),th.arp);
+  padChord(tones.map(o=>chordRoot+12+o),t,stepDur*16,
+  finalStrip?.034:.020,th.choir||finalStrip);}
+ /* driving bass: syncopated root/octave/fifth, phone-speaker weight
+    from the saw+sine stack and midrange harmonics, not sub alone */
+ if(!finalStrip){
+  if(st%2===0){const oct=(st/2)%2===1;
+   bassNote(chordRoot+(oct?12:0),t,stepDur*1.8,.15);}
+  if(st===7||st===14)bassNote(chordRoot+19,t,stepDur*1.4,.11);
+  if(inten>1&&st===3)bassNote(chordRoot+12,t,stepDur*1.2,.10);}
+ /* 16th arpeggio, section lift in bars 4-7 */
+ if(!finalStrip){const arpTone=tones[[0,1,2,1][s%4]]+24+(bar>=4?12:0);
+ arpNote(chordRoot+arpTone,t,(s%2? .45:-.45),th.arp*(bar>=4?1.25:1));}
  /* composed lead */
- for(const[ls,off,len]of th.lead)
-  if(ls===pos)fmLead(th.key+24+off,t,stepDur*len*.96,th.leadVol,theme==="boss"||theme==="gloire");
- /* drums */
- const dv=th.drums;
- if(st===0||st===8)drum("kick",t,.5*dv);
- if((theme==="boss"||theme==="gloire"||theme==="asteroid")&&(st===6||st===14))
-  drum("kick",t,.34*dv);
- if(st===4||st===12)drum("snare",t,.20*dv);
- if(st%4===2)drum(st===14?"open":"hat",t,.075*dv);
- else if(st%2===1)drum("hat",t,.032*dv);
+ if(!finalStrip)for(const[ls,off,len]of th.lead)
+  if(ls===pos)fmLead(th.key+24+off+(bar>=6?12:0),t,stepDur*len*.96,
+  th.leadVol*(bar>=4?1.12:1),theme==="boss"||theme==="gloire");
+ /* drum drive (James: no drum theme / plunky — rebuilt): four-floor
+    kick in boss/final, backbeat snare + ghost, 16th hats with
+    accents, phase intensity adds kick doubles and open hats */
+ const dv=th.drums*inten;
+ const driving=theme==="boss"||theme==="gloire"||theme==="asteroid"||
+ theme==="fortress"||theme==="space";
+ if(driving){if(st%4===0)drum("kick",t,.54*dv);
+  if(inten>1&&(st===6||st===14))drum("kick",t,.36*dv);
+  if(inten>1.4&&st===11)drum("kick",t,.30*dv);}
+ else if(st===0||st===8)drum("kick",t,.5*dv);
+ if(st===4||st===12)drum("snare",t,.23*dv);
+ if(driving&&(st===7||st===15))drum("snare",t,.075*dv);
+ if(st%2===0)drum(st===14?"open":"hat",t,.082*dv);
+ else drum("hat",t,(inten>1?.052:.036)*dv);
  /* tom fill into the loop */
  if(bar===bars-1&&st>=12&&dv>.8)tom(th.key+12-(st-12)*2,t,.16*dv);
 }
 
 /* ===== STATE & FLOW ===== */
-let save=Object.assign({area:1,score:0,best:0,bestArea:0,highest:1},
+let save=Object.assign({area:1,score:0,best:0,bestArea:0,highest:1,loadout:null},
  store.get("silpheed_save",{}));
 const G={mode:"entry",area:1,score:0,t:0,areaT:0,waveT:0,phase:"waves",shake:0,flash:0,
 finLock:0,ship:null,enemies:[],bullets:[],ebullets:[],parts:[],caps:[],rocks:[],stars:[],
 shards:[],boss:null,queue:[],halfDone:false,left:"forward",right:"forward",unlockStep:0,paused:false,
-reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false,specialDropped:false};
+reflectWarned:false,prevScreen:"entry",kills:0,liftPaused:false,specialDropped:false,
+gates:[],warps:[],beams:[],setT:0,verbT:0,deathSeq:null,stage:0,preview:false};
 /* Score pace Dec 28 audit: x0.45 so Area 1 ends ~35-45k like the original
    longplay (~36k) and the first 50k weapon unlock lands after Area 2,
    not after Area 1. All score gains go through addScore. */
@@ -536,6 +556,36 @@ for(let i=0;i<340;i++)G.stars.push({x:Math.random(),y:Math.random(),s:rnd(.5,2),
 for(let i=0;i<26;i++)G.shards.push({x:Math.random(),y:Math.random(),s:rnd(5,17),rot:rnd(0,TAU),vr:rnd(-.4,.4),v:rnd(.01,.05),red:Math.random()<.3});
 function newShip(){return{x:CX,y:H-178,vx:0,tilt:0,shield:6,maxShield:6,wUp:0,sUp:false,fUp:false,
 barrier:false,guard:0,guardT:0,inv:0,invItem:false,hurt:0,dead:0,deadT:0,fireT:0,engDmg:false,wingL:false,wingR:false};}
+/* Cannon build stages (James Dec 28): start at ZERO with the basic
+   cannon; collecting visibly builds it — charged bolts, one wing
+   refitted, twin epic cannon, final form — earned and carried
+   forward across areas and in the save. Visual power grows faster
+   than damage: the v457 DPS cap (~2.3x) and Golan-only scarcity
+   stay, so no capsule flood and no boss melt. Death drops one
+   stage; tender repairs never remove earned build. */
+const STAGE_NAME=["BASIC CANNON","CHARGED CANNON","WING REFIT","TWIN EPIC CANNON","FINAL FORM"];
+const STAGE_COL=["#9fd8ff","#57e6ff","#ffd94d","#ffab4d","#ff6a7a"];
+function earnedStage(){const sh=G.ship;if(!sh)return 0;const st=unlockSteps();
+ const fitted=(G.left!=="forward"?1:0)+(G.right!=="forward"?1:0);
+ if(st>=6&&sh.wUp>=2&&fitted>=2)return 4;
+ if((sh.wUp>=2&&fitted>=1)||st>=4)return 3;
+ if(st>=1&&fitted>=1)return 2;
+ if(sh.wUp>=1)return 1;
+ return 0;}
+function refreshStage(announce){const e=earnedStage();
+ if(e>G.stage){G.stage=e;
+  if(announce&&G.mode==="play")pickupLabel(STAGE_NAME[e],
+   e===4?"the cannon is complete — carry it to Gloire":
+   "cannon built up · stage "+e+" of 4 · carried forward",STAGE_COL[e],"W");
+  sfx.stageUp&&sfx.stageUp();}
+ return G.stage;}
+function snapshotLoadout(){const sh=G.ship;if(!sh)return null;
+ return{stage:G.stage,left:G.left,right:G.right,wUp:sh.wUp,sUp:!!sh.sUp,
+ fUp:!!sh.fUp,shield:sh.shield};}
+function applyLoadout(lo){if(!lo)return;G.stage=clamp(lo.stage||0,0,4);
+ G.left=lo.left||"forward";G.right=lo.right||"forward";clampWeapons();
+ const sh=G.ship;sh.wUp=clamp(lo.wUp||0,0,3);sh.sUp=!!lo.sUp;sh.fUp=!!lo.fUp;
+ if(lo.shield!==undefined)sh.shield=clamp(lo.shield,0,sh.maxShield);}
 /* Original progression (manual + PixelatedArcade): start with the Forward Beam on BOTH wings (the double barrel James sees is normal, not an unlock). Every 50,000 pts adds the next weapon to ONE wing — 100,000 before both wings can carry it. unlockSteps = additions earned (0-8); the tender allocation across both wings may not exceed it. */ const unlockSteps=()=>clamp(Math.floor(G.score/50000),0,8); const unlockedCount=()=>clamp(1+Math.ceil(unlockSteps()/2),1,5); const weaponIdx=k=>Math.max(0,WEAPONS.findIndex(w=>w[0]===k)); function clampWeapons(){let li=weaponIdx(G.left),ri=weaponIdx(G.right);while(li+ri>unlockSteps()){if(ri>=li&&ri>0)ri--;else if(li>0)li--;else break;}G.left=WEAPONS[li][0];G.right=WEAPONS[ri][0];} function defaultWeapons(){const st=unlockSteps();G.right=WEAPONS[Math.ceil(st/2)][0];G.left=WEAPONS[Math.floor(st/2)][0];}
 function banner(a,b,ms){const el=$("banner");el.querySelector(".b1").textContent=a;
 el.querySelector(".b2 span").textContent=b||"";el.querySelector(".b2").style.display=b?"":"none";
@@ -555,7 +605,8 @@ A:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="24" r="7"/><
 I:'<svg viewBox="0 0 48 48" fill="currentColor"><path d="M24 2l5 17 17 5-17 5-5 17-5-17-17-5 17-5Z"/><circle cx="24" cy="24" r="5.5" fill="#fff"/></svg>',
 D:'<svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M24 4v13M24 31v13M4 24h13M31 24h13M10 10l9 9M29 29l9 9M38 10l-9 9M19 29l-9 9"/><circle cx="24" cy="24" r="5" fill="#fff" stroke="none"/></svg>',
 N:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M24 4 40 19 24 44 8 19Z" fill="rgba(255,255,255,.2)"/><path d="M8 19h32M24 4 16 19l8 25 8-25Z"/></svg>'};
-function pickupLabel(title,effect,col,icon){const el=$("pickup");el.querySelector(".p1").textContent=title;el.querySelector(".p2").textContent=effect||"";el.querySelector(".p1").style.color=col||"#ffd94d";const ic=el.querySelector(".pIcon");ic.innerHTML=PICKUP_ICONS[icon]||"";ic.style.color=col||"#ffd94d";el.classList.add("on");pickupLabel._until=Date.now()+2200;clearTimeout(pickupLabel._t);pickupLabel._t=setTimeout(()=>el.classList.remove("on"),2200);} function checkWeaponUnlock(){const st=unlockSteps();if(st<=G.unlockStep)return;const prev=G.unlockStep;G.unlockStep=st;if(G.mode!=="play")return;const wi=Math.ceil(st/2),wname=WEAPONS[wi][1];const both=st%2===0;const showIt=()=>{if(G.mode==="play")pickupLabel(wname.toUpperCase()+" EARNED",both?"fits BOTH wings — choose at tender":"for ONE wing — fit at tender","#8fe8ff","W");};const wait=Math.max(0,(pickupLabel._until||0)-Date.now());if(wait>150)setTimeout(showIt,wait+120);else showIt();}
+function pickupLabel(title,effect,col,icon){const el=$("pickup");el.querySelector(".p1").textContent=title;el.querySelector(".p2").textContent=effect||"";el.querySelector(".p1").style.color=col||"#ffd94d";const ic=el.querySelector(".pIcon");ic.innerHTML=PICKUP_ICONS[icon]||"";ic.style.color=col||"#ffd94d";el.classList.add("on");pickupLabel._until=Date.now()+2200;clearTimeout(pickupLabel._t);pickupLabel._t=setTimeout(()=>el.classList.remove("on"),2200);} function checkWeaponUnlock(){const st=unlockSteps();if(st<=G.unlockStep)return;const prev=G.unlockStep;G.unlockStep=st;if(G.mode!=="play")return;const wi=Math.ceil(st/2),wname=WEAPONS[wi][1];const both=st%2===0;const showIt=()=>{if(G.mode==="play")pickupLabel(wname.toUpperCase()+" EARNED",both?"fits BOTH wings — choose at tender":"for ONE wing — fit at tender","#8fe8ff","W");};const wait=Math.max(0,(pickupLabel._until||0)-Date.now());if(wait>150)setTimeout(showIt,wait+120);else showIt();
+setTimeout(()=>refreshStage(true),2600);}
 const SCREENS=["entry","brief","tender","pause","finish","settings"];
 function show(id){for(const s of SCREENS)$(s).hidden=s!==id;
 if(id){$("banner").classList.remove("on");$("pickup").classList.remove("on");}
@@ -571,12 +622,26 @@ $("highBtn").textContent="Continue — furthest area ("+save.highest+")";}
 function persist(){if(G.preview)return;/* final-level preview never touches save/progression */
 save.best=Math.max(save.best,G.score);
 save.bestArea=Math.max(save.bestArea,G.area);save.highest=Math.max(save.highest,G.area);
+save.loadout=snapshotLoadout();
 store.set("silpheed_save",save);}
-function startRun(area,score){audio();sfx.ui();G.area=clamp(area,1,21);G.score=score||0;
-G.kills=0;G.ship=newShip();defaultWeapons();G.unlockStep=unlockSteps();startArea();}
+function startRun(area,score,loadout){audio();sfx.ui();G.area=clamp(area,1,21);G.score=score||0;
+G.kills=0;G.ship=newShip();G.stage=0;defaultWeapons();G.unlockStep=unlockSteps();
+if(loadout)applyLoadout(loadout);
+else if(score>0){/* area-jump/test entry: stage follows earned unlocks */
+ G.ship.wUp=clamp(Math.floor(unlockSteps()/3),0,3);G.stage=earnedStage();}
+startArea();}
+function continueRun(){/* death cost: one cannon stage, W/F/S cleared,
+ earned wing weapons kept — a real cost, not a full reset */
+ const lo=save.loadout?Object.assign({},save.loadout):null;
+ if(lo){lo.stage=Math.max(0,(lo.stage||0)-1);lo.wUp=Math.max(0,(lo.stage||0)-1);
+  lo.sUp=false;lo.fUp=false;lo.shield=6;}
+ startRun(save.area,save.score,lo);
+ if(G.stage>0||lo)banner("REBUILT — STAGE "+G.stage,
+  STAGE_NAME[G.stage]+" · earned build carried forward",2200);}
 function startArea(){drag=null;cancelLiftGrace();const A=AREAS[G.area-1];G.mode="play";G.paused=false;G.liftPaused=false;G.phase="waves";
 G.areaT=0;G.waveT=0.35;G.enemies=[];G.bullets=[];G.ebullets=[];G.caps=[];G.rocks=[];
 G.boss=null;G.queue=[];G.halfDone=false;G.reflectWarned=false;G.specialDropped=false;
+G.gates=[];G.warps=[];G.beams=[];G.deathSeq=null;G.setT=5.5;G.verbT=2.2;
 if(!G.ship||G.ship.dead)G.ship=newShip();
 G.ship.x=CX;G.ship.y=H-178;G.ship.inv=Math.max(G.ship.inv,1.4);
 show(null);setTheme(A.type);
@@ -596,8 +661,22 @@ if(tender==="Vince"){s.shield=s.maxShield;s.engDmg=s.wingL=s.wingR=false;s.sUp=t
 else{s.shield=Math.min(s.maxShield,s.shield+3);s.engDmg=s.wingL=s.wingR=false;}
 $("tenderTitle").textContent="TENDER "+tender.toUpperCase()+" — DOCKED";
 const st=unlockSteps(); $("tenderText").textContent="Area "+G.area+" clear! "+(tender==="Vince"?"Shield fully repaired, Speed + Rapid Fire fitted":"Ship repaired, shield +3 levels")+". Next: Area "+(G.area+1)+" — "+next.note+". Score "+G.score.toLocaleString()+" · weapon unlocks "+st+"/8"+(st<8?" (every 50,000 pts adds the next weapon to ONE wing; next at "+((st+1)*50000).toLocaleString()+" pts)":" — every weapon, both wings!")+". Choose each wing (upgrades across both wings share your "+st+" unlock"+(st===1?"":"s")+"):";
+const prob={fortress:"gates close — shoot the gate core or thread the gap",
+asteroid:"big rocks split — a Golan hides inside one",
+planet:"surface turrets track you — no capsules here",
+space:G.area+1===5?"warp ambush — they materialise behind you":
+"carrier hangars launch until destroyed"}[next.type]||next.note;
+$("tenderText").textContent+=" Cannon: "+STAGE_NAME[G.stage]+" (stage "+G.stage+
+" of 4, carried forward). Next problem: "+prob+".";
 buildGrids();}
-function buildGrids(){const st=unlockSteps();const mk=(el,sel,otherKey,cb)=>{el.innerHTML="";WEAPONS.forEach((it,i)=>{const ok=i<=st;const b=document.createElement("button");b.className="wbtn"+(sel===it[0]?" sel":"");b.innerHTML=WEAPON_SVG[it[0]]+it[1]+"<small>"+(ok?it[2]:"needs "+(i*50000).toLocaleString()+" pts")+"</small>";b.disabled=!ok;b.onclick=()=>{audio();sfx.ui();cb(it[0]);if(i+weaponIdx(G[otherKey])>st)G[otherKey]=WEAPONS[st-i][0];buildGrids();};el.appendChild(b);});};mk($("leftGrid"),G.left,"right",v=>G.left=v);mk($("rightGrid"),G.right,"left",v=>G.right=v);} $("launchBtn").onclick=()=>{audio();G.area++;startArea();};
+function buildGrids(){const st=unlockSteps();const mk=(el,sel,otherKey,cb)=>{el.innerHTML="";WEAPONS.forEach((it,i)=>{const ok=i<=st;const b=document.createElement("button");b.className="wbtn"+(sel===it[0]?" sel":"");b.innerHTML=WEAPON_SVG[it[0]]+it[1]+"<small>"+(ok?it[2]:"needs "+(i*50000).toLocaleString()+" pts")+"</small>";b.disabled=!ok;b.onclick=()=>{audio();sfx.ui();cb(it[0]);if(i+weaponIdx(G[otherKey])>st)G[otherKey]=WEAPONS[st-i][0];buildGrids();};el.appendChild(b);});};mk($("leftGrid"),G.left,"right",v=>G.left=v);mk($("rightGrid"),G.right,"left",v=>G.right=v);} $("launchBtn").onclick=()=>{audio();const before=G.stage;G.area++;
+refreshStage(false);startArea();
+if(G.stage>before)setTimeout(()=>pickupLabel(STAGE_NAME[G.stage],
+ "wing refitted at the tender · carried forward",STAGE_COL[G.stage],"W"),2400);
+else if(G.left!=="forward"||G.right!=="forward")
+ setTimeout(()=>pickupLabel("WINGS REFITTED",
+  WEAPONS[weaponIdx(G.left)][1]+" + "+WEAPONS[weaponIdx(G.right)][1],
+  "#8fe8ff","W"),2400);};
 function finish(won){drag=null;cancelLiftGrace();G.mode="finish";warn(false);show("finish");setTheme("title");
 G.finLock=performance.now()+900;persist();
 if(won&&!G.preview){save.area=1;save.score=0;store.set("silpheed_save",save);}
@@ -608,15 +687,16 @@ $("finText").textContent=won?
 $("finStats").innerHTML="<b>Score</b><span>"+G.score.toLocaleString()+"</span>"+
 "<b>Best</b><span>"+save.best.toLocaleString()+"</span>"+
 "<b>Furthest</b><span>Area "+save.bestArea+" of 21</span>"+
-"<b>Ships downed</b><span>"+G.kills+"</span>";
+"<b>Ships downed</b><span>"+G.kills+"</span>"+
+"<b>Cannon</b><span>"+STAGE_NAME[G.stage]+" · stage "+G.stage+" of 4</span>";
 $("againBtn").disabled=true;setTimeout(()=>$("againBtn").disabled=false,900);
 refreshEntry();}
 $("againBtn").onclick=()=>{if(performance.now()<G.finLock)return;startRun(1,0);};
-$("finContBtn").onclick=()=>{if(performance.now()<G.finLock)return;startRun(save.highest,save.score);};
+$("finContBtn").onclick=()=>{if(performance.now()<G.finLock)return;continueRun();};
 $("finHomeBtn").onclick=()=>{G.mode="entry";show("entry");refreshEntry();};
 $("playBtn").onclick=()=>startRun(1,0);
 $("briefPlayBtn").onclick=()=>startRun(1,0);
-$("contBtn").onclick=()=>startRun(save.area,save.score);
+$("contBtn").onclick=()=>startRun(save.area,save.score,save.loadout);
 $("howBtn").onclick=()=>{audio();sfx.ui();show("brief");};
 $("briefCloseBtn").onclick=()=>{show("entry");refreshEntry();};
 function openSettings(from){audio();G.prevScreen=from;show("settings");syncSettings();}
@@ -631,9 +711,9 @@ $("fireModeBtn").onclick=()=>{fireMode=fireMode==="auto"?"hold":fireMode==="hold
 store.set("silpheed_fire_mode2",fireMode);releaseFire();audio();sfx.ui();syncSettings();};
 $("fireSideBtn").onclick=()=>{fireSide=fireSide==="right"?"left":"right";
 store.set("silpheed_fire_side",fireSide);applyFireSide();audio();sfx.ui();syncSettings();};
-$("lastBtn").onclick=()=>startRun(save.area,save.score);
-$("highBtn").onclick=()=>startRun(save.highest,save.score);
-$("wipeBtn").onclick=()=>{save={area:1,score:0,best:0,bestArea:0,highest:1};
+$("lastBtn").onclick=()=>startRun(save.area,save.score,save.loadout);
+$("highBtn").onclick=()=>startRun(save.highest,save.score,save.loadout);
+$("wipeBtn").onclick=()=>{save={area:1,score:0,best:0,bestArea:0,highest:1,loadout:null};
 store.set("silpheed_save",save);refreshEntry();$("wipeBtn").textContent="Progress erased";
 setTimeout(()=>$("wipeBtn").textContent="Erase saved progress",1600);};
 $("setCloseBtn").onclick=()=>{if(G.mode==="play"&&G.paused)show("pause");
@@ -654,7 +734,36 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden&&G.mode==="
    Original Area 1 waves run ~97s (DOS longplay 3:59-5:36) vs our
    44s, so density/pressure per second carries the difference. */
 const diff=()=>1.15+(G.area-1)*.13;
+/* Area verbs (James Dec 28): each area type poses a different
+   problem, not the same random waves over a new background. */
+function spawnGate(){const col={4:"#18c832",7:"#d81fd8",13:"#ff3348",18:"#9a5cff"}[G.area]||"#18c832";
+G.gates.push({y:-70,gapX:rnd(W*.32,W*.68),gap:150,coreHp:16+Math.round(diff()*4),
+maxCore:16+Math.round(diff()*4),dead:false,col,t:0});
+banner("FORTRESS GATE","shoot the gate core — or thread the gap",1500);sfx.alarm();}
+function spawnWarp(n){const s=G.ship;
+for(let i=0;i<n;i++){const side=i%2?1:-1;
+G.warps.push({x:clamp((s?s.x:CX)+side*rnd(95,150),44,PW-44),
+y:clamp((s?s.y:H*.7)+rnd(55,125),90,H-130),t:.85,kind:i%3===2?"diver":"dart"});}
+banner("WARP AMBUSH","they materialise behind you!",1200);sfx.charge&&sfx.charge();}
 function spawnWave(){const A=AREAS[G.area-1],type=A.type,d=diff(),r=Math.random();
+if(type==="fortress"&&G.setT<=0&&G.gates.length===0){spawnGate();G.setT=13;
+G.enemies.push(mkE("tank",rnd(70,PW-70),-42,{}));return;}
+if(type==="planet"&&r<.34){/* surface turrets track from below, no capsules */
+const side=Math.random()<.5?-1:1;
+G.enemies.push(mkE("turret",side<0?rnd(48,90):rnd(PW-90,PW-48),H-158,{}));
+if(G.area>=12)G.enemies.push(mkE("turret",side<0?rnd(PW-90,PW-48):rnd(48,90),H-232,{}));
+return;}
+if(type==="asteroid"&&r<.42){/* big rock splits; a Golan hides inside one */
+const big={x:rnd(70,PW-70),y:-64,r:rnd(42,52),vx:rnd(-16,16),vy:rnd(52,72),
+rot:rnd(0,TAU),vr:rnd(-.5,.5),hp:9,golan:false,golanInside:Math.random()<.55};
+G.rocks.push(big);
+for(let i=0;i<2;i++)G.rocks.push({x:rnd(34,PW-34),y:-50-i*95,r:rnd(18,30),
+vx:rnd(-26,26),vy:rnd(70,112),rot:rnd(0,TAU),vr:rnd(-.8,.8),hp:3,golan:false});
+return;}
+if((G.area===5||(type==="space"&&G.area>=14))&&G.verbT<=0&&r<.4){
+spawnWarp(G.area===5?3:4);G.verbT=9;return;}
+if(type==="space"&&r<.30){/* carrier: kill the hangar or fight the swarm */
+G.enemies.push(mkE("carrier",rnd(W*.3,W*.7),-74,{}));return;}
 const cx=type==="fortress"?rnd(CX-70,CX+70):rnd(W*.16,W*.84);
 if(type==="asteroid"||(r<.13&&type!=="planet")){const n=2+Math.floor(rnd(0,3));
 for(let i=0;i<n;i++)G.rocks.push({x:rnd(34,PW-34),y:-50-i*95,r:rnd(20,44),vx:rnd(-22,22),
@@ -671,18 +780,19 @@ else if(type==="fortress"){G.enemies.push(mkE("tank",rnd(70,PW-70),-42,{}));
 G.enemies.push(mkE("tetra",cx,-84,{}));G.enemies.push(mkE("tetra",PW-cx,-148,{}));}
 else G.enemies.push(mkE("carrier",cx,-74,{}));}
 function mkE(kind,x,y,o){const d=diff();
-const hp={dart:1,sine:2,diver:2,orbiter:4,carrier:7,tank:6,tetra:2,missile:1}[kind];
+const hp={dart:1,sine:2,diver:2,orbiter:4,carrier:7,tank:6,tetra:2,missile:1,turret:6}[kind];
 return{kind,x,y,t:0,ph:o.ph||0,dir:o.dir||1,fireT:rnd(.9,1.9),flash:0,dead:false,
 hp:Math.round(hp*(kind==="dart"?1:Math.sqrt(d))),maxhp:hp,
-r:{dart:17,sine:16,diver:17,orbiter:26,carrier:40,tank:26,tetra:18,missile:13}[kind],
+r:{dart:17,sine:16,diver:17,orbiter:26,carrier:40,tank:26,tetra:18,missile:13,turret:24}[kind],
+hangarHp:kind==="carrier"?9:0,hangarDead:false,armored:kind==="turret"||kind==="tank",
 /* Hit ellipse = drawn sprite extent (alpha-measured, x0.9 forgiving).
    Old circle r was far smaller than the art - wing/nose/tail hits
    visually landed but did nothing (James Dec 28). ox: dart/scout
    art sits left of centre in its frame. */
-hw:{dart:24,sine:24,diver:24,orbiter:44,carrier:35,tank:46,tetra:24,missile:16}[kind],
-hh:{dart:35,sine:33,diver:38,orbiter:44,carrier:70,tank:38,tetra:29,missile:40}[kind],
+hw:{dart:24,sine:24,diver:24,orbiter:44,carrier:35,tank:46,tetra:24,missile:16,turret:30}[kind],
+hh:{dart:35,sine:33,diver:38,orbiter:44,carrier:70,tank:38,tetra:29,missile:40,turret:30}[kind],
 ox:{dart:-7,sine:-11}[kind]||0,
-score:{dart:500,sine:750,diver:1000,orbiter:2500,carrier:5000,tank:3500,tetra:1500,missile:1250}[kind]};}
+score:{dart:500,sine:750,diver:1000,orbiter:2500,carrier:5000,tank:3500,tetra:1500,missile:1250,turret:3000}[kind]};}
 function startBoss(){const A=AREAS[G.area-1];
 G.queue=(A.queue?A.queue.slice():[A.boss]);nextBoss();}
 function nextBoss(){const q=G.queue.shift();if(!q)return;
@@ -699,7 +809,7 @@ banner(fam==="Gloire"?"GLOIRE":fam.toUpperCase()+(vr?" "+vr:""),BOSS_TIP[fam],22
    HP grows only mildly with area; later difficulty comes from attack
    patterns, phase escalation and enemy pressure, not HP sponge. */
 const hp=fam==="Gloire"?1050:AREAS[G.area-1].queue?(fam==="Olleyus"?185:205):
-172+G.area*6+({Olleyus:-12,Robayon:vr*4,Gerdi:12,Gleynius:12}[fam]||0);
+158+G.area*5+({Olleyus:-12,Robayon:vr*4,Gerdi:12,Gleynius:12}[fam]||0);
 G.boss={fam,vr,x:CX,y:-140,ty:fam==="Gloire"?Math.min(H*.30,300):Math.min(H*.235,240),
 t:0,hp,maxhp:hp,r:{Olleyus:104,Robayon:150,Gerdi:86,Gleynius:112,Gloire:Math.min(W*.38,230)}[fam],
 fireT:1.5,flash:0,phase:0,
@@ -712,16 +822,38 @@ Gerdi:Math.min(162,H*.52*297/680)*680/297*.46,Gleynius:Math.min(W*.88,336)*504/6
 Gloire:Math.min(W*.38,230)*.82}[fam]||80)*(fam==="Gloire"?1:clamp(W/430,.8,1.45)),
 beamT:0,beamX:0,beamWarn:0,sats:[],dead:false,queueBoss:!!AREAS[G.area-1].queue};
 if(fam==="Olleyus"||fam==="Gleynius")
-for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*(fam==="Gleynius"?Math.PI:TAU/3),hp:8,maxhp:8,dead:false});}
+for(let i=0;i<(fam==="Gleynius"?2:3);i++)G.boss.sats.push({a:i*(fam==="Gleynius"?Math.PI:TAU/3),hp:8,maxhp:8,dead:false});
+/* Destructible parts + signature verbs: every boss asks a different
+   question. Parts block fire in their lane; breaking one removes
+   its attack and progresses the hull. */
+const bs0=bossScale();
+const PARTS={
+Robayon:[[-.62,.30,"ring",26],[.62,.30,"ring",26]],
+Gerdi:[[-.95,.05,"hangar",30],[.95,.05,"hangar",30]],
+Gleynius:[[-.55,.42,"minepod",24],[.55,.42,"minepod",24]],
+Olleyus:[],
+Gloire:[[-.80,.14,"turret",95],[.80,.14,"turret",95],
+[-.44,.50,"turret",95],[.44,.50,"turret",95],
+[-.70,.78,"hangar",70],[.70,.78,"hangar",70]]}[fam]||[];
+G.boss.parts=PARTS.map(q=>({ox:q[0],oy:q[1],kind:q[2],hp:q[3],maxhp:q[3],
+r:(q[2]==="turret"?27:23)*bs0,dead:false,armored:q[2]==="turret"}));
+G.boss.sigT=2.4;G.boss.verbFlip=false;
+if(fam==="Gloire"){G.boss.ty=Math.min(H*.26,250);G.boss.y=-300;}}
 function startHalfBoss(){const A=AREAS[G.area-1];if(!A.half)return;
 const fam=A.half[0],vr=A.half[1];banner(fam.toUpperCase()+" "+vr,"mid-boss — bonus points!",1600);
 const hp=fam==="Olleyus"?112:112+Math.min(28,Math.max(0,G.area-7)*5);
 G.boss={fam,vr,x:CX,y:-110,ty:Math.min(H*.22,225),t:0,hp,maxhp:hp,r:82,
 hw:(fam==="Olleyus"?Math.min(W*.82,300):Math.min(W*.94,368))*.46*.76*clamp(W/430,.8,1.45),
 hh:(fam==="Olleyus"?Math.min(W*.82,300)*476/540:Math.min(W*.94,368)*372/700)*.46*.76*clamp(W/430,.8,1.45),fireT:1.6,
-flash:0,phase:0,beamT:0,beamX:0,beamWarn:0,sats:[],dead:false,half:true};
+flash:0,phase:0,beamT:0,beamX:0,beamWarn:0,sats:[],parts:[],sigT:3,dead:false,half:true};
 if(fam==="Olleyus")for(let i=0;i<3;i++)G.boss.sats.push({a:i*TAU/3,hp:8,maxhp:8,dead:false});}
-function bossDown(){const b=G.boss;sfx.boom(true);G.shake=16;G.flash=.5;G.kills++;
+function bossDown(){const b=G.boss;
+if(b.fam==="Gloire"&&!G.deathSeq){/* climax: chain explosions wing to
+ wing, skull fractures and falls, wreck drifts past — 4.5s, tap skips */
+G.deathSeq={t:0,boss:b};G.phase="death";G.ebullets=[];G.beams=[];
+sfx.boom(true);G.shake=18;G.flash=.65;setTheme("title");
+banner("GLOIRE BREAKING APART","",1800);return;}
+sfx.boom(true);G.shake=16;G.flash=.5;G.kills++;
 explode(b.x,b.y,110,"#ffb9be");explode(b.x,b.y,60,"#ffffff");explode(b.x,b.y,40,"#ff4652");
 G.score+=b.half?4500:(b.fam==="Gloire"?45000:10200+1350*G.area);
 const wasHalf=b.half;G.boss=null;G.ebullets=[];
@@ -754,7 +886,14 @@ G.caps.push({x,y,vy:114,letter,t:0,dead:false});}
 
 /* ===== COMBAT ===== */
 function fireWeapon(kind,side){const s=G.ship,x=s.x+side*12,y=s.y-14,dmg=1+s.wUp*.25;
-const B=(vx,vy,extra)=>G.bullets.push(Object.assign({x,y,vx,vy,dmg,r:5,life:1.35,kind},extra||{}));
+const st=G.stage;
+const B=(vx,vy,extra)=>G.bullets.push(Object.assign({x,y,vx,vy,dmg,r:5+st*.7,
+life:1.35,kind,stage:st,pierce:st>=4&&kind!=="autoaim"},extra||{}));
+/* muzzle build-up: stage 2+ wing pods flare, stage 3+ side sparks,
+   stage 4 piercing cores — visual power grows faster than damage */
+if(st>=2)explode(x,y-4,st>=4?5:3,STAGE_COL[st]);
+if(st>=3&&Math.random()<.7)G.parts.push({x:x+side*9,y:y+2,vx:side*rnd(30,70),
+vy:rnd(40,110),life:.32,t:0,col:STAGE_COL[st],s:2.2});
 if(kind==="forward"){B(0,-660);}
 else if(kind==="vbeam"){B(side*150,-610,{dmg:dmg*.7});B(-side*70,-630,{dmg:dmg*.7});}
 else if(kind==="phalanx"){for(let i=-2;i<=2;i++)B(i*58,-610,{dmg:dmg*.4});B(side*310,-250,{dmg:dmg*.4});}
@@ -780,6 +919,18 @@ function bossPhase(b){const f=b.hp/b.maxhp;return f<.33?2:f<.66?1:0;}
 function satPos(b,st){const bs=bossScale(),half=b.half?.76:1;
 const rx=(b.fam==="Gleynius"?132:118)*bs*half,ry=(b.fam==="Gleynius"?78:72)*bs*half;
 return{x:b.x+Math.cos(st.a)*rx,y:b.y+Math.sin(st.a)*ry,r:20*bs};}
+function partPos(b,pt){return{x:b.x+pt.ox*b.hw,y:b.y+pt.oy*b.hh,r:pt.r};}
+function hurtPart(pt,d,kind){const b=G.boss;if(!b||pt.dead)return;
+pt.hp-=d*(pt.armored&&kind==="laser"?1.8:1);
+const pp=partPos(b,pt);explode(pp.x,pp.y,7,"#ffd9a8");sfx.tick();
+if(pt.hp<=0){pt.dead=true;addScore(pt.kind==="turret"?6000:4000);
+sfx.part&&sfx.part();explode(pp.x,pp.y,52,"#ffb9a0");explode(pp.x,pp.y,26,"#ffffff");
+G.shake=Math.max(G.shake,7);
+const left=b.parts.filter(q=>!q.dead&&q.kind==="turret").length;
+pickupLabel(pt.kind.toUpperCase()+" DESTROYED",
+b.fam==="Gloire"?(left?left+" wing turrets left — core shield weakening":
+"CORE EXPOSED — shoot the eye-bar!"):"its attack is gone","#ffd94d","D");
+hurtBoss(pt.maxhp*.85,false,pp.x,pp.y);}}
 function hurtBoss(d,laser,hx,hy){const b=G.boss;if(!b||b.dead)return;
 if(laser&&(b.fam==="Olleyus")){d*=.25;sfx.reflect();
 if(!G.reflectWarned){G.reflectWarned=true;banner("LASER REFLECTED!","Olleyus satellites bounce lasers",1400);}}
@@ -788,7 +939,11 @@ if(hx!==undefined){const c=bossCore(b);
    reach the drawn core, so core vs hull is judged by the shot's lane
    across the core, not by the entry point's distance to it. */
 const core=Math.abs(hx-c.x)<=c.rx;
-if(!core)d*=.55;}
+if(!core)d*=.55;
+if(b.fam==="Gloire"&&b.parts&&b.parts.some(q=>q.kind==="turret"&&!q.dead)){
+d*=.18; /* core shielded until wing turrets break */
+if(!b.shieldWarned){b.shieldWarned=true;
+banner("CORE SHIELDED","break the four wing turrets first!",1700);}}}
 const prevPhase=b.phase||0;
 b.hp-=d;b.flash=.07;b.phase=bossPhase(b);
 if(b.phase>prevPhase&&b.hp>0){/* phase escalation: satellites restored */
@@ -848,7 +1003,8 @@ function shipHitSegment(x0,y0,x1,y1,rad){const poly=shipHitPoly();if(!poly.lengt
  for(let i=0,j=poly.length-1;i<poly.length;j=i++)
   if(segSegDist([x0,y0],[x1,y1],poly[j],poly[i])<=rad)return true;
  return false;}
-function applyCapsule(L){const s=G.ship;sfx.power();addScore(250);const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","shots hit harder · power "+(s.wUp+1)+" of 4",COL.W,"W");}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");addScore(r.golan?1000:400);if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{addScore(5000);pickupLabel("BONUS","+2,250 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
+function applyCapsule(L){const s=G.ship;sfx.power();addScore(250);const COL={W:"#ffd94d",S:"#57d8ff",F:"#ff9ad5",H:"#57ff9a",R:"#57ff9a",B:"#b49aff",A:"#e0d0bc",I:"#ffffff",D:"#ff5560",N:"#ffe9a8"};if(L==="W"){const was=s.wUp;s.wUp=Math.min(3,s.wUp+1);pickupLabel(was>=3?"WEAPON POWER — MAX":"WEAPON POWER UP","cannon builds up · power "+(s.wUp+1)+" of 4",COL.W,"W");
+setTimeout(()=>refreshStage(true),2350);}else if(L==="S"){s.sUp=true;pickupLabel("SPEED UP","ship answers your thumb faster",COL.S,"S");}else if(L==="F"){s.fUp=true;pickupLabel("RAPID FIRE","shots come much faster",COL.F,"F");}else if(L==="H"){let what;if(s.wingL){s.wingL=false;what="left wing fixed";}else if(s.wingR){s.wingR=false;what="right wing fixed";}else if(s.engDmg){s.engDmg=false;what="engines fixed";}else{s.shield=Math.min(s.maxShield,s.shield+1);what="shield +1";}pickupLabel(s.shield>=s.maxShield?"SHIELD FULL":"REPAIR",what+" · shield "+s.shield+" of "+s.maxShield,COL.H,s.shield>=s.maxShield?"SH":"H");}else if(L==="R"){s.shield=s.maxShield;s.wingL=s.wingR=s.engDmg=false;pickupLabel("SHIELD FULL","all repair — everything fixed",COL.R,"SH");}else if(L==="B"){s.barrier=true;pickupLabel("BARRIER","force field up — blocks bullets, not crashes",COL.B,"B");}else if(L==="A"){s.guard=3;s.guardT=30;pickupLabel("ASTEROID GUARD","orbiting rocks smash enemies · 30s",COL.A,"A");}else if(L==="I"){s.inv=8;s.invItem=true;pickupLabel("INVINCIBLE","8s — ram them for bonus",COL.I,"I");}else if(L==="D"){for(const e of[...G.enemies])hurtEnemy(e,999);for(const r of[...G.rocks]){explode(r.x,r.y,24,r.golan?"#ff4652":"#d8c8b8");addScore(r.golan?1000:400);if(r.golan)dropCapsule(r.x,r.y,true);}G.rocks=[];G.ebullets=[];if(G.boss)hurtBoss(12,false);pickupLabel("DESTROY","everything small on screen wiped out",COL.D,"D");}else{addScore(5000);pickupLabel("BONUS","+2,250 points",COL.N,"N");}}  /* ===== INPUT — relative drag, keyboard, original F1/F2/Esc ===== */
 let drag=null,fireHeld=false;const keys={};
 /* Auto/hold/tap all share the SAME cooldown, so balance is
    unchanged whichever James picks; the Rapid Fire item (F) shoots
@@ -887,6 +1043,7 @@ fireBtnEl.addEventListener("contextmenu",e=>e.preventDefault());
 let liftTimer=0;
 function cancelLiftGrace(){if(liftTimer){clearTimeout(liftTimer);liftTimer=0;}}
 cv.addEventListener("pointerdown",e=>{audio();if(G.mode!=="play")return;
+if(G.phase==="death"&&G.deathSeq&&G.deathSeq.t>1)G.deathSeq.t=4.5;
 cancelLiftGrace();
 if(G.paused){if(!G.liftPaused)return;G.paused=false;G.liftPaused=false;show(null);}
 if(drag)return; /* second touch on playfield never fires - FIRE button only */
@@ -956,7 +1113,16 @@ const minX=A.type==="fortress"?58:26;
 s.x=clamp(s.x,26,PW-26);s.y=clamp(s.y,46,H-112);
 if(!s.dead){s.fireT-=dt;
 if(s.fireT<=0&&((fireMode==="auto"&&(drag||keys[" "]))||((fireMode==="hold"||s.fUp)&&fireHeld)))volley();}
-if(G.phase==="waves"){G.areaT+=dt;G.waveT-=dt;
+if(G.phase==="death"&&G.deathSeq){const ds=G.deathSeq;ds.t+=dt;
+const b=ds.boss;b.y+=26*dt;b.x+=Math.sin(ds.t*2.2)*14*dt;
+if(Math.random()<dt*9){const ex=b.x+rnd(-b.hw,b.hw),ey=b.y+rnd(-40,b.hh);
+explode(ex,ey,34,Math.random()<.5?"#ffb36a":"#ff6a7a");sfx.boom(false);
+G.shake=Math.max(G.shake,8);}
+if(ds.t>1.1&&ds.t<1.25)G.flash=.8;
+if(ds.t>=4.5){G.deathSeq=null;G.boss=null;G.kills++;
+G.score+=45000;G.phase="clear";banner("GLOIRE DESTROYED!","",1600);
+setTimeout(()=>{if(G.mode==="play"&&G.phase==="clear")areaCleared();},900);}}
+if(G.phase==="waves"){G.areaT+=dt;G.waveT-=dt;G.setT-=dt;G.verbT-=dt;
 const dur=A.type==="planet"?36:A.type==="asteroid"?40:44;
 if(A.half&&!G.halfDone&&G.areaT>dur*.48&&!G.boss){G.halfDone=true;startHalfBoss();}
 if(G.waveT<=0&&G.areaT<dur&&!G.boss){spawnWave();
@@ -971,22 +1137,26 @@ if(e.y>H*.3&&s)e.x+=clamp(s.x-e.x,-1,1)*118*dt;
 e.y+=Math.max(0,e.y-H*.3)*1.35*dt;}
 else if(e.kind==="orbiter"){e.y+=54*dt;e.x+=Math.sin(e.t*1.6+e.ph)*104*dt;}
 else if(e.kind==="carrier"){e.y+=42*dt;
-if(Math.random()<dt*.45&&e.y>0)G.enemies.push(mkE("dart",e.x+rnd(-32,32),e.y+36,{}));}
+if(!e.hangarDead&&Math.random()<dt*.85&&e.y>0)
+G.enemies.push(mkE("dart",e.x+rnd(-32,32),e.y+44,{}));}
+else if(e.kind==="turret"){e.y+=34*dt;e.x+=Math.sin(e.t*1.3+e.ph)*9*dt;}
 else if(e.kind==="tank")e.y+=82*dt;
 else if(e.kind==="tetra"){e.y+=122*dt;e.x+=Math.sin(e.t*4+e.ph)*70*dt;}
 else if(e.kind==="missile"){e.y-=305*dt;
 if(s)e.x+=clamp(s.x-e.x,-1,1)*96*dt;
 if(Math.random()<.6)explode(e.x,e.y+16,1,"#ff8a92");}
 e.fireT-=dt;
-if(e.fireT<=0&&e.y>6&&e.y<H*.74&&e.kind!=="missile"&&e.kind!=="dart"){
+if(e.fireT<=0&&e.y>6&&e.y<H-40&&e.kind!=="missile"&&e.kind!=="dart"&&e.kind!=="carrier"){
 e.fireT=rnd(1.9,3.0)/Math.sqrt(d);
 if(e.kind==="orbiter")for(let i=0;i<6;i++){const a=i*TAU/6+e.t;
 G.ebullets.push({x:e.x,y:e.y,vx:Math.cos(a)*124,vy:Math.sin(a)*124,r:5,dead:false});}
 else if(e.kind==="tank"){eShoot(e,245);eShoot(e,245,false);}
+else if(e.kind==="turret"){e.fireT=rnd(1.5,2.2)/Math.sqrt(d);eShoot(e,255);}
 else eShoot(e,162+14*d);}
 if(s&&!s.dead&&shipHitCircle(e.x+(e.ox||0),e.y,e.r)){
 if(s.invItem){addScore(500);hurtEnemy(e,99);}else{hurtEnemy(e,99);hurtShip();}}}
-G.enemies=G.enemies.filter(e=>!e.dead&&e.y<H+95&&e.x>-95&&e.x<PW+95&&e.y>-280);
+G.enemies=G.enemies.filter(e=>!e.dead&&e.y<H+95&&e.x>-95&&e.x<PW+95&&e.y>-280&&
+!(e.kind==="turret"&&e.y>H-96));
 for(const r of G.rocks){r.x+=r.vx*dt;r.y+=r.vy*dt;r.rot+=r.vr*dt;
 if(s&&!s.dead&&shipHitCircle(r.x,r.y,r.r*.8)){
 r.hp=0;explode(r.x,r.y,28,r.golan?"#ff8a92":"#d8c8b8");
@@ -996,6 +1166,24 @@ if(s&&s.guard>0)for(let i=0;i<s.guard;i++){
 const a=G.t*2.6+i*TAU/s.guard,gx=s.x+Math.cos(a)*40,gy=s.y+Math.sin(a)*40;
 for(const e of G.enemies)if(Math.hypot(e.x-gx,e.y-gy)<e.r+13)hurtEnemy(e,3*dt*8);
 G.ebullets=G.ebullets.filter(b=>Math.hypot(b.x-gx,b.y-gy)>17);}
+/* fortress gates: walls close, core shot reopens, thread the gap */
+for(const gt of G.gates){gt.t+=dt;gt.y+=58*dt;
+gt.gap=Math.max(gt.dead?PW:74,150-gt.t*7);
+if(!gt.dead&&s&&!s.dead&&Math.abs(gt.y-s.y)<26&&
+Math.abs(s.x-gt.gapX)>gt.gap/2-14){hurtShip();s.x=gt.gapX;
+banner("GATE CRUSH!","thread the gap or break the core",1100);}}
+G.gates=G.gates.filter(gt=>gt.y<H+80);
+/* warp ambush telegraphs materialise behind the ship */
+for(const wp of G.warps){wp.t-=dt;
+if(wp.t<=0&&!wp.done){wp.done=true;
+G.enemies.push(mkE(wp.kind,wp.x,wp.y,{ph:rnd(0,6)}));
+explode(wp.x,wp.y,16,"#c98aff");sfx.eshoot();}}
+G.warps=G.warps.filter(wp=>!wp.done);
+/* boss beams: telegraphed lanes that sweep, readable safe wedge */
+for(const bm of G.beams){if(bm.warn>0)bm.warn-=dt;
+else{bm.t-=dt;bm.x2+=bm.vx*dt;
+if(s&&!s.dead&&shipHitSegment(bm.x1,bm.y1,bm.x2,bm.y2,bm.w||13))hurtShip();}}
+G.beams=G.beams.filter(bm=>bm.warn>0||bm.t>0);
 updateBoss(dt);
 for(const b of G.bullets){b.life-=dt;
 if(b.home&&!b.home.dead&&b.home.hp>0){
@@ -1011,10 +1199,19 @@ for(let si=1;si<=steps&&b.life>0;si++){
 const qx=px+(b.x-px)*si/steps,qy=py+(b.y-py)*si/steps;
 for(const e of G.enemies){if(e.dead)continue;
 if(b.laser&&b.hitOnce&&b.hitOnce.has(e))continue;
+if(e.kind==="carrier"&&!e.hangarDead&&Math.hypot(qx-e.x,qy-(e.y+34))<24+b.r*.6){
+b.x=qx;b.y=qy;e.hangarHp-=b.dmg*(b.kind==="laser"?1.8:1);e.flash=.16;
+explode(qx,qy,6,"#ffd9a8");sfx.tick();
+if(e.hangarHp<=0){e.hangarDead=true;addScore(3500);sfx.part&&sfx.part();
+explode(e.x,e.y+34,42,"#ffb9a0");
+pickupLabel("HANGAR DESTROYED","no more launches from that carrier","#ffd94d","D");}
+if(b.laser||b.pierce){(b.hitOnce=b.hitOnce||new Set()).add(e);}else b.life=0;
+break;}
 const ex=(qx-(e.x+(e.ox||0)))/((e.hw||e.r)+b.r*.6),ey=(qy-e.y)/((e.hh||e.r)+b.r*.6);
 if(ex*ex+ey*ey<1){b.x=qx;b.y=qy;explode(qx,qy,5,"#fff2c8");
-hurtEnemy(e,b.dmg);
-if(b.laser){(b.hitOnce=b.hitOnce||new Set()).add(e);}else b.life=0;
+hurtEnemy(e,b.dmg*(e.armored&&b.kind==="laser"?1.8:1));
+if(b.laser||b.pierce){(b.hitOnce=b.hitOnce||new Set()).add(e);
+if(b.pierce&&b.hitOnce.size>=3)b.life=0;}else b.life=0;
 break;}}
 if(b.life>0)for(const r of G.rocks)if(Math.hypot(r.x-qx,r.y-qy)<r.r+b.r*.5){
 b.x=qx;b.y=qy;
@@ -1022,9 +1219,29 @@ r.hp-=b.dmg;b.life=0;explode(b.x,b.y,3,r.golan?"#ff8a92":"#e8dcc8");
 if(r.hp<=0){addScore(r.golan?1000:400);sfx.boom(false);
 explode(r.x,r.y,26,r.golan?"#ff4652":"#d8c8b8");
 if(r.golan)dropCapsule(r.x,r.y,true);
-else if(r.r>34)for(let i=0;i<2;i++)G.rocks.push({x:r.x+rnd(-18,18),y:r.y,
-vx:rnd(-72,72),vy:rnd(92,152),r:r.r*.55,rot:rnd(0,TAU),vr:rnd(-1.4,1.4),hp:2,golan:false});}
+else{if(r.golanInside){/* the hidden Golan bursts out — capsule chance */
+G.rocks.push({x:r.x,y:r.y,r:24,vx:rnd(-30,30),vy:88,rot:0,vr:.6,hp:5,golan:true});
+banner("GOLAN INSIDE!","shoot it for a capsule",1100);}
+if(r.r>30)for(let i=0;i<3;i++)G.rocks.push({x:r.x+rnd(-20,20),y:r.y+rnd(-8,8),
+vx:rnd(-105,105),vy:rnd(105,175),r:r.r*.5,rot:rnd(0,TAU),vr:rnd(-1.6,1.6),hp:2,golan:false});}}
 break;}
+for(const gt of G.gates){if(gt.dead||b.life<=0)continue;
+if(Math.hypot(qx-gt.gapX,qy-gt.y)<25+b.r*.6){b.x=qx;b.y=qy;
+gt.coreHp-=b.dmg*(b.kind==="laser"?1.8:1);explode(qx,qy,6,"#ffe9a8");sfx.tick();
+if(gt.coreHp<=0){gt.dead=true;addScore(4000);sfx.part&&sfx.part();
+explode(gt.gapX,gt.y,54,"#ffd9a8");
+pickupLabel("GATE CORE DOWN","the fortress gate opens","#ffd94d","D");}
+if(b.laser||b.pierce){(b.hitOnce=b.hitOnce||new Set()).add(gt);}else b.life=0;
+break;}}
+if(b.life>0&&G.boss&&G.boss.parts)for(const pt of G.boss.parts){
+if(pt.dead)continue;
+if(b.laser&&b.hitOnce&&b.hitOnce.has(pt))continue;
+const pp=partPos(G.boss,pt);
+if(Math.hypot(qx-pp.x,qy-pp.y)<pp.r+b.r*.6||
+(Math.abs(qx-pp.x)<pp.r+b.r*.6&&qy>pp.y&&qy-pp.y<80)){
+b.x=qx;b.y=qy;hurtPart(pt,b.dmg,b.kind);
+if(b.laser||b.pierce){(b.hitOnce=b.hitOnce||new Set()).add(pt);}else b.life=0;
+break;}}
 /* Satellites are destructible and block fire (Dec 28 audit: they
    had hp in code but no bullet collision — indestructible emitters).
    Laser pierces but damages each satellite once per bolt. */
@@ -1069,7 +1286,7 @@ b.phase=bossPhase(b);
 /* Sway Dec 28 audit: Olleyus was +-39px on a 276px hitbox, so parked
    twin beams never missed. Now +-70px at phone width, wider in the
    final phase; other families sway harder as phases escalate. */
-const swayAmp={Gloire:15,Robayon:26+b.phase*10,Olleyus:56+b.phase*7,
+const swayAmp={Gloire:34+b.phase*18,Robayon:26+b.phase*10,Olleyus:56+b.phase*7,
 Gleynius:44+b.phase*12,Gerdi:64+b.phase*10}[b.fam]||40;
 b.x=CX+Math.sin(b.t*(b.fam==="Gerdi"?.72:.55))*
 Math.min(swayAmp*(W>=700?1.35:1),W*.19);
@@ -1078,6 +1295,32 @@ if(b.beamWarn>0){b.beamWarn-=dt;
 if(b.beamWarn<=0){b.beamT=.85;sfx.beam();}}
 if(b.beamT>0){b.beamT-=dt;
 if(s&&!s.dead&&s.y>b.y&&shipHitSegment(b.x,b.y-24*bossScale(),b.beamX,H,18))hurtShip();}
+b.sigT=(b.sigT||3)-dt;
+if(b.sigT<=0&&b.t>1.4&&s&&!s.dead){b.verbFlip=!b.verbFlip;
+if(b.fam==="Robayon"&&b.phase>=1){b.sigT=4.6;/* spike ring with a gap */
+const gapA=Math.atan2(s.y-b.y,s.x-b.x);
+for(let i=0;i<18;i++){const a=i/18*TAU;
+if(Math.abs(((a-gapA+Math.PI*3)%TAU)-Math.PI)<.34)continue;
+G.ebullets.push({x:b.x,y:b.y+30,vx:Math.cos(a)*168,vy:Math.sin(a)*168,
+r:6,ring:true,dead:false});}banner("SPIKE RING","find the gap!",900);}
+else if(b.fam==="Gerdi"){b.sigT=4.2;/* hangars launch / exhaust lane */
+const live=b.parts.filter(q=>q.kind==="hangar"&&!q.dead);
+if(live.length&&b.verbFlip)for(const pt of live){const pp=partPos(b,pt);
+G.enemies.push(mkE("diver",pp.x,pp.y+24,{}));}
+else{G.beams.push({x1:b.x,y1:b.y+b.hh*.72,x2:b.x+(b.verbFlip?90:-90),
+y2:H,warn:.65,t:.8,vx:b.verbFlip?-55:55,w:20});
+banner("EXHAUST BURN","stay out of the flame lane!",900);sfx.charge&&sfx.charge();}}
+else if(b.fam==="Gleynius"&&b.phase>=1){b.sigT=4.4;/* rotating sat beam */
+const live=b.sats.filter(q=>!q.dead);
+if(live.length){const sp=satPos(b,live[0]);
+G.beams.push({x1:sp.x,y1:sp.y,x2:sp.x+(b.verbFlip?170:-170),y2:H,
+warn:.6,t:.85,vx:b.verbFlip?-95:95,w:11});sfx.charge&&sfx.charge();}}
+else if(b.fam==="Olleyus"&&b.phase>=1){b.sigT=4.8;/* satellite crossfire */
+for(const st of b.sats){if(st.dead)continue;const sp=satPos(b,st);
+const a=Math.atan2(s.y-sp.y,s.x-sp.x);
+G.ebullets.push({x:sp.x,y:sp.y,vx:Math.cos(a)*238,vy:Math.sin(a)*238,
+r:5,dead:false});}}
+else b.sigT=2.6;}
 b.fireT-=dt;
 if(b.fireT>0||b.t<1.1){bossCollide(b,s);return;}
 const d=diff();
@@ -1113,13 +1356,39 @@ if(b.phase===2)eShoot(b,300);
 if(b.vr===2){const n=3+b.phase;
 for(let i=0;i<n;i++)G.ebullets.push({x:b.x+(i-(n-1)/2)*72,y:b.y+52,
 vx:(i-(n-1)/2)*62,vy:152,r:9,mine:true,dead:false});}}
-else if(b.fam==="Gloire"){b.fireT=[1.5,1.35,1.2][b.phase];
-if(b.phase>=1&&Math.random()<.35){b.beamWarn=.75;b.beamX=s?s.x:CX;
-banner("EYE BEAM CHARGING!","move out of the line!",750);sfx.alarm();}
-else{const n=5+b.phase;
-for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*.165;
-G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*182,vy:Math.sin(a)*182,r:6,dead:false});}
-if(b.phase>=1&&Math.random()<.4)G.enemies.push(mkE("tetra",b.x+rnd(-95,95),b.y+b.r*.62,{}));}}
+else if(b.fam==="Gloire"){b.fireT=[1.45,1.28,1.08][b.phase];
+const turrets=b.parts.filter(q=>q.kind==="turret"&&!q.dead);
+const hangars=b.parts.filter(q=>q.kind==="hangar"&&!q.dead);
+if(b.phase===0&&turrets.length){/* crossing turret beam lanes */
+const pt=turrets[Math.floor(b.t*2)%turrets.length],pp=partPos(b,pt);
+const dir=pp.x<CX?1:-1;
+G.beams.push({x1:pp.x,y1:pp.y,x2:pp.x+dir*W*.34,y2:H,warn:.62,t:.8,
+vx:-dir*70,w:12});sfx.charge&&sfx.charge();
+for(let i=0;i<7;i++){const a=Math.PI/2+(i-3)*.19;
+G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*186,vy:Math.sin(a)*186,r:6,dead:false});}}
+else if(b.phase===1){/* twin eye beams sweep a moving safe wedge */
+if(b.verbFlip){for(const sd of[-1,1])
+G.beams.push({x1:b.x+sd*24,y1:b.y-18,x2:b.x+sd*W*.30,y2:H,warn:.7,t:1.05,
+vx:-sd*88,w:13});banner("TWIN EYE BEAMS","stay in the wedge!",950);
+sfx.charge&&sfx.charge();}
+else{/* radial dense-dot ring with one rotating gap */
+const gapA=Math.PI/2+Math.sin(b.t*.9)*.75;
+for(let i=0;i<22;i++){const a=i/22*TAU;
+if(Math.abs(((a-gapA+Math.PI*3)%TAU)-Math.PI)<.30)continue;
+G.ebullets.push({x:b.x,y:b.y+24,vx:Math.cos(a)*176,vy:Math.sin(a)*176,
+r:6,dead:false});}}}
+else{/* core exposed: beams + radial + darts, readable gaps */
+if(b.verbFlip){for(const sd of[-1,1])
+G.beams.push({x1:b.x+sd*24,y1:b.y-18,x2:(s?s.x:CX)+sd*86,y2:H,warn:.58,
+t:.92,vx:-sd*105,w:13});sfx.charge&&sfx.charge();}
+const n=9;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*.17;
+G.ebullets.push({x:b.x,y:b.y+b.r*.58,vx:Math.cos(a)*205,vy:Math.sin(a)*205,r:6,dead:false});}
+if(Math.random()<.55)for(const sd of[-1,1])
+G.enemies.push(mkE("dart",b.x+sd*92,b.y+b.r*.62,{}));}
+if(hangars.length&&Math.random()<.5){const pp=partPos(b,hangars[0]);
+G.enemies.push(mkE("diver",pp.x,pp.y+22,{}));}
+if(b.phase>=1&&Math.random()<.3)
+G.enemies.push(mkE("missile",rnd(50,PW-50),H+34,{}));}
 bossCollide(b,s);}
 function bossCollide(b,s){if(!s||s.dead)return;
 const pts=shipHitPoly();pts.push([s.x,s.y]);
@@ -1397,6 +1666,22 @@ else{gr.addColorStop(0,"rgba(205,248,255,.28)");gr.addColorStop(.4,"rgba(80,200,
 gr.addColorStop(1,"rgba(0,90,255,0)");}ctx.fillStyle=gr;
 ctx.beginPath();ctx.ellipse(x+sd*w*.17,y+h*.44+fl*.3,7*s+3,12*s+fl,0,0,TAU);ctx.fill();}
 drawArt(ART.ship,x,y,w,h,false,tilt||0);
+{/* earned cannon hardware: lit pod rings grow with build stage,
+   coloured by the weapon fitted on that wing */
+const sh0=(G.mode==="play"||G.mode==="tender")?G.ship:null;
+if(sh0&&G.stage>=1){ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);
+for(const sd of[-1,1]){const kind=sd<0?G.left:G.right;
+const kc=kind==="laser"?"#8fe8ff":kind==="phalanx"?"#ffd94d":
+kind==="vbeam"?"#ffb84d":kind==="autoaim"?"#ff9ad5":STAGE_COL[G.stage];
+const px2=sd*w*.155,py2=-h*.10;
+ctx.shadowColor=kc;ctx.shadowBlur=6+G.stage*3;
+ctx.strokeStyle=kc;ctx.lineWidth=1.4+G.stage*.45;
+ctx.beginPath();ctx.arc(px2,py2,(2.6+G.stage*1.05)*s*1.15,0,TAU);ctx.stroke();
+ctx.fillStyle="#ffffff";ctx.beginPath();
+ctx.arc(px2,py2,(.9+G.stage*.4)*s*1.15,0,TAU);ctx.fill();
+if(G.stage>=3){ctx.strokeStyle=kc;ctx.lineWidth=1.6;
+line([px2,py2],[px2+sd*w*.10,py2+h*.10],kc,1.6);}}
+ctx.restore();}}
 const sh=(G.mode==="play"||G.mode==="tender")?G.ship:null;
 if(sh&&(flash||sh.wingL||sh.wingR||sh.engDmg||sh.shield<sh.maxShield)){
 ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);
@@ -1444,7 +1729,7 @@ function drawEnemy(e){const f=e.flash>0,edge=f?"#ffffff":null;
 /* photorealistic hulls, noses toward the player (missile nose up,
    it comes from behind); wobble/bank only, never a full spin */
 const PH={dart:["dart",65],sine:["scout",76],diver:["diver",54],carrier:["carrier",78],
-tank:["gleynius",106],tetra:["crystalR",54],missile:["missile",37]}[e.kind];
+tank:["gleynius",106],tetra:["crystalR",54],missile:["missile",37],turret:["gleynius",64]}[e.kind];
 if(PH){const rot=e.kind==="missile"?Math.sin(e.t*9)*.05
 :e.kind==="sine"?e.dir*.42+Math.sin(e.t*3+e.ph)*.10
 :e.kind==="tetra"?Math.sin(e.t*1.7+e.ph)*.30
@@ -1455,8 +1740,16 @@ gr.addColorStop(0,"rgba(255,220,180,.75)");gr.addColorStop(.4,"rgba(255,120,60,.
 gr.addColorStop(1,"rgba(255,60,0,0)");ctx.fillStyle=gr;ctx.beginPath();
 ctx.ellipse(e.x,e.y+36+fl*.3,7,13+fl,0,0,TAU);ctx.fill();}
 if(drawPhoto(PH[0],e.x,e.y,PH[1],f,rot)){
-if(e.kind==="carrier")drawBossCore(e.x,e.y+30,13,f);
+if(e.kind==="carrier"){if(!e.hangarDead){drawBossCore(e.x,e.y+34,15,f);
+ctx.save();ctx.strokeStyle="rgba(255,217,77,.85)";ctx.lineWidth=2.4;
+ctx.beginPath();ctx.arc(e.x,e.y+34,21,-Math.PI/2,
+-Math.PI/2+TAU*Math.max(0,e.hangarHp/9));ctx.stroke();ctx.restore();}
+else{ctx.fillStyle="rgba(20,16,12,.85)";ctx.beginPath();
+ctx.ellipse(e.x,e.y+34,17,11,0,0,TAU);ctx.fill();}}
 if(e.kind==="tank")drawBossCore(e.x,e.y+2,12,f);
+if(e.kind==="turret"){drawBossCore(e.x,e.y,12,f);
+ctx.fillStyle="rgba(24,30,40,.9)";ctx.fillRect(e.x-30,e.y+22,60,10);
+ctx.fillStyle="rgba(255,196,96,.9)";ctx.fillRect(e.x-30,e.y+22,60,2.4);}
 return;}}
 if(e.kind==="orbiter"&&artReady(ART.crystalB)){
 for(let i=0;i<3;i++){const a=e.t*2.7+i*TAU/3;
@@ -1832,14 +2125,53 @@ drawPhoto("crystalR",x+i*46*bs,y+h*.52,34*bs,f,Math.sin(G.t*3+i)*.2);
 drawBossCore(x,y,15*bs,f);
 drawBossSatsPhoto(b,f,132*bs,78*bs,"crystalB",36*bs);return true;}
 return false;}
+function drawBossParts(b,f){if(!b.parts)return;
+for(const pt of b.parts){const pp=partPos(b,pt);
+if(pt.dead){/* torn dark socket with embers */
+ctx.fillStyle="rgba(12,8,8,.88)";ctx.beginPath();
+ctx.ellipse(pp.x,pp.y,pp.r*.82,pp.r*.58,0,0,TAU);ctx.fill();
+ctx.strokeStyle="rgba(255,120,80,.5)";ctx.lineWidth=1.4;ctx.stroke();
+if(Math.random()<.3)explode(pp.x+rnd(-8,8),pp.y,1,"#ffb36a");
+continue;}
+const art=pt.kind==="turret"?"gleynius":pt.kind==="hangar"?"carrier":"crystalR";
+if(!drawPhoto(art,pp.x,pp.y,pp.r*2.15,f,Math.sin(G.t*2+pt.ox*4)*.08))
+poly(P(pp.x,pp.y,[[0,-pp.r],[pp.r,pp.r*.7],[-pp.r,pp.r*.7]]),
+"rgba(120,140,180,.5)","#dfeaff",1.6);
+drawBossCore(pp.x,pp.y,Math.max(9,pp.r*.42),f);
+/* part health arc */
+ctx.beginPath();ctx.arc(pp.x,pp.y,pp.r+4,-Math.PI/2,
+-Math.PI/2+TAU*Math.max(0,pt.hp/pt.maxhp));
+ctx.strokeStyle=pt.kind==="turret"?"rgba(255,217,77,.92)":"rgba(255,138,146,.85)";
+ctx.lineWidth=2.6;ctx.stroke();}}
 function drawBoss(b,mini){const f=b.flash>0;ctx.save();
-if(b.fam!=="Gloire"&&drawBossPhoto(b,f)){ctx.restore();if(mini)return;return;}
+if(b.fam!=="Gloire"&&drawBossPhoto(b,f)){drawBossParts(b,f);ctx.restore();return;}
 if(b.fam==="Gloire"){
 if(b.beamWarn>0){ctx.save();ctx.setLineDash([7,9]);
 line([b.x,b.y-24*bossScale()],[b.beamX,H],"rgba(255,80,92,.75)",2);ctx.restore();}
-{const bs=bossScale(),gw=Math.min(W*.97,428)*bs;
-if(!drawPhoto("gloire",b.x,b.y+34*bs,gw,f))drawGloireHull(b,f);}
-drawSkull(b.x,b.y-2*bossScale(),66*bossScale(),f,.8+.2*Math.sin(G.t*5),true);
+{const bs=bossScale(),gw=Math.min(W*1.42,H*1.05);
+if(!drawPhoto("gloire",b.x,b.y+44*bs,gw,f))drawGloireHull(b,f);}
+drawSkull(b.x,b.y-6*bossScale(),82*bossScale(),f,.85+.15*Math.sin(G.t*5),true);
+{const bs=bossScale(),turretsAlive=b.parts&&b.parts.some(q=>q.kind==="turret"&&!q.dead);
+if(b.phase>=2){/* cracked skull, red light through the fractures */
+ctx.save();ctx.strokeStyle="rgba(255,60,75,.95)";ctx.lineWidth=2.2;
+ctx.shadowColor="#ff1626";ctx.shadowBlur=10;
+for(const pts of[[[-28,-72],[-12,-38],[-24,-8],[-6,22]],
+[[30,-66],[16,-34],[28,-4],[12,26]],[[0,-84],[4,-48],[-4,-16]]]){
+ctx.beginPath();pts.forEach((q,i)=>{const px2=b.x+q[0]*bs,py2=b.y+q[1]*bs;
+i?ctx.lineTo(px2,py2):ctx.moveTo(px2,py2);});ctx.stroke();}
+ctx.restore();}
+if(!turretsAlive){/* core physically exposed and pulsing */
+const pu=1+Math.sin(G.t*7)*.14;
+drawBossCore(b.x,b.y+58*bs,30*bs*pu,f);
+ctx.save();ctx.strokeStyle="rgba(255,217,77,.9)";ctx.lineWidth=2.6;
+ctx.shadowColor="#ffd94d";ctx.shadowBlur=14;
+ctx.beginPath();ctx.arc(b.x,b.y+58*bs,40*bs*pu,0,TAU);ctx.stroke();ctx.restore();}
+else{/* shield shimmer over the core while turrets live */
+ctx.save();ctx.strokeStyle="rgba(140,220,255,"+(.35+.2*Math.sin(G.t*6))+")";
+ctx.lineWidth=2.4;ctx.shadowColor="#57c8ff";ctx.shadowBlur=12;
+ctx.beginPath();ctx.ellipse(b.x,b.y+40*bs,74*bs,92*bs,0,0,TAU);ctx.stroke();
+ctx.restore();}}
+drawBossParts(b,f);
 if(b.beamT>0){const ex=b.x,ey=b.y-24*bossScale();
 const gr=ctx.createLinearGradient(ex,ey,b.beamX,H);
 gr.addColorStop(0,"rgba(255,238,238,.96)");gr.addColorStop(.25,"rgba(255,60,75,.75)");
@@ -2095,7 +2427,13 @@ ctx.fillText(a[2],ax0+i*asp+8,by+(narrow?23:27));ctx.shadowBlur=0;}});}
 const woff=Math.min(88,Math.round(cw*.34)),wy=by+(narrow?42:50);
 drawWeaponIcon(G.left,cx-woff,wy,"#eaf4ff");
 drawWeaponIcon(G.right,cx+woff,wy,"#eaf4ff");
-drawShipIcon(cx,by+(narrow?51:58),narrow?.95:1.15,true);}
+drawShipIcon(cx,by+(narrow?48:55),narrow?.95:1.15,true);
+/* cannon build pips: stage 0-4, lit as earned, carried forward */
+for(let i=0;i<5;i++){const px3=cx+(i-2)*13,py3=by+bandH-13;
+ctx.beginPath();ctx.arc(px3,py3,3.6,0,TAU);
+ctx.fillStyle=i<=G.stage?STAGE_COL[G.stage]:"rgba(255,255,255,.16)";
+ctx.shadowColor=STAGE_COL[G.stage];ctx.shadowBlur=i<=G.stage?7:0;
+ctx.fill();ctx.shadowBlur=0;}}
 
 /* Boss health indicator (James-approved soft mock, Dec 28): vertical
    rail down the far left, ~11px wide at phone size, semi-transparent
@@ -2263,6 +2601,40 @@ drawBG(G.mode!=="play"&&G.mode!=="tender");
 if(!$("entry").hidden)drawEntryArt();
 else if(!$("brief").hidden||!$("tender").hidden||!$("finish").hidden||!$("settings").hidden)
 drawBackdropArt();
+for(const gt of G.gates){/* fortress gate: closing metal walls + core */
+const gl=gt.gapX-gt.gap/2,gr2=gt.gapX+gt.gap/2;
+for(const[wx,ww]of[[0,gl],[gr2,W-gr2]]){if(ww<=0)continue;
+const wg=ctx.createLinearGradient(wx,gt.y-34,wx,gt.y+34);
+wg.addColorStop(0,"#232e3c");wg.addColorStop(.45,"#101722");wg.addColorStop(.52,gt.col);wg.addColorStop(.58,"#101722");wg.addColorStop(1,"#070b12");
+ctx.globalAlpha=.92;ctx.fillStyle=wg;ctx.fillRect(wx,gt.y-34,ww,68);
+ctx.globalAlpha=1;ctx.strokeStyle="rgba(255,255,255,.35)";ctx.lineWidth=1;
+for(let rx=wx+14;rx<wx+ww-6;rx+=34){ctx.beginPath();
+ctx.moveTo(rx,gt.y-34);ctx.lineTo(rx,gt.y+34);ctx.stroke();}
+ctx.fillStyle="rgba(255,220,150,.9)";
+for(let rx=wx+12;rx<wx+ww-6;rx+=34){ctx.beginPath();
+ctx.arc(rx,gt.y-24,2.4,0,TAU);ctx.arc(rx,gt.y+24,2.4,0,TAU);ctx.fill();}}
+if(!gt.dead){drawBossCore(gt.gapX,gt.y,20,false);
+ctx.beginPath();ctx.arc(gt.gapX,gt.y,27,-Math.PI/2,
+-Math.PI/2+TAU*Math.max(0,gt.coreHp/gt.maxCore));
+ctx.strokeStyle="rgba(255,217,77,.9)";ctx.lineWidth=3;ctx.stroke();}}
+for(const wp of G.warps){/* warp telegraph ring behind the ship */
+const pr=1-wp.t/.85;ctx.save();
+ctx.strokeStyle="rgba(201,138,255,"+(.35+.6*pr)+")";ctx.lineWidth=2.4;
+ctx.shadowColor="#9a5cff";ctx.shadowBlur=12;
+ctx.beginPath();ctx.arc(wp.x,wp.y,34-16*pr,0,TAU);ctx.stroke();
+ctx.beginPath();ctx.arc(wp.x,wp.y,6+8*pr,0,TAU);
+ctx.fillStyle="rgba(220,190,255,"+(.3+.6*pr)+")";ctx.fill();ctx.restore();}
+for(const bm of G.beams){ctx.save();
+if(bm.warn>0){ctx.setLineDash([7,9]);
+line([bm.x1,bm.y1],[bm.x2,bm.y2],"rgba(255,80,92,.8)",2);}
+else{const bg2=ctx.createLinearGradient(bm.x1,bm.y1,bm.x2,bm.y2);
+bg2.addColorStop(0,"rgba(255,238,238,.97)");
+bg2.addColorStop(.3,"rgba(255,60,75,.82)");
+bg2.addColorStop(1,"rgba(255,30,50,.18)");
+ctx.shadowColor="rgba(255,40,60,.9)";ctx.shadowBlur=16;
+line([bm.x1,bm.y1],[bm.x2,bm.y2],bg2,(bm.w||13)*2);
+line([bm.x1,bm.y1],[bm.x2,bm.y2],"rgba(255,255,255,.95)",3);}
+ctx.restore();}
 for(const r of G.rocks)drawRock(r);
 for(const e of G.enemies)drawEnemy(e);
 if(G.boss)drawBoss(G.boss);
@@ -2286,12 +2658,19 @@ poly(P(c.x,bobY,[[0,-21],[18.5,0],[0,21],[-18.5,0]],pulse,Math.sin(c.t*4)*.16),
 drawCapsuleIcon(c.letter,c.x,bobY,col);}}
 for(const b of G.bullets){
 const bl=Math.hypot(b.vx,b.vy)||1,ux=b.vx/bl,uy=b.vy/bl,px=-uy,py=ux;
-const len=b.laser?30:19,wid=b.laser?3.4:2.3;
-ctx.save();ctx.shadowColor=b.laser?"#8fe8ff":"#57c8ff";ctx.shadowBlur=b.laser?14:10;
-poly([[b.x+ux*5,b.y+uy*5],[b.x+px*wid,b.y+py*wid],
-[b.x-ux*len,b.y-uy*len],[b.x-px*wid,b.y-py*wid]],
-b.laser?"rgba(190,244,255,.95)":"rgba(150,220,255,.92)",null);
-line([b.x+ux*4,b.y+uy*4],[b.x-ux*len*.72,b.y-uy*len*.72],"#ffffff",1.3);
+const bst=b.stage||0;
+const len=(b.laser?30:15)+bst*5,wid=(b.laser?3.4:1.9)+bst*.65;
+const bcol=b.laser?"#8fe8ff":b.kind==="phalanx"?"#ffd94d":
+b.kind==="vbeam"?"#ffb84d":b.kind==="autoaim"?"#ff9ad5":STAGE_COL[bst];
+ctx.save();ctx.shadowColor=bcol;ctx.shadowBlur=8+bst*4;
+poly([[b.x+ux*(5+bst),b.y+uy*(5+bst)],[b.x+px*wid,b.y+py*wid],
+[b.x-ux*len,b.y-uy*len],[b.x-px*wid,b.y-py*wid]],bcol,null);
+line([b.x+ux*4,b.y+uy*4],[b.x-ux*len*.78,b.y-uy*len*.78],"#ffffff",1.1+bst*.35);
+if(bst>=3){/* epic side sparks trailing the bolt */
+ctx.globalAlpha=.75;ctx.fillStyle=bcol;
+for(const sd of[-1,1]){ctx.beginPath();
+ctx.arc(b.x-ux*len*.55+px*sd*(wid+3.4),b.y-uy*len*.55+py*sd*(wid+3.4),
+1.5+bst*.3,0,TAU);ctx.fill();}}
 ctx.restore();}
 for(const b of G.ebullets){
 if(b.ring){ctx.beginPath();ctx.arc(b.x,b.y,8,0,TAU);
@@ -2473,8 +2852,9 @@ if(q.get("final")){/* Final-level preview (James Dec 28): Area 21/Gloire with a
  G.preview=true;G.ship=newShip();startRun(21,400000);
  G.left="laser";G.right="autoaim";G.unlockStep=8;
  G.ship.wUp=2;G.ship.fUp=true;G.ship.sUp=true;G.ship.shield=G.ship.maxShield;
+G.stage=4;
  G.enemies=[];G.rocks=[];startBoss();if(G.boss)G.boss.y=G.boss.ty;
- setTimeout(()=>pickupLabel("FINAL PREVIEW","Laser + Auto-Aim · W2 · Rapid · shield full","#8fe8ff","W"),2800);}
+ setTimeout(()=>pickupLabel("FINAL PREVIEW","Final form · Laser + Auto-Aim · shield full","#8fe8ff","W"),2800);}
 else if(q.get("area")){G.ship=newShip();
 startRun(clamp(+q.get("area")||1,1,21),+q.get("score")||0);
 if(q.get("boss")){G.enemies=[];G.rocks=[];startBoss();
@@ -2488,6 +2868,7 @@ if(q.get("screen")==="settings")openSettings("entry");
 if(q.get("screen")==="finish"){G.score=+q.get("score")||12340;finish(q.get("win")==="1");}
 window.__silpheed={G,AREAS,WEAPONS,startRun,startBoss,startHalfBoss,nextBoss,bossCore,satPos,drawBossHealth,hurtBoss,pressFire,releaseFire,volley,mkE,update,
 hurtShip,areaCleared,applyCapsule,unlockedCount,shipHitPoly,shipHitCircle,shipHitSegment,
+refreshStage,earnedStage,continueRun,partPos,hurtPart,spawnGate,spawnWarp,STAGE_NAME,
 audioState:()=>({ctx:AC?AC.state:"none",theme,musicOn,sfxOn,stats:{...musicStats},
 rms:(()=>{if(!analyser)return 0;const a=new Uint8Array(analyser.fftSize);
 analyser.getByteTimeDomainData(a);let s2=0;
@@ -2497,7 +2878,8 @@ ship:G.ship?{x:Math.round(G.ship.x),y:Math.round(G.ship.y)}:null,
 drag:drag?{px:Math.round(drag.px),py:Math.round(drag.py),tx:Math.round(drag.tx),ty:Math.round(drag.ty)}:null,
 enemies:G.enemies.length,bullets:G.bullets.length,ebullets:G.ebullets.length,
 boss:G.boss?{fam:G.boss.fam,vr:G.boss.vr,hp:Math.round(G.boss.hp),half:!!G.boss.half}:null,
-shield:G.ship?G.ship.shield:null,paused:G.paused,theme,
+shield:G.ship?G.ship.shield:null,paused:G.paused,theme,stage:G.stage,
+parts:G.boss&&G.boss.parts?G.boss.parts.map(q=>({kind:q.kind,hp:Math.round(q.hp),dead:q.dead})):null,
 wingL:!!(G.ship&&G.ship.wingL),wingR:!!(G.ship&&G.ship.wingR),
 engDmg:!!(G.ship&&G.ship.engDmg),fireMode,fireSide,fireHeld,liftGrace:!!liftTimer})};
 if(q.get("auto")){const out=[];const A=(n,c)=>out.push(n+":"+(c?"PASS":"FAIL"));
