@@ -54,71 +54,49 @@ const ICON={pause:'<svg viewBox="0 0 32 32"><rect x="7" y="5" width="7" height="
 const SK=[['climb','Climb'],['float','Float'],['bomb','Bomb'],['block','Block'],['build','Build'],['bash','Bash'],['mine','Mine'],['dig','Dig']];
 const DESC={climb:'Climb walls',float:'Float down safely',bomb:'Bomb — blows a hole',block:'Block — turns the crowd round',build:'Build stairs',bash:'Bash — tunnel sideways',mine:'Mine — tunnel diagonally down',dig:'Dig — straight down'};
 /* Organic cavern polygons [points], steel rects [x,y,w,h]. Hatch/exit on terrain. */
+/* REDESIGN (James, 28 Dec 2026): solution-first levels. First 12 built and
+   proved; 13-36 are design-sheet stage and locked until James approves the
+   first 12. Design sheets: workspace/lemmingfall/redesign/DESIGN-01-12.md
+   and DESIGN-13-36.md. save = NUMBER of lemmings to save (not percent).
+   water = hazard rects [x,y,w,h]. Free tap-unblock in Fun/Tricky only;
+   from Taxing onward freeing a blocker costs a tool (dig under / build
+   over / bomb), as in the original. */
 const L=[
-{name:'Just dig!',tier:'Fun',n:10,goal:10,rate:50,time:300,hatch:[72,104],exit:[362,566],sk:[0,0,0,0,0,0,0,10],
- p:[[[0,118],[130,146],[275,200],[430,232],[430,352],[345,418],[205,446],[82,414],[0,338]],[[0,478],[150,512],[300,548],[430,566],[430,752],[0,752]]]},
-{name:'Only floaters can survive this',tier:'Fun',n:20,goal:50,rate:50,time:300,hatch:[84,128],exit:[352,640],sk:[0,20,0,0,0,0,0,0],
- p:[[[0,150],[120,168],[205,205],[215,262],[140,300],[40,285],[0,250]],[[190,640],[320,622],[430,638],[430,752],[190,752]],[[0,660],[90,648],[130,700],[110,752],[0,752]]]},
-{name:'Tailor-made for blockers',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[215,150],exit:[368,214],sk:[0,0,0,3,0,0,0,0],alt:1,
- p:[[[25,205],[180,182],[330,196],[405,228],[400,300],[300,338],[120,330],[30,292]],[[0,470],[150,448],[320,458],[430,478],[430,752],[0,752]],[[0,205],[25,205],[30,292],[0,340]]]},
-{name:'Now use miners and climbers',tier:'Fun',n:20,goal:50,rate:30,time:300,hatch:[70,150],exit:[362,640],sk:[10,0,0,0,0,0,10,0],
- p:[[[0,175],[150,205],[255,250],[265,420],[200,500],[60,470],[0,400]],[[255,250],[345,285],[360,640],[300,640],[265,420]],[[120,640],[300,622],[430,642],[430,752],[120,752]]]},
-{name:'You need bashers this time',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[66,168],exit:[366,640],sk:[0,0,0,0,0,5,0,0],
- p:[[[0,195],[130,215],[185,250],[180,430],[90,470],[0,420]],[[185,250],[285,270],[300,640],[235,640],[180,430]],[[90,640],[300,620],[430,640],[430,752],[90,752]]]},
-{name:'Builders will help you here',tier:'Fun',n:30,goal:50,rate:50,time:300,hatch:[62,150],exit:[368,252],sk:[0,0,0,2,8,0,0,0],
- p:[[[0,178],[110,196],[168,232],[160,330],[70,368],[0,330]],[[262,238],[360,252],[430,262],[430,752],[262,752]],[[0,640],[120,622],[190,660],[180,752],[0,752]]]},
-{name:'A task for blockers and bombers',tier:'Tricky',n:30,goal:60,rate:55,time:300,hatch:[76,150],exit:[366,640],sk:[0,0,3,3,0,0,0,0],
- p:[[[0,178],[150,200],[215,238],[210,470],[110,520],[0,460]],[[215,238],[320,262],[335,640],[268,640],[210,470]],[[110,640],[335,620],[430,640],[430,752],[110,752]]]},
-{name:'Cascade',tier:'Tricky',n:40,goal:50,rate:70,time:300,hatch:[58,118],exit:[372,652],sk:[5,25,0,0,10,0,0,5],
- p:[[[0,145],[130,162],[175,205],[120,255],[0,245]],[[120,330],[260,318],[305,368],[240,420],[130,405]],[[30,505],[170,492],[215,542],[150,592],[40,580]],[[245,652],[360,638],[430,652],[430,752],[245,752]]]},
-{name:'Steel works',tier:'Taxing',n:30,goal:60,rate:65,time:300,hatch:[70,168],exit:[368,326],sk:[20,20,0,5,10,10,10,10],
- p:[[[0,195],[150,215],[195,260],[190,380],[120,430],[0,400]],[[188,640],[320,620],[430,640],[430,752],[0,752]],[[255,300],[360,318],[430,330],[430,430],[340,470],[262,400]]],steel:[[205,300,64,340]]},
-{name:'The long drop',tier:'Taxing',n:30,goal:85,rate:75,time:240,hatch:[215,118],exit:[215,652],sk:[0,30,0,3,5,0,0,0],alt:1,
- p:[[[105,150],[215,138],[325,152],[340,215],[260,258],[160,255],[95,212]],[[0,652],[160,632],[300,640],[430,656],[430,752],[0,752]],[[0,440],[95,428],[120,478],[60,520],[0,505]],[[335,440],[430,428],[430,505],[375,520],[315,478]]]},
-{name:'Mayhem bridge',tier:'Mayhem',n:40,goal:70,rate:75,time:210,hatch:[56,138],exit:[376,588],sk:[5,30,2,5,15,10,5,5],
- p:[[[0,165],[105,185],[150,228],[135,345],[45,385],[0,345]],[[185,420],[255,405],[285,470],[270,640],[205,640],[180,520]],[[280,592],[430,578],[430,752],[280,752]]]},
-{name:'Save almost everyone',tier:'Mayhem',n:40,goal:95,rate:80,time:240,hatch:[215,108],exit:[362,566],sk:[10,40,0,5,15,10,10,10],
- p:[[[70,140],[215,128],[360,142],[385,205],[300,250],[130,248],[55,205]],[[0,548],[180,532],[340,542],[430,556],[430,752],[0,752]],[[28,368],[130,355],[165,405],[90,450],[28,435]],[[300,368],[398,355],[402,435],[345,450],[275,405]]],steel:[[198,248,34,190]]}];
-
-/* LEMFALL_VARIANTS: researched original names/archetypes (Fun/Tricky/Taxing/Mayhem lists);
-   mirrored + remixed proven caverns, scarcer skills, higher goals, faster rates. */
-L.forEach((l,i)=>l.src=i);
-const VARIANTS=[
- // Fun +3
- {src:5,name:'Not as complicated as it looks',tier:'Fun',goal:60,mirror:1},
- {src:1,name:'Smile if you love Lemmings',tier:'Fun',goal:70,rate:60},
- {src:0,name:'Patience',tier:'Fun',goal:20,mirror:1,rate:40},
- // Tricky +7
- {src:6,name:'This should be a doddle',tier:'Tricky',goal:70,rate:60,mirror:1},
- {src:7,name:'Lemming Drops',tier:'Tricky',goal:55,rate:80},
- {src:4,name:'One-way digging to freedom',tier:'Tricky',goal:80,rate:60,mirror:1,sk:[0,5,0,0,0,3,0,0]},
- {src:3,name:'A ladder would be handy',tier:'Tricky',goal:85,rate:55,sk:[5,0,0,0,0,0,3,0]},
- {src:5,name:'Tightrope City',tier:'Tricky',goal:90,rate:70,time:180,mirror:1,sk:[0,0,0,1,3,0,0,0]},
- {src:2,name:'Turn around young lemmings!',tier:'Tricky',goal:85,rate:65},
- {src:9,name:'Rainbow Island',tier:'Tricky',goal:90,rate:75,mirror:1},
- // Taxing +7
- {src:8,name:'The Prison!',tier:'Taxing',goal:60,rate:70,mirror:1},
- {src:10,name:'Perseverance',tier:'Taxing',goal:70,rate:80,time:210},
- {src:7,name:'Livin\' On The Edge',tier:'Taxing',goal:60,mirror:1,rate:85,time:240},
- {src:11,name:'X marks the spot',tier:'Taxing',goal:95,rate:85},
- {src:3,name:'Bomboozal',tier:'Taxing',goal:90,rate:45,mirror:1,sk:[8,0,2,0,0,0,4,0]},
- {src:6,name:'Watch out, there\'s traps about',tier:'Taxing',goal:80,rate:70,sk:[0,0,2,2,0,0,0,0]},
- {src:1,name:'Heaven can wait',tier:'Taxing',goal:90,mirror:1,rate:85,time:240},
- // Mayhem +7
- {src:11,name:'Save Me',tier:'Mayhem',goal:95,mirror:1,rate:90,time:210},
- {src:10,name:'Just a Minute...',tier:'Mayhem',goal:70,rate:90,time:180},
- {src:8,name:'The Steel Mines of Kessel',tier:'Mayhem',goal:65,mirror:1,rate:85,time:210},
- {src:9,name:'Poles Apart',tier:'Mayhem',goal:95,rate:90,time:180},
- {src:7,name:'Stepping Stones',tier:'Mayhem',goal:60,mirror:1,rate:90,time:180},
- {src:10,name:'Pillars of Hercules',tier:'Mayhem',goal:65,mirror:1,rate:85,time:210},
- {src:11,name:'Rendezvous at the Mountain',tier:'Mayhem',goal:95,rate:95,time:180}];
-VARIANTS.forEach(v=>{const b=L[v.src];const l={...b,...v,p:b.p,steel:b.steel,sk:v.sk||[...b.sk]};
- if(v.mirror){l.p=b.p.map(poly=>poly.map(pt=>[430-pt[0],pt[1]]));l.hatch=[430-b.hatch[0],b.hatch[1]];l.exit=[430-b.exit[0],b.exit[1]];
-  l.steel=(b.steel||[]).map(r=>[430-r[0]-r[2],r[1],r[2],r[3]]);l.dir=-1}
- L.push(l)});
-const TIERORD={Fun:0,Tricky:1,Taxing:2,Mayhem:3};
-L.sort((a,b)=>TIERORD[a.tier]-TIERORD[b.tier]);
-let li=Math.min(L.length-1,+(localStorage.lemfallLevel||0)),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,preview=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
+{name:'Just dig!',tier:'Fun',n:10,save:8,rate:40,time:120,hatch:[72,222],exit:[362,354],sk:[0,0,0,0,0,0,0,3],
+ p:[[[0,238],[120,228],[260,236],[430,246],[430,306],[300,322],[120,318],[0,300]],[[0,356],[150,344],[300,352],[430,362],[430,752],[0,752]]]},
+{name:'Only floaters can survive this',tier:'Fun',n:12,save:10,rate:45,time:120,hatch:[70,176],exit:[365,632],sk:[0,12,0,0,0,0,0,0],
+ p:[[[0,198],[90,188],[172,202],[178,286],[110,322],[0,300]],[[150,418],[240,406],[318,420],[310,500],[190,512],[152,486]],[[235,638],[340,626],[430,640],[430,752],[235,752]],[[0,660],[90,650],[120,700],[100,752],[0,752]]]},
+{name:'Tailor-made for blockers',tier:'Fun',n:20,save:19,rate:50,time:150,hatch:[235,258],exit:[112,276],sk:[0,0,0,2,0,0,0,0],
+ p:[[[55,282],[180,270],[350,282],[356,366],[240,390],[90,384],[58,350]],[[0,620],[180,606],[430,622],[430,752],[0,752]]]},
+{name:'You need bashers this time',tier:'Fun',n:20,save:16,rate:50,time:150,hatch:[72,280],exit:[368,408],sk:[0,0,0,0,0,2,0,0],
+ p:[[[0,302],[110,292],[206,302],[206,176],[282,188],[286,430],[120,470],[0,440]],[[282,412],[360,402],[430,414],[430,560],[282,560]],[[0,648],[150,636],[300,646],[430,658],[430,752],[0,752]]]},
+{name:'Mine your way down',tier:'Fun',n:20,save:16,rate:50,time:150,hatch:[70,240],exit:[388,466],sk:[0,0,0,0,0,0,2,0],
+ p:[[[0,262],[110,250],[208,252],[335,264],[340,472],[214,472],[110,410],[0,382]],[[330,472],[430,462],[430,752],[330,752]],[[0,648],[150,636],[260,646],[300,700],[260,752],[0,752]]]},
+{name:'Climbers only',tier:'Fun',n:12,save:10,rate:40,time:150,hatch:[76,500],exit:[368,298],sk:[12,0,0,0,0,0,0,0],
+ p:[[[0,522],[120,510],[214,522],[218,640],[100,680],[0,650]],[[214,302],[330,292],[430,304],[430,640],[300,680],[218,640]]]},
+{name:'Builders will help you here',tier:'Fun',n:20,save:16,rate:50,time:150,hatch:[70,300],exit:[372,318],sk:[0,0,0,0,2,0,0,0],water:[[150,690,190,62]],
+ p:[[[0,322],[90,312],[182,324],[186,470],[90,510],[0,480]],[[285,322],[360,312],[430,324],[430,560],[285,560]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Bomb the floor',tier:'Fun',n:20,save:17,rate:45,time:150,hatch:[90,260],exit:[82,382],sk:[0,0,1,1,0,0,0,0],water:[[216,430,214,60],[0,376,70,40]],
+ p:[[[30,282],[200,270],[362,282],[366,296],[200,302],[30,296]],[[70,386],[200,376],[200,352],[216,352],[216,560],[70,560]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Hold them, build the bridge',tier:'Fun',n:24,save:20,rate:50,time:180,hatch:[170,278],exit:[392,250],alt:1,sk:[0,0,0,1,2,0,0,0],water:[[240,660,190,70]],
+ p:[[[80,302],[175,290],[262,302],[266,430],[170,462],[84,430]],[[350,254],[430,246],[430,470],[350,470]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Mind both ends',tier:'Tricky',n:24,save:20,rate:45,time:180,hatch:[225,298],exit:[410,300],alt:1,sk:[0,0,0,2,1,0,0,0],water:[[80,660,280,70]],
+ p:[[[120,322],[225,310],[332,322],[336,410],[225,438],[124,410]],[[388,302],[430,296],[430,500],[388,500]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:"Steel won't budge",tier:'Tricky',n:24,save:20,rate:50,time:180,hatch:[105,280],exit:[388,406],alt:1,sk:[0,0,0,1,0,0,1,0],steel:[[258,170,67,170]],water:[[60,660,270,70]],
+ p:[[[70,302],[140,292],[202,302],[202,222],[258,214],[262,432],[140,410],[74,382]],[[255,408],[430,400],[430,752],[255,752]],[[0,700],[430,700],[430,752],[0,752]]]},
+{name:'Three tools, one road',tier:'Tricky',n:24,save:20,rate:50,time:210,hatch:[290,278],exit:[18,250],alt:1,sk:[0,0,0,1,1,1,0,0],water:[[180,660,220,70]],
+ p:[[[210,302],[300,290],[372,302],[376,430],[300,462],[214,430]],[[70,254],[130,246],[134,430],[74,430]],[[30,150],[70,142],[74,430],[34,430]],[[0,254],[30,248],[34,430],[0,430]],[[0,700],[430,700],[430,752],[0,752]]]},
+];
+/* Levels 13-36: design sheets written, not built. Locked until James
+   approves the first 12 — the old mirrored/spam levels are gone, not
+   quietly kept playable. */
+['Tricky','Tricky','Tricky','Tricky','Tricky','Tricky',
+ 'Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing','Taxing',
+ 'Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem','Mayhem']
+ .forEach(t=>L.push({name:'Design stage',tier:t,locked:1,n:0,save:0,rate:50,time:180,
+  hatch:[215,140],exit:[215,640],sk:[0,0,0,0,0,0,0,0],p:[]}));
+const PLAYABLE=12;
+let li=Math.min(PLAYABLE-1,Math.max(0,+(localStorage.lemfallLevel||0))),grid,lems=[],spawned=0,saved=0,dead=0,skills=[],levelSkills=[],blockHinted=false,sel=7,rate=50,clock=300,playing=false,paused=false,preview=false,spawnT=0,last=0,muted=localStorage.lemfallMute==='1',ac=null,musicT=null,note=0,terrainDirty=true;
 const $=id=>document.getElementById(id);
 const terr=document.createElement('canvas');terr.width=W;terr.height=BOT;const tx=terr.getContext('2d');
 /* Photorealistic sprites (generated sheets, black-keyed, embedded) */
@@ -147,13 +125,14 @@ Object.entries(SPRSRC).forEach(([k,src])=>{let im=new Image();im.onload=()=>{SPR
 document.body.style.backgroundImage='linear-gradient(rgba(4,6,26,.82),rgba(4,6,26,.92)),url('+SPRSRC.earth+')';document.body.style.backgroundSize='auto,340px';
 function earthPattern(c){if(!SPR.earth)return null;if(!earthPat)earthPat=c.createPattern(SPR.earth,'repeat');return earthPat}
 function inPoly(px,py,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){let xi=poly[i][0],yi=poly[i][1],xj=poly[j][0],yj=poly[j][1];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))inside=!inside}return inside}
-function solid(px,py){let gx=Math.floor(px/C),gy=Math.floor(py/C);if(gx<0||gx>=GW)return 2;if(gy<0||gy>=GH)return 0;return grid[gy*GW+gx]}
+function solid(px,py){let gx=Math.floor(px/C),gy=Math.floor(py/C);if(gx<0||gx>=GW)return 0;if(gy<0||gy>=GH)return 0;return grid[gy*GW+gx]}
+function setGE(px,py,v,rx,ry){for(let yy=py-ry;yy<=py+ry;yy+=C)for(let xx=px-rx;xx<=px+rx;xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx<0||gx>=GW||gy<0||gy>=GH)continue;let cur=grid[gy*GW+gx];if(cur===2)continue;grid[gy*GW+gx]=v}terrainDirty=true}
 function setG(px,py,v,r=0){for(let yy=py-r;yy<=py+r;yy+=C)for(let xx=px-r;xx<=px+r;xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx<0||gx>=GW||gy<0||gy>=GH)continue;let cur=grid[gy*GW+gx];if(cur===2)continue;if(v===3&&cur)continue;grid[gy*GW+gx]=v}terrainDirty=true}
 function load(i){li=(i+L.length)%L.length;localStorage.lemfallLevel=li;let l=L[li];grid=new Uint8Array(GW*GH);
  l.p.forEach(poly=>{for(let gy=0;gy<GH;gy++)for(let gx=0;gx<GW;gx++)if(inPoly(gx*C+1,gy*C+1,poly))grid[gy*GW+gx]=1});
  (l.steel||[]).forEach(r=>{for(let yy=r[1];yy<r[1]+r[3];yy+=C)for(let xx=r[0];xx<r[0]+r[2];xx+=C){let gx=Math.floor(xx/C),gy=Math.floor(yy/C);if(gx>=0&&gx<GW&&gy>=0&&gy<GH)grid[gy*GW+gx]=2}});
  lems=[];parts=[];corpses=[];spawned=saved=dead=0;['finish','pause','levels'].forEach(id=>$(id).style.display='none');paused=false;skills=[...l.sk];levelSkills=[...l.sk];blockHinted=false;rate=l.rate;clock=l.time;spawnT=0;sel=skills.findIndex(s=>s>0);if(sel<0)sel=7;terrainDirty=true;
- $('hud').innerHTML=l.name.toUpperCase()+'<small>'+l.tier+' '+(li+1)+' of '+L.length+' · Save '+l.goal+'% · '+l.n+' lemmings</small>';buildBar();draw();
+ $('hud').innerHTML=l.name.toUpperCase()+'<small>'+l.tier+' '+(li+1)+' of '+L.length+' · Save '+l.save+' of '+l.n+' lemmings</small>';buildBar();draw();
  if(playing)hint(DESC[SK[sel][0]]+' — tap a lemming',3400)}
 let barBtns=null,hintT=null;
 function hint(msg,ms=2600){let h=$('hint');h.textContent=msg;h.style.opacity=1;
@@ -186,7 +165,7 @@ function buildBar(){ /* build buttons ONCE; later calls update only changed valu
  if(skEl.style.gridTemplateColumns!==cols)skEl.style.gridTemplateColumns=cols;
  const setT=(id,v)=>{let el=$(id);if(el.textContent!==v)el.textContent=v};
  setT('out','OUT '+lems.filter(a=>a.alive).length);
- setT('inn','IN '+Math.round(saved/L[li].n*100)+'%');
+ setT('inn','IN '+saved+'/'+L[li].save);
  setT('time','TIME '+Math.floor(clock/60)+'-'+String(Math.floor(clock%60)).padStart(2,'0'));
  setT('rateV',''+rate)}
 $('rateDn').onclick=()=>{rate=Math.max(L[li].rate,rate-5);buildBar()};
@@ -216,7 +195,9 @@ function assign(px,py){let k=SK[sel][0];
  {let blk=null,bd=1e9;
   lems.forEach(a=>{if(!a.alive||a.state!=='block')return;let dx=(a.x-px)/44,dy=(blockerBadgeY(a)-py)/32,d=dx*dx+dy*dy;
    if(d<1&&d<bd){bd=d;blk=a}});
-  if(blk){blk.state='walk';blk.dir=Math.sign(L[li].exit[0]-blk.x)||1;
+  if(blk){if(L[li].tier==='Taxing'||L[li].tier==='Mayhem'){
+     hint('Dig under him, build over him, or bomb him',2600);beep(220,.09);return}
+   blk.state='walk';blk.dir=Math.sign(L[li].exit[0]-blk.x)||1;
    targetMark={a:blk,t:Date.now()};beep(990,.09);hint('Unblocked! Off he goes',1600);return}}
  if(!skills[sel]){hint('No '+SK[sel][1]+' left — pick another skill');beep(220,.09);return}
  let best=nearestLem(px,py,k);
@@ -230,17 +211,19 @@ function assign(px,py){let k=SK[sel][0];
  if(assignTo(best,k)){skills[sel]--;beep(880,.07);buildBar();
   hint(k==='dig'?'Digging down!':k==='bash'?'Bashing sideways!'
    :k==='mine'?'Mining diagonally down!':k==='float'?'Floater ready!'
-   :k==='block'?'Blocking! Tap the TAP badge above him'
+   :k==='block'?((L[li].tier==='Taxing'||L[li].tier==='Mayhem')?'Blocking! Free him with a tool':'Blocking! Tap the TAP badge above him')
    :SK[sel][1]+'!',k==='block'?2600:1400);
   if(!skills[sel]){let nx=skills.findIndex((v,i)=>v>0&&levelSkills[i]>0);
    if(nx>=0){sel=nx;setTimeout(()=>{if(playing)hint(DESC[SK[sel][0]]+' — tap a lemming')},1500);buildBar()}}}}
-function explode(a){setG(a.x,a.y-8,0,26);a.alive=false;dead++;debris(a.x,a.y-10,26);beep(90,.35,'sawtooth')}
+function explode(a){setG(a.x,a.y-8,0,34);a.alive=false;dead++;debris(a.x,a.y-10,26);beep(90,.35,'sawtooth')}
 function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if(a.alive){a.alive=false;dead++}});finish();return}
  spawnT-=dt;if(spawned<l.n&&spawnT<=0){spawn();spawnT=Math.max(.2,1.65-rate/62)}
  lems.forEach(a=>{if(!a.alive)return;a.anim+=dt*11;if(a.bomb>=0){a.bomb-=dt;if(a.bomb<=0){explode(a);return}
   if(a.bomb<=1)return} /* oh-no: stops, dizzy, then boom (original) */
  if(Math.abs(a.x-l.exit[0])<25&&a.y>l.exit[1]-38&&a.y<l.exit[1]+8&&a.state!=='block'){
   a.alive=false;saved++;beep(990,.12);buildBar();return}
+  if(l.water&&l.water.some(w=>a.x>w[0]&&a.x<w[0]+w[2]&&a.y>w[1]&&a.y<w[1]+w[3])){
+   a.alive=false;dead++;debris(a.x,a.y-4,10);beep(160,.25);buildBar();return}
  let feet=solid(a.x,a.y+2);
  if(a.state==='block'){if(!feet){a.state='fall';a.fallFrom=a.y;a.vy=0}return}
  if(a.state==='shrug'){a.dig-=dt;if(a.dig<=0)a.state='walk';return}
@@ -253,14 +236,14 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
       (old bash +13 / mine below-feet) read empty after one swing, so bash and
       mine quit after ~0.15s. Steel ahead stops the skill instead of sinking. */
    if(a.state==='dig'){if(solid(a.x,a.y+14)===2)a.state='walk';
-     else{setG(a.x,a.y+4,0,9);debris(a.x,a.y+2,5);a.y+=4;
-      if(!solid(a.x,a.y+14)){a.state='fall';a.fallFrom=a.y;a.vy=0}}}
-   else if(a.state==='mine'){if(solid(a.x+a.dir*14,a.y+8)===2)a.state='walk';
-     else{setG(a.x+a.dir*8,a.y+2,0,9);debris(a.x+a.dir*10,a.y-2,5);a.x+=a.dir*4;a.y+=3;
-      if(!solid(a.x+a.dir*14,a.y+8)){a.state='fall';a.fallFrom=a.y;a.vy=0}}}
+     else if(!solid(a.x,a.y+10)&&!solid(a.x,a.y+6)){a.state='fall';a.fallFrom=a.y;a.vy=0}
+     else{setGE(a.x,a.y+2,0,20,8);debris(a.x,a.y+2,5);a.y+=4}}
+   else if(a.state==='mine'){if(solid(a.x+a.dir*20,a.y)===2)a.state='walk';
+     else if(!solid(a.x+a.dir*6,a.y+12)){a.state='fall';a.fallFrom=a.y;a.vy=0}
+     else{setGE(a.x+a.dir*8,a.y+2,0,10,9);debris(a.x+a.dir*10,a.y-2,5);a.x+=a.dir*4;a.y+=2}}
    else{let ahead=[-8,8,22,36].map(dy=>solid(a.x+a.dir*18,a.y+dy));
      if(ahead.includes(2))a.state='walk';
-     else{setG(a.x+a.dir*10,a.y-8,0,10);debris(a.x+a.dir*14,a.y-8,6);a.x+=a.dir*4;
+     else{setGE(a.x+a.dir*10,a.y-10,0,12,14);debris(a.x+a.dir*14,a.y-8,6);a.x+=a.dir*4;
       /* organic slopes have no vertical wall at tunnel height and the surface
          falls away downhill: keep bashing while earth is ahead at tunnel
          height or below feet (tunnelling into the slope), stop at cliff face */
@@ -269,12 +252,14 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
  if(a.state==='build'){a.dig+=dt;if(a.dig>.26){a.dig=0;for(let i=0;i<14;i+=2)setG(a.x+a.dir*i,a.y+2-Math.floor(i/5)*2,3);
    a.x+=a.dir*10;a.y-=4;a.build--;
    if(a.build<=0||solid(a.x+a.dir*8,a.y-20)){a.state='shrug';a.dig=.6;hint('Out of bricks!',900)}}return}
- if(!feet){if(a.state!=='fall'){a.state='fall';a.fallFrom=a.y}a.vy=Math.min(a.float?50:270,a.vy+540*dt);a.y+=a.vy*dt;
-   if(solid(a.x,a.y+2)){while(solid(a.x,a.y))a.y-=2;if(a.y-a.fallFrom>122&&!a.float){a.alive=false;dead++;corpses.push({x:a.x,y:a.y,dir:a.dir,t:0});debris(a.x,a.y-4,8);beep(180,.2)}else a.state='walk';a.vy=0}
+ if(!feet){if(a.state!=='fall'){a.state='fall';if((a.groundT||0)>0.4||a.fallFrom==null){a.fallFrom=a.y;a.airX=a.x}}a.groundT=Math.max(0,(a.groundT||0)-dt*2);a.walkDist=Math.max(0,(a.walkDist||0)-25*dt);a.vy=Math.min(a.float?50:270,a.vy+540*dt);a.y+=a.vy*dt;
+   if(solid(a.x,a.y+2)){while(solid(a.x,a.y))a.y-=2;if(Math.abs(a.x-(a.airX??a.x))>35)a.fallFrom=a.y;if(a.y-a.fallFrom>122&&!a.float){a.alive=false;dead++;corpses.push({x:a.x,y:a.y,dir:a.dir,t:0});debris(a.x,a.y-4,8);beep(180,.2)}else a.state='walk';a.vy=0}
    if(a.y>BOT+24){a.alive=false;dead++}return}
- a.state='walk';let nx=a.x+a.dir*42*dt;
+ a.state='walk';a.groundT=Math.min(1,(a.groundT||0)+dt);a.walkDist=(a.walkDist||0)+42*dt;if(a.walkDist>35){a.fallFrom=a.y;a.walkDist=0}let nx=a.x+a.dir*42*dt;
  lems.forEach(b=>{if(b!==a&&b.alive&&b.state==='block'&&Math.abs(b.y-a.y)<22&&Math.abs(nx-b.x)<13&&Math.sign(nx-b.x)!==a.dir)a.dir*=-1});
  nx=a.x+a.dir*42*dt;
+ if(nx<6||nx>W-6){a.dir*=-1;return}
+ {let gy=groundBelow(nx,a.y-2);if(gy===null||gy>a.y+12){a.x=nx;a.state='fall';if((a.groundT||0)>0.4||a.fallFrom==null){a.fallFrom=a.y;a.airX=a.x}a.vy=0;return}}
  if(solid(nx,a.y-6)){let up=0;while(up<16&&solid(nx,a.y-6-up))up+=2;
    if(up<16)a.y-=up;else if(a.climb){a.state='climb';return}
    else{a.dir*=-1;return}}
@@ -282,13 +267,14 @@ function step(dt){let l=L[li];clock-=dt;if(clock<=0){clock=0;lems.forEach(a=>{if
  });
  let aliveN=lems.filter(a=>a.alive).length;
  if(spawned>=l.n&&!aliveN)finish();
- else if(saved+aliveN+(l.n-spawned)<l.n*l.goal/100&&!lems.some(a=>a.alive&&a.bomb>=0))finish(); /* impossible: don't wait out the clock */
+ else if(saved+aliveN+(l.n-spawned)<l.save&&!lems.some(a=>a.alive&&a.bomb>=0))finish(); /* impossible: don't wait out the clock */
+ else if(saved>=l.save&&aliveN&&(lems.every(a=>!a.alive||a.state==='block')||(spawned>=l.n&&aliveN<=1)))finish();
  else if(spawned>=l.n&&aliveN&&lems.every(a=>!a.alive||a.state==='block')&&!blockHinted){
-  blockHinted=true;hint('Tap the TAP badge above a blocker',3400)}
+  blockHinted=true;hint((l.tier==='Taxing'||l.tier==='Mayhem')?'Free a blocker with a tool \u2014 dig, build or bomb':'Tap the TAP badge above a blocker',3400)}
  buildBar()}
-function finish(){if(!playing)return;playing=false;let pct=Math.round(saved/L[li].n*100),win=pct>=L[li].goal,lv=li;
- $('finTitle').textContent=win?'Saved!':'Oh no!';$('finText').textContent='You saved '+pct+'% — needed '+L[li].goal+'%. '+(win?'The crowd marches on!':'Try a different skill, or restart and rethink.');
- $('next').style.display=win?'block':'none';$('hint').style.opacity=0;
+function finish(){if(!playing)return;playing=false;let win=saved>=L[li].save,lv=li;
+ $('finTitle').textContent=win?'Saved!':'Oh no!';$('finText').textContent='You saved '+saved+' of '+L[li].n+' \u2014 needed '+L[li].save+'. '+(win?(li>=PLAYABLE-1?'That is the first 12 proved \u2014 the rest are still being designed.':'The crowd marches on!'):'Try a different skill, or restart and rethink.');
+ $('next').style.display=(win&&li<PLAYABLE-1)?'block':'none';$('hint').style.opacity=0;
  setTimeout(()=>{if(!playing&&li===lv)$('finish').style.display='grid'},500)}
 function hash(a,b){let n=(a*374761393+b*668265263)%4294967296;n=(n^(n>>13))*1274126177%4294967296;return((n^(n>>16))>>>0)/4294967296}
 function renderTerrainCanvas(){tx.clearRect(0,0,W,BOT);
@@ -620,6 +606,15 @@ function background(c,hgt,seed){let g=c.createLinearGradient(0,0,0,hgt);
   c.fillStyle=i%3?'#2fae26':'#54d63a';c.fillRect(px,py,2.2,5+hash(i,43)*hash(i,43)*24)}}
 function draw(){let l=L[li];background(x,H);
  if(terrainDirty)renderTerrain();x.drawImage(terr,0,0);
+ if(l.water)l.water.forEach(w=>{let wg=x.createLinearGradient(0,w[1],0,w[1]+w[3]);
+  wg.addColorStop(0,'rgba(64,180,255,.85)');wg.addColorStop(1,'rgba(10,60,160,.92)');
+  x.fillStyle=wg;x.fillRect(w[0],w[1],w[2],w[3]);
+  x.strokeStyle='rgba(190,235,255,.8)';x.lineWidth=2;x.beginPath();
+  for(let px=w[0];px<=w[0]+w[2];px+=8){let py=w[1]+2+Math.sin(px*.09+Date.now()/300)*2;
+   px===w[0]?x.moveTo(px,py):x.lineTo(px,py)}x.stroke();
+  x.fillStyle='rgba(220,245,255,.5)';
+  for(let i=0;i<w[2]/26;i++){let bx=w[0]+((hash(i,w[1])*w[2]+Date.now()/40*(1+i%3))%w[2]);
+   x.beginPath();x.arc(bx,w[1]+10+hash(i,w[0])*Math.max(6,w[3]-18),2.2,0,7);x.fill()}});
  drawHatch(x,l.hatch[0],l.hatch[1]);drawExit(x,l.exit[0],l.exit[1]);
  lems.forEach(a=>{if(a.alive)drawLem(x,a)});
  corpses=corpses.filter(q=>(q.t+=1/60)<0.85);
@@ -640,7 +635,7 @@ function draw(){let l=L[li];background(x,H);
   x.translate(a.x,by);x.scale(pu,pu);
   x.fillStyle='rgba(5,32,10,.94)';x.strokeStyle='#39e639';x.lineWidth=2.5;
   x.beginPath();x.roundRect(-27,-13,54,26,13);x.fill();x.stroke();
-  x.fillStyle='#d8ffd0';x.font='950 13px system-ui';x.textAlign='center';x.fillText('TAP',0,4.5);x.restore()});
+  x.fillStyle='#d8ffd0';x.font='950 13px system-ui';x.textAlign='center';x.fillText((L[li].tier==='Taxing'||L[li].tier==='Mayhem')?'TOOL':'TAP',0,4.5);x.restore()});
  if(hoverLem&&hoverLem.alive&&playing&&!paused)ring(hoverLem,.45,23);
  if(targetMark&&targetMark.a.alive){let age=(Date.now()-targetMark.t)/1500;
   if(age<1)ring(targetMark.a,1-age*.4,24+Math.sin(age*Math.PI)*5);else targetMark=null}}
@@ -691,7 +686,7 @@ function drawEntry(){background(x,H,-1);
  /* mock skill strip: same detailed icons as play bar */
  x.fillStyle='#05060f';x.fillRect(0,762,W,90);
  x.fillStyle='#39e639';x.font='950 17px ui-monospace,Menlo,monospace';x.textAlign='left';
- x.fillText('OUT 12',6,786);x.fillText('IN 25%',150,786);x.fillText('TIME 3-42',292,786);
+ x.fillText('OUT 12',6,786);x.fillText('IN 6/8',150,786);x.fillText('TIME 3-42',292,786);
  SK.forEach((k,i)=>{let bx=4+i*53;
   let grd=x.createRadialGradient(bx+24,812,4,bx+24,820,36);
   grd.addColorStop(0,'#232e6e');grd.addColorStop(1,'#070d33');
@@ -879,7 +874,7 @@ addEventListener('pointerdown',()=>{music()},{once:false});
 /* Pre-level preview (James Dec 28): every level first shows the terrain,
    hatch, exit and the skill options with the clock stopped and nobody
    spawning, so he can plan. Big Play starts the level. */
-function showPreview(i){if(i!==undefined)load(i);preview=true;playing=false;paused=false;
+function showPreview(i){if(i!==undefined&&L[i]&&L[i].locked){hint('Still being designed \u2014 first 12 first',2400);return}if(i!==undefined)load(i);preview=true;playing=false;paused=false;
  $('hud').style.display='block';$('entry').style.display='none';$('bar').style.display='block';
  $('levelPlay').style.display='flex';$('hint').style.opacity=0;buildBar();draw();music()}
 function beginLevel(){if(!preview)return;preview=false;$('levelPlay').style.display='none';
@@ -890,7 +885,7 @@ $('hud').style.display='none';$('play').onclick=()=>startGame();$('levelPlayBtn'
 cv.addEventListener('pointerdown',e=>{if(!playing||paused)return;let r=cv.getBoundingClientRect();assign((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 cv.addEventListener('pointermove',e=>{if(!playing||paused){hoverLem=null;return}let r=cv.getBoundingClientRect();hoverLem=nearestLem((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
 cv.addEventListener('pointerleave',()=>hoverLem=null);
-function showPause(){if(preview){hint('Tap Play to start the level',1800);return}if(!playing)return;paused=true;$('pauseInfo').textContent=L[li].tier+' '+(li+1)+' · '+L[li].name+' — save '+L[li].goal+'%';
+function showPause(){if(preview){hint('Tap Play to start the level',1800);return}if(!playing)return;paused=true;$('pauseInfo').textContent=L[li].tier+' '+(li+1)+' · '+L[li].name+' — save '+L[li].save+' of '+L[li].n;
  syncMute();$('pause').style.display='grid'}
 $('gear').onclick=()=>{if(playing)showPause();else{levelsFromPause=false;syncMute();$('levels').style.display='grid'}};
 $('home').onclick=()=>location.href='../';
@@ -911,10 +906,14 @@ let levelsFromPause=false;
 $('levelsBtn').onclick=()=>{levelsFromPause=true;$('pause').style.display='none';syncMute();$('levels').style.display='grid'};
 $('closeLevels').onclick=()=>{$('levels').style.display='none';if(levelsFromPause&&playing)$('pause').style.display='grid';levelsFromPause=false};
 L.forEach((l,i)=>{let b=document.createElement('button');b.className='big alt';b.style.margin='0';b.style.padding='10px 2px';b.style.fontSize='13px';
- b.textContent=({Fun:'F',Tricky:'Tr',Taxing:'Ta',Mayhem:'M'})[l.tier]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length);b.title=l.name;b.onclick=()=>{$('levels').style.display='none';startGame(i)};$('levelGrid').append(b)});
+ b.textContent=({Fun:'F',Tricky:'Tr',Taxing:'Ta',Mayhem:'M'})[l.tier]+(L.slice(0,i+1).filter(x=>x.tier===l.tier).length)+(l.locked?' \uD83D\uDD12':'');
+ b.title=l.locked?'Still being designed':l.name;
+ if(l.locked){b.disabled=true;b.style.opacity=.45}
+ else b.onclick=()=>{$('levels').style.display='none';startGame(i)};
+ $('levelGrid').append(b)});
 load(li);requestAnimationFrame(loop);
 window.__lem={musStats,musRms:()=>{if(!musAnalyser)return 0;const a=new Uint8Array(musAnalyser.fftSize);musAnalyser.getByteTimeDomainData(a);let s2=0;for(const v of a)s2+=((v-128)/128)**2;return Math.sqrt(s2/a.length)},get lems(){return lems},get saved(){return saved},get dead(){return dead},get spawned(){return spawned},
- get playing(){return playing},get paused(){return paused},get preview(){return preview},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
+ get saveN(){return L[li].save},unblock:idx=>{let a=lems[idx];if(a&&a.alive&&a.state==='block'&&L[li].tier!=='Taxing'&&L[li].tier!=='Mayhem'){a.state='walk';a.dir=Math.sign(L[li].exit[0]-a.x)||1;return true}return false},get playing(){return playing},get paused(){return paused},get preview(){return preview},get clock(){return clock},get rate(){return rate},get grid(){return grid},get parts(){return parts.length},get li(){return li},get skills(){return skills},get sel(){return sel},get target(){return targetMark&&targetMark.a},L,
  start:i=>startGame(i,true),previewLevel:i=>showPreview(i),begin:()=>beginLevel(),assign:(idx,k)=>{let a=lems[idx];let si=SK.findIndex(s=>s[0]===k);
    if(a&&skills[si]>0&&assignTo(a,k)){skills[si]--;buildBar();return true}return false},
  fast:s=>{for(let t=0;t<s;t+=1/30)if(playing)step(1/30)}};
