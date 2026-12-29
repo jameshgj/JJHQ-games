@@ -108,6 +108,8 @@ python3 compose_game.py out/terrain/test.png out/game.jpg out/spr/walk "0,0,480,
 
 - Not every game wants documentary realism. On Peregrine the owner asked for the craft to look like his concept art: shiny, neon, "beyond real life", while keeping real structure and motion. For that look use `studio_world` (soft boxes and rims described by direction; keep bright boxes out of the mirror direction of flat panels or they wash out), gloss paint with some metallic so colour rides in the reflection, and `bake_sprite.py in.npy out.png size hdr glow` to bake bloom into the sprite. Cut glass wants a dark room and bars of light, clear glass and a high index; ground-grey surroundings make it dull. Check which look a game wants in its STATUS.md before lighting anything.
 
+- Concept-art finish comes from generated assets, not from more shader work. If the owner's reference pictures were made by an image generator, do not try to match them with hand-coded shapes and procedural textures: several passes on Peregrine did not get close and cost a day. Ask first which generator made the reference and for its full-size originals, and get the model from an image-to-3D tool; then use this toolkit for what it is good at (angles, lighting, motion, sprites). Blender here imports glTF. This workspace has no GPU and cannot reach Hugging Face or the generator services; GitHub release downloads do work.
+
 ## Games
 
 - `burrow/`: photoreal lemming digging game. See `burrow/STATUS.md`.
