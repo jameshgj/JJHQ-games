@@ -41,14 +41,14 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 
 ## In hand
 
-- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Three teaching levels are drafted with it: Dig Down, Stand Guard and Soft Landing (`mocks/41`). Each plays its own solution. Soft Landing can be won with the slant alone, so it is being reworked. A helper is still building the solver that proves and scores a level.
-- Next: score the drafts with the solver, get James's yes on the sketches, render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Three teaching levels are drafted with it: Dig Down, Stand Guard and Soft Landing (`mocks/41`). Each plays its own solution. Soft Landing can be won with the slant alone, so it is being reworked. The solver is built (`game/tests/solve.mjs`). It found that level 1's own solution fails when taps land at once (being fixed) and that level 1 can be won with two digs alone.
+- Next: a packed preview James can play on his phone, with a level switcher; his yes on the sketches; render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
 - A yes on the teaching-level sketches (`mocks/41`), sent 2026-12-29.
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
 - Keep the chase view as a short run between seasons, rather than a second game?
-- May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
+- May levels have a second solution? (Level 1 can be won with two digs alone.) A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
 - The live games on `main` have confirmed faults (listed in `reference/site-gameplay-check.md`). Fix them there, yes or no?
 - The go-ahead to put anything on `main`.

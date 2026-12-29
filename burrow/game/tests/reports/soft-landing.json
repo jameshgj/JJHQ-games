@@ -1,0 +1,360 @@
+{
+ "level": "soft-landing",
+ "seed": 1,
+ "need": 7,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "home": 7,
+  "lost": 0,
+  "time": 81.433,
+  "jobsUsed": 5,
+  "jobs": "guard + slant + glide x3",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 4,
+  "ended": true,
+  "time": 18.4
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "g0",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "g1",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "g2",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "slant",
+    "job": "slant",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2
+   },
+   {
+    "key": "guard",
+    "job": "guard",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   }
+  ],
+  "tightest": "slant"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  }
+ ],
+ "search": {
+  "sims": 500,
+  "winningRuns": 135,
+  "mostHome": 7,
+  "fewerThanDesigner": true,
+  "jobSets": [
+   "slant",
+   "guard + slant",
+   "slant + glide",
+   "slant + glide x2",
+   "guard + slant + glide",
+   "slant + glide x3",
+   "guard + slant + glide x2",
+   "guard + slant + glide x3"
+  ],
+  "cheapest": {
+   "jobs": "slant",
+   "home": 7,
+   "time": 80.167,
+   "actions": [
+    {
+     "t": 2.5,
+     "step": 75,
+     "id": 0,
+     "job": "slant"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "slant",
+    "home": 7,
+    "time": 80.167,
+    "actions": [
+     {
+      "t": 2.5,
+      "step": 75,
+      "id": 0,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + slant",
+    "home": 7,
+    "time": 78.533,
+    "actions": [
+     {
+      "t": 9.17,
+      "step": 275,
+      "id": 4,
+      "job": "slant"
+     },
+     {
+      "t": 10.73,
+      "step": 322,
+      "id": 0,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "slant + glide",
+    "home": 7,
+    "time": 80.6,
+    "actions": [
+     {
+      "t": 0.8,
+      "step": 24,
+      "id": 0,
+      "job": "glide"
+     },
+     {
+      "t": 5.93,
+      "step": 178,
+      "id": 2,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "slant + glide x2",
+    "home": 7,
+    "time": 77.8,
+    "actions": [
+     {
+      "t": 1.03,
+      "step": 31,
+      "id": 0,
+      "job": "glide"
+     },
+     {
+      "t": 2.53,
+      "step": 76,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 5.93,
+      "step": 178,
+      "id": 2,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + slant + glide",
+    "home": 7,
+    "time": 78.533,
+    "actions": [
+     {
+      "t": 9.17,
+      "step": 275,
+      "id": 4,
+      "job": "slant"
+     },
+     {
+      "t": 10.73,
+      "step": 322,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 15.4,
+      "step": 462,
+      "id": 6,
+      "job": "glide"
+     }
+    ]
+   },
+   {
+    "jobs": "slant + glide x3",
+    "home": 7,
+    "time": 75.933,
+    "actions": [
+     {
+      "t": 1.03,
+      "step": 31,
+      "id": 0,
+      "job": "glide"
+     },
+     {
+      "t": 2.53,
+      "step": 76,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 4.03,
+      "step": 121,
+      "id": 2,
+      "job": "glide"
+     },
+     {
+      "t": 9.57,
+      "step": 287,
+      "id": 4,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + slant + glide x2",
+    "home": 7,
+    "time": 77.8,
+    "actions": [
+     {
+      "t": 1.07,
+      "step": 32,
+      "id": 0,
+      "job": "glide"
+     },
+     {
+      "t": 2.53,
+      "step": 76,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 5.93,
+      "step": 178,
+      "id": 2,
+      "job": "slant"
+     },
+     {
+      "t": 54.83,
+      "step": 1645,
+      "id": 9,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + slant + glide x3",
+    "home": 7,
+    "time": 77.767,
+    "actions": [
+     {
+      "t": 1.53,
+      "step": 46,
+      "id": 0,
+      "job": "glide"
+     },
+     {
+      "t": 2.53,
+      "step": 76,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 4.03,
+      "step": 121,
+      "id": 2,
+      "job": "glide"
+     },
+     {
+      "t": 9.13,
+      "step": 274,
+      "id": 3,
+      "job": "slant"
+     },
+     {
+      "t": 38.07,
+      "step": 1142,
+      "id": 4,
+      "job": "guard"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 1 job (slant); tightest tap slant 2 s; won at D=1: 100%"
+}
