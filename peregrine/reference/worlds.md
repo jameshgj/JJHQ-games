@@ -1,5 +1,7 @@
 # Worlds for later levels
 
+Checked: a helper opened the linked pages. The game chat re-ran only the Jupiter sizes. Check any other figure against its link before it goes into a field note.
+
 Picture labels: **photo** (spacecraft or camera), **radar**, **enhanced** (colour stretched or added), **model** (real data rebuilt in 3D, height sometimes exaggerated), **art** (artist's impression). Numbers in [brackets] point to the links under each world. Links starting `C:` mean `https://commons.wikimedia.org/wiki/Special:FilePath/` plus the file name.
 
 ## 1. Mars: Valles Marineris

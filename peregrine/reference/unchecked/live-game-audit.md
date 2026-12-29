@@ -1,5 +1,7 @@
 # Live game audit: `silpheed/index.html` ("Starskull")
 
+Checked so far: the damage ladder in section 3, by the game chat reading `hurtShip` (line 955 of the live file): barrier, six shield steps, left wing, right wing, engines, death. Everything else is one helper's reading of the code.
+
 v459 (`e6393e3`, 2026-12-28). Code read only.
 
 ## 1. View and controls

@@ -17,6 +17,7 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 - Check the lifelike gait with no Blender: `python3 toolkit/blend/rig.py`
 - Take a quick WebGL still of a level job: `node toolkit/shoot.mjs '<job json>' out.png`
 - Check that a playable page can be steered, and film or still its moments: `toolkit/touch_test.mjs`, `toolkit/strip.mjs`, `toolkit/clip.mjs`, `toolkit/closeup.mjs`
+- Put numbered captions on a clip, or lay stills out as a lettered board for James: `toolkit/caption_clip.py`, `toolkit/mock_board.py`
 - Play the Critter Escape demo to the end and count the result: `node toolkit/demos/burrow_run.mjs <url> <outdir>`
 
 ## Art (Blender)
@@ -46,6 +47,7 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 | toolkit/gen/measure.py | Reads the brightest lamp spots in a baked sprite and prints their world offsets for the game's glows. | `python3 measure.py sprite.png <sprite size m> [pitch deg]` | numpy, scipy, PIL | Peregrine (craft lamps, per README) |
 | toolkit/make_c_sheet.py | Puts a close-up of the chosen upright lemming above a row of labelled expression panels. | `python3 make_c_sheet.py hero.png out.jpg small1.png:label ...` | PIL, DejaVu font | Critter Escape |
 | toolkit/make_hunter_sheet.py | Builds the mock-up sheet for the least-weasel hunter: two styles on snow, a scale strip with our lemming, and facts. | `python3 make_hunter_sheet.py out.jpg`; reads hard-coded /home/claude/work/out/weasel/ | PIL, DejaVu font | Critter Escape |
+| toolkit/mock_board.py | Lays pictures out as a lettered mock-up board for a phone: a heading, then tiles in a grid, each with a title and one line. | `python3 mock_board.py out.jpg <cols> <tile width> "Header|sub" "img|Title|line" ...` | PIL, DejaVu fonts | Peregrine; any game |
 | toolkit/make_hunter_scene.py | Makes an in-level still of the weasel hunter coming down the shaft, in style A or B. | `python3 make_hunter_scene.py A\|B out.jpg`; reads hard-coded /home/claude/work/out/ | PIL | Critter Escape |
 | toolkit/make_run_board.py | Writes the chase game's phone screen (still plus menus) as an HTML page. | `python3 make_run_board.py marks.json /_blob/<id> out.dc.html [preview.html local-image]` | Python standard library | Lemming run |
 | toolkit/make_boards.py | Rewrites the design-canvas game screens to point at new art, with selection rings and job badges. | `python3 make_boards.py Game.dc.html marks.json /_blob/<id> "alt text"` | Python standard library | Critter Escape (per README) |
@@ -84,6 +86,7 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 | toolkit/play.mjs | Runs a playable page's seeded autopilot, saves stills at given game times and prints game state. | `PAGE=<index.html> OUT=<dir> node play.mjs 3,9,18`; env CHROME, SIM_SKIP | puppeteer-core, Chrome | Peregrine (its page exposes __simInit; per README) |
 | toolkit/strip.mjs | Saves stills of a playable page at exact game times for a filmstrip or clean mock-up frames. | `PAGE=... OUT=... node strip.mjs "12.6:15:0.1"`; env W, H, SCALE, NOHUD | puppeteer-core, Chrome | Peregrine (playable pages, per README) |
 | toolkit/clip.mjs | Films a few seconds of a playable page frame by frame, optionally staging the scene. | `PAGE=... OUT=... node clip.mjs <start s> <length s>`; env SETUP, EACH, FPS, NOHUD | puppeteer-core, Chrome | Peregrine (per README) |
+| toolkit/caption_clip.py | Burns a caption box with numbered steps onto a clip's frames and writes them out in playing order, so a move can be shown once at real speed and once slow. | `python3 caption_clip.py <frames dir> <out dir> <plan.json>`, then ffmpeg; the plan format is in the header | PIL, DejaVu fonts | Peregrine; any game |
 | toolkit/closeup.mjs | Saves one posed close-up still of a playable page with listed enemies placed. | `PAGE=... OUT=... T=2 node closeup.mjs '[{...}]'` | puppeteer-core, Chrome | Peregrine (header names peregrine/game/game.js) |
 | toolkit/touch_test.mjs | Loads a playable page as a phone does and checks that touch, mouse and arrow keys steer it; exit code 1 on failure. | `PAGE=<index.html> node touch_test.mjs` | puppeteer-core, Chrome | Peregrine (per README) |
 | toolkit/film.mjs | Films a playable page for N frames with its autopilot and writes frames for ffmpeg. | `node film.mjs <frames>`; env PAGE, FILM_DIR, SIM_SKIP, SIM_ARGS, CHROME | puppeteer-core, Chrome, ffmpeg (later) | Peregrine (per README) |
@@ -114,7 +117,7 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 |---|---|---|---|---|
 | toolkit/gen/klein_cpu.py | Runs FLUX.2 [klein] 4B on the CPU alone for text-to-picture and picture editing with reference pictures. | `python3 gen/klein_cpu.py jobs.json`; env MODELS | torch (CPU), diffusers, transformers, accelerate, safetensors; model from fetch_models.py | Shared art tool (all games) |
 | toolkit/gen/fetch_models.py | Downloads the FLUX.2 [klein] 4B model from Hugging Face into $MODELS (about 15 GB). | `python3 gen/fetch_models.py`; env MODELS (default /home/claude/work/models) | huggingface_hub, network | Shared art tool (all games) |
-| toolkit/audio/music_sketch.py | Synthesises four original music loops with numpy and scipy and writes WAV and MP3 files. | `python3 audio/music_sketch.py`; writes to hard-coded /home/claude/work/audio | numpy, scipy, ffmpeg or equivalent for MP3 | Purpose clear; game unclear (titled "Starskull", no matching folder) |
+| toolkit/audio/music_sketch.py | Synthesises original music loops with numpy and scipy (oscillators, envelopes, filter, reverb, limiter, a bar-grid sequencer), writes WAV and MP3, and prints the checks a workspace with no ears can run: peak, loudness, energy by band, exact bar length. | `python3 audio/music_sketch.py`; writes to /home/claude/work/audio (the path is written in near the top) | numpy, scipy, ffmpeg | Peregrine (Starskull was a working title); the synth parts suit any game |
 | toolkit/examples/lemming-solo-job.json | Sample job file for shoot.mjs: one lemming on the level. | Pass as the first argument to shoot.mjs | None (data) | Critter Escape |
 | toolkit/examples/cast-lineup-job.json | Sample job file for shoot.mjs: a lineup of the creature cast in the studio view. | Pass as the first argument to shoot.mjs | None (data) | Critter Escape (lineup) |
 | toolkit/package.json | Declares the toolkit's Node dependency, puppeteer-core ^26.3.0. | `npm install` in toolkit/ | Node.js, npm | All (shared) |
@@ -130,3 +133,4 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 - Browser demos and `shoot.mjs`, `mask.mjs`, `floors.mjs`, `export_level.mjs`, `gltest.mjs` call `/usr/bin/google-chrome` by default (CHROME overrides it in most); `demos/*.mjs` block every request that is not localhost.
 - `blend/poof.py`, `blend/terrain.py`, `blend/chase_bake.py` and `blend/lemkin.py` all need Blender's bpy module, which the README installs with pip (bpy 5.3.x); Cycles runs on CPU.
 - Purpose unclear: 0 files. Several tools (gen/cutout.py, Starskull music) have a clear purpose but no clear game.
+- From the Peregrine chat, which owns them: of the five page tools that overlap, use `strip.mjs` for stills at exact times, `clip.mjs` for clips and staged scenes, and `touch_test.mjs` before every update of a playable page. `play.mjs`, `film.mjs` and `closeup.mjs` are earlier versions, kept because older notes call them.

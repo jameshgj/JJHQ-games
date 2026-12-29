@@ -1,5 +1,7 @@
 # Flight notes for the canyon game
 
+Checked: nothing against a source. A helper wrote this from general knowledge; its searches returned titles only, so the links are unread leads. The arithmetic is its own and has not been re-run.
+
 **Source warning:** search gave only titles and links. (unconfirmed) means general knowledge. "Calc" means worked out here.
 
 ## 1. Real low-level canyon flying
