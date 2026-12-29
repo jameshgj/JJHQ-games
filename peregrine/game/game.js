@@ -367,7 +367,7 @@ function pause(on){ if(G.mode!=='play')return;G.paused=on;show('paused',on);if(o
 // input: the ship moves by exactly what the finger moves, from wherever it touches
 let pid=null,lx=0,ly=0,sxT=0,syT=0;
 // The ship may go anywhere the finger can: edge to edge, from just above the gauges up to well ahead of the camera.
-function toTarget(){ sxT=clamp(sxT,W*.07,W*.93);syT=clamp(syT,E.project(0,BY1,A)[1],H-112*k);
+function toTarget(){ const k=W/390;sxT=clamp(sxT,W*.07,W*.93);syT=clamp(syT,E.project(0,BY1,A)[1],H-112*k);
   const p=E.unproject(sxT,syT,A);if(!p)return;G.hero.tx=p[0];G.hero.ty=clamp(p[1],BY0,BY1);
   const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1]; }
 cv.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused)return;e.preventDefault();pid=e.pointerId;lx=e.clientX;ly=e.clientY;G.firing=true;Snd.resume();
