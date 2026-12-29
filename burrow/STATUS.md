@@ -51,9 +51,15 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 - Reference notes: `reference/norway-lemming.md`.
 - Mock-ups and demo stills shown so far: `mocks/` (31 and 32 are stills of the demo playing; 33 shows holes and a stair a player made; 34 is leaving by the door, frame by frame; 35 the new animation frames; 36 the job buttons).
 
+## In hand (2026-12-29)
+
+- The live site's own crowd-puzzle games, `lemmings/` (now titled Lemmingfall, twelve levels being tuned by another session) and `critter-rescue/`, are being read in depth by a helper on a lighter model, at James's request ("make sure that you looked at all that gameplay deeply", without letting it taint the look). Its write-up lands in the workspace at `research/site-gameplay.md`; check it and move the useful part into `reference/`.
+- A second helper is splitting the demo into an engine and level files in the workspace folder `critter/` (rules with no drawing in them, runnable in Node; one folder of data per level), with the existing checks as its acceptance test. This is what makes more levels cheap. Review its report and its diff of behaviour before using it.
+- After that: a solver on the Node rules; levels 2 to 4 as quick layout sketches for James's yes, then rendered and playable.
+
 ## Next
 
-1. Mock-ups for James to agree before anything more is built. Sent 2026-12-29 and waiting for his answer: the least weasel in two styles, A closest to the real animal and B cute with the same real fur (mock-up 38), and both standing in the snow gallery with the lemmings (39); renders in `sprites/weasel/`. Still to mock: its four-legged run, the fox above the snow, the owl at the openings, and a fact card. Notes on how the fox, owl, stoat and skua look came back from a lighter model and are in `reference/unchecked/snow-hunters-look.md`: sourced, but its photograph links are unopened and it could not read the Wikipedia articles, so open the pictures before modelling. It points out that the long-tailed skua spends the winter at sea, so it belongs to summer levels only. Research for the pond and desert worlds was handed to a second helper, which was still waiting for James to allow it to read web pages.
+1. Mock-ups for James to agree before anything more is built. The least weasel: he chose B, cute with the same real fur (`CUTE=0.85`), on 2026-12-29, because its eyes read when zoomed out and it matches the lemming (mock-ups 38 and 39; renders in `sprites/weasel/`). All hunters follow B. Still to mock: its four-legged run, the fox above the snow, the owl at the openings, and a fact card. Notes on how the fox, owl, stoat and skua look came back from a lighter model and are in `reference/unchecked/snow-hunters-look.md`: sourced, but its photograph links are unopened and it could not read the Wikipedia articles, so open the pictures before modelling. It points out that the long-tailed skua spends the winter at sea, so it belongs to summer levels only. Research for the pond and desert worlds was handed to a second helper, which was still waiting for James to allow it to read web pages.
 2. Only after his yes: build what was agreed. Smaller gaps in movement he has already asked about can go on: glide frames, a guard that blinks, a set lit for walking left.
 3. Sound. Then the engine work proper: levels as data, the solver bot, more levels.
 
@@ -69,7 +75,7 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 
 ## Open items (James's call)
 
-- Weasel: A or B?
+- The chase-view game: James is sad to drop it but worried about token cost. Proposal put to him: keep it as a short run between worlds (the band travels to the next place) instead of a second full game. Not answered.
 - Is the ten-levels-a-world plan and the order Snow, Pond, Desert right?
 - Keep levels open to unplanned second solutions, or one answer only?
 - Do version C's rebuilt eyes and teeth pass?
