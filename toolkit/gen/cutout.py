@@ -12,8 +12,8 @@ How the cut is made (ask the generator for "plain flat black background", crisp 
     soft glow haze around its lamps, and if that haze is kept it becomes opaque dark discs over the game's
     sky.  Cut it away here and let `bake_sprite.py ... <glow>` put the bloom back, in the game's own light;
   * the edge is pulled in by a pixel and feathered, and edge colours are un-mixed from the black;
-  * lamp pixels (bright and strongly coloured) are lifted above 1.0 so the baked glow and the game's bloom
-    treat them as lights.  White paint and highlights are left alone.
+  * lamp pixels (bright, and clearly brighter than their surroundings) are lifted above 1.0 so the baked glow
+    and the game's bloom treat them as lights.  Bright paint is left alone; white glints get a third of the lift.
   * the craft is centred and scaled so its longer side fills `fill` of the frame.
 check.png shows the cut over mid grey and over a bright colour, to spot fringes and holes.
 """
@@ -68,7 +68,10 @@ def main():
     lin = srgb2lin(rgb2) * gain
     mx, mn = rgb2.max(-1), rgb2.min(-1)
     sat = (mx - mn) / np.maximum(mx, 1e-4)
-    lampm = np.clip((mx - 0.80) / 0.14, 0, 1) * np.clip((sat - 0.55) / 0.25, 0, 1)  # bright and strongly coloured
+    # A lamp is bright AND clearly brighter than what surrounds it; bright paint is not (an orange hull stays paint).
+    # Coloured lamps get the full lift, white glints about a third of it.
+    loc = mx - ndi.gaussian_filter(mx, 10 * rgb.shape[0] / 768)
+    lampm = np.clip((mx - 0.72) / 0.15, 0, 1) * np.clip((loc - 0.16) / 0.12, 0, 1) * np.clip((sat - 0.35) / 0.25, 0.35, 1)
     lampm = ndi.gaussian_filter(lampm, 0.7)
     lin = lin * (1 + (lamp - 1) * lampm[..., None])
     ys, xs = np.where(a > 0.02)

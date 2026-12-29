@@ -64,9 +64,9 @@ const Snd=(function(){
 // ------------------------------------------------------------------ level one
 // The cast: three robot fighters and the glass skull. size is the sprite frame in metres; eng are the nozzles
 // (x, y behind the centre), eye is how far ahead the sensor lens sits, tip is the wingtip light (x, y).
-const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.85,1.65,4.7],[.85,1.65,4.7]],eye:3.3,tip:[5.4,.92,2.64]},
-  scout:{size:14.5,r:4.4,hp:10,score:150,gain:1.05,col:[1,.48,.06],eng:[[-3.3,4.1],[3.3,4.1]],eye:2.8,tip:[4.2,.9]},
-  diver:{size:16.9,r:4.0,hp:4,score:120,gain:1.15,col:[.22,.40,1],eng:[[-1.4,6.6],[1.4,6.6]],eye:3.6,tip:[5.9,-1.3]},
+const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.75,1.55,4.45],[.75,1.55,4.45]],eye:3.3,tip:[5.0,.9,2.6]},
+  scout:{size:14.5,r:4.4,hp:10,score:150,gain:.68,gen:1,col:[1,.48,.06],eng:[[-1.93,-.97,-2.79,0],[2.08,-.98,-2.8,0]],eye:2.8,tip:[5.75,.76,2.18]},
+  diver:{size:16.9,r:4.0,hp:4,score:120,gain:.85,gen:1,col:[.45,.25,1],eng:[[-2.2,1.65,4.7],[2.2,1.65,4.7]],eye:3.6,tip:[6.24,.91,2.6]},
   skull:{size:42,r:10.5,hp:520,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
 function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0},o);
   e.type=e.type||(e.heavy?'skull':e.kind==='hold'?'scout':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
@@ -250,8 +250,8 @@ function draw(){
   const sk=G.shake>0?G.shake*G.shake*6:0;CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);
   E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;
   if(h.alive){ const f=clamp((h.bank+36)/3,0,23.999),i0=Math.floor(f),fr=clamp((f-i0-.25)*2,0,1),blink=G.inv>0&&((G.t*12)|0)%2?.45:1;   // neighbours are 3 degrees apart, and only the middle of each step is blended
-    let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
-    if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
+    let s=pool[n++];s.tex='hero_r'+HERO_F[i0]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=0;s.gain=1;s.alpha=blink;s.add=0;sp.push(s);
+    if(fr>.04){s=pool[n++];s.tex='hero_r'+HERO_F[i0+1]+'.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=0;s.gain=1;s.alpha=blink*fr;s.add=0;sp.push(s);}
     const d=shp[ns++];d.x=h.x;d.y=h.y+.6;d.alt=A;d.half=8;d.hero=true;sh.push(d);
     // three engines in a row: a white-blue core inside a wider blue plume, with a flare at each nozzle.
     // The plumes stretch when you push forward and shorten when you fall back.
@@ -261,18 +261,18 @@ function draw(){
       E.rib(ex,ey,A+.2,ex-sw,ey-L,A-.2,k?.30:.36,1,.72,.90,1,3.6*fl);
       E.glow(ex,ey-.1,A+.2,2.5*Math.sqrt(thr),1,0,2,.55,.80,1,1.25*fl);E.glow(ex,ey-.3,A+.2,4.4,1,0,1,.25,.5,1,.55*fl);}
   }
-  for(let i=0;i<G.en.length&&n<pool.length-1;i++){ const e=G.en[i],F=FOE[e.type],c=F.col;let s=pool[n++];
+  for(let i=0;i<G.en.length&&n<pool.length-1;i++){ const e=G.en[i],F=FOE[e.type],c=F.col;let s=pool[n++];s.bank=0;
     if(e.heavy){ const jf=clamp(e.jaw,0,.999)*2,j0=Math.floor(jf),fr=jf-j0,sway=2.2*Math.sin(e.t*.8),pul=.72+.28*Math.sin(G.t*5.2);      // the skull: three jaw frames, cross-faded
       s.tex='skull_j'+j0+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.07:0;sp.push(s);
-      if(fr>.03){s=pool[n++];s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.07:0;sp.push(s);}
+      if(fr>.03){s=pool[n++];s.bank=0;s.tex='skull_j'+(j0+1)+'.png';s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=sway;s.gain=F.gain;s.alpha=fr;s.add=e.flash>0?.07:0;sp.push(s);}
       E.glow(e.x,e.y-11,e.z-.7,30,.16,sway,1,c[0],c[1],c[2],.8*pul);                                        // the eye bar breathes
       if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-11.5,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
       if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-15;d.half=12;d.hero=false;d.aspect=1;sh.push(d);}
       continue; }
-    s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
+    s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=F.gen?clamp(-e.vx*.3,-5,5):clamp(-e.vx*.9,-14,14);s.bank=F.gen?clamp(-e.vx*2.2,-35,35):0;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
     if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.2;d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
     for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1],ez=e.z+(g[2]==null?.1:g[2]);                                                    // engines burn behind them, seen past the airframe
-      E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }                  // a third number lifts the engine to where a generated sprite shows it
+      if(g[3]!==0)E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }                  // a third number lifts the engine to where a generated sprite shows it
     if(!F.gen||e.y>150)E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                       // its lamp shows as a point of light long before the craft does
     if(e.y<170){ const tz=e.z+(F.tip[2]||0);E.glow(e.x+F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
   for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4),tx=s.x-s.vx*(s.y-t0)/420,w=s.d>1?1.5:1;      // laser bolts: white-hot core in a cyan sheath, heavier at higher power

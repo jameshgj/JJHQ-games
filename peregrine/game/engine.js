@@ -130,13 +130,16 @@ void main(){
 const SPRITE_VS=`#version 300 es
 precision highp float;
 layout(location=0) in vec2 aPos;
-uniform mat4 uV,uP; uniform vec3 uC; uniform vec2 uSize; uniform float uRoll;
+uniform mat4 uV,uP; uniform vec3 uC; uniform vec2 uSize; uniform float uRoll; uniform vec3 uBank;
 out vec2 vUV;
 void main(){
   vec2 q=aPos*.5+.5; vUV=vec2(q.x,1.-q.y);
   vec4 c=uV*vec4(uC,1.);
   float cr=cos(uRoll),sr=sin(uRoll);
-  vec2 o=vec2(aPos.x*cr-aPos.y*sr,aPos.x*sr+aPos.y*cr)*uSize*.5;
+  // Banking a single picture: a craft rolling about its long axis shows a narrower span, one wingtip up and one down.
+  // uBank = (bank angle, how much of a wingtip's rise the camera sees, squash along the picture's height).
+  vec2 a=vec2(aPos.x*cos(uBank.x),aPos.y*uBank.z+aPos.x*sin(uBank.x)*uBank.y);
+  vec2 o=vec2(a.x*cr-a.y*sr,a.x*sr+a.y*cr)*uSize*.5;
   gl_Position=uP*(c+vec4(o,0.,0.));
 }`;
 const SPRITE_FS=FS_HEAD+`
@@ -379,7 +382,7 @@ function create(canvas,opt){
     gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);
     const sp=S.sprites;sp.sort((a,b)=>b.y-a.y);
     for(let i=0;i<sp.length;i++){const s=sp[i],t=tex[s.tex];if(!t)continue;
-      gl.uniform3f(u.uC,s.x,s.y-cam.y,s.z-cam.h);gl.uniform2f(u.uSize,s.size,s.size);gl.uniform1f(u.uRoll,(s.roll||0)*D2R);
+      gl.uniform3f(u.uC,s.x,s.y-cam.y,s.z-cam.h);gl.uniform2f(u.uSize,s.size,s.size);gl.uniform1f(u.uRoll,(s.roll||0)*D2R);gl.uniform3f(u.uBank,(s.bank||0)*D2R,s.bankK==null?.8:s.bankK,s.squash==null?1:s.squash);
       gl.uniform1f(u.uHdr,3);gl.uniform1f(u.uGain,s.gain==null?1:s.gain);gl.uniform1f(u.uAlpha,s.alpha==null?1:s.alpha);const ad=s.add||0;gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
       bind(0,t,u.uTex);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     gl.depthMask(false);
