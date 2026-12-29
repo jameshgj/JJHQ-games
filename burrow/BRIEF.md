@@ -32,11 +32,12 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - Co-op and a level editor wait for version 2.
 - Release plan (James, 2026-12-29): a small preview on the live site first, then more levels in batches. Each release still needs his go-ahead when it is ready.
 - Teaching levels Dig Down and Stand Guard are approved as sketched (`mocks/41`), 2026-12-29.
+- Rendering standard (James, 2026-12-29, rule 10 of the command centre). For this game it bears on what is drawn live over the path-traced pictures: the lemmings' contact shadows and light direction, tone, glow and anti-aliasing. The page has not been checked against it yet.
 
 ## Where it stands
 
 - Level 1, "First Snow", is a playable demo in `demo/`: ten lemmings, four must get home. Every job has been played by rule with test scripts, and the level plays its own solution. It has not been tried on a real phone.
-- The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule. `tools/pack.mjs` packs the game and any list of levels into one page that needs no server, with a plain level switcher: that is the build for James's private preview.
+- The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule. `tools/pack.mjs` packs the game and any list of levels into one page that needs no server, with a plain level switcher: that is the build for James's private preview page, which holds First Snow and the four teaching levels since 2026-12-29 (checked from disk and in the real viewer; not yet on a real phone).
 - The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
 - Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified. `reference/site-gameplay.md` is how the two crowd-puzzle games on the live site play: every job, rule and level, checked against the code by a second helper (`site-gameplay-check.md`). Use it for how such games play, never for their look or levels.
 - The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
