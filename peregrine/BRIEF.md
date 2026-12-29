@@ -20,6 +20,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Decided
 
 - Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
+- Narrow gates (29 Dec): on edge, over or round all pass; wings level into a gate narrower than the span loses the ship. Flagged to James as harsh; his to soften.
 - View: close chase, behind and just above the ship (picked 29 Dec from mock A). The raised view goes once the chase view plays.
 - One ship; a head-on crash restarts the level. Damage lands on the part that was actually hit: a clipped wing damages that wing, the ship never overlaps rock, and a damage picture on the HUD says what broke and why. Per-wing weapons stay.
 - Power-ups are both visible add-ons on the ship and new weapons.
@@ -34,16 +35,14 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Where it stands
 
-- A private playable test level in the old raised view: waves, the flip move, the three-phase skull, a Hadley-style canyon, boulders that break slab by slab. Steering and a full autopilot run are tested headless; it has not been tried on a real phone.
-- The chase view exists for filming only (clips shown 29 Dec). In it the ship is a real 3D model that rolls, pitches and yaws; the engine camera follows it sideways.
-- Music is built as looping stems with a player that switches on the bar line; checked by measurement, not yet heard in a browser.
+- A private playable test level (updated 29 Dec, 13:05). The main button starts the chase view: a 13.2 m ship flown with height and roll through a canyon built to its size (floor about 105 m, walls about 85 m), on edge through two narrow gates, with rock damaging the part it touches and a damage picture on the HUD. No enemies in that view yet. The old raised view (waves, the flip move, the three-phase skull) is behind a small button. Headless tests cover touch steering, collisions, both gates and a full run; nobody has tried it on a real phone.
+- Music is hooked in as looping stems that change with the section of the level; checked by measurement only, nobody has heard it in the game.
 - Research with sources: the Moon and spacecraft, Hadley Rille, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
 
 ## In hand
 
-- The first playable in the chase view (helper). Flying with height and roll, including on its side through narrow gaps; collisions by the ship's true shape; wing damage and the damage picture. No enemies yet.
-- The engine raised to the rendering standard, starting with the models, anti-aliasing and motion blur (second helper, alongside).
-- After that: terrain that holds up close; enemies and the skull as 3D with real manoeuvres; power-ups and the new HUD; music and sound hooked in.
+- The engine raised to the rendering standard (helper): light from the surroundings on models, anti-aliasing, motion blur, shadows that touch.
+- After that: rock that holds up close (layers zigzag on steep faces, pillars read as striped cones); enemies and the skull as 3D with real manoeuvres in the chase view; power-ups and the rest of the HUD; sound effects for the new damage; the post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
 
 ## Waiting on James
 
