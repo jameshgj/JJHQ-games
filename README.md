@@ -154,6 +154,7 @@ node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # c
 - All commands in a session share one memory limit. A full-size numpy paint map (4,000 px, many float layers) was killed without an error message; check that the output file really changed, and work at three-quarter size.
 - scikit-image marching cubes returns normals that point inward for a signed-distance field. Negate them.
 - Commons thumbnails now come from `thumb.wikimedia.org`. With the browser pane hidden, the media search page stays empty; use `Special:Search` with `profile=images` instead.
+- 2026-12-29: the server process behind a chat session restarted mid-afternoon, in both game chats. Every running helper was ended without a report. The cloud machine did not restart: files were intact and a render started detached carried on to the end. The chat was told by itself, and the helper was resumed from its saved transcript with one message naming what the files showed. Cost: about ten minutes. Lesson: long commands detached with a log, each finished step saved at once, a progress file in the output folder, helper jobs of about an hour.
 
 ## Lessons from Peregrine (2026-12-28)
 
