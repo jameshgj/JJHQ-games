@@ -255,15 +255,20 @@ function heightAt(x,s,rv){ if(G.big)return bigHeight(x,s);const q=canyonAt(s);le
     const sk=k[0]|0,th=.6*(hsh(sk,1)-.5),ct=Math.cos(th),sn=Math.sin(th),u=(ddx*ct+ds*sn)/B.a,v=(-ddx*sn+ds*ct)/B.b,d=Math.max(Math.abs(u),Math.abs(v),(Math.abs(u)+Math.abs(v))*.64);
     if(d<1.1)h=Math.max(h,B.hm*(1+.12*u*(hsh(sk,7)*2-1))*(1-smooth(.84,1.1,d))); }
   return h; }
+const SKY8=[0,1,2,3,4,5,6,7].map(a=>[Math.cos(a*.7854),Math.sin(a*.7854)]);
 function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const h0=H[j*w+i];let lit=1;                                              // walk toward the sun: does rock stand in the way?
     for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
+    let up=0;for(let a=0;a<8;a++){ const dx=SKY8[a][0],dy=SKY8[a][1];let k=0;                                              // and how much open sky does it see?  Eight ways round, out to 62 m, on the version that is drawn
+      for(let r=1;r<32;r+=r<3?1:r<7?2:r<15?8:16){const ii=i+Math.round(dx*r),jj=j+Math.round(dy*r);if(ii<0||ii>=w||jj<0||jj>=l)break;const q=(TRK.Hr[jj*w+ii]-TRK.Hr[j*w+i])/(r*m);if(q>k)k=q;}
+      up+=1/(1+k*k); }
+    TRK.sky[j*w+i]=up*31.875;
     TRK.lit[j*w+i]=lit; } }
 function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.lit,d=TRK.data;                    // what is drawn: heights and slopes of the drawn version, shadows cast by the real one
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
     d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
     d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; } }
-function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.data=new Float32Array(w*l*4);
+function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l);TRK.data=new Float32Array(w*l*4);
   for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
   TRK.Hr=TRK.H.slice();const cl=(v,a,b)=>v<a?a:v>b?b:v;
@@ -655,6 +660,11 @@ function drawFly(){ const c=CUT[(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'')];i
 
 // ------------------------------------------------------------------ draw
 const S={cam:CAM,sun:SUN,earth:EARTH,exposure:2.5,scrollX:40,scrollY:0,shadowTex:'hero_shadow.png',baseY:-57,sprites:[],shadows:[],scars:[],meshes:[]};
+// ==== render settings, read by engine.js every frame ====
+S.quality='auto';                                          // 'low', 'medium', 'high', or 'auto': start high, step down if frames keep coming late.  #q=low in the address overrides it
+S.atmos=null;                                              // no air on the Moon.  Elsewhere {color:[r,g,b], density: per metre, height: metres}
+S.blur=1;Object.defineProperty(S,'time',{get:()=>G.t});    // motion blur strength, and the game clock it is timed by
+// ==== end of render settings ====
 const SHIP={mesh:'ship',x:0,y:0,z:0,roll:0,pitch:0,yaw:0,scale:1,gain:.5,tint:[.55,.95,1.75],sun:1,glow:1},TRIM=9;                                  // the solid ship of the chase views; it flies a little nose-up (and, on its side, a little into the turn), which shows its back or belly to the camera
 const pool=[];for(let i=0;i<72;i++)pool.push({tex:'',x:0,y:0,z:0,size:1,roll:0,gain:1,alpha:1,add:0});
 const shp=[];for(let i=0;i<12;i++)shp.push({x:0,y:0,alt:A,half:3,hero:false,aspect:1});
