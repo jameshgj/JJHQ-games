@@ -480,10 +480,10 @@ function create(canvas,opt){
   const ANISO=gl.getExtension('EXT_texture_filter_anisotropic');
   function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('SHADER: '+gl.getShaderInfoLog(s));return s;}
-  // for checks on real hardware: #off=<names> leaves stages out (bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline) or single terms of the craft's light (tsun, tfill, tspec, tenv, temit, tself); #hdr=0 uses 8-bit targets
+  // for checks on real hardware: #off=<names> leaves stages out (bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline) or single terms of the craft's light (tsun, tfill, tspec, tenv, temit, tself); off=guard takes the keep() guards out, to see whether a source is really clean; #hdr=0 uses 8-bit targets
   const OFF=new Set((/off=([\w,]+)/.exec(location.hash)||['',''])[1].split(',')),TERMS={tsun:'sunTerm',tfill:'fillTerm',tspec:'specTerm',tenv:'envTerm',temit:'emissive'};
   const terms=src=>src.replace('/*TERMS*/',Object.keys(TERMS).filter(k=>OFF.has(k)).map(k=>TERMS[k]+'=vec3(0.);').join(''));
-  function prog(vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
+  function prog(vs,fs){if(OFF.has('guard'))fs=fs.replace(/float keep1\([^}]*\}/,'float keep1(float x,float top){ return x; }');const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('LINK: '+gl.getProgramInfoLog(p));
     const u={};const n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
     p.u=u;return p;}
