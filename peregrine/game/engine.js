@@ -18,7 +18,7 @@ uniform mat4 uVP; uniform float uCamH,uAzHalf,uDNear,uDFar,uInvTwoR;
 uniform sampler2D uTB0,uTB1;
 uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform float uHA[5]; uniform float uHB[5];
 uniform vec2 uFarOff; uniform float uFarAmp,uFarInvT;
-uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkK;   // level relief: 1/width, 1/length, track position of the camera's ground point, on; grid step per texel
+uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkK,uTrkX;   // level relief: 1/width, 1/length, track position of the camera's ground point, on; grid step per texel; the camera's place across the strip
 out vec2 vRel; out vec2 vFarSl; out float vH; out float vFar;
 float farH(vec2 rel){ float d=length(rel);
   float hv=textureLod(uTB1,rel*uFarInvT+uFarOff,4.2).g;
@@ -41,7 +41,7 @@ void main(){
   if(d>8000.){ fh=farH(rel); const float E=700.;
     vFarSl=vec2(farH(rel+vec2(E,0.))-farH(rel-vec2(E,0.)),farH(rel+vec2(0.,E))-farH(rel-vec2(0.,E)))/(2.*E); }
   h+=fh;
-  if(uTrkP.w>0.) h+=textureLod(uTrk,vec2(rel.x*uTrkP.x+.5,(uTrkP.z+rel.y)*uTrkP.y),log2(max(d*uTrkK,1.))).r;
+  if(uTrkP.w>0.) h+=textureLod(uTrk,vec2((rel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+rel.y)*uTrkP.y),log2(max(d*uTrkK,1.))).r;
   vH=h; vFar=fh/max(uFarAmp,1.);
   float z=-uCamH-d*d*uInvTwoR+h;
   vRel=rel;
@@ -54,7 +54,7 @@ uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform floa
 uniform vec3 uSunTex,uGround; uniform float uCamH,uAmb,uSMax,uExp;
 uniform vec4 uShA[12]; uniform vec4 uShB[12]; uniform int uShN;
 uniform vec4 uScar[8]; uniform int uScarN;
-uniform sampler2D uTrk; uniform vec4 uTrkP;
+uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkX;
 uniform sampler2D uRock; uniform vec2 uRockP;                        // rock picture: 1/metres it spans, on
 out vec4 fragColor;
 float dec(float e){ float q=e*2.-1.; return sign(q)*q*q*uSMax; }
@@ -74,13 +74,13 @@ void main(){
   // The level's relief (canyon walls, rock stacks): its slope tilts the normal, its baked sun shadow darkens the floor,
   // and steep faces show layered rock instead of dust.  In shadow, light bounced off the sunlit wall fills in.
   float bounce=0.;
-  if(uTrkP.w>0.){ vec4 tk=texture(uTrk,vec2(vRel.x*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y));
+  if(uTrkP.w>0.){ vec4 tk=texture(uTrk,vec2((vRel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y));
     float sl1=length(tk.gb),steep=smoothstep(.55,1.5,sl1);
-    vec2 tp=vec2(vRel.x,uTrkP.z+vRel.y);                                   // metres across and along the strip, so the rock's markings stay on the rock
+    vec2 tp=vec2(vRel.x+uTrkX,uTrkP.z+vRel.y);                                   // metres across and along the strip, so the rock's markings stay on the rock
     // Rock faces, after the layered walls of Hadley Rille: a straight-on picture of stacked lava layers is laid on every steep face,
     // across by distance along the strip and up by height, so its layers lie level and stay on the rock.  Far off it runs together.
     float rock=.9+.2*vn2(tp*.05);
-    if(uRockP.y>0.){ float hs=textureLod(uTrk,vec2(vRel.x*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y),1.6).r;       // height read coarsely, so the layers run in long level lines and do not kink at every cell
+    if(uRockP.y>0.){ float hs=textureLod(uTrk,vec2((vRel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y),1.6).r;       // height read coarsely, so the layers run in long level lines and do not kink at every cell
       float rl=dot(texture(uRock,vec2((tp.x+tp.y)*uRockP.x,hs*uRockP.x)).rgb,vec3(.3333));
       rock*=mix(1.,clamp(rl*2.,.42,1.6),smoothstep(520.,170.,length(vRel))); }
     float tal=smoothstep(.22,.5,sl1)*(1.-steep);                           // rubble slopes: dust with blocks in it, speckled
@@ -325,7 +325,7 @@ function create(canvas,opt){
   }
 
   // ---- camera ----
-  const cam={V:new Float32Array(16),P:new Float32Array(16),VP:new Float32Array(16),R:[1,0,0],U:[0,0,1],F:[0,1,0],tan:[1,1],h:53,y:-57,W:1,H:1};
+  const cam={V:new Float32Array(16),P:new Float32Array(16),VP:new Float32Array(16),R:[1,0,0],U:[0,0,1],F:[0,1,0],tan:[1,1],h:53,x:0,y:-57,W:1,H:1};
   function setCamera(c,aspect){
     const pitch=c.pitch*D2R,cp=Math.cos(pitch),sp=Math.sin(pitch),roll=(c.roll||0)*D2R,cr=Math.cos(roll),sr=Math.sin(roll);
     const F=[0,cp,sp],R0=[1,0,0],U0=[0,-sp,cp];
@@ -334,10 +334,10 @@ function create(canvas,opt){
     const f=1/Math.tan(c.fov*D2R/2),n=2,fa=250000;
     cam.P.set([f/aspect,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]);
     for(let cc=0;cc<4;cc++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=cam.P[k*4+r]*cam.V[cc*4+k];cam.VP[cc*4+r]=s;}
-    cam.R=R;cam.U=U;cam.F=F;cam.tan=[Math.tan(c.fov*D2R/2)*aspect,Math.tan(c.fov*D2R/2)];cam.h=c.h;cam.y=c.y;
+    cam.R=R;cam.U=U;cam.F=F;cam.tan=[Math.tan(c.fov*D2R/2)*aspect,Math.tan(c.fov*D2R/2)];cam.h=c.h;cam.x=c.x||0;cam.y=c.y;
   }
   // frame coordinates -> CSS pixels, and a screen point back onto a level plane
-  function project(x,y,z){const r0=x,r1=y-cam.y,r2=z-cam.h,V=cam.VP;
+  function project(x,y,z){const r0=x-cam.x,r1=y-cam.y,r2=z-cam.h,V=cam.VP;
     const X=V[0]*r0+V[4]*r1+V[8]*r2+V[12],Y=V[1]*r0+V[5]*r1+V[9]*r2+V[13],Wc=V[3]*r0+V[7]*r1+V[11]*r2+V[15];
     return [(X/Wc*.5+.5)*cam.W,(1-(Y/Wc*.5+.5))*cam.H,Wc];}
   function dirToScreen(azd,eld){const a=azd*D2R,e=eld*D2R,d=[Math.sin(a)*Math.cos(e),Math.cos(a)*Math.cos(e),Math.sin(e)],V=cam.VP;
@@ -345,7 +345,7 @@ function create(canvas,opt){
     return [(X/Wc*.5+.5)*cam.W,(1-(Y/Wc*.5+.5))*cam.H];}
   function unproject(sx,sy,z){const nx=sx/cam.W*2-1,ny=1-sy/cam.H*2;
     const d=[cam.F[0]+nx*cam.tan[0]*cam.R[0]+ny*cam.tan[1]*cam.U[0],cam.F[1]+nx*cam.tan[0]*cam.R[1]+ny*cam.tan[1]*cam.U[1],cam.F[2]+nx*cam.tan[0]*cam.R[2]+ny*cam.tan[1]*cam.U[2]];
-    if(d[2]>-1e-3)return null;const t=(z-cam.h)/d[2];return [d[0]*t,cam.y+d[1]*t];}
+    if(d[2]>-1e-3)return null;const t=(z-cam.h)/d[2];return [cam.x+d[0]*t,cam.y+d[1]*t];}
 
   // ---- level relief: a strip of heights the game builds (see game.js), as a half-float texture with its own mip levels ----
   let trk=null;
@@ -399,7 +399,7 @@ function create(canvas,opt){
     // ground
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(gridVAO);
-    const bs0=S.scrollX*Lt[0]+S.scrollY*Lt[1],bs1=S.scrollX*Lp[0]+S.scrollY*Lp[1];
+    const gx=S.scrollX+cam.x,gy=S.scrollY+cam.y-(S.baseY==null?cam.y:S.baseY),bs0=gx*Lt[0]+gy*Lt[1],bs1=gx*Lp[0]+gy*Lp[1];   // baseY: the camera's usual place, so the dust stays put when the camera moves along
     for(let i=0;i<5;i++){off[i*2]=fract(bs0/G.T[i]+.37*i);off[i*2+1]=fract(bs1/G.T[i]+.61*i);}
     gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform1f(u.uCamH,cam.h);gl.uniform1f(u.uAzHalf,G.azHalf*D2R);gl.uniform1f(u.uDNear,G.dNear);gl.uniform1f(u.uDFar,G.dFar);gl.uniform1f(u.uInvTwoR,1/(2*G.R));
     gl.uniform2fv(u.uLt,Lt);gl.uniform2fv(u.uLp,Lp);gl.uniform2fv(u.uOff,off);gl.uniform1fv(u.uInvT,invT);gl.uniform1fv(u.uHA,hA);gl.uniform1fv(u.uHB,hB);
@@ -407,15 +407,16 @@ function create(canvas,opt){
     gl.uniform2f(u.uFarOff,G.farOff[0],G.farOff[1]);gl.uniform1f(u.uFarAmp,G.farAmp);gl.uniform1f(u.uFarInvT,1/52000);
     gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
+    gl.uniform1f(u.uTrkX,cam.x);
     if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/G.dNear)/GY/trk.mpt);}
     else{bind(5,tex.ta0,u.uTrk);gl.uniform4f(u.uTrkP,0,0,0,0);gl.uniform1f(u.uTrkK,1);}
     bind(6,tex.rock||tex.ta0,u.uRock);gl.uniform2f(u.uRockP,1/(G.rockSpan||18),tex.rock?1:0);
     const shs=S.shadows,ns=Math.min(12,shs.length);
-    for(let i=0;i<ns;i++){const s=shs[i],k=s.alt/Math.tan(el),x=s.x+Lt[0]*k,y=s.y-cam.y+Lt[1]*k,pen=s.alt*.0093/Math.sin(el),j=i*4;
+    for(let i=0;i<ns;i++){const s=shs[i],k=s.alt/Math.tan(el),x=s.x-cam.x+Lt[0]*k,y=s.y-cam.y+Lt[1]*k,pen=s.alt*.0093/Math.sin(el),j=i*4;
       if(s.hero){shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.log2(Math.max(pen/(2*s.half)*256,1));shB[j]=1;shB[j+1]=0;shB[j+2]=1;shB[j+3]=1;}
       else{shA[j]=x;shA[j+1]=y;shA[j+2]=s.half;shA[j+3]=Math.min(.9,pen/s.half+.12);shB[j]=1;shB[j+1]=0;shB[j+2]=s.aspect||1;shB[j+3]=0;}}
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
-    const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
+    const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
     gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
     // sprites, far to near; they write depth so tracers and flashes pass behind them correctly
@@ -424,16 +425,16 @@ function create(canvas,opt){
     gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);
     const sp=S.sprites;sp.sort((a,b)=>b.y-a.y);
     for(let i=0;i<sp.length;i++){const s=sp[i],t=tex[s.tex];if(!t)continue;
-      gl.uniform3f(u.uC,s.x,s.y-cam.y,s.z-cam.h);gl.uniform2f(u.uSize,s.size,s.size);gl.uniform1f(u.uRoll,(s.roll||0)*D2R);gl.uniform3f(u.uBank,(s.bank||0)*D2R,s.bankK==null?.8:s.bankK,s.squash==null?1:s.squash);
+      gl.uniform3f(u.uC,s.x-cam.x,s.y-cam.y,s.z-cam.h);gl.uniform2f(u.uSize,s.size,s.size);gl.uniform1f(u.uRoll,(s.roll||0)*D2R);gl.uniform3f(u.uBank,(s.bank||0)*D2R,s.bankK==null?.8:s.bankK,s.squash==null?1:s.squash);
       gl.uniform1f(u.uHdr,3);gl.uniform1f(u.uGain,s.gain==null?1:s.gain);gl.uniform1f(u.uAlpha,s.alpha==null?1:s.alpha);const ad=s.add||0;gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
       bind(0,t,u.uTex);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}
     gl.depthMask(false);
     // dust (alpha), then light (additive)
-    p=P.glow;u=p.u;gl.useProgram(p);gl.bindVertexArray(glowVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,0,cam.y,cam.h);
+    p=P.glow;u=p.u;gl.useProgram(p);gl.bindVertexArray(glowVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
     gl.bindBuffer(gl.ARRAY_BUFFER,glowB);
     if(nPuff){gl.bufferSubData(gl.ARRAY_BUFFER,0,puffData,0,nPuff*11);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nPuff);}
     if(nGlow){gl.bufferSubData(gl.ARRAY_BUFFER,0,glowData,0,nGlow*11);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nGlow);}
-    if(nRib){p=P.rib;u=p.u;gl.useProgram(p);gl.bindVertexArray(ribVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,0,cam.y,cam.h);
+    if(nRib){p=P.rib;u=p.u;gl.useProgram(p);gl.bindVertexArray(ribVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
       gl.bindBuffer(gl.ARRAY_BUFFER,ribB);gl.bufferSubData(gl.ARRAY_BUFFER,0,ribData,0,nRib*12);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nRib);}
     gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.depthMask(true);
     // post
@@ -443,7 +444,7 @@ function create(canvas,opt){
     bind(0,ft,u.uScene);gl.uniform2f(u.uOut,FW,FH);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,1);gl.uniform1f(u.uSeed,(seed=(seed*7+3)%977));gl.uniform3f(u.uGrade,1,0,0);
     gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
   }
-  return {gl,load,resize,frame,begin,glow,rib,setTrack,patchTrack,project,dirToScreen,unproject,cam,get hdr(){return hdr;},get size(){return [FW,FH];}};
+  return {gl,load,resize,frame,begin,glow,rib,setTrack,patchTrack,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get size(){return [FW,FH];}};
 }
 window.Flight={create};
 })();
