@@ -32,7 +32,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - Co-op and a level editor wait for version 2.
 - Release plan (James, 2026-12-29): a small preview on the live site first, then more levels in batches. Each release still needs his go-ahead when it is ready.
 - Teaching levels Dig Down and Stand Guard are approved as sketched (`mocks/41`), 2026-12-29.
-- Rendering standard (James, 2026-12-29, rule 10 of the command centre). For this game it bears on what is drawn live over the path-traced pictures: the lemmings' contact shadows and light direction, tone, glow and anti-aliasing. The page has not been checked against it yet.
+- Rendering standard (James, 2026-12-29, rule 10 of the command centre). The level pictures and sprites are path-traced, so materials, light and tone are physically based before they reach the page. What the standard asks of this game is everything drawn live on top: a contact shadow under every lemming and built step; lemmings lit by where they stand (dim in a gallery, bright on the snow); the pool reflecting what stands at its edge; a soft glow on sunlit snow and the open door; clean edges on scaled sprites; a short blur on a long fall only if it reads well. No haze underground. Judged by James in a clip on his phone.
 
 ## Where it stands
 
@@ -46,7 +46,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 
 - A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist: Dig Down and Stand Guard (approved by James), Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
 - Also in hand: a helper is making the terrain renderer take any blueprint level, so Dig Down and Stand Guard can be path-traced in level 1's look. The manager judges small test renders before any full render.
-- Next: James tries the preview; full renders of the approved levels once the test renders are judged; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- Next: James tries the preview; full renders of the approved levels once the test renders are judged; the rendering pass on what the page draws live, as a mock-up clip first; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 

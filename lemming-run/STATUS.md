@@ -29,3 +29,7 @@ His words, in short: the lifelike lemmings running along in their natural habita
 - Is this the right reading of the idea: the band runs on its own and you hand out jobs?
 - Season and place: spring snow as drawn, or summer tundra, or both?
 - Is it its own game, or a second mode of Burrow?
+
+## Rendering standard (2026-12-29)
+
+James's rendering standard is rule 10 of `COMMAND-CENTRE.md`. This game is drawn live in WebGL, so every item applies if it is kept: light from the sky picture, physically based ground and fur shading, contact shadows under the runners, film-style tone mapping, glow, anti-aliasing and motion blur from speed. Haze is true here: it is open tundra air. Use Peregrine's post-processing from `toolkit/` once it has been measured on a phone. Parked until James decides whether the chase view becomes the run between seasons.
