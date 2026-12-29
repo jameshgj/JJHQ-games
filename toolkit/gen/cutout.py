@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Cut a generated picture off its plain black background and hand it to the sprite pipeline.
 
-  python3 cutout.py in.png out.npy [fill=0.8] [gain=1.0] [lamp=3.0] [check.png]
+  python3 cutout.py in.png out.npy [fill=0.8] [gain=1.0] [lamp=3.0] [check.png] [thresh=0.12]
 
 out.npy is square, linear-light RGBA with colour premultiplied by alpha (what a render gives), ready for
   python3 ../blend/bake_sprite.py out.npy sprite.png 448 hdr 0.6
 
 How the cut is made (ask the generator for "plain flat black background", crisp lamps, no haze):
-  * background = the near-black area connected to the picture's border, so a black canopy or a dark gap
-    inside the craft stays solid;
+  * background = the dim area connected to the picture's border, so a black canopy or a dark gap
+    inside the craft stays solid.  The threshold is well above black on purpose: a generated picture puts a
+    soft glow haze around its lamps, and if that haze is kept it becomes opaque dark discs over the game's
+    sky.  Cut it away here and let `bake_sprite.py ... <glow>` put the bloom back, in the game's own light;
   * the edge is pulled in by a pixel and feathered, and edge colours are un-mixed from the black;
   * lamp pixels (bright and strongly coloured) are lifted above 1.0 so the baked glow and the game's bloom
     treat them as lights.  White paint and highlights are left alone.
@@ -30,7 +32,7 @@ def lin2srgb(c):
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
 
 
-def cut(rgb, t0=0.055):
+def cut(rgb, t0=0.12):
     """rgb: float sRGB 0..1, HxWx3 -> alpha HxW (0..1) and edge-cleaned rgb."""
     lum = rgb.max(-1)
     dark = lum < t0
@@ -42,7 +44,8 @@ def cut(rgb, t0=0.055):
     if n2 > 1:
         sizes = ndi.sum(fg, lab2, range(1, n2 + 1)); big = sizes.max()
         fg = np.isin(lab2, [i + 1 for i, s in enumerate(sizes) if s > 0.002 * big])
-    fg = ndi.binary_fill_holes(ndi.binary_opening(fg, iterations=1)) & ~bg | ndi.binary_erosion(fg, iterations=2)
+    fg = ndi.binary_opening(fg, iterations=2)                    # drop the soft ring left round each lamp
+    fg = ndi.binary_fill_holes(ndi.binary_closing(fg, iterations=3))
     core = ndi.binary_erosion(fg, iterations=1)
     a = np.clip(ndi.gaussian_filter(core.astype(np.float32), 0.9) * 1.25, 0, 1)
     # edge pixels were mixed with black: take their colour from the nearest solid pixel instead
@@ -59,12 +62,13 @@ def main():
     gain = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
     lamp = float(sys.argv[5]) if len(sys.argv) > 5 else 3.0
     chk = sys.argv[6] if len(sys.argv) > 6 else None
+    t0 = float(sys.argv[7]) if len(sys.argv) > 7 else 0.12
     rgb = np.asarray(Image.open(src).convert("RGB")).astype(np.float32) / 255
-    a, rgb2 = cut(rgb)
+    a, rgb2 = cut(rgb, t0)
     lin = srgb2lin(rgb2) * gain
     mx, mn = rgb2.max(-1), rgb2.min(-1)
     sat = (mx - mn) / np.maximum(mx, 1e-4)
-    lampm = np.clip((mx - 0.86) / 0.1, 0, 1) * np.clip((sat - 0.62) / 0.2, 0, 1)   # bright and strongly coloured
+    lampm = np.clip((mx - 0.80) / 0.14, 0, 1) * np.clip((sat - 0.55) / 0.25, 0, 1)  # bright and strongly coloured
     lampm = ndi.gaussian_filter(lampm, 0.7)
     lin = lin * (1 + (lamp - 1) * lampm[..., None])
     ys, xs = np.where(a > 0.02)

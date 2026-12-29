@@ -64,7 +64,7 @@ const Snd=(function(){
 // ------------------------------------------------------------------ level one
 // The cast: three robot fighters and the glass skull. size is the sprite frame in metres; eng are the nozzles
 // (x, y behind the centre), eye is how far ahead the sensor lens sits, tip is the wingtip light (x, y).
-const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:1.08,col:[1,.10,.04],eng:[[-1.22,6.1],[1.22,6.1]],eye:3.3,tip:[4.9,2.9]},
+const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.85,1.65,4.7],[.85,1.65,4.7]],eye:3.3,tip:[5.4,.92,2.64]},
   scout:{size:14.5,r:4.4,hp:10,score:150,gain:1.05,col:[1,.48,.06],eng:[[-3.3,4.1],[3.3,4.1]],eye:2.8,tip:[4.2,.9]},
   diver:{size:16.9,r:4.0,hp:4,score:120,gain:1.15,col:[.22,.40,1],eng:[[-1.4,6.6],[1.4,6.6]],eye:3.6,tip:[5.9,-1.3]},
   skull:{size:42,r:10.5,hp:520,score:2500,gain:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
@@ -271,10 +271,10 @@ function draw(){
       continue; }
     s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.9,-14,14);s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
     if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.2;d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
-    for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1];                                                    // engines burn behind them, seen past the airframe
-      E.rib(ex,ey,e.z+.1,ex,ey+3.4,e.z+.1,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,e.z+.1,2.6,1,0,1,c[0],c[1],c[2],.8); }
-    E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                       // its lamp shows as a point of light long before the craft does
-    if(e.y<170){ E.glow(e.x+F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],e.z,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
+    for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1],ez=e.z+(g[2]==null?.1:g[2]);                                                    // engines burn behind them, seen past the airframe
+      E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }                  // a third number lifts the engine to where a generated sprite shows it
+    if(!F.gen||e.y>150)E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                       // its lamp shows as a point of light long before the craft does
+    if(e.y<170){ const tz=e.z+(F.tip[2]||0);E.glow(e.x+F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
   for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4),tx=s.x-s.vx*(s.y-t0)/420,w=s.d>1?1.5:1;      // laser bolts: white-hot core in a cyan sheath, heavier at higher power
     E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.50*w,2,.10,.55,1,1.6*f);E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.12*w,2,.75,.95,1,9.0*f);}
   if(h.alive){ const fl=G.shFl*2.6;
@@ -430,6 +430,6 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
-window.__game=G;
+window.__game=G;window.__spawn=spawn;
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
