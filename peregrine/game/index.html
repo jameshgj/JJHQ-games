@@ -78,5 +78,6 @@
 <script src="music.js"></script>
 <script src="game.js"></script>
 <script>setInterval(function(){var p=document.getElementById("perf"),m=window.__frameMs;if(p&&m)p.textContent="Speed: "+Math.round(1000/m)+" frames a second, detail "+(window.__quality||"?");},500);</script>
+<script>if(location.hash.indexOf('gpucheck')>=0){var gcT=setInterval(function(){var b=document.getElementById('start');if(window.__ready&&b&&!b.disabled){clearInterval(gcT);var d=document.createElement('div');d.style.cssText='position:fixed;left:4px;top:4px;z-index:999;font:10px monospace;color:#0f0;background:#000;max-width:96%';var s='no renderer info';[].slice.call(document.querySelectorAll('canvas')).forEach(function(c){var g=null;try{g=c.getContext('webgl2');}catch(e){}var x=g&&g.getExtension('WEBGL_debug_renderer_info');if(x)s=g.getParameter(x.UNMASKED_RENDERER_WEBGL);});d.textContent=s;document.body.appendChild(d);b.click();}},250);}</script>
 </body>
 </html>
