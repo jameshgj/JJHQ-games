@@ -1,10 +1,10 @@
-# Burrow: status
+# Critter Escape (folder `burrow`): status
 
-Last updated: 2026-12-28 (late)
+Last updated: 2026-12-29
 
 ## What it is
 
-A phone-first puzzle game for the family site. A crowd of small upright lemmings, cute but with real fur and light, walks blindly through a snow-burrow world shown as a cutaway, and the player hands out jobs so that enough of them reach the exit. It is an original game. "Burrow" is the working title and James has not confirmed it yet.
+A phone-first puzzle game for the family site. A crowd of small upright lemmings, cute but with real fur and light, walks blindly through a snow-burrow world shown as a cutaway, and the player hands out jobs so that enough of them reach the exit. It is an original game. James named it Critter Escape on 2026-12-29; "Burrow" was the working title.
 
 ## Decisions so far
 
@@ -13,9 +13,10 @@ A phone-first puzzle game for the family site. A crowd of small upright lemmings
 - Jobs, with our own names: Guard, Dig, Tunnel, Slant, Climb, Glide, Build. A timed-blast eighth job is proposed and not decided.
 - V1: one playable level first, solver-checked levels with three medals, rewind, slow-time touch controls, a field-guide card per animal, original sound, offline play.
 - V2: two-player co-op and the level editor. Daily level and replay races probably V2 as well.
-- Losing a lemming (decided 2026-12-28): gentle. "poof gone in some smoke cloud". Built in the demo as a soft cloud of path-traced puffs where it stood, with rings on the water at the pool; clip `Burrow-gentle-poof.mp4` sent for his yes or no.
+- Losing a lemming (decided 2026-12-28, approved 2026-12-29: "Death animations look good"): gentle, a poof, and the cloud matches the cause: powder on snow, dust on dry earth, a splash and mist at the pool. In the demo; mock-up 40.
+- Shape of the whole game (2026-12-29): about ten levels in a world, then a new theme, each harder than the last. Inside a world: three levels that teach one job each, three that mix them, two that bring in that world's hunters, two with no spare jobs. Each new world brings its own animal, real hunters, ground and a job or two, and starts a notch harder than the last began. Suggested order: Snow, Pond, Desert. James asked for the ten-levels-then-a-new-theme shape; the detail is a proposal he has not answered.
 - Direction for later (2026-12-28): other places, such as water with ducks and desert with snakes; real hunters that really prey on the hero, with their real tactics, so the kids learn prey and predator, plants and habitat. Research notes for the lemming's own world are in `reference/hunters-and-habitat.md`. Nothing of this is designed yet: research, then mock-ups he agrees, then build.
-- Name: "Burrow" no longer fits, because water scenes have no burrows. James floated "Critter Escape or something like that" and asked for ideas. Note that "Critter Escape!" was a 2012 phone game from Kiz Studios and Chillingo, which only matters if this is ever published. Not decided.
+- Name: Critter Escape (James, 2026-12-29, after seeing other ideas). "Critter Escape!" was also a 2012 phone game from Kiz Studios and Chillingo, which only matters if this is ever published; he was told. The demo page and the chat carry the new name.
 - Nothing has been committed to `main`. James reviews mock-ups and demos first.
 
 ## The level-one demo (2026-12-28)
@@ -52,7 +53,7 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 
 ## Next
 
-1. Mock-ups for James to agree before anything more is built: the hunters in this world (weasel in the tunnels, fox above the snow, owl at the openings), drawn from the research notes and from reference photos still to be gathered; and a fact card.
+1. Mock-ups for James to agree before anything more is built. Sent 2026-12-29 and waiting for his answer: the least weasel in two styles, A closest to the real animal and B cute with the same real fur (mock-up 38), and both standing in the snow gallery with the lemmings (39); renders in `sprites/weasel/`. Still to mock: its four-legged run, the fox above the snow, the owl at the openings, and a fact card. Notes on how the fox, owl, stoat and skua look, and research for the pond and desert worlds, were handed to lighter models and land in the workspace folder `research/`; check them before they go into `reference/`.
 2. Only after his yes: build what was agreed. Smaller gaps in movement he has already asked about can go on: glide frames, a guard that blinks, a set lit for walking left.
 3. Sound. Then the engine work proper: levels as data, the solver bot, more levels.
 
@@ -68,8 +69,8 @@ Difficulty is James's main concern. From research on how the classic crowd-puzzl
 
 ## Open items (James's call)
 
-- Does the poof pass?
-- The name.
+- Weasel: A or B?
+- Is the ten-levels-a-world plan and the order Snow, Pond, Desert right?
 - Keep levels open to unplanned second solutions, or one answer only?
 - Do version C's rebuilt eyes and teeth pass?
 - Add the timed-blast job?
