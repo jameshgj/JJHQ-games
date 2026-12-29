@@ -62,6 +62,15 @@ POSES = {
     "dig": dict(yaw=34, lean=34, head=(34, 12, 0), root=(-1.0, -0.4), armL=(4.2, -4.6, 1.4), armR=(2.6, -5.8, 2.0), poleL=(-0.2, 0.2, 1), poleR=(-0.2, 0.2, 1), curlL=0.9, curlR=0.9,
                 legL=(-0.4, 1.05, 1.5), legR=(-0.1, 1.05, 1.5), lid=0.50, brow=-0.6, smile=0.2, prop="crumbs"),
     "build": dict(yaw=30, lean=14, head=(8, 18, 0), armL=(5.2, -2.4, -0.6), armR=(5.2, -2.4, -0.6), curlL=1.3, curlR=1.3, legL=(1.6, 1.05, 0.2), legR=(-0.9, 1.05, 0.2), prop="twig"),
+    # the frames between: turning round, landing, leaving by the door (seen from behind), a second falling pose
+    "front": dict(yaw=90, lean=2, head=(0, 0, 0), armL=(0.8, -5.4, 2.8), armR=(0.8, -5.4, 2.8), legL=(0.3, 1.05, 0.7), legR=(0.3, 1.05, 0.7), brow=0.5, lid=0.66),
+    "land": dict(yaw=42, lean=18, root=(0.2, -1.1), head=(10, 16, 0), armL=(1.6, -3.4, 4.8), armR=(1.6, -3.4, 5.0), palmL=(0, -1, 0), palmR=(0, -1, 0), curlL=0.2, curlR=0.2,
+                 legL=(2.0, 1.05, 1.3), legR=(-1.3, 1.05, 1.3), lid=0.22, squint=0.7, brow=-0.3, mouth=0.3, smile=-0.3),
+    "exitA": dict(yaw=-32, lean=7, head=(-2, -8, 2), root=(0, 0.3), legL=(2.9, 1.25, 0.1), legR=(-2.4, 2.8, 0.1), footR=(0.88, -0.47), armL=(-2.2, -5.6, 1.6), armR=(4.0, -3.8, 1.3)),
+    "exitB": dict(yaw=-82, lean=6, head=(-3, 0, 3), root=(0, 0.3), legL=(2.6, 1.25, 0.2), legR=(-2.2, 2.7, 0.2), footR=(0.88, -0.47), armL=(-2.0, -5.6, 1.9), armR=(3.4, -4.0, 1.7)),
+    "exitC": dict(yaw=-82, lean=6, head=(-3, 0, -3), root=(0, 0.3), legR=(2.6, 1.25, 0.2), legL=(-2.2, 2.7, 0.2), footL=(0.88, -0.47), armR=(-2.0, -5.6, 1.9), armL=(3.4, -4.0, 1.7)),
+    "fall2": dict(yaw=62, lean=-6, roll=-6, head=(-8, 14, 8), armL=(1.0, 1.6, 6.4), armR=(0.6, 3.6, 5.8), poleL=(-0.4, -1, 0.2), poleR=(-0.4, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.05, curlR=0.05,
+                  legL=(-0.6, 2.2, 1.6), legR=(1.6, 2.9, 1.8), footL=(0.5, -0.87), footR=(0.8, -0.6), lid=1.0, brow=1.0, squint=0.0, mouth=1.0, smile=-0.5, wind=(0.0, 0.7, 0.0), root=(0, 1.8)),
     "climb": dict(yaw=4, lean=-4, head=(-22, 8, 0), armR=(4.6, 3.6, 3.2), armL=(5.0, 0.4, 3.0), poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8), curlL=1.0, curlR=1.0,
                   legL=(2.6, 3.0, 0.4), legR=(2.2, 1.2, 0.4), footL=(0.5, 0.87), footR=(0.5, 0.87), root=(0, 0.6), smile=0.3),
 }
@@ -74,6 +83,28 @@ def walk_pose(phi):
     if liftL > 0.25: P["footL"] = unit((0.97 - 0.10 * liftL, -0.25 - 0.25 * liftL))
     if liftR > 0.25: P["footR"] = unit((0.97 - 0.10 * liftR, -0.25 - 0.25 * liftR))
     return P
+def dig_cycle(phi):
+    """digging straight down: the paws scoop in turn, the body bobs, and each frame throws its own crumbs"""
+    s_ = math.sin(2 * math.pi * phi); c2 = math.cos(4 * math.pi * phi); P = dict(POSES["dig"])
+    P.update(lean=34 + 3.0 * c2, head=(34 + 2.0 * c2, 12, 3.0 * s_), root=(-1.0, -0.4 - 0.12 * (1 - c2)), armL=(3.4 + 1.5 * s_, -5.2 + 1.3 * s_, 1.5), armR=(3.4 - 1.5 * s_, -5.2 - 1.3 * s_, 2.0), seed=21 + int(round(phi * 8)))
+    return P
+def tunnel_cycle(phi):
+    """digging straight ahead: braced legs, leaning in, the paws claw forward in turn"""
+    s_ = math.sin(2 * math.pi * phi); c2 = math.cos(4 * math.pi * phi)
+    return dict(yaw=30, lean=19 + 2.5 * c2, head=(6, 12, 2.5 * s_), root=(0.4, -0.15), armL=(5.3 + 1.3 * s_, -2.3 + 1.5 * s_, 0.6), armR=(5.3 - 1.3 * s_, -2.3 - 1.5 * s_, 1.5), poleL=(-0.2, -0.6, 0.8), poleR=(-0.2, -0.6, 0.8),
+                curlL=0.9, curlR=0.9, legL=(2.0, 1.05, 0.4), legR=(-1.6, 1.05, 0.4), lid=0.5, brow=-0.6, smile=0.2, prop="crumbs", seed=31 + int(round(phi * 8)))
+BUILD_KEYS = [dict(lean=14, head=(8, 18, 0), armL=(5.2, -2.4, -0.6), armR=(5.2, -2.4, -0.6), root=(0, 0.0), prop="twig"),            # carrying
+              dict(lean=23, head=(18, 15, 0), armL=(5.4, -4.0, -0.5), armR=(5.4, -4.0, -0.5), root=(0, -0.15), prop="twig"),        # lowering
+              dict(lean=30, head=(26, 12, 0), armL=(5.0, -5.5, -0.2), armR=(5.0, -5.5, -0.2), root=(0, -0.3), prop="twig"),         # setting it down
+              dict(lean=9, head=(2, 20, 0), armL=(2.2, -5.4, 1.8), armR=(2.2, -5.4, 1.8), root=(0, 0.0), prop=None)]                # straightening up, hands free
+def build_cycle(phi):
+    """laying one step: carry the twig, lower it, set it down, straighten up.  Quarter phases are the four keys"""
+    k = (phi % 1.0) * 4.0; i = int(k) % 4; f = k - int(k); A, B_ = BUILD_KEYS[i], BUILD_KEYS[(i + 1) % 4]; mix = lambda a, b: tuple(np.asarray(a, float) * (1 - f) + np.asarray(b, float) * f) if isinstance(a, tuple) else a * (1 - f) + b * f
+    P = dict(yaw=30, curlL=1.3, curlR=1.3, legL=(1.6, 1.05, 0.2), legR=(-0.9, 1.05, 0.2), prop=A["prop"])
+    for key in ("lean", "head", "armL", "armR", "root"): P[key] = mix(A[key], B_[key])
+    if P["prop"] is None: P.update(curlL=0.6, curlR=0.6, smile=1.0)
+    return P
+CYCLES = {"walk": walk_pose, "digc": dig_cycle, "tunnel": tunnel_cycle, "buildc": build_cycle}
 ORANGE = np.array([0.50, 0.20, 0.045]); RUST = np.array([0.40, 0.125, 0.03]); BUFF = np.array([0.60, 0.37, 0.12]); CREAM = np.array([0.74, 0.58, 0.33])
 MUZC = np.array([0.80, 0.72, 0.56]); LIPC = np.array([0.075, 0.035, 0.03]); MOUTHC = np.array([0.62, 0.10, 0.12])
 BLACK = np.array([0.020, 0.018, 0.018]); PALE = np.array([0.72, 0.66, 0.52]); SKINC = np.array([0.20, 0.13, 0.11]); PAWC = np.array([0.50, 0.33, 0.28]); CLAWC = np.array([0.52, 0.46, 0.38])
@@ -450,7 +481,7 @@ def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None, lamp=(-0
         curves_obj("seed" + tag, np.array(sp), np.array(sr), np.ones((len(sp), KS, 3)) * 0.9, hair_mat("seed", 0.35, 0.7, (0.93, 0.92, 0.88, 1)))
     if L.P["prop"] == "crumbs":                                                # snow thrown up by the digging paws
         cm, nodes, links = new_mat("crumb" + tag); kb = nodes["Principled BSDF"]; setin(kb, ["Base Color"], (0.92, 0.94, 0.97, 1)); setin(kb, ["Roughness"], 0.5); setin(kb, ["Subsurface Weight", "Subsurface"], 0.8); setin(kb, ["Subsurface Radius"], (0.6, 0.8, 1.1))
-        cg = np.random.default_rng(21); hands = 0.5 * (L.arm["L"][2] + L.arm["R"][2])
+        cg = np.random.default_rng(L.P.get("seed", 21)); hands = 0.5 * (L.arm["L"][2] + L.arm["R"][2])
         for i in range(46):
             t = cg.random(); k_ = cg.uniform(0.6, 1.35); pos = hands + L.fwd * cg.uniform(-0.5, 1.5) - L.fwd * (1.5 + 12.0 * t) * k_ + L.up * (11.0 * t - 10.0 * t * t) * k_ + L.left * cg.normal(0, 1.6)
             pos[1] = max(pos[1], 0.25); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=float(cg.uniform(0.28, 0.85) * (1.15 - 0.55 * t)), location=tuple(B(pos))); o = bpy.context.active_object
@@ -480,7 +511,7 @@ if SPRITE:
     KD = [float(v) for v in os.environ.get("KEYDIR", "0.35,0.50,-0.79").split(",")]
     sun("key", tuple(KD), float(os.environ.get("SUN", 5.5)), (1.0, 0.95, 0.88), 6.0)
     ASPECT = float(os.environ.get("ASPECT", 1.25)); ORTHO = float(os.environ.get("ORTHO", 44.0)); GROUNDROW = 0.86                      # the feet stand this far down the frame
-    cz = ORTHO * ASPECT * (GROUNDROW - 0.5); pose = walk_pose(float(os.environ.get("PHI", 0.0))) if POSE == "walk" else dict(POSES[POSE]); camp = np.array([0.0, 14.0, -200.0])
+    cz = ORTHO * ASPECT * (GROUNDROW - 0.5); pose = CYCLES[POSE](float(os.environ.get("PHI", 0.0))) if POSE in CYCLES else dict(POSES[POSE]); camp = np.array([0.0, 14.0, -200.0])
     Lm = build(CUTE, pose, (0, 0, 0), NHAIR, look_at=np.array([14.0, 16.0, -60.0]), ground=None if pose.get("root", (0, 0))[1] > 0.8 else 0.0)
     catch_light(Lm.eyes[1][0], np.array([-KD[0], -0.8, 0.45]))
     cam.type = 'ORTHO'; cam.sensor_fit = 'HORIZONTAL'; cam.ortho_scale = ORTHO; co.location = (0.0, -200, cz); co.rotation_euler = (math.pi / 2, 0, 0); cam.clip_end = 2000; sc.render.film_transparent = True

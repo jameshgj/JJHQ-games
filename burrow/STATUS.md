@@ -17,7 +17,7 @@ A phone-first puzzle game for the family site. A crowd of small upright lemmings
 
 ## The level-one demo (2026-12-28)
 
-`demo/` is a running level: `index.html` plus four files in `assets/`. James has it as a private page in his Claude artifacts ("Burrow level one demo") and as a 54-second clip sent in chat. It plays its own solution with a ghost finger until a job button is tapped; then the player plays.
+`demo/` is a running level: `index.html` plus six files in `assets/`. James has it as a private page in his Claude artifacts ("Burrow level one demo") and as clips sent in chat. It plays its own solution with a ghost finger until a job button is tapped; then the player plays.
 
 His first reaction: "Looking good for initial with lots of room to improve animations especially exit". He asked what it looks like when one dies, whether he can zoom in and out as the demo camera does, and what the "guide" button is (he had misread Glide).
 
@@ -29,7 +29,9 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 - Traps that work as intended: digging over the ice lens leaves an 18-deep pit that holds the whole crowd (Tunnel gets them out); a stair started too early ends over the pool.
 - Controls: the magnifier zooms on the chosen lemming, pinch zooms from 1 to 3.2 times, a finger drags the view when zoomed, the wheel zooms on a computer. While the demo plays, the camera follows the action; the magnifier switches it to the whole level, and pinching or dragging moves it for five seconds without taking over play. A round arrow starts the level again. "Tap here to watch the demo" hands play back.
 - Drawing: the level picture is the path-traced render. The shaft at x 262 and the stair over the pool are revealed from a second path-traced plate as they are dug and built. Holes and stairs made anywhere else are drawn by the page (see the README) and are plainer.
-- Placeholders, all to be replaced by real frames: leaving is a fade at the door; a lost lemming is a puff of snow or a splash and a fade; digging, tunnelling and slanting are one pose that bobs; building is one pose; falling and gliding are single poses; there is no turning or landing. Climb has no use on this level.
+- Animation, first pass (2026-12-28, after James's comment; clip `Burrow-level-one-animation-pass.mp4` sent in chat): the door swings open for anyone near it, on a warm-lit way in, and shuts after the last one; a leaving lemming turns its back, walks up to the sill getting smaller and goes through the doorway; the one who completes the level turns and waves first; digging down, tunnelling and building are four-frame cycles (slanting uses the tunnelling frames tilted); a walker faces us for an instant when it turns round; a crouch after a drop; two falling poses in turn. Frames are in `sprites/upright/anim/`; mock-ups 34 to 36.
+- Still placeholders: a lost lemming is a puff of snow or a splash and a fade (waiting on James's answer about tone); gliding is one pose that sways; the guard does not blink or shift; walking left is the right-facing set mirrored, so its light is mirrored too. Climb has no use on this level.
+- Job buttons now show the lemming doing the job, with a small arrow on Dig, Tunnel and Slant.
 - Checks run in a headless phone-sized browser (see `toolkit/demos/`): the self-playing solution ends with four home; every job by rule in the upper gallery and on the surface; the losing path to its end card; start again, watch the demo, faster; real taps on a job and a lemming; pinch out, pinch in, drag and the magnifier with real two-finger events. Not tested on a real phone or inside the artifact viewer.
 - `assets/mask.png` is the collision map the rules read (red solid, green cannot be dug, blue water, one cell per unit). It came from the level's exported mask with the two mock-up shafts filled in and the stair removed, and is now the source of truth for this level's ground.
 
@@ -43,14 +45,13 @@ His first reaction: "Looking good for initial with lots of room to improve anima
 - The four-legged lemming (`toolkit/blend/rig.py`, `lemming2.py`) and its twelve-frame walk sheet (`sprites/lemming-walk-sheet-12x384.png`) now belong to `lemming-run/`. Mock-ups 05 to 17 show it in this game.
 - Game-screen visuals on the design canvas "Burrow — look and feel mockups" show version C with the rebuilt eyes in the rebuilt terrain: the whole level at phone size and a zoomed-in view, with the top bar, counters, hint line and seven-job tray.
 - Reference notes: `reference/norway-lemming.md`.
-- Mock-ups and demo stills shown so far: `mocks/` (31 and 32 are stills of the demo playing; 33 shows holes and a stair a player made).
+- Mock-ups and demo stills shown so far: `mocks/` (31 and 32 are stills of the demo playing; 33 shows holes and a stair a player made; 34 is leaving by the door, frame by frame; 35 the new animation frames; 36 the job buttons).
 
 ## Next
 
-1. Animation pass, starting with what James named: the exit (door opens, they hop in), then being lost, turning round, landing, and real digging, tunnelling and building movement. The character is posed from a table in `lemkin.py`, so these are new pose sequences baked as frames; the door needs an open and a closed render from `terrain.py`.
-2. Job buttons that show the lemming doing the job.
-3. Sound, and a true-fact card after each level.
-4. Then the engine work proper: levels as data, the solver bot, more levels.
+1. Being lost, once James says gentle or slapstick. Then the smaller gaps in movement: glide frames, a guard that blinks, a set lit for walking left, in-between frames so cycles run at eight or more frames.
+2. Sound, and a true-fact card after each level.
+3. Then the engine work proper: levels as data, the solver bot, more levels.
 
 ## Difficulty notes
 

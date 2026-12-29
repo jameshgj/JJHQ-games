@@ -363,11 +363,31 @@ if in_view(ex[0], ex[1]):
         n = len(prof); fr = [(x0 + px, y0 + py, z0) for px, py in prof]; bk = [(x0 + px, y0 + py, z1) for px, py in prof]
         faces = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
         me = bpy.data.meshes.new("d"); me.from_pydata(BL(np.array(fr + bk)).tolist(), [], faces); me.update(); return me
-    ob = bpy.data.objects.new("door", slab_from(arch(0.0), ex[0], fy + 0.5, dz - 2.2, dz + 8)); sc.collection.objects.link(ob); ob.data.materials.append(door.m)
     frame = Mat("frame"); frame.color((0.09, 0.065, 0.045)); frame.set(["Roughness"], 0.85)
-    ob = bpy.data.objects.new("doorframe", slab_from(arch(1.6), ex[0], fy + 0.6, dz - 1.2, dz + 8)); sc.collection.objects.link(ob); ob.data.materials.append(frame.m)
+    fob = bpy.data.objects.new("doorframe", slab_from(arch(1.6), ex[0], fy + 0.6, dz - 1.2, dz + 8)); sc.collection.objects.link(fob); fob.data.materials.append(frame.m)
     brass = Mat("brass"); brass.color((0.75, 0.55, 0.18)); brass.set(["Metallic"], 1.0); brass.set(["Roughness"], 0.28)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([ex[0] + 5.2, fy - 11.5, dz - 3.0])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
+    swing = {"closed": 0.0, "ajar": 28.0, "open": 68.0}[os.environ.get("DOOR", "closed")]              # DOOR=ajar|open: the leaf swung toward us on its left edge, and the way in behind it
+    if swing == 0.0:
+        ob = bpy.data.objects.new("door", slab_from(arch(0.0), ex[0], fy + 0.5, dz - 2.2, dz + 8)); sc.collection.objects.link(ob); ob.data.materials.append(door.m)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([ex[0] + 5.2, fy - 11.5, dz - 3.0])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
+    else:
+        th_ = math.radians(swing); hx_ = ex[0] - hw_; zh_ = dz - 0.8; TL = 1.4
+        def leaf(px, py, w): u = px + hw_; return (hx_ + u * math.cos(th_) + w * math.sin(th_), fy + 0.5 + py, zh_ + w * math.cos(th_) - u * math.sin(th_))
+        prof = arch(0.0); n_ = len(prof); V = [leaf(px, py, -TL) for px, py in prof] + [leaf(px, py, 0.0) for px, py in prof]
+        faces = [tuple(range(n_)), tuple(range(2 * n_ - 1, n_ - 1, -1))] + [(i, (i + 1) % n_, n_ + (i + 1) % n_, n_ + i) for i in range(n_)]
+        me = bpy.data.meshes.new("leaf"); me.from_pydata(BL(np.array(V)).tolist(), [], faces); me.update(); ob = bpy.data.objects.new("door", me); sc.collection.objects.link(ob); ob.data.materials.append(door.m)
+        kx, ky, kz = leaf(5.2, -11.0, -TL - 0.8); bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([kx, fy - 11.5, kz])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
+        # the way in: a niche cut into the frame, lined with warm lamplit earth, and a little of that light on the ground outside
+        cut = bpy.data.objects.new("doorcut", slab_from(arch(-0.2), ex[0], fy + 0.5, dz - 3.0, dz + 6.4)); sc.collection.objects.link(cut); cut.hide_render = True; cut.display_type = 'WIRE'
+        bm_ = fob.modifiers.new("way in", 'BOOLEAN'); bm_.operation = 'DIFFERENCE'; bm_.object = cut; bm_.solver = 'EXACT'
+        glow = Mat("homeglow"); em = glow.n.new("ShaderNodeEmission"); gr = glow.n.new("ShaderNodeTexGradient"); gr.gradient_type = 'SPHERICAL'; mpg = glow.n.new("ShaderNodeMapping"); tcg = glow.n.new("ShaderNodeTexCoord")
+        mpg.inputs["Location"].default_value = tuple(-np.asarray(BL(np.array([ex[0], fy - 6.0, dz + 6.3])))); mpg.inputs["Scale"].default_value = (1 / 16.0, 1 / 16.0, 1 / 22.0)
+        glow.l.new(tcg.outputs["Object"], mpg.inputs["Vector"]); glow.l.new(mpg.outputs["Vector"], gr.inputs["Vector"]); rmp = glow.n.new("ShaderNodeValToRGB"); glow.l.new(gr.outputs["Fac"], rmp.inputs["Fac"])
+        rmp.color_ramp.elements[0].position = 0.0; rmp.color_ramp.elements[0].color = (0.30, 0.09, 0.02, 1); rmp.color_ramp.elements[1].position = 0.9; rmp.color_ramp.elements[1].color = (1.0, 0.62, 0.22, 1)
+        glow.l.new(rmp.outputs["Color"], em.inputs["Color"]); em.inputs["Strength"].default_value = float(os.environ.get("HOMEGLOW", 3.2)); glow.l.new(em.outputs[0], glow.out.inputs["Surface"])
+        bob = bpy.data.objects.new("homeback", slab_from(arch(-0.2), ex[0], fy + 0.5, dz + 6.0, dz + 6.4)); sc.collection.objects.link(bob); bob.data.materials.append(glow.m)
+        hl = bpy.data.lights.new("home", 'POINT'); hl.energy = float(os.environ.get("HOMELIGHT", 9000.0)) * (0.45 if swing < 40 else 1.0); hl.color = (1.0, 0.62, 0.28); hl.shadow_soft_size = 2.5
+        ho = bpy.data.objects.new("home", hl); ho.location = tuple(BL(np.array([ex[0] + 1.0, fy - 9.0, dz + 1.5]))); sc.collection.objects.link(ho)
 # ---- dry sedge, roots and shrub stems
 K = 8
 def strand(p0, d, L, bend, wob=0.0, seed=0):
