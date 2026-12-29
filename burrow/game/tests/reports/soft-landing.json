@@ -1,15 +1,15 @@
 {
  "level": "soft-landing",
  "seed": 1,
- "need": 7,
+ "need": 8,
  "total": 10,
  "designer": {
   "won": true,
-  "home": 7,
-  "lost": 0,
-  "time": 81.433,
-  "jobsUsed": 5,
-  "jobs": "guard + slant + glide x3",
+  "home": 8,
+  "lost": 2,
+  "time": 49.433,
+  "jobsUsed": 8,
+  "jobs": "glide x8",
   "problems": [],
   "simMjsWins": true
  },
@@ -17,9 +17,9 @@
  "noInput": {
   "won": false,
   "home": 0,
-  "lost": 4,
+  "lost": 3,
   "ended": true,
-  "time": 18.4
+  "time": 19.3
  },
  "lateTaps": {
   "onTopOf": 0,
@@ -75,22 +75,64 @@
     "longest": 5
    },
    {
-    "key": "slant",
-    "job": "slant",
+    "key": "g3",
+    "job": "glide",
     "wins": [
      true,
      true,
      true,
      true,
-     false,
-     false
+     true,
+     true
     ],
-    "safe": 2,
-    "longest": 2
+    "safe": 5,
+    "longest": 5
    },
    {
-    "key": "guard",
-    "job": "guard",
+    "key": "g4",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "g5",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "g6",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5
+   },
+   {
+    "key": "g7",
+    "job": "glide",
     "wins": [
      true,
      true,
@@ -103,112 +145,98 @@
     "longest": 5
    }
   ],
-  "tightest": "slant"
+  "tightest": "g0"
  },
  "sloppy": [
   {
    "D": 0.5,
    "runs": 200,
    "share": 1,
-   "home": 7
+   "home": 8
   },
   {
    "D": 1,
    "runs": 200,
    "share": 1,
-   "home": 7
+   "home": 8
   },
   {
    "D": 2,
    "runs": 200,
    "share": 1,
-   "home": 7
+   "home": 8
   }
  ],
  "search": {
   "sims": 500,
-  "winningRuns": 135,
-  "mostHome": 7,
-  "fewerThanDesigner": true,
+  "winningRuns": 75,
+  "mostHome": 8,
+  "fewerThanDesigner": false,
   "jobSets": [
-   "slant",
-   "guard + slant",
-   "slant + glide",
-   "slant + glide x2",
-   "guard + slant + glide",
-   "slant + glide x3",
-   "guard + slant + glide x2",
-   "guard + slant + glide x3"
+   "glide x8",
+   "glide x9",
+   "glide x10"
   ],
   "cheapest": {
-   "jobs": "slant",
-   "home": 7,
-   "time": 80.167,
+   "jobs": "glide x8",
+   "home": 8,
+   "time": 48.6,
    "actions": [
     {
-     "t": 2.5,
-     "step": 75,
+     "t": 1.03,
+     "step": 31,
      "id": 0,
-     "job": "slant"
+     "job": "glide"
+    },
+    {
+     "t": 2.53,
+     "step": 76,
+     "id": 1,
+     "job": "glide"
+    },
+    {
+     "t": 4.03,
+     "step": 121,
+     "id": 2,
+     "job": "glide"
+    },
+    {
+     "t": 5.53,
+     "step": 166,
+     "id": 3,
+     "job": "glide"
+    },
+    {
+     "t": 7.03,
+     "step": 211,
+     "id": 4,
+     "job": "glide"
+    },
+    {
+     "t": 8.53,
+     "step": 256,
+     "id": 5,
+     "job": "glide"
+    },
+    {
+     "t": 10.03,
+     "step": 301,
+     "id": 6,
+     "job": "glide"
+    },
+    {
+     "t": 13.03,
+     "step": 391,
+     "id": 8,
+     "job": "glide"
     }
    ]
   },
   "wins": [
    {
-    "jobs": "slant",
-    "home": 7,
-    "time": 80.167,
-    "actions": [
-     {
-      "t": 2.5,
-      "step": 75,
-      "id": 0,
-      "job": "slant"
-     }
-    ]
-   },
-   {
-    "jobs": "guard + slant",
-    "home": 7,
-    "time": 78.533,
-    "actions": [
-     {
-      "t": 9.17,
-      "step": 275,
-      "id": 4,
-      "job": "slant"
-     },
-     {
-      "t": 10.73,
-      "step": 322,
-      "id": 0,
-      "job": "guard"
-     }
-    ]
-   },
-   {
-    "jobs": "slant + glide",
-    "home": 7,
-    "time": 80.6,
-    "actions": [
-     {
-      "t": 0.8,
-      "step": 24,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 5.93,
-      "step": 178,
-      "id": 2,
-      "job": "slant"
-     }
-    ]
-   },
-   {
-    "jobs": "slant + glide x2",
-    "home": 7,
-    "time": 77.8,
+    "jobs": "glide x8",
+    "home": 8,
+    "time": 48.6,
     "actions": [
      {
       "t": 1.03,
@@ -223,42 +251,47 @@
       "job": "glide"
      },
      {
-      "t": 5.93,
-      "step": 178,
+      "t": 4.03,
+      "step": 121,
       "id": 2,
-      "job": "slant"
-     }
-    ]
-   },
-   {
-    "jobs": "guard + slant + glide",
-    "home": 7,
-    "time": 78.533,
-    "actions": [
+      "job": "glide"
+     },
      {
-      "t": 9.17,
-      "step": 275,
+      "t": 5.53,
+      "step": 166,
+      "id": 3,
+      "job": "glide"
+     },
+     {
+      "t": 7.03,
+      "step": 211,
       "id": 4,
-      "job": "slant"
+      "job": "glide"
      },
      {
-      "t": 10.73,
-      "step": 322,
-      "id": 0,
-      "job": "guard"
+      "t": 8.53,
+      "step": 256,
+      "id": 5,
+      "job": "glide"
      },
      {
-      "t": 15.4,
-      "step": 462,
+      "t": 10.03,
+      "step": 301,
       "id": 6,
       "job": "glide"
+     },
+     {
+      "t": 13.03,
+      "step": 391,
+      "id": 8,
+      "job": "glide"
      }
     ]
    },
    {
-    "jobs": "slant + glide x3",
-    "home": 7,
-    "time": 75.933,
+    "jobs": "glide x9",
+    "home": 8,
+    "time": 48.6,
     "actions": [
      {
       "t": 1.03,
@@ -279,52 +312,51 @@
       "job": "glide"
      },
      {
-      "t": 9.57,
-      "step": 287,
+      "t": 5.53,
+      "step": 166,
+      "id": 3,
+      "job": "glide"
+     },
+     {
+      "t": 7.03,
+      "step": 211,
       "id": 4,
-      "job": "slant"
+      "job": "glide"
+     },
+     {
+      "t": 8.53,
+      "step": 256,
+      "id": 5,
+      "job": "glide"
+     },
+     {
+      "t": 10.03,
+      "step": 301,
+      "id": 6,
+      "job": "glide"
+     },
+     {
+      "t": 11.53,
+      "step": 346,
+      "id": 7,
+      "job": "glide"
+     },
+     {
+      "t": 13.03,
+      "step": 391,
+      "id": 8,
+      "job": "glide"
      }
     ]
    },
    {
-    "jobs": "guard + slant + glide x2",
-    "home": 7,
-    "time": 77.8,
+    "jobs": "glide x10",
+    "home": 8,
+    "time": 48.6,
     "actions": [
      {
-      "t": 1.07,
-      "step": 32,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 2.53,
-      "step": 76,
-      "id": 1,
-      "job": "glide"
-     },
-     {
-      "t": 5.93,
-      "step": 178,
-      "id": 2,
-      "job": "slant"
-     },
-     {
-      "t": 54.83,
-      "step": 1645,
-      "id": 9,
-      "job": "guard"
-     }
-    ]
-   },
-   {
-    "jobs": "guard + slant + glide x3",
-    "home": 7,
-    "time": 77.767,
-    "actions": [
-     {
-      "t": 1.53,
-      "step": 46,
+      "t": 1.03,
+      "step": 31,
       "id": 0,
       "job": "glide"
      },
@@ -341,20 +373,50 @@
       "job": "glide"
      },
      {
-      "t": 9.13,
-      "step": 274,
+      "t": 5.53,
+      "step": 166,
       "id": 3,
-      "job": "slant"
+      "job": "glide"
      },
      {
-      "t": 38.07,
-      "step": 1142,
+      "t": 7.03,
+      "step": 211,
       "id": 4,
-      "job": "guard"
+      "job": "glide"
+     },
+     {
+      "t": 8.53,
+      "step": 256,
+      "id": 5,
+      "job": "glide"
+     },
+     {
+      "t": 10.03,
+      "step": 301,
+      "id": 6,
+      "job": "glide"
+     },
+     {
+      "t": 11.53,
+      "step": 346,
+      "id": 7,
+      "job": "glide"
+     },
+     {
+      "t": 13.03,
+      "step": 391,
+      "id": 8,
+      "job": "glide"
+     },
+     {
+      "t": 14.53,
+      "step": 436,
+      "id": 9,
+      "job": "glide"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 1 job (slant); tightest tap slant 2 s; won at D=1: 100%"
+ "summary": "cheapest known win 8 jobs (glide x8); tightest tap g0 5 s; won at D=1: 100%"
 }

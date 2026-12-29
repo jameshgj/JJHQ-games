@@ -4,18 +4,16 @@
  "need": 4,
  "total": 10,
  "designer": {
-  "won": false,
-  "home": 0,
+  "won": true,
+  "home": 4,
   "lost": 0,
-  "time": 600,
-  "jobsUsed": 6,
-  "jobs": "guard + dig + glide x4",
-  "problems": [
-   "build never due"
-  ],
+  "time": 79.967,
+  "jobsUsed": 7,
+  "jobs": "guard + dig + glide x4 + build",
+  "problems": [],
   "simMjsWins": true
  },
- "reactionNeeded": 0.3,
+ "reactionNeeded": 0,
  "noInput": {
   "won": false,
   "home": 0,
@@ -24,7 +22,7 @@
   "time": 180.033
  },
  "lateTaps": {
-  "onTopOf": 0.3,
+  "onTopOf": 0,
   "delays": [
    0.25,
    0.5,
@@ -98,25 +96,25 @@
      true,
      true,
      true,
-     false,
-     true
+     true,
+     false
     ],
-    "safe": 2,
-    "longest": 5
+    "safe": 3,
+    "longest": 3
    },
    {
     "key": "dig",
     "job": "dig",
     "wins": [
-     false,
-     false,
      true,
-     false,
-     false,
+     true,
+     true,
+     true,
+     true,
      false
     ],
-    "safe": 0,
-    "longest": 1
+    "safe": 3,
+    "longest": 3
    },
    {
     "key": "build",
@@ -133,26 +131,26 @@
     "longest": 0.5
    }
   ],
-  "tightest": "dig"
+  "tightest": "build"
  },
  "sloppy": [
   {
    "D": 0.5,
    "runs": 200,
-   "share": 0.305,
-   "home": 1.22
+   "share": 1,
+   "home": 4
   },
   {
    "D": 1,
    "runs": 200,
-   "share": 0.615,
-   "home": 2.46
+   "share": 0.91,
+   "home": 3.64
   },
   {
    "D": 2,
    "runs": 200,
-   "share": 0.46,
-   "home": 1.84
+   "share": 0.43,
+   "home": 1.72
   }
  ],
  "search": {
@@ -164,5 +162,5 @@
   "cheapest": null,
   "wins": []
  },
- "summary": "cheapest known win none found; tightest tap dig under 0.25 s (after 0.3 s); won at D=1: 62%"
+ "summary": "cheapest known win none found; tightest tap build 0.5 s; won at D=1: 91%"
 }

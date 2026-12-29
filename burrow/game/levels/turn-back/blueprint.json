@@ -1,0 +1,32 @@
+{
+  "name": "Turn Back",
+  "kicker": "Lesson 4",
+  "start": "Cold water waits beyond the edge. Turn them back, dig a slope down, and bring seven home.",
+  "allHome": "Seven are home.",
+  "lostHint": " Guard the edge. Then start the slope on a lemming walking back, left of the ice.",
+  "fact": "",
+  "total": 10,
+  "need": 7,
+  "jobs": {"guard": 1, "slant": 1},
+  "spawn": {"x": 200, "y": 360, "dir": 1},
+  "door": {"x": 70, "y": 590},
+  "teaches": "A guard turns the band around. A slant goes the way the lemming is facing, so where and which way you start it both matter.",
+  "solution": [
+    {"text": "Make the first lemming a guard near the edge.", "at": [372, 326]},
+    {"text": "As one walks back, left of the ice, start a slant. It digs down to the left.", "at": [240, 396]},
+    {"text": "Everyone follows the slope down to the door.", "at": [122, 560]}
+  ],
+  "labels": {"snow": [300, 520], "soil": [200, 700], "ice": [326, 398], "water": [350, 866]},
+  "shapes": [
+    {"mat": "snow", "band": [0, 480], "top": 360, "bottom": 660},
+    {"mat": "soil", "band": [0, 480], "top": 640, "bottom": 1040, "wobble": [7, 0]},
+    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
+    {"mat": "snow", "poly": [[0, 360], [0, 316], [22, 316], [30, 328], [32, 360]]},
+    {"mat": "ice", "poly": [[284, 360], [332, 360], [328, 374], [318, 380], [296, 380], [287, 373]]},
+
+    {"mat": "air", "rect": [400, 290, 455, 890]},
+    {"mat": "water", "poly": [[400, 840], [455, 840], [450, 868], [438, 890], [414, 890], [402, 868]]},
+
+    {"mat": "air", "poly": [[36, 442], [50, 428], [125, 428], [125, 590], [36, 590]]}
+  ]
+}

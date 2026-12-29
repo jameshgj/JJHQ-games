@@ -10,32 +10,32 @@
     "name": "Soft Landing",
     "title": "Critter Escape: Soft Landing",
     "label": "Soft Landing: a cutaway of snow over soil with small lemmings",
-    "start": "It is a long way down. Float some, dig a slope for the rest, and bring seven home.",
-    "allHome": "Seven are home.",
-    "lostHint": " Guard the edge, and start the slope well back from it, clear of the ice.",
+    "start": "It is a long way down. Give each lemming a glider before the edge, and bring eight home.",
+    "allHome": "Eight are home.",
+    "lostHint": " Tap Glide, then a lemming, before it reaches the edge.",
     "fact": ""
   },
   "total": 10,
-  "need": 7,
+  "need": 8,
   "jobs": {
-    "guard": 1,
+    "guard": 0,
     "dig": 0,
     "tunnel": 0,
-    "slant": 1,
+    "slant": 0,
     "climb": 0,
-    "glide": 3,
+    "glide": 10,
     "build": 0
   },
   "spawn": {
     "first": 0.6,
     "every": 1.5,
-    "x": 60,
-    "y": 300,
+    "x": 56,
+    "y": 360,
     "dir": 1
   },
   "door": {
-    "x": 360,
-    "y": 870
+    "x": 170,
+    "y": 740
   },
   "camera": {
     "overview": {
@@ -43,7 +43,7 @@
       "y": 520.0
     },
     "noLemmingY": 300,
-    "lowY": 828,
+    "lowY": 698,
     "lowLead": 0
   }
 }

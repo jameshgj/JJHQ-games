@@ -21,6 +21,12 @@ The scripts write into `out/` under the current folder, so run them from a scrat
 
 To compare with the old page, serve /home/claude/work/burrow on another port (8771) and run the same commands against it.
 
+## A packed page (no modules, no fetch)
+    cd /home/claude/work && npm install --no-save esbuild     # once
+    node critter/tools/pack.mjs /home/claude/work/out/preview level1 dig-down stand-guard
+    node out/pack/check_packed.mjs out/preview                # from disk: every level wins its own solution, and switching is clean
+With more than one level, small arrows beside the title step through them, and `level=<name>` in the address picks one.
+
 ## A new level
 Write `levels/<name>/blueprint.json` (the format is described at the top of `tools/blueprint.py`), then
     python3 tools/blueprint.py levels/<name>                 # mask, plain picture, level.json and the sketch for the owner

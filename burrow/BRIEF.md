@@ -36,20 +36,20 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 ## Where it stands
 
 - Level 1, "First Snow", is a playable demo in `demo/`: ten lemmings, four must get home. Every job has been played by rule with test scripts, and the level plays its own solution. It has not been tried on a real phone.
-- The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule, and the page must be served, not opened as a file.
+- The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule. `tools/pack.mjs` packs the game and any list of levels into one page that needs no server, with a plain level switcher: that is the build for James's private preview.
 - The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
 - Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified. `reference/site-gameplay.md` is how the two crowd-puzzle games on the live site play: every job, rule and level, checked against the code by a second helper (`site-gameplay-check.md`). Use it for how such games play, never for their look or levels.
 - The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
 
 ## In hand
 
-- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Three teaching levels are drafted with it: Dig Down, Stand Guard and Soft Landing (`mocks/41`). Each plays its own solution. Soft Landing can be won with the slant alone, so it is being reworked. The solver is built (`game/tests/solve.mjs`). It found that level 1's own solution fails when taps land at once (being fixed) and that level 1 can be won with two digs alone.
+- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist: Dig Down and Stand Guard (approved by James), Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
 - Also in hand: a helper is making the terrain renderer take any blueprint level, so Dig Down and Stand Guard can be path-traced in level 1's look. The manager judges small test renders before any full render.
-- Next: a packed preview James can play on his phone, with a level switcher; preview 1 on the live site once he has tried it; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- Next: James tries the preview; full renders of the approved levels once the test renders are judged; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
-- A yes on the reworked Soft Landing and the new Turn Back, once their sketches are sent.
+- A yes on the reworked Soft Landing and the new Turn Back (`mocks/42`, sent 2026-12-29), and his try of the five-level preview on his phone.
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
 - Keep the chase view as a short run between seasons, rather than a second game?
 - May levels have a second solution? (Level 1 can be won with two digs alone.) A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.

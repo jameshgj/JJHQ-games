@@ -49,13 +49,19 @@ async function fetchOk(src) {
   return r;
 }
 
-export function startGame(levelName) {
+// startGame(name) fetches the level's files from levels/name/. A packed page, which may fetch nothing, hands them over instead:
+//   opts.levels  the names of every level on the page, in order; with more than one, arrows beside the title step through them
+//   opts.data    for each name {level, cells, script, sample}: level.json parsed, mask.bin as bytes, demo.js's list, and start.jpg as a
+//                data: address (a page opened from disk may not read the pixels of a picture file). The pictures still load from their files.
+export function startGame(levelName, opts = {}) {
   const canvas = document.getElementById('view'), ctx = canvas.getContext('2d'), stage = document.getElementById('stage');
   const $ = (id) => document.getElementById(id);
   const UI = {hint: $('hintText'), who: $('whoText'), home: $('cHome'), out: $('cOut'), time: $('cTime'), tray: $('tray'),
     finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {}};
   const IMG = {}, G = {};
   let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null, filmNow = 0;
+  const names = opts.levels ?? [levelName];
+  let wanted = levelName, loads = 0, running = false, letGo = () => {};       // letGo forgets any finger or mouse held on the level
 
   function nowMs() { return FILM ? filmNow : performance.now(); }
 
@@ -103,7 +109,10 @@ export function startGame(levelName) {
     // only the middle of what was worked out is drawn, so its border blends with neighbours already there
     const m = 4, a0 = i0 + m, b0 = j0 + m, aw = w - 2 * m, bh = h - 2 * m;
     if (aw <= 0 || bh <= 0) return;
-    hctx.save(); hctx.beginPath(); hctx.rect(a0 * PX, b0 * PX, aw * PX, bh * PX); hctx.clip(); hctx.clearRect(a0 * PX, b0 * PX, aw * PX, bh * PX); hctx.imageSmoothingQuality = 'high';
+    // The box is snapped to whole picture pixels. On a fraction of a pixel the edge row is only partly cleared but wholly added to again
+    // below, so it brightens each time the box passes, which left stripes down every fresh shaft.
+    const X = Math.round(a0 * PX), Y = Math.round(b0 * PX), W = Math.round((a0 + aw) * PX) - X, H = Math.round((b0 + bh) * PX) - Y;
+    hctx.save(); hctx.beginPath(); hctx.rect(X, Y, W, H); hctx.clip(); hctx.clearRect(X, Y, W, H); hctx.imageSmoothingQuality = 'high';
     // nine copies, each a fraction of a unit off and a ninth as strong, add up to the same picture with its edges softened: slopes come out smooth instead of stepped
     hctx.globalCompositeOperation = 'lighter'; hctx.globalAlpha = 1 / 9;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) hctx.drawImage(scratch, 0, 0, w, h, (i0 + dx * 0.62) * PX, (j0 + dy * 0.62) * PX, w * PX, h * PX);
@@ -430,6 +439,7 @@ export function startGame(levelName) {
   function listen() {
     const pts = new Map();
     let drag = null, pinch = null;
+    letGo = () => { pts.clear(); drag = null; pinch = null; };
     canvas.addEventListener('pointerdown', (e) => {
       if (!G.view) return;
       canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (!G.auto) touched();
@@ -479,48 +489,82 @@ export function startGame(levelName) {
 
   // ---------------------------------------------------------------- start
 
-  async function start(saved) {
+  // Everything one level needs, read before anything on screen is touched.
+  async function read(name) {
+    const dir = 'levels/' + name + '/', packed = opts.data?.[name];
+    const level = packed ? packed.level : await (await fetchOk(dir + 'level.json')).json();
+    const demoAt = '../' + dir + 'demo.js';       // held in a name so that the packer's bundler does not sweep every level's demo in
+    // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
+    const painted = level.shaft || level.stair?.picture;
+    const [pictures, cells, script, sample] = await Promise.all([
+      Promise.all([dir + 'start.jpg', 'assets/lem.webp', 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
+      packed ? packed.cells : fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
+      packed ? packed.script : import(demoAt).then((m) => m.default),
+      packed?.sample ? load(packed.sample) : null
+    ]);
+    return {level, cells, script, pictures, sample};
+  }
+
+  function setUp(got) {
+    ({level, cells, script} = got);
+    LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
+    const sill = level.door.y - 2;
+    doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
+    way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
+    [IMG.start, IMG.lem, IMG.door, IMG.puff, IMG.built] = got.pictures;
+    document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
+    canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
+    // the arrows leave less room, so the game's own name is dropped from the line above the level's
+    document.querySelector('#title small').textContent = names.length > 1 ? level.text.kicker.replace(/^Critter Escape · /, '') : level.text.kicker;
+    document.querySelector('#title b').textContent = level.text.name;
+    layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');
+    holes = document.createElement('canvas'); holes.width = layer.width; holes.height = layer.height; hctx = holes.getContext('2d');
+    scratch = document.createElement('canvas'); scratch.width = LW; scratch.height = LH; sctx = scratch.getContext('2d', {willReadFrequently: true});
+    // the level picture at one sample per unit, softened: the colour of the ground a hole is cut into
+    const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
+    mx.imageSmoothingQuality = 'high'; mx.drawImage(got.sample ?? IMG.start, 0, 0, LW, LH); IMG.soft = soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3);
+  }
+
+  // Load a level and begin it from nothing. If another is asked for while this one loads, this one is dropped.
+  async function open(name, auto) {
+    const mine = ++loads;
+    wanted = name;
     try {
-      const dir = 'levels/' + levelName + '/';
-      level = await (await fetchOk(dir + 'level.json')).json();
-      LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
-      // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
-      const painted = level.shaft || level.stair?.picture;
-      const sill = level.door.y - 2;
-      doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
-      way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
-      const [pictures, mask, demo] = await Promise.all([
-        Promise.all([dir + 'start.jpg', 'assets/lem.webp', 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
-        fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()),
-        import('../' + dir + 'demo.js')
-      ]);
-      [IMG.start, IMG.lem, IMG.door, IMG.puff, IMG.built] = pictures;
-      cells = new Uint8Array(mask);
-      script = demo.default;
-      document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
-      canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
-      document.querySelector('#title small').textContent = level.text.kicker;
-      document.querySelector('#title b').textContent = level.text.name;
-      layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');
-      holes = document.createElement('canvas'); holes.width = layer.width; holes.height = layer.height; hctx = holes.getContext('2d');
-      scratch = document.createElement('canvas'); scratch.width = LW; scratch.height = LH; sctx = scratch.getContext('2d', {willReadFrequently: true});
-      // the level picture at one sample per unit, softened: the colour of the ground a hole is cut into
-      const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
-      mx.imageSmoothingQuality = 'high'; mx.drawImage(IMG.start, 0, 0, LW, LH); IMG.soft = soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3);
-      reset(saved && saved.auto === false ? false : true);
+      const got = await read(name);
+      if (mine !== loads) return;
+      setUp(got);
+      letGo(); UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); $('fail').style.display = 'none';
+      for (const k of Object.keys(G)) delete G[k];
+      reset(auto);
     } catch (err) {
+      if (mine !== loads) return;
       const f = $('fail');
       f.textContent = 'The demo could not start: ' + err.message; f.style.display = 'grid';
       return;
     }
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { G.paused = true; UI.pauseIcon.setAttribute('d', 'M8 5l11 7-11 7z'); say('Paused, because this device asks for less motion. Press play to watch.'); }
+    if (running) return;
+    running = true;
     window.claude?.hot?.snapshot?.(() => ({auto: G.auto}));
     if (FILM) window.__film = (dt) => { filmNow += dt * 1000; tick(filmNow, dt); };
     else requestAnimationFrame(frame);
   }
 
+  // the two small arrows beside the title: a testing aid for a page that holds several levels
+  function makeSwitcher() {
+    if (names.length < 2) return;
+    $('title').classList.add('many');
+    for (const [id, by] of [['prev', -1], ['next', 1]]) $(id).addEventListener('click', () => {
+      const name = names[(names.indexOf(wanted) + by + names.length) % names.length];
+      try { const u = new URL(location.href); u.searchParams.set('level', name); u.hash = ''; history.replaceState(null, '', u); } catch { /* some hosts keep the address to themselves */ }
+      open(name, true);
+    });
+  }
+
   makeTray();
   listen();
+  makeSwitcher();
   window.__demo = G; window.__step = step; window.__give = give; window.__reset = reset;      // lets a test step the game by hand
+  const start = (saved) => open(wanted, saved && saved.auto === false ? false : true);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }

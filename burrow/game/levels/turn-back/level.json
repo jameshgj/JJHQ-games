@@ -1,0 +1,49 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Lesson 4",
+    "name": "Turn Back",
+    "title": "Critter Escape: Turn Back",
+    "label": "Turn Back: a cutaway of snow over soil with small lemmings",
+    "start": "Cold water waits beyond the edge. Turn them back, dig a slope down, and bring seven home.",
+    "allHome": "Seven are home.",
+    "lostHint": " Guard the edge. Then start the slope on a lemming walking back, left of the ice.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 7,
+  "jobs": {
+    "guard": 1,
+    "dig": 0,
+    "tunnel": 0,
+    "slant": 1,
+    "climb": 0,
+    "glide": 0,
+    "build": 0
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 200,
+    "y": 360,
+    "dir": 1
+  },
+  "door": {
+    "x": 70,
+    "y": 590
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 548,
+    "lowLead": 0
+  }
+}

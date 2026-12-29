@@ -1,12 +1,8 @@
-// Three gliders go ahead, the fifth starts the slant well back from the edge, and the fourth guards it for any who get past.
+// A glider for each of the first eight, given on the shelf well before the edge. Eight home is enough.
 // Each entry is used once, on the first living lemming that matches `when`.
 
-const onShelf = (b) => b.state === 'walk' && b.y < 310 && b.dir > 0;
+const onShelf = (b) => b.state === 'walk' && b.y < 370 && b.dir > 0;
 
-export default [
-  {key: 'g0', job: 'glide', when: (b) => b.id === 0 && onShelf(b) && b.x > 180},
-  {key: 'g1', job: 'glide', when: (b) => b.id === 1 && onShelf(b) && b.x > 180},
-  {key: 'g2', job: 'glide', when: (b) => b.id === 2 && onShelf(b) && b.x > 180},
-  {key: 'slant', job: 'slant', when: (b) => b.id === 4 && onShelf(b) && b.x > 116},
-  {key: 'guard', job: 'guard', when: (b) => b.id === 3 && onShelf(b) && b.x > 268}
-];
+export default [0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
+  {key: 'g' + n, job: 'glide', when: (b) => b.id === n && onShelf(b) && b.x > 220}
+));

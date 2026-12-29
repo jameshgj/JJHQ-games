@@ -1,0 +1,136 @@
+{
+ "level": "turn-back",
+ "seed": 1,
+ "need": 7,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "home": 7,
+  "lost": 0,
+  "time": 39.7,
+  "jobsUsed": 2,
+  "jobs": "guard + slant",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 4,
+  "ended": true,
+  "time": 16.7
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "guard",
+    "job": "guard",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2
+   },
+   {
+    "key": "slant",
+    "job": "slant",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2
+   }
+  ],
+  "tightest": "guard"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 1,
+   "home": 7
+  }
+ ],
+ "search": {
+  "sims": 500,
+  "winningRuns": 20,
+  "mostHome": 7,
+  "fewerThanDesigner": false,
+  "jobSets": [
+   "guard + slant"
+  ],
+  "cheapest": {
+   "jobs": "guard + slant",
+   "home": 7,
+   "time": 34.1,
+   "actions": [
+    {
+     "t": 5.3,
+     "step": 159,
+     "id": 2,
+     "job": "guard"
+    },
+    {
+     "t": 9.6,
+     "step": 288,
+     "id": 5,
+     "job": "slant"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "guard + slant",
+    "home": 7,
+    "time": 34.1,
+    "actions": [
+     {
+      "t": 5.3,
+      "step": 159,
+      "id": 2,
+      "job": "guard"
+     },
+     {
+      "t": 9.6,
+      "step": 288,
+      "id": 5,
+      "job": "slant"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 2 jobs (guard + slant); tightest tap guard 2 s; won at D=1: 100%"
+}

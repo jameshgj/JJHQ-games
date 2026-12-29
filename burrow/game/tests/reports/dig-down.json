@@ -84,8 +84,8 @@
   }
  ],
  "search": {
-  "sims": 500,
-  "winningRuns": 53,
+  "sims": 3000,
+  "winningRuns": 674,
   "mostHome": 9,
   "fewerThanDesigner": false,
   "jobSets": [
@@ -95,18 +95,18 @@
   "cheapest": {
    "jobs": "dig x2",
    "home": 8,
-   "time": 88.967,
+   "time": 80.567,
    "actions": [
     {
-     "t": 18.77,
-     "step": 563,
-     "id": 7,
+     "t": 10.47,
+     "step": 314,
+     "id": 2,
      "job": "dig"
     },
     {
-     "t": 28.8,
-     "step": 864,
-     "id": 3,
+     "t": 21.97,
+     "step": 659,
+     "id": 2,
      "job": "dig"
     }
    ]
@@ -115,18 +115,18 @@
    {
     "jobs": "dig x2",
     "home": 8,
-    "time": 88.967,
+    "time": 80.567,
     "actions": [
      {
-      "t": 18.77,
-      "step": 563,
-      "id": 7,
+      "t": 10.47,
+      "step": 314,
+      "id": 2,
       "job": "dig"
      },
      {
-      "t": 28.8,
-      "step": 864,
-      "id": 3,
+      "t": 21.97,
+      "step": 659,
+      "id": 2,
       "job": "dig"
      }
     ]
@@ -134,24 +134,24 @@
    {
     "jobs": "dig x3",
     "home": 8,
-    "time": 82.5,
+    "time": 77.4,
     "actions": [
      {
-      "t": 10.3,
-      "step": 309,
-      "id": 3,
+      "t": 9.7,
+      "step": 291,
+      "id": 2,
       "job": "dig"
      },
      {
-      "t": 18.77,
-      "step": 563,
-      "id": 7,
+      "t": 14.03,
+      "step": 421,
+      "id": 4,
       "job": "dig"
      },
      {
-      "t": 27.8,
-      "step": 834,
-      "id": 3,
+      "t": 21.97,
+      "step": 659,
+      "id": 2,
       "job": "dig"
      }
     ]
