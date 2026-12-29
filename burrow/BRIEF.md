@@ -36,13 +36,12 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - Level 1, "First Snow", is a playable demo in `demo/`: ten lemmings, four must get home. Every job has been played by rule with test scripts, and the level plays its own solution. It has not been tried on a real phone.
 - The game now runs from an engine plus one folder of data per level, in `game/`. The rules run without a browser: `node tests/sim.mjs level1` plays the level's own solution and must print 4 home, 0 lost. `demo/` is the older single-file page. Not done yet: the Climb job has no rule, and the page must be served, not opened as a file.
 - The least weasel is modelled and shown alone and in the level (`mocks/38` and `39`, `sprites/weasel/`). It has no behaviour and no four-legged run yet.
-- Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified.
+- Research with sources is in `reference/`: hunters and habitat, the least weasel, the Norway lemming. Anything under `reference/unchecked/` is a helper's notes that nobody has verified. `reference/site-gameplay.md` is how the two crowd-puzzle games on the live site play: every job, rule and level, checked against the code by a second helper (`site-gameplay-check.md`). Use it for how such games play, never for their look or levels.
 - The chase-view idea, "Lemming run" (`../lemming-run/`), has a rough demo.
 
 ## In hand
 
-- A helper has written up how the two crowd-puzzle games on the live site play (`reference/unchecked/site-gameplay.md`), for how they play only. Confirm its numbers against the code before relying on them.
-- Three helpers are at work, in the workspace until reviewed: a solver that proves and scores a level; a blueprint tool that turns a short level description into a sketch and a plain playable version, with drafts of three teaching levels; and a check of the bugs the write-up reports in the live games.
+- Two helpers are at work, in the workspace until reviewed: a solver that proves and scores a level; and a blueprint tool that turns a short level description into a sketch and a plain playable version, with drafts of three teaching levels.
 - Next: the three level sketches to James for his yes, then render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
@@ -50,4 +49,5 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
 - Keep the chase view as a short run between seasons, rather than a second game?
 - May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.
+- The live games on `main` have confirmed faults (listed in `reference/site-gameplay-check.md`). Fix them there, yes or no?
 - The go-ahead to put anything on `main`.
