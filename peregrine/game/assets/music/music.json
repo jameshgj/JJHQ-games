@@ -1,0 +1,69 @@
+{
+ "sampleRate": 44100,
+ "tracks": {
+  "a": {
+   "name": "A-neon-run",
+   "bpm": 126.0,
+   "beatsPerBar": 4,
+   "barSamples": 84000,
+   "barSeconds": 1.904762,
+   "totalBars": 20,
+   "fullBar": 6,
+   "fullStart": 11.428571,
+   "loopStart": 15.238095,
+   "loopEnd": 38.095238,
+   "files": {
+    "base": "a_base.mp3",
+    "top": "a_top.mp3"
+   }
+  },
+  "b": {
+   "name": "B-canyon-tension",
+   "bpm": 96.0,
+   "beatsPerBar": 4,
+   "barSamples": 110250,
+   "barSeconds": 2.5,
+   "totalBars": 16,
+   "fullBar": 5,
+   "fullStart": 12.5,
+   "loopStart": 20.0,
+   "loopEnd": 40.0,
+   "files": {
+    "base": "b_base.mp3",
+    "top": "b_top.mp3"
+   }
+  },
+  "c": {
+   "name": "C-vacuum",
+   "bpm": 75.0,
+   "beatsPerBar": 4,
+   "barSamples": 141120,
+   "barSeconds": 3.2,
+   "totalBars": 12,
+   "fullBar": 4,
+   "fullStart": 12.8,
+   "loopStart": 12.8,
+   "loopEnd": 38.4,
+   "files": {
+    "base": "c_base.mp3",
+    "top": "c_top.mp3"
+   }
+  },
+  "d": {
+   "name": "D-skull-boss",
+   "bpm": 70.0,
+   "beatsPerBar": 4,
+   "barSamples": 151200,
+   "barSeconds": 3.428571,
+   "totalBars": 8,
+   "fullBar": 1,
+   "fullStart": 3.428571,
+   "loopStart": 3.428571,
+   "loopEnd": 27.428571,
+   "files": {
+    "base": "d_base.mp3",
+    "top": "d_top.mp3"
+   }
+  }
+ }
+}

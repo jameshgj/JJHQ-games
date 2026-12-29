@@ -16,9 +16,10 @@ C "Vacuum"         E natural minor, 75 BPM, 12 bars.
 D "Skull"          C with flat 2 and flat 5 (C Db Eb F Gb G Ab Bb), 70 BPM half-time, 8 bars.
                    Low fifths: C  Gb(over C)  C  Db | Eb  Gb  Ab  Db. Motif: C4 Db4 Gb4 C4,
                    answered by Gb4 F4 Db4 C4. Full from bar 2.
+Each sketch is built as two buses, base and top; "stems" writes them as game files (see render_stems).
 Phone mix: high-pass at 45 Hz, bass harmonics, kick knock, leads lifted 2.5 dB.
 """
-import os, subprocess
+import os, subprocess, sys
 import numpy as np
 from scipy import signal
 from scipy.io import wavfile
@@ -101,7 +102,9 @@ class Song:
 
     def add(self, bus, start, x, gain=1.0, pan=0.0):
         """Mix into a stereo bus, wrapping past the end so the loop is seamless."""
-        b = self.bus.setdefault(bus, np.zeros((self.N, 2)))
+        b = self.bus.get(bus)
+        if b is None:
+            b = self.bus[bus] = np.zeros((self.N, 2), np.float32)     # float32 keeps memory under 600 MB
         if bus in ('lead', 'arp', 'bell', 'glass', 'horn'):
             gain *= 1.33                                    # +2.5 dB over the low end
         if x.ndim == 1:
@@ -154,16 +157,21 @@ def riser(n, lo=500, hi=9000):
     return sweep(x, np.geomspace(lo, hi, n), 2.0) * np.linspace(0, 1, n) ** 2
 
 def reverb(x, secs, lp=6000, pre=.02):
-    """Stereo convolution with decaying noise, circular so tails wrap into the loop."""
+    """Stereo convolution with decaying noise, circular so tails wrap into the loop.
+    x may be a tuple of arrays: all go through the SAME impulse, so stems still add up."""
+    xs = x if isinstance(x, tuple) else (x,)
+    x = xs[0]
     n = int(secs * SR); t = np.arange(n) / SR
-    out = np.empty_like(x)
+    outs = [np.empty_like(v) for v in xs]
     for ch in range(2):
         ir = rng.standard_normal(n) * 10 ** (-3 * t / secs)
         ir = filt(ir, 'lp', lp); ir[:int(pre * SR)] = 0
         ir /= np.sqrt(np.sum(ir ** 2))
         ir = np.pad(ir, (0, max(0, len(x) - n)))[:len(x)]
-        out[:, ch] = np.fft.irfft(np.fft.rfft(x[:, ch]) * np.fft.rfft(ir), len(x))
-    return out
+        IR = np.fft.rfft(ir)
+        for v, out in zip(xs, outs):
+            out[:, ch] = np.fft.irfft(np.fft.rfft(v[:, ch]) * IR, len(x))
+    return tuple(outs) if len(outs) > 1 else outs[0]
 
 def pingpong(x, samples, fb=.45, taps=5):
     out = np.zeros_like(x); y = x
@@ -235,9 +243,10 @@ def neon_run():
     lead = s.bus['lead']
     arp = arp + .5 * pingpong(arp, int(s.spb * .75))
     lead = lead + .4 * pingpong(lead, int(s.spb * .75), .4)
-    mix = pad + arp + lead + s.bus['bass'] * (1 - (1 - g) * .6) + s.bus['drums'] + s.bus['fx']
-    mix += .2 * reverb(pad + arp + lead + .3 * s.bus['drums'], 1.6)
-    return s, mix
+    wb, wt = reverb((pad + .3 * s.bus['drums'], arp + lead), 1.6)
+    base = pad + s.bus['bass'] * (1 - (1 - g) * .6) + s.bus['drums'] + .2 * wb
+    top = arp + lead + s.bus['fx'] + .2 * wt
+    return s, base, top
 
 def canyon_tension():
     s = Song(96, 16, 'D E F G A B C'.split())
@@ -285,9 +294,10 @@ def canyon_tension():
         s.add('fx', s.at(b) - n, riser(n, 1500, 10000), .09, .2)
         s.add('fx', s.at(b), hat(2.2, 4000), .18, -.2)
     bell = s.bus['bell'] + .6 * pingpong(s.bus['bell'], int(s.spb * 1.5))
-    mix = s.bus['ost'] + s.bus['pad'] + bell + s.bus['drums'] + s.bus['fx']
-    mix += .32 * reverb(s.bus['pad'] + bell + .7 * s.bus['drums'] + s.bus['fx'], 2.8, 7000)
-    return s, mix
+    wb, wt = reverb((s.bus['pad'] + .7 * s.bus['drums'], bell + s.bus['fx']), 2.8, 7000)
+    base = s.bus['ost'] + s.bus['pad'] + s.bus['drums'] + .32 * wb
+    top = bell + s.bus['fx'] + .32 * wt
+    return s, base, top
 
 def vacuum():
     s = Song(75, 12, 'E Fs G A B C D'.split())
@@ -330,9 +340,10 @@ def vacuum():
             s.note('lead', n, bar, beat, d, 'square', gain=.035, env=(.2, .4, .6, 1.0), lp=1800, pan=-.2)
     wet_in = s.bus['glass'] + s.bus['lead'] + s.bus['blip']
     wet_in = wet_in + .6 * pingpong(wet_in, int(s.spb * 1.5), .5)
-    mix = s.bus['pad'] + wet_in + s.bus['heart'] + s.bus['tick'] + s.bus['air']
-    mix += .65 * reverb(wet_in + .5 * s.bus['pad'] + .4 * s.bus['tick'], 4.5, 8000, .04)
-    return s, mix
+    wb, wt = reverb((.5 * s.bus['pad'] + .4 * s.bus['tick'], wet_in), 4.5, 8000, .04)
+    base = s.bus['pad'] + s.bus['heart'] + s.bus['tick'] + s.bus['air'] + .65 * wb
+    top = wet_in + .65 * wt
+    return s, base, top
 
 def skull():
     s = Song(70, 8, 'C Db Eb F Gb G Ab Bb'.split())
@@ -384,9 +395,10 @@ def skull():
         for n, p in [('G5', -.7), ('Ab5', .7)]:
             s.note('fx', n, bar, 0, 4, 'saw', gain=.025, env=(1.2, .5, .7, .4), lp=4000, pan=p, vib=.008)
     low = np.tanh(1.8 * s.bus['low']) / 1.8
-    mix = low + s.bus['horn'] + s.bus['growl'] + s.bus['drums'] + s.bus['fx']
-    mix += .3 * reverb(s.bus['horn'] + .6 * s.bus['drums'] + s.bus['fx'] + .3 * s.bus['growl'], 2.6, 4500)
-    return s, mix
+    wb, wt = reverb((.6 * s.bus['drums'] + .3 * s.bus['growl'], s.bus['horn'] + s.bus['fx']), 2.6, 4500)
+    base = low + s.bus['growl'] + s.bus['drums'] + .3 * wb
+    top = s.bus['horn'] + s.bus['fx'] + .3 * wt
+    return s, base, top
 
 # ---------- master ----------
 def bands(x):
@@ -395,7 +407,9 @@ def bands(x):
     tot = p.sum()
     return [p[(f >= a) & (f < b)].sum() / tot for a, b in [(0, 120), (120, 2000), (2000, 1e9)]]
 
-def master(x, target_db, balance, ceil=.74):
+def master(x, target_db, balance, ceil=.74, stems=()):
+    """With stems (which add up to x), also returns them through the same EQ, drive and limiter
+    gain curve, so their sum equals the mastered mix."""
     f = np.fft.rfftfreq(len(x), 1 / SR)
     hp = np.sqrt(f ** 8 / (f ** 8 + 45.0 ** 8))                   # circular 45 Hz high-pass
     X = np.fft.rfft(x, axis=0) * hp[:, None]
@@ -409,10 +423,16 @@ def master(x, target_db, balance, ceil=.74):
             z = ceil * np.tanh(y * drive / ceil)
             drive *= 10 ** (target_db / 20) / np.sqrt(np.mean(z ** 2))
         z = ceil * np.tanh(y * drive / ceil)
+        used = eq
         sh = np.array(bands(z))
         g *= (np.array(balance) / sh) ** .45
         g = np.clip(g / g[1], .15, 6.0)
-    return z
+    if not stems:
+        return z
+    u = y * drive
+    curve = np.divide(z, u, out=np.ones_like(z), where=np.abs(u) > 1e-9)
+    return z, [np.fft.irfft(np.fft.rfft(v, axis=0) * (hp * used)[:, None], len(v), axis=0) * drive * curve
+               for v in stems]
 
 SKETCHES = [('A-neon-run', neon_run, -14.5, (.25, .59, .16)),
             ('B-canyon-tension', canyon_tension, -15.5, (.25, .58, .17)),
@@ -422,12 +442,87 @@ SKETCHES = [('A-neon-run', neon_run, -14.5, (.25, .59, .16)),
 def db(v):
     return 20 * np.log10(v + 1e-12)
 
+CEIL = {'B': .56, 'D': .62}
+
+# ---------- game stems ----------
+GAME = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../peregrine/game/assets/music')
+# bars counted from 0: (where the full arrangement begins, loop start, loop end). Loop ends fall so that
+# the chord cycle carries on unbroken: A loops 4-bar cycles, B 8-bar cycles.
+LOOPS = {'a': (6, 8, 20), 'b': (5, 8, 16), 'c': (4, 4, 12), 'd': (1, 1, 8)}
+
+def decode(path):
+    raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).astype(float)
+
+def corr(a, b):
+    return np.corrcoef(a.ravel(), b.ravel())[0, 1]
+
+def render_stems():
+    """Run: python3 music_sketch.py stems. All four are built in the same order as the sketches (the
+    noise generator is shared), so the notes and noise are the approved ones."""
+    import json, resource, tempfile
+    os.makedirs(GAME, exist_ok=True)
+    tmp = tempfile.mkdtemp()
+    meta, total = {'sampleRate': SR, 'tracks': {}}, 0
+    for name, fn, target, bal in SKETCHES:
+        k = name[0].lower()
+        s, base, top = fn()
+        s.bus = None                                   # free the instrument buses before mastering
+        base, top = base.astype(np.float32), top.astype(np.float32)
+        mix = base + top
+        y, (yb, yt) = master(mix, target, bal, CEIL.get(name[0], .72), stems=(base, top))
+        trim = 1.0
+        while True:                                    # the same headroom trim as the approved render
+            wavfile.write(f'{tmp}/full.wav', SR, (y * trim).astype(np.float32))
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{tmp}/full.wav', '-codec:a',
+                            'libmp3lame', '-q:a', '3', f'{tmp}/full.mp3'], check=True)
+            if db(np.abs(decode(f'{tmp}/full.mp3')).max()) < -1.05:
+                break
+            trim *= 10 ** (-.25 / 20)
+        full = y * trim
+        approved = f'{OUT}/Starskull-music-{name}.wav'
+        ap = wavfile.read(approved)[1].astype(float) if os.path.exists(approved) else None
+        files, dec, peaks = {}, [], []
+        for part, v in (('base', yb * trim), ('top', yt * trim)):
+            fname = f'{k}_{part}.mp3'
+            wavfile.write(f'{tmp}/s.wav', SR, v.astype(np.float32))
+            subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{tmp}/s.wav', '-codec:a',
+                            'libmp3lame', '-b:a', '96k', f'{GAME}/{fname}'], check=True)
+            total += os.path.getsize(f'{GAME}/{fname}')
+            files[part] = fname
+            dec.append(decode(f'{GAME}/{fname}'))
+            peaks.append(db(np.abs(dec[-1]).max()))
+        assert len(yb) == s.bar * s.bars and len(yt) == len(yb)
+        both = dec[0][:len(full)] + dec[1][:len(full)]
+        fbar, ls, le = LOOPS[k]
+        sec = s.bar / SR
+        meta['tracks'][k] = {'name': name, 'bpm': round(60 * SR / s.spb, 3), 'beatsPerBar': 4,
+                             'barSamples': s.bar, 'barSeconds': round(sec, 6), 'totalBars': s.bars,
+                             'fullBar': fbar, 'fullStart': round(fbar * sec, 6),
+                             'loopStart': round(ls * sec, 6), 'loopEnd': round(le * sec, 6), 'files': files}
+        sizes = [os.path.getsize(f'{GAME}/{files[p]}') for p in ('base', 'top')]
+        print(f"{k}: bars {s.bars} ({len(yb)/SR:.3f} s) sizes {sizes} | float stems vs mix r={corr(yb*trim+yt*trim, full):.7f} "
+              f"max diff {np.abs(yb*trim+yt*trim-full).max():.2e} | mp3 sum vs mix r={corr(both, full):.6f} | "
+              f"vs approved wav r={corr(full, ap) if ap is not None else float('nan'):.6f} "
+              f"max diff {np.abs(full-ap).max() if ap is not None else float('nan'):.2e} | "
+              f"decoded lens {[len(d) for d in dec]} | peak base/top/sum {peaks[0]:.2f}/{peaks[1]:.2f}/{db(np.abs(both).max()):.2f} dBFS | "
+              f"loop {ls*sec:.4f}-{le*sec:.4f} s")
+        del base, top, mix, y, yb, yt, full, dec, both, s
+    with open(f'{GAME}/music.json', 'w') as f:
+        json.dump(meta, f, indent=1)
+    print('total mp3 bytes', total, '| peak memory MB', resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024)
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['stems']:
+        render_stems()
+        sys.exit()
     os.makedirs(OUT, exist_ok=True)
     print('file | sec | bars | peak dBFS (wav/mp3) | RMS dBFS | <120 | 120-2k | >2k | >3.8k | phone drop dB | NaN | side/mid dB | result')
     for name, fn, target, bal in SKETCHES:
-        s, mix = fn()
-        y = master(mix, target, bal, {'B': .56, 'D': .62}.get(name[0], .72))
+        s, base_bus, top_bus = fn()
+        mix = base_bus + top_bus
+        y = master(mix, target, bal, CEIL.get(name[0], .72))
         base = f'{OUT}/Starskull-music-{name}'
         while True:                                   # MP3 can overshoot: trim until the decode is under -1 dBFS
             wavfile.write(base + '.wav', SR, y.astype(np.float32))
