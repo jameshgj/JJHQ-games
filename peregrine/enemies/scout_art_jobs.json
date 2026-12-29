@@ -1,0 +1,56 @@
+[
+ {
+  "out": "/home/claude/work/gen/sc3_top.png",
+  "prompt": "Orthographic technical plan view from directly above. Colour in the grey 3D model of the first picture without moving any edge: a painted, finished robot fighter craft. Use only the surface material of the second picture: worn bright orange armour plates with chips and dark scratches, black panel lines, dark gunmetal ribs. The rounded bubble near the nose is smooth black glass, the long box on the spine is a dark slatted vent, the pod fronts and the engine barrels are dark gunmetal, small rows of pale yellow lights on the wings. Every part stays exactly where the grey model has it: the pointed oval body in the middle, straight wings, a straight cylinder pod on each wing tip, two straight cylinder engines at the tail. Plain black background, sharp game concept art, flat even lighting, perfectly symmetrical left and right, no text, no flames.",
+  "seed": 5,
+  "size": [
+   768,
+   768
+  ],
+  "steps": 4,
+  "refs": [
+   "/tmp/en/layout_top.png",
+   "/tmp/en/style.jpg"
+  ],
+  "ref_size": [
+   512,
+   512
+  ]
+ },
+ {
+  "out": "/home/claude/work/gen/sc3_under.png",
+  "prompt": "Orthographic technical plan view of the belly from directly below. Colour in the grey 3D model of the first picture without moving any edge: a painted, finished robot fighter craft. Use only the surface material of the second picture: worn bright orange armour plates with chips and dark scratches, black panel lines, dark gunmetal ribs. The belly has a wide dark gunmetal keel plate down the middle with recessed vents, pipes and square hatches, orange armour on both sides, two rows of small pale yellow lights along the keel, landing gear doors in the wings, dark gunmetal engine barrels. There is no cockpit, no window and no glass. Every part stays exactly where the grey model has it: the pointed oval body in the middle, straight wings, a straight cylinder pod on each wing tip, two straight cylinder engines at the tail. Plain black background, sharp game concept art, flat even lighting, perfectly symmetrical left and right, no text, no flames.",
+  "seed": 5,
+  "size": [
+   768,
+   768
+  ],
+  "steps": 4,
+  "refs": [
+   "/tmp/en/layout_under.png",
+   "/tmp/en/style.jpg"
+  ],
+  "ref_size": [
+   512,
+   512
+  ]
+ },
+ {
+  "out": "/home/claude/work/gen/sc3_rear.png",
+  "prompt": "Orthographic view straight from behind of the tail of the craft. Keep the exact outline, proportions and camera of the grey model in the first picture and turn it into the finished robot fighter craft in the style of the second picture: worn bright orange armour plates with chips and dark scratches, black panel lines, dark gunmetal trim and ribs, thick dark metal engine rings, small rows of glowing pale yellow lights along the edges. Two large round engine nozzles near the middle and one smaller round nozzle at each side, each a dark metal ring with a glowing orange ring inside and a blazing yellow-white core. Plain black background, sharp game concept art, even lighting, symmetrical left and right, no text, no exhaust flames.",
+  "seed": 11,
+  "size": [
+   768,
+   256
+  ],
+  "steps": 4,
+  "refs": [
+   "/tmp/en/layout_rear.png",
+   "/home/claude/work/gen/c_scout_rear.png"
+  ],
+  "ref_size": [
+   768,
+   256
+  ]
+ }
+]

@@ -20,3 +20,9 @@ The playable chase view:
 - Clips: `clip.mjs 0 10.6` with `chase_play_setup.js` and `chase_play_each.js` (round a pillar, over one, on edge through a gap); `clip.mjs 0 7.8` with `chase_clip_*.js` (a wing clipped, then lost). `window.__fly(seconds, autopilot)` starts the chase flight for any other scene.
 - `node peregrine/tests/rock_test.mjs`: the canyon's loose rock. Every block's drawn corners against the shape the ship hits, both ways; both gaps measured, flown on edge and refused wings level; the whole level on the autopilot; a group shot to pieces. Exit code 1 on failure.
 - Clip: `clip.mjs 0 10.2` with `rock_flight_*.js` (close past fallen blocks, along the right wall, on edge through the second gap). The older `chase_play_*.js` was written for the pillars and no longer fits the level.
+
+The enemy flights of the chase view:
+
+- `node peregrine/tests/enemy_test.mjs`: speed, bank against the path, clearance from rock with six different players, the order of the moves, the gun run against a steady, a drifting and a breaking player, a kill, the edge marks and the whole level. Exit code 1 on failure.
+- Clip of both flights: `clip.mjs 0 30.6` with `enemy_clip_setup.js` and `enemy_clip_each.js` (prints each change of move). Eight attitudes of the scout: `clip.mjs 0 0.3` with `scout_sheet_*.js` (skip the first frame).
+- Rebuild the scout: `enemies/scout_mesh.py` (mesh, views, art). `enemies/scout_art_jobs.json` holds the picture jobs; its two reference paths under /tmp are the plain renders from `views` and a small crop of painted armour, used so that the generator copies the paint and not the pose.
