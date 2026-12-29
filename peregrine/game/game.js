@@ -63,26 +63,30 @@ const Snd=(function(){
 // ------------------------------------------------------------------ level one
 // The cast: three robot fighters and the glass skull. size is the sprite frame in metres; eng are the nozzles
 // (x, y behind the centre), eye is how far ahead the sensor lens sits, tip is the wingtip light (x, y).
-const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.75,1.55,4.45],[.75,1.55,4.45]],eye:3.3,tip:[5.0,.9,2.6]},
-  scout:{size:14.5,r:4.4,hp:10,score:150,gain:.68,gen:1,col:[1,.48,.06],eng:[[-1.93,-.97,-2.79,0],[2.08,-.98,-2.8,0]],eye:2.8,tip:[5.75,.76,2.18]},
-  diver:{size:16.9,r:4.0,hp:4,score:120,gain:.85,gen:1,col:[.45,.25,1],eng:[[-2.2,1.65,4.7],[2.2,1.65,4.7]],eye:3.6,tip:[6.24,.91,2.6]},
+const FOE={dart:{size:16.25,r:4.0,hp:6,score:100,gain:.8,gen:1,col:[1,.10,.04],eng:[[-.75,1.55,4.45],[.75,1.55,4.45]],eye:3.3,tip:[5.0,.9,2.6],rear:[[-1.7,-5.3],[1.7,-5.3]]},
+  scout:{size:14.5,r:4.4,hp:10,score:150,gain:.68,gen:1,col:[1,.48,.06],eng:[[-1.93,-.97,-2.79,0],[2.08,-.98,-2.8,0]],eye:2.8,tip:[5.75,.76,2.18],rear:[[-1.75,-4.4],[1.75,-4.4]]},
+  diver:{size:16.9,r:4.0,hp:4,score:120,gain:.85,gen:1,col:[.45,.25,1],eng:[[-2.2,1.65,4.7],[2.2,1.65,4.7]],eye:3.6,tip:[6.24,.91,2.6],rear:[[-1.86,-5.6],[1.86,-5.6]]},
   skull:{size:42,r:10.5,hp:520,score:2500,gain:.75,gen:1,col:[1,.05,.03],eng:[],eye:0,tip:[0,0]}};
-function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0},o);
-  e.type=e.type||(e.heavy?'skull':e.kind==='hold'?'scout':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
+function spawn(o){ const e=Object.assign({kind:'weave',x:0,y:690,z:A+R(.2,1.3),x0:0,amp:6,om:1.6,ph:R(0,6.28),hold:64,life:8,dir:1,t:0,px:0,vx:0,flash:0,fire:R(1.0,2.2),heavy:false,drop:false,jaw:0,charge:0,jawHold:0,st:0,from:'ahead',out:'away',va:0,dir:1},o);
+  e.type=e.type||(e.heavy?'skull':e.kind==='dive'?'diver':'dart');const F=FOE[e.type];
+  if(e.kind==='run'){ if(e.from==='behind'){e.y=-44;} else if(e.from==='drop'){e.y=e.hold+70;e.z=A+44;e.xt=e.x0;e.x0=e.dir*34;} else e.y=330; }   // runners arrive from behind you, over a wall, or as slower traffic ahead
   if(e.hp==null)e.hp=F.hp;if(e.r==null)e.r=F.r;if(e.size==null)e.size=F.size;if(e.score==null)e.score=F.score;
   e.x=e.x0+e.amp*Math.sin(e.ph);e.px=e.x;e.max=e.hp;G.en.push(e);return e; }
 function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   [[1.2,'WAVE 1'],[7.6,'WAVE 2'],[15,'WAVE 3'],[25.4,'WAVE 4'],[33,'WAVE 5'],[43.4,'WAVE 6']].forEach(w=>at(w[0],()=>banner(w[1])));
-  for(let i=0;i<5;i++)at(1.6+i*.6,()=>spawn({x0:0,amp:8,om:1.5,ph:0,fire:99}));                                   // 1 first contact: a slow weave, no return fire
-  for(let i=0;i<4;i++){at(8+i*.65,()=>spawn({x0:-7,amp:3.5,om:2.0,ph:0,fire:R(2,4)}));at(8.3+i*.65,()=>spawn({x0:7,amp:3.5,om:2.0,ph:3.14,fire:R(2,4),drop:i===3}));}   // 2 two columns
-  for(let i=0;i<5;i++)at(15.5+Math.abs(i-2)*.25,()=>spawn({kind:'hold',x0:(i-2)*5.4,hold:44+Math.abs(i-2)*11,amp:2.2,om:1.2,life:9,fire:1.2+i*.35}));      // 3 a wall that stops and shoots
-  for(let i=0;i<7;i++)at(26+i*.7,()=>spawn({kind:'dive',x0:(i%2?1:-1)*(4+3*(i%3)),amp:1.5,om:3,hp:3,fire:99,drop:i===6}));    // 4 divers come straight for you
-  for(let i=0;i<5;i++)at(33.5+i*.6,()=>spawn({x0:R(-3,3),amp:9,om:1.9,ph:i*.9,fire:R(1.5,3)}));                   // 5 a wide weave with two gunners behind
-  at(34,()=>spawn({kind:'hold',x0:-8,hold:78,amp:2,life:9}));at(34,()=>spawn({kind:'hold',x0:8,hold:78,amp:2,life:9}));
-  for(let i=0;i<10;i++)at(44+i*.5,()=>spawn({x0:(i%2?1:-1)*(2+i*.8),amp:4,om:2.2,ph:i,fire:R(1.5,3.5),drop:i===9}));   // 6 the big one, in two arcs
-  for(let i=0;i<4;i++)at(50+i*.8,()=>spawn({kind:'dive',x0:(i-1.5)*5,amp:1,om:3,hp:3,fire:99}));
-  const sweep=(t,dir,hold)=>at(t,()=>spawn({kind:'sweep',dir,x0:-dir*27,y:hold,hold,amp:0,fire:R(.8,1.6),hp:6}));
-  sweep(12,1,34);sweep(19.5,-1,30);sweep(21,1,52);sweep(29,-1,40);sweep(30.5,1,26);sweep(38,1,46);sweep(39.5,-1,30);sweep(47,-1,36);sweep(48,1,54);sweep(53,1,30);
+  // Every craft flies nose-first, always.  'run' craft share your heading and are seen from the tail: they hold ahead of you and
+  // shoot back.  'pass' and 'dive' craft come the other way, nose toward you, and never stop.
+  const run=(t,o)=>at(t,()=>spawn(Object.assign({kind:'run',amp:3,om:1.4,life:7,hold:70},o)));
+  const pass=(t,o)=>at(t,()=>spawn(Object.assign({kind:'pass',amp:2.5,om:2.4,fire:R(.2,.7)},o)));
+  for(let i=0;i<5;i++)run(1.4+i*.5,{x0:(i-2)*4.6,hold:58+Math.abs(i-2)*13,amp:2.5,ph:i,fire:99,life:6.5});                 // 1 first contact: slow traffic you catch up with. It does not shoot
+  for(let i=0;i<4;i++){pass(7.4+i*.45,{x0:-7,ph:0});pass(7.6+i*.45,{x0:7,ph:3.14,drop:i===3});}                                // 2 two columns, head-on
+  for(let i=0;i<5;i++)run(14.6+i*.45,{type:'scout',from:'drop',dir:i%2?1:-1,x0:(i-2)*5.2,hold:46+Math.abs(i-2)*12,hp:10,life:9,fire:1.4+i*.3,out:'break'});   // 3 gunners drop in over the canyon walls
+  for(let i=0;i<7;i++)at(24.6+i*.7,()=>spawn({kind:'dive',x0:(i%2?1:-1)*(3+2*(i%3)),amp:1.2,om:3,hp:3,fire:99,drop:i===6}));    // 4 divers come straight down the canyon at you
+  for(let i=0;i<5;i++)run(32.4+i*.55,{from:'behind',dir:i%2?1:-1,x0:(i%2?1:-1)*(5+i),hold:52+i*9,ph:i*.9,fire:R(1.6,3),life:8});   // 5 a flight overtakes you and turns its tail guns on you
+  run(34,{type:'scout',from:'drop',dir:-1,x0:-6,hold:84,hp:10,life:9,out:'break'});run(34.4,{type:'scout',from:'drop',dir:1,x0:6,hold:84,hp:10,life:9,out:'break'});
+  for(let i=0;i<10;i++)pass(43+i*.42,{x0:(i%2?1:-1)*(2+i*.7),ph:i,drop:i===9});                                              // 6 the big one: head-on in two arcs, then divers
+  for(let i=0;i<4;i++)at(49+i*.8,()=>spawn({kind:'dive',x0:(i-1.5)*4.5,amp:1,om:3,hp:3,fire:99}));
+  [[11,1],[19.5,-1],[21.5,1],[29,-1],[30.5,1],[38.5,1],[40,-1],[47,-1],[52,1]].forEach((q,k)=>run(q[0],{from:'behind',dir:q[1],x0:q[1]*8,hold:40+(k%3)*16,fire:R(.9,1.7),life:6,out:k%2?'break':'away'}));   // singles that slip past you
   at(57,()=>{toast('GLASS SKULL INBOUND',3);Snd.warn();Snd.heat(1);});
   at(59.5,()=>{G.boss=spawn({kind:'heavy',heavy:true,x0:0,amp:0,hold:74,fire:2.2,z:A+9});});
   at(63,()=>tell('skull','The crystal skull in the British Museum is real rock crystal: clear quartz. It was cut on spinning wheels, probably in the 1800s.'));
@@ -149,6 +153,8 @@ function hurt(){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;
   for(let i=0;i<12;i++)spark(h.x,h.y,h.z,R(-26,26),R(-30,10),R(-8,22),R(.3,.7),.08,1,.8,.5,2.5);
   if(G.hull<=0){h.alive=false;boom(h.x,h.y,h.z,2.2);Snd.boom(true);G.endT=G.t+1.8;Snd.music(false);} }
 
+function crash(){ const h=G.hero;if(!h.alive)return;G.hull=0;G.shield=0;h.alive=false;boom(h.x,h.y,h.z,2.6);flash(h.x,h.y+2,A,22,90,.5,3,1,.8,.5,2.4);
+  Snd.boom(true);G.shake=.7;G.endT=G.t+1.8;Snd.music(false);toast('You flew into rock. The ship is lost.',3); }
 // ------------------------------------------------------------------ terrain
 // The level's relief is one long strip of heights, built once from the description below and shared by the picture
 // (engine.js draws it) and the rules (you can fly into it).  Along the strip: open mare with a few house-sized rocks,
@@ -207,10 +213,11 @@ function update(dt){
     h.vy+=((h.y-oy)/Math.max(dt,1e-4)-h.vy)*(1-Math.exp(-dt/.14));
     const vx=(h.x-ox)/Math.max(dt,1e-4);h.vx+=(vx-h.vx)*(1-Math.exp(-dt/.09));
     h.bank+=(clamp(h.vx*1.9,-36,36)-h.bank)*(1-Math.exp(-dt/.10));
-    { const gs=TS()+h.y,hl=trkH(h.x-2.6,gs),hr=trkH(h.x+2.6,gs),hf=trkH(h.x,gs+3);
-      if(Math.max(hl,hr,hf)>A-1.8){ const dir=hl>hr?1:hl<hr?-1:(canyonAt(gs).c>h.x?1:-1);       // rock is solid: it shoves you toward open ground and costs a shield cell
+    { const gs=TS()+h.y,hl=trkH(h.x-2.6,gs),hr=trkH(h.x+2.6,gs),hc=Math.max(trkH(h.x,gs),trkH(h.x,gs+2.5));
+      if(hc>A-1.8)crash();                                                                        // rock dead ahead of the nose: the ship is lost and the level starts again
+      else if(Math.max(hl,hr)>A-1.8){ const dir=hl>hr?1:-1;                                         // a wingtip on rock: it shoves you toward open ground and costs a shield cell
         h.x+=dir*26*dt;h.tx=clamp(h.x+dir*5,-BX,BX);if(E){const p=E.project(h.tx,h.ty,A);sxT=p[0];syT=p[1];}
-        if(G.inv<=0&&G.over<=0){ hurt();flash(h.x-dir*3,h.y+1,A,5,30,.3,1,1,.85,.6,2);for(let k=0;k<10;k++)spark(h.x-dir*3,h.y,A,R(-10,10)+dir*14,R(-20,30),R(4,16),R(.5,1.1),.5,.8,.75,.7,1.5);G.shake=Math.max(G.shake,.3);tell('rock','Rock is solid. Steer round the stacks and stay off the canyon walls.'); } } }
+        if(G.inv<=0&&G.over<=0){ hurt();flash(h.x-dir*3,h.y+1,A,5,30,.3,1,1,.85,.6,2);for(let k=0;k<10;k++)spark(h.x-dir*3,h.y,A,R(-10,10)+dir*14,R(-20,30),R(4,16),R(.5,1.1),.5,.8,.75,.7,1.5);G.shake=Math.max(G.shake,.3);tell('rock','Rock is solid. A wingtip on it costs shield. Fly into it nose-first and the ship is lost.'); } } }
     h.fire-=dt;
     if((G.firing||G.auto)&&h.fire<=0){ h.fire=G.rapid?.075:.12;const d=G.pow>=2?2:1,sh=(x_,y_,vx,d_)=>{G.sh.push({x:x_,y:y_,py:y_,y0:h.y,vx,d:d_});G.fired++;};
       for(let g=-1;g<=1;g+=2){const gx=h.x+g*2.62;sh(gx,h.y+3.3,0,d);flash(gx,h.y+3.6,A+.2,1.9+.4*d,0,.06,2,.45,.85,1,2.6);}
@@ -230,24 +237,31 @@ function update(dt){
   // the enemy
   for(let i=G.en.length-1;i>=0;i--){ const e=G.en[i];
     if(e.hp<=0){kill(e);G.en.splice(i,1);continue;}
-    e.t+=dt;e.flash=Math.max(0,e.flash-dt);let vy;
-    if(e.kind==='sweep'){vy=0;e.x0+=e.dir*10.5*dt;e.y=e.hold+5*Math.sin(e.t*1.3+e.ph);}
-    else if(e.y>130)vy=-(110+(e.y-130)*1.3);                                   // in from the horizon fast, slowing as it arrives
-    else if(e.kind==='weave')vy=e.y>30?-17:-70;
-    else if(e.kind==='dive'){vy=-52;e.x0+=clamp(h.x-e.x0,-7*dt,7*dt);}
-    else if(e.kind==='leave')vy=-84;
-    else { vy=-clamp((e.y-e.hold)*1.3,0,60);if(e.y<e.hold+3){e.life-=dt;if(!e.heavy&&e.life<0)e.kind='leave';}
-      if(e.heavy)e.x0=7*Math.sin(e.t*.45); }
-    e.y+=vy*dt;e.px=e.x;e.x=e.x0+e.amp*Math.sin(e.om*e.t+e.ph);{const q=laneAt(TS()+e.y);e.x=clamp(e.x,q[0],q[1]);}e.vx=(e.x-e.px)/Math.max(dt,1e-4);
-    if(e.y<128&&e.y>22&&Math.abs(e.x)<17&&h.alive){ e.fire-=dt;
+    e.t+=dt;e.flash=Math.max(0,e.flash-dt);let vy=0,free=false;
+    if(e.heavy){ vy=e.y>130?-(110+(e.y-130)*1.3):-clamp((e.y-e.hold)*1.3,0,60);e.x0=7*Math.sin(e.t*.45); }
+    else if(e.kind==='run'){                                                   // same heading as you: its speed over the ground is yours plus vy, and never backwards
+      if(e.st===0){ if(e.from==='behind')vy=clamp((e.hold-e.y)*1.15,12,48);
+        else if(e.from==='drop'){ vy=-clamp((e.y-e.hold)*1.1,4,46);e.x0+=(e.xt-e.x0)*(1-Math.exp(-dt/.55));e.z+=(A+.8-e.z)*(1-Math.exp(-dt/.5));free=e.z>A+7; }
+        else vy=-clamp((e.y-e.hold)*.8,10,50);
+        if(Math.abs(e.y-e.hold)<5&&e.z<A+3)e.st=1; }
+      else if(e.st===1){ vy=7*Math.sin(e.t*.9+e.ph);e.life-=dt;if(e.life<0){e.st=2;e.va=0;} }
+      else if(e.out==='break'){ e.va+=dt;vy=10+16*e.va;e.x0+=e.dir*(6+52*e.va)*dt;e.z+=(4+34*e.va)*dt;free=true; }   // it banks away and climbs out over the wall
+      else { e.va+=dt;vy=10+70*e.va; } }                                       // or lights its engines and leaves you behind
+    else { vy=-(e.kind==='dive'?150:128)-(e.y>320?70:0);                          // head-on: closing at your speed plus its own
+      if(e.kind==='dive'&&e.y<300)e.x0+=clamp(h.x-e.x0,-15*dt,15*dt); }
+    e.y+=vy*dt;
+    if(!e.heavy&&!free){ const q=laneAt(TS()+e.y+18),am=Math.min(e.amp,Math.max(0,(q[1]-q[0])/2-1));e.ampE=am;            // it reads the canyon ahead and eases over; it is never snapped sideways
+      e.x0+=clamp(clamp(e.x0,q[0]+am+.5,q[1]-am-.5)-e.x0,-20*dt,20*dt); }
+    e.px=e.x;e.x=e.x0+(e.heavy?e.amp:(free?0:(e.ampE==null?e.amp:e.ampE)))*Math.sin(e.om*e.t+e.ph);e.vx=(e.x-e.px)/Math.max(dt,1e-4);
+    if((e.kind==='pass'?e.y<270&&e.y>60:e.kind==='run'?e.st===1:e.y<128&&e.y>22)&&Math.abs(e.x)<17&&h.alive){ e.fire-=dt;
       if(e.fire<=0){ if(e.heavy){ const m=(e.shots=(e.shots||0)+1)%4;
             if(m===3){e.charge=.8;e.fire=2.4;Snd.charge();}                 // the jaw drops and the mouth lights: the wide volley follows
             else{eshot(e,-7,-6,1);eshot(e,0,0,1);eshot(e,7,6,1);Snd.shot();e.fire=e.hp<e.max*.4?.85:1.15;} }
-        else{eshot(e,0);e.fire=e.kind==='hold'||e.kind==='sweep'?R(1.4,2.1):R(2.4,4.2);} } }
+        else{eshot(e,0);e.fire=e.kind==='run'?R(1.5,2.4):R(2.4,4.2);} } }
     if(e.heavy){ if(e.charge>0){e.charge-=dt;if(e.charge<=0&&h.alive){const n=e.hp<e.max*.4?3:2;for(let a=-n;a<=n;a++)eshot(e,a*8,0);e.jawHold=.3;G.shake=Math.max(G.shake,.1);Snd.boom(false);}}
       if(e.jawHold>0)e.jawHold-=dt;e.jaw+=((e.charge>0||e.jawHold>0?1:0)-e.jaw)*(1-Math.exp(-dt/.13)); }
-    if(h.alive&&(G.inv<=0||G.over>0)){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){ if(G.over>0){if(!e.heavy){e.hp=0;G.score+=500;}}else{hurt();if(!e.heavy)e.hp=0;} } }
-    if(e.y<-34||Math.abs(e.x)>34){G.en.splice(i,1);if(e.y<-34&&G.comboT>0){G.mult=1;G.comboT=0;}} }
+    if(h.alive&&(G.inv<=0||G.over>0)&&!(e.kind==='run'&&e.st!==1)&&e.z<A+6){ const dx=e.x-h.x,dy=e.y-h.y,rr=e.r+2.2;if(dx*dx+dy*dy<rr*rr){ if(G.over>0){if(!e.heavy){e.hp=0;G.score+=500;}}else{hurt();if(!e.heavy)e.hp=0;} } }
+    if(e.y<-46||e.y>760||Math.abs(e.x)>64||e.z>A+70){G.en.splice(i,1);if(e.y<-46&&e.kind!=='run'&&G.comboT>0){G.mult=1;G.comboT=0;}} }
   // their rounds: green tracer, slow enough to read and dodge
   for(let i=G.es.length-1;i>=0;i--){ const s=G.es[i];s.x+=s.vx*dt;s.y+=s.vy*dt;
     if(s.y<-26||Math.abs(s.x)>40){G.es.splice(i,1);continue;}
@@ -326,12 +340,16 @@ function draw(){
       if(e.jaw>.05)E.glow(e.x,e.y-12,e.z-6.7,13*e.jaw,.8,0,1,1,.32,.06,2.2*e.jaw);                         // the charge behind the teeth
       if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-15;d.half=12;d.hero=false;d.aspect=1;sh.push(d);}
       continue; }
-    s.tex=foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=F.gen?clamp(-e.vx*.3,-5,5):clamp(-e.vx*.9,-14,14);s.bank=F.gen?clamp(-e.vx*2.2,-35,35):0;s.gain=F.gain;s.alpha=1;s.add=e.flash>0?.9:0;sp.push(s);
-    if(ns<12&&e.y<420){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=e.z-1.2;d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
-    for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1],ez=e.z+(g[2]==null?.1:g[2]);                                                    // engines burn behind them, seen past the airframe
-      if(g[3]!==0)E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }                  // a third number lifts the engine to where a generated sprite shows it
-    if(!F.gen||e.y>150)E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                       // its lamp shows as a point of light long before the craft does
-    if(e.y<170){ const tz=e.z+(F.tip[2]||0);E.glow(e.x+F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,.04,1,.22,1.5); } }   // wingtip lights: red on its left, green on its right
+    const rear=e.kind==='run',bk=clamp(-e.vx*2.3,-42,42);
+    s.tex=rear?e.type+'_rear.png':foeTex(e);s.x=e.x;s.y=e.y;s.z=e.z;s.size=e.size;s.roll=clamp(-e.vx*.3,-6,6);s.bank=bk;s.bankK=.8;s.gain=F.gain;s.alpha=clamp(e.t*2.2,0,1);s.add=e.flash>0?.9:0;sp.push(s);
+    if(ns<12&&e.y<420&&e.y>-30){const d=shp[ns++];d.x=e.x;d.y=e.y;d.alt=Math.max(1,e.z-1.2-trkH(e.x,TS()+e.y));d.half=e.size*.27;d.hero=false;d.aspect=1;sh.push(d);}
+    if(rear){ const cb=Math.cos(bk*.01745),sb=Math.sin(bk*.01745),fl=1+.12*Math.sin(G.t*41+e.ph*7);                 // seen from the tail: its nozzles face you, and their plumes trail toward you
+      for(const g of F.rear){ const u=g[1]+g[0]*sb*.8,ex=e.x+g[0]*cb,ey=e.y+u*.329-.4,ez=e.z+u*.944;
+        E.rib(ex,ey,ez,ex,ey-4.6*fl,ez-.35,.62,1,c[0],c[1],c[2],1.5*fl);E.glow(ex,ey-.1,ez,2.3,1,0,2,c[0]*.6+.4,c[1]*.6+.4,c[2]*.6+.4,1.1*fl); } }
+    else { for(const g of F.eng){ const ex=e.x+g[0],ey=e.y+g[1],ez=e.z+(g[2]==null?.1:g[2]);                              // nose toward you: engines burn behind it, seen past the airframe
+        if(g[3]!==0)E.rib(ex,ey,ez,ex,ey+3.4,ez,.75,1,c[0],c[1],c[2],.9);E.glow(ex,ey,ez,2.6,1,0,1,c[0],c[1],c[2],.8); }
+      if(e.y>150)E.glow(e.x,e.y-F.eye,e.z+.7,.9+e.y*.004,1,0,1,c[0],c[1],c[2],1.0);                                         // its lamp shows as a point of light long before the craft does
+      if(e.y<170){ const tz=e.z+(F.tip[2]||0);E.glow(e.x+F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,1,.04,.02,1.5);E.glow(e.x-F.tip[0],e.y+F.tip[1],tz,.8,1,0,1,.04,1,.22,1.5); } } }   // wingtip lights: red on its left, green on its right
   for(const s of G.sh){const f=clamp((132-(s.y-s.y0))/24,0,1),t0=Math.max(s.y-30,s.y0+3.4),tx=s.x-s.vx*(s.y-t0)/420,w=s.d>1?1.5:1;      // laser bolts: white-hot core in a cyan sheath, heavier at higher power
     E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.50*w,2,.10,.55,1,1.6*f);E.rib(tx,t0,A+.2,s.x,s.y,A+.22,.12*w,2,.75,.95,1,9.0*f);}
   if(h.alive){ const fl=G.shFl*2.6;
@@ -475,7 +493,7 @@ async function boot(saved){
     layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
     const meta=await (await fetch('assets/meta.json')).json();
     const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png'];
-    for(const t of ['dart','scout','diver'])for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');
+    for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
     await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,ground:{gain:.205,dNear:4},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
   }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
   buildTrack();E.setTrack(TRK);
