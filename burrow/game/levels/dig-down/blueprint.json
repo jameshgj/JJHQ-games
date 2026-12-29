@@ -1,0 +1,40 @@
+{
+  "name": "Dig Down",
+  "kicker": "Lesson 1",
+  "start": "Ten lemmings are out on the snow. Dig a way down and bring eight to the red door.",
+  "allHome": "Eight are home.",
+  "lostHint": " Dig where there is plain snow, with no ice or stone under it.",
+  "fact": "",
+  "total": 10,
+  "need": 8,
+  "jobs": {"dig": 3},
+  "spawn": {"x": 110, "y": 300, "dir": 1},
+  "door": {"x": 390, "y": 875},
+  "teaches": "Dig goes straight down. Ice and stone cannot be dug.",
+  "solution": [
+    {"text": "Dig on the plain snow between the two pieces of ice.", "at": [265, 282]},
+    {"text": "In the gallery, dig again in the gap in the stone.", "at": [370, 418]},
+    {"text": "The band walks down the ledges to the door.", "at": [180, 708]}
+  ],
+  "labels": {"ice": [145, 358], "snow": [372, 358], "soil": [145, 660]},
+  "shapes": [
+    {"mat": "snow", "band": [0, 480], "top": 300, "bottom": 495},
+    {"mat": "soil", "band": [0, 480], "top": [[0, 478], [480, 478]], "bottom": 1040, "wobble": [7, 0]},
+    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
+
+    {"mat": "snow", "poly": [[35, 300], [37, 272], [46, 264], [60, 264], [68, 272], [70, 300]]},
+    {"mat": "snow", "poly": [[405, 300], [407, 272], [415, 264], [431, 264], [439, 272], [441, 300]]},
+
+    {"mat": "ice", "poly": [[62, 312], [72, 304], [226, 304], [232, 316], [222, 332], [80, 334]]},
+    {"mat": "ice", "poly": [[298, 316], [304, 304], [406, 304], [418, 314], [402, 332], [310, 332]]},
+
+    {"mat": "air", "band": [40, 440], "top": [[40, 389], [56, 377], [424, 377], [440, 389]], "bottom": 440, "wobble": [3, 0]},
+
+    {"mat": "stone", "poly": [[30, 444], [334, 444], [338, 454], [330, 469], [30, 469]]},
+    {"mat": "stone", "poly": [[406, 444], [450, 444], [450, 469], [410, 469], [402, 456]]},
+
+    {"mat": "air", "band": [40, 440], "top": 503, "bottom": 875, "wobble": [3, 0]},
+    {"mat": "soil", "poly": [[250, 585], [440, 585], [440, 615], [262, 615], [250, 603]]},
+    {"mat": "soil", "poly": [[40, 730], [330, 730], [330, 748], [318, 760], [40, 760]]}
+  ]
+}

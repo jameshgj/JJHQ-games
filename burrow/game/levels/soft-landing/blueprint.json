@@ -1,0 +1,37 @@
+{
+  "name": "Soft Landing",
+  "kicker": "Lesson 3",
+  "start": "It is a long way down. Float some, dig a slope for the rest, and bring seven home.",
+  "allHome": "Seven are home.",
+  "lostHint": " Guard the edge, and start the slope well back from it, clear of the ice.",
+  "fact": "",
+  "total": 10,
+  "need": 7,
+  "jobs": {"glide": 3, "slant": 1, "guard": 1},
+  "spawn": {"x": 60, "y": 300, "dir": 1},
+  "door": {"x": 360, "y": 870},
+  "teaches": "Glide floats down a big drop. Slant makes a slope the others can walk. Where you start it matters.",
+  "solution": [
+    {"text": "Give the first three a glider. They float down.", "at": [368, 420]},
+    {"text": "Make the next one a guard near the edge.", "at": [288, 262]},
+    {"text": "Start a slant here: it comes out low, above the ledge. Further back it hits the ice.", "at": [130, 262]},
+    {"text": "Everyone walks out, drops safely and goes on to the door.", "at": [250, 838]}
+  ],
+  "labels": {"snow": [90, 590], "ice": [212, 528]},
+  "shapes": [
+    {"mat": "snow", "band": [0, 480], "top": 300, "bottom": 710},
+    {"mat": "soil", "band": [0, 480], "top": 690, "bottom": 1040, "wobble": [7, 0]},
+    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
+    {"mat": "snow", "poly": [[0, 300], [0, 258], [24, 258], [34, 268], [36, 300]]},
+    {"mat": "snow", "poly": [[450, 300], [452, 222], [462, 212], [480, 212], [480, 300]]},
+
+    {"mat": "air", "rect": [330, 290, 450, 650]},
+    {"mat": "snow", "poly": [[330, 620], [400, 620], [400, 638], [388, 650], [330, 650]]},
+    {"mat": "ice", "poly": [[150, 482], [164, 470], [262, 470], [274, 482], [262, 496], [166, 496]]},
+
+    {"mat": "air", "band": [40, 450], "top": 650, "bottom": 750},
+    {"mat": "soil", "poly": [[90, 750], [450, 750], [450, 780], [100, 780], [90, 768]]},
+    {"mat": "air", "band": [40, 450], "top": 780, "bottom": 870, "wobble": [3, 0]},
+    {"mat": "air", "rect": [40, 750, 90, 782]}
+  ]
+}

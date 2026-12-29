@@ -1,6 +1,6 @@
 # Critter Escape: the one-page brief
 
-Read this first, every time: at the start of a session, after a long chat has been condensed, and before any helper starts work. It is the short version. `STATUS.md` in this folder has the detail, and `../README.md` has the working rules, lessons and tools shared by all the games. Open those only for the part you are working on.
+Read this straight after `../COMMAND-CENTRE.md`, every time: at the start of a session, after a long chat has been condensed, and before any helper starts work. It is the short version. `STATUS.md` in this folder has the detail, and `../README.md` has the working rules, lessons and tools shared by all the games. Open those only for the part you are working on.
 
 Keep it to one page. Update it in the same commit as any decision.
 
@@ -41,11 +41,12 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 
 ## In hand
 
-- Two helpers are at work, in the workspace until reviewed: a solver that proves and scores a level; and a blueprint tool that turns a short level description into a sketch and a plain playable version, with drafts of three teaching levels.
-- Next: the three level sketches to James for his yes, then render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Three teaching levels are drafted with it: Dig Down, Stand Guard and Soft Landing (`mocks/41`). Each plays its own solution. Soft Landing can be won with the slant alone, so it is being reworked. A helper is still building the solver that proves and scores a level.
+- Next: score the drafts with the solver, get James's yes on the sketches, render the agreed ones; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
 
 ## Waiting on James
 
+- A yes on the teaching-level sketches (`mocks/41`), sent 2026-12-29.
 - Later seasons. Sketch put to him: Pond (ducklings), Desert (a small night burrower, with snakes), Meadow (rabbits), Savanna (meerkats). Placeholders only; no research done.
 - Keep the chase view as a short run between seasons, rather than a second game?
 - May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no.

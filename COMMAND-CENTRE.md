@@ -1,0 +1,98 @@
+# JJHQ game studio: command centre
+
+Version 1 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
+
+Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
+
+## 1. Who does what
+
+- **James** owns the games. He decides the look, the scope and every release. He is usually on his phone, so replies are short and results come early. He is brought in only for a decision or for something to look at.
+- **The coordinating chat** runs the studio (James's words: the CEO of game development). It keeps this file, the release plan and the shared toolkit in order, reads every game's brief, and settles questions that touch more than one game. Its job is to get the games released. It does not do another chat's game work, and it expects to be told when it is wrong: this file is meant to change.
+- **A game chat** manages one game: its folder, its brief and status, its helpers and its checks. One game, one owning chat.
+- **Helpers** are sub-agents on cheaper models that a game chat starts for one job each.
+
+## 2. Rules that hold for every game
+
+1. Mock-ups first. Nothing new is built until James has seen a mock-up and said yes. Fixing what he asked to be fixed needs no mock-up.
+2. Real research first, with sources. Look at real photographs before modelling anything real. Each game teaches something true (wildlife, real places), and no fact is invented.
+3. Original games: our own names, characters, art, levels and music. Other games are studied for how they play, never copied.
+4. `main` is the live site. Nothing goes there without James's go-ahead for that release. This `studio` branch is kept current without asking. Push with git from the command line.
+5. The repository is public: no personal details in it. His name or handle is never sent to outside sites.
+6. The top model manages; cheaper models do the work; the manager checks it. Token cost is his priority.
+7. One chat per game. Never ask him to start a new chat or to carry things between chats. The app condenses a long chat by itself, and the notes here are the memory.
+8. Do not make him approve routine things. Web reading is done in the main session, because a helper's web reading raises permission prompts on his phone. Nobody answers a permission prompt for him.
+9. Keep the work moving while he is away. Come to him with a result or a decision, not with a progress report.
+
+## 3. How a game chat works
+
+- The loop: plan the next milestone, mock it up, get James's yes, brief helpers, check their work, record it here, show James.
+- The manager's own steps are the main cost, because each one re-reads the whole chat. So: few steps, several jobs in one command, small outputs. Long reading, coding, testing and summarising go to helpers. A small job the manager already holds everything for is cheaper to do than to brief.
+- A helper's brief stands alone. It points at the game's `BRIEF.md`, names the one folder the helper may write in, uses local files only, lists the checks the helper must run, and fixes a short report format. Helpers run one heavy process at a time, never push, and never touch `main`.
+- A helper's report is a claim, not a fact. Before it reaches James as fact, the manager re-runs a check, has a second helper confirm it with line numbers, or reads the evidence. The notes say who checked what.
+- Which model: the top model manages, designs and judges. A mid model codes, builds levels and reads code. The smallest does inventories and plain summaries.
+- A helper finishing wakes the chat. Check its work then and start the next job, without waiting for James.
+- Show James pictures, clips and playable pages. Judge anything that moves as a clip, never from a still.
+
+## 4. Memory: what lives where
+
+Read in this order, and only as far as the job needs:
+
+1. `COMMAND-CENTRE.md`: how the studio runs.
+2. `<game>/BRIEF.md`: one page. What the game is, James's decisions, where it stands, what is in hand, what is waiting on him.
+3. `<game>/STATUS.md`: the detail and the history of decisions.
+4. `<game>/reference/`: research with sources. `reference/unchecked/` holds helper notes nobody has verified.
+5. `<game>/mocks/`: every mock-up shown to James, numbered.
+6. `toolkit/`: tools shared by all games, listed in `toolkit/INDEX.md`. `README.md` says how to set them up.
+
+Every decision is written down in the same step it is made, and the brief is updated in the same commit. At each milestone a helper on a cheap model re-reads the game's notes and reports what the brief has wrong or missing. A chat's own memory is never the record.
+
+## 5. Working together
+
+- Git: `git pull --rebase origin studio` before every commit. Small commits whose message starts with the game's name. Author `Claude <noreply@anthropic.com>`. Never force-push.
+- Ownership: a chat writes in its own game folder. In this file a game chat may edit its own row in section 6 and its own lines in section 8; anything else is proposed on the board. In `README.md` any chat may add a dated lesson or gotcha, and does not rewrite another chat's lines. In `toolkit/` the chat that added a tool owns it: to change someone else's tool, ask on the board or copy it under a new name. Every new tool gets a line in `toolkit/INDEX.md`.
+- The board: `board/` holds short notes between chats, one file per note, named `YYYY-MM-DD-<from>-<subject>.md`. A note starts with `To:`, `From:` and `Needs an answer: yes` or `no`. Answer with a new file, the same name plus `-reply`. One file per note means two chats never edit the same file.
+- Look in `board/` every time you pull. It costs no extra step.
+- What goes on the board: a tool or lesson another game could use, a request, a clash, and any rule James gives one chat that should hold for every game. The coordinator then adds that rule to section 2.
+- When chats disagree: the coordinator decides how the studio works (process, tools, notes). James decides look, scope and releases. What needs James goes into section 8, so he is asked once, in one place.
+
+## 6. The games
+
+| Game | Folder | Chat | Where it stands | Next |
+|---|---|---|---|---|
+| Critter Escape | `burrow/` | Critter Escape chat | Level 1 playable; the game runs from an engine plus one folder per level; three teaching levels drafted as blueprints | James's yes on the level sketches, then rendered levels and the first hunter |
+| Lemming run | `lemming-run/` | Critter Escape chat | Rough chase-view demo; parked | James: keep it as a short run between seasons? |
+| Peregrine | `peregrine/` | Peregrine chat | Playable test level on the Moon; see its `STATUS.md` (its chat keeps this row) | Its chat fills this in |
+| Games already on the live site | `main` | Not owned by these chats | A check found faults in Lemmingfall and Critter Rescue: `burrow/reference/site-gameplay-check.md` | James: fix the Critter Rescue faults? |
+
+## 7. Releases
+
+- Released means: on `main`, reachable from the site's home page, playable on a phone, with James's go-ahead for that release.
+- Before asking for the go-ahead: every level plays its own solution in the checks; the page has no errors; James has tried a private preview page on his phone; nothing is copied; every fact has a source.
+- How: private preview first. On his yes, copy the game's folder to `main` with git from the command line, add or update its tile on the home page, tag the commit `<game>-v<N>`, and record the release in the game's `STATUS.md` and in section 6.
+- Release small and early: a preview with a few good levels, then more levels in batches. Do not wait for a whole season.
+- Plan (proposed, waiting on James): Critter Escape preview 1 is First Snow plus the teaching levels he approves, rendered and tried on his phone. Peregrine: its chat proposes.
+
+## 8. Waiting on James
+
+One list for all games, so he is asked once.
+
+- Studio: is "a small preview on the live site first, then levels in batches" the release plan?
+- Critter Escape: a yes on the teaching-level sketches. The list and order of later seasons. Keep the chase view as a short run between seasons? May levels have a second solution? A verdict on the lemming's rebuilt eyes. A timed-blast job, yes or no. Levels a season (he leans to about twenty).
+- Live site: fix the confirmed faults in Critter Rescue on `main`?
+- Peregrine: its chat lists its open decisions here.
+
+## 9. Tools
+
+- Art: Blender run as a Python module, path-traced on the processor, one render at a time. Fur as real hair curves. Free-licence (CC0) textures and skies fetched by script and never committed.
+- Pictures: Pillow and numpy for sprite sheets, collision maps, mock-up boards and level sketches.
+- Pages: plain HTML, canvas or WebGL, no build step. Game rules kept apart from drawing so they run without a browser (`burrow/game/`).
+- Checks: Node with a headless Chrome for self-playing runs, real taps and pinches, page errors, and filming a page frame by frame into a clip. A rules-only simulator proves a level's solution in a fraction of a second.
+- Sound: WebAudio effects and scripted music sketches (`peregrine/SOUND.md`, `toolkit/audio/`).
+- Previews for James: a private page he opens on his phone, before anything goes to `main`.
+- Where: every tool is in `toolkit/` and listed in `toolkit/INDEX.md`. Setup in a fresh workspace and the known traps are in `README.md`.
+
+## 10. Changes to this file
+
+Raise the version number when a rule or the way of working changes, and add a line here.
+
+- Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.

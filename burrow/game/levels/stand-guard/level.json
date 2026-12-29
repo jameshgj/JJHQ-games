@@ -1,0 +1,49 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Lesson 2",
+    "name": "Stand Guard",
+    "title": "Critter Escape: Stand Guard",
+    "label": "Stand Guard: a cutaway of snow over soil with small lemmings",
+    "start": "There is cold water ahead. Turn them back, find another way, and bring seven home.",
+    "allHome": "Seven are home.",
+    "lostHint": " Put a guard before the water, then tunnel through the snow wall.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 7,
+  "jobs": {
+    "guard": 2,
+    "dig": 0,
+    "tunnel": 2,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 0
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 220,
+    "y": 300,
+    "dir": 1
+  },
+  "door": {
+    "x": 290,
+    "y": 860
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 818,
+    "lowLead": 0
+  }
+}

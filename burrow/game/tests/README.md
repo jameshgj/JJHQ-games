@@ -22,6 +22,10 @@ The scripts write into `out/` under the current folder, so run them from a scrat
 To compare with the old page, serve /home/claude/work/burrow on another port (8771) and run the same commands against it.
 
 ## A new level
-Make `levels/<name>/` with `level.json`, `demo.js`, `start.jpg`, `built.jpg` and `mask.png`, then
+Write `levels/<name>/blueprint.json` (the format is described at the top of `tools/blueprint.py`), then
+    python3 tools/blueprint.py levels/<name>                 # mask, plain picture, level.json and the sketch for the owner
+Write `levels/<name>/demo.js` by hand, try it with `node tests/sim.mjs <name>` (and `--idle`), and open index.html?level=<name>.
+    python3 tools/contact_sheet.py out.jpg levels/a/sketch.png levels/b/sketch.png
+For a painted level, make `start.jpg`, `built.jpg` (only if it has a shaft or a stair to reveal), `mask.png` and `level.json` yourself, then
     python3 tools/mask_to_bin.py levels/<name>
 Run it again whenever mask.png changes. Both the browser and Node read mask.bin.

@@ -26,10 +26,13 @@ export const TIP = {
   dig: 'Dig: straight down, until it breaks through or meets ice or stone.',
   tunnel: 'Tunnel: straight ahead through snow or soil.',
   slant: 'Slant: digs down at a slope the others can walk.',
-  climb: 'Climb: none on this level.',
+  climb: 'Climb: not in use yet.',
   glide: 'Glide: floats down any drop under a dandelion seed.',
   build: 'Build: lays twelve twig steps, up and ahead.'
 };
+
+// The words shown for a job: the level's own, from its optional "tips", else the general ones above.
+export function tip(level, job) { return level.tips?.[job] ?? TIP[job]; }
 
 // A small seeded generator (mulberry32). Any randomness that affects play must come from state.random().
 export function createRandom(seed) {
@@ -46,21 +49,24 @@ export function createRandom(seed) {
 // ------------------------------------------------------------------ creating a level
 
 // Put a fresh game of `level` into `state` (which may already hold other fields, kept by the caller).
-// `cells` is the collision map (mask.bin): one byte per cell, bit 0 solid, bit 1 hard, bit 2 water.
+// `cells` is the collision map (mask.bin): one byte per cell, bit 0 solid, bit 1 hard, bit 2 water, bit 3 earth (soil or stone,
+// as opposed to snow or ice; only the drawing code cares. state.hasEarth says whether the map uses it at all).
 export function createGame(level, cells, emit = () => {}, state = {}) {
   const LW = level.size.w, LH = level.size.h, n = LW * LH;
   if (cells.length !== n) throw new Error('collision map is ' + cells.length + ' cells, expected ' + n);
   const grid = {
     solid: new Uint8Array(n), hard: new Uint8Array(n), water: new Uint8Array(n),
-    wood: new Uint8Array(n), dug: new Uint8Array(n)
+    wood: new Uint8Array(n), dug: new Uint8Array(n), earth: new Uint8Array(n)
   };
+  let hasEarth = false;
   for (let k = 0; k < n; k++) {
     grid.solid[k] = cells[k] & 1 ? 1 : 0;
     grid.hard[k] = cells[k] & 2 ? 1 : 0;
     grid.water[k] = cells[k] & 4 ? 1 : 0;
+    if (cells[k] & 8) { grid.earth[k] = 1; hasEarth = true; }
   }
   return Object.assign(state, {
-    level, grid, emit, random: createRandom(level.seed ?? 1),
+    level, grid, hasEarth, emit, random: createRandom(level.seed ?? 1),
     time: 0, over: false, lems: [], spawned: 0, nextSpawn: level.spawn.first, home: 0, lost: 0,
     job: null, say: level.text.start, lastJob: 0, nudged: false, door: 0, doorHold: 0,
     counts: Object.fromEntries(JOB_KEYS.map((k) => [k, level.jobs[k] ?? 0]))
@@ -73,7 +79,7 @@ export function isSolid(state, x, y) {
   const {w, h} = state.level.size, i = Math.floor(x), j = Math.floor(y);
   if (j >= h) return true;
   if (j < 0) return false;
-  if (i < 0) return j >= state.level.leftEdgeSolidFromY;
+  if (i < 0) return j >= (state.level.leftEdgeSolidFromY ?? 0);      // without it the left edge is a wall, as the right one is
   if (i >= w) return true;
   return state.grid.solid[j * w + i] === 1;
 }
@@ -134,8 +140,8 @@ function addStep(state, x0, top, len, th, baked, q) {
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++)
       if (i >= 0 && i < LW && j >= 0 && j < LH) { solid[j * LW + i] = 1; wood[j * LW + i] = 1; }
-  if (baked && q === STAIR.n - 1) {
-    const r = state.level.stair.runners;
+  const r = baked && q === STAIR.n - 1 && state.level.stair.runners;
+  if (r) {
     for (let j = j0; j <= j1; j++)
       for (let i = r.x0; i <= r.x1; i++) { solid[j * LW + i] = 1; wood[j * LW + i] = 1; }
   }
@@ -175,7 +181,7 @@ export function give(state, b, job) {
     else { b.sx = b.x + b.dir * 3; b.sy = b.y - STAIR.rise + STAIR.th; }
   } else return false;
   state.counts[job]--; state.job = null; state.lastJob = state.time; state.nudged = false;
-  say(state, TIP[job]);                 // one tap on a job, one tap on a lemming
+  say(state, tip(state.level, job));    // one tap on a job, one tap on a lemming
   return true;
 }
 
@@ -217,7 +223,7 @@ function walk(state, b, dt) {
     if (k > STEP) { b.state = 'fall'; b.fall = 0; b.gliding = false; }
     else b.y += k;
   }
-  if (isWater(state, b.x, b.y - 2)) die(state, b, 'water');
+  if (isWater(state, b.x, b.y - 2)) { die(state, b, 'water'); return; }          // the dead are never counted home
   if (Math.abs(b.x - door.x) < 4 && Math.abs(b.y - door.y) < 12) {
     b.state = 'exit'; b.t = 0;
     b.wave = state.home + state.lems.filter((o) => o.alive && o.state === 'exit').length === need - 1 ? 0.85 : 0;

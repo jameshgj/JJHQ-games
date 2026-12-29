@@ -1,6 +1,6 @@
 // All drawing, the camera, the HUD, input, the demo's ghost finger and film mode. The rules are in rules.js.
 import * as rules from './rules.js';
-import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS} from './rules.js';
+import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS, tip} from './rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
 
 const SPR = {w: 55, h: 68.75, feet: 0.86, fw: 256, fh: 320, cols: 8};       // one sprite frame in level units and in sheet pixels
@@ -55,7 +55,7 @@ export function startGame(levelName) {
   const UI = {hint: $('hintText'), who: $('whoText'), home: $('cHome'), out: $('cOut'), time: $('cTime'), tray: $('tray'),
     finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {}};
   const IMG = {}, G = {};
-  let level, cells, script, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null, filmNow = 0;
+  let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null, filmNow = 0;
 
   function nowMs() { return FILM ? filmNow : performance.now(); }
 
@@ -82,7 +82,7 @@ export function startGame(levelName) {
       while (dr < R && i + dr + 1 < LW && !solid[c + dr + 1]) dr++;
       while (up < R && j - up - 1 >= 0 && !solid[c - (up + 1) * LW]) up++;
       while (dn < R && j + dn + 1 < LH && !solid[c + (dn + 1) * LW]) dn++;
-      const pr = pic[c * 3] / 255, pg = pic[c * 3 + 1] / 255, pb = pic[c * 3 + 2] / 255, soil = pr - pb > 0.10;
+      const pr = pic[c * 3] / 255, pg = pic[c * 3 + 1] / 255, pb = pic[c * 3 + 2] / 255, soil = G.hasEarth ? G.grid.earth[c] === 1 : pr - pb > 0.10;
       const wide = dl + dr + 1, tall = up + dn + 1, sh = smooth(0.7, 1.4, tall / wide), t = dl / Math.max(1, wide - 1), v = up / Math.max(1, tall - 1);
       let r, g, b;
       if (!soil) {
@@ -135,7 +135,8 @@ export function startGame(levelName) {
   function puff(x, y, n, col, up) {
     for (let i = 0; i < n; i++) G.parts.push({x: x + (Math.random() - 0.5) * 8, y: y - Math.random() * 3, vx: (Math.random() - 0.5) * 34, vy: -up * (0.4 + Math.random()), t: 0, life: 0.5 + Math.random() * 0.4, r: 1 + Math.random() * 1.6, col});
   }
-  const chips = (y) => y < level.snowLineY ? '245,248,255' : '120,86,56';
+  // snow or soil at a spot: from the map where it says (bit 3), else from the level's snow line, else from the picture's colour
+  const chips = (x, y) => (G.hasEarth || level.snowLineY === undefined ? soilAt(x, y) : y >= level.snowLineY) ? '120,86,56' : '245,248,255';
 
   // Losing one is gentle, and the cloud it goes in tells you what happened: powder where it came down on snow, a low spreading cloud of dust on dry earth,
   // a splash and a rising wisp of mist at the pool.  kind: 0 snow, 1 dust, 2 mist (the rows of puffs in the picture file)
@@ -155,8 +156,14 @@ export function startGame(levelName) {
   function soilAt(x, y) {
     const i = Math.floor(x), j = Math.floor(y);
     if (i < 0 || j < 0 || i >= LW || j >= LH) return false;
+    if (G.hasEarth) return G.grid.earth[j * LW + i] === 1;
     const c = (j * LW + i) * 3;
     return IMG.soft[c] - IMG.soft[c + 2] > 26;
+  }
+  function waterTop(x, y) {
+    let j = y - 2;
+    while (j > y - 40 && rules.isWater(G, x, j - 1)) j--;
+    return j;
   }
   function moveEffects(dt) {
     for (const p of G.parts) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += (p.g || 120) * dt; }
@@ -181,19 +188,19 @@ export function startGame(levelName) {
       if (!dirty) dirty = [i0, j0, i1, j1];
       else dirty = [Math.min(dirty[0], i0), Math.min(dirty[1], j0), Math.max(dirty[2], i1), Math.max(dirty[3], j1)];
     },
-    digging: ({lem, dt}) => { if (Math.random() < dt * 14) puff(lem.x, lem.y - 4, 1, chips(lem.y), 50); },
-    tunnelling: ({lem, fx, dt}) => { if (Math.random() < dt * 12) puff(fx, lem.y - 10, 1, chips(lem.y), 40); },
+    digging: ({lem, dt}) => { if (Math.random() < dt * 14) puff(lem.x, lem.y - 4, 1, chips(lem.x, lem.y), 50); },
+    tunnelling: ({lem, fx, dt}) => { if (Math.random() < dt * 12) puff(fx, lem.y - 10, 1, chips(fx, G.hasEarth ? lem.y - 10 : lem.y), 40); },
     shaftThrough: ({y}) => showBuilt(level.shaft.x0, y - 6, level.shaft.belowX1, y + 60),
-    landed: ({lem, drop}) => { if (drop > 40) puff(lem.x, lem.y, 6, '245,248,255', 20); },
+    landed: ({lem, drop}) => { if (drop > 40) puff(lem.x, lem.y, 6, G.hasEarth ? chips(lem.x, lem.y + 2) : '245,248,255', 20); },
     step: drawStep,
     stepPlaced: ({lem}) => puff(lem.x + lem.dir * 4, lem.y, 2, '150,120,84', 14),
     lost: ({x, y, how}) => {
       poof(x, y - 14, how === 'water' ? 2 : (soilAt(x, y + 3) ? 1 : 0));
-      if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x, y: level.waterRingY, t: -k * 0.2});
+      if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x, y: level.waterRingY ?? waterTop(x, y), t: -k * 0.2});
     },
     over: ({won}) => {
       UI.endTitle.textContent = won ? 'Level complete' : 'Not enough made it';
-      UI.endText.textContent = G.home + ' of ' + level.total + ' are home. This level asks for ' + level.need + '.' + (won ? '' : level.text.lostHint);
+      UI.endText.textContent = G.home + ' of ' + level.total + ' are home. This level asks for ' + level.need + '.' + (won ? '' : (level.text.lostHint ?? ''));
       $('endAgain').textContent = G.auto ? 'Play it yourself' : (won ? 'Play again' : 'Try again');
       UI.end.style.display = 'grid'; G.endAt = nowMs(); hud();
     }
@@ -202,7 +209,7 @@ export function startGame(levelName) {
 
   // ---------------------------------------------------------------- the game, as the page runs it
 
-  const overview = () => ({x: level.camera.overview.x, y: level.camera.overview.y, z: 1});
+  const overview = () => ({x: level.camera?.overview?.x ?? LW / 2, y: level.camera?.overview?.y ?? LH / 2, z: 1});
 
   function makeTray() {
     JOB_KEYS.forEach((key, k) => {
@@ -236,8 +243,8 @@ export function startGame(levelName) {
   function pickJob(k) {
     const b = UI.jobs[k];
     b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 140);
-    if (G.counts[k] <= 0) { say(k === 'climb' ? TIP.climb : SAY.none); return; }
-    G.job = G.job === k ? null : k; G.armedAt = nowMs(); say(G.job ? TIP[k] + ' ' + SAY.pick : level.text.start);
+    if (G.counts[k] <= 0) { say(k === 'climb' ? tip(level, 'climb') : SAY.none); return; }
+    G.job = G.job === k ? null : k; G.armedAt = nowMs(); say(G.job ? tip(level, k) + ' ' + SAY.pick : level.text.start);
   }
 
   function step(dtReal) {
@@ -274,6 +281,7 @@ export function startGame(levelName) {
   }
 
   function drawDoor() {
+    if (!level.doorPicture) { drawPlainDoor(); return; }
     if (!(G.door > 0.01)) return;
     const D = level.doorPicture, a = Math.min(1, G.door * 2), o = Math.max(0, G.door * 2 - 1);
     ctx.globalAlpha = a; ctx.drawImage(IMG.door, 0, 0, D.tw, D.th, D.x, D.y, D.w, D.h);
@@ -281,9 +289,44 @@ export function startGame(levelName) {
     ctx.globalAlpha = 1;
   }
 
+  // an arched outline standing on the sill: half-width hw, straight sides up to `spring`
+  function arch(cx, sill, spring, hw) {
+    ctx.beginPath(); ctx.moveTo(cx - hw, sill); ctx.lineTo(cx - hw, spring); ctx.arc(cx, spring, hw, Math.PI, 0); ctx.lineTo(cx + hw, sill); ctx.closePath();
+  }
+
+  // A level with no painted door gets a small red one in the wall: shapes, with the wood and the warm light cut from the door tiles.
+  // Closed at G.door 0, ajar at a half, open at 1, hinged on the left.
+  function drawPlainDoor() {
+    const D = doorway, cx = D.cx, sill = D.sill, spring = D.arch, hw = D.r;
+    const a = Math.min(1, G.door * 2), o = Math.max(0, G.door * 2 - 1);
+    ctx.save();
+    ctx.fillStyle = 'rgba(20,14,12,.28)'; arch(cx + 1.2, sill + 1, spring + 0.6, hw + 3.4); ctx.fill();          // shadow on the wall
+    ctx.fillStyle = '#4a3426'; arch(cx, sill + 0.5, spring, hw + 2.8); ctx.fill();                              // the frame
+    ctx.strokeStyle = 'rgba(214,178,132,.75)'; ctx.lineWidth = 0.7; arch(cx, sill + 0.5, spring, hw + 2.4); ctx.stroke();
+    ctx.fillStyle = '#23150e'; arch(cx, sill, spring, hw); ctx.fill();                                          // the dark inside
+    if (a > 0) {
+      ctx.save(); arch(cx, sill, spring, hw); ctx.clip(); ctx.globalAlpha = a;
+      ctx.drawImage(IMG.door, 314, 66, 16, 26, cx - hw, spring - hw, hw * 2, sill - spring + hw); ctx.restore();
+    }
+    const w = hw * 2 * (1 - 0.45 * a - 0.33 * o), x0 = cx - hw;                                                  // what we see of the leaf as it swings
+    ctx.save(); arch(cx, sill, spring, hw); ctx.clip();
+    ctx.translate(x0, 0); ctx.scale(w / (hw * 2), 1); ctx.translate(-x0, 0);
+    arch(cx, sill, spring, hw); ctx.clip();
+    ctx.fillStyle = '#b8372c'; ctx.fillRect(cx - hw, spring - hw, hw * 2, sill - spring + hw);
+    ctx.drawImage(IMG.door, 84, 74, 28, 22, cx - hw, spring - hw, hw * 2, sill - spring + hw);
+    ctx.strokeStyle = 'rgba(70,14,10,.55)'; ctx.lineWidth = 0.6; ctx.beginPath();
+    for (const k of [-0.34, 0.34]) { ctx.moveTo(cx + k * hw, sill); ctx.lineTo(cx + k * hw, spring - hw); }        // planks
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(30,8,6,' + (0.3 * o).toFixed(3) + ')'; ctx.fillRect(cx - hw, spring - hw, hw * 2, sill - spring + hw);
+    ctx.fillStyle = '#f0c45a'; ctx.beginPath(); ctx.arc(cx + hw * 0.56, sill - (sill - spring) * 0.55, 1.4, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#8d8176'; ctx.fillRect(cx - hw - 3.5, sill, hw * 2 + 7, 2.2);                              // the step
+    ctx.restore();
+  }
+
   // only what shows through the doorway
   function clipToDoorway() {
-    const D = level.doorway;
+    const D = doorway;
     ctx.beginPath(); ctx.moveTo(D.x0, D.sill);
     for (let k = 0; k <= 10; k++) { const x = D.x0 + (D.x1 - D.x0) * k / 10; ctx.lineTo(x, D.arch - Math.sqrt(Math.max(0, D.r * D.r - (x - D.cx) * (x - D.cx)))); }
     ctx.lineTo(D.x1, D.sill); ctx.closePath(); ctx.clip();
@@ -300,7 +343,7 @@ export function startGame(levelName) {
     else if (b.state === 'exit') {
       if (b.t < b.wave) { f = FRAME.wave; face = 1; bob = -Math.abs(Math.sin(b.t * 9)) * 1.2; }                                                   // the one who makes up the number says goodbye
       else {                                                                                                                                      // up to the sill and through: smaller as it goes back, then into the light
-        const W = level.wayIn, u = b.t - b.wave, q = Math.min(1, Math.max(0, (u - 0.14) / (EXIT_TIME - 0.14))), e = smooth(0, 0.85, q);
+        const W = way, u = b.t - b.wave, q = Math.min(1, Math.max(0, (u - 0.14) / (EXIT_TIME - 0.14))), e = smooth(0, 0.85, q);
         f = u < 0.14 ? FRAME.exitA : (Math.floor(u / 0.11) % 2 ? FRAME.exitB : FRAME.exitC);
         xx += (W.x - xx) * e; yy += (W.y - yy) * e; sc *= 1 + (W.s - 1) * e; inside = q > 0.62; fade = inside ? 1 - (q - 0.62) / 0.38 : 1; bob = -Math.abs(Math.sin(u * 14)) * 0.8 * (1 - e);
       }
@@ -341,7 +384,7 @@ export function startGame(levelName) {
     const f = UI.finger;
     if (!G.auto || G.paused || !G.view) { f.style.opacity = 0; return; }
     // where to look: the one digging or building, else whoever is furthest along
-    const {lowY, lowLead} = level.camera;
+    const lowY = level.camera?.lowY ?? level.door.y - 42, lowLead = level.camera?.lowLead ?? 0;
     let focus = null, best = -1e9;
     for (const b of G.lems) {
       if (!b.alive) continue;
@@ -356,7 +399,7 @@ export function startGame(levelName) {
       const t = now - G.tap.at, b = G.tap.b, r = UI.jobs[G.tap.job].getBoundingClientRect(), s = stage.getBoundingClientRect();
       const onButton = t > TAP_AT.press && t < TAP_AT.release;
       let px, py;
-      if (t < TAP_AT.release) { px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; if (t > TAP_AT.press && G.job !== G.tap.job) { G.job = G.tap.job; say(TIP[G.tap.job]); } }
+      if (t < TAP_AT.release) { px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; if (t > TAP_AT.press && G.job !== G.tap.job) { G.job = G.tap.job; say(tip(level, G.tap.job)); } }
       else [px, py] = toScreen(b.x, b.y - 14);
       f.style.opacity = 1; f.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)' + (onButton || t > TAP_AT.again ? ' scale(.8)' : ''); f.classList.toggle('down', onButton || t > TAP_AT.again);
       if (t > TAP_AT.done) { G.sel = b.id; give(b, G.tap.job); G.job = null; G.tap = null; hud(); }
@@ -441,14 +484,21 @@ export function startGame(levelName) {
       const dir = 'levels/' + levelName + '/';
       level = await (await fetchOk(dir + 'level.json')).json();
       LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
+      // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
+      const painted = level.shaft || level.stair?.picture;
+      const sill = level.door.y - 2;
+      doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
+      way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
       const [pictures, mask, demo] = await Promise.all([
-        Promise.all([dir + 'start.jpg', dir + 'built.jpg', 'assets/lem.webp', 'assets/door.webp', 'assets/puff.webp'].map(load)),
+        Promise.all([dir + 'start.jpg', 'assets/lem.webp', 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
         fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()),
         import('../' + dir + 'demo.js')
       ]);
-      [IMG.start, IMG.built, IMG.lem, IMG.door, IMG.puff] = pictures;
+      [IMG.start, IMG.lem, IMG.door, IMG.puff, IMG.built] = pictures;
       cells = new Uint8Array(mask);
       script = demo.default;
+      document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
+      canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
       document.querySelector('#title small').textContent = level.text.kicker;
       document.querySelector('#title b').textContent = level.text.name;
       layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');

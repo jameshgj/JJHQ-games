@@ -1,6 +1,6 @@
 # JJHQ game studio: shared context
 
-This branch is the shared memory for the photoreal game projects on this site. It is not part of the live site, which is served from `main`. Any Claude chat working on one of these games reads this file first, then the game's own `STATUS.md`, and pushes an update here whenever something durable changes.
+This branch is the shared memory for the photoreal game projects on this site. It is not part of the live site, which is served from `main`. Any Claude chat working on one of these games reads `COMMAND-CENTRE.md` first (how the studio runs, who does what, what is waiting on James), then its game's one-page `BRIEF.md`. This file is the handbook behind them, and the game's own `STATUS.md` holds the detail. Each chat pushes an update here whenever something durable changes.
 
 ## How James wants to work
 
