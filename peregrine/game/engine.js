@@ -5,9 +5,22 @@
 'use strict';
 const D2R=Math.PI/180,fract=x=>x-Math.floor(x);
 
-const FS_HEAD=`#version 300 es
-precision highp float; precision highp sampler2D;
+// What GLSL leaves undefined (a power of a negative number, a zero vector made unit length, a smoothstep run backwards ...) is a harmless number on a desktop and NaN on Apple's chips, and one NaN
+// in the scene becomes a black block, because each smaller copy made for the glow spreads it.  So: shaders use these helpers, every shader that draws the scene ends in keep(), and every
+// stage that reads the scene reads it through keep().  The test looks at the number's bits, because a compiler set for speed may delete isnan().
+const SAFE=`
+float keep1(float x,float top){ return (floatBitsToUint(x)&0x7F800000u)==0x7F800000u?0.:clamp(x,0.,top); }
+vec3 keep(vec3 c){ return vec3(keep1(c.r,1024.),keep1(c.g,1024.),keep1(c.b,1024.)); }
+vec4 keep(vec4 c){ return vec4(keep(c.rgb),keep1(c.a,1.)); }                                       // alpha 0 = "craft or sky": the motion blur leaves such a pixel alone
+vec3 unit(vec3 v,vec3 other){ return dot(v,v)>1e-20?normalize(v):other; }                          // other: what to use when v has no direction
+float angle(float y,float x){ return abs(x)+abs(y)>1e-12?atan(y,x):0.; }
+float falls(float a,float b,float x){ return 1.-smoothstep(a,b,x); }                               // 1 up to a, 0 from b on
+float sq(float x){ return x*x; }
 `;
+const PREC=`precision highp float; precision highp int; precision highp sampler2D; precision highp samplerCube; precision highp sampler2DShadow;
+`;
+const FS_HEAD=`#version 300 es
+`+PREC+SAFE;
 const TRI_VS=`#version 300 es
 layout(location=0) in vec2 aPos; void main(){ gl_Position=vec4(aPos,0.,1.); }`;
 
@@ -20,7 +33,7 @@ vec3 air(vec3 c,float d){ return uAir.w>0.?mix(uAir.rgb,c,exp(-d*uAir.w)):c; }
 // the edge softens with distance because the Sun is a disc (0.0093 rad across), not a point.
 const CRAFT_SHADOW=`uniform highp sampler2DShadow uSM; uniform int uSMn; uniform vec4 uSMc[4]; uniform mat3 uSMb; uniform vec2 uSMq;   // centres (from the camera) and radii; world to light; one texel, taps on
 float craftShadow(vec3 p,float bias){ float s=1.;
-  for(int i=0;i<uSMn;i++){ vec3 q=uSMb*(p-uSMc[i].xyz)/uSMc[i].w; if(abs(q.x)>1.||abs(q.y)>1.||q.z>1.) continue;
+  for(int i=0;i<uSMn;i++){ vec3 q=uSMb*(p-uSMc[i].xyz)/max(uSMc[i].w,1e-3); if(abs(q.x)>1.||abs(q.y)>1.||q.z>1.) continue;
     float r=max(max(-q.z,0.)*.0093*.28,uSMq.x),ref=clamp(.5-.5*q.z-bias,0.,1.),k=0.; vec2 o=vec2(float(i&1),float(i>>1)),u=q.xy*.5+.5;
     if(uSMq.y<.5) k=texture(uSM,vec3((o+clamp(u,.004,.996))*.5,ref));
     else { for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++){ float w=(a==0?.5:.25)*(b==0?.5:.25); k+=w*texture(uSM,vec3((o+clamp(u+vec2(float(a),float(b))*r,.004,.996))*.5,ref)); } }
@@ -39,7 +52,7 @@ const ROCK_SKIN=`uniform sampler2D uSkin;
 vec4 skinAt(vec2 u,vec2 a,vec2 b){ vec4 p=textureGrad(uSkin,u/19.,a/19.,b/19.),q=textureGrad(uSkin,u.yx/4.7+.37,a.yx/4.7,b.yx/4.7);
   return vec4(p.r*1.1+q.r*.9,(p.gb-.502)*2.+(q.bg-.502)*1.3,0.); }
 float beds(vec3 p){ float u=p.z*.30+1.6*sin(p.x*.021+p.y*.013)+.9*sin(p.y*.037+1.),i=floor(u),f=u-i; vec2 h=fract(sin(vec2(i,i+1.)*12.9898)*43758.55); return mix(h.x,h.y,smoothstep(.70,1.,f))-.5; }   // the lava beds: about three metres to a shade, very faint
-void rockSkin(vec3 p,vec3 n,vec3 dx,vec3 dy,out float light,out vec3 tip){ vec3 w=pow(abs(n),vec3(5.)); w/=w.x+w.y+w.z; light=0.; tip=vec3(0.);
+void rockSkin(vec3 p,vec3 n,vec3 dx,vec3 dy,out float light,out vec3 tip){ vec3 w=n*n; w*=w*abs(n); w/=max(w.x+w.y+w.z,1e-6); light=0.; tip=vec3(0.);
   if(w.x>.04){ vec4 t=skinAt(p.yz,dx.yz,dy.yz); light+=w.x*t.x; tip+=w.x*vec3(0.,t.y,t.z); }
   if(w.y>.04){ vec4 t=skinAt(p.xz+7.3,dx.xz,dy.xz); light+=w.y*t.x; tip+=w.y*vec3(t.y,0.,t.z); }
   if(w.z>.04){ vec4 t=skinAt(p.xy+3.1,dx.xy,dy.xy); light+=w.z*t.x; tip+=w.z*vec3(t.y,t.z,0.); }
@@ -48,7 +61,7 @@ void rockSkin(vec3 p,vec3 n,vec3 dx,vec3 dy,out float light,out vec3 tip){ vec3 
 // The Sun's view of the loose rock in one large depth picture that is redrawn only every few dozen metres of flight: hard shadows on ground, walls and other rock.
 // Past its edges the coarser shadow baked into the level's strip takes over (far).  Needs uSMb from CRAFT_SHADOW.
 const ROCK_SHADOW=`uniform highp sampler2DShadow uRM; uniform vec3 uRMc,uRMh; uniform vec2 uRMq;   // its middle (from the camera), its half-sizes; one texel, on
-float rockShadow(vec3 p,float far){ if(uRMq.y<.5) return far; vec3 q=uSMb*(p-uRMc)/uRMh; float e=max(abs(q.x),abs(q.y)); if(e>1.||abs(q.z)>1.) return far;
+float rockShadow(vec3 p,float far){ if(uRMq.y<.5) return far; vec3 q=uSMb*(p-uRMc)/max(uRMh,vec3(1e-3)); float e=max(abs(q.x),abs(q.y)); if(e>1.||abs(q.z)>1.) return far;
   vec3 u=vec3(q.xy*.5+.5,.5-.5*q.z); float o=uRMq.x*.6,k=(texture(uRM,u+vec3(-o,-o*.4,0.))+texture(uRM,u+vec3(o*.4,-o,0.))+texture(uRM,u+vec3(o,o*.4,0.))+texture(uRM,u+vec3(-o*.4,o,0.)))*.25;
   return mix(k,far,smoothstep(.88,1.,e)); }
 `;
@@ -59,7 +72,7 @@ const LUNAR=`float lunar(vec3 n,vec3 v,vec3 l){ float mu0=max(dot(n,l),0.),mu=ma
 const NEAR='8.';                                          // alpha of the scene = NEAR / distance for ground and rock, 0 for craft and sky: the motion blur reads it
 
 const GROUND_VS=`#version 300 es
-precision highp float; precision highp sampler2D;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec2 aPos;
 uniform mat4 uVP; uniform float uCamH,uAzHalf,uDNear,uDFar,uInvTwoR;
 uniform sampler2D uTB0,uTB1;
@@ -128,37 +141,37 @@ void main(){
     if(uSkyOn>0.) far=texture(uSky,vec2((vRel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y)).rg;
     open=far.r; sh=min(sh,tk.a*rockShadow(vec3(vRel,vH-uCamH+.05),far.g)); bounce=.10*(1.-tk.a*far.g)+.02*steep;
     vec3 P=vec3(tp,tk.r),dx=dFdx(P),dy=dFdy(P);
-    if(tal>0.){ vec3 g=normalize(vec3(-tk.gb,1.)),tip; float li; rockSkin(P,g,dx,dy,li,tip);
+    if(tal>0.){ vec3 g=normalize(vec3(-tk.gb,1.)),tip=vec3(0.); float li=1.; rockSkin(P,g,dx,dy,li,tip);
       float fresh=(1.75+.3*vn2(tp*.03))*li*li*(1.+.10*beds(P)),rubble=mix(.80+.30*li*li,1.,smoothstep(300.,900.,length(vRel)));
-      nR=normalize(g-tip*mix(.75,1.15,steep)); bare=mix(tal*.55,1.,steep);
+      nR=unit(g-tip*mix(.75,1.15,steep),g); bare=mix(tal*.55,1.,steep);
       alb*=mix(1.+tal*(rubble*(.90+.25*vn2(tp*.11))-1.),1.,steep); alb=mix(alb,fresh,steep); }
     sl+=vec2(dot(tk.gb,uLt),dot(tk.gb,uLp)); }
   alb*=1.+.55*smoothstep(.0,.25,vFar);
   // fresh impact scars: a dark-floored pit with a bright thrown-out apron (the ground reacts)
-  for(int i=0;i<uScarN;i++){ vec2 q=(vRel-uScar[i].xy)/uScar[i].z; float r=length(q);
+  for(int i=0;i<uScarN;i++){ vec2 q=(vRel-uScar[i].xy)/max(uScar[i].z,1e-3); float r=length(q);
     if(r<4.){
-    alb*=1.+uScar[i].w*(.55*exp(-max(r-1.,0.)*1.6)*step(.8,r)-.35*smoothstep(1.,.5,r));
-    sl+=normalize(vec2(dot(q,uLt),dot(q,uLp))+1e-5)*(.55*smoothstep(.15,.9,r)*smoothstep(1.25,.95,r)-.25*smoothstep(.95,1.1,r)*smoothstep(1.7,1.1,r))*uScar[i].w; } }
+    alb*=1.+uScar[i].w*(.55*exp(-max(r-1.,0.)*1.6)*step(.8,r)-.35*falls(.5,1.,r));
+    sl+=vec2(dot(q,uLt),dot(q,uLp))/max(r,1e-4)*(.55*smoothstep(.15,.9,r)*falls(.95,1.25,r)-.25*smoothstep(.95,1.1,r)*falls(1.1,1.7,r))*uScar[i].w; } }
   vec3 n=normalize(vec3(-sl,1.));
-  if(bare>0.) n=normalize(mix(n,vec3(dot(nR.xy,uLt),dot(nR.xy,uLp),nR.z),bare));
-  vec3 V=normalize(vec3(-vRel,uCamH-vH));
+  if(bare>0.) n=unit(mix(n,vec3(dot(nR.xy,uLt),dot(nR.xy,uLp),nR.z),bare),n);
+  vec3 V=unit(vec3(-vRel,uCamH-vH),vec3(0.,0.,1.));
   vec3 v=vec3(dot(V.xy,uLt),dot(V.xy,uLp),V.z);
   float I=lunar(n,v,uSunTex);
   // shadows of the craft: blurred more the higher they fly (the sun is a disc, not a point)
   float shd=1.;
   for(int i=0;i<uShN;i++){
-    vec2 q=vRel-uShA[i].xy; float s=uShA[i].z,k;
+    vec2 q=vRel-uShA[i].xy; float s=max(uShA[i].z,1e-3),k=0.;
     if(abs(q.x)>s*2.2||abs(q.y)>s*2.2) continue;
     q=vec2(q.x*uShB[i].x+q.y*uShB[i].y,-q.x*uShB[i].y+q.y*uShB[i].x);
     if(uShB[i].w>.5){ vec2 t=vec2(q.x*uShB[i].z,q.y)/(2.*s)+.5; t.y=1.-t.y; k=textureLod(uShTex,t,uShA[i].w).r*step(abs(t.x-.5),.5)*step(abs(t.y-.5),.5); }
-    else { float e=length(q/vec2(s,s*uShB[i].z)); k=smoothstep(1.+uShA[i].w,1.-uShA[i].w,e); }
+    else { float e=length(q/vec2(s,s*max(uShB[i].z,1e-3))),w=max(uShA[i].w,1e-3); k=falls(1.-w,1.+w,e); }
     shd*=1.-k;
   }
   if(uSMn>0) shd*=craftShadow(vec3(vRel,vH-uCamH),.0);
   // Creases and the feet of walls see little open space, so little bounced light finds its way in; even in sunlight their small self-shadows run together.
   float ao=open*open;
   vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+bounce*mix(.55,1.,shd))*ao);
-  fragColor=vec4(air(col,1./gl_FragCoord.w)*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.));
+  fragColor=keep(vec4(air(col,1./max(gl_FragCoord.w,1e-7))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.)));
 }`;
 const SKY_FS=FS_HEAD+`
 uniform vec2 uRes; uniform vec3 uR,uU,uF; uniform vec2 uTan; uniform vec3 uEarth,uSun; uniform float uEarthR,uExp; uniform vec4 uAir; uniform float uAirH;
@@ -172,12 +185,12 @@ void main(){
   vec2 ndc=gl_FragCoord.xy/uRes*2.-1.;
   vec3 d=normalize(uF+ndc.x*uTan.x*uR+ndc.y*uTan.y*uU);
   vec3 col=vec3(0.);
-  vec3 ex=normalize(cross(vec3(0.,0.,1.),uEarth)),ey=cross(uEarth,ex);
-  vec2 p=vec2(dot(d,ex),dot(d,ey))/sin(uEarthR);
+  vec3 ex=unit(cross(vec3(0.,0.,1.),uEarth),vec3(1.,0.,0.)),ey=cross(uEarth,ex);
+  vec2 p=vec2(dot(d,ex),dot(d,ey))/max(sin(uEarthR),1e-5);
   float r2=dot(p,p);
   if(dot(d,uEarth)>0.&&r2<1.08){
     float nz=sqrt(max(1.-r2,0.));
-    vec3 N=normalize(p.x*ex+p.y*ey-nz*uEarth);
+    vec3 N=unit(p.x*ex+p.y*ey-nz*uEarth,-uEarth);
     float lit=dot(N,uSun);
     float day=smoothstep(-.06,.22,lit);
     vec3 q=vec3(p.x*.83+nz*.55,p.y,nz*.83-p.x*.55);
@@ -192,15 +205,15 @@ void main(){
     cl=smoothstep(.42,.70,cl)*(.45+.55*smoothstep(.30,.70,cl2));
     sfc=mix(sfc,vec3(.80),cl*.9);
     vec3 e=sfc*max(lit,0.)*1.27;
-    e+=vec3(.05,.12,.34)*pow(1.-nz,2.4)*day;
-    float lim=smoothstep(1.0,.965,r2);
-    col=e*day*lim+vec3(.05,.12,.32)*day*smoothstep(1.07,1.,r2)*(1.-lim)*.5;
+    e+=vec3(.05,.12,.34)*pow(max(1.-nz,0.),2.4)*day;
+    float lim=falls(.965,1.,r2);
+    col=e*day*lim+vec3(.05,.12,.32)*day*falls(1.,1.07,r2)*(1.-lim)*.5;
   }
   if(uAir.w>0.) col=mix(uAir.rgb,col,exp(-uAir.w*uAirH/max(d.z,.004)));
-  fragColor=vec4(col*uExp,0.);
+  fragColor=keep(vec4(col*uExp,0.));
 }`;
 const SPRITE_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec2 aPos;
 uniform mat4 uV,uP; uniform vec3 uC; uniform vec2 uSize; uniform float uRoll; uniform vec3 uBank;
 out vec2 vUV;
@@ -220,13 +233,13 @@ out vec4 fragColor;
 `+AIR+`
 void main(){
   vec4 t=texture(uTex,vUV); if(t.a<.03) discard;
-  vec3 lin=air(uHdr*pow(t.rgb,vec3(2.2))*uGain*uTint+uAdd,1./gl_FragCoord.w);
-  fragColor=vec4(lin*t.a*uExp,t.a)*uAlpha;
+  vec3 lin=air(uHdr*pow(max(t.rgb,0.),vec3(2.2))*uGain*uTint+uAdd,1./max(gl_FragCoord.w,1e-7));
+  fragColor=keep(vec4(lin*t.a*uExp,t.a)*uAlpha);
 }`;
 // Solid craft: real triangles at any attitude.  Three pictures of the craft (from above, from below, from behind) sit side by side in one texture and are
 // laid on along the craft's own axes, whichever way each face points, so no unwrapping is needed.
 const MESH_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aN;
 uniform mat4 uV,uP; uniform mat3 uM; uniform vec3 uC; uniform float uR;
 out vec3 vO,vN,vNO,vW; flat out int vPart;
@@ -238,34 +251,34 @@ uniform uint uBad;                                    // test switch (#nan): the
 uniform float uFloor; uniform vec4 uWall,uWallL;       // surroundings; walls left and right: foot and top (rise over run), then their light
 out vec4 fragColor;
 `+AIR+CRAFT_SHADOW+ENV_LOOK+`
-vec3 art(int i,vec2 p,vec2 dx,vec2 dy){ vec2 k=uCell[i].zw*vec2(.5,-.5)/uBox[i].zw,q=clamp((p-uBox[i].xy)/uBox[i].zw*.5+.5,.004,.996); return pow(textureGrad(uTex,uCell[i].xy+vec2(q.x,1.-q.y)*uCell[i].zw,dx*k,dy*k).rgb,vec3(2.2)); }
+vec3 art(int i,vec2 p,vec2 dx,vec2 dy){ vec2 k=uCell[i].zw*vec2(.5,-.5)/uBox[i].zw,q=clamp((p-uBox[i].xy)/uBox[i].zw*.5+.5,.004,.996); return pow(max(textureGrad(uTex,uCell[i].xy+vec2(q.x,1.-q.y)*uCell[i].zw,dx*k,dy*k).rgb,0.),vec3(2.2)); }
 // What the craft sees along a direction, blurred by how rough the surface is: the level's environment map, with the canyon walls that stand beside it right now laid over it.
 vec3 around(vec3 d,float rough){ vec3 e=envShine(d,rough)*mix(uFloor,1.,smoothstep(-.10,.05,d.z));
   float q=d.z/max(abs(d.x),.04),w=.06+rough*.9; vec2 f=d.x<0.?uWall.xy:uWall.zw; float l=d.x<0.?uWallL.x:uWallL.y;
   return mix(e,uWallL.z*l*vec3(1.06,1.,.92),smoothstep(f.x-w,f.x+w,q)*(1.-smoothstep(f.y-w,f.y+w,q))*step(f.x,f.y)); }
 void main(){
-  vec3 N=normalize(vN),V=normalize(-vW),o=normalize(vNO);                                      // world normal, direction to the eye, normal along the craft's own axes
+  vec3 N=unit(vN,vec3(0.,0.,1.)),V=unit(-vW,vec3(0.,-1.,0.)),o=unit(vNO,vec3(0.,0.,1.));                                      // world normal, direction to the eye, normal along the craft's own axes
   float wr=smoothstep(.62,.84,-o.y),wt=smoothstep(-.10,.10,o.z);
   vec3 dx=dFdx(vO),dy=dFdy(vO);
   vec3 c=mix(mix(art(1,vO.xy,dx.xy,dy.xy),art(0,vO.xy,dx.xy,dy.xy),wt),art(2,vO.xz,dx.xz,dy.xz),wr);
-  float eR=9.,eA=0.; for(int i=0;i<4;i++){ vec2 q=vO.xz-uEng[i].xz; float r=length(q)/max(uEng[i].w,1e-3); if(r<eR){eR=r;eA=atan(q.y,q.x);} }   // distance from the nearest engine's axis, in nozzle radii
+  float eR=9.,eA=0.; for(int i=0;i<4;i++){ vec2 q=vO.xz-uEng[i].xz; float r=length(q)/max(uEng[i].w,1e-3); if(r<eR){eR=r;eA=angle(q.y,q.x);} }   // distance from the nearest engine's axis, in nozzle radii
   // ---- material: four named terms.  Light painted into the art is pressed flat first, so what shines is the real light. ----
   float lum=dot(c,vec3(.3333)),line=vPart==0?smoothstep(.16,.50,min(c.g*1.25,c.b)):0.;          // the bright painted lines light themselves
   vec3 albedo=mix(vec3(lum),c*uTint,.82)*(1.-line)*1.6/(1.+18.*lum),emissive=c*line*.78;
-  float roughness=.30+.16*smoothstep(.02,.004,lum),metalness=.55;                                // painted metal; the darker insets are duller
+  float roughness=.30+.16*falls(.004,.02,lum),metalness=.55;                                // painted metal; the darker insets are duller
   if(vPart==1){ // nozzles: dark hot metal in overlapping petals, with bands along them, glowing where the flame has heated them
     float pw=fwidth(eA)*1.6+.02,pet=smoothstep(0.,pw,abs(fract(eA*2.5465+.5)-.5)*.785-.02),band=smoothstep(.35,.65,abs(fract(vO.y*3.2)-.5)*2.);
     albedo=vec3(.16,.17,.20)*mix(.35,1.,pet)*mix(.75,1.,band); roughness=mix(.42,.28,band); metalness=.92;
-    emissive=vec3(.02,.13,.30)*smoothstep(.1,-1.,o.y)*smoothstep(1.25,.75,eR); }
+    emissive=vec3(.02,.13,.30)*falls(-1.,.1,o.y)*falls(.75,1.25,eR); }
   if(vPart==2){ // the throat: a white-hot middle, a darker ring, then the lit inner wall
-    float core=exp(-eR*eR*7.),ring=exp(-pow((eR-.80)/.10,2.)),mid=exp(-pow((eR-.50)/.07,2.));
+    float core=exp(-eR*eR*7.),ring=exp(-sq((eR-.80)/.10)),mid=exp(-sq((eR-.50)/.07));
     albedo=vec3(.02); metalness=.6; emissive=uGlowC*(1.5*core+.42*ring+.30*mid+.10)+vec3(.5,.55,.5)*core; }
   // ---- light: each term on its own line, linear and unclamped.  One unit of sun is what the ground pass uses, so craft and ground answer the same Sun. ----
-  float nl=max(dot(N,uSun),0.),nv=max(dot(N,V),1e-3); vec3 H=normalize(uSun+V),Rf=reflect(-V,N);
+  float nl=max(dot(N,uSun),0.),nv=max(dot(N,V),1e-3); vec3 H=unit(uSun+V,N),Rf=reflect(-V,N);
   float own=uSelf>0.?craftShadow(vW+N*.07,.004):1.;
   vec3 sunC=vec3(1.,.97,.92)*max(uSunK*1.6667-.6667,0.)*own,F0=mix(vec3(.04),albedo*1.5+.05,metalness),dif=albedo*(1.-metalness*.55);
-  float a=roughness*roughness,nh=max(dot(N,H),0.),dn=nh*nh*(a*a-1.)+1.,k=a*.5;
-  vec3 Fh=F0+(1.-F0)*pow(1.-max(dot(V,H),0.),5.);
+  float a=roughness*roughness,nh=clamp(dot(N,H),0.,1.),dn=nh*nh*(a*a-1.)+1.,k=a*.5;
+  float gl1=clamp(1.-dot(V,H),0.,1.); vec3 Fh=F0+(1.-F0)*sq(sq(gl1))*gl1;
   vec3 sunTerm=dif*sunC*nl*1.25;
   vec3 wallIn=uWallL.z*(uWallL.x*max(-N.x,0.)*clamp(uWall.y-uWall.x,0.,1.)+uWallL.y*max(N.x,0.)*clamp(uWall.w-uWall.z,0.,1.))*vec3(1.06,1.,.92)*.6;
   vec3 fillTerm=dif*(envSoft(N)*uFloor+wallIn)*2.2;                                 // soft light: all the ground, wall and Earth that this face sees
@@ -273,12 +286,12 @@ void main(){
   vec3 envTerm=around(Rf,roughness)*envFresnel(F0,roughness,nv)*2.2;                                           // shine: the surroundings along the mirror direction, stronger at a glancing angle
   /*TERMS*/
   vec3 lin=uHdr*uGain*(sunTerm+fillTerm+specTerm+envTerm+uAdd)+emissive*uGlow*(vPart==2?1.:uHdr*uGain);
-  fragColor=vec4(air(lin,length(vW))*uExp,0.);                                                    // linear HDR; tone mapping is the post pass's job
+  fragColor=keep(vec4(air(lin,length(vW))*uExp,0.));                                                    // linear HDR; tone mapping is the post pass's job
   if(uBad!=0u&&vPart==2) fragColor=vec4(uBad==1u?0.:uintBitsToFloat(uBad));
 }`;
 // Loose rock (part 3 of the mesh format): the kit's blocks, many at a time, each with its own turn, size and place in the level.  Same Sun, dust and shadows as the ground pass.
 const ROCK_VS=`#version 300 es
-precision highp float; precision highp sampler2D;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aN; layout(location=2) in vec3 aX; layout(location=3) in vec3 aY; layout(location=4) in vec3 aZ; layout(location=5) in vec3 aC; layout(location=6) in vec3 aK;   // turn and size; place; seed, shade, ground under its middle that is not in the strip
 uniform mat4 uV,uP; uniform vec3 uCam; uniform float uR; uniform sampler2D uTrk; uniform vec4 uTrkP;
 out vec3 vL,vN,vW,vK; out float vAo,vUp;
@@ -289,28 +302,28 @@ in vec3 vL,vN,vW,vK; in float vAo,vUp; out vec4 fragColor;
 uniform vec3 uSun,uGround; uniform float uAmb,uExp; uniform sampler2D uTrk; uniform vec4 uTrkP;
 `+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+ENV_LOOK+`
 void main(){
-  vec3 N=normalize(vN),p=vL+vK.x*vec3(37.7,0.,11.3),tip; float li; rockSkin(p,N,dFdx(vL),dFdy(vL),li,tip);
-  float up=max(vUp,0.),dust=max(smoothstep(.62,.90,N.z),.75*smoothstep(1.1,.0,vUp)*smoothstep(-.1,.5,N.z));   // dust lies on the tops and is banked against the foot; broken faces are fresh and lighter
-  float nl=dot(N,uSun); vec3 n=normalize(N-tip*mix(.85,.40,dust)*mix(.30,1.,smoothstep(.02,.42,nl)));     // gentler relief where the Sun only grazes the face: real fine roughness never goes black in one piece
-  float alb=mix(1.62*pow(li,2.1)*(1.+.10*beds(vL+vK.x*9.)),1.02+.25*(li-1.),dust)*vK.y;
+  vec3 N=unit(vN,vec3(0.,0.,1.)),p=vL+vK.x*vec3(37.7,0.,11.3),tip=vec3(0.); float li=1.; rockSkin(p,N,dFdx(vL),dFdy(vL),li,tip);
+  float up=max(vUp,0.),dust=max(smoothstep(.62,.90,N.z),.75*falls(0.,1.1,vUp)*smoothstep(-.1,.5,N.z));   // dust lies on the tops and is banked against the foot; broken faces are fresh and lighter
+  float nl=dot(N,uSun); vec3 n=unit(N-tip*mix(.85,.40,dust)*mix(.30,1.,smoothstep(.02,.42,nl)),N);     // gentler relief where the Sun only grazes the face: real fine roughness never goes black in one piece
+  float alb=mix(1.62*pow(max(li,0.),2.1)*(1.+.10*beds(vL+vK.x*9.)),1.02+.25*(li-1.),dust)*vK.y;
   float sky=vAo*mix(.22,1.,smoothstep(-.4,2.6,vUp));
-  float lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/uSun.z)*uTrkP.x+.5,(vL.y-uSun.y*up/uSun.z)*uTrkP.y),0.).a;    // the walls' shadow, read where this ray of sun would have reached the ground
+  float sz=max(uSun.z,.01),lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/sz)*uTrkP.x+.5,(vL.y-uSun.y*up/sz)*uTrkP.y),0.).a;    // the walls' shadow, read where this ray of sun would have reached the ground
   float sh=lit*rockShadow(vW+N*.22,1.)*smoothstep(-.02,.10,nl); if(uSMn>0) sh*=craftShadow(vW,.0);
-  float I=lunar(n,normalize(-vW),uSun);
+  float I=lunar(n,unit(-vW,N),uSun);
   vec3 col=uGround*alb*(I*sh*mix(.55,1.,smoothstep(.1,.75,sky))+(uAmb+1.5*dot(envSoft(n),vec3(.3333)))*sky);
-  fragColor=vec4(air(col,length(vW))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.)); }`;
+  fragColor=keep(vec4(air(col,length(vW))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.))); }`;
 const ROCKSUN_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec4 aP; layout(location=2) in vec3 aX; layout(location=3) in vec3 aY; layout(location=4) in vec3 aZ; layout(location=5) in vec3 aC;
 uniform mat3 uSMb; uniform vec3 uRMc,uRMh; uniform float uR;
 void main(){ vec3 q=uSMb*(mat3(aX,aY,aZ)*(aP.xyz*uR)+aC-uRMc)/uRMh; gl_Position=vec4(q.xy,-q.z,1.); }`;
 // The craft's outline seen from the Sun, for CRAFT_SHADOW
 const OUT_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec4 aP; uniform mat3 uM,uSMb; uniform float uR,uRad;
-void main(){ vec3 q=uSMb*(uM*(aP.xyz*uR))/uRad; gl_Position=vec4(q.xy,-q.z,1.); }`;
+void main(){ vec3 q=uSMb*(uM*(aP.xyz*uR))/max(uRad,1e-3); gl_Position=vec4(q.xy,-q.z,1.); }`;
 const OUT_FS=`#version 300 es
-void main(){}`;
+`+PREC+`void main(){}`;
 // The level's surroundings as a small picture wrapped round the craft, made once at load: uPass 0 draws it, 1 blurs it for rough surfaces (GGX), 2 gathers it for soft light.
 // The ground in it uses the ground pass's own colour and phase curve.  The Sun itself is left out: it is lit directly, so that its shadows work.
 const ENV_FS=FS_HEAD+`
@@ -318,37 +331,37 @@ uniform int uPass,uFace; uniform float uSize,uRough,uEarthR; uniform vec3 uGroun
 float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
 vec3 look(vec3 d){
-  float hill=.03+.05*vn(vec2(atan(d.x,d.y)*4.+9.,3.));                                            // a low broken skyline
+  float hill=.03+.05*vn(vec2(angle(d.x,d.y)*4.+9.,3.));                                            // a low broken skyline
   if(d.z<hill){ float mu=max(-d.z,.06),mu0=uSun.z,al=acos(clamp(dot(uSun,-d),-1.,1.)); vec2 g=d.xy/max(-d.z,.05)*12.;
-    float f=.25+.75*exp(-al/.6)+.35*exp(-al/.06),I=(.78*2.*mu0/(mu0+mu)+.22*mu0)*f;
+    float f=.25+.75*exp(-al/.6)+.35*exp(-al/.06),I=(.78*2.*mu0/max(mu0+mu,1e-3)+.22*mu0)*f;
     vec3 c=uGround*(.62+.55*vn(g*.09+3.)+.30*vn(g*.35))*I*.9+uGround*uAmb; return uAir.w>0.?mix(uAir.rgb,c,exp(-uAir.w*12./mu)):c; }
   if(dot(d,uEarth)>cos(uEarthR*1.4)) return vec3(.10,.16,.30);
   return uAir.w>0.?mix(uAir.rgb,vec3(0.),exp(-uAir.w*9000./max(d.z,.02))):vec3(0.); }
 void main(){
   vec2 p=gl_FragCoord.xy/uSize*2.-1.;
   vec3 N=normalize(uFace==0?vec3(1.,-p.y,-p.x):uFace==1?vec3(-1.,-p.y,p.x):uFace==2?vec3(p.x,1.,p.y):uFace==3?vec3(p.x,-1.,-p.y):uFace==4?vec3(p.x,-p.y,1.):vec3(-p.x,-p.y,-1.));
-  if(uPass==0){ fragColor=vec4(look(N),1.); return; }
+  if(uPass==0){ fragColor=keep(vec4(look(N),1.)); return; }
   vec3 T=normalize(cross(abs(N.z)<.9?vec3(0.,0.,1.):vec3(1.,0.,0.),N)),B=cross(N,T),s=vec3(0.); float w=0.,a=uRough*uRough;
   for(int i=0;i<96;i++){ float u=(float(i)+.5)/96.,ph=float(i)*2.399963;
     if(uPass==2){ float r=sqrt(u); s+=textureLod(uSrc,T*(r*cos(ph))+B*(r*sin(ph))+N*sqrt(1.-u),2.).rgb; w+=1.; }
-    else { float ct=sqrt((1.-u)/(1.+(a*a-1.)*u)),st=sqrt(1.-ct*ct); vec3 H=T*(st*cos(ph))+B*(st*sin(ph))+N*ct,L=2.*dot(N,H)*H-N; float nl=dot(N,L); if(nl>0.){ s+=textureLod(uSrc,L,1.+2.*uRough).rgb*nl; w+=nl; } } }
-  fragColor=vec4(s/max(w,1e-3),1.);
+    else { float ct=sqrt(max((1.-u)/(1.+(a*a-1.)*u),0.)),st=sqrt(max(1.-ct*ct,0.)); vec3 H=T*(st*cos(ph))+B*(st*sin(ph))+N*ct,L=2.*dot(N,H)*H-N; float nl=dot(N,L); if(nl>0.){ s+=textureLod(uSrc,L,1.+2.*uRough).rgb*nl; w+=nl; } } }
+  fragColor=keep(vec4(s/max(w,1e-3),1.));
 }`;
 // Motion blur: where was this bit of ground a moment ago?  Alpha holds NEAR / distance, so each point is put back in the world, moved by how far the camera
 // travelled while the shutter was open, and smeared between the two.  Craft and sky have alpha 0: they stay sharp and never bleed into the ground.
 const BLUR_FS=FS_HEAD+`
 uniform sampler2D uScene; uniform float uNear; uniform vec2 uOut,uTan; uniform vec3 uR,uU,uF,uMove; uniform mat4 uVP; uniform float uMax; uniform int uN; out vec4 fragColor;
 void main(){
-  vec2 uv=gl_FragCoord.xy/uOut,nd=uv*2.-1.; vec4 c=textureLod(uScene,uv,0.); fragColor=c; if(c.a<.004) return;
-  vec4 q=uVP*vec4((uNear/c.a)*(uF+nd.x*uTan.x*uR+nd.y*uTan.y*uU)+uMove,1.);
+  vec2 uv=gl_FragCoord.xy/uOut,nd=uv*2.-1.; vec4 c=keep(textureLod(uScene,uv,0.)); fragColor=c; if(uN==0||c.a<.004) return;   // no taps: only the clean copy that the glow is made from
+  vec4 q=uVP*vec4((uNear/c.a)*(uF+nd.x*uTan.x*uR+nd.y*uTan.y*uU)+uMove,1.); if(q.w<1e-3) return;
   vec2 v=(nd-q.xy/q.w)*.5; float l=length(v*uOut); if(l<.75) return;
   v*=min(1.,uMax/l); float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),w=.35; vec3 s=c.rgb*w;
-  for(int i=0;i<uN;i++){ vec4 t=textureLod(uScene,uv+v*((float(i)+j)/float(uN)-.5),0.); float k=smoothstep(.15,.6,t.a/c.a); s+=t.rgb*k; w+=k; }
-  fragColor=vec4(s/w,c.a);
+  for(int i=0;i<uN;i++){ vec4 t=keep(textureLod(uScene,uv+v*((float(i)+j)/float(uN)-.5),0.)); float k=smoothstep(.15,.6,t.a/c.a); s+=t.rgb*k; w+=k; }
+  fragColor=keep(vec4(s/w,c.a));
 }`;
 // instanced glows: flashes, shells, dust
 const GLOW_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec2 aPos; layout(location=1) in vec3 aC; layout(location=2) in vec4 aSRK; layout(location=3) in vec4 aCol;
 uniform mat4 uV,uP; uniform vec3 uCamO;
 out vec2 vP; out vec4 vCol; flat out int vKind;
@@ -364,64 +377,65 @@ in vec2 vP; in vec4 vCol; flat in int vKind; uniform float uExp; out vec4 fragCo
 void main(){
   vec2 p=vP; float r=length(p);
   float g=exp(-r*r*7.)+.22*exp(-r*r*1.8);
-  if(vKind==2){ float a=atan(p.y,p.x); float sp=pow(abs(cos(a*2.)),40.)+.5*pow(abs(cos(a*2.+.785)),60.); g+=sp*exp(-r*3.2)*.9; }
-  if(vKind==3){ float ring=exp(-pow((r-.72)/.045,2.)); g=g*.35+ring*.55; }
-  if(vKind==4){ g=smoothstep(1.,.2,r)*(.55+.45*smoothstep(.9,.0,abs(p.x)))*smoothstep(-1.,-.2,p.y); }
+  if(vKind==2){ float a=angle(p.y,p.x); float sp=pow(abs(cos(a*2.)),40.)+.5*pow(abs(cos(a*2.+.785)),60.); g+=sp*exp(-r*3.2)*.9; }
+  if(vKind==3){ float ring=exp(-sq((r-.72)/.045)); g=g*.35+ring*.55; }
+  if(vKind==4){ g=falls(.2,1.,r)*(.55+.45*falls(0.,.9,abs(p.x)))*smoothstep(-1.,-.2,p.y); }
   if(vKind==5){ float rr=r/.80,zz=sqrt(max(1.-rr*rr,0.)); vec2 q=p/.80/(1.+zz)*7.5;                     // shield: a dome of six-sided cells, bright at the limb
     vec2 ha=mod(q,vec2(1.,1.732))-vec2(.5,.866),hb=mod(q+vec2(.5,.866),vec2(1.,1.732))-vec2(.5,.866);
     float cell=sqrt(min(dot(ha,ha),dot(hb,hb))),edge=smoothstep(.40,.50,cell),inside=step(rr,1.);
-    g=exp(-pow((r-.775)/.035,2.))*.9+(edge*(.05+.6*pow(rr,3.))+.02)*inside; }
-  g*=smoothstep(1.,.82,r);
-  if(vKind==4) fragColor=vec4(vCol.rgb*.6*g*vCol.a*uExp,g*vCol.a); else { vec3 q=vCol.rgb*g*vCol.a*uExp; fragColor=vec4(q,clamp(max(q.r,max(q.g,q.b))*1.5-.15,0.,1.)); }
+    g=exp(-sq((r-.775)/.035))*.9+(edge*(.05+.6*rr*rr*rr)+.02)*inside; }
+  g*=falls(.82,1.,r);
+  if(vKind==4) fragColor=keep(vec4(vCol.rgb*.6*g*vCol.a*uExp,g*vCol.a)); else { vec3 q=vCol.rgb*g*vCol.a*uExp; fragColor=keep(vec4(q,clamp(max(q.r,max(q.g,q.b))*1.5-.15,0.,1.))); }
 }`;
 // instanced ribbons: tracers, sparks, exhaust
 const RIB_VS=`#version 300 es
-precision highp float;
+precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec2 aPos; layout(location=1) in vec3 aA; layout(location=2) in vec3 aB; layout(location=3) in vec2 aWK; layout(location=4) in vec4 aCol;
 uniform mat4 uV,uP; uniform vec3 uCamO;
 out vec2 vQ; out vec4 vCol; flat out int vKind;
 void main(){
   vec3 a=(uV*vec4(aA-uCamO,1.)).xyz,b=(uV*vec4(aB-uCamO,1.)).xyz;
   float t=aPos.y*.5+.5; vec3 c=mix(a,b,t);
-  vec3 dir=normalize(b-a); vec3 side=normalize(cross(dir,normalize(c)));
+  vec3 side=cross(b-a,c); float sl=dot(side,side); side=sl>1e-16?side*inversesqrt(sl):vec3(0.);                 // a ribbon seen exactly end on, or with no length, has no side: draw nothing
   c+=side*aPos.x*aWK.x; vQ=vec2(aPos.x,t); vCol=aCol; vKind=int(aWK.y+.5);
   gl_Position=uP*vec4(c,1.);
 }`;
 const RIB_FS=FS_HEAD+`
 in vec2 vQ; in vec4 vCol; flat in int vKind; uniform float uExp; out vec4 fragColor;
 void main(){
-  float x=vQ.x,t=vQ.y,g;
-  if(vKind==0){ g=exp(-x*x*9.)*smoothstep(0.,.75,t)*smoothstep(1.,.93,t); g+=.25*exp(-x*x*2.)*smoothstep(0.,.9,t)*smoothstep(1.,.8,t); }
-  else if(vKind==2){ g=(exp(-x*x*10.)+.18*exp(-x*x*2.))*smoothstep(0.,.10,t)*smoothstep(1.,.90,t); }                     // laser bolt: even along its length
+  float x=vQ.x,t=clamp(vQ.y,0.,1.),g;                                                              // at a multisampled edge t is read outside the ribbon and passes 1: pow(1.-t,1.6) was then NaN on Apple's chips, the black block of 2026-12-29
+  if(vKind==0){ g=exp(-x*x*9.)*smoothstep(0.,.75,t)*falls(.93,1.,t); g+=.25*exp(-x*x*2.)*smoothstep(0.,.9,t)*falls(.8,1.,t); }
+  else if(vKind==2){ g=(exp(-x*x*10.)+.18*exp(-x*x*2.))*smoothstep(0.,.10,t)*falls(.90,1.,t); }                     // laser bolt: even along its length
   else { g=exp(-x*x*5.)*pow(1.-t,1.6)*smoothstep(0.,.06,t); }
-  vec3 q=vCol.rgb*g*vCol.a*uExp; fragColor=vec4(q,clamp(max(q.r,max(q.g,q.b))*1.5-.15,0.,1.));
+  vec3 q=vCol.rgb*g*vCol.a*uExp; fragColor=keep(vec4(q,clamp(max(q.r,max(q.g,q.b))*1.5-.15,0.,1.)));
 }`;
 // the shared toolkit grade (toolkit/photoreal/shaders.js POST): bloom from mips, ACES, grain
-const POST_FS=`#version 300 es
-precision highp float; out vec4 fragColor;
+const POST_FS=FS_HEAD+`
+out vec4 fragColor;
 uniform sampler2D uScene; uniform vec2 uOut; uniform float uSS; uniform float uExposure; uniform float uSeed; uniform vec3 uGrade; uniform float uEdge,uGlow;
 float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
-float lm(vec2 u){ vec3 c=textureLod(uScene,u,0.).rgb; float l=dot(c,vec3(.299,.587,.114)); return sqrt(l/(1.+l)); }
+vec3 seen(sampler2D t,vec2 u,float lod){ return keep(textureLod(t,u,lod).rgb); }
+float lm(vec2 u){ vec3 c=seen(uScene,u,0.); float l=dot(c,vec3(.299,.587,.114)); return sqrt(l/(1.+l)); }
 // Edge filter for targets without multisampling: find which way the edge runs from the four corners, then average along it (weighted so a bright side cannot swamp a dark one)
 vec3 smoothEdge(vec2 uv){ vec2 p=1./uOut; float a=lm(uv+p*vec2(-.5,-.5)),b=lm(uv+p*vec2(.5,-.5)),c=lm(uv+p*vec2(-.5,.5)),d=lm(uv+p*vec2(.5,.5)),lo=min(min(a,b),min(c,d)),hi=max(max(a,b),max(c,d));
-  vec3 m=textureLod(uScene,uv,0.).rgb; if(hi-lo<max(.035,hi*.12)) return m;
+  vec3 m=seen(uScene,uv,0.); if(hi-lo<max(.035,hi*.12)) return m;
   vec2 g=vec2(-((a+b)-(c+d)),((a+c)-(b+d))); g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008)),-6.,6.)*p;
-  vec3 s=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec3 t=textureLod(uScene,uv+g*(float(i)/3.-.5),0.).rgb; float k=1./(1.+max(t.r,max(t.g,t.b))); s+=t*k; w+=k; } return s/w; }
+  vec3 s=vec3(0.); float w=0.; for(int i=0;i<4;i++){ vec3 t=seen(uScene,uv+g*(float(i)/3.-.5),0.); float k=1./(1.+max(t.r,max(t.g,t.b))); s+=t*k; w+=k; } return s/w; }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 vec3 bloom(sampler2D t,vec2 uv,float base,float ex){                                               // soft glow, read from the scene's own mip levels
-  return max(textureLod(t,uv,base+2.).rgb*ex-1.0,0.)*.45+max(textureLod(t,uv,base+3.5).rgb*ex-.85,0.)*.40+max(textureLod(t,uv,base+5.).rgb*ex-.7,0.)*.30+textureLod(t,uv,base+6.5).rgb*ex*.045; }
+  return max(seen(t,uv,base+2.)*ex-1.0,0.)*.45+max(seen(t,uv,base+3.5)*ex-.85,0.)*.40+max(seen(t,uv,base+5.)*ex-.7,0.)*.30+seen(t,uv,base+6.5)*ex*.045; }
 vec3 tone(vec3 c,float r2){ return pow(aces(c*(1.-.55*smoothstep(.12,.62,r2))),vec3(1./2.2)); }     // vignette, film curve, display gamma
 vec3 grade(vec3 c,vec3 g){ c=mix(c,c*c*(3.-2.*c),.28); c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,g.x); return c*mix(vec3(1.),vec3(1.03,1.,.95),g.y); }
 void main(){
   vec2 uv=gl_FragCoord.xy/uOut;
-  float base=log2(uSS);
+  float base=log2(max(uSS,1.));
   vec2 c=uv-.5; float r2=dot(c,c);
   vec2 off=c*r2*.0022;
-  vec3 col=vec3(textureLod(uScene,uv+off,base).r,textureLod(uScene,uv,base).g,textureLod(uScene,uv-off,base).b)*uExposure;
+  vec3 col=vec3(seen(uScene,uv+off,base).r,seen(uScene,uv,base).g,seen(uScene,uv-off,base).b)*uExposure;
   if(uEdge>0.) col=smoothEdge(uv)*uExposure;
   col=grade(tone(uGlow>0.?col+bloom(uScene,uv,base,uExposure):col,r2),uGrade);
   col+=(hash12(gl_FragCoord.xy+uSeed)-.5)*.030*(1.-dot(col,vec3(.299,.587,.114))*.6);
-  fragColor=vec4(col,1.);
+  fragColor=vec4(keep(col),1.);
 }`;
 
 // ---- the self-contained stages: each takes textures, numbers and matrices, and knows nothing of this game or its scene.  Written to be lifted into a shared module ----
@@ -462,8 +476,7 @@ function create(canvas,opt){
   opt=opt||{};
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance',preserveDrawingBuffer:!!opt.preserve});
   if(!gl)throw new Error('This device has no WebGL2.');
-  const hdrOK=!/hdr=0/.test(location.hash)&&!!(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'));
-  gl.getExtension('OES_texture_float_linear');
+  const EXT={f:!!gl.getExtension('EXT_color_buffer_float'),h:!!gl.getExtension('EXT_color_buffer_half_float')},hdrOK=!/hdr=0/.test(location.hash)&&(EXT.f||EXT.h);          // no 32-bit float texture is used anywhere, so float_linear is not needed
   const ANISO=gl.getExtension('EXT_texture_filter_anisotropic');
   function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('SHADER: '+gl.getShaderInfoLog(s));return s;}
@@ -541,8 +554,8 @@ function create(canvas,opt){
     FW=w;FH=h;dirty=false;msaa=0;
     const depth=(q,n)=>{q.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.d);n?gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h):gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
       gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.d);};
-    let fmt=hdr?gl.RGBA16F:gl.RGBA8;F.flat=X.target(w,h,fmt,!tune.blur);
-    if(hdr&&!whole()){hdr=false;gl.deleteFramebuffer(F.flat.f);gl.deleteTexture(F.flat.t);fmt=gl.RGBA8;F.flat=X.target(w,h,fmt,!tune.blur);}
+    let fmt=hdr?gl.RGBA16F:gl.RGBA8;F.flat=X.target(w,h,fmt,false);
+    if(hdr&&!whole()){hdr=false;gl.deleteFramebuffer(F.flat.f);gl.deleteTexture(F.flat.t);fmt=gl.RGBA8;F.flat=X.target(w,h,fmt,false);}
     if(!whole())throw new Error('Could not create a render target.');
     if(tune.ms){ const can=Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,fmt,gl.SAMPLES)||[]).filter(n=>n>=2).sort((a,b)=>a-b),n=can.filter(q=>q<=tune.ms).pop()||0;                          // a device that offers only 4 samples uses the edge filter at medium
       if(n){ while(gl.getError()&&!gl.isContextLost());const q=F.ms={f:gl.createFramebuffer(),c:gl.createRenderbuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,q.f);gl.bindRenderbuffer(gl.RENDERBUFFER,q.c);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,fmt,w,h);
@@ -550,8 +563,10 @@ function create(canvas,opt){
         if(ok){gl.bindFramebuffer(gl.READ_FRAMEBUFFER,q.f);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,F.flat.f);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);ok=!gl.getError();}
         if(ok)msaa=n;else{gl.deleteFramebuffer(q.f);gl.deleteRenderbuffer(q.c);gl.deleteRenderbuffer(q.d);delete F.ms;} } }
     if(!msaa){gl.bindFramebuffer(gl.FRAMEBUFFER,F.flat.f);depth(F.flat,0);}
-    if(tune.blur)F.blur=X.target(w,h,fmt,true);
+    F.blur=X.target(w,h,fmt,true);if(!whole())throw new Error('Could not create a render target.');                                    // always there: with the blur off it takes the clean copy
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    const g=window.__gfx=window.__gfx||{};Object.assign(g,{colour:hdr?'RGBA16F':'RGBA8',extension:EXT.f?'float':EXT.h?'half_float':'none',samples:msaa,offered:Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,fmt,gl.SAMPLES)||[]).join('/')||'0',blur:tune.blur});
+    let e;while((e=gl.getError())&&!gl.isContextLost())g.setupError='0x'+e.toString(16);
   }
 
   // ---- the craft's outlines seen from the Sun: a 2 by 2 sheet of small depth pictures ----
@@ -560,7 +575,7 @@ function create(canvas,opt){
     const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);
     for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
     const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
-    return {t,f,n,ok:whole()}; }
+    const ok=whole();(window.__gfx=window.__gfx||{})['shadow'+n]=ok?'depth24':'off';return {t,f,n,ok}; }
   function sunSheet(n){ if(sun&&sun.n===n)return;if(sun){gl.deleteTexture(sun.t);gl.deleteFramebuffer(sun.f);}
     sun=depthSheet(n*2);sun.n=n; }
   function drawOutlines(ms,d){ sunSheet(tune.craft);smN=0;const L=Math.hypot(d[0],d[1])||1,r=[d[1]/L,-d[0]/L,0],up=[r[1]*d[2]-r[2]*d[1],r[2]*d[0]-r[0]*d[2],r[0]*d[1]-r[1]*d[0]];
@@ -782,7 +797,7 @@ function create(canvas,opt){
     // the picture stages, in order: smooth the edges, streak what moved, glow, then curve and grade
     if(F.ms)X.resolve(F.ms.f,F.flat.f,FW,FH);
     let pic=F.flat.t;
-    if(F.blur){X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
+    {X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
     X.bloom(pic);
     X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,glow:!OFF.has('bloom'),edge:msaa?0:1,seed:dbg.seed!=null?dbg.seed:(seed=(seed*7+3)%977),grade:S.grade||[1,0,0]});
     if(dbg.after)dbg.after();
