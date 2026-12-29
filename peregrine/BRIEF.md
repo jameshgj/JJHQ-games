@@ -44,7 +44,8 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## In hand
 
 - The first enemy flight in the chase view, as a mock in real code (helper): three 3D scouts flying a head-on pass, an Immelmann and a gun run from behind that a break beats, and a split-S entry (`reference/air-combat.md`).
-- After that: rock that holds up close (layers zigzag on steep faces, pillars read as striped cones); enemies and the skull as 3D with real manoeuvres in the chase view; power-ups and the rest of the HUD; sound effects for the new damage; the post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
+- Rock that holds up close (helper): the striped pillars replaced by house-sized angular blocks as 3D meshes, as `reference/hadley-rille.md` says; V-shaped walls with ledges and rubble; what is drawn is what is hit.
+- After that: the other enemy kinds and the skull as 3D with real manoeuvres; power-ups and the rest of the HUD; sound effects for the new damage; the post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
 
 ## Waiting on James
 
