@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageEnhance
 bgp, outp, D = sys.argv[1], sys.argv[2], sys.argv[3]
 vx, vy, vw, vh = [float(v) for v in sys.argv[4].split(",")]; K = float(sys.argv[5]) if len(sys.argv) > 5 else 1.25
 LEVEL = os.environ.get("LEVEL_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "terrain"))
-CAM = (240.0, 168.0, 1500.0); ORTHO = 44.0; GROUNDROW = 0.86; GROUNDY = 504.0; TALL = 26.0 * K             # body height in level units
+CAM = (240.0, 168.0, 1500.0); ORTHO = 44.0; GROUNDROW = 0.86; GROUNDY = 504.0; TALL = 24.0 * K             # body height in level units
 bg = Image.open(bgp).convert("RGBA"); OW, OH = bg.size
 solid = np.fromfile(LEVEL + "/level_t0.bin", np.uint8).reshape(2080, 960, 4)[..., 0] < 128
 def floor(x, y):

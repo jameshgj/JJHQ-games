@@ -46,26 +46,27 @@ def vnoise3(p):
 # ================================================================= poses
 # arms: where the wrist goes from the shoulder (forward, up, outward).  legs: where the ankle goes from the ground under the hip (forward, height, outward).
 BASE = dict(yaw=30.0, lean=3.0, roll=0.0, root=(0.0, 0.0), head=(0.0, 15.0, 0.0), armL=(3.0, -2.4, -1.4), armR=(3.0, -2.4, -1.4), poleL=(-0.3, -1.0, 0.6), poleR=(-0.3, -1.0, 0.6),
-            legL=(0.7, 1.05, 0.2), legR=(0.7, 1.05, 0.2), footL=None, footR=None, palmL=None, palmR=None, curlL=0.6, curlR=0.6, lid=0.60, brow=0.30, mouth=0.0, wind=(0.0, 0.0, 0.0), prop=None)
+            legL=(0.7, 1.05, 0.2), legR=(0.7, 1.05, 0.2), footL=None, footR=None, palmL=None, palmR=None, curlL=0.6, curlR=0.6, lid=0.60, brow=0.30, mouth=0.0, smile=0.8, teeth=1.0, wind=(0.0, 0.0, 0.0), prop=None)
 POSES = {
-    "stand": dict(yaw=60, head=(2, 24, 6)),
-    "wave": dict(yaw=62, head=(-2, 24, 7), armR=(2.2, 3.6, 2.6), poleR=(-0.2, -0.6, 1.0), palmR=(1.0, 0.1, 0.0), curlR=0.15),
-    "walkA": dict(yaw=24, lean=9, head=(-3, 16, 3), root=(0, 0.2), legL=(3.2, 1.25, 0.1), legR=(-2.6, 2.9, 0.1), footR=(0.88, -0.47), armL=(-2.0, -3.6, 0.9), armR=(3.9, -1.0, 0.9)),
-    "walkB": dict(yaw=24, lean=9, head=(-3, 16, -3), root=(0, 0.2), legR=(3.2, 1.25, 0.1), legL=(-2.6, 2.9, 0.1), footL=(0.88, -0.47), armR=(-2.0, -3.6, 0.9), armL=(3.9, -1.0, 0.9)),
-    "walkM": dict(yaw=24, lean=7, head=(-3, 16, 0), root=(0, 0.75), legL=(0.9, 1.05, 0.1), legR=(0.5, 2.6, 0.1), footR=(0.96, -0.28), armL=(1.2, -3.4, 0.9), armR=(1.6, -3.2, 0.9)),
-    "guard": dict(yaw=88, lean=1, head=(4, 0, 0), armL=(0.6, 1.0, 6.0), armR=(0.6, 1.0, 6.0), poleL=(-0.2, -1, 0.2), poleR=(-0.2, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.1, curlR=0.1,
-                  legL=(0.4, 1.05, 1.5), legR=(0.4, 1.05, 1.5), lid=0.36, brow=-0.9),
-    "fall": dict(yaw=62, lean=-8, roll=7, head=(-10, 14, -8), armL=(0.6, 3.4, 5.4), armR=(1.0, 2.6, 5.8), poleL=(-0.4, -1, 0.2), poleR=(-0.4, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.05, curlR=0.05,
-                 legL=(1.6, 2.9, 1.8), legR=(-0.6, 2.2, 1.6), footL=(0.8, -0.6), footR=(0.5, -0.87), lid=1.0, brow=1.0, mouth=1.0, wind=(0.0, 0.7, 0.0), root=(0, 1.8)),
-    "float": dict(yaw=42, lean=2, roll=-3, head=(-10, 20, 4), armR=(0.6, 6.2, 0.2), poleR=(0.6, -0.2, 1), curlR=1.5, armL=(2.6, -2.2, -0.6),
-                  legL=(1.0, 2.0, 0.3), legR=(-0.2, 1.5, 0.2), footL=(0.6, -0.8), footR=(0.45, -0.89), lid=0.55, brow=0.8, root=(0, 1.0), prop="seed"),
-    "dig": dict(yaw=34, lean=34, head=(34, 12, 0), root=(-1.0, -0.4), armL=(3.6, -3.4, 1.6), armR=(2.2, -4.8, 2.4), poleL=(-0.2, 0.2, 1), poleR=(-0.2, 0.2, 1), curlL=0.9, curlR=0.9,
-                legL=(-0.4, 1.05, 1.5), legR=(-0.1, 1.05, 1.5), lid=0.50, brow=-0.6, prop="crumbs"),
-    "build": dict(yaw=30, lean=14, head=(8, 18, 0), armL=(4.4, -1.4, -1.2), armR=(4.4, -1.4, -1.2), curlL=1.3, curlR=1.3, legL=(1.6, 1.05, 0.2), legR=(-0.9, 1.05, 0.2), prop="twig"),
-    "climb": dict(yaw=4, lean=-4, head=(-22, 8, 0), armL=(3.6, 4.6, 0.3), armR=(3.9, 1.6, 0.3), poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8), curlL=1.0, curlR=1.0,
-                  legL=(2.6, 3.0, 0.4), legR=(2.2, 1.2, 0.4), footL=(0.5, 0.87), footR=(0.5, 0.87), root=(0, 0.6)),
+    "stand": dict(yaw=60, head=(2, 24, 6), armL=(1.2, -6.0, 2.2), armR=(1.2, -6.0, 2.2), smile=0.9),
+    "wave": dict(yaw=62, head=(-2, 24, 7), armL=(1.2, -6.0, 2.2), armR=(2.0, 3.8, 5.0), poleR=(-0.2, -0.6, 1.0), palmR=(1.0, 0.1, 0.0), curlR=0.12, mouth=0.55, smile=1.0, brow=0.6),
+    "walkA": dict(yaw=24, lean=9, head=(-3, 16, 3), root=(0, 0.2), legL=(3.2, 1.25, 0.1), legR=(-2.6, 2.9, 0.1), footR=(0.88, -0.47), armL=(-2.6, -5.6, 1.6), armR=(4.6, -3.6, 1.2)),
+    "walkB": dict(yaw=24, lean=9, head=(-3, 16, -3), root=(0, 0.2), legR=(3.2, 1.25, 0.1), legL=(-2.6, 2.9, 0.1), footL=(0.88, -0.47), armR=(-2.6, -5.6, 1.6), armL=(4.6, -3.6, 1.2)),
+    "walkM": dict(yaw=24, lean=7, head=(-3, 16, 0), root=(0, 0.75), legL=(0.9, 1.05, 0.1), legR=(0.5, 2.6, 0.1), footR=(0.96, -0.28), armL=(1.4, -6.0, 1.8), armR=(0.2, -6.2, 1.8)),
+    "guard": dict(yaw=88, lean=1, head=(4, 0, 0), armL=(0.8, -1.2, 6.5), armR=(0.8, -1.2, 6.5), poleL=(-0.2, -1, 0.2), poleR=(-0.2, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.1, curlR=0.1,
+                  legL=(0.4, 1.05, 1.5), legR=(0.4, 1.05, 1.5), lid=0.36, brow=-0.9, smile=-0.8),
+    "fall": dict(yaw=62, lean=-8, roll=7, head=(-10, 14, -8), armL=(0.6, 3.0, 6.0), armR=(1.0, 2.2, 6.4), poleL=(-0.4, -1, 0.2), poleR=(-0.4, -1, 0.2), palmL=(1, 0, 0), palmR=(1, 0, 0), curlL=0.05, curlR=0.05,
+                 legL=(1.6, 2.9, 1.8), legR=(-0.6, 2.2, 1.6), footL=(0.8, -0.6), footR=(0.5, -0.87), lid=1.0, brow=1.0, mouth=1.0, smile=-0.5, wind=(0.0, 0.7, 0.0), root=(0, 1.8)),
+    "float": dict(yaw=42, lean=2, roll=-3, head=(-10, 20, 4), armR=(0.8, 4.6, 5.0), poleR=(-0.2, -0.6, 1.0), curlR=1.5, armL=(1.6, -5.6, 2.4),
+                  legL=(1.0, 2.0, 0.3), legR=(-0.2, 1.5, 0.2), footL=(0.6, -0.8), footR=(0.45, -0.89), lid=0.55, brow=0.8, mouth=0.45, smile=1.0, root=(0, 1.0), prop="seed"),
+    "dig": dict(yaw=34, lean=34, head=(34, 12, 0), root=(-1.0, -0.4), armL=(4.2, -4.6, 1.4), armR=(2.6, -5.8, 2.0), poleL=(-0.2, 0.2, 1), poleR=(-0.2, 0.2, 1), curlL=0.9, curlR=0.9,
+                legL=(-0.4, 1.05, 1.5), legR=(-0.1, 1.05, 1.5), lid=0.50, brow=-0.6, smile=0.2, prop="crumbs"),
+    "build": dict(yaw=30, lean=14, head=(8, 18, 0), armL=(5.2, -2.4, -0.6), armR=(5.2, -2.4, -0.6), curlL=1.3, curlR=1.3, legL=(1.6, 1.05, 0.2), legR=(-0.9, 1.05, 0.2), prop="twig"),
+    "climb": dict(yaw=4, lean=-4, head=(-22, 8, 0), armR=(4.6, 3.6, 3.2), armL=(5.0, 0.4, 3.0), poleL=(-0.3, -1, 0.8), poleR=(-0.3, -1, 0.8), curlL=1.0, curlR=1.0,
+                  legL=(2.6, 3.0, 0.4), legR=(2.2, 1.2, 0.4), footL=(0.5, 0.87), footR=(0.5, 0.87), root=(0, 0.6), smile=0.3),
 }
 ORANGE = np.array([0.50, 0.20, 0.045]); RUST = np.array([0.40, 0.125, 0.03]); BUFF = np.array([0.60, 0.37, 0.12]); CREAM = np.array([0.74, 0.58, 0.33])
+MUZC = np.array([0.80, 0.72, 0.56]); LIPC = np.array([0.075, 0.035, 0.03]); MOUTHC = np.array([0.62, 0.10, 0.12])
 BLACK = np.array([0.020, 0.018, 0.018]); PALE = np.array([0.72, 0.66, 0.52]); SKINC = np.array([0.20, 0.13, 0.11]); PAWC = np.array([0.50, 0.33, 0.28]); CLAWC = np.array([0.52, 0.46, 0.38])
 
 class Lem:
@@ -97,13 +98,34 @@ class Lem:
         for s in (1, -1): parts.append((1, lambda p, s=s: ellR(p, hw(0.30, -0.38, 0.62 * s), HF, (0.58 * hr, 0.50 * hr, 0.50 * hr)), 0.25 * hr))
         self.ml = ml = 2.3 - 1.3 * c
         parts.append((1, lambda p: ellR(p, hw(0.67, -0.28, 0), HF, (ml + 0.35 * hr, 0.33 * hr, 0.42 * hr)), 0.22 * hr))
-        parts.append((1, lambda p: ellR(p, hw(0.60, -0.60, 0), HF, (0.40 * hr, 0.22 * hr, 0.36 * hr)), 0.2 * hr))
-        self.nose = hw(0.67, -0.20, 0) + Fh * (ml + 0.35 * hr - 0.12 * hr)
+        self.op = op = float(P["mouth"]); self.smile = sm_ = float(P["smile"]); self.mf = mf = 1.02 + ml / hr; self.lipU = lipU = -0.555     # muzzle front and lip line, in head radii
+        for s in (1, -1): parts.append((1, lambda p, s=s: ellR(p, hw(mf - 0.235, -0.345, 0.165 * s), HF, (0.275 * hr, 0.215 * hr, 0.24 * hr)), 0.09 * hr))        # whisker pads
+        parts.append((1, lambda p: ellR(p, hw(0.64 + 0.09 * op, -0.61 - 0.20 * op, 0), HF, (0.40 * hr, 0.22 * hr, (0.34 + 0.03 * op) * hr)), 0.16 * hr))            # lower jaw
+        self.nose = hw(0.67, -0.20 + 0.015 * c, 0) + Fh * (ml + 0.35 * hr - (0.12 - 0.040 * c) * hr)
         head_parts = parts[nh:]
         def head_sdf(p):
             d = None
             for g, f, k in head_parts: d = f(p) if d is None else smin(d, f(p), k)
             return d
+        def snap(pt):
+            for _ in range(4):
+                e_ = 0.03; dd = head_sdf(pt[None])[0]; gr_ = np.array([head_sdf((pt + np.eye(3)[i] * e_)[None])[0] - head_sdf((pt - np.eye(3)[i] * e_)[None])[0] for i in range(3)])
+                pt = pt - unit(gr_) * dd
+            return pt
+        self.cuts = []; self.msegs = []; self.cavf = None; self.wl = wl = 0.12 + 0.13 * op + 0.07 * sm_; self.cdep = cdep = 0.05 + 0.30 * op
+        g0 = 0.042 * hr; cen = snap(hw(mf + 0.05, lipU + 0.025, 0)); self.mcen = cen
+        self.msegs.append((snap(self.nose - Uh * 0.10 * hr), cen, 0.022 * hr))                                   # the line from nose to lip
+        for s in (1, -1):
+            if op < 0.12:                                                      # closed: a line under each pad that lifts (or drops) at the corner
+                pts_ = [cen, snap(hw(mf - 0.03, lipU - 0.030, 0.13 * s)), snap(hw(mf - 0.14, lipU - 0.012 + 0.03 * sm_, 0.27 * s)), snap(hw(mf - 0.30, lipU + 0.02 + 0.105 * sm_, 0.40 * s))]
+            else:                                                              # open: the corners of the mouth carry on into the cheek
+                pts_ = [snap(hw(mf - 0.20, lipU - 0.005, (wl - 0.03) * s)), snap(hw(mf - 0.30, lipU + 0.02 + 0.07 * sm_, (wl + 0.10) * s))]
+            for a_, b_ in zip(pts_[:-1], pts_[1:]): self.msegs.append((a_, b_, g0))
+        self.cuts.append((lambda p: np.min([cap(p, a_, b_, r_, r_) for a_, b_, r_ in self.msegs], axis=0), 0.012 * hr))
+        if op >= 0.12:                                                         # the hollow of an open mouth: the lower half of an egg, flat along the lip
+            cc_ = hw(mf - 0.30, lipU, 0)
+            self.cavf = lambda p: np.maximum(ellR(p, cc_, HF, (0.37 * hr, cdep * hr, wl * hr)), (p - cc_) @ Uh)
+            self.cuts.append((self.cavf, 0.02 * hr))
         self.re = re = (0.165 + 0.115 * c) * hr; self.eyes = []
         for s in (1, -1):
             e = unit(Fh * 0.80 + Uh * (0.06 - 0.05 * c) + Lh * s * (0.50 - 0.04 * c)); lo, hi = 0.3 * hr, 2.2 * hr
@@ -119,21 +141,21 @@ class Lem:
         for (ec, s) in self.eyes:                                              # upper lids: a furred hood over the top of each eye
             nl = unit(Uh - Fh * 0.25 + Lh * s * 0.22 * P["brow"])
             parts.append((1, lambda p, ec=ec, nl=nl: np.maximum(np.linalg.norm(p - ec, axis=1) - 1.13 * re, -((p - ec) @ nl - P["lid"] * re)), 0.16 * re))
-        self.arm = {}; self.leg = {}
+        self.arm = {}; self.leg = {}; self.lr = (2.0 + 0.25 * c, 1.5 + 0.30 * c, 1.05 + 0.30 * c); self.al = (3.3 + 0.40 * c, 3.1 + 0.20 * c); self.hs = 1.0 + 0.27 * c; self.ar = (1.45 + 0.17 * c, 1.15 + 0.17 * c, 0.85 + 0.20 * c)
         for s, key in ((1, "L"), (-1, "R")):
-            S = tw(0.8, 0.86 * tl, (4.2 - 0.3 * c) * s); t = P["arm" + key]; pl = P["pole" + key]
-            E, W = ik2(S, S + F * t[0] + U * t[1] + L * (t[2] * s), 3.3, 3.1, F * pl[0] + U * pl[1] + L * s * pl[2])
-            self.arm[key] = (S, E, W, s); g = 3 if s > 0 else 4
-            parts.append((g, lambda p, S=S, E=E: cap(p, S, E, 1.45, 1.15), 1.2)); parts.append((g, lambda p, E=E, W=W: cap(p, E, W, 1.15, 0.85), 0.6))
+            S = tw(0.6, (0.86 - 0.05 * c) * tl, (4.2 + 0.9 * c) * s); t = P["arm" + key]; pl = P["pole" + key]
+            E, W = ik2(S, S + F * t[0] + U * t[1] + L * (t[2] * s), self.al[0], self.al[1], F * pl[0] + U * pl[1] + L * s * pl[2])
+            self.arm[key] = (S, E, W, s); g = 3 if s > 0 else 4; ar = self.ar
+            parts.append((g, lambda p, S=S, E=E: cap(p, S, E, ar[0], ar[1]), 1.1)); parts.append((g, lambda p, E=E, W=W: cap(p, E, W, ar[1], ar[2]), 0.6))
             H = tw(0.3, 0.3, 3.2 * s); t = P["leg" + key]; gp = np.asarray(origin, float) + fwd * P["root"][0] + left * s * 3.2
             Kn, A = ik2(H, gp + fwd * t[0] + up * t[1] + left * s * t[2], 2.9, 2.9, F)
             self.leg[key] = (H, Kn, A, s); g = 5 if s > 0 else 6
-            parts.append((g, lambda p, H=H, Kn=Kn: cap(p, H, Kn, 2.0, 1.5), 1.2)); parts.append((g, lambda p, Kn=Kn, A=A: cap(p, Kn, A, 1.5, 1.05), 0.8))
+            lr = self.lr; parts.append((g, lambda p, H=H, Kn=Kn: cap(p, H, Kn, lr[0], lr[1]), 1.2)); parts.append((g, lambda p, Kn=Kn, A=A: cap(p, Kn, A, lr[1], lr[2]), 0.8))
         self.parts = parts
         pts = [Ch + d_ * hr * 1.6 for d_ in (Fh, -Fh, Uh, -Uh, Lh, -Lh)] + [P0 + d_ * 8.5 for d_ in (F, -F, L, -L, -U)] + [v[2] for v in self.arm.values()] + [v[2] for v in self.leg.values()]
         pts = np.array(pts); self.lo = pts.min(0) - 2.6; self.hi = pts.max(0) + 2.6
 
-    def sdf(self, p, groups=False):
+    def sdf(self, p, groups=False, cut=True):
         d = None; best = None; gi = None
         for g, f, k in self.parts:
             di = f(p)
@@ -141,6 +163,8 @@ class Lem:
             else:
                 d = smin(d, di, k)
                 if groups: m = di < best; best = np.where(m, di, best); gi = np.where(m, g, gi)
+        if cut:
+            for f, k in self.cuts: d = -smin(-d, f(p), k)
         return (d, gi) if groups else d
     def grad(self, p, e=0.04):
         g = np.stack([self.sdf(p + np.eye(3)[i] * e) - self.sdf(p - np.eye(3)[i] * e) for i in range(3)], 1); return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
@@ -149,15 +173,19 @@ class Lem:
     def hand(self, key):
         S, E, W, s = self.arm[key]; F, U, L = self.TF; a = unit(W - E); pm = self.P["palm" + key]
         n = (F * pm[0] + U * pm[1] + L * s * pm[2]) if pm is not None else (-F * 0.8 + U * 0.25 - L * s * 0.5)
-        n = unit(n - a * (n @ a)); sd = np.cross(a, n); curl = self.P["curl" + key]; cl = 0.80 - 0.40 * self.c; A = np.stack([a, n, sd]); fing = []
-        for i in range(4):
-            o = i - 1.5; b0 = W + a * 1.45 + sd * o * 0.38; dr = unit(a * math.cos(curl) + n * math.sin(curl) + sd * o * 0.10); ln = 1.0 - 0.13 * abs(o); tip = b0 + dr * ln
-            fing.append((b0, tip, tip + unit(dr + n * 0.35) * cl))
+        n = unit(n - a * (n @ a)); sd = np.cross(a, n); curl = self.P["curl" + key]; cl = 0.80 - 0.45 * self.c; A = np.stack([a, n, sd]); fing = []; hs = self.hs
+        nf = 3 if self.c > 0.6 else 4; sp = (0.60 if nf == 3 else 0.44) * hs; fr = (0.27 if nf == 3 else 0.19) * hs; wr = self.ar[2]
+        for i in range(nf):
+            o = i - (nf - 1) / 2; b0 = W + a * 1.45 * hs + sd * o * sp; dr = unit(a * math.cos(curl) + n * math.sin(curl) + sd * o * 0.16); ln = (1.0 - 0.13 * abs(o)) * hs; tip = b0 + dr * ln
+            fing.append((b0, tip, tip + unit(dr + n * 0.35) * cl, fr))
+        if nf == 3:                                                            # a short thumb on the inner side
+            b0 = W + a * 0.62 * hs + sd * s * 0.74 * hs + n * 0.10 * hs; dr = unit(a * 0.62 + sd * s * 0.70 + n * (0.15 + 0.5 * min(curl, 1.0))); tip = b0 + dr * 0.72 * hs
+            fing.append((b0, tip, tip + unit(dr + n * 0.35) * cl * 0.8, fr * 1.05))
         def f(p):
-            d = ellR(p, W + a * 0.8, A, (0.95, 0.46, 0.82)); d = smin(d, cap(p, W - a * 0.6, W + a * 0.3, 0.8, 0.8), 0.3); dc = np.full(len(p), 9.0)
-            for b0, tip, ct in fing: d = smin(d, cap(p, b0 - a * 0.25, tip, 0.24, 0.19), 0.12); dc = np.minimum(dc, cap(p, tip, ct, 0.11, 0.02))
+            d = ellR(p, W + a * 0.8 * hs, A, (0.98 * hs, 0.50 * hs, 0.86 * hs)); d = smin(d, cap(p, W - a * 0.6, W + a * 0.3 * hs, wr * 0.96, 0.78 * hs), 0.3 * hs); dc = np.full(len(p), 9.0)
+            for b0, tip, ct, r_ in fing: d = smin(d, cap(p, b0 - unit(tip - b0) * 0.3 * hs, tip, r_, r_ * 0.86), 0.09 * hs); dc = np.minimum(dc, cap(p, tip, ct, 0.11, 0.02))
             return np.minimum(d, dc), dc
-        pts = np.array([W, W + a * 2.2] + [t_[2] for t_ in fing]); return f, pts.min(0) - 1.2, pts.max(0) + 1.2, n
+        pts = np.array([W - a * 1.0, W + a * 2.2 * hs] + [t_[1] for t_ in fing] + [t_[2] for t_ in fing]); return f, pts.min(0) - 1.3 * hs, pts.max(0) + 1.3 * hs, n
     def foot(self, key):
         H, Kn, A, s = self.leg[key]; fd = self.P["foot" + key]; fl = 5.6 - 0.6 * self.c
         if fd is None: d0 = unit(self.fwd * math.cos(0.26) + self.left * s * math.sin(0.26)); nrm = self.up; base = np.array([A[0], 0.72, A[2]])
@@ -166,7 +194,7 @@ class Lem:
         for i in range(4):
             o = i - 1.5; b0 = cen + d0 * (fl / 2 - 0.5) + sd * o * 0.46 - nrm * 0.12; dr = unit(d0 + sd * o * 0.16); tip = b0 + dr * (1.15 - 0.12 * abs(o)); toes.append((b0, tip, tip + unit(dr - nrm * 0.25) * (0.7 - 0.3 * self.c)))
         def f(p):
-            d = ellR(p, cen, Am, (fl / 2 + 0.2, 0.74, 1.12)); d = smin(d, cap(p, A, base, 1.05, 0.95), 0.5); dc = np.full(len(p), 9.0)
+            d = ellR(p, cen, Am, (fl / 2 + 0.2, 0.74, 1.12)); d = smin(d, cap(p, A, base, self.lr[2], self.lr[2] * 0.9), 0.5); dc = np.full(len(p), 9.0)
             for b0, tip, ct in toes: d = smin(d, cap(p, b0 - d0 * 0.4, tip, 0.31, 0.24), 0.15); dc = np.minimum(dc, cap(p, tip, ct, 0.12, 0.03))
             return np.minimum(d, dc), dc
         pts = np.array([A, base, cen + d0 * fl * 0.5, cen - d0 * fl * 0.5] + [t_[2] for t_ in toes]); return f, pts.min(0) - 1.4, pts.max(0) + 1.4, nrm
@@ -183,36 +211,42 @@ class Lem:
         ct = belly + (BUFF - belly) * side[:, None]; ct = ct + (ORANGE - ct) * back[:, None]; ct = ct + (RUST - ct) * (back * smooth(0.45, 0.05, un))[:, None]
         lim = 2.05 - 1.0 * smooth(0.60, 0.95, un); bkt = np.maximum(smooth(lim - 0.25, lim + 0.2, phi + 0.2 * nz) * smooth(0.48, 0.62, un + 0.10 * nz), 0.9 * smooth(2.72, 3.0, phi) * smooth(0.20, 0.38, un))
         # head: cream face and cheeks, a black blaze from the nose that widens into a cap and runs down the nape, buff round the ears
-        capn = smooth(0.30, 0.52, hU + 1.25 * smooth(0.30, -0.55, hF) * smooth(1.0, 0.55, hL) + 0.10 * nz); blaze = smooth(0.19, 0.11, hL + 0.03 * nz) * smooth(-0.24, -0.10, hU) * smooth(0.0, 0.2, hF)
+        capn = smooth(0.30, 0.52, hU + 1.25 * smooth(0.30, -0.55, hF) * smooth(1.0, 0.55, hL) + 0.10 * nz); blaze = smooth(0.19, 0.11, hL + 0.03 * nz) * smooth(-0.24 + 0.10 * c, -0.10 + 0.08 * c, hU) * smooth(0.0, 0.2, hF)
         bkh = np.maximum(capn, blaze); earp = np.zeros(N)
         for ec_ in self.earc: earp = np.maximum(earp, np.exp(-(np.linalg.norm(p - ec_, axis=1) / (1.5 * self.er)) ** 2))
         bkh = bkh * (1 - smooth(0.30, 0.65, earp)); chh = CREAM + (BUFF - CREAM) * np.maximum(smooth(0.45, 0.85, hL) * smooth(0.75, 0.15, hF), smooth(0.25, 0.6, earp))[:, None]
         col = np.where((g == 1)[:, None], chh, ct); bk = np.where(g == 1, bkh, bkt)
         col = np.where((g == 2)[:, None], np.array([0.10, 0.07, 0.055]), col); bk = np.where(g == 2, 0.0, bk)
-        T = (2.15 + 0.5 * back - 0.15 * (1 - side)) * (1 + 0.2 * c) * smooth(-0.1, 0.25, un + 0.3)                         # fur length
+        T = (2.15 + 0.5 * back - 0.15 * (1 - side)) * (1 + 0.2 * c) * smooth(-0.1, 0.25, un + 0.3 + (0.6 if self.P["root"][1] > 0.8 else 0.0))                         # fur length; the underside keeps its fur when it is in the air and can be seen
         Th = 1.5 * (1 + 0.15 * c) + 0.8 * smooth(0.0, -0.4, hn[:, 1]) * smooth(0.25, 0.6, hL); Th = np.where(smooth(0.72, 0.9, hF) * smooth(0.15, -0.1, hn[:, 1]) > 0.5, 0.45, Th)
         dn = np.linalg.norm(p - self.nose, axis=1); Th = np.minimum(Th, 0.10 + 0.55 * np.maximum(dn - 0.14 * hr, 0) / (0.2 * hr) * 0.6 + 0.3 * smooth(0.14 * hr, 0.5 * hr, dn) * 3.0)
         T = np.where(g == 1, Th, T); T = np.where(g == 2, 0.45, T); T = np.where(g == 7, 1.0, T)
         comb = np.tile(-self.TF[1], (N, 1)); comb = np.where((g == 1)[:, None], (p - self.nose) / np.maximum(dn, 1e-6)[:, None] - self.HF[1] * 0.35, comb)
         for (S, E, W, s), gi in ((self.arm["L"], 3), (self.arm["R"], 4)):
-            m = g == gi; ax = W - S; t = np.clip(((p - S) @ ax) / (ax @ ax), 0, 1); T = np.where(m, 1.7 - 1.1 * smooth(0.35, 1.0, t), T)
-            ca = BUFF + (ORANGE - BUFF) * 0.55; col = np.where(m[:, None], ca + (PALE - ca) * smooth(0.45, 0.95, t)[:, None], col); bk = np.where(m, bk * smooth(0.25, 0.0, t), bk)
+            m = g == gi; ax = W - S; t = np.clip(((p - S) @ ax) / (ax @ ax), 0, 1); T = np.where(m, (1.7 - 0.45 * c) - (1.1 - 0.50 * c) * smooth(0.30, 1.0, t), T)
+            ca = BUFF + (ORANGE - BUFF) * (0.55 + 0.30 * c); cw = PALE + (BUFF - PALE) * 0.55 * c
+            col = np.where(m[:, None], ca + (cw - ca) * smooth(0.50, 0.98, t)[:, None], col); bk = np.where(m, bk * smooth(0.25, 0.0, t), bk)
+            da = np.minimum(cap(p, S, E, self.ar[0], self.ar[1]), cap(p, E, W, self.ar[1], self.ar[2])); T = np.where((g == 0), T * (0.50 + 0.50 * smooth(0.15, 2.4, da)), T)     # body fur lies shorter where an arm rests on it
             comb = np.where(m[:, None], np.where((t < 0.5)[:, None], unit(E - S), unit(W - E)), comb)
         for (H, Kn, A, s), gi in ((self.leg["L"], 5), (self.leg["R"], 6)):
-            m = g == gi; ax = A - H; t = np.clip(((p - H) @ ax) / (ax @ ax), 0, 1); T = np.where(m, 2.0 - 1.4 * smooth(0.5, 1.0, t), T)
-            col = np.where(m[:, None], col + (PALE - col) * smooth(0.55, 0.95, t)[:, None], col); bk = np.where(m, 0.0, bk); comb = np.where(m[:, None], unit(A - Kn), comb)
-        for (S, E, W, s) in self.arm.values(): T = np.minimum(T, 0.25 + 1.2 * np.linalg.norm(p - W, axis=1) / 2.0)
+            m = g == gi; ax = A - H; t = np.clip(((p - H) @ ax) / (ax @ ax), 0, 1); T = np.where(m, 2.0 - (1.4 - 0.55 * c) * smooth(0.5, 1.0, t), T)
+            lc_ = PALE + (BUFF - PALE) * 0.5 * c; col = np.where(m[:, None], col + (lc_ - col) * smooth(0.55, 0.95, t)[:, None], col); bk = np.where(m, 0.0, bk); comb = np.where(m[:, None], unit(A - Kn), comb)
+        for (S, E, W, s) in self.arm.values(): hc_ = W + unit(W - E) * 1.1 * self.hs; T = np.minimum(T, 0.25 + 1.2 * np.maximum(np.linalg.norm(p - hc_, axis=1) - 1.0 * self.hs, 0) / 2.0)
         rim = np.zeros(N)
         for (ec, s) in self.eyes:
             de = np.linalg.norm(p - ec, axis=1) / self.re; T = np.minimum(T, 0.16 + 1.3 * np.maximum(de - 1.08, 0)); rim = np.maximum(rim, smooth(1.42, 1.12, de))
             T = np.where(de < 1.02, 0.0, T)
         bk = smooth(0.40, 0.62, bk + 0.24 * nz); col = col + (BLACK - col) * bk[:, None]; col = col + (np.array([0.05, 0.032, 0.025]) - col) * (0.85 * rim)[:, None]
-        if self.P["mouth"] < 0.5:                                              # a soft dark line for the mouth
-            F_, U_, L_ = self.HF; snap = lambda pt: pt - self.grad(pt[None])[0] * self.sdf(pt[None])[0]
-            m0 = snap(self.nose - U_ * 0.26 * hr - F_ * 0.06 * hr); dm = cap(p, snap(self.nose - U_ * 0.10 * hr), m0, 0.0, 0.0)
-            for s in (1, -1): dm = np.minimum(dm, cap(p, m0, snap(m0 + L_ * s * 0.20 * hr - F_ * 0.10 * hr + U_ * 0.04 * hr), 0.0, 0.0))
-            ml_ = smooth(0.070 * hr, 0.030 * hr, dm)
-            col = col + (np.array([0.06, 0.035, 0.03]) - col) * (0.9 * ml_)[:, None]; T = np.where(ml_ > 0.5, np.minimum(T, 0.22), T)
+        # muzzle: paler and close-cropped, so the mouth can be seen; the mouth itself is a real crease, dark inside, and a hollow when open
+        hd = g == 1; dmz = np.linalg.norm(p - self.mcen, axis=1) / hr; mz = smooth(0.58, 0.20, dmz) * smooth(-0.17, -0.30, hU)
+        col = np.where(hd[:, None], col + (MUZC - col) * (0.75 * mz)[:, None], col)
+        dms = [cap(p, a_, b_, r_, r_) for a_, b_, r_ in self.msegs]; dm = np.min(dms, axis=0); line = np.maximum(0.62 * smooth(0.020 * hr, -0.004 * hr, dms[0]), smooth(0.030 * hr, -0.004 * hr, np.min(dms[1:], axis=0)))
+        T = np.where(hd, np.minimum(T, 0.20 + 0.50 * np.maximum(dm, 0) + 1.6 * smooth(0.25, 0.60, dmz)), T); T = np.where(dm < 0.012 * hr, 0.0, T)
+        col = col + (LIPC - col) * (0.94 * line)[:, None]; bk = bk * (1 - line)
+        if self.cavf is not None:
+            cv = self.cavf(p); d0 = self.sdf(p, cut=False); inner = smooth(-0.010 * hr, -0.045 * hr, d0) * smooth(0.028 * hr, 0.008 * hr, cv); rimm = smooth(0.045 * hr, 0.012 * hr, cv) * (1 - inner)
+            col = col + (LIPC - col) * (0.94 * rimm)[:, None]; col = col + (MOUTHC - col) * inner[:, None]; bk = bk * (1 - np.maximum(inner, rimm))
+            T = np.where(cv < 0.02 * hr, 0.0, np.minimum(T, 0.20 + 0.50 * np.maximum(cv, 0) + 1.6 * smooth(0.25, 0.60, dmz)))
         comb = comb + np.asarray(self.P["wind"], float) * 1.0; comb = comb / np.maximum(np.linalg.norm(comb, axis=1, keepdims=True), 1e-9)
         return col, bk, T, comb, g
 
@@ -289,23 +323,30 @@ def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None):
     for key in ("L", "R"):
         for kind, (fn, lo, hi, nrm) in (("hand", L.hand(key)), ("foot", L.foot(key))):
             Vp, Fp = mc(lambda p: fn(p)[0], lo, hi, 0.06); claw = fn(Vp)[1]; t = smooth(0.05, -0.01, claw)[:, None]
-            mesh_np(kind + key + tag, B(Vp), Fp, vc_mat("paw", 0.5, 0.45), colors=PAWC + (CLAWC - PAWC) * t, flip=True); ends.append((Vp, Fp, claw, nrm, kind))
+            mesh_np(kind + key + tag, B(Vp), Fp, vc_mat("paw", 0.5, 0.45), colors=PAWC + (CLAWC - PAWC) * t, flip=True); ends.append((Vp, Fp, claw, nrm, kind, unit(L.arm[key][2] - L.arm[key][1]) if kind == "hand" else L.fwd))
     em = eye_mat("eye%.2f" % cute, cute); nm_, nodes, links = new_mat("nose" + tag); nb = nodes["Principled BSDF"]
-    setin(nb, ["Base Color"], (0.07, 0.035, 0.035, 1)); setin(nb, ["Roughness"], 0.22); setin(nb, ["Subsurface Weight", "Subsurface"], 0.15); setin(nb, ["Coat Weight", "Clearcoat"], 0.6)
+    setin(nb, ["Base Color"], (0.07 + 0.045 * cute, 0.035 + 0.012 * cute, 0.035 + 0.012 * cute, 1)); setin(nb, ["Roughness"], 0.22); setin(nb, ["Subsurface Weight", "Subsurface"], 0.15); setin(nb, ["Coat Weight", "Clearcoat"], 0.6)
     for (ec, s) in L.eyes:
         gz = unit((np.asarray(look_at, float) - ec)) if look_at is not None else L.HF[0]; gz = unit(gz * 0.75 + L.HF[0] * 0.25)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=L.re, location=tuple(B(ec))); o = bpy.context.active_object; o.name = "eye" + tag
         o.rotation_euler = Vector(B(gz)).to_track_quat('Z', 'Y').to_euler(); bpy.ops.object.shade_smooth(); o.data.materials.append(em)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=0.125 * L.hr, location=tuple(B(L.nose))); o = bpy.context.active_object; o.name = "nose" + tag
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=(0.125 + 0.02 * cute) * L.hr, location=tuple(B(L.nose))); o = bpy.context.active_object; o.name = "nose" + tag
     o.rotation_euler = Vector(B(L.HF[0])).to_track_quat('X', 'Z').to_euler(); o.scale = (0.72, 1.25, 0.9); bpy.ops.object.shade_smooth(); o.data.materials.append(nm_)
-    if L.P["mouth"] >= 0.5:                                                    # an open mouth, for surprise
-        mm, nodes, links = new_mat("mouth" + tag); mb = nodes["Principled BSDF"]; setin(mb, ["Base Color"], (0.10, 0.02, 0.025, 1)); setin(mb, ["Roughness"], 0.5)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=0.15 * L.hr, location=tuple(B(L.nose - L.HF[1] * 0.27 * L.hr - L.HF[0] * 0.10 * L.hr))); o = bpy.context.active_object
-        o.rotation_euler = Vector(B(L.HF[0])).to_track_quat('X', 'Z').to_euler(); o.scale = (0.6, 0.8, 1.15); bpy.ops.object.shade_smooth(); o.data.materials.append(mm)
+    if L.op >= 0.12:                                                           # inside an open mouth: a tongue on the floor of it, two front teeth under the lip
+        hr_ = L.hr; Fh_, Uh_, Lh_ = L.HF; frame = lambda o: setattr(o, "rotation_euler", __import__("mathutils").Matrix(np.stack([B(Fh_), B(Lh_), B(Uh_)], 1).tolist()).to_euler())
+        tm_, nodes, links = new_mat("tongue" + tag); tb = nodes["Principled BSDF"]; setin(tb, ["Base Color"], (0.78, 0.27, 0.30, 1)); setin(tb, ["Roughness"], 0.32); setin(tb, ["Subsurface Weight", "Subsurface"], 0.5); setin(tb, ["Subsurface Radius"], (0.9, 0.35, 0.3))
+        tc_ = L.hw(L.mf - 0.41, L.lipU - L.cdep * 0.93, 0); bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=hr_, location=tuple(B(tc_))); o = bpy.context.active_object; o.name = "tongue" + tag
+        frame(o); o.scale = (0.25, 0.72 * L.wl, max(0.055, 0.30 * L.cdep)); bpy.ops.object.shade_smooth(); o.data.materials.append(tm_)
+        if L.P["teeth"] > 0:
+            im_, nodes, links = new_mat("tooth" + tag); ib = nodes["Principled BSDF"]; setin(ib, ["Base Color"], (0.90, 0.86, 0.74, 1)); setin(ib, ["Roughness"], 0.18); setin(ib, ["Subsurface Weight", "Subsurface"], 0.25)
+            for s in (1, -1):
+                th_ = min(0.082, 0.50 * L.cdep); pc = L.hw(L.mf - 0.075, L.lipU + 0.03 - th_ * 0.5, 0.039 * s); bpy.ops.mesh.primitive_cube_add(size=2.0, location=tuple(B(pc))); o = bpy.context.active_object; o.name = "tooth" + tag
+                frame(o); o.scale = (0.028 * hr_, 0.034 * hr_, (th_ * 0.5 + 0.03) * hr_); bv = o.modifiers.new("b", 'BEVEL'); bv.width = 0.024 * hr_; bv.segments = 5; bpy.ops.object.shade_smooth(); o.data.materials.append(im_)
     if nhair <= 0: return L
     # ---- fur
     a = V[Fc[:, 0]]; b = V[Fc[:, 1]]; c_ = V[Fc[:, 2]]; area = 0.5 * np.linalg.norm(np.cross(b - a, c_ - a), axis=1)
-    idx = rg.choice(len(Fc), size=int(nhair * 1.15), p=area / area.sum()); u = rg.random(len(idx)); v = rg.random(len(idx)); mm_ = u + v > 1; u[mm_] = 1 - u[mm_]; v[mm_] = 1 - v[mm_]
+    gF = gV[Fc[:, 0]]; wgt = area * np.where((gF == 3) | (gF == 4), 2.6, 1.0) * np.where((gF == 1) & (TV[Fc].mean(1) < 0.7), 2.0, 1.0)   # more hairs where they are short
+    idx = rg.choice(len(Fc), size=int(nhair * 1.15), p=wgt / wgt.sum()); u = rg.random(len(idx)); v = rg.random(len(idx)); mm_ = u + v > 1; u[mm_] = 1 - u[mm_]; v[mm_] = 1 - v[mm_]
     roots = a[idx] + (b[idx] - a[idx]) * u[:, None] + (c_[idx] - a[idx]) * v[:, None]; nrm = L.grad(roots); base, bk, T, comb, g = L.coat(roots, nrm)
     keep = T > 0.06; roots, nrm, base, bk, T, comb, g = roots[keep], nrm[keep], base[keep], bk[keep], T[keep], comb[keep], g[keep]; N = len(roots)
     ct = comb - nrm * np.sum(comb * nrm, axis=1, keepdims=True); ct /= np.maximum(np.linalg.norm(ct, axis=1, keepdims=True), 1e-6)
@@ -335,21 +376,21 @@ def build(cute, pose, origin, nhair, look_at=None, tag="", ground=None):
     wp = np.array(wp); curves_obj("whiskers" + tag, wp, np.tile(0.020 * (1 - 0.9 * (np.arange(K) / (K - 1))), (len(wp), 1)), np.ones((len(wp), K, 3)) * 0.7, hair_mat("whisk", 0.2, 0.5, (0.86, 0.83, 0.76, 1)))
     # ---- short pale hair over the backs of the hands and feet
     hp, hr_ = [], []
-    for Vp, Fp, claw, pn, kind in ends:
+    for Vp, Fp, claw, pn, kind, axis_ in ends:
         fa = Vp[Fp[:, 0]]; fb = Vp[Fp[:, 1]]; fc_ = Vp[Fp[:, 2]]; fn = np.cross(fb - fa, fc_ - fa); ar = 0.5 * np.linalg.norm(fn, axis=1); fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-9)
         cen = (fa + fb + fc_) / 3
         if (fn * (cen - Vp.mean(0))).sum() < 0: fn = -fn
         ok = ((fn @ pn) * (-1 if kind == "hand" else 1) > 0.05) & (claw[Fp].min(1) > 0.10)
         if ok.sum() < 10: continue
-        ii = wg.choice(np.where(ok)[0], size=max(400, nhair // 60), p=ar[ok] / ar[ok].sum()); rr = cen[ii]; dd = fn[ii] * 0.6 + wg.normal(0, 0.25, (len(ii), 3)); dd /= np.linalg.norm(dd, axis=1, keepdims=True)
-        Lh = wg.uniform(0.25, 0.6, len(ii))[:, None]; pp = np.zeros((len(ii), K, 3)); pp[:, 0] = rr
+        ii = wg.choice(np.where(ok)[0], size=int(max(400, nhair // 60) * (1 - 0.45 * cute)), p=ar[ok] / ar[ok].sum()); rr = cen[ii]; dd = fn[ii] * (0.6 - 0.3 * cute) + axis_ * 0.7 * cute + wg.normal(0, 0.25 - 0.07 * cute, (len(ii), 3)); dd /= np.linalg.norm(dd, axis=1, keepdims=True)
+        Lh = wg.uniform(0.25, 0.6, len(ii))[:, None] * (1 - 0.55 * cute); pp = np.zeros((len(ii), K, 3)); pp[:, 0] = rr
         for k in range(1, K): dd = dd + np.array([0, -0.05, 0]); dd /= np.linalg.norm(dd, axis=1, keepdims=True); pp[:, k] = pp[:, k - 1] + dd * Lh / (K - 1)
         hp.append(pp); hr_.append(np.tile(0.016 * (1 - 0.8 * (np.arange(K) / (K - 1))), (len(ii), 1)))
     if hp:
         hp = np.concatenate(hp); curves_obj("pawfur" + tag, hp, np.concatenate(hr_), np.ones((len(hp), K, 3)) * np.array([0.84, 0.80, 0.72]), hair_mat("pawfur", 0.3, 0.6, (0.84, 0.80, 0.72, 1)))
     # ---- props
     if L.P["prop"] == "seed":                                                  # a dandelion seed held overhead, to drift down under
-        S, E, W, s = L.arm["R"]; a_ = unit(W - E); hand = W + a_ * 1.5; top = hand + np.array([0.3, 16.0, 0.0]); KS = 8
+        S, E, W, s = L.arm["R"]; a_ = unit(W - E); hand = W + a_ * 1.5 * L.hs; top = np.array([0.55 * L.Ch[0] + 0.45 * hand[0], hand[1] + 15.0, 0.55 * L.Ch[2] + 0.45 * hand[2]]); KS = 8
         sp = [np.linspace(hand - np.array([0, 2.0, 0]), top, KS)]; sr = [np.full(KS, 0.10)]; sg = np.random.default_rng(9)
         for i in range(150):
             az = sg.uniform(0, 6.283); el = sg.uniform(0.06, 0.50); dr = np.array([math.cos(az) * math.cos(el), math.sin(el), math.sin(az) * math.cos(el)]); Lf = sg.uniform(12.0, 15.5); pp = [top]
@@ -402,7 +443,7 @@ else:
     bg.inputs["Strength"].default_value = float(os.environ.get("SKY", 0.75)); wt.links.new(bg.outputs[0], wo.inputs["Surface"])
     KD = [float(v) for v in os.environ.get("KEYDIR", "0.48,0.62,-0.62").split(",")]; sun("key", tuple(KD), float(os.environ.get("SUN", 4.6)), (1.0, 0.93, 0.82), 3.0)
     if VIEW == "lineup": cast = [(0.0, "stand", -17.5, "a"), (0.5, "wave", 0.0, "b"), (1.0, "stand", 17.5, "c")]; tgt = np.array([0.0, 13.2, 0.0]); dist = 172.0; lens = 100.0
-    else: cast = [(CUTE, POSE, 0.0, "")]; tgt = np.array([0.5, 14.0, 0.0]); dist = 120.0; lens = 105.0
+    else: cast = [(CUTE, POSE, 0.0, "")]; tgt = np.array([float(os.environ.get("TGTX", 0.5)), float(os.environ.get("TGTY", 14.0)), 0.0]); dist = 120.0; lens = float(os.environ.get("LENS", 105.0))
     camp = tgt + np.array([float(os.environ.get("CAMX", 10.0)), float(os.environ.get("CAMY", 3.0)), -dist]); Ls = []
     for cu_, ps_, x0, tg in cast:
         pz = dict(POSES[ps_])
