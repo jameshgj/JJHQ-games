@@ -338,7 +338,8 @@ function create(canvas,opt){
 
   // ---- level relief: a strip of heights the game builds (see game.js), as a half-float texture with its own mip levels ----
   let trk=null;
-  function setTrack(o){ if(!o){trk=null;return;}
+  function patchTrack(lv,x,y,w,l,d){ if(!trk)return;gl.bindTexture(gl.TEXTURE_2D,trk.t);gl.texSubImage2D(gl.TEXTURE_2D,lv,x,y,w,l,gl.RGBA,gl.FLOAT,d); }
+  function setTrack(o){ if(trk){gl.deleteTexture(trk.t);trk=null;} if(!o)return;
     const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     let w=o.w,l=o.l,d=o.data,lv=0;
     for(;;){ gl.texImage2D(gl.TEXTURE_2D,lv,gl.RGBA16F,w,l,0,gl.RGBA,gl.FLOAT,d);
@@ -429,7 +430,7 @@ function create(canvas,opt){
     bind(0,ft,u.uScene);gl.uniform2f(u.uOut,FW,FH);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,1);gl.uniform1f(u.uSeed,(seed=(seed*7+3)%977));gl.uniform3f(u.uGrade,1,0,0);
     gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
   }
-  return {gl,load,resize,frame,begin,glow,rib,setTrack,project,dirToScreen,unproject,cam,get hdr(){return hdr;},get size(){return [FW,FH];}};
+  return {gl,load,resize,frame,begin,glow,rib,setTrack,patchTrack,project,dirToScreen,unproject,cam,get hdr(){return hdr;},get size(){return [FW,FH];}};
 }
 window.Flight={create};
 })();

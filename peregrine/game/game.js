@@ -93,7 +93,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
-function reset(){ G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
+function reset(){ if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,fire:0,gun:1,alive:true});G.ev=script();G.evI=0;Snd.heat(0); }
 
@@ -184,20 +184,34 @@ function heightAt(x,s){ const q=canyonAt(s);let h=0;
       h=(Math.min(inner,top)+Math.min(Math.max(0,e-24)*(.28+.25*n2),95))*(.88+.24*n)*q.D; }
     else if(e>-5)h=(e+5)*.35*fbm2(x*.2,s*.2)*q.D; }                          // rubble at the foot of the walls
   for(const k of STACKS){ const ds=s-k[0];if(ds>12||ds<-12)continue;const d=Math.hypot(x-(canyonAt(k[0]).c+k[1]),ds);
+    if(k[5]){ if(d<k[2]*1.4)h=Math.max(h,3.4*(1-smooth(0,k[2]*1.4,d))*(.5+vn(x*.7,s*.7))); continue; }                 // shot to pieces: a heap you can fly over
     if(d<k[2])h=Math.max(h,k[3]*(1-smooth(k[2]*.52,k[2],d*(.86+.28*vn(x*.3+k[0],s*.3))))*(.92+.16*vn(x*.4,s*.4))); }   // flat-topped pillars with ragged sides
   return h; }
-function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=new Float32Array(w*l),d=new Float32Array(w*l*4),x0=-w*m/2;
-  for(let j=0;j<l;j++)for(let i=0;i<w;i++)H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
-  // sun shadow: from every point walk toward the sun and see whether rock stands in the way
-  const az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180),sh=new Float32Array(w*l);
-  for(let j=0;j<l;j++)for(let i=0;i<w;i++){ const h0=H[j*w+i];let lit=1;
-    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;
-      if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
-    sh[j*w+i]=lit; }
-  for(let j=0;j<l;j++)for(let i=0;i<w;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
+function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const h0=H[j*w+i];let lit=1;                                              // walk toward the sun: does rock stand in the way?
+    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;if(H[jj*w+ii]>h0+t*tn+.5){lit=0;break;} }
+    TRK.lit[j*w+i]=lit; } }
+function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.H,sh=TRK.lit,d=TRK.data;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
     d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
-    d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; }
-  TRK.H=H;TRK.data=d; }
+    d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/8; } }
+function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.data=new Float32Array(w*l*4);
+  for(const k of STACKS){k[4]=16;k[5]=0;}                                                                                    // every stack whole again: 16 hits each
+  for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+  shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false; }
+// Rock can be shot.  A stack takes 16 hits, then comes down as rubble: its heights, its shadow and the picture are all redone.
+function breakStack(k){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cx=canyonAt(k[0]).c+k[1],cl=(v,a,b)=>v<a?a:v>b?b:v;k[5]=1;TRK.dirty=true;
+  const a0=cl(Math.floor((cx-k[2]*1.5-x0)/m)-1,0,w-1),a1=cl(Math.ceil((cx+k[2]*1.5-x0)/m)+1,0,w-1),b0=cl(Math.floor((k[0]-k[2]*1.5)/m)-1,0,l-1),b1=cl(Math.ceil((k[0]+k[2]*1.5)/m)+1,0,l-1);
+  for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
+  const i0=cl(a0-2,0,w-1),i1=cl(a1+34,0,w-1),j0=cl(b0-2,0,l-1),j1=cl(b1+46,0,l-1);shadeRect(i0,i1,j0,j1);packRect(cl(i0-1,0,w-1),cl(i1+1,0,w-1),cl(j0-1,0,l-1),cl(j1+1,0,l-1));
+  for(let lv=0;lv<3;lv++){ const f=1<<lv,p0=(i0-1>0?i0-1:0)>>lv,p1=Math.min((i1+1)>>lv,(w>>lv)-1),q0=(j0-1>0?j0-1:0)>>lv,q1=Math.min((j1+1)>>lv,(l>>lv)-1),pw=p1-p0+1,pl=q1-q0+1,o=new Float32Array(pw*pl*4);
+    for(let q=q0;q<=q1;q++)for(let p=p0;p<=p1;p++){ const t=((q-q0)*pw+(p-p0))*4;for(let c=0;c<4;c++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=TRK.data[((q*f+v)*w+p*f+u)*4+c];o[t+c]=a/(f*f);} }
+    E.patchTrack(lv,p0,q0,pw,pl,o); }
+  const y=k[0]-TS();boom(cx,y,A-2,2.4);flash(cx,y,A-3,7,16,.8,1,.7,.68,.64,.9);flash(cx+3,y+2,A-5,5,12,1.1,1,.6,.58,.55,.7);for(let n=0;n<26;n++)spark(cx+R(-4,4),y+R(-4,4),R(2,k[3]),R(-16,16),R(-10,26),R(2,22),R(1.2,2.6),.9,.62,.6,.57,1.1);
+  G.score+=500;pop(cx,y,A+4,'+500',false);G.shake=Math.max(G.shake,.3);Snd.boom(false);if(++G.rocks%2===1)G.pk.push({x:clamp(cx,-12,12),y,z:A,t:0,k:nextCap()});
+  tell('rubble','Shoot a rock stack enough and it comes down. On the Moon the pieces fall slowly: one-sixth of Earth gravity.'); }
+function rockHit(x,y,dmg){ const sv=TS()+y;flash(x,y,A,3,16,.16,1,.8,.9,1,1.3);for(let n=0;n<3;n++)spark(x,y-1,A,R(-9,9),R(-26,-6),R(2,12),R(.5,1.1),.5,.7,.68,.64,1.2);
+  for(const k of STACKS){ if(k[5]||Math.abs(sv-k[0])>k[2]+3)continue;if(Math.abs(x-(canyonAt(k[0]).c+k[1]))>k[2]+2)continue;k[4]-=dmg;if(k[4]<=0)breakStack(k);return; } }
 function trkH(x,s){ const H=TRK.H;if(!H)return 0;const w=TRK.w,l=TRK.l,m=TRK.mpt,u=clamp(x/m+w/2-.5,0,w-1.001),v=clamp(s/m-.5,0,l-1.001),i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*w+i;
   return (H[k]*(1-fu)+H[k+1]*fu)*(1-fv)+(H[k+w]*(1-fu)+H[k+w+1]*fu)*fv; }
 // the clear part of the floor at s, for things that fly themselves
@@ -228,7 +242,7 @@ function update(dt){
   G.inv=Math.max(0,G.inv-dt);G.shake=Math.max(0,G.shake-dt);
   if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.mult=1;}
   // our rounds
-  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;if(!gone&&trkH(s.x,TS()+s.y)>A-1){gone=true;flash(s.x,s.y,A,3,16,.16,1,.8,.9,1,1.3);}
+  for(let i=G.sh.length-1;i>=0;i--){ const s=G.sh[i];s.py=s.y;s.y+=420*dt;s.x+=s.vx*dt;let gone=s.y-s.y0>132;if(!gone&&trkH(s.x,TS()+s.y)>A-1){gone=true;rockHit(s.x,s.y,s.d||1);}
     for(let j=0;j<G.en.length&&!gone;j++){ const e=G.en[j];if(e.hp<=0||e.y>134)continue;
       if(e.y>s.py-e.r&&e.y<s.y+e.r&&Math.abs(e.x-s.x)<e.r){ gone=true;e.hp-=e.heavy?1:s.d;e.flash=e.heavy?.03:.07;G.landed++;Snd.hit();
         for(let q=0;q<4;q++)spark(s.x,e.y-e.r*.6,A+R(-.5,1.5),R(-26,26),R(-50,-12),R(-6,24),R(.18,.4),.09,.6,.9,1,2.8);
@@ -506,6 +520,6 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
-window.__game=G;window.__spawn=spawn;
+window.__game=G;window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
