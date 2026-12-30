@@ -47,8 +47,8 @@ scenario('J1', 'dig-down', async () => {
   check('J1', 'the line says what it does', r.after.say.includes(C.tipFor('dig-down', 'dig')) && r.after.dom.lineShown, line(r.after) + (r.after.dom.lineShown ? '' : ' (not on screen)'));
   check('J1', 'one answer, kind inHand', hasKind(r, 'inHand'), r.kind);
   r = await P.pressJob(p, 'dig');
-  check('J2', 'the lit button again puts the job away', r.after.job === null && !lit(r.after).length, 'job ' + r.after.job + ', lit ' + lit(r.after));
-  check('J2', 'kind putAway', hasKind(r, 'putAway'), r.kind);
+  check('J2', 'the lit button again: the job stays in hand and lit', r.after.job === 'dig' && sameList(lit(r.after), ['dig']), 'job ' + r.after.job + ', lit ' + lit(r.after));
+  check('J2', 'kind inHand (not putAway)', hasKind(r, 'inHand'), r.kind);
   r = await P.pressJob(p, 'climb');
   check('J4', 'a job with none left takes nothing in hand and says so', r.after.job === null && !lit(r.after).length && r.after.say === C.REFUSAL.none, 'job ' + r.after.job + ', line ' + line(r.after));
   check('J4', 'kind noneLeft', hasKind(r, 'noneLeft'), r.kind);
@@ -76,59 +76,427 @@ scenario('J5', 'soft-landing', async () => {
   check('J5', 'the job stays in hand while any are left (9 gives)', seen.slice(0, 9).every((x, n) => x === (9 - n) + ':glide:glide'), seen.join(' '));
   check('J5', 'when the last is given it is put away', seen[9] === '0:null:-', seen[9]);
 });
+scenario('J5b', 'level1', async () => {
+  const p = await open('level1');
+  await P.when(p, 'L.length >= 3');
+  await P.pressJob(p, 'glide');
+  const lost = [];
+  const held = async (what) => { const s = await S(p); if (s.job !== 'glide' || !sameList(lit(s), ['glide'])) { lost.push(what + ' (job ' + s.job + ', lit ' + lit(s) + ')'); await P.pressJob(p, 'glide'); } };
+  for (const b of ['#pause', '#slowSwitch', '#slowSwitch', '#resume', '#fast', '#fast', '#fast', '#zoom', '#zoom']) { await P.press(p, b); await held(b); }
+  await P.tapEmpty(p); await held('empty ground');
+  let s = await S(p); const [W, H] = s.inner;
+  await C.drag(p, [W / 2, H / 2], [W / 2 - 60, H / 2 - 40]); await C.step(p, 0); await held('a drag');
+  await C.pinch(p, W / 2, H / 2, 30, 60); await C.step(p, 0); await held('a pinch');
+  await C.step(p, 9); await held('9 s of play');
+  check('J5', 'nothing else puts the job away (pause, switch, speed, zoom, empty ground, drag, pinch, time)', !lost.length, lost.join('; '));
+  await P.press(p, '#again'); if ((await S(p)).card === 'leave') await P.press(p, '#cardA');
+  s = await S(p);
+  check('J5', 'a new game starts with nothing in hand', s.job === null && !lit(s).length && s.time < 1, 'job ' + s.job + ', lit ' + lit(s));
+});
+// J2 as the owner plays: the job button before every lemming
+scenario('J2', 'soft-landing', async () => {
+  const p = await open('soft-landing');
+  await P.when(p, 'L.length >= 1 && L[0].x > 90');
+  const given = [], saw = [];
+  let everChosen = false, unlit = false;
+  for (let n = 1; n <= 3; n++) {
+    const id = await P.when(p, 'L.find((b) => b.state === "walk" && !b.glide && b.x > 75 && b.y < 370)?.id', 30, 'lemming ' + n);
+    await p.evaluate(() => { window.__pressed = []; });
+    const a = await P.pressJob(p, 'glide');
+    const flashed = await p.evaluate(() => window.__pressed.includes('glide') || document.querySelector('[data-job="glide"]').getAnimations({subtree: true}).length > 0);
+    if (n > 1) check('J2', 'tap ' + n + ' on the lit button: still in hand, lit, a pulse, kind inHand', a.after.job === 'glide' && sameList(lit(a.after), ['glide']) && hasKind(a, 'inHand') && flashed, 'job ' + a.after.job + ', lit ' + lit(a.after) + ', ' + a.kind + ', pressed class seen ' + flashed);
+    const r = await P.tapLem(p, id);
+    given.push((await P.lem(p, id)).glide);
+    saw.push(a.kind + '>' + r.kind);
+    everChosen ||= !!a.after.chosen || !!r.after.chosen;
+    unlit ||= r.after.job !== 'glide' || !sameList(lit(r.after), ['glide']);
+    await C.step(p, 1);
+  }
+  check('J2', 'job, lemming, job, lemming, job, lemming: each of the three gets it', given.every(Boolean) && (await S(p)).counts.glide === 7, saw.join(' ') + ', given ' + given);
+  check('J2', 'the job stays lit throughout and no lemming is ever "chosen"', !everChosen && !unlit, 'chosen seen ' + everChosen + ', unlit seen ' + unlit + ' (' + saw.join(' ') + ')');
+});
+
+const moved = async (p, s) => { const a = (await S(p)).time; await C.step(p, s); return (await S(p)).time - a; };
+const about = (x, want, tol = 0.09) => Math.abs(x - want) <= tol;
 scenario('J6', 'dig-down', async () => {
+  const p = await open('dig-down');
+  await P.when(p, 'L.length >= 4');
+  let s = await S(p);
+  check('J6', 'the setting is On when the page is first opened', s.slowOn === true, 'G.slowOn ' + s.slowOn);
+  await P.pressJob(p, 'dig'); s = await S(p);
+  let d = await moved(p, 1);
+  check('J6', 'after a job button tap time runs at half speed', s.slowed === true && about(d, 0.5), 'G.slowed ' + s.slowed + ', 1 s moved the game ' + d.toFixed(2));
+  d = await moved(p, 0.8);
+  check('J6', 'still half at 1.8 s', about(d, 0.4), d.toFixed(2) + ' in 0.8 s');
+  await C.step(p, 0.4); s = await S(p); d = await moved(p, 1);
+  check('J6', 'gone after 2 s, the job still in hand', s.slowed === false && about(d, 1) && s.job === 'dig', 'slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 1 s, job ' + s.job);
+  await P.pressJob(p, 'dig'); d = await moved(p, 0.6); s = await S(p);
+  check('J6', 'a tap on the lit button (J2) slows again', s.slowed === true && about(d, 0.3), 'slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 0.6 s');
+  await P.press(p, '#pause'); await C.step(p, 6); await P.press(p, '#resume').catch(() => P.press(p, '#pause')); s = await S(p); d = await moved(p, 0.6);
+  check('J6', 'the 2 seconds do not pass while paused', s.slowed === true && about(d, 0.3), 'just after 6 s of pause: slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 0.6 s');
+  const snow = await P.onSnow(p);
+  await P.pressJob(p, 'dig');
+  const r = await P.tapLem(p, snow);
+  d = await moved(p, 1);
+  check('J6', 'back to speed as soon as the job is given', hasKind(r, 'give') && r.after.slowed === false && about(d, 1), r.kind + ', slowed ' + r.after.slowed + ', ' + d.toFixed(2) + ' in 1 s');
+  await C.step(p, 2.5);
+  await P.emptyHand(p);
+  s = await S(p);
+  check('J6', 'nothing slows after a button with none left (nothing in hand)', !s.slowed && about(await moved(p, 1), 1), 'slowed ' + s.slowed);
+  const c = await P.tapLem(p, (await S(p)).lems.find((b) => b.state === 'walk').id);
+  d = await moved(p, 1);
+  check('J6', 'choosing a lemming does not slow time', !!c.after.chosen && c.after.slowed === false && about(d, 1), 'chosen ' + c.after.chosen?.id + ', slowed ' + c.after.slowed + ', ' + d.toFixed(2) + ' in 1 s');
+  await C.step(p, 6);
+  await P.press(p, '#fast'); await P.pressJob(p, 'dig'); s = await S(p); d = await moved(p, 1);
+  check('J6', 'at 2x the slow is half of 2x', s.speed === 2 && s.slowed === true && about(d, 1, 0.15), 'speed ' + s.speed + ', slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 1 s');
+  await C.step(p, 2.5); await P.press(p, '#fast'); await P.pressJob(p, 'dig'); s = await S(p); d = await moved(p, 1);
+  check('J6', 'at 4x the slow is half of 4x', s.speed === 4 && s.slowed === true && about(d, 2, 0.3), 'speed ' + s.speed + ', slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 1 s');
+});
+scenario('J6d', 'level1', async () => {
+  const p = await open('level1');
+  await P.when(p, 'L.length >= 4');
+  const half = async (what) => { const s = await S(p), d = await moved(p, 0.3); return [s.slowed === true && about(d, 0.15, 0.05), what + ': slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 0.3 s, job ' + s.job]; };
+  const full = async (what) => { const s = await S(p), d = await moved(p, 0.3); return [s.slowed === false && about(d, 0.3, 0.05), what + ': slowed ' + s.slowed + ', ' + d.toFixed(2) + ' in 0.3 s, job ' + s.job]; };
+  await P.pressJob(p, 'dig'); await C.step(p, 2.5);
+  await P.pressJob(p, 'glide');
+  check('J6', 'taking another job in hand (J3) slows', ...await half('Dig, 2.5 s, Glide'));
+  await P.tapEmpty(p);
+  check('J6', 'a tap on empty ground does not end the slow', ...await half('after empty ground'));
+  await P.pressJob(p, 'climb');
+  check('J6', 'the slow ends when a button with none left empties the hand', ...await full('after Climb'));
+  await P.emptyHand(p);
+  const id = (await S(p)).lems.find((b) => b.state === 'walk' && !b.glide).id;
+  await P.tapLem(p, id);
+  const r = await P.pressJob(p, 'glide');
+  check('J6', 'a job given to a chosen lemming (L4) starts no slow', ...await full('chosen, then Glide (' + r.kind + ')'));
+  await P.pressJob(p, 'glide'); await P.press(p, '#pause'); await P.press(p, '#slowSwitch'); await P.press(p, '#resume');
+  check('J6', 'switched Off in the middle of a slow: time runs at once at full speed', ...await full('after switching Off'));
+});
+scenario('J6b', 'dig-down', async () => {
+  const p = await open('dig-down');
+  await P.when(p, 'L.length >= 4');
+  await P.press(p, '#pause');
+  await C.tapSel(p, '#slowSwitch').catch(() => {});
+  const off = await S(p);
+  check('J6', 'the switch turns the setting Off', off.slowOn === false && /: ?Off/.test(off.dom.switchText), 'G.slowOn ' + off.slowOn + ', switch "' + off.dom.switchText + '"');
+  await P.press(p, '#resume').catch(() => P.press(p, '#pause'));
+  const saw = [];
+  for (let k = 0; k < 3; k++) {
+    await P.pressJob(p, 'dig');
+    const s = await S(p), d = await moved(p, 1);
+    saw.push(s.slowed + ':' + d.toFixed(2));
+  }
+  check('J6', 'Off: time never slows after a job tap (first tap and re-taps)', saw.every((x) => x.startsWith('false') && about(+x.split(':')[1], 1)), saw.join(' '));
+});
+scenario('J6c', 'dig-down', async () => {
   // real time, no ?qa=1: what the player feels
   const p = await open('dig-down', {qa: false, play: false});
-  if (await C.centre(p, '#cardA')) await p.evaluate(() => 0);
   const s0 = await S(p);
-  if (s0.card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA'))); else await C.tapAt(p, ...(await C.centre(p, '#again')));
-  const tapJob = async () => { await C.tapAt(p, ...(await C.centre(p, C.jobSel('dig')))); };
-  const rate = async (ms = 1600) => { const a = await p.evaluate(() => [window.__demo.time, performance.now()]); await C.wait(ms); const b = await p.evaluate(() => [window.__demo.time, performance.now()]); return (b[0] - a[0]) / ((b[1] - a[1]) / 1000); };
+  if (s0.card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  const rate = async (ms) => { const a = await p.evaluate(() => [window.__demo.time, performance.now()]); await C.wait(ms); const b = await p.evaluate(() => [window.__demo.time, performance.now()]); return (b[0] - a[0]) / ((b[1] - a[1]) / 1000); };
   await C.wait(1500);
-  const base = await rate(2000), near = (r, want) => Math.abs(r / base - want) < 0.13;
-  const f = (r) => (r / base).toFixed(2) + ' of normal';
-  await tapJob(); const slow = await rate();
-  check('J6', 'time runs at 0.35 when a job is taken in hand', near(slow, 0.35), f(slow));
-  await C.wait(4200); const after = await rate();
-  check('J6', 'and is back to normal after 5 seconds', near(after, 1), f(after) + ' from about 5.9 s');
-  // the job is still in hand: put away, take it again (slow again), put it away
-  await tapJob(); await tapJob(); await C.wait(300); await tapJob(); const away = await rate();
-  check('J6', 'back to normal as soon as the job is put away', near(away, 1) && !(await S(p)).job, f(away) + ', job ' + (await S(p)).job);
-  await tapJob(); await C.wait(300);
-  await p.waitForFunction(() => window.__demo.lems.some((b) => b.alive && b.state === 'walk'), {timeout: 30000});
-  const at = async () => { const s = await S(p), b = s.lems.find((x) => x.state === 'walk'); return [b.id, ...C.bodyXY(s, b)]; };
-  let [, x, y] = await at(); await C.tapAt(p, x, y); const given = await rate();
-  check('J6', 'back to normal as soon as a job is given (job still in hand)', near(given, 1), f(given) + ', ' + (await S(p)).say);
-  if ((await S(p)).job) await tapJob(); await C.wait(300);
-  [, x, y] = await at(); await C.tapAt(p, x, y); const chosen = await rate();
-  check('J6', 'time slows while a lemming is chosen', near(chosen, 0.35), f(chosen) + ', chosen ' + JSON.stringify((await S(p)).chosen));
-  const e = await C.emptyPoint(p); await C.tapAt(p, ...e); const letGo = await rate();
-  check('J6', 'back to normal when the lemming is let go', near(letGo, 1), f(letGo));
-  await C.wait(500);
-  // paused time does not count, neither for J6 nor for the choice (L3)
-  [, x, y] = await at(); await C.tapAt(p, x, y);
-  await C.tapAt(p, ...(await C.centre(p, '#pause'))); await C.wait(7500);
-  const held = (await S(p)).chosen;
-  check('L3', 'the choice is still there after 7 s paused (real time)', !!held, 'G.chosen ' + JSON.stringify(held));
-  await C.tapAt(p, ...(await C.centre(p, '#pause')));
-  const resumed = await rate(1200);
-  check('J6', 'the 5 seconds do not pass while paused', near(resumed, 0.35), f(resumed) + ' just after unpausing');
-  // and with the clock stopped
+  const base = await rate(2000);
+  await C.tapAt(p, ...(await C.centre(p, C.jobSel('dig'))));
+  const slow = (await rate(1500)) / base;
+  await C.wait(1200);
+  const after = (await rate(1500)) / base;
+  check('J6', 'real time: about half speed just after a job tap, full again 2.7 s later', Math.abs(slow - 0.5) < 0.13 && Math.abs(after - 1) < 0.13, slow.toFixed(2) + ' of normal, then ' + after.toFixed(2));
+});
+
+// ------------------------------------------------------------------ speed, pause and buttons
+const pressedSince = (p) => p.evaluate(() => window.__pressed.splice(0));
+scenario('P1', 'dig-down', async () => {
+  const p = await open('dig-down');
+  const missing = [], lingering = [];
+  let n = 0;
+  const one = async (sel, what) => {
+    const c = await C.centre(p, sel);
+    if (!c) { missing.push(what + ' (not on screen)'); return; }
+    const id = sel.startsWith('#') ? sel.slice(1) : /"(\w+)"/.exec(sel)[1];
+    await pressedSince(p);
+    await C.tapAt(p, ...c);
+    const got = await pressedSince(p);
+    n++;
+    if (!got.includes(id)) missing.push(what);
+    await C.step(p, 0.5); await C.wait(350);
+    if (await p.evaluate((s) => document.querySelector(s)?.classList.contains('pressed'), sel)) lingering.push(what);
+  };
+  const s = await S(p);
+  check('P1', 'set up: a fresh level at time zero', s.time === 0, 'time ' + s.time);
+  await one('#again', 'Start again on a level at time zero');
+  if ((await S(p)).card === 'start') await one('#cardA', 'Play on the start card');
+  for (const k of C.JOB_KEYS) await one(C.jobSel(k), 'job ' + k + ((await S(p)).counts[k] ? '' : ' (none left)'));
+  await one('#pause', 'Pause');
+  await one('#slowSwitch', 'the slow-time switch');
+  await one('#slowSwitch', 'the switch again');
+  await one('#resume', 'Resume');
+  await one('#pause', 'Pause a second time'); await one('#pause', 'the pause button while paused');
+  await one('#zoom', 'zoom'); await one('#zoom', 'zoom again');
+  await one('#fast', 'speed 1x'); await one('#fast', 'speed 2x'); await one('#fast', 'speed 4x');
+  await one('#next', 'next arrow');
+  await C.wait(600); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000});
+  await C.step(p, 0);
+  await one('#cardB', '"Show me" on the start card');
+  await one('#cardA', '"Play" on the watching bar');
+  await one('#prev', 'previous arrow');
+  await C.wait(600); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000});
+  await C.step(p, 0);
+  if ((await S(p)).card === 'start') await one('#cardA', 'Play');
+  await P.giveJob(p, 'dig', await P.onSnow(p));
+  await one('#again', 'Start again with a job given (asks)');
+  await one('#cardB', '"Keep playing"');
+  await one('#next', 'next arrow with a job given');
+  await one('#cardA', '"Leave"');
   const q = await open('dig-down');
-  await P.pressJob(q, 'dig'); let a = (await S(q)).time; await C.step(q, 2); let d = (await S(q)).time - a;
-  check('J6', '?qa=1: 2 watch seconds with a job in hand move the game 0.7 s', Math.abs(d - 0.7) < 0.1, d.toFixed(2) + ' s');
-  a = (await S(q)).time; await C.step(q, 4); d = (await S(q)).time - a;
-  check('J6', '?qa=1: the slow lasts 5 watch seconds (the next 4 move it 3 x 0.35 + 1)', Math.abs(d - 2.05) < 0.15, d.toFixed(2) + ' s');
-  await P.pressJob(q, 'dig'); await P.press(q, '#fast'); a = (await S(q)).time; await C.step(q, 2); d = (await S(q)).time - a;
-  check('J6', '?qa=1: with Faster on the same seconds move the game further', d > 3, d.toFixed(2) + ' s in 2');
+  await P.solve(q, 'dig-down', {stop: 'G.passed'}); await P.when(q, 'G.passed', 150);
+  const two = async (sel, what) => { const c = await C.centre(q, sel); if (!c) { missing.push(what + ' (not on screen)'); return; } await pressedSince(q); await C.tapAt(q, ...c); n++; if (!(await pressedSince(q)).includes(sel.slice(1))) missing.push(what); await C.step(q, 0.3); };
+  await two('#finish', 'Finish'); await two('#endAgain', 'Play again on the end card');
+  check('P1', n + ' button taps: each shows the pressed flash', !missing.length && n >= 30, n + ' taps; no flash: ' + missing.join('; '));
+  check('P1', 'and the flash is brief', !lingering.length, 'still "pressed" 0.5 s later: ' + lingering.join('; '));
+});
+
+scenario('P1b', 'dig-down', async () => {
+  const missing = [];
+  let n = 0;
+  const one = async (p, sel, what) => {
+    const c = await C.centre(p, sel);
+    if (!c) { missing.push(what + ' (not on screen)'); return; }
+    const id = sel.startsWith('#') ? sel.slice(1) : /"(\w+)"/.exec(sel)[1];
+    await C.step(p, 0.5); await C.wait(300); await pressedSince(p);
+    await C.tapAt(p, ...c); await C.step(p, 0); n++;
+    if (!(await pressedSince(p)).includes(id)) missing.push(what);
+  };
+  let p = await open('dig-down');
+  await P.when(p, 'L.length >= 2');
+  await P.tapLem(p, (await S(p)).lems[0].id);
+  await one(p, C.jobSel('dig'), 'a job button with a lemming chosen');
+  await P.when(p, 'G.stuck', 120, 'stuck', 0.5);
+  await one(p, '#cardA', '"Start again" on the stuck card');
+  if ((await S(p)).card === 'start') await C.tapSel(p, '#cardA');
+  await P.when(p, 'G.stuck', 120, 'stuck again', 0.5);
+  await one(p, '#cardB', '"Show me" on the stuck card');
+  await C.until(p, 'G.card && G.card.kind === "watched"', 200, 0.25);
+  await one(p, '#cardB', '"Watch again"');
+  await C.until(p, 'G.card && G.card.kind === "watched"', 200, 0.25);
+  await one(p, '#cardA', '"Play" after watching');
+  p = await open('soft-landing');
+  await P.when(p, 'G.over', 120, 'lost', 0.25); await C.step(p, 1);
+  await one(p, '#endWatch', '"Show me" on the end card');
+  p = await open('dig-down');
+  await P.solve(p, 'dig-down', {stop: 'G.passed'}); await P.when(p, 'G.passed', 150);
+  await P.press(p, '#finish');
+  await one(p, '#endNext', '"Next level"');
+  check('P1', 'the buttons on the stuck, watched and end cards flash too (' + n + ' taps)', !missing.length && n >= 7, 'no flash: ' + missing.join('; '));
+});
+scenario('P2e', 'dig-down', async () => {
+  const four = async (p) => { for (let k = 0; k < 3 && (await S(p)).speed !== 4; k++) await P.press(p, '#fast'); };
+  for (const [button, what] of [['#endAgain', 'Play again'], ['#endNext', 'Next level']]) {
+    const p = await open('dig-down');
+    await P.solve(p, 'dig-down', {stop: 'G.passed'}); await P.when(p, 'G.passed', 150);
+    await four(p); await P.press(p, '#finish'); await P.press(p, button);
+    await C.wait(600); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000}); await C.step(p, 0);
+    const s = await S(p);
+    check('P2', '"' + what + '" after a 4x game: the new game is at 1x', speedLooks(s, 1), speedSaw(s));
+  }
+  const p = await open('dig-down', {play: false});
+  await four(p); await C.tapSel(p, '#cardB'); await C.step(p, 1); await four(p);
+  await C.tapSel(p, '#cardA'); await C.step(p, 0);
+  const s = await S(p);
+  check('P2', '"Play" from the watching bar after setting 4x: your game is at 1x', !s.auto && speedLooks(s, 1), speedSaw(s) + ', auto ' + s.auto);
+});
+scenario('A5b', 'dig-down', async () => {
+  // the demo slows itself round its own taps, so the same stretch of it is timed twice, without and with the button tapped
+  const run = async (tap) => {
+    const p = await open('dig-down', {qa: false, play: false});
+    await C.tapAt(p, ...(await C.centre(p, '#cardB')));
+    await C.wait(800);
+    if (tap) for (let k = 0; k < 2; k++) await C.tapAt(p, ...(await C.centre(p, '#fast')));
+    const a = await p.evaluate(() => [window.__demo.time, performance.now()]); await C.wait(5000); const z = await p.evaluate(() => [window.__demo.time, performance.now()]);
+    const s = await S(p);
+    await p.shut();
+    return {rate: (z[0] - a[0]) / ((z[1] - a[1]) / 1000), auto: s.auto, shows: s.dom.fast.text};
+  };
+  const n = await run(false), f = await run(true);
+  check('A5', 'tapping the speed button while watching leaves the demo at its own pace', f.auto && Math.abs(f.rate / n.rate - 1) < 0.15, 'game seconds per second ' + n.rate.toFixed(2) + ' untouched, ' + f.rate.toFixed(2) + ' with two taps, button ' + f.shows + ', auto ' + f.auto);
+});
+
+const speedLooks = (s, v) => s.speed === v && s.dom.fast.text === v + '×' && s.dom.fast.lit === v > 1;
+const speedSaw = (s) => 'G.speed ' + s.speed + ', button "' + s.dom.fast.text + '", lit ' + s.dom.fast.lit;
+scenario('P2', 'dig-down', async () => {
+  const p = await open('dig-down');
+  let s = await S(p);
+  check('P2', 'a game starts at 1x, shown in words, not lit', speedLooks(s, 1), speedSaw(s));
+  await C.step(p, 1);
+  for (const v of [2, 4, 1]) {
+    await P.press(p, '#fast'); s = await S(p);
+    const d = await moved(p, 1);
+    check('P2', 'next tap: ' + v + 'x shown, lit above 1x, the game runs that fast', speedLooks(s, v) && about(d, v, 0.15 * v), speedSaw(s) + ', 1 s moved ' + d.toFixed(2));
+  }
+  const four = async () => { for (let k = 0; k < 3 && (await S(p)).speed !== 4; k++) await P.press(p, '#fast'); };
+  await four(); await P.press(p, '#again'); if ((await S(p)).card === 'leave') await P.press(p, '#cardA');
+  s = await S(p);
+  check('P2', 'Start again: the new game is at 1x', speedLooks(s, 1), speedSaw(s));
+  if (s.card === 'start') await C.tapSel(p, '#cardA');
+  await four(); await P.press(p, '#next'); await C.wait(600); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000}); await C.step(p, 0);
+  s = await S(p);
+  check('P2', 'another level: starts at 1x', speedLooks(s, 1), speedSaw(s));
+});
+for (const [tag, level, limit] of [['P2b', 'dig-down', 400], ['P2c', 'level1', 400]]) scenario(tag, level, async () => {
+  const run = async (v) => {
+    const p = await open(level);
+    for (let k = 0; k < 3 && (await S(p)).speed !== v; k++) await P.press(p, '#fast');
+    await P.solve(p, level, {inc: 0.05 / v});
+    await C.until(p, 'G.over', limit, 0.25 / v);
+    const s = await S(p);
+    await p.shut();
+    return {over: s.over, home: s.home, lost: s.lost, time: s.time, reason: s.endReason, speed: s.speed};
+  };
+  const a = await run(1), b = await run(4);
+  check('P2', level + ' played to the end at 4x gives the same result as at 1x', a.over && b.over && b.speed === 4 && a.home === b.home && a.lost === b.lost && Math.abs(a.time - b.time) < 3, '1x ' + JSON.stringify(a) + ' | 4x ' + JSON.stringify(b));
+});
+scenario('P2d', 'stand-guard', async () => {
+  const run = async (v) => {
+    const p = await open('stand-guard');
+    for (let k = 0; k < 3 && (await S(p)).speed !== v; k++) await P.press(p, '#fast');
+    await C.until(p, 'G.over', 300, 0.1 / v);
+    const s = await S(p); await p.shut();
+    return {over: s.over, home: s.home, lost: s.lost, time: +s.time.toFixed(1)};
+  };
+  const a = await run(1), b = await run(4);
+  check('P2', 'left alone, the level ends the same at 4x as at 1x', a.over && b.over && a.lost === b.lost && a.home === b.home && Math.abs(a.time - b.time) < 0.5, '1x ' + JSON.stringify(a) + ' | 4x ' + JSON.stringify(b));
+});
+
+const WAITLINE = 'Waiting? Tap 1× at the top to speed up.';
+const fastLook = (p) => p.evaluate(() => { const e = document.getElementById('fast'); return {cls: e.className, anims: e.getAnimations({subtree: true}).length, style: getComputedStyle(e).animationName}; });
+scenario('P3', 'dig-down', async () => {
+  const p = await open('dig-down', {qa: false, play: false});
+  if ((await S(p)).card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  const plain = await fastLook(p);
+  await C.wait(6000);
+  let s = await S(p);
+  check('P3', 'not before 8 s without a touch', s.say !== WAITLINE, line(s) + ' at 6 s');
+  await C.wait(3500);
+  s = await S(p);
+  const look = await fastLook(p);
+  check('P3', 'after 8 s untouched, lemmings out, 1x: the line says it', s.say === WAITLINE && s.dom.lineShown, line(s) + ' at 9.5 s, ' + s.lems.length + ' out');
+  check('P3', 'and the speed button pulses', look.anims > 0 || look.cls !== plain.cls || look.style !== plain.style, JSON.stringify(plain) + ' -> ' + JSON.stringify(look));
+  await C.tapAt(p, ...(await C.centre(p, C.jobSel('dig'))));
+  await C.wait(10000);
+  s = await S(p);
+  check('P3', 'only once in a visit', s.say !== WAITLINE, line(s) + ' after another 10 s');
+});
+scenario('P3b', 'dig-down', async () => {
+  const p = await open('dig-down', {qa: false, play: false});
+  if ((await S(p)).card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  await C.tapAt(p, ...(await C.centre(p, '#fast')));
+  await C.wait(10000);
+  const s = await S(p);
+  check('P3', 'not said above 1x', s.speed === 2 && s.say !== WAITLINE, 'speed ' + s.speed + ', ' + line(s));
+});
+
+scenario('P3c', 'dig-down', async () => {
+  const p = await open('dig-down', {qa: false, play: false});
+  if ((await S(p)).card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  await C.wait(5000);
+  const at = await C.emptyPoint(p); await C.tapAt(p, ...at);
+  await C.wait(5000);
+  let s = await S(p);
+  check('P3', 'a touch starts the 8 s again (nothing 10 s after Play, 5 s after a tap)', s.say !== WAITLINE, line(s));
+  await C.wait(4500);
+  s = await S(p);
+  check('P3', 'and it is said once 8 s have passed since that touch', s.say === WAITLINE && s.dom.lineShown, line(s) + ' 9.5 s after the tap');
+  await C.tapAt(p, ...(await C.centre(p, '#next')));                    // no ?qa=1 here, so no stepped taps
+  if ((await S(p)).card === 'leave') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  await C.wait(800); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000});
+  if ((await S(p)).card === 'start') await C.tapAt(p, ...(await C.centre(p, '#cardA')));
+  await C.wait(10000);
+  s = await S(p);
+  check('P3', 'not said a second time on the next level of the same visit', s.say !== WAITLINE, s.name + ': ' + line(s));
+});
+
+scenario('P4', 'dig-down', async () => {
+  const p = await open('dig-down');
+  await P.when(p, 'L.length >= 3');
+  let s = await S(p);
+  check('P4', 'no pause bar while the game runs', !s.dom.bar, 'bar ' + JSON.stringify(s.dom.bar));
+  const snow = await P.onSnow(p);
+  await P.press(p, '#pause'); s = await S(p);
+  const top = await p.evaluate(() => Math.max(...['pause', 'prev', 'fast'].map((i) => document.getElementById(i).getBoundingClientRect().bottom)));
+  check('P4', 'Pause stops the game and shows the bar: "Paused", Resume, the switch', s.paused && !!s.dom.bar && s.dom.barText.includes('Paused') && !!s.dom.resume && !!s.dom.slowSwitch && /Slow time when I pick a job: ?On/.test(s.dom.switchText), 'paused ' + s.paused + ', bar "' + s.dom.barText + '", switch "' + s.dom.switchText + '"');
+  if (!s.dom.bar) return;
+  check('P4', 'the bar is just under the top bar, inside the screen, clear of the job bar', s.dom.bar.y >= top - 2 && s.dom.bar.y - top < 80 && s.dom.bar.b < s.dom.trayRect.y - 100 && s.dom.bar.x >= -1 && s.dom.bar.r <= s.inner[0] + 1, 'bar ' + Math.round(s.dom.bar.y) + '-' + Math.round(s.dom.bar.b) + ', top bar ends ' + Math.round(top) + ', tray ' + Math.round(s.dom.trayRect.y));
+  const t = s.time; await C.step(p, 3); s = await S(p);
+  check('P4', 'nothing moves while paused', s.time === t, t + ' -> ' + s.time);
+  const under = await C.hit(p, s.inner[0] / 2, s.dom.bar.b + 20);
+  await P.pressJob(p, 'dig');
+  const r = await P.tapLem(p, snow);
+  check('P4', 'it does not block the level, and jobs can be taken and given while paused', under.what === 'level' && hasKind(r, 'give') && r.after.paused && !!r.after.dom.bar, 'under the bar: ' + under.what + ', ' + r.kind);
+  await P.press(p, '#resume'); s = await S(p);
+  const d = await moved(p, 1);
+  check('P4', 'Resume goes on and the bar goes', !s.paused && !s.dom.bar && d > 0.4, 'paused ' + s.paused + ', bar ' + !!s.dom.bar + ', moved ' + d.toFixed(2));
+  await P.press(p, '#pause'); await P.press(p, '#slowSwitch'); s = await S(p);
+  check('P4', 'the switch turns to Off', s.slowOn === false && /: ?Off/.test(s.dom.switchText), 'slowOn ' + s.slowOn + ', "' + s.dom.switchText + '"');
+  await P.press(p, '#slowSwitch'); s = await S(p);
+  check('P4', 'and back to On', s.slowOn === true && /: ?On/.test(s.dom.switchText), 'slowOn ' + s.slowOn + ', "' + s.dom.switchText + '"');
+  await P.press(p, '#slowSwitch'); await P.press(p, '#resume');
+  await P.press(p, '#next'); if ((await S(p)).card === 'leave') await P.press(p, '#cardA');
+  await C.wait(600); await p.waitForFunction('window.__demo.view && window.__demo.level', {timeout: 60000}); await C.step(p, 0);
+  s = await S(p);
+  check('P4', 'the setting is kept on another level', s.name !== 'Dig Down' && s.slowOn === false, s.name + ', slowOn ' + s.slowOn);
+  await C.load(p, p.url0); s = await S(p);
+  check('P4', 'and remembered after the page is opened again', s.slowOn === false, 'slowOn ' + s.slowOn + ' after a reload');
+});
+
+scenario('P5', 'dig-down', async () => {
+  const small = [];
+  let n = 0;
+  for (const size of Object.keys(C.SIZES)) for (const name of C.LEVELS) {
+    const p = await C.openPage(env, size, {level: name, dpr: 1, play: false}); pages.push(p);
+    for (const id of ['prev', 'next']) {
+      const r = await p.evaluate((i) => { const b = document.getElementById(i).getBoundingClientRect(); const hit = [[2, b.height / 2], [b.width - 2, b.height / 2], [b.width / 2, 2], [b.width / 2, b.height - 2], [b.width / 2, b.height / 2]].every(([dx, dy]) => document.elementFromPoint(b.left + dx, b.top + dy)?.closest('button')?.id === i); return [b.width, b.height, b.left >= 0 && b.right <= innerWidth, hit]; }, id);
+      n++;
+      if (r[0] < 43.9 || r[1] < 43.9 || !r[2] || !r[3]) small.push(size + ' ' + name + ' #' + id + ' ' + r[0].toFixed(0) + 'x' + r[1].toFixed(0) + (r[3] ? '' : ' (partly covered)'));
+    }
+    await p.shut();
+  }
+  check('P5', 'both level arrows are at least 44 x 44 on every level at three sizes (' + n + ' looked at)', !small.length, small.slice(0, 6).join('; '));
+});
+
+// ------------------------------------------------------------------ R1: ice is refused, not spent
+const ICE = 'Ice and stone cannot be dug.';
+scenario('R1', 'dig-down', async () => {
+  const p = await open('dig-down');
+  const id = await P.when(p, 'L.find((b) => b.state === "walk" && b.y > 290 && b.y < 310 && b.x > 140 && b.x < 165)?.id', 60, 'a walker on the ice of the first gallery', 0.05);
+  await P.pressJob(p, 'dig');
+  const n = (await S(p)).counts.dig;
+  let r = await P.tapLem(p, id);
+  let b = await P.lem(p, id);
+  check('R1', 'Dig given on ice: refused, the count unchanged', hasKind(r, 'refuse') && r.after.counts.dig === n && b.state === 'walk' && !b.aim, r.kind + ', dig ' + n + ' -> ' + r.after.counts.dig + ', ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y));
+  check('R1', 'the line says "' + ICE + '"', r.after.say === ICE && r.after.dom.lineShown, line(r.after));
+  await C.step(p, 1);
+  await P.emptyHand(p);
+  await P.tapLem(p, id);
+  r = await P.pressJob(p, 'dig');
+  b = await P.lem(p, id);
+  check('R1', 'the same by lemming first: refused, not spent, stays chosen', hasKind(r, 'refuse') && r.after.counts.dig === n && r.after.chosen?.id === id && r.after.say === ICE, r.kind + ', dig ' + r.after.counts.dig + ', chosen ' + r.after.chosen?.id + ', ' + line(r.after));
+});
+scenario('R1b', 'turn-back', async () => {
+  const p = await open('turn-back');
+  const id = await P.when(p, 'L.find((b) => b.state === "walk" && b.y > 355 && b.y < 370 && b.x >= 306 && b.x <= 312)?.id', 60, 'a walker over hard ground at x 308', 0.05);
+  await P.pressJob(p, 'slant');
+  const n = (await S(p)).counts.slant;
+  const r = await P.tapLem(p, id);
+  const b = await P.lem(p, id);
+  check('R1', 'Slant given on ice or stone: refused, the count unchanged, the line', hasKind(r, 'refuse') && r.after.counts.slant === n && b.state === 'walk' && r.after.say === ICE, r.kind + ', slant ' + n + ' -> ' + r.after.counts.slant + ', ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y) + ', ' + line(r.after));
 });
 
 // ------------------------------------------------------------------ lemmings
 scenario('L1', 'dig-down', async () => {
   const p = await open('dig-down');
   await P.when(p, 'L.length >= 4');
+  const snow = await P.onSnow(p);
   await P.pressJob(p, 'dig');
-  const s = await S(p), b = s.lems[0];
+  const s = await S(p), b = s.lems.find((x) => x.id === snow);
   const r = await P.tapLem(p, b.id);
   check('L1', 'with a job in hand a tap gives it to the lemming', r.after.counts.dig === s.counts.dig - 1 && hasKind(r, 'give') && r.answers[0].id === b.id, r.kind + ' ' + JSON.stringify(r.answers) + ', dig ' + r.after.counts.dig);
   const ring = await ringOn(p, b.id);
@@ -228,8 +596,8 @@ scenario('L5', 'dig-down', async () => {
   const p = await open('dig-down');
   await P.solve(p, 'dig-down', {stop: 'G.lems.some((b) => b.alive && b.state === "exit")'});
   const id = await P.when(p, 'L.find((b) => b.state === "exit")?.id', 90, 'a lemming going in at the door', 0.05);
-  let s = await S(p);
-  if (s.job) await P.pressJob(p, s.job);
+  await P.emptyHand(p);
+  let s;
   let r = await P.tapLem(p, id);
   check('L5', 'a tap on one going home says so and chooses nothing', !r.after.chosen && r.after.say === C.REFUSAL.leaving, 'chosen ' + JSON.stringify(r.after.chosen) + ', line ' + line(r.after) + ', ' + r.kind);
   await P.pressJob(p, 'dig');
@@ -250,7 +618,7 @@ scenario('L6', 'level1', async () => {
   check('L6', 'a small ripple where the finger was', rp && Math.hypot(rp.x + rp.w / 2 - at[0], rp.y + rp.h / 2 - at[1]) < 14 && rp.w < 90, 'ripple ' + JSON.stringify(rp) + ', tap at ' + at.map(Math.round));
   await C.step(p, 2);
   check('L6', 'the ripple goes', !(await S(p)).dom.ripple, 'still shown 2 s later');
-  await P.pressJob(p, 'glide');
+  await P.emptyHand(p);
   const s = await S(p);
   await P.tapLem(p, s.lems[0].id);
   r = await P.tapEmpty(p);
@@ -282,7 +650,7 @@ scenario('L8', 'level1', async () => {
   const s = await S(p);
   r = await P.tapLem(p, s.lems[0].id);
   check('L8', 'paused: it can be given', hasKind(r, 'give') && r.after.counts.glide === 9 && r.after.paused && r.after.time === t, r.kind + ', time ' + t + ' -> ' + r.after.time);
-  await P.pressJob(p, 'glide');
+  await P.emptyHand(p);
   r = await P.tapLem(p, s.lems[1].id);
   check('L8', 'paused: a lemming can be chosen', r.after.chosen?.id === s.lems[1].id && r.after.paused, 'chosen ' + JSON.stringify(r.after.chosen) + ', ' + r.kind);
 });
@@ -291,8 +659,7 @@ scenario('L8', 'level1', async () => {
 async function placeGuard(p) {
   const g = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.y > 420 && b.dir > 0 && b.x > 340)?.id', 60, 'the first lemming by the water');
   await P.giveJob(p, 'guard', g);
-  await P.pressJob(p, 'guard');       // put away
-  const s = await S(p); if (s.job) await P.pressJob(p, s.job);
+  await P.emptyHand(p);
   return g;
 }
 const alone = (p, g) => P.when(p, 'L.every((b) => b.id === ' + g + ' || Math.hypot(b.x - G.lems[' + g + '].x, b.y - G.lems[' + g + '].y) > 22)', 90, 'the guard to stand alone');
@@ -315,14 +682,15 @@ scenario('G1b', 'level1', async () => {
   await P.when(p, 'L.length >= 1 && L[0].x > 60');
   const g = (await S(p)).lems[0].id;
   await P.giveJob(p, 'guard', g);
-  let s = await S(p); if (s.job) await P.pressJob(p, s.job);
+  await P.emptyHand(p);
+  let s;
   await alone(p, g);
   await P.pressJob(p, 'glide');
   const r = await P.tapLem(p, g);
   const b = await P.lem(p, g);
   check('G1', 'Glide in hand: a guard with no glider gets one and stays a guard', b.glide && b.state === 'guard' && hasKind(r, 'give'), r.kind + ', glide ' + b.glide + ', state ' + b.state);
   // with a guard chosen, a job it cannot take
-  s = await S(p); if (s.job) await P.pressJob(p, s.job);
+  await P.emptyHand(p);
   await P.tapLem(p, g);
   const r2 = await P.pressJob(p, 'dig');
   check('L4', 'guard chosen, then Dig: the reason is given and it stays chosen', r2.after.say === C.REFUSAL.guard && r2.after.chosen?.id === g && r2.after.job === null, 'line ' + line(r2.after) + ', chosen ' + r2.after.chosen?.id + ', job ' + r2.after.job + ', ' + r2.kind);
@@ -388,7 +756,8 @@ scenario('L4b', 'level1', async () => {
   await P.when(p, 'L.length >= 1 && L[0].x > 60');
   const g = (await S(p)).lems[0].id;
   await P.giveJob(p, 'guard', g);
-  let s = await S(p); if (s.job) await P.pressJob(p, s.job);
+  await P.emptyHand(p);
+  let s;
   await alone(p, g);
   await P.pressJob(p, 'dig');
   await P.tapLem(p, g);
@@ -421,8 +790,7 @@ scenario('S1', 'dig-down', async () => {
   const lemy = await C.hit(p, s.inner[0] / 2, s.inner[1] * 0.4);
   const r = await P.tapLem(p, s.lems[0].id);
   check('S1', 'the card does not block taps on the level', lemy.what === 'level' && r.after.chosen?.id === s.lems[0].id, 'middle of the screen is ' + lemy.what + ', tap gave ' + r.kind);
-  await C.until(p, 'G.lems[' + s.lems[0].id + '].state === "walk" && G.lems[' + s.lems[0].id + '].y < 320', 20);
-  await P.giveJob(p, 'dig', s.lems[0].id);
+  await P.giveJob(p, 'dig', await P.onSnow(p));
   await C.step(p, 0.2);
   s = await S(p);
   check('S1', 'the card goes as soon as the game is no longer stuck', !s.stuck && !stuckCard(s), 'G.stuck ' + s.stuck + ', card ' + s.dom.card?.kind);
@@ -544,9 +912,7 @@ scenario('A2', 'dig-down', async () => {
 });
 scenario('A3', 'dig-down', async () => {
   const p = await open('dig-down');
-  await P.when(p, 'L.length >= 3');
-  const id = (await S(p)).lems[0].id;
-  await P.giveJob(p, 'dig', id);
+  await P.giveJob(p, 'dig', await P.onSnow(p));
   await C.step(p, 2);
   for (const b of ['#prev', '#next', '#again']) {
     const r = await P.press(p, b), c = r.after.dom.card;
@@ -564,8 +930,7 @@ scenario('A3', 'dig-down', async () => {
   check('A3', 'with no job given Start again does not need to ask', r.after.card !== 'leave', 'it asked');
   if (r.after.card === 'leave') await P.press(p, '#cardB');
   if ((await S(p)).card === 'start') await P.press(p, '#cardA');
-  await P.when(p, 'L.length >= 2');
-  await P.giveJob(p, 'dig', (await S(p)).lems[0].id);
+  await P.giveJob(p, 'dig', await P.onSnow(p));
   await P.press(p, '#next');
   r = await P.press(p, '#cardA');
   await C.wait(500); await C.step(p, 0); s = await S(p);
@@ -583,7 +948,7 @@ scenario('A4', 'level1', async () => {
 scenario('A5', 'dig-down', async () => {
   const run = async (fast) => {
     const p = await open('dig-down', {qa: false, play: false});
-    if (fast) await C.tapAt(p, ...(await C.centre(p, '#fast')));
+    if (fast) for (let k = 0; k < 2; k++) await C.tapAt(p, ...(await C.centre(p, '#fast')));
     const on = await p.evaluate(() => document.getElementById('fast').classList.contains('on') || document.getElementById('fast').getAttribute('aria-pressed') === 'true');
     const b = await C.centre(p, '#cardB');
     if (b) await C.tapAt(p, ...b); else return null;
@@ -593,9 +958,9 @@ scenario('A5', 'dig-down', async () => {
     return {rate: (z[0] - a[0]) / ((z[1] - a[1]) / 1000), on};
   };
   const n = await run(false), f = await run(true);
-  if (!n || !f) { check('A5', 'the Faster button does not change the demo', false, 'no "Show me" on a start card'); return; }
-  if (!f.on) note('A5: could not turn Faster on from the start card (it is covered or ignores the tap), so A5 is trivially met there');
-  check('A5', 'the demo plays at its own pace with Faster on', Math.abs(f.rate / n.rate - 1) < 0.15, 'game seconds per second ' + n.rate.toFixed(2) + ' without, ' + f.rate.toFixed(2) + ' with');
+  if (!n || !f) { check('A5', 'the speed button does not change the demo', false, 'no "Show me" on a start card'); return; }
+  if (!f.on) note('A5: could not set 4x from the start card (it is covered or ignores the tap), so A5 is trivially met there');
+  check('A5', 'the demo plays at its own pace at 4x', Math.abs(f.rate / n.rate - 1) < 0.15, 'game seconds per second ' + n.rate.toFixed(2) + ' without, ' + f.rate.toFixed(2) + ' with');
 });
 scenario('A6', 'dig-down', async () => {
   const p = await open('dig-down', {noLevel: true, play: false});
@@ -704,6 +1069,7 @@ scenario('REPLAY-b', 'level1', async () => {
   const g = await P.boxIn(p);
   let s = await S(p);
   check('REPb', 'no dig and no slant left', s.counts.dig === 0 && s.counts.slant === 0, counts(s));
+  check('R1', 'a Slant and a Dig that remove something and then meet ice or stone are spent, as before', s.counts.dig === 0 && s.counts.slant === 0, counts(s));
   const t0 = s.time;
   await C.until(p, 'G.stuck || G.time - ' + t0 + ' > 30', 90, 0.25);
   s = await S(p);
@@ -743,7 +1109,7 @@ scenario('REPLAY-d', 'level1', async () => {
   const p = await open('level1');
   await P.when(p, 'L.length >= 6');
   await P.giveJob(p, 'glide', (await S(p)).lems[0].id);
-  await P.pressJob(p, 'glide');
+  await P.emptyHand(p);
   await C.step(p, 6);
   const s = await S(p), [W, H] = s.inner, R = C.reach(s) + 8;
   let taps = 0, level = 0; const bad = [];

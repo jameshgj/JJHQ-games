@@ -172,3 +172,7 @@ must do and a test must check. If the page and this file disagree, this file is 
   (b) the level arrows wrap round at the first and last level. (c) A tap on a card's shade is answered `ignored`; T2 should say so.
   (d) Job buttons while the leave card is up are answered `button` and do nothing. (e) A Dig given on ice is taken and spent,
   with the line "Ice and stone cannot be dug.": it should be refused without spending the job.
+
+- Open since 2.2 (the page helper's note, 30 Dec): a job now always stays in hand, so there is no way to put it down. A tap meant
+  for a guard, while a walker passes over it, gives that walker the job (L1). Decide for the next version: a way to put a job
+  down (for example a tap on the lit button held for a moment), or guards taking the tap first when they are under the finger.

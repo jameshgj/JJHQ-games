@@ -1,7 +1,10 @@
 // Phone QA of a packed build: real touches in headless Chrome at three phone sizes. It changes nothing in the game.
 //   cd /home/claude/work && node critter/tests/phone_qa.mjs <part> [--build out/preview] [--out out/qa]
 // Parts: play (win every level by tapping, with pictures and layout measures), wrong (a wrong move, restart, win),
-//        controls ("controls 360"), chosen (lemming first), landscape, speed, load, lasting, sheet, fix (menus clear of the action; --order lemming). "play 360" runs one size only.
+//        controls ("controls 360"), chosen (lemming first), landscape, speed (frame times), load, lasting, sheet,
+//        fix (menus clear of the action; --order job|lemming|every: 'every' taps the job button before every lemming),
+//        v22 (TAPS 2.2: job in hand, slow time, pressed flash, speed button, pause bar, arrows; "v22 360"),
+//        same (each level by taps at 1x, 2x and 4x on a stopped clock: the same result). "play 360" runs one size only.
 // A level opens on its start card; a job stays in hand while any are left; a win here means all ten home.
 // Each part saves results_<part>.json and pictures under <out>. Jobs are only ever given by touching the screen.
 // Every level's own demo.js is used only to decide when to tap and whom.
@@ -10,8 +13,8 @@ import {spawn, execFileSync} from 'node:child_process'; import {pathToFileURL, f
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(HERE, '..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
-const BUILD = path.resolve(opt('build', '/home/claude/work/out/preview_next3')), OUT = path.resolve(opt('out', '/home/claude/work/out/qa'));
-const ORDER = opt('order', 'job');       // fix part: 'job' taps the job button first, 'lemming' the lemming first
+const BUILD = path.resolve(opt('build', '/home/claude/work/out/preview_next5')), OUT = path.resolve(opt('out', '/home/claude/work/out/qa'));
+const ORDER = opt('order', 'job');       // fix part: 'job' taps the job button first, 'lemming' the lemming first, 'every' the job again before every lemming
 const PART = argv[0] || 'play', ONLY = argv[1], ONLY2 = argv[2];
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
 const URL0 = pathToFileURL(path.join(BUILD, 'index.html')).href;
@@ -19,7 +22,7 @@ const SIZES = [[360, 640], [390, 844], [430, 932]];
 const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [], extra = {};
-const save = () => fs.writeFileSync(path.join(OUT, 'results_' + PART + (ONLY ? '_' + ONLY : '') + (ONLY2 ? '_' + ONLY2 : '') + (ORDER === 'lemming' ? '_lemmingfirst' : '') + '.json'), JSON.stringify({results, extra, load: os.loadavg(), when: new Date().toISOString()}, null, 1));
+const save = () => fs.writeFileSync(path.join(OUT, 'results_' + PART + (ONLY ? '_' + ONLY : '') + (ONLY2 ? '_' + ONLY2 : '') + (ORDER === 'job' ? '' : '_' + ORDER + 'first') + '.json'), JSON.stringify({results, extra, load: os.loadavg(), when: new Date().toISOString()}, null, 1));
 const check = (name, ok, detail = '') => { results.push({name, status: ok === null ? 'not testable' : ok ? 'pass' : 'fail', detail}); console.log((ok === null ? 'n/t   ' : ok ? 'ok    ' : 'FAIL  ') + name + (detail ? '  :: ' + detail : '')); save(); };
 const note = (key, val) => { extra[key] = val; console.log('note  ' + key + ' ' + JSON.stringify(val)); save(); };
 
@@ -65,7 +68,7 @@ async function tap(p, sel) { await tapAt(p, ...(await centre(p, sel))); await wa
 const JOBS = ['guard', 'dig', 'tunnel', 'slant', 'climb', 'glide', 'build'];
 const jobSel = (j) => '#tray button:nth-child(' + (JOBS.indexOf(j) + 1) + ')';
 const state = (p) => p.evaluate(() => { const G = window.__demo, q = (id) => document.getElementById(id);
-  return {name: G.level.text.name, card: G.card?.kind ?? null, chosen: G.chosen?.id ?? null, endTitle: q('endTitle').textContent, time: G.time, home: G.home, lost: G.lost, out: G.lems.filter((b) => b.alive).length, over: G.over, auto: G.auto, paused: G.paused, speed: G.speed, job: G.job, sel: G.sel,
+  return {name: G.level.text.name, card: G.card?.kind ?? null, chosen: G.chosen?.id ?? null, endTitle: q('endTitle').textContent, clock: G.clock, time: G.time, home: G.home, lost: G.lost, out: G.lems.filter((b) => b.alive).length, over: G.over, auto: G.auto, paused: G.paused, speed: G.speed, job: G.job, sel: G.sel,
     counts: {...G.counts}, cam: {...G.cam}, say: G.say, need: G.level.need, total: G.level.total, wide: G.wide, zoomed: G.zoomed,
     end: getComputedStyle(q('end')).display !== 'none', zoomOn: q('zoom').classList.contains('on'), fastOn: q('fast').classList.contains('on')}; });
 // where a lemming's middle is on the screen, and what is on top there
@@ -90,7 +93,7 @@ async function gotoLevel(p, id) {
 const DUE = `((used) => { const G = window.__demo; for (const s of window.__sol) { if (used.includes(s.key)) continue; const b = G.lems.find((x) => x.alive && (!s.release || x.state === 'guard') && s.when(x, G)); if (b) return s.job === 'glide' && b.glide ? {done: s.key} : {key: s.key, job: s.job, release: !!s.release, id: b.id}; } return null; })`;
 // a guard is sent walking by tapping it twice
 async function releaseByTouch(p, id) {
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < 3; k++) {       // a third: with a job in hand the first may give it to a walker standing on the guard (L1)
     const at = await where(p, id);
     if (!at || !at.onCanvas) return {ok: false, why: 'covered:' + (at && at.covered), at};
     const s = await p.evaluate((id) => ({chosen: window.__demo.chosen?.id, state: window.__demo.lems.find((b) => b.id === id)?.state}), id);
@@ -104,7 +107,7 @@ async function releaseByTouch(p, id) {
 // one job given as a player does it: the job button, then the lemming. Says what happened.
 async function giveByTouch(p, job, id, rescue = true) {
   const s0 = await state(p);
-  if (s0.job !== job) await tap(p, jobSel(job));
+  if (ORDER === 'every' || s0.job !== job) await tap(p, jobSel(job));
   let at = await where(p, id);
   if (!at) return {ok: false, why: 'lemming gone'};
   const innerWidth0 = await p.evaluate(() => innerWidth);
@@ -173,7 +176,7 @@ const measure = (p) => p.evaluate(() => {
     const s = n.textContent.trim(), e = n.parentElement; if (!s || !vis(e)) continue;
     const range = document.createRange(); range.selectNodeContents(n); const rs = [...range.getClientRects()]; if (!rs.length) continue;
     const r = {left: Math.min(...rs.map((q) => q.left)), right: Math.max(...rs.map((q) => q.right)), top: Math.min(...rs.map((q) => q.top)), bottom: Math.max(...rs.map((q) => q.bottom))};
-    const holder = e.closest('button,.chip,#title,#hint span,#end div,#card');
+    const holder = e.closest('button,.chip,#title,#hint span,#end div,#card,#pauseBar');
     const hr = holder.getBoundingClientRect();
     if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow === 'hidden') clipped.push('cut off (ellipsis): "' + s + '"');
     else if (r.left < hr.left - 1 || r.right > hr.right + 1 || r.top < hr.top - 2 || r.bottom > hr.bottom + 2) clipped.push('spills out of its box: "' + s.slice(0, 40) + '"');
@@ -184,7 +187,7 @@ const measure = (p) => p.evaluate(() => {
   for (let i = 0; i < texts.length; i++) for (let j = i + 1; j < texts.length; j++) { const a = texts[i].r, b = texts[j].r;
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && !(endUp && (!!texts[i].e.closest('#end')) !== (!!texts[j].e.closest('#end')))) clipped.push('text on text: "' + texts[i].s.slice(0, 24) + '" / "' + texts[j].s.slice(0, 24) + '"'); }
   // step arrows against the level name beside them
-  const t = document.querySelector('#title b'), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), pr = document.getElementById('prev').getBoundingClientRect(), nr = document.getElementById('next').getBoundingClientRect();
+  const t = document.querySelector('#title b'), rg = document.createRange(); rg.selectNodeContents(t); const tr = rg.getBoundingClientRect(), sign = (id) => { const r = document.createRange(); r.selectNodeContents(document.getElementById(id)); return r.getBoundingClientRect(); }, pr = sign('prev'), nr = sign('next');
   const arrowGap = +Math.min(tr.left - pr.right, nr.left - tr.right).toFixed(1);
   return {buttons, small, edge, overlap, tight, clipped, arrowGap, endUp,
     page: {sw: document.documentElement.scrollWidth, sh: document.documentElement.scrollHeight, iw: innerWidth, ih: innerHeight, scale: visualViewport.scale, sx: scrollX, sy: scrollY}};
@@ -274,23 +277,23 @@ if (PART === 'wrong') {
 // lemming first: how the choice is made, kept and dropped
 if (PART === 'chosen') {
   const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], TAG = W + 'x' + H, p = await phone(W, H);
-  const info = () => p.evaluate(() => { const G = window.__demo; return {chosen: G.chosen?.id ?? -1, job: G.job, say: G.say, counts: {...G.counts}, time: G.time, auto: G.auto, paused: G.paused, start: G.level.text.start}; });
+  const info = () => p.evaluate(() => { const G = window.__demo; return {chosen: G.chosen?.id ?? -1, job: G.job, say: G.say, counts: {...G.counts}, time: G.time, clock: G.clock, auto: G.auto, paused: G.paused, start: G.level.text.start}; });
   const CH = 'Chosen. Pick a job for it.';
-  const rate = async (ms = 1500) => { const a = await info(), t = Date.now(); await wait(ms); const b = await info(); return +((b.time - a.time) / ((Date.now() - t) / 1000)).toFixed(2); };
+  const rate = async (ms = 1500) => { const a = await info(); await wait(ms); const b = await info(); return +((b.time - a.time) / (b.clock - a.clock)).toFixed(2); };       // by the page's clock, not the wall's
   const lem = (id) => p.evaluate((id) => { const b = window.__demo.lems.find((x) => x.id === id); return b && {state: b.state, glide: b.glide, alive: b.alive}; }, id);
   const tapLem = async (id) => { const at = await where(p, id); await tapAt(p, at.x, at.y); await wait(80); return at; };
   const empty = () => p.evaluate(() => { const G = window.__demo, v = G.view; for (let y = innerHeight - 190; y > 120; y -= 12) for (let x = 20; x < innerWidth - 20; x += 12) { if (document.elementFromPoint(x, y)?.id !== 'view') continue; const lx = v.x0 + x * v.dpr / v.z, ly = v.y0 + y * v.dpr / v.z; if (G.lems.every((b) => !b.alive || Math.hypot(b.x - lx, b.y - 14 - ly) > 70)) return [x, y]; } return null; });
   await gotoLevel(p, 'level1');
   const fresh = async (ms = 4500) => { await restart(p); await wait(ms); };
   let a, b, c, r1, r2, r3;
-  await fresh(); r1 = await rate(); await tap(p, jobSel('glide')); r2 = await rate(); check('a job in hand slows time', r2 < 0.55 && r2 > 0.2 && r1 > 0.85, 'game seconds per second: ' + r1 + ' without, ' + r2 + ' with');
+  await fresh(); r1 = await rate(); await tap(p, jobSel('glide')); r2 = await rate(); check('a job just picked slows time to half', r2 < 0.65 && r2 > 0.4 && r1 > 0.85, 'game seconds per second: ' + r1 + ' without, ' + r2 + ' with');
   await fresh(); await tapLem(0); a = await info(); r3 = await rate(); await shot(p, 'chosen_' + TAG + '_ring');
   check('tapping a lemming chooses it: ring and line', a.chosen === 0 && a.say === CH && !a.job, JSON.stringify({chosen: a.chosen, say: a.say}));
-  check('a chosen lemming slows time too', r3 < 0.55 && r3 > 0.2, String(r3));
+  check('choosing a lemming does not slow time', r3 > 0.85 && r3 < 1.15, String(r3));
   await tap(p, jobSel('glide')); await wait(100); b = await info();
   check('lemming first, then job: that lemming gets it at once, nothing left in hand', (await lem(0)).glide && b.counts.glide === a.counts.glide - 1 && b.chosen === -1 && !b.job, 'glide ' + a.counts.glide + ' -> ' + b.counts.glide + ', "' + b.say + '"');
   await shot(p, 'chosen_' + TAG + '_given');
-  await fresh(); const t0 = Date.now(); await tapLem(0); const who0 = (await info()).chosen; await wait(5300 - (Date.now() - t0)); a = await info(); await wait(6600 - (Date.now() - t0)); b = await info();
+  await fresh(); const c0 = (await info()).clock; await tapLem(0); const who0 = (await info()).chosen; const until = (t) => p.waitForFunction((t) => window.__demo.clock >= t, {polling: 'raf', timeout: 60000}, t); await until(c0 + 5.3); a = await info(); await until(c0 + 6.9); b = await info();
   check('the choice clears after 6 seconds', who0 >= 0 && a.chosen === who0 && b.chosen === -1 && b.say === b.start, 'at 5.3 s chosen ' + a.chosen + ', at 6.6 s ' + b.chosen + ', line "' + b.say + '"');
   await tap(p, jobSel('glide')); c = await info(); check('after it has cleared, a job button takes the job in hand', c.job === 'glide' && c.counts.glide === b.counts.glide, 'in hand ' + c.job);
   await fresh(7500); await tap(p, '#pause'); await tapLem(0); a = await info(); await tapLem(0); b = await info();
@@ -314,7 +317,7 @@ if (PART === 'chosen') {
   check('the choice clears when the lemming is lost', a.chosen === falling.id && b.chosen === -1, 'chosen ' + a.chosen + ' -> ' + b.chosen + ' after ' + (Date.now() - tl) + ' ms');
   await gotoLevel(p, 'dig-down'); await restart(p); await solution(p, 'dig-down');
   for (const key of ['dig1', 'dig2']) { const h = await p.waitForFunction((key) => { const s = window.__sol.find((s) => s.key === key), b = window.__demo.lems.find((x) => x.alive && s.when(x, window.__demo)); return b ? {id: b.id, job: s.job} : false; }, {polling: 'raf', timeout: 90000}, key).then((x) => x.jsonValue()); await giveByTouch(p, h.job, h.id); }
-  if ((await state(p)).job) await tap(p, jobSel('dig'));
+  if ((await state(p)).job) await tap(p, jobSel('climb'));       // nothing in hand: only a job with none left does that (J2, J4)
   const near = await p.waitForFunction(() => { const G = window.__demo, D = G.level.door, b = G.lems.find((x) => x.alive && x.state === 'walk' && Math.abs(x.y - D.y) < 8 && (D.x - x.x) * x.dir > 14 && (D.x - x.x) * x.dir < 40); return b ? {id: b.id} : false; }, {polling: 'raf', timeout: 90000}).then((h) => h.jsonValue());
   await tap(p, '#pause'); await tapLem(near.id); a = await info(); await tap(p, '#pause');
   await p.waitForFunction((id) => { const b = window.__demo.lems.find((x) => x.id === id); return !b.alive || b.state === 'exit'; }, {polling: 'raf', timeout: 30000}, near.id); await wait(100); b = await info();
@@ -326,7 +329,7 @@ if (PART === 'chosen') {
 if (PART === 'controls') {
   const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], X = (x) => x * W / 390, Y = (y) => y * H / 844, TAG = W + 'x' + H;
   const p = await phone(W, H);
-  const rate = async (ms = 2000) => { const a = await state(p), t = Date.now(); await wait(ms); const b = await state(p); return (b.time - a.time) / ((Date.now() - t) / 1000); };
+  const rate = async (ms = 2000) => { const a = await state(p); await wait(ms); const b = await state(p); return (b.time - a.time) / (b.clock - a.clock); };
   let s, a, b;
   await gotoLevel(p, 'level1');
   s = await state(p); await wait(600); a = await state(p); check('a level waits on its start card', s.card === 'start' && s.paused && a.time === 0 && !a.auto);
@@ -334,9 +337,9 @@ if (PART === 'controls') {
   await restart(p); await wait(500); await tap(p, '#pause'); a = await state(p); await wait(1500); b = await state(p);
   check('pause stops the game', b.paused && b.time === a.time, 'time ' + a.time.toFixed(2) + ' -> ' + b.time.toFixed(2));
   await tap(p, '#pause'); await wait(800); s = await state(p); check('resume carries on without a jump', !s.paused && s.time > b.time && s.time - b.time < 2, (s.time - b.time).toFixed(2) + ' s of game in 0.8 s');
-  // faster
-  await wait(5200); const r1 = await rate(); await tap(p, '#fast'); const r2 = await rate(); s = await state(p); await tap(p, '#fast'); const r3 = await rate();
-  check('faster button speeds up and back', s.fastOn && r2 / r1 > 1.8 && r3 / r1 < 1.5, 'rates ' + [r1, r2, r3].map((x) => x.toFixed(2)).join(' / '));
+  // speed
+  await wait(5200); const r1 = await rate(); await tap(p, '#fast'); const r2 = await rate(); s = await state(p); await tap(p, '#fast'); const r3 = await rate(); await tap(p, '#fast'); const r4 = await rate();
+  check('speed button: 1x, 2x, 4x and back', s.fastOn && r2 / r1 > 1.7 && r2 / r1 < 2.3 && r3 / r1 > 3.3 && r3 / r1 < 4.7 && r4 / r1 < 1.3, 'rates ' + [r1, r2, r3, r4].map((x) => x.toFixed(2)).join(' / '));
   // start again
   await restart(p); s = await state(p); check('start again mid-play', s.time < 0.5 && s.out <= 1 && !s.over && !s.auto && s.counts.glide === 10, JSON.stringify({t: s.time, out: s.out}));
   await tap(p, '#pause'); await restart(p); s = await state(p); check('start again while paused unpauses and shows the pause icon', !s.paused && await p.evaluate(() => document.getElementById('pause').getAttribute('aria-label') === 'Pause'));
@@ -424,8 +427,8 @@ if (PART === 'controls') {
     const asked = b.card === 'leave' && s.time === b.time; await tap(p, '#cardB'); s = await state(p);
     check(id + ' with a job given asks first, and Keep playing keeps the game', asked && s.name === a.name && s.card === null && !s.paused && s.counts.glide === a.counts.glide, JSON.stringify({card: b.card, after: s.card}));
   }
-  // faster carried over
-  await tap(p, '#fast'); await arrow(p, 'next'); await restart(p); s = await state(p); check('faster stays consistent after changing level', s.fastOn === (s.speed > 1) && s.fastOn, 'lit ' + s.fastOn + ', speed ' + s.speed); await tap(p, '#fast');
+  // speed is not carried over
+  await tap(p, '#fast'); await arrow(p, 'next'); await restart(p); s = await state(p); check('every game starts at 1x', !s.fastOn && s.speed === 1, 'lit ' + s.fastOn + ', speed ' + s.speed);
   // watching
   await startCard(p); await tap(p, '#cardB'); await wait(5000); s = await state(p); check('Show me on the start card plays the demo under the watching bar', s.auto && s.card === 'watching' && s.time > 3);
   await tap(p, '#zoom'); await wait(1500); a = await state(p); await tap(p, '#zoom'); await wait(1500); b = await state(p);
@@ -437,7 +440,7 @@ if (PART === 'controls') {
   await startCard(p); await tap(p, '#cardB'); await wait(500); await tap(p, '#again'); s = await state(p); check('start again while watching hands over to the player', !s.auto && s.card === null);
   await shot(p, 'controls_' + TAG + '_after_switching');
   // end card buttons: after a win and after a loss
-  const toLoss = async () => { await gotoLevel(p, 'turn-back'); await restart(p); await tap(p, '#fast'); await p.waitForFunction('window.__demo.over', {polling: 200, timeout: 120000}); await tap(p, '#fast'); };
+  const toLoss = async () => { await gotoLevel(p, 'turn-back'); await restart(p); await tap(p, '#fast'); await tap(p, '#fast'); await p.waitForFunction('window.__demo.over', {polling: 200, timeout: 120000}); };
   const toWin = async () => { await gotoLevel(p, 'turn-back'); await restart(p); await solution(p, 'turn-back'); return playSolution(p); };
   for (const [kind, make] of [['loss', toLoss], ['win', toWin]]) {
     await make(); let m = await measure(p); await shot(p, 'card_' + kind + '_' + TAG);
@@ -553,7 +556,6 @@ if (PART === 'lasting') {
   }
   // five levels one after another, self-playing to their end at normal frame rate, without reloading
   const after = [];
-  await tap(p, '#fast');
   for (const id of IDS) {       // each from its start card
     await gotoLevel(p, id); await startCard(p); await tap(p, '#cardB');
     const t0 = Date.now(), ended = await p.waitForFunction('window.__demo.over', {polling: 500, timeout: 240000}).then(() => true).catch(() => false);
@@ -611,7 +613,7 @@ if (PART === 'fix') {
             if (rr.ok) used.push(due.key); else { if (++fails > 60) break; await wait(120); }
             continue;
           }
-          if (ORDER === 'job' && (await state(p)).job !== due.job) await tap(p, jobSel(due.job));
+          if (ORDER === 'every' || (ORDER === 'job' && (await state(p)).job !== due.job)) await tap(p, jobSel(due.job));
           const at = await p.evaluate((i) => { const l = window.__demo.lems.find((b) => b.id === i && b.alive); if (!l) return null; const a = window.__where(l), on = document.elementFromPoint(a.x, a.y); return {...a, on: on ? on.id || on.className : 'nothing'}; }, due.id);
           if (!at) continue;
           const left = (await state(p)).counts[due.job], covered = at.at !== 'clear' || at.on !== 'view';
@@ -648,6 +650,128 @@ if (PART === 'fix') {
     check('no console errors or warnings, ' + ORDER + ' first ' + tag, !p.log.length, p.log.join(' | '));
     await p.close();
   }
+}
+
+if (PART === 'v22') {
+  const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], TAG = W + 'x' + H, p = await phone(W, H);
+  const info = () => p.evaluate(() => { const G = window.__demo, q = (id) => document.getElementById(id), a = G.answers.at(-1);
+    return {job: G.job, chosen: G.chosen?.id ?? null, speed: G.speed, slowOn: G.slowOn, slowed: G.slowed, say: G.say, time: G.time, paused: G.paused, last: a && a.kind, fast: q('fast').textContent, lit: q('fast').classList.contains('on'), nag: q('fast').classList.contains('nag'),
+      bar: getComputedStyle(q('pauseBar')).display !== 'none', words: q('pauseBar').innerText.replace(/\s+/g, ' ').trim(), counts: {...G.counts}}; });
+  const has = (sel, cls) => p.evaluate((s, c) => document.querySelector(s).classList.contains(c), sel, cls);
+  const rate = async (ms = 1200) => { const c = () => p.evaluate(() => [window.__demo.time, window.__demo.clock]); const a = await c(); await wait(ms); const b = await c(); return +((b[0] - a[0]) / (b[1] - a[1])).toFixed(2); };   // game seconds per second of the page's clock
+  const press = async (sel) => { await tapAt(p, ...(await centre(p, sel))); await wait(30); return has(sel, 'pressed'); };
+  const tapLem = async (id) => { const at = await where(p, id); await tapAt(p, at.x, at.y); await wait(60); };
+  const first = () => p.evaluate(() => window.__demo.lems.find((b) => b.alive && b.state === 'walk')?.id);
+  const fresh = async (ms = 4500) => { await restart(p); await wait(ms); };
+  // let the page's own clock run on: on a busy machine it falls behind the wall's
+  const pass = async (sec) => { const t = await p.evaluate((s) => window.__demo.clock + s, sec); await p.waitForFunction((t) => window.__demo.clock >= t, {timeout: 120000}, t); };
+  const WAIT = 'Waiting? Tap 1\u00d7 at the top to speed up.';
+  let a, b, f;
+  await gotoLevel(p, 'level1'); await fresh(100);
+  a = await info(); check('a new game: nothing in hand, 1x, slow setting On', a.job === null && a.speed === 1 && a.fast === '1\u00d7' && !a.lit && a.slowOn === true && !a.slowed, JSON.stringify(a));
+  // P3, the first time only
+  await pass(8.6); a = await info(); await shot(p, 'v22_waiting_' + TAG);
+  check('after 8 s without a touch the line points to the speed button, which pulses', a.say === WAIT && a.nag, '"' + a.say + '", nag ' + a.nag);
+  await fresh(100); await pass(9); a = await info(); check('the waiting hint comes once a visit', a.say !== WAIT && !a.nag, '"' + a.say + '"');
+  // J2, J6, P1
+  await fresh(); const base = await rate(1500);
+  f = await press(jobSel('glide')); await wait(150); a = await info();
+  check('a job button flashes and takes the job in hand; time slows', f && a.job === 'glide' && a.slowed && a.last === 'inHand', JSON.stringify({flash: f, job: a.job, slowed: a.slowed}));
+  await wait(400); check('the flash is over after a moment', !(await has(jobSel('glide'), 'pressed')));
+  await pass(2.1); b = await info(); check('slow time ends after 2 s, the job stays', !b.slowed && b.job === 'glide' && (await rate()) === 1, JSON.stringify({slowed: b.slowed, job: b.job}));
+  await tap(p, jobSel('glide')); a = await info(); const pulse = await has(jobSel('glide'), 'pulse');
+  check('tapping the lit job keeps it, pulses, and slows again', a.job === 'glide' && pulse && a.slowed && a.last === 'inHand', JSON.stringify({job: a.job, pulse, slowed: a.slowed, last: a.last}));
+  await tap(p, jobSel('glide')); await tap(p, jobSel('glide')); a = await info(); check('any number of taps never puts it away', a.job === 'glide');
+  await tapLem(await first()); b = await info(); check('giving the job ends the slow time; the job stays in hand', b.counts.glide === a.counts.glide - 1 && b.job === 'glide' && !b.slowed, JSON.stringify({job: b.job, slowed: b.slowed, say: b.say}));
+  await tap(p, jobSel('guard')); a = await info(); check('another job takes its place', a.job === 'guard');
+  const n = a.counts.guard;
+  for (let k = 0; k < n; k++) { await tap(p, '#pause'); await tapLem(await p.evaluate(() => window.__demo.lems.filter((l) => l.alive && l.state === 'walk' && l.x > 20).at(-1).id)); await tap(p, '#resume'); await pass(1); }
+  b = await info(); check('the last one given leaves nothing in hand', b.counts.guard === 0 && b.job === null && !b.slowed, JSON.stringify({had: n, job: b.job, say: b.say, counts: b.counts}));
+  await tap(p, jobSel('glide')); await restart(p); a = await info(); check('start again: nothing in hand', a.job === null && !a.slowed);
+  await wait(4500); await tapLem(await first()); a = await info(); const rc = await rate(); check('choosing a lemming does not slow time', a.chosen !== null && !a.slowed && rc === 1, 'rate ' + rc);
+  // P2
+  await fresh(); const seen = [], rates = [await rate()];
+  for (let k = 0; k < 3; k++) { f = await press('#fast'); a = await info(); seen.push(a.fast + (a.lit ? ' lit' : '') + (f ? '' : ' no-flash')); rates.push(await rate()); }
+  check('speed button: 2x lit, 4x lit, 1x', seen.join() === '2\u00d7 lit,4\u00d7 lit,1\u00d7', seen.join(', '));
+  check('the game runs at that speed', rates.join() === '1,2,4,1', rates.join(' / '));
+  await tap(p, '#fast'); await tap(p, jobSel('glide')); const half = await rate(); check('at 2x a job just picked runs at half of that', half === 1, half + ', ' + base + ' at 1x');
+  await restart(p); a = await info(); check('a new game starts at 1x', a.speed === 1 && a.fast === '1\u00d7' && !a.lit);
+  // P4
+  await fresh(); await tap(p, jobSel('glide')); await tap(p, '#pause'); a = await info(); await shot(p, 'v22_pause_' + TAG);
+  check('pause shows the bar: Paused, Resume, the switch', a.bar && a.paused && a.words === 'Paused Resume Slow time when I pick a job: On', '"' + a.words + '"');
+  const box = await p.evaluate(() => { const r = (id) => { const q = document.getElementById(id).getBoundingClientRect(); return {t: q.top, b: q.bottom, l: q.left, r: q.right, h: q.height, w: q.width}; }; return {bar: r('pauseBar'), top: r('pause'), chips: r('chips'), tray: r('tray'), resume: r('resume'), sw: r('slowSwitch'), iw: innerWidth}; });
+  check('the bar is under the top bar, clear of the job bar, its buttons 44 high and on screen', box.bar.t >= box.top.b && box.bar.t >= box.chips.b && box.bar.b < box.tray.t - 100 && box.resume.h >= 43.5 && box.sw.h >= 43.5 && box.sw.r <= box.iw && box.resume.l >= 0, JSON.stringify(box));
+  note('pause bar layout ' + TAG, await measure(p));
+  await wait(3000); await tap(p, '#resume'); b = await info(); check('the slow seconds do not pass while paused; Resume resumes', !b.paused && !b.bar && b.slowed, JSON.stringify({paused: b.paused, bar: b.bar, slowed: b.slowed}));
+  await tap(p, '#pause'); await tap(p, jobSel('guard')); a = await info(); await tapLem(await first()); b = await info(); check('jobs are taken and given while the bar shows', b.paused && b.bar && b.job === 'guard' && b.counts.guard === a.counts.guard - 1, JSON.stringify({counts: b.counts, say: b.say}));
+  f = await press('#slowSwitch'); a = await info(); check('the switch turns slow time off', f && a.slowOn === false && /: Off$/.test(a.words), '"' + a.words + '"');
+  await tap(p, '#resume'); await tap(p, jobSel('glide')); b = await info(); const off = await rate(); check('Off: a job picked does not slow time', !b.slowed && off === 1, 'rate ' + off);
+  await arrow(p, 'next'); a = await info(); check('the setting is kept for the visit', a.slowOn === false);
+  await p.reload({waitUntil: 'load'}); await ready(p); a = await info(); check('and remembered for next time', a.slowOn === false);
+  await restart(p); await tap(p, '#pause'); await tap(p, '#slowSwitch'); await p.reload({waitUntil: 'load'}); await ready(p); a = await info(); check('On again is remembered too', a.slowOn === true);
+  // P1: a second tap on the lit job pulses, and neither the pulse nor the flash stays on
+  await restart(p); await tap(p, jobSel('glide')); await tap(p, jobSel('glide')); await wait(800);
+  check('after a second tap on the lit job no flash or pulse is left on it', !(await has(jobSel('glide'), 'pressed')) && !(await has(jobSel('glide'), 'pulse')));
+  // P1: the rest of the buttons
+  await restart(p); const flashes = {};
+  for (const [n, sel] of [['pause', '#pause'], ['zoom', '#zoom'], ['empty job', jobSel('climb')], ['resume', '#resume'], ['again', '#again']]) flashes[n] = await press(sel);
+  check('every button flashes when tapped', Object.values(flashes).every(Boolean), JSON.stringify(flashes));
+  await p.close();
+  // P5, at every size and level
+  for (const [w, h] of SIZES) {
+    const q = await phone(w, h); const bad = [];
+    for (const id of IDS) {
+      await gotoLevel(q, id); const m = await measure(q);
+      const s = await q.evaluate(() => ['prev', 'next'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [+r.width.toFixed(1), +r.height.toFixed(1)]; }));
+      if (s.some(([x, y]) => x < 43.9 || y < 43.9) || m.arrowGap < 0 || m.clipped.length || m.overlap.some((o) => !/level/i.test(o)) || m.edge.length || m.page.sw > w) bad.push({id, s, gap: m.arrowGap, clipped: m.clipped, overlap: m.overlap, edge: m.edge});
+      if (id === 'soft-landing') await shot(q, 'v22_top_' + w);
+    }
+    check('arrows 44 by 44 and the top bar fits ' + w + 'x' + h, !bad.length, JSON.stringify(bad));
+    check('no console errors ' + w + 'x' + h, !q.log.length, q.log.join(' | '));
+    await q.close();
+  }
+  // no storage at all
+  const s = await phone(W, H, {before: () => { Storage.prototype.getItem = Storage.prototype.setItem = () => { throw new Error('no storage'); }; }});
+  await restart(s); await tap(s, '#pause'); await tap(s, '#slowSwitch');
+  check('without storage the switch still works and nothing errors', (await s.evaluate(() => window.__demo.slowOn)) === false && !s.log.length, s.log.join(' | '));
+  await s.close();
+  check('no console errors or warnings in the 2.2 checks ' + TAG, !p.log.length, p.log.join(' | '));
+}
+
+// the same taps at the same moments of the game, at 1x, 2x and 4x, on a stopped clock (?qa=1). Slow time is switched off for it.
+if (PART === 'same') {
+  const [W, H] = ONLY === '360' ? [360, 640] : [390, 844], p = await phone(W, H, {url: URL0 + '?qa=1'});
+  await p.setViewport({width: W, height: H, deviceScaleFactor: 1, hasTouch: true, isMobile: true});       // a small canvas: thousands of frames are drawn
+  for (const id of IDS) {
+    if (ONLY2 && ONLY2 !== id) continue;
+    const out = [];
+    try {
+      for (const speed of [1, 2, 4]) {
+        await gotoLevel(p, id); await restart(p); await solution(p, id);
+        for (let k = 1; k < speed; k *= 2) await tap(p, '#fast');
+        await p.evaluate(() => { window.__demo.slowOn = false; });
+        const used = [], missed = []; let steps = 0;       // steps of the game, each 1/30 s: a qaStep(1/30) makes `speed` of them, so qaStep(4 / speed / 30) makes four
+        for (;;) {
+          // in short runs with a real frame between them: drawing piles up in one long loop until the tab dies
+          const h = await p.evaluate(async (used, DUE, speed, steps) => { const G = window.__demo; let n = steps;
+            for (let k = 0; k < 60 && n < 30 * 420 && !G.over; k++, n += 4) { const d = eval(DUE)(used); if (d) return {d, n}; window.__qaStep(4 / speed / 30); }       // four steps of the game to a frame
+            await new Promise((ok) => requestAnimationFrame(() => ok()));
+            return {n, more: n < 30 * 420 && !G.over}; }, used, DUE, speed, steps);
+          steps = h.n; if (h.more) continue; if (!h.d) break;
+          const d = h.d;
+          if (d.done) { used.push(d.done); continue; }
+          const r = d.release ? await releaseByTouch(p, d.id) : await giveByTouch(p, d.job, d.id, false);
+          used.push(d.key); if (!r.ok) missed.push({key: d.key, ...r});
+        }
+        const end = await p.evaluate(() => { const G = window.__demo; return {home: G.home, lost: G.lost, total: G.level.total, time: +G.time.toFixed(3), counts: {...G.counts}, speed: G.speed, title: document.getElementById('endTitle').textContent}; });
+        out.push({...end, missed});
+      }
+      const key = (e) => JSON.stringify([e.home, e.lost, e.time, e.counts]);
+      check('same result at 1x, 2x, 4x ' + id, out.every((e, i) => e.speed === [1, 2, 4][i] && e.home === e.total && e.title === 'All ten home!' && !e.missed.length && key(e) === key(out[0])), JSON.stringify(out));
+    } catch (e) { check('same result at 1x, 2x, 4x ' + id, false, 'harness: ' + e.message); }
+  }
+  check('no console errors in the speed comparison', !p.log.length, p.log.join(' | '));
+  await p.close();
 }
 
 if (PART === 'sheet') {
