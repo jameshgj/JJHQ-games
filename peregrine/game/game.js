@@ -183,7 +183,7 @@ const PINCH2=[2050,3300,3420];                                  // the third was
 // The stretches, in metres along the level: from, to, width of the clear floor.  Between two rows the walls move in or out.  Wide ones are for fights, narrow ones ("squeeze") are for flying.
 // The enemies' timetable is to be fitted to this table.  The shape is invented for the game: no canyon on the Moon is known to be this narrow and steep (reference/hadley-rille.md).
 const DEEP={on:!/canyon=today/.test(location.hash),front:905,ceil:55,fill:1.6,sun:{az:-155,el:42},
-  runs:[[880,985,60,'mouth'],[1020,1420,80,'wide'],[1465,1625,50,'squeeze'],[1665,2245,80,'wide'],[2285,2405,50,'squeeze'],[2445,2885,80,'wide'],[2925,3165,50,'squeeze'],[3205,3705,80,'wide'],[3745,3945,50,'squeeze'],[3985,4485,80,'wide'],[4525,4685,50,'squeeze'],[4725,5480,82,'wide']]};
+  runs:[[880,985,60,'mouth'],[1020,1420,80,'wide'],[1465,1625,50,'squeeze'],[1665,2085,80,'wide'],[2125,2345,50,'squeeze'],[2385,2885,80,'wide'],[2925,3165,50,'squeeze'],[3205,3705,80,'wide'],[3745,3945,50,'squeeze'],[3985,4485,80,'wide'],[4525,4685,50,'squeeze'],[4725,5480,82,'wide']]};
 function deepCanyon(s){ const Q=DEEP.runs;let w=Q[0][2];for(let i=0;i<Q.length;i++){const q=Q[i],n=Q[i+1];w=q[2];if(!n||s<=q[1])break;if(s<n[0]){w=q[2]+(n[2]-q[2])*smooth(q[1],n[0],s);break;}}
   const m=smooth(1130,1700,s);return {D:smooth(DEEP.front-15,DEEP.front+60,s),c:m*(42*Math.sin(s/305)+17*Math.sin(s/134+1.3)),w:w/2}; }
 function bigCanyon(s){ if(DEEP.on)return deepCanyon(s);const D=smooth(860,1500,s)*(1-.45*smooth(4300,4900,s)),m=smooth(1150,1800,s);
@@ -680,7 +680,7 @@ const PTS=(()=>{const o=[['N',0,7,0],['N',.7,6.6,0],['N',-.7,6.6,0],['N',1.1,5,0
   for(const [n,s] of [['L',-1],['R',1]])for(const p of [[2.85,3.2,.1],[3.0,-3.4,-.1],[3.97,1.1,.05],[4.0,-3.4,.05],[5.2,-.45,.1],[5.4,-3.8,.1],[6.05,-1.4,.11],[6.58,-2.3,.11],[6.58,-4.25,.11],[6.58,-3.3,.11]])o.push([n,s*p[0],p[1],p[2]]);
   return o;})();
 function hullPoints(){ shipPose();const o=[];for(const p of PTS){ if(G.parts[p[0]]===2&&Math.abs(p[1])>3.5&&p[0]!=='E')continue;const w=E.meshAt(SHIP,p[1],p[2],p[3]);o.push([p[0],w[0],w[1],w[2],Math.abs(p[1])]);}return o; }
-const onSlope=(x,s)=>{const q=canyonAt(s);return Math.abs(x-q.c)>q.w+4&&q.D>.3;};
+const onSlope=(x,s)=>{const q=canyonAt(s);return Math.abs(x-q.c)>q.w+(DEEP.on?-3:4)&&q.D>.3;};
 function rockName(x,s){ const H=trkH(x,s);for(const k of STACKS)if(!k[5]&&k[7]!==undefined&&Math.abs(s-k[0])<k[2]+4&&Math.abs(x-k[7])<k[2]+4&&H>5)return 'a giant block';if(G.big&&H>1&&blockTop(x,s)>=H-.01)return onSlope(x,s)?'a boulder on the canyon wall':'a fallen block';
   const q=canyonAt(s),e=Math.abs(x-q.c)-q.w;return q.D>.15&&e>-8&&H>1.5?(H<17*q.D&&e<16?'the rubble slope':'the canyon wall'):H>1.6?'a fallen block':'the ground'; }
 const PART={L:'LEFT WING',R:'RIGHT WING',H:'HULL',E:'ENGINES'},STATE=['REPAIRED','DAMAGED','LOST'];
@@ -808,7 +808,7 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
 function heading(){ const h=G.hero,y=h.yaw*.01745,p=h.pitch*.01745;return [Math.sin(y)*Math.cos(p),Math.cos(y)*Math.cos(p),Math.sin(p)]; }
 // The targeting computer.  It watches a zone ahead of the nose, AIM degrees wide.  The scout nearest the middle of it is taken: the brackets close (AIM.get seconds), a tone sounds, and from then on each gun is laid on where that scout will be
 // when the bolt arrives.  Bolts fly dead straight; only the guns turn.  The lock outlives the zone by AIM.hold seconds and then passes on.  With nothing locked the guns point where the nose points, and there is no help at all.
-const AIM={nose:.5,wide:38,az:12,lo:-8,hi:16,near:14,far:450,get:.2,slow:.2,hold:.5,rock:250};                       // nose: how much of the nose's swing the zone follows.  wide: but never more than this many metres to a side, so that far off you must still line up.  Degrees to each side, below and above.  near, far: metres.  get, slow: seconds to lock in the middle, and what is added at the edge.  hold: seconds.  rock: metres
+const AIM={nose:.5,wide:38,az:12,lo:-8,hi:16,near:14,far:450,get:.2,slow:.5,hold:.5,rock:250};                       // nose: how much of the nose's swing the zone follows.  wide: but never more than this many metres to a side, so that far off you must still line up.  Degrees to each side, below and above.  near, far: metres.  get, slow: seconds to lock in the middle, and what is added at the edge.  hold: seconds.  rock: metres
 const inPic=(dx,y,dz)=>{const h=G.hero;return [Math.atan2(dx,y)*57.2958-h.yaw*AIM.nose,Math.atan2(dz,Math.hypot(dx,y))*57.2958-h.pitch*AIM.nose];};      // degrees right of the nose and above it
 const lockRing=(a,b)=>Math.hypot(a/AIM.az,(b-(AIM.hi+AIM.lo)/2)/((AIM.hi-AIM.lo)/2));                                   // 0 in the middle of the zone, 1 at its edge: an oval
 function inSight(e){ if(e.losT>G.t-.07&&e.losT<=G.t)return e.los;const h=G.hero,s=TS(),dy=e.s-s,n=Math.ceil(Math.abs(dy)/11);e.losT=G.t;e.los=true;for(let i=1;i<n;i++){const u=i/n;if(floorH(h.x+(e.x-h.x)*u,s+dy*u)>h.z+(e.z-h.z)*u){e.los=false;break;}}return e.los; }      // rock in between hides it
@@ -878,7 +878,7 @@ const FOE3={vmin:100,vmax:120,vdive:138,g6:59,roll:4.2,rollA:26,r:5.4,hp:10,bolt
 const ENC_TODAY=[{s:200,by:260,kind:'buzz'},{s:1150,by:1300,kind:'low'},{s:1530,by:1620,kind:'drop'},{s:2690,by:2800,kind:'pass'},{s:4390,by:4760,kind:'rear'}];
 // The deep canyon's own timetable, fitted to DEEP.runs: buzz over the plain before the mouth; low between the first gap and the first squeeze; drop in the second wide stretch; pass meets you after the second gap and makes its
 // gun runs in the wide stretch after the next squeeze; rear has the last stretch to itself.  Its walls are twice as high, so what goes over the rim goes higher (RIM), and the half loops are tighter, so that they are back sooner.
-const ENC_DEEP=[{s:200,by:260,kind:'buzz'},{s:1100,by:1200,kind:'low'},{s:1420,by:1560,kind:'drop'},{s:2665,by:2760,kind:'pass'},{s:4450,by:4800,kind:'rear'}],ENC=[];
+const ENC_DEEP=[{s:200,by:260,kind:'buzz'},{s:1100,by:1200,kind:'low'},{s:1400,by:1560,kind:'drop'},{s:2665,by:2760,kind:'pass'},{s:4450,by:4800,kind:'rear'}],ENC=[];
 const setEnc=()=>{ENC.length=0;ENC.push(...(DEEP.on?ENC_DEEP:ENC_TODAY));},RIM=()=>DEEP.on?180:112;              // RIM: metres over the floor at which nothing stands beside a scout any more
 const FLIGHTS={buzz:[1,2],low:[1,2],drop:[0,1,2],pass:[0,1,2],rear:[1,2]},DONE={leave:1,away:1,up:1};                                        // the places in the formation each kind fills; the moves in which a scout is only going home
 const v3={dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len:a=>Math.hypot(a[0],a[1],a[2]),
@@ -890,7 +890,7 @@ function foeFlight(kind){ const s=TS(),SL=FLIGHTS[kind];G.enc=(G.enc||0)+1;
     else if(kind==='buzz')put(640+j*(FOE3.gap+30),ln*38,60+j*4,-110);
     else if(kind==='low')put((DEEP.on?620:760)+j*(DEEP.on?130:FOE3.gap),ln*34,20+j*5,-108);
     else if(kind==='rear')put(-215-j*62,[0,-22,22][i],(DEEP.on?192:150)+j*12,118);
-    else put(i===2?FOE3.short:640+j*(DEEP.on?95:FOE3.gap*.8),[0,-20,20][i],290+j*4,i===2?-85:85);
+    else put(i===2?FOE3.short:(DEEP.on?605:640)+j*(DEEP.on?85:FOE3.gap*.8),[0,-20,20][i],290+j*4,i===2?-85:85);
     e.dir=kind==='drop'&&i===2?1:-1;                                                       // dir: which way along the canyon a split-S brings it out.  The third of the drop comes the other way, misjudges it, and comes out ahead of you
     e.u=[0,0,1];G.fo.push(e); });
   caption({pass:'ahead',buzz:'first',low:'low',drop:'high',rear:'six'}[kind]); }
@@ -953,7 +953,7 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
     const zz=h.z+12+.36*Math.max(0,d-70);return foeGo(e,p[1],Math.max(zz,e.z-40),1); }
   if(e.st==='over'){ e.vt=DEEP.on?138:128;if(-d>42){to('jink');caption('shot',2.2);e.sg=e.side;e.jt=.45;}                                                                                // too fast to stay behind: it goes by over your wing
     const close=Math.abs(e.x-h.x)<20&&d<75&&d>-34;return foeGo(e,h.x+off,h.z+(close?16:11)+.3*Math.max(0,d-20),1); }
-  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>(e.kind==='drop'?2.9:FOE3.weave)&&e.jt>.5)to('away');
+  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>(e.kind==='drop'?DEEP.on?2.5:2.9:FOE3.weave)&&e.jt>.5)to('away');
     if(e.o0==null){const q=canyonAt(e.s),m=Math.max(8,Math.min(FOE3.side,q.w-14)),hx=h.x-q.c;let sd=e.x<h.x?-1:1;if(Math.abs(sd*m-hx)<24)sd=-sd;e.o0=sd*m;e.z0=clamp(h.z+FOE3.jinkUp,relief(e.x,e.s)+16,relief(e.x,e.s)+62);}
     return foeGo(e,canyonAt(e.s+55).c+e.o0+e.sg*8,e.z0+4*Math.sin(e.t*1.7),1,.3); }                         // hard weaves about a line of its own along one side of the canyon: it does not run from your nose, so you can bring the guns onto it, but you do have to turn
   if(e.st==='away'&&e.kind==='drop'){ if(e.z>relief(e.x,e.s)+RIM()-2)e.gone=1;return e.v[2]<.86*v3.len(e.v)?foeLoop(e,FOE3.g6,e.x,1):[0,0,0]; }                                        // no room before the gap: straight up and out
