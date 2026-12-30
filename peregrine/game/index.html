@@ -157,11 +157,13 @@ if(location.hash.indexOf('gpucheck')>=0){
       document.title=s;d.textContent=s;};
     b.click();setTimeout(function(){[.5,1,1.5].forEach(function(q){window.__simSkip(q);window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},0);
     // &at=6,38,54: after the first check, jump to each of those moments of the level on the autopilot, draw six frames there and add what was seen to the report (a scan of the whole level on a real chip)
-    // &shot=40: jump to that moment on the autopilot and draw six frames at once, so a screenshot taken afterwards shows it
+    // &shot=40: jump to that moment on the autopilot, fly on for 1.8 s drawing every frame, and copy the picture out, so a screenshot taken afterwards shows it
     var mS=/shot=([\d.]+)/.exec(location.hash);if(mS)setTimeout(function(){var T=+mS[1],old=E.dbg.after,done=0;
       E.dbg.after=function(){old();if(!done&&window.__game.t>=T+1.6){done=1;try{var im=new Image();im.src=gl.canvas.toDataURL('image/jpeg',.85);im.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:998';document.body.appendChild(im);window.__gpushot=1;}catch(e){d.textContent+=' SHOT ERR '+e.message;}}};   // the picture is copied out straight after the frame: a page stepped by hand shows nothing afterwards on a real chip
       var mAl=/alt=([\d.]+)/.exec(location.hash),low=function(){if(mAl){var hh=window.__game.hero;hh.a=hh.ta=+mAl[1];}};   // &alt=3: hold the ship that low for the picture
-      window.__fly(T,true);next=0;[.3,.3,.3,.3,.3,.3].forEach(function(q){for(var j2=0;j2<Math.round(q*60);j2++){low();window.__simSkip(1/60);}window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});});},600);
+      window.__fly(T,true);next=0;for(var j2=0;j2<108;j2++){low();window.__simSkip(1/60-1e-6);window.__draw();}},600);   // every one of the last 108 frames is drawn, as in play: the camera follows the ship frame by frame, and a picture taken after a jump without them shows a camera that has not caught up
+    // &live=47: jump to that moment on the autopilot and let the page run on by itself, so a screenshot shows the true page (picture, HUD and mirror together), not a copy of the picture alone
+    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){window.__fly(+mL[1],true);next=0;window.__game.paused=false;},600);
     var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad+(r.rear&&r.rear!=='off'?'/rear '+r.rear:''));}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
       var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
