@@ -674,7 +674,7 @@ function create(canvas,opt){
     const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
     for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
       {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
-    const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.list=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
+    const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.picked=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
   function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
     if(!RK.map)RK.map=depthSheet(n);
@@ -744,7 +744,7 @@ function create(canvas,opt){
   }
   // ---- the rear view: the same scene once more, small, from another camera, laid over the finished picture inside a rectangle.
   // S.mirror: {cam (as S.cam), x, y, w, h (CSS pixels on the page), res (picture pixels to one CSS pixel), show (0 to 1, how solid), hide (a craft to leave out), gain and add (craft lit up by this much, because small dark things against the sky are hard to see)}
-  const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,list:[],bare:false,dFar:12000,w:0,h:0,f:null,ms:null,near:3};
+  const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,picked:[],bare:false,dFar:12000,w:0,h:0,f:null,ms:null,near:3};
   function mirrorTarget(w,h){ if(R2.w===w&&R2.h===h&&R2.hdr===hdr&&R2.level===level)return;for(const q of [R2.f,R2.ms])if(q){gl.deleteFramebuffer(q.f);q.t&&gl.deleteTexture(q.t);q.c&&gl.deleteRenderbuffer(q.c);gl.deleteRenderbuffer(q.d);}
     Object.assign(R2,{w,h,hdr,level,ms:null});const fmt=hdr?gl.RGBA16F:gl.RGBA8,n=msaa,depth=(q,n)=>{q.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.d);};
     R2.f=X.target(w,h,fmt,true);if(!n){depth(R2.f,0);return;}
@@ -760,7 +760,7 @@ function create(canvas,opt){
   // Is there only sky in the rear view?  Then its ground and rock need not be drawn.  Looks along nine directions over the level's strip, and at the top of every block, and leaves four degrees to spare
   function skyOnly(cs,tanV,pitch){ const low=pitch*D2R-Math.atan(tanV);if(!trk||!trk.d||low<.03)return false;const most=Math.tan(low-.07),wide=R2.azHalf*D2R,m=trk.mpt;if(low-.07<=0)return false;
     for(let a=-4;a<=4;a++){ const th=cam.yaw+a/4*wide,sx=Math.sin(th),sy=Math.cos(th);for(let d=8;d<1500;d*=1.22){ const i=Math.round((cam.x+sx*d)/m+trk.w/2-.5),j=Math.round((cs+sy*d)/m-.5);if(i<0||i>=trk.w||j<0||j>=trk.l)break;if(trk.d[(j*trk.w+i)*4]+6-cam.h>most*d)return false; } }
-    for(const o of R2.list){ const d=Math.hypot(o.x-cam.x,o.s-cs);if(o.z+o.size-cam.h>most*Math.max(4,d-o.size*.7))return false; }
+    for(const o of R2.picked){ const d=Math.hypot(o.x-cam.x,o.s-cs);if(o.z+o.size-cam.h>most*Math.max(4,d-o.size*.7))return false; }
     return true; }
   // everything in the world, from the camera that is set, into one target.  back: this is the rear view, with its own choice of rock, a coarser ground, and its own list of lights
   function scene(S,exp,at,sd,cs,main,FW,FH,back){
