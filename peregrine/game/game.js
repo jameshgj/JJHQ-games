@@ -1357,7 +1357,7 @@ let many=false,press=null;const early=b=>$('end').contains(b)&&performance.now()
 addEventListener('pointerdown',e=>{press=e.target.closest&&e.target.closest('button');},true);
 addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.isTrusted&&e.detail>0&&(b!==press||early(b))){e.preventDefault();e.stopPropagation();}},true);
 addEventListener('touchstart',e=>{if(e.touches.length>1)many=true;},{passive:true});addEventListener('touchcancel',e=>{if(!e.touches.length)many=false;});
-addEventListener('touchend',e=>{ if(many)for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('button'),o=document.elementFromPoint(t.clientX,t.clientY);if(b&&!b.disabled&&o&&b.contains(o)){e.preventDefault();if(!early(b))b.click();}}if(!e.touches.length)many=false; },{passive:false});
+addEventListener('touchend',e=>{ if(many)for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('button'),o=document.elementFromPoint(t.clientX,t.clientY);if(b&&!b.disabled&&o&&b.contains(o)){if(e.cancelable)e.preventDefault();if(!early(b))b.click();}}if(!e.touches.length)many=false; },{passive:false});
 const keys={};
 addEventListener('keydown',e=>{ keys[e.code]=1;if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&(G.paused||G.hero.alive))pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
 addEventListener('keyup',e=>{keys[e.code]=0;});
