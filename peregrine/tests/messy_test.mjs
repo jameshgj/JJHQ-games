@@ -1,0 +1,336 @@
+// A messy player against the spec game/TOUCH.md, one or more checks for every item (F1..F8, P1..P6, V1, V2, E1..E3, A1..A4).  Written without reading the game's code.
+// Real touches (CDP), real taps at a button's centre; long stretches of flight are stepped with the page's own sim hooks.
+// usage: node peregrine/tests/messy_test.mjs      (ONLY=F,P6 runs some sections; PAGE=<index.html>; OUT=<dir> keeps pictures; exit code 1 on failure)
+import {launch,open,wait} from './messy_lib.mjs';import fs from 'fs';
+let b=await launch();let ok=true,n={PASS:0,FAIL:0,SKIP:0};
+const say=(id,what,pass,x)=>{const v=pass===null?'SKIP':pass?'PASS':'FAIL';n[v]++;if(v==='FAIL')ok=false;console.log(`${v} ${id} ${what} ${JSON.stringify(x===undefined?null:x)}`);};
+const OUT=process.env.OUT;if(OUT)fs.mkdirSync(OUT,{recursive:true});
+const allErrs=[];const f=v=>+(+v).toFixed(2);
+const only=process.env.ONLY&&process.env.ONLY.split(',');
+let g=null;                                             // the page most sections share
+const section=async(name,fn)=>{if(only&&!only.some(o=>name.split(' ').some(k=>k.startsWith(o))))return;const t0=Date.now();if(!b.connected){b=await launch();g=null;console.log('# the browser had died: started again');}else if(g&&g.p.isClosed())g=null;try{await fn();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});}console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
+const shared=async()=>{if(!g||g.p.mainFrame().detached){g=await open(b);await g.load();allErrs.push(g.errs);}return g;};
+// a clean flight at second t, no fingers, not paused
+const flight=async(t=0,auto=false,q=g)=>{await q.hand.all();let s=await q.S();if(s.panel){await q.tap('#resume');}await q.p.evaluate((t,a)=>{__quiet(false);__go(t,a);__game.auto=false;for(let i=0;i<30;i++)__aimCam();},t,auto);await wait(250);await q.p.evaluate(()=>{__events();});return q.S();};
+const ev=q=>q.p.evaluate(()=>__events());
+const same=(a,b,k,tol=1e-6)=>k.every(n=>Math.abs(a[n]-b[n])<=tol);
+const settle=()=>g?g.frames():wait(100);
+const quiet=async(q=g)=>{await flight(0,false,q);await q.p.evaluate(()=>__quiet(true));await q.frames();await q.p.evaluate(()=>{__events();});return q.S();};
+
+// ------------------------------------------------------------------ flying
+await section('F1 F2',async()=>{const q=await shared(),{hand}=q;
+  if((await q.S()).title)await q.tap('#start');await quiet();
+  const places=[[20,200],[370,800],[195,420],[30,830],[195,600],[340,150]],res=[];
+  for(const [x,y] of places){const a=await q.S();await hand.down(1,x,y);await settle();const c=await q.S();await hand.up(1);await settle();res.push({at:[x,y],dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta),firing:c.firing});}
+  say('F1','putting a finger down moves nothing, at six places',res.every(r=>r.dtx===0&&r.dta===0),res);
+  const moves=[];for(const [x,y] of [[60,700],[250,300]]){await quiet();const a=await q.S();await hand.down(1,x,y);await hand.drag(1,x+60,y-60);await settle();const c=await q.S();await hand.up(1);moves.push({from:[x,y],dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta)});}
+  say('F1','the same 60 px drag moves the ship the same distance from anywhere',Math.abs(moves[0].dtx-moves[1].dtx)<.3&&Math.abs(moves[0].dta-moves[1].dta)<.3&&moves[0].dtx>0&&moves[0].dta>0,moves);
+  await quiet();await hand.down(1,150,600);await hand.drag(1,200,570);await settle();await q.adv(1.5);
+  const r=await q.p.evaluate(()=>{const v=[];__adv(3,()=>{const h=__game.hero,b=__shipBox();v.push([h.x,h.a,h.roll,(b.l+b.r)/2,(b.t+b.b)/2,h.tx,h.ta,__game.t]);});const rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(3);return {frames:v.length,x:rg(0),a:rg(1),roll:rg(2),screenX:rg(3),screenY:rg(4),tx:rg(5),ta:rg(6),alive:__game.hero.alive};});
+  say('F2','finger held still 3 s: the ship holds still (metres, degrees, px)',r.frames>=170&&r.alive&&r.tx===0&&r.ta===0&&r.x<.1&&r.a<.5&&r.roll<1&&r.screenX<=3,r);
+  await hand.up(1);
+  await quiet();await hand.down(1,150,600);await hand.drag(1,200,570);await settle();await q.adv(1.5);await hand.up(1);await settle();const a=await q.S();await wait(1500);const c=await q.adv(2);
+  say('F2','lifting the finger leaves the ship where it is',c.tx===a.tx&&c.ta===a.ta&&Math.abs(c.x-a.x)<.5&&Math.abs(c.a-a.a)<1.5,{before:[f(a.x),f(a.a)],after2s:[f(c.x),f(c.a)],target:[f(a.tx),f(a.ta),f(c.tx),f(c.ta)]});
+});
+await section('F3',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
+  await flight(0);let a=await q.S();await hand.down(1,195,600);await hand.drag(1,255,600);await settle();let c=await q.S();await hand.drag(1,195,600);await hand.drag(1,135,600);await settle();let d=await q.S();await hand.drag(1,195,600);await hand.drag(1,195,540);await settle();const u=await q.S();await hand.drag(1,195,660);await settle();const dn=await q.S();await hand.up(1);
+  say('F3','right goes right, left goes left, up climbs, down dives',c.tx>a.tx&&d.tx<a.tx&&u.ta>a.ta&&dn.ta<u.ta,{tx:[f(a.tx),f(c.tx),f(d.tx)],ta:[f(a.ta),f(u.ta),f(dn.ta)]});
+  const dirs={left:[-900,600],right:[1300,600],up:[195,-900],down:[195,1800],upright:[1300,-900],downleft:[-900,1800]},rows=[],evs=[];
+  for(const at of [0,30]){ for(const [name,[x,y]] of Object.entries(dirs)){ await flight(at,true);
+      await hand.down(1,195,600);await hand.drag(1,x,y,10);await settle();const moved=await q.S();
+      const r=await p.evaluate(()=>{let off=0,rock=0,worst=null,n=0,maxX=0,maxA=0,hull0=__game.hull;__adv(2.5,()=>{const h=__game.hero;if(!h.alive)return false;const bx=__shipBox();n++;if(!bx.on){off++;worst=bx;}rock=Math.max(rock,bx.rock);maxX=Math.max(maxX,Math.abs(h.x-__terrain.canyonAt(__terrain.TS()).c));maxA=Math.max(maxA,h.a);});return {frames:n,offScreen:off,worst,rockM:rock,fromMiddleM:+maxX.toFixed(1),heightM:+maxA.toFixed(1),alive:__game.hero.alive,hullLost:hull0-__game.hull};});
+      await hand.up(1);rows.push({at,name,dtx:f(moved.tx),ta:f(moved.ta),...r}); } }
+  for(const r of rows)console.log('#   F3 drag '+JSON.stringify(r));
+  say('F3','drags far off every edge: the whole ship stays on the screen in every frame',rows.every(r=>r.offScreen===0),{framesChecked:rows.reduce((s,r)=>s+r.frames,0),offScreen:rows.filter(r=>r.offScreen).map(r=>[r.at,r.name,r.offScreen,r.worst])});
+  say('F3','drags far off every edge: the ship stays inside the canyon (no point of it more than 0.5 m into rock)',rows.every(r=>r.rockM<=.5),{maxIntoRockM:Math.max(...rows.map(r=>r.rockM)),maxFromMiddleM:Math.max(...rows.map(r=>r.fromMiddleM)),maxHeightM:Math.max(...rows.map(r=>r.heightM)),lost:rows.filter(r=>!r.alive).map(r=>[r.at,r.name])});
+});
+await section('F4',async()=>{const q=await shared(),{hand}=q;if((await q.S()).title)await q.tap('#start');const rows=[];
+  for(const [x,y] of [[330,620],[40,620],[195,120],[370,830],[120,590]]){await quiet();await hand.down(1,150,600);await settle();await hand.down(2,x,y);await settle();const held=await q.adv(1.2),held2=await q.adv(1.5);await hand.up(2);await settle();
+    const t=await q.p.evaluate(()=>{const t0=__game.t;let at=null;__adv(2,()=>{if(at===null&&Math.abs(__game.hero.roll)<10)at=__game.t-t0;});return at;});await hand.up(1);rows.push({second:[x,y],rollHeld:f(held.roll),after2s7:f(held2.roll),levelAfterS:t===null?null:f(t)});}
+  say('F4','a second finger anywhere rolls the ship onto its side for as long as it is held',rows.every(r=>Math.abs(r.rollHeld)>=75&&Math.abs(r.after2s7)>=75),rows.map(r=>[r.second,r.rollHeld,r.after2s7]));
+  say('F4','lifting it levels the ship (under 10 degrees) within a second',rows.every(r=>r.levelAfterS!==null&&r.levelAfterS<=1),rows.map(r=>[r.second,r.levelAfterS]));
+});
+await section('F5',async()=>{const q=await shared(),{hand}=q;if((await q.S()).title)await q.tap('#start');
+  const POS={1:[120,620],2:[300,640],3:[200,300]};const bad=[],rows=[];
+  const orders=[];const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
+  for(const ups of perm([1,2]))orders.push({downs:[1,2],ups});for(const ups of perm([1,2,3]))orders.push({downs:[1,2,3],ups});
+  for(const o of orders){ await quiet();const tag=o.downs.join('')+' down, '+o.ups.join('')+' up',pos=Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,[...v]])),on=[];
+    const step=async(what,fn)=>{const a=await q.S();await fn();await q.frames();const c=await q.S(),r={what,jump:[f(c.tx-a.tx),f(c.ta-a.ta)],edge:c.edge,firing:c.firing};const rollChanged=a.edge!==c.edge;rows.push([tag,what,r.jump,r.edge,r.firing]);if(Math.abs(c.tx-a.tx)>.01||(!rollChanged&&!c.edge&&Math.abs(c.ta-a.ta)>.01))bad.push([tag,what,'ship jumped',r.jump]);return r;};
+    // the finger that is left steers: a 30 px move of it moves the ship.  "Left" = the earliest one still down.
+    const steer=async(label)=>{if(!on.length)return;const id=on[0],a=await q.S();pos[id]=[pos[id][0]+30,pos[id][1]];await hand.move(id,...pos[id]);await q.frames();const c=await q.S();if(!(c.tx-a.tx>.5))bad.push([tag,label,'finger '+id+' does not steer',f(c.tx-a.tx)]);};
+    for(const id of o.downs){const e0=(await q.S()).edge,r=await step(id+' down',()=>hand.down(id,...pos[id]));on.push(id);if(on.length===2&&!r.edge)bad.push([tag,r.what,'no roll with two fingers']);if(on.length===3&&r.edge!==e0)bad.push([tag,r.what,'third finger changed the roll',[e0,r.edge]]);if(!r.firing)bad.push([tag,r.what,'guns not firing with a finger down']);await steer(r.what);}
+    for(const id of o.ups){const r=await step(id+' up',()=>hand.up(id));const first=on[0]===id;on.splice(on.indexOf(id),1);
+      if(on.length<2&&r.edge!==0)bad.push([tag,r.what,'still rolling with '+on.length+' finger(s)',r.edge]);if(first&&on.length===1&&r.edge!==0)bad.push([tag,r.what,'first lifted, roll did not end']);
+      if(on.length&&!r.firing)bad.push([tag,r.what,'guns stopped though '+on.length+' finger(s) still down']);if(!on.length&&r.firing)bad.push([tag,r.what,'guns still firing with no finger']);await steer('after '+r.what);}
+  }
+  say('F5','every order of two and three fingers down and up: the ship never jumps on any event',!bad.some(x=>x[2]==='ship jumped'),{orders:orders.length,events:rows.length,jumps:bad.filter(x=>x[2]==='ship jumped')});
+  say('F5','the finger that is left steers from where the ship is',!bad.some(x=>String(x[2]).includes('does not steer')),bad.filter(x=>String(x[2]).includes('does not steer')));
+  say('F5','roll: on with two fingers, off when fewer, and a third finger changes nothing',!bad.some(x=>/roll/i.test(x[2])),bad.filter(x=>/roll/i.test(x[2])));
+  say('F5','the guns keep firing while any finger is down (guns ALWAYS)',!bad.some(x=>String(x[2]).includes('guns')),{count:bad.filter(x=>String(x[2]).includes('guns')).length,first:bad.filter(x=>String(x[2]).includes('guns')).slice(0,4)});
+});
+await section('F6',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
+  await quiet();await hand.down(1,150,600);await settle();await ev(q);let a=await q.S();await hand.cancel();await settle();let c=await q.S(),e=await ev(q);
+  await hand.down(2,200,500);await settle();const n1=await q.S();await hand.drag(2,240,500);await settle();const n2=await q.S();await hand.up(2);
+  say('F6','pointercancel of the only finger counts as a lift, and the next finger flies as usual',e.some(x=>x.t==='pointercancel')&&!c.firing&&c.edge===0&&c.tx===a.tx&&n1.edge===0&&n1.tx===c.tx&&n2.tx>n1.tx,{cancelSeen:e.filter(x=>x.t==='pointercancel').length,after:{firing:c.firing,edge:c.edge},next:{edge:n1.edge,moved:f(n2.tx-n1.tx)}});
+  await quiet();await hand.down(1,150,600);await hand.down(2,300,600);await settle();await ev(q);a=await q.S();await hand.cancel();await settle();c=await q.S();e=await ev(q);await hand.down(3,200,500);await settle();const n3=await q.S();await hand.up(3);
+  say('F6','pointercancel of two fingers ends roll and fire, no jump, and nothing is left held',!c.firing&&c.edge===0&&c.tx===a.tx&&c.ta===a.ta&&n3.edge===0,{cancels:e.filter(x=>x.t==='pointercancel').length,after:{firing:c.firing,edge:c.edge},newFingerEdge:n3.edge});
+  const res=[];for(const which of [0,1]){await quiet();await ev(q);await hand.down(1,150,600);await settle();await hand.down(2,300,600);await settle();const ids=(await ev(q)).filter(x=>x.t==='pointerdown').map(x=>x.id);
+    await p.evaluate(id=>document.getElementById('gl').dispatchEvent(new PointerEvent('pointercancel',{pointerId:id,pointerType:'touch',bubbles:true})),ids[which]);await settle();const c=await q.S(),left=which?1:2;const x0=hand.F.get(left);await hand.drag(left,x0[0]+30,x0[1]);await settle();const d=await q.S();await hand.cancel();res.push({cancelled:which?'second':'first',edge:c.edge,firing:c.firing,leftSteers:f(d.tx-c.tx)});}
+  say('F6','one of two fingers cancelled (a made-up pointercancel: Chrome cannot cancel one real finger): roll ends, the other steers',res.every(r=>r.edge===0&&r.leftSteers>.5&&r.firing),res);
+});
+await section('F7',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
+  await quiet();const pb=await q.centre('#pause');let a=await q.S();await hand.down(1,pb[0],pb[1]);await hand.drag(1,120,600,8);await settle();let c=await q.S();await hand.up(1);await settle();const d=await q.S();
+  say('F7','a touch that starts on the pause button and is dragged away never steers',c.tx===a.tx&&c.ta===a.ta&&!c.firing&&c.edge===0,{dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta),firing:c.firing,pausedAfterLift:d.paused});
+  await quiet();a=await q.S();await hand.down(1,120,120);await hand.drag(1,pb[0],pb[1],8);await settle();const over=await q.S();await hand.drag(1,380,10,4);await settle();const past=await q.S();await hand.drag(1,pb[0],pb[1],4);await hand.up(1);await settle();c=await q.S();
+  say('F7','a steering drag over (and ending on) the pause button does not pause, and keeps steering',!over.paused&&!c.paused&&!c.panel&&over.tx>a.tx&&past.tx>over.tx,{paused:c.paused,tx:[f(a.tx),f(over.tx),f(past.tx)]});
+  await quiet();await hand.down(1,120,600);await hand.down(2,pb[0],pb[1]);await settle();const two=await q.S();await hand.drag(2,pb[0]-200,pb[1]+300,6);await settle();const two2=await q.S();await hand.all();
+  say('F7','a second finger that starts on the pause button does not roll the ship',two.edge===0&&two2.edge===0,{edgeOnButton:two.edge,edgeAfterDrag:two2.edge,paused:two2.paused});
+});
+await section('F8',async()=>{const z=await open(b);const {p,c,hand}=z;
+  // what can a gesture do at all in this browser?  Tried on a plain page first, so that a check without teeth is not counted.
+  await p.goto('data:text/html,<meta name=viewport content="width=device-width,initial-scale=1"><body style="height:3000px;font-size:40px">'+'control words '.repeat(300));await wait(600);
+  await hand.down(1,195,700);await hand.drag(1,195,300,10);await hand.up(1);await wait(900);const scrolled=await p.evaluate(()=>scrollY);await p.evaluate(()=>scrollTo(0,0));
+  await c.send('Input.synthesizePinchGesture',{x:195,y:400,scaleFactor:2,gestureSourceType:'touch'});await wait(600);const zoomed=await p.evaluate(()=>visualViewport.scale);
+  await hand.down(1,100,300);await wait(1500);await hand.up(1);await wait(300);const pressed=await p.evaluate(()=>String(getSelection()).length);
+  await z.ctx.close();
+  const q=await open(b);allErrs.push(q.errs);await q.load();{const {p,c,hand}=q;
+  const look=()=>p.evaluate(()=>({scale:visualViewport.scale,sx:scrollX,sy:scrollY,ox:visualViewport.offsetLeft,oy:visualViewport.offsetTop,sel:String(getSelection()),menus:__ev.filter(e=>e.t==='contextmenu'&&!e.e.defaultPrevented).length,iw:innerWidth}));
+  const rows=[];const gest=async(screen)=>{await c.send('Input.synthesizePinchGesture',{x:195,y:400,scaleFactor:2.5,gestureSourceType:'touch'});await c.send('Input.synthesizeTapGesture',{x:195,y:420,tapCount:screen==='flight'?2:1,gestureSourceType:'touch'});
+    await hand.down(1,120,300);await hand.down(2,260,500);await hand.drag(1,40,150);await hand.drag(2,370,700);await hand.all();
+    for(const [x,y] of [[195,300],[195,230],[40,40]]){await hand.down(3,x,y);await wait(1100);await hand.up(3);}
+    for(const [x0,y0,x1,y1] of [[1,400,300,400],[389,400,90,400],[195,2,195,600],[195,842,195,200]]){await hand.down(4,x0,y0);await hand.drag(4,x1,y1,4);await hand.up(4);}
+    await hand.tap(60,300);await hand.tap(60,300);await wait(600);rows.push({screen,...await look()});};
+  const styles=()=>p.evaluate(()=>{const bad=[];for(const e of document.querySelectorAll('#wrap, #wrap *')){if(!__shown(e))continue;let ta=false;for(let a=e;a;a=a.parentElement)if(getComputedStyle(a).touchAction==='none')ta=true;const us=getComputedStyle(e).userSelect;if(!ta||us!=='none')bad.push([e.id||e.tagName,ta,us]);}
+    for(const [x,y] of [[1,1],[innerWidth-2,innerHeight-2],[innerWidth/2,innerHeight/2]]){let e=document.elementFromPoint(x,y),ta=false;for(let a=e;a;a=a.parentElement)if(getComputedStyle(a).touchAction==='none')ta=true;if(!ta)bad.push(['at '+x+','+y,e&&e.tagName]);}return bad;});
+  const st=[];st.push(['title',await styles()]);await gest('title');if((await q.S()).title)await q.tap('#start');await flight(0,false,q);st.push(['flight',await styles()]);await gest('flight');if(!(await q.S()).panel){await flight(0,false,q);await q.tap('#pause');}st.push(['pause',await styles()]);await gest('pause');
+  if((await q.S()).panel)await q.tap('#resume');await p.evaluate(()=>{__go(0,true);__game.auto=true;__adv(120);});await wait(400);st.push(['card',await styles()]);await gest('card');
+  say('F8','computed styles: every shown element has touch-action none above it and user-select none, on all four screens',st.every(s=>!s[1].length),st);
+  say('F8','after drags across and in from the edges: no scroll (a drag does scroll a plain page here)',scrolled>100&&rows.every(r=>r.sx===0&&r.sy===0&&r.ox===0&&r.oy===0),{plainPageScrolledPx:scrolled,rows:rows.map(r=>[r.screen,r.sx,r.sy,r.scale,r.sel,r.menus])});
+  const bad=rows.some(r=>r.scale!==1||r.sel||r.menus);
+  if(zoomed>1.2&&pressed>0)say('F8','after pinch, double tap and long presses: no zoom, selection or menu',!bad,rows);
+  else say('F8','pinch zoom, long press selection and the menu by gesture: the gestures do nothing even on a plain page here, so only the styles above count',bad?false:null,{plainPagePinchScale:zoomed,plainPageSelectedByLongPress:pressed});
+  say('F8','the same on iPhone Safari (edge swipe back, callout, pinch despite the page)',null,'only headless Chrome on Linux is available here');}await q.ctx.close();
+});
+
+// ------------------------------------------------------------------ start, pause, switches
+await section('P1',async()=>{const q=await open(b);allErrs.push(q.errs);const {p,hand}=q;await q.load('',false);
+  const at=await p.evaluate(()=>{const r=document.getElementById('start').getBoundingClientRect();return {label:document.getElementById('start').textContent,c:[r.x+r.width/2,r.y+r.height/2],ready:!!window.__ready};});
+  for(const [x,y] of [at.c,[100,700],[360,36],at.c]){await hand.tap(x,y);await hand.down(1,x,y);await hand.drag(1,x+80,y-80,3);await hand.up(1);}
+  await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await wait(1500);
+  const r=await p.evaluate(()=>({mode:__game.mode,title:!!document.getElementById('title').offsetWidth,start:document.getElementById('start').textContent,taps:__ev.filter(e=>e.t==='pointerdown').map(e=>e.label),hull:__game.hull,score:__game.score,fired:__game.fired}));
+  const early=r.taps.filter(l=>l==='LOADING').length;
+  say('P1','the start screen says LOADING, then a start button',at.label==='LOADING'&&!at.ready&&r.start!=='LOADING',{first:at.label,then:r.start});
+  say('P1','taps and drags before loading ends start, pause and hit nothing',r.mode==='title'&&r.title&&r.fired===0&&r.score===0,{tapsDeliveredWhileItSaidLOADING:early,tapsDeliveredInAll:r.taps.length,mode:r.mode,fired:r.fired});
+  await q.load();await hand.tap(100,200);await hand.tap(360,36);await hand.down(1,100,700);await hand.drag(1,300,400);await hand.up(1);await wait(800);let s=await q.S();
+  say('P1','taps and drags on the title, off the button, start nothing',s.mode==='title'&&s.fired===0&&!s.paused,{mode:s.mode,fired:s.fired,paused:s.paused});
+  await q.tap('#start');await wait(1000);const a=await q.S();await wait(1000);s=await q.S();
+  say('P1','one tap starts the flight',a.mode==='play'&&!a.title&&!a.paused&&s.t>a.t,{mode:a.mode,t:[f(a.t),f(s.t)]});
+  for(const id of ['#raised','#toBoss']){const n0=q.errs.length;await q.load();await q.tap(id);await wait(2500);say('A1','old view button '+id+' throws no error',q.errs.length===n0,{errors:q.errs.slice(n0,n0+3),mode:(await q.S()).mode});}
+  await q.ctx.close();
+});
+const fightState=()=>g.p.evaluate(()=>{for(let at=4;at<70;at+=1){__go(at,true);const G=__game;for(let i=0;i<120;i++){__simSkip(1/60);__aimCam();if(G.mode!=='play')break;if(G.fo.length&&G.sh.length&&(G.fs.length||G.es.length)){G.firing=true;return {at,foes:G.fo.length,mine:G.sh.length,theirs:G.fs.length+G.es.length};}}}return null;});
+await section('P2',async()=>{const q=await shared(),{p,hand,c}=q;if((await q.S()).title)await q.tap('#start');await flight(0);
+  const fight=await fightState();await p.evaluate(()=>{const G=__game;window.__at={};addEventListener('pointerdown',e=>{if(e.target.id==='pause')__at.down=G.t;if(e.target.id==='resume')__at.resume=__dump();},true);addEventListener('click',e=>{if(e.target.closest('#pause'))__at.paused={t:G.t,p:G.paused};},false);});
+  await q.tap('#pause');await wait(600);const d0=await p.evaluate(()=>__dump()),pic0=await p.screenshot({encoding:'base64'}),at=await p.evaluate(()=>__at);await wait(2000);const d1=await p.evaluate(()=>__dump()),pic1=await p.screenshot({encoding:'base64'});
+  const s=await q.S();const diff=(x,y)=>{const A=JSON.parse(x),B=JSON.parse(y);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));};
+  if(OUT){fs.writeFileSync(OUT+'/paused0.png',Buffer.from(pic0,'base64'));fs.writeFileSync(OUT+'/paused1.png',Buffer.from(pic1,'base64'));}
+  say('P2','the pause button stops everything within a frame and shows the panel',s.paused&&s.panel&&at.down!==undefined&&JSON.parse(d0).t-at.down<=.11,{fight,gameSecondsFromTouchToStop:f(JSON.parse(d0).t-at.down),panel:s.panel});
+  say('P2','2 s paused in mid-fight: no field of the game state changes (ship, enemies, shots, clock, score)',!!fight&&diff(d0,d1).length===0,{fight,changed:diff(d0,d1)});
+  say('P2','2 s paused: the picture on screen does not change',pic0===pic1,{bytes:[pic0.length,pic1.length]});
+  await hand.down(1,100,600);await hand.drag(1,300,300);await hand.up(1);await hand.tap(195,800);await wait(400);say('P2','dragging on the pause screen moves nothing',diff(d1,await p.evaluate(()=>__dump())).filter(k=>k!=='edge').length===0,{changed:diff(d1,await p.evaluate(()=>__dump()))});
+  const before=await p.evaluate(()=>__dump());await q.tap('#resume');const at2=await p.evaluate(()=>__at.resume);await wait(900);const s2=await q.S();
+  say('P2','RESUME carries on from exactly there',diff(before,at2).length===0&&!s2.paused&&!s2.panel&&s2.t>JSON.parse(before).t&&s2.t-JSON.parse(before).t<1.5,{changedAtTheTapOfResume:diff(before,at2),t:[f(JSON.parse(before).t),f(s2.t)]});
+  // a finger held over a pause and moved while paused
+  await quiet();await hand.down(1,120,600);await settle();await q.hide();await q.show();await hand.drag(1,300,450);await settle();const a=await q.S();await q.tap('#resume',91);await wait(500);const r=await q.S();await hand.drag(1,330,450);await settle();const r2=await q.S();await hand.all();
+  say('P2','a finger held through a pause and moved while paused: the ship does not jump on RESUME',r.tx===a.tx&&r.ta===a.ta,{tx:[f(a.tx),f(r.tx),f(r2.tx)],ta:[f(a.ta),f(r.ta)],resumedBySecondFinger:!r.paused});
+  await quiet();await hand.down(1,120,600);await hand.down(2,300,600);await settle();await q.hide();await q.show();await hand.all();await q.tap('#resume');await settle();const k=await q.S();
+  say('P2','two fingers lifted while paused: no roll and no fire left stuck after RESUME',k.edge===0&&!k.firing,{edge:k.edge,firing:k.firing});
+});
+await section('P3',async()=>{const q=await shared(),{p,hand}=q;const dbl=async(sel)=>{const [x,y]=await q.centre(sel);await hand.tap(x,y);await wait(70);await hand.tap(x,y);await wait(600);};
+  const sound=()=>p.$eval('#sound',e=>e.textContent),guns=()=>p.evaluate(()=>[__game.guns,document.querySelector('[data-guns][aria-checked=true]').dataset.guns]);
+  await q.load();await p.evaluate(()=>localStorage.clear());await q.load();await dbl('#start');let s=await q.S();say('P3','START double tapped: one flight, running',s.mode==='play'&&!s.paused&&!s.title,{mode:s.mode,paused:s.paused,t:f(s.t)});
+  await flight(0);await q.tap('#pause');s=await q.S();say('P3','pause: one tap',s.paused&&s.panel,{paused:s.paused});await q.tap('#resume');s=await q.S();say('P3','RESUME: one tap',!s.paused&&!s.panel,{paused:s.paused});
+  await dbl('#pause');s=await q.S();say('P3','pause double tapped: paused once, panel shown',s.paused&&s.panel,{paused:s.paused,panel:s.panel});
+  const r=[await sound()];await q.tap('#sound');r.push(await sound());await q.tap('#sound');r.push(await sound());await dbl('#sound');r.push(await sound());
+  say('P3','SOUND: one tap flips it, a double tap leaves it unchanged',r[0]!==r[1]&&r[0]===r[2]&&r[2]===r[3],r);
+  await q.tap('[data-guns=lock]');const g1=await guns();await q.tap('[data-guns=always]');const g2=await guns();await dbl('[data-guns=lock]');const g3=await guns();
+  say('P3','GUNS: one tap chooses, a double tap ends the same',g1.join()==='lock,lock'&&g2.join()==='always,always'&&g3.join()==='lock,lock',[g1,g2,g3]);await q.tap('[data-guns=always]');
+  await dbl('#resume');s=await q.S();say('P3','RESUME double tapped: flying',!s.paused&&s.mode==='play',{paused:s.paused,mode:s.mode});
+  await p.evaluate(()=>__adv(8));await q.tap('#pause');await dbl('#restart');s=await q.S();say('P3','START AGAIN double tapped: one clean start, running',s.mode==='play'&&!s.paused&&!s.panel&&s.t<2&&s.score===0&&s.hull===4,{t:f(s.t),score:s.score,paused:s.paused});
+  await flight(0);await q.tap('#pause');await q.tap('#restart');s=await q.S();say('P3','START AGAIN: one tap',s.mode==='play'&&!s.paused&&s.t<2,{t:f(s.t)});
+  const toCard=async()=>{await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(300);};
+  await toCard();await q.tap('#again');s=await q.S();say('P3','FLY AGAIN: one tap',s.mode==='play'&&!s.card&&s.t<2,{mode:s.mode,t:f(s.t)});
+  await toCard();await dbl('#again');s=await q.S();say('P3','FLY AGAIN double tapped: one flight, running, not paused',s.mode==='play'&&!s.card&&!s.paused&&s.t<2,{mode:s.mode,paused:s.paused,t:f(s.t)});
+  // the other thumb: a finger is steering, the second one taps pause
+  await flight(0);const [x,y]=await q.centre('#pause');await hand.down(1,120,600);await settle();await hand.tap(x,y,2);await wait(600);s=await q.S();await hand.all();await settle();
+  say('P3','pause answers one tap from a second finger while the first is still steering',s.paused&&s.panel,{paused:s.paused,panel:s.panel,edgeAtTap:s.edge,pausedAfterLifting:(await q.S()).paused});
+  // and on the pause screen and the card with another finger resting on the glass
+  await flight(0);await q.tap('#pause');await hand.down(1,30,800);await settle();await q.tap('#resume',2);await wait(500);s=await q.S();await hand.all();
+  say('P3','RESUME answers a tap while another finger rests on the screen',!s.paused,{paused:s.paused});
+  await toCard();await hand.down(1,30,800);await settle();await q.tap('#again',2);await wait(500);s=await q.S();await hand.all();
+  say('P3','FLY AGAIN answers a tap while another finger rests on the screen',s.mode==='play'&&!s.card,{mode:s.mode});
+});
+await section('P4',async()=>{const q=await shared(),{p,hand}=q;await q.load();await p.evaluate(()=>localStorage.clear());await q.load();
+  const G=()=>p.evaluate(()=>({g:__game.guns,shown:document.querySelector('[data-guns][aria-checked=true]').dataset.guns,n:document.querySelectorAll('[data-guns][aria-checked=true]').length,stored:localStorage.getItem('peregrine.guns')}));
+  const is=(r,v)=>r.g===v&&r.shown===v&&r.n===1;await q.tap('#start');
+  const shots=async()=>{await flight(0);await hand.down(1,195,600);await wait(300);const n0=(await q.S()).fired;await p.evaluate(()=>__adv(1.5));const n1=(await q.S()).fired;await hand.up(1);return n1-n0;};
+  const a=await shots();await q.tap('#pause');await q.tap('[data-guns=lock]');const l=await G();await q.tap('#resume');await hand.down(1,195,600);await wait(300);const n0=(await q.S()).fired;await p.evaluate(()=>__adv(.8));const n1=(await q.S()).fired;await hand.up(1);
+  say('P4','mid-flight ON LOCK takes hold at once and is shown as chosen (nothing in sight: no shots)',is(l,'lock')&&a>0&&n1===n0,{firedAlwaysIn1s5:a,firedOnLockNoTarget:n1-n0,state:l});
+  await q.tap('#pause');await q.tap('#restart');const r=await G();say('P4','the choice survives START AGAIN',is(r,'lock'),r);
+  await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(300);await q.tap('#again');const r2=await G();say('P4','the choice survives FLY AGAIN',is(r2,'lock'),r2);
+  await q.load();const r3=await G();say('P4','the choice survives a reload',is(r3,'lock'),r3);
+  await q.tap('#start');await q.tap('#pause');await q.tap('[data-guns=always]');await q.load();const r4=await G();say('P4','and back to ALWAYS survives a reload',is(r4,'always'),r4);
+});
+await section('P5',async()=>{const q=await shared(),{p,hand}=q;await q.load();await q.tap('#start');
+  const loud=async(ms=1500)=>{let m=0,st=null;const end=Date.now()+ms;do{const a=await p.evaluate(()=>__audio());m=Math.max(m,...a.map(x=>x.rms),0);st=a.map(x=>x.state);await wait(60);}while(Date.now()<end);return {peakRms:m,contexts:st};};
+  await flight(0);await hand.down(1,195,600);const on=await loud(2500);await hand.up(1);
+  await q.tap('#pause');await q.tap('#sound');const label=await p.$eval('#sound',e=>e.textContent);await q.tap('#resume');await hand.down(1,195,600);const off=await loud(2500);await hand.up(1);
+  say('P5','SOUND: ON makes sound, SOUND: OFF silences music and effects (measured at the audio output)',on.peakRms>.005&&off.peakRms<.0005&&/OFF/.test(label),{on,off,label});
+  await q.tap('#pause');await q.tap('#restart');await hand.down(1,195,600);const after=await loud(2000);await hand.up(1);const l2=await p.$eval('#sound',e=>e.textContent);
+  say('P5','it stays off through START AGAIN',after.peakRms<.0005&&/OFF/.test(l2),{after,label:l2});
+  await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(300);const card=await loud(1200);await q.tap('#again');await hand.down(1,195,600);const ag=await loud(1500);await hand.up(1);
+  say('P5','and through the end card and FLY AGAIN',card.peakRms<.0005&&ag.peakRms<.0005,{card,again:ag});
+  await q.tap('#pause');await q.tap('#sound');await q.tap('#resume');const back=await loud(2500);say('P5','SOUND back on is heard again',back.peakRms>.005,back);
+  say('P5','what a person hears from a real phone speaker',null,'headless: only the signal at the audio output was measured');
+});
+const LISTS=['en','sh','es','sp','fl','sc','pk','pops','hits','ch','ev','orb','fo','fs','hist','du'];
+await section('P6',async()=>{const q=await shared(),{p}=q;await q.load();
+  await p.evaluate(()=>{window.__snap=null;addEventListener('click',e=>{const id=e.target.id;if(id==='start'||id==='restart'||id==='again')__snap=JSON.parse(__dump());},false);});
+  await q.tap('#start');const fresh=await p.evaluate(()=>__snap);
+  const firstFoe=()=>p.evaluate(()=>{const G=__game;G.paused=false;let at=null;const keep=G.inv;__adv(30,()=>{G.inv=9;if(G.fo.length){at={t:+G.t.toFixed(2),s:Math.round(G.scroll-G.s0),encI:G.encI};return false;}});return at;});
+  const f0=await firstFoe();
+  const moments={
+    'early (2 s)':()=>{__go(2,true);},
+    'mid-fight, enemies and shots in the air':()=>{for(let at=4;at<70;at++){__go(at,true);__adv(2);const G=__game;if(G.fo.length&&G.sh.length&&G.fs.length+G.es.length)return;}},
+    'late (60 s), after kills':()=>{__go(60,true);},
+    'damaged: hull and shield down':()=>{__go(30,true);const G=__game,h=G.hero;G.auto=false;for(let i=0;i<600&&G.hull===4&&h.alive;i++){h.ta=-5;__simSkip(1/60);__aimCam();}},
+    'just after the ship is lost (breaking up)':()=>{__go(19,true);const G=__game,h=G.hero;G.auto=false;for(let i=0;i<900&&h.alive;i++){h.tx=300;__simSkip(1/60);__aimCam();}}};
+  const results=[];
+  for(const [name,fn] of Object.entries(moments)){ await q.hand.all();let s=await q.S();if(s.panel)await q.tap('#resume');await p.evaluate(fn);await wait(250);
+    const before=await p.evaluate(L=>({...__S(),lists:Object.fromEntries(L.map(k=>[k,__game[k].length]).filter(x=>x[1])),cap:!!__game.cap,toast:!!__game.toast,ban:!!__game.ban,hunt:!!__game.hunt}),LISTS);
+    if(!before.pauseBtn){results.push({name,pauseButtonShown:false,before});continue;}
+    await q.tap('#pause');await p.evaluate(()=>__snap=null);await q.tap('#restart');const snap=await p.evaluate(()=>__snap);const after=await q.S();
+    const diff={};for(const k of Object.keys(fresh)){if(['best','t','scroll','hero','told','hist','du'].includes(k))continue;const A=JSON.stringify(fresh[k]),B=JSON.stringify(snap[k]);if(A!==B)diff[k]=[A&&A.slice(0,60),B&&B.slice(0,60)];}
+    for(const k of Object.keys(fresh.hero)){if(JSON.stringify(fresh.hero[k])!==JSON.stringify(snap.hero[k])&&Math.abs((fresh.hero[k]||0)-(snap.hero[k]||0))>.6)diff['hero.'+k]=[fresh.hero[k],snap.hero[k]];}
+    const hud=await p.evaluate(()=>{__adv(.3);window.__hud=[];__draw();const t=__hud.filter(h=>h.text).map(h=>h.text);window.__hud=null;return t;});
+    const foe=await firstFoe();results.push({name,before:{mode:before.mode,alive:before.alive,hull:before.hull,shield:before.shield,score:before.score,lists:before.lists,cap:before.cap,toast:before.toast,ban:before.ban},after:{mode:after.mode,paused:after.paused,panel:after.panel,card:after.card,t:f(after.t)},diff,foe,hud});
+  }
+  for(const r of results){console.log('#   P6 '+JSON.stringify(r));
+    say('P6','START AGAIN from '+r.name+': flying, not paused, score 0, full shield and hull, nothing left over',!!r.after&&r.after.mode==='play'&&!r.after.paused&&!r.after.panel&&!r.after.card&&r.after.t<2&&Object.keys(r.diff).length===0,r.after?{from:r.before,after:r.after,differsFromAFirstStart:r.diff}:r);
+    if(r.after)say('P6','after '+r.name+': the first enemies come at their usual time',!!r.foe&&!!f0&&Math.abs(r.foe.t-f0.t)<=.3,{first:f0,after:r.foe});}
+});
+await section('V1',async()=>{const q=await shared(),{p,hand}=q;await q.load();await q.tap('#start');const rows=[];
+  const audio=async()=>{let m=0;for(let i=0;i<8;i++){const a=await p.evaluate(()=>__audio());m=Math.max(m,...a.map(x=>x.rms),0);await wait(60);}return m;};
+  for(const when of ['flying with a finger down','in a fight','already paused','breaking up']){ await flight(0);
+    if(when==='flying with a finger down'){await hand.down(1,195,600);await wait(1200);}
+    if(when==='in a fight'){await fightState();await wait(300);}
+    if(when==='already paused')await q.tap('#pause');
+    if(when==='breaking up')await p.evaluate(()=>{__go(19,true);const G=__game;G.auto=false;for(let i=0;i<900&&G.hero.alive;i++){G.hero.tx=300;__simSkip(1/60);}});
+    const loud=await audio();await q.hide();const vis=await p.evaluate(()=>document.visibilityState),h=await p.evaluate(()=>__dump()),quiet=await audio();await wait(2000);const h2=await p.evaluate(()=>__dump());await q.show();await wait(800);const s=await q.S(),h3=await p.evaluate(()=>__dump()),after=await audio();await hand.all();
+    rows.push({when,vis,paused:s.paused,panel:s.panel,soundBefore:loud,soundHidden:quiet,soundBackPaused:after,changedWhileAway:h!==h2,changedOnReturn:h2!==h3});
+    if(s.panel)await q.tap('#resume');else await wait(300);}
+  say('V1','hidden by opening another tab (a real visibilitychange): the game pauses and the sound stops',rows.every(r=>r.vis==='hidden'&&r.soundHidden<.0005),rows.map(r=>[r.when,r.vis,r.soundBefore,r.soundHidden]));
+  say('V1','coming back shows the pause panel, silent, with no game time passed and nothing moved',rows.every(r=>r.paused&&r.panel&&!r.changedWhileAway&&!r.changedOnReturn&&r.soundBackPaused<.0005),rows);
+  await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(300);await q.hide();await q.show();const s=await q.S();await q.tap('#again');const s2=await q.S();
+  say('V1','hidden on the end card and back: the card is still there and FLY AGAIN works',s.card&&!s.panel&&s2.mode==='play'&&!s2.paused,{card:s.card,panel:s.panel,then:s2.mode});
+  await q.load();await q.hide();await q.show();const t=await q.S();await q.tap('#start');await wait(600);const t2=await q.S();say('V1','hidden on the title and back: nothing starts, and one tap still launches',t.mode==='title'&&!t.panel&&t2.mode==='play'&&!t2.paused,{back:t.mode,panel:t.panel,then:[t2.mode,t2.paused]});
+  say('V1','a phone screen lock, or a call over the app',null,'only tab switching could be made here');
+});
+// ------------------------------------------------------------------ sizes
+const SIZES=[[375,667],[393,852],[430,932],[844,390]];
+const boxes=()=>g.p.evaluate(()=>{const W=innerWidth,H=innerHeight,out=[];const shown=[...document.querySelectorAll('#wrap *')].filter(e=>__shown(e)&&!['bar','hurt'].includes(e.id));
+  for(const e of shown){const r=e.getBoundingClientRect();if(r.left<-.5||r.top<-.5||r.right>W+.5||r.bottom>H+.5)out.push([e.id||e.tagName,Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]);}
+  const gl=document.getElementById('gl').getBoundingClientRect();return {W,H,out,gl:[Math.round(gl.left),Math.round(gl.top),Math.round(gl.width),Math.round(gl.height)],n:shown.length};});
+const bright=async()=>{const u=await g.p.screenshot({encoding:'base64'});return g.p.evaluate(u=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=60;c.height=60;const x=c.getContext('2d');x.drawImage(i,0,0,60,60);const d=x.getImageData(0,0,60,60).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k]+d[k+1]+d[k+2]>90)n++;res(+(n/3600).toFixed(2));};i.src='data:image/png;base64,'+u;}),u);};
+const size=async(w,h)=>{await g.p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});await g.p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await wait(200);};
+await section('A3 V2',async()=>{const q=await shared(),{p,hand}=q;await q.load();
+  const screens={},pics={};
+  for(const [w,h] of SIZES){ await q.load();await size(w,h);const tag=w+'x'+h;screens[tag]={title:await boxes()};
+    await q.tap('#start');await flight(0,false,q);screens[tag].flight=await boxes();
+    const hud=await p.evaluate(()=>{const G=__game,gl=document.getElementById('gl'),out={},seen={mirror:0,banner:0,caption:0,toast:0,hunt:0,samples:0},cover=[];
+      const sample=()=>{window.__hud=[];__draw();const W=gl.clientWidth,H=gl.clientHeight,gr=gl.getBoundingClientRect(),pb=document.getElementById('pause').getBoundingClientRect();seen.samples++;
+        if(__rear.on&&__rear.show>.3)seen.mirror++;if(G.ban)seen.banner++;if(G.cap)seen.caption++;if(G.toast)seen.toast++;
+        for(const e of __hud){if(e.l<-1||e.t<-1||e.r>W+1||e.b>H+1)out[e.text||e.n]=[Math.round(e.l),Math.round(e.t),Math.round(e.r),Math.round(e.b),'of',W,H,'at s',Math.round(G.scroll-G.s0)];
+          if(e.text&&e.l+gr.left<pb.right&&e.r+gr.left>pb.left&&e.t+gr.top<pb.bottom&&e.b+gr.top>pb.top)cover.push(e.text);}
+        window.__hud=null;
+        if(__shown('pause'))for(const [dx,dy] of [[.5,.5],[.2,.5],[.8,.5],[.5,.2],[.5,.8]]){const e=document.elementFromPoint(pb.left+pb.width*dx,pb.top+pb.height*dy);if(!e||!e.closest('#pause'))cover.push('element '+(e&&(e.id||e.tagName)));}};
+      for(const hurt of [false,true])for(let at=hurt?20:1;at<76;at+=hurt?18:2.5){__go(at,true);__adv(.5);if(hurt){G.parts.L=G.parts.R=2;G.shield=0;G.hull=1;__adv(.1);}sample();__adv(.7);sample();}
+      return {out,seen,cover:[...new Set(cover)],pause:(()=>{const r=document.getElementById('pause').getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)];})(),W:gl.clientWidth,H:gl.clientHeight};});
+    screens[tag].hud=hud;if(OUT){await p.evaluate(()=>{__go(22,true);for(let i=0;i<60;i++){__simSkip(1/30);__aimCam();}__draw();});await p.screenshot({path:`${OUT}/flight_${tag}.png`});}
+    await flight(0,false,q);await q.tap('#pause');screens[tag].pause=await boxes();await q.tap('#resume');await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(400);screens[tag].card=await boxes();await q.tap('#again');await wait(200);
+  }
+  for(const [tag,s] of Object.entries(screens)){const dom=['title','flight','pause','card'].map(k=>[k,s[k].out]).filter(x=>x[1].length);
+    say('A3',tag+': pause button, shield and hull, height bar, mirror, captions and banners inside the screen',!Object.keys(s.hud.out).length&&!s.flight.out.length,{drawnOutside:s.hud.out,pauseButton:s.hud.pause,picture:[s.hud.W,s.hud.H],moments:s.hud.seen});
+    say('A3',tag+': nothing covers the pause button in flight',!s.hud.cover.length,s.hud.cover);
+    say('V2',tag+': every panel and button of title, flight, pause and card is inside the screen',!dom.length,{outside:dom,elements:['title','flight','pause','card'].map(k=>s[k].n)});}
+  // turning the phone in mid-flight and while paused
+  await q.load();await size(390,844);await q.tap('#start');await flight(30,true,q);await p.evaluate(()=>__game.auto=true);const turns=[];const n0=q.errs.length;
+  for(const [w,h,state] of [[844,390,'flying'],[390,844,'flying'],[844,390,'finger down'],[390,844,'finger down'],[844,390,'paused'],[390,844,'paused'],[375,667,'card'],[844,390,'card']]){
+    if(state==='flying'||state==='finger down'){const s=await q.S();if(s.mode!=='play'){await q.tap('#again');}if(s.panel)await q.tap('#resume');await p.evaluate(()=>{__go(30,true);for(let i=0;i<30;i++)__aimCam();});}
+    if(state==='finger down')await hand.down(1,150,300);if(state==='paused'&&!(await q.S()).panel)await q.tap('#pause');
+    if(state==='card'&&!(await q.S()).card){if((await q.S()).panel)await q.tap('#resume');await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(300);}
+    const a=await q.S();await size(w,h);const b1=await boxes(),c=await q.S(),box=c.mode==='play'?await p.evaluate(()=>{__adv(.05);return __shipBox();}):null,lit=await bright(),nan=await p.evaluate(()=>__nan());
+    if(state==='finger down')await hand.all();
+    const [gx,gy,gw,gh]=b1.gl,fits=gx>=0&&gy>=0&&gx+gw<=w+1&&gy+gh<=h+1&&Math.abs(gh-h)<=2;
+    turns.push({to:w+'x'+h,state,picture:b1.gl,fits,outside:b1.out,shipOn:box&&box.on,litShare:lit,jump:[f(c.tx-a.tx),f(c.ta-a.ta)],stateKept:a.mode===c.mode&&a.paused===c.paused,nan});
+    if(OUT)await p.screenshot({path:`${OUT}/turn_${turns.length}_${w}x${h}.png`});}
+  for(const t of turns)console.log('#   V2 '+JSON.stringify(t));
+  say('V2','turning and resizing while flying, with a finger down, paused and on the card: picture and panels follow within two frames, all on screen, no error',turns.every(t=>t.fits&&!t.outside.length&&t.shipOn!==false&&t.stateKept&&t.litShare>.02&&!t.nan.length)&&q.errs.length===n0,{turns:turns.map(t=>[t.to,t.state,t.fits,t.shipOn,t.litShare,t.jump]),errors:q.errs.slice(n0,n0+3)});
+  say('V2','turning with a finger down does not move the ship',turns.filter(t=>t.state==='finger down').every(t=>t.jump[0]===0&&t.jump[1]===0),turns.filter(t=>t.state==='finger down').map(t=>t.jump));
+  await size(390,844);
+});
+// ------------------------------------------------------------------ losing and finishing
+const toLoss=async(q)=>{await flight(19,true,q);await q.hand.down(1,195,600);await q.hand.drag(1,1400,600,10);await wait(250);const r=await q.p.evaluate(()=>{let dead=false;__adv(15,()=>{if(!__game.hero.alive){dead=true;return false;}});return {dead,...__S()};});return r;};
+await section('E1 E3',async()=>{const q=await shared(),{p,hand}=q;await q.load();await size(390,844);await q.tap('#start');
+  let beat=await toLoss(q);await hand.all();
+  say('E1','dragging into the wall with a real finger loses the ship',beat.dead,{alive:beat.alive,why:beat.why,mode:beat.mode,s:Math.round(beat.s)});
+  // touches during the breaking-up beat
+  const n0=await p.evaluate(()=>({t:__game.t,score:__game.score}));
+  for(let i=0;i<4;i++){await hand.tap(195,500);await hand.down(1,100,600);await hand.down(2,300,600);await hand.drag(1,300,200,3);await hand.all();}
+  const mid=await q.S();const pauseShown=mid.pauseBtn;
+  await hand.down(5,195,438);                                   // a finger resting where FLY AGAIN is about to appear
+  await p.evaluate(()=>__adv(8));await wait(600);const card=await q.S();const again=await q.centre('#again');if(again)await hand.move(5,...again);await hand.up(5);await wait(600);const afterLift=await q.S();
+  const text=await p.evaluate(()=>({kick:document.getElementById('endKick').textContent,head:document.getElementById('endTitle').textContent,note:document.getElementById('endNote').textContent,button:document.getElementById('again').textContent,score:document.getElementById('endScore').textContent,all:document.getElementById('end').innerText.replace(/\s+/g,' ')}));
+  say('E1','the card says what happened and has a FLY AGAIN button',card.card&&card.mode==='end'&&text.note.length>10&&text.button==='FLY AGAIN'&&!!again,text);
+  say('E3','taps and two-finger drags during the breaking-up beat: the beat ends in one card',card.card&&card.mode==='end'&&beat.mode==='play',{beatMode:beat.mode,pauseButtonDuringBeat:pauseShown,after:card.mode});
+  say('E3','a finger put down before the card and lifted on FLY AGAIN does not restart',afterLift.card&&afterLift.mode==='end',{mode:afterLift.mode,card:afterLift.card});
+  if(!(await q.S()).card){await p.evaluate(()=>__adv(8));}
+  const d0=await p.evaluate(()=>__dump());for(const [x,y] of [[60,100],[360,36],[195,780],[20,438],[370,438],[195,250]]){await hand.tap(x,y);await hand.tap(x,y);}
+  await hand.down(1,40,200);await hand.drag(1,350,800);await hand.down(2,300,100);await hand.drag(2,60,700);await hand.all();await wait(1200);const d1=await p.evaluate(()=>__dump()),s=await q.S();
+  const ch=(()=>{const A=JSON.parse(d0),B=JSON.parse(d1);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));})();
+  say('E3','taps, double taps and drags on the card outside its buttons: nothing restarts, nothing flies behind it',s.card&&s.mode==='end'&&!s.panel&&ch.filter(k=>!['edge','firing'].includes(k)).length===0,{mode:s.mode,panel:s.panel,changed:ch});
+  await q.tap('#again');const a=await q.S();await wait(700);const c=await q.S();
+  say('E1','one tap on FLY AGAIN flies again as after START AGAIN',a.mode==='play'&&!a.card&&!a.paused&&a.t<2&&a.score===0&&a.hull===4&&a.shield===3&&a.alive&&a.edge===0&&!a.firing&&c.t>a.t,{t:[f(a.t),f(c.t)],score:a.score,hull:a.hull,shield:a.shield,edge:a.edge,firing:a.firing});
+  // the second finger still resting when the next flight starts
+  beat=await toLoss(q);await p.evaluate(()=>__adv(8));await wait(400);await q.tap('#again',2);await wait(500);const s1=await q.S();await hand.drag(1,1300,600,3);await settle();const s2=await q.S();await hand.all();
+  say('E3','the finger that crashed the ship is still down when FLY AGAIN is tapped: the new flight is not steered or rolled by it',s1.mode==='play'&&s2.edge===0&&s2.tx===s1.tx,{mode:s1.mode,edge:s2.edge,moved:f(s2.tx-s1.tx)});
+});
+await section('E2',async()=>{const q=await shared(),{p}=q;await q.load();await q.tap('#start');
+  await p.evaluate(()=>{window.__snap=null;addEventListener('click',e=>{if(e.target.id==='again')__snap=JSON.parse(__dump());},false);__go(0,true);__game.auto=true;});
+  const r=await p.evaluate(()=>{__adv(120);return {...__S()};});await wait(600);const s=await q.S(),text=await p.evaluate(()=>({head:document.getElementById('endTitle').textContent,score:document.getElementById('endScore').textContent,button:document.getElementById('again').textContent}));
+  say('E2','the end of the level shows the card with the score',s.card&&s.mode==='end'&&+text.score.replace(/\D/g,'')===s.score&&s.score>0,{mode:s.mode,at:f(r.t),metres:Math.round(r.s),game:s.score,card:text});
+  await q.tap('#again');const a=await p.evaluate(()=>__snap),c=await q.S();
+  const lists=a&&Object.fromEntries(LISTS.filter(k=>a[k].length).map(k=>[k,a[k].length]));
+  say('E2','FLY AGAIN as after START AGAIN: from the first second, clean',c.mode==='play'&&!c.paused&&c.t<2&&c.score===0&&c.hull===4&&c.shield===3&&!!a&&!a.cap&&!a.toast&&!a.ban&&!a.hunt&&!a.kills&&Object.keys(lists).filter(k=>!['du','hist'].includes(k)).length===0,{t:f(c.t),score:c.score,hull:c.hull,shield:c.shield,leftOver:lists});
+});
+// ------------------------------------------------------------------ whatever the player does
+await section('A2 A4',async()=>{const q=await shared(),{p}=q;await q.load();await q.tap('#start');
+  const count=()=>p.evaluate(L=>{const G=__game;return {lists:L.reduce((s,k)=>s+G[k].length,0),each:Object.fromEntries(L.map(k=>[k,G[k].length]).filter(x=>x[1])),sounds:__au.started-__au.ended,contexts:__au.an.length,gl:{...__glN},nodes:document.querySelectorAll('*').length};},LISTS);
+  const cost=()=>p.evaluate(()=>{__go(30,true);for(let i=0;i<30;i++){__simSkip(1/30);__aimCam();}const px=new Uint8Array(4),c=document.getElementById('gl').getContext('webgl2'),v=[];for(let i=0;i<12;i++){const t=performance.now();__draw();c.readPixels(0,0,1,1,c.RGBA,c.UNSIGNED_BYTE,px);v.push(performance.now()-t);}v.sort((a,b)=>a-b);return +((v[5]+v[6])/2).toFixed(1);});
+  const stepCost=()=>p.evaluate(()=>{const v=[];for(let k=0;k<5;k++){__go(30,true);const t=performance.now();__adv(5);v.push(performance.now()-t);}v.sort((a,b)=>a-b);return +v[2].toFixed(1);});
+  const d0=await cost(),s0=await stepCost();await flight(0);await q.tap('#pause');await q.tap('#restart');await wait(800);const c0=await count();const counts=[];
+  for(let i=0;i<20;i++){await p.evaluate(i=>{__go(3+i*3.5,true);__game.firing=true;__adv(1.5);},i);await q.tap('#pause');await q.tap('#restart');await wait(150);const k=await count();counts.push([k.lists,k.sounds,k.nodes]);}
+  await wait(800);const c1=await count(),d1=await cost(),s1=await stepCost();
+  say('A4','twenty restarts: no list, sound, GL object or page element piles up',c1.lists<=c0.lists+3&&c1.sounds<=2&&c1.nodes===c0.nodes&&c1.contexts===c0.contexts&&JSON.stringify(c1.gl)===JSON.stringify(c0.gl),{first:c0,after20:c1,perRestart_lists_sounds_nodes:counts.filter((_,i)=>i%4===3)});
+  say('A4','and a frame costs no more than before (median ms, software drawing; allowed 1.5 times)',d1<=d0*1.5&&s1<=s0*1.5,{drawMs:[d0,d1],simulate5sMs:[s0,s1]});
+  say('A4','frame cost on a real phone chip',null,'software rendering only');
+  const clock=[];for(const t of [0,25,50]){await flight(t,true);await p.evaluate(()=>__game.auto=true);const a=await q.S();await wait(1200);const c=await q.S();clock.push([f(a.t),f(c.t),c.panel,c.card]);}
+  say('A2','while flying and not paused the clock runs, on real frames',clock.every(r=>r[1]>r[0]&&!r[2]&&!r[3]),clock);
+  const inv=[];const look=async(w)=>{const s=await q.S();const okk=(s.mode!=='play'||s.paused===s.panel)&&(s.mode!=='title'||!s.panel&&!s.paused&&!s.card)&&s.card===(s.mode==='end')&&!(s.panel&&s.mode!=='play');inv.push([w,s.mode,s.paused,s.panel,s.card,okk]);};
+  await look('flying');await q.tap('#pause');await look('paused');await q.tap('#resume');await look('resumed');await p.evaluate(()=>{__go(0,true);__adv(120);});await wait(400);await look('end');await q.tap('#again');await look('again');
+  say('A2','paused if and only if the panel shows (flight and title); card if and only if the flight is over',inv.every(r=>r[5]),inv.map(r=>r.slice(0,5)));
+});
+await section('A1',async()=>{const bad=allErrs.flat();say('A1','no page error or console error in any of the sections above',bad.length===0,{count:bad.length,first:[...new Set(bad)].slice(0,5)});
+  if(g){const lost=await g.p.evaluate(()=>({nan:__nan(),lost:document.getElementById('gl').getContext('webgl2').isContextLost()}));say('A1','no lost picture and no number that is not a number at the end',!lost.lost&&!lost.nan.length,lost);}
+});
+console.log(`# ${n.PASS} passed, ${n.FAIL} failed, ${n.SKIP} skipped`);await b.close();process.exit(ok?0:1);
