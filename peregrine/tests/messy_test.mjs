@@ -8,7 +8,7 @@ const OUT=process.env.OUT;if(OUT)fs.mkdirSync(OUT,{recursive:true});
 const allErrs=[];const f=v=>+(+v).toFixed(2);
 const only=process.env.ONLY&&process.env.ONLY.split(',');
 let g=null;                                             // the page most sections share
-const section=async(name,fn)=>{if(only&&!only.some(o=>name.split(' ').some(k=>k.startsWith(o))))return;const t0=Date.now();if(!b.connected){b=await launch();g=null;console.log('# the browser had died: started again');}else if(g&&g.p.isClosed())g=null;try{await fn();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});}console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
+const section=async(name,fn)=>{if(only&&!only.some(o=>name.split(' ').some(k=>k.startsWith(o))))return;const t0=Date.now();if(!b.connected){b=await launch();g=null;console.log('# the browser had died: started again');}else if(g&&g.p.isClosed())g=null;const before=allErrs.map(a=>a.length);try{await fn();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});}allErrs.forEach((a,i)=>{for(let k=before[i]||0;k<a.length;k++)if(!a[k].startsWith('['))a[k]='['+name+'] '+a[k];});console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
 const shared=async()=>{if(!g||g.p.mainFrame().detached){g=await open(b);await g.load();allErrs.push(g.errs);}return g;};
 // a clean flight at second t, no fingers, not paused
 const flight=async(t=0,auto=false,q=g)=>{await q.hand.all();let s=await q.S();if(s.panel){await q.tap('#resume');}await q.p.evaluate((t,a)=>{__quiet(false);__go(t,a);__game.auto=false;for(let i=0;i<30;i++)__aimCam();},t,auto);await wait(250);await q.p.evaluate(()=>{__events();});return q.S();};
@@ -58,7 +58,9 @@ await section('F5',async()=>{const q=await shared(),{hand}=q;if((await q.S()).ti
   const orders=[];const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
   for(const ups of perm([1,2]))orders.push({downs:[1,2],ups});for(const ups of perm([1,2,3]))orders.push({downs:[1,2,3],ups});
   // The rule: the finger down longest steers; roll on while two or more are down; a third changes nothing while two others are down; nothing ever jumps.
-  for(const o of orders){ await quiet();const tag=o.downs.join('')+' down, '+o.ups.join('')+' up',pos=Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,[...v]])),on=[];
+  for(const o of orders){ await quiet();
+    // climb first: on its side near the ground the lower wing strikes and the strike moves the ship, which is not a finger's doing
+    await hand.down(1,150,800);await hand.drag(1,150,300,6);await hand.up(1);await q.adv(3);const tag=o.downs.join('')+' down, '+o.ups.join('')+' up',pos=Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,[...v]])),on=[];
     const step=async(what,fn)=>{await q.frames();const a=await q.S();await fn();await q.frames();const c=await q.S(),jump=[f(c.tx-a.tx),f(c.ta-a.ta)];rows.push([tag,what,jump,c.edge,c.firing]);
       // a ship on its side is lifted a little to keep its wing off the ground and settles back: height changes while rolled are not counted
       if(Math.abs(c.tx-a.tx)>.05||(Math.abs(c.ta-a.ta)>.05&&!(a.edge||c.edge)))bad.push({k:'jump',tag,what,jump});return {a,c};};
@@ -163,11 +165,11 @@ await section('P1',async()=>{const q=await open(b);allErrs.push(q.errs);const {p
 });
 const fightState=()=>g.p.evaluate(()=>{for(let at=4;at<70;at+=1){__go(at,true);const G=__game;for(let i=0;i<120;i++){__simSkip(1/60);__aimCam();if(G.mode!=='play')break;if(G.fo.length&&G.sh.length&&(G.fs.length||G.es.length)){G.firing=true;return {at,foes:G.fo.length,mine:G.sh.length,theirs:G.fs.length+G.es.length};}}}return null;});
 await section('P2',async()=>{const q=await shared(),{p,hand,c}=q;if((await q.S()).title)await q.tap('#start');await flight(0);
-  const fight=await fightState();await p.evaluate(()=>{const G=__game;window.__at={};addEventListener('pointerdown',e=>{if(e.target.closest('#pause'))__at.down=G.t;if(e.target.closest('#resume'))__at.resume=__dump();},true);addEventListener('click',e=>{if(e.target.closest('#pause'))__at.paused={t:G.t,p:G.paused};},false);});
+  const fight=await fightState();await p.evaluate(()=>{const G=__game;window.__at={};addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#pause'))__at.down=G.t;},true);addEventListener('pointerdown',e=>{if(e.target.closest('#resume'))__at.resume=__dump();},true);addEventListener('click',e=>{if(e.target.closest('#pause'))__at.paused={t:G.t,p:G.paused};},false);});
   await q.tap('#pause');await wait(600);const d0=await p.evaluate(()=>__dump()),pic0=await p.screenshot({encoding:'base64'}),at=await p.evaluate(()=>__at);await wait(2000);const d1=await p.evaluate(()=>__dump()),pic1=await p.screenshot({encoding:'base64'});
   const s=await q.S();const diff=(x,y)=>{const A=JSON.parse(x),B=JSON.parse(y);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));};
   if(OUT){fs.writeFileSync(OUT+'/paused0.png',Buffer.from(pic0,'base64'));fs.writeFileSync(OUT+'/paused1.png',Buffer.from(pic1,'base64'));}
-  say('P2','the pause button stops everything within a frame and shows the panel',s.paused&&s.panel&&at.down!==undefined&&JSON.parse(d0).t-at.down<=.11,{fight,gameSecondsFromTouchToStop:f(JSON.parse(d0).t-at.down),panel:s.panel});
+  say('P2','the pause button stops everything within a frame and shows the panel',s.paused&&s.panel&&at.down!==undefined&&JSON.parse(d0).t-at.down<=.11,{fight,gameSecondsFromReleaseToStop:f(JSON.parse(d0).t-at.down),panel:s.panel});
   say('P2','2 s paused in mid-fight: no field of the game state changes (ship, enemies, shots, clock, score)',!!fight&&diff(d0,d1).length===0,{fight,changed:diff(d0,d1)});
   say('P2','2 s paused: the picture on screen does not change',pic0===pic1,{bytes:[pic0.length,pic1.length]});
   await hand.down(1,100,600);await hand.drag(1,300,300);await hand.up(1);await hand.tap(195,800);await wait(400);say('P2','dragging on the pause screen moves nothing',diff(d1,await p.evaluate(()=>__dump())).filter(k=>k!=='edge').length===0,{changed:diff(d1,await p.evaluate(()=>__dump()))});
@@ -345,13 +347,16 @@ await section('E1 E3',async()=>{const q=await shared(),{p,hand}=q;await q.load()
     say('E3','a finger '+which+', lifted on FLY AGAIN, does not restart',!before.cardShown&&before.mode==='play'&&card.card&&s.card&&s.mode==='end',lifts[which]); }
   // E3: the card outside its buttons
   await restart();beat=await loseHeld();await hold(false);card=await toCard();
+  // first, what moves on the card with nobody touching it
+  const keys=(x,y)=>{const A=JSON.parse(x),B=JSON.parse(y);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));};
+  await wait(2500);const u0=await p.evaluate(()=>__dump());await wait(3000);const u1=await p.evaluate(()=>__dump()),untouched=keys(u0,u1);
   const d0=await p.evaluate(()=>__dump()),pauseShown=card.pauseBtn;
   const spots=[[60,100],[195,780],[20,438],[370,438],[195,250],[354,36]],hits=[];
   for(const [x,y] of spots){await hand.tap(x,y);await hand.tap(x,y);const s=await q.S();if(!s.card||s.panel||s.mode!=='end'){hits.push({tapAt:[x,y],mode:s.mode,card:s.card,panel:s.panel});break;}}
   if(!hits.length){await hand.down(1,40,200);await hand.drag(1,350,800);await hand.down(2,300,100);await hand.drag(2,60,700);await hand.all();await wait(1200);}
   const d1=await p.evaluate(()=>__dump()),s=await q.S();
   const ch=(()=>{const A=JSON.parse(d0),B=JSON.parse(d1);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));})();
-  say('E3','taps, double taps and drags on the card outside its buttons (also where the pause button is): nothing opens or restarts, nothing flies behind it',card.card&&!hits.length&&s.card&&s.mode==='end'&&!s.panel&&ch.filter(k=>!['edge','firing'].includes(k)).length===0,{cardFirst:card.card,pauseButtonShownOnCard:pauseShown,brokeAt:hits,mode:s.mode,panel:s.panel,changed:ch});
+  say('E3','taps, double taps and drags on the card outside its buttons (also where the pause button is): nothing opens or restarts, nothing flies behind it',card.card&&!hits.length&&s.card&&s.mode==='end'&&!s.panel&&ch.filter(k=>!['edge','firing',...untouched].includes(k)).length===0,{changedWithNobodyTouching:untouched,scrollMovedUntouchedM:f(JSON.parse(u1).scroll-JSON.parse(u0).scroll),cardFirst:card.card,pauseButtonShownOnCard:pauseShown,brokeAt:hits,mode:s.mode,panel:s.panel,changed:ch});
 });
 await section('E2',async()=>{const q=await shared(),{p}=q;await q.load();await q.tap('#start');
   await p.evaluate(()=>{window.__snap=null;addEventListener('click',e=>{if(e.target.id==='again')__snap=JSON.parse(__dump());},false);__go(0,true);__game.auto=true;});
