@@ -1397,7 +1397,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
        player never sees the white empty input flash on reload. */
     (function(){try{var n=(localStorage.getItem('jjhq_player_name')||'').trim();
       /* One-word usernames, 15 max (James, 24 Dec 2026):
-         "Harvey Jones" becomes "Harvey", data merged. */
+         "First Last" becomes "First", data merged. */
       var one=n.split(/\s+/)[0].slice(0,15);
       if(one.toLowerCase()==='pp')one='James'; /* Pp is James */
       if(one&&one!==n){n=one;
@@ -3603,7 +3603,7 @@ a.leaders-title{text-decoration:none;min-height:44px}
      untagged old-name scores / other devices still on the old name
      resolve to it. Profile shows the old name as "Previously:". */
   /* One-word usernames, 15 chars max (James, 24 Dec 2026 13:17 PT):
-     "Harvey Jones" and "Harvey" are ONE profile everywhere —
+     "First Last" and "First" are ONE profile everywhere —
      presence, profile, Family log, icon claims, unlocks — with all
      their data together under the first word. The full name never
      shows as a separate player or a previous name, and the stored
