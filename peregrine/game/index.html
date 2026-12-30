@@ -104,5 +104,23 @@ if(location.hash.indexOf('gpucheck')>=0){
     var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad);}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
       var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
+<script>
+// #gpucheck&bench=...: what a frame really costs.  Rows are split by ';'.  A row is  t<moment>[,q<l|m|h>][,s<pixels to one>][,off<name+name>][,step]  and prints milliseconds a frame.
+// The same frame is drawn N times and the chip is made to finish each one (finish and a one-pixel read), so no frame clock is involved.  step: the game moves on 1/60 s between frames, and the slowest frame is printed too.
+window.__bench=async function(spec,N){ var E=window.__engine,gl=E.gl,out=[],px=new Uint8Array(4),W=E.cam.W,H=E.cam.H,Q={l:'low',m:'medium',h:'high'},tq=gl.getExtension('EXT_disjoint_timer_query_webgl2'),ac=null,last=null;
+  try{ac=new AudioContext();await Promise.race([ac.resume(),new Promise(function(r){setTimeout(r,300);})]);}catch(e){}
+  var one=function(){window.__draw();gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
+  for(var row of spec.split(';')){ var o={t:6,q:'h',s:devicePixelRatio,off:'',n:N||30};row.split(',').forEach(function(f){if(f==='step')o.step=1;else if(f.indexOf('off')===0)o.off=f.slice(3);else o[f[0]]=f[0]==='q'?f[1]:+f.slice(1);});
+    if(o.t!==last){window.__fly(o.t,true);last=o.t;}
+    E.dbg.off(o.off?o.off.split('+'):[]);window.__scene.quality=Q[o.q];E.resize(W,H,o.s);for(var i=0;i<4;i++)one();
+    var q=null,a0=ac?ac.currentTime:0,t0=performance.now(),worst=0;if(tq){q=gl.createQuery();gl.beginQuery(tq.TIME_ELAPSED_EXT,q);}
+    for(var i=0;i<o.n;i++){var f0=performance.now();if(o.step){window.__simSkip(1/60-1e-6);last=null;}one();worst=Math.max(worst,performance.now()-f0);}
+    if(q)gl.endQuery(tq.TIME_ELAPSED_EXT);var t1=performance.now(),a1=ac?ac.currentTime:0,g=-1;
+    if(q){for(var k=0;k<60&&!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE);k++){gl.finish();await new Promise(function(r){setTimeout(r,5);});}if(gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE))g=gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6/o.n;gl.deleteQuery(q);}
+    out.push(row+'='+((t1-t0)/o.n).toFixed(2)+'/'+((a1-a0)*1000/o.n).toFixed(2)+'/'+g.toFixed(2)+(o.step?'^'+worst.toFixed(1):'')); }
+  E.dbg.off([]);return out; };
+if(/bench=/.test(location.hash)){ var bT=setInterval(function(){ var d=document.getElementById('gpucheck');if(!d||!window.__gpucheck||bT===null)return;clearInterval(bT);bT=null;
+  window.__engine.dbg.after=null;var e,er=[];window.__bench(decodeURIComponent(/bench=([^&]*)/.exec(location.hash)[1]),+(/n=(\d+)/.exec(location.hash)||[0,30])[1]).then(function(o){while((e=window.__engine.gl.getError())&&er.length<5)er.push(e);d.textContent='BENCH '+o.join(' ')+' | errors '+(er.join()||'none');},function(x){d.textContent='BENCH ERR '+x.message;}); },100);}
+</script>
 </body>
 </html>

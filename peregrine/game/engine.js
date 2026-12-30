@@ -543,7 +543,7 @@ function create(canvas,opt){
 
   // ---- quality: what each level switches.  'auto' starts high and steps down when frames keep coming late ----
   const LEVELS={low:{ms:0,blur:0,craft:256,soft:0,self:0},medium:{ms:2,blur:6,craft:512,soft:1,self:0},high:{ms:4,blur:12,craft:512,soft:1,self:1}},ORDER=['low','medium','high'];
-  for(const k in LEVELS){if(OFF.has('blur'))LEVELS[k].blur=0;if(OFF.has('msaa'))LEVELS[k].ms=0;if(OFF.has('tself'))LEVELS[k].self=0;}
+  const FULL=JSON.parse(JSON.stringify(LEVELS)),cutLevels=()=>{for(const k in LEVELS){Object.assign(LEVELS[k],FULL[k]);if(OFF.has('blur'))LEVELS[k].blur=0;if(OFF.has('msaa'))LEVELS[k].ms=0;if(OFF.has('tself'))LEVELS[k].self=0;}};cutLevels();
   const asked=(/q=(low|medium|high)/.exec(location.hash)||[])[1];let level='high',want='',tune=null,dirty=true;
   function setQuality(q){ want=q;const n=LEVELS[q]?q:'high';if(n!==level||tune!==LEVELS[n]){level=n;tune=LEVELS[n];dirty=true;} }
   // ---- HDR target (falls back to 8-bit where float targets are missing).  Drawn multisampled where the device can, then resolved into a plain texture ----
@@ -709,7 +709,7 @@ function create(canvas,opt){
   const rocky={};
   // for tests.  #nan or window.__forceNaN = 1 writes NaN over the engine throats, past every guard in that shader; 'inf' writes infinity; 'zero' writes black (what a guarded NaN should look like)
   const badBits=()=>{const f=window.__forceNaN===undefined?/nan/.test(location.hash):window.__forceNaN;return !f?0:f==='zero'?1:f==='inf'?0x7F800000:0x7FC00000;};
-  const dbg={seed:null,after:null,
+  const dbg={seed:null,after:null,off(names){OFF.clear();for(const n of names||[])OFF.add(n);cutLevels();dirty=true;RK.mapAt=null;},redo(){RK.at=RK.mapAt=null;},
     scene(){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.flat.f);const a=new Float32Array(FW*FH*4);if(hdr)gl.readPixels(0,0,FW,FH,gl.RGBA,gl.FLOAT,a);else{const b=new Uint8Array(FW*FH*4);gl.readPixels(0,0,FW,FH,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let i=0;i<b.length;i++)a[i]=b[i]/255;}
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);return {w:FW,h:FH,a}; } };   // the HDR scene of the last frame, after the resolve, as floats
   function frame(S){
@@ -720,7 +720,7 @@ function create(canvas,opt){
       ed=[Math.sin(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.cos(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.sin(S.earth.el*D2R)];
     const cs=S.scrollY+(S.trackOff||0)+cam.y;                                                                                          // the camera's place along the strip
     if(S.meshes&&S.meshes.length||RK.list.length)surround(S,sd,ed,at);
-    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);rockSun(cs);}const main=(F.ms||F.flat).f;
+    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);if(!OFF.has('rocksun'))rockSun(cs);else RK.mapAt=null;}const main=(F.ms||F.flat).f;
     gl.bindFramebuffer(gl.FRAMEBUFFER,main);gl.viewport(0,0,FW,FH);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const az=S.sun.az*D2R,el=S.sun.el*D2R,Lt=[-Math.sin(az),-Math.cos(az)],Lp=[-Lt[1],Lt[0]];
     // sky
@@ -730,7 +730,7 @@ function create(canvas,opt){
     const E=S.earth,ea=E.az*D2R,ee=E.el*D2R;
     gl.uniform3f(u.uEarth,Math.sin(ea)*Math.cos(ee),Math.cos(ea)*Math.cos(ee),Math.sin(ee));gl.uniform3f(u.uSun,Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));
     gl.uniform1f(u.uEarthR,E.r*D2R);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);gl.uniform1f(u.uAirH,S.atmos&&S.atmos.height||11000);
-    gl.drawArrays(gl.TRIANGLES,0,3);
+    if(!OFF.has('sky'))gl.drawArrays(gl.TRIANGLES,0,3);
     // ground
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     // loose rock first: what it covers, the costlier ground pass then skips
@@ -760,7 +760,7 @@ function create(canvas,opt){
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
     const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
-    gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
+    if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
     // solid craft: opaque, so the depth buffer sorts them against the ground and each other
     const ms=S.meshes;
     if(ms&&ms.length&&!OFF.has('mesh')){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);gl.uniform1ui(u.uBad,badBits());
@@ -798,7 +798,7 @@ function create(canvas,opt){
     if(F.ms)X.resolve(F.ms.f,F.flat.f,FW,FH);
     let pic=F.flat.t;
     {X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
-    X.bloom(pic);
+    if(!OFF.has('bloom'))X.bloom(pic);
     X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,glow:!OFF.has('bloom'),edge:msaa?0:1,seed:dbg.seed!=null?dbg.seed:(seed=(seed*7+3)%977),grade:S.grade||[1,0,0]});
     if(dbg.after)dbg.after();
   }
