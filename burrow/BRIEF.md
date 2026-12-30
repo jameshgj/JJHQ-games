@@ -57,7 +57,8 @@ Start the next free job whenever a helper reports.
 
 ## Waiting on James
 
-- A yes on the fact card and the five facts (sent 29 Dec).
+- Facts: James, 29 Dec 18:48: directionally yes, but the educational writing "looks very plain and boring" (the writing and how it is shown, not the graphics). So it is being redone to be fun for a child: the lemming telling it in its own voice, a picture that shows the fact, something to collect. A sheet of three ideas is in hand (workspace `out/facts/`). The kid-voiced wording is in `reference/facts-per-level.md`.
+- Three helpers (live-drawing pass, four more levels, phone test) were stopped at 18:48 by James or by the app. Not restarted: he has been asked. What they saved is in the workspace (`out/renderpass/`, `out/levels5/`, `out/qa/`, `levels/up-and-over/`).
 - The weasel's behaviour (`mocks/45`): quick and clever only (A), or also a guard that screams and holds it back (B: a real display, but recorded against birds and people)? The white weasel is hard to see on snow, true to life; it needs a shadow or rim to read.
 - His try of the preview. Call the teaching levels lessons (LESSON for now)?
 - Later seasons (placeholders, unresearched): Pond (ducklings), Desert (night burrower, snakes), Meadow (rabbits), Savanna (meerkats). Levels a season. World shape (teach, mix, hunters, no spares), proposed for ten levels.
