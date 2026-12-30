@@ -4,6 +4,6 @@
      (headless Chrome on a Mac gives the page 508 by 820 whatever size is asked for), so without this the page lays itself out wider than a phone
      and a screenshot shows only its left part.  It is also how the page really runs in the viewer: inside a frame.
      Usage: phone_frame.html?w=390&h=844#gpucheck&live=45   (whatever follows # is handed to the game) -->
-<script>
+<body><script>
 var q=new URLSearchParams(location.search),f=document.createElement('iframe');f.width=q.get('w')||390;f.height=q.get('h')||844;f.src='../game/index.html'+location.hash;document.body.appendChild(f);
 </script>
