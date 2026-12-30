@@ -244,7 +244,7 @@ function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;f
 const deepStep=(k,s,sd)=>12*k-(k?0:1)+(k?3.6:1.4)*2*(vn(s*.016+sd*40+k*17,k*3+4)-.5)+(k?2.4:1.2)*2*(vn(s*.05+sd*9+k*11,k*5+2)-.5),deepTall=(s,sd)=>29*(1+.26*(vn(s*.0085+sd*31,6)-.5));      // where the foot of the k-th row of blocks is, metres beyond the floor's edge; how high a step is
 const deepFront=x=>DEEP.front+26*(vn(x*.012+3,2)-.5)+.10*Math.abs(x);                          // the canyon begins in a cliff that stands right across the plain
 function deepHeight(x,s){ const q=deepCanyon(s),dx=x-q.c,sd=dx<0?0:1,a=Math.abs(dx)-q.w,b=s-deepFront(x),e=Math.min(a,b);if(e<-6)return 0;const t=a<b?s:x+3000,H=deepTall(t,sd);let h=.42*Math.max(0,Math.min(e+5,11))*smooth(-6,0,e);
-  for(let k=0;k<5;k++){const E0=deepStep(k+1,t,sd)-3.5;h+=H*smooth(E0,E0+4.5,e)+.10*clamp(e-E0-4,0,8);}return h+clamp(e-70,0,60)*.10+(e>0?1.6*(fbm2(x*.09,s*.09)-.5)*Math.min(1,e/6):0); }
+  for(let k=0;k<5;k++){const E0=deepStep(k+1,t,sd)-(k<2?3.5:1);h+=H*smooth(E0,E0+4.5,e)+.10*clamp(e-E0-4,0,8);}return h+clamp(e-70,0,60)*.10+(e>0?1.6*(fbm2(x*.09,s*.09)-.5)*Math.min(1,e/6):0); }
 function wallShape(e,s,sd){ const u=e+6+9*(vn(s*.013+sd*40,3)-.5)+4*(vn(s*.045+sd*7,8)-.5),t=.62+.08*vn(s*.02+sd*17,5),foot=v=>t*(v-6*(1-Math.exp(-v/6)));
   const u1=(43+8*vn(s*.007+sd*5,2))/t+6+8*(vn(s*.05+sd*31,1)-.5)+(hsh(Math.floor(s/13),sd+3)>.62?3.5:0),L1=13+5*vn(s*.012+sd*3,6),b=4+4*vn(s*.02+sd*11,9),L2=12+4*vn(s*.012+sd*13,4),u2=u1+3+b+6*(vn(s*.06+sd*23,7)-.5)+(hsh(Math.floor(s/17),sd+9)>.6?3:0);
   if(u<=0)return {h:0,e1:0,e2:0,z1:0,z2:0};

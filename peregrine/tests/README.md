@@ -20,7 +20,7 @@ The playable chase view:
 - Clips: `clip.mjs 0 10.6` with `chase_play_setup.js` and `chase_play_each.js` (round a pillar, over one, on edge through a gap); `clip.mjs 0 7.8` with `chase_clip_*.js` (a wing clipped, then lost). `window.__fly(seconds, autopilot)` starts the chase flight for any other scene.
 - `node peregrine/tests/rock_test.mjs`: the canyon's loose rock. Every block's drawn corners against the shape the ship hits, both ways; both gaps measured, flown on edge and refused wings level; the whole level on the autopilot; a group shot to pieces. Exit code 1 on failure.
 - `OLD=<folder of an older game> node peregrine/tests/rock_same_test.mjs`: is the shape that is hit still where it was, block by block and on a 1 m grid?  And does anything that flies by itself come near the rock that only dresses the walls (never hit)?
-- `OUT=<dir> node peregrine/tests/rock_shots.mjs`: stills at fixed places, to lay two versions side by side (`GAME=<folder>`); `SET=tall` is the mock-up canyon with its camera and Sun.
+- `OUT=<dir> node peregrine/tests/rock_shots.mjs`: stills at fixed places, to lay two versions side by side (`GAME=<folder>`); `SET=tall` is the deep canyon with the closer camera.
 - Clip: `clip.mjs 0 6.3` with `rock_gap1_*.js` (past the leaning wedges, on edge through the first gap).
 - Clip: `clip.mjs 0 10.2` with `rock_flight_*.js` (close past fallen blocks, along the right wall, on edge through the second gap). The older `chase_play_*.js` was written for the pillars and no longer fits the level.
 
@@ -30,7 +30,7 @@ The enemy flights of the chase view:
 - `node peregrine/tests/aim_test.mjs`: a thumb (`thumb_pilot.js`) chasing one weaving scout for three seconds of fire, aim help off and on; prints hit rate and time to bring it down.
 - `node peregrine/tests/level_test.mjs`: the whole level flown by the thumb, guns firing, three seeds (`SEEDS=1,2,3`); prints hits, scouts shot, wing hits and where the ship was lost. Two of three must finish.
 - Clip of the level's start, flown by the thumb: put `thumb_pilot.js` in front of `level_clip_setup.js` in one file, then `clip.mjs 0 21.5` with that as SETUP and `level_clip_each.js` as EACH (`#q=high` at the end of PAGE).
-- Mock-up canyons (never in the build): `OUT=<dir> node peregrine/mocks/canyon_options.mjs`.
+- Today's canyon beside the deep one, share of sky counted: `OUT=<dir> node peregrine/mocks/canyon_options.mjs`.
 - Clip of the old timetable's two flights (needs a new start time): `clip.mjs 0 30.6` with `enemy_clip_setup.js` and `enemy_clip_each.js` (prints each change of move). Eight attitudes of the scout: `clip.mjs 0 0.3` with `scout_sheet_*.js` (skip the first frame).
 - Rebuild the scout: `enemies/scout_mesh.py` (mesh, views, art). `enemies/scout_art_jobs.json` holds the picture jobs; its two reference paths under /tmp are the plain renders from `views` and a small crop of painted armour, used so that the generator copies the paint and not the pose.
 
@@ -49,3 +49,10 @@ How it feels in the hand:
 
 - `node peregrine/tests/feel_test.mjs`: a human-like thumb (tremor, pauses, corrections, a lift) at 60 and 120 touches a second over regular and irregular frames; prints a table of how still the ship and the horizon are, how fast a flick arrives, and checks the cushion, PULL UP and the dust. Exit code 1 on failure; `REPORT=1` only prints.
 - Clip: `clip.mjs 0 12` with `SETUP=peregrine/tests/feel_clip_setup.js EACH=peregrine/tests/thumb_each.js` (flown by a trembling thumb through real pointer events). `#view=A` or `#view=C` in the address flies the other two cameras.
+
+The deep canyon (`#canyon=deep`, or `window.__canyon('deep')` before `__fly()`; off by default). Its table of stretches is `DEEP.runs` in `game.js`:
+
+- `CANYON=deep node peregrine/tests/rock_test.mjs`: every piece of the walls, drawn against hit, both ways; air under leaning or overhanging rock; both gaps. `CANYON=deep node peregrine/tests/nan_test.mjs` too.
+- `node peregrine/tests/deep_fly.mjs`: enemies off, the autopilot once and the thumb six times (three at 6 m, three at 19 m).
+- `node peregrine/tests/deep_enemy_map.mjs`: where today's enemy flights meet its rock, how near they come, how long they are above the walls, and the height of the rim.
+- `OUT=<dir> node peregrine/tests/deep_shots.mjs`: stills with the mock-up's close camera, floor widths, wall heights, share of floor in shadow and share of sky. `deep_clip.mjs` films it, flown by the thumb.
