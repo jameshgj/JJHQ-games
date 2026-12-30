@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-29, 20:45.
+Last updated: 2026-12-29, 22:50.
 
 ## What it is
 
@@ -37,31 +37,32 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- Round 2 is on the private page (29 Dec, 20:05); James has not answered yet. Low chase view (34 m behind, 7 m above), steady with a resting thumb, ground shown by dust, a ring, a height bar and PULL UP.
-- Canyon floor about 105 m (8 wingspans), walls about 75 m. Rock as 3D meshes, two gates; what is drawn is what is hit.
-- Enemies: the 3D scout, two flights of three, both late.
-- About 4 ms a frame on an Apple M2 at phone size (a guess of 10 ms on a phone); safe on Apple chips.
+- Round 3 is on the private page (29 Dec, 22:43). James has not answered since round 2 went up at 20:05.
+- Low chase view (34 m behind, 7 m above) that turns into bends and closes in before it rises; steady with a resting thumb; ground shown by dust, a ring, a height bar and PULL UP; a mirror at the top shows scouts behind.
+- Canyon floor about 105 m (8 wingspans), walls about 75 m; the level is 5,480 m, 77 s. Rock as 3D meshes, two gates; what is drawn is what is hit.
+- Enemies: the 3D scout in five encounters from 2.8 s on, one flight at a time; light aim help; shield cells come back after six seconds without a hit.
+- 3.6 to 5.3 ms a frame on an Apple M2 at phone size (a guess of 9 to 13 on a phone); safe on Apple chips.
 - Sound: music stems and placeholder effects; nobody has heard them in the game.
 - Flight recorder in the page, switched off.
-- Tests passing at `f667409`: `feel_test`, `chase_test` (26), `rock_test` (9), `enemy_test` (14), `nan_test` (15), `recorder_test` (16), `touch_test` (6), `#gpucheck` on an Apple M2.
+- The shared post-processing is in `toolkit/post/`; Peregrine still draws with its own copy.
+- Tests passing at `0af64a0`: `feel_test`, `chase_test`, `rock_test`, `enemy_test`, `nan_test`, `recorder_test`, `aim_test`, `level_test` (three thumb flights, all finish), `touch_test`; on an Apple M2 ten moments clean, and six pictures of the true page at phone size (`tests/phone_frame.html`).
 - Tested by nobody: the real page inside the Claude app, iPhone Safari.
 
 ## Queue ("James" marks what needs him)
 
-1. Running: camera turns into bends, closes in before rising, rear view (`peregrine-cam`).
-2. Running: enemies from the first seconds, `patchBox` stutter, aim help (`peregrine-level`).
-3. The closer look: James (board sent 20:45). On yes: build it, floor about 6 wingspans at the fights, re-clear enemy paths and gates, scale the camera's sidestep to its distance, retune the ground ring for a 5 m cruise.
-4. Post-processing as a module in `toolkit/` (Lemming run waits on it), then a board note.
+1. The closer look: James (board sent 20:45, `mocks/10-closer-look.jpg`). On yes: build it, floor about 6 wingspans at the fights, re-clear enemy paths and gates, scale the camera's sidestep to its distance, retune the ground ring for a 5 m cruise.
+2. Running: rock polish toward the picture he picked (flat faces, sharp edges, massive beds, no black patches), tried in today's canyon and in the tall, close one.
+3. Running: power-ups in the chase view, after the agreed mock-ups (capsules from downed scouts, add-ons you can see on the ship, feedback on the HUD).
+4. Peregrine loads `toolkit/post/post.js` in place of its own copy (the swap is proven picture for picture).
 5. Flight recorder on: James (one sign-in), then declare `db`.
-6. Rock polish: massive beds, no black patches at a grazing Sun, sharper faces.
-7. Other enemy kinds and the skull in 3D; power-ups, weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
-8. Remove the old raised view and the SKULL shortcut.
-9. Preview 1 on the live site: James.
+6. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
+7. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
+8. Preview 1 on the live site: James.
 
 ## Waiting on James
 
 - The closer look: yes or no.
-- His look at round 2.
+- His look at round 3.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
