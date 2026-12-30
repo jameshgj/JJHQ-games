@@ -494,9 +494,9 @@ function create(canvas,opt){
   const quadB=buf(new Float32Array([-1,-1,1,-1,-1,1,1,1])),triB=buf(new Float32Array([-1,-1,3,-1,-1,3]));
   const vao=(b)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v;};
   const quadVAO=vao(quadB),triVAO=vao(triB);
-  const grid=/grid=(\d+)x(\d+)/.exec(location.hash),GX=grid?+grid[1]:opt.gx||128,GY=grid?+grid[2]:opt.gy||340;
+  const GX=opt.gx||128,GY=opt.gy||340;
   const gridVAO=(()=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
-    const ix=new Uint32Array(GX*GY*6);k=0;for(let i=0;i<GX;i++)for(let j=0;j<GY;j++){const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
+    const ix=new Uint32Array(GX*GY*6);k=0;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
     const va=vao(buf(v));buf(ix,gl.ELEMENT_ARRAY_BUFFER);return va;})();
   const MAXG=600,MAXR=1400;
   const glowData=new Float32Array(MAXG*11),puffData=new Float32Array(MAXG*11),ribData=new Float32Array(MAXR*12);
@@ -694,11 +694,6 @@ function create(canvas,opt){
     if(w!==FW||h!==FH){canvas.width=w;canvas.height=h;FW=w;FH=h;dirty=true;}
   }
 
-  // The ground is a fan of columns spreading from the point below the camera.  The camera sees the same directions at every distance, so only the columns between its outermost corners are sent
-  // to the chip (about two thirds of the fan in the chase view); the picture is the same to the pixel.
-  function fanColumns(){ let lo=9,hi=-9;for(const a of [-1,1])for(const b of [-1,1]){const x=cam.F[0]+a*cam.tan[0]*cam.R[0]+b*cam.tan[1]*cam.U[0],y=cam.F[1]+a*cam.tan[0]*cam.R[1]+b*cam.tan[1]*cam.U[1];if(y<.05)return [0,GX];const t=Math.atan2(x,y);lo=Math.min(lo,t);hi=Math.max(hi,t);}
-    const h=G.azHalf*D2R,at=t=>(t/h*.5+.5)*GX;return [Math.max(0,Math.min(GX-1,Math.floor(at(lo))-2)),Math.min(GX,Math.max(1,Math.ceil(at(hi))+2))]; }
-
   // ---- one frame ----
   let seed=1,lastT=0,avg=16,badge=null;const was={x:0,y:0,h:0,s:0,t:null},move=[0,0,0];
   // frame time, averaged over about the last forty frames: read by tests as window.__frameMs, shown with #fps in the address
@@ -763,7 +758,7 @@ function create(canvas,opt){
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
     const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
-    {const c=OFF.has('fan')?[0,GX]:fanColumns();if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,(c[1]-c[0])*GY*6,gl.UNSIGNED_INT,c[0]*GY*24);}
+    if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
     // solid craft: opaque, so the depth buffer sorts them against the ground and each other
     const ms=S.meshes;
     if(ms&&ms.length&&!OFF.has('mesh')){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);gl.uniform1ui(u.uBad,badBits());
@@ -812,26 +807,26 @@ function create(canvas,opt){
 // o: {gl, apply(settings), fixed: a level from the address, or ''}.  Settings: {level, mp: millions of pixels, hud: device pixels to one for the HUD}
 function pacer(o){
   // Milliseconds a frame on the Apple M2 measured in #gpucheck&bench: fixed part + part per million pixels, the wait for the chip included.  Another device is taken to be k times that.
-  const COST={high:[1.7,2.7],medium:[1.7,2.05],low:[1.6,1.4]},BUDGET=10,TOP=1.3,LEAST={high:.62,medium:.50,low:.33},START=.84,DOWN={high:'medium',medium:'low',low:'low'};
+  const COST={high:[1.5,2.78],medium:[1.43,2.13],low:[1.2,1.57]},BUDGET=10,TOP=1.3,LEAST={high:.62,medium:.50,low:.33},START=.84,DOWN={high:'medium',medium:'low',low:'low'};
   const st={level:LEVEL_OK[o.fixed]?o.fixed:'high',mp:START,hud:3},log=[],took=[],gaps=[];let phase=o.fixed?'fixed':'time',k=null,T=1000/60,ahead=0,n=0,ring=[],late=0,stepped=false,still=false,t=0,slow=0,wasPlay=false;
   const set=(why,c)=>{Object.assign(st,c);log.push({at:Math.round(t)/1000,why,level:st.level,mp:+st.mp.toFixed(2)});o.apply(st);};
   const fit=lv=>Math.min(TOP,(BUDGET/k-COST[lv][0])/COST[lv][1]);
-  function decide(ms){ k=ms/(COST[st.level][0]+COST[st.level][1]*st.mp);for(const lv of ['high','medium','low']){const mp=fit(lv);if(mp>=LEAST[lv]||lv==='low'){set('timed',{level:lv,mp:Math.max(LEAST[lv],mp),hud:lv==='high'?3:2});return;}} }
+  function decide(ms){ k=ms/(COST[st.level][0]+COST[st.level][1]*st.mp);for(const lv of ['high','medium','low']){const mp=fit(lv);if(mp>=LEAST[lv]||lv==='low'){set('timed',{level:lv,mp:Math.max(LEAST[lv],mp),hud:lv==='low'?2:3});return;}} }
   return {st,log,get k(){return k;},get interval(){return T;},get phase(){return phase;},
     scale(w,h,dpr){ return Math.min(dpr,2.2,Math.sqrt(st.mp*1e6/(w*h))); },
     // title screen: draw() is the flight scene.  Called at most once a frame until it stops asking
     get asks(){ return phase==='time'; },
     time(draw){ const gl=o.gl(),a=performance.now(),px=new Uint8Array(4);draw();gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-a;
-      n++;if(n<=5){slow=d>120?slow+1:0;if(slow<3)return;set('very slow',{level:'low',mp:LEAST.low,hud:1.5});phase='steady';return;}                                       // the first frames build programs and wake the chip
+      n++;if(n<=5){slow=d>120?slow+1:0;if(slow<3)return;set('very slow',{level:'low',mp:LEAST.low,hud:2});phase='steady';return;}                                       // the first frames build programs and wake the chip
       took.push(d);if(took.length<14)return;took.sort((x,y)=>x-y);const m=took[7];phase='steady';if(m>.4)decide(m);                                                  // under .4 ms the clock is not real (a test page): keep the starting size
     },
     // every frame: raw ms since the last one.  Returns the seconds the game should move on: whole screen refreshes when the frame came on one, so that a clock rounded to a millisecond does not shake the picture
     step(raw,mode){ t+=Math.min(raw,1000);if(raw>250){ring.length=late=0;ahead=0;return .05;}
       if(phase==='steady'){ gaps.push(raw);if(gaps.length>=40){const g=gaps.sort((x,y)=>x-y)[20],c=[1000/120,1000/90,1000/60,1000/30].find(v=>Math.abs(v-g)<v*.08);T=c&&(c<30||took[7]<20)?c:1000/60;phase='run';} }
       if(phase==='run'&&mode==='play'){ wasPlay=true;const l=raw>T*1.45?1:0;ring.push(l);late+=l;if(ring.length>180)late-=ring.shift();
-        if(!stepped&&ring.length>=120&&late>ring.length*.2){stepped=true;ring.length=late=0;set('late frames',{mp:Math.max(LEAST.low,st.mp*.64),hud:Math.min(st.hud,2)});}
+        if(!stepped&&ring.length>=120&&late>ring.length*.2){stepped=true;ring.length=late=0;set('late frames',{mp:Math.max(LEAST.low,st.mp*.64)});}
         still=stepped&&ring.length>=120&&late>ring.length*.2; }
-      else if(wasPlay&&mode!=='play'){ wasPlay=false;ring.length=late=0;if(still&&st.level!=='low')set('still late, between flights',{level:DOWN[st.level],hud:2});stepped=still=false; }
+      else if(wasPlay&&mode!=='play'){ wasPlay=false;ring.length=late=0;if(still&&st.level!=='low')set('still late, between flights',{level:DOWN[st.level]});stepped=still=false; }
       const w=Math.round(raw/T),d=w*T;if(w<1||w>3||Math.abs(raw-d)>T*.25||Math.abs(ahead+d-raw)>T*.6){ahead=0;return Math.min(raw,50)/1000;}ahead+=d-raw;return Math.min(d,50)/1000; },
     restart(){ ring.length=late=0;ahead=0; } };
 }
