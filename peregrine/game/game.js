@@ -853,11 +853,13 @@ function foeStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);let f=v3.
   const sp=v3.len(e.v),th=clamp((e.vt-sp)*2,-25,25);e.v=v3.add(e.v,v3.mul(v3.add(a,v3.mul(f,th)),dt));
   e.x+=e.v[0]*dt;e.s+=e.v[1]*dt;e.z+=e.v[2]*dt;f=v3.unit(e.v);e.u=v3.unit(v3.sub(e.u,v3.mul(f,v3.dot(e.u,f))));
   if(e.gun>0&&G.hero.alive&&(e.rt-=dt)<=0){e.gun--;e.rt+=e.st==='in'?.09:.075;foeRound(e,e.st==='in'?({buzz:12,low:12,drop:12,pass:10}[e.kind]):.6);} }
-function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;                                                                        // shield cells first, then the hull
+function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;G.hurtT=G.t;                                                                        // shield cells first, then the hull
   if(G.shield>0){ G.shield--;G.inv=.45;G.shFl=.5;G.shake=Math.max(G.shake,.2);Snd.shield(G.shield===0);if(G.shield===0){toast('SHIELD DOWN. The next hits reach the hull.',2.4);flash(h.x,h.y,h.z,16,26,.5,3,.4,.8,1,2.2);} }
   else{G.inv=.6;h.invH=0;hullHit(why,p,0);} }
 function foeDown(e){ const y=e.s-TS();G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+4,'+'+pts);boom(e.x,y,e.z,1.5);Snd.boom(false);G.shake=Math.max(G.shake,.12); }
-function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);if(G.comboT>0&&(G.comboT-=dt)<=0)G.mult=1;if(G.cap&&(G.cap.t+=dt)>G.cap.dur)G.cap=null;
+function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
+  if(!(G.hurtT<=G.t))G.hurtT=-9;if(h.alive&&G.shield<3&&G.t-G.hurtT>6){G.shield++;G.hurtT=G.t-3;G.shFl=.3;Snd.pick();tell('regen','Shield cells come back when nothing has hit you for a few seconds.');}   // level one is forgiving: a cell returns after six seconds without a hit, then one every three (rock damage is not shielded and does not come back)
+ if(G.comboT>0&&(G.comboT-=dt)<=0)G.mult=1;if(G.cap&&(G.cap.t+=dt)>G.cap.dur)G.cap=null;
   G.hist.push([G.t,h.x,h.z]);if(G.hist.length>60)G.hist.shift();
   if(h.alive&&G.encI<ENC.length&&s>ENC[G.encI].s){ if(s>ENC[G.encI].by)G.encI++;else if(G.fo.every(e=>DONE[e.st]))foeFlight(ENC[G.encI++].kind); }
   for(let i=G.fo.length-1;i>=0;i--){ const e=G.fo[i];foeStep(e,dt/2);foeStep(e,dt/2);
