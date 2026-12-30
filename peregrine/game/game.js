@@ -1319,7 +1319,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ flow
 function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=([ABC])/.exec(location.hash);G.view=q?'chase'+q[1]:'chase';}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
-  pid=pid2=null;G.firing=false;Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex'; }
+  Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex'; }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
   $('endKick').textContent=won?'MARE SMYTHII':'PEREGRINE DOWN';$('endTitle').textContent=won?'CLEARED':'HULL LOST';
@@ -1331,25 +1331,29 @@ function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style
 function pause(on){ if(G.mode!=='play')return;G.paused=on;show('paused',on);Music.pause(on);if(!on){Snd.resume();last=0;} }
 
 // input: the ship moves by exactly what the finger moves, from wherever it touches
-let pid=null,pid2=null,lx=0,ly=0,sxT=0,syT=0;
+// fing: the fingers on the picture, the one that has been down longest first.  That one steers; two or more roll the ship; any at all arm the guns.  Each keeps its own last place, so nothing jumps when another takes over
+const fing=[];let side=1,sxT=0,syT=0;
+function hands(){ const n=fing.length;G.firing=n>0;G.edge=G.fly&&n>1?G.edge||side:0;if(!G.fly&&n){const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1];} }
 // The ship may go anywhere the finger can: edge to edge, from just above the gauges up to well ahead of the camera.
 function toTarget(){ const k=W/390;sxT=clamp(sxT,W*.07,W*.93);syT=clamp(syT,E.project(0,BY1,A)[1],H-112*k);
   const p=E.unproject(sxT,syT,A);if(!p)return;G.hero.tx=p[0];G.hero.ty=clamp(p[1],BY0,BY1);
   const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1]; }
-cv.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused)return;e.preventDefault();
-  if(G.fly&&pid!==null&&pid!==e.pointerId){ pid2=e.pointerId;const r=wrap.getBoundingClientRect();G.edge=e.clientX-r.left<r.width/2?-1:1;try{cv.setPointerCapture(pid2);}catch(_){}return; }      // a second finger: onto the side, toward its half of the screen
-  pid=e.pointerId;lx=e.clientX;ly=e.clientY;G.firing=true;Snd.resume();
-  const q=E.project(G.hero.tx,G.hero.ty,A);sxT=q[0];syT=q[1];try{cv.setPointerCapture(pid);}catch(_){} });
-cv.addEventListener('pointermove',e=>{ if(e.pointerId!==pid)return;e.preventDefault();if(G.fly){const g=390/W;G.hero.pxX=(G.hero.pxX||0)+(e.clientX-lx)*g;G.hero.pxY=(G.hero.pxY||0)-(e.clientY-ly)*g;lx=e.clientX;ly=e.clientY;return;}const gn=G.fast?1.3:1.12;sxT+=(e.clientX-lx)*gn;syT+=(e.clientY-ly)*gn;lx=e.clientX;ly=e.clientY;toTarget(); });
-const up=e=>{ if(e.pointerId===pid){pid=null;G.firing=false;}else if(e.pointerId===pid2){pid2=null;G.edge=0;} };
-addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const lift=id=>{const i=fing.findIndex(f=>f.id===id);if(i>=0){fing.splice(i,1);hands();}};
+cv.addEventListener('pointerdown',e=>{ if(G.mode!=='play'||G.paused)return;e.preventDefault();lift(e.pointerId);fing.push({id:e.pointerId,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch'});
+  if(fing.length===2){const r=wrap.getBoundingClientRect();side=e.clientX-r.left<r.width/2?-1:1;G.edge=0;}      // a second finger: onto the side, toward its half of the screen
+  hands();Snd.resume();try{cv.setPointerCapture(e.pointerId);}catch(_){} });
+cv.addEventListener('pointermove',e=>{ const f=fing.find(f=>f.id===e.pointerId);if(!f)return;e.preventDefault();const dx=e.clientX-f.x,dy=e.clientY-f.y;f.x=e.clientX;f.y=e.clientY;if(f!==fing[0]||G.mode!=='play'||G.paused)return;      // a finger that moves while the game is paused moves nothing, then or later
+  if(G.fly){const g=390/W;G.hero.pxX=(G.hero.pxX||0)+dx*g;G.hero.pxY=(G.hero.pxY||0)-dy*g;return;}const gn=G.fast?1.3:1.12;sxT+=dx*gn;syT+=dy*gn;toTarget(); });
+addEventListener('pointerup',e=>lift(e.pointerId));addEventListener('pointercancel',e=>lift(e.pointerId));
+// a phone can lose the end of a touch (a call, the app switched away): when a new touch is the only one on the glass, any other finger still counted has gone
+addEventListener('touchstart',e=>{ if(e.touches.length===1)for(const f of fing.filter((f,i)=>f.touch&&(e.target!==cv||i<fing.length-1)))lift(f.id); },{passive:true});
 const keys={};
-addEventListener('keydown',e=>{ keys[e.code]=1;if(e.code==='KeyP'||e.code==='Escape')pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
+addEventListener('keydown',e=>{ keys[e.code]=1;if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
 addEventListener('keyup',e=>{keys[e.code]=0;});
 function keyMove(dt){ const dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
-  if(G.fly){ if(dx||dy)flyDrag(dx*52*dt,dy*36*dt);const e=(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(pid2===null)G.edge=e;if(pid===null)G.firing=!!keys.Space;return; }
+  if(G.fly){ if(dx||dy)flyDrag(dx*52*dt,dy*36*dt);const e=(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(fing.length<2)G.edge=e;if(!fing.length)G.firing=!!keys.Space;return; }
   if(dx||dy){ const q=E.project(G.hero.tx+dx*(G.fast?40:30)*dt,G.hero.ty+dy*(G.fast?44:34)*dt,A);sxT=q[0];syT=q[1];toTarget(); }
-  if(pid===null)G.firing=!!keys.Space; }
+  if(!fing.length)G.firing=!!keys.Space; }
 $('start').addEventListener('click',()=>{Snd.init();Snd.resume();start(location.hash==='#raised'?'raised':'fly');});           // #raised in the address: the main button starts the old view (toolkit/touch_test.mjs)
 $('raised').addEventListener('click',()=>{Snd.init();Snd.resume();start('raised');});
 $('again').addEventListener('click',()=>{Snd.init();Snd.resume();start();});
@@ -1369,11 +1373,11 @@ function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio|
   // blurred shadows behind the HUD's letters cost 3 to 5 ms a frame on an Apple M2, as much as the whole scene, so they are sharp
   if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
   if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
-addEventListener('resize',layout);
+let turned=false;addEventListener('resize',()=>{layout();turned=true;});                                                 // a new size wipes the picture: while paused it is drawn once more
 
 let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
-  if(G.paused){last=0;return;}
+  if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
   if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){G.scroll+=SCROLL*dt;G.t+=dt;for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
@@ -1408,8 +1412,8 @@ async function boot(saved){ setEnc();if(DEEP.on)setCanyon('deep');
   window.__draw=draw;window.__aimCam=()=>{aimCam(0);return CAM;};window.__layout=layout;window.__ready=true;requestAnimationFrame(loop);
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
-window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
-window.__fly=(sec,auto,seed)=>{seedRng(seed||11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
+window.__simInit=()=>{fing.length=0;seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
+window.__fly=(sec,auto,seed)=>{fing.length=0;seedRng(seed||11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
 window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.width=W+'px';wrap.style.height=H+'px';hudC.width=W;hudC.height=H;scale=o.scale||1;E.resize(W,H,scale);}
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
