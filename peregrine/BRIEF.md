@@ -10,7 +10,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## What James is after
 
-"Grand Theft Auto style ... really bring me into the action", "I want to feel like I'm in that world". After round 1: "still feels way too top down". After round 3 (29 Dec, 23:26): "Good, better ... heading in the right direction", but "pretty hard to target ... needs a lot of refinement", and "could we improve the controls further and should we keep auto fire?" The target is the picture he picked on 29 Dec (`mocks/10-closer-look.jpg`, left): a camera about 21 m behind a ship that fills the screen's width, a few metres off the ground, walls towering close on both sides.
+"Grand Theft Auto style ... really bring me into the action", "I want to feel like I'm in that world". After round 1: "still feels way too top down". After round 3 (29 Dec, 23:26): "Good, better ... heading in the right direction", but "pretty hard to target ... needs a lot of refinement" (scouts too small and quick, the ship too slow to line up, shots not landing: "all of the above"), and "could we improve the controls further and should we keep auto fire?" The target is the picture he picked on 29 Dec (`mocks/10-closer-look.jpg`, left): a camera about 21 m behind a ship that fills the screen's width, a few metres off the ground, walls towering close on both sides.
 
 ## His rules (on top of the command centre's)
 
@@ -51,7 +51,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 ## Queue ("James" marks what needs him)
 
 1. Running: targeting (branch `peregrine-aim`): a wide aiming zone with a lock that is seen, scouts seen sooner and in front for longer, hits that are felt, and a GUNS switch on the pause screen (ALWAYS or ON LOCK) for him to try. Target: a casual thumb brings down 8 of 12 scouts.
-2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction. Taken as approved (STATUS, 23:26); he was told one word stops it.
+2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction; and steering that answers the thumb about twice as fast. Taken as approved (STATUS, 23:26); he was told one word stops it.
 3. Running: rock polish toward the picture he picked (branch `peregrine-rock2`).
 4. Next, once 1 and 3 are merged: the closer look, canyon half: taller, closer walls with the floor about 6 wingspans at the fights, Sun higher, gates and enemy paths cleared again.
 5. Round 4 to the page when 1 to 4 are merged and checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
@@ -65,7 +65,6 @@ An original shooter for James's family games site, on a phone held upright. You 
 ## Waiting on James
 
 - Which way the guns should fire, once round 4 lets him try both: ALWAYS or ON LOCK.
-- What made targeting hard for him (asked 29 Dec, 23:40): scouts too small and quick, the ship slow to line up, or shots not landing.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
