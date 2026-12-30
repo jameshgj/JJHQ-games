@@ -175,8 +175,11 @@ const PINCH=[2050,3150,3720];                                   // where the wal
 // D: how deep we are (0 mare, 1 canyon).  c: where the middle of the floor is.  w: half the floor's width.
 // The chase level is a second, much bigger canyon built to the size of the ship (13.2 m across): a floor about 105 m wide, walls about 85 m high.  G.big says which is in the strip.
 const PINCH2=[2050,3300,3820];
+// MOCK-UP ONLY, off: taller canyons for the board of 29 December.  0 is the canyon in the build.  Set by window.__canyon(n) (peregrine/mocks/canyon_options.mjs) and by nothing else.
+// 1: walls about 135 m, same floor.  2: walls about 150 m, the floor cut to about 62 m, fallen beds heaped along both sides.  Not cleared for the enemies' paths, and in 2 not for the gates.
+let CANYON=0;
 function bigCanyon(s){ const D=smooth(860,1500,s)*(1-.45*smooth(4300,4900,s)),m=smooth(1150,1800,s);
-  let w=52+5*Math.sin(s/190+2)+40*smooth(4350,4900,s);for(const p of PINCH2)w-=(w-23)*Math.exp(-(((s-p)/105)**2));
+  let w=(CANYON===2?31+3*Math.sin(s/190+2):52+5*Math.sin(s/190+2))+40*smooth(4350,4900,s);for(const p of PINCH2)w-=(w-23)*Math.exp(-(((s-p)/105)**2));
   return {D,c:m*(38*Math.sin(s/310)+15*Math.sin(s/137+1.3)),w}; }
 function canyonAt(s){ if(G.big)return bigCanyon(s);const D=smooth(820,1320,s)*(1-.55*smooth(4150,4520,s)),m=smooth(1150,1750,s)*(1-smooth(3950,4300,s));
   let w=17+3*Math.sin(s/131+2)+70*smooth(4150,4520,s);for(const p of PINCH)w-=6*Math.exp(-(((s-p)/55)**2));
@@ -223,7 +226,13 @@ for(const g of GATES){g.len=31;g.x=bigCanyon(g.s).c+g.off;BIG.push([g.s,g.off,[[
 function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;for(const k of big?BIG:SMALL)STACKS.push(big?[k[0],k[1],14,20,0,0,0,undefined,-9,undefined,k[2]]:k.slice(0,4));CQ.clear();TRK.dirty=true; }      // two worlds, one strip: the next buildTrack() makes the other one
 // The big canyon's own ground: a V, not a slot.  Rubble lies against each side at 32 to 35 degrees; near the top the lava beds it fell from stand out as two broken ledges,
 // each a cliff 12 to 18 m high with bites out of it; above them the plain.  e: metres beyond the edge of the floor.  Gives where the ledges are too, so blocks can be set on them.
-function wallShape(e,s,sd){ const u=e+6+9*(vn(s*.013+sd*40,3)-.5)+4*(vn(s*.045+sd*7,8)-.5),t=.62+.08*vn(s*.02+sd*17,5),foot=v=>t*(v-6*(1-Math.exp(-v/6)));
+function tallShape(e,s,sd){ const N=(k,q,a)=>a*2*(vn(s*k+sd*q,q)-.5),u=e+6+N(.013,40,4)+N(.045,7,2),t=.68+.06*N(.02,17,1),foot=v=>v<=0?0:t*(v-6*(1-Math.exp(-v/6))),st=(a,b)=>smooth(a,b,u);
+  let u0=0,h0=0;if(CANYON===2){ const S1=(20+N(.017,5,7))*(hsh(Math.floor(s/19),sd+5)>.8?.45:1),S2=17+N(.02,9,6),a=3+N(.09,3,2.5),b=a+13+N(.07,13,4);h0=S1*st(a,a+4)+S2*st(b,b+5);u0=b+8; }                    // the heaped beds at the foot, two broken steps
+  const F=CANYON===2?56:80,u1=u0+F/t+6+N(.05,31,4)+(hsh(Math.floor(s/13),sd+3)>.62?4:0),L1=24+N(.012,3,4),u2=u1+13+N(.06,23,4)+(hsh(Math.floor(s/17),sd+9)>.6?4:0),L2=26+N(.012,13,4);
+  if(u<=0)return {h:0,e1:0,e2:0,z1:0,z2:0};const sh=v=>.42*Math.max(0,v-u1-4),top=foot(u1-u0)+(CANYON===2?37:0);let h=h0+foot(Math.min(u,u1)-u0);
+  if(u>u1)h+=L1*st(u1,u1+4)+sh(Math.min(u,u2));if(u>u2)h+=L2*st(u2,u2+4)+Math.min(Math.max(0,u-u2-4)*.10,16);
+  return {h,e1:u1-u+e,e2:u2-u+e,z1:top+L1,z2:top+L1+sh(u2)+L2}; }
+function wallShape(e,s,sd){ if(CANYON)return tallShape(e,s,sd);const u=e+6+9*(vn(s*.013+sd*40,3)-.5)+4*(vn(s*.045+sd*7,8)-.5),t=.62+.08*vn(s*.02+sd*17,5),foot=v=>t*(v-6*(1-Math.exp(-v/6)));
   const u1=(43+8*vn(s*.007+sd*5,2))/t+6+8*(vn(s*.05+sd*31,1)-.5)+(hsh(Math.floor(s/13),sd+3)>.62?3.5:0),L1=13+5*vn(s*.012+sd*3,6),b=4+4*vn(s*.02+sd*11,9),L2=12+4*vn(s*.012+sd*13,4),u2=u1+3+b+6*(vn(s*.06+sd*23,7)-.5)+(hsh(Math.floor(s/17),sd+9)>.6?3:0);
   if(u<=0)return {h:0,e1:0,e2:0,z1:0,z2:0};
   const h1=foot(u1),a=u-u1,c=u-u2;let h=foot(Math.min(u,u1));if(a>0)h+=L1*smooth(0,3,a)+.42*Math.max(0,Math.min(u,u2)-u1-3);if(c>0)h+=L2*smooth(0,3,c)+Math.min(Math.max(0,c-3)*.10,16);
@@ -274,6 +283,8 @@ function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();let a=20261;const 
         const c1=canyonAt(s-6),c2=canyonAt(s+6),along=Math.atan2(12,(c2.c+sg*c2.w)-(c1.c+sg*c1.w))*57.3;                                                                                              // the broken ends of the beds: the kit's outcrop laid along the ledge
         if(Math.abs(x)<248)setBlock(kit,x,s,size,along+(sd?0:180)+(r()-.5)*26,{lean:0,z:top-size*T+(3.2*r()-.6)*q.D,tilt:[(r()-.5)*.08,(r()-.5)*.08]}); }
       s+=size*(.66+.62*r()*r()); } }
+  if(CANYON===2)for(let s=1100;s<4500;s+=15+9*r())for(const sg of [-1,1]){ const q=canyonAt(s),y=s+6*r();if(q.D<.4)continue;const put=(e,z,kit)=>{const x=q.c+sg*(q.w+e);if(!gate(x,y,z))setBlock(kit,x,y,z,r()*360);};     // mock-up only: giant blocks crowding the sides
+    put(1+7*r(),17+13*r(),pick('aabcd'));if(r()<.7)put(-7+5*r(),5+6*r(),pick('abde'));if(r()<.5)put(15+6*r(),14+12*r(),pick('abd')); }
   ROCKS.list.sort((p,q)=>p.s-q.s); }
 function heightAt(x,s,rv){ if(G.big)return bigHeight(x,s);const q=canyonAt(s);let h=0;                          // rv: the version that is drawn, where a standing block is only a low heap for its picture to stand on
   if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w,sd=dx<0?0:1;
@@ -303,7 +314,7 @@ const SKY8=[0,1,2,3,4,5,6,7].map(a=>[Math.cos(a*.7854),Math.sin(a*.7854)]);
 // the engine draws the rock's own shadow sharply near you, and uses this coarse one only far off.
 function shadeRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,big=G.big,H=TRK.H,Hr=TRK.Hr,C=big?Hr:H,az=SUN.az*Math.PI/180,sx=Math.sin(az),sy=Math.cos(az),tn=Math.tan(SUN.el*Math.PI/180);
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const c=j*w+i,h0=C[c];let e=-9,er=-9;                                              // walk toward the sun: does rock stand in the way?
-    for(let t=2.2;t<125;t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;const n=jj*w+ii,z=h0+t*tn;if(H[n]-z>er){er=H[n]-z;if(C[n]-z>e)e=C[n]-z;} if(e>1.6)break; }      // e: how far the ground's own shadow line stands above this cell, so its edge can be soft instead of stepping from cell to cell
+    for(let t=2.2;t<(CANYON?300:125);t+=2.2){ const ii=Math.round(i+sx*t/m),jj=Math.round(j+sy*t/m);if(ii<0||ii>=w||jj<0||jj>=l)break;const n=jj*w+ii,z=h0+t*tn;if(H[n]-z>er){er=H[n]-z;if(C[n]-z>e)e=C[n]-z;} if(e>1.6)break; }      // e: how far the ground's own shadow line stands above this cell, so its edge can be soft instead of stepping from cell to cell
     const lit=big?1-smooth(-.5,1.5,e):e>.5?0:1,rock=er>.5?0:1;
     let up=0;for(let a=0;a<8;a++){ const dx=SKY8[a][0],dy=SKY8[a][1];let k=0;                                              // and how much open sky does it see?  Eight ways round, out to 62 m
       for(let r=1;r<32;r+=r<3?1:r<7?2:r<15?8:16){const ii=i+Math.round(dx*r),jj=j+Math.round(dy*r);if(ii<0||ii>=w||jj<0||jj>=l)break;const q=((big?H:Hr)[jj*w+ii]-Hr[c])/(r*m);if(q>k)k=q;}
@@ -1179,6 +1190,7 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
-window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3};window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,floorH,GATES,setWorld,ROCKS,blockTop,groundAt};window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
+window.__canyon=n=>{CANYON=n|0;CQ.clear();TRK.dirty=true;for(const g of GATES)g.x=canyonAt(g.s).c+g.off;return CANYON;};       // mock-up only: the next __fly() builds it
+window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3};window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt};window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
