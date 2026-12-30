@@ -101,7 +101,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
-function reset(){ setWorld(!!G.fly);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.toastT=0;G.ban=null;G.banT=0;G.told={};
+function reset(){ setWorld(!!G.fly);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.toastT=0;G.note=null;G.busyT=-9;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:G.fly?CRUISE:A,ta:G.fly?CRUISE:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,dr:0,md:0,dl:0,dive:false,air:undefined,cu:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0,qx:0,qa:0,pxX:0,pxY:0,pxV:0});G.encI=G.enc=G.took=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null;LUMP.clear();if(G.fly)G.hero.z=baseAt(TS())+CRUISE; }
 
@@ -111,7 +111,12 @@ function spark(x,y,z,vx,vy,vz,life,w,r,g,b,gain,glint){G.sp.push({x,y,z,vx,vy,vz
 function pop(x,y,z,text,big){G.pops.push({x,y,z,text,t:0,big:!!big});}
 function toast(text,dur){G.toast=text;G.toastT=dur||3.5;}
 function banner(text){G.ban=text;G.banT=1.8;}
-function tell(key,text){ if(G.told[key])return;G.told[key]=1;toast(text,5); }
+function tell(key,text,any){ if(G.told[key]||G.fly&&G.note&&(any||G.note.on))return;if(G.fly){if(G.note&&G.note.any)G.told[G.note.key]=0;G.note={key,text,any,t:0,on:false};}else toast(text,5);G.told[key]=1; }
+// In the chase view a note waits for a quiet beat: no scout within 400 m ahead or behind and about 3 s to read it before the next flight is that near or the next gap calls, not in a squeeze or at a gap, 2 s since the last hit or kill.  One waits at a time, 15 s at most; a fight that begins sends it away.  any: true at any time, so if it was dropped it may be told later
+function quiet(s){ return !G.fo.some(e=>Math.abs(e.s-s)<400)&&!(DEEP.on?DEEP.runs.some(r=>r[3]==='squeeze'&&s>r[0]&&s<r[1]):PINCH.some(p=>Math.abs(s-p)<110))&&!G.hint&&!G.dmg&&G.t-Math.max(G.busyT,...Object.values(G.partT).filter(t=>t<=G.t))>=2; }
+function notes(dt,s){ const n=G.note;if(!n)return;n.t+=dt;const q=quiet(s);
+  if(n.on){if(G.toast!==n.text||G.toastT<=0)G.note=null;else if(!q)G.toastT=Math.min(G.toastT,.5);return;}
+  if(q&&!G.cap&&!(G.toastT>0)&&!ENC.slice(G.encI).some(e=>s<e.by&&s>e.s-(e.kind==='rear'?3:1.7)*SCROLL)&&!GATES.some(g=>!g.done&&g.s-g.len/2-s<290+3*SCROLL)){n.on=true;toast(n.text,5);}else if(n.t>15){G.note=null;if(n.any)G.told[n.key]=0;} }
 // a hit in vacuum: no fireball and no smoke. A flash, a thin fast shell of gas, fragments that keep going and fall slowly.
 function boom(x,y,z,s){
   flash(x,y,z,9*s,10,.26,2,1,.82,.52,3.6);
@@ -804,9 +809,9 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
   patchWork();flyFoes(dt);flyBolts(dt);
   for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=30*dt;if(p.y<-30){G.pk.splice(i,1);continue;}
     const dx=h.x-p.x,dy=h.y-p.y,dz=h.z-p.z,d=Math.hypot(dx,dy,dz);if(h.alive&&d<16){p.x+=dx*dt*3;p.z+=dz*dt*3;}if(h.alive&&d<6){G.pk.splice(i,1);applyCap(p.k);} }
-  effects(dt);
-  if(G.t>8.2&&!G.fo.length)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it sits on the horizon, rising and sinking a little each month.');
-  if(G.t>22)tell('edge','On the Moon only thrust holds you up. On your side it cannot, so you sink: slowly, at one-sixth of Earth gravity.');
+  effects(dt);notes(dt,s);
+  if(G.t>.3)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it sits on the horizon.',true);
+  if(G.t>22)tell('edge','On the Moon only thrust holds you up. On your side it cannot, so you sink: slowly, at one-sixth of Earth gravity.',true);
   if(h.alive&&!G.endT&&s>LEVEL){G.endT=G.t+.6;Music.stop(2.5);}
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);} }
 // each wing carries its own gun; the bolts go where the nose points
@@ -900,7 +905,7 @@ function foeFlight(kind){ const s=TS(),SL=FLIGHTS[kind];G.enc=(G.enc||0)+1;
     e.u=[0,0,1];G.fo.push(e); });
   caption({pass:'ahead',buzz:'first',low:'low',drop:'high',rear:'six'}[kind]); }
 const CAPT={first:['BANDITS AHEAD','Two scouts, head-on',[1,.62,.25]],low:['BANDITS LOW','Two, weaving down the canyon at you',[1,.62,.25]],six:['BANDITS BEHIND','Over the rim and diving: watch the red marks',[1,.36,.28]],ahead:['BANDITS AHEAD','Three scouts, head-on',[1,.62,.25]],behind:['BEHIND YOU: BREAK','Swing hard to one side before they fire',[1,.36,.28]],shot:['IT OVERSHOT','It is in front of you now: shoot',[.47,1,.67]],short:['ONE CAME OUT SHORT','It is in front of you: shoot',[.47,1,.67]],high:['BANDITS HIGH','They roll over and pull down at you',[1,.62,.25]],turn:['THEY ARE TURNING','One pulls up ahead of you, two behind: Immelmanns',[1,.62,.25]]};
-function caption(k,dur){ if(k!=='behind'&&G.told['c_'+k])return;const first=!G.told['c_'+k];G.told['c_'+k]=1;G.cap={k,t:0,dur:dur||(first?2.6:1.5),first}; }
+function caption(k,dur){ if(k!=='behind'&&G.told['c_'+k]||k!=='behind'&&k!=='six'&&!quiet(TS()))return;const first=!G.told['c_'+k];G.told['c_'+k]=1;G.cap={k,t:0,dur:dur||(first?2.6:1.5),first}; }
 // The nearest clear lane to the one it wants, from where it is to 235 m on.  dir: which way it flies along the canyon.
 function foeLane(e,want,z1,dir){ const m=e.v[0]/Math.max(30,Math.abs(e.v[1])),L0=45,xs=e.x+m*L0;                                                                            // m: the way it is already sliding, which it cannot undo until it has rolled, about 45 m on
   const bad=X=>{ for(let d=6;d<=(DEEP.on&&e.st==='jink'?170:235);d+=8){ const q=d-L0,k=Math.exp(-q/42),x=q<0?e.x+m*d:X+(xs-X)*(1+q/42)*k+m*q*k,z=z1<e.z?e.z+(z1-e.z)*Math.min(1,d/80):e.z;for(const o of DEEP.on?[-9.5,-5,0,5,9.5]:[-12,-6,0,6,12])if(floorH(x+o,e.s+dir*d)>z-8)return true; }return false; };
@@ -974,10 +979,10 @@ function foeStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);let f=v3.
   const sp=v3.len(e.v),th=clamp((e.vt-sp)*2,-25,25);e.v=v3.add(e.v,v3.mul(v3.add(a,v3.mul(f,th)),dt));
   e.x+=e.v[0]*dt;e.s+=e.v[1]*dt;e.z+=e.v[2]*dt;f=v3.unit(e.v);e.u=v3.unit(v3.sub(e.u,v3.mul(f,v3.dot(e.u,f))));
   if(e.gun>0&&G.hero.alive&&(e.rt-=dt)<=0){e.gun--;e.rt+=e.st==='in'?.09:.075;foeRound(e,(e.st==='in'?({buzz:12,low:12,drop:12,pass:10}[e.kind]):.6)+(G.t-(e.hitT||-9)<.6?9:0));} }                                                 // being hit spoils its aim
-function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;G.hurtT=G.t;                                                                        // shield cells first, then the hull
+function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;G.hurtT=G.busyT=G.t;                                                                        // shield cells first, then the hull
   if(G.shield>0){ G.shield--;G.inv=.45;G.shFl=.5;G.shake=Math.max(G.shake,.2);Snd.shield(G.shield===0);if(G.shield===0){toast('SHIELD DOWN. The next hits reach the hull.',2.4);flash(h.x,h.y,h.z,16,26,.5,3,.4,.8,1,2.2);} }
   else{G.inv=.6;h.invH=0;hullHit(why,p,0);} }
-function foeDown(e){ const y=e.s-TS();G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+9,'SCOUT DOWN +'+pts,true);const z_=clamp(y/220,.45,1);boom(e.x,y,e.z,2.1*z_);flash(e.x,y,e.z,20*z_,70*z_,.45,3,1,.72,.35,1.5*z_);                       // close by it is smaller, so it does not hide the next one
+function foeDown(e){ const y=e.s-TS();G.busyT=G.t;G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+9,'SCOUT DOWN +'+pts,true);const z_=clamp(y/220,.45,1);boom(e.x,y,e.z,2.1*z_);flash(e.x,y,e.z,20*z_,70*z_,.45,3,1,.72,.35,1.5*z_);                       // close by it is smaller, so it does not hide the next one
   flash(e.x,y,e.z,10+y*.05,4,.16,1,1,.95,.8,3);for(let i=0;i<14;i++)spark(e.x,y,e.z,R(-45,45),e.v[1]*.5-SCROLL+R(-40,40),R(-20,45),R(.7,1.7),.3,1,R(.5,.8),.3,R(2,4));Snd.kill();G.shake=Math.max(G.shake,.24); }
 function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
   if(!(G.hurtT<=G.t))G.hurtT=-9;if(h.alive&&G.shield<3&&G.t-G.hurtT>6){G.shield++;G.hurtT=G.t-3;G.shFl=.3;Snd.pick();tell('regen','Shield cells come back when nothing has hit you for a few seconds.');}   // level one is forgiving: a cell returns after six seconds without a hit, then one every three (rock damage is not shielded and does not come back)
