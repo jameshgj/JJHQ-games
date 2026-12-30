@@ -52,7 +52,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 1. The closer look: James (board sent 20:45, `mocks/10-closer-look.jpg`). On yes: build it, floor about 6 wingspans at the fights, re-clear enemy paths and gates, scale the camera's sidestep to its distance, retune the ground ring for a 5 m cruise.
 2. Running: rock polish toward the picture he picked (flat faces, sharp edges, massive beds, no black patches), tried in today's canyon and in the tall, close one.
-3. Running: power-ups in the chase view, after the agreed mock-ups (capsules from downed scouts, add-ons you can see on the ship, feedback on the HUD).
+3. Next: power-ups in the chase view, after the agreed mock-ups (capsules from downed scouts, add-ons you can see on the ship, feedback on the HUD).
 4. Peregrine loads `toolkit/post/post.js` in place of its own copy (the swap is proven picture for picture).
 5. Flight recorder on: James (one sign-in), then declare `db`.
 6. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
