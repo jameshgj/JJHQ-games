@@ -8,10 +8,11 @@ Written by the game chat on 2026-12-30 from the design, not from the code. It is
 - F2. Lifting the finger leaves the ship where it is. A finger held still gives a ship that holds still: no drift and no wobble.
 - F3. Left and right move the ship left and right; up the screen climbs, down the screen dives. The whole ship stays on the screen and inside the canyon whatever the finger does, including a drag that runs off the edge of the screen.
 - F4. A second finger, held anywhere, rolls the ship onto its side for as long as it is held. Lifting it levels the ship within a second.
-- F5. Fingers may come and go in any order. If the first finger lifts while the second is still down, the roll ends and the finger that is left steers from where the ship is, with no jump. A third finger changes nothing.
+- F5. Fingers may come and go in any order, and the ship never jumps when one goes down or comes up. The rule: of the fingers on the picture, the one that has been down longest steers, and the roll is on for as long as two or more are down. So if the first finger lifts while a second is still down, the roll ends and that finger steers from where the ship is. A third finger changes nothing while two others are down.
 - F6. A touch the system takes away (`pointercancel`) counts as a lift.
 - F7. A touch that starts on a button never steers. A steering drag that passes over the pause button does not pause.
 - F8. No gesture scrolls, zooms or selects anything, or opens a menu: not a double tap, a pinch, a long press or a drag in from the edge.
+- F9. A finger on the picture arms the guns, whichever finger it is. Armed, they fire all the time on ALWAYS, and only while the green brackets hold a target (or a rock is in the way) on ON LOCK. With no finger down they are silent.
 
 ## Start, pause and the switches
 
