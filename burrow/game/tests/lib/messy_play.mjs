@@ -78,12 +78,13 @@ export async function glideAll(p, each) {
   throw new Gone('could not give all ten a glider');
 }
 // then the dig a little left of the spot, about x 248
-export async function digLeft(p) {
-  const id = await when(p, 'L.find((b) => b.state === "walk" && b.y > 280 && b.y < 330 && b.x >= 245.5 && b.x <= 250.5)?.id', 60, 'a walker at about x 248 in the upper gallery', 0.05);
+export async function digAt(p, x) {
+  const id = await when(p, 'L.find((b) => b.state === "walk" && b.y > 280 && b.y < 330 && Math.abs(b.x - ' + x + ') <= 2.5)?.id', 60, 'a walker at about x ' + x + ' in the upper gallery', 0.05);
   const at = await lem(p, id);
   if (!(await giveJob(p, 'dig', id))) throw new Gone('the dig at x ' + at.x.toFixed(1) + ' was not taken (' + brief(await C.snap(p)) + ')');
   return {id, x: at.x};
 }
+export const digLeft = (p) => digAt(p, 248);
 const LOW = 'b.state === "walk" && b.y > 470 && b.y < 535';
 export async function lowerGallery(p, x, dir, what) {
   return when(p, 'L.find((b) => ' + LOW + (dir ? ' && b.dir === ' + dir : '') + ' && Math.abs(b.x - ' + x + ') < 3)?.id', 80, what ?? 'a walker at x ' + x + ' in the lower gallery', 0.05);

@@ -18,7 +18,7 @@ export const SIZES = {'360x640': [360, 640], '390x844': [390, 844], '430x932': [
 export const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export function options(extra = {}) {
-  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_next3', size: '390x844', seed: 1, ...extra};
+  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_next4', size: '390x844', seed: 1, ...extra};
   for (let i = 0; i < argv.length; i++) {
     const m = /^--([\w-]+)$/.exec(argv[i]);
     if (!m) { if (!argv[i].startsWith('--')) opt.build = argv[i]; continue; }

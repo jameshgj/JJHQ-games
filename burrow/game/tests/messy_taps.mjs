@@ -363,7 +363,7 @@ async function game(seed, {replay = false} = {}) {
     const want = downs.filter((d) => d !== 'other').length;
     const answers = S.hasAnswers ? await C.answersFrom(p, before.nAnswers) : [];
     const reset = S.name !== before.name || S.time < before.time - 0.001;
-    if (S.hasAnswers && !reset && !before.over && !S.over && !S.dom.card && answers.length !== want) await fail('T2', 'a burst of taps did not give one answer each', answers.length + ' for ' + want + ': ' + answers.map((a) => a.kind).join());
+    if (S.hasAnswers && !reset && !before.over && !S.over && !S.dom.card && !before.dom.card && answers.length !== want) await fail('T2', 'a burst of taps did not give one answer each', answers.length + ' for ' + want + ': ' + answers.map((a) => a.kind).join());
     for (const a of answers) { if (a.kind === 'give') given = true; if (['give', 'refuse', 'letGo', 'release'].includes(a.kind)) recent.set(a.id, 2); if (['give', 'refuse'].includes(a.kind) && typeof a.id !== 'number' && before.chosen) recent.set(before.chosen.id, 2); }
     await invariants(before, list);
   }
@@ -427,7 +427,7 @@ async function game(seed, {replay = false} = {}) {
     const before = S;
     const list = await C.rings(p); S = await C.snap(p);
     say('left alone for ' + (S.time - t0).toFixed(0) + ' game seconds');
-    recent.clear();
+    if (S.time - t0 >= 2) recent.clear();      // with no time gone, the 0.8 s flash on a lemming just let go is still on screen
     await invariants(before, list);
     if (how === 'over') { result = S.home >= S.need ? (S.home === S.total ? 'won all' : 'won') : 'lost'; await endCard(); }
     else if (how === 'stuck') {

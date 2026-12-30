@@ -691,6 +691,14 @@ scenario('REPLAY-a', 'level1', async () => {
   const b = await P.lem(p, d.id);
   check('REPa', 'Dig given at x ' + d.x.toFixed(0) + ' walks to the clear place and the hole goes through', end === 'through', end + ', digger ' + JSON.stringify(b) + ', line ' + line(await S(p)));
 });
+for (const [tag, x, where] of [['REPLAY-e', 230, 'over the ice patch'], ['REPLAY-f', 218, 'near the left end of the window']]) scenario(tag, 'level1', async () => {
+  const p = await open('level1');
+  await P.glideAll(p);
+  const d = await P.digAt(p, x);
+  const end = await C.until(p, 'G.lems[' + d.id + '].state === "fall" && G.lems[' + d.id + '].y > 320 ? "through" : /cannot be dug/.test(G.say) || !G.lems[' + d.id + '].alive ? "stopped" : null', 40, 0.1);
+  const b = await P.lem(p, d.id);
+  check('REPa', 'Dig given at x ' + d.x.toFixed(0) + ' (' + where + ') walks to the shaft and goes through', end === 'through' && Math.abs(b.x - 262) < 12, end + ', digger ' + JSON.stringify(b) + ', line ' + line(await S(p)));
+});
 scenario('REPLAY-b', 'level1', async () => {
   const p = await open('level1');
   const g = await P.boxIn(p);
@@ -760,7 +768,7 @@ scenario('REPLAY-d', 'level1', async () => {
 
 // ------------------------------------------------------------------ run
 const started = Date.now();
-for (const sc of SCENARIOS) {
+for (const sc of [...SCENARIOS].sort((a, b) => (b.level === 'level1') - (a.level === 'level1'))) {      // First Snow first
   if (only && !only.some((o) => sc.tag === o || sc.tag.startsWith(o + '-') || sc.tag.replace(/[a-z]$/, '') === o)) continue;
   if (opt.level && sc.level !== opt.level && !['A1', 'D1'].includes(sc.tag)) continue;
   pages = [];

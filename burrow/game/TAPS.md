@@ -134,3 +134,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 - 2.1 (22:45 on 29 Dec), from the tester's questions: G2 comes before L1 and L3 when the chosen guard is as near as
   anyone; L4 comes before J1 to J3 while a lemming is chosen and leaves the job in hand alone; G1 shows only its
   own line; `__qaStep` seconds are seconds on the player's watch.
+
+- Open points for the next version (found by the tester on 30 Dec; the page's present behaviour was accepted for now):
+  (a) a job button with none left, tapped while a lemming is chosen and another job is in hand: J4 or L4? Today J4's line shows.
+  (b) the level arrows wrap round at the first and last level. (c) A tap on a card's shade is answered `ignored`; T2 should say so.
+  (d) Job buttons while the leave card is up are answered `button` and do nothing. (e) A Dig given on ice is taken and spent,
+  with the line "Ice and stone cannot be dug.": it should be refused without spending the job.
