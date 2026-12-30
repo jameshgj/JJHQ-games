@@ -9,11 +9,11 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.
 await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 const cdp=await p.createCDPSession(),touch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:q[2]??i}))});
-const get=()=>p.evaluate(()=>{const G=__game,h=G.hero;return {mode:G.mode,fly:G.fly,t:+G.t.toFixed(2),x:+h.x.toFixed(2),a:+h.a.toFixed(2),roll:Math.round(h.roll),va:+h.va.toFixed(2),fired:G.fired,edge:G.edge,alive:h.alive};});
+const get=()=>p.evaluate(()=>{const G=__game,h=G.hero;return {mode:G.mode,fly:G.fly,t:+G.t.toFixed(2),x:+h.x.toFixed(2),a:+h.a.toFixed(2),ta:+h.ta.toFixed(2),roll:Math.round(h.roll),va:+h.va.toFixed(2),fired:G.fired,edge:G.edge,alive:h.alive};});
 const until=async sec=>{const t=(await get()).t+sec;await p.waitForFunction(t=>__game.t>=t||!__game.hero.alive,{timeout:120000,polling:50},t);};       // game seconds: the headless page runs slower than the clock
 // 1. real touches, on open ground
 await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.2');const s0=await get();say('main button starts the chase view',s0.fly&&await p.evaluate('__game.view')==='chase',s0);
-await touch('touchStart',[[120,600]]);await until(.2);const j=await get();say('no jump to the finger',Math.abs(j.x-s0.x)<.5&&Math.abs(j.a-s0.a)<.5,j);
+await touch('touchStart',[[120,600]]);await until(.2);const j=await get();say('no jump to the finger',Math.abs(j.x-s0.x)<.5&&Math.abs(j.ta-s0.ta)<.5&&Math.abs(j.va)<6,j);      // the height asked for: down low the ship itself rides over the lumps
 await p.evaluate(()=>{window.__peak=0;const f=()=>{window.__peak=Math.max(window.__peak,__game.hero.roll);requestAnimationFrame(f);};f();});for(let i=1;i<=8;i++)await touch('touchMove',[[120+i*9,600]]);await until(.6);const r=await get(),peak=await p.evaluate('Math.round(window.__peak)');
 say('drag right moves right and banks right',r.x-j.x>3&&peak>12&&peak<65,{from:j.x,to:r.x,peakBank:peak});say('fires while held',r.fired>0,{fired:r.fired});
 for(let i=1;i<=8;i++)await touch('touchMove',[[192,600-i*10]]);await until(.8);const u=await get();say('drag up climbs',u.a-r.a>3,{from:r.a,to:u.a});
