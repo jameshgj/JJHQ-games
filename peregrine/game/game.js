@@ -178,7 +178,7 @@ const PINCH2=[2050,3300,3420];                                  // the third was
 // ---- THE DEEP CANYON, behind a switch: #canyon=deep in the address, window.__canyon('deep') in tests.  Everything that belongs to it alone is named DEEP or deep...; with the switch off nothing here is used.
 // The stretches, in metres along the level: from, to, width of the clear floor.  Between two rows the walls move in or out.  Wide ones are for fights, narrow ones ("squeeze") are for flying.
 // The enemies' timetable is to be fitted to this table.  The shape is invented for the game: no canyon on the Moon is known to be this narrow and steep (reference/hadley-rille.md).
-const DEEP={on:/canyon=deep/.test(location.hash),front:905,ceil:55,fill:1.6,sun:{az:-152,el:40},
+const DEEP={on:/canyon=deep/.test(location.hash),front:905,ceil:55,fill:1.6,sun:{az:-155,el:42},
   runs:[[880,985,60,'mouth'],[1020,1420,80,'wide'],[1465,1625,50,'squeeze'],[1665,2085,80,'wide'],[2125,2345,50,'squeeze'],[2385,2885,80,'wide'],[2925,3165,50,'squeeze'],[3205,3705,80,'wide'],[3745,3945,50,'squeeze'],[3985,4485,80,'wide'],[4525,4685,50,'squeeze'],[4725,5480,82,'wide']]};
 function deepCanyon(s){ const Q=DEEP.runs;let w=Q[0][2];for(let i=0;i<Q.length;i++){const q=Q[i],n=Q[i+1];w=q[2];if(!n||s<=q[1])break;if(s<n[0]){w=q[2]+(n[2]-q[2])*smooth(q[1],n[0],s);break;}}
   const m=smooth(1130,1700,s);return {D:smooth(DEEP.front-15,DEEP.front+60,s),c:m*(42*Math.sin(s/305)+17*Math.sin(s/134+1.3)),w:w/2}; }
@@ -241,10 +241,10 @@ function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;f
 // The big canyon's own ground: a V, not a slot.  Rubble lies against each side at 32 to 35 degrees; near the top the lava beds it fell from stand out as two broken ledges,
 // each a cliff 12 to 18 m high with bites out of it; above them the plain.  e: metres beyond the edge of the floor.  Gives where the ledges are too, so blocks can be set on them.
 // The deep canyon's ground under its rock: five great steps, each about 29 m high, with a narrow shelf between.  Almost none of it is seen: the blocks of buildDeep stand on the shelves and in front of the steps.
-const deepStep=(k,s,sd)=>1+12*k+(k?3.6:1.4)*2*(vn(s*.016+sd*40+k*17,k*3+4)-.5)+(k?2.4:1.2)*2*(vn(s*.05+sd*9+k*11,k*5+2)-.5),deepTall=(s,sd)=>29*(1+.26*(vn(s*.0085+sd*31,6)-.5));      // where the foot of the k-th row of blocks is, metres beyond the floor's edge; how high a step is
+const deepStep=(k,s,sd)=>12*k-(k?0:1)+(k?3.6:1.4)*2*(vn(s*.016+sd*40+k*17,k*3+4)-.5)+(k?2.4:1.2)*2*(vn(s*.05+sd*9+k*11,k*5+2)-.5),deepTall=(s,sd)=>29*(1+.26*(vn(s*.0085+sd*31,6)-.5));      // where the foot of the k-th row of blocks is, metres beyond the floor's edge; how high a step is
 const deepFront=x=>DEEP.front+26*(vn(x*.012+3,2)-.5)+.10*Math.abs(x);                          // the canyon begins in a cliff that stands right across the plain
 function deepHeight(x,s){ const q=deepCanyon(s),dx=x-q.c,sd=dx<0?0:1,a=Math.abs(dx)-q.w,b=s-deepFront(x),e=Math.min(a,b);if(e<-6)return 0;const t=a<b?s:x+3000,H=deepTall(t,sd);let h=.42*Math.max(0,Math.min(e+5,11))*smooth(-6,0,e);
-  for(let k=0;k<5;k++){const E0=deepStep(k,t,sd)+15;h+=H*smooth(E0,E0+4.5,e)+.10*clamp(e-E0-4,0,8);}return h+clamp(e-70,0,60)*.10+(e>0?1.6*(fbm2(x*.09,s*.09)-.5)*Math.min(1,e/6):0); }
+  for(let k=0;k<5;k++){const E0=deepStep(k+1,t,sd)-3.5;h+=H*smooth(E0,E0+4.5,e)+.10*clamp(e-E0-4,0,8);}return h+clamp(e-70,0,60)*.10+(e>0?1.6*(fbm2(x*.09,s*.09)-.5)*Math.min(1,e/6):0); }
 function wallShape(e,s,sd){ const u=e+6+9*(vn(s*.013+sd*40,3)-.5)+4*(vn(s*.045+sd*7,8)-.5),t=.62+.08*vn(s*.02+sd*17,5),foot=v=>t*(v-6*(1-Math.exp(-v/6)));
   const u1=(43+8*vn(s*.007+sd*5,2))/t+6+8*(vn(s*.05+sd*31,1)-.5)+(hsh(Math.floor(s/13),sd+3)>.62?3.5:0),L1=13+5*vn(s*.012+sd*3,6),b=4+4*vn(s*.02+sd*11,9),L2=12+4*vn(s*.012+sd*13,4),u2=u1+3+b+6*(vn(s*.06+sd*23,7)-.5)+(hsh(Math.floor(s/17),sd+9)>.6?3:0);
   if(u<=0)return {h:0,e1:0,e2:0,z1:0,z2:0};
@@ -272,11 +272,13 @@ function mapBlock(b,to,cell){ const M=E.mesh[b.kit],m=b.m,V=M.V,lod=M.lods[0],I=
   for(let k=0;k<lod[1];k+=3){ const a=I[k]*3,c=I[k+1]*3,e=I[k+2]*3,ax=(P[a]-x0)/d,ay=(P[a+1]-s0)/d,bx=(P[c]-x0)/d,by=(P[c+1]-s0)/d,cx=(P[e]-x0)/d,cy=(P[e+1]-s0)/d,D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(D<1e-6)continue;            // faces that look down add nothing
     for(let j=Math.max(0,Math.ceil(Math.min(ay,by,cy)));j<=Math.max(ay,by,cy)&&j<l;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));i<=Math.max(ax,bx,cx)&&i<w;i++){
       const u=((i-ax)*(cy-ay)-(cx-ax)*(j-ay))/D,v=((bx-ax)*(j-ay)-(i-ax)*(by-ay))/D;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const z=P[a+2]+u*(P[c+2]-P[a+2])+v*(P[e+2]-P[a+2]);if(z>Z[j*w+i]){Z[j*w+i]=z;if(z>top)top=z;} } }
+  if(DEEP.on)for(let i=0;i<lod[1];i++){const a=I[i]*3,j=Math.round((P[a+1]-s0)/d)*w+Math.round((P[a]-x0)/d);if(P[a+2]>Z[j])Z[j]=P[a+2];}                                                    // a sharp corner between two points of a coarser map is not lost
   const q2=b.wall?{of:b}:b;Object.assign(q2,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(q2.s0/16);j<=Math.floor(q2.s1/16);j++){let a=to.get(j);if(!a)to.set(j,a=[]);a.push(q2);} }
 function unmap(b){ for(const a of ROCKS.near.values()){const i=a.indexOf(b);if(i>=0)a.splice(i,1);} }
 // top of the highest block over this spot, in strip heights (rel: the low hills under each block's middle, which the block does not follow), or -99
 function blockTop(x,s,flat,of){ const a=(of||ROCKS.near).get(Math.floor(s/16));if(!a)return -99;let h=-99,r=null;
   for(const b of a){ if(x<=b.x0||x>=b.x1||s<=b.s0||s>=b.s1||b.top+4<h)continue;const u=(x-b.x0)/b.d,v=(s-b.s0)/b.d,i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*b.w+i,Z=b.Z;let z=(Z[k]*(1-fu)+Z[k+1]*fu)*(1-fv)+(Z[k+b.w]*(1-fu)+Z[k+b.w+1]*fu)*fv;
+    if(b.size&&DEEP.on){const lo=b.z0-.5*b.size;if(Z[k]<lo||Z[k+1]<lo||Z[k+b.w]<lo||Z[k+b.w+1]<lo){z=Z[k+(fu>.5?1:0)+(fv>.5?b.w:0)];if(z<lo)continue;}}                                                                   // at a block's rim: the nearest point, on it or off it, so that a cliff stays a cliff
     if(!flat){if(r===null)r=relief(x,s);z+=(b.of||b).rel-r;}if(z>h)h=z; }
   return h; }
 function settleRocks(){ ROCKS.s0=G.s0;for(const b of ROCKS.list){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}E.setRocks(ROCKS.list); }     // the low hills under the strip shift with the start of the run
@@ -296,24 +298,27 @@ function dressWalls(gate){ let a=4711;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6
 const LITTER={380:19.652,545:23.031,720:29.501,1500:25.711,1760:20.169,2262:24.402,2400:13.609,2900:23.862,3080:26.453,3600:20.587,3690:29.192,4060:31.975,4260:24.315,4560:25.230,5010:23.806,5330:21.514,1080:24.768,2640:25.051};      // how far out each group's splinters lie, written down so that a new shape in the kit does not shift them
 // The deep canyon's rock.  Its walls ARE these pieces: five rows of great blocks one above the other, tumbled giants below, long broken beds above, every one of them solid (it goes into the same map as the
 // blocks on the floor).  Each is pushed back until its foremost corner stands at the row's line, so none reaches out over the floor.  They lean back, never out, so no air under them counts as rock.
+// Nothing hangs in the air: where a great block reaches out over a drop, the ground itself is raised to its foot, so there is rock to see and to hit under it
+function deepPlinths(){ const w=TRK.w,l=TRK.l,m=TRK.mpt;for(const b of ROCKS.list){ if(!b.Z||b.size<9)continue;const foot=b.z0-.27*b.size,low=b.z0-.5*b.size,on=(x,s)=>x>b.x0&&x<b.x1&&s>b.s0&&s<b.s1&&b.Z[Math.round((s-b.s0)/b.d)*b.w+Math.round((x-b.x0)/b.d)]>low;
+    for(let j=Math.max(0,Math.floor(b.s0/m));j<Math.min(l,b.s1/m);j++)for(let i=Math.max(0,Math.floor(b.x0/m+w/2));i<Math.min(w,b.x1/m+w/2);i++){ const k=j*w+i,x=(i+.5-w/2)*m,s=(j+.5)*m;if(TRK.Hr[k]<foot&&on(x,s))TRK.Hr[k]=foot; } } }
 function deepRocks(){ let a=90210;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],hi=k=>E.mesh['kit_'+k].bbox[1][2];
   const gate=(x,s,z)=>GATES.some(g=>Math.abs(s-g.s)<62&&Math.abs(x-g.x)<10+z),row=[['i','a','d','g','j','a','c'],['a','g','i','d','h','e'],['g','h','a','i','g'],['g','h','g','a'],['g','h','g','f']];
   for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=16;for(let i=0;i<n;i++){const an=r()*6.283,d=(k[2]+1)*(.8+.5*r()),z=.6+1.9*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360);} }
   for(let i=0;i<46;i++){ const s=60+r()*790,x=(r()*2-1)*150,z=1.2+6*r()*r()*r();if(!gate(x,s,z))setBlock(pick('abde'),x,s,z,r()*360); }
   // one great block.  t: how far along its row (metres along the level, or across it on the front cliff); f: on the front?
-  const one=(k,t,sd,f,tall,kit,back)=>{ const sg=sd?1:-1,q=f?null:canyonAt(t),H=deepTall(f?t+3000:t,sd),size=tall/hi(kit),line=deepStep(k,f?t+3000:t,sd)+back,long='ghfj'.includes(kit);let x0=t;
+  const one=(k,t,sd,f,tall,kit,back)=>{ const sg=sd?1:-1,q=f?null:canyonAt(t),H=deepTall(f?t+3000:t,sd),size=Math.min(tall/hi(kit),'gh'.includes(kit)||kit==='f'?54:99),line=deepStep(k,f?t+3000:t,sd)+back,long='ghfj'.includes(kit);let x0=t;
     let turn=180;if(!f){const p=canyonAt(t-9),n=canyonAt(t+9);turn=Math.atan2(18,(n.c+sg*n.w)-(p.c+sg*p.w))*57.3+(sd?0:180);}
-    if(f)x0=sg*Math.max(sg*x0,33+size*(long?.86:.62));
-    const yaw=turn+(long?(r()-.5)*24:90*((r()*4)|0)+(r()-.5)*36),b=.015+.075*r(),nx=f?0:sg,ns=f?1:0,tl=(r()-.5)*.13;                                              // b: how far it leans back into the wall
-    return setBlock(kit,f?x0:q.c+sg*(q.w+line),f?deepFront(x0)+line:t,size,yaw,{lean:0,lift:1,z:(k?H*k+.9*k:0)-size*(.02+.10*r()),tilt:[nx*b+(f?tl:0),ns*b+(f?0:tl)],set:{nx,ns,to:line,low:k?tall*.45:-.1*size,e:f?(x,s)=>s-deepFront(x):(x,s)=>{const c=canyonAt(s);return sg*(x-c.c)-c.w;}}}); };
+    if(f)x0=sg*Math.max(sg*x0,33+12*k+size*(long?.86:.62));
+    const yaw=turn+(long?(r()-.5)*24:90*((r()*4)|0)+(r()-.5)*36),b=.015+.075*r(),nx=f?0:sg,ns=f?1:0,tl=(r()-.5)*(long?.03:.12);                                              // b: how far it leans back into the wall
+    return setBlock(kit,f?x0:q.c+sg*(q.w+line),f?deepFront(x0)+line:t,size,yaw,{lean:0,lift:1,z:(k?H*k+.9*k:0)-size*(.02+.10*r()),tilt:[nx*b+(f?tl:0),ns*b+(f?0:tl)],set:{nx,ns,to:line,low:tall*(k?.45:.12),e:f?(x,s)=>s-deepFront(x):(x,s)=>{const c=canyonAt(s);return sg*(x-c.c)-c.w;}}});};
   for(const sd of [0,1]){
-    for(let k=0;k<5;k++){ let s=DEEP.front+8+11*k+9*sd;while(s<6060){ const H=deepTall(s,sd),tall=H*(k<3?.85+.75*r()*r():.95+.35*r()),kit=pick(row[k]),b=one(k,s,sd,false,tall,kit,3*r()-(k&&r()<.2?4:0));s+=b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); }                     // the rows
-      for(let x=34+13*k*r();x<430;){ const H=deepTall(x+3000,sd),kit=pick(row[k]),b=one(k,sd?x:-x,sd,true,H*(.9+.55*r()*r()),kit,3*r());x=Math.abs(b.x)+b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); } }                                                                    // the front cliff
+    for(let k=0;k<5;k++){ let s=DEEP.front+8+11*k+9*sd;while(s<6060){ const H=deepTall(s,sd),tall=H*(k<3?.85+.75*r()*r():.95+.35*r()),kit=pick(row[k]),b=one(k,s,sd,false,tall,kit,(k?3:1.5)*r()-(k&&r()<.2?4:0));s+=b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); }                     // the rows
+      for(let x=34+13*k*r();x<430;){ const H=deepTall(x+3000,sd),kit=pick(row[k]),b=one(k,sd?x:-x,sd,true,H*(.95+.9*r()*r()),kit,3*r());x=Math.abs(b.x)+b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); } }                                                                    // the front cliff
     for(let s=960+60*sd;s<5900;s+=85+95*r())one(0,s,sd,false,44+20*r(),pick('iaaj'),1+2*r());                                                                                                                  // giants, two rows high
-    for(let s=950;s<6000;s+=9+10*r()){ const k=1+((r()*3)|0),q=canyonAt(s),sg=sd?1:-1,z=7+9*r();setBlock(pick('aabde'),q.c+sg*(q.w+deepStep(k,s,sd)+1+3*r()),s,z,r()*360,{lean:.1,sink:.05}); }               // smaller ones caught on the shelves
+    for(let s=950;s<6000;s+=9+10*r()){ const k=1+((r()*3)|0),q=canyonAt(s),sg=sd?1:-1,z=7+9*r();setBlock(pick('aabde'),q.c+sg*(q.w+deepStep(k,s,sd)+1+3*r()),s,z,r()*360,{lean:0,sink:.12}); }               // smaller ones caught on the shelves
     for(let s=925;s<6000;s+=2.6){ const q=canyonAt(s),sg=sd?1:-1,put=(e,z)=>{const x=q.c+sg*(q.w+e),y=s+2*r();if(!gate(x,y,z))setBlock(pick('aabde'),x,y,z,r()*360);};                                    // rubble along the foot
       if(r()<.8)put(-6+9*r(),.6+1.6*r()*r());if(r()<.30)put(-1.5+3*r(),2.2+4.5*r()*r());if(q.w>36&&r()<.035)put(-7-8*r(),2.5+4*r());if(r()<.05)put(-q.w*r(),.7+.7*r()); } }
-  ROCKS.list.sort((p,q)=>p.s-q.s); }
+  ROCKS.list.sort((p,q)=>p.s-q.s);deepPlinths(); }
 function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();ROCKS.wall.clear();if(DEEP.on)return deepRocks();let a=20261;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0];
   const gate=(x,s,z)=>GATES.some(g=>Math.abs(s-g.s)<70&&Math.abs(x-g.x)<9+z);
   for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=GATES.some(g=>g.s===k[0])?14:26;

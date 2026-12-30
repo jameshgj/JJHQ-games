@@ -1,0 +1,18 @@
+// Where do today's enemy flights meet the rock of the deep canyon (#canyon=deep)?  A map for whoever fits the timetable to it: it changes nothing and always exits 0.
+// Every scout of every encounter is flown by the game's own code while the ship flies the level (autopilot, then a thumb at 19 m and one at 6 m) and cannot be lost.  A scout is "in rock" when the shape that is hit stands
+// above its middle or above a point 4 m to either side of it.  usage: node peregrine/tests/deep_enemy_map.mjs   (CANYON=today for the canyon in the build)
+import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';import fs from 'fs';
+const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core');
+const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:1200000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
+const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});p.on('pageerror',e=>console.log('[pageerror]',e.message));
+await p.goto('file://'+path.join(here,'../game/index.html')+(process.env.CANYON==='today'?'':'#canyon=deep'));await p.waitForFunction('window.__ready===true',{timeout:400000});await p.evaluate(fs.readFileSync(path.join(here,'thumb_pilot.js'),'utf8'));
+for(const [name,seed,alt] of [['autopilot',0,0],['thumb at 19 m',1,0],['thumb at 6 m',2,6]]){ const r=await p.evaluate((seed,alt)=>{ const G=__game,h=G.hero,T=__terrain;__fly(0,!seed,seed*37||11);G.steady=true;const P=seed?__pilot(seed*101,{bend:1,alt:alt||undefined,noaim:1,steady:1}):null,runs=[],open=new Map(),seen=new Map();let steps=0,inside=0;
+    for(let i=0;i<5400&&G.mode==='play';i++){ G.over=9;G.inv=9;G.shield=5;G.sh.length=0;for(const k of ['L','R','E','H'])G.parts[k]=0;G.hull=4;if(P)P.step();__simSkip(1/60);const s=T.TS();
+      for(const e of G.fo){ const id=e.kind+' '+e.fl+' slot '+e.slot;if(!seen.has(id))seen.set(id,[Math.round(s),0,0]);const q=seen.get(id);q[1]++;steps++;let d=-99;for(const o of [-4,0,4])d=Math.max(d,T.floorH(e.x+o,e.s)-e.z);const w=open.get(e);
+        if(d>0){inside++;q[2]++;if(w){w.to=e.s;w.deep=Math.max(w.deep,d);w.t+=1/60;w.last=i;}else open.set(e,{id,st:e.st,from:e.s,to:e.s,deep:d,z:e.z,off:e.x-T.canyonAt(e.s).c,ship:s,t:1/60,last:i});}
+        else if(w&&i-w.last>12){runs.push(w);open.delete(e);} }
+      for(const [e,w] of open)if(!G.fo.includes(e)){runs.push(w);open.delete(e);} }
+    for(const w of open.values())runs.push(w);return {end:Math.round(T.TS()),steps,inside,seen:[...seen].map(([k,v])=>k+': appears with the ship at '+v[0]+' m, '+(v[1]/60).toFixed(1)+' s in the air, '+(v[2]/60).toFixed(1)+' s of it in rock'),runs:runs.sort((a,b)=>a.ship-b.ship).map(w=>`  ${w.id} (${w.st}): ${Math.round(w.from)} to ${Math.round(w.to)} m, up to ${w.deep.toFixed(0)} m deep, ${w.t.toFixed(1)} s, flying ${Math.round(w.z)} m up and ${Math.round(w.off)} m off the middle; ship at ${Math.round(w.ship)} m`)}; },seed,alt);
+  console.log(`== ${name}: flown to ${r.end} m, ${(100*r.inside/r.steps).toFixed(0)}% of the scouts' time in rock, ${r.runs.length} places`);for(const l of r.seen)console.log(l);for(const l of r.runs)console.log(l); }
+console.log('== rim over the floor, left/right, every 100 m: '+(await p.evaluate(()=>{const T=__terrain,o=[];for(let s=900;s<=5500;s+=100){const c=T.canyonAt(s),m=q=>{let v=0;for(let e=0;e<110;e+=2)v=Math.max(v,T.trkH(c.c+q*(c.w+e),s));return Math.round(v);};o.push(s+':'+m(-1)+'/'+m(1));}return o.join(' ');})));
+await b.close();
