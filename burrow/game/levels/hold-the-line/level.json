@@ -1,0 +1,49 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 2",
+    "name": "Hold the Line",
+    "title": "Critter Escape: Hold the Line",
+    "label": "Hold the Line: a cutaway of snow over soil with small lemmings",
+    "start": "Cold water lies one way and a long drop the other. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "One builds the steps. A guard holds the side by the drop.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 2,
+    "dig": 0,
+    "tunnel": 0,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 2
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 214,
+    "y": 440,
+    "dir": 1
+  },
+  "door": {
+    "x": 420,
+    "y": 440
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 398,
+    "lowLead": 0
+  }
+}

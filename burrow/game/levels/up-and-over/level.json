@@ -1,0 +1,49 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Lesson 5",
+    "name": "Up and Over",
+    "title": "Critter Escape: Up and Over",
+    "label": "Up and Over: a cutaway of snow over soil with small lemmings",
+    "start": "A gap in the floor is in the way, and its sides are too steep to climb. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Start the steps a little way back from the gap.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 0,
+    "dig": 0,
+    "tunnel": 0,
+    "slant": 0,
+    "climb": 0,
+    "glide": 0,
+    "build": 3
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 94,
+    "y": 560,
+    "dir": 1
+  },
+  "door": {
+    "x": 405,
+    "y": 560
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 518,
+    "lowLead": 0
+  }
+}
