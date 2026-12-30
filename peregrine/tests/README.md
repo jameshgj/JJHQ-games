@@ -31,3 +31,9 @@ Bad numbers and real graphics chips:
 
 - `node peregrine/tests/nan_test.mjs`: forces NaN and infinity over the engine throats and checks they stay there, then scans the HDR scene at 15 moments and every quality: as it is, on a strict chip (`strict.js` makes undefined shader operations really give NaN), and strict with the guards off. Exit code 1 on failure.
 - `index.html#gpucheck` on a real chip prints brightness of ship and ground, bad pixels, live paths and errors. Add `&q=high`, `&nan`, `&hdr=0`, or `&off=` with any of bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline, guard, tsun, tfill, tspec, tenv, temit, tself.
+
+Speed, pacing and the flight recorder:
+
+- `node peregrine/tests/recorder_test.mjs`: the recorder with a fake store (shape, size, one write at a time, the thumb's path unpacked again) and with none, a silent, an empty, a broken and a refusing one; the graphics context taken away and given back; the pacer with made-up frame times. Exit code 1 on failure. `read_flights.md` explains the documents.
+- What a frame costs on a real chip: `index.html#gpucheck&passes=3&bench=t27,s1.6;t27,s1.6,offground` prints, for each row, milliseconds by a real clock / by the chip's own timer > the least of the passes. The words a row may hold are listed in `index.html` above `__bench`. Rows with `hud` need a page each. The page's own clock stands still under Chrome's virtual time; these two do not.
+- `#q=high&mp=.84`: hold a level and a size (millions of pixels), pacing off.
