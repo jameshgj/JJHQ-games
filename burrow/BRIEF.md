@@ -20,6 +20,7 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 6. One chat. Do not ask him to start new chats: he finds it unwieldy and worries about losing context. The app condenses a long chat by itself. This brief and the notes are the memory, so every decision is written here in the same step it is made. Suggest a new chat only if there is no other way.
 7. An original game: our own name, characters, art, levels and music. Other games are studied for how they play, never copied.
 8. His name or handle is never sent to outside sites.
+9. Never idle. Before a turn ends, something is running or the next job in the queue below has been started. Stop only when everything left needs him, and say what is needed. Ask him when his help would speed things up.
 
 ## Decided
 
@@ -45,8 +46,22 @@ An original crowd-puzzle game for James's family games site, played on a phone. 
 ## In hand
 
 - A blueprint tool (`game/tools/blueprint.py`) turns a short level description into a collision map, a plain-colour playable level and a sketch for James. Four teaching levels exist, all approved by James: Dig Down, Stand Guard, Soft Landing (Glide only) and Turn Back (Guard and Slant); sketches in `mocks/42`. All four pass the solver: no cheaper win found, and every tap can be at least half a second late. The solver is built (`game/tests/solve.mjs`). Level 1's own solution now works for instant taps (its triggers were a few units early). Its tightest tap is the build at the pool, under a second, and it can be won with fewer jobs than intended.
-- Also in hand: `game/tools/render_level.py` path-traces any blueprint level with level 1's materials and light, lined up with the collision map to within 2.5 units. `blueprint.py` now has an organic pass (edges wander, corners round) and natural shapes (boulders, ice lenses, snow mounds); the second test renders are close to level 1's look. A helper is making the last fixes (Dig Down's cavern as tunnels, uneven boulders, wind drifts, some dressing), then running the full-size renders of all four teaching levels, wiring per-level door tiles and rebuilding the preview.
-- Next: James tries the preview; full renders of the approved levels once the test renders are judged; the rendering pass on what the page draws live, as a mock-up clip first; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+- Also in hand: `game/tools/render_level.py` path-traces any blueprint level with level 1's materials and light, lined up with the collision map to within 2.5 units. `blueprint.py` has an organic pass (edges wander, corners round) and natural shapes (boulders, ice lenses, snow mounds). All four teaching levels now have full-size path-traced pictures and their own door tiles (about 20 minutes a level, rendered in tiles; worst misalignment 2.0 to 3.2 units). Since 2026-12-29 the five-level preview on James's private page shows final art on every level (`mocks/43`). Known shortfalls against level 1: the boulder band in Dig Down, blunt snow drifts, plainer snow faces, grass over the foot of Soft Landing's door, and holes dug in play (a slant most of all) looking flat against the path-traced snow.
+- Started the evening of 2026-12-29, with three helpers: the rendering pass on what the page draws live (holes dug in play, contact shadows, light by place), as before-and-after pictures and a clip; four more levels as blueprint sketches (a Build lesson and three mixed levels); and an audit of this brief, with one sourced fact per level and a fact-card mock-up. Their work is in the workspace until reviewed.
+- Next: James tries the preview; preview 1 on the live site with his go-ahead; then mock-ups of the weasel's behaviour and run, the Arctic fox, the snowy owl and a fact card.
+
+## Queue
+
+The next jobs, in order. Start the next one that is free whenever a helper reports.
+
+1. Running: the live rendering pass; four more levels as sketches; the brief audit, facts and fact-card mock-up.
+2. Hunters: research on how the least weasel really hunts and what lemmings really do about it (the manager, on the web), then a storyboard of the weasel in a level for James's yes.
+3. Climb: the rule, a climbing cycle for the lemming, and a Climb lesson. After the rendering pass, which is using `view.js`.
+4. The weasel's four-legged run, as a clip for James's yes. Needs the four-legged rig.
+5. Polish for preview 1: snow drifts, the boulder band, grass over Soft Landing's door, level 1's 99-second self-play and its tight build at the pool.
+6. Fact cards in the game, after his yes on the mock-up.
+7. Arctic fox and snowy owl mock-ups.
+8. Needs James: preview 1 on the live site (his phone test and go-ahead).
 
 ## Waiting on James
 

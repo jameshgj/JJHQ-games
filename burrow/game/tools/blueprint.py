@@ -4,6 +4,8 @@
 Usage: python3 tools/blueprint.py levels/<name> [more level folders]
 
 Writes into the same folder: mask.png, mask.bin, start.jpg, level.json and sketch.png (the picture for the owner).
+Once tools/render_level.py --tiles has given a level its path-traced picture, that start.jpg is kept: the flat one is written as
+start_flat.jpg. Render again after any change to the shapes.
 It does not write demo.js; that is written by hand and tried with  node tests/sim.mjs <name>.
 
 THE BLUEPRINT. Units are level units (a lemming is about 32 tall), x to the right, y DOWN.
@@ -22,16 +24,31 @@ THE BLUEPRINT. Units are level units (a lemming is about 32 tall), x to the righ
       "rect":    [x0, y0, x1, y1]
       "poly":    [[x, y], ...]
       "ellipse": [cx, cy, rx, ry]
+      "boulders": [x0, y0, x1, y1]     a row of uneven rounded stones filling that area, their tops close to y0
+      "lens":    [x0, x1, y, thick]    a long thin lens (for ice): nearly flat top at y, belly downward, "thick" in the middle
+      "mound":   [cx, y, half, high]   a hump standing on the surface y: steep sides (they turn walkers), rounded top
       "band":    [x0, x1], with "top" and "bottom", each a height or a list of [x, y] points joined by straight lines,
                  and "wobble": n or [top, bottom] (how far the edge wanders, in units), "wavelength": 70
-  Where nothing was ever painted is sky. Air painted over ground is a cave, shaded to match what it was cut from.
+      "stones":  [[cx, top, wide, high], ...]   single boulders, each filling exactly that box
+      "drift":   [face, y, length, high, dir]   a wind drift on the surface y: a steep lee face with a small cornice at x = face, pointing
+                 the way of dir (1 right, -1 left), and a long gentle slope "length" units back the other way
+  A shape with "crisp": true is left exactly as drawn by the organic pass.
+
+THE ORGANIC PASS (on unless the blueprint says "organic": false; see organic() below) makes the painted shapes look dug
+and weathered: corners rounded (about 10 units), every boundary wandering (about 4 units over 60, plus 1.5 over 15).
+"organic_seed" sets the wander (default: from the level's name), so it repeats. The collision map, the plain picture, the
+sketch and the path-traced picture all come from the result.
+
+Where nothing was ever painted is sky. Air painted over ground is a cave, shaded to match what it was cut from.
 """
 import json
 import math
 import os
 import sys
+import zlib
 
 import numpy as np
+from scipy.ndimage import gaussian_filter, map_coordinates, maximum_filter
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 MATS = ['air', 'snow', 'soil', 'ice', 'stone', 'water']
@@ -75,19 +92,223 @@ def outline(shape, index, seed):
     sys.exit('shape %d has no rect, poly, ellipse or band' % index)
 
 
-def rasterise(bp, w, h, width, height):
-    """Label pictures at width x height: what is there, and what was there before any air or water (the cave backdrop)."""
-    mat, back = Image.new('L', (width, height), AIR), Image.new('L', (width, height), AIR)
-    dm, db = ImageDraw.Draw(mat), ImageDraw.Draw(back)
+def blob(cx, cy, rx, ry, rng, rough=0.10):
+    """an uneven rounded stone"""
+    a = np.linspace(0, 2 * math.pi, 60, endpoint=False)
+    p = rng.random(3) * 2 * math.pi
+    k = 1 + rough * (0.8 * np.sin(2 * a + p[0]) + 0.6 * np.sin(3 * a + p[1]) + 0.35 * np.sin(5 * a + p[2]))
+    # squarer than an ellipse, as weathered rock is
+    c, s = np.cos(a), np.sin(a)
+    return list(zip(cx + rx * k * np.sign(c) * np.abs(c) ** 0.72, cy + ry * k * np.sign(s) * np.abs(s) ** 0.72))
+
+
+def outlines(shape, index, seed):
+    """A shape as one or more polygons in level units."""
+    rng = np.random.default_rng([seed, index])
+    if 'boulders' in shape:
+        x0, y0, x1, y1 = shape['boulders']
+        high = y1 - y0
+        sizes = []
+        while sum(sizes) < (x1 - x0):
+            sizes.append(high * (rng.uniform(1.5, 2.4) if len(sizes) % 2 == 0 else rng.uniform(0.8, 1.3)))
+        # narrow gaps between the stones, so that each reads; a digger (13 wide) cannot get between them
+        gaps = rng.uniform(3.0, 5.5, len(sizes) - 1)
+        sizes = np.array(sizes) * (x1 - x0 - gaps.sum()) / sum(sizes)
+        polys, x = [], x0
+        for k, width in enumerate(sizes):
+            ry = high / 2 * rng.uniform(0.9, 1.45) * min(1.0, 0.5 + width / (2 * high))
+            top = y0 + rng.uniform(-1.0, 2.0)
+            polys.append(blob(x + width / 2, top + ry, width / 2, ry, rng, 0.06))
+            x += width + (gaps[k] if k < len(gaps) else 0)
+        return polys
+    if 'lens' in shape:
+        x0, x1, y, thick = shape['lens']
+        x = np.linspace(x0, x1, 80)
+        t = (x - x0) / (x1 - x0)
+        belly = np.sin(math.pi * t) ** 0.6
+        p = rng.random(4) * 2 * math.pi
+        top = y + 1.2 * np.sin(t * 9 + p[0]) + 2.0 * (1 - np.sin(math.pi * t) ** 0.3)
+        low = y + 3 + (thick - 3) * belly * (1 + 0.16 * np.sin(t * 11 + p[1]) + 0.09 * np.sin(t * 23 + p[2]))
+        return [list(zip(x, top)) + list(zip(x[::-1], low[::-1]))]
+    if 'stones' in shape:
+        polys = []
+        for cx, top, wide, high in shape['stones']:
+            p = np.array(blob(cx, top + high / 2, wide / 2, high / 2, rng, 0.08))
+            lo, hi = p.min(0), p.max(0)
+            p = (p - lo) / (hi - lo) * (wide, high) + (cx - wide / 2, top)
+            polys.append([tuple(q) for q in p])
+        return polys
+    if 'drift' in shape:
+        face, y, length, high, d = shape['drift']
+        p = rng.random(2) * 2 * math.pi
+        crest = 12.0
+        back = []                                       # (distance behind the face, height), from the tail up to the crest
+        for s in np.linspace(length, crest, 50):
+            t = (s - crest) / (length - crest)
+            h = high * math.cos(math.pi / 2 * t) ** 1.6 + 1.1 * math.sin(9 * t + p[0]) * math.sin(math.pi * t)
+            back.append((s, h))
+        lip = [(4.0, 0.99 * high), (-1.5, 0.90 * high), (-3.0, 0.78 * high), (-0.5, 0.66 * high), (0.0, 0.5 * high), (0.0, -6.0)]
+        return [[(face - d * length, y + 6)] + [(face - d * s, y - h) for s, h in back + lip]]
+    if 'mound' in shape:
+        cx, y, half, high = shape['mound']
+        p = rng.random(2) * 2 * math.pi
+        a = np.linspace(math.pi, 2 * math.pi, 40)
+        side = 0.55 * high
+        cap = [(cx + half * math.cos(t), y - side + (high - side) * math.sin(t) * (1 + 0.10 * math.sin(3 * t + p[0]) + 0.05 * math.sin(7 * t + p[1])))
+               for t in a]
+        return [[(cx - half, y + 6)] + cap + [(cx + half, y + 6)]]
+    return [outline(shape, index, seed)]
+
+
+def smooth_step(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def wander(rng, shape, cell):
+    """smooth noise, about -1 to 1, that changes over `cell` pixels"""
+    hh, ww = shape
+    grid = rng.random((int(hh / cell) + 4, int(ww / cell) + 4)).astype(np.float32) * 2 - 1
+    jj = np.arange(hh, dtype=np.float32) / cell + 1
+    ii = np.arange(ww, dtype=np.float32) / cell + 1
+    out = map_coordinates(grid, np.meshgrid(jj, ii, indexing='ij'), order=3, mode='nearest')
+    return np.clip(out / np.percentile(np.abs(out[::7, ::7]), 96), -1.15, 1.15).astype(np.float32)
+
+
+RES = 4                     # pixels per unit for the organic pass
+ROUND_SIGMA = 5.5           # units: rounds a right angle to a radius of about 10
+WANDER = ((4.0, 30.0), (1.5, 7.5))      # (units either way, half a wavelength in units)
+MIN_GALLERY, MIN_WALL = 60, 30
+
+
+def runs(column):
+    """(start, end) of each stretch of True"""
+    d = np.flatnonzero(np.diff(np.concatenate(([0], column.view(np.int8), [0]))))
+    return list(zip(d[::2], d[1::2]))
+
+
+def organic(bp, mat0, back0, crisp):
+    """Round the corners and let every boundary wander, keeping what matters to play. Works at RES pixels per unit."""
+    u = RES
+    seed = bp.get('organic_seed', zlib.crc32(bp['name'].encode()) % 100000)
+    rng = np.random.default_rng(seed)
+    H, W = mat0.shape
+
+    # 1. rounded corners: each material's area is blurred and the strongest wins
+    def rounded(labels):
+        best, out = np.zeros(labels.shape, np.float32), labels.copy()
+        for m in range(len(MATS)):
+            here = labels == m
+            if not here.any():
+                continue
+            v = gaussian_filter(here.astype(np.float32), ROUND_SIGMA * u, mode='nearest')
+            take = v > best
+            best[take], out[take] = v[take], m
+        return out
+
+    mat, back = rounded(mat0), rounded(back0)
+
+    # 2. the wander: each point takes what was a few units away
+    dx = sum(a * wander(rng, (H, W), c * u) for a, c in WANDER)
+    dy = sum(a * wander(rng, (H, W), c * u) for a, c in WANDER)
+    # walls stay upright for the first few units above a floor, or a walker would climb them where they lean
+    solid0 = np.isin(mat0, (SNOW, SOIL, ICE, STONE))
+    floor = solid0 & ~np.roll(solid0, 1, 0)
+    floor[0] = False
+    reach = 34 * u
+    near = maximum_filter(floor.astype(np.uint8), size=(reach, 28 * u), origin=(-(reach // 2 - 3 * u), 0))
+    dx *= 1 - np.clip(gaussian_filter(near.astype(np.float32), 3 * u), 0, 1)
+    del near
+    # nothing moves at the door or where the band comes in
+    yy, xx = np.ogrid[0:H, 0:W]
+    for p in (bp['door'], bp['spawn']):
+        d = np.hypot((xx + 0.5) / u - max(p['x'], 0), (yy + 0.5) / u - (p['y'] - 10)).astype(np.float32)
+        k = smooth_step(24, 44, d)
+        dx *= k
+        dy *= k
+    at_y = np.clip(np.arange(H, dtype=np.float32)[:, None] + dy * u, 0, H - 1)
+    at_x = np.clip(np.arange(W, dtype=np.float32)[None, :] + dx * u, 0, W - 1)
+    at_y, at_x = np.rint(at_y).astype(np.int32), np.rint(at_x).astype(np.int32)
+    mat, back = mat[at_y, at_x], back[at_y, at_x]
+    del dx, dy, at_x, at_y
+
+    # 3. protection. Ceilings are lifted a little, so that galleries lose no height
+    hard = np.isin(mat, (ICE, STONE))
+    cave = (mat == AIR) & (back != AIR)
+    for _ in range(5 * u):
+        up = np.zeros_like(cave)
+        up[:-1] = cave[1:]
+        lift = up & ~cave & ~hard & (mat != WATER)
+        mat[lift] = AIR
+        cave |= lift
+    # then column by column: a gallery that was 60 high stays so, and a ledge or floor that was 30 thick stays so
+    cave0 = (mat0 == AIR) & (back0 != AIR)
+    cave0_new = cave.copy()
+    for i in range(W):
+        was = [r for r in runs(cave0[:, i]) if r[1] - r[0] >= MIN_GALLERY * u]
+        for a, b in runs(cave0_new[:, i]):
+            mid, side = (a + b) // 2, 14 * u                  # not at the edge of a cave, where a wall merely wanders
+            inside = 0 <= i - side and i + side < W and cave0_new[mid, i - side] and cave0_new[mid, i + side]
+            if inside and 40 * u <= b - a < MIN_GALLERY * u and any(a < d and c < b for c, d in was):
+                top = max(0, b - MIN_GALLERY * u)
+                part = slice(top, a)
+                soft = ~np.isin(mat[part, i], (ICE, STONE, WATER))
+                mat[part, i][soft] = AIR
+                cave[part, i] |= soft
+        now, before = runs(cave[:, i]), runs(cave0[:, i])
+        for (_, a), (b, _) in zip(now, now[1:]):
+            if 8 * u < b - a < MIN_WALL * u and any(c - d >= MIN_WALL * u and d < b and a < c for (_, d), (c, _) in zip(before, before[1:])):
+                part = slice(b, min(H, a + MIN_WALL * u))
+                fill = back[part, i]
+                use = (fill != AIR) & cave[part, i]
+                mat[part, i][use] = fill[use]
+                cave[part, i][use] = False
+
+    mat[crisp], back[crisp] = mat0[crisp], back0[crisp]
+    solid = np.isin(mat, (SNOW, SOIL, ICE, STONE))
+    back[solid] = mat[solid]
+    return mat, back
+
+
+_cache = {}
+
+
+def painted(bp, w, h, width, height):
+    """the shapes as written, and which pixels belong to a "crisp" one"""
+    mat, back, crisp = (Image.new('L', (width, height), 0) for _ in range(3))
+    dm, db, dc = ImageDraw.Draw(mat), ImageDraw.Draw(back), ImageDraw.Draw(crisp)
     sx, sy = width / w, height / h
     for n, shape in enumerate(bp['shapes']):
         m = MATS.index(shape['mat'])
-        # half a pixel in, so that a shape ending at y covers the pixels above y and not the row on it
-        pts = [(x * sx - 0.5, y * sy - 0.5) for x, y in outline(shape, n, bp.get('seed', 1))]
-        dm.polygon(pts, fill=m)
-        if m not in (AIR, WATER):
-            db.polygon(pts, fill=m)
-    return np.array(mat), np.array(back)
+        for poly in outlines(shape, n, bp.get('seed', 1)):
+            # half a pixel in, so that a shape ending at y covers the pixels above y and not the row on it
+            pts = [(x * sx - 0.5, y * sy - 0.5) for x, y in poly]
+            dm.polygon(pts, fill=m)
+            dc.polygon(pts, fill=1 if shape.get('crisp') else 0)
+            if m not in (AIR, WATER):
+                db.polygon(pts, fill=m)
+    return np.array(mat), np.array(back), np.array(crisp) > 0
+
+
+def rasterise(bp, w, h, width, height):
+    """Label pictures at width x height: what is there, and what was there before any air or water (the cave backdrop)."""
+    if not bp.get('organic', True):
+        return painted(bp, w, h, width, height)[:2]
+    key = json.dumps([bp, w, h], sort_keys=True)
+    if key not in _cache:
+        _cache[key] = organic(bp, *painted(bp, w, h, w * RES, h * RES))
+    return tuple(np.array(Image.fromarray(a).resize((width, height), Image.NEAREST)) for a in _cache[key])
+
+
+def check(bp, w, h, cells_mat):
+    """what a walker would meet: the biggest step between neighbouring columns of floor, and the lowest gallery"""
+    solid = np.isin(cells_mat, (SNOW, SOIL, ICE, STONE))
+    air = ~solid
+    tops = []
+    for i in range(w):
+        tops.append([b for a, b in runs(air[:, i]) if b < h and b - a >= 20])
+    steps = [(abs(y - z), i, y) for i in range(2, w - 3) for y in tops[i] for z in tops[i + 1] if 6 < abs(y - z) <= 9]
+    print('  floor steps of 7 to 9 units: %d%s' % (len(steps), (' e.g. at ' + str([(int(i), int(y)) for _, i, y in steps[:6]])) if steps else ''))
 
 
 # ---------------------------------------------------------------- the collision map
@@ -368,10 +589,19 @@ def build(folder):
     w, h = bp.get('size', [480, 1040])
     cells_mat = rasterise(bp, w, h, w * 4, h * 4)[0][2::4, 2::4]      # what is at the middle of each cell
     write_mask(folder, cells_mat)
+    check(bp, w, h, cells_mat)
     picture = paint(bp, w, h)
-    picture.save(os.path.join(folder, 'start.jpg'), quality=90)
+    level = level_json(bp, w, h)
+    # a level that has its path-traced picture keeps it, and what tools/render_level.py wrote about its door; the flat one goes beside it
+    old = {}
+    if os.path.exists(os.path.join(folder, 'level.json')):
+        with open(os.path.join(folder, 'level.json')) as f:
+            old = json.load(f)
+    if 'doorPicture' in old:
+        level.update({k: old[k] for k in ('wayIn', 'doorPicture', 'doorway') if k in old})
+    picture.save(os.path.join(folder, 'start_flat.jpg' if 'doorPicture' in old else 'start.jpg'), quality=90)
     with open(os.path.join(folder, 'level.json'), 'w') as f:
-        json.dump(level_json(bp, w, h), f, indent=2, ensure_ascii=False)
+        json.dump(level, f, indent=2, ensure_ascii=False)
         f.write('\n')
     sketch(bp, w, h, picture, cells_mat).save(os.path.join(folder, 'sketch.png'))
     print('built', folder)

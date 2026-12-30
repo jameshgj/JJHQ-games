@@ -7,7 +7,7 @@
   "won": true,
   "home": 7,
   "lost": 0,
-  "time": 39.7,
+  "time": 39.633,
   "jobsUsed": 2,
   "jobs": "guard + slant",
   "problems": [],
@@ -19,7 +19,7 @@
   "home": 0,
   "lost": 4,
   "ended": true,
-  "time": 16.7
+  "time": 16.767
  },
  "lateTaps": {
   "onTopOf": 0,
@@ -84,9 +84,9 @@
   }
  ],
  "search": {
-  "sims": 500,
-  "winningRuns": 20,
-  "mostHome": 7,
+  "sims": 3000,
+  "winningRuns": 252,
+  "mostHome": 8,
   "fewerThanDesigner": false,
   "jobSets": [
    "guard + slant"
@@ -94,18 +94,18 @@
   "cheapest": {
    "jobs": "guard + slant",
    "home": 7,
-   "time": 34.1,
+   "time": 25.367,
    "actions": [
     {
-     "t": 5.3,
-     "step": 159,
-     "id": 2,
+     "t": 1.3,
+     "step": 39,
+     "id": 0,
      "job": "guard"
     },
     {
-     "t": 9.6,
-     "step": 288,
-     "id": 5,
+     "t": 7.63,
+     "step": 229,
+     "id": 4,
      "job": "slant"
     }
    ]
@@ -114,18 +114,18 @@
    {
     "jobs": "guard + slant",
     "home": 7,
-    "time": 34.1,
+    "time": 25.367,
     "actions": [
      {
-      "t": 5.3,
-      "step": 159,
-      "id": 2,
+      "t": 1.3,
+      "step": 39,
+      "id": 0,
       "job": "guard"
      },
      {
-      "t": 9.6,
-      "step": 288,
-      "id": 5,
+      "t": 7.63,
+      "step": 229,
+      "id": 4,
       "job": "slant"
      }
     ]

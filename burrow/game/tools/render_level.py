@@ -31,6 +31,8 @@ ap.add_argument("--out"); ap.add_argument("--door", choices=["closed", "ajar", "
 ap.add_argument("--mesh", type=float, default=1.0, help="spacing of the slab mesh in level units (0.5 for close-ups)")
 ap.add_argument("--camy", type=float); ap.add_argument("--no-check", action="store_true")
 ap.add_argument("--check-only", action="store_true", help="measure the alignment without the beauty render")
+ap.add_argument("--tiles", action="store_true", help="after a full picture, render the door's surroundings ajar and open into the level's door.webp and set doorPicture, doorway and wayIn in level.json")
+ap.add_argument("--tiles-only", action="store_true", help="make the door tiles again against the picture already at --out, without rendering it again")
 A = ap.parse_args()
 FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
 NAME = os.path.basename(os.path.abspath(FOLDER))
@@ -107,14 +109,33 @@ GL = gaussian_filter1d(GL, 3.0).astype(np.float32)
 sy, has = first_y(ground_any)
 SY = np.interp(np.arange(GW), np.where(has)[0], sy[has]).astype(np.float32)
 BASE = minimum_filter1d(maximum_filter1d(SY, 200, mode='nearest'), 200, mode='nearest')
+if any("drift" in s_ for s_ in bpj["shapes"]):          # a wind drift can be longer than the filter above, so the lie of the land is read without it
+    _bare = BP.rasterise(dict(bpj, shapes=[s_ for s_ in bpj["shapes"] if "drift" not in s_]), LW, LH, GW, GH)[1] != BP.AIR
+    sy0, has0 = first_y(_bare)
+    BASE = np.interp(np.arange(GW), np.where(has0)[0], sy0[has0]).astype(np.float32)
 SY = gaussian_filter1d(SY, 1.5); BASE = gaussian_filter1d(BASE, 8.0)
 SURF_MED = float(np.median(BASE))
+# humps standing on the surface (the ridges that turn the band): given a rounded face, so that one side is lit and one shaded
+_above = ground_any & ((np.arange(GH, dtype=np.float32)[:, None] * 0.5 + 0.25) < BASE[None, :] - 2.0)
+MOUND = np.clip(gaussian_filter(maximum_filter(_above.astype(np.float32), size=(13, 1)), 4.0), 0, 1).astype(np.float32)
+MOUND_IN = sd(back != BP.AIR)
+HUMP = 8.0 if any("drift" in s_ for s_ in bpj["shapes"]) else 9.0
+# a wind drift's lee: cool shade under the cornice, fading up the back of the drift, so that it reads against the sunlit field behind
+DRIFTS = [s_["drift"] for s_ in bpj["shapes"] if "drift" in s_]
+def lee(x, y):
+    out = np.zeros(np.shape(x), np.float32)
+    for face, y0, length, high, d in DRIFTS:
+        s_ = (face - x) * d                                              # distance behind the face
+        out = np.maximum(out, smooth(-7.0, -2.0, s_) * (1 - smooth(2.0, 34.0, s_)) * smooth(y0 + 9.0, y0 - 3.0, y) * smooth(y0 - high - 6.0, y0 - high + 14.0, y))
+    return out
 SYs = gaussian_filter1d(BASE, 60.0); GLs = gaussian_filter1d(np.minimum(GL, LH), 80.0)
 
 _gd = np.arange(GH, dtype=np.float32)[:, None] * 0.5 + 0.25 - GL[None, :]             # depth below the ground line
 GD2 = gaussian_filter(np.where(SD_SOIL > 0, np.maximum(_gd, SD_SOIL), np.minimum(_gd, SD_SOIL)), 1.0).astype(np.float32)
 del _gd
 RL2 = gaussian_filter(maximum_filter(S2, size=81), 8.0)                              # roughly the radius of the tunnel nearby
+# how far into a big cavern a point is, 0 at its walls and in ordinary tunnels: the back wall is darkened by it
+HOLLOW = (smooth(3.0, 48.0, S2) * smooth(36.0, 54.0, gaussian_filter(maximum_filter(S2, size=201), 10.0))).astype(np.float32)
 _gy, _gx = np.gradient(gaussian_filter(S2, 2.0)); FLR2 = smooth(0.35, 0.8, -_gy / np.maximum(np.hypot(_gx, _gy), 1e-6)).astype(np.float32)   # 1 on floors
 
 def samp(a, x, y): return map_coordinates(a, [np.clip(np.asarray(y) * 2 - 0.5, 0, GH - 1), np.clip(np.asarray(x) * 2 - 0.5, 0, GW - 1)], order=1, mode='nearest')
@@ -161,7 +182,8 @@ def fields(x, y):
     rel_snow = 0.9 * vn(x, y, 60, 1) - 0.9 * (hard_ - 0.5) - 0.45 * np.minimum(crust, 1) + 1.4 * smooth(-36, -4, gd)
     rel_soil = 1.6 * vn(x, y, 35, 3) + 0.8 * vn(x, y, 12, 0) - 1.8 * smooth(12, 3, gd)
     lip = 1.7 * samp(FLR2, x, y) * np.exp(-(np.minimum(S, 0.0) / 2.4) ** 2) * (S < 0.5)
-    front = (snowm * rel_snow + (1 - snowm) * rel_soil) * (1 - inrock) - bulge - lip
+    hump = HUMP * samp(MOUND, x, y) * np.sqrt(np.clip(1 - (1 - np.clip(samp(MOUND_IN, x, y), 0, 30.0) / 30.0) ** 2, 0, 1))
+    front = (snowm * rel_snow + (1 - snowm) * rel_soil) * (1 - inrock) - bulge - lip - hump
     return dict(S=S, R=R, gd=gd, bedm=bedm, rkm=rkm, icem=icem, snowm=snowm, hard=hard_, crust=np.minimum(crust, 1), front=front, blk=blk, jnt=jnt, iced=dome(16.0),
                 D=40.0 + 9.0 * vn(x, y, 60, 3), tap=0.36 * np.clip(samp(RL2, x, y), 5, 36), lump=(0.7 * snowm + 1.6 * (1 - snowm)) * (1 - 0.9 * samp(FLR2, x, y)))
 def cavity(X, Y, z, f):
@@ -197,7 +219,7 @@ def rock_attrs(f):
     return np.where(rocky > 0.02, np.maximum(f["gd"], 100.0), f["gd"])
 def vattrs(V):
     f = fields(V[:, 0], V[:, 1])
-    return dict(gd=f["gd"], gs=rock_attrs(f), rkm=f["rkm"], bedm=f["bedm"], icem=f["icem"], cav=smooth(0.8, 4.0, V[:, 2] - f["front"]), strata=f["hard"], crust=f["crust"], blk=f["blk"], jnt=f["jnt"], iced=f["iced"])
+    return dict(hollow=samp(HOLLOW, V[:, 0], V[:, 1]) * smooth(4.0, 16.0, V[:, 2] - f["front"]), gd=f["gd"], gs=rock_attrs(f), rkm=f["rkm"], bedm=f["bedm"], icem=f["icem"], lee=lee(V[:, 0], V[:, 1]), cav=smooth(0.8, 4.0, V[:, 2] - f["front"]), strata=f["hard"], crust=f["crust"], blk=f["blk"], jnt=f["jnt"], iced=f["iced"])
 
 # The cut face stands a few units in front of or behind the z = 0 plane, and the camera has perspective, so
 # everything is scaled toward the camera's axis by the face's own depth. The face then lands exactly on the map,
@@ -319,6 +341,7 @@ c_k, d_k = layer("rock_face_04", 1100, 3.0); hs = T.n.new("ShaderNodeHueSaturati
 jn = T.math('MULTIPLY', jnt, T.sstep(0.30, 0.55, T.noise(0.06, 2.0)))
 c_k = T.mix(T.math('MULTIPLY', jn, 0.8), T.tint(hs.outputs["Color"], (0.90, 0.92, 0.96)), (0.03, 0.025, 0.02)); col = T.mix(bedm, col, c_k); dis = T.lerp(bedm, dis, d_k)
 rocky = T.math('MAXIMUM', rkm, bedm)
+hollow = T.attr("hollow"); col = T.mix(hollow, col, T.tint(col, (0.36, 0.31, 0.28)))
 gb = T.bsdf(); T.put(gb, ["Base Color"], col); T.l.new(T.lerp(rocky, 0.9, 0.7), gb.inputs["Roughness"])
 # snow: layers from separate falls, thin crusts, coarse sugar snow at the bottom, a little staining from the litter under it
 grain = T.noise(2.2, 4.0); lumps = T.noise(0.22, 3.0); hoar = T.sstep(-42.0, -6.0, gd)
@@ -333,6 +356,8 @@ sc_ = T.tint(sc_, gr.outputs["Result"])
 ds = T.math('ADD', ds, T.math('MULTIPLY', T.math('MULTIPLY', T.math('SUBTRACT', T.img("snow_02_disp.jpg", UNIT_MM / 900, False), 0.5), 2.6), T.math('SUBTRACT', 1.0, T.math('MULTIPLY', cav, 0.5))))
 sc_ = T.mix(T.math('MULTIPLY', cav, 0.75), sc_, T.tint(sc_, (0.80, 0.89, 1.0)))
 scoop = T.voronoi(0.085, 'SMOOTH_F1', T.warped(0.06, 10.0)).outputs["Distance"]; ds = T.math('ADD', ds, T.math('MULTIPLY', T.math('MULTIPLY', T.math('SUBTRACT', scoop, 0.45), 2.6), cav))
+sc_ = T.mix(hollow, sc_, T.tint(sc_, (0.55, 0.63, 0.78)))
+sc_ = T.mix(T.attr("lee"), sc_, T.tint(sc_, (0.56, 0.68, 0.88)))
 sb = T.bsdf(); T.put(sb, ["Base Color"], sc_); T.put(sb, ["Roughness"], 0.78); T.put(sb, ["Specular IOR Level"], 0.3); T.put(sb, ["Subsurface Weight", "Subsurface"], 1.0)
 T.put(sb, ["Subsurface Radius"], (0.7, 1.0, 1.5)); T.put(sb, ["Subsurface Scale"], 1.0); sb.subsurface_method = 'BURLEY'
 T.bump([(T.noise(6.0, 2.0), 0.25, 0.25)], sb)
@@ -449,8 +474,8 @@ for n in range(1, nw + 1):
     lp = wat.n.new("ShaderNodeLightPath"); tr = wat.n.new("ShaderNodeBsdfTransparent"); tr.inputs["Color"].default_value = (0.75, 0.9, 0.85, 1)
     wat.l.new(wat.mixshader(lp.outputs["Is Shadow Ray"], wat.b.outputs[0], tr.outputs[0]), wat.out.inputs["Surface"])
     va = wat.n.new("ShaderNodeVolumeAbsorption"); va.inputs["Color"].default_value = (0.42, 0.74, 0.70, 1); va.inputs["Density"].default_value = 0.022; wat.l.new(va.outputs[0], wat.out.inputs["Volume"])
-    if in_snow:                                       # against white snow, clear water reads as ice: make it deeper and bluer
-        va.inputs["Color"].default_value = (0.16, 0.45, 0.62, 1); va.inputs["Density"].default_value = 0.07
+    if in_snow:                                       # against white snow, clear water reads as ice: make it deeper, the same murky green
+        va.inputs["Color"].default_value = (0.40, 0.45, 0.30, 1); va.inputs["Density"].default_value = 0.072
     mesh_np("water%d" % n, BL(aim(Vw)), Fw, [wat.m], flat=False)
 
 # ---- the way home: a small weathered red door in the back wall
@@ -459,9 +484,11 @@ def door_at(ex_x, ex_floor):
     fy = float(floors[np.argmin(np.abs(floors - ex_floor))]) if len(floors) else float(ex_floor)
     p = f1(ex_x, fy - 12); dz = p["D"] - 4.0
     ex_x = float(aim(np.array([[ex_x, fy - 12.0, 0.0]]), np.array([p["front"]]))[0, 0]); fy = fy - p["tap"] * taper(dz)
+    k_ = CAMD / (CAMD + dz - 2.2)                                        # where the door's front face falls in the picture
+    DOOR.update(cx=CAMX + (ex_x - CAMX) * k_, sill=CAMY + (fy + 0.5 - CAMY) * k_, r=10.0 * k_, spring=CAMY + (fy + 0.5 - 16.0 - CAMY) * k_)
     door = Mat("door"); door.color(door.ramp(door.noise(0.7, 5.0, door.mapped((1.4, 0.2, 0.12))), [(0.3, (0.30, 0.030, 0.022)), (0.7, (0.55, 0.075, 0.05))])); door.set(["Roughness"], 0.55)
     door.bump([(door.noise(1.0, 3.0, door.mapped((0.42, 0.42, 0.02))), 0.5, 0.6)])
-    ang = np.linspace(0, np.pi, 17); hw_, hh_ = 8.5, 14.0
+    ang = np.linspace(0, np.pi, 17); hw_, hh_ = 10.0, 16.0
     def arch(g): return [(-hw_ - g, 0.0), (-hw_ - g, -hh_)] + [(-(hw_ + g) * math.cos(a), -hh_ - (hw_ + g) * math.sin(a)) for a in ang[1:-1]] + [(hw_ + g, -hh_), (hw_ + g, 0.0)]
     def slab_from(prof, x0, y0, z0, z1):
         n = len(prof); fr = [(x0 + px, y0 + py, z0) for px, py in prof]; bk = [(x0 + px, y0 + py, z1) for px, py in prof]
@@ -469,11 +496,13 @@ def door_at(ex_x, ex_floor):
         me = bpy.data.meshes.new("d"); me.from_pydata(BL(np.array(fr + bk)).tolist(), [], faces); me.update(); return me
     frame = Mat("frame"); frame.color((0.09, 0.065, 0.045)); frame.set(["Roughness"], 0.85)
     fob = bpy.data.objects.new("doorframe", slab_from(arch(1.6), ex_x, fy + 0.6, dz - 1.2, dz + 8)); sc.collection.objects.link(fob); fob.data.materials.append(frame.m)
+    pale = Mat("paleframe"); pale.color((0.66, 0.60, 0.47)); pale.set(["Roughness"], 0.8)      # a pale stone surround, so the door is found at a glance
+    pob = bpy.data.objects.new("doorsurround", slab_from(arch(4.0), ex_x, fy + 0.6, dz - 0.6, dz + 8)); sc.collection.objects.link(pob); pob.data.materials.append(pale.m)
     brass = Mat("brass"); brass.color((0.75, 0.55, 0.18)); brass.set(["Metallic"], 1.0); brass.set(["Roughness"], 0.28)
     swing = {"closed": 0.0, "ajar": 28.0, "open": 68.0}[A.door]
     if swing == 0.0:
         ob = bpy.data.objects.new("door", slab_from(arch(0.0), ex_x, fy + 0.5, dz - 2.2, dz + 8)); sc.collection.objects.link(ob); ob.data.materials.append(door.m)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([ex_x + 5.2, fy - 11.5, dz - 3.0])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([ex_x + 6.2, fy - 13.0, dz - 3.0])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
     else:
         th_ = math.radians(swing); hx_ = ex_x - hw_; zh_ = dz - 0.8; TL = 1.4
         def leaf(px, py, w): u = px + hw_; return (hx_ + u * math.cos(th_) + w * math.sin(th_), fy + 0.5 + py, zh_ + w * math.cos(th_) - u * math.sin(th_))
@@ -483,17 +512,21 @@ def door_at(ex_x, ex_floor):
         kx, ky, kz = leaf(5.2, -11.0, -TL - 0.8); bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=10, radius=1.1, location=tuple(BL(np.array([kx, fy - 11.5, kz])))); bpy.ops.object.shade_smooth(); bpy.context.active_object.data.materials.append(brass.m)
         # the way in: a niche cut into the frame, lined with warm lamplit earth, and a little of that light on the ground outside
         cut = bpy.data.objects.new("doorcut", slab_from(arch(-0.2), ex_x, fy + 0.5, dz - 3.0, dz + 6.4)); sc.collection.objects.link(cut); cut.hide_render = True; cut.display_type = 'WIRE'
-        mod = fob.modifiers.new("way in", 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.object = cut; mod.solver = 'EXACT'
+        for ob_ in (fob, pob):
+            mod = ob_.modifiers.new("way in", 'BOOLEAN'); mod.operation = 'DIFFERENCE'; mod.object = cut; mod.solver = 'EXACT'
         glow = Mat("homeglow"); em = glow.n.new("ShaderNodeEmission"); gr_ = glow.n.new("ShaderNodeTexGradient"); gr_.gradient_type = 'SPHERICAL'; mpg = glow.n.new("ShaderNodeMapping"); tcg = glow.n.new("ShaderNodeTexCoord")
-        mpg.inputs["Location"].default_value = tuple(-np.asarray(BL(np.array([ex_x, fy - 6.0, dz + 6.3])))); mpg.inputs["Scale"].default_value = (1 / 16.0, 1 / 16.0, 1 / 22.0)
+        mpg.inputs["Location"].default_value = tuple(-np.asarray(BL(np.array([ex_x, fy - 6.0, dz + 1.3]))) / np.array([13.0, 13.0, 18.0])); mpg.inputs["Scale"].default_value = (1 / 13.0, 1 / 13.0, 1 / 18.0)
         glow.l.new(tcg.outputs["Object"], mpg.inputs["Vector"]); glow.l.new(mpg.outputs["Vector"], gr_.inputs["Vector"]); rmp = glow.n.new("ShaderNodeValToRGB"); glow.l.new(gr_.outputs["Fac"], rmp.inputs["Fac"])
-        rmp.color_ramp.elements[0].position = 0.0; rmp.color_ramp.elements[0].color = (0.30, 0.09, 0.02, 1); rmp.color_ramp.elements[1].position = 0.9; rmp.color_ramp.elements[1].color = (1.0, 0.62, 0.22, 1)
-        glow.l.new(rmp.outputs["Color"], em.inputs["Color"]); em.inputs["Strength"].default_value = 3.2; glow.l.new(em.outputs[0], glow.out.inputs["Surface"])
-        bob = bpy.data.objects.new("homeback", slab_from(arch(-0.2), ex_x, fy + 0.5, dz + 6.0, dz + 6.4)); sc.collection.objects.link(bob); bob.data.materials.append(glow.m)
+        rmp.color_ramp.elements[0].position = 0.0; rmp.color_ramp.elements[0].color = (0.30, 0.09, 0.02, 1); rmp.color_ramp.elements[1].position = 0.9; rmp.color_ramp.elements[1].color = (1.0, 0.52, 0.13, 1)
+        glow.l.new(rmp.outputs["Color"], em.inputs["Color"]); em.inputs["Strength"].default_value = 1.05; glow.l.new(em.outputs[0], glow.out.inputs["Surface"])
+        bob = bpy.data.objects.new("homeback", slab_from(arch(-0.2), ex_x, fy + 0.5, dz + 1.0, dz + 1.4)); sc.collection.objects.link(bob); bob.data.materials.append(glow.m)
         hl = bpy.data.lights.new("home", 'POINT'); hl.energy = 9000.0 * (0.45 if swing < 40 else 1.0); hl.color = (1.0, 0.62, 0.28); hl.shadow_soft_size = 2.5
-        ho = bpy.data.objects.new("home", hl); ho.location = tuple(BL(np.array([ex_x + 1.0, fy - 9.0, dz + 1.5]))); sc.collection.objects.link(ho)
+        ho = bpy.data.objects.new("home", hl); ho.location = tuple(BL(np.array([ex_x + 1.0, fy - 9.0, dz - 0.5]))); sc.collection.objects.link(ho); ho.visible_camera = False
 ex = bpj["door"]
+DOOR = {}
+_before = set(bpy.data.objects)
 if in_view(ex["x"], ex["y"]): door_at(float(ex["x"]), float(ex["y"]))
+DOOR_OBJS = [o for o in bpy.data.objects if o not in _before]
 
 # ---- dry sedge and roots
 K = 8
@@ -580,9 +613,57 @@ sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
 sc.render.image_settings.file_format = 'PNG'; sc.render.filepath = OUT
 sc.view_settings.look = 'AgX - High Contrast'
 sc.view_settings.exposure = 0.3
-if not A.check_only:
+if not A.check_only and not A.tiles_only:
     t = time.time(); bpy.ops.render.render(write_still=True)
     print("rendered", OUT, "in %.0f s; camera y %.1f" % (time.time() - t, CAMY)); sys.stdout.flush()
+
+# ================================================================= the door ajar and open, for the game to lay over the picture
+def door_tiles():
+    """The same scene and pixels as the full picture, with only the door changed, so the tiles meet it without a seam."""
+    closed = np.asarray(Image.open(OUT).convert("RGB"), np.float32)
+    ppu = closed.shape[1] / LW
+    TW, TH = 215, 214                                                     # level 1's tile size
+    px0 = int(round(DOOR["cx"] * ppu - TW / 2)); py0 = int(round((DOOR["sill"] - 44.0) * ppu))
+    px0 = int(np.clip(px0, 0, closed.shape[1] - TW)); py0 = int(np.clip(py0, 0, closed.shape[0] - TH))
+    RW, RH = sc.render.resolution_x, sc.render.resolution_y
+    bx, by = sc.render.border_min_x, sc.render.border_max_y
+    M = 8
+    top = (1 - by) * RH                                                    # the picture's top row in the frame
+    sc.render.border_min_x = (bx * RW + px0 - M) / RW; sc.render.border_max_x = (bx * RW + px0 + TW + M) / RW
+    sc.render.border_max_y = 1 - (top + py0 - M) / RH; sc.render.border_min_y = 1 - (top + py0 + TH + M) / RH
+    ref = closed[py0:py0 + TH, px0:px0 + TW]
+    # soft-edged cover: whole over the door and its step, gone well inside the tile
+    xx = px0 / ppu + (np.arange(TW) + 0.5) / ppu; yy = py0 / ppu + (np.arange(TH) + 0.5) / ppu
+    X, Y = np.meshgrid(xx, yy)
+    dist = np.hypot(np.maximum(np.abs(X - DOOR["cx"]) - 17.0, 0), np.maximum(np.maximum(DOOR["sill"] - 36.0 - Y, Y - DOOR["sill"] - 6.0), 0))
+    alpha = 1 - smooth(0.0, 14.0, dist)
+    far = alpha == 0
+    sheet = np.zeros((TH, 2 * TW, 4), np.uint8)
+    for n, state in enumerate(("ajar", "open")):
+        for o in DOOR_OBJS: bpy.data.objects.remove(o, do_unlink=True)
+        DOOR_OBJS.clear(); A.door = state; have = set(bpy.data.objects)
+        door_at(float(ex["x"]), float(ex["y"])); DOOR_OBJS.extend(o for o in bpy.data.objects if o not in have)
+        sc.render.filepath = STEM + "_" + state + ".png"; t = time.time(); bpy.ops.render.render(write_still=True)
+        a = np.asarray(Image.open(sc.render.filepath).convert("RGB"), np.float32)
+        # the crop may land a pixel or so off: take the offset at which the surroundings agree with the full picture
+        best = min((float(np.abs(a[dy:dy + TH, dx:dx + TW] - ref)[far].mean()), dx, dy)
+                   for dx in range(a.shape[1] - TW + 1) for dy in range(a.shape[0] - TH + 1))
+        err, dx, dy = best
+        sheet[:, n * TW:(n + 1) * TW, :3] = a[dy:dy + TH, dx:dx + TW]; sheet[:, n * TW:(n + 1) * TW, 3] = np.round(alpha * 255)
+        print("door %s: %.0f s, offset %d,%d, mean difference from the picture round the door %.2f of 255" % (state, time.time() - t, dx - M, dy - M, err))
+    Image.fromarray(sheet, "RGBA").save(os.path.join(FOLDER, "door.webp"), quality=92, method=6)
+    lj = os.path.join(FOLDER, "level.json"); level = json.load(open(lj))
+    cx, sill, r = DOOR["cx"], DOOR["sill"], DOOR["r"]
+    level["wayIn"] = {"x": round(cx + 0.3 * r, 1), "y": round(sill - 0.8, 1), "s": 0.62}
+    level["doorPicture"] = {"x": px0 / ppu, "y": py0 / ppu, "w": TW / ppu, "h": TH / ppu, "tw": TW, "th": TH, "src": "door.webp"}
+    level["doorway"] = {"x0": round(cx - 0.33 * r, 1), "x1": round(cx + r, 1), "sill": round(sill, 1), "arch": round(DOOR["spring"], 1), "cx": round(cx, 1), "r": round(r, 1)}
+    with open(lj, "w") as f: json.dump(level, f, indent=2, ensure_ascii=False); f.write("\n")
+    sc.render.border_min_x = bx; sc.render.border_max_y = by
+
+if DOOR: json.dump(DOOR, open(STEM + "_door.json", "w"))
+if (A.tiles or A.tiles_only) and not A.check_only:
+    assert DOOR and A.door == "closed" and not A.view, "--tiles goes with a full picture and a closed door"
+    door_tiles()
 
 # ================================================================= alignment check against the collision map
 if not A.no_check:

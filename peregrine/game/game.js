@@ -1107,7 +1107,7 @@ async function boot(saved){
   setWorld(true);buildTrack();E.setTrack(TRK);
   G.s0=G.scroll;G.fly=true;reset();G.fly=false;G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('raised').disabled=false;$('start').textContent='TAP TO LAUNCH';
   {const q=location.hash.slice(1);if(VIEWS[q])G.view=q;}
-  window.__ready=true;requestAnimationFrame(loop);
+  window.__draw=draw;window.__ready=true;requestAnimationFrame(loop);
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
 window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};

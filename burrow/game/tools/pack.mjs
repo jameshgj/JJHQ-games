@@ -68,6 +68,6 @@ fs.writeFileSync(path.join(out, 'index.html'), page.replace(tag, () => '<script>
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), {recursive: true});
 for (const n of names) {
   fs.mkdirSync(path.join(out, 'levels', n), {recursive: true});
-  for (const f of ['start.jpg', 'built.jpg']) if (fs.existsSync(path.join(root, 'levels', n, f))) fs.copyFileSync(path.join(root, 'levels', n, f), path.join(out, 'levels', n, f));
+  for (const f of ['start.jpg', 'built.jpg', 'door.webp']) if (fs.existsSync(path.join(root, 'levels', n, f))) fs.copyFileSync(path.join(root, 'levels', n, f), path.join(out, 'levels', n, f));
 }
 console.log('packed ' + names.join(', ') + ' into ' + out + ' (index.html ' + fs.statSync(path.join(out, 'index.html')).size + ' bytes)');
