@@ -1,0 +1,39 @@
+# post.js: picture finishing for any WebGL2 game
+
+Draw your scene into its target; it does the rest. See `demo.html`.
+
+1. `<script src="post.js"></script>` (or paste it in).
+2. `const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false});`
+3. `const post=Post.create(gl,{near:2,onRestored:()=>makeMyThings()}); post.resize(cssW,cssH);`
+4. Build shaders with `post.program(vs,fs)`. Start fragment shaders with `Post.GLSL.HEAD`; end them `o=keep(vec4(colour, near*gl_FragCoord.w));`
+5. Each frame: shadow maps first, then
+   `if(post.begin()){ drawScene(); post.end({view,proj,eye,time}); }`
+6. Optional: `post.pacer()` picks level and size. Give it your own `cost`; the default is Peregrine's.
+
+**What the scene writes.** Colour: linear light, not gamma; 1 is about white. Alpha: `near` divided by depth along the view, up to 1; 0 means keep sharp (sky, whatever travels with the camera). Blended things must leave alpha alone (`blendFuncSeparate(..,ZERO,ONE)`). No such alpha? Pass no `view`: no blur, all else works. Turning the camera gives no blur, only travel.
+
+| Part (`#off=` name) | Does | Apple M2 at phone size, ms |
+|---|---|---|
+| `hdr` | float target; else 8-bit, almost no glow | |
+| `msaa` | 4 samples | |
+| `edge` | cheap filter when `msaa` is off | |
+| `blur` | streaks from travel | |
+| `glow` | light round bright things | |
+| `tone` | film curve | |
+| `grade`, `grain`, `lens` | contrast, noise, dark corners | |
+| `guard` | stops bad numbers | |
+
+Fill from `demo.html#bench`. **Phone numbers are not measured.**
+
+**Also here:** `post.surroundings({sky})` bakes light from your `vec3 look(vec3 d)`; `GLSL.ENV_LOOK` reads it. `post.shadows()` with `GLSL.SHADOW`: true shadows of four moving solids.
+
+**Stays in Peregrine:** its Moon sky, canyon light and creases, rock shadows: they read its level data.
+
+**Not here:** anti-aliasing over time. It needs last frame's picture, the camera's sub-pixel shift, and each moving thing's motion. Peregrine's rough trial trailed the ship.
+
+**Traps**
+- Float targets need an extension; ask again after a lost context (done here).
+- Sample counts vary: with only 4 and 8 offered, `medium` gets the edge filter.
+- `pow` of a negative is NaN on Apple chips; glow spreads it into a black block. Clamp; use `keep()`.
+- Samplers default to low precision: `HEAD` sets highp.
+- Lights over about 10 times white glow square.
