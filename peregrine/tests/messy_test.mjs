@@ -8,7 +8,7 @@ const OUT=process.env.OUT;if(OUT)fs.mkdirSync(OUT,{recursive:true});
 const allErrs=[];const f=v=>+(+v).toFixed(2);
 const only=process.env.ONLY&&process.env.ONLY.split(',');
 let g=null;                                             // the page most sections share
-const section=async(name,fn)=>{if(only&&!only.some(o=>name.split(' ').some(k=>k.startsWith(o))))return;const t0=Date.now();if(!b.connected){b=await launch();g=null;console.log('# the browser had died: started again');}else if(g&&g.p.isClosed())g=null;try{await fn();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});}console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
+const section=async(name,fn)=>{if(only&&!only.some(o=>name.split(' ').some(k=>k.startsWith(o))))return;const t0=Date.now();if(!b.connected){b=await launch();g=null;console.log('# the browser had died: started again');}else if(g&&g.p.isClosed())g=null;const before=allErrs.map(a=>a.length);try{await fn();}catch(e){say(name,'the section could not be run to its end',false,{error:e.message.split('\n')[0]});}allErrs.forEach((a,i)=>{for(let k=before[i]||0;k<a.length;k++)if(!a[k].startsWith('['))a[k]='['+name+'] '+a[k];});console.log(`# ${name}: ${((Date.now()-t0)/1000).toFixed(0)} s`);};
 const shared=async()=>{if(!g||g.p.mainFrame().detached){g=await open(b);await g.load();allErrs.push(g.errs);}return g;};
 // a clean flight at second t, no fingers, not paused
 const flight=async(t=0,auto=false,q=g)=>{await q.hand.all();let s=await q.S();if(s.panel){await q.tap('#resume');}await q.p.evaluate((t,a)=>{__quiet(false);__go(t,a);__game.auto=false;for(let i=0;i<30;i++)__aimCam();},t,auto);await wait(250);await q.p.evaluate(()=>{__events();});return q.S();};
@@ -29,9 +29,6 @@ await section('F1 F2',async()=>{const q=await shared(),{hand}=q;
   const r=await q.p.evaluate(()=>{const v=[];__adv(3,()=>{const h=__game.hero,b=__shipBox();v.push([h.x,h.a,h.roll,(b.l+b.r)/2,(b.t+b.b)/2,h.tx,h.ta,__game.t]);});const rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(3);return {frames:v.length,x:rg(0),a:rg(1),roll:rg(2),screenX:rg(3),screenY:rg(4),tx:rg(5),ta:rg(6),alive:__game.hero.alive};});
   say('F2','finger held still 3 s: the ship holds still (metres, degrees, px)',r.frames>=170&&r.alive&&r.tx===0&&r.ta===0&&r.x<.1&&r.a<.5&&r.roll<1&&r.screenX<=3,r);
   await hand.up(1);
-  await quiet();await hand.down(1,150,800);await hand.drag(1,150,500,6);await q.adv(2);await hand.down(2,300,800);await settle();await q.adv(2);
-  const r2=await q.p.evaluate(()=>{const v=[];__adv(3,()=>{const h=__game.hero;v.push([h.x,h.a,h.tx,h.roll,__game.hull,h.ta]);});const rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(3);return {frames:v.length,x:rg(0),a:rg(1),tx:rg(2),roll:rg(3),rollNow:+v[v.length-1][3].toFixed(1),ta:rg(5),heightFirstMidLast:[v[0][1],v[90][1],v[v.length-1][1]].map(n=>+n.toFixed(1)),heightM:+v[0][1].toFixed(1),hull:[v[0][4],v[v.length-1][4]]};});await hand.all();
-  say('F2','the same with a second finger held, ship on its side: no drift and no wobble',r2.frames>=170&&r2.x<.3&&r2.a<.5&&r2.roll<2,r2);
   await quiet();await hand.down(1,150,600);await hand.drag(1,200,570);await settle();await q.adv(1.5);await hand.up(1);await settle();const a=await q.S();await wait(1500);const c=await q.adv(2);
   say('F2','lifting the finger leaves the ship where it is',c.tx===a.tx&&c.ta===a.ta&&Math.abs(c.x-a.x)<.5&&Math.abs(c.a-a.a)<1.5,{before:[f(a.x),f(a.a)],after2s:[f(c.x),f(c.a)],target:[f(a.tx),f(a.ta),f(c.tx),f(c.ta)]});
 });
@@ -50,6 +47,11 @@ await section('F3',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).
 await section('F4',async()=>{const q=await shared(),{hand}=q;if((await q.S()).title)await q.tap('#start');const rows=[];
   for(const [x,y] of [[330,620],[40,620],[195,120],[370,830],[120,590]]){await quiet();await hand.down(1,150,600);await settle();await hand.down(2,x,y);await settle();const held=await q.adv(1.2),held2=await q.adv(1.5);await hand.up(2);await settle();
     const t=await q.p.evaluate(()=>{const t0=__game.t;let at=null;__adv(2,()=>{if(at===null&&Math.abs(__game.hero.roll)<10)at=__game.t-t0;});return at;});await hand.up(1);rows.push({second:[x,y],rollHeld:f(held.roll),after2s7:f(held2.roll),levelAfterS:t===null?null:f(t)});}
+  const side=[];for(const [x,y] of [[300,620],[40,500]]){await flight(0);await q.p.evaluate(()=>{__game.encI=99;});await q.adv(1);await hand.down(1,150,600);await settle();
+    const state=()=>q.p.evaluate(()=>({hull:__game.hull,shield:__game.shield,parts:{...__game.parts},tx:__game.hero.tx,x:__game.hero.x,a:__game.hero.a}));const before=await state();await hand.down(2,x,y);await settle();await q.adv(1.5);
+    const v=await q.p.evaluate(()=>{const v=[];__adv(3,()=>{__game.encI=99;const h=__game.hero;v.push([h.x,h.tx,h.roll,h.a]);});const rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(3);return {frames:v.length,x:rg(0),tx:rg(1),roll:rg(2),heightChange:rg(3)};});
+    const after=await state();await hand.all();side.push({second:[x,y],heightAtStartM:f(before.a),...v,sidewaysSinceSecondFingerM:f(after.tx-before.tx),hull:[before.hull,after.hull],shield:[before.shield,after.shield],parts:[before.parts,after.parts]});}
+  say('F4','held on its side from cruise height with still fingers, 3 s: no sideways drift, no wobble, nothing hit, wings and hull unchanged',side.every(r=>r.frames>=170&&r.x<.3&&r.tx<.05&&Math.abs(r.sidewaysSinceSecondFingerM)<.3&&r.roll<2&&r.hull[0]===r.hull[1]&&r.shield[0]===r.shield[1]&&JSON.stringify(r.parts[0])===JSON.stringify(r.parts[1])),side);
   say('F4','a second finger anywhere rolls the ship onto its side for as long as it is held',rows.every(r=>Math.abs(r.rollHeld)>=75&&Math.abs(r.after2s7)>=75),rows.map(r=>[r.second,r.rollHeld,r.after2s7]));
   say('F4','lifting it levels the ship (under 10 degrees) within a second',rows.every(r=>r.levelAfterS!==null&&r.levelAfterS<=1),rows.map(r=>[r.second,r.levelAfterS]));
 });
@@ -58,7 +60,9 @@ await section('F5',async()=>{const q=await shared(),{hand}=q;if((await q.S()).ti
   const orders=[];const perm=a=>a.length<2?[a]:a.flatMap((x,i)=>perm([...a.slice(0,i),...a.slice(i+1)]).map(r=>[x,...r]));
   for(const ups of perm([1,2]))orders.push({downs:[1,2],ups});for(const ups of perm([1,2,3]))orders.push({downs:[1,2,3],ups});
   // The rule: the finger down longest steers; roll on while two or more are down; a third changes nothing while two others are down; nothing ever jumps.
-  for(const o of orders){ await quiet();const tag=o.downs.join('')+' down, '+o.ups.join('')+' up',pos=Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,[...v]])),on=[];
+  for(const o of orders){ await quiet();
+    // climb first: on its side near the ground the lower wing strikes and the strike moves the ship, which is not a finger's doing
+    await hand.down(1,150,800);await hand.drag(1,150,300,6);await hand.up(1);await q.adv(3);const tag=o.downs.join('')+' down, '+o.ups.join('')+' up',pos=Object.fromEntries(Object.entries(POS).map(([k,v])=>[k,[...v]])),on=[];
     const step=async(what,fn)=>{await q.frames();const a=await q.S();await fn();await q.frames();const c=await q.S(),jump=[f(c.tx-a.tx),f(c.ta-a.ta)];rows.push([tag,what,jump,c.edge,c.firing]);
       // a ship on its side is lifted a little to keep its wing off the ground and settles back: height changes while rolled are not counted
       if(Math.abs(c.tx-a.tx)>.05||(Math.abs(c.ta-a.ta)>.05&&!(a.edge||c.edge)))bad.push({k:'jump',tag,what,jump});return {a,c};};
@@ -97,6 +101,19 @@ await section('F9',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).
     held.push(await p.evaluate(()=>{const r={framesHeld:0,shotsHeld:0,framesNotHeld:0,shotsNotHeld:0};__game.auto=true;let last=__game.fired;__adv(45,()=>{__game.inv=9;const d=__game.fired-last;last=__game.fired;if(__game.lk&&(__game.lk.e||__game.lk.rock)){r.framesHeld++;r.shotsHeld+=d;}else{r.framesNotHeld++;r.shotsNotHeld+=d;}});__game.auto=false;return r;}));await hand.all();}
   say('F9','ON LOCK: fires while the brackets hold a target, with the first finger or the second alone',held.every(h=>h.framesHeld>0&&h.shotsHeld>0),{firstFinger:held[0],secondAlone:held[1]});
   await set('always');
+});
+await section('F5 F9 after buttons',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
+  // what the fingers still on the glass do now.  n of them; the oldest is finger 1.
+  const look=async n=>{const a=await q.S();await p.evaluate(()=>__quiet(true));await q.frames();const s0=await q.S();await hand.move(1,hand.F.get(1)[0]+30,hand.F.get(1)[1]);await q.frames();const s1=await q.S();await p.evaluate(()=>__adv(1));const s2=await q.S();
+    const r={oldestSteers:f(s1.tx-s0.tx),roll:s1.edge!==0,shots:s2.fired-s1.fired};r.ok=r.oldestSteers>.5&&r.roll===(n>=2)&&r.shots>0;
+    if(n>=2){await hand.up(1);await q.frames();const c=await q.S();await hand.move(2,hand.F.get(2)[0]-30,hand.F.get(2)[1]);await q.frames();const d=await q.S();r.afterFirstLifts={roll:c.edge!==0,jump:f(c.tx-s2.tx),secondSteers:f(d.tx-c.tx)};r.ok=r.ok&&c.edge===0&&Math.abs(c.tx-s2.tx)<.05&&d.tx-c.tx<-.5;}
+    await hand.all();return r;};
+  for(const how of ['RESUME','START AGAIN','FLY AGAIN']){const res=[];for(const n of [1,2]){ let flew=true;
+      if(how!=='FLY AGAIN'){await quiet();for(let i=1;i<=n;i++)await hand.down(i,i===1?150:300,700);await q.frames();await q.tap('#pause',21+n);if(how==='RESUME')await q.tap('#resume',31+n);else await q.tap('#restart',41+n);}
+      else{await flight(19,true,q);for(let i=1;i<=n;i++)await hand.down(i,i===1?150:300,700);await p.evaluate(()=>{const G=__game;for(let i=0;i<900&&G.hero.alive;i++){G.hero.tx=300;__simSkip(1/60);__aimCam();}__adv(8);});await wait(900);await q.tap('#again',51+n);}
+      const s=await q.S();flew=s.mode==='play'&&!s.paused&&!s.card&&!s.panel;res.push({fingers:n,flying:flew,...await look(n)});await p.evaluate(()=>__quiet(false));}
+    say('F5','fingers still on the picture keep their places straight after '+how+' (steering and roll)',res.every(r=>r.flying&&r.oldestSteers>.5&&r.roll===(r.fingers>=2)&&(!r.afterFirstLifts||!r.afterFirstLifts.roll&&Math.abs(r.afterFirstLifts.jump)<.05&&r.afterFirstLifts.secondSteers<-.5)),res);
+    say('F9','and they arm the guns straight after '+how,res.every(r=>r.flying&&r.shots>0),res.map(r=>[r.fingers,r.shots]));}
 });
 await section('F6',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
   await quiet();await hand.down(1,150,600);await settle();await ev(q);let a=await q.S();await hand.cancel();await settle();let c=await q.S(),e=await ev(q);
@@ -163,11 +180,11 @@ await section('P1',async()=>{const q=await open(b);allErrs.push(q.errs);const {p
 });
 const fightState=()=>g.p.evaluate(()=>{for(let at=4;at<70;at+=1){__go(at,true);const G=__game;for(let i=0;i<120;i++){__simSkip(1/60);__aimCam();if(G.mode!=='play')break;if(G.fo.length&&G.sh.length&&(G.fs.length||G.es.length)){G.firing=true;return {at,foes:G.fo.length,mine:G.sh.length,theirs:G.fs.length+G.es.length};}}}return null;});
 await section('P2',async()=>{const q=await shared(),{p,hand,c}=q;if((await q.S()).title)await q.tap('#start');await flight(0);
-  const fight=await fightState();await p.evaluate(()=>{const G=__game;window.__at={};addEventListener('pointerdown',e=>{if(e.target.closest('#pause'))__at.down=G.t;if(e.target.closest('#resume'))__at.resume=__dump();},true);addEventListener('click',e=>{if(e.target.closest('#pause'))__at.paused={t:G.t,p:G.paused};},false);});
+  const fight=await fightState();await p.evaluate(()=>{const G=__game;window.__at={};addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('#pause'))__at.down=G.t;},true);addEventListener('pointerdown',e=>{if(e.target.closest('#resume'))__at.resume=__dump();},true);addEventListener('click',e=>{if(e.target.closest('#pause'))__at.paused={t:G.t,p:G.paused};},false);});
   await q.tap('#pause');await wait(600);const d0=await p.evaluate(()=>__dump()),pic0=await p.screenshot({encoding:'base64'}),at=await p.evaluate(()=>__at);await wait(2000);const d1=await p.evaluate(()=>__dump()),pic1=await p.screenshot({encoding:'base64'});
   const s=await q.S();const diff=(x,y)=>{const A=JSON.parse(x),B=JSON.parse(y);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));};
   if(OUT){fs.writeFileSync(OUT+'/paused0.png',Buffer.from(pic0,'base64'));fs.writeFileSync(OUT+'/paused1.png',Buffer.from(pic1,'base64'));}
-  say('P2','the pause button stops everything within a frame and shows the panel',s.paused&&s.panel&&at.down!==undefined&&JSON.parse(d0).t-at.down<=.11,{fight,gameSecondsFromTouchToStop:f(JSON.parse(d0).t-at.down),panel:s.panel});
+  say('P2','the pause button stops everything within a frame and shows the panel',s.paused&&s.panel&&at.down!==undefined&&JSON.parse(d0).t-at.down<=.11,{fight,gameSecondsFromReleaseToStop:f(JSON.parse(d0).t-at.down),panel:s.panel});
   say('P2','2 s paused in mid-fight: no field of the game state changes (ship, enemies, shots, clock, score)',!!fight&&diff(d0,d1).length===0,{fight,changed:diff(d0,d1)});
   say('P2','2 s paused: the picture on screen does not change',pic0===pic1,{bytes:[pic0.length,pic1.length]});
   await hand.down(1,100,600);await hand.drag(1,300,300);await hand.up(1);await hand.tap(195,800);await wait(400);say('P2','dragging on the pause screen moves nothing',diff(d1,await p.evaluate(()=>__dump())).filter(k=>k!=='edge').length===0,{changed:diff(d1,await p.evaluate(()=>__dump()))});
@@ -237,7 +254,7 @@ await section('P6',async()=>{const q=await shared(),{p}=q;await q.load();
     'mid-fight, enemies and shots in the air':()=>{for(let at=4;at<70;at++){__go(at,true);__adv(2);const G=__game;if(G.fo.length&&G.sh.length&&G.fs.length+G.es.length)return;}},
     'late (60 s), after kills':()=>{__go(60,true);},
     'damaged: hull and shield down':()=>{__go(30,true);const G=__game,h=G.hero;G.auto=false;for(let i=0;i<600&&G.hull===4&&h.alive;i++){h.ta=-5;__simSkip(1/60);__aimCam();}},
-    'just after the ship is lost (breaking up)':()=>{__go(19,true);const G=__game,h=G.hero;G.auto=false;for(let i=0;i<900&&h.alive;i++){h.tx=300;__simSkip(1/60);__aimCam();}}};
+    'on its side with two fingers held, late':()=>{__go(45,true);__game.auto=false;__game.edge=1;__adv(1);}};
   const results=[];
   for(const [name,fn] of Object.entries(moments)){ await q.hand.all();let s=await q.S();if(s.panel)await q.tap('#resume');await p.evaluate(fn);await wait(250);
     const before=await p.evaluate(L=>({...__S(),lists:Object.fromEntries(L.map(k=>[k,__game[k].length]).filter(x=>x[1])),cap:!!__game.cap,toast:!!__game.toast,ban:!!__game.ban,hunt:!!__game.hunt}),LISTS);
@@ -335,6 +352,7 @@ await section('E1 E3',async()=>{const q=await shared(),{p,hand}=q;await q.load()
   for(let i=0;i<3;i++){await hand.tap(195,500);await hand.down(1,100,600);await hand.down(2,300,600);await hand.drag(1,300,200,3);await hand.all();}
   const mid=await q.S();await hold(false);card=await toCard();await wait(500);const later=await q.S();
   say('E3','taps and two-finger drags during the breaking-up beat: the beat ends in one card, which stays',beat.mode==='play'&&!beat.alive&&mid.mode==='play'&&card.card&&later.card&&later.mode==='end',{beat:beat.mode,stillBeatAfterTouches:mid.mode,pauseButtonDuringBeat:mid.pauseBtn,card:card.card,later:later.mode});
+  say('P2','the pause button is not offered while the ship is breaking up',mid.mode==='play'&&!mid.pauseBtn,{pauseButtonShown:mid.pauseBtn,mode:mid.mode});
   // E3: a finger that is on the glass before the card shows, lifted over FLY AGAIN
   const lifts={};
   for(const which of ['put down during the beat','the finger that was steering when the ship was lost']){ await restart();
@@ -345,13 +363,19 @@ await section('E1 E3',async()=>{const q=await shared(),{p,hand}=q;await q.load()
     say('E3','a finger '+which+', lifted on FLY AGAIN, does not restart',!before.cardShown&&before.mode==='play'&&card.card&&s.card&&s.mode==='end',lifts[which]); }
   // E3: the card outside its buttons
   await restart();beat=await loseHeld();await hold(false);card=await toCard();
+  // first, what moves on the card with nobody touching it
+  const keys=(x,y)=>{const A=JSON.parse(x),B=JSON.parse(y);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));};
+  await wait(2500);const u0=await p.evaluate(()=>__dump());await wait(3000);const u1=await p.evaluate(()=>__dump()),untouched=keys(u0,u1);
   const d0=await p.evaluate(()=>__dump()),pauseShown=card.pauseBtn;
   const spots=[[60,100],[195,780],[20,438],[370,438],[195,250],[354,36]],hits=[];
   for(const [x,y] of spots){await hand.tap(x,y);await hand.tap(x,y);const s=await q.S();if(!s.card||s.panel||s.mode!=='end'){hits.push({tapAt:[x,y],mode:s.mode,card:s.card,panel:s.panel});break;}}
   if(!hits.length){await hand.down(1,40,200);await hand.drag(1,350,800);await hand.down(2,300,100);await hand.drag(2,60,700);await hand.all();await wait(1200);}
   const d1=await p.evaluate(()=>__dump()),s=await q.S();
-  const ch=(()=>{const A=JSON.parse(d0),B=JSON.parse(d1);return Object.keys(A).filter(k=>JSON.stringify(A[k])!==JSON.stringify(B[k]));})();
-  say('E3','taps, double taps and drags on the card outside its buttons (also where the pause button is): nothing opens or restarts, nothing flies behind it',card.card&&!hits.length&&s.card&&s.mode==='end'&&!s.panel&&ch.filter(k=>!['edge','firing'].includes(k)).length===0,{cardFirst:card.card,pauseButtonShownOnCard:pauseShown,brokeAt:hits,mode:s.mode,panel:s.panel,changed:ch});
+  const done=x=>{const g=JSON.parse(x);return {steer:[g.hero.tx,g.hero.ta],shots:[g.fired,g.landed],hits:[g.hull,g.shield,g.took],score:[g.score,g.kills]};};
+  say('P2','the pause button is not offered while the card shows',card.card&&!pauseShown,{card:card.card,pauseButtonShown:pauseShown});
+  say('E3','on the card, taps and drags outside its buttons (also where the pause button was): no restart, no panel, no steering, shot, hit or score',card.card&&!hits.length&&s.card&&s.mode==='end'&&!s.panel&&JSON.stringify(done(d0))===JSON.stringify(done(d1)),{cardFirst:card.card,brokeAt:hits,mode:s.mode,panel:s.panel,before:done(d0),after:done(d1),pictureDriftedOnM:f(JSON.parse(u1).scroll-JSON.parse(u0).scroll)});
+  const at=await q.centre('#again');await hand.down(7,...at);await hand.drag(7,40,780,4);await hand.up(7);await wait(600);const s2=await q.S();
+  say('E3','a touch that starts on FLY AGAIN and ends off it does not restart',s2.card&&s2.mode==='end',{mode:s2.mode,card:s2.card});
 });
 await section('E2',async()=>{const q=await shared(),{p}=q;await q.load();await q.tap('#start');
   await p.evaluate(()=>{window.__snap=null;addEventListener('click',e=>{if(e.target.id==='again')__snap=JSON.parse(__dump());},false);__go(0,true);__game.auto=true;});

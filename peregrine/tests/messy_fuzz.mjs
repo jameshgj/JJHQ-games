@@ -2,8 +2,8 @@
 // hide and show, screen size changes, and steps of game time so flights get somewhere, die and end.  After every action A1 and A2 are checked and the ship must be on the screen.
 // usage: node peregrine/tests/messy_fuzz.mjs      (SESSIONS=30 ACTIONS=400; SEED=<n> replays that one session; exit code 1 on failure)
 import {launch,open,wait} from './messy_lib.mjs';
-const SESSIONS=+(process.env.SESSIONS||30),ACTIONS=+(process.env.ACTIONS||400),BASE=1000;
-const seeds=process.env.SEED?[+process.env.SEED]:Array.from({length:SESSIONS},(_,i)=>BASE+i);
+const SESSIONS=+(process.env.SESSIONS||30),ACTIONS=+(process.env.ACTIONS||400),BASE=+(process.env.BASE||1000);
+const seeds=process.env.SEED?process.env.SEED.split(',').map(Number):Array.from({length:SESSIONS},(_,i)=>BASE+i);
 const SIZES=[[375,667],[393,852],[430,932],[844,390]];
 let b=await launch(),failed=0,done=0,total=0;const kinds={};
 for(const seed of seeds){
@@ -12,7 +12,7 @@ for(const seed of seeds){
   const note=(what,x)=>{if(!bad[what])bad[what]={n:0,first:{action:n,x},last30:log.slice(-30)};bad[what].n++;};
   try{
     if(!b.connected)b=await launch();
-    q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;const pic=new Set();let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
+    q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;const pic=new Set();/* fingers on the picture: they keep their places through pause and restart */let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
     const xy=()=>[rnd()<.1?pick([0,1,W-2,W-1]):ri(W),rnd()<.1?pick([0,1,H-2,H-1]):ri(H)];
     const buttons=()=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>__shown(e)&&!['raised','toBoss','toBoss2'].includes(e.id)).map(e=>{const r=e.getBoundingClientRect();return [e.id||'guns='+e.dataset.guns,Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)];}));
     for(n=0;n<ACTIONS;n++){
