@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 4 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 5 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -21,7 +21,7 @@ Every Claude chat that works on a game for this site reads this file first, then
 6. The top model manages; cheaper models do the work; the manager checks it. Token cost is his priority.
 7. One chat per game. Never ask him to start a new chat or to carry things between chats. The app condenses a long chat by itself, and the notes here are the memory.
 8. Do not make him approve routine things. Web reading is done in the main session, because a helper's web reading raises permission prompts on his phone. Nobody answers a permission prompt for him. A helper's web search gives titles and links only, so anything from a helper that rests on search alone goes to `reference/unchecked/` as unread leads.
-9. Keep the work moving while he is away. Come to him with a result or a decision, not with a progress report.
+9. Never idle (James, 2026-12-29: "you shouldn't just stop working"). Keep the work moving whether he is there or not. Before a turn ends, something must be running or the next unblocked job must be started. A chat stops only when every job left needs James, and then it says so in one line and names what it needs. Ask him as soon as his help would unblock or speed the work, and carry on with everything else meanwhile. Come to him with a result or a decision, not with a progress report.
 10. Rendering standard for anything drawn live in the page (James, 2026-12-29, given in the Peregrine chat): light from the surroundings, physically based materials, contact shadows, reflections, film-style tone mapping, soft glow, anti-aliasing and motion blur, the same on every object, with gameplay untouched and real time kept on a phone. Two conditions: each item must be true for the place (no haze where there is no air), and each is judged by James in a clip on his phone. Detail: `peregrine/reference/render-checklist.md`. Pictures that are path-traced before they reach the page already carry most of this; for them the standard bears on what is drawn live on top: sprites' contact shadows and light direction, tone, glow and anti-aliasing. How it applies to each game, and where it is planned in, is in that game's brief.
 
 ## 3. How a game chat works
@@ -32,6 +32,7 @@ Every Claude chat that works on a game for this site reads this file first, then
 - A helper's report is a claim, not a fact. Before it reaches James as fact, the manager re-runs a check, has a second helper confirm it with line numbers, or reads the evidence. The notes say who checked what. A visual result needs no second helper: show James the clip or picture itself, labelled with what was and was not tested.
 - Which model: the cheapest that will get the job right first time. The top model manages, designs and judges. The smallest helper model does inventories and plain summaries; a mid model codes, builds levels and reads code; the strongest helper model takes hard engine work such as shaders and mesh passes (James asked for that by name on Peregrine). A job that comes back wrong costs more than the dearer model.
 - A helper finishing wakes the chat. Check its work then and start the next job, without waiting for James.
+- Each game's brief keeps a queue: the next jobs in order, each marked as needing James or not. When a helper reports, the next job from the queue starts in the same turn as the check. While helpers run, the manager does the work only it can do: research on the web, design, judging pictures. Set a wake-up for when the helpers should have finished, in case a restart cuts them off unseen.
 - The server behind a chat can restart without warning (it did on 2026-12-29, in both game chats). That ends every running helper, while the cloud machine, its files and any detached process carry on. So a long job must be able to survive it: run renders and other long commands detached, writing to a log; save each finished step to disk at once; keep a short progress file in the job's output folder (done, running, next); make every step safe to run twice. Keep one helper job to about an hour where the work allows. After a restart, look at the files first, then resume the helper from its transcript, or start a new one from the progress file.
 - Show James pictures, clips and playable pages. Judge anything that moves as a clip, never from a still.
 
@@ -98,5 +99,6 @@ Raise the version number when a rule or the way of working changes, and add a li
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 5, 2026-12-29, Critter Escape chat, at James's instruction: never idle (rule 9), and a queue in every game's brief (section 3).
 - Version 4, 2026-12-29, Critter Escape chat: long jobs must survive a restart of the chat's server (section 3).
 - Version 3, 2026-12-29, Critter Escape chat, from the Peregrine chat's notes on the board: the rendering standard (rule 10), unread search leads (rule 8), visual results shown directly, model choice by job, a second worktree for notes, tool choices and the phone-speaker lesson.
