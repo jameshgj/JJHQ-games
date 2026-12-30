@@ -141,13 +141,13 @@ void main(){
   sl+=vec2(dot(vFarSl,uLt),dot(vFarSl,uLp));
   // The level's relief (canyon walls, rock stacks): its slope tilts the normal, its baked sun shadow darkens the floor,
   // and steep faces show layered rock instead of dust.  In shadow, light bounced off the sunlit wall fills in.
-  float bounce=0.,open=1.,bare=0.; vec3 nR=vec3(0.,0.,1.);
+  float bounce=0.,open=1.,bare=0.,slope=0.; vec3 nR=vec3(0.,0.,1.);
   if(uTrkP.w>0.){ vec4 tk=texture(uTrk,vec2((vRel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y));
     float sl1=length(tk.gb),steep=smoothstep(.95,1.7,sl1),tal=smoothstep(.24,.52,sl1);          // steep: bare rock.  tal: slopes of rubble at the angle they came to rest
     vec2 tp=vec2(vRel.x+uTrkX,uTrkP.z+vRel.y),far=vec2(1.);                                      // metres across and along the strip, so the rock's markings stay on the rock
     if(uSkyOn>0.) far=texture(uSky,vec2((vRel.x+uTrkX)*uTrkP.x+.5,(uTrkP.z+vRel.y)*uTrkP.y)).rg;
     open=far.r; sh=min(sh,tk.a*rockShadow(vec3(vRel,vH-uCamH+.05),far.g)); bounce=.10*(1.-tk.a*far.g)+.02*steep;
-    vec3 P=vec3(tp,tk.r),dx=dFdx(P),dy=dFdy(P);
+    slope=tal; vec3 P=vec3(tp,tk.r),dx=dFdx(P),dy=dFdy(P);
     if(tal>0.){ vec3 g=normalize(vec3(-tk.gb,1.)),tip=vec3(0.); float li=1.; rockSkin(P,g,dx,dy,li,tip);
       float fresh=1.03*li*(1.+.12*beds(P)),rubble=mix(.45+.60*li,1.,smoothstep(300.,900.,length(vRel)));
       nR=unit(g-tip*mix(.75,1.15,steep),g); bare=mix(tal*.55,1.,steep);
@@ -176,8 +176,8 @@ void main(){
   }
   if(uSMn>0) shd*=craftShadow(vec3(vRel,vH-uCamH),.0);
   // Creases and the feet of walls see little open space, so little bounced light finds its way in; even in sunlight their small self-shadows run together.
-  float ao=mix(open*open,open,rk);
-  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+mix(bounce,bounced(n.x,n.z),rk)*mix(.55,1.,shd))*ao);
+  float ao=mix(open*open,open,slope);
+  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+mix(bounce,bounced(n.x,n.z),slope)*mix(.55,1.,shd))*ao);
   fragColor=keep(vec4(air(col,1./max(gl_FragCoord.w,1e-7))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.)));
 }`;
 const SKY_FS=FS_HEAD+`
