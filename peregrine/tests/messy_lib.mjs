@@ -1,5 +1,5 @@
 // Shared by messy_test.mjs and messy_fuzz.mjs: the browser, a page that watches itself, real fingers (CDP touch events) and reads of the live state.
-// It knows the page only through its DOM and test hooks.  PAGE=<index.html> tests another copy.
+// It knows the page only through its DOM and test hooks.  The picture is drawn small (the page's own #q=low&mp=.06) so that frames come quickly; FULL=1 draws it full size.  PAGE=<index.html> tests another copy.
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';
 export const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core');
 export const PAGE='file://'+(process.env.PAGE||path.join(here,'../game/index.html'));
@@ -19,7 +19,8 @@ function watch(){
   const wrap=(n,f)=>{const o=P[n];P[n]=function(...a){f(this,a);return o.apply(this,a);};};
   for(const n of ['fillRect','strokeRect','rect','roundRect'])wrap(n,(c,[x,y,w,h])=>add(c,n,[[x,y],[x+w,y],[x,y+h],[x+w,y+h]]));
   for(const n of ['fillText','strokeText'])wrap(n,(c,[t,x,y])=>{const w=c.measureText(t);add(c,n,[[x-w.actualBoundingBoxLeft,y-w.actualBoundingBoxAscent],[x+w.actualBoundingBoxRight,y+w.actualBoundingBoxDescent]],String(t));});
-  window.__ev=[];for(const t of ['pointerdown','pointerup','pointercancel','click','contextmenu','visibilitychange','webglcontextlost','selectstart','dblclick'])addEventListener(t,e=>{const r={t,id:e.pointerId,on:e.target.id||e.target.nodeName,x:Math.round(e.clientX||0),y:Math.round(e.clientY||0),vis:document.visibilityState,label:document.getElementById('start')?.textContent,e};__ev.push(r);if(__ev.length>400)__ev.shift();},true);
+  window.__readyAt=null;const rd=()=>{if(window.__ready===true)__readyAt=performance.now();else setTimeout(rd,20);};rd();
+  window.__ev=[];for(const t of ['pointerdown','pointerup','pointercancel','click','contextmenu','visibilitychange','webglcontextlost','selectstart','dblclick'])addEventListener(t,e=>{const r={t,at:e.timeStamp,id:e.pointerId,on:e.target.id||e.target.nodeName,x:Math.round(e.clientX||0),y:Math.round(e.clientY||0),vis:document.visibilityState,label:document.getElementById('start')?.textContent,e};__ev.push(r);if(__ev.length>400)__ev.shift();},true);
   window.__events=()=>__ev.splice(0).map(({e,...r})=>({...r,prevented:e.defaultPrevented}));
 }
 // reads and steps, added once the page is up
@@ -47,7 +48,7 @@ export async function open(browser,o={}){
   await p.setViewport({width:o.w||390,height:o.h||844,deviceScaleFactor:o.dsf||1,hasTouch:true,isMobile:true});
   await p.evaluateOnNewDocument(watch);
   const c=await p.createCDPSession();
-  const load=async(hash='',ready=true)=>{await p.goto('about:blank');await p.goto(PAGE+hash,{waitUntil:'domcontentloaded'});if(ready){await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await p.evaluate(helpers);}};
+  const load=async(hash=process.env.FULL?'':'#q=low&mp=.06',ready=true)=>{await p.goto('about:blank');await p.goto(PAGE+hash,{waitUntil:'domcontentloaded'});if(ready){await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await p.evaluate(helpers);}};
   // Chrome hands touch moves to the page with the next frame, and frames are slow here: every touch waits two frames before anything is read
   const frames=()=>p.evaluate(()=>new Promise(r=>document.hidden?r():requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
   // fingers: id -> [x,y].  Chrome turns these into the same pointer events a touch screen gives.
@@ -59,6 +60,8 @@ export async function open(browser,o={}){
     async up(id){if(!F.has(id))return;await send('touchEnd',[id]);F.delete(id);},
     async cancel(){await c.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});F.clear();await frames();},
     async all(){for(const id of [...F.keys()])await hand.up(id);},
+    // a tap sent without waiting for the page: for a page that is still busy loading
+    raw(x,y){const a=c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:70,x,y}]}),b=c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{id:70,x,y}]});return Promise.all([a,b]).catch(()=>{});},
     async tap(x,y,id=90){await hand.down(id,x,y);await hand.up(id);} };
   const centre=sel=>p.evaluate(sel=>{const e=document.querySelector(sel);if(!e||!__shown(e))return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];},sel);
   const tap=async(sel,id=90)=>{const q=await centre(sel);if(!q)throw new Error('not on screen: '+sel);await hand.tap(q[0],q[1],id);await wait(120);return q;};
