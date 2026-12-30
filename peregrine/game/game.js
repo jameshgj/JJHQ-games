@@ -1032,7 +1032,7 @@ const TURN={max:12,near:35,far:165,k:.95,slide:4,w:1.5},CLOSE={least:14,wide:10,
 const halfSpan=()=>{const a=(G.hero.roll+CAM.roll)*.01745;return (G.parts.L===2&&G.parts.R===2?3.6:6.6)*Math.abs(Math.cos(a))+1.2*Math.abs(Math.sin(a))+.25;};
 // The rule that keeps the ship whole.  Every point of its outline, as rolled, banked and yawed this frame, is measured in the camera's own axes.  From those comes how far aside the camera may stand for all of them to be
 // inside the screen less the margin; the camera eases up to that and never passes it.  If there is hardly any room, the view opens until there is.  Up and down, the camera tips instead.
-const KEEP={room:.45,top:.30,foot:.12,max:106};                                                      // metres of play the ship must always have, share of the height kept clear above and below it, widest view
+const KEEP={room:.45,top:.30,foot:.12,max:114};                                                      // metres of play the ship must always have, share of the height kept clear above and below it, widest view
 function keepWhole(m){ const P=hullPoints(),D=.0174533,asp=W/H;let room=0;
   for(let n=0;n<3;n++){ const cw=Math.cos(CAM.yaw*D),sw=Math.sin(CAM.yaw*D),cr=Math.cos(CAM.roll*D),sr=Math.sin(CAM.roll*D);
     // up and down
