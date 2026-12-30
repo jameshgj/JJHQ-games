@@ -37,3 +37,7 @@ Speed, pacing and the flight recorder:
 - `node peregrine/tests/recorder_test.mjs`: the recorder with a fake store (shape, size, one write at a time, the thumb's path unpacked again) and with none, a silent, an empty, a broken and a refusing one; the graphics context taken away and given back; the pacer with made-up frame times. Exit code 1 on failure. `read_flights.md` explains the documents.
 - What a frame costs on a real chip: `index.html#gpucheck&passes=3&bench=t27,s1.6;t27,s1.6,offground` prints, for each row, milliseconds by a real clock / by the chip's own timer > the least of the passes. The words a row may hold are listed in `index.html` above `__bench`. Rows with `hud` need a page each. The page's own clock stands still under Chrome's virtual time; these two do not.
 - `#q=high&mp=.84`: hold a level and a size (millions of pixels), pacing off.
+How it feels in the hand:
+
+- `node peregrine/tests/feel_test.mjs`: a human-like thumb (tremor, pauses, corrections, a lift) at 60 and 120 touches a second over regular and irregular frames; prints a table of how still the ship and the horizon are, how fast a flick arrives, and checks the cushion, PULL UP and the dust. Exit code 1 on failure; `REPORT=1` only prints.
+- Clip: `clip.mjs 0 12` with `SETUP=peregrine/tests/feel_clip_setup.js EACH=peregrine/tests/thumb_each.js` (flown by a trembling thumb through real pointer events). `#view=A` or `#view=C` in the address flies the other two cameras.

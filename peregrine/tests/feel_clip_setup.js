@@ -1,0 +1,3 @@
+// 12 seconds flown by the thumb of thumb_each.js: a resting stretch past a pile of blocks, a weave, a low pass with the dust, the mark and PULL UP, then a block passing close
+__fly(21.7);const G=__game,h=G.hero,T=__terrain;G.auto=false;G.toastT=0;for(const k of ['earth','edge','rock','slab'])G.told[k]=1;G.parts.L=G.parts.R=0;G.dmg=null;G.scroll=G.s0+1560;h.x=h.tx=T.canyonAt(1560).c-15;h.a=h.ta=14;h.vx=h.va=0;
+window.__way=[[1560,-15,14],[1780,-15,14],[1850,14,13],[1925,-14,12],[1995,8,8],[2050,2,4],[2105,0,4],[2122,0,-1.5],[2130,1,-1.5],[2145,3,7],[2185,7,9],[2262,8,8],[2330,10,12],[2440,14,13]];window.__edge=[];window.__rest=[[1590,1730]];for(let i=0;i<40;i++){G.scroll-=1.2;__simSkip(1/60);}
