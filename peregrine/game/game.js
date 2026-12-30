@@ -31,14 +31,15 @@ const Snd=(function(){
       out=ac.createGain();out.gain.value=muted?0:.9;const lim=ac.createDynamicsCompressor();out.connect(lim);lim.connect(ac.destination);
       nbuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     }catch(e){ac=null;} }
-  function resume(){ try{ac&&ac.state==='suspended'&&ac.resume();}catch(e){} }
+  function resume(){ try{ac&&ac.state!=='running'&&ac.resume();}catch(e){} }
+  function hold(){ try{ac&&ac.suspend();}catch(e){} }                                                       // the page is hidden: effects stop too
   function env(g,t,a,peak,dur){ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur); }
   function tone(f0,f1,dur,vol,type,dest,when){ if(!ac)return; try{ const t=when||ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';
       o.frequency.setValueAtTime(f0,t);if(f1!==f0)o.frequency.exponentialRampToValueAtTime(f1,t+dur);env(g,t,.005,vol,dur);o.connect(g);g.connect(dest||out);o.start(t);o.stop(t+dur+.02);}catch(e){} }
   function noise(dur,f0,f1,q,vol,type,dest,when){ if(!ac)return; try{ const t=when||ac.currentTime,s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
       s.buffer=nbuf;s.loop=true;fl.type=type||'lowpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur);
       env(g,t,.004,vol,dur);s.connect(fl);fl.connect(g);g.connect(dest||out);s.start(t,Math.random()*.5);s.stop(t+dur+.02);}catch(e){} }
-  return {init,resume,
+  return {init,resume,hold,
     mute(b){muted=b;if(out)out.gain.value=b?0:.9;},
     get muted(){return muted;},
     shot(){ if(!ac)return;const n=ac.currentTime;if(n-lastShot<.08)return;lastShot=n;tone(1250,330,.10,.085,'sawtooth');tone(1900,520,.07,.05,'square');noise(.03,6000,2500,2,.04,'bandpass'); },
@@ -1374,7 +1375,7 @@ $('pause').addEventListener('click',()=>{if(G.hero.alive)pause(true);});        
 $('resume').addEventListener('click',()=>pause(false));
 $('restart').addEventListener('click',()=>{Snd.resume();start();});
 $('sound').addEventListener('click',()=>{Snd.mute(!Snd.muted);Music.mute(Snd.muted);$('sound').textContent='SOUND: '+(Snd.muted?'OFF':'ON');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause(true);Snd.hold();}});
 addEventListener('contextmenu',e=>e.preventDefault());
 
 // Sizes.  How many pixels the scene gets is the pacer's choice (Flight.pacer in engine.js); the HUD is drawn finer, because its letters are thin.
