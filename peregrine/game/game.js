@@ -1058,7 +1058,7 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
     if(n0>.3){v.swA=G.t;for(let k=SWING.step;k<=SWING.max&&m>.3;k+=SWING.step)for(const g of [sd,-sd]){const n=overAt(g*k,v.d);if(n<m-.5){m=n;a=g*k;}if(n<=.3)break;}if(was&&Math.sign(a)===Math.sign(was)&&Math.abs(a)<Math.abs(was))a=was;}
     else if(G.t-(v.swA||-9)<SWING.hold)a=was;
     v.swT=a;glide(v,'sw',a,a?SWING.w:SWING.back,dt); }
-  const yw=v.w+(v.m?v.sw:0),sy=Math.sin(yw*.01745),cy=Math.cos(yw*.01745);
+  const yw=v.m?clamp(v.w+v.sw,-16,16):v.w,sy=Math.sin(yw*.01745),cy=Math.cos(yw*.01745);
   // how far the camera would have to rise, d behind and o aside, to see the ship over the rock between them, now and a fifth of a second on
   const see=(d,o)=>{ let m=-9;for(const q of [0,.2]){ const S0=s+SCROLL*G.spd*q,X0=h.x+h.vx*q,Z0=h.z+h.va*q+.4,cx=v.x+h.vx*q-d*sy+o*cy,yy=-d*cy-o*sy,H=v.z+h.va*q+upAt(d);
       for(let t=8;t<d+3;t+=3){ const u=Math.min(1,t/d),X=X0+(cx-X0)*u,w=4*(1-u)+1.8*u,Z=Z0+(H-Z0)*u,f=Math.max(floorH(X-w,S0+yy*u),floorH(X+w,S0+yy*u));m=Math.max(m,(f+.4+1.4*u-Z)/u); } }return m; };
