@@ -11,7 +11,8 @@ async function open(hash,strict){
     args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
   const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,200));});
   if(strict)await p.evaluateOnNewDocument(fs.readFileSync(path.join(here,'strict.js'),'utf8'));
-  await p.goto((/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE)+hash);await p.waitForFunction('window.__ready===true',{timeout:120000});return {b,p}; }
+  await p.goto((/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE)+(process.env.CANYON==='deep'?(hash||'#')+(hash?'&':'')+'canyon=deep':hash));                                              // CANYON=deep: the same checks in the deep canyon
+  await p.waitForFunction('window.__ready===true',{timeout:120000});return {b,p}; }
 // (a) the same moment three times: clean, NaN and infinity.  The forced pixels turn black, and the glow they gave their surroundings goes with them (a faint, smooth change); anything more is a spread
 { const {b,p}=await open('#q=high');
   // the 8-pixel rule below was set with the far camera (A) at this size, .82 pixels to one; the comparison with plain black after it holds at any size, and is made at two
