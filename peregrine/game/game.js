@@ -1073,7 +1073,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)
 addEventListener('contextmenu',e=>e.preventDefault());
 
 function layout(){ const vw=innerWidth,vh=innerHeight;H=vh;W=Math.round(Math.min(vw,vh*.62));wrap.style.width=W+'px';
-  DPR=Math.min(window.devicePixelRatio||1,3);hudC.width=Math.round(W*DPR);hudC.height=Math.round(H*DPR);
+  DPR=Math.min(window.devicePixelRatio||1,window.__hudMax||3);hudC.width=Math.round(W*DPR);hudC.height=Math.round(H*DPR);
   if(E)E.resize(W,H,scale); }
 addEventListener('resize',layout);
 
@@ -1107,7 +1107,7 @@ async function boot(saved){
   setWorld(true);buildTrack();E.setTrack(TRK);
   G.s0=G.scroll;G.fly=true;reset();G.fly=false;G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('raised').disabled=false;$('start').textContent='TAP TO LAUNCH';
   {const q=location.hash.slice(1);if(VIEWS[q])G.view=q;}
-  window.__draw=draw;window.__ready=true;requestAnimationFrame(loop);
+  window.__draw=draw;window.__layout=layout;window.__ready=true;requestAnimationFrame(loop);
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
 window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
