@@ -14,7 +14,7 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
 function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const R=(a,b)=>a+(b-a)*rnd();
-let E=null,W=390,H=844,DPR=1,scale=1,frameAvg=16;
+let E=null,W=390,H=844,DPR=1,scale=1;
 
 const G={mode:'load',t:0,scroll:1234,score:0,best:0,mult:1,comboT:0,hull:4,hullMax:4,shield:3,shieldMax:5,pow:1,rapid:false,fast:false,barrier:0,guard:0,over:0,shFl:0,lab:null,labT:0,dropI:0,kc:0,inv:0,shake:0,kills:0,fired:0,landed:0,
   hero:{x:0,y:0,z:A,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true},
@@ -1072,40 +1072,45 @@ $('sound').addEventListener('click',()=>{Snd.mute(!Snd.muted);Music.mute(Snd.mut
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true);});
 addEventListener('contextmenu',e=>e.preventDefault());
 
-function layout(){ const vw=innerWidth,vh=innerHeight;H=vh;W=Math.round(Math.min(vw,vh*.62));wrap.style.width=W+'px';
-  DPR=Math.min(window.devicePixelRatio||1,window.__hudMax||3);hudC.width=Math.round(W*DPR);hudC.height=Math.round(H*DPR);
-  if(!hudBlur)hudBlur=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');Object.defineProperty(hx,'shadowBlur',window.__hudSharp?{configurable:true,get:()=>0,set(){}}:hudBlur);
-  if(E)E.resize(W,H,scale); }
-let hudBlur=null;
+// Sizes.  How many pixels the scene gets is the pacer's choice (Flight.pacer in engine.js); the HUD is drawn finer, because its letters are thin.
+function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio||1;H=vh;W=Math.round(Math.min(vw,vh*.62));wrap.style.width=W+'px';
+  DPR=Math.min(d,window.__hudMax||(P?P.st.hud:3));const w=Math.round(W*DPR),h=Math.round(H*DPR);if(hudC.width!==w||hudC.height!==h){hudC.width=w;hudC.height=h;}
+  // blurred shadows behind the HUD's letters cost as much as the whole scene (measured on an Apple M2), so they are drawn sharp
+  if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
+  if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
 addEventListener('resize',layout);
 
-let last=0,slow=0;
-function loop(ts){ requestAnimationFrame(loop);if(!E)return;
-  if(!last)last=ts;let dt=(ts-last)/1000;last=ts;
-  frameAvg+=((dt*1000)-frameAvg)*.05;
-  if(dt>.05)dt=.05;
-  if(G.paused){return;}
+let last=0,P=null,lost=0;
+function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
+  if(G.paused){last=0;return;}
+  const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
   if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){G.scroll+=SCROLL*dt;G.t+=dt;for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
   const o=+$('hurt').style.opacity||0;if(o>0)$('hurt').style.opacity=Math.max(0,o-dt*2.2);
+  if(P.asks&&G.mode==='title'){ const f=G.fly,v=G.view;G.fly=true;G.view='chase';P.time(draw);G.fly=f;G.view=v; }            // the flight scene, timed; the title's own picture is drawn over it before anything reaches the screen
   draw();
-  // ease the render size down on slower phones rather than drop frames
-  if(frameAvg>24&&++slow>90&&scale>DPR*.5){slow=0;scale=Math.max(DPR*.5,scale*.85);E.resize(W,H,scale);frameAvg=16;}
+  if(window.__rec)window.__rec.frame(raw,dt);
 }
 
 async function boot(saved){
   try{G.best=+(localStorage.getItem('peregrine.best')||0)||0;}catch(e){}
   if(saved&&saved.best>G.best)G.best=saved.best;
   try{window.claude&&window.claude.hot&&window.claude.hot.snapshot(()=>({best:G.best}));}catch(e){}
-  try{
-    E=Flight.create(cv,{preserve:location.hash==='#film',gx:176,gy:600});
-    layout();scale=Math.min(DPR,2.2)*.82;E.resize(W,H,scale);
+  // everything that lives on the graphics chip.  Run at the start, and again if the chip was taken away (a phone does that to a page in the background)
+  const engine=async bar=>{
+    E=Flight.create(cv,{preserve:location.hash==='#film',gx:176,gy:600});layout();
     const meta=await (await fetch('assets/meta.json')).json();
     const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
     for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,meshes:['ship','scout',...'abcdeflr'].map(k=>k.length>1?k:'kit_'+k),ground:{gain:.205,dNear:4},progress:p=>{$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});
-  }catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
-  await loadRelief(await (await fetch('assets/meta.json')).json());await wingCuts();
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,meshes:['ship','scout',...'abcdeflr'].map(k=>k.length>1?k:'kit_'+k),ground:{gain:.205,dNear:4},progress:p=>{if(bar)$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});return meta; };
+  P=Flight.pacer({gl:()=>E.gl,fixed:location.hash==='#film'?'high':(/q=(low|medium|high)/.exec(location.hash)||[])[1],apply:s=>{S.quality=s.level;layout();}});S.quality=P.st.level;window.__pace=P;
+  cv.addEventListener('webglcontextlost',e=>{ e.preventDefault();const me=lost=Date.now();if(G.mode==='play'&&!G.paused)pause(true);                      // hold the flight; without preventDefault the picture never comes back
+    const giveUp=()=>{if(lost!==me)return;if(document.hidden){setTimeout(giveUp,4000);return;}const b=$('resume');b.textContent='RELOAD';b.onclick=()=>location.reload();};setTimeout(giveUp,6000); });
+  cv.addEventListener('webglcontextrestored',async()=>{ if(!window.__ready){location.reload();return;}const me=lost;                                 // lost before the level was built: simply start over
+    try{ await engine(false);await wingCuts();E.setTrack(TRK);if(G.big){ROCKS.s0=null;settleRocks();}else E.setRocks(null);if(lost===me){lost=0;last=0;P.restart();window.__restored=(window.__restored||0)+1;$('resume').textContent='RESUME';$('resume').onclick=null;} }
+    catch(err){} });                                                                                       // lost again while loading: the next restore starts over
+  let meta;try{meta=await engine(true);}catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
+  await loadRelief(meta);await wingCuts();
   setWorld(true);buildTrack();E.setTrack(TRK);
   G.s0=G.scroll;G.fly=true;reset();G.fly=false;G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('raised').disabled=false;$('start').textContent='TAP TO LAUNCH';
   {const q=location.hash.slice(1);if(VIEWS[q])G.view=q;}
