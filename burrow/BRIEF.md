@@ -24,6 +24,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 - Hunters are real animals in the cute style (least weasel, style B); eyes and markings read with the whole level on a phone.
 - A season is one world, levels getting harder; about twenty levels (was ten), to settle later.
 - Version 1: solver-checked levels, three medals, rewind, slow-time touch controls, a field-guide card per animal, original sound, offline. Co-op and level editor are version 2.
+- Focus (James, 29 Dec 18:50): the core game first, level 1 above all. The educational side is parked until he asks for it; do not lead with it.
 - Release: a small preview first (First Snow and the four teaching levels), then batches. Command centre section 7 applies; each release needs his go-ahead.
 - Teaching levels approved as sketches (29 Dec): Dig Down, Stand Guard (`mocks/41`), Soft Landing, Turn Back (`mocks/42`).
 - Rendering standard (rule 10), here only what is drawn live: contact shadows, light by place, pool reflection, soft glow, clean sprite edges, a short fall blur only if it reads well, no haze underground. Judged by him in a phone clip. He said this top-to-bottom game cannot be hyper-real; the standard matters most for the 3D version.
@@ -41,7 +42,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 ## In hand
 
 - Stopped at 18:48 on 29 Dec by James or by the app, and not restarted (he has been told): the live-drawing pass and four more levels as sketches. Their partial work is in the workspace (`out/renderpass/view.partial.js`, `out/levels5/`, `levels/up-and-over/`).
-- Running: the rest of the phone test on the fixed build (every control, speed, lasting, iPhone risks by reading the code).
+- Running: a fix for giving a job lemming-first (the hint offers it, but a job tapped after choosing a lemming did nothing), then the rest of the phone test on that build (every control, speed, lasting, iPhone risks by reading the code). Known and left: on a 360 x 640 screen, level 1's waiting crowd sits partly under the top bar while the view follows the builder; dragging shows them.
 - Done the same evening: this brief's audit; one sourced fact per level (`reference/facts-per-level.md`) and a fact-card mock-up (`mocks/44`), sent to James; the manager's reading on how the weasel really hunts (`reference/weasel-in-play.md`) and a storyboard of it in a level (`mocks/45`), sent to James.
 
 ## Queue
