@@ -12,25 +12,28 @@ for(const seed of seeds){
   const note=(what,x)=>{if(!bad[what])bad[what]={n:0,first:{action:n,x},last30:log.slice(-30)};bad[what].n++;};
   try{
     if(!b.connected)b=await launch();
-    q=await open(b,{w:390,h:844});await q.load();const {p,hand}=q;let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
+    q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;const pic=new Set();let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
     const xy=()=>[rnd()<.1?pick([0,1,W-2,W-1]):ri(W),rnd()<.1?pick([0,1,H-2,H-1]):ri(H)];
     const buttons=()=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>__shown(e)&&!['raised','toBoss','toBoss2'].includes(e.id)).map(e=>{const r=e.getBoundingClientRect();return [e.id||'guns='+e.dataset.guns,Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)];}));
     for(n=0;n<ACTIONS;n++){
       const s0=await p.evaluate(()=>__S()),k=rnd();let act;
+      const panel=()=>p.evaluate(()=>({mode:__game.mode,paused:__game.paused,panel:__shown('paused'),card:__shown('end'),title:__shown('title'),set:[__game.guns,document.getElementById('sound').textContent].join(),t:__game.t}));
       if(hidden){ act=['show'];await q.show();hidden=false; }
       else if(k<.34&&!(s0.title||s0.card||s0.panel)||k<.10){ // fingers
         const c=rnd(),ids=[...hand.F.keys()];
-        if(ids.length<3&&(c<.34||!ids.length)){const [x,y]=xy();act=['down',next,x,y];await hand.down(next++,x,y);}
+        if(ids.length<3&&(c<.34||!ids.length)){const [x,y]=xy();act=['down',next,x,y];if(await p.evaluate((x,y)=>{const e=document.elementFromPoint(x,y);return !e||e.id==='gl'||e.id==='wrap';},x,y))pic.add(next);await hand.down(next++,x,y);}
         else if(c<.64){const id=pick(ids),[x,y]=rnd()<.15?[pick([-500,W+500]),pick([-500,H+500,ri(H)])]:xy();act=['move',id,x,y];await hand.move(id,x,y);}
-        else if(c<.94){const id=pick(ids);act=['up',id];await hand.up(id);}
-        else{act=['cancel'];await hand.cancel();} }
+        else if(c<.94){const id=pick(ids);act=['up',id];const u0=await panel();await hand.up(id);
+          // a finger that did not start on a button presses nothing when it lifts
+          if(pic.has(id)){const u1=await panel();if(u0.panel!==u1.panel||u0.card!==u1.card&&u1.mode==='play'||u0.title!==u1.title||u0.set!==u1.set||u1.t<u0.t-.5)note('F7 lifting a finger that started on the picture pressed a button',{act,before:u0,after:u1});}pic.delete(id);}
+        else{act=['cancel'];await hand.cancel();pic.clear();} }
       else if(k<.40){ const B=await buttons();if(B.length){const want=B.filter(x=>x[0]!=='pause'),m=rnd()<.5&&want.length?pick(want):pick(B),dbl=rnd()<.15;act=['tap',m[0],dbl?'twice':''];for(let i=0;i<(dbl?2:1);i++)await hand.tap(m[1],m[2],next++);}else{const [x,y]=xy();act=['tap',x,y];await hand.tap(x,y,next++);} }
       else if(k<.42){const [x,y]=xy();act=['tap',x,y];await hand.tap(x,y,next++);}
       else if(k<.445){act=['hide'];await q.hide();hidden=true;}
       else if(k<.455){const m=pick(SIZES);[W,H]=m;act=['size',W,H];await p.setViewport({width:W,height:H,deviceScaleFactor:1,hasTouch:true,isMobile:true});await q.frames();}
       else if(k<.47){act=['wait'];await wait(400);}
-      else if(k<.49&&s0.mode==='play'&&!s0.paused){const at=ri(74);act=['jump to',at];await hand.all();await p.evaluate(at=>{__go(at,true);__game.auto=false;},at);}          // a way to reach late moments: the flight as the autopilot would have left it
-      else if(k<.52&&s0.mode==='play'&&!s0.paused&&s0.alive){const sec=2+ri(10);act=['fly well',sec];await p.evaluate(sec=>{__game.auto=true;__adv(sec);__game.auto=false;},sec);}
+      else if(k<.49&&s0.mode==='play'&&!s0.paused){const at=ri(74);act=['jump to',at];await hand.all();pic.clear();await p.evaluate(at=>{__go(at,true);__game.auto=false;},at);}          // a way to reach late moments: the flight as the autopilot would have left it
+      else if(k<.52&&s0.mode==='play'&&!s0.paused&&s0.alive){const sec=2+ri(10);act=['fly well',sec];await hand.all();pic.clear();await p.evaluate(sec=>{__game.auto=true;__adv(sec);__game.auto=false;},sec);}
       else{const sec=+(rnd()<.8?rnd()*.8:rnd()*5).toFixed(2);act=['time',sec];await p.evaluate(sec=>__adv(sec),sec);}
       if(!act)act=['nothing'];log.push(n+':'+act.join(' '));tally[act[0]]=(tally[act[0]]||0)+1;
       // ---- what must hold after every action
@@ -44,7 +47,11 @@ for(const seed of seeds){
       if(s.box&&s.box.rock>.5&&!s.paused&&act[0]!=='jump to')note('F3 ship inside rock',{act,rock:s.box.rock,s:Math.round(s.s)});
       if(prev&&prev.paused&&s.paused&&prev.mode===s.mode&&(s.t!==prev.t||s.tx!==prev.tx||s.x!==prev.x))note('P2 something moved while paused',{act,t:[prev.t,s.t],tx:[prev.tx,s.tx]});
       if(s.vis==='hidden'&&s.mode==='play'&&!s.paused)note('V1 hidden and not paused',act);
-      if(!hand.F.size&&s.mode==='play'&&!s.paused&&(s.firing||s.two))note('F5 no finger down but still firing or rolled',{act,firing:s.firing,edge:s.two});
+      for(const id of pic)if(!hand.F.has(id))pic.delete(id);
+      if(s.mode==='play'&&!s.paused&&s.alive){
+        if(!hand.F.size&&(s.firing||s.two))note('F5 no finger down but still firing or rolled',{act,firing:s.firing,edge:s.two});
+        if((pic.size>=2)!==(s.two!==0))note('F5 roll on other than exactly while two or more fingers are on the picture',{act,fingersOnPicture:pic.size,edge:s.two});
+        if((pic.size>=1)!==!!s.firing)note('F9 guns armed other than exactly while a finger is on the picture',{act,fingersOnPicture:pic.size,firing:s.firing}); }
       if(!hidden&&s.mode==='play'&&!s.paused&&n%25===0){await wait(700);const t2=await p.evaluate(()=>[__game.t,__game.mode,__game.paused]);if(t2[1]==='play'&&!t2[2]&&!(t2[0]>s.t))note('A2 the clock does not run',{t:[s.t,t2[0]]});}
       prev=hidden?null:s;total++;
     }
