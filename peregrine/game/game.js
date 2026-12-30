@@ -8,8 +8,9 @@ const A=12;                                             // flight altitude above
 const CAM={h:A+41,x:0,y:-57,pitch:-19.2,fov:55,roll:0,yaw:0};
 // Trial views, off by default (G.view, or #chase / #shoulder in the address): metres behind and above the ship, pitch, field of view, half-width of the ground fan.
 // The chase cameras: metres behind and above, tilt, field of view, half-width of the ground fan, how much of the ship's climb and lean they take, how far they drop when the ship is low.
-// 'chase' is the one in the build.  #view=A or #view=C in the address flies the other two.
-const VIEWS={chase:{d:34,up:7,pitch:2.5,fov:80,az:52,near:2.5,low:.45,rush:6,lean:.12},chaseA:{d:52,up:14,pitch:-6,fov:76,az:38,near:4,low:0,rush:0,lean:.12},chaseC:{d:25,up:4.6,pitch:4.5,fov:86,az:56,near:2,low:.4,rush:6,lean:.12},shoulder:{d:42,up:19,pitch:-13,fov:64,az:32}};
+// 'chase' is the one in the build: close and low, as in the picture picked on 29 December.  #view=A, B or C in the address flies the older ones (B was the build until then).
+// m: the share of the screen's width kept clear on each side of the ship, whatever it does (keepWhole).  dn: how far under the middle of the picture the ship may sit, degrees.
+const VIEWS={chase:{d:24.3,up:9.9,pitch:-10.8,fov:75,az:52,near:2,low:0,rush:4,lean:.12,m:.05,dn:13},chaseB:{d:34,up:7,pitch:2.5,fov:80,az:52,near:2.5,low:.45,rush:6,lean:.12},chaseA:{d:52,up:14,pitch:-6,fov:76,az:38,near:4,low:0,rush:0,lean:.12},chaseC:{d:25,up:4.6,pitch:4.5,fov:86,az:56,near:2,low:.4,rush:6,lean:.12},shoulder:{d:42,up:19,pitch:-13,fov:64,az:32}};
 const SUN={az:-145,el:30},SUN0={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
 const BX=12.6,BY0=-14,BY1=150,SCROLL=72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -101,7 +102,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
 
 function reset(){ setWorld(!!G.fly);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
-  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:A,ta:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,cu:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0});G.encI=G.enc=G.took=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null; }
+  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:G.fly?CRUISE:A,ta:G.fly?CRUISE:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,dr:0,dive:false,air:undefined,cu:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0});G.encI=G.enc=G.took=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null;LUMP.clear();if(G.fly)G.hero.z=baseAt(TS())+CRUISE; }
 
 // ------------------------------------------------------------------ effects
 function flash(x,y,z,size,grow,life,kind,r,g,b,gain,world){G.fl.push({x,y,z,size,grow,t:0,life,kind,r,g,b,gain,world:!!world,roll:R(0,90)});}
@@ -664,6 +665,8 @@ function rideLine(){ const n=(LEVEL+1300)/RIDE.m|0;let a=new Float32Array(n);for
   for(let k=0;k<3;k++){ const o=new Float32Array(n),r=22,P=new Float64Array(n+1);for(let i=0;i<n;i++)P[i+1]=P[i]+a[i];for(let i=0;i<n;i++){const u=Math.max(0,i-r),v=Math.min(n,i+r+1);o[i]=(P[v]-P[u])/(v-u);}a=o; }
   RIDE.h=a;RIDE.s0=G.s0; }
 function baseAt(s){ if(RIDE.s0!==G.s0||!RIDE.h)rideLine();const u=clamp((s-RIDE.o)/RIDE.m,0,RIDE.h.length-1.001),i=u|0;return RIDE.h[i]+(RIDE.h[i+1]-RIDE.h[i])*(u-i); }
+// Flying low is the normal case: the ship starts CRUISE metres above that line, about 5 m of air under the belly, and may stay there.
+const CRUISE=5;
 const lowAt=(x,s)=>Math.min(-1,relief(x,s)-baseAt(s)-3);                                            // the lowest the thumb can ask for: a little under the ground that is really there
 function flyDrag(dx,dz){ const h=G.hero;h.tx=clamp(clamp(h.tx+dx,h.x-24,h.x+24),-XL,XL);h.ta=clamp(clamp(h.ta+dz,h.a-16,h.a+16),lowAt(h.x,TS()),ceilAt(TS())); }
 function shipPose(){ const h=G.hero,m=SHIP;m.x=h.x;m.y=h.y;m.z=h.z;m.roll=h.roll;m.pitch=h.pitch+TRIM;m.yaw=h.yaw+TRIM*Math.sin(h.roll*.01745);return m; }     // one attitude for the picture, the guns and what touches rock
@@ -718,47 +721,59 @@ function contacts(s){ const h=G.hero,P=hullPoints();let nz=P[0][3],actual=false,
 const SLACK=.34,near1=(dt,tc)=>1-Math.exp(-dt/tc),play=(v,to,r)=>to>v+r?to-r:to<v-r?to+r:v;
 // The ground under the ship's whole width at s: the lumps, and stones small enough to skim over.  Blocks and walls are left out: those you steer round.
 const stone=(x,s)=>{const g=trkH(x,s);return relief(x,s)+(g<2.5?g:0);},lumps=(x,s)=>Math.max(stone(x,s),stone(x-3,s),stone(x+3,s),stone(x-6.2,s)-.5,stone(x+6.2,s)-.5);
+// The crest line: what the ship clears by itself when it is low.  A ball RIDGE.r metres in radius rolled over the lumps ahead and behind, so the ship starts to rise a second and a half before a lump and
+// is let down as slowly after it: at 72 m/s that is never more than 2.6 m/s2, too soft to see.  Each lump is looked up once and kept.
+const RIDGE={r:2000,step:6,n:20,clear:3.5,lead:.42},LUMP=new Map();
+function lumpAt(x,j){ const u=x/4,i=Math.floor(u),f=u-i,g=i=>{const k=(i+100)*8192+j+400;let v=LUMP.get(k);if(v===undefined){if(LUMP.size>9000)LUMP.clear();LUMP.set(k,v=lumps(i*4,j*RIDGE.step));}return v;};return g(i)*(1-f)+g(i+1)*f; }
+function crest(x,s){ const c=Math.round(s/RIDGE.step);let m=-99;for(let j=c-RIDGE.n;j<=c+RIDGE.n;j++){const d=s-j*RIDGE.step;m=Math.max(m,lumpAt(x,j)-d*d/(2*RIDGE.r));}return m; }
 function flyMove(dt,s){ const h=G.hero,P=G.parts,q=smooth(50,80,Math.abs(h.roll)),ctl=h.stun>0?.4:1;               // q: how much of the lift has gone sideways
   h.stun-=dt;h.invL-=dt;h.invR-=dt;h.invH-=dt;h.invE-=dt;h.tx=clamp(h.tx,-XL,XL);h.ta=clamp(h.ta,lowAt(h.x,s),ceilAt(s));
   if(h.px===undefined||Math.abs(h.x-h.px)>.5||Math.abs(h.a-h.pa)>.5){h.sx=h.lx=h.tx;h.sa=h.la=h.ta;h.vd=h.vx;h.ax=0;}                                    // put somewhere else (a test, a new run): nothing to smooth from
   const sa0=h.sa;h.lx=play(h.lx,h.tx,SLACK);h.la=play(h.la,h.ta,SLACK);h.sx+=(h.lx-h.sx)*near1(dt,.045);h.sa+=(h.la-h.sa)*near1(dt,.06);
   h.dn=(h.dn||0)*Math.exp(-dt/.6)+Math.max(0,sa0-h.sa);                                                      // metres the thumb has asked to go down in about the last half second: a dive that is meant
   const vm=(G.fast?1.25:1)*VX*(1-.4*q),vd=clamp((h.sx-h.x)*3.8,-vm,vm),v0=h.vx;h.vx+=(vd-h.vx)*near1(dt*ctl,.125);
-  // the cushion: the lift pushes back below about 4 m, looking a second ahead over the ground.  It gives way to a dive that is meant, and there is none on edge
-  let up=-9;const zb=baseAt(s),z0=zb+h.a;for(let d=0;d<=63;d+=9)up=Math.max(up,(lumps(h.x+h.vx*d/SCROLL,s+d)+3.7-baseAt(s+d)-h.a)/(.28+d/SCROLL));
-  const soft=(1-smooth(2.2,5,h.dn))*(1-q);h.cu=(h.cu||0)+(clamp(up,-30,16)-(h.cu||0))*near1(dt,.10);
-  let az=clamp((h.sa-h.a)*3.2,-28,[24,15,9][P.E]);if(h.cu>az)az+=(h.cu-az)*soft;
+  // low down it rides the crest line, and higher the more it banks, because a wing hangs down; a second finger down low makes it hop first, to have room for a wing under it.  A dive that is meant goes through
+  h.dr=(h.dr||0)+(Math.max(0,sa0-h.sa)/dt-(h.dr||0))*near1(dt,.15);h.dive=h.dn>3.6||(!!h.dive&&h.dr>1);                     // a dive that is meant lasts as long as the thumb keeps going down
+  const soft=h.dive?0:(1-smooth(2.2,5,h.dn))*(1-q),far=s+SCROLL*RIDGE.lead,cz=crest(h.x+h.vx*.3,far)-baseAt(far)+(G.edge?8.6:RIDGE.clear+2.4*Math.min(1,Math.abs(h.vx)/VX)),u0=h.sa-cz,want=h.sa+(.5*(Math.sqrt(u0*u0+.5)-u0))*soft;
+  // the cushion, for what the crest line did not see coming: the lift pushes back when a lump would pass closer than about 2 m
+  let up=-9;const zb=baseAt(s),z0=zb+h.a;for(let d=0;d<=63;d+=9)up=Math.max(up,(lumps(h.x+h.vx*d/SCROLL,s+d)+2.5-baseAt(s+d)-h.a)/(.28+d/SCROLL));
+  h.cu=(h.cu||0)+(clamp(up,-30,16)-(h.cu||0))*near1(dt,.10);
+  let az=clamp((want-h.a)*3.2,-28,[24,15,9][P.E]);
+  const under=Math.max(lumpAt(h.x,Math.floor(s/6)),lumpAt(h.x,Math.floor(s/6)+1),lumpAt(h.x,Math.floor(s/6)+2)),air=zb+h.a-under;h.air=h.air===undefined||Math.abs(air-h.air)>20?air:h.air+(air-h.air)*near1(dt,.06);
+  az=Math.max(az,-2.5-1.6*Math.max(0,air-.6));                                                               // the nearer the ground the slower it can sink, so there is always time to pull up
+if(h.cu>az)az+=(h.cu-az)*soft;
   h.va+=(az-h.va)*near1(dt,.15)*(1-q)-1.62*q*dt;if(q>.5){ if(h.va>0)h.va*=Math.exp(-dt/.2);h.ta=Math.min(h.ta,h.a);h.la=Math.min(h.la,h.a);h.sa=Math.min(h.sa,h.a); }
   h.x+=h.vx*dt;h.a+=h.va*dt;h.z=baseAt(s)+h.a;h.px=h.x;h.pa=h.a;
   // attitude: on edge while a second finger is down, otherwise banked by the ship's own smoothed motion, never by the thumb: 60 degrees at the hardest, and nothing for a drift of a metre a second
   h.vd+=(vd-h.vd)*near1(dt,.05);h.ax+=((h.vx-v0)/dt-h.ax)*near1(dt,.05);
-  const bk=(1.05*h.vd+.15*h.ax)/VX,rt=G.edge?90*G.edge:62*Math.tanh(bk-.04*Math.tanh(bk/.04)),w=9.7,st=h.rr>0?P.R:P.L,lim=[300,130,80][st],off=h.roll-rt,j=h.rr+w*off,r0=h.rr;
+  const bk=(1.05*h.vd+.15*h.ax)/VX,hang=Math.asin(clamp((h.air-1)/6.6,.2,1))*57.2958,r1=G.edge?90*G.edge:62*Math.tanh(bk-.04*Math.tanh(bk/.04)),rt=G.edge&&Math.abs(h.roll)>60?r1:clamp(r1,-hang,hang),w=9.7,st=h.rr>0?P.R:P.L,lim=[300,130,80][st],off=h.roll-rt,j=h.rr+w*off,r0=h.rr;
   h.rr=clamp((h.rr-w*j*dt)*Math.exp(-w*dt),-lim,lim);h.roll+=((h.rr+r0)*.5+h.rk*9)*dt;h.rk*=Math.exp(-dt/.12);                                                      // a spring that never overshoots, solved exactly
-  h.pitch+=(clamp(h.va*.9,-20,20)*(1-.7*q)-h.pitch)*near1(dt,.14);h.yaw+=(clamp(h.vx*.4,-15,15)+h.yk-h.yaw)*near1(dt,.10);h.yk*=Math.exp(-dt/.3);
+  h.pitch+=(clamp(h.va*.9*h.va*h.va/(h.va*h.va+64),-20,20)*(1-.7*q)-h.pitch)*near1(dt,.14);h.yaw+=(clamp(h.vx*.4,-15,15)+h.yk-h.yaw)*near1(dt,.10);h.yk*=Math.exp(-dt/.3);
   h.bank=clamp(h.roll,-60,60);h.vy=0;h.y=0; }
 // What the eye needs to know about the ground: the gap under the belly, and whether the ship will touch it within about a second as it is going now
 const BELLY=.6;
 function groundSense(dt,s){ const h=G.hero,gap=h.z-BELLY-floorH(h.x,s);h.gap=gap;h.gs=h.gs===undefined||Math.abs(gap-h.gs)>25?gap:h.gs+(gap-h.gs)*near1(dt,.12);
   const u=4,gr=h.gr||(h.gr=[0,0]);gr[0]+=(clamp((relief(h.x+u,s)-relief(h.x-u,s))/(2*u)*.7,-.35,.35)-gr[0])*near1(dt,.22);gr[1]+=(clamp((relief(h.x,s+u)-relief(h.x,s-u))/(2*u)*.7,-.35,.35)-gr[1])*near1(dt,.22);         // the lie of the ground, eased, for the mark
-  let hit=9;const meant=smooth(2.2,5,h.dn||0)>.4||Math.abs(h.roll)>50||h.va<-7;if(meant&&h.va<-.5)for(let t=.1;t<=1.1;t+=.1){const f=lumps(h.x+h.vx*t,s+SCROLL*t);if(h.z-baseAt(s)+baseAt(s+SCROLL*t)+h.va*t-BELLY<f){hit=t;break;}}
+  let hit=9;const meant=h.dive||smooth(2.2,5,h.dn||0)>.4||Math.abs(h.roll)>50||h.va<-7;if(meant&&h.va<-.5)for(let t=.1;t<=1.1;t+=.1){const f=lumps(h.x+h.vx*t,s+SCROLL*t);if(h.z-baseAt(s)+baseAt(s+SCROLL*t)+h.va*t-BELLY<f){hit=t;break;}}
   h.hit=hit;h.pull=hit<=1?.45:Math.max(0,(h.pull||0)-dt);if(h.pull>0&&!h.pulled&&h.alive){h.pulled=true;Snd.warn();}if(!h.pull)h.pulled=false;
   dust(dt,s); }
+// At cruising height the three jets drag it out behind in a trail; close to the ground it goes out all round, and thick.
 // Dust, as landers raise it: no air, so no clouds.  The exhaust drives it out along the ground in a thin fast sheet that leaves at 1 to 3 degrees and is left behind.  Its own dice, so it never changes a seeded run.
 let duN=0;const dice=k=>hsh(duN*7+k,91);
-function dust(dt,s){ const h=G.hero,D=G.du,low=E.quality&&E.quality.level==='low'?.5:1,k=h.alive?smooth(0,1,(9.5-h.gap)/6)*(1-.6*smooth(50,80,Math.abs(h.roll)))*(trkH(h.x,s)>1.5?.3:1):0;h.dust=k;
+function dust(dt,s){ const h=G.hero,D=G.du,low=E.quality&&E.quality.level==='low'?.5:1,wide=1-smooth(1.5,4,h.gap),k=h.alive?(.42*smooth(0,1,(9.5-h.gap)/4)+.58*smooth(0,1,(5-h.gap)/3.5))*(1-.6*smooth(50,80,Math.abs(h.roll)))*(trkH(h.x,s)>1.5?.3:1):0;h.dust=k;
   for(let i=D.length-1;i>=0;i--){ const d=D[i];d.t+=dt;if(d.t>d.life){D[i]=D[D.length-1];D.pop();continue;}d.x+=d.vx*dt;d.s+=d.vs*dt;d.h+=d.up*dt; }
-  h.duA=(h.duA||0)+dt*k*190*low;while(h.duA>=1){ h.duA--;duN++;if(D.length>=220)continue;const a=dice(1)*6.2832,v=(24+34*dice(2))*(.45+.55*k),r=1+2.2*dice(3),u=dice(6)*dt;                  // u: spread over the frame, so slow frames leave no gaps
-    D.push({x:h.x+Math.cos(a)*r-h.vx*u,s:s-1.5+Math.sin(a)*r-SCROLL*u,vx:Math.cos(a)*v,vs:Math.sin(a)*v+SCROLL*.22,h:.15,up:v*(.017+.035*dice(4)),t:u,life:.55+.75*dice(5),st:dice(7)<.45,k:k*(.6+.4*dice(8))}); } }
+  h.duA=(h.duA||0)+dt*k*190*low;while(h.duA>=1){ h.duA--;duN++;if(D.length>=220)continue;const tr=dice(9)>=wide,a=tr?-1.5708+(dice(1)-.5)*.5:dice(1)*6.2832,sd=dice(10)<.5?-1.9:1.9,v=(24+34*dice(2))*(.45+.55*k),r=1+2.2*dice(3),u=dice(6)*dt;                  // u: spread over the frame, so slow frames leave no gaps
+    D.push({tr,x:h.x+(tr?sd+(dice(3)-.5)*1.4:Math.cos(a)*r)-h.vx*u,s:s-1.5+Math.sin(a)*r-SCROLL*u,vx:Math.cos(a)*v,vs:Math.sin(a)*v+SCROLL*.22,h:.15,up:v*(.017+.035*dice(4)),t:u,life:.55+.75*dice(5),st:dice(7)<.45,k:k*(.6+.4*dice(8))}); } }
 function drawGround(){ const h=G.hero,s=TS();
-  for(const d of G.du){ const y=d.s-s;if(y<CAM.y+3)continue;const f=d.t/d.life,z=floorH(d.x,d.s)+d.h,w=4+17*Math.sqrt(f),al=d.k*Math.min(1,d.t*14)*(1-f)*(.35+.65*litAt(d.x,d.s)),near=smooth(3,16,y-CAM.y);
-    E.glow(d.x,y,z+w*.05,w,.21,-CAM.roll,4,1.15,1.08,.98,.19*al*near);if(d.k>0&&d.st){const l=.11;E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*.22)*l,z,d.x,y,z+.1,.22,0,.85,.80,.72,.20*al*near);} } }
+  for(const d of G.du){ const y=d.s-s;if(y<CAM.y+3)continue;const f=d.t/d.life,z=floorH(d.x,d.s)+d.h,w=4+17*Math.sqrt(f),al=d.k*Math.min(1,d.t*14)*(1-f)*(.35+.65*litAt(d.x,d.s)),near=smooth(3,16,y-CAM.y);if(d.tr){E.rib(d.x-d.vx*.09,y-7-10*f,z+.1,d.x,y,z+.15,1.5+3.2*f,1,1.05,.98,.88,.16*al*near);continue;}
+    E.glow(d.x,y,z+w*.05,w,.21,-CAM.roll,4,1.15,1.08,.98,.19*al*near);if(d.k>0&&d.st){const l=.075;E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l,z,d.x,y,z+.1,.16,0,.85,.80,.72,.20*al*near);} } }
 // The mark straight below the ship: four arcs lying on the ground that close in and go from cool to amber to red.  Drawn with the instruments, so dust and glare cannot wash its colour out.
-function groundMark(x,k){ const h=G.hero;if(!h.alive||h.gs===undefined||h.gs>19)return;const s=TS(),g=Math.max(0,h.gs),R0=2.3+2.7*smooth(2,15,g),c=gapCol(g).map(v=>Math.round(255*Math.pow(v,.6))).join(),[gx,gy]=h.gr||[0,0],zc=h.z-BELLY-h.gs+.2,sy=E.project(h.x,0,h.z-BELLY)[1]+2*k,lw=(g<4?3.4:g<9?2.8:1.8)*k;                                   // a flat ring laid on the slope under the ship; it never crosses the ship itself
+function groundMark(x,k){ const h=G.hero;if(!h.alive||h.gs===undefined||h.gs>19)return;const s=TS(),g=Math.max(0,h.gs),R0=2.3+2.7*smooth(2,15,g),c=gapCol(g).map(v=>Math.round(255*Math.pow(v,.6))).join(),[gx,gy]=h.gr||[0,0],zc=h.z-BELLY-h.gs+.2,sy=E.project(h.x,0,h.z-BELLY)[1]+2*k,lw=(g<1.3?3.4:g<2.5?2.8:1.8)*k;                                   // a flat ring laid on the slope under the ship; it never crosses the ship itself
   const P=(a,r)=>{const u=Math.cos(a)*r,v=Math.sin(a)*r-.6;return E.project(h.x+u,v,zc+gx*u+gy*(v+.6));};
-  x.save();x.beginPath();x.rect(0,sy,W,H-sy);x.clip();x.globalAlpha=1-smooth(12,19,g);x.shadowColor='transparent';x.lineCap='round';x.lineJoin='round';x.beginPath();
+  x.save();x.beginPath();x.rect(0,sy,W,H-sy);x.clip();x.globalAlpha=(1-smooth(12,19,g))*(1-.5*smooth(2.4,3.4,g));x.shadowColor='transparent';x.lineCap='round';x.lineJoin='round';x.beginPath();
   for(let q=0;q<4;q++){ const a0=(q+.17)*1.5708;for(let i=0;i<=6;i++){const p=P(a0+i*.11*1.5708,R0);if(p[2]<3){x.restore();return;}i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]);}}const m=P(0,0);x.moveTo(m[0]-1*k,m[1]);x.lineTo(m[0]+1*k,m[1]);
   x.strokeStyle='rgba(0,0,0,.38)';x.lineWidth=lw+1.6*k;x.stroke();x.strokeStyle=h.pull>0&&((G.t*7)|0)%2===0?'#fff':'rgb('+c+')';x.lineWidth=lw;x.stroke();x.restore(); }
-const gapCol=g=>{const a=smooth(3.2,4.6,g),b=smooth(8.8,9.8,g),r=[1,.05,.03],m=[1,.50,.02],c=[.22,.70,1];return [0,1,2].map(i=>r[i]+(m[i]-r[i])*a+(c[i]-m[i])*b);};
+const gapCol=g=>{const a=smooth(1.0,1.6,g),b=smooth(2.2,2.8,g),r=[1,.05,.03],m=[1,.50,.02],c=[.22,.70,1];return [0,1,2].map(i=>r[i]+(m[i]-r[i])*a+(c[i]-m[i])*b);};
 function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5);G.scroll+=SCROLL*G.spd*dt;const s=TS();                         // after a crash the camera coasts to a stop, short of the rock
   if(h.alive){ if(G.auto)botFly(dt);
     const n=Math.max(1,Math.ceil(SCROLL*dt/.6));for(let i=1;i<=n&&h.alive;i++){const si=s-SCROLL*dt*(1-i/n);flyMove(dt/n,si);contacts(si);}               // steps of 0.6 m at most
@@ -996,8 +1011,23 @@ const glide=(o,k,to,w,dt)=>{const d=(o[k]||0)-to,vk='_'+k,j=(o[vk]||0)+w*d,e=Mat
 // closes in first, then steps aside, and only then rises.  And whatever it does, the whole ship stays on the screen: the last lines see to that.
 const TURN={max:12,near:35,far:165,k:.95,slide:4,w:1.5},CLOSE={least:14,wide:10,w:8,back:1.7,hold:.35},TAIL=3.6;            // degrees at most, metres ahead that the bend is read over, share of it taken, degrees for a full slide, rad/s.  Metres, degrees wider when close, rad/s in and out, s.  TAIL: the wingtips are this far behind the ship's middle
 const halfSpan=()=>{const a=(G.hero.roll+CAM.roll)*.01745;return (G.parts.L===2&&G.parts.R===2?3.6:6.6)*Math.abs(Math.cos(a))+1.2*Math.abs(Math.sin(a))+.25;};
+// The rule that keeps the ship whole.  Every point of its outline, as rolled, banked and yawed this frame, is measured in the camera's own axes.  From those comes how far aside the camera may stand for all of them to be
+// inside the screen less the margin; the camera eases up to that and never passes it.  If there is hardly any room, the view opens until there is.  Up and down, the camera tips instead.
+const KEEP={room:.45,top:.30,foot:.12,max:106};                                                      // metres of play the ship must always have, share of the height kept clear above and below it, widest view
+function keepWhole(m){ const P=hullPoints(),D=.0174533,asp=W/H;let room=0;
+  for(let n=0;n<3;n++){ const cw=Math.cos(CAM.yaw*D),sw=Math.sin(CAM.yaw*D),cr=Math.cos(CAM.roll*D),sr=Math.sin(CAM.roll*D);
+    // up and down
+    { const cp=Math.cos(CAM.pitch*D),sp=Math.sin(CAM.pitch*D),t=Math.tan(CAM.fov*D/2);let hi=-9,lo=9;for(const p of P){const x=p[1]-CAM.x,y=p[2]-CAM.y,z=p[3]-CAM.h,a=x*cw-y*sw,b=x*sw+y*cw,F=Math.max(3,b*cp+z*sp),e=((z*cp-b*sp)*cr-a*sr)/F;hi=Math.max(hi,e);lo=Math.min(lo,e);}
+      const A1=t*(1-2*KEEP.top),A0=-t*(1-2*KEEP.foot);if(lo<A0)CAM.pitch+=(Math.atan(lo)-Math.atan(A0))/D;else if(hi>A1)CAM.pitch+=(Math.atan(hi)-Math.atan(A1))/D; }
+    // from side to side: s is where a point is, across; F how far off.  All need  -K*F <= s - move <= K*F
+    const cp=Math.cos(CAM.pitch*D),sp=Math.sin(CAM.pitch*D),Q=P.map(p=>{const x=p[1]-CAM.x,y=p[2]-CAM.y,z=p[3]-CAM.h,a=x*cw-y*sw,b=x*sw+y*cw;return [a*cr+(z*cp-b*sp)*sr,Math.max(3,b*cp+z*sp)];}),k=asp*(1-2*m);
+    let K=Math.tan(CAM.fov*D/2)*k,lo=-1e9,hi=1e9;const ends=()=>{lo=-1e9;hi=1e9;for(const q of Q){lo=Math.max(lo,q[0]-K*q[1]);hi=Math.min(hi,q[0]+K*q[1]);}};ends();
+    if(hi-lo<2*KEEP.room){ for(const q of Q)for(const r of Q)K=Math.max(K,(r[0]-q[0]+2*KEEP.room)/(q[1]+r[1]));CAM.fov=Math.min(KEEP.max,2*Math.atan(K/k)/D);ends(); }
+    const mid=(lo+hi)/2,h=Math.max(0,(hi-lo)/2),kn=.4*h,o=Math.abs(mid),mv=n?clamp(0,lo,hi):o>kn?mid-Math.sign(mid)*(kn+(h-kn)*Math.tanh((o-kn)/Math.max(1e-6,h-kn))):0;room=h/cr;CAM.x+=mv/cr*cw;CAM.y-=mv/cr*sw; }
+  return room; }
 function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS();
-  if(h.alive){ glide(v,'x',h.x+h.vx*.10,9,dt);glide(v,'z',h.z+h.va*.08,8,dt); }glide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
+  if(h.alive&&v.m&&Math.abs(h.z-v.z)>25){v.z=h.z;v._z=0;}                                              // put somewhere else (a test)
+  if(h.alive){ glide(v,'x',h.x+h.vx*(v.m?.13:.10),v.m?11:9,dt);glide(v,'z',h.z+h.va*.08,8,dt); }glide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
   const gap=h.gs===undefined?20:h.gs,lowK=1-smooth(3,15,gap);glide(v,'lo',lowK,2.2,dt);glide(v,'sp',G.spd*(h.alive?Math.hypot(SCROLL,h.vx,h.va)/SCROLL:.6),2.5,dt);
   const bend=Math.atan((canyonAt(s+TURN.far).c-canyonAt(s+TURN.near).c)/(TURN.far-TURN.near))*57.2958*TURN.k,to=TURN.max*Math.tanh((bend+(h.alive?h.vx/VX*TURN.slide:0))/TURN.max);
   if(v.fresh){v.fresh=0;v.w=to;}glide(v,'w',to,TURN.w,dt);
@@ -1005,19 +1035,21 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
   // how far the camera would have to rise, d behind and o aside, to see the ship over the rock between them, now and a fifth of a second on
   const see=(d,o)=>{ let m=-9;for(const q of [0,.2]){ const S0=s+SCROLL*G.spd*q,X0=h.x+h.vx*q,Z0=h.z+h.va*q+.4,cx=v.x+h.vx*q-d*sy+o*cy,yy=-d*cy-o*sy,H=v.z+h.va*q+upAt(d);
       for(let t=8;t<d+3;t+=3){ const u=Math.min(1,t/d),X=X0+(cx-X0)*u,w=4*(1-u)+1.8*u,Z=Z0+(H-Z0)*u,f=Math.max(floorH(X-w,S0+yy*u),floorH(X+w,S0+yy*u));m=Math.max(m,(f+.4+1.4*u-Z)/u); } }return m; };
-  const half=Math.tan((v.fov+CLOSE.wide)*.008727)*W/H,least=clamp(TAIL+halfSpan()/(half*.92),CLOSE.least,v.d);let d=v.d,off=0,lift=0;
+  const half=Math.tan((v.fov+CLOSE.wide)*.008727)*W/H,least=clamp(TAIL+halfSpan()/(half*(v.m?1-2*v.m:.92)),CLOSE.least,v.d),step=v.m?Math.max(0,v.room||0)*.7:2;let d=v.d,off=0,lift=0;
   if(h.alive&&see(d,0)>.3){ v.bl=G.t;while(d>least&&see(d,0)>.1)d=Math.max(least,d-3);
-    if(d===least){ let need=see(d,0);if(need>.1){ const sd=v.side||(h.x>v.x?1:-1);for(const o of [2*sd,-2*sd,4*sd,-4*sd,6*sd,-6*sd]){const n=see(d,o);if(n<need-.3){need=n;off=o;}if(n<=.1)break;}v.side=Math.sign(off);lift=Math.max(0,need); } } }
+    if(d===least){ let need=see(d,0);if(need>.1){ const sd=v.side||(h.x>v.x?1:-1);for(const o of v.m?(step>.8?[step*sd,-step*sd]:[]):[2*sd,-2*sd,4*sd,-4*sd,6*sd,-6*sd]){const n=see(d,o);if(n<need-.3){need=n;off=o;}if(n<=.1)break;}v.side=Math.sign(off);lift=Math.max(0,need); } } }
   else if(G.t-(v.bl||-9)<CLOSE.hold){d=Math.min(d,v.dT||d);off=v.off;lift=v.lift;}else v.side=0;                                      // rock often comes in twos: wait a moment before letting go
-  v.dT=d;glide(v,'cl',v.d-d,v.d-d>v.cl?CLOSE.w:CLOSE.back,dt);v.cl=clamp(v.cl,0,v.d-CLOSE.least);glide(v,'off',off,off?6:2.5,dt);glide(v,'lift',clamp(lift,0,40),lift>v.lift?9:2.5,dt);v.lift=Math.max(0,v.lift);
+  // a camera this close follows through the gap the ship has just used: it starts to rise half a second before rock that stands in its own way
+  if(v.m&&h.alive){ const X=v.x-d*sy,Y=s-d*cy,Z=v.z+upAt(d);for(let q=0;q<=.5;q+=.1)for(const o of [-1.5,1.5])lift=Math.max(lift,floorH(X+h.vx*q+o,Y+SCROLL*G.spd*q)+2-Z); }
+  v.dT=d;glide(v,'cl',v.d-d,v.d-d>v.cl?CLOSE.w:CLOSE.back,dt);v.cl=clamp(v.cl,0,v.d-Math.min(v.d,CLOSE.least));glide(v,'off',off,off?6:2.5,dt);glide(v,'lift',clamp(lift,0,40),lift>v.lift?9:2.5,dt);v.lift=Math.max(0,v.lift);
   d=v.d-v.cl;let ox=v.x-d*sy+v.off*cy,oy=-d*cy-v.off*sy;
-  let fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+.7*v.lo)+CLOSE.wide*v.cl/(v.d-CLOSE.least);                               // speed is felt at the edges: wider when it really goes faster, when the ground is close, and when the camera is
+  let fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+(v.m?0:.7*v.lo))+CLOSE.wide*v.cl/(v.d-CLOSE.least);                               // speed is felt at the edges: wider when it really goes faster, when the ground is close, and when the camera is
   // the ship stays whole: first it may not drift further aside than there is room for, then the view opens if that is still not enough
-  if(h.alive){ const span=halfSpan(),far=(h.x-ox)*sy-oy*cy-TAIL,room=Math.max(1,far*Math.tan(fov*.008727)*W/H*.93-span),lat=(h.x-ox)*cy+oy*sy,k=.6*room,over=Math.abs(lat)-k,l2=over>0?Math.sign(lat)*(k+(room-k)*Math.tanh(over/(room-k))):lat;
+  if(h.alive&&!v.m){ const span=halfSpan(),far=(h.x-ox)*sy-oy*cy-TAIL,room=Math.max(1,far*Math.tan(fov*.008727)*W/H*.93-span),lat=(h.x-ox)*cy+oy*sy,k=.6*room,over=Math.abs(lat)-k,l2=over>0?Math.sign(lat)*(k+(room-k)*Math.tanh(over/(room-k))):lat;
     ox+=(lat-l2)*cy;oy-=(lat-l2)*sy;fov=Math.max(fov,2*Math.atan((Math.abs(l2)+span)/(Math.max(6,far)*.93)*H/W)*57.2958); }
   CAM.x=ox;CAM.y=oy;CAM.h=v.z+upAt(d)+v.lift;const gr=Math.max(floorH(ox,s+oy),floorH(ox+4*sy,s+oy+4*cy),floorH(ox-1.5,s+oy),floorH(ox+1.5,s+oy))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
   const dn=Math.atan2(CAM.h-h.z,d)*57.2958+v.pitch;                                                                       // how far under the middle of the picture the ship sits: the camera only tips down when that passes 22 degrees
-  CAM.fov=Math.min(fov,108);CAM.yaw=v.w;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-2*Math.log(1+Math.exp((dn-22)/2))+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33); }
+  CAM.fov=Math.min(fov,108);CAM.yaw=v.w;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-2*Math.log(1+Math.exp((dn-(v.dn||22))/2))+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33);if(h.alive&&v.m)v.room=keepWhole(v.m); }
 // The rear view: a small mirror under the damage picture, there only while a scout is behind.  It follows one of them, the one about to fire if there is one, and draws in on it when it is far off.  Left and right are as in a mirror.
 const RV={on:false,show:0,e:null,az:0,el:0,fov:40,t:0,cam:{x:0,y:-9,h:0,yaw:180,pitch:0,roll:0,fov:40},far:600,res:1.5,w:236,h:126,top:110};
 function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)RV.show=0;RV.t=G.t;let near=null,nd=1e9,hot=null;
@@ -1244,12 +1276,12 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
   x.textAlign='center';x.fillStyle=ink(.92);x.font=font(600,10);ls(2.2);x.fillText('MARE SMYTHII',W/2,bot-16*k);
   const pw=86*k,px=W/2-pw/2,py=bot-7*k;x.fillStyle=ink(.32);x.fillRect(px,py,pw,1);x.fillStyle=ink(.95);x.fillRect(px,py-.5*k,pw*clamp(s/LEVEL,0,1),2*k);for(const g of GATES){x.fillStyle='rgba(255,214,120,.95)';x.fillRect(px+pw*g.s/LEVEL-1,py-3*k,2,6*k);}
   x.textAlign='right';[['SPD',Math.round(SCROLL*G.spd)+' m/s']].forEach(r=>{ const yy=bot-4*k;x.fillStyle=ink(.6);x.font=font(600,9.5);ls(1.6);x.fillText(r[0],W-76*k,yy);x.fillStyle=ink(.95);x.font=font(600,13);ls(.4);x.fillText(r[1],W-18*k,yy); });
-  // height over the ground as a short bar: red to 4 m, amber to 9, and the number beside the pointer
+  // height over the ground as a short bar: red to 1.3 m, amber to 2.5 (cruising is at about 5), and the number beside the pointer
   if(h.alive&&h.gs!==undefined){ const g=Math.max(0,h.gs),bh=118*k,bx=W-24*k,b0=bot-34*k,Y=m=>b0-bh*Math.pow(clamp(m/30,0,1),.7),c=gapCol(g),cl='rgb('+c.map(v=>Math.round(120+135*v)).join()+')',y=Y(g),on=h.pull>0&&((G.t*7)|0)%2===0;
     x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.5)';x.fillRect(bx-2*k,b0-bh-2*k,12*k,bh+4*k);
-    for(const [a,b,f] of [[0,4,g<4?(on?'#fff':'rgba(255,60,45,1)'):'rgba(255,60,45,.75)'],[4,9,'rgba(255,170,50,.6)'],[9,30,'rgba(120,200,255,.32)']]){x.fillStyle=f;x.fillRect(bx,Y(b)+.7*k,8*k,Y(a)-Y(b)-1.4*k);}
+    for(const [a,b,f] of [[0,1.3,g<1.3?(on?'#fff':'rgba(255,60,45,1)'):'rgba(255,60,45,.75)'],[1.3,2.5,'rgba(255,170,50,.6)'],[2.5,30,'rgba(120,200,255,.32)']]){x.fillStyle=f;x.fillRect(bx,Y(b)+.7*k,8*k,Y(a)-Y(b)-1.4*k);}
     x.fillStyle='#fff';x.fillRect(bx-3*k,y-1.2*k,14*k,2.4*k);x.beginPath();x.moveTo(bx-3*k,y);x.lineTo(bx-10*k,y-5*k);x.lineTo(bx-10*k,y+5*k);x.fill();x.shadowColor='rgba(0,0,0,.6)';
-    x.textAlign='right';x.fillStyle=g<9?cl:ink(.95);x.font=font(700,g<9?17:14);ls(0);x.fillText(g<9.95?g.toFixed(1):Math.round(g),bx-14*k,y+5.5*k); }
+    x.textAlign='right';x.fillStyle=g<2.5?cl:ink(.95);x.font=font(700,g<2.5?17:14);ls(0);x.fillText(g<9.95?g.toFixed(1):Math.round(g),bx-14*k,y+5.5*k); }
   if(h.alive&&h.pull>0){ const on=((G.t*7)|0)%2===0,yy=H*.375;x.shadowColor='transparent';x.textAlign='center';x.fillStyle=on?'rgba(255,45,30,.94)':'rgba(20,6,6,.72)';x.fillRect(W/2-78*k,yy-25*k,156*k,35*k);x.fillStyle=on?'#fff':'rgba(255,90,70,1)';x.font=font(800,23);ls(2.6);x.fillText('PULL UP',W/2+1*k,yy);x.shadowColor='rgba(0,0,0,.6)'; }
   if(G.toastT>0&&G.toast&&!G.dmg&&!G.hint&&!G.cap){ x.globalAlpha=clamp(Math.min(G.toastT,1)*1.5,0,1);x.textAlign='center';x.font=font(600,11.5);ls(.3);
     const lines=[];let cur='';for(const w of G.toast.split(' ')){ const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-70*k&&cur){lines.push(cur);cur=w;}else cur=t; }lines.push(cur);
@@ -1258,7 +1290,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 
 // ------------------------------------------------------------------ flow
 function show(id,on){$(id).classList.toggle('on',!!on);}
-function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=([AC])/.exec(location.hash);G.view=q?'chase'+q[1]:'chase';}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
+function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=([ABC])/.exec(location.hash);G.view=q?'chase'+q[1]:'chase';}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
   pid=pid2=null;G.firing=false;Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex'; }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
@@ -1353,7 +1385,7 @@ window.__fly=(sec,auto,seed)=>{seedRng(seed||11);start('fly');G.auto=auto!==fals
 window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.width=W+'px';wrap.style.height=H+'px';hudC.width=W;hudC.height=H;scale=o.scale||1;E.resize(W,H,scale);}
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
-window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
+window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;};
 // which canyon: 'deep', or anything else for the one in the build.  The next __fly() builds it
 const setCanyon=n=>{DEEP.on=n==='deep';Object.assign(SUN,DEEP.on?DEEP.sun:SUN0);S.fill=DEEP.on?DEEP.fill:1;CQ.clear();TRK.dirty=true;TRK.H=null;if(REL.u)turnRelief();for(const g of GATES)g.x=bigCanyon(g.s).c+g.off;const b=G.big;G.big=null;setWorld(b);return DEEP.on?'deep':'today';};
 window.__canyon=setCanyon;
