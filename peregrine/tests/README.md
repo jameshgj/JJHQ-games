@@ -50,7 +50,9 @@ Speed, pacing and the flight recorder:
 How it feels in the hand:
 
 - `node peregrine/tests/feel_test.mjs`: a human-like thumb (tremor, pauses, corrections, a lift) at 60 and 120 touches a second over regular and irregular frames; prints a table of how still the ship and the horizon are, how fast a flick arrives, and checks the cushion, PULL UP and the dust. Exit code 1 on failure; `REPORT=1` only prints.
-- Clip: `clip.mjs 0 12` with `SETUP=peregrine/tests/feel_clip_setup.js EACH=peregrine/tests/thumb_each.js` (flown by a trembling thumb through real pointer events). `#view=A` or `#view=C` in the address flies the other two cameras.
+- Clip: `clip.mjs 0 12` with `SETUP=peregrine/tests/feel_clip_setup.js EACH=peregrine/tests/thumb_each.js` (flown by a trembling thumb through real pointer events). `#view=A`, `B` or `C` in the address flies the older cameras (B: the one in the build until 30 December).
+- `feel_test.mjs` also flies the whole level six ways (autopilot, human-like thumb, four wild players) at 60, 30 and 17 frames a second, in the canyon of the build and in the mock-up of the taller one, and checks in every frame that the ship's whole outline is on the screen with 5% to spare. About ten minutes; `FAST=1` stops before that part.
+- `thumb_pilot.js` flies at cruising height; `__pilot(seed,{high:1})` flies at 19 m as it did before.
 
 The deep canyon (`#canyon=deep`, or `window.__canyon('deep')` before `__fly()`; off by default). Its table of stretches is `DEEP.runs` in `game.js`:
 
