@@ -1,6 +1,6 @@
 # The deep canyon
 
-Off by default: `#canyon=deep`, `window.__canyon('deep')`.
+The game's canyon since round 4 (30 December); `#canyon=today` or `window.__canyon('today')` flies the older one. What follows was measured before the enemies and the camera were fitted; the enemies' timetable is now `ENC_DEEP` in `game.js`, and the trouble with `pass` and `rear` below is cured.
 
 **Stretches** (`DEEP.runs`; metres along: floor). Mouth 880-985: 60. Wide, 80: 1020-1420, 1665-2085, 2385-2885, 3205-3705, 3985-4485, 4725-5480 (82). Squeezes, 50: 1465-1625, 2125-2345, 2925-3165, 3745-3945, 4525-4685. Measured medians: wide 82-84, squeezes 53-55, mouth 68. Narrowest beside a block: 30 (3985-4485). Rim 139-176 m, median about 155.
 
