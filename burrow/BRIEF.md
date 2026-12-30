@@ -31,6 +31,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 ## Where it stands
 
 - Five levels with final art are on James's private preview page (`mocks/43`), each playing its own solution; not yet tried on a real phone. Engine plus one folder per level, in `game/`.
+- Phone test, 29 Dec evening (`game/tests/phone_qa.mjs`): played by real taps, all five levels are won at 360 x 640, 390 x 844 and 430 x 932 with no needed tap hidden under a menu. Before the fix, level 1's build lemming sat under the hint text, and at 360 x 640 could not be reached at all. Now the level scrolls up and down inside the space between the menus and follows the action; hints let taps through and fade over a lemming (`mocks/46`). The fixed build is on the preview page. Not tested: iPhone Safari itself.
 - Not done: Climb has no rule; the weasel has a model but no behaviour or four-legged run.
 - Art short of level 1: Dig Down's boulders, blunt drifts, plain snow faces, grass over Soft Landing's door, flat-looking dug holes.
 - Level 1: the pool build can be only 0.5 s late; two digs alone win it.
@@ -39,7 +40,8 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 
 ## In hand
 
-- Running since the evening of 29 Dec: the live-drawing pass (before-and-after pictures and a clip); four more levels as sketches (a Build lesson and three mixed levels); a phone-style test pass on the preview build (`game/tests/phone_qa.mjs`, results in the workspace under `out/qa/`).
+- Stopped at 18:48 on 29 Dec by James or by the app, and not restarted (he has been told): the live-drawing pass and four more levels as sketches. Their partial work is in the workspace (`out/renderpass/view.partial.js`, `out/levels5/`, `levels/up-and-over/`).
+- Running: the rest of the phone test on the fixed build (every control, speed, lasting, iPhone risks by reading the code).
 - Done the same evening: this brief's audit; one sourced fact per level (`reference/facts-per-level.md`) and a fact-card mock-up (`mocks/44`), sent to James; the manager's reading on how the weasel really hunts (`reference/weasel-in-play.md`) and a storyboard of it in a level (`mocks/45`), sent to James.
 
 ## Queue
@@ -57,7 +59,7 @@ Start the next free job whenever a helper reports.
 
 ## Waiting on James
 
-- Facts: James, 29 Dec 18:48: directionally yes, but the educational writing "looks very plain and boring" (the writing and how it is shown, not the graphics). So it is being redone to be fun for a child: the lemming telling it in its own voice, a picture that shows the fact, something to collect. A sheet of three ideas is in hand (workspace `out/facts/`). The kid-voiced wording is in `reference/facts-per-level.md`.
+- Facts: James, 29 Dec 18:48: directionally yes, but the educational writing "looks very plain and boring" (the writing and how it is shown, not the graphics). So it is being redone to be fun for a child: the lemming telling it in its own voice, a picture that shows the fact, something to collect. Parked at his word (18:50: "a sidetrack"); the helper was stopped. The kid-voiced wording is in `reference/facts-per-level.md`.
 - Three helpers (live-drawing pass, four more levels, phone test) were stopped at 18:48 by James or by the app. Not restarted: he has been asked. What they saved is in the workspace (`out/renderpass/`, `out/levels5/`, `out/qa/`, `levels/up-and-over/`).
 - The weasel's behaviour (`mocks/45`): quick and clever only (A), or also a guard that screams and holds it back (B: a real display, but recorded against birds and people)? The white weasel is hard to see on snow, true to life; it needs a shadow or rim to read.
 - His try of the preview. Call the teaching levels lessons (LESSON for now)?
