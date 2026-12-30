@@ -45,7 +45,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 - Sound: music stems and placeholder effects; nobody has heard them in the game.
 - Flight recorder in the page, switched off.
 - The shared post-processing is in `toolkit/post/`; Peregrine still draws with its own copy.
-- Tests passing at `0af64a0`: `feel_test`, `chase_test`, `rock_test`, `enemy_test`, `nan_test`, `recorder_test`, `aim_test`, `level_test` (three thumb flights, all finish), `touch_test`; on an Apple M2 ten moments clean, and six pictures of the true page at phone size (`tests/phone_frame.html`).
+- Tests passing at `3d159c6`: `feel_test`, `chase_test`, `rock_test`, `enemy_test`, `nan_test`, `recorder_test`, `aim_test`, `level_test` (three thumb flights, all finish), `touch_test`; on an Apple M2 ten moments clean, and six pictures of the true page at phone size (`tests/phone_frame.html`).
 - Tested by nobody: the real page inside the Claude app, iPhone Safari.
 
 ## Queue ("James" marks what needs him)
