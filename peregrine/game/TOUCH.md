@@ -21,7 +21,7 @@ Written by the game chat on 2026-12-30 from the design, not from the code. It is
 - P3. Every button answers one tap. A fast double tap ends where two taps would: SOUND twice is unchanged, START AGAIN twice is one clean start.
 - P4. GUNS: ALWAYS or ON LOCK. The choice takes hold at once, is shown as chosen, and survives START AGAIN, FLY AGAIN and a reload.
 - P5. SOUND: OFF silences music and effects at once and stays off through a restart.
-- P7. VIEW: LEVEL or HIGH (round 5). The choice takes hold at once, is shown as chosen, and survives RESUME, START AGAIN, FLY AGAIN and a reload. Changing the view changes only where the camera sits: after RESUME the ship is where it was in the canyon and flies on as before, and a finger held down through the change does not make it jump.
+- P7. VIEW: LEVEL or HIGH (round 5). The choice takes hold at once, is shown as chosen, and survives RESUME, START AGAIN, FLY AGAIN and a reload. Changing the view changes only where the camera sits: after RESUME the ship is where it was in the canyon and flies on as before, and a finger held down through the change does not make it jump. One exception: where the new view would cut the ship or the aim ring off at the edge of the picture, they ease in by the least that brings them wholly on (a few metres at a side limit), without a jump.
 - P6. START AGAIN, from any moment at which the ship is flying, starts the level from its first second: flying, not paused, score 0, shield and hull full, the first enemies due at their usual time, and nothing left over from the flight before (no scouts, shots, wreckage, captions or lock).
 
 ## Leaving and coming back
