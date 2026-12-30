@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.1, 2026-12-29)
+# Critter Escape: how taps and prompts work (version 2.2, 2026-12-30)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -23,13 +23,17 @@ must do and a test must check. If the page and this file disagree, this file is 
 ## Jobs
 
 - J1. Tap a job button that has some left: that job is in hand, its button is lit, the line says what it does.
-- J2. Tap the lit button again: the job is put away. Nothing is lit.
+- J2. Tap the lit button again: the job stays in hand and the button gives a short pulse. A job is never put away by
+  tapping it. (Until 2.2 this tap put the job away. James tapped the job before each lemming, as most people do, so his
+  second tap switched it off and the lemming he then tapped was only chosen.)
 - J3. Tap another job button: that one is in hand instead.
 - J4. Tap a job button with none left: nothing is in hand. The line says "None of those left."
-- J5. A job stays in hand after it is given, while any are left. When the last one is given it is put away.
-- J6. Time runs at 0.35 of its speed for up to 5 seconds after a job is taken in hand or a lemming is chosen.
-  It goes back to normal as soon as a job is given, the job is put away, the lemming is let go, or the
-  5 seconds end. These seconds do not pass while the game is paused.
+- J5. A job stays in hand after it is given, while any are left. When the last one is given nothing is in hand. Nothing
+  else puts a job away during a game, except taking another in hand (J3). A new game starts with nothing in hand.
+- J6. Slow time is a setting, "Slow time when I pick a job", On when the page is first opened (P4). When it is On: time
+  runs at half of the set speed for up to 2 seconds after any tap on a job button that leaves a job in hand (J1, J2, J3),
+  and goes back to the set speed as soon as that job is given or the 2 seconds end. Nothing else slows time: choosing a
+  lemming does not. These seconds do not pass while the game is paused. When it is Off, time never slows.
 
 ## Lemmings
 
@@ -96,8 +100,28 @@ must do and a test must check. If the page and this file disagree, this file is 
   arrow in the top bar, and any way to watch the demo. The "Start again" and "Show me" buttons on the stuck
   card and the end card do not ask again.
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
-- A5. The Faster button does not change the demo. The demo plays at its own pace.
+- A5. The speed button does not change the demo. The demo plays at its own pace.
 - A6. The levels come in this order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow.
+
+## Speed, pause and buttons
+
+- P1. Every button shows a short pressed flash when it is tapped, whatever else it does or does not do.
+- P2. The speed button shows the speed in words: "1×", "2×" or "4×". Each tap goes to the next, and from 4× back to 1×.
+  It is lit above 1×. At 2× and 4× the game is stepped more often, not in bigger steps, so nothing behaves differently
+  from 1×. Every game starts at 1×. The demo plays at its own pace whatever the button says (A5).
+- P3. Once in a visit, when lemmings are out, the speed is 1×, and the player has not touched the screen for 8 seconds,
+  the line says "Waiting? Tap 1× at the top to speed up." and the speed button pulses.
+- P4. Pause stops the game and shows a bar just under the top bar: "Paused", a "Resume" button, and the switch
+  "Slow time when I pick a job: On" or "Off" (J6). The bar never covers the job bar or blocks taps on the level, and jobs
+  can still be taken in hand and given (L8). The setting is kept for the visit, and remembered for next time where the
+  browser allows it.
+- P5. The two level arrows are at least 44 pixels wide and 44 high, at every phone size.
+
+## Rules that changed with 2.2 (in `engine/rules.js`)
+
+- R1. A Dig, Tunnel or Slant that could remove nothing at all where the lemming stands (it is on ice or stone, or faces
+  it) is refused and not spent. The line says "Ice and stone cannot be dug." A job that removes something and then
+  meets ice or stone is spent, as before.
 
 ## Loading
 
@@ -124,6 +148,9 @@ must do and a test must check. If the page and this file disagree, this file is 
   timers (J6, L3, the ripple, the flashes), move only when this is called, by that many unpaused seconds, and
   it draws a frame before it returns. The seconds are seconds on the player's watch: the timers count them
   as they are, and game time moves by less while J6 slows it and by more with Faster on. Without `?qa=1` nothing here changes how the page runs.
+- T5. `G.speed` is 1, 2 or 4 (P2). `G.slowOn` is true or false (the setting of J6). `G.slowed` is true while J6 is slowing
+  time. `#fast` shows the text `1×`, `2×` or `4×`. `#pauseBar` (with `#resume` and `#slowSwitch`) shows while paused.
+  A button that has just been pressed carries the class `pressed` for about 0.2 seconds (P1).
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
   beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
@@ -131,6 +158,11 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Changes
 
+- 2.2 (30 Dec), from James's first play of the rebuilt page: "I seem to select a job for them, then tap the lemming, then they
+  slow down, and then I seem to have to tap again", "part of the fun is the chaos", "there needs to be a button to speed the
+  gameplay up". J2 no longer puts a job away; J6 is a brief half-speed after a job button tap only, and can be switched off;
+  choosing a lemming no longer slows time; the speed button shows 1×, 2×, 4× (it was an unlabelled 2.5× that he did not find);
+  a pause bar; pressed flashes; wider level arrows; a dig on ice is refused, not spent.
 - 2.1 (22:45 on 29 Dec), from the tester's questions: G2 comes before L1 and L3 when the chosen guard is as near as
   anyone; L4 comes before J1 to J3 while a lemming is chosen and leaves the job in hand alone; G1 shows only its
   own line; `__qaStep` seconds are seconds on the player's watch.

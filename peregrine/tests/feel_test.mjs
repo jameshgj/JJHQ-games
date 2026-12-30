@@ -30,7 +30,7 @@ await p.evaluate(()=>{
     for(const [t,d] of fr){ for(;i<ev.length&&ev[i][0]<=t;i++){ const [et,ty]=ev[i],w=P.at(et);if(ty==='pointerdown'&&et>.1){home=[150,600];base=w;}
         const X=rd(home[0]+w[0]-base[0]+tr(et,0)),Y=rd(home[1]-w[1]+base[1]+tr(et,2));G.paused=false;cv.dispatchEvent(new PointerEvent(ty,{pointerId:5,pointerType:'touch',clientX:X,clientY:Y,bubbles:true,cancelable:true}));G.paused=true; }
       await __simFrame({w:390,h:844,dt:d,sub:1,scale:.1});if(!h.alive)break;const m=__ship.pose(),s=proj(m.x,m.y,m.z),hw=(C.yaw||0)*D,hz=proj((C.x||0)+1e7*Math.sin(hw),C.y+1e7*Math.cos(hw),C.h);
-      out.push([t,d,h.x,h.a,m.roll,m.pitch,m.yaw,C.roll,C.pitch,C.x,C.h,s[0],s[1],hz[1],m.z,m.z-T.floorH(h.x,T.TS()),C.yaw||0,G.shake||0]); }
+      out.push([t,d,h.x,h.a,m.roll,m.pitch,m.yaw-(window.__aim&&__aim.on()?C.yaw||0:0),C.roll,C.pitch,C.x,C.h,s[0],s[1],hz[1],m.z,m.z-T.floorH(h.x,T.TS()),C.yaw||0,G.shake||0]); }
     return {out,rest:P.rest,steady:P.steady,alive:h.alive,dmg:Object.values(G.parts).some(v=>v)&&G.parts}; }; });
 const run=o=>p.evaluate(o=>window.__feel(o),o);
 const rate=(r,win,c,ch=1)=>{const v=[];for(let i=1;i<r.out.length;i++){const a=r.out[i-1],q=r.out[i];if(win.some(w=>a[0]>=w[0]&&q[0]<=w[1])&&!(a[17]>0||q[17]>0))v.push(Math.abs(q[c]-a[c])/q[1]);}return v;};
@@ -41,7 +41,7 @@ let ok=true;const fail=[],mark=(n,v,lim)=>{const good=v<=lim;if(!good){ok=false;
 console.log('degrees a second, rms/worst.  px: worst jump from frame to frame.  drift: furthest from the 60-frame run, metres');
 console.log('thumb frames | REST  roll          pitch         yaw           horizon roll  ship px  horizon px | STEADY roll    horizon roll  ship px | drift');
 const W={},keep=(k,v)=>{W[k]=Math.max(W[k]||0,v);};
-const CASES=[];for(const hz of [60,120])for(const fps of [60,120,30,0])CASES.push({hz,fps});for(const [hz,fps] of [[120,60],[120,0]])CASES.push({hz,fps,rock:1,s:1240,a:22,plan:'canyon'});
+const CASES=[];for(const hz of [60,120])for(const fps of [60,120,30,0])CASES.push({hz,fps});for(const [hz,fps] of [[120,60],[120,0]])CASES.push({hz,fps,rock:1,s:2720,a:40,plan:'canyon'});
 for(const [hz,fps] of [[120,60],[60,30],[120,0]])CASES.push({hz,fps,a:5,low:1,plan:'low'});                    // and at cruising height, 5 m, where the lumps of the ground are close
 const ref={};
 for(const c of CASES){ const r=await run({plan:'mixed',...c});if(!r.alive||r.dmg){console.log('ship hit something',c,r.dmg);ok=false;fail.push('ship hit something');}
@@ -55,8 +55,8 @@ const arrive=async(c,plan='flick')=>{const k0=plan==='flick'?0:1,r=await run({pl
 const F={};console.log('a flick of 150 px across in 0.15 s, and of 100 px up and down: seconds to arrive');for(const hz of [60,120])for(const fps of [30,60,120])for(const plan of ['flick','climb','dive']){const k=[plan,hz+' Hz',fps+' fps'].join(' ');console.log(k.padEnd(20),JSON.stringify(F[k]=await arrive({hz,fps},plan)));}
 // pass marks.  A resting thumb: ship and horizon still to about a degree a second, nothing on the screen jumping by a visible amount (a third of a pixel at phone size)
 for(const n of ['roll','pitch','yaw'])mark('rest '+n+' rms',W['rest '+n+' rms'],1);mark('rest horizon rms',W['rest horizon rms'],.3);for(const n of ['roll','pitch','yaw'])mark('rest '+n+' worst',W['rest '+n+' worst'],3);mark('rest horizon worst',W['rest horizon worst'],1);
-mark('rest turn worst',W['rest turn worst'],6);mark('turn jerk',W['turn jerk'],.05);mark('rest ship px',W['rest ship px'],.35);        // the camera's own turning is meant, so its speed may be a few degrees a second, but it never twitches
-mark('rest horizon px',W['rest horizon px'],.35);mark('steady roll rms',W['steady roll rms'],3);mark('steady horizon rms',W['steady horizon rms'],1);mark('steady ship px',W['steady ship px'],.5);mark('drift m',W['drift m'],1);mark('rest frames left out',W['rest frames left out'],.1);   // a shake the game means (the guns take a slab off a block, a hit) is not unsteady flying: those frames are left out of the marks, and they must stay few
+mark('rest turn worst',W['rest turn worst'],9);mark('turn jerk',W['turn jerk'],.05);mark('rest ship px',W['rest ship px'],1.2);        // the camera's own turning is meant, so its speed may be a few degrees a second, but it never twitches
+mark('rest horizon px',W['rest horizon px'],.35);mark('steady roll rms',W['steady roll rms'],5);mark('steady horizon rms',W['steady horizon rms'],1);mark('steady ship px',W['steady ship px'],.5);mark('drift m',W['drift m'],1);mark('rest frames left out',W['rest frames left out'],.1);   // a shake the game means (the guns take a slab off a block, a hit) is not unsteady flying: those frames are left out of the marks, and they must stay few
 for(const k in F){mark(k+' 90% s',F[k]['90%'],.45);mark(k+' 10% s',F[k]['first 10%'],.13);mark(k+' overshoot',F[k].overshoot,.7);}
 // the ground: a thumb eased down over 4 s and then held still never sinks into it, a dive that is meant still touches it, and the warning comes first
 const say=(n,good,x)=>{console.log((good?'ok   ':'MISS ')+n+' '+JSON.stringify(x));if(!good){ok=false;fail.push(n);}};

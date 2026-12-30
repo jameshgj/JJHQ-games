@@ -21,6 +21,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 5. Big extras (co-op, a level editor) wait for version 2.
 6. The game chat tests, not James: a human-like thumb, every test script, phone screen sizes, and a real Apple chip with pictures looked at. Say plainly what was not tested.
 7. The private page is the "current production" demo. He is told once per round, when it is merged, tested and on that page.
+- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 10:45.
 
 ## Decided
 
@@ -38,27 +39,22 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- Round 4 is on the private page (30 Dec, 04:14, version `1798632884-d9d7`). James has not been told: the messy-player test (rule 11) comes first.
-- Close chase view (24 m behind, 10 m above, looking down 11 degrees): the ship fills most of the width, stays whole on the screen, and the camera swings behind it in bends. Cruise at 5 m; steering answers about twice as fast as in round 3; ground shown by dust, a ring, a height bar and PULL UP; a mirror shows scouts behind.
+- Round 4 with the touch fixes is on the private page (30 Dec, 09:31, version `1798651870-0367`). James flew it at 10:00: "Very hard to play and aim naturally and gameplay is way too slow and aircraft got way too big." Round 5 answers that.
+- Close chase view (24 m behind, 10 m above, looking down 11 degrees): the ship fills most of the width, stays whole on the screen, and the camera swings behind it in bends. Cruise at 5 m; steering about twice as fast as in round 3; ground shown by dust, a ring, a height bar and PULL UP; a mirror shows scouts behind.
 - The deep canyon: walls about 155 m, wide stretches about 82 m, squeezes about 53 m (4 wingspans), every reachable rock solid; 5,480 m, 77 s. `#canyon=today` flies round 3's.
-- Enemies: the 3D scout in five encounters. Green brackets lock the guns on a scout inside an oval ahead; a GUNS switch on the pause screen, ALWAYS (the default) or ON LOCK. Shield cells come back after six seconds without a hit.
-- Measured: a casual thumb brings down 10 of 12 scouts (none before the lock), a skilled one 11, one that never aims 7 or 8; 18 of 18 thumb flights finish. 3.6 to 5.2 ms a frame on an Apple M2 at phone size.
+- Enemies: the 3D scout in five encounters. Green brackets lock the guns on a scout inside an oval ahead; GUNS switch on the pause screen, ALWAYS (the default) or ON LOCK. Shield cells come back after six seconds without a hit.
+- Touches follow a written spec, `game/TOUCH.md`: the finger down longest steers, two or more roll, any finger arms the guns, also through pause and restarts; on its side the ship rises to keep its wing off the ground; every button needs a tap that starts and ends on it.
+- Measured: a casual thumb brings down 10 of 12 scouts, a skilled one 11, one that never aims 7 or 8; 18 of 18 thumb flights finish. 3.6 to 5.2 ms a frame on an Apple M2 at phone size.
 - Known faults: the casual thumb is hit 4 to 5 times a flight; about 15 s with scouts only behind; the rock is clean and flat beside his picture and smooth past the level's end; field notes come up over the fight; the ship slides low in a fast dive.
 - Sound: music stems and placeholder effects; nobody has heard them in the game. Flight recorder in the page, switched off. Peregrine still draws with its own copy of the post-processing (`toolkit/post/`).
-- Tests passing at `baa82e9`, run by the game chat: `chase`, `rock` (both canyons), `rock_same`, `enemy`, `aim`, `guns`, `level`, `nan`, `recorder`, `deep_fly`, `feel`, `touch`; four screen sizes with real taps on pause and the gun switch; on an Apple M2 ten moments clean and five pictures of the true page at phone size.
+- Tests: the twelve flight tests, and the messy-player tests (`tests/messy_test.mjs` against the spec, `tests/messy_fuzz.mjs` for random play). Both kinds also run on James's Mac, on the real chip, in a fifth of the time (how: `tests/README.md`). Who checked what for round 4: STATUS.
 - Tested by nobody: the real page inside the Claude app, iPhone Safari, a real thumb, sound.
 
 ## Queue ("James" marks what needs him)
 
-1. Running: the messy-player test. The spec is `game/TOUCH.md` (how touches, pause and restarts must behave); a helper that has not read the game's code writes `tests/messy_test.mjs` from it; a builder mends what fails; the game chat looks at a clip of real-tap play.
-2. Then James is told once that round 4 is ready, with the GUNS question.
-3. Round 4's known faults (above), then the rock's third pass: worn faces with dark wandering lines as in his picture, and walls past the level's end.
-4. Power-ups in the chase view, after a mock-up James agrees; lock-on missiles offered as the first.
-5. Peregrine loads `toolkit/post/post.js` in place of its own copy.
-6. Flight recorder on: James (one sign-in), then declare `db`.
-7. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
-8. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
-9. Preview 1 on the live site: James.
+1. Running: round 5, from the study of other flight shooters (`reference/flight-shooter-study.md`), after James flew round 4 on 30 Dec at 10:00 and found it hard to aim, too slow and the ship too big. Ship about 28% of the width and low on the screen; the thumb moves an aim mark and the ship follows; two aim marks, lock and bent shots; formations ahead that stay in reach, about four times the targets; a wider, faster picture. Two builder jobs: framing, speed and aim; then formations and tests.
+2. The game chat's own checks (flight tests, the messy tests and the scan on the Mac, phone-sized pictures, a clip looked at), the page, and James told once.
+3. Then, as before: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
 
 ## Waiting on James
 
