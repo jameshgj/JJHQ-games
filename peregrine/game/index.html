@@ -29,7 +29,8 @@
     padding:15px 26px;border-radius:999px;min-width:210px;cursor:pointer}
   .go.ghost{background:transparent;color:#fff;margin-top:12px}
   .go:disabled,.mini:disabled{opacity:.55}
-  .old{display:flex;gap:10px;margin-top:16px}
+  .old{display:none;gap:10px;margin-top:16px}
+  .dev .old{display:flex}
   .mini{appearance:none;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-weight:600;font-size:10.5px;letter-spacing:.1em;padding:0 14px;min-height:44px;border-radius:999px;cursor:pointer}
   .seg{display:flex;align-items:center;gap:4px;margin-top:14px;width:290px;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:3px}
   .seg span{font-size:11px;font-weight:600;letter-spacing:.18em;opacity:.75;padding:0 8px 0 16px}
@@ -51,6 +52,7 @@
 </style>
 </head>
 <body>
+<script>if(/\bdev\b/.test(location.hash))document.body.className="dev";</script>          <!-- #dev in the address: the shortcuts to the old raised view show -->
 <div id="wrap">
   <canvas id="gl"></canvas>
   <canvas id="hud"></canvas>
