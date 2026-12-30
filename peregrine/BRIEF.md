@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-29, 23:40.
+Last updated: 2026-12-29, 23:55.
 
 ## What it is
 
@@ -28,6 +28,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 - The ship is 13.2 m across and the world is built to it. It never overlaps rock.
 - Damage lands on the part that was hit; a HUD picture says what broke and why. A head-on crash, or flying into the boss, loses the ship. Narrow gates: on edge, over or round pass; wings level loses the ship (flagged to him as harsh).
 - Enemies come down the canyon at you in flights, with real manoeuvres.
+- The canyon's narrowness and steep walls are invented (Hadley Rille, which lends the rock, is wide and gentle): nothing in the game may call its shape real.
 - The skull fires from its eye bar and mouth, in a fixed order over three phases.
 - Rock can be shot apart; pieces fall in the local gravity.
 - Power-ups are visible add-ons and new weapons; per-wing weapons stay. The HUD and pick-up mock-ups of 29 Dec are the direction.
@@ -52,9 +53,9 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 1. Running: targeting (branch `peregrine-aim`): a wide aiming zone with a lock that is seen, scouts seen sooner and in front for longer, hits that are felt, and a GUNS switch on the pause screen (ALWAYS or ON LOCK) for him to try. Target: a casual thumb brings down 8 of 12 scouts.
 2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction; and steering that answers the thumb about twice as fast. Taken as approved (STATUS, 23:26); he was told one word stops it.
-3. Running: rock polish toward the picture he picked (branch `peregrine-rock2`).
-4. Next, once 1 and 3 are merged: the closer look, canyon half: taller, closer walls with the floor about 6 wingspans at the fights, Sun higher, gates and enemy paths cleared again.
-5. Round 4 to the page when 1 to 4 are merged and checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
+3. Rock polish (branch `peregrine-rock2`): handed back and looked at; merged when the game chat's own tests pass. Its big wall pieces are not solid yet, which breaks his rule: mended in 4.
+4. Running: the deep canyon, terrain half (branch `peregrine-deep`, behind `#canyon=deep`): walls about 150 m, floor about 80 m in wide stretches and 50 m in squeezes, every reachable piece solid, a Sun that lays a wall's shadow on the floor, and a map of where enemy paths meet the new rock.
+5. Next: join the three (deep canyon as the default, enemies fitted to its wide stretches and cleared, camera tuned to its walls), then round 4 to the page when checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
 6. Power-ups in the chase view, after the agreed mock-ups; lock-on missiles offered as the first.
 7. Peregrine loads `toolkit/post/post.js` in place of its own copy.
 8. Flight recorder on: James (one sign-in), then declare `db`.
