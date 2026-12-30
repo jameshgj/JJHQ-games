@@ -155,6 +155,7 @@ node demos/chase_run.mjs http://localhost:8765/index.html out/chase 46 5 1   # c
 - scikit-image marching cubes returns normals that point inward for a signed-distance field. Negate them.
 - Commons thumbnails now come from `thumb.wikimedia.org`. With the browser pane hidden, the media search page stays empty; use `Special:Search` with `profile=images` instead.
 - 2026-12-29: the server process behind a chat session restarted mid-afternoon, in both game chats. Every running helper was ended without a report. The cloud machine did not restart: files were intact and a render started detached carried on to the end. The chat was told by itself, and the helper was resumed from its saved transcript with one message naming what the files showed. Cost: about ten minutes. Lesson: long commands detached with a log, each finished step saved at once, a progress file in the output folder, helper jobs of about an hour.
+- 2026-12-29, Critter Escape: every level had been won by script and by real taps at three phone sizes, and James still hit faults in his first minute: a guard that could not be released, a band boxed in with no message, a job that did nothing when the lemming was tapped first. All the tests had followed the known solution. Lesson: test what a person does, not what the designer does. A messy-player fuzz in the simulator, the owner's own sessions replayed, both tap orders, wrong moves, and clips watched by the manager. And never hand over a build while its test is still running.
 
 ## Lessons from Peregrine (2026-12-28)
 
