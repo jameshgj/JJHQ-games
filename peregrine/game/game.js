@@ -259,12 +259,12 @@ function mapBlock(b,to,cell){ const M=E.mesh[b.kit],m=b.m,V=M.V,lod=M.lods[0],I=
   for(let k=0;k<lod[1];k+=3){ const a=I[k]*3,c=I[k+1]*3,e=I[k+2]*3,ax=(P[a]-x0)/d,ay=(P[a+1]-s0)/d,bx=(P[c]-x0)/d,by=(P[c+1]-s0)/d,cx=(P[e]-x0)/d,cy=(P[e+1]-s0)/d,D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(D<1e-6)continue;            // faces that look down add nothing
     for(let j=Math.max(0,Math.ceil(Math.min(ay,by,cy)));j<=Math.max(ay,by,cy)&&j<l;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));i<=Math.max(ax,bx,cx)&&i<w;i++){
       const u=((i-ax)*(cy-ay)-(cx-ax)*(j-ay))/D,v=((bx-ax)*(j-ay)-(i-ax)*(by-ay))/D;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const z=P[a+2]+u*(P[c+2]-P[a+2])+v*(P[e+2]-P[a+2]);if(z>Z[j*w+i]){Z[j*w+i]=z;if(z>top)top=z;} } }
-  const q2=b.wall?{}:b;Object.assign(q2,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(q2.s0/16);j<=Math.floor(q2.s1/16);j++){let a=to.get(j);if(!a)to.set(j,a=[]);a.push(q2);} }
+  const q2=b.wall?{of:b}:b;Object.assign(q2,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(q2.s0/16);j<=Math.floor(q2.s1/16);j++){let a=to.get(j);if(!a)to.set(j,a=[]);a.push(q2);} }
 function unmap(b){ for(const a of ROCKS.near.values()){const i=a.indexOf(b);if(i>=0)a.splice(i,1);} }
 // top of the highest block over this spot, in strip heights (rel: the low hills under each block's middle, which the block does not follow), or -99
 function blockTop(x,s,flat,of){ const a=(of||ROCKS.near).get(Math.floor(s/16));if(!a)return -99;let h=-99,r=null;
   for(const b of a){ if(x<=b.x0||x>=b.x1||s<=b.s0||s>=b.s1||b.top+4<h)continue;const u=(x-b.x0)/b.d,v=(s-b.s0)/b.d,i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*b.w+i,Z=b.Z;let z=(Z[k]*(1-fu)+Z[k+1]*fu)*(1-fv)+(Z[k+b.w]*(1-fu)+Z[k+b.w+1]*fu)*fv;
-    if(!flat){if(r===null)r=relief(x,s);z+=b.rel-r;}if(z>h)h=z; }
+    if(!flat){if(r===null)r=relief(x,s);z+=(b.of||b).rel-r;}if(z>h)h=z; }
   return h; }
 function settleRocks(){ ROCKS.s0=G.s0;for(const b of ROCKS.list){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}E.setRocks(ROCKS.list); }     // the low hills under the strip shift with the start of the run
 function groupUp(k){ const P=k[10],cx=k[7];for(const [kit,dx,ds,size,yaw,lift] of P){ const gate=kit==='l'||kit==='r',sd=(kit==='l'?-1:1)*(Math.cos(yaw*.01745)>0?1:-1),x=cx+(gate?sd*GAP:dx),s=k[0]+ds,g=groundAt(x,s);
@@ -272,9 +272,9 @@ function groupUp(k){ const P=k[10],cx=k[7];for(const [kit,dx,ds,size,yaw,lift] o
   const mine=ROCKS.list.filter(b=>b.k===k);k[2]=Math.max(...mine.map(b=>Math.max(b.x1-cx,cx-b.x0,b.s1-k[0],k[0]-b.s0)))-1;k[3]=Math.max(...mine.map(b=>b.top))-groundAt(cx,k[0]); }
 // The walls' great rock: massive lengths of lava bed broken off along both ledges, and giants that slid part of the way down.  It is there for the picture: nothing hits it (o.wall), it stands only on the
 // walls, never on the floor, and it has a dice of its own, so every block you can hit stays where it was.
-function dressWalls(gate){ let a=4711;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],K=CANYON?1.7:1;
+function dressWalls(gate){ let a=4711;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],K=CANYON?1.4:1;
   for(const sd of [0,1]){ const sg=sd?1:-1,turn=s=>{const p=canyonAt(s-9),q=canyonAt(s+9);return Math.atan2(18,(q.c+sg*q.w)-(p.c+sg*p.w))*57.3+(sd?0:180);};
-    for(const lv of [1,2]){ let s=1010+37*sd+19*lv;while(s<5950){ const q=canyonAt(s),size=(17+16*r()*r()+4*r())*K,W=wallShape(40,s,sd),L=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,miss=r();
+    for(const lv of [1,2]){ let s=1010+37*sd+19*lv;while(s<5950){ const q=canyonAt(s),size=(23+17*r()*r()+5*r())*K,W=wallShape(40,s,sd),L=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,miss=r();
         if(q.D>.35&&miss>.10){ const x=q.c+sg*(q.w+L+size*.27-(2+2.5*r())*K);if(Math.abs(x)<250)setBlock(pick('ggh'),x,s,size,turn(s)+(r()-.5)*22,{wall:true,lean:0,lift:1,z:top-size*.5+(miss<.3?-5:1+4.5*r())*K*q.D,tilt:[(r()-.5)*.16,(r()-.5)*.16]}); }       // a few have dropped below their neighbours
         s+=size*(1.12+.42*r()); } }
     for(let s=1090+9*sd;s<5900;s+=(13+26*r())){ const q=canyonAt(s);if(q.D<.45)continue;const W=wallShape(40,s,sd),size=(11+27*Math.pow(r(),1.8))*(CANYON?1.25:1),e0=size*.62+9,e1=W.e1-size*.25,e=e0+(e1-e0)*r();if(e1<e0)continue;
