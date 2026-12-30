@@ -47,3 +47,11 @@ The photographs were looked at on Wikimedia Commons on 28 Dec. The links below w
 - AS11-41-6096: Apollo 11's magazine 41 is black-and-white film shot from orbit. NASA's Apollo 11 image library: https://www.nasa.gov/history/alsj/a11/images11.html. The frame's own page has not been linked.
 - The other frames above were noted by description only, without frame numbers, so they cannot be linked exactly. Before any of them is used as a fact in the game, find the frame again and link it here.
 
+## The Earth from Mare Smythii (added 2026-12-29)
+
+Mare Smythii lies on the Moon's eastern limb (about 1 N, 87 E), so the Earth sits at the horizon there. It does not stay put: the Moon's rocking (libration, about 8 degrees east to west) makes the Earth rise slowly above the horizon and sink again over a month, and at the limb itself it dips out of sight. A study of a base at Mare Smythii put the main base at 0, 90 E and added an outpost at 0, 81 E just to keep the Earth always in view. So the field note in the game says "it sits on the horizon, rising and sinking a little each month"; an earlier wording, "it never sets", was wrong and went out on 29 Dec before anyone but us had read it in round 3.
+
+- P. Spudis and L. Hood, "Geological and geophysical field investigations from a lunar base at Mare Smythii", NASA: https://ntrs.nasa.gov/citations/19930008243
+- "Earth Rising", Smithsonian Air & Space: https://www.smithsonianmag.com/air-space-magazine/earth-rising-180951474/
+- Found by search on 29 Dec; the search snippets were read, the pages were not opened in full. In the game the Earth is drawn 4 degrees above the horizon, which is inside the true range, and a little larger than its true 1.9 degrees across.
+
