@@ -1,17 +1,38 @@
-// Can a person's thumb bring down a weaving scout?  thumb_pilot.js chases one scout at a time for three seconds of fire; printed with the aim help on and off.
+// The targeting computer.  Its rules, one by one, on staged scouts; then whether a person's thumb (thumb_pilot.js, skilled and casual) can bring down a weaving scout in three seconds of fire, with the lock and without, in both gun modes.
 // usage: node peregrine/tests/aim_test.mjs      (exit code 1 on failure)
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';import fs from 'fs';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:900000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});await p.evaluate(fs.readFileSync(path.join(here,'thumb_pilot.js'),'utf8'));
-const run=(help,k,nw)=>p.evaluate((help,k,nw)=>{ const G=__game,h=G.hero,T=__terrain,F=__foes,out=[];
-  for(let n=0;n<12;n++){ __fly(0,false,20+n);F.FOE3.help=help;G.encI=99;G.fo.length=0;const s0=[3560,4150,4400,4640][n%4];G.scroll=G.s0+s0;const c=T.canyonAt(s0);h.x=h.tx=h.sx=c.c+(n%3-1)*8;h.a=h.ta=h.sa=24;h.vx=h.va=0;G.inv=99;
+let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
+// a scout pinned at an angle from the nose, the ship flying straight: az and el in degrees, d in metres.  Returns what the computer and the guns did
+await p.evaluate(()=>{ window.stage=(o)=>{ const G=__game,h=G.hero,T=__terrain,F=__foes,R=.01745;__fly(0,false,5);F.FOE3.help=o.help==null?1:o.help;G.guns=o.guns||'always';G.encI=99;G.fo.length=0;G.scroll=G.s0+3600;const s=()=>T.TS();h.x=h.tx=h.sx=T.canyonAt(3600).c;h.a=h.ta=h.sa=60;h.vx=h.va=0;G.inv=99;
+    const mk=()=>{F.flight('buzz');const e=G.fo.pop();G.fo.length=0;G.cap=null;return e;},es=(o.at||[]).map(()=>mk());es.forEach(e=>G.fo.push(e));if(o.hp)es.forEach(e=>e.hp=o.hp);
+    const pin=t=>es.forEach((e,i)=>{ if(!G.fo.includes(e))return;const [az,el,d]=typeof o.at[i]==='function'?o.at[i](t):o.at[i];e.x=h.x+d*Math.sin(az*R)*Math.cos(el*R);e.s=s()+d*Math.cos(az*R)*Math.cos(el*R);e.z=h.z+d*Math.sin(el*R);e.v=[0,72,0];e.st='pinned';e.gone=0; });
+    const log=[],n=Math.round((o.sec||1)*60);let firstOn=null,off=[],down=null,hitAt=null;const b0=new Set();for(let i=0;i<n;i++){ pin(i/60);G.firing=true;h.alive=true;G.over=9;h.ta=h.a;h.tx=h.x;__simSkip(1/60-1e-6);const L=G.lk;if(L&&L.on&&firstOn===null)firstOn=i/60;
+      log.push(L&&L.on?es.indexOf(L.e):L&&L.rock?'rock':-1);for(const b of G.sh)if(!b0.has(b)){b0.add(b);off.push(Math.acos(Math.min(1,b.uy))*57.3);}if(hitAt===null&&es[0]&&es[0].hp<10&&!o.hp)hitAt=i/60;if(down===null&&es[0]&&es[0].hp<=0)down=i/60; }
+    const runs=[];log.forEach((v,i)=>{if(!runs.length||runs.at(-1)[0]!==v)runs.push([v,+(i/60).toFixed(2)]);});return {locked:firstOn===null?null:+firstOn.toFixed(2),runs,fired:b0.size,turn:off.length?+Math.max(...off).toFixed(1):0,down:down===null?null:+down.toFixed(2),hitAt:hitAt===null?null:+hitAt.toFixed(2)}; }; });
+const st=o=>p.evaluate(src=>stage(new Function('return '+src)()),o),A=await p.evaluate(()=>({...__foes.AIM,bolt:__foes.FOE3.bolt,hp:__foes.FOE3.hp}));console.log('the zone and the guns',JSON.stringify(A));
+const mid=await st('{at:[[0,4,300]],sec:4,hp:0}');say('a scout in the middle of the zone is locked at once, from 300 m',mid.locked!==null&&mid.locked<.35,mid);
+say('and goes down in one to two seconds of fire, the bolts'+"' "+'flight included',mid.down-mid.locked>1&&mid.down-mid.locked<2.1,{firstHit:mid.hitAt,down:mid.down,seconds:+(mid.down-mid.hitAt).toFixed(2)});
+const inn=[await st('{at:[[9,4,120]],hp:999}'),await st('{at:[[0,13,200]],hp:999}'),await st('{at:[[0,-6,200]],hp:999}'),await st('{at:[[0,4,440]],hp:999}')];say('locked at 9 degrees aside, 13 above, 6 below, and at 440 m',inn.every(r=>r.locked!==null&&r.locked<.6),inn.map(r=>r.locked));
+const out=[await st('{at:[[15,4,120]],hp:999}'),await st('{at:[[0,22,200]],hp:999}'),await st('{at:[[0,-13,200]],hp:999}'),await st('{at:[[0,4,480]],hp:999}')];say('outside the zone: no lock, and every bolt goes where the nose points',out.every(r=>r.locked===null&&r.turn<.6&&r.fired>10),out.map(r=>[r.locked,r.turn,r.fired]));
+const two=await st('{at:[[7,4,200],[1,4,260]],hp:999}');say('of two, the one nearest the middle',two.runs.some(r=>r[0]===1)&&!two.runs.some(r=>r[0]===0),two.runs);
+const hold=await st('{at:[t=>t<1?[0,4,200]:[25,4,200],[8,4,200]],hp:999,sec:3}'),q=hold.runs.find(r=>r[0]===1);say('the lock holds about half a second after the scout has left, then passes to the next',!!q&&q[1]>1.45&&q[1]<2.1,hold.runs);
+const none=await st("{guns:'lock',at:[],sec:1}"),one=await st("{guns:'lock',at:[[0,4,200]],hp:999,sec:1}"),far=await st("{guns:'lock',at:[[18,4,200]],hp:999,sec:1}");say('ON LOCK: silent with nothing locked, firing with a scout locked',none.fired===0&&far.fired===0&&one.fired>8,{nothing:none.fired,outside:far.fired,locked:one.fired});
+// a standing block in the ship's own path, and the same block with the ship going by beside it
+const rock=(dx,guns)=>p.evaluate((dx,guns)=>{ const G=__game,h=G.hero,T=__terrain;__fly(0,false,5);G.guns=guns;G.encI=99;G.fo.length=0;const k=T.STACKS.find(k=>k[0]===4560);G.scroll=G.s0+k[0]-k[2]-265;h.x=h.tx=h.sx=k[7]+dx;const top=k[3];h.a=h.ta=h.sa=top*.5+2;h.vx=h.va=0;const f=[];
+  for(let i=0;i<150;i++){G.firing=true;G.over=9;h.alive=true;h.tx=h.x;h.ta=h.a;const n=G.fired;__simSkip(1/60-1e-6);if(G.fired>n)f.push(Math.round(k[0]-k[2]-T.TS()));}return {block:Math.round(k[0]),top:Math.round(top),from:f[0]==null?null:f[0],to:f.at(-1)==null?null:f.at(-1),shots:f.length,strength:+k[4].toFixed(1)}; },dx,guns);
+const r0=await rock(0,'lock'),r1=await rock(-48,'lock');say('ON LOCK: a block in the way is shot at from about 250 m, one beside the way is not',r0.from!==null&&r0.from<=252&&r0.from>200&&r0.strength<16&&r1.from===null&&r1.strength===16,{ahead:r0,beside:r1});
+const run=(help,casual,guns)=>p.evaluate((help,casual,guns)=>{ const G=__game,h=G.hero,T=__terrain,F=__foes,out=[];
+  for(let n=0;n<12;n++){ __fly(0,false,20+n);F.FOE3.help=help;G.guns=guns;G.encI=99;G.fo.length=0;const s0=[3560,4150,4400,4640][n%4];G.scroll=G.s0+s0;const c=T.canyonAt(s0);h.x=h.tx=h.sx=c.c+(n%3-1)*8;h.a=h.ta=h.sa=24;h.vx=h.va=0;G.inv=99;
     F.flight('pass');const e=G.fo[n%3];G.fo.length=0;G.fo.push(e);const g=T.relief(c.c,s0);Object.assign(e,{x:h.x+(n%2?14:-14),s:s0+48,z:g+34,v:[0,100,0],u:[0,0,1],st:'jink',t:0,jt:.45,sg:n%2?1:-1,X:null,plan:0});G.cap=null;
-    const P=__pilot(100+n,{k,nw});let fired=0,at=null,f0=null,lean=0;for(let i=0;i<60*4.2&&at===null;i++){ if(!G.fo.includes(e)){at=i/60;break;}P.step();if(f0===null&&i>=24)f0=G.fired;G.firing=i>=24;h.alive=true;G.inv=9;e.gone=0;__simSkip(1/60);if(i>=24&&i<204){fired=G.fired-f0;}if(i===203&&e.hp>0)break; }
+    const P=__pilot(100+n,{casual});let fired=0,at=null,f0=null,lean=0;for(let i=0;i<60*4.2&&at===null;i++){ if(!G.fo.includes(e)){at=i/60;break;}P.step();if(f0===null&&i>=24)f0=G.fired;G.firing=i>=24;h.alive=true;G.inv=9;e.gone=0;__simSkip(1/60);if(i>=24&&i<204){fired=G.fired-f0;}if(i===203&&e.hp>0)break; }
     out.push({hit:(10-Math.max(0,e.hp)),fired,down:at===null?null:+(at-.4).toFixed(1)}); }
-  return out; },help,k,nw);
-const sum=(n,o)=>{const f=o.reduce((a,x)=>a+x.fired,0),h=o.reduce((a,x)=>a+x.hit,0),d=o.filter(x=>x.down!==null&&x.down<=3.05);const r={help:n,bolts:f,hitRate:+(h/f).toFixed(3),downIn3s:d.length+' of '+o.length,seconds:o.map(x=>x.down)};console.log(JSON.stringify(r));return {rate:h/f,down:d.length,n:o.length};};
-let ok=true;if(process.env.SWEEP)for(const nw of [0,.2,.4])for(const k of [2,4,7,11]){console.log('k',k,'nose',nw);sum(0,await run(0,k,nw));}
-const off=sum('off',await run(0)),on=sum('on',await run(1));if(on.down<9||off.down>on.down||errs.length)ok=false;
-console.log(ok?'PASS with the help a thumb brings down a weaving scout in about three seconds':'FAIL',errs.slice(0,3));await b.close();process.exit(ok?0:1);
+  return out; },help,casual,guns);
+const sum=(n,o)=>{const f=o.reduce((a,x)=>a+x.fired,0),h=o.reduce((a,x)=>a+x.hit,0),d=o.filter(x=>x.down!==null&&x.down<=3.05);console.log(JSON.stringify({thumb:n,bolts:f,downIn3s:d.length+' of '+o.length,seconds:o.map(x=>x.down)}));return d.length;};
+const c0=sum('casual, no lock',await run(0,true,'always')),c1=sum('casual, ALWAYS',await run(1,true,'always')),c2=sum('casual, ON LOCK',await run(1,true,'lock')),s0=sum('skilled, no lock',await run(0,false,'always')),s1=sum('skilled, ALWAYS',await run(1,false,'always'));
+say('with the lock the casual thumb brings down a weaving scout in three seconds at least 7 times in 12, and far more often than without',c1>=7&&c2>=7&&c0<=c1-5,{without:c0,always:c1,lock:c2});say('the skilled thumb at least 9 times in 12',s1>=9,{without:s0,always:s1});
+say('no page errors',errs.length===0,errs.slice(0,3));
+await b.close();process.exit(ok?0:1);
