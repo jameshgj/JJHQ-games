@@ -22,7 +22,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 6. The game chat tests, not James: a human-like thumb, every test script, phone screen sizes, and a real Apple chip with pictures looked at. Say plainly what was not tested.
 7. The private page is the "current production" demo. He is told once per round, when it is merged, tested and on that page.
 - Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 13:25.
-- No update to James when there is nothing for him to do or to look at (James, 30 Dec, 13:40: "Ok don't update so much if no action", after three one-line "still in build" closings in 85 minutes). A wake-up or a helper's report that needs nothing from him ends without a status line; safety wake-ups are an hour apart, because every turn's last line lands on his phone.
+- No message to James unless there is an action for him (James, 30 Dec, 13:40: "Ok don't update so much if no action"; 15:05, after two more one-liners: "Don't message me unless there's an action"). Every turn of the chat ends in a line that lands on his phone, and an empty last line is not accepted, so: the turn stays open (short waits, then a look at the helpers' files) until there is a result for him to act on; a wake-up is kept only as a net against a silent stop and is turned off before the hand-over.
 
 ## Decided
 
