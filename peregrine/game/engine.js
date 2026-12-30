@@ -118,7 +118,7 @@ const GROUND_FS=FS_HEAD+`
 in vec2 vRel; in vec2 vFarSl; in float vH; in float vFar;
 uniform sampler2D uTA0,uTA1,uTB0,uTB1,uShTex;
 uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform float uSAmp[5]; uniform float uShOn[5]; uniform float uAlbW[5];
-uniform vec3 uSunTex,uGround; uniform float uCamH,uAmb,uSMax,uExp;
+uniform vec3 uSunTex,uGround; uniform float uCamH,uAmb,uSMax,uExp,uFill;
 uniform vec4 uShA[12]; uniform vec4 uShB[12]; uniform int uShN;
 uniform vec4 uScar[8]; uniform int uScarN;
 uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkX;
@@ -177,7 +177,7 @@ void main(){
   if(uSMn>0) shd*=craftShadow(vec3(vRel,vH-uCamH),.0);
   // Creases and the feet of walls see little open space, so little bounced light finds its way in; even in sunlight their small self-shadows run together.
   float ao=mix(open*open,open,slope);
-  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+mix(bounce,bounced(n.x,n.z),slope)*mix(.55,1.,shd))*ao);
+  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+mix(bounce,bounced(n.x,n.z),slope)*uFill*mix(.55,1.,shd))*ao);
   fragColor=keep(vec4(air(col,1./max(gl_FragCoord.w,1e-7))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.)));
 }`;
 const SKY_FS=FS_HEAD+`
@@ -307,7 +307,7 @@ void main(){ mat3 M=mat3(aX,aY,aZ); vL=M*(aP.xyz*uR)+aC; vN=M*aN.xyz; vW=vL-uCam
   vUp=vL.z-aK.z-textureLod(uTrk,vec2(vL.x*uTrkP.x+.5,vL.y*uTrkP.y),0.).r; gl_Position=uP*(uV*vec4(vW,1.)); }`;
 const ROCK_FS=FS_HEAD+`
 in vec3 vL,vN,vW,vK; in float vAo,vUp; flat in float vTone; out vec4 fragColor;
-uniform vec3 uSun,uGround; uniform float uAmb,uExp; uniform sampler2D uTrk; uniform vec4 uTrkP;
+uniform vec3 uSun,uGround; uniform float uAmb,uExp,uFill; uniform sampler2D uTrk; uniform vec4 uTrkP;
 `+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+ROCK_LIGHT+`
 void main(){
   vec3 N=unit(vN,vec3(0.,0.,1.)),p=vL+vK.x*vec3(37.7,0.,11.3),tip=vec3(0.); float li=1.; rockSkin(p,N,dFdx(vL),dFdy(vL),li,tip);
@@ -318,7 +318,7 @@ void main(){
   float sz=max(uSun.z,.01),lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/sz)*uTrkP.x+.5,(vL.y-uSun.y*up/sz)*uTrkP.y),1.6).a;   // the walls' shadow, read where this ray of sun would have reached the ground; softened, because the strip's 2 m cells drew it on tall faces as a curtain of stripes
   float sh=lit*rockShadow(vW+N*.30,1.); if(uSMn>0) sh*=craftShadow(vW,.0);
   vec3 V=unit(-vW,N); float I=mix(rocky(n,V,uSun),lunar(n,V,uSun),dust)*step(0.,nl),fill=bounced(-dot(n.xy,uSun.xy)/max(length(uSun.xy),1e-3),n.z);
-  vec3 col=uGround*alb*(I*sh*mix(.6,1.,smoothstep(.1,.6,sky))+(uAmb+fill)*mix(.25,1.,sky));
+  vec3 col=uGround*alb*(I*sh*mix(.6,1.,smoothstep(.1,.6,sky))+(uAmb+fill*uFill)*mix(.25,1.,sky));
   fragColor=keep(vec4(air(col,length(vW))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.))); }`;
 const ROCKSUN_VS=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -544,7 +544,7 @@ function create(canvas,opt){
     const v=gl.createVertexArray();gl.bindVertexArray(v);const vb=buf(new Int16Array(b,0,j.v*8));
     for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
     buf(new Uint16Array(b,j.v*16,j.i),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
-    if(j.rock){ mesh[name]={vao:v,n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,foot:j.foot||null,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1])};return; }      // the block's points stay at hand: the game makes the shape you hit from them
+    if(j.rock){ mesh[name]={vao:v,n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,foot:j.foot||null,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1]),mid:new Uint16Array(b,j.v*16+j.lods[1][0]*2,j.lods[1][1])};return; }      // the block's points stay at hand: the game makes the shape you hit from them
     const c=j.cells,k=['top','under','rear'];mesh[name]={vao:v,n:j.i,r:j.r,vb,pts:new Int16Array(b,0,j.v*8),idx:new Uint16Array(b,j.v*16,j.i),engines:j.engines,eng:new Float32Array([0,1,2,3].flatMap(i=>j.engines[i]||[99,0,99,1])),box:new Float32Array(k.flatMap(q=>j.views[q])),cell:new Float32Array(k.flatMap(q=>c[q]))}; }
   // Attitude in degrees: roll + right wing down, pitch + nose up, yaw + nose to the right.  Column-major, and the scale is in it.
   function meshMat(o){ const r=(o.roll||0)*D2R,p=(o.pitch||0)*D2R,w=-(o.yaw||0)*D2R,k=o.scale||1,cr=Math.cos(r)*k,sr=Math.sin(r)*k,cp=Math.cos(p),sp=Math.sin(p),cw=Math.cos(w),sw=Math.sin(w);
@@ -787,7 +787,7 @@ function create(canvas,opt){
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     // loose rock first: what it covers, the costlier ground pass then skips
     if(RK.list.length&&trk&&RP.see.length&&!(back&&R2.bare)&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
-      gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
+      gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uFill,S.fill||1);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
       bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),0,1);bind(6,tex.skin,u.uSkin);useOutlines(u,8);useRockSun(u,9,cs);
       gl.enable(gl.CULL_FACE);{const t=rockDraw(u,RP.buf,RP.see,true);if(!back)RK.tris=t;}gl.disable(gl.CULL_FACE); }
     p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(back?gridBack:gridVAO);
@@ -797,7 +797,7 @@ function create(canvas,opt){
     gl.uniform2fv(u.uLt,Lt);gl.uniform2fv(u.uLp,Lp);gl.uniform2fv(u.uOff,off);gl.uniform1fv(u.uInvT,invT);gl.uniform1fv(u.uHA,hA);gl.uniform1fv(u.uHB,hB);
     gl.uniform1fv(u.uSAmp,G.amp);gl.uniform1fv(u.uShOn,G.shOn);gl.uniform1fv(u.uAlbW,G.albW);
     gl.uniform2f(u.uFarOff,G.farOff[0],G.farOff[1]);gl.uniform1f(u.uFarAmp,G.farAmp);gl.uniform1f(u.uFarInvT,1/52000);
-    gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
+    gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uFill,S.fill||1);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
     gl.uniform1f(u.uTrkX,cam.x);
     if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(back?R2.dFar/R2.near:G.dFar/G.dNear)/(back?BY:GY)/trk.mpt);}

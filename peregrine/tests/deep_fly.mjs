@@ -1,0 +1,13 @@
+// Can the deep canyon (#canyon=deep) be flown?  Enemies off.  The autopilot once, then a human-like thumb (thumb_pilot.js, looking along the bends) three times at about 6 m over the floor and three times at today's 19 m.
+// usage: node peregrine/tests/deep_fly.mjs      (CANYON=today flies the canyon in the build instead, to compare; exit code 1 unless all seven finish and the autopilot touches nothing)
+import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';import fs from 'fs';
+const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
+const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:1200000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
+const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+PAGE+(process.env.CANYON==='today'?'':'#canyon=deep'));await p.waitForFunction('window.__ready===true',{timeout:400000});await p.evaluate(fs.readFileSync(path.join(here,'thumb_pilot.js'),'utf8'));let ok=true;
+for(const [seed,alt] of [[0,0],[1,6],[2,6],[3,6],[1,0],[2,0],[3,0]]){ const r=await p.evaluate((seed,alt)=>{ const G=__game,h=G.hero,T=__terrain;__fly(0,!seed,seed*37);G.encI=99;const P=seed?__pilot(seed*101,{bend:1,alt:alt||undefined}):null,gaps=[],touched=[];let near=9,was='';
+    for(let i=0;i<5400&&G.mode==='play';i++){ if(P&&h.alive)P.step();__simSkip(1/60);const s=T.TS();if(h.alive){gaps.push(h.gap);if(i%3===0)for(const q of __ship.points())near=Math.min(near,q[3]-T.floorH(q[1],s+q[2]));}
+      const st=Object.values(G.parts).join('')+G.hull;if(st!==was){if(was)touched.push(Math.round(s)+' m '+(G.dmg?G.dmg.why:''));was=st;} }
+    gaps.sort((a,b)=>a-b);return {finished:G.mode==='end'&&h.alive,at:Math.round(T.TS()),heightOverGround:+gaps[gaps.length>>1].toFixed(1),nearestToRock:+near.toFixed(1),touched,why:h.alive?'':G.why}; },seed,alt);
+  const pass=r.finished&&(seed||!r.touched.length);if(!pass)ok=false;console.log((pass?'PASS ':'FAIL ')+(seed?'thumb '+seed+', '+(alt||19)+' m':'autopilot')+' '+JSON.stringify(r)); }
+if(errs.length)ok=false;console.log(errs.length?'FAIL page errors '+errs.slice(0,3):'PASS no page errors');await b.close();process.exit(ok?0:1);

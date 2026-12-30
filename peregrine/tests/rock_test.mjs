@@ -1,4 +1,5 @@
 // The Moon canyon's rock: is what is drawn what you hit?  And can both narrow gaps be flown?
+// CANYON=deep tests the deep canyon (#canyon=deep) instead of the one in the build: there every piece counts, the walls' great rock too.
 // usage: node peregrine/tests/rock_test.mjs      (PAGE=<index.html> to test another copy; exit code 1 on failure)
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
@@ -6,7 +7,7 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
-await p.goto('file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
+const DEEP=process.env.CANYON==='deep';await p.goto('file://'+PAGE+(DEEP?'#canyon=deep':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 // 1. every block that belongs to the level (the great rock that only dresses the walls is never hit: rock_same_test.mjs watches where that stands): its drawn corners against the shape the ship's points are tested on (floorH), both ways
 const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__engine;T.floorH(0,10);let out=0,outAt=null,over=0,overAt=null,small=0,solid=0,pts=0,meshPts=0,tris=0;const kinds={};let wall=0;
@@ -20,13 +21,19 @@ const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__eng
       for(let a=-1.5;a<=1.5;a+=.25)for(let c=-1.5;c<=1.5;c+=.25){const h=Math.hypot(a,c);if(h<d)d=Math.min(d,Math.hypot(h,Math.max(0,v[2]-T.floorH(v[0]+a,v[1]+c))));}
       if(d>out){out=d;outAt=[o.kit,Math.round(o.s),+o.size.toFixed(1)];} }
     if(!o.Z)continue;const tr=[];for(let k=0;k<M.I.length;k+=3)tr.push([P[M.I[k]],P[M.I[k+1]],P[M.I[k+2]]]);
-    const n=o.size>9?40:14,dx=(o.x1-o.x0)/n,ds=(o.s1-o.s0)/n;                                                                                            // and how far the shape you hit stands out of the drawn block
+    const n=o.size>30?28:o.size>9?40:14,dx=(o.x1-o.x0)/n,ds=(o.s1-o.s0)/n;                                                                                            // and how far the shape you hit stands out of the drawn block
     for(let a=.5;a<n;a++)for(let c=.5;c<n;c++){ const x=o.x0+a*dx,s=o.s0+c*ds,h=T.blockTop(x,s,false);if(h<0)continue;const g=T.groundAt(x,s);if(h<g+.2)continue;
       const u=(x-o.x0)/o.d,v=(s-o.s0)/o.d,i=u|0,j=v|0,k=j*o.w+i,fu=u-i,fv=v-j,own=(o.Z[k]*(1-fu)+o.Z[k+1]*fu)*(1-fv)+(o.Z[k+o.w]*(1-fu)+o.Z[k+o.w+1]*fu)*fv;if(own<g+.2||own+o.rel-T.relief(x,s)<h-.02)continue;pts++;
       const z=own+o.rel,p=[x,s,z];let d=9;for(const t of tr){ if(Math.min(t[0][0],t[1][0],t[2][0])-x>d||x-Math.max(t[0][0],t[1][0],t[2][0])>d||Math.min(t[0][1],t[1][1],t[2][1])-s>d||s-Math.max(t[0][1],t[1][1],t[2][1])>d)continue;const e=near(p,t[0],t[1],t[2]);if(e<d)d=e;if(d<.05)break; }
       if(d>over){over=d;overAt=[o.kit,Math.round(o.s),+o.size.toFixed(1)];} } }
   return {blocks:L.length,solid,tooSmallToHit:small,onlyOnTheWallsNeverHit:wall,kinds,drawnCornersTested:meshPts,shapePointsTested:pts,drawnOutsideHit:+out.toFixed(2),outAt,hitOutsideDrawn:+over.toFixed(2),overAt};});
-say('drawn against hit, metres: every block',D.drawnOutsideHit<=1&&D.hitOutsideDrawn<=1.5,D);
+say('drawn against hit, metres: every block',D.drawnOutsideHit<=1&&D.hitOutsideDrawn<=1.5&&(!DEEP||D.onlyOnTheWallsNeverHit===0),D);
+// 1b. the deep canyon: air under a leaning face counts as rock, because the shape that is hit is a map of heights.  How far would a point just off such a face have to move sideways to be free?
+if(DEEP){ const U=await p.evaluate(()=>{const T=__terrain,E=__engine,top=T.DEEP.ceil+14,v=[];let n=0;for(const o of T.ROCKS.list){ if(!o.Z||o.z0>top)continue;const M=E.mesh[o.kit],m=o.m,q=M.r/32767;for(let k=0;k<M.I.length;k+=3){const P=[0,1,2].map(a=>{const i=M.I[k+a]*8,x=M.V[i]*q,y=M.V[i+1]*q,z=M.V[i+2]*q;return [m[0]*x+m[3]*y+m[6]*z+o.x,m[1]*x+m[4]*y+m[7]*z+o.s,m[2]*x+m[5]*y+m[8]*z+o.z];});
+        const a=P[1].map((c,i)=>c-P[0][i]),b=P[2].map((c,i)=>c-P[0][i]),N=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=Math.hypot(...N);if(L<1||N[2]/L>-.02)continue;const c=[0,1,2].map(i=>(P[0][i]+P[1][i]+P[2][i])/3+N[i]/L*.1);if(c[2]>top||T.floorH(c[0],c[1])<=c[2])continue;
+        let own=0;for(const w of T.ROCKS.near.get(Math.floor(c[1]/16))||[]){if(w===o||c[0]<=w.x0||c[0]>=w.x1||c[1]<=w.s0||c[1]>=w.s1)continue;const i=Math.round((c[0]-w.x0)/w.d),j=Math.round((c[1]-w.s0)/w.d);if(w.Z[j*w.w+i]+w.rel>c[2]+.5){own=1;break;}}if(own||T.groundAt(c[0],c[1])+T.relief(c[0],c[1])>c[2])continue;                // inside another piece or in the ground: nobody can be there
+        n++;let d=0;const h=Math.hypot(N[0],N[1])||1;while(d<9&&T.floorH(c[0]+N[0]/h*d,c[1]+N[1]/h*d)>c[2])d+=.1;v.push([+d.toFixed(1),o.kit,Math.round(o.size),Math.round(c[1]),Math.round(c[2])]);} }
+    v.sort((a,b)=>b[0]-a[0]);return {facesThatOverhang:n,most:v[0]?v[0][0]:0,overOneAndAHalf:v.filter(q=>q[0]>1.5).length,worst:v.slice(0,6)};});say('no more than about 1.5 m of air counts as rock under a leaning face, up to the ceiling',U.most<=1.6,U); }
 // 2. the two gaps: how wide, how high, and flown
 const W=await p.evaluate(()=>__terrain.GATES.map(g=>{const T=__terrain;let lo=99,hi=0,top=99;for(let s=g.s-10;s<=g.s+10;s+=1)for(let z=3;z<=18;z+=1.5){const f=T.groundAt(g.x,s)+T.relief(g.x,s)+z;let a=0,b=0;while(a<20&&T.floorH(g.x-a,s)<f)a+=.05;while(b<20&&T.floorH(g.x+b,s)<f)b+=.05;lo=Math.min(lo,a+b);hi=Math.max(hi,a+b);}
   for(const q of [-1,1]){let m=0;for(let x=5;x<20;x++)m=Math.max(m,T.floorH(g.x+q*x,g.s)-T.floorH(g.x,g.s));top=Math.min(top,m);}return {at:g.s,narrowest:+lo.toFixed(1),widest:+hi.toFixed(1),lowerSide:+top.toFixed(1)};}));
