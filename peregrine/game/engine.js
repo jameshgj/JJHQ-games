@@ -495,7 +495,7 @@ function create(canvas,opt){
   const vao=(b)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v;};
   const quadVAO=vao(quadB),triVAO=vao(triB);
   const GX=opt.gx||128,GY=opt.gy||340;
-  const BX=72,BY=220,fan=(GX,GY)=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
+  const BX=48,BY=120,fan=(GX,GY)=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
     const ix=new Uint32Array(GX*GY*6);k=0;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
     const va=vao(buf(v));buf(ix,gl.ELEMENT_ARRAY_BUFFER);return va;},gridVAO=fan(GX,GY),gridBack=fan(BX,BY);                       // the ground's fan of rays and rings, and a coarser one for the rear view
   const MAXG=600,MAXR=1400;
@@ -674,7 +674,7 @@ function create(canvas,opt){
     const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
     for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
       {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
-    const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
+    const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.list=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
   function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
     if(!RK.map)RK.map=depthSheet(n);
@@ -744,17 +744,24 @@ function create(canvas,opt){
   }
   // ---- the rear view: the same scene once more, small, from another camera, laid over the finished picture inside a rectangle.
   // S.mirror: {cam (as S.cam), x, y, w, h (CSS pixels on the page), res (picture pixels to one CSS pixel), show (0 to 1, how solid), hide (a craft to leave out), gain and add (craft lit up by this much, because small dark things against the sky are hard to see)}
-  const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,w:0,h:0,f:null,ms:null,near:3};
+  const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,list:[],bare:false,dFar:12000,w:0,h:0,f:null,ms:null,near:3};
   function mirrorTarget(w,h){ if(R2.w===w&&R2.h===h&&R2.hdr===hdr&&R2.level===level)return;for(const q of [R2.f,R2.ms])if(q){gl.deleteFramebuffer(q.f);q.t&&gl.deleteTexture(q.t);q.c&&gl.deleteRenderbuffer(q.c);gl.deleteRenderbuffer(q.d);}
     Object.assign(R2,{w,h,hdr,level,ms:null});const fmt=hdr?gl.RGBA16F:gl.RGBA8,n=msaa,depth=(q,n)=>{q.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.d);};
     R2.f=X.target(w,h,fmt,true);if(!n){depth(R2.f,0);return;}
     const q=R2.ms={f:gl.createFramebuffer(),c:gl.createRenderbuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,q.f);gl.bindRenderbuffer(gl.RENDERBUFFER,q.c);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,fmt,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,q.c);depth(q,n); }
   function mirror(S,m,exp,at,sd,noise){ const k=m.res||1.6,w=Math.max(16,Math.round(m.w*k)),h=Math.max(16,Math.round(m.h*k)),keepH=cam.H,ox=cam.x,oy=cam.y,oh=cam.h;mirrorTarget(w,h);
     setCamera(m.cam,m.w/m.h);cam.H=m.h*k;R2.reach=Math.max(cam.tan[0],cam.tan[1]*.5)+.25;
+    { const p=Math.abs(m.cam.pitch)*D2R,b=Math.cos(p)-cam.tan[1]*Math.sin(p);R2.azHalf=b>.15?Math.min(75,Math.atan(cam.tan[0]/b)/D2R+5):75; }                      // the fan is only as wide as the view needs: looking up or down, that is wider
+    const cs=S.scrollY+(S.trackOff||0)+cam.y;if(RK.list.length&&trk)rockPick(cs,R2);R2.bare=skyOnly(cs,cam.tan[1],m.cam.pitch);
     for(let i=0;i<smN;i++){smC[i*4]+=ox-cam.x;smC[i*4+1]+=oy-cam.y;smC[i*4+2]+=oh-cam.h;}                                            // the outlines drawn for the main view serve here too, seen from this camera
     scene(S,exp,at,sd,S.scrollY+(S.trackOff||0)+cam.y,(R2.ms||R2.f).f,w,h,true);cam.H=keepH;
     if(R2.ms)X.resolve(R2.ms.f,R2.f.f,w,h);X.bloom(R2.f.t);
     const p=FW/cam.W;X.finish(null,{scene:R2.f.t,w:Math.round(m.w*p),h:Math.round(m.h*p),x:Math.round(m.x*p),y:FH-Math.round(m.y*p)-Math.round(m.h*p),flip:true,show:Math.min(1,m.show),exposure:1,edge:msaa?0:1,seed:noise,grade:S.grade||[1,0,0]}); }
+  // Is there only sky in the rear view?  Then its ground and rock need not be drawn.  Looks along nine directions over the level's strip, and at the top of every block, and leaves four degrees to spare
+  function skyOnly(cs,tanV,pitch){ const low=pitch*D2R-Math.atan(tanV);if(!trk||!trk.d||low<.03)return false;const most=Math.tan(low-.07),wide=R2.azHalf*D2R,m=trk.mpt;if(low-.07<=0)return false;
+    for(let a=-4;a<=4;a++){ const th=cam.yaw+a/4*wide,sx=Math.sin(th),sy=Math.cos(th);for(let d=8;d<1500;d*=1.22){ const i=Math.round((cam.x+sx*d)/m+trk.w/2-.5),j=Math.round((cs+sy*d)/m-.5);if(i<0||i>=trk.w||j<0||j>=trk.l)break;if(trk.d[(j*trk.w+i)*4]+6-cam.h>most*d)return false; } }
+    for(const o of R2.list){ const d=Math.hypot(o.x-cam.x,o.s-cs);if(o.z+o.size-cam.h>most*Math.max(4,d-o.size*.7))return false; }
+    return true; }
   // everything in the world, from the camera that is set, into one target.  back: this is the rear view, with its own choice of rock, a coarser ground, and its own list of lights
   function scene(S,exp,at,sd,cs,main,FW,FH,back){
     const RP=back?R2:RK,L=back?RL:ML;if(RK.list.length&&trk)rockPick(cs,RP);
@@ -771,7 +778,7 @@ function create(canvas,opt){
     // ground
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     // loose rock first: what it covers, the costlier ground pass then skips
-    if(RK.list.length&&trk&&RP.see.length&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
+    if(RK.list.length&&trk&&RP.see.length&&!(back&&R2.bare)&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
       gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
       bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),0,1);bind(6,tex.skin,u.uSkin);useOutlines(u,8);useRockSun(u,9,cs);
       gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
@@ -779,14 +786,14 @@ function create(canvas,opt){
     p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(back?gridBack:gridVAO);
     const gx=S.scrollX+cam.x,gy=S.scrollY+cam.y-(S.baseY==null?cam.y:S.baseY),bs0=gx*Lt[0]+gy*Lt[1],bs1=gx*Lp[0]+gy*Lp[1];   // baseY: the camera's usual place, so the dust stays put when the camera moves along
     for(let i=0;i<5;i++){off[i*2]=fract(bs0/G.T[i]+.37*i);off[i*2+1]=fract(bs1/G.T[i]+.61*i);}
-    gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform1f(u.uCamH,cam.h);const half=back?R2.azHalf:G.azHalf,step=2*half*D2R/(back?BX:GX);gl.uniform1f(u.uHead,Math.round(cam.yaw/step)*step);gl.uniform1f(u.uAzHalf,half*D2R);gl.uniform1f(u.uDNear,back?R2.near:G.dNear);gl.uniform1f(u.uDFar,G.dFar);gl.uniform1f(u.uInvTwoR,1/(2*G.R));
+    gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform1f(u.uCamH,cam.h);const half=back?R2.azHalf:G.azHalf,step=2*half*D2R/(back?BX:GX);gl.uniform1f(u.uHead,Math.round(cam.yaw/step)*step);gl.uniform1f(u.uAzHalf,half*D2R);gl.uniform1f(u.uDNear,back?R2.near:G.dNear);gl.uniform1f(u.uDFar,back?R2.dFar:G.dFar);gl.uniform1f(u.uInvTwoR,1/(2*G.R));
     gl.uniform2fv(u.uLt,Lt);gl.uniform2fv(u.uLp,Lp);gl.uniform2fv(u.uOff,off);gl.uniform1fv(u.uInvT,invT);gl.uniform1fv(u.uHA,hA);gl.uniform1fv(u.uHB,hB);
     gl.uniform1fv(u.uSAmp,G.amp);gl.uniform1fv(u.uShOn,G.shOn);gl.uniform1fv(u.uAlbW,G.albW);
     gl.uniform2f(u.uFarOff,G.farOff[0],G.farOff[1]);gl.uniform1f(u.uFarAmp,G.farAmp);gl.uniform1f(u.uFarInvT,1/52000);
     gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
     gl.uniform1f(u.uTrkX,cam.x);
-    if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/(back?R2.near:G.dNear))/(back?BY:GY)/trk.mpt);}
+    if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(back?R2.dFar/R2.near:G.dFar/G.dNear)/(back?BY:GY)/trk.mpt);}
     else{bind(5,tex.ta0,u.uTrk);gl.uniform4f(u.uTrkP,0,0,0,0);gl.uniform1f(u.uTrkK,1);}
     bind(6,tex.skin,u.uSkin);useRockSun(u,9,cs);
     bind(7,trk&&trk.st||tex.ta0,u.uSky);gl.uniform1f(u.uSkyOn,trk&&trk.st?1:0);useOutlines(u,8);gl.uniform4fv(u.uAir,at);
@@ -797,7 +804,7 @@ function create(canvas,opt){
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
     const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
-    if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,(back?BX*BY:GX*GY)*6,gl.UNSIGNED_INT,0);
+    if(!OFF.has('ground')&&!(back&&R2.bare))gl.drawElements(gl.TRIANGLES,(back?BX*BY:GX*GY)*6,gl.UNSIGNED_INT,0);
     // solid craft: opaque, so the depth buffer sorts them against the ground and each other
     const ms=S.meshes;
     if(ms&&ms.length&&!OFF.has('mesh')){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);gl.uniform1ui(u.uBad,badBits());
