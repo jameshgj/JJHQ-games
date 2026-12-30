@@ -1,0 +1,106 @@
+// Playing by real taps: the moves the scenarios and the clips are made of.
+import * as C from './messy_common.mjs';
+
+export class Gone extends Error {}
+const brief = (S) => 'time ' + S.time.toFixed(1) + ', job ' + S.job + ', chosen ' + (S.chosen?.id ?? '-') + ', card ' + (S.card ?? '-') + ', home ' + S.home + ', lost ' + S.lost + (S.over ? ', OVER' : '') + ', line "' + S.say + '"';
+export const describe = brief;
+
+// wait in game time for something; an error that says what was seen if it never comes
+export async function when(p, cond, max = 120, what = cond, inc = 0.1) {
+  const r = await C.until(p, cond, max, inc);
+  if (r === null) throw new Gone('waited for ' + what + ' and it never came (' + brief(await C.snap(p)) + ')');
+  return r;
+}
+export const lem = async (p, id) => (await C.snap(p)).lems.find((b) => b.id === id);
+
+// do something, and say what came of it
+export async function act(p, fn) {
+  await C.step(p, 0);
+  const before = await C.snap(p);
+  await fn(before);
+  await C.step(p, 0);
+  const after = await C.snap(p);
+  const answers = after.hasAnswers ? await C.answersFrom(p, before.nAnswers) : null;
+  return {before, after, answers, kind: answers ? answers.map((a) => a.kind).join('+') || 'none' : 'no G.answers (T2)'};
+}
+export const press = (p, sel) => act(p, () => C.tapSel(p, sel));
+export const pressJob = (p, job) => press(p, C.jobSel(job));
+export const tapLem = (p, id, off) => act(p, () => C.tapLem(p, id, off));
+export const tapEmpty = (p, prefer) => act(p, async () => { const at = await C.emptyPoint(p, prefer); if (!at) throw new Gone('no empty ground on screen'); await C.tapAt(p, ...at); });
+
+// one job to one lemming, as a player does it
+export async function giveJob(p, job, id) {
+  let S = await C.snap(p);
+  const had = S.counts[job];
+  if (S.job !== job) await C.tapSel(p, C.jobSel(job));
+  await C.tapLem(p, id);
+  S = await C.snap(p);
+  return S.counts[job] < had;
+}
+
+// tap a guard twice (once if it is chosen already)
+export async function releaseGuard(p, id) {
+  let S = await C.snap(p);
+  if (S.job) await C.tapSel(p, C.jobSel(S.job));
+  S = await C.snap(p);
+  if (S.chosen?.id !== id) await C.tapLem(p, id);
+  await C.tapLem(p, id);
+  return (await lem(p, id))?.state !== 'guard';
+}
+
+// play the level's own solution by taps. stop = an expression of G that ends it early. Returns what was done.
+export async function solve(p, name, {stop = 'false', releases = true, limit = 400, onTap, only} = {}) {
+  await C.loadSolution(p, name);
+  if (!releases) await p.evaluate(() => { window.__sol = window.__sol.filter((s) => !s.release); });
+  if (only) await p.evaluate((k) => { window.__sol = window.__sol.filter((s) => k.includes(s.key)); }, only);
+  const done = [];
+  let fails = 0;
+  for (;;) {
+    const due = await C.until(p, '(' + stop + ') ? "stop" : ' + C.NEXT_DUE, limit, 0.1);
+    if (due === 'stop' || due === null) break;
+    const ok = due.release ? await releaseGuard(p, due.id) : await giveJob(p, due.job, due.id);
+    if (ok) { await p.evaluate((k) => { window.__done[k] = true; }, due.key); done.push(due.key); if (onTap) await onTap(due); }
+    else { if (++fails > 12) throw new Gone('the solution step "' + due.key + '" would not take by tapping (' + brief(await C.snap(p)) + ')'); await C.step(p, 0.1); }
+  }
+  return done;
+}
+
+// run on until the level is over or nothing more happens
+export const runOut = (p, max = 250) => C.until(p, 'G.over ? "over" : G.stuck ? "stuck" : G.guardsOnly ? "guards" : null', max, 0.25);
+
+// First Snow: a glider for everyone while they pace the upper gallery
+export async function glideAll(p, each) {
+  for (let k = 0; k < 30; k++) {
+    const id = await when(p, 'L.find((b) => b.state === "walk" && b.y > 280 && b.y < 330 && !b.glide)?.id ?? (G.spawned >= G.level.total && L.every((b) => b.glide) ? -1 : null)', 90, 'a lemming with no glider in the upper gallery');
+    if (id === -1) return;
+    if (!(await giveJob(p, 'glide', id))) await C.step(p, 0.2); else if (each) await each(id);
+  }
+  throw new Gone('could not give all ten a glider');
+}
+// then the dig a little left of the spot, about x 248
+export async function digLeft(p) {
+  const id = await when(p, 'L.find((b) => b.state === "walk" && b.y > 280 && b.y < 330 && b.x >= 245.5 && b.x <= 250.5)?.id', 60, 'a walker at about x 248 in the upper gallery', 0.05);
+  const at = await lem(p, id);
+  if (!(await giveJob(p, 'dig', id))) throw new Gone('the dig at x ' + at.x.toFixed(1) + ' was not taken (' + brief(await C.snap(p)) + ')');
+  return {id, x: at.x};
+}
+const LOW = 'b.state === "walk" && b.y > 470 && b.y < 535';
+export async function lowerGallery(p, x, dir, what) {
+  return when(p, 'L.find((b) => ' + LOW + (dir ? ' && b.dir === ' + dir : '') + ' && Math.abs(b.x - ' + x + ') < 3)?.id', 80, what ?? 'a walker at x ' + x + ' in the lower gallery', 0.05);
+}
+// the owner's boxed-in game: band in the lower gallery, the dig and the slant spent, a guard between them and the long drop
+export async function boxIn(p, note = async () => {}) {
+  await note('gliders for all ten');
+  await glideAll(p);
+  await note('Dig just left of the spot (x 248)');
+  await digLeft(p);
+  await when(p, 'G.spawned >= 10 && L.filter((b) => ' + LOW + ').length >= 6', 90, 'the band in the lower gallery', 0.25);
+  await note('band is in the lower gallery');
+  const g = await lowerGallery(p, 200, -1, 'a walker heading for the long drop at x 200');
+  if (!(await giveJob(p, 'guard', g))) throw new Gone('the guard was not taken (' + brief(await C.snap(p)) + ')');
+  await note('Guard placed before the long drop');
+  // the dig and the slant are spent where they open no way down (checked with rules.js): both end on ice or the edge
+  if ((await C.snap(p)).counts.slant > 0) { const id = await lowerGallery(p, 360, -1); await giveJob(p, 'slant', id); await note('Slant, into ice'); await when(p, '!G.lems.some((b) => b.alive && b.state === "slant")', 30, 'the slant to stop', 0.25); }
+  if ((await C.snap(p)).counts.dig > 0) { const id = await lowerGallery(p, 380, 0); await giveJob(p, 'dig', id); await note('second Dig, on ice'); await when(p, '!G.lems.some((b) => b.alive && (b.state === "dig" || b.aim))', 30, 'the second dig to stop', 0.25); }
+  return g;
+}

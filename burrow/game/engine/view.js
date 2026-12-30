@@ -1,4 +1,5 @@
-// All drawing, the camera, the HUD, input, the demo's ghost finger and film mode. The rules are in rules.js.
+// All drawing, the camera, the HUD, input, the cards, the demo's ghost finger and film mode. The rules are in rules.js.
+// How a tap and a prompt must behave is written down in TAPS.md; its numbers (J1, L2, S1 ...) are quoted below.
 import * as rules from './rules.js';
 import {STAIR, STEP_TIME, EXIT_TIME, TIP, JOB_KEYS, tip} from './rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from './replay.js';
@@ -11,8 +12,18 @@ const JOB_LOOK = {
   guard: ['Guard', ''], dig: ['Dig', 'M12 5v13M6.5 12.5L12 18l5.5-5.5'], tunnel: ['Tunnel', 'M5 12h13M12.5 6.5L18 12l-5.5 5.5'],
   slant: ['Slant', 'M7 7l10 10M17 9.5V17H9.5'], climb: ['Climb', 'M12 19V6M6.5 11.5L12 6l5.5 5.5'], glide: ['Glide', ''], build: ['Build', '']
 };
-const SAY = {pick: 'Now tap a lemming to give it the job.', none: 'None of that job left.'};
-const FILM = /[?&]film=1/.test(location.search);
+const SAY = {
+  none: 'None of those left.', chosen: 'Chosen. Pick a job for it.', guard: 'Tap the guard again to send it walking.',
+  guardsOnly: 'Only your guard is left. Tap it twice to send it home.'
+};
+const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const word = (n) => NUMBER[n] ?? String(n);
+const Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
+// the page's own timers, in seconds. CHOSEN and SLOW do not run while the game is paused
+const CHOSEN_S = 6, SLOW_S = 5, SLOW = 0.35;
+const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
+const GUARD_PX = 12;          // G2: a chosen guard still counts as the one tapped with someone this much nearer standing on it
+const FILM = /[?&]film=1/.test(location.search), QA = /[?&#]qa=1(?![\w-])/.test(location.href);
 
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
@@ -57,21 +68,26 @@ export function startGame(levelName, opts = {}) {
   const canvas = document.getElementById('view'), ctx = canvas.getContext('2d'), stage = document.getElementById('stage');
   const $ = (id) => document.getElementById(id);
   const UI = {hint: $('hintText'), who: $('whoText'), home: $('cHome'), out: $('cOut'), time: $('cTime'), tray: $('tray'),
-    finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {}};
+    finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {},
+    card: $('card'), cardText: $('cardText'), cardA: $('cardA'), cardB: $('cardB'), finish: $('finish'), ripple: $('ripple'), loading: $('loading'), talk: $('talk')};
+  const answers = [];       // T2: one entry for every tap on the level and every button press, kept across restarts and levels
   const IMG = {}, G = {};
-  let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null, filmNow = 0;
+  let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
+  let fx = 0;                      // seconds of page time, for flashes and the ripple; with ?qa=1 only __qaStep moves it
+  let modal = null;                // the card that is up and holds the game: 'start', 'leave' or 'watched'
+  let ask = null, shown = '', nudgeUntil = 0, ripple = null;
   const names = opts.levels ?? [levelName];
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
-
-  function nowMs() { return FILM ? filmNow : performance.now(); }
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---------------------------------------------------------------- the play area: what the menus leave free
 
   // In CSS pixels down the stage, measured from the real menus every time, so a turned or resized screen is measured again.
-  // top: the foot of the counters. tray: the head of the job tray. talk: the head of the hint lines, which lie over the foot of the play area.
+  // top: the foot of the counters. tray: the head of the job tray, or of the card lying just above it. talk: the head of the hint line.
   function menus() {
     const chips = $('chips'), h = stage.clientHeight;
-    return {h, w: stage.clientWidth, top: chips.offsetTop + chips.offsetHeight, tray: UI.tray.offsetTop, talk: $('talk').offsetTop};
+    const low = UI.card.dataset.kind === 'stuck' || UI.card.dataset.kind === 'watching';
+    return {h, w: stage.clientWidth, top: chips.offsetTop + chips.offsetHeight, tray: low ? UI.card.offsetTop : UI.tray.offsetTop, talk: UI.talk.offsetTop};
   }
   // Where the middle of the view may be, in level units, at a scale of z canvas pixels to the unit. Up and down it may go past the level by the
   // height of the menus, so the top of the level can be brought below the top menus and its foot above the tray.
@@ -222,14 +238,22 @@ export function startGame(levelName, opts = {}) {
       poof(x, y - 14, how === 'water' ? 2 : (soilAt(x, y + 3) ? 1 : 0));
       if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x, y: level.waterRingY ?? waterTop(x, y), t: -k * 0.2});
     },
+    released: ({lem, fell}) => { if (fell && G.chosen?.id === lem.id) unchoose(); },
+    passed: () => { if (!G.auto) say(Word(level.need) + ' are home. Bring the rest in, or tap Finish.'); },
+    guardsOnly: () => say(SAY.guardsOnly),
+    stuck: () => {},                                        // the card follows G.stuck: see cardKind
     over: ({won}) => {
-      UI.endTitle.textContent = won ? 'Level complete' : 'Not enough made it';
-      UI.endText.textContent = G.home + ' of ' + level.total + ' are home. This level asks for ' + level.need + '.' + (won ? '' : (level.text.lostHint ?? ''));
-      $('endAgain').textContent = G.auto ? 'Play it yourself' : (won ? 'Play again' : 'Try again');
-      UI.end.style.display = 'grid'; G.endAt = nowMs(); hud();
+      G.job = null; G.chosen = null; G.tap = null; ask = null;
+      if (G.auto) { G.auto = false; modal = 'watched'; hud(); return; }
+      modal = null;
+      const all = G.home === level.total, more = won && names.indexOf(wanted) < names.length - 1;
+      UI.endTitle.textContent = !won ? 'Not enough made it' : all ? 'All ' + word(level.total) + ' home!' : G.home + ' of ' + level.total + ' home.';
+      UI.endText.textContent = (G.endReason ?? '') + (won ? '' : (level.text.lostHint ?? ''));
+      $('endNext').hidden = !more; $('endAgain').classList.toggle('quiet', more); $('endWatch').hidden = won;
+      hud();
     }
   };
-  const emit = (type, data) => ON[type](data);
+  const emit = (type, data) => { if (Object.hasOwn(ON, type)) ON[type](data); };
 
   // ---------------------------------------------------------------- the game, as the page runs it
 
@@ -238,58 +262,213 @@ export function startGame(levelName, opts = {}) {
   function makeTray() {
     JOB_KEYS.forEach((key, k) => {
       const [name, arrow] = JOB_LOOK[key], b = document.createElement('button');
-      b.className = 'job'; b.setAttribute('aria-label', name);
+      b.className = 'job'; b.setAttribute('aria-label', name); b.dataset.job = key;
       b.innerHTML = '<span class="pic" style="background-position:' + (-42 * k) + 'px 0">' + (arrow ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="' + arrow + '"/></svg>' : '') + '</span><b>' + name + '</b><i></i>';
-      b.addEventListener('click', () => { touched(); pickJob(key); });
+      b.addEventListener('click', () => pickJob(key));
       UI.tray.appendChild(b); UI.jobs[key] = b; UI.n[key] = b.querySelector('i');
     });
   }
 
-  function reset(auto) {
+  // A fresh game of the level. how: 'start' waits on the start card, 'play' begins at once, 'auto' plays the demo
+  function reset(how) {
     dirty = null;
     hctx.clearRect(0, 0, holes.width, holes.height);
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
-    Object.assign(G, {paused: false, speed: 1, sel: -1, parts: [], clouds: [], rings: [], auto: auto, lastTouch: -1e9, script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null,
-      cam: overview(), camTo: overview()});
-    UI.end.style.display = 'none'; G.speed = $('fast').classList.contains('on') ? 2.5 : 1; $('zoom').classList.toggle('on', !!auto);
-    UI.pauseIcon.setAttribute('d', 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', 'Pause'); hud();
+    Object.assign(G, {say: level.text.start, door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
+      script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
+      clock: 0, slowUntil: 0, flash: null, no: null, played: false, card: null, answers});
+    modal = how === 'start' ? 'start' : null; ask = null; ripple = null; shown = '';
+    UI.end.style.display = 'none'; UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); UI.ripple.style.display = 'none';
+    G.speed = $('fast').classList.contains('on') ? 2.5 : 1; $('zoom').classList.toggle('on', G.auto);
+    hud();
+    if (running) { aim(0); paint(); }
   }
   function say(t) { rules.say(G, t); }
   function give(b, job) {
     const ok = rules.give(G, b, job);
-    if (ok) G.given = {id: b.id, at: nowMs()};
+    if (ok) G.given = {id: b.id, at: fx};
     return ok;
   }
+
+  // ---------------------------------------------------------------- cards
+
+  const cardKind = () => modal ?? (G.over ? 'end' : G.auto ? 'watching' : G.stuck ? 'stuck' : null);
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function cardWords(kind) {
+    if (kind === 'start') return {text: '<h2>' + esc(level.text.name) + '</h2><p>' + esc(level.text.start) + '</p><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play', b: 'Show me'};
+    if (kind === 'stuck') return {text: '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again', b: 'Show me'};
+    if (kind === 'leave') return {text: '<h2>Leave this game?</h2>', a: 'Leave', b: 'Keep playing'};
+    if (kind === 'watching') return {text: '<p>Watching. Tap Play to try it yourself.</p>', a: 'Play'};
+    if (kind === 'watched') return {text: '<h2>That is one way.</h2>', a: 'Play', b: 'Watch again'};
+    return null;
+  }
+  // put on screen whichever card the game now calls for, with everything that goes with it
+  function sync() {
+    if (!level || !G.lems) return;
+    const kind = cardKind(), words = cardWords(kind), key = kind + (words?.text ?? '');
+    G.card = kind ? {kind} : null;
+    const finish = !!G.passed && !G.over && !G.auto;
+    if (UI.finish.hidden === finish) UI.finish.hidden = !finish;
+    UI.pauseIcon.setAttribute('d', G.paused && !modal ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', G.paused && !modal ? 'Play' : 'Pause');
+    const nudge = fx < nudgeUntil;
+    UI.card.classList.toggle('nudge', nudge); UI.end.classList.toggle('nudge', nudge);
+    if (key === shown) return;
+    shown = key;
+    UI.end.style.display = kind === 'end' ? 'grid' : 'none';
+    if (words) {
+      UI.card.dataset.kind = kind; UI.cardText.innerHTML = words.text;
+      UI.cardA.textContent = words.a; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
+    } else delete UI.card.dataset.kind;
+    $('shade').style.display = modal ? 'block' : 'none';
+    UI.talk.style.visibility = modal === 'start' || modal === 'watched' ? 'hidden' : '';       // the card has the words
+    // the hint line sits above whatever lies along the bottom
+    UI.talk.style.bottom = kind === 'stuck' || kind === 'watching' ? (stage.clientHeight - UI.card.offsetTop + 6) + 'px' : '';
+  }
+  function nudge() { nudgeUntil = fx + 0.4; UI.card.classList.remove('nudge'); void UI.card.offsetWidth; }
+  // T2: every tap and press leaves one entry, and the screen is brought up to date at once
+  function answer(kind, id) { answers.push({at: +fx.toFixed(3), kind, id}); hud(); }
+
+  function cardButton(first) {
+    const kind = cardKind(), id = first ? 'cardA' : 'cardB';
+    if (kind === 'start') reset(first ? 'play' : 'auto');
+    else if (kind === 'stuck') reset(first ? 'play' : 'auto');
+    else if (kind === 'watching') reset('play');
+    else if (kind === 'watched') reset(first ? 'play' : 'auto');
+    else if (kind === 'leave') {
+      const {then, paused} = ask; ask = null; modal = null;
+      if (first) then(); else G.paused = paused;
+    }
+    answer('button', id);
+  }
+  // A3: with a job given and the level not over, leaving asks first
+  function leaving(then) {
+    if (modal === 'leave') { nudge(); return; }
+    if (!G.played || G.over || G.auto) { then(); return; }
+    ask = {then, paused: G.paused}; modal = 'leave'; G.paused = true;
+  }
+
+  // ---------------------------------------------------------------- jobs and lemmings (TAPS.md J, L, G)
+
+  const inPlay = (b) => !!b && b.alive && b.state !== 'dead' && b.state !== 'exit';
+  const chosenOne = () => G.chosen && G.lems.find((b) => b.id === G.chosen.id);
+  // what the line goes back to when nothing is chosen or in hand
+  const idleLine = () => G.guardsOnly ? SAY.guardsOnly : G.job ? tip(level, G.job) : G.passed ? G.home + ' home.' : level.text.start;
+  function unchoose() {
+    if (!G.chosen) return;
+    G.chosen = null; G.sel = -1; G.slowUntil = 0; G.no = null;
+    if (G.say === SAY.chosen || G.say === SAY.guard) say(idleLine());
+  }
+  function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; G.slowUntil = G.clock + SLOW_S; say(line); }
+  function putAway() { G.job = null; G.slowUntil = 0; say(idleLine()); }
+  function expire() { if (G.chosen && (G.clock - G.chosen.at >= CHOSEN_S || !inPlay(chosenOne()))) unchoose(); }
+  // a job has been given: the choice is over, the clock is back to normal, and the one that got it flashes
+  function given(b) { G.played = true; G.chosen = null; G.sel = b.id; G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
+
   function hud() {
-    UI.home.textContent = 'Home ' + G.home + ' of ' + level.total; UI.out.textContent = 'Out ' + G.lems.filter((b) => b.alive).length;
+    if (!G.lems) return;
+    UI.home.textContent = 'Home ' + G.home + ' of ' + level.total + (G.passed ? ' \u00b7 passed ' : ' \u00b7 need ') + level.need;
+    UI.home.parentElement.classList.toggle('passed', !!G.passed);
+    UI.out.textContent = 'Out ' + G.lems.filter((b) => b.alive).length;
     const s = Math.floor(G.time);
     UI.time.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     for (const k of JOB_KEYS) { UI.n[k].textContent = G.counts[k]; UI.jobs[k].classList.toggle('sel', G.job === k); UI.jobs[k].classList.toggle('none', G.counts[k] <= 0); }
-    UI.hint.textContent = G.say; UI.who.textContent = G.auto ? 'Playing itself. Tap a job to take over.' : 'You are playing. Tap here to watch the demo.'; UI.who.disabled = G.auto;
-  }
-  function pickJob(k) {
-    const b = UI.jobs[k];
-    b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 140);
-    if (G.counts[k] <= 0) { say(k === 'climb' ? tip(level, 'climb') : SAY.none); return; }
-    G.job = G.job === k ? null : k; G.armedAt = nowMs(); say(G.job ? tip(level, k) + ' ' + SAY.pick : level.text.start);
+    if (UI.hint.textContent !== G.say) UI.hint.textContent = G.say;
+    sync();
   }
 
-  function step(dtReal) {
+  function pickJob(k) {
+    if (!G.lems) return;
+    const btn = UI.jobs[k];
+    btn.classList.add('press'); setTimeout(() => btn.classList.remove('press'), 140);
+    if (G.auto) { nudge(); answer('ignored', k); return; }                      // A2
+    if (modal || G.over) { nudge(); answer('button', k); return; }
+    expire();
+    const c = chosenOne();
+    if (c) {       // L4, before J1 to J3: the button is for the chosen one, and whatever was in hand stays so
+      if (G.counts[k] <= 0) { say(SAY.none); answer('noneLeft', k); }
+      else if (give(c, k)) { given(c); answer('give', c.id); }
+      else { say(G.refusal.text); if (c.state !== 'guard') G.no = {id: c.id, at: fx}; answer('refuse', c.id); }
+      return;
+    }
+    if (G.job === k) { putAway(); answer('putAway', k); return; }                // J2
+    if (G.counts[k] <= 0) { G.job = null; G.slowUntil = 0; say(SAY.none); answer('noneLeft', k); return; }      // J4
+    G.job = k; G.slowUntil = G.clock + SLOW_S; say(tip(level, k)); answer('inHand', k);      // J1, J3
+  }
+
+  // a tap on the level, at (px, py) on the screen
+  function tapLevel(px, py) {
+    if (!G.view || modal || G.over) return;
+    if (G.auto) { showRipple(px, py); nudge(); answer('ignored'); return; }      // A2
+    expire();
+    const [x, y] = levelPoint(px, py), v = G.view, unit = v.dpr / v.z, reach = Math.max(20, 30 * unit);
+    const near = G.lems.filter((b) => b.alive && b.state !== 'dead').map((b) => [Math.hypot(b.x - x, (b.y - 14) - y), b])
+      .filter(([d]) => d <= reach).sort((a, b) => a[0] - b[0]);
+    if (!near.length) { showRipple(px, py); unchoose(); answer('empty'); return; }        // L6
+    const [d0, first] = near[0], c = chosenOne();
+    // G2
+    if (c && c.state === 'guard' && near.some(([d, b]) => b === c && d <= d0 + GUARD_PX * unit)) {
+      if (rules.release(G, c)) { G.chosen = null; G.sel = c.id; G.slowUntil = 0; G.flash = {id: c.id, at: fx}; answer('release', c.id); return; }
+    }
+    if (G.job) {
+      for (const [d, b] of near) {                                               // L1: give() changes nothing when it says no
+        if (d > d0 + CLOSE_PX * unit) break;
+        const job = G.job;
+        if (give(b, job)) { given(b); if (G.counts[job] <= 0) G.job = null; answer('give', b.id); return; }
+      }
+      give(first, G.job);                                                        // L2: for the reason the nearest one cannot
+      if (first.state === 'guard') { choose(first, SAY.guard); answer('guardChosen', first.id); }       // G1: its own line, and no "no"
+      else { G.no = {id: first.id, at: fx}; say(G.refusal.text); answer('refuse', first.id); }
+      return;
+    }
+    if (first.state === 'exit') { say(rules.REFUSAL.leaving); G.no = {id: first.id, at: fx}; answer('refuse', first.id); return; }      // L5
+    if (c === first) { unchoose(); G.flash = {id: first.id, at: fx}; answer('letGo', first.id); return; }               // L4
+    if (first.state === 'guard') { choose(first, SAY.guard); answer('guardChosen', first.id); }
+    else { choose(first, SAY.chosen); answer('choose', first.id); }                                                     // L3
+  }
+
+  function showRipple(px, py) {
+    const s = stage.getBoundingClientRect();
+    ripple = {x: px - s.left, y: py - s.top, at: fx};
+    drawRipple();
+  }
+  function drawRipple() {
+    const u = ripple ? (fx - ripple.at) / 0.5 : 1, el = UI.ripple;
+    if (u >= 1) { ripple = null; if (el.style.display !== 'none') el.style.display = 'none'; return; }
+    el.style.display = 'block'; el.style.opacity = (1 - u).toFixed(2);
+    el.style.transform = 'translate(' + ripple.x.toFixed(1) + 'px,' + ripple.y.toFixed(1) + 'px) scale(' + (0.5 + 0.8 * u).toFixed(2) + ')';
+  }
+
+  function step(dt) {
     if (G.paused || G.over) return;
-    // time slows while a job is being handed out
-    const dt = dtReal * G.speed * (G.auto ? AUTO_SPEED : 1) * (G.tap ? TAP_SLOW : (G.job && !G.auto && nowMs() - G.armedAt < 5000 ? 0.35 : 1));
-    rules.step(G, dt);
-    moveEffects(dt);
-    if (!G.auto && !G.over && !G.nudged && G.home === 0 && G.time - G.lastJob > 75) { G.nudged = true; say('Nothing moving forward? The round arrow at the top starts the level again.'); }
-    if (Math.floor(G.time * 2) !== Math.floor((G.time - dt) * 2)) hud();
+    // time slows while a job is being handed out (J6). The demo keeps its own pace, whatever Faster says (A5)
+    const slow = !G.auto && (G.job || G.chosen) && G.clock < G.slowUntil;
+    const game = dt * (G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed * (slow ? SLOW : 1));
+    rules.step(G, game);
+    moveEffects(game);
+    if (Math.floor(G.time * 2) !== Math.floor((G.time - game) * 2)) hud();
   }
 
   // ---------------------------------------------------------------- one frame
 
-  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now; tick(now, dt); }
-  function tick(now, dt) {
-    autoplay(now); step(dt); follow(now, dt);
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now;
+    if (QA) { aim(0); paint(); }               // T3: the page's own clock is stopped
+    else tick(dt);
+  }
+  function tick(dt) { advance(dt); aim(dt); paint(); }
+  // move the game and the page's timers on by dt seconds
+  function advance(dt) {
+    if (!G.lems) return;
+    fx += dt;
+    if (!G.paused) G.clock += dt;
+    autoplay(); step(dt); expire();
+  }
+  // where the camera is now
+  function aim(dt) {
+    if (!G.lems) return;
+    follow(dt);
     const dpr = Math.min(2, window.devicePixelRatio || 1), cw = stage.clientWidth, ch = stage.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     // the camera eases toward where it should look.  At zoom 1 the whole level fills the stage
@@ -297,7 +476,12 @@ export function startGame(levelName, opts = {}) {
     c.x += (to.x - c.x) * k; c.y += (to.y - c.y) * k; c.z += (to.z - c.z) * k;
     const fit = Math.max(w / LW, h / LH), z = fit * c.z, vw = w / z, vh = h / z, [cx, cy] = inside(c.x, c.y, z, dpr);
     G.view = {z, x0: cx - vw / 2, y0: cy - vh / 2, dpr, fit};
-    draw(z);
+  }
+  function paint() {
+    if (!G.view) return;
+    sync();
+    draw(G.view.z);
+    drawRipple();
     clearHints();
   }
 
@@ -325,9 +509,10 @@ export function startGame(levelName, opts = {}) {
   }
 
   // those out and not yet home, most wanted first: the one just given a job, then the furthest along (lowest down, then nearest the door), then guards
-  function action(now) {
-    const given = G.given && now - G.given.at < 4000 ? G.given.id : -1;
-    const rank = (b) => b.id === given ? 3e4 : (b.state === 'guard' ? 0 : 2e4) + b.y - Math.abs(b.x - level.door.x) / 1000;
+  function action() {
+    const given = G.given && fx - G.given.at < 4 ? G.given.id : -1;
+    const wanted = (b) => G.chosen?.id === b.id || ((G.stuck || G.guardsOnly) && b.state === 'guard');       // one the player may need to tap now
+    const rank = (b) => wanted(b) ? 4e4 : b.id === given ? 3e4 : (b.state === 'guard' ? 0 : 2e4) + b.y - Math.abs(b.x - level.door.x) / 1000;
     return G.lems.filter((b) => b.alive && b.state !== 'dead').sort((a, b) => rank(b) - rank(a));
   }
 
@@ -338,9 +523,9 @@ export function startGame(levelName, opts = {}) {
   }
 
   // While you are playing and have not dragged or pinched lately, the view keeps the lemmings out from under the menus.
-  function follow(now, dt) {
-    if (G.auto || G.paused || G.over || !G.view || now < G.camHold || fingers() > 0) return;
-    const list = action(now);
+  function follow(dt) {
+    if (G.auto || G.paused || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
+    const list = action();
     if (!list.length) return;
     const {dpr, fit} = G.view, z = fit * G.camTo.z, [x0, y0] = inside(G.camTo.x, G.camTo.y, z, dpr);
     G.camTo.x = x0; G.camTo.y = y0;
@@ -348,14 +533,13 @@ export function startGame(levelName, opts = {}) {
     glideTo(x, y, dt, (G.job ? 110 : 190) * Math.max(1, G.speed), z / dpr);
   }
 
-  // A hint line with a lemming under it fades nearly away. The one that is also a button lets the tap through to the lemming then.
+  // The hint line fades nearly away when a lemming is under it.
   function clearHints() {
-    const v = G.view, c = canvas.getBoundingClientRect(), s = v.z / v.dpr;
-    const at = G.lems.filter((b) => b.alive).map((b) => [c.left + (b.x - v.x0) * s, c.top + (b.y - v.y0) * s]);
-    for (const [el, near] of [[UI.who, Math.max(20 * s, 30)], [UI.hint, 0]]) {
-      const r = el.getBoundingClientRect();
-      el.classList.toggle('under', at.some(([x, y]) => x + 12 * s > r.left - near && x - 12 * s < r.right + near && y > r.top - near && y - 40 * s < r.bottom + near));
-    }
+    const v = G.view, c = canvas.getBoundingClientRect(), s = v.z / v.dpr, el = UI.hint, r = el.getBoundingClientRect();
+    el.classList.toggle('under', G.lems.some((b) => {
+      const x = c.left + (b.x - v.x0) * s, y = c.top + (b.y - v.y0) * s;
+      return b.alive && x + 12 * s > r.left && x - 12 * s < r.right && y > r.top && y - 40 * s < r.bottom;
+    }));
   }
 
   function draw(z) {
@@ -440,12 +624,36 @@ export function startGame(levelName, opts = {}) {
       }
     } else f = FRAME.fall;
     if (b.state !== 'fall' && b.state !== 'dead' && !inside) { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * fade).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(xx + 1.5, yy + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); }
-    if (G.sel === b.id && b.state !== 'exit') { ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.ellipse(b.x, yy - 0.5, 13, 4.2, 0, 0, 7); ctx.stroke(); }
+    const no = G.no && G.no.id === b.id && fx - G.no.at < 0.7 ? fx - G.no.at : -1;
+    if (no >= 0 && no < 0.45 && !still.matches) xx += Math.sin(no * 42) * 2.6 * (1 - no / 0.45);
+    ringsOf(b, yy, no);
     ctx.save(); ctx.globalAlpha = Math.max(0, fade);
     if (inside) clipToDoorway();                                   // past the sill
     ctx.translate(xx, yy + bob); ctx.rotate(rot); ctx.scale(face * sc, sc);
     ctx.drawImage(IMG.lem, (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
     if (b.state === 'guard' || b.state === 'build') drawBadge(b, yy);
+    else if (b.state === 'walk' && b.aim) drawAim(b, yy);
+    if (G.chosen?.id === b.id) { const t = yy - (b.state === 'guard' ? 50 : 41); ctx.fillStyle = '#F4C152'; ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - 4.5, t - 6); ctx.lineTo(b.x + 4.5, t - 6); ctx.lineTo(b.x, t); ctx.closePath(); ctx.stroke(); ctx.fill(); }
+  }
+
+  function ring(x, y, r, col, width) { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.33, 0, 0, 7); ctx.stroke(); }
+  function ringsOf(b, yy, no) {
+    if (b.state === 'exit') return;
+    const y = yy - 0.5;
+    if (G.chosen?.id === b.id) { ring(b.x, y, 13, 'rgba(20,16,12,.7)', 3); ring(b.x, y, 13, '#F4C152', 1.6); }
+    if (G.guardsOnly && b.state === 'guard') { const u = still.matches ? 0.5 : (fx * 1.1) % 1; ring(b.x, y, 13, '#F4C152', 1.6); ring(b.x, y, 13 + 10 * u, 'rgba(244,193,82,' + (1 - u).toFixed(2) + ')', 1.4); }
+    if (G.flash?.id === b.id && fx - G.flash.at < 0.8) { const u = (fx - G.flash.at) / 0.8; ring(b.x, y, 13 + 7 * u, 'rgba(255,255,255,' + (1 - u).toFixed(2) + ')', 2.4); ring(b.x, y, 13, 'rgba(244,193,82,' + (1 - u).toFixed(2) + ')', 1.8); }
+    if (no >= 0) { ring(b.x, y, 13, 'rgba(20,16,12,.6)', 3.2); ring(b.x, y, 13, '#ff5a4e', 1.9); }
+  }
+
+  // a lemming walking to the spot where it will dig or build carries a small mark of that job
+  function drawAim(b, yy) {
+    const t = yy - 38;
+    ctx.fillStyle = 'rgba(20,16,12,.82)'; ctx.beginPath(); ctx.arc(b.x, t, 5.2, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 0.9; ctx.beginPath();
+    if (b.aim.job === 'build') { ctx.moveTo(b.x - 2.6, t + 2); ctx.lineTo(b.x - 0.9, t + 2); ctx.lineTo(b.x - 0.9, t); ctx.lineTo(b.x + 0.9, t); ctx.lineTo(b.x + 0.9, t - 2); ctx.lineTo(b.x + 2.6, t - 2); }
+    else { ctx.moveTo(b.x, t - 2.8); ctx.lineTo(b.x, t + 2.8); ctx.moveTo(b.x - 2.2, t + 0.6); ctx.lineTo(b.x, t + 2.8); ctx.lineTo(b.x + 2.2, t + 0.6); }
+    ctx.stroke();
   }
 
   function drawBadge(b, yy) {
@@ -467,13 +675,15 @@ export function startGame(levelName, opts = {}) {
     for (const p of G.parts) { ctx.fillStyle = 'rgba(' + p.col + ',' + (0.9 * (1 - p.t / p.life)).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
   }
 
-  // ---------------------------------------------------------------- playing itself, and taking over
+  // ---------------------------------------------------------------- playing itself (A2, D1)
 
   function toScreen(x, y) { const v = G.view; return [(x - v.x0) * v.z / v.dpr, (y - v.y0) * v.z / v.dpr]; }
-  function autoplay(now) {
-    if (G.over) { if (G.auto && now - G.endAt > 5000) reset(true); UI.finger.style.opacity = 0; return; }
+  // does the demo's next step want the job now in hand? (the first entry of the solution not yet used)
+  const nextWants = (job) => { const s = script.find((e) => !G.script[e.key]); return !!s && !s.release && s.job === job; };
+  function autoplay() {
     const f = UI.finger;
-    if (!G.auto || G.paused || !G.view) { f.style.opacity = 0; return; }
+    if (!G.auto || G.paused || G.over || !G.view) { f.style.opacity = 0; return; }
+    const now = G.clock * 1000;
     // where to look: the one digging or building, else whoever is furthest along
     const lowY = level.camera?.lowY ?? level.door.y - 42, lowLead = level.camera?.lowLead ?? 0;
     let focus = null, best = -1e9;
@@ -484,34 +694,43 @@ export function startGame(levelName, opts = {}) {
     }
     if (G.tap) focus = G.tap.b;                                                  // whoever is being tapped is what is being shown
     const {dpr, fit} = G.view, m = menus();
-    if (now < G.camHold) { /* you are moving the view yourself */ }
+    if (fx < G.camHold) { /* you are moving the view yourself */ }
     else if (!focus || G.wide || (!G.tap && G.time < 3.2)) {
-      const o = overview(), [x, y] = frameOn(action(now), o.x, o.y, fit, dpr);
+      const o = overview(), [x, y] = frameOn(action(), o.x, o.y, fit, dpr);
       G.camTo = {x, y, z: 1};
     } else {        // close in, on the middle of the play area
       const z = fit * 2.05, [x, y] = inside(focus.x + (focus.y > lowY ? lowLead : 0), focus.y - 30 + (m.h - m.tray - m.top) / 2 * dpr / z, z, dpr);
       G.camTo = {x, y, z: 2.05};
     }
-    // a tap in progress: first the job button, then the lemming
+    // A tap in progress. It takes the job in hand first if it is not already (or, for a guard, puts one away), then taps the lemming;
+    // a guard is tapped twice. The job is given, or the guard sent off, at the same moment whichever way it went.
     if (G.tap) {
-      const t = now - G.tap.at, b = G.tap.b, r = UI.jobs[G.tap.job].getBoundingClientRect(), s = stage.getBoundingClientRect();
-      const onButton = t > TAP_AT.press && t < TAP_AT.release;
-      let px, py;
-      if (t < TAP_AT.release) { px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; if (t > TAP_AT.press && G.job !== G.tap.job) { G.job = G.tap.job; say(tip(level, G.tap.job)); } }
-      else [px, py] = toScreen(b.x, b.y - 14);
-      f.style.opacity = 1; f.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)' + (onButton || t > TAP_AT.again ? ' scale(.8)' : ''); f.classList.toggle('down', onButton || t > TAP_AT.again);
-      if (t > TAP_AT.done) { G.sel = b.id; give(b, G.tap.job); G.job = null; G.tap = null; hud(); }
+      const t = now - G.tap.at, T = G.tap, b = T.b, s = stage.getBoundingClientRect();
+      const onButton = T.button && t < TAP_AT.release;
+      let px, py, down;
+      if (onButton) {
+        const r = UI.jobs[T.button].getBoundingClientRect();
+        px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; down = t > TAP_AT.press;
+        if (down && !T.pressed) { T.pressed = true; if (T.release) { G.job = null; say(level.text.start); } else { G.job = T.job; say(tip(level, T.job)); } hud(); }
+      } else {
+        [px, py] = toScreen(b.x, b.y - 14); down = t > TAP_AT.again;
+        if (T.release) {
+          down = down || (t > TAP_AT.release && t < TAP_AT.release + 180);
+          if (t > TAP_AT.release + 90 && !T.first) { T.first = true; if (b.alive && b.state === 'guard') { choose(b, SAY.guard); hud(); } }
+        }
+      }
+      f.style.opacity = 1; f.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px)' + (down ? ' scale(.8)' : ''); f.classList.toggle('down', down);
+      if (t > TAP_AT.done) {
+        G.tap = null;
+        if (T.release) { if (rules.release(G, b)) { G.chosen = null; G.sel = b.id; G.flash = {id: b.id, at: fx}; } }
+        else { G.job = T.job; if (give(b, T.job)) given(b); if (G.counts[T.job] <= 0 || !nextWants(T.job)) G.job = null; }
+        hud();
+      }
       return;
     }
     f.style.opacity = 0;
     const next = nextTap(G, script);
-    if (next) G.tap = {...next, at: now};
-  }
-  /* taking over keeps the view you were watching */
-  function touched() {
-    G.lastTouch = nowMs();
-    if (!G.auto) return;
-    G.auto = false; G.tap = null; G.job = null; G.zoomed = G.cam.z > 1.02; G.camTo = {x: G.cam.x, y: G.cam.y, z: G.cam.z}; $('zoom').classList.toggle('on', G.zoomed); hud();
+    if (next) G.tap = {...next, at: now, button: next.release ? G.job : (G.job === next.job ? null : next.job)};
   }
 
   // ---------------------------------------------------------------- pointer, wheel and buttons
@@ -521,7 +740,7 @@ export function startGame(levelName, opts = {}) {
     const v = G.view, r = canvas.getBoundingClientRect(), Z = v.fit * zc, vw = canvas.width / Z, vh = canvas.height / Z;
     const [cx, cy] = inside(wx - (px - r.left) * v.dpr / Z + vw / 2, wy - (py - r.top) * v.dpr / Z + vh / 2, Z, v.dpr);
     G.cam.z = G.camTo.z = zc; G.cam.x = G.camTo.x = cx; G.cam.y = G.camTo.y = cy;
-    G.zoomed = zc > 1.02; G.camHold = nowMs() + 5000; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
+    G.zoomed = zc > 1.02; G.camHold = fx + 5; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
   }
   function levelPoint(px, py) { const v = G.view, r = canvas.getBoundingClientRect(); return [v.x0 + (px - r.left) * v.dpr / v.z, v.y0 + (py - r.top) * v.dpr / v.z]; }
 
@@ -532,7 +751,8 @@ export function startGame(levelName, opts = {}) {
     fingers = () => pts.size;
     canvas.addEventListener('pointerdown', (e) => {
       if (!G.view) return;
-      canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (!G.auto) touched();
+      try { canvas.setPointerCapture(e.pointerId); } catch { /* a pointer that has already gone */ }
+      pts.set(e.pointerId, {x: e.clientX, y: e.clientY});
       if (pts.size === 2) { const [a, b] = [...pts.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, [wx, wy] = levelPoint(mx, my); pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: G.cam.z, wx, wy}; drag = null; }
       else if (pts.size === 1) drag = {x: e.clientX, y: e.clientY, cx: G.view.x0 + canvas.width / G.view.z / 2, cy: G.view.y0 + canvas.height / G.view.z / 2, moved: false};
     });
@@ -543,7 +763,7 @@ export function startGame(levelName, opts = {}) {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.hypot(dx, dy) > 8) drag.moved = true;
-      if (drag.moved) { const u = G.view.dpr / G.view.z, [x, y] = inside(drag.cx - dx * u, drag.cy - dy * u, G.view.z, G.view.dpr); G.cam.x = G.camTo.x = x; G.cam.y = G.camTo.y = y; G.camHold = nowMs() + 5000; }
+      if (drag.moved) { const u = G.view.dpr / G.view.z, [x, y] = inside(drag.cx - dx * u, drag.cy - dy * u, G.view.z, G.view.dpr); G.cam.x = G.camTo.x = x; G.cam.y = G.camTo.y = y; G.camHold = fx + 5; if (QA) { aim(0); paint(); } }
     });
     canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null; });
     canvas.addEventListener('pointerup', (e) => {
@@ -551,31 +771,32 @@ export function startGame(levelName, opts = {}) {
       if (pinch) { if (pts.size < 2) pinch = null; drag = null; return; }
       const d = drag;
       drag = null;
-      if (!d || d.moved || !G.view || G.over || G.auto) return;
-      const [x, y] = levelPoint(e.clientX, e.clientY), v = G.view;
-      let best = null, bd = 1e9;
-      for (const b of G.lems) { if (!b.alive) continue; const dd = Math.hypot(b.x - x, (b.y - 14) - y); if (dd < bd) { bd = dd; best = b; } }
-      if (!best || bd > Math.max(20, 30 * v.dpr / v.z)) return;
-      G.sel = best.id;
-      if (G.job) { if (!give(best, G.job)) say('That one cannot take the job right now.'); }
-      else say('Chosen. Pick a job for it.');
-      hud();
+      if (!d || d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;       // L7
+      tapLevel(e.clientX, e.clientY);
     });
+    window.addEventListener('resize', () => { shown = ''; });       // a turned screen: the hint line is placed again
     canvas.addEventListener('wheel', (e) => { if (!G.view) return; e.preventDefault(); const [wx, wy] = levelPoint(e.clientX, e.clientY); zoomAt(e.clientX, e.clientY, Math.min(3.2, Math.max(1, G.cam.z * Math.exp(-e.deltaY * 0.0015))), wx, wy); }, {passive: false});
-    $('pause').addEventListener('click', () => { G.paused = !G.paused; UI.pauseIcon.setAttribute('d', G.paused ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', G.paused ? 'Play' : 'Pause'); });
-    $('fast').addEventListener('click', (e) => { G.speed = G.speed > 1 ? 1 : 2.5; e.currentTarget.classList.toggle('on', G.speed > 1); });
-    $('zoom').addEventListener('click', (e) => {
-      if (G.auto) { G.wide = !G.wide; G.camHold = 0; e.currentTarget.classList.toggle('on', !G.wide); return; }
-      touched(); G.zoomed = !G.zoomed;
+    // a tap on the darkened level behind a card: the card says it is waiting
+    for (const el of [$('shade'), UI.end]) el.addEventListener('click', (e) => { if (e.target !== el || !G.lems) return; showRipple(e.clientX, e.clientY); nudge(); answer('ignored'); });
+    // every button: does its thing, then leaves its one entry
+    const press = (id, then) => $(id).addEventListener('click', (e) => { if (!G.lems) return; then(e.currentTarget); answer('button', id); });
+    press('pause', () => { if (modal || G.over) nudge(); else G.paused = !G.paused; });
+    press('fast', (el) => { const on = !el.classList.contains('on'); el.classList.toggle('on', on); G.speed = on ? 2.5 : 1; });
+    press('zoom', (el) => {
+      if (G.auto) { G.wide = !G.wide; G.camHold = 0; el.classList.toggle('on', !G.wide); return; }
+      G.zoomed = !G.zoomed;
       const b = G.lems.find((x) => x.id === G.sel && x.alive) || G.lems.find((x) => x.alive);
-      if (G.zoomed && b) G.given = {id: b.id, at: nowMs()};
+      if (G.zoomed && b) G.given = {id: b.id, at: fx};
       G.camTo = G.zoomed ? {x: b ? b.x : level.camera.overview.x, y: b ? b.y - 30 : level.camera.noLemmingY, z: 2.05} : overview();
-      e.currentTarget.classList.toggle('on', G.zoomed);
+      el.classList.toggle('on', G.zoomed);
     });
-    $('endAgain').addEventListener('click', () => { G.lastTouch = nowMs(); reset(false); });
-    $('endWatch').addEventListener('click', () => reset(true));
-    $('again').addEventListener('click', () => { G.lastTouch = nowMs(); reset(false); });
-    UI.who.addEventListener('click', () => { if (!G.auto) reset(true); });
+    press('again', () => { if (modal === 'start') nudge(); else leaving(() => reset('play')); });
+    press('endAgain', () => reset('play'));
+    press('endWatch', () => reset('auto'));
+    press('endNext', () => { const name = names[names.indexOf(wanted) + 1]; if (name) go(name); });
+    press('finish', () => { if (!modal && !G.over && !G.auto) rules.finish(G); });
+    UI.cardA.addEventListener('click', () => { if (G.lems) cardButton(true); });
+    UI.cardB.addEventListener('click', () => { if (G.lems) cardButton(false); });
   }
 
   // ---------------------------------------------------------------- start
@@ -598,6 +819,7 @@ export function startGame(levelName, opts = {}) {
   }
 
   function setUp(got) {
+    for (const c of [layer, holes, scratch]) if (c) c.width = c.height = 0;       // LD2: the old level's canvases are given back first
     ({level, cells, script} = got);
     LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
     const sill = level.door.y - 2;
@@ -615,48 +837,63 @@ export function startGame(levelName, opts = {}) {
     // the level picture at one sample per unit, softened: the colour of the ground a hole is cut into
     const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
     mx.imageSmoothingQuality = 'high'; mx.drawImage(got.sample ?? IMG.start, 0, 0, LW, LH); IMG.soft = soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3);
+    mc.width = mc.height = 0;
   }
 
-  // Load a level and begin it from nothing. If another is asked for while this one loads, this one is dropped.
-  async function open(name, auto) {
+  // Load a level and show its start card. If another is asked for while this one loads, this one is dropped.
+  async function open(name) {
     const mine = ++loads;
     wanted = name;
+    UI.loading.style.display = 'grid';
+    if (G.lems) G.paused = true;
     try {
       const got = await read(name);
       if (mine !== loads) return;
       setUp(got);
-      letGo(); UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); $('fail').style.display = 'none';
+      letGo(); $('fail').style.display = 'none';
       for (const k of Object.keys(G)) delete G[k];
-      reset(auto);
+      // film mode records the demo, so it starts there
+      reset(FILM ? 'auto' : 'start');
     } catch (err) {
       if (mine !== loads) return;
       const f = $('fail');
-      f.textContent = 'The demo could not start: ' + err.message; f.style.display = 'grid';
+      f.textContent = 'The game could not start: ' + err.message; f.style.display = 'grid'; UI.loading.style.display = 'none';
       return;
     }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { G.paused = true; UI.pauseIcon.setAttribute('d', 'M8 5l11 7-11 7z'); say('Paused, because this device asks for less motion. Press play to watch.'); }
-    if (running) return;
-    running = true;
-    window.claude?.hot?.snapshot?.(() => ({auto: G.auto}));
-    if (FILM) window.__film = (dt) => { filmNow += dt * 1000; tick(filmNow, dt); };
-    else requestAnimationFrame(frame);
+    if (FILM && still.matches) G.paused = true;
+    if (!running) {
+      running = true;
+      if (FILM) window.__film = (dt) => { tick(dt); };
+      else { if (QA) window.__qaStep = qaStep; requestAnimationFrame(frame); }
+    }
+    aim(0); paint();
+    UI.loading.style.display = 'none';
+  }
+  // T3: the only thing that moves time with ?qa=1
+  function qaStep(seconds) {
+    const n = Math.max(1, Math.ceil(seconds * 30)), h = seconds / n;
+    for (let i = 0; i < n; i++) { advance(h); aim(h); if (G.auto) sync(); }
+    hud(); paint();
   }
 
-  // the two small arrows beside the title: a testing aid for a page that holds several levels
+  function go(name) {
+    try { const u = new URL(location.href); u.searchParams.set('level', name); u.hash = ''; history.replaceState(null, '', u); } catch { /* some hosts keep the address to themselves */ }
+    open(name);
+  }
+  // the two small arrows beside the title step through the levels
   function makeSwitcher() {
     if (names.length < 2) return;
     $('title').classList.add('many');
     for (const [id, by] of [['prev', -1], ['next', 1]]) $(id).addEventListener('click', () => {
-      const name = names[(names.indexOf(wanted) + by + names.length) % names.length];
-      try { const u = new URL(location.href); u.searchParams.set('level', name); u.hash = ''; history.replaceState(null, '', u); } catch { /* some hosts keep the address to themselves */ }
-      open(name, true);
+      // counted from the level last asked for, so quick presses add up
+      leaving(() => go(names[(names.indexOf(wanted) + by + names.length) % names.length]));
+      if (G.lems) answer('button', id);
     });
   }
 
   makeTray();
   listen();
   makeSwitcher();
-  window.__demo = G; window.__step = step; window.__give = give; window.__reset = reset;      // lets a test step the game by hand
-  const start = (saved) => open(wanted, saved && saved.auto === false ? false : true);
-  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  window.__demo = G; window.__step = step; window.__give = give; window.__reset = (auto) => reset(auto ? 'auto' : 'play');      // lets a test step the game by hand
+  open(wanted);
 }

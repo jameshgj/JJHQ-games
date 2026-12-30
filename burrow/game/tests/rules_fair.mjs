@@ -285,9 +285,14 @@ for (const way of [1, -1]) {
     until(s, () => b.state !== 'dig' && !b.aim && b.state !== 'fall', 30);
     return b;
   };
-  for (const x of [244.5, 248, 253, 258, 262, 266, 270.5]) for (const dir of [1, -1])
-    check(at(x, dir).y > 480, 'a dig at x ' + x + ' heading ' + dir + ' goes down the shaft');
-  for (const dir of [1, -1]) check(at(235, dir).y < 360, 'a dig at x 235 still stops on the ice');
+  // The window is x 214 to 271 since 29 Dec 2026 (snapLeft 48): it covers the whole small ice patch, which had trapped the band
+  // in a pit for any dig begun at x 216 to 244. No obstacle smaller than a thumb may decide a level.
+  for (const x of [214.5, 218, 224, 230, 235, 240, 244.5, 248, 253, 258, 262, 266, 270.5]) for (const dir of [1, -1]) {
+    const b = at(x, dir);
+    check(b.y > 480 && Math.abs(b.x - 262) < 30, 'a dig at x ' + x + ' heading ' + dir + ' goes down the shaft (ended at x ' + b.x.toFixed(0) + ', y ' + b.y.toFixed(0) + ')');
+  }
+  // either side of the window a dig goes straight down where it was asked for, and gets through
+  for (const x of [200, 208, 212, 274, 279]) check(at(x, 1).y > 480, 'a dig at x ' + x + ' (outside the window) gets through where it is');
   // the shaft already dug: the walk ends in the hole and the dig is given back
   const s = createGame(level, cells);
   carve(s, 250.5, 290, 273.5, 470, true);
