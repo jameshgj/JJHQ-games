@@ -1009,10 +1009,10 @@ function foeMark(x,k,font,ls,e,q,dist,said){ const L=G.lk,mine=L&&L.e===e,on=min
   const edge=(w,col)=>{x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=w+1.8*k;corners(x,px,py,r,r*.5);x.strokeStyle=col;x.lineWidth=w;corners(x,px,py,r,r*.5);};
   if(!mine&&dist>AIM.far){ const d=6*k;x.beginPath();x.moveTo(px,py-d);x.lineTo(px+d,py);x.lineTo(px,py+d);x.lineTo(px-d,py);x.closePath();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=3.2*k;x.stroke();x.strokeStyle='rgba('+FOEC+',1)';x.lineWidth=1.6*k;x.stroke(); }
   else edge((mine?2.6:1.5)*k,hit?'#fff':mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},${home?.5:.9})`);
-  if(on){ const w=Math.max(r*2,30*k),f=clamp(e.hp/FOE3.hp,0,1),yy=py+r+5*k;x.fillStyle='rgba(0,0,0,.5)';x.fillRect(px-w/2-1*k,yy-1*k,w+2*k,5*k);x.fillStyle=f<=.5?'rgba(255,190,70,1)':`rgba(${LOCKC},1)`;x.fillRect(px-w/2,yy,w*f,3*k); }
+  if(on){ const w=Math.max(r*2,30*k),f=clamp(e.hp/FOE3.hp,0,1),yy=py+r+5*k,bx=clamp(px,w/2+4*k,W-w/2-4*k);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(bx-w/2-1*k,yy-1*k,w+2*k,5*k);x.fillStyle=f<=.5?'rgba(255,190,70,1)':`rgba(${LOCKC},1)`;x.fillRect(bx-w/2,yy,w*f,3*k); }
   if(G.t-(e.missT==null?-9:e.missT)<.22){ const a=e.missA,R1=r*1.35+3*k;x.strokeStyle='rgba(140,220,255,1)';x.lineWidth=2.4*k;x.beginPath();x.arc(px,py,R1,-a-.32,-a+.32);x.stroke(); }
-  if(!home&&dist>130||on){ x.fillStyle='rgba(0,0,0,.55)';x.font=font(700,on?12:11);ls(.3);const s_=dist+' m',yy=py+r+(on?21:15)*k;if(said.some(u=>Math.abs(u[0]-px)<48*k&&Math.abs(u[1]-yy)<16*k))return;said.push([px,yy]);            // two in line: the held one, or the nearer, says how far
-    x.fillText(s_,px+.8*k,yy+.8*k);x.fillStyle=mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},1)`;x.fillText(s_,px,yy); } }
+  if(!home&&dist>130||on){ x.fillStyle='rgba(0,0,0,.55)';x.font=font(700,on?12:11);ls(.3);const s_=dist+' m',[tx,yy]=keepIn(x,s_,px,py+r+(on?21:15)*k,12*k,k);if(said.some(u=>Math.abs(u[0]-tx)<48*k&&Math.abs(u[1]-yy)<16*k))return;said.push([tx,yy]);            // two in line: the held one, or the nearer, says how far
+    x.fillText(s_,tx+.8*k,yy+.8*k);x.fillStyle=mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},1)`;x.fillText(s_,tx,yy); } }
 // a red mark at the edge of the screen for every scout that is behind or out of the picture, thin corners round those in it
 function hudFoes(x,k,font,ink,ls){ const used=[],said=[],held=G.lk&&G.lk.e,s=TS(),m=20*k,top=capY(k)-14*k,bot=H-86*k;x.shadowColor='transparent';
   for(const e of G.fo.slice().sort((a,b)=>(b===held)-(a===held)||Math.abs(a.s-s)-Math.abs(b.s-s))){ const y=e.s-s,q=E.project(e.x,y,e.z),fr=q[2]>4,on=fr&&q[0]>6*k&&q[0]<W-6*k&&q[1]>30*k&&q[1]<H-40*k,hot=e.warn&&((G.t*9)|0)%2===0,col=e.warn?(hot?'#fff':'rgba(255,60,45,1)'):'rgba(255,120,80,.95)',dist=Math.round(Math.hypot(e.x-G.hero.x,y,e.z-G.hero.z));
@@ -1021,7 +1021,7 @@ function hudFoes(x,k,font,ink,ls){ const used=[],said=[],held=G.lk&&G.lk.e,s=TS(
     else { const cx=W/2,cy=H/2,dx=q[0]-cx,dy=q[1]-cy,f=Math.min((W/2-m)/Math.max(1,Math.abs(dx)),(dy<0?cy-top:bot-cy)/Math.max(1,Math.abs(dy)));px=cx+dx*f;py=cy+dy*f;an=Math.atan2(dy,dx); }
     const z=(e.warn?15:10.5)*k;x.save();x.translate(px,py);x.rotate(an);x.fillStyle=col;x.beginPath();x.moveTo(z,0);x.lineTo(-z*.7,z*.85);x.lineTo(-z*.3,0);x.lineTo(-z*.7,-z*.85);x.closePath();x.fill();x.restore();
     if(used.some(u=>Math.hypot(u[0]-px,u[1]-py)<40*k))continue;used.push([px,py]);                              // two marks together: only the nearer one gives its distance
-    x.fillStyle=col;x.textAlign='center';x.font=font(700,10.5);ls(.3);x.fillText(dist+' m',px,py-(an>1?16*k:-24*k)); }
+    x.fillStyle=col;x.textAlign='center';x.font=font(700,10.5);ls(.3);x.fillText(dist+' m',...keepIn(x,dist+' m',px,py-(an>1?16*k:-24*k),10.5*k,k)); }
   if(G.cap){ const c=CAPT[G.cap.k],by=capY(k)+(G.dmg||G.hint?54*k:0),cl='rgb('+c[2].map(v=>Math.round(v*255)).join()+')';x.globalAlpha=clamp(Math.min(G.cap.t*9,(G.cap.dur-G.cap.t)*4),0,1);x.textAlign='center';x.fillStyle='rgba(8,8,10,.66)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=cl;x.fillRect(W/2-150*k,by,300*k,2.5*k);
     x.font=font(800,16);ls(1.4);x.fillText(c[0],W/2,by+21*k);x.fillStyle=ink(.94);x.font=font(500,12);ls(.2);x.fillText(c[1],W/2,by+38*k);x.globalAlpha=1; } }
 // The camera flies its own path: a heavy, never-overshooting follower of the ship, so it glides where the ship twitches.  It keeps out of the rock behind it and lets the ship sit low in the picture.
@@ -1089,6 +1089,8 @@ function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)R
   if(e){ const dx=e.x-C.x,dy=C.y-(e.s-s),dz=e.z-C.h,D=Math.hypot(dx,dy,dz),az=clamp(Math.atan2(dx,Math.max(4,dy))*57.2958,-55,55),el=clamp(Math.atan2(dz,Math.hypot(dx,dy))*57.2958,-15,70),f=clamp(4.4*2*Math.atan(5.5/D)*57.2958,11,56);
     if(!was){RV.az=az;RV.el=el;RV.fov=f;RV._az=RV._el=RV._fov=0;}glide(RV,'az',az,5,dt);glide(RV,'el',el,5,dt);glide(RV,'fov',f,3,dt); }
   C.yaw=180-RV.az;C.pitch=RV.el;C.fov=RV.fov;const k=W/390,w=RV.w*k;S.mirror={cam:C,x:W/2-w/2,y:RV.top*k,w,h:RV.h*k,res:RV.res,show:smooth(0,1,RV.show),hide:SHIP,gain:2.4,add:.02}; }
+// where a label's middle and baseline go so that all of it is inside the picture and off the pause button (44 px, 14 from the corner); h: height of the letters
+const keepIn=(x,t,px,py,h,k)=>{const w=x.measureText(t).width/2+6*k;px=clamp(px,w,W-w);py=clamp(py,h+6*k,H-8*k);return [px,px+w>W-62&&py-h<62?62+h:py];};
 const capY=k=>(126+(RV.h+4)*(G.fly?smooth(0,1,RV.show):0))*k;                                       // the captions make room for it
 function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=e&&e.warn,col=hot?((G.t*9|0)%2?'#fff':'rgba(255,60,45,1)'):'rgba(255,255,255,.55)';x.globalAlpha=m.show;x.shadowColor='transparent';
   // the path of each over the last seconds, so that the loop can be read even when the craft is a few pixels
@@ -1234,7 +1236,7 @@ function drawHud(){
     x.fillStyle='rgba(0,0,0,.85)';x.fillRect(bx+bw/3-1,by-1,2,3*k+2);x.fillRect(bx+bw*2/3-1,by-1,2,3*k+2); }                      // three phases
   // score pops rise from where the craft was
   for(const p of G.pops){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const a=clamp(1.2-p.t,0,1);
-    x.globalAlpha=a;x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,p.big?20:13.5);ls(.5);x.fillText(p.text,q[0],q[1]-p.t*34*k);x.globalAlpha=1; }
+    x.globalAlpha=a;x.textAlign='center';x.fillStyle=p.big?'rgba(255,214,120,1)':ink(.98);x.font=font(700,p.big?20:13.5);ls(.5);{const [a_,b_]=keepIn(x,p.text,q[0],q[1]-p.t*34*k,(p.big?20:13.5)*k,k);x.fillText(p.text,a_,b_);}x.globalAlpha=1; }
   if(G.banT>0&&G.ban){ const a=clamp(Math.min(G.banT,1.8-G.banT)*3,0,1);x.globalAlpha=a;x.textAlign='center';x.fillStyle=ink(.96);x.font=font(700,26);ls(7);x.fillText(G.ban,W/2+3.5*k,H*.36);
     x.fillRect(W/2-34*k,H*.36+10*k,68*k,1.5*k);x.globalAlpha=1; }
   if(G.fly){hudFly(x,k,font,ink,ls);return;}
@@ -1294,7 +1296,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
       for(let c=0;c<4;c++){x.beginPath();for(let i=0;i<=6;i++){const a=(c+.5)*1.5708+(i-3)*.1,az=(wy+AIM.az*Math.cos(a))*.01745,el=(wp+mid+hh*Math.sin(a))*.01745,q=E.project(h.x+Math.sin(az)*Math.cos(el)*180,Math.cos(az)*Math.cos(el)*180,h.z+Math.sin(el)*180);if(q[2]>0)i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();} }
     if(p[2]>0){ const col=lk?`rgba(${LOCKC},1)`:'rgba(160,225,255,.8)',R1=(lk?8:6)*k;
       if(L&&L.on){ const e=L.e,q=E.project(e.x,e.s-s0,e.z),dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy),a=R1+5*k,b=d-Math.max(15*k,clamp(7200/q[2],9,60)*k*.72)*1.25;if(q[2]>0&&b>a+4*k){x.strokeStyle=`rgba(${LOCKC},.55)`;x.lineWidth=1.3*k;x.setLineDash([4*k,4*k]);x.beginPath();x.moveTo(p[0]+dx/d*a,p[1]+dy/d*a);x.lineTo(p[0]+dx/d*b,p[1]+dy/d*b);x.stroke();x.setLineDash([]);} }
-      if(L&&L.rock){ const K=L.rock,b=E.project(K.x,K.s-s0,K.z);if(b[2]>4){const r=clamp(6500/b[2],16,64)*k;x.strokeStyle=`rgba(${LOCKC},.95)`;x.lineWidth=2.2*k;corners(x,b[0],b[1],r,r*.35);x.fillStyle=`rgba(${LOCKC},1)`;x.textAlign='center';x.font=font(700,11);ls(.6);x.fillText('ROCK  '+Math.round(Math.max(0,K.s-s0))+' m',b[0],b[1]+r+14*k);} }
+      if(L&&L.rock){ const K=L.rock,b=E.project(K.x,K.s-s0,K.z);if(b[2]>4){const r=clamp(6500/b[2],16,64)*k;x.strokeStyle=`rgba(${LOCKC},.95)`;x.lineWidth=2.2*k;corners(x,b[0],b[1],r,r*.35);x.fillStyle=`rgba(${LOCKC},1)`;x.textAlign='center';x.font=font(700,11);ls(.6);{const t_='ROCK  '+Math.round(Math.max(0,K.s-s0))+' m';x.fillText(t_,...keepIn(x,t_,b[0],b[1]+r+14*k,11*k,k));}} }
       x.strokeStyle='rgba(0,0,0,.4)';for(const w of [1.8,0]){x.lineWidth=((lk?2.4:1.4)+w)*k;x.beginPath();x.arc(p[0],p[1],R1,0,7);x.moveTo(p[0]-R1-5*k,p[1]);x.lineTo(p[0]-R1,p[1]);x.moveTo(p[0]+R1,p[1]);x.lineTo(p[0]+R1+5*k,p[1]);x.stroke();x.strokeStyle=col;} } }
   for(const p of G.pk){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const c=CAPS[p.k][2],cl='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=clamp(700/(p.y+50),7,14)*k;x.beginPath();x.arc(q[0],q[1],r,0,6.283);x.fillStyle='rgba(8,10,14,.72)';x.fill();x.lineWidth=1.6*k;x.strokeStyle=cl;x.stroke();x.fillStyle=cl;x.textAlign='center';x.font=font(800,r*1.25/k);ls(0);x.fillText(p.k==='N'?'◆':p.k,q[0],q[1]+r*.44); }
   if(G.labT>0&&G.lab&&!G.dmg&&!G.hint){ const c=G.lab[2],by=capY(k);x.fillStyle='rgba(6,8,12,.62)';x.fillRect(W/2-128*k,by,256*k,46*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.textAlign='center';x.font=font(800,16);ls(2);x.fillText(G.lab[0],W/2,by+21*k);x.fillStyle=ink(.92);x.font=font(500,11.5);ls(.3);x.fillText(G.lab[1],W/2,by+38*k); }
@@ -1319,7 +1321,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 // ------------------------------------------------------------------ flow
 function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=([ABC])/.exec(location.hash);G.view=q?'chase'+q[1]:'chase';}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
-  Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex'; }
+  fing.length=0;G.firing=false;Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
   $('endKick').textContent=won?'MARE SMYTHII':'PEREGRINE DOWN';$('endTitle').textContent=won?'CLEARED':'HULL LOST';
@@ -1327,7 +1329,8 @@ function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style
   $('endAcc').textContent=(G.fired?Math.round(100*G.landed/G.fired):0)+'%';
   $('endNote').textContent=won?'This is one test level. Tell me what felt right and what felt off.':'Green rounds are theirs. Keep moving: they aim at where you are.';
   if(G.fly){ if(!won){$('endKick').textContent='SHIP LOST';$('endTitle').textContent='START AGAIN';}$('endNote').textContent=won?'This is one test flight. Tell me what felt right and what felt off.':G.why||'The hull gave out.'; }
-  show('end',1); }
+  show('end',1);cardAt=performance.now(); }
+let cardAt=0;
 function pause(on){ if(G.mode!=='play')return;G.paused=on;show('paused',on);Music.pause(on);if(!on){Snd.resume();last=0;} }
 
 // input: the ship moves by exactly what the finger moves, from wherever it touches
@@ -1348,10 +1351,14 @@ addEventListener('pointerup',e=>lift(e.pointerId));addEventListener('pointercanc
 // a phone can lose the end of a touch (a call, the app switched away): when a new touch is the only one on the glass, any other finger still counted has gone
 addEventListener('touchstart',e=>{ if(e.touches.length===1)for(const f of fing.filter((f,i)=>f.touch&&(e.target!==cv||i<fing.length-1)))lift(f.id); },{passive:true});
 // a browser gives a click only to a finger that is alone on the glass; with another one down (the thumb that steers) a button answers the lift itself, and preventDefault keeps a second click from following
-let many=false;addEventListener('touchstart',e=>{if(e.touches.length>1)many=true;},{passive:true});addEventListener('touchcancel',e=>{if(!e.touches.length)many=false;});
-addEventListener('touchend',e=>{ if(many)for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('button'),o=document.elementFromPoint(t.clientX,t.clientY);if(b&&!b.disabled&&o&&b.contains(o)){e.preventDefault();b.click();}}if(!e.touches.length)many=false; },{passive:false});
+// And a button answers only a tap that began on it: a thumb lifted over a panel that has just come up presses nothing.  The card at the end of a flight takes no tap in its first 0.4 s
+let many=false,press=null;const early=b=>$('end').contains(b)&&performance.now()-cardAt<400;
+addEventListener('pointerdown',e=>{press=e.target.closest&&e.target.closest('button');},true);
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&e.isTrusted&&e.detail>0&&(b!==press||early(b))){e.preventDefault();e.stopPropagation();}},true);
+addEventListener('touchstart',e=>{if(e.touches.length>1)many=true;},{passive:true});addEventListener('touchcancel',e=>{if(!e.touches.length)many=false;});
+addEventListener('touchend',e=>{ if(many)for(const t of e.changedTouches){const b=t.target.closest&&t.target.closest('button'),o=document.elementFromPoint(t.clientX,t.clientY);if(b&&!b.disabled&&o&&b.contains(o)){e.preventDefault();if(!early(b))b.click();}}if(!e.touches.length)many=false; },{passive:false});
 const keys={};
-addEventListener('keydown',e=>{ keys[e.code]=1;if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat)pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
+addEventListener('keydown',e=>{ keys[e.code]=1;if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat&&(G.paused||G.hero.alive))pause(!G.paused);if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault(); });
 addEventListener('keyup',e=>{keys[e.code]=0;});
 function keyMove(dt){ const dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowUp||keys.KeyW?1:0)-(keys.ArrowDown||keys.KeyS?1:0);
   if(G.fly){ if(dx||dy)flyDrag(dx*52*dt,dy*36*dt);const e=(keys.KeyE?1:0)-(keys.KeyQ?1:0);if(fing.length<2)G.edge=e;if(!fing.length)G.firing=!!keys.Space;return; }
@@ -1363,7 +1370,7 @@ $('again').addEventListener('click',()=>{Snd.init();Snd.resume();start();});
 // a test shortcut: start just before the skull arrives, armed about as you would be by then
 function toBoss(){ Snd.init();Snd.resume();start('raised');const t=56.4;G.t=t;G.scroll=G.s0+t*SCROLL;while(G.evI<G.ev.length&&G.ev[G.evI].t<=t)G.evI++;G.pow=3;G.rapid=true; }
 $('toBoss').addEventListener('click',toBoss);$('toBoss2').addEventListener('click',toBoss);
-$('pause').addEventListener('click',()=>pause(true));
+$('pause').addEventListener('click',()=>{if(G.hero.alive)pause(true);});                                                       // while the ship breaks up the button is hidden (loop) and does nothing; a hidden page still pauses
 $('resume').addEventListener('click',()=>pause(false));
 $('restart').addEventListener('click',()=>{Snd.resume();start();});
 $('sound').addEventListener('click',()=>{Snd.mute(!Snd.muted);Music.mute(Snd.muted);$('sound').textContent='SOUND: '+(Snd.muted?'OFF':'ON');});
@@ -1382,7 +1389,7 @@ let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
   if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
-  if(G.mode==='play'){keyMove(dt);update(dt);}
+  if(G.mode==='play'){keyMove(dt);update(dt);$('pause').style.visibility=G.hero.alive?'':'hidden';}
   else if(G.mode==='title'||G.mode==='end'){G.scroll+=SCROLL*dt;G.t+=dt;for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
   const o=+$('hurt').style.opacity||0;if(o>0)$('hurt').style.opacity=Math.max(0,o-dt*2.2);
   if(P.asks&&G.mode==='title'){ const f=G.fly,v=G.view;G.fly=true;G.view='chase';P.time(draw);G.fly=f;G.view=v; }            // the flight scene, timed; the title's own picture is drawn over it before anything reaches the screen
@@ -1415,8 +1422,8 @@ async function boot(saved){ setEnc();if(DEEP.on)setCanyon('deep');
   window.__draw=draw;window.__aimCam=()=>{aimCam(0);return CAM;};window.__layout=layout;window.__ready=true;requestAnimationFrame(loop);
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
-window.__simInit=()=>{fing.length=0;seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
-window.__fly=(sec,auto,seed)=>{fing.length=0;seedRng(seed||11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
+window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
+window.__fly=(sec,auto,seed)=>{seedRng(seed||11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
 window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.width=W+'px';wrap.style.height=H+'px';hudC.width=W;hudC.height=H;scale=o.scale||1;E.resize(W,H,scale);}
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
