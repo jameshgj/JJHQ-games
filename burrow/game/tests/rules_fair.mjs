@@ -313,10 +313,9 @@ for (const way of [1, -1]) {
   check(b.state === 'dig' && b.x + 6.5 < 152 && b.dir === 1, 'digs at the clear spot, facing as before');
   until(s, () => b.state !== 'dig', 30);
   check(b.y > 150, 'and gets through, y ' + b.y);
-  // ice right under its feet: stays, and says why
+  // ice right under its feet: stays, is refused (R1), and says why
   const t = made([[100, 100, 220, 112]]), c = firstAt(t, 150);
-  give(t, c, 'dig');
-  check(c.state === 'dig' && !c.aim, 'on top of ice it does not wander off');
+  check(!give(t, c, 'dig') && t.refusal.code === 'hard' && c.state === 'walk' && !c.aim, 'on top of ice it does not wander off');
   // too wide a bite to step round
   const u = made([[150, 104, 220, 112]]), d = firstAt(u, 154);
   give(u, d, 'dig');
@@ -325,6 +324,90 @@ for (const way of [1, -1]) {
   const v = made([[152, 120, 170, 126]]), e = firstAt(v, 147);
   give(v, e, 'dig');
   check(e.state === 'dig' && !e.aim, 'deep ice does not move the dig');
+}
+
+// ------------------------------------------------------------------ R1: a dig that could remove nothing is not spent
+{
+  const refused = (s, b, job, what) => {
+    const n = s.counts[job], st = b.state, dug = s.grid.solid.reduce((a, v) => a + v, 0);
+    s.job = job;
+    const ok = give(s, b, job);
+    check(!ok && s.refusal && s.refusal.code === 'hard' && s.refusal.text === 'Ice and stone cannot be dug.', what + ': refused as hard');
+    check(s.counts[job] === n && b.state === st && !b.aim && s.job === job, what + ': not spent, still walking, still in hand');
+    run(s, 1);
+    check(s.grid.solid.reduce((a, v) => a + v, 0) === dug && b.state === 'walk', what + ': nothing was removed');
+  };
+  for (const job of ['dig', 'slant']) {
+    const s = made([[100, 100, 220, 180]]), b = firstAt(s, 150);
+    refused(s, b, job, job + ' on ice');
+  }
+  // snow over deep ice: it digs what it can, and is spent
+  const s = made([[100, 130, 220, 180]]), b = firstAt(s, 150), n = s.counts.dig;
+  check(give(s, b, 'dig') === true && s.counts.dig === n - 1, 'dig on snow over deep ice: taken and spent');
+  until(s, () => b.state !== 'dig', 10);
+  check(b.state === 'walk' && b.y > 120 && b.y <= 130, 'and stops at the ice, y ' + b.y);
+  // a stone face: straight ahead, at arm's length and a few units off
+  for (const from of [190, 196]) {
+    const t = made([[204, 40, 230, 100]]), c = firstAt(t, from);
+    refused(t, c, 'tunnel', 'tunnel into a stone face from x ' + from);
+  }
+  // snow in front of the stone: something comes away, so it is spent
+  const u = made([[204, 40, 230, 100]]), d = firstAt(u, 150);
+  for (let j = 60; j < 100; j++) for (let i = 170; i < 190; i++) u.grid.solid[j * u.level.size.w + i] = 1;
+  d.x = 164;
+  const m = u.counts.tunnel;
+  check(give(u, d, 'tunnel') === true && u.counts.tunnel === m - 1, 'tunnel through snow toward stone: taken and spent');
+  // walking left: the same answers, mirrored
+  const leftward = (hard, x) => {
+    const t = made(hard, {}, {spawn: {x: 280, y: 100, dir: -1, first: 0, every: 1}});
+    return [t, until(t, () => t.lems.find((o) => o.state === 'walk' && o.dir < 0 && o.x <= x))];
+  };
+  for (const job of ['dig', 'slant']) refused(...leftward([[100, 100, 220, 180]], 170), job, job + ' on ice, walking left');
+  for (const job of ['tunnel', 'slant']) {
+    // a face of ice or stone that carries on below the floor, met head on at arm's length from either side
+    const t = made([[204, 40, 230, 180]]), c = firstAt(t, 198);
+    refused(t, c, job, job + ' into a face, walking right');
+    refused(...leftward([[90, 40, 116, 180]], 122), job, job + ' into a face, walking left');
+  }
+  for (const job of ['dig', 'tunnel', 'slant']) {
+    // the same stone behind its back does not stop anything
+    const t = made([[120, 40, 140, 100]]), c = firstAt(t, 60), left = t.counts[job];
+    c.x = 150;
+    check(give(t, c, job) === true && t.counts[job] === left - 1, job + ' with stone behind it: taken and spent');
+  }
+  // a walk to the shaft cut short on ice: nothing could be dug there, so the dig comes back
+  {
+    const shaft = {x: 200, snap: 60, fromY: 0, toY: 200, halfWidth: 11};
+    const t = made([[100, 100, 180, 180]], {}, {shaft, total: 2, spawn: {x: 40, y: 100, dir: 1, first: 0, every: 3}});
+    const c = firstAt(t, 150), left = t.counts.dig;
+    check(give(t, c, 'dig') === true && c.aim && t.counts.dig === left - 1, 'on ice near the shaft: it sets off for the shaft');
+    t.lems.push({...c, id: 9, x: c.x + 12, state: 'guard', aim: null, sent: null});
+    until(t, () => !c.aim, 5);
+    check(!c.aim && c.state === 'walk' && t.counts.dig === left && t.say === REFUSAL.hard, 'stopped short on ice: the dig is given back, and the line says why');
+  }
+  // the kinder dig comes first: inside level1's window it walks to the shaft, even from on top of the small ice patch
+  const {level, cells} = read('level1');
+  for (const x of [218, 235, 248]) {
+    const v = createGame(level, cells);
+    const e = until(v, () => v.lems.find((o) => o.state === 'walk' && o.y > 280 && o.y < 330 && Math.abs(o.x - x) < 0.5));
+    check(give(v, e, 'dig') === true && e.aim && e.aim.x === level.shaft.x, 'a dig inside the window at ' + x + ' walks to the shaft');
+  }
+  // and the step aside still wins over the refusal
+  const w = made([[152, 105, 170, 112]]), f = firstAt(w, 147);
+  check(give(w, f, 'dig') === true && f.aim, 'a dig the rules can move to a clear spot is taken');
+}
+
+// ------------------------------------------------------------------ wedged under an overhang: the band is still called stuck
+// (Found by the fuzz, level1 seed 3101185: the look ahead stepped a whole unit, over the edge of the column that the
+// walker, in its shorter steps, could not leave, so the game never said it was stuck.)
+{
+  const s = made(), b = firstAt(s, 150), w = s.level.size.w;
+  b.x = 150.04;
+  for (let j = 86; j < 93; j++) for (let i = 100; i <= 150; i++) s.grid.solid[j * w + i] = 1;
+  run(s, 2);
+  check(Math.abs(b.x - 150.04) < 0.6, 'wedged: it cannot get off the spot, x ' + b.x.toFixed(2));
+  run(s, 60);
+  check(s.stuck, 'wedged: the game says it is stuck');
 }
 
 // ------------------------------------------------------------------ the starting state

@@ -24,11 +24,20 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #top{position:absolute;z-index:2;left:10px;right:10px;top:12px;display:flex;align-items:center;gap:8px}
 .round{width:44px;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:grid;place-items:center;flex:none}
 .round.on{border-color:var(--accent);color:var(--accent)}
+#fast{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
+#fast.nag{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent);animation:nag 1s infinite}
+button.pressed{filter:brightness(1.8);transform:scale(.92)}
+@keyframes nag{50%{box-shadow:0 0 0 8px rgba(244,193,82,.15)}}
+#pauseBar{position:absolute;z-index:2;left:10px;right:10px;top:98px;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;padding:6px 8px;border-radius:18px;background:var(--pill);border:1px solid var(--line);font-size:13px;font-weight:700;pointer-events:none}
+#pauseBar[hidden]{display:none}
+#pauseBar button{pointer-events:auto;min-height:44px;border-radius:22px}
+#resume{flex:none;padding:0 16px;background:var(--accent);color:#17120c;font-weight:700;font-size:14px}
+#slowSwitch{flex:0 1 auto;min-width:0;padding:4px 12px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:600;line-height:16px;text-wrap:balance}
 #title{position:relative;flex:1;min-width:0;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
 #title small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 #title b{font-size:15px;font-weight:700;line-height:18px}
-.step{display:none;position:absolute;z-index:2;top:0;bottom:0;width:24px;padding:0;place-items:center;background:none;border-radius:22px;font-size:20px;line-height:20px;opacity:.75}
-#prev{left:0}#next{right:0}
+.step{display:none;position:absolute;z-index:2;top:-1px;bottom:-1px;width:44px;padding:0 6px;place-items:center;background:none;border-radius:22px;font-size:20px;line-height:20px;opacity:.75}
+#prev{left:-1px;justify-content:start}#next{right:-1px;justify-content:end}
 #title.many{padding:0 22px}
 #title.many b{font-size:13px}
 #title.many .step{display:grid}
@@ -49,8 +58,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <button class="round" id="again" aria-label="Start again"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5V8h3.5"/></svg></button>
 <div id="title"><button class="step" id="prev" aria-label="Previous level">&#8249;</button><small>Critter Escape · level 1</small><b>First Snow</b><button class="step" id="next" aria-label="Next level">&#8250;</button></div>
 <button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
-<button class="round" id="fast" aria-label="Faster"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></button>
+<button class="round" id="fast" aria-label="Speed 1×">1×</button>
 </div>
+<div id="pauseBar" hidden><span>Paused</span><button id="resume">Resume</button><button id="slowSwitch">Slow time when I pick a job: On</button></div>
 <div id="chips">
 <div class="chip"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v9h12v-9"/></svg><span id="cHome">Home 0 of 10</span></div>
 <div class="chip" id="cOut">Out 0</div>
@@ -73,7 +83,8 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .job.sel{background:rgba(244,193,82,.20);border-color:var(--accent);color:var(--accent)}
 .job.sel i{background:var(--accent)}
 .job.none{opacity:.42}
-.job.press{transform:scale(.93)}
+.job.pulse{animation:pulse .35s}
+@keyframes pulse{45%{transform:scale(1.1);box-shadow:0 0 0 3px var(--accent)}}
 #finger{position:absolute;z-index:4;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:20px;background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.85);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .25s}
 #finger.down{background:rgba(244,193,82,.55)}
 #end{position:absolute;z-index:1;left:0;right:0;top:0;bottom:92px;display:none;place-items:center;background:rgba(10,14,20,.42)}

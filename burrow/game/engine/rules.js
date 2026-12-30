@@ -54,6 +54,7 @@ export const REFUSAL = {
   falling: 'It is busy falling.',
   heading: 'It is on its way to dig.',
   headingBuild: 'It is on its way to build.',
+  hard: 'Ice and stone cannot be dug.',
   glider: 'It already has a glider.',
   notGuard: 'Only a guard can be sent walking.'
 };
@@ -241,7 +242,14 @@ function giveBuild(state, b) {
 function begin(state, b, arrived) {
   const {job, baked, dir} = b.aim;
   if (job === 'build') startBuild(state, b, arrived && baked, dir);
-  else startDig(b, arrived && baked, dir);
+  else if ((arrived && baked) || canCut(state, b, 'dig')) startDig(b, arrived && baked, dir);
+  else {
+    // stopped short on ice or stone: nothing could be dug, so the dig is not spent
+    b.aim = null;
+    b.dir = dir;
+    state.counts.dig++;
+    say(state, REFUSAL.hard);
+  }
 }
 
 // Where walking from `b` to x = tx would leave its feet. Null if a wall, a guard, a builder or water is in the way, or,
@@ -299,22 +307,64 @@ function clearSpot(state, b) {
   return null;
 }
 
+// Would a dig, tunnel or slant begun where `b` stands take anything away before it meets ice or stone? A dry run of
+// dig() and tunnel(), in the same small steps and with the same boxes as their first carves.
+function canCut(state, b, job) {
+  const {w, h} = state.level.size, {solid, hard, wood} = state.grid;
+  const dt = 0.02;
+  let x = b.x, y = b.y;
+  for (let t = dt; t < 8; t += dt) {
+    let x0, x1, y0, y1;
+    if (job === 'dig') {
+      x0 = x - 6.5; x1 = x + 6.5; y0 = y; y1 = y + DIG * dt + 1;
+    } else {
+      const nx = x + b.dir * 9 * dt, ny = y + (job === 'slant' ? 9 * dt : 0), fx = nx + b.dir * 7;
+      x0 = Math.min(nx, fx); x1 = Math.max(nx, fx); y0 = ny - 21; y1 = ny - 0.01;
+    }
+    if (x0 < 2 || x1 > w - 2) return true;             // the edge of the level says so itself
+    let any = false;
+    for (let j = Math.max(0, Math.floor(y0)); j <= Math.min(h - 1, Math.floor(y1)); j++)
+      for (let i = Math.max(0, Math.floor(x0)); i <= Math.min(w - 1, Math.floor(x1)); i++) {
+        const c = j * w + i;
+        if (!solid[c]) continue;
+        if (hard[c] && !wood[c]) return false;
+        any = true;
+      }
+    if (any) return true;
+    if (job === 'dig') {
+      y += DIG * dt;
+      if (!isSolid(state, x, y + 2.5) && !isSolid(state, x, y + 5.5)) return true;
+    } else {
+      x += b.dir * 9 * dt;
+      if (job === 'slant') y += 9 * dt;
+      let open = true;
+      for (let k = 8; k <= 16; k += 4)
+        if (isSolid(state, x + b.dir * k, y - 8 + (job === 'slant' ? k : 0))) open = false;
+      if ((open && t > 1) || !isSolid(state, x, y + STEP + 1)) return true;
+    }
+  }
+  return true;
+}
+
+// False, with nothing changed, if a dig where it stands could remove nothing.
 function giveDig(state, b) {
   const {shaft} = state.level;
-  b.state = 'walk';
   // close enough to the shaft the picture knows: walk to it and use it. The window may reach further to one side.
   if (shaft && b.y > shaft.fromY && b.y < shaft.toY) {
     const d = b.x - shaft.x;
     if (d < shaft.snap && (shaft.snapLeft === undefined ? d > -shaft.snap : d >= -shaft.snapLeft)) {
-      if (d === 0) startDig(b, true);
-      else if (walkTo(state, b, shaft.x, true) !== null) b.aim = {x: shaft.x, dir: b.dir, baked: true, job: 'dig'};
-      else startDig(b, false);
-      return;
+      if (d === 0) { startDig(b, true); return true; }
+      if (walkTo(state, b, shaft.x, true) !== null) { b.aim = {x: shaft.x, dir: b.dir, baked: true, job: 'dig'}; return true; }
+      if (!canCut(state, b, 'dig')) return false;
+      startDig(b, false);
+      return true;
     }
   }
   const x = clearSpot(state, b);
-  if (x === null) startDig(b, false);
-  else b.aim = {x, dir: b.dir, baked: false, job: 'dig'};
+  if (x !== null) b.aim = {x, dir: b.dir, baked: false, job: 'dig'};
+  else if (canCut(state, b, 'dig')) startDig(b, false);
+  else return false;
+  return true;
 }
 
 // Give lemming `b` a job. Returns false, and changes nothing but state.refusal, if it cannot take it.
@@ -328,8 +378,9 @@ export function give(state, b, job) {
   } else if (job === 'guard') {
     b.state = 'guard'; b.sent = null;      // sent: the way it last turned a walker
   } else if (job === 'dig') {
-    giveDig(state, b);
+    if (!giveDig(state, b)) return refuse(state, 'hard');
   } else if (job === 'tunnel' || job === 'slant') {
+    if (!canCut(state, b, job)) return refuse(state, 'hard');
     b.state = job; b.t = 0; b.baked = false;
   } else {
     giveBuild(state, b);
@@ -654,11 +705,12 @@ function headingSomewhere(state, b) {
     if (!b.glide && b.fall + y - b.y > FATAL) return false;
     y = Math.floor(y + 0.5);
   }
-  for (let n = 0; n < DOOR_LOOK; n++) {
+  // in half units, about a walker's own stride: a whole unit can step over an edge that the walker cannot get past
+  for (let n = 0; n < DOOR_LOOK * 2; n++) {
     if (Math.abs(x - door.x) < 4 && Math.abs(y - door.y) < 12) return true;
     const k = groundKey(x, y);
     if (!state.seen.has(k) && !state.seen.has(k - 1000) && !state.seen.has(k + 1000)) return true;
-    const nx = x + dir;
+    const nx = x + dir * 0.5;
     let up = 0, turn = (nx < backLimit && dir < 0) || blockedBy(state, b, x, y, nx, dir) !== null;
     if (!turn) {
       for (let k = 1; k <= STEP; k++) if (isSolid(state, nx, y - k + 0.5)) up = k;

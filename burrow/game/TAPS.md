@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.2, 2026-12-30)
+# Critter Escape: how taps and prompts work (version 2.3, 2026-12-30)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -102,6 +102,18 @@ must do and a test must check. If the page and this file disagree, this file is 
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
 - A5. The speed button does not change the demo. The demo plays at its own pace.
 - A6. The levels come in this order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow.
+- A7 (2.3). The way back to the games site. It shows only when the page is on the live games site (the page's host
+  name ends with `github.io`) or the address has `home=1`. Anywhere else none of it shows and the page is exactly as in 2.2.
+  It is a quiet button with the words "All games" (not "Home": the house mark in the top bar already means lemmings
+  home), in three places and nowhere else: on the start card after "Show me"; on the pause bar after the slow-time
+  switch; on the end card after its other buttons. It is never in the top bar or the play area (A4), and never on the
+  stuck card, the leave card or the watching bar. It goes to the games home page, one folder up from the game (`../`),
+  in the top window. From the start card and the end card it goes at once. From the pause bar it asks first when a job
+  has been given in this game and the level is not over (the same test as A3): the leave card "Leave this game?" with
+  "Leave" (goes) and "Keep playing" (back to the paused game, pause bar still showing); otherwise it goes at once.
+  Each button is at least 44 pixels high and flashes when pressed (P1). At 360 by 640 the start card and the end card
+  still fit without scrolling, and the pause bar may run to a second line but never covers the top bar's buttons or the
+  job bar (P4).
 
 ## Speed, pause and buttons
 
@@ -122,6 +134,20 @@ must do and a test must check. If the page and this file disagree, this file is 
 - R1. A Dig, Tunnel or Slant that could remove nothing at all where the lemming stands (it is on ice or stone, or faces
   it) is refused and not spent. The line says "Ice and stone cannot be dug." A job that removes something and then
   meets ice or stone is spent, as before.
+
+## Rules that change with 2.4 (in `engine/rules.js`; NOT in the 2.3 build)
+
+- R2. A stair is a floor, never a wall. The pieces a builder lays hold up a lemming that walks or lands on top of them,
+  and a walker steps up onto them as onto any small step. They never turn a walker round and never box one in: a walker
+  that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
+  So a wrong-way Build can never wall the band in. Dig, Tunnel and Slant remove stair pieces as before. Earth, snow, ice
+  and stone behave as before.
+- R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
+  before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
+  tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
+  "No wall ahead to tunnel." If the first wall ahead is ice or stone, R1 stands ("Ice and stone cannot be dug.").
+- R4. A Slant that breaks into open space finishes cleanly. It never stops on a crust thinner than one step (9 units):
+  it breaks through, and the lemming falls or walks on as the ground allows.
 
 ## Loading
 
@@ -151,6 +177,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 - T5. `G.speed` is 1, 2 or 4 (P2). `G.slowOn` is true or false (the setting of J6). `G.slowed` is true while J6 is slowing
   time. `#fast` shows the text `1×`, `2×` or `4×`. `#pauseBar` (with `#resume` and `#slowSwitch`) shows while paused.
   A button that has just been pressed carries the class `pressed` for about 0.2 seconds (P1).
+- T6 (2.3). The three "All games" buttons are `#homeCard`, `#homePause` and `#homeEnd`. When A7 does not show them they
+  are absent or `hidden`. A press on one adds one answer `{kind: 'button', id}` like any button. With `?qa=1` the page
+  does not leave: it sets `G.wentHome` to the full address it would have gone to. Without `?qa=1` it really goes.
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
   beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
@@ -158,6 +187,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Changes
 
+- 2.3 (30 Dec), for the live games site: A7 and T6, a way back to the games home page ("All games" on the start card,
+  the pause bar and the end card). The installed home-screen app has no Back button, so without it the game was a dead
+  end. Nothing else changes from 2.2.
 - 2.2 (30 Dec), from James's first play of the rebuilt page: "I seem to select a job for them, then tap the lemming, then they
   slow down, and then I seem to have to tap again", "part of the fun is the chaos", "there needs to be a button to speed the
   gameplay up". J2 no longer puts a job away; J6 is a brief half-speed after a job button tap only, and can be switched off;
@@ -172,3 +204,7 @@ must do and a test must check. If the page and this file disagree, this file is 
   (b) the level arrows wrap round at the first and last level. (c) A tap on a card's shade is answered `ignored`; T2 should say so.
   (d) Job buttons while the leave card is up are answered `button` and do nothing. (e) A Dig given on ice is taken and spent,
   with the line "Ice and stone cannot be dug.": it should be refused without spending the job.
+
+- Open since 2.2 (the page helper's note, 30 Dec): a job now always stays in hand, so there is no way to put it down. A tap meant
+  for a guard, while a walker passes over it, gives that walker the job (L1). Decide for the next version: a way to put a job
+  down (for example a tap on the lit button held for a moment), or guards taking the tap first when they are under the finger.

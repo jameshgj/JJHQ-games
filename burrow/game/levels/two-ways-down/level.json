@@ -1,0 +1,49 @@
+{
+  "size": {
+    "w": 480,
+    "h": 1040
+  },
+  "pictureWidth": 1075,
+  "seed": 1,
+  "text": {
+    "kicker": "Level 3",
+    "name": "Two Ways Down",
+    "title": "Critter Escape: Two Ways Down",
+    "label": "Two Ways Down: a cutaway of snow over soil with small lemmings",
+    "start": "The door is far below, and there are not enough seeds for all. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": "Look under your feet. Dig only where the next floor is close.",
+    "fact": ""
+  },
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "guard": 0,
+    "dig": 4,
+    "tunnel": 2,
+    "slant": 0,
+    "climb": 0,
+    "glide": 2,
+    "build": 0
+  },
+  "spawn": {
+    "first": 0.6,
+    "every": 1.5,
+    "x": 62,
+    "y": 300,
+    "dir": 1
+  },
+  "door": {
+    "x": 95,
+    "y": 720
+  },
+  "camera": {
+    "overview": {
+      "x": 240.0,
+      "y": 520.0
+    },
+    "noLemmingY": 300,
+    "lowY": 678,
+    "lowLead": 0
+  }
+}

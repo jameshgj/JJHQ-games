@@ -28,6 +28,9 @@ export const pressJob = (p, job) => press(p, C.jobSel(job));
 export const tapLem = (p, id, off) => act(p, () => C.tapLem(p, id, off));
 export const tapEmpty = (p, prefer) => act(p, async () => { const at = await C.emptyPoint(p, prefer); if (!at) throw new Gone('no empty ground on screen'); await C.tapAt(p, ...at); });
 
+// Dig Down: a walker over the plain snow between the ice, where a Dig is taken (R1 refuses one given on ice)
+export const onSnow = (p, what = 'a walker over the plain snow') => when(p, 'L.find((b) => b.state === "walk" && b.y < 310 && b.x > 245 && b.x < 280)?.id', 90, what, 0.05);
+
 // one job to one lemming, as a player does it
 export async function giveJob(p, job, id) {
   let S = await C.snap(p);
@@ -38,10 +41,20 @@ export async function giveJob(p, job, id) {
   return S.counts[job] < had;
 }
 
+// Nothing in hand. Since 2.2 a job is not put away by tapping it (J2): a button with none left does it (J4).
+export async function emptyHand(p) {
+  let S = await C.snap(p);
+  if (!S.job) return;
+  if (S.chosen) { const at = await C.emptyPoint(p); if (at) { await C.tapAt(p, ...at); await C.step(p, 0); } }
+  const k = C.JOB_KEYS.find((j) => S.counts[j] === 0);
+  if (!k) throw new Gone('no empty job button to clear the hand with');
+  await C.tapSel(p, C.jobSel(k));
+}
+
 // tap a guard twice (once if it is chosen already)
 export async function releaseGuard(p, id) {
   let S = await C.snap(p);
-  if (S.job) await C.tapSel(p, C.jobSel(S.job));
+  if (S.chosen?.id !== id) await emptyHand(p);
   S = await C.snap(p);
   if (S.chosen?.id !== id) await C.tapLem(p, id);
   await C.tapLem(p, id);
@@ -49,14 +62,14 @@ export async function releaseGuard(p, id) {
 }
 
 // play the level's own solution by taps. stop = an expression of G that ends it early. Returns what was done.
-export async function solve(p, name, {stop = 'false', releases = true, limit = 400, onTap, only} = {}) {
+export async function solve(p, name, {stop = 'false', releases = true, limit = 400, onTap, only, inc = 0.1} = {}) {
   await C.loadSolution(p, name);
   if (!releases) await p.evaluate(() => { window.__sol = window.__sol.filter((s) => !s.release); });
   if (only) await p.evaluate((k) => { window.__sol = window.__sol.filter((s) => k.includes(s.key)); }, only);
   const done = [];
   let fails = 0;
   for (;;) {
-    const due = await C.until(p, '(' + stop + ') ? "stop" : ' + C.NEXT_DUE, limit, 0.1);
+    const due = await C.until(p, '(' + stop + ') ? "stop" : ' + C.NEXT_DUE, limit, inc);
     if (due === 'stop' || due === null) break;
     const ok = due.release ? await releaseGuard(p, due.id) : await giveJob(p, due.job, due.id);
     if (ok) { await p.evaluate((k) => { window.__done[k] = true; }, due.key); done.push(due.key); if (onTap) await onTap(due); }

@@ -12,6 +12,7 @@ const CHOSEN = 'Chosen. Pick a job for it.', GUARDLINE = 'Tap the guard again to
 const R = C.REFUSAL;
 const RED = /#ff5a4e|rgba?\(255, ?90, ?78/i;        // the page's "no" ring
 const WATER = /225, ?242, ?246/;       // the splash rings on the pool, which are not anybody's ring
+const ICE = 'Ice and stone cannot be dug.', DIGS = ['dig', 'tunnel', 'slant'];      // R1: a job that could remove nothing is refused
 const env = await C.launch(opt.build);
 const found = new Map();                  // failure key -> {rule, text, seed, level, step, actions, games:Set}
 const totals = {};
@@ -40,10 +41,11 @@ function expectLevel(S, x, y) {
     // G2 comes before L1 and L3: a chosen guard no further than 12 px beyond the nearest is released, job in hand or not
     if (near.some((e) => e.b.id === chosen && e.b.state === 'guard' && e.d <= near[0].d + tie)) { out.add('release:' + chosen); continue; }
     if (S.job) {
-      const c = near.find((e) => e.d <= near[0].d + tie && can(S, e.b, S.job));
-      if (c) out.add('give:' + c.b.id);
-      else if (N.state === 'guard') out.add('guardChosen:' + N.id);          // G1: that is the only answer for a guard
-      else out.add('refuse:' + N.id);
+      const c = near.filter((e) => e.d <= near[0].d + tie && can(S, e.b, S.job));
+      // whether a dig would meet only ice (R1) cannot be told from here: then the refusal, or the next one in reach, may be right
+      for (const e of DIGS.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);
+      if (c.length && DIGS.includes(S.job)) out.add('refuse:' + N.id);
+      if (!c.length) out.add(N.state === 'guard' ? 'guardChosen:' + N.id : 'refuse:' + N.id);          // G1: that is the only answer for a guard
     } else if (N.id === chosen) out.add((N.state === 'guard' ? 'release:' : 'letGo:') + N.id);
     else if (N.state === 'exit') out.add('refuse:' + N.id);
     else if (N.state === 'dead') out.add('empty');
@@ -56,8 +58,8 @@ function expectJob(S, k) {
   const c = S.chosen && S.lems.find((b) => b.id === S.chosen.id), out = new Set();
   if (c) {
     if (S.counts[k] <= 0) { out.add('noneLeft'); out.add('refuse'); }
-    else out.add(can(S, c, k) ? 'give' : 'refuse');          // L4 comes before J1 to J3
-  } else out.add(S.counts[k] <= 0 ? 'noneLeft' : S.job === k ? 'putAway' : 'inHand');
+    else { out.add(can(S, c, k) ? 'give' : 'refuse'); if (DIGS.includes(k)) out.add('refuse'); }          // L4 comes before J1 to J3
+  } else out.add(S.counts[k] <= 0 ? 'noneLeft' : 'inHand');          // J2: the lit button again keeps the job
   return out;
 }
 
@@ -69,7 +71,7 @@ async function game(seed, {replay = false} = {}) {
   const pick = (list) => list[Math.floor(rand() * list.length)], between = (a, b) => a + rand() * (b - a);
   const p = await C.openPage(env, opt.size, {level, dpr: 1, play: false});
   const actions = [], mine = new Set();
-  let S, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
+  let S, slowFrom = null, slowUnsure = false, slowCut = false, newGame = false, step = 0, logged = 0, given = false, ringColors = new Set(), recent = new Map(), result = 'unfinished';
 
   async function fail(rule, text, detail = '') {
     const key = rule + ' ' + text.replace(/-?\d+(\.\d+)?/g, 'N');
@@ -86,9 +88,31 @@ async function game(seed, {replay = false} = {}) {
   }
   const say = (t) => { actions.push(t + (S ? '   (t=' + S.time.toFixed(1) + ')' : '')); if (replay) console.log(' ' + String(actions.length).padStart(3) + ' ' + actions.at(-1)); };
 
+  // ---------------- J6: when the last slowing tap was, in unpaused watch seconds
+  function slowAfter(before, answers, onId, onLevel, reset) {
+    if (reset) { slowFrom = null; slowUnsure = false; slowCut = false; return; }
+    for (const a of answers) {
+      if (a.kind === 'inHand') { slowFrom = S.slowOn ? S.watch : null; slowUnsure = false; slowCut = false; }
+      else if (a.kind === 'give' && onLevel) { slowFrom = null; slowUnsure = false; }
+      else if (a.kind === 'give' && onId === before.job) slowUnsure = slowFrom !== null;      // L4 with the job that is in hand: TAPS.md does not say
+    }
+    if (before.slowOn && !S.slowOn) { slowCut = slowFrom !== null && before.watch - slowFrom < 2; slowFrom = null; slowUnsure = false; }
+    if (!before.slowOn && S.slowOn && slowCut) slowUnsure = true;                              // nor whether a cut slow comes back
+    if (!S.job) { slowFrom = null; slowUnsure = false; }
+  }
+  async function slowCheck() {
+    if (S.auto) { slowFrom = null; return; }
+    if (S.over || S.paused || slowUnsure || (S.dom.card && S.dom.card.kind !== 'stuck')) return;
+    const age = slowFrom === null ? null : S.watch - slowFrom;
+    if (age !== null && Math.abs(age - 2) < 0.06) return;
+    const want = !!(S.slowOn && S.job && age !== null && age < 2);
+    if (S.slowed !== want) { await fail('J6', 'G.slowed is ' + S.slowed + ' where it should be ' + want, 'job ' + S.job + ', slowOn ' + S.slowOn + ', ' + (age === null ? 'no slowing tap standing' : age.toFixed(2) + ' s since the job button')); slowUnsure = true; }
+  }
+
   // ---------------- what must hold after every action
   async function invariants(before, ringList) {
     const A = S;
+    await slowCheck();
     for (const e of p.log.slice(logged)) await fail('ERR', e);
     logged = p.log.length;
     const lit = C.JOB_KEYS.filter((k) => A.dom.tray[k]?.lit), want = A.job ? [A.job] : [];
@@ -98,6 +122,24 @@ async function game(seed, {replay = false} = {}) {
       if (A.counts[k] < 0) await fail('J5', 'a job count is below zero', k + ' ' + A.counts[k]);
     }
     if (A.job && A.counts[A.job] <= 0) await fail('J5', 'a job with none left is in hand', A.job);
+    // J5: nothing puts a job away but the last one given, a button with none left (J4), or a new game
+    if (before && !newGame && before.job && !A.job && A.counts[before.job] > 0 && A.name === before.name && A.time >= before.time && !A.over && !A.auto && !before.over) {
+      const kinds = A.hasAnswers ? (await C.answersFrom(p, before.nAnswers)).map((a) => a.kind) : [];
+      if (!kinds.includes('noneLeft')) await fail('J5', 'a job in hand was put away by something else', before.job + ' was in hand, answers since: ' + (kinds.join() || 'none'));
+    }
+    // T5, P2, P4, J6
+    if (![1, 2, 4].includes(A.speed)) await fail('P2', 'G.speed is not 1, 2 or 4', String(A.speed));
+    else if (A.dom.fast.text !== A.speed + '×' || A.dom.fast.lit !== A.speed > 1) await fail('P2', 'the speed button does not show G.speed', 'G.speed ' + A.speed + ', "' + A.dom.fast.text + '", lit ' + A.dom.fast.lit);
+    if (typeof A.slowOn !== 'boolean' || typeof A.slowed !== 'boolean') await fail('J6', 'G.slowOn or G.slowed is missing', A.slowOn + ' ' + A.slowed);
+    if (A.slowed && (!A.slowOn || !A.job)) await fail('J6', 'time is slowed with the setting Off or nothing in hand', 'slowOn ' + A.slowOn + ', job ' + A.job);
+    if (A.paused && !A.dom.card && !A.over && !A.auto) {
+      if (!A.dom.bar) await fail('P4', 'paused with no pause bar');
+      else {
+        if (!new RegExp('Slow time when I pick a job: ?' + (A.slowOn ? 'On' : 'Off')).test(A.dom.switchText)) await fail('P4', 'the switch does not show the setting', '"' + A.dom.switchText + '", slowOn ' + A.slowOn);
+        if (A.dom.trayRect && A.dom.bar.b > A.dom.trayRect.y) await fail('P4', 'the pause bar covers the job bar');
+      }
+    }
+    if (!A.paused && A.dom.bar) await fail('P4', 'the pause bar is still there with the game running');
     const chosen = A.chosen && A.lems.find((b) => b.id === A.chosen.id);
     if (A.chosen && (!chosen || chosen.state === 'dead' || chosen.state === 'exit')) await fail('L3', 'G.chosen is a lemming that died or went home', JSON.stringify(A.chosen) + ' ' + chosen?.state);
     if (ringList && !A.over && !A.auto) {
@@ -142,12 +184,15 @@ async function game(seed, {replay = false} = {}) {
   async function tap(x, y, label) {
     say(label + ' @' + Math.round(x) + ',' + Math.round(y));
     const before = S, expL = before.view ? expectLevel(before, x, y) : new Set(), sig0 = await C.domSig(p), pic0 = await C.pictureHash(p);
-    await p.evaluate(() => { window.__down = null; });
+    const stillLit = await p.evaluate(() => { window.__down = null; window.__pressed = []; return [...document.querySelectorAll('button.pressed')].map((b) => b.getAttribute('data-job') ?? b.id); });
     await C.tapAt(p, x, y);
+    const flashed = await p.evaluate(() => [...window.__pressed, ...[...document.querySelectorAll('button.pressed')].map((b) => b.getAttribute('data-job') ?? b.id)]);
     const list = await C.rings(p);
     S = await C.snap(p);
     const on = await C.lastHit(p);
-    const reset = S.name !== before.name || S.time < before.time - 0.001;
+    // Start again at time zero makes a new game with neither the name nor the clock to show it
+    const reset = S.name !== before.name || S.time < before.time - 0.001 || (on.what === 'button' && !on.disabled && on.id === 'again' && S.dom.card?.kind !== 'leave');
+    newGame = reset;
     if (reset) { recent.clear(); ringColors = new Set(); }
     let answers = [];
     if (S.hasAnswers) answers = await C.answersFrom(p, reset ? Math.max(0, S.nAnswers - 1) : before.nAnswers);
@@ -155,6 +200,13 @@ async function game(seed, {replay = false} = {}) {
     const a = answers[0], kinds = answers.map((x) => x.kind).join('+') || 'none';
     if (replay) console.log('        -> on ' + (on.id ?? on.what) + ': ' + kinds + ' ' + (a?.id ?? '') + ' | chosen ' + (S.chosen?.id ?? '-') + ', job ' + S.job + ', "' + S.say + '"');
     const counted = on.what === 'level' ? !before.over : on.what === 'button' && !on.disabled;
+    if (on.what === 'button' && !flashed.includes(on.id)) await fail('P1', 'no pressed flash on the button ' + on.id, 'card was ' + (before.dom.card?.kind ?? 'none') + ', t=' + before.time.toFixed(1) + ', paused ' + before.paused);
+    if (!reset && a?.kind === 'choose' && !before.slowed && S.slowed) await fail('J6', 'choosing a lemming slowed time');
+    if (!reset && a?.kind === 'give' && on.what === 'level' && S.slowed) await fail('J6', 'time is still slowed after the job was given');
+    if (!reset && a?.kind === 'inHand' && !S.paused && S.slowed !== S.slowOn) await fail('J6', 'after a job button tap G.slowed should be ' + S.slowOn, 'slowOn ' + S.slowOn + ', slowed ' + S.slowed);
+    slowAfter(before, answers, on.id, on.what === 'level', reset);
+    if (!reset) await controls(before, on);
+    else if (S.slowOn !== before.slowOn) await fail('P4', 'the slow-time setting was not kept into the new game', before.slowOn + ' -> ' + S.slowOn);
     if (S.hasAnswers && !reset && counted && answers.length !== 1) await fail('T2', 'not exactly one answer for a ' + (on.what === 'level' ? 'tap on the level' : 'press of ' + on.id), answers.length + ': ' + kinds);
     if (reset) await restarted(before, on);
     else if (on.what === 'level' && !before.over && a) {
@@ -188,10 +240,23 @@ async function game(seed, {replay = false} = {}) {
       const ripple = a?.kind === 'empty' && S.dom.ripple;
       // a second "no" in the same words: the line already says why (L2's shake itself is checked in scenarios.mjs)
       const saidAlready = (a?.kind === 'refuse' || a?.kind === 'noneLeft') && Object.values(R).includes(S.say);
-      if (!changed && !ripple && !saidAlready) await fail('P1', 'nothing visible changed after a ' + (on.what === 'level' ? 'tap on the level' : 'press of ' + on.id) + ' (' + kinds + ')', 'line "' + S.say + '"');
+      // a second tap in the same instant of the stopped clock: the flash of the first is still showing
+      const stillShowing = on.what === 'button' && stillLit.includes(on.id);
+      if (!changed && !ripple && !saidAlready && !stillShowing) await fail('P1', 'nothing visible changed after a ' + (on.what === 'level' ? 'tap on the level' : 'press of ' + on.id) + ' (' + kinds + ')', 'line "' + S.say + '"');
     }
     if (Object.values(S.counts).join() !== Object.values(before.counts).join() && answers.some((z) => z.kind === 'give')) given = true;
     await invariants(before, list);
+  }
+  // P2, P4: what the speed button, the pause button, Resume and the switch do, and that nothing else does it
+  async function controls(b0, on) {
+    const id = on.what === 'button' && !on.disabled ? on.id : null, kind = b0.dom.card?.kind, free = !b0.auto && !b0.over && (!kind || kind === 'stuck');
+    if (id === 'fast' && free) { const want = {1: 2, 2: 4, 4: 1}[b0.speed]; if (S.speed !== want) await fail('P2', 'a tap on the speed button did not go to the next speed', b0.speed + 'x -> ' + S.speed + 'x, want ' + want + 'x'); }
+    else if (id !== 'fast' && S.speed !== b0.speed && !b0.auto && !S.auto && !(S.speed === 1 && /^(again|prev|next|card[AB]|end\w+)$/.test(id ?? ''))) await fail('P2', 'the speed changed without the speed button', (on.id ?? on.what) + ': ' + b0.speed + ' -> ' + S.speed);
+    if (id === 'slowSwitch') { if (S.slowOn === b0.slowOn) await fail('P4', 'a tap on the switch did not change the setting', 'slowOn ' + S.slowOn); }
+    else if (S.slowOn !== b0.slowOn) await fail('P4', 'the slow-time setting changed without the switch', (on.id ?? on.what) + ': ' + b0.slowOn + ' -> ' + S.slowOn);
+    if (free && id === 'resume' && S.paused) await fail('P4', 'Resume did not go on');
+    if (free && id === 'pause' && S.paused === b0.paused) await fail('P4', 'the pause button did not change between paused and running', 'paused ' + S.paused);
+    if (free && (id === 'slowSwitch' || id === 'fast') && b0.paused !== S.paused) await fail('P4', id + ' changed whether the game is paused', b0.paused + ' -> ' + S.paused);
   }
   function ruleFor(S0, exp) {
     const e = [...exp].join(' ');
@@ -204,7 +269,8 @@ async function game(seed, {replay = false} = {}) {
     if (a.kind === 'give') {
       const d = C.JOB_KEYS.filter((k) => S.counts[k] !== b0.counts[k]);
       if (d.join() !== job || b0.counts[job] - S.counts[job] !== 1) await bad('L1', 'the count of the job given did not fall by one', job + ': ' + b0.counts[job] + ' -> ' + S.counts[job]);
-      const stopped = /cannot be dug|edge of the level/.test(S.say) && lem?.state === 'walk';        // dug at once into ice: the rules stop it
+      const stopped = /edge of the level/.test(S.say) && lem?.state === 'walk';
+      if (DIGS.includes(job) && S.say === ICE && lem?.state === 'walk' && !lem.aim) await bad('R1', 'a ' + job + ' that removed nothing was taken and spent', JSON.stringify(lem));
       const through = ['dig', 'tunnel', 'slant'].includes(job) && lem?.state === 'fall';                 // broke through at once
       const took = stopped || through || lem && (job === 'glide' ? lem.glide : job === 'guard' ? lem.state === 'guard' : lem.state === job || lem.aim === job);
       if (!took) await bad('L1', 'the lemming named did not get the job', job + ', it is ' + JSON.stringify(lem));
@@ -224,6 +290,8 @@ async function game(seed, {replay = false} = {}) {
       if (!r || Math.hypot(r.x + r.w / 2 - at[0], r.y + r.h / 2 - at[1]) > 16) await bad('L6', 'no ripple where the finger was', JSON.stringify(r));
     }
     if (a.kind === 'refuse') {
+      const tried = byButton ? job : b0.job;
+      if (DIGS.includes(tried) && was && can(b0, was, tried) && S.say !== ICE) await bad('R1', 'a dig the lemming could take was refused without the ice line', tried + ', "' + S.say + '"');
       if (S.job !== b0.job) await bad('L2', 'the job in hand changed', b0.job + ' -> ' + S.job);
       if (byButton && S.chosen?.id !== b0.chosen?.id) await bad('L4', 'the lemming did not stay chosen');
       const reason = was && why(b0, was, byButton ? job : b0.job);
@@ -239,21 +307,29 @@ async function game(seed, {replay = false} = {}) {
     const allowed = !given || before.over || before.auto || (on.what === 'button' && ((k === 'leave' && on.id === 'cardA') || (k === 'stuck' && /card[AB]/.test(on.id)) || /^end/.test(on.id) || (/watch/.test(k ?? '') && /card[AB]/.test(on.id)) || (k === 'start' && /card[AB]/.test(on.id))));
     if (!allowed) await fail('A3', 'the level restarted or changed without the leave card, after a job had been given', 'by ' + (on.id ?? on.what) + ', card was ' + k + ', ' + before.name + ' t=' + before.time.toFixed(1) + ' -> ' + S.name + ' t=' + S.time.toFixed(1));
     given = false;
+    if (!S.auto && S.speed !== 1) await fail('P2', 'a new game did not start at 1x', 'speed ' + S.speed);
+    if (!S.auto && S.job) await fail('J5', 'a new game has a job in hand', S.job);
   }
 
   // ---------------- other things a finger does
   async function wait(s) {
     say('wait ' + s.toFixed(1) + ' s');
+    newGame = false;
     const before = S;
     await C.step(p, s);
     const list = await C.rings(p);
     S = await C.snap(p);
     if (!before.paused) for (const [k, v] of recent) recent.set(k, v - s);
+    if (!before.paused && !before.auto && !before.over && !S.over && S.name === before.name && (!before.dom.card || before.dom.card.kind === 'stuck') && [1, 2, 4].includes(before.speed)) {
+      const got = S.time - before.time, full = before.speed * s, low = (before.slowed ? Math.max(0.5 * full, full - before.speed) : full);
+      if (got < low - 0.12 * before.speed || got > full + 0.12 * before.speed) await fail(before.slowed ? 'J6' : 'P2', 'the game clock ran at the wrong rate', s.toFixed(1) + ' s at ' + before.speed + 'x' + (before.slowed ? ', slowed' : '') + ' moved ' + got.toFixed(2) + ' s');
+    }
     if (S.name !== before.name || S.time < before.time) { if (!before.auto) await fail('A3', 'the level restarted by itself while waiting', before.name + ' -> ' + S.name); given = false; }
     await invariants(before, list);
   }
   async function gesture(label, fn) {
     say(label);
+    newGame = false;
     const before = S;
     await fn();
     const list = await C.rings(p);
@@ -289,7 +365,9 @@ async function game(seed, {replay = false} = {}) {
   };
   const jobButton = () => { const some = C.JOB_KEYS.filter((k) => S.counts[k] > 0), r = rand(); return S.job && r < 0.2 ? S.job : some.length && r < 0.82 ? pick(some) : pick(C.JOB_KEYS); };
   const pressJob = (k = jobButton()) => press(C.jobSel(k), 'tap job:' + k);
+  const pauseBar = async () => { const sel = rand() < 0.5 ? '#resume' : '#slowSwitch'; if (!(await press(sel, 'tap ' + sel))) await press('#pause', 'tap #pause'); };
   const topBar = async () => {
+    if (S.paused && S.dom.bar && rand() < 0.65) return pauseBar();
     const r = rand(), id = r < 0.3 ? 'pause' : r < 0.5 ? 'fast' : r < 0.75 ? 'zoom' : r < 0.85 ? 'again' : r < 0.93 ? 'next' : 'prev';
     const level0 = S.name;
     await press('#' + id, 'tap #' + id);
@@ -354,7 +432,7 @@ async function game(seed, {replay = false} = {}) {
     if (!points.length) return wait(0.5);
     say('burst of ' + points.length + ' taps at ' + points.map((q) => q.map(Math.round).join(',')).join('  '));
     const before = S;
-    await p.evaluate(() => { window.__downs = []; const f = (e) => window.__downs.push(e.target.id === 'view' || e.target.id === 'ripple' ? 'level' : e.target.closest('button') ? 'button' : 'other'); window.__df && removeEventListener('pointerdown', window.__df, true); window.__df = f; addEventListener('pointerdown', f, true); });
+    await p.evaluate(() => { window.__downs = []; const f = (e) => window.__downs.push(e.target.id === 'view' || e.target.id === 'ripple' ? 'level' : e.target.closest('button') ? (e.target.closest('button').id === 'again' ? 'again' : 'button') : 'other'); window.__df && removeEventListener('pointerdown', window.__df, true); window.__df = f; addEventListener('pointerdown', f, true); });
     for (const q of points) await C.rawTap(p, ...q);
     await C.settle(p, 60);
     const list = await C.rings(p);
@@ -362,8 +440,10 @@ async function game(seed, {replay = false} = {}) {
     const downs = await p.evaluate(() => window.__downs.splice(0));
     const want = downs.filter((d) => d !== 'other').length;
     const answers = S.hasAnswers ? await C.answersFrom(p, before.nAnswers) : [];
-    const reset = S.name !== before.name || S.time < before.time - 0.001;
+    const reset = S.name !== before.name || S.time < before.time - 0.001 || (downs.includes('again') && S.dom.card?.kind !== 'leave');
+    newGame = reset;
     if (S.hasAnswers && !reset && !before.over && !S.over && !S.dom.card && !before.dom.card && answers.length !== want) await fail('T2', 'a burst of taps did not give one answer each', answers.length + ' for ' + want + ': ' + answers.map((a) => a.kind).join());
+    if (answers.some((a) => a.kind === 'inHand' || a.kind === 'give') || reset) { slowUnsure = !reset; slowFrom = null; }      // the order within a burst cannot be told
     for (const a of answers) { if (a.kind === 'give') given = true; if (['give', 'refuse', 'letGo', 'release'].includes(a.kind)) recent.set(a.id, 2); if (['give', 'refuse'].includes(a.kind) && typeof a.id !== 'number' && before.chosen) recent.set(before.chosen.id, 2); }
     await invariants(before, list);
   }
@@ -384,10 +464,10 @@ async function game(seed, {replay = false} = {}) {
         if (!due) break;
         say('wait until the solution\'s "' + due.key + '" is due');
         if (due.release) {
-          if (S.job) await pressJob(S.job);
+          if (S.job === 'glide') await pressJob('climb');      // G2 works with a job in hand; only a glider would go to the guard instead
           if (S.chosen?.id !== due.id) await tapSomeone(S.lems.find((b) => b.id === due.id), 0);
           await tapSomeone(S.lems.find((b) => b.id === due.id), 0);
-        } else { if (S.job !== due.job) await pressJob(due.job); const b = S.lems.find((z) => z.id === due.id); if (b) await tapSomeone(b, 0); }
+        } else { if (S.job !== due.job || rand() < 0.5) await pressJob(due.job); const b = S.lems.find((z) => z.id === due.id); if (b) await tapSomeone(b, 0); }
         await p.evaluate((key) => { window.__done[key] = true; }, due.key);
       }
     } else await wait(between(1, 16));
@@ -400,6 +480,7 @@ async function game(seed, {replay = false} = {}) {
       if (S.dom.finish && rand() < 0.06) { await press('#finish', 'tap #finish'); continue; }
       const r = rand();
       if (r < 0.19) await pressJob();
+      else if (r < 0.27) { await pressJob(S.job ?? jobButton()); await tapSomeone(); }      // the owner's way: the job, then the lemming, every time
       else if (r < 0.46) await tapSomeone();
       else if (r < 0.53) await somethingElse('between');
       else if (r < 0.61) await somethingElse('empty');
@@ -435,7 +516,7 @@ async function game(seed, {replay = false} = {}) {
       if (S.dom.card?.kind !== 'stuck') await fail('S1', 'left alone: G.stuck with no stuck card', 'card ' + S.dom.card?.kind);
       const g = S.lems.find((b) => b.state === 'guard');
       if (g && rand() < 0.7) {           // a mistake can be recovered from
-        if (S.job) await pressJob(S.job);
+        if (S.job === 'glide') await pressJob('climb');      // G2 works with a job in hand; only a glider would go to the guard instead
         const mine = () => S.lems.find((b) => b.id === g.id);
         for (let k = 0; k < 5 && mine()?.state === 'guard'; k++) {           // a passer-by may take a tap: tap again a moment later
           if (S.chosen?.id !== g.id) await tapSomeone(mine(), -1); else await wait(0.1);

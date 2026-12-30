@@ -1,0 +1,2 @@
+14:27 final run done; 390x844: scenarios 234/234; messy 150 games, 1 flag (J5 seed 129): test fault, fixed, replay clean; no page fault. Clips in clips22/.
+14:27 final run done; 360x640: scenarios 234/234; messy 75 games, 3 flagged games (J5 seed 544 + 1 more, J6 seed 575): test faults, fixed, replay/rerun clean; no page fault.

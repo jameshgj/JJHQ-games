@@ -53,7 +53,9 @@ export async function launch(build) {
 // ------------------------------------------------------------------ what runs inside the page before it does
 
 function HOOKS() {
-  window.__rings = []; window.__canvases = []; window.__clicks = 0; window.__made = [];
+  window.__rings = []; window.__canvases = []; window.__clicks = 0; window.__made = []; window.__pressed = [];
+  // P1: every button that has carried the class `pressed`, by its data-job or id
+  new MutationObserver((list) => { for (const m of list) if (m.target.classList?.contains('pressed') && !/(^| )pressed( |$)/.test(m.oldValue ?? '')) window.__pressed.push(m.target.getAttribute('data-job') ?? m.target.id); }).observe(document, {subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['class']});
   addEventListener('click', () => window.__clicks++, true);
   // where the browser really sent the last finger (its touch adjustment can move a tap a few pixels on to a menu)
   addEventListener('pointerdown', (e) => { window.__down = e.target; }, true);
@@ -135,6 +137,8 @@ export async function startPlaying(p) {
 // ------------------------------------------------------------------ reading the page
 
 export const snap = (p) => p.evaluate(() => {
+  // J6 is judged against the watch seconds stepped while not paused
+  if (typeof window.__qaStep === 'function' && !window.__qaStep.counted) { const f = window.__qaStep; window.__watch ??= 0; window.__qaStep = (s) => { if (!window.__demo.paused) window.__watch += s; return f(s); }; window.__qaStep.counted = true; }
   const G = window.__demo, q = (id) => document.getElementById(id);
   const vis = (e) => { if (!e) return false; for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) return false; } const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
   const text = (e) => (vis(e) ? e.innerText.replace(/\s+/g, ' ').trim() : '');
@@ -149,11 +153,11 @@ export const snap = (p) => p.evaluate(() => {
   const card = q('card'), end = q('end');
   const lineShown = !!G.say && (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); const want = String(G.say).replace(/\s+/g, ' ').trim(); for (let e; (e = w.nextNode());) if (e.children.length < 4 && e.textContent.replace(/\s+/g, ' ').trim().includes(want) && vis(e)) return true; return false; })();
   return {
-    name: G.level.text.name, time: G.time, home: G.home, lost: G.lost, spawned: G.spawned, total: G.level.total, need: G.level.need,
+    watch: window.__watch ?? 0, name: G.level.text.name, time: G.time, home: G.home, lost: G.lost, spawned: G.spawned, total: G.level.total, need: G.level.need,
     size: {w: G.level.size.w, h: G.level.size.h}, backLimit: G.level.backLimit ?? 0,
     over: !!G.over, endReason: G.endReason ?? null, auto: !!G.auto, paused: !!G.paused, job: G.job ?? null,
     chosen: G.chosen ? {id: G.chosen.id, at: G.chosen.at} : null, say: G.say ?? '', card: G.card?.kind ?? null, hasCard: 'card' in G,
-    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, speed: G.speed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
+    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, speed: G.speed, slowOn: G.slowOn, slowed: G.slowed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
     counts: {...G.counts}, hasAnswers: Array.isArray(G.answers), nAnswers: Array.isArray(G.answers) ? G.answers.length : 0,
     lems: G.lems.filter((b) => b.alive).map((b) => ({id: b.id, x: b.x, y: b.y, dir: b.dir, state: b.state, glide: !!b.glide, aim: b.aim?.job ?? null, sent: b.sent ?? null})),
     view: v ? {z: v.z, x0: v.x0, y0: v.y0, dpr: v.dpr, left: V.left, top: V.top} : null,
@@ -161,7 +165,7 @@ export const snap = (p) => p.evaluate(() => {
     dom: {
       card: vis(card) ? {kind: card.getAttribute('data-kind'), text: text(card), cardText: text(q('cardText')), a: text(q('cardA')), b: text(q('cardB')), rect: rect(card)} : null,
       end: vis(end) ? {title: text(q('endTitle')), text: text(q('endText')), all: text(end), again: text(q('endAgain')), watch: text(q('endWatch')), next: text(q('endNext'))} : null,
-      finish: rect(q('finish')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
+      finish: rect(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), slowSwitch: rect(q('slowSwitch')), switchText: text(q('slowSwitch')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
       chips: ['top', 'chips'].map((i) => text(q(i))).join(' '), homeText: text(q('cHome')), outText: text(q('cOut')), timeText: text(q('cTime')),
       lineShown
     }

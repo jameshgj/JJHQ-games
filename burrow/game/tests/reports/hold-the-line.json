@@ -1,0 +1,272 @@
+{
+ "level": "hold-the-line",
+ "seed": 1,
+ "need": 8,
+ "total": 10,
+ "designer": {
+  "won": true,
+  "allHome": true,
+  "releases": 1,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
+  "lost": 0,
+  "time": 34.767,
+  "jobsUsed": 2,
+  "jobs": "guard + build",
+  "problems": [],
+  "simMjsWins": true
+ },
+ "reactionNeeded": 0,
+ "noInput": {
+  "won": false,
+  "home": 0,
+  "lost": 3,
+  "ended": true,
+  "time": 7.133
+ },
+ "lateTaps": {
+  "onTopOf": 0,
+  "delays": [
+   0.25,
+   0.5,
+   1,
+   2,
+   3,
+   5
+  ],
+  "actions": [
+   {
+    "key": "build",
+    "job": "build",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     false,
+     false
+    ],
+    "safe": 2,
+    "longest": 2,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     0,
+     0
+    ],
+    "safeAll": 2
+   },
+   {
+    "key": "guard",
+    "job": "guard",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     false
+    ],
+    "safe": 3,
+    "longest": 3,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     4
+    ],
+    "safeAll": 3
+   },
+   {
+    "key": "release",
+    "job": "release",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   }
+  ],
+  "tightest": "build"
+ },
+ "sloppy": [
+  {
+   "D": 0.5,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  },
+  {
+   "D": 1,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  },
+  {
+   "D": 2,
+   "runs": 200,
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
+  }
+ ],
+ "search": {
+  "sims": 1000,
+  "winningRuns": 59,
+  "mostHome": 9,
+  "fewerThanDesigner": false,
+  "jobSets": [
+   "guard + build",
+   "build x2",
+   "guard + build x2",
+   "guard x2 + build x2"
+  ],
+  "cheapest": {
+   "jobs": "guard + build",
+   "home": 8,
+   "time": 26.367,
+   "actions": [
+    {
+     "t": 3.6,
+     "step": 108,
+     "id": 0,
+     "job": "build"
+    },
+    {
+     "t": 14.63,
+     "step": 439,
+     "id": 2,
+     "job": "guard"
+    }
+   ]
+  },
+  "wins": [
+   {
+    "jobs": "guard + build",
+    "home": 8,
+    "time": 26.367,
+    "actions": [
+     {
+      "t": 3.6,
+      "step": 108,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 14.63,
+      "step": 439,
+      "id": 2,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "build x2",
+    "home": 8,
+    "time": 30.6,
+    "actions": [
+     {
+      "t": 3.6,
+      "step": 108,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 15.17,
+      "step": 455,
+      "id": 2,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + build x2",
+    "home": 8,
+    "time": 25.433,
+    "actions": [
+     {
+      "t": 3.53,
+      "step": 106,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 10.13,
+      "step": 304,
+      "id": 1,
+      "job": "build"
+     },
+     {
+      "t": 14.07,
+      "step": 422,
+      "id": 2,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "guard x2 + build x2",
+    "home": 8,
+    "time": 28.167,
+    "actions": [
+     {
+      "t": 3.6,
+      "step": 108,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 8.53,
+      "step": 256,
+      "id": 4,
+      "job": "build"
+     },
+     {
+      "t": 9.37,
+      "step": 281,
+      "id": 1,
+      "job": "guard"
+     },
+     {
+      "t": 22.73,
+      "step": 682,
+      "id": 7,
+      "job": "guard"
+     }
+    ]
+   }
+  ]
+ },
+ "summary": "cheapest known win 2 jobs (guard + build); tightest tap build 2 s; passed at D=1: 100%, all home 100%"
+}
