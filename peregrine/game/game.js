@@ -107,7 +107,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
 
 function reset(){ setWorld(!!G.fly);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.toastT=0;G.note=null;G.busyT=-9;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
-  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:G.fly?CRUISE:A,ta:G.fly?CRUISE:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,dr:0,md:0,dl:0,dive:false,air:undefined,cu:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0,qx:0,qa:0,pxX:0,pxY:0,pxV:0});G.encI=G.enc=G.took=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null;LUMP.clear();if(G.fly)G.hero.z=baseAt(TS())+CRUISE; }
+  Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:G.fly?CRUISE:A,ta:G.fly?CRUISE:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,dr:0,md:0,dl:0,dive:false,air:undefined,cu:0,cx:null,thumb:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0,qx:0,qa:0,pxX:0,pxY:0,pxV:0});G.encI=G.enc=G.took=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null;LUMP.clear();if(G.fly)G.hero.z=baseAt(TS())+CRUISE; }
 
 // ------------------------------------------------------------------ effects
 function flash(x,y,z,size,grow,life,kind,r,g,b,gain,world){G.fl.push({x,y,z,size,grow,t:0,life,kind,r,g,b,gain,world:!!world,roll:R(0,90)});}
@@ -685,10 +685,19 @@ function baseAt(s){ if(RIDE.s0!==G.s0||!RIDE.h)rideLine();const u=clamp((s-RIDE.
 // Flying low is the normal case: the ship starts CRUISE metres above that line, about 5 m of air under the belly, and may stay there.
 const CRUISE=5;
 const lowAt=(x,s)=>Math.min(-1,relief(x,s)-baseAt(s)-3);                                            // the lowest the thumb can ask for: a little under the ground that is really there
-function flyDrag(dx,dz){ const h=G.hero;h.tx=clamp(clamp(h.tx+dx,h.x-55,h.x+55),-XL,XL);h.ta=clamp(clamp(h.ta+dz,h.a-30,h.a+30),lowAt(h.x,TS()),ceilAt(TS())); }
+// ---- Round 5: the thumb moves an aim mark, and the ship follows it.  The mark T lies on a plane AT.far metres ahead; the thumb moves it pixel for pixel.  The ship's place and the mark are one pair of numbers seen twice:
+// the ship goes AT.k of the mark's way aside from the line the camera looks along, and AT.k of its way up from cruising height, and points its nose at it.  (One pixel is .8 m out there; were the ship to go the whole way, 45 pixels of thumb would take it from wall to wall.)
+// Everything is measured from the middle of the canyon, which carries ship and mark along through its bends: a thumb held still flies along the canyon.
+const AT={far:260,near:90,k:.3,edge:30,vx:300,up:150},ruled=()=>!!(G.fly&&VIEWS[G.view]&&VIEWS[G.view].n);
+const lookTan=s=>Math.tan(clamp(Math.atan2(canyonAt(s+75).c-canyonAt(s-VIEWS[G.view].d).c,75+VIEWS[G.view].d),-.349,.349));                                                          // the way flyCam5 looks
+function aimT(){ const h=G.hero,s=TS(),v=VIEWS[G.view];return {x:canyonAt(s-v.d).c+(AT.far+v.d)*lookTan(s)+(h.tx-canyonAt(s).c)/AT.k,y:AT.far,z:baseAt(s)+CRUISE+(h.ta-CRUISE)/AT.k}; }
+function aimGain(){ const v=VIEWS[G.view],m=2*Math.tan(v.fov*.0087266)/H*(AT.far+v.d)*Math.cos(v.pitch*.01745)*AT.k;return [m/(1-v.out*AT.k),m/(1-v.rise*AT.k)/Math.cos(v.pitch*.01745)**2]; }       // metres of ship to a pixel of thumb, with what the camera's own following takes back
+const aimLim=s=>{const q=canyonAt(s),p=(W/2-AT.edge*W/390)*aimGain()[0];return q.D>.5?Math.min(p,q.w-9):p;};                                                                               // as far aside as the picture and the walls allow: the wingtips stay 2.4 m off the edge of the floor
+function flyDrag(dx,dz){ const h=G.hero;if(ruled()){const c=canyonAt(TS()).c,m=aimLim(TS());h.thumb=1;h.tx=c+clamp(h.tx-c+dx,-m,m);h.ta=clamp(h.ta+dz,lowAt(h.x,TS()),ceilAt(TS()));return;}h.tx=clamp(clamp(h.tx+dx,h.x-55,h.x+55),-XL,XL);h.ta=clamp(clamp(h.ta+dz,h.a-30,h.a+30),lowAt(h.x,TS()),ceilAt(TS())); }
 // How far the ship goes for the thumb: metres to a pixel (of a 390-wide screen).  Slow drags are as fine as they ever were, to thread a gap; a fast one goes further, so that one stroke of the thumb crosses the canyon.
 const THUMB={fine:.16,far:.27,from:260,to:800};                                                      // pixels a second at which it begins to reach further, and where it stops
 function thumbMove(dt){ const h=G.hero,v=Math.hypot(h.pxX||0,h.pxY||0)/dt;h.pxV=(h.pxV||0)+(v-(h.pxV||0))*near1(dt,.03);
+  if(ruled()){if(h.pxX||h.pxY){const g=aimGain(),u=W/390;flyDrag(h.pxX*u*g[0],h.pxY*u*g[1]);h.pxX=h.pxY=0;}else if(h.thumb)flyDrag(0,0);return;}
   if(h.pxX||h.pxY){const g=THUMB.fine+(THUMB.far-THUMB.fine)*smooth(THUMB.from,THUMB.to,h.pxV);flyDrag(h.pxX*g,h.pxY*g*.9);h.pxX=h.pxY=0;} }
 function shipPose(){ const h=G.hero,m=SHIP;m.x=h.x;m.y=h.y;m.z=h.z;m.roll=h.roll;m.pitch=h.pitch+TRIM;m.yaw=h.yaw+TRIM*Math.sin(h.roll*.01745);return m; }     // one attitude for the picture, the guns and what touches rock
 // Points on the craft, from its mesh (metres: right, ahead, up).  Parts: N nose, B body, E engines and tail, L and R wings.
@@ -751,12 +760,13 @@ const RIDGE={r:2000,step:6,n:20,clear:3.5,lead:.36},LUMP=new Map();
 function lumpAt(x,j){ const u=x/4,i=Math.floor(u),f=u-i,g=i=>{const k=(i+100)*8192+j+400;let v=LUMP.get(k);if(v===undefined){if(LUMP.size>9000)LUMP.clear();LUMP.set(k,v=lumps(i*4,j*RIDGE.step));}return v;};return g(i)*(1-f)+g(i+1)*f; }
 function crest(x,s){ const c=Math.round(s/RIDGE.step);let m=-99;for(let j=c-RIDGE.n;j<=c+RIDGE.n;j++){const d=s-j*RIDGE.step;m=Math.max(m,lumpAt(x,j)-d*d/(2*RIDGE.r));}return m; }
 function flyMove(dt,s){ const h=G.hero,P=G.parts,q=smooth(50,80,Math.abs(h.roll)),ctl=h.stun>0?.4:1;               // q: how much of the lift has gone sideways
+  const ru=ruled();if(ru){const c=canyonAt(s).c,d=c-(h.cx==null?c:h.cx);h.cx=c;if(Math.abs(d)<2){h.x+=d;h.tx+=d;if(h.px!==undefined){h.px+=d;h.sx+=d;h.lx+=d;}}}                                      // carried along with the bends
   h.stun-=dt;h.invL-=dt;h.invR-=dt;h.invH-=dt;h.invE-=dt;h.tx=clamp(h.tx,-XL,XL);h.ta=clamp(h.ta,lowAt(h.x,s),ceilAt(s));
   if(h.px===undefined||Math.abs(h.x-h.px)>.5||Math.abs(h.a-h.pa)>.5){h.sx=h.lx=h.tx;h.sa=h.la=h.ta;h.vd=h.vx;h.ax=0;}                                    // put somewhere else (a test, a new run): nothing to smooth from
   const sa0=h.sa;h.lx=play(h.lx,h.tx,SLACK);h.la=play(h.la,h.ta,SLACK);h.qx=stiff(h.qx,h.lx-h.x,dt);h.sx+=(h.lx-h.sx)*near1(dt,.045-.037*h.qx);h.sa+=(h.la-h.sa)*near1(dt,.045-.037*h.qa);
-  const wx=(STIFF.rest+(STIFF.go-STIFF.rest)*h.qx)*ctl;
+  const rest=ru?15:STIFF.rest,wx=(rest+(STIFF.go-rest)*h.qx)*ctl;
   h.dn=(h.dn||0)*Math.exp(-dt/.6)+Math.max(0,sa0-h.sa);                                                      // metres the thumb has asked to go down in about the last half second: a dive that is meant
-  const vm=(G.fast?1.25:1)*STIFF.vx*(1-.4*q),vd=clamp((h.sx-h.x)*wx*(.5+.09*h.qx),-vm,vm),v0=h.vx;h.vx+=(vd-h.vx)*near1(dt,.5/wx);
+  const vm=(G.fast?1.25:1)*(ru?AT.vx:STIFF.vx)*(1-.4*q),vd=clamp((h.sx-h.x)*wx*(.5+.09*h.qx),-vm,vm),v0=h.vx;h.vx+=(vd-h.vx)*near1(dt,.5/wx);
   // low down it rides the crest line, and higher the more it banks, because a wing hangs down; a second finger down low makes it hop first, to have room for a wing under it.  A dive that is meant goes through
   h.dr=(h.dr||0)+((sa0-h.sa)/dt-(h.dr||0))*near1(dt,.15);const far=s+SCROLL*RIDGE.lead,top=crest(h.x+clamp(h.vx,-VX,VX)*.3,far)-baseAt(far),cz=top+(G.edge?9.1:RIDGE.clear+3.2*Math.min(1,Math.abs(h.vd)/VX)),u0=h.sa-cz,low=(1-smooth(-.6,.6,h.sa-top))*(1-smooth(CRUISE-2,CRUISE-.8,h.sa));
   const high=h.air>9||h.dl>0;h.md=high?low*smooth(2.2,5,h.dn):0;h.dl=Math.max((h.dl||0)-dt,h.dn>(high?3.6:9)||(h.dive&&h.dr>.3)?(h.air>9?.9:.12):0);h.dive=low>.5&&h.dl>0;                  // meant: the thumb asks quickly for a height among the tops of the lumps and below cruising, and it lasts as long as the thumb keeps going down, and .9 s more if it began well up; a stab of the thumb at cruising height is caught.  Dropping to cruising height is no dive
@@ -764,8 +774,8 @@ function flyMove(dt,s){ const h=G.hero,P=G.parts,q=smooth(50,80,Math.abs(h.roll)
   // the cushion, for what the crest line did not see coming: the lift pushes back when a lump would pass closer than about 2 m
   let up=-99;const zb=baseAt(s),z0=zb+h.a;for(let d=0;d<=63;d+=9){const g=lumps(h.x+h.vx*d/SCROLL,s+d)+2.5-baseAt(s+d)-h.a;up=Math.max(up,g/(g>0?.28+d/SCROLL:Math.max(.1,d/SCROLL-.4)));}      // a lump well below does not slow a descent: that can be stopped in a third of a second
   h.cu=(h.cu||0)+(clamp(up,-75,16)-(h.cu||0))*near1(dt,.10);
-  h.qa=stiff(h.qa,(want-h.a)*1.5,dt);const wz=STIFF.rest+(STIFF.go-STIFF.rest)*h.qa;
-  let az=clamp((want-h.a)*wz*(.5+.09*h.qa),STIFF.down,[STIFF.up,26,13][P.E]);
+  h.qa=stiff(h.qa,(want-h.a)*1.5,dt);const wz=rest+(STIFF.go-rest)*h.qa;
+  let az=clamp((want-h.a)*wz*(.5+.09*h.qa),ru?-AT.up:STIFF.down,[ru?AT.up:STIFF.up,26,13][P.E]);
   const j0=Math.floor(s/6),x1=h.x+h.vx*.12,ahead=n=>{let m=-99;for(let j=0;j<=n;j++)m=Math.max(m,lumpAt(h.x,j0+j),lumpAt(x1,j0+j));return m;},under=ahead(2),air=zb+h.a-under;h.air=h.air===undefined||Math.abs(air-h.air)>20?air:h.air+(air-h.air)*near1(dt,.06);
   az=Math.max(az,-(h.dive?4:2.5)-2.1*Math.max(0,zb+h.a-ahead(5)-.6-(G.edge?0:5.5*Math.abs(Math.sin(h.roll*.01745)))));                                                               // the nearer the ground the slower it can sink, so there is always time to pull up
 if(h.cu>az)az+=(h.cu-az)*soft;
@@ -779,7 +789,8 @@ if(h.cu>az)az+=(h.cu-az)*soft;
   h.vd+=(clamp(vd,-VX,VX)-h.vd)*near1(dt,.05);h.ax+=(clamp((h.vx-v0)/dt,-300,300)-h.ax)*near1(dt,.05);
   const bk=(1.05*h.vd+.15*h.ax)/VX,hang=Math.asin(clamp((h.air-(G.edge?1.5:2.3))/6.6,.2,1))*57.2958,r1=G.edge?90*G.edge:62*Math.tanh(bk-.04*Math.tanh(bk/.04)),rt=G.edge&&Math.abs(h.roll)>60?r1:clamp(r1,-hang,hang),w=9.7+4*h.qx,st=h.rr>0?P.R:P.L,lim=[380,130,80][st],off=h.roll-rt,j=h.rr+w*off,r0=h.rr;
   h.rr=clamp((h.rr-w*j*dt)*Math.exp(-w*dt),-lim,lim);h.roll+=((h.rr+r0)*.5+h.rk*9)*dt;h.rk*=Math.exp(-dt/.12);                                                      // a spring that never overshoots, solved exactly
-  h.pitch+=(clamp(h.va*.9*h.va*h.va/(h.va*h.va+64),-20,20)*(1-.7*q)-h.pitch)*near1(dt,.14);h.yaw+=(clamp(h.vx*.4,-15,15)+h.yk-h.yaw)*near1(dt,.10);h.yk*=Math.exp(-dt/.3);
+  if(ru){const T=aimT();h.pitch+=(clamp(Math.atan2(T.z-h.z,AT.far)*57.2958,-9,24)*(1-.7*q)-h.pitch)*near1(dt,.07);h.yaw+=(clamp(Math.atan2(T.x-h.x,AT.far)*57.2958,-30,30)+h.yk-h.yaw)*near1(dt,.06);h.yk*=Math.exp(-dt/.3);}
+  else{h.pitch+=(clamp(h.va*.9*h.va*h.va/(h.va*h.va+64),-20,20)*(1-.7*q)-h.pitch)*near1(dt,.14);h.yaw+=(clamp(h.vx*.4,-15,15)+h.yk-h.yaw)*near1(dt,.10);h.yk*=Math.exp(-dt/.3);}
   h.bank=clamp(h.roll,-60,60);h.vy=0;h.y=0; }
 // What the eye needs to know about the ground: the gap under the belly, and whether the ship will touch it within about a second as it is going now
 const BELLY=.6;
@@ -833,14 +844,15 @@ function heading(){ const h=G.hero,y=h.yaw*.01745,p=h.pitch*.01745;return [Math.
 // The targeting computer.  It watches a zone ahead of the nose, AIM degrees wide.  The scout nearest the middle of it is taken: the brackets close (AIM.get seconds), a tone sounds, and from then on each gun is laid on where that scout will be
 // when the bolt arrives.  Bolts fly dead straight; only the guns turn.  The lock outlives the zone by AIM.hold seconds and then passes on.  With nothing locked the guns point where the nose points, and there is no help at all.
 const AIM={nose:.5,wide:38,az:12,lo:-8,hi:16,near:14,far:450,get:.2,slow:.35,hold:.5,rock:250};                       // nose: how much of the nose's swing the zone follows.  wide: but never more than this many metres to a side, so that far off you must still line up.  Degrees to each side, below and above.  near, far: metres.  get, slow: seconds to lock in the middle, and what is added at the edge.  hold: seconds.  rock: metres
-const inPic=(dx,y,dz)=>{const h=G.hero;return [Math.atan2(dx,y)*57.2958-h.yaw*AIM.nose,Math.atan2(dz,Math.hypot(dx,y))*57.2958-h.pitch*AIM.nose];};      // degrees right of the nose and above it
+const aimLine=()=>{const h=G.hero,T=aimT();return [Math.atan2(T.x-h.x,AT.far)*57.2958,Math.atan2(T.z-h.z,Math.hypot(T.x-h.x,AT.far))*57.2958];};
+const inPic=(dx,y,dz)=>{const h=G.hero;if(ruled()){const l=aimLine();return [Math.atan2(dx,y)*57.2958-l[0],Math.atan2(dz,Math.hypot(dx,y))*57.2958-l[1]];}return [Math.atan2(dx,y)*57.2958-h.yaw*AIM.nose,Math.atan2(dz,Math.hypot(dx,y))*57.2958-h.pitch*AIM.nose];};      // degrees right of the nose and above it
 const lockRing=(a,b)=>Math.hypot(a/AIM.az,(b-(AIM.hi+AIM.lo)/2)/((AIM.hi-AIM.lo)/2));                                   // 0 in the middle of the zone, 1 at its edge: an oval
 function inSight(e){ if(e.losT>G.t-.07&&e.losT<=G.t)return e.los;const h=G.hero,s=TS(),dy=e.s-s,n=Math.ceil(Math.abs(dy)/11);e.losT=G.t;e.los=true;for(let i=1;i<n;i++){const u=i/n;if(floorH(h.x+(e.x-h.x)*u,s+dy*u)>h.z+(e.z-h.z)*u){e.los=false;break;}}return e.los; }      // rock in between hides it
 function aimLock(dt){ const h=G.hero,s=TS();if(!G.lk||G.lk.t>G.t)G.lk={e:null,c:0,out:0,on:false,rock:null,rt:0};const L=G.lk;L.t=G.t;if(!FOE3.help){L.e=L.rock=null;L.on=false;return;}
   const fits=e=>{const dx=e.x-h.x,y=e.s-s,dz=e.z-h.z;if(e.hp<=0||y<AIM.near||Math.hypot(dx,y,dz)>AIM.far)return 9;const [a,b]=inPic(dx,y,dz);const q=Math.max(lockRing(a,b),Math.abs(a)*.01745*y/AIM.wide);return q<=1&&inSight(e)?q:9;};
   if(L.e){ const in_=fits(L.e)<9;L.out=in_?0:L.out+dt;if(L.e.hp<=0||!G.fo.includes(L.e)||L.e.s-s<AIM.near||!L.on&&!in_||L.out>AIM.hold){L.e=null;L.on=false;} }
   if(!L.e){ let w=9;for(const e of G.fo){const q=fits(e);if(q<w){w=q;L.e=e;}}L.c=L.out=0; }
-  if(L.e&&!L.on&&(L.c+=dt/(AIM.get+AIM.slow*Math.min(1,fits(L.e))**2))>=1){L.on=true;L.c=0;Snd.track();}else if(L.on)L.c+=dt;
+  if(L.e&&!L.on&&(L.c+=dt/(ruled()?.15+.15*Math.min(1,fits(L.e))**2:AIM.get+AIM.slow*Math.min(1,fits(L.e))**2))>=1){L.on=true;L.c=0;Snd.track();}else if(L.on)L.c+=dt;
   // guns on lock: with no scout held, the nearest standing block that the ship itself is going to meet
   if(L.on||G.guns!=='lock'){L.rock=null;L.rt=0;return;}if((L.rt-=dt)>0&&L.rock)return;L.rt=.1;const was=L.rock;L.rock=null;let bd=AIM.rock;
   for(const k of STACKS){ const r=k[2]+2;if(k[5]||k[7]===undefined||k[0]<s+4||k[0]-r-s>bd||Math.abs(k[7]-h.x)>r+30)continue;                                       // its real shape, felt along the ship's own path and as wide as the ship
@@ -850,7 +862,7 @@ function aimLock(dt){ const h=G.hero,s=TS();if(!G.lk||G.lk.t>G.t)G.lk={e:null,c:
 // where the guns are laid: the spot, seen from the ship as it flies, that the target will have reached when a bolt from here does.  The scout's own pull counts for the first four tenths of a second
 function aimSpot(){ const L=G.lk,h=G.hero;if(!L)return null;if(L.rock&&!L.on)return [L.rock.x,L.rock.s-TS(),L.rock.z];if(!L.on)return null;const e=L.e,y=e.s-TS();let T=y/420,P;
   for(let i=0;i<4;i++){const a=.5*Math.min(T,.4)*Math.min(T,.4);P=[e.x+e.v[0]*T+e.a[0]*a,y+(e.v[1]+CARRY-SCROLL*G.spd)*T+e.a[1]*a,e.z+e.v[2]*T+e.a[2]*a];T=Math.hypot(P[0]-h.x,P[1]-3,P[2]-h.z)/420;}return P; }
-function flyGuns(dt){ aimLock(dt);const h=G.hero,f0=heading(),spot=aimSpot(),d=G.pow>=2?2:1,fire=(lx,ly,a)=>{const w=E.meshAt(SHIP,lx,ly,0),c=Math.cos(a||0),n=Math.sin(a||0),f=spot?v3.unit(v3.sub(spot,w)):f0;G.sh.push({x:w[0],y:w[1],z:w[2],x0:w[0],y0:w[1],z0:w[2],ux:f[0]*c+f[1]*n,uy:f[1]*c-f[0]*n,uz:f[2],d,r:0,far:spot?AIM.far+20:230});G.fired++;flash(w[0],w[1]+.3,w[2],1.5+.4*d,0,.05,2,.45,.85,1,2.2);};
+function flyGuns(dt){ aimLock(dt);const h=G.hero,f0=heading(),spot=aimSpot(),far=!spot&&ruled()?(T=>[T.x,T.y,T.z])(aimT()):null,d=G.pow>=2?2:1,fire=(lx,ly,a)=>{const w=E.meshAt(SHIP,lx,ly,0),c=Math.cos(a||0),n=Math.sin(a||0),f=spot||far?v3.unit(v3.sub(spot||far,w)):f0;G.sh.push({x:w[0],y:w[1],z:w[2],x0:w[0],y0:w[1],z0:w[2],ux:f[0]*c+f[1]*n,uy:f[1]*c-f[0]*n,uz:f[2],d,r:0,far:spot?AIM.far+20:far?330:230});G.fired++;flash(w[0],w[1]+.3,w[2],1.5+.4*d,0,.05,2,.45,.85,1,2.2);};
   h.fireL-=dt;h.fireR-=dt;h.fire-=dt;if(!G.firing&&!G.auto||G.guns==='lock'&&!spot)return;const T=G.rapid?.075:.12;let any=false;
   for(const [k,sd] of [['L',-1],['R',1]])if(G.parts[k]<2&&h['fire'+k]<=0){h['fire'+k]=T*(G.parts[k]?2:1);fire(sd*2.75,3.4);if(G.pow>=4)fire(sd*2.75,3.4,sd*.12);any=true;}      // a damaged wing's gun: half rate. A lost wing's: silent
   if(G.pow>=3&&h.fire<=0){h.fire=T;fire(0,7);any=true;}
@@ -1032,7 +1044,7 @@ function foeMark(x,k,font,ls,e,q,dist,said){ const L=G.lk,mine=L&&L.e===e,on=min
   const r0=clamp(7200/q[2],9,60)*k*.72,r=Math.max(r0,(mine?15:8)*k)*(mine&&!on?1+1.7*(1-clamp(L.c,0,1)):1),px=q[0],py=q[1];x.textAlign='center';
   const edge=(w,col)=>{x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=w+1.8*k;corners(x,px,py,r,r*.5);x.strokeStyle=col;x.lineWidth=w;corners(x,px,py,r,r*.5);};
   if(!mine&&dist>AIM.far){ const d=6*k;x.beginPath();x.moveTo(px,py-d);x.lineTo(px+d,py);x.lineTo(px,py+d);x.lineTo(px-d,py);x.closePath();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=3.2*k;x.stroke();x.strokeStyle='rgba('+FOEC+',1)';x.lineWidth=1.6*k;x.stroke(); }
-  else edge((mine?2.6:1.5)*k,hit?'#fff':mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},${home?.5:.9})`);
+  else if(!(mine&&ruled()))edge((mine?2.6:1.5)*k,hit?'#fff':mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},${home?.5:.9})`);
   if(on){ const w=Math.max(r*2,30*k),f=clamp(e.hp/FOE3.hp,0,1),yy=py+r+5*k,bx=clamp(px,w/2+4*k,W-w/2-4*k);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(bx-w/2-1*k,yy-1*k,w+2*k,5*k);x.fillStyle=f<=.5?'rgba(255,190,70,1)':`rgba(${LOCKC},1)`;x.fillRect(bx-w/2,yy,w*f,3*k); }
   if(G.t-(e.missT==null?-9:e.missT)<.22){ const a=e.missA,R1=r*1.35+3*k;x.strokeStyle='rgba(140,220,255,1)';x.lineWidth=2.4*k;x.beginPath();x.arc(px,py,R1,-a-.32,-a+.32);x.stroke(); }
   if(!home&&dist>130||on){ x.fillStyle='rgba(0,0,0,.55)';x.font=font(700,on?12:11);ls(.3);const s_=dist+' m',[tx,yy]=keepIn(x,s_,px,py+r+(on?21:15)*k,12*k,k);if(said.some(u=>Math.abs(u[0]-tx)<48*k&&Math.abs(u[1]-yy)<16*k))return;said.push([tx,yy]);            // two in line: the held one, or the nearer, says how far
@@ -1309,6 +1321,16 @@ function drawHud(){
   x.shadowColor='transparent';
 }
 
+// The two aim marks, always there: a ring at T, and small brackets 90 m ahead on the line from the nose to it, so the line of fire can be seen.  While the computer takes a target the ring slides onto the place where the bolts will meet it, and turns green
+function aimMarks(x,k){ const h=G.hero,L=G.lk,T=aimT(),sp=L&&(L.on||L.rock)?aimSpot():null,to=sp||(L&&L.e?[L.e.x,L.e.s-TS(),L.e.z]:null),want=sp?1:L&&L.e?.35*clamp(L.c,0,1):0,dt=clamp(G.t-(h.rt||0),0,.1);h.rt=G.t;h.rk5=(h.rk5||0)+(want-(h.rk5||0))*near1(dt,.05);
+  const p=E.project(T.x,T.y,T.z),b=to&&E.project(...to),f=h.rk5,X=b&&b[2]>4?p[0]+(b[0]-p[0])*f:p[0],Y=b&&b[2]>4?p[1]+(b[1]-p[1])*f:p[1],R=W*.045,on=!!sp,A_=on&&b&&b[2]>4?[X,Y]:p;h.ring=[X,Y];
+  const u=AT.near/AT.far,n=E.project(h.x+(T.x-h.x)*u,AT.near,h.z+(T.z-h.z)*u),r=W*.028,col=on?`rgba(${LOCKC},1)`:'rgba(160,225,255,.95)';x.shadowColor='transparent';x.lineCap='butt';
+  const go=()=>{x.beginPath();x.arc(X,Y,R,0,6.2832);x.moveTo(X-1.4*k,Y);x.lineTo(X+1.4*k,Y);for(const [a,c] of [[1,0],[0,1],[-1,0],[0,-1]]){x.moveTo(X+a*R,Y+c*R);x.lineTo(X+a*(R+5*k),Y+c*(R+5*k));}x.stroke();};
+  x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=(on?4:3.2)*k;go();x.strokeStyle=col;x.lineWidth=(on?2.2:1.4)*k;go();
+  if(on){x.globalAlpha=.55;x.setLineDash([3*k,4*k]);x.lineWidth=1.2*k;const dx=X-p[0],dy=Y-p[1],d=Math.hypot(dx,dy);if(d>R+6*k){x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(X-dx/d*R,Y-dy/d*R);x.stroke();}x.setLineDash([]);x.globalAlpha=1;}
+  if(n[2]>4){x.strokeStyle='rgba(0,0,0,.4)';x.lineWidth=2.8*k;corners(x,n[0],n[1],r,r*.6);x.strokeStyle=col;x.globalAlpha=.85;x.lineWidth=1.3*k;corners(x,n[0],n[1],r,r*.6);x.globalAlpha=1;}
+  if(L&&L.rock&&on){x.fillStyle=col;x.textAlign='center';x.font=`700 ${11*k}px Inter,system-ui,sans-serif`;const t='ROCK  '+Math.round(Math.max(0,L.rock.s-TS()))+' m';x.fillText(t,...keepIn(x,t,X,Y+R+16*k,11*k,k));} }
+
 // ------------------------------------------------------------------ HUD of the chase flight
 // The damage picture: the ship from above in four parts. Sound: pale fill. Damaged: amber. Lost: an empty red dashed outline.
 const PIC={H:[[0,7],[.9,5.4],[1.3,3.4],[2.4,1.6],[2.4,-3.6],[-2.4,-3.6],[-2.4,1.6],[-1.3,3.4],[-.9,5.4]],R:[[2.9,3.2],[3.5,1.3],[5.2,-.3],[6.6,-2.2],[6.6,-4.3],[5.2,-3.6],[2.9,-3.4]],E:[[-2.3,-4.1],[2.3,-4.1],[2,-5.8],[.9,-5.3],[0,-6.1],[-.9,-5.3],[-2,-5.8]]};
@@ -1328,8 +1350,9 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
     x.fillStyle=ink(.94);x.font=font(500,12);ls(.2);x.fillText(on?'You sink while you are on edge':'Hold a second finger on the '+roll+', or go round',W/2,by+38*k);
     if(p[2]>0&&d>6){ const hh=clamp(9*(b1[0]-b0[0])/9.2,10*k,150*k),l=5*k+hh*.12;x.strokeStyle=on?'rgba(120,255,170,.9)':'rgba(255,214,120,.95)';x.lineWidth=2*k;for(const [q,sd] of [[b0,1],[b1,-1]]){x.beginPath();x.moveTo(q[0]+sd*l,p[1]-hh);x.lineTo(q[0],p[1]-hh);x.lineTo(q[0],p[1]+hh*.8);x.lineTo(q[0]+sd*l,p[1]+hh*.8);x.stroke();} } }
   hudMirror(x,k,font,ls);hudFoes(x,k,font,ink,ls);
-  // gun mark: where the bolts are going
-  if(h.alive){ const f=heading(),L=G.lk,lk=L&&(L.on||L.rock),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130),s0=TS();x.shadowColor='transparent';
+  if(h.alive&&ruled())aimMarks(x,k);
+  // gun mark: where the bolts are going (the older views)
+  else if(h.alive){ const f=heading(),L=G.lk,lk=L&&(L.on||L.rock),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130),s0=TS();x.shadowColor='transparent';
     // the edge of the zone, faint, while there is something in front to be brought into it
     if(L&&!L.on&&FOE3.help&&G.fo.some(e=>!DONE[e.st]&&e.s-s0>AIM.near&&e.s-s0<AIM.far+90)){ const wy=h.yaw*AIM.nose,wp=h.pitch*AIM.nose,mid=(AIM.hi+AIM.lo)/2,hh=(AIM.hi-AIM.lo)/2;x.strokeStyle=`rgba(${LOCKC},.42)`;x.lineWidth=1.5*k;
       for(let c=0;c<4;c++){x.beginPath();for(let i=0;i<=6;i++){const a=(c+.5)*1.5708+(i-3)*.1,az=(wy+AIM.az*Math.cos(a))*.01745,el=(wp+mid+hh*Math.sin(a))*.01745,q=E.project(h.x+Math.sin(az)*Math.cos(el)*180,Math.cos(az)*Math.cos(el)*180,h.z+Math.sin(el)*180);if(q[2]>0)i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();} }
@@ -1470,6 +1493,6 @@ window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;}
 // which canyon: 'deep', or anything else for the one in the build.  The next __fly() builds it
 const setCanyon=n=>{DEEP.on=n==='deep';LEVEL=DEEP.on?7800:5480;Object.assign(SUN,DEEP.on?DEEP.sun:SUN0);S.fill=DEEP.on?DEEP.fill:1;CQ.clear();TRK.dirty=true;TRK.H=null;if(REL.u)turnRelief();for(const g of GATES)g.x=bigCanyon(g.s).c+g.off;const b=G.big;G.big=null;setWorld(b);setEnc();return DEEP.on?'deep':'today';};
 window.__canyon=setCanyon;
-window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3,AIM};window.__spawn=spawn;window.__terrain={pit,rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt,DEEP,ceilAt};window.__rear=RV;window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
+window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3,AIM};window.__spawn=spawn;window.__aim={T:aimT,gain:aimGain,lim:aimLim,AT,look:lookTan,on:ruled,ring:()=>G.hero.ring,px:()=>{const T=aimT();return E.project(T.x,T.y,T.z);}};window.__terrain={pit,rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt,DEEP,ceilAt};window.__rear=RV;window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
