@@ -7,6 +7,10 @@
 - Targets: "bottles on a wall" at least, with ideally instant feedback on a hit (30 Dec).
 - Agreed test: about 20 real shots filmed at 60 fps in a dim room, HY300-class projector running Whale OS.
 - About half a second of lag "doesn't look too bad" (30 Dec, from the mock-up). He wants targets whose reaction suits the lag; his own idea: a critter that wobbles, then falls.
+- Focus on foam darts for now (30 Dec). Interested in a real app for kids later; it would need its own name.
+
+## Parked for a later version (30 Dec)
+Wii remote as the gun: James has a Wii he could fetch. A Mayflash DolphinBar turns the remote into a USB mouse, and the trigger is a left click, so the mock-up should work with it as it is. Try the bar in the projector's own USB port with its browser first (untested); otherwise a laptop by HDMI. Laser options looked at: most toy "laser" guns are infrared with no visible dot; the visible ones found are pistol trainers for adults.
 
 ## Found
 - The live detector marks the biggest change, not the impact, and rejects many falling darts as shadows. Simulated Elite darts at 60 fps: 66% registered, 26% within 21 cm.
