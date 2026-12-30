@@ -1074,7 +1074,9 @@ addEventListener('contextmenu',e=>e.preventDefault());
 
 function layout(){ const vw=innerWidth,vh=innerHeight;H=vh;W=Math.round(Math.min(vw,vh*.62));wrap.style.width=W+'px';
   DPR=Math.min(window.devicePixelRatio||1,window.__hudMax||3);hudC.width=Math.round(W*DPR);hudC.height=Math.round(H*DPR);
+  if(!hudBlur)hudBlur=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');Object.defineProperty(hx,'shadowBlur',window.__hudSharp?{configurable:true,get:()=>0,set(){}}:hudBlur);
   if(E)E.resize(W,H,scale); }
+let hudBlur=null;
 addEventListener('resize',layout);
 
 let last=0,slow=0;
