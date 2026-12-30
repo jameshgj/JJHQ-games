@@ -1218,6 +1218,7 @@ function draw(){
 
 // ------------------------------------------------------------------ HUD (canvas; thin instrument lines, real numbers)
 function drawHud(){
+  $('pause').style.visibility=G.mode==='play'&&G.hero.alive?'':'hidden';                             // not while the ship breaks up, nor with the card
   const x=hx,k=W/390;x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,W,H);
   if(G.mode==='title'||G.mode==='load')return;
   const font=(w,s)=>`${w} ${Math.round(s*k*10)/10}px Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`,ink=a=>`rgba(255,255,255,${a})`;
@@ -1375,7 +1376,7 @@ $('again').addEventListener('click',()=>{Snd.init();Snd.resume();start();});
 // a test shortcut: start just before the skull arrives, armed about as you would be by then
 function toBoss(){ Snd.init();Snd.resume();start('raised');const t=56.4;G.t=t;G.scroll=G.s0+t*SCROLL;while(G.evI<G.ev.length&&G.ev[G.evI].t<=t)G.evI++;G.pow=3;G.rapid=true; }
 $('toBoss').addEventListener('click',toBoss);$('toBoss2').addEventListener('click',toBoss);
-$('pause').addEventListener('click',()=>{if(G.hero.alive)pause(true);});                                                       // while the ship breaks up the button is hidden (loop) and does nothing; a hidden page still pauses
+$('pause').addEventListener('click',()=>{if(G.hero.alive)pause(true);});                                                       // while the ship breaks up the button is hidden (drawHud) and does nothing; a hidden page still pauses
 $('resume').addEventListener('click',()=>pause(false));
 $('restart').addEventListener('click',()=>{Snd.resume();start();});
 $('sound').addEventListener('click',()=>{Snd.mute(!Snd.muted);Music.mute(Snd.muted);$('sound').textContent='SOUND: '+(Snd.muted?'OFF':'ON');});
@@ -1394,7 +1395,7 @@ let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
   if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
-  if(G.mode==='play'){keyMove(dt);update(dt);$('pause').style.visibility=G.hero.alive?'':'hidden';}
+  if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){G.scroll+=SCROLL*dt;G.t+=dt;for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
   const o=+$('hurt').style.opacity||0;if(o>0)$('hurt').style.opacity=Math.max(0,o-dt*2.2);
   if(P.asks&&G.mode==='title'){ const f=G.fly,v=G.view;G.fly=true;G.view='chase';P.time(draw);G.fly=f;G.view=v; }            // the flight scene, timed; the title's own picture is drawn over it before anything reaches the screen
