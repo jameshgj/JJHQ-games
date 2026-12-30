@@ -11,12 +11,12 @@ const CAM={h:A+41,x:0,y:-57,pitch:-19.2,fov:55,roll:0,yaw:0};
 // 'chase' is the one in the build: close and low, as in the picture picked on 29 December.  #view=A, B or C in the address flies the older ones (B was the build until then).
 // m: the share of the screen's width kept clear on each side of the ship, whatever it does (keepWhole).  dn: how far under the middle of the picture the ship may sit, degrees.
 // fov is the angle from top to bottom; across, in a 390 by 844 picture, 98 is 56 degrees and 75 is 39.
-// 'chase' is round 5's: farther back, wide and low, so that the ship is about 28% of the picture across and never lies over what it aims at (flyCam5; out, rise: the share of the ship's way aside and up that the camera goes along with).
-// #view=R5L and #view=R5T: the same from lower down, and from higher up with the ship lower in the picture.  #view=R4: round 4's camera at round 4's speed.
-const VIEWS={chase:{n:1,d:45,up:14,pitch:-8,fov:98,az:66,near:3,m:.03,out:.4,rise:.3},chaseR5L:{n:1,d:45,up:10.5,pitch:-8,fov:98,az:66,near:3,m:.03,out:.4,rise:.3},chaseR5T:{n:1,d:45,up:30,pitch:-13,fov:88,az:62,near:4,m:.03,out:.4,rise:.3},
+// 'chase' is round 5's, called LEVEL on the pause panel: farther back, wide and low, looking almost level, so that the ship is about 30% of the picture across, a little under the middle, and never lies over what it aims at (flyCam5; out, rise: the share of the ship's way aside and up that the camera goes along with).
+// chaseHIGH is the other one the player can choose there: from higher up, the ship lower in the picture.  #view=LEVEL or HIGH in the address wins over the choice.  #view=R4: round 4's camera at round 4's speed.
+const VIEWS={chase:{n:1,d:49.5,up:9.8,pitch:-1,fov:90.5,az:64,near:3,m:.03,out:.4,rise:.3},chaseHIGH:{n:1,d:45,up:30,pitch:-13,fov:88,az:62,near:4,m:.03,out:.4,rise:.3},
   chaseR4:{d:24.3,up:9.9,pitch:-10.8,fov:75,az:52,near:2,low:0,rush:4,lean:.12,m:.05,dn:13},chaseB:{d:34,up:7,pitch:2.5,fov:80,az:52,near:2.5,low:.45,rush:6,lean:.12},chaseA:{d:52,up:14,pitch:-6,fov:76,az:38,near:4,low:0,rush:0,lean:.12},chaseC:{d:25,up:4.6,pitch:4.5,fov:86,az:56,near:2,low:.4,rush:6,lean:.12},shoulder:{d:42,up:19,pitch:-13,fov:64,az:32}};
 const SUN={az:-145,el:30},SUN0={az:-145,el:30},EARTH={az:3.2,el:4.0,r:1.25};
-const BX=12.6,BY0=-14,BY1=150,SCROLL=/view=R4/.test(location.hash)?72:125,CARRY=SCROLL-72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
+const BX=12.6,BY0=-14,BY1=150,SCROLL=/view=R4/.test(location.hash)?72:+(/speed=(\d+)/.exec(location.hash)||[0,125])[1],CARRY=SCROLL-72;                 // BX: the autopilot's lane. BY: how far back and forward you may fly. Ground speed m/s
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 let rnd=Math.random;
 function seedRng(a){rnd=function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -120,7 +120,7 @@ function tell(key,text,any){ if(G.told[key]||G.fly&&G.note&&(any||G.note.on))ret
 function quiet(s){ return !G.fo.some(e=>Math.abs(e.s-s)<400)&&!(DEEP.on?DEEP.runs.some(r=>r[3]==='squeeze'&&s>r[0]&&s<r[1]):PINCH.some(p=>Math.abs(s-p)<110))&&!G.hint&&!G.dmg&&G.t-Math.max(G.busyT,...Object.values(G.partT).filter(t=>t<=G.t))>=2; }
 function notes(dt,s){ const n=G.note;if(!n)return;n.t+=dt;const q=quiet(s);
   if(n.on){if(G.toast!==n.text||G.toastT<=0)G.note=null;else if(!q)G.toastT=Math.min(G.toastT,.5);return;}
-  if(q&&!G.cap&&!(G.toastT>0)&&!ENC.slice(G.encI).some(e=>s<e.by&&s>e.s-(e.kind==='rear'?3:1.7)*SCROLL)&&!GATES.some(g=>!g.done&&g.s-g.len/2-s<290+3*SCROLL)){n.on=true;toast(n.text,5);}else if(n.t>15){G.note=null;if(n.any)G.told[n.key]=0;} }
+  if(q&&!G.cap&&!(G.toastT>0)&&!ENC.slice(G.encI).some(e=>s<e.by&&s>e.s-(e.kind==='rear'?3:1.7)*SCROLL)&&!GATES.some(g=>!g.done&&g.s-g.len/2-s<290*SCROLL/72+3*SCROLL)){n.on=true;toast(n.text,5);}else if(n.t>15){G.note=null;if(n.any)G.told[n.key]=0;} }
 // a hit in vacuum: no fireball and no smoke. A flash, a thin fast shell of gas, fragments that keep going and fall slowly.
 function boom(x,y,z,s){
   flash(x,y,z,9*s,10,.26,2,1,.82,.52,3.6);
@@ -686,12 +686,12 @@ function baseAt(s){ if(RIDE.s0!==G.s0||!RIDE.h)rideLine();const u=clamp((s-RIDE.
 const CRUISE=5;
 const lowAt=(x,s)=>Math.min(-1,relief(x,s)-baseAt(s)-3);                                            // the lowest the thumb can ask for: a little under the ground that is really there
 // ---- Round 5: the thumb moves an aim mark, and the ship follows it.  The mark T lies on a plane AT.far metres ahead; the thumb moves it pixel for pixel.  The ship's place and the mark are one pair of numbers seen twice:
-// the ship goes AT.k of the mark's way aside from the line the camera looks along, and AT.k of its way up from cruising height, and points its nose at it.  (One pixel is .8 m out there; were the ship to go the whole way, 45 pixels of thumb would take it from wall to wall.)
+// the ship goes AT.kx of the mark's way aside from the line the camera looks along, and AT.kz of its way up from cruising height (as much as keeps the mark clear above the ship at every height), and points its nose at it.  (One pixel is .8 m out there; were the ship to go the whole way, 45 pixels of thumb would take it from wall to wall.)
 // Everything is measured from the middle of the canyon, which carries ship and mark along through its bends: a thumb held still flies along the canyon.
-const AT={far:260,near:90,k:.3,edge:30,vx:300,up:150},ruled=()=>!!(G.fly&&VIEWS[G.view]&&VIEWS[G.view].n);
+const AT={far:260,near:90,kx:.27,kz:.2,edge:30,vx:300,up:150},ruled=()=>!!(G.fly&&VIEWS[G.view]&&VIEWS[G.view].n);
 const lookTan=s=>Math.tan(clamp(Math.atan2(canyonAt(s+75).c-canyonAt(s-VIEWS[G.view].d).c,75+VIEWS[G.view].d),-.349,.349));                                                          // the way flyCam5 looks
-function aimT(){ const h=G.hero,s=TS(),v=VIEWS[G.view];return {x:canyonAt(s-v.d).c+(AT.far+v.d)*lookTan(s)+(h.tx-canyonAt(s).c)/AT.k,y:AT.far,z:baseAt(s)+CRUISE+(h.ta-CRUISE)/AT.k}; }
-function aimGain(){ const v=VIEWS[G.view],m=2*Math.tan(v.fov*.0087266)/H*(AT.far+v.d)*Math.cos(v.pitch*.01745)*AT.k;return [m/(1-v.out*AT.k),m/(1-v.rise*AT.k)/Math.cos(v.pitch*.01745)**2]; }       // metres of ship to a pixel of thumb, with what the camera's own following takes back
+function aimT(){ const h=G.hero,s=TS(),v=VIEWS[G.view];return {x:canyonAt(s-v.d).c+(AT.far+v.d)*lookTan(s)+(h.tx-canyonAt(s).c)/AT.kx,y:AT.far,z:baseAt(s)+CRUISE+(h.ta-CRUISE)/AT.kz}; }
+function aimGain(){ const v=VIEWS[G.view],m=2*Math.tan(v.fov*.0087266)/H*(AT.far+v.d)*Math.cos(v.pitch*.01745);return [m*AT.kx/(1-v.out*AT.kx),m*AT.kz/(1-v.rise*AT.kz)*(1-.0037*Math.abs(v.pitch))]; }       // metres of ship to a pixel of thumb, with what the camera's own following takes back
 const aimLim=s=>{const q=canyonAt(s),p=(W/2-AT.edge*W/390)*aimGain()[0];return q.D>.5?Math.min(p,q.w-9):p;};                                                                               // as far aside as the picture and the walls allow: the wingtips stay 2.4 m off the edge of the floor
 function flyDrag(dx,dz){ const h=G.hero;if(ruled()){const c=canyonAt(TS()).c,m=aimLim(TS());h.thumb=1;h.tx=c+clamp(h.tx-c+dx,-m,m);h.ta=clamp(h.ta+dz,lowAt(h.x,TS()),ceilAt(TS()));return;}h.tx=clamp(clamp(h.tx+dx,h.x-55,h.x+55),-XL,XL);h.ta=clamp(clamp(h.ta+dz,h.a-30,h.a+30),lowAt(h.x,TS()),ceilAt(TS())); }
 // How far the ship goes for the thumb: metres to a pixel (of a 390-wide screen).  Slow drags are as fine as they ever were, to thread a gap; a fast one goes further, so that one stroke of the thumb crosses the canyon.
@@ -827,7 +827,7 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
     if(h.alive){ shipPose();groundSense(dt,s);flyGuns(dt);flyRocks();vents(dt);
       cue(s>GATES[1].s-290&&s<LEVEL-200?'fight':canyonAt(s).D>.4?'canyon':'open');
       for(const g of GATES){ const d=g.s-g.len/2-s;
-        if(!g.said&&d<290){g.said=1;G.hint={g,t:0};Snd.warn();}
+        if(!g.said&&d<290*SCROLL/72){g.said=1;G.hint={g,t:0};Snd.warn();}
         if(g.said&&!g.done&&s>g.s){g.done=1;if(Math.abs(h.x-g.x)<6&&h.a<g.h-10&&Math.abs(h.roll)>55){G.score+=1000;pop(h.x,h.y,h.z+5,'THREADED +1000',true);Snd.pick();}} } } }
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);G.over=Math.max(0,G.over-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2)G.dmg=null;if(G.hint)G.hint.t+=dt;
   if(G.hint&&s>G.hint.g.s+G.hint.g.len/2)G.hint=null;
@@ -894,9 +894,9 @@ function deepPilot(s,dt){ const h=G.hero,lvl=baseAt(s)+10;G.edge=0;h.ta=22+7*Mat
   const o0=s<30?0:h.ln||0,want=clamp(o0+16*Math.cos(G.t*.8)*dt,-26,26);let o=want;if(bad(want)){o=null;for(let k=.75;k<60&&o===null;k+=.75){if(!bad(want-k))o=want-k;else if(!bad(want+k))o=want+k;}if(o===null)o=0;}
   h.ln=o0+clamp(o-o0,-30*dt,30*dt);h.tx=clamp(q.c+h.ln,h.x-24,h.x+24); }
 // the autopilot for tests and film: open lane at its height, on its side through the gates
-function botFly(dt){ const h=G.hero,s=TS();let g=null;for(const q of GATES)if(s>q.s-(DEEP.on?150:300)&&s<q.s+q.len/2+7)g=q;
+function botFly(dt){ const h=G.hero,s=TS();let g=null;for(const q of GATES)if(s>q.s-(DEEP.on?150*SCROLL/72:300)&&s<q.s+q.len/2+7)g=q;
   if(DEEP.on&&!g)return deepPilot(s,dt);
-  if(g){ h.tx+=clamp(clamp(g.x-h.tx,-45*dt,45*dt),-9,9);if(!G.edge)h.ta=22;G.edge=s>g.s-g.len/2-70?g.side:0;return; }
+  if(g){ h.tx+=clamp(clamp(g.x-h.tx,-45*dt,45*dt),-9,9);if(!G.edge)h.ta=22;G.edge=s>g.s-g.len/2-70*SCROLL/72?g.side:0;return; }
   G.edge=0;h.ta=24+7*Math.sin(G.t*.7);const tg=h.alive&&!G.fo.some(e=>e.warn)&&G.fo.find(e=>e.st==='jink'&&(G.hunt==null||G.hunt===e.slot));if(tg)h.ta=clamp(tg.z-baseAt(s)-h.va*.0157*(tg.s-s)*.6,12,60);const lvl=baseAt(s)+10,bad=x=>{for(let y=0;y<=210;y+=6)for(const o of [-12,-6,0,6,12])if(floorH(x+o,s+y)>lvl)return true;return false;};
   const w=G.fo.find(e=>e.warn),bk=w&&!G.steady?(w.bk||(w.bk=(q=>{const a=bad(h.x-30),b=bad(h.x+30);return a!==b?(a?1:-1):h.x>q?-1:1;})(canyonAt(s+40).c))):0,c=clamp(h.tx+(bk?bk*44*dt:tg?clamp(tg.x+tg.v[0]*.25-h.vx*.007*(tg.s-s)-h.tx,-30*dt,30*dt):16*Math.cos(G.t*.8)*dt),-XL,XL);let best=c;if(bad(c)){best=null;for(let o=.5;o<70&&best===null;o+=.75){if(c-o>-XL&&!bad(c-o))best=c-o;else if(c+o<XL&&!bad(c+o))best=c+o;}if(best===null)best=canyonAt(s+70).c;}
   h.tx+=clamp(best-h.tx,-26*dt,26*dt); }
@@ -1382,7 +1382,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
 
 // ------------------------------------------------------------------ flow
 function show(id,on){$(id).classList.toggle('on',!!on);}
-function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=(R4|R5L|R5T|[ABC])/.exec(location.hash);G.view=q?'chase'+q[1]:'chase';}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
+function start(mode){ G.fly=mode==='fly'?true:mode==='raised'?false:G.fly;if(G.fly){const q=/view=(R4|LEVEL|HIGH|[ABC])/.exec(location.hash),n=q?q[1]:G.look||'LEVEL';G.view=n==='LEVEL'?'chase':'chase'+n;}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
   Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
@@ -1493,6 +1493,6 @@ window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;}
 // which canyon: 'deep', or anything else for the one in the build.  The next __fly() builds it
 const setCanyon=n=>{DEEP.on=n==='deep';LEVEL=DEEP.on?7800:5480;Object.assign(SUN,DEEP.on?DEEP.sun:SUN0);S.fill=DEEP.on?DEEP.fill:1;CQ.clear();TRK.dirty=true;TRK.H=null;if(REL.u)turnRelief();for(const g of GATES)g.x=bigCanyon(g.s).c+g.off;const b=G.big;G.big=null;setWorld(b);setEnc();return DEEP.on?'deep':'today';};
 window.__canyon=setCanyon;
-window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3,AIM};window.__spawn=spawn;window.__aim={T:aimT,gain:aimGain,lim:aimLim,AT,look:lookTan,on:ruled,ring:()=>G.hero.ring,px:()=>{const T=aimT();return E.project(T.x,T.y,T.z);}};window.__terrain={pit,rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt,DEEP,ceilAt};window.__rear=RV;window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
+window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3,AIM};window.__spawn=spawn;window.__speed=SCROLL;window.__look=n=>{G.look=n;if(G.fly&&G.view&&/^chase(HIGH)?$/.test(G.view)&&!/view=/.test(location.hash)){G.view=n==='HIGH'?'chaseHIGH':'chase';if(G.mode==='play'&&G.paused)turned=true;}};window.__aim={T:aimT,gain:aimGain,lim:aimLim,AT,look:lookTan,on:ruled,ring:()=>G.hero.ring,px:()=>{const T=aimT();return E.project(T.x,T.y,T.z);}};window.__terrain={pit,rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt,DEEP,ceilAt};window.__rear=RV;window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();

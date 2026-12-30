@@ -37,6 +37,7 @@
   .seg button{appearance:none;flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;font-weight:700;font-size:12px;letter-spacing:.1em;padding:0;cursor:pointer}
   .seg button[aria-checked=true]{background:#78ffaa;color:#06140b}
   .segnote{font-size:12px;line-height:1.4;opacity:.8;max-width:290px;min-height:34px;margin:8px 0 0}
+  .segnote+.seg{margin-top:6px}
   .stat{display:flex;gap:26px;margin:16px 0 22px}
   .stat div{font-size:10px;font-weight:600;letter-spacing:.2em;opacity:.7}
   .stat b{display:block;font-size:22px;letter-spacing:.02em;opacity:1;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -75,6 +76,7 @@
     <button class="go" id="resume">RESUME</button>
     <div class="seg" role="radiogroup" aria-label="Guns"><span>GUNS</span><button role="radio" data-guns="always" aria-checked="true">ALWAYS</button><button role="radio" data-guns="lock" aria-checked="false">ON LOCK</button></div>
     <p class="segnote" id="gunsnote"></p>
+    <div class="seg" role="radiogroup" aria-label="View"><span>VIEW</span><button role="radio" data-look="LEVEL" aria-checked="true">LEVEL</button><button role="radio" data-look="HIGH" aria-checked="false">HIGH</button></div>
     <button class="go ghost" id="sound">SOUND: ON</button>
     <button class="go ghost" id="restart">START AGAIN</button>
     <p class="fine" id="perf"></p>
@@ -99,6 +101,11 @@
   function set(v,keep){ G.guns=v==='lock'?'lock':'always';B.forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.guns===G.guns));});document.getElementById('gunsnote').textContent=N[G.guns];if(keep)try{localStorage.setItem('peregrine.guns',G.guns);}catch(e){} }
   var q=/guns=(lock|always)/.exec(location.hash),v=null;try{v=localStorage.getItem('peregrine.guns');}catch(e){}set(q?q[1]:v,false);
   B.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.guns,true);});}); })();
+// Where the camera flies: LEVEL, low behind the ship, or HIGH, looking down on it.  Kept like the guns; #view=LEVEL or #view=HIGH in the address wins over it.
+(function(){ var B=[].slice.call(document.querySelectorAll('[data-look]'));
+  function set(v,keep){ v=v==='HIGH'?'HIGH':'LEVEL';window.__look(v);B.forEach(function(b){b.setAttribute('aria-checked',String(b.dataset.look===v));});if(keep)try{localStorage.setItem('peregrine.view',v);}catch(e){} }
+  var q=/view=(LEVEL|HIGH)/.exec(location.hash),v=null;try{v=localStorage.getItem('peregrine.view');}catch(e){}set(q?q[1]:v,false);
+  B.forEach(function(b){b.addEventListener('click',function(){if(q){q=null;history.replaceState(null,'',location.hash.replace(/&?view=(LEVEL|HIGH)/,'')||'#');}set(b.dataset.look,true);});}); })();
 </script>
 <script>
 // The flight recorder: one small document for each flight, so nobody has to describe how it ran.  Fields and the packed trace: peregrine/tests/read_flights.md.
