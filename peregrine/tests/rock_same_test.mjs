@@ -5,7 +5,7 @@ import {createRequire} from 'module';import {fileURLToPath} from 'url';import pa
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),NEW=path.join(here,'../game');let ok=true;
 const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:1200000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
-const open=async d=>{const p=await b.newPage();await p.goto('file://'+path.resolve(d)+'/index.html');await p.waitForFunction('window.__ready===true',{timeout:240000});await p.evaluate(()=>{__fly(0);});return p;};
+const open=async d=>{const p=await b.newPage();await p.goto('file://'+path.resolve(d)+'/index.html#canyon=today');await p.waitForFunction('window.__ready===true',{timeout:240000});await p.evaluate(()=>{__fly(0);});return p;};
 const grid=p=>p.evaluate(()=>{const T=__terrain,o=[];for(let s=40;s<5900;s+=1)for(let x=-150;x<=150;x+=1)o.push(Math.round((T.trkH(x,s))*50));const a=new Int16Array(o);let t='';const u=new Uint8Array(a.buffer);for(let i=0;i<u.length;i+=32768)t+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(t);});
 const blocks=p=>p.evaluate(()=>__terrain.ROCKS.list.filter(q=>!q.wall).map(q=>[q.kit,q.x,q.s,q.size,q.z0]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]));
 const p=await open(NEW);

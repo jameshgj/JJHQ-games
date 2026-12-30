@@ -775,8 +775,10 @@ function dust(dt,s){ const h=G.hero,D=G.du,low=E.quality&&E.quality.level==='low
   h.duA=(h.duA||0)+dt*k*190*low;while(h.duA>=1){ h.duA--;duN++;if(D.length>=220)continue;const tr=dice(9)>=wide,a=tr?-1.5708+(dice(1)-.5)*.5:dice(1)*6.2832,sd=dice(10)<.5?-1.9:1.9,v=(24+34*dice(2))*(.45+.55*k),r=1+2.2*dice(3),u=dice(6)*dt;                  // u: spread over the frame, so slow frames leave no gaps
     D.push({tr,x:h.x+(tr?sd+(dice(3)-.5)*1.4:Math.cos(a)*r)-h.vx*u,s:s-1.5+Math.sin(a)*r-SCROLL*u,vx:Math.cos(a)*v,vs:Math.sin(a)*v+SCROLL*.22,h:.15,up:v*(.017+.035*dice(4)),t:u,life:.55+.75*dice(5),st:dice(7)<.45,k:k*(.6+.4*dice(8))}); } }
 function drawGround(){ const h=G.hero,s=TS();
-  for(const d of G.du){ const y=d.s-s;if(y<CAM.y+3)continue;const f=d.t/d.life,z=floorH(d.x,d.s)+d.h,w=4+17*Math.sqrt(f),al=d.k*Math.min(1,d.t*14)*(1-f)*(.35+.65*litAt(d.x,d.s)),near=smooth(3,16,y-CAM.y);if(d.tr){E.rib(d.x-d.vx*.09,y-7-10*f,z+.1,d.x,y,z+.15,1.4+2.6*f,1,1.05,.98,.88,.34*al*near);continue;}
-    E.glow(d.x,y,z+w*.05,w,.21,-CAM.roll,4,1.15,1.08,.98,.19*al*near);if(d.k>0&&d.st){const l=.075;E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l,z,d.x,y,z+.1,.16,0,.85,.80,.72,.20*al*near);} } }
+  // each grain sheet is one thin straight ray lying on the ground, along the way it flies: no puffs, because nothing holds dust up where there is no air
+  for(const d of G.du){ const y=d.s-s;if(y<CAM.y+3)continue;const f=d.t/d.life,z=floorH(d.x,d.s)+d.h,al=d.k*Math.min(1,d.t*14)*(1-f)*(.30+.70*litAt(d.x,d.s)),near=smooth(3,14,y-CAM.y),l=(d.st?.05:.11)*(.6+.8*f);
+    if(d.tr)E.rib(d.x-d.vx*.10,y-5-9*f,z+.05,d.x,y,z+.1,(d.st?.16:.42)+.5*f,0,1.05,.98,.88,(d.st?.46:.34)*al*near);
+    else E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l*.5,z,d.x,y,z+.05,(d.st?.12:.30)+.25*f,0,1.02,.96,.86,(d.st?.44:.26)*al*near); } }
 // The mark straight below the ship: four arcs lying on the ground that close in and go from cool to amber to red.  Drawn with the instruments, so dust and glare cannot wash its colour out.
 function groundMark(x,k){ const h=G.hero;if(!h.alive||h.gs===undefined||h.gs>19)return;const s=TS(),g=Math.max(0,h.gs),R0=2.3+2.7*smooth(2,15,g),c=gapCol(g).map(v=>Math.round(255*Math.pow(v,.6))).join(),[gx,gy]=h.gr||[0,0],zc=h.z-BELLY-h.gs+.2,sy=E.project(h.x,0,h.z-BELLY)[1]+2*k,lw=(g<1.3?3.4:g<2.5?2.8:1.8)*k;                                   // a flat ring laid on the slope under the ship; it never crosses the ship itself
   const P=(a,r)=>{const u=Math.cos(a)*r,v=Math.sin(a)*r-.6;return E.project(h.x+u,v,zc+gx*u+gy*(v+.6));};

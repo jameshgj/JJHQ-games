@@ -6,7 +6,7 @@ const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:1200000,
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
 await p.evaluate(()=>{
   const G=__game,h=G.hero,cv=document.getElementById('gl'),T=__terrain,C=__scene.cam,D=Math.PI/180;__engine.frame=()=>{};const kept=[...T.ROCKS.near];window.__rocksBack=()=>{T.ROCKS.near.clear();for(const [k,v] of kept)T.ROCKS.near.set(k,v);};      // some cases below take the loose rock away; those that need it put it back
                           // nothing is drawn: only the game, the camera and the HUD run

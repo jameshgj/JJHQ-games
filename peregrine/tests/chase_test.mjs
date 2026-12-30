@@ -6,7 +6,7 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1,hasTouch:true,isMobile:true});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 const cdp=await p.createCDPSession(),touch=(type,pts)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map((q,i)=>({x:q[0],y:q[1],id:q[2]??i}))});
 const get=()=>p.evaluate(()=>{const G=__game,h=G.hero;return {mode:G.mode,fly:G.fly,t:+G.t.toFixed(2),x:+h.x.toFixed(2),a:+h.a.toFixed(2),ta:+h.ta.toFixed(2),roll:Math.round(h.roll),va:+h.va.toFixed(2),fired:G.fired,edge:G.edge,alive:h.alive};});

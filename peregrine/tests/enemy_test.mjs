@@ -6,7 +6,7 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 // The pilots.  weave: the game's autopilot, which breaks when warned.  steady: the autopilot that ignores the warning.  low, high, early, late: other places for the player to be, so the enemies fly other paths.
 const F=await p.evaluate(()=>{ const G=__game,h=G.hero,T=__terrain,X=__foes,out={},PT=[[0,5.4,0],[0,-5.2,0],[-5.95,0,0],[5.95,0,0],[0,0,1.4],[0,0,-1],[-1.75,-5.2,0],[1.75,-5.2,0]];
