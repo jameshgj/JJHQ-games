@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2, 2026-12-29)
+# Critter Escape: how taps and prompts work (version 2.1, 2026-12-29)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -43,8 +43,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 - L3. With no job in hand, a tap on a lemming chooses it: a ring follows it, and the line says
   "Chosen. Pick a job for it." The choice lasts 6 seconds of unpaused time, or until another is chosen, or
   it is let go (L4, L6), or it dies or goes home.
-- L4. While a lemming is chosen, a tap on a job button gives that job to it at once if it can take it. The job
-  is not left in hand afterwards. If it cannot take it, the line says why and the lemming stays chosen.
+- L4. While a lemming is chosen, a tap on a job button gives that job to it at once if it can take it. This
+  comes before J1 to J3: while a lemming is chosen, job buttons act on it, and whatever job was in hand
+  before stays exactly as it was (nothing new is taken in hand, nothing is put away). If it cannot take it, the line says why and the lemming stays chosen.
   A tap on the chosen lemming again lets go of it (for a guard see G2).
 - L5. A lemming on its way out through the door cannot be chosen or given a job. A tap on it says
   "It is going home."
@@ -56,10 +57,13 @@ must do and a test must check. If the page and this file disagree, this file is 
 ## Guards
 
 - G1. A tap whose nearest lemming is a guard, where L1 gives nothing, chooses the guard: it gets the ring and
-  the line says "Tap the guard again to send it walking." (With Glide in hand and a guard that has no glider,
+  the line says "Tap the guard again to send it walking." That is the only line shown for it, with or without
+  a job in hand: L2's reason and its "no" are not shown for a guard, and the answer is `guardChosen`. (With Glide in hand and a guard that has no glider,
   L1 gives it the glider and it stays a guard.)
 - G2. A tap on a chosen guard releases it. It walks after the band it was holding. The line says "Walking on."
-  This works whether or not a job is in hand.
+  This works whether or not a job is in hand, and it comes before L1 and L3: if the chosen guard is in reach
+  and no more than 12 pixels further from the touch than the nearest lemming of all, the tap releases it,
+  even with a walker standing on top of it.
 - G3. A guard whose ground is dug away falls and walks on (the rules do this; the page draws it).
 - G4. When only guards are left out (`G.guardsOnly`), the line says
   "Only your guard is left. Tap it twice to send it home." and the guards' rings pulse.
@@ -118,8 +122,15 @@ must do and a test must check. If the page and this file disagree, this file is 
   or the button where there is one.
 - T3. `window.__qaStep(seconds)`: with `?qa=1` the page's own clock is stopped. Game time, and the page's own
   timers (J6, L3, the ripple, the flashes), move only when this is called, by that many unpaused seconds, and
-  it draws a frame before it returns. Without `?qa=1` nothing here changes how the page runs.
+  it draws a frame before it returns. The seconds are seconds on the player's watch: the timers count them
+  as they are, and game time moves by less while J6 slows it and by more with Faster on. Without `?qa=1` nothing here changes how the page runs.
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
   beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
   `#again`, `#prev`, `#next`, `#zoom`, `#fast`, and the counters `#cHome`, `#cOut`, `#cTime`.
+
+## Changes
+
+- 2.1 (22:45 on 29 Dec), from the tester's questions: G2 comes before L1 and L3 when the chosen guard is as near as
+  anyone; L4 comes before J1 to J3 while a lemming is chosen and leaves the job in hand alone; G1 shows only its
+  own line; `__qaStep` seconds are seconds on the player's watch.

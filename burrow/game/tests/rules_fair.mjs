@@ -322,5 +322,20 @@ for (const way of [1, -1]) {
   check(e.state === 'dig' && !e.aim, 'deep ice does not move the dig');
 }
 
+// ------------------------------------------------------------------ the starting state
+// Every field the page and the rules read must be set by createGame, each with a usable value. (On 29 Dec 2026 an
+// edit put a comment in the middle of the line and swallowed five of them; 15,000 messy games did not notice.)
+{
+  const s = made([], {}, {text: {start: 'Hello.', allHome: ''}});
+  const want = {time: 0, over: false, spawned: 0, home: 0, lost: 0, job: null, refusal: null, stuck: false, passed: false,
+    guardsOnly: false, endReason: null, say: 'Hello.', lastJob: 0, nudged: false, door: 0, doorHold: 0};
+  for (const [k, v] of Object.entries(want)) check(s[k] === v, 'starting state: ' + k + ' is ' + JSON.stringify(s[k]) + ', expected ' + JSON.stringify(v));
+  for (const k of ['level', 'grid', 'emit', 'random', 'lems', 'counts', 'seen', 'nextSpawn', 'busyAt', 'homeAt', 'newAt', 'stuckCheck'])
+    check(s[k] !== undefined && !(typeof s[k] === 'number' && Number.isNaN(s[k])), 'starting state: ' + k + ' is set');
+  run(s, 2);
+  for (const k of ['time', 'door', 'doorHold', 'lastJob', 'home', 'lost', 'spawned'])
+    check(Number.isFinite(s[k]), 'after two seconds ' + k + ' is still a number (' + s[k] + ')');
+}
+
 console.log(passed + ' checks passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
