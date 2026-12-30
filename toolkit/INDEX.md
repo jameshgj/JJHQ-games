@@ -6,6 +6,7 @@ Scope: every file under `/home/claude/studio/toolkit/`, all subfolders. 72 files
 
 ## What to use for what
 
+- Start here to make any other lifelike animal (written for James's dogs project): `toolkit/HANDOVER-photoreal-animals.md`
 - Render the upright hero character and its job poses as sprites: `toolkit/blend/kin_sprites.sh` (calls `toolkit/blend/lemkin.py`)
 - Render one upright character or a three-style lineup: `toolkit/blend/lemkin.py` (`VIEW=lineup` or `VIEW=sprite POSE=...`)
 - Render the lifelike four-legged walk sprites through one stride: `toolkit/blend/sprites.sh`
