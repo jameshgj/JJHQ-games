@@ -197,7 +197,7 @@ const DEEP={on:!/canyon=today/.test(location.hash),front:905,ceil:55,fill:1.6,su
   runs:[[880,985,60,'mouth'],[1020,1420,80,'wide'],[1465,1625,50,'squeeze'],[1665,2085,80,'wide'],[2125,2345,50,'squeeze'],[2385,2885,80,'wide'],[2925,3165,50,'squeeze'],[3205,3705,80,'wide'],[3745,3945,50,'squeeze'],[3985,4485,80,'wide'],[4525,4685,50,'squeeze'],[4725,5210,82,'wide'],
     [5250,5330,50,'squeeze'],[5370,5700,76,'wide'],[5740,6010,50,'squeeze'],[6050,6200,72,'wide'],[6240,6400,50,'squeeze'],[6440,7110,86,'wide'],[7150,7270,50,'squeeze'],[7310,8192,82,'wide']]};
 function deepCanyon(s){ const Q=DEEP.runs;let w=Q[0][2];for(let i=0;i<Q.length;i++){const q=Q[i],n=Q[i+1];w=q[2];if(!n||s<=q[1])break;if(s<n[0]){w=q[2]+(n[2]-q[2])*smooth(q[1],n[0],s);break;}}
-  const m=smooth(1130,1700,s);const b=smooth(2340,2500,s)*(1-smooth(2680,2860,s)),C=s=>42*Math.sin(s/305)+17*Math.sin(s/134+1.3);                               // straight before and through the second gap, so that a ship lined up with the crack stays lined up
+  const m=smooth(1130,1700,s);const b=smooth(2140,2480,s)*(1-smooth(2690,3060,s)),C=s=>42*Math.sin(s/305)+17*Math.sin(s/134+1.3);                               // straight before and through the second gap, so that a ship lined up with the crack stays lined up
   return {D:smooth(DEEP.front-15,DEEP.front+60,s),c:m*(C(s)*(1-b)+(b?C(2640)*b:0)),w:w/2}; }
 function bigCanyon(s){ if(DEEP.on)return deepCanyon(s);const D=smooth(860,1500,s)*(1-.45*smooth(4300,4900,s)),m=smooth(1150,1800,s);
   let w=52+5*Math.sin(s/190+2)+40*smooth(4350,4900,s);for(const p of PINCH2)w-=(w-23)*Math.exp(-(((s-p)/105)**2));
@@ -918,7 +918,7 @@ const ENC_TODAY=[{s:200,by:260,kind:'buzz'},{s:1150,by:1300,kind:'low'},{s:1530,
 // gun runs in the wide stretch after the next squeeze; rear has the last stretch to itself.  Its walls are twice as high, so what goes over the rim goes higher (RIM), and the half loops are tighter, so that they are back sooner.
 const ENC_DEEP=SCROLL===72?[{s:200,by:260,kind:'buzz'},{s:1100,by:1200,kind:'low'},{s:1400,by:1560,kind:'drop'},{s:2665,by:2760,kind:'pass'},{s:4450,by:4800,kind:'rear'}]:[
   // Round 5.  tail: n scouts that come from behind, pull ahead and hold there to be shot at (tailStep); head: two that pass head-on, announced.  Only in wide stretches, and none in the 3 s before a gap
-  {s:40,by:300,kind:'tail',n:4},{s:640,by:700,kind:'tail',n:3},{s:1115,by:1400,kind:'tail',n:3},{s:1650,by:1900,kind:'tail',n:4},{s:2060,by:2120,kind:'tail',n:3},{s:2665,by:2900,kind:'tail',n:4},{s:3215,by:3500,kind:'tail',n:4},
+  {s:40,by:300,kind:'tail',n:4},{s:640,by:700,kind:'tail',n:3},{s:1215,by:1400,kind:'tail',n:3},{s:1650,by:1900,kind:'tail',n:4},{s:2060,by:2120,kind:'tail',n:3},{s:2775,by:2900,kind:'tail',n:4},{s:3215,by:3500,kind:'tail',n:4},
   {s:3720,by:3740,kind:'tail',n:3},{s:4000,by:4300,kind:'head',n:2},{s:4400,by:4520,kind:'tail',n:4},{s:4740,by:5150,kind:'tail',n:3},{s:5375,by:5650,kind:'tail',n:4},{s:6055,by:6195,kind:'tail',n:3},{s:6450,by:6700,kind:'tail',n:4},{s:6800,by:7000,kind:'head',n:2},{s:7080,by:7110,kind:'tail',n:3}],ENC=[];
 const setEnc=()=>{ENC.length=0;ENC.push(...(DEEP.on?ENC_DEEP:ENC_TODAY));},RIM=()=>DEEP.on?180:112;              // RIM: metres over the floor at which nothing stands beside a scout any more
 const FLIGHTS={buzz:[1,2],low:[1,2],drop:[0,1,2],pass:[0,1,2],rear:[1,2]},DONE={leave:1,away:1,up:1,brk:1};                                        // the places in the formation each kind fills; the moves in which a scout is only going home
@@ -939,28 +939,31 @@ const CAPT={tail:['BANDITS BEHIND','They will pull out ahead of you: put the rin
 // ---- Round 5's scouts.  A tail chase: they come up from behind and from both sides, pass over the ship, and settle 180 to 320 m ahead inside the canyon, each at its own height and on its own side, weaving; there they hold for HOLD seconds,
 // at the ship's own speed, and then break away with a move they know: a steep climb out over the rim, or half a loop (an Immelmann) back over your head.  A head-on pass: two that come down the canyon at you, announced, and pull up over you.
 // Their place is worked out in the canyon's own terms (d: metres ahead of the ship, across from the middle of the floor, height over the ground), and they are flown to it by pulls they could really make; the bank follows from the pull, as with the others.
-const PACK={from:-75,gap:32,near:180,far:320,in:2.9,hold:[5,6.5],z:[16,27,36,45],hp:1.1,lead:3.4,w:2.6,shot:3.4,warn:.4,fly:1.9};      // m behind where the first appears, between them; where they settle; s to get there; s they stay; heights; strength (a bolt takes .6: 2 bolts, 6 bolts); rad/s; s between shots, of warning, of a bolt's flight at least
+const PACK={from:-45,gap:24,near:180,far:320,in:3.8,g:59,hold:[5,6.5],z:[16,27,36,45],hp:1.1,lead:3.4,w:2.6,shot:4.2,warn:.4,fly:1.9};      // m behind where the first appears, between them; where they settle; s to get there; s they stay; heights; strength (a bolt takes .6: 2 bolts, 6 bolts); rad/s; s between shots, of warning, of a bolt's flight at least.  g: the hardest pull across, m/s2
 function tailFlight(kind,n){ const s=TS(),sg=rnd()<.5?-1:1;G.enc=(G.enc||0)+1;const zs=PACK.z.slice(),o=[];while(zs.length)o.push(zs.splice((rnd()*zs.length)|0,1)[0]);
   for(let i=0;i<n;i++){ const sd=(i%2?-1:1)*sg,e={kind,slot:i,fl:G.enc,side:sd,ln:sd,st:kind,t:0,T:0,tail:1,abs:1,big:kind==='tail'&&i===0,flash:0,rr:0,a:[0,0,0],shots:0,gun:0,sun:1,X:null,plan:0,vt:SCROLL,ph:i*2.1+rnd()*6,u:[0,0,1],hold:R(...PACK.hold)};
     e.hp=e.hp0=e.big?PACK.lead:PACK.hp;e.zz=kind==='tail'?o[i]:20+12*i;e.d0=kind==='tail'?PACK.from-PACK.gap*i:760+70*i;e.d1=PACK.near+(PACK.far-PACK.near)*(n>1?(i+.5*rnd())/(n-.5):.4);e.oo=kind==='tail'?sd*(5+7*(i>>1)+4*rnd()):sd*11;e.wv=5+7*rnd();e.wt=1.3+.5*rnd();
-    const P=tailAt(e,s);e.x=P[0];e.s=P[1];e.z=P[2];const Q=tailAt(Object.assign({},e,{T:.02}),s+SCROLL*.02);e.v=[(Q[0]-P[0])/.02,(Q[1]-P[1])/.02,(Q[2]-P[2])/.02];G.fo.push(e); }
+    const P=tailAt(e,s);e.x=P[0];e.s=P[1];e.z=P[2];e.v=[(canyonAt(P[1]+10).c-canyonAt(P[1]).c)*(kind==='head'?-10.5:SCROLL/10),kind==='head'?SCROLL-230:SCROLL,0];G.fo.push(e); }
   if(kind==='head')G.cap={k:'ahead',t:0,dur:2.2,first:true};else if(!G.told.c_tail){G.told.c_tail=1;G.cap={k:'tail',t:0,dur:2.6,first:true};} }
-// where a scout wants to be when the ship is at s
-function tailAt(e,s){ const h=G.hero,head=e.kind==='head',u=smooth(0,PACK.in+.25*e.slot,e.T),d=head?e.d0-(230)*e.T:e.d0+(e.d1-e.d0)*u+u*7*Math.sin(e.T*.9+e.ph),S=s+d,q=canyonAt(S),lim=q.D>.5?Math.max(6,q.w-11):34;
-  const near=1-smooth(25,70,Math.abs(d)),off=clamp(head?e.oo:e.oo+u*e.wv*Math.sin(e.T*e.wt+e.ph)+(1-u)*e.side*16,-lim,lim),g=relief(q.c,S);let z=g+e.zz+(head?0:u*5*Math.sin(e.T*1.1+e.ph*2)+(1-u)*14);z=Math.max(z,near*(h.z+17)+(1-near)*g);
-  const x=q.c+off,k=Math.floor(S/8);if(e.rk!==k){e.rk=k;let m=-99;for(let y=head?-90:-8;y<=(head?16:95);y+=8)for(const o of [-8,0,8]){const c=canyonAt(S+y).c;m=Math.max(m,floorH(c+off+o,S+y));}e.rz=m;}      // rock on its way: over it
-  return [x,S,Math.min(Math.max(z,e.rz+10),g+75)]; }
-function tailStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);const s=TS(),V=SCROLL*G.spd,P=tailAt(e,s),T0=e.T;e.T=T0+.05;const Q=tailAt(e,s+V*.05);e.T=T0;const w=PACK.w,p=[e.x,e.s,e.z],a=[0,0,0];
-  for(let i=0;i<3;i++)a[i]=w*w*(P[i]-p[i])+2*w*((Q[i]-P[i])/.05-e.v[i]);const l=Math.hypot(a[0],a[2]),c=l>FOE3.g6?FOE3.g6/l:1;a[0]*=c;a[2]*=c;a[1]=clamp(a[1],-90,90);
-  for(let i=0;i<3;i++)e.v[i]+=a[i]*dt;e.x+=e.v[0]*dt;e.s+=e.v[1]*dt;e.z+=e.v[2]*dt;const fl=floorH(e.x,e.s)+5;if(e.z<fl){e.z=fl;e.v[2]=Math.max(e.v[2],6);}
-  e.a=[a[0],0,a[2]].map(v=>v*.6);const f=v3.unit(e.v);let ud=v3.add(a,[0,0,14]);ud=v3.sub(ud,v3.mul(f,v3.dot(ud,f)));ud=v3.unit(ud);const phi=Math.atan2(v3.dot(f,v3.cross(e.u,ud)),v3.dot(e.u,ud)),want=clamp(phi*8,-FOE3.roll,FOE3.roll);e.rr+=clamp(want-e.rr,-FOE3.rollA*dt,FOE3.rollA*dt);
+// where a scout wants to be when the ship is at s.  at: where along the canyon it really is, for the walls and the ground beside it
+function tailAt(e,s,at){ const h=G.hero,head=e.kind==='head',u=smooth(0,PACK.in+.25*e.slot,e.T),d=head?e.d0-(230)*e.T:e.d0+(e.d1-e.d0)*u+u*7*Math.sin(e.T*.9+e.ph),S0=s+d,S=at==null?S0:at,q=canyonAt(S),lim=[0,60,120,180,240].reduce((m,y)=>{const c=canyonAt(S+(head?-y:y));return c.D>.05?Math.min(m,Math.max(6,c.w-14)):m;},34);
+  const near=1-smooth(head?90:25,head?300:80,Math.abs(S-s)),off=clamp(head?e.oo:e.oo+u*e.wv*Math.sin(e.T*e.wt+e.ph)+(1-u)*e.side*16,-lim,lim),g=baseAt(S);let z=g+e.zz+(head?0:u*5*Math.sin(e.T*1.1+e.ph*2)+(1-u)*14);z=Math.max(z,near*(h.z+33)+(1-near)*g);
+  const x=q.c+off,k=Math.floor(S/4);if(e.rk!==k){e.rk=k;let m=-99;const dir=head?-1:1;for(let y=-48;y<=200;y+=8){const c=canyonAt(S+y*dir).c,dn=y>34?(y-34)*.26:y<-8?(-8-y)*.26:0;for(const o of [-9,0,9])m=Math.max(m,floorH(c+off+o,S+y*dir)-dn);}e.rz=e.rz==null?m:e.rz+clamp(m-e.rz,-2,2.4);}      // rock on its way: over it, along a slope it can fly
+  return [x,S0,Math.min(Math.max(z,e.rz+17),g+100)]; }
+function tailStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);const s=TS(),V=SCROLL*G.spd,P=tailAt(e,s,e.s),T0=e.T;e.T=T0+.05;const Q=tailAt(e,s+V*.05,e.s+e.v[1]*.05);e.T=T0;const p=[e.x,e.s,e.z],a=[0,0,0];
+  for(let i=0;i<3;i++){const w=i===1?PACK.w:4.2;a[i]=w*w*(P[i]-p[i])+2*w*((Q[i]-P[i])/.05-e.v[i]);}a[2]=clamp(a[2],-80,90);a[1]=clamp(a[1],-190,190);
+  // across, it is flown from the middle of the canyon, which carries it along through the bends as it does the ship
+  {const c0=canyonAt(e.s).c,k=4.2;if(e.of==null){e.of=e.x-c0;e.ov=0;}const o1=P[0]-c0,o2=Q[0]-canyonAt(e.s+e.v[1]*.05).c;a[0]=clamp(k*k*(o1-e.of)+2*k*((o2-o1)/.05-e.ov),-PACK.g,PACK.g);e.ov+=a[0]*dt;e.of+=e.ov*dt;}
+  for(let i=1;i<3;i++)e.v[i]+=a[i]*dt;e.s+=e.v[1]*dt;e.z+=e.v[2]*dt;e.x=canyonAt(e.s).c+e.of;e.v[0]=e.ov+(canyonAt(e.s+6).c-canyonAt(e.s-6).c)/12*e.v[1];const fl=floorH(e.x,e.s)+5;if(e.z<fl){e.z=fl;e.v[2]=Math.max(e.v[2],6);}
+  e.a=[a[0],0,a[2]].map(v=>v*.6);const f=v3.unit(e.v);const bend=clamp((canyonAt(e.s+12).c-2*canyonAt(e.s).c+canyonAt(e.s-12).c)/144*e.v[1]**2,-70,70);let ud=[a[0]+bend,0,Math.max(6,14+.3*a[2])];ud=v3.sub(ud,v3.mul(f,v3.dot(ud,f)));ud=v3.unit(ud);const phi=Math.atan2(v3.dot(f,v3.cross(e.u,ud)),v3.dot(e.u,ud)),want=clamp(phi*8,-FOE3.roll,FOE3.roll);e.rr+=clamp(want-e.rr,-FOE3.rollA*dt,FOE3.rollA*dt);
   const cs=Math.cos(e.rr*dt),n=Math.sin(e.rr*dt),r=v3.cross(f,e.u);e.u=v3.unit(v3.add(v3.mul(e.u,cs),v3.mul(r,n)));e.u=v3.unit(v3.sub(e.u,v3.mul(f,v3.dot(e.u,f))));
   const d=e.s-s;if(e.kind==='head'){if(d<95&&foeUp(e)||d<30){e.st='brk';e.t=0;e.how=0;e.vt=110;}}
-  else if(e.T>PACK.in+.25*e.slot+e.hold||!G.hero.alive){e.st='brk';e.t=0;e.how=e.slot%2;e.vt=e.how?115:130;}
+  else if(e.T>PACK.in+.25*e.slot+e.hold&&!GATES.some(g=>e.s>g.s-230&&e.s<g.s+30)||!G.hero.alive){e.st='brk';e.t=0;e.how=e.slot%2;e.vt=e.how?115:130;}
   if(e.hot!=null&&(e.hot-=dt)<=0){e.hot=null;tailRound(e);} }
 const foeUp=()=>true;
 // breaking away.  how 0: a hard pull and out over the rim; 1: half a loop, which brings it back over your head on its back
-function tailBreak(e){ const up=v3.len(e.v)*.9;if(e.z>relief(e.x,e.s)+RIM()+70||e.s-TS()<-150||e.t>7)e.gone=1;const g=FOE3.g6*.8,dn=e.kind==='tail'?1:-1,X=canyonAt(e.s).c;if(e.how)return e.v[1]>-60?foeLoop(e,g,X,dn):[0,0,0];return e.v[2]<up?foeLoop(e,g,X+e.side*12,dn):[0,0,0]; }
+function tailBreak(e){ const up=v3.len(e.v)*.9;if(e.z>relief(e.x,e.s)+RIM()+70||e.s-TS()<-150||e.t>7)e.gone=1;const g=FOE3.g6,dn=e.kind==='tail'?1:-1,q=canyonAt(e.s),t=.35,q2=canyonAt(e.s+e.v[1]*t),lim=Math.max(4,Math.min(q.w,q2.w,canyonAt(e.s+e.v[1]).w)-16);if(e.off==null)e.off=e.x-q.c;
+  const a=(e.how?e.v[1]>-60:e.v[2]<up)?foeLoop(e,g,e.x,dn):[0,0,0];a[0]=clamp((q2.c+clamp(e.off,-lim,lim)-e.x-e.v[0]*t)*14,-70,70);return a; }                                              // between the walls until it is over them
 // Their fire.  One bolt at a time, a flash and a tone PACK.warn seconds before it leaves, sent to the place in the canyon where the ship is at that moment, and at least PACK.fly seconds on its way, so whoever moves is missed
 function tailRound(e){ const h=G.hero,s=TS(),m=foeAt(e,0,5.3,.1),d=m[1]-s;if(d<110||!h.alive)return;const T=Math.max(PACK.fly,d/135),S=s+SCROLL*T,A=[canyonAt(S).c+h.x-canyonAt(s).c,S,baseAt(S)+h.a];
   G.fs.push({p:m,v:v3.mul(v3.sub(A,m),1/T),t:0,o:m.slice(),slow:1});G.shots5=(G.shots5||[]).filter(t=>G.t-t<2&&t<=G.t);G.shots5.push(G.t);flash(m[0],m[1]-s,m[2],3.4,3,.1,2,.5,1,.45,4);Snd.hit(); }
@@ -1049,7 +1052,7 @@ function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
   if(!(G.hurtT<=G.t))G.hurtT=-9;if(h.alive&&G.shield<3&&G.t-G.hurtT>6){G.shield++;G.hurtT=G.t-3;G.shFl=.3;Snd.pick();tell('regen','Shield cells come back when nothing has hit you for a few seconds.');}   // level one is forgiving: a cell returns after six seconds without a hit, then one every three (rock damage is not shielded and does not come back)
  if(G.comboT>0&&(G.comboT-=dt)<=0)G.mult=1;if(G.cap&&(G.cap.t+=dt)>G.cap.dur)G.cap=null;
   G.hist.push([G.t,h.x,h.z]);if(G.hist.length>60)G.hist.shift();
-  if(h.alive&&G.encI<ENC.length&&s>ENC[G.encI].s){ if(s>ENC[G.encI].by)G.encI++;else if(ENC[G.encI].n?G.fo.filter(e=>!DONE[e.st]).length<=4:G.fo.every(e=>DONE[e.st])){const w=ENC[G.encI++];foeFlight(w.kind,w.n);} }
+  if(h.alive&&G.encI<ENC.length&&s>ENC[G.encI].s){ if(s>ENC[G.encI].by)G.encI++;else if(ENC[G.encI].n?G.fo.filter(e=>!DONE[e.st]).length<=8:G.fo.every(e=>DONE[e.st])){const w=ENC[G.encI++];foeFlight(w.kind,w.n);} }
   tailFire(dt);
   for(let i=G.fo.length-1;i>=0;i--){ const e=G.fo[i];foeStep(e,dt/2);foeStep(e,dt/2);if(e.hurt&&(e.ht=(e.ht||0)-dt)<=0){e.ht=.035;const w=foeAt(e,1,-4,.2);spark(w[0],w[1]-s,w[2],R(-7,7),e.v[1]*.55-SCROLL+R(-8,8),R(-3,9),R(.5,1.1),.24,1,.55,.2,2.6);if(rnd()<.4)flash(w[0],w[1]-s,w[2],2.4,7,.3,1,.9,.45,.2,.5);}
     if(h.alive&&e.hp>0&&Math.hypot(e.x-h.x,e.s-s,(e.z-h.z)*1.4)<8){e.hp=0;flyHurt('you flew into a scout',['H',h.x,3,h.z]);}

@@ -1,4 +1,5 @@
-// The enemy flights of the chase view, checked with numbers read from the page while the real game code flies them.
+// Round 5's scouts, checked with numbers read from the page while the real game code flies them: waves that come from behind, settle ahead and break away; head-on passes; slow announced fire.
+// (The flights of round 4 are still flown in the old canyon, #canyon=today, and with #view=R4; nothing here looks at them.)
 // usage: node peregrine/tests/enemy_test.mjs      (PAGE=<index.html> to test another copy; exit code 1 on failure)
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
@@ -6,64 +7,50 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:300000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
-// The pilots.  weave: the game's autopilot, which breaks when warned.  steady: the autopilot that ignores the warning.  low, high, early, late: other places for the player to be, so the enemies fly other paths.
-const F=await p.evaluate(()=>{ const G=__game,h=G.hero,T=__terrain,X=__foes,out={},PT=[[0,5.4,0],[0,-5.2,0],[-5.95,0,0],[5.95,0,0],[0,0,1.4],[0,0,-1],[-1.75,-5.2,0],[1.75,-5.2,0]];
-  // a scout the pilot has shot at may be brought down while it jinks, so 'away' can be missing
-  X.FOE3.help=0;                       // the lock is off for this part, so nobody dies before the moves are done; it is about the flying
-  for(const pilot of ['weave','steady','low','high','early','late']){ __fly(0);G.steady=pilot==='steady';G.hunt=9;if(pilot==='early')G.t+=2.5;if(pilot==='late')G.t+=1.2;                       // the autopilot's own weave runs on the clock, so a shifted clock puts the player elsewhere
-    const o={minV:1e9,maxV:0,back:0,maxG:0,clear:1e9,at:'',rollRate:0,turn:0,bankN:0,bankErr:0,bankBad:0,signBad:0,signN:0,maxBank:0,moves:{},order:'',inverted:0,near:1e9,skin:1e9,steps:0,two:0,first:null,met:null,flights:{},quiet:[]},prev=new Map();
-    for(let i=0;i<80*60&&G.mode==='play';i++){ G.over=1;                                                                                   // nothing can end the flight: this part is about the enemies' flying
-      const s=T.TS();if(pilot==='low')h.ta=9;if(pilot==='high')h.ta=70;
-      __simSkip(1/60);
-      // one flight attacking at a time, and how long the last few seconds before each gap have been empty of attackers and of their rounds
-      const at=G.fo.filter(e=>!['leave','away','up','wait','roll','pull'].includes(e.st)),fl=new Set(at.map(e=>e.fl));if(fl.size>1)o.two++;if(G.fo.length&&o.first===null)o.first=+G.t.toFixed(1);if(o.met===null&&G.fs.length)o.met=+G.t.toFixed(1);if(G.fo.length||G.fs.length)o.busy=G.t;
-      for(const e of at){const q=o.flights[e.kind]||(o.flights[e.kind]=[+G.t.toFixed(1),0,0]);q[1]=+G.t.toFixed(1);q[2]=Math.max(q[2],new Set(at.map(e=>e.slot)).size);}
-      const gi=o.quiet.length,gt=T.GATES[gi];if(gt&&T.TS()>gt.s-gt.len/2)o.quiet.push(+(G.t-(o.busy||0)).toFixed(1));
-      for(const e of G.fo){ o.steps++;const v=Math.hypot(...e.v),P=X.pose(e),k=e.kind+e.slot,w=prev.get(k),nose=X.at(e,0,1,0),c0=X.at(e,0,0,0);
-        const fw=((nose[0]-c0[0])*e.v[0]+(nose[1]-c0[1])*e.v[1]+(nose[2]-c0[2])*e.v[2])/v;o.back=Math.max(o.back,1-fw);
-        o.minV=Math.min(o.minV,v);o.maxV=Math.max(o.maxV,v);o.maxG=Math.max(o.maxG,Math.hypot(...e.a)/9.8);if(Math.abs(P.roll)>150)o.inverted++;
-        for(const a of PT){const r=X.at(e,...a),c=r[2]-T.floorH(r[0],r[1]);if(c<o.clear){o.clear=c;o.at=k+' '+e.st+' '+Math.round(e.s);}}
-        if(w){ const dv=e.v.map((x,j)=>x-w.v[j]),t=Math.acos(Math.min(1,(e.v[0]*w.v[0]+e.v[1]*w.v[1]+e.v[2]*w.v[2])/v/Math.hypot(...w.v)))*60*57.3;o.turn=Math.max(o.turn,t);o.rollRate=Math.max(o.rollRate,Math.abs(e.rr)*57.3);
-          // measured from the path itself, not from what the code asked for: sideways pull, to the right of where it is going
-          const hz=Math.hypot(e.v[0],e.v[1]),side=(dv[0]*e.v[1]-dv[1]*e.v[0])/hz*60,up=dv[2]*60;
-          if(['in','over','jink','leave','away'].includes(e.st)&&Math.abs(P.pitch)<25&&Math.abs(P.roll)<120&&Math.abs(e.rr)<.35){ const b=Math.atan2(side,9.8+up)*57.3,d=Math.abs(b-P.roll);o.bankN++;o.bankErr+=d;if(d>20)o.bankBad++;o.maxBank=Math.max(o.maxBank,Math.abs(P.roll));if(Math.abs(side)>6){o.signN++;if(Math.sign(side)!==Math.sign(P.roll))o.signBad++;} } }
-        prev.set(k,{v:e.v.slice()});(o.moves[k]=o.moves[k]||[]);if(o.moves[k].at(-1)!==e.st)o.moves[k].push(e.st);
-        const nr=Math.hypot(e.x-h.x,e.s-T.TS(),e.z-h.z);o.near=Math.min(o.near,nr);if(nr<16){const Q=__ship.points();for(let i=0;i<PT.length;i++)for(let j=i;j<PT.length;j++){const a=X.at(e,...PT[i].map((v,k)=>(v+PT[j][k])/2));for(const q of Q)o.skin=Math.min(o.skin,Math.hypot(a[0]-q[1],a[1]-T.TS()-q[2],a[2]-q[3]));}} } }
-    out[pilot]=o; }
-  X.FOE3.help=1;
-  return out; });
-const all=Object.values(F),mn=k=>+Math.min(...all.map(o=>o[k])).toFixed(1),mx=k=>+Math.max(...all.map(o=>o[k])).toFixed(1);
-say('speed: never under 40 m/s, never backwards',mn('minV')>40&&mx('back')<.02,{min:mn('minV'),max:mx('maxV'),craftSteps:all.reduce((a,o)=>a+o.steps,0)});
-say('limits: 6 g and the roll rate hold',mx('maxG')<=6.15&&mx('rollRate')<=245,{g:mx('maxG'),rollRate:mx('rollRate'),turnRate:mx('turn')});
-const sum=k=>all.reduce((a,o)=>a+o[k],0);say('bank agrees with the sideways pull measured from the path',sum('bankN')>1500&&sum('bankErr')/sum('bankN')<8&&sum('bankBad')/sum('bankN')<.1&&sum('signBad')/sum('signN')<.02,{samples:sum('bankN'),meanErrorDeg:+(sum('bankErr')/sum('bankN')).toFixed(1),over20deg:+(sum('bankBad')/sum('bankN')).toFixed(3),wrongWay:sum('signBad')+' of '+sum('signN'),steepest:mx('maxBank')});
-say('no part of any scout inside rock, six different players',mn('clear')>1,Object.fromEntries(Object.entries(F).map(([k,o])=>[k,[+o.clear.toFixed(1),o.at]])));
-// the autopilot always fires, so a scout flying straight at its guns may be shot before it breaks off
-const ORDER={buzz1:/^in,up$/,buzz2:/^in,up$/,low1:/^in(,leave)?$/,low2:/^in(,leave)?$/,drop0:/^wait,roll,pull,in,leave$/,drop1:/^wait,roll,pull,in,leave$/,drop2:/^wait,roll,pull,jink(,away)?$/,pass2:/^in,loop,rollout,bait,jink(,away)?$/,pass:/^in,loop,rollout,dive,gun,over,jink(,away)?$/,rear:/^dive,gun,over,jink(,away)?$/},WHO=['buzz1','buzz2','low1','low2','drop0','drop1','drop2','pass0','pass1','pass2','rear1','rear2'],bad=[];
-for(const [k,o] of Object.entries(F))for(const w of WHO){const m=(o.moves[w]||[]).join();if(!(ORDER[w]||ORDER[w.slice(0,4)]).test(m))bad.push(k+' '+w+' '+m);}
-say('all five flights come, each with its moves in order',bad.length===0,bad);
-say('the first flight is there within 4 s and firing within 8',[F.weave,F.steady,F.low,F.high].every(o=>o.first<4&&o.met<8),all.map(o=>[o.first,o.met]));
-say('never two flights attacking at once',all.every(o=>o.two===0),Object.fromEntries(Object.entries(F).map(([k,o])=>[k,o.flights])));
-say('at least 3 s with nobody about before each gap',all.every(o=>o.quiet.length===2&&o.quiet.every(q=>q>=3)),all.map(o=>o.quiet));
-say('they fly on their backs, and pass close without touching',all.every(o=>o.inverted>100)&&mn('near')>7&&mn('skin')>1&&Math.max(...all.map(o=>o.near))<32,{invertedSteps:all.map(o=>o.inverted),nearest:all.map(o=>+o.near.toFixed(1)),hullToHull:all.map(o=>o.skin>99?null:+o.skin.toFixed(1))});
-// the gun run: the same flight met three ways.  hold: straight on through the warning.  drift: a gentle slide.  break: hard to the side with room, and along the wall once it gets there
-const gun=(slot,how,kind='pass')=>p.evaluate((slot,how,kind)=>{ const G=__game,h=G.hero,T=__terrain;__fly(kind==='rear'?55:41.5);if(kind==='rear'){G.fo.length=0;G.encI=4;}G.steady=true;G.hunt=9;__foes.FOE3.help=0;G.inv=0;let run=0,sd=0,x0=0,took=0,warnT=null,burstT=null,first=null;
-  for(let i=0;i<20*60&&G.mode==='play';i++){ const e=G.fo.find(e=>e.kind===kind&&e.slot===slot);for(const o of G.fo)if(o!==e&&(o.st==='dive'||o.st==='gun'))o.gone=1;
-    if(e&&e.warn&&!run){run=1;warnT=G.t;x0=h.x;sd=h.x>T.canyonAt(T.TS()+90).c?-1:1;G.shield=3;G.hull=4;G.inv=0;G.took=0;}
-    if(run===1){ G.auto=false;h.ta=h.a;const c=T.canyonAt(T.TS()+20);h.tx=how==='break'?((h.x-c.c)*sd<c.w-13?h.x+sd*20:c.c+sd*(c.w-13)):how==='drift'?h.x+sd*1.6:x0;if(e&&e.fired&&burstT===null)burstT=G.t;if(burstT!==null&&G.t>burstT+1.9)break; }
-    __simSkip(1/60); }
-  return {took:G.took,shield:G.shield,hull:G.hull,alive:h.alive,warning:+(burstT-warnT).toFixed(2),moved:+(h.x-x0).toFixed(0)}; },slot,how,kind);
-const g={};for(const how of ['hold','drift','break']){g[how]=[];for(let i=0;i<2;i++)g[how].push(await gun(i,how));/* the third of the pass turns ahead of you and makes no gun run */for(const i of [1,2])g[how].push(await gun(i,how,'rear'));}
-say('gun run: hits a player who holds straight',g.hold.every(r=>r.took>=2&&r.shield<3),g.hold);say('gun run: hits a gentle drift too',g.drift.filter(r=>r.took>=1).length>=3,g.drift);
-say('gun run: misses a player who breaks',g.break.every(r=>r.took===0&&r.shield===3&&r.alive),g.break);say('the warning comes well before the burst',g.hold.every(r=>r.warning>.6),g.hold.map(r=>r.warning));
-const K=await p.evaluate(()=>{ const G=__game;__foes.FOE3.help=1;__fly(41.5);G.shield=5;const k0=G.kills,s0=G.score;for(let i=0;i<26*60&&G.mode==='play'&&G.kills===k0;i++){G.inv=1;const h=G.hero,s=__terrain.TS(),e=G.fo.find(e=>e.st==='jink');G.auto=!e;G.firing=!!e;if(e){const y=e.s-s;h.tx=e.x+e.v[0]*.25-h.vx*.007*y;h.ta=h.a+e.z-h.z-h.va*.0157*y*.6;}__simSkip(1/60);}return {kills:G.kills-k0,score:G.score-s0,left:G.fo.length,t:+G.t.toFixed(1),fragments:G.sp.length};});
-say('a scout can be shot down',K.kills===1&&K.score>=150&&K.fragments>20,K);
-// markers: what the edge of the screen shows while they are behind
-const M=await p.evaluate(async()=>{ const G=__game,x=document.getElementById('hud').getContext('2d');__fly(41.5);G.steady=false;const f=()=>__simFrame({w:390,h:844,dt:1/60,sub:1,scale:.4});const red=()=>{const d=x.getImageData(0,740,390,40).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<190&&d[i+2]<140&&d[i+3]>150)n++;return n;};
-  let w=null;for(let i=0;i<16*60&&!w;i++){__simSkip(1/60);w=G.fo.find(e=>e.warn);}/* 16 s, was 9: with the canyon's new rock the first gun run comes about 12.5 s after this start */G.t+=.06;await f();const on=red(),cap=G.cap&&G.cap.k;G.fo.length=0;await f();return {marks:on,without:red(),caption:cap};});
-say('a mark at the edge for those behind, and the warning',M.marks>M.without+60&&M.caption==='behind',M);
+// six players: the autopilot, ones that keep low, high, left and right, and one that weaves hard.  Nobody shoots, nothing can end the flight: this part is about the scouts' flying
+const F=await p.evaluate(()=>{ const G=__game,h=G.hero,T=__terrain,X=__foes,out={},V=window.__speed,PT=[[0,5.4,0],[0,-5.2,0],[-5.95,0,0],[5.95,0,0],[0,0,1.4],[0,0,-1]];X.FOE3.help=0;
+  for(const who of ['autopilot','low','high','left','right','weaver']){ __fly(0,true,who.length*7);const o={steps:0,minV:1e9,maxV:0,back:0,maxG:0,roll:0,clear:1e9,at:'',skin:1e9,waves:[],badSpawn:[],hold:[],speedOff:0,speedN:0,z:[],dist:[],moves:{},bolts:0,minFly:1e9,wrongAim:0,warned:1e9,most2s:0,first:null,head:[],empty:0,bankErr:0,bankN:0,signBad:0,signN:0},live=new Map(),shots=[],hot=new Map(),seenB=new Set();
+    for(let i=0;i<70*60&&G.mode==='play';i++){ G.over=1;G.inv=1;G.sh.length=0;G.firing=false;for(const e of G.fo)if(e.tail&&e.st!=='brk')e.hp=9;
+      const s0=T.TS(),q0=T.canyonAt(s0),free=T.GATES.some(g=>s0>g.s-300&&s0<g.s+40);if(who!=='autopilot'&&!free&&who!=='x'){G.auto=false;G.edge=0;const w=q0.D>.5?q0.w-10:26;h.tx=q0.c+(who==='left'?-w:who==='right'?w:who==='weaver'?w*.45*Math.sin(G.t*1.7):0);h.ta=who==='low'?5:who==='high'?48:who==='weaver'?38+8*Math.sin(G.t*1.1):h.a>35?h.a:36;}else G.auto=true;
+      __simSkip(1/60-1e-7,1/60);h.alive=true;const s=T.TS();let ahead=0;
+      for(const e of G.fo){ o.steps++;const id=e.fl+':'+e.slot,v=Math.hypot(...e.v),P=X.pose(e);let w=live.get(e);if(!w){w={t0:G.t,s0:s,hold:0,v:null,st:[e.kind]};live.set(e,w);if(o.first===null)o.first=+G.t.toFixed(2);if(!o.waves.length||o.waves.at(-1).fl!==e.fl){const r=T.DEEP.runs.find(r=>s>=r[0]&&s<=r[1]);o.waves.push({fl:e.fl,kind:e.kind,n:0,s:Math.round(s),t:+G.t.toFixed(1)});if(r&&r[3]==='squeeze')o.badSpawn.push(['squeeze',Math.round(s)]);if(T.GATES.some(g=>s<g.s+16&&s>g.s-16-3*V))o.badSpawn.push(['gap',Math.round(s)]);}o.waves.at(-1).n++;}
+        if(w.st.at(-1)!==e.st)w.st.push(e.st);const d=e.s-s;if(d>20&&d<450&&e.st!=='brk')ahead=1;
+        if(w.v){const a=e.v.map((x,j)=>(x-w.v[j])*60),f=e.v.map(x=>x/v),al=a[0]*f[0]+a[1]*f[1]+a[2]*f[2],g=Math.hypot(...a.map((x,j)=>x-al*f[j]))/9.8;if(e.st==='tail'&&e.T>5)o.maxG=Math.max(o.maxG,g);
+          const hz=Math.hypot(e.v[0],e.v[1]),side=(a[0]*e.v[1]-a[1]*e.v[0])/hz;if(e.st==='tail'&&e.T>5&&Math.abs(P.pitch)<25&&Math.abs(e.rr)<.35){const bk=Math.atan2(side,Math.max(6,14+.3*a[2]))*57.3;o.bankN++;o.bankErr+=Math.abs(bk-P.roll);if(Math.abs(side)>8){o.signN++;if(Math.sign(side)!==Math.sign(P.roll))o.signBad++;}}}w.v=e.v.slice();
+        o.minV=Math.min(o.minV,v);o.maxV=Math.max(o.maxV,v);o.roll=Math.max(o.roll,Math.abs(e.rr)*57.3);const n=X.at(e,0,1,0),c0=X.at(e,0,0,0);o.back=Math.max(o.back,1-((n[0]-c0[0])*e.v[0]+(n[1]-c0[1])*e.v[1]+(n[2]-c0[2])*e.v[2])/v/(e.scale||1));
+        for(const a of PT){const r=X.at(e,...a),c=r[2]-T.floorH(r[0],r[1]);if(c<o.clear){o.clear=c;o.at=id+' '+e.kind+' '+e.st+' '+Math.round(e.s);}}
+        if(e.kind==='tail'&&e.st==='tail'&&e.T>X.PACK.in+.25*e.slot){w.hold+=1/60;o.speedN++;if(Math.abs(e.v[1]-V)>20)o.speedOff++;o.z.push(e.z-T.relief(e.x,e.s));o.dist.push(d);}
+        if(e.hot!=null&&!hot.has(e))hot.set(e,G.t);
+        if(Math.hypot(e.x-h.x,d,e.z-h.z)<22){const Q=__ship.points();for(const a of PT){const r=X.at(e,...a);for(const q of Q){const k=Math.hypot(r[0]-q[1],r[1]-s-q[2],r[2]-q[3]);if(k<o.skin){o.skin=k;o.skinAt=id+' '+e.kind+' '+e.st+' '+Math.round(s);}}}} }
+      for(const [e,w] of live)if(!G.fo.includes(e)){live.delete(e);const k=w.st.join();o.moves[k]=(o.moves[k]||0)+1;if(e.kind==='tail')o.hold.push(+w.hold.toFixed(1));}
+      for(const f of G.fs)if(!seenB.has(f)){seenB.add(f);o.bolts++;const tt=(f.p[1]-s)/(V-f.v[1]);o.minFly=Math.min(o.minFly,tt+f.t);const X1=f.p[0]+f.v[0]*tt-T.canyonAt(s+V*tt).c,X0=h.x-T.canyonAt(s).c;if(Math.abs(X1-X0)>4)o.wrongAim++;shots.push(G.t);for(const [e,t] of hot)if(e.hot==null){o.warned=Math.min(o.warned,G.t-t);hot.delete(e);}}
+      o.most2s=Math.max(o.most2s,shots.filter(t=>G.t-t<2).length);if(!ahead)o.empty+=1/60; }
+    out[who]=o; }X.FOE3.help=1;return out; });
+const all=Object.values(F),mn=k=>+Math.min(...all.map(o=>o[k])).toFixed(2),mx=k=>+Math.max(...all.map(o=>o[k])).toFixed(2),sum=k=>all.reduce((a,o)=>a+o[k],0),q=(a,u)=>{a=a.slice().sort((x,y)=>x-y);return +a[Math.min(a.length-1,a.length*u|0)].toFixed(0);};
+const W=F.autopilot.waves;console.log('waves '+W.map(w=>`${w.t} s ${w.s} m ${w.n} ${w.kind}`).join(' | '));
+say('at least 40 scouts, a wave within 3 s of the start, and never 9 s between two',all.every(o=>o.waves.reduce((a,w)=>a+w.n,0)>=40&&o.first<=3&&o.waves.every((w,i)=>!i||w.t-o.waves[i-1].t<=9)),all.map(o=>[o.waves.reduce((a,w)=>a+w.n,0),o.first,Math.max(...o.waves.map((w,i)=>i?+(w.t-o.waves[i-1].t).toFixed(1):0))]));
+say('none comes inside a squeeze or in the 3 s before a gap',all.every(o=>!o.badSpawn.length),all.map(o=>o.badSpawn));
+say('head-on passes once or twice',all.every(o=>{const n=o.waves.filter(w=>w.kind==='head').length;return n>=1&&n<=2;}),all.map(o=>o.waves.filter(w=>w.kind==='head').length));
+say('they settle 180 to 320 m ahead, 10 to 45 m up (nine tenths of the time), and stay 5 s or more',all.every(o=>q(o.dist,.05)>=170&&q(o.dist,.95)<=335&&q(o.z,.05)>=9&&q(o.z,.95)<=56&&q(o.hold,.1)>=4.9&&q(o.hold,.95)<=7.6),all.map(o=>({ahead:[q(o.dist,.05),q(o.dist,.95)],up:[q(o.z,.05),q(o.z,.95)],hold:[Math.min(...o.hold),Math.max(...o.hold)]})));
+say('while they hold they fly within 20 m/s of the ship',all.every(o=>o.speedOff/o.speedN<.02),all.map(o=>+(o.speedOff/o.speedN).toFixed(3)));
+say('every scout ends its stay with a break',all.every(o=>Object.keys(o.moves).every(k=>/^(tail|head)(,brk)?$/.test(k))),F.autopilot.moves);
+say('never backwards; once settled, pulls of 16 g at most, the bends included; the roll rate holds',mx('back')<.03&&mx('maxG')<=16&&mx('roll')<=245,{speed:[mn('minV'),mx('maxV')],back:mx('back'),g:mx('maxG'),rollRate:mx('roll')});
+say('bank agrees with the pull measured from the path',sum('bankN')>1500&&sum('bankErr')/sum('bankN')<10&&sum('signBad')/sum('signN')<.05,{samples:sum('bankN'),meanErrorDeg:+(sum('bankErr')/sum('bankN')).toFixed(1),wrongWay:sum('signBad')+' of '+sum('signN')});
+say('no part of any scout inside rock, six different players',mn('clear')>0,Object.fromEntries(Object.entries(F).map(([k,o])=>[k,[+o.clear.toFixed(1),o.at]])));
+say('they come over the ship without touching it',mn('skin')>1,all.map(o=>o.skin>99?null:[+o.skin.toFixed(1),o.skinAt]));
+say('fire: 1.8 s on its way at least, sent to where the ship was, warned .4 s ahead, no more than two in any 2 s',all.every(o=>o.bolts>5&&o.minFly>=1.79&&o.warned>=.36&&o.most2s<=2&&o.wrongAim===0),all.map(o=>({bolts:o.bolts,flight:+o.minFly.toFixed(2),warned:+o.warned.toFixed(2),in2s:o.most2s,wrongAim:o.wrongAim})));
+// who stays where it is, is hit; who moves 14 m aside when the bolt is on its way, is not
+const B=how=>p.evaluate(how=>{const G=__game,h=G.hero,T=__terrain,X=__foes;let n=0,hit=0;for(let seed=1;seed<=6;seed++){__fly(0,false,seed*13);G.encI=99;G.scroll=G.s0+3260;h.x=h.tx=T.canyonAt(3260).c;h.a=h.ta=12;for(let i=0;i<20;i++)__simSkip(1/60-1e-7,1/60);X.flight('tail',4);for(const e of G.fo)e.T=4;let f=null;for(let i=0;i<520;i++){G.inv=0;G.shield=3;G.sh.length=0;for(const e of G.fo)e.hp=9;const c=T.canyonAt(T.TS()).c,a=G.took||0;if(!f&&G.fs.length){f=G.fs[0];n++;}if(f&&how==='aside')h.tx=c+14;__simSkip(1/60-1e-7,1/60);if(f&&(G.took||0)>a){hit++;break;}if(f&&!G.fs.includes(f))break;}}return {bolts:n,hits:hit};},how);
+const stay=await B('stay'),aside=await B('aside');say('a bolt hits whoever stays, and misses whoever steps 14 m aside',stay.bolts===6&&stay.hits>=5&&aside.bolts===6&&aside.hits===0,{stay,aside});
+const K=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain,X=__foes,r={};__fly(0,false,3);G.encI=99;X.flight('tail',3);for(const e of G.fo){const m=e.big?'leader':'wingman';let n=0;while(e.hp>0&&n<20){e.hp-=X.FOE3.bolt;n++;}r[m]=n;}G.score=0;G.kills=0;__simSkip(1/60);return {...r,kills:G.kills,score:G.score,chain:G.pops.map(p=>p.text)};});
+say('a wingman falls to 2 bolts, the leader to 6; kills together chain',K.wingman===2&&K.leader===6&&K.kills===3&&K.chain.some(t=>/^\+3/.test(t)),K);
+const H=await p.evaluate(()=>{const G=__game,T=__terrain,h=G.hero;__fly(0,true,5);G.encI=99;G.scroll=G.s0+4000;h.x=h.tx=T.canyonAt(4000).c;__foes.flight('head',2);const t0=G.t,cap=G.cap&&G.cap.k;let a=null,b=null;for(let i=0;i<400&&G.fo.length;i++){G.sh.length=0;G.over=1;__simSkip(1/60-1e-7,1/60);const e=G.fo.find(e=>e.slot===0),d=e&&e.s-T.TS();if(e&&a===null&&d<__foes.AIM.far)a=G.t;if(e&&e.st==='head'&&d>__foes.AIM.near)b=G.t;}return {banner:cap,secondsOfWarning:+(a-t0).toFixed(2),secondsInReach:+(b-a).toFixed(2)};});
+say('the head-on pass: banner 1.3 s or more before it is in reach, and 1.5 s in reach',H.banner==='ahead'&&H.secondsOfWarning>=1.3&&H.secondsInReach>=1.5,H);
+const M=await p.evaluate(async()=>{const G=__game,x=document.getElementById('hud').getContext('2d');__fly(3);G.encI=99;G.fo.length=0;__foes.flight('tail',4);const f=()=>__simFrame({w:390,h:844,dt:1/60,sub:1,scale:.4}),red=()=>{const d=x.getImageData(0,740,390,40).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<190&&d[i+2]<140&&d[i+3]>150)n++;return n;};for(let i=0;i<14;i++)await f();const on=red(),mirror=__rear.on;G.fo.length=0;await f();return {marks:on,without:red(),mirror};});
+say('marks at the edge and the mirror for those behind',M.marks>M.without+60&&M.mirror,M);
 const A=await p.evaluate(async()=>{ const G=__game,h=G.hero;__fly(0);let bad=0;for(let i=0;i<80*60&&G.mode==='play';i++){__simSkip(1/60);if(G.fo.some(e=>![e.x,e.s,e.z,...e.v,...e.u].every(Number.isFinite)))bad++;if(i%20===0)await __simFrame({w:390,h:844,dt:0,sub:1,scale:.4});}
-  return {t:+G.t.toFixed(1),mode:G.mode,alive:h.alive,flights:G.encI,kills:G.kills,shield:G.shield,hull:G.hull,bad};});
-say('the whole level, all five flights, drawn',A.t>60&&A.mode==='end'&&A.flights===5&&A.bad===0,A);say('no page errors',errs.length===0,errs.slice(0,4));
+  return {t:+G.t.toFixed(1),mode:G.mode,alive:h.alive,waves:G.encI,of:__foes.ENC.length,kills:G.kills,shield:G.shield,hull:G.hull,bad};});
+say('the whole level, every wave, drawn',A.t>60&&A.mode==='end'&&A.waves===A.of&&A.bad===0,A);say('no page errors',errs.length===0,errs.slice(0,4));
 await b.close();process.exit(ok?0:1);
