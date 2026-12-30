@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>post.js demo</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh}#postbench{position:fixed;left:8px;right:8px;bottom:8px;font:12px/1.4 monospace;color:#cfe;pointer-events:none}</style>
+</head><body><canvas id="gl"></canvas><div id="postbench"></div>
+<script src="post.js"></script>
+<script>
+// A tiny scene for post.js: a box, a ball and a ring that travel with the camera over paved ground between posts, and one very bright lamp that circles them.
+// Address: #off=<part+part> leaves parts out (hdr msaa edge blur glow tone grade grain lens guard), #q=low|medium|high holds a level, #bench measures (see the end of this file).
+(function(){
+'use strict';
+const errors=[];window.addEventListener('error',e=>errors.push(e.message));window.addEventListener('unhandledrejection',e=>errors.push(String(e.reason&&e.reason.message||e.reason)));
+const canvas=document.getElementById('gl'),ask=Post.fromAddress(),BENCH=/bench/.test(location.hash),NEAR=2,SPEED=45,G=Post.GLSL;
+const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'});             // post.js does the anti-aliasing: the canvas itself needs none, and no depth
+if(!gl){document.getElementById('postbench').textContent='This device has no WebGL2.';return;}
+const unitv=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},SUN=unitv([-.55,.62,.42]);
+
+// ---- the scene's shaders.  HEAD brings precision and the guards; every one ends in keep(); alpha says how near the point is, or 0 for what travels with the camera ----
+const SKY=`uniform vec3 uSun;
+vec3 look(vec3 d){ float h=max(d.z,0.),s=max(dot(d,uSun),0.); vec3 c=mix(vec3(.16,.13,.14),vec3(.018,.035,.09),smoothstep(0.,.55,h))+vec3(.9,.45,.18)*(s*s*s*s*s*s)*.35; return d.z<0.?mix(c,vec3(.06,.055,.055),smoothstep(0.,.06,-d.z)):c; }
+`;
+const SKY_FS=G.HEAD+SKY+`uniform vec2 uRes,uTan; uniform vec3 uR,uU,uF; out vec4 o;
+void main(){ vec2 n=gl_FragCoord.xy/uRes*2.-1.; o=keep(vec4(look(normalize(uF+n.x*uTan.x*uR+n.y*uTan.y*uU)),0.)); }`;
+const LIGHT=G.ENV_LOOK+G.SHADOW+`uniform vec3 uSun,uLamp,uEye;                                       // everything is measured from the camera (uEye is where that is in the world)
+vec3 lampOn(vec3 p,vec3 n){ vec3 l=uLamp-p; float d2=dot(l,l); return vec3(1.,.62,.28)*14.*max(dot(n,unit(l,n)),0.)/(d2+.3); }
+`;
+const VS=`#version 300 es
+layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; uniform mat4 uVP; uniform vec3 uAt,uSize; uniform mat3 uTurn; out vec3 vP,vN;
+void main(){ vP=uTurn*(aP*uSize)+uAt; vN=uTurn*(aN/uSize); gl_Position=uVP*vec4(vP,1.); }`;
+const SOLID_FS=G.HEAD+LIGHT+`in vec3 vP,vN; uniform vec3 uCol,uSelf; uniform float uRough,uMetal,uMoves; uniform uint uBad; out vec4 o;
+void main(){ vec3 n=unit(vN,vec3(0.,0.,1.)),v=unit(-vP,n),h=unit(v+uSun,n); float nl=max(dot(n,uSun),0.),nv=max(dot(n,v),.02),nh=clamp(dot(n,h),0.,1.),a=uRough*uRough,q=nh*nh*(a*a-1.)+1.;
+  float sh=craftShadow(vP+n*.03,.004),shine=a*a/max(3.14159*q*q,1e-5)*.25/max(mix(nv*nl,1.,a*.5),.02); vec3 F0=mix(vec3(.04),uCol,uMetal),base=uCol*(1.-uMetal);
+  vec3 c=(base+F0*min(shine,40.))*nl*sh*vec3(1.6,1.33,1.02)+base*envSoft(n)+envShine(reflect(-v,n),uRough)*envFresnel(F0,uRough,nv)+(base+F0*.4)*lampOn(vP,n)+uSelf;
+  o=keep(vec4(c,`+NEAR+`.*gl_FragCoord.w*uMoves)); if(uBad!=0u) o=uBad==1u?vec4(0.):vec4(uintBitsToFloat(uBad)); }`;                  // uBad, for tests: bad numbers put in past the guard
+const GROUND_FS=G.HEAD+LIGHT+`in vec3 vP,vN; out vec4 o;
+float line(float x,float w){ float f=max(fwidth(x),1e-4),d=abs(fract(x-.5)-.5); return clamp((w-d)/f+.5,0.,1.)*min(1.,w*2./f); }        // a painted joint, thinned out where it is finer than a pixel
+void main(){ vec3 n=vec3(0.,0.,1.); vec2 w=vP.xy+uEye.xy; vec2 t=floor(w/2.); float tone=.75+.5*fract(sin(dot(mod(t,64.),vec2(12.9898,78.233)))*43758.55),far=length(vP); tone=mix(tone,1.,smoothstep(40.,160.,far));
+  vec3 alb=vec3(.20,.185,.17)*tone*(1.-.65*max(line(w.x/2.,.02),line(w.y/2.,.02))); alb=mix(alb,vec3(.62,.60,.55),line(w.x/8.+.5,.02)*step(abs(w.x),6.));
+  vec2 p=vec2(abs(w.x)-6.5,w.y-floor(w.y/12.+.5)*12.); float foot=1.-.75*exp(-max(length(p)-.25,0.)*2.2);                              // the posts darken the ground they stand on
+  float sh=craftShadow(vP,.002); vec3 c=alb*(max(uSun.z,0.)*sh*vec3(1.6,1.33,1.02)+envSoft(n)*foot*mix(.7,1.,sh)+lampOn(vP,n));
+  c=mix(vec3(.16,.13,.14),c,exp(-far/260.)); o=keep(vec4(c,`+NEAR+`.*gl_FragCoord.w)); }`;
+const CAST_VS=`#version 300 es
+layout(location=0) in vec3 aP; uniform vec3 uAt,uSize; uniform mat3 uTurn;
+`+G.SHADOW_PLACE+`void main(){ gl_Position=shadowPlace(uTurn*(aP*uSize)+uAt); }`;
+
+// ---- shapes: [x,y,z, nx,ny,nz] ----
+function grid(nu,nv,f){ const v=[],ix=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)v.push(...f(i/nu*Math.PI*2,j/nv));for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,b=a+nu+1;ix.push(a,a+1,b,a+1,b+1,b);}return {v,ix}; }
+const SHAPES={ball:grid(40,20,(u,t)=>{const a=(t-.5)*Math.PI,c=Math.cos(a),n=[Math.cos(u)*c,Math.sin(u)*c,Math.sin(a)];return [...n,...n];}),
+  ring:grid(56,20,(u,t)=>{const a=t*Math.PI*2,c=Math.cos(a);return [Math.cos(u)*(.78+.24*c),Math.sin(u)*(.78+.24*c),.24*Math.sin(a),Math.cos(u)*c,Math.sin(u)*c,Math.sin(a)];}),
+  box:(()=>{const v=[],ix=[];for(let a=0;a<3;a++)for(const s of [-1,1]){const k=v.length/6;for(const [p,q] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const P=[0,0,0],N=[0,0,0];P[a]=s;N[a]=s;P[(a+1)%3]=p;P[(a+2)%3]=q;v.push(...P,...N);}ix.push(...(s>0?[0,1,2,0,2,3]:[0,2,1,0,3,2]).map(i=>i+k));}return {v,ix};})(),
+  flat:{v:[[-1,-1],[1,-1],[1,1],[-1,1]].flatMap(p=>[...p,0,0,0,1]),ix:[0,1,2,0,2,3]}};
+
+let P,M,tri,env,cast;
+// everything of the demo's own on the chip: made at the start, and again after a lost context
+function make(post){ P={sky:post.program(G.TRI_VS,SKY_FS),solid:post.program(VS,SOLID_FS),ground:post.program(VS,GROUND_FS),cast:post.program(CAST_VS,G.NO_COLOUR)};M={};
+  const buf=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);};
+  for(const k in SHAPES){const a=gl.createVertexArray();gl.bindVertexArray(a);buf(gl.ARRAY_BUFFER,new Float32Array(SHAPES[k].v));for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,i*12);}buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(SHAPES[k].ix));M[k]={a,n:SHAPES[k].ix.length};}
+  tri=gl.createVertexArray();gl.bindVertexArray(tri);buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
+  env=post.surroundings({sky:SKY,set:(u,g)=>g.uniform3fv(u.uSun,SUN)});cast=post.shadows(512); }
+
+const post=Post.create(gl,{near:NEAR,quality:ask.quality||'high',off:ask.off,onRestored:p=>make(p)});make(post);
+
+// ---- where everything is at time t ----
+const place=t=>({eye:[Math.sin(t*.9)*1.1,SPEED*t,2.7+.35*Math.sin(t*1.3)]});
+function turn(a,b){ const c=Math.cos(a),s=Math.sin(a),d=Math.cos(b),e=Math.sin(b);return [c,s,0,-s*d,c*d,e,s*e,-c*e,d]; }
+function matrices(aspect){ const p=-.13,c=Math.cos(p),s=Math.sin(p),f=1/Math.tan(29*Math.PI/180),n=.3,z=2000;                                     // looks along +y, a little down; z is up.  The matrices leave the camera at the origin
+  return {view:[1,0,0,0, 0,-s,-c,0, 0,c,-s,0, 0,0,0,1],proj:[f/aspect,0,0,0, 0,f,0,0, 0,0,(z+n)/(n-z),-1, 0,0,2*z*n/(n-z),0]}; }
+// t: seconds.  o (for tests): still (the camera does not travel), held (work the blur out from t alone, not from the last frame), seed, exposure, bad, noCamera
+function draw(t,o){ o=o||{};
+  const eye=place(t).eye,[W,H]=post.size,{view,proj}=matrices(W/H),cam=post.camera(view,proj),L=t*1.7,lamp=[Math.cos(L)*2.3-eye[0]*.4,9.5+Math.sin(L)*2.6,-.55+.5*Math.sin(t*2.3)],bob=k=>.12*Math.sin(t*1.9+k)-eye[2]+1.15;
+  const things=[{m:'box',at:[-1.75,9.6,bob(0)],size:[.72,.72,.72],turn:turn(t*.8,.5),r:1.3,col:[.70,.10,.07],rough:.45,metal:0},{m:'ball',at:[0,10.6,bob(2)],size:[.95,.95,.95],turn:turn(0,0),r:.97,col:[.92,.90,.86],rough:.16,metal:1},{m:'ring',at:[1.85,9.4,bob(4)],size:[1,1,1],turn:turn(t*.5,1.15),r:1.05,col:[.10,.30,.55],rough:.3,metal:0}];
+  const solid=(u,q)=>{gl.uniform3fv(u.uAt,q.at);gl.uniform3fv(u.uSize,q.size);gl.uniformMatrix3fv(u.uTurn,false,q.turn);gl.bindVertexArray(M[q.m].a);gl.drawElements(gl.TRIANGLES,M[q.m].n,gl.UNSIGNED_SHORT,0);};
+  if(post.lost)return false;
+  cast.draw(P.cast,SUN,[0,0,0],things.map(q=>({at:q.at,r:q.r,draw:u=>solid(u,q)})));                                                               // into its own target, so before begin()
+  if(!post.begin())return false;
+  let p=P.sky,u=p.u;gl.disable(gl.DEPTH_TEST);gl.useProgram(p);gl.bindVertexArray(tri);gl.uniform2f(u.uRes,W,H);gl.uniform2fv(u.uTan,cam.tan);gl.uniform3fv(u.uR,cam.R);gl.uniform3fv(u.uU,cam.U);gl.uniform3fv(u.uF,cam.F);gl.uniform3fv(u.uSun,SUN);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
+  for(p of [P.solid,P.ground]){ u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform3fv(u.uSun,SUN);gl.uniform3fv(u.uLamp,lamp);gl.uniform3fv(u.uEye,eye);cast.use(u,3);
+    gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.spec);gl.uniform1i(u.uEnv,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);gl.uniform1f(u.uEnvTop,env.top);
+    if(p===P.ground){solid(u,{m:'flat',at:[-eye[0],600,-eye[2]],size:[700,650,1],turn:turn(0,0)});continue;}
+    const look=(q,self,moves,bad)=>{gl.uniform3fv(u.uCol,q.col);gl.uniform3fv(u.uSelf,self);gl.uniform1f(u.uRough,q.rough);gl.uniform1f(u.uMetal,q.metal);gl.uniform1f(u.uMoves,moves);gl.uniform1ui(u.uBad,bad||0);solid(u,q);};
+    for(const q of things)look(q,[0,0,0],0,q.m==='ball'?o.bad:0);
+    look({m:'ball',at:lamp,size:[.17,.17,.17],turn:turn(0,0),col:[0,0,0],rough:1,metal:0},[60,36,16],0);                                          // the lamp: sixty times white
+    const first=Math.ceil((eye[1]+1)/12);for(let i=0;i<16;i++)for(const s of [-1,1])look({m:'box',at:[s*6.5-eye[0],(first+i)*12-eye[1],1.6-eye[2]],size:[.2,.2,1.6],turn:turn(0,0),col:[.45,.43,.40],rough:.8,metal:0},[0,0,0],1); }
+  const a=place(t-1/60).eye,f={view,proj,exposure:o.exposure,seed:o.seed};
+  if(o.noCamera)f.view=null;else if(o.still)f.move=[0,0,0];else if(o.held)f.move=eye.map((v,i)=>(v-a[i])*60*.009);else {f.eye=eye;f.time=t;}
+  return post.end(f); }
+
+// ---- running it ----
+const fit=()=>post.resize(innerWidth,innerHeight);fit();window.addEventListener('resize',()=>{if(!BENCH&&!window.__hold)fit();});
+window.__demo={post,draw,errors,place,ready:true};
+if(BENCH)bench();
+else { const pace=post.pacer({fixed:ask.quality||'',apply:()=>fit()});let last=0,t=0;
+  const loop=n=>{requestAnimationFrame(loop);if(window.__hold||post.lost)return;const raw=last?n-last:16;last=n;if(pace.asks){pace.time(()=>draw(t));return;}t+=pace.step(raw,'play');draw(t);};requestAnimationFrame(loop); }
+
+// ---- #bench: what the frame and each part cost, at the size of a phone page (390 by 844, .84 million pixels; &mp=1.2 another size, &n=5 so many frames a row).
+// Each row leaves something out; its cost is the whole frame less that row.  Three passes, middle value.  Every frame is made to finish, so no screen clock is involved.
+async function bench(){ const nap=ms=>new Promise(r=>setTimeout(r,ms)),px=new Uint8Array(4),num=(k,d)=>+(new RegExp(k+'=([\\d.]+)').exec(location.hash)||[0,d])[1],ERR=[];let line='';
+  try{ let ac=null;try{ac=new AudioContext();await Promise.race([ac.resume(),nap(300)]);}catch(e){}
+    // a page run in virtual time has a clock that stands still while it works; the sound clock does not.  Use it if it runs
+    const heard=ac?ac.currentTime:0;await nap(60);const sound=ac&&ac.state==='running'&&ac.currentTime>heard,clock=sound?()=>ac.currentTime*1000:()=>performance.now();
+    post.quality(ask.quality||'high',num('mp',.84));post.resize(390,844);canvas.style.cssText='width:390px;height:844px';                                    // the budget sets the size, held to the screen's own pixels
+    const k=Math.min(2.2,Math.sqrt(num('mp',.84)*1e6/(390*844)));post.resize(390,844,k);
+    const base=ask.off,rows={whole:[],hdr:['hdr'],'msaa+edge':['msaa','edge'],msaa:['msaa'],blur:['blur'],glow:['glow'],tone:['tone'],grade:['grade'],grain:['grain'],lens:['lens']},names=Object.keys(rows),W={},C={},tq=gl.getExtension('EXT_disjoint_timer_query_webgl2'),began=clock();names.forEach(r=>{W[r]=[];C[r]=[];});
+    let t=1,bad=0,N=num('n',0);const one=()=>{draw(t+=1/60);gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
+    const look=()=>{bad+=post.badPixels('scene')+post.badPixels('blur');};
+    for(let i=0;i<3;i++)one();look();const info=post.info,a=clock();one();one();const est=(clock()-a)/2;if(!N)N=est>0?Math.max(1,Math.min(30,Math.round(9000/(names.length*3*est))-2)):30;
+    let passes=0;for(;passes<3;passes++){ if(passes&&(clock()-began)*(passes+1)/passes>16000)break;const wait=[];                                          // a very slow chip gets fewer passes
+      for(const r of passes%2?names.slice().reverse():names){ post.off([...new Set([...base,...rows[r]])]);one();if(N>3)one();let q=null;if(tq){q=gl.createQuery();gl.beginQuery(tq.TIME_ELAPSED_EXT,q);}
+        const s=clock();for(let i=0;i<N;i++)one();W[r].push((clock()-s)/N);if(q){gl.endQuery(tq.TIME_ELAPSED_EXT);wait.push([r,q]);}await nap(0); }
+      for(let i=0;i<60&&wait.length;i++){ while(wait.length&&gl.getQueryParameter(wait[0][1],gl.QUERY_RESULT_AVAILABLE)){const [r,q]=wait.shift();if(!gl.getParameter(tq.GPU_DISJOINT_EXT))C[r].push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6/N);gl.deleteQuery(q);}if(wait.length)await nap(8); }
+      wait.forEach(w=>gl.deleteQuery(w[1]));post.off(base);one();look(); }
+    const mid=v=>v.length?v.slice().sort((p,q)=>p-q)[(v.length-1)>>1]:null,ran=v=>names.some(r=>v[r].some(x=>x>0)),two=v=>v==null?'na':v.toFixed(2),val=(v,r)=>ran(v)?mid(v[r]):null,less=(p,q)=>{const d=v=>val(v,p)==null||val(v,q)==null?null:val(v,p)-val(v,q);return two(d(W))+'/'+two(d(C));};
+    const parts=['hdr '+less('whole','hdr'),'msaa '+less('whole','msaa+edge'),'edge(in place of msaa) '+less('msaa','msaa+edge'),...['blur','glow','tone','grade','grain','lens'].map(r=>r+' '+less('whole',r))];
+    let st='';const mode=post.timing(true);for(let i=0;i<4;i++){draw(t+=1/60);gl.finish();await nap(20);}const T=post.times();post.timing(false);st=Object.keys(T).filter(q=>q!=='clock').map(q=>q+' '+T[q].toFixed(2)).join(' ');
+    let e;while((e=gl.getError())&&ERR.length<5)ERR.push('0x'+e.toString(16));if(info.setupError)ERR.push('setup '+info.setupError);
+    const x=gl.getExtension('WEBGL_debug_renderer_info');line='POSTBENCH chip '+gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)+' | size '+post.size.join('x')+' | '+info.level+' '+info.colour+' '+info.samples+' samples | ms a frame, wall/chip timer: whole '+two(val(W,'whole'))+'/'+two(val(C,'whole'))
+      +' | part (whole less the row without it): '+parts.join(', ')+' | stages by '+mode+' timer: '+(st||'na')+' | '+passes+' passes of '+N+' frames, wall clock '+(sound?'sound':'page')+' | non-finite '+bad;
+  }catch(e){ERR.push(e.message);line=line||'POSTBENCH failed';}
+  line+=' | errors '+([...ERR,...errors].join('; ')||'none');document.getElementById('postbench').textContent=line;document.title=line;window.__postbench=line; }
+})();
+</script></body></html>
