@@ -37,3 +37,12 @@ message to the same helper, or picked up from its folder. The tester is finishin
   Tokens used by the tester so far today, by the app's count: about 346,000.
 - 15:40, step 1: the rules helper was told to start its long runs detached, write its report and stop (no waiting by polling).
   Next: an Opus review of the rules change, then step 2.
+- 15:50, step 1 built: the rules helper reported (R2 to R6 in `engine/rules.js`; 300 rule checks pass, 91 of them new; nine
+  sims 10 home; long fuzz and solver runs left going, `out/rules3/RUNS_DONE` when finished). Its token count for the whole
+  job since 14:03, by the app: about 301,000 (the plan guessed 150,000 for what was left; the whole batch was bigger).
+- 15:55, HOW THE REST IS RUN, to keep the main chat's own turns few (each one re-reads this long chat): one FOREMAN helper
+  (Opus, medium) runs steps 1-check to 6 in order from `burrow/PLAN-2.4-briefs.md` (on the machine:
+  `/home/claude/work/out/plan24/BRIEFS.md`), one helper at a time, Sonnet building and a fresh Opus checker after each
+  step, with James's three-miss rule. It writes `out/plan24/LOG.md` and `PROGRESS.md`, and reports to the main chat only at
+  two gates: A, after step 5, with the pictures to judge (burrow hole, Turn Back, guard mark); B, after step 6, with the
+  test evidence. If the foreman cannot start helpers it says so at once and the main chat runs the steps itself.
