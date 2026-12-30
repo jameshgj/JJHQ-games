@@ -7,8 +7,8 @@ Written by the game chat on 2026-12-30 from the design, not from the code. It is
 - F1. One finger anywhere on the picture steers. The ship moves by how far the finger moves, never to where the finger is: putting a finger down moves nothing.
 - F2. Lifting the finger leaves the ship where it is. A finger held still gives a ship that holds still: no drift and no wobble.
 - F3. Left and right move the ship left and right; up the screen climbs, down the screen dives. The whole ship stays on the screen and inside the canyon whatever the finger does, including a drag that runs off the edge of the screen.
-- F4. A second finger, held anywhere, rolls the ship onto its side for as long as it is held. Lifting it levels the ship within a second.
-- F5. Fingers may come and go in any order, and the ship never jumps when one goes down or comes up. The rule: of the fingers on the picture, the one that has been down longest steers, and the roll is on for as long as two or more are down. So if the first finger lifts while a second is still down, the roll ends and that finger steers from where the ship is. A third finger changes nothing while two others are down.
+- F4. A second finger, held anywhere, rolls the ship onto its side for as long as it is held. Lifting it levels the ship within a second. On its side the ship keeps itself clear of the ground and never digs a wing in by itself; held there with still fingers it does not move sideways.
+- F5. Fingers may come and go in any order, and the ship never jumps when one goes down or comes up. The rule: of the fingers on the picture, the one that has been down longest steers, and the roll is on for as long as two or more are down. So if the first finger lifts while a second is still down, the roll ends and that finger steers from where the ship is. A third finger changes nothing while two others are down. The same holds straight after RESUME, START AGAIN and FLY AGAIN: fingers still on the picture keep their places.
 - F6. A touch the system takes away (`pointercancel`) counts as a lift.
 - F7. A touch that starts on a button never steers. A steering drag that passes over the pause button does not pause.
 - F8. No gesture scrolls, zooms or selects anything, or opens a menu: not a double tap, a pinch, a long press or a drag in from the edge.
@@ -17,11 +17,11 @@ Written by the game chat on 2026-12-30 from the design, not from the code. It is
 ## Start, pause and the switches
 
 - P1. The start screen shows LOADING, then a start button. One tap starts the flight. Nothing can be flown, paused or hit before that.
-- P2. The pause button stops everything within a frame and shows the pause panel; RESUME carries on from exactly there. Nothing moves while paused: not the ship, the enemies, the shots, the clock or the score.
+- P2. The pause button stops everything within a frame and shows the pause panel; RESUME carries on from exactly there. Nothing moves while paused: not the ship, the enemies, the shots, the clock or the score. The pause button is not offered while the ship is breaking up or while the card shows.
 - P3. Every button answers one tap. A fast double tap ends where two taps would: SOUND twice is unchanged, START AGAIN twice is one clean start.
 - P4. GUNS: ALWAYS or ON LOCK. The choice takes hold at once, is shown as chosen, and survives START AGAIN, FLY AGAIN and a reload.
 - P5. SOUND: OFF silences music and effects at once and stays off through a restart.
-- P6. START AGAIN, from any moment of a flight (also while the ship is breaking up), starts the level from its first second: flying, not paused, score 0, shield and hull full, the first enemies due at their usual time, and nothing left over from the flight before (no scouts, shots, wreckage, captions or lock).
+- P6. START AGAIN, from any moment at which the ship is flying, starts the level from its first second: flying, not paused, score 0, shield and hull full, the first enemies due at their usual time, and nothing left over from the flight before (no scouts, shots, wreckage, captions or lock).
 
 ## Leaving and coming back
 
@@ -32,7 +32,7 @@ Written by the game chat on 2026-12-30 from the design, not from the code. It is
 
 - E1. Losing the ship ends the flight with a card that says what happened and a FLY AGAIN button. One tap flies again as in P6.
 - E2. The end of the level shows the card with the score; FLY AGAIN as in P6.
-- E3. Touches during the breaking-up beat, or on the card outside its buttons, do nothing harmful: no second restart and no flight going on behind the card.
+- E3. Touches during the breaking-up beat, or on the card outside its buttons, do nothing: no restart, no pause panel, and nothing a player does or suffers goes on behind the card (no steering, shots, hits or score). The picture behind the card may drift on. A card button answers only a tap that starts and ends on it.
 
 ## Whatever the player does
 
