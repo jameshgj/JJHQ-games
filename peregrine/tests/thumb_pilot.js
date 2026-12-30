@@ -3,8 +3,8 @@
 // opt.casual makes the other one: a third of a second late, pointing up to 8 degrees off where it means to (a new error about once a second), and never on edge, so it goes round or over the gaps.  opt.noaim: never turns toward a scout.
 // It flies low, at cruising height (opt.high: at 19 m, as until 29 December), and climbs only for what it aims at and for the gaps.
 // and its hand lags, overshoots, trembles by a pixel or two and reports whole pixels, as real pointer events.  It never touches the ship's own numbers.
-// opt.bend: it sees that the canyon turns and plans along the bend, not along a straight line (needed where the floor is six wingspans across).  opt.alt: metres above the floor it likes to fly (19 when left out).
-window.__pilot=(seed,opt)=>{ opt=opt||{};const G=__game,h=G.hero,T=__terrain,F=__foes,cv=document.getElementById('gl');let a=seed|0;
+// opt.bend (on by itself in the deep canyon): it sees that the canyon turns and plans along the bend, not along a straight line (needed where the floor is six wingspans across), leaves alone what is still high over the walls, and does not chase a scout into a wall.  opt.alt: metres above the floor it likes to fly (19 when left out).
+window.__pilot=(seed,opt)=>{ opt=Object.assign({bend:__terrain.DEEP&&__terrain.DEEP.on?1:0},opt);const G=__game,h=G.hero,T=__terrain,F=__foes,cv=document.getElementById('gl');let a=seed|0;
   const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;},ph=[0,1,2,3,4].map(()=>rnd()*6.28),skill=.85+.3*rnd();
   const M={x:200,y:560,vx:0,vy:0,t:0,down:0,edge:0},seen=[],g0=.16*390/cv.clientWidth;let g=g0;const late=opt.casual?21:13,miss=opt.miss==null?(opt.casual?8:0):opt.miss;let ea=0,eb=0,nextErr=0;let home=0,side=0,warnAt=null,nextHome=0,plan=0,lane=0,over=0;
   const send=(type,id,x,y)=>{const p=G.paused;G.paused=false;cv.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:Math.round(x),clientY:Math.round(y),bubbles:true,cancelable:true}));G.paused=p;};
@@ -16,10 +16,10 @@ window.__pilot=(seed,opt)=>{ opt=opt||{};const G=__game,h=G.hero,T=__terrain,F=_
     if(M.t>nextHome){nextHome=M.t+1.2+1.8*rnd();home=(rnd()*2-1)*(opt.bend?Math.min(13,T.canyonAt(s+60).w-15):13);}
     let wx=T.canyonAt(s+45).c+home,wz=opt.alt?Math.max(base()+opt.alt+.8*Math.sin(M.t*.6+ph[0]),rise(h.x,s,70)+opt.alt-.5):opt.high?Math.max(base()+19+5*Math.sin(M.t*.6+ph[0]),rise(h.x,s)+13):base()+5.5+1.2*Math.sin(M.t*.6+ph[0]),k=5,edge=0;const gate=!opt.casual&&T.GATES.find(q=>s>q.s-270&&s<q.s+q.len/2+8);
     // what is in front: the nearest scout it can see
-    let tg=null;for(const f of v.foes){ const d=f.s-v.s;if(d<28||d>(opt.far||215)||f.e.hp<=0||Math.abs(f.x-v.x)>.45*d+12)continue;if(!tg||d<tg.s-v.s)tg=f; }
+    let tg=null;for(const f of v.foes){ const d=f.s-v.s;if(d<28||d>(opt.far||215)||f.e.hp<=0||Math.abs(f.x-v.x)>.45*d+12||opt.bend&&f.z-v.z>.3*d+10)continue;if(!tg||d<tg.s-v.s)tg=f; }
     if(gate){ if(!opt.bend||s>gate.s-170)wx=gate.x;k=6;wz=M.edge?h.z:base()+20;if(s>gate.s-gate.len/2-68)edge=gate.side; }
     else if(v.warn&&!opt.steady){ if(warnAt===null){warnAt=M.t;const c=T.canyonAt(s+50),L=blocked(h.x-32,h.z,s,s+130),R=blocked(h.x+32,h.z,s,s+130);side=L!==R?(L?1:-1):h.x>c.c?-1:1;}wx=h.x+side*24;k=9;wz=h.z; }
-    else { warnAt=null;if(tg&&!opt.noaim){ const d=tg.s-v.s,nw=opt.nw==null?.2:opt.nw,ex=tg.x-(v.x+v.fx*d*nw)+ea*d,ez=tg.z-(v.z+v.fz*d*nw)+eb*d;k=opt.k||2*skill;wx=opt.rel?h.tx+ex:h.x+ex;wz=h.z+ez;wz=Math.max(wz,opt.high?rise(h.x,s)+10:base()+4); } }
+    else { warnAt=null;if(tg&&!opt.noaim){ const d=tg.s-v.s,nw=opt.nw==null?.2:opt.nw,ex=tg.x-(v.x+v.fx*d*nw)+ea*d,ez=tg.z-(v.z+v.fz*d*nw)+eb*d;k=opt.k||2*skill;wx=opt.rel?h.tx+ex:h.x+ex;wz=h.z+ez;wz=Math.max(wz,opt.high?rise(h.x,s)+10:base()+4);if(opt.bend){const c=T.canyonAt(s+45),m=c.w-11;wx=Math.max(c.c-m,Math.min(c.c+m,wx));} } }
     // rock ahead: the nearest clear way to where it wants to go (it looks 170 m ahead)
     if(!gate&&--plan<=0){ plan=6;lane=0;if(opt.high||opt.alt){const z=Math.min(h.z,wz);if(blocked(wx,z,s-4,s+170)){ let best=null;for(let o=2;o<80&&best===null;o+=3)for(const sg of [1,-1])if(best===null&&Math.abs(wx+sg*o)<148&&!blocked(wx+sg*o,z,s-4,s+170))best=sg*o;lane=best===null?T.canyonAt(s+(opt.bend?45:90)).c-wx:best; }}
       else { let bc=1e9;over=0;for(const up of [0,6,12,20,30])for(let o=0;o<72;o+=4)for(const sg of o?[1,-1]:[1]){ const X=wx+sg*o,c=o*.5+Math.abs(X-h.x)*.25+up*1.2;if(c>=bc||Math.abs(X)>148||blocked(X,wz+up,s-4,s+150))continue;      // low down there is not always a way round: it weighs going round against going over, and does not cut across rock close by
