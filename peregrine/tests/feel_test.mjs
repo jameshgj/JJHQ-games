@@ -22,7 +22,7 @@ await p.evaluate(()=>{
     let t=.02;const off=t=>P.up.some(u=>t>=u[0]&&t<u[1]);ev.push([t,'pointerdown']);let was=false;
     while(t<P.T){ t+=1/o.hz*(1+(r()-.5)*.7);const u=off(t);if(u&&!was)ev.push([t,'pointerup']);else if(!u&&was)ev.push([t,'pointerdown']);else if(!u)ev.push([t,'pointermove']);was=u; }
     t=0;while(t<P.T){ const d=o.fps?1/o.fps:[.016,.016,.025,.033][(r()*4)|0];t+=d;fr.push([t,d]); }
-    __fly(0);G.auto=false;G.firing=false;if(!o.rock)T.ROCKS.near.clear();G.scroll=G.s0+(o.s||20);h.x=h.tx=T.canyonAt(T.TS()).D>.2?T.canyonAt(T.TS()).c:0;h.a=h.ta=o.a||30;if(h.sx!==undefined)h.sx=h.x;if(h.sa!==undefined)h.sa=h.a;h.vx=h.va=0;for(let i=0;i<40;i++){G.scroll-=1.2;await __simFrame({w:390,h:844,dt:1/60,sub:1,scale:.1});}
+    __fly(0);G.encI=99;/* no enemies: a hit shakes the picture on purpose */G.auto=false;G.firing=false;if(!o.rock)T.ROCKS.near.clear();G.scroll=G.s0+(o.s||20);h.x=h.tx=T.canyonAt(T.TS()).D>.2?T.canyonAt(T.TS()).c:0;h.a=h.ta=o.a||30;if(h.sx!==undefined)h.sx=h.x;if(h.sa!==undefined)h.sa=h.a;h.vx=h.va=0;for(let i=0;i<40;i++){G.scroll-=1.2;await __simFrame({w:390,h:844,dt:1/60,sub:1,scale:.1});}
     const out=[];let i=0,home=[210,560],base=[0,0];
     for(const [t,d] of fr){ for(;i<ev.length&&ev[i][0]<=t;i++){ const [et,ty]=ev[i],w=P.at(et);if(ty==='pointerdown'&&et>.1){home=[150,600];base=w;}
         const X=rd(home[0]+w[0]-base[0]+tr(et,0)),Y=rd(home[1]-w[1]+base[1]+tr(et,2));G.paused=false;cv.dispatchEvent(new PointerEvent(ty,{pointerId:5,pointerType:'touch',clientX:X,clientY:Y,bubbles:true,cancelable:true}));G.paused=true; }
@@ -54,7 +54,7 @@ mark('rest ship px',W['rest ship px'],.35);mark('rest horizon px',W['rest horizo
 for(const k in F){mark('flick 90% s',F[k]['90%'],1);mark('flick 10% s',F[k]['first 10%'],.3);mark('flick overshoot',F[k].overshoot,1.2);}
 // the ground: a thumb eased down over 4 s and then held still never sinks into it, a dive that is meant still touches it, and the warning comes first
 const say=(n,good,x)=>{console.log((good?'ok   ':'MISS ')+n+' '+JSON.stringify(x));if(!good){ok=false;fail.push(n);}};
-const low=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain,go=(x,s,a)=>{__fly(0);G.auto=false;T.ROCKS.near.clear();G.scroll=G.s0+s;h.x=h.tx=x;h.a=h.ta=a;h.vx=h.va=0;},o={still:[],dive:[]};
+const low=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain,go=(x,s,a)=>{__fly(0);G.encI=99;G.auto=false;T.ROCKS.near.clear();G.scroll=G.s0+s;h.x=h.tx=x;h.a=h.ta=a;h.vx=h.va=0;},o={still:[],dive:[]};
   for(const x of [-30,-10,10,30]){ go(x,20,9);G.dmgWhy=null;let min=99,mean=0,n=0,pull=0,worst=0,pp=0;for(let i=0;i<60*12&&h.alive;i++){if(i<240)h.ta=9-7.5*i/240;__simSkip(1/60);if(i>30){min=Math.min(min,h.z-.6-T.floorH(h.x,T.TS()));mean+=h.gap;n++;if(G.dmg)G.dmgWhy=G.dmg.why;if(h.pull>0)pull++;worst=Math.max(worst,Math.abs(h.pitch-pp)*60);}pp=h.pitch;}o.still.push({x,min:+min.toFixed(2),mean:+(mean/n).toFixed(1),hull:G.hull,why:G.dmgWhy||null,alive:h.alive,pull,pitchRate:Math.round(worst)}); }
   for(const s of [40,220,480]){ go(0,s,18);let warn=null,hit=null;for(let i=0;i<60*4&&h.alive&&hit===null;i++){h.ta=h.a-10;__simSkip(1/60);if(warn===null&&h.pull>0)warn=G.t;if(G.parts.H||!h.alive)hit=G.t;}o.dive.push({s,hit:hit!==null,warned:hit&&warn?+(hit-warn).toFixed(2):null}); }
   o.dust=[14,9,7,4,2].map(g=>{go(0,300,20);let v=0;for(let i=0;i<30;i++){h.a=h.ta=T.floorH(h.x,T.TS())+.6+g-(h.z-h.a);h.va=0;__simSkip(1/60);v=G.du.length;}return [g,v];});return o;});

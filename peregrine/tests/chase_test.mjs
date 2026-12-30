@@ -27,7 +27,7 @@ await p.keyboard.down('KeyQ');await until(.6);const q=await get();await p.keyboa
 const Z=await p.evaluate(()=>{const T=__terrain,o=[];for(const s of [1400,2300,3300]){const q=T.canyonAt(s);let l=q.c,r=q.c,h=0;while(T.trkH(l,s)<5)l--;while(T.trkH(r,s)<5)r++;for(let e=0;e<85;e++)h=Math.max(h,T.trkH(q.c-q.w-e,s),T.trkH(q.c+q.w+e,s));o.push({at:s,floor:r-l,floorSpans:+((r-l)/13.17).toFixed(1),wall:Math.round(h),wallSpans:+(h/13.17).toFixed(1)});}return o;});
 say('canyon size, metres and wingspans',Z[0].floor>90&&Z[1].floor>90&&Z[2].floor>40&&Z.every(z=>z.wall>=70&&z.wall<=100),Z);
 // 2. contacts, stepped at 60 a second so they repeat exactly
-const stage=(sec,secs,fn)=>p.evaluate((sec,secs,src)=>{const G=__game,h=G.hero,T=__terrain,each=new Function('G','h','s',src);__fly(sec);G.auto=false;G.edge=0;G.parts.L=G.parts.R=G.parts.E=0;G.sh.length=G.ch.length=0;let min=9,first=null,hud=null,jump=0;
+const stage=(sec,secs,fn)=>p.evaluate((sec,secs,src)=>{const G=__game,h=G.hero,T=__terrain,each=new Function('G','h','s',src);__fly(sec);G.auto=false;G.edge=0;G.encI=99;G.fo.length=G.fs.length=0;/* rock only: no enemies in these scenes */G.parts.L=G.parts.R=G.parts.E=0;G.sh.length=G.ch.length=0;let min=9,first=null,hud=null,jump=0;
   const pix=()=>{const c=document.getElementById('hud'),x=c.getContext('2d'),k=c.width/390;return [-26,0,26].map(o=>[...x.getImageData(Math.round((195+o)*k),Math.round(72*k),1,1).data]);};
   for(let i=0;i<secs*60&&h.alive;i++){ each(G,h,T.TS());const px=h.x;__simSkip(1/60);if(!h.alive)break;jump=Math.max(jump,Math.abs(h.x-px));const s=T.TS();for(const q of __ship.points())min=Math.min(min,q[3]-T.floorH(q[1],s+q[2]));
     if(!first&&(G.parts.L||G.parts.R||G.parts.H))first={at:Math.round(s),parts:{...G.parts},dmg:{...G.dmg},yaw:+h.yaw.toFixed(1)}; }
@@ -49,7 +49,7 @@ const H=await p.evaluate(async()=>{const G=__game,h=G.hero,c=document.getElement
 say('HUD: the left wing changes colour, the right does not',H.damaged[0].join()!==H.sound[0].join()&&H.lost[0].join()!==H.damaged[0].join()&&H.damaged[1].join()===H.sound[1].join(),H);
 say('guns: half rate when damaged, silent when lost',Math.abs(H.gunsDamaged[0]*2-H.gunsDamaged[1])<=2&&H.gunsLost[0]===0&&H.gunsLost[1]>5,{sound:H.gunsSound,damaged:H.gunsDamaged,lost:H.gunsLost});
 // 4. the whole level on the autopilot, drawing a frame every quarter second
-const A=await p.evaluate(async()=>{const G=__game,h=G.hero,T=__terrain;__fly(0);let min=9,bad=0;for(let i=0;i<70*60&&G.mode==='play';i++){__simSkip(1/60);if(![h.x,h.a,h.z,h.roll,h.pitch,h.yaw].every(Number.isFinite))bad++;if(h.alive){const s=T.TS();for(const q of __ship.points())min=Math.min(min,q[3]-T.floorH(q[1],s+q[2]));}if(i%15===0)await __simFrame({w:390,h:844,dt:0,sub:1,scale:.4});}
+const A=await p.evaluate(async()=>{const G=__game,h=G.hero,T=__terrain;__fly(0);let min=9,bad=0;for(let i=0;i<80*60&&G.mode==='play';i++){__simSkip(1/60);if(![h.x,h.a,h.z,h.roll,h.pitch,h.yaw].every(Number.isFinite))bad++;if(h.alive){const s=T.TS();for(const q of __ship.points())min=Math.min(min,q[3]-T.floorH(q[1],s+q[2]));}if(i%15===0)await __simFrame({w:390,h:844,dt:0,sub:1,scale:.4});}
   return {t:+G.t.toFixed(1),mode:G.mode,alive:h.alive,parts:{...G.parts},hull:G.hull,min:+min.toFixed(2),bad,score:G.score};});
 say('autopilot flies the whole level',A.t>60&&A.mode==='end'&&A.alive&&A.bad===0&&A.min>-.1,A);
 say('no page errors',errs.length===0,errs.slice(0,4));
