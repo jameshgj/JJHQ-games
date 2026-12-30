@@ -20,6 +20,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Decided
 
 - Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
+- Test before hand-over (command centre rule 11): thumb test, every test script, phone screen sizes, the Apple M2 run with pictures looked at; say plainly what could not be tested.
 - Feel (29 Dec): how it feels in the hand is tested by the game chat, not by James: a human-like thumb at real touch and frame rates, real frame times at phone resolution, and a flight recorder that reports each of his flights.
 - Real hardware (29 Dec): nothing is called ready until it has drawn correctly on a real Apple graphics chip (the `#gpucheck` run on the Mac, STATUS). Headless tests alone are not enough. James is asked first for a ten-second look, not a full test.
 - Rounds (29 Dec): the private page is the "current production" demo. James is told once when a round is merged, tested and ready there, not piece by piece. This round: the rendering upgrade plus the first enemy flight.
@@ -38,33 +39,35 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Where it stands
 
-- The black square James saw on his iPhone (29 Dec, 15:10) is fixed and proved on his MacBook's Apple M2 chip (16:10): an undefined `pow` in the exhaust ribbons gave NaN on Apple chips and the bloom spread it. Every shader has been made safe and guarded. The iPhone itself is still unconfirmed: James has been asked for a ten-second look.
-- Round 1 is on the private page (29 Dec, 14:55), which James tests as the "current production" demo. The main button starts the chase view: a 13.2 m ship flown with height and roll down a canyon built to its size (floor about 105 m, walls about 75 m), with rock damaging the part it touches and a damage picture on the HUD.
-- Rock: house-sized angular blocks as 3D meshes (a kit of eight, about 5,200 placed), V-shaped walls with rubble and ledges, two gates that are one giant block split in two. What is drawn is what is hit, within about 1 m.
-- Enemies in the chase view: one kind so far, the scout, a 3D mesh with generated art. Two flights of three: a head-on pass, an Immelmann behind the player, gun runs from behind that a hard break beats, an overshoot and a weave; then a split-S entry from above the rim. Both come after the second gate; the first 37 s have no enemies.
-- Rendering: models lit by their surroundings, smoothed edges, motion blur, true shadows, creases darkened by the sky they see, three detail levels with an automatic drop. Not measured on a phone; the pause screen shows frames a second and the detail level.
-- Music is hooked in as looping stems that change with the section of the level; checked by measurement only, nobody has heard it in the game.
-- The old raised view (waves, the flip move, the three-phase skull) is behind a small button and keeps its own small canyon.
-- Tests, all passing on the merged build: `chase_test` (26), `rock_test` (9), `enemy_test` (14), `nan_test` (13), the old view's `touch_test` (6), plus the `#gpucheck` run on the Apple M2.
-- Research with sources: the Moon and spacecraft, Hadley Rille, air-combat moves, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
+- Round 2 is on the private page (29 Dec, 20:05), which James tests as the "current production" demo. The main button starts a low chase view (camera B: 34 m behind, 7 m above): a 13.2 m ship flown with height and roll down a canyon built to its size (floor about 105 m, walls about 75 m), steady with a resting thumb, with rock damaging the part it touches and a damage picture on the HUD.
+- The ground is shown: engine dust when low, a ring under the ship, a height bar, PULL UP, a soft cushion.
+- Rock: house-sized angular blocks as 3D meshes, V-shaped walls with rubble and ledges, two gates that are one giant block split in two. What is drawn is what is hit, within about 1 m.
+- Enemies: the scout as a 3D mesh. Two flights of three, both after the second gate: head-on pass, Immelmann behind, gun runs a hard break beats, overshoot and weave; then a split-S from above the rim. The first 37 s have no enemies.
+- Rendering to the studio standard, safe on Apple chips, about 4 ms a frame on an Apple M2 at phone size (a guess of 10 ms on a phone), one pacer, context loss handled.
+- Music hooked in as looping stems; checked by measurement only, nobody has heard it in the game.
+- A flight recorder is in the page but switched off (the page does not declare `db` yet).
+- The old raised view is behind a small button and keeps its own small canyon.
+- Tests, all passing: `feel_test`, `chase_test` (26), `rock_test` (9), `enemy_test` (14), `nan_test` (15), `recorder_test` (16), the old view's `touch_test` (6), and the `#gpucheck` run on James's Apple M2 (numbers, frame times, pictures).
+- Not tested by anyone but James: the real page inside the Claude app, iPhone Safari.
 
-## In hand
+## Queue (next jobs in order; "James" marks what needs him)
 
-- Round 2, the feel round (from 29 Dec, 18:35), after James flew it on his iPhone: "shaky and wobbling", hard to judge the ground, still "way too top down". Two helpers: steady controls and camera, ground cues and a lower, closer camera, with a thumb test; and real speed at phone resolution on the M2, steady frame pacing and a flight recorder.
-
-## Next, in this order unless James says otherwise
-
-- A rear view for the Immelmann (a small mirror or inset, which needs an engine pass) and a shorter wait before the first gun run.
-- Enemies from the start of the level, with the flights spaced out; aim help against weaving scouts if he finds them too hard to hit.
-- Rock polish: ledges that read as massive beds, not masonry; no black patches where the Sun grazes; sharper faces close up; more boulders along the sides, toward the painted target.
-- The other enemy kinds and the skull as 3D with real manoeuvres; power-ups and the rest of the HUD; sound for the new damage and the enemy calls.
-- The post-processing lifted into `toolkit/` for the other games, once a phone has measured it (board, 29 Dec).
+1. Running: the camera turns into bends, closes in instead of rising over rock, and a rear view shows the Immelmann (engine yaw, `flyCam`). Per-craft glow colour, hidden mesh parts.
+2. Running: enemies from the first seconds with the flights spaced out, the `patchBox` stutter, aim help against weaving scouts; and a mock-up board of a canyon that fills the view (taller, closer walls). Building that canyon: James, after the board.
+3. Running: a cheap helper audits this brief and our command-centre lines against the repository.
+4. Switch on the flight recorder: James (one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can open the real page), then declare `db`.
+5. Rock polish: ledges as massive beds, no black patches where the Sun grazes, sharper faces, more blocks along the sides.
+6. The other enemy kinds and the skull as 3D with real manoeuvres; power-ups and the rest of the HUD; sound for damage, dust, warnings and enemy calls.
+7. The post-processing lifted into `toolkit/` for the other games (board, 29 Dec).
+8. Preview 1 to the live site: James (his go-ahead for the release, and what it holds).
 
 ## Waiting on James
 
-- His pick among three camera options (the recommended one goes in the build).
+- His look at round 2, and camera B or C.
+- A yes or no on a taller, closer canyon, once he has the board.
+- One sign-in to Claude in the desktop app's browser on his Mac (optional, it lets the game chat fly the real page itself and switch on the recorder).
 - Whether wings level into a gate should lose the ship (as built) or only wreck both wings.
 - The name. Working title Peregrine; Starskull was suggested for the game, with Peregrine as the ship.
 - Which world follows the Moon, and a yes on the world names offered on 29 Dec.
 - Whether Peregrine sits beside the live shooter on the site or takes its place.
-- A yes on what Peregrine's first preview holds (command centre, section 7). The studio plan itself, a small preview first and then levels in batches, he agreed on 29 Dec.
+- A yes on what Peregrine's first preview holds (command centre, section 7).
