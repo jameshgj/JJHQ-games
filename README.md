@@ -193,6 +193,8 @@ Added 2026-12-29, from a day of parallel helpers:
 - `kill` does not stop a puppeteer test (2026-12-30). Puppeteer takes the signal to close its browser, and a test that relaunches its browser carries on, now with a new one. Three such runs put the load at 8 on two cores. Use `kill -9` on the node process and on its browser, and look with `pgrep` afterwards.
 - A random seed is not a replay on another machine (2026-12-30, Peregrine). The random-play test chooses each action from what the page shows at that moment, so the same seed gives other actions on a faster machine. Replay a failing seed where it failed, or have the test write down its actions and replay those.
 - The messy tests run on James's Mac in about a fifth of the time, on a real chip at full size (2026-12-30, Peregrine): how in `peregrine/tests/README.md`. One trap: a touch sent to a tab that is hidden is never answered there, and the test waits out its 20-minute limit.
+- After a merge, pull with `git pull --rebase=merges` (2026-12-30, Peregrine, twice in one day). Plain `--rebase` flattens the merge and replays the merged branch's commits one by one, which can clash with themselves and changes the commit ids that notes point to.
+- Look at how other games frame the thing before choosing a camera (2026-12-30, Peregrine). James picked a close view from a still and found the ship "way too big" in play: 84% of the screen's width, where nine well-known flight shooters keep the craft between 5 and 37% and clear of the aim. Measuring a few screenshots takes minutes: `peregrine/reference/flight-shooter-study.md`.
 - Multisampling smooths outlines only. Lines painted inside a surface still shimmer; that needs filtering of the picture itself.
 
 ## Games
