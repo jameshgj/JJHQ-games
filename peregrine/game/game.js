@@ -196,7 +196,8 @@ const DEEP={on:!/canyon=today/.test(location.hash),front:905,ceil:55,fill:1.6,su
   runs:[[880,985,60,'mouth'],[1020,1420,80,'wide'],[1465,1625,50,'squeeze'],[1665,2085,80,'wide'],[2125,2345,50,'squeeze'],[2385,2885,80,'wide'],[2925,3165,50,'squeeze'],[3205,3705,80,'wide'],[3745,3945,50,'squeeze'],[3985,4485,80,'wide'],[4525,4685,50,'squeeze'],[4725,5210,82,'wide'],
     [5250,5330,50,'squeeze'],[5370,5700,76,'wide'],[5740,6010,50,'squeeze'],[6050,6200,72,'wide'],[6240,6400,50,'squeeze'],[6440,7110,86,'wide'],[7150,7270,50,'squeeze'],[7310,8192,82,'wide']]};
 function deepCanyon(s){ const Q=DEEP.runs;let w=Q[0][2];for(let i=0;i<Q.length;i++){const q=Q[i],n=Q[i+1];w=q[2];if(!n||s<=q[1])break;if(s<n[0]){w=q[2]+(n[2]-q[2])*smooth(q[1],n[0],s);break;}}
-  const m=smooth(1130,1700,s);return {D:smooth(DEEP.front-15,DEEP.front+60,s),c:m*(42*Math.sin(s/305)+17*Math.sin(s/134+1.3)),w:w/2}; }
+  const m=smooth(1130,1700,s);const b=smooth(2340,2500,s)*(1-smooth(2680,2860,s)),C=s=>42*Math.sin(s/305)+17*Math.sin(s/134+1.3);                               // straight before and through the second gap, so that a ship lined up with the crack stays lined up
+  return {D:smooth(DEEP.front-15,DEEP.front+60,s),c:m*(C(s)*(1-b)+(b?C(2640)*b:0)),w:w/2}; }
 function bigCanyon(s){ if(DEEP.on)return deepCanyon(s);const D=smooth(860,1500,s)*(1-.45*smooth(4300,4900,s)),m=smooth(1150,1800,s);
   let w=52+5*Math.sin(s/190+2)+40*smooth(4350,4900,s);for(const p of PINCH2)w-=(w-23)*Math.exp(-(((s-p)/105)**2));
   return {D,c:m*(38*Math.sin(s/310)+15*Math.sin(s/137+1.3)),w}; }
