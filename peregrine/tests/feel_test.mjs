@@ -14,7 +14,7 @@ await p.evaluate(()=>{
   const ramp=(t,a,b)=>{const u=Math.max(0,Math.min(1,(t-a)/(b-a)));return u*u*(3-2*u);},lin=(t,a,b,w=.35)=>{const u=Math.max(0,Math.min(b-a,t-a)),L=b-a,s=v=>v<w?v*v/(2*w):v-w/2;return (u<L-w?s(u):L-w-Math.max(0,s(L-u))+(0))/(L-w);};   // lin: constant speed with soft ends
   // the intended path in pixels: [across, up], and when the thumb is down
   const PLAN={ mixed:{T:20,at:t=>[60*lin(t,3,6)-55*ramp(t,8,8.35)-70*lin(t,14.8,17.8),45*ramp(t,10.4,10.8)-45*ramp(t,11.3,11.7)],up:[[13.4,14.2]],rest:[[1.2,3],[7.2,8],[9.8,10.4],[13,13.4],[18.9,20]],steady:[[4.1,5.6],[15.9,17.4]]},
-    canyon:{T:13.4,at:t=>[45*lin(t,3,6)-45*ramp(t,8,8.35),-40*ramp(t,.1,1)],up:[],rest:[[2,3],[7.2,8],[9.8,13.2]],steady:[[4.1,5.6]]},
+    canyon:{T:13.4,at:t=>[45*lin(t,3,6)-45*ramp(t,8,8.35),-40*ramp(t,.1,1)],up:[],rest:[[2,3],[7.2,8],[9.8,13]],steady:[[4.1,5.6]]},                                                   // up to 13 s: at 13.1 a block goes by close and the game shakes the picture on purpose
     flick:{T:3,at:t=>[150*ramp(t,.5,.65),0],up:[],rest:[],steady:[]} };
   const proj=(x,y,z)=>{const cp=Math.cos(C.pitch*D),sp=Math.sin(C.pitch*D),cr=Math.cos(C.roll*D),sr=Math.sin(C.roll*D),f=422/Math.tan(C.fov*D/2),w=(C.yaw||0)*D,p=x-(C.x||0),q=y-C.y,a=p*Math.cos(w)-q*Math.sin(w),b=p*Math.sin(w)+q*Math.cos(w),c=z-C.h,F=b*cp+c*sp,u=-b*sp+c*cp;return [195+f*(a*cr+u*sr)/F,422-f*(u*cr-a*sr)/F,F];};window.__proj=proj;
   window.__feel=async o=>{ const P=PLAN[o.plan],r=rng(o.seed||7),q=rng(99),ev=[],fr=[];
