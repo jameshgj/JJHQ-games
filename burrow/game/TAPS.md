@@ -1,0 +1,125 @@
+# Critter Escape: how taps and prompts work (version 2, 2026-12-29)
+
+Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
+message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
+selecting menu and assigning jobs", "looks badly tested". Every numbered rule below is something the page
+must do and a test must check. If the page and this file disagree, this file is right, or it is changed first.
+
+## Principles
+
+1. Every tap gets a visible answer within a quarter of a second: something changes, or the game says why not.
+2. Nothing the player has done is thrown away without asking.
+3. A mistake can be recovered from wherever the rules allow.
+4. The game says when it is stuck, lost, passed or won. It never just sits there.
+
+## Words
+
+- Job in hand: the job whose button is lit (`G.job`). At most one.
+- Chosen lemming: the one with the ring (`G.chosen = {id, at}`). At most one.
+- Reach: a tap counts for lemmings whose body middle is within the page's reach of the touch (about 30 pixels
+  on screen; the value the page uses today).
+- The line: the one line of words the page shows the player (`G.say`).
+
+## Jobs
+
+- J1. Tap a job button that has some left: that job is in hand, its button is lit, the line says what it does.
+- J2. Tap the lit button again: the job is put away. Nothing is lit.
+- J3. Tap another job button: that one is in hand instead.
+- J4. Tap a job button with none left: nothing is in hand. The line says "None of those left."
+- J5. A job stays in hand after it is given, while any are left. When the last one is given it is put away.
+- J6. Time runs at 0.35 of its speed for up to 5 seconds after a job is taken in hand or a lemming is chosen.
+  It goes back to normal as soon as a job is given, the job is put away, the lemming is let go, or the
+  5 seconds end. These seconds do not pass while the game is paused.
+
+## Lemmings
+
+- L1. With a job in hand, a tap gives the job to the nearest lemming in reach that can take it, as long as that
+  lemming is no more than 12 pixels further from the touch than the nearest lemming of all. (Two that stand
+  together: the one that can take the job gets it. One clearly tapped that cannot take it: see L2.)
+  The lemming that got the job flashes its ring for a moment, so the player sees who it was.
+- L2. With a job in hand, if L1 finds nobody: nothing is given, the line gives the reason for the nearest
+  lemming (the rules' own words, `G.refusal.text`), and that lemming shows a short "no" (a shake or a red ring).
+  The job stays in hand. If that nearest lemming is a guard, G1 applies as well.
+- L3. With no job in hand, a tap on a lemming chooses it: a ring follows it, and the line says
+  "Chosen. Pick a job for it." The choice lasts 6 seconds of unpaused time, or until another is chosen, or
+  it is let go (L4, L6), or it dies or goes home.
+- L4. While a lemming is chosen, a tap on a job button gives that job to it at once if it can take it. The job
+  is not left in hand afterwards. If it cannot take it, the line says why and the lemming stays chosen.
+  A tap on the chosen lemming again lets go of it (for a guard see G2).
+- L5. A lemming on its way out through the door cannot be chosen or given a job. A tap on it says
+  "It is going home."
+- L6. A tap on empty ground (nobody in reach) shows a small ripple where the finger was. A chosen lemming is
+  let go. A job in hand stays in hand.
+- L7. A drag or a pinch is never a tap (the finger moved more than 8 pixels, or two fingers were down).
+- L8. Jobs can be taken in hand and given, and lemmings chosen, while the game is paused.
+
+## Guards
+
+- G1. A tap whose nearest lemming is a guard, where L1 gives nothing, chooses the guard: it gets the ring and
+  the line says "Tap the guard again to send it walking." (With Glide in hand and a guard that has no glider,
+  L1 gives it the glider and it stays a guard.)
+- G2. A tap on a chosen guard releases it. It walks after the band it was holding. The line says "Walking on."
+  This works whether or not a job is in hand.
+- G3. A guard whose ground is dug away falls and walks on (the rules do this; the page draws it).
+- G4. When only guards are left out (`G.guardsOnly`), the line says
+  "Only your guard is left. Tap it twice to send it home." and the guards' rings pulse.
+
+## Stuck, passed, over
+
+- S1. Stuck (`G.stuck`): a card appears just above the job bar. It says "No way on from here." and has two
+  buttons, "Start again" and "Show me". If any guard is standing it adds
+  "Or tap a guard twice to send it walking." The card never blocks taps on the level, and it goes as soon as
+  the game is no longer stuck.
+- S2. Pass mark reached (`G.passed`): the home counter shows it is passed, a Finish button appears, and the
+  line says once "Eight are home. Bring the rest in, or tap Finish." (with the level's own number). The pass
+  mark is on screen for the whole level, before and after it is reached.
+- S3. Finish ends the level with the result so far.
+- S4. Level over: the end card. All home: "All ten home!" Passed with some lost or left behind:
+  "9 of 10 home." (its numbers). Lost: the rules' reason (`G.endReason`), then the level's hint.
+  Buttons: "Next level" when passed and there is a next level, "Play again", and "Show me" when lost.
+- S5. Too many lost to reach the pass mark: the level ends at once with that reason (the rules do this).
+
+## Starting, watching, leaving
+
+- A1. A level opens paused on a start card: its name, its opening words, the pass mark, and two buttons,
+  "Play" and "Show me". No level plays itself unless the player asked to watch. The first level of a visit
+  opens the same way.
+- A2. "Show me" plays the level's solution with the ghost finger. While it plays, a bar says
+  "Watching. Tap Play to try it yourself." with a Play button. Taps on the level do nothing during it except
+  drag and pinch. When it ends: "That is one way." with "Play" and "Watch again".
+- A3. During a game in which a job has been given and the level is not over, these ask first, with a card
+  "Leave this game?" and the buttons "Leave" and "Keep playing": the two level arrows, the round Start again
+  arrow in the top bar, and any way to watch the demo. The "Start again" and "Show me" buttons on the stuck
+  card and the end card do not ask again.
+- A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
+- A5. The Faster button does not change the demo. The demo plays at its own pace.
+- A6. The levels come in this order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow.
+
+## Loading
+
+- LD1. A loading sign with words is on screen within 2 seconds on a fast 3G connection, and stays until the
+  level can be played. No blank field.
+- LD2. Changing level releases the old level's canvases (their width and height set to 0) before making new ones.
+
+## The demo's finger
+
+- D1. The ghost finger plays by these same rules: it takes a job in hand only when it is not already in hand,
+  taps the lemming, and puts the job away when the next step needs another job or the script ends.
+  For a release step (`{release: true, b}` from `nextTap`) it taps the guard twice.
+
+## For tests (only when the address has `?qa=1`)
+
+- T1. `window.__demo` is the game state `G`, as today. The page keeps these fields true at all times:
+  `G.job`, `G.chosen`, `G.say`, `G.paused`, `G.auto` (true while the demo plays), and
+  `G.card`: null, or `{kind}` with kind one of `start`, `stuck`, `leave`, `watching`, `watched`, `end`.
+- T2. `G.answers` is a list. The page adds exactly one entry for every tap on the level and every button press
+  it handles: `{at, kind, id}` with kind one of `give`, `refuse`, `choose`, `letGo`, `guardChosen`, `release`,
+  `inHand`, `putAway`, `noneLeft`, `empty`, `button`, `ignored` (a tap during the demo), and `id` the lemming
+  or the button where there is one.
+- T3. `window.__qaStep(seconds)`: with `?qa=1` the page's own clock is stopped. Game time, and the page's own
+  timers (J6, L3, the ripple, the flashes), move only when this is called, by that many unpaused seconds, and
+  it draws a frame before it returns. Without `?qa=1` nothing here changes how the page runs.
+- T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
+  `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
+  beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
+  `#again`, `#prev`, `#next`, `#zoom`, `#fast`, and the counters `#cHome`, `#cOut`, `#cTime`.
