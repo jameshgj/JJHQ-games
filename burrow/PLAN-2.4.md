@@ -1,0 +1,48 @@
+# Critter Escape: plan for the 2.4 fix build (James's sheet, "AT THE START")
+
+Written by the top model in the coordinating chat on 30 Dec 2026 at 15:45 (Pacific), from James's play of the 2.2 build
+(`BRIEF.md`, paragraph `0-feedback2`; the spec is `game/TAPS.md` 2.4). Waiting for his yes before anything new starts.
+One helper at a time, in this order. Effort is the helper's effort setting.
+
+| # | Step | Builds | Checks | What the checker looks at | Rough tokens |
+|---|------|--------|--------|---------------------------|--------------|
+| 1 | Rules R2 to R6 (already running; code in, proofs left) | Sonnet, high | Opus, medium | the change to `engine/rules.js` against TAPS R2 to R6; runs `tests/rules_fair.mjs` and the ten sims itself; James's Turn Back slant from every start; every fuzz check that was changed | 150k + 80k |
+| 2 | Sweep tool and Turn Back reshaped (begun: `tests/sweep.mjs`, `out/levels4/sweep_turnback_before.txt`) | Sonnet, high | Opus, medium | runs the sweep itself on Turn Back, Guard and Slant, every place and direction; goals (a) to (e) of the brief; the flat picture | 200k + 80k |
+| 3 | Turn Back's picture, and the burrow hole (begun: `out/burrow/`) | Sonnet, medium | the top model, by a short brief with the pictures | at phone size: does the hole read as where the band comes out, same light and snow; are Turn Back's ice, water and cave plain to see | 200k + 40k |
+| 4 | Page, part 1: endings, words, names (begun: `out/p24/`, work in progress saved as `index.wip.html`, `view.wip.js`) | Sonnet, medium | Opus, medium | the change against S1 to S5, A1, A6, J1, W1, W2; wins each level by taps; loses on purpose to see the hopeless card | 200k + 80k |
+| 5 | Page, part 2: guard tap and mark, climbing out, chips | Sonnet, high | Opus, medium; then the top model for the look of the mark | G1 with a walker on the guard; marks faint and bright; the T7 hooks; then one contact sheet at phone size | 200k + 80k + 30k |
+| 6 | Tests brought to 2.4; full run at two phone sizes with random-tap games | Sonnet, medium | Opus, medium | every flagged game from its own trace; that no check was weakened; the sweep tables of all five levels | 300k + 80k |
+| 7 | Go or no-go for his page and for the live site | (none) | the top model, by a short brief | the evidence table, the contact sheets, the sweep tables | 40k |
+| 8 | Notes and memory lines after each step | Haiku | (none) | (none) | about 15k each |
+
+Rough total: Sonnet 1.25 million, Opus 0.4 million, top model 0.1 million, Haiku 0.1 million: about 1.9 million tokens,
+plus the main chat's own turns. No single job is planned above 300,000; step 6 is the one to watch and is split in two
+(checks written, then the run) if it nears that.
+
+Stepping up, from his sheet: first miss, the same helper retries once with notes; second miss, one notch more effort, or
+Opus takes the build over if the effort is already high; third miss, stop and ask James one plain question. After a pass,
+back to the cheaper setting.
+
+State at 15:45: step 1 running (R2 to R6 are in `engine/rules.js`, 300 checks pass, solver and fuzz runs left). Steps 2,
+3 and 4 were started at 15:36 before his sheet arrived and stopped at 15:44 to wait for his yes; each can be resumed by a
+message to the same helper, or picked up from its folder. The tester is finishing one scenario pass on the 2.3 build.
+
+## Log
+
+- 15:34, James: "Yes" to this plan and its estimate.
+- 15:40, tester's report on the 2.3 build (one scenario pass with the "All games" buttons showing, 390 by 844): 384 of 386, both
+  failures faults in the tests; rule A7 holds. Two findings went into TAPS 2.4 (P4, A7): at 360 by 640 the two-line pause bar
+  hid five lemmings for as long as the pause lasted, and a tap meant for a lemming landed on "All games" and left the game.
+  So the pause bar is one line again ("Resume", "Slow time: On", "All games") and "All games" there always asks first.
+  Tokens used by the tester so far today, by the app's count: about 346,000.
+- 15:40, step 1: the rules helper was told to start its long runs detached, write its report and stop (no waiting by polling).
+  Next: an Opus review of the rules change, then step 2.
+- 15:50, step 1 built: the rules helper reported (R2 to R6 in `engine/rules.js`; 300 rule checks pass, 91 of them new; nine
+  sims 10 home; long fuzz and solver runs left going, `out/rules3/RUNS_DONE` when finished). Its token count for the whole
+  job since 14:03, by the app: about 301,000 (the plan guessed 150,000 for what was left; the whole batch was bigger).
+- 15:55, HOW THE REST IS RUN, to keep the main chat's own turns few (each one re-reads this long chat): one FOREMAN helper
+  (Opus, medium) runs steps 1-check to 6 in order from `burrow/PLAN-2.4-briefs.md` (on the machine:
+  `/home/claude/work/out/plan24/BRIEFS.md`), one helper at a time, Sonnet building and a fresh Opus checker after each
+  step, with James's three-miss rule. It writes `out/plan24/LOG.md` and `PROGRESS.md`, and reports to the main chat only at
+  two gates: A, after step 5, with the pictures to judge (burrow hole, Turn Back, guard mark); B, after step 6, with the
+  test evidence. If the foreman cannot start helpers it says so at once and the main chat runs the steps itself.

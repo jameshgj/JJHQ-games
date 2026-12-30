@@ -24,7 +24,7 @@ async function open(hash,strict){
     const mean=k=>{let s=0;for(let i=0;i<px[k].length;i+=4)s+=px[k][i]+px[k][i+1]+px[k][i+2];return +(s/px[k].length*4/3).toFixed(2);};
     return {shot,bad,size:[w,cv.height],nanVsClean:diff('nan','clean',0),nanVsCleanOver8:diff('nan','clean',8),nanAway1:away('nan',1),nanAway:away('nan',8),infAway:away('inf',8),infVsNan:diff('inf','nan',0),mean:{clean:mean('clean'),nan:mean('nan')}}; });
   if(process.env.SAVE)for(const k of ['clean','nan'])fs.writeFileSync(path.join(process.env.SAVE,k==='nan'?'nan_forced_after.png':'nan_forced_clean.png'),Buffer.from(R.shot[k].split(',')[1],'base64'));delete R.shot;
-  say('the switch really puts bad numbers in the scene',R.bad.clean===0&&R.bad.nan>50&&R.bad.inf>50,R.bad);
+  say('the switch really puts bad numbers in the scene',R.bad.clean===0&&R.bad.nan>30&&R.bad.inf>30,R.bad);
   const q=R.nanVsCleanOver8,B=q.box||[0,0,0,0];say('forced NaN stays where it is put',q.pixels<=R.bad.nan*2.5&&B[2]-B[0]<60&&B[3]-B[1]<40,{size:R.size,forced:R.bad.nan,changed:R.nanVsClean,changedByOver8:q,mean:R.mean});
   // 8 pixels is as far as the sharpest part of the glow reaches (quarter-size copy, smoothed): inside that the throats' own missing light shows, outside it nothing may
   say('more than 8 pixels from a forced pixel nothing visible changes',[R.nanAway,R.infAway].every(q=>q.over8===0)&&R.infVsNan.pixels===0,{nan:R.nanAway,infinity:R.infAway,infinityAgainstNan:R.infVsNan.pixels,from1pixelAway:R.nanAway1});

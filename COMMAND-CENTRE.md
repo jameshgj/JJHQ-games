@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 11 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 13 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -26,6 +26,7 @@ Every Claude chat that works on a game for this site reads this file first, then
 11. Test before hand-over (James, 2026-12-29). A build is tested the way it will really run and feel on his phone before he is told about it: real taps on every level and every control, phone screen sizes, a slowed processor, the real viewer. Winning by the known solution proves only that a level can be won: also play as a messy player would (wrong moves, changed minds, taps in either order, fast taps; thousands of random games in the simulator), replay his own sessions, and watch clips of real-tap play. Finish the whole test before he is told about a build. He must never be the one who finds obvious breakage, or the one who does the testing. Say plainly what could not be tested, such as iPhone Safari.
 12. Write to memory every four hours. James, 30 Dec 2026: "make sure you're writing like the memory for all the things that you're doing, so we keep both projects ... every 4 hours to begin with, so we keep the high level quality bar, so I'm not having to repeat myself with the quality assurance and all these kind of things I'm asking for each time with each chat", and to the coordinator: "keeping on top of your job as CEO and how we're conducting it." "Memory" is both places: the studio notes here (brief, status, this command centre) and his account memory, which every chat of his sees. Each game chat keeps ONE status line for its game in the account memory's games file, replaced at each write (read the file first; change only your own line), writes it at every hand-over to him and at least every 4 hours while work runs, and adds anything he has said that the memory does not yet hold. The coordinator keeps one line for its own job the same way. A reminder every 4 hours is the simplest way to keep to it.
 13. Message James only when he has something to do (James, 2026-12-30: "Only update when I have an action"). No progress reports, no "still working" lines, no news of restarts, helpers or tests in hand. A message is due when: a tested build is on his page for him to try; a question needs his answer (he skim-reads: ask it plainly, in a paragraph of its own, so it cannot be missed); a go-ahead or decision is his to give; something he said yes to has gone live; or something has gone wrong that changes what he gets and that he can act on. Everything else goes into the notes here and into memory (rule 12), where he can read it if he wants it. A turn that has nothing for him ends in a few words. This replaces "say so in one line" wherever these notes ask for it (a stopped helper is still replaced at once; he is not told).
+14. Models, effort and tokens: James's own sheet, "HOW MODELS SHOULD WORK", is in the section of that name below and holds for every chat. Where it differs from an older line in this file, his sheet wins. Two earlier lines of his on the same day, for the record: "I need you to take charge, not just of making sure that you're using the right models, but also this chat is set to the right model and the right level of each model" and "I'm not really worried about waiting. I just don't want to waste." Waste the coordinator has seen and now avoids: wake-ups that end in nothing; helpers sending interim messages (they write a PROGRESS file and report once); a helper waiting on a file by polling (start it when its inputs exist instead); the same check run twice; several helpers at once that each need stand-ins for the others' work.
 
 ## 3. How a game chat works
 
@@ -98,12 +99,51 @@ One list for all games, so he is asked once.
 - Previews for James: a private page he opens on his phone, before anything goes to `main`. Pack it into one page with no modules and no fetch (`burrow/game/tools/pack.mjs`), and check that it starts in the real viewer before telling him.
 - Where: every tool is in `toolkit/` and listed in `toolkit/INDEX.md`. Setup in a fresh workspace and the known traps are in `README.md`.
 
+## HOW MODELS SHOULD WORK (James's rule for all his Claude chats, 30 Dec 2026)
+
+His sheet, word for word as he sent it to the Critter Escape chat at 15:23 (Pacific). It arrived cut off after "STAY ON BRIEF"; the rest is to be added when he sends it.
+
+> Goal: the right model at the right time, lowest token use, and I shouldn't have to ask or switch anything myself.
+>
+> ROLES
+> - Main chat: stays on the model and effort I've set. It plans, briefs helpers, checks results and talks to me. Don't ask me to change it unless there is truly no other way.
+> - Fable is the CEO. Consult it on the approach, on taste or likeness, and on big go/no-go moments. Use a short, fresh brief, not the whole chat. Not for routine work.
+> - Sonnet does most of the building: code, scripts, searches, tests.
+> - Opus checks the work, and takes over a build when Sonnet can't get there.
+> - Haiku does summaries and simple notes.
+>
+> AT THE START
+> Ask Fable for a short table: each step, who builds it and at what effort, who checks it, and what they look at. Save it in the project's notes and follow it without being asked.
+>
+> WHEN TO STEP UP
+> - 1st miss: retry once at the same level, with notes.
+> - 2nd miss: raise the effort one notch, or if it's already high, move to a stronger model.
+> - 3rd miss: stop and ask me one plain question. No 4th round.
+> - Once a step passes, go back down to the cheaper setting.
+>
+> TOKENS
+> - Before a big job, give me a rough token estimate and wait for my yes.
+> - Run one helper at a time unless speed really matters.
+> - Pause and re-plan if one job passes about 300,000 tokens, or the agreed budget is reached.
+> - Keep my replies short. Long chats cost more every time.
+>
+> STAY ON BRIEF
+> -
+
+How the studio applies it:
+- The table "AT THE START" is one file per job in the game's folder (the first: `burrow/PLAN-2.4.md`).
+- A consult of the top model is a helper started on that model with a short brief and the pictures or tables it must judge, never the whole chat.
+- A job over about 300,000 tokens is split before it starts. A helper's token count comes back with its report; the coordinator adds it to the plan file.
+- What a chat's main seat is set to is James's to set. A chat says once, plainly, if its seat is on a setting his sheet makes wasteful, and then does not raise it again.
+
 ## 10. Changes to this file
 
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.
+- Version 12, 2026-12-30, Critter Escape chat, from James: the coordinator says which model and effort each chat and helper runs on, and tells him when to switch (rule 14).
 - Version 11, 2026-12-30, Critter Escape chat, from James: message him only when he has something to do (rule 13).
 - Version 10, 2026-12-30, Critter Escape chat, from James through the Peregrine chat: every chat writes its status to memory at least every 4 hours (rule 12).
 - Version 9, 2026-12-30, Critter Escape chat: a helper that is stopped from James's side is replaced at once without asking him (section 3). His words, after being asked whether to restart four of them: "can you just focus on that, get it done, keep going, and stop asking me for restart?"
