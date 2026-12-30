@@ -36,6 +36,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 - Not done: Climb has no rule; the weasel has a model but no behaviour or four-legged run.
 - Art short of level 1: Dig Down's boulders, blunt drifts, plain snow faces, grass over Soft Landing's door, flat-looking dug holes.
 - Level 1: the pool build can be only 0.5 s late; two digs alone win it.
+- James's first own play of level 1 (29 Dec 20:11, `playtests/`): he asked "Is this solvable?!". His first dig was a few units left of the right spot and stopped on the small ice lens; he slanted and dug on into the lower gallery, then placed a guard that stood between the band and the long drop, with no digs left. The game said nothing. Faults shown: a guard can never be released (`give()` only takes walkers); a boxed-in band is not detected (the end check only counts lemmings that are not guards); the refusal line gives no reason; the dig spot is too fussy; level 1 comes before the lessons in the preview. Fixes queued; whether a tap releases a guard is his call.
 - `reference/` has the research (`unchecked/` is unverified); `site-gameplay.md` is for how the live games play, never look or levels.
 - 3D version, "Lemming run" (`../lemming-run/`): rough demo, kept. Full rendering standard, on Peregrine's post-processing once measured on a phone.
 
@@ -49,6 +50,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 
 Start the next free job whenever a helper reports.
 
+0. Level 1 fairness, from his play (first, as soon as `view.js` is free): lessons before First Snow in the preview; a plain "no way home from here" prompt with Start again and Show me; a kinder dig spot (a dig that would clip the small ice lens shuffles to the clear spot); refusal lines that say why; guard release if he says yes. Prove each with the phone test and the solver.
 1. Check the running jobs as they report; show James the clip, the sketches and the storyboard.
 2. Climb: the rule, a climbing cycle, a Climb lesson. After the live-drawing pass, which is using `view.js`.
 3. The weasel's four-legged run, as a clip for his yes. Needs the four-legged rig.
