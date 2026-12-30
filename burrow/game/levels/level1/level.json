@@ -6,16 +6,16 @@
   "pictureWidth": 1075,
   "seed": 1,
   "text": {
-    "kicker": "Critter Escape · level 1",
+    "kicker": "Level 1",
     "name": "First Snow",
-    "start": "Ten lemmings are on their way. Bring four to the red door.",
+    "start": "Two big drops and a pool lie between the band and the red door. Eight must get home. Try for all ten.",
     "title": "Critter Escape: level one demo",
     "label": "A cutaway of snow over soil with small lemmings walking through tunnels",
-    "allHome": "Four are home.",
-    "lostHint": " Try gliders down the drops and a guard to hold the rest."
+    "allHome": "All ten are home.",
+    "lostHint": " Each lemming needs a glider for the drops. Then build across the pool."
   },
   "tips": {
-    "guard": "Guard: stands still and turns the others back.",
+    "guard": "Guard: stands still and turns the others back. Send it home too when the others are through.",
     "dig": "Dig: straight down, until it breaks through or meets ice or stone.",
     "tunnel": "Tunnel: straight ahead through snow or soil.",
     "slant": "Slant: digs down at a slope the others can walk.",
@@ -24,14 +24,14 @@
     "build": "Build: lays twelve twig steps, up and ahead."
   },
   "total": 10,
-  "need": 4,
+  "need": 8,
   "jobs": {
     "guard": 2,
-    "dig": 3,
-    "tunnel": 2,
+    "dig": 2,
+    "tunnel": 1,
     "slant": 1,
     "climb": 0,
-    "glide": 4,
+    "glide": 10,
     "build": 2
   },
   "spawn": {
@@ -75,6 +75,7 @@
     "x0": 243,
     "x1": 281,
     "snap": 9,
+    "snapLeft": 18,
     "fromY": 290,
     "toY": 320,
     "halfWidth": 11.5,

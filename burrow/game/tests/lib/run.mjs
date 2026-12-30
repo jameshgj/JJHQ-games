@@ -1,35 +1,51 @@
 // Runs levels through rules.js: the designer's solution (with optional delays) and free plans.
 // The collision map is never written to: createGame copies it into its own grids.
-import {createGame, step, give, isSolid, isHard} from '../../engine/rules.js';
+import {createGame, step, give, release, finish, isSolid, isHard} from '../../engine/rules.js';
 
 export const DT = 1 / 30;                 // a plain player's fixed step, normal speed
 export const SAMPLE = 15;                 // the search notes where lemmings are every 15 steps (0.5 s)
 export const WALKING = 1, BELOW = 2, AHEAD = 4;
 
+export const QUIET = 30;                  // past the pass mark: this long with nobody getting home ends a run
+export const QUIET_RELEASED = 60;         // and this long after a guard is sent walking: it may be crossing the whole level
+
+// Has a run of a level that is still going reached the point where nothing more can happen? Only ever past the pass mark:
+// then call finish(). `releaseLeft`: the script still has a guard to send walking. `releasedAt`: when one last was.
+export function settled(state, releaseLeft, releasedAt = -Infinity) {
+  if (!state.passed || state.over) return false;
+  if (state.guardsOnly) return !releaseLeft;
+  return state.stuck || (state.time - state.homeAt > QUIET && state.time - releasedAt > QUIET_RELEASED);
+}
+
 // Play the designer's script. delay[i] is how long after its `when` first holds that action i is given.
+// A game is won when state.passed; it is then played on, so that `state.home` says how many can be brought home.
 export function playScript(level, cells, script, delay = null, limit = 600) {
   const state = createGame(level, cells);
   const n = script.length;
   const who = new Array(n).fill(null), due = new Float64Array(n);
   const sent = new Uint8Array(n), accepted = new Uint8Array(n), at = new Float64Array(n);
+  let releasesLeft = script.filter((a) => a.release).length, releasedAt = -Infinity;
   while (!state.over && state.time < limit) {
     for (let i = 0; i < n; i++) {
       if (sent[i]) continue;
+      const a = script[i];
       if (!who[i]) {
         const lems = state.lems;
         for (let k = 0; k < lems.length; k++)
-          if (lems[k].alive && script[i].when(lems[k])) { who[i] = lems[k]; break; }
+          if (lems[k].alive && (!a.release || lems[k].state === 'guard') && a.when(lems[k], state)) { who[i] = lems[k]; break; }
         if (!who[i]) continue;
         due[i] = state.time + (delay ? delay[i] : 0);
       }
       if (state.time >= due[i] - 1e-9) {
         sent[i] = 1; at[i] = state.time;
-        accepted[i] = give(state, who[i], script[i].job) ? 1 : 0;
+        accepted[i] = (a.release ? release(state, who[i]) : give(state, who[i], a.job)) ? 1 : 0;
+        if (a.release) { releasesLeft--; releasedAt = state.time; }
       }
     }
     step(state, DT);
+    if (settled(state, releasesLeft > 0, releasedAt)) finish(state);
   }
-  return {state, who, sent, accepted, at, won: state.home >= level.need};
+  return {state, who, sent, accepted, at, won: state.passed, all: state.home === level.total};
 }
 
 export function playIdle(level, cells, limit) {
@@ -59,8 +75,9 @@ export function playPlan(level, cells, plan, limit, trace) {
       if (give(state, state.lems[a.id], a.job)) used.push({k, id: a.id, job: a.job});
     }
     step(state, DT);
+    if (next >= plan.length && settled(state, false)) finish(state);
     // nothing left to do and everyone only patrolling: stop after 30 quiet seconds (longer than a lap)
-    if (next < plan.length || state.spawned < level.total) busy = k;
+    if (next < plan.length || state.spawned < level.total || state.time - state.homeAt < DT) busy = k;
     else {
       const all = state.lems;
       for (let i = 0; i < all.length; i++)
@@ -95,7 +112,7 @@ export function playPlan(level, cells, plan, limit, trace) {
     if (d > near) { near = d; lead = b; }
   }
   depth += state.home * door.y;
-  const won = state.home >= level.need;
+  const won = state.passed;
   const score = state.home * 1e6 + (alive + state.home) * 1e3 + depth / 10 + near / 4;
   // where the leading survivor ended up, roughly: the search keeps one plan for each such place
   const place = lead ? Math.floor(lead.y / 100) + ',' + Math.floor(lead.x / 60) : 'none';

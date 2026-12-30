@@ -1,6 +1,6 @@
 // Packs the game into a folder that needs no modules and no fetch, so that it runs from any plain file host, or straight from disk.
-//   node tools/pack.mjs <out folder> <level names in order>
-//   node tools/pack.mjs /home/claude/work/out/preview level1 dig-down stand-guard
+//   node tools/pack.mjs <out folder> [level names]
+//   node tools/pack.mjs /home/claude/work/out/preview            (all five, in the page's order)
 // The folder gets one index.html (the code, and each level's level.json, collision map and solution, as one classic script) with the
 // picture files beside it. It needs esbuild, found in a node_modules above this folder: npm install --no-save esbuild
 import fs from 'node:fs';
@@ -9,9 +9,13 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const [outArg, ...names] = process.argv.slice(2);
+// A6: the order the levels come in on the page, whatever order they are named here; with none named, all of these. Others follow, as named.
+const ORDER = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+const [outArg, ...asked] = process.argv.slice(2);
+const place = (n) => (ORDER.includes(n) ? ORDER.indexOf(n) : ORDER.length);
+const names = (asked.length ? asked : [...ORDER]).sort((a, b) => place(a) - place(b));
 const stop = (why) => { console.error(why); process.exit(1); };
-if (!outArg || !names.length) stop('usage: node tools/pack.mjs <out folder> <level names in order>');
+if (!outArg) stop('usage: node tools/pack.mjs <out folder> [level names]');
 const out = path.resolve(outArg);
 if (out === root || root.startsWith(out + path.sep) || out.startsWith(root + path.sep)) stop('the out folder must be outside the game folder');
 for (const n of names) if (!/^[\w-]+$/.test(n) || !fs.existsSync(path.join(root, 'levels', n, 'level.json'))) stop('no such level: ' + n);

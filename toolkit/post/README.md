@@ -14,16 +14,16 @@ Draw your scene into its target; it does the rest. See `demo.html`.
 
 | Part (`#off=` name) | Does | Apple M2 at phone size, ms |
 |---|---|---|
-| `hdr` | float target; else 8-bit, almost no glow | |
-| `msaa` | 4 samples | |
-| `edge` | cheap filter when `msaa` is off | |
-| `blur` | streaks from travel | |
-| `glow` | light round bright things | |
-| `tone` | film curve | |
-| `grade`, `grain`, `lens` | contrast, noise, dark corners | |
-| `guard` | stops bad numbers | |
+| `hdr` | float target; else 8-bit, almost no glow |0.76 |
+| `msaa` | 4 samples |1.07 |
+| `edge` | cheap filter when `msaa` is off |0.05 |
+| `blur` | streaks from travel |0.19 |
+| `glow` | light round bright things |0.40 |
+| `tone` | film curve |0.16 |
+| `grade`, `grain`, `lens` | contrast, noise, dark corners |0.11, 0.15, 0.08 |
+| `guard` | stops bad numbers |not measured apart |
 
-Fill from `demo.html#bench`. **Phone numbers are not measured.**
+Measured 2026-12-29 by the Peregrine chat with `demo.html#bench`: an Apple M2 drawing 623 by 1348, the chip's own timer, each part as the whole frame less the frame without it. The whole demo frame is 1.93 ms. **Phone numbers are not measured**; Peregrine's guess for a phone is two and a half times these.
 
 **Also here:** `post.surroundings({sky})` bakes light from your `vec3 look(vec3 d)`; `GLSL.ENV_LOOK` reads it. `post.shadows()` with `GLSL.SHADOW`: true shadows of four moving solids.
 

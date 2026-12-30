@@ -40,6 +40,7 @@ Speed, pacing and the flight recorder:
 
 - `node peregrine/tests/recorder_test.mjs`: the recorder with a fake store (shape, size, one write at a time, the thumb's path unpacked again) and with none, a silent, an empty, a broken and a refusing one; the graphics context taken away and given back; the pacer with made-up frame times. Exit code 1 on failure. `read_flights.md` explains the documents.
 - What a frame costs on a real chip: `index.html#gpucheck&passes=3&bench=t27,s1.6;t27,s1.6,offground` prints, for each row, milliseconds by a real clock / by the chip's own timer > the least of the passes. The words a row may hold are listed in `index.html` above `__bench`. `rear` holds the rear view open. Rows with `hud` need a page each. The page's own clock stands still under Chrome's virtual time; these two do not.
+- The true page on a real chip, at a phone's size: `tests/phone_frame.html#gpucheck&live=45` shows the game in a frame 390 by 844 (`?w=&h=` for another size), jumps to that second on the autopilot and lets the page run on, so a screenshot shows picture, HUD and mirror together. Headless Chrome on a Mac gives a page 508 by 820 whatever window is asked for, so without the frame a screenshot is only the left part of a wider page. `&shot=45` (the picture alone, copied out of the canvas) now draws every frame of its last 1.8 s, so the camera has caught up.
 - `#q=high&mp=.84`: hold a level and a size (millions of pixels), pacing off.
 How it feels in the hand:
 

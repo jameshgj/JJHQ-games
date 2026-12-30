@@ -10,9 +10,9 @@
     "name": "Soft Landing",
     "title": "Critter Escape: Soft Landing",
     "label": "Soft Landing: a cutaway of snow over soil with small lemmings",
-    "start": "It is a long way down. Give each lemming a glider before the edge, and bring eight home.",
-    "allHome": "Eight are home.",
-    "lostHint": " Tap Glide, then a lemming, before it reaches the edge.",
+    "start": "It is a long way down. A glider makes the drop safe. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
+    "lostHint": " Each lemming needs its glider before it reaches the edge.",
     "fact": ""
   },
   "total": 10,

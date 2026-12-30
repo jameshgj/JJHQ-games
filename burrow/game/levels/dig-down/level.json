@@ -10,8 +10,8 @@
     "name": "Dig Down",
     "title": "Critter Escape: Dig Down",
     "label": "Dig Down: a cutaway of snow over soil with small lemmings",
-    "start": "Ten lemmings are out on the snow. Dig a way down and bring eight to the red door.",
-    "allHome": "Eight are home.",
+    "start": "Ten lemmings are out on the snow. Dig a way down. Eight must get home. Try for all ten.",
+    "allHome": "All ten are home.",
     "lostHint": " Dig where there is plain snow, with no ice or stone under it.",
     "fact": ""
   },

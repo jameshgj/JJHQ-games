@@ -1,15 +1,29 @@
 {
  "level": "level1",
- "seed": 1,
- "need": 4,
+ "seed": 3,
+ "need": 8,
  "total": 10,
  "designer": {
   "won": true,
-  "home": 4,
+  "allHome": true,
+  "releases": 0,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
   "lost": 0,
-  "time": 79.967,
-  "jobsUsed": 7,
-  "jobs": "guard + dig + glide x4 + build",
+  "time": 87.733,
+  "jobsUsed": 12,
+  "jobs": "dig + glide x10 + build",
   "problems": [],
   "simMjsWins": true
  },
@@ -44,7 +58,16 @@
      true
     ],
     "safe": 5,
-    "longest": 5
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    },
    {
     "key": "g1",
@@ -58,7 +81,16 @@
      true
     ],
     "safe": 5,
-    "longest": 5
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    },
    {
     "key": "g2",
@@ -72,7 +104,16 @@
      true
     ],
     "safe": 5,
-    "longest": 5
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    },
    {
     "key": "g3",
@@ -86,21 +127,154 @@
      true
     ],
     "safe": 5,
-    "longest": 5
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    },
    {
-    "key": "guard",
-    "job": "guard",
+    "key": "g4",
+    "job": "glide",
     "wins": [
      true,
      true,
      true,
      true,
      true,
-     false
+     true
     ],
-    "safe": 3,
-    "longest": 3
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   },
+   {
+    "key": "g5",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   },
+   {
+    "key": "g6",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   },
+   {
+    "key": "g7",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   },
+   {
+    "key": "g8",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
+   },
+   {
+    "key": "g9",
+    "job": "glide",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    },
    {
     "key": "dig",
@@ -114,7 +288,16 @@
      false
     ],
     "safe": 3,
-    "longest": 3
+    "longest": 3,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     0
+    ],
+    "safeAll": 3
    },
    {
     "key": "build",
@@ -122,13 +305,22 @@
     "wins": [
      true,
      true,
-     false,
+     true,
      false,
      false,
      false
     ],
-    "safe": 0.5,
-    "longest": 0.5
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
    }
   ],
   "tightest": "build"
@@ -138,19 +330,22 @@
    "D": 0.5,
    "runs": 200,
    "share": 1,
-   "home": 4
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 1,
    "runs": 200,
-   "share": 0.91,
-   "home": 3.64
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 2,
    "runs": 200,
-   "share": 0.43,
-   "home": 1.72
+   "share": 0.855,
+   "shareAll": 0.85,
+   "home": 8.545
   }
  ],
  "search": {
@@ -162,5 +357,5 @@
   "cheapest": null,
   "wins": []
  },
- "summary": "cheapest known win none found; tightest tap build 0.5 s; won at D=1: 91%"
+ "summary": "cheapest known win none found; tightest tap build 1 s; passed at D=1: 100%, all home 100%"
 }

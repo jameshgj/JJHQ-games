@@ -1,13 +1,27 @@
 {
  "level": "stand-guard",
  "seed": 1,
- "need": 7,
+ "need": 8,
  "total": 10,
  "designer": {
   "won": true,
-  "home": 7,
+  "allHome": true,
+  "releases": 1,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
   "lost": 0,
-  "time": 59.767,
+  "time": 69.1,
   "jobsUsed": 2,
   "jobs": "guard + tunnel",
   "problems": [],
@@ -17,9 +31,9 @@
  "noInput": {
   "won": false,
   "home": 0,
-  "lost": 4,
+  "lost": 3,
   "ended": true,
-  "time": 14.133
+  "time": 12.533
  },
  "lateTaps": {
   "onTopOf": 0,
@@ -44,7 +58,16 @@
      false
     ],
     "safe": 2,
-    "longest": 2
+    "longest": 2,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     0,
+     0
+    ],
+    "safeAll": 2
    },
    {
     "key": "tunnel",
@@ -52,13 +75,45 @@
     "wins": [
      true,
      true,
-     false,
+     true,
      false,
      false,
      false
     ],
-    "safe": 0.5,
-    "longest": 0.5
+    "safe": 1,
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
+   },
+   {
+    "key": "release",
+    "job": "release",
+    "wins": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "safe": 5,
+    "longest": 5,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     10,
+     10
+    ],
+    "safeAll": 5
    }
   ],
   "tightest": "tunnel"
@@ -68,47 +123,50 @@
    "D": 0.5,
    "runs": 200,
    "share": 1,
-   "home": 7
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 1,
    "runs": 200,
-   "share": 0.875,
-   "home": 6.125
+   "share": 1,
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 2,
    "runs": 200,
-   "share": 0.49,
-   "home": 3.43
+   "share": 0.495,
+   "shareAll": 0.495,
+   "home": 4.95
   }
  ],
  "search": {
-  "sims": 3000,
-  "winningRuns": 1042,
-  "mostHome": 8,
+  "sims": 2000,
+  "winningRuns": 482,
+  "mostHome": 9,
   "fewerThanDesigner": false,
   "jobSets": [
    "guard + tunnel",
-   "guard + tunnel x2",
    "guard x2 + tunnel",
+   "guard + tunnel x2",
    "guard x2 + tunnel x2"
   ],
   "cheapest": {
    "jobs": "guard + tunnel",
-   "home": 7,
-   "time": 48.6,
+   "home": 9,
+   "time": 50.533,
    "actions": [
     {
-     "t": 1.93,
-     "step": 58,
+     "t": 2.03,
+     "step": 61,
      "id": 0,
      "job": "guard"
     },
     {
-     "t": 5.23,
-     "step": 157,
-     "id": 1,
+     "t": 7.9,
+     "step": 237,
+     "id": 3,
      "job": "tunnel"
     }
    ]
@@ -116,43 +174,18 @@
   "wins": [
    {
     "jobs": "guard + tunnel",
-    "home": 7,
-    "time": 48.6,
+    "home": 9,
+    "time": 50.533,
     "actions": [
      {
-      "t": 1.93,
-      "step": 58,
+      "t": 2.03,
+      "step": 61,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 5.23,
-      "step": 157,
-      "id": 1,
-      "job": "tunnel"
-     }
-    ]
-   },
-   {
-    "jobs": "guard + tunnel x2",
-    "home": 7,
-    "time": 48.333,
-    "actions": [
-     {
-      "t": 1.97,
-      "step": 59,
-      "id": 0,
-      "job": "guard"
-     },
-     {
-      "t": 4.93,
-      "step": 148,
-      "id": 1,
-      "job": "tunnel"
-     },
-     {
-      "t": 7.93,
-      "step": 238,
+      "t": 7.9,
+      "step": 237,
       "id": 3,
       "job": "tunnel"
      }
@@ -160,61 +193,86 @@
    },
    {
     "jobs": "guard x2 + tunnel",
-    "home": 7,
-    "time": 49.1,
+    "home": 8,
+    "time": 50.5,
     "actions": [
      {
-      "t": 1.97,
-      "step": 59,
+      "t": 2.6,
+      "step": 78,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 7.93,
-      "step": 238,
-      "id": 3,
+      "t": 5.8,
+      "step": 174,
+      "id": 1,
       "job": "tunnel"
      },
      {
-      "t": 45.47,
-      "step": 1364,
-      "id": 4,
+      "t": 28.4,
+      "step": 852,
+      "id": 9,
       "job": "guard"
      }
     ]
    },
    {
-    "jobs": "guard x2 + tunnel x2",
-    "home": 7,
-    "time": 48.633,
+    "jobs": "guard + tunnel x2",
+    "home": 9,
+    "time": 50.533,
     "actions": [
      {
-      "t": 1.93,
-      "step": 58,
+      "t": 2.03,
+      "step": 61,
       "id": 0,
       "job": "guard"
      },
      {
-      "t": 7.8,
-      "step": 234,
+      "t": 6.93,
+      "step": 208,
+      "id": 2,
+      "job": "tunnel"
+     },
+     {
+      "t": 12.53,
+      "step": 376,
       "id": 3,
       "job": "tunnel"
+     }
+    ]
+   },
+   {
+    "jobs": "guard x2 + tunnel x2",
+    "home": 8,
+    "time": 49.633,
+    "actions": [
+     {
+      "t": 2.6,
+      "step": 78,
+      "id": 0,
+      "job": "guard"
      },
      {
-      "t": 12.57,
-      "step": 377,
-      "id": 6,
+      "t": 5.8,
+      "step": 174,
+      "id": 1,
       "job": "tunnel"
      },
      {
-      "t": 35.9,
-      "step": 1077,
-      "id": 4,
+      "t": 8.83,
+      "step": 265,
+      "id": 2,
+      "job": "tunnel"
+     },
+     {
+      "t": 28.4,
+      "step": 852,
+      "id": 9,
       "job": "guard"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 2 jobs (guard + tunnel); tightest tap tunnel 0.5 s; won at D=1: 88%"
+ "summary": "cheapest known win 2 jobs (guard + tunnel); tightest tap tunnel 1 s; passed at D=1: 100%, all home 100%"
 }
