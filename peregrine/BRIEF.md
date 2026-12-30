@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-29, 23:55.
+Last updated: 2026-12-30, 00:30.
 
 ## What it is
 
@@ -53,7 +53,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 1. Running: targeting (branch `peregrine-aim`): a wide aiming zone with a lock that is seen, scouts seen sooner and in front for longer, hits that are felt, and a GUNS switch on the pause screen (ALWAYS or ON LOCK) for him to try. Target: a casual thumb brings down 8 of 12 scouts.
 2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction; and steering that answers the thumb about twice as fast. Taken as approved (STATUS, 23:26); he was told one word stops it.
-3. Rock polish (branch `peregrine-rock2`): handed back and looked at; merged when the game chat's own tests pass. Its big wall pieces are not solid yet, which breaks his rule: mended in 4.
+3. Rock polish: merged to `studio` (30 Dec, 00:30), not on the page. Its big wall pieces are not solid yet, which breaks his rule: mended in 4.
 4. Running: the deep canyon, terrain half (branch `peregrine-deep`, behind `#canyon=deep`): walls about 150 m, floor about 80 m in wide stretches and 50 m in squeezes, every reachable piece solid, a Sun that lays a wall's shadow on the floor, and a map of where enemy paths meet the new rock.
 5. Next: join the three (deep canyon as the default, enemies fitted to its wide stretches and cleared, camera tuned to its walls), then round 4 to the page when checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
 6. Power-ups in the chase view, after the agreed mock-ups; lock-on missiles offered as the first.
