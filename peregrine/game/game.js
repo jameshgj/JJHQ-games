@@ -919,7 +919,7 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
     const zz=h.z+12+.36*Math.max(0,d-70);return foeGo(e,p[1],Math.max(zz,e.z-40),1); }
   if(e.st==='over'){ e.vt=128;if(-d>42){to('jink');caption('shot',2.2);e.sg=e.side;e.jt=.45;}                                                                                // too fast to stay behind: it goes by over your wing
     const close=Math.abs(e.x-h.x)<20&&d<75&&d>-34;return foeGo(e,h.x+off,h.z+(close?16:11)+.3*Math.max(0,d-20),1); }
-  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>(e.kind==='drop'?3.2:FOE3.weave)&&e.jt>.5)to('away');
+  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>(e.kind==='drop'?2.9:FOE3.weave)&&e.jt>.5)to('away');
     if(e.o0==null){const q=canyonAt(e.s),m=Math.max(8,Math.min(FOE3.side,q.w-14)),hx=h.x-q.c;let sd=e.x<h.x?-1:1;if(Math.abs(sd*m-hx)<24)sd=-sd;e.o0=sd*m;e.z0=clamp(h.z+FOE3.jinkUp,relief(e.x,e.s)+16,relief(e.x,e.s)+62);}
     return foeGo(e,canyonAt(e.s+55).c+e.o0+e.sg*8,e.z0+4*Math.sin(e.t*1.7),1,.3); }                         // hard weaves about a line of its own along one side of the canyon: it does not run from your nose, so you can bring the guns onto it, but you do have to turn
   if(e.st==='away'&&e.kind==='drop'){ if(e.z>relief(e.x,e.s)+110)e.gone=1;return e.v[2]<.86*v3.len(e.v)?foeLoop(e,FOE3.g6,e.x,1):[0,0,0]; }                                        // no room before the gap: straight up and out
@@ -938,7 +938,8 @@ function foeStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);let f=v3.
 function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;G.hurtT=G.t;                                                                        // shield cells first, then the hull
   if(G.shield>0){ G.shield--;G.inv=.45;G.shFl=.5;G.shake=Math.max(G.shake,.2);Snd.shield(G.shield===0);if(G.shield===0){toast('SHIELD DOWN. The next hits reach the hull.',2.4);flash(h.x,h.y,h.z,16,26,.5,3,.4,.8,1,2.2);} }
   else{G.inv=.6;h.invH=0;hullHit(why,p,0);} }
-function foeDown(e){ const y=e.s-TS();G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+9,'SCOUT DOWN +'+pts,true);boom(e.x,y,e.z,2.1);flash(e.x,y,e.z,20,70,.45,3,1,.72,.35,1.5);flash(e.x,y,e.z,10+y*.05,4,.16,1,1,.95,.8,3);for(let i=0;i<14;i++)spark(e.x,y,e.z,R(-45,45),e.v[1]*.5-SCROLL+R(-40,40),R(-20,45),R(.7,1.7),.3,1,R(.5,.8),.3,R(2,4));Snd.kill();G.shake=Math.max(G.shake,.24); }
+function foeDown(e){ const y=e.s-TS();G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+9,'SCOUT DOWN +'+pts,true);const z_=clamp(y/220,.45,1);boom(e.x,y,e.z,2.1*z_);flash(e.x,y,e.z,20*z_,70*z_,.45,3,1,.72,.35,1.5*z_);                       // close by it is smaller, so it does not hide the next one
+  flash(e.x,y,e.z,10+y*.05,4,.16,1,1,.95,.8,3);for(let i=0;i<14;i++)spark(e.x,y,e.z,R(-45,45),e.v[1]*.5-SCROLL+R(-40,40),R(-20,45),R(.7,1.7),.3,1,R(.5,.8),.3,R(2,4));Snd.kill();G.shake=Math.max(G.shake,.24); }
 function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
   if(!(G.hurtT<=G.t))G.hurtT=-9;if(h.alive&&G.shield<3&&G.t-G.hurtT>6){G.shield++;G.hurtT=G.t-3;G.shFl=.3;Snd.pick();tell('regen','Shield cells come back when nothing has hit you for a few seconds.');}   // level one is forgiving: a cell returns after six seconds without a hit, then one every three (rock damage is not shielded and does not come back)
  if(G.comboT>0&&(G.comboT-=dt)<=0)G.mult=1;if(G.cap&&(G.cap.t+=dt)>G.cap.dur)G.cap=null;

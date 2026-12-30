@@ -27,8 +27,10 @@ The playable chase view:
 The enemy flights of the chase view:
 
 - `node peregrine/tests/enemy_test.mjs`: speed, bank against the path, clearance from rock with six different players, the order of the moves, the gun run against a steady, a drifting and a breaking player, a kill, the edge marks and the whole level. Exit code 1 on failure.
-- `node peregrine/tests/aim_test.mjs`: a thumb (`thumb_pilot.js`) chasing one weaving scout for three seconds of fire, aim help off and on; prints hit rate and time to bring it down.
-- `node peregrine/tests/level_test.mjs`: the whole level flown by the thumb, guns firing, three seeds (`SEEDS=1,2,3`); prints hits, scouts shot, wing hits and where the ship was lost. Two of three must finish.
+- `node peregrine/tests/aim_test.mjs`: the targeting computer's rules one by one (what is locked, what is not, how long it holds, what is shot at in ON LOCK), then both thumbs of `thumb_pilot.js` chasing one weaving scout for three seconds of fire, with the lock and without.
+- `node peregrine/tests/level_test.mjs`: the whole level, three seeds (`SEEDS=1,2,3`), both gun modes, three thumbs: casual (a third of a second late, up to 8 degrees off, never on edge), skilled, and one that never turns toward a scout. Checks scouts brought down and that every flight finishes.
+- `node peregrine/tests/table.mjs`: the same flights as a table, encounter by encounter: seconds in front, in the zone and locked, bolts, hits, scouts down, hits taken. `PAGE=` another build, `MODES=always,lock`, `WHO=casual,skilled,noaim`, `TRY="__foes.AIM.wide=30"` to try a number without editing the game.
+- `node peregrine/tests/guns_test.mjs`: the guns switch on the pause screen, tapped at two phone sizes, kept over a reload, and with storage that throws. `OUT=<dir>` saves pictures. `#guns=lock` or `#guns=always` in the address sets it.
 - Clip of the level's start, flown by the thumb: put `thumb_pilot.js` in front of `level_clip_setup.js` in one file, then `clip.mjs 0 21.5` with that as SETUP and `level_clip_each.js` as EACH (`#q=high` at the end of PAGE).
 - Today's canyon beside the deep one, share of sky counted: `OUT=<dir> node peregrine/mocks/canyon_options.mjs`.
 - Clip of the old timetable's two flights (needs a new start time): `clip.mjs 0 30.6` with `enemy_clip_setup.js` and `enemy_clip_each.js` (prints each change of move). Eight attitudes of the scout: `clip.mjs 0 0.3` with `scout_sheet_*.js` (skip the first frame).
