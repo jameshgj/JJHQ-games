@@ -14,7 +14,8 @@ async function open(hash,strict){
   await p.goto((/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE)+hash);await p.waitForFunction('window.__ready===true',{timeout:120000});return {b,p}; }
 // (a) the same moment three times: clean, NaN and infinity.  The forced pixels turn black, and the glow they gave their surroundings goes with them (a faint, smooth change); anything more is a spread
 { const {b,p}=await open('#q=high');
-  const R=await p.evaluate(async()=>{ const E=__engine,cv=document.getElementById('gl'),shot={},bad={},mask={};__fly(2);E.dbg.seed=5;let px={};
+  // the 8-pixel rule below was set at this size, .82 pixels to one; the comparison with plain black after it holds at any size, and is made at two
+  const R=await p.evaluate(async()=>{ const E=__engine,cv=document.getElementById('gl'),shot={},bad={},mask={};__fly(2);E.dbg.seed=5;let px={};E.resize(390,844,.82);
     for(const [k,f] of [['clean',0],['nan',1],['inf','inf']]){ __forceNaN=f;__simFrame({w:390,h:844,dt:0,sub:1,scale:1});const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);shot[k]=c.toDataURL('image/png');px[k]=x.getImageData(0,0,c.width,c.height).data;
       const s=E.dbg.scene().a;let n=0;for(let i=0;i<s.length;i+=4)if(!(isFinite(s[i])&&isFinite(s[i+1])&&isFinite(s[i+2])&&isFinite(s[i+3]))){n++;(mask[k]=mask[k]||new Set()).add(i/4%cv.width+(cv.height-1-Math.floor(i/4/cv.width))*cv.width);}bad[k]=n; }
     const w=cv.width,diff=(a,b,th)=>{let n=0,m=0,B=[1e9,1e9,-1,-1];for(let i=0;i<px[a].length;i+=4){const d=Math.max(...[0,1,2].map(k=>Math.abs(px[a][i+k]-px[b][i+k])));m=Math.max(m,d);if(d>th){n++;const X=i/4%w,Y=Math.floor(i/4/w);B=[Math.min(B[0],X),Math.min(B[1],Y),Math.max(B[2],X),Math.max(B[3],Y)];}}return {pixels:n,box:n?B:null,most:m};};
@@ -26,6 +27,11 @@ async function open(hash,strict){
   const q=R.nanVsCleanOver8,B=q.box||[0,0,0,0];say('forced NaN stays where it is put',q.pixels<=R.bad.nan*2.5&&B[2]-B[0]<60&&B[3]-B[1]<40,{size:R.size,forced:R.bad.nan,changed:R.nanVsClean,changedByOver8:q,mean:R.mean});
   // 8 pixels is as far as the sharpest part of the glow reaches (quarter-size copy, smoothed): inside that the throats' own missing light shows, outside it nothing may
   say('more than 8 pixels from a forced pixel nothing visible changes',[R.nanAway,R.infAway].every(q=>q.over8===0)&&R.infVsNan.pixels===0,{nan:R.nanAway,infinity:R.infAway,infinityAgainstNan:R.infVsNan.pixels,from1pixelAway:R.nanAway1});
+  // 8 pixels or more from the throats, a forced NaN must give the picture that plain black there gives: their light is missing, and nothing has spread.  (Nearer, the two differ: at a softened edge a NaN takes the whole pixel, black is averaged in.)  Measured, of 255: 1 at .82 and 9 at 1, where plain black itself changes 36; the limit of 16 was set after seeing that.  The black block was over 90
+  const Z=await p.evaluate(async()=>{ const E=__engine,cv=document.getElementById('gl'),out=[];for(const k of [.82,1]){ __fly(2);E.dbg.seed=5;E.resize(390,844,k);const P={};
+      for(const f of ['zero',1,'inf',0]){__forceNaN=f;__simFrame({w:390,h:844,dt:0,sub:1});const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const x=c.getContext('2d');x.drawImage(cv,0,0);P[f]=x.getImageData(0,0,c.width,c.height).data;if(f===1){const q=E.dbg.scene().a,w=cv.width,h=cv.height;P.far=new Uint8Array(w*h).fill(1);for(let i=0;i<w*h;i++)if(!isFinite(q[i*4])||!isFinite(q[i*4+3])){const X=i%w,Y=h-1-Math.floor(i/w);for(let y=Math.max(0,Y-8);y<=Math.min(h-1,Y+8);y++)for(let x=Math.max(0,X-8);x<=Math.min(w-1,X+8);x++)P.far[y*w+x]=0;}}}
+      const d=(a,b)=>{let m=0,n=0;for(let i=0;i<P[a].length;i++){if(!P.far[i>>2])continue;const q=Math.abs(P[a][i]-P[b][i]);if(q){n++;m=Math.max(m,q);}}return {values:n,most:m};};out.push({size:[cv.width,cv.height],nan:d(1,'zero'),inf:d('inf','zero'),blackAgainstClean:d('zero',0)}); }__forceNaN=0;return out; });
+  say('away from the throats a forced NaN or infinity looks like plain black there, at two sizes',Z.every(z=>z.nan.most<=16&&z.inf.most<=16),Z);
   await b.close(); }
 // (b) the scan
 for(const [strict,guard] of [[false,true],[true,true],[true,false]]){ const {b,p}=await open(guard?'':'#off=guard',strict);

@@ -665,9 +665,9 @@ function create(canvas,opt){
       {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
     const q=rockRuns(out,o=>o.lod);RK.see=q.runs;RK.n=out.length;if(!RK.buf)RK.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,RK.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
-  function rockSun(cs,wait){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
+  function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
     if(!RK.map)RK.map=depthSheet(n);
-    if(RK.mapAt&&Math.abs(cs-RK.mapAt.cs)<(wait?34:28)&&Math.abs(cam.x-RK.mapAt.cx)<30)return;
+    if(RK.mapAt&&Math.abs(cs-RK.mapAt.cs)<28&&Math.abs(cam.x-RK.mapAt.cx)<30)return;
     RK.mapAt={cs,cx:cam.x,c:[cam.x,cs+165,cam.h-30],h:[235,190,420]};const m=RK.mapAt,near=RK.list.filter(o=>o.size>1.3&&Math.abs(o.s-m.c[1])<300&&Math.abs(o.x-m.c[0])<300),q=rockRuns(near,o=>o.size>5?0:1);
     if(!RK.sb)RK.sb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,RK.sb);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW);
     gl.bindFramebuffer(gl.FRAMEBUFFER,RK.map.f);gl.viewport(0,0,n,n);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
@@ -718,7 +718,7 @@ function create(canvas,opt){
       ed=[Math.sin(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.cos(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.sin(S.earth.el*D2R)];
     const cs=S.scrollY+(S.trackOff||0)+cam.y;                                                                                          // the camera's place along the strip
     if(S.meshes&&S.meshes.length||RK.list.length)surround(S,sd,ed,at);
-    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){const p0=RK.at;rockPick(cs);if(OFF.has('rocksun'))RK.mapAt=null;else rockSun(cs,p0&&p0!==RK.at);}const main=(F.ms||F.flat).f;
+    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);if(OFF.has('rocksun'))RK.mapAt=null;else rockSun(cs);}const main=(F.ms||F.flat).f;
     gl.bindFramebuffer(gl.FRAMEBUFFER,main);gl.viewport(0,0,FW,FH);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const az=S.sun.az*D2R,el=S.sun.el*D2R,Lt=[-Math.sin(az),-Math.cos(az)],Lp=[-Lt[1],Lt[0]];
     // sky
