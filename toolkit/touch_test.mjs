@@ -21,7 +21,7 @@ say('finger steers',f.tx-a.tx>3&&f.ty-a.ty>3&&Math.abs(f.x-f.tx)<3,f);say('finge
 // finger again: drag left and down, from wherever it lands
 await wait(300);await p.touchscreen.touchStart(300,300);for(let i=1;i<=12;i++){await p.touchscreen.touchMove(300-i*14,300+i*10);await wait(40);}await wait(900);
 const g=await hero();await p.touchscreen.touchEnd();say('finger steers back',f.tx-g.tx>5&&f.ty-g.ty>3,g);
-// keys
-await p.keyboard.down('ArrowRight');await wait(900);await p.keyboard.up('ArrowRight');const k=await hero();say('arrow key steers',k.tx-g.tx>2,k);
+// keys: held for 0.9 s and for at least 0.4 s of the game's own time (a busy machine that draws one frame in that 0.9 s moves the game on by 0.05 s only)
+const t0=await p.evaluate('window.__game.t||0');await p.keyboard.down('ArrowRight');await wait(900);await p.waitForFunction(t=>!(window.__game.t<t+.4),{timeout:60000},t0);await p.keyboard.up('ArrowRight');const k=await hero();say('arrow key steers',k.tx-g.tx>2,k);
 say('no errors',errs.length===0,errs.slice(0,4));
 await b.close();process.exit(ok?0:1);

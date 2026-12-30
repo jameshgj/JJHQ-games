@@ -4,7 +4,7 @@ import {createRequire} from 'module';import {fileURLToPath} from 'url';import pa
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html'),li=(k,d)=>(process.env[k]||d).split(',');
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:900000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});p.on('pageerror',e=>console.log('[pageerror]',e.message));
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});for(const f of ['thumb_pilot.js','aim_table.js'])await p.evaluate(fs.readFileSync(path.join(here,f),'utf8'));
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:120000});for(const f of ['thumb_pilot.js','aim_table.js'])await p.evaluate(fs.readFileSync(path.join(here,f),'utf8'));
 if(process.env.TRY)await p.evaluate(process.env.TRY);
 const seeds=li('SEEDS','1,2,3').map(Number),f1=v=>v.toFixed(1).padStart(7);
 for(const guns of li('MODES','always,lock'))for(const who of li('WHO','casual,skilled,noaim')){ const R=[];for(const seed of seeds)R.push(await p.evaluate(o=>__aimTable(o),{seed,guns,casual:who!=='skilled',noaim:who==='noaim'}));
