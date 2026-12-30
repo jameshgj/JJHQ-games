@@ -178,6 +178,7 @@ Added 2026-12-29, from a day of parallel helpers:
 - The picture generator takes 5.8 GB of a 7.5 GB limit. Nothing heavy may run beside it, plain Python included: `pgrep -f klein_cpu.py` before every heavy start, and a lock file while the manager uses Chrome.
 - Film with `#q=high` at the end of PAGE: automatic quality drops to low in the software renderer. `FPS=5` or `6` shows a whole flight in two or three minutes.
 - A page that passes every headless test can still be unplayable on a phone: ours drew a black square on Apple chips while the software renderer drew it perfectly. Run the page on a real graphics chip before calling anything ready. The owner's Mac does it in 30 seconds through the desktop bridge: headless Chrome with `--use-angle=metal --enable-gpu`, a throwaway `--user-data-dir`, `--virtual-time-budget`, `--screenshot`, on a page that starts itself (`#gpucheck`). An Apple M-series Mac shows what an iPhone shows.
+- On Apple chips `pow(x,y)` with x below zero is NaN, and one NaN in an HDR picture becomes a black block once a bloom's small copies spread it. Clamp every pow base, never reverse smoothstep's edges, guard normalize and divisions, and end every HDR shader with a bit-test guard. To find such a fault, give the page switches that turn stages off one at a time and run them on the real chip.
 - Multisampling smooths outlines only. Lines painted inside a surface still shimmer; that needs filtering of the picture itself.
 
 ## Games

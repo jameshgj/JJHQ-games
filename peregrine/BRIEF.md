@@ -37,19 +37,19 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Where it stands
 
-- **Round 1 does not draw on James's iPhone** (29 Dec, 15:10): a black square hides the ship. It reproduces on his MacBook's Apple M2 chip; a fix is in hand (see STATUS). Everything below describes the build as it runs in our tests.
+- The black square James saw on his iPhone (29 Dec, 15:10) is fixed and proved on his MacBook's Apple M2 chip (16:10): an undefined `pow` in the exhaust ribbons gave NaN on Apple chips and the bloom spread it. Every shader has been made safe and guarded. The iPhone itself is still unconfirmed: James has been asked for a ten-second look.
 - Round 1 is on the private page (29 Dec, 14:55), which James tests as the "current production" demo. The main button starts the chase view: a 13.2 m ship flown with height and roll down a canyon built to its size (floor about 105 m, walls about 75 m), with rock damaging the part it touches and a damage picture on the HUD.
 - Rock: house-sized angular blocks as 3D meshes (a kit of eight, about 5,200 placed), V-shaped walls with rubble and ledges, two gates that are one giant block split in two. What is drawn is what is hit, within about 1 m.
 - Enemies in the chase view: one kind so far, the scout, a 3D mesh with generated art. Two flights of three: a head-on pass, an Immelmann behind the player, gun runs from behind that a hard break beats, an overshoot and a weave; then a split-S entry from above the rim. Both come after the second gate; the first 37 s have no enemies.
 - Rendering: models lit by their surroundings, smoothed edges, motion blur, true shadows, creases darkened by the sky they see, three detail levels with an automatic drop. Not measured on a phone; the pause screen shows frames a second and the detail level.
 - Music is hooked in as looping stems that change with the section of the level; checked by measurement only, nobody has heard it in the game.
 - The old raised view (waves, the flip move, the three-phase skull) is behind a small button and keeps its own small canyon.
-- Tests, all passing on the merged build: `chase_test` (26), `rock_test` (9), `enemy_test` (14), the old view's `touch_test` (6). Nobody has tried any of it on a real phone.
+- Tests, all passing on the merged build: `chase_test` (26), `rock_test` (9), `enemy_test` (14), `nan_test` (13), the old view's `touch_test` (6), plus the `#gpucheck` run on the Apple M2.
 - Research with sources: the Moon and spacecraft, Hadley Rille, air-combat moves, six later worlds. Helper notes nobody has verified are in `reference/unchecked/`.
 
 ## In hand
 
-- The black square on Apple graphics chips: a helper is finding the source on the M2, making every shader safe and adding guards. The game chat then runs the fixed build on the M2 itself before telling James.
+- Nothing is running. Waiting for James's ten-second look on the iPhone, then his verdict on round 1.
 
 ## Next, in this order unless James says otherwise
 
