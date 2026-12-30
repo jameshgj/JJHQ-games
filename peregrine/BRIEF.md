@@ -52,12 +52,11 @@ An original shooter for James's family games site, on a phone held upright. You 
 2. Running: enemies from the first seconds, `patchBox` stutter, aim help (`peregrine-level`).
 3. The closer look: James (board sent 20:45). On yes: build it, floor about 6 wingspans at the fights, re-clear enemy paths and gates, scale the camera's sidestep to its distance, retune the ground ring for a 5 m cruise.
 4. Post-processing as a module in `toolkit/` (Lemming run waits on it), then a board note.
-5. Source links for `reference/spacecraft-and-moon.md` and `render-checklist.md` (web reading: the game chat).
-6. Flight recorder on: James (one sign-in), then declare `db`.
-7. Rock polish: massive beds, no black patches at a grazing Sun, sharper faces.
-8. Other enemy kinds and the skull in 3D; power-ups, weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
-9. Remove the old raised view and the SKULL shortcut.
-10. Preview 1 on the live site: James.
+5. Flight recorder on: James (one sign-in), then declare `db`.
+6. Rock polish: massive beds, no black patches at a grazing Sun, sharper faces.
+7. Other enemy kinds and the skull in 3D; power-ups, weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
+8. Remove the old raised view and the SKULL shortcut.
+9. Preview 1 on the live site: James.
 
 ## Waiting on James
 

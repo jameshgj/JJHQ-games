@@ -38,3 +38,12 @@ Frames studied: lunar module close-up on the surface, Apollo 9 lunar module over
 - Ship: white blanket panels with seams, black tile on edges and nose, grey tile panels, plain black markings, hot bell throats.
 - Ground: craters by age, bright young aprons, black shadow, sharp horizon with hills in profile, no stars.
 - Drone: gold blanket, black panels, white dish, bare metal struts.
+
+## Sources (added 2026-12-29)
+
+The photographs were looked at on Wikimedia Commons on 28 Dec. The links below were found by search on 29 Dec; the search snippets were read, the pages were not opened again.
+
+- AS08-14-2384, the colour frame taken straight after the famous Earthrise (AS08-14-2383), by Bill Anders on Apollo 8's fourth orbit: NASA Apollo Flight Journal, magazine 14, https://www.nasa.gov/history/afj/ap08fj/photo14-b.html. The famous frame on Commons: https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg
+- AS11-41-6096: Apollo 11's magazine 41 is black-and-white film shot from orbit. NASA's Apollo 11 image library: https://www.nasa.gov/history/alsj/a11/images11.html. The frame's own page has not been linked.
+- The other frames above were noted by description only, without frame numbers, so they cannot be linked exactly. Before any of them is used as a fact in the game, find the frame again and link it here.
+
