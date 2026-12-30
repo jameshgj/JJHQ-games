@@ -329,7 +329,7 @@ function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.
     d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/2040; } }
 function stampRocks(a0,a1,b0,b1){ const w=TRK.w,m=TRK.mpt,x0=-w*m/2;for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=Math.max(TRK.Hr[j*w+i],blockTop(x0+(i+.5)*m,(j+.5)*m,true)); }      // the blocks in the coarse strip, for far shadows and for the sky each cell sees
 function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.lit2=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l*2);TRK.data=new Float32Array(w*l*4);
-  for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
+  PATCH.length=0;for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
   TRK.Hr=TRK.H.slice();if(G.big){strewRocks();stampRocks(0,w-1,0,l-1);settleRocks();shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false;return;}E.setRocks(null);const cl=(v,a,b)=>v<a?a:v>b?b:v;
   for(const k of STACKS){ if(k[7]===undefined)continue;const a0=cl(Math.floor((k[7]-17-x0)/m),0,w-1),a1=cl(Math.ceil((k[7]+17-x0)/m),0,w-1),b0=cl(Math.floor((k[0]-21)/m),0,l-1),b1=cl(Math.ceil((k[0]+17)/m),0,l-1);
@@ -338,17 +338,23 @@ function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float
 // Rock can be shot.  A block takes 16 hits.  Every fourth knocks a slab off the top; the last brings it down as rubble.  Each time its heights,
 // its cast shadow and the picture are redone for that patch of the strip.
 // a slab off: the group settles a tenth lower.  Brought down: its blocks go, and smaller ones lie where they stood
-function dropGroup(k){ const mine=ROCKS.list.filter(b=>b.k===k),h=.1*k[3];for(const b of mine)unmap(b);
-  if(k[5]){ ROCKS.list=ROCKS.list.filter(b=>b.k!==k);for(let i=0;i<9;i++){const a=i*2.4,d=k[2]*.6*Math.sqrt(i/9);setBlock('abdeb'[i%5],k[7]+d*Math.cos(a),k[0]+d*Math.sin(a),4.5+3*hsh(i,k[0]|0),i*77,{sink:.12});}ROCKS.list.sort((p,q)=>p.s-q.s); }
-  else for(const b of mine){b.z0-=h;mapBlock(b);}settleRocks(); }
+function dropGroup(k){ const mine=ROCKS.list.filter(b=>b.k===k),h=.1*k[3];if(ROCKS.s0!==G.s0)settleRocks();
+  if(k[5]){ for(const b of mine)unmap(b);const n0=ROCKS.list.length-mine.length;ROCKS.list=ROCKS.list.filter(b=>b.k!==k);for(let i=0;i<9;i++){const a=i*2.4,d=k[2]*.6*Math.sqrt(i/9);setBlock('abdeb'[i%5],k[7]+d*Math.cos(a),k[0]+d*Math.sin(a),4.5+3*hsh(i,k[0]|0),i*77,{sink:.12});}for(const b of ROCKS.list.slice(n0)){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}ROCKS.list.sort((p,q)=>p.s-q.s); }
+  else for(const b of mine){ b.z0-=h;b.z-=h;b.top-=h;for(let i=0;i<b.Z.length;i++)b.Z[i]-=h; }E.setRocks(ROCKS.list); }          // the same shape, a little lower: no need to read it in again
 function patchStack(k){ TRK.dirty=true;if(G.big)dropGroup(k);const r=G.big?k[2]+13:16;patchBox(k[7]-r,k[7]+r,k[0]-(G.big?r:21),k[0]+r); }
 function patchBox(xa,xb,sa,sb){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cl=(v,a,b)=>v<a?a:v>b?b:v;
   const a0=cl(Math.floor((xa-x0)/m)-1,0,w-1),a1=cl(Math.ceil((xb-x0)/m)+1,0,w-1),b0=cl(Math.floor(sa/m)-1,0,l-1),b1=cl(Math.ceil(sb/m)+1,0,l-1);
   if(G.big)stampRocks(a0,a1,b0,b1);else for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true);}
-  const i0=cl(a0-2,0,w-1),i1=cl(a1+(G.big?38:34),0,w-1),j0=cl(b0-2,0,l-1),j1=cl(b1+(G.big?54:46),0,l-1);shadeRect(i0,i1,j0,j1);packRect(cl(i0-1,0,w-1),cl(i1+1,0,w-1),cl(j0-1,0,l-1),cl(j1+1,0,l-1));
+  const i0=cl(a0-2,0,w-1),i1=cl(a1+(G.big?38:34),0,w-1),j0=cl(b0-2,0,l-1),j1=cl(b1+(G.big?54:46),0,l-1);PATCH.push(patchSteps(i0,i1,j0,j1)); }
+// What you hit is changed at once, above.  The light on it (13 to 33 ms in one go, 29 December) is worked out a little each frame, about a quarter of a second in all.
+const PATCH=[],PATCH_CELLS=300;
+function patchWork(){ if(PATCH.length&&PATCH[0].next().done)PATCH.shift(); }
+function* patchSteps(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,rows=Math.max(1,Math.floor(PATCH_CELLS/(i1-i0+1)));
+  for(let j=j0;j<=j1;j+=rows){shadeRect(i0,i1,j,Math.min(j1,j+rows-1));yield;}
+  const a=Math.max(0,i0-1),b=Math.min(w-1,i1+1),d=Math.min(l-1,j1+1);for(let j=Math.max(0,j0-1);j<=d;j+=rows*8){packRect(a,b,j,Math.min(d,j+rows*8-1));yield;}
   for(let lv=0;lv<3;lv++){ const f=1<<lv,p0=(i0-1>0?i0-1:0)>>lv,p1=Math.min((i1+1)>>lv,(w>>lv)-1),q0=(j0-1>0?j0-1:0)>>lv,q1=Math.min((j1+1)>>lv,(l>>lv)-1),pw=p1-p0+1,pl=q1-q0+1,o=new Float32Array(pw*pl*4);
     for(let q=q0;q<=q1;q++)for(let p=p0;p<=p1;p++){ const t=((q-q0)*pw+(p-p0))*4;for(let c=0;c<4;c++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=TRK.data[((q*f+v)*w+p*f+u)*4+c];o[t+c]=a/(f*f);} }
-    E.patchTrack(lv,p0,q0,pw,pl,o); } }
+    E.patchTrack(lv,p0,q0,pw,pl,o);yield; } }
 // A piece of rock in flight.  vx, vy, vz are its speed over the ground (the ground itself goes by at SCROLL).
 function chunk(x,y,z,vx,vy,vz,size){ if(G.ch.length>=44)return;G.ch.push({x,y,z,vx,vy,vz,size,k:'abc'[(rnd()*3)|0],rot:R(0,360),spin:R(-150,150)*(size>3?.45:1),tb:R(0,6.28),tw:R(1.2,3.2),t:0,bn:0,rest:false,hp:size>2.2?2:0,fl:0}); }
 function shatter(c,i){ G.ch.splice(i,1);flash(c.x,c.y,c.z,c.size*1.2,14,.25,1,.75,.72,.68,1.1);
@@ -458,7 +464,7 @@ function bossAct(e,dt){ const h=G.hero,ph=e.hp>e.max*.66?0:e.hp>e.max*.33?1:2,ea
 // ------------------------------------------------------------------ update
 function update(dt){
   if(G.fly){if(dt>0)updateFly(dt);return;}
-  const h=G.hero;G.t+=dt;G.scroll+=SCROLL*dt;
+  patchWork();const h=G.hero;G.t+=dt;G.scroll+=SCROLL*dt;
   while(G.evI<G.ev.length&&G.ev[G.evI].t<=G.t)G.ev[G.evI++].f();
   if(h.alive&&!G.endT)cue(G.t>=57?'boss':G.t>=43.4?'fight':canyonAt(TS()).D>.5?'canyon':'open');
   // hero: ease toward the finger target, bank into the move
@@ -711,7 +717,7 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
         if(g.said&&!g.done&&s>g.s){g.done=1;if(Math.abs(h.x-g.x)<6&&h.a<g.h-10&&Math.abs(h.roll)>55){G.score+=1000;pop(h.x,h.y,h.z+5,'THREADED +1000',true);Snd.pick();}} } } }
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);G.over=Math.max(0,G.over-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2)G.dmg=null;if(G.hint)G.hint.t+=dt;
   if(G.hint&&s>G.hint.g.s+G.hint.g.len/2)G.hint=null;
-  flyFoes(dt);flyBolts(dt);
+  patchWork();flyFoes(dt);flyBolts(dt);
   for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=30*dt;if(p.y<-30){G.pk.splice(i,1);continue;}
     const dx=h.x-p.x,dy=h.y-p.y,dz=h.z-p.z,d=Math.hypot(dx,dy,dz);if(h.alive&&d<16){p.x+=dx*dt*3;p.z+=dz*dt*3;}if(h.alive&&d<6){G.pk.splice(i,1);applyCap(p.k);} }
   effects(dt);
@@ -721,7 +727,12 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);} }
 // each wing carries its own gun; the bolts go where the nose points
 function heading(){ const h=G.hero,y=h.yaw*.01745,p=h.pitch*.01745;return [Math.sin(y)*Math.cos(p),Math.cos(y)*Math.cos(p),Math.sin(p)]; }
-function flyGuns(dt){ const h=G.hero,f=heading(),d=G.pow>=2?2:1,fire=(lx,ly,a)=>{const w=E.meshAt(SHIP,lx,ly,0),c=Math.cos(a||0),n=Math.sin(a||0);G.sh.push({x:w[0],y:w[1],z:w[2],x0:w[0],y0:w[1],z0:w[2],ux:f[0]*c+f[1]*n,uy:f[1]*c-f[0]*n,uz:f[2],d,r:0});G.fired++;flash(w[0],w[1]+.3,w[2],1.5+.4*d,0,.05,2,.45,.85,1,2.2);};
+// Aim help, light.  A scout near the aiming ring draws the bolts a few degrees toward where it will be, never the whole way beyond LEAN and not at all outside NEAR.  The ring and the ship never move by themselves.
+const NEAR=9,LEAN=4.5;                                                       // degrees
+function aimLean(f){ const h=G.hero;let best=null,w=NEAR;h.mark=0;if(!FOE3.help)return f;
+  for(const e of G.fo){ if(e.hp<=0)continue;const y=e.s-TS();if(y<12||y>225)continue;const T=y/(420+72-e.v[1]),d=v3.unit([e.x+e.v[0]*T-h.x,y+(e.v[1]-72)*T,e.z+e.v[2]*T-h.z]),a=Math.acos(clamp(v3.dot(d,f),-1,1))*57.3;if(a<w){w=a;best=d;} }
+  if(!best)return f;h.mark=1-smooth(NEAR*.6,NEAR,w);const k=Math.min(1,LEAN/Math.max(w,.01))*h.mark*.9;return v3.unit(v3.add(v3.mul(f,1-k),v3.mul(best,k))); }
+function flyGuns(dt){ const h=G.hero,f=aimLean(heading()),d=G.pow>=2?2:1,fire=(lx,ly,a)=>{const w=E.meshAt(SHIP,lx,ly,0),c=Math.cos(a||0),n=Math.sin(a||0);G.sh.push({x:w[0],y:w[1],z:w[2],x0:w[0],y0:w[1],z0:w[2],ux:f[0]*c+f[1]*n,uy:f[1]*c-f[0]*n,uz:f[2],d,r:0});G.fired++;flash(w[0],w[1]+.3,w[2],1.5+.4*d,0,.05,2,.45,.85,1,2.2);};
   h.fireL-=dt;h.fireR-=dt;h.fire-=dt;if(!G.firing&&!G.auto)return;const T=G.rapid?.075:.12;let any=false;
   for(const [k,sd] of [['L',-1],['R',1]])if(G.parts[k]<2&&h['fire'+k]<=0){h['fire'+k]=T*(G.parts[k]?2:1);fire(sd*2.75,3.4);if(G.pow>=4)fire(sd*2.75,3.4,sd*.12);any=true;}      // a damaged wing's gun: half rate. A lost wing's: silent
   if(G.pow>=3&&h.fire<=0){h.fire=T;fire(0,7);any=true;}
@@ -753,7 +764,7 @@ function botFly(dt){ const h=G.hero,s=TS();let g=null;for(const q of GATES)if(s>
 // The brain (foeBrain) only asks for a pull and a speed.  The craft must first roll its back toward the pull, at a limited rate, and only then does the
 // path bend; the nose follows the path.  So bank, belly and inversion come from the flying and nothing is posed.
 // Bank is what 1 g of lift would need: tan(bank) = sideways pull / (9.8 + upward pull).  Moves and sizes: ../reference/air-combat.md
-const FOE3={vmin:100,vmax:120,vdive:138,g6:59,roll:4.2,rollA:26,r:5.4,hp:10,lag:.35,gun:300,mesh:'scout',col:[1,.50,.10]};             // m/s, m/s, 6 g in m/s2, 240 degrees/s, rad/s2, hit sphere m, hit points, how old the picture is that it aims at (s), round speed m/s
+const FOE3={vmin:100,vmax:120,vdive:138,g6:59,roll:4.2,rollA:26,r:5.4,hp:10,lag:.35,gun:300,help:1,mesh:'scout',col:[1,.50,.10]};             // m/s, m/s, 6 g in m/s2, 240 degrees/s, rad/s2, hit sphere m, hit points, how old the picture is that it aims at (s), round speed m/s
 // The timetable.  s: metres along where a flight appears; by: past here it is not sent at all.  It also waits until the flight before has broken off, so two never attack together.
 //   buzz  two, head-on: guns, then up and out over the rim before you can turn    low  two, down the canyon close to the floor, crossing over each other
 //   drop  three from above the rim: a split-S onto you                            pass three head-on, an Immelmann behind you, then gun runs one at a time
@@ -1089,7 +1100,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
     if(p[2]>0&&d>6){ const hh=clamp(9*(b1[0]-b0[0])/9.2,10*k,150*k),l=5*k+hh*.12;x.strokeStyle=on?'rgba(120,255,170,.9)':'rgba(255,214,120,.95)';x.lineWidth=2*k;for(const [q,sd] of [[b0,1],[b1,-1]]){x.beginPath();x.moveTo(q[0]+sd*l,p[1]-hh);x.lineTo(q[0],p[1]-hh);x.lineTo(q[0],p[1]+hh*.8);x.lineTo(q[0]+sd*l,p[1]+hh*.8);x.stroke();} } }
   hudFoes(x,k,font,ink,ls);
   // gun mark: where the bolts are going
-  if(h.alive){ const f=heading(),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130);if(p[2]>0){x.strokeStyle='rgba(160,225,255,.75)';x.lineWidth=1.3*k;x.beginPath();x.arc(p[0],p[1],6*k,0,7);x.moveTo(p[0]-11*k,p[1]);x.lineTo(p[0]-6*k,p[1]);x.moveTo(p[0]+6*k,p[1]);x.lineTo(p[0]+11*k,p[1]);x.stroke();} }
+  if(h.alive){ const f=heading(),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130);if(p[2]>0){x.strokeStyle=h.mark>.3?'rgba(255,190,90,1)':'rgba(160,225,255,.75)';x.lineWidth=(h.mark>.3?2:1.3)*k;x.beginPath();x.arc(p[0],p[1],6*k,0,7);x.moveTo(p[0]-11*k,p[1]);x.lineTo(p[0]-6*k,p[1]);x.moveTo(p[0]+6*k,p[1]);x.lineTo(p[0]+11*k,p[1]);x.stroke();} }
   for(const p of G.pk){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const c=CAPS[p.k][2],cl='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=clamp(700/(p.y+50),7,14)*k;x.beginPath();x.arc(q[0],q[1],r,0,6.283);x.fillStyle='rgba(8,10,14,.72)';x.fill();x.lineWidth=1.6*k;x.strokeStyle=cl;x.stroke();x.fillStyle=cl;x.textAlign='center';x.font=font(800,r*1.25/k);ls(0);x.fillText(p.k==='N'?'◆':p.k,q[0],q[1]+r*.44); }
   if(G.labT>0&&G.lab&&!G.dmg&&!G.hint){ const c=G.lab[2],by=126*k;x.fillStyle='rgba(6,8,12,.62)';x.fillRect(W/2-128*k,by,256*k,46*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.textAlign='center';x.font=font(800,16);ls(2);x.fillText(G.lab[0],W/2,by+21*k);x.fillStyle=ink(.92);x.font=font(500,11.5);ls(.3);x.fillText(G.lab[1],W/2,by+38*k); }
   const bot=H-22*k;x.textAlign='left';x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
@@ -1203,7 +1214,7 @@ async function boot(saved){
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
 window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
-window.__fly=(sec,auto)=>{seedRng(11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
+window.__fly=(sec,auto,seed)=>{seedRng(seed||11);start('fly');G.auto=auto!==false;G.paused=true;if(sec)window.__simSkip(sec);return G.t;};              // the chase flight, for tests and film: seconds to skip, on its autopilot
 window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.width=W+'px';wrap.style.height=H+'px';hudC.width=W;hudC.height=H;scale=o.scale||1;E.resize(W,H,scale);}
   const n=o.sub||2;for(let i=0;i<n;i++)update(o.dt/n);draw();E.gl.finish();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
