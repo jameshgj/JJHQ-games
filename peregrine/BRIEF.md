@@ -20,6 +20,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 ## Decided
 
 - Scale (29 Dec): the ship is a real fighter's size, 13.2 m across, and the world is built to it: a canyon about 8 wingspans wide with walls 6 or more high, never a ditch. In the chase view the ship takes about a third of the screen's width and never overlaps rock.
+- Feel (29 Dec): how it feels in the hand is tested by the game chat, not by James: a human-like thumb at real touch and frame rates, real frame times at phone resolution, and a flight recorder that reports each of his flights.
 - Real hardware (29 Dec): nothing is called ready until it has drawn correctly on a real Apple graphics chip (the `#gpucheck` run on the Mac, STATUS). Headless tests alone are not enough. James is asked first for a ten-second look, not a full test.
 - Rounds (29 Dec): the private page is the "current production" demo. James is told once when a round is merged, tested and ready there, not piece by piece. This round: the rendering upgrade plus the first enemy flight.
 - Narrow gates (29 Dec): on edge, over or round all pass; wings level into a gate narrower than the span loses the ship. Flagged to James as harsh; his to soften.
@@ -49,7 +50,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## In hand
 
-- Nothing is running. Waiting for James's ten-second look on the iPhone, then his verdict on round 1.
+- Round 2, the feel round (from 29 Dec, 18:35), after James flew it on his iPhone: "shaky and wobbling", hard to judge the ground, still "way too top down". Two helpers: steady controls and camera, ground cues and a lower, closer camera, with a thumb test; and real speed at phone resolution on the M2, steady frame pacing and a flight recorder.
 
 ## Next, in this order unless James says otherwise
 
@@ -61,7 +62,7 @@ An original shooter for James's family games site, played on a phone held uprigh
 
 ## Waiting on James
 
-- His verdict on round 1, and the speed line from the pause screen on his phone.
+- His pick among three camera options (the recommended one goes in the build).
 - Whether wings level into a gate should lose the ship (as built) or only wreck both wings.
 - The name. Working title Peregrine; Starskull was suggested for the game, with Peregrine as the ship.
 - Which world follows the Moon, and a yes on the world names offered on 29 Dec.
