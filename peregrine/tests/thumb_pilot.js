@@ -1,0 +1,24 @@
+// A person flying the whole level, for tests and film.  __pilot(seed) makes one; call its step() before every 1/60 s of game time.
+// It sees the game a fifth of a second late, decides like a player (round rock, on edge through the gaps, a hard break when warned, the aiming ring laid on whatever is in front),
+// and its hand lags, overshoots, trembles by a pixel or two and reports whole pixels, as real pointer events.  It never touches the ship's own numbers.
+window.__pilot=(seed,opt)=>{ opt=opt||{};const G=__game,h=G.hero,T=__terrain,F=__foes,cv=document.getElementById('gl');let a=seed|0;
+  const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;},ph=[0,1,2,3,4].map(()=>rnd()*6.28),skill=.85+.3*rnd();
+  const M={x:200,y:560,vx:0,vy:0,t:0,down:0,edge:0},seen=[],g=.16*390/cv.clientWidth;let home=0,side=0,warnAt=null,nextHome=0,plan=0,lane=0;
+  const send=(type,id,x,y)=>{const p=G.paused;G.paused=false;cv.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:Math.round(x),clientY:Math.round(y),bubbles:true,cancelable:true}));G.paused=p;};
+  const base=s=>T.relief(T.canyonAt(s).c,s),blocked=(x,z,s0,s1)=>{for(let s=s0;s<=s1;s+=7)for(const o of [-11,-5.5,0,5.5,11])if(T.floorH(x+o,s)>z-3.5)return true;return false;};
+  return {M,step(){ M.t+=1/60;const s=T.TS(),y=h.yaw*.01745,p=h.pitch*.01745;
+    seen.push({x:h.x,z:h.z,fx:Math.tan(y),fz:Math.tan(p)/Math.cos(y),s,warn:G.fo.some(e=>e.warn),foes:G.fo.map(e=>({e,x:e.x,s:e.s,z:e.z}))});if(seen.length>13)seen.shift();const v=seen[0],r=opt.rest;                                 // v: what it saw 0.2 s ago
+    if(!M.down){send('pointerdown',5,M.x,M.y);M.down=1;}
+    if(M.t>nextHome){nextHome=M.t+1.2+1.8*rnd();home=(rnd()*2-1)*13;}
+    let wx=T.canyonAt(s+45).c+home,wz=base(s+20)+19+5*Math.sin(M.t*.6+ph[0]),k=5,edge=0;const gate=T.GATES.find(q=>s>q.s-270&&s<q.s+q.len/2+8);
+    // what is in front: the nearest scout it can see
+    let tg=null;for(const f of v.foes){ const d=f.s-v.s;if(d<28||d>(opt.far||215)||f.e.hp<=0||Math.abs(f.x-v.x)>.45*d+12)continue;if(!tg||d<tg.s-v.s)tg=f; }
+    if(gate){ wx=gate.x;k=6;if(!M.edge)wz=base(s)+20;if(s>gate.s-gate.len/2-68)edge=gate.side; }
+    else if(v.warn&&!opt.steady){ if(warnAt===null){warnAt=M.t;const c=T.canyonAt(s+50),L=blocked(h.x-32,h.z,s,s+130),R=blocked(h.x+32,h.z,s,s+130);side=L!==R?(L?1:-1):h.x>c.c?-1:1;}wx=h.x+side*24;k=9;wz=h.z; }
+    else { warnAt=null;if(tg&&!opt.noaim){ const d=tg.s-v.s,nw=opt.nw==null?.2:opt.nw,ex=tg.x-(v.x+v.fx*d*nw),ez=tg.z-(v.z+v.fz*d*nw);k=opt.k||2*skill;wx=opt.rel?h.tx+ex:h.x+ex;wz=h.z+ez;wz=Math.max(wz,base(s)+11); } }
+    // rock ahead: the nearest clear way to where it wants to go (it looks 170 m ahead)
+    if(!gate&&--plan<=0){ plan=6;lane=0;const z=Math.min(h.z,wz);if(blocked(wx,z,s-4,s+170)){ let best=null;for(let o=2;o<80&&best===null;o+=3)for(const sg of [1,-1])if(best===null&&Math.abs(wx+sg*o)<148&&!blocked(wx+sg*o,z,s-4,s+170))best=sg*o;lane=best===null?T.canyonAt(s+90).c-wx:best; } }
+    if(!gate)wx+=lane;if(lane)k=Math.max(k,6);
+    if(edge!==M.edge){ if(M.edge)send('pointerup',6,0,0);if(edge)send('pointerdown',6,cv.clientWidth*(edge<0?.15:.85),700);M.edge=edge; }
+    const alt=wz-(h.z-h.a),q=1-Math.exp(-1/60/.07),c=u=>Math.max(-750,Math.min(750,u));M.vx+=(c((wx-h.tx)/g*k)-M.vx)*q;M.vy+=(c(-(alt-h.ta)/(g*.9)*k)-M.vy)*q;M.x+=M.vx/60;M.y+=M.vy/60;
+    const tr=(j)=>(.75+.45*Math.sin(M.t*1.3+ph[j]))*(.8*Math.sin(6.283*8.7*M.t+ph[j+1])+.6*Math.sin(6.283*11.3*M.t+ph[j+2]));send('pointermove',5,M.x+tr(1),M.y+tr(2)); } }; };
