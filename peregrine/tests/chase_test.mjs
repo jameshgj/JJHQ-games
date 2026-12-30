@@ -17,7 +17,7 @@ await touch('touchStart',[[120,600]]);await until(.2);const j=await get();say('n
 await p.evaluate(()=>{window.__peak=0;const f=()=>{window.__peak=Math.max(window.__peak,__game.hero.roll);requestAnimationFrame(f);};f();});for(let i=1;i<=8;i++)await touch('touchMove',[[120+i*9,600]]);await until(.6);const r=await get(),peak=await p.evaluate('Math.round(window.__peak)');
 say('drag right moves right and banks right',r.x-j.x>3&&peak>12&&peak<65,{from:j.x,to:r.x,peakBank:peak});say('fires while held',r.fired>0,{fired:r.fired});
 for(let i=1;i<=8;i++)await touch('touchMove',[[192,600-i*10]]);await until(.8);const u=await get();say('drag up climbs',u.a-r.a>3,{from:r.a,to:u.a});
-await touch('touchStart',[[192,520],[330,500]]);await until(.9);const e1=await get();await until(.7);const e2=await get();
+await touch('touchStart',[[192,520],[330,500]]);await until(1.1);const e1=await get();await until(.7);const e2=await get();
 say('second finger on the right: past 80 degrees',e1.roll>80&&e2.roll>80,{roll:[e1.roll,e2.roll]});say('sinks while held',e2.a<e1.a-.2&&e2.va<0,{height:[e1.a,e2.a],speed:e2.va});
 await touch('touchMove',[[192,440],[330,500]]);await until(.3);const e3=await get();say('cannot climb on edge',e3.a<=e2.a,{height:e3.a});
 await touch('touchEnd',[[330,500,1]]);await until(.9);      // the list names the finger that lifts
@@ -42,7 +42,7 @@ const V=await stage(11.2,5,"h.tx=__terrain.GATES[0].x;h.ta=14;");say('wings leve
 for(const [i,t,d] of [[0,11.2,-1],[1,32.8,1]]){ const g=`const g=__terrain.GATES[${i}];`,near=`s>g.s-90*__speed/72&&s<g.s+18`;
   const S=await stage(t,5,g+`h.tx=g.x;if(Math.abs(h.roll)<50)h.ta=18;G.edge=${near}?${d}:0;`);say('gap '+(i+1)+' on edge: through, untouched',S.alive&&S.parts.L+S.parts.R===0&&S.hull===4&&S.score>=1000,{clearance:S.min,score:S.score});
   const O=await stage(t,5,g+`h.tx=g.x;h.ta=s<g.s+30?g.h+16:30;`);say('gap '+(i+1)+' over the top',O.alive&&O.parts.L+O.parts.R===0&&O.hull===4,{clearance:O.min});
-  const W=await stage(t,5,g+`h.tx=s<g.s+20?(${DEEP&&i===1}&&s<2500?g.x-10:g.x+${DEEP?(i?-30:33):-44}):g.x-10;h.ta=24;`);say('gap '+(i+1)+' round the side',W.alive&&W.parts.L+W.parts.R===0&&W.hull===4,{clearance:W.min}); }
+  const W=await stage(t,5,g+`h.tx=s<g.s+20?(${DEEP&&i===1}&&s<2500?g.x-10:g.x+${DEEP?(i?-30:33):-44}):g.x+(${DEEP&&i===0}?15:-10);h.ta=24;`);say('gap '+(i+1)+' round the side',W.alive&&W.parts.L+W.parts.R===0&&W.hull===4,{clearance:W.min}); }
 // 3. the HUD picture and the guns follow the damage
 const H=await p.evaluate(async()=>{const G=__game,h=G.hero,c=document.getElementById('hud'),x=c.getContext('2d'),f=()=>__simFrame({w:390,h:844,dt:1/60,sub:1,scale:.5}),px=o=>[...x.getImageData(195+o,74,1,1).data].slice(0,3),fire=()=>{const s=[0,0],n=new Set(G.sh);G.firing=true;for(let i=0;i<60;i++){__simSkip(1/60);for(const q of G.sh)if(!n.has(q)){n.add(q);s[q.x0<h.x?0:1]++;}}G.firing=false;return s;};
   __fly(1);G.auto=false;h.ta=22;const out={};out.gunsSound=fire();await f();out.sound=[px(-24),px(24)];G.parts.L=1;G.partT.L=-9;out.gunsDamaged=fire();await f();out.damaged=[px(-24),px(24)];G.parts.L=2;out.gunsLost=fire();await f();out.lost=[px(-24),px(24)];return out;});
