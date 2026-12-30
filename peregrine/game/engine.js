@@ -316,7 +316,7 @@ void main(){
   float alb=mix(1.03*(1.+.36*vTone)*(1.+.05*beds(vL+vK.x*9.)),1.02,dust)*max(li,.2)*vK.y;
   float sky=vAo*mix(.22,1.,smoothstep(-.4,2.6,vUp));
   float sz=max(uSun.z,.01),lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/sz)*uTrkP.x+.5,(vL.y-uSun.y*up/sz)*uTrkP.y),1.6).a;   // the walls' shadow, read where this ray of sun would have reached the ground; softened, because the strip's 2 m cells drew it on tall faces as a curtain of stripes
-  float sh=lit*rockShadow(vW+N*.30,1.); if(uSMn>0) sh*=craftShadow(vW,.0);
+  float sh=uFill>1.? rockShadow(vW+N*.30,lit) : lit*rockShadow(vW+N*.30,1.); if(uSMn>0) sh*=craftShadow(vW,.0);      // uFill over 1: the deep canyon, whose walls are all blocks, so the sharp picture holds everything that throws a shadow near by
   vec3 V=unit(-vW,N); float I=mix(rocky(n,V,uSun),lunar(n,V,uSun),dust)*step(0.,nl),fill=bounced(-dot(n.xy,uSun.xy)/max(length(uSun.xy),1e-3),n.z);
   vec3 col=uGround*alb*(I*sh*mix(.6,1.,smoothstep(.1,.6,sky))+(uAmb+fill*uFill)*mix(.25,1.,sky));
   fragColor=keep(vec4(air(col,length(vW))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.))); }`;
