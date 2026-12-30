@@ -1,5 +1,5 @@
 // The Moon canyon's rock: is what is drawn what you hit?  And can both narrow gaps be flown?
-// CANYON=deep tests the deep canyon (#canyon=deep) instead of the one in the build: there every piece counts, the walls' great rock too.
+// CANYON=today tests the older canyon (#canyon=today) instead of the deep one in the build.  In the deep one every piece counts, the walls' great rock too.
 // usage: node peregrine/tests/rock_test.mjs      (PAGE=<index.html> to test another copy; exit code 1 on failure)
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
@@ -7,7 +7,7 @@ const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/goo
   args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
-const DEEP=process.env.CANYON==='deep';await p.goto('file://'+PAGE+(DEEP?'#canyon=deep':''));await p.waitForFunction('window.__ready===true',{timeout:120000});
+const DEEP=process.env.CANYON!=='today';await p.goto('file://'+PAGE+(DEEP?'':'#canyon=today'));await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
 // 1. every block that belongs to the level (the great rock that only dresses the walls is never hit: rock_same_test.mjs watches where that stands): its drawn corners against the shape the ship's points are tested on (floorH), both ways
 const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__engine;T.floorH(0,10);let high=0,out=0,outAt=null,over=0,overAt=null,small=0,solid=0,pts=0,meshPts=0,tris=0;const kinds={};let wall=0;

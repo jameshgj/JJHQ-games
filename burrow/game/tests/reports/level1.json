@@ -1,6 +1,6 @@
 {
  "level": "level1",
- "seed": 3,
+ "seed": 5,
  "need": 8,
  "total": 10,
  "designer": {
@@ -343,9 +343,9 @@
   {
    "D": 2,
    "runs": 200,
-   "share": 0.855,
-   "shareAll": 0.85,
-   "home": 8.545
+   "share": 0.89,
+   "shareAll": 0.885,
+   "home": 8.895
   }
  ],
  "search": {

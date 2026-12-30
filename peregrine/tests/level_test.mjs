@@ -1,13 +1,15 @@
-// The whole level flown by a person's thumb (thumb_pilot.js), guns firing, three times with different dice.  Can it be finished?  What hit the ship, and where?
-// usage: node peregrine/tests/level_test.mjs      (SEEDS=1,2,3; exit code 1 when fewer than two of three flights finish, or a page error)
+// The whole level flown by a person's thumb, three times with different dice, in both gun modes: the skilled thumb and the casual one of thumb_pilot.js, and one that never turns toward a scout.  Can it be finished, and can the scouts be brought down?
+// usage: node peregrine/tests/level_test.mjs      (SEEDS=1,2,3; exit code 1 when a target below is missed, or a page error)
+// table.mjs prints the same flights encounter by encounter.
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';import fs from 'fs';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
 const b=await puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:900000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files']});
 const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleFactor:1});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});await p.evaluate(fs.readFileSync(path.join(here,'thumb_pilot.js'),'utf8'));
-let won=0,n=0;for(const seed of (process.env.SEEDS||'1,2,3').split(',').map(Number)){ const r=await p.evaluate(seed=>{ const G=__game,h=G.hero,T=__terrain;__fly(0,false,seed*37);const P=__pilot(seed*101),dmg=[],down={};let was='',wing=0,kills=0;
-    for(let i=0;i<90*60&&G.mode==='play';i++){ if(h.alive)P.step();G.firing=true;const f0=G.fo.slice();__simSkip(1/60);if(G.kills>kills){kills=G.kills;for(const e of f0)if(!G.fo.includes(e)&&e.hp<=0)down[e.kind]=(down[e.kind]||0)+1;}
-      const st=G.parts.L+''+G.parts.R+G.parts.E+G.hull;if(st!==was){if(was){if(G.parts.L+''+G.parts.R!==was.slice(0,2))wing++;dmg.push(Math.round(T.TS())+' m '+st+' '+(G.dmg?G.dmg.why:''));}was=st;} }
-    return {finished:h.alive&&G.mode==='end',at:Math.round(T.TS()),seconds:+G.t.toFixed(1),hitsTaken:G.took,scouts:G.kills,down,wingHits:wing,hull:G.hull,shield:G.shield,why:h.alive?'':G.why,score:G.score,dmg}; },seed);
-  n++;if(r.finished)won++;console.log('flight',seed,JSON.stringify(r)); }
-const ok=won>=Math.ceil(n*2/3)&&!errs.length;console.log((ok?'PASS ':'FAIL ')+won+' of '+n+' finished',errs.slice(0,3));await b.close();process.exit(ok?0:1);
+await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYON==='today'?'#canyon=today':''));await p.waitForFunction('window.__ready===true',{timeout:300000});for(const f of ['thumb_pilot.js','aim_table.js'])await p.evaluate(fs.readFileSync(path.join(here,f),'utf8'));
+let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;},T={},mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
+for(const who of ['casual','skilled','passive'])for(const guns of ['always','lock']){ const R=[];for(const seed of (process.env.SEEDS||'1,2,3').split(',').map(Number)){const r=await p.evaluate(o=>__aimTable(o),{seed,guns,casual:who!=='skilled',noaim:who==='passive'});R.push(r);console.log(who,guns,'flight',seed,JSON.stringify({finished:r.finished,at:r.at,scouts:r.scouts,took:r.took,hull:r.hull,wingHits:r.wingHits,why:r.why,down:Object.fromEntries(Object.entries(r.en).map(([k,v])=>[k,v.down+'/'+v.n])),dmg:r.dmg}));}
+  T[who+' '+guns]={down:R.map(r=>r.scouts),took:R.map(r=>r.took),done:R.filter(r=>r.finished).length,n:R.length}; }
+const t=k=>T[k];say('every flight finishes',Object.values(T).every(r=>r.done===r.n),Object.fromEntries(Object.entries(T).map(([k,r])=>[k,r.done+' of '+r.n])));
+for(const g of ['always','lock']){say('guns '+g+': the casual thumb brings down 8 of the 12 on average, never fewer than 6',mean(t('casual '+g).down)>=8&&Math.min(...t('casual '+g).down)>=6,t('casual '+g));say('guns '+g+': the skilled thumb 10 on average',mean(t('skilled '+g).down)>=9.99,t('skilled '+g));
+  say('guns '+g+': turning toward them pays: the thumb that never does brings down fewer, and is hit more',mean(t('passive '+g).down)<mean(t('casual '+g).down)&&mean(t('passive '+g).took)>mean(t('casual '+g).took),t('passive '+g));}
+say('no page errors',errs.length===0,errs.slice(0,3));await b.close();process.exit(ok?0:1);

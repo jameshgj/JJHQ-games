@@ -57,3 +57,38 @@ Writes the door tiles (levels/<name>/door.webp) and `wayIn`, `doorPicture`, `doo
 the collision map. Save the PNG as levels/<name>/start.jpg (keep the flat one as start_flat.jpg). After this, tools/blueprint.py leaves
 start.jpg alone and writes start_flat.jpg. `--tiles-only` with the same --out makes the tiles again without rendering the picture again.
 A level uses its own tiles when `doorPicture.src` names them; without it, assets/door.webp as before.
+
+## The page: pack it, check it, win it by taps
+
+- Pack: `node critter/tools/pack.mjs out/<folder>` from `/home/claude/work` (no names: all five, in the page's order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow).
+- `node critter/tests/check_packed.mjs out/<folder>`: from the start card, every level's "Show me" to all ten home, also with Faster; film mode; level order; switching; no console errors.
+- `node critter/tests/phone_qa.mjs fix 390|360 [--order lemming] --build out/<folder>`, and the parts `play 360`, `chosen`, `controls`, `wrong`: every level won by real taps; a win means all ten home.
+- `?qa=1` stops the page clock; `__qaStep(seconds)` moves it (TAPS.md, T3). `?film=1` opens straight into the demo and is moved by `__film(dt)`. `?level=level1` picks First Snow.
+- Not run on the build of 29 Dec: phone_qa landscape, speed, lasting; `controls` was last run before TAPS 2.1.
+
+## Order of work for a build that goes to James (command centre rule 11)
+
+1. `node tests/rules_fair.mjs` and `node tests/fuzz_rules.mjs` (rules alone, thousands of messy games in seconds).
+2. `node tests/sim.mjs <level>` and `node tests/solve.mjs <level> report` for every level (all home; a late player still passes).
+3. Pack, then `check_packed`.
+4. `scenarios.mjs` at 390x844 and 360x640, then `messy_taps.mjs` (written from TAPS.md by a helper that did not write the page).
+5. The manager: the viewer check, the clips, a few messy seeds of its own. Only then the preview is updated.
+
+## Real-tap tests against TAPS.md
+
+Both open a packed build (served from inside the test itself, nothing to start or stop) in headless Chrome with real touch
+input, and need `?qa=1` on the page (TAPS.md, T1 to T4). Run from `/home/claude/work/critter`. Exit code 1 means something failed.
+
+    node tests/scenarios.mjs  --build DIR [--size 390x844] [--only J1,L3,REPLAY] [--level dig-down] [--json FILE]
+    node tests/messy_taps.mjs --build DIR [--size 390x844] [--games N] [--seed S] [--level name] [--actions 55] [--log FILE]
+    node tests/messy_taps.mjs --replay SEED --build DIR [--size WxH] [--out DIR]
+
+- `--build`: default `/home/claude/work/out/preview_next3`. `--size`: 390x844, 360x640 or 430x932.
+- `scenarios.mjs`: one scripted scenario per rule, plus the owner's First Snow game (REPa to REPd). Read the `PASS`/`FAIL`
+  lines (rule number, what was tried, and on a failure what was seen); the last three lines sum up. `ERR` = console or page error.
+- `messy_taps.mjs`: seeded random play. `--games` is per level (default 4). Each distinct failure is printed once with its
+  rule, how many games hit it, a replay command and the exact actions. `--replay` prints every action and the page's answer,
+  and saves a picture at each failing step. A seed plays the same game every time on the same build and size.
+- Time: the scenarios take about 8 minutes on two shared cores; a messy game takes about 20 s (60 per level = 1.5 to 2 hours).
+- LD1 and J6, A5 run in real time and can wobble on a loaded machine: rerun with `--only LD1,J6,A5` before believing a failure.
+- Pictures of the main moments: `node tests/lib/messy_clips.mjs --build DIR --out DIR`.

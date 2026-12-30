@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-29, 22:50.
+Last updated: 2026-12-30, 00:30.
 
 ## What it is
 
@@ -10,7 +10,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## What James is after
 
-"Grand Theft Auto style ... really bring me into the action", "I want to feel like I'm in that world". After round 1: "still feels way too top down". The target is the picture he picked on 29 Dec (`mocks/10-closer-look.jpg`, left): a camera about 21 m behind a ship that fills the screen's width, a few metres off the ground, walls towering close on both sides.
+"Grand Theft Auto style ... really bring me into the action", "I want to feel like I'm in that world". After round 1: "still feels way too top down". After round 3 (29 Dec, 23:26): "Good, better ... heading in the right direction", but "pretty hard to target ... needs a lot of refinement" (scouts too small and quick, the ship too slow to line up, shots not landing: "all of the above"), and "could we improve the controls further and should we keep auto fire?" The target is the picture he picked on 29 Dec (`mocks/10-closer-look.jpg`, left): a camera about 21 m behind a ship that fills the screen's width, a few metres off the ground, walls towering close on both sides.
 
 ## His rules (on top of the command centre's)
 
@@ -28,6 +28,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 - The ship is 13.2 m across and the world is built to it. It never overlaps rock.
 - Damage lands on the part that was hit; a HUD picture says what broke and why. A head-on crash, or flying into the boss, loses the ship. Narrow gates: on edge, over or round pass; wings level loses the ship (flagged to him as harsh).
 - Enemies come down the canyon at you in flights, with real manoeuvres.
+- The canyon's narrowness and steep walls are invented (Hadley Rille, which lends the rock, is wide and gentle): nothing in the game may call its shape real.
 - The skull fires from its eye bar and mouth, in a fixed order over three phases.
 - Rock can be shot apart; pieces fall in the local gravity.
 - Power-ups are visible add-ons and new weapons; per-wing weapons stay. The HUD and pick-up mock-ups of 29 Dec are the direction.
@@ -37,7 +38,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- Round 3 is on the private page (29 Dec, 22:43). James has not answered since round 2 went up at 20:05.
+- Round 3 is on the private page (29 Dec, 22:43). James flew it at 23:26: better, but hard to target.
 - Low chase view (34 m behind, 7 m above) that turns into bends and closes in before it rises; steady with a resting thumb; ground shown by dust, a ring, a height bar and PULL UP; a mirror at the top shows scouts behind.
 - Canyon floor about 105 m (8 wingspans), walls about 75 m; the level is 5,480 m, 77 s. Rock as 3D meshes, two gates; what is drawn is what is hit.
 - Enemies: the 3D scout in five encounters from 2.8 s on, one flight at a time; light aim help; shield cells come back after six seconds without a hit.
@@ -50,19 +51,21 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Queue ("James" marks what needs him)
 
-1. The closer look: James (board sent 20:45, `mocks/10-closer-look.jpg`). On yes: build it, floor about 6 wingspans at the fights, re-clear enemy paths and gates, scale the camera's sidestep to its distance, retune the ground ring for a 5 m cruise.
-2. Running: rock polish toward the picture he picked (flat faces, sharp edges, massive beds, no black patches), tried in today's canyon and in the tall, close one.
-3. Running: power-ups in the chase view, after the agreed mock-ups (capsules from downed scouts, add-ons you can see on the ship, feedback on the HUD).
-4. Peregrine loads `toolkit/post/post.js` in place of its own copy (the swap is proven picture for picture).
-5. Flight recorder on: James (one sign-in), then declare `db`.
-6. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
-7. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
-8. Preview 1 on the live site: James.
+1. Running: targeting (branch `peregrine-aim`): a wide aiming zone with a lock that is seen, scouts seen sooner and in front for longer, hits that are felt, and a GUNS switch on the pause screen (ALWAYS or ON LOCK) for him to try. Target: a casual thumb brings down 8 of 12 scouts.
+2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction; and steering that answers the thumb about twice as fast. Taken as approved (STATUS, 23:26); he was told one word stops it.
+3. Rock polish: merged to `studio` (30 Dec, 00:30), not on the page. Its big wall pieces are not solid yet, which breaks his rule: mended in 4.
+4. Running: the deep canyon, terrain half (branch `peregrine-deep`, behind `#canyon=deep`): walls about 150 m, floor about 80 m in wide stretches and 50 m in squeezes, every reachable piece solid, a Sun that lays a wall's shadow on the floor, and a map of where enemy paths meet the new rock.
+5. Next: join the three (deep canyon as the default, enemies fitted to its wide stretches and cleared, camera tuned to its walls), then round 4 to the page when checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
+6. Power-ups in the chase view, after the agreed mock-ups; lock-on missiles offered as the first.
+7. Peregrine loads `toolkit/post/post.js` in place of its own copy.
+8. Flight recorder on: James (one sign-in), then declare `db`.
+9. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
+10. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
+11. Preview 1 on the live site: James.
 
 ## Waiting on James
 
-- The closer look: yes or no.
-- His look at round 3.
+- Which way the guns should fire, once round 4 lets him try both: ALWAYS or ON LOCK.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).

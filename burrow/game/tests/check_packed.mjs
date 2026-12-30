@@ -1,60 +1,75 @@
-// Checks a packed page opened straight from disk: every level plays its own solution to a win, rapid and one-by-one level switching
-// leaves nothing behind, and there are no console errors but the blocked web font.
-// Works for any number of levels from two up. Usage: node tests/check_packed.mjs <packed folder>
+// Checks a packed page opened straight from disk: from its start card every level plays its own solution ("Show me") to all ten home,
+// also with Faster pressed, rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
+// errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
+// Usage: node tests/check_packed.mjs <packed folder>
 import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
-const url = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href + '?film=1';
-const b = await (puppeteer.default ?? puppeteer).launch({executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox']});
+const base = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href, url = base + '?qa=1';
+const b = await (puppeteer.default ?? puppeteer).launch({executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'], protocolTimeout: 900000});
 const p = await b.newPage(); await p.setViewport({width: 390, height: 845, deviceScaleFactor: 1, hasTouch: true});
 const errs = [], font = (s) => s.includes('fonts.googleapis.com'); let bad = 0;
 p.on('console', (m) => { if (m.type() === 'error' && !font(m.location().url || '')) errs.push(m.text() + ' ' + (m.location().url || '')); }); p.on('pageerror', (e) => errs.push('PAGE ' + e.message));
 await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):/.test(r.url()) ? r.continue() : r.abort()));
 const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what); if (!ok) bad++; };
-const ready = () => p.waitForFunction('typeof window.__film === "function"', {timeout: 60000});
-const at = (name) => p.waitForFunction((n) => window.__demo.level?.text.name === n, {timeout: 60000}, name);
-const state = () => p.evaluate(() => { const G = window.__demo; return {name: G.level.text.name, time: G.time, home: G.home, lost: G.lost, lems: G.lems.length, parts: G.parts.length + G.clouds.length + G.rings.length, auto: G.auto, over: G.over, need: G.level.need}; });
-// the demo plays itself on the film clock until the level ends; thirty frames a second, at most five minutes
-const play = () => p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 9000 && !G.over; i++) window.__film(1 / 30); return {name: G.level.text.name, over: G.over, home: G.home, lost: G.lost, need: G.level.need, total: G.level.total}; });
-const report = (r, what) => check(r.over && r.home >= r.need, what + r.name + ': home ' + r.home + ' (needs ' + r.need + '), lost ' + r.lost);
+const idle = 'getComputedStyle(document.getElementById("loading")).display === "none"';
+const ready = () => p.waitForFunction('window.__demo && window.__demo.view && ' + idle, {timeout: 60000});
+const at = (name) => p.waitForFunction('window.__demo.level?.text.name === ' + JSON.stringify(name) + ' && ' + idle, {timeout: 60000});
+const state = () => p.evaluate(() => { const G = window.__demo; return {name: G.level.text.name, card: G.card?.kind ?? null, time: G.time, home: G.home, lost: G.lost, lems: G.lems.length, parts: G.parts.length + G.clouds.length + G.rings.length, auto: G.auto, paused: G.paused, over: G.over, total: G.level.total}; });
+const press = (sel) => p.click(sel);
+const step = (s) => p.evaluate((s) => window.__qaStep(s), s);
+// "Show me" on the start card, then the demo to its end: at most five minutes of page time
+const play = async (faster) => {
+  await press('#cardB');
+  if (faster) { await step(3); await press('#fast'); }
+  const r = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 600 && !G.over; i++) window.__qaStep(0.5); return {name: G.level.text.name, card: G.card?.kind, over: G.over, home: G.home, lost: G.lost, total: G.level.total, words: document.getElementById('cardText').textContent}; });
+  if (faster) await press('#fast');
+  return r;
+};
+const report = (r, what) => check(r.over && r.home === r.total && r.card === 'watched' && /That is one way\./.test(r.words), what + r.name + ': home ' + r.home + ' of ' + r.total + ', lost ' + r.lost);
 
 await p.goto(url, {waitUntil: 'load'}); await ready();
 const first = await state();
+check(first.card === 'start' && first.paused && !first.auto && first.time === 0, 'opens on a start card, nothing playing');
 const arrows = await p.evaluate(() => getComputedStyle(document.getElementById('next')).display !== 'none');
 check(arrows, 'arrows are shown');
 const names = [first.name];
-for (;;) {       // go round once to learn the levels, playing each
-  const r = await play(); report(r, '');
-  if (r.name === 'First Snow') check(r.home === 4 && r.lost === 0, 'level1 is 4 home, 0 lost');
-  const was = r.name;
-  await p.click('#next'); await p.waitForFunction((n) => window.__demo.level.text.name !== n, {}, was);
+for (;;) {       // go round once to learn the levels, playing each, then again with Faster pressed during the demo
+  report(await play(false), '');
+  const was = (await state()).name;
+  await press('#next'); await p.waitForFunction('window.__demo.level.text.name !== ' + JSON.stringify(was) + ' && ' + idle);
+  await press('#prev'); await at(was);
+  report(await play(true), 'with Faster, ');
+  await press('#next'); await p.waitForFunction('window.__demo.level.text.name !== ' + JSON.stringify(was) + ' && ' + idle);
   const s = await state();
-  check(s.time === 0 && s.lems === 0 && s.parts === 0 && !s.over && s.auto, 'starts clean: ' + s.name);
+  check(s.card === 'start' && s.time === 0 && s.lems === 0 && s.parts === 0 && !s.over && !s.auto, 'starts clean: ' + s.name);
   if (s.name === names[0]) break;
   names.push(s.name);
 }
-// five switches one after another, each in the middle of play, then as many more as it takes to be back on the first level
+if (names.length === 5) check(names.join() === 'Dig Down,Stand Guard,Soft Landing,Turn Back,First Snow', 'level order: ' + names.join(', '));
+// five switches one after another, each in the middle of the demo, then as many more as it takes to be back on the first level
 let i = 0;
+const busy = async () => { await press('#cardB'); await step(8); };
 for (const id of ['next', 'next', 'prev', 'next', 'next']) {
-  await p.evaluate(() => { for (let k = 0; k < 240; k++) window.__film(1 / 30); });
-  await p.click('#' + id); i = (i + (id === 'next' ? 1 : -1) + names.length) % names.length; await at(names[i]);
+  await busy(); await press('#' + id); i = (i + (id === 'next' ? 1 : -1) + names.length) % names.length; await at(names[i]);
 }
-while (i !== 0) {
-  await p.evaluate(() => { for (let k = 0; k < 240; k++) window.__film(1 / 30); });
-  await p.click('#next'); i = (i + 1) % names.length; await at(names[i]);
-}
+while (i !== 0) { await busy(); await press('#next'); i = (i + 1) % names.length; await at(names[i]); }
 check((await state()).name === names[0], 'five switches and the way round end on the first level');
-report(await play(), 'after five switches, ');
-const r = await state(); if (names[0] === 'First Snow') check(r.home === 4 && r.lost === 0, 'still 4 home, 0 lost');
+report(await play(false), 'after five switches, ');
 // quick taps without waiting for any level to load: the last one asked for wins. Two more than a full round, so it does not end where it began
 const taps = names.length + 2;
 await p.evaluate((n) => { for (let k = 0; k < n; k++) document.getElementById('next').click(); }, taps);
 await at(names[taps % names.length]); await new Promise((ok) => setTimeout(ok, 1500));
 check((await state()).name === names[taps % names.length], taps + ' quick taps land on ' + names[taps % names.length]);
 // one button press does one thing: listeners have not piled up
+await press('#cardA');
 const toggles = await p.evaluate(() => { const b = document.getElementById('pause'); b.click(); const a = window.__demo.paused; b.click(); return [a, window.__demo.paused, document.querySelectorAll('#tray .job').length]; });
 check(toggles[0] === true && toggles[1] === false && toggles[2] === 7, 'pause toggles once per press, seven job buttons');
 // the address can name the level
-await p.goto(url.replace('?film=1', '?level=stand-guard&film=1'), {waitUntil: 'load'}); await ready();
+await p.goto(url + '&level=stand-guard', {waitUntil: 'load'}); await ready();
 check((await state()).name === 'Stand Guard', 'level= in the address');
+// film mode goes straight into the demo and is moved by __film
+await p.goto(base + '?level=dig-down&film=1', {waitUntil: 'load'}); await p.waitForFunction('typeof window.__film === "function" && ' + idle, {timeout: 60000});
+const f = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 9000 && !G.over; i++) window.__film(1 / 30); return {home: G.home, total: G.level.total, over: G.over}; });
+check(f.over && f.home === f.total, 'film mode plays the demo: home ' + f.home + ' of ' + f.total);
 check(!errs.length, 'console errors: ' + (errs.length ? errs.join(' | ') : 'none'));
 await b.close(); process.exit(bad ? 1 : 0);
