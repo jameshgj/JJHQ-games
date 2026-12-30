@@ -1,0 +1,41 @@
+# Peregrine: how touches, the pause screen and restarts must behave
+
+Written by the game chat on 2026-12-30 from the design, not from the code. It is the yardstick for `../tests/messy_test.mjs`, which a helper writes from this page alone, without reading the game's code (the studio's pattern: spec, builder, independent tester, then the manager's own look). Where the page does something else, either the page or this file is wrong, and the tester reports both kinds.
+
+## Flying
+
+- F1. One finger anywhere on the picture steers. The ship moves by how far the finger moves, never to where the finger is: putting a finger down moves nothing.
+- F2. Lifting the finger leaves the ship where it is. A finger held still gives a ship that holds still: no drift and no wobble.
+- F3. Left and right move the ship left and right; up the screen climbs, down the screen dives. The whole ship stays on the screen and inside the canyon whatever the finger does, including a drag that runs off the edge of the screen.
+- F4. A second finger, held anywhere, rolls the ship onto its side for as long as it is held. Lifting it levels the ship within a second.
+- F5. Fingers may come and go in any order. If the first finger lifts while the second is still down, the roll ends and the finger that is left steers from where the ship is, with no jump. A third finger changes nothing.
+- F6. A touch the system takes away (`pointercancel`) counts as a lift.
+- F7. A touch that starts on a button never steers. A steering drag that passes over the pause button does not pause.
+- F8. No gesture scrolls, zooms or selects anything, or opens a menu: not a double tap, a pinch, a long press or a drag in from the edge.
+
+## Start, pause and the switches
+
+- P1. The start screen shows LOADING, then a start button. One tap starts the flight. Nothing can be flown, paused or hit before that.
+- P2. The pause button stops everything within a frame and shows the pause panel; RESUME carries on from exactly there. Nothing moves while paused: not the ship, the enemies, the shots, the clock or the score.
+- P3. Every button answers one tap. A fast double tap ends where two taps would: SOUND twice is unchanged, START AGAIN twice is one clean start.
+- P4. GUNS: ALWAYS or ON LOCK. The choice takes hold at once, is shown as chosen, and survives START AGAIN, FLY AGAIN and a reload.
+- P5. SOUND: OFF silences music and effects at once and stays off through a restart.
+- P6. START AGAIN, from any moment of a flight (also while the ship is breaking up), starts the level from its first second: flying, not paused, score 0, shield and hull full, the first enemies due at their usual time, and nothing left over from the flight before (no scouts, shots, wreckage, captions or lock).
+
+## Leaving and coming back
+
+- V1. When the page is hidden (another app, the screen locked) the game pauses and the sound stops. Coming back shows the pause panel; no game time has passed and nothing jumps.
+- V2. Turning the phone or resizing: the picture and every panel follow within a frame, everything stays on the screen, and there is no error.
+
+## Losing and finishing
+
+- E1. Losing the ship ends the flight with a card that says what happened and a FLY AGAIN button. One tap flies again as in P6.
+- E2. The end of the level shows the card with the score; FLY AGAIN as in P6.
+- E3. Touches during the breaking-up beat, or on the card outside its buttons, do nothing harmful: no second restart and no flight going on behind the card.
+
+## Whatever the player does
+
+- A1. No page error, no console error, no lost picture, and no number that is not a number.
+- A2. The game is never stuck. While flying and not paused the clock runs. It is paused if and only if the pause panel shows. The card shows if and only if the flight is over.
+- A3. The pause button, the shield and hull, the height bar, the mirror, captions and banners stay inside the screen at every size (375x667, 393x852, 430x932, 844x390), and nothing covers the pause button during a flight.
+- A4. Twenty restarts in a row leave the game as fresh as one: nothing piles up (scouts, shots, particles, sounds) and a frame costs no more than before.
