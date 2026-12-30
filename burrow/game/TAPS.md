@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.2, 2026-12-30)
+# Critter Escape: how taps and prompts work (version 2.3, 2026-12-30)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -102,6 +102,18 @@ must do and a test must check. If the page and this file disagree, this file is 
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
 - A5. The speed button does not change the demo. The demo plays at its own pace.
 - A6. The levels come in this order: Dig Down, Stand Guard, Soft Landing, Turn Back, First Snow.
+- A7 (2.3). The way back to the games site. It shows only when the page is on the live games site (the page's host
+  name ends with `github.io`) or the address has `home=1`. Anywhere else none of it shows and the page is exactly as in 2.2.
+  It is a quiet button with the words "All games" (not "Home": the house mark in the top bar already means lemmings
+  home), in three places and nowhere else: on the start card after "Show me"; on the pause bar after the slow-time
+  switch; on the end card after its other buttons. It is never in the top bar or the play area (A4), and never on the
+  stuck card, the leave card or the watching bar. It goes to the games home page, one folder up from the game (`../`),
+  in the top window. From the start card and the end card it goes at once. From the pause bar it asks first when a job
+  has been given in this game and the level is not over (the same test as A3): the leave card "Leave this game?" with
+  "Leave" (goes) and "Keep playing" (back to the paused game, pause bar still showing); otherwise it goes at once.
+  Each button is at least 44 pixels high and flashes when pressed (P1). At 360 by 640 the start card and the end card
+  still fit without scrolling, and the pause bar may run to a second line but never covers the top bar's buttons or the
+  job bar (P4).
 
 ## Speed, pause and buttons
 
@@ -151,6 +163,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 - T5. `G.speed` is 1, 2 or 4 (P2). `G.slowOn` is true or false (the setting of J6). `G.slowed` is true while J6 is slowing
   time. `#fast` shows the text `1×`, `2×` or `4×`. `#pauseBar` (with `#resume` and `#slowSwitch`) shows while paused.
   A button that has just been pressed carries the class `pressed` for about 0.2 seconds (P1).
+- T6 (2.3). The three "All games" buttons are `#homeCard`, `#homePause` and `#homeEnd`. When A7 does not show them they
+  are absent or `hidden`. A press on one adds one answer `{kind: 'button', id}` like any button. With `?qa=1` the page
+  does not leave: it sets `G.wentHome` to the full address it would have gone to. Without `?qa=1` it really goes.
 - T4. Ids: every job button has `data-job="<key>"`. `#finish`, `#card` (with `data-kind`), `#cardText`,
   `#cardA` (the first button), `#cardB` (the second), `#loading`, `#ripple`, and the end card's `#endNext`
   beside today's `#end`, `#endTitle`, `#endText`, `#endAgain`, `#endWatch`. The top bar keeps `#pause`,
@@ -158,6 +173,9 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 ## Changes
 
+- 2.3 (30 Dec), for the live games site: A7 and T6, a way back to the games home page ("All games" on the start card,
+  the pause bar and the end card). The installed home-screen app has no Back button, so without it the game was a dead
+  end. Nothing else changes from 2.2.
 - 2.2 (30 Dec), from James's first play of the rebuilt page: "I seem to select a job for them, then tap the lemming, then they
   slow down, and then I seem to have to tap again", "part of the fun is the chaos", "there needs to be a button to speed the
   gameplay up". J2 no longer puts a job away; J6 is a brief half-speed after a job button tap only, and can be switched off;
