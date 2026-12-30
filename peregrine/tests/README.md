@@ -67,3 +67,13 @@ The messy player, judged against `../game/TOUCH.md` (written without reading the
 - `node peregrine/tests/messy_test.mjs`: one or more checks for every item of the spec, real CDP touches and taps, the page's sim hooks for long stretches. `ONLY=F5,P6` runs some sections, `OUT=<dir>` keeps pictures, `PAGE=` another build; exit code 1 on failure. 30 to 45 minutes on two cores with software drawing (`messy_lib.mjs` draws small, `#q=low&mp=.06`; `FULL=1` for full size).
 - `node peregrine/tests/messy_fuzz.mjs`: seeded random play (30 sessions of 400 actions by default), invariants checked after every action. `SEED=2001` or `SEED=1000,1001` replays, `SESSIONS=`, `ACTIONS=`, `BASE=` (first seed). 4 to 6 minutes a session.
 - `OUT=<dir> node peregrine/tests/messy_clip.mjs`: about 20 s of messy real-touch play filmed as the screen shows it, fingers as dots; then `ffmpeg -framerate 15 -i <dir>/f_%04d.jpg -c:v libx264 -pix_fmt yuv420p clip.mp4`.
+
+## The messy tests on James's Mac (a real chip, about five times faster)
+
+Set up once on 2026-12-30 by the game chat through the desktop link: a scratch clone at `/tmp/peregrine-gpucheck/repo` (sparse: `peregrine/game`, `peregrine/tests`, `toolkit/post`) with `puppeteer-core` 26.3.0 installed by npm in `repo/toolkit/node_modules`. A candidate reaches it as a commit on the scratch branch `peregrine-gpucheck` (put on top, never forced), then `git fetch --depth 1 origin peregrine-gpucheck && git reset --hard FETCH_HEAD` there.
+
+Until `messy_lib.mjs` takes the choice from the environment, the scratch copy is edited after each fetch: `sed -i '' "s/'--no-sandbox',//; s/'--use-angle=swiftshader','--enable-unsafe-swiftshader'/'--use-angle=metal','--enable-gpu'/" peregrine/tests/messy_lib.mjs`.
+
+Run with `CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" FULL=1`, detached and under `caffeinate -i`: the whole of `messy_test.mjs` takes under 8 minutes (35 here), a random-play session about 40 s (200 here). `/tmp/peregrine-gpucheck/accept.sh` is the round-4 run: the messy test, random play with `BASE=5000`, the ten-moment scan and five phone-sized pictures, with `accept.log` ending in ALLDONE.
+
+Known trap: a touch sent while the page is hidden is never answered on this Chrome, and the session waits out the 20-minute protocol limit. Stop a run with `pkill -9 -f messy_fuzz.mjs` and then `pkill -9 -f puppeteer_dev_chrome_profile`.
