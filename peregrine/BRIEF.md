@@ -21,7 +21,7 @@ An original shooter for James's family games site, on a phone held upright. You 
 5. Big extras (co-op, a level editor) wait for version 2.
 6. The game chat tests, not James: a human-like thumb, every test script, phone screen sizes, and a real Apple chip with pictures looked at. Say plainly what was not tested.
 7. The private page is the "current production" demo. He is told once per round, when it is merged, tested and on that page.
-- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 10:45.
+- Write to memory at least every 4 hours while work runs, and at every hand-over (James, 30 Dec, 09:16): these notes, and his account memory (`/preferences.md` for his rules, `/areas/jjhq-games.md` for his decisions and one status line for the game, replaced each time). Memory last written: 30 Dec, 13:25.
 
 ## Decided
 
