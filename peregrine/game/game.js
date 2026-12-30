@@ -1333,7 +1333,7 @@ function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style
   $('endScore').textContent=G.score.toLocaleString('en-US');$('endBest').textContent=G.best.toLocaleString('en-US');
   $('endAcc').textContent=(G.fired?Math.round(100*G.landed/G.fired):0)+'%';
   $('endNote').textContent=won?'This is one test level. Tell me what felt right and what felt off.':'Green rounds are theirs. Keep moving: they aim at where you are.';
-  if(G.fly){ if(!won){$('endKick').textContent='SHIP LOST';$('endTitle').textContent='START AGAIN';}$('endNote').textContent=won?'This is one test flight. Tell me what felt right and what felt off.':G.why||'The hull gave out.'; }
+  if(G.fly){ if(!won){$('endKick').textContent='MARE SMYTHII';$('endTitle').textContent='SHIP LOST';}$('endNote').textContent=won?'This is one test flight. Tell me what felt right and what felt off.':G.why||'The hull gave out.'; }
   show('end',1);cardAt=performance.now(); }
 let cardAt=0;
 function pause(on){ if(G.mode!=='play')return;G.paused=on;show('paused',on);Music.pause(on);if(!on){Snd.resume();last=0;} }
