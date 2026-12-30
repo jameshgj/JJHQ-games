@@ -19,7 +19,11 @@ const G=f=>p.evaluate(f);
 const note=async()=>G(()=>{const h=__game.hero,T=__terrain;return `s ${Math.round(T.TS())} m, roll ${Math.round(h.roll)}, height ${h.a.toFixed(0)}, mode ${__game.mode}, hull ${__game.hull}`;});
 say('one tap starts');await tap('#start');await hold(.4);
 say('one finger steers');await hand.down(1,190,650);await slide(1,280,620,.9);await slide(1,100,660,1.1);await slide(1,190,650,.6);await hand.up(1);
-await G(()=>{__go(28.2,true);__game.auto=false;for(let k=0;k<30;k++)__aimCam();});
+// the VIEW switch in flight: about 6 s
+say('pause, HIGH, resume');await tap('#pause',3);await tap('[data-look=HIGH]',4);await hold(.4);await tap('#resume',5);
+await hand.down(1,190,650);await slide(1,250,600,.8);await slide(1,130,640,1.2);await slide(1,190,650,1);await hand.up(1);say('view '+await G(()=>__game.look)+'. '+await note());
+say('pause, LEVEL, resume');await tap('#pause',3);await tap('[data-look=LEVEL]',4);await hold(.4);await tap('#resume',5);await hold(.5);say('view '+await G(()=>__game.look));
+await G(()=>{__go(17,true);__game.auto=false;for(let k=0;k<30;k++)__aimCam();});
 say('cut to before a squeeze. '+await note());await hand.down(1,190,640);await slide(1,190,800,.7);await hold(.4);say('down at cruise height: '+await note());
 say('second finger rolls');await hand.down(2,320,520);await hold(.8);say('rolled: '+await note());await hold(.8);
 say('first finger lifts, second stays and steers. '+await note());await hand.up(1);await slide(2,310,520,.5);await slide(2,328,520,.5);say(await note());
