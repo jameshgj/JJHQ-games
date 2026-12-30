@@ -14,6 +14,7 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 2. Difficulty is his main concern.
 3. Short replies, results early. One chat; never ask him to start another. Web reading stays in the main session.
 4. Never idle (command centre rule 9): before a turn ends, something is running or the next job in the queue below has been started. Ask him when his help would speed things up.
+5. Test before hand-over (command centre rule 11): real taps on every level and control, phone sizes, a slowed processor, the real viewer. He is never the tester.
 
 ## Decided
 
@@ -38,8 +39,8 @@ An original phone crowd-puzzle for James's family games site. A band of small an
 
 ## In hand
 
-- Running since the evening of 29 Dec: the live-drawing pass (before-and-after pictures and a clip); four more levels as sketches (a Build lesson and three mixed levels); a storyboard of the least weasel hunting in a level.
-- Done the same evening: this brief's audit; one sourced fact per level (`reference/facts-per-level.md`) and a fact-card mock-up (`mocks/44`), sent to James; the manager's reading on how the weasel really hunts (`reference/weasel-in-play.md`).
+- Running since the evening of 29 Dec: the live-drawing pass (before-and-after pictures and a clip); four more levels as sketches (a Build lesson and three mixed levels); a phone-style test pass on the preview build (`game/tests/phone_qa.mjs`, results in the workspace under `out/qa/`).
+- Done the same evening: this brief's audit; one sourced fact per level (`reference/facts-per-level.md`) and a fact-card mock-up (`mocks/44`), sent to James; the manager's reading on how the weasel really hunts (`reference/weasel-in-play.md`) and a storyboard of it in a level (`mocks/45`), sent to James.
 
 ## Queue
 
@@ -57,6 +58,7 @@ Start the next free job whenever a helper reports.
 ## Waiting on James
 
 - A yes on the fact card and the five facts (sent 29 Dec).
+- The weasel's behaviour (`mocks/45`): quick and clever only (A), or also a guard that screams and holds it back (B: a real display, but recorded against birds and people)? The white weasel is hard to see on snow, true to life; it needs a shadow or rim to read.
 - His try of the preview. Call the teaching levels lessons (LESSON for now)?
 - Later seasons (placeholders, unresearched): Pond (ducklings), Desert (night burrower, snakes), Meadow (rabbits), Savanna (meerkats). Levels a season. World shape (teach, mix, hunters, no spares), proposed for ten levels.
 - Lemming run: a short run between seasons, or its own game?

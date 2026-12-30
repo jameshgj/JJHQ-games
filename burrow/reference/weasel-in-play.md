@@ -17,4 +17,4 @@ Read by the manager on 2026-12-29, on the web in the main session. Every stateme
 - It follows the band's own trail, hole for hole, in bounds, faster than a lemming walks. Nothing the band digs keeps it out.
 - When it reaches the last lemming, that one is lost in a gentle poof. The weasel carries its catch off to its store and is gone for a while. So a catch costs one of the band and buys the others time.
 - What the player can do. Option A, fully true to the sources: be quick and clever (a shortcut dug ahead, no time wasted) so that enough reach home first. Option B: a guard turns and screams, and the weasel holds back a few seconds. The display is real, but it is recorded against birds and people, not weasels, so B needs James's say and an honest fact card.
-- Storyboard: `mocks/` once the helper's picture has been checked.
+- Storyboard: `mocks/45-weasel-hunting-storyboard.jpg`, sent to James 2026-12-29. Weak points seen: the white weasel is low in contrast on snow, the catch puff is faint, the guard frame faces the viewer.

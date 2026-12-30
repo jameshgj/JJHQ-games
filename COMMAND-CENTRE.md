@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 5 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 6 · 2026-12-29 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -23,6 +23,7 @@ Every Claude chat that works on a game for this site reads this file first, then
 8. Do not make him approve routine things. Web reading is done in the main session, because a helper's web reading raises permission prompts on his phone. Nobody answers a permission prompt for him. A helper's web search gives titles and links only, so anything from a helper that rests on search alone goes to `reference/unchecked/` as unread leads.
 9. Never idle (James, 2026-12-29: "you shouldn't just stop working"). Keep the work moving whether he is there or not. Before a turn ends, something must be running or the next unblocked job must be started. A chat stops only when every job left needs James, and then it says so in one line and names what it needs. Ask him as soon as his help would unblock or speed the work, and carry on with everything else meanwhile. Come to him with a result or a decision, not with a progress report.
 10. Rendering standard for anything drawn live in the page (James, 2026-12-29, given in the Peregrine chat): light from the surroundings, physically based materials, contact shadows, reflections, film-style tone mapping, soft glow, anti-aliasing and motion blur, the same on every object, with gameplay untouched and real time kept on a phone. Two conditions: each item must be true for the place (no haze where there is no air), and each is judged by James in a clip on his phone. Detail: `peregrine/reference/render-checklist.md`. Pictures that are path-traced before they reach the page already carry most of this; for them the standard bears on what is drawn live on top: sprites' contact shadows and light direction, tone, glow and anti-aliasing. How it applies to each game, and where it is planned in, is in that game's brief.
+11. Test before hand-over (James, 2026-12-29). A build is tested the way it will really run and feel on his phone before he is told about it: real taps on every level and every control, phone screen sizes, a slowed processor, the real viewer. He must never be the one who finds obvious breakage, or the one who does the testing. Say plainly what could not be tested, such as iPhone Safari.
 
 ## 3. How a game chat works
 
@@ -99,6 +100,7 @@ Raise the version number when a rule or the way of working changes, and add a li
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 6, 2026-12-29, Critter Escape chat, from James's standing instruction: test before hand-over (rule 11).
 - Version 5, 2026-12-29, Critter Escape chat, at James's instruction: never idle (rule 9), and a queue in every game's brief (section 3).
 - Version 4, 2026-12-29, Critter Escape chat: long jobs must survive a restart of the chat's server (section 3).
 - Version 3, 2026-12-29, Critter Escape chat, from the Peregrine chat's notes on the board: the rendering standard (rule 10), unread search leads (rule 8), visual results shown directly, model choice by job, a second worktree for notes, tool choices and the phone-speaker lesson.
