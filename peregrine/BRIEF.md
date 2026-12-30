@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-30, 02:20.
+Last updated: 2026-12-30, 01:55.
 
 ## What it is
 
