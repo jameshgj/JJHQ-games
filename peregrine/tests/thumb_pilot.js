@@ -18,7 +18,7 @@ window.__pilot=(seed,opt)=>{ opt=Object.assign({bend:__terrain.DEEP&&__terrain.D
     // what is in front: the nearest scout it can see
     let tg=null;for(const f of v.foes){ const d=f.s-v.s;if(d<28||d>(opt.far||215)||f.e.hp<=0||Math.abs(f.x-v.x)>.45*d+12||opt.bend&&f.z-v.z>.3*d+10)continue;if(!tg||d<tg.s-v.s)tg=f; }
     if(gate){ if(!opt.bend||s>gate.s-170)wx=gate.x;k=6;wz=M.edge?h.z:base()+20;if(s>gate.s-gate.len/2-68)edge=gate.side; }
-    else if(v.warn&&!opt.steady){ if(warnAt===null){warnAt=M.t;const c=T.canyonAt(s+50),L=blocked(h.x-32,h.z,s,s+130),R=blocked(h.x+32,h.z,s,s+130);side=L!==R?(L?1:-1):h.x>c.c?-1:1;}wx=h.x+side*24;k=9;wz=h.z; }
+    else if(v.warn&&!opt.steady){ if(warnAt===null){warnAt=M.t;const c=T.canyonAt(s+50),j=opt.bend?22:32,L=blocked(h.x-j,h.z,s,s+130),R=blocked(h.x+j,h.z,s,s+130);side=L!==R?(L?1:-1):h.x>c.c?-1:1;}wx=h.x+side*24;if(opt.bend){const c=T.canyonAt(s+45),m=c.w-11;wx=Math.max(c.c-m,Math.min(c.c+m,wx));}k=9;wz=h.z; }
     else { warnAt=null;if(tg&&!opt.noaim){ const d=tg.s-v.s,nw=opt.nw==null?.2:opt.nw,ex=tg.x-(v.x+v.fx*d*nw)+ea*d,ez=tg.z-(v.z+v.fz*d*nw)+eb*d;k=opt.k||2*skill;wx=opt.rel?h.tx+ex:h.x+ex;wz=h.z+ez;wz=Math.max(wz,opt.high?rise(h.x,s)+10:base()+4);if(opt.bend){const c=T.canyonAt(s+45),m=c.w-11;wx=Math.max(c.c-m,Math.min(c.c+m,wx));} } }
     // rock ahead: the nearest clear way to where it wants to go (it looks 170 m ahead)
     if(!gate&&--plan<=0){ plan=6;lane=0;if(opt.high||opt.alt){const z=Math.min(h.z,wz);if(blocked(wx,z,s-4,s+170)){ let best=null;for(let o=2;o<80&&best===null;o+=3)for(const sg of [1,-1])if(best===null&&Math.abs(wx+sg*o)<148&&!blocked(wx+sg*o,z,s-4,s+170))best=sg*o;lane=best===null?T.canyonAt(s+(opt.bend?45:90)).c-wx:best; }}
