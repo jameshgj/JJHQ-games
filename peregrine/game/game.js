@@ -120,7 +120,7 @@ function tell(key,text,any){ if(G.told[key]||G.fly&&G.note&&(any||G.note.on))ret
 function quiet(s){ return !G.fo.some(e=>Math.abs(e.s-s)<400)&&!(DEEP.on?DEEP.runs.some(r=>r[3]==='squeeze'&&s>r[0]&&s<r[1]):PINCH.some(p=>Math.abs(s-p)<110))&&!G.hint&&!G.dmg&&G.t-Math.max(G.busyT,...Object.values(G.partT).filter(t=>t<=G.t))>=2; }
 function notes(dt,s){ const n=G.note;if(!n)return;n.t+=dt;const q=quiet(s);
   if(n.on){if(G.toast!==n.text||G.toastT<=0)G.note=null;else if(!q)G.toastT=Math.min(G.toastT,.5);return;}
-  if(q&&!G.cap&&!(G.toastT>0)&&!ENC.slice(G.encI).some(e=>s<e.by&&s>e.s-(e.kind==='rear'?3:1.7)*SCROLL)&&!GATES.some(g=>!g.done&&g.s-g.len/2-s<290*SCROLL/72+3*SCROLL)){n.on=true;toast(n.text,5);}else if(n.t>15){G.note=null;if(n.any)G.told[n.key]=0;} }
+  if(q&&!G.cap&&!(G.toastT>0)&&!ENC.slice(G.encI).some(e=>s<e.by&&s>e.s-(e.kind==='rear'?3:1.7)*SCROLL)&&!GATES.some(g=>!g.done&&g.s-g.len/2-s<290*SCROLL/72+3*SCROLL)){n.on=true;toast(n.text,n.key==='earth'&&ruled()?3:5);}else if(n.t>15){G.note=null;if(n.any)G.told[n.key]=0;} }
 // a hit in vacuum: no fireball and no smoke. A flash, a thin fast shell of gas, fragments that keep going and fall slowly.
 function boom(x,y,z,s){
   flash(x,y,z,9*s,10,.26,2,1,.82,.52,3.6);
@@ -320,7 +320,7 @@ const LITTER={380:19.652,545:23.031,720:29.501,1500:25.711,1760:20.169,2262:24.4
 // Nothing hangs in the air: where a great block reaches out over a drop, the ground itself is raised to its foot, so there is rock to see and to hit under it
 function deepPlinths(){ const w=TRK.w,l=TRK.l,m=TRK.mpt;for(const b of ROCKS.list){ if(!b.Z||b.size<9)continue;const foot=b.z0-.27*b.size,low=b.z0-.5*b.size,on=(x,s)=>x>b.x0&&x<b.x1&&s>b.s0&&s<b.s1&&b.Z[Math.round((s-b.s0)/b.d)*b.w+Math.round((x-b.x0)/b.d)]>low;
     for(let j=Math.max(0,Math.floor(b.s0/m));j<Math.min(l,b.s1/m);j++)for(let i=Math.max(0,Math.floor(b.x0/m+w/2));i<Math.min(w,b.x1/m+w/2);i++){ const k=j*w+i,x=(i+.5-w/2)*m,s=(j+.5)*m;if(TRK.Hr[k]<foot&&on(x,s))TRK.Hr[k]=foot; } } }
-function deepRocks(){ let a=90210;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],hi=k=>E.mesh['kit_'+k].bbox[1][2];
+function deepRocks(){ let a=60606;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],hi=k=>E.mesh['kit_'+k].bbox[1][2];
   const gate=(x,s,z)=>GATES.some(g=>Math.abs(s-g.s)<62&&Math.abs(x-g.x)<10+z),row=[['i','a','d','g','j','a','c'],['a','g','i','d','h','e'],['g','h','a','i','g'],['g','h','g','a'],['g','h','g','f']];
   for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=16;for(let i=0;i<n;i++){const an=r()*6.283,d=(k[2]+1)*(.8+.5*r()),z=.6+1.9*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360);} }
   for(let i=0;i<46;i++){ const s=60+r()*790,x=(r()*2-1)*150,z=1.2+6*r()*r()*r();if(!gate(x,s,z))setBlock(pick('abde'),x,s,z,r()*360); }
@@ -805,7 +805,7 @@ function groundSense(dt,s){ const h=G.hero,gap=h.z-BELLY-floorH(h.x,s);h.gap=gap
 let duN=0;const dice=k=>hsh(duN*7+k,91);
 function dust(dt,s){ const h=G.hero,D=G.du,low=E.quality&&E.quality.level==='low'?.5:1,wide=1-smooth(1.5,4,h.gap),k=h.alive?(.42*smooth(0,1,(9.5-h.gap)/4)+.58*smooth(0,1,(5-h.gap)/3.5))*(1-.6*smooth(50,80,Math.abs(h.roll)))*(trkH(h.x,s)>1.5?.3:1):0;h.dust=k;
   for(let i=D.length-1;i>=0;i--){ const d=D[i];d.t+=dt;if(d.t>d.life){D[i]=D[D.length-1];D.pop();continue;}d.x+=d.vx*dt;d.s+=d.vs*dt;d.h+=d.up*dt; }
-  h.duA=(h.duA||0)+dt*k*190*(1+CARRY/72)*low;while(h.duA>=1){ h.duA--;duN++;if(D.length>=300)continue;const tr=dice(9)>=wide,a=tr?-1.5708+(dice(1)-.5)*.5:dice(1)*6.2832,sd=dice(10)<.5?-1.9:1.9,v=(24+34*dice(2))*(.45+.55*k),r=1+2.2*dice(3),u=dice(6)*dt;                  // u: spread over the frame, so slow frames leave no gaps
+  h.duA=(h.duA||0)+dt*k*190*(1+CARRY/72)*low;while(h.duA>=1){ h.duA--;duN++;if(D.length>=300)continue;const tr=!ruled()&&dice(9)>=wide,a=tr?-1.5708+(dice(1)-.5)*.5:dice(1)*6.2832,sd=dice(10)<.5?-1.9:1.9,v=(24+34*dice(2))*(.45+.55*k),r=1+2.2*dice(3),u=dice(6)*dt;                  // u: spread over the frame, so slow frames leave no gaps
     D.push({tr,x:h.x+(tr?sd+(dice(3)-.5)*1.4:Math.cos(a)*r)-h.vx*u,s:s-1.5+Math.sin(a)*r-SCROLL*u,vx:Math.cos(a)*v,vs:Math.sin(a)*v+SCROLL*.22,h:.15,up:v*(.017+.035*dice(4)),t:u,life:.55+.75*dice(5),st:dice(7)<.45,k:k*(.6+.4*dice(8))}); } }
 function drawGround(){ const h=G.hero,s=TS();
   // each grain sheet is one thin straight ray lying on the ground, along the way it flies: no puffs, because nothing holds dust up where there is no air
@@ -813,8 +813,8 @@ function drawGround(){ const h=G.hero,s=TS();
     if(d.tr)E.rib(d.x-d.vx*.10,y-5-9*f,z+.05,d.x,y,z+.1,(d.st?.16:.42)+.5*f,0,1.05,.98,.88,(d.st?.46:.34)*al*near);
     else E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l*.5,z,d.x,y,z+.05,(d.st?.12:.30)+.25*f,0,1.02,.96,.86,(d.st?.44:.26)*al*near); }
   // streaks: grains lying in the sun, low over the ground to both sides, seen as lines because of the speed.  Longer the faster it goes; none in front of the ship, strongest toward the picture's edges
-  if(VIEWS[G.view]&&VIEWS[G.view].n&&!RV.draw){ const v=SCROLL*G.spd,len=.11*v*clamp(v/72-.6,0,1.2),low=E.quality&&E.quality.level==='low'?2:1,st=5*low,S0=s+CAM.y;if(len>1)for(let j=Math.ceil((S0+5)/st);j*st<S0+95;j++){const S=j*st+3*hsh(j,5),y=S-s,sd=hsh(j,17)<.5?-1:1,u=y-CAM.y,x=CAM.x+Math.sin(CAM.yaw*.01745)*u+sd*(6+.34*u+16*hsh(j,29)),z=floorH(x,S)+.25+1.6*hsh(j,43)**2;
-    E.rib(x,y-len,z,x,y,z,.05+.0022*u,0,1.02,.97,.88,.42*smooth(5,16,u)*(1-smooth(60,95,u))*(.25+.75*litAt(x,S))); } } }
+  if(VIEWS[G.view]&&VIEWS[G.view].n&&!RV.draw){ const v=SCROLL*G.spd,len=.11*v*clamp(v/72-.6,0,1.2),low=E.quality&&E.quality.level==='low'?2:1,st=5*low,S0=s+CAM.y;if(len>1)for(let j=Math.ceil((S0+5)/st);j*st<S0+95;j++){const S=j*st+3*hsh(j,5),y=S-s,sd=hsh(j,17)<.5?-1:1,u=y-CAM.y,x=CAM.x+Math.sin(CAM.yaw*.01745)*u+sd*(6+.34*u+16*hsh(j,29));if(Math.abs(x-h.x)<11)continue;constz=floorH(x,S)+.25+1.6*hsh(j,43)**2;
+    E.rib(x,y-len,z,x,y,z,.035+.0014*u,0,.66,.64,.60,.34*smooth(5,16,u)*(1-smooth(60,95,u))*(.25+.75*litAt(x,S))); } } }
 // The mark straight below the ship: four arcs lying on the ground that close in and go from cool to amber to red.  Drawn with the instruments, so dust and glare cannot wash its colour out.
 function groundMark(x,k){ const h=G.hero;if(!h.alive||h.gs===undefined||h.gs>19)return;const s=TS(),g=Math.max(0,h.gs),R0=2.3+2.7*smooth(2,15,g),c=gapCol(g).map(v=>Math.round(255*Math.pow(v,.6))).join(),[gx,gy]=h.gr||[0,0],zc=h.z-BELLY-h.gs+.2,sy=E.project(h.x,0,h.z-BELLY)[1]+2*k,lw=(g<1.3?3.4:g<2.5?2.8:1.8)*k;                                   // a flat ring laid on the slope under the ship; it never crosses the ship itself
   const P=(a,r)=>{const u=Math.cos(a)*r,v=Math.sin(a)*r-.6;return E.project(h.x+u,v,zc+gx*u+gy*(v+.6));};
@@ -829,14 +829,14 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
       cue(s>GATES[1].s-290&&s<LEVEL-200?'fight':canyonAt(s).D>.4?'canyon':'open');
       for(const g of GATES){ const d=g.s-g.len/2-s;
         if(!g.said&&d<290*SCROLL/72){g.said=1;G.hint={g,t:0};Snd.warn();}
-        if(g.said&&!g.done&&s>g.s){g.done=1;if(Math.abs(h.x-g.x)<6&&h.a<g.h-10&&Math.abs(h.roll)>55){G.score+=1000;pop(h.x,h.y,h.z+5,'THREADED +1000',true);Snd.pick();}} } } }
+        if(g.said&&!g.done&&s>g.s){g.done=1;if(Math.abs(h.x-g.x)<6&&h.a<g.h-5&&Math.abs(h.roll)>55){G.score+=1000;pop(h.x,h.y,h.z+5,'THREADED +1000',true);Snd.pick();}} } } }
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);G.over=Math.max(0,G.over-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2)G.dmg=null;if(G.hint)G.hint.t+=dt;
   if(G.hint&&s>G.hint.g.s+G.hint.g.len/2)G.hint=null;
   patchWork();flyFoes(dt);flyBolts(dt);
   for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=30*dt;if(p.y<-30){G.pk.splice(i,1);continue;}
     const dx=h.x-p.x,dy=h.y-p.y,dz=h.z-p.z,d=Math.hypot(dx,dy,dz);if(h.alive&&d<16){p.x+=dx*dt*3;p.z+=dz*dt*3;}if(h.alive&&d<6){G.pk.splice(i,1);applyCap(p.k);} }
   effects(dt);notes(dt,s);
-  if(G.t>.3)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it sits on the horizon.',true);
+  if(G.t>.3&&G.t<2)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it sits on the horizon.',true);
   if(G.t>22)tell('edge','On the Moon only thrust holds you up. On your side it cannot, so you sink: slowly, at one-sixth of Earth gravity.',true);
   if(h.alive&&!G.endT&&s>LEVEL){G.endT=G.t+.6;Music.stop(2.5);}
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);} }
@@ -1275,7 +1275,7 @@ function drawHud(){
   if(G.mult>1){ x.fillStyle='rgba(255,214,120,.98)';x.font=font(700,13);ls(.6);x.fillText('×'+G.mult,18*k,top+44*k);
     x.fillStyle='rgba(255,214,120,.9)';x.fillRect(46*k,top+38*k,46*k*clamp(G.comboT/2.2,0,1),2*k); }
   // field note pinned to the Earth for the first seconds
-  if(G.t>1.2&&G.t<8.5&&!(G.fly&&G.fo.some(e=>e.s>TS()))){ const a=clamp(Math.min(G.t-1.2,8.5-G.t)*1.4,0,1),p=E.dirToScreen(EARTH.az,EARTH.el),r=23*k;
+  if(!ruled()&&G.t>1.2&&G.t<8.5&&!(G.fly&&G.fo.some(e=>e.s>TS()))){ const a=clamp(Math.min(G.t-1.2,8.5-G.t)*1.4,0,1),p=E.dirToScreen(EARTH.az,EARTH.el),r=23*k;
     x.globalAlpha=a;x.strokeStyle=ink(.7);x.lineWidth=1;x.beginPath();x.arc(p[0],p[1],r,0,7);x.stroke();
     x.beginPath();x.moveTo(p[0]-r,p[1]-2*k);x.lineTo(p[0]-r-14*k,p[1]-9*k);x.lineTo(p[0]-r-24*k,p[1]-9*k);x.stroke();
     x.textAlign='right';x.fillStyle=ink(.95);x.font=font(600,10.5);ls(1.8);x.fillText('EARTH',p[0]-r-28*k,p[1]-5.5*k);
