@@ -74,7 +74,7 @@ const NEAR='8.';                                          // alpha of the scene 
 const GROUND_VS=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec2 aPos;
-uniform mat4 uVP; uniform float uCamH,uAzHalf,uDNear,uDFar,uInvTwoR;
+uniform mat4 uVP; uniform float uHead,uCamH,uAzHalf,uDNear,uDFar,uInvTwoR;
 uniform sampler2D uTB0,uTB1;
 uniform vec2 uLt,uLp; uniform vec2 uOff[5]; uniform float uInvT[5]; uniform float uHA[5]; uniform float uHB[5];
 uniform vec2 uFarOff; uniform float uFarAmp,uFarInvT;
@@ -85,7 +85,7 @@ float farH(vec2 rel){ float d=length(rel);
   float m=smoothstep(.40,.80,hv); m=m*m*(3.-2.*m);
   return uFarAmp*m*smoothstep(9000.,26000.,d); }
 void main(){
-  float th=(aPos.x*2.-1.)*uAzHalf;
+  float th=(aPos.x*2.-1.)*uAzHalf+uHead;                            // the fan opens round the way the camera looks
   float d=uDNear*pow(uDFar/uDNear,aPos.y);
   vec2 rel=d*vec2(sin(th),cos(th));
   vec2 base=vec2(dot(rel,uLt),dot(rel,uLp));
@@ -246,7 +246,7 @@ out vec3 vO,vN,vNO,vW; flat out int vPart;
 void main(){ vO=aP.xyz*uR; vPart=int(aP.w*32767.+.5); vNO=aN.xyz; vN=uM*aN.xyz; vW=uM*vO+uC; gl_Position=uP*(uV*vec4(vW,1.)); }`;
 const MESH_FS=FS_HEAD+`
 in vec3 vO,vN,vNO,vW; flat in int vPart;
-uniform sampler2D uTex; uniform vec4 uBox[3],uCell[3],uEng[4]; uniform vec3 uSun,uAdd,uGlowC,uTint; uniform float uSunK,uGain,uGlow,uExp,uHdr,uSelf;
+uniform sampler2D uTex; uniform vec4 uBox[3],uCell[3],uEng[4]; uniform vec3 uSun,uAdd,uGlowC,uHeat,uTint; uniform float uSunK,uGain,uGlow,uExp,uHdr,uSelf;
 uniform uint uBad;                                    // test switch (#nan): the bits written over the engine throats, 0 = off
 uniform float uFloor; uniform vec4 uWall,uWallL;       // surroundings; walls left and right: foot and top (rise over run), then their light
 out vec4 fragColor;
@@ -269,7 +269,7 @@ void main(){
   if(vPart==1){ // nozzles: dark hot metal in overlapping petals, with bands along them, glowing where the flame has heated them
     float pw=fwidth(eA)*1.6+.02,pet=smoothstep(0.,pw,abs(fract(eA*2.5465+.5)-.5)*.785-.02),band=smoothstep(.35,.65,abs(fract(vO.y*3.2)-.5)*2.);
     albedo=vec3(.16,.17,.20)*mix(.35,1.,pet)*mix(.75,1.,band); roughness=mix(.42,.28,band); metalness=.92;
-    emissive=vec3(.02,.13,.30)*falls(-1.,.1,o.y)*falls(.75,1.25,eR); }
+    emissive=uHeat*falls(-1.,.1,o.y)*falls(.75,1.25,eR); }
   if(vPart==2){ // the throat: a white-hot middle, a darker ring, then the lit inner wall
     float core=exp(-eR*eR*7.),ring=exp(-sq((eR-.80)/.10)),mid=exp(-sq((eR-.50)/.07));
     albedo=vec3(.02); metalness=.6; emissive=uGlowC*(1.5*core+.42*ring+.30*mid+.10)+vec3(.5,.55,.5)*core; }
@@ -412,7 +412,7 @@ void main(){
 // the shared toolkit grade (toolkit/photoreal/shaders.js POST): bloom from mips, ACES, grain
 const POST_FS=FS_HEAD+`
 out vec4 fragColor;
-uniform sampler2D uScene; uniform vec2 uOut; uniform float uSS; uniform float uExposure; uniform float uSeed; uniform vec3 uGrade; uniform float uEdge,uGlow;
+uniform sampler2D uScene; uniform vec2 uOut; uniform float uSS; uniform float uExposure; uniform float uSeed; uniform vec3 uGrade; uniform float uEdge,uGlow,uFlip,uShow; uniform vec2 uOrg;      // uOrg: the corner of the rectangle on the screen; uFlip 1: left and right changed over, as in a mirror; uShow: how solid
 float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 vec3 seen(sampler2D t,vec2 u,float lod){ return keep(textureLod(t,u,lod).rgb); }
 float lm(vec2 u){ vec3 c=seen(uScene,u,0.); float l=dot(c,vec3(.299,.587,.114)); return sqrt(l/(1.+l)); }
@@ -427,7 +427,7 @@ vec3 bloom(sampler2D t,vec2 uv,float base,float ex){                            
 vec3 tone(vec3 c,float r2){ return pow(aces(c*(1.-.55*smoothstep(.12,.62,r2))),vec3(1./2.2)); }     // vignette, film curve, display gamma
 vec3 grade(vec3 c,vec3 g){ c=mix(c,c*c*(3.-2.*c),.28); c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,g.x); return c*mix(vec3(1.),vec3(1.03,1.,.95),g.y); }
 void main(){
-  vec2 uv=gl_FragCoord.xy/uOut;
+  vec2 uv=(gl_FragCoord.xy-uOrg)/uOut; if(uFlip>.5) uv.x=1.-uv.x;
   float base=log2(max(uSS,1.));
   vec2 c=uv-.5; float r2=dot(c,c);
   vec2 off=c*r2*.0022;
@@ -435,7 +435,7 @@ void main(){
   if(uEdge>0.) col=smoothEdge(uv)*uExposure;
   col=grade(tone(uGlow>0.?col+bloom(uScene,uv,base,uExposure):col,r2),uGrade);
   col+=(hash12(gl_FragCoord.xy+uSeed)-.5)*.030*(1.-dot(col,vec3(.299,.587,.114))*.6);
-  fragColor=vec4(keep(col),1.);
+  fragColor=vec4(keep(col),uShow);
 }`;
 
 // ---- the self-contained stages: each takes textures, numbers and matrices, and knows nothing of this game or its scene.  Written to be lifted into a shared module ----
@@ -456,8 +456,8 @@ function Stages(gl,prog){
     gl.uniform3fv(u.uMove,o.move);gl.uniformMatrix4fv(u.uVP,false,o.VP);gl.uniform1f(u.uMax,o.max);gl.uniform1i(u.uN,o.taps);draw(); }
   // soft glow, first half: smaller and smaller copies of the scene.  The second half is bloom() in POST_FS, which adds them back
   function bloom(t){ gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D); }
-  // the picture on screen: edge filter (anti-aliasing 2, edge 1 = on), glow, tone curve, grade, grain.  o: scene (with its small copies), w, h, exposure, edge, seed, grade [saturation, warmth, 0]
-  function finish(f,o){ const u=use(P.post,f,o.w,o.h);input(o.scene,u.uScene);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,o.exposure);gl.uniform1f(u.uEdge,o.edge);gl.uniform1f(u.uGlow,o.glow===false?0:1);gl.uniform1f(u.uSeed,o.seed);gl.uniform3fv(u.uGrade,o.grade);draw(); }
+  // the picture on screen: edge filter (anti-aliasing 2, edge 1 = on), glow, tone curve, grade, grain.  o: scene (with its small copies), w, h, exposure, edge, seed, grade [saturation, warmth, 0].  For a small picture laid over another: x, y (its corner), flip, show (under 1: see-through)
+  function finish(f,o){ const u=use(P.post,f,o.w,o.h),sw=o.show==null?1:o.show;gl.viewport(o.x||0,o.y||0,o.w,o.h);if(sw<1){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);}input(o.scene,u.uScene);gl.uniform2f(u.uOrg,o.x||0,o.y||0);gl.uniform1f(u.uFlip,o.flip?1:0);gl.uniform1f(u.uShow,sw);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uSS,1);gl.uniform1f(u.uExposure,o.exposure);gl.uniform1f(u.uEdge,o.edge);gl.uniform1f(u.uGlow,o.glow===false?0:1);gl.uniform1f(u.uSeed,o.seed);gl.uniform3fv(u.uGrade,o.grade);draw(); }
   function cube(n,lv,fmt){ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_CUBE_MAP,t);gl.texStorage2D(gl.TEXTURE_CUBE_MAP,lv,fmt,n,n);
     gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MIN_FILTER,lv>1?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_CUBE_MAP,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t; }
   // the surroundings as two small cubes for ENV_LOOK: spec (blurrier in each level) and soft.  o: sun, earth (directions), earthR, ground (colour), amb, air [r,g,b,per metre], hdr.  What they show is look() in ENV_FS
@@ -480,7 +480,7 @@ function create(canvas,opt){
   const ANISO=gl.getExtension('EXT_texture_filter_anisotropic');
   function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
     if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error('SHADER: '+gl.getShaderInfoLog(s));return s;}
-  // for checks on real hardware: #off=<names> leaves stages out (bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline) or single terms of the craft's light (tsun, tfill, tspec, tenv, temit, tself); off=guard takes the keep() guards out, to see whether a source is really clean; #hdr=0 uses 8-bit targets
+  // for checks on real hardware: #off=<names> leaves stages out (bloom, blur, msaa, mesh, rock, glow, rib, sprite, outline) or single terms of the craft's light (tsun, tfill, tspec, tenv, temit, tself), or the rear view (mirror); off=guard takes the keep() guards out, to see whether a source is really clean; #hdr=0 uses 8-bit targets
   const OFF=new Set((/off=([\w,]+)/.exec(location.hash)||['',''])[1].split(',')),TERMS={tsun:'sunTerm',tfill:'fillTerm',tspec:'specTerm',tenv:'envTerm',temit:'emissive'};
   const terms=src=>src.replace('/*TERMS*/',Object.keys(TERMS).filter(k=>OFF.has(k)).map(k=>TERMS[k]+'=vec3(0.);').join(''));
   function prog(vs,fs){if(OFF.has('guard'))fs=fs.replace(/float keep1\([^}]*\}/,'float keep1(float x,float top){ return x; }');const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
@@ -495,23 +495,26 @@ function create(canvas,opt){
   const vao=(b)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v;};
   const quadVAO=vao(quadB),triVAO=vao(triB);
   const GX=opt.gx||128,GY=opt.gy||340;
-  const gridVAO=(()=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
+  const BX=72,BY=220,fan=(GX,GY)=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
     const ix=new Uint32Array(GX*GY*6);k=0;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
-    const va=vao(buf(v));buf(ix,gl.ELEMENT_ARRAY_BUFFER);return va;})();
+    const va=vao(buf(v));buf(ix,gl.ELEMENT_ARRAY_BUFFER);return va;},gridVAO=fan(GX,GY),gridBack=fan(BX,BY);                       // the ground's fan of rays and rings, and a coarser one for the rear view
   const MAXG=600,MAXR=1400;
-  const glowData=new Float32Array(MAXG*11),puffData=new Float32Array(MAXG*11),ribData=new Float32Array(MAXR*12);
-  let nGlow=0,nPuff=0,nRib=0;
-  const glowB=buf(glowData.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW),ribB=buf(ribData.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);
-  function begin(){nGlow=nPuff=nRib=0;}
+  const lights=()=>({glow:new Float32Array(MAXG*11),puff:new Float32Array(MAXG*11),rib:new Float32Array(MAXR*12),nGlow:0,nPuff:0,nRib:0}),ML=lights(),RL=lights();      // for the main view, and for the rear view
+  let split=null;
+  const glowB=buf(ML.glow.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW),ribB=buf(ML.rib.byteLength,gl.ARRAY_BUFFER,gl.DYNAMIC_DRAW);
+  // o, only while a rear view is shown: {behind: lights further back than this (y) are drawn in it, cut: those further back than this are left out of the main view}
+  function begin(o){ split=o||null;ML.nGlow=ML.nPuff=ML.nRib=RL.nGlow=RL.nPuff=RL.nRib=0; }
   // kind: 1 soft glow, 2 star flash, 3 thin shell, 4 dust (alpha-blended), 5 shield dome
-  function glow(x,y,z,size,aspect,roll,kind,r,g,b,gain){
-    const dust=kind===4,arr=dust?puffData:glowData,n=dust?nPuff:nGlow;if(n>=MAXG)return;const o=n*11;
+  function glow(x,y,z,size,aspect,roll,kind,r,g,b,gain){ if(split){if(y<split.behind)putGlow(RL,x,y,z,size,aspect,roll,kind,r,g,b,gain);if(y<split.cut)return;}putGlow(ML,x,y,z,size,aspect,roll,kind,r,g,b,gain); }
+  function putGlow(l,x,y,z,size,aspect,roll,kind,r,g,b,gain){
+    const dust=kind===4,arr=dust?l.puff:l.glow,n=dust?l.nPuff:l.nGlow;if(n>=MAXG)return;const o=n*11;
     arr[o]=x;arr[o+1]=y;arr[o+2]=z;arr[o+3]=size;arr[o+4]=size*aspect;arr[o+5]=roll*D2R;arr[o+6]=kind;arr[o+7]=r;arr[o+8]=g;arr[o+9]=b;arr[o+10]=gain;
-    if(dust)nPuff++;else nGlow++;}
+    if(dust)l.nPuff++;else l.nGlow++;}
   // kind: 0 tracer or spark (head at b), 1 exhaust (bright at a), 2 laser bolt
-  function rib(ax,ay,az,bx,by,bz,w,kind,r,g,b,gain){
-    if(nRib>=MAXR)return;const o=nRib*12;
-    ribData[o]=ax;ribData[o+1]=ay;ribData[o+2]=az;ribData[o+3]=bx;ribData[o+4]=by;ribData[o+5]=bz;ribData[o+6]=w;ribData[o+7]=kind;ribData[o+8]=r;ribData[o+9]=g;ribData[o+10]=b;ribData[o+11]=gain;nRib++;}
+  function rib(ax,ay,az,bx,by,bz,w,kind,r,g,b,gain){ if(split){if(Math.max(ay,by)<split.behind)putRib(RL,ax,ay,az,bx,by,bz,w,kind,r,g,b,gain);if(Math.min(ay,by)<split.cut)return;}putRib(ML,ax,ay,az,bx,by,bz,w,kind,r,g,b,gain); }
+  function putRib(l,ax,ay,az,bx,by,bz,w,kind,r,g,b,gain){
+    if(l.nRib>=MAXR)return;const o=l.nRib*12,q=l.rib;
+    q[o]=ax;q[o+1]=ay;q[o+2]=az;q[o+3]=bx;q[o+4]=by;q[o+5]=bz;q[o+6]=w;q[o+7]=kind;q[o+8]=r;q[o+9]=g;q[o+10]=b;q[o+11]=gain;l.nRib++;}
   const inst=(b,stride,attrs)=>{const v=vao(quadB);gl.bindBuffer(gl.ARRAY_BUFFER,b);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i+1);gl.vertexAttribPointer(i+1,n,gl.FLOAT,false,stride*4,o*4);gl.vertexAttribDivisor(i+1,1);o+=n;});return v;};
   const glowVAO=inst(glowB,11,[3,4,4]),ribVAO=inst(ribB,12,[3,3,2,4]);
   gl.bindVertexArray(null);
@@ -530,15 +533,21 @@ function create(canvas,opt){
   const mesh={};
   async function loadMesh(name,A){
     const [j,b]=await Promise.all([fetch(A+name+'.json').then(r=>r.json()),fetch(A+name+'.bin').then(r=>r.arrayBuffer()),/^kit_/.test(name)?0:loadTex(name+'_art',A+name+'_art.jpg','clamp')]);
-    const v=gl.createVertexArray();gl.bindVertexArray(v);buf(new Int16Array(b,0,j.v*8));
+    const v=gl.createVertexArray();gl.bindVertexArray(v);const vb=buf(new Int16Array(b,0,j.v*8));
     for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
     buf(new Uint16Array(b,j.v*16,j.i),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
     if(j.rock){ mesh[name]={vao:v,n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1])};return; }      // the block's points stay at hand: the game makes the shape you hit from them
-    const c=j.cells,k=['top','under','rear'];mesh[name]={vao:v,n:j.i,r:j.r,engines:j.engines,eng:new Float32Array([0,1,2,3].flatMap(i=>j.engines[i]||[99,0,99,1])),box:new Float32Array(k.flatMap(q=>j.views[q])),cell:new Float32Array(k.flatMap(q=>c[q]))}; }
+    const c=j.cells,k=['top','under','rear'];mesh[name]={vao:v,n:j.i,r:j.r,vb,pts:new Int16Array(b,0,j.v*8),idx:new Uint16Array(b,j.v*16,j.i),engines:j.engines,eng:new Float32Array([0,1,2,3].flatMap(i=>j.engines[i]||[99,0,99,1])),box:new Float32Array(k.flatMap(q=>j.views[q])),cell:new Float32Array(k.flatMap(q=>c[q]))}; }
   // Attitude in degrees: roll + right wing down, pitch + nose up, yaw + nose to the right.  Column-major, and the scale is in it.
   function meshMat(o){ const r=(o.roll||0)*D2R,p=(o.pitch||0)*D2R,w=-(o.yaw||0)*D2R,k=o.scale||1,cr=Math.cos(r)*k,sr=Math.sin(r)*k,cp=Math.cos(p),sp=Math.sin(p),cw=Math.cos(w),sw=Math.sin(w);
     return [cr*cw-sw*sp*sr,cr*sw+cw*sp*sr,-cp*sr, -sw*cp*k,cw*cp*k,sp*k, sr*cw+sw*sp*cr,sr*sw-cw*sp*cr,cp*cr]; }
   function meshAt(o,x,y,z){ const m=meshMat(o);return [o.x+m[0]*x+m[3]*y+m[6]*z,o.y+m[1]*x+m[4]*y+m[7]*z,o.z+m[2]*x+m[5]*y+m[8]*z]; }   // a point on the craft -> the world: nozzles, guns, wingtips
+  // Parts that can be left out of a mesh: cuts = {name: (x,y,z) => true for the triangles to drop, by their middle, in metres on the craft}.  Then o.hide = 'name', or '' for the whole craft; its shadow follows
+  function setCuts(name,cuts){ const m=mesh[name];if(!m||!m.pts)return;m.cut={};for(const k in cuts){ const o=[],V=m.pts,I=m.idx,q=m.r/32767/3;
+      for(let i=0;i<I.length;i+=3){const a=I[i]*8,b=I[i+1]*8,c=I[i+2]*8;if(!cuts[k]((V[a]+V[b]+V[c])*q,(V[a+1]+V[b+1]+V[c+1])*q,(V[a+2]+V[b+2]+V[c+2])*q))o.push(I[i],I[i+1],I[i+2]);}
+      const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,m.vb);for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
+      buf(new Uint16Array(o),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);m.cut[k]={vao:v,n:o.length}; } }
+  const shape=(m,o)=>o.hide&&m.cut&&m.cut[o.hide]||m;
   const bind=(unit,t,loc)=>{gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(loc,unit);};
 
   // ---- quality: what each level switches.  'auto' is high.  Which level a device gets, and at what size, is decided in one place: pacer(), below ----
@@ -584,7 +593,7 @@ function create(canvas,opt){
     gl.bindFramebuffer(gl.FRAMEBUFFER,sun.f);gl.viewport(0,0,sun.n*2,sun.n*2);gl.depthMask(true);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.BLEND);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,2);
     const p=P.out,u=p.u;gl.useProgram(p);gl.uniformMatrix3fv(u.uSMb,false,smB);
     for(const o of ms){const m=mesh[o.mesh];if(!m||o.shadow===false||smN>3)continue;const rad=m.r*(o.scale||1)*1.03;gl.viewport((smN&1)*sun.n,(smN>>1)*sun.n,sun.n,sun.n);
-      gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform1f(u.uR,m.r);gl.uniform1f(u.uRad,rad);gl.bindVertexArray(m.vao);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);
+      gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform1f(u.uR,m.r);gl.uniform1f(u.uRad,rad);const g=shape(m,o);gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0);
       smC.set([o.x-cam.x,o.y-cam.y,o.z-cam.h,rad],smN*4);smN++;}
     gl.disable(gl.POLYGON_OFFSET_FILL); }
   function useOutlines(u,unit){ gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,sun.t);gl.uniform1i(u.uSM,unit);gl.uniform1i(u.uSMn,smN);gl.uniform4fv(u.uSMc,smC);gl.uniformMatrix3fv(u.uSMb,false,smB);gl.uniform2f(u.uSMq,1/sun.n,tune.soft); }
@@ -606,11 +615,13 @@ function create(canvas,opt){
     return q; }
 
   // ---- camera ----
-  const cam={V:new Float32Array(16),P:new Float32Array(16),VP:new Float32Array(16),R:[1,0,0],U:[0,0,1],F:[0,1,0],tan:[1,1],h:53,x:0,y:-57,W:1,H:1};
+  const cam={V:new Float32Array(16),P:new Float32Array(16),VP:new Float32Array(16),R:[1,0,0],U:[0,0,1],F:[0,1,0],tan:[1,1],yaw:0,head:[0,1],h:53,x:0,y:-57,W:1,H:1};
+  // c: x y h (place), yaw (heading, + to the right, 0 = along the level), pitch, roll, fov (up and down), all in degrees
   function setCamera(c,aspect){
-    const pitch=c.pitch*D2R,cp=Math.cos(pitch),sp=Math.sin(pitch),roll=(c.roll||0)*D2R,cr=Math.cos(roll),sr=Math.sin(roll);
-    const F=[0,cp,sp],R0=[1,0,0],U0=[0,-sp,cp];
+    const pitch=c.pitch*D2R,cp=Math.cos(pitch),sp=Math.sin(pitch),roll=(c.roll||0)*D2R,cr=Math.cos(roll),sr=Math.sin(roll),yaw=(c.yaw||0)*D2R,cy=Math.cos(yaw),sy=Math.sin(yaw);
+    const F=[sy*cp,cy*cp,sp],R0=[cy,-sy,0],U0=[-sy*sp,-cy*sp,cp];
     const R=[R0[0]*cr+U0[0]*sr,R0[1]*cr+U0[1]*sr,R0[2]*cr+U0[2]*sr],U=[U0[0]*cr-R0[0]*sr,U0[1]*cr-R0[1]*sr,U0[2]*cr-R0[2]*sr];
+    cam.yaw=yaw;cam.head=[sy,cy];
     cam.V.set([R[0],U[0],-F[0],0, R[1],U[1],-F[1],0, R[2],U[2],-F[2],0, 0,0,0,1]);
     const f=1/Math.tan(c.fov*D2R/2),n=2,fa=250000;
     cam.P.set([f/aspect,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0]);
@@ -650,7 +661,7 @@ function create(canvas,opt){
       gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE); } }
   // ---- loose rock.  The game hands over one list, sorted along the level: {kit, m: turn and size (column-major), x, s, z, size (metres across), seed, tone, rel}.  s runs along the strip ----
   const RK={list:[],kits:[],at:null,see:[],cast:[],buf:null,sb:null,map:null,mapAt:null,n:0,tris:0};
-  function setRocks(list){ RK.list=list||[];RK.at=RK.mapAt=null;RK.kits=[...new Set(RK.list.map(o=>o.kit))]; }
+  function setRocks(list){ RK.list=list||[];RK.at=RK.mapAt=R2.at=null;RK.kits=[...new Set(RK.list.map(o=>o.kit))]; }
   function rockData(rows){ const d=new Float32Array(rows.length*15);rows.forEach((o,i)=>{d.set(o.m,i*15);d[i*15+9]=o.x;d[i*15+10]=o.s;d[i*15+11]=o.z;d[i*15+12]=o.seed;d[i*15+13]=o.tone;d[i*15+14]=o.rel;});return d; }
   function rockRuns(pick,key){ const g=new Map();for(const o of pick){const k=o.kit+'|'+key(o);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(o);}      // one draw for each shape and level of detail
     const rows=[],runs=[];for(const [k,a] of g){const [kit,l]=k.split('|');runs.push({m:mesh[kit],lod:mesh[kit].lods[+l],first:rows.length,n:a.length});rows.push(...a);}return {rows,runs}; }
@@ -659,11 +670,11 @@ function create(canvas,opt){
       gl.uniform1f(u.uR,r.m.r);gl.drawElementsInstanced(gl.TRIANGLES,r.lod[1],gl.UNSIGNED_SHORT,r.lod[0]*2,r.n);t+=r.lod[1]/3*r.n; }
     gl.bindVertexArray(null);return t; }
   // which blocks are worth drawing from here: ahead of the camera, roughly inside the view, and bigger than three pixels.  Looked up again every 14 m, not every frame
-  function rockPick(cs){ if(RK.at&&Math.abs(cs-RK.at[0])<14&&Math.abs(cam.x-RK.at[1])<9&&Math.abs(cam.h-RK.at[2])<30)return;RK.at=[cs,cam.x,cam.h];
-    const px=cam.H/2/cam.tan[1],side=cam.tan[0]*1.5+.10,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs-60)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
-    for(let i=lo;i<L.length;i++){ const o=L[i],y=o.s-cs;if(y<-o.size-2)continue;if(y>1700)break;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(o.x-cam.x)>(y+30)*side+26+o.size)continue;
+  function rockPick(cs,P){ if(P.at&&Math.abs(cs-P.at[0])<14&&Math.abs(cam.x-P.at[1])<9&&Math.abs(cam.h-P.at[2])<30&&Math.abs(cam.yaw-P.at[3])<.04)return;P.at=[cs,cam.x,cam.h,cam.yaw];
+    const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
+    for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
       {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
-    const q=rockRuns(out,o=>o.lod);RK.see=q.runs;RK.n=out.length;if(!RK.buf)RK.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,RK.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
+    const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
   function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
     if(!RK.map)RK.map=depthSheet(n);
@@ -707,18 +718,45 @@ function create(canvas,opt){
   const rocky={};
   // for tests.  #nan or window.__forceNaN = 1 writes NaN over the engine throats, past every guard in that shader; 'inf' writes infinity; 'zero' writes black (what a guarded NaN should look like)
   const badBits=()=>{const f=window.__forceNaN===undefined?/nan/.test(location.hash):window.__forceNaN;return !f?0:f==='zero'?1:f==='inf'?0x7F800000:0x7FC00000;};
-  const dbg={seed:null,after:null,off(names){OFF.clear();for(const n of names||[])OFF.add(n);cutLevels();dirty=true;RK.mapAt=null;},redo(what){if(what!=='sun')RK.at=null;if(what!=='pick')RK.mapAt=null;},
+  const dbg={seed:null,after:null,off(names){OFF.clear();for(const n of names||[])OFF.add(n);cutLevels();dirty=true;RK.mapAt=null;},redo(what){if(what!=='sun')RK.at=R2.at=null;if(what!=='pick')RK.mapAt=null;},
     scene(){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.flat.f);const a=new Float32Array(FW*FH*4);if(hdr)gl.readPixels(0,0,FW,FH,gl.RGBA,gl.FLOAT,a);else{const b=new Uint8Array(FW*FH*4);gl.readPixels(0,0,FW,FH,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let i=0;i<b.length;i++)a[i]=b[i]/255;}
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);return {w:FW,h:FH,a}; } };   // the HDR scene of the last frame, after the resolve, as floats
   function frame(S){
     const exp=S.exposure||2.45;
     const q=asked||S.quality||'auto';if(q!==want)setQuality(q);if(dirty)target(FW,FH);clock(S);
-    setCamera(S.cam,cam.W/cam.H);shutter(S);
+    setCamera(S.cam,cam.W/cam.H);shutter(S);const eye=cam.W/cam.H;
     const at=S.atmos?[...S.atmos.color,S.atmos.density]:[0,0,0,0],sd=[Math.sin(S.sun.az*D2R)*Math.cos(S.sun.el*D2R),Math.cos(S.sun.az*D2R)*Math.cos(S.sun.el*D2R),Math.sin(S.sun.el*D2R)],
       ed=[Math.sin(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.cos(S.earth.az*D2R)*Math.cos(S.earth.el*D2R),Math.sin(S.earth.el*D2R)];
-    const cs=S.scrollY+(S.trackOff||0)+cam.y;                                                                                          // the camera's place along the strip
     if(S.meshes&&S.meshes.length||RK.list.length)surround(S,sd,ed,at);
-    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){rockPick(cs);if(OFF.has('rocksun'))RK.mapAt=null;else rockSun(cs);}const main=(F.ms||F.flat).f;
+    const cs=S.scrollY+(S.trackOff||0)+cam.y;                                                                                          // the camera's place along the strip
+    drawOutlines(OFF.has('outline')?null:S.meshes,sd);if(RK.list.length&&trk){if(OFF.has('rocksun'))RK.mapAt=null;else rockSun(cs);}
+    scene(S,exp,at,sd,cs,(F.ms||F.flat).f,FW,FH,false);
+    // the picture stages, in order: smooth the edges, streak what moved, glow, then curve and grade
+    if(F.ms)X.resolve(F.ms.f,F.flat.f,FW,FH);
+    let pic=F.flat.t;
+    {X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
+    if(!OFF.has('bloom'))X.bloom(pic);
+    const noise=dbg.seed!=null?dbg.seed:(seed=(seed*7+3)%977);
+    X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,glow:!OFF.has('bloom'),edge:msaa?0:1,seed:noise,grade:S.grade||[1,0,0]});
+    const m=S.mirror;if(m&&m.show>.004&&!OFF.has('mirror')){ mirror(S,m,exp,at,sd,noise);setCamera(S.cam,eye); }                             // the main view's camera is put back: the HUD is placed with it
+    if(dbg.after)dbg.after();
+  }
+  // ---- the rear view: the same scene once more, small, from another camera, laid over the finished picture inside a rectangle.
+  // S.mirror: {cam (as S.cam), x, y, w, h (CSS pixels on the page), res (picture pixels to one CSS pixel), show (0 to 1, how solid), hide (a craft to leave out)}
+  const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,w:0,h:0,f:null,ms:null,near:3};
+  function mirrorTarget(w,h){ if(R2.w===w&&R2.h===h&&R2.hdr===hdr&&R2.level===level)return;for(const q of [R2.f,R2.ms])if(q){gl.deleteFramebuffer(q.f);q.t&&gl.deleteTexture(q.t);q.c&&gl.deleteRenderbuffer(q.c);gl.deleteRenderbuffer(q.d);}
+    Object.assign(R2,{w,h,hdr,level,ms:null});const fmt=hdr?gl.RGBA16F:gl.RGBA8,n=msaa,depth=(q,n)=>{q.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.d);};
+    R2.f=X.target(w,h,fmt,true);if(!n){depth(R2.f,0);return;}
+    const q=R2.ms={f:gl.createFramebuffer(),c:gl.createRenderbuffer()};gl.bindFramebuffer(gl.FRAMEBUFFER,q.f);gl.bindRenderbuffer(gl.RENDERBUFFER,q.c);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,fmt,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,q.c);depth(q,n); }
+  function mirror(S,m,exp,at,sd,noise){ const k=m.res||1.6,w=Math.max(16,Math.round(m.w*k)),h=Math.max(16,Math.round(m.h*k)),keepH=cam.H,ox=cam.x,oy=cam.y,oh=cam.h;mirrorTarget(w,h);
+    setCamera(m.cam,m.w/m.h);cam.H=m.h*k;R2.reach=Math.max(cam.tan[0],cam.tan[1]*.5)+.25;
+    for(let i=0;i<smN;i++){smC[i*4]+=ox-cam.x;smC[i*4+1]+=oy-cam.y;smC[i*4+2]+=oh-cam.h;}                                            // the outlines drawn for the main view serve here too, seen from this camera
+    scene(S,exp,at,sd,S.scrollY+(S.trackOff||0)+cam.y,(R2.ms||R2.f).f,w,h,true);cam.H=keepH;
+    if(R2.ms)X.resolve(R2.ms.f,R2.f.f,w,h);X.bloom(R2.f.t);
+    const p=FW/cam.W;X.finish(null,{scene:R2.f.t,w:Math.round(m.w*p),h:Math.round(m.h*p),x:Math.round(m.x*p),y:FH-Math.round(m.y*p)-Math.round(m.h*p),flip:true,show:Math.min(1,m.show),exposure:1,edge:msaa?0:1,seed:noise,grade:S.grade||[1,0,0]}); }
+  // everything in the world, from the camera that is set, into one target.  back: this is the rear view, with its own choice of rock, a coarser ground, and its own list of lights
+  function scene(S,exp,at,sd,cs,main,FW,FH,back){
+    const RP=back?R2:RK,L=back?RL:ML;if(RK.list.length&&trk)rockPick(cs,RP);
     gl.bindFramebuffer(gl.FRAMEBUFFER,main);gl.viewport(0,0,FW,FH);gl.depthMask(true);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const az=S.sun.az*D2R,el=S.sun.el*D2R,Lt=[-Math.sin(az),-Math.cos(az)],Lp=[-Lt[1],Lt[0]];
     // sky
@@ -732,22 +770,22 @@ function create(canvas,opt){
     // ground
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
     // loose rock first: what it covers, the costlier ground pass then skips
-    if(RK.list.length&&trk&&RK.see.length&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
+    if(RK.list.length&&trk&&RP.see.length&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
       gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
       bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),0,1);bind(6,tex.skin,u.uSkin);useOutlines(u,8);useRockSun(u,9,cs);
       gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
-      gl.enable(gl.CULL_FACE);RK.tris=rockDraw(u,RK.buf,RK.see,true);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null); }
-    p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(gridVAO);
+      gl.enable(gl.CULL_FACE);{const t=rockDraw(u,RP.buf,RP.see,true);if(!back)RK.tris=t;}gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null); }
+    p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(back?gridBack:gridVAO);
     const gx=S.scrollX+cam.x,gy=S.scrollY+cam.y-(S.baseY==null?cam.y:S.baseY),bs0=gx*Lt[0]+gy*Lt[1],bs1=gx*Lp[0]+gy*Lp[1];   // baseY: the camera's usual place, so the dust stays put when the camera moves along
     for(let i=0;i<5;i++){off[i*2]=fract(bs0/G.T[i]+.37*i);off[i*2+1]=fract(bs1/G.T[i]+.61*i);}
-    gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform1f(u.uCamH,cam.h);gl.uniform1f(u.uAzHalf,G.azHalf*D2R);gl.uniform1f(u.uDNear,G.dNear);gl.uniform1f(u.uDFar,G.dFar);gl.uniform1f(u.uInvTwoR,1/(2*G.R));
+    gl.uniformMatrix4fv(u.uVP,false,cam.VP);gl.uniform1f(u.uCamH,cam.h);const half=back?R2.azHalf:G.azHalf,step=2*half*D2R/(back?BX:GX);gl.uniform1f(u.uHead,Math.round(cam.yaw/step)*step);gl.uniform1f(u.uAzHalf,half*D2R);gl.uniform1f(u.uDNear,back?R2.near:G.dNear);gl.uniform1f(u.uDFar,G.dFar);gl.uniform1f(u.uInvTwoR,1/(2*G.R));
     gl.uniform2fv(u.uLt,Lt);gl.uniform2fv(u.uLp,Lp);gl.uniform2fv(u.uOff,off);gl.uniform1fv(u.uInvT,invT);gl.uniform1fv(u.uHA,hA);gl.uniform1fv(u.uHB,hB);
     gl.uniform1fv(u.uSAmp,G.amp);gl.uniform1fv(u.uShOn,G.shOn);gl.uniform1fv(u.uAlbW,G.albW);
     gl.uniform2f(u.uFarOff,G.farOff[0],G.farOff[1]);gl.uniform1f(u.uFarAmp,G.farAmp);gl.uniform1f(u.uFarInvT,1/52000);
     gl.uniform3f(u.uSunTex,-Math.cos(el),0,Math.sin(el));gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uSMax,meta[0].smax||2);gl.uniform1f(u.uExp,exp);
     bind(0,tex.ta0,u.uTA0);bind(1,tex.ta1,u.uTA1);bind(2,tex.tb0,u.uTB0);bind(3,tex.tb1,u.uTB1);bind(4,tex[S.shadowTex]||tex.ta0,u.uShTex);
     gl.uniform1f(u.uTrkX,cam.x);
-    if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/G.dNear)/GY/trk.mpt);}
+    if(trk){bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),S.scrollY+cam.y+(S.trackOff||0),1);gl.uniform1f(u.uTrkK,Math.log(G.dFar/(back?R2.near:G.dNear))/(back?BY:GY)/trk.mpt);}
     else{bind(5,tex.ta0,u.uTrk);gl.uniform4f(u.uTrkP,0,0,0,0);gl.uniform1f(u.uTrkK,1);}
     bind(6,tex.skin,u.uSkin);useRockSun(u,9,cs);
     bind(7,trk&&trk.st||tex.ta0,u.uSky);gl.uniform1f(u.uSkyOn,trk&&trk.st?1:0);useOutlines(u,8);gl.uniform4fv(u.uAir,at);
@@ -758,26 +796,26 @@ function create(canvas,opt){
     gl.uniform4fv(u.uShA,shA);gl.uniform4fv(u.uShB,shB);gl.uniform1i(u.uShN,ns);
     const sc=S.scars,nc=Math.min(8,sc.length);for(let i=0;i<nc;i++){scv[i*4]=sc[i].x-cam.x;scv[i*4+1]=sc[i].y-cam.y;scv[i*4+2]=sc[i].r;scv[i*4+3]=sc[i].k;}
     gl.uniform4fv(u.uScar,scv);gl.uniform1i(u.uScarN,nc);
-    if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,GX*GY*6,gl.UNSIGNED_INT,0);
+    if(!OFF.has('ground'))gl.drawElements(gl.TRIANGLES,(back?BX*BY:GX*GY)*6,gl.UNSIGNED_INT,0);
     // solid craft: opaque, so the depth buffer sorts them against the ground and each other
     const ms=S.meshes;
     if(ms&&ms.length&&!OFF.has('mesh')){ p=P.mesh;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform1f(u.uHdr,2);gl.uniform1ui(u.uBad,badBits());
       useOutlines(u,8);gl.uniform1f(u.uSelf,tune.self&&smN?1:0);gl.uniform4fv(u.uAir,at);gl.uniform1f(u.uEnvTop,env.top);
       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.spec);gl.uniform1i(u.uEnv,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
       gl.uniform3f(u.uSun,Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));gl.enable(gl.CULL_FACE);
-      for(const o of ms){const m=mesh[o.mesh];if(!m)continue;const ad=o.add||0,gc=o.glowCol||[.42,.85,1.25];
-        gl.bindVertexArray(m.vao);gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform3f(u.uC,o.x-cam.x,o.y-cam.y,o.z-cam.h);gl.uniform1f(u.uR,m.r);gl.uniform4fv(u.uBox,m.box);gl.uniform4fv(u.uCell,m.cell);gl.uniform4fv(u.uEng,m.eng);
-        const bs=beside(o,S,sd);gl.uniform4fv(u.uWall,bs.w);gl.uniform4f(u.uWallL,bs.l[0],bs.l[1],G.color[1]*G.gain,0);gl.uniform1f(u.uFloor,bs.fl);
-        gl.uniform1f(u.uGain,o.gain==null?1:o.gain);gl.uniform1f(u.uSunK,o.sun==null?1:o.sun);gl.uniform1f(u.uGlow,o.glow==null?1:o.glow);gl.uniform3fv(u.uGlowC,gc);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
-        bind(0,tex[o.mesh+'_art'],u.uTex);gl.drawElements(gl.TRIANGLES,m.n,gl.UNSIGNED_SHORT,0);}
+      for(const o of ms){const m=mesh[o.mesh];if(!m||back&&o===S.mirror.hide)continue;const ad=o.add||0,gc=o.glowCol||[.42,.85,1.25];
+        const g=shape(m,o);gl.bindVertexArray(g.vao);gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform3f(u.uC,o.x-cam.x,o.y-cam.y,o.z-cam.h);gl.uniform1f(u.uR,m.r);gl.uniform4fv(u.uBox,m.box);gl.uniform4fv(u.uCell,m.cell);gl.uniform4fv(u.uEng,m.eng);
+        const bs=back&&sides.get(o)||beside(o,S,sd);gl.uniform4fv(u.uWall,bs.w);gl.uniform4f(u.uWallL,bs.l[0],bs.l[1],G.color[1]*G.gain,0);gl.uniform1f(u.uFloor,bs.fl);
+        gl.uniform1f(u.uGain,o.gain==null?1:o.gain);gl.uniform1f(u.uSunK,o.sun==null?1:o.sun);gl.uniform1f(u.uGlow,o.glow==null?1:o.glow);gl.uniform3fv(u.uGlowC,gc);gl.uniform3fv(u.uHeat,o.glowCol?gc.map(v=>v*.24):[.02,.13,.30]);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
+        bind(0,tex[o.mesh+'_art'],u.uTex);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0);}
       gl.disable(gl.CULL_FACE); }
     // sprites, far to near; they write depth so tracers and flashes pass behind them correctly
     gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.CONSTANT_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     p=P.sprite;u=p.u;gl.useProgram(p);gl.bindVertexArray(quadVAO);
     gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
-    const sp=OFF.has('sprite')?[]:S.sprites;sp.sort((a,b)=>b.y-a.y);
+    const sp=OFF.has('sprite')?[]:S.sprites;{const [sy,cy]=cam.head;sp.sort((a,b)=>(b.y-a.y)*cy+(b.x-a.x)*sy);}
     for(let i=0;i<sp.length;i++){const s=sp[i],t=tex[s.tex];if(!t)continue;const rk=rocky[s.tex]===undefined?(rocky[s.tex]=/^(rock|block)_/.test(s.tex)):rocky[s.tex];
-      gl.blendColor(0,0,0,rk?Math.min(1,NEAR/Math.max(1,(s.y-cam.y)*cam.F[1]+(s.z-cam.h)*cam.F[2])):0);                                  // rock belongs to the ground: it streaks with it.  Craft do not
+      gl.blendColor(0,0,0,rk?Math.min(1,NEAR/Math.max(1,(s.x-cam.x)*cam.F[0]+(s.y-cam.y)*cam.F[1]+(s.z-cam.h)*cam.F[2])):0);                                  // rock belongs to the ground: it streaks with it.  Craft do not
       if(rk)gl.uniform3f(u.uTint,.56,.53,.48);else gl.uniform3f(u.uTint,1,1,1);                                                     // the rock pictures were painted as pale stone; this brings them to the ground's own reflectance
       gl.uniform3f(u.uC,s.x-cam.x,s.y-cam.y,s.z-cam.h);gl.uniform2f(u.uSize,s.size,s.size);gl.uniform1f(u.uRoll,(s.roll||0)*D2R);gl.uniform3f(u.uBank,(s.bank||0)*D2R,s.bankK==null?.8:s.bankK,s.squash==null?1:s.squash);
       gl.uniform1f(u.uHdr,3);gl.uniform1f(u.uGain,s.gain==null?1:s.gain);gl.uniform1f(u.uAlpha,s.alpha==null?1:s.alpha);const ad=s.add||0;gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
@@ -786,21 +824,14 @@ function create(canvas,opt){
     // dust (alpha), then light (additive)
     p=P.glow;u=p.u;gl.useProgram(p);gl.bindVertexArray(glowVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
     gl.bindBuffer(gl.ARRAY_BUFFER,glowB);
-    if(OFF.has('glow'))nPuff=nGlow=0;if(OFF.has('rib'))nRib=0;
-    if(nPuff){gl.bufferSubData(gl.ARRAY_BUFFER,0,puffData,0,nPuff*11);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nPuff);}
-    if(nGlow){gl.bufferSubData(gl.ARRAY_BUFFER,0,glowData,0,nGlow*11);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nGlow);}
-    if(nRib){p=P.rib;u=p.u;gl.useProgram(p);gl.bindVertexArray(ribVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
-      gl.bindBuffer(gl.ARRAY_BUFFER,ribB);gl.bufferSubData(gl.ARRAY_BUFFER,0,ribData,0,nRib*12);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nRib);}
+    if(OFF.has('glow'))L.nPuff=L.nGlow=0;if(OFF.has('rib'))L.nRib=0;
+    if(L.nPuff){gl.bufferSubData(gl.ARRAY_BUFFER,0,L.puff,0,L.nPuff*11);gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,L.nPuff);}
+    if(L.nGlow){gl.bufferSubData(gl.ARRAY_BUFFER,0,L.glow,0,L.nGlow*11);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,L.nGlow);}
+    if(L.nRib){p=P.rib;u=p.u;gl.useProgram(p);gl.bindVertexArray(ribVAO);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform1f(u.uExp,exp);gl.uniform3f(u.uCamO,cam.x,cam.y,cam.h);
+      gl.bindBuffer(gl.ARRAY_BUFFER,ribB);gl.bufferSubData(gl.ARRAY_BUFFER,0,L.rib,0,L.nRib*12);gl.blendFuncSeparate(gl.ONE,gl.ONE,gl.ZERO,gl.ONE_MINUS_SRC_ALPHA);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,L.nRib);}
     gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.depthMask(true);
-    // the picture stages, in order: smooth the edges, streak what moved, glow, then curve and grade
-    if(F.ms)X.resolve(F.ms.f,F.flat.f,FW,FH);
-    let pic=F.flat.t;
-    {X.motionBlur(F.blur.f,{scene:pic,w:FW,h:FH,near:+NEAR,R:cam.R,U:cam.U,F:cam.F,tan:cam.tan,VP:cam.VP,move,max:FH*.03,taps:tune.blur});pic=F.blur.t;}
-    if(!OFF.has('bloom'))X.bloom(pic);
-    X.finish(null,{scene:pic,w:FW,h:FH,exposure:1,glow:!OFF.has('bloom'),edge:msaa?0:1,seed:dbg.seed!=null?dbg.seed:(seed=(seed*7+3)%977),grade:S.grade||[1,0,0]});
-    if(dbg.after)dbg.after();
   }
-  return {gl,stages:X,dbg,load,resize,frame,begin,glow,rib,setTrack,patchTrack,setRocks,rocks:RK,meshAt,mesh,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get quality(){return {level,samples:msaa,blur:tune?tune.blur:0,hdr};},get size(){return [FW,FH];}};
+  return {gl,stages:X,dbg,load,resize,frame,begin,glow,rib,setTrack,patchTrack,setRocks,rocks:RK,meshAt,mesh,setCuts,project,dirToScreen,unproject,cam,ground:G,get hdr(){return hdr;},get quality(){return {level,samples:msaa,blur:tune?tune.blur:0,hdr};},get size(){return [FW,FH];}};
 }
 // ---- pacing: the one place that decides how much is drawn.  Behind the title screen it times the real flight scene on this device, picks a level and a size, and leaves them alone.
 // During a flight it may make one step down, in size only (a new level would make the chip build its programs again, which is itself a stutter); between flights it may drop one level.  It never goes up.
