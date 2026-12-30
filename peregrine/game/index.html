@@ -9,7 +9,7 @@
   :root{color-scheme:dark}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none}
   #wrap{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);overflow:hidden;background:#000;touch-action:none}
   #gl,#hud{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   #hud{pointer-events:none}
@@ -104,12 +104,12 @@
 window.__build=window.__build||'speed-1';
 window.__rec=(function(){
   var EDGE=[9,13,18,25,34,50],TRACE=40,MAXF=2700,B=9,cv=document.getElementById('gl'),db=null,asked=false,cur=null,prev=null,fails=0,busy={},next={};
-  var thumb={x:0,y:0,rx:0,ry:0,n:0,down:0},ids={a:null,b:null},lx=0,ly=0;
+  var thumb={x:0,y:0,rx:0,ry:0,n:0,down:0},ids=[];
   function store(){ if(asked)return;asked=true;try{ if(!window.claude||typeof window.claude.use!=='function')return;Promise.resolve(window.claude.use('db')).then(function(d){db=d||null;if(db){document.getElementById('recnote').style.display='';if(cur&&cur.dirty)send(cur);}},function(){}); }catch(e){} }
   function r(v,k){ k=k||10;return Math.round(v*k)/k; }
-  addEventListener('pointerdown',function(e){ if(e.target!==cv)return;if(ids.a===null){ids.a=e.pointerId;lx=e.clientX;ly=e.clientY;}else if(ids.b===null)ids.b=e.pointerId; },true);
-  addEventListener('pointermove',function(e){ if(e.pointerId!==ids.a)return;thumb.x+=e.clientX-lx;thumb.y+=e.clientY-ly;lx=e.clientX;ly=e.clientY;thumb.n++; },true);
-  function up(e){ if(e.pointerId===ids.a)ids.a=null;else if(e.pointerId===ids.b)ids.b=null; }
+  addEventListener('pointerdown',function(e){ if(e.target!==cv)return;up(e);ids.push({id:e.pointerId,x:e.clientX,y:e.clientY}); },true);
+  addEventListener('pointermove',function(e){ var f=ids.filter(function(q){return q.id===e.pointerId;})[0];if(!f)return;if(f===ids[0]){thumb.x+=e.clientX-f.x;thumb.y+=e.clientY-f.y;thumb.n++;}f.x=e.clientX;f.y=e.clientY; },true);      // the finger that steers: the one down longest, as in game.js
+  function up(e){ ids=ids.filter(function(q){return q.id!==e.pointerId;}); }
   addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
   function begin(G){ var E=window.__engine,gl=E.gl,x=gl.getExtension('WEBGL_debug_renderer_info'),P=window.__pace;
     cur={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),view:G.fly?'chase':'raised',chip:String(x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)).slice(0,120),end:'flying',
@@ -132,7 +132,7 @@ window.__rec=(function(){
   function finish(how){ if(!cur)return;cur.end=how;cur.dirty=true;send(cur); }
   function put(raw,dt,G,S,s){ var c=cur,i=c.trN*B,a=c.tr,x,y,v;if(c.trN>=MAXF||c.simT>TRACE)return;if(!c.trN)c.s0=r(s,100);
     thumb.rx+=thumb.x*2;thumb.ry+=thumb.y*2;x=Math.max(-127,Math.min(127,Math.round(thumb.rx)));y=Math.max(-127,Math.min(127,Math.round(thumb.ry)));thumb.rx-=x;thumb.ry-=y;                       // half pixels; what does not fit goes into the next frame
-    a[i]=Math.min(255,Math.round(dt*5000));a[i+1]=(ids.a!==null?1:0)|(G.edge<0?2:0)|(G.edge>0?4:0)|(G.firing?8:0)|(G.fast?16:0)|(G.hero.alive?32:0);a[i+2]=x&255;a[i+3]=y&255;
+    a[i]=Math.min(255,Math.round(dt*5000));a[i+1]=(ids.length?1:0)|(G.edge<0?2:0)|(G.edge>0?4:0)|(G.firing?8:0)|(G.fast?16:0)|(G.hero.alive?32:0);a[i+2]=x&255;a[i+3]=y&255;
     v=Math.max(-32768,Math.min(32767,Math.round(G.hero.x*100)));a[i+4]=v&255;a[i+5]=v>>8&255;v=Math.max(-32768,Math.min(32767,Math.round((G.hero.a||0)*100)));a[i+6]=v&255;a[i+7]=v>>8&255;
     v=((G.hero.roll+540)%360+360)%360-180;a[i+8]=Math.round(v/180*127)&255;c.trN++; }
   function frame(raw,dt){ try{ var G=window.__game;store();
