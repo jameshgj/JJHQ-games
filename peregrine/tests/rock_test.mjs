@@ -40,5 +40,7 @@ const A=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain;__fly(0);let m
 say('autopilot flies the whole level',A.mode==='end'&&A.alive&&A.clearance>-.1,A);
 const B=await p.evaluate(()=>{const T=__terrain,L=T.ROCKS.list,n=L.length;__fly(7);__game.auto=false;const k=T.STACKS[1],y=k[0]-T.TS();const h0=T.trkH(k[7],k[0]);for(let i=0;i<400&&!k[5];i++){__game.t+=.31;T.rockHit(k[7],y,1,10);}return {broken:k[5],before:+h0.toFixed(1),after:+T.trkH(k[7],k[0]).toFixed(1),blocks:[n,T.ROCKS.list.length]};});
 say('a group shot to pieces comes down, drawn and hit',B.broken===1&&B.after<B.before*.45,B);
+const K=await p.evaluate(async()=>{const T=__terrain,E=__engine,o=[];__fly(0);for(const t of [2,14,21,42,55]){__fly(t);await __simFrame({w:390,h:844,dt:1/60,sub:1,scale:.3});o.push({t,level:T.ROCKS.list.length,engine:E.rocks.list.length,drawn:E.rocks.n});}return o;});
+say('drawing leaves the level its rock: every block is still there, and some are drawn at every moment',K.every(q=>q.engine===q.level&&q.drawn>50),K);
 say('no page errors',errs.length===0,errs.slice(0,4));
 await b.close();process.exit(ok?0:1);
