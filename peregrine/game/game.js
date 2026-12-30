@@ -1075,7 +1075,7 @@ addEventListener('contextmenu',e=>e.preventDefault());
 // Sizes.  How many pixels the scene gets is the pacer's choice (Flight.pacer in engine.js); the HUD is drawn finer, because its letters are thin.
 function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio||1;H=vh;W=Math.round(Math.min(vw,vh*.62));wrap.style.width=W+'px';
   DPR=Math.min(d,window.__hudMax||(P?P.st.hud:3));const w=Math.round(W*DPR),h=Math.round(H*DPR);if(hudC.width!==w||hudC.height!==h){hudC.width=w;hudC.height=h;}
-  // blurred shadows behind the HUD's letters cost 1 to 2 ms a frame on an Apple M2, sharp ones almost nothing
+  // blurred shadows behind the HUD's letters cost 3 to 5 ms a frame on an Apple M2, as much as the whole scene, so they are sharp
   if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
   if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
 addEventListener('resize',layout);

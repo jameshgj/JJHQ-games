@@ -807,7 +807,7 @@ function create(canvas,opt){
 // o: {gl, apply(settings), fixed: a level from the address, or ''}.  Settings: {level, mp: millions of pixels, hud: device pixels to one for the HUD}
 function pacer(o){
   // Milliseconds a frame on the Apple M2 measured in #gpucheck&bench: fixed part + part per million pixels, the wait for the chip included.  Another device is taken to be k times that.
-  const COST={high:[1.5,2.78],medium:[1.43,2.13],low:[1.2,1.57]},BUDGET=10,TOP=1.3,LEAST={high:.62,medium:.50,low:.33},START=.84,DOWN={high:'medium',medium:'low',low:'low'};
+  const COST={high:[1.5,2.78],medium:[1.43,2.13],low:[1.2,1.57]},BUDGET=9,TOP=1.3,LEAST={high:.62,medium:.50,low:.33},START=.76,DOWN={high:'medium',medium:'low',low:'low'};
   const st={level:LEVEL_OK[o.fixed]?o.fixed:'high',mp:+(/mp=([\d.]+)/.exec(location.hash)||[0,START])[1],hud:3}                                      /* #q=high&mp=.6: hold a level and a size, for checks */,log=[],took=[],gaps=[];let phase=o.fixed?'fixed':'time',k=null,T=1000/60,ahead=0,n=0,ring=[],late=0,stepped=false,still=false,t=0,slow=0,wasPlay=false;
   const set=(why,c)=>{Object.assign(st,c);log.push({at:Math.round(t)/1000,why,level:st.level,mp:+st.mp.toFixed(2)});o.apply(st);};
   const fit=lv=>Math.min(TOP,(BUDGET/k-COST[lv][0])/COST[lv][1]);
