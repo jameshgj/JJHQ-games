@@ -8,12 +8,12 @@ const p=await b.newPage();await p.setViewport({width:390,height:844,deviceScaleF
 const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text());});
 await p.goto('file://'+PAGE);await p.waitForFunction('window.__ready===true',{timeout:120000});
 let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON.stringify(x));if(!pass)ok=false;};
-// 1. every block: its drawn corners against the shape the ship's points are tested on (floorH), both ways
-const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__engine;T.floorH(0,10);let out=0,outAt=null,over=0,overAt=null,small=0,solid=0,pts=0,meshPts=0,tris=0;const kinds={};
+// 1. every block that belongs to the level (the great rock that only dresses the walls is never hit: rock_same_test.mjs watches where that stands): its drawn corners against the shape the ship's points are tested on (floorH), both ways
+const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__engine;T.floorH(0,10);let out=0,outAt=null,over=0,overAt=null,small=0,solid=0,pts=0,meshPts=0,tris=0;const kinds={};let wall=0;
   const near=(p,a,b,c)=>{const s=(u,v)=>[u[0]-v[0],u[1]-v[1],u[2]-v[2]],d=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2],ab=s(b,a),ac=s(c,a),ap=s(p,a),d1=d(ab,ap),d2=d(ac,ap),L=(q,e,t)=>[q[0]+e[0]*t,q[1]+e[1]*t,q[2]+e[2]*t],D=q=>Math.hypot(...s(p,q));      // distance from a point to a triangle
     if(d1<=0&&d2<=0)return D(a);const bp=s(p,b),d3=d(ab,bp),d4=d(ac,bp);if(d3>=0&&d4<=d3)return D(b);const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return D(L(a,ab,d1/(d1-d3)));const cp=s(p,c),d5=d(ab,cp),d6=d(ac,cp);if(d6>=0&&d5<=d6)return D(c);
     const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0)return D(L(a,ac,d2/(d2-d6)));const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0)return D(L(b,s(c,b),(d4-d3)/((d4-d3)+(d5-d6))));const k=1/(va+vb+vc);return D(L(L(a,ab,vb*k),ac,vc*k));};
-  for(const o of L){ const M=E.mesh[o.kit],m=o.m,V=M.V,q=M.r/32767,P=[],used=new Set(M.I);
+  for(const o of L){ if(o.wall){wall++;continue;}const M=E.mesh[o.kit],m=o.m,V=M.V,q=M.r/32767,P=[],used=new Set(M.I);
     for(let i=0;i<V.length/8;i++){const x=V[i*8]*q,y=V[i*8+1]*q,z=V[i*8+2]*q;P.push([m[0]*x+m[3]*y+m[6]*z+o.x,m[1]*x+m[4]*y+m[7]*z+o.s,m[2]*x+m[5]*y+m[8]*z+o.z]);}
     if(o.Z)solid++;else small++;kinds[o.kit]=(kinds[o.kit]||0)+1;
     for(const i of used){ const v=P[i];if(v[2]<=T.floorH(v[0],v[1])+.05)continue;meshPts++;let d=9;                                                     // how far a drawn corner stands out of the shape you hit
@@ -25,7 +25,7 @@ const D=await p.evaluate(()=>{ __fly(0);const T=__terrain,L=T.ROCKS.list,E=__eng
       const u=(x-o.x0)/o.d,v=(s-o.s0)/o.d,i=u|0,j=v|0,k=j*o.w+i,fu=u-i,fv=v-j,own=(o.Z[k]*(1-fu)+o.Z[k+1]*fu)*(1-fv)+(o.Z[k+o.w]*(1-fu)+o.Z[k+o.w+1]*fu)*fv;if(own<g+.2||own+o.rel-T.relief(x,s)<h-.02)continue;pts++;
       const z=own+o.rel,p=[x,s,z];let d=9;for(const t of tr){ if(Math.min(t[0][0],t[1][0],t[2][0])-x>d||x-Math.max(t[0][0],t[1][0],t[2][0])>d||Math.min(t[0][1],t[1][1],t[2][1])-s>d||s-Math.max(t[0][1],t[1][1],t[2][1])>d)continue;const e=near(p,t[0],t[1],t[2]);if(e<d)d=e;if(d<.05)break; }
       if(d>over){over=d;overAt=[o.kit,Math.round(o.s),+o.size.toFixed(1)];} } }
-  return {blocks:L.length,solid,tooSmallToHit:small,kinds,drawnCornersTested:meshPts,shapePointsTested:pts,drawnOutsideHit:+out.toFixed(2),outAt,hitOutsideDrawn:+over.toFixed(2),overAt};});
+  return {blocks:L.length,solid,tooSmallToHit:small,onlyOnTheWallsNeverHit:wall,kinds,drawnCornersTested:meshPts,shapePointsTested:pts,drawnOutsideHit:+out.toFixed(2),outAt,hitOutsideDrawn:+over.toFixed(2),overAt};});
 say('drawn against hit, metres: every block',D.drawnOutsideHit<=1&&D.hitOutsideDrawn<=1.5,D);
 // 2. the two gaps: how wide, how high, and flown
 const W=await p.evaluate(()=>__terrain.GATES.map(g=>{const T=__terrain;let lo=99,hi=0,top=99;for(let s=g.s-10;s<=g.s+10;s+=1)for(let z=3;z<=18;z+=1.5){const f=T.groundAt(g.x,s)+T.relief(g.x,s)+z;let a=0,b=0;while(a<20&&T.floorH(g.x-a,s)<f)a+=.05;while(b<20&&T.floorH(g.x+b,s)<f)b+=.05;lo=Math.min(lo,a+b);hi=Math.max(hi,a+b);}

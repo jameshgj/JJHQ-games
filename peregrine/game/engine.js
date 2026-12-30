@@ -49,8 +49,8 @@ vec3 envFresnel(vec3 F0,float rough,float nv){ vec4 r=rough*vec4(-1.,-.0275,-.57
 // Bare rock, for the canyon walls and for every loose block: one small picture of broken basalt (peregrine/rock/skin.py) laid on from three sides at two sizes, in metres of the
 // level itself, so nothing stretches however steep the face.  Gives how light the rock is (1 = middling) and how its small relief tips the surface.
 const ROCK_SKIN=`uniform sampler2D uSkin;
-vec4 skinAt(vec2 u,vec2 a,vec2 b){ vec4 p=textureGrad(uSkin,u/19.,a/19.,b/19.),q=textureGrad(uSkin,u.yx/4.7+.37,a.yx/4.7,b.yx/4.7);
-  return vec4(p.r*1.1+q.r*.9,(p.gb-.502)*2.+(q.bg-.502)*1.3,0.); }
+vec4 skinAt(vec2 u,vec2 a,vec2 b){ vec4 p=textureGrad(uSkin,u/31.,a/31.,b/31.),q=textureGrad(uSkin,u/6.1+.37,a/6.1,b/6.1);
+  return vec4(p.r*1.3+q.r*.7,(p.gb-.502)*2.4+(q.gb-.502)*1.6,0.); }
 float beds(vec3 p){ float u=p.z*.30+1.6*sin(p.x*.021+p.y*.013)+.9*sin(p.y*.037+1.),i=floor(u),f=u-i; vec2 h=fract(sin(vec2(i,i+1.)*12.9898)*43758.55); return mix(h.x,h.y,smoothstep(.70,1.,f))-.5; }   // the lava beds: about three metres to a shade, very faint
 void rockSkin(vec3 p,vec3 n,vec3 dx,vec3 dy,out float light,out vec3 tip){ vec3 w=n*n; w*=w*abs(n); w/=max(w.x+w.y+w.z,1e-6); light=0.; tip=vec3(0.);
   if(w.x>.04){ vec4 t=skinAt(p.yz,dx.yz,dy.yz); light+=w.x*t.x; tip+=w.x*vec3(0.,t.y,t.z); }
@@ -68,6 +68,13 @@ float rockShadow(vec3 p,float far){ if(uRMq.y<.5) return far; vec3 q=uSMb*(p-uRM
 // How the Moon's dust and rock send sunlight back (lunar-Lambert, with the surge when the Sun is behind you): n, v to the eye, l to the Sun
 const LUNAR=`float lunar(vec3 n,vec3 v,vec3 l){ float mu0=max(dot(n,l),0.),mu=max(dot(n,v),.03),al=acos(clamp(dot(l,v),-1.,1.));
   return (.78*2.*mu0/(mu0+mu)+.22*mu0)*(.25+.75*exp(-al/.6)+.35*exp(-al/.06)); }
+`;
+// Fresh rock and the light that reaches it out of the Sun.  Broken faces shine back much less toward the Sun than dust does, so each shows its own angle to it (mostly Lambert).
+// A face in shadow is not black: on the Moon the light comes from the sunlit ground below it and, for a face turned from the Sun, from the sunlit wall it looks at.  away: how far the face
+// looks along the ground away from the Sun (-1 to 1); up: its normal's z.  Both in units of a sunlit level surface, before the rock's own lightness.
+const ROCK_LIGHT=`float rocky(vec3 n,vec3 v,vec3 l){ float mu0=max(dot(n,l),0.),mu=max(dot(n,v),.03),al=acos(clamp(dot(l,v),-1.,1.));
+  return (.16*2.*mu0/(mu0+mu)+1.12*mu0)*(.34+.62*exp(-al/.8)+.20*exp(-al/.06)); }
+float bounced(float away,float up){ return .040+.050*(.5-.5*up)+.055*sq(.5+.5*away)*sqrt(max(1.-up*up,0.)); }
 `;
 const NEAR='8.';                                          // alpha of the scene = NEAR / distance for ground and rock, 0 for craft and sky: the motion blur reads it
 
@@ -117,7 +124,7 @@ uniform vec4 uScar[8]; uniform int uScarN;
 uniform sampler2D uTrk; uniform vec4 uTrkP; uniform float uTrkX;
 uniform sampler2D uSky; uniform float uSkyOn;                        // how much open sky each cell of the strip sees (baked in game.js, shadeRect)
 out vec4 fragColor;
-`+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+`
+`+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+ROCK_LIGHT+`
 float dec(float e){ float q=e*2.-1.; return sign(q)*q*q*uSMax; }
 float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float vn2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y); }
@@ -142,7 +149,7 @@ void main(){
     open=far.r; sh=min(sh,tk.a*rockShadow(vec3(vRel,vH-uCamH+.05),far.g)); bounce=.10*(1.-tk.a*far.g)+.02*steep;
     vec3 P=vec3(tp,tk.r),dx=dFdx(P),dy=dFdy(P);
     if(tal>0.){ vec3 g=normalize(vec3(-tk.gb,1.)),tip=vec3(0.); float li=1.; rockSkin(P,g,dx,dy,li,tip);
-      float fresh=(1.75+.3*vn2(tp*.03))*li*li*(1.+.10*beds(P)),rubble=mix(.80+.30*li*li,1.,smoothstep(300.,900.,length(vRel)));
+      float fresh=1.03*li*(1.+.12*beds(P)),rubble=mix(.45+.60*li,1.,smoothstep(300.,900.,length(vRel)));
       nR=unit(g-tip*mix(.75,1.15,steep),g); bare=mix(tal*.55,1.,steep);
       alb*=mix(1.+tal*(rubble*(.90+.25*vn2(tp*.11))-1.),1.,steep); alb=mix(alb,fresh,steep); }
     sl+=vec2(dot(tk.gb,uLt),dot(tk.gb,uLp)); }
@@ -156,7 +163,7 @@ void main(){
   if(bare>0.) n=unit(mix(n,vec3(dot(nR.xy,uLt),dot(nR.xy,uLp),nR.z),bare),n);
   vec3 V=unit(vec3(-vRel,uCamH-vH),vec3(0.,0.,1.));
   vec3 v=vec3(dot(V.xy,uLt),dot(V.xy,uLp),V.z);
-  float I=lunar(n,v,uSunTex);
+  float rk=bare*bare*bare,I=mix(lunar(n,v,uSunTex),rocky(n,v,uSunTex),rk);
   // shadows of the craft: blurred more the higher they fly (the sun is a disc, not a point)
   float shd=1.;
   for(int i=0;i<uShN;i++){
@@ -169,8 +176,8 @@ void main(){
   }
   if(uSMn>0) shd*=craftShadow(vec3(vRel,vH-uCamH),.0);
   // Creases and the feet of walls see little open space, so little bounced light finds its way in; even in sunlight their small self-shadows run together.
-  float ao=open*open;
-  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+bounce*mix(.55,1.,shd))*ao);
+  float ao=mix(open*open,open,rk);
+  vec3 col=uGround*alb*(I*sh*shd*mix(.62,1.,smoothstep(.25,.95,open))+(uAmb+mix(bounce,bounced(n.x,n.z),rk)*mix(.55,1.,shd))*ao);
   fragColor=keep(vec4(air(col,1./max(gl_FragCoord.w,1e-7))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.)));
 }`;
 const SKY_FS=FS_HEAD+`
@@ -294,23 +301,24 @@ const ROCK_VS=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 layout(location=0) in vec4 aP; layout(location=1) in vec4 aN; layout(location=2) in vec3 aX; layout(location=3) in vec3 aY; layout(location=4) in vec3 aZ; layout(location=5) in vec3 aC; layout(location=6) in vec3 aK;   // turn and size; place; seed, shade, ground under its middle that is not in the strip
 uniform mat4 uV,uP; uniform vec3 uCam; uniform float uR; uniform sampler2D uTrk; uniform vec4 uTrkP;
-out vec3 vL,vN,vW,vK; out float vAo,vUp;
-void main(){ mat3 M=mat3(aX,aY,aZ); vL=M*(aP.xyz*uR)+aC; vN=M*aN.xyz; vW=vL-uCam; vAo=aN.w; vK=aK;
+out vec3 vL,vN,vW,vK; out float vAo,vUp; flat out float vTone;
+void main(){ mat3 M=mat3(aX,aY,aZ); vL=M*(aP.xyz*uR)+aC; vN=M*aN.xyz; vW=vL-uCam; vAo=aN.w; vK=aK; vTone=fract(sin(dot(floor(aN.xyz*511.+.5),vec3(12.9898,78.233,37.719))+aK.x)*4375.85)-.5;      // each face its own shade, a little
+ 
   vUp=vL.z-aK.z-textureLod(uTrk,vec2(vL.x*uTrkP.x+.5,vL.y*uTrkP.y),0.).r; gl_Position=uP*(uV*vec4(vW,1.)); }`;
 const ROCK_FS=FS_HEAD+`
-in vec3 vL,vN,vW,vK; in float vAo,vUp; out vec4 fragColor;
+in vec3 vL,vN,vW,vK; in float vAo,vUp; flat in float vTone; out vec4 fragColor;
 uniform vec3 uSun,uGround; uniform float uAmb,uExp; uniform sampler2D uTrk; uniform vec4 uTrkP;
-`+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+ENV_LOOK+`
+`+AIR+CRAFT_SHADOW+ROCK_SHADOW+ROCK_SKIN+LUNAR+ROCK_LIGHT+`
 void main(){
   vec3 N=unit(vN,vec3(0.,0.,1.)),p=vL+vK.x*vec3(37.7,0.,11.3),tip=vec3(0.); float li=1.; rockSkin(p,N,dFdx(vL),dFdy(vL),li,tip);
-  float up=max(vUp,0.),dust=max(smoothstep(.62,.90,N.z),.75*falls(0.,1.1,vUp)*smoothstep(-.1,.5,N.z));   // dust lies on the tops and is banked against the foot; broken faces are fresh and lighter
-  float nl=dot(N,uSun); vec3 n=unit(N-tip*mix(.85,.40,dust)*mix(.30,1.,smoothstep(.02,.42,nl)),N);     // gentler relief where the Sun only grazes the face: real fine roughness never goes black in one piece
-  float alb=mix(1.62*pow(max(li,0.),2.1)*(1.+.10*beds(vL+vK.x*9.)),1.02+.25*(li-1.),dust)*vK.y;
+  float up=max(vUp,0.),dust=max(smoothstep(.72,.93,N.z),.6*falls(0.,1.1,vUp)*smoothstep(-.1,.5,N.z));   // dust lies on the tops and is banked against the foot; broken faces are fresh
+  float nl=dot(N,uSun); vec3 n=unit(N-tip*min(1.,2.2*abs(nl)+.15),N);                                    // the relief can never turn a face that the Sun grazes away from it: that is what made black patches
+  float alb=mix(1.03*(1.+.36*vTone)*(1.+.05*beds(vL+vK.x*9.)),1.02,dust)*max(li,.2)*vK.y;
   float sky=vAo*mix(.22,1.,smoothstep(-.4,2.6,vUp));
-  float sz=max(uSun.z,.01),lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/sz)*uTrkP.x+.5,(vL.y-uSun.y*up/sz)*uTrkP.y),0.).a;    // the walls' shadow, read where this ray of sun would have reached the ground
-  float sh=lit*rockShadow(vW+N*.22,1.)*smoothstep(-.02,.10,nl); if(uSMn>0) sh*=craftShadow(vW,.0);
-  float I=lunar(n,unit(-vW,N),uSun);
-  vec3 col=uGround*alb*(I*sh*mix(.55,1.,smoothstep(.1,.75,sky))+(uAmb+1.5*dot(envSoft(n),vec3(.3333)))*sky);
+  float sz=max(uSun.z,.01),lit=textureLod(uTrk,vec2((vL.x-uSun.x*up/sz)*uTrkP.x+.5,(vL.y-uSun.y*up/sz)*uTrkP.y),1.6).a;   // the walls' shadow, read where this ray of sun would have reached the ground; softened, because the strip's 2 m cells drew it on tall faces as a curtain of stripes
+  float sh=lit*rockShadow(vW+N*.30,1.); if(uSMn>0) sh*=craftShadow(vW,.0);
+  vec3 V=unit(-vW,N); float I=mix(rocky(n,V,uSun),lunar(n,V,uSun),dust)*step(0.,nl),fill=bounced(-dot(n.xy,uSun.xy)/max(length(uSun.xy),1e-3),n.z);
+  vec3 col=uGround*alb*(I*sh*mix(.6,1.,smoothstep(.1,.6,sky))+(uAmb+fill)*mix(.25,1.,sky));
   fragColor=keep(vec4(air(col,length(vW))*uExp,clamp(`+NEAR+`*gl_FragCoord.w,0.,1.))); }`;
 const ROCKSUN_VS=`#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
@@ -536,7 +544,7 @@ function create(canvas,opt){
     const v=gl.createVertexArray();gl.bindVertexArray(v);const vb=buf(new Int16Array(b,0,j.v*8));
     for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
     buf(new Uint16Array(b,j.v*16,j.i),gl.ELEMENT_ARRAY_BUFFER);gl.bindVertexArray(null);
-    if(j.rock){ mesh[name]={vao:v,n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1])};return; }      // the block's points stay at hand: the game makes the shape you hit from them
+    if(j.rock){ mesh[name]={vao:v,n:j.i,r:j.r,rock:true,lods:j.lods,bbox:j.bbox,foot:j.foot||null,V:new Int16Array(b,0,j.v*8),I:new Uint16Array(b,j.v*16,j.lods[0][1])};return; }      // the block's points stay at hand: the game makes the shape you hit from them
     const c=j.cells,k=['top','under','rear'];mesh[name]={vao:v,n:j.i,r:j.r,vb,pts:new Int16Array(b,0,j.v*8),idx:new Uint16Array(b,j.v*16,j.i),engines:j.engines,eng:new Float32Array([0,1,2,3].flatMap(i=>j.engines[i]||[99,0,99,1])),box:new Float32Array(k.flatMap(q=>j.views[q])),cell:new Float32Array(k.flatMap(q=>c[q]))}; }
   // Attitude in degrees: roll + right wing down, pitch + nose up, yaw + nose to the right.  Column-major, and the scale is in it.
   function meshMat(o){ const r=(o.roll||0)*D2R,p=(o.pitch||0)*D2R,w=-(o.yaw||0)*D2R,k=o.scale||1,cr=Math.cos(r)*k,sr=Math.sin(r)*k,cp=Math.cos(p),sp=Math.sin(p),cw=Math.cos(w),sw=Math.sin(w);
@@ -673,7 +681,7 @@ function create(canvas,opt){
   function rockPick(cs,P){ if(P.at&&Math.abs(cs-P.at[0])<14&&Math.abs(cam.x-P.at[1])<9&&Math.abs(cam.h-P.at[2])<30&&Math.abs(cam.yaw-P.at[3])<.04)return;P.at=[cs,cam.x,cam.h,cam.yaw];
     const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
     for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
-      {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
+      {const q=o.size*px/d;o.lod=q>90?0:q>28?1:2;}out.push(o); }
     const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.picked=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
   function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
@@ -781,8 +789,7 @@ function create(canvas,opt){
     if(RK.list.length&&trk&&RP.see.length&&!(back&&R2.bare)&&!OFF.has('rock')){ p=P.rock;u=p.u;gl.useProgram(p);gl.uniformMatrix4fv(u.uV,false,cam.V);gl.uniformMatrix4fv(u.uP,false,cam.P);gl.uniform3f(u.uCam,cam.x,cs,cam.h);
       gl.uniform3fv(u.uSun,sd);gl.uniform3f(u.uGround,G.color[0]*G.gain,G.color[1]*G.gain,G.color[2]*G.gain);gl.uniform1f(u.uAmb,G.amb);gl.uniform1f(u.uExp,exp);gl.uniform4fv(u.uAir,at);
       bind(5,trk.t,u.uTrk);gl.uniform4f(u.uTrkP,1/(trk.w*trk.mpt),1/(trk.l*trk.mpt),0,1);bind(6,tex.skin,u.uSkin);useOutlines(u,8);useRockSun(u,9,cs);
-      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
-      gl.enable(gl.CULL_FACE);{const t=rockDraw(u,RP.buf,RP.see,true);if(!back)RK.tris=t;}gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null); }
+      gl.enable(gl.CULL_FACE);{const t=rockDraw(u,RP.buf,RP.see,true);if(!back)RK.tris=t;}gl.disable(gl.CULL_FACE); }
     p=P.ground;u=p.u;gl.useProgram(p);gl.bindVertexArray(back?gridBack:gridVAO);
     const gx=S.scrollX+cam.x,gy=S.scrollY+cam.y-(S.baseY==null?cam.y:S.baseY),bs0=gx*Lt[0]+gy*Lt[1],bs1=gx*Lp[0]+gy*Lp[1];   // baseY: the camera's usual place, so the dust stays put when the camera moves along
     for(let i=0;i<5;i++){off[i*2]=fract(bs0/G.T[i]+.37*i);off[i*2+1]=fract(bs1/G.T[i]+.61*i);}

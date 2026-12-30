@@ -243,7 +243,7 @@ function bigHeight(x,s){ const q=canyonAt(s);if(!(q.D>0))return 0;const dx=x-q.c
   return w.h?(w.h+Math.min(1,w.h/9)*(3.4*(fbm2(x*.05,s*.05)-.5)+1.7*(fbm2(x*.16+3,s*.16)-.5)))*q.D:0; }
 // ---- loose rock: every block is a real shape from the kit (peregrine/rock/kit.py).  One list serves the picture (engine.js draws it) and the rules: each block's own
 // shape, turned and sized as it stands, is read into a fine map of heights (0.25 to 0.42 m), and trkH() takes the higher of ground and block.  What is drawn is what you hit. ----
-const ROCKS={list:[],near:new Map(),s0:null};
+const ROCKS={list:[],near:new Map(),wall:new Map(),s0:null};                                        // wall: the shapes of the rock that only dresses the walls (o.wall).  It throws shadows and closes off the sky, and nothing ever hits it
 const groundAt=(x,s)=>stripAt(TRK.Hr,x,s);
 // yaw in degrees; the block leans part of the way with the slope it lies on, plus tilt [x,y].  col: is it big enough to hit?
 function setBlock(kit,x,s,size,yaw,o){ o=o||{};const g=groundAt(x,s),r=size*.3,gx=(groundAt(x+r,s)-groundAt(x-r,s))/(2*r),gy=(groundAt(x,s+r)-groundAt(x,s-r))/(2*r),f=o.lean==null?.28:o.lean,sl=Math.hypot(gx,gy),cap=sl>.8?.8/sl:1,t=o.tilt||[0,0];
@@ -251,29 +251,40 @@ function setBlock(kit,x,s,size,yaw,o){ o=o||{};const g=groundAt(x,s),r=size*.3,g
   const Y=[uy*X[2]-uz*X[1],uz*X[0]-ux*X[2],ux*X[1]-uy*X[0]];
   let z0=o.z==null?g-size*(o.sink==null?.05:o.sink):o.z;const F=E.mesh['kit_'+kit];if(!F.foot){F.foot=[];for(let i=0;i<F.V.length;i+=8)if(F.V[i+2]*F.r<-.27*32767)F.foot.push([F.V[i]*F.r/32767,F.V[i+1]*F.r/32767,F.V[i+2]*F.r/32767]);}
   if(!o.lift)for(const f of F.foot)z0=Math.min(z0,groundAt(x+size*(X[0]*f[0]+Y[0]*f[1]+ux*f[2]),s+size*(X[1]*f[0]+Y[1]*f[1]+uy*f[2]))-size*(X[2]*f[0]+Y[2]*f[1]+uz*f[2])-.1);      // never hanging over a drop: its foot is always in the ground
-  const b={kit:'kit_'+kit,x,s,z0,z:0,rel:0,size,m:[...X,...Y,ux,uy,uz].map(v=>v*size),seed:hsh((x*7)|0,(s*3)|0)*20,tone:.93+.16*hsh((s*5)|0,(x*3)|0),k:o.k||null,Z:null};
-  ROCKS.list.push(b);if(size>1.25)mapBlock(b);return b; }
-function mapBlock(b){ const M=E.mesh[b.kit],m=b.m,V=M.V,lod=M.lods[0],I=M.I,q=M.r/32767,n=V.length/8,P=new Float32Array(n*3);let x0=1e9,x1=-1e9,s0=1e9,s1=-1e9;
+  const b={kit:'kit_'+kit,x,s,z0,z:0,rel:0,size,m:[...X,...Y,ux,uy,uz].map(v=>v*size),seed:hsh((x*7)|0,(s*3)|0)*20,tone:.93+.16*hsh((s*5)|0,(x*3)|0),k:o.k||null,wall:!!o.wall,Z:null};
+  ROCKS.list.push(b);if(o.wall)mapBlock(b,ROCKS.wall,1);else if(size>1.25)mapBlock(b,ROCKS.near);return b; }
+function mapBlock(b,to,cell){ const M=E.mesh[b.kit],m=b.m,V=M.V,lod=M.lods[0],I=M.I,q=M.r/32767,n=V.length/8,P=new Float32Array(n*3);let x0=1e9,x1=-1e9,s0=1e9,s1=-1e9;
   for(let i=0;i<n;i++){const x=V[i*8]*q,y=V[i*8+1]*q,z=V[i*8+2]*q,X=m[0]*x+m[3]*y+m[6]*z+b.x,Y=m[1]*x+m[4]*y+m[7]*z+b.s;P[i*3]=X;P[i*3+1]=Y;P[i*3+2]=m[2]*x+m[5]*y+m[8]*z+b.z0;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<s0)s0=Y;if(Y>s1)s1=Y;}
-  const d=clamp(b.size/36,.25,.42),w=Math.ceil((x1-x0)/d)+3,l=Math.ceil((s1-s0)/d)+3,low=b.z0-60,Z=new Float32Array(w*l).fill(low);x0-=d;s0-=d;let top=low;
+  const d=cell||clamp(b.size/36,.25,.42),w=Math.ceil((x1-x0)/d)+3,l=Math.ceil((s1-s0)/d)+3,low=b.z0-60,Z=new Float32Array(w*l).fill(low);x0-=d;s0-=d;let top=low;
   for(let k=0;k<lod[1];k+=3){ const a=I[k]*3,c=I[k+1]*3,e=I[k+2]*3,ax=(P[a]-x0)/d,ay=(P[a+1]-s0)/d,bx=(P[c]-x0)/d,by=(P[c+1]-s0)/d,cx=(P[e]-x0)/d,cy=(P[e+1]-s0)/d,D=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay);if(D<1e-6)continue;            // faces that look down add nothing
     for(let j=Math.max(0,Math.ceil(Math.min(ay,by,cy)));j<=Math.max(ay,by,cy)&&j<l;j++)for(let i=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));i<=Math.max(ax,bx,cx)&&i<w;i++){
       const u=((i-ax)*(cy-ay)-(cx-ax)*(j-ay))/D,v=((bx-ax)*(j-ay)-(i-ax)*(by-ay))/D;if(u<-1e-4||v<-1e-4||u+v>1.0001)continue;const z=P[a+2]+u*(P[c+2]-P[a+2])+v*(P[e+2]-P[a+2]);if(z>Z[j*w+i]){Z[j*w+i]=z;if(z>top)top=z;} } }
-  Object.assign(b,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(b.s0/16);j<=Math.floor(b.s1/16);j++){let a=ROCKS.near.get(j);if(!a)ROCKS.near.set(j,a=[]);a.push(b);} }
+  const q2=b.wall?{of:b}:b;Object.assign(q2,{Z,w,l,d,x0,s0,x1:x0+(w-1)*d,s1:s0+(l-1)*d,top});for(let j=Math.floor(q2.s0/16);j<=Math.floor(q2.s1/16);j++){let a=to.get(j);if(!a)to.set(j,a=[]);a.push(q2);} }
 function unmap(b){ for(const a of ROCKS.near.values()){const i=a.indexOf(b);if(i>=0)a.splice(i,1);} }
 // top of the highest block over this spot, in strip heights (rel: the low hills under each block's middle, which the block does not follow), or -99
-function blockTop(x,s,flat){ const a=ROCKS.near.get(Math.floor(s/16));if(!a)return -99;let h=-99,r=null;
+function blockTop(x,s,flat,of){ const a=(of||ROCKS.near).get(Math.floor(s/16));if(!a)return -99;let h=-99,r=null;
   for(const b of a){ if(x<=b.x0||x>=b.x1||s<=b.s0||s>=b.s1||b.top+4<h)continue;const u=(x-b.x0)/b.d,v=(s-b.s0)/b.d,i=u|0,j=v|0,fu=u-i,fv=v-j,k=j*b.w+i,Z=b.Z;let z=(Z[k]*(1-fu)+Z[k+1]*fu)*(1-fv)+(Z[k+b.w]*(1-fu)+Z[k+b.w+1]*fu)*fv;
-    if(!flat){if(r===null)r=relief(x,s);z+=b.rel-r;}if(z>h)h=z; }
+    if(!flat){if(r===null)r=relief(x,s);z+=(b.of||b).rel-r;}if(z>h)h=z; }
   return h; }
 function settleRocks(){ ROCKS.s0=G.s0;for(const b of ROCKS.list){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}E.setRocks(ROCKS.list); }     // the low hills under the strip shift with the start of the run
 function groupUp(k){ const P=k[10],cx=k[7];for(const [kit,dx,ds,size,yaw,lift] of P){ const gate=kit==='l'||kit==='r',sd=(kit==='l'?-1:1)*(Math.cos(yaw*.01745)>0?1:-1),x=cx+(gate?sd*GAP:dx),s=k[0]+ds,g=groundAt(x,s);
     setBlock(kit,x,s,size,yaw,{k,lean:gate?0:.28,z:g-size*.04+(lift||0),lift,tilt:gate?[0,0]:[.05*(hsh(s|0,size|0)-.5),.05*(hsh(size|0,s|0)-.5)]}); }
   const mine=ROCKS.list.filter(b=>b.k===k);k[2]=Math.max(...mine.map(b=>Math.max(b.x1-cx,cx-b.x0,b.s1-k[0],k[0]-b.s0)))-1;k[3]=Math.max(...mine.map(b=>b.top))-groundAt(cx,k[0]); }
-function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();let a=20261;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0];
+// The walls' great rock: massive lengths of lava bed broken off along both ledges, and giants that slid part of the way down.  It is there for the picture: nothing hits it (o.wall), it stands only on the
+// walls, never on the floor, and it has a dice of its own, so every block you can hit stays where it was.
+function dressWalls(gate){ let a=4711;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0],K=CANYON?1.4:1;
+  for(const sd of [0,1]){ const sg=sd?1:-1,turn=s=>{const p=canyonAt(s-9),q=canyonAt(s+9);return Math.atan2(18,(q.c+sg*q.w)-(p.c+sg*p.w))*57.3+(sd?0:180);};
+    for(const lv of [1,2]){ let s=1010+37*sd+19*lv;while(s<5950){ const q=canyonAt(s),size=(23+17*r()*r()+5*r())*K,W=wallShape(40,s,sd),L=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,miss=r();
+        if(q.D>.35&&miss>.10){ const x=q.c+sg*(q.w+L+size*.27-(2+2.5*r())*K);if(Math.abs(x)<250)setBlock(pick('ggh'),x,s,size,turn(s)+(r()-.5)*22,{wall:true,lean:0,lift:1,z:top-size*.5+(miss<.3?-5:1+4.5*r())*K*q.D,tilt:[(r()-.5)*.16,(r()-.5)*.16]}); }       // a few have dropped below their neighbours
+        s+=size*(1.12+.42*r()); } }
+    for(let s=1090+9*sd;s<5900;s+=(13+26*r())){ const q=canyonAt(s);if(q.D<.45)continue;const W=wallShape(40,s,sd),size=(11+27*Math.pow(r(),1.8))*(CANYON?1.25:1),e0=size*.62+9,e1=W.e1-size*.25,e=e0+(e1-e0)*r();if(e1<e0)continue;
+      const x=q.c+sg*(q.w+e);if(Math.abs(x)<250&&!gate(x,s,size))setBlock(pick('iijac'),x,s,size,r()*360,{wall:true,lean:.55,sink:.08+.14*r(),tilt:[(r()-.5)*.4,(r()-.5)*.4]}); }                                                          // on the slopes, the biggest about three ship-lengths across
+    if(CANYON===2)for(let s=1100+11*sd;s<4600;s+=14+16*r()){ const q=canyonAt(s),size=20+22*r(),x=q.c+sg*(q.w+size*.5+3+13*r());if(q.D>.4&&!gate(x,s,size))setBlock(pick('iijag'),x,s,size,r()*360,{wall:true,lean:.2,sink:.1+.2*r(),tilt:[(r()-.5)*.3,(r()-.5)*.3]}); } } }       // mock-up only: the heap at the foot of the tall walls
+const LITTER={380:19.652,545:23.031,720:29.501,1500:25.711,1760:20.169,2262:24.402,2400:13.609,2900:23.862,3080:26.453,3600:20.587,3690:29.192,4060:31.975,4260:24.315,4560:25.230,5010:23.806,5330:21.514,1080:24.768,2640:25.051};      // how far out each group's splinters lie, written down so that a new shape in the kit does not shift them
+function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();ROCKS.wall.clear();let a=20261;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B79F5|0;let t=Math.imul(a^a>>>7,61|a);return((t^t>>>14)>>>0)/4294967296;},pick=q=>q[(r()*q.length)|0];
   const gate=(x,s,z)=>GATES.some(g=>Math.abs(s-g.s)<70&&Math.abs(x-g.x)<9+z);
   for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=GATES.some(g=>g.s===k[0])?14:26;
-    for(let i=0;i<n;i++){ const an=r()*6.283,d=k[2]*(.75+.75*r()*r()+.1),z=.7+2.6*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360); } }                                   // what broke off as it landed
+    for(let i=0;i<n;i++){ const an=r()*6.283,d=LITTER[k[0]]*(.75+.75*r()*r()+.1),z=.7+2.6*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360); } }                                   // what broke off as it landed
   for(let i=0;i<46;i++){ const s=60+r()*1000,x=(r()*2-1)*150,z=1.2+6*r()*r()*r();if(!gate(x,s,z))setBlock(pick('abde'),x,s,z,r()*360); }                                                            // the open plain
   for(const [S0,S1] of [[930,5000],[5000,6000]]){                                                             // the added end of the level is strewn after the rest, so the first 5000 m keep every stone
   for(let s=S0;s<S1;s+=4)for(const sd of [0,1]){ const q=canyonAt(s);if(q.D<.12)continue;const sg=sd?1:-1,W=wallShape(40,s,sd),X=e=>q.c+sg*(q.w+e),dn=smooth(0,.6,q.D),put=(e,z,kit,o)=>{const x=X(e),y=s+4*r();if(Math.abs(x)<250&&!gate(x,y,z))setBlock(kit,x,y,z,r()*360,o);};
@@ -288,7 +299,7 @@ function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();let a=20261;const 
       s+=size*(.66+.62*r()*r()); } } }
   if(CANYON===2)for(let s=1100;s<4500;s+=15+9*r())for(const sg of [-1,1]){ const q=canyonAt(s),y=s+6*r();if(q.D<.4)continue;const put=(e,z,kit)=>{const x=q.c+sg*(q.w+e);if(!gate(x,y,z))setBlock(kit,x,y,z,r()*360);};     // mock-up only: giant blocks crowding the sides
     put(1+7*r(),17+13*r(),pick('aabcd'));if(r()<.7)put(-7+5*r(),5+6*r(),pick('abde'));if(r()<.5)put(15+6*r(),14+12*r(),pick('abd')); }
-  ROCKS.list.sort((p,q)=>p.s-q.s); }
+  dressWalls(gate);ROCKS.list.sort((p,q)=>p.s-q.s); }
 function heightAt(x,s,rv){ if(G.big)return bigHeight(x,s);const q=canyonAt(s);let h=0;                          // rv: the version that is drawn, where a standing block is only a low heap for its picture to stand on
   if(q.D>0){ const dx=x-q.c,e=Math.abs(dx)-q.w,sd=dx<0?0:1;
     if(e>-4){ const n=fbm2(x*.045,s*.045),n2=fbm2(x*.011+7,s*.011),top=30+8*n2;
@@ -327,7 +338,7 @@ function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.
   for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){ const k=j*w+i,il=i>0?i-1:i,ir=i<w-1?i+1:i,jd=j>0?j-1:j,ju=j<l-1?j+1:j;
     d[k*4]=H[k];d[k*4+1]=(H[j*w+ir]-H[j*w+il])/((ir-il)*m);d[k*4+2]=(H[ju*w+i]-H[jd*w+i])/((ju-jd)*m);
     d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/2040; } }
-function stampRocks(a0,a1,b0,b1){ const w=TRK.w,m=TRK.mpt,x0=-w*m/2;for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=Math.max(TRK.Hr[j*w+i],blockTop(x0+(i+.5)*m,(j+.5)*m,true)); }      // the blocks in the coarse strip, for far shadows and for the sky each cell sees
+function stampRocks(a0,a1,b0,b1){ const w=TRK.w,m=TRK.mpt,x0=-w*m/2;for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=Math.max(TRK.Hr[j*w+i],blockTop(x0+(i+.5)*m,(j+.5)*m,true),blockTop(x0+(i+.5)*m,(j+.5)*m,true,ROCKS.wall)); }      // the blocks in the coarse strip, for far shadows and for the sky each cell sees
 function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.lit2=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l*2);TRK.data=new Float32Array(w*l*4);
   PATCH.length=0;for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
@@ -1229,7 +1240,7 @@ async function boot(saved){
     const meta=await (await fetch('assets/meta.json')).json();
     const sprites=['hero.png','hero_shadow.png','skull_j0.png','skull_j1.png','skull_j2.png','rock_a.png','rock_b.png','rock_c.png','block_a.png','block_b.png'];
     for(const t of ['dart','scout','diver']){for(const el of [6,14,24,34])sprites.push(t+'_e'+el+'.png');sprites.push(t+'_rear.png');}
-    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,meshes:['ship','scout',...'abcdeflr'].map(k=>k.length>1?k:'kit_'+k),ground:{gain:.205,dNear:4},progress:p=>{if(bar)$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});return meta; };
+    await E.load({assets:'assets/',tiles:['tileA','tileB'],tileExt:'jpg',meta,sprites,meshes:['ship','scout',...'abcdefghijlr'].map(k=>k.length>1?k:'kit_'+k),ground:{gain:.205,dNear:4},progress:p=>{if(bar)$('bar').firstElementChild.style.width=Math.round(p*100)+'%';}});return meta; };
   P=Flight.pacer({gl:()=>E.gl,fixed:location.hash==='#film'?'high':(/q=(low|medium|high)/.exec(location.hash)||[])[1],apply:s=>{S.quality=s.level;layout();}});S.quality=P.st.level;window.__pace=P;
   cv.addEventListener('webglcontextlost',e=>{ e.preventDefault();const me=lost=Date.now();if(G.mode==='play'&&!G.paused)pause(true);                      // hold the flight; without preventDefault the picture never comes back
     const giveUp=()=>{if(lost!==me)return;if(document.hidden){setTimeout(giveUp,4000);return;}const b=$('resume');b.textContent='RELOAD';b.onclick=()=>location.reload();};setTimeout(giveUp,6000); });
