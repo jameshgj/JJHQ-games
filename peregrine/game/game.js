@@ -812,7 +812,7 @@ function drawGround(){ const h=G.hero,s=TS();
   // each grain sheet is one thin straight ray lying on the ground, along the way it flies: no puffs, because nothing holds dust up where there is no air
   for(const d of G.du){ const y=d.s-s;if(y<CAM.y+3)continue;const f=d.t/d.life,z=floorH(d.x,d.s)+d.h,al=d.k*Math.min(1,d.t*14)*(1-f)*(.30+.70*litAt(d.x,d.s)),near=smooth(3,14,y-CAM.y),l=(d.st?.05:.11)*(.6+.8*f)*(1+CARRY/72);
     if(d.tr)E.rib(d.x-d.vx*.10,y-5-9*f,z+.05,d.x,y,z+.1,(d.st?.16:.42)+.5*f,0,1.05,.98,.88,(d.st?.46:.34)*al*near);
-    else E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l*.5,z,d.x,y,z+.05,(d.st?.12:.30)+.25*f,0,1.02,.96,.86,(d.st?.44:.26)*al*near); }
+    else{const c=ruled()?.62:1;E.rib(d.x-d.vx*l,y-(d.vs-SCROLL*G.spd)*l*.5,z,d.x,y,z+.05,((d.st?.12:.30)+.25*f)*(c<1?.6:1),0,1.02*c,.96*c,.86*c,(d.st?.44:.26)*al*near*(c<1?.6:1));} }
   // streaks: grains lying in the sun, low over the ground to both sides, seen as lines because of the speed.  Longer the faster it goes; none in front of the ship, strongest toward the picture's edges
   if(VIEWS[G.view]&&VIEWS[G.view].n&&!RV.draw){ const v=SCROLL*G.spd,len=.11*v*clamp(v/72-.6,0,1.2),low=E.quality&&E.quality.level==='low'?2:1,st=5*low,S0=s+CAM.y;if(len>1)for(let j=Math.ceil((S0+5)/st);j*st<S0+95;j++){const S=j*st+3*hsh(j,5),y=S-s,sd=hsh(j,17)<.5?-1:1,u=y-CAM.y,x=CAM.x+Math.sin(CAM.yaw*.01745)*u+sd*(6+.34*u+16*hsh(j,29));if(Math.abs(x-h.x)<11)continue;const z=floorH(x,S)+.25+1.6*hsh(j,43)**2;
     E.rib(x,y-len,z,x,y,z,.035+.0014*u,0,.66,.64,.60,.34*smooth(5,16,u)*(1-smooth(60,95,u))*(.25+.75*litAt(x,S))); } } }
@@ -939,7 +939,7 @@ const CAPT={tail:['BANDITS BEHIND','They will pull out ahead of you: put the rin
 // ---- Round 5's scouts.  A tail chase: they come up from behind and from both sides, pass over the ship, and settle 180 to 320 m ahead inside the canyon, each at its own height and on its own side, weaving; there they hold for HOLD seconds,
 // at the ship's own speed, and then break away with a move they know: a steep climb out over the rim, or half a loop (an Immelmann) back over your head.  A head-on pass: two that come down the canyon at you, announced, and pull up over you.
 // Their place is worked out in the canyon's own terms (d: metres ahead of the ship, across from the middle of the floor, height over the ground), and they are flown to it by pulls they could really make; the bank follows from the pull, as with the others.
-const PACK={from:-75,gap:32,near:180,far:320,in:2.9,hold:[5,6.5],z:[16,27,36,45],hp:1.1,lead:3.4,w:2.6,shot:2.8,warn:.4,fly:1.9};      // m behind where the first appears, between them; where they settle; s to get there; s they stay; heights; strength (a bolt takes .6: 2 bolts, 6 bolts); rad/s; s between shots, of warning, of a bolt's flight at least
+const PACK={from:-75,gap:32,near:180,far:320,in:2.9,hold:[5,6.5],z:[16,27,36,45],hp:1.1,lead:3.4,w:2.6,shot:3.4,warn:.4,fly:1.9};      // m behind where the first appears, between them; where they settle; s to get there; s they stay; heights; strength (a bolt takes .6: 2 bolts, 6 bolts); rad/s; s between shots, of warning, of a bolt's flight at least
 function tailFlight(kind,n){ const s=TS(),sg=rnd()<.5?-1:1;G.enc=(G.enc||0)+1;const zs=PACK.z.slice(),o=[];while(zs.length)o.push(zs.splice((rnd()*zs.length)|0,1)[0]);
   for(let i=0;i<n;i++){ const sd=(i%2?-1:1)*sg,e={kind,slot:i,fl:G.enc,side:sd,ln:sd,st:kind,t:0,T:0,tail:1,abs:1,big:kind==='tail'&&i===0,flash:0,rr:0,a:[0,0,0],shots:0,gun:0,sun:1,X:null,plan:0,vt:SCROLL,ph:i*2.1+rnd()*6,u:[0,0,1],hold:R(...PACK.hold)};
     e.hp=e.hp0=e.big?PACK.lead:PACK.hp;e.zz=kind==='tail'?o[i]:20+12*i;e.d0=kind==='tail'?PACK.from-PACK.gap*i:760+70*i;e.d1=PACK.near+(PACK.far-PACK.near)*(n>1?(i+.5*rnd())/(n-.5):.4);e.oo=kind==='tail'?sd*(5+7*(i>>1)+4*rnd()):sd*11;e.wv=5+7*rnd();e.wt=1.3+.5*rnd();
@@ -960,7 +960,7 @@ function tailStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);const s=
   if(e.hot!=null&&(e.hot-=dt)<=0){e.hot=null;tailRound(e);} }
 const foeUp=()=>true;
 // breaking away.  how 0: a hard pull and out over the rim; 1: half a loop, which brings it back over your head on its back
-function tailBreak(e){ const up=v3.len(e.v)*.9;if(e.z>relief(e.x,e.s)+RIM()+70||e.s-TS()<-150||e.t>7)e.gone=1;if(e.how)return e.v[1]>-60?foeLoop(e,FOE3.g6*.8,canyonAt(e.s).c):[0,0,0];return e.v[2]<up?foeLoop(e,FOE3.g6*.8,canyonAt(e.s).c+e.side*12):[0,0,0]; }
+function tailBreak(e){ const up=v3.len(e.v)*.9;if(e.z>relief(e.x,e.s)+RIM()+70||e.s-TS()<-150||e.t>7)e.gone=1;const g=FOE3.g6*.8,dn=e.kind==='tail'?1:-1,X=canyonAt(e.s).c;if(e.how)return e.v[1]>-60?foeLoop(e,g,X,dn):[0,0,0];return e.v[2]<up?foeLoop(e,g,X+e.side*12,dn):[0,0,0]; }
 // Their fire.  One bolt at a time, a flash and a tone PACK.warn seconds before it leaves, sent to the place in the canyon where the ship is at that moment, and at least PACK.fly seconds on its way, so whoever moves is missed
 function tailRound(e){ const h=G.hero,s=TS(),m=foeAt(e,0,5.3,.1),d=m[1]-s;if(d<110||!h.alive)return;const T=Math.max(PACK.fly,d/135),S=s+SCROLL*T,A=[canyonAt(S).c+h.x-canyonAt(s).c,S,baseAt(S)+h.a];
   G.fs.push({p:m,v:v3.mul(v3.sub(A,m),1/T),t:0,o:m.slice(),slow:1});G.shots5=(G.shots5||[]).filter(t=>G.t-t<2&&t<=G.t);G.shots5.push(G.t);flash(m[0],m[1]-s,m[2],3.4,3,.1,2,.5,1,.45,4);Snd.hit(); }
@@ -1062,7 +1062,7 @@ function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
 const LAMPS=[[-5.9,.1,.1],[5.9,.1,.1],[-1.55,1.2,.35],[1.55,1.2,.35],[-1.1,3.9,-.2],[1.1,3.9,-.2]];
 function drawFoes(sh,ns){ const s=TS(),c=FOE3.col;
   for(const e of G.fo){ const o=foePose(e);if(o.y<CAM.y-14&&!RV.on)continue;const D=Math.hypot(o.x-CAM.x,o.y-CAM.y,o.z-CAM.h),fl=(1+.12*Math.sin(G.t*43+e.ph*5))*(e.hurt&&Math.sin(G.t*61+e.ph)+Math.sin(G.t*37)>.2?.35:1);
-    e.sun+=((o.z>90?1:.4+.6*litAt(o.x,e.s))-e.sun)*.12;const ail=e.hurt?(Math.sin(G.t*61+e.ph)+Math.sin(G.t*37)>.2?.25:1.15):1;Object.assign(o,{scale:e.big?1.3:1,gain:e.big?.42:.27,tint:e.big?[1.25,.78,.45]:[1,.80,.85],sun:e.sun,glow:ail,glowCol:[1.5,.72,.2],add:e.flash>0?.55:.06});                    // add: a little light from the sunlit ground below, so the undersides are not black.  ail: once hurt, its engines stutter
+    e.sun+=((o.z>90?1:.4+.6*litAt(o.x,e.s))-e.sun)*.12;const ail=e.hurt?(Math.sin(G.t*61+e.ph)+Math.sin(G.t*37)>.2?.25:1.15):1;Object.assign(o,{scale:(e.tail?1.35:1)*(e.big?1.3:1),gain:e.big?.42:.27,tint:e.big?[1.25,.78,.45]:[1,.80,.85],sun:e.sun,glow:ail,glowCol:[1.5,.72,.2],add:e.flash>0?.55:.06});                    // add: a little light from the sunlit ground below, so the undersides are not black.  ail: once hurt, its engines stutter
     { const nx=E.meshAt(o,0,6.2,-.2),bx=E.meshAt(o,0,0,-.2),f=((bx[0]-nx[0])*(o.x-CAM.x)+(bx[1]-nx[1])*(o.y-CAM.y)+(bx[2]-nx[2])*(o.z-CAM.h))/6.2/D;if(f>.3&&(RV.on||nx[1]>CAM.y+3))E.glow(nx[0],nx[1],nx[2],1.1+D*.0105,1,0,1,1,.80,.52,(.35+Math.min(1.1,D*.0028))*smooth(.3,.8,f)); }                    // a landing lamp in the nose: with no air to dim it, it is what you see first of a craft coming at you
    S.meshes.push(o);
     for(const q of E.mesh.scout.engines){ const big=q[3]>.7?1:.62,L=(5.2*big)*fl,a=E.meshAt(o,q[0],q[1]+.1,q[2]),b=E.meshAt(o,q[0],q[1]-L,q[2]),b2=E.meshAt(o,q[0],q[1]-L*1.8,q[2]);if(!RV.on&&Math.min(a[1],b2[1])<CAM.y+3)continue;                          // (with a rear view the engine sorts out which picture each light belongs to)
@@ -1077,18 +1077,19 @@ const LOCKC='120,255,170',FOEC='255,150,95';
 function corners(x,px,py,r,l){ x.beginPath();for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){x.moveTo(px+a*r,py+b*(r-l));x.lineTo(px+a*r,py+b*r);x.lineTo(px+a*(r-l),py+b*r);}x.stroke(); }
 // The mark on a scout in the picture.  Far off: a small diamond and the distance.  In range: thin corners.  Taken by the computer: green corners that close in on it, then stay, heavy, with its strength underneath.  A hit flashes them white; a near miss puts a blue tick on the side it went by.
 function foeMark(x,k,font,ls,e,q,dist,said){ const L=G.lk,mine=L&&L.e===e,on=mine&&L.on,home=DONE[e.st],hit=G.t-(e.hitT==null?-9:e.hitT)<.08;if(q[2]<70&&!mine&&!hit)return;
-  const r0=clamp(7200/q[2],9,60)*k*.72,r=Math.max(r0,(mine?15:8)*k)*(mine&&!on?1+1.7*(1-clamp(L.c,0,1)):1),px=q[0],py=q[1];x.textAlign='center';
+  const r0=clamp(7200/q[2],9,ruled()?34:60)*k*.72,r=Math.max(r0,(mine?15:8)*k)*(mine&&!on?1+1.7*(1-clamp(L.c,0,1)):1),px=q[0],py=q[1];x.textAlign='center';
   const edge=(w,col)=>{x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=w+1.8*k;corners(x,px,py,r,r*.5);x.strokeStyle=col;x.lineWidth=w;corners(x,px,py,r,r*.5);};
+  if(home&&e.tail&&!hit)return;
   if(!mine&&dist>AIM.far){ const d=6*k;x.beginPath();x.moveTo(px,py-d);x.lineTo(px+d,py);x.lineTo(px,py+d);x.lineTo(px-d,py);x.closePath();x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=3.2*k;x.stroke();x.strokeStyle='rgba('+FOEC+',1)';x.lineWidth=1.6*k;x.stroke(); }
   else if(!(mine&&ruled()))edge((mine?2.6:1.5)*k,hit?'#fff':mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},${home?.5:.9})`);
   if(on){ const w=Math.max(r*2,30*k),f=clamp(e.hp/(e.hp0||FOE3.hp),0,1),yy=py+r+5*k,bx=clamp(px,w/2+4*k,W-w/2-4*k);x.fillStyle='rgba(0,0,0,.5)';x.fillRect(bx-w/2-1*k,yy-1*k,w+2*k,5*k);x.fillStyle=f<=.5?'rgba(255,190,70,1)':`rgba(${LOCKC},1)`;x.fillRect(bx-w/2,yy,w*f,3*k); }
   if(G.t-(e.missT==null?-9:e.missT)<.22){ const a=e.missA,R1=r*1.35+3*k;x.strokeStyle='rgba(140,220,255,1)';x.lineWidth=2.4*k;x.beginPath();x.arc(px,py,R1,-a-.32,-a+.32);x.stroke(); }
-  if(!home&&dist>130||on){ x.fillStyle='rgba(0,0,0,.55)';x.font=font(700,on?12:11);ls(.3);const s_=dist+' m',[tx,yy]=keepIn(x,s_,px,py+r+(on?21:15)*k,12*k,k);if(said.some(u=>Math.abs(u[0]-tx)<48*k&&Math.abs(u[1]-yy)<16*k))return;said.push([tx,yy]);            // two in line: the held one, or the nearer, says how far
+  if((!home&&dist>130&&!ruled())||on){ x.fillStyle='rgba(0,0,0,.55)';x.font=font(700,on?12:11);ls(.3);const s_=dist+' m',[tx,yy]=keepIn(x,s_,px,py+r+(on?21:15)*k,12*k,k);if(said.some(u=>Math.abs(u[0]-tx)<48*k&&Math.abs(u[1]-yy)<16*k))return;said.push([tx,yy]);            // two in line: the held one, or the nearer, says how far
     x.fillText(s_,tx+.8*k,yy+.8*k);x.fillStyle=mine?`rgba(${LOCKC},1)`:`rgba(${FOEC},1)`;x.fillText(s_,tx,yy); } }
 // a red mark at the edge of the screen for every scout that is behind or out of the picture, thin corners round those in it
 function hudFoes(x,k,font,ink,ls){ const used=[],said=[],held=G.lk&&G.lk.e,s=TS(),m=20*k,top=capY(k)-14*k,bot=H-86*k;x.shadowColor='transparent';
   for(const e of G.fo.slice().sort((a,b)=>(b===held)-(a===held)||Math.abs(a.s-s)-Math.abs(b.s-s))){ const y=e.s-s,q=E.project(e.x,y,e.z),fr=q[2]>4,on=fr&&q[0]>6*k&&q[0]<W-6*k&&q[1]>30*k&&q[1]<H-40*k,hot=e.warn&&((G.t*9)|0)%2===0,col=e.warn?(hot?'#fff':'rgba(255,60,45,1)'):'rgba(255,120,80,.95)',dist=Math.round(Math.hypot(e.x-G.hero.x,y,e.z-G.hero.z));
-    if(on){ foeMark(x,k,font,ls,e,q,dist,said);continue; }
+    if(on){ foeMark(x,k,font,ls,e,q,dist,said);continue; }if(e.tail&&DONE[e.st])continue;
     let px,py,an;if(!fr||y<CAM.y){ px=clamp(W/2+(e.x-G.hero.x)*3.2*k,m,W-m);py=bot;an=Math.PI/2; }                                                         // behind: along the bottom, left or right as it is of you
     else { const cx=W/2,cy=H/2,dx=q[0]-cx,dy=q[1]-cy,f=Math.min((W/2-m)/Math.max(1,Math.abs(dx)),(dy<0?cy-top:bot-cy)/Math.max(1,Math.abs(dy)));px=cx+dx*f;py=cy+dy*f;an=Math.atan2(dy,dx); }
     const z=(e.warn?15:10.5)*k;x.save();x.translate(px,py);x.rotate(an);x.fillStyle=col;x.beginPath();x.moveTo(z,0);x.lineTo(-z*.7,z*.85);x.lineTo(-z*.3,0);x.lineTo(-z*.7,-z*.85);x.closePath();x.fill();x.restore();
