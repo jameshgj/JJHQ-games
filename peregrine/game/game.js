@@ -920,7 +920,7 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
   const dn=Math.atan2(CAM.h-h.z,d)*57.2958+v.pitch;                                                                       // how far under the middle of the picture the ship sits: the camera only tips down when that passes 22 degrees
   CAM.fov=Math.min(fov,108);CAM.yaw=v.w;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-2*Math.log(1+Math.exp((dn-22)/2))+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33); }
 // The rear view: a small mirror under the damage picture, there only while a scout is behind.  It follows one of them, the one about to fire if there is one, and draws in on it when it is far off.  Left and right are as in a mirror.
-const RV={on:false,show:0,e:null,az:0,el:0,fov:40,t:0,cam:{x:0,y:-9,h:0,yaw:180,pitch:0,roll:0,fov:40},far:600,w:236,h:126,top:110};
+const RV={on:false,show:0,e:null,az:0,el:0,fov:40,t:0,cam:{x:0,y:-9,h:0,yaw:180,pitch:0,roll:0,fov:40},far:600,res:1.5,w:236,h:126,top:110};
 function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)RV.show=0;RV.t=G.t;let near=null,nd=1e9,hot=null;
   if(G.fly&&vw&&h.alive&&G.mode==='play')for(const e of G.fo){ const y=e.s-s,D=Math.hypot(e.x-h.x,y,e.z-h.z);if(y>(e===RV.e?-10:-18)||D>RV.far)continue;if(e.warn)hot=e;if(e===RV.e)nd=-1,near=e;else if(D<nd){nd=D;near=e;} }
   const e=hot||near,was=RV.show;RV.show=clamp(RV.show+(e?dt/.25:-dt/.4),0,1);RV.on=RV.show>0||!!e;RV.e=e;S.mirror=null;if(!RV.on)return;
@@ -928,8 +928,8 @@ function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)R
  
   const C=RV.cam;C.x=h.x;C.h=h.z+2.6;
   if(e){ const dx=e.x-C.x,dy=C.y-(e.s-s),dz=e.z-C.h,D=Math.hypot(dx,dy,dz),az=clamp(Math.atan2(dx,Math.max(4,dy))*57.2958,-55,55),el=clamp(Math.atan2(dz,Math.hypot(dx,dy))*57.2958,-15,70),f=clamp(4.4*2*Math.atan(5.5/D)*57.2958,11,56);
-    if(!was){RV.az=az;RV.el=el*.6;RV.fov=f;RV._az=RV._el=RV._fov=0;}glide(RV,'az',az,5,dt);glide(RV,'el',el,5,dt);glide(RV,'fov',f,3,dt); }
-  C.yaw=180-RV.az;C.pitch=RV.el;C.fov=RV.fov;const k=W/390,w=RV.w*k;S.mirror={cam:C,x:W/2-w/2,y:RV.top*k,w,h:RV.h*k,res:1.5,show:smooth(0,1,RV.show),hide:SHIP,gain:2.4,add:.02}; }
+    if(!was){RV.az=az;RV.el=el;RV.fov=f;RV._az=RV._el=RV._fov=0;}glide(RV,'az',az,5,dt);glide(RV,'el',el,5,dt);glide(RV,'fov',f,3,dt); }
+  C.yaw=180-RV.az;C.pitch=RV.el;C.fov=RV.fov;const k=W/390,w=RV.w*k;S.mirror={cam:C,x:W/2-w/2,y:RV.top*k,w,h:RV.h*k,res:RV.res,show:smooth(0,1,RV.show),hide:SHIP,gain:2.4,add:.02}; }
 const capY=k=>(126+(RV.h+4)*(G.fly?smooth(0,1,RV.show):0))*k;                                       // the captions make room for it
 function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=e&&e.warn,col=hot?((G.t*9|0)%2?'#fff':'rgba(255,60,45,1)'):'rgba(255,255,255,.55)';x.globalAlpha=m.show;x.shadowColor='transparent';
   // the path of each over the last seconds, so that the loop can be read even when the craft is a few pixels
