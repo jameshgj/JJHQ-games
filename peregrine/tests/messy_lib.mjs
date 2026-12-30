@@ -4,8 +4,10 @@ import {createRequire} from 'module';import {fileURLToPath} from 'url';import pa
 export const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core');
 export const PAGE='file://'+(process.env.PAGE||path.join(here,'../game/index.html'));
 export const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// on a real graphics chip: ANGLE=metal (or d3d11, gl, vulkan) draws with the chip instead of in software, NOSANDBOX=0 keeps Chrome's sandbox
+const chip=process.env.ANGLE&&process.env.ANGLE!=='swiftshader';
 export const launch=()=>puppeteer.launch({executablePath:process.env.CHROME||'/usr/bin/google-chrome',headless:'new',protocolTimeout:1200000,
-  args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
+  args:[...(process.env.NOSANDBOX==='0'?[]:['--no-sandbox']),'--use-gl=angle',...(chip?['--use-angle='+process.env.ANGLE,'--enable-gpu']:['--use-angle=swiftshader','--enable-unsafe-swiftshader']),'--ignore-gpu-blocklist','--disable-gpu-watchdog','--enable-webgl','--allow-file-access-from-files','--autoplay-policy=no-user-gesture-required']});
 
 // runs in the page before its own scripts: listens to sound, the 2D HUD, pointer events, lost pictures and GL objects.  It changes nothing the game does.
 function watch(){
@@ -50,7 +52,7 @@ export async function open(browser,o={}){
   const c=await p.createCDPSession();
   const load=async(hash=process.env.FULL?'':'#q=low&mp=.06',ready=true)=>{await p.goto('about:blank');await p.goto(PAGE+hash,{waitUntil:'domcontentloaded'});if(ready){await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await p.evaluate(helpers);}};
   // Chrome hands touch moves to the page with the next frame, and frames are slow here: every touch waits two frames before anything is read
-  const frames=()=>p.evaluate(()=>new Promise(r=>document.hidden?r():requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+  const frames=()=>p.evaluate(()=>new Promise(r=>{const f=window.__raf||requestAnimationFrame;document.hidden?r():f.call(window,()=>f.call(window,()=>r()));}));
   // fingers: id -> [x,y].  Chrome turns these into the same pointer events a touch screen gives.
   const F=new Map(),pts=ids=>ids.map(id=>({id,x:F.get(id)[0],y:F.get(id)[1]})),send=async(type,ids)=>{await c.send('Input.dispatchTouchEvent',{type,touchPoints:pts(ids)});await frames();};
   const hand={F,

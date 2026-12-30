@@ -8,8 +8,8 @@ const SIZES=[[375,667],[393,852],[430,932],[844,390]];
 let b=await launch(),failed=0,done=0,total=0;const kinds={};
 for(const seed of seeds){
   let a=seed|0;const rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;},ri=n=>rnd()*n|0,pick=v=>v[ri(v.length)];
-  const t0=Date.now(),log=[],bad={},tally={};let q,n=0;
-  const note=(what,x)=>{if(!bad[what])bad[what]={n:0,first:{action:n,x},last30:log.slice(-30)};bad[what].n++;};
+  const t0=Date.now(),log=[],bad={},tally={};let q,n=0,scr='',ev=[];
+  const note=(what,x)=>{if(!bad[what])bad[what]={n:0,first:{action:n,x,screen:scr},last30:log.slice(-30),events:ev};bad[what].n++;};
   try{
     if(!b.connected)b=await launch();
     q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;const pic=new Set();/* fingers on the picture: they keep their places through pause and restart */let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
@@ -21,7 +21,9 @@ for(const seed of seeds){
       if(hidden){ act=['show'];await q.show();hidden=false; }
       else if(k<.34&&!(s0.title||s0.card||s0.panel)||k<.10){ // fingers
         const c=rnd(),ids=[...hand.F.keys()];
-        if(ids.length<3&&(c<.34||!ids.length)){const [x,y]=xy();act=['down',next,x,y];if(await p.evaluate((x,y)=>{const e=document.elementFromPoint(x,y);return !e||e.id==='gl'||e.id==='wrap';},x,y))pic.add(next);await hand.down(next++,x,y);}
+        if(ids.length<3&&(c<.34||!ids.length)){const [x,y]=xy();act=['down',next,x,y];await hand.down(next,x,y);
+          // on the picture or on a button is what the browser says, not what is under the point: a touch just beside a button is given to the button
+          const on=await p.evaluate(()=>{const e=__ev.filter(e=>e.t==='pointerdown').pop();return e&&e.on;});if(on==='gl')pic.add(next);next++;}
         else if(c<.64){const id=pick(ids),[x,y]=rnd()<.15?[pick([-500,W+500]),pick([-500,H+500,ri(H)])]:xy();act=['move',id,x,y];await hand.move(id,x,y);}
         else if(c<.94){const id=pick(ids);act=['up',id];const u0=await panel();await hand.up(id);
           // a finger that did not start on a button presses nothing when it lifts
@@ -37,6 +39,7 @@ for(const seed of seeds){
       else{const sec=+(rnd()<.8?rnd()*.8:rnd()*5).toFixed(2);act=['time',sec];await p.evaluate(sec=>__adv(sec),sec);}
       if(!act)act=['nothing'];log.push(n+':'+act.join(' '));tally[act[0]]=(tally[act[0]]||0)+1;
       // ---- what must hold after every action
+      scr=W+'x'+H;ev=ev.concat(await p.evaluate(()=>__events().filter(e=>e.t.startsWith('pointer')).map(e=>`${e.t.slice(7)} ${e.id} ${e.on} ${e.x},${e.y}`))).slice(-14);
       const s=await p.evaluate(()=>({...__S(),nan:__nan(),box:__game.mode==='play'&&__game.hero.alive?__shipBox():null,lost:document.getElementById('gl').getContext('webgl2').isContextLost(),vis:document.visibilityState,two:__game.edge}));
       for(;errN<q.errs.length;errN++)note('A1 error: '+q.errs[errN].slice(0,120),act);
       if(s.nan.length)note('A1 not a number',s.nan);if(s.lost)note('A1 picture lost',act);
@@ -59,7 +62,7 @@ for(const seed of seeds){
   }catch(e){note('the session broke off: '+e.message.split('\n')[0],null);}
   done++;const names=Object.keys(bad);if(names.length)failed++;
   console.log(`${names.length?'FAIL':'PASS'} A1,A2 session seed ${seed} ${JSON.stringify({actions:n,seconds:Math.round((Date.now()-t0)/1000),did:tally,failures:Object.fromEntries(names.map(k=>[k,bad[k].n]))})}`);
-  for(const k of names){kinds[k]=kinds[k]||[];kinds[k].push(seed);console.log(`#   ${k} (${bad[k].n} times; first at action ${bad[k].first.action} ${JSON.stringify(bad[k].first.x)})\n#   replay: SEED=${seed} node messy_fuzz.mjs ; last 30 actions before it: ${bad[k].last30.join(' | ')}`);}
+  for(const k of names){kinds[k]=kinds[k]||[];kinds[k].push(seed);console.log(`#   ${k} (${bad[k].n} times; first at action ${bad[k].first.action} ${JSON.stringify(bad[k].first.x)})\n#   replay: SEED=${seed} node messy_fuzz.mjs ; screen ${bad[k].first.screen}; last touches: ${bad[k].events.join(' / ')}\n#   last 30 actions before it: ${bad[k].last30.join(' | ')}`);}
   try{await q.ctx.close();}catch(e){}
 }
 console.log(`# ${done} sessions, ${total} actions, ${failed} with failures`);console.log('# by kind '+JSON.stringify(kinds));await b.close();process.exit(failed?1:0);
