@@ -12,7 +12,7 @@ function watch(){
   const A=window.__au={an:[],started:0,ended:0};const oc=AudioNode.prototype.connect,seen=new Map();
   AudioNode.prototype.connect=function(d,...r){if(d instanceof AudioDestinationNode){let a=seen.get(d.context);if(!a){a=d.context.createAnalyser();a.fftSize=2048;oc.call(a,d);seen.set(d.context,a);A.an.push(a);}return oc.call(this,a,...r);}return oc.call(this,d,...r);};
   const st=AudioScheduledSourceNode.prototype.start;AudioScheduledSourceNode.prototype.start=function(...a){A.started++;this.addEventListener('ended',()=>A.ended++);return st.apply(this,a);};
-  window.__audio=()=>A.an.map(a=>{const v=new Float32Array(a.fftSize);a.getFloatTimeDomainData(v);return {state:a.context.state,rms:+Math.sqrt(v.reduce((s,x)=>s+x*x,0)/v.length).toFixed(5)};});
+  window.__audio=()=>A.an.map(a=>{const v=new Float32Array(a.fftSize);a.getFloatTimeDomainData(v);return {state:a.context.state,rms:a.context.state==='running'?+Math.sqrt(v.reduce((s,x)=>s+x*x,0)/v.length).toFixed(5):0};});
   window.__glN={};const G2=WebGL2RenderingContext.prototype;for(const k of ['Buffer','Texture','Framebuffer','Program','VertexArray','Renderbuffer']){const c=G2['create'+k],d=G2['delete'+k];G2['create'+k]=function(...a){__glN[k]=(__glN[k]||0)+1;return c.apply(this,a);};G2['delete'+k]=function(o){if(o)__glN[k]--;return d.call(this,o);};}
   const P=CanvasRenderingContext2D.prototype;window.__hud=null;          // set to [] to record what is drawn on #hud, in CSS pixels of the canvas
   const add=(c,n,pts,label)=>{if(!window.__hud||c.canvas.id!=='hud'||c.globalAlpha<.05)return;const m=c.getTransform(),k=c.canvas.width/(c.canvas.clientWidth||1),q=pts.map(([x,y])=>[(m.a*x+m.c*y+m.e)/k,(m.b*x+m.d*y+m.f)/k]);__hud.push({n,l:Math.min(...q.map(a=>a[0])),t:Math.min(...q.map(a=>a[1])),r:Math.max(...q.map(a=>a[0])),b:Math.max(...q.map(a=>a[1])),text:label});};
@@ -38,9 +38,9 @@ function helpers(){
   // __fly leaves the game held (paused, no panel): a test that flies on from there must let it go
   window.__go=(t,auto)=>{__fly(t,auto);G.paused=false;};
   // staging for checks about fingers alone: the ship is held over the open ground before the canyon, with no enemies, so nothing but a finger can move it
-  window.__quiet=on=>{cancelAnimationFrame(window.__qr);if(!on)return;const at=G.s0+5,hold=()=>{G.scroll=at;G.encI=99;G.fo.length=0;window.__qr=requestAnimationFrame(hold);};hold();};
+  window.__quiet=on=>{cancelAnimationFrame(window.__qr);window.__qat=null;if(!on)return;const at=window.__qat=G.s0+5,hold=()=>{G.scroll=at;G.encI=99;G.fo.length=0;window.__qr=requestAnimationFrame(hold);};hold();};
   // game time without drawing, the camera moved after every step as a drawn frame would
-  window.__adv=(sec,fn)=>{const n=Math.round(sec*60);for(let i=0;i<n;i++){if(G.paused||G.mode!=='play')break;__simSkip(1/60-1e-7,1/60);__aimCam();if(fn&&fn(i)===false)break;}return __S();};
+  window.__adv=(sec,fn)=>{const n=Math.round(sec*60);for(let i=0;i<n;i++){if(G.paused||G.mode!=='play')break;__simSkip(1/60-1e-7,1/60);if(window.__qat!==null&&window.__qat!==undefined){G.scroll=window.__qat;G.encI=99;G.fo.length=0;}__aimCam();if(fn&&fn(i)===false)break;}return __S();};
 }
 export async function open(browser,o={}){
   const ctx=await browser.createBrowserContext(),p=await ctx.newPage(),errs=[];
@@ -64,7 +64,7 @@ export async function open(browser,o={}){
     raw(x,y){const a=c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:70,x,y}]}),b=c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[{id:70,x,y}]});return Promise.all([a,b]).catch(()=>{});},
     async tap(x,y,id=90){await hand.down(id,x,y);await hand.up(id);} };
   const centre=sel=>p.evaluate(sel=>{const e=document.querySelector(sel);if(!e||!__shown(e))return null;const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];},sel);
-  const tap=async(sel,id=90)=>{const q=await centre(sel);if(!q)throw new Error('not on screen: '+sel);await hand.tap(q[0],q[1],id);await wait(120);return q;};
+  const tap=async(sel,id=90)=>{const q=await centre(sel);if(!q)throw new Error('not on screen: '+sel+' '+JSON.stringify(await p.evaluate(()=>[__S(),__shown('paused'),__shown('end'),__events().slice(-6).map(e=>e.t+':'+e.on)])).replace(/"/g,''));await hand.tap(q[0],q[1],id);await wait(120);return q;};
   const S=()=>p.evaluate(()=>__S()),adv=sec=>p.evaluate(s=>__adv(s),sec);
   // another tab in front, as when another app is opened: the page really gets visibilitychange
   let other=null;const hide=async()=>{other=await ctx.newPage();await other.goto('about:blank');await other.bringToFront();await wait(400);},show=async()=>{await p.bringToFront();if(other){await other.close();other=null;}await wait(400);};
