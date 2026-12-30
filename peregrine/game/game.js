@@ -174,7 +174,7 @@ function fbm2(x,y){return vn(x,y)*.55+vn(x*2.1+5.3,y*2.1+1.7)*.30+vn(x*4.3+2.2,y
 const PINCH=[2050,3150,3720];                                   // where the walls close in
 // D: how deep we are (0 mare, 1 canyon).  c: where the middle of the floor is.  w: half the floor's width.
 // The chase level is a second, much bigger canyon built to the size of the ship (13.2 m across): a floor about 105 m wide, walls about 85 m high.  G.big says which is in the strip.
-const PINCH2=[2050,3300,3820];
+const PINCH2=[2050,3300,3420];                                  // the third was at 3820, where it kept the first big flight hanging behind you for four seconds with no room to attack
 // MOCK-UP ONLY, off: taller canyons for the board of 29 December.  0 is the canyon in the build.  Set by window.__canyon(n) (peregrine/mocks/canyon_options.mjs) and by nothing else.
 // 1: walls about 135 m, same floor.  2: walls about 150 m, the floor cut to about 62 m, fallen beds heaped along both sides.  Not cleared for the enemies' paths, and in 2 not for the gates.
 let CANYON=0;
@@ -221,7 +221,9 @@ const SMALL=STACKS.map(k=>k.slice()),BIG=[
   [3690,27,[['c',0,0,27,200,0],['b',4,-16,14,55,0]]],
   [4060,8,[['a',-8,3,24,75,0],['c',12,0,25,176,0]]],
   [4260,-26,[['e',0,0,29,200,0],['d',17,-10,12,25,0]]],
-  [4560,18,[['d',0,0,28,-15,0],['a',-16,7,17,40,0],['b',3,-17,15,100,0]]]];
+  [4560,18,[['d',0,0,28,-15,0],['a',-16,7,17,40,0],['b',3,-17,15,100,0]]],
+  [5010,-44,[['a',0,0,27,30,0],['c',13,-6,16,120,0]]],
+  [5330,40,[['d',0,0,26,65,0],['b',-14,5,14,10,0]]]];
 for(const g of GATES){g.len=31;g.x=bigCanyon(g.s).c+g.off;BIG.push([g.s,g.off,[['l',0,0,30,g.yaw,0],['r',0,0,30,g.yaw,0]]]);}
 function setWorld(big){ if(G.big===big&&TRK.H)return;G.big=big;STACKS.length=0;for(const k of big?BIG:SMALL)STACKS.push(big?[k[0],k[1],14,20,0,0,0,undefined,-9,undefined,k[2]]:k.slice(0,4));CQ.clear();TRK.dirty=true; }      // two worlds, one strip: the next buildTrack() makes the other one
 // The big canyon's own ground: a V, not a slot.  Rubble lies against each side at 32 to 35 degrees; near the top the lava beds it fell from stand out as two broken ledges,
@@ -273,16 +275,17 @@ function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();let a=20261;const 
   for(const k of STACKS){ k[7]=canyonAt(k[0]).c+k[1];groupUp(k);const n=GATES.some(g=>g.s===k[0])?14:26;
     for(let i=0;i<n;i++){ const an=r()*6.283,d=k[2]*(.75+.75*r()*r()+.1),z=.7+2.6*r()*r()*r(),x=k[7]+d*Math.cos(an),s=k[0]+d*Math.sin(an);if(!gate(x,s,z))setBlock(pick('abe'),x,s,z,r()*360); } }                                   // what broke off as it landed
   for(let i=0;i<46;i++){ const s=60+r()*1000,x=(r()*2-1)*150,z=1.2+6*r()*r()*r();if(!gate(x,s,z))setBlock(pick('abde'),x,s,z,r()*360); }                                                            // the open plain
-  for(let s=930;s<5000;s+=4)for(const sd of [0,1]){ const q=canyonAt(s);if(q.D<.12)continue;const sg=sd?1:-1,W=wallShape(40,s,sd),X=e=>q.c+sg*(q.w+e),dn=smooth(0,.6,q.D),put=(e,z,kit,o)=>{const x=X(e),y=s+4*r();if(Math.abs(x)<250&&!gate(x,y,z))setBlock(kit,x,y,z,r()*360,o);};
+  for(const [S0,S1] of [[930,5000],[5000,6000]]){                                                             // the added end of the level is strewn after the rest, so the first 5000 m keep every stone
+  for(let s=S0;s<S1;s+=4)for(const sd of [0,1]){ const q=canyonAt(s);if(q.D<.12)continue;const sg=sd?1:-1,W=wallShape(40,s,sd),X=e=>q.c+sg*(q.w+e),dn=smooth(0,.6,q.D),put=(e,z,kit,o)=>{const x=X(e),y=s+4*r();if(Math.abs(x)<250&&!gate(x,y,z))setBlock(kit,x,y,z,r()*360,o);};
     if(r()<.95*dn)put(-15+22*r(),.6+1.5*r()*r(),pick('abe'));                                                                                                                                           // small rubble along the foot
     if(r()<.55*dn){const z=2.2+11*r()*r()*r();put(-12+W.e1*.9*Math.sqrt(r()),z,pick('aabcdee'));}                                                                                                     // blocks lying on the slope and at its foot
     if(r()<.06*dn)put(-6+30*r(),9+8*r(),pick('aabcde'));                                                                                                                                                // the big ones came furthest
     if(r()<.30*dn)put(W.e1-3-20*r()*r(),2+6*r()*r(),pick('abde'));                                                                                                                                      // thicker just under the ledges they came from
     if(r()<.035*dn)put(-q.w*(.25+.7*r()),1.6+4.2*r()*r(),pick('abde')); }                                                                                                                              // a few rolled right out on the floor
-  for(const sd of [0,1])for(const lv of [1,2]){ let s=1000+sd*5;while(s<4990){ const q=canyonAt(s),size=12+11*r()*r()+2*r();if(q.D>.35&&r()<.84){ const W=wallShape(40,s,sd),e=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,sg=sd?1:-1,x=q.c+sg*(q.w+e+size*.16+2*r()),kit=pick('ffabbd'),T={f:.55,a:.58,b:.34,d:.62}[kit];
+  for(const sd of [0,1])for(const lv of [1,2]){ let s=Math.max(1000,S0)+sd*5;while(s<S1-10){ const q=canyonAt(s),size=12+11*r()*r()+2*r();if(q.D>.35&&r()<.84){ const W=wallShape(40,s,sd),e=lv===1?W.e1:W.e2,top=(lv===1?W.z1:W.z2)*q.D,sg=sd?1:-1,x=q.c+sg*(q.w+e+size*.16+2*r()),kit=pick('ffabbd'),T={f:.55,a:.58,b:.34,d:.62}[kit];
         const c1=canyonAt(s-6),c2=canyonAt(s+6),along=Math.atan2(12,(c2.c+sg*c2.w)-(c1.c+sg*c1.w))*57.3;                                                                                              // the broken ends of the beds: the kit's outcrop laid along the ledge
         if(Math.abs(x)<248)setBlock(kit,x,s,size,along+(sd?0:180)+(r()-.5)*26,{lean:0,z:top-size*T+(3.2*r()-.6)*q.D,tilt:[(r()-.5)*.08,(r()-.5)*.08]}); }
-      s+=size*(.66+.62*r()*r()); } }
+      s+=size*(.66+.62*r()*r()); } } }
   if(CANYON===2)for(let s=1100;s<4500;s+=15+9*r())for(const sg of [-1,1]){ const q=canyonAt(s),y=s+6*r();if(q.D<.4)continue;const put=(e,z,kit)=>{const x=q.c+sg*(q.w+e);if(!gate(x,y,z))setBlock(kit,x,y,z,r()*360);};     // mock-up only: giant blocks crowding the sides
     put(1+7*r(),17+13*r(),pick('aabcd'));if(r()<.7)put(-7+5*r(),5+6*r(),pick('abde'));if(r()<.5)put(15+6*r(),14+12*r(),pick('abd')); }
   ROCKS.list.sort((p,q)=>p.s-q.s); }
@@ -595,7 +598,7 @@ function bot(dt){ const h=G.hero;let tx=h.tx,best=1e9;
 // ------------------------------------------------------------------ the chase flight
 // The ship holds its place ahead of the camera.  a is its height above the lie of the land (baseAt), z its height in the world.
 // The thumb moves a target (tx, ta); the ship banks and noses toward it.  On its side (G.edge) nothing holds it up.
-const XL=150,LEVEL=4900,VX=42,ceilAt=s=>62+43*smooth(1000,1500,s);                                   // furthest from the middle of the strip, length of the level, fastest sideways m/s, ceiling (about 15 m above the rim)
+const XL=150,LEVEL=5480,VX=42,ceilAt=s=>62+43*smooth(1000,1500,s);                                   // furthest from the middle of the strip, length of the level, fastest sideways m/s, ceiling (about 15 m above the rim)
 // The height the ship keeps by itself.  The Moon's small lumps are several metres high and a few metres long; at 72 m/s, riding each one threw the craft up and down at 35 m/s
 // (the wobble of 29 December).  So it rides a line averaged over about 150 m of ground, worked out once for the level, and the cushion in flyMove keeps it off the ridges.
 const RIDE={s0:null,h:null,m:2,o:-400};
@@ -702,7 +705,7 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
   if(h.alive){ if(G.auto)botFly(dt);
     const n=Math.max(1,Math.ceil(SCROLL*dt/.6));for(let i=1;i<=n&&h.alive;i++){const si=s-SCROLL*dt*(1-i/n);flyMove(dt/n,si);contacts(si);}               // steps of 0.6 m at most
     if(h.alive){ shipPose();groundSense(dt,s);flyGuns(dt);flyRocks();vents(dt);
-      cue(s>GATES[1].s-290&&s<4350?'fight':canyonAt(s).D>.4?'canyon':'open');
+      cue(s>GATES[1].s-290&&s<LEVEL-200?'fight':canyonAt(s).D>.4?'canyon':'open');
       for(const g of GATES){ const d=g.s-g.len/2-s;
         if(!g.said&&d<290){g.said=1;G.hint={g,t:0};Snd.warn();}
         if(g.said&&!g.done&&s>g.s){g.done=1;if(Math.abs(h.x-g.x)<6&&h.a<g.h-10&&Math.abs(h.roll)>55){G.score+=1000;pop(h.x,h.y,h.z+5,'THREADED +1000',true);Snd.pick();}} } } }
@@ -750,17 +753,26 @@ function botFly(dt){ const h=G.hero,s=TS();let g=null;for(const q of GATES)if(s>
 // The brain (foeBrain) only asks for a pull and a speed.  The craft must first roll its back toward the pull, at a limited rate, and only then does the
 // path bend; the nose follows the path.  So bank, belly and inversion come from the flying and nothing is posed.
 // Bank is what 1 g of lift would need: tan(bank) = sideways pull / (9.8 + upward pull).  Moves and sizes: ../reference/air-combat.md
-const FOE3={vmin:100,vmax:120,g6:59,roll:4.2,rollA:26,r:5.4,hp:10,lag:.35,gun:300,mesh:'scout',col:[1,.50,.10]};             // m/s, m/s, 6 g in m/s2, 240 degrees/s, rad/s2, hit sphere m, hit points, how old the picture is that it aims at (s), round speed m/s
-const ENC=[{s:2685,kind:'pass'},{s:4140,kind:'drop'}];                 // where the two flights are met: both in the long stretch after the second narrow gap
+const FOE3={vmin:100,vmax:120,vdive:138,g6:59,roll:4.2,rollA:26,r:5.4,hp:10,lag:.35,gun:300,mesh:'scout',col:[1,.50,.10]};             // m/s, m/s, 6 g in m/s2, 240 degrees/s, rad/s2, hit sphere m, hit points, how old the picture is that it aims at (s), round speed m/s
+// The timetable.  s: metres along where a flight appears; by: past here it is not sent at all.  It also waits until the flight before has broken off, so two never attack together.
+//   buzz  two, head-on: guns, then up and out over the rim before you can turn    low  two, down the canyon close to the floor, crossing over each other
+//   drop  three from above the rim: a split-S onto you                            pass three head-on, an Immelmann behind you, then gun runs one at a time
+//   rear  two that come over the rim behind you and dive: gun runs again
+// 'pass' and 'rear' need room to break, so they are kept to the long stretches after the second gap.  Each gap has a quiet beat before it.
+const ENC=[{s:200,by:260,kind:'buzz'},{s:1165,by:1300,kind:'low'},{s:1545,by:1580,kind:'drop'},{s:2690,by:2800,kind:'pass'},{s:4390,by:4640,kind:'rear'}];
+const FLIGHTS={buzz:[1,2],low:[1,2],drop:[0,1,2],pass:[0,1,2],rear:[1,2]},DONE={leave:1,away:1,up:1};                                        // the places in the formation each kind fills; the moves in which a scout is only going home
 const v3={dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],mul:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],len:a=>Math.hypot(a[0],a[1],a[2]),
   unit:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}};
-function foeFlight(kind){ const s=TS();G.enc=(G.enc||0)+1;
-  for(let i=0;i<3;i++){ const e={kind,slot:i,side:i===1?-1:1,st:kind==='pass'?'in':'wait',t:0,T:0,hp:FOE3.hp,flash:0,rr:0,a:[0,0,0],shots:0,gun:0,sun:1,X:null,plan:0,vt:100,ph:i*2.1};
-    if(kind==='pass'){ e.s=s+555+i*88;const q=canyonAt(e.s);e.x=q.c+[0,-15,15][i];e.z=relief(q.c,e.s)+34+i*3;e.v=[0,-110,0];e.vt=110; }
-    else { e.s=s+640+i*48;const q=canyonAt(e.s+130);e.x=q.c+[0,-20,20][i];e.z=relief(q.c,e.s)+290+i*4;e.v=[0,85,0];e.vt=85; }
-    e.u=[0,0,1];G.fo.push(e); }
-  caption(kind==='pass'?'ahead':'high'); }
-const CAPT={ahead:['BANDITS AHEAD','Three scouts, head-on',[1,.62,.25]],behind:['BEHIND YOU: BREAK','Swing hard to one side before they fire',[1,.36,.28]],shot:['IT OVERSHOT','It is in front of you now: shoot',[.47,1,.67]],high:['BANDITS HIGH','They roll over and pull down at you',[1,.62,.25]],turn:['THEY ARE TURNING','Half a loop up, then a half roll: an Immelmann',[1,.62,.25]]};
+function foeFlight(kind){ const s=TS(),SL=FLIGHTS[kind];G.enc=(G.enc||0)+1;
+  SL.forEach((i,j)=>{ const e={kind,slot:i,fl:G.enc,side:i===1?-1:1,st:kind==='drop'?'wait':kind==='rear'?'dive':'in',t:0,T:0,hp:FOE3.hp,flash:0,rr:0,a:[0,0,0],shots:0,gun:0,sun:1,X:null,plan:0,vt:100,ph:i*2.1},put=(ds,x,z,v)=>{e.s=s+ds;const q=canyonAt(e.s+(kind==='drop'?130:0));e.x=q.c+x;e.z=relief(q.c,e.s)+z;e.v=[0,v,0];e.vt=Math.abs(v);};
+    if(kind==='pass')put(555+j*88,[0,-15,15][i],34+i*3,-110);
+    else if(kind==='buzz')put(640+j*95,[0,-13,13][i],36+j*4,-110);
+    else if(kind==='low')put(760+j*46,[0,-14,14][i],20+j*5,-108);
+    else if(kind==='rear')put(-235-j*70,[0,-22,22][i],150+j*12,118);
+    else put(640+j*48,[0,-20,20][i],290+j*4,85);
+    e.u=[0,0,1];G.fo.push(e); });
+  caption({pass:'ahead',buzz:'first',low:'low',drop:'high',rear:'six'}[kind]); }
+const CAPT={first:['BANDITS AHEAD','Two scouts, head-on',[1,.62,.25]],low:['BANDITS LOW','Two, weaving down the canyon at you',[1,.62,.25]],six:['BANDITS BEHIND','Over the rim and diving: watch the red marks',[1,.36,.28]],ahead:['BANDITS AHEAD','Three scouts, head-on',[1,.62,.25]],behind:['BEHIND YOU: BREAK','Swing hard to one side before they fire',[1,.36,.28]],shot:['IT OVERSHOT','It is in front of you now: shoot',[.47,1,.67]],high:['BANDITS HIGH','They roll over and pull down at you',[1,.62,.25]],turn:['THEY ARE TURNING','Half a loop up, then a half roll: an Immelmann',[1,.62,.25]]};
 function caption(k,dur){ if(k!=='behind'&&G.told['c_'+k])return;const first=!G.told['c_'+k];G.told['c_'+k]=1;G.cap={k,t:0,dur:dur||(first?2.6:1.5),first}; }
 // The nearest clear lane to the one it wants, from where it is to 235 m on.  dir: which way it flies along the canyon.
 function foeLane(e,want,z1,dir){ const m=e.v[0]/Math.max(30,Math.abs(e.v[1])),L0=45,xs=e.x+m*L0;                                                                            // m: the way it is already sliding, which it cannot undo until it has rolled, about 45 m on
@@ -789,20 +801,26 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
   if(e.st==='wait'){ if(e.t>.55+e.slot*.28)to('roll');return [0,0,0]; }
   if(e.st==='roll'){ e.vt=85;e.up3=[0,0,-1];if(e.u[2]<-.985){to('pull');e.R=(e.z-(h.z+7+e.slot*3))/2;}return [0,0,0]; }                                              // split-S, entered slow (85 m/s) so that it stays tight: onto its back first
   if(e.st==='pull'){ if(e.v[1]<0&&e.v[2]>-9){to('in');}return foeLoop(e,Math.min(FOE3.g6,v3.dot(e.v,e.v)/e.R),canyonAt(e.s-60).c+[0,-15,15][e.slot]); }                                         // then the half loop down, sized to end at the player's height
+  if(e.st==='in'&&e.kind==='low'){ e.vt=108;const g=relief(e.x,e.s),near=clamp((330+d)/150,0,1),c=canyonAt(e.s-60).c,w=c+e.side*15*Math.cos(e.T*2.3),wx=w+(h.x+(e.slot===1?-17:17)-w)*near;      // the two cross over each other, low, then split to go by on either side
+    if(live&&!e.shots&&-d<330&&-d>120){e.gun=4;e.rt=0;}
+    if(-d<70)to('leave');
+    const room=e.X==null||Math.abs(e.X-h.x)>=14||-d>240;return foeGo(e,wx,room?g+17+e.slot*3+(Math.max(h.z,g+17)-g-17)*near:h.z+16,-1,.3); }
+  if(e.st==='up'){ if(d>190||e.z>relief(e.x,e.s)+240)e.gone=1;return e.v[2]<.86*v3.len(e.v)?foeLoop(e,FOE3.g6,e.x+e.side*60):[0,0,0]; }                                                              // straight up and out over the rim, showing you its back and then its engines
   if(e.st==='in'){ e.vt=e.kind==='pass'?112:110;const near=clamp((420+d)/160,0,1),q=canyonAt(e.s-60),off=[3,-16,16][e.slot],zo=[3,1,4][e.slot];
     let wx=q.c+[0,-15,15][e.slot]+(h.x+off-q.c-[0,-15,15][e.slot])*near,wz=h.z+zo;
-    if((e.slot||e.kind==='drop')&&-d<270&&(e.X!=null&&Math.abs(e.X-h.x)<14||Math.abs(e.x+e.v[0]*.4-h.x)<14))wz=h.z+16;                                                                                      // no room beside the ship: over it
-    if(live&&!e.shots&&-d<(e.kind==='pass'?330:215)&&-d>90){e.gun=4;e.rt=0;}
+    if((e.slot||e.kind==='drop')&&e.kind!=='buzz'&&-d<270&&(e.X!=null&&Math.abs(e.X-h.x)<14||Math.abs(e.x+e.v[0]*.4-h.x)<14))wz=h.z+16;                                                                                      // no room beside the ship: over it
+    if(live&&!e.shots&&-d<(e.kind==='drop'?215:340)&&-d>90){e.gun=4;e.rt=0;}
     if(e.kind==='pass'&&-d<[92,55,40][e.slot]&&(d>70||foeUpClear(e))){to('loop');e.vt=100;if(e.slot===0)caption('turn');}
+    if(e.kind==='buzz'&&-d<[0,215,120][e.slot]&&foeUpClear(e)){to('up');e.vt=FOE3.vmin;}
     if(e.kind==='drop'&&-d<[112,92,92][e.slot])to('leave');
     return foeGo(e,wx,wz,-1); }
   if(e.st==='leave'){ if(d>190)e.gone=1;return foeGo(e,Math.abs(e.x-h.x)<15&&d<0?h.x+(e.x<h.x?-17:17):e.x,e.z+60,-1); }
   if(e.st==='loop'){ if(e.v[1]>0&&e.v[2]<4)to('rollout');return foeLoop(e,FOE3.g6,e.z<relief(e.x,e.s)+95?e.x+e.v[0]*.5:canyonAt(e.s).c); }                                                                           // Immelmann: a steady 6 g half loop; it comes off the pull on its back
-  if(e.st==='rollout'){ e.vt=FOE3.vmax;e.up3=[0,0,1];if(e.u[2]>.9)to('dive');return [0,0,0]; }                                                                 // the half roll that finishes it: right way up, heading reversed, about 340 m higher
+  if(e.st==='rollout'){ e.vt=FOE3.vdive;e.up3=[0,0,1];if(e.u[2]>.9)to('dive');return [0,0,0]; }                                                                 // the half roll that finishes it: right way up, heading reversed, about 340 m higher
   const p=lagged(.25),off=e.side*(e.slot?13:-13);
-  if(e.st==='dive'){ const tight=Math.min(canyonAt(s+50).w,canyonAt(s+100).w,canyonAt(s+150).w)<40,turn=G.fo.some(o=>o.warn)||G.t-(G.gunT||-9)<.75,wait=tight||turn;e.vt=wait&&d<230?(d<165?74:FOE3.vmin):FOE3.vmax;                                                             // no run where the walls leave you no room to break: it hangs back, at your speed, until you are through. And one at a time
+  if(e.st==='dive'){ const tight=Math.min(canyonAt(s+50).w,canyonAt(s+100).w,canyonAt(s+150).w)<40,turn=G.fo.some(o=>o.warn)||G.t-(G.gunT||-9)<.75,wait=tight||turn;e.vt=wait&&d<230?(d<165?74:FOE3.vmin):d>190?FOE3.vdive:FOE3.vmax;                                                             // no run where the walls leave you no room to break: it hangs back, at your speed, until you are through. And one at a time
     const zz=h.z+12+.36*Math.max(0,d-70);
-    if(live&&e.t>.6&&d<180&&!wait&&(e.z-h.z<190||d<115)){to('gun');e.warn=1;Snd.lock();caption('behind');}
+    if(live&&e.t>.6&&d<180&&!wait&&e.z-h.z<.85*d){to('gun');e.warn=1;Snd.lock();caption('behind');}
     const dz=clamp(zz-e.z,-72,40);return d>300||e.z>110?foeSteer(e,[p[1],e.s+100,e.z+dz],.5):foeGo(e,p[1],e.z+dz,1); }
   if(e.st==='gun'){ const lx=lagged(FOE3.lag)[1];e.ax=e.ax==null?lx:e.ax+clamp(lx-e.ax,-12*dt,12*dt);                                                 // its guns swing after you at 12 m/s across, no faster: a drift is followed, a break (42 m/s) leaves them behind
     if(e.t>.7&&!e.fired){e.fired=1;G.gunT=G.t;e.gun=5;e.rt=0;e.shots=0;}if(e.t>1.15){e.warn=0;to('over');}
@@ -816,7 +834,7 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
     return over?foeSteer(e,[e.x+e.side*90,e.s+80,e.z+50],.6):foeGo(e,canyonAt(e.s+90).c,e.z+85,1,.45); }
   return [0,0,0]; }
 function foeStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);let f=v3.unit(e.v),a=foeBrain(e,dt),al=v3.dot(a,f);a=v3.sub(a,v3.mul(f,al));let m=v3.len(a);if(m>FOE3.g6){a=v3.mul(a,FOE3.g6/m);m=FOE3.g6;}
-  const turn=e.st==='loop'||e.st==='pull';let ud=turn?a:e.up3||v3.add(a,[0,0,9.8]);ud=v3.sub(ud,v3.mul(f,v3.dot(ud,f)));const ul=v3.len(ud);ud=ul>.5?v3.mul(ud,1/ul):e.u;
+  const turn=e.st==='loop'||e.st==='pull'||e.st==='up';let ud=turn?a:e.up3||v3.add(a,[0,0,9.8]);ud=v3.sub(ud,v3.mul(f,v3.dot(ud,f)));const ul=v3.len(ud);ud=ul>.5?v3.mul(ud,1/ul):e.u;
   let phi=Math.atan2(v3.dot(f,v3.cross(e.u,ud)),v3.dot(e.u,ud));if(Math.abs(phi)>2.95)phi=Math.abs(phi)*e.side;                                             // right on its back: it always rolls out its own way
   const want=clamp(phi*8,-FOE3.roll,FOE3.roll);e.rr+=clamp(want-e.rr,-FOE3.rollA*dt,FOE3.rollA*dt);
   const c=Math.cos(e.rr*dt),n=Math.sin(e.rr*dt),r=v3.cross(f,e.u);e.u=v3.add(v3.mul(e.u,c),v3.mul(r,n));
@@ -830,7 +848,7 @@ function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;  
 function foeDown(e){ const y=e.s-TS();G.kills++;G.mult=Math.min(8,G.mult+1);G.comboT=2.2;const pts=150*G.mult;G.score+=pts;pop(e.x,y,e.z+4,'+'+pts);boom(e.x,y,e.z,1.5);Snd.boom(false);G.shake=Math.max(G.shake,.12); }
 function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);if(G.comboT>0&&(G.comboT-=dt)<=0)G.mult=1;if(G.cap&&(G.cap.t+=dt)>G.cap.dur)G.cap=null;
   G.hist.push([G.t,h.x,h.z]);if(G.hist.length>60)G.hist.shift();
-  while(h.alive&&G.encI<ENC.length&&s>ENC[G.encI].s)foeFlight(ENC[G.encI++].kind);
+  if(h.alive&&G.encI<ENC.length&&s>ENC[G.encI].s){ if(s>ENC[G.encI].by)G.encI++;else if(G.fo.every(e=>DONE[e.st]))foeFlight(ENC[G.encI++].kind); }
   for(let i=G.fo.length-1;i>=0;i--){ const e=G.fo[i];foeStep(e,dt/2);foeStep(e,dt/2);
     if(h.alive&&e.hp>0&&Math.hypot(e.x-h.x,e.s-s,(e.z-h.z)*1.4)<8){e.hp=0;flyHurt('you flew into a scout',['H',h.x,3,h.z]);}
     if(e.hp<=0){foeDown(e);G.fo.splice(i,1);}else if(e.gone)G.fo.splice(i,1); }
