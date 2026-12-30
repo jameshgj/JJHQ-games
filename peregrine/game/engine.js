@@ -719,7 +719,8 @@ function create(canvas,opt){
   // for tests.  #nan or window.__forceNaN = 1 writes NaN over the engine throats, past every guard in that shader; 'inf' writes infinity; 'zero' writes black (what a guarded NaN should look like)
   const badBits=()=>{const f=window.__forceNaN===undefined?/nan/.test(location.hash):window.__forceNaN;return !f?0:f==='zero'?1:f==='inf'?0x7F800000:0x7FC00000;};
   const dbg={seed:null,after:null,off(names){OFF.clear();for(const n of names||[])OFF.add(n);cutLevels();dirty=true;RK.mapAt=null;},redo(what){if(what!=='sun')RK.at=R2.at=null;if(what!=='pick')RK.mapAt=null;},
-    scene(){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,F.flat.f);const a=new Float32Array(FW*FH*4);if(hdr)gl.readPixels(0,0,FW,FH,gl.RGBA,gl.FLOAT,a);else{const b=new Uint8Array(FW*FH*4);gl.readPixels(0,0,FW,FH,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let i=0;i<b.length;i++)a[i]=b[i]/255;}
+    mirror(){ return R2.f?this.scene(R2.f.f,R2.w,R2.h):null; },                                    // the same for the rear view
+    scene(f=F.flat.f,FW=canvas.width,FH=canvas.height){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,f);const a=new Float32Array(FW*FH*4);if(hdr)gl.readPixels(0,0,FW,FH,gl.RGBA,gl.FLOAT,a);else{const b=new Uint8Array(FW*FH*4);gl.readPixels(0,0,FW,FH,gl.RGBA,gl.UNSIGNED_BYTE,b);for(let i=0;i<b.length;i++)a[i]=b[i]/255;}
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER,null);return {w:FW,h:FH,a}; } };   // the HDR scene of the last frame, after the resolve, as floats
   function frame(S){
     const exp=S.exposure||2.45;
