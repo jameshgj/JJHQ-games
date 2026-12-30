@@ -681,7 +681,7 @@ function create(canvas,opt){
   function rockPick(cs,P){ if(P.at&&Math.abs(cs-P.at[0])<14&&Math.abs(cam.x-P.at[1])<9&&Math.abs(cam.h-P.at[2])<30&&Math.abs(cam.yaw-P.at[3])<.04)return;P.at=[cs,cam.x,cam.h,cam.yaw];
     const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
     for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
-      {const q=o.size*px/d;o.lod=q>64?0:q>20?1:2;}out.push(o); }
+      {const q=o.size*px/d;o.lod=q>90?0:q>28?1:2;}out.push(o); }
     const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.picked=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
   function rockSun(cs){ const n=tune.craft>256?2048:1024;if(RK.map&&RK.map.n!==n){gl.deleteTexture(RK.map.t);gl.deleteFramebuffer(RK.map.f);RK.map=RK.mapAt=null;}
