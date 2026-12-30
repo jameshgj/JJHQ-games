@@ -8,8 +8,8 @@ await p.goto(/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE+(process.env.CANYO
 if(process.env.TRY)await p.evaluate(process.env.TRY);
 const seeds=li('SEEDS','1,2,3').map(Number),f1=v=>v.toFixed(1).padStart(7);
 for(const guns of li('MODES','always,lock'))for(const who of li('WHO','casual,skilled,noaim')){ const R=[];for(const seed of seeds)R.push(await p.evaluate(o=>__aimTable(o),{seed,guns,casual:who!=='skilled',noaim:who==='noaim'}));
-  console.log('\n'+who+' thumb, guns '+guns.toUpperCase()+': down '+R.map(r=>r.scouts).join(' ')+' of 12, hits taken '+R.map(r=>r.took).join(' ')+', only behind '+R.map(r=>r.onlyBehind).join(' ')+' s, '+R.map(r=>r.finished?'finished':'LOST at '+r.at+' '+r.why).join(', '));
+  console.log('\n'+who+' thumb, guns '+guns.toUpperCase()+': down '+R.map(r=>r.scouts).join(' ')+' of '+R.map(r=>r.sent).join(' ')+', hits taken '+R.map(r=>r.took).join(' ')+', nothing to shoot at '+R.map(r=>r.empty).join(' ')+' s, only behind '+R.map(r=>r.onlyBehind).join(' ')+' s, '+R.map(r=>r.finished?'finished':'LOST at '+r.at+' '+r.why).join(', '));
   console.log('            '+['front s','zone s','lock s','behind s','bolts','hits','down','took'].map(v=>v.padStart(8)).join(''));
-  const T={};for(const k of ['buzz','low','drop','pass','rear']){const m=q=>R.reduce((a,r)=>a+(r.en[k]?r.en[k][q]:0),0)/R.length,n=Math.max(...R.map(r=>r.en[k]?r.en[k].n:0));console.log((k+' ('+n+')').padEnd(12)+['front','zone','locked','behind','bolts','hits','down','took'].map(q=>{const v=m(q);T[q]=(T[q]||0)+v;return v.toFixed(1).padStart(8);}).join(''));}
+  const T={};for(const k of [...new Set(R.flatMap(r=>Object.keys(r.en)))]){const m=q=>R.reduce((a,r)=>a+(r.en[k]?r.en[k][q]:0),0)/R.length,n=Math.max(...R.map(r=>r.en[k]?r.en[k].n:0));console.log((k+' ('+n+')').padEnd(12)+['front','zone','locked','behind','bolts','hits','down','took'].map(q=>{const v=m(q);T[q]=(T[q]||0)+v;return v.toFixed(1).padStart(8);}).join(''));}
   console.log('all'.padEnd(12)+['front','zone','locked','behind','bolts','hits','down','took'].map(q=>T[q].toFixed(1).padStart(8)).join(''));if(process.env.DMG)R.forEach(r=>console.log(JSON.stringify(r.dmg))); }
 await b.close();
