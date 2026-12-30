@@ -18,7 +18,7 @@ Study by the game chat on 2026-12-30, after James flew round 4 and said: "Very h
 
 ## 3. The enemy is put where it can be hit
 
-- Yu Suzuki on After Burner: a head-on fight with a real fighter would be over too fast to hit anything, so the enemy planes fly ahead of the player, going the same way, and come forward only once locked; the game has more than a hundred planes and, in his words, "not a bit of simulation" [9].
+- Yu Suzuki on After Burner: a head-on fight with a real fighter would be over too fast to hit anything, so the enemy planes are held out in front of the player (he says they "fly backwards") and come forward only once locked; the game has more than a hundred planes and, in his words, "not a bit of simulation" [9].
 - Air Twister: enemies arrive in formations; their shots take two to three seconds to arrive and are announced by sound [11].
 - Wild Blue Skies (2020s, with a programmer of the first Star Fox): waves are built by layering simple behaviours; cutting the view distance stopped enemies appearing from nowhere and players aiming farther than they could see [14].
 - Star Fox 64 asks for 150 hits in its first level for a medal [5].
