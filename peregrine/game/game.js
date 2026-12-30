@@ -310,7 +310,8 @@ function deepRocks(){ let a=90210;const r=()=>{a=Math.imul(a^a>>>15,a|1)+0x6D2B7
     let turn=180;if(!f){const p=canyonAt(t-9),n=canyonAt(t+9);turn=Math.atan2(18,(n.c+sg*n.w)-(p.c+sg*p.w))*57.3+(sd?0:180);}
     if(f)x0=sg*Math.max(sg*x0,33+12*k+size*(long?.86:.62));
     const yaw=turn+(long?(r()-.5)*24:90*((r()*4)|0)+(r()-.5)*36),b=.015+.075*r(),nx=f?0:sg,ns=f?1:0,tl=(r()-.5)*(long?.03:.12);                                              // b: how far it leans back into the wall
-    return setBlock(kit,f?x0:q.c+sg*(q.w+line),f?deepFront(x0)+line:t,size,yaw,{lean:0,lift:1,z:(k?H*k+.9*k:0)-size*(.02+.10*r()),tilt:[nx*b+(f?tl:0),ns*b+(f?0:tl)],set:{nx,ns,to:line,low:tall*(k?.45:.12),e:f?(x,s)=>s-deepFront(x):(x,s)=>{const c=canyonAt(s);return sg*(x-c.c)-c.w;}}});};
+    const zz=(k?H*k+.9*k:0)-size*(.02+.10*r()),ft=zz-.27*size;                                                                                                                                            // ft: how far its foot would be off the floor; a little, and it is let down onto it
+    return setBlock(kit,f?x0:q.c+sg*(q.w+line),f?deepFront(x0)+line:t,size,yaw,{lean:0,lift:1,z:zz-(ft>0&&ft<8?ft+.6:0),tilt:[nx*b+(f?tl:0),ns*b+(f?0:tl)],set:{nx,ns,to:line,low:tall*(k?.45:.12),e:f?(x,s)=>s-deepFront(x):(x,s)=>{const c=canyonAt(s);return sg*(x-c.c)-c.w;}}});};
   for(const sd of [0,1]){
     for(let k=0;k<5;k++){ let s=DEEP.front+8+11*k+9*sd;while(s<6060){ const H=deepTall(s,sd),tall=H*(k<3?.85+.75*r()*r():.95+.35*r()),kit=pick(row[k]),b=one(k,s,sd,false,tall,kit,(k?3:1.5)*r()-(k&&r()<.2?4:0));s+=b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); }                     // the rows
       for(let x=34+13*k*r();x<430;){ const H=deepTall(x+3000,sd),kit=pick(row[k]),b=one(k,sd?x:-x,sd,true,H*(.95+.9*r()*r()),kit,3*r());x=Math.abs(b.x)+b.size*('gh'.includes(kit)?1.22:.90)*(.84+.30*r()); } }                                                                    // the front cliff
