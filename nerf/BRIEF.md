@@ -1,0 +1,22 @@
+# Nerf (Projector Nerf Targets): brief
+
+2026-12-30. Stage: feasibility. A prototype is on `main` in `nerf/`, tile marked "coming soon". No game code changed yet.
+
+## Decided by James
+- Feasibility first, before any building (29 Dec).
+- Targets: "bottles on a wall" at least, with ideally instant feedback on a hit (30 Dec).
+- Agreed test: about 20 real shots filmed at 60 fps in a dim room, HY300-class projector running Whale OS.
+
+## Found
+- The live detector marks the biggest change, not the impact, and rejects many falling darts as shadows. Simulated Elite darts at 60 fps: 66% registered, 26% within 21 cm.
+- Proposed: impact = the frame where the changed area is most compact, within 150 ms of first sight. Same simulation: 100% and 100% (80 shots), 30 fps 99% and 96%. Tuned on that simulation, so a best case. A second reviewer expects about 85% registered and 55% within 20 cm in a real room.
+- Not tested: camera staying live while AirPlay mirrors, auto exposure, projector flicker, player shadows.
+- Lag: an HY300 was measured by a reviewer at almost 200 ms (thesmarthomehookup.com, sub-$100 projectors, 2024). Mirroring adds more. Idea, untried: play the smash from the phone on the sound of the dart landing, picture following.
+- Keep the backdrop pale and still between shots: the camera relies on it.
+
+## Queue
+1. Real clip from James (needs James). Run both methods on it. Go if the new method places 8 in 10 shots.
+2. James's view of `mocks/01-bottles.html` (needs James).
+3. If go: replace the detector, measure real lag, then the bottle level.
+
+`sim/sim.js` is the simulation.
