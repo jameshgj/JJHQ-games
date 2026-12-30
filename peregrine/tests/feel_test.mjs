@@ -15,7 +15,7 @@ await p.evaluate(()=>{
   const PLAN={ mixed:{T:20,at:t=>[60*lin(t,3,6)-55*ramp(t,8,8.35)-70*lin(t,14.8,17.8),45*ramp(t,10.4,10.8)-45*ramp(t,11.3,11.7)],up:[[13.4,14.2]],rest:[[1.2,3],[7.2,8],[9.8,10.4],[13,13.4],[18.9,20]],steady:[[4.1,5.6],[15.9,17.4]]},
     canyon:{T:13.4,at:t=>[45*lin(t,3,6)-45*ramp(t,8,8.35),-40*ramp(t,.1,1)],up:[],rest:[[2,3],[7.2,8],[9.8,13.2]],steady:[[4.1,5.6]]},
     flick:{T:3,at:t=>[150*ramp(t,.5,.65),0],up:[],rest:[],steady:[]} };
-  const proj=(x,y,z)=>{const cp=Math.cos(C.pitch*D),sp=Math.sin(C.pitch*D),cr=Math.cos(C.roll*D),sr=Math.sin(C.roll*D),f=422/Math.tan(C.fov*D/2),a=x-(C.x||0),b=y-C.y,c=z-C.h,F=b*cp+c*sp,u=-b*sp+c*cp;return [195+f*(a*cr+u*sr)/F,422-f*(u*cr-a*sr)/F];};
+  const proj=(x,y,z)=>{const cp=Math.cos(C.pitch*D),sp=Math.sin(C.pitch*D),cr=Math.cos(C.roll*D),sr=Math.sin(C.roll*D),f=422/Math.tan(C.fov*D/2),w=(C.yaw||0)*D,p=x-(C.x||0),q=y-C.y,a=p*Math.cos(w)-q*Math.sin(w),b=p*Math.sin(w)+q*Math.cos(w),c=z-C.h,F=b*cp+c*sp,u=-b*sp+c*cp;return [195+f*(a*cr+u*sr)/F,422-f*(u*cr-a*sr)/F,F];};window.__proj=proj;
   window.__feel=async o=>{ const P=PLAN[o.plan],r=rng(o.seed||7),q=rng(99),ev=[],fr=[];
     // thumb: the plan, a tremor of a pixel or two at 8 to 12 Hz that comes and goes, and a slow creep; coordinates as the screen reports them
     const ph=[0,1,2,3,4,5].map(()=>q()*6.28),amp=o.tremor==null?1:o.tremor,tr=(t,k)=>amp*(.75+.45*Math.sin(t*1.3+ph[k]))*(.8*Math.sin(6.283*8.7*t+ph[k+1])+.6*Math.sin(6.283*11.3*t+ph[k+2]))+amp*.8*Math.sin(t*.9+ph[k+3]),step=o.hz>90?1/3:1,rd=v=>Math.round(v/step)*step;
@@ -26,8 +26,8 @@ await p.evaluate(()=>{
     const out=[];let i=0,home=[210,560],base=[0,0];
     for(const [t,d] of fr){ for(;i<ev.length&&ev[i][0]<=t;i++){ const [et,ty]=ev[i],w=P.at(et);if(ty==='pointerdown'&&et>.1){home=[150,600];base=w;}
         const X=rd(home[0]+w[0]-base[0]+tr(et,0)),Y=rd(home[1]-w[1]+base[1]+tr(et,2));G.paused=false;cv.dispatchEvent(new PointerEvent(ty,{pointerId:5,pointerType:'touch',clientX:X,clientY:Y,bubbles:true,cancelable:true}));G.paused=true; }
-      await __simFrame({w:390,h:844,dt:d,sub:1,scale:.1});if(!h.alive)break;const m=__ship.pose(),s=proj(m.x,m.y,m.z),hz=proj(C.x||0,1e7,C.h);
-      out.push([t,d,h.x,h.a,m.roll,m.pitch,m.yaw,C.roll,C.pitch,C.x,C.h,s[0],s[1],hz[1],m.z,m.z-T.floorH(h.x,T.TS())]); }
+      await __simFrame({w:390,h:844,dt:d,sub:1,scale:.1});if(!h.alive)break;const m=__ship.pose(),s=proj(m.x,m.y,m.z),hw=(C.yaw||0)*D,hz=proj((C.x||0)+1e7*Math.sin(hw),C.y+1e7*Math.cos(hw),C.h);
+      out.push([t,d,h.x,h.a,m.roll,m.pitch,m.yaw,C.roll,C.pitch,C.x,C.h,s[0],s[1],hz[1],m.z,m.z-T.floorH(h.x,T.TS()),C.yaw||0]); }
     return {out,rest:P.rest,steady:P.steady,alive:h.alive,dmg:Object.values(G.parts).some(v=>v)&&G.parts}; }; });
 const run=o=>p.evaluate(o=>window.__feel(o),o);
 const rate=(r,win,c,ch=1)=>{const v=[];for(let i=1;i<r.out.length;i++){const a=r.out[i-1],q=r.out[i];if(win.some(w=>a[0]>=w[0]&&q[0]<=w[1]))v.push(Math.abs(q[c]-a[c])/q[1]);}return v;};
@@ -41,16 +41,17 @@ const W={},keep=(k,v)=>{W[k]=Math.max(W[k]||0,v);};
 const CASES=[];for(const hz of [60,120])for(const fps of [60,120,30,0])CASES.push({hz,fps});for(const [hz,fps] of [[120,60],[120,0]])CASES.push({hz,fps,rock:1,s:1240,a:22,plan:'canyon'});
 const ref={};
 for(const c of CASES){ const r=await run({plan:'mixed',...c});if(!r.alive||r.dmg){console.log('ship hit something',c,r.dmg);ok=false;fail.push('ship hit something');}
-  const R=r.rest,S=r.steady,v=[4,5,6,7].map(k=>rate(r,R,k)),st=[4,7].map(k=>rate(r,S,k)),px=Math.max(max(jump(r,R,11)),max(jump(r,R,12))),hp=max(jump(r,R,13)),spx=Math.max(max(jump(r,S,11)),max(jump(r,S,12)));
+  const R=r.rest,S=r.steady,v=[4,5,6,7].map(k=>rate(r,R,k)),st=[4,7].map(k=>rate(r,S,k)),tw=rate(r,R,16),px=Math.max(max(jump(r,R,11)),max(jump(r,R,12))),hp=max(jump(r,R,13)),spx=Math.max(max(jump(r,S,11)),max(jump(r,S,12)));
   let drift=0;const key=c.hz+(c.rock?'r':'');if(c.fps===60)ref[key]=r;else if(ref[key])for(let t=.5;t<r.out.at(-1)[0]-.3;t+=.1){const a=at(ref[key],t),q=at(r,t);drift=Math.max(drift,Math.hypot(a[0]-q[0],a[1]-q[1]));}
   console.log(`${String(c.hz).padStart(4)}  ${String(c.fps||'mixed').padStart(5)}${c.rock?'*':' '} |     `+v.map(x=>f(rms(x))+'/'+f(max(x),1)).join(' ')+`  ${f(px)}   ${f(hp)}    |      ${f(rms(st[0]))}/${f(max(st[0]),1)} ${f(rms(st[1]))}/${f(max(st[1]),1)} ${f(spx)}  | ${f(drift)}`);
-  ['roll','pitch','yaw','horizon'].forEach((n,i)=>{keep('rest '+n+' rms',rms(v[i]));keep('rest '+n+' worst',max(v[i]));});keep('rest ship px',px);keep('rest horizon px',hp);keep('steady roll rms',rms(st[0]));keep('steady horizon rms',rms(st[1]));keep('steady ship px',spx);keep('drift m',drift); }
+  ['roll','pitch','yaw','horizon'].forEach((n,i)=>{keep('rest '+n+' rms',rms(v[i]));keep('rest '+n+' worst',max(v[i]));});keep('rest turn rms',rms(tw));keep('rest turn worst',max(tw));keep('turn jerk',max(jump(r,[[.6,99]],16)));keep('rest ship px',px);keep('rest horizon px',hp);keep('steady roll rms',rms(st[0]));keep('steady horizon rms',rms(st[1]));keep('steady ship px',spx);keep('drift m',drift); }
 console.log('* past the walls and blocks of the real canyon');
 const arrive=async c=>{const r=await run({plan:'flick',tremor:0,...c}),x0=at(r,.45)[0],x1=at(r,2.95)[0],t=k=>r.out.find(q=>q[0]>.5&&(q[2]-x0)/(x1-x0)>=k)[0]-.5;return {metres:+(x1-x0).toFixed(1),'first 10%':+t(.1).toFixed(3),half:+t(.5).toFixed(3),'90%':+t(.9).toFixed(3),peakBank:Math.round(max(r.out.map(q=>Math.abs(q[4])))),peakRollRate:Math.round(max(rate(r,[[0,3]],4))),overshoot:+(max(r.out.map(q=>q[2]))-x1).toFixed(2)};};
 const F={};for(const fps of [60,120,30])F[fps]=await arrive({hz:120,fps});console.log('a flick of 150 px in 0.15 s, seconds to arrive',JSON.stringify(F));
 // pass marks.  A resting thumb: ship and horizon still to about a degree a second, nothing on the screen jumping by a visible amount (a third of a pixel at phone size)
 for(const n of ['roll','pitch','yaw'])mark('rest '+n+' rms',W['rest '+n+' rms'],1);mark('rest horizon rms',W['rest horizon rms'],.3);for(const n of ['roll','pitch','yaw'])mark('rest '+n+' worst',W['rest '+n+' worst'],3);mark('rest horizon worst',W['rest horizon worst'],1);
-mark('rest ship px',W['rest ship px'],.35);mark('rest horizon px',W['rest horizon px'],.35);mark('steady roll rms',W['steady roll rms'],3);mark('steady horizon rms',W['steady horizon rms'],1);mark('steady ship px',W['steady ship px'],.5);mark('drift m',W['drift m'],1);
+mark('rest turn worst',W['rest turn worst'],6);mark('turn jerk',W['turn jerk'],.05);mark('rest ship px',W['rest ship px'],.35);        // the camera's own turning is meant, so its speed may be a few degrees a second, but it never twitches
+mark('rest horizon px',W['rest horizon px'],.35);mark('steady roll rms',W['steady roll rms'],3);mark('steady horizon rms',W['steady horizon rms'],1);mark('steady ship px',W['steady ship px'],.5);mark('drift m',W['drift m'],1);
 for(const k in F){mark('flick 90% s',F[k]['90%'],1);mark('flick 10% s',F[k]['first 10%'],.3);mark('flick overshoot',F[k].overshoot,1.2);}
 // the ground: a thumb eased down over 4 s and then held still never sinks into it, a dive that is meant still touches it, and the warning comes first
 const say=(n,good,x)=>{console.log((good?'ok   ':'MISS ')+n+' '+JSON.stringify(x));if(!good){ok=false;fail.push(n);}};
@@ -59,6 +60,17 @@ const low=await p.evaluate(()=>{const G=__game,h=G.hero,T=__terrain,go=(x,s,a)=>
   for(const s of [40,220,480]){ go(0,s,18);let warn=null,hit=null;for(let i=0;i<60*4&&h.alive&&hit===null;i++){h.ta=h.a-10;__simSkip(1/60);if(warn===null&&h.pull>0)warn=G.t;if(G.parts.H||!h.alive)hit=G.t;}o.dive.push({s,hit:hit!==null,warned:hit&&warn?+(hit-warn).toFixed(2):null}); }
   o.dust=[14,9,7,4,2].map(g=>{go(0,300,20);let v=0;for(let i=0;i<30;i++){h.a=h.ta=T.floorH(h.x,T.TS())+.6+g-(h.z-h.a);h.va=0;__simSkip(1/60);v=G.du.length;}return [g,v];});return o;});
 say('thumb held still low down for 8 s: never touches, no false warning',low.still.every(q=>q.alive&&q.hull===4&&q.min>.5&&q.pull<30),low.still);say('a dive that is meant touches, warned at least half a second before',low.dive.every(q=>q.hit&&q.warned>=.5),low.dive);say('dust: none at 14 m, faint at 7, strong at 4',low.dust[0][1]===0&&low.dust[2][1]>0&&low.dust[3][1]>2*low.dust[2][1],low.dust);
+// the whole level, by the autopilot and by four players who throw the ship about close to the rock: the ship's outline stays inside the screen, and rock hides the ship from the camera as little as can be
+const LV=await p.evaluate(async()=>{const G=__game,h=G.hero,T=__terrain,C=__scene.cam,o=[];for(const who of ['autopilot','slalom','right wall','low and wild','round the blocks']){ __fly(0);G.auto=who==='autopilot';G.edge=0;let edge=99,worst=null,hid=0,n=0,yaw=0,down=0,far=0,near=99,q=9,run=0,longest=0,lost=0,ok1=0;const rnd=()=>{q=q*16807%2147483647;return q/2147483647;};let tx=0,ta=24,nx=0;
+    for(let i=0;i<68*60&&G.mode==='play';i++){ const s=T.TS(),c=T.canyonAt(s+60);G.inv=9;h.invH=h.invE=h.invL=h.invR=9;if(!h.alive&&who==='autopilot')break;if(!h.alive){lost++;h.alive=true;G.hull=4;G.spd=1;G.endT=0;h.a=h.ta=60;h.va=h.vx=0;ok1=i+90;}              // a player who hits rock is put back above it, and not measured until the camera has settled
+        
+      if(who!=='autopilot'){ if(i>=nx){nx=i+(who==='slalom'?70:who==='right wall'?160:35+60*rnd());tx=who==='slalom'?(tx>0?-1:1)*22:who==='right wall'?30+14*rnd():-38+76*rnd();ta=who==='low and wild'?7+30*rnd():14+16*rnd();G.edge=who==='low and wild'&&rnd()<.2?(rnd()<.5?-1:1):0;}
+        let X=c.D>.2?c.c+tx:tx;if(who==='round the blocks'){const k=T.STACKS.find(k=>!k[5]&&k[7]!==undefined&&k[0]>s-60&&k[0]<s+320);X=k?k[7]:c.c;ta=14;}let clear=X,bad=1;for(let k=0;k<40&&bad;k++){clear=X+(k&1?1:-1)*Math.ceil(k/2)*4;bad=0;for(const e of [-9,0,9])for(let y=-10;y<=(who==='round the blocks'?115:150);y+=5)if(T.floorH(clear+e,s+y)>h.z-4){bad=1;break;}}h.tx=clear;h.ta=bad?h.a+16:ta;if(bad)G.edge=0; }
+      __simSkip(1/60-1e-6);__draw();if(!h.alive||G.t<.5||i<ok1)continue;n++;yaw=Math.max(yaw,Math.abs(C.yaw||0));down=Math.max(down,-C.pitch);const d=Math.hypot(C.x-h.x,C.y);far=Math.max(far,d);near=Math.min(near,d);
+      for(const p of __ship.points()){ const a=__proj(p[1],p[2],p[3]),m=a[2]<2?-99:Math.min(a[0],390-a[0],a[1],844-a[1]);if(m<edge){edge=m;worst=[Math.round(T.TS()),p[0],Math.round(h.roll),+d.toFixed(1),Math.round(C.fov)];} }
+      let b=0;for(let u=.15;u<=1&&!b;u+=.05)if(T.floorH(h.x+(C.x-h.x)*u,T.TS()+C.y*u)>h.z+.3+(C.h-h.z-.3)*u)b=1;hid+=b;run=b?run+1:0;longest=Math.max(longest,run); }
+    o.push({who,to:Math.round(T.TS()),crashes:lost,edgePx:+edge.toFixed(1),worst,hiddenPct:+(100*hid/n).toFixed(2),longestHidden:+(longest/60).toFixed(2),yaw:+yaw.toFixed(1),steepest:+down.toFixed(1),camera:[+near.toFixed(1),+far.toFixed(1)]}); }return o;});
+for(const q of LV)console.log(JSON.stringify(q));say('the whole ship on the screen all the way, whoever flies',LV.every(q=>q.edgePx>0&&q.to>4800),LV.map(q=>q.edgePx));say('turns into the bends, 12 degrees at most',LV.every(q=>q.yaw<=12.01)&&LV[0].yaw>6,LV.map(q=>q.yaw));say('rock hides the ship for under half a second at a time',LV.every(q=>q.longestHidden<.5),LV.map(q=>q.longestHidden));
 if(errs.length){ok=false;fail.push(errs[0]);}
 console.log('worst of all cases',JSON.stringify(Object.fromEntries(Object.entries(W).map(([k,v])=>[k,+v.toFixed(2)]))));console.log(ok?'PASS all marks':'FAIL '+fail.join('; '));
 await b.close();process.exit(ok||process.env.REPORT?0:1);

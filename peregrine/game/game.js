@@ -5,7 +5,7 @@
 const $=id=>document.getElementById(id);
 const wrap=$('wrap'),cv=$('gl'),hudC=$('hud'),hx=hudC.getContext('2d');
 const A=12;                                             // flight altitude above the plain
-const CAM={h:A+41,x:0,y:-57,pitch:-19.2,fov:55,roll:0};
+const CAM={h:A+41,x:0,y:-57,pitch:-19.2,fov:55,roll:0,yaw:0};
 // Trial views, off by default (G.view, or #chase / #shoulder in the address): metres behind and above the ship, pitch, field of view, half-width of the ground fan.
 // The chase cameras: metres behind and above, tilt, field of view, half-width of the ground fan, how much of the ship's climb and lean they take, how far they drop when the ship is low.
 // 'chase' is the one in the build.  #view=A or #view=C in the address flies the other two.
@@ -870,17 +870,18 @@ function flyFoes(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);if(G.comb
     if(gone)G.fs.splice(i,1); } }
 const LAMPS=[[-5.9,.1,.1],[5.9,.1,.1],[-1.55,1.2,.35],[1.55,1.2,.35],[-1.1,3.9,-.2],[1.1,3.9,-.2]];
 function drawFoes(sh,ns){ const s=TS(),c=FOE3.col;
-  for(const e of G.fo){ const o=foePose(e);if(o.y<CAM.y-14)continue;const D=Math.hypot(o.x-CAM.x,o.y-CAM.y,o.z-CAM.h),fl=1+.12*Math.sin(G.t*43+e.ph*5);
+  for(const e of G.fo){ const o=foePose(e);if(o.y<CAM.y-14&&!RV.on)continue;const D=Math.hypot(o.x-CAM.x,o.y-CAM.y,o.z-CAM.h),fl=1+.12*Math.sin(G.t*43+e.ph*5);
     e.sun+=((o.z>90?1:.4+.6*litAt(o.x,e.s))-e.sun)*.12;Object.assign(o,{scale:1,gain:.23,tint:[1,.80,.85],sun:e.sun,glow:1,glowCol:[1.5,.72,.2],add:e.flash>0?.5:0});S.meshes.push(o);
-    for(const q of E.mesh.scout.engines){ const big=q[3]>.7?1:.62,L=(5.2*big)*fl,a=E.meshAt(o,q[0],q[1]+.1,q[2]),b=E.meshAt(o,q[0],q[1]-L,q[2]),b2=E.meshAt(o,q[0],q[1]-L*1.8,q[2]);if(Math.min(a[1],b2[1])<CAM.y+3)continue;
+    for(const q of E.mesh.scout.engines){ const big=q[3]>.7?1:.62,L=(5.2*big)*fl,a=E.meshAt(o,q[0],q[1]+.1,q[2]),b=E.meshAt(o,q[0],q[1]-L,q[2]),b2=E.meshAt(o,q[0],q[1]-L*1.8,q[2]);if(!RV.on&&Math.min(a[1],b2[1])<CAM.y+3)continue;                          // (with a rear view the engine sorts out which picture each light belongs to)
+     
       E.rib(a[0],a[1],a[2],b2[0],b2[1],b2[2],1.3*big,1,c[0],c[1]*.7,c[2],.22*fl);E.rib(a[0],a[1],a[2],b[0],b[1],b[2],.5*big,1,1,.72,.36,.42*fl);
       E.glow(a[0],a[1],a[2],2.6*big+D*.008,1,0,1,c[0],c[1],c[2],(.12+Math.min(.5,D*.0014))*fl); }
-    for(let i=0;i<6;i++){const q=E.meshAt(o,...LAMPS[i]);if(q[1]>CAM.y+3)E.glow(q[0],q[1],q[2],(i<2?.8:.55)+D*.004,1,0,1,...(i===0?[1,.05,.03]:i===1?[.05,1,.25]:[1,.72,.30]),(i<2?.8:.35)*Math.min(1,.5+D*.006));}
+    for(let i=0;i<6;i++){const q=E.meshAt(o,...LAMPS[i]);if(RV.on||q[1]>CAM.y+3)E.glow(q[0],q[1],q[2],(i<2?.8:.55)+D*.004,1,0,1,...(i===0?[1,.05,.03]:i===1?[.05,1,.25]:[1,.72,.30]),(i<2?.8:.35)*Math.min(1,.5+D*.006));}
     const g=floorH(o.x,e.s);if(ns<12&&o.y>-40&&o.y<400&&o.z-g<130){const d=shp[ns++];d.x=o.x;d.y=o.y;d.alt=Math.max(1,o.z-g);d.half=5;d.hero=false;d.aspect=1;sh.push(d);} }
-  for(const b of G.fs){ const l=v3.len(b.v),L=Math.min(13,v3.len(v3.sub(b.p,b.o))),y=b.p[1]-s;let y0=y-b.v[1]/l*L;const wd=clamp(Math.hypot(b.p[0]-CAM.x,y0-CAM.y,b.p[2]-CAM.h)/50,.12,1);if(Math.min(y,y0)<CAM.y+4)continue;
+  for(const b of G.fs){ const l=v3.len(b.v),L=Math.min(13,v3.len(v3.sub(b.p,b.o))),y=b.p[1]-s;let y0=y-b.v[1]/l*L;const wd=clamp(Math.hypot(b.p[0]-CAM.x,y0-CAM.y,b.p[2]-CAM.h)/50,.12,1);if(!RV.on&&Math.min(y,y0)<CAM.y+4)continue;
     E.rib(b.p[0]-b.v[0]/l*L,y0,b.p[2]-b.v[2]/l*L,b.p[0],y,b.p[2],.62*wd,2,.15,1,.3,2.2);E.rib(b.p[0]-b.v[0]/l*L,y0,b.p[2]-b.v[2]/l*L,b.p[0],y,b.p[2],.2*wd,2,.7,1,.7,7);E.glow(b.p[0],y,b.p[2],2.4*wd,1,0,1,.3,1,.4,1.3*wd); } }
 // a red mark at the edge of the screen for every scout that is behind or out of the picture, thin corners round those in it
-function hudFoes(x,k,font,ink,ls){ const used=[],s=TS(),m=20*k,top=112*k,bot=H-86*k;x.shadowColor='transparent';
+function hudFoes(x,k,font,ink,ls){ const used=[],s=TS(),m=20*k,top=capY(k)-14*k,bot=H-86*k;x.shadowColor='transparent';
   for(const e of G.fo.slice().sort((a,b)=>Math.abs(a.s-s)-Math.abs(b.s-s))){ const y=e.s-s,q=E.project(e.x,y,e.z),fr=q[2]>4,on=fr&&q[0]>6*k&&q[0]<W-6*k&&q[1]>30*k&&q[1]<H-40*k,hot=e.warn&&((G.t*9)|0)%2===0,col=e.warn?(hot?'#fff':'rgba(255,60,45,1)'):'rgba(255,120,80,.95)',dist=Math.round(Math.hypot(e.x-G.hero.x,y,e.z-G.hero.z));
     if(on){ if(q[2]<70)continue;const r=clamp(7200/q[2],9,60)*k*.72,l=r*.45;x.strokeStyle=y>250||e.st==='in'?'rgba(255,120,80,.85)':'rgba(255,150,100,.6)';x.lineWidth=1.4*k;x.beginPath();for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){x.moveTo(q[0]+a*r,q[1]+b*(r-l));x.lineTo(q[0]+a*r,q[1]+b*r);x.lineTo(q[0]+a*(r-l),q[1]+b*r);}x.stroke();continue; }
     let px,py,an;if(!fr||y<CAM.y){ px=clamp(W/2+(e.x-G.hero.x)*3.2*k,m,W-m);py=bot;an=Math.PI/2; }                                                         // behind: along the bottom, left or right as it is of you
@@ -888,30 +889,58 @@ function hudFoes(x,k,font,ink,ls){ const used=[],s=TS(),m=20*k,top=112*k,bot=H-8
     const z=(e.warn?15:10.5)*k;x.save();x.translate(px,py);x.rotate(an);x.fillStyle=col;x.beginPath();x.moveTo(z,0);x.lineTo(-z*.7,z*.85);x.lineTo(-z*.3,0);x.lineTo(-z*.7,-z*.85);x.closePath();x.fill();x.restore();
     if(used.some(u=>Math.hypot(u[0]-px,u[1]-py)<40*k))continue;used.push([px,py]);                              // two marks together: only the nearer one gives its distance
     x.fillStyle=col;x.textAlign='center';x.font=font(700,10.5);ls(.3);x.fillText(dist+' m',px,py-(an>1?16*k:-24*k)); }
-  if(G.cap){ const c=CAPT[G.cap.k],by=(G.dmg||G.hint?180:126)*k,cl='rgb('+c[2].map(v=>Math.round(v*255)).join()+')';x.globalAlpha=clamp(Math.min(G.cap.t*9,(G.cap.dur-G.cap.t)*4),0,1);x.textAlign='center';x.fillStyle='rgba(8,8,10,.66)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=cl;x.fillRect(W/2-150*k,by,300*k,2.5*k);
+  if(G.cap){ const c=CAPT[G.cap.k],by=capY(k)+(G.dmg||G.hint?54*k:0),cl='rgb('+c[2].map(v=>Math.round(v*255)).join()+')';x.globalAlpha=clamp(Math.min(G.cap.t*9,(G.cap.dur-G.cap.t)*4),0,1);x.textAlign='center';x.fillStyle='rgba(8,8,10,.66)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=cl;x.fillRect(W/2-150*k,by,300*k,2.5*k);
     x.font=font(800,16);ls(1.4);x.fillText(c[0],W/2,by+21*k);x.fillStyle=ink(.94);x.font=font(500,12);ls(.2);x.fillText(c[1],W/2,by+38*k);x.globalAlpha=1; } }
 // The camera flies its own path: a heavy, never-overshooting follower of the ship, so it glides where the ship twitches.  It keeps out of the rock behind it and lets the ship sit low in the picture.
 const glide=(o,k,to,w,dt)=>{const d=(o[k]||0)-to,vk='_'+k,j=(o[vk]||0)+w*d,e=Math.exp(-w*dt);o[k]=to+(d+j*dt)*e;o[vk]=((o[vk]||0)-w*j*dt)*e;};
+// Three things it does with the canyon.  It turns toward where the middle of the floor will have gone in a second or two, and swings round behind the ship as it does.  When rock comes between it and the ship it
+// closes in first, then steps aside, and only then rises.  And whatever it does, the whole ship stays on the screen: the last lines see to that.
+const TURN={max:12,near:35,far:165,k:.95,slide:4,w:1.5},CLOSE={least:14,wide:10,w:8,back:1.7,hold:.35},TAIL=3.6;            // degrees at most, metres ahead that the bend is read over, share of it taken, degrees for a full slide, rad/s.  Metres, degrees wider when close, rad/s in and out, s.  TAIL: the wingtips are this far behind the ship's middle
+const halfSpan=()=>{const a=(G.hero.roll+CAM.roll)*.01745;return (G.parts.L===2&&G.parts.R===2?3.6:6.6)*Math.abs(Math.cos(a))+1.2*Math.abs(Math.sin(a))+.25;};
 function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS();
-  if(h.alive){ glide(v,'x',h.x+h.vx*.10,9,dt);glide(v,'z',h.z+h.va*.08,8,dt); }v.y=0;glide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
+  if(h.alive){ glide(v,'x',h.x+h.vx*.10,9,dt);glide(v,'z',h.z+h.va*.08,8,dt); }glide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
   const gap=h.gs===undefined?20:h.gs,lowK=1-smooth(3,15,gap);glide(v,'lo',lowK,2.2,dt);glide(v,'sp',G.spd*(h.alive?Math.hypot(SCROLL,h.vx,h.va)/SCROLL:.6),2.5,dt);
-  const Up=v.up*(1-v.low*v.lo);
-  // rock behind the ship or just ahead of the camera: up over what is small, round what is big, keeping to the side it chose
-  const top=x=>{let m=-99;for(let y=-v.d-4;y<=-7;y+=3)for(const o of [-2.5,0,2.5]){const f=floorH(x+o,s+y)-Math.max(0,y+v.d-14)*.25;if(f>m)m=f;}return m;},H0=v.z+Up-2.5;let off=0,need=top(v.x)-H0;
-  if(need>7){ let best=null;for(let o=1.5;o<=6&&best===null;o+=1.5)for(const q of (v.side||(h.x>v.x?1:-1))>0?[o,-o]:[-o,o])if(top(v.x+q)<=H0+3){best=q;break;}if(best!==null){off=best;v.side=Math.sign(best);need=top(v.x+best)-H0;} }else if(need<2)v.side=0;
-  glide(v,'off',off,off?9:3.5,dt);glide(v,'lift',clamp(need,0,40),need>v.lift?10:3.5,dt);v.lift=Math.max(0,v.lift);
-  CAM.x=clamp(v.x+v.off,h.x-6,h.x+6);CAM.y=-v.d;CAM.h=v.z+Up+v.lift;const gr=Math.max(floorH(CAM.x,s+CAM.y),floorH(CAM.x,s+CAM.y+4))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
-  CAM.fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+.7*v.lo);                                                              // speed is felt at the edges: wider when it really goes faster, and when the ground is close
-  E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-clamp(v.lift*1.1,0,16)+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33); }
-// A lost wing is gone from the model too: three more index lists for the same mesh, without the triangles outboard of the break.
-const CUT={};
-async function wingCuts(){ try{ const [j,b]=await Promise.all([fetch('assets/ship.json').then(r=>r.json()),fetch('assets/ship.bin').then(r=>r.arrayBuffer())]),gl=E.gl;if(b.byteLength!==j.v*16+j.i*2)return;
-    const V=new Int16Array(b,0,j.v*8),I=new Uint16Array(b,j.v*16,j.i),vb=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.bufferData(gl.ARRAY_BUFFER,V,gl.STATIC_DRAW);
-    for(const k of ['L','R','LR']){ const o=[];for(let i=0;i<j.i;i+=3){const x=(V[I[i]*8]+V[I[i+1]*8]+V[I[i+2]*8])/3/32767*j.r;if(k.includes('L')&&x<-3.5||k.includes('R')&&x>3.5)continue;o.push(I[i],I[i+1],I[i+2]);}
-      const va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,vb);for(let i=0;i<2;i++){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.SHORT,true,16,i*8);}
-      const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(o),gl.STATIC_DRAW);gl.bindVertexArray(null);CUT[k]={vao:va,n:o.length}; }
-    CUT['']={vao:E.mesh.ship.vao,n:E.mesh.ship.n}; }catch(e){} }
-function drawFly(){ const c=CUT[(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'')];if(c){E.mesh.ship.vao=c.vao;E.mesh.ship.n=c.n;}
+  const bend=Math.atan((canyonAt(s+TURN.far).c-canyonAt(s+TURN.near).c)/(TURN.far-TURN.near))*57.2958*TURN.k,to=TURN.max*Math.tanh((bend+(h.alive?h.vx/VX*TURN.slide:0))/TURN.max);
+  if(v.fresh){v.fresh=0;v.w=to;}glide(v,'w',to,TURN.w,dt);
+  const sy=Math.sin(v.w*.01745),cy=Math.cos(v.w*.01745),upAt=d=>v.up*(1-v.low*v.lo)*(.25+.75*d/v.d);
+  // how far the camera would have to rise, d behind and o aside, to see the ship over the rock between them, now and a fifth of a second on
+  const see=(d,o)=>{ let m=-9;for(const q of [0,.2]){ const S0=s+SCROLL*G.spd*q,X0=h.x+h.vx*q,Z0=h.z+h.va*q+.4,cx=v.x+h.vx*q-d*sy+o*cy,yy=-d*cy-o*sy,H=v.z+h.va*q+upAt(d);
+      for(let t=8;t<d+3;t+=3){ const u=Math.min(1,t/d),X=X0+(cx-X0)*u,w=4*(1-u)+1.8*u,Z=Z0+(H-Z0)*u,f=Math.max(floorH(X-w,S0+yy*u),floorH(X+w,S0+yy*u));m=Math.max(m,(f+.4+1.4*u-Z)/u); } }return m; };
+  const half=Math.tan((v.fov+CLOSE.wide)*.008727)*W/H,least=clamp(TAIL+halfSpan()/(half*.92),CLOSE.least,v.d);let d=v.d,off=0,lift=0;
+  if(h.alive&&see(d,0)>.3){ v.bl=G.t;while(d>least&&see(d,0)>.1)d=Math.max(least,d-3);
+    if(d===least){ let need=see(d,0);if(need>.1){ const sd=v.side||(h.x>v.x?1:-1);for(const o of [2*sd,-2*sd,4*sd,-4*sd,6*sd,-6*sd]){const n=see(d,o);if(n<need-.3){need=n;off=o;}if(n<=.1)break;}v.side=Math.sign(off);lift=Math.max(0,need); } } }
+  else if(G.t-(v.bl||-9)<CLOSE.hold){d=Math.min(d,v.dT||d);off=v.off;lift=v.lift;}else v.side=0;                                      // rock often comes in twos: wait a moment before letting go
+  v.dT=d;glide(v,'cl',v.d-d,v.d-d>v.cl?CLOSE.w:CLOSE.back,dt);v.cl=clamp(v.cl,0,v.d-CLOSE.least);glide(v,'off',off,off?6:2.5,dt);glide(v,'lift',clamp(lift,0,40),lift>v.lift?9:2.5,dt);v.lift=Math.max(0,v.lift);
+  d=v.d-v.cl;let ox=v.x-d*sy+v.off*cy,oy=-d*cy-v.off*sy;
+  let fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+.7*v.lo)+CLOSE.wide*v.cl/(v.d-CLOSE.least);                               // speed is felt at the edges: wider when it really goes faster, when the ground is close, and when the camera is
+  // the ship stays whole: first it may not drift further aside than there is room for, then the view opens if that is still not enough
+  if(h.alive){ const span=halfSpan(),far=(h.x-ox)*sy-oy*cy-TAIL,room=Math.max(1,far*Math.tan(fov*.008727)*W/H*.93-span),lat=(h.x-ox)*cy+oy*sy,k=.6*room,over=Math.abs(lat)-k,l2=over>0?Math.sign(lat)*(k+(room-k)*Math.tanh(over/(room-k))):lat;
+    ox+=(lat-l2)*cy;oy-=(lat-l2)*sy;fov=Math.max(fov,2*Math.atan((Math.abs(l2)+span)/(Math.max(6,far)*.93)*H/W)*57.2958); }
+  CAM.x=ox;CAM.y=oy;CAM.h=v.z+upAt(d)+v.lift;const gr=Math.max(floorH(ox,s+oy),floorH(ox+4*sy,s+oy+4*cy),floorH(ox-1.5,s+oy),floorH(ox+1.5,s+oy))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
+  const dn=Math.atan2(CAM.h-h.z,d)*57.2958+v.pitch;                                                                       // how far under the middle of the picture the ship sits: the camera only tips down when that passes 22 degrees
+  CAM.fov=Math.min(fov,108);CAM.yaw=v.w;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-2*Math.log(1+Math.exp((dn-22)/2))+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33); }
+// The rear view: a small mirror under the damage picture, there only while a scout is behind.  It follows one of them, the one about to fire if there is one, and draws in on it when it is far off.  Left and right are as in a mirror.
+const RV={on:false,show:0,e:null,az:0,el:0,fov:40,t:0,cam:{x:0,y:-9,h:0,yaw:180,pitch:0,roll:0,fov:40},far:600,w:236,h:126,top:110};
+function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)RV.show=0;RV.t=G.t;let near=null,nd=1e9,hot=null;
+  if(G.fly&&vw&&h.alive&&G.mode==='play')for(const e of G.fo){ const y=e.s-s,D=Math.hypot(e.x-h.x,y,e.z-h.z);if(y>(e===RV.e?-10:-18)||D>RV.far)continue;if(e.warn)hot=e;if(e===RV.e)nd=-1,near=e;else if(D<nd){nd=D;near=e;} }
+  const e=hot||near,was=RV.show;RV.show=clamp(RV.show+(e?dt/.25:-dt/.4),0,1);RV.on=RV.show>0||!!e;RV.e=e;S.mirror=null;if(!RV.on)return;
+  for(const f of G.fo){ const q=f.trace||(f.trace=[]),l=q[q.length-1];if(!l||G.t-l[3]>.08)q.push([f.x,f.s,f.z,G.t]);while(q.length&&G.t-q[0][3]>2.6)q.shift(); }                  // where each has just been, for the thin line behind it
+ 
+  const C=RV.cam;C.x=h.x;C.h=h.z+2.6;
+  if(e){ const dx=e.x-C.x,dy=C.y-(e.s-s),dz=e.z-C.h,D=Math.hypot(dx,dy,dz),az=clamp(Math.atan2(dx,Math.max(4,dy))*57.2958,-55,55),el=clamp(Math.atan2(dz,Math.hypot(dx,dy))*57.2958,-15,70),f=clamp(4.4*2*Math.atan(5.5/D)*57.2958,11,56);
+    if(!was){RV.az=az;RV.el=el*.6;RV.fov=f;RV._az=RV._el=RV._fov=0;}glide(RV,'az',az,5,dt);glide(RV,'el',el,5,dt);glide(RV,'fov',f,3,dt); }
+  C.yaw=180-RV.az;C.pitch=RV.el;C.fov=RV.fov;const k=W/390,w=RV.w*k;S.mirror={cam:C,x:W/2-w/2,y:RV.top*k,w,h:RV.h*k,res:1.5,show:smooth(0,1,RV.show),hide:SHIP,gain:2.4,add:.02}; }
+const capY=k=>(126+(RV.h+4)*(G.fly?smooth(0,1,RV.show):0))*k;                                       // the captions make room for it
+function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=e&&e.warn,col=hot?((G.t*9|0)%2?'#fff':'rgba(255,60,45,1)'):'rgba(255,255,255,.55)';x.globalAlpha=m.show;x.shadowColor='transparent';
+  // the path of each over the last seconds, so that the loop can be read even when the craft is a few pixels
+  { const c=m.cam,D=.0174533,y=c.yaw*D,p=c.pitch*D,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),f=m.h/2/Math.tan(c.fov*D/2),s=TS();x.save();x.beginPath();x.rect(m.x,m.y,m.w,m.h);x.clip();x.lineWidth=1.1*k;
+    const at=(X,S0,Z)=>{const a=X-c.x,b=S0-s-c.y,d=Z-c.h,w=a*sy+b*cy,F=w*cp+d*sp;return F<4?null:[m.x+m.w/2-f*(a*cy-b*sy)/F,m.y+m.h/2-f*(d*cp-w*sp)/F];};
+    for(const o of G.fo)if(o.trace)for(let i=1,a=null;i<=o.trace.length;i++){ const q=o.trace[i-1],n=o.trace[i],P=a||at(q[0],q[1],q[2]),N=n?at(n[0],n[1],n[2]):at(o.x,o.s,o.z);if(P&&N){x.strokeStyle='rgba(255,150,70,'+(.75*clamp(1-(G.t-q[3])/2.6,0,1)).toFixed(2)+')';x.beginPath();x.moveTo(P[0],P[1]);x.lineTo(N[0],N[1]);x.stroke();}a=N; }x.restore(); }
+  x.lineWidth=1*k;x.strokeStyle=col;x.strokeRect(m.x,m.y,m.w,m.h);x.fillStyle=col;x.fillRect(m.x,m.y,m.w,2.5*k);x.textAlign='left';x.font=font(600,9.5);ls(1.6);x.fillText('BEHIND',m.x+8*k,m.y+15*k);
+  if(e){x.textAlign='right';x.font=font(600,11);ls(.3);x.fillText(Math.round(Math.hypot(e.x-G.hero.x,e.s-TS(),e.z-G.hero.z))+' m',m.x+m.w-8*k,m.y+15*k);}x.globalAlpha=1; }
+// A lost wing is gone from the model too, and from its shadow: the triangles outboard of the break are left out.
+const wingCuts=()=>E.setCuts('ship',{L:x=>x<-3.5,R:x=>x>3.5,LR:x=>Math.abs(x)>3.5});
+function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
   for(const b of G.sh){ const f=clamp((230-b.r)/40,0,1),L=Math.min(26,b.r),w=b.d>1?1.4:1,x=b.x-b.ux*L,y=b.y-b.uy*L,z=b.z-b.uz*L;E.rib(x,y,z,b.x,b.y,b.z,.42*w,2,.10,.55,1,1.4*f);E.rib(x,y,z,b.x,b.y,b.z,.11*w,2,.75,.95,1,8*f); } }
 
 // ------------------------------------------------------------------ draw
@@ -928,15 +957,15 @@ const scp=[];for(let i=0;i<8;i++)scp.push({x:0,y:0,r:1,k:1});
 function foeTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return e.type+(el<10?'_e6.png':el<19?'_e14.png':el<29?'_e24.png':'_e34.png'); }   // the frame rendered nearest the angle we see it from
 let vw=null,vwT=0;
 function aimCam(sk){ const v=VIEWS[G.view],h=G.hero;
-  if(!v){ if(vw){vw=null;CAM.x=0;CAM.y=-57;CAM.h=A+41;CAM.fov=55;E.ground.azHalf=25;E.ground.dNear=4;} CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);return; }
-  if(vw!==v||G.t<vwT){vw=v;for(const k in v)if(k[0]==='_')v[k]=0;v.z=h.z;v.off=v.lift=v.side=v.lo=0;v.sp=G.t<.5?.7:1;vwT=G.t;v.x=G.fly?h.x:h.x*.9;v.y=h.y;v.r=0;}
+  if(!v){ if(vw){vw=null;CAM.x=CAM.yaw=0;CAM.y=-57;CAM.h=A+41;CAM.fov=55;E.ground.azHalf=25;E.ground.dNear=4;} CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);return; }
+  if(vw!==v||G.t<vwT){vw=v;for(const k in v)if(k[0]==='_')v[k]=0;v.z=h.z;v.off=v.lift=v.side=v.lo=v.cl=v.w=0;v.bl=-9;v.fresh=1;CAM.yaw=0;v.sp=G.t<.5?.7:1;vwT=G.t;v.x=G.fly?h.x:h.x*.9;v.y=h.y;v.r=0;}
   if(G.fly){flyCam(v,sk);return;}
   const dt=Math.min(G.t-vwT,.1);vwT=G.t;v.x+=(h.x*.9-v.x)*(1-Math.exp(-dt*5));v.y+=(h.y-v.y)*(1-Math.exp(-dt*3));v.r+=(-h.bank*.16-v.r)*(1-Math.exp(-dt*5));   // it trails the ship a little, and leans with it
   CAM.x=v.x;CAM.y=v.y-v.d;CAM.h=A+v.up;CAM.fov=v.fov;E.ground.azHalf=v.az;CAM.pitch=v.pitch+sk*.6*Math.sin(G.t*71);CAM.roll=v.r+sk*.8*Math.sin(G.t*53); }
 function draw(){
   const h=G.hero;if(G.big&&ROCKS.s0!==G.s0)settleRocks();S.scrollY=G.scroll;S.trackOff=-(G.s0||0);
-  const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);
-  E.begin();let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;S.meshes.length=0;
+  const sk=G.shake>0?G.shake*G.shake*6:0;aimCam(sk);rearView();
+  E.begin(RV.on?{behind:-16,cut:CAM.y+3}:null);let n=0,ns=0;const sp=S.sprites,sh=S.shadows;sp.length=0;sh.length=0;S.meshes.length=0;
   if(h.alive){ const blink=!G.fly&&G.inv>0&&((G.t*12)|0)%2?.45:1,hb=-h.bank*.9;                                   // one generated picture; the shader banks it, so there are no frames to step between
     let s=pool[n++];s.squash=1;s.tex='hero.png';s.x=h.x;s.y=h.y;s.z=h.z;s.size=15.38;s.roll=0;s.bank=hb;s.bankK=.8;s.gain=.95;s.alpha=blink;s.add=0;if(!vw)sp.push(s);
     else{ n--;const m=SHIP;m.x=h.x;m.y=h.y;m.z=h.z;m.roll=h.roll;m.pitch=h.pitch+TRIM;m.yaw=h.yaw+TRIM*1.5*Math.sin(h.roll*.01745);if(G.fly)shipPose();m.gain=.5*blink;m.glow=blink;                     // chase views: a real solid model
@@ -1091,18 +1120,18 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
     x.fillStyle=on?'rgba(255,255,255,.95)':col(st)[1];x.fill();x.lineWidth=(st?1.8:1.2)*k;x.setLineDash(st===2?[3*k,3*k]:[]);x.strokeStyle=on?'#fff':col(st)[0];x.stroke();x.setLineDash([]); }
   for(let i=0;i<G.hullMax;i++){x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':G.hull<G.hullMax?'rgba(255,190,70,.98)':ink(.94)):ink(.22);x.fillRect(cx-31*k+i*16*k,cy+40*k,13*k,4*k);}                         // hull cells, under the picture
   // what broke, and what broke it
-  if(G.dmg){ const d=G.dmg,a=clamp(Math.min(d.t*8,(3.2-d.t)*2),0,1),by=126*k;x.globalAlpha=a;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=col(d.st)[0];x.fillRect(W/2-150*k,by,300*k,2.5*k);
+  if(G.dmg){ const d=G.dmg,a=clamp(Math.min(d.t*8,(3.2-d.t)*2),0,1),by=capY(k);x.globalAlpha=a;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=col(d.st)[0];x.fillRect(W/2-150*k,by,300*k,2.5*k);
     x.textAlign='center';x.font=font(800,16);ls(1.4);x.fillText(d.head,W/2,by+21*k);x.fillStyle=ink(.94);x.font=font(500,12);ls(.2);x.fillText(d.why,W/2,by+38*k);x.globalAlpha=1; }
   // the narrow gap: how far, what to do, and where it is
-  if(G.hint){ const g=G.hint.g,d=Math.max(0,g.s-g.len/2-s),zz=relief(g.x,g.s)+clamp(h.a,10,g.h-14),p=E.project(g.x,d+2,zz),b0=E.project(g.x-4.7,d+2,zz),b1=E.project(g.x+4.7,d+2,zz),roll=g.side>0?'RIGHT':'LEFT',by=(G.dmg?180:126)*k,on=Math.abs(h.roll)>60;
+  if(G.hint){ const g=G.hint.g,d=Math.max(0,g.s-g.len/2-s),zz=relief(g.x,g.s)+clamp(h.a,10,g.h-14),p=E.project(g.x,d+2,zz),b0=E.project(g.x-4.7,d+2,zz),b1=E.project(g.x+4.7,d+2,zz),roll=g.side>0?'RIGHT':'LEFT',by=capY(k)+(G.dmg?54*k:0),on=Math.abs(h.roll)>60;
     x.textAlign='center';x.fillStyle='rgba(8,8,10,.6)';x.fillRect(W/2-150*k,by,300*k,46*k);x.fillStyle=on?'rgba(120,255,170,1)':'rgba(255,214,120,1)';x.fillRect(W/2-150*k,by,300*k,2.5*k);x.font=font(800,16);ls(1.4);x.fillText(on?'ON YOUR SIDE: HOLD IT':'NARROW GAP  '+Math.round(d)+' m',W/2,by+21*k);
     x.fillStyle=ink(.94);x.font=font(500,12);ls(.2);x.fillText(on?'You sink while you are on edge':'Hold a second finger on the '+roll+', or go round',W/2,by+38*k);
     if(p[2]>0&&d>6){ const hh=clamp(9*(b1[0]-b0[0])/9.2,10*k,150*k),l=5*k+hh*.12;x.strokeStyle=on?'rgba(120,255,170,.9)':'rgba(255,214,120,.95)';x.lineWidth=2*k;for(const [q,sd] of [[b0,1],[b1,-1]]){x.beginPath();x.moveTo(q[0]+sd*l,p[1]-hh);x.lineTo(q[0],p[1]-hh);x.lineTo(q[0],p[1]+hh*.8);x.lineTo(q[0]+sd*l,p[1]+hh*.8);x.stroke();} } }
-  hudFoes(x,k,font,ink,ls);
+  hudMirror(x,k,font,ls);hudFoes(x,k,font,ink,ls);
   // gun mark: where the bolts are going
   if(h.alive){ const f=heading(),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130);if(p[2]>0){x.strokeStyle=h.mark>.3?'rgba(255,190,90,1)':'rgba(160,225,255,.75)';x.lineWidth=(h.mark>.3?2:1.3)*k;x.beginPath();x.arc(p[0],p[1],6*k,0,7);x.moveTo(p[0]-11*k,p[1]);x.lineTo(p[0]-6*k,p[1]);x.moveTo(p[0]+6*k,p[1]);x.lineTo(p[0]+11*k,p[1]);x.stroke();} }
   for(const p of G.pk){ const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const c=CAPS[p.k][2],cl='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=clamp(700/(p.y+50),7,14)*k;x.beginPath();x.arc(q[0],q[1],r,0,6.283);x.fillStyle='rgba(8,10,14,.72)';x.fill();x.lineWidth=1.6*k;x.strokeStyle=cl;x.stroke();x.fillStyle=cl;x.textAlign='center';x.font=font(800,r*1.25/k);ls(0);x.fillText(p.k==='N'?'◆':p.k,q[0],q[1]+r*.44); }
-  if(G.labT>0&&G.lab&&!G.dmg&&!G.hint){ const c=G.lab[2],by=126*k;x.fillStyle='rgba(6,8,12,.62)';x.fillRect(W/2-128*k,by,256*k,46*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.textAlign='center';x.font=font(800,16);ls(2);x.fillText(G.lab[0],W/2,by+21*k);x.fillStyle=ink(.92);x.font=font(500,11.5);ls(.3);x.fillText(G.lab[1],W/2,by+38*k); }
+  if(G.labT>0&&G.lab&&!G.dmg&&!G.hint){ const c=G.lab[2],by=capY(k);x.fillStyle='rgba(6,8,12,.62)';x.fillRect(W/2-128*k,by,256*k,46*k);x.fillStyle='rgb('+c.map(v=>Math.round(v*255)).join()+')';x.textAlign='center';x.font=font(800,16);ls(2);x.fillText(G.lab[0],W/2,by+21*k);x.fillStyle=ink(.92);x.font=font(500,11.5);ls(.3);x.fillText(G.lab[1],W/2,by+38*k); }
   const bot=H-22*k;x.textAlign='left';x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
   for(let i=0;i<G.shieldMax;i++){ x.fillStyle=i<G.shield?'rgba(110,200,255,.98)':ink(.20);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
   x.fillStyle=ink(.62);x.fillText('POWER',18*k,bot-34*k);for(let i=0;i<4;i++){ x.fillStyle=i<G.pow?'rgba(255,205,70,.98)':ink(.22);x.fillRect(64*k+i*9*k,bot-41*k,6*k,7*k); }
@@ -1118,7 +1147,7 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
   if(h.alive&&h.pull>0){ const on=((G.t*7)|0)%2===0,yy=H*.375;x.shadowColor='transparent';x.textAlign='center';x.fillStyle=on?'rgba(255,45,30,.94)':'rgba(20,6,6,.72)';x.fillRect(W/2-78*k,yy-25*k,156*k,35*k);x.fillStyle=on?'#fff':'rgba(255,90,70,1)';x.font=font(800,23);ls(2.6);x.fillText('PULL UP',W/2+1*k,yy);x.shadowColor='rgba(0,0,0,.6)'; }
   if(G.toastT>0&&G.toast&&!G.dmg&&!G.hint&&!G.cap){ x.globalAlpha=clamp(Math.min(G.toastT,1)*1.5,0,1);x.textAlign='center';x.font=font(600,11.5);ls(.3);
     const lines=[];let cur='';for(const w of G.toast.split(' ')){ const t=cur?cur+' '+w:w;if(x.measureText(t).width>W-70*k&&cur){lines.push(cur);cur=w;}else cur=t; }lines.push(cur);
-    x.shadowColor='transparent';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(24*k,126*k,W-48*k,(lines.length*16+14)*k);x.fillStyle=ink(.96);lines.forEach((l,i)=>x.fillText(l,W/2,(145+i*16)*k));x.globalAlpha=1; }
+    x.shadowColor='transparent';x.fillStyle='rgba(0,0,0,.55)';x.fillRect(24*k,capY(k),W-48*k,(lines.length*16+14)*k);x.fillStyle=ink(.96);lines.forEach((l,i)=>x.fillText(l,W/2,capY(k)+(19+i*16)*k));x.globalAlpha=1; }
   x.shadowColor='transparent'; }
 
 // ------------------------------------------------------------------ flow
@@ -1203,10 +1232,10 @@ async function boot(saved){
   cv.addEventListener('webglcontextlost',e=>{ e.preventDefault();const me=lost=Date.now();if(G.mode==='play'&&!G.paused)pause(true);                      // hold the flight; without preventDefault the picture never comes back
     const giveUp=()=>{if(lost!==me)return;if(document.hidden){setTimeout(giveUp,4000);return;}const b=$('resume');b.textContent='RELOAD';b.onclick=()=>location.reload();};setTimeout(giveUp,6000); });
   cv.addEventListener('webglcontextrestored',async()=>{ if(!window.__ready){location.reload();return;}const me=lost;                                 // lost before the level was built: simply start over
-    try{ await engine(false);await wingCuts();E.setTrack(TRK);if(G.big){ROCKS.s0=null;settleRocks();}else E.setRocks(null);if(lost===me){lost=0;last=0;P.restart();window.__restored=(window.__restored||0)+1;$('resume').textContent='RESUME';$('resume').onclick=null;} }
+    try{ await engine(false);wingCuts();E.setTrack(TRK);if(G.big){ROCKS.s0=null;settleRocks();}else E.setRocks(null);if(lost===me){lost=0;last=0;P.restart();window.__restored=(window.__restored||0)+1;$('resume').textContent='RESUME';$('resume').onclick=null;} }
     catch(err){} });                                                                                       // lost again while loading: the next restore starts over
   let meta;try{meta=await engine(true);}catch(err){ $('start').textContent='CANNOT START';document.querySelector('#title .sub').textContent=String(err&&err.message||err);return; }
-  await loadRelief(meta);await wingCuts();
+  await loadRelief(meta);wingCuts();
   setWorld(true);buildTrack();E.setTrack(TRK);
   G.s0=G.scroll;G.fly=true;reset();G.fly=false;G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('raised').disabled=false;$('start').textContent='TAP TO LAUNCH';
   {const q=location.hash.slice(1);if(VIEWS[q])G.view=q;}
@@ -1220,6 +1249,6 @@ window.__simFrame=async(o)=>{ if(W!==o.w||H!==o.h){W=o.w;H=o.h;DPR=1;wrap.style.
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.drawImage(cv,0,0,W,H);if(!o.nohud)x.drawImage(hudC,0,0,W,H);return c.toDataURL('image/jpeg',.9); };
 window.__simSkip=(sec)=>{for(let t=0;t<sec;t+=1/60)update(1/60);return G.t;};
 window.__canyon=n=>{CANYON=n|0;CQ.clear();TRK.dirty=true;for(const g of GATES)g.x=canyonAt(g.s).c+g.off;return CANYON;};       // mock-up only: the next __fly() builds it
-window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3};window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt};window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
+window.__game=G;window.__scene=S;Object.defineProperty(window,"__engine",{get:()=>E});window.__foes={flight:foeFlight,pose:foePose,at:foeAt,ENC,FOE3};window.__spawn=spawn;window.__terrain={rockHit,STACKS,TS,trkH,canyonAt,relief,litAt,TRK,floorH,GATES,setWorld,ROCKS,blockTop,groundAt};window.__rear=RV;window.__ship={pose:shipPose,points:hullPoints,SHIP,at:(x,y,z)=>E.meshAt(SHIP,x,y,z)};
 if(window.claude&&window.claude.hot&&window.claude.hot.ready)window.claude.hot.ready(d=>boot(d||{}));else boot((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
 })();
