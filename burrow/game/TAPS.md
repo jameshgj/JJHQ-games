@@ -134,12 +134,10 @@ must do and a test must check. If the page and this file disagree, this file is 
   home), in three places and nowhere else: on the start card after "Show me"; on the pause bar after the slow-time
   switch; on the end card after its other buttons. It is never in the top bar or the play area (A4), and never on the
   stuck card, the leave card or the watching bar. It goes to the games home page, one folder up from the game (`../`),
-  in the top window. From the start card and the end card it goes at once. From the pause bar it asks first when a job
-  has been given in this game and the level is not over (the same test as A3): the leave card "Leave this game?" with
-  "Leave" (goes) and "Keep playing" (back to the paused game, pause bar still showing); otherwise it goes at once.
+  in the top window. From the start card and the end card it goes at once. From the pause bar it ALWAYS asks first (2.4), whether or not a job has been given: the leave card "Leave this game?" with
+  "Leave" (goes) and "Keep playing" (back to the paused game, pause bar still showing).
   Each button is at least 44 pixels high and flashes when pressed (P1). At 360 by 640 the start card and the end card
-  still fit without scrolling, and the pause bar may run to a second line but never covers the top bar's buttons or the
-  job bar (P4).
+  still fit without scrolling, and the pause bar stays on one line (P4).
 
 ## Fewer words (2.4)
 
@@ -172,8 +170,13 @@ James, 30 Dec: "I think there's too many tooltips."
   from 1×. Every game starts at 1×. The demo plays at its own pace whatever the button says (A5).
 - P3. Once in a visit, when lemmings are out, the speed is 1×, and the player has not touched the screen for 8 seconds,
   the line says "Waiting? Tap 1× at the top to speed up." and the speed button pulses.
-- P4. Pause stops the game and shows a bar just under the top bar: "Paused", a "Resume" button, and the switch
-  "Slow time when I pick a job: On" or "Off" (J6). The bar never covers the job bar or blocks taps on the level, and jobs
+- P4 (2.4). Pause stops the game and shows a bar just under the top bar, always on ONE line at every phone size: a
+  "Resume" button, the switch "Slow time: On" or "Slow time: Off" (J6), and "All games" where A7 shows it. No word
+  "Paused" (the pause button already shows it). Only the bar's buttons take taps: a tap on the bar between them goes
+  through to the level. When the game is paused and a lemming is hidden under the bar, the view moves within a second
+  so that none is; if the band is too spread out for that, the player can still drag the view. (The tester found on the
+  2.3 build, at 360 by 640, a two-line bar hiding five lemmings for as long as the pause lasted, and a tap meant for a
+  lemming landing on "All games" and leaving the game.) The bar never covers the job bar or blocks taps on the level, and jobs
   can still be taken in hand and given (L8). The setting is kept for the visit, and remembered for next time where the
   browser allows it.
 - P5. The two level arrows are at least 44 pixels wide and 44 high, at every phone size.

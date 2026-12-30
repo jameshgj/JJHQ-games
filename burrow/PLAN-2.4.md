@@ -26,3 +26,14 @@ back to the cheaper setting.
 State at 15:45: step 1 running (R2 to R6 are in `engine/rules.js`, 300 checks pass, solver and fuzz runs left). Steps 2,
 3 and 4 were started at 15:36 before his sheet arrived and stopped at 15:44 to wait for his yes; each can be resumed by a
 message to the same helper, or picked up from its folder. The tester is finishing one scenario pass on the 2.3 build.
+
+## Log
+
+- 15:34, James: "Yes" to this plan and its estimate.
+- 15:40, tester's report on the 2.3 build (one scenario pass with the "All games" buttons showing, 390 by 844): 384 of 386, both
+  failures faults in the tests; rule A7 holds. Two findings went into TAPS 2.4 (P4, A7): at 360 by 640 the two-line pause bar
+  hid five lemmings for as long as the pause lasted, and a tap meant for a lemming landed on "All games" and left the game.
+  So the pause bar is one line again ("Resume", "Slow time: On", "All games") and "All games" there always asks first.
+  Tokens used by the tester so far today, by the app's count: about 346,000.
+- 15:40, step 1: the rules helper was told to start its long runs detached, write its report and stop (no waiting by polling).
+  Next: an Opus review of the rules change, then step 2.
