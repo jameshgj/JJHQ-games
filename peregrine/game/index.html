@@ -19,6 +19,7 @@
   .btn svg{width:18px;height:18px;display:block}
   .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;
     background:linear-gradient(180deg,rgba(0,0,0,.62),rgba(0,0,0,.28) 45%,rgba(0,0,0,.66))}
+  #paused{background:rgba(0,0,0,.76)}
   .ov.on{display:flex}
   .kick{font-size:11px;font-weight:600;letter-spacing:.26em;opacity:.72;margin:0 0 10px}
   h1{font-size:44px;line-height:1;font-weight:700;letter-spacing:.16em;margin:0 0 0 .16em}
@@ -42,6 +43,10 @@
   #bar{width:180px;height:2px;background:rgba(255,255,255,.25);margin:0 0 18px}
   #bar i{display:block;height:100%;width:0;background:#fff}
   #gpucheck{position:fixed;left:4px;top:4px;z-index:999;font:10px monospace;color:#0f0;background:#000;max-width:96%;pointer-events:none}
+  /* a phone lying down: the picture is only about 240 points wide and 390 high, so the panels keep to what is needed */
+  @media (max-height:480px){.ov{padding:10px}h1{font-size:27px}h2{font-size:19px}.kick{margin-bottom:6px}.sub{font-size:11.5px;line-height:1.35;max-width:220px;margin:7px 0 10px}#paused .sub,.ov .fine{display:none!important}
+    .go{padding:0 18px;min-height:44px;min-width:180px;font-size:12.5px}.go.ghost{margin-top:8px}.seg{width:222px;margin-top:8px}.seg span{letter-spacing:.06em;font-size:10px;padding:0 2px 0 8px}.seg button{font-size:10.5px;letter-spacing:.04em}
+    .segnote{font-size:10.5px;max-width:210px;min-height:28px;margin-top:5px}.stat{gap:14px;margin:10px 0 12px}.stat b{font-size:17px}.old{margin-top:9px}.mini{padding:0 9px;font-size:9.5px}#bar{margin-bottom:10px}}
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -177,7 +182,7 @@ if(location.hash.indexOf('gpucheck')>=0){
       var mAl=/alt=([\d.]+)/.exec(location.hash),low=function(){if(mAl){var hh=window.__game.hero;hh.a=hh.ta=+mAl[1];}};   // &alt=3: hold the ship that low for the picture
       window.__fly(T,true);next=0;for(var j2=0;j2<108;j2++){low();window.__simSkip(1/60-1e-6);window.__draw();}},600);   // every one of the last 108 frames is drawn, as in play: the camera follows the ship frame by frame, and a picture taken after a jump without them shows a camera that has not caught up
     // &live=47: jump to that moment on the autopilot and let the page run on by itself, so a screenshot shows the true page (picture, HUD and mirror together), not a copy of the picture alone
-    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){window.__fly(+mL[1],true);next=0;window.__layout();window.__game.paused=false;},600);   // __layout: the frames stepped by hand above sized the page for themselves
+    var mL=/live=([\d.]+)/.exec(location.hash);if(mL)setTimeout(function(){window.__fly(Math.max(0,+mL[1]-1.5),true);for(var i=0;i<90;i++){window.__simSkip(1/60);window.__aimCam();}next=0;window.__layout();window.__game.paused=false;},600);   // __layout: the frames stepped by hand above sized the page for themselves
     var mA=/at=([\d.,]+)/.exec(location.hash);if(mA)setTimeout(async function(){var Ts=mA[1].split(',').map(Number),log=[];for(var i=0;i<Ts.length;i++){try{window.__fly(Ts[i],true);next=0;for(var j=0;j<6;j++){window.__simSkip(.3);await window.__simFrame({w:E.cam.W,h:E.cam.H,dt:1/60,sub:1});}var r=window.__gpucheck||{};log.push('t'+Ts[i]+'='+r.ship+'/'+r.ground+'/bad'+r.bad+(r.rear&&r.rear!=='off'?'/rear '+r.rear:''));}catch(e){log.push('t'+Ts[i]+'=ERR '+e.message);}}
       var fin=d.textContent+' || SCAN '+log.join(' ')+' | badMax '+badMax+' | foes '+(window.__game.fo||[]).length;E.dbg.after=function(){};d.textContent=fin;document.title=fin;window.__gpuscan=log;},600);},250);}
 </script>
