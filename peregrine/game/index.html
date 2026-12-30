@@ -167,7 +167,7 @@ if(location.hash.indexOf('gpucheck')>=0){
 // #gpucheck&bench=...: what a frame really costs.  Rows are split by ';'.  A row is  t<moment>[,q<l|m|h>][,s<pixels to one>][,off<name+name>][,step]  and prints milliseconds a frame.
 // The same frame is drawn N times and the chip is made to finish each one (finish and a one-pixel read), so no frame clock is involved.  step: the game moves on 1/60 s between frames.
 // Other words in a row: hud (the HUD's drawing is made to finish too; compare with bare, an empty HUD; soft puts its blurred shadows back), d<HUD pixels to one>, pick and sun (rock looked up, or its shadows redrawn, in every frame), upd (the game's own sums only), n<frames>.  &passes=5: the middle of five.
-window.__bench=async function(spec,N){ var E=window.__engine,gl=E.gl,out=[],px=new Uint8Array(4),W=E.cam.W,H=E.cam.H,Q={l:'low',m:'medium',h:'high'},tq=gl.getExtension('EXT_disjoint_timer_query_webgl2'),ac=null,last=null;
+window.__bench=async function(spec,N){ var E=window.__engine,gl=E.gl,out=[],px=new Uint8Array(4),W=390,H=844,Q={l:'low',m:'medium',h:'high'},tq=gl.getExtension('EXT_disjoint_timer_query_webgl2'),ac=null,last=null;
   try{ac=new AudioContext();await Promise.race([ac.resume(),new Promise(function(r){setTimeout(r,300);})]);}catch(e){}
   var ht=gl.createTexture(),o={},one=function(){if(o.redo||o.pick||o.sun)E.dbg.redo(o.pick?'pick':o.sun?'sun':'');if(o.upd)return;if(o.bare)window.__game.mode='title';window.__draw();window.__game.mode='play';if(o.hud||o.bare){gl.activeTexture(gl.TEXTURE15);gl.bindTexture(gl.TEXTURE_2D,ht);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,document.getElementById('hud'));gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}gl.finish();gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
   var rows=spec.split(';'),best={},R=+(/passes=(\d+)/.exec(location.hash)||[0,1])[1],order=[];for(var z=0;z<R;z++)order=order.concat(z%2?rows.slice().reverse():rows);
@@ -183,7 +183,7 @@ window.__bench=async function(spec,N){ var E=window.__engine,gl=E.gl,out=[],px=n
   rows.forEach(function(row){var m=best[row];if(m&&!m.done){m.done=1;out.push(row+'='+mid(m.w).toFixed(2)+'/'+mid(m.g).toFixed(2)+(R>1?'>'+m.g[0].toFixed(2):''));}});        // wall clock (audio clock, true even when the page's own is faked) / the chip's own timer > its least over the passes
   E.dbg.off([]);return out; };
 if(/bench=/.test(location.hash)){ var bT=setInterval(function(){ var d=document.getElementById('gpucheck');if(!d||!window.__gpucheck||bT===null)return;clearInterval(bT);bT=null;
-  window.__engine.dbg.after=null;var e,er=[];window.__bench(decodeURIComponent(/bench=([^&]*)/.exec(location.hash)[1]),+(/n=(\d+)/.exec(location.hash)||[0,30])[1]).then(function(o){while((e=window.__engine.gl.getError())&&er.length<5)er.push(e);d.textContent='BENCH '+o.join(' ')+' | errors '+(er.join()||'none');},function(x){d.textContent='BENCH ERR '+x.message;}); },100);}
+  window.__engine.dbg.after=null;var e,er=[];window.__bench(decodeURIComponent(/bench=([^&]*)/.exec(location.hash)[1]),+(/n=(\d+)/.exec(location.hash)||[0,30])[1]).then(function(o){while((e=window.__engine.gl.getError())&&er.length<5)er.push(e);d.textContent='BENCH '+o.join(' ')+' | last '+window.__engine.size.join('x')+' | errors '+(er.join()||'none');},function(x){d.textContent='BENCH ERR '+x.message;}); },100);}
 </script>
 </body>
 </html>
