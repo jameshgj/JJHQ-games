@@ -858,9 +858,9 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
   const Up=v.up*(1-v.low*v.lo);
   // rock behind the ship or just ahead of the camera: up over what is small, round what is big, keeping to the side it chose
   const top=x=>{let m=-99;for(let y=-v.d-4;y<=-7;y+=3)for(const o of [-2.5,0,2.5]){const f=floorH(x+o,s+y)-Math.max(0,y+v.d-14)*.25;if(f>m)m=f;}return m;},H0=v.z+Up-2.5;let off=0,need=top(v.x)-H0;
-  if(need>7){ let best=null;for(let o=1.5;o<=24&&best===null;o+=1.5)for(const q of (v.side||(h.x>v.x?1:-1))>0?[o,-o]:[-o,o])if(top(v.x+q)<=H0+3){best=q;break;}if(best!==null){off=best;v.side=Math.sign(best);need=top(v.x+best)-H0;} }else if(need<2)v.side=0;
+  if(need>7){ let best=null;for(let o=1.5;o<=6&&best===null;o+=1.5)for(const q of (v.side||(h.x>v.x?1:-1))>0?[o,-o]:[-o,o])if(top(v.x+q)<=H0+3){best=q;break;}if(best!==null){off=best;v.side=Math.sign(best);need=top(v.x+best)-H0;} }else if(need<2)v.side=0;
   glide(v,'off',off,off?9:3.5,dt);glide(v,'lift',clamp(need,0,40),need>v.lift?10:3.5,dt);v.lift=Math.max(0,v.lift);
-  CAM.x=v.x+v.off;CAM.y=-v.d;CAM.h=v.z+Up+v.lift;const gr=Math.max(floorH(CAM.x,s+CAM.y),floorH(CAM.x,s+CAM.y+4))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
+  CAM.x=clamp(v.x+v.off,h.x-6,h.x+6);CAM.y=-v.d;CAM.h=v.z+Up+v.lift;const gr=Math.max(floorH(CAM.x,s+CAM.y),floorH(CAM.x,s+CAM.y+4))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
   CAM.fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+.7*v.lo);                                                              // speed is felt at the edges: wider when it really goes faster, and when the ground is close
   E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-clamp(v.lift*1.1,0,16)+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33); }
 // A lost wing is gone from the model too: three more index lists for the same mesh, without the triangles outboard of the break.
