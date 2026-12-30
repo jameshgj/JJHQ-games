@@ -27,7 +27,7 @@ await p.keyboard.down('KeyQ');await until(.6);const q=await get();await p.keyboa
 const Z=await p.evaluate(()=>{const T=__terrain,o=[];for(const s of [1400,2300,3300]){const q=T.canyonAt(s);let l=q.c,r=q.c,h=0;while(T.trkH(l,s)<5)l--;while(T.trkH(r,s)<5)r++;for(let e=0;e<85;e++)h=Math.max(h,T.trkH(q.c-q.w-e,s),T.trkH(q.c+q.w+e,s));o.push({at:s,floor:r-l,floorSpans:+((r-l)/13.17).toFixed(1),wall:Math.round(h),wallSpans:+(h/13.17).toFixed(1)});}return o;});
 const DEEP=await p.evaluate('__terrain.DEEP.on');say('canyon size, metres and wingspans',DEEP?Z.every(z=>z.floor>50&&z.floor<95&&z.wall>=135&&z.wall<=180):Z[0].floor>90&&Z[1].floor>90&&Z[2].floor>40&&Z.every(z=>z.wall>=70&&z.wall<=100),Z);
 // 2. contacts, stepped at 60 a second so they repeat exactly
-const stage=(sec,secs,fn)=>p.evaluate((sec,secs,src)=>{const G=__game,h=G.hero,T=__terrain,each=new Function('G','h','s',src);__fly(sec);G.auto=false;G.edge=0;G.encI=99;G.fo.length=G.fs.length=0;/* rock only: no enemies in these scenes */G.parts.L=G.parts.R=G.parts.E=0;G.sh.length=G.ch.length=0;let min=9,first=null,hud=null,jump=0;
+const stage=(sec,secs,fn)=>p.evaluate((sec,secs,src)=>{const G=__game,h=G.hero,T=__terrain,each=new Function('G','h','s',src);__fly(sec*72/__speed);G.auto=false;G.edge=0;G.encI=99;G.fo.length=G.fs.length=0;/* rock only: no enemies in these scenes */G.parts.L=G.parts.R=G.parts.E=0;G.sh.length=G.ch.length=0;let min=9,first=null,hud=null,jump=0;
   const pix=()=>{const c=document.getElementById('hud'),x=c.getContext('2d'),k=c.width/390;return [-26,0,26].map(o=>[...x.getImageData(Math.round((195+o)*k),Math.round(72*k),1,1).data]);};
   for(let i=0;i<secs*60&&h.alive;i++){ each(G,h,T.TS());const px=h.x;__simSkip(1/60);if(!h.alive)break;jump=Math.max(jump,Math.abs(h.x-px));const s=T.TS();for(const q of __ship.points())min=Math.min(min,q[3]-T.floorH(q[1],s+q[2]));
     if(!first&&(G.parts.L||G.parts.R||G.parts.H))first={at:Math.round(s),parts:{...G.parts},dmg:{...G.dmg},yaw:+h.yaw.toFixed(1)}; }
@@ -39,7 +39,7 @@ say('right wingtip: right wing',R.alive&&R.parts.R===1&&R.parts.L===0&&R.min>-.1
 const N=await stage(4.6,4,"h.tx=20;h.ta=8;");say('nose-first into a pillar: lost',!N.alive&&/head-on/.test(N.why),{why:N.why});
 const B=await stage(2,2,"h.ta=G.parts.H?14:h.a-10;");say('belly on the floor: one hull cell',B.alive&&B.hull===3&&B.parts.H===1&&B.parts.L+B.parts.R===0,B);
 const V=await stage(11.2,5,"h.tx=__terrain.GATES[0].x;h.ta=14;");say('wings level into the narrow gap: does not fit',!V.alive,{parts:V.parts,why:V.why});
-for(const [i,t,d] of [[0,11.2,-1],[1,32.8,1]]){ const g=`const g=__terrain.GATES[${i}];`,near=`s>g.s-90&&s<g.s+18`;
+for(const [i,t,d] of [[0,11.2,-1],[1,32.8,1]]){ const g=`const g=__terrain.GATES[${i}];`,near=`s>g.s-90*__speed/72&&s<g.s+18`;
   const S=await stage(t,5,g+`h.tx=g.x;if(Math.abs(h.roll)<50)h.ta=18;G.edge=${near}?${d}:0;`);say('gap '+(i+1)+' on edge: through, untouched',S.alive&&S.parts.L+S.parts.R===0&&S.hull===4&&S.score>=1000,{clearance:S.min,score:S.score});
   const O=await stage(t,5,g+`h.tx=g.x;h.ta=s<g.s+30?g.h+16:30;`);say('gap '+(i+1)+' over the top',O.alive&&O.parts.L+O.parts.R===0&&O.hull===4,{clearance:O.min});
   const W=await stage(t,5,g+`h.tx=s<g.s+20?(${DEEP&&i===1}&&s<2500?g.x-10:g.x+${DEEP?(i?-30:37):-44}):g.x-10;h.ta=24;`);say('gap '+(i+1)+' round the side',W.alive&&W.parts.L+W.parts.R===0&&W.hull===4,{clearance:W.min}); }
