@@ -217,7 +217,7 @@ const SMALL=STACKS.map(k=>k.slice()),BIG=[
   [2400,-8,[['a',0,0,24,-20,0]]],
   [2900,-14,[['b',0,-7,24,75,0],['a',-4,6,22,10,0],['c',11,6,18,170,0]]],
   [3080,18,[['c',0,0,27,-80,0],['e',-13,-7,10,0,0]]],
-  [3530,-22,[['d',-6,0,24,20,0],['a',11,-2,18,-50,0],['e',-5,3,12,30,15]]],
+  [3600,-22,[['d',-6,0,24,20,0],['a',11,-2,18,-50,0],['e',-5,3,12,30,15]]],
   [3690,27,[['c',0,0,27,200,0],['b',4,-16,14,55,0]]],
   [4060,8,[['a',-8,3,24,75,0],['c',12,0,25,176,0]]],
   [4260,-26,[['e',0,0,29,200,0],['d',17,-10,12,25,0]]],
@@ -817,7 +817,7 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
     if(-d<70)to('leave');
     const room=e.X==null||Math.abs(e.X-h.x)>=14||-d>240;return foeGo(e,wx,room?g+17+e.slot*3+(Math.max(h.z,g+17)-g-17)*near:h.z+16,-1,.3); }
   if(e.st==='up'){ if(d>190||e.z>relief(e.x,e.s)+240)e.gone=1;return e.v[2]<.86*v3.len(e.v)?foeLoop(e,FOE3.g6,e.x+e.side*60):[0,0,0]; }                                                              // straight up and out over the rim, showing you its back and then its engines
-  if(e.st==='in'){ e.vt=e.kind==='pass'?112:110;const near=clamp((420+d)/160,0,1),q=canyonAt(e.s-60),off=[3,-16,16][e.slot],zo=[3,1,4][e.slot];
+  if(e.st==='in'){ e.vt=e.kind==='pass'?112:110;const near=clamp((420+d)/160,0,1),q=canyonAt(e.s-60),off=[3,-16,16][e.slot],zo=[3,1,4][e.slot]+(e.kind==='drop'?5:0);
     let wx=q.c+[0,-15,15][e.slot]+(h.x+off-q.c-[0,-15,15][e.slot])*near,wz=h.z+zo;
     if((e.slot||e.kind==='drop')&&e.kind!=='buzz'&&-d<270&&(e.X!=null&&Math.abs(e.X-h.x)<14||Math.abs(e.x+e.v[0]*.4-h.x)<14))wz=h.z+16;                                                                                      // no room beside the ship: over it
     if(live&&!e.shots&&-d<(e.kind==='drop'?215:340)&&-d>90){e.gun=4;e.rt=0;}
@@ -838,7 +838,7 @@ function foeBrain(e,dt){ const h=G.hero,s=TS(),d=s-e.s,live=h.alive,to=st=>{e.st
     const zz=h.z+12+.36*Math.max(0,d-70);return foeGo(e,p[1],Math.max(zz,e.z-40),1); }
   if(e.st==='over'){ if(-d>42){to('jink');caption('shot',2.2);e.sg=e.side;e.jt=.45;}                                                                                // too fast to stay behind: it goes by over your wing
     const close=Math.abs(e.x-h.x)<20&&d<75&&d>-34;return foeGo(e,h.x+off,h.z+(close?16:11)+.3*Math.max(0,d-20),1); }
-  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>3.3&&e.jt>.5)to('away');
+  if(e.st==='jink'){ e.vt=FOE3.vmin;if((e.jt-=dt)<0){e.jt=R(.85,1.25);e.sg=-e.sg;}if(e.t>4.3&&e.jt>.5)to('away');
     if(e.o0==null){e.o0=clamp((e.x+h.x)/2-canyonAt(e.s).c,-24,24);e.z0=clamp(h.z+4,relief(e.x,e.s)+16,relief(e.x,e.s)+62);}
     return foeGo(e,canyonAt(e.s+55).c+e.o0+e.sg*10,e.z0+4*Math.sin(e.t*1.7),1,.3); }                         // hard weaves about a line of its own down the canyon: it does not run from your nose, so you can bring the guns onto it
   if(e.st==='away'){ e.vt=FOE3.vmax;if(e.z>relief(e.x,e.s)+215||-d>560)e.gone=1;const over=e.z>relief(e.x,e.s)+112;                                           // up over the rim, and off to one side once it is clear of it
@@ -852,7 +852,7 @@ function foeStep(e,dt){ e.t+=dt;e.T+=dt;e.flash=Math.max(0,e.flash-dt);let f=v3.
   const k=clamp(v3.dot(e.u,ud),0,1);a=v3.mul(a,k);e.a=a;e.cmd=m;                                                                                         // it cannot pull sideways before it has rolled
   const sp=v3.len(e.v),th=clamp((e.vt-sp)*2,-25,25);e.v=v3.add(e.v,v3.mul(v3.add(a,v3.mul(f,th)),dt));
   e.x+=e.v[0]*dt;e.s+=e.v[1]*dt;e.z+=e.v[2]*dt;f=v3.unit(e.v);e.u=v3.unit(v3.sub(e.u,v3.mul(f,v3.dot(e.u,f))));
-  if(e.gun>0&&G.hero.alive&&(e.rt-=dt)<=0){e.gun--;e.rt+=e.st==='in'?.09:.075;foeRound(e,e.st==='in'?(e.kind==='drop'?6.5:5):.6);} }
+  if(e.gun>0&&G.hero.alive&&(e.rt-=dt)<=0){e.gun--;e.rt+=e.st==='in'?.09:.075;foeRound(e,e.st==='in'?({buzz:12,low:12,drop:12,pass:10}[e.kind]):.6);} }
 function flyHurt(why,p){ const h=G.hero;if(G.inv>0||G.over>0||!h.alive)return;                                                                        // shield cells first, then the hull
   if(G.shield>0){ G.shield--;G.inv=.45;G.shFl=.5;G.shake=Math.max(G.shake,.2);Snd.shield(G.shield===0);if(G.shield===0){toast('SHIELD DOWN. The next hits reach the hull.',2.4);flash(h.x,h.y,h.z,16,26,.5,3,.4,.8,1,2.2);} }
   else{G.inv=.6;h.invH=0;hullHit(why,p,0);} }
