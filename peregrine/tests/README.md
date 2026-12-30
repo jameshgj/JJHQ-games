@@ -19,6 +19,9 @@ The playable chase view:
 - `PAGE="<full path>/index.html#raised" node toolkit/touch_test.mjs`: the old raised view (`#raised` makes the main button start it).
 - Clips: `clip.mjs 0 10.6` with `chase_play_setup.js` and `chase_play_each.js` (round a pillar, over one, on edge through a gap); `clip.mjs 0 7.8` with `chase_clip_*.js` (a wing clipped, then lost). `window.__fly(seconds, autopilot)` starts the chase flight for any other scene.
 - `node peregrine/tests/rock_test.mjs`: the canyon's loose rock. Every block's drawn corners against the shape the ship hits, both ways; both gaps measured, flown on edge and refused wings level; the whole level on the autopilot; a group shot to pieces. Exit code 1 on failure.
+- `OLD=<folder of an older game> node peregrine/tests/rock_same_test.mjs`: is the shape that is hit still where it was, block by block and on a 1 m grid?  And does anything that flies by itself come near the rock that only dresses the walls (never hit)?
+- `OUT=<dir> node peregrine/tests/rock_shots.mjs`: stills at fixed places, to lay two versions side by side (`GAME=<folder>`); `SET=tall` is the mock-up canyon with its camera and Sun.
+- Clip: `clip.mjs 0 6.3` with `rock_gap1_*.js` (past the leaning wedges, on edge through the first gap).
 - Clip: `clip.mjs 0 10.2` with `rock_flight_*.js` (close past fallen blocks, along the right wall, on edge through the second gap). The older `chase_play_*.js` was written for the pillars and no longer fits the level.
 
 The enemy flights of the chase view:
