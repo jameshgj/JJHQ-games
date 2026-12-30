@@ -742,7 +742,7 @@ function create(canvas,opt){
     if(dbg.after)dbg.after();
   }
   // ---- the rear view: the same scene once more, small, from another camera, laid over the finished picture inside a rectangle.
-  // S.mirror: {cam (as S.cam), x, y, w, h (CSS pixels on the page), res (picture pixels to one CSS pixel), show (0 to 1, how solid), hide (a craft to leave out)}
+  // S.mirror: {cam (as S.cam), x, y, w, h (CSS pixels on the page), res (picture pixels to one CSS pixel), show (0 to 1, how solid), hide (a craft to leave out), gain and add (craft lit up by this much, because small dark things against the sky are hard to see)}
   const R2={at:null,see:[],buf:null,n:0,azHalf:60,reach:.6,far:900,w:0,h:0,f:null,ms:null,near:3};
   function mirrorTarget(w,h){ if(R2.w===w&&R2.h===h&&R2.hdr===hdr&&R2.level===level)return;for(const q of [R2.f,R2.ms])if(q){gl.deleteFramebuffer(q.f);q.t&&gl.deleteTexture(q.t);q.c&&gl.deleteRenderbuffer(q.c);gl.deleteRenderbuffer(q.d);}
     Object.assign(R2,{w,h,hdr,level,ms:null});const fmt=hdr?gl.RGBA16F:gl.RGBA8,n=msaa,depth=(q,n)=>{q.d=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,q.d);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,n,gl.DEPTH_COMPONENT24,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,q.d);};
@@ -803,10 +803,10 @@ function create(canvas,opt){
       useOutlines(u,8);gl.uniform1f(u.uSelf,tune.self&&smN?1:0);gl.uniform4fv(u.uAir,at);gl.uniform1f(u.uEnvTop,env.top);
       gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.spec);gl.uniform1i(u.uEnv,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_CUBE_MAP,env.soft);gl.uniform1i(u.uIrr,2);
       gl.uniform3f(u.uSun,Math.sin(az)*Math.cos(el),Math.cos(az)*Math.cos(el),Math.sin(el));gl.enable(gl.CULL_FACE);
-      for(const o of ms){const m=mesh[o.mesh];if(!m||back&&o===S.mirror.hide)continue;const ad=o.add||0,gc=o.glowCol||[.42,.85,1.25];
+      for(const o of ms){const m=mesh[o.mesh];if(!m||back&&o===S.mirror.hide)continue;const ad=(o.add||0)+(back&&S.mirror.add||0),gc=o.glowCol||[.42,.85,1.25];
         const g=shape(m,o);gl.bindVertexArray(g.vao);gl.uniformMatrix3fv(u.uM,false,meshMat(o));gl.uniform3f(u.uC,o.x-cam.x,o.y-cam.y,o.z-cam.h);gl.uniform1f(u.uR,m.r);gl.uniform4fv(u.uBox,m.box);gl.uniform4fv(u.uCell,m.cell);gl.uniform4fv(u.uEng,m.eng);
         const bs=back&&sides.get(o)||beside(o,S,sd);gl.uniform4fv(u.uWall,bs.w);gl.uniform4f(u.uWallL,bs.l[0],bs.l[1],G.color[1]*G.gain,0);gl.uniform1f(u.uFloor,bs.fl);
-        gl.uniform1f(u.uGain,o.gain==null?1:o.gain);gl.uniform1f(u.uSunK,o.sun==null?1:o.sun);gl.uniform1f(u.uGlow,o.glow==null?1:o.glow);gl.uniform3fv(u.uGlowC,gc);gl.uniform3fv(u.uHeat,o.glowCol?gc.map(v=>v*.24):[.02,.13,.30]);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
+        gl.uniform1f(u.uGain,(o.gain==null?1:o.gain)*(back&&S.mirror.gain||1));gl.uniform1f(u.uSunK,o.sun==null?1:o.sun);gl.uniform1f(u.uGlow,o.glow==null?1:o.glow);gl.uniform3fv(u.uGlowC,gc);gl.uniform3fv(u.uHeat,o.glowCol?gc.map(v=>v*.24):[.02,.13,.30]);gl.uniform3fv(u.uTint,o.tint||[1,1,1]);gl.uniform3f(u.uAdd,ad,ad*.8,ad*.6);
         bind(0,tex[o.mesh+'_art'],u.uTex);gl.drawElements(gl.TRIANGLES,g.n,gl.UNSIGNED_SHORT,0);}
       gl.disable(gl.CULL_FACE); }
     // sprites, far to near; they write depth so tracers and flashes pass behind them correctly
