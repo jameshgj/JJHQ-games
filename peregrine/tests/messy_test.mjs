@@ -1,4 +1,4 @@
-// A messy player against the spec game/TOUCH.md, one or more checks for every item (F1..F8, P1..P6, V1, V2, E1..E3, A1..A4).  Written without reading the game's code.
+// A messy player against the spec game/TOUCH.md, one or more checks for every item (F1..F9, P1..P7, V1, V2, E1..E3, A1..A4).  Written without reading the game's code.
 // Real touches (CDP), real taps at a button's centre; long stretches of flight are stepped with the page's own sim hooks.
 // usage: node peregrine/tests/messy_test.mjs      (ONLY=F,P6 runs some sections; PAGE=<index.html>; OUT=<dir> keeps pictures; exit code 1 on failure)
 import {launch,open,wait} from './messy_lib.mjs';import fs from 'fs';
@@ -18,31 +18,82 @@ const settle=()=>g?g.frames():wait(100);
 const quiet=async(q=g)=>{await flight(0,false,q);await q.p.evaluate(()=>__quiet(true));await q.frames();await q.p.evaluate(()=>{__events();});return q.S();};
 
 // ------------------------------------------------------------------ flying
-await section('F1 F2',async()=>{const q=await shared(),{hand}=q;
-  if((await q.S()).title)await q.tap('#start');await quiet();
-  const places=[[20,200],[370,800],[195,420],[30,830],[195,600],[340,150]],res=[];
-  for(const [x,y] of places){const a=await q.S();await hand.down(1,x,y);await settle();const c=await q.S();await hand.up(1);await settle();res.push({at:[x,y],dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta),firing:c.firing});}
-  say('F1','putting a finger down moves nothing, at six places',res.every(r=>r.dtx===0&&r.dta===0),res);
-  const moves=[];for(const [x,y] of [[60,700],[250,300]]){await quiet();const a=await q.S();await hand.down(1,x,y);await hand.drag(1,x+60,y-60);await settle();const c=await q.S();await hand.up(1);moves.push({from:[x,y],dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta)});}
-  say('F1','the same 60 px drag moves the ship the same distance from anywhere',Math.abs(moves[0].dtx-moves[1].dtx)<.3&&Math.abs(moves[0].dta-moves[1].dta)<.3&&moves[0].dtx>0&&moves[0].dta>0,moves);
-  await quiet();await hand.down(1,150,600);await hand.drag(1,200,570);await settle();await q.adv(1.5);
-  const r=await q.p.evaluate(()=>{const v=[];__adv(3,()=>{const h=__game.hero,b=__shipBox();v.push([h.x,h.a,h.roll,(b.l+b.r)/2,(b.t+b.b)/2,h.tx,h.ta,__game.t]);});const rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(3);return {frames:v.length,x:rg(0),a:rg(1),roll:rg(2),screenX:rg(3),screenY:rg(4),tx:rg(5),ta:rg(6),alive:__game.hero.alive};});
-  say('F2','finger held still 3 s: the ship holds still (metres, degrees, px)',r.frames>=170&&r.alive&&r.tx===0&&r.ta===0&&r.x<.1&&r.a<.5&&r.roll<1&&r.screenX<=3,r);
-  await hand.up(1);
-  await quiet();await hand.down(1,150,600);await hand.drag(1,200,570);await settle();await q.adv(1.5);await hand.up(1);await settle();const a=await q.S();await wait(1500);const c=await q.adv(2);
-  say('F2','lifting the finger leaves the ship where it is',c.tx===a.tx&&c.ta===a.ta&&Math.abs(c.x-a.x)<.5&&Math.abs(c.a-a.a)<1.5,{before:[f(a.x),f(a.a)],after2s:[f(c.x),f(c.a)],target:[f(a.tx),f(a.ta),f(c.tx),f(c.ta)]});
+// ---- round 5: the finger moves the aim mark (the far ring, __aim.px(): CSS pixels of the picture), the ship follows it
+const VIEWS={LEVEL:'chase',HIGH:'chaseHIGH'};
+const px=(q=g)=>q.p.evaluate(()=>{const a=__aim.px();return [a[0],a[1]];});
+const viewState=(q=g)=>q.p.evaluate(()=>({look:__game.look,view:__game.view,shown:[...document.querySelectorAll('[data-look][aria-checked=true]')].map(e=>e.dataset.look),stored:localStorage.getItem('peregrine.view'),cam:{pitch:+__scene.cam.pitch.toFixed(2),fov:+__scene.cam.fov.toFixed(2),up:+(__scene.cam.h-__game.hero.a).toFixed(1)}}));
+const isView=(r,v)=>r.look===v&&r.view===VIEWS[v]&&r.shown.join()===v;
+const setView=async(v,q=g)=>{await q.p.evaluate(()=>__quiet(false));await flight(0,false,q);await q.tap('#pause');await q.tap(`[data-look=${v}]`);await q.tap('#resume');const r=await viewState(q);if(!isView(r,v))throw new Error('could not choose '+v+' '+JSON.stringify(r).replace(/"/g,''));};
+// hold the ship at a place with nothing to meet: t=null is the open ground before the canyon, otherwise where the autopilot is t seconds in
+const stage=async(t,climb=90,q=g)=>{await q.p.evaluate(()=>__quiet(false));await flight(t||0,!!t,q);await q.p.evaluate(t=>{__game.auto=false;if(t)__quiet(true,'here');else __quiet(true);__game.inv=99;},t);await q.frames();
+  if(climb){const [w,h]=await q.p.evaluate(()=>[innerWidth,innerHeight]);await q.hand.down(8,w/2,h*.75);await q.hand.drag(8,w/2,h*.75-climb*h/844,4);await q.hand.up(8);}
+  await q.adv(2);await q.frames();return q.p.evaluate(()=>({s:Math.round(__game.scroll-__game.s0),canyonWidthM:Math.round(__terrain.canyonAt(__terrain.TS()).w),heightM:+__game.hero.a.toFixed(1)}));};
+const SIZES=[[375,667],[393,852],[430,932],[844,390]];
+const size=async(w,h)=>{await g.p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});await g.p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await wait(200);};
+const toLoss=async(q)=>{await flight(19,true,q);await q.hand.down(1,195,600);await q.hand.drag(1,1400,600,10);await wait(250);const r=await q.p.evaluate(()=>{let dead=false;__adv(15,()=>{if(!__game.hero.alive){dead=true;return false;}});return {dead,...__S()};});return r;};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// where the finger can take the mark no further (walls, floor, ceiling), found by dragging past it; then the mark is put half way between
+const centre=async(q=g)=>{const [w,h]=await q.p.evaluate(()=>[innerWidth,innerHeight]),x0=w/2,y0=h*.7,edge=[];
+  for(const [dx,dy,k] of [[-900,0,0],[900,0,0],[0,-900,1],[0,900,1]]){await q.hand.down(8,x0,y0);await q.hand.drag(8,x0+dx,y0+dy,2);await q.adv(1.2);await q.frames();edge.push((await px(q))[k]);await q.hand.up(8);}
+  const m=await px(q),to=[(edge[0]+edge[1])/2,(edge[2]+edge[3])/2];await q.hand.down(8,x0,y0);await q.hand.drag(8,x0+to[0]-m[0],y0+to[1]-m[1],3);await q.hand.up(8);await q.adv(2);await q.frames();return {limitsPx:edge.map(Math.round),mark:(await px(q)).map(Math.round)};};
+await section('F1 F2',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
+  for(const view of ['LEVEL','HIGH']){ await setView(view);
+    const down=[];await stage(null);for(const [x,y] of [[20,200],[370,800],[195,420],[30,830],[195,600],[340,150]]){const m0=await px(),a=await q.S();await hand.down(1,x,y);await settle();const m1=await px(),c=await q.S();await hand.up(1);await settle();down.push({at:[x,y],markPx:f(dist(m0,m1)),dtx:f(c.tx-a.tx),dta:f(c.ta-a.ta)});}
+    // and while the ship is still on its way to the mark
+    await hand.down(1,150,600);await hand.move(1,230,540);await hand.up(1);let m0=await px();await hand.down(2,40,200);let m1=await px();await hand.up(2);down.push({at:'while the ship is still travelling',markPx:f(dist(m0,m1))});
+    say('F1',view+': putting a finger down moves neither mark nor ship, at six places and while travelling',down.every(r=>r.markPx<=1.5&&!r.dtx&&!r.dta),down);
+    const rows=[];const big=[[30,0],[-30,0],[0,-40],[0,40],[60,-50],[-60,30],[100,0],[-90,-60],[10,6],[-120,20]],small=[[20,0],[-20,0],[0,-30],[15,20]];
+    for(const [place,t,list] of [['open ground',null,big],['canyon, 12 s in',12,small],['canyon, 18 s in',18,small]]){ let i=0;
+      for(const [dx,dy] of list){ const where=await stage(t,t?0:90),room=t?await centre():null,slow=i++%2===1,m0=await px();await hand.down(1,190,600);
+        if(slow)await hand.drag(1,190+dx,600+dy,12);else await hand.move(1,190+dx,600+dy);const m1=await px();await q.adv(1.5);await q.frames();const m2=await px();await hand.up(1);
+        const d1=[f(m1[0]-m0[0]),f(m1[1]-m0[1])],d2=[f(m2[0]-m0[0]),f(m2[1]-m0[1])];rows.push({place,s:where.s,width:where.canyonWidthM,...room,finger:[dx,dy],speed:slow?'slow':'at once',markAtOnce:d1,markAfter1s5:d2,errAtOnce:f(dist(d1,[dx,dy])),errAfter:f(dist(d2,[dx,dy]))}); } }
+    for(const r of rows)console.log('#   F1 '+view+' '+JSON.stringify(r));
+    for(const place of ['open ground','canyon, 12 s in','canyon, 18 s in']){const v=rows.filter(r=>r.place===place),bad=v.filter(r=>r.errAtOnce>5||r.errAfter>5);
+      say('F1',view+', '+place+': the mark moves as far as the finger, at once and 1.5 s later (within 5 px)',!bad.length,{drags:v.length,worstPxAtOnce:Math.max(...v.map(r=>r.errAtOnce)),worstPxAfter:Math.max(...v.map(r=>r.errAfter)),first:bad.slice(0,3).map(r=>[r.finger,r.markAtOnce,r.markAfter1s5])});}
+    const back=[];for(const [place,t] of [['open ground',null],['canyon, 12 s in',12]]) for(const [name,dx,dy,k,sg] of [['right',900,0,0,1],['left',-900,0,0,-1],['up',0,-900,1,-1],['down',0,900,1,1]]){await stage(t,0);await hand.down(1,190,600);await hand.drag(1,190+dx,600+dy,3);await q.adv(1.2);await q.frames();const m0=await px();await hand.move(1,190+dx-(k?0:sg*30),600+dy-(k?sg*30:0));await q.adv(.6);await q.frames();const m1=await px();await hand.up(1);back.push({place,pastThe:name,then30pxBackMovesMarkPx:f((m0[k]-m1[k])*sg)});}
+    say('F1',view+': after a drag that ran past what the mark can reach, moving the finger back moves the mark back at once (30 px, within 5)',back.every(r=>Math.abs(r.then30pxBackMovesMarkPx-30)<=5),back);
+    // the ship follows the mark and points its nose at it
+    const follow=[];for(const [dx,dy] of [[80,-50],[-80,-50],[80,50],[-80,50]]){await stage(null);const h0=await p.evaluate(()=>({x:__game.hero.x,a:__game.hero.a})),s0=await p.evaluate(()=>__screen());await hand.down(1,190,600);await hand.drag(1,190+dx,600+dy,3);
+      const v=await p.evaluate(()=>[.1,.15,.2].map(d=>{__adv(d);return __screen();}));await q.adv(2);await q.frames();const h=await p.evaluate(()=>({x:__game.hero.x,a:__game.hero.a,tx:__game.hero.tx,ta:__game.hero.ta})),m=await px(),s1=await p.evaluate(()=>__screen());await hand.up(1);
+      follow.push({finger:[dx,dy],xMoved:f(h.x-h0.x),heightMoved:f(h.a-h0.a),offTargetM:[f(h.x-h.tx),f(h.a-h.ta)],noseLineMovedPxWhileTurning:v.map(r=>f(r.aimX-s0.aimX)),noseLineMissesMarkByPx:f(dist([s1.aimX,s1.aimY],m)),missDegSeenFromShip:f((Math.atan2(s1.aimX-s1.cx,s1.cy-s1.aimY)-Math.atan2(m[0]-s1.cx,s1.cy-m[1]))*180/Math.PI)});}
+    say('F1',view+': the ship flies to the mark\'s side and height',follow.every(r=>Math.sign(r.xMoved)===Math.sign(r.finger[0])&&Math.sign(r.heightMoved)===-Math.sign(r.finger[1])&&Math.abs(r.offTargetM[0])<.5&&Math.abs(r.offTargetM[1])<.5),follow.map(r=>[r.finger,r.xMoved,r.heightMoved,r.offTargetM]));
+    say('F1',view+': the nose swings to the mark\'s side while the ship turns, and at rest its line runs to the mark (within 25 degrees seen from the ship)',follow.every(r=>Math.max(...r.noseLineMovedPxWhileTurning.map(a=>a*Math.sign(r.finger[0])))>10&&Math.abs(r.missDegSeenFromShip)<25),follow.map(r=>[r.finger,r.noseLineMovedPxWhileTurning,r.noseLineMissesMarkByPx,r.missDegSeenFromShip]));
+    // F2
+    const held=async(t)=>{await p.evaluate(()=>{const v=window.__v=[];__adv(3,()=>{const m=__aim.px(),s=__screen(),h=__game.hero;v.push([m[0],m[1],s.cx,s.cy,h.x-__terrain.canyonAt(__terrain.TS()).c,h.a,h.roll,h.tx,h.ta,__terrain.canyonAt(__terrain.TS()).w,__game.scroll-__game.s0]);if(window.__qat==null){__game.encI=99;__game.fo.length=0;__game.inv=99;}});});
+      return p.evaluate(()=>{const v=__v,rg=i=>+(Math.max(...v.map(r=>r[i]))-Math.min(...v.map(r=>r[i]))).toFixed(2);return {frames:v.length,markPx:[rg(0),rg(1)],shipPx:[rg(2),rg(3)],fromMiddleM:rg(4),heightM:rg(5),rollDeg:rg(6),targetM:[rg(7),rg(8)],canyonWidthRangeM:rg(9),fromS:Math.round(v[0][10]),toS:Math.round(v[v.length-1][10]),alive:__game.hero.alive};});};
+    const still=[];for(const [place,t,pinned] of [['open ground, held in place',null,true],['open ground, flying',null,false],['canyon, held 12 s in',12,true],['canyon, flying from 10 s',10,false],['canyon, flying from 17 s',17,false]]){
+      await stage(t);if(!pinned)await p.evaluate(()=>{__quiet(false);__game.encI=99;__game.fo.length=0;});await hand.down(1,150,600);await hand.drag(1,185,580,4);await q.adv(1.5);await q.frames();const r=await held();await hand.up(1);still.push({place,...r});}
+    say('F2',view+': finger held still 3 s: the ship keeps its place across the canyon and its height (0.3 m), and does not roll',still.every(r=>r.frames>=170&&r.alive&&r.fromMiddleM<=.3&&r.heightM<=.3&&r.rollDeg<2),still.map(r=>[r.place,r.fromS,r.toS,r.fromMiddleM,r.heightM,r.rollDeg,r.canyonWidthRangeM]));
+    say('F2',view+': and the mark and ship hold still on the screen (mark within 4 px, ship within 8 px)',still.every(r=>Math.max(...r.markPx)<=4&&Math.max(...r.shipPx)<=8),still.map(r=>[r.place,r.markPx,r.shipPx]));
+    const lifts=[];for(const [place,t,midway] of [['open ground, lifted at once',null,true],['open ground, lifted after arriving',null,false],['canyon 12 s, lifted at once',12,true]]){
+      await stage(t);await hand.down(1,190,600);await hand.move(1,250,560);if(!midway){await q.adv(2);await q.frames();}const m0=await px(),a=await q.S();await hand.up(1);const m1=await px();await wait(700);await q.adv(2);await q.frames();const m2=await px(),c=await q.S();await q.adv(2);await q.frames();const m3=await px(),d=await q.S();
+      lifts.push({place,markOnLiftPx:f(dist(m0,m1)),markNext2sPx:f(dist(m1,m2)),markThenPx:f(dist(m2,m3)),targetMoved:[f(c.tx-a.tx),f(c.ta-a.ta)],shipToTargetM:[f(c.x-c.tx),f(c.a-c.ta)],shipLater2sM:[f(d.x-c.x),f(d.a-c.a)],shipMovedIfArrivedM:midway?null:[f(c.x-a.x),f(c.a-a.a)]});}
+    say('F2',view+': lifting the finger leaves the mark where it is, and the ship goes to it and stays (mark within 4 px, ship within 0.5 m)',lifts.every(l=>l.markOnLiftPx<=4&&l.markNext2sPx<=4&&l.markThenPx<=4&&!l.targetMoved[0]&&!l.targetMoved[1]&&l.shipToTargetM.every(v=>Math.abs(v)<.5)&&l.shipLater2sM.every(v=>Math.abs(v)<.5)&&(!l.shipMovedIfArrivedM||l.shipMovedIfArrivedM.every(v=>Math.abs(v)<.5))),lifts);
+  }
+  // other sizes of picture
+  const other=[];for(const [w,h] of [[375,667],[430,932],[844,390]]){const z=q;await q.load();await size(w,h);await q.tap('#start');for(const [dx,dy] of [[30,-20],[-40,15]]){await stage(null,90,z);const m0=await px(z);await z.hand.down(1,w/2,h*.7);await z.hand.move(1,w/2+dx,h*.7+dy);const m1=await px(z);await z.hand.up(1);other.push({size:w+'x'+h,finger:[dx,dy],mark:[f(m1[0]-m0[0]),f(m1[1]-m0[1])]});}}
+  await size(390,844);await q.load();await q.tap('#start');
+  say('F1','the same at 375x667, 430x932 and 844x390 (within 5 px)',other.every(r=>dist(r.mark,r.finger)<=5),other);
+  await p.evaluate(()=>__quiet(false));await setView('LEVEL');
 });
 await section('F3',async()=>{const q=await shared(),{hand,p}=q;if((await q.S()).title)await q.tap('#start');
-  await flight(0);let a=await q.S();await hand.down(1,195,600);await hand.drag(1,255,600);await settle();let c=await q.S();await hand.drag(1,195,600);await hand.drag(1,135,600);await settle();let d=await q.S();await hand.drag(1,195,600);await hand.drag(1,195,540);await settle();const u=await q.S();await hand.drag(1,195,660);await settle();const dn=await q.S();await hand.up(1);
-  say('F3','right goes right, left goes left, up climbs, down dives',c.tx>a.tx&&d.tx<a.tx&&u.ta>a.ta&&dn.ta<u.ta,{tx:[f(a.tx),f(c.tx),f(d.tx)],ta:[f(a.ta),f(u.ta),f(dn.ta)]});
-  const dirs={left:[-900,600],right:[1300,600],up:[195,-900],down:[195,1800],upright:[1300,-900],downleft:[-900,1800]},rows=[],evs=[];
-  for(const at of [0,30]){ for(const [name,[x,y]] of Object.entries(dirs)){ await flight(at,true);
-      await hand.down(1,195,600);await hand.drag(1,x,y,4);await settle();const moved=await q.S();
-      const r=await p.evaluate(()=>{let off=0,rock=0,worst=null,n=0,maxX=0,maxA=0,hull0=__game.hull;__adv(2.5,()=>{const h=__game.hero;if(!h.alive)return false;const bx=__shipBox();n++;if(!bx.on){off++;worst=bx;}rock=Math.max(rock,bx.rock);maxX=Math.max(maxX,Math.abs(h.x-__terrain.canyonAt(__terrain.TS()).c));maxA=Math.max(maxA,h.a);});return {frames:n,offScreen:off,worst,rockM:rock,fromMiddleM:+maxX.toFixed(1),heightM:+maxA.toFixed(1),alive:__game.hero.alive,hullLost:hull0-__game.hull};});
-      await hand.up(1);rows.push({at,name,dtx:f(moved.tx),ta:f(moved.ta),...r}); } }
-  for(const r of rows)console.log('#   F3 drag '+JSON.stringify(r));
-  say('F3','drags far off every edge: the whole ship stays on the screen in every frame',rows.every(r=>r.offScreen===0),{framesChecked:rows.reduce((s,r)=>s+r.frames,0),offScreen:rows.filter(r=>r.offScreen).map(r=>[r.at,r.name,r.offScreen,r.worst])});
-  say('F3','drags far off every edge: the ship stays inside the canyon (no point of it more than 0.5 m into rock)',rows.every(r=>r.rockM<=.5),{maxIntoRockM:Math.max(...rows.map(r=>r.rockM)),maxFromMiddleM:Math.max(...rows.map(r=>r.fromMiddleM)),maxHeightM:Math.max(...rows.map(r=>r.heightM)),lost:rows.filter(r=>!r.alive).map(r=>[r.at,r.name])});
+  for(const view of ['LEVEL','HIGH']){ await setView(view);await stage(null);const at=async()=>({m:await px(),...await q.S()});let a=await at();await hand.down(1,195,600);
+    const go=async(x,y)=>{await hand.drag(1,x,y,4);await q.adv(1.5);await q.frames();return at();};
+    const r=await go(255,600),l=await go(135,600),mid=await go(195,600),u=await go(195,540),d=await go(195,640);await hand.up(1);
+    say('F3',view+': right goes right, left goes left, up climbs, down dives, for mark and ship',r.m[0]>a.m[0]&&r.x>a.x&&l.m[0]<a.m[0]&&l.x<a.x&&u.m[1]<mid.m[1]&&u.a>mid.a&&d.m[1]>u.m[1]&&d.a<u.a,{markX:[a.m[0],r.m[0],l.m[0]].map(f),shipX:[a.x,r.x,l.x].map(f),markY:[mid.m[1],u.m[1],d.m[1]].map(f),height:[mid.a,u.a,d.a].map(f)}); }
+  await p.evaluate(()=>__quiet(false));await setView('LEVEL');
+  const rows=[];
+  for(const [w,h] of SIZES){ const z=q;await q.load();await size(w,h);await q.tap('#start');const cx=w/2,cy=h*.65;
+    for(const view of ['LEVEL','HIGH']){ await setView(view,z);
+      const dirs={left:[-900,cy],right:[w+900,cy],up:[cx,-900],down:[cx,h+900],upright:[w+900,-900],upleft:[-900,-900],downleft:[-900,h+900],downright:[w+900,h+900]};
+      for(const t0 of [0,14]) for(const [name,[x,y]] of Object.entries(dirs)){ await flight(t0,true,z);await z.hand.down(1,cx,cy);await z.hand.drag(1,x,y,4);
+        const r=await z.p.evaluate(()=>{let off=0,rock=0,markOff=0,worst=null,n=0,mm=1e9,hull0=__game.hull;const c=document.getElementById('gl'),W=c.clientWidth,H=c.clientHeight;__adv(2.5,()=>{const h=__game.hero;if(!h.alive)return false;const bx=__shipBox(),m=__aim.px(),mg=Math.min(m[0],W-m[0],m[1],H-m[1])-23;n++;mm=Math.min(mm,mg);if(!(mg>=-.5))markOff++;if(!bx.on){off++;worst=bx;}rock=Math.max(rock,bx.rock);});return {frames:n,shipOff:off,markOff,markMarginPx:+mm.toFixed(1),worst,rockM:rock,alive:__game.hero.alive,hullLost:hull0-__game.hull};});
+        await z.hand.up(1);rows.push({size:w+'x'+h,view,at:t0,name,...r});console.log('#   F3 '+JSON.stringify(rows.at(-1))); } }
+  }
+  await size(390,844);await q.load();await q.tap('#start');
+  for(const size of ['375x667','393x852','430x932','844x390']){const v=rows.filter(r=>r.size===size),sum=k=>v.reduce((s,r)=>s+r[k],0);
+    say('F3',size+': drags off every edge, both views: whole ship and whole ring on the screen in every frame',!sum('shipOff')&&!sum('markOff'),{drags:v.length,frames:sum('frames'),shipOffFrames:sum('shipOff'),ringOffFrames:sum('markOff'),leastRingMarginPx:Math.min(...v.map(r=>r.markMarginPx)),first:v.filter(r=>r.shipOff||r.markOff).slice(0,4).map(r=>[r.view,r.at,r.name,r.shipOff,r.markOff,r.worst])});
+    say('F3',size+': and the ship stays inside the canyon (no point more than 0.5 m into rock)',v.every(r=>r.rockM<=.5),{maxIntoRockM:Math.max(...v.map(r=>r.rockM)),first:v.filter(r=>r.rockM>.5).slice(0,4).map(r=>[r.view,r.at,r.name,r.rockM,r.hullLost,r.alive])}); }
 });
 await section('F4',async()=>{const q=await shared(),{hand}=q;if((await q.S()).title)await q.tap('#start');const rows=[];
   for(const [x,y] of [[330,620],[40,620],[195,120],[370,830],[120,590]]){await quiet();await hand.down(1,150,600);await settle();await hand.down(2,x,y);await settle();const held=await q.adv(1.2),held2=await q.adv(1.5);await hand.up(2);await settle();
@@ -246,6 +297,69 @@ await section('P5',async()=>{const q=await shared(),{p,hand}=q;await q.load();aw
   await q.tap('#pause');await q.tap('#sound');await q.tap('#resume');const back=await loud(2500);say('P5','SOUND back on is heard again',back.peakRms>.005,back);
   say('P5','what a person hears from a real phone speaker',null,'headless: only the signal at the audio output was measured');
 });
+// ---- P7: the VIEW switch
+await section('P7',async()=>{const q=await shared(),{p,hand}=q;await q.load();await p.evaluate(()=>localStorage.clear());await q.load();await q.tap('#start');
+  const s0=await viewState();say('P7','with nothing stored: one choice shown, and it is the one in force',isView(s0,'LEVEL'),s0);
+  const camOf={};
+  for(const v of ['HIGH','LEVEL']){ await flight(0);await q.tap('#pause');const before=await viewState(),pic0=await p.screenshot({encoding:'base64'});await q.tap(`[data-look=${v}]`);const now=await viewState(),pic1=await p.screenshot({encoding:'base64'});camOf[v]=now.cam;
+    say('P7',v+': one tap, shown as chosen and in force at once, behind the panel too',isView(now,v)&&now.stored===v&&pic0!==pic1&&now.cam.pitch+','+now.cam.up!==before.cam.pitch+','+before.cam.up&&(await q.S()).panel,{before,after:now,pictureChanged:pic0!==pic1});
+    const same=r=>isView(r,v)&&Math.abs(r.cam.pitch-camOf[v].pitch)<1.5&&Math.abs(r.cam.fov-camOf[v].fov)<1;
+    await q.tap('#resume');await wait(500);let r=await viewState();say('P7',v+' survives RESUME',same(r),r);
+    await q.tap('#pause');await q.tap('#restart');await wait(500);r=await viewState();say('P7',v+' survives START AGAIN',same(r),r);
+    const lost=await toLoss(q);await hand.all();await p.evaluate(()=>__adv(8));await wait(600);const card=await q.S();if(card.card)await q.tap('#again');await wait(500);r=await viewState();
+    say('P7',v+' survives FLY AGAIN after losing the ship',lost.dead&&card.card&&same(r),{lost:lost.dead,why:lost.why,card:card.card,...r});
+    await q.load();r=await viewState();await q.tap('#start');await wait(500);const r2=await viewState();say('P7',v+' survives a reload',r.look===v&&r.shown.join()===v&&same(r2),{title:r,flying:r2}); }
+  // double taps
+  const dbl=async sel=>{const [x,y]=await q.centre(sel);await hand.tap(x,y);await wait(70);await hand.tap(x,y);await wait(500);};
+  await flight(0);await q.tap('#pause');const d=[];for(const v of ['HIGH','HIGH','LEVEL','LEVEL','HIGH','LEVEL']){await dbl(`[data-look=${v}]`);const r=await viewState();d.push({doubleTapped:v,look:r.look,view:r.view,shown:r.shown,ok:isView(r,v),panel:(await q.S()).panel});}
+  say('P7','a fast double tap on one button ends as chosen',d.every(r=>r.ok&&r.panel),d);await q.tap('#resume');
+  // another finger on the picture: steering when pause and VIEW are tapped, or put down on the panel
+  const two=[];for(const v of ['HIGH','LEVEL']){await flight(0);await hand.down(1,120,600);await settle();await q.tap('#pause',2);await q.tap(`[data-look=${v}]`,3);const r=await viewState(),s=await q.S();await q.tap('#resume',4);const s2=await q.S();await hand.all();two.push({finger:'steering all along',to:v,ok:isView(r,v)&&s.panel&&!s2.paused,state:[r.look,r.view,r.shown]});
+    await flight(0);await q.tap('#pause');await q.tap(`[data-look=${v==='HIGH'?'LEVEL':'HIGH'}]`);await hand.down(1,30,800);await settle();await q.tap(`[data-look=${v}]`,2);const r3=await viewState();await hand.all();two.push({finger:'resting on the panel',to:v,ok:isView(r3,v),state:[r3.look,r3.view,r3.shown]});await q.tap('#resume');}
+  say('P7','a tap with another finger held on the screen works',two.every(r=>r.ok),two);
+  // F7 on the new buttons
+  const f7=[];await setView('LEVEL');await q.tap('#pause');let h=await q.centre('[data-look=HIGH]');await hand.down(1,h[0],h[1]);await hand.drag(1,h[0],h[1]+200,4);await hand.up(1);await wait(300);f7.push({how:'starts on HIGH, ends off it',look:(await viewState()).look});
+  await hand.down(1,h[0],h[1]+200);await hand.drag(1,h[0],h[1],4);await hand.up(1);await wait(300);f7.push({how:'starts off, ends on HIGH',look:(await viewState()).look});await q.tap('#resume');
+  await flight(0);await hand.down(1,h[0],h[1]);await q.frames();await q.hide();await q.show();const pnl=(await q.S()).panel;await hand.up(1);await wait(400);f7.push({how:'a steering finger lifted over HIGH after the panel came up under it',panelCameUp:pnl,look:(await viewState()).look});await q.tap('#resume');
+  say('P7','the VIEW buttons answer only a tap that starts and ends on them',f7.every(r=>r.look==='LEVEL')&&pnl,f7);
+  // the ship is where it was: pause, change the view, RESUME, against the same with no change
+  const rec=()=>p.evaluate(()=>{const G=__game,v=window.__rec=[];const f=()=>{if(v.length>200)return;v.push({paused:G.paused,t:G.t,s:G.scroll-G.s0,x:G.hero.x,a:G.hero.a,tx:G.hero.tx,ta:G.hero.ta});requestAnimationFrame(f);};requestAnimationFrame(f);});
+  const state=()=>p.evaluate(()=>{const G=__game,h=G.hero,c=__terrain.canyonAt(__terrain.TS()).c;return {s:G.scroll-G.s0,x:h.x,fromMiddle:h.x-c,a:h.a,tx:h.tx,ta:h.ta,t:G.t,alive:h.alive,hull:G.hull};});
+  const run=async(from,t,where,change)=>{await setView(from);await flight(t,!!t);await p.evaluate(()=>{const G=__game;G.auto=false;G.encI=99;G.fo.length=0;G.inv=99;});
+    const to={middle:[195,600],'far right':[1300,600],'far left':[-900,600],top:[195,-900],bottom:t?[195,690]:[195,1800]}[where];await hand.down(1,195,600);await hand.drag(1,...to,4);await hand.up(1);await p.evaluate(()=>__adv(1.2,()=>{__game.encI=99;__game.fo.length=0;}));
+    if((await q.S()).mode!=='play'||!(await state()).alive){return {dead:true};}await q.tap('#pause');const P0=await state();if(change)await q.tap(`[data-look=${from==='LEVEL'?'HIGH':'LEVEL'}]`);const P1=await state(),mark=await px(),size=await p.evaluate(()=>[document.getElementById('gl').clientWidth,document.getElementById('gl').clientHeight]);
+    await rec();await q.tap('#resume');await wait(250);const r=await p.evaluate(()=>{const v=__rec,i=v.findIndex((x,i)=>!x.paused&&i>0&&x.t>v[0].t);return {first:v[i],second:v[i+1]};});
+    await p.evaluate(()=>__adv(1,()=>{__game.encI=99;__game.fo.length=0;__game.inv=99;}));await q.frames();const S=await state();return {P0,P1,first:r.first,second:r.second,S,markWhilePaused:mark,size};};
+  const lostCases=[];const cont=[];for(const from of ['LEVEL','HIGH']) for(const [place,t,wheres] of [['open ground',0,['middle','far right','far left','top','bottom']],['canyon 12 s',12,['middle','far right','far left','top','bottom']],['canyon 18 s',18,['far right','far left']]]) for(const where of wheres){
+    console.log('#   P7 case '+[from,place,where].join(', '));const ch=await run(from,t,where,true),no=await run(from,t,where,false);if(ch.dead||no.dead){lostCases.push([from,place,where]);continue;}const {P0,P1,first,S}=ch,dv=k=>f(first[k]-P0[k]);
+    cont.push({from,place,where,pausedChange:['s','x','a','tx','ta'].map(k=>f(P1[k]-P0[k])),firstFrame:{ds:dv('s'),dx:dv('x'),da:dv('a'),dtx:dv('tx'),dta:dv('ta')},after1s:{x:f(S.x-P0.x),a:f(S.a-P0.a),tx:f(S.tx-P0.tx),ta:f(S.ta-P0.ta),flewOnM:f(S.s-P0.s)},sameWithNoChange:{x:f(no.S.x-no.P0.x),a:f(no.S.a-no.P0.a),tx:f(no.S.tx-no.P0.tx),ta:f(no.S.ta-no.P0.ta)},ringWhilePausedPx:ch.markWhilePaused.map(f),picture:ch.size,alive:S.alive}); }
+  for(const r of cont)console.log('#   P7 '+JSON.stringify(r));
+  if(lostCases.length)say('P7','continuity cases not judged: the ship flew into something while the case was being set up',null,lostCases);
+  const brief=v=>v.slice(0,6).map(r=>[r.from,r.place,r.where,r.pausedChange,r.firstFrame,r.after1s,r.sameWithNoChange,r.ringWhilePausedPx]);
+  let bad=cont.filter(r=>r.pausedChange.some(v=>Math.abs(v)>.01));say('P7','changing the view while paused moves neither ship nor target',!bad.length,{cases:cont.length,failed:bad.length,first:brief(bad)});
+  bad=cont.filter(r=>!(r.firstFrame.ds>0&&r.firstFrame.ds<=14&&Math.abs(r.firstFrame.dx)<=.8&&Math.abs(r.firstFrame.da)<=.8));say('P7','after RESUME the first frame finds the ship where it was (along: one frame, at most 14 m; across and height: 0.8 m)',!bad.length,{cases:cont.length,failed:bad.length,worstM:[Math.max(...cont.map(r=>Math.abs(r.firstFrame.dx))),Math.max(...cont.map(r=>Math.abs(r.firstFrame.da)))],first:brief(bad)});
+  bad=cont.filter(r=>!(r.alive&&r.after1s.flewOnM>100&&['x','a','tx','ta'].every(k=>Math.abs(r.after1s[k]-r.sameWithNoChange[k])<=1)));say('P7','and it flies on as before: 1 s later it is where it would be with no change of view (within 1 m)',!bad.length,{cases:cont.length,failed:bad.length,first:brief(bad)});
+  bad=cont.filter(r=>{const [x,y]=r.ringWhilePausedPx,[W,H]=r.picture;return !(x>=18&&x<=W-18&&y>=18&&y<=H-18);});say('A3','the ring is on the screen behind the pause panel right after the view is changed there',!bad.length,{cases:cont.length,failed:bad.length,first:brief(bad)});
+  // a finger held down through pause, VIEW and RESUME
+  const thru=[];for(const [v,t,moved] of [['HIGH',0,false],['LEVEL',0,false],['HIGH',12,false],['LEVEL',12,false],['HIGH',0,true]]){ await setView(v==='HIGH'?'LEVEL':'HIGH');await stage(t||null);await hand.down(1,150,650);await hand.drag(1,190,620,4);await q.adv(1.5);await q.frames();const a=await q.S(),m0=await px();
+    await q.tap('#pause',2);await q.tap(`[data-look=${v}]`,3);if(moved)await hand.drag(1,290,560,4);await q.tap('#resume',4);await q.adv(1);await q.frames();const c=await q.S(),m1=await px();await hand.drag(1,hand.F.get(1)[0]+25,hand.F.get(1)[1],3);await q.frames();const d=await q.S(),m2=await px();await hand.all();
+    thru.push({to:v,at:t,fingerMovedWhilePaused:moved,targetJumpM:[f(c.tx-a.tx),f(c.ta-a.ta)],shipJumpM:[f(c.x-a.x),f(c.a-a.a)],ringOnScreenPx:[m0.map(f),m1.map(f)],next25pxMovesRing:[f(m2[0]-m1[0]),f(m2[1]-m1[1])],inForce:isView(await viewState(),v)}); }
+  await p.evaluate(()=>__quiet(false));
+  say('P7','a finger held down through pause, VIEW and RESUME makes neither ship nor mark jump (0.5 m), and then moves the ring as far as itself',thru.every(r=>r.inForce&&r.targetJumpM.every(v=>Math.abs(v)<.5)&&r.shipJumpM.every(v=>Math.abs(v)<.8)&&Math.abs(r.next25pxMovesRing[0]-25)<=5&&Math.abs(r.next25pxMovesRing[1])<=5),thru);
+  await setView('LEVEL');
+});
+// the same question with the ship held at one place along the level, so that nothing but the change of view can move it
+await section('P7p pinned',async()=>{const q=await shared(),{p,hand}=q;await q.load();await p.evaluate(()=>localStorage.clear());await q.load();await q.tap('#start');const rows=[];
+  const st=()=>p.evaluate(()=>{const h=__game.hero,c=document.getElementById('gl'),m=__aim.px();return {tx:h.tx,ta:h.ta,x:h.x,a:h.a,ring:[Math.round(m[0]),Math.round(m[1])],W:c.clientWidth,H:c.clientHeight,alive:h.alive};});
+  for(const from of ['LEVEL','HIGH']) for(const [place,t] of [['open ground',null],['canyon 12 s in',12]]) for(const [where,dx,dy] of [['middle',0,0],['right limit',900,0],['left limit',-900,0],['top limit',0,-900],['bottom limit',0,900]]){
+    await setView(from);await stage(t,0);await hand.down(1,195,600);await hand.drag(1,195+dx,600+dy,3);await hand.up(1);await q.adv(2);await q.frames();const a=await st();
+    const to=from==='LEVEL'?'HIGH':'LEVEL';await q.tap('#pause');await q.tap(`[data-look=${to}]`);await q.tap('#resume');await q.frames();await q.adv(2);await q.frames();const c=await st();
+    rows.push({from,to,place,where,moved:{x:f(c.x-a.x),height:f(c.a-a.a)},targetMoved:{x:f(c.tx-a.tx),height:f(c.ta-a.ta)},ringBefore:a.ring,ringAfter:c.ring,picture:[c.W,c.H],alive:c.alive});console.log('#   P7p '+JSON.stringify(rows.at(-1)));}
+  await p.evaluate(()=>__quiet(false));await setView('LEVEL');
+  const brief=v=>v.map(r=>[r.from+' to '+r.to,r.place,r.where,r.moved.x,r.moved.height,r.ringAfter]);
+  let bad=rows.filter(r=>Math.abs(r.moved.x)>.5||Math.abs(r.moved.height)>.5);say('P7','ship held at one place: after the change of view and RESUME it is where it was across and in height (0.5 m)',!bad.length,{cases:rows.length,failed:bad.length,list:brief(bad)});
+  bad=rows.filter(r=>{const [x,y]=r.ringAfter,[W,H]=r.picture;return !(x>=18&&x<=W-18&&y>=18&&y<=H-18);});say('A3','after a change of view and RESUME the ring is wholly on the screen, from every limit',!bad.length,{cases:rows.length,failed:bad.length,list:brief(bad),picture:rows[0].picture});
+});
 const LISTS=['en','sh','es','sp','fl','sc','pk','pops','hits','ch','ev','orb','fo','fs','hist','du'];
 await section('P6',async()=>{const q=await shared(),{p}=q;await q.load();
   await p.evaluate(()=>{window.__snap=null;addEventListener('click',e=>{const id=e.target.id;if(id==='start'||id==='restart'||id==='again')__snap=JSON.parse(__dump());},false);});
@@ -291,12 +405,10 @@ await section('V1',async()=>{const q=await shared(),{p,hand}=q;await q.load();aw
   say('V1','a phone screen lock, or a call over the app',null,'only tab switching could be made here');
 });
 // ------------------------------------------------------------------ sizes
-const SIZES=[[375,667],[393,852],[430,932],[844,390]];
 const boxes=()=>g.p.evaluate(()=>{const W=innerWidth,H=innerHeight,out=[];const shown=[...document.querySelectorAll('#wrap *')].filter(e=>__shown(e)&&!['bar','hurt'].includes(e.id));
   for(const e of shown){const r=e.getBoundingClientRect();if(r.left<-.5||r.top<-.5||r.right>W+.5||r.bottom>H+.5)out.push([e.id||e.tagName,Math.round(r.left),Math.round(r.top),Math.round(r.right),Math.round(r.bottom)]);}
   const gl=document.getElementById('gl').getBoundingClientRect();return {W,H,out,gl:[Math.round(gl.left),Math.round(gl.top),Math.round(gl.width),Math.round(gl.height)],n:shown.length};});
 const bright=async()=>{const u=await g.p.screenshot({encoding:'base64'});return g.p.evaluate(u=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=60;c.height=60;const x=c.getContext('2d');x.drawImage(i,0,0,60,60);const d=x.getImageData(0,0,60,60).data;let n=0;for(let k=0;k<d.length;k+=4)if(d[k]+d[k+1]+d[k+2]>90)n++;res(+(n/3600).toFixed(2));};i.src='data:image/png;base64,'+u;}),u);};
-const size=async(w,h)=>{await g.p.setViewport({width:w,height:h,deviceScaleFactor:1,hasTouch:true,isMobile:true});await g.p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));await wait(200);};
 await section('A3 V2',async()=>{const q=await shared(),{p,hand}=q;await q.load();
   const screens={},pics={};
   for(const [w,h] of SIZES){ await q.load();await size(w,h);const tag=w+'x'+h;screens[tag]={title:await boxes()};
@@ -334,8 +446,29 @@ await section('A3 V2',async()=>{const q=await shared(),{p,hand}=q;await q.load()
   say('V2','turning with a finger down does not move the ship',turns.filter(t=>t.state==='finger down').every(t=>t.jump[0]===0&&t.jump[1]===0),turns.filter(t=>t.state==='finger down').map(t=>t.jump));
   await size(390,844);
 });
+// ---- A3, the aim marks: both as drawn on the screen
+await section('A3m marks',async()=>{const rows=[],flown=[];
+  const q=await shared();for(const [w,h] of SIZES){ const z=q;await q.load();await size(w,h);await q.tap('#start');const cx=w/2,cy=h*.65;
+    for(const view of ['LEVEL','HIGH']){ await setView(view,z);
+      const dirs={left:[-900,cy],right:[w+900,cy],up:[cx,-900],down:[cx,h+900],upright:[w+900,-900],upleft:[-900,-900],downleft:[-900,h+900],downright:[w+900,h+900]};
+      for(const [place,t] of [['open ground',null],['canyon',12]]) for(const [name,[x,y]] of Object.entries(dirs)){ await stage(t,0,z);await z.hand.down(1,cx,cy);await z.hand.drag(1,x,y,4);
+        const seen=await z.p.evaluate(()=>[0,.1,.2,.4,1.2].map(d=>{if(d)__adv(d);return __marks();}));await z.hand.up(1);rows.push({size:w+'x'+h,view,place,name,seen}); }
+      console.log('#   A3m '+w+'x'+h+' '+view+' limits done');
+      await z.p.evaluate(()=>__quiet(false));
+      // and left there while the level goes by, bends and all
+      for(const name of ['left','right','up','down']){const [x,y]=dirs[name];await flight(0,false,z);await z.hand.down(1,cx,cy);await z.hand.drag(1,x,y,4);await z.hand.up(1);
+        const seen=await z.p.evaluate(()=>{const v=[];let i=0;__adv(75,()=>{__game.inv=9;__game.encI=99;__game.fo.length=0;if(i++%30===0)v.push({...__marks(),s:Math.round(__game.scroll-__game.s0)});});return v;});flown.push({size:w+'x'+h,view,name,seen});console.log('#   A3m '+w+'x'+h+' '+view+' '+name+' flown');} }
+  }
+  await size(390,844);
+  const margin=(m,W,H)=>m?Math.min(m.l,m.t,W-m.r,H-m.b):null;
+  const sum=list=>{const all=list.flatMap(r=>r.seen.map(s=>({r,s,far:margin(s.far,s.W,s.H),near:margin(s.near,s.W,s.H)})));const out=all.filter(a=>a.far<-.5||a.near<-.5);
+    const inPic=m=>a=>a.s[m]?Math.min(a.s[m].l-a.s.picture[0],a.s[m].t-a.s.picture[1],a.s.picture[2]-a.s[m].r,a.s.picture[3]-a.s[m].b):null,least=v=>Math.min(...v.filter(x=>x!==null));
+    return {frames:all.length,farMissing:all.filter(a=>a.far===null).length,nearMissing:all.filter(a=>a.near===null).length,offScreen:out.length,leastFarPx:least(all.map(a=>a.far)),leastNearPx:least(all.map(a=>a.near)),leastInPicturePx:[least(all.map(inPic('far'))),least(all.map(inPic('near')))],first:out.slice(0,4).map(a=>[a.r.view,a.r.place,a.r.name,a.s.far,a.s.near,a.s.s])};};
+  for(const [w,h] of SIZES){const tag=w+'x'+h,v=sum(rows.filter(r=>r.size===tag)),u=sum(flown.filter(r=>r.size===tag));
+    say('A3',tag+': both aim marks inside the screen with the mark dragged to each limit, both views',!v.offScreen&&!v.farMissing&&!v.nearMissing,v);
+    say('A3',tag+': and stay inside while the level is flown with the mark left at a limit',!u.offScreen&&!u.farMissing&&!u.nearMissing,u);}
+});
 // ------------------------------------------------------------------ losing and finishing
-const toLoss=async(q)=>{await flight(19,true,q);await q.hand.down(1,195,600);await q.hand.drag(1,1400,600,10);await wait(250);const r=await q.p.evaluate(()=>{let dead=false;__adv(15,()=>{if(!__game.hero.alive){dead=true;return false;}});return {dead,...__S()};});return r;};
 await section('E1 E3',async()=>{const q=await shared(),{p,hand}=q;await q.load();await size(390,844);await q.tap('#start');
   const end=()=>p.evaluate(()=>({kick:document.getElementById('endKick').textContent,head:document.getElementById('endTitle').textContent,note:document.getElementById('endNote').textContent,button:document.getElementById('again').textContent,score:document.getElementById('endScore').textContent}));
   const toCard=async()=>{await p.evaluate(()=>__adv(8));await wait(600);return q.S();};
