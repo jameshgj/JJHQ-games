@@ -721,7 +721,7 @@ function updateFly(dt){ const h=G.hero;G.t+=dt;if(!h.alive)G.spd*=Math.exp(-dt*5
   for(let i=G.pk.length-1;i>=0;i--){ const p=G.pk[i];p.t+=dt;p.y-=30*dt;if(p.y<-30){G.pk.splice(i,1);continue;}
     const dx=h.x-p.x,dy=h.y-p.y,dz=h.z-p.z,d=Math.hypot(dx,dy,dz);if(h.alive&&d<16){p.x+=dx*dt*3;p.z+=dz*dt*3;}if(h.alive&&d<6){G.pk.splice(i,1);applyCap(p.k);} }
   effects(dt);
-  if(G.t>1.5)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it never sets.');
+  if(G.t>8.2&&!G.fo.length)tell('earth','That is Earth, 384,400 km away. From Mare Smythii it never sets.');
   if(G.t>22)tell('edge','On the Moon only thrust holds you up. On your side it cannot, so you sink: slowly, at one-sixth of Earth gravity.');
   if(h.alive&&!G.endT&&s>LEVEL){G.endT=G.t+.6;Music.stop(2.5);}
   if(G.endT&&G.t>=G.endT){G.endT=0;finish(h.alive);} }
