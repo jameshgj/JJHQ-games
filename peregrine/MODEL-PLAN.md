@@ -1,6 +1,6 @@
 # Peregrine: who does what, on which model
 
-## James's rule, in his words (sent to this chat on 30 Dec 2026, 15:23)
+## James's rule, in his words (sent to this chat on 30 Dec 2026, 15:23 and again, complete, at 15:36)
 
 > HOW MODELS SHOULD WORK (James's rule for all my Claude chats, 30 Dec 2026)
 >
@@ -29,9 +29,11 @@
 > - Keep my replies short. Long chats cost more every time.
 >
 > STAY ON BRIEF
-> -
+> - Do the job in the brief and nothing else. If something else looks worth doing, note it for me; don't build it.
+> - If the brief is unclear, ask one plain question before spending tokens.
+> - Only message me when I have something to do: a result to look at, a question, or a yes you need.
 
-The message ended there: whatever follows "STAY ON BRIEF" had not reached this chat when this file was written.
+(The first sending, at 15:23, stopped after the heading "STAY ON BRIEF"; he sent the whole rule again at 15:36.)
 
 ## How it reads for this chat
 
@@ -56,3 +58,5 @@ The message ended there: whatever follows "STAY ON BRIEF" had not reached this c
 Stepping up, as his rule has it: after a first miss the same helper tries once more with notes; after a second, one notch more effort, or Opus where the effort is already high; after a third, the work stops and James gets one plain question. A step that has passed goes back to the cheaper setting.
 
 Tokens: a big job (a round of building, a new level, a new kind of enemy: anything likely to pass about 300,000 tokens in helpers) gets a rough estimate and his yes first. One helper at a time unless speed really matters. A job that passes about 300,000 tokens, or its agreed budget, is paused and planned again. A helper's token count is read from the usage its report carries. Replies to James stay short.
+
+Stay on brief: a helper does the job in its brief and nothing else, and so does the main chat with James's brief. Anything else that looks worth doing is written under "Noted for James, not built" in `BRIEF.md`. An unclear brief gets one plain question before tokens are spent. James is messaged only when he has something to do: a result to look at, a question, or a yes that is needed.
