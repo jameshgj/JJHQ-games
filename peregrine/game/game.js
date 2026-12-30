@@ -1093,7 +1093,7 @@ function flyCam5(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS
     if(h.alive&&t<.3){const hx=h.x-q.c+canyonAt(S).c+h.vx*t,hz=h.z+h.va*t+.5;for(let u=.16;u<1;u+=.07){const x=hx+(cx-hx)*u,w=3.4*(1-u)+1.4*u,f=Math.max(floorH(x-w,S+Y*u),floorH(x+w,S+Y*u))+.5;need=Math.max(need,(f-hz-(Z-hz)*u)/u);}}}
   glide(v,'lift',clamp(need,0,34),need>v.lift?11:2.6,dt);v.lift=Math.max(0,v.lift);
   CAM.x=X;CAM.y=Y;CAM.h=Math.max(Z+v.lift,floorH(X-1.5,s+Y)+1.2,floorH(X+1.5,s+Y)+1.2);CAM.yaw=yw;CAM.fov=v.fov;E.ground.azHalf=v.az;E.ground.dNear=v.near;
-  CAM.pitch=v.pitch-(CAM.h-Z)*.55+sk*.3*Math.sin(G.t*41);CAM.roll=-clamp(h.roll,-60,60)*.05*(h.alive?1:0)+sk*.35*Math.sin(G.t*33);if(h.alive)v.room=keepWhole(v.m); }
+  CAM.pitch=v.pitch-(CAM.h-Z)*.19+sk*.3*Math.sin(G.t*41);CAM.roll=-clamp(h.roll,-60,60)*.05*(h.alive?1:0)+sk*.35*Math.sin(G.t*33);if(h.alive)v.room=keepWhole(v.m); }
 function flyCam(v,sk){ if(v.n){flyCam5(v,sk);return;}const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS();
   if(h.alive&&v.m&&Math.abs(h.z-v.z)>25){v.z=h.z;v._z=0;}                                              // put somewhere else (a test)
   if(h.alive){ glide(v,'x',h.x+h.vx*(v.m?.13:.10),v.m?11:9,dt);glide(v,'z',h.z+h.va*(v.m?.19:.08),8,dt); }                      // the new camera keeps up with a dive: hanging back above it made it look steeply downglide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
