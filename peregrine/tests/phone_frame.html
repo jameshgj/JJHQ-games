@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>phone frame</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}iframe{border:0;display:block}</style>
+<!-- The game inside a frame of a phone's size (390 by 844 unless ?w= and ?h= say otherwise).  A desktop browser's window cannot be made that narrow
+     (headless Chrome on a Mac gives the page 508 by 820 whatever size is asked for), so without this the page lays itself out wider than a phone
+     and a screenshot shows only its left part.  It is also how the page really runs in the viewer: inside a frame.
+     Usage: phone_frame.html?w=390&h=844#gpucheck&live=45   (whatever follows # is handed to the game) -->
+<script>
+var q=new URLSearchParams(location.search),f=document.createElement('iframe');f.width=q.get('w')||390;f.height=q.get('h')||844;f.src='../game/index.html'+location.hash;document.body.appendChild(f);
+</script>
