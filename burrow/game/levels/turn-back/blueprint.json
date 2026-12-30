@@ -1,35 +1,243 @@
 {
   "name": "Turn Back",
   "kicker": "Lesson 4",
-  "start": "Cold water waits beyond the edge. Turn them back, dig a slope down, and bring seven home.",
-  "allHome": "Seven are home.",
+  "start": "Cold water is past the edge. Stand a guard at the edge, then dig a slope down. Eight must get home. When the others are through, send the guard home too.",
+  "allHome": "All ten are home.",
   "lostHint": " Guard the edge. Then start the slope on a lemming walking back, left of the ice.",
   "fact": "",
   "total": 10,
-  "need": 7,
-  "jobs": {"guard": 1, "slant": 1},
-  "spawn": {"x": 200, "y": 360, "dir": 1},
-  "door": {"x": 70, "y": 590},
+  "need": 8,
+  "jobs": {
+    "guard": 1,
+    "slant": 1
+  },
+  "spawn": {
+    "x": 200,
+    "y": 360,
+    "dir": 1
+  },
+  "door": {
+    "x": 70,
+    "y": 590
+  },
   "teaches": "A guard turns the band around. A slant goes the way the lemming is facing, so where and which way you start it both matter.",
   "solution": [
-    {"text": "Make the first lemming a guard near the edge.", "at": [372, 326]},
-    {"text": "As one walks back, left of the ice, start a slant. It digs down to the left.", "at": [240, 396]},
-    {"text": "Everyone follows the slope down to the door.", "at": [122, 560]}
+    {
+      "text": "Make the first lemming a guard near the edge.",
+      "at": [
+        372,
+        326
+      ]
+    },
+    {
+      "text": "As one walks back, left of the ice, start a slant. It digs down to the left.",
+      "at": [
+        240,
+        396
+      ]
+    },
+    {
+      "text": "Everyone follows the slope down to the door.",
+      "at": [
+        122,
+        560
+      ]
+    }
   ],
-  "labels": {"snow": [300, 520], "soil": [200, 700], "ice": [326, 398], "water": [350, 866]},
+  "labels": {
+    "snow": [
+      300,
+      520
+    ],
+    "soil": [
+      200,
+      700
+    ],
+    "ice": [
+      326,
+      398
+    ],
+    "water": [
+      350,
+      866
+    ]
+  },
   "shapes": [
-    {"mat": "snow", "band": [0, 480], "top": 360, "bottom": 660},
-    {"mat": "soil", "band": [0, 480], "top": 640, "bottom": 1040, "wobble": [7, 0]},
-    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
-    {"mat": "snow", "drift": [34, 360, 104, 42, 1]},
-    {"mat": "ice", "lens": [190, 248, 602, 20]},
-    {"mat": "ice", "lens": [458, 480, 478, 16]},
-    {"mat": "stone", "stones": [[84, 792, 48, 34], [218, 716, 30, 22], [296, 838, 58, 38], [328, 862, 26, 20], [152, 880, 28, 20], [478, 724, 30, 26]]},
-    {"mat": "ice", "lens": [282, 334, 360, 22]},
-
-    {"mat": "air", "rect": [400, 290, 455, 890]},
-    {"mat": "water", "poly": [[400, 840], [455, 840], [450, 868], [438, 890], [414, 890], [402, 868]]},
-
-    {"mat": "air", "poly": [[36, 442], [50, 428], [125, 428], [125, 590], [36, 590]]}
+    {
+      "mat": "snow",
+      "band": [
+        0,
+        480
+      ],
+      "top": 360,
+      "bottom": 660
+    },
+    {
+      "mat": "soil",
+      "band": [
+        0,
+        480
+      ],
+      "top": 640,
+      "bottom": 1040,
+      "wobble": [
+        7,
+        0
+      ]
+    },
+    {
+      "mat": "stone",
+      "band": [
+        0,
+        480
+      ],
+      "top": 945,
+      "bottom": 1040,
+      "wobble": [
+        8,
+        0
+      ]
+    },
+    {
+      "mat": "snow",
+      "drift": [
+        34,
+        360,
+        104,
+        42,
+        1
+      ]
+    },
+    {
+      "mat": "ice",
+      "lens": [
+        190,
+        248,
+        602,
+        20
+      ]
+    },
+    {
+      "mat": "ice",
+      "lens": [
+        458,
+        480,
+        478,
+        16
+      ]
+    },
+    {
+      "mat": "stone",
+      "stones": [
+        [
+          84,
+          792,
+          48,
+          34
+        ],
+        [
+          218,
+          716,
+          30,
+          22
+        ],
+        [
+          296,
+          838,
+          58,
+          38
+        ],
+        [
+          328,
+          862,
+          26,
+          20
+        ],
+        [
+          152,
+          880,
+          28,
+          20
+        ],
+        [
+          478,
+          724,
+          30,
+          26
+        ]
+      ]
+    },
+    {
+      "mat": "ice",
+      "lens": [
+        282,
+        334,
+        360,
+        22
+      ]
+    },
+    {
+      "mat": "air",
+      "rect": [
+        400,
+        290,
+        455,
+        890
+      ]
+    },
+    {
+      "mat": "water",
+      "poly": [
+        [
+          400,
+          840
+        ],
+        [
+          455,
+          840
+        ],
+        [
+          450,
+          868
+        ],
+        [
+          438,
+          890
+        ],
+        [
+          414,
+          890
+        ],
+        [
+          402,
+          868
+        ]
+      ]
+    },
+    {
+      "mat": "air",
+      "poly": [
+        [
+          36,
+          442
+        ],
+        [
+          50,
+          428
+        ],
+        [
+          125,
+          428
+        ],
+        [
+          125,
+          590
+        ],
+        [
+          36,
+          590
+        ]
+      ]
+    }
   ]
 }

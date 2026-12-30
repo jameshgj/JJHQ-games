@@ -1,32 +1,206 @@
 {
   "name": "Soft Landing",
   "kicker": "Lesson 3",
-  "start": "It is a long way down. Give each lemming a glider before the edge, and bring eight home.",
-  "allHome": "Eight are home.",
-  "lostHint": " Tap Glide, then a lemming, before it reaches the edge.",
+  "start": "It is a long way down. A glider makes the drop safe. Eight must get home. Try for all ten.",
+  "allHome": "All ten are home.",
+  "lostHint": " Each lemming needs its glider before it reaches the edge.",
   "fact": "",
   "total": 10,
   "need": 8,
-  "jobs": {"glide": 10},
-  "spawn": {"x": 56, "y": 360, "dir": 1},
-  "door": {"x": 170, "y": 740},
+  "jobs": {
+    "glide": 10
+  },
+  "spawn": {
+    "x": 56,
+    "y": 360,
+    "dir": 1
+  },
+  "door": {
+    "x": 170,
+    "y": 740
+  },
   "teaches": "Glide floats a lemming down any drop. Each one needs its own.",
   "solution": [
-    {"text": "Give each lemming a glider before it reaches the edge.", "at": [250, 326]},
-    {"text": "They float down, however far it is.", "at": [398, 520]},
-    {"text": "They turn at the wall and walk to the door. Eight are enough.", "at": [270, 712]}
+    {
+      "text": "Give each lemming a glider before it reaches the edge.",
+      "at": [
+        250,
+        326
+      ]
+    },
+    {
+      "text": "They float down, however far it is.",
+      "at": [
+        398,
+        520
+      ]
+    },
+    {
+      "text": "They turn at the wall and walk to the door. Eight are enough.",
+      "at": [
+        270,
+        712
+      ]
+    }
   ],
-  "labels": {"ice": [130, 548], "snow": [250, 450], "soil": [240, 850]},
+  "labels": {
+    "ice": [
+      130,
+      548
+    ],
+    "snow": [
+      250,
+      450
+    ],
+    "soil": [
+      240,
+      850
+    ]
+  },
   "shapes": [
-    {"mat": "snow", "band": [0, 480], "top": 360, "bottom": 760},
-    {"mat": "soil", "band": [0, 480], "top": 740, "bottom": 1040, "wobble": [0, 0]},
-    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
-    {"mat": "snow", "drift": [34, 360, 104, 42, 1]},
-    {"mat": "ice", "lens": [72, 186, 508, 24]},
-    {"mat": "ice", "lens": [214, 290, 584, 17]},
-    {"mat": "stone", "stones": [[78, 806, 46, 32], [106, 826, 24, 18], [196, 872, 30, 22], [284, 792, 58, 40], [392, 858, 36, 26], [454, 790, 28, 20]]},
-
-    {"mat": "air", "rect": [350, 290, 450, 700]},
-    {"mat": "air", "band": [40, 450], "top": [[40, 662], [56, 650], [434, 650], [450, 662]], "bottom": 740, "wobble": [9, 0], "wavelength": 120}
+    {
+      "mat": "snow",
+      "band": [
+        0,
+        480
+      ],
+      "top": 360,
+      "bottom": 760
+    },
+    {
+      "mat": "soil",
+      "band": [
+        0,
+        480
+      ],
+      "top": 740,
+      "bottom": 1040,
+      "wobble": [
+        0,
+        0
+      ]
+    },
+    {
+      "mat": "stone",
+      "band": [
+        0,
+        480
+      ],
+      "top": 945,
+      "bottom": 1040,
+      "wobble": [
+        8,
+        0
+      ]
+    },
+    {
+      "mat": "snow",
+      "drift": [
+        34,
+        360,
+        104,
+        42,
+        1
+      ]
+    },
+    {
+      "mat": "ice",
+      "lens": [
+        72,
+        186,
+        508,
+        24
+      ]
+    },
+    {
+      "mat": "ice",
+      "lens": [
+        214,
+        290,
+        584,
+        17
+      ]
+    },
+    {
+      "mat": "stone",
+      "stones": [
+        [
+          78,
+          806,
+          46,
+          32
+        ],
+        [
+          106,
+          826,
+          24,
+          18
+        ],
+        [
+          196,
+          872,
+          30,
+          22
+        ],
+        [
+          284,
+          792,
+          58,
+          40
+        ],
+        [
+          392,
+          858,
+          36,
+          26
+        ],
+        [
+          454,
+          790,
+          28,
+          20
+        ]
+      ]
+    },
+    {
+      "mat": "air",
+      "rect": [
+        350,
+        290,
+        450,
+        700
+      ]
+    },
+    {
+      "mat": "air",
+      "band": [
+        40,
+        450
+      ],
+      "top": [
+        [
+          40,
+          662
+        ],
+        [
+          56,
+          650
+        ],
+        [
+          434,
+          650
+        ],
+        [
+          450,
+          662
+        ]
+      ],
+      "bottom": 740,
+      "wobble": [
+        9,
+        0
+      ],
+      "wavelength": 120
+    }
   ]
 }

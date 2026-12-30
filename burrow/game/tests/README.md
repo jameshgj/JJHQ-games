@@ -6,8 +6,23 @@
 Open http://localhost:8770/index.html (add `?level=level1`, the default; `?film=1` stops the clock so a script can drive it with `__film(dt)`).
 
 ## Rules only, no browser
-    node tests/sim.mjs level1          # plays levels/level1/demo.js: home 4, lost 0
+    node tests/sim.mjs level1          # plays levels/level1/demo.js to its true end: home 10, lost 0, out 0
     node tests/sim.mjs level1 --idle   # no jobs given, 120 s of game time
+    node tests/sim.mjs level1 --to-end # the demo, releasing every guard whenever only guards are out
+
+A game is won when the pass mark is reached (`state.passed`); it plays on so that the rest can be brought home. A run
+in the simulator or the solver stops when the level is over, or, past the pass mark, when nothing more can happen
+(`settled` in `lib/run.mjs`: stuck; or only guards out and no release left in the script; or 30 s of game time with
+nobody getting home, 60 s after a release, since a released guard may have the whole level to cross). Then `finish()`.
+
+A `demo.js` entry is `{key, job, when}` or `{key, release: true, when}` (send a guard walking; only a guard can match).
+`when(b, state)` is asked of each lemming that is out. `nextTap` returns `{job, b}` or `{release: true, b}`.
+
+## The solver
+    node tests/solve.mjs <level> report --sims 2000 --seed 1     # writes tests/reports/<level>.json
+It reports the demo's result and how many get home, every tap late by 0.5 and 1 s, each tap late on its own (passing,
+and getting all home: `safe` and `safeAll`), a sloppy player (share passing and share with all home), and other winning
+job sets. The search gives jobs only and never releases a guard, so its "most home" can be short by the guards left.
 
 ## In the browser (puppeteer-core lives in /home/claude/work/node_modules)
 The scripts write into `out/` under the current folder, so run them from a scratch folder.

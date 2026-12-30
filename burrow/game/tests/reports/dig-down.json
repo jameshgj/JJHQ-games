@@ -5,9 +5,23 @@
  "total": 10,
  "designer": {
   "won": true,
-  "home": 8,
+  "allHome": true,
+  "releases": 0,
+  "allLate": [
+   {
+    "delay": 0.5,
+    "passed": true,
+    "home": 10
+   },
+   {
+    "delay": 1,
+    "passed": true,
+    "home": 10
+   }
+  ],
+  "home": 10,
   "lost": 0,
-  "time": 72.667,
+  "time": 77.9,
   "jobsUsed": 2,
   "jobs": "dig x2",
   "problems": [],
@@ -44,7 +58,16 @@
      false
     ],
     "safe": 2,
-    "longest": 2
+    "longest": 2,
+    "homes": [
+     10,
+     10,
+     10,
+     10,
+     0,
+     0
+    ],
+    "safeAll": 2
    },
    {
     "key": "dig2",
@@ -58,7 +81,16 @@
      false
     ],
     "safe": 1,
-    "longest": 1
+    "longest": 1,
+    "homes": [
+     10,
+     10,
+     10,
+     0,
+     0,
+     0
+    ],
+    "safeAll": 1
    }
   ],
   "tightest": "dig2"
@@ -68,25 +100,28 @@
    "D": 0.5,
    "runs": 200,
    "share": 1,
-   "home": 8
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 1,
    "runs": 200,
    "share": 1,
-   "home": 8
+   "shareAll": 1,
+   "home": 10
   },
   {
    "D": 2,
    "runs": 200,
-   "share": 0.835,
-   "home": 6.68
+   "share": 0.97,
+   "shareAll": 0.97,
+   "home": 9.7
   }
  ],
  "search": {
-  "sims": 3000,
-  "winningRuns": 792,
-  "mostHome": 9,
+  "sims": 2000,
+  "winningRuns": 252,
+  "mostHome": 10,
   "fewerThanDesigner": false,
   "jobSets": [
    "dig x2",
@@ -94,19 +129,19 @@
   ],
   "cheapest": {
    "jobs": "dig x2",
-   "home": 8,
-   "time": 65.067,
+   "home": 10,
+   "time": 68.9,
    "actions": [
     {
-     "t": 7.03,
-     "step": 211,
+     "t": 8.53,
+     "step": 256,
      "id": 0,
      "job": "dig"
     },
     {
-     "t": 19.43,
-     "step": 583,
-     "id": 1,
+     "t": 20.9,
+     "step": 627,
+     "id": 6,
      "job": "dig"
     }
    ]
@@ -114,49 +149,49 @@
   "wins": [
    {
     "jobs": "dig x2",
-    "home": 8,
-    "time": 65.067,
+    "home": 10,
+    "time": 68.9,
     "actions": [
      {
-      "t": 7.03,
-      "step": 211,
+      "t": 8.53,
+      "step": 256,
       "id": 0,
       "job": "dig"
      },
      {
-      "t": 19.43,
-      "step": 583,
-      "id": 1,
+      "t": 20.9,
+      "step": 627,
+      "id": 6,
       "job": "dig"
      }
     ]
    },
    {
     "jobs": "dig x3",
-    "home": 8,
-    "time": 57.633,
+    "home": 10,
+    "time": 55.433,
     "actions": [
      {
-      "t": 7.17,
-      "step": 215,
+      "t": 7.23,
+      "step": 217,
       "id": 0,
       "job": "dig"
      },
      {
-      "t": 19.43,
-      "step": 583,
-      "id": 0,
+      "t": 21.67,
+      "step": 650,
+      "id": 6,
       "job": "dig"
      },
      {
-      "t": 27.93,
-      "step": 838,
-      "id": 8,
+      "t": 30.13,
+      "step": 904,
+      "id": 1,
       "job": "dig"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 2 jobs (dig x2); tightest tap dig2 1 s; won at D=1: 100%"
+ "summary": "cheapest known win 2 jobs (dig x2); tightest tap dig2 1 s; passed at D=1: 100%, all home 100%"
 }

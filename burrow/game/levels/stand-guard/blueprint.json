@@ -1,32 +1,241 @@
 {
   "name": "Stand Guard",
   "kicker": "Lesson 2",
-  "start": "There is cold water ahead. Turn them back, find another way, and bring seven home.",
-  "allHome": "Seven are home.",
+  "start": "Cold water is ahead. Stand a guard before it, then tunnel another way. Eight must get home. When the others are through, send the guard home too.",
+  "allHome": "All ten are home.",
   "lostHint": " Put a guard before the water, then tunnel through the snow wall.",
   "fact": "",
   "total": 10,
-  "need": 7,
-  "jobs": {"guard": 2, "tunnel": 2},
-  "spawn": {"x": 220, "y": 300, "dir": 1},
-  "door": {"x": 290, "y": 860},
+  "need": 8,
+  "jobs": {
+    "guard": 2,
+    "tunnel": 2
+  },
+  "spawn": {
+    "x": 220,
+    "y": 300,
+    "dir": 1
+  },
+  "door": {
+    "x": 290,
+    "y": 860
+  },
   "teaches": "A guard turns the others back. Tunnel goes straight ahead. Water is deadly.",
   "solution": [
-    {"text": "Make the first lemming a guard before it reaches the water.", "at": [352, 394]},
-    {"text": "The others turn back. Tunnel through the snow wall.", "at": [150, 405]},
-    {"text": "They follow the easy slope down to the door.", "at": [190, 602]}
+    {
+      "text": "Make the first lemming a guard before it reaches the water.",
+      "at": [
+        352,
+        394
+      ]
+    },
+    {
+      "text": "The others turn back. Tunnel through the snow wall.",
+      "at": [
+        150,
+        405
+      ]
+    },
+    {
+      "text": "They follow the easy slope down to the door.",
+      "at": [
+        190,
+        602
+      ]
+    }
   ],
-  "labels": {"snow": [330, 330], "soil": [110, 760], "water": [398, 490]},
+  "labels": {
+    "snow": [
+      330,
+      330
+    ],
+    "soil": [
+      110,
+      760
+    ],
+    "water": [
+      398,
+      490
+    ]
+  },
   "shapes": [
-    {"mat": "snow", "band": [0, 480], "top": 300, "bottom": 505},
-    {"mat": "soil", "band": [0, 480], "top": 486, "bottom": 1040, "wobble": [7, 0]},
-    {"mat": "stone", "band": [0, 480], "top": 945, "bottom": 1040, "wobble": [8, 0]},
-
-    {"mat": "air", "rect": [200, 290, 240, 380]},
-    {"mat": "air", "band": [170, 450], "top": [[170, 368], [450, 368]], "bottom": 430, "wobble": [7, 0], "wavelength": 110},
-    {"mat": "water", "poly": [[390, 430], [450, 430], [446, 450], [434, 462], [406, 462], [394, 450]]},
-
-    {"mat": "air", "poly": [[30, 405], [60, 385], [100, 366], [130, 366], [130, 430], [70, 470], [70, 560], [30, 560]]},
-    {"mat": "air", "poly": [[30, 495], [70, 500], [350, 655], [450, 660], [450, 860], [240, 860], [240, 795], [350, 795], [350, 720], [30, 560]]}
+    {
+      "mat": "snow",
+      "band": [
+        0,
+        480
+      ],
+      "top": 300,
+      "bottom": 505
+    },
+    {
+      "mat": "soil",
+      "band": [
+        0,
+        480
+      ],
+      "top": 486,
+      "bottom": 1040,
+      "wobble": [
+        7,
+        0
+      ]
+    },
+    {
+      "mat": "stone",
+      "band": [
+        0,
+        480
+      ],
+      "top": 945,
+      "bottom": 1040,
+      "wobble": [
+        8,
+        0
+      ]
+    },
+    {
+      "mat": "air",
+      "rect": [
+        200,
+        290,
+        240,
+        380
+      ]
+    },
+    {
+      "mat": "air",
+      "band": [
+        170,
+        450
+      ],
+      "top": [
+        [
+          170,
+          368
+        ],
+        [
+          450,
+          368
+        ]
+      ],
+      "bottom": 430,
+      "wobble": [
+        7,
+        0
+      ],
+      "wavelength": 110
+    },
+    {
+      "mat": "water",
+      "poly": [
+        [
+          390,
+          430
+        ],
+        [
+          450,
+          430
+        ],
+        [
+          446,
+          450
+        ],
+        [
+          434,
+          462
+        ],
+        [
+          406,
+          462
+        ],
+        [
+          394,
+          450
+        ]
+      ]
+    },
+    {
+      "mat": "air",
+      "poly": [
+        [
+          30,
+          405
+        ],
+        [
+          60,
+          385
+        ],
+        [
+          100,
+          366
+        ],
+        [
+          130,
+          366
+        ],
+        [
+          130,
+          430
+        ],
+        [
+          70,
+          470
+        ],
+        [
+          70,
+          560
+        ],
+        [
+          30,
+          560
+        ]
+      ]
+    },
+    {
+      "mat": "air",
+      "poly": [
+        [
+          30,
+          495
+        ],
+        [
+          70,
+          500
+        ],
+        [
+          350,
+          655
+        ],
+        [
+          450,
+          660
+        ],
+        [
+          450,
+          860
+        ],
+        [
+          240,
+          860
+        ],
+        [
+          240,
+          795
+        ],
+        [
+          350,
+          795
+        ],
+        [
+          350,
+          720
+        ],
+        [
+          30,
+          560
+        ]
+      ]
+    }
   ]
 }

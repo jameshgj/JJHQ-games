@@ -10,13 +10,13 @@
     "name": "Stand Guard",
     "title": "Critter Escape: Stand Guard",
     "label": "Stand Guard: a cutaway of snow over soil with small lemmings",
-    "start": "There is cold water ahead. Turn them back, find another way, and bring seven home.",
-    "allHome": "Seven are home.",
+    "start": "Cold water is ahead. Stand a guard before it, then tunnel another way. Eight must get home. When the others are through, send the guard home too.",
+    "allHome": "All ten are home.",
     "lostHint": " Put a guard before the water, then tunnel through the snow wall.",
     "fact": ""
   },
   "total": 10,
-  "need": 7,
+  "need": 8,
   "jobs": {
     "guard": 2,
     "dig": 0,

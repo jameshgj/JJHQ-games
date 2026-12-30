@@ -10,13 +10,13 @@
     "name": "Turn Back",
     "title": "Critter Escape: Turn Back",
     "label": "Turn Back: a cutaway of snow over soil with small lemmings",
-    "start": "Cold water waits beyond the edge. Turn them back, dig a slope down, and bring seven home.",
-    "allHome": "Seven are home.",
+    "start": "Cold water is past the edge. Stand a guard at the edge, then dig a slope down. Eight must get home. When the others are through, send the guard home too.",
+    "allHome": "All ten are home.",
     "lostHint": " Guard the edge. Then start the slope on a lemming walking back, left of the ice.",
     "fact": ""
   },
   "total": 10,
-  "need": 7,
+  "need": 8,
   "jobs": {
     "guard": 1,
     "dig": 0,
