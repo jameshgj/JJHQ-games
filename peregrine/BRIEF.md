@@ -2,7 +2,7 @@
 
 Read straight after `../COMMAND-CENTRE.md`, every time. Detail and history: `STATUS.md`. Keep this to one page, and update it in the same commit as any decision.
 
-Last updated: 2026-12-30, 00:30.
+Last updated: 2026-12-30, 01:55.
 
 ## What it is
 
@@ -38,34 +38,31 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Where it stands
 
-- Round 3 is on the private page (29 Dec, 22:43). James flew it at 23:26: better, but hard to target.
-- Low chase view (34 m behind, 7 m above) that turns into bends and closes in before it rises; steady with a resting thumb; ground shown by dust, a ring, a height bar and PULL UP; a mirror at the top shows scouts behind.
-- Canyon floor about 105 m (8 wingspans), walls about 75 m; the level is 5,480 m, 77 s. Rock as 3D meshes, two gates; what is drawn is what is hit.
-- Enemies: the 3D scout in five encounters from 2.8 s on, one flight at a time; light aim help; shield cells come back after six seconds without a hit.
-- 3.6 to 5.3 ms a frame on an Apple M2 at phone size (a guess of 9 to 13 on a phone); safe on Apple chips.
-- Sound: music stems and placeholder effects; nobody has heard them in the game.
-- Flight recorder in the page, switched off.
-- The shared post-processing is in `toolkit/post/`; Peregrine still draws with its own copy.
-- Tests passing at `3d159c6`: `feel_test`, `chase_test`, `rock_test`, `enemy_test`, `nan_test`, `recorder_test`, `aim_test`, `level_test` (three thumb flights, all finish), `touch_test`; on an Apple M2 ten moments clean, and six pictures of the true page at phone size (`tests/phone_frame.html`).
-- Tested by nobody: the real page inside the Claude app, iPhone Safari.
+- Round 4 is on the private page (30 Dec, 04:14, version `1798632884-d9d7`). James has not been told: the messy-player test (rule 11) comes first.
+- Close chase view (24 m behind, 10 m above, looking down 11 degrees): the ship fills most of the width, stays whole on the screen, and the camera swings behind it in bends. Cruise at 5 m; steering answers about twice as fast as in round 3; ground shown by dust, a ring, a height bar and PULL UP; a mirror shows scouts behind.
+- The deep canyon: walls about 155 m, wide stretches about 82 m, squeezes about 53 m (4 wingspans), every reachable rock solid; 5,480 m, 77 s. `#canyon=today` flies round 3's.
+- Enemies: the 3D scout in five encounters. Green brackets lock the guns on a scout inside an oval ahead; a GUNS switch on the pause screen, ALWAYS (the default) or ON LOCK. Shield cells come back after six seconds without a hit.
+- Measured: a casual thumb brings down 10 of 12 scouts (none before the lock), a skilled one 11, one that never aims 7 or 8; 18 of 18 thumb flights finish. 3.6 to 5.2 ms a frame on an Apple M2 at phone size.
+- Known faults: the casual thumb is hit 4 to 5 times a flight; about 15 s with scouts only behind; the rock is clean and flat beside his picture and smooth past the level's end; field notes come up over the fight; the ship slides low in a fast dive.
+- Sound: music stems and placeholder effects; nobody has heard them in the game. Flight recorder in the page, switched off. Peregrine still draws with its own copy of the post-processing (`toolkit/post/`).
+- Tests passing at `baa82e9`, run by the game chat: `chase`, `rock` (both canyons), `rock_same`, `enemy`, `aim`, `guns`, `level`, `nan`, `recorder`, `deep_fly`, `feel`, `touch`; four screen sizes with real taps on pause and the gun switch; on an Apple M2 ten moments clean and five pictures of the true page at phone size.
+- Tested by nobody: the real page inside the Claude app, iPhone Safari, a real thumb, sound.
 
 ## Queue ("James" marks what needs him)
 
-1. Running: targeting (branch `peregrine-aim`): a wide aiming zone with a lock that is seen, scouts seen sooner and in front for longer, hits that are felt, and a GUNS switch on the pause screen (ALWAYS or ON LOCK) for him to try. Target: a casual thumb brings down 8 of 12 scouts.
-2. Running: the closer look, camera half (branch `peregrine-closer`): camera nearer and lower, flying low as the normal case, the whole ship on the screen by construction; and steering that answers the thumb about twice as fast. Taken as approved (STATUS, 23:26); he was told one word stops it.
-3. Rock polish: merged to `studio` (30 Dec, 00:30), not on the page. Its big wall pieces are not solid yet, which breaks his rule: mended in 4.
-4. Running: the deep canyon, terrain half (branch `peregrine-deep`, behind `#canyon=deep`): walls about 150 m, floor about 80 m in wide stretches and 50 m in squeezes, every reachable piece solid, a Sun that lays a wall's shadow on the floor, and a map of where enemy paths meet the new rock.
-5. Next: join the three (deep canyon as the default, enemies fitted to its wide stretches and cleared, camera tuned to its walls), then round 4 to the page when checked (tests, thumbs, four sizes, the M2 as a phone-sized page).
-6. Power-ups in the chase view, after the agreed mock-ups; lock-on missiles offered as the first.
-7. Peregrine loads `toolkit/post/post.js` in place of its own copy.
-8. Flight recorder on: James (one sign-in), then declare `db`.
-9. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
-10. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
-11. Preview 1 on the live site: James.
+1. Running: the messy-player test. The spec is `game/TOUCH.md` (how touches, pause and restarts must behave); a helper that has not read the game's code writes `tests/messy_test.mjs` from it; a builder mends what fails; the game chat looks at a clip of real-tap play.
+2. Then James is told once that round 4 is ready, with the GUNS question.
+3. Round 4's known faults (above), then the rock's third pass: worn faces with dark wandering lines as in his picture, and walls past the level's end.
+4. Power-ups in the chase view, after a mock-up James agrees; lock-on missiles offered as the first.
+5. Peregrine loads `toolkit/post/post.js` in place of its own copy.
+6. Flight recorder on: James (one sign-in), then declare `db`.
+7. The skull in 3D in the chase view and the other enemy kinds; weapon choice, damage that disables parts, missile and carrier; the rest of the HUD; real sound effects.
+8. Remove the old raised view and the SKULL shortcut (once the skull flies in the chase view).
+9. Preview 1 on the live site: James.
 
 ## Waiting on James
 
-- Which way the guns should fire, once round 4 lets him try both: ALWAYS or ON LOCK.
+- Which way the guns should fire, ALWAYS or ON LOCK: round 4 lets him try both.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
