@@ -1023,7 +1023,7 @@ function hudFoes(x,k,font,ink,ls){ const used=[],said=[],held=G.lk&&G.lk.e,s=TS(
 const glide=(o,k,to,w,dt)=>{const d=(o[k]||0)-to,vk='_'+k,j=(o[vk]||0)+w*d,e=Math.exp(-w*dt);o[k]=to+(d+j*dt)*e;o[vk]=((o[vk]||0)-w*j*dt)*e;};
 // Three things it does with the canyon.  It turns toward where the middle of the floor will have gone in a second or two, and swings round behind the ship as it does.  When rock comes between it and the ship it
 // closes in first, then steps aside, and only then rises.  And whatever it does, the whole ship stays on the screen: the last lines see to that.
-const TURN={max:12,near:35,far:165,k:.95,slide:4,w:1.5},CLOSE={least:14,wide:10,w:8,back:1.7,hold:.35},TAIL=3.6;            // degrees at most, metres ahead that the bend is read over, share of it taken, degrees for a full slide, rad/s.  Metres, degrees wider when close, rad/s in and out, s.  TAIL: the wingtips are this far behind the ship's middle
+const TURN={max:12,near:35,far:165,k:.95,slide:4,w:1.5},CLOSE={least:14,wide:10,w:8,back:1.7,hold:.35},SWING={step:3,max:12,w:6,back:2,hold:.4},TAIL=3.6;            // degrees at most, metres ahead that the bend is read over, share of it taken, degrees for a full slide, rad/s.  Metres, degrees wider when close, rad/s in and out, s.  TAIL: the wingtips are this far behind the ship's middle
 const halfSpan=()=>{const a=(G.hero.roll+CAM.roll)*.01745;return (G.parts.L===2&&G.parts.R===2?3.6:6.6)*Math.abs(Math.cos(a))+1.2*Math.abs(Math.sin(a))+.25;};
 // The rule that keeps the ship whole.  Every point of its outline, as rolled, banked and yawed this frame, is measured in the camera's own axes.  From those comes how far aside the camera may stand for all of them to be
 // inside the screen less the margin; the camera eases up to that and never passes it.  If there is hardly any room, the view opens until there is.  Up and down, the camera tips instead.
@@ -1041,11 +1041,19 @@ function keepWhole(m){ const P=hullPoints(),D=.0174533,asp=W/H;let room=0;
   return room; }
 function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS();
   if(h.alive&&v.m&&Math.abs(h.z-v.z)>25){v.z=h.z;v._z=0;}                                              // put somewhere else (a test)
-  if(h.alive){ glide(v,'x',h.x+h.vx*(v.m?.13:.10),v.m?11:9,dt);glide(v,'z',h.z+h.va*.08,8,dt); }glide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
+  if(h.alive){ glide(v,'x',h.x+h.vx*(v.m?.13:.10),v.m?11:9,dt);glide(v,'z',h.z+h.va*(v.m?.19:.08),8,dt); }                      // the new camera keeps up with a dive: hanging back above it made it look steeply downglide(v,'r',-clamp(h.roll,-60,60)*v.lean,3.6,dt);
   const gap=h.gs===undefined?20:h.gs,lowK=1-smooth(3,15,gap);glide(v,'lo',lowK,2.2,dt);glide(v,'sp',G.spd*(h.alive?Math.hypot(SCROLL,h.vx,h.va)/SCROLL:.6),2.5,dt);
   const bend=Math.atan((canyonAt(s+TURN.far).c-canyonAt(s+TURN.near).c)/(TURN.far-TURN.near))*57.2958*TURN.k,to=TURN.max*Math.tanh((bend+(h.alive?clamp(h.vx/VX,-1.2,1.2)*TURN.slide:0))/TURN.max);
   if(v.fresh){v.fresh=0;v.w=to;}glide(v,'w',to,TURN.w,dt);
-  const sy=Math.sin(v.w*.01745),cy=Math.cos(v.w*.01745),upAt=d=>v.up*(1-v.low*v.lo)*(.25+.75*d/v.d);
+  const upAt=d=>v.up*(1-v.low*v.lo)*(.25+.75*d/v.d);
+  // Rock where the camera is about to be: most often the wall, when the ship flies along it.  The camera swings round behind the ship to the free side, just far enough, rather than climbing over; the ship stays in the middle of the picture.
+  // overAt: how far it would have to rise in the next half second, swung round by a degrees
+  const overAt=(a,d)=>{const y=(v.w+a)*.01745,X=v.x-d*Math.sin(y),Y=s-d*Math.cos(y),Z=v.z+upAt(d),go=h.tx-h.x;let m=0;for(let q=0;q<=.5;q+=.1){const mv=h.vx>0?Math.min(h.vx*q,Math.max(0,go)+2):Math.max(h.vx*q,Math.min(0,go)-2);for(const o of [-1.5,1.5])m=Math.max(m,floorH(X+mv+o,Y+SCROLL*G.spd*q)+2-Z);}return m;};
+  if(v.m&&h.alive){ const was=v.swT||0,sd=was?Math.sign(was):h.x>canyonAt(s).c?1:-1,n0=overAt(0,v.d);let a=0,m=n0;
+    if(n0>.3){v.swA=G.t;for(let k=SWING.step;k<=SWING.max&&m>.3;k+=SWING.step)for(const g of [sd,-sd]){const n=overAt(g*k,v.d);if(n<m-.5){m=n;a=g*k;}if(n<=.3)break;}if(was&&Math.sign(a)===Math.sign(was)&&Math.abs(a)<Math.abs(was))a=was;}
+    else if(G.t-(v.swA||-9)<SWING.hold)a=was;
+    v.swT=a;glide(v,'sw',a,a?SWING.w:SWING.back,dt); }
+  const yw=v.w+(v.m?v.sw:0),sy=Math.sin(yw*.01745),cy=Math.cos(yw*.01745);
   // how far the camera would have to rise, d behind and o aside, to see the ship over the rock between them, now and a fifth of a second on
   const see=(d,o)=>{ let m=-9;for(const q of [0,.2]){ const S0=s+SCROLL*G.spd*q,X0=h.x+h.vx*q,Z0=h.z+h.va*q+.4,cx=v.x+h.vx*q-d*sy+o*cy,yy=-d*cy-o*sy,H=v.z+h.va*q+upAt(d);
       for(let t=8;t<d+3;t+=3){ const u=Math.min(1,t/d),X=X0+(cx-X0)*u,w=4*(1-u)+1.8*u,Z=Z0+(H-Z0)*u,f=Math.max(floorH(X-w,S0+yy*u),floorH(X+w,S0+yy*u));m=Math.max(m,(f+.4+1.4*u-Z)/u); } }return m; };
@@ -1054,7 +1062,7 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
     if(d===least){ let need=see(d,0);if(need>.1){ const sd=v.side||(h.x>v.x?1:-1);for(const o of v.m?(step>.8?[step*sd,-step*sd]:[]):[2*sd,-2*sd,4*sd,-4*sd,6*sd,-6*sd]){const n=see(d,o);if(n<need-.3){need=n;off=o;}if(n<=.1)break;}v.side=Math.sign(off);lift=Math.max(0,need); } } }
   else if(G.t-(v.bl||-9)<CLOSE.hold){d=Math.min(d,v.dT||d);off=v.off;lift=v.lift;}else v.side=0;                                      // rock often comes in twos: wait a moment before letting go
   // a camera this close follows through the gap the ship has just used: it starts to rise half a second before rock that stands in its own way
-  if(v.m&&h.alive){ const X=v.x-d*sy,Y=s-d*cy,Z=v.z+upAt(d);for(let q=0;q<=.5;q+=.1)for(const o of [-1.5,1.5])lift=Math.max(lift,floorH(X+h.vx*q+o,Y+SCROLL*G.spd*q)+2-Z); }
+  if(v.m&&h.alive)lift=Math.max(lift,overAt(v.sw,d));
   v.dT=d;glide(v,'cl',v.d-d,v.d-d>v.cl?CLOSE.w:CLOSE.back,dt);v.cl=clamp(v.cl,0,v.d-Math.min(v.d,CLOSE.least));glide(v,'off',off,off?6:2.5,dt);glide(v,'lift',clamp(lift,0,40),lift>v.lift?9:2.5,dt);v.lift=Math.max(0,v.lift);
   d=v.d-v.cl;let ox=v.x-d*sy+v.off*cy,oy=-d*cy-v.off*sy;
   let fov=v.fov+v.rush*(clamp((v.sp-1)*3,-1,.6)+(v.m?0:.7*v.lo))+CLOSE.wide*v.cl/(v.d-CLOSE.least);                               // speed is felt at the edges: wider when it really goes faster, when the ground is close, and when the camera is
@@ -1063,7 +1071,8 @@ function flyCam(v,sk){ const h=G.hero,dt=clamp(G.t-vwT,0,.1);vwT=G.t;const s=TS(
     ox+=(lat-l2)*cy;oy-=(lat-l2)*sy;fov=Math.max(fov,2*Math.atan((Math.abs(l2)+span)/(Math.max(6,far)*.93)*H/W)*57.2958); }
   CAM.x=ox;CAM.y=oy;CAM.h=v.z+upAt(d)+v.lift;const gr=Math.max(floorH(ox,s+oy),floorH(ox+4*sy,s+oy+4*cy),floorH(ox-1.5,s+oy),floorH(ox+1.5,s+oy))+1.2;if(CAM.h<gr){v.lift+=gr-CAM.h;CAM.h=gr;}
   const dn=Math.atan2(CAM.h-h.z,d)*57.2958+v.pitch;                                                                       // how far under the middle of the picture the ship sits: the camera only tips down when that passes 22 degrees
-  CAM.fov=Math.min(fov,108);CAM.yaw=v.w;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-2*Math.log(1+Math.exp((dn-(v.dn||22))/2))+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33);if(h.alive&&v.m)v.room=keepWhole(v.m); }
+  const tip=2*Math.log(1+Math.exp((dn-(v.dn||22))/2));                       // and the close camera tips by 5 degrees at most: past that the ship rides lower on the screen, until keepWhole says stop
+  CAM.fov=Math.min(fov,108);CAM.yaw=yw;E.ground.azHalf=v.az;E.ground.dNear=v.near||4;CAM.pitch=v.pitch-(v.m?5*Math.tanh(tip/5):tip)+sk*.3*Math.sin(G.t*41);CAM.roll=v.r+sk*.35*Math.sin(G.t*33);if(h.alive&&v.m)v.room=keepWhole(v.m); }
 // The rear view: a small mirror under the damage picture, there only while a scout is behind.  It follows one of them, the one about to fire if there is one, and draws in on it when it is far off.  Left and right are as in a mirror.
 const RV={on:false,show:0,e:null,az:0,el:0,fov:40,t:0,cam:{x:0,y:-9,h:0,yaw:180,pitch:0,roll:0,fov:40},far:600,res:1.5,w:206,h:102,top:108};
 function rearView(){ const h=G.hero,s=TS(),dt=clamp(G.t-RV.t,0,.1);if(G.t<RV.t)RV.show=0;RV.t=G.t;let near=null,nd=1e9,hot=null;
@@ -1103,7 +1112,7 @@ function foeTex(e){ const el=Math.atan2(CAM.h-e.z,e.y-CAM.y)*57.2958;return e.ty
 let vw=null,vwT=0;
 function aimCam(sk){ const v=VIEWS[G.view],h=G.hero;
   if(!v){ if(vw){vw=null;CAM.x=CAM.yaw=0;CAM.y=-57;CAM.h=A+41;CAM.fov=55;E.ground.azHalf=25;E.ground.dNear=4;} CAM.pitch=-19.2+sk*Math.sin(G.t*71);CAM.roll=sk*.8*Math.sin(G.t*53);return; }
-  if(vw!==v||G.t<vwT){vw=v;for(const k in v)if(k[0]==='_')v[k]=0;v.z=h.z;v.off=v.lift=v.side=v.lo=v.cl=v.w=0;v.bl=-9;v.fresh=1;CAM.yaw=0;v.sp=G.t<.5?.7:1;vwT=G.t;v.x=G.fly?h.x:h.x*.9;v.y=h.y;v.r=0;}
+  if(vw!==v||G.t<vwT){vw=v;for(const k in v)if(k[0]==='_')v[k]=0;v.z=h.z;v.off=v.lift=v.side=v.lo=v.cl=v.w=v.sw=v.swT=0;v.swA=-9;v.bl=-9;v.fresh=1;CAM.yaw=0;v.sp=G.t<.5?.7:1;vwT=G.t;v.x=G.fly?h.x:h.x*.9;v.y=h.y;v.r=0;}
   if(G.fly){flyCam(v,sk);return;}
   const dt=Math.min(G.t-vwT,.1);vwT=G.t;v.x+=(h.x*.9-v.x)*(1-Math.exp(-dt*5));v.y+=(h.y-v.y)*(1-Math.exp(-dt*3));v.r+=(-h.bank*.16-v.r)*(1-Math.exp(-dt*5));   // it trails the ship a little, and leans with it
   CAM.x=v.x;CAM.y=v.y-v.d;CAM.h=A+v.up;CAM.fov=v.fov;E.ground.azHalf=v.az;CAM.pitch=v.pitch+sk*.6*Math.sin(G.t*71);CAM.roll=v.r+sk*.8*Math.sin(G.t*53); }
@@ -1391,7 +1400,7 @@ async function boot(saved){ setEnc();if(DEEP.on)setCanyon('deep');
   setWorld(true);buildTrack();E.setTrack(TRK);
   G.s0=G.scroll;G.fly=true;reset();G.fly=false;G.mode='title';$('bar').style.visibility='hidden';$('start').disabled=false;$('toBoss').disabled=false;$('raised').disabled=false;$('start').textContent='TAP TO LAUNCH';
   {const q=location.hash.slice(1);if(VIEWS[q])G.view=q;}
-  window.__draw=draw;window.__layout=layout;window.__ready=true;requestAnimationFrame(loop);
+  window.__draw=draw;window.__aimCam=()=>{aimCam(0);return CAM;};window.__layout=layout;window.__ready=true;requestAnimationFrame(loop);
 }
 // filmed clips (toolkit/film.mjs): a seeded run flown by the autopilot, stepped frame by frame
 window.__simInit=()=>{seedRng(11);Snd.mute(true);Music.mute(true);start('raised');G.auto=true;G.paused=true;return 1;};
