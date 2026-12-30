@@ -61,9 +61,24 @@ export function startGame(levelName, opts = {}) {
   const IMG = {}, G = {};
   let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null, filmNow = 0;
   const names = opts.levels ?? [levelName];
-  let wanted = levelName, loads = 0, running = false, letGo = () => {};       // letGo forgets any finger or mouse held on the level
+  let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
 
   function nowMs() { return FILM ? filmNow : performance.now(); }
+
+  // ---------------------------------------------------------------- the play area: what the menus leave free
+
+  // In CSS pixels down the stage, measured from the real menus every time, so a turned or resized screen is measured again.
+  // top: the foot of the counters. tray: the head of the job tray. talk: the head of the hint lines, which lie over the foot of the play area.
+  function menus() {
+    const chips = $('chips'), h = stage.clientHeight;
+    return {h, w: stage.clientWidth, top: chips.offsetTop + chips.offsetHeight, tray: UI.tray.offsetTop, talk: $('talk').offsetTop};
+  }
+  // Where the middle of the view may be, in level units, at a scale of z canvas pixels to the unit. Up and down it may go past the level by the
+  // height of the menus, so the top of the level can be brought below the top menus and its foot above the tray.
+  function inside(x, y, z, dpr) {
+    const m = menus(), vw = canvas.width / z, vh = canvas.height / z, u = dpr / z;
+    return [Math.min(LW - vw / 2, Math.max(vw / 2, x)), Math.min(LH - vh / 2 + (m.h - m.tray) * u, Math.max(vh / 2 - m.top * u, y))];
+  }
 
   // ---------------------------------------------------------------- drawing changes to the ground
 
@@ -235,13 +250,17 @@ export function startGame(levelName, opts = {}) {
     hctx.clearRect(0, 0, holes.width, holes.height);
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
-    Object.assign(G, {paused: false, speed: 1, sel: -1, parts: [], clouds: [], rings: [], auto: auto, lastTouch: -1e9, script: {}, tap: null, zoomed: false, camHold: 0, wide: false,
+    Object.assign(G, {paused: false, speed: 1, sel: -1, parts: [], clouds: [], rings: [], auto: auto, lastTouch: -1e9, script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null,
       cam: overview(), camTo: overview()});
     UI.end.style.display = 'none'; G.speed = $('fast').classList.contains('on') ? 2.5 : 1; $('zoom').classList.toggle('on', !!auto);
     UI.pauseIcon.setAttribute('d', 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', 'Pause'); hud();
   }
   function say(t) { rules.say(G, t); }
-  function give(b, job) { return rules.give(G, b, job); }
+  function give(b, job) {
+    const ok = rules.give(G, b, job);
+    if (ok) G.given = {id: b.id, at: nowMs()};
+    return ok;
+  }
   function hud() {
     UI.home.textContent = 'Home ' + G.home + ' of ' + level.total; UI.out.textContent = 'Out ' + G.lems.filter((b) => b.alive).length;
     const s = Math.floor(G.time);
@@ -270,20 +289,83 @@ export function startGame(levelName, opts = {}) {
 
   function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - (frame.last || now)) / 1000); frame.last = now; tick(now, dt); }
   function tick(now, dt) {
-    autoplay(now); step(dt);
+    autoplay(now); step(dt); follow(now, dt);
     const dpr = Math.min(2, window.devicePixelRatio || 1), cw = stage.clientWidth, ch = stage.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     // the camera eases toward where it should look.  At zoom 1 the whole level fills the stage
     const c = G.cam, to = G.camTo, k = Math.min(1, dt * 3.2);
     c.x += (to.x - c.x) * k; c.y += (to.y - c.y) * k; c.z += (to.z - c.z) * k;
-    const fit = Math.max(w / LW, h / LH), z = fit * c.z, vw = w / z, vh = h / z, cx = Math.min(LW - vw / 2, Math.max(vw / 2, c.x)), cy = Math.min(LH - vh / 2, Math.max(vh / 2, c.y));
+    const fit = Math.max(w / LW, h / LH), z = fit * c.z, vw = w / z, vh = h / z, [cx, cy] = inside(c.x, c.y, z, dpr);
     G.view = {z, x0: cx - vw / 2, y0: cy - vh / 2, dpr, fit};
     draw(z);
+    clearHints();
+  }
+
+  // ---------------------------------------------------------------- keeping the action out from under the menus
+
+  // The middle of the view, moved as little as it can be from (x, y) so that the lemmings in `list` (most wanted first) are in the play area,
+  // above the hint lines. One that cannot be fitted in beside those before it is passed over.
+  function frameOn(list, x, y, z, dpr) {
+    const m = menus(), s = z / dpr;                                              // s: CSS pixels to the level unit
+    const foot = m.talk - m.top >= 100 * s ? m.talk : m.tray;                    // a screen on its side has no room to spare above the hints
+    // Where some cannot be fitted in, the view leans their way as far as the others allow, so that they stay on the screen if they can.
+    const fit = (now, ats, before, after, p, q, size) => {
+      let lo = -1e9, hi = 1e9, lean = 0;
+      for (const [at, more] of ats) {
+        const a = at + after + more - (q - size / 2) / s, b = at - before + (size / 2 - p) / s;
+        if (a <= b && Math.max(lo, a) <= Math.min(hi, b)) { lo = Math.max(lo, a); hi = Math.min(hi, b); }
+        else if (!lean) lean = a > hi ? 1 : -1;
+      }
+      const slack = Math.max(0, Math.min(24, (hi - lo) / 4)), want = lean > 0 ? hi : lean < 0 ? lo : now;
+      return Math.min(hi - slack, Math.max(lo + slack, want));
+    };
+    const [x0, y0] = inside(x, y, z, dpr);
+    // a lemming stands from about 50 units above its feet; the extra below is room for it to move while the view catches up
+    return inside(fit(x0, list.map((b) => [b.x, 0]), 30, 30, 0, m.w, m.w), fit(y0, list.map((b) => [b.y, b.state === 'fall' && !b.gliding ? 70 : 0]), 54, 28, m.top, foot, m.h), z, dpr);
+  }
+
+  // those out and not yet home, most wanted first: the one just given a job, then the furthest along (lowest down, then nearest the door), then guards
+  function action(now) {
+    const given = G.given && now - G.given.at < 4000 ? G.given.id : -1;
+    const rank = (b) => b.id === given ? 3e4 : (b.state === 'guard' ? 0 : 2e4) + b.y - Math.abs(b.x - level.door.x) / 1000;
+    return G.lems.filter((b) => b.alive && b.state !== 'dead').sort((a, b) => rank(b) - rank(a));
+  }
+
+  // glide the view the camera is heading for toward a new middle: eased, and never faster than `max` CSS pixels a second
+  function glideTo(x, y, dt, max, s) {
+    const to = G.camTo, most = max * dt / s, ease = Math.min(1, dt * 2.5), by = (d) => Math.max(-most, Math.min(most, d * ease));
+    to.x += by(x - to.x); to.y += by(y - to.y);
+  }
+
+  // While you are playing and have not dragged or pinched lately, the view keeps the lemmings out from under the menus.
+  function follow(now, dt) {
+    if (G.auto || G.paused || G.over || !G.view || now < G.camHold || fingers() > 0) return;
+    const list = action(now);
+    if (!list.length) return;
+    const {dpr, fit} = G.view, z = fit * G.camTo.z, [x0, y0] = inside(G.camTo.x, G.camTo.y, z, dpr);
+    G.camTo.x = x0; G.camTo.y = y0;
+    const [x, y] = frameOn(list, x0, y0, z, dpr);
+    glideTo(x, y, dt, (G.job ? 110 : 190) * Math.max(1, G.speed), z / dpr);
+  }
+
+  // A hint line with a lemming under it fades nearly away. The one that is also a button lets the tap through to the lemming then.
+  function clearHints() {
+    const v = G.view, c = canvas.getBoundingClientRect(), s = v.z / v.dpr;
+    const at = G.lems.filter((b) => b.alive).map((b) => [c.left + (b.x - v.x0) * s, c.top + (b.y - v.y0) * s]);
+    for (const [el, near] of [[UI.who, Math.max(20 * s, 30)], [UI.hint, 0]]) {
+      const r = el.getBoundingClientRect();
+      el.classList.toggle('under', at.some(([x, y]) => x + 12 * s > r.left - near && x - 12 * s < r.right + near && y > r.top - near && y - 40 * s < r.bottom + near));
+    }
   }
 
   function draw(z) {
     ctx.setTransform(z, 0, 0, z, -G.view.x0 * z, -G.view.y0 * z); ctx.imageSmoothingQuality = 'high';
-    paintHoles(); ctx.drawImage(IMG.start, 0, 0, LW, LH); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
+    paintHoles();
+    // past the top or foot of the level, behind the menus, its edge row is carried on
+    const y1 = G.view.y0 + canvas.height / z, iw = IMG.start.naturalWidth, ih = IMG.start.naturalHeight;
+    if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
+    if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
+    ctx.drawImage(IMG.start, 0, 0, LW, LH); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
     drawDoor();
     for (const b of G.lems.filter((b) => b.alive).sort((a, b) => a.lane - b.lane)) drawLemming(b);
     drawEffects();
@@ -400,9 +482,16 @@ export function startGame(levelName, opts = {}) {
       const s = (b.state === 'dig' || b.state === 'build' ? 5000 : 0) + (b.glide ? 2000 : 0) + b.y + (b.y > lowY ? b.x : 0) - (b.state === 'guard' ? 9000 : 0);
       if (s > best) { best = s; focus = b; }
     }
+    if (G.tap) focus = G.tap.b;                                                  // whoever is being tapped is what is being shown
+    const {dpr, fit} = G.view, m = menus();
     if (now < G.camHold) { /* you are moving the view yourself */ }
-    else if (G.time < 3.2 || !focus || G.wide) G.camTo = overview();
-    else G.camTo = {x: focus.x + (focus.y > lowY ? lowLead : 0), y: focus.y - 30, z: 2.05};
+    else if (!focus || G.wide || (!G.tap && G.time < 3.2)) {
+      const o = overview(), [x, y] = frameOn(action(now), o.x, o.y, fit, dpr);
+      G.camTo = {x, y, z: 1};
+    } else {        // close in, on the middle of the play area
+      const z = fit * 2.05, [x, y] = inside(focus.x + (focus.y > lowY ? lowLead : 0), focus.y - 30 + (m.h - m.tray - m.top) / 2 * dpr / z, z, dpr);
+      G.camTo = {x, y, z: 2.05};
+    }
     // a tap in progress: first the job button, then the lemming
     if (G.tap) {
       const t = now - G.tap.at, b = G.tap.b, r = UI.jobs[G.tap.job].getBoundingClientRect(), s = stage.getBoundingClientRect();
@@ -430,8 +519,8 @@ export function startGame(levelName, opts = {}) {
   // Put the level point (wx, wy) under the screen point (px, py) at zoom zc: what a pinch or the wheel asks for.
   function zoomAt(px, py, zc, wx, wy) {
     const v = G.view, r = canvas.getBoundingClientRect(), Z = v.fit * zc, vw = canvas.width / Z, vh = canvas.height / Z;
-    const cx = wx - (px - r.left) * v.dpr / Z + vw / 2, cy = wy - (py - r.top) * v.dpr / Z + vh / 2;
-    G.cam.z = G.camTo.z = zc; G.cam.x = G.camTo.x = Math.min(LW - vw / 2, Math.max(vw / 2, cx)); G.cam.y = G.camTo.y = Math.min(LH - vh / 2, Math.max(vh / 2, cy));
+    const [cx, cy] = inside(wx - (px - r.left) * v.dpr / Z + vw / 2, wy - (py - r.top) * v.dpr / Z + vh / 2, Z, v.dpr);
+    G.cam.z = G.camTo.z = zc; G.cam.x = G.camTo.x = cx; G.cam.y = G.camTo.y = cy;
     G.zoomed = zc > 1.02; G.camHold = nowMs() + 5000; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
   }
   function levelPoint(px, py) { const v = G.view, r = canvas.getBoundingClientRect(); return [v.x0 + (px - r.left) * v.dpr / v.z, v.y0 + (py - r.top) * v.dpr / v.z]; }
@@ -440,11 +529,12 @@ export function startGame(levelName, opts = {}) {
     const pts = new Map();
     let drag = null, pinch = null;
     letGo = () => { pts.clear(); drag = null; pinch = null; };
+    fingers = () => pts.size;
     canvas.addEventListener('pointerdown', (e) => {
       if (!G.view) return;
       canvas.setPointerCapture(e.pointerId); pts.set(e.pointerId, {x: e.clientX, y: e.clientY}); if (!G.auto) touched();
       if (pts.size === 2) { const [a, b] = [...pts.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, [wx, wy] = levelPoint(mx, my); pinch = {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: G.cam.z, wx, wy}; drag = null; }
-      else if (pts.size === 1) drag = {x: e.clientX, y: e.clientY, cx: G.cam.x, cy: G.cam.y, moved: false};
+      else if (pts.size === 1) drag = {x: e.clientX, y: e.clientY, cx: G.view.x0 + canvas.width / G.view.z / 2, cy: G.view.y0 + canvas.height / G.view.z / 2, moved: false};
     });
     canvas.addEventListener('pointermove', (e) => {
       if (!pts.has(e.pointerId) || !G.view) return;
@@ -453,7 +543,7 @@ export function startGame(levelName, opts = {}) {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.hypot(dx, dy) > 8) drag.moved = true;
-      if (drag.moved && G.cam.z > 1.02) { const u = G.view.dpr / G.view.z; G.camTo.x = Math.min(LW, Math.max(0, drag.cx - dx * u)); G.camTo.y = Math.min(LH, Math.max(0, drag.cy - dy * u)); G.cam.x = G.camTo.x; G.cam.y = G.camTo.y; G.camHold = nowMs() + 5000; }
+      if (drag.moved) { const u = G.view.dpr / G.view.z, [x, y] = inside(drag.cx - dx * u, drag.cy - dy * u, G.view.z, G.view.dpr); G.cam.x = G.camTo.x = x; G.cam.y = G.camTo.y = y; G.camHold = nowMs() + 5000; }
     });
     canvas.addEventListener('pointercancel', (e) => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; drag = null; });
     canvas.addEventListener('pointerup', (e) => {
@@ -478,6 +568,7 @@ export function startGame(levelName, opts = {}) {
       if (G.auto) { G.wide = !G.wide; G.camHold = 0; e.currentTarget.classList.toggle('on', !G.wide); return; }
       touched(); G.zoomed = !G.zoomed;
       const b = G.lems.find((x) => x.id === G.sel && x.alive) || G.lems.find((x) => x.alive);
+      if (G.zoomed && b) G.given = {id: b.id, at: nowMs()};
       G.camTo = G.zoomed ? {x: b ? b.x : level.camera.overview.x, y: b ? b.y - 30 : level.camera.noLemmingY, z: 2.05} : overview();
       e.currentTarget.classList.toggle('on', G.zoomed);
     });

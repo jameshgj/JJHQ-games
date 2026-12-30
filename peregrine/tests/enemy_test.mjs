@@ -12,7 +12,7 @@ let ok=true;const say=(n,pass,x)=>{console.log((pass?'PASS ':'FAIL ')+n+' '+JSON
 const F=await p.evaluate(()=>{ const G=__game,h=G.hero,T=__terrain,X=__foes,out={},PT=[[0,5.4,0],[0,-5.2,0],[-5.95,0,0],[5.95,0,0],[0,0,1.4],[0,0,-1],[-1.75,-5.2,0],[1.75,-5.2,0]];
   // a scout the pilot has shot at may be brought down while it jinks, so 'away' can be missing
   for(const pilot of ['weave','steady','low','high','early','late']){ __fly(36.5);G.steady=pilot==='steady';G.hunt=9;if(pilot==='early')G.t+=2.5;if(pilot==='late')G.t+=1.2;                       // the autopilot's own weave runs on the clock, so a shifted clock puts the player elsewhere
-    const o={minV:1e9,maxV:0,back:0,maxG:0,clear:1e9,at:'',rollRate:0,turn:0,bankN:0,bankErr:0,bankBad:0,signBad:0,signN:0,maxBank:0,moves:{},order:'',inverted:0,near:1e9,steps:0},prev=new Map();
+    const o={minV:1e9,maxV:0,back:0,maxG:0,clear:1e9,at:'',rollRate:0,turn:0,bankN:0,bankErr:0,bankBad:0,signBad:0,signN:0,maxBank:0,moves:{},order:'',inverted:0,near:1e9,skin:1e9,steps:0},prev=new Map();
     for(let i=0;i<33*60&&G.mode==='play';i++){ G.over=1;                                                                                   // nothing can end the flight: this part is about the enemies' flying
       const s=T.TS();if(pilot==='low')h.ta=9;if(pilot==='high')h.ta=70;
       __simSkip(1/60);
@@ -25,7 +25,7 @@ const F=await p.evaluate(()=>{ const G=__game,h=G.hero,T=__terrain,X=__foes,out=
           const hz=Math.hypot(e.v[0],e.v[1]),side=(dv[0]*e.v[1]-dv[1]*e.v[0])/hz*60,up=dv[2]*60;
           if(['in','over','jink','leave','away'].includes(e.st)&&Math.abs(P.pitch)<25&&Math.abs(P.roll)<120&&Math.abs(e.rr)<.35){ const b=Math.atan2(side,9.8+up)*57.3,d=Math.abs(b-P.roll);o.bankN++;o.bankErr+=d;if(d>20)o.bankBad++;o.maxBank=Math.max(o.maxBank,Math.abs(P.roll));if(Math.abs(side)>6){o.signN++;if(Math.sign(side)!==Math.sign(P.roll))o.signBad++;} } }
         prev.set(k,{v:e.v.slice()});(o.moves[k]=o.moves[k]||[]);if(o.moves[k].at(-1)!==e.st)o.moves[k].push(e.st);
-        o.near=Math.min(o.near,Math.hypot(e.x-h.x,e.s-T.TS(),e.z-h.z)); } }
+        const nr=Math.hypot(e.x-h.x,e.s-T.TS(),e.z-h.z);o.near=Math.min(o.near,nr);if(nr<16){const Q=__ship.points();for(let i=0;i<PT.length;i++)for(let j=i;j<PT.length;j++){const a=X.at(e,...PT[i].map((v,k)=>(v+PT[j][k])/2));for(const q of Q)o.skin=Math.min(o.skin,Math.hypot(a[0]-q[1],a[1]-T.TS()-q[2],a[2]-q[3]));}} } }
     out[pilot]=o; }
   return out; });
 const all=Object.values(F),mn=k=>+Math.min(...all.map(o=>o[k])).toFixed(1),mx=k=>+Math.max(...all.map(o=>o[k])).toFixed(1);
@@ -34,7 +34,7 @@ say('limits: 6 g and the roll rate hold',mx('maxG')<=6.15&&mx('rollRate')<=245,{
 const sum=k=>all.reduce((a,o)=>a+o[k],0);say('bank agrees with the sideways pull measured from the path',sum('bankN')>1500&&sum('bankErr')/sum('bankN')<8&&sum('bankBad')/sum('bankN')<.1&&sum('signBad')/sum('signN')<.02,{samples:sum('bankN'),meanErrorDeg:+(sum('bankErr')/sum('bankN')).toFixed(1),over20deg:+(sum('bankBad')/sum('bankN')).toFixed(3),wrongWay:sum('signBad')+' of '+sum('signN'),steepest:mx('maxBank')});
 say('no part of any scout inside rock, six different players',mn('clear')>1,Object.fromEntries(Object.entries(F).map(([k,o])=>[k,[+o.clear.toFixed(1),o.at]])));
 say('the moves, in order',all.every(o=>[0,1,2].every(i=>/^in,loop,rollout,dive,gun,over,jink(,away)?$/.test(o.moves['pass'+i].join())&&o.moves['drop'+i].join()==='wait,roll,pull,in,leave')),Object.entries(F).flatMap(([k,o])=>Object.entries(o.moves).filter(([n,m])=>!/^(in,loop,rollout,dive,gun,over,jink(,away)?|wait,roll,pull,in,leave)$/.test(m.join())).map(m=>k+' '+m.join())));
-say('they fly on their backs, and pass close without touching',all.every(o=>o.inverted>100)&&mn('near')>8&&Math.max(...all.map(o=>o.near))<30,{invertedSteps:all.map(o=>o.inverted),nearest:all.map(o=>+o.near.toFixed(1))});
+say('they fly on their backs, and pass close without touching',all.every(o=>o.inverted>100)&&mn('near')>7&&mn('skin')>1&&Math.max(...all.map(o=>o.near))<30,{invertedSteps:all.map(o=>o.inverted),nearest:all.map(o=>+o.near.toFixed(1)),hullToHull:all.map(o=>o.skin>99?null:+o.skin.toFixed(1))});
 // the gun run: the same flight met three ways.  hold: straight on through the warning.  drift: a gentle slide.  break: hard to the side with room, and along the wall once it gets there
 const gun=(slot,how)=>p.evaluate((slot,how)=>{ const G=__game,h=G.hero,T=__terrain;__fly(41.5);G.steady=true;G.hunt=9;G.inv=0;let run=0,sd=0,x0=0,took=0,warnT=null,burstT=null,first=null;
   for(let i=0;i<20*60&&G.mode==='play';i++){ const e=G.fo.find(e=>e.kind==='pass'&&e.slot===slot);for(const o of G.fo)if(o!==e&&(o.st==='dive'||o.st==='gun'))o.gone=1;

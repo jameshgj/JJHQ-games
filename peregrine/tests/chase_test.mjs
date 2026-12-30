@@ -36,8 +36,8 @@ const L=await stage(26.5,2.6,"if(!(G.parts.L||G.parts.R)){h.tx=h.x-10;h.ta=34;}e
 say('left wingtip into the canyon wall: that wing damaged, ship alive, outside the rock',L.alive&&L.parts.L===1&&L.parts.R===0&&L.min>-.1&&/LEFT WING DAMAGED/.test(L.first?.dmg.head)&&/canyon wall/.test(L.first?.dmg.why),L);
 const R=await stage(26.5,3.4,"if(!(G.parts.L||G.parts.R)){h.tx=h.x+10;h.ta=34;}else h.tx=__terrain.canyonAt(s).c;");
 say('right wingtip: right wing',R.alive&&R.parts.R===1&&R.parts.L===0&&R.min>-.1&&R.shield===3,R);
-const N=await stage(4.6,4,"h.tx=20;h.ta=14;");say('nose-first into a pillar: lost',!N.alive&&/head-on/.test(N.why),{why:N.why});
-const B=await stage(2,2,"h.ta=G.parts.H?14:h.a-6;");say('belly on the floor: one hull cell',B.alive&&B.hull===3&&B.parts.H===1&&B.parts.L+B.parts.R===0,B);
+const N=await stage(4.6,4,"h.tx=20;h.ta=8;");say('nose-first into a pillar: lost',!N.alive&&/head-on/.test(N.why),{why:N.why});
+const B=await stage(2,2,"h.ta=G.parts.H?14:h.a-10;");say('belly on the floor: one hull cell',B.alive&&B.hull===3&&B.parts.H===1&&B.parts.L+B.parts.R===0,B);
 const V=await stage(11.2,5,"h.tx=__terrain.GATES[0].x;h.ta=14;");say('wings level into the narrow gap: does not fit',!V.alive,{parts:V.parts,why:V.why});
 for(const [i,t,d] of [[0,11.2,-1],[1,32.8,1]]){ const g=`const g=__terrain.GATES[${i}];`,near=`s>g.s-90&&s<g.s+18`;
   const S=await stage(t,5,g+`h.tx=g.x;if(Math.abs(h.roll)<50)h.ta=18;G.edge=${near}?${d}:0;`);say('gap '+(i+1)+' on edge: through, untouched',S.alive&&S.parts.L+S.parts.R===0&&S.hull===4&&S.score>=1000,{clearance:S.min,score:S.score});
