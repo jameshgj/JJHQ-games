@@ -439,6 +439,7 @@ void main(){
 }`;
 
 // ---- the self-contained stages: each takes textures, numbers and matrices, and knows nothing of this game or its scene.  Written to be lifted into a shared module ----
+const X_=window.__x={};
 function Stages(gl,prog){
   const P={env:prog(TRI_VS,ENV_FS),blur:prog(TRI_VS,BLUR_FS),post:prog(TRI_VS,POST_FS)},vao=gl.createVertexArray(),b=gl.createBuffer();
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindVertexArray(null);
@@ -450,9 +451,9 @@ function Stages(gl,prog){
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return {t,f};};
   // anti-aliasing 1: average the samples of a multisampled target (from) into a plain one (to), then let the device forget the samples
-  function resolve(from,to,w,h){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]); }
+  function resolve(from,to,w,h){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,from);if(!X_.keepz)gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.DEPTH_ATTACHMENT]);gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,to);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]); }
   // motion blur.  o: scene (colour, with near/distance in alpha, 0 = keep sharp), w, h, near, R U F tan VP (camera, eye at the origin), move (metres while the shutter is open), max (pixels), taps
-  function motionBlur(f,o){ const u=use(P.blur,f,o.w,o.h);input(o.scene,u.uScene);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uNear,o.near);gl.uniform2fv(u.uTan,o.tan);gl.uniform3fv(u.uR,o.R);gl.uniform3fv(u.uU,o.U);gl.uniform3fv(u.uF,o.F);
+  function motionBlur(f,o){ const u=use(P.blur,f,o.w,o.h);if(!X_.keepb)gl.invalidateFramebuffer(gl.FRAMEBUFFER,[gl.COLOR_ATTACHMENT0]);input(o.scene,u.uScene);gl.uniform2f(u.uOut,o.w,o.h);gl.uniform1f(u.uNear,o.near);gl.uniform2fv(u.uTan,o.tan);gl.uniform3fv(u.uR,o.R);gl.uniform3fv(u.uU,o.U);gl.uniform3fv(u.uF,o.F);
     gl.uniform3fv(u.uMove,o.move);gl.uniformMatrix4fv(u.uVP,false,o.VP);gl.uniform1f(u.uMax,o.max);gl.uniform1i(u.uN,o.taps);draw(); }
   // soft glow, first half: smaller and smaller copies of the scene.  The second half is bloom() in POST_FS, which adds them back
   function bloom(t){ gl.bindTexture(gl.TEXTURE_2D,t);gl.generateMipmap(gl.TEXTURE_2D); }
