@@ -135,6 +135,20 @@ must do and a test must check. If the page and this file disagree, this file is 
   it) is refused and not spent. The line says "Ice and stone cannot be dug." A job that removes something and then
   meets ice or stone is spent, as before.
 
+## Rules that change with 2.4 (in `engine/rules.js`; NOT in the 2.3 build)
+
+- R2. A stair is a floor, never a wall. The pieces a builder lays hold up a lemming that walks or lands on top of them,
+  and a walker steps up onto them as onto any small step. They never turn a walker round and never box one in: a walker
+  that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
+  So a wrong-way Build can never wall the band in. Dig, Tunnel and Slant remove stair pieces as before. Earth, snow, ice
+  and stone behave as before.
+- R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
+  before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
+  tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
+  "No wall ahead to tunnel." If the first wall ahead is ice or stone, R1 stands ("Ice and stone cannot be dug.").
+- R4. A Slant that breaks into open space finishes cleanly. It never stops on a crust thinner than one step (9 units):
+  it breaks through, and the lemming falls or walks on as the ground allows.
+
 ## Loading
 
 - LD1. A loading sign with words is on screen within 2 seconds on a fast 3G connection, and stays until the
