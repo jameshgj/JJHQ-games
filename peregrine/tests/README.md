@@ -51,12 +51,13 @@ How it feels in the hand:
 
 - `node peregrine/tests/feel_test.mjs`: a human-like thumb (tremor, pauses, corrections, a lift) at 60 and 120 touches a second over regular and irregular frames; prints a table of how still the ship and the horizon are, how fast a flick arrives, and checks the cushion, PULL UP and the dust. Exit code 1 on failure; `REPORT=1` only prints.
 - Clip: `clip.mjs 0 12` with `SETUP=peregrine/tests/feel_clip_setup.js EACH=peregrine/tests/thumb_each.js` (flown by a trembling thumb through real pointer events). `#view=A`, `B` or `C` in the address flies the older cameras (B: the one in the build until 30 December).
-- `feel_test.mjs` also flies the whole level six ways (autopilot, human-like thumb, four wild players) at 60, 30 and 17 frames a second, in the canyon of the build and in the mock-up of the taller one, and checks in every frame that the ship's whole outline is on the screen with 5% to spare. About ten minutes; `FAST=1` stops before that part.
+- `feel_test.mjs` also flies the whole level six ways (autopilot, human-like thumb, four wild players) at 60, 30 and 17 frames a second, in the deep canyon and in the older one (`ONLY=deep`), enemies on, and checks in every frame that the ship's whole outline is on the screen with 5% to spare, and that the camera never looks down more steeply than 16 degrees for longer than half a second (`window.__aimCam()` moves the camera without drawing). About ten minutes; `FAST=1` stops before that part.
 - `thumb_pilot.js` flies at cruising height; `__pilot(seed,{high:1})` flies at 19 m as it did before.
 
-The deep canyon (`#canyon=deep`, or `window.__canyon('deep')` before `__fly()`; off by default). Its table of stretches is `DEEP.runs` in `game.js`:
+The deep canyon is the game since round 4.  `CANYON=today` in front of aim, chase, enemy, level, rock, nan, table, deep_fly or deep_enemy_map flies the older, wider one (`#canyon=today` in the address, `window.__canyon('today')` before `__fly()`).  Its table of stretches is `DEEP.runs` in `game.js`, the enemies' timetable `ENC_DEEP`:
 
-- `CANYON=deep node peregrine/tests/rock_test.mjs`: every piece of the walls, drawn against hit, both ways; air under leaning or overhanging rock; both gaps. `CANYON=deep node peregrine/tests/nan_test.mjs` too.
+- `node peregrine/tests/rock_test.mjs`: every piece of the walls, drawn against hit, both ways; air under leaning or overhanging rock; both gaps.
 - `node peregrine/tests/deep_fly.mjs`: enemies off, the autopilot once and the thumb six times (three at 6 m, three at 19 m).
-- `node peregrine/tests/deep_enemy_map.mjs`: where today's enemy flights meet its rock, how near they come, how long they are above the walls, and the height of the rim.
+- `node peregrine/tests/deep_enemy_map.mjs`: how near the enemy flights come to rock, how long they are above the walls, and the height of the rim.
 - `OUT=<dir> node peregrine/tests/deep_shots.mjs`: stills with the mock-up's close camera, floor widths, wall heights, share of floor in shadow and share of sky. `deep_clip.mjs` films it, flown by the thumb.
+- `rock_same_test.mjs` and `rock_shots.mjs` (without `SET=tall`) are about the older canyon and open it themselves; so does the first part of `feel_test.mjs`, whose fixed drags of the thumb need the room.
