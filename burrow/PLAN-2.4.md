@@ -98,3 +98,23 @@ message to the same helper, or picked up from its folder. The tester is finishin
   (about 300,000), whose results I judge myself. Asked James for his yes to about 0.6 million more before (d) starts.
 - 19:36, James: "Yes stop asking for build cost". The full test goes ahead once the rule mends are in, and from now on no
   build waits for a yes on its token cost (command centre, version 15). Costs are still kept down and logged here.
+- 19:45, RULE MENDS DONE (Sonnet high, 341,673 tokens after its resume; `out/rules4/DONE`). Faults 1 to 3 mended, plus two
+  more of the same kind that the new fuzz check found (a Slant along a ramp; a Slant where an ice floor meets a snow face).
+  New refusals: "That is the edge of the level.", "There is nothing there to dig." 59 new rule checks (359 pass; 31 of them
+  fail on the old rules); the two new fuzz checks fire on the old rules (259 and 20 games in 1000). Fuzz on the final rules,
+  ten levels, seeds 1 and 31, 1000 games each: no failed game. `sweep.mjs` has its three changes; `blueprint.py` has `pin`
+  (Stand Guard rebuilds to an identical mask); Home Before Dark's blueprint no longer says "lessons".
+- 19:47 to 19:50, RE-CHECK BY THE MANAGER with the first checker's own scripts (`out/check1/`) on the live rules: `twigs` 0
+  cases (was 6); `boxfine` 6 of 197 (was 15: the 9 that counted are gone; the 6 left, x 231 to 236, lay no step); `shaftstair`
+  walkers turn only at the real wall (353 to 354, 278); `edge` First Snow at the level's edge: Dig and Slant refused and
+  kept, case 10 is 0 of 2100; `tun0` the tunnel now cuts 27; `twiglive` 1500 random games on three levels: 0 digs spent for
+  nothing. `rules_fair` 359 of 359; ten sims 10 home. Passed: no second Opus helper used.
+  NOTE for the next pass: a Build that can lay no step is still taken and spent (First Snow x 231 to 236): R1 should cover
+  Build ("No room to build here.").
+- 19:50, FINAL PACK `out/preview_next7`: 17 files, 8.6 MB, index sha256 starts ef05e1bcc37218a7; `check_packed` 37 of 37; in the
+  real viewer: ready, no errors, start card right, no "All games".
+- 19:52, FULL TEST started alone on the machine (fresh Sonnet tester, medium; notes in `out/messy/PROGRESS24.md`, results in
+  `out/messy/final24/`, clips in `out/messy/clips24/`, verdict in `out/messy/FINAL_24_DONE`): full scenarios at 390x844 with
+  All games and at 360x640 without; the button-and-width rules at the other two corners; random real taps 30 a level at 390
+  with All games and 15 a level at 360 without; real-time checks again alone; clip sheets; `check_packed`.
+  Tokens so far (finished helpers): about 2,290,000.
