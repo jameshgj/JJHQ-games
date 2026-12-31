@@ -249,6 +249,26 @@ async BN(){ const out=[];for(const [w,h] of [[390,844],[375,667],[430,932],[844,
         ok.push({k,good:plate.length===1&&texts.includes(want[k])&&others.length===0&&b[3]<=.09*H&&b[0]>=score.box[2]&&b[2]<=stop,box:b&&b.map(Math.round),limit:Math.round(.09*H),score:Math.round(score.box[2]),pause:Math.round(stop)}); }
       return ok;}));}
   await view(390,844);const all=out.flat();say('BN one banner at a time, above 9% of the height between the score and the pause button, see-through',all.length===12&&all.every(q=>q.good),all.filter(q=>!q.good).concat(all.slice(0,3))); },
+// round 2, 2 (TB9): the flip is seen (near, 36 px or more, on its back), then the charge: stand in its lane and be rammed, or step aside, or shoot it
+async RM(){ await view(390,844);await load(SMALL,true);
+  const r=await p.evaluate(()=>{const G=__game,out=[];
+    for(const c of [{n:'stands',v:.775},{n:'stands high in the box',v:.45},{n:'stands, no shield',v:.775,bare:1},{n:'steps aside',v:.775,aside:1},{n:'shoots',v:.775,guns:1}]){
+      __flyTop(0,'still',1);G.scroll=G.s0+3300;G.ti=1e9;G.tp.v=c.v;__simSkip(1.5);if(c.bare)G.shield=0;__send({move:'overtake',n:1,lead:'leader'});
+      const o={n:c.n,apex:null,minPx:1e9,topPitch:0,mark:false,bolts:0,hits:0,head:null,why:null,downed:0,warned:0};let looped=null,gone=false,top=1e9;
+      for(let i=0;i<60*7;i++){ if(!c.guns)G.hero.fire=1e9;G.hull=Math.max(G.hull,2);__simSkip(1/60-1e-9);if(G.nHits&&!o.hits){o.hits=G.nHits;o.head=G.dmg&&G.dmg.head;o.why=G.dmg&&G.dmg.why;o.warned=+(G.t-looped).toFixed(2);}const e=G.tf[0];if(!e){if(looped!==null)break;continue;}
+        const v=__topSee(),f=v.foes[0];
+        if(e.phase===1){ if(looped===null){looped=G.t;o.mark=v.marks.some(m=>m.edge==='top'&&m.ram);
+              if(c.aside){const to=v.ship.u>0?-18:18;G.hero.pxX+=to*v.ppm.x;} }
+          const d=y=>.819*y+178.3,px=f?2*f.half*v.ppm.x*d(v.ship.y)/d(f.y)*390/v.W:0;if(f)o.minPx=Math.min(o.minPx,Math.round(px));
+          if(e.lt>.6&&e.lt<.67){o.apex=Math.round(e.y-v.ship.y);}if(e.lt>1.15)o.topPitch=Math.round(Math.abs(e.pitch)); }
+        o.bolts+=G.tb.length;
+ }
+      o.hits=G.nHits;o.downed=G.stat.downed;o.left=G.tf.length;out.push(o); }
+    return out;});
+  const by=n=>r.find(o=>o.n===n),seen=r.every(o=>o.mark&&o.topPitch>=150&&o.minPx>=36&&o.apex>150&&o.apex<290&&o.bolts===0);
+  say('RM the flip is near: 36 px or more through the loop, on its back at the top of it, a mark for the charge, no bolt',seen,r.map(o=>({n:o.n,apex:o.apex,minPx:o.minPx,topPitch:o.topPitch,mark:o.mark,bolts:o.bolts})));
+  say('RM the charge: standing in its lane is one hit, RAMMED, and the craft is destroyed; stepping aside or shooting it is none',
+    ['stands','stands high in the box','stands, no shield'].every(n=>by(n).hits===1&&by(n).head==='RAMMED'&&by(n).downed===1&&by(n).warned>=1.2)&&by('steps aside').hits===0&&by('shoots').hits===0&&by('shoots').downed===1,r); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');

@@ -78,8 +78,8 @@ The moves. Each is a named pattern whose numbers the level script sets:
   - `pass`: a flight flying at the ship at 30 to 60 m/s over the ground, in a V, a line abreast or an echelon. It fires, and about 150 m from the ship's row half break left and half right, banking away over the walls.
   - `snake`: five in line astern, weaving from wall to wall as they come.
   - `diver`: one craft that flies at where the ship is, announced by a mark on the lane it will take.
-  - `overtake`: a craft comes in from the bottom edge beside the ship (announced), passes it, pulls a half loop with a roll about 220 m ahead, and comes back down at the ship, firing. This is the move James asked for on 28 Dec ("zoom past me then do a flip to come shoot me").
-  - `heavy`: the half-way enemy. Three announced passes (down one side, an overtake and flip, down the other side), with two scouts beside it on the first.
+  - `overtake`: a craft comes in from the bottom edge beside the ship (announced), passes it, pulls a half loop with a roll about 220 m ahead (near enough that the flip is seen: at least 36 px wide at the top of it on a 390 px picture, underside showing), and then charges, without firing, down the lane that a new mark at the top edge shows from the foot of the loop, which is where the ship was then. The player shoots it or steps aside. If it touches the ship it is destroyed and the ship takes one hit (the HUD says RAMMED). This is the move James asked for on 28 Dec ("zoom past me then do a flip to come shoot me").
+  - `heavy`: the half-way enemy. Three announced passes (down one side, an overtake and flip far out with a volley after it, down the other side), with two scouts beside it on the first.
 
 What the player gets:
 

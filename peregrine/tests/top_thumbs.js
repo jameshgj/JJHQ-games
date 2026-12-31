@@ -34,7 +34,7 @@ window.__thumb=(kind,seed)=>{
     // and what comes from behind: the mark on the bottom edge shows its lane, and then the craft itself, until it is well past
     for(const m of v.marks)if(m.edge==='bottom'&&noticed('m'+Math.round(m.u)))danger.push([m.u,10,.5]);
     for(const q of v.foes){ if(q.h<=14&&q.vy>0&&q.y<me.y+25&&q.y>me.y-90&&noticed('f'+q.id))danger.push([q.u,q.half*.6+7,.3]); }
-    for(const q of v.foes){ if(q.h>14||q.vy>=0)continue;const T=(q.y-me.y)/-q.vy-late;if(T<-.1||T>K.warn)continue;if(!noticed('f'+q.id))continue;danger.push([q.u+q.vu*(T+late),q.half*.6+7,T]); }
+    for(const q of v.foes){ if(q.h>14&&!q.ram||q.vy>=0)continue;const T=(q.y-me.y)/-q.vy-late;if(T<-.1||T>K.warn)continue;if(!noticed('f'+q.id))continue;danger.push([q.u+q.vu*(T+late),q.half*.6+7,T]); }
     if(danger.some(d=>Math.abs(tu-d[0])<d[1]+1||Math.abs(me.u-d[0])<d[1]+1||(me.u-d[0])*(tu-d[0])<0&&d[2]<.6)){
       let best=null,bv=1e9;for(let x=mid-half;x<=mid+half;x+=1.5){ let c=Math.abs(x-tu)*.4+Math.abs(x-me.u)*.6;for(const d of danger){const o=d[1]+2-Math.abs(x-d[0]);if(o>0)c+=40+o*8;if((me.u-d[0])*(x-d[0])<0&&(Math.abs(me.u-d[0])>=d[1]?d[2]<.6:d[2]<.35&&Math.abs(me.u-d[0])>2))c+=60;}if(c<bv){bv=c;best=x;} }
       tu=best; }

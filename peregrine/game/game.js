@@ -1392,8 +1392,11 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.7
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
-// an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon
-const LOOP={at:335,time:1.25,v0:290,v1:20,flat:.34,roll:.45};
+// an overtake's way: straight and fast up past the ship, half a loop (the plane of it laid low, so that the top of it stays in the picture), a half roll, and back down the canyon.
+// A scout pulls its loop near (`near` m ahead, more as the ship is up its box), so that the flip is seen, and then charges; the heavy pulls it far out (`at`), and fires
+const LOOP={at:335,near:210,time:1.25,v0:290,v1:20,flat:.34,low:.2,roll:.45,snap:.28,charge:55};
+// the dive of a charge: down to the ship's own height a little before it gets there
+function dive(e,dt){ const left=(e.s-TS()-G.hero.y-20)/(SCROLL+LOOP.charge);return e.h*Math.exp(-dt/Math.max(.1,left)); }
 // down again after the flip, the nose easing over: never at once
 function sink(e,dt){ e.vd+=(-Math.min(15,e.h*1.2)-e.vd)*(1-Math.exp(-dt/.2));return Math.max(0,e.h+e.vd*dt); }
 function fly(e,dt){ const y=e.s-TS(),h=G.hero;
@@ -1401,21 +1404,23 @@ function fly(e,dt){ const y=e.s-TS(),h=G.hero;
   if(e.brk){ const th=Math.min(1.85,e.bt*2.5),k_=smooth(0,.4,e.bt),W_=e.w0+(e.v+25+55*Math.min(1,e.bt*1.5)-e.w0)*k_;e.bt+=dt;q+=e.side*W_*Math.sin(th)*dt;vs=-W_*Math.cos(th);h1=e.h+clamp((e.bt-.2)*300,0,130)*dt; }
   else if(e.to!==undefined){ q+=clamp(e.to-q,-16*dt,16*dt); }
   else if(e.move==='snake'){ const L=115,a=Math.min(e.amp,qRoom(e.s,e.sc));q=e.q0+a*Math.sin((e.s-e.s0)*6.2832/L); }
-  else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;if(y>LOOP.at){e.phase=1;e.lt=0;} }
-  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+LOOP.flat*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=[900];} }
-  else if(e.phase===2){ e.rt+=dt;vs=-LOOP.v1;h1=sink(e,dt);if(e.rt>=LOOP.roll)e.phase=3; }
-  else if(e.phase===3){ vs=-LOOP.v1;h1=sink(e,dt); }
+  else if(e.move==='overtake'&&e.phase===0){ vs=SCROLL+165;const big=e.role==='heavy';
+    // at the foot of the loop a scout picks the lane it will charge down, the ship's, and a mark shows it until it has come
+    if(y>(big?LOOP.at:LOOP.near+clamp(h.y,0,80))){e.phase=1;e.lt=0;if(!big){e.charge=true;e.u=clamp(shipU(),-24,24);announce('top',{u:e.u,y,ram:true},LOOP.time+.7);}} }
+  else if(e.phase===1){ e.lt+=dt;const u=clamp(e.lt/LOOP.time,0,1),th=3.14159*u,V=LOOP.v0+(LOOP.v1-LOOP.v0)*u;vs=V*Math.cos(th);h1=e.h+(e.charge?LOOP.low:LOOP.flat)*V*Math.sin(th)*dt;if(u>=1){e.phase=2;e.rt=0;e.vd=0;e.fires=e.charge?[]:[900];} }
+  else if(e.phase===2){ e.rt+=dt;vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt);if(e.rt>=(e.charge?LOOP.snap:LOOP.roll))e.phase=3; }
+  else if(e.phase===3){ vs=e.charge?-LOOP.charge:-LOOP.v1;h1=e.charge?dive(e,dt):sink(e,dt); }
   // a diver, and a craft on its way past, hold to their lane on the picture (the camera's own line), where the mark showed them: the canyon bends under them
-  if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&e.phase===0)){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/.2)); }
-  // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does a craft that has made its flip
-  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
+  if(e.u!==undefined&&!e.brk&&(e.move==='diver'||e.move==='overtake'&&(e.phase===0||e.charge))){ const s1=e.s+vs*dt,m=qRoom(s1,e.sc);q+=(clamp(laneX(s1-TS())+e.u-canyonAt(s1).c,-m,m)-q)*(1-Math.exp(-dt/(e.phase===1?.4:.2))); }
+  // the breaks: a pass turns away over the walls about 150 m short of the ship's row; so does the heavy after its flip (a charge goes on)
+  if(!e.brk&&(e.move==='pass'&&y<h.y+150||e.move==='overtake'&&e.phase===3&&!e.charge&&y<h.y+105)){ e.brk=1;e.bt=0;e.w0=Math.hypot(e.vx,e.vs); }
   if(!e.brk&&e.phase===undefined){ const m=qRoom(e.s,e.sc);if(Math.abs(q)>m)q+=(Math.sign(q)*m-q)*Math.min(1,dt*3); }      // the canyon narrows: in it comes
   const s=e.s+vs*dt,x=canyonAt(s).c+q;
   if(e.brk&&e.h<80){ const at=topZ(s-TS()),ahead=e.side*(e.v+40),low=Math.max(...[0,.12,.25,.5,.8].map(t=>floorH(x+ahead*t,s+vs*t)))+6-at;                  // over the rock, not through it: seen coming most of a second off, and climbed to without a snatch
     e.vd=(e.vd||0)+(clamp((Math.max(h1,low)-e.h)/.3,0,1.1*(e.v+25))-(e.vd||0))*(1-Math.exp(-dt/.36));h1=e.h+e.vd*dt; }
   const vx=(x-e.x)/dt,vh=(h1-e.h)/dt,was=e.yaw;e.x=x;e.s=s;e.h=h1;e.vx=vx;e.vs=vs;e.vh=vh;e.y=s-TS();
   if(e.phase===1||e.phase===2){                                                  // in the loop and the roll it lies along its path: the nose runs from level, up, to over on its back, and then it rolls upright
-    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,LOOP.roll,e.rt):0; }
+    const c1=canyonAt(s+1).c-canyonAt(s).c;e.yaw=Math.atan(c1)*57.2958;e.pitch=Math.atan2(vh,vs*Math.hypot(1,c1))*57.2958;e.roll=e.phase===2?180*smooth(0,e.charge?LOOP.snap:LOOP.roll,e.rt):0; }
   else{ e.yaw=Math.atan2(vx,vs)*57.2958;e.pitch=Math.atan2(vh,Math.hypot(vx,vs))*57.2958;
     let turn=((e.yaw-was+540)%360-180)/dt;if(e.first||e.phase===3&&!e.levelled){turn=0;e.roll=0;e.levelled=e.phase===3;}
     const bank=clamp(Math.atan(Math.hypot(vx,vs)*turn*.0174533/55)*57.2958,-68,68);e.roll+=(bank-e.roll)*(1-Math.exp(-dt/.1)); }
@@ -1452,6 +1457,8 @@ function topStruck(what,p){ const h=G.hero;if(!h.alive||G.inv>0)return;G.nHits++
   if(G.shield>0){ G.shield--;G.inv=.6;G.shFl=.55;Snd.shield(G.shield===0);G.dmg={head:G.shield?'SHIELD HIT':'SHIELD DOWN',why:G.shield?what+': '+G.shield+(G.shield===1?' cell left':' cells left'):what+': the next hit reaches the hull',st:0,t:1.2};return; }
   const dx=p[1]-h.x,dy=p[2]-h.y,k=Math.abs(dx)>2.6?(dx<0?'L':'R'):dy<-3?'E':'H';G.inv=.9;G.hull--;if(G.pow>1)G.pow--;Music.muffle(G.hull<=1);setPart(k,1,what);grit(p,14,k==='L'?-1:k==='R'?1:0);
   if(G.hull<=0)crash('Hull gone: '+what+'.'); }
+// TB9: a charge that gets home: the craft is destroyed, the ship takes one hit (none while it still flashes from the last), and the HUD says so
+function rammed(e,h){ const free=G.inv<=0;if(free){ topStruck('a charging scout',['H',(h.x+e.x)/2,(h.y+e.s-TS())/2,h.z]);const d=G.dmg;if(d){ if(!/^SHIELD/.test(d.head))d.why=d.head.toLowerCase();d.head='RAMMED'; } } topDown(e); }
 // TB7: would these bolts, with those already in the air, still leave a lane two ships wide at the ship's row?
 function laneLeft(list){ const h=G.hero,x=h.x,y=h.y,z=h.z,O=topHull();Object.assign(h,{x,y,z});shipPose();const w=topWall(O,x,y),
     pc=camPt(h.x,h.y,h.z),ex=camPt(h.x+1,h.y,h.z).X-pc.X,half=6.6,mid=laneX(h.y),lo=Math.max(w[0]-mid,h.x-mid+(TOP.side*W+half*ex-pc.X)/ex)-half,hi=Math.min(w[1]-mid,h.x-mid+(W-TOP.side*W-half*ex-pc.X)/ex)+half;
@@ -1478,7 +1485,7 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
     if(e.fires.length&&y<e.fires[0]){e.fires.shift();if(on&&!e.brk)volley.push(e);}
     if(e.hurt!==1&&e.hp<=e.max*.5&&e.role==='heavy')e.hurt=1;if(e.hurt===1&&rnd()<dt*30)spark(e.x+R(-6,6),y+R(-4,4),topZ(y)+e.h+2,R(-8,8),R(-SCROLL,-60),R(0,12),R(.4,.9),.4,1,.5,.2,2.2);
     // flown into
-    if(h.alive&&Math.abs(e.h)<CR.near){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
+    if(h.alive&&Math.abs(e.h)<CR.near){ const k=e.sc*.55;if(Math.abs(e.x-h.x)<CR.half*k+4.6&&Math.abs(y-h.y)<CR.long*k+4.6){ if(e.charge){rammed(e,h);continue;} if(G.inv<=0){topStruck(e.role==='heavy'?'you flew into the heavy':'you flew into a '+(e.role==='drone'?'drone':'scout'),['H',(h.x+e.x)/2,(h.y+y)/2,h.z]);if(e.role!=='heavy'){topDown(e);continue;}} } }
     // gone: over a wall, or past the ship
     if(e.seen&&(!on&&(p.Y>H+50||p.X<-50||p.X>W+50||e.h>=TOP.up-20)||y<-90)||e.t>12){ if(e.move==='heavy'&&e.pass<3){heavyAgain(e);continue;} G.tf.splice(i,1);leftFlight(e,true); } }
   shoot(volley);enemyBolts(dt);capsules(dt); }
@@ -1549,7 +1556,7 @@ function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
 // what the battle puts over the picture: the marks that announce, the capsules' letters, and their bolts, which are drawn over everything (TB6)
 function topOver(x,k,font,ink,ls){ const h=G.hero,s=TS();
   if(G.chain>1){ x.textAlign='left';x.fillStyle='rgba(255,214,120,.98)';x.font=font(700,12);ls(1.2);x.fillText('CHAIN \u00d7'+G.chain,18*k,30*k+44*k); }
-  for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*.185:H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
+  for(const m of G.tm){ const top=m.edge==='top',q=camPt(markX(m),m.y,topZ(m.y)),X=clamp(q.X,22*k,W-22*k),Y=top?H*(m.ram?.11:.185):H*.875,d=top?1:-1,on=((G.t-m.t)*6|0)%2===0;
     x.shadowColor='transparent';x.beginPath();x.moveTo(X-14*k,Y-8*k*d);x.lineTo(X,Y+9*k*d);x.lineTo(X+14*k,Y-8*k*d);x.lineTo(X,Y-2*k*d);x.closePath();x.lineJoin='round';x.lineWidth=4*k;x.strokeStyle='rgba(0,0,0,.6)';x.stroke();x.fillStyle=on?'rgba(255,70,50,.98)':'rgba(255,170,60,.98)';x.fill(); }
   for(const p of G.pk){ const q=camPt(p.x,p.y,p.z),c=CAPS[p.k][2],col='rgb('+c.map(v=>Math.round(v*255)).join()+')',r=11*k;x.shadowColor='transparent';x.beginPath();x.arc(q.X,q.Y,r,0,6.2832);x.fillStyle='rgba(8,10,14,.74)';x.fill();x.lineWidth=2*k;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.textAlign='center';x.font=font(800,13);ls(0);x.fillText(p.k==='H'?'+':p.k,q.X,q.Y+4.6*k); }
   // their bolts: a white core in bright green with a dark edge, from tail to head along the way they are going
@@ -1935,8 +1942,8 @@ window.__send=o=>{G.ti=LEVEL_ONE.length;if(o.move==='heavy')heavyComes(o);else f
 // what a test's thumb may look at: metres from the camera's line of sight (u) and ahead of the home point (y), and how many picture px a metre is beside the ship
 window.__topSee=()=>{const h=G.hero,s=TS(),p=camPt(h.x,h.y,topZ(h.y)),a=camPt(h.x+1,h.y,topZ(h.y)),b=camPt(h.x,h.y+1,topZ(h.y+1)),u=(x,y)=>x-laneX(y),c=canyonAt(s+h.y),rk=STACKS.find(k=>k[11]&&!k[5]&&k[0]-s>h.y-12&&k[0]-s<h.y+600);
   return {t:G.t,over:G.mode!=='play'||!h.alive,ship:{u:u(h.x,h.y),y:h.y,q:h.x-c.c},ppm:{x:a.X-p.X,y:p.Y-b.Y},px:p.X,W,H,mid:c.c-laneX(h.y),room:c.w,
-    foes:G.tf.filter(e=>!e.away&&e.seen>0).map(e=>{const [x,y,t]=shadowed(e);return {id:e.fl.id+':'+e.fl.all.indexOf(e),u:u(x,y),y,vu:e.vx-(canyonAt(e.s).c-canyonAt(e.s-1).c)*SCROLL,vy:e.vs-SCROLL,h:e.h,role:e.role,hp:e.hp,half:CR.half*drawnSc(e)*t,brk:!!e.brk,move:e.move};}),
-    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(markX(m),m.y)})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
+    foes:G.tf.filter(e=>!e.away&&e.seen>0).map(e=>{const [x,y,t]=shadowed(e);return {id:e.fl.id+':'+e.fl.all.indexOf(e),u:u(x,y),y,vu:e.vx-(canyonAt(e.s).c-canyonAt(e.s-1).c)*SCROLL,vy:e.vs-SCROLL,h:e.h,role:e.role,hp:e.hp,half:CR.half*drawnSc(e)*t,brk:!!e.brk,move:e.move,ram:!!e.charge};}),
+    bolts:G.tb.map(b=>({u:b.u,y:b.y,vu:b.vu,vy:b.vy})),caps:G.pk.map(p=>({u:p.u,y:p.y,k:p.k})),marks:G.tm.map(m=>({edge:m.edge,u:u(markX(m),m.y),ram:!!m.ram})),rock:rk?{y:rk[0]-s,u:u(rk[7],rk[0]-s),half:rk[2]}:null}; };
 // how a flight went, for the thumb table
 window.__tally=()=>({mode:G.mode,alive:G.hero.alive,t:G.t,downed:G.stat.downed,total:LEVEL_COUNT,hits:G.nHits,hull:G.hull,shield:G.shield,best:G.stat.best,whole:G.stat.whole,caps:G.stat.caps,score:G.score,why:G.why});
 window.__simSkip=(sec,dt=1/60)=>{for(let t=0;t<sec;t+=dt)update(dt);return G.t;};
