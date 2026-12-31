@@ -51,7 +51,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 - `__top()` gives `{x, y}` (the ship's centre in CSS px), `box: {x0, x1, y0, y1}` (its limits now, rock included), `cam` (the camera, as `__aimCam` gives it) and `floor: {l, r}` (the floor's edges at the ship's row, in CSS px).
 - `__flyTop(seconds, thumb, seed)` flies it without a finger: `thumb` is `'still'`, `'weave'` or `'casual'`. It gives `{finished, t, hull, hits, lost, overlaps, shots}`.
 - `__simSkip`, `__draw`, `__shipBox`, `__terrain` and `__layout` work as they do today.
-- For the battles (TB): `__peace(true)` stops the level script; `__send(o)` sends one flight or the heavy by hand instead of the script; `__cam(x, y, h)` gives where a spot shows on the picture; `__topSee()` gives what a test's thumb may look at; `__tally()` gives the flight's counts. `#at=<seconds>` in the address makes START begin there.
+- For the battles (TB): `__peace(true)` stops the level script; `__send(o)` sends one flight or the heavy by hand instead of the script; `__cam(x, y, h)` gives where a spot shows on the picture; `__topSee()` gives what a test's thumb may look at; `__tally()` gives the flight's counts. `#at=<seconds>` in the address makes START begin there. (Not with `gpucheck`, where `at=` and `live=` name the moments to look at: there the thumb is the casual one of `tests/top_thumbs.js` with the hull kept whole, also with `&thumb=casual`, which `bench=` takes too; `&thumb=game` asks for the page's own.)
 
 ## TB. The battles
 

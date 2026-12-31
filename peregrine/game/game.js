@@ -1822,7 +1822,8 @@ function show(id,on){$(id).classList.toggle('on',!!on);}
 function start(mode){ G.top=mode?mode==='top':G.top;G.fly=mode==='fly'||mode==='top'?true:mode==='raised'?false:G.fly;if(G.top)G.view=null;else if(G.fly){const q=/view=(R4|LEVEL|HIGH|[ABC])/.exec(location.hash),n=q?q[1]:G.look||'LEVEL';G.view=n==='LEVEL'?'chase':'chase'+n;}else if(mode==='raised'&&!VIEWS[location.hash.slice(1)])G.view=null;
   Music.unlock();Music.pause(false);Music.muffle(false);Music.stop(.1);musicCue='';reset();if(G.top){topReset();topJump();}dress(G.top);G.mode='play';G.auto=false;G.paused=false;hands();$('hurt').style.opacity=0;show('title',0);show('end',0);show('paused',0);$('pause').style.display='flex';$('pause').style.visibility=''; }
 // #at=24 in the address starts the level 24 s in, a way to one battle without flying to it: what the script sent before then is left out, and standing rock just there is taken as already down
-function topJump(){ const m=/[#&]at=(\d+)/.exec(location.hash);if(!m)return;const t=Math.min(+m[1],LEVEL/SCROLL-2);G.t=t;G.scroll=G.s0+t*SCROLL;while(G.ti<LEVEL_ONE.length&&LEVEL_ONE[G.ti][0]<t)G.ti++;
+function topJump(){ const m=/[#&]at=(\d+)/.exec(location.hash);if(!m||/gpucheck/.test(location.hash))return;        // (with #gpucheck, at= is the list of moments to scan)
+  const t=Math.min(+m[1],LEVEL/SCROLL-2);G.t=t;G.scroll=G.s0+t*SCROLL;while(G.ti<LEVEL_ONE.length&&LEVEL_ONE[G.ti][0]<t)G.ti++;
   for(const k of STACKS)if(k[11]&&!k[5]&&k[0]>t*SCROLL-60&&k[0]<t*SCROLL+450){k[5]=1;patchStack(k);}G.tc.on=0;topCam(0); }
 function finish(won){ G.mode='end';G.auto=false;Music.stop(2.5);$('pause').style.display='none';
   if(G.score>G.best){G.best=G.score;try{localStorage.setItem('peregrine.best',String(G.best));}catch(e){}}
