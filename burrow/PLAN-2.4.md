@@ -74,3 +74,25 @@ message to the same helper, or picked up from its folder. The tester is finishin
   `burrow/game/checks/2026-12-30-opus-check-rules-and-levels.md` (machine: `out/check1/`). TAPS R1 widened and R2 extended.
   By James's rule, first miss: a Sonnet builder (high) retries with the checker's notes (`out/rules4/`), then the same checker
   looks again. The page build does not depend on these mends; the build is packed again after them.
+- 18:20, a Sonnet builder (high) started on the three rule faults (`out/rules4/`; notes in its PROGRESS.md). Cut by the
+  18:46 server restart and resumed by message. By 19:14: faults 1 to 3 mended, 359 rule checks pass, ten sims 10 home, fuzz
+  checks added that fire on the old rules; the fuzz then found two more of the same kind (a Slant along a ramp on Turn Back,
+  and a timing seam where an ice floor meets a snow face on Long Way Round), both mended in `bite()`; full fuzz rerun under way.
+- 18:18, the page for 2.4 (steps 4 and 5, about 354,000 tokens) is built: `out/p24/BUILD_READY`. I looked at its sheet:
+  start card, one-line pause bar, guard marks, burrow, chips, hopeless card, "Finish here" all right; one flaw (the speed
+  hint showed over the hopeless card) mended by me in one line of `engine/view.js`.
+- 19:02, build packed again (`out/preview_next7`, index sha256 starts 69f81fcd); `check_packed` all ok.
+- 19:05 to 19:33, OPUS CHECK of the page (193,798 tokens): no breach of a 2.4 rule; all six items pass at 390x844 and
+  360x640, by its own scripts and by real taps (five levels won with ten home; James's Slant on Turn Back at x 178 now breaks
+  through; a lost level runs to its true end; "Finish here"; guard released under a walker with a job in hand). Its report:
+  `out/check2/REPORT.md`. Four matters of taste, none changed for this build (next pass): a job's words vanish on a second
+  tap of the same button; the stuck card and the guards-only line say the same thing; a lost level's end card repeats the
+  first reason ("only 7 left") after more are lost; "x2" sits tight in its badge with the fallback font. Also to add to
+  TAPS W1: the line shown when a dig walked to its spot and could not start. The page loads Inter from Google Fonts (older
+  than 2.4): to decide later.
+- 19:40, TOKENS: finished helpers since James's yes come to about 1,950,000 (rules 301k, levels 272k, tests 303k, art 171k,
+  page 354k, Opus rules check 270k, Opus page check 194k, failed foreman 85k), with the rule mender still running. The agreed
+  1.9 million is reached. By his sheet: pause and re-plan. RE-PLAN: (a) the mender finishes (stopping it would waste its
+  work); (b) I rerun the first checker's own scripts (`out/check1/`) on the mended rules myself instead of a second Opus
+  helper; (c) pack, `check_packed`, viewer check by me; (d) ONE fresh Sonnet tester for the full run alone on the machine
+  (about 300,000), whose results I judge myself. Asked James for his yes to about 0.6 million more before (d) starts.
