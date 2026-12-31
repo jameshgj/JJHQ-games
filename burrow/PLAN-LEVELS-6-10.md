@@ -131,3 +131,13 @@ ice; the thump job and Climb; levels 11 to 20.
   keeps stair pieces; 479 rule checks pass); its sweeps, fuzz and report are still to come. Helper B had finished before
   the restart and is lost, so the shafts go back by a fresh designer from a brief (Step 2b), which states what fair means
   for a deadly drop (points a to e); the Opus brief points to it for Levels 9 and 10.
+- 06:45, STEP 4b DONE (the page builder, resumed: about 46,000 tokens more; `out/p25/coats/`). `assets/lem_2.webp` to
+  `lem_9.webp` (1.63 MB together at WebP quality 80; no difference seen against 88 at twice phone size); in `view.js` a
+  fixed table `COATS` (ten levels by ten lemmings: every band has all nine coats, one twice, no two neighbours alike, every
+  level different), `coatOf`, `loadCoats` (after the first level is playable), `G.drawn.coats`. Its proofs at both sizes:
+  117 of 117 (all nine coats on screen in each of the ten levels; a lemming keeps its coat through every pose; the same
+  coats in "Show me", a second showing and a played game); with the eight sheets blocked the game plays in coat 1 with no
+  blank lemming; time to playable the same with and without the coats (about 0.95 s locally, 8.4 s at 8 Mbit/s);
+  `check_packed` 62 of 62. I looked at `coats.jpg` (Levels 1 and 6 in play, Level 10's demo, Level 1 zoomed): a mixed band,
+  each coat clear at phone size. NOTE: decoded, nine sheets take about 94 MB of memory against 10 MB for one; nothing here
+  can test a real phone, so James is asked to say if the game stutters or reloads on an older phone.
