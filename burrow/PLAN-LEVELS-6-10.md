@@ -326,3 +326,12 @@ worker owns.
   queue" is switched to Opus for its future runs; (3) no more questions to him unless a thing truly cannot go on without
   his word (a release to the live site, something only he can see or approve). Choices are made by the lead and reported
   at delivery.
+- 10:23, THE LOOK IS PICKED (coordinator, from `out/cuter2/pick.jpg`): "rounder", CUTE 1.3, with woollies. It keeps the
+  body under the scarf and the face of the mock-up he said yes to; "roundest" lets the scarf swallow the body and the eyes
+  go glassy close up. The modeller was told to do the rest for 1.3 only and to finish the kit first (`cuter2/KIT_READY`).
+  Fact from its notes: today's critter is 30.5 units tall and a tunnel is bored 21 high, so critters already stand taller
+  than their tunnels; with the hat about 36. To be judged in a tunnel strip.
+- 10:25, briefs written ahead: Step 4e (sound wiring), Step 4f (the cuter page parts), Step K3 (the coats in three chats).
+- 10:22, the Opus check (round 2) has its first finding, to wait for in full: Level 9, a first Build at x 234.0 to 234.9
+  leaves a 1-unit gap before the far ice step and the whole band drowns though the bridge looks whole (cure it suggests:
+  an ice toe at x 270 to 276).

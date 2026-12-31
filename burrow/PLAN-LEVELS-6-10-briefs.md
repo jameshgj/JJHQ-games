@@ -683,3 +683,98 @@ mock-ups James approved: `/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`
 level has lost the idea he approved.
 Report: per level PASS or MISS with numbered faults, each with the script or rows that show it and the fairness point it
 breaks, and for each fault the smallest cure you can see; matters of taste separately; what you did not run.
+
+## Step 4e (Sonnet, medium; the page builder, resumed after 4d): sound. Folder `/home/claude/work/out/p25/e/`
+James, 31 Dec: "Yes it cannot be silent we talked about that." The spec is TAPS.md, section "Sound (2.6)", SN1 to SN7,
+with A1 and P4 (the sound button on the start card and the pause bar). Build exactly that. You may edit `index.html`,
+`engine/view.js`, `tools/pack.mjs`, and add `engine/sound.js`. Not the rules, levels or tests.
+- `engine/sound.js` is the sound board's module, `/home/claude/work/out/sound/board/sound.js`, copied as it is (its
+  header says how it is called: `Sound.unlock()`, `Sound.play(event, {id, pan, n})`, `Sound.music(name, {layer})`,
+  `Sound.setStyle(n)`, `Sound.ambience(on)`, `Sound.mute(on)`, `Sound.volume(v)`). Do not change what any sound is: James
+  heard nothing yet and the lead chose from its measurements. Style 3 ("Musical"), tune 'B' ("Kalimba walk"). If the module
+  lacks something the spec needs (stopping everything at once when the page is hidden, a way to ask whether it is
+  unlocked), add the smallest thing that does it and list it.
+- The rules already tell the page what happens (the `emit` the page passes to `rules.createGame`, and what the page itself
+  knows: buttons, cards, strokes of a working lemming's picture). Map those to SN2's names. Give me the table in your
+  report: what happens, which name, where in the code. Where SN2 names a sound for which you find no clean moment (for
+  example `fall` "when a fall has gone far enough to hurt"), say what you chose.
+- With `?qa=1` and in film mode: no audio context at all; `G.sounds`, `G.music`, `G.soundOn` as SN7 says, so that tests
+  can count. Without `?qa=1`: real sound after the first tap.
+- The button: a speaker with sound waves when on, a speaker with a stroke through it when off; drawn by the page (no
+  picture file); `#soundCard` on the start card's top right corner, `#sound` on the pause bar between "Resume" and "All
+  games"; the bar still on one line at 360 wide, with and without "All games".
+Proofs (your own script, both sizes, with `?qa=1`): one `job_<job>` for each job given and one `refused` for each refused
+tap in a played level; `out` ten times; `home` with n 1 to 10 in order in a won level; `pass` exactly once; `win10` on an
+all-home end card and `win8` on a pass with fewer; `toomany` once with its card; nothing in `G.sounds` before the first
+tap; no name more than eight times in any second at 4x on Level 6 (the most strokes); the layer goes to `busy` while a
+lemming works and back, never twice within 4 seconds; pause sets `G.music.on` false and Resume true; the sound button
+turns `G.soundOn` off, and it stays off after a reload (where storage is allowed) and after "Next level". And one run
+WITHOUT `?qa=1` in headless Chrome: after a click on Play the audio context is running, the page logs no error, and the
+game's frame time with sound is not worse than without it by more than a millisecond or two (say the numbers).
+Also write `e/first30.txt`: what plays, second by second, in the first 30 seconds of Level 1's demo, from `G.sounds`: I
+read it to judge whether it is too busy. Pack to `/home/claude/work/out/preview_ten_e`. Report: the table, the proofs'
+numbers, what you added to the module, what you chose where the spec was silent, what you did not run (no one has heard
+it on a phone: say so).
+
+## Step 4f (Sonnet, medium; the page builder, resumed after 4e): the cuter page parts. Folder `/home/claude/work/out/p25/f/`
+James, 31 Dec: "anything you can do to make it cuter ?", then, shown four ways, "Get it all done". The spec is TAPS.md,
+section "Cuter (2.6)": C2, C3, Z2, E2, H1, with Z1 and E1 which they build on. Build exactly that. You may edit
+`index.html`, `engine/view.js`, `tools/pack.mjs` and `assets/` (only by installing the files named below). The mock-ups he
+saw: `/home/claude/studio/burrow/mocks/50_cuter_A_woollies.jpg` to `53_cuter_D_happy_moments.jpg` (look at B and D).
+What you get: new sheets from the character modeller in `/home/claude/work/out/cuter2/` (its PROGRESS.md and
+`kit/README.md` say what is there): `lem_N.webp` is now 2048 by 1600, 8 cells across and 5 rows, cells 0 to 30 as today,
+31 `joy`, 32 `wave_1`, 33 `front_blink`; `hero_N.webp` is four close-ups side by side, each 640 by 800: `front`,
+`front_blink`, `wave`, `wave_1`; and a new `jobs.webp`. The final renders of all nine coats come from other machines later
+today with the same names and layout; until then use what the modeller has (a low-quality full set for coat 1 is enough
+to build and prove everything; where a coat's new sheet is missing, the page must go on working with the old 4-row sheet:
+cells 31 to 33 then fall back to `fall2`, `wave` and `front`, and say so in `G.drawn`).
+1. C2: the page reads either sheet height; the three new cells are used by E2, H1 and Z2's fallback.
+2. C3: little ones. A coat table in one place (`COATS`): which three coats are little (start with golden, summer and
+   brown: the lead may change it), drawn at 0.8 about the feet point in every pose, in the leaving and in the end card's
+   row; marks, rings, tap reach unchanged. `G.drawn.coats` gains `little`.
+3. Z2: the close-up opening, as the spec says: timings, the softened level behind at zoom 3.2, the close-up cell about 300
+   CSS pixels wide shrinking to the critter's real size beside the burrow as the picture pulls back, the hop into the
+   hole, `G.intro` `'close'` then `'out'`; the close-up sheet for the level's first coat is fetched behind the start card
+   with your loader from 4d and never waited for (fallback: the coat's `front` and `wave` cells enlarged).
+4. E2: the jump for joy with its three strokes, the wave in two pictures, the light on the ground, the counter's bump;
+   `G.drawn.leaveStage`.
+5. H1: the row of those who got home on a passed level's end card, waving out of step, little ones little; ten in a row
+   at 360 wide; the card still fits at 360 by 640 with "All games" showing; `G.drawn.endRow`.
+For my eye, in `f/`: `opening2.jpg` (Level 1 and First Snow, six moments each, at 390x844) and `opening2.webp` (a film of
+Level 1's); `leaving2.jpg` (eight moments at phone size and the same three times larger) and `leaving2.webp`;
+`endrow.jpg` (the end card with ten home and with eight, at 390x844 and 360x640); `little.jpg` (a band walking, a little
+one as guard, as digger, as builder, at phone size and three times larger). Proofs with `?qa=1` at both sizes: your own
+script, covering each of the five (say how many checks), and the four from 4c still passing. Pack to
+`/home/claude/work/out/preview_ten_f`. Report: what changed (function names), the choices you made where the spec was
+silent, what reads well and what does not at phone size (be hard on it: the leaving was too small to read last time),
+what you did not run.
+
+## Step K3 (queue jobs KA, KB, KC): the cuter critters rendered, three coats a chat. Folder `/home/claude/work/out/cuter2/bake/`
+Your row in `burrow/QUEUE.md` names your three coats (the nine are, in the game's order: 1 asnow, 2 smallcap, 3 longcape,
+4 rusty, 5 golden, 6 palebib, 7 winter, 8 summer, 9 brown). James asked for the critters to be made cuter and said yes to
+woollies (a bobble hat and scarf in each coat's own wool colours) and a rounder shape; the lead chose the look by eye:
+"rounder", which the kit calls look 1.3. Your job is to render your three coats with the kit, pack them, and check them.
+Setup: `bash toolkit/setup.sh --no-assets` (Blender is needed; the critter renders read no texture or sky file, as the
+kit's README says; if it says otherwise, run the setup without `--no-assets`). The kit is copied by the setup to
+`/home/claude/work/out/cuter2/kit/` (from `burrow/critters/kit/` on the branch): read its `README.md` first and follow it
+where it is more exact than this brief.
+For each of your coats: `python3 bake2.py --coats <coat> --look 1.3 --out <dir> --hero` renders the 34 cells (384 by 480,
+as today's sheets) and the four close-ups for the opening of a level. It skips frames that exist, so it can be stopped and
+started: run it detached (`setsid nohup ... &`), look in no more often than every 5 minutes, and use both cores as the
+README advises (one bake on two threads, or two coats side by side on one thread each). Start with your first coat alone
+and look at its first five cells before letting the rest run: if they are wrong (black, empty, no hat, cut off), stop and
+find out why before spending an hour of renders.
+Then `pack2.py` for each coat: `lem_N.webp` (2048 by 1600: 8 cells across, 5 rows; cells 0 to 30 as today, 31 `joy`, 32
+`wave_1`, 33 `front_blink`) and `hero_N.webp` (2560 by 800: `front`, `front_blink`, `wave`, `wave_1`); the chat that has
+coat asnow also makes the job-bar pictures `jobs.webp` as the README says.
+Check, with a helper that did not run the bake, on the contact sheets `sheet_check.py` makes and on the sheets themselves:
+every one of the 34 cells is there and none is black, empty or cut off by the cell's edge; hat and scarf are in every
+cell, in that coat's wool colours (`kit/WOOLS.md`); the feet stand where they stand in today's sheet for the same cell
+(`burrow/game/assets/lem.webp` for coat 1 and `lem_N.webp` for the others: compare the lowest opaque row of each cell
+0 to 30, within 3 pixels, except the cells that are in the air: say which you left out and why); the fur is no noisier
+than today's; the close-ups hold up at full size (eyes, mouth, stitches, no seam).
+Hand back on your branch: `burrow/critters/sheets/lem_N.webp` and `hero_N.webp` for your coats (and `jobs.webp` if asnow
+is yours), the contact sheets as JPEG in `burrow/critters/check/`, and `times.txt`. Do NOT put anything into
+`burrow/game/assets/`: the lead installs the sheets after looking at them. The rendered PNG frames are not pushed.
+In the handoff note, per coat: cells and close-ups rendered, seconds per cell and per close-up, the feet comparison's
+worst cell, and every cell that looks wrong with what you did about it.
