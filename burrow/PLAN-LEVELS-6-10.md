@@ -182,3 +182,13 @@ ice; the thump job and Climb; levels 11 to 20.
   On his private pages as a new artifact (slug eca06d7a-2b61-4fe4-b93d-ca370842d4d8, version 1798734988-4a44); he was
   asked which style and which tune. For the game, decided by the coordinator: the game keeps to the phone's silent
   switch as apps do (the board overrides it so that he can hear it) and has its own sound button.
+- 08:50, MOCK-UPS "CUTER" DONE (Sonnet medium, 201,399 tokens; `out/cuter/`; on the studio branch as `burrow/mocks/50` to
+  `53`). A WINTER WOOLLIES: knitted bobble hats and scarves as real geometry, rendered with the fur (`lemkin_wool.py`,
+  `wool.py`), six colours, large and as a band in the game; weak spot: in the walk pose the ear pokes through the brim.
+  To build: about 279 frames again (6 to 7 hours of machine time), other poses to check. B LITTLE ONES: composite; three
+  pups at 78 per cent and one at 90; to build: a draw scale per lemming in the page, no renders, no rules. C ROUNDER:
+  today, rounder (1.3) and roundest (1.6); the generator's own setting closes the eyes past today's value, so a copy
+  (`lemkin_cute.py`) keeps the eyes open and shortens the limbs; to build: 279 frames again (about 3 hours). D HAPPY
+  MOMENTS: composite; a door strip (arrives, hops, waves, goes in), the end card with ten waving, a guard with the others
+  facing it (the weakest: walkers do not stop to look). I looked at all four: each reads at phone size and they are four
+  really different ideas. Sent to James at 08:55 with one question: which of them.
