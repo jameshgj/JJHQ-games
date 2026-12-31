@@ -1411,10 +1411,12 @@ const PIC={H:[[0,7],[.9,5.4],[1.3,3.4],[2.4,1.6],[2.4,-3.6],[-2.4,-3.6],[-2.4,1.
 PIC.L=PIC.R.map(p=>[-p[0],p[1]]);
 const PCOL=[['rgba(176,226,255,.92)','rgba(120,200,255,.30)'],['rgba(255,190,70,1)','rgba(255,170,40,.62)'],['rgba(255,86,70,1)','rgba(255,60,50,.10)']];
 function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundMark(x,k);
-  const cx=W/2,cy=60*k,u=5.6*k;hbox('hull',cx-38*k,20*k,76*k,85*k);
+  if(h.alive&&ruled())aimMarks(x,k);                                                              // early: what is at the top gives way to the aim ring
+  const cx=W/2,cy=60*k,u=5.6*k,hb={x:cx-38*k,y:20*k,w:76*k,h:85*k};
+  if(!HB.some(o=>o.kind==='ring'&&meet(hb,o))){hbox('hull',hb.x,hb.y,hb.w,hb.h);                  // not while the aim ring is up there
   for(const key of ['H','E','L','R']){ const st=G.parts[key],since=G.t-G.partT[key],on=since<2&&((since*7)|0)%2===0;x.beginPath();PIC[key].forEach((p,i)=>{const a=cx+p[0]*u,b=cy-p[1]*u;i?x.lineTo(a,b):x.moveTo(a,b);});x.closePath();
     x.fillStyle=on?'rgba(255,255,255,.95)':col(st)[1];x.fill();x.lineWidth=(st?1.8:1.2)*k;x.setLineDash(st===2?[3*k,3*k]:[]);x.strokeStyle=on?'#fff':col(st)[0];x.stroke();x.setLineDash([]); }
-  for(let i=0;i<G.hullMax;i++){x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':G.hull<G.hullMax?'rgba(255,190,70,.98)':ink(.94)):ink(.22);x.fillRect(cx-31*k+i*16*k,cy+40*k,13*k,4*k);}                         // hull cells, under the picture
+  for(let i=0;i<G.hullMax;i++){x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':G.hull<G.hullMax?'rgba(255,190,70,.98)':ink(.94)):ink(.22);x.fillRect(cx-31*k+i*16*k,cy+40*k,13*k,4*k);} }                       // hull cells, under the picture
   hudMirror(x,k,font,ls);
   const bot=H-22*k;hbox('shield',18*k,bot-24*k,81*k,20*k);hbox('power',18*k,bot-42*k,79*k,9*k);x.textAlign='left';x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
   for(let i=0;i<G.shieldMax;i++){ x.fillStyle=i<G.shield?'rgba(110,200,255,.98)':ink(.20);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
@@ -1432,9 +1434,8 @@ function hudFly(x,k,font,ink,ls){ const h=G.hero,s=TS(),col=st=>PCOL[st];groundM
   const under=hudBand(x,k,font,ink,ls);
   hudGap(x,k,under);
   hudFoes(x,k,font,ink,ls,true);
-  if(h.alive&&ruled())aimMarks(x,k);
-  // gun mark: where the bolts are going (the older views)
-  else if(h.alive){ const f=heading(),L=G.lk,lk=L&&(L.on||L.rock),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130),s0=TS();x.shadowColor='transparent';
+    // gun mark: where the bolts are going (the older views)
+  if(h.alive&&!ruled()){ const f=heading(),L=G.lk,lk=L&&(L.on||L.rock),p=E.project(h.x+f[0]*130,h.y+f[1]*130,h.z+f[2]*130),s0=TS();x.shadowColor='transparent';
     // the edge of the zone, faint, while there is something in front to be brought into it
     if(L&&!L.on&&FOE3.help&&G.fo.some(e=>!DONE[e.st]&&e.s-s0>AIM.near&&e.s-s0<AIM.far+90)){ const wy=h.yaw*AIM.nose,wp=h.pitch*AIM.nose,mid=(AIM.hi+AIM.lo)/2,hh=(AIM.hi-AIM.lo)/2;x.strokeStyle=`rgba(${LOCKC},.42)`;x.lineWidth=1.5*k;
       for(let c=0;c<4;c++){x.beginPath();for(let i=0;i<=6;i++){const a=(c+.5)*1.5708+(i-3)*.1,az=(wy+AIM.az*Math.cos(a))*.01745,el=(wp+mid+hh*Math.sin(a))*.01745,q=E.project(h.x+Math.sin(az)*Math.cos(el)*180,Math.cos(az)*Math.cos(el)*180,h.z+Math.sin(el)*180);if(q[2]>0)i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]);}x.stroke();} }
