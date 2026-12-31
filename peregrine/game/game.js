@@ -1363,7 +1363,7 @@ const ROLE={
   drone:{sc:1.15,hp:2,score:100,guns:false,gain:.36,tint:[.92,1.06,1.36],lamp:[1,.60,.12],eng:[1,.66,.25]},
   scout:{sc:1.36,hp:5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
   leader:{sc:1.62,hp:7,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
-  heavy:{sc:2.6,hp:100,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
+  heavy:{sc:2.6,hp:88,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
 const CR={half:5.9,long:6.2,px:26,near:12};      // the scout's half span and half length in metres; a craft is never drawn narrower than px on a 390 picture; near: metres of height within which it can be flown into
 const EB={speed:150,over:18,least:1.55,most:10,lane:26.6,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
                                                                                           // the clear lane every volley leaves (m), seconds in the picture before a craft may fire, hit radius, spread of aim (m), drawn length (m)
@@ -1388,7 +1388,7 @@ function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.1
     G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','overtake',-62,laneX(-62)+u-canyonAt(TS()-62).c,{u,v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
   const fl=newFlight(o),P=places(o.form||'V',o.n,o.gap);
   P.forEach((p,i)=>{ const role=i===0&&o.lead?o.lead:o.role||'scout',y=610+p[1],q=(o.q||0)+p[0],side=p[0]<0?-1:p[0]>0?1:(o.q<0?-1:1);
-    craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?44:34):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
+    craft(fl,role,o.move,y,q,{v:o.v==null?(o.move==='ambush'?5:o.move==='snake'?46:50):o.v,q0:o.q||0,amp:o.amp||21,s0:TS()+610,vs:-(o.v||5),fires:ROLE[role].guns&&(!o.who||o.who.includes(i))?(o.fire||[]).slice():[],side,i,to:o.to}); }); }
 // the heavy: three passes.  Down one side with a scout on each wing, then up from behind, a half loop and back, then down the other side
 function heavyComes(o){ const fl=newFlight({move:'heavy',cap:o.cap}),sd=o.side||1;announce('top',{q:sd*17},1.15);
   G.tw.push({t:G.t+1,f:()=>{ const e=craft(fl,'heavy','heavy',600,sd*15,{v:o.v||45,pass:1,sd,fires:[470,360]});for(const k of [-1,1])craft(fl,'scout','pass',640,sd*4+k*24,{v:o.v||45,q0:sd*4,side:k,vs:-45,fires:[480],i:k}); }}); }
@@ -1501,7 +1501,7 @@ const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
   drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-4,'S'),drones(8.7,'V',5,5,'R'),
   // 12 to 24 s, the build: passes that fire, a snake, the first diver
-  passes(11.2,'V',3,-14,'S'),passes(12.6,'echelon',3,14,'P'),snake(14.2,'S'),passes(15.8,'V',3,15,'R'),passes(17.2,'line',4,14,'H'),passes(18.6,'V',3,-15,'P'),diver(19.6),passes(20.6,'V',3,14,'S'),
+  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',4,14,'H'),passes(18.6,'V',3,-15,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
   // 24 to 34 s: the heavy (announced a second before it is there)
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
