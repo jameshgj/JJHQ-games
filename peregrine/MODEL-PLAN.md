@@ -35,6 +35,18 @@
 
 (The first sending, at 15:23, stopped after the heading "STAY ON BRIEF"; he sent the whole rule again at 15:36.)
 
+### His update of 30 Dec 2026, 16:51: helpers in parallel
+
+> UPDATE to HOW MODELS SHOULD WORK (James, 30 Dec 2026): helpers in parallel
+>
+> This replaces the line "Run one helper at a time unless speed really matters":
+>
+> - Run helpers in parallel when their jobs don't depend on each other. It costs about the same tokens and finishes sooner.
+> - Run one at a time when a job needs another's result first, or when both would change the same files.
+> - Check the early job before building much on top of it, so a miss doesn't mean redoing the rest.
+> - Final tests run alone, with nothing else loading the machine.
+> - Don't have a helper wait by polling. Start it when its inputs exist.
+
 ## How it reads for this chat
 
 - The main chat here runs on the model and effort James set, which is the top model. So the consult on approach, taste and go or no-go happens in the main chat itself, and no second top-model helper is started for it.
@@ -57,6 +69,6 @@
 
 Stepping up, as his rule has it: after a first miss the same helper tries once more with notes; after a second, one notch more effort, or Opus where the effort is already high; after a third, the work stops and James gets one plain question. A step that has passed goes back to the cheaper setting.
 
-Tokens: a big job (a round of building, a new level, a new kind of enemy: anything likely to pass about 300,000 tokens in helpers) gets a rough estimate and his yes first. One helper at a time unless speed really matters. A job that passes about 300,000 tokens, or its agreed budget, is paused and planned again. A helper's token count is read from the usage its report carries. Replies to James stay short.
+Tokens: a big job (a round of building, a new level, a new kind of enemy: anything likely to pass about 300,000 tokens in helpers) gets a rough estimate and his yes first. Helpers run side by side when their jobs do not depend on each other and do not change the same files; the early job is checked before much is built on it; final tests run alone, with nothing else loading the machine (here and on the Mac, which other chats use too); no helper waits by polling. A job that passes about 300,000 tokens, or its agreed budget, is paused and planned again. A helper's token count is read from the usage its report carries. Replies to James stay short.
 
 Stay on brief: a helper does the job in its brief and nothing else, and so does the main chat with James's brief. Anything else that looks worth doing is written under "Noted for James, not built" in `BRIEF.md`. An unclear brief gets one plain question before tokens are spent. James is messaged only when he has something to do: a result to look at, a question, or a yes that is needed.
