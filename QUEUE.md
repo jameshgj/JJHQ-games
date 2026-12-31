@@ -17,3 +17,4 @@ Briefs are on the branch `studio`. Each is complete in itself. `WORKERS.md` on `
 | full-check | queue | peregrine/briefs/full-check.md | work/peregrine-full-check | battles | taken 2026-12-31 21:00 UTC |
 | skull | queue | peregrine/briefs/skull.md | work/peregrine-skull | battles | taken 2026-12-31 22:00 UTC |
 | messy-tests-flight | lead | peregrine/briefs/messy-tests-flight.md | work/peregrine-messy-tests | nothing | taken 2026-12-31 17:51 UTC |
+| webkit-pass | queue | peregrine/briefs/webkit-pass.md | work/peregrine-webkit-pass | battles | waiting |
