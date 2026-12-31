@@ -23,26 +23,28 @@
  ap.add_argument("--tiles", action="store_true", help="after a full picture, render the door's surroundings ajar and open into the level's door.webp and set doorPicture, doorway and wayIn in level.json")
  ap.add_argument("--tiles-only", action="store_true", help="make the door tiles again against the picture already at --out, without rendering it again")
 +ap.add_argument("--shade", type=float, default=0.0, help="inside caves (shafts open to the sky count as caves), let the sun's own light fall only on floors and no further than this many level units behind the cut face (32 keeps it off the back wall, which stands 36 to 44 back); 0 leaves the light as it falls")
-+ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, and snow lies on the hollow's floor (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
++ap.add_argument("--lining", type=float, default=0.0, help="where air has been cut out of ice, treat the ice as a lining: further than this many level units from the ice that is left, the back wall of the hollow is the snow or soil the ice lies in, snow lies on the hollow's floor, and with --shade no sun falls in it (2 for a gap lined with ice, so that it reads as open and not as a pool); ice behind water is left as it is; 0 gives a hollow in ice a back wall and a floor of ice")
  A = ap.parse_args()
  FOLDER = A.level if os.path.isdir(A.level) else os.path.join(HERE, "..", "levels", A.level)
  NAME = os.path.basename(os.path.abspath(FOLDER))
-@@ -78,6 +80,14 @@
+@@ -78,6 +80,16 @@
  
  S2 = gaussian_filter(sd(air2), 2.2)                                                  # + in tunnels, - in ground
  hard = (back == BP.ICE) | (back == BP.STONE)
 +SNOWED = np.zeros((GH, GW), np.float32)                                              # 1 on the floor of a hollow lined with ice, and at its foot, with --lining
++LINED = np.zeros((GH, GW), bool)                                                     # the hollows lined with ice, and 2 units round them, with --lining
 +if A.lining > 0 and (mat == BP.ICE).any():                                           # --lining: ice with air cut out of it is a lining, and behind the open part stands the snow or soil the ice lies in
 +    cut_ = (back == BP.ICE) & (mat == BP.AIR)
 +    hard &= ~(cut_ & (distance_transform_edt(mat != BP.ICE) * 0.5 > A.lining))
 +    up_ = np.zeros((GH + 1, GW), np.float32)
 +    for j in range(GH - 1, -1, -1): up_[j] = np.where(air2[j], up_[j + 1] + 0.5, 0.0)   # how high a point of the open is above the floor under it
 +    SNOWED = gaussian_filter(binary_dilation(cut_ & (up_[:GH] <= 3.0), iterations=4).astype(np.float32), 1.0)
++    LINED = binary_dilation(cut_, iterations=4)
 +    del up_
  R2 = gaussian_filter(np.clip(-sd(hard), -16, 16), 1.5)                               # - inside ice or stone
  # which hard material: stone that reaches the bottom of the level is bedrock, other stone is boulders and slabs
  lab, _ = label(back == BP.STONE)
-@@ -219,7 +229,7 @@
+@@ -219,7 +231,7 @@
      return np.where(rocky > 0.02, np.maximum(f["gd"], 100.0), f["gd"])
  def vattrs(V):
      f = fields(V[:, 0], V[:, 1])
@@ -51,7 +53,7 @@
  
  # The cut face stands a few units in front of or behind the z = 0 plane, and the camera has perspective, so
  # everything is scaled toward the camera's axis by the face's own depth. The face then lands exactly on the map,
-@@ -593,6 +603,41 @@
+@@ -593,6 +605,41 @@
  fill_y = 800.0 + (float(np.median(GL)) - 506.0 if HAS_SOIL else 0.0)                 # over the middle of the soil, as on level 1
  fo = bpy.data.objects.new("fill", fill); fo.location = (CAMX, -320.0, -fill_y); fo.rotation_euler = (math.pi / 2, 0, 0); fo.visible_camera = False; sc.collection.objects.link(fo)
  
@@ -70,7 +72,7 @@
 +    for back_ in np.arange(0.5, A.shade - SHADE_Z + 0.01, 0.5):
 +        gj = np.clip(np.rint(rj + 2 * sun_y * back_).astype(np.int64), 0, GH - 1); gi = np.clip(np.rint(ri + 2 * sun_x * back_).astype(np.int64), 0, GW - 1)
 +        hit = flying & ~cave[gj, gi]
-+        landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi])      # open air within 3 units above where it struck: a floor or a bump on one, not a wall
++        landed |= hit & (cave[np.maximum(gj - 2, 0), gi] | cave[np.maximum(gj - 4, 0), gi] | cave[np.maximum(gj - 6, 0), gi]) & ~LINED[gj, gi]      # open air within 3 units above where it struck: a floor or a bump on one, not a wall; and not the floor of a hollow lined with ice, which is kept wholly in shade
 +        flying &= ~hit
 +    del rj, ri, gj, gi
 +    core = binary_closing(cave & ~landed, structure=np.ones((3, 3), bool), iterations=2) & cave      # no pinholes
