@@ -6,21 +6,32 @@
 //        v22 (job in hand, nothing slows the clock, pressed flash, speed button, pause bar, arrows; "v22 360"),
 //        same (each level by taps at 1x, 2x and 4x on a stopped clock: the same result). "play 360" runs one size only.
 // --with26: the page has TAPS 2.6 (the start card's button reads "Loading…" for a moment; a sound button on the pause bar).
+// --http: serve the build from inside the test and open that address (without it the build is opened from disk).
 // Nothing a player can tap starts the demo (TAPS A2). Where a check is about watching, it is made on a second page opened
 // with ?qa=1 (stopped clock) and the demo is started by the test itself, window.__showMe().
 // A level opens on its start card; a job stays in hand while any are left; a win here means all ten home.
 // Each part saves results_<part>.json and pictures under <out>. Jobs are only ever given by touching the screen.
 // Every level's own demo.js is used only to decide when to tap and whom.
-import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib';
+import {createRequire} from 'node:module'; import path from 'node:path'; import fs from 'node:fs'; import os from 'node:os'; import zlib from 'node:zlib'; import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process'; import {pathToFileURL, fileURLToPath} from 'node:url';
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const HERE = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(HERE, '..');
-const argv = process.argv.slice(2), flag = (n) => { const i = argv.indexOf('--' + n); if (i >= 0) argv.splice(i, 1); return i >= 0; }, WITH26 = flag('with26'), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
+const argv = process.argv.slice(2), flag = (n) => { const i = argv.indexOf('--' + n); if (i >= 0) argv.splice(i, 1); return i >= 0; }, WITH26 = flag('with26'), HTTP = flag('http'), opt = (n, d) => { const i = argv.indexOf('--' + n); return i < 0 ? d : argv.splice(i, 2)[1]; };
 const BUILD = path.resolve(opt('build', '/home/claude/work/out/preview_next5')), OUT = path.resolve(opt('out', '/home/claude/work/out/qa'));
 const ORDER = opt('order', 'job');       // fix part: 'job' taps the job button first, 'lemming' the lemming first, 'every' the job again before every lemming
 const PART = argv[0] || 'play', ONLY = argv[1], ONLY2 = argv[2];
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
-const URL0 = pathToFileURL(path.join(BUILD, 'index.html')).href;
+// --http: the build served from inside this test instead of opened from disk (with TAPS 2.6 a level's pictures are fetched
+// from files beside the page, LD3, which a page opened from disk may not be allowed to do)
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream'};
+async function serve(dir) {
+  const server = http.createServer((q, r) => { let f = path.join(dir, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith(path.sep)) f += 'index.html';
+    if (!f.startsWith(dir) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, {'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream', 'content-length': fs.statSync(f).size}); fs.createReadStream(f).pipe(r); });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); server.unref();
+  return {server, url: 'http://127.0.0.1:' + server.address().port + '/index.html'};
+}
+const SERVED = HTTP ? await serve(BUILD) : null, URL0 = SERVED ? SERVED.url : pathToFileURL(path.join(BUILD, 'index.html')).href;
 const SIZES = [[360, 640], [390, 844], [430, 932]];
 const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1', 'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
 const NAME = Object.fromEntries(IDS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8')).text.name]));
@@ -40,7 +51,7 @@ async function phone(w, h, {url = URL0, intercept = true, before} = {}) {
   const font = (s) => /fonts\.(googleapis|gstatic)\.com/.test(s);
   p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warn') && !font(m.location().url || '') && !font(m.text())) log.push(m.type() + ': ' + m.text().slice(0, 200)); });
   p.on('pageerror', (e) => log.push('pageerror: ' + e.message));
-  if (intercept) { await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):|^http:\/\/localhost:8788/.test(r.url()) ? r.continue() : r.abort())); }
+  if (intercept) { await p.setRequestInterception(true); p.on('request', (r) => (/^(file|data):|^http:\/\/localhost:8788/.test(r.url()) || (SERVED && r.url().startsWith(new URL('.', URL0).href)) ? r.continue() : r.abort())); }
   if (before) await p.evaluateOnNewDocument(before);
   p.log = log; p.cdp = await p.createCDPSession();
   await p.goto(url, {waitUntil: 'load', timeout: 180000});
@@ -825,3 +836,4 @@ sheet.save(out,quality=82);print(sheet.size)
 }
 save();
 await browser.close();
+SERVED?.server.close();

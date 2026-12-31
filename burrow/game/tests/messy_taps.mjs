@@ -48,7 +48,11 @@ const EXTRA = () => {
     leaving: Array.isArray(G.drawn?.leaving) ? G.drawn.leaving.map((z) => (typeof z === 'object' ? z.id : z)) : null, leaveStage: G.drawn?.leaveStage ? {...G.drawn.leaveStage} : null,
     endRow: Array.isArray(G.drawn?.endRow) ? [...G.drawn.endRow] : null, coats: Array.isArray(G.drawn?.coats) ? G.drawn.coats.map((c) => ({id: c.id, coat: c.coat, little: c.little})) : null};
 };
-const look = async (p) => Object.assign(await C.snap(p), await p.evaluate(EXTRA));
+// The cards fade in by CSS animations, which run on the real clock even with ?qa=1: a card part way in (still see-through)
+// is waited for, or it would be read as not there.
+const cardsIn = (p) => p.evaluate(() => Promise.race([Promise.all(['end', 'card'].flatMap((i) => document.getElementById(i)?.getAnimations({subtree: true}) ?? [])
+  .filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {}))), new Promise((ok) => setTimeout(ok, 2500))]));
+const look = async (p) => { await cardsIn(p); return Object.assign(await C.snap(p), await p.evaluate(EXTRA)); };
 const littleCoats = new Map();           // C3 (2.6): coat -> little or not, the same in every level of the run
 const SOUND = /^sound(Card)?$/;
 
@@ -318,13 +322,15 @@ async function game(seed, {replay = false} = {}) {
       if (chosen && chosen.state !== 'dead' && chosen.state !== 'exit') {
         const near = C.ringsNear(ringList, chosen);
         if (!near.length) await fail('L3', 'no ring on the chosen lemming', 'id ' + chosen.id + ' ' + chosen.state);
-        near.filter((r) => !WATER.test(r.color) && !RED.test(r.color)).forEach((r) => ringColors.add(r.color));
+        // a ring's colour is learnt only from one centred at the chosen lemming's feet: the doorway has a painted arc of its
+        // own (20 units above the sill), which a lemming chosen at the door would otherwise teach the test as a ring colour
+        near.filter((r) => !WATER.test(r.color) && !RED.test(r.color) && Math.abs(r.x - chosen.x) < 4 && Math.abs(r.y - chosen.y) < 8).forEach((r) => ringColors.add(r.color));
       }
       // G5: the guard's mark (a tapping fingertip on a badge) has gold circles of its own inside its box: they are not rings on a lemming
       const inMark = (r) => { const s = C.scale(A), sx = A.view.left + (r.x - A.view.x0) * s, sy = A.view.top + (r.y - A.view.y0) * s; return (A.drawn?.guardMarks ?? []).some((m) => sx >= m.x && sx <= m.x + m.w && sy >= m.y && sy <= m.y + m.h); };
       for (const r of ringList.filter((x) => ringColors.has(x.color) && !inMark(x))) {
         const ok = A.lems.some((b) => C.ringsNear([r], b).length && (b.id === A.chosen?.id || (recent.get(b.id) ?? 0) > 0 || (A.guardsOnly && b.state === 'guard')));
-        if (!ok) await fail('L3', 'a ring is on a lemming that is not chosen (or on nobody)', 'ring at ' + Math.round(r.x) + ',' + Math.round(r.y) + ', chosen ' + (A.chosen?.id ?? '-') + '; ' + A.lems.filter((b) => C.ringsNear([r], b).length).map((b) => b.id + ' ' + b.state).join());
+        if (!ok) await fail('L3', 'a ring is on a lemming that is not chosen (or on nobody)', 'ring at ' + Math.round(r.x) + ',' + Math.round(r.y) + ' radius ' + r.r.toFixed(1) + ' ' + r.full + ' alpha ' + r.alpha.toFixed(2) + ' width ' + r.lw.toFixed(1) + ', chosen ' + (A.chosen?.id ?? '-') + '; ' + A.lems.filter((b) => C.ringsNear([r], b).length).map((b) => b.id + ' ' + b.state).join());
       }
     }
     const kind = A.dom.card?.kind ?? null;
@@ -628,6 +634,7 @@ async function game(seed, {replay = false} = {}) {
   // A2: the tester's own start of the demo (nothing a player can tap does it)
   async function startDemo() {
     say("the tester starts the demo by the hook window.__showMe()");
+    totals.demos = (totals.demos ?? 0) + 1;
     const before = S;
     newGame = true; soundTapped = false; hooked = true;
     if (!(await p.evaluate(() => { if (typeof window.__showMe !== 'function') return false; window.__showMe(); return true; }))) return fail('A2', 'with ?qa=1 there is no window.__showMe');
@@ -862,7 +869,7 @@ function report(per, print) {
   const list = [...found.values()].sort((a, z) => z.games.size - a.games.size);
   const lines = [opt.size + '  ' + opt.build + '  seeds from ' + opt.seed + (opt.home ? '  --home' : '') + (V26 ? '  --with26' : '')];
   for (const [n, s] of Object.entries(per)) lines.push(n.padEnd(13) + s.games + ' games, ' + s.clean + ' clean, ' + s.actions + ' actions; ended: ' + Object.entries(s.results).map(([k, v]) => k + ' ' + v).join(', '));
-  lines.push(list.length + ' distinct failure(s)' + (totals.notes ? '; notes: ' + [...totals.notes].join('; ') : ''));
+  lines.push(list.length + ' distinct failure(s); the demo started by the hook ' + (totals.demos ?? 0) + ' time(s)' + (totals.notes ? '; notes: ' + [...totals.notes].join('; ') : ''));
   for (const f of list) lines.push('\n[' + f.rule + '] ' + f.text + '\n   in ' + f.games.size + ' game(s); replay: node tests/messy_taps.mjs --replay ' + f.seed + ' --size ' + opt.size + ' --build ' + opt.build + (opt.home ? ' --home' : '') + (V26 ? ' --with26' : '') + '   (' + f.level + ', step ' + f.step + ')' + '\n   actions:\n     ' + f.actions.map((a, i) => (i + 1) + '. ' + a).join('\n     '));
   if (print) console.log('\n' + lines.join('\n'));
   if (typeof opt.log === 'string') fs.writeFileSync(opt.log, lines.join('\n') + '\n');

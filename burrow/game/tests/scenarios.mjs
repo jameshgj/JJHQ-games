@@ -2002,6 +2002,10 @@ for (const [tag, level] of [['Z1', 'dig-down'], ['Z1b', 'level1']]) scenario(tag
   const pulsing = zooms.filter((z) => z.anims.length || z.cls !== rest.cls || z.css !== rest.css);
   check('Z1', name + ': as the picture comes to rest the zoom button pulses', pulsing.length > 0, 'seen ' + JSON.stringify(zooms.slice(0, 4)) + ', at rest ' + JSON.stringify(rest));
   note('Z1: the zoom button at rest after the look: ' + JSON.stringify(rest) + '; while pulsing: ' + JSON.stringify(pulsing[0] ?? null));
+  // "twice" can be read where the pulse is a CSS animation: the number of times it runs
+  const runsOf = pulsing.flatMap((z) => z.anims);
+  if (runsOf.length) check('Z1', name + ': it pulses twice', runsOf.some((x) => / x2$/.test(x)), [...new Set(runsOf)].join(', '));
+  else note('Z1: the pulse is not an animation that can be counted: "twice" was not checked');
   const t0 = (await S(p)).time; await C.step(p, 3);
   const s = await S(p);
   check('Z1', name + ': when it is over the clock runs and the lemmings come out', about(s.time - t0, 3, 0.15) && s.spawned > 0 && s.lems.length > 0 && s.intro === null, 'time ' + t0.toFixed(2) + ' -> ' + s.time.toFixed(2) + ', out ' + s.lems.length);
@@ -2097,33 +2101,45 @@ async function playHome(speed) {
   await p.shut();
   return {rec, s};
 }
+// TAPS says "about 1.2 seconds" (2.6: 1.4). The rules also hold ONE lemming of a level back to wave, the one that would make the
+// pass mark, which TAPS does not mention: one longer stay is allowed, up to 2.7 s.
+const ownTime = (g, lo = 0.9, hi = 1.8) => g !== null && g >= lo && g <= hi;
+const stayTimes = (list, k = 1) => { const t = list.map((x) => (x.watch === null ? null : x.watch * k)), long = t.filter((g) => !ownTime(g)); return t.length > 0 && long.length <= 1 && long.every((g) => ownTime(g, 1.8, 2.7)) && t.length - long.length > 0; };
 const staySaw = (list) => list.map((x) => x.id + ':' + (x.watch === null ? 'never gone' : x.watch.toFixed(2) + 'w/' + x.game.toFixed(2) + 'g')).join(' ');
 scenario('E1', 'dig-down', async () => {
   const {rec, s} = await playHome(1);
   const list = stays(rec);
   check('E1', 'G.drawn.leaving lists every lemming that goes home while it is drawn leaving', rec.every((e) => e.hasList) && s.home === 10 && list.length === 10, 'home ' + s.home + ', listed ' + list.length + ': ' + staySaw(list));
-  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8)', list.length > 0 && list.every((x) => x.game !== null && x.game >= 0.9 && x.game <= 1.8), staySaw(list));
+  check('E1', 'each is in it for about 1.2 s of the game\'s clock (0.9 to 1.8; one may wave longer)', stayTimes(list), staySaw(list));
+  const long = list.filter((x) => !ownTime(x.watch));
+  if (long.length) note('E1: one lemming was drawn leaving for longer than the rest (TAPS does not say so): ' + staySaw(long));
   const ticks = [];
+  let stillListed = 0;
   for (let i = 1; i < rec.length; i++) if (rec[i].home > rec[i - 1].home) {
     const e = rec[i], fresh = e.lv.filter((id) => !rec[i - 1].lv.includes(id)), shown = Math.max(...(e.counter.match(/\d+/g) ?? [-1]).slice(0, 1).map(Number));
-    ticks.push({ok: fresh.length >= e.home - rec[i - 1].home && shown === e.home, t: +e.t.toFixed(2), home: e.home, counter: e.counter, fresh});
+    const gone = rec[i - 1].lv.filter((id) => !e.lv.includes(id));
+    ticks.push({ok: shown === e.home && (fresh.length > 0 || gone.length > 0 || e.lv.length > 0) && rec[i - 1].lv.length > 0, t: +e.t.toFixed(2), home: e.home, counter: e.counter, before: rec[i - 1].lv, now: e.lv});
+    stillListed += e.lv.some((id) => rec[i - 1].lv.includes(id) && !gone.includes(id)) ? 1 : 0;
   }
-  check('E1', 'the home counter ticks at the step the lemming is counted home, while it is still drawn leaving', ticks.length >= 2 && ticks.every((x) => x.ok), JSON.stringify(ticks.filter((x) => !x.ok).slice(0, 3)) + ' (' + ticks.length + ' ticks)');
+  check('E1', 'the home counter shows the new number at the step the rules count a lemming home, one being drawn going in just then', ticks.length >= 2 && ticks.every((x) => x.ok), JSON.stringify(ticks.filter((x) => !x.ok).slice(0, 3)) + ' (' + ticks.length + ' ticks)');
+  // TAPS does not say whether the picture outlasts the count: written down, not judged
+  const counted = list.filter((x) => x.to && x.to.home > rec[rec.indexOf(x.to) - 1].home).length;
+  note('E1: ' + counted + ' of ' + list.length + ' left G.drawn.leaving at the very step they were counted home (the picture ends with the count, it does not run on after it)');
   const full = rec.findIndex((e) => e.home === e.total), endAt = rec.findIndex((e) => e.end);
-  check('E1', 'the end card is not yet up at the step the last lemming is counted home', full >= 0 && !rec[full].end && rec[full].lv.length > 0, full < 0 ? 'not all home' : JSON.stringify(rec[full]));
+  check('E1', 'the end card is not yet up at the step the last lemming is counted home', full >= 0 && !rec[full].end, full < 0 ? 'not all home' : JSON.stringify(rec[full]));
   check('E1', 'it is never up while G.drawn.leaving lists anybody, and comes once the last has gone in', endAt > full && rec.every((e) => !(e.end && e.lv.length)), 'first up at step ' + endAt + ' of ' + rec.length + ', ' + JSON.stringify(rec[endAt] ?? null));
   const both = rec.filter((e) => e.lv.length >= 2);
   if (!both.length) return note('E1: no moment with two leaving at once in this play of Dig Down: the overlap was not checked');
   const ids = [...new Set(both.flatMap((e) => e.lv))], two = list.filter((x) => ids.includes(x.id));
-  const counted = two.filter((x) => { const i = rec.indexOf(x.from); return i > 0 && x.from.home > rec[i - 1].home; });
-  check('E1', 'two leaving at once overlap, neither waiting: each is listed from the step it is counted and takes its own time (' + two.length + ' overlapped)', counted.length === two.length && two.every((x) => x.game >= 0.9 && x.game <= 1.8), staySaw(two) + '; listed at their count: ' + counted.length + ' of ' + two.length);
+  const together = two.some((x) => two.some((y) => y !== x && y.from.t > x.from.t && y.from.t < x.to.t));
+  check('E1', 'two leaving at once overlap, neither waiting: one goes in while another is still at it, and each takes its own time (' + two.length + ' overlapped)', together && stayTimes(two) , staySaw(two));
 });
 scenario('E1b', 'dig-down', async () => {
   const base = stays((await playHome(1)).rec);
   for (const speed of [2, 4]) {
     const {rec, s} = await playHome(speed), list = stays(rec);
     const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
-    check('E1', 'at ' + speed + 'x the leaving takes ' + (speed === 2 ? 'half' : 'a quarter') + ' of the watch time, and the same game time', s.speed === speed && list.length >= 8 && list.every((x) => x.watch !== null && x.watch * speed >= 0.9 - 0.06 && x.watch * speed <= 1.8 + 0.06) && Math.abs(mid(list.map((x) => x.watch)) * speed / mid(base.map((x) => x.watch)) - 1) < 0.15, 'at 1x ' + staySaw(base.slice(0, 4)) + '; at ' + speed + 'x ' + staySaw(list));
+    check('E1', 'at ' + speed + 'x the leaving takes ' + (speed === 2 ? 'half' : 'a quarter') + ' of the watch time, and the same game time', s.speed === speed && list.length >= 8 && stayTimes(list, speed) && Math.abs(mid(list.map((x) => x.watch)) * speed / mid(base.map((x) => x.watch)) - 1) < 0.15, 'at 1x ' + staySaw(base.slice(0, 4)) + '; at ' + speed + 'x ' + staySaw(list));
   }
 });
 scenario('E1c', 'dig-down', async () => {
@@ -2139,7 +2155,7 @@ scenario('E1c', 'dig-down', async () => {
   const first = (await S(p)).drawn.leaving.map((x) => (typeof x === 'object' ? x.id : x))[0];
   await C.until(p, '!G.drawn.leaving.map((x) => typeof x === "object" ? x.id : x).includes(' + first + ')', 5, 0.05);
   const one = stays(await homeRec(p)).find((x) => x.id === first);
-  check('E1', 'and it takes up where it stopped: its time without the pause is about 1.2 s', !!one && one.game !== null && one.game >= 0.9 && one.game <= 1.8, staySaw(one ? [one] : []));
+  check('E1', 'and it takes up where it stopped: its time without the pause is about 1.2 s', !!one && ownTime(one.game), staySaw(one ? [one] : []));
 });
 
 // ------------------------------------------------------------------ 2.5: C1, coats

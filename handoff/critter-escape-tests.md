@@ -47,7 +47,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 10:19 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 10:36 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -67,4 +67,12 @@ Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if bu
 
 ## Edits made (items 1-3), being verified
 - messy_taps.mjs, phone_qa.mjs, lib/messy_clips.mjs, README.md edited (patch scripts in B26/). Smoke: 10 games, seed 31 (B26/smoke/).
+
+## Shake-down
+- smoke seed 31 (10 games): first run 1 flag (S4 "no end card" in 6 games) = TEST fault (end card fades in by a CSS animation on the
+  real clock; look() now waits for card animations). Rerun: 10/10 clean.
+- random play 390x844 --home, seed 26001, 30 games, 429 s: 29 clean, 1 flag L3 (seed 260015) = TEST fault (door's own painted arc,
+  radius 11.4 at door x, sill-20, learnt as a ring colour). Mended; replay of 260015 clean. Demo started by hook 22 times.
+  Whole 30 not rerun after the mend.
+- phone_qa fix 390: running
 <!-- helpers' progress: end -->
