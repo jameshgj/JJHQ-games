@@ -374,3 +374,17 @@ worker owns.
   and 31 `dig`, up to seven landings in one second and four dig strokes a second) the coordinator thinned two things in
   SN3 before anyone has heard it: `land` at most three a second, a worker's strokes at most two a second for each
   lemming. Nobody has heard any of it: to be said at delivery.
+- 11:25, THE COATS ARE RENDERING: rows KA, KB, KC taken at 11:21, 11:22 and 11:24 by three chats started together
+  (running the queue task three times, a minute apart so that each takes the next row), all on Opus. Row P7 (Level 7's
+  picture: the check passed that level) taken by a fourth at about 11:26. New row R9 (rules: a stair begun at the brink,
+  brief Step 1c) waits for R8.
+- 11:40, THE MODELLER IS DONE (Sonnet high, 283,980 tokens; `out/cuter2/`): the generator with woollies and the rounder
+  shape (old frames still come out pixel for pixel with both switched off); three new poses (`joy`, `wave_1`,
+  `front_blink`); pose faults mended (scarf over the open mouth in the falls, the seed's stem across the face, hands in
+  the face on the climb, scarf tails in the floor, a bare patch by the ears, bare eyelids); the kit; the nine wools;
+  close-ups (`hero.jpg`: the coordinator looked: fur, knit and eyes hold up at full size; the critter fills about 45 per
+  cent of its frame, so Z2 now draws the cell about 360 CSS pixels wide for a critter about 160 wide); stand-in sheets for
+  the page builder in `out/cuter2/standin/`. Left imperfect, by its own account: a smooth band on the lower inner eyelids
+  at full close-up size; one hand by the nose on the climb; raised arms come through the scarf. Not checked by it: a
+  fresh pip install on a clean machine (the three coat chats are that check), the other eight coats in every pose (the
+  coat chats' contact sheets are that check).

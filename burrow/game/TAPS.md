@@ -335,8 +335,8 @@ moments), he said: "Get it all done". All four are in.
   guard's mark and the chosen ring are as for the others. `G.drawn.coats` gives `little` (true or false) for each.
 - Z2. The close-up. The opening look (Z1) starts closer, so that the critter is really seen. When Play is pressed the first
   thing on screen is one critter close up, in the coat and woollies of the level's first lemming, standing by the burrow (on
-  First Snow at the left side): its picture about three quarters of the screen across (a cell about 300 CSS pixels wide on a
-  phone), drawn from that coat's close-up sheet (`hero_N.webp`: `front`, `front_blink`, `wave`, `wave_1`, each 640 by 800), with
+  First Snow at the left side): the critter itself about 160 CSS pixels wide on a phone (it fills under half of its cell, so the cell is
+  drawn about 360 wide), whole, hat and bobble too, and clear of the top bar; drawn from that coat's close-up sheet (`hero_N.webp`: `front`, `front_blink`, `wave`, `wave_1`, each 640 by 800), with
   the level behind it at the pinch's greatest zoom (3.2) and softened, as a camera close to a small thing would see it. It
   blinks once, then waves (the two wave pictures in turn) with a little sound: about 1.4 seconds in all. Then the picture pulls
   back over about 1.2 seconds: the level eases out to the whole picture while the critter shrinks to its real size beside the
@@ -344,7 +344,8 @@ moments), he said: "Get it all done". All four are in.
   is as Z1: the clock waits, any tap skips it at once, a second play of the same level gets the 0.4 second version with no
   close-up, never in film mode, skipped with `?qa=1` unless `intro=1`. `G.intro` is `'close'`, then `'out'`, then `null`. If
   the close-up sheet has not arrived, the page uses the coat's ordinary cells enlarged and never waits for it.
-- E2. A jump for joy. At the door (E1) the hop is a real jump: the `joy` cell, about 14 units off the ground, with three short
+- E2. A jump for joy. At the door (E1) the hop is a real jump: the `joy` cell, about 14 units off the ground at its highest (the cell itself already holds the critter
+  about 4.5 units up), with three short
   pale strokes on the ground under it as it takes off; then the wave (`wave` and `wave_1` in turn) and in. While the door is
   open a warm light lies on the ground in front of it, about 70 units wide, and brightens for a moment as each one goes in. As
   the home count ticks, the counter in the top bar gives a small bump (to 1.15 of its size and back in a quarter of a second).
