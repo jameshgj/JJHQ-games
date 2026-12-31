@@ -49,8 +49,10 @@ function helpers(){
   // staging for checks about fingers alone: the ship is held over the open ground before the canyon, with no enemies, so nothing but a finger can move it
   // where: metres into the level (default 5, the open ground), or 'here'
   window.__quiet=(on,where)=>{cancelAnimationFrame(window.__qr);window.__qat=null;if(!on)return;const at=window.__qat=where==='here'?G.scroll:G.s0+(where===undefined?5:where),hold=()=>{G.scroll=at;G.encI=99;G.fo.length=0;window.__qr=requestAnimationFrame(hold);};hold();};
-  // the two aim marks as drawn in the frame made now: far is the ring (a stroke with an arc), near the four corner brackets, both in the ring's bright colour
-  window.__marks=()=>{window.__path=[];__draw();const v=window.__path;window.__path=null;const bright=s=>/rgba\(160, 225, 255/.test(s.style),far=v.find(s=>s.arc&&bright(s)),i=v.indexOf(far),near=far?v.slice(i+1).find(s=>!s.arc&&bright(s)&&s.r-s.l<80&&s.b-s.t<80):null,c=$('gl').getBoundingClientRect();
+  // the two aim marks as drawn in the frame made now: far is the ring (a stroke with an arc, blue, or green when it has locked), near the four corner brackets
+  window.__marks=()=>{window.__path=[];__draw();const v=window.__path;window.__path=null;
+    const rgb=c=>c[0]==='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):(c.match(/[\d.]+/g)||[0,0,0]).map(Number),lit=s=>{const [r,g,b]=rgb(s.style);return g>=170&&g>r;},blue=s=>/rgba\(160, 225, 255/.test(s.style),
+      far=v.find(s=>s.arc&&lit(s)&&s.r-s.l<90),small=far?v.slice(v.indexOf(far)+1).filter(s=>!s.arc&&lit(s)&&s.r-s.l<80&&s.b-s.t<80):[],near=far?small.find(blue)||small[0]:null,c=$('gl').getBoundingClientRect();
     const box=s=>s&&{l:+(s.l+c.left).toFixed(1),t:+(s.t+c.top).toFixed(1),r:+(s.r+c.left).toFixed(1),b:+(s.b+c.top).toFixed(1)};return {far:box(far),near:box(near),W:innerWidth,H:innerHeight,picture:[c.left,c.top,c.right,c.bottom].map(Math.round)};};
   // which way the nose points on the screen: degrees from straight up, to the right positive; and the ship's middle
   window.__screen=()=>{const C=__scene.cam,cv=$('gl'),W=cv.clientWidth,H=cv.clientHeight,f=(H/2)/Math.tan(C.fov*D/2),cp=Math.cos(C.pitch*D),sp=Math.sin(C.pitch*D),cr=Math.cos(C.roll*D),sr=Math.sin(C.roll*D),w=(C.yaw||0)*D;
