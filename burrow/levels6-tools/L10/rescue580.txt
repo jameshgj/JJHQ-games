@@ -1,0 +1,4 @@
+x 224 floor 560 after the Build alone: home 6 lost 0 | rescue: dig at 223,571,68.2 (left walker) -> 10 home (341 tries)
+x 232 floor 560 after the Build alone: home 6 lost 0 | rescue: dig at 208,562,66.3 (left walker) -> 10 home (339 tries)
+x 240 floor 560 after the Build alone: home 6 lost 0 | rescue: dig at 207,562,68.9 (left walker) -> 10 home (339 tries)
+x 256 floor 560 after the Build alone: home 6 lost 0 | rescue: dig at 231,567,67.9 (left walker) -> 10 home (342 tries)

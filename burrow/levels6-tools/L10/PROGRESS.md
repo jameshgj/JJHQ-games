@@ -24,3 +24,8 @@ c3 (kept, installed): as c2 but the second left chamber's floor 580 -> 574 (gen1
 walker on floor 440 made a stair over the dig2 hole and a 176 fall (7 lost at x 268..296, same in helper B's version);
 at 574 no such loss at any x (lb10.mjs build), longest safe fall 148. sim 10 home. Sweep restarted on c3.
 left-walker checks: lb10.mjs (all floors), rescue.mjs (second job after a stuck lower-floor Build).
+step 4 done: sweep of c3 (589 s) -> home-before-dark_after.{txt,json}; summ.py -> summ.txt; ans.mjs -> ans.txt (85 guard rows:
+47 answered with 10, 20 with 9, 9 with 8, 9 under 8: right chamber x 355..395 at t 14..15.8, three already lost at the tap:
+why.mjs). Dig/tunnel lose nothing; Build lost only at x 240. rec.txt (d): release first + second guard near lip >= 8 at every x.
+cfine.txt, skip.txt (max 5), ae.txt, falls.txt (148), lb.txt. rescue440/580.txt: a spare Build to a left walker downstairs.
+in hand: step 5 (solve running in run/, then fuzz 13 59 17 71).

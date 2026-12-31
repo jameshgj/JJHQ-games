@@ -1,2 +1,7 @@
 x 196 floor 426 after the Build alone: home 0 lost 0 | rescue: dig at 165,428,44.4 (left walker) -> 10 home (334 tries)
 x 216 floor 426 after the Build alone: home 0 lost 0 | rescue: dig at 99,412,49.6 (right walker) -> 10 home (379 tries)
+x 224 floor 426 after the Build alone: home 0 lost 0 | rescue: NONE found (954 tries)
+x 372 floor 426 after the Build alone: home 0 lost 0 | rescue: tunnel at 344,431,29.8 (left walker) -> 10 home (38 tries)
+x 400 floor 426 after the Build alone: home 0 lost 0 | rescue: tunnel at 320,440,29.4 (left walker) -> 10 home (35 tries)
+x 432 floor 426 after the Build alone: home 0 lost 0 | rescue: tunnel at 320,440,32 (left walker) -> 10 home (35 tries)
+x 444 floor 426 after the Build alone: home 0 lost 0 | rescue: tunnel at 320,440,30.9 (left walker) -> 10 home (35 tries)

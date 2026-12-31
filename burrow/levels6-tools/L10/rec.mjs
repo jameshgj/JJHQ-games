@@ -1,6 +1,8 @@
 // d and recovery. node rec.mjs <level> <lip> <buildx0> <buildx1>
 import {load, play, guardNth, R} from './lib.mjs';
 const L = await load(process.argv[2]); const lip = +process.argv[3], xb0 = +process.argv[4], xb1 = +process.argv[5];
+// the demo's tunnel is for lemming 0 or 5; here any walker may take it (lemming 0 may be the guard)
+{ const i = L.script.findIndex((a) => a.key === 'tunnel'); L.script[i] = {key: 'tunnel', job: 'tunnel', when: (b) => b.state === 'walk' && Math.abs(b.y - 440) < 8 && b.dir < 0 && b.x <= 340 && b.x > 338.5}; }
 const S = L.level.spawn.x, floor = L.level.spawn.y;
 const walker = (s, f) => s.lems.find((b) => b.alive && b.state === 'walk' && !b.aim && f(b));
 // guard2: the first walker going left, left of `from`, once it is within `near` of the lip
@@ -11,7 +13,7 @@ function second(from, near, st) {
 // --- d: wrong first guard in front of the band
 // two ways on from two standing guards: 'release' = send guard 1 walking, then Build; 'build' = Build first, then send it walking
 let out = [];
-for (let g = S; g <= S + 80; g += 4) {
+for (let g = S; g <= S + 80; g += 1) {
   const res = [];
   for (const order of ['release', 'build']) for (const near of [70, 12]) {
     const st = {};
