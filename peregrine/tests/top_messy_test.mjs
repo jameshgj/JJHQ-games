@@ -262,7 +262,8 @@ S.TH4=async()=>{ await g.load();const title=await g.p.evaluate(()=>document.quer
 const pdist=(a,b)=>f(dist(a,b));
 const drag1=async(id,dx,dy,step=12)=>{const [x,y]=g.hand.F.get(id);await g.hand.drag(id,x+dx,y+dy,step,1);await wait(100);await g.frames(2);return g.S();};
 const second=async sel=>{const q=await g.centre(sel);if(!q)throw new Error('second finger: not on screen '+sel);await g.hand.down(7,q[0],q[1]);await g.hand.up(7);};
-const lagOf=(rec,a,x0,y0)=>{let l=0;for(const r of rec)if(r.stepped&&r.fx!=null)l=Math.max(l,Math.hypot((r.x-a.x)-(r.fx-x0),(r.y-a.y)-(r.fy-y0)));return l;};
+// how far the ship is behind the finger in a frame: the finger as it was when the frame began, or as it is after it, whichever the ship was built from (a move can arrive in between)
+const lagOf=(rec,a,x0,y0)=>{let l=0;for(const r of rec)if(r.stepped&&r.fx!=null){const d=(X,Y)=>Math.hypot((r.x-a.x)-(X-x0),(r.y-a.y)-(Y-y0));l=Math.max(l,Math.min(d(r.fx,r.fy),r.ex!=null?d(r.ex,r.ey):1e9));}return l;};
 
 S.Mmind=async(W,H)=>{ await flight(220,true);await place(W*.5,H*.6);
   // changed minds: right, back, right again, up, down, up, without lifting
