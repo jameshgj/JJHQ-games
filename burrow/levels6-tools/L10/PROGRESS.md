@@ -1,0 +1,19 @@
+# Level 10 (home-before-dark): deadly drop back. Builder's notes
+
+## Status
+done: step 1 (gen10.py, try10.sh, mkdemo10.py, lib/ae/skip/xb10/rec/ans scripts; first candidates).
+      step 2 on scripts (candidate c2 meets a, b, c, d, f-skip, point 7).
+in hand: step 3 (install, sim, masks).
+next: sweep.
+
+## Candidates
+| name | change | why dropped / kept |
+|---|---|---|
+| c1 | shaft back, Level 9's top-left shape at floor 300, ice step 20 high (top 280) | a-d good; a late Build (x 221..237) is cut short on the ice step: whole band lost (point 7 / e). dropped |
+| c_286 | ice step 14 high (top 286) | Build 234..237 still cut short (builder on the shelf, 2 lower). dropped |
+| c_290 | ice step 10 high (top 290) | good, but the ice block nearly vanishes from the picture. superseded |
+| c_290ns | no ice shelf under the near lip | first death 3.43 s (< 3.5). dropped |
+| c2 | ice block in two steps: 10 high on the pool side, 18 high on its far face | kept: no late stair cut short at any x 160..238 |
+
+c2 numbers: first death 3.67 s; Guard on returner 1: 10 (x 158..56), 2: 9 (160..55), 3: 8 (171..56), 4: 7; no guard 4 home;
+second Build instead of Guard: max 5; Build at every x 160..238: no guard 4 home, guard 1st..4th 10/9/8/7; 239..240 (feet at the water) 1.

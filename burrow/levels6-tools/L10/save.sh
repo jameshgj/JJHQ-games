@@ -31,7 +31,7 @@ bad=$(git diff --cached --name-only | grep -v -e '^burrow/game/levels/home-befor
 [ -z "$bad" ] || { echo "save.sh: files outside the job are staged, nothing committed:"; echo "$bad"; git reset -q; exit 1; }
 git commit -q -m "Critter Escape: Level 10: $MSG
 
-Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>"
+Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>"
 for try in 1 2 3; do
   if git push -q origin "$BRANCH"; then echo "save.sh: saved and pushed: $(git log --format='%h %s' -1)"; exit 0; fi
   echo "save.sh: push failed, try $try of 3"; sleep 5
