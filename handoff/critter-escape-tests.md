@@ -11,17 +11,31 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - A baseline: the scenarios exactly as they were on `studio`, run on that pack at 390x844 with `--home`, to see what the
   2.5 page changes broke in them (numbers below when it ends).
 
-## In hand (31 Dec, 10:15 Pacific)
-- Part 1, two Sonnet helpers side by side on different files:
-  A: `tests/scenarios.mjs`, `tests/lib/messy_common.mjs`, `tests/lib/messy_play.mjs` (brief items 1 to 6, then the shake-down
-  at 390x844 with `--home`).
-  B: `tests/messy_taps.mjs`, `tests/phone_qa.mjs`, `tests/lib/messy_clips.mjs`, `tests/check_packed.mjs`, `tests/README.md`
-  (brief item 7, its own shake-down), then part 3, `tests/FULL_RUN.md`.
-- Then part 2 (the 2.6 checks, tagged `v26`, skipped unless `--with26`) by one helper in `tests/scenarios.mjs`, and an Opus
-  helper that wrote none of it reads ten of the new checks against TAPS.
+## Part 1 is done (31 Dec, 12:10 Pacific): the suite brought to the page as it is. Interim numbers; the final ones come last
+- Scenarios (helper A; `tests/scenarios.mjs`, `tests/lib/messy_common.mjs`, `tests/lib/messy_play.mjs`), 390x844 with `--home`
+  on the pack of this branch: before, with the tests as they were on `studio`, 642 checks, 542 pass, 100 fail (1259 s).
+  After: one full pass 776 checks, 772 pass, 4 fail (1992 s); the four were the checks' own fault (three P3: the 8 seconds
+  were counted from Play, the page counts them from the end of the opening look; one A6b: the end card read before it had
+  faded in), mended; then the real-time set alone 35 of 35 (186 s) and everything touched again, 631 of 631 (1468 s).
+  Checks added 44, reworded 30, removed 15.
+- Random play, phone test, clips, packed check (helper B): 30 random games at 390x844 with `--home` (seed 26001), 29 clean,
+  1 flag that was the test's fault (the doorway's painted arc taken for a ring), mended, that seed replayed clean;
+  `phone_qa fix 390` all ten levels won by taps (21 ok); `check_packed` 62 ok from disk and 62 ok served; the clips ran.
+  Random play: 43 judgements added (21 of them only with `--with26`), 5 reworded, 10 removed; phone test: 8 added, 29
+  reworded, 7 removed.
+- `tests/FULL_RUN.md` drafted (part 3); the lead of this chat still has to fill in the scenario lines.
+- No fault of the page found so far. Three things TAPS does not settle are written down for the lead (final note).
+
+## In hand (31 Dec, 12:10 Pacific)
+- Part 2, the 2.6 checks, by two Sonnet helpers in two new files that `tests/scenarios.mjs` already calls
+  (`tests/lib/v26_loading_sound.mjs`: LD3 to LD6, SN1 to SN7; `tests/lib/v26_cuter.mjs`: C2, C3, Z2, E2, H1), all tagged
+  `v26` and skipped unless `--with26`.
+- An Opus helper that wrote none of it is reading eight of the new part 1 checks against TAPS; a second reading (the 2.6
+  checks) follows.
+- Then: mends from those readings, one last full pass at 390x844 with `--home`, the final note.
 
 ## Not done
-- Parts 1, 2 and 3 are all still open.
+- Part 2 and the two readings; the last full pass.
 
 ## Checked (what, how, by whom, the numbers)
 - Nothing yet beyond the setup self-test above.
@@ -47,7 +61,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 11:43 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 11:54 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 

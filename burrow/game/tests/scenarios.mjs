@@ -9,6 +9,8 @@ import http from 'node:http';
 import path from 'node:path';
 import * as C from './lib/messy_common.mjs';
 import * as P from './lib/messy_play.mjs';
+import {register as registerLoadingSound} from './lib/v26_loading_sound.mjs';   // 2.6: LD3 to LD6, SN1 to SN7
+import {register as registerCuter} from './lib/v26_cuter.mjs';                        // 2.6: C2, C3, Z2, E2, H1
 
 const opt = C.options();
 const only = typeof opt.only === 'string' ? opt.only.split(',') : null;
@@ -2276,6 +2278,13 @@ scenario('R1e', 'level1', async () => {
   }
   note('R1e: no moment found at run time, nothing checked (' + tried.join('; ') + ')');
 });
+
+// ------------------------------------------------------------------ 2.6 (part 2): its scenarios live in two files of their own
+// Each registers its scenarios with scenario26(): tag v26, skipped unless --with26. What they are handed:
+const T = {scenario26, check, note, open, track: (p) => { pages.push(p); current = p; return p; }, S, opt, env, W26,
+  sameList, hasKind, allWords, cardOnly, barOnly, showMe, moved, about, fitsAll, lit, line, hidden, screenXY};
+registerLoadingSound(T);
+registerCuter(T);
 
 // ------------------------------------------------------------------ run
 const started = Date.now();
