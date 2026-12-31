@@ -1,20 +1,19 @@
 # Critter Escape: the path-traced picture of Level 7 (`hold-the-line`)
-NOT READY: the picture is rendered, measured and on this branch; the look by a helper that did not make it is still to come.
+NOT READY: a first picture is rendered, measured, independently checked and on this branch; the check found faults, and a second render that
+cures them is running.
 
 ## For any other picture chat (Levels 8, 9 and 10 have the same three things)
-The render tool as it is gives three faults on this level. All three are cured by options in a copy of the tool; the tool itself
-is not my file, so the change is a patch: `handoff/critter-escape-picture-7-render.diff` (against `burrow/game/tools/render_level.py`
-on `studio`; it contains the Level 6 chat's `--shade` patch and adds two options). With no options the copy gives the same pixels
-as the untouched tool (compared at 240 wide: 0 pixels differ).
-1. Tall caves: the low sun paints a white bank of false snow on the back wall. Cure (the Level 6 chat's): `--shade 32`.
-2. A deadly shaft is a pale groove, the same light all the way down. Cure: `--deep`: a drop longer than 200 units (175 kills)
-   gets darker the further down it goes, and no sun or loose stones lie on its floor.
-3. Water walled in ice comes out nearly black (the setting for pools in snow was tuned against white walls). Cure:
-   `--water R,G,B,DENSITY`; about `0.45,0.57,0.16,0.030` gives the green of the older levels' pools.
-Run the copy as `ASSETS=/home/claude/work/assets python3 <folder>/render_level.py /home/claude/work/critter/levels/<name> ...` with
-`blueprint.py` beside it.
-Previews: `burrow/playtests/2026-12-31-pictures/hold-the-line-previews-light.jpg` (the tool as it is, with `--shade`, with `--shade`
-and `--deep`) and `hold-the-line-previews-water-and-shaft.jpg` (four waters, three shaft floors).
+Updated 14:40 after an independent check of the first render. `handoff/critter-escape-picture-7-render.diff` now fits the render tool as it is on
+`studio` (with `--shade` and `--lining` in it) and adds, each behind its own option:
+1. `--deep`: a drop longer than 200 units (175 kills) gets darker the further down it goes, and no sun or loose stones lie on its
+   floor. The first render's navy read as deep water to the checker, so the tone is now a grey one (`DEEP_SNOW` 0.11, 0.125, 0.16).
+2. `--water R,G,B,DENSITY`: water walled in ice comes out nearly black with the setting for pools in snow. `0.667,0.583,0.133,0.030` comes
+   nearest to the green of the older levels' pools without a black corner.
+3. `--tile-from X`: the page draws the open door's tile over the steps, so a bridge that ends just before the door loses its last step
+   when the door opens. This keeps the tile clear left of X. (The better cure is in the page: see "For the lead".)
+4. In `--shade`: a lit patch under 8 units wide is a bump in a wall and no longer catches the sun (it showed as a white chip on the wall).
+Previews: `hold-the-line-previews-round-2.jpg` in `burrow/playtests/2026-12-31-pictures/` (three waters beside Level 3's pool; the wall with and
+without the chip; the whole picture before and after).
 
 ## Done
 - Row P7 of `burrow/QUEUE.md` marked taken and pushed to `studio` (that one line only).
