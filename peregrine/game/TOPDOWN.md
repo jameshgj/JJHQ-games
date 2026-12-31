@@ -36,7 +36,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 - TO1. Nothing needs height or roll. Nothing hangs down to the ship's height across the way. No gap is narrower than 33 m (two and a half ships).
 - TO2. A rock standing in the channel either can be shot apart and stands on the centre third of the floor, or stands aside and leaves a way at least 33 m wide. It is in the picture for at least 2 s before it reaches the ship's home row.
 - TO3. Touching rock. Driven sideways into rock by the thumb: the wing is damaged (one hull point, at most one a second, and the HUD says which part and why) and the ship is held off the rock. Carried nose-first into the face of a rock: the ship is lost, as today. A wall that only sweeps across a still ship in a bend pushes it aside and does no damage.
-- TO4. The level keeps its length, speed and bends: 7,800 m at 125 m/s, about 63 s. A ship whose thumb never moves comes through the rock alive from start to end.
+- TO4. The level keeps its length, speed and bends: 7,800 m at 125 m/s, about 63 s. A ship parked anywhere in its box, its thumb never moving, is never lost to rock from start to end (a wing may be damaged).
 
 ## TH. What is on the picture
 

@@ -106,7 +106,7 @@ function script(){ const ev=[],at=(t,f)=>ev.push({t,f});
   at(20.5,()=>tell('nav','Red light on the left wingtip, green on the right, on every aircraft. Red on your right means it is flying toward you.'));
   return ev.sort((a,b)=>a.t-b.t); }
 
-function reset(){ setWorld(!!G.fly,G.top);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.toastT=0;G.note=null;G.busyT=-9;G.ban=null;G.banT=0;G.told={};
+function reset(){ setWorld(!!G.fly,G.top);if(G.fly)G.scroll=1234;if(TRK.dirty&&E){buildTrack();E.setTrack(TRK);}else if(E&&G.topWorld)unbreak();(G.orb||(G.orb=[])).length=0;G.rocks=0;G.s0=G.scroll;G.t=0;G.score=0;G.mult=1;G.comboT=0;G.hull=G.hullMax;G.shield=3;G.pow=1;G.rapid=G.fast=false;G.barrier=G.guard=G.over=G.shFl=0;G.lab=null;G.labT=0;G.dropI=0;G.kc=0;G.inv=0;G.shake=0;G.kills=0;G.fired=0;G.landed=0;G.endT=0;G.boss=null;G.toast=null;G.toastT=0;G.note=null;G.busyT=-9;G.ban=null;G.banT=0;G.told={};
   G.en.length=G.sh.length=G.es.length=G.sp.length=G.fl.length=G.sc.length=G.pk.length=G.pops.length=G.hits.length=G.ch.length=0;
   Object.assign(G.hero,{x:0,y:0,tx:0,ty:0,vx:0,vy:0,bank:0,roll:0,pitch:0,yaw:0,fire:0,gun:1,alive:true,z:A,a:G.fly?CRUISE:A,ta:G.fly?CRUISE:A,va:0,rr:0,yk:0,rk:0,stun:0,invL:0,invR:0,invH:0,invE:0,fireL:0,fireR:0,spk:0,vent:0});G.edge=0;G.spd=1;G.why='';G.dmg=G.hint=null;for(const k in G.parts){G.parts[k]=0;G.partT[k]=-9;}for(const g of GATES)g.said=g.done=0;Music.muffle(false);G.ev=G.fly?[]:script();G.evI=0;G.fo=[];G.fs=[];G.hist=[];G.du=[];duN=0;Object.assign(G.hero,{px:undefined,dn:0,dr:0,md:0,dl:0,dive:false,air:undefined,cu:0,ride:0,cx:null,thumb:0,gs:undefined,gap:undefined,pull:0,pulled:false,hit:9,duA:0,qx:0,qa:0,pxX:0,pxY:0,pxV:0});G.encI=G.enc=G.took=0;G.next5=0;G.shots5=[];G.chain=0;G.lastK=null;G.hero.ring=null;G.hero.rk5=0;G.steady=false;G.hunt=null;G.gunT=-9;G.cap=null;LUMP.clear();if(G.fly)G.hero.z=baseAt(TS())+CRUISE; }
 
@@ -363,7 +363,8 @@ function strewRocks(){ ROCKS.list.length=0;ROCKS.near.clear();ROCKS.wall.clear()
   dressWalls(gate);ROCKS.list.sort((p,q)=>p.s-q.s); }
 // Seen from above the ship flies at one height, and there a split block is a 9.5 m crack with one half across the middle (TOPDOWN.md, TO1 and TO2).  For that version alone each of the two gives way to
 // one tall rock on the middle line, which the guns bring down.  Made after everything else is strewn, so that every other stone lies where it does in the chase game.
-// [shape, size in metres, metres off from which bolts wear it down (k[11]; 16 bolts bring it down)].  The first comes apart in front of you; the second lies beyond bends that leave the guns less time on it.
+// [shape, size in metres, metres ahead of the ship from which bolts wear it down (k[11])].  The first comes apart in front of you; the second lies beyond bends that leave the guns less time on it.
+const TOPWEAR=1.5;                                      // what a bolt is worth on a rock that stands in the way, seen from above: eleven bring one down, so a parked ship's one gun is enough
 const TOPSTAND={500:['r',31,520],1080:['r',31,450],2640:['l',31,760]};
 function topRocks(){ for(const k of STACKS){ const T=TOPSTAND[k[0]];if(!T)continue;for(const b of ROCKS.list)if(b.k===k)unmap(b);ROCKS.list=ROCKS.list.filter(b=>b.k!==k);
     const [kit,size,from]=T,cx=canyonAt(k[0]).c,x=cx-(kit==='r'?.32:-.325)*size,b=setBlock(kit,x,k[0],size,0,{k,lean:0,z:groundAt(x,k[0])-size*.04,tilt:[0,0]});mapBlock(b,ROCKS.stand);        // the shape's own middle lies a third of its size from its origin
@@ -409,7 +410,7 @@ function packRect(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,m=TRK.mpt,H=TRK.Hr,sh=TRK.
     d[k*4+3]=(sh[k]*4+sh[j*w+il]+sh[j*w+ir]+sh[jd*w+i]+sh[ju*w+i])/2040; } }
 function stampRocks(a0,a1,b0,b1){ const w=TRK.w,m=TRK.mpt,x0=-w*m/2;for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++)TRK.H[j*w+i]=Math.max(TRK.Hr[j*w+i],blockTop(x0+(i+.5)*m,(j+.5)*m,true),blockTop(x0+(i+.5)*m,(j+.5)*m,true,ROCKS.wall)); }      // the blocks in the coarse strip, for far shadows and for the sky each cell sees
 function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float32Array(w*l);TRK.lit=new Uint8Array(w*l);TRK.lit2=new Uint8Array(w*l);TRK.sky=new Uint8Array(w*l*2);TRK.data=new Float32Array(w*l*4);
-  PATCH.length=0;for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
+  UNDO.length=0;PATCH.length=0;for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}                                                                             // every block whole again: 16 hits each, a slab off at every fourth
   for(let j=0;j<l;j++)for(let i=0;i<w;i++)TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);
   TRK.Hr=TRK.H.slice();if(G.big){strewRocks();if(G.topWorld)topRocks();stampRocks(0,w-1,0,l-1);settleRocks();shadeRect(0,w-1,0,l-1);packRect(0,w-1,0,l-1);TRK.dirty=false;return;}E.setRocks(null);const cl=(v,a,b)=>v<a?a:v>b?b:v;
   for(const k of STACKS){ if(k[7]===undefined)continue;const a0=cl(Math.floor((k[7]-17-x0)/m),0,w-1),a1=cl(Math.ceil((k[7]+17-x0)/m),0,w-1),b0=cl(Math.floor((k[0]-21)/m),0,l-1),b1=cl(Math.ceil((k[0]+17)/m),0,l-1);
@@ -421,7 +422,7 @@ function buildTrack(){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2;TRK.H=new Float
 function dropGroup(k){ const mine=ROCKS.list.filter(b=>b.k===k),h=(k[11]?.03:.1)*k[3];if(ROCKS.s0!==G.s0)settleRocks();
   if(k[5]){ for(const b of mine)unmap(b);const n0=ROCKS.list.length-mine.length;ROCKS.list=ROCKS.list.filter(b=>b.k!==k);for(let i=0;i<9;i++){const a=i*2.4,d=k[2]*.6*Math.sqrt(i/9);setBlock('abdeb'[i%5],k[7]+d*Math.cos(a),k[0]+d*Math.sin(a),4.5+3*hsh(i,k[0]|0),i*77,{sink:.12});}for(const b of ROCKS.list.slice(n0)){b.rel=relief(b.x,b.s);b.z=b.z0+b.rel;}ROCKS.list.sort((p,q)=>p.s-q.s); }
   else for(const b of mine){ b.z0-=h;b.z-=h;b.top-=h;for(let i=0;i<b.Z.length;i++)b.Z[i]-=h; }E.setRocks(ROCKS.list); }          // the same shape, a little lower: no need to read it in again
-function patchStack(k){ TRK.dirty=true;if(G.big)dropGroup(k);const r=G.big?k[2]+13:16;patchBox(k[7]-r,k[7]+r,k[0]-(G.big?r:21),k[0]+r); }
+function patchStack(k){ if(G.topWorld)keepStack(k);else TRK.dirty=true;if(G.big)dropGroup(k);const r=G.big?k[2]+13:16;patchBox(k[7]-r,k[7]+r,k[0]-(G.big?r:21),k[0]+r); }
 function patchBox(xa,xb,sa,sb){ const w=TRK.w,l=TRK.l,m=TRK.mpt,x0=-w*m/2,cl=(v,a,b)=>v<a?a:v>b?b:v;
   const a0=cl(Math.floor((xa-x0)/m)-1,0,w-1),a1=cl(Math.ceil((xb-x0)/m)+1,0,w-1),b0=cl(Math.floor(sa/m)-1,0,l-1),b1=cl(Math.ceil(sb/m)+1,0,l-1);
   if(G.big)stampRocks(a0,a1,b0,b1);else for(let j=b0;j<=b1;j++)for(let i=a0;i<=a1;i++){TRK.H[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m);TRK.Hr[j*w+i]=heightAt(x0+(i+.5)*m,(j+.5)*m,true);}
@@ -432,9 +433,21 @@ function patchWork(){ if(PATCH.length&&PATCH[0].next().done)PATCH.shift(); }
 function* patchSteps(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l,rows=Math.max(1,Math.floor(PATCH_CELLS/(i1-i0+1)));
   for(let j=j0;j<=j1;j+=rows){shadeRect(i0,i1,j,Math.min(j1,j+rows-1));yield;}
   const a=Math.max(0,i0-1),b=Math.min(w-1,i1+1),d=Math.min(l-1,j1+1);for(let j=Math.max(0,j0-1);j<=d;j+=rows*8){packRect(a,b,j,Math.min(d,j+rows*8-1));yield;}
+  yield* patchUp(i0,i1,j0,j1); }
+// that patch handed to the engine again, at its three finest sizes
+function* patchUp(i0,i1,j0,j1){ const w=TRK.w,l=TRK.l;
   for(let lv=0;lv<3;lv++){ const f=1<<lv,p0=(i0-1>0?i0-1:0)>>lv,p1=Math.min((i1+1)>>lv,(w>>lv)-1),q0=(j0-1>0?j0-1:0)>>lv,q1=Math.min((j1+1)>>lv,(l>>lv)-1),pw=p1-p0+1,pl=q1-q0+1,o=new Float32Array(pw*pl*4);
     for(let q=q0;q<=q1;q++)for(let p=p0;p<=p1;p++){ const t=((q-q0)*pw+(p-p0))*4;for(let c=0;c<4;c++){let a=0;for(let v=0;v<f;v++)for(let u=0;u<f;u++)a+=TRK.data[((q*f+v)*w+p*f+u)*4+c];o[t+c]=a/(f*f);} }
     E.patchTrack(lv,p0,q0,pw,pl,o);yield; } }
+// From above, what a shot rock is about to change is first kept as it was, so that a new start puts it back in a few milliseconds: making the whole strip again takes 3 s on a slow machine.
+const UNDO=[];
+function keepStack(k){ if(UNDO.some(u=>u.k===k))return;const w=TRK.w,m=TRK.mpt,r=k[2]+13,b0=Math.max(0,Math.floor((k[0]-r)/m)-4),b1=Math.min(TRK.l-1,Math.ceil((k[0]+r)/m)+58);
+  UNDO.push({k,b0,b1,rows:[['H',1],['Hr',1],['lit',1],['lit2',1],['sky',2],['data',4]].map(([n,c])=>[n,TRK[n].slice(b0*w*c,(b1+1)*w*c),b0*w*c]),list:ROCKS.list.slice(),
+    maps:[ROCKS.near,ROCKS.stand].map(M=>[...M].map(([j,a])=>[j,a.slice()])),blocks:ROCKS.list.filter(b=>b.k===k).map(b=>[b,b.z0,b.z,b.top,b.Z.slice()])}); }
+function unbreak(){ PATCH.length=0;for(const k of STACKS){k[4]=16;k[5]=0;k[6]=0;k[8]=-9;}if(!UNDO.length)return;let u;
+  while((u=UNDO.pop())){ for(const [n,a,at] of u.rows)TRK[n].set(a,at);ROCKS.list=u.list;[ROCKS.near,ROCKS.stand].forEach((M,i)=>{M.clear();for(const [j,a] of u.maps[i])M.set(j,a);});
+    for(const [b,z0,z,top,Z] of u.blocks){b.z0=z0;b.z=z;b.top=top;b.Z.set(Z);}for(const _ of patchUp(0,TRK.w-1,u.b0,u.b1)); }
+  ROCKS.s0=null;E.setRocks(ROCKS.list); }
 // A piece of rock in flight.  vx, vy, vz are its speed over the ground (the ground itself goes by at SCROLL).
 function chunk(x,y,z,vx,vy,vz,size){ if(G.ch.length>=44)return;if(G.top){z=Math.min(z,topZ(y)-6);vz=Math.min(vz,1);}      /* from above, what breaks off falls away under the ship */G.ch.push({x,y,z,vx,vy,vz,size,k:'abc'[(rnd()*3)|0],rot:R(0,360),spin:R(-150,150)*(size>3?.45:1),tb:R(0,6.28),tw:R(1.2,3.2),t:0,bn:0,rest:false,hp:size>2.2?2:0,fl:0}); }
 function shatter(c,i){ G.ch.splice(i,1);flash(c.x,c.y,c.z,c.size*1.2,14,.25,1,.75,.72,.68,1.1);
@@ -452,9 +465,11 @@ function breakStack(k){ const B=blockDims(k),cx=k[7],top=B.h,zb=G.fly?relief(cx,
   for(let n=0;n<9;n++)chunk(cx+R(-4,4),y+R(-3,3),zb+R(1,top),R(-16,16),R(-4,48),R(-1,9),R(.9,2.2));
   G.score+=500;pop(cx,y,A_+4,'+500',false);G.shake=Math.max(G.shake,.3);Snd.boom(false);if(++G.rocks%2===1&&!G.top)G.pk.push({x:clamp(cx,-12,12),y,z:A_,t:0,k:nextCap()}); }
 function rockHit(x,y,dmg,z){ if(z==null)z=A; const sv=TS()+y;flash(x,y,z,3,16,.16,1,.8,.9,1,1.3);for(let n=0;n<3;n++)spark(x,y-1,z,R(-9,9),R(-26,-6),R(2,12),R(.5,1.1),.5,.7,.68,.64,1.2);
-  for(const k of STACKS){ if(k[5]||k[7]===undefined||Math.abs(sv-k[0])>(G.big?k[2]+3:11))continue;if(Math.abs(x-k[7])>(G.big?k[2]+3:10))continue;if(k[11]&&y>k[11])return;if(G.big)dmg*=k[11]?1:GATES.some(g=>g.s===k[0])?.1:.3;if(G.t-(k[8]||-9)>.3)k[4]-=dmg;                // a moment between slabs, whatever the guns, so it comes apart piece by piece
+  for(const k of STACKS){ if(k[5]||k[7]===undefined||Math.abs(sv-k[0])>(G.big?k[2]+3:11))continue;if(Math.abs(x-k[7])>(G.big?k[2]+3:10))continue;if(k[11]&&y-G.hero.y>k[11])return;if(G.big)dmg*=k[11]?TOPWEAR:GATES.some(g=>g.s===k[0])?.1:.3;if(k[11]||G.t-(k[8]||-9)>.3)k[4]-=dmg;               // a moment between slabs, whatever the guns, so it comes apart piece by piece
     if(rnd()<.5)chunk(x+R(-1,1),y-1,z+R(-1,2),R(-9,9),R(-26,-5),R(1,7),R(.5,1.0));                                                         // chips come back off the face toward you
-    if(k[4]<=0)breakStack(k);else{ const st=4-Math.ceil(k[4]/4);if(st>(k[6]||0)){k[6]=st;k[8]=G.t;slabOff(k);} } return; } }
+    rockWear(k);return; } }
+// The next slab, or the end of it.  A rock that is shot from above (k[11]) counts every bolt, also in the moment between two slabs, and sheds what it owes when that moment is over.
+function rockWear(k){ if(k[11]&&G.t-(k[8]||-9)<=.3)return;if(k[4]<=0)breakStack(k);else{ const st=4-Math.ceil(k[4]/4);if(st>(k[6]||0)){k[6]=st;k[8]=G.t;slabOff(k);} } }
 function litAt(x,s){ const L=G.big?TRK.lit2:TRK.lit;if(!L)return 1;const w=TRK.w,l=TRK.l,m=TRK.mpt,i=clamp(Math.round(x/m+w/2-.5),0,w-1),j=clamp(Math.round(s/m-.5),0,l-1);return L[j*w+i]/255; }   // is this spot of the strip in the sun?
 // The engine lays low hills from its ground pictures under the strip (three sizes: 530 m, 2.3 km and 10.1 km).  The same sum here, so what you hit is what you see.
 const REL={g:[null,null],l:[]};
@@ -1236,7 +1251,7 @@ function topCast(X,Y,z){ const D=.0174533,f=H/2/Math.tan(CAM.fov*D/2),sy=Math.si
 // the same on the surface the ship flies on, which rises and falls gently with the ground: found in a few steps
 function topRay(X,Y){ let q=topCast(X,Y,topZ());for(let i=0;i<3;i++)q=topCast(X,Y,topZ(q[1]));return q; }
 // the ship's true outline about its own middle: [part, right, ahead, up].  Level, nose along the camera's way.  What the eye sees of a bank or a dip never moves it
-function topHull(){ const h=G.hero,keep=[h.roll,h.pitch];h.x=h.y=h.z=0;h.roll=h.pitch=0;h.yaw=G.tc.yaw;const o=hullPoints().map(p=>[p[0],p[1],p[2],p[3]]);[h.roll,h.pitch]=keep;return o; }
+function topHull(){ const h=G.hero,keep=[h.roll,h.pitch,h.x,h.y,h.z];h.x=h.y=h.z=0;h.roll=h.pitch=0;h.yaw=G.tc.yaw;const o=hullPoints().map(p=>[p[0],p[1],p[2],p[3]]);[h.roll,h.pitch,h.x,h.y,h.z]=keep;shipPose();return o; }
 // is there air round every point of the ship with its middle at x, y (y: metres ahead of the home point)?
 function topFree(O,x,y){ const s=TS()+y,z=topZ(y);for(const p of O)if(floorH(x+p[1],s+p[2])>z+p[3]-TOP.gap)return false;return true; }
 // the top of a rock that stands in the way (not the walls, not the floor)
@@ -1248,15 +1263,15 @@ function topBoxX(O,X,Y){ const q=topRay(X,Y),m=TOP.side*W+topHalf(O,q[0],q[1]);r
 const topBoxY=()=>[TOP.top*H,H-TOP.foot*W/390];
 // may rock put the ship there?  Whole, inside the sides of the picture, and not below the box
 function topIn(O,x,y){ const X=camPt(x,y,topZ(y)),m=TOP.side*W+topHalf(O,x,y);return X.X>=m-.5&&X.X<=W-m+.5&&X.Y<=topBoxY()[1]+.5; }
-// the nearest free spot: to the side first (sd: the side to try first), then back, never past what the picture allows while there is such a spot
-function topAside(O,x,y,sd){ for(const held of [true,false])for(let m=.25;m<=60;m+=.25)for(const [dx,dy] of [[sd,0],[-sd,0],[0,-1],[sd*.7,-.7],[-sd*.7,-.7],[0,1]])if(topFree(O,x+dx*m,y+dy*m)&&(!held||topIn(O,x+dx*m,y+dy*m)))return [x+dx*m,y+dy*m];return [x,y]; }
+// the nearest free spot: to the side first (sd: the side to try first), then back.  Inside the picture if that costs no more than a few metres; else simply the least push, and topMove eases the ship back in
+function topAside(O,x,y,sd){ for(const [held,far] of [[true,4],[false,60]])for(let m=.25;m<=far;m+=.25)for(const [dx,dy] of [[sd,0],[-sd,0],[0,-1],[sd*.7,-.7],[-sd*.7,-.7],[0,1]])if(topFree(O,x+dx*m,y+dy*m)&&(!held||topIn(O,x+dx*m,y+dy*m)))return [x+dx*m,y+dy*m];return [x,y]; }
 // what the rock under a point of the ship is called
 const topName=(x,s,z)=>standTop(x,s)>z?'the standing rock':rockName(x,s);
 // Rock that has come to the ship (TO3).  Only rock standing in the channel can take it nose-first: the walls, and the blocks fallen against them, never do (topWall below slides the ship aside in time).
 // A standing rock under the nose or the body: lost.  Under a wing alone it holds the ship off by the least needed and costs that wing.  A wall costs nothing here.
-function topRock(O,x,y){ if(topFree(O,x,y))return [x,y];const s=TS()+y,z=topZ(y);let wing=null;
-  for(const p of O){ const X=x+p[1],S=s+p[2],low=z+p[3]-TOP.gap;if(floorH(X,S)<=low||standTop(X,S)<=low)continue;if(p[0]==='N'||p[0]==='B'){crash('You flew nose-first into the standing rock.');return [x,y];}wing=wing||p; }
-  if(wing){const side=wing[1]<0?-1:1;topHurt(side,'clipped the standing rock',[wing[0],x+wing[1],y+wing[2],z+wing[3]]);return topAside(O,x,y,-side);}
+function topRock(O,x,y){ if(topFree(O,x,y))return [x,y];const h=G.hero,s=TS()+y,z=topZ(y);let wing=null;
+  for(const p of O){ const X=x+p[1],S=s+p[2],low=z+p[3]-TOP.gap;if(floorH(X,S)<=low||standTop(X,S)<=low)continue;h.x=x;h.y=y;h.z=z;if(p[0]==='N'||p[0]==='B'){crash('You flew nose-first into the standing rock.');return [x,y];}wing=wing||p; }
+  if(wing){G.hard=1;const side=wing[1]<0?-1:1;topHurt(side,'clipped the standing rock',[wing[0],x+wing[1],y+wing[2],z+wing[3]]);return topAside(O,x,y,-side);}
   return topAside(O,x,y,x>canyonAt(s).c?-1:1); }
 // The walls' edge, seen ahead.  For every WALL.cell metres along the level: the stretches where the ship's middle is clear of the walls (standing rock left out: that is flown round), measured from the
 // canyon's middle there, because that is what a still ship holds to in a bend.  Worked out once, as it comes near.
@@ -1276,23 +1291,35 @@ function wallName(O,w,sd,y){ const x=sd<0?w[0]:w[1],s=sd<0?w[2]:w[3],z=baseAt(s)
 // a wing pays for rock: one hull point, at most one a second.  side: -1 left, 1 right
 function topHurt(side,why,p){ const h=G.hero,k=side<0?'L':'R';if(!h.alive||G.t-G.hurtT<1)return;G.hurtT=G.t;G.nHits++;G.hull--;Music.muffle(G.hull<=1);setPart(k,1,why);grit(p,18,side);
   if(G.hull<=0)crash('Hull gone: you '+why+'.'); }
-// One frame of the ship: rock first, then the thumb.  The thumb's way is walked in short steps; at rock or at the box it slides along, and what is left over is thrown away.
-function topMove(dt){ const h=G.hero,O=topHull(),tp=G.tp;let [x,y]=topRay(tp.u*W,tp.v*H);[x,y]=topRock(O,x,y);
+// What moves the ship without the thumb: rock, a wall coming, and a picture of a new size (G.placed: it is put in the nearest free place and nothing is asked of the rock).
+// The thumb's place is written only when one of them did move it, so a still ship does not creep (TF2).  G.room: how many px of the picture a wall may still move it this frame
+// (12 at 390 wide): a longer way out of a wall is gone over several frames, so a still ship is never thrown.  Standing rock holds it off at once (TO3).
+function topHold(O){ const h=G.hero,tp=G.tp;let [x,y]=topRay(tp.u*W,tp.v*H);const x0=x,y0=y;
+  G.hard=0;if(G.placed){ G.placed=0;G.hard=1;if(!topFree(O,x,y))[x,y]=topAside(O,x,y,x>canyonAt(TS()+y).c?-1:1); }else [x,y]=topRock(O,x,y);
+  if(h.alive){const w=topWall(O,x,y),to=clamp(x,w[0],w[1]);if(to!==x&&topFree(O,to,y))x=to;}                                  // a wall coming: slid aside, no harm
+  if(x!==x0||y!==y0){ const at=camPt(x,y,topZ(y)),du=at.X-tp.u*W,dv=at.Y-tp.v*H,d=Math.hypot(du,dv),k=!G.hard&&d>G.room&&h.alive?G.room/d:1;G.room=Math.max(0,G.room-d*k);tp.u+=du*k/W;tp.v+=dv*k/H;if(k<1)[x,y]=topRay(tp.u*W,tp.v*H); }
+  return [x,y]; }
+// The walls ahead are worked out a few cells a frame, as far as the thumb could throw the ship, so that a flick finds them ready.
+function topAhead(O){ const i0=Math.floor(TS()/WALL.cell);for(let i=i0-20,made=0;i<=i0+180&&made<3;i++)if(!G.wallC.has(i)){wallRuns(O,i);made++;} }
+// One frame of the ship: what holds it first, then the thumb.  The thumb's way is walked in short steps; at rock or at the box it slides along, and what is left over is thrown away.
+function topMove(dt,O){ const h=G.hero,tp=G.tp;let [x,y]=topHold(O);
   if(!h.alive){h.x=x;h.y=y;h.z=topZ(y);return;}
-  {const w=topWall(O,x,y),to=clamp(x,w[0],w[1]);if(to!==x&&topFree(O,to,y))x=to;}                                  // a wall coming: slid aside, no harm
-  const at=camPt(x,y,topZ(y));let X=at.X,Y=at.Y;const by=topBoxY(),ty=clamp(Y+(h.pxY||0),by[0],by[1]),bx=topBoxX(O,X,ty),tx=clamp(X+(h.pxX||0),bx[0],bx[1]);h.pxX=h.pxY=0;
-  const dX=tx-X,dY=ty-Y,n=Math.min(400,Math.ceil(Math.max(Math.abs(dX),Math.abs(dY))/3));let into=0,hit=null;
-  if(n&&(Math.abs(dX)>1e-6||Math.abs(dY)>1e-6)){ for(let i=0;i<n;i++){
-      if(dY){ const b=Y+dY/n,q=topRay(X,b),w=topWall(O,x,q[1]),to=clamp(q[0],w[0],w[1]);if(topFree(O,to,q[1])){ if(to!==q[0])X=camPt(to,q[1],topZ(q[1])).X;Y=b;x=to; } }
+  const px=h.pxX||0,py=h.pxY||0;h.pxX=h.pxY=0;const at=camPt(x,y,topZ(y));let X=at.X,Y=at.Y,into=0,hit=null;
+  // the box (TF3): the thumb cannot take the ship out of it; rock can, and then it is eased back in, 4 px a frame at 60
+  const ease=Math.min(G.room,Math.min(4,240*dt)*W/390),in1=(v,d,a,b)=>clamp(v+d,v<a?Math.min(a,v+ease):a,v>b?Math.max(b,v-ease):b),by=topBoxY(),ty=in1(Y,py,by[0],by[1]),bx=topBoxX(O,X,ty),tx=in1(X,px,bx[0],bx[1]);
+  const dX=tx-X,dY=ty-Y,n=Math.min(400,Math.ceil(Math.max(Math.abs(dX),Math.abs(dY))/3));
+  // (the wall ahead slides a ship whose thumb is moving it up or down; a still one only topHold moves, and gently)
+  if(Math.abs(dX)>1e-6||Math.abs(dY)>1e-6){ for(let i=0;i<n;i++){
+      if(dY){ const b=Y+dY/n,q=topRay(X,b),w=topWall(O,x,q[1]),to=py?clamp(q[0],w[0],w[1]):q[0];if(topFree(O,to,q[1])){ if(to!==q[0])X=camPt(to,q[1],topZ(q[1])).X;Y=b;x=to; } }
       if(dX){ const a=X+dX/n,q=topRay(a,Y),w=topWall(O,x,q[1]);                                                     // held by the wall ahead, or by rock as it is
-        if((dX<0?q[0]>=Math.min(x,w[0])-1e-6:q[0]<=Math.max(x,w[1])+1e-6)&&topFree(O,q[0],q[1])){X=a;x=q[0];}else{into+=Math.abs(dX/n);hit=hit||[w,q[1]];} } }
-    [x,y]=topRay(X,Y); }
-  else y=topRay(X,Y)[1];
+        if((dX<0?q[0]>=Math.min(x,w[0])-1e-6:q[0]<=Math.max(x,w[1])+1e-6)&&topFree(O,q[0],q[1])){X=a;x=q[0];}else if(dX*px>0){into+=Math.abs(dX/n);hit=hit||[w,q[1]];} } }
+    [x,y]=topRay(X,Y);tp.u=X/W;tp.v=Y/H; }
+  h.x=x;h.y=y;h.z=topZ(y);
   // sideways into rock: a brush of a few pixels is forgiven; more costs the wing on that side
   G.press=(G.press||0)*Math.exp(-dt/.25)+into;
   if(into&&G.press>TOP.press*W/390){ const sd=dX<0?-1:1,w=hit[0];G.press=0;const p=O.reduce((m,q)=>sd*q[1]>sd*m[1]?q:m,O[0]);
     topHurt(sd,'pushed it into '+wallName(O,w,sd,hit[1]),[p[0],x+p[1],y+p[2],topZ(y)+p[3]]);if(!h.alive)return; }
-  tp.u=X/W;tp.v=Y/H;h.x=x;h.y=y;h.z=topZ(y);h.a=TOP.high;h.yaw=G.tc.yaw;shipPose();if(!topFree(O,x,y))G.overlaps++; }
+  h.a=TOP.high;h.yaw=G.tc.yaw;shipPose();if(!topFree(O,x,y))G.overlaps++; }
 // For the eye (TF8): the ship banks into a sideways move, dips its nose a little as it goes up the picture, and its plumes stretch.  vx, up: its speed on the picture, px/s at 390 wide
 function topLean(vx,up,dt){ const h=G.hero,k=1-Math.exp(-dt/.05);G.svx+=(vx-G.svx)*k;G.svy+=(up-G.svy)*k;const e=1-Math.exp(-dt/.06);
   h.roll+=(clamp(G.svx*.1,-30,30)-h.roll)*e;h.pitch+=(-8*clamp(G.svy/420,0,1)-h.pitch)*e;h.vy=24*clamp(G.svy/420,0,1); }
@@ -1309,9 +1336,13 @@ function topThumb(dt){ const h=G.hero,b=G.tbot;if(!b||b.kind==='still')return;b.
   else{ if((b.wait-=dt)<=0){const r=n=>hsh(b.seed+b.n*7,n);b.n++;b.wait=.5+.9*r(1);b.gx=.30+.40*r(2);b.gy=.52+.32*r(3);}
     const s=TS(),rk=STACKS.find(k=>k[11]&&!k[5]&&k[0]-s>-40&&k[0]-s<800),gx=rk?(rk[0]-s>150?.5:G.tp.u<.5?.2:.8):b.gx,k=1-Math.exp(-dt/.22);fx=b.fx+(gx-b.fx)*k;fy=b.fy+(b.gy-b.fy)*k; }
   h.pxX=(h.pxX||0)+(fx-b.fx)*W;h.pxY=(h.pxY||0)+(fy-b.fy)*H;b.fx=fx;b.fy=fy; }
-function topReset(){ G.tp={u:.5,v:TOPHOME};G.tc={yaw:0};G.overlaps=0;G.nHits=0;G.hurtT=-9;G.press=0;G.wallC=new Map();G.red=0;G.tf=[];G.tb=[];G.tm=[];G.tw=[];G.fls=[];G.ti=0;G.inv=0;G.chain=0;G.stat={downed:0,best:0,whole:0,caps:0};G.svx=G.svy=0;G.tbot=null;const h=G.hero;h.fire=0;h.y=0;h.roll=h.pitch=h.vy=0;topCam(0);const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.a=TOP.high;h.yaw=G.tc.yaw; }
-function updateTop(dt){ if(G.mode!=='play')return;const h=G.hero;G.t+=dt;G.scroll+=SCROLL*G.spd*dt;const s=TS();patchWork();topCam(dt);
-  if(h.alive){ if(G.auto)topThumb(dt);const u=G.tp.u,v=G.tp.v;topMove(dt);if(h.alive){topLean((G.tp.u-u)*390/dt,(v-G.tp.v)*H*390/W/dt,dt);topGuns(dt);vents(dt);}cue(s>LEVEL-200?'open':canyonAt(s).D>.4?'canyon':'open'); }
+function topReset(){ G.placed=0;G.tp={u:.5,v:TOPHOME};G.tc={yaw:0};G.overlaps=0;G.nHits=0;G.hurtT=-9;G.press=0;G.wallC=new Map();G.red=0;G.tf=[];G.tb=[];G.tm=[];G.tw=[];G.fls=[];G.ti=0;G.inv=0;G.chain=0;G.stat={downed:0,best:0,whole:0,caps:0};G.svx=G.svy=0;G.tbot=null;const h=G.hero;h.fire=0;h.y=0;h.roll=h.pitch=h.vy=0;topCam(0);const q=topRay(G.tp.u*W,G.tp.v*H);h.x=q[0];h.y=q[1];h.z=topZ(q[1]);h.a=TOP.high;h.yaw=G.tc.yaw; }
+function updateTop(dt){ if(G.mode!=='play')return;const h=G.hero;G.t+=dt;
+  // on a slow frame the level moves 6 m: the camera and what holds the ship go on in steps of about 1 m, and the thumb is applied once, at the end
+  const adv=SCROLL*G.spd*dt,steps=Math.max(1,Math.ceil(adv/1.1)),O=h.alive?topHull():null;G.room=11.9*W/390;
+  for(let i=1;i<=steps;i++){ G.scroll+=adv/steps;topCam(dt/steps);if(i<steps&&h.alive)topHold(O); }
+  const s=TS();patchWork();for(const k of STACKS)if(k[11]&&!k[5]&&k[4]<16)rockWear(k);
+  if(h.alive){ if(G.auto)topThumb(dt);const u=G.tp.u,v=G.tp.v;topMove(dt,O);if(h.alive){topAhead(O);topLean((G.tp.u-u)*390/dt,(v-G.tp.v)*H*390/W/dt,dt);topGuns(dt);vents(dt);}cue(s>LEVEL-200?'open':canyonAt(s).D>.4?'canyon':'open'); }
   topBattle(dt);
   G.shake=Math.max(0,G.shake-dt);G.shFl=Math.max(0,G.shFl-dt);if(G.labT>0)G.labT-=dt;if(G.dmg&&(G.dmg.t+=dt)>3.2&&h.alive)G.dmg=null;
   if(G.red>0){G.red=Math.max(0,G.red-dt);$('hurt').style.opacity=Math.min(1,G.red/.16);}                              // gone in a quarter of a second
@@ -1810,7 +1841,9 @@ function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio|
   // blurred shadows behind the HUD's letters cost 3 to 5 ms a frame on an Apple M2, as much as the whole scene, so they are sharp
   if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
   if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
-let turned=false;addEventListener('resize',()=>{layout();turned=true;});                                                 // a new size wipes the picture: while paused it is drawn once more
+// A phone turned in flight (from above): the ship's place is a share of the picture, so it now lands somewhere else.  Stop, and on the next step put it in the nearest free place.
+function sized(was){ if(G.top&&G.mode==='play'&&G.hero.alive&&(Math.abs(W-was[0])>1||Math.abs(H-was[1])>1)){G.placed=1;if(!G.paused)pause(true);} }
+let turned=false;addEventListener('resize',()=>{const was=[W,H];layout();sized(was);turned=true;});                                                 // a new size wipes the picture: while paused it is drawn once more
 
 let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
