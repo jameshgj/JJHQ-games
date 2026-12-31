@@ -17,3 +17,6 @@ next: sweep.
 
 c2 numbers: first death 3.67 s; Guard on returner 1: 10 (x 158..56), 2: 9 (160..55), 3: 8 (171..56), 4: 7; no guard 4 home;
 second Build instead of Guard: max 5; Build at every x 160..238: no guard 4 home, guard 1st..4th 10/9/8/7; 239..240 (feet at the water) 1.
+step 3 done: c2 installed (blueprint, demo, build, start_flat copy); sim 10 home 103.204 s, idle first death as above;
+masks and sketch looked at (reads as the mock-up; difference: a low snow roof over the shaft-to-burrow stretch, as Level 9).
+next: step 4, the sweep -> home-before-dark_after.{txt,json}

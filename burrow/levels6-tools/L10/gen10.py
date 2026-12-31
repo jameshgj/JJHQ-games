@@ -50,6 +50,7 @@ shapes = base + [top, rright, left1, wall, left2, hall,
     ice([190,440,286,460]),
     ice([100,580,200,600])]
 b['shapes'] = shapes
+b['labels']['water'] = [W + 20, 354]
 b['pin'] = {"x": P['pinx'], "y": 300}
 b['spawn'] = {"x": S, "y": 300, "dir": 1, "first": P['first'], "every": P['every']}
 b['burrow'] = {"x": S, "y": 300, "flip": False}
