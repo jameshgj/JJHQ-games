@@ -58,6 +58,7 @@ const LITTLE_COATS = [5, 8, 9], LITTLE = 0.8;
 // C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
 // coming out. Every row holds all nine, one of them twice and not side by side. A fixed table: the same lemming of the same level wears
 // the same coat every time. Coat 1 is assets/lem.webp; coat n is assets/lem_n.webp.
+// The first of each row is the one shown close up when the level opens: over the ten rows every coat comes first at least once.
 const COATS = [
     [5, 8, 1, 4, 9, 2, 3, 7, 6, 1],
     [4, 8, 2, 9, 5, 1, 6, 3, 2, 7],
@@ -66,8 +67,8 @@ const COATS = [
     [1, 9, 6, 5, 2, 8, 7, 5, 4, 3],
     [9, 6, 2, 4, 3, 1, 5, 6, 7, 8],
     [7, 8, 9, 3, 5, 6, 2, 1, 4, 7],
-    [4, 8, 1, 3, 9, 5, 6, 7, 8, 2],
-    [7, 3, 8, 1, 9, 6, 5, 4, 9, 2],
+    [2, 8, 1, 3, 9, 5, 6, 7, 8, 4],
+    [6, 3, 8, 1, 9, 7, 5, 4, 9, 2],
     [8, 6, 4, 2, 1, 3, 9, 5, 1, 7],
 ];
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be

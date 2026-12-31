@@ -464,3 +464,32 @@ worker owns.
   the sound mix measured: single sounds were measured when the board was made; the mix in play never was, and no chat can
   listen. The helper renders the first 40 s of Levels 1, 5 and 7 offline through the module's whole chain, measures
   loudness, peaks, pumping, hiss and clicks, and draws spectrograms for the coordinator to judge by eye.
+- 13:55, THE PICTURE OF LEVEL 6 JOINED (row P6 done; its chat ran 09:54 to 13:43 on the lead's model). C, the look the
+  other levels are judged against, is in `levels/up-and-over/` (`start.jpg` 388 KB, `door.webp`, three new fields in
+  `level.json`; the ground files untouched, byte for byte): misalignment 1.80 units at worst (limit 3), the level's own
+  solution ten home in 34.609 s as before, `check_packed` 62, three helpers that made none of it looked or checked. Its
+  chat also made D (no sun at all in the gap) and left the choice to the lead. The coordinator looked at
+  `burrow/playtests/2026-12-31-pictures/up-and-over-compare-C-D.jpg` and at the page shots: C STAYS. Why: D's gap is the
+  darkest blue in the picture, a dark block in an ice tray, which is how deadly water looks on Levels 7, 9 and 10, and
+  this gap is not deadly (critters stand in it and cannot climb out); C's white floor is the truth of it, and in play 80
+  of 100 read both as an open gap. C's one flaw, a small shadow at the left end of the gap's floor, is left. D's files
+  and its small change to the tool are kept in `burrow/playtests/2026-12-31-pictures/up-and-over-picture-D/` and
+  `handoff/critter-escape-picture-6-picture-D.diff`, not applied.
+- 13:55, COATS B JOINED (row KB done; chat on Opus, 11:22 to 13:44): rusty, golden and palebib passed by its Opus
+  checker; the six sheets are byte for byte those installed at 13:32. From its note, decided: the hands lowest in the dig
+  cells stay (as for the other coats); the scarf's tail sinking into the belly fur once a stride (all nine coats, seen
+  only in the near view) stays; and, its third point, coats 2 and 6 never opened a level while 4 and 7 opened two: two
+  cells of the coat table in `engine/view.js` are swapped (Level 8's first and last, Level 9's first and sixth), so over
+  the ten levels every coat is seen once in the close-up opening. The table's rule holds (all nine in a row, one twice,
+  not side by side) and no little one changes place.
+- 13:57, THE SOUND MIX MEASURED (Step 5s, Sonnet, 184,822 tokens; `out/soundmix/report.md`, `mix_sheet.jpg`): 40 s of
+  Levels 1, 5 and 7 as the page plays them, rendered through the module's whole chain. Loudness -21.0, -21.2, -20.5 LUFS,
+  true peak -6.2 dBFS at most, no sample at the ceiling, no clicks, no hiss (0.4 % over 4 kHz at most), no pumping (the
+  compressor only adds its fixed gain), the pause fades as SN5 says. ONE REAL FAULT: the board measured every effect at
+  the first instant of a new audio context, where short sounds come out quieter than they do a second later, and trimmed
+  them up to match; in play the button's click is therefore 8 dB louder than the board meant, build 3.7, speed 2.8, dig
+  2.6, slant 2.5, tunnel 2.0. The helper is now setting the style 3 trims again from warm measurements (numbers only, in
+  `engine/sound.js`). Left as they are, by the coordinator's decision: `out` and `job_dig` share the tune's notes and are
+  partly covered by it at some moments (the style is meant to sit in the tune); the overall level (quiet for a phone,
+  about 3 dB spare; the phone's own volume buttons answer that). The coordinator looked at the three spectrograms: the
+  tune, the faint wind and the strokes are as described; three short rests of the tune show as dips.
