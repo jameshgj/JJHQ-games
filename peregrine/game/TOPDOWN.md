@@ -54,4 +54,48 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 ## TB. The battles
 
-Added by the main chat before TD2 starts.
+The idea of level one: break a formation before it fires. A whole flight downed pays a chain, and its leader drops a capsule.
+
+True of every enemy:
+
+- TB1. Nose first. An enemy always points the way it is moving over the ground. Nothing slides backwards or sideways, and nothing hangs in the picture while the ground runs away under it. A craft may hover over one spot, facing up the canyon toward the ship: it then comes down the picture at the speed of the ground. (James on the 28 Dec build: enemies that "linger or move backwards" looked strange.)
+- TB2. Seen coming. An enemy from ahead is in the picture from the top edge. An enemy from behind or from the side is announced by a mark on that edge for a second before it comes in. Nothing appears in the middle of the picture.
+- TB3. It moves like a craft: it banks into turns, shows its underside in a pull-up or a flip, and takes at least 0.4 s to change direction. The 3D scout is used in four roles: drone (small, pale, no guns), scout, leader (a little larger, red trim) and heavy (nearly twice the size, dark, red lights).
+- TB4. It arrives, acts and leaves. None stays more than 8 s. One that leaves does so by turning away over a wall or by passing the ship, never by fading.
+- TB5. Hit shapes are generous: a bolt that passes within the craft's outline widened by a third counts. A hit flashes the craft. A kill is an explosion whose pieces fall behind with the ground.
+
+Their fire:
+
+- TB6. Bolts are bright green, drawn over everything else, and slow: no bolt reaches the ship's row less than 1.5 s after it was fired. Each is aimed at where the ship was when it was fired.
+- TB7. Every volley leaves a lane at least 26 m wide (two ships) inside the ship's box. In level one no more than 10 enemy bolts are in the picture at once.
+- TB8. A craft does not fire in its first 0.6 s in the picture, nor from nearer than 90 m.
+
+The moves. Each is a named pattern whose numbers the level script sets:
+
+- TB9.
+  - `ambush`: a flight hovering over the floor in a V or a line. It comes down the picture with the ground and fires one volley on the way.
+  - `pass`: a flight flying at the ship at 30 to 60 m/s over the ground, in a V, a line abreast or an echelon. It fires, and about 150 m from the ship's row half break left and half right, banking away over the walls.
+  - `snake`: five in line astern, weaving from wall to wall as they come.
+  - `diver`: one craft that flies at where the ship is, announced by a mark on the lane it will take.
+  - `overtake`: a craft comes in from the bottom edge beside the ship (announced), passes it, pulls a half loop with a roll about 220 m ahead, and comes back down at the ship, firing. This is the move James asked for on 28 Dec ("zoom past me then do a flip to come shoot me").
+  - `heavy`: the half-way enemy. Three announced passes (down one side, an overtake and flip, down the other side), with two scouts beside it on the first.
+
+What the player gets:
+
+- TB10. Shield first, then parts: enemy hits take shield cells, then hull points, as the 28 Dec game does, and the HUD says what was hit. The shield shows when it takes a hit.
+- TB11. A whole flight downed pays a chain bonus, shown small, and the leader's capsule. Capsules in level one: POWER UP, RAPID FIRE, SHIELD CELLS and REPAIR only. A capsule falls behind with the ground slowly enough to reach (it takes at least 2.5 s to cross the box), is taken by flying over it, and the HUD names it.
+- TB12. The level, in order:
+  1. 0 to 4 s: a quiet start, with one rock on the line of fire to show that the guns fire by themselves.
+  2. 4 to 12 s, the opener: three flights of drones in ambush. They do not fire.
+  3. 12 to 24 s, the build: passes that fire, a snake, and the first diver.
+  4. 24 to 34 s: the heavy.
+  5. 34 to 36 s: a rest, in a bend.
+  6. 36 to 50 s, combinations: flights that overlap, two overtakes, a pincer of two passes from the walls, and single-file snakes in the narrow part.
+  7. 50 to 55 s: a breather, with a REPAIR.
+  8. Then the skull, with the camera easing down to face it, in its three phases as built. The level ends when the skull breaks or the ship is lost.
+
+How hard, measured with the scripted thumbs over six seeds, as round 5 was:
+
+- TB13. A casual thumb downs 60 to 85% of the enemies before the skull, is hit 2 to 5 times, and reaches the skull in at least 5 flights of 6. A thumb that never moves is lost before the heavy. A skilled thumb downs 90% or more and is hit at most once. If the level's speed makes this impossible, the builder says so with the numbers and the main chat decides: the speed is not changed without that.
+
+Noted for James, not built: more kinds of enemy need new models (mock-up 16 is parked with the chase game); the other capsules (thrusters, barrier, escort, overdrive, full repair) are kept for later levels.

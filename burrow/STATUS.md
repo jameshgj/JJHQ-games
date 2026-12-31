@@ -2,7 +2,14 @@
 
 The one-page version is `BRIEF.md` in this folder. Read that first.
 
-Last updated: 2026-12-29
+Last updated: 2026-12-31, 01:15 (Pacific)
+
+## Now (31 Dec, 01:15 Pacific)
+
+- LIVE: the five-level preview is on the games site since 01:10 on 31 Dec (`main` 6981118, folder `critter-escape/`, a tile on the home page). James's private page has the same build (artifact version 1798707913-41f0; index sha256 starts e062af300349492b; machine folder `out/preview_next7`).
+- It is TAPS 2.4 with G6 and the builder mend. Tests and numbers: `PLAN-2.4.md` (log) and `playtests/2026-12-30-final24/`.
+- The game source in `game/` on this branch now matches the machine's (`/home/claude/work/critter/`).
+- Next: a small rules pass (list in `BRIEF.md`, paragraph `0-live24`), then levels 6 to 10 made fair by the every-start sweep and built; the nine coats (bake at 100 of 248 frames); levels 11 to 20. Waiting on James: his view of the fix build; slow time On or Off at the start.
 
 ## What it is
 

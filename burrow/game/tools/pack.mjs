@@ -34,6 +34,7 @@ function squeeze(bytes) {
   return Buffer.from(o).toString('base64');
 }
 
+const burrow = fs.existsSync(path.join(root, 'assets', 'burrow.json')) && fs.existsSync(path.join(root, 'assets', 'burrow.webp')) ? JSON.stringify(JSON.parse(read('assets', 'burrow.json'))) : 'null';
 const entry = [
   "import {startGame} from './engine/view.js';",
   ...names.map((n, k) => `import s${k} from './levels/${n}/demo.js';`),
@@ -56,7 +57,8 @@ const entry = [
   '};',
   // which level: level=name anywhere in the address, as on the served page; else the first
   'const asked = /[?&#]level=([\\w-]+)(?=$|[?&#])/.exec(location.href);',
-  'startGame(asked && names.includes(asked[1]) ? asked[1] : names[0], {levels: names, data});'
+  // B1: the burrow picture's measures, inlined (the picture itself is copied with the other assets)
+  'startGame(asked && names.includes(asked[1]) ? asked[1] : names[0], {levels: names, data, burrow: ' + burrow + '});'
 ].join('\n');
 
 const bundle = await build({stdin: {contents: entry, resolveDir: root, sourcefile: 'entry.js'}, bundle: true, format: 'iife', charset: 'utf8', write: false, logLevel: 'warning'});

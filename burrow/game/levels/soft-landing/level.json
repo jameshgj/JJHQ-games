@@ -6,7 +6,7 @@
   "pictureWidth": 1075,
   "seed": 1,
   "text": {
-    "kicker": "Lesson 3",
+    "kicker": "Level 3",
     "name": "Soft Landing",
     "title": "Critter Escape: Soft Landing",
     "label": "Soft Landing: a cutaway of snow over soil with small lemmings",
@@ -67,5 +67,10 @@
     "arch": 712.4,
     "cx": 171.4,
     "r": 9.8
+  },
+  "burrow": {
+    "x": 56,
+    "y": 360,
+    "flip": false
   }
 }

@@ -118,3 +118,72 @@ message to the same helper, or picked up from its folder. The tester is finishin
   All games and at 360x640 without; the button-and-width rules at the other two corners; random real taps 30 a level at 390
   with All games and 15 a level at 360 without; real-time checks again alone; clip sheets; `check_packed`.
   Tokens so far (finished helpers): about 2,290,000.
+- 21:45, FULL TEST DONE (Sonnet tester, 200,858 tokens; `out/messy/FINAL_24_DONE`) on the build of 19:50 (index sha256
+  ef05e1bcc37218a7): scenarios 517 of 517 at 390x844 with All games, 356 of 356 at 360x640 without, 268 of 268 at each of
+  the other two corners; random real taps 150 games at 390 (0 flagged after four test mends) and 75 at 360; real-time
+  checks alone 36 of 36; `check_packed` 37; all five levels won 10 of 10 by real taps at both sizes; "Show me" 10 of 10 on
+  all five. ONE REAL FAULT: on First Snow a Guard can be given to a lemming still left of the picture (x -11 at 390, x -5
+  at 360); it stands out of sight and holds the whole band there; two taps at the very edge or Start again clears it
+  (seed 30054 at 360; `out/messy/clips24/edge_guard_*.png`). Test changes judged and accepted by me: R1's new lines; the
+  fingertip in a guard's mark is not a lemming ring; a job taken inside a burst counts as taken; words a watched demo
+  showed count as said (now in TAPS W1); "too many lost" comes when the puff has ended (now in TAPS S5). I looked at the
+  clip sheets (guard mark, cards and pause bar, Turn Back slant, burrow close-ups): all right.
+- 21:47, G6 by the manager (a five-line mend, cheaper than a helper's start): a Guard is refused, and kept, within 24 units
+  of the level's sides, so never before a lemming is in the picture (`GUARD_EDGE` in `give()`); TAPS G6; six new rule
+  checks, five of which fail on the rules before (365 pass); ten sims 10 home with unchanged times. Files before:
+  `out/g6/`.
+- 21:52, fuzz on the G6 rules: stand-guard clean; level1 seed 1 has ONE FAILED GAME of 1000: "stays inside solid ground",
+  seed 100543 at 14.71 s, a walker at (31.7, 290). G6 only adds a refusal, so it changed which random games are played and
+  uncovered a fault already in the rules. Third fault of this family today, so by James's sheet it goes up a model: an
+  Opus builder (medium) has it (`out/rules5/`), with wide fuzz to follow (level1 on five seeds, the rest on two or three).
+- 21:54, DELIVERED to James's private page: the build that passed the full test, rebuilt byte for byte from the rules
+  before G6 (`out/preview_tested24`, same sha256 and folder digest as tested). Artifact version 1798696473-c2c4, 17 files
+  (new: assets/burrow.json, assets/burrow.webp; changed: index.html, Turn Back's start.jpg and door.webp). He is told of
+  the one known fault. NEXT: Opus mend, pack, the tester's regression run on that pack (edge scripts, seed 30054, full
+  scenarios at 390 with All games, random taps at both sizes), then the page again and the live site.
+  Tokens, finished helpers since his yes: about 2,490,000 (tester 201k added).
+- 22:31, server restart cut the Opus builder; resumed by message at 22:33 from its notes (nothing on disk lost).
+- 23:05, OPUS MEND DONE (`out/rules5/DONE`; 193,596 tokens after its resume, about 38 minutes of work before it).
+  FAULT A, real and older than today's work (shown on three versions of the rules): `build()` moved a builder to its next
+  place after looking for ground in one column only; beside a shaft it was put into a sliver of ground and stayed there
+  (First Snow, seed 100543). Mend at the root: `wayBlocked()` in `build()` looks at every column between the builder and
+  its new place (a bump low enough to step over does not stop it); `hasRoom()` in `stride()` checks all 17 rows before a
+  walker steps up on to a stair (a close relative its probe found). Probes: about 115,000 builds on ten levels, 4 ended in
+  ground and 26 went through a wall before, 0 and 0 after; 4 stairs in 21,000 are one piece shorter, none lost.
+  FAULT B, the fuzz's own check: "released guard walks the wrong way" (Hold the Line, seed 700744) credited a turn to a
+  builder that jumped sideways in the same step; check mended and shown to be as strong (it catches the same numbers when
+  the release rule is broken three ways). 9 new rule checks (374 pass; 5 fail on the rules before); ten sims unchanged;
+  27 fuzz runs of 1000 games (level1 on five seeds, the other live levels on three, the designed five on two): 0 failed.
+  TAPS R2 has the two new sentences. For the next pass, with the note of 19:47: a Build blocked at its very first piece is
+  still spent (R1 should cover Build).
+- 23:08, PACK `out/preview_next7`: index sha256 starts e062af300349492b; the other 16 files are byte-identical to the build on
+  James's page; `rules_fair` 374, five live sims 10 home, `check_packed` 37 of 37.
+- 23:10, REGRESSION TEST started alone on the machine (fresh Sonnet tester, medium; `out/messy/PROGRESS24B.md`, results in
+  `out/messy/final24b/`, verdict `out/messy/FINAL_24B_DONE`): the edge fault's own scripts and seed 30054; full scenarios at
+  390x844 with All games; random taps on the same seeds as before at both sizes plus new seeds; real-time checks alone;
+  `check_packed`; the five levels won by real taps at both sizes. Then: his page again, and the live site.
+  Tokens, finished helpers since his yes: about 2,690,000.
+- 01:05 on 31 Dec, REGRESSION TEST DONE (Sonnet tester, 175,627 tokens; `out/messy/FINAL_24B_DONE`) on the pack of 23:08
+  (e062af30): the edge fault is gone at both sizes (Guard refused below x 24 with "That is the edge of the level.", count
+  kept, taken at x 26.7; seed 30054 clean; picture looked at by me); scenarios 517 of 517 at 390x844 with All games; random
+  taps on the old seeds 150 and 75 games, 0 flagged; new seeds 50 + 50 games, 3 flags: two the test's (A7: "Keep playing"
+  rightly returns to a hopeless card that was already up; A3: a stale flag after Start again inside a burst), one REAL and
+  small, also on the earlier build: seed 40039, First Snow at 360x640: a Build given beside a lemming on its way to tunnel
+  lays a stair across its path, the tunnel is given back with its line, nothing is lost (next rules pass). Real-time
+  checks 36 of 36; `check_packed` 37; all five levels won 10 of 10 by real taps at both sizes; "Show me" 10 of 10.
+  Not run on this pack: scenarios at 360x640 (356 of 356 on the pack before; the page code is the same), G6 at the right side
+  through the page (the rule checks cover it).
+- 01:05, James's private page updated: artifact version 1798707913-41f0 (index.html only; the other 16 files unchanged).
+- 01:10, LIVE. `main` ae324d6 -> 6981118 by `git push` from the command line: `critter-escape/` (the 17 files of the tested
+  pack), one tile on the home page, cache `jjhq-games-v2026-12-31-462`. Before the push, against the live address served
+  locally: 21 tiles (20 before), tile right at 360, 390, 768, 1180 and 1440 with no overflow, start card shows Play, Show
+  me, All games; "All games" on the pause bar asks first ("Leave this game?") and Leave goes to the home page; from the
+  start card it goes at once; the only new console error is the game's blocked request for its web font. After the push:
+  the live game page and nine sampled files are byte-identical to the tested pack; the home page has the tile; `sw.js`
+  has the new cache name. `out/release/extra.mjs` brought up to 2.4 (it expected the pause bar's button to leave at once).
+- Tokens for the whole 2.4 job, finished helpers since his yes: about 3,060,000 (estimate at the start: 1,900,000). Where it
+  went over: the first rules build and its Opus check (571k), the tests (303k + 201k + 176k), the page (354k + 194k check),
+  two rounds of rule mends (342k + about 300k). Lesson for the next plan table: a rules change costs three times its build
+  (build, independent check, random play), and a helper's start alone is 85k.
+- The game source, test verdicts, clip sheets and check reports are on the studio branch (`burrow/game/`,
+  `burrow/playtests/2026-12-30-final24/`, `burrow/game/checks/`).

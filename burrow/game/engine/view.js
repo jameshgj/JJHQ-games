@@ -16,17 +16,28 @@ const SAY = {
   none: 'None of those left.', chosen: 'Chosen. Pick a job for it.', guard: 'Tap the guard again to send it walking.',
   guardsOnly: 'Only your guard is left. Tap it twice to send it home.'
 };
+// G5: a hand with its forefinger on the spot and a ring round the fingertip, on a 24 by 24 grid
+const HAND = 'M10 21.5C8.6 19.6 6 16.9 6 15.5c0-1.2 1.6-1.7 2.8-.4l1.2 1.3V7.5a1.7 1.7 0 0 1 3.4 0v5.2c3.3.5 5.8 1.1 5.8 3.4 0 2.4-.8 4-1.6 5.400z';
+const HAND_RING = 'M8 10.2a4.6 4.6 0 1 1 7.4 0';
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const word = (n) => NUMBER[n] ?? String(n);
 const Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
 // the page's own timers, in seconds. CHOSEN and SLOW do not run while the game is paused
 const CHOSEN_S = 6, SLOW_S = 2, SLOW = 0.5;
 const SPEEDS = [1, 2, 4];                  // P2
+const LINE_S = 4;                          // W1: how long a line stays, in seconds of watching
+const RISE_S = 0.4, RISE_BY = 31;          // B1: a lemming climbs out of the burrow for this long (game time), from a head's height down
+const BRIGHT_S = 3;                        // G5: a new guard's mark is bright for this long
+const MARK_W = 36, MARK_H = 22, HEAD = 36;        // G5: the mark's size on screen at zoom 1, and how far above the feet it ends (level units; a head is 30 up)
+const CHIP_S = 0.55;                       // X1
+const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
 const SLOW_KEY = 'critter.slowOn';
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
 const GUARD_PX = 12;          // G2: a chosen guard still counts as the one tapped with someone this much nearer standing on it
 const FILM = /[?&]film=1/.test(location.search), QA = /[?&#]qa=1(?![\w-])/.test(location.href);
+// A7: the way back to the games site shows only on the live site, or when the address asks for it
+const HOME = location.hostname.endsWith('github.io') || /[?&#]home=1(?![\w-])/.test(location.href);
 
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
@@ -75,8 +86,11 @@ export function startGame(levelName, opts = {}) {
     card: $('card'), cardText: $('cardText'), cardA: $('cardA'), cardB: $('cardB'), finish: $('finish'), ripple: $('ripple'), loading: $('loading'), talk: $('talk'),
     pauseBar: $('pauseBar'), slow: $('slowSwitch'), fast: $('fast')};
   const answers = [];       // T2: one entry for every tap on the level and every button press, kept across restarts and levels
+  const told = new Set();   // J1, W1: the jobs whose description has been shown in this visit
+  let line = '', lineAt = 0, saying = false;       // W1: the words on the line, when they were said, and whether the page is the one saying
+  const handPath = new Path2D(HAND), ringPath = new Path2D(HAND_RING);
   const IMG = {}, G = {};
-  let level, cells, script, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
+  let level, cells, script, burrow, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
   let fx = 0;                      // seconds of page time, for flashes and the ripple; with ?qa=1 only __qaStep moves it
   let modal = null;                // the card that is up and holds the game: 'start', 'leave' or 'watched'
   let ask = null, shown = '', nudgeUntil = 0, ripple = null;
@@ -101,7 +115,7 @@ export function startGame(levelName, opts = {}) {
   // top: the foot of the counters. tray: the head of the job tray, or of the card lying just above it. talk: the head of the hint line.
   function menus() {
     const chips = $('chips'), h = stage.clientHeight;
-    const low = UI.card.dataset.kind === 'stuck' || UI.card.dataset.kind === 'watching';
+    const low = lowCard(UI.card.dataset.kind);
     const bar = UI.pauseBar.hidden ? null : UI.pauseBar;
     return {h, w: stage.clientWidth, top: bar ? bar.offsetTop + bar.offsetHeight : chips.offsetTop + chips.offsetHeight, tray: low ? UI.card.offsetTop : UI.tray.offsetTop, talk: UI.talk.offsetTop};
   }
@@ -236,16 +250,31 @@ export function startGame(levelName, opts = {}) {
   // ---------------------------------------------------------------- what the rules report
 
   const ON = {
-    say: () => hud(),
-    spawn: ({lem}) => { lem.ph = Math.random(); },
+    // W1: of what the rules say by themselves, the line takes "Walking on." (G2) and the reason a job was handed back after
+    // all (R1, R3: a dig or tunnel that walked to its spot and could not start). The rest is put back to what the page had there
+    say: () => {
+      if (!saying) { if (G.say === 'Walking on.' || G.say === rules.REFUSAL.hard || G.say.endsWith(' is given back.')) { line = G.say; lineAt = G.clock; } G.say = lineNow(); }
+      hud();
+    },
+    spawn: ({lem}) => {
+      lem.ph = Math.random();
+      const at = level.burrow;       // B1: it climbs out of the hole if there is one to see, where it comes out
+      if (at && burrow && Math.abs(lem.x - at.x) < 16 && Math.abs(lem.y - at.y) < 8) lem.born = G.time;
+    },
+    hopeless: () => hud(),
+    digStopped: ({lem, why}) => {                    // X1: chips at the spot, and why
+      const face = lem.face && G.time - lem.face.t < 0.25 ? lem.face : {x: lem.x, y: lem.y - 3};
+      burst(face.x, face.y, why);
+      say(STOPPED[why] ?? STOPPED.hard);
+    },
     woodCleared: ({i, j}) => lctx.clearRect(i * PX - 1, j * PX - 1, PX + 2, PX + 2),
     dug: ({i0, j0, i1, j1, baked}) => {
       if (baked) { showBuilt(level.shaft.x0, j0 - 3, level.shaft.x1, j1 + 3); return; }
       if (!dirty) dirty = [i0, j0, i1, j1];
       else dirty = [Math.min(dirty[0], i0), Math.min(dirty[1], j0), Math.max(dirty[2], i1), Math.max(dirty[3], j1)];
     },
-    digging: ({lem, dt}) => { if (Math.random() < dt * 14) puff(lem.x, lem.y - 4, 1, chips(lem.x, lem.y), 50); },
-    tunnelling: ({lem, fx, dt}) => { if (Math.random() < dt * 12) puff(fx, lem.y - 10, 1, chips(fx, G.hasEarth ? lem.y - 10 : lem.y), 40); },
+    digging: ({lem, dt}) => { lem.face = {x: lem.x, y: lem.y, t: G.time}; if (Math.random() < dt * 14) puff(lem.x, lem.y - 4, 1, chips(lem.x, lem.y), 50); },
+    tunnelling: ({lem, fx, dt}) => { lem.face = {x: fx, y: lem.y - (lem.state === 'slant' ? 3 : 10), t: G.time}; if (Math.random() < dt * 12) puff(fx, lem.y - 10, 1, chips(fx, G.hasEarth ? lem.y - 10 : lem.y), 40); },
     shaftThrough: ({y}) => showBuilt(level.shaft.x0, y - 6, level.shaft.belowX1, y + 60),
     landed: ({lem, drop}) => { if (drop > 40) puff(lem.x, lem.y, 6, G.hasEarth ? chips(lem.x, lem.y + 2) : '245,248,255', 20); },
     step: drawStep,
@@ -255,16 +284,19 @@ export function startGame(levelName, opts = {}) {
       if (how === 'water') for (let k = 0; k < 3; k++) G.rings.push({x, y: level.waterRingY ?? waterTop(x, y), t: -k * 0.2});
     },
     released: ({lem, fell}) => { if (fell && G.chosen?.id === lem.id) unchoose(); },
-    passed: () => { if (!G.auto) say(Word(level.need) + ' are home. Bring the rest in, or tap Finish.'); },
+    passed: () => { if (!G.auto) say(Word(level.need) + ' are home. Bring the rest in.'); },          // S2
     guardsOnly: () => say(SAY.guardsOnly),
     stuck: () => {},                                        // the card follows G.stuck: see cardKind
     over: ({won}) => {
       G.job = null; G.chosen = null; G.tap = null; ask = null;
+      say('');
       if (G.auto) { G.auto = false; modal = 'watched'; hud(); return; }
       modal = null;
       const all = G.home === level.total, more = won && names.indexOf(wanted) < names.length - 1;
-      UI.endTitle.textContent = !won ? 'Not enough made it' : all ? 'All ' + word(level.total) + ' home!' : G.home + ' of ' + level.total + ' home.';
-      UI.endText.textContent = (G.endReason ?? '') + (won ? '' : (level.text.lostHint ?? ''));
+      // S4: a win is its heading alone; a loss is the rules' reason alone
+      UI.endTitle.textContent = !won ? '' : all ? 'All ' + word(level.total) + ' home!' : G.home + ' of ' + level.total + ' home.';
+      UI.endText.textContent = won ? '' : G.endReason ?? '';
+      UI.endTitle.hidden = !won; UI.endText.hidden = won;
       $('endNext').hidden = !more; $('endAgain').classList.toggle('quiet', more); $('endWatch').hidden = won;
       hud();
     }
@@ -291,7 +323,9 @@ export function startGame(levelName, opts = {}) {
     hctx.clearRect(0, 0, holes.width, holes.height);
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
-    Object.assign(G, {say: level.text.start, door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
+    line = ''; lineAt = 0;
+    Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], chips: 0, line: null}, bursts: []});
+    Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
       clock: 0, slowUntil: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, slowOn, idle: 0, looked: false});
     // T5: true while J6 is slowing time
@@ -302,7 +336,22 @@ export function startGame(levelName, opts = {}) {
     hud();
     if (running) { aim(0); paint(); }
   }
-  function say(t) { rules.say(G, t); }
+  function say(t) {
+    line = t; lineAt = G.clock;
+    saying = true; rules.say(G, t ? t : lineNow()); saying = false;
+  }
+  // W1: what the line holds now. Words go after LINE_S seconds of watching; G4's stays while only guards are left
+  function lineNow() {
+    if (line && G.clock - lineAt >= LINE_S - 1e-6) line = '';
+    if (line === SAY.guardsOnly && !G.guardsOnly) line = '';
+    return line || (G.guardsOnly && !G.over ? SAY.guardsOnly : '');
+  }
+  function ageLine() { const t = lineNow(); if (t !== G.say) { G.say = t; hud(); } }
+  // J1: a job's description, the first time it is taken in hand in a visit; after that nothing, and words about another job go
+  function jobWords(k) {
+    if (!told.has(k)) { told.add(k); say(tip(level, k)); }
+    else say('');
+  }
   function give(b, job) {
     const ok = rules.give(G, b, job);
     if (ok) G.given = {id: b.id, at: fx};
@@ -311,10 +360,14 @@ export function startGame(levelName, opts = {}) {
 
   // ---------------------------------------------------------------- cards
 
-  const cardKind = () => modal ?? (G.over ? 'end' : G.auto ? 'watching' : G.stuck ? 'stuck' : null);
+  const cardKind = () => modal ?? (G.over ? 'end' : G.auto ? 'watching' : G.hopeless ? 'hopeless' : G.stuck ? 'stuck' : null);       // S5 before S1
+  const lowCard = (kind) => kind === 'stuck' || kind === 'hopeless' || kind === 'watching';        // those that lie above the job bar
+  // A6: "Level N", from the level's own kicker
+  const levelNo = () => /Level \d+/.exec(level.text.kicker ?? '')?.[0] ?? 'Level ' + (names.indexOf(wanted) + 1);
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function cardWords(kind) {
-    if (kind === 'start') return {text: '<h2>' + esc(level.text.name) + '</h2><p>' + esc(level.text.start) + '</p><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play', b: 'Show me'};
+    if (kind === 'start') return {text: '<p class="no">' + esc(levelNo()) + '</p><h2>' + esc(level.text.name) + '</h2><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play', b: 'Show me'};
+    if (kind === 'hopeless') return {text: '<p class="big">' + esc(G.hopelessReason) + '</p>', a: 'Start again', b: 'Show me'};
     if (kind === 'stuck') return {text: '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again', b: 'Show me'};
     if (kind === 'leave') return {text: '<h2>Leave this game?</h2>', a: 'Leave', b: 'Keep playing'};
     if (kind === 'watching') return {text: '<p>Watching. Tap Play to try it yourself.</p>', a: 'Play'};
@@ -326,12 +379,12 @@ export function startGame(levelName, opts = {}) {
     if (!level || !G.lems) return;
     const kind = cardKind(), words = cardWords(kind), key = kind + (words?.text ?? '');
     G.card = kind ? {kind} : null;
-    const finish = !!G.passed && !G.over && !G.auto;
-    if (UI.finish.hidden === finish) UI.finish.hidden = !finish;
+    const finish = kind === 'stuck' && !!G.passed;       // S3: on the stuck card only, once the pass mark is reached
+    if (UI.finish.hidden === finish) { UI.finish.hidden = !finish; shown = ''; }
     const bar = G.paused && !modal && !G.over;
     if (UI.pauseBar.hidden === bar) UI.pauseBar.hidden = !bar;
     if (bar) { const top = ($('chips').offsetTop + $('chips').offsetHeight + 6) + 'px'; if (UI.pauseBar.style.top !== top) UI.pauseBar.style.top = top; }       // under the counters, which may wrap
-    if (bar) { const t = 'Slow time when I pick a job: ' + (G.slowOn ? 'On' : 'Off'); if (UI.slow.textContent !== t) { UI.slow.textContent = t; UI.slow.setAttribute('aria-pressed', String(G.slowOn)); } }
+    if (bar) { const t = 'Slow time: ' + (G.slowOn ? 'On' : 'Off'); if (UI.slow.textContent !== t) { UI.slow.textContent = t; UI.slow.setAttribute('aria-pressed', String(G.slowOn)); } }
     const speed = G.speed + '\u00d7';
     if (UI.fast.textContent !== speed) { UI.fast.textContent = speed; UI.fast.classList.toggle('on', G.speed > 1); UI.fast.setAttribute('aria-label', 'Speed ' + speed); }
     UI.pauseIcon.setAttribute('d', G.paused && !modal ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', G.paused && !modal ? 'Play' : 'Pause');
@@ -339,15 +392,16 @@ export function startGame(levelName, opts = {}) {
     UI.card.classList.toggle('nudge', nudge); UI.end.classList.toggle('nudge', nudge);
     if (key === shown) return;
     shown = key;
+    $('homeCard').hidden = !(HOME && kind === 'start');       // A7: of all the cards, only the start card has it
     UI.end.style.display = kind === 'end' ? 'grid' : 'none';
     if (words) {
       UI.card.dataset.kind = kind; UI.cardText.innerHTML = words.text;
       UI.cardA.textContent = words.a; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
-    UI.talk.style.visibility = modal === 'start' || modal === 'watched' ? 'hidden' : '';       // the card has the words
+    UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' ? 'hidden' : '';       // the card has the words
     // the hint line sits above whatever lies along the bottom
-    UI.talk.style.bottom = kind === 'stuck' || kind === 'watching' ? (stage.clientHeight - UI.card.offsetTop + 6) + 'px' : '';
+    UI.talk.style.bottom = lowCard(kind) ? (stage.clientHeight - UI.card.offsetTop + 6) + 'px' : '';
   }
   function nudge() { nudgeUntil = fx + 0.4; UI.card.classList.remove('nudge'); void UI.card.offsetWidth; }
   // T2: every tap and press leaves one entry, and the screen is brought up to date at once
@@ -356,7 +410,7 @@ export function startGame(levelName, opts = {}) {
   function cardButton(first) {
     const kind = cardKind(), id = first ? 'cardA' : 'cardB';
     if (kind === 'start') reset(first ? 'play' : 'auto');
-    else if (kind === 'stuck') reset(first ? 'play' : 'auto');
+    else if (kind === 'stuck' || kind === 'hopeless') reset(first ? 'play' : 'auto');
     else if (kind === 'watching') reset('play');
     else if (kind === 'watched') reset(first ? 'play' : 'auto');
     else if (kind === 'leave') {
@@ -365,28 +419,33 @@ export function startGame(levelName, opts = {}) {
     }
     answer('button', id);
   }
-  // A3: with a job given and the level not over, leaving asks first
-  function leaving(then) {
+  // A3: with a job given and the level not over, leaving asks first. A7: "All games" on the pause bar asks whatever has happened
+  function leaving(then, always) {
     if (modal === 'leave') { nudge(); return; }
-    if (!G.played || G.over || G.auto) { then(); return; }
+    if (!always && (!G.played || G.over || G.auto)) { then(); return; }
     ask = {then, paused: G.paused}; modal = 'leave'; G.paused = true;
+  }
+
+  // A7, T6: up one folder to the games home page, in the top window. With ?qa=1 the page only notes where it would have gone
+  function goHome() {
+    const to = new URL('../', location.href).href;
+    if (QA) { G.wentHome = to; return; }
+    try { window.top.location.href = to; } catch { location.href = to; }
   }
 
   // ---------------------------------------------------------------- jobs and lemmings (TAPS.md J, L, G)
 
   const inPlay = (b) => !!b && b.alive && b.state !== 'dead' && b.state !== 'exit';
   const chosenOne = () => G.chosen && G.lems.find((b) => b.id === G.chosen.id);
-  // what the line goes back to when nothing is chosen or in hand
-  const idleLine = () => G.guardsOnly ? SAY.guardsOnly : G.job ? tip(level, G.job) : G.passed ? G.home + ' home.' : level.text.start;
   function unchoose() {
     if (!G.chosen) return;
     G.chosen = null; G.sel = -1; G.no = null;
-    if (G.say === SAY.chosen || G.say === SAY.guard) say(idleLine());
+    if (line === SAY.chosen || line === SAY.guard) say('');
   }
   function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; say(line); }
   function expire() { if (G.chosen && (G.clock - G.chosen.at >= CHOSEN_S || !inPlay(chosenOne()))) unchoose(); }
   // a job has been given: the choice is over, the clock is back to normal if it was the one in hand, and the one that got it flashes
-  function given(b, job) { G.played = true; G.chosen = null; G.sel = b.id; if (!G.job || G.job === job) G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
+  function given(b, job) { if (line && line !== tip(level, job)) say(''); G.played = true; G.chosen = null; G.sel = b.id; if (!G.job || G.job === job) G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
 
   function hud() {
     if (!G.lems) return;
@@ -396,6 +455,7 @@ export function startGame(levelName, opts = {}) {
     const s = Math.floor(G.time);
     UI.time.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
     for (const k of JOB_KEYS) { UI.n[k].textContent = G.counts[k]; UI.jobs[k].classList.toggle('sel', G.job === k); UI.jobs[k].classList.toggle('none', G.counts[k] <= 0); }
+    G.say = lineNow();
     if (UI.hint.textContent !== G.say) UI.hint.textContent = G.say;
     sync();
   }
@@ -414,7 +474,7 @@ export function startGame(levelName, opts = {}) {
     }
     if (G.counts[k] <= 0) { G.job = null; G.slowUntil = 0; say(SAY.none); answer('noneLeft', k); return; }      // J4
     if (G.job === k) mark(UI.jobs[k], 'pulse', 0.4);                            // J2: it stays in hand
-    G.job = k; G.slowUntil = G.clock + SLOW_S; say(tip(level, k)); answer('inHand', k);      // J1, J3, J6
+    G.job = k; G.slowUntil = G.clock + SLOW_S; jobWords(k); answer('inHand', k);      // J1, J3, J6
   }
 
   // a tap on the level, at (px, py) on the screen
@@ -423,13 +483,20 @@ export function startGame(levelName, opts = {}) {
     if (G.auto) { showRipple(px, py); nudge(); answer('ignored'); return; }      // A2
     expire();
     const [x, y] = levelPoint(px, py), v = G.view, unit = v.dpr / v.z, reach = Math.max(20, 30 * unit);
-    const near = G.lems.filter((b) => b.alive && b.state !== 'dead').map((b) => [Math.hypot(b.x - x, (b.y - 14) - y), b])
+    const marked = markAt(px, py);                                                       // G5: a tap on a guard's mark is a tap on that guard
+    const near = marked ? [[0, marked]] : G.lems.filter((b) => b.alive && b.state !== 'dead').map((b) => [Math.hypot(b.x - x, (b.y - 14) - y), b])
       .filter(([d]) => d <= reach).sort((a, b) => a[0] - b[0]);
     if (!near.length) { showRipple(px, py); unchoose(); answer('empty'); return; }        // L6
     const [d0, first] = near[0], c = chosenOne();
     // G2
     if (c && c.state === 'guard' && near.some(([d, b]) => b === c && d <= d0 + GUARD_PX * unit)) {
       if (rules.release(G, c)) { G.chosen = null; G.sel = c.id; G.flash = {id: c.id, at: fx}; answer('release', c.id); return; }
+    }
+    // G1: a tap that lands on a guard goes to the guard, whatever is in hand. Only a glider for a guard without one is given
+    const guard = near.find(([d, b]) => b.state === 'guard' && d <= d0 + GUARD_PX * unit)?.[1];
+    if (guard) {
+      if (G.job === 'glide' && !guard.glide && give(guard, 'glide')) { given(guard, 'glide'); if (G.counts.glide <= 0) G.job = null; answer('give', guard.id); return; }
+      choose(guard, SAY.guard); answer('guardChosen', guard.id); return;
     }
     if (G.job) {
       for (const [d, b] of near) {                                               // L1: give() changes nothing when it says no
@@ -438,14 +505,23 @@ export function startGame(levelName, opts = {}) {
         if (give(b, job)) { given(b, job); if (G.counts[job] <= 0) G.job = null; answer('give', b.id); return; }
       }
       give(first, G.job);                                                        // L2: for the reason the nearest one cannot
-      if (first.state === 'guard') { choose(first, SAY.guard); answer('guardChosen', first.id); }       // G1: its own line, and no "no"
-      else { G.no = {id: first.id, at: fx}; say(G.refusal.text); answer('refuse', first.id); }
+      G.no = {id: first.id, at: fx}; say(G.refusal.text); answer('refuse', first.id);
       return;
     }
     if (first.state === 'exit') { say(rules.REFUSAL.leaving); G.no = {id: first.id, at: fx}; answer('refuse', first.id); return; }      // L5
     if (c === first) { unchoose(); G.flash = {id: first.id, at: fx}; answer('letGo', first.id); return; }               // L4
-    if (first.state === 'guard') { choose(first, SAY.guard); answer('guardChosen', first.id); }
-    else { choose(first, SAY.chosen); answer('choose', first.id); }                                                     // L3
+    choose(first, SAY.chosen); answer('choose', first.id);                                                              // L3
+  }
+
+  // the guard whose mark, as last drawn, is under the screen point (px, py); the nearest if two marks overlap
+  function markAt(px, py) {
+    const pad = 3;
+    let best = null, near = 1e9;
+    for (const m of G.drawn.guardMarks) {
+      const b = G.lems.find((l) => l.id === m.id && l.alive && l.state === 'guard'), d = Math.hypot(px - m.x - m.w / 2, py - m.y - m.h / 2);
+      if (b && px >= m.x - pad && px <= m.x + m.w + pad && py >= m.y - pad && py <= m.y + m.h + pad && d < near) { best = b; near = d; }
+    }
+    return best;
   }
 
   function showRipple(px, py) {
@@ -484,13 +560,36 @@ export function startGame(levelName, opts = {}) {
     if (!G.lems) return;
     fx += dt;
     if (!G.paused) G.clock += dt;
-    autoplay(); step(dt); expire(); waiting(dt);
+    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine();
+  }
+  // G5: when each guard became one
+  function ageGuards() { for (const b of G.lems) if (b.state !== 'guard') b.guardAt = undefined; else b.guardAt ??= G.clock; }
+  // X1. What the chips are made of: stone where the nearest hard cell is earth, ice where it is not, snow at the edge of the level
+  function chipColours(x, y, why) {
+    if (why === 'edge') return ['#ffffff', 'rgba(70,100,150,.95)'];
+    let best = 1e9, stone = false;
+    for (let j = Math.max(0, Math.floor(y) - 24); j <= Math.min(LH - 1, Math.floor(y) + 12); j++)
+      for (let i = Math.max(0, Math.floor(x) - 14); i <= Math.min(LW - 1, Math.floor(x) + 14); i++) {
+        const c = j * LW + i, d = (i - x) * (i - x) + (j - y) * (j - y);
+        if (G.grid.hard[c] && G.grid.solid[c] && d < best) { best = d; stone = G.grid.earth[c] === 1; }
+      }
+    return stone ? ['#cdb9a0', 'rgba(64,44,28,.95)'] : ['#bfe6ff', 'rgba(20,80,140,.95)'];
+  }
+  function burst(x, y, why) {
+    const bits = [];
+    for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.02 + 0.96 * (i + Math.random() * 0.8) / 14), v = 50 + Math.random() * 60; bits.push({vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 1.8 + Math.random() * 1.8, rot: Math.random() * 6.3}); }
+    G.bursts.push({x, y, t: 0, col: chipColours(x, y, why), bits});
+  }
+  function moveBursts(dt) {
+    if (G.paused || !G.bursts.length) return;
+    for (const c of G.bursts) c.t += dt;
+    G.bursts = G.bursts.filter((c) => c.t < CHIP_S - 1e-6);
   }
   // P3: once a visit, someone sitting and watching them walk is told about the speed button
   function waiting(dt) {
     if (waited || G.paused || G.over || G.auto || modal) return;
     G.idle += dt;
-    if (G.idle < IDLE_S - 1e-6 || G.speed !== 1 || G.stuck || G.guardsOnly || !G.lems.some((b) => b.alive)) return;
+    if (G.idle < IDLE_S - 1e-6 || G.speed !== 1 || G.stuck || G.hopeless || G.guardsOnly || !G.lems.some((b) => b.alive)) return;
     waited = true; say(WAITING); mark(UI.fast, 'nag', 6);
   }
   // where the camera is now
@@ -539,7 +638,7 @@ export function startGame(levelName, opts = {}) {
   // those out and not yet home, most wanted first: the one just given a job, then the furthest along (lowest down, then nearest the door), then guards
   function action() {
     const given = G.given && fx - G.given.at < 4 ? G.given.id : -1;
-    const wanted = (b) => G.chosen?.id === b.id || ((G.stuck || G.guardsOnly) && b.state === 'guard');       // one the player may need to tap now
+    const wanted = (b) => G.chosen?.id === b.id || ((G.stuck || G.hopeless || G.guardsOnly) && b.state === 'guard');       // one the player may need to tap now
     const rank = (b) => wanted(b) ? 4e4 : b.id === given ? 3e4 : (b.state === 'guard' ? 0 : 2e4) + b.y - Math.abs(b.x - level.door.x) / 1000;
     return G.lems.filter((b) => b.alive && b.state !== 'dead').sort((a, b) => rank(b) - rank(a));
   }
@@ -561,14 +660,15 @@ export function startGame(levelName, opts = {}) {
   // While you are playing and have not dragged or pinched lately, the view keeps the lemmings out from under the menus.
   function follow(dt) {
     // while paused the view holds still to be aimed at, unless the pause bar is on top of one of them
-    if (G.auto || (G.paused && (modal || G.looked || !underBar())) || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
+    if ((G.auto && !G.paused) || (G.paused && (modal || G.looked || !underBar())) || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
     if (!G.paused) G.looked = false;
     const list = action();
     if (!list.length) return;
     const {dpr, fit} = G.view, z = fit * G.camTo.z, [x0, y0] = inside(G.camTo.x, G.camTo.y, z, dpr);
     G.camTo.x = x0; G.camTo.y = y0;
     const [x, y] = frameOn(list, x0, y0, z, dpr);
-    glideTo(x, y, dt, (G.job ? 110 : 190) * Math.max(1, G.speed), z / dpr);
+    if (G.paused) { G.camTo.x = x; G.camTo.y = y; }       // P4: nothing is moving to be aimed at, and it has a second to get them out
+    else glideTo(x, y, dt, (G.job ? 110 : 190) * Math.max(1, G.speed), z / dpr);
   }
 
   // The hint line fades nearly away when a lemming is under it.
@@ -587,10 +687,69 @@ export function startGame(levelName, opts = {}) {
     const y1 = G.view.y0 + canvas.height / z, iw = IMG.start.naturalWidth, ih = IMG.start.naturalHeight;
     if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
     if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
-    ctx.drawImage(IMG.start, 0, 0, LW, LH); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
+    const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], chips: G.bursts.length, line: null};
+    ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
     drawDoor();
     for (const b of G.lems.filter((b) => b.alive).sort((a, b) => a.lane - b.lane)) drawLemming(b);
     drawEffects();
+    drawBursts();
+    for (const b of G.lems.filter((b) => b.alive && b.state === 'guard').sort((a, b) => (G.chosen?.id === a.id) - (G.chosen?.id === b.id))) drawMark(b);
+    drawn.line = G.say && UI.talk.style.visibility !== 'hidden' ? G.say : null;
+  }
+
+  // a box in level units as screen pixels (T7)
+  function onScreen(x, y, w, h) { const [sx, sy] = toScreen(x, y), r = canvas.getBoundingClientRect(), k = G.view.z / G.view.dpr; return {x: sx + r.left, y: sy + r.top, w: w * k, h: h * k}; }
+
+  // B1: the hole the band climbs out of, under the lemmings; mirrored for a band that sets off to the left
+  function drawBurrow() {
+    const at = level.burrow, B = burrow;
+    if (!at || !B) return null;
+    const {w, h, ax, ay} = B.meta;
+    ctx.save(); ctx.translate(at.x, at.y); if (at.flip) ctx.scale(-1, 1); ctx.drawImage(B.pic, -ax, -ay, w, h); ctx.restore();
+    return onScreen(at.x - (at.flip ? w - ax : ax), at.y - ay, w, h);
+  }
+
+  // G5: the walking arrow at a chosen guard's feet, and the mark above its head
+  function drawMark(b) {
+    const {z, dpr, fit} = G.view, yy = b.y - b.lane * 1.5, chosen = G.chosen?.id === b.id;
+    if (chosen) {
+      const d = b.sent ?? b.dir, x0 = b.x + d * 14.5, x1 = b.x + d * 27, y = yy - 1;
+      const shape = () => { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.moveTo(x1 - d * 5.5, y - 5); ctx.lineTo(x1, y); ctx.lineTo(x1 - d * 5.5, y + 5); ctx.stroke(); };
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 5.4; shape();
+      ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 2.8; shape();
+      G.drawn.arrow = b.id;
+    }
+    const bright = chosen || G.guardsOnly || G.stuck || G.hopeless || G.clock - (b.guardAt ?? G.clock) < BRIGHT_S - 1e-6;
+    // on screen a steady size, a little bigger when zoomed in
+    const grow = Math.min(1.35, Math.max(1, Math.sqrt(z / dpr / Math.max(fit / dpr, 0.01)))), w = MARK_W * grow, h = MARK_H * grow;
+    const [sx, sy] = toScreen(b.x, yy - HEAD), x = sx - w / 2, y = sy - h;
+    const beat = bright && !still.matches ? 0.5 - 0.5 * Math.cos(fx * Math.PI * 2 / 1.4) : 0;        // a slow pulse
+    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = bright ? 1 : 0.34;
+    const pill = (m) => { ctx.beginPath(); const r = (h + 2 * m) / 2; ctx.moveTo(x - m + r, y - m); ctx.arc(x + w + m - r, y - m + r, r, -Math.PI / 2, Math.PI / 2); ctx.arc(x - m + r, y - m + r, r, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); };
+    if (bright) { pill(1.5 + 3 * beat); ctx.strokeStyle = 'rgba(244,193,82,' + (0.9 - 0.6 * beat).toFixed(2) + ')'; ctx.lineWidth = 2; ctx.stroke(); }
+    pill(0); ctx.fillStyle = 'rgba(20,16,12,.84)'; ctx.fill(); ctx.strokeStyle = bright ? '#F4C152' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.save(); ctx.translate(x + 2.5 * grow, y + 1.5 * grow); ctx.scale(0.79 * grow, 0.79 * grow);
+    ctx.fillStyle = '#fff'; ctx.fill(handPath); ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(ringPath); ctx.restore();
+    ctx.fillStyle = '#fff'; ctx.font = '700 ' + (12.5 * grow).toFixed(1) + 'px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('\u00d72', x + 19.5 * grow, y + h / 2 + 0.5);
+    ctx.restore();
+    const r = canvas.getBoundingClientRect();
+    G.drawn.guardMarks.push({id: b.id, bright, x: x + r.left, y: y + r.top, w, h});
+  }
+
+  function drawBursts() {
+    for (const c of G.bursts) {
+      const u = c.t / CHIP_S;
+      ctx.save(); ctx.globalAlpha = 1 - smooth(0.6, 1, u); ctx.fillStyle = c.col[0]; ctx.strokeStyle = c.col[1]; ctx.lineWidth = 0.9;
+      for (const p of c.bits) {
+        const x = c.x + p.vx * c.t, y = c.y + p.vy * c.t + 150 * c.t * c.t;
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) { const a = p.rot + c.t * 7 + k * 2.1, r = p.r * (k ? 1 : 1.5); ctx[k ? 'lineTo' : 'moveTo'](x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   function drawDoor() {
@@ -661,17 +820,25 @@ export function startGame(levelName, opts = {}) {
         xx += (W.x - xx) * e; yy += (W.y - yy) * e; sc *= 1 + (W.s - 1) * e; inside = q > 0.62; fade = inside ? 1 - (q - 0.62) / 0.38 : 1; bob = -Math.abs(Math.sin(u * 14)) * 0.8 * (1 - e);
       }
     } else f = FRAME.fall;
-    if (b.state !== 'fall' && b.state !== 'dead' && !inside) { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * fade).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(xx + 1.5, yy + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); }
+    // B1: for its first moments it rises out of the burrow, cut off at the rim
+    const age = b.born === undefined ? 1e9 : G.time - b.born, rising = age < RISE_S - 1e-6 && b.state !== 'dead';
+    if (rising) G.drawn.rising.push(b.id);
+    if (b.state !== 'fall' && b.state !== 'dead' && !inside && !rising) { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * fade).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(xx + 1.5, yy + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); }
     const no = G.no && G.no.id === b.id && fx - G.no.at < 0.7 ? fx - G.no.at : -1;
     if (no >= 0 && no < 0.45 && !still.matches) xx += Math.sin(no * 42) * 2.6 * (1 - no / 0.45);
-    ringsOf(b, yy, no);
+    ringsOf(b, yy, no);              // a tap on one still climbing out is answered like any other
     ctx.save(); ctx.globalAlpha = Math.max(0, fade);
     if (inside) clipToDoorway();                                   // past the sill
+    if (rising) {
+      const rim = level.burrow.y - burrow.meta.ay + burrow.meta.rimY;
+      ctx.beginPath(); ctx.rect(xx - 40, rim - 90, 80, 90); ctx.clip();
+      bob += RISE_BY * (1 - smooth(0, RISE_S, age));
+    }
     ctx.translate(xx, yy + bob); ctx.rotate(rot); ctx.scale(face * sc, sc);
     ctx.drawImage(IMG.lem, (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
-    if (b.state === 'guard' || b.state === 'build') drawBadge(b, yy);
+    if (b.state === 'build') drawBadge(b, yy);          // a guard carries its own mark (G5), drawn over everyone
     else if (b.state === 'walk' && b.aim) drawAim(b, yy);
-    if (G.chosen?.id === b.id) { const t = yy - (b.state === 'guard' ? 50 : 41); ctx.fillStyle = '#F4C152'; ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - 4.5, t - 6); ctx.lineTo(b.x + 4.5, t - 6); ctx.lineTo(b.x, t); ctx.closePath(); ctx.stroke(); ctx.fill(); }
+    if (G.chosen?.id === b.id && b.state !== 'guard') { const t = yy - 41; ctx.fillStyle = '#F4C152'; ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - 4.5, t - 6); ctx.lineTo(b.x + 4.5, t - 6); ctx.lineTo(b.x, t); ctx.closePath(); ctx.stroke(); ctx.fill(); }
   }
 
   function ring(x, y, r, col, width) { ctx.strokeStyle = col; ctx.lineWidth = width; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.33, 0, 0, 7); ctx.stroke(); }
@@ -689,15 +856,15 @@ export function startGame(levelName, opts = {}) {
     const t = yy - 38;
     ctx.fillStyle = 'rgba(20,16,12,.82)'; ctx.beginPath(); ctx.arc(b.x, t, 5.2, 0, 7); ctx.fill();
     ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 0.9; ctx.beginPath();
-    if (b.aim.job === 'build') { ctx.moveTo(b.x - 2.6, t + 2); ctx.lineTo(b.x - 0.9, t + 2); ctx.lineTo(b.x - 0.9, t); ctx.lineTo(b.x + 0.9, t); ctx.lineTo(b.x + 0.9, t - 2); ctx.lineTo(b.x + 2.6, t - 2); }
+    if (b.aim.job === 'tunnel') { const d = b.aim.dir; ctx.moveTo(b.x - 2.8 * d, t); ctx.lineTo(b.x + 2.8 * d, t); ctx.moveTo(b.x + 0.6 * d, t - 2.2); ctx.lineTo(b.x + 2.8 * d, t); ctx.lineTo(b.x + 0.6 * d, t + 2.2); }
+    else if (b.aim.job === 'build') { ctx.moveTo(b.x - 2.6, t + 2); ctx.lineTo(b.x - 0.9, t + 2); ctx.lineTo(b.x - 0.9, t); ctx.lineTo(b.x + 0.9, t); ctx.lineTo(b.x + 0.9, t - 2); ctx.lineTo(b.x + 2.6, t - 2); }
     else { ctx.moveTo(b.x, t - 2.8); ctx.lineTo(b.x, t + 2.8); ctx.moveTo(b.x - 2.2, t + 0.6); ctx.lineTo(b.x, t + 2.8); ctx.lineTo(b.x + 2.2, t + 0.6); }
     ctx.stroke();
   }
 
   function drawBadge(b, yy) {
     ctx.fillStyle = 'rgba(20,16,12,.82)'; ctx.beginPath(); ctx.arc(b.x, yy - 38, 5.2, 0, 7); ctx.fill(); ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 0.9; ctx.beginPath();
-    if (b.state === 'guard') { ctx.arc(b.x, yy - 38, 2.9, 0, 7); ctx.moveTo(b.x - 1.6, yy - 38); ctx.lineTo(b.x + 1.6, yy - 38); }
-    else { ctx.moveTo(b.x - 2.6, yy - 36); ctx.lineTo(b.x - 0.9, yy - 36); ctx.lineTo(b.x - 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 40); ctx.lineTo(b.x + 2.6, yy - 40); }
+    ctx.moveTo(b.x - 2.6, yy - 36); ctx.lineTo(b.x - 0.9, yy - 36); ctx.lineTo(b.x - 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 38); ctx.lineTo(b.x + 0.9, yy - 40); ctx.lineTo(b.x + 2.6, yy - 40);
     ctx.stroke();
   }
 
@@ -749,7 +916,7 @@ export function startGame(levelName, opts = {}) {
       if (onButton) {
         const r = UI.jobs[T.button].getBoundingClientRect();
         px = r.left - s.left + r.width / 2; py = r.top - s.top + r.height / 2; down = t > TAP_AT.press;
-        if (down && !T.pressed) { T.pressed = true; G.job = T.job; say(tip(level, T.job)); hud(); }
+        if (down && !T.pressed) { T.pressed = true; G.job = T.job; jobWords(T.job); hud(); }
       } else {
         [px, py] = toScreen(b.x, b.y - 14); down = t > TAP_AT.again;
         if (T.release) {
@@ -823,7 +990,8 @@ export function startGame(levelName, opts = {}) {
     stage.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) mark(b, 'pressed', 0.2); if (b && QA) paint(); }, true);
     // P3 counts from the last time the screen was touched
     window.addEventListener('pointerdown', () => { if (G.lems) G.idle = 0; }, true);
-    press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; } });
+    // P4: a look around from before the pause does not hold the view under the bar; one taken while paused does
+    press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; if (G.paused) G.camHold = 0; } });
     press('resume', () => { if (!modal && !G.over) G.paused = false; });
     press('slowSwitch', () => {
       slowOn = G.slowOn = !G.slowOn;
@@ -841,13 +1009,26 @@ export function startGame(levelName, opts = {}) {
     press('again', () => { if (modal === 'start') nudge(); else leaving(() => reset('play')); });
     press('endAgain', () => reset('play'));
     press('endWatch', () => reset('auto'));
+    // A7: at once from the start and end cards; from the pause bar it always asks first, with A3's card
+    if (HOME) { stage.classList.add('home'); $('homePause').hidden = false; $('homeEnd').hidden = false; }
+    press('homeCard', goHome);
+    press('homePause', () => leaving(goHome, true));
+    press('homeEnd', goHome);
     press('endNext', () => { const name = names[names.indexOf(wanted) + 1]; if (name) go(name); });
-    press('finish', () => { if (!modal && !G.over && !G.auto) rules.finish(G); });
+    press('finish', () => { if (!modal && !G.over && !G.auto && G.passed && G.stuck) rules.finish(G); });
     UI.cardA.addEventListener('click', () => { if (G.lems) cardButton(true); });
     UI.cardB.addEventListener('click', () => { if (G.lems) cardButton(false); });
   }
 
   // ---------------------------------------------------------------- start
+
+  // B1: the burrow's picture and its measures. If either cannot be had the page draws no hole
+  async function readBurrow() {
+    try {
+      const meta = opts.data ? opts.burrow : await (await fetchOk('assets/burrow.json')).json();
+      return meta ? {meta, pic: await load('assets/burrow.webp')} : null;
+    } catch { return null; }
+  }
 
   // Everything one level needs, read before anything on screen is touched.
   async function read(name) {
@@ -856,19 +1037,20 @@ export function startGame(levelName, opts = {}) {
     const demoAt = '../' + dir + 'demo.js';       // held in a name so that the packer's bundler does not sweep every level's demo in
     // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
     const painted = level.shaft || level.stair?.picture;
-    const [pictures, cells, script, sample] = await Promise.all([
+    const [pictures, cells, script, sample, hole] = await Promise.all([
       // the door tiles: the level's own, named by doorPicture.src and kept in its folder, else the shared ones
       Promise.all([dir + 'start.jpg', 'assets/lem.webp', level.doorPicture?.src ? dir + level.doorPicture.src : 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
       packed ? packed.cells : fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
       packed ? packed.script : import(demoAt).then((m) => m.default),
-      packed?.sample ? load(packed.sample) : null
+      packed?.sample ? load(packed.sample) : null,
+      level.burrow ? readBurrow() : null
     ]);
-    return {level, cells, script, pictures, sample};
+    return {level, cells, script, pictures, sample, burrow: hole};
   }
 
   function setUp(got) {
     for (const c of [layer, holes, scratch]) if (c) c.width = c.height = 0;       // LD2: the old level's canvases are given back first
-    ({level, cells, script} = got);
+    ({level, cells, script, burrow} = got);
     LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
     const sill = level.door.y - 2;
     doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};

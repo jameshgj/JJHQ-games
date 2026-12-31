@@ -1,0 +1,383 @@
+# Briefs for the small rules pass and levels 6 to 10 (written by the manager, 31 Dec 2026). Plan table:
+# /home/claude/studio/burrow/PLAN-LEVELS-6-10.md. Each helper gets its own step, word for word, plus the common rules.
+
+## Common rules (every helper)
+Work only on this machine; no network, no git push, no other agents. No interim messages: one report at the end. Keep a
+PROGRESS.md in your step's folder (done, in hand, next), updated after each step, and write DONE at the end. Save a copy of
+each file before you change it into your folder's `before/`. Long runs: `setsid nohup ... &`, to log files, at most two
+at a time, looked at no more often than every 5 minutes. A background job (`out/coats/bake.py`, nice 19) is rendering;
+leave it alone. Near 250,000 tokens: stop starting new things, write what is done and not done, report. Never claim a
+check you did not run.
+
+## Step 1 (Sonnet, high): rules pass 2.5. Folder `/home/claude/work/out/rules6/`
+Files you may edit: `engine/rules.js`, `tests/rules_fair.mjs`, `tests/fuzz_rules.mjs` (all in `/home/claude/work/critter/`).
+Not: `index.html`, `engine/view.js`, `levels/`, `tools/`, `TAPS.md`.
+The spec is `TAPS.md` 2.5; read R1 to R6 and G6 only. Three changes, each marked "(2.5)":
+1. R1 for Build. A Build that could lay no piece from where the lemming stands is refused and NOT spent, with a new refusal
+   line "No room to build here." (no room under the roof, ground in the way of its first piece, or the side of the level).
+   A Build that first walks to its spot ("It is on its way to build.") and finds it cannot lay a piece there is given back,
+   the way a dig that never reached its spot is. Known cases: First Snow, a Build to a right-walker at x 231 to 236 on the
+   top gallery lays nothing (`/home/claude/work/out/check1/boxfine.mjs` prints them as "steps 0"); beside thin walls
+   since the mend of 30 Dec (`wayBlocked()`; notes in `/home/claude/work/out/rules5/PROGRESS.md`).
+2. R3, a stair across the way. A lemming on its way to tunnel, dig or build keeps its job when a stair is laid across its
+   way and it can still get to its place: a stair is a floor. Its job is given back only if it can truly no longer get
+   there. The case found: First Snow, random-tap seed 40039 at 360x640: a Build given to lemming 7 (x 270.0, going right)
+   cancels the pending tunnel of lemming 2 beside it (x 271.3, going left) with "It never reached the wall, so the tunnel
+   is given back."; lemming 2 then turns, walks up the new stair to x 276, turns again and goes on left without its job.
+   The tester's trace and script: `/home/claude/work/out/messy/final24b/r40039.out`, `probe2_taps.mjs` (that is a browser
+   test; rebuild the situation in Node from its numbers). Say what the right behaviour is at each moment and make the
+   rules do it; if the builder itself is what turns the walker (a builder blocks like a guard), say so and keep that.
+3. R5, the end reason. When a lost level ends, `endReason` gives the count as it ended: "Too many lost. 8 needed, only 6
+   home." `hopelessReason` (the card during play) stays as it is ("only 7 left").
+For each: checks in `tests/rules_fair.mjs` that fail on the rules as they are and pass after (374 pass now and must
+still). Add to `tests/fuzz_rules.mjs`: a Build that was spent laid at least one piece; a pending job is never given back
+while its lemming could still walk to its place (if you can state it soundly; if not, say why).
+Then: the ten sims must give ten home (`for l in dig-down stand-guard soft-landing turn-back level1 up-and-over
+hold-the-line two-ways-down long-way-round home-before-dark; do node tests/sim.mjs $l | tail -1; done`; times now 78.809,
+70.366, 50.292, 58.182, 87.947, 34.609, 36.309, 83.909, 77.846, 97.438: say which change and why);
+`node tests/sweep.mjs` for turn-back and stand-guard as in `/home/claude/work/out/rules4/sweep_*.txt` (same outcomes);
+fuzz, 1000 games each, on seeds NOT used before: every level on seeds 13 and 59, level1 also on 211 and 977. Every failure
+is replayed and treated the same way (real fault: mend at the root with a check; the check's own fault: prove it).
+Report: what each change does (function names), the checks added, every number above, what you chose where the spec was
+silent, what you did not run.
+
+## Step 2 (Sonnet, high): levels made fair by the every-start sweep. Two helpers side by side.
+Helper A: `up-and-over` (Level 6), `hold-the-line` (Level 7), `two-ways-down` (Level 8); folder `/home/claude/work/out/levels6/A/`.
+Helper B: `long-way-round` (Level 9), `home-before-dark` (Level 10); folder `/home/claude/work/out/levels6/B/`.
+You may edit ONLY your own levels' folders under `/home/claude/work/critter/levels/<name>/` (`blueprint.json`, `demo.js`,
+and what `tools/blueprint.py` builds from them: `level.json`, `mask.bin`, `mask.png`). Not the rules, the page, the tests or
+the tools (if a tool needs a change, stop and tell me what and why). The rules are final for this job.
+Background. James owns the game and plays it with his children on a phone. He approved these five levels from mock-ups
+(`/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`, `49_levels_9_and_10.jpg`: look at yours first), so the idea and
+the overall shape of each level stay; what changes is whatever makes a level unfair. His words on fairness: he does not
+like levels where not all the animals can be rescued; on an earlier level a job he gave at a sensible place "stopped
+digging before he gets to the end" and that level had to be rebuilt so the job works from every sensible start. How Turn
+Back was made fair, as a worked example: `/home/claude/work/out/levels4/` (its PROGRESS notes and sweep tables) and
+`levels/turn-back/blueprint.json` beside `/home/claude/work/out/levels4/turn-back.before_render/`.
+The judge is `tests/sweep.mjs` (read its header): `node tests/sweep.mjs --level <name> --all --spare --json <file>`. It
+moves each of the solution's job taps to every place and direction a walker reaches. A level is FAIR when every row is one
+of: all home; pass; refused (the job is kept, with the rule's words); stuck with a way back (a spare of that job that
+wins from somewhere, or the solution's own tap still wins); or lost ONLY where the danger is plain in the picture AND the
+tap was clearly not the sensible one (a dig straight above open water, a guard set right at a cliff's lip). Not fair, and
+to be designed out: (1) a tap a few units either side of the sensible place that loses lemmings or the level; (2) a
+Guard that turns the band back into a deadly fall or water (found before on Hold the Line, Long Way Round, Home Before
+Dark: three killed by a fall); (3) a Slant, Tunnel or Dig a little off its place that opens into water (drownings were
+found on these levels); (4) stuck with no way back from a sensible-looking tap; (5) the band appearing in mid-air or
+falling far as it comes out: the way in is a burrow hole on the ground, so add `"burrow": {"x":..,"y":..,"flip":false}`
+to the blueprint at the spawn (as on `levels/dig-down/blueprint.json`) and make sure the spawn stands on ground.
+Ways to make a level fair without changing its idea: widen the place where the key job works; move or shrink a pool; put
+ice or stone (which refuse a dig and keep the job) where a dig must not go; add a ledge so a turned band does not fall to
+its death; give one spare of the key job; shorten a drop below the deadly height (175 units; a fall of 150 or more is
+drawn as a hard landing). Keep each level a step harder than the one before; Level 10 is the hardest of the ten but still
+one a ten-year-old solves in a few tries. The pass mark stays 8 of 10 and all ten must be reachable.
+For each level, in order: sweep it as it is on today's rules (save the table as `<name>_before.txt`); list its unfair rows;
+reshape; rebuild with `python3 tools/blueprint.py` (see how the other levels are built; `mask.png` shows the result);
+make `demo.js` win with ten home (`node tests/sim.mjs <name>`); sweep again (`<name>_after.txt`) until fair; then
+`node tests/solve.mjs` for the level if it supports it (no cheaper solution that skips the level's idea), and fuzz 1000
+games on seeds 13 and 59 (`node tests/fuzz_rules.mjs --level <name> --games 1000 --seed 13`): 0 failed games.
+Report, per level: what was unfair (rows), what you changed in the shape and why, the before and after counts of sweep
+rows by outcome, the solution's jobs and time, the longest fall, fuzz numbers, and anything still not fair with your reason.
+Give me a small picture of each final mask beside the old one (`<name>_masks.png`) so I can see the shape was kept.
+
+## Step 4 (Sonnet, medium): the page for ten levels and the 2.5 page lines. Folder `/home/claude/work/out/p25/`
+You may edit `index.html`, `engine/view.js`, `tools/pack.mjs` (in `/home/claude/work/critter/`). Not the rules, levels or tests.
+Spec: `TAPS.md` 2.5 (everything marked "(2.5)" outside the R rules, plus A6, B1, G5, W1). The page as it is passed every
+check of 2.4; keep all of that behaviour. Changes:
+1. Ten levels. The level list (arrows in the top bar, "Level N" kickers, the end card's next level) runs dig-down,
+   stand-guard, soft-landing, turn-back, level1 (First Snow, "Level 5"), up-and-over, hold-the-line, two-ways-down,
+   long-way-round, home-before-dark. `tools/pack.mjs` packs all ten (it packs five now). The five new levels do not have
+   their final pictures yet (another helper is still reshaping them and a third will render them): make the pack work
+   with whatever picture file a level has, and tell me exactly which files each level folder must hold for the pack
+   (names, sizes) so the art helper can deliver them. Each new level gets a burrow hole (`level.burrow`) like the first four.
+2. S1 with G4 (2.5): while only guards are left out, the stuck card says G4's words in place of its own and the line is
+   hidden while the card is up.
+3. G5: the guard's badge is sized to its text, so "×2" never touches the edge whatever font the phone uses (the page
+   asks for the Inter web font, which is blocked on James's private page, where a wider fallback is used). Keep the mark's
+   look; measure the text.
+4. A lemming on its way to a job (pending) keeps its mark while a stair is dropping it (the rules builder read in
+   `view.js` that the mark is not drawn then; confirm, and draw it).
+5. R5 through the page: a lost level's end card shows the rules' end reason, which now reads "... only 6 home."; the card
+   during play is unchanged. R1: the page shows "No room to build here." and the given-back lines as they come (check).
+Prove each with your own script on a packed build at 390x844 and 360x640 (how builds are served and driven:
+`tests/lib/`, `/home/claude/work/out/p24/check4.mjs`, `check5.mjs`; `?qa=1` stops the clock, `window.__qaStep(seconds)`
+moves it, `window.__demo` is the game state). Pack to `/home/claude/work/out/preview_ten` (never to `preview_next7` or
+`preview_tested24`). `node tests/check_packed.mjs` must still pass on the five old levels. Give me a contact sheet
+`sheet.jpg` of: the level arrows reaching Level 10, the stuck card with G4's words, the badge at both sizes with a wide
+fallback font, and a lost level's end card. Report what changed (function names), each proof, what you did not run.
+
+## Step 5 (Sonnet, medium): the tests brought to 2.5 and ten levels (part 1; the full run is step 7). Folder `/home/claude/work/out/messy/`
+You are the independent tester: checks are written from `TAPS.md` (now 2.5) alone, never from the page's code. The suite:
+`tests/scenarios.mjs`, `tests/messy_taps.mjs`, `tests/lib/messy_*.mjs`, `tests/check_packed.mjs`, `tests/phone_qa.mjs`; how
+it is run: `tests/README.md`, `out/messy/TESTS_READY_24`, and the two verdicts of the last build `out/messy/FINAL_24_DONE`,
+`FINAL_24B_DONE` (they list every command and every mend made to the tests). You may edit only files under `tests/`.
+FIRST, before anything else: start the coat render in the background and leave it running while you work:
+`cd /home/claude/work/out/coats && (setsid nohup nice -n 19 python3 bake.py >> bake.log 2>&1 &)`; it skips frames already
+made and writes its state to `out/coats/PROGRESS.md`. If it is not running when you finish, say so in your report.
+Bring every check to 2.5 (search TAPS.md for "(2.5)" and read the Changes entry for 2.5):
+1. R5: a lost level's end reason gives the final count ("... only 6 home."); the card during play keeps "only 7 left"
+   (`tests/scenarios.mjs` near line 974 expects the old words).
+2. R1 for Build: a Build with no room is refused with "No room to build here." and the count does not drop; a Build that
+   walked to its spot and cannot lay is given back with its line (W1 lists the given-back lines).
+3. S1 with G4: while only guards are left out, the stuck card says G4's words in place of its own and the line is hidden
+   while the card is up (so the two never say the same thing twice).
+4. G5: "×2" never touches the badge's edge, whatever font the phone falls back to (measure it with the web font blocked).
+5. A lemming on its way to a job keeps its mark while a stair is dropping it.
+6. A6: ten levels, "Level 1" to "Level 10" in the order A6 gives; the arrows and the end card's "Next level" reach Level 10
+   and stop there; a level name too long for the top bar wraps and is never cut off (check all ten names at 390x844 and
+   360x640).
+7. For each of the ten levels: "Show me" ends with ten home; the level can be won with ten home by real taps (job button,
+   then the lemming), driven from that level's own `levels/<name>/demo.js`; where `level.burrow` is set the hole is drawn
+   and the lemmings climb out of it (B1), and nobody appears in mid-air.
+8. `tests/check_packed.mjs` knows five levels: make it take the level list from the build, so it checks ten (the page
+   builder's copy `out/p25/check_packed_ten.mjs` shows one way). `tests/messy_taps.mjs`: random play on all ten.
+The build to try your checks on is `/home/claude/work/out/preview_ten` (ten levels; the five new ones still have flat
+stand-in pictures, and two designers are still reshaping their ground, so a new level's own solution may change under
+you: write nothing that depends on a new level's shape, only on its `demo.js` and `level.json` as you find them at run
+time). Do one shake-down pass at 390x844 only, to find faults in your own checks; do not do the full run. Judge every
+failure from its trace: the page's fault (tell me, with evidence) or the check's (mend it).
+Finish: `out/messy/TESTS_READY_25` with the exact commands for the full run (scenarios at 390x844 with `--home` and at
+360x640 without; random taps 20 a level at 390x844 with `--home` and 10 a level at 360x640 without, on new seeds; the
+real-time checks alone; clips of the five new levels and of the 2.5 changes; `check_packed`; the ten real-tap wins at both
+sizes), what has never been run, and how long each takes. Report: checks added or reworded (count), anything in the page
+you believe is wrong, what you did not do.
+
+## Step 6 (Opus, medium): independent check of the 2.5 rules, the five new levels and the 2.5 page. Folder `/home/claude/work/out/check3/`
+TWO ROUNDS. Round 1 (now): A (rules), B for Levels 6, 7 and 8 only, C (page). Levels 9 and 10 are being reshaped while you
+work: leave them alone in round 1. Round 2 (I will send you a message when they are final): B for Levels 9 and 10.
+Since this brief was first written the rules gained one more 2.5 sentence, at the end of R1: stair pieces alone are nothing to
+dig (`bite`, `endsAtStair`, `inBox`, `breakThrough`, `giveTunnel`, `begin`, `giveDig`, `whyNoBite`; before:
+`/home/claude/work/out/rules7/before/`; its builder's choices: ground must come within about a second's work of the first
+stair piece for a job to be taken, so a Tunnel or Slant close to the bank end of a bridge still cuts those last pieces).
+`node tests/rules_fair.mjs` now gives 480. And the page gained the nine coats (TAPS C1; `COATS`, `coatOf`, `loadCoats` in
+`engine/view.js`): in part C also check that every band shows all nine coats and that a lemming keeps its coat.
+You did not see any of it being made. Run things yourself; trust no report. Edit nothing under `/home/claude/work/critter/`
+(scratch in your folder). No interim messages; one report at the end. Aim under 250,000 tokens: spend them on the levels.
+Read: `TAPS.md` (2.5): the "(2.5)" sentences, R1 to R6, G6, A6, S1, G4, G5; the helpers' reports are summarised in
+`/home/claude/studio/burrow/PLAN-LEVELS-6-10.md` (the log at the end): read it as claims to test, not as facts.
+A. RULES (a third of your effort at most). The 2.5 changes in `engine/rules.js` (before: `/home/claude/work/out/rules6/before/`):
+   R1 for Build (`roomToBuild`, `nextPiece`, `giveBuild`, `begin`), R3 a stair across a pending job (`stillReaches`, `walk`,
+   `begin`), R5 the end reason (`checkEnd`). `node tests/rules_fair.mjs` gives 430 passes and the fuzz is clean on four
+   seeds: do not repeat those; write your own probes for what they may miss (a Build refused that could have laid a piece,
+   or taken that lays none; a pending job kept by a lemming that then never arrives; a job given back twice or not at all;
+   the builder's choice that a lemming drowning on its way to a job gives the job back).
+B. LEVELS (most of your effort): `up-and-over` (6), `hold-the-line` (7), `two-ways-down` (8), `long-way-round` (9),
+   `home-before-dark` (10) in `levels/`. The standard they were reshaped to is in `/home/claude/work/out/plan610/BRIEFS.md`,
+   section "Step 2" (read the paragraph that begins "The judge is"). For each level say FAIR or NOT, with the rows or
+   games that show it. Use `tests/sweep.mjs --all --spare` yourself, then go beyond it: jobs the solution does not use,
+   a second and third misplaced job, both directions, early and late taps, the timing windows the designers mention, a
+   guard released at the wrong moment. Look for: a sensible tap that loses the level or lemmings with no warning in the
+   picture; stuck with no way back; any way to win that skips the level's idea cheaply; the band in mid-air or falling as
+   it comes out (each level has `level.burrow` at its spawn); a level easier than the one before it. Claims to test: Level 6
+   "an extra Build on the far side can leave 7 home; a third Build rescues it"; Level 7 "the last Build just past the far lip
+   (about x 373) leaves nobody home with no rescue", "can be won by two Builds and no Guard", "the drop is no longer deadly:
+   an ice shelf 22 units down catches whoever falls in and the spare Build gets them out"; Level 8 "24 lost rows remain, all
+   the first Dig straight above the deep cave (x 389 to 445), kept as the level's plain danger"; and whatever the log says
+   of Levels 9 and 10. The mock-ups James approved: `/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`,
+   `49_levels_9_and_10.jpg`; the old shapes: `/home/claude/work/out/levels6/A/before/`, `B/before/`. Say where a level
+   has lost the idea he approved.
+   Levels 9 and 10 keep a deadly shaft on purpose (the mock-ups say "deadly drop"): judge them by points a to e of the
+   section "Step 2b" below, not by point (2) of Step 2, and re-measure a to e yourself.
+C. PAGE (briefly; it has its own proofs, 83 of 83, and the tester's 709 checks): drive `/home/claude/work/out/preview_ten`
+   (ten levels, flat stand-in pictures for the new five) with your own script at 390x844 and 360x640 (how: `tests/lib/`,
+   `/home/claude/work/out/p25/check25.mjs`; `?qa=1` stops the clock, `window.__qaStep(s)` moves it, `window.__demo` is the
+   state): win Level 7 and Level 10 by real taps (job button, then lemming); lose a level and read the end card ("... only N
+   home."); the stuck card when only a guard is left (G4's words once, the line hidden); a Build with no room ("No room to
+   build here.", count kept); the arrows and "Next level" up to Level 10; every level name whole in the top bar.
+Report: A, B (per level), C: PASS or MISS with numbered faults, each with the script or rows that show it and the spec
+sentence or fairness point it breaks; matters of taste separately; what you did not run.
+
+## Step 3 (Sonnet, medium): pictures for Levels 6 to 10. Folder `/home/claude/work/out/art6/`
+You may write only: `levels/<name>/start.jpg`, `start_flat.jpg`, `door.webp` (and `level.json`'s `doorPicture` and
+`pictureWidth` fields if the render tool sets them) for `up-and-over`, `hold-the-line`, `two-ways-down`, `long-way-round`,
+`home-before-dark`; nothing else under `/home/claude/work/critter/`. The ground (`mask.bin`, `blueprint.json`) is final:
+do not change it; if a picture cannot be made to fit the ground, stop and tell me.
+How the first five were made: `tools/render_level.py` (path-traced; read its usage), the last art helper's notes and
+scripts in `/home/claude/work/out/levels4/` (PROGRESS.md, `align.py`, `full.sh`, the Turn Back run) and
+`/home/claude/work/out/burrow/`. Textures and sky are already on this machine; there is no network. What the page needs
+per level (from the page builder): `start.jpg` 1075 by 2329 (width must equal `pictureWidth`); `door.webp` 430 by 214
+(two 215 by 214 tiles, ajar and open) when `level.json` has `doorPicture.src` (`render_level.py --tiles` writes both).
+The burrow hole is drawn by the page, not painted in. Renders are slow: run one at a time, detached (`setsid nohup`), and
+look in no more often than every 10 minutes. FIRST: if `/home/claude/work/out/coats/PROGRESS.md` does not say all 248 frames
+are done and no `bake.py` is running, start it: `cd /home/claude/work/out/coats && (setsid nohup nice -n 19 python3 bake.py
+>> bake.log 2>&1 &)`.
+For each level: render; measure how well the picture lines up with the ground (`align.py`; worst misalignment must be
+under 3 units; Turn Back's was 2.24); look at the picture yourself at phone size (390 wide) for: ice that reads as ice and
+not as blue streaks (a note from Turn Back), water that reads as water, stone as stone, the door visible, nothing that
+looks like ground where there is none or the other way round. Level 7's shaft has an ice shelf near its top with the
+shaft still open below it: it must read as a sheet of ice across a crevasse.
+PICTURE WEIGHT. The page carries every level's picture, and ten levels would make it about 9 MB. Save each `start.jpg` as a
+progressive JPEG of at most 400 KB, at the highest quality that fits, and check the snow for banding at phone size. Then
+write re-encoded COPIES of the five older levels' `start.jpg` (and `levels/level1/built.jpg`) at the same setting into
+`/home/claude/work/out/art6/reencoded/<name>/` (do not touch the originals), with a sheet `reencoded.jpg` of matching
+crops at full size, old beside new (snow gradient, ice edge, soil detail), so I can decide.
+Give me `sheet.jpg`: the five new pictures side by side at phone size, each with its ground overlaid at half strength
+beside it. Report per level: render time, misalignment, file sizes, anything that does not read right.
+
+## Step 4b (Sonnet, medium; the page builder of step 4, resumed): the nine coats. Folder `/home/claude/work/out/p25/coats/`
+Spec: `TAPS.md` C1 (2.5). The sheets are ready: `/home/claude/work/out/coats/sheets/lem_1_asnow.webp` (the game's present
+`assets/lem.webp`, byte for byte) to `lem_9_brown.webp`, each 2048 by 1280, 8 cells across, 256 by 320 a cell, 31 frames in
+the same cells as the game's sheet (`/home/claude/work/out/coats/FRAMES.md`). A check picture of six poses in each coat:
+`/home/claude/work/out/coats/coats_check.jpg`. You may edit `index.html`, `engine/view.js`, `tools/pack.mjs`, and add files
+under `assets/`. Not the rules, levels or tests.
+Build C1: copy sheets 2 to 9 into `assets/` (sheet 1 stays `assets/lem.webp`); the pack carries them; each lemming's coat
+comes from its id and the level's place in the list by a fixed table (write the table so that in ten lemmings all nine
+coats appear and no two neighbours in the order of coming out wear the same coat); every pose is drawn from that lemming's
+coat; the eight extra sheets load after the first level is playable and a lemming whose sheet has not arrived is drawn in
+coat 1; `G.drawn.coats`. Weight: the eight sheets add about 1.9 MB; try WebP quality 80 and keep it if you cannot see the
+difference at twice phone size (tell me the sizes either way).
+Prove at 390x844 and 360x640 on a pack to `/home/claude/work/out/preview_ten`: all nine coats on screen in each of the ten
+levels; a lemming keeps its coat through walk, guard, dig, fall, glide, build and going home; the same coats on a second
+play and in "Show me"; with the eight sheets blocked the game plays in coat 1 with no blank lemming and no error; time to
+playable with and without the coats (the same within noise). `node tests/check_packed.mjs` still passes. Sheet for me:
+`coats.jpg`, one frame of each of three levels in play at phone size with the band out, plus one zoomed.
+
+## Step 2b (Sonnet, high): Levels 9 and 10 get their deadly drop back. Folder `/home/claude/work/out/levels6/B2/`
+Levels: `long-way-round` (Level 9) and `home-before-dark` (Level 10). You may edit only those two level folders
+(`blueprint.json`, `demo.js`, and what `tools/blueprint.py` builds). Not the rules, the page, the tests or the tools.
+What happened. A designer (helper B) made these two levels fairer yesterday; its notes, scripts and tables are in
+`/home/claude/work/out/levels6/B/` (PROGRESS.md, `edit9.py`, `edit10.py`, the sweep tables, `before/` with the old level
+files, `long-way-round_masks.png` and `home-before-dark_masks.png` with old and new side by side). Most of what it did is
+good and stays (Level 9: the ice step at the far bank, the ice shelf under the pool's near lip, the wider door room, the
+burrow; Level 10: ice flush across the far bank and the lower right chamber, the staggered dig floors, the burrow). One
+thing does not stay: on both levels it replaced the long deadly shaft on the left with a shallow hollow and an ice ramp
+back out, because a misplaced Guard sent three lemmings to their death. With the hollow the Guard does nothing at all and
+the level's idea is gone. James approved these levels from a mock-up that says "deadly drop"
+(`/home/claude/studio/burrow/mocks/49_levels_9_and_10.jpg`) and asked for a game "difficult like lemmings". So the shaft
+goes back, deadly, as in the old shape (`B/before/`), and the Guard matters again.
+What FAIR means for a deadly drop (this replaces point (2) of the Step 2 standard for these two levels; the rest of that
+standard stands: read the paragraph that begins "The judge is" in the Step 2 section):
+ a. The danger is plain in the picture: an open shaft, its lip in full view.
+ b. Nobody can die before the player can act: with no taps at all, no lemming is lost in the first 3.5 seconds after the
+    first one comes out. If the water ahead is nearer than that, move the burrow.
+ c. The right move has a wide window. A Guard given to the first lemming coming back holds everyone: ten home. Given to the
+    second: nine home, the level still passes. To the third: eight home, still passes. Only later than that is the level
+    lost. And the tap works on that lemming anywhere along its walk back, to within 24 units of the lip.
+ d. A wrong first Guard can be answered: a Guard set in front of the band (before the water) turns it towards the shaft;
+    the second Guard, given to the first lemming coming back, must still save at least eight.
+ e. No other way to lose lemmings to the shaft than walking into it: no dig, tunnel, slant or build a few units off its
+    sensible place may open a way into the shaft or the water.
+The rules changed once more since helper B worked: stair pieces alone are nothing to dig (TAPS.md R1, the sentence that
+begins "Stair pieces alone"), so a Dig, Tunnel or Slant given on a bridge over water is refused and kept. Helper B's
+"cutting the stair" rows over water are gone with that. Where ground lies under a stair's foot a dig is still taken:
+look at helper B's note on the stretch near the foot of the stair (about x 150 to 215) and put ice there if a dig would
+open into the pool.
+For each level: restore the shaft; sweep (`node tests/sweep.mjs --level <name> --all --spare --json <file>`); measure a
+to e with your own short scripts (state the numbers: seconds to the first death with no taps; home counts for a Guard on
+the first, second, third and fourth lemming coming back and the stretch of ground where each tap works; the seconds the
+player has; the answer to a wrong first Guard); `node tests/sim.mjs <name>` must give ten home; `node tests/solve.mjs`:
+say whether any win with ten home skips the Guard (it should not; if one does, say how); fuzz 1000 games on seeds 13,
+59, 17 and 71: 0 failed. Give me `<name>_masks.png`: the old shape, helper B's, and yours, side by side.
+Report per level: what you changed, the sweep rows by outcome (before = helper B's version on today's rules; after =
+yours), the numbers for a to e, the solution and its time, the longest safe fall, the fuzz, and every row still lost with
+your reason for calling it plain danger or not. Finish one level before starting the other.
+
+## Mock-ups "cuter" (Sonnet, medium). Folder `/home/claude/work/out/cuter/`
+James, who owns the game, played the live five-level preview on 31 Dec and wrote: "Looks good anything you can do to make
+it cuter ?" His standing rule: cheap, light mock-ups of several really different ideas first; nothing is built into the
+game until he has picked. So this job makes PICTURES ONLY. Do not edit anything under `/home/claude/work/critter/`.
+The lemming is our own: an upright storybook lemming with real fur, path-traced. How its sprites are made:
+`/home/claude/work/out/coats/FRAMES.md` (the exact render settings and the frame list), `/home/claude/work/out/coats/bake.py`
+and `frames.py` (how the generator is called for each coat and pose; follow the path to the generator from there), the
+nine finished coat sheets `/home/claude/work/out/coats/sheets/lem_1_asnow.webp` to `lem_9_brown.webp` (2048 by 1280, 8
+cells across, 256 by 320 a cell) and six poses of each in `/home/claude/work/out/coats/coats_check.jpg`. Level pictures to
+set things on: `/home/claude/work/critter/levels/dig-down/start.jpg`, `levels/level1/start.jpg` (1075 by 2329; the page
+draws a sprite cell 55 by 68.75 level units on a level 480 units wide, feet at 0.86 of the cell's height). The game's
+cards look like `/home/claude/work/out/p25/sheet.jpg` (dark rounded card, amber button).
+Four mock-ups, each ONE portrait picture about 1080 wide that reads on a phone, with a short title at the top
+("A  Winter woollies", ...) and no other words except tiny labels where needed:
+ A. WINTER WOOLLIES. Tiny knitted bobble hats and scarves, a different colour for each lemming. Model them in the
+    generator's scene as simply as will look real at game size (a knitted cap with a pom-pom, a scarf with two tails; wool
+    that reads as wool, not plastic), render three or four lemmings in different coats, front pose and one walk pose, then
+    show them (1) large, and (2) at game size as a band of ten walking on a level picture.
+ B. LITTLE ONES. No new renders: from the finished sheets, a band of ten on a level picture in which three are pups drawn at
+    about 78 per cent size and one at 90, feet on the same ground line. Show the band at game size and enlarged twice.
+ C. ROUNDER. The generator has a cuteness setting (`CUTE=1.0` today). Render the front pose and one walk pose of coat 1 at
+    today's setting and at two stronger ones (find what the setting does; choose two steps that are clearly different but
+    still the same animal: bigger head and eyes, shorter limbs). Show the three side by side, large, and at game size.
+ D. HAPPY MOMENTS. From existing frames (walk, front, wave, land): (1) a four-step strip at the red door: arrives, hops,
+    turns and waves, goes in; (2) the end card of a won level with a row of ten small lemmings in their coats waving above
+    "Every one is home."; (3) a guard with the other lemmings looking at it. Composite only.
+Renders are slow and the machine is busy with other jobs: render at the sprite settings, few frames, one at a time,
+detached (`setsid nohup`), `nice -n 10`, and look in no more often than every 5 minutes. If the generator cannot do a
+thing (say it has no cuteness setting that changes the shape), say so and show the nearest honest thing; never paint
+over a render by hand to fake a result. Save `A_woollies.jpg`, `B_little_ones.jpg`, `C_rounder.jpg`, `D_happy_moments.jpg`
+in your folder, each under 900 KB. Report: what each picture shows, how each was made (render or composite), what it
+would cost to put into the game (new frames to render for nine coats, page work), and what you could not do.
+
+## Sound board (Sonnet, medium). Folder `/home/claude/work/out/sound/`
+James, 31 Dec 08:06, asked whether he wants sound: "Yes it cannot be silent we talked about that" ("original sound" has
+been on the agreed Version 1 list since 28 Dec; the game has none yet). His standing rule: cheap, really different
+variations first, agreed before anything is built in. So this job makes a SOUND BOARD he can listen to on his phone and
+pick from. Do not edit anything under `/home/claude/work/critter/`. Nobody here can hear: you measure, he judges by ear.
+How this studio has made sound before (read for method, not to copy its sounds):
+`/home/claude/studio/peregrine/SOUND.md` (recipes for WebAudio effects as a table; notes on phone speakers) and
+`/home/claude/studio/toolkit/audio/music_sketch.py` (original loops from a written score, with checks).
+The game: small upright lemmings in real fur walk through snow and soil; the player gives them jobs; children play it.
+The sound must be cute, soft and never tiring. Everything is ORIGINAL: no tune or sound that quotes an existing one.
+DELIVER one self-contained page `/home/claude/work/out/sound/board/index.html` (portrait, for a phone; works in iPhone
+Safari; all sound made in WebAudio at run time, no audio files, no network, under 1 MB; nothing sounds before the first
+tap) built on one small module `sound.js` (inlined in the page and also saved beside it) that the game can adopt later
+unchanged: `Sound.unlock()` (first tap), `Sound.play(event, {id, pan})`, `Sound.music(name or null, {layer})`,
+`Sound.setStyle(n)`, `Sound.ambience(on)`, `Sound.mute(on)`, `Sound.volume(v)`.
+THREE STYLES for the lemmings and the game's events, each complete and really different:
+ 1. "Squeaks": toy-like pips and chirps (quick pitch glides on sine and triangle).
+ 2. "Little voices": tiny vowel-like voices ("mip", "pa", "oh") from a buzzy source through formant filters.
+ 3. "Musical": every lemming sound is a soft plucked or sung note from the music's scale, so the band's chatter fits the
+    tune, and ten going home in a row climb a little scale.
+The same events in each style: comes out of the burrow; job taken (six jobs, each recognisable: Guard, Dig, Tunnel,
+Slant, Glide, Build); digging, tunnelling, slanting (soft scoops, loopable); building (one "tok" a twig step, twelve
+rising); gliding; a fall begins; lands softly; lands hard; turned back by a guard; a guard sent walking; a tap refused;
+one gets home; the pass mark reached; one lost in a puff (gentle: a soft "oh" and a puff, never a scream or a splat);
+too many lost; stuck; level won with all ten; level won with eight or nine; a button; Play; pause; speed change.
+MUSIC: three original sketches, really different, each a seamless loop of 30 to 45 seconds that a parent can stand for
+twenty minutes: A, music box and celesta, a lullaby in a major key; B, kalimba and soft marimba, a walking tune; C, an
+ocarina or whistle over plucked strings, a small folk tune in a mode. Each has a calm layer and a busy layer (the busy
+one joins while jobs are under way) and a short closing phrase for the end of a level. Scheduled from a score in the page.
+AMBIENCE: soft wind over snow, on a tick box.
+THE PAGE: choose the style (1, 2, 3); a grid of big buttons, one per event; "Play a level": a scripted 25-second scene
+in the chosen style and tune (ten come out, a dig, a fall and a landing, one lost, the others home, the win); the three
+tunes with calm and busy; volume; ambience. Short labels, dark rounded cards and an amber button like the game's
+(`/home/claude/work/out/p25/sheet.jpg`).
+RULES FOR THE SOUND: phone speakers play almost nothing below about 200 Hz, so nothing that matters lives there; nothing
+piercing (no sustained energy above about 4 kHz); most effects under 0.4 seconds; a little variation in pitch and timing
+each time, so ten lemmings do not sound like one; a limiter on the master so that many sounds at once never clip (peak
+under -3 dBFS); effects and music balanced so that neither hides the other.
+MEASURE (render with OfflineAudioContext in headless Chrome, or the same synthesis in numpy): for every event in every
+style and for every tune: length, peak, loudness, where its energy sits; put the table in `measure.md`. Test in headless
+Chrome (`/usr/bin/google-chrome`; puppeteer-core as in `/home/claude/work/critter/tests/lib/`): no errors, no
+AudioContext before a tap, every button gives sound that is not silent, the scene plays through in each style.
+Report: each style and tune in words I can pass on (key, tempo, instruments), the table's headlines, the page's size,
+what you could not verify because you cannot hear, and which style and tune you would pick for small children and why.
+
+## Step 4c (Sonnet, medium; the page builder, resumed): James's four asks of 31 Dec. Folder `/home/claude/work/out/p25/c/`
+James played the live preview at 08:00 on 31 Dec and wrote, in four messages: "Can you remove the 'show Me'."; "when the
+game loads you should start zoomed in to see the cute critter then zoom out. Some transition to make it clear you can
+zoom."; "The leaving animation could be improved too"; "There's this slowing animation when you click a button? Remove
+that". The spec has them: `TAPS.md` A1, A2, S1, S4, S5, W2 (no "Show me"); J6, P4, T5 (no slow time); Z1 (the opening look);
+E1 (going home). Search for "(2.5)" and for "## The opening look" and "## Going home". You may edit `index.html`,
+`engine/view.js`, `tools/pack.mjs`; not the rules, levels or tests. Pack ONLY to `/home/claude/work/out/preview_ten_c`
+(a checker is driving `preview_ten` right now: do not write there).
+1. NO "SHOW ME". The button goes from the start card, the stuck card, the too-many-lost card and the end card; nothing a
+   player can tap starts the demo. The demo stays for film mode and, with `?qa=1`, behind `window.__showMe()` (the tests
+   use it to prove each level's solution through the page).
+2. NO SLOW TIME. Nothing slows the game when a job button is tapped. The switch leaves the pause bar (now "Resume" and,
+   where A7 shows it, "All games"); `G.slowOn`, `G.slowed`, `#slowSwitch` and any saved setting go.
+3. THE OPENING LOOK (Z1). Read it closely: the clock stands still until the picture is fully out; any tap skips it; it is
+   short after "Start again" or "Play again"; skipped with `?qa=1` unless `intro=1`; `G.intro`. The peeking lemming is
+   drawn by the page from the frames there are (front, wave), clipped at the hole's rim the way a lemming climbing out
+   is (B1), in the first lemming's coat. Make the easing gentle (ease in and out), and make sure nothing on screen jumps
+   when the clock starts.
+4. GOING HOME (E1). Read it closely: drawn by the page from walk, front and wave in the lemming's own coat; the hop is a
+   small arc; smaller and darker into the doorway; the glow is soft; it follows the game's clock; the rules and the home
+   count are untouched; the end card waits for the last one; the door closes after it; `G.drawn.leaving`.
+Prove each at 390x844 and 360x640 with your own script on the pack: no "Show me" anywhere in any card on any level (and
+`window.__showMe()` still gets ten home on all ten); time never slows after a job tap and the pause bar has no switch;
+Z1: with `intro=1` the clock is 0 and no lemming is out until the picture is at rest, a tap skips it, a restart gets the
+short one, no job can be given during it; E1: every lemming that gets home plays its leaving, the count ticks when the
+rules say, the end card comes after the last leaving and never before, at 4x and while paused it behaves.
+`node tests/check_packed.mjs` will now fail where it expects "Show me" or the switch: tell me which checks, do not edit tests.
+FOR MY EYE (I judge these two by looking, and James will on his phone): `opening.jpg`, six frames of the opening look
+on Level 1 and on First Snow at phone size (peek, wave, start of ease, mid, nearly out, at rest with the button pulsing);
+`leaving.jpg`, eight frames of three lemmings in different coats going home on one level, at phone size and the same
+frames enlarged three times; and two short films as animated WebP or GIF, `opening.webp` and `leaving.webp`, each under
+1.5 MB, phone size, real speed.

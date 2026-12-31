@@ -18,7 +18,7 @@ export const SIZES = {'360x640': [360, 640], '390x844': [390, 844], '430x932': [
 export const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export function options(extra = {}) {
-  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_next4', size: '390x844', seed: 1, ...extra};
+  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_next7', size: '390x844', seed: 1, ...extra};
   for (let i = 0; i < argv.length; i++) {
     const m = /^--([\w-]+)$/.exec(argv[i]);
     if (!m) { if (!argv[i].startsWith('--')) opt.build = argv[i]; continue; }
@@ -34,7 +34,7 @@ export function options(extra = {}) {
 // ------------------------------------------------------------------ the build, served from inside this process
 
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.bin': 'application/octet-stream'};
-export async function launch(build) {
+export async function launch(build, {home = false} = {}) {
   const server = http.createServer((q, r) => {
     let p = path.join(build, decodeURIComponent(q.url.split('?')[0]));
     if (p.endsWith(path.sep)) p += 'index.html';
@@ -44,7 +44,7 @@ export async function launch(build) {
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await (puppeteer.default ?? puppeteer).launch({executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'], protocolTimeout: 900000});
-  const env = {browser, base: 'http://127.0.0.1:' + server.address().port + '/index.html', build,
+  const env = {browser, home: !!home, base: 'http://127.0.0.1:' + server.address().port + '/index.html', build,
     close: async () => { await browser.close().catch(() => {}); server.close(); server.closeAllConnections?.(); }};
   for (const s of ['SIGINT', 'SIGTERM']) process.once(s, () => env.close().then(() => process.exit(130)));
   return env;
@@ -81,7 +81,7 @@ function HOOKS() {
 
 // ------------------------------------------------------------------ a page
 
-export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2, noLevel = false, play = true, slow = false} = {}) {
+export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2, noLevel = false, play = true, slow = false, home = env.home, base = null} = {}) {
   const [w, h] = SIZES[size];
   const ctx = await env.browser.createBrowserContext();
   const p = await ctx.newPage();
@@ -95,10 +95,20 @@ export async function openPage(env, size, {level = 'level1', qa = true, dpr = 2,
   await p.cdp.send('Network.setBlockedURLs', {urls: ['*fonts.googleapis.com*', '*fonts.gstatic.com*', '*favicon*']});
   await p.evaluateOnNewDocument(HOOKS);
   p.shut = () => ctx.close().catch(() => {});
+  if (base) {          // another host name: every request is answered from the build on disk, nothing leaves the machine
+    const root = new URL('.', base);
+    await p.setRequestInterception(true);
+    p.on('request', (r) => {
+      const u = new URL(r.url()); let f = u.host === root.host && u.pathname.startsWith(root.pathname) ? path.join(env.build, decodeURIComponent(u.pathname.slice(root.pathname.length)) || 'index.html') : null;
+      if (f && f.startsWith(env.build) && fs.existsSync(f) && fs.statSync(f).isFile()) r.respond({status: 200, contentType: TYPES[path.extname(f)] ?? 'application/octet-stream', body: fs.readFileSync(f)});
+      else r.respond({status: 404, body: ''});
+    });
+  }
   const q = new URLSearchParams();
   if (qa) q.set('qa', '1');
   if (!noLevel) q.set('level', level);
-  p.url0 = env.base + '?' + q;
+  if (home) q.set('home', '1');
+  p.url0 = (base ?? env.base) + '?' + q;
   if (slow) return p;                                     // LD1 drives the loading itself
   await load(p, p.url0, qa);
   if (play) await startPlaying(p);
@@ -157,7 +167,8 @@ export const snap = (p) => p.evaluate(() => {
     size: {w: G.level.size.w, h: G.level.size.h}, backLimit: G.level.backLimit ?? 0,
     over: !!G.over, endReason: G.endReason ?? null, auto: !!G.auto, paused: !!G.paused, job: G.job ?? null,
     chosen: G.chosen ? {id: G.chosen.id, at: G.chosen.at} : null, say: G.say ?? '', card: G.card?.kind ?? null, hasCard: 'card' in G,
-    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, speed: G.speed, slowOn: G.slowOn, slowed: G.slowed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
+    hopeless: G.hopeless, drawn: G.drawn ? JSON.parse(JSON.stringify(G.drawn)) : null,
+    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, speed: G.speed, wentHome: G.wentHome ?? null, slowOn: G.slowOn, slowed: G.slowed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
     counts: {...G.counts}, hasAnswers: Array.isArray(G.answers), nAnswers: Array.isArray(G.answers) ? G.answers.length : 0,
     lems: G.lems.filter((b) => b.alive).map((b) => ({id: b.id, x: b.x, y: b.y, dir: b.dir, state: b.state, glide: !!b.glide, aim: b.aim?.job ?? null, sent: b.sent ?? null})),
     view: v ? {z: v.z, x0: v.x0, y0: v.y0, dpr: v.dpr, left: V.left, top: V.top} : null,
@@ -165,7 +176,7 @@ export const snap = (p) => p.evaluate(() => {
     dom: {
       card: vis(card) ? {kind: card.getAttribute('data-kind'), text: text(card), cardText: text(q('cardText')), a: text(q('cardA')), b: text(q('cardB')), rect: rect(card)} : null,
       end: vis(end) ? {title: text(q('endTitle')), text: text(q('endText')), all: text(end), again: text(q('endAgain')), watch: text(q('endWatch')), next: text(q('endNext'))} : null,
-      finish: rect(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), slowSwitch: rect(q('slowSwitch')), switchText: text(q('slowSwitch')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
+      homes: Object.fromEntries(['homeCard', 'homePause', 'homeEnd'].map((i) => [i, rect(q(i))])), finish: rect(q('finish')), finishCount: [...document.querySelectorAll('#finish')].filter(vis).length, finishOnCard: !!q('finish') && !!q('card') && q('card').contains(q('finish')) && vis(q('finish')), finishText: text(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), slowSwitch: rect(q('slowSwitch')), switchText: text(q('slowSwitch')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
       chips: ['top', 'chips'].map((i) => text(q(i))).join(' '), homeText: text(q('cHome')), outText: text(q('cOut')), timeText: text(q('cTime')),
       lineShown
     }

@@ -1,6 +1,6 @@
 {
   "name": "Stand Guard",
-  "kicker": "Lesson 2",
+  "kicker": "Level 2",
   "start": "Cold water is ahead. Stand a guard before it, then tunnel another way. Eight must get home. When the others are through, send the guard home too.",
   "allHome": "All ten are home.",
   "lostHint": " Put a guard before the water, then tunnel through the snow wall.",
@@ -13,8 +13,12 @@
   },
   "spawn": {
     "x": 220,
-    "y": 300,
+    "y": 431,
     "dir": 1
+  },
+  "pin": {
+    "x": 220,
+    "y": 300
   },
   "door": {
     "x": 290,
@@ -237,5 +241,10 @@
         ]
       ]
     }
-  ]
+  ],
+  "burrow": {
+    "x": 220,
+    "y": 431,
+    "flip": false
+  }
 }

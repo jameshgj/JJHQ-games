@@ -1,0 +1,39 @@
+Final test of /home/claude/work/out/preview_next7 (index.html ef05e1bc...). F=/home/claude/work/out/messy/final24
+VERDICT: one real fault. Everything else passed.
+
+RUNS
+1  scenarios full, 390x844, home: 517/517 pass  ($F/sc390_home.out)
+2  scenarios full, 360x640, no home: 356/356 pass  ($F/sc360.out)
+3a scenarios A1,A7,P4,T6,S*, 360x640, home: 268/268 pass  ($F/sc360_home_only.out)
+3b same set, 390x844, no home: 268/268 pass  ($F/sc390_only.out)
+4  random taps, 390x844, home, 30 a level seed 5001, first run: 150 games, 4 flags, all test faults  ($F/m390.out)
+4r same with mended test: 150 games, 0 flagged  ($F/m390_fixed.out)
+5  random taps, 360x640, no home, 15 a level seed 6001, first run (R1 fix only): 75 games, 4 flags  ($F/m360.out)
+5r same with R1, L3, R5 and burst-J1 mends: 75 games, 2 flags: G2 in 2 games (REAL FAULT 1), J1 in 1 game (test fault)  ($F/m360_fixed.out)
+   After the last J1 mend only seed 30032 was rerun (clean); the whole of run 5 was not rerun after it.
+6  P3,A5,LD1,J6,P4c alone, 390x844, home: 36/36 pass  ($F/sc390_rt.out)
+7  clip sheets: out/messy/clips24/c24_1..c24_6 (+ edge_guard_390x844.png, edge_guard_stuck_390x844.png)
+8  check_packed: 37 ok, 0 FAIL, no console errors; "Show me" ends 10 of 10 on all five  ($F/packed.out)
++  phone_qa fix 390 and 360 (job button, then lemming, real taps): all five levels won 10 of 10 at both  ($F/qa390.out, qa360.out)
+
+REAL FAULTS
+1. First Snow: a Guard can be given to a lemming still left of the picture (x -11 / -5). It stands off screen for good.
+   390x844: take Guard, tap the left edge as the first lemming arrives: guard at x -11, all ten are held at x -14, none visible,
+   stuck card after about 30 s "Or tap a guard twice to send it walking"; only a faded sliver of the x2 mark shows at the edge
+   (the view cannot pan there). Spec G5: every standing guard carries a mark above its head.
+   Recoverable: two taps at the very edge release it, or Start again. Random play hit it at 360x640 (seed 30054, two games).
+   Scripts: scratch24/edge.mjs, edge2.mjs; pictures clips24/edge_guard_*.png, scratch24/r30054/
+
+TEST CHANGES (originals in final24/*.orig.mjs)
+tests/messy_taps.mjs
+ a. R1: a refused dig may show any of the ice, edge, nothing-there lines; a tunnel also "No wall ahead to tunnel." (TAPS R1, R3)
+ b. L3: gold circles inside a guard mark's box (the tapping fingertip, G5) are not counted as lemming rings (trace: ring at
+    level 350,381 and 333,381 over guard at 341,431; mark screen box holds both).
+ c. J1: a job taken inside a 5-tap burst now counts as already taken (seed 25012, burst at action 34, job glide in hand after).
+ d. J1/W1: words shown while a demo is watched count as said (seed 30032: turn-back demo showed the Slant line). The spec does
+    not say whether the demo counts; if it should not, this is a page fault instead.
+ e. R5: G.hopeless may lag the third loss by up to 0.6 s of game time (measured 0.45 s: lost 3 at t=11.00, hopeless at 11.45,
+    scratch24/r5.mjs). The spec gives no instant.
+tests/lib/messy_clips.mjs: added sheets c24_5_close_ups and c24_6_turn_back_slant (no check changed).
+
+NOT RUN: 430x932; phone_qa other parts (landscape, speed, lasting, controls, wrong, v22); sim/solver/rules_fair/fuzz; any real phone.

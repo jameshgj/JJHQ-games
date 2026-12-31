@@ -21,7 +21,7 @@
   ],
   "home": 10,
   "lost": 0,
-  "time": 46.167,
+  "time": 61.333,
   "jobsUsed": 2,
   "jobs": "guard + slant",
   "problems": [],
@@ -32,7 +32,7 @@
   "won": false,
   "home": 0,
   "lost": 3,
-  "ended": true,
+  "ended": false,
   "time": 16
  },
  "lateTaps": {
@@ -77,20 +77,20 @@
      true,
      true,
      true,
-     false,
-     false
+     true,
+     true
     ],
-    "safe": 2,
-    "longest": 2,
+    "safe": 5,
+    "longest": 5,
     "homes": [
      10,
      10,
      10,
      10,
-     0,
-     0
+     10,
+     10
     ],
-    "safeAll": 2
+    "safeAll": 5
    },
    {
     "key": "release",
@@ -143,27 +143,31 @@
  ],
  "search": {
   "sims": 2000,
-  "winningRuns": 134,
-  "mostHome": 9,
+  "winningRuns": 511,
+  "mostHome": 10,
   "fewerThanDesigner": false,
   "jobSets": [
-   "guard + slant"
+   "guard + slant",
+   "slant x2",
+   "guard + slant x2",
+   "guard x2 + slant",
+   "guard x2 + slant x2"
   ],
   "cheapest": {
    "jobs": "guard + slant",
    "home": 8,
-   "time": 23.833,
+   "time": 24.4,
    "actions": [
     {
-     "t": 3.13,
-     "step": 94,
+     "t": 2.3,
+     "step": 69,
      "id": 1,
      "job": "guard"
     },
     {
-     "t": 5.53,
-     "step": 166,
-     "id": 2,
+     "t": 8.5,
+     "step": 255,
+     "id": 4,
      "job": "slant"
     }
    ]
@@ -172,18 +176,118 @@
    {
     "jobs": "guard + slant",
     "home": 8,
-    "time": 23.833,
+    "time": 24.4,
     "actions": [
      {
-      "t": 3.13,
-      "step": 94,
+      "t": 2.3,
+      "step": 69,
       "id": 1,
       "job": "guard"
      },
      {
-      "t": 5.53,
-      "step": 166,
+      "t": 8.5,
+      "step": 255,
+      "id": 4,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "slant x2",
+    "home": 10,
+    "time": 30.233,
+    "actions": [
+     {
+      "t": 2.37,
+      "step": 71,
+      "id": 0,
+      "job": "slant"
+     },
+     {
+      "t": 9.63,
+      "step": 289,
+      "id": 1,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + slant x2",
+    "home": 9,
+    "time": 24.6,
+    "actions": [
+     {
+      "t": 1.27,
+      "step": 38,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 6.97,
+      "step": 209,
       "id": 2,
+      "job": "slant"
+     },
+     {
+      "t": 15.8,
+      "step": 474,
+      "id": 8,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard x2 + slant",
+    "home": 8,
+    "time": 30.067,
+    "actions": [
+     {
+      "t": 1.3,
+      "step": 39,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 6.23,
+      "step": 187,
+      "id": 1,
+      "job": "guard"
+     },
+     {
+      "t": 15.53,
+      "step": 466,
+      "id": 8,
+      "job": "slant"
+     }
+    ]
+   },
+   {
+    "jobs": "guard x2 + slant x2",
+    "home": 8,
+    "time": 26.767,
+    "actions": [
+     {
+      "t": 1.3,
+      "step": 39,
+      "id": 0,
+      "job": "guard"
+     },
+     {
+      "t": 6.23,
+      "step": 187,
+      "id": 1,
+      "job": "guard"
+     },
+     {
+      "t": 10.87,
+      "step": 326,
+      "id": 5,
+      "job": "slant"
+     },
+     {
+      "t": 15.97,
+      "step": 479,
+      "id": 8,
       "job": "slant"
      }
     ]

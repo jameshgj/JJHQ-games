@@ -19,6 +19,9 @@
 //   'stuck'        {}                       state.stuck became true: nobody can get anywhere new without help
 //   'passed'       {}                       home reached need (state.passed); the level goes on until finish() or nobody is out
 //   'guardsOnly'   {}                       every lemming still out is a guard (state.guardsOnly)
+//   'hopeless'     {}                       once: `need` can no longer be reached (state.hopeless, state.hopelessReason);
+//                                           the level goes on until finish() or nobody is out
+//   'digStopped'   {lem, why}               a dig, tunnel or slant stopped on ice or stone ('hard') or the level's edge ('edge')
 //   'over'         {won}                    the level ended; state.endReason says why
 
 export const TURN = 0.13, WALK = 24, FALL = 150, GLIDE = 44, FATAL = 175, STEP = 9, DIG = 11, STEP_TIME = 0.85;
@@ -40,6 +43,7 @@ export const TIP = {
 };
 
 // Why give() or release() said no: state.refusal = {code, text}. A success clears it.
+const GUARD_EDGE = 24;      // G6: a guard stands at least this far inside the level's sides, where it and its mark can be seen and tapped
 export const REFUSAL = {
   over: 'The level is over.',
   nobody: 'There is nobody there.',
@@ -54,7 +58,11 @@ export const REFUSAL = {
   falling: 'It is busy falling.',
   heading: 'It is on its way to dig.',
   headingBuild: 'It is on its way to build.',
+  headingTunnel: 'It is on its way to tunnel.',
+  noWall: 'No wall ahead to tunnel.',
   hard: 'Ice and stone cannot be dug.',
+  edge: 'That is the edge of the level.',
+  nothing: 'There is nothing there to dig.',
   glider: 'It already has a glider.',
   notGuard: 'Only a guard can be sent walking.'
 };
@@ -84,7 +92,8 @@ export function createGame(level, cells, emit = () => {}, state = {}) {
   if (cells.length !== n) throw new Error('collision map is ' + cells.length + ' cells, expected ' + n);
   const grid = {
     solid: new Uint8Array(n), hard: new Uint8Array(n), water: new Uint8Array(n),
-    wood: new Uint8Array(n), dug: new Uint8Array(n), earth: new Uint8Array(n)
+    wood: new Uint8Array(n), dug: new Uint8Array(n), earth: new Uint8Array(n),
+    stair: new Uint8Array(n)      // the wood that was laid on open air: a floor, never a wall (R2)
   };
   let hasEarth = false;
   for (let k = 0; k < n; k++) {
@@ -96,7 +105,7 @@ export function createGame(level, cells, emit = () => {}, state = {}) {
   return Object.assign(state, {
     level, grid, hasEarth, emit, random: createRandom(level.seed ?? 1),
     time: 0, over: false, lems: [], spawned: 0, nextSpawn: level.spawn.first, home: 0, lost: 0,
-    job: null, refusal: null, stuck: false, passed: false, guardsOnly: false, endReason: null, busyAt: 0, homeAt: 0, newAt: 0, stuckCheck: 0, seen: new Set(),      // seen: ground anyone has reached
+    job: null, refusal: null, stuck: false, passed: false, guardsOnly: false, hopeless: false, hopelessReason: null, endReason: null, busyAt: 0, homeAt: 0, newAt: 0, stuckCheck: 0, seen: new Set(),      // seen: ground anyone has reached
     say: level.text.start, lastJob: 0, nudged: false, door: 0, doorHold: 0,
     counts: Object.fromEntries(JOB_KEYS.map((k) => [k, level.jobs[k] ?? 0]))
   });
@@ -125,6 +134,66 @@ export function isWater(state, x, y) {
   return state.grid.water[j * w + i] === 1;
 }
 
+// R2. A stair piece laid on open air holds up whoever is on top of it and does nothing else: it turns nobody and boxes
+// nobody in. isSolid() still counts it; these tell it apart from earth, snow, ice and stone.
+export function isStair(state, x, y) {
+  const {w, h} = state.level.size, i = Math.floor(x), j = Math.floor(y);
+  if (i < 0 || i >= w || j < 0 || j >= h) return false;
+  return state.grid.stair[j * w + i] === 1;
+}
+
+// Ground that can stand in the way: solid, and not a stair piece.
+export function isGround(state, x, y) { return isSolid(state, x, y) && !isStair(state, x, y); }
+
+// Is there something to come to rest on with the feet at (x, y)? Ground, or the top of a stair piece.
+function isFloor(state, x, y) {
+  return isGround(state, x, y + 0.5) || (isStair(state, x, y + 0.5) && !isSolid(state, x, y - 0.5));
+}
+
+const THROUGH = 'through';          // stride(): down through the stair under its feet
+
+// R2. On a stair, something overhead is in the way of the next step. If it is only a roof, the walker goes down through
+// the stair to the ground beneath and on the same way: returns that step's height, or THROUGH where the ground is more
+// than a step down. Null, and it turns, where there is no safe ground under it or the way is blocked down there too.
+function underStair(state, x, y, nx) {
+  let low = y;
+  while (!isGround(state, x, low + 0.5)) {
+    low++;
+    if (low - y > FATAL || isWater(state, x, low - 2)) return null;     // as fall() would judge it
+  }
+  const ny = stride(state, x, low, nx);             // low is on ground, not on a stair: no further down from there
+  if (ny === null) return null;
+  return low - y <= STEP && ny !== undefined ? ny : THROUGH;
+}
+
+// Is there room for the whole body with the feet at (x, y)? Every row counts: a thin roof is as much in the way as a thick one.
+function hasRoom(state, x, y) {
+  for (let k = 1; k <= 17; k++) if (isGround(state, x, y - k)) return false;
+  return true;
+}
+
+// One small step along from (x, y) to nx: the new height of the feet, null where ground stands in the way, undefined
+// where there is nothing within a step below, or THROUGH (see underStair). Walking, the walk to a spot and the look ahead
+// all go by this.
+function stride(state, x, y, nx) {
+  const on = isStair(state, x, y + 0.5);                 // standing on a stair now
+  let up = 0;
+  for (let k = 1; k <= STEP; k++) if (isGround(state, nx, y - k + 0.5)) up = k;
+  if (up > 0 && ((up === STEP && isGround(state, nx, y - STEP - 0.5)) || isGround(state, nx, y - up - 17)))
+    return on ? underStair(state, x, y, nx) : null;
+  // a stair top within a step: up on to it
+  for (let k = STEP; k > up; k--) {
+    if (!isStair(state, nx, y - k + 0.5) || isSolid(state, nx, y - k - 0.5)) continue;
+    if (hasRoom(state, nx, y - k)) return y - k;
+    if (on) return underStair(state, x, y, nx);          // on the stair, and the roof leaves no room: down through it
+    break;                                               // under the stair: it goes on beneath
+  }
+  if (up > 0) return y - up;
+  for (let k = 0; k <= STEP; k++)
+    if (isFloor(state, nx, y + k) || (k === 0 && on && isStair(state, nx, y + 0.5))) return y + k;
+  return undefined;
+}
+
 // ------------------------------------------------------------------ changing the ground
 
 // Take ground away in a box. Returns null if done, or why not ('hard' or 'edge'), removing nothing.
@@ -142,6 +211,7 @@ export function carve(state, x0, y0, x1, y1, baked) {
       const c = j * LW + i;
       if (!solid[c]) continue;
       solid[c] = 0;
+      state.grid.stair[c] = 0;
       any = true;
       if (wood[c]) { wood[c] = 0; state.emit('woodCleared', {i, j}); }
       else if (!baked) dug[c] = 1;
@@ -161,18 +231,31 @@ function roofLeft(state, x0, x1, y, max) {
   return d;
 }
 
+// R2. Would a lemming standing on a piece laid at (x0, top) have no room under the roof, anywhere along it? (The level's
+// own sides are not a roof: build() looks at those.)
+function noHeadroom(state, x0, len, top) {
+  const w = state.level.size.w;
+  for (let d = 0; d <= Math.abs(len); d++) {
+    const x = x0 + Math.sign(len) * d;
+    if (x >= 0 && x < w && isGround(state, x, top - 18)) return true;
+  }
+  return false;
+}
+
 // Build one step into the grids. A baked step also gets the runners that reach the far bank on its last step.
 function addStep(state, x0, top, len, th, baked, q) {
-  const {w: LW, h: LH} = state.level.size, {solid, wood} = state.grid;
+  const {w: LW, h: LH} = state.level.size, {solid, wood, stair} = state.grid;
+  // where the piece lies over earth, snow, ice or stone, that stays what it was to a walker
+  const lay = (c) => { if (!solid[c]) stair[c] = 1; solid[c] = 1; wood[c] = 1; };
   const i0 = Math.floor(Math.min(x0, x0 + len)), i1 = Math.floor(Math.max(x0, x0 + len));
   const j0 = Math.floor(top), j1 = Math.floor(top + th);
   for (let j = j0; j <= j1; j++)
     for (let i = i0; i <= i1; i++)
-      if (i >= 0 && i < LW && j >= 0 && j < LH) { solid[j * LW + i] = 1; wood[j * LW + i] = 1; }
+      if (i >= 0 && i < LW && j >= 0 && j < LH) lay(j * LW + i);
   const r = baked && q === STAIR.n - 1 && state.level.stair.runners;
   if (r) {
     for (let j = j0; j <= j1; j++)
-      for (let i = r.x0; i <= r.x1; i++) { solid[j * LW + i] = 1; wood[j * LW + i] = 1; }
+      for (let i = r.x0; i <= r.x1; i++) lay(j * LW + i);
   }
   state.emit('step', {x0, top, len, th, baked, q, i0, i1, j0});
 }
@@ -198,6 +281,7 @@ function whyNot(state, b, job) {
   if (!b) return 'nobody';
   if (!b.alive || b.state === 'dead') return 'gone';
   if (b.state === 'exit') return 'leaving';
+  if (b.state === 'walk' && b.aim?.job === 'tunnel') return 'headingTunnel';      // R3: any job, a glider too
   if (job === 'glide') return b.glide ? 'glider' : null;
   if (b.state === 'guard') return 'guard';
   if (b.state === 'dig' || b.state === 'tunnel' || b.state === 'slant') return 'digging';
@@ -241,14 +325,25 @@ function giveBuild(state, b) {
 // The walk to a spot is over, there (baked as asked) or stopped short by something in the way (not).
 function begin(state, b, arrived) {
   const {job, baked, dir} = b.aim;
-  if (job === 'build') startBuild(state, b, arrived && baked, dir);
-  else if ((arrived && baked) || canCut(state, b, 'dig')) startDig(b, arrived && baked, dir);
+  if (job === 'tunnel') {
+    b.aim = null;
+    b.dir = dir;
+    const found = bite(state, b, 'tunnel');
+    if (found === 'cut' || found === 'stair') startTunnel(b, 'tunnel');
+    else {
+      // the wall is not there to be had: nothing could be dug, so the tunnel is not spent
+      state.counts.tunnel++;
+      say(state, found === 'hard' ? REFUSAL.hard : 'It never reached the wall, so the tunnel is given back.');
+    }
+  } else if (job === 'build') startBuild(state, b, arrived && baked, dir);
   else {
-    // stopped short on ice or stone: nothing could be dug, so the dig is not spent
+    const no = arrived && baked ? null : whyNoBite(state, b, 'dig');
+    if (!no) { startDig(b, arrived && baked, dir); return; }
+    // stopped short where nothing could be dug, so the dig is not spent
     b.aim = null;
     b.dir = dir;
     state.counts.dig++;
-    say(state, REFUSAL.hard);
+    say(state, no === 'hard' ? REFUSAL.hard : 'It never reached the spot, so the dig is given back.');
   }
 }
 
@@ -260,17 +355,10 @@ function walkTo(state, b, tx, drops) {
   while (x !== tx) {
     const nx = Math.abs(tx - x) <= 0.5 ? tx : x + dir * 0.5;
     if (blockedBy(state, b, x, y, nx, dir)) return null;
-    let up = 0;
-    for (let k = 1; k <= STEP; k++) if (isSolid(state, nx, y - k + 0.5)) up = k;
-    if (up > 0) {
-      if ((up === STEP && isSolid(state, nx, y - STEP - 0.5)) || isSolid(state, nx, y - up - 17)) return null;
-      y -= up;
-    } else {
-      let k = 0;
-      while (k <= STEP && !isSolid(state, nx, y + k + 0.5)) k++;
-      if (k > STEP) return drops ? y : null;
-      y += k;
-    }
+    const ny = stride(state, x, y, nx);
+    if (ny === null) return null;
+    if (ny === undefined || ny === THROUGH) return drops ? y : null;
+    y = ny;
     if (isWater(state, nx, y - 2)) return null;
     x = nx;
   }
@@ -307,68 +395,144 @@ function clearSpot(state, b) {
   return null;
 }
 
-// Would a dig, tunnel or slant begun where `b` stands take anything away before it meets ice or stone? A dry run of
-// dig() and tunnel(), in the same small steps and with the same boxes as their first carves.
-function canCut(state, b, job) {
-  const {w, h} = state.level.size, {solid, hard, wood} = state.grid;
-  const dt = 0.02;
-  let x = b.x, y = b.y;
+// What would a dig, tunnel or slant begun by `b` at (x, y) take away first? 'cut': ground. 'stair': stair pieces only.
+// And if nothing at all: 'hard' (ice or stone stops it), 'edge' (the level's edge does) or 'none' (open air). A dry run of
+// dig() and tunnel(), in the same small steps and with the same boxes. A box with ice, stone or the edge in it is refused
+// whole, so stair pieces in that same box are not had: only what an earlier box took counts (R1).
+// The game's own steps fall anywhere within 0.02 s of these, so a cell counts as taken only if every one of their boxes
+// near it would hold it: the trailing edge of each box is drawn in by that much travel. (A slant running down along a
+// slope clips only single corners, which one frame rate takes and another steps over.) For the same reason ice, stone and
+// the edge are looked for in a tunnel's or slant's box stretched by that much both ways: a shorter step than these still
+// has the column it is leaving.
+function bite(state, b, job, x = b.x, y = b.y) {
+  const {w, h} = state.level.size, {solid, hard, wood, stair} = state.grid;
+  const dt = 0.02, run = 9 * dt, drop = (job === 'dig' ? DIG : job === 'slant' ? 9 : 0) * dt;
+  let twigs = false;                        // stair pieces an earlier box has taken
   for (let t = dt; t < 8; t += dt) {
-    let x0, x1, y0, y1;
+    let x0, x1, y0, y1, low = 0, high = 0, deep = 0;       // low, high, deep: the stretch, for what stops a carve
     if (job === 'dig') {
       x0 = x - 6.5; x1 = x + 6.5; y0 = y; y1 = y + DIG * dt + 1;
     } else {
-      const nx = x + b.dir * 9 * dt, ny = y + (job === 'slant' ? 9 * dt : 0), fx = nx + b.dir * 7;
+      const nx = x + b.dir * run, ny = y + drop, fx = nx + b.dir * 7;
       x0 = Math.min(nx, fx); x1 = Math.max(nx, fx); y0 = ny - 21; y1 = ny - 0.01;
+      low = high = run; deep = drop;
     }
-    if (x0 < 2 || x1 > w - 2) return true;             // the edge of the level says so itself
-    let any = false;
-    for (let j = Math.max(0, Math.floor(y0)); j <= Math.min(h - 1, Math.floor(y1)); j++)
-      for (let i = Math.max(0, Math.floor(x0)); i <= Math.min(w - 1, Math.floor(x1)); i++) {
+    if (x0 - low < 2 || x1 + high > w - 2) return twigs ? 'stair' : 'edge';
+    let ground = false, here = false;
+    for (let j = Math.max(0, Math.floor(y0 - deep)); j <= Math.min(h - 1, Math.floor(y1 + deep)); j++)
+      for (let i = Math.max(0, Math.floor(x0 - low)); i <= Math.min(w - 1, Math.floor(x1 + high)); i++) {
         const c = j * w + i;
         if (!solid[c]) continue;
-        if (hard[c] && !wood[c]) return false;
-        any = true;
+        if (hard[c] && !wood[c]) return twigs ? 'stair' : 'hard';
+        // only what every such box holds counts as taken
+        if (j < Math.floor(y0 + drop) || j > Math.floor(y1) || i < Math.floor(x0) || i > Math.floor(x1)) continue;
+        if (job !== 'dig' && (b.dir > 0 ? i < Math.floor(x0 + run) : i > Math.floor(x1 - run))) continue;
+        if (stair[c]) here = true; else ground = true;
       }
-    if (any) return true;
+    if (ground) return 'cut';
+    twigs ||= here;
     if (job === 'dig') {
       y += DIG * dt;
-      if (!isSolid(state, x, y + 2.5) && !isSolid(state, x, y + 5.5)) return true;
+      if (!isSolid(state, x, y + 2.5) && !isSolid(state, x, y + 5.5)) break;
     } else {
       x += b.dir * 9 * dt;
       if (job === 'slant') y += 9 * dt;
       let open = true;
       for (let k = 8; k <= 16; k += 4)
         if (isSolid(state, x + b.dir * k, y - 8 + (job === 'slant' ? k : 0))) open = false;
-      if ((open && t > 1) || !isSolid(state, x, y + STEP + 1)) return true;
+      if ((open && t > 1) || !isSolid(state, x, y + STEP + 1)) break;
     }
   }
-  return true;
+  return twigs ? 'stair' : 'none';
 }
 
-// False, with nothing changed, if a dig where it stands could remove nothing.
+// R1: why a dig or slant begun here could remove nothing at all, as a key of REFUSAL; or null if it would take something.
+function whyNoBite(state, b, job) {
+  return {hard: 'hard', edge: 'edge', none: 'nothing'}[bite(state, b, job)] ?? null;
+}
+
+// ------------------------------------------------------------------ R3: a tunnel is never wasted
+
+const TUNNEL_REACH = 24;          // about as far as a tunnel begun here gets before it gives up in open air
+
+// Is there ground at chest height close ahead, on unbroken floor, for a tunnel begun here to get into? A ledge low
+// enough to step on to, or a lump in the roof, is not enough.
+function atHand(state, b) {
+  for (let d = 0; d <= TUNNEL_REACH; d++) {
+    const x = b.x + b.dir * d;
+    if (isGround(state, x, b.y - STEP - 1.5)) return true;
+    let floor = false;
+    for (let k = 0; k <= STEP && !floor; k++) floor = isSolid(state, x, b.y + k + 0.5);
+    if (!floor) return false;
+  }
+  return false;
+}
+
+// Where `b`, walking on as it is, would be turned back by ground: {x, y}. Null if a drop, water, a guard, a builder,
+// the way in or the red door comes first.
+function wallAhead(state, b) {
+  const {door, backLimit, size} = state.level, dir = b.dir;
+  let x = b.x, y = b.y;
+  for (let n = 0; n < size.w * 4; n++) {
+    const nx = x + dir * 0.5;
+    if ((nx < backLimit && dir < 0) || blockedBy(state, b, x, y, nx, dir)) return null;
+    const ny = stride(state, x, y, nx);
+    if (ny === null) return {x, y};
+    if (ny === undefined || ny === THROUGH || isWater(state, nx, ny - 2)) return null;
+    x = nx; y = ny;
+    if (Math.abs(x - door.x) < 4 && Math.abs(y - door.y) < 12) return null;
+  }
+  return null;
+}
+
+function startTunnel(b, job) { b.state = job; b.t = 0; b.baked = false; b.aim = null; }
+
+// Null if the tunnel is taken (begun, or the lemming is on its way to the wall); else why not, with nothing changed.
+function giveTunnel(state, b) {
+  const here = bite(state, b, 'tunnel');
+  if (here === 'hard') return 'hard';
+  if (here === 'cut' && atHand(state, b)) { startTunnel(b, 'tunnel'); return null; }
+  const wall = wallAhead(state, b);
+  if (wall) {
+    const there = bite(state, b, 'tunnel', wall.x, wall.y);
+    if (there === 'hard') return 'hard';
+    if (there === 'cut') {
+      if (wall.x === b.x) startTunnel(b, 'tunnel');
+      else b.aim = {x: wall.x, dir: b.dir, baked: false, job: 'tunnel'};
+      return null;
+    }
+  }
+  if (here === 'stair') { startTunnel(b, 'tunnel'); return null; }        // stair pieces right here are still cut (R2)
+  // given right at the side of the level, facing out of it
+  if (here === 'edge' && (b.x - state.level.size.w / 2) * b.dir > 0) return 'edge';
+  return 'noWall';
+}
+
+
+
+// Null if the dig is taken (begun, or the lemming is on its way to the spot); else why not, with nothing changed.
 function giveDig(state, b) {
   const {shaft} = state.level;
   // close enough to the shaft the picture knows: walk to it and use it. The window may reach further to one side.
   if (shaft && b.y > shaft.fromY && b.y < shaft.toY) {
     const d = b.x - shaft.x;
     if (d < shaft.snap && (shaft.snapLeft === undefined ? d > -shaft.snap : d >= -shaft.snapLeft)) {
-      if (d === 0) { startDig(b, true); return true; }
-      if (walkTo(state, b, shaft.x, true) !== null) { b.aim = {x: shaft.x, dir: b.dir, baked: true, job: 'dig'}; return true; }
-      if (!canCut(state, b, 'dig')) return false;
-      startDig(b, false);
-      return true;
+      if (d === 0) { startDig(b, true); return null; }
+      if (walkTo(state, b, shaft.x, true) !== null) { b.aim = {x: shaft.x, dir: b.dir, baked: true, job: 'dig'}; return null; }
+      const no = whyNoBite(state, b, 'dig');
+      if (!no) startDig(b, false);
+      return no;
     }
   }
   const x = clearSpot(state, b);
-  if (x !== null) b.aim = {x, dir: b.dir, baked: false, job: 'dig'};
-  else if (canCut(state, b, 'dig')) startDig(b, false);
-  else return false;
-  return true;
+  if (x !== null) { b.aim = {x, dir: b.dir, baked: false, job: 'dig'}; return null; }
+  const no = whyNoBite(state, b, 'dig');
+  if (!no) startDig(b, false);
+  return no;
 }
 
 // Give lemming `b` a job. Returns false, and changes nothing but state.refusal, if it cannot take it.
-// A dig or a build may first walk a little: the lemming stays in state 'walk', with b.aim = {x, dir, baked, job} until it
+// A dig, a tunnel or a build may first walk: the lemming stays in state 'walk', with b.aim = {x, dir, baked, job} until it
 // gets there. The armed job (state.job) stays armed while any of it are left.
 export function give(state, b, job) {
   const no = whyNot(state, b, job);
@@ -376,12 +540,18 @@ export function give(state, b, job) {
   if (job === 'glide') {
     b.glide = true;
   } else if (job === 'guard') {
+    if (b.x < GUARD_EDGE || b.x > state.level.size.w - GUARD_EDGE) return refuse(state, 'edge');      // G6: never out of the picture
     b.state = 'guard'; b.sent = null;      // sent: the way it last turned a walker
   } else if (job === 'dig') {
-    if (!giveDig(state, b)) return refuse(state, 'hard');
-  } else if (job === 'tunnel' || job === 'slant') {
-    if (!canCut(state, b, job)) return refuse(state, 'hard');
-    b.state = job; b.t = 0; b.baked = false;
+    const why = giveDig(state, b);
+    if (why) return refuse(state, why);
+  } else if (job === 'tunnel') {
+    const why = giveTunnel(state, b);
+    if (why) return refuse(state, why);
+  } else if (job === 'slant') {
+    const why = whyNoBite(state, b, job);
+    if (why) return refuse(state, why);
+    startTunnel(b, job);
   } else {
     giveBuild(state, b);
   }
@@ -463,19 +633,17 @@ function walk(state, b, dt) {
     bump(state, b);
     return;
   }
-  // the top of whatever stands in the way within stepping height: a ledge, or a stair step
-  let up = 0;
-  for (let k = 1; k <= STEP; k++) if (isSolid(state, nx, b.y - k + 0.5)) up = k;
-  if (up > 0) {
-    if ((up === STEP && isSolid(state, nx, b.y - STEP - 0.5)) || isSolid(state, nx, b.y - up - 17)) { bump(state, b); return; }
-    b.x = nx; b.y -= up;
-  } else {
-    b.x = nx;
-    let k = 0;
-    while (k <= STEP && !isSolid(state, nx, b.y + k + 0.5)) k++;
-    if (k > STEP) { if (b.aim) dropAim(state, b); b.state = 'fall'; b.fall = 0; b.gliding = false; }
-    else b.y += k;
+  // on, up a ledge or a stair step, or down
+  const ny = stride(state, b.x, b.y, nx);
+  if (ny === null) { bump(state, b); return; }
+  if (ny === THROUGH) {                                   // R2: it drops from where it stands, past every stair piece
+    if (b.aim) dropAim(state, b);
+    b.state = 'fall'; b.fall = 0; b.gliding = false; b.through = true;
+    return;
   }
+  b.x = nx;
+  if (ny === undefined) { if (b.aim) dropAim(state, b); b.state = 'fall'; b.fall = 0; b.gliding = false; }
+  else b.y = ny;
   if (isWater(state, b.x, b.y - 2)) { die(state, b, 'water'); return; }          // the dead are never counted home
   if (Math.abs(b.x - door.x) < 4 && Math.abs(b.y - door.y) < 12) {
     if (b.aim) dropAim(state, b);
@@ -490,8 +658,9 @@ function fall(state, b, dt) {
   let dy = (b.gliding ? GLIDE : FALL) * dt;
   while (dy > 0) {
     const s = Math.min(1, dy);
-    if (isSolid(state, b.x, b.y + 0.5)) {
+    if (b.through ? isGround(state, b.x, b.y + 0.5) : isFloor(state, b.x, b.y)) {
       b.y = Math.floor(b.y + 0.5);
+      b.through = false;
       if (!b.gliding && b.fall > FATAL) die(state, b, 'fall');
       else {
         b.state = 'walk';
@@ -509,7 +678,8 @@ function fall(state, b, dt) {
 function stopDigging(state, b, why) {
   b.state = 'walk';
   b.y = Math.floor(b.y);
-  say(state, why === 'edge' ? 'That is the edge of the level.' : 'Ice and stone cannot be dug.');
+  say(state, why === 'edge' ? REFUSAL.edge : REFUSAL.hard);
+  state.emit('digStopped', {lem: b, why});
 }
 
 function dig(state, b, dt) {
@@ -525,6 +695,27 @@ function dig(state, b, dt) {
     if (b.baked) state.emit('shaftThrough', {y: b.y});
     b.state = 'fall'; b.fall = 0; b.gliding = false;
   }
+}
+
+// R4. The floor under (x, y), if it is a crust with open space below: a step thick (one row over, for rounding) or
+// less. Returns how far below y it reaches, else 0. The feet of a slant are a fraction of a row above the floor, so the
+// first row may be air already.
+function crust(state, x, y) {
+  let top = 0;
+  while (top < 2 && !isSolid(state, x, y + top + 0.5)) top++;
+  let k = top;
+  while (k - top <= STEP + 1 && isSolid(state, x, y + k + 0.5)) k++;
+  return k > top && k - top <= STEP + 1 ? k : 0;
+}
+
+// Take away the thin floor under a slant at (x, y), column by column. True if the column it stands on went.
+function breakCrust(state, x, y) {
+  let broke = false;
+  for (let i = Math.floor(x - 6.5); i <= Math.floor(x + 6.5); i++) {
+    const k = crust(state, i + 0.5, y);
+    if (k && !carve(state, i, y, i, y + k - 0.01) && i === Math.floor(x)) broke = true;
+  }
+  return broke;
 }
 
 function tunnel(state, b, dt) {
@@ -544,16 +735,39 @@ function tunnel(state, b, dt) {
       }
     }
     b.y = Math.floor(b.y);
-    b.state = isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
+    let through = false;
+    if (b.state === 'slant') {                 // R4: it never stops on a thin crust
+      if (crust(state, b.x, b.y)) through = breakCrust(state, b.x, b.y);
+      for (let d = 1; open && d <= 19; d++) {      // nor leaves one along the last of the slope (carved in threes, above)
+        const x = b.x + b.dir * d, y = b.y + Math.min(d - d % 3, 12), k = crust(state, x, y);
+        if (k) carve(state, Math.floor(x), y, Math.floor(x), y + k - 0.01);
+      }
+    }
+    b.state = !through && isSolid(state, b.x, b.y + STEP + 1) ? 'walk' : 'fall';
     b.fall = 0; b.gliding = false;
   }
+}
+
+// Does ground stand anywhere between the builder and its place on a piece laid at (x0, top)? It is moved there in one go,
+// so every column on the way counts, its new place among them: a thin wall stops it as a thick one does. What is low
+// enough to step over does not. Short of the piece it has not risen yet, so its head is a step of the stair lower there.
+function wayBlocked(state, b, x0, top) {
+  const last = Math.floor(x0 + b.dir * 8);
+  for (let i = Math.floor(b.x) + b.dir; (last - i) * b.dir >= 0; i += b.dir) {
+    const head = (i + 0.5 - x0) * b.dir < 0 ? 17 - STAIR.rise : 17;
+    for (let k = STEP - STAIR.rise + 1; k <= head; k++) if (isGround(state, i + 0.5, top - k + 0.5)) return true;
+  }
+  return false;
 }
 
 function build(state, b) {
   if (b.t < STEP_TIME) return;
   b.t = 0;
   const x0 = b.sx + b.dir * b.q * STAIR.run, top = b.sy - b.q * STAIR.rise - STAIR.th;
-  if (isSolid(state, x0 + b.dir * 9, top - 3) || isSolid(state, x0 + b.dir * 9, top - 18)) { b.state = 'walk'; return; }
+  // ground stops a builder; another stair does not, it is no wall to anyone (R2)
+  // and it stops before a piece that would leave no room to stand on it, looked at along the whole piece
+  if (isGround(state, x0 + b.dir * 9, top - 3) || isGround(state, x0 + b.dir * 9, top - 18) || wayBlocked(state, b, x0, top) ||
+      noHeadroom(state, x0, b.dir * STAIR.len, top)) { b.state = 'walk'; return; }
   if (b.dir < 0 && x0 - 8 < 0) { b.state = 'walk'; say(state, 'That is the edge of the level.'); return; }   // the left side has no wall
   addStep(state, x0, top, b.dir * STAIR.len, STAIR.th, b.baked, b.q);
   b.x = x0 + b.dir * 8; b.y = Math.floor(top); b.q++;
@@ -587,17 +801,8 @@ function footing(state, b) {
   if (isWater(state, b.x, b.y - 2)) die(state, b, 'water');
 }
 
-// Twig steps built on top of a walker, a guard or another builder would bury it: it scrambles up on to them.
-function unbury(state, b) {
-  const {w, h} = state.level.size, i = Math.floor(b.x);
-  const twigs = (y) => y >= 0 && y < h && i >= 0 && i < w && state.grid.wood[Math.floor(y) * w + i] === 1;
-  if (!isSolid(state, b.x, b.y - 2) || !isSolid(state, b.x, b.y - 11) || !(twigs(b.y - 2) || twigs(b.y - 11))) return;
-  while (b.y > 0 && isSolid(state, b.x, b.y - 0.5)) b.y = Math.ceil(b.y) - 1;
-}
-
 function stepLem(state, b, dt) {
   b.t += dt;
-  if (b.state === 'walk' || b.state === 'guard' || b.state === 'build') unbury(state, b);
   if (b.state === 'guard') footing(state, b);
   if (b.state === 'walk') walk(state, b, dt);
   else if (b.state === 'fall') fall(state, b, dt);
@@ -616,7 +821,7 @@ function spawn(state) {
   // each walks at its own pace, so a crowd strings out. ph is only the walk-cycle phase; the drawing code may set it.
   const lem = {
     id: state.spawned, x: at.x, y: at.y, dir: at.dir, state: 'walk', ph: 0, t: 0, turn: 0, land: 0, wave: 0, fall: 0,
-    glide: false, gliding: false, alive: true, lane: (state.spawned * 0.37) % 1,
+    glide: false, gliding: false, through: false, alive: true, lane: (state.spawned * 0.37) % 1,
     v: WALK * (0.93 + 0.14 * ((state.spawned * 0.618) % 1)),
     aim: null                    // a digging spot it is walking to
   };
@@ -644,8 +849,9 @@ function end(state, reason) {
   state.emit('over', {won});
 }
 
-// Reaching `need` does not end a level: the player may bring everyone home. It is lost as soon as `need` is out of reach
-// (a guard counts, it can be released), and won once nobody is left out.
+// A level ends only when every lemming has come out and none is left out: won if `need` are home, otherwise lost.
+// Reaching `need` does not end it, and neither does losing the chance of it (state.hopeless): the player may still bring
+// home whoever is left (a guard counts, it can be released). R5.
 function checkEnd(state) {
   const {total, need} = state.level;
   if (!state.passed && state.home >= need) {
@@ -653,9 +859,13 @@ function checkEnd(state) {
     state.emit('passed', {});
   }
   const out = state.lems.filter((b) => b.alive).length, can = state.home + out + (total - state.spawned);
-  if (can < need) end(state, 'Too many lost. ' + need + ' needed, only ' + can + ' left.');
-  else if (state.passed && state.spawned >= total && out === 0)
-    end(state, state.home === total ? 'Every one is home.' : state.home + ' home, ' + state.lost + ' lost.');
+  if (!state.hopeless && can < need) {
+    state.hopeless = true;
+    state.hopelessReason = 'Too many lost. ' + need + ' needed, only ' + can + ' left.';
+    state.emit('hopeless', {});
+  }
+  if (state.spawned >= total && out === 0)
+    end(state, !state.passed ? state.hopelessReason : state.home === total ? 'Every one is home.' : state.home + ' home, ' + state.lost + ' lost.');
 }
 
 // End the level now with the result so far: won if `need` are home, otherwise lost.
@@ -701,7 +911,7 @@ function headingSomewhere(state, b) {
   const {door, backLimit} = state.level;
   let x = b.x, y = b.y, dir = b.dir;
   if (b.state === 'fall') {
-    while (!isSolid(state, x, y + 0.5)) y++;
+    while (!(b.through ? isGround(state, x, y + 0.5) : isFloor(state, x, y))) y++;
     if (!b.glide && b.fall + y - b.y > FATAL) return false;
     y = Math.floor(y + 0.5);
   }
@@ -711,24 +921,17 @@ function headingSomewhere(state, b) {
     const k = groundKey(x, y);
     if (!state.seen.has(k) && !state.seen.has(k - 1000) && !state.seen.has(k + 1000)) return true;
     const nx = x + dir * 0.5;
-    let up = 0, turn = (nx < backLimit && dir < 0) || blockedBy(state, b, x, y, nx, dir) !== null;
-    if (!turn) {
-      for (let k = 1; k <= STEP; k++) if (isSolid(state, nx, y - k + 0.5)) up = k;
-      turn = up > 0 && ((up === STEP && isSolid(state, nx, y - STEP - 0.5)) || isSolid(state, nx, y - up - 17));
-    }
-    if (turn) { dir = -dir; continue; }
+    const turn = (nx < backLimit && dir < 0) || blockedBy(state, b, x, y, nx, dir) !== null;
+    const ny = turn ? null : stride(state, x, y, nx);
+    if (ny === null) { dir = -dir; continue; }
+    if (ny === THROUGH) { while (!isGround(state, x, y + 0.5)) y++; continue; }      // safe: see underStair()
     x = nx;
-    if (up > 0) y -= up;
+    if (ny !== undefined) y = ny;
     else {
-      let k = 0;
-      while (k <= STEP && !isSolid(state, x, y + k + 0.5)) k++;
-      if (k <= STEP) y += k;
-      else {
-        const top = y;
-        while (!isSolid(state, x, y + 0.5)) y++;
-        y = Math.floor(y + 0.5);
-        if (!b.glide && y - top > FATAL) return false;
-      }
+      const top = y;
+      while (!isFloor(state, x, y)) y++;
+      y = Math.floor(y + 0.5);
+      if (!b.glide && y - top > FATAL) return false;
     }
     if (isWater(state, x, y - 2)) return false;
   }

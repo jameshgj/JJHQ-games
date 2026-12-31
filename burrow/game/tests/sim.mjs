@@ -4,7 +4,7 @@
 //            the level over, or, past the pass mark, nothing more able to happen (lib/run.mjs, settled)
 //   --idle:  no jobs given, for 120 seconds of game time
 //   --to-end: the demo again, but past the pass mark, releasing every guard when only guards are out; stops when nobody
-//            is out, or the game says it is stuck, or at 400 s (or when the level is lost)
+//            is out, or the game says it is stuck, or at 400 s (or when the pass mark is out of reach)
 import fs from 'node:fs';
 import {createGame, step, give, release, finish} from '../engine/rules.js';
 import {AUTO_SPEED, TAP_SLOW, TAP_AT, nextTap} from '../engine/replay.js';
@@ -24,11 +24,12 @@ state.script = {};
 
 const FRAME = 1 / 30, LIMIT = toEnd ? 400 : 600;       // LIMIT: give up after this much game time
 if (idle) {
-  while (!state.over && state.time < 120) step(state, FRAME);
+  while (!state.over && !state.hopeless && state.time < 120) step(state, FRAME);
 } else {
   let now = 0, tap = null, releasedAt = -Infinity;
   const releaseLeft = () => tap?.release || script.some((a) => a.release && !state.script[a.key]);
-  while (!state.over && state.time < LIMIT && !(toEnd && state.stuck)) {
+  // a run stops once the pass mark is out of reach, though the rules keep the level open (R5)
+  while (!state.over && !state.hopeless && state.time < LIMIT && !(toEnd && state.stuck)) {
     now += FRAME * 1000;
     if (tap) {
       if (now - tap.at > TAP_AT.done) {
@@ -46,6 +47,6 @@ if (idle) {
 }
 const out = state.lems.filter((b) => b.alive && b.state !== 'dead').length + level.total - state.spawned;
 if (toEnd) {
-  const stop = state.over ? (out ? 'level lost' : 'nobody out') : state.stuck ? 'stuck' : '400 s';
+  const stop = state.hopeless ? 'level lost' : state.over ? (out ? 'level lost' : 'nobody out') : state.stuck ? 'stuck' : '400 s';
   console.log(JSON.stringify({home: state.home, lost: state.lost, out, stop, time: +state.time.toFixed(3)}));
 } else console.log(JSON.stringify({home: state.home, lost: state.lost, out, time: +state.time.toFixed(3), over: state.over, passed: state.passed}));

@@ -16,6 +16,8 @@ THE BLUEPRINT. Units are level units (a lemming is about 32 tall), x to the righ
   "total": 10, "need": 8, "jobs": {"dig": 3}       jobs not named are 0
   "spawn": {"x", "y", "dir", "first": 0.6, "every": 1.5}    y is the feet. x below 0 means walking in from off the left edge
   "door":  {"x", "y"}                      y is the floor it stands on
+  "pin":   {"x", "y"}                      optional: the organic pass holds still here instead of round the spawn, so that
+                                           moving the spawn does not reshape the ground (the door is always held)
   "tips":  {"dig": "..."}                  optional, replaces the general job wording
   "teaches": "..."                         for the owner
   "solution": [{"text": "...", "at": [x, y]}, ...]          numbered steps, for the owner
@@ -219,9 +221,9 @@ def organic(bp, mat0, back0, crisp):
     near = maximum_filter(floor.astype(np.uint8), size=(reach, 28 * u), origin=(-(reach // 2 - 3 * u), 0))
     dx *= 1 - np.clip(gaussian_filter(near.astype(np.float32), 3 * u), 0, 1)
     del near
-    # nothing moves at the door or where the band comes in
+    # nothing moves at the door or where the band comes in (or at "pin", where the blueprint names that spot itself)
     yy, xx = np.ogrid[0:H, 0:W]
-    for p in (bp['door'], bp['spawn']):
+    for p in (bp['door'], bp.get('pin', bp['spawn'])):
         d = np.hypot((xx + 0.5) / u - max(p['x'], 0), (yy + 0.5) / u - (p['y'] - 10)).astype(np.float32)
         k = smooth_step(24, 44, d)
         dx *= k
@@ -443,6 +445,8 @@ def level_json(bp, w, h):
         level['leftEdgeSolidFromY'] = spawn['y']
     if 'tips' in bp:
         level['tips'] = bp['tips']
+    if 'burrow' in bp:                                  # where the band's burrow hole is drawn (TAPS B1)
+        level['burrow'] = bp['burrow']
     return level
 
 

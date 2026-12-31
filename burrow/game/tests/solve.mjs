@@ -86,7 +86,7 @@ const cutoff = Math.max(IDLE, winTime * 1.5);
 const idle = playIdle(level, cells, IDLE);
 const idleWon = idle.passed;
 say('2. NO INPUT: home ' + idle.home + ', lost ' + idle.lost + ', ' +
-  (idle.over ? 'level ended at ' + secs(idle.time) : 'still running at ' + IDLE + ' s') +
+  (idle.over || idle.hopeless ? 'level lost or ended at ' + secs(idle.time) : 'still running at ' + IDLE + ' s') +
   (idleWon ? '  ** BROKEN: won with no input **' : ''));
 
 // ---- 3. how late can each tap be
