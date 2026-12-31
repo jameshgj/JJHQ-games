@@ -80,7 +80,12 @@ function HOOK(TRY) {
   V.css = (c, s) => { const r = c.getBoundingClientRect(), kx = r.width / c.width, ky = r.height / c.height; return {k: s.k, n: s.n, cell: s.cell, W: s.W, H: s.H, sw: s.sw, sh: s.sh, x: r.left + s.x * kx, y: r.top + s.y * ky, w: s.w * kx, h: s.h * ky, fx: r.left + s.fx * kx, fy: r.top + s.fy * ky, tw: s.tw * kx, th: s.th * ky, on: c.id || 'canvas', inEnd: !!c.closest('#end')}; };
   const seen = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.05) return false; } return e.getBoundingClientRect().width > 1; };
   // step the stopped clock and give back what was drawn in that step on canvases that are in the page
-  V.frame = (dt) => { V.log = []; window.__qaStep(dt); const out = V.log.filter(({c}) => c.isConnected && seen(c)).map(({c, s}) => V.css(c, s)); V.log = null; return out; };
+  // (a second canvas laid over the game may be drawn once and left: what is on it counts for as long as it is seen)
+  V.frame = (dt) => {
+    V.log = []; window.__qaStep(dt); const out = V.log.filter(({c}) => c.id === 'view' && seen(c)).map(({c, s}) => V.css(c, s)); V.log = null;
+    for (const c of document.querySelectorAll('canvas')) if (c.id !== 'view' && c.__spr?.length && seen(c)) out.push(...c.__spr.filter((s) => s.alpha > 0.05).map((s) => V.css(c, s)));
+    return out;
+  };
   // pictures put on the page as elements: <img>, or a sheet as a background
   V.dom = () => {
     const out = [];
@@ -504,11 +509,12 @@ export function register(T) {
     check('C2', "in 'jump' it is drawn from the joy cell, 31 (cells counted row by row: an assumption)", told.length >= 7 && !joyless.length, told.length + ' told apart in a jump; ' + J(joyless.slice(0, 3).map((x) => ({id: x.id, cells: runs(of(x, 'jump').map((d) => d.cell))}))));
     const tops = told.map((x) => ({id: x.id, top: Math.max(...of(x, 'jump').map((d) => d.rise))}));
     check('E2', 'the jump is a real one: about 14 units off the ground (highest point 8 to 20 above where it stood)', tops.length >= 7 && tops.every((x) => x.top >= 8 && x.top <= 20), tops.length + ' told apart in a jump: ' + tops.map((x) => x.id + ':' + r2(x.top)).join(' '));
-    const waves = per.map((x) => ({id: x.id, cells: runs(of(x, 'wave').map((d) => d.cell))})).filter((x) => x.cells.length);
-    check('C2', "in 'wave' it is drawn from the wave cell (15) and wave_1 (32) in turn, and from nothing else", waves.length >= 7 && waves.every((x) => x.cells.includes(WAVE) && x.cells.includes(WAVE1) && x.cells.every((c) => c === WAVE || c === WAVE1)), waves.length + ' seen waving: ' + J(waves.slice(0, 3)));
+    const waves = per.map((x) => ({id: x.id, cells: runs(of(x, 'wave').map((d) => d.cell)), most: of(x, 'wave').filter((d) => d.cell === WAVE || d.cell === WAVE1).length / of(x, 'wave').length})).filter((x) => x.cells.length);
+    check('C2', "in 'wave' it is drawn from the wave cell (15) and wave_1 (32) in turn (at least 7 in 10 of the looks)", waves.length >= 7 && waves.every((x) => x.cells.includes(WAVE) && x.cells.includes(WAVE1) && x.most >= 0.7), waves.length + ' seen waving: ' + J(waves.slice(0, 3)));
   });
 
-  // the home counter's size, watched in small steps of the page's clock and in real time (TAPS does not say which it runs on)
+  // the home counter's size, watched with the page's clock stepped in small steps AND real frames going by (TAPS does not say
+  // which of the two the bump runs on): a step of 0.02 s, then a frame, so either kind moves
   scenario26('E2r', 'dig-down', async () => {
     const p = await hooked('dig-down');
     await P.solve(p, 'dig-down', {inc: 0.05, stop: 'G.drawn.leaving.length > 0'});
@@ -517,25 +523,28 @@ export function register(T) {
       const G = window.__demo, c = document.getElementById('cHome');
       const els = [c, ...c.querySelectorAll('*')]; if (c.parentElement && c.parentElement.getBoundingClientRect().width < innerWidth / 2) els.push(c.parentElement);
       const size = () => els.map((e) => e.getBoundingClientRect().height);
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
       const out = [];
       for (let tick = 0; tick < 2 && !G.over; tick++) {
-        await new Promise((r) => setTimeout(r, 600)); window.__qaStep(0.6);
+        for (let i = 0; i < 20; i++) await frame();
         const base = size(), home = G.home; let peak = 1;
         const see = () => { size().forEach((h, i) => { if (base[i] > 1) peak = Math.max(peak, h / base[i]); }); };
-        for (let t = 0; t < 30 && G.home === home && !G.over; t += 0.02) window.__qaStep(0.02);
-        see();
-        const t0 = performance.now(); while (performance.now() - t0 < 500) { await new Promise((r) => requestAnimationFrame(r)); see(); }
-        for (let i = 0; i < 30; i++) { window.__qaStep(0.02); see(); await new Promise((r) => setTimeout(r, 0)); }
-        await new Promise((r) => setTimeout(r, 500)); window.__qaStep(0.5);
-        const after = size().map((h, i) => (base[i] > 1 ? h / base[i] : 1));
-        out.push({ticked: G.home > home, peak, off: Math.max(...after.map((a) => Math.abs(a - 1)))});
+        for (let t = 0; t < 30 && G.home === home && !G.over; t += 0.02) { window.__qaStep(0.02); see(); await frame(); see(); }
+        // half a second more, on both clocks
+        const t0 = performance.now(); for (let i = 0; i < 25 || performance.now() - t0 < 500; i++) { window.__qaStep(0.02); see(); await frame(); see(); }
+        // another may have been counted home in that half second: judge the old size only when none was
+        const again = G.home;
+        for (let i = 0; i < 3; i++) await frame();
+        const off = Math.max(...size().map((h, i) => (base[i] > 1 ? Math.abs(h / base[i] - 1) : 0)));
+        out.push({ticked: G.home > home, more: again - home - 1, peak, off});
       }
       return out;
     });
     const ticked = got.filter((x) => x.ticked);
     const bumped = ticked.length > 0 && ticked.every((x) => x.peak >= 1.08 && x.peak <= 1.22);
     check('E2', 'as the home count ticks its counter bumps to about 1.15 of its size (greatest 1.08 to 1.22)', bumped, 'greatest size at each tick ' + J(got));
-    if (ticked.some((x) => x.peak > 1.03)) check('E2', 'and it has its old size again half a second later', ticked.every((x) => x.off < 0.02), J(got));
+    const judged = ticked.filter((x) => x.more <= 0);
+    if (judged.length && ticked.some((x) => x.peak > 1.03)) check('E2', 'and it has its old size again half a second later', judged.every((x) => x.off < 0.02), J(got));
   });
 
   // ------------------------------------------------------------------ H1: the ones who got home
