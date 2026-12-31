@@ -65,3 +65,12 @@ message to the same helper, or picked up from its folder. The tester is finishin
   from x 221 to 390 all home, Tunnel from any left-walker all home, right-walking Tunnels refused and kept. `tools/blueprint.py`
   now carries `burrow` through; every level's kicker is "Level N" in both its files.
 - 17:40, an Opus checker started on the rules (R2 to R6) and the levels together (`out/check1/`).
+- 17:50, tests rewritten to 2.4 from the spec (step 6, part 1; about 303,000 tokens): 478 scripted checks, 137 new or
+  reworded; ready to run on the new build (`out/messy/TESTS_READY_24`). 17:50 also: the burrow picture is done (`out/burrow/DONE`).
+- 18:00, OPUS CHECK of the rules and levels (about 270,000 tokens; plan guessed 80,000): R4, R5, R6 pass; Turn Back passes;
+  Stand Guard's new start passes. FIRST MISS on the rules: (1) R2: on First Snow a Build from 9 of 191 starts still walls the
+  band in (a stair run up into a low roof); (2) R1/R3: where twigs and ice meet, a dig can be spent for nothing; (3) a Dig or
+  Slant at the level's edge or over a drop is spent for nothing. The fuzz had no check for either kind. Faults and scripts:
+  `burrow/game/checks/2026-12-30-opus-check-rules-and-levels.md` (machine: `out/check1/`). TAPS R1 widened and R2 extended.
+  By James's rule, first miss: a Sonnet builder (high) retries with the checker's notes (`out/rules4/`), then the same checker
+  looks again. The page build does not depend on these mends; the build is packed again after them.
