@@ -171,3 +171,5 @@ How it is done here (set up 31 Dec, 09:59 to 10:03):
 - Each run is a chat on the top model, so a job's brief tells the worker to keep its own steps few and put the work in Sonnet and Opus helpers.
 - New jobs are added to the queue, not scheduled one by one. A job that changes the game's files waits for whoever owns them (the `waits for` column).
 - The lead's reading of the last limit: nothing goes to the live site (`main`), nothing is deleted on GitHub or his MacBook, no money is spent and nobody is messaged without asking James first. His private page is not the live site: it gets a build once that build is fully tested, as he asked on 30 Dec, and he is told.
+
+31 Dec, 12:40: the battles' builder (TD2, Sonnet, high) reported 334,690 tokens for the whole job, the seven flight faults included; planned 300,000 for the battles alone. Spent on the top-down version so far, as reported: mock-up 167,266; flight stage A 152,513 (stage B not reported); Opus check of the flight 241,074; battles 334,690.
