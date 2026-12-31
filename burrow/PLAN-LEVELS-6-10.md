@@ -493,3 +493,13 @@ worker owns.
   partly covered by it at some moments (the style is meant to sit in the tune); the overall level (quiet for a phone,
   about 3 dB spare; the phone's own volume buttons answer that). The coordinator looked at the three spectrograms: the
   tune, the faint wind and the strokes are as described; three short rests of the tune show as dips.
+- 13:58, THE SOUND TRIMS SET AGAIN FROM WARM MEASUREMENTS (Step 5s-2, the same helper, 208,944 tokens in all). The only
+  change in the game: the style 3 row of `TRIM` in `engine/sound.js` (line 238; the file as it was is in
+  `out/soundmix/before/`). All 29 effects, played a second into the context and averaged over five runs, are now within
+  0.1 dB of the board's own figures (the button from -17.4 back to -25.0, build -17.9 to -22.0, dig -22.1 to -25.0, land
+  -20.1 to -21.8, home -17.5 to -19.0; win10, which had been low, -15.4 to -13.7). The warm figure does not depend on the
+  moment (1 s, 5 s, 20 s agree within 0.03 dB). Level 1's 40 s mix: -21.4 LUFS (was -21.0), true peak -7.3 dBFS (was
+  -6.4), the Resume click's peak -12.9 (was -5.0, the highest peak of any render). Fresh pack: `check_packed` 62, the
+  sound proofs 63 of 63. The scripts are in `burrow/sound/mix/` (`trim.mjs` repeats the fit). Not changed: the listening
+  board made on 30 Dec keeps the old trims (it is no longer the reference; the game is). Still true: nobody has HEARD any
+  of this; the measurements say it is level, clean and in balance, not that it is pleasant.
