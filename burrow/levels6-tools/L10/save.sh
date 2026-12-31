@@ -3,6 +3,7 @@
 # Copies Level 10's own files and this folder's scripts, tables and notes into the git clone, commits them on the
 # work branch and pushes it. Run it after every finished step: the machine is throwaway, and what is not pushed
 # does not exist. It never touches any other branch, and it copies nothing but this level and this folder.
+# The co-author line names the model that did the work: set COAUTHOR="Claude <model>" (default: the builder helper's).
 # Not copied: try/, run/, before/ (the level as it was is in git already), node_modules, *.log, files over 5 MB.
 set -euo pipefail
 MSG="${1:?usage: save.sh \"what was finished\"}"
@@ -31,7 +32,7 @@ bad=$(git diff --cached --name-only | grep -v -e '^burrow/game/levels/home-befor
 [ -z "$bad" ] || { echo "save.sh: files outside the job are staged, nothing committed:"; echo "$bad"; git reset -q; exit 1; }
 git commit -q -m "Critter Escape: Level 10: $MSG
 
-Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>"
+Co-Authored-By: ${COAUTHOR:-Claude Sonnet 5.6} <noreply@anthropic.com>"
 for try in 1 2 3; do
   if git push -q origin "$BRANCH"; then echo "save.sh: saved and pushed: $(git log --format='%h %s' -1)"; exit 0; fi
   echo "save.sh: push failed, try $try of 3"; sleep 5
