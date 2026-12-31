@@ -506,7 +506,7 @@ export function startGame(levelName, opts = {}) {
       hud();
     }
   };
-  const emit = (type, data) => { if (Object.hasOwn(ON, type)) ON[type](data); };
+  const emit = (type, data) => { if (Object.prototype.hasOwnProperty.call(ON, type)) ON[type](data); };   // not Object.hasOwn: iPhones before iOS 15.4 lack it
 
   // ---------------------------------------------------------------- the game, as the page runs it
 

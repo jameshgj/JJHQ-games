@@ -503,3 +503,18 @@ worker owns.
   sound proofs 63 of 63. The scripts are in `burrow/sound/mix/` (`trim.mjs` repeats the fit). Not changed: the listening
   board made on 30 Dec keeps the old trims (it is no longer the reference; the game is). Still true: nobody has HEARD any
   of this; the measurements say it is level, clean and in balance, not that it is pleasant.
+- 14:02, THE SAFARI-ENGINE PASS (Step 5w, Sonnet, 192,825 tokens): `tests/webkit_pass.py` runs the packed page over http
+  in WebKit 26.6 with an iPhone profile: 82 ok, 0 failed on `out/preview_ten_h`, no page or console error. Every level's
+  own solution plays to its end card, the opening, the end card's row, the jump for joy, loading by level, quick level
+  switching, a real touch on Play starting real audio, the sound button. Side by side with Chrome at five moments
+  (`burrow/playtests/2026-12-31-webkit/webkit_vs_chrome.jpg`, `crops.jpg`): the same game state, nothing cut off or
+  wrapped differently, boxes within 1.3 px; the one difference an eye catches is slightly stepped edges in the softened
+  background behind the close-up (the port's resampling; left alone). The coordinator looked at the crops: the two are
+  the same picture to the eye. What it found that mattered: the page called `Object.hasOwn` once with no fall-back
+  (iPhones before iOS 15.4 lack it): replaced by the old form in `engine/view.js`. What it does NOT tell: the port has no
+  graphics chip and drew 6 to 9 frames a second where Chrome drew 44 (the page's own script takes 2.3 ms a frame), so
+  nothing about speed on the phone; nothing about memory, the speaker, the silent switch (`navigator.audioSession` is
+  absent in the port, so that line never ran), touch feel, or Safari's bars. The test takes about ten minutes. It goes
+  into the full test as its own list.
+- 14:02, with the day's small changes in (trims, the coat table's two cells, `Object.hasOwn`): packed to
+  `out/preview_ten_i`, `check_packed` 62 of 62, `rules_fair` 480 of 480.
