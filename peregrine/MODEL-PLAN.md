@@ -108,3 +108,5 @@ His ask of 19:01: a more traditional approach first, seen from above, no flying 
 | | Opus checks of TD1 and TD2 | Opus, medium | main chat | the diff and the guards | 150,000 |
 
 About 1.06 million in all, said to James as 1 to 1.5 million because the last estimates ran about half over. TD1 and TD2 change the same files, so they run one after the other; TD3's spec work can run beside TD2. The final tests run alone. The step-up ladder and the 300,000 line for one job hold as above.
+
+30 Dec, 19:37: James picked T1. TD1 runs in two stages with a hand-back between them, so that no one job passes the 300,000 line and the early work is checked before more is built on it: A, the modes, the camera, the flight, the guns, stills and a clip sheet (about 200,000); B, rock for a ship at one height, damage, the picture, the bank, the version's own test and all the guards (about 150,000). He has said not to ask him for a build's token cost; the estimate above stands as the budget to re-plan against.
