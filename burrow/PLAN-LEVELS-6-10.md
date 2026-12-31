@@ -157,3 +157,6 @@ ice; the thump job and Climb; levels 11 to 20.
 - 07:30, STEP 2b started (fresh Sonnet high; `out/levels6/B2/`): the deadly shafts go back on Levels 9 and 10, measured
   against points a to e. STEP 6, ROUND 1 started beside it (Opus medium; `out/check3/`): the rules, Levels 6 to 8 and the
   page; it is resumed for Levels 9 and 10 when they are final. The pictures (step 3) wait for the check.
+- 08:03, JAMES: "Looks good anything you can do to make it cuter ?" (the live preview). Four mock-ups started at 08:10
+  (Sonnet medium, `out/cuter/`): winter woollies, little ones, rounder, happy moments. Nothing is built from them until he
+  picks. He was asked one question: does he want sound.

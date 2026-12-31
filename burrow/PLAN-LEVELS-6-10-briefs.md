@@ -270,3 +270,36 @@ say whether any win with ten home skips the Guard (it should not; if one does, s
 Report per level: what you changed, the sweep rows by outcome (before = helper B's version on today's rules; after =
 yours), the numbers for a to e, the solution and its time, the longest safe fall, the fuzz, and every row still lost with
 your reason for calling it plain danger or not. Finish one level before starting the other.
+
+## Mock-ups "cuter" (Sonnet, medium). Folder `/home/claude/work/out/cuter/`
+James, who owns the game, played the live five-level preview on 31 Dec and wrote: "Looks good anything you can do to make
+it cuter ?" His standing rule: cheap, light mock-ups of several really different ideas first; nothing is built into the
+game until he has picked. So this job makes PICTURES ONLY. Do not edit anything under `/home/claude/work/critter/`.
+The lemming is our own: an upright storybook lemming with real fur, path-traced. How its sprites are made:
+`/home/claude/work/out/coats/FRAMES.md` (the exact render settings and the frame list), `/home/claude/work/out/coats/bake.py`
+and `frames.py` (how the generator is called for each coat and pose; follow the path to the generator from there), the
+nine finished coat sheets `/home/claude/work/out/coats/sheets/lem_1_asnow.webp` to `lem_9_brown.webp` (2048 by 1280, 8
+cells across, 256 by 320 a cell) and six poses of each in `/home/claude/work/out/coats/coats_check.jpg`. Level pictures to
+set things on: `/home/claude/work/critter/levels/dig-down/start.jpg`, `levels/level1/start.jpg` (1075 by 2329; the page
+draws a sprite cell 55 by 68.75 level units on a level 480 units wide, feet at 0.86 of the cell's height). The game's
+cards look like `/home/claude/work/out/p25/sheet.jpg` (dark rounded card, amber button).
+Four mock-ups, each ONE portrait picture about 1080 wide that reads on a phone, with a short title at the top
+("A  Winter woollies", ...) and no other words except tiny labels where needed:
+ A. WINTER WOOLLIES. Tiny knitted bobble hats and scarves, a different colour for each lemming. Model them in the
+    generator's scene as simply as will look real at game size (a knitted cap with a pom-pom, a scarf with two tails; wool
+    that reads as wool, not plastic), render three or four lemmings in different coats, front pose and one walk pose, then
+    show them (1) large, and (2) at game size as a band of ten walking on a level picture.
+ B. LITTLE ONES. No new renders: from the finished sheets, a band of ten on a level picture in which three are pups drawn at
+    about 78 per cent size and one at 90, feet on the same ground line. Show the band at game size and enlarged twice.
+ C. ROUNDER. The generator has a cuteness setting (`CUTE=1.0` today). Render the front pose and one walk pose of coat 1 at
+    today's setting and at two stronger ones (find what the setting does; choose two steps that are clearly different but
+    still the same animal: bigger head and eyes, shorter limbs). Show the three side by side, large, and at game size.
+ D. HAPPY MOMENTS. From existing frames (walk, front, wave, land): (1) a four-step strip at the red door: arrives, hops,
+    turns and waves, goes in; (2) the end card of a won level with a row of ten small lemmings in their coats waving above
+    "Every one is home."; (3) a guard with the other lemmings looking at it. Composite only.
+Renders are slow and the machine is busy with other jobs: render at the sprite settings, few frames, one at a time,
+detached (`setsid nohup`), `nice -n 10`, and look in no more often than every 5 minutes. If the generator cannot do a
+thing (say it has no cuteness setting that changes the shape), say so and show the nearest honest thing; never paint
+over a render by hand to fake a result. Save `A_woollies.jpg`, `B_little_ones.jpg`, `C_rounder.jpg`, `D_happy_moments.jpg`
+in your folder, each under 900 KB. Report: what each picture shows, how each was made (render or composite), what it
+would cost to put into the game (new frames to render for nine coats, page work), and what you could not do.
