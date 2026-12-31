@@ -1,4 +1,4 @@
-# Critter Escape: how taps and prompts work (version 2.4, 2026-12-30)
+# Critter Escape: how taps and prompts work (version 2.5, 2026-12-31)
 
 Why this exists. James's first real play found a guard that could not be released, a band boxed in with no
 message, a tap that did nothing, and stray taps that threw his game away. His words: "odd issues when
@@ -95,6 +95,8 @@ must do and a test must check. If the page and this file disagree, this file is 
   buttons, "Start again" and "Show me". If any guard is standing it adds
   "Or tap a guard twice to send it walking." Once the pass mark is reached it has a third button, "Finish here" (S3).
   The card never blocks taps on the level, and it goes as soon as the game is no longer stuck.
+  (2.5) While only guards are left out (G4), the card does not say the same thing twice: in place of its own words it says G4's
+  ("Only your guard is left. Tap it twice to send it home."), and the line is hidden while the card is up.
 
 - S2 (2.4). Pass mark reached (`G.passed`): the home counter shows it is passed and the line says once
   "Eight are home. Bring the rest in." (with the level's own number). There is no Finish button in play. The pass
@@ -150,7 +152,7 @@ James, 30 Dec: "I think there's too many tooltips."
 
 - W1. The line is empty and hidden while there is nothing to say. It shows only: what a job does, the first time that job
   is taken in hand in a visit (J1); the reason a tap was refused (L2, R1, R3); the word that a lemming is chosen (L3); the guard lines (G1, G2, G4); the pass
-  line, once (S2); why a dig stopped (X1); and the speed hint, once in a visit (P3). A line stays for 4 seconds of
+  line, once (S2); why a dig stopped (X1); the word that a job was given back because its lemming never reached its place (R1, R3); and the speed hint, once in a visit (P3). A line stays for 4 seconds of
   watching and then goes, except G4's, which stays while only guards are left.
   A job that "Show me" has taken in this visit counts as already taken in hand: its words are not shown again.
 - W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
@@ -196,7 +198,7 @@ James, 30 Dec: "I think there's too many tooltips."
   found digs spent for nothing at the level's edge, over a drop, and where twigs and ice met.)
 
 ## Rules that change with 2.4 (in `engine/rules.js`)
-
+ (2.5) The same holds for Build: a Build that could lay no piece from where the lemming stands (no room under the roof, ground in the way of its first piece, or the side of the level) is refused and not spent: "No room to build here." A Build that walks to its spot first and finds it cannot lay a piece there is given back, with the line the rules already use for a dig that never reached its spot. (Until 2.5 such a Build was taken, spent, and laid nothing: First Snow, x 231 to 236, and beside thin walls.)
 - R2. A stair is a floor, never a wall. The pieces a builder lays hold up a lemming that walks or lands on top of them,
   and a walker steps up onto them as onto any small step. They never turn a walker round and never box one in: a walker
   that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
@@ -208,7 +210,7 @@ James, 30 Dec: "I think there's too many tooltips."
 - R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
   before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
   tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
-  "No wall ahead to tunnel." If the first wall ahead is ice or stone, R1 stands ("Ice and stone cannot be dug.").
+  "No wall ahead to tunnel." If the first wall ahead is ice or stone, R1 stands ("Ice and stone cannot be dug."). (2.5) A stair laid across its way does not take the job from a lemming that is on its way to tunnel, dig or build: a stair is a floor (R2), so it walks on, over or under the pieces as any walker would, and starts at its place. Its job is given back only if it can truly no longer get there (it is turned by a wall, a guard or a builder, falls, or the stair carries it up and away). (Found by random play: First Snow, seed 40039, a Build given to the lemming beside one on its way to tunnel gave the tunnel back.)
 - R4. A Slant that breaks into open space finishes cleanly. It never stops on a crust thinner than one step (9 units):
   it breaks through, and the lemming falls or walks on as the ground allows.
 
@@ -216,7 +218,7 @@ James, 30 Dec: "I think there's too many tooltips."
   mark can no longer be reached, the level does not end either: `state.hopeless` becomes true, with the reason
   ("Too many lost. 8 needed, only 7 left."), and `hopeless` is emitted once. When every lemming has come out and none is
   left out, the level is over: won if the pass mark was reached, lost if not, with the same reason. `finish(state)` still
-  ends a level at once with the result so far.
+  ends a level at once with the result so far. (2.5) At the end of a lost level the reason gives the count as it ended: "Too many lost. 8 needed, only 6 home." The card during play (`state.hopelessReason`) keeps "only 7 left", the most that could still get home when the pass mark went out of reach.
 - R6 (2.4). When a Dig, Tunnel or Slant stops on ice, stone or the edge of the level, `digStopped` is emitted with the
   lemming and why (`hard` or `edge`), as well as the line.
 
@@ -264,6 +266,7 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Changes
 
+- 2.5 (31 Dec), the small rules pass before levels 6 to 10, from the checker's and testers' notes on the 2.4 build: R1 covers Build ("No room to build here."); R3: a stair across its way does not take a pending job; R5: a lost level's end reason gives the final count. Page: S1 and G4 no longer say the same thing twice when only a guard is left after the pass mark (the stuck card then shows only its buttons under G4's line); the guard's badge is sized to its text (G5); W1 lists the "given back" lines.
 - 2.4, late on 30 Dec, from the full test of the finished build: G6 added (a Guard cannot be given at the very side of
   the level or to a lemming not yet in the picture); W1 says that a job "Show me" has taken counts as taken in hand; S5
   says when the card comes. Rules: R1's refusals now also cover a Slant along a ramp or at an ice-and-snow seam (kept, not
