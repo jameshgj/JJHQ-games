@@ -47,7 +47,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 11:20 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 11:43 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -67,6 +67,13 @@ Now: shake-down (full) running -> shake26/sc390_home.out
 Shake-down done: 776 checks, 772 pass, 4 fail, 1992 s. P3 x3 (check's: look delays the 8 s; TAPS silent) and A6b x1 (end card read too soon): mended, rerun alone pass.
 Real-time set P3,A5,LD1,J6,P4c,Z1r: 35/35 (186 s), shake26/sc390_rt.out. Slow-time fields removed from snap.
 Now: last --only of all touched -> shake26/sc390_touched.out
+Last --only of all touched: 631 checks, 631 pass, 0 fail, 1468 s. JOB FINISHED.
+
+## Tally (source-level check names; names.py lists old-only / new-only)
+REMOVED 15: A3 x2 ("Show me" on stuck / end card does not ask), S5 x1 (its "Show me" plays the demo), J6 x8 (still half at 1.8 s; gone after 2 s;
+ 2 s do not pass while paused; back to speed once given; switch turns Off; Off never slows; switched Off mid-slow; slows-ends duplicate), P4 x4 (Off; back On; kept on next level; remembered)
+REWORDED 30: A1 x2, A2 bar, A5 x2 (A5, A5b), J5, J6 x11, P4 x2, S1 x2, S3 x1, S4 x3, S5 x1, P1 x2 (P1, P1b taps), P3 "line says it"
+ADDED 44: Z1 15, E1 9, C1 8, A2 6, R1 2, A3 1, J6 1, P4 1, S4 1
 
 ### Helper B (random play, phone test, clips, the full-run sheet)
 
