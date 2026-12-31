@@ -1383,7 +1383,7 @@ const markX=m=>m.u!==undefined?laneX(m.y)+m.u:canyonAt(TS()+m.y).c+m.q;
 const shipU=()=>G.hero.x-laneX(G.hero.y);
 const shipQ=()=>G.hero.x-canyonAt(TS()+G.hero.y).c;
 // what the level script calls.  o: move, n, form, role (the leader's: lead), q (the middle of the flight), v (m/s over the ground toward the ship), fire (the distances ahead at which its guns speak), cap (the leader's capsule)
-function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.15);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','diver',600,laneX(600)+u-canyonAt(TS()+600).c,{u,v:o.v||75,fires:(o.fire||[]).slice()});}});return; }
+function flight(o){ if(o.move==='diver'){ const u=shipU();announce('top',{u},1.75);G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','diver',600,laneX(600)+u-canyonAt(TS()+600).c,{u,v:o.v||75,fires:(o.fire||[]).slice()});}});return; }
   if(o.move==='overtake'){ const su=shipU(),sd=su>6?-1:su<-6?1:(o.side||1),u=su+sd*18;announce('bottom',{u},1.15);      // it comes where the mark showed, wherever the ship has gone since
     G.tw.push({t:G.t+1,f:()=>{const fl=newFlight(o);craft(fl,o.lead||'scout','overtake',-62,laneX(-62)+u-canyonAt(TS()-62).c,{u,v:o.v||30,side:sd,vs:SCROLL+165,yaw:0,phase:0});}});return; }
   const fl=newFlight(o),P=places(o.form||'V',o.n,o.gap);
@@ -1427,7 +1427,7 @@ function drawnSc(e){ const y=e.s-TS(),D=TOP.down*.0174533,depth=(y-CAM.y)*Math.c
 // TB5: a bolt that passes within the craft's outline, widened by a third, counts
 function topStrike(b){ for(const e of G.tf){ if(e.hp<=0||e.away||!e.seen)continue;const [px,py,t]=shadowed(e),a=e.yaw*.0174533,dx=b.x-px,dy=b.y-py,k=drawnSc(e)*t*4/3;
     if(Math.abs(dx*Math.cos(a)-dy*Math.sin(a))>CR.half*k||Math.abs(dx*Math.sin(a)+dy*Math.cos(a))>CR.long*k)continue;
-    e.hp-=b.d;e.flash=.08;e.hitT=G.t;G.landed++;Snd.tick(Math.max(0,e.hp/e.max));flash(b.x,b.y,b.z,3.4,5,.11,2,1,.8,.5,2.6);for(let i=0;i<3;i++)spark(b.x,b.y,b.z,R(-22,22),R(-SCROLL,-40),R(-6,22),R(.2,.5),.13,1,.75,.4,2.8);
+    e.hp-=b.d;e.flash=e.role==='heavy'?.045:.08;e.hitT=G.t;G.landed++;Snd.tick(Math.max(0,e.hp/e.max));flash(b.x,b.y,b.z,3.4,5,.11,2,1,.8,.5,2.6);for(let i=0;i<3;i++)spark(b.x,b.y,b.z,R(-22,22),R(-SCROLL,-40),R(-6,22),R(.2,.5),.13,1,.75,.4,2.8);
     if(e.hp<=0)topDown(e);return true; }return false; }
 // TB5: a kill is an explosion whose pieces fall behind with the ground
 function topBoom(x,y,z,s){ flash(x,y,z,8*s,9,.2,2,1,.84,.55,3.2,true);flash(x,y,z,13*s,18*s,.45,1,1,.46,.16,.45,true);flash(x,y,z,5*s,40*s,.5,3,.9,.76,.6,.55,true);
@@ -1491,7 +1491,8 @@ function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.b
 // ------------------------------------------------------------------ the level (TB12).  [seconds, what comes].  The numbers here and in ROLE, EB and LOOP are what tuning changes
 const C_=(t,o)=>[t,()=>flight(o),o.move==='diver'||o.move==='overtake'?1:o.n];
 // metres between places: close enough that the whole flight is within reach of the ship's guns, which can go some 27 m either side of the middle
-const GAP_={V:10,line:11,echelon:11,ambush:11};
+// abreast there is no depth between neighbours, so a line is spaced wider than a wing's reach (drones 13.6 m across, scouts 16), and a line of scouts is three, so that all of it stays in the guns' reach
+const GAP_={V:10,line:16.4,echelon:11,ambush:11};
 const drones=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'ambush',form,n,q,gap:GAP_[form],role:'drone',cap},o));
 const passes=(t,form,n,q,cap,o)=>C_(t,Object.assign({move:'pass',form,n,q,gap:GAP_[form],lead:'leader',fire:[460,340],who:[0],cap},o));              // who: the places that fire
 const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who:[0,2],cap}),diver=t=>C_(t,{move:'diver',lead:'scout',fire:[470,360]}),overtake=t=>C_(t,{move:'overtake',lead:'leader'});
@@ -1499,14 +1500,14 @@ const snake=(t,cap)=>C_(t,{move:'snake',form:'astern',n:5,q:0,fire:[440,330],who
 const pincer=(t,sd,cap)=>C_(t,{move:'pass',form:'astern',n:2,q:sd*40,to:sd*6,lead:'leader',fire:[440,330],who:[0],cap});
 const LEVEL_ONE=[
   // 4 to 12 s, the opener: drones hovering, which do not fire
-  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-4,'S'),drones(8.7,'V',5,5,'R'),
+  drones(4.0,'V',5,0,'P'),drones(6.4,'line',4,-7,'S',{gap:14}),drones(8.7,'V',5,5,'R'),
   // 12 to 24 s, the build: passes that fire, a snake, the first diver
-  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',4,14,'H'),passes(18.6,'V',3,-15,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
+  passes(11.2,'V',3,-14,'P',{who:[0,1]}),passes(12.6,'echelon',3,14,'R',{who:[0,1]}),snake(14.2,'P'),passes(15.8,'V',3,15,'R',{who:[0,2]}),passes(17.2,'line',3,8,'H'),passes(18.6,'V',3,-15,'P',{who:[0,1,2]}),diver(19.6),passes(20.6,'V',3,14,'S'),
   // 24 to 34 s: the heavy (announced a second before it is there)
   [22.9,()=>heavyComes({cap:'P'}),3],
   // 34 to 36 s: a rest.  36 to 50 s, combinations: a firing line, a pass over it, a snake, the first flip, a pincer from the two walls, a snake and a diver in the narrow part, the second flip, a last wave
-  C_(36.0,{move:'ambush',form:'line',n:4,q:4,gap:GAP_.ambush,fire:[430],cap:'R'}),passes(37.4,'V',3,-8,'S'),snake(38.7,'P'),overtake(40.2),
-  pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',4,0,'P'),passes(48.2,'V',3,7,'S'),
+  C_(36.0,{move:'ambush',form:'line',n:3,q:0,gap:GAP_.line,fire:[430],cap:'R'}),passes(37.4,'V',3,-8,'S'),snake(38.7,'P'),overtake(40.2),
+  pincer(41.6,-1,null),pincer(41.6,1,'S'),snake(42.9,'R'),diver(44.5),overtake(45.8),passes(46.9,'line',3,0,'P'),passes(48.2,'V',3,7,'S'),
   // 50 to 55 s: a breather, with a REPAIR coming down from the top edge
   [50.4,()=>capsule('H',0,600),0]];
 const LEVEL_COUNT=LEVEL_ONE.reduce((n,e)=>n+e[2],0);
@@ -1580,7 +1581,7 @@ function topNear(x,y,z,m){ const d=Math.hypot(x-CAM.x,y-CAM.y,z-CAM.h),k=Math.ma
 // the craft of this version: the chase game's scout in four parts to play, each carrying lights so that it reads in the shadow of a wall
 function topDraw(sh,ns){ const t=G.t;for(const e of G.tf){ if(e.away)continue;const y=e.s-TS();if(y>720||y<-90)continue;const R_=ROLE[e.role],k=drawnSc(e),z=topZ(y)+e.h,fl=1+.12*Math.sin(t*43+e.t*9);
     e.sun=e.sun==null?1:e.sun+((e.h>40?1:.45+.55*litAt(e.x,e.s))-e.sun)*.12;
-    const o={mesh:'scout',x:e.x,y,z,pitch:e.pitch,yaw:e.yaw,roll:e.roll,scale:k,gain:R_.gain,tint:R_.tint,sun:e.sun,glow:1.2,glowCol:[R_.eng[0]*1.5,R_.eng[1]*1.4,R_.eng[2]],add:e.flash>0?.6:e.role==='heavy'?.05:.09};S.meshes.push(o);
+    const o={mesh:'scout',x:e.x,y,z,pitch:e.pitch,yaw:e.yaw,roll:e.roll,scale:k,gain:R_.gain,tint:R_.tint,sun:e.sun,glow:1.2,glowCol:[R_.eng[0]*1.5,R_.eng[1]*1.4,R_.eng[2]],add:e.flash>0?(e.role==='heavy'?.22:.6):e.role==='heavy'?.05:.09};S.meshes.push(o);
     for(const q of E.mesh.scout.engines){ const big=q[3]>.7?1:.62,L=5.6*big*fl,a=E.meshAt(o,q[0],q[1]+.1,q[2]),b=E.meshAt(o,q[0],q[1]-L,q[2]),b2=E.meshAt(o,q[0],q[1]-L*1.7,q[2]),c=R_.eng;
       E.rib(a[0],a[1],a[2],b2[0],b2[1],b2[2],1.3*big*k,1,c[0],c[1]*.7,c[2],.34*fl);E.rib(a[0],a[1],a[2],b[0],b[1],b[2],.55*big*k,1,1,.74,.40,.7*fl);E.glow(a[0],a[1],a[2],2.0*big*k,1,0,1,c[0],c[1],c[2],.38*fl); }
     // the lamps: one on each wingtip and one on the back, steady enough to find it by and blinking enough to catch the eye
