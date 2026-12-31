@@ -1887,15 +1887,23 @@ function layout(){ const vw=innerWidth,vh=innerHeight,d=window.devicePixelRatio|
   DPR=Math.min(d,window.__hudMax||(P?P.st.hud:3));const w=Math.round(W*DPR),h=Math.round(H*DPR);if(hudC.width!==w||hudC.height!==h){hudC.width=w;hudC.height=h;}
   // blurred shadows behind the HUD's letters cost 3 to 5 ms a frame on an Apple M2, as much as the whole scene, so they are sharp
   if(!hx.sharp){hx.sharp=true;Object.defineProperty(hx,'shadowBlur',{configurable:true,get:()=>0,set(){}});}
-  if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale); }
+  if(P)scale=P.scale(W,H,d);if(E)E.resize(W,H,scale);
+  asked=[vw,vh];sized(); }
 // A phone turned in flight (from above): the ship's place is a share of the picture, so it now lands somewhere else.  Stop, and on the next step put it in the nearest free place.
-function sized(was){ if(G.top&&G.mode==='play'&&G.hero.alive&&(Math.abs(W-was[0])>1||Math.abs(H-was[1])>1)){G.placed=1;if(!G.paused)pause(true);} }
-let turned=false;addEventListener('resize',()=>{const was=[W,H];layout();sized(was);turned=true;});                                                 // a new size wipes the picture: while paused it is drawn once more
+// The size is compared here, inside layout(), with the one the flight was last drawn at: whoever lays the picture out first (the resize event, the pacer changing quality, a restored
+// graphics chip) the change is seen, and the loop lays it out itself if no event has come.  asked: the window's size at the last layout
+let turned=false,flown=null,asked=null;
+function sized(){ if(flown&&Math.abs(W-flown[0])<=1&&Math.abs(H-flown[1])<=1)return;const first=!flown;flown=[W,H];
+  if(!first&&G.top&&G.mode==='play'&&G.hero.alive){G.placed=1;if(!G.paused)pause(true);} }
+addEventListener('resize',()=>{layout();turned=true;});                                                                                            // a new size wipes the picture: while paused it is drawn once more
 
 let last=0,P=null,lost=0;
 function loop(ts){ requestAnimationFrame(loop);if(!E||lost)return;
+  if(asked&&(asked[0]!==innerWidth||asked[1]!==innerHeight)){layout();turned=true;}
   if(G.paused){last=0;if(turned){turned=false;draw();}return;}turned=false;
   const raw=last?ts-last:1000/60;last=ts;const dt=P.step(raw,G.mode);
+  // the pacer's new quality lays the picture out, and that may be what stops the flight
+  if(G.paused){last=0;draw();return;}
   if(G.mode==='play'){keyMove(dt);update(dt);}
   else if(G.mode==='title'||G.mode==='end'){if(!(G.top&&G.mode==='title'&&TS()>LEVEL-300))G.scroll+=SCROLL*dt;G.t+=dt;if(G.top)topCoast(dt);for(let i=G.fl.length-1;i>=0;i--){const f=G.fl[i];f.t+=dt;if(f.t>f.life)G.fl.splice(i,1);}for(let i=G.sp.length-1;i>=0;i--){const s=G.sp[i];s.t+=dt;if(s.t>s.life)G.sp.splice(i,1);}}
   const o=+$('hurt').style.opacity||0;if(o>0&&!(G.top&&G.mode==='play'))$('hurt').style.opacity=Math.max(0,o-dt*2.2);

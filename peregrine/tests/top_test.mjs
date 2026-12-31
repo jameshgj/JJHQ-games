@@ -280,6 +280,31 @@ async LN(){ await view(390,844);await load(SMALL,true);
       const g=Object.values(seen);out.push({name,pairs:g.length,leastPx:g.length?+Math.min(...g).toFixed(1):null}); }
     return out;});
   say('LN no two craft of a formation look joined when they first come into the picture',r.every(q=>q.pairs>0&&q.leastPx>=1),r); },
+// round 2, 4: 200 changes of the picture's size at random moments, the flight running: in plain flight, with a finger down, straight after a restart, two in a row, with a hit flash and a banner up,
+// with the page's resize event swallowed (late or lost), and with something else laying the picture out before the game hears of it (the pacer can).  Each must pause the game
+async SZ(){ await view(390,844);
+  // registered before the page's own scripts, so that it runs ahead of the game's listener
+  const early=await p.evaluateOnNewDocument(()=>{window.__how='';addEventListener('resize',e=>{if(window.__how==='muted'){window.__swallowed=(window.__swallowed||0)+1;e.stopImmediatePropagation();}else if(window.__how==='raced'&&window.__layout)__layout();},true);});
+  await load();await p.removeScriptToEvaluateOnNewDocument(early.identifier);
+  const sizes=[[390,844],[844,390],[375,667],[390,760],[430,932],[360,640],[390,845],[667,375]],pic=([w,h])=>[Math.round(Math.min(w,h*.62)),h],far=(a,b)=>{const x=pic(a),y=pic(b);return Math.abs(x[0]-y[0])>1||Math.abs(x[1]-y[1])>1;};
+  let seed=12345;const rnd=n=>(seed=(seed*48271)%2147483647)%n,pick=not=>{let s;do{s=sizes[rnd(sizes.length)];}while(!not.every(a=>far(a,s)));return s;};
+  const kinds=['plain','touch','restart','twice','flash','muted','raced'],seen={},missed=[];let now=[390,844],n=0;
+  for(let i=0;n<200;i++){ const how=kinds[i%kinds.length],to=pick([now]);
+    await p.evaluate((how,i)=>{const G=__game;__how=how==='muted'||how==='raced'?how:'';if(how==='restart'||i%4===0||!G.hero.alive||G.mode!=='play'){__flyTop(0,'still',1+i%5);G.scroll=G.s0+[700,1500,2150,2950,3750,4500,5750][i%7];}
+      G.hullMax=G.hull=999;G.paused=false;document.querySelector('#paused').classList.add('hide');
+      if(how==='flash'){document.querySelector('#hurt').style.opacity=.8;G.shFl=.5;G.ban='GLASS SKULL';G.banT=1.5;G.lab=['POWER UP','guns at 2 of 4',[1,.8,.3]];G.labT=2;}},how,i);
+    if(how!=='restart')await new Promise(z=>setTimeout(z,rnd(150)));
+    const before=await p.evaluate(()=>!__game.paused&&__game.mode==='play'&&__game.hero.alive);if(!before)continue;
+    if(how==='touch')await p.touchscreen.touchStart(now[0]/2,now[1]*.6);
+    let end=to;if(how==='twice'){const first=view(...to);end=pick([now,to]);await first;await view(...end);}else await view(...to);
+    await frames(3);const r=await p.evaluate(()=>[!!__game.paused,__game.hero.alive]);
+    if(how==='touch')await p.touchscreen.touchEnd();
+    n++;seen[how]=(seen[how]||0)+1;if(r[1]&&!r[0])missed.push([i,how,now,end]);now=end; }
+  await p.evaluate(()=>{__how='';});await view(390,844);
+  say('SZ 200 changes of size at random moments, every one pauses the game',n===200&&missed.length===0,{changes:n,kinds:seen,missed:missed.length,swallowed:await p.evaluate(()=>window.__swallowed||0),byKind:missed.reduce((o,m)=>(o[m[1]]=(o[m[1]]||0)+1,o),{}),first:missed.slice(0,4)});
+  // a change that leaves the picture as it was (1 px) does not
+  await frames(3);await p.evaluate(()=>{__flyTop(0,'still');__game.paused=false;});await view(390,845);await frames(3);const one=await p.evaluate(()=>!!__game.paused);await view(390,844);
+  say('SZ one pixel more does not pause',!one,{paused:one}); },
 async TH4(){ const read=async hash=>{await view(390,844);await load(hash);const title=await p.evaluate(()=>document.querySelector('#title').innerText.replace(/\s+/g,' '));await p.tap('#start');await p.waitForFunction('__game.mode==="play"&&__game.t>.3');await p.tap('#pause');await frames(3);
       return {title,paused:await p.evaluate(()=>document.querySelector('#paused').innerText.replace(/\s+/g,' ')),rows:await p.evaluate(()=>[...document.querySelectorAll('#paused .seg')].filter(e=>e.getBoundingClientRect().height>0).length),notes:await p.evaluate(()=>[...document.querySelectorAll('#paused .segnote')].filter(e=>e.getBoundingClientRect().height>0).length)};};
   const a=await read(),c=await read(SMALL+'&chase');
