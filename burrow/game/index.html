@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Critter Escape</title>
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="A phone-sized playable demo of a dig-and-build crowd puzzle. Small upright lemmings with real fur walk through a cutaway of snow over tundra soil. Tap a job, then a lemming: Guard, Dig, Tunnel, Slant, Glide or Build, to bring the band home to the red door. Five levels, in the style of classic walk-and-dig puzzle games.">
+<meta name="claude:search" content="A phone-sized playable demo of a dig-and-build crowd puzzle. Small upright lemmings with real fur walk through a cutaway of snow over tundra soil. Tap a job, then a lemming: Guard, Dig, Tunnel, Slant, Glide or Build, to bring the band home to the red door. Ten levels, in the style of classic walk-and-dig puzzle games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
@@ -28,12 +28,15 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #fast{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;padding:0}
 #fast.nag{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent);animation:nag 1s infinite}
 button.pressed{filter:brightness(1.8);transform:scale(.92)}
+#zoom{transition:border-color .45s,color .45s}
+/* Z1: two pulses, once the light has faded, to say the picture can be zoomed */
+#zoom.teach{animation:teach .5s ease-in-out .2s 2}
+@keyframes teach{50%{transform:scale(1.18);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 6px rgba(244,193,82,.45)}}
 @keyframes nag{50%{box-shadow:0 0 0 8px rgba(244,193,82,.15)}}
 #pauseBar{position:absolute;z-index:2;left:10px;right:10px;top:98px;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;padding:6px 8px;border-radius:18px;background:var(--pill);border:1px solid var(--line);font-size:13px;font-weight:700;pointer-events:none}
 #pauseBar[hidden]{display:none}
 #pauseBar button{pointer-events:auto;flex:none;min-height:44px;border-radius:22px;white-space:nowrap}
 #resume{padding:0 18px;background:var(--accent);color:#17120c;font-weight:700;font-size:14px}
-#slowSwitch{padding:0 14px;background:transparent;border:1px solid var(--line);font-size:13px;font-weight:600}
 /* A7: "All games" */
 #homePause{padding:0 14px;background:transparent;border:1px solid var(--line);font-size:13px;font-weight:600}
 #title{position:relative;flex:1;min-width:0;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
@@ -45,6 +48,8 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #title.many b{font-size:13px}
 #title.many .step{display:grid}
 #title.many small,#title.many b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a level's name too long for one line between the arrows is set smaller, on two */
+#title.many b.long{font-size:12px;line-height:13px;white-space:normal;text-align:center;text-wrap:balance}
 #chips{position:absolute;z-index:2;left:10px;right:10px;top:64px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 .chip{height:28px;padding:0 11px;border-radius:14px;background:var(--pill);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip.passed{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
@@ -61,7 +66,7 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
 <button class="round" id="fast" aria-label="Speed 1×">1×</button>
 </div>
-<div id="pauseBar" hidden><button id="resume">Resume</button><button id="slowSwitch" aria-label="Slow time when I pick a job">Slow time: On</button><button id="homePause" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div>
+<div id="pauseBar" hidden><button id="resume">Resume</button><button id="homePause" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div>
 <div id="chips">
 <div class="chip"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v9h12v-9"/></svg><span id="cHome">Home 0 of 10</span></div>
 <div class="chip" id="cOut">Out 0</div>
@@ -88,6 +93,8 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #finger{position:absolute;z-index:4;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:20px;background:rgba(255,255,255,.30);border:2px solid rgba(255,255,255,.85);pointer-events:none;opacity:0;transition:transform .45s cubic-bezier(.3,.7,.3,1),opacity .25s}
 #finger.down{background:rgba(244,193,82,.55)}
 #end{position:absolute;z-index:1;left:0;right:0;top:0;bottom:92px;display:none;place-items:center;background:rgba(10,14,20,.42)}
+#end{animation:endIn .5s ease-in .25s backwards}
+@keyframes endIn{from{opacity:0}}
 #end div{width:min(300px,80%);padding:20px;border-radius:18px;background:rgba(20,16,12,.90);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 #end h2,#card h2{margin:0;font-size:20px;font-weight:700;line-height:26px;text-wrap:balance}
 #end p,#card p{margin:0;font-size:13px;font-weight:500;line-height:19px;color:rgba(255,255,255,.82)}
@@ -125,14 +132,15 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <div id="ripple"></div>
 <div id="finger"></div>
 <div id="card"><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button><button id="homeCard" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button><button id="finish" class="quiet" hidden>Finish here</button></div></div>
-<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="endWatch" class="quiet">Show me</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
+<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
 <div id="fail"></div>
 </div>
 
 <script type="module">
 import {startGame} from './engine/view.js';
 // which level: level=name (letters, digits, _ and - only) anywhere in the address, so that a script may add ?film=1 after it; default the first
-const levels = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+const levels = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1',
+  'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
 const asked = /[?&#]level=([\w-]+)(?=$|[?&#])/.exec(location.href);
 startGame(asked ? asked[1] : levels[0], {levels});
 </script>

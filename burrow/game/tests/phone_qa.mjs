@@ -19,7 +19,8 @@ const PART = argv[0] || 'play', ONLY = argv[1], ONLY2 = argv[2];
 const SHOTS = path.join(OUT, 'shots'); fs.mkdirSync(SHOTS, {recursive: true});
 const URL0 = pathToFileURL(path.join(BUILD, 'index.html')).href;
 const SIZES = [[360, 640], [390, 844], [430, 932]];
-const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+const IDS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1', 'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
+const NAME = Object.fromEntries(IDS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8')).text.name]));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [], extra = {};
 const save = () => fs.writeFileSync(path.join(OUT, 'results_' + PART + (ONLY ? '_' + ONLY : '') + (ONLY2 ? '_' + ONLY2 : '') + (ORDER === 'job' ? '' : '_' + ORDER + 'first') + '.json'), JSON.stringify({results, extra, load: os.loadavg(), when: new Date().toISOString()}, null, 1));
@@ -82,9 +83,8 @@ async function solution(p, id) {
   await p.evaluate((src) => { window.__sol = new Function(src)(); }, src);
 }
 async function gotoLevel(p, id) {
-  const names = {level1: 'First Snow', 'dig-down': 'Dig Down', 'stand-guard': 'Stand Guard', 'soft-landing': 'Soft Landing', 'turn-back': 'Turn Back'};
-  for (let k = 0; k < 6; k++) {
-    if (await p.evaluate(() => window.__demo.level.text.name) === names[id]) return;
+  for (let k = 0; k < IDS.length + 1; k++) {
+    if (await p.evaluate(() => window.__demo.level.text.name) === NAME[id]) return;
     await arrow(p, 'next');
   }
   throw new Error('could not reach ' + id);

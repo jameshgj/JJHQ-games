@@ -17,6 +17,9 @@ const REASON = /Too many lost\. \d+ needed, only \d+ left\./;
 const LINE_STAYS = 4.3;                  // W1: a line stays 4 s of watching and then goes, except G4's
 const playable = (k) => !k || k === 'stuck' || k === 'hopeless';       // cards play goes on behind (S1, S5)
 const ICE = 'Ice and stone cannot be dug.', DIGS = ['dig', 'tunnel', 'slant'];      // R1: a job that could remove nothing is refused
+const NOROOM = 'No room to build here.';                                          // R1 (2.5): a Build that could lay nothing
+const MAYREFUSE = [...DIGS, 'build'];                                                      // whether it could cannot be told from here
+const oneVoice = (z) => z.guardsOnly && z.dom.card?.kind === 'stuck';                      // S1 with G4 (2.5): the card says it, not the line
 const env = await C.launch(opt.build, {home: opt.home});
 const found = new Map();                  // failure key -> {rule, text, seed, level, step, actions, games:Set}
 const totals = {};
@@ -46,7 +49,9 @@ function expectLevel(S, x, y) {
     const near = S.lems.filter((b) => dead || live(b)).map((b) => { const [bx, by] = C.bodyXY(S, b); return {b, d: Math.hypot(bx - x - dx, by - y - dy)}; }).filter((e) => e.d <= reach).sort((a, z) => a.d - z.d);
     const chosen = S.chosen?.id;
     // G5: a tap on a guard's mark is a tap on that guard (2 px in from its edge for certain, 2 px out as a maybe)
-    const marks = (S.drawn?.guardMarks ?? []).filter((m) => x + dx >= m.x && x + dx <= m.x + m.w && y + dy >= m.y && y + dy <= m.y + m.h && S.lems.some((b) => b.id === m.id && b.state === 'guard'));
+    // TAPS.md gives the mark no slop of its own: up to 6 px outside its box is a maybe too (the page answered from 2.6 px above it)
+    const inBox = (m, e) => x + dx >= m.x - e && x + dx <= m.x + m.w + e && y + dy >= m.y - e && y + dy <= m.y + m.h + e;
+    const marks = (S.drawn?.guardMarks ?? []).filter((m) => inBox(m, 6) && S.lems.some((b) => b.id === m.id && b.state === 'guard'));
     for (const m of marks) out.add(S.job === 'glide' && !S.lems.find((b) => b.id === m.id).glide && S.counts.glide > 0 ? 'give:' + m.id : (m.id === chosen ? 'release:' : 'guardChosen:') + m.id);
     if (marks.some((m) => x >= m.x + 2 && x <= m.x + m.w - 2 && y >= m.y + 2 && y <= m.y + m.h - 2)) continue;
     if (!near.length) { out.add('empty'); continue; }
@@ -60,7 +65,7 @@ function expectLevel(S, x, y) {
       const c = near.filter((e) => e.d <= near[0].d + tie && can(S, e.b, S.job));
       // whether a dig would meet only ice (R1) cannot be told from here: then the refusal, or the next one in reach, may be right
       for (const e of DIGS.includes(S.job) ? c : c.slice(0, 1)) out.add('give:' + e.b.id);
-      if (c.length && DIGS.includes(S.job)) out.add('refuse:' + N.id);
+      if (c.length && MAYREFUSE.includes(S.job)) out.add('refuse:' + N.id);
       if (!c.length) out.add(N.state === 'guard' ? 'guardChosen:' + N.id : 'refuse:' + N.id);          // G1: that is the only answer for a guard
     } else if (N.id === chosen) out.add((N.state === 'guard' ? 'release:' : 'letGo:') + N.id);
     else if (N.state === 'exit') out.add('refuse:' + N.id);
@@ -74,7 +79,7 @@ function expectJob(S, k) {
   const c = S.chosen && S.lems.find((b) => b.id === S.chosen.id), out = new Set();
   if (c) {
     if (S.counts[k] <= 0) { out.add('noneLeft'); out.add('refuse'); }
-    else { out.add(can(S, c, k) ? 'give' : 'refuse'); if (DIGS.includes(k)) out.add('refuse'); }          // L4 comes before J1 to J3
+    else { out.add(can(S, c, k) ? 'give' : 'refuse'); if (MAYREFUSE.includes(k)) out.add('refuse'); }          // L4 comes before J1 to J3
   } else out.add(S.counts[k] <= 0 ? 'noneLeft' : 'inHand');          // J2: the lit button again keeps the job
   return out;
 }
@@ -172,6 +177,14 @@ async function game(seed, {replay = false} = {}) {
     const L = C.LEVELS.map((n) => C.LEVEL[n]).find((x) => x.text.name === A.name)?.text ?? {};
     for (const t of [L.start, L.lostHint]) if (t && A.say.includes(t.trim())) await fail('W2', "a level's opening words or hint are on the line", '"' + A.say + '"');
     if (A.auto || A.over || !playable(A.dom.card?.kind)) return;
+    if (A.dom.card?.kind === 'stuck') {
+      if (A.guardsOnly) {                                     // S1 (2.5): G4's words in place of the card's own, and no line
+        if (A.dom.card.cardText !== ONLYGUARD) await fail('S1', "only guards left: the stuck card should say G4's words in place of its own", A.dom.card.text);
+        if (A.dom.lineShown || A.drawn?.line !== null) await fail('S1', 'only guards left: the line should be hidden while the stuck card is up', 'say "' + A.say + '", drawn ' + JSON.stringify(A.drawn?.line));
+        return;
+      }
+      if (!A.dom.card.text.includes('No way on from here.')) await fail('S1', 'the stuck card does not say "No way on from here." with others still out', A.dom.card.text);
+    }
     if (A.say && A.drawn?.line !== A.say) await fail('W1', 'G.say has words but G.drawn.line is not them', 'say "' + A.say + '", drawn ' + JSON.stringify(A.drawn?.line));
     if (!A.say && A.drawn?.line !== null) await fail('W1', 'nothing to say but G.drawn.line is not null', JSON.stringify(A.drawn?.line));
     if (A.say && A.say !== ONLYGUARD && !A.paused && A.watch - lineSince > LINE_STAYS) await fail('W1', 'the line stayed longer than 4 s of watching', '"' + A.say + '" for ' + (A.watch - lineSince).toFixed(1) + ' s');
@@ -283,7 +296,11 @@ async function game(seed, {replay = false} = {}) {
     const hint = (C.LEVELS.map((n) => C.LEVEL[n]).find((L) => L.text.name === S.name)?.text.lostHint ?? '').trim();
     if (S.home === S.total) { if (!e.all.includes('All ten home!')) await fail('S4', 'all home, but the end card does not say "All ten home!"', e.all); }
     else if (S.home >= S.need) { if (!e.all.includes(S.home + ' of ' + S.total + ' home.')) await fail('S4', 'passed, but the end card does not give "' + S.home + ' of 10 home."', e.all); }
-    else if (!e.all.includes(S.endReason) || (hint && e.all.includes(hint))) await fail('S4', "lost: the end card should give the rules' reason and no hint", e.all + ' | reason ' + S.endReason);
+    else {
+      if (!e.all.includes(S.endReason) || (hint && e.all.includes(hint))) await fail('S4', "lost: the end card should give the rules' reason and no hint", e.all + ' | reason ' + S.endReason);
+      const m = /^Too many lost\. \d+ needed, only (\d+) home\.$/.exec(S.endReason ?? '');        // R5 (2.5): the count as it ended
+      if (!m || +m[1] !== S.home) await fail('R5', 'the reason at the end of a lost level does not give the count as it ended', '"' + S.endReason + '", home ' + S.home);
+    }
   }
 
   // ---------------- one finger down and up, and everything that must follow from it
@@ -393,7 +410,7 @@ async function game(seed, {replay = false} = {}) {
     if (!same && a.kind !== 'ignored') await bad('L2', 'a job count changed', JSON.stringify(S.counts));
     if (a.kind === 'choose') { if (S.chosen?.id !== a.id) await bad('L3', 'G.chosen is not it', JSON.stringify(S.chosen)); if (S.say !== CHOSEN) await bad('L3', 'the line is not "' + CHOSEN + '"', S.say); }
     if (a.kind === 'letGo' && S.chosen) await bad('L4', 'still chosen');
-    if (a.kind === 'guardChosen') { if (S.chosen?.id !== a.id) await bad('G1', 'the guard is not chosen', JSON.stringify(S.chosen)); if (S.say !== GUARDLINE) await bad('G1', 'the line is not "' + GUARDLINE + '"', S.say); }
+    if (a.kind === 'guardChosen') { if (S.chosen?.id !== a.id) await bad('G1', 'the guard is not chosen', JSON.stringify(S.chosen)); if (S.say !== GUARDLINE && !oneVoice(S)) await bad('G1', 'the line is not "' + GUARDLINE + '"', S.say); }
     if (a.kind === 'release') { if (lem?.state === 'guard') await bad('G2', 'it is still a guard'); if (S.say !== 'Walking on.') await bad('G2', 'the line is not "Walking on."', S.say); if (S.chosen) await bad('G2', 'still chosen'); }
     if (a.kind === 'empty') {
       if (S.chosen) await bad('L6', 'the chosen lemming was not let go');
@@ -406,6 +423,7 @@ async function game(seed, {replay = false} = {}) {
       // R1 (widened in 2.4): refused for ice or stone, the level's edge or open air, each with its own line; R3: a tunnel with no wall ahead
       const why1 = [ICE, 'That is the edge of the level.', 'There is nothing there to dig.', ...(tried === 'tunnel' ? [NOWALL] : [])];
       if (DIGS.includes(tried) && was && can(b0, was, tried) && !why1.includes(S.say)) await bad('R1', 'a dig the lemming could take was refused without one of the R1 or R3 lines', tried + ', "' + S.say + '"');
+      if (tried === 'build' && was && !was.aim && can(b0, was, tried) && S.say !== NOROOM) await bad('R1', 'a Build the lemming could take was refused in other words than "' + NOROOM + '"', '"' + S.say + '"');
       if (S.job !== b0.job) await bad('L2', 'the job in hand changed', b0.job + ' -> ' + S.job);
       if (byButton && S.chosen?.id !== b0.chosen?.id) await bad('L4', 'the lemming did not stay chosen');
       const reason = was && why(b0, was, byButton ? job : b0.job);
@@ -673,7 +691,7 @@ async function game(seed, {replay = false} = {}) {
       else if (rand() < 0.5) await press('#cardA', 'tap Start again on the card');
     } else if (how === 'guards') {
       result = 'guards only';
-      if (S.say !== ONLYGUARD) await fail('G4', 'only guards are left and the line does not say so', '"' + S.say + '"');
+      if (!oneVoice(S) && S.say !== ONLYGUARD) await fail('G4', 'only guards are left and neither the line nor the card says so', '"' + S.say + '", card ' + S.dom.card?.text);
     } else {
       result = 'SITTING';
       await fail('S1', 'left alone 600 s: not over, no stuck card, no guards-only line, just sitting there', S.lems.map((b) => b.id + ' ' + b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; ') + ' | card ' + S.dom.card?.kind + ', paused ' + S.paused);

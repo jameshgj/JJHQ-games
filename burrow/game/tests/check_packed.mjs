@@ -3,7 +3,11 @@
 // errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
 // Usage: node tests/check_packed.mjs <packed folder>
 import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL, fileURLToPath} from 'node:url'; import fs from 'node:fs';
-const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+// the level list is the build's own (the pack writes it into index.html); the order is judged against A6 below
+const listed = /\bnames = (\[[^\]]*\]);/.exec(fs.readFileSync(path.resolve(process.argv[2], 'index.html'), 'utf8'));
+if (!listed) { console.error('no level list found in the build\'s index.html'); process.exit(2); }
+const LEVELS = JSON.parse(listed[1]);
+const A6 = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
 const TEXT = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../levels', n, 'level.json'), 'utf8')).text]));
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const base = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href, url = base + '?qa=1';
@@ -55,7 +59,7 @@ for (;;) {       // go round once to learn the levels, playing each, then again 
   if (s.name === names[0]) break;
   names.push(s.name);
 }
-if (names.length === 5) check(names.join() === 'Dig Down,Stand Guard,Soft Landing,Turn Back,First Snow', 'level order: ' + names.join(', '));
+check(names.join() === A6.join(), 'ten levels in the order of A6: ' + names.join(', '));
 // the demo keeps its own pace whatever the speed button says
 const pace = async (presses) => { await press('#next'); await at(names[1]); await press('#prev'); await at(names[0]); await press('#cardB'); for (let k = 0; k < presses; k++) await press('#fast'); await step(10); return (await state()).time; };
 const paces = [await pace(0), await pace(1), await pace(2)];

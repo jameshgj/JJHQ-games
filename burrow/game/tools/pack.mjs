@@ -1,6 +1,6 @@
 // Packs the game into a folder that needs no modules and no fetch, so that it runs from any plain file host, or straight from disk.
 //   node tools/pack.mjs <out folder> [level names]
-//   node tools/pack.mjs /home/claude/work/out/preview            (all five, in the page's order)
+//   node tools/pack.mjs /home/claude/work/out/preview            (all ten, in the page's order)
 // The folder gets one index.html (the code, and each level's level.json, collision map and solution, as one classic script) with the
 // picture files beside it. It needs esbuild, found in a node_modules above this folder: npm install --no-save esbuild
 import fs from 'node:fs';
@@ -10,7 +10,8 @@ import {build} from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // A6: the order the levels come in on the page, whatever order they are named here; with none named, all of these. Others follow, as named.
-const ORDER = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+const ORDER = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1',
+  'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];
 const [outArg, ...asked] = process.argv.slice(2);
 const place = (n) => (ORDER.includes(n) ? ORDER.indexOf(n) : ORDER.length);
 const names = (asked.length ? asked : [...ORDER]).sort((a, b) => place(a) - place(b));
@@ -21,6 +22,18 @@ if (out === root || root.startsWith(out + path.sep) || out.startsWith(root + pat
 for (const n of names) if (!/^[\w-]+$/.test(n) || !fs.existsSync(path.join(root, 'levels', n, 'level.json'))) stop('no such level: ' + n);
 
 const read = (...p) => fs.readFileSync(path.join(root, ...p));
+const has = (n, f) => fs.existsSync(path.join(root, 'levels', n, f));
+// Each level's pictures, as [file in the level's folder, name in the pack]. The level picture is start.jpg; until a level has its
+// rendered one, its flat start_flat.jpg stands in. built.jpg only where the page reveals a shaft or a stair from it, and the door tiles
+// only where level.json names them. Anything the page would ask for and not find stops the pack here.
+const pictures = Object.fromEntries(names.map((n) => {
+  const level = JSON.parse(read('levels', n, 'level.json'));
+  const need = (f, as = f) => (has(n, f) ? [f, as] : stop('level ' + n + ' has no ' + f));
+  const list = [need(has(n, 'start.jpg') || !has(n, 'start_flat.jpg') ? 'start.jpg' : 'start_flat.jpg', 'start.jpg')];
+  if (level.shaft || level.stair?.picture) list.push(need('built.jpg'));
+  if (level.doorPicture?.src) list.push(need(level.doorPicture.src));
+  return [n, list];
+}));
 // the collision map is long runs of one byte: pairs of (byte, run length as a base-128 number), then base64
 function squeeze(bytes) {
   const o = [];
@@ -53,7 +66,7 @@ const entry = [
 }`,
   'const names = ' + JSON.stringify(names) + ';',
   'const data = {',
-  ...names.map((n, k) => `${JSON.stringify(n)}: {level: ${JSON.stringify(JSON.parse(read('levels', n, 'level.json')))}, cells: cells("${squeeze(read('levels', n, 'mask.bin'))}"), script: s${k}, sample: "data:image/jpeg;base64,${read('levels', n, 'start.jpg').toString('base64')}"},`),
+  ...names.map((n, k) => `${JSON.stringify(n)}: {level: ${JSON.stringify(JSON.parse(read('levels', n, 'level.json')))}, cells: cells("${squeeze(read('levels', n, 'mask.bin'))}"), script: s${k}, sample: "data:image/jpeg;base64,${read('levels', n, pictures[n][0][0]).toString('base64')}"},`),
   '};',
   // which level: level=name anywhere in the address, as on the served page; else the first
   'const asked = /[?&#]level=([\\w-]+)(?=$|[?&#])/.exec(location.href);',
@@ -74,6 +87,6 @@ fs.writeFileSync(path.join(out, 'index.html'), page.replace(tag, () => '<script>
 fs.cpSync(path.join(root, 'assets'), path.join(out, 'assets'), {recursive: true});
 for (const n of names) {
   fs.mkdirSync(path.join(out, 'levels', n), {recursive: true});
-  for (const f of ['start.jpg', 'built.jpg', 'door.webp']) if (fs.existsSync(path.join(root, 'levels', n, f))) fs.copyFileSync(path.join(root, 'levels', n, f), path.join(out, 'levels', n, f));
+  for (const [f, as] of pictures[n]) fs.copyFileSync(path.join(root, 'levels', n, f), path.join(out, 'levels', n, as));
 }
 console.log('packed ' + names.join(', ') + ' into ' + out + ' (index.html ' + fs.statSync(path.join(out, 'index.html')).size + ' bytes)');

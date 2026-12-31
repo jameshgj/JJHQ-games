@@ -10,7 +10,8 @@ const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 
 export const GAME = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const REFUSAL = RULES.REFUSAL, JOB_KEYS = RULES.JOB_KEYS, TIP = RULES.TIP;
-export const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];      // the order A6 asks for
+export const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1',
+  'up-and-over', 'hold-the-line', 'two-ways-down', 'long-way-round', 'home-before-dark'];      // the order A6 asks for (ten in 2.5)
 export const LEVEL = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.join(GAME, 'levels', n, 'level.json'), 'utf8'))]));
 export const tipFor = (name, job) => LEVEL[name]?.tips?.[job] ?? TIP[job];
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,7 +19,7 @@ export const SIZES = {'360x640': [360, 640], '390x844': [390, 844], '430x932': [
 export const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 
 export function options(extra = {}) {
-  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_next7', size: '390x844', seed: 1, ...extra};
+  const argv = process.argv.slice(2), opt = {build: '/home/claude/work/out/preview_ten', size: '390x844', seed: 1, ...extra};
   for (let i = 0; i < argv.length; i++) {
     const m = /^--([\w-]+)$/.exec(argv[i]);
     if (!m) { if (!argv[i].startsWith('--')) opt.build = argv[i]; continue; }
@@ -161,7 +162,7 @@ export const snap = (p) => p.evaluate(() => {
     const badge = b.querySelector('i') ?? b; const m = /\d+/.exec(badge.textContent);
     tray[k] = {n: m ? +m[0] : null, lit: lit(b), idOk: b.getAttribute('data-job') === k, shown: vis(b)}; });
   const card = q('card'), end = q('end');
-  const lineShown = !!G.say && (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); const want = String(G.say).replace(/\s+/g, ' ').trim(); for (let e; (e = w.nextNode());) if (e.children.length < 4 && e.textContent.replace(/\s+/g, ' ').trim().includes(want) && vis(e)) return true; return false; })();
+  const lineShown = !!G.say && (() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT); const want = String(G.say).replace(/\s+/g, ' ').trim(); for (let e; (e = w.nextNode());) if (e.children.length < 4 && !e.closest('#card') && !e.querySelector('#card') && e.textContent.replace(/\s+/g, ' ').trim().includes(want) && vis(e)) return true; return false; })();
   return {
     watch: window.__watch ?? 0, name: G.level.text.name, time: G.time, home: G.home, lost: G.lost, spawned: G.spawned, total: G.level.total, need: G.level.need,
     size: {w: G.level.size.w, h: G.level.size.h}, backLimit: G.level.backLimit ?? 0,

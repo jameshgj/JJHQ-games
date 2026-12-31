@@ -45,5 +45,10 @@
     "noLemmingY": 300,
     "lowY": 518,
     "lowLead": 0
+  },
+  "burrow": {
+    "x": 94,
+    "y": 560,
+    "flip": false
   }
 }

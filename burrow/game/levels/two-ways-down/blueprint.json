@@ -1,343 +1,358 @@
 {
-  "name": "Two Ways Down",
-  "kicker": "Level 8",
-  "start": "The door is far below, and there are not enough seeds for all. Eight must get home. Try for all ten.",
-  "allHome": "All ten are home.",
-  "lostHint": "Look under your feet. Dig only where the next floor is close.",
-  "total": 10,
-  "need": 8,
-  "jobs": {
-    "dig": 4,
-    "tunnel": 2,
-    "glide": 2
+ "name": "Two Ways Down",
+ "kicker": "Level 8",
+ "start": "The door is far below, and there are not enough seeds for all. Eight must get home. Try for all ten.",
+ "allHome": "All ten are home.",
+ "lostHint": "Look under your feet. Dig only where the next floor is close.",
+ "total": 10,
+ "need": 8,
+ "jobs": {
+  "dig": 4,
+  "tunnel": 2,
+  "glide": 2
+ },
+ "spawn": {
+  "x": 62,
+  "y": 300,
+  "dir": 1
+ },
+ "door": {
+  "x": 95,
+  "y": 720
+ },
+ "teaches": "Short falls are safe. Choose where to dig.",
+ "solution": [
+  {
+   "text": "Dig between the ice and the deep cave.",
+   "at": [
+    250,
+    272
+   ]
   },
-  "spawn": {
-    "x": 62,
-    "y": 300,
-    "dir": 1
+  {
+   "text": "Walk back and dig where there is no ice.",
+   "at": [
+    100,
+    412
+   ]
   },
-  "door": {
-    "x": 95,
-    "y": 720
+  {
+   "text": "Tunnel through the wall.",
+   "at": [
+    188,
+    552
+   ]
   },
-  "teaches": "Short falls are safe. Choose where to dig.",
-  "solution": [
-    {
-      "text": "Dig between the ice and the deep cave.",
-      "at": [
-        250,
-        272
-      ]
-    },
-    {
-      "text": "Walk back and dig where there is no ice.",
-      "at": [
-        100,
-        412
-      ]
-    },
-    {
-      "text": "Tunnel through the wall.",
-      "at": [
-        188,
-        552
-      ]
-    },
-    {
-      "text": "Dig again. Everyone drops to the door.",
-      "at": [
-        300,
-        552
-      ]
-    }
-  ],
-  "shapes": [
-    {
-      "mat": "snow",
-      "band": [
-        0,
-        480
-      ],
-      "top": 300,
-      "bottom": 720
-    },
-    {
-      "mat": "soil",
-      "band": [
-        0,
-        480
-      ],
-      "top": 640,
-      "bottom": 1040,
-      "wobble": [
-        7,
-        0
-      ]
-    },
-    {
-      "mat": "stone",
-      "band": [
-        0,
-        480
-      ],
-      "top": 975,
-      "bottom": 1040,
-      "wobble": [
-        8,
-        0
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          30,
-          386
-        ],
-        [
-          46,
-          372
-        ],
-        [
-          314,
-          372
-        ],
-        [
-          330,
-          386
-        ],
-        [
-          330,
-          440
-        ],
-        [
-          30,
-          440
-        ]
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          372,
-          348
-        ],
-        [
-          388,
-          334
-        ],
-        [
-          438,
-          334
-        ],
-        [
-          452,
-          348
-        ],
-        [
-          452,
-          668
-        ],
-        [
-          372,
-          668
-        ]
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          30,
-          526
-        ],
-        [
-          46,
-          512
-        ],
-        [
-          184,
-          512
-        ],
-        [
-          200,
-          526
-        ],
-        [
-          200,
-          580
-        ],
-        [
-          30,
-          580
-        ]
-      ]
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          250,
-          526
-        ],
-        [
-          266,
-          512
-        ],
-        [
-          334,
-          512
-        ],
-        [
-          350,
-          526
-        ],
-        [
-          350,
-          580
-        ],
-        [
-          250,
-          580
-        ]
-      ]
-    },
-    {
-      "mat": "snow",
-      "rect": [
-        200,
-        505,
-        250,
-        582
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "air",
-      "rect": [
-        140,
-        550,
-        200,
-        580
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "snow",
-      "rect": [
-        140,
-        580,
-        200,
-        584
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "air",
-      "poly": [
-        [
-          60,
-          666
-        ],
-        [
-          76,
-          652
-        ],
-        [
-          342,
-          652
-        ],
-        [
-          358,
-          666
-        ],
-        [
-          358,
-          720
-        ],
-        [
-          60,
-          720
-        ]
-      ]
-    },
-    {
-      "mat": "ice",
-      "lens": [
-        0,
-        172,
-        306,
-        24
-      ]
-    },
-    {
-      "mat": "ice",
-      "rect": [
-        322,
-        304,
-        378,
-        326
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "ice",
-      "rect": [
-        446,
-        304,
-        480,
-        326
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "ice",
-      "rect": [
-        184,
-        446,
-        334,
-        470
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "stone",
-      "rect": [
-        24,
-        585,
-        214,
-        606
-      ],
-      "crisp": true
-    },
-    {
-      "mat": "stone",
-      "rect": [
-        55,
-        724,
-        365,
-        742
-      ],
-      "crisp": true
-    }
-  ],
-  "labels": {
-    "ice": [
-      100,
-      322
-    ],
-    "stone": [
-      120,
-      596
-    ],
-    "soil": [
-      200,
-      860
-    ],
-    "snow": [
-      300,
-      490
-    ]
+  {
+   "text": "Dig again. Everyone drops to the door.",
+   "at": [
+    300,
+    552
+   ]
   }
+ ],
+ "shapes": [
+  {
+   "mat": "snow",
+   "band": [
+    0,
+    480
+   ],
+   "top": 300,
+   "bottom": 720
+  },
+  {
+   "mat": "soil",
+   "band": [
+    0,
+    480
+   ],
+   "top": 640,
+   "bottom": 1040,
+   "wobble": [
+    7,
+    0
+   ]
+  },
+  {
+   "mat": "stone",
+   "band": [
+    0,
+    480
+   ],
+   "top": 975,
+   "bottom": 1040,
+   "wobble": [
+    8,
+    0
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     30,
+     386
+    ],
+    [
+     46,
+     372
+    ],
+    [
+     314,
+     372
+    ],
+    [
+     330,
+     386
+    ],
+    [
+     330,
+     440
+    ],
+    [
+     30,
+     440
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     372,
+     348
+    ],
+    [
+     388,
+     334
+    ],
+    [
+     438,
+     334
+    ],
+    [
+     452,
+     348
+    ],
+    [
+     452,
+     668
+    ],
+    [
+     372,
+     668
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     30,
+     526
+    ],
+    [
+     46,
+     512
+    ],
+    [
+     184,
+     512
+    ],
+    [
+     200,
+     526
+    ],
+    [
+     200,
+     580
+    ],
+    [
+     30,
+     580
+    ]
+   ]
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     250,
+     526
+    ],
+    [
+     266,
+     512
+    ],
+    [
+     334,
+     512
+    ],
+    [
+     350,
+     526
+    ],
+    [
+     350,
+     580
+    ],
+    [
+     250,
+     580
+    ]
+   ]
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    200,
+    505,
+    250,
+    582
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    140,
+    550,
+    200,
+    580
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "rect": [
+    140,
+    580,
+    200,
+    584
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "air",
+   "poly": [
+    [
+     60,
+     666
+    ],
+    [
+     76,
+     652
+    ],
+    [
+     342,
+     652
+    ],
+    [
+     358,
+     666
+    ],
+    [
+     358,
+     720
+    ],
+    [
+     60,
+     720
+    ]
+   ]
+  },
+  {
+   "mat": "ice",
+   "lens": [
+    0,
+    172,
+    306,
+    24
+   ]
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    322,
+    304,
+    378,
+    326
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    446,
+    304,
+    480,
+    326
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    150,
+    446,
+    334,
+    470
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "rect": [
+    24,
+    585,
+    214,
+    606
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "rect": [
+    55,
+    724,
+    365,
+    742
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "stone",
+   "rect": [
+    351,
+    358,
+    374,
+    644
+   ],
+   "crisp": true
+  }
+ ],
+ "labels": {
+  "ice": [
+   100,
+   322
+  ],
+  "stone": [
+   120,
+   596
+  ],
+  "soil": [
+   200,
+   860
+  ],
+  "snow": [
+   300,
+   490
+  ]
+ },
+ "burrow": {
+  "x": 62,
+  "y": 300,
+  "flip": false
+ }
 }

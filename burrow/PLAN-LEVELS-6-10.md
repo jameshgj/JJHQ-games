@@ -224,3 +224,8 @@ ice; the thump job and Climb; levels 11 to 20.
   ... if the patio door's open ... that should be visualized ...". That is his home dashboard, so this and the 08:59
   message (rules page, dashboard latency) were typed into the wrong chat; he was told to paste both into the home chat
   (this chat cannot reach it). Step 4d stays all the same: the game's own page is 4.5 MB and would double with ten levels.
+- 09:24, JAMES: a new sheet, "HOW TO RUN BIG JOBS (applies to this chat)": heavy or independent jobs run in separate
+  chats, each on its own machine and its own branch, with a handoff note; only the lead joins and publishes; TOOLS.md and
+  one setup script; everything on GitHub the same day; a copy on his MacBook. In the command centre word for word
+  (version 16). From now on in this job: the five pictures, the full test run and any re-render of the critters go to
+  worker chats; small jobs stay here. A snapshot of the game source as it stands (helpers mid-edit) is in `burrow/game/`.

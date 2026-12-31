@@ -156,6 +156,21 @@ const CLIPS = {
     let b = (await G()).lems.find((z) => z.id === id); await shot('Slant over: ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y), null);
     await C.step(p, 5); b = (await G()).lems.find((z) => z.id === id); await shot('5 s later: ' + b.state + ' at ' + Math.round(b.x) + ',' + Math.round(b.y), null);
   }],
+  'c25_1_new_levels': ['2.5: the five new levels, start card and the demo part way through (360 wide)', async () => {
+    for (const n of C.LEVELS.slice(5)) {
+      await open(n, {play: false}, '360x640'); await C.step(p, 0); await shot(C.LEVEL[n].text.name + ': start card', null);
+      await press('#cardB'); await C.step(p, 25); await shot('Show me, 25 s on', null);
+    }
+  }],
+  'c25_2_changes': ['2.5: no room to build, only the guard left, a lost level\'s reason (360 wide)', async () => {
+    await open('level1', {}, '360x640'); await press('#zoom');
+    const id = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.y > 280 && b.y < 330 && b.x >= 232 && b.x <= 234.5)?.id', 60, 'lemming 0 at x 233', 1 / 30);
+    await press(C.jobSel('build')); await tapId(id); await shot('Build with no room: "' + await said() + '", ' + (await G()).counts.build + ' left');
+    await open('stand-guard', {}, '360x640'); await P.solve(p, 'stand-guard', {releases: false, stop: 'G.guardsOnly'}); await C.until(p, 'G.stuck ? true : null', 120, 0.25); await C.step(p, 0.4); await shot('Only the guard left and stuck: said once', null);
+    await open('stand-guard', {}, '360x640'); await P.when(p, 'G.hopeless', 120, 'hopeless', 0.1); await C.step(p, 0.6); await shot('Too many lost, during play', null);
+    await P.when(p, 'G.over', 250, 'over', 0.25); await C.step(p, 1); await shot('The end: the count as it ended', null);
+    await open('long-way-round', {}, '360x640'); await C.step(p, 0.5); await shot('The longest name in the top bar', null);
+  }],
   'a7_1_all_games_three_places': ['"All games": the three places (home=1)', async () => {
     const sm = {home: true};
     await open('dig-down', {play: false, ...sm}, '360x640'); await C.step(p, 0); await shot('Start card: after "Show me"', null);

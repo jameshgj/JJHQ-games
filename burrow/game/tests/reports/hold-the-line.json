@@ -21,7 +21,7 @@
   ],
   "home": 10,
   "lost": 0,
-  "time": 34.767,
+  "time": 34.267,
   "jobsUsed": 2,
   "jobs": "guard + build",
   "problems": [],
@@ -32,7 +32,7 @@
   "won": false,
   "home": 0,
   "lost": 3,
-  "ended": true,
+  "ended": false,
   "time": 7.133
  },
  "lateTaps": {
@@ -87,10 +87,10 @@
      10,
      10,
      10,
-     10,
-     4
+     9,
+     7
     ],
-    "safeAll": 3
+    "safeAll": 2
    },
    {
     "key": "release",
@@ -142,51 +142,60 @@
   }
  ],
  "search": {
-  "sims": 1000,
-  "winningRuns": 59,
-  "mostHome": 9,
-  "fewerThanDesigner": false,
+  "sims": 2000,
+  "winningRuns": 419,
+  "mostHome": 10,
+  "fewerThanDesigner": true,
   "jobSets": [
+   "build",
    "guard + build",
    "build x2",
+   "guard x2 + build",
    "guard + build x2",
    "guard x2 + build x2"
   ],
   "cheapest": {
-   "jobs": "guard + build",
+   "jobs": "build",
    "home": 8,
-   "time": 26.367,
+   "time": 43.9,
    "actions": [
     {
-     "t": 3.6,
-     "step": 108,
+     "t": 3.07,
+     "step": 92,
      "id": 0,
      "job": "build"
-    },
-    {
-     "t": 14.63,
-     "step": 439,
-     "id": 2,
-     "job": "guard"
     }
    ]
   },
   "wins": [
    {
-    "jobs": "guard + build",
+    "jobs": "build",
     "home": 8,
-    "time": 26.367,
+    "time": 43.9,
     "actions": [
      {
-      "t": 3.6,
-      "step": 108,
+      "t": 3.07,
+      "step": 92,
+      "id": 0,
+      "job": "build"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + build",
+    "home": 9,
+    "time": 27.433,
+    "actions": [
+     {
+      "t": 3.2,
+      "step": 96,
       "id": 0,
       "job": "build"
      },
      {
-      "t": 14.63,
-      "step": 439,
-      "id": 2,
+      "t": 9.57,
+      "step": 287,
+      "id": 1,
       "job": "guard"
      }
     ]
@@ -194,42 +203,67 @@
    {
     "jobs": "build x2",
     "home": 8,
-    "time": 30.6,
+    "time": 43.9,
     "actions": [
      {
-      "t": 3.6,
-      "step": 108,
+      "t": 3.2,
+      "step": 96,
       "id": 0,
       "job": "build"
      },
      {
-      "t": 15.17,
-      "step": 455,
-      "id": 2,
+      "t": 4.13,
+      "step": 124,
+      "id": 1,
       "job": "build"
      }
     ]
    },
    {
-    "jobs": "guard + build x2",
+    "jobs": "guard x2 + build",
     "home": 8,
-    "time": 25.433,
+    "time": 24.667,
     "actions": [
      {
-      "t": 3.53,
-      "step": 106,
+      "t": 3.2,
+      "step": 96,
       "id": 0,
       "job": "build"
      },
      {
-      "t": 10.13,
-      "step": 304,
+      "t": 12.7,
+      "step": 381,
+      "id": 1,
+      "job": "guard"
+     },
+     {
+      "t": 13.47,
+      "step": 404,
+      "id": 2,
+      "job": "guard"
+     }
+    ]
+   },
+   {
+    "jobs": "guard + build x2",
+    "home": 9,
+    "time": 28.3,
+    "actions": [
+     {
+      "t": 3.2,
+      "step": 96,
+      "id": 0,
+      "job": "build"
+     },
+     {
+      "t": 4.23,
+      "step": 127,
       "id": 1,
       "job": "build"
      },
      {
-      "t": 14.07,
-      "step": 422,
+      "t": 13.43,
+      "step": 403,
       "id": 2,
       "job": "guard"
      }
@@ -238,35 +272,35 @@
    {
     "jobs": "guard x2 + build x2",
     "home": 8,
-    "time": 28.167,
+    "time": 23.8,
     "actions": [
      {
-      "t": 3.6,
-      "step": 108,
+      "t": 3.2,
+      "step": 96,
       "id": 0,
       "job": "build"
      },
      {
-      "t": 8.53,
-      "step": 256,
-      "id": 4,
+      "t": 4.23,
+      "step": 127,
+      "id": 1,
       "job": "build"
      },
      {
-      "t": 9.37,
-      "step": 281,
-      "id": 1,
+      "t": 13.43,
+      "step": 403,
+      "id": 2,
       "job": "guard"
      },
      {
-      "t": 22.73,
-      "step": 682,
-      "id": 7,
+      "t": 21.07,
+      "step": 632,
+      "id": 3,
       "job": "guard"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 2 jobs (guard + build); tightest tap build 2 s; passed at D=1: 100%, all home 100%"
+ "summary": "cheapest known win 1 job (build); tightest tap build 2 s; passed at D=1: 100%, all home 100%"
 }

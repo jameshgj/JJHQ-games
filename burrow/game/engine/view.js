@@ -22,20 +22,41 @@ const HAND_RING = 'M8 10.2a4.6 4.6 0 1 1 7.4 0';
 const NUMBER = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const word = (n) => NUMBER[n] ?? String(n);
 const Word = (n) => word(n).replace(/^./, (c) => c.toUpperCase());
-// the page's own timers, in seconds. CHOSEN and SLOW do not run while the game is paused
-const CHOSEN_S = 6, SLOW_S = 2, SLOW = 0.5;
+// the page's own timers, in seconds. CHOSEN does not run while the game is paused
+const CHOSEN_S = 6;
 const SPEEDS = [1, 2, 4];                  // P2
 const LINE_S = 4;                          // W1: how long a line stays, in seconds of watching
 const RISE_S = 0.4, RISE_BY = 31;          // B1: a lemming climbs out of the burrow for this long (game time), from a head's height down
 const BRIGHT_S = 3;                        // G5: a new guard's mark is bright for this long
-const MARK_W = 36, MARK_H = 22, HEAD = 36;        // G5: the mark's size on screen at zoom 1, and how far above the feet it ends (level units; a head is 30 up)
+const MARK_W = 36, MARK_H = 22, HEAD = 36;        // G5: the mark's size on screen at zoom 1 (wider if its words need it), and how far above the feet it ends (level units; a head is 30 up)
+const MARK_TEXT = 19.5, MARK_END = 5;      // G5: where "×2" starts in the mark, and the room kept after it
 const CHIP_S = 0.55;                       // X1
+// Z1: the opening look. The peek, then the ease out to the whole level; the short one after Start again is the ease alone
+const PEEK_S = 1.15, OUT_S = 1.2, SHORT_S = 0.4, INTRO_Z = 2.05;
+const PEEK_DOWN = 33, PEEK_CHEST = 6;     // how far under the burrow's rim the peeking lemming's feet are: hidden, and out to its chest
+const ease = (t) => { const u = Math.min(1, Math.max(0, t)); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2; };
 const STOPPED = {hard: 'Ice and stone cannot be dug.', edge: 'That is the edge of the level.'};
 const IDLE_S = 8, WAITING = 'Waiting? Tap 1\u00d7 at the top to speed up.';       // P3
-const SLOW_KEY = 'critter.slowOn';
+// C1: the nine coats. A row for each level, by its place in the list; in it the coat (1 to 9) of each lemming, by its id, the order of
+// coming out. Every row holds all nine, one of them twice and not side by side. A fixed table: the same lemming of the same level wears
+// the same coat every time. Coat 1 is assets/lem.webp; coat n is assets/lem_n.webp.
+const COATS = [
+    [5, 8, 1, 4, 9, 2, 3, 7, 6, 1],
+    [4, 8, 2, 9, 5, 1, 6, 3, 2, 7],
+    [3, 2, 7, 9, 6, 4, 1, 3, 5, 8],
+    [8, 3, 4, 5, 9, 2, 1, 6, 7, 4],
+    [1, 9, 6, 5, 2, 8, 7, 5, 4, 3],
+    [9, 6, 2, 4, 3, 1, 5, 6, 7, 8],
+    [7, 8, 9, 3, 5, 6, 2, 1, 4, 7],
+    [4, 8, 1, 3, 9, 5, 6, 7, 8, 2],
+    [7, 3, 8, 1, 9, 6, 5, 4, 9, 2],
+    [8, 6, 4, 2, 1, 3, 9, 5, 1, 7],
+];
 const CLOSE_PX = 12;          // L1: how much further than the nearest lemming the one that can take the job may be
 const GUARD_PX = 12;          // G2: a chosen guard still counts as the one tapped with someone this much nearer standing on it
 const FILM = /[?&]film=1/.test(location.search), QA = /[?&#]qa=1(?![\w-])/.test(location.href);
+// Z1: never in film mode; with ?qa=1 only when the address asks for it
+const INTRO = !FILM && (!QA || /[?&#]intro=1(?![\w-])/.test(location.href));
 // A7: the way back to the games site shows only on the live site, or when the address asks for it
 const HOME = location.hostname.endsWith('github.io') || /[?&#]home=1(?![\w-])/.test(location.href);
 
@@ -84,18 +105,19 @@ export function startGame(levelName, opts = {}) {
   const UI = {hint: $('hintText'), who: $('whoText'), home: $('cHome'), out: $('cOut'), time: $('cTime'), tray: $('tray'),
     finger: $('finger'), end: $('end'), endTitle: $('endTitle'), endText: $('endText'), pauseIcon: $('pauseIcon'), jobs: {}, n: {},
     card: $('card'), cardText: $('cardText'), cardA: $('cardA'), cardB: $('cardB'), finish: $('finish'), ripple: $('ripple'), loading: $('loading'), talk: $('talk'),
-    pauseBar: $('pauseBar'), slow: $('slowSwitch'), fast: $('fast')};
+    pauseBar: $('pauseBar'), fast: $('fast')};
   const answers = [];       // T2: one entry for every tap on the level and every button press, kept across restarts and levels
   const told = new Set();   // J1, W1: the jobs whose description has been shown in this visit
+  const looked = new Set(); // Z1: the levels already played in this visit, which get the short opening
   let line = '', lineAt = 0, saying = false;       // W1: the words on the line, when they were said, and whether the page is the one saying
   const handPath = new Path2D(HAND), ringPath = new Path2D(HAND_RING);
   const IMG = {}, G = {};
+  const sheets = [];              // C1: the sheets of coats 2 to 9 that have arrived, by coat number; kept from level to level
   let level, cells, script, burrow, way, doorway, LW, LH, PX, layer, lctx, holes, hctx, scratch, sctx, dirty = null;
   let fx = 0;                      // seconds of page time, for flashes and the ripple; with ?qa=1 only __qaStep moves it
   let modal = null;                // the card that is up and holds the game: 'start', 'leave' or 'watched'
   let ask = null, shown = '', nudgeUntil = 0, ripple = null;
-  let slowOn = true, waited = false;       // the slow-time setting (J6), kept for the visit; whether "Waiting?" has been said (P3)
-  try { slowOn = localStorage.getItem(SLOW_KEY) !== 'off'; } catch { /* no storage here */ }
+  let waited = false;                      // whether "Waiting?" has been said (P3)
   const flashes = new Map();               // buttons showing a flash or a pulse: element -> {class: when it ends}
   function mark(el, cls, seconds) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); (flashes.get(el) ?? flashes.set(el, {}).get(el))[cls] = fx + seconds; }
   function unmark() {
@@ -106,6 +128,7 @@ export function startGame(levelName, opts = {}) {
   }
   function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
+  let coatsAsked = false;
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -288,6 +311,7 @@ export function startGame(levelName, opts = {}) {
     guardsOnly: () => say(SAY.guardsOnly),
     stuck: () => {},                                        // the card follows G.stuck: see cardKind
     over: ({won}) => {
+      G.doorHold = Math.min(G.doorHold, 0.15);
       G.job = null; G.chosen = null; G.tap = null; ask = null;
       say('');
       if (G.auto) { G.auto = false; modal = 'watched'; hud(); return; }
@@ -297,7 +321,7 @@ export function startGame(levelName, opts = {}) {
       UI.endTitle.textContent = !won ? '' : all ? 'All ' + word(level.total) + ' home!' : G.home + ' of ' + level.total + ' home.';
       UI.endText.textContent = won ? '' : G.endReason ?? '';
       UI.endTitle.hidden = !won; UI.endText.hidden = won;
-      $('endNext').hidden = !more; $('endAgain').classList.toggle('quiet', more); $('endWatch').hidden = won;
+      $('endNext').hidden = !more; $('endAgain').classList.toggle('quiet', more);
       hud();
     }
   };
@@ -324,18 +348,42 @@ export function startGame(levelName, opts = {}) {
     lctx.clearRect(0, 0, layer.width, layer.height);
     rules.createGame(level, cells, emit, G);
     line = ''; lineAt = 0;
-    Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], chips: 0, line: null}, bursts: []});
+    Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: 0, line: null}, bursts: []});
     Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
-      clock: 0, slowUntil: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, slowOn, idle: 0, looked: false});
-    // T5: true while J6 is slowing time
-    Object.defineProperty(G, 'slowed', {configurable: true, enumerable: true, get: () => !!(G.slowOn && G.job && !G.auto && !G.over && G.clock < G.slowUntil - 1e-6)});
+      clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false});
     modal = how === 'start' ? 'start' : null; ask = null; ripple = null; shown = '';
+    // Z1. introHold: the start card lies over the picture already zoomed in on the way in, so that nothing jumps when Play is pressed
+    const opening = INTRO && how !== 'auto';
+    Object.assign(G, {intro: null, introT: 0, introShort: false, introHold: opening && how === 'start', zoomed: opening});
+    if (opening && how === 'play') { G.introShort = looked.has(wanted); looked.add(wanted); G.intro = G.introShort ? 'out' : 'peek'; }
+    flashes.delete($('zoom')); $('zoom').classList.remove('teach');
     UI.end.style.display = 'none'; UI.finger.style.opacity = 0; UI.finger.classList.remove('down'); UI.ripple.style.display = 'none';
-    $('zoom').classList.toggle('on', G.auto); unnag();
+    $('zoom').classList.toggle('on', G.auto || opening); unnag();
     hud();
     if (running) { aim(0); paint(); }
   }
+  // Z1: the view `e` of the way (0 to 1) from zoomed in on the way in to the whole level. The width of what is seen and its middle change
+  // together, evenly, so it is one straight pull back with no sideways drift.
+  function introCam(e, fit, dpr) {
+    const at = level.burrow ? {x: level.burrow.x, y: level.burrow.y - 14} : {x: 36, y: level.spawn.y - 14}, m = menus(), o = overview();
+    const [x0, y0] = inside(at.x, at.y + (m.h - m.tray - m.top) / 2 * dpr / (fit * INTRO_Z), fit * INTRO_Z, dpr), [x1, y1] = inside(o.x, o.y, fit * o.z, dpr);
+    return {x: x0 + (x1 - x0) * e, y: y0 + (y1 - y0) * e, z: 1 / (1 / INTRO_Z + (1 / o.z - 1 / INTRO_Z) * e)};
+  }
+  const outFor = () => (G.introShort ? SHORT_S : OUT_S);
+  function introStep(dt) {
+    G.introT += dt;
+    if (G.intro === 'peek' && G.introT >= PEEK_S - 1e-6) { G.intro = 'out'; G.introT -= PEEK_S; }
+    if (G.intro === 'out' && G.introT >= outFor() - 1e-6) endIntro();
+  }
+  // the picture is out, by itself or because of a tap: the clock may start. The zoom button's light fades and it pulses twice
+  function endIntro() {
+    if (!G.intro) return;
+    Object.assign(G, {intro: null, zoomed: false, idle: 0, cam: overview(), camTo: overview()});
+    $('zoom').classList.remove('on'); mark($('zoom'), 'teach', 1.2);
+    hud();
+  }
+
   function say(t) {
     line = t; lineAt = G.clock;
     saying = true; rules.say(G, t ? t : lineNow()); saying = false;
@@ -366,9 +414,10 @@ export function startGame(levelName, opts = {}) {
   const levelNo = () => /Level \d+/.exec(level.text.kicker ?? '')?.[0] ?? 'Level ' + (names.indexOf(wanted) + 1);
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function cardWords(kind) {
-    if (kind === 'start') return {text: '<p class="no">' + esc(levelNo()) + '</p><h2>' + esc(level.text.name) + '</h2><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play', b: 'Show me'};
-    if (kind === 'hopeless') return {text: '<p class="big">' + esc(G.hopelessReason) + '</p>', a: 'Start again', b: 'Show me'};
-    if (kind === 'stuck') return {text: '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again', b: 'Show me'};
+    if (kind === 'start') return {text: '<p class="no">' + esc(levelNo()) + '</p><h2>' + esc(level.text.name) + '</h2><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play'};
+    if (kind === 'hopeless') return {text: '<p class="big">' + esc(G.hopelessReason) + '</p>', a: 'Start again'};
+    // S1: while only guards are left the card says G4's words in place of its own (and sync() hides the line, so they are not said twice)
+    if (kind === 'stuck') return {text: G.guardsOnly ? '<p class="big">' + SAY.guardsOnly + '</p>' : '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again'};
     if (kind === 'leave') return {text: '<h2>Leave this game?</h2>', a: 'Leave', b: 'Keep playing'};
     if (kind === 'watching') return {text: '<p>Watching. Tap Play to try it yourself.</p>', a: 'Play'};
     if (kind === 'watched') return {text: '<h2>That is one way.</h2>', a: 'Play', b: 'Watch again'};
@@ -384,7 +433,6 @@ export function startGame(levelName, opts = {}) {
     const bar = G.paused && !modal && !G.over;
     if (UI.pauseBar.hidden === bar) UI.pauseBar.hidden = !bar;
     if (bar) { const top = ($('chips').offsetTop + $('chips').offsetHeight + 6) + 'px'; if (UI.pauseBar.style.top !== top) UI.pauseBar.style.top = top; }       // under the counters, which may wrap
-    if (bar) { const t = 'Slow time: ' + (G.slowOn ? 'On' : 'Off'); if (UI.slow.textContent !== t) { UI.slow.textContent = t; UI.slow.setAttribute('aria-pressed', String(G.slowOn)); } }
     const speed = G.speed + '\u00d7';
     if (UI.fast.textContent !== speed) { UI.fast.textContent = speed; UI.fast.classList.toggle('on', G.speed > 1); UI.fast.setAttribute('aria-label', 'Speed ' + speed); }
     UI.pauseIcon.setAttribute('d', G.paused && !modal ? 'M8 5l11 7-11 7z' : 'M9 6v12M15 6v12'); $('pause').setAttribute('aria-label', G.paused && !modal ? 'Play' : 'Pause');
@@ -399,7 +447,7 @@ export function startGame(levelName, opts = {}) {
       UI.cardA.textContent = words.a; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
-    UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' ? 'hidden' : '';       // the card has the words
+    UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || (kind === 'stuck' && G.guardsOnly) ? 'hidden' : '';       // the card has the words
     // the hint line sits above whatever lies along the bottom
     UI.talk.style.bottom = lowCard(kind) ? (stage.clientHeight - UI.card.offsetTop + 6) + 'px' : '';
   }
@@ -409,8 +457,7 @@ export function startGame(levelName, opts = {}) {
 
   function cardButton(first) {
     const kind = cardKind(), id = first ? 'cardA' : 'cardB';
-    if (kind === 'start') reset(first ? 'play' : 'auto');
-    else if (kind === 'stuck' || kind === 'hopeless') reset(first ? 'play' : 'auto');
+    if (kind === 'start' || kind === 'stuck' || kind === 'hopeless') reset('play');       // A2: these have the one button
     else if (kind === 'watching') reset('play');
     else if (kind === 'watched') reset(first ? 'play' : 'auto');
     else if (kind === 'leave') {
@@ -444,8 +491,8 @@ export function startGame(levelName, opts = {}) {
   }
   function choose(b, line) { if (G.no && G.no.id !== b.id) G.no = null; G.sel = b.id; G.chosen = {id: b.id, at: G.clock}; say(line); }
   function expire() { if (G.chosen && (G.clock - G.chosen.at >= CHOSEN_S || !inPlay(chosenOne()))) unchoose(); }
-  // a job has been given: the choice is over, the clock is back to normal if it was the one in hand, and the one that got it flashes
-  function given(b, job) { if (line && line !== tip(level, job)) say(''); G.played = true; G.chosen = null; G.sel = b.id; if (!G.job || G.job === job) G.slowUntil = 0; G.flash = {id: b.id, at: fx}; G.no = null; }
+  // a job has been given: the choice is over and the one that got it flashes
+  function given(b, job) { if (line && line !== tip(level, job)) say(''); G.played = true; G.chosen = null; G.sel = b.id; G.flash = {id: b.id, at: fx}; G.no = null; }
 
   function hud() {
     if (!G.lems) return;
@@ -472,9 +519,9 @@ export function startGame(levelName, opts = {}) {
       else { say(G.refusal.text); if (c.state !== 'guard') G.no = {id: c.id, at: fx}; answer('refuse', c.id); }
       return;
     }
-    if (G.counts[k] <= 0) { G.job = null; G.slowUntil = 0; say(SAY.none); answer('noneLeft', k); return; }      // J4
+    if (G.counts[k] <= 0) { G.job = null; say(SAY.none); answer('noneLeft', k); return; }      // J4
     if (G.job === k) mark(UI.jobs[k], 'pulse', 0.4);                            // J2: it stays in hand
-    G.job = k; G.slowUntil = G.clock + SLOW_S; jobWords(k); answer('inHand', k);      // J1, J3, J6
+    G.job = k; jobWords(k); answer('inHand', k);      // J1, J3
   }
 
   // a tap on the level, at (px, py) on the screen
@@ -539,8 +586,8 @@ export function startGame(levelName, opts = {}) {
   function step(dt) {
     if (G.paused || G.over) return;
     // The demo keeps its own pace, whatever the speed button says (A5). At 2x and 4x the game is stepped more often, never in bigger
-    // steps (P2). Half speed for a moment after a job is picked (J6).
-    const rate = G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed * (G.slowed ? SLOW : 1);
+    // steps (P2). Nothing else changes the pace (J6).
+    const rate = G.auto ? AUTO_SPEED * (G.tap ? TAP_SLOW : 1) : G.speed;
     const n = G.auto ? 1 : Math.max(1, Math.ceil(rate)), game = dt * rate / n, before = G.time;
     for (let i = 0; i < n && !G.over; i++) { rules.step(G, game); moveEffects(game); }
     if (Math.floor(G.time * 2) !== Math.floor(before * 2)) hud();
@@ -559,8 +606,15 @@ export function startGame(levelName, opts = {}) {
   function advance(dt) {
     if (!G.lems) return;
     fx += dt;
+    if (G.intro) { introStep(dt); return; }              // Z1: until the picture is out, the game's clock stands still
     if (!G.paused) G.clock += dt;
-    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine();
+    autoplay(); step(dt); expire(); ageGuards(); moveBursts(dt); waiting(dt); ageLine(); shutDoor(dt);
+  }
+  // E1: the level ends the moment the last one is home; the door still swings shut after it
+  function shutDoor(dt) {
+    if (!G.over || !(G.door > 0)) return;
+    G.doorHold -= dt;
+    if (G.doorHold <= 0) G.door = Math.max(0, G.door - dt / 0.4);
   }
   // G5: when each guard became one
   function ageGuards() { for (const b of G.lems) if (b.state !== 'guard') b.guardAt = undefined; else b.guardAt ??= G.clock; }
@@ -599,9 +653,11 @@ export function startGame(levelName, opts = {}) {
     const dpr = Math.min(2, window.devicePixelRatio || 1), cw = stage.clientWidth, ch = stage.clientHeight, w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     // the camera eases toward where it should look.  At zoom 1 the whole level fills the stage
+    const fit = Math.max(w / LW, h / LH);
+    if (G.intro || G.introHold) { G.cam = introCam(G.intro === 'out' ? ease(G.introT / outFor()) : 0, fit, dpr); G.camTo = {...G.cam}; }
     const c = G.cam, to = G.camTo, k = Math.min(1, dt * 3.2);
     c.x += (to.x - c.x) * k; c.y += (to.y - c.y) * k; c.z += (to.z - c.z) * k;
-    const fit = Math.max(w / LW, h / LH), z = fit * c.z, vw = w / z, vh = h / z, [cx, cy] = inside(c.x, c.y, z, dpr);
+    const z = fit * c.z, vw = w / z, vh = h / z, [cx, cy] = inside(c.x, c.y, z, dpr);
     G.view = {z, x0: cx - vw / 2, y0: cy - vh / 2, dpr, fit};
   }
   function paint() {
@@ -659,6 +715,7 @@ export function startGame(levelName, opts = {}) {
 
   // While you are playing and have not dragged or pinched lately, the view keeps the lemmings out from under the menus.
   function follow(dt) {
+    if (G.intro || G.introHold) return;
     // while paused the view holds still to be aimed at, unless the pause bar is on top of one of them
     if ((G.auto && !G.paused) || (G.paused && (modal || G.looked || !underBar())) || G.over || !G.view || fx < G.camHold || fingers() > 0) return;
     if (!G.paused) G.looked = false;
@@ -687,10 +744,14 @@ export function startGame(levelName, opts = {}) {
     const y1 = G.view.y0 + canvas.height / z, iw = IMG.start.naturalWidth, ih = IMG.start.naturalHeight;
     if (G.view.y0 < 0) ctx.drawImage(IMG.start, 0, 0, iw, 1, 0, G.view.y0 - 1, LW, 2 - G.view.y0);
     if (y1 > LH) ctx.drawImage(IMG.start, 0, ih - 1, iw, 1, 0, LH - 1, LW, y1 - LH + 2);
-    const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], chips: G.bursts.length, line: null};
+    const drawn = G.drawn = {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: G.bursts.length, line: null};
     ctx.drawImage(IMG.start, 0, 0, LW, LH); drawn.burrow = drawBurrow(); ctx.drawImage(holes, 0, 0, LW, LH); ctx.drawImage(layer, 0, 0, LW, LH);
     drawDoor();
-    for (const b of G.lems.filter((b) => b.alive).sort((a, b) => a.lane - b.lane)) drawLemming(b);
+    drawGlow();
+    // E1: one going in through the door is behind the others; one saying goodbye on the threshold is in front of them
+    const depth = (b) => (b.state !== 'exit' ? b.lane : b.t < IN0 + b.wave ? 2 + b.t : -b.t);
+    for (const b of G.lems.filter((b) => b.alive).sort((a, b) => depth(a) - depth(b))) drawLemming(b);
+    if (G.intro && !G.introShort) drawPeek();
     drawEffects();
     drawBursts();
     for (const b of G.lems.filter((b) => b.alive && b.state === 'guard').sort((a, b) => (G.chosen?.id === a.id) - (G.chosen?.id === b.id))) drawMark(b);
@@ -722,7 +783,11 @@ export function startGame(levelName, opts = {}) {
     }
     const bright = chosen || G.guardsOnly || G.stuck || G.hopeless || G.clock - (b.guardAt ?? G.clock) < BRIGHT_S - 1e-6;
     // on screen a steady size, a little bigger when zoomed in
-    const grow = Math.min(1.35, Math.max(1, Math.sqrt(z / dpr / Math.max(fit / dpr, 0.01)))), w = MARK_W * grow, h = MARK_H * grow;
+    const grow = Math.min(1.35, Math.max(1, Math.sqrt(z / dpr / Math.max(fit / dpr, 0.01)))), h = MARK_H * grow;
+    // the badge is as wide as its words need in whatever font the phone uses, with room left inside its round end
+    const font = '700 ' + (12.5 * grow).toFixed(1) + 'px Inter,system-ui,sans-serif';
+    ctx.font = font;
+    const w = Math.max(MARK_W * grow, (MARK_TEXT + MARK_END) * grow + ctx.measureText('\u00d72').width);
     const [sx, sy] = toScreen(b.x, yy - HEAD), x = sx - w / 2, y = sy - h;
     const beat = bright && !still.matches ? 0.5 - 0.5 * Math.cos(fx * Math.PI * 2 / 1.4) : 0;        // a slow pulse
     ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = bright ? 1 : 0.34;
@@ -731,8 +796,8 @@ export function startGame(levelName, opts = {}) {
     pill(0); ctx.fillStyle = 'rgba(20,16,12,.84)'; ctx.fill(); ctx.strokeStyle = bright ? '#F4C152' : 'rgba(255,255,255,.3)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.save(); ctx.translate(x + 2.5 * grow, y + 1.5 * grow); ctx.scale(0.79 * grow, 0.79 * grow);
     ctx.fillStyle = '#fff'; ctx.fill(handPath); ctx.strokeStyle = '#F4C152'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke(ringPath); ctx.restore();
-    ctx.fillStyle = '#fff'; ctx.font = '700 ' + (12.5 * grow).toFixed(1) + 'px Inter,system-ui,sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText('\u00d72', x + 19.5 * grow, y + h / 2 + 0.5);
+    ctx.fillStyle = '#fff'; ctx.font = font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('\u00d72', x + MARK_TEXT * grow, y + h / 2 + 0.5);
     ctx.restore();
     const r = canvas.getBoundingClientRect();
     G.drawn.guardMarks.push({id: b.id, bright, x: x + r.left, y: y + r.top, w, h});
@@ -804,6 +869,107 @@ export function startGame(levelName, opts = {}) {
     ctx.lineTo(D.x1, D.sill); ctx.closePath(); ctx.clip();
   }
 
+  function coatOf(b) { const row = COATS[Math.max(0, names.indexOf(wanted)) % COATS.length]; return row[b.id % row.length]; }
+
+  // one cell of a coat's sheet, its feet at (x, y). dark: 0 to 1, how far into shadow
+  let shade = null;
+  function sprite(f, coat, x, y, {face = 1, sc = 1, sy = 1, rot = 0, dark = 0} = {}) {
+    let im = coat === 1 ? IMG.lem : sheets[coat], sx = (f % SPR.cols) * SPR.fw, top = Math.floor(f / SPR.cols) * SPR.fh;
+    if (dark > 0.02) {
+      shade ??= Object.assign(document.createElement('canvas'), {width: SPR.fw, height: SPR.fh});
+      const s = shade.getContext('2d');
+      s.globalCompositeOperation = 'source-over'; s.clearRect(0, 0, SPR.fw, SPR.fh); s.drawImage(im, sx, top, SPR.fw, SPR.fh, 0, 0, SPR.fw, SPR.fh);
+      s.globalCompositeOperation = 'source-atop'; s.fillStyle = 'rgba(38,16,6,' + dark.toFixed(3) + ')'; s.fillRect(0, 0, SPR.fw, SPR.fh);
+      im = shade; sx = 0; top = 0;
+    }
+    ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(face * sc, sc * sy);
+    ctx.drawImage(im, sx + 0.5, top + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
+  }
+  const shadow = (x, y, sc, a) => { ctx.fillStyle = 'rgba(38,56,92,' + (0.22 * a).toFixed(3) + ')'; ctx.beginPath(); ctx.ellipse(x + 1.5, y + 0.6, 9.5 * sc, 2.4 * sc, 0, 0, 7); ctx.fill(); };
+
+  // Z1: a lemming that is not one of the band looks out of the burrow, sees us and waves; on a level with no burrow it walks a few
+  // steps into the picture from the side and waves there. As the picture pulls back it ducks down again, or walks off.
+  function drawPeek() {
+    const own = coatOf({id: 0}), coat = own === 1 || sheets[own] ? own : 1, peek = G.intro === 'peek', t = G.introT;
+    const waving = peek && t > 0.55, beat = Math.floor((t - 0.55) / 0.15) % 2;
+    let f = waving && !beat ? FRAME.wave : FRAME.front, rot = waving ? Math.sin((t - 0.55) * Math.PI / 0.3) * 0.08 : 0, x, y, face = 1;
+    if (level.burrow && burrow) {
+      const up = peek ? smooth(0, 0.34, t) : 1 - smooth(0.12, 0.66, t);
+      if (up <= 0) return;
+      const rim = level.burrow.y - burrow.meta.ay + burrow.meta.rimY;
+      x = level.burrow.x; y = level.burrow.y + PEEK_DOWN + (PEEK_CHEST - PEEK_DOWN) * up - (peek ? Math.sin(Math.min(1, t / 0.5) * Math.PI) * 2.5 : 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 40, rim - 90, 80, 90); ctx.clip();
+      sprite(f, coat, x, y, {rot}); ctx.restore();
+      G.drawn.peek = {x, y, coat, f};
+      return;
+    }
+    const step = Math.floor(t * 8) % 8;
+    y = level.spawn.y;
+    if (peek) { x = -14 + 48 * smooth(0, 0.42, t); if (t < 0.4) { f = step; rot = 0; } }
+    else { x = 34 - 64 * smooth(0, 0.9, t); face = -1; f = step; if (x < -26) return; }
+    shadow(x, y, 1, 1);
+    sprite(f, coat, x, y, {face, rot});
+    G.drawn.peek = {x, y, coat, f};
+  }
+
+  // E1: a lemming reaching the door. The rules hold it in state 'exit' for EXIT_TIME (and b.wave more for the one who makes up the
+  // number) before they count it home, and the whole of its leaving is drawn inside that, on the game's clock:
+  // up to the threshold; a hop with a wave, facing us; a moment's waving; turn; and away into the doorway, smaller and darker.
+  const HOP0 = 0.14, HOP1 = 0.44, TURN0 = 0.68, IN0 = 0.76;
+  function leavingOf(b) {
+    const u = b.t, more = b.wave, end = EXIT_TIME + more;
+    const up = smooth(0, HOP0 + 0.04, u), tx = b.x + (doorway.cx - b.x) * up, ty = b.y - 2.5 * up;
+    const p = {f: 0, x: tx, y: ty, sc: (0.96 + 0.06 * b.lane) * (1 - 0.12 * up), sy: 1, rot: 0, face: 1, lift: 0, dark: 0, fade: 1, inside: false, q: 0};
+    const hop = (from, to, high) => {
+      const q = (u - from) / (to - from);
+      if (q < 0 || q > 1) return false;
+      p.lift = Math.sin(Math.PI * q) * high;
+      p.f = q > 0.12 && q < 0.86 ? FRAME.wave : FRAME.front;
+      p.sy = q < 0.12 ? 0.9 + q : q > 0.86 ? 1 - 0.8 * (q - 0.86) : 1.03;       // a little crouch before and after
+      return true;
+    };
+    if (u < HOP0) { p.f = Math.floor(b.ph * 8 + u * 12) % 8; p.face = b.dir; }
+    else if (u < TURN0 + more) {
+      if (!hop(HOP0, HOP1, 11) && !(more && hop(HOP1 + 0.55, HOP1 + 0.85, 7))) {
+        const w = u - HOP1;
+        p.f = Math.floor(w / 0.12) % 2 ? FRAME.front : FRAME.wave; p.rot = Math.sin(w * Math.PI / 0.24) * 0.09;
+      }
+    } else if (u < IN0 + more) p.f = FRAME.exitA;
+    else {
+      const q = Math.min(1, (u - IN0 - more) / (end - IN0 - more)), e = smooth(0, 0.92, q);
+      p.q = q; p.f = Math.floor((u - IN0) / 0.09) % 2 ? FRAME.exitB : FRAME.exitC;
+      p.x = tx + (way.x - tx) * e; p.y = ty + (way.y - ty) * e; p.sc *= 1 + (way.s - 1) * e;
+      p.lift = Math.abs(Math.sin(q * Math.PI * 3)) * 1.2 * (1 - e);
+      p.dark = 0.62 * smooth(0.15, 0.95, q); p.fade = 1 - smooth(0.68, 1, q); p.inside = p.y <= doorway.sill + 0.8;
+    }
+    return p;
+  }
+  function drawLeaving(b) {
+    const p = leavingOf(b), own = coatOf(b), coat = own === 1 || sheets[own] ? own : 1;
+    G.drawn.leaving.push(b.id); G.drawn.coats.push({id: b.id, coat});
+    const no = G.no && G.no.id === b.id ? fx - G.no.at : 1;              // L5: tapped on its way out, it still shakes its head
+    if (no < 0.45 && !still.matches) p.x += Math.sin(no * 42) * 2.6 * (1 - no / 0.45);
+    if (!p.inside) shadow(p.x, p.y, p.sc * (1 - p.lift / 30), p.fade);
+    ctx.save(); ctx.globalAlpha = p.fade;
+    if (p.inside) clipToDoorway();
+    sprite(p.f, coat, p.x, p.y - p.lift, p);
+    ctx.restore();
+  }
+  // E1: a soft warm light from the doorway, swelling as each one passes in and dying away behind it
+  function drawGlow() {
+    let g = 0;
+    for (const b of G.lems) if (b.alive && b.state === 'exit') {
+      const from = TURN0 - 0.1 + b.wave, q = (b.t - from) / (EXIT_TIME + b.wave - from);
+      if (q > 0 && q < 1) g = Math.max(g, Math.sin(Math.PI * q));
+    }
+    if (g <= 0.01) return;
+    const D = doorway, x = D.cx, y = (D.sill + D.arch) / 2, R = D.r * (3.2 + 0.6 * g), glow = ctx.createRadialGradient(x, y, 2, x, y, R);
+    glow.addColorStop(0, 'rgba(255,196,96,' + (0.7 * g).toFixed(3) + ')'); glow.addColorStop(0.45, 'rgba(255,176,72,' + (0.32 * g).toFixed(3) + ')'); glow.addColorStop(1, 'rgba(255,170,60,0)');
+    ctx.save(); ctx.fillStyle = glow; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+    clipToDoorway(); ctx.fillStyle = 'rgba(255,214,140,' + (0.62 * g).toFixed(3) + ')'; ctx.fillRect(D.x0 - 2, D.arch - D.r - 2, D.x1 - D.x0 + 4, D.sill - D.arch + D.r + 4);
+    ctx.restore();
+  }
+
   function drawLemming(b) {
     let fade = b.state === 'dead' ? 1 - smooth(0.1, 0.32, b.t) : 1, sc = (0.96 + 0.06 * b.lane) * (b.state === 'dead' ? 1 + 0.1 * smooth(0, 0.08, b.t) - 0.5 * smooth(0.1, 0.34, b.t) : 1), xx = b.x, yy = b.y - b.lane * 1.5, f, rot = 0, bob = 0, face = b.dir, inside = false;
     if (b.state === 'walk') f = b.turn > 0 ? FRAME.front : (b.land > 0 ? FRAME.land : Math.floor(b.ph * 8) % 8);
@@ -812,14 +978,8 @@ export function startGame(levelName, opts = {}) {
     else if (b.state === 'tunnel' || b.state === 'slant') { f = FRAME.tunnel + Math.floor(b.t * 9) % 4; bob = Math.sin(b.t * 18) * 0.4; if (b.state === 'slant') rot = 0.3 * b.dir; }
     else if (b.state === 'build') { const u = Math.min(0.999, b.t / STEP_TIME); f = FRAME.build + (u < 0.2 ? 3 : u < 0.55 ? 0 : u < 0.8 ? 1 : 2); }      // straighten up, carry, lower, set down
     else if (b.state === 'guard') f = FRAME.guard;
-    else if (b.state === 'exit') {
-      if (b.t < b.wave) { f = FRAME.wave; face = 1; bob = -Math.abs(Math.sin(b.t * 9)) * 1.2; }                                                   // the one who makes up the number says goodbye
-      else {                                                                                                                                      // up to the sill and through: smaller as it goes back, then into the light
-        const W = way, u = b.t - b.wave, q = Math.min(1, Math.max(0, (u - 0.14) / (EXIT_TIME - 0.14))), e = smooth(0, 0.85, q);
-        f = u < 0.14 ? FRAME.exitA : (Math.floor(u / 0.11) % 2 ? FRAME.exitB : FRAME.exitC);
-        xx += (W.x - xx) * e; yy += (W.y - yy) * e; sc *= 1 + (W.s - 1) * e; inside = q > 0.62; fade = inside ? 1 - (q - 0.62) / 0.38 : 1; bob = -Math.abs(Math.sin(u * 14)) * 0.8 * (1 - e);
-      }
-    } else f = FRAME.fall;
+    else if (b.state === 'exit') { drawLeaving(b); return; }
+    else f = FRAME.fall;
     // B1: for its first moments it rises out of the burrow, cut off at the rim
     const age = b.born === undefined ? 1e9 : G.time - b.born, rising = age < RISE_S - 1e-6 && b.state !== 'dead';
     if (rising) G.drawn.rising.push(b.id);
@@ -835,9 +995,12 @@ export function startGame(levelName, opts = {}) {
       bob += RISE_BY * (1 - smooth(0, RISE_S, age));
     }
     ctx.translate(xx, yy + bob); ctx.rotate(rot); ctx.scale(face * sc, sc);
-    ctx.drawImage(IMG.lem, (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
+    // C1: every pose from this lemming's own coat; in the first coat until that one's pictures are here
+    const own = coatOf(b), coat = own === 1 || sheets[own] ? own : 1;
+    G.drawn.coats.push({id: b.id, coat});
+    ctx.drawImage(coat === 1 ? IMG.lem : sheets[coat], (f % SPR.cols) * SPR.fw + 0.5, Math.floor(f / SPR.cols) * SPR.fh + 0.5, SPR.fw - 1, SPR.fh - 1, -SPR.w / 2, -SPR.h * SPR.feet, SPR.w, SPR.h); ctx.restore();
     if (b.state === 'build') drawBadge(b, yy);          // a guard carries its own mark (G5), drawn over everyone
-    else if (b.state === 'walk' && b.aim) drawAim(b, yy);
+    else if (b.aim && (b.state === 'walk' || b.state === 'fall')) drawAim(b, yy);       // R3: it keeps its mark while a stair drops it
     if (G.chosen?.id === b.id && b.state !== 'guard') { const t = yy - 41; ctx.fillStyle = '#F4C152'; ctx.strokeStyle = 'rgba(20,16,12,.85)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(b.x - 4.5, t - 6); ctx.lineTo(b.x + 4.5, t - 6); ctx.lineTo(b.x, t); ctx.closePath(); ctx.stroke(); ctx.fill(); }
   }
 
@@ -946,7 +1109,7 @@ export function startGame(levelName, opts = {}) {
     const v = G.view, r = canvas.getBoundingClientRect(), Z = v.fit * zc, vw = canvas.width / Z, vh = canvas.height / Z;
     const [cx, cy] = inside(wx - (px - r.left) * v.dpr / Z + vw / 2, wy - (py - r.top) * v.dpr / Z + vh / 2, Z, v.dpr);
     G.cam.z = G.camTo.z = zc; G.cam.x = G.camTo.x = cx; G.cam.y = G.camTo.y = cy;
-    G.zoomed = zc > 1.02; G.camHold = fx + 5; if (G.paused) G.looked = true; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
+    G.introHold = false; G.zoomed = zc > 1.02; G.camHold = fx + 5; if (G.paused) G.looked = true; if (!G.auto) $('zoom').classList.toggle('on', G.zoomed);
   }
   function levelPoint(px, py) { const v = G.view, r = canvas.getBoundingClientRect(); return [v.x0 + (px - r.left) * v.dpr / v.z, v.y0 + (py - r.top) * v.dpr / v.z]; }
 
@@ -980,10 +1143,21 @@ export function startGame(levelName, opts = {}) {
       if (!d || d.moved || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;       // L7
       tapLevel(e.clientX, e.clientY);
     });
-    window.addEventListener('resize', () => { shown = ''; });       // a turned screen: the hint line is placed again
+    window.addEventListener('resize', () => { shown = ''; fitTitle(); });       // a turned screen: the hint line is placed again, the name fitted again
+    document.fonts?.addEventListener('loadingdone', fitTitle);                  // the web font may arrive after the name was fitted
     canvas.addEventListener('wheel', (e) => { if (!G.view) return; e.preventDefault(); const [wx, wy] = levelPoint(e.clientX, e.clientY); zoomAt(e.clientX, e.clientY, Math.min(3.2, Math.max(1, G.cam.z * Math.exp(-e.deltaY * 0.0015))), wx, wy); }, {passive: false});
     // a tap on the darkened level behind a card: the card says it is waiting
     for (const el of [$('shade'), UI.end]) el.addEventListener('click', (e) => { if (e.target !== el || !G.lems) return; showRipple(e.clientX, e.clientY); nudge(); answer('ignored'); });
+    // Z1: any tap skips the opening look. A tap on the level or a button then does what it always does; the zoom button only skips
+    const skip = () => { endIntro(); aim(0); paint(); };
+    stage.addEventListener('pointerdown', (e) => { if (G.intro && !e.target.closest('button')) skip(); }, true);
+    stage.addEventListener('wheel', () => { if (G.intro) skip(); }, {capture: true, passive: true});
+    stage.addEventListener('click', (e) => {
+      const b = G.intro && e.target.closest('button');
+      if (!b) return;
+      skip();
+      if (b.id === 'zoom') { e.stopPropagation(); mark(b, 'pressed', 0.2); answer('button', 'zoom'); }
+    }, true);
     // every button: does its thing, then leaves its one entry
     const press = (id, then) => $(id).addEventListener('click', (e) => { if (!G.lems) return; then(e.currentTarget); answer('button', id); });
     // P1: every button flashes when tapped, whatever else it does
@@ -993,14 +1167,10 @@ export function startGame(levelName, opts = {}) {
     // P4: a look around from before the pause does not hold the view under the bar; one taken while paused does
     press('pause', () => { if (modal || G.over) nudge(); else { G.paused = !G.paused; G.looked = false; if (G.paused) G.camHold = 0; } });
     press('resume', () => { if (!modal && !G.over) G.paused = false; });
-    press('slowSwitch', () => {
-      slowOn = G.slowOn = !G.slowOn;
-      try { localStorage.setItem(SLOW_KEY, slowOn ? 'on' : 'off'); } catch { /* kept for this visit only */ }
-    });
     press('fast', () => { G.speed = SPEEDS[(SPEEDS.indexOf(G.speed) + 1) % SPEEDS.length]; unnag(); });
     press('zoom', (el) => {
       if (G.auto) { G.wide = !G.wide; G.camHold = 0; el.classList.toggle('on', !G.wide); return; }
-      G.zoomed = !G.zoomed;
+      G.zoomed = !G.zoomed; G.introHold = false;
       const b = G.lems.find((x) => x.id === G.sel && x.alive) || G.lems.find((x) => x.alive);
       if (G.zoomed && b) G.given = {id: b.id, at: fx};
       G.camTo = G.zoomed ? {x: b ? b.x : level.camera.overview.x, y: b ? b.y - 30 : level.camera.noLemmingY, z: 2.05} : overview();
@@ -1008,7 +1178,6 @@ export function startGame(levelName, opts = {}) {
     });
     press('again', () => { if (modal === 'start') nudge(); else leaving(() => reset('play')); });
     press('endAgain', () => reset('play'));
-    press('endWatch', () => reset('auto'));
     // A7: at once from the start and end cards; from the pause bar it always asks first, with A3's card
     if (HOME) { stage.classList.add('home'); $('homePause').hidden = false; $('homeEnd').hidden = false; }
     press('homeCard', goHome);
@@ -1061,6 +1230,7 @@ export function startGame(levelName, opts = {}) {
     // the arrows leave less room, so the game's own name is dropped from the line above the level's
     document.querySelector('#title small').textContent = names.length > 1 ? level.text.kicker.replace(/^Critter Escape · /, '') : level.text.kicker;
     document.querySelector('#title b').textContent = level.text.name;
+    fitTitle();
     layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');
     holes = document.createElement('canvas'); holes.width = layer.width; holes.height = layer.height; hctx = holes.getContext('2d');
     scratch = document.createElement('canvas'); scratch.width = LW; scratch.height = LH; sctx = scratch.getContext('2d', {willReadFrequently: true});
@@ -1068,6 +1238,19 @@ export function startGame(levelName, opts = {}) {
     const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
     mx.imageSmoothingQuality = 'high'; mx.drawImage(got.sample ?? IMG.start, 0, 0, LW, LH); IMG.soft = soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3);
     mc.width = mc.height = 0;
+  }
+
+  // A name that does not fit on one line between the two arrows is wrapped, so that it can be read whole
+  function fitTitle() {
+    const b = document.querySelector('#title b');
+    b.classList.remove('long');
+    if (b.scrollWidth > b.clientWidth) b.classList.add('long');
+  }
+
+  // C1: the other eight sheets, fetched once, after the first level can be played, so that nothing waits for them. Each is decoded
+  // before it is used, so its first frame does not stall the game. One that cannot be had leaves its lemmings in the first coat.
+  function loadCoats() {
+    for (let n = 2; n <= 9; n++) load('assets/lem_' + n + '.webp').then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
   }
 
   // Load a level and show its start card. If another is asked for while this one loads, this one is dropped.
@@ -1094,10 +1277,11 @@ export function startGame(levelName, opts = {}) {
     if (!running) {
       running = true;
       if (FILM) window.__film = (dt) => { tick(dt); };
-      else { if (QA) window.__qaStep = qaStep; requestAnimationFrame(frame); }
+      else { if (QA) { window.__qaStep = qaStep; window.__showMe = () => { reset('auto'); }; } requestAnimationFrame(frame); }       // A2: nothing a player can tap starts the demo
     }
     aim(0); paint();
     UI.loading.style.display = 'none';
+    if (!coatsAsked) { coatsAsked = true; loadCoats(); }
   }
   // T3: the only thing that moves time with ?qa=1
   function qaStep(seconds) {

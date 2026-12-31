@@ -165,169 +165,120 @@
   }
  ],
  "search": {
-  "sims": 1000,
-  "winningRuns": 65,
+  "sims": 2000,
+  "winningRuns": 123,
   "mostHome": 10,
-  "fewerThanDesigner": true,
+  "fewerThanDesigner": false,
   "jobSets": [
-   "dig + tunnel x2",
-   "dig x2 + tunnel + glide",
-   "dig + tunnel x2 + glide",
-   "dig x2 + tunnel x2 + glide",
+   "dig x3 + tunnel",
+   "dig x4 + tunnel",
    "dig x3 + tunnel + glide",
-   "dig x3 + tunnel + glide x2",
+   "dig x3 + tunnel x2",
+   "dig x4 + tunnel + glide",
+   "dig x4 + tunnel x2",
    "dig x3 + tunnel x2 + glide",
+   "dig x3 + tunnel + glide x2",
    "dig x4 + tunnel + glide x2",
    "dig x4 + tunnel x2 + glide",
    "dig x3 + tunnel x2 + glide x2",
    "dig x4 + tunnel x2 + glide x2"
   ],
   "cheapest": {
-   "jobs": "dig + tunnel x2",
+   "jobs": "dig x3 + tunnel",
    "home": 10,
-   "time": 124.233,
+   "time": 87.833,
    "actions": [
     {
-     "t": 37.03,
-     "step": 1111,
+     "t": 11.6,
+     "step": 348,
+     "id": 4,
+     "job": "dig"
+    },
+    {
+     "t": 30.53,
+     "step": 916,
      "id": 8,
      "job": "dig"
     },
     {
-     "t": 65.87,
-     "step": 1976,
-     "id": 9,
+     "t": 49.03,
+     "step": 1471,
+     "id": 0,
      "job": "tunnel"
     },
     {
-     "t": 105.33,
-     "step": 3160,
-     "id": 8,
-     "job": "tunnel"
+     "t": 65.23,
+     "step": 1957,
+     "id": 0,
+     "job": "dig"
     }
    ]
   },
   "wins": [
    {
-    "jobs": "dig + tunnel x2",
+    "jobs": "dig x3 + tunnel",
     "home": 10,
-    "time": 124.233,
+    "time": 87.833,
     "actions": [
      {
-      "t": 37.03,
-      "step": 1111,
+      "t": 11.6,
+      "step": 348,
+      "id": 4,
+      "job": "dig"
+     },
+     {
+      "t": 30.53,
+      "step": 916,
       "id": 8,
       "job": "dig"
      },
      {
-      "t": 65.87,
-      "step": 1976,
-      "id": 9,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 105.33,
-      "step": 3160,
-      "id": 8,
-      "job": "tunnel"
+      "t": 65.23,
+      "step": 1957,
+      "id": 0,
+      "job": "dig"
      }
     ]
    },
    {
-    "jobs": "dig x2 + tunnel + glide",
-    "home": 8,
-    "time": 63.967,
+    "jobs": "dig x4 + tunnel",
+    "home": 10,
+    "time": 87.967,
     "actions": [
      {
-      "t": 7,
-      "step": 210,
-      "id": 0,
+      "t": 11.6,
+      "step": 348,
+      "id": 4,
       "job": "dig"
      },
      {
-      "t": 15.7,
-      "step": 471,
-      "id": 4,
-      "job": "glide"
-     },
-     {
-      "t": 17.4,
-      "step": 522,
+      "t": 14.87,
+      "step": 446,
       "id": 3,
-      "job": "tunnel"
+      "job": "dig"
      },
      {
-      "t": 22.57,
-      "step": 677,
-      "id": 5,
+      "t": 33.57,
+      "step": 1007,
+      "id": 6,
       "job": "dig"
-     }
-    ]
-   },
-   {
-    "jobs": "dig + tunnel x2 + glide",
-    "home": 8,
-    "time": 124.967,
-    "actions": [
+     },
      {
-      "t": 1.03,
-      "step": 31,
+      "t": 49.03,
+      "step": 1471,
       "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 37.8,
-      "step": 1134,
-      "id": 8,
-      "job": "dig"
-     },
-     {
-      "t": 65.87,
-      "step": 1976,
-      "id": 9,
       "job": "tunnel"
      },
      {
-      "t": 105.33,
-      "step": 3160,
-      "id": 8,
-      "job": "tunnel"
-     }
-    ]
-   },
-   {
-    "jobs": "dig x2 + tunnel x2 + glide",
-    "home": 8,
-    "time": 64.6,
-    "actions": [
-     {
-      "t": 7,
-      "step": 210,
-      "id": 0,
-      "job": "dig"
-     },
-     {
-      "t": 15.7,
-      "step": 471,
+      "t": 60.9,
+      "step": 1827,
       "id": 4,
-      "job": "glide"
-     },
-     {
-      "t": 17.4,
-      "step": 522,
-      "id": 3,
-      "job": "tunnel"
-     },
-     {
-      "t": 20.27,
-      "step": 608,
-      "id": 4,
-      "job": "tunnel"
-     },
-     {
-      "t": 22.57,
-      "step": 677,
-      "id": 5,
       "job": "dig"
      }
     ]
@@ -335,79 +286,159 @@
    {
     "jobs": "dig x3 + tunnel + glide",
     "home": 10,
-    "time": 104.233,
+    "time": 89.733,
     "actions": [
      {
-      "t": 1.03,
-      "step": 31,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 13.7,
+      "step": 411,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 40.77,
-      "step": 1223,
-      "id": 0,
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
       "job": "dig"
      },
      {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 69.3,
-      "step": 2079,
-      "id": 8,
+      "t": 58.17,
+      "step": 1745,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
      }
     ]
    },
    {
-    "jobs": "dig x3 + tunnel + glide x2",
+    "jobs": "dig x3 + tunnel x2",
     "home": 10,
-    "time": 106.733,
+    "time": 89.767,
     "actions": [
      {
-      "t": 1.03,
-      "step": 31,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 2.53,
-      "step": 76,
-      "id": 1,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 36.77,
-      "step": 1103,
+      "t": 17.1,
+      "step": 513,
+      "id": 7,
+      "job": "tunnel"
+     },
+     {
+      "t": 33.57,
+      "step": 1007,
       "id": 5,
       "job": "dig"
      },
      {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
+      "job": "dig"
+     }
+    ]
+   },
+   {
+    "jobs": "dig x4 + tunnel + glide",
+    "home": 10,
+    "time": 88.733,
+    "actions": [
+     {
+      "t": 11.6,
+      "step": 348,
+      "id": 4,
+      "job": "dig"
+     },
+     {
+      "t": 14.87,
+      "step": 446,
+      "id": 3,
+      "job": "dig"
+     },
+     {
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 36.8,
+      "step": 1104,
+      "id": 6,
+      "job": "glide"
+     },
+     {
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
+      "job": "tunnel"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
+      "job": "dig"
+     }
+    ]
+   },
+   {
+    "jobs": "dig x4 + tunnel x2",
+    "home": 10,
+    "time": 88.733,
+    "actions": [
+     {
+      "t": 11.6,
+      "step": 348,
+      "id": 4,
+      "job": "dig"
+     },
+     {
+      "t": 14.67,
+      "step": 440,
+      "id": 3,
+      "job": "dig"
+     },
+     {
+      "t": 15.3,
+      "step": 459,
+      "id": 6,
+      "job": "tunnel"
+     },
+     {
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
+      "job": "tunnel"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
      }
     ]
@@ -415,42 +446,85 @@
    {
     "jobs": "dig x3 + tunnel x2 + glide",
     "home": 10,
-    "time": 109.567,
+    "time": 89.767,
     "actions": [
      {
-      "t": 11.03,
-      "step": 331,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 24.5,
-      "step": 735,
-      "id": 2,
-      "job": "tunnel"
-     },
-     {
-      "t": 40.77,
-      "step": 1223,
-      "id": 0,
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
       "job": "dig"
      },
      {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
+      "t": 58.17,
+      "step": 1745,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
+      "job": "dig"
+     },
+     {
+      "t": 66.03,
+      "step": 1981,
+      "id": 9,
+      "job": "tunnel"
+     }
+    ]
+   },
+   {
+    "jobs": "dig x3 + tunnel + glide x2",
+    "home": 10,
+    "time": 89.767,
+    "actions": [
+     {
+      "t": 11.6,
+      "step": 348,
+      "id": 4,
+      "job": "dig"
+     },
+     {
+      "t": 11.97,
+      "step": 359,
+      "id": 3,
+      "job": "glide"
+     },
+     {
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
+      "job": "tunnel"
+     },
+     {
+      "t": 58.17,
+      "step": 1745,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
      }
     ]
@@ -458,146 +532,146 @@
    {
     "jobs": "dig x4 + tunnel + glide x2",
     "home": 10,
-    "time": 95.2,
+    "time": 88.733,
     "actions": [
      {
-      "t": 1.03,
-      "step": 31,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 2.53,
-      "step": 76,
-      "id": 1,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 40.77,
-      "step": 1223,
-      "id": 0,
+      "t": 14.87,
+      "step": 446,
+      "id": 3,
       "job": "dig"
      },
      {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 61.67,
-      "step": 1850,
-      "id": 2,
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
-      "job": "dig"
+      "t": 63.3,
+      "step": 1899,
+      "id": 7,
+      "job": "glide"
+     },
+     {
+      "t": 79.73,
+      "step": 2392,
+      "id": 5,
+      "job": "glide"
      }
     ]
    },
    {
     "jobs": "dig x4 + tunnel x2 + glide",
     "home": 10,
-    "time": 96.1,
+    "time": 88.733,
     "actions": [
      {
-      "t": 0.87,
-      "step": 26,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 40.77,
-      "step": 1223,
+      "t": 14.87,
+      "step": 446,
+      "id": 3,
+      "job": "dig"
+     },
+     {
+      "t": 15.3,
+      "step": 459,
+      "id": 6,
+      "job": "tunnel"
+     },
+     {
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
+      "job": "dig"
+     },
+     {
+      "t": 49.03,
+      "step": 1471,
       "id": 0,
-      "job": "dig"
-     },
-     {
-      "t": 43,
-      "step": 1290,
-      "id": 2,
-      "job": "dig"
-     },
-     {
-      "t": 58.37,
-      "step": 1751,
-      "id": 7,
       "job": "tunnel"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
-      "job": "dig"
+      "t": 52.77,
+      "step": 1583,
+      "id": 6,
+      "job": "glide"
      },
      {
-      "t": 74.17,
-      "step": 2225,
-      "id": 1,
-      "job": "tunnel"
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
+      "job": "dig"
      }
     ]
    },
    {
     "jobs": "dig x3 + tunnel x2 + glide x2",
     "home": 10,
-    "time": 109.567,
+    "time": 89.767,
     "actions": [
      {
-      "t": 1.03,
-      "step": 31,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 2.53,
-      "step": 76,
-      "id": 1,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 40.77,
-      "step": 1223,
-      "id": 0,
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
       "job": "dig"
      },
      {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
       "job": "tunnel"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
+      "t": 58.17,
+      "step": 1745,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 60.6,
+      "step": 1818,
+      "id": 4,
+      "job": "glide"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
      },
      {
-      "t": 72.13,
-      "step": 2164,
-      "id": 7,
+      "t": 66.03,
+      "step": 1981,
+      "id": 9,
       "job": "tunnel"
      }
     ]
@@ -605,59 +679,59 @@
    {
     "jobs": "dig x4 + tunnel x2 + glide x2",
     "home": 10,
-    "time": 95.2,
+    "time": 88.733,
     "actions": [
      {
-      "t": 1.03,
-      "step": 31,
-      "id": 0,
-      "job": "glide"
-     },
-     {
-      "t": 2.53,
-      "step": 76,
-      "id": 1,
-      "job": "glide"
-     },
-     {
-      "t": 11.5,
-      "step": 345,
+      "t": 11.6,
+      "step": 348,
       "id": 4,
       "job": "dig"
      },
      {
-      "t": 40.77,
-      "step": 1223,
-      "id": 0,
-      "job": "dig"
-     },
-     {
-      "t": 52.53,
-      "step": 1576,
-      "id": 2,
-      "job": "tunnel"
-     },
-     {
-      "t": 53.17,
-      "step": 1595,
+      "t": 14.87,
+      "step": 446,
       "id": 3,
+      "job": "dig"
+     },
+     {
+      "t": 15.3,
+      "step": 459,
+      "id": 6,
       "job": "tunnel"
      },
      {
-      "t": 61.67,
-      "step": 1850,
-      "id": 2,
+      "t": 33.57,
+      "step": 1007,
+      "id": 5,
       "job": "dig"
      },
      {
-      "t": 69.5,
-      "step": 2085,
-      "id": 8,
+      "t": 49.03,
+      "step": 1471,
+      "id": 0,
+      "job": "tunnel"
+     },
+     {
+      "t": 53.9,
+      "step": 1617,
+      "id": 1,
+      "job": "glide"
+     },
+     {
+      "t": 60.9,
+      "step": 1827,
+      "id": 4,
       "job": "dig"
+     },
+     {
+      "t": 74.7,
+      "step": 2241,
+      "id": 9,
+      "job": "glide"
      }
     ]
    }
   ]
  },
- "summary": "cheapest known win 3 jobs (dig + tunnel x2); tightest tap tunnel 1 s; passed at D=1: 100%, all home 100%"
+ "summary": "cheapest known win 4 jobs (dig x3 + tunnel); tightest tap tunnel 1 s; passed at D=1: 100%, all home 100%"
 }

@@ -1,6 +1,6 @@
 # JJHQ game studio: command centre
 
-Version 15 · 2026-12-30 · kept by the coordinating chat (today: the Critter Escape chat)
+Version 16 · 2026-12-31 · kept by the coordinating chat (today: the Critter Escape chat)
 
 Every Claude chat that works on a game for this site reads this file first, then its own game's `BRIEF.md`. Read both again at the start of each working session and after the app has condensed a long chat. `README.md` is the handbook behind this file: how James wants to work in his own words, what good looks like, the pipeline, setup and gotchas.
 
@@ -148,12 +148,64 @@ How the studio applies it:
 - A job over about 300,000 tokens is split before it starts. A helper's token count comes back with its report; the coordinator adds it to the plan file.
 - What a chat's main seat is set to is James's to set. A chat says once, plainly, if its seat is on a setting his sheet makes wasteful, and then does not raise it again.
 
+## HOW TO RUN BIG JOBS (James's sheet, sent to the Critter Escape chat on 31 Dec 2026, 09:24 Pacific; "applies to this chat")
+
+His sheet, word for word:
+
+> HOW TO RUN BIG JOBS (applies to this chat)
+>
+> WHO DOES WHAT
+> - This chat is the lead. It plans, hands out work, joins it together, checks it and talks to me.
+> - Fable is the CEO. Before a big job, ask it for a short table: each job, which model, what can run at the same time, what waits for what, who checks. Follow it.
+>
+> RUN IN PARALLEL, IN SEPARATE CHATS
+> - Each chat has its own small cloud machine. Lots of helpers inside one chat share that machine and slow each other down.
+> - For heavy or independent jobs, start separate chats yourself, for example as one-time scheduled tasks. Don't ask me to open them.
+> - Small jobs stay as helpers in this chat.
+> - One job per chat, named "Project: job".
+> - Give each chat a full brief. It starts with no memory of this one.
+> - Use my subscription properly: don't queue work that could run side by side.
+>
+> SHARE WORK THROUGH THE PROJECT'S PRIVATE GITHUB
+> - Each chat works on its own branch and leaves a short handoff note: what's done, what's not, what was checked, READY or NOT READY.
+> - Only the lead joins work into the main version and publishes it.
+> - Only one chat changes a shared file at a time.
+> - Worker chats don't message me. Anything that needs me goes in their note, and the lead asks me once.
+>
+> CLOUD OR MY MACBOOK
+> - Cloud by default: building, drawing, testing, research.
+> - MacBook only when a job truly needs it: my files, my apps, my home network, or a real Mac or graphics chip. Say why in one line.
+> - Check it's awake and online first, and leave nothing running on it.
+>
+> NEVER LOSE TOOLS OR CONTEXT
+> - Cloud machines don't last (about 30 days at most). Treat them as throwaway. Anything that matters goes to GitHub the same day.
+> - Keep a TOOLS.md in the project: every tool installed, its version, what it's for and how to get it back. Update it whenever you install something.
+> - Keep one setup script that gets a new machine ready in a single step.
+> - On long projects, keep a copy of the project, including TOOLS.md and the setup script, on my MacBook in ~/claude-tools.
+> - Never put passwords, keys or private links in any of these files.
+>
+> QUALITY
+> - Someone who didn't build it checks it, with real data, before I see it.
+> - Tell me what was checked and what wasn't. Only message me when I have something to look at, decide or approve.
+
+How the studio applies it (the coordinator, 31 Dec):
+
+- The games' shared place is the `studio` branch of `jameshgj/JJHQ-games`. That repository is PUBLIC (agreed on 29 Dec): nothing personal goes in, and no keys, passwords or private links, ever.
+- A worker chat is started by the lead as a one-time scheduled task named "<Game>: <job>". Its brief is complete in itself and is also saved in the game's folder. It works on its own branch `work/<game>-<job>`, cut from `studio`, and leaves `handoff/<game>-<job>.md` on that branch: done, not done, what was checked, READY or NOT READY, and anything James must decide. It never pushes to `studio` or `main` and never messages James.
+- Only the lead merges a worker's branch into `studio`, and only the lead publishes (a private page, or `main` on James's word).
+- One chat edits a shared file at a time: the plan table names the owner of each file for the job (the rules file, the page files, each level's folder, the tests).
+- `toolkit/TOOLS.md` lists every tool with its version, its use and how to get it back; `toolkit/setup.sh` makes a new machine ready in one step. Both are updated the day anything is installed.
+- Work is pushed the same day, and before any heavy job starts: a cloud machine is throwaway.
+- A copy of the studio branch is kept on James's MacBook in `~/claude-tools` once he has let a chat into that folder.
+- Small jobs stay as helpers in the lead chat; heavy or independent ones (renders, the full test run, long mock-up renders) go to their own chats.
+
 ## 10. Changes to this file
 
 Raise the version number when a rule or the way of working changes, and add a line here.
 
 - Version 1, 2026-12-29, Critter Escape chat: first version, at James's request for one command centre for every game chat.
 - Version 2, 2026-12-29, Critter Escape chat: James agreed the release plan (a small preview on the live site first, then levels in batches).
+- Version 16, 2026-12-31, Critter Escape chat, from James: his sheet "HOW TO RUN BIG JOBS" added word for word: heavy or independent jobs run in separate chats on their own branches with a handoff note; TOOLS.md and one setup script; same-day pushes; a copy on his MacBook.
 - Version 15, 2026-12-30, Critter Escape chat, from James: "Yes stop asking for build cost". No more asking him for a yes on a build's token cost; costs are still kept down and written in the plan log.
 - Version 14, 2026-12-30, Critter Escape chat, from James: helpers may run in parallel where their jobs do not depend on each other.
 - Version 13, 2026-12-30, Critter Escape chat: James's sheet "HOW MODELS SHOULD WORK" added word for word; rule 14 now points to it.

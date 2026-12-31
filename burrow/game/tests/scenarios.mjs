@@ -777,9 +777,21 @@ scenario('G4', 'stand-guard', async () => {
   await P.when(p, 'G.guardsOnly', 120, 'only the guard left', 0.25);
   await C.step(p, 0.3);
   let s = await S(p);
-  check('G4', 'the line says "' + ONLYGUARD + '"', s.say === ONLYGUARD && s.dom.lineShown, line(s));
+  // 2.5: once the game is also stuck the card says G4's words and the line is hidden; until then the line says them
+  const once = (z) => (z.dom.card?.kind === 'stuck' ? z.dom.card.cardText === ONLYGUARD && !z.dom.lineShown && z.drawn?.line === null : !z.dom.card && z.say === ONLYGUARD && z.dom.lineShown);
+  const saw = (z) => 'stuck ' + z.stuck + ', card ' + JSON.stringify(z.dom.card?.cardText) + ', line "' + z.say + '", line shown ' + z.dom.lineShown + ', drawn ' + JSON.stringify(z.drawn?.line);
+  check('G4', 'the words "' + ONLYGUARD + '" show once, in the line or (stuck) on the card', once(s), saw(s));
   await C.step(p, 10); s = await S(p);
-  check('W1', 'the only-guards line is still there 10 s later', s.say === ONLYGUARD && s.dom.lineShown, line(s));
+  check('W1', 'they are still there 10 s later', once(s), saw(s));
+  await C.until(p, 'G.stuck ? true : null', 100, 0.25); await C.step(p, 0.3); s = await S(p);
+  check('S1', 'left alone with only the guard, the game is stuck in the end and the card is up', s.stuck && s.dom.card?.kind === 'stuck', saw(s));
+  if (s.dom.card) {
+    check('S1', "(2.5) with only guards left the stuck card says G4's words in place of its own", s.dom.card.cardText === ONLYGUARD && !/No way on|Or tap a guard/.test(s.dom.card.text), s.dom.card.text);
+    check('S1', '(2.5) and the line is hidden while the card is up', !s.dom.lineShown && s.drawn?.line === null, saw(s));
+    check('S1', 'it keeps "Start again", "Show me" and, the mark reached, "Finish here"', s.dom.card.a === 'Start again' && s.dom.card.b === 'Show me' && s.dom.finishOnCard, '"' + s.dom.card.a + '" / "' + s.dom.card.b + '", finish ' + s.dom.finishOnCard);
+    const n = await p.evaluate(() => (document.body.innerText.match(/Only your guard is left/g) ?? []).length);
+    check('S1', 'the sentence is on the screen exactly once', n === 1, n + ' times');
+  }
   const m = s.drawn?.guardMarks?.[0];
   check('G5', 'while only guards are left the mark is bright', !!m && m.bright === true, JSON.stringify(s.drawn?.guardMarks));
   if (m) {
@@ -791,6 +803,8 @@ scenario('G4', 'stand-guard', async () => {
   for (let k = 0; k < 10; k++) { await C.step(p, 0.17); looks.push((await ringOn(p, g)).near.map((x) => [x.r.toFixed(1), x.alpha.toFixed(2), x.lw.toFixed(2), x.full].join('/')).join(' ')); }
   check('G4', "the guard's ring pulses", looks.some((x) => x) && new Set(looks).size > 2, new Set(looks).size + ' different looks: ' + [...new Set(looks)].slice(0, 3).join(' ; '));
   await P.releaseGuard(p, g);
+  await C.step(p, 0.3); s = await S(p);
+  check('S1', 'the guard released: the card goes and the line is back ("Walking on.")', !s.dom.card && s.say === 'Walking on.' && s.dom.lineShown, 'card ' + s.dom.card?.kind + ', line "' + s.say + '", shown ' + s.dom.lineShown);
   await P.runOut(p);
   s = await S(p);
   check('G2', 'tapped twice it goes home: all ten', s.over && s.home === 10, P.describe(s));
@@ -942,7 +956,7 @@ scenario('S4c', 'level1', async () => {
   await P.solve(p, 'level1');
   await P.runOut(p, 350);
   const s = await S(p);
-  check('S4', 'First Snow, all home: "All ten home!" and, as the last level, no Next level', s.over && s.home === 10 && s.dom.end?.title === 'All ten home!' && !s.dom.end?.next, P.describe(s) + ' | ' + JSON.stringify(s.dom.end));
+  check('S4', 'First Snow, all home: "All ten home!" and, no longer the last level, "Next level"', s.over && s.home === 10 && s.dom.end?.title === 'All ten home!' && s.dom.end?.next === 'Next level', P.describe(s) + ' | ' + JSON.stringify(s.dom.end));
 });
 const hopelessCard = (s) => s.dom.card && s.dom.card.kind === 'hopeless';
 const REASON = /Too many lost\. 8 needed, only (\d+) left\./;
@@ -961,6 +975,8 @@ scenario('S5', 'soft-landing', async () => {
   check('T1', 'G.card names that card', s.card === 'hopeless' || s.card === 'stuck', 'G.card ' + s.card);
   if (!c) return;
   check('S5', 'it sits just above the job bar, like the stuck card', c.rect.b <= s.dom.trayRect.y + 2 && s.dom.trayRect.y - c.rect.b < 90 && c.rect.y > s.inner[1] * 0.45, 'card ' + Math.round(c.rect.y) + '-' + Math.round(c.rect.b) + ', tray ' + Math.round(s.dom.trayRect.y));
+  await P.when(p, 'G.lost >= 4', 30, 'a fourth lost', 0.05); await C.step(p, 0.6); s = await S(p);
+  check('R5', 'the card during play keeps "only 7 left" after a further loss (2.5)', REASON.exec(s.dom.card?.text ?? '')?.[1] === '7', s.dom.card?.text + ', lost ' + s.lost);
   const t = s.time; await C.step(p, 1); s = await S(p);
   check('S5', 'play goes on behind it', s.time > t + 0.8 && !s.over && !s.paused, 'time ' + t.toFixed(1) + ' -> ' + s.time.toFixed(1) + ', paused ' + s.paused);
   const id = await P.when(p, walker);
@@ -971,7 +987,7 @@ scenario('S5', 'soft-landing', async () => {
   await P.when(p, 'G.over', 150, 'nobody left out', 0.25); await C.step(p, 1);
   s = await S(p);
   check('R5', 'it ends, lost, when nobody is left out', s.over && s.home + s.lost === 10 && s.home < 8 && !!s.dom.end, P.describe(s));
-  check('R5', 'with the same reason', REASON.exec(s.endReason ?? '')?.[1] === m?.[1], 'endReason "' + s.endReason + '", card said ' + m?.[0]);
+  check('R5', 'the reason at the end gives the count as it ended: "... only ' + s.home + ' home." (2.5)', s.endReason === 'Too many lost. 8 needed, only ' + s.home + ' home.' && s.dom.end?.text === s.endReason, 'endReason "' + s.endReason + '", end card "' + s.dom.end?.text + '", home ' + s.home);
   const e = s.dom.end;
   const rest = e ? e.all.replace(s.endReason, ' ').replace(/Play again|Show me|All games/g, ' ').trim() : '';
   check('S4', "lost: the rules' reason and nothing else (no hint)", !!e && e.all.includes(s.endReason) && rest.split(/\s+/).filter(Boolean).length <= 5 && !(await levelWords(p, 'soft-landing')).length, 'card: ' + e?.all);
@@ -1108,26 +1124,92 @@ scenario('A5', 'dig-down', async () => {
 scenario('A6', 'dig-down', async () => {
   const p = await open('dig-down', {noLevel: true, play: false});
   const names = [], numbers = [], lesson = [];
-  const want = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow'];
+  const want = ['Dig Down', 'Stand Guard', 'Soft Landing', 'Turn Back', 'First Snow', 'Up and Over', 'Hold the Line', 'Two Ways Down', 'The Long Way Round', 'Home Before Dark'];
   const look = async (where) => { const t = await allWords(p); const m = /.{0,30}lesson.{0,30}/i.exec(t); if (m) lesson.push(where + ': "' + m[0] + '"'); };
-  for (let k = 0; k < 5; k++) {
+  for (let k = 0; k < want.length; k++) {
     await C.step(p, 0);
     const s = await S(p), n = s.name; names.push(n);
-    numbers.push(/Level (\d)/.exec(s.dom.card?.text ?? '')?.[1] ?? '?');
+    numbers.push(/Level (\d+)/.exec(s.dom.card?.text ?? '')?.[1] ?? '?');
     await look(n + ' start card');
     await C.tapSel(p, '#cardA'); await C.step(p, 2); await look(n + ' playing');
     await P.press(p, '#pause'); await look(n + ' paused'); await P.press(p, '#resume');
-    if (k === 4) break;
+    if (k === want.length - 1) break;
     await C.tapSel(p, '#next');
     await p.waitForFunction((n) => window.__demo.level && window.__demo.level.text.name !== n && window.__demo.view, {timeout: 60000, polling: 50}, n).catch(() => {});
   }
   check('A6', 'the levels come in order: ' + want.join(', '), sameList(names, want), names.join(', '));
-  check('A6', 'called Level 1 to Level 5', numbers.join() === '1,2,3,4,5', numbers.join());
+  check('A6', 'called Level 1 to Level 10', numbers.join() === '1,2,3,4,5,6,7,8,9,10', numbers.join());
+  // A6 does not say whether the arrows stop or go round at the ends (accepted 30 Dec: they go round): either is taken, nothing beyond Level 10 is not
+  await C.tapSel(p, '#next'); await C.wait(1500); await p.waitForFunction('window.__demo.view', {timeout: 60000}); await C.step(p, 0);
+  const after = (await S(p)).name;
+  check('A6', 'after Level 10 the right arrow stops, or goes round to Level 1', after === want[9] || after === want[0], after);
+  note('A6: the right arrow on Level 10 led to ' + after);
   await C.tapSel(p, '#prev'); await C.wait(500); await p.waitForFunction('window.__demo.view', {timeout: 60000}); await C.step(p, 0);
   await C.tapSel(p, '#cardB'); await C.step(p, 3); await look('watching');
   const q = await open('dig-down'); await P.solve(q, 'dig-down'); await P.runOut(q); await C.step(q, 1);
   const m = /.{0,30}lesson.{0,30}/i.exec(await allWords(q)); if (m) lesson.push('end card: "' + m[0] + '"');
   check('A6', 'the word "Lesson" is nowhere (words, title, labels)', !lesson.length, lesson.slice(0, 5).join('; '));
+});
+
+// the end card's "Next level" all the way from Level 1 to Level 10. Each win is set by the test itself (all ten put home), not played:
+// the real wins are WIN below
+scenario('A6b', 'dig-down', async () => {
+  const p = await open('dig-down');
+  for (let n = 0; n < C.LEVELS.length; n++) {
+    const name = C.LEVEL[C.LEVELS[n]].text.name;
+    await p.evaluate(() => { const G = window.__demo; G.spawned = G.level.total; G.home = G.level.total; for (const b of G.lems) b.alive = false; window.__qaStep(0.1); });
+    await C.step(p, 2);
+    const s = await S(p), last = n === C.LEVELS.length - 1;
+    check('A6', 'Level ' + (n + 1) + ' won: ' + (last ? 'no "Next level"' : '"Next level" is offered'), s.name === name && !!s.dom.end && (last ? !s.dom.end.next : s.dom.end.next === 'Next level'), s.name + ', ' + JSON.stringify(s.dom.end));
+    if (last || !s.dom.end?.next) break;
+    await C.tapSel(p, '#endNext');
+    await p.waitForFunction((n) => window.__demo.level.text.name !== n && window.__demo.view, {timeout: 60000, polling: 50}, name);
+    await C.step(p, 0);
+    const t = await S(p), want = C.LEVEL[C.LEVELS[n + 1]].text.name;
+    check('A6', '"Next level" from Level ' + (n + 1) + ' leads to Level ' + (n + 2) + ', ' + want + ', on its start card', t.name === want && t.dom.card?.kind === 'start' && t.dom.card.text.includes('Level ' + (n + 2)), t.name + ', ' + t.dom.card?.text);
+    await C.tapSel(p, '#cardA'); await C.step(p, 0.1);
+  }
+});
+// 2.5: a name too long for the top bar wraps on to two smaller lines and is never cut off. Ten names, two phone sizes.
+scenario('A6c', 'dig-down', async () => {
+  for (const size of ['390x844', '360x640']) for (const name of C.LEVELS) {
+    if (opt.level && opt.level !== name) continue;
+    const p = await C.openPage(env, size, {level: name, dpr: 1, play: false}); pages.push(p); current = p;
+    await C.step(p, 0);
+    const want = C.LEVEL[name].text.name;
+    const t = await p.evaluate((want) => {
+      const norm = (x) => x.replace(/\s+/g, ' ').trim();
+      const els = [...document.querySelectorAll('body *')].filter((e) => !e.closest('#card,#end') && norm(e.textContent) === want && e.getBoundingClientRect().top < 100 && e.getBoundingClientRect().width > 0);
+      const e = els.at(-1); if (!e) return {found: false, top: [...document.querySelectorAll('#title, #top')].map((x) => x.innerText).join(' | ')};
+      const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((r) => r.width > 0.5);
+      const lines = new Set(rs.map((r) => Math.round((r.top + r.bottom) / 2 / 4))).size;
+      const cut = [];
+      for (let n = e; n && n !== document.body; n = n.parentElement) { const c = getComputedStyle(n), b = n.getBoundingClientRect(); if (c.overflowX !== 'visible' || c.overflowY !== 'visible' || c.textOverflow === 'ellipsis') for (const r of rs) if (r.left < b.left - 0.5 || r.right > b.right + 0.5 || r.top < b.top - 1.5 || r.bottom > b.bottom + 1.5) cut.push('outside ' + (n.id || n.tagName)); }
+      for (const r of rs) {
+        if (r.left < 0 || r.right > innerWidth || r.top < 0) cut.push('off screen');
+        for (const id of ['prev', 'next', 'pause', 'again', 'zoom', 'fast']) { const q = document.getElementById(id); if (!q) continue; const rr = document.createRange(); rr.selectNodeContents(q); const b = (id === 'prev' || id === 'next') ? rr.getBoundingClientRect() : q.getBoundingClientRect(); if (b.width && Math.min(r.right, b.right) - Math.max(r.left, b.left) > 0.5 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 1) cut.push('under or over #' + id); }
+      }
+      const ell = getComputedStyle(e).textOverflow === 'ellipsis' && e.scrollWidth > e.clientWidth;
+      return {found: true, lines, cut: [...new Set(cut)], ell, px: parseFloat(getComputedStyle(e).fontSize), w: Math.round(Math.max(...rs.map((r) => r.right)) - Math.min(...rs.map((r) => r.left)))};
+    }, want);
+    check('A6', size + ' "' + want + '" is whole in the top bar, one line or two', t.found && !t.ell && !t.cut.length && t.lines >= 1 && t.lines <= 2, JSON.stringify(t));
+    await p.shut();
+  }
+});
+
+// every level won by real touches, the job button and then the lemming, with its own demo.js saying when and whom
+scenario('WIN', 'dig-down', async () => {
+  for (const name of C.LEVELS) {
+    if (opt.level && opt.level !== name) continue;
+    const p = await open(name);
+    try {
+      await P.solve(p, name, {inc: 1 / 30, limit: 400});
+      await P.runOut(p, 350); await C.step(p, 1);
+      const s = await S(p);
+      check('WIN', name + ': won with ten home by real taps', s.over && s.home === 10 && s.dom.end?.title === 'All ten home!', P.describe(s) + ' | ' + s.lems.map((b) => b.id + ' ' + b.state + ' ' + Math.round(b.x) + ',' + Math.round(b.y)).join('; '));
+    } catch (e) { check('WIN', name + ': won with ten home by real taps', false, e.message.split('\n')[0]); }
+    await p.shut();
+  }
 });
 
 // ------------------------------------------------------------------ loading
@@ -1390,6 +1472,98 @@ scenario('G5b', 'stand-guard', async () => {
   check('G5', 'bright while the game is hopeless', s.hopeless === true && s.drawn?.guardMarks?.find((x) => x.id === h)?.bright === true, 'hopeless ' + s.hopeless + ', ' + JSON.stringify(s.drawn?.guardMarks));
 });
 
+// 2.5, R1: a Build that could lay no piece is refused and not spent. First Snow, walking right at x 231 to 236 on the top gallery.
+const NOROOM = 'No room to build here.';
+const PINCH = 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.y > 280 && b.y < 330 && b.x >= 232 && b.x <= 234.5)?.id';
+scenario('R1c', 'level1', async () => {
+  for (const way of ['job button then lemming', 'lemming then job button']) {
+    const p = await open('level1');
+    // zoomed in, so that the one walking behind is well over 12 pixels further from the touch (L1) and cannot take the job instead
+    await C.tapSel(p, '#zoom'); await C.step(p, 0);
+    const id = await P.when(p, PINCH, 60, 'lemming 0 at x 233 on the top gallery', 1 / 30);
+    const n = (await S(p)).counts.build;
+    let r;
+    if (way === 'job button then lemming') { await P.pressJob(p, 'build'); r = await P.tapLem(p, id); }
+    else { await P.press(p, '#pause'); await P.tapLem(p, id); r = await P.pressJob(p, 'build'); }
+    const b = await P.lem(p, id);
+    check('R1', 'Build with no room (' + way + '): refused, the count unchanged, the lemming walks on', hasKind(r, 'refuse') && r.after.counts.build === n && b.state === 'walk' && !b.aim, r.kind + ', build ' + n + ' -> ' + r.after.counts.build + ', ' + b.state + ' aim ' + b.aim + ' at ' + b.x.toFixed(1) + ',' + Math.round(b.y));
+    check('R1', 'Build with no room (' + way + '): the line says "' + NOROOM + '"', r.after.say === NOROOM && r.after.dom.lineShown, line(r.after));
+    await p.shut();
+  }
+});
+// 2.5, R1: a Build on its way to its spot that finds it cannot lay there is given back. No level is known to lead a builder to such a
+// spot in ordinary play, so the test sets the state itself: a walker "on its way to build" at x 233 of the place above, the build taken.
+scenario('R1d', 'level1', async () => {
+  const p = await open('level1');
+  const id = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.y > 280 && b.y < 330 && b.x >= 224 && b.x <= 227)?.id', 60, 'lemming 0 at x 225 on the top gallery', 1 / 30);
+  const n = (await S(p)).counts.build;
+  await p.evaluate((id) => { const G = window.__demo, b = G.lems[id]; G.counts.build--; b.aim = {x: 233, y: b.y, dir: 1, baked: false, job: 'build'}; }, id);
+  await C.until(p, 'G.lems[' + id + '].aim ? null : true', 10, 1 / 30);
+  await C.step(p, 0.1);
+  const s = await S(p), b = s.lems.find((x) => x.id === id);
+  check('R1', 'a Build that cannot lay where it walked to is given back: the count returns, nothing is being built', s.counts.build === n && b.state === 'walk' && !b.aim, 'build ' + n + ' -> ' + s.counts.build + ', ' + b.state + ' aim ' + b.aim + ' at ' + b.x.toFixed(1));
+  check('W1', 'and the line says so, as for a dig that never reached its spot', s.say === 'It never reached the spot, so the build is given back.' && s.dom.lineShown, line(s));
+});
+
+// 2.5, G5: "x2" never touches the badge's edge, whatever font the phone falls back to. The web font is blocked in every test page;
+// the second time a wide face takes its place. Measured in the pixels of the mark's own box (T7): in its middle rows the light
+// letters must stop short of the badge's right end.
+scenario('G5c', 'stand-guard', async () => {
+  for (const size of ['390x844', '360x640']) for (const wide of [false, true]) {
+    const p = await C.openPage(env, size, {level: 'stand-guard', dpr: 3, play: false}); pages.push(p); current = p;
+    if (wide) await p.evaluate(async () => { for (const weight of ['400', '500', '600', '700', '800']) { const f = new FontFace('Inter', 'local("DejaVu Sans Bold"), local("DejaVuSans-Bold")', {weight}); document.fonts.add(f); await f.load(); } });
+    await C.tapSel(p, '#cardA'); await C.step(p, 0);
+    const g = await placeGuard(p);
+    for (const view of ['as it opens', 'zoomed the other way']) {
+      if (view !== 'as it opens') { await P.press(p, '#zoom'); await C.step(p, 0.5); await C.bring(p, g); }
+      await C.step(p, 0.3);
+      let s = await S(p);
+      if (!s.drawn?.guardMarks?.find((x) => x.id === g)?.bright) { await P.tapLem(p, g); await C.step(p, 0.3); s = await S(p); }   // chosen: bright
+      const m = s.drawn?.guardMarks?.find((x) => x.id === g);
+      const tag = size + (wide ? ', wide fallback font' : ', the phone\'s fallback font') + ', ' + view;
+      if (!m) { check('G5', tag + ': the mark is there to measure', false, JSON.stringify(s.drawn?.guardMarks)); continue; }
+      const png = await p.screenshot({encoding: 'base64', clip: {x: m.x, y: m.y, width: m.w, height: m.h}});
+      const r = await p.evaluate(async (png) => {
+        const i = new Image(); i.src = 'data:image/png;base64,' + png; await i.decode();
+        const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(i, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data, light = (u, v) => { const k = 4 * (v * c.width + u); return Math.min(d[k], d[k + 1], d[k + 2]) > 150; };
+        // the letters: light pixels right of the middle, in the middle band of rows
+        let right = -1, count = 0;
+        for (let v = Math.round(c.height * 0.3); v < c.height * 0.7; v++) for (let u = Math.round(c.width * 0.45); u < c.width - 2; u++) if (light(u, v)) { count++; if (u > right) right = u; }
+        return {w: c.width, h: c.height, gap: c.width - 1 - right, count};
+      }, png);
+      check('G5', tag + ': "×2" stays clear of the badge\'s edge (at least 1.5 pixels of badge after it)', r.count > 10 && r.gap / 3 >= 1.5, 'gap ' + (r.gap / 3).toFixed(1) + ' css px, mark ' + m.w.toFixed(1) + ' x ' + m.h.toFixed(1) + ', light pixels ' + r.count);
+      if (process.env.MARKS) await p.screenshot({path: process.env.MARKS + '/mark_' + size + (wide ? '_wide' : '') + '_' + view.split(' ')[0] + '.png', clip: {x: m.x - 6, y: m.y - 6, width: m.w + 12, height: m.h + 12}});
+    }
+    await p.shut();
+  }
+});
+
+// R3 (2.5): a lemming on its way to a job keeps its mark while a stair drops it. The mark is whatever is drawn over its head for the
+// pending job: the same frame with the job and without it must differ there. The drop itself is set by the test (state "fall").
+scenario('R3m', 'level1', async () => {
+  // First Snow: a Tunnel given to the first walker on the top gallery is a long walk from its wall, so it stays pending
+  const p = await open('level1');
+  const id = await P.when(p, 'L.find((b) => b.id === 0 && b.state === "walk" && b.dir > 0 && b.x >= 80 && b.x < 95)?.id', 30, 'lemming 0 at x 80', 1 / 30);
+  await P.pressJob(p, 'tunnel');
+  const r = await P.tapLem(p, id);
+  const on = (await P.lem(p, id))?.aim === 'tunnel';
+  check('R3', 'set up a lemming on its way to tunnel', on, r.kind + ', ' + line(r.after) + ', aim ' + (await P.lem(p, id))?.aim);
+  if (!on) return;
+  await P.press(p, '#pause');
+  await C.step(p, 7);          // any flash and the line are over (paused: nothing else moves)
+  for (const state of ['walk', 'fall']) {
+    await p.evaluate((id, state) => { const b = window.__demo.lems[id]; b.state = state; b.t = 0.05; if (state === 'fall') b.fall = 0; window.__qaStep(0.000001); }, id, state);
+    const s = await S(p), b = s.lems.find((x) => x.id === id), k = C.scale(s), [x, y] = C.bodyXY(s, b);
+    const clip = {x: x - 9 * k, y: y - 36 * k, width: 18 * k, height: 18 * k};
+    const a = await p.screenshot({encoding: 'base64', clip});
+    const aim = await p.evaluate((id) => { const b = window.__demo.lems[id], a = b.aim; b.aim = null; window.__qaStep(0.000001); window.__aim = a; return !!a; }, id);
+    const z = await p.screenshot({encoding: 'base64', clip});
+    await p.evaluate((id) => { window.__demo.lems[id].aim = window.__aim; window.__qaStep(0.000001); }, id);
+    check('R3', 'the mark of a pending job is drawn over its head while it ' + (state === 'walk' ? 'walks' : 'drops'), aim && a !== z, 'had aim ' + aim + ', the two pictures are ' + (a === z ? 'the same' : 'different'));
+  }
+});
+
 // ------------------------------------------------------------------ 2.4: B1, the burrow
 scenario('B1', 'dig-down', async () => {
   for (const name of C.LEVELS) {
@@ -1397,13 +1571,18 @@ scenario('B1', 'dig-down', async () => {
     const p = await open(name);
     let s = await S(p);
     const B = C.LEVEL[name].burrow;
-    if (name === 'level1') check('B1', name + ': walks in from the edge: no burrow drawn', !B && s.drawn?.burrow === null, 'level.burrow ' + JSON.stringify(B) + ', drawn ' + JSON.stringify(s.drawn?.burrow));
-    else {
+    // B1: only a band that walks in from beyond the edge of the picture may have no burrow
+    const sp = C.LEVEL[name].spawn, walksIn = sp.x < 0 || sp.x > C.LEVEL[name].size.w;
+    if (!B) {
+      check('B1', name + ': no burrow, so the band must walk in from the edge of the picture (not appear in mid-air)', walksIn, 'no level.burrow, and they come out at x ' + sp.x + ', y ' + sp.y);
+      check('B1', name + ': no burrow drawn', s.drawn?.burrow === null, 'drawn ' + JSON.stringify(s.drawn?.burrow));
+    } else {
       const d = s.drawn?.burrow, at = B ? screenXY(s, B.x, B.y - 3) : null;
       check('B1', name + ': the burrow is drawn where the level puts it', !!B && !!d && d.w > 12 && d.h > 6 && at[0] >= d.x - 2 && at[0] <= d.x + d.w + 2 && at[1] >= d.y - 2 && at[1] <= d.y + d.h + 4, 'level.burrow ' + JSON.stringify(B) + ' at screen ' + JSON.stringify(at?.map(Math.round)) + ', drawn ' + JSON.stringify(d));
     }
-    const seen = await p.evaluate(() => { const G = window.__demo; const born = new Map(), bad = [], early = []; for (let t = 0; t < 5; t += 0.05) { window.__qaStep(0.05); for (const b of G.lems) { if (!born.has(b.id)) born.set(b.id, G.time); const age = G.time - born.get(b.id), r = (G.drawn?.rising ?? []).includes(b.id); if (age < 0.28 && !r) early.push(b.id + ' at ' + age.toFixed(2)); if (age > 0.5 && r) bad.push(b.id + ' at ' + age.toFixed(2)); } } return {n: born.size, early: early.slice(0, 4), bad: bad.slice(0, 4)}; });
-    if (name === 'level1') check('B1', name + ': nothing is ever drawn climbing out', seen.bad.length === 0 && (await p.evaluate(() => window.__demo.drawn?.rising?.length === 0)) && seen.early.length > 0, JSON.stringify(seen));
+    const seen = await p.evaluate(() => { const G = window.__demo; const born = new Map(), bad = [], early = [], air = []; for (let t = 0; t < 5; t += 0.05) { window.__qaStep(0.05); for (const b of G.lems) { if (!born.has(b.id)) { born.set(b.id, G.time); if (b.state === 'fall') air.push(b.id); } const age = G.time - born.get(b.id), r = (G.drawn?.rising ?? []).includes(b.id); if (age < 0.28 && !r) early.push(b.id + ' at ' + age.toFixed(2)); if (age > 0.5 && r) bad.push(b.id + ' at ' + age.toFixed(2)); } } return {n: born.size, early: early.slice(0, 4), bad: bad.slice(0, 4), air: air.slice(0, 4)}; });
+    check('B1', name + ': none is falling when it first appears', !seen.air.length, JSON.stringify(seen.air));
+    if (!B) check('B1', name + ': nothing is ever drawn climbing out', seen.bad.length === 0 && (await p.evaluate(() => window.__demo.drawn?.rising?.length === 0)) && seen.early.length > 0, JSON.stringify(seen));
     else check('B1', name + ': each lemming is drawn rising for its first 0.4 s, then walks (' + seen.n + ' watched)', seen.n >= 3 && !seen.early.length && !seen.bad.length, JSON.stringify(seen));
     await p.shut();
   }
@@ -1672,7 +1851,7 @@ for (const [tag, level, what, run] of [
   ['A7h', 'soft-landing', 'lost', async (p) => { await P.when(p, 'G.over', 150, 'lost', 0.25); }],
   ['A7j', 'stand-guard', 'lost, Stand Guard', async (p) => { await P.when(p, 'G.over', 250, 'lost', 0.25); }],
   ['A7k', 'turn-back', 'lost, Turn Back', async (p) => { await P.when(p, 'G.over', 250, 'lost', 0.25); }],
-  ['A7l', 'level1', 'all ten, last level', async (p) => { await P.solve(p, 'level1'); await P.runOut(p, 350); }],
+  ['A7l', 'level1', 'all ten, First Snow', async (p) => { await P.solve(p, 'level1'); await P.runOut(p, 350); }],
 ]) scenario(tag, level, async () => {
   const p = await atSize('360x640', level);
   await run(p); await C.step(p, 1);
@@ -1711,13 +1890,13 @@ scenario('A7n', 'dig-down', async () => {
     });
     check('A7', size + ' ' + name + ': the pause bar covers no top-bar or job button and is on screen', !r.clash.length && !r.blocked.length && r.left >= -0.5 && r.right <= r.w + 0.5 && r.bottom < r.tray, JSON.stringify(r));
     let s = await S(p);
-    const job = C.JOB_KEYS.find((k) => s.counts[k] > 0 && ['glide', 'guard'].includes(k)) ?? 'dig';
+    const job = ['guard', 'glide', 'dig', 'build', 'tunnel', 'slant'].find((k) => s.counts[k] > 0);      // one the level has: Up and Over has Build only
     const high = s.lems.filter((b) => b.state === 'walk').sort((a, b) => a.y - b.y)[0];
     const id = high.id;
     await P.pressJob(p, job);
     const at = C.bodyXY(await S(p), (await S(p)).lems.find((b) => b.id === id)), under = await C.hit(p, ...at);
     const t = await P.tapLem(p, id);
-    check('L8', size + ' ' + name + ': paused with the taller bar, ' + job + ' is taken and given (lemming at screen y ' + Math.round(at[1]) + ', bar ends ' + r.bottom + ')', under.what === 'level' && t.after.paused && (hasKind(t, 'give') || (job === 'dig' && t.after.say === ICE)), 'under the finger: ' + (under.id ?? under.what) + ', ' + t.kind + ', ' + line(t.after));
+    check('L8', size + ' ' + name + ': paused with the taller bar, ' + job + ' is taken and given (lemming at screen y ' + Math.round(at[1]) + ', bar ends ' + r.bottom + ')', under.what === 'level' && t.after.paused && (hasKind(t, 'give') || (job === 'dig' && t.after.say === ICE) || (job === 'build' && t.after.say === NOROOM) || (job === 'tunnel' && t.after.say === NOWALL)), 'under the finger: ' + (under.id ?? under.what) + ', ' + t.kind + ', ' + line(t.after));
     await p.shut();
   }
 });
