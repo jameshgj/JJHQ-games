@@ -28,3 +28,23 @@ ice; the thump job and Climb; levels 11 to 20.
 
 ## Log
 - 01:30, step 0 resumed (`out/coats/bake.py`, nice 19). TAPS 2.5 written. Step 1 started.
+- 02:05, STEP 1 DONE (Sonnet high, 276,139 tokens; `out/rules6/DONE`). R1 for Build: `roomToBuild()` and `build()` share
+  `nextPiece()`; `giveBuild()` refuses with "No room to build here." and spends nothing; a walked-to Build that cannot lay
+  is given back. R3: a drop through a stair or off its end no longer takes a pending job if `stillReaches()` says the
+  lemming still gets to its place; a stair that carries it more than 9 units above its place gives the job back. R5:
+  `checkEnd()` gives "... only 6 home." Its choices where the spec was silent: a lemming that drowns on its way to a job
+  gets the job back; a pending tunneller refuses every job while a stair is dropping it. FINDING: the random-play case
+  that started R3 (seed 40039) was not the stair: the new builder stood 1.3 units in front of the lemming and turned it,
+  as a guard would; that stays (TAPS R3 corrected). 430 rule checks (38 fail on the rules before; six old checks
+  rewritten because they asserted the old behaviour). The new Build refusal matches exactly the Builds the old rules took
+  and laid nothing with: 0 mismatches in 24,954 cases. Ten sims unchanged. Sweeps of turn-back and stand-guard unchanged.
+  Fuzz on fresh seeds (13 and 59 on every level, 211 and 977 on level1): 22,000 games, 0 failed, after one failure that was
+  the check's own (a lemming turned by a new guard and given its job back in the same step).
+  RE-CHECK by the coordinator: 430 of 430; ten sims 10 home; the 22 logs read (all 0 failed); yesterday's fault scripts on
+  the new rules (`twigs` 0, `edge` case 10 is 0 of 2100, `boxfine`: the six places are now refusals). Passed.
+  For the tester at step 5: `tests/scenarios.mjs` line 974 expects "only N left" in the end reason and will fail.
+  For the page at step 4: the pending-job mark is not drawn while a stair is dropping the lemming.
+- 02:12, STEPS 2 AND 4 started side by side (their files do not overlap): levels helper A (`up-and-over`, `hold-the-line`,
+  `two-ways-down`; `out/levels6/A/`), levels helper B (`long-way-round`, `home-before-dark`; `out/levels6/B/`), page helper
+  (`out/p25/`, packs to `out/preview_ten`). Briefs are in `PLAN-LEVELS-6-10-briefs.md`. Next: step 3 (pictures) when the
+  shapes are final; step 5 (tests) when the page is done.
