@@ -25,7 +25,8 @@ export function playScript(level, cells, script, delay = null, limit = 600) {
   const who = new Array(n).fill(null), due = new Float64Array(n);
   const sent = new Uint8Array(n), accepted = new Uint8Array(n), at = new Float64Array(n);
   let releasesLeft = script.filter((a) => a.release).length, releasedAt = -Infinity;
-  while (!state.over && state.time < limit) {
+  // a line that can no longer pass is not played on: the rules keep the level open (state.hopeless), a run need not
+  while (!state.over && !state.hopeless && state.time < limit) {
     for (let i = 0; i < n; i++) {
       if (sent[i]) continue;
       const a = script[i];
@@ -50,7 +51,7 @@ export function playScript(level, cells, script, delay = null, limit = 600) {
 
 export function playIdle(level, cells, limit) {
   const state = createGame(level, cells);
-  while (!state.over && state.time < limit) step(state, DT);
+  while (!state.over && !state.hopeless && state.time < limit) step(state, DT);
   return state;
 }
 
@@ -69,7 +70,7 @@ export function playPlan(level, cells, plan, limit, trace) {
   const state = createGame(level, cells);
   const used = [], deep = trace.deep.fill(0), max = trace.step.length;
   let next = 0, n = 0, busy = 0;            // busy: the last step at which anything could still change
-  for (let k = 0; !state.over && state.time < limit; k++) {
+  for (let k = 0; !state.over && !state.hopeless && state.time < limit; k++) {
     while (next < plan.length && plan[next].k <= k) {
       const a = plan[next++];
       if (give(state, state.lems[a.id], a.job)) used.push({k, id: a.id, job: a.job});

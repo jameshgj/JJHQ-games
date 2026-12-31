@@ -1,0 +1,34 @@
+Regression run on /home/claude/work/out/preview_next7 (index.html e062af30...). F=/home/claude/work/out/messy/final24b
+VERDICT: the Guard fault is mended and nothing that passed before fails here. One small fault, not new, found by new games (below).
+
+RUNS
+1  edge check, First Snow, 390x844 and 360x640, no home: near-side taps refused with the edge line, count kept, no guard below x 24,
+   band walks in, taken at x 26.7 ($F/edge_fixed.out; its 4 "FAIL answer undefined" are taps the browser sent to the top bar,
+   not the level: $F/top.mjs). Picture out/messy/clips24b/edge_fixed_390x844.png
+2  replay seed 30054, 360x640, no home: 0 failures ($F/r30054.out)
+3  scenarios full, 390x844, home: 517/517 pass ($F/sc390_home.out)
+4  random taps 390x844, home, seed 5001, 30 a level: 150 games, 0 flagged ($F/m390.out)
+5  random taps 360x640, no home, seed 6001, 15 a level: 75 games, 0 flagged ($F/m360.out)
+6  new: 390x844, home, seed 7001, 10 a level: 50 games, 1 flagged (35051, test fault) ($F/m390_new.out)
+7  new: 360x640, no home, seed 8001, 10 a level: 50 games, 2 flagged (40039 real, 40043 test fault) ($F/m360_new.out)
+   After the mends only seeds 35051, 40043 (clean) and 40039 (still flags) were replayed, not the whole runs.
+8  P3,A5,LD1,J6,P4c alone, 390x844, home: 36/36 pass ($F/sc390_rt.out)
+9  check_packed: 37 ok, 0 FAIL, no console errors ($F/packed.out)
+10 phone_qa fix, job then lemming, 390x844 and 360x640: all five levels won 10 of 10 at both ($F/qa390.out, qa360.out)
+
+REAL FAULTS
+1. First Snow, seed 40039, 360x640: a Build given to a walker (7, x 270.0, going right) standing beside one on its way to tunnel
+   (2, x 271.3, going left) cancels that tunnel at once. Line "It never reached the wall, so the tunnel is given back.";
+   lemming 2 turns round, walks up the new stair to x 276, turns again and goes left without its job. Without the Build it
+   keeps its aim and carries on ($F/probe2_taps.mjs, r40039.out, r40039/replay_40039_step21_L1.png).
+   R3: "takes the job ... walks to the wall and starts there". R2: stairs "never turn a walker round".
+   The job is returned, so nothing is lost. Same on preview_tested24 ($F/r40039_old.out): not caused by this mend.
+
+TEST CHANGES (tests/messy_taps.mjs, original $F/messy_taps.orig.mjs)
+ a. G6 (before the runs): a Guard within 24 units of a side must be refused, with the edge line; a give there now fails.
+ b. A7: "Keep playing" returns to whatever card was up behind the pause bar (seed 35051: hopeless card up before and after; S5).
+ c. A3: after a burst that restarted the level, "a job has been given" is judged from the new game's counts (seed 40043: burst
+    pressed Start again on the hopeless card, then #next with nothing given; the test had kept the old game's flag).
+
+NOT RUN: scenarios at 360x640 and the no-home / home-only sets; 430x932; G6 at the right-hand side; clip sheets;
+phone_qa other parts; sim/solver/rules_fair/fuzz; any real phone.

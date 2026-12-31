@@ -1,6 +1,6 @@
 {
   "name": "Turn Back",
-  "kicker": "Lesson 4",
+  "kicker": "Level 4",
   "start": "Cold water is past the edge. Stand a guard at the edge, then dig a slope down. Eight must get home. When the others are through, send the guard home too.",
   "allHome": "All ten are home.",
   "lostHint": " Guard the edge. Then start the slope on a lemming walking back, left of the ice.",
@@ -8,8 +8,8 @@
   "total": 10,
   "need": 8,
   "jobs": {
-    "guard": 1,
-    "slant": 1
+    "guard": 2,
+    "slant": 2
   },
   "spawn": {
     "x": 200,
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "text": "Everyone follows the slope down to the door.",
+      "text": "Everyone follows the slope down to the cave and the door.",
       "at": [
         122,
         560
@@ -177,6 +177,96 @@
       ]
     },
     {
+      "mat": "ice",
+      "poly": [
+        [
+          304,
+          362
+        ],
+        [
+          326,
+          362
+        ],
+        [
+          298,
+          388
+        ],
+        [
+          268,
+          420
+        ],
+        [
+          236,
+          450
+        ],
+        [
+          206,
+          482
+        ],
+        [
+          186,
+          500
+        ],
+        [
+          174,
+          506
+        ],
+        [
+          170,
+          498
+        ],
+        [
+          186,
+          480
+        ],
+        [
+          216,
+          450
+        ],
+        [
+          248,
+          420
+        ],
+        [
+          278,
+          388
+        ]
+      ]
+    },
+    {
+      "mat": "ice",
+      "poly": [
+        [
+          386,
+          362
+        ],
+        [
+          404,
+          362
+        ],
+        [
+          404,
+          448
+        ],
+        [
+          396,
+          458
+        ],
+        [
+          388,
+          446
+        ],
+        [
+          385,
+          420
+        ],
+        [
+          388,
+          392
+        ]
+      ]
+    },
+    {
       "mat": "air",
       "rect": [
         400,
@@ -218,26 +308,57 @@
       "mat": "air",
       "poly": [
         [
-          36,
-          442
+          30,
+          414
         ],
         [
           50,
-          428
+          414
         ],
         [
-          125,
-          428
+          60,
+          400
         ],
         [
-          125,
+          132,
+          400
+        ],
+        [
+          140,
+          410
+        ],
+        [
+          140,
           590
         ],
         [
-          36,
+          30,
           590
         ]
       ]
+    },
+    {
+      "mat": "snow",
+      "rect": [
+        52,
+        490,
+        143,
+        510
+      ]
+    },
+    {
+      "mat": "snow",
+      "rect": [
+        27,
+        542,
+        52,
+        593
+      ]
     }
-  ]
+  ],
+  "burrow": {
+    "x": 200,
+    "y": 360,
+    "flip": false
+  }
 }

@@ -6,7 +6,7 @@
   "pictureWidth": 1075,
   "seed": 1,
   "text": {
-    "kicker": "Lesson 2",
+    "kicker": "Level 2",
     "name": "Stand Guard",
     "title": "Critter Escape: Stand Guard",
     "label": "Stand Guard: a cutaway of snow over soil with small lemmings",
@@ -30,7 +30,7 @@
     "first": 0.6,
     "every": 1.5,
     "x": 220,
-    "y": 300,
+    "y": 431,
     "dir": 1
   },
   "door": {
@@ -67,5 +67,10 @@
     "arch": 824.9,
     "cx": 288.8,
     "r": 9.8
+  },
+  "burrow": {
+    "x": 220,
+    "y": 431,
+    "flip": false
   }
 }

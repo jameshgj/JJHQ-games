@@ -2,7 +2,7 @@
 // the end of a level, and the two kinder digs. Includes the owner's first game on level 1.
 // Usage: node tests/rules_fair.mjs
 import fs from 'node:fs';
-import {createGame, step, give, release, finish, carve, isSolid, REFUSAL} from '../engine/rules.js';
+import {createGame, step, give, release, finish, carve, isSolid, isStair, isGround, REFUSAL} from '../engine/rules.js';
 
 const read = (name) => {
   const dir = new URL('../levels/' + name + '/', import.meta.url);
@@ -151,7 +151,10 @@ const firstAt = (s, x) => until(s, () => s.lems.find((b) => b.state === 'walk' &
   t.lems[0].state = 'fall'; t.lems[0].fall = 999; run(t, 0.5);
   check(!t.over && t.lost === 1, 'two alive of two needed: not over');
   t.lems[1].state = 'fall'; t.lems[1].fall = 999; t.lems[1].y = 99; run(t, 0.5);
-  check(t.over && t.home === 0 && t.endReason === 'Too many lost. 2 needed, only 1 left.', 'one alive of two needed: lost, ' + t.endReason);
+  check(!t.over && t.hopeless && t.home === 0 && t.hopelessReason === 'Too many lost. 2 needed, only 1 left.',
+    'R5 one alive of two needed: hopeless and not over, ' + t.hopelessReason);
+  t.lems[2].state = 'fall'; t.lems[2].fall = 999; t.lems[2].y = 99; run(t, 0.5);
+  check(t.over && t.endReason === 'Too many lost. 2 needed, only 1 left.', 'R5 the last one lost: over, with that reason, ' + t.endReason);
 }
 
 // ---- pass mark, finishing, everyone home, guards only, and the way a released guard walks
@@ -169,7 +172,7 @@ const firstAt = (s, x) => until(s, () => s.lems.find((b) => b.state === 'walk' &
   const u = made([], {}, {total: 3, need: 3});
   const first = until(u, () => u.lems[0]);
   first.state = 'fall'; first.fall = 999; first.y = 99; run(u, 0.6);
-  check(u.over && u.spawned < 3 && u.endReason === 'Too many lost. 3 needed, only 2 left.', 'lost as soon as need is out of reach: ' + u.endReason);
+  check(!u.over && u.hopeless && u.spawned < 3 && u.hopelessReason === 'Too many lost. 3 needed, only 2 left.', 'R5 hopeless as soon as need is out of reach: ' + u.hopelessReason);
 }
 for (const way of [1, -1]) {
   // a walker reaching the guard from one side is sent back that way, and the guard follows it
@@ -373,6 +376,8 @@ for (const way of [1, -1]) {
     // the same stone behind its back does not stop anything
     const t = made([[120, 40, 140, 100]]), c = firstAt(t, 60), left = t.counts[job];
     c.x = 150;
+    // since R3 a tunnel needs a wall ahead that it can cut: a snow one (the far end of this room is stone)
+    for (let j = 60; j < 100; j++) for (let i = 180; i < 200; i++) t.grid.solid[j * t.level.size.w + i] = 1;
     check(give(t, c, job) === true && t.counts[job] === left - 1, job + ' with stone behind it: taken and spent');
   }
   // a walk to the shaft cut short on ice: nothing could be dug there, so the dig comes back
@@ -410,19 +415,593 @@ for (const way of [1, -1]) {
   check(s.stuck, 'wedged: the game says it is stuck');
 }
 
+// ------------------------------------------------------------------ helpers for the 2.4 rules
+
+// Change the ground of a made level: v is 0 (air), 1 (snow) or 3 (ice).
+function box(s, x0, y0, x1, y1, v) {
+  const w = s.level.size.w;
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { s.grid.solid[j * w + i] = v & 1; s.grid.hard[j * w + i] = v >> 1 & 1; s.grid.stair[j * w + i] = 0; }
+}
+// A made level with nobody due: lemmings are set down by hand.
+function empty(jobs = {}, extra = {}) {
+  const s = made([], {build: 4, dig: 4, tunnel: 4, slant: 4, guard: 4, glide: 4, ...jobs}, {total: 8, need: 1, ...extra});
+  s.spawned = s.level.total; s.home = s.level.need;
+  return s;
+}
+function put(s, x, dir = 1, y = 100) {
+  const b = {id: s.lems.length, x, y, dir, state: 'walk', ph: 0, t: 0, turn: 0, land: 0, wave: 0, fall: 0, glide: false, gliding: false,
+    alive: true, lane: 0, v: 24, aim: null};
+  s.lems.push(b);
+  return b;
+}
+// Lay a whole stair from (x, 100) heading dir, then take the builder away. It climbs 36 over about 124.
+function laid(s, x, dir, y = 100) {
+  const b = put(s, x, dir, y);
+  give(s, b, 'build');
+  until(s, () => b.state !== 'build', 20);
+  b.alive = false;
+  return b;
+}
+const stairCells = (s) => s.grid.stair.reduce((a, v) => a + v, 0);
+// Follow a walker until `done`; what it did on the way.
+function follow(s, b, done, limit = 30) {
+  const seen = {turned: false, top: b.y, fell: 0, last: b.y, done: false};
+  const dir = b.dir;
+  seen.done = !!until(s, () => {
+    if (b.dir !== dir) seen.turned = true;
+    seen.top = Math.min(seen.top, b.y);
+    if (b.state === 'fall') seen.fell = Math.max(seen.fell, b.fall);
+    return done();
+  }, limit);
+  return seen;
+}
+
+// ------------------------------------------------------------------ R2: a stair is a floor, never a wall
+for (const dir of [1, -1]) {
+  const from = dir > 0 ? 100 : 220, high = from + dir * 124;
+  {   // met at its high end: on, under and through, out at the low end
+    const s = empty();
+    laid(s, from, dir);
+    check(stairCells(s) > 300, 'R2 a stair heading ' + dir + ' is laid');
+    const w = put(s, high + dir * 40, -dir);
+    const r = follow(s, w, () => (w.x - from) * dir < -20);
+    check(r.done && !r.turned && w.alive && w.state === 'walk' && w.y === 100 && r.fell === 0,
+      'R2 a walker meeting the high end of a stair heading ' + dir + ' comes out at the low end (x ' + w.x.toFixed(0) + ', y ' + w.y + ', turned ' + r.turned + ')');
+  }
+  {   // climbed from the low end as before, and off the top
+    const s = empty();
+    laid(s, from, dir);
+    const w = put(s, from - dir * 30, dir);
+    const r = follow(s, w, () => (w.x - high) * dir > 25 && w.state === 'walk');
+    check(r.done && !r.turned && r.top <= 66 && w.y === 100, 'R2 a walker climbs a stair heading ' + dir + ' from its low end (top y ' + r.top + ')');
+  }
+  {   // dropped on to it
+    const s = empty();
+    laid(s, from, dir);
+    const w = put(s, from + dir * 90, dir, 30);
+    w.state = 'fall';
+    until(s, () => w.state === 'walk', 5);
+    check(w.state === 'walk' && w.y < 80 && isStair(s, w.x, w.y + 0.5), 'R2 a lemming dropped on a stair heading ' + dir + ' lands on it, y ' + w.y);
+  }
+  {   // standing under it when it is built
+    const s = empty();
+    const g = put(s, from + dir * 85, dir);
+    give(s, g, 'guard');
+    laid(s, from, dir);
+    check(g.alive && g.state === 'guard' && g.y === 100, 'R2 a lemming under a new stair heading ' + dir + ' is unharmed and not moved, y ' + g.y);
+    release(s, g);
+    g.dir = -dir;
+    const r = follow(s, g, () => (g.x - from) * dir < -20);
+    check(r.done && !r.turned && g.alive && g.y === 100, 'R2 and walks on out from under it, x ' + g.x.toFixed(0));
+  }
+  {   // a second stair the other way across the first: both are finished, and a walker comes through either way
+    const s = empty();
+    laid(s, from, dir);
+    const second = laid(s, from + dir * 130, -dir);
+    check(second.q === 12, 'R2 a stair heading ' + -dir + ' crosses one heading ' + dir + ' (' + second.q + ' steps)');
+    for (const way of [1, -1]) {
+      const w = put(s, way === dir ? from - dir * 30 : from + dir * 170, way), goal = way === dir ? from + dir * 165 : from - dir * 25;
+      const r = follow(s, w, () => (w.x - goal) * way > 0 && w.state === 'walk');
+      check(r.done && !r.turned && w.alive, 'R2 crossed stairs do not stop a walker heading ' + way + ' (x ' + w.x.toFixed(0) + ', y ' + w.y + ', turned ' + r.turned + ')');
+    }
+  }
+}
+{   // a stair ending against a wall: up it, turned by the wall, down again
+  const s = empty();
+  laid(s, 100, 1);
+  box(s, 170, 20, 210, 100, 1);                       // the wall goes in after, right across the upper end
+  const w = put(s, 60);
+  until(s, () => w.dir < 0, 15);
+  check(w.dir === -1 && w.y < 90, 'R2 a stair against a wall: the walker climbs to the wall and turns, y ' + w.y);
+  until(s, () => w.x < 70, 15);
+  check(w.x < 70 && w.y === 100 && w.alive, 'R2 and walks back down');
+}
+{   // Dig, Tunnel and Slant still remove stair pieces
+  for (const job of ['dig', 'tunnel', 'slant']) {
+    const s = empty();
+    laid(s, 100, 1);
+    const w = put(s, 70), before = stairCells(s);
+    until(s, () => w.x >= 150, 10);
+    check(w.y < 92 && give(s, w, job) === true, 'R2 ' + job + ' is taken on a stair, y ' + w.y);
+    run(s, 3);
+    check(stairCells(s) < before && s.grid.stair.every((v, c) => !v || s.grid.solid[c]), 'R2 ' + job + ' cuts stair pieces (' + before + ' -> ' + stairCells(s) + ')');
+  }
+}
+{   // a second builder on top of the first stair
+  const s = empty();
+  laid(s, 100, 1);
+  const w = put(s, 70), n = s.counts.build;
+  until(s, () => w.x >= 170, 10);
+  const y0 = w.y;
+  check(give(s, w, 'build') === true && s.counts.build === n - 1, 'R2 a build is taken on top of a stair');
+  until(s, () => w.state !== 'build', 20);
+  check(w.q === 12 && w.y <= y0 - 33 && w.alive, 'R2 and lays all its steps above the first (y ' + y0 + ' -> ' + w.y + ')');
+  const f = put(s, 70);
+  const r = follow(s, f, () => f.x > 290 && f.state === 'walk');
+  check(r.done && !r.turned && r.top <= w.y + 3, 'R2 a walker goes up both (top y ' + r.top + ')');
+}
+{   // a room with a stair in it and nothing new left to reach is still called stuck
+  const s = empty();
+  laid(s, 100, 1);
+  put(s, 60);
+  check(until(s, () => s.stuck, 80), 'R2 pacing a room with a stair in it is noticed as stuck');
+}
+{   // the designer's wall-in on Up and Over: a second build given to one walking back
+  const {level, cells} = read('up-and-over');
+  let worst = 10, stuck = 0, tried = 0;
+  for (const x of [96, 112, 128, 144, 160, 176, 192, 208]) {
+    const s = createGame(level, cells);
+    const first = until(s, () => s.lems.find((b) => b.state === 'walk' && b.dir > 0 && b.x >= 184 && b.x < 200));
+    give(s, first, 'build');
+    const back = until(s, () => s.lems.find((b) => b.state === 'walk' && b.dir < 0 && b.x <= x), 40);
+    if (!back || !give(s, back, 'build')) continue;
+    tried++;
+    until(s, () => s.stuck, 150);
+    worst = Math.min(worst, s.home);
+    if (s.stuck) stuck++;
+  }
+  check(tried >= 5 && worst === 10 && stuck === 0, 'R2 a wrong-way second build on Up and Over boxes nobody in (' + tried + ' tried, fewest home ' + worst + ', stuck in ' + stuck + ')');
+}
+
+// ------------------------------------------------------------------ R3: a tunnel is never wasted
+const wallCells = (s, x0, x1) => { let n = 0; for (let j = 80; j < 100; j++) for (let i = x0; i < x1; i++) n += s.grid.solid[j * s.level.size.w + i]; return n; };
+for (const dir of [1, -1]) {
+  const s = empty(), from = dir > 0 ? 40 : 280, face = dir > 0 ? 200 : 120, x0 = dir > 0 ? 200 : 100;
+  box(s, x0, 40, x0 + 20, 100, 1);
+  const b = put(s, from, dir), n = s.counts.tunnel;
+  check(give(s, b, 'tunnel') === true && b.state === 'walk' && b.aim?.job === 'tunnel' && s.counts.tunnel === n - 1,
+    'R3 heading ' + dir + ', 160 short of a wall: taken, spent, and it walks');
+  until(s, () => b.state !== 'walk', 15);
+  check(b.state === 'tunnel' && !b.aim && Math.abs(b.x - face) < 9 && b.dir === dir, 'R3 and starts at the wall, x ' + b.x.toFixed(1));
+  until(s, () => b.state !== 'tunnel', 20);
+  check(wallCells(s, x0, x0 + 20) === 0 && s.counts.tunnel === n - 1 && b.alive, 'R3 cuts through, spent exactly once');
+}
+{
+  const refused = (s, b, code, what) => {
+    const n = s.counts.tunnel, before = JSON.stringify(b);
+    const ok = give(s, b, 'tunnel');
+    check(!ok && s.refusal.code === code && s.refusal.text === REFUSAL[code] && s.counts.tunnel === n && JSON.stringify(b) === before,
+      'R3 ' + what + ': refused as ' + code + ' and not spent, got ' + (ok ? 'taken' : s.refusal.code));
+  };
+  check(REFUSAL.noWall === 'No wall ahead to tunnel.' && REFUSAL.headingTunnel === 'It is on its way to tunnel.', 'R3 the two new lines');
+  let s = empty();
+  box(s, 200, 40, 220, 100, 1); box(s, 120, 100, 150, 180, 0);
+  refused(s, put(s, 40), 'noWall', 'a drop first');
+  s = empty();
+  box(s, 316, 0, 320, 100, 0); box(s, 0, 0, 4, 100, 0);
+  refused(s, put(s, 100), 'noWall', 'only the level edge ahead');
+  s = empty({}, {door: {x: 150, y: 100}});
+  box(s, 200, 40, 220, 100, 1);
+  refused(s, put(s, 40), 'noWall', 'the red door first');
+  s = empty();
+  box(s, 200, 40, 220, 100, 1);
+  const g = put(s, 140);
+  give(s, g, 'guard');
+  refused(s, put(s, 40), 'noWall', 'a guard between it and the wall');
+  s = empty();
+  box(s, 200, 40, 220, 100, 3);
+  refused(s, put(s, 40), 'hard', 'ice first');
+  s = empty();
+  box(s, 200, 40, 220, 100, 1);
+  box(s, 150, 40, 170, 100, 3);
+  refused(s, put(s, 40), 'hard', 'ice with snow behind it');
+  s = empty();
+  box(s, 200, 40, 220, 100, 1); box(s, 110, 94, 130, 100, 1);
+  const c = put(s, 40);
+  check(give(s, c, 'tunnel') === true && c.aim, 'R3 a ledge low enough to step on to is not the wall');
+  until(s, () => c.state !== 'walk', 15);
+  check(c.state === 'tunnel' && c.x > 185, 'R3 it goes over the ledge and tunnels at the wall, x ' + c.x.toFixed(1));
+
+  s = empty();
+  box(s, 200, 40, 220, 100, 1);
+  const b = put(s, 40);
+  give(s, b, 'tunnel');
+  for (const job of ['tunnel', 'dig', 'slant', 'build', 'guard', 'glide']) {
+    const counts = JSON.stringify(s.counts);
+    check(!give(s, b, job) && s.refusal.code === 'headingTunnel' && JSON.stringify(s.counts) === counts, 'R3 on its way: ' + job + ' refused');
+  }
+  const n = s.counts.tunnel;
+  run(s, 1);
+  box(s, 0, 100, 200, 180, 0);
+  until(s, () => !b.aim, 3);
+  check(!b.aim && b.state === 'fall' && s.counts.tunnel === n + 1, 'R3 ground dug from under it on the way: the tunnel is dropped and given back');
+  run(s, 5);
+  check(b.alive ? b.state === 'walk' : s.lost === 1, 'R3 and it carries on as any faller does');
+
+  s = empty();
+  box(s, 200, 40, 220, 100, 1);
+  const d = put(s, 40), m = s.counts.tunnel;
+  give(s, d, 'tunnel');
+  run(s, 1);
+  box(s, 200, 40, 220, 100, 0);
+  until(s, () => !d.aim, 15);
+  check(!d.aim && d.state === 'walk' && s.counts.tunnel === m, 'R3 the wall gone before it gets there: given back');
+}
+
+// ------------------------------------------------------------------ R4: a slant into a cave finishes cleanly
+// No lemming is ever left walking on a floor of one step or less over open space.
+const thin = (s, b) => { let k = 0; while (k <= 9 && isSolid(s, b.x, b.y + k + 0.5)) k++; return k > 0 && k <= 9; };
+for (const t of [1, 3, 6, 9]) {
+  const s = empty();
+  box(s, 4, 100 + t, 316, 220, 0);
+  const b = put(s, 60);
+  check(give(s, b, 'slant') === true, 'R4 a slant is taken on a roof ' + t + ' thick');
+  run(s, 6);
+  check(b.alive && b.state === 'walk' && b.y === 220, 'R4 roof ' + t + ' thick: the lemming is through, y ' + b.y + ' ' + b.state);
+}
+for (const t of [1, 3, 6, 9]) {
+  // a slant dug from well above a cave, arriving in its roof with every remainder of thickness
+  const s = empty();
+  box(s, 4, 130 + t, 316, 220, 0);
+  const b = put(s, 60);
+  give(s, b, 'slant');
+  let notch = false;
+  until(s, () => { if (b.state === 'walk' && thin(s, b)) notch = true; return b.y === 220; }, 15);
+  check(!notch && b.y === 220 && b.alive, 'R4 from above, cave roof at ' + (130 + t) + ': through, never standing on a crust (y ' + b.y + ' ' + b.state + ')');
+  const f = put(s, 40);
+  until(s, () => f.y === 220, 20);
+  check(f.y === 220 && f.alive, 'R4 cave roof at ' + (130 + t) + ': one following drops through too, y ' + f.y);
+}
+
+// ------------------------------------------------------------------ R5: a level ends only when nobody is left out
+const lose = (s, b) => { b.state = 'fall'; b.fall = 999; b.y = 99; run(s, 0.6); };
+const listen = (s) => { const got = []; s.emit = (type, data) => { if (['hopeless', 'passed', 'over', 'digStopped'].includes(type)) got.push([type, data]); }; return got; };
+const names = (got) => got.map((e) => e[0]).join();
+{   // hopeless, and the last ones still walk home
+  const s = made([], {}, {total: 4, need: 3, door: {x: 280, y: 100}}), got = listen(s);
+  until(s, () => s.spawned === 4);
+  lose(s, s.lems[0]);
+  check(!s.hopeless && !s.over, 'R5 one lost of one to spare: neither hopeless nor over');
+  lose(s, s.lems[1]);
+  const reason = 'Too many lost. 3 needed, only 2 left.';
+  check(s.hopeless && !s.over && s.hopelessReason === reason && s.endReason === null && names(got) === 'hopeless', 'R5 two lost: hopeless, not over, ' + s.hopelessReason);
+  check(give(s, s.lems[2], 'glide') === true, 'R5 jobs can still be given');
+  until(s, () => s.home === 1, 40);
+  check(s.home === 1 && !s.over, 'R5 one gets home and the level goes on for the other');
+  until(s, () => s.over, 20);
+  check(s.over && s.home === 2 && s.endReason === reason && !s.passed, 'R5 the last one home: over, lost, ' + s.endReason);
+  check(names(got) === 'hopeless,over' && got[1][1].won === false, 'R5 hopeless announced once, then over, not won: ' + names(got));
+}
+{   // the last one lost ends it; so does finish
+  const s = made([], {}, {total: 2, need: 2}), got = listen(s);
+  until(s, () => s.spawned === 2);
+  lose(s, s.lems[0]); lose(s, s.lems[1]);
+  check(s.over && s.endReason === 'Too many lost. 2 needed, only 1 left.' && names(got) === 'hopeless,over', 'R5 nobody left: over and lost, ' + s.endReason);
+  const t = made([], {}, {total: 2, need: 2});
+  until(t, () => t.spawned === 2);
+  lose(t, t.lems[0]);
+  check(t.hopeless && !t.over && finish(t) && t.over && t.endReason === 'Finished early. 2 needed, only 0 home.', 'R5 finish ends a hopeless level at once: ' + t.endReason);
+}
+{   // hopeless before everyone is out: the rest still come, and it ends only after the last
+  const s = made([], {}, {total: 3, need: 3, door: {x: 280, y: 100}, spawn: {x: 40, y: 100, dir: 1, first: 0, every: 8}});
+  const first = until(s, () => s.lems[0]);
+  lose(s, first);
+  check(s.hopeless && !s.over && s.spawned === 1, 'R5 hopeless with two still to come');
+  run(s, 30);
+  until(s, () => s.over, 30);
+  check(s.over && s.spawned === 3 && s.home === 2, 'R5 they come out, walk home, and then it is over (home ' + s.home + ')');
+}
+{   // stuck is still noticed while hopeless
+  const s = made([], {}, {total: 3, need: 3});
+  until(s, () => s.spawned === 3);
+  lose(s, s.lems[0]);
+  check(s.hopeless && until(s, () => s.stuck, 60) && !s.over, 'R5 stuck is still noticed while hopeless');
+}
+{   // past the pass mark, losses never make it hopeless
+  const s = made([], {}, {total: 2, need: 1, door: {x: 280, y: 100}, spawn: {x: 40, y: 100, dir: 1, first: 0, every: 6}}), got = listen(s);
+  until(s, () => s.passed, 40);
+  const b = until(s, () => s.lems[1] && s.lems[1].state === 'walk' && s.lems[1]);
+  if (b) lose(s, b);
+  check(s.over && !s.hopeless && s.hopelessReason === null && s.endReason === '1 home, 1 lost.' && names(got) === 'passed,over', 'R5 passed, then a loss: won, ' + s.endReason);
+}
+
+// ------------------------------------------------------------------ R6: a dig, tunnel or slant that stops says so
+for (const job of ['dig', 'tunnel', 'slant']) {
+  // snow over ice for dig and slant; a snow wall with ice inside it for tunnel
+  const s = made(job === 'tunnel' ? [[220, 40, 240, 100]] : [[100, 130, 300, 180]]), got = listen(s);
+  if (job === 'tunnel') for (let j = 60; j < 100; j++) for (let i = 200; i < 220; i++) s.grid.solid[j * s.level.size.w + i] = 1;
+  const b = firstAt(s, job === 'tunnel' ? 180 : 120);
+  give(s, b, job);
+  until(s, () => b.state !== job, 20);
+  check(names(got) === 'digStopped' && got[0][1].lem === b && got[0][1].why === 'hard' && s.say === 'Ice and stone cannot be dug.',
+    'R6 ' + job + ' stopped by ice: digStopped hard, got ' + names(got) + ' ' + (got[0] && got[0][1].why));
+}
+{   // the edge of the level
+  const s = made(), w = s.level.size.w;
+  for (let j = 40; j < 100; j++) for (let i = 270; i < w; i++) { s.grid.solid[j * w + i] = 1; s.grid.hard[j * w + i] = 0; }
+  const got = listen(s), b = firstAt(s, 250);
+  give(s, b, 'tunnel');
+  until(s, () => b.state !== 'tunnel' && !b.aim, 20);
+  check(names(got) === 'digStopped' && got[0][1].why === 'edge' && s.say === 'That is the edge of the level.', 'R6 tunnel to the edge: digStopped edge, got ' + names(got));
+}
+{   // not for a job that gets through, nor for one refused
+  const s = made([[204, 40, 230, 180]]), got = listen(s), b = firstAt(s, 196);
+  give(s, b, 'tunnel');
+  const t = made(), got2 = listen(t), c = firstAt(t, 100);
+  for (let j = 180; j < 220; j++) t.grid.solid.fill(0, j * 320, j * 320 + 320);
+  give(t, c, 'dig');
+  until(t, () => c.state !== 'dig', 20);
+  check(!got.length && !got2.length, 'R6 no digStopped for a refusal or a clean break through: ' + names(got) + names(got2));
+}
+
 // ------------------------------------------------------------------ the starting state
 // Every field the page and the rules read must be set by createGame, each with a usable value. (On 29 Dec 2026 an
 // edit put a comment in the middle of the line and swallowed five of them; 15,000 messy games did not notice.)
 {
   const s = made([], {}, {text: {start: 'Hello.', allHome: ''}});
   const want = {time: 0, over: false, spawned: 0, home: 0, lost: 0, job: null, refusal: null, stuck: false, passed: false,
-    guardsOnly: false, endReason: null, say: 'Hello.', lastJob: 0, nudged: false, door: 0, doorHold: 0};
+    guardsOnly: false, hopeless: false, hopelessReason: null, endReason: null, say: 'Hello.', lastJob: 0, nudged: false, door: 0, doorHold: 0};
   for (const [k, v] of Object.entries(want)) check(s[k] === v, 'starting state: ' + k + ' is ' + JSON.stringify(s[k]) + ', expected ' + JSON.stringify(v));
   for (const k of ['level', 'grid', 'emit', 'random', 'lems', 'counts', 'seen', 'nextSpawn', 'busyAt', 'homeAt', 'newAt', 'stuckCheck'])
     check(s[k] !== undefined && !(typeof s[k] === 'number' && Number.isNaN(s[k])), 'starting state: ' + k + ' is set');
   run(s, 2);
   for (const k of ['time', 'door', 'doorHold', 'lastJob', 'home', 'lost', 'spawned'])
     check(Number.isFinite(s[k]), 'after two seconds ' + k + ' is still a number (' + s[k] + ')');
+}
+
+// ------------------------------------------------------------------ R2: a low roof over a stair turns nobody
+// (The checker, 30 Dec 2026: a build on First Snow ran its stair up into a dip in the roof, walkers turned round on it,
+// walked back down, and the band was walled in for good.)
+const fx = (dir, d) => (dir > 0 ? 60 + d : 260 - d);                       // d units along from the stair's low end
+const span = (s, dir, d0, d1, y0, y1, v) => box(s, Math.min(fx(dir, d0), fx(dir, d1)), y0, Math.max(fx(dir, d0), fx(dir, d1)), y1, v);
+// Follow a walker up to `goal` along the stair; note any turn, fall, and time spent inside ground.
+function along(s, w, dir, goal, limit = 25) {
+  const seen = {turned: false, fell: 0, inside: false, got: false, top: w.y};
+  seen.got = !!until(s, () => {
+    if (w.dir !== dir) seen.turned = true;
+    if (w.state === 'fall') seen.fell = Math.max(seen.fell, w.fall);
+    if (isGround(s, w.x, w.y - 2) && isGround(s, w.x, w.y - 11)) seen.inside = true;
+    seen.top = Math.min(seen.top, w.y);
+    return (w.x - fx(dir, goal)) * dir > 0 && w.state === 'walk';
+  }, limit);
+  return seen;
+}
+for (const dir of [1, -1]) {
+  {   // a dip in the roof that the floor passes under and the stair does not
+    const s = empty();
+    laid(s, fx(dir, 0), dir);
+    span(s, dir, 85, 105, 20, 60, 1);
+    const w = put(s, fx(dir, -30), dir), r = along(s, w, dir, 170);
+    check(r.got && !r.turned && w.alive && w.y === 100, 'R2 heading ' + dir + ': a low roof over the stair turns nobody (turned ' + r.turned + ', x ' + w.x.toFixed(0) + ')');
+    check(r.top < 85 && r.fell > 9 && !r.inside && !w.through, 'R2 heading ' + dir + ': it drops through the stair to the ground beneath, never inside ground (fell ' + r.fell.toFixed(0) + ')');
+    const w2 = put(s, fx(dir, 170), -dir);
+    until(s, () => (w2.x - fx(dir, -20)) * dir < 0, 15);
+    check((w2.x - fx(dir, -20)) * dir < 0 && w2.y === 100, 'R2 heading ' + dir + ': and one coming the other way walks out under it');
+  }
+  {   // low down, where the ground is less than a step under the stair: it just steps down
+    const s = empty();
+    laid(s, fx(dir, 0), dir);
+    span(s, dir, 26, 46, 20, 78, 1);
+    const w = put(s, fx(dir, -30), dir), r = along(s, w, dir, 150);
+    check(r.got && !r.turned && !r.inside && w.alive && w.y === 100, 'R2 heading ' + dir + ': a low roof near the foot of the stair turns nobody (turned ' + r.turned + ')');
+  }
+  {   // over water there is no ground beneath: it turns, as before, and lives
+    const s = empty();
+    laid(s, fx(dir, 0), dir);
+    span(s, dir, 85, 105, 20, 60, 1);
+    span(s, dir, 40, 150, 100, 140, 0);
+    for (let j = 108; j < 140; j++) for (let d = 40; d < 150; d++) s.grid.water[j * s.level.size.w + fx(dir, d)] = 1;
+    const w = put(s, fx(dir, -30), dir);
+    until(s, () => w.dir !== dir, 15);
+    until(s, () => (w.x - fx(dir, -35)) * dir < 0, 10);
+    check(w.alive && w.dir === -dir && s.lost === 0 && w.y === 100, 'R2 heading ' + dir + ': with only water under the stair it is not dropped in');
+  }
+  {   // the builder stops before a piece that would leave no room to stand on it, though its one old sample misses the lump
+    const s = empty();
+    const b = put(s, fx(dir, 0), dir), x0 = b.x + dir * 3;
+    box(s, Math.min(x0 + dir * 52, x0 + dir * 55), 30, Math.max(x0 + dir * 52, x0 + dir * 55), 66, 1);
+    give(s, b, 'build');
+    until(s, () => b.state !== 'build', 20);
+    let tight = 0;
+    const {w: W, h: H} = s.level.size;
+    for (let i = 0; i < W; i++) for (let j = 0; j < H; j++) if (s.grid.stair[j * W + i]) { if (isGround(s, i, j - 17)) tight++; break; }
+    check(b.q === 5, 'R2 heading ' + dir + ': the builder stops at the last piece with room over it (' + b.q + ' steps)');
+    check(tight === 0, 'R2 heading ' + dir + ': no laid column is without room to stand (' + tight + ')');
+    b.alive = false;
+    const w = put(s, fx(dir, -30), dir), r = along(s, w, dir, 120);
+    check(r.got && !r.turned && w.alive, 'R2 heading ' + dir + ': and a walker goes up it and on');
+  }
+  {   // a roof well clear of the whole stair stops nothing
+    const s = empty();
+    box(s, 4, 0, 316, 40, 1);
+    const b = put(s, fx(dir, 0), dir);
+    give(s, b, 'build');
+    until(s, () => b.state !== 'build', 20);
+    check(b.q === 12, 'R2 heading ' + dir + ': under a high roof all twelve pieces are laid (' + b.q + ')');
+  }
+}
+{   // First Snow, where the checker found it: a build at x 52, 103, 109 or 136 walled all ten in
+  const {level, cells} = read('level1');
+  for (const x of [52, 103, 109, 136]) {
+    const s = createGame(level, cells);
+    let b = null, done = 0, turned = 0, far = 0;
+    for (let n = 0; n < 60 / DT; n++) {
+      for (const l of s.lems) if (l.alive && !l.glide && l.state === 'walk') give(s, l, 'glide');
+      if (!b) { const c = s.lems.find((l) => l.alive && l.state === 'walk' && l.dir > 0 && l.y > 280 && l.y < 330 && Math.abs(l.x - x) <= 0.5); if (c && give(s, c, 'build')) b = c; }
+      const was = done ? s.lems.map((l) => [l, l.dir, isStair(s, l.x, l.y + 0.5)]) : [];      // a builder at work turns them
+      step(s, DT);
+      if (b && b.state !== 'build') done ||= s.time;
+      for (const [l, d, on] of was) if (on && d > 0 && l.dir < 0 && l.state === 'walk') turned++;
+      if (done) for (const l of s.lems) if (l.alive && l.y > 250 && l.y < 340) far = Math.max(far, l.x);
+    }
+    check(b && turned === 0 && far > x + 190, 'R2 First Snow build at ' + x + ': nobody turns on the stair and the band gets past it (turned ' + turned + ', furthest x ' + far.toFixed(0) + ')');
+  }
+}
+
+// ------------------------------------------------------------------ R1: stair pieces do not make a bite that ice stops
+// (The checker: stair pieces and ice in the same first bite were taken as "stair", but carve() refuses the whole box.)
+const solidSum = (s) => s.grid.solid.reduce((a, v) => a + v, 0);
+function twigs(s, x0, y0, x1, y1) {
+  const w = s.level.size.w;
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) { const c = j * w + i; s.grid.solid[c] = s.grid.wood[c] = s.grid.stair[c] = 1; s.grid.hard[c] = 0; }
+}
+// a box from `a` to `b` units ahead of x
+const ahead = (f, s, x, dir, a, b, y0, y1, v) => f(s, dir > 0 ? x + a : x - b, y0, dir > 0 ? x + b : x - a, y1, v);
+for (const dir of [1, -1]) {
+  for (const job of ['dig', 'tunnel', 'slant']) {
+    const s = empty(), x = 160;
+    if (job === 'dig') { box(s, 100, 101, 220, 112, 3); twigs(s, 150, 100, 171, 101); }
+    else { ahead(twigs, s, x, dir, 2, 7, 80, 83); ahead(box, s, x, dir, 2, 10, 84, 87, 3); }
+    const w = put(s, x, dir), n = s.counts[job], was = solidSum(s), ok = give(s, w, job);
+    run(s, 0.6);
+    check(!ok && s.refusal && s.refusal.code === 'hard' && s.counts[job] === n && solidSum(s) === was,
+      'R1 ' + job + ' heading ' + dir + ', stair pieces and ice in the first bite: refused, not spent (' + (ok ? 'taken' : s.refusal.code) + ')');
+  }
+  for (const job of ['tunnel', 'slant']) {
+    // the ice a little further on: an earlier box has had the stair pieces, so it is spent and they are gone
+    const s = empty(), x = 160;
+    ahead(twigs, s, x, dir, 2, 5, 80, 83); ahead(box, s, x, dir, 12, 20, 84, 87, 3);
+    const w = put(s, x, dir), n = s.counts[job], was = stairCells(s), ok = give(s, w, job);
+    run(s, 1.5);
+    check(ok && s.counts[job] === n - 1 && stairCells(s) < was, 'R1 ' + job + ' heading ' + dir + ', stair pieces first and ice later: taken, and the pieces are cut');
+  }
+  {   // plain snow next to ice still digs
+    const s = empty(), x = 160;
+    ahead(box, s, x, dir, 8, 30, 100, 130, 3);
+    const w = put(s, x, dir), n = s.counts.dig;
+    check(give(s, w, 'dig') === true && s.counts.dig === n - 1, 'R1 dig heading ' + dir + ' on plain snow next to ice: taken');
+    run(s, 2);
+    check(w.y > 110, 'R1 and it digs, y ' + w.y);
+  }
+}
+
+// ------------------------------------------------------------------ R1: the level's edge and open air
+{
+  const refused = (s, b, job, code, what) => {
+    const n = s.counts[job], was = solidSum(s), before = JSON.stringify(b);
+    s.job = job;
+    const ok = give(s, b, job);
+    check(!ok && s.refusal.code === code && s.refusal.text === REFUSAL[code] && s.counts[job] === n && s.job === job && JSON.stringify(b) === before,
+      'R1 ' + what + ': refused as ' + code + ', not spent, got ' + (ok ? 'taken' : s.refusal.code));
+    run(s, 0.02);
+    check(solidSum(s) === was, 'R1 ' + what + ': nothing removed');
+  };
+  check(REFUSAL.nothing === 'There is nothing there to dig.' && REFUSAL.edge === 'That is the edge of the level.', 'R1 the two lines');
+  for (const dir of [1, -1]) {
+    for (const job of ['dig', 'slant', 'tunnel']) {
+      const s = empty();
+      box(s, 0, 0, 4, 100, 0); box(s, 316, 0, 320, 100, 0);
+      refused(s, put(s, dir > 0 ? 314 : 6, dir), job, 'edge', job + ' at the edge heading ' + dir);
+    }
+    // at the lip of a drop: floor up to x 200 (heading right) or from x 120 (left), the feet just inside it
+    const lipped = (x) => { const s = empty(); box(s, dir > 0 ? 200 : 4, 100, dir > 0 ? 316 : 120, 220, 0); return [s, put(s, x, dir)]; };
+    refused(...lipped(dir > 0 ? 199.9 : 120.1), 'slant', 'nothing', 'slant over a drop heading ' + dir);
+    const [s, w] = lipped(dir > 0 ? 195 : 125), n = s.counts.slant, was = solidSum(s);
+    check(give(s, w, 'slant') === true && s.counts.slant === n - 1, 'R1 slant heading ' + dir + ' a few units back from the drop: taken');
+    run(s, 2);
+    check(solidSum(s) < was, 'R1 and it takes something');
+  }
+  const {level, cells} = read('level1');
+  for (const job of ['dig', 'slant']) {
+    const s = createGame(level, cells);
+    const b = until(s, () => s.lems[0]);
+    const n = s.counts[job];
+    check(b.x < 8 && !give(s, b, job) && s.refusal.code === 'edge' && s.counts[job] === n, 'R1 First Snow: a ' + job + ' on the first lemming as it comes in is refused at the edge');
+  }
+}
+
+{   // G6: a guard stands inside the picture, never beside or beyond the level's sides
+  const {level, cells} = read('level1');
+  const s = createGame(level, cells);
+  const b = until(s, () => s.lems[0], 5);
+  const had = s.counts.guard, x0 = b && b.x;
+  check(b && b.x < 0 && give(s, b, 'guard') === false && s.refusal.code === 'edge' && s.refusal.text === 'That is the edge of the level.' &&
+    b.state === 'walk' && s.counts.guard === had, 'G6 First Snow: a Guard for a lemming still left of the picture is refused and kept, x ' + x0);
+  until(s, () => b.x >= 12, 5);
+  check(b.x >= 12 && b.x < 24 && give(s, b, 'guard') === false && s.refusal.code === 'edge' && s.counts.guard === had,
+    'G6 First Snow: still refused 12 units in, x ' + b.x);
+  until(s, () => b.x >= 24, 5);
+  check(b.x >= 24 && b.x < 26 && give(s, b, 'guard') === true && b.state === 'guard' && s.counts.guard === had - 1 && s.refusal === null,
+    'G6 First Snow: taken once it is 24 units in, x ' + b.x);
+  const t = made();
+  const c = firstAt(t, 300), left = t.counts.guard;
+  check(c && c.x > 296 && give(t, c, 'guard') === false && t.refusal.code === 'edge' && c.state === 'walk' && t.counts.guard === left,
+    'G6 a Guard within 24 of the right side is refused and kept, x ' + (c && c.x));
+  check(give(t, c, 'glide') === true && c.glide, 'G6 only Guard is refused there: Glide is taken');
+  until(t, () => c.dir < 0 && c.x <= 296, 20);
+  check(c.x <= 296 && c.x > 290 && give(t, c, 'guard') === true && c.state === 'guard', 'G6 taken again once it is 24 units inside, x ' + c.x);
+}
+
+{   // R2: ground stops a builder however thin it is. It is moved about 11 units at a time, and once looked only at the far end
+  const sides = [1, -1];
+  let through = 0, inside = 0, tried = 0;
+  for (const dir of sides) for (const wide of [1, 2, 4, 6]) for (let gap = 2; gap <= 60; gap++) {
+    const s = empty(), x = dir > 0 ? 100 : 220;
+    const near = Math.floor(x) + dir * gap, far = near + dir * (wide - 1);
+    box(s, Math.min(near, far), 20, Math.max(near, far) + 1, 100, 1);
+    const b = put(s, x, dir);
+    if (!give(s, b, 'build')) continue;
+    tried++;
+    let past = false, held = false;
+    for (let i = 0; i < 400; i++) {
+      step(s, DT);
+      if ((b.x - near) * dir > 0) past = true;
+      if (isGround(s, b.x, b.y - 2) && isGround(s, b.x, b.y - 11)) held = true;
+    }
+    through += past; inside += held;
+  }
+  check(tried === 472 && through === 0, 'R2 a builder never goes through a thin wall: ' + through + ' of ' + tried + ' did');
+  check(inside === 0, 'R2 nor comes to stand inside one: ' + inside + ' of ' + tried + ' did');
+  let over = 0, low = 0;                    // walls no higher than its head, close enough to stand in the way of the very first piece
+  for (const dir of sides) for (const wide of [1, 2, 4]) for (let high = 10; high <= 20; high++) for (let gap = 1; gap <= 11; gap++) {
+    const s = empty(), x = dir > 0 ? 100 : 220, near = x + dir * gap, far = near + dir * (wide - 1);
+    box(s, Math.min(near, far), 100 - high, Math.max(near, far) + 1, 100, 1);
+    const b = put(s, x, dir);
+    give(s, b, 'build');
+    low++;
+    run(s, 0.5);
+    if (b.q !== 0 || b.state !== 'walk') over++;
+  }
+  check(low === 726 && over === 0, 'R2 nor through one only as high as itself: ' + over + ' of ' + low + ' did');
+  for (const dir of sides) {
+    const s = empty(), x = dir > 0 ? 100 : 220, at = x + dir * 6;       // a bump a walker steps over, on the way to the first piece's place
+    box(s, at, 91, at + 1, 100, 1);
+    const b = put(s, x, dir);
+    give(s, b, 'build');
+    run(s, 14);
+    check(b.q === 12, 'R2 a thin bump no higher than a step does not stop a builder heading ' + dir + ', pieces ' + b.q);
+  }
+  // a thin roof (10 rows, one clear row under it) over the third piece: a walker on the stair goes beneath, never into the roof
+  for (const dir of sides) {
+    const s = empty(), x = dir > 0 ? 100 : 220;
+    laid(s, x, dir);
+    const near = x + dir * 26, far = x + dir * 36;
+    box(s, Math.min(near, far), 80, Math.max(near, far) + 1, 90, 1);
+    const w = put(s, x - dir * 10, dir);
+    let bad = 0;
+    for (let i = 0; i < 120; i++) { step(s, DT); if (isGround(s, w.x, w.y - 2) && isGround(s, w.x, w.y - 11)) bad++; }
+    check(bad === 0 && (w.x - far) * dir > 0 && w.dir === dir, 'R2 heading ' + dir + ': a walker on a stair passes beneath a thin low roof, not through it: ' + bad + ' steps inside, x ' + w.x.toFixed(1));
+  }
+  // First Snow, as random play found it (level1, seed 100543): a steep slope with a shaft dug close behind its crest
+  const {level, cells} = read('level1');
+  const s = createGame(level, cells), b = until(s, () => s.lems[0], 5);
+  s.nextSpawn = 1e9;
+  carve(s, 24.42 - 6.5, 240, 24.42 + 6.5, 299, false);
+  Object.assign(b, {x: 42.72, y: 293, dir: -1});
+  check(give(s, b, 'build') === true, 'R2 First Snow: the builder on the slope takes the job');
+  let bad = 0;
+  for (let i = 0; i < 300; i++) { step(s, DT); if (b.alive && isGround(s, b.x, b.y - 2) && isGround(s, b.x, b.y - 11)) bad++; }
+  check(bad === 0, 'R2 First Snow: a builder is not put inside the sliver of slope beside a shaft, steps inside ' + bad);
 }
 
 console.log(passed + ' checks passed, ' + failed + ' failed');

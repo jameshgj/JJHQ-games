@@ -163,3 +163,27 @@ message to the same helper, or picked up from its folder. The tester is finishin
   390x844 with All games; random taps on the same seeds as before at both sizes plus new seeds; real-time checks alone;
   `check_packed`; the five levels won by real taps at both sizes. Then: his page again, and the live site.
   Tokens, finished helpers since his yes: about 2,690,000.
+- 01:05 on 31 Dec, REGRESSION TEST DONE (Sonnet tester, 175,627 tokens; `out/messy/FINAL_24B_DONE`) on the pack of 23:08
+  (e062af30): the edge fault is gone at both sizes (Guard refused below x 24 with "That is the edge of the level.", count
+  kept, taken at x 26.7; seed 30054 clean; picture looked at by me); scenarios 517 of 517 at 390x844 with All games; random
+  taps on the old seeds 150 and 75 games, 0 flagged; new seeds 50 + 50 games, 3 flags: two the test's (A7: "Keep playing"
+  rightly returns to a hopeless card that was already up; A3: a stale flag after Start again inside a burst), one REAL and
+  small, also on the earlier build: seed 40039, First Snow at 360x640: a Build given beside a lemming on its way to tunnel
+  lays a stair across its path, the tunnel is given back with its line, nothing is lost (next rules pass). Real-time
+  checks 36 of 36; `check_packed` 37; all five levels won 10 of 10 by real taps at both sizes; "Show me" 10 of 10.
+  Not run on this pack: scenarios at 360x640 (356 of 356 on the pack before; the page code is the same), G6 at the right side
+  through the page (the rule checks cover it).
+- 01:05, James's private page updated: artifact version 1798707913-41f0 (index.html only; the other 16 files unchanged).
+- 01:10, LIVE. `main` ae324d6 -> 6981118 by `git push` from the command line: `critter-escape/` (the 17 files of the tested
+  pack), one tile on the home page, cache `jjhq-games-v2026-12-31-462`. Before the push, against the live address served
+  locally: 21 tiles (20 before), tile right at 360, 390, 768, 1180 and 1440 with no overflow, start card shows Play, Show
+  me, All games; "All games" on the pause bar asks first ("Leave this game?") and Leave goes to the home page; from the
+  start card it goes at once; the only new console error is the game's blocked request for its web font. After the push:
+  the live game page and nine sampled files are byte-identical to the tested pack; the home page has the tile; `sw.js`
+  has the new cache name. `out/release/extra.mjs` brought up to 2.4 (it expected the pause bar's button to leave at once).
+- Tokens for the whole 2.4 job, finished helpers since his yes: about 3,060,000 (estimate at the start: 1,900,000). Where it
+  went over: the first rules build and its Opus check (571k), the tests (303k + 201k + 176k), the page (354k + 194k check),
+  two rounds of rule mends (342k + about 300k). Lesson for the next plan table: a rules change costs three times its build
+  (build, independent check, random play), and a helper's start alone is 85k.
+- The game source, test verdicts, clip sheets and check reports are on the studio branch (`burrow/game/`,
+  `burrow/playtests/2026-12-30-final24/`, `burrow/game/checks/`).

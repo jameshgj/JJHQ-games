@@ -1,6 +1,6 @@
 {
   "name": "Dig Down",
-  "kicker": "Lesson 1",
+  "kicker": "Level 1",
   "start": "Ten lemmings are out on the snow. Dig a way down. Eight must get home. Try for all ten.",
   "allHome": "All ten are home.",
   "lostHint": " Dig where there is plain snow, with no ice or stone under it.",
@@ -400,5 +400,10 @@
       ],
       "crisp": true
     }
-  ]
+  ],
+  "burrow": {
+    "x": 110,
+    "y": 300,
+    "flip": false
+  }
 }

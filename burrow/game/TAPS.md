@@ -83,6 +83,11 @@ must do and a test must check. If the page and this file disagree, this file is 
   lemming becomes a guard, while that guard is chosen (G1), while only guards are left (G4), and while the game is
   stuck or hopeless (S1, S5). While a guard is chosen, a short arrow at its feet shows which way it will walk. The mark
   never covers the guard's face, and it is part of the guard for taps: a tap on the mark is a tap on the guard.
+- G6 (2.4, found by the tester's random play on the finished build). A guard stands where it can be seen and tapped. A
+  Guard is refused, and not spent, for a lemming within 24 units of the level's left or right side, and so always for one
+  that has not yet walked into the picture (First Snow's band walks in from beyond the left side). The line is the edge
+  line of R1: "That is the edge of the level." Only Guard is refused there. (Before this a Guard given at the very edge of
+  First Snow stood out of sight and held the whole band there.)
 
 ## Stuck, passed, over
 
@@ -106,7 +111,7 @@ must do and a test must check. If the page and this file disagree, this file is 
 
 - S5 (2.4). Too many lost to reach the pass mark (`G.hopeless`, rule R5): the level does NOT end. A card like the stuck
   card says the rules' reason ("Too many lost. 8 needed, only 7 left.") with "Start again" and "Show me", play goes on
-  behind it, and the level ends, lost, when nobody is left out. If the game is stuck as well, this card is the one shown. Its two buttons do not ask first (as on the stuck card, A3).
+  behind it, and the level ends, lost, when nobody is left out. The card comes when the losing lemming's puff has ended, about half a second after the loss. If the game is stuck as well, this card is the one shown. Its two buttons do not ask first (as on the stuck card, A3).
 
 ## Starting, watching, leaving
 
@@ -147,6 +152,7 @@ James, 30 Dec: "I think there's too many tooltips."
   is taken in hand in a visit (J1); the reason a tap was refused (L2, R1, R3); the word that a lemming is chosen (L3); the guard lines (G1, G2, G4); the pass
   line, once (S2); why a dig stopped (X1); and the speed hint, once in a visit (P3). A line stays for 4 seconds of
   watching and then goes, except G4's, which stays while only guards are left.
+  A job that "Show me" has taken in this visit counts as already taken in hand: its words are not shown again.
 - W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
   play, not on the end card. "Show me" is the way to see how a level is done.
 
@@ -198,7 +204,7 @@ James, 30 Dec: "I think there's too many tooltips."
   and stone behave as before.
   A walker on a stair that meets a roof too low to pass under does not turn round: it drops through the stair and walks
   on, the same way, along the ground beneath. A builder stops laying when the next piece would leave no room for a
-  lemming to stand under the roof.
+  lemming to stand under the roof. Ground between a builder and its next place stops it, however thin; a bump low enough to step over does not. A walker steps up on to a stair only where there is room for its whole body. (Late on 30 Dec: random play found a builder moved into a sliver of ground beside a shaft, where it stayed.)
 - R3. A Tunnel is never wasted. Given to a walker whose ground leads to a wall it can tunnel, with no drop and no turn
   before that wall, the lemming takes the job (it is spent), walks to the wall and starts there. Until it starts, a job
   tapped onto it is refused: "It is on its way to tunnel." If no such wall is ahead, the Tunnel is refused and not spent:
@@ -258,6 +264,11 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Changes
 
+- 2.4, late on 30 Dec, from the full test of the finished build: G6 added (a Guard cannot be given at the very side of
+  the level or to a lemming not yet in the picture); W1 says that a job "Show me" has taken counts as taken in hand; S5
+  says when the card comes. Rules: R1's refusals now also cover a Slant along a ramp or at an ice-and-snow seam (kept, not
+  spent), and R2's low-roof sentence is in the rules. R2 also says that ground between a builder and its next place stops it,
+  and that a walker needs room for its whole body to step on to a stair.
 - 2.4 (30 Dec), from James's play of the 2.2 build. His words are quoted at each rule. A level ends only when nobody is
   left out, and the Finish button is gone from play (S2, S3, S5, R5); far fewer words (A1, J1, W1, W2, S4); levels, not
   lessons (A6); a tap on a guard goes to the guard, and a mark on the guard shows the two taps (G1, G5); a burrow hole
