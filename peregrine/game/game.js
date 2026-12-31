@@ -1232,12 +1232,14 @@ function topHalf(O,x,y,z){ const X=camPt(x,y,z).X;let m=0;for(const p of O)m=Mat
 // the limits of the box (TF3) for a ship seen at Y
 function topBoxX(O,X,Y,z){ const q=topRay(X,Y,z),m=TOP.side*W+topHalf(O,q[0],q[1],z);return [m,W-m]; }
 const topBoxY=()=>[TOP.top*H,H-TOP.foot*W/390];
-// Rock that comes to the ship pushes it, by the least needed.  Touching now: the nearest free spot, to the side first, then back.  Rock ahead on this spot of the picture: a share of the way aside, more as it comes.
+// may rock put the ship there?  Whole, inside the sides of the picture, and not below the box
+function topIn(O,x,y,z){ const X=camPt(x,y,z),m=TOP.side*W+topHalf(O,x,y,z);return X.X>=m-.5&&X.X<=W-m+.5&&X.Y<=topBoxY()[1]+.5; }
+// Rock that comes to the ship pushes it, by the least needed.  Touching now: the nearest free spot, to the side first, then back (never below the box or past a side of the picture).  Rock ahead on this spot of the picture: a share of the way aside, more as it comes.
 function topPush(O,x,y,z,dt){ const s=TS(),mid=canyonAt(s+y).c,sd=x>mid?-1:1;
-  if(!topFree(O,x,y,z)){ for(let m=.25;m<=60;m+=.25)for(const [dx,dy] of [[sd,0],[-sd,0],[0,-1],[sd*.7,-.7],[-sd*.7,-.7],[0,1]])if(topFree(O,x+dx*m,y+dy*m,z))return [x+dx*m,y+dy*m];return [x,y]; }
-  const run=Math.max(.01,SCROLL*G.spd*dt),c0=canyonAt(s).c;let move=0;
+  if(!topFree(O,x,y,z)){ for(let m=.25;m<=60;m+=.25)for(const [dx,dy] of [[sd,0],[-sd,0],[0,-1],[sd*.7,-.7],[-sd*.7,-.7],[0,1]])if(topFree(O,x+dx*m,y+dy*m,z)&&topIn(O,x+dx*m,y+dy*m,z))return [x+dx*m,y+dy*m];return [x,y]; }
+  const run=SCROLL*G.spd*dt,c0=canyonAt(s).c;let move=0;
   for(let a=TOP.step;a<=TOP.feel;a+=TOP.step){ const bend=canyonAt(s+a).c-c0,fx=x+bend;if(topFree(O,fx,y+a,z))continue;
-    let d=0;for(let m=1;m<=45&&!d;m++){ if(topFree(O,fx+sd*m,y+a,z))d=sd*m;else if(topFree(O,fx-sd*m,y+a,z))d=-sd*m; }
+    let d=0;for(let m=1;m<=45&&!d;m++)for(const k of [sd*m,-sd*m])if(!d&&topFree(O,fx+k,y+a,z)&&topIn(O,x+k,y,z))d=k;
     const q=d*run/(a+run);if(Math.abs(q)>Math.abs(move))move=q; }
   return move&&topFree(O,x+move,y,z)?[x+move,y]:[x,y]; }
 // One frame of the ship: rock first, then the thumb.  The thumb's way is walked in short steps; at rock or at the box it slides along, and what is left over is thrown away.
