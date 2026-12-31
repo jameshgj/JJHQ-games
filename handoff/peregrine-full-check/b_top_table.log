@@ -1,0 +1,23 @@
+thumb    seed  downed/of    hits  best chain  whole flights  capsules  ended
+casual      1   62/70  89%     3          10             17        12  finished
+casual      2   60/70  86%     2          10             16        11  finished
+casual      3   57/70  81%     7           5             13         8  finished
+casual      4   58/70  83%     6          10             15        10  finished
+casual      5   60/70  86%     3           9             16        11  finished
+casual      6   60/70  86%     3           5             15         9  finished
+still       1   27/70  39%     7           2              4         2  lost at 23.3 s: Hull gone: enemy fire.
+still       2   27/70  39%     7           2              4         2  lost at 23.3 s: Hull gone: enemy fire.
+still       3   25/70  36%     7           2              3         2  lost at 21.7 s: Hull gone: enemy fire.
+still       4   27/70  39%     7           2              4         2  lost at 23.3 s: Hull gone: enemy fire.
+still       5   25/70  36%     7           2              3         2  lost at 21.7 s: Hull gone: enemy fire.
+still       6   25/70  36%     7           2              3         2  lost at 21.7 s: Hull gone: enemy fire.
+skilled     1   59/70  84%     1          10             16         8  finished
+skilled     2   61/70  87%     2          10             16        12  finished
+skilled     3   64/70  91%     1          10             18        13  finished
+skilled     4   63/70  90%     0          11             19        14  finished
+skilled     5   62/70  89%     0          10             16        11  finished
+skilled     6   62/70  89%     0          10             18        13  finished
+SUMMARY casual: downed 85% (81% to 89%), hit 4.0 times (2 to 7), finished 6 of 6
+SUMMARY still: downed 37% (36% to 39%), hit 7.0 times (7 to 7), finished 0 of 6, lost at 23.3, 23.3, 21.7, 23.3, 21.7, 21.7 s
+SUMMARY skilled: downed 88% (84% to 91%), hit 0.7 times (0 to 2), finished 6 of 6
+exit 0 secs 55
