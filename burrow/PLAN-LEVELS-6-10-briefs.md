@@ -458,3 +458,88 @@ playable for Level 1 and for Level 6, on a fresh visit and on a second visit, at
 fresh and under 1 second on a second visit. `node tests/check_packed.mjs` and the tester's LD1 check will need to know
 that pictures now arrive separately: tell me exactly what changed for them; do not edit tests.
 Report the table, what changed (function names), what happens on a failed fetch (show a picture), and what you did not run.
+
+## Step 2d (worker chat "Critter Escape: Level 10"): Level 10 gets its deadly drop back. Folder `/home/claude/work/out/levels6/L10/`
+Level: `home-before-dark` (Level 10, the last of this season's first ten). You may edit only that level's folder
+(`blueprint.json`, `demo.js`, and what `tools/blueprint.py` builds from them: `level.json`, `mask.bin`, `mask.png`,
+`sketch.png`, `start_flat.jpg`, and `start.jpg` as a copy of the flat picture: the real picture is another chat's job). Not
+the rules, the page, the tests, the tools or any other level. Your branch: `work/critter-escape-level-10`; your handoff note:
+`handoff/critter-escape-level-10.md`; your scripts go in `burrow/levels6-tools/L10/` on your branch.
+Read first: the section "## Step 2b" above (what happened to Levels 9 and 10 and what FAIR means for a deadly drop: points
+a to e) and, in the Step 2 section, the paragraph that begins "The judge is". Then the notes of the designer who did Level 9
+this morning and ran out of budget before Level 10: `/home/claude/work/out/levels6/B2/PROGRESS.md` (its report is the part
+headed "Level 9 report"), its shape script `gen9.py` and its measuring scripts `ae.mjs` (points a to e), `rec.mjs` and
+`ans.mjs` (the answer to a wrong first Guard), `xb.mjs` and `lb.mjs` (Builds), `skip.mjs` (can a second Build replace the
+Guard?), `lib.mjs`. Helper B's work on Level 10 is in `/home/claude/work/out/levels6/B/` (`edit10.py`, its tables, and
+`before/home-before-dark/` with the old shape that had the deadly shaft). The mock-up James approved:
+`/home/claude/studio/burrow/mocks/49_levels_9_and_10.jpg` ("deadly drop").
+What to do: put the long deadly shaft on the left back (helper B replaced it with a shallow hollow, and the Guard now does
+nothing), keep the rest of helper B's good work (ice flush across the far bank and the lower right chamber, the staggered
+dig floors, the burrow), and make it fair by points a to e, measured. What Level 9 taught, which you should expect here too:
+1. A second Build given to a lemming coming back could bridge the whole shaft and win with no Guard. There a low snow roof
+   over the stretch between shaft and burrow stops the builder. Check with `skip.mjs` early.
+2. With the band coming out every 1.5 s only three came back, and a Guard on the third then turned nobody; `spawn.every` 0.9
+   gave a fourth. Change it only if you need to, and say so.
+3. A Guard set between the burrow and the water turns the newcomers towards the shaft. That is point d's wrong first Guard:
+   it is acceptable if the second Guard, given near the lip, still saves eight or more. Say how many it saves.
+4. Fuzz seed 17 failed one game on Level 9 for the check's own reason (stair cells that one lemming's tunnel removed were
+   also charged to a second lemming a few units behind). If you meet a failure of that kind, show the seed and say so; it
+   does not count against the level. Any other failed game does.
+5. A possible rules fault met on the way (a Tunnel given from a stair into the snow left above an earlier tunnel was spent
+   and removed nothing; the shape is in `B2/rulesfault_shape/`): if your level can reach it, put ice or stone there, and
+   tell the lead. Do not change the rules.
+For the level: sweep (`node tests/sweep.mjs --level home-before-dark --all --spare --json <file>`) before and after;
+points a to e with numbers (seconds to the first death with no taps: at least 3.5; home counts for a Guard on the first,
+second, third and fourth lemming coming back, and the stretch of ground and seconds in which each tap works; the answer to a
+wrong first Guard; every job a few units off its sensible place); `node tests/sim.mjs home-before-dark` must give ten home
+with the level's own `demo.js`; `node tests/solve.mjs` (say how many games it tried and whether any win skips the Guard);
+fuzz 1000 games each on seeds 13, 59, 17 and 71: 0 failed but for point 4's kind. It is the last level: an adult has to
+think (James's words for levels 15 to 20 were "An adult has to think"; this is the hardest of the first ten, not harder
+than that), and it must still be winnable by someone who has played the nine before it, with eight of ten enough to pass.
+Hand back: the level's files in `burrow/game/levels/home-before-dark/` on your branch (copy them there from
+`/home/claude/work/critter/levels/home-before-dark/` before each commit), `home-before-dark_masks.png` (the old shape,
+helper B's and yours side by side) and your tables in `burrow/levels6-tools/L10/`, and the handoff note with: what you
+changed and why, the sweep rows by outcome before and after, the numbers for a to e, the solution and its time, the longest
+safe fall, the fuzz, and every row still lost or stuck with your reason for calling it plain danger or not. An Opus helper
+in your chat, which did not build the level, checks points a to e and the "no win without the Guard" claim with its own
+scripts before you write READY.
+
+## Step 3w (worker chats "Critter Escape: picture, ..."): the path-traced picture of a level. Folder `/home/claude/work/out/art6/`
+Your chat's prompt names your level or levels. The ten levels are folders under `levels/`: the first five have their
+pictures; `up-and-over` (Level 6), `hold-the-line` (7), `two-ways-down` (8), `long-way-round` (9) and `home-before-dark`
+(10) still show a flat stand-in. You may write only, for your levels: `levels/<name>/start.jpg`, `door.webp`, and the
+fields `doorPicture`, `doorway`, `wayIn` and `pictureWidth` of `level.json` that the render tool sets; nothing else. The
+ground (`mask.bin`, `blueprint.json`) is final for the levels you are given: never change it. If a picture cannot be made
+to fit the ground, write that in your handoff note and stop on that level. Setup: `bash toolkit/setup.sh` (with Blender and
+assets: about 260 MB of free CC0 textures and sky are fetched).
+How the first five were made: `tools/render_level.py` (path-traced; read its usage at the top), run as in
+`/home/claude/work/out/levels4/full.sh` (`python3 tools/render_level.py <name> --width 1075 --tiles --out <png>`, about
+20 minutes a level on two cores; `--tiles` also renders the door ajar and open into `door.webp`, 430 by 214, and sets
+`doorPicture`, `doorway` and `wayIn`). `align.py` there measures how well the picture lines up with the ground. Notes of
+the earlier art helper: `/home/claude/work/out/levels4/PROGRESS.md`. The burrow hole is drawn by the page, not painted in.
+Run a render in the foreground of a helper or detached (`setsid nohup ... &`) and look in no more often than every
+5 minutes; one render at a time (the machine has two cores).
+For each level:
+1. Render. Save `start.jpg`, 1075 by 2329, as a progressive JPEG of at most 400 KB at the highest quality that fits
+   (the page now fetches one picture per level, and a phone on a slow line waits for it). Keep the full-quality PNG
+   in your out folder (not in git).
+2. Measure: the worst misalignment between picture and ground must be under 3 level units (Turn Back's was 2.24). Run
+   `node tests/sim.mjs <name>` (ten home, unchanged by you) and pack the game (`cd /home/claude/work && node
+   critter/tools/pack.mjs out/art6/pack`) and run `node critter/tests/check_packed.mjs out/art6/pack` to see that the page
+   still plays your level with its picture.
+3. Look at the picture yourself at phone size (390 wide) and at full size, and have a helper that did not make it look
+   too, for: ice that reads as ice and not as blue streaks (a fault met on Turn Back), water that reads as water, stone
+   as stone, snow without banding in the JPEG, the door visible and its tiles lining up with the picture when ajar and
+   open, nothing that looks like ground where there is none or the other way round, a deadly shaft that reads as a deep
+   open drop. Compare with the level's mock-up, which James approved: `burrow/mocks/48_levels_6_to_8.jpg` and
+   `burrow/mocks/49_levels_9_and_10.jpg` (the ground of 7, 9 and 10 has changed a little since: the ground is right, the
+   mock-up is the mood).
+4. Sheet: `burrow/playtests/2026-12-31-pictures/<name>.jpg` on your branch: the picture at phone size, the same with its
+   ground overlaid at half strength, the door ajar and open, and three full-size crops (a snow gradient, an ice edge,
+   soil detail).
+Hand back on your branch: the files of step 1 in `burrow/game/levels/<name>/`, the sheets, and in the handoff note per
+level: render time, misalignment, file sizes, what does not read right and what you did about it.
+Only if your prompt says "and the older five": also write re-encoded COPIES of `start.jpg` for `dig-down`, `stand-guard`,
+`soft-landing`, `turn-back` and `level1` (and `levels/level1/built.jpg`) at the same 400 KB setting into
+`burrow/playtests/2026-12-31-pictures/reencoded/<name>/` (never touch the originals), with a sheet `reencoded.jpg` of
+matching full-size crops, old beside new, so the lead can decide.

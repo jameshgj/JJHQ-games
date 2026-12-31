@@ -1,0 +1,7 @@
+long-way-round: need 8 of 10, jobs guard 2, tunnel 2, slant 2, build 2; the demo: all (10 home)
+
+build (build): 16 tries
+  right  x 135-196  y 360..366  all
+  right  x 200-200  y 366       lost 0 home (3 water)  first: 3 water at 201,369
+  total: all 15, lost 1
+4.2 s

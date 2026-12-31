@@ -1,0 +1,239 @@
+home-before-dark: need 8 of 10, jobs guard 2, dig 4, tunnel 2, build 2; the demo: all (10 home)
+
+build (build): 14 tries
+  right  x 169-225  y 300..301  all
+  right  x 230-230  y 302       lost 0 home (3 water)  first: 3 water at 232,310
+  total: all 13, lost 1
+
+guard (guard): 112 tries
+  right  x 315-315  y 290..293  lost 0 home (2 fall, 1 water)  first: 2 fall at 80,560, 1 water at 292,308
+  right  x 316-405  y 294..318  lost 0 home (3 fall)  first: 3 fall at 80,560
+  right  x 169-312  y 300..278  lost 0 home (3 fall)  first: 3 fall at 80,560
+  right  x 181-181  y 300       early lost 0 home (3 fall)  first: 3 fall at 80,560
+  right  x 393-405  y 336..333  lost 0 home (3 fall)  first: 3 fall at 80,560
+  left   x 169-267  y 300..273  lost 0 home (3 fall)  first: 3 fall at 80,560
+  left   x 85-164   y 301..300  all
+  left   x 395-407  y 325..318  lost 0 home (3 fall)  first: 3 fall at 80,560
+  left   x 399-407  y 339..334  lost 0 home (3 fall)  first: 3 fall at 80,560
+  total: all 17, lost 95
+
+dig1 (dig): 139 tries
+  right  x 300-311  y 264       stuck 0 home
+  right  x 295-295  y 267       lost 0 home (4 water)  first: 4 water at 288,310
+  right  x 312-345  y 278..303  refused: Ice and stone cannot be dug.
+  right  x 230-291  y 285..267  lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 220-220  y 288       lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 225-225  y 288       stuck 0 home
+  right  x 216-216  y 291       stuck 0 home
+  right  x 200-207  y 294..291  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 201-210  y 294..291  lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 191-196  y 297       stuck 0 home
+  right  x 151-151  y 300       not reached
+  right  x 158-160  y 300       refused: Ice and stone cannot be dug.
+  right  x 169-186  y 300       refused: Ice and stone cannot be dug.
+  right  x 175-175  y 300       early refused: Ice and stone cannot be dug.
+  right  x 185-185  y 300       early refused: Ice and stone cannot be dug.
+  right  x 376-461  y 301..289  all
+  right  x 350-370  y 303..302  stuck 0 home
+  left   x 229-267  y 285..273  lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 219-219  y 288       lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 225-225  y 288       stuck 0 home
+  left   x 314-345  y 290..303  refused: Ice and stone cannot be dug.
+  left   x 210-210  y 291       lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 215-215  y 291       stuck 0 home
+  left   x 200-207  y 294       lost 0 home (4 water)  first: 4 water at 232,310
+  left   x 190-195  y 297       stuck 0 home
+  left   x 194-197  y 297..294  early stuck 0 home
+  left   x 150-169  y 300       early refused: Ice and stone cannot be dug.
+  left   x 160-185  y 300       refused: Ice and stone cannot be dug.
+  left   x 375-462  y 302..289  all
+  left   x 349-369  y 303       stuck 0 home
+  total: refused 38, stuck 23, lost 38, all 39, not reached 1
+
+tunnel (tunnel): 221 tries
+  right  x 300-300  y 264       early refused: No wall ahead to tunnel.
+  right  x 301-312  y 264..278  refused: No wall ahead to tunnel.
+  right  x 287-287  y 267       refused: No wall ahead to tunnel.
+  right  x 288-288  y 267       early refused: No wall ahead to tunnel.
+  right  x 291-291  y 267       early stuck 0 home
+  right  x 270-295  y 273..267  stuck 0 home
+  right  x 260-276  y 276..273  early stuck 0 home
+  right  x 261-261  y 276       stuck 0 home
+  right  x 266-266  y 276       lost 0 home (3 water)  first: 3 water at 282,309
+  right  x 247-247  y 279       refused: No wall ahead to tunnel.
+  right  x 248-248  y 279       early refused: No wall ahead to tunnel.
+  right  x 250-250  y 279       stuck 0 home
+  right  x 255-255  y 279       early lost 0 home (3 water)  first: 3 water at 272,309
+  right  x 256-256  y 279       lost 0 home (3 water)  first: 3 water at 272,309
+  right  x 240-240  y 282       early stuck 0 home
+  right  x 241-241  y 282       stuck 0 home
+  right  x 245-245  y 282       lost 0 home (3 water)  first: 3 water at 262,310
+  right  x 230-230  y 285       stuck 0 home
+  right  x 235-235  y 285       stuck 0 home (2 water)  first: 2 water at 252,310
+  right  x 220-220  y 288       stuck 0 home
+  right  x 225-225  y 288       stuck 0 home (2 water)  first: 2 water at 242,308
+  right  x 225-225  y 288       early lost 0 home (3 water)  first: 3 water at 242,308
+  right  x 314-321  y 290..297  stuck 0 home
+  right  x 315-316  y 290..294  early stuck 0 home
+  right  x 207-211  y 291       stuck 0 home (2 water)  first: 2 water at 232,309
+  right  x 215-215  y 291       stuck 0 home (1 water)  first: 1 water at 232,309
+  right  x 203-206  y 294       stuck 0 home (1 water)  first: 1 water at 232,309
+  right  x 325-370  y 299..302  early stuck 0 home
+  right  x 326-326  y 299       refused: No wall ahead to tunnel.
+  right  x 151-195  y 300..297  not reached
+  right  x 158-160  y 300       early refused: No wall ahead to tunnel.
+  right  x 169-181  y 300       early refused: No wall ahead to tunnel.
+  right  x 185-216  y 300..291  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 331-346  y 301..303  stuck 0 home
+  right  x 376-405  y 301..318  stuck 0 home
+  right  x 395-400  y 301       early stuck 0 home
+  right  x 350-370  y 303..302  refused: No wall ahead to tunnel.
+  right  x 393-406  y 336..344  stuck 0 home
+  right  x 393-406  y 342..361  stuck 0 home
+  right  x 316-386  y 440..444  stuck 0 home
+  right  x 420-461  y 440..435  stuck 0 home
+  right  x 393-415  y 444..441  refused: Ice and stone cannot be dug.
+  left   x 150-155  y 300       early refused: Ice and stone cannot be dug.
+  left   x 159-267  y 300..273  early refused: No wall ahead to tunnel.
+  left   x 395-407  y 325..318  stuck 0 home
+  left   x 404-407  y 337..334  stuck 0 home
+  left   x 393-407  y 342..345  stuck 0 home
+  left   x 395-399  y 357..355  stuck 0 home
+  left   x 400-401  y 366       refused: No wall ahead to tunnel.
+  left   x 459-462  y 439..431  all
+  left   x 320-380  y 440       all
+  left   x 415-425  y 441..440  all
+  left   x 430-455  y 441..444  refused: Ice and stone cannot be dug.
+  left   x 385-395  y 444       refused: Ice and stone cannot be dug.
+  left   x 398-406  y 444..442  all
+  total: refused 65, all 22, stuck 111, not reached 10, lost 13
+
+dig2 (dig): 345 tries
+  right  x 300-311  y 264       early stuck 0 home
+  right  x 295-295  y 267       early lost 0 home (4 water)  first: 4 water at 288,310
+  right  x 312-345  y 278..303  early refused: Ice and stone cannot be dug.
+  right  x 230-291  y 285..267  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 220-220  y 288       early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 225-225  y 288       early stuck 0 home
+  right  x 216-216  y 291       early stuck 0 home
+  right  x 200-210  y 294..291  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 191-196  y 297       early stuck 0 home
+  right  x 151-390  y 300..301  not reached
+  right  x 158-160  y 300       early refused: Ice and stone cannot be dug.
+  right  x 169-185  y 300       early refused: Ice and stone cannot be dug.
+  right  x 350-405  y 303..318  early stuck 0 home
+  right  x 393-406  y 336..344  early stuck 0 home
+  right  x 393-406  y 342..361  early stuck 0 home
+  right  x 100-206  y 434..444  all
+  right  x 461-461  y 435       early stuck 0 home
+  right  x 236-236  y 438       all
+  right  x 250-285  y 438..440  all
+  right  x 240-245  y 439..438  pass 9 home (1 fall)  first: 1 fall at 239,619
+  right  x 459-460  y 439..435  stuck 0 home
+  right  x 291-295  y 440       pass 9 home (1 fall)  first: 1 fall at 298,721
+  right  x 300-310  y 440       pass 9 home
+  right  x 316-375  y 440       stuck 0 home
+  right  x 221-230  y 441..439  pass 8 home (2 fall)  first: 2 fall at 227,721
+  right  x 215-215  y 442       all
+  right  x 210-210  y 443       pass 8 home (2 fall)  first: 2 fall at 213,718
+  right  x 381-453  y 443..444  refused: Ice and stone cannot be dug.
+  right  x 440-440  y 443       early refused: Ice and stone cannot be dug.
+  right  x 395-430  y 444..441  early refused: Ice and stone cannot be dug.
+  right  x 451-456  y 444       early refused: Ice and stone cannot be dug.
+  left   x 229-267  y 285..273  early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 219-219  y 288       early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 225-225  y 288       early stuck 0 home
+  left   x 210-210  y 291       early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 215-215  y 291       early stuck 0 home
+  left   x 205-207  y 294       early lost 0 home (4 water)  first: 4 water at 232,310
+  left   x 190-197  y 297..294  early stuck 0 home
+  left   x 150-185  y 300       early refused: Ice and stone cannot be dug.
+  left   x 395-407  y 325..318  early stuck 0 home
+  left   x 404-407  y 337..334  early stuck 0 home
+  left   x 393-407  y 342..345  early stuck 0 home
+  left   x 395-400  y 357..366  early stuck 0 home
+  left   x 103-200  y 437..442  all
+  left   x 460-462  y 437..431  stuck 0 home
+  left   x 244-290  y 439..440  all
+  left   x 459-459  y 439..437  early stuck 0 home
+  left   x 292-292  y 440       pass 9 home (1 fall)  first: 1 fall at 299,721
+  left   x 300-315  y 440       pass 8 home (1 fall)  first: 1 fall at 293,632
+  left   x 320-380  y 440       stuck 0 home
+  left   x 345-349  y 440       early stuck 0 home
+  left   x 364-364  y 440       early stuck 0 home
+  left   x 204-204  y 443       pass 9 home (1 fall)  first: 1 fall at 211,718
+  left   x 210-240  y 443..439  pass 8 home (2 fall)  first: 2 fall at 213,622
+  left   x 385-457  y 444       refused: Ice and stone cannot be dug.
+  left   x 395-406  y 444..442  early refused: Ice and stone cannot be dug.
+  total: all 64, refused 70, stuck 97, pass 24, lost 35, not reached 55
+
+dig3 (dig): 449 tries
+  right  x 300-311  y 264       early stuck 0 home
+  right  x 295-295  y 267       early lost 0 home (4 water)  first: 4 water at 288,310
+  right  x 312-345  y 278..303  early refused: Ice and stone cannot be dug.
+  right  x 230-291  y 285..267  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 220-220  y 288       early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 225-225  y 288       early stuck 0 home
+  right  x 216-216  y 291       early stuck 0 home
+  right  x 200-210  y 294..291  early lost 0 home (3 water)  first: 3 water at 232,310
+  right  x 191-196  y 297       early stuck 0 home
+  right  x 151-390  y 300..301  not reached
+  right  x 158-160  y 300       early refused: Ice and stone cannot be dug.
+  right  x 169-185  y 300       early refused: Ice and stone cannot be dug.
+  right  x 350-405  y 303..318  early stuck 0 home
+  right  x 393-406  y 336..344  early stuck 0 home
+  right  x 393-406  y 342..361  early stuck 0 home
+  right  x 459-461  y 437..435  early stuck 0 home
+  right  x 316-375  y 440       early stuck 0 home
+  right  x 381-456  y 443..444  early refused: Ice and stone cannot be dug.
+  right  x 393-460  y 444..435  not reached
+  right  x 157-170  y 454..498  stuck 0 home
+  right  x 164-165  y 498       stuck 0 home
+  right  x 157-171  y 499..462  stuck 0 home
+  right  x 100-150  y 574..581  all
+  right  x 170-170  y 580       pass 8 home (2 fall)  first: 2 fall at 171,617
+  right  x 175-175  y 580       pass 9 home (1 fall)  first: 1 fall at 171,723
+  right  x 159-167  y 581       all
+  right  x 180-285  y 581..572  all
+  left   x 229-267  y 285..273  early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 219-219  y 288       early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 225-225  y 288       early stuck 0 home
+  left   x 210-210  y 291       early lost 0 home (3 water)  first: 3 water at 232,310
+  left   x 215-215  y 291       early stuck 0 home
+  left   x 205-207  y 294       early lost 0 home (4 water)  first: 4 water at 232,310
+  left   x 190-197  y 297..294  early stuck 0 home
+  left   x 150-185  y 300       early refused: Ice and stone cannot be dug.
+  left   x 395-407  y 325..318  early stuck 0 home
+  left   x 404-407  y 337..334  early stuck 0 home
+  left   x 393-407  y 342..345  early stuck 0 home
+  left   x 395-400  y 357..366  early stuck 0 home
+  left   x 255-275  y 438..440  early stuck 0 home
+  left   x 164-170  y 439..441  early stuck 0 home
+  left   x 244-244  y 439       early stuck 0 home
+  left   x 459-462  y 439..431  early stuck 0 home
+  left   x 229-229  y 440       early stuck 0 home
+  left   x 284-284  y 440       early stuck 0 home
+  left   x 292-292  y 440       early pass 9 home
+  left   x 294-320  y 440       stuck 1 home
+  left   x 300-315  y 440       early pass 8 home
+  left   x 320-320  y 440       early stuck 0 home
+  left   x 325-380  y 440       stuck 0 home
+  left   x 370-370  y 440       early stuck 0 home
+  left   x 415-455  y 441..444  early refused: Ice and stone cannot be dug.
+  left   x 175-290  y 442..440  stuck 0 home
+  left   x 179-189  y 443..444  early stuck 0 home
+  left   x 204-219  y 443..441  early stuck 0 home
+  left   x 380-380  y 443       refused: Ice and stone cannot be dug.
+  left   x 385-406  y 444..442  early refused: Ice and stone cannot be dug.
+  left   x 389-462  y 444..431  not reached
+  left   x 170-171  y 449..458  stuck 0 home
+  left   x 165-171  y 451..462  stuck 0 home
+  left   x 160-171  y 463..498  stuck 0 home
+  left   x 171-171  y 477       stuck 0 home
+  left   x 160-163  y 486..498  stuck 0 home
+  left   x 160-160  y 498       stuck 0 home
+  left   x 105-164  y 579..581  all
+  left   x 170-171  y 580       pass 9 home (1 fall)  first: 1 fall at 171,723
+  left   x 180-286  y 581..572  all
+  total: all 80, refused 57, stuck 180, pass 9, lost 35, not reached 88
+656.0 s

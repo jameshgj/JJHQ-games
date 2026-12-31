@@ -12,6 +12,12 @@ follow it exactly.
    machine ready and ends with `READY` or `NOT READY: ...`. If it is not ready and you cannot mend it in a few minutes,
    write that in your handoff note, push it, and stop.
 3. `git checkout -b work/<game>-<job>` (your brief gives the name). All your commits go to that branch.
+4. Where things are after setup: the game is in the clone at `burrow/game/`, and `setup.sh` copies it to
+   `/home/claude/work/critter/`, where the tests and tools expect it (many scripts have that path written in). Work there,
+   and copy the files you changed back into the clone before each commit: only your files. Results of your runs go under
+   `/home/claude/work/out/<your folder>/`; what the lead should see goes into the clone where your brief says.
+5. Your brief names its section in `burrow/PLAN-LEVELS-6-10-briefs.md` (Critter Escape) or the file the lead gives. Read the
+   "Common rules" at its top too, except where they say "no network, no git push": you push your own branch.
 
 ## While you work
 - Do the job in your brief and nothing else. If something else looks worth doing, write it in your handoff note.

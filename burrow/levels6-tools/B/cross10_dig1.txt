@@ -1,0 +1,31 @@
+home-before-dark: need 8 of 10, jobs guard 2, dig 4, tunnel 2, build 2; the demo: all (10 home)
+
+dig1 (dig): 139 tries
+  right  x 300-311  y 264       stuck 0 home
+  right  x 295-295  y 267       lost 0 home (4 water) [other none]  first: 4 water at 288,310
+  right  x 312-370  y 280..300  refused: Ice and stone cannot be dug.
+  right  x 230-291  y 285..267  lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  right  x 220-220  y 288       lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  right  x 225-225  y 288       stuck 0 home
+  right  x 210-210  y 291       lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  right  x 216-216  y 291       stuck 0 home
+  right  x 200-207  y 294..291  early stuck 0 home
+  right  x 191-206  y 297..294  stuck 0 home
+  right  x 151-151  y 300       not reached
+  right  x 158-160  y 300       refused: Ice and stone cannot be dug.
+  right  x 169-186  y 300       refused: Ice and stone cannot be dug.
+  right  x 175-175  y 300       early refused: Ice and stone cannot be dug.
+  right  x 185-185  y 300       early refused: Ice and stone cannot be dug.
+  right  x 376-461  y 302..289  all
+  left   x 229-267  y 285..273  lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  left   x 219-219  y 288       lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  left   x 225-225  y 288       stuck 0 home
+  left   x 314-369  y 290..300  refused: Ice and stone cannot be dug.
+  left   x 210-210  y 291       lost 0 home (3 water) [other none]  first: 3 water at 232,310
+  left   x 190-215  y 297..291  stuck 0 home
+  left   x 194-197  y 297..294  early stuck 0 home
+  left   x 150-169  y 300       early refused: Ice and stone cannot be dug.
+  left   x 160-185  y 300       refused: Ice and stone cannot be dug.
+  left   x 375-462  y 302..289  all
+  total: refused 48, stuck 20, lost 31, all 39, not reached 1
+346.5 s
