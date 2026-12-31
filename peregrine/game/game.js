@@ -1218,8 +1218,8 @@ function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=
   { const c=m.cam,D=.0174533,y=c.yaw*D,p=c.pitch*D,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),f=m.h/2/Math.tan(c.fov*D/2),s=TS();x.save();x.beginPath();x.rect(m.x,m.y,m.w,m.h);x.clip();x.lineWidth=1.1*k;
     const at=(X,S0,Z)=>{const a=X-c.x,b=S0-s-c.y,d=Z-c.h,w=a*sy+b*cy,F=w*cp+d*sp;return F<4?null:[m.x+m.w/2-f*(a*cy-b*sy)/F,m.y+m.h/2-f*(d*cp-w*sp)/F];};
     for(const o of G.fo)if(o.trace)for(let i=1,a=null;i<=o.trace.length;i++){ const q=o.trace[i-1],n=o.trace[i],P=a||at(q[0],q[1],q[2]),N=n?at(n[0],n[1],n[2]):at(o.x,o.s,o.z);if(P&&N){x.strokeStyle='rgba(255,150,70,'+(.75*clamp(1-(G.t-q[3])/2.6,0,1)).toFixed(2)+')';x.beginPath();x.moveTo(P[0],P[1]);x.lineTo(N[0],N[1]);x.stroke();}a=N; }x.restore(); }
-  hbox('mirror',m.x,m.y,m.w,m.h);x.lineWidth=1*k;x.strokeStyle=col;x.strokeRect(m.x,m.y,m.w,m.h);x.fillStyle=col;x.fillRect(m.x,m.y,m.w,2.5*k);x.textAlign='left';x.font=font(600,9.5);ls(1.6);x.fillText('BEHIND',m.x+6*k,m.y+13*k);
-  if(e){x.textAlign='right';x.font=font(600,9.5);ls(.3);x.fillText(Math.round(Math.hypot(e.x-G.hero.x,e.s-TS(),e.z-G.hero.z))+' m',m.x+m.w-5*k,m.y+13*k);}x.globalAlpha=1; }
+  hbox('mirror',m.x,m.y,m.w,m.h);x.lineWidth=1*k;x.strokeStyle=col;x.strokeRect(m.x,m.y,m.w,m.h);x.fillStyle=col;x.fillRect(m.x,m.y,m.w,2.5*k);x.shadowColor='rgba(0,0,0,.9)';x.textAlign='left';x.font=font(600,9.5);ls(1.6);x.fillText('BEHIND',m.x+6*k,m.y+13*k);
+  if(e){x.textAlign='right';x.font=font(600,9.5);ls(.3);x.fillText(Math.round(Math.hypot(e.x-G.hero.x,e.s-TS(),e.z-G.hero.z))+' m',m.x+m.w-5*k,m.y+13*k);}x.shadowColor='transparent';x.globalAlpha=1; }
 // A lost wing is gone from the model too, and from its shadow: the triangles outboard of the break are left out.
 const wingCuts=()=>E.setCuts('ship',{L:x=>x<-3.5,R:x=>x>3.5,LR:x=>Math.abs(x)>3.5});
 function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
@@ -1454,7 +1454,7 @@ function hudChain(x,k,font,ls){ let p=null;for(const q of G.pops)if(q.beside>1&&
 // At a kill, only a small number that rises from it and is gone within 0.6 s.
 function hudPops(x,k,font,ink,ls){ x.textAlign='center';x.font=font(700,11);ls(.3);
   for(const p of G.pops){ if(p.t>=.6)continue;const q=E.project(p.x,p.y,p.z);if(q[2]<=0)continue;const t=p.text.trim().split(/\s+/).pop().replace('+',''),w=x.measureText(t).width,px=q[0],py=q[1]-p.t*40*k,b=tbox(x,t,px,py,11*k);
-    if(px-w/2<0||px+w/2>W||b.y<0||b.y+b.h>H||!clear(b))continue;x.globalAlpha=clamp((.6-p.t)*5,0,1);x.fillStyle=ink(.98);x.fillText(t,px,py);x.globalAlpha=1;hbox('popup',b.x,b.y,b.w,b.h); } }
+    if(px-w/2<0||px+w/2>W||b.y<0||b.y+b.h>H||!clear(b))continue;x.globalAlpha=clamp((.6-p.t)*5,0,1);x.lineWidth=2.6*k;x.lineJoin='round';x.strokeStyle='rgba(0,0,0,.8)';x.strokeText(t,px,py);x.fillStyle=ink(.98);x.fillText(t,px,py);x.globalAlpha=1;hbox('popup',b.x,b.y,b.w,b.h); } }
 // The one band for everything that is said during a flight: under the top row, above the play area, left of the mirror when that is up.  A title and at most one line of help.
 // One thing at a time, the most urgent first.  The help comes with the first two banners of a kind in a flight; after that the title stands alone.
 function bannerNow(){ const h=G.hero,cl=c=>'rgb('+c.map(v=>Math.round(v*255)).join()+')',help=(o,key)=>{const f='help_'+key;if(o[f]===undefined){const n=G.seen[key]=(G.seen[key]||0)+1;o[f]=n<=2;}return o[f];};
