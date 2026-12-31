@@ -60,6 +60,11 @@ const INTRO = !FILM && (!QA || /[?&#]intro=1(?![\w-])/.test(location.href));
 // A7: the way back to the games site shows only on the live site, or when the address asks for it
 const HOME = location.hostname.endsWith('github.io') || /[?&#]home=1(?![\w-])/.test(location.href);
 
+// Loading. One try at a file is given this long (a dead connection must not hang unsaid), and a failed one is made once more after a moment
+const TRY_MS = 45000, RETRY_MS = 1000;
+// The stand-in's flat colours, for the ground of a level whose picture is still on its way
+const GROUND = {sky: [143, 169, 196], snow: [232, 234, 238], ice: [140, 192, 214], soil: [122, 84, 54], stone: [148, 138, 128], water: [90, 167, 189], pool: [94, 122, 74], hollow: [188, 198, 214], earthHollow: [78, 50, 31]};
+
 function smooth(a, b, x) { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
 // a box blur of an RGBA picture, LW by LH, returned as RGB: each sample becomes the average of those within r of it
@@ -86,8 +91,55 @@ function soften(src, LW, LH, r) {
   return out;
 }
 
+// The level's own ground in flat colours, from the collision map (bit 0 solid, 1 hard, 2 water, 3 earth), softened: the shape is right
+// before the picture is here. A map with no earth bit is soil from the level's snow line down.
+function standIn(level, cells) {
+  const {w, h} = level.size, earthy = cells.some((c) => c & 8);
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
+  for (let i = 0; i < w; i++) {
+    let under = false, earth = false;
+    for (let j = 0; j < h; j++) {
+      const c = cells[j * w + i], deep = earthy ? !!(c & 8) : j >= (level.snowLineY ?? h);
+      let col;
+      if (c & 1) { under = true; earth = deep; col = c & 2 ? (deep ? GROUND.stone : GROUND.ice) : deep ? GROUND.soil : GROUND.snow; }
+      else if (c & 4) col = earth || deep ? GROUND.pool : GROUND.water;
+      else col = !under ? GROUND.sky : earth ? GROUND.earthHollow : GROUND.hollow;
+      d.set(col, (j * w + i) * 4); d[(j * w + i) * 4 + 3] = 255;
+    }
+  }
+  const soft = soften(d, w, h, 2);
+  for (let k = 0; k < w * h; k++) d.set(soft.subarray(k * 3, k * 3 + 3), k * 4);
+  cx.putImageData(img, 0, 0);
+  cv.naturalWidth = w; cv.naturalHeight = h;       // it stands where a picture stands
+  return cv;
+}
+
 function load(src) {
   return new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('could not load ' + src)); im.src = src; });
+}
+function loadInTime(src) {
+  return new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no answer for ' + src)), TRY_MS); load(src).then(ok, no).finally(() => clearTimeout(t)); });
+}
+// Every picture the page shows comes through here: a named file, asked for by a plain GET at one address (so that the browser's cache
+// and a service worker can serve it), tried once more if it fails. The entry says 'coming', 'here' (with img) or 'failed'; `done` gives the
+// picture or throws. A file that failed is forgotten, so asking again fetches it again.
+const files = new Map();
+function fetchFile(src) {
+  let f = files.get(src);
+  if (f) return f;
+  files.set(src, f = {state: 'coming', img: null, done: null});
+  f.done = loadInTime(src).catch(() => new Promise((ok) => setTimeout(ok, RETRY_MS)).then(() => loadInTime(src))).then(
+    (img) => { f.state = 'here'; f.img = img; return img; },
+    (err) => { f.state = 'failed'; files.delete(src); throw err; });
+  return f;
+}
+// several named files as one: `here` if they all already are, `got()` their pictures by name, `done` when they have come. The burrow's
+// picture may be missing: the page then draws no hole.
+function bring(want) {
+  const keys = Object.keys(want), all = keys.map((k) => fetchFile(want[k]));
+  const got = () => Object.fromEntries(keys.map((k, i) => [k, all[i].img]));
+  return {here: all.every((f) => f.img), got, done: Promise.all(all.map((f, i) => (keys[i] === 'hole' ? f.done.catch(() => null) : f.done))).then(got)};
 }
 async function fetchOk(src) {
   const r = await fetch(src);
@@ -97,8 +149,8 @@ async function fetchOk(src) {
 
 // startGame(name) fetches the level's files from levels/name/. A packed page, which may fetch nothing, hands them over instead:
 //   opts.levels  the names of every level on the page, in order; with more than one, arrows beside the title step through them
-//   opts.data    for each name {level, cells, script, sample}: level.json parsed, mask.bin as bytes, demo.js's list, and start.jpg as a
-//                data: address (a page opened from disk may not read the pixels of a picture file). The pictures still load from their files.
+//   opts.data    for each name {level, cells, script}: level.json parsed, mask.bin as bytes and demo.js's list. No picture is inside the
+//                page: each level's are fetched from the files beside it when the level is opened, and the next level's once it can be played.
 export function startGame(levelName, opts = {}) {
   const canvas = document.getElementById('view'), ctx = canvas.getContext('2d'), stage = document.getElementById('stage');
   const $ = (id) => document.getElementById(id);
@@ -129,6 +181,9 @@ export function startGame(levelName, opts = {}) {
   function unnag() { const b = $('fast'); b.classList.remove('nag'); delete flashes.get(b)?.nag; }      // P3's pulse is over
   const names = opts.levels ?? [levelName];
   let coatsAsked = false;
+  // what tests and the card read: the level on screen, and the one fetched ahead ('coming', 'here', 'failed'; next is null if none is asked)
+  const loading = {level: 'coming', next: null};
+  let current = null;              // the pictures the level on screen needs, and the burrow's measures
   let wanted = levelName, loads = 0, running = false, letGo = () => {}, fingers = () => 0;       // letGo forgets any finger or mouse held on the level; fingers counts them
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -343,6 +398,7 @@ export function startGame(levelName, opts = {}) {
 
   // A fresh game of the level. how: 'start' waits on the start card, 'play' begins at once, 'auto' plays the demo
   function reset(how) {
+    if (how !== 'start' && loading.level !== 'here') return false;       // no level is played on the stand-in
     dirty = null;
     hctx.clearRect(0, 0, holes.width, holes.height);
     lctx.clearRect(0, 0, layer.width, layer.height);
@@ -351,7 +407,7 @@ export function startGame(levelName, opts = {}) {
     Object.assign(G, {hopeless: false, hopelessReason: null, drawn: {guardMarks: [], arrow: null, burrow: null, rising: [], leaving: [], peek: null, coats: [], chips: 0, line: null}, bursts: []});
     Object.assign(G, {say: '', door: 0, doorHold: 0, lastJob: 0, paused: how === 'start', sel: -1, chosen: null, parts: [], clouds: [], rings: [], auto: how === 'auto',
       script: {}, tap: null, zoomed: false, camHold: 0, wide: false, given: null, cam: overview(), camTo: overview(),
-      clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false});
+      clock: 0, flash: null, no: null, played: false, card: null, answers, speed: 1, idle: 0, looked: false, loading});
     modal = how === 'start' ? 'start' : null; ask = null; ripple = null; shown = '';
     // Z1. introHold: the start card lies over the picture already zoomed in on the way in, so that nothing jumps when Play is pressed
     const opening = INTRO && how !== 'auto';
@@ -414,7 +470,12 @@ export function startGame(levelName, opts = {}) {
   const levelNo = () => /Level \d+/.exec(level.text.kicker ?? '')?.[0] ?? 'Level ' + (names.indexOf(wanted) + 1);
   const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function cardWords(kind) {
-    if (kind === 'start') return {text: '<p class="no">' + esc(levelNo()) + '</p><h2>' + esc(level.text.name) + '</h2><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>', a: 'Play'};
+    if (kind === 'start') {
+      // Play works only once the level's pictures are here; if they could not be had, the card says so and offers another go
+      const failed = loading.level === 'failed', coming = loading.level === 'coming';
+      return {text: '<p class="no">' + esc(levelNo()) + '</p><h2>' + esc(level.text.name) + '</h2><p class="mark">Pass mark: ' + level.need + ' of ' + level.total + ' home</p>' + (failed ? '<p>The picture did not load. Check your connection.</p>' : ''),
+        a: failed ? 'Try again' : coming ? 'Loading\u2026' : 'Play', off: coming};
+    }
     if (kind === 'hopeless') return {text: '<p class="big">' + esc(G.hopelessReason) + '</p>', a: 'Start again'};
     // S1: while only guards are left the card says G4's words in place of its own (and sync() hides the line, so they are not said twice)
     if (kind === 'stuck') return {text: G.guardsOnly ? '<p class="big">' + SAY.guardsOnly + '</p>' : '<p class="big">No way on from here.</p>' + (G.lems.some((b) => b.alive && b.state === 'guard') ? '<p>Or tap a guard twice to send it walking.</p>' : ''), a: 'Start again'};
@@ -426,7 +487,7 @@ export function startGame(levelName, opts = {}) {
   // put on screen whichever card the game now calls for, with everything that goes with it
   function sync() {
     if (!level || !G.lems) return;
-    const kind = cardKind(), words = cardWords(kind), key = kind + (words?.text ?? '');
+    const kind = cardKind(), words = cardWords(kind), key = kind + (words?.text ?? '') + (words?.a ?? '');
     G.card = kind ? {kind} : null;
     const finish = kind === 'stuck' && !!G.passed;       // S3: on the stuck card only, once the pass mark is reached
     if (UI.finish.hidden === finish) { UI.finish.hidden = !finish; shown = ''; }
@@ -444,7 +505,7 @@ export function startGame(levelName, opts = {}) {
     UI.end.style.display = kind === 'end' ? 'grid' : 'none';
     if (words) {
       UI.card.dataset.kind = kind; UI.cardText.innerHTML = words.text;
-      UI.cardA.textContent = words.a; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
+      UI.cardA.textContent = words.a; UI.cardA.disabled = !!words.off; UI.cardB.textContent = words.b ?? ''; UI.cardB.hidden = !words.b;
     } else delete UI.card.dataset.kind;
     $('shade').style.display = modal ? 'block' : 'none';
     UI.talk.style.visibility = modal === 'start' || modal === 'watched' || kind === 'end' || (kind === 'stuck' && G.guardsOnly) ? 'hidden' : '';       // the card has the words
@@ -457,7 +518,8 @@ export function startGame(levelName, opts = {}) {
 
   function cardButton(first) {
     const kind = cardKind(), id = first ? 'cardA' : 'cardB';
-    if (kind === 'start' || kind === 'stuck' || kind === 'hopeless') reset('play');       // A2: these have the one button
+    if (kind === 'start' && loading.level !== 'here') { if (loading.level === 'failed') { loading.level = 'coming'; arrive(loads); } }
+    else if (kind === 'start' || kind === 'stuck' || kind === 'hopeless') reset('play');       // A2: these have the one button
     else if (kind === 'watching') reset('play');
     else if (kind === 'watched') reset(first ? 'play' : 'auto');
     else if (kind === 'leave') {
@@ -818,6 +880,7 @@ export function startGame(levelName, opts = {}) {
   }
 
   function drawDoor() {
+    if (!IMG.door) return;                          // still on its way
     if (!level.doorPicture) { drawPlainDoor(); return; }
     if (!(G.door > 0.01)) return;
     const D = level.doorPicture, a = Math.min(1, G.door * 2), o = Math.max(0, G.door * 2 - 1);
@@ -1034,7 +1097,7 @@ export function startGame(levelName, opts = {}) {
   function drawEffects() {
     for (const r of G.rings) if (r.t > 0) { const u = r.t / 0.9; ctx.strokeStyle = 'rgba(225,242,246,' + (0.7 * (1 - u)).toFixed(3) + ')'; ctx.lineWidth = 1.1 - 0.5 * u; ctx.beginPath(); ctx.ellipse(r.x, r.y, 4 + 20 * u, 1.2 + 4.2 * u, 0, 0, 7); ctx.stroke(); }
     for (const c of G.clouds) {
-      if (c.t <= 0) continue;
+      if (c.t <= 0 || !IMG.puff) continue;        // the dust's picture is not waited for
       const u = c.t / c.life, e = 1 - (1 - u) * (1 - u), sz = c.s0 + (c.s1 - c.s0) * e, al = 0.96 * smooth(0, 0.07, u) * Math.pow(1 - u, 1.25), P = 160;
       const row = c.kind * 2 * P, mist = c.kind === 2;
       ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rot); ctx.globalAlpha = al * (mist ? 0.3 : c.kind === 0 ? 0.6 : 0.42); ctx.drawImage(IMG.puff, c.k * P, row + P, P, P, -sz / 2 + 1.2, -sz / 2 + 1.8, sz, sz);       // its darker copy, a little down and to the right
@@ -1191,53 +1254,66 @@ export function startGame(levelName, opts = {}) {
 
   // ---------------------------------------------------------------- start
 
-  // B1: the burrow's picture and its measures. If either cannot be had the page draws no hole
+  // B1: the burrow picture's measures. Without them, or without the picture, the page draws no hole
   async function readBurrow() {
-    try {
-      const meta = opts.data ? opts.burrow : await (await fetchOk('assets/burrow.json')).json();
-      return meta ? {meta, pic: await load('assets/burrow.webp')} : null;
-    } catch { return null; }
+    try { return (opts.data ? opts.burrow : await (await fetchOk('assets/burrow.json')).json()) || null; } catch { return null; }
+  }
+  const levelOf = async (name) => opts.data?.[name]?.level ?? (await fetchOk('levels/' + name + '/level.json')).json();
+
+  // The pictures a level needs before it can be played. A painted level has a second one to reveal the shaft and the stair from; a flat one
+  // has neither. The door tiles are the level's own, named by doorPicture.src and kept in its folder, else the shared ones.
+  function picturesOf(name, lv, hole) {
+    const dir = 'levels/' + name + '/';
+    return {start: dir + 'start.jpg', lem: 'assets/lem.webp', door: lv.doorPicture?.src ? dir + lv.doorPicture.src : 'assets/door.webp',
+      ...(lv.shaft || lv.stair?.picture ? {built: dir + 'built.jpg'} : {}), ...(lv.burrow && hole ? {hole: 'assets/burrow.webp'} : {})};
   }
 
-  // Everything one level needs, read before anything on screen is touched.
+  // Everything of one level but its pictures, read before anything on screen is touched.
   async function read(name) {
     const dir = 'levels/' + name + '/', packed = opts.data?.[name];
-    const level = packed ? packed.level : await (await fetchOk(dir + 'level.json')).json();
     const demoAt = '../' + dir + 'demo.js';       // held in a name so that the packer's bundler does not sweep every level's demo in
-    // a painted level has a second picture to reveal the shaft and the stair from; a flat one has neither
-    const painted = level.shaft || level.stair?.picture;
-    const [pictures, cells, script, sample, hole] = await Promise.all([
-      // the door tiles: the level's own, named by doorPicture.src and kept in its folder, else the shared ones
-      Promise.all([dir + 'start.jpg', 'assets/lem.webp', level.doorPicture?.src ? dir + level.doorPicture.src : 'assets/door.webp', 'assets/puff.webp', ...(painted ? [dir + 'built.jpg'] : [])].map(load)),
+    const lv = await levelOf(name);
+    const [cells, script, hole] = await Promise.all([
       packed ? packed.cells : fetchOk(dir + 'mask.bin').then((r) => r.arrayBuffer()).then((b) => new Uint8Array(b)),
       packed ? packed.script : import(demoAt).then((m) => m.default),
-      packed?.sample ? load(packed.sample) : null,
-      level.burrow ? readBurrow() : null
+      lv.burrow ? readBurrow() : null
     ]);
-    return {level, cells, script, pictures, sample, burrow: hole};
+    return {level: lv, cells, script, hole};
+  }
+
+  // the level picture at one sample per unit, softened: the colour of the ground a hole is cut into. Null where the pixels may not be
+  // read (a page opened from disk, or one walled off from its own files)
+  function sampleOf(pic) {
+    const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
+    mx.imageSmoothingQuality = 'high'; mx.drawImage(pic, 0, 0, LW, LH);
+    try { return soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3); } catch { return null; } finally { mc.width = mc.height = 0; }
   }
 
   function setUp(got) {
     for (const c of [layer, holes, scratch]) if (c) c.width = c.height = 0;       // LD2: the old level's canvases are given back first
-    ({level, cells, script, burrow} = got);
+    ({level, cells, script} = got);
     LW = level.size.w; LH = level.size.h; PX = level.pictureWidth / LW;       // picture pixels per level unit
     const sill = level.door.y - 2;
     doorway = level.doorway ?? {x0: level.door.x - 9, x1: level.door.x + 9, sill, arch: sill - 18, cx: level.door.x, r: 9};
     way = level.wayIn ?? {x: level.door.x, y: sill, s: 0.62};
-    [IMG.start, IMG.lem, IMG.door, IMG.puff, IMG.built] = got.pictures;
+    Object.assign(IMG, {start: standIn(level, cells), lem: null, door: null, built: null}); burrow = null;
     document.title = level.text.title ?? 'Critter Escape: ' + level.text.name;
     canvas.setAttribute('aria-label', level.text.label ?? level.text.name + ': a cutaway of the ground with small lemmings walking through it');
     // the arrows leave less room, so the game's own name is dropped from the line above the level's
     document.querySelector('#title small').textContent = names.length > 1 ? level.text.kicker.replace(/^Critter Escape · /, '') : level.text.kicker;
     document.querySelector('#title b').textContent = level.text.name;
     fitTitle();
-    layer = document.createElement('canvas'); layer.width = IMG.start.naturalWidth; layer.height = IMG.start.naturalHeight; lctx = layer.getContext('2d');
+    layer = document.createElement('canvas'); layer.width = level.pictureWidth; layer.height = Math.round(LH * PX); lctx = layer.getContext('2d');
     holes = document.createElement('canvas'); holes.width = layer.width; holes.height = layer.height; hctx = holes.getContext('2d');
     scratch = document.createElement('canvas'); scratch.width = LW; scratch.height = LH; sctx = scratch.getContext('2d', {willReadFrequently: true});
-    // the level picture at one sample per unit, softened: the colour of the ground a hole is cut into
-    const mc = document.createElement('canvas'); mc.width = LW; mc.height = LH; const mx = mc.getContext('2d', {willReadFrequently: true});
-    mx.imageSmoothingQuality = 'high'; mx.drawImage(got.sample ?? IMG.start, 0, 0, LW, LH); IMG.soft = soften(mx.getImageData(0, 0, LW, LH).data, LW, LH, 3);
-    mc.width = mc.height = 0;
+    IMG.soft = sampleOf(IMG.start);
+  }
+  // the level's pictures take the stand-in's place. Only ever before play, when nothing has been dug or built
+  function putPictures(p, hole) {
+    Object.assign(IMG, {start: p.start, lem: p.lem, door: p.door, built: p.built ?? null});
+    burrow = p.hole ? {meta: hole, pic: p.hole} : null;
+    if (layer.width !== p.start.naturalWidth || layer.height !== p.start.naturalHeight) { layer.width = holes.width = p.start.naturalWidth; layer.height = holes.height = p.start.naturalHeight; }
+    IMG.soft = sampleOf(p.start) ?? IMG.soft;
   }
 
   // A name that does not fit on one line between the two arrows is wrapped, so that it can be read whole
@@ -1250,10 +1326,38 @@ export function startGame(levelName, opts = {}) {
   // C1: the other eight sheets, fetched once, after the first level can be played, so that nothing waits for them. Each is decoded
   // before it is used, so its first frame does not stall the game. One that cannot be had leaves its lemmings in the first coat.
   function loadCoats() {
-    for (let n = 2; n <= 9; n++) load('assets/lem_' + n + '.webp').then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
+    for (let n = 2; n <= 9; n++) fetchFile('assets/lem_' + n + '.webp').done.then((im) => im.decode().catch(() => {}).then(() => { sheets[n] = im; })).catch(() => {});
   }
 
-  // Load a level and show its start card. If another is asked for while this one loads, this one is dropped.
+  // The level on screen can be played: now, and not before, the things nothing waits for are asked for, the next level's pictures among them
+  function playable(mine) {
+    fetchFile('assets/puff.webp').done.then((im) => { IMG.puff = im; }, () => {});
+    if (!coatsAsked) { coatsAsked = true; loadCoats(); }
+    const here = wanted, next = names[names.indexOf(here) + 1];
+    // only this level's pictures and the next one's are held on to; the others are in the browser's cache
+    for (const src of files.keys()) if (src.startsWith('levels/') && ![here, next].some((n) => n && src.startsWith('levels/' + n + '/'))) files.delete(src);
+    if (!next) return;
+    loading.next = 'coming';
+    Promise.all([levelOf(next), readBurrow()]).then(([lv, hole]) => bring(picturesOf(next, lv, hole)).done)
+      .then(() => { if (mine === loads) loading.next = 'here'; }, () => { if (mine === loads) loading.next = 'failed'; });
+  }
+
+  // wait for the pictures of the level on screen (or ask again for those that failed), then put them on it
+  async function arrive(mine) {
+    let p;
+    try { p = await bring(current.want).done; } catch {
+      if (mine !== loads) return;
+      loading.level = 'failed'; aim(0); paint();
+      return;
+    }
+    if (mine !== loads) return;
+    putPictures(p, current.hole); loading.level = 'here';
+    hud(); aim(0); paint();
+    playable(mine);
+  }
+
+  // Load a level and show its start card: over its picture if that is here, else over the stand-in until it comes. If another level is
+  // asked for while this one loads, this one is dropped.
   async function open(name) {
     const mine = ++loads;
     wanted = name;
@@ -1262,7 +1366,15 @@ export function startGame(levelName, opts = {}) {
     try {
       const got = await read(name);
       if (mine !== loads) return;
+      const want = picturesOf(name, got.level, got.hole), pics = bring(want);
+      if (FILM) await pics.done;                        // film mode records the demo: it waits for everything
+      else pics.done.catch(() => {});                   // arrive() answers for it
+      if (mine !== loads) return;
+      current = {want, hole: got.hole};
       setUp(got);
+      const here = FILM || pics.here;
+      if (here) putPictures(pics.got(), got.hole);
+      Object.assign(loading, {level: here ? 'here' : 'coming', next: null});
       letGo(); $('fail').style.display = 'none';
       for (const k of Object.keys(G)) delete G[k];
       // film mode records the demo, so it starts there
@@ -1277,11 +1389,11 @@ export function startGame(levelName, opts = {}) {
     if (!running) {
       running = true;
       if (FILM) window.__film = (dt) => { tick(dt); };
-      else { if (QA) { window.__qaStep = qaStep; window.__showMe = () => { reset('auto'); }; } requestAnimationFrame(frame); }       // A2: nothing a player can tap starts the demo
+      else { if (QA) { window.__qaStep = qaStep; window.__showMe = () => reset('auto') !== false; } requestAnimationFrame(frame); }       // A2: nothing a player can tap starts the demo
     }
     aim(0); paint();
     UI.loading.style.display = 'none';
-    if (!coatsAsked) { coatsAsked = true; loadCoats(); }
+    if (loading.level === 'here') playable(mine); else arrive(mine);
   }
   // T3: the only thing that moves time with ?qa=1
   function qaStep(seconds) {

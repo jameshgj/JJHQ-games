@@ -2,7 +2,7 @@
 //   node tools/pack.mjs <out folder> [level names]
 //   node tools/pack.mjs /home/claude/work/out/preview            (all ten, in the page's order)
 // The folder gets one index.html (the code, and each level's level.json, collision map and solution, as one classic script) with the
-// picture files beside it. It needs esbuild, found in a node_modules above this folder: npm install --no-save esbuild
+// picture files beside it, which the page fetches as each level is opened: no level picture is inside index.html. It needs esbuild, found in a node_modules above this folder: npm install --no-save esbuild
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -66,7 +66,7 @@ const entry = [
 }`,
   'const names = ' + JSON.stringify(names) + ';',
   'const data = {',
-  ...names.map((n, k) => `${JSON.stringify(n)}: {level: ${JSON.stringify(JSON.parse(read('levels', n, 'level.json')))}, cells: cells("${squeeze(read('levels', n, 'mask.bin'))}"), script: s${k}, sample: "data:image/jpeg;base64,${read('levels', n, pictures[n][0][0]).toString('base64')}"},`),
+  ...names.map((n, k) => `${JSON.stringify(n)}: {level: ${JSON.stringify(JSON.parse(read('levels', n, 'level.json')))}, cells: cells("${squeeze(read('levels', n, 'mask.bin'))}"), script: s${k}},`),
   '};',
   // which level: level=name anywhere in the address, as on the served page; else the first
   'const asked = /[?&#]level=([\\w-]+)(?=$|[?&#])/.exec(location.href);',

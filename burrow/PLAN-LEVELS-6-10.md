@@ -335,3 +335,13 @@ worker owns.
 - 10:22, the Opus check (round 2) has its first finding, to wait for in full: Level 9, a first Build at x 234.0 to 234.9
   leaves a 1-unit gap before the far ice step and the whole band drowns though the bridge looks whole (cure it suggests:
   an ice toe at x 270 to 276).
+- 10:31, PAGE STEP 4d DONE (loading; the page builder; `out/p25/d/`, pack `out/preview_ten_d` of 10:29). No picture is
+  inside `index.html` any more (218 KB, about 70 KB gzipped); a level's pictures are fetched when it is opened, the next
+  level's behind the game; one loader (`fetchFile`, `bring`) for every picture. Time to playable on fast 3G, median of
+  three, before -> after: Level 1 fresh 29.7 -> 6.3 s (the aim of under 6 is missed by the weight of Dig Down's 751 KB
+  picture: to be met by the 400 KB pictures), Level 6 fresh 27.3 -> 3.9 s, a second visit 0.80 -> 0.37 s; the start card
+  shows at about 1 s. A failed picture is tried once more, then the card says so with "Try again". Its checks: 21 of 21
+  on failure, next level, address, service worker and from disk; the 4c checks 273 of 273 with the loading wait; the
+  packed check 62 ok. For tests: wait for `G.loading.level === 'here'` before playing. For a release: the site's worker
+  serves pictures cache-first, so its cache name must change whenever a level's picture changes. Not tried: the real
+  private page (the coordinator checks it in the viewer), a real phone.
