@@ -502,7 +502,7 @@ function create(canvas,opt){
   const quadB=buf(new Float32Array([-1,-1,1,-1,-1,1,1,1])),triB=buf(new Float32Array([-1,-1,3,-1,-1,3]));
   const vao=(b)=>{const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);return v;};
   const quadVAO=vao(quadB),triVAO=vao(triB);
-  const GX=opt.gx||128,GY=opt.gy||340;
+  const GX=opt.gx||420,GY=opt.gy||340;
   const BX=48,BY=120,fan=(GX,GY)=>{const v=new Float32Array((GX+1)*(GY+1)*2);let k=0;for(let j=0;j<=GY;j++)for(let i=0;i<=GX;i++){v[k++]=i/GX;v[k++]=j/GY;}
     const ix=new Uint32Array(GX*GY*6);k=0;for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const a=j*(GX+1)+i,b=a+1,c=a+GX+1,d=c+1;ix[k++]=a;ix[k++]=b;ix[k++]=c;ix[k++]=b;ix[k++]=d;ix[k++]=c;}
     const va=vao(buf(v));buf(ix,gl.ELEMENT_ARRAY_BUFFER);return va;},gridVAO=fan(GX,GY),gridBack=fan(BX,BY);                       // the ground's fan of rays and rings, and a coarser one for the rear view
@@ -680,7 +680,7 @@ function create(canvas,opt){
   // which blocks are worth drawing from here: ahead of the camera, roughly inside the view, and bigger than three pixels.  Looked up again every 14 m, not every frame
   function rockPick(cs,P){ if(P.at&&Math.abs(cs-P.at[0])<14&&Math.abs(cam.x-P.at[1])<9&&Math.abs(cam.h-P.at[2])<30&&Math.abs(cam.yaw-P.at[3])<.04)return;P.at=[cs,cam.x,cam.h,cam.yaw];
     const px=cam.H/2/cam.tan[1],side=(P===RK?cam.tan[0]:R2.reach)*1.5+.10,far=P===RK?1700:R2.far,[sy,cy]=cam.head,from=cy>.5?-60:-far,to=cy<-.5?60:far,out=[],L=RK.list;let lo=0,hi=L.length;while(lo<hi){const m=lo+hi>>1;if(L[m].s<cs+from)lo=m+1;else hi=m;}      // the list is sorted along the strip, and no block is 60 m across
-    for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-o.size-2||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(y+30)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
+    for(let i=lo;i<L.length;i++){ const o=L[i];if(o.s-cs>to)break;const dx=o.x-cam.x,y=(o.s-cs)*cy+dx*sy,w=dx*cy-(o.s-cs)*sy;if(y<-200||y>far)continue;const d=Math.max(1,Math.hypot(y,o.z-cam.h)-14);if(o.size*px<d*3.2||Math.abs(w)>(Math.abs(y)+170)*side+26+o.size)continue;      // y: how far off along the way the camera looks, w: how far to the side of that
       {const q=o.size*px/d;o.lod=q>90?0:q>28?1:2;}out.push(o); }
     const q=rockRuns(out,o=>o.lod);P.see=q.runs;P.picked=out;P.n=out.length;if(!P.buf)P.buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,P.buf);gl.bufferData(gl.ARRAY_BUFFER,rockData(q.rows),gl.DYNAMIC_DRAW); }
   // the Sun's view of them: from just behind the camera to about 360 m ahead
