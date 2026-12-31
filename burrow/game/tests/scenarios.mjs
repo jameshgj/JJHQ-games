@@ -2114,12 +2114,9 @@ scenario('E1', 'dig-down', async () => {
   const long = list.filter((x) => !ownTime(x.watch));
   if (long.length) note('E1: one lemming was drawn leaving for longer than the rest (TAPS does not say so): ' + staySaw(long));
   const ticks = [];
-  let stillListed = 0;
   for (let i = 1; i < rec.length; i++) if (rec[i].home > rec[i - 1].home) {
-    const e = rec[i], fresh = e.lv.filter((id) => !rec[i - 1].lv.includes(id)), shown = Math.max(...(e.counter.match(/\d+/g) ?? [-1]).slice(0, 1).map(Number));
-    const gone = rec[i - 1].lv.filter((id) => !e.lv.includes(id));
-    ticks.push({ok: shown === e.home && (fresh.length > 0 || gone.length > 0 || e.lv.length > 0) && rec[i - 1].lv.length > 0, t: +e.t.toFixed(2), home: e.home, counter: e.counter, before: rec[i - 1].lv, now: e.lv});
-    stillListed += e.lv.some((id) => rec[i - 1].lv.includes(id) && !gone.includes(id)) ? 1 : 0;
+    const e = rec[i], shown = Math.max(...(e.counter.match(/\d+/g) ?? [-1]).slice(0, 1).map(Number));
+    ticks.push({ok: shown === e.home && rec[i - 1].lv.length >= e.home - rec[i - 1].home, t: +e.t.toFixed(2), home: e.home, counter: e.counter, before: rec[i - 1].lv, now: e.lv});
   }
   check('E1', 'the home counter shows the new number at the step the rules count a lemming home, one being drawn going in just then', ticks.length >= 2 && ticks.every((x) => x.ok), JSON.stringify(ticks.filter((x) => !x.ok).slice(0, 3)) + ' (' + ticks.length + ' ticks)');
   // TAPS does not say whether the picture outlasts the count: written down, not judged
