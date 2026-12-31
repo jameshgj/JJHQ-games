@@ -1216,7 +1216,7 @@ function hudMirror(x,k,font,ls){ const m=S.mirror;if(!m)return;const e=RV.e,hot=
 const wingCuts=()=>E.setCuts('ship',{L:x=>x<-3.5,R:x=>x>3.5,LR:x=>Math.abs(x)>3.5});
 function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
   const t=G.top;                                        // from above the pair lies close together on the picture: a little wider and much less bright, or the two glows join into one white block
-  for(const b of G.sh){ const f=clamp((b.far-b.r)/40,0,1),L=Math.min(26,b.r),w=b.d>1?1.4:1,x=b.x-b.ux*L,y=b.y-b.uy*L,z=b.z-b.uz*L;E.rib(x,y,z,b.x,b.y,b.z,(t?.55:.42)*w,2,.10,.55,1,(t?.75:1.4)*f);E.rib(x,y,z,b.x,b.y,b.z,(t?.2:.11)*w,2,.75,.95,1,(t?1.3:8)*f); } }
+  for(const b of G.sh){ const f=clamp((b.far-b.r)/40,0,1),L=Math.min(26,b.r),w=b.d>1?1.4:1,x=b.x-b.ux*L,y=b.y-b.uy*L,z=b.z-b.uz*L;E.rib(x,y,z,b.x,b.y,b.z,(t?.6:.42)*w,2,.10,.55,1,(t?.3:1.4)*f);E.rib(x,y,z,b.x,b.y,b.z,(t?.24:.11)*w,2,t?.85:.75,t?.97:.95,1,(t?.55:8)*f); } }
 
 // ------------------------------------------------------------------ the version seen from above (game/TOPDOWN.md).  The plain page starts it; #chase starts the chase game
 // The camera looks down the canyon from above and behind the home point: a spot over the canyon's middle, TOP.high m over the floor, that runs along at the level's speed.  The ship flies at that one height.
@@ -1306,16 +1306,18 @@ function hudTop(x,k,font,ink,ls){ const h=G.hero,s=TS(),bot=H-22*k;
   // the aim line: on the ground ahead, under the bolts' way, as far as they would get
   if(h.alive){ const a=G.tc.yaw*.0174533,ux=Math.sin(a),uy=Math.cos(a),nose=camPt(h.x+ux*7,h.y+uy*7,h.z).Y-12*k;let on=false;x.shadowColor='transparent';x.beginPath();
     for(let d=8;d<=TOP.reach;d+=d<150?5:20){ const px=h.x+ux*d,py=h.y+uy*d,g=floorH(px,s+py);if(g>topZ(py))break;const q=camPt(px,py,g+.2);if(q.Y>nose)continue;on?x.lineTo(q.X,q.Y):x.moveTo(q.X,q.Y);on=true; }
-    if(on){x.strokeStyle='rgba(20,40,60,.30)';x.lineWidth=3*k;x.stroke();x.strokeStyle='rgba(150,215,255,.42)';x.lineWidth=1.2*k;x.stroke();} x.shadowColor='rgba(0,0,0,.6)'; }
+    if(on){x.strokeStyle='rgba(70,165,255,.55)';x.lineWidth=1.5*k;x.setLineDash([11*k,8*k]);x.stroke();x.setLineDash([]);} x.shadowColor='rgba(0,0,0,.6)'; }
   // what broke, and what broke it: above the fight
   if(G.dmg){ const d=G.dmg,al=clamp(Math.min(d.t*8,h.alive?(3.2-d.t)*2:1),0,1),by=Math.min(96*k,H*.2-50*k),tight=by<62,bw=Math.min(300*k,tight?W-72:W-24),cx=tight?(W-64)/2:W/2,col=PCOL[d.st][0];
     const fit=(t,w,px)=>{do{x.font=font(w,px);}while(x.measureText(t).width>bw-10&&(px-=.5)>8);};
     x.globalAlpha=al;x.shadowColor='transparent';x.fillStyle='rgba(8,8,10,.72)';x.fillRect(cx-bw/2,by,bw,46*k);x.fillStyle=col;x.fillRect(cx-bw/2,by,bw,2.5*k);
     x.textAlign='center';ls(1.4);fit(d.head,800,16);x.fillText(d.head,cx,by+21*k);x.fillStyle=ink(.94);ls(.2);fit(d.why,500,12);x.fillText(d.why,cx,by+38*k);x.globalAlpha=1;x.shadowColor='rgba(0,0,0,.6)'; }
-  x.textAlign='left';x.fillStyle=ink(.62);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
+  // dark plates, so that the rows and the hull picture read over pale ground
+  x.shadowColor='transparent';x.fillStyle='rgba(8,10,16,.42)';x.fillRect(10*k,bot-63*k,118*k,64*k);x.beginPath();x.arc(W-40*k,H-60*k,29*k,0,6.2832);x.fill();x.shadowColor='rgba(0,0,0,.6)';
+  x.textAlign='left';x.fillStyle=ink(.80);x.font=font(600,9.5);ls(1.6);x.fillText('SHIELD',18*k,bot-16*k);
   for(let i=0;i<G.shieldMax;i++){ x.fillStyle=i<G.shield?'rgba(110,200,255,.98)':ink(.20);x.fillRect(18*k+i*17*k,bot-10*k,13*k,6*k); }
-  x.fillStyle=ink(.62);x.fillText('POWER',18*k,bot-32*k);for(let i=0;i<4;i++){ x.fillStyle=i<G.pow?'rgba(255,205,70,.98)':ink(.22);x.fillRect(64*k+i*9*k,bot-39*k,6*k,7*k); }
-  x.fillStyle=ink(.62);x.fillText('HULL',18*k,bot-48*k);for(let i=0;i<G.hullMax;i++){ x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':G.hull<G.hullMax?'rgba(255,190,70,.98)':ink(.94)):ink(.22);x.fillRect(64*k+i*14*k,bot-56*k,11*k,8*k); }
+  x.fillStyle=ink(.80);x.fillText('POWER',18*k,bot-32*k);for(let i=0;i<4;i++){ x.fillStyle=i<G.pow?'rgba(255,205,70,.98)':ink(.22);x.fillRect(64*k+i*9*k,bot-39*k,6*k,7*k); }
+  x.fillStyle=ink(.80);x.fillText('HULL',18*k,bot-48*k);for(let i=0;i<G.hullMax;i++){ x.fillStyle=i<G.hull?(G.hull<=1?'rgba(255,110,90,.98)':G.hull<G.hullMax?'rgba(255,190,70,.98)':ink(.94)):ink(.22);x.fillRect(64*k+i*14*k,bot-56*k,11*k,8*k); }
   // the hull picture, low on the right
   { const cx=W-40*k,cy=H-60*k,u=3.4*k;x.shadowColor='transparent';
     for(const key of ['H','E','L','R']){ const st=G.parts[key],since=G.t-G.partT[key],on=since<2&&((since*7)|0)%2===0;x.beginPath();PIC[key].forEach((p,i)=>{const a=cx+p[0]*u,b=cy-p[1]*u;i?x.lineTo(a,b):x.moveTo(a,b);});x.closePath();
