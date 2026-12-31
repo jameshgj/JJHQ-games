@@ -92,7 +92,7 @@ What the player gets:
   5. 34 to 36 s: a rest, in a bend.
   6. 36 to 50 s, combinations: flights that overlap, two overtakes, a pincer of two passes from the walls, and single-file snakes in the narrow part.
   7. 50 to 55 s: a breather, with a REPAIR.
-  8. Then the skull, with the camera easing down to face it, in its three phases as built. The level ends when the skull breaks or the ship is lost. Not in the first battle build: the skull lives in the 28 Dec plane game (its own small world and sprite ships), which this version is not built on, so it needs a job of its own. Until then the level runs out and ends at 63 s with an end panel.
+  8. Then the skull, with the camera easing down to face it, in its three phases as built. The level ends when the skull breaks or the ship is lost. The skull lives in the 28 Dec plane game (its own small world and sprite ships), which this version is not built on, so the level hands over to that game's skull fight through a cut that reads as flying out of the canyon; score, hull, shield, power and the tally carry over, and both endings come back to this version's cards. How: `briefs/skull.md`, a job of its own (queued 31 Dec, 13:45). Until it is joined in, the level runs out and ends at 63 s with an end card.
 
 How hard, measured with the scripted thumbs over six seeds, as round 5 was:
 
