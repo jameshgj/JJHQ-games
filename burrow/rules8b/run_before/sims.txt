@@ -1,0 +1,10 @@
+dig-down {"home":10,"lost":0,"out":0,"time":78.809,"over":true,"passed":true}
+stand-guard {"home":10,"lost":0,"out":0,"time":70.366,"over":true,"passed":true}
+soft-landing {"home":10,"lost":0,"out":0,"time":50.292,"over":true,"passed":true}
+turn-back {"home":10,"lost":0,"out":0,"time":58.182,"over":true,"passed":true}
+level1 {"home":10,"lost":0,"out":0,"time":87.947,"over":true,"passed":true}
+up-and-over {"home":10,"lost":0,"out":0,"time":34.609,"over":true,"passed":true}
+hold-the-line {"home":10,"lost":0,"out":0,"time":44.753,"over":true,"passed":true}
+two-ways-down {"home":10,"lost":0,"out":0,"time":83.909,"over":true,"passed":true}
+long-way-round {"home":10,"lost":0,"out":0,"time":79.829,"over":true,"passed":true}
+home-before-dark {"home":10,"lost":0,"out":0,"time":97.552,"over":true,"passed":true}

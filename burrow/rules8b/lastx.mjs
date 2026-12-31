@@ -1,0 +1,2 @@
+import {R,load,make,DT} from '/home/claude/work/out/check4/lib.mjs';
+for(const n of ['hold-the-line','long-way-round','up-and-over','home-before-dark']){const L=load(n);const s=make(L);while(!s.lems[0])R.step(s,DT);const b=s.lems[0];let last=b.x,y=b.y;while(s.time<60&&b.state==='walk'&&b.dir===s.level.spawn.dir){last=b.x;y=b.y;R.step(s,DT);}console.log(n,'first walker stands last at x',last.toFixed(2),'y',y,'then',b.state,'dir',b.dir);}

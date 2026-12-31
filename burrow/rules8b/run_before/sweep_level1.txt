@@ -1,0 +1,191 @@
+level1: need 8 of 10, jobs guard 2, dig 2, tunnel 1, slant 1, glide 10, build 2; the demo: all (10 home)
+
+g0 (glide): 165 tries
+  right  x -11-75   y 172..157  all
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-353   y 296..280  all
+  left   x 34-310   y 281..299  refused: It already has a glider.
+  left   x 315-354  y 298..278  all
+  total: refused 72, all 93
+
+g1 (glide): 175 tries
+  right  x 74-75    y 157       all
+  right  x 65-75    y 161..157  early demo could not go on 0 home
+  right  x 56-56    y 164       early demo could not go on 0 home
+  right  x -11-65   y 172..161  demo could not go on 0 home
+  right  x 5-16     y 173       early demo could not go on 0 home
+  right  x 25-30    y 173..172  early demo could not go on 0 home
+  right  x 31-70    y 277..297  all
+  right  x 79-353   y 296..280  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  left   x 34-310   y 281..299  all
+  left   x 315-354  y 298..278  refused: It already has a glider.
+  total: all 74, refused 70, demo could not go on 31
+
+g2 (glide): 183 tries
+  right  x 61-75    y 163..157  all
+  right  x 56-75    y 164..157  early demo could not go on 0 home
+  right  x -11-55   y 172..164  demo could not go on 0 home
+  right  x -10--10  y 172       early demo could not go on 0 home
+  right  x 5-5      y 173       early demo could not go on 0 home
+  right  x 25-36    y 173..170  early demo could not go on 0 home
+  right  x 16-16    y 174..173  early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-353   y 296..280  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 80-91    y 296..299  early refused: It already has a glider.
+  right  x 100-100  y 301       early refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 146, demo could not go on 32, all 5
+
+g3 (glide): 188 tries
+  right  x 74-75    y 158..157  all
+  right  x 60-75    y 163..157  early demo could not go on 0 home
+  right  x -11-65   y 172..161  demo could not go on 0 home
+  right  x -5-1     y 172..171  early demo could not go on 0 home
+  right  x 10-40    y 174..168  early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-130   y 296..301  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 91-91    y 299       early refused: It already has a glider.
+  right  x 115-126  y 300..301  early refused: It already has a glider.
+  right  x 106-106  y 301       early refused: It already has a glider.
+  right  x 135-135  y 303       early refused: It already has a glider.
+  right  x 140-353  y 303..280  refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 148, demo could not go on 38, all 2
+
+g4 (glide): 191 tries
+  right  x 61-76    y 163..157  all
+  right  x 50-75    y 165..157  early demo could not go on 0 home
+  right  x 1-1      y 171       early demo could not go on 0 home
+  right  x -11--11  y 172       early demo could not go on 0 home
+  right  x -10-55   y 172..164  demo could not go on 0 home
+  right  x 10-25    y 174..173  early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-353   y 296..280  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 91-91    y 299       early refused: It already has a glider.
+  right  x 100-106  y 301       early refused: It already has a glider.
+  right  x 120-130  y 301       early refused: It already has a glider.
+  right  x 150-165  y 304..306  early refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 152, demo could not go on 34, all 5
+
+g5 (glide): 194 tries
+  right  x 60-75    y 163..157  early demo could not go on 0 home
+  right  x 62-75    y 163..157  all
+  right  x 40-50    y 168..165  early demo could not go on 0 home
+  right  x 1-1      y 171       early demo could not go on 0 home
+  right  x -11-56   y 172..164  demo could not go on 0 home
+  right  x -10--10  y 172       early demo could not go on 0 home
+  right  x 30-30    y 172       early demo could not go on 0 home
+  right  x 10-21    y 174       early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-195   y 296..309  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 95-95    y 300       early refused: It already has a glider.
+  right  x 106-120  y 301       early refused: It already has a glider.
+  right  x 130-135  y 301..303  early refused: It already has a glider.
+  right  x 146-150  y 303..304  early refused: It already has a glider.
+  right  x 170-170  y 304       early refused: It already has a glider.
+  right  x 185-185  y 307       early refused: It already has a glider.
+  right  x 196-200  y 309..312  early refused: It already has a glider.
+  right  x 204-353  y 312..280  refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 155, demo could not go on 34, all 5
+
+g6 (glide): 194 tries
+  right  x 74-75    y 157       all
+  right  x 56-75    y 164..157  early demo could not go on 0 home
+  right  x 45-45    y 167       early demo could not go on 0 home
+  right  x 35-65    y 171..161  demo could not go on 0 home
+  right  x -11-25   y 172..173  demo could not go on 0 home
+  right  x 5-30     y 173..172  early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-221   y 296..312  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 80-80    y 296       early refused: It already has a glider.
+  right  x 115-115  y 300       early refused: It already has a glider.
+  right  x 126-130  y 301       early refused: It already has a glider.
+  right  x 141-141  y 303       early refused: It already has a glider.
+  right  x 150-150  y 304       early refused: It already has a glider.
+  right  x 168-168  y 305       early refused: It already has a glider.
+  right  x 190-200  y 307..312  early refused: It already has a glider.
+  right  x 240-240  y 307       early refused: It already has a glider.
+  right  x 210-231  y 309..312  early refused: It already has a glider.
+  right  x 230-353  y 312..280  refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 158, demo could not go on 34, all 2
+
+g7 (glide): 200 tries
+  right  x 62-75    y 162..157  all
+  right  x 56-75    y 164..157  early demo could not go on 0 home
+  right  x 40-45    y 168..167  early demo could not go on 0 home
+  right  x 1-22     y 171..173  early demo could not go on 0 home
+  right  x -11--10  y 172       early demo could not go on 0 home
+  right  x -8-55    y 172..164  demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-135   y 296..303  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 91-91    y 299       early refused: It already has a glider.
+  right  x 100-100  y 301       early refused: It already has a glider.
+  right  x 120-130  y 301       early refused: It already has a glider.
+  right  x 141-141  y 303       early refused: It already has a glider.
+  right  x 144-353  y 303..280  refused: It already has a glider.
+  right  x 150-150  y 304       early refused: It already has a glider.
+  right  x 255-255  y 304       early refused: It already has a glider.
+  right  x 266-266  y 304       early refused: It already has a glider.
+  right  x 181-185  y 305..307  early refused: It already has a glider.
+  right  x 161-165  y 306       early refused: It already has a glider.
+  right  x 240-240  y 307       early refused: It already has a glider.
+  right  x 196-196  y 309       early refused: It already has a glider.
+  right  x 205-220  y 311..312  early refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 161, demo could not go on 34, all 5
+
+g8 (glide): 196 tries
+  right  x 74-76    y 158..157  all
+  right  x 71-75    y 159..157  early demo could not go on 0 home
+  right  x 60-60    y 163       early demo could not go on 0 home
+  right  x 33-65    y 171..161  demo could not go on 0 home
+  right  x -11-30   y 172       early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-290   y 296..301  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 85-95    y 298..300  early refused: It already has a glider.
+  right  x 295-295  y 300       early refused: It already has a glider.
+  right  x 299-353  y 300..280  refused: It already has a glider.
+  right  x 106-126  y 301       early refused: It already has a glider.
+  right  x 141-141  y 303       early refused: It already has a glider.
+  right  x 280-286  y 303..302  early refused: It already has a glider.
+  right  x 260-266  y 304       early refused: It already has a glider.
+  right  x 181-185  y 305..307  early refused: It already has a glider.
+  right  x 196-205  y 309..311  early refused: It already has a glider.
+  right  x 216-220  y 310..312  early refused: It already has a glider.
+  right  x 231-245  y 312..305  early refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 168, demo could not go on 26, all 2
+
+g9 (glide): 203 tries
+  right  x 61-75    y 163..157  all
+  right  x -11-75   y 172..157  early demo could not go on 0 home
+  right  x 31-70    y 277..297  refused: It already has a glider.
+  right  x 79-265   y 296..304  refused: It already has a glider.
+  right  x 79-79    y 296       early demo could not go on 0 home
+  right  x 80-85    y 296..298  early refused: It already has a glider.
+  right  x 321-330  y 297..295  early refused: It already has a glider.
+  right  x 306-306  y 300       early refused: It already has a glider.
+  right  x 100-110  y 301..300  early refused: It already has a glider.
+  right  x 120-126  y 301       early refused: It already has a glider.
+  right  x 135-141  y 303       early refused: It already has a glider.
+  right  x 275-353  y 303..280  refused: It already has a glider.
+  right  x 280-286  y 303..302  early refused: It already has a glider.
+  right  x 181-185  y 305..307  early refused: It already has a glider.
+  right  x 161-165  y 306       early refused: It already has a glider.
+  right  x 240-271  y 307..304  early refused: It already has a glider.
+  right  x 196-200  y 309..312  early refused: It already has a glider.
+  right  x 210-220  y 309..312  early refused: It already has a glider.
+  right  x 231-231  y 312       early refused: It already has a glider.
+  left   x 34-354   y 281..278  refused: It already has a glider.
+  total: refused 174, demo could not go on 24, all 5

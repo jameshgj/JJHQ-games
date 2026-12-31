@@ -1,20 +1,30 @@
 # Critter Escape: rules 8b (four small things in one pass)
 NOT READY
-Work in hand: started 31 Dec 2026, 13:02 Pacific, by the hourly queue chat (queue row R8b). Nothing to merge yet.
+Work in hand: started 31 Dec 2026, 13:02 Pacific, by the hourly queue chat (queue row R8b). All four faults are reproduced and their
+causes found; two Sonnet helpers are building the cures from `burrow/rules8b/BRIEF-A-tunnel.md` and `BRIEF-B-brink.md`.
 
 ## Done
 - Queue row R8b marked `taken` on `studio` (that one line; nothing else pushed there).
 - Setup `bash toolkit/setup.sh --no-blender --no-assets`: READY in 43 s (rules_fair 480 passed, 0 failed; check_packed
   62 checks, 0 failed).
-- Branch `work/critter-escape-rules-8b` made from `studio` at b7031c4.
 - `work/critter-escape-rules-8` read: it holds only a handoff note, so there is nothing to build on.
+- "Before" numbers on an untouched copy (`burrow/rules8b/run_before/`): rules_fair 480; ten sims, ten home each; the stair cells of
+  every demo hashed; the five sweeps are running.
+- The causes:
+  1. The Tunnel on a stair (table: 26 right, 161 refused, 14 slivers of 201, as the checker had it). The builder stops when its next
+     piece has no room, so a stair that ends against a wall nearly always stops short of it by a crack of 1 to 10 units. The
+     rules see a drop there and say "No wall ahead to tunnel."
+  2. Fuzz game 5900532 is real and is the same root as the 14 slivers: `tunnel()` looks for a floor in one place, ten units under
+     the feet. Under a stair (5 thick) that is air, so a tunnel begun on a stair ends after one step; the next lemming's at the
+     same place removes nothing at all.
+  3. The fuzz check (game 1700358, still failing on today's level) charges a cut to every digger near by.
+  4. The stair begun at the brink: Level 7 from x 356.0, Level 9 from x 239.0 (1 home), one or two empty columns at its foot.
 
 ## Not done
-- All four changes (1 the Tunnel on a stair; 2 a Tunnel spent for nothing, fuzz game 5900532; 3 the fuzz check's
-  bookkeeping, game 1700358; 4 a stair begun at the brink) and the proofs after them.
+- The four changes themselves, each its own commit with its checks, and the one set of proofs after them; the Opus check.
 
 ## Checked (what, how, by whom, the numbers)
-Nothing yet.
+Nothing of the changes yet.
 
 ## Not checked
 Everything.
@@ -32,3 +42,5 @@ None.
 - The repository was attached to this run already (the add_repo tool is not offered here); clone and push work, so I went on.
 - My commits carry the co-author line but no link to this chat: the repository is public and the task says no private link
   ever goes into it.
+- Note for whoever uses `check4/fine.mjs`: it never ends if its last x is past the place where the walker drowns (357.9 on Level 7,
+  240.9 on Level 9).
