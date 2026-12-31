@@ -1,5 +1,6 @@
 # Critter Escape: the path-traced picture of Level 6 (`up-and-over`)
-NOT READY: work in progress. Setup is done and READY; the render has not started yet.
+NOT READY: work in progress. The picture is rendered and measured and is on this branch; my look is done; the look by a
+helper that did not make it, and the sheet, are still to come.
 
 ## Setup on this machine (first run of `toolkit/setup.sh` with Blender on a new machine)
 One run, from a fresh clone of `studio` at `811ee12`, on 31 Dec 2026: `bash toolkit/setup.sh` (with Blender and assets).
@@ -31,26 +32,17 @@ What the machine had and what setup fetched:
 - One warning in the lemming frame's log, harmless: `CUEW initialization failed` (Cycles looks for a graphics chip, finds
   none and renders on the processor).
 
-## Done
-- Clone, setup, branch.
+## Done (so far)
+- Rendered twice (about 17 minutes each on two cores). Picture A is as `tools/render_level.py` renders it. Picture B is the same
+  with one change: inside the cave the sun's own light is kept off the walls and left on the floor. B is what is in the level
+  folder on this branch. Why: in A the low sun lights the lower back wall of the cave and the white patch reads as a bank of
+  snow standing in the cave (ground where there is none). A and B do not differ outside the cave (measured).
+- `start.jpg` 1075 by 2329, progressive, quality 82, 388,447 bytes. `door.webp` 430 by 214, 5,696 bytes. `level.json`: only
+  `wayIn`, `doorPicture`, `doorway` added.
+- Misalignment 1.80 level units at worst (limit 3). `sim.mjs`: ten home, same line as before. Packed page: 62 checks, 0 failed.
 
 ## Not done
-- The render, the measurements, the looks, the sheet.
-
-## Checked (what, how, by whom, the numbers)
-- Setup's own self-test, above.
-
-## Not checked
-- Everything else.
-
-## For the lead (what to merge: the files; anything to look at by eye, with paths)
-- Nothing yet.
-
-## For James (only what truly needs his decision; the lead asks him once)
-- Nothing.
-
-## Tools added
-- None.
+- The look by a second helper. The sheet. The final note.
 
 ## Decisions I made and why
 - The `add_repo` tool is not in this chat's tools. The repository was already attached to the scheduled task, so I cloned
