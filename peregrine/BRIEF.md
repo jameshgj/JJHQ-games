@@ -56,13 +56,14 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 1. Running since 30 Dec, 18:15, on James's yes ("Get this polished"): clear the play area. The mirror a quarter of the width in a top corner; a small number at a kill and chain bonuses beside the score; banners in one band below the top row; rule A5 in `game/TOUCH.md`. A Sonnet builder (branch peregrine-r6, output in the cloud machine's `work/out/r6/`), then an Opus check, the game chat's look at four sizes, the suite on the Mac, the page. Asked of James at 18:15, with an estimate of 500,000 helper tokens and two to three hours: danger and punch next (STATUS, 18:08)?
 2. Small, on his yes with the next job: the tester's F2 and P7 limits looked at by a second pair of eyes; a guard for the old canyon or its removal.
-3. Then, as before, each after an estimate and his yes: the rock's third pass; power-ups after a mock-up (lock-on missiles first); Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); the skull in 3D and other enemy kinds; real sound effects; remove the old raised view; preview 1 (James).
+3. The programme James asked for on 30 Dec, 18:22 ("All please, now general game looks ok we need to make it enjoyable"), stage by stage with who builds and checks: `MODEL-PLAN.md`. A: danger, punch, sound effects. B: lock-on missiles and power-ups, after a mock-up board. C: two more enemy kinds, things to thread, the skull in 3D, after a beat sheet and mock-ups. D: colour, after three looks. Its total (about 4 million helper tokens, two to three days) was put to him at 18:30 for his yes.
+4. Still waiting behind that: the rock's third pass; Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); remove the old raised view; preview 1 (James).
 
 Noted for James, not built: a small picture of the locked scout in the HUD (a target camera), so its rolls are seen close up; a SPEED choice (125 or 145 m/s) if 125 still feels slow.
 
 ## Waiting on James
 
-- A yes or another pick for what answers "it still feels a bit dull" (asked 30 Dec, 18:15: danger and punch first, about 500,000 helper tokens).
+- His yes to the whole programme's budget (about 4 million helper tokens; asked 30 Dec, 18:30). Stage A is under way on his earlier yes.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
 - Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
