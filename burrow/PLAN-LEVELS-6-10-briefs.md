@@ -104,3 +104,39 @@ moves it, `window.__demo` is the game state). Pack to `/home/claude/work/out/pre
 `preview_tested24`). `node tests/check_packed.mjs` must still pass on the five old levels. Give me a contact sheet
 `sheet.jpg` of: the level arrows reaching Level 10, the stuck card with G4's words, the badge at both sizes with a wide
 fallback font, and a lost level's end card. Report what changed (function names), each proof, what you did not run.
+
+## Step 5 (Sonnet, medium): the tests brought to 2.5 and ten levels (part 1; the full run is step 7). Folder `/home/claude/work/out/messy/`
+You are the independent tester: checks are written from `TAPS.md` (now 2.5) alone, never from the page's code. The suite:
+`tests/scenarios.mjs`, `tests/messy_taps.mjs`, `tests/lib/messy_*.mjs`, `tests/check_packed.mjs`, `tests/phone_qa.mjs`; how
+it is run: `tests/README.md`, `out/messy/TESTS_READY_24`, and the two verdicts of the last build `out/messy/FINAL_24_DONE`,
+`FINAL_24B_DONE` (they list every command and every mend made to the tests). You may edit only files under `tests/`.
+FIRST, before anything else: start the coat render in the background and leave it running while you work:
+`cd /home/claude/work/out/coats && (setsid nohup nice -n 19 python3 bake.py >> bake.log 2>&1 &)`; it skips frames already
+made and writes its state to `out/coats/PROGRESS.md`. If it is not running when you finish, say so in your report.
+Bring every check to 2.5 (search TAPS.md for "(2.5)" and read the Changes entry for 2.5):
+1. R5: a lost level's end reason gives the final count ("... only 6 home."); the card during play keeps "only 7 left"
+   (`tests/scenarios.mjs` near line 974 expects the old words).
+2. R1 for Build: a Build with no room is refused with "No room to build here." and the count does not drop; a Build that
+   walked to its spot and cannot lay is given back with its line (W1 lists the given-back lines).
+3. S1 with G4: while only guards are left out, the stuck card says G4's words in place of its own and the line is hidden
+   while the card is up (so the two never say the same thing twice).
+4. G5: "×2" never touches the badge's edge, whatever font the phone falls back to (measure it with the web font blocked).
+5. A lemming on its way to a job keeps its mark while a stair is dropping it.
+6. A6: ten levels, "Level 1" to "Level 10" in the order A6 gives; the arrows and the end card's "Next level" reach Level 10
+   and stop there; a level name too long for the top bar wraps and is never cut off (check all ten names at 390x844 and
+   360x640).
+7. For each of the ten levels: "Show me" ends with ten home; the level can be won with ten home by real taps (job button,
+   then the lemming), driven from that level's own `levels/<name>/demo.js`; where `level.burrow` is set the hole is drawn
+   and the lemmings climb out of it (B1), and nobody appears in mid-air.
+8. `tests/check_packed.mjs` knows five levels: make it take the level list from the build, so it checks ten (the page
+   builder's copy `out/p25/check_packed_ten.mjs` shows one way). `tests/messy_taps.mjs`: random play on all ten.
+The build to try your checks on is `/home/claude/work/out/preview_ten` (ten levels; the five new ones still have flat
+stand-in pictures, and two designers are still reshaping their ground, so a new level's own solution may change under
+you: write nothing that depends on a new level's shape, only on its `demo.js` and `level.json` as you find them at run
+time). Do one shake-down pass at 390x844 only, to find faults in your own checks; do not do the full run. Judge every
+failure from its trace: the page's fault (tell me, with evidence) or the check's (mend it).
+Finish: `out/messy/TESTS_READY_25` with the exact commands for the full run (scenarios at 390x844 with `--home` and at
+360x640 without; random taps 20 a level at 390x844 with `--home` and 10 a level at 360x640 without, on new seeds; the
+real-time checks alone; clips of the five new levels and of the 2.5 changes; `check_packed`; the ten real-tap wins at both
+sizes), what has never been run, and how long each takes. Report: checks added or reworded (count), anything in the page
+you believe is wrong, what you did not do.

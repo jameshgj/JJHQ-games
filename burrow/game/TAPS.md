@@ -132,8 +132,10 @@ must do and a test must check. If the page and this file disagree, this file is 
   card and the end card do not ask again.
 - A4. There is no tappable line or link inside the play area that restarts, leaves or starts the demo.
 - A5. The speed button does not change the demo. The demo plays at its own pace.
-- A6 (2.4). The levels are called Level 1 to Level 5, in this order: Dig Down, Stand Guard, Soft Landing, Turn Back,
-  First Snow. The word "Lesson" is not used anywhere (James: "why is it called lessons?").
+- A6 (2.4, ten levels in 2.5). The levels are called Level 1 to Level 10, in this order: Dig Down, Stand Guard, Soft Landing,
+  Turn Back, First Snow, Up and Over, Hold the Line, Two Ways Down, The Long Way Round, Home Before Dark. The word "Lesson" is
+  not used anywhere (James: "why is it called lessons?"). (2.5) A name too long for the top bar wraps on to two smaller lines;
+  it is never cut off.
 
 - A7 (2.3). The way back to the games site. It shows only when the page is on the live games site (the page's host
   name ends with `github.io`) or the address has `home=1`. Anywhere else none of it shows and the page is exactly as in 2.2.
@@ -266,7 +268,7 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Changes
 
-- 2.5 (31 Dec), the small rules pass before levels 6 to 10, from the checker's and testers' notes on the 2.4 build: R1 covers Build ("No room to build here."); R3: a stair across its way does not take a pending job; R5: a lost level's end reason gives the final count. Page: S1 and G4 no longer say the same thing twice when only a guard is left after the pass mark (the stuck card then shows only its buttons under G4's line); the guard's badge is sized to its text (G5); W1 lists the "given back" lines.
+- 2.5 (31 Dec), the small rules pass before levels 6 to 10, from the checker's and testers' notes on the 2.4 build: R1 covers Build ("No room to build here."); R3: a stair across its way does not take a pending job; R5: a lost level's end reason gives the final count. Page: S1 and G4 no longer say the same thing twice when only a guard is left after the pass mark (the stuck card then says G4's words in place of its own and the line is hidden); the top bar wraps a level name that does not fit on to two smaller lines, never cuts it; the guard's badge is sized to its text (G5); W1 lists the "given back" lines.
 - 2.4, late on 30 Dec, from the full test of the finished build: G6 added (a Guard cannot be given at the very side of
   the level or to a lemming not yet in the picture); W1 says that a job "Show me" has taken counts as taken in hand; S5
   says when the card comes. Rules: R1's refusals now also cover a Slant along a ramp or at an ice-and-snow seam (kept, not

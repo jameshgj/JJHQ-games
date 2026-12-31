@@ -48,3 +48,20 @@ ice; the thump job and Climb; levels 11 to 20.
   `two-ways-down`; `out/levels6/A/`), levels helper B (`long-way-round`, `home-before-dark`; `out/levels6/B/`), page helper
   (`out/p25/`, packs to `out/preview_ten`). Briefs are in `PLAN-LEVELS-6-10-briefs.md`. Next: step 3 (pictures) when the
   shapes are final; step 5 (tests) when the page is done.
+- 02:15, server restart; the three helpers were resumed automatically. The coat bake had stopped by itself at 109 of 248
+  frames a few minutes after it was started: a background program the coordinator starts is stopped soon after its reply
+  ends. It now belongs to a helper (the tester starts it first thing).
+- 02:38, STEP 4 DONE (Sonnet medium, 227,399 tokens; `out/p25/`, pack `out/preview_ten`). Ten levels in the list and in
+  `tools/pack.mjs` (a missing picture stops the pack; `start_flat.jpg` may stand in); S1 with G4 (`cardWords`, `sync`);
+  the badge measured from its text (`drawMark`: 40.9 px with the usual fallback, was 36 with 0.1 px to spare, and 2.7 px
+  too narrow with a wide font); the pending mark is now drawn while a lemming drops (`drawLemming`). Outside the brief
+  and kept: `fitTitle` wraps a level name that does not fit the top bar on to two smaller lines ("Two Ways Down", "The Long
+  Way Round", "Home Before Dark" were cut at 360; one of them at 390). Proofs at both sizes: its `check25.mjs` 83 of 83;
+  `check_packed` on the five old levels 37 of 37; a ten-level copy 61 of 61 (all ten demos get ten home); the 2.4 page
+  checks again: 81 of 81 and 136 of 138 (the two are the intended changes). I looked at its sheet: Level 10 in the arrows,
+  the name on two lines at 360, the guards-only card with one message, the badge with a wide font, the lost end card: right.
+  Its notes: `home-before-dark` has no burrow yet (helper B's); the pack is 6.3 MB with flat pictures, about 9 MB with
+  rendered ones (page weight is out of this job, noted for James); `check_packed.mjs` knows five levels only (tester).
+  TAPS: the 2.5 change note corrected (it contradicted S1), A6 now names ten levels and says a long name wraps.
+- 02:42, STEP 5 started (Sonnet medium; `out/messy/PROGRESS25.md`): the suite to 2.5 and ten levels, a shake-down pass at
+  390x844 on `out/preview_ten`, then `out/messy/TESTS_READY_25`. It owns the coat bake.
