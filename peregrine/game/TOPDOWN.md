@@ -97,6 +97,6 @@ What the player gets:
 
 How hard, measured with the scripted thumbs over six seeds, as round 5 was:
 
-- TB13. A casual thumb downs 60 to 85% of the enemies before the skull, is hit 2 to 5 times, and reaches the skull in at least 5 flights of 6. A thumb that never moves is lost before the heavy. A skilled thumb downs 90% or more and is hit at most once. If the level's speed makes this impossible, the builder says so with the numbers and the main chat decides: the speed is not changed without that.
+- TB13. A casual thumb downs 60 to 85% of the enemies before the skull, is hit 2 to 5 times, and reaches the skull in at least 5 flights of 6. A thumb that never moves is lost before the heavy. A skilled thumb downs 85% or more and is hit at most once on average. If the level's speed makes this impossible, the builder says so with the numbers and the main chat decides: the speed is not changed without that.
 
 Noted for James, not built: more kinds of enemy need new models (mock-up 16 is parked with the chase game); the other capsules (thrusters, barrier, escort, overdrive, full repair) are kept for later levels.

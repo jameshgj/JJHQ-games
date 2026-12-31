@@ -1240,7 +1240,7 @@ function drawFly(){ SHIP.hide=(G.parts.L===2?'L':'')+(G.parts.R===2?'R':'');
 // The thumb owns the ship's place on the picture (G.tp, as shares of the picture's width and height); where that is in the world is cast through the camera every frame, never the other way round.
 // down: degrees the camera looks down.  fov: top to bottom.  up, back: metres from the home point.  top, foot: the box the ship's centre stays in (share of the height; CSS px above the bottom at 390 wide).
 // side: share of the width kept clear beside the ship.  gap: metres of air kept between hull and rock.  press: px of thumb travel into rock that are forgiven.  az, near: the ground's fan.  shot, reach: seconds between pairs, metres a bolt goes.
-const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.12,reach:760},TOPV={top:1};
+const TOP={down:35,fov:48,up:138,back:121,high:25,top:.38,foot:112,side:.04,gap:.3,press:5,az:36,near:6,shot:.126,reach:760},TOPV={top:1};
 // where the home point sits, as a share of the picture's height down from the top (.775)
 const TOPHOME=.5+.5*Math.tan(Math.atan2(TOP.up,TOP.back)-TOP.down*.0174533)/Math.tan(TOP.fov*.0087266);
 const topZ=(y=0)=>baseAt(TS()+y)+TOP.high;             // the surface the ship flies on, y metres ahead of the home point: that far over the floor's smoothed line, wherever in the box it is
@@ -1361,8 +1361,8 @@ function topState(){ if(!G.top||!G.tc)return null;const h=G.hero,keep={x:h.x,y:h
 // q: metres from the canyon's middle, which a flight holds to through the bends.  u: metres from the camera's line of sight, which is what stays put on the picture (bolts, capsules).
 const ROLE={
   drone:{sc:1.15,hp:2,score:100,guns:false,gain:.36,tint:[.92,1.06,1.36],lamp:[1,.60,.12],eng:[1,.66,.25]},
-  scout:{sc:1.36,hp:5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
-  leader:{sc:1.62,hp:7,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
+  scout:{sc:1.36,hp:5.5,score:150,guns:true,gain:.21,tint:[1,.80,.86],lamp:[1,.56,.08],eng:[1,.50,.10]},
+  leader:{sc:1.62,hp:9,score:300,guns:true,gain:.26,tint:[1.75,.34,.22],lamp:[1,.08,.05],eng:[1,.34,.06]},
   heavy:{sc:2.6,hp:88,score:2500,guns:true,gain:.12,tint:[.62,.52,.62],lamp:[1,.04,.03],eng:[1,.20,.05]}};
 const CR={half:5.9,long:6.2,px:26,near:12};      // the scout's half span and half length in metres; a craft is never drawn narrower than px on a 390 picture; near: metres of height within which it can be flown into
 const EB={speed:150,over:18,least:1.55,most:10,lane:26.6,first:.6,hit:1.5,wide:1.7,len:10};   // their bolts: least speed down the picture (m/s), how much faster than the craft that fires them, least seconds to the ship's row, most in the air,
@@ -1489,9 +1489,12 @@ function topBattle(dt){ const h=G.hero,s=TS();G.inv=Math.max(0,G.inv-dt);
     // gone: over a wall, or past the ship
     if(e.seen&&(!on&&(p.Y>H+50||p.X<-50||p.X>W+50||e.h>=TOP.up-20)||y<-90)||e.t>12){ if(e.move==='heavy'&&e.pass<3){heavyAgain(e);continue;} G.tf.splice(i,1);leftFlight(e,true); } }
   shoot(volley);enemyBolts(dt);capsules(dt); }
+// where the heavy comes up from behind: beside the ship, on the side where the canyon leaves it more room past the ship's row (it is too wide to be squeezed back onto the ship)
+function heavyLane(sc){ const me=shipU(),at=u=>Math.min(...[-45,-20,0,25].map(y=>{const s=TS()+y,c=canyonAt(s).c,m=qRoom(s,sc);return Math.abs(clamp(laneX(y)+u-c,-m,m)+c-laneX(y)-me);}));
+  const a=clamp(me+23,-30,30),b=clamp(me-23,-30,30);return at(a)>=at(b)?a:b; }
 // the heavy goes round again: out of the picture, its next pass announced a second before it comes
 function heavyAgain(e){ e.away=true;e.pass++;const sd=e.pass===2?-e.sd:-e.sd;e.back=G.t+1.1;
-  const up=e.pass===2,u=up?clamp(shipU()+(shipU()>0?-21:21),-24,24):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
+  const up=e.pass===2,u=up?heavyLane(e.sc):0,q=sd*16;announce(up?'bottom':'top',up?{u}:{q},1.15);
   e.back2=()=>{ const y=up?-66:600,s=TS()+y,x=up?laneX(y)+u:canyonAt(s).c+q;Object.assign(e,{away:false,t:0,seen:0,brk:0,first:true,roll:0,pitch:0,h:0,s,y,x,u:up?u:undefined,side:(up?u:q)<0?-1:1});
     if(up)Object.assign(e,{move:'overtake',phase:0,v:30,vs:SCROLL+165,yaw:0,fires:[],levelled:false});else Object.assign(e,{move:'heavy',phase:undefined,v:60,vs:-60,yaw:180,fires:[470,370]}); }; }
 

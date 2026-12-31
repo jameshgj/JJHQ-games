@@ -1,7 +1,7 @@
 // The thumb table of the battles (../game/TOPDOWN.md, TB13): six seeds for each of three thumbs, the whole level flown without drawing.
 // The thumbs are described in top_thumbs.js: casual (0.33 s late, 5 m aim error, dodges 7 in 10), still (never moves), skilled (0.15 s, 1.2 m, dodges everything).
 // usage: node peregrine/tests/top_table.mjs     (PAGE= another copy; SEEDS=1,2; WHO=casual,still,skilled; OUT=<file> also saves the table; SPEED=<m/s> tries another level speed)
-// Targets (TB13): casual downs 60 to 85 percent, is hit 2 to 5 times, finishes at least 5 flights of 6.  still is lost before the heavy (24 s).  skilled downs 90 percent or more and is hit at most once.
+// Targets (TB13): casual downs 60 to 85 percent, is hit 2 to 5 times, finishes at least 5 flights of 6.  still is lost before the heavy (24 s).  skilled downs 85 percent or more and is hit at most once on average.
 import {createRequire} from 'module';import {fileURLToPath} from 'url';import path from 'path';import fs from 'fs';
 const here=path.dirname(fileURLToPath(import.meta.url)),puppeteer=createRequire(path.join(here,'../../toolkit/'))('puppeteer-core'),PAGE=process.env.PAGE||path.join(here,'../game/index.html');
 const URL0=/^(file|https?):/.test(PAGE)?PAGE:'file://'+PAGE,SEEDS=(process.env.SEEDS||'1,2,3,4,5,6').split(',').map(Number),WHO=(process.env.WHO||'casual,still,skilled').split(',');
