@@ -121,3 +121,9 @@ path-traced picture (start.jpg and start_flat.jpg are the flat one; it needs a n
 independent check.
 
 DONE
+
+# ROUND 2 (builder helper, Claude Sonnet 5.6)
+Brief: BRIEF-builder-round2.md. Checker: check/REPORT.md. First round's result files are now in round1/.
+Text above this line is round 1's and its numbers no longer count.
+
+## Step 1 (tidy): done. Next: step 2 (gen10.py A to D, try/, quick proofs).
