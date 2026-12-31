@@ -16,9 +16,9 @@ CLOSED, the task turns itself off. A worker never publishes, deletes, spends mon
 | T1 | The browser tests brought up to date with TAPS 2.6 | same file, "## Step 5b" | nothing | `work/critter-escape-tests` | `handoff/critter-escape-tests.md` | taken (31 Dec 09:58, by a one-time chat started before this queue) |
 | R8 | Rules: the Tunnel on a stair, and two small things | same file, "## Step 1b" | nothing | `work/critter-escape-rules-8` | `handoff/critter-escape-rules-8.md` | taken (31 Dec 10:03 Pacific, by the hourly queue chat) |
 | KIT | lead: the cuter critter's bake kit and the chosen look are on `studio`, with the brief "## Step K3" | | | | | lead: not yet |
-| KA | Cuter critters rendered: coats asnow, smallcap, longcape | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | waiting |
-| KB | Cuter critters rendered: coats rusty, golden, palebib | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | waiting |
-| KC | Cuter critters rendered: coats winter, summer, brown | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | waiting |
+| KA | Cuter critters rendered: coats asnow, smallcap, longcape (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-a` | `handoff/critter-escape-coats-a.md` | waiting |
+| KB | Cuter critters rendered: coats rusty, golden, palebib (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-b` | `handoff/critter-escape-coats-b.md` | waiting |
+| KC | Cuter critters rendered: coats winter, brown, summer (in that order) | same file, "## Step K3"; those three coats | KIT | `work/critter-escape-coats-c` | `handoff/critter-escape-coats-c.md` | waiting |
 | LV789 | lead: the ground of Levels 7, 8 and 9 is final (the independent check, round 2, passed) | | | | | lead: not yet |
 | P78 | The pictures of Levels 7 and 8 (`hold-the-line`, `two-ways-down`) | same file, "## Step 3w"; those two levels | LV789 | `work/critter-escape-pictures-7-8` | `handoff/critter-escape-pictures-7-8.md` | waiting |
 | P9 | The picture of Level 9 (`long-way-round`), and the older five | same file, "## Step 3w"; that level "and the older five" | LV789 | `work/critter-escape-picture-9` | `handoff/critter-escape-picture-9.md` | waiting |

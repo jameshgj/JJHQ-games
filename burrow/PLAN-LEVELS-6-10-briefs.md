@@ -764,6 +764,11 @@ started: run it detached (`setsid nohup ... &`), look in no more often than ever
 README advises (one bake on two threads, or two coats side by side on one thread each). Start with your first coat alone
 and look at its first five cells before letting the rest run: if they are wrong (black, empty, no hat, cut off), stop and
 find out why before spending an hour of renders.
+Do your coats in the order your row gives them. The lead may still change a wool colour while you work: just before you
+start EACH coat, `git -C /home/claude/studio fetch origin studio` and take the wool table from it (`git -C
+/home/claude/studio show FETCH_HEAD:burrow/critters/kit/WOOLS.md > /home/claude/work/out/cuter2/kit/WOOLS.md`), and say in
+your note which colours you rendered each coat with. On two free cores a coat takes about half an hour (34 cells of about
+30 s and four close-ups of about 200 s): if yours is much slower, say so and carry on.
 Then `pack2.py` for each coat: `lem_N.webp` (2048 by 1600: 8 cells across, 5 rows; cells 0 to 30 as today, 31 `joy`, 32
 `wave_1`, 33 `front_blink`) and `hero_N.webp` (2560 by 800: `front`, `front_blink`, `wave`, `wave_1`); the chat that has
 coat asnow also makes the job-bar pictures `jobs.webp` as the README says.
