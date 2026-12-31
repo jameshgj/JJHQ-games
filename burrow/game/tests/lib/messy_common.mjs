@@ -198,7 +198,7 @@ export const snap = (p) => p.evaluate(() => {
     over: !!G.over, endReason: G.endReason ?? null, auto: !!G.auto, paused: !!G.paused, job: G.job ?? null,
     chosen: G.chosen ? {id: G.chosen.id, at: G.chosen.at} : null, say: G.say ?? '', card: G.card?.kind ?? null, hasCard: 'card' in G,
     hopeless: G.hopeless, drawn: G.drawn ? JSON.parse(JSON.stringify(G.drawn)) : null,
-    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, intro: G.intro ?? null, speed: G.speed, wentHome: G.wentHome ?? null, slowOn: G.slowOn, slowed: G.slowed, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
+    stuck: !!G.stuck, passed: !!G.passed, guardsOnly: !!G.guardsOnly, intro: G.intro ?? null, speed: G.speed, wentHome: G.wentHome ?? null, refusal: G.refusal ? {code: G.refusal.code, text: G.refusal.text} : null,
     counts: {...G.counts}, hasAnswers: Array.isArray(G.answers), nAnswers: Array.isArray(G.answers) ? G.answers.length : 0,
     lems: G.lems.filter((b) => b.alive).map((b) => ({id: b.id, x: b.x, y: b.y, dir: b.dir, state: b.state, glide: !!b.glide, aim: b.aim?.job ?? null, sent: b.sent ?? null})),
     view: v ? {z: v.z, x0: v.x0, y0: v.y0, dpr: v.dpr, left: V.left, top: V.top} : null,
@@ -206,7 +206,7 @@ export const snap = (p) => p.evaluate(() => {
     dom: {
       card: vis(card) ? {kind: card.getAttribute('data-kind'), text: text(card), cardText: text(q('cardText')), a: text(q('cardA')), b: text(q('cardB')), rect: rect(card)} : null,
       end: vis(end) ? {title: text(q('endTitle')), text: text(q('endText')), all: text(end), again: text(q('endAgain')), watch: text(q('endWatch')), next: text(q('endNext'))} : null,
-      homes: Object.fromEntries(['homeCard', 'homePause', 'homeEnd'].map((i) => [i, rect(q(i))])), finish: rect(q('finish')), finishCount: [...document.querySelectorAll('#finish')].filter(vis).length, finishOnCard: !!q('finish') && !!q('card') && q('card').contains(q('finish')) && vis(q('finish')), finishText: text(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), slowSwitch: rect(q('slowSwitch')), switchText: text(q('slowSwitch')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
+      homes: Object.fromEntries(['homeCard', 'homePause', 'homeEnd'].map((i) => [i, rect(q(i))])), finish: rect(q('finish')), finishCount: [...document.querySelectorAll('#finish')].filter(vis).length, finishOnCard: !!q('finish') && !!q('card') && q('card').contains(q('finish')) && vis(q('finish')), finishText: text(q('finish')), fast: {text: text(q('fast')), lit: !!q('fast') && lit(q('fast'))}, bar: rect(q('pauseBar')), barText: text(q('pauseBar')), resume: rect(q('resume')), loading: text(q('loading')), ripple: rect(q('ripple')), tray, trayRect: rect(q('tray')),
       chips: ['top', 'chips'].map((i) => text(q(i))).join(' '), homeText: text(q('cHome')), outText: text(q('cOut')), timeText: text(q('cTime')),
       lineShown
     }

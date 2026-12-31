@@ -47,7 +47,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 11:15 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 11:20 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -64,6 +64,9 @@ Z1, J6, E1, R1e, C1, C1b tried alone on pack26 390x844 --home: all pass after me
    one lemming (the pass-mark "wave", rules.js) may stay 2.0 s: allowed up to 2.7 s, noted.
 Baseline (old tests): 642 checks, 542 pass, 100 fail, 1259 s.
 Now: shake-down (full) running -> shake26/sc390_home.out
+Shake-down done: 776 checks, 772 pass, 4 fail, 1992 s. P3 x3 (check's: look delays the 8 s; TAPS silent) and A6b x1 (end card read too soon): mended, rerun alone pass.
+Real-time set P3,A5,LD1,J6,P4c,Z1r: 35/35 (186 s), shake26/sc390_rt.out. Slow-time fields removed from snap.
+Now: last --only of all touched -> shake26/sc390_touched.out
 
 ### Helper B (random play, phone test, clips, the full-run sheet)
 
@@ -82,4 +85,11 @@ Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if bu
   radius 11.4 at door x, sill-20, learnt as a ring colour). Mended; replay of 260015 clean. Demo started by hook 22 times.
   Whole 30 not rerun after the mend.
 - phone_qa fix 390: running
+- phone_qa fix 390: 21 ok, 0 FAIL, 732 s (all ten won). clips c25 ok, check_packed 62 ok (disk 47 s) and 62 ok (--http 43 s).
+- phone fix 390 dig-down --http 3 ok. controls 52 ok, chosen 19 ok, v22 29 ok + 1 FAIL (test fault: second guard tap fell on the
+  first guard, G1; mended; rerun 30 ok). All clip sheets + a7 run; end-card frames were empty (CSS fade), mended, rerun ok.
+- --with26 random play, 1 game on the 2.5 page: the 6 expected flags, no crash. No 2.6 page exists to try it on.
+- No page fault found.
+- DONE: items 1-6. Tally: messy added 43 (22 both pages, 21 only --with26), reworded 5, removed 10; phone_qa added 8,
+  reworded 29, removed 7; check_packed checks unchanged; clips 1 sheet removed, 4 reworded.
 <!-- helpers' progress: end -->

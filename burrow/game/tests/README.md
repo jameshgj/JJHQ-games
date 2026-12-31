@@ -66,7 +66,7 @@ The full run of a finished build, split over four machines, is written out in `t
 - `node critter/tests/check_packed.mjs out/<folder>`: every level's own solution to all ten home (the test starts the demo with `window.__showMe()`; nothing a player can tap does, TAPS A2), also with the speed at 4x; film mode; level order; switching; no console errors.
 - `node critter/tests/phone_qa.mjs fix 390|360 [--order lemming] --build out/<folder>`, and the parts `play 360`, `chosen`, `controls`, `wrong`: every level won by real taps; a win means all ten home.
 - `?qa=1` stops the page clock; `__qaStep(seconds)` moves it (TAPS.md, T3); `window.__showMe()` plays the demo. `?film=1` opens straight into the demo and is moved by `__film(dt)`. `?level=level1` picks First Snow.
-- phone_qa takes `--with26` for a page with TAPS 2.6 (loading words on the start card, sound button on the pause bar). What of phone_qa has not been run is listed in `tests/FULL_RUN.md`.
+- phone_qa takes `--with26` for a page with TAPS 2.6 (loading words on the start card, sound button on the pause bar). phone_qa and check_packed take `--http` to serve the build from inside the test instead of opening it from disk. What of phone_qa has not been run is listed in `tests/FULL_RUN.md`.
 
 ## Order of work for a build that goes to James (command centre rule 11)
 
