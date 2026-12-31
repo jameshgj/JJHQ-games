@@ -55,3 +55,13 @@ message to the same helper, or picked up from its folder. The tester is finishin
 - 16:48, James: "Why so slow", "Wait why not in parallel". From 16:50 the independent jobs run side by side: step 3 (pictures),
   steps 4 and 5 (page, one helper), step 6 part 1 (the tests rewritten to 2.4), beside the end of step 2 (the sweep of the
   other levels). The full test run still waits for the build and runs alone.
+- 17:35, step 2 reported (about 272,000 tokens by the app). Turn Back after the reshape, by the sweep: a Slant from any
+  left-walker at x 85 to 285 gets all ten home; right-going slopes stop in an ice pit, nobody dies; every stuck case has a
+  winning spare; longest fall 132 (175 kills); 2 Guards, 2 Slants; fuzz clean. The sweep of the other levels found, on levels
+  6 to 10, a misplaced Guard killing three by a fall on Hold the Line, Long Way Round and Home Before Dark, and drownings from
+  misplaced Slants, Tunnels and Digs: those levels must be made fair before they ship (list in the helper's report, kept in
+  `out/levels4/`). STAND GUARD: its band appeared at the top of an open chimney and fell 131 units ("out of midair"); the
+  manager moved its start to the chamber floor (220, 431) with the burrow hole there: sim 10 home; sweep: Guard anywhere
+  from x 221 to 390 all home, Tunnel from any left-walker all home, right-walking Tunnels refused and kept. `tools/blueprint.py`
+  now carries `burrow` through; every level's kicker is "Level N" in both its files.
+- 17:40, an Opus checker started on the rules (R2 to R6) and the levels together (`out/check1/`).
