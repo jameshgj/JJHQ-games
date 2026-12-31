@@ -71,7 +71,7 @@ export async function open(browser,o={}){
   await p.setViewport({width:o.w||390,height:o.h||844,deviceScaleFactor:o.dsf||1,hasTouch:true,isMobile:true});
   await p.evaluateOnNewDocument(watch);
   const c=await p.createCDPSession();
-  const load=async(hash=process.env.FULL?'':'#q=low&mp=.06',ready=true)=>{await p.goto('about:blank');await p.goto(PAGE+hash,{waitUntil:'domcontentloaded'});if(ready){await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await p.evaluate(helpers);}};
+  const load=async(hash=process.env.FULL?'':'#q=low&mp=.06',ready=true)=>{await p.goto('about:blank');await p.goto(PAGE+(hash?hash+'&chase':'#chase'),{waitUntil:'domcontentloaded'});if(ready){await p.waitForFunction('window.__ready===true',{timeout:300000,polling:200});await p.evaluate(helpers);}};
   // Chrome hands touch moves to the page with the next frame, and frames are slow here: every touch waits two frames before anything is read
   const frames=()=>p.evaluate(()=>new Promise(r=>{const f=window.__raf||requestAnimationFrame;document.hidden?r():f.call(window,()=>f.call(window,()=>r()));}));
   // fingers: id -> [x,y].  Chrome turns these into the same pointer events a touch screen gives.

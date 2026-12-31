@@ -6,7 +6,7 @@
   "pictureWidth": 1075,
   "seed": 1,
   "text": {
-    "kicker": "Lesson 1",
+    "kicker": "Level 1",
     "name": "Dig Down",
     "title": "Critter Escape: Dig Down",
     "label": "Dig Down: a cutaway of snow over soil with small lemmings",
@@ -67,5 +67,10 @@
     "arch": 845.7,
     "cx": 387.0,
     "r": 9.8
+  },
+  "burrow": {
+    "x": 110,
+    "y": 300,
+    "flip": false
   }
 }

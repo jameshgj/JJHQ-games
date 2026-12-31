@@ -1,0 +1,171 @@
+# Plan: the small rules pass, then levels 6 to 10 (written by the coordinator, 31 Dec 2026, 01:30 Pacific)
+
+James said yes to these five levels from their mock-ups on 30 Dec ("Looks awesome, yes") and, at 19:36, "Yes stop asking
+for build cost". The five-level preview went live at 01:10 on 31 Dec. This job makes the game ten levels. It goes to his
+private page first; the live site gets it only on his word.
+
+Spec: `burrow/game/TAPS.md` 2.5. Briefs, one per step: `burrow/PLAN-LEVELS-6-10-briefs.md` (machine:
+`/home/claude/work/out/plan610/BRIEFS.md`). Work folder on the machine: `/home/claude/work/critter/`.
+
+| Step | What | Builds it | Checks it | The check looks at | Token guess |
+|---|---|---|---|---|---|
+| 0 | Nine coats: finish the bake (100 of 248 frames done) | a script, in the background at low priority | coordinator | the sheets, when it ends | 0 |
+| 1 | Rules pass 2.5: R1 for Build, R3 a stair across a pending job, R5 the end reason | Sonnet, high | coordinator with scripts, then Opus at step 6 | new rule checks fail before and pass after; ten sims; fuzz on fresh seeds; sweeps of the live levels unchanged | 250k |
+| 2 | Levels 6 to 10 made fair by the every-start sweep (two helpers side by side: 6 to 8, 9 and 10) | Sonnet, high | Opus at step 6 | sweep tables: no silent dead end the picture does not warn of; the solution still gives ten home; the shape James approved is kept | 2 x 300k |
+| 3 | Pictures: the five levels rendered, doors, burrow holes | Sonnet, medium | coordinator (taste) | each picture at phone size; ground and picture line up within 3 units | 250k |
+| 4 | Page: ten levels in the list, the 2.5 page lines (S1 with G4, the badge sized to its text) | Sonnet, medium | Opus at step 6 | the diff against TAPS 2.5; real taps | 200k |
+| 5 | Tests brought to 2.5 and ten levels (while step 3 runs) | Sonnet, medium | coordinator | no check weakened without a spec reason | 250k |
+| 6 | Opus check of rules, levels and page together | Opus, medium | coordinator | its own scripts; tries to break each level from every start | 270k |
+| 7 | Full test alone on the machine (bake paused): scenarios at 390x844 and 360x640, random taps on ten levels, clips | Sonnet, medium | coordinator | every flag from its trace; the clips | 300k |
+| 8 | His private page; one question to James: put the ten levels on the live site? | coordinator | | | |
+
+Rules of the job (his sheet): a miss is retried once at the same level with notes, then goes up a notch or a model, then
+stops with one question to him; a job that passes about 300,000 tokens is re-planned; helpers side by side only when
+their files do not overlap; final tests alone; nothing is said to him until the tested build is on his page.
+
+Kept out of this job (noted for him, not built): the page's web font from Google; landscape; page weight; Turn Back's thin
+ice; the thump job and Climb; levels 11 to 20.
+
+## Log
+- 01:30, step 0 resumed (`out/coats/bake.py`, nice 19). TAPS 2.5 written. Step 1 started.
+- 02:05, STEP 1 DONE (Sonnet high, 276,139 tokens; `out/rules6/DONE`). R1 for Build: `roomToBuild()` and `build()` share
+  `nextPiece()`; `giveBuild()` refuses with "No room to build here." and spends nothing; a walked-to Build that cannot lay
+  is given back. R3: a drop through a stair or off its end no longer takes a pending job if `stillReaches()` says the
+  lemming still gets to its place; a stair that carries it more than 9 units above its place gives the job back. R5:
+  `checkEnd()` gives "... only 6 home." Its choices where the spec was silent: a lemming that drowns on its way to a job
+  gets the job back; a pending tunneller refuses every job while a stair is dropping it. FINDING: the random-play case
+  that started R3 (seed 40039) was not the stair: the new builder stood 1.3 units in front of the lemming and turned it,
+  as a guard would; that stays (TAPS R3 corrected). 430 rule checks (38 fail on the rules before; six old checks
+  rewritten because they asserted the old behaviour). The new Build refusal matches exactly the Builds the old rules took
+  and laid nothing with: 0 mismatches in 24,954 cases. Ten sims unchanged. Sweeps of turn-back and stand-guard unchanged.
+  Fuzz on fresh seeds (13 and 59 on every level, 211 and 977 on level1): 22,000 games, 0 failed, after one failure that was
+  the check's own (a lemming turned by a new guard and given its job back in the same step).
+  RE-CHECK by the coordinator: 430 of 430; ten sims 10 home; the 22 logs read (all 0 failed); yesterday's fault scripts on
+  the new rules (`twigs` 0, `edge` case 10 is 0 of 2100, `boxfine`: the six places are now refusals). Passed.
+  For the tester at step 5: `tests/scenarios.mjs` line 974 expects "only N left" in the end reason and will fail.
+  For the page at step 4: the pending-job mark is not drawn while a stair is dropping the lemming.
+- 02:12, STEPS 2 AND 4 started side by side (their files do not overlap): levels helper A (`up-and-over`, `hold-the-line`,
+  `two-ways-down`; `out/levels6/A/`), levels helper B (`long-way-round`, `home-before-dark`; `out/levels6/B/`), page helper
+  (`out/p25/`, packs to `out/preview_ten`). Briefs are in `PLAN-LEVELS-6-10-briefs.md`. Next: step 3 (pictures) when the
+  shapes are final; step 5 (tests) when the page is done.
+- 02:15, server restart; the three helpers were resumed automatically. The coat bake had stopped by itself at 109 of 248
+  frames a few minutes after it was started: a background program the coordinator starts is stopped soon after its reply
+  ends. It now belongs to a helper (the tester starts it first thing).
+- 02:38, STEP 4 DONE (Sonnet medium, 227,399 tokens; `out/p25/`, pack `out/preview_ten`). Ten levels in the list and in
+  `tools/pack.mjs` (a missing picture stops the pack; `start_flat.jpg` may stand in); S1 with G4 (`cardWords`, `sync`);
+  the badge measured from its text (`drawMark`: 40.9 px with the usual fallback, was 36 with 0.1 px to spare, and 2.7 px
+  too narrow with a wide font); the pending mark is now drawn while a lemming drops (`drawLemming`). Outside the brief
+  and kept: `fitTitle` wraps a level name that does not fit the top bar on to two smaller lines ("Two Ways Down", "The Long
+  Way Round", "Home Before Dark" were cut at 360; one of them at 390). Proofs at both sizes: its `check25.mjs` 83 of 83;
+  `check_packed` on the five old levels 37 of 37; a ten-level copy 61 of 61 (all ten demos get ten home); the 2.4 page
+  checks again: 81 of 81 and 136 of 138 (the two are the intended changes). I looked at its sheet: Level 10 in the arrows,
+  the name on two lines at 360, the guards-only card with one message, the badge with a wide font, the lost end card: right.
+  Its notes: `home-before-dark` has no burrow yet (helper B's); the pack is 6.3 MB with flat pictures, about 9 MB with
+  rendered ones (page weight is out of this job, noted for James); `check_packed.mjs` knows five levels only (tester).
+  TAPS: the 2.5 change note corrected (it contradicted S1), A6 now names ten levels and says a long name wraps.
+- 02:42, STEP 5 started (Sonnet medium; `out/messy/PROGRESS25.md`): the suite to 2.5 and ten levels, a shake-down pass at
+  390x844 on `out/preview_ten`, then `out/messy/TESTS_READY_25`. It owns the coat bake.
+- 02:58, STEP 2, HELPER A DONE (Sonnet high, 219,085 tokens; `out/levels6/A/`): Levels 6, 7, 8 reshaped; each solution
+  brings ten home; fuzz on seeds 13 and 59, 1000 games each: 0 failed.
+  LEVEL 6 `up-and-over`: burrow added, gap 64 -> 52, roof lowered over the door (x 334 on) so a spare Build on the far side
+  cannot strand the band; one Build works from x 160 to 251; sweep: no lost rows before or after; 34.6 s, longest fall 36.
+  LEVEL 7 `hold-the-line`: before, a Build at the spawn drowned three and a late Guard let three walk to their death.
+  Now: burrow; water 64 -> 52; an ice lip on the far bank; the roof lowered over the door; and THE DROP IS NO LONGER
+  DEADLY: an ice shelf 22 units down the shaft catches whoever falls in, and the spare Build gets them out (the shaft is
+  still drawn below). Sweep: lost rows 68 -> 0; all 39 stuck rows without a spare Guard have a way back with the other job.
+  DECIDED by the coordinator: keep it. The mock-up James approved said "long drop: deadly", but one late tap then lost the
+  level (three dead leaves seven, under the pass mark); at Level 7 a mistake should cost a job, not the level. Deadly
+  drops come back in the later levels. Its opening words (not shown anywhere, W2) now say "a deep hole".
+  LEVEL 8 `two-ways-down`: burrow; a stone lining down the deep cave's left wall, so no Tunnel opens into it (25 lost rows
+  -> 0). Still lost: 24 rows, all the first Dig straight above the deep cave (x 389 to 445): kept, that choice is the level
+  and the cave is plain in the picture. Solution Dig, Dig, Tunnel, Dig, 83.9 s, longest fall 144.
+  For the Opus check: Level 6, an extra Build on the far side can leave 7 home (a third Build rescues); Level 7, the last
+  Build just past the far lip (about x 373) leaves nobody home with no rescue; Level 7 can be won by two Builds and no
+  Guard; one Build alone in a 0.13 s window gets exactly 8 home. I looked at the three before-and-after mask pictures:
+  each shape James approved is kept.
+- ORDER CHANGED (his sheet: check the early job before building on it): the Opus check of rules, levels and page (step 6)
+  now comes BEFORE the pictures (step 3), so that no picture is rendered for a shape that is about to change.
+- 04:20, STEP 5 DONE (Sonnet medium, 289,786 tokens; `out/messy/TESTS_READY_25`). The suite is at TAPS 2.5 and ten levels:
+  about 40 check lines added or reworded (31 in `scenarios.mjs`, 8 in `messy_taps.mjs`, 1 in `check_packed.mjs`), many run
+  once per level; `check_packed` reads the level list from the build; `phone_qa` knows ten levels. Shake-down on
+  `out/preview_ten` at 390x844 with All games: scenarios 709 checks, 702 passed; six failures were the checks' own or a
+  loaded machine (mended, reruns pass); the seventh is real and already mended by the designer: Home Before Dark had no
+  burrow. `check_packed` 62 ok; real-tap wins: ten home on all ten levels; random taps 2 a level: one flag, the check's.
+  Its notes, judged: the arrows wrap from Level 10 to Level 1 (as before: accepted); a tap 2.6 px above the guard's mark
+  released the guard (fine: a generous target); with Build in hand, a tap on a lemming with no room gives the Build to a
+  neighbour within 12 px (L1); on fast 3G the ten-level page took 46 s to be playable against 36 s for five (LD1 passes):
+  PAGE WEIGHT is now handled in step 3 (each picture at most 400 KB, the older five re-encoded if the copies look right).
+  Set by the test, not reached by play: the "Next level" chain, a given-back Build, the drop while a job is pending.
+  The coat bake, owned by this helper, reached 216 of 248 frames.
+- 04:23, briefs written for step 6 (Opus check; now also told to test each designer's claims) and step 3 (pictures, with
+  the weight budget). Waiting for helper B (Levels 9 and 10). ADDED to the plan, step 4b: the nine coats wired into the
+  page once the bake and its sheets are done, so that they go through the same full test (James asked for all nine on
+  30 Dec).
+- 05:20, STEP 2, HELPER B REPORTED (Sonnet high, 239,195 tokens; `out/levels6/B/`): Levels 9 and 10 reshaped, both solutions
+  bring ten home (75.9 s and 97.6 s), fuzz clean on seeds 13 and 59. What it mended and I keep: Level 9, a Tunnel past the
+  small pool no longer cuts the step at the far bank (the step is ice now), an ice shelf under the pool's near lip, a wider
+  door room, a burrow; Level 10, ice flush across the far bank and the lower right chamber so a Dig there is refused, the
+  dig floors staggered (snow left then ice left) so two Digs can no longer line up into a deadly double drop, a burrow.
+  WHAT I DO NOT KEEP: on both levels it replaced the deadly shaft with a shallow hollow and an ice ramp back out, because a
+  misplaced Guard sent three to their death. With that the Guard does nothing (the solver wins without it on both) and the
+  level's idea, which James approved from mock-ups that say "deadly drop", is gone. DECIDED by the coordinator:
+  (1) Levels 9 and 10 get their deadly shafts back. A wrong Guard that costs lives is the game James asked for ("difficult
+  like lemmings"); what he called unfair was a job that fails without reason, and that is what the standard should have
+  said. Fair, for a deadly drop, means: the danger is plain in the picture; nobody can die before the player can act;
+  the right move has a wide window (guarding the first, second or third lemming coming back still passes the level, with
+  ten, nine or eight home); a wrong first Guard can be answered with the second. My brief's point (2) was wrong for
+  these two levels and is corrected in the briefs.
+  (2) Level 7 stays as helper A made it (an ice shelf catches whoever falls; a spare Build gets them out): it is the first
+  level of this kind and teaches the idea without costing the level. James is told at delivery and can have it deadly.
+  (3) A NEW RULE, from helper B's note that a Dig, Tunnel or Slant given to a lemming on a bridge cuts it and drowns the
+  band: stair pieces alone are nothing to dig (TAPS R1, 2.5). A mis-tap can no longer destroy a bridge. The rules builder
+  of step 1 was resumed for it at 05:32 (`out/rules7/`), with the sweep rows before and after as its measure.
+- 05:30, STEP 0 DONE: the coat bake finished (248 of 248 frames), `pack.py` made the nine sheets (228 to 253 KB each); I
+  looked at six poses in each coat (`out/coats/coats_check.jpg`): nine clearly different coats, no broken frame.
+  STEP 4b started at 05:40: the page builder of step 4, resumed, wires the coats in (TAPS C1: one coat per lemming for
+  life, all nine in every band, the same on every play; the eight extra sheets load behind the game).
+- NEXT: when the stair rule is in, helper B is resumed to restore the shafts on Levels 9 and 10 and sweep on the final
+  rules; then the pack, the Opus check, the pictures, the tests for C1, the full test.
+- 06:00, server restart (the fourth since 30 Dec): the rules builder (stair rule) and the page builder (coats) were cut and
+  resumed by message at 06:20; nothing on disk lost. The stair rule's mend was already in (`bite`, `endsAtStair`, `carve`
+  keeps stair pieces; 479 rule checks pass); its sweeps, fuzz and report are still to come. Helper B had finished before
+  the restart and is lost, so the shafts go back by a fresh designer from a brief (Step 2b), which states what fair means
+  for a deadly drop (points a to e); the Opus brief points to it for Levels 9 and 10.
+- 06:45, STEP 4b DONE (the page builder, resumed: about 46,000 tokens more; `out/p25/coats/`). `assets/lem_2.webp` to
+  `lem_9.webp` (1.63 MB together at WebP quality 80; no difference seen against 88 at twice phone size); in `view.js` a
+  fixed table `COATS` (ten levels by ten lemmings: every band has all nine coats, one twice, no two neighbours alike, every
+  level different), `coatOf`, `loadCoats` (after the first level is playable), `G.drawn.coats`. Its proofs at both sizes:
+  117 of 117 (all nine coats on screen in each of the ten levels; a lemming keeps its coat through every pose; the same
+  coats in "Show me", a second showing and a played game); with the eight sheets blocked the game plays in coat 1 with no
+  blank lemming; time to playable the same with and without the coats (about 0.95 s locally, 8.4 s at 8 Mbit/s);
+  `check_packed` 62 of 62. I looked at `coats.jpg` (Levels 1 and 6 in play, Level 10's demo, Level 1 zoomed): a mixed band,
+  each coat clear at phone size. NOTE: decoded, nine sheets take about 94 MB of memory against 10 MB for one; nothing here
+  can test a real phone, so James is asked to say if the game stutters or reloads on an older phone.
+- 07:20, THE STAIR RULE IS IN (the rules builder, resumed; about 91,000 tokens more; `out/rules7/DONE`). `bite()` counts
+  ground only; `endsAtStair()` ends a dig that comes to stair pieces with no ground; `giveTunnel`, `begin`, `giveDig`,
+  `whyNoBite` refuse or give back a stair-only bite. A Dig, Tunnel or Slant in the middle of a bridge over water or air is
+  refused and kept and the band crosses; at a stair's foot over ground it is taken as before. Its choices: ground must come
+  within about a second's work of the first stair piece for a job to be taken (so a Tunnel or Slant close to the bank end
+  of a bridge still cuts those last pieces); if ice or the edge lies behind the pieces the line names that. Eight old
+  checks rewritten (they asserted cutting a stair); 480 rule checks (39 fail on the rules before). Its new fuzz check
+  found two real faults, both mended with a check (pieces laid across a fresh tunnel spent it for nothing; a slant at the
+  level's edge cut pieces and never reached ground). Fuzz, every level, fresh seeds 17 and 71: 20,000 games, 0 failed.
+  WHAT IT BUYS: sweep rows that lose the level: Long Way Round 19 -> 2, Home Before Dark 29 -> 2 (helper B's shapes).
+  RE-CHECK by the coordinator: 480 of 480; ten sims ten home; 20 fuzz logs read; yesterday's scripts (`twigs` 0, `edge` case
+  10 is 0 of 2100, the builder-in-ground probe on seven levels: 0 in ground, 0 through a wall). Passed.
+- 07:27, pack `out/preview_ten` (index sha256 starts 81651878; 30 files; 6.3 MB page): `check_packed` 62 of 62.
+- 07:30, STEP 2b started (fresh Sonnet high; `out/levels6/B2/`): the deadly shafts go back on Levels 9 and 10, measured
+  against points a to e. STEP 6, ROUND 1 started beside it (Opus medium; `out/check3/`): the rules, Levels 6 to 8 and the
+  page; it is resumed for Levels 9 and 10 when they are final. The pictures (step 3) wait for the check.
+- 08:03, JAMES: "Looks good anything you can do to make it cuter ?" (the live preview). Four mock-ups started at 08:10
+  (Sonnet medium, `out/cuter/`): winter woollies, little ones, rounder, happy moments. Nothing is built from them until he
+  picks. He was asked one question: does he want sound.
+- 08:06 to 08:09, JAMES, four more messages (word for word in `BRIEF.md`, paragraph `0-asks31`): sound is a must ("it cannot
+  be silent we talked about that"); remove "Show me"; start zoomed in on the critter and zoom out, so that it is clear one
+  can zoom; a better leaving animation; remove the slowing when a job button is tapped. All in TAPS 2.5 by 08:25 (A1, A2,
+  S1, S4, S5, W2; J6, P4, T5; Z1; E1). STEP 4c started 08:30: the page builder, resumed, builds the four (packs to
+  `out/preview_ten_c`; films and frame sheets of the opening and the leaving for my eye). SOUND BOARD started 08:30 (fresh
+  Sonnet medium, `out/sound/`): three styles of lemming sound, three tunes, all made in WebAudio, as one page for his
+  phone, on a module the game can adopt. Five helpers are running: levels 9 and 10, the Opus check, the cuter mock-ups, the
+  page, the sound board. The tests will need: no "Show me" (the demo by `window.__showMe()`), no slow switch, Z1, E1, C1,
+  the stair rule: all given to the tester of step 7.

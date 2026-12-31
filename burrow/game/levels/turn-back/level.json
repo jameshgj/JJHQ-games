@@ -6,7 +6,7 @@
   "pictureWidth": 1075,
   "seed": 1,
   "text": {
-    "kicker": "Lesson 4",
+    "kicker": "Level 4",
     "name": "Turn Back",
     "title": "Critter Escape: Turn Back",
     "label": "Turn Back: a cutaway of snow over soil with small lemmings",
@@ -18,10 +18,10 @@
   "total": 10,
   "need": 8,
   "jobs": {
-    "guard": 1,
+    "guard": 2,
     "dig": 0,
     "tunnel": 0,
-    "slant": 1,
+    "slant": 2,
     "climb": 0,
     "glide": 0,
     "build": 0
@@ -48,12 +48,12 @@
   },
   "wayIn": {
     "x": 76.6,
-    "y": 580.5,
+    "y": 580.6,
     "s": 0.62
   },
   "doorPicture": {
     "x": 25.897674418604648,
-    "y": 537.153488372093,
+    "y": 537.5999999999999,
     "w": 96.0,
     "h": 95.55348837209301,
     "tw": 215,
@@ -63,9 +63,14 @@
   "doorway": {
     "x0": 70.5,
     "x1": 83.5,
-    "sill": 581.3,
-    "arch": 565.7,
+    "sill": 581.4,
+    "arch": 565.8,
     "cx": 73.7,
     "r": 9.8
+  },
+  "burrow": {
+    "x": 200,
+    "y": 360,
+    "flip": false
   }
 }

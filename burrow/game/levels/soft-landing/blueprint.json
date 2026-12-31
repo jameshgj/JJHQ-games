@@ -1,6 +1,6 @@
 {
   "name": "Soft Landing",
-  "kicker": "Lesson 3",
+  "kicker": "Level 3",
   "start": "It is a long way down. A glider makes the drop safe. Eight must get home. Try for all ten.",
   "allHome": "All ten are home.",
   "lostHint": " Each lemming needs its glider before it reaches the edge.",
@@ -202,5 +202,10 @@
       ],
       "wavelength": 120
     }
-  ]
+  ],
+  "burrow": {
+    "x": 56,
+    "y": 360,
+    "flip": false
+  }
 }

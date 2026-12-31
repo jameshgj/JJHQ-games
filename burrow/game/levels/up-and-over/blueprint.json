@@ -1,144 +1,144 @@
 {
- "name": "Up and Over",
- "kicker": "Lesson 5",
- "start": "A gap in the floor is in the way, and its sides are too steep to climb. Eight must get home. Try for all ten.",
- "allHome": "All ten are home.",
- "lostHint": "Start the steps a little way back from the gap.",
- "total": 10,
- "need": 8,
- "jobs": {
-  "build": 3
- },
- "spawn": {
-  "x": 94,
-  "y": 560,
-  "dir": 1
- },
- "door": {
-  "x": 405,
-  "y": 560
- },
- "teaches": "Build lays steps up and ahead, the way the lemming faces.",
- "solution": [
-  {
-   "text": "Build, a little way back from the gap.",
-   "at": [
-    192,
-    534
-   ]
+  "name": "Up and Over",
+  "kicker": "Level 6",
+  "start": "A gap in the floor is in the way, and its sides are too steep to climb. Eight must get home. Try for all ten.",
+  "allHome": "All ten are home.",
+  "lostHint": "Start the steps a little way back from the gap.",
+  "total": 10,
+  "need": 8,
+  "jobs": {
+    "build": 3
   },
-  {
-   "text": "Everyone walks up and over to the door.",
-   "at": [
-    300,
-    496
-   ]
-  }
- ],
- "shapes": [
-  {
-   "mat": "snow",
-   "band": [
-    0,
-    480
-   ],
-   "top": 330,
-   "bottom": 720
+  "spawn": {
+    "x": 94,
+    "y": 560,
+    "dir": 1
   },
-  {
-   "mat": "soil",
-   "band": [
-    0,
-    480
-   ],
-   "top": 640,
-   "bottom": 1040,
-   "wobble": [
-    7,
-    0
-   ]
+  "door": {
+    "x": 405,
+    "y": 560
   },
-  {
-   "mat": "stone",
-   "band": [
-    0,
-    480
-   ],
-   "top": 975,
-   "bottom": 1040,
-   "wobble": [
-    8,
-    0
-   ]
-  },
-  {
-   "mat": "air",
-   "poly": [
-    [
-     72,
-     455
-    ],
-    [
-     97,
-     435
-    ],
-    [
-     420,
-     435
-    ],
-    [
-     450,
-     458
-    ],
-    [
-     450,
-     560
-    ],
-    [
-     72,
-     560
-    ]
-   ]
-  },
-  {
-   "mat": "air",
-   "rect": [
-    72,
-    530,
-    450,
-    560
-   ],
-   "crisp": true
-  },
-  {
-   "mat": "snow",
-   "rect": [
-    72,
-    560,
-    450,
-    600
-   ],
-   "crisp": true
-  },
-  {
-   "mat": "ice",
-   "rect": [
-    223,
-    562,
-    311,
-    586
-   ],
-   "crisp": true
-  },
-  {
-   "mat": "air",
-   "rect": [
-    235,
-    558,
-    299,
-    572
-   ],
-   "crisp": true
-  }
- ]
+  "teaches": "Build lays steps up and ahead, the way the lemming faces.",
+  "solution": [
+    {
+      "text": "Build, a little way back from the gap.",
+      "at": [
+        192,
+        534
+      ]
+    },
+    {
+      "text": "Everyone walks up and over to the door.",
+      "at": [
+        300,
+        496
+      ]
+    }
+  ],
+  "shapes": [
+    {
+      "mat": "snow",
+      "band": [
+        0,
+        480
+      ],
+      "top": 330,
+      "bottom": 720
+    },
+    {
+      "mat": "soil",
+      "band": [
+        0,
+        480
+      ],
+      "top": 640,
+      "bottom": 1040,
+      "wobble": [
+        7,
+        0
+      ]
+    },
+    {
+      "mat": "stone",
+      "band": [
+        0,
+        480
+      ],
+      "top": 975,
+      "bottom": 1040,
+      "wobble": [
+        8,
+        0
+      ]
+    },
+    {
+      "mat": "air",
+      "poly": [
+        [
+          72,
+          455
+        ],
+        [
+          97,
+          435
+        ],
+        [
+          420,
+          435
+        ],
+        [
+          450,
+          458
+        ],
+        [
+          450,
+          560
+        ],
+        [
+          72,
+          560
+        ]
+      ]
+    },
+    {
+      "mat": "air",
+      "rect": [
+        72,
+        530,
+        450,
+        560
+      ],
+      "crisp": true
+    },
+    {
+      "mat": "snow",
+      "rect": [
+        72,
+        560,
+        450,
+        600
+      ],
+      "crisp": true
+    },
+    {
+      "mat": "ice",
+      "rect": [
+        223,
+        562,
+        311,
+        586
+      ],
+      "crisp": true
+    },
+    {
+      "mat": "air",
+      "rect": [
+        235,
+        558,
+        299,
+        572
+      ],
+      "crisp": true
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
  "name": "Hold the Line",
- "kicker": "Level 2",
- "start": "Cold water lies one way and a long drop the other. Eight must get home. Try for all ten.",
+ "kicker": "Level 7",
+ "start": "Cold water lies one way and a deep hole the other. Eight must get home. Try for all ten.",
  "allHome": "All ten are home.",
  "lostHint": "One builds the steps. A guard holds the side by the drop.",
  "total": 10,
@@ -146,7 +146,7 @@
    "rect": [
     274,
     442,
-    358,
+    346,
     484
    ],
    "crisp": true
@@ -156,7 +156,7 @@
    "rect": [
     284,
     436,
-    348,
+    336,
     446
    ],
    "crisp": true
@@ -166,7 +166,7 @@
    "rect": [
     284,
     446,
-    348,
+    336,
     474
    ],
    "crisp": true
@@ -180,16 +180,77 @@
     740
    ],
    "crisp": true
+  },
+  {
+   "mat": "air",
+   "rect": [
+    96,
+    430,
+    116,
+    462
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    22,
+    462,
+    106,
+    478
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "snow",
+   "poly": [
+    [
+     344,
+     300
+    ],
+    [
+     456,
+     300
+    ],
+    [
+     456,
+     394
+    ],
+    [
+     366,
+     394
+    ],
+    [
+     354,
+     386
+    ]
+   ],
+   "crisp": true
+  },
+  {
+   "mat": "ice",
+   "rect": [
+    336,
+    424,
+    346,
+    444
+   ],
+   "crisp": true
   }
  ],
  "labels": {
   "water": [
-   316,
+   310,
    520
   ],
   "ice": [
    380,
    515
   ]
+ },
+ "burrow": {
+  "x": 214,
+  "y": 440,
+  "flip": false
  }
 }

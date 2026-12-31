@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Critter Escape</title>
+<link rel="icon" href="data:,">
 <meta name="claude:search" content="A phone-sized playable demo of a dig-and-build crowd puzzle. Small upright lemmings with real fur walk through a cutaway of snow over tundra soil. Tap a job, then a lemming: Guard, Dig, Tunnel, Slant, Glide or Build, to bring the band home to the red door. Five levels, in the style of classic walk-and-dig puzzle games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -30,9 +31,11 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 @keyframes nag{50%{box-shadow:0 0 0 8px rgba(244,193,82,.15)}}
 #pauseBar{position:absolute;z-index:2;left:10px;right:10px;top:98px;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;padding:6px 8px;border-radius:18px;background:var(--pill);border:1px solid var(--line);font-size:13px;font-weight:700;pointer-events:none}
 #pauseBar[hidden]{display:none}
-#pauseBar button{pointer-events:auto;min-height:44px;border-radius:22px}
-#resume{flex:none;padding:0 16px;background:var(--accent);color:#17120c;font-weight:700;font-size:14px}
-#slowSwitch{flex:0 1 auto;min-width:0;padding:4px 12px;background:transparent;border:1px solid var(--line);font-size:12px;font-weight:600;line-height:16px;text-wrap:balance}
+#pauseBar button{pointer-events:auto;flex:none;min-height:44px;border-radius:22px;white-space:nowrap}
+#resume{padding:0 18px;background:var(--accent);color:#17120c;font-weight:700;font-size:14px}
+#slowSwitch{padding:0 14px;background:transparent;border:1px solid var(--line);font-size:13px;font-weight:600}
+/* A7: "All games" */
+#homePause{padding:0 14px;background:transparent;border:1px solid var(--line);font-size:13px;font-weight:600}
 #title{position:relative;flex:1;min-width:0;height:44px;border-radius:22px;background:var(--pill);border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px}
 #title small{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 #title b{font-size:15px;font-weight:700;line-height:18px}
@@ -45,8 +48,6 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #chips{position:absolute;z-index:2;left:10px;right:10px;top:64px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
 .chip{height:28px;padding:0 11px;border-radius:14px;background:var(--pill);display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip.passed{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-#finish{height:44px;padding:0 18px;border-radius:22px;background:var(--accent);color:#17120c;font-size:14px;font-weight:700}
-#finish[hidden]{display:none}
 #shade{position:absolute;z-index:1;left:0;right:0;top:0;bottom:92px;display:none;background:rgba(10,14,20,.42)}
 #ripple{position:absolute;z-index:4;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;box-sizing:border-box;border-radius:18px;border:2.5px solid #fff;box-shadow:0 0 0 1px rgba(20,16,12,.55);pointer-events:none;display:none}
 </style>
@@ -60,12 +61,11 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <button class="round" id="zoom" aria-label="Zoom in or out"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20M8 10.5h5M10.5 8v5"/></svg></button>
 <button class="round" id="fast" aria-label="Speed 1×">1×</button>
 </div>
-<div id="pauseBar" hidden><span>Paused</span><button id="resume">Resume</button><button id="slowSwitch">Slow time when I pick a job: On</button></div>
+<div id="pauseBar" hidden><button id="resume">Resume</button><button id="slowSwitch" aria-label="Slow time when I pick a job">Slow time: On</button><button id="homePause" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div>
 <div id="chips">
 <div class="chip"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 10v9h12v-9"/></svg><span id="cHome">Home 0 of 10</span></div>
 <div class="chip" id="cOut">Out 0</div>
 <div class="chip" id="cTime">0:00</div>
-<button id="finish" hidden>Finish</button>
 </div>
 
 <style>
@@ -98,18 +98,25 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 #card[data-kind]{display:flex}
 #cardText{display:flex;flex-direction:column;gap:8px}
 #cardText p.mark{color:var(--accent);font-weight:700}
+#cardText p.no{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--accent);margin-bottom:-6px}
+#end p{font-size:15px;font-weight:700;line-height:21px;color:var(--ink);text-wrap:balance}
+#end h2[hidden],#end p[hidden]{display:none}
 #cardText p.big{font-size:15px;font-weight:700;color:var(--ink)}
 #cardButtons{display:flex;flex-direction:column;align-items:center;gap:10px}
 #card[data-kind=start],#card[data-kind=leave],#card[data-kind=watched]{left:50%;top:calc(50% - 20px);transform:translate(-50%,-50%);width:min(300px,86%)}
-#card[data-kind=stuck],#card[data-kind=watching]{left:10px;right:10px;bottom:100px;padding:10px 12px;gap:8px}
-#card[data-kind=stuck]{pointer-events:none}
-#card[data-kind=stuck] button{pointer-events:auto}
-#card[data-kind=stuck] #cardText{gap:2px}
-#card[data-kind=stuck] #cardButtons{flex-direction:row}
+#card[data-kind=stuck],#card[data-kind=hopeless],#card[data-kind=watching]{left:10px;right:10px;bottom:100px;padding:10px 12px;gap:8px}
+#card[data-kind=stuck],#card[data-kind=hopeless]{pointer-events:none}
+#card[data-kind=stuck] button,#card[data-kind=hopeless] button{pointer-events:auto}
+#card[data-kind=stuck] #cardText,#card[data-kind=hopeless] #cardText{gap:2px}
+#card[data-kind=stuck] #cardButtons,#card[data-kind=hopeless] #cardButtons{flex-direction:row;gap:8px}
+#card[data-kind=stuck] #cardButtons button{padding:0 13px;white-space:nowrap}
+#card #finish{border-color:var(--accent);color:var(--accent)}
+#card #finish[hidden]{display:none}
 #card[data-kind=watching]{flex-direction:row;justify-content:space-between;text-align:left}
 #card[data-kind=watching] p{font-weight:600}
 #card.nudge,#end.nudge div{border-color:var(--accent);animation:nudge .3s}
 @media (max-height:520px){#cardButtons{flex-direction:row}#card[data-kind],#end div{gap:6px;padding:12px}#cardText{gap:4px}}
+@media (max-height:520px){#stage.home #cardButtons{flex-wrap:wrap;justify-content:center}}
 @keyframes nudge{25%{translate:-6px 0}75%{translate:6px 0}}
 #fail{position:absolute;z-index:5;inset:0;display:none;place-items:center;padding:24px;text-align:center;font-size:14px;line-height:21px;background:#0c1622}
 </style>
@@ -117,8 +124,8 @@ button.pressed{filter:brightness(1.8);transform:scale(.92)}
 <div id="tray"></div>
 <div id="ripple"></div>
 <div id="finger"></div>
-<div id="card"><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button></div></div>
-<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="endWatch" class="quiet">Show me</button></div></div>
+<div id="card"><div id="cardText"></div><div id="cardButtons"><button id="cardA"></button><button id="cardB" class="quiet"></button><button id="homeCard" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button><button id="finish" class="quiet" hidden>Finish here</button></div></div>
+<div id="end"><div><h2 id="endTitle"></h2><p id="endText"></p><button id="endNext" hidden>Next level</button><button id="endAgain">Play again</button><button id="endWatch" class="quiet">Show me</button><button id="homeEnd" class="quiet" aria-label="All games: back to JJHQ Games" hidden>All games</button></div></div>
 <div id="fail"></div>
 </div>
 

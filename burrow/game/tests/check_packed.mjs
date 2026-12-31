@@ -2,7 +2,9 @@
 // also with the speed button at 4x (which does not change the demo's pace), rapid and one-by-one level switching leaves nothing behind, film mode still works, and there are no console
 // errors but the blocked web font. Time is moved with __qaStep (?qa=1). Works for any number of levels from two up.
 // Usage: node tests/check_packed.mjs <packed folder>
-import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL} from 'node:url';
+import {createRequire} from 'node:module'; import path from 'node:path'; import {pathToFileURL, fileURLToPath} from 'node:url'; import fs from 'node:fs';
+const LEVELS = ['dig-down', 'stand-guard', 'soft-landing', 'turn-back', 'level1'];
+const TEXT = Object.fromEntries(LEVELS.map((n) => [n, JSON.parse(fs.readFileSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../levels', n, 'level.json'), 'utf8')).text]));
 const puppeteer = createRequire('/home/claude/work/x.js')('puppeteer-core');
 const base = pathToFileURL(path.resolve(process.argv[2], 'index.html')).href, url = base + '?qa=1';
 const b = await (puppeteer.default ?? puppeteer).launch({executablePath: '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'], protocolTimeout: 900000});
@@ -24,6 +26,14 @@ const play = async (faster) => {
   const r = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 600 && !G.over; i++) window.__qaStep(0.5); return {name: G.level.text.name, card: G.card?.kind, over: G.over, home: G.home, lost: G.lost, total: G.level.total, words: document.getElementById('cardText').textContent}; });
   return r;
 };
+// 2.4: the start card gives number, name and pass mark and no opening words; "Lesson" nowhere; no Finish in play
+const words = () => p.evaluate(() => ({all: document.title + ' ' + document.body.innerText + ' ' + [...document.querySelectorAll('[aria-label],[title],[alt]')].map((e) => ['aria-label', 'title', 'alt'].map((a) => e.getAttribute(a) ?? '').join(' ')).join(' '), card: document.getElementById('card').innerText, finish: [...document.querySelectorAll('#finish')].filter((e) => e.getBoundingClientRect().width > 1 && getComputedStyle(e).visibility !== 'hidden').length, line: window.__demo.drawn?.line, say: window.__demo.say}));
+const card24 = async (name) => {
+  const w = await words(), n = Object.values(TEXT).findIndex((t) => t.name === name), t = Object.values(TEXT)[n];
+  const bad = [t.start, t.lostHint].flatMap((x) => String(x).split(/(?<=\.)\s+/)).map((x) => x.trim()).filter((x) => x.length > 12 && w.all.includes(x));
+  check(w.card.includes('Level ' + (n + 1)) && w.card.includes(name) && /\b(8|eight)\b/i.test(w.card.replace('Level ' + (n + 1), '')) && !bad.length, 'start card: "Level ' + (n + 1) + '", name, pass mark, no opening words (' + JSON.stringify(w.card.replace(/\s+/g, ' ')) + ')');
+  check(!/lesson/i.test(w.all) && !w.finish, name + ': the word "Lesson" nowhere, no Finish button');
+};
 const report = (r, what) => check(r.over && r.home === r.total && r.card === 'watched' && /That is one way\./.test(r.words), what + r.name + ': home ' + r.home + ' of ' + r.total + ', lost ' + r.lost);
 
 await p.goto(url, {waitUntil: 'load'}); await ready();
@@ -33,6 +43,7 @@ const arrows = await p.evaluate(() => getComputedStyle(document.getElementById('
 check(arrows, 'arrows are shown');
 const names = [first.name];
 for (;;) {       // go round once to learn the levels, playing each, then again with Faster pressed during the demo
+  await card24((await state()).name);
   report(await play(false), '');
   const was = (await state()).name;
   await press('#next'); await p.waitForFunction('window.__demo.level.text.name !== ' + JSON.stringify(was) + ' && ' + idle);
@@ -71,6 +82,9 @@ check(toggles[0] === true && toggles[1] === false && toggles[2] === 7, 'pause to
 // the address can name the level
 await p.goto(url + '&level=stand-guard', {waitUntil: 'load'}); await ready();
 check((await state()).name === 'Stand Guard', 'level= in the address');
+await press('#cardA'); await step(3);
+const playing = await words();
+check(!playing.finish && playing.say === '' && playing.line === null, 'in play with nothing to say: the line is empty and hidden, no Finish ("' + playing.say + '", ' + JSON.stringify(playing.line) + ')');
 // film mode goes straight into the demo and is moved by __film
 await p.goto(base + '?level=dig-down&film=1', {waitUntil: 'load'}); await p.waitForFunction('typeof window.__film === "function" && ' + idle, {timeout: 60000});
 const f = await p.evaluate(() => { const G = window.__demo; for (let i = 0; i < 9000 && !G.over; i++) window.__film(1 / 30); return {home: G.home, total: G.level.total, over: G.over}; });
