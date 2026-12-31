@@ -167,6 +167,8 @@ B. LEVELS (most of your effort): `up-and-over` (6), `hold-the-line` (7), `two-wa
    of Levels 9 and 10. The mock-ups James approved: `/home/claude/studio/burrow/mocks/48_levels_6_to_8.jpg`,
    `49_levels_9_and_10.jpg`; the old shapes: `/home/claude/work/out/levels6/A/before/`, `B/before/`. Say where a level
    has lost the idea he approved.
+   Levels 9 and 10 keep a deadly shaft on purpose (the mock-ups say "deadly drop"): judge them by points a to e of the
+   section "Step 2b" below, not by point (2) of Step 2, and re-measure a to e yourself.
 C. PAGE (briefly; it has its own proofs, 83 of 83, and the tester's 709 checks): drive `/home/claude/work/out/preview_ten`
    (ten levels, flat stand-in pictures for the new five) with your own script at 390x844 and 360x640 (how: `tests/lib/`,
    `/home/claude/work/out/p25/check25.mjs`; `?qa=1` stops the clock, `window.__qaStep(s)` moves it, `window.__demo` is the
@@ -220,3 +222,43 @@ levels; a lemming keeps its coat through walk, guard, dig, fall, glide, build an
 play and in "Show me"; with the eight sheets blocked the game plays in coat 1 with no blank lemming and no error; time to
 playable with and without the coats (the same within noise). `node tests/check_packed.mjs` still passes. Sheet for me:
 `coats.jpg`, one frame of each of three levels in play at phone size with the band out, plus one zoomed.
+
+## Step 2b (Sonnet, high): Levels 9 and 10 get their deadly drop back. Folder `/home/claude/work/out/levels6/B2/`
+Levels: `long-way-round` (Level 9) and `home-before-dark` (Level 10). You may edit only those two level folders
+(`blueprint.json`, `demo.js`, and what `tools/blueprint.py` builds). Not the rules, the page, the tests or the tools.
+What happened. A designer (helper B) made these two levels fairer yesterday; its notes, scripts and tables are in
+`/home/claude/work/out/levels6/B/` (PROGRESS.md, `edit9.py`, `edit10.py`, the sweep tables, `before/` with the old level
+files, `long-way-round_masks.png` and `home-before-dark_masks.png` with old and new side by side). Most of what it did is
+good and stays (Level 9: the ice step at the far bank, the ice shelf under the pool's near lip, the wider door room, the
+burrow; Level 10: ice flush across the far bank and the lower right chamber, the staggered dig floors, the burrow). One
+thing does not stay: on both levels it replaced the long deadly shaft on the left with a shallow hollow and an ice ramp
+back out, because a misplaced Guard sent three lemmings to their death. With the hollow the Guard does nothing at all and
+the level's idea is gone. James approved these levels from a mock-up that says "deadly drop"
+(`/home/claude/studio/burrow/mocks/49_levels_9_and_10.jpg`) and asked for a game "difficult like lemmings". So the shaft
+goes back, deadly, as in the old shape (`B/before/`), and the Guard matters again.
+What FAIR means for a deadly drop (this replaces point (2) of the Step 2 standard for these two levels; the rest of that
+standard stands: read the paragraph that begins "The judge is" in the Step 2 section):
+ a. The danger is plain in the picture: an open shaft, its lip in full view.
+ b. Nobody can die before the player can act: with no taps at all, no lemming is lost in the first 3.5 seconds after the
+    first one comes out. If the water ahead is nearer than that, move the burrow.
+ c. The right move has a wide window. A Guard given to the first lemming coming back holds everyone: ten home. Given to the
+    second: nine home, the level still passes. To the third: eight home, still passes. Only later than that is the level
+    lost. And the tap works on that lemming anywhere along its walk back, to within 24 units of the lip.
+ d. A wrong first Guard can be answered: a Guard set in front of the band (before the water) turns it towards the shaft;
+    the second Guard, given to the first lemming coming back, must still save at least eight.
+ e. No other way to lose lemmings to the shaft than walking into it: no dig, tunnel, slant or build a few units off its
+    sensible place may open a way into the shaft or the water.
+The rules changed once more since helper B worked: stair pieces alone are nothing to dig (TAPS.md R1, the sentence that
+begins "Stair pieces alone"), so a Dig, Tunnel or Slant given on a bridge over water is refused and kept. Helper B's
+"cutting the stair" rows over water are gone with that. Where ground lies under a stair's foot a dig is still taken:
+look at helper B's note on the stretch near the foot of the stair (about x 150 to 215) and put ice there if a dig would
+open into the pool.
+For each level: restore the shaft; sweep (`node tests/sweep.mjs --level <name> --all --spare --json <file>`); measure a
+to e with your own short scripts (state the numbers: seconds to the first death with no taps; home counts for a Guard on
+the first, second, third and fourth lemming coming back and the stretch of ground where each tap works; the seconds the
+player has; the answer to a wrong first Guard); `node tests/sim.mjs <name>` must give ten home; `node tests/solve.mjs`:
+say whether any win with ten home skips the Guard (it should not; if one does, say how); fuzz 1000 games on seeds 13,
+59, 17 and 71: 0 failed. Give me `<name>_masks.png`: the old shape, helper B's, and yours, side by side.
+Report per level: what you changed, the sweep rows by outcome (before = helper B's version on today's rules; after =
+yours), the numbers for a to e, the solution and its time, the longest safe fall, the fuzz, and every row still lost with
+your reason for calling it plain danger or not. Finish one level before starting the other.

@@ -126,3 +126,8 @@ ice; the thump job and Climb; levels 11 to 20.
   life, all nine in every band, the same on every play; the eight extra sheets load behind the game).
 - NEXT: when the stair rule is in, helper B is resumed to restore the shafts on Levels 9 and 10 and sweep on the final
   rules; then the pack, the Opus check, the pictures, the tests for C1, the full test.
+- 06:00, server restart (the fourth since 30 Dec): the rules builder (stair rule) and the page builder (coats) were cut and
+  resumed by message at 06:20; nothing on disk lost. The stair rule's mend was already in (`bite`, `endsAtStair`, `carve`
+  keeps stair pieces; 479 rule checks pass); its sweeps, fuzz and report are still to come. Helper B had finished before
+  the restart and is lost, so the shafts go back by a fresh designer from a brief (Step 2b), which states what fair means
+  for a deadly drop (points a to e); the Opus brief points to it for Levels 9 and 10.
