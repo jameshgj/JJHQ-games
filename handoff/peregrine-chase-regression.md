@@ -1,6 +1,6 @@
 # Peregrine: chase-regression
 NOT READY
-The sizes test has run on both copies; the messy suite and the fuzz have not been run yet.
+The long runs are still going; see the table.
 
 Started by the hourly queue task. Job taken 2026-12-31 18:01 UTC.
 
@@ -12,9 +12,10 @@ Started by the hourly queue task. Job taken 2026-12-31 18:01 UTC.
 - Machine setup (READY: Node 22.24.0, Chrome for Testing 159.0.8154.112, puppeteer-core 26.3.0, two cores, software drawing).
 - Start check: every way the three tests open the page starts the chase game on NEW (`__game.top` is false) and on OLD. See `probe_start.log`.
 - Sizes test on NEW and on OLD.
+- Messy suite on NEW.
 
 ## Not done
-- The messy suite and the fuzz, on NEW and on OLD.
+- The messy suite on OLD; the fuzz on NEW and on OLD.
 - Their line-by-line comparison and the probes for any difference.
 
 ## Checked (what, how, by whom, the numbers)
@@ -24,6 +25,7 @@ Run by the Sonnet helper. NEW is `4afddca` (the run's commit `5000b68` adds only
 |---|---|---|---|---|---|---|---|
 | new_sizes | NEW | `OUT=/home/claude/work/out/chase-regression/new_sizes_pictures node sizes_test.mjs` | 4 of 4 sizes | 0 | 0 | 197 | 0 |
 | old_sizes | OLD | `OUT=/home/claude/work/out/chase-regression/old_sizes_pictures node sizes_test.mjs` | 4 of 4 sizes | 0 | 0 | 201 | 0 |
+| new_messy | NEW | `FULL=1 node messy_test.mjs` | 163 | 3 | 7 | 10089 | 1 |
 
 - `sizes_test.mjs` was run as written, with no `PAGE`: on NEW `gpucheck` in the address already selects the chase game (`startKind` in `game.js`), and the probe confirms it.
 - Differences in results: none. The two logs differ only in the game time `t` printed on two lines (430x932: OLD 20.1, NEW 19.9; 844x390: OLD 20.1, NEW 20). These are clock readings, not pass or fail.
