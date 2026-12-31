@@ -22,6 +22,7 @@ say('second finger on the right: past 80 degrees',e1.roll>80&&e2.roll>80,{roll:[
 await touch('touchMove',[[192,440],[330,500]]);await until(.3);const e3=await get();say('cannot climb on edge',e3.a<=e2.a,{height:e3.a});
 await touch('touchEnd',[[330,500,1]]);await until(.9);      // the list names the finger that lifts
 const l=await get();say('second finger up: level again',Math.abs(l.roll)<15&&l.edge===0,{roll:l.roll});await touch('touchEnd',[]);
+await p.evaluate(()=>{const G=__game;__fly(1);G.auto=false;G.encI=99;G.fo.length=0;G.paused=false;});      // a new flight over open ground: by now the first one is among the blocks of the first gap, and a lost wing rolls slowly
 await p.keyboard.down('KeyQ');await until(.6);const q=await get();await p.keyboard.up('KeyQ');say('Q goes on edge to the left',q.roll<-80,{roll:q.roll});
 // how big the place is beside the ship (13.2 m across)
 const Z=await p.evaluate(()=>{const T=__terrain,o=[];for(const s of [1400,2300,3300]){const q=T.canyonAt(s);let l=q.c,r=q.c,h=0;while(T.trkH(l,s)<5)l--;while(T.trkH(r,s)<5)r++;for(let e=0;e<85;e++)h=Math.max(h,T.trkH(q.c-q.w-e,s),T.trkH(q.c+q.w+e,s));o.push({at:s,floor:r-l,floorSpans:+((r-l)/13.17).toFixed(1),wall:Math.round(h),wallSpans:+(h/13.17).toFixed(1)});}return o;});
