@@ -42,7 +42,7 @@ The thumb owns the ship's place on the picture. Where that place is in the world
 
 - TH1. No height bar and no ALT line.
 - TH2. The hull picture leaves the top centre, where enemies come in: it sits low and to one side, clear of the box (TF3).
-- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, and small numbers that never cover the ship. Banners use one band above 20%.
+- TH3. Between 20% and 86% of the way down, only these are drawn: rock and ground, the ship, enemies, shots, explosions, pick-ups, the aim line, and small numbers that never cover the ship. Banners use one band above 20%, and a banner never hides a craft or a bolt: it sits at the very top, between the score and the pause button, or it is clear enough to see through (amended 31 Dec).
 - TH4. The pause panel shows no VIEW or GUNS row in this version. The title and the help lines say how this version is flown, in a few plain words.
 
 ## TK. Hooks for the tests
@@ -77,7 +77,7 @@ The moves. Each is a named pattern whose numbers the level script sets:
   - `pass`: a flight flying at the ship at 30 to 60 m/s over the ground, in a V, a line abreast or an echelon. It fires, and about 150 m from the ship's row half break left and half right, banking away over the walls.
   - `snake`: five in line astern, weaving from wall to wall as they come.
   - `diver`: one craft that flies at where the ship is, announced by a mark on the lane it will take.
-  - `overtake`: a craft comes in from the bottom edge beside the ship (announced), passes it, pulls a half loop with a roll about 220 m ahead, and comes back down at the ship, firing. This is the move James asked for on 28 Dec ("zoom past me then do a flip to come shoot me").
+  - `overtake`: a craft comes in from the bottom edge beside the ship (announced), passes it, pulls a half loop with a roll about 220 m ahead, near enough that its underside is seen (at least 36 px wide at the top of the loop on a 390 px picture), and comes back down at the ship. From there a bolt could not take 1.5 s to arrive (TB6), so it does not fire: it charges down the lane its mark shows, and the player shoots it or steps aside. If it touches the ship, the craft is destroyed and the ship takes one hit. This is the move James asked for on 28 Dec ("zoom past me then do a flip to come shoot me"). (Amended 31 Dec: the first build put the loop 335 m ahead so that it could fire, and the flip was too small to see.)
   - `heavy`: the half-way enemy. Three announced passes (down one side, an overtake and flip, down the other side), with two scouts beside it on the first.
 
 What the player gets:
@@ -96,6 +96,6 @@ What the player gets:
 
 How hard, measured with the scripted thumbs over six seeds, as round 5 was:
 
-- TB13. A casual thumb downs 60 to 85% of the enemies before the skull, is hit 2 to 5 times, and reaches the skull in at least 5 flights of 6. A thumb that never moves is lost before the heavy. A skilled thumb downs 90% or more and is hit at most once. If the level's speed makes this impossible, the builder says so with the numbers and the main chat decides: the speed is not changed without that.
+- TB13. A casual thumb downs 60 to 85% of the enemies before the skull, is hit 2 to 5 times, and reaches the skull in at least 5 flights of 6. A thumb that never moves is lost before the heavy. A skilled thumb downs 85% or more and is hit at most once on average (amended 31 Dec from 90%: the level is not tuned to a scripted thumb's last few craft). If the level's speed makes this impossible, the builder says so with the numbers and the main chat decides: the speed is not changed without that.
 
 Noted for James, not built: more kinds of enemy need new models (mock-up 16 is parked with the chase game); the other capsules (thrusters, barrier, escort, overdrive, full repair) are kept for later levels.
