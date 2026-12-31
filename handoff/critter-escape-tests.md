@@ -47,7 +47,7 @@ Branch `work/critter-escape-tests`, cut from `studio` at 811ee12. Brief: "## Ste
 - None.
 
 <!-- helpers' progress: begin -->
-## Helpers' own progress notes, as they stood at 10:17 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
+## Helpers' own progress notes, as they stood at 10:19 on 31 Dec, this machine's clock (raw; the sections above are the lead's summary)
 
 ### Helper A (scenarios)
 
@@ -64,4 +64,7 @@ Decisions: end card waits for leaving (E1) -> P.endUp before reading it. A5/A5b 
 Done: read BRIEF, TAPS 2.6, all six files and both libs.
 In hand: 1 tests/messy_taps.mjs
 Next: 2 phone_qa, 3 clips + README, 4 shake-down, 5 FULL_RUN.md, 6 --http (if budget)
+
+## Edits made (items 1-3), being verified
+- messy_taps.mjs, phone_qa.mjs, lib/messy_clips.mjs, README.md edited (patch scripts in B26/). Smoke: 10 games, seed 31 (B26/smoke/).
 <!-- helpers' progress: end -->
