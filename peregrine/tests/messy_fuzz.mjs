@@ -12,9 +12,9 @@ for(const seed of seeds){
   const note=(what,x)=>{if(!bad[what])bad[what]={n:0,first:{action:n,x,screen:scr},last30:log.slice(-30),events:ev};bad[what].n++;};
   try{
     if(!b.connected)b=await launch();
-    q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;const pic=new Set();/* fingers on the picture: they keep their places through pause and restart */let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
+    q=await open(b,{w:390,h:844});await q.load('#q=low&mp=.03');const {p,hand}=q;await p.evaluate(()=>{window.__chose='LEVEL';addEventListener('click',e=>{const v=e.target.dataset&&e.target.dataset.look;if(v)__chose=v;},true);});const pic=new Set();/* fingers on the picture: they keep their places through pause and restart */let W=390,H=844,hidden=false,next=1,errN=0,prev=null;
     const xy=()=>[rnd()<.1?pick([0,1,W-2,W-1]):ri(W),rnd()<.1?pick([0,1,H-2,H-1]):ri(H)];
-    const buttons=()=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>__shown(e)&&!['raised','toBoss','toBoss2'].includes(e.id)).map(e=>{const r=e.getBoundingClientRect();return [e.id||'guns='+e.dataset.guns,Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)];}));
+    const buttons=()=>p.evaluate(()=>[...document.querySelectorAll('button')].filter(e=>__shown(e)&&!['raised','toBoss','toBoss2'].includes(e.id)).map(e=>{const r=e.getBoundingClientRect();return [e.id||(e.dataset.guns?'guns='+e.dataset.guns:'look='+e.dataset.look),Math.round(r.x+r.width/2),Math.round(r.y+r.height/2)];}));
     for(n=0;n<ACTIONS;n++){
       const s0=await p.evaluate(()=>__S()),k=rnd();let act;
       const panel=()=>p.evaluate(()=>({mode:__game.mode,paused:__game.paused,panel:__shown('paused'),card:__shown('end'),title:__shown('title'),set:[__game.guns,document.getElementById('sound').textContent].join(),t:__game.t}));
@@ -34,14 +34,19 @@ for(const seed of seeds){
       else if(k<.445){act=['hide'];await q.hide();hidden=true;}
       else if(k<.455){const m=pick(SIZES);[W,H]=m;act=['size',W,H];await p.setViewport({width:W,height:H,deviceScaleFactor:1,hasTouch:true,isMobile:true});await q.frames();}
       else if(k<.47){act=['wait'];await wait(400);}
-      else if(k<.49&&s0.mode==='play'&&!s0.paused){const at=ri(74);act=['jump to',at];await hand.all();pic.clear();await p.evaluate(at=>{__go(at,true);__game.auto=false;},at);}          // a way to reach late moments: the flight as the autopilot would have left it
+      else if(k<.49&&s0.mode==='play'&&!s0.paused){const at=ri(63);act=['jump to',at];await hand.all();pic.clear();await p.evaluate(at=>{__go(at,true);__game.auto=false;},at);}          // a way to reach late moments: the flight as the autopilot would have left it
       else if(k<.52&&s0.mode==='play'&&!s0.paused&&s0.alive){const sec=2+ri(10);act=['fly well',sec];await hand.all();pic.clear();await p.evaluate(sec=>{__game.auto=true;__adv(sec);__game.auto=false;},sec);}
       else{const sec=+(rnd()<.8?rnd()*.8:rnd()*5).toFixed(2);act=['time',sec];await p.evaluate(sec=>__adv(sec),sec);}
       if(!act)act=['nothing'];log.push(n+':'+act.join(' '));tally[act[0]]=(tally[act[0]]||0)+1;
       // ---- what must hold after every action
       scr=W+'x'+H;ev=ev.concat(await p.evaluate(()=>__events().filter(e=>e.t.startsWith('pointer')).map(e=>`${e.t.slice(7)} ${e.id} ${e.on} ${e.x},${e.y}`))).slice(-14);
-      const s=await p.evaluate(()=>({...__S(),nan:__nan(),box:__game.mode==='play'&&__game.hero.alive?__shipBox():null,lost:document.getElementById('gl').getContext('webgl2').isContextLost(),vis:document.visibilityState,two:__game.edge}));
+      const s=await p.evaluate(()=>({...__S(),nan:__nan(),look:__game.look,view:__game.view,chose:__chose,shownLook:[...document.querySelectorAll('[data-look][aria-checked=true]')].map(e=>e.dataset.look).join(),ring:__game.mode==='play'&&__game.hero.alive?(()=>{const m=__aim.px(),c=document.getElementById('gl');return {x:+m[0].toFixed(1),y:+m[1].toFixed(1),W:c.clientWidth,H:c.clientHeight};})():null,box:__game.mode==='play'&&__game.hero.alive?__shipBox():null,lost:document.getElementById('gl').getContext('webgl2').isContextLost(),vis:document.visibilityState,two:__game.edge}));
       for(;errN<q.errs.length;errN++)note('A1 error: '+q.errs[errN].slice(0,120),act);
+      if(s.look!==s.chose)note('P7 the view in force is not the one last tapped',{act,tapped:s.chose,look:s.look});
+      if(s.shownLook!==s.look)note('P7 the choice shown is not the choice in force',{act,shown:s.shownLook,look:s.look});
+      if(s.mode==='play'&&s.view!==(s.look==='HIGH'?'chaseHIGH':'chase'))note('P7 the camera in force is not that of the chosen view',{act,look:s.look,view:s.view,mode:s.mode});
+      // the far mark (the ring, radius about 18 px) wholly on the picture
+      if(s.ring&&!(s.ring.x>=18&&s.ring.x<=s.ring.W-18&&s.ring.y>=18&&s.ring.y<=s.ring.H-18))note('A3 the far mark is not on the screen',{act,ring:s.ring,paused:s.paused,view:s.look,s:Math.round(s.s)});
       if(s.nan.length)note('A1 not a number',s.nan);if(s.lost)note('A1 picture lost',act);
       if((s.mode==='play'&&s.paused!==s.panel)||(s.mode==='title'&&(s.paused||s.panel)))note('A2 paused without the panel, or the panel without paused',{act,mode:s.mode,paused:s.paused,panel:s.panel});
       if(s.card!==(s.mode==='end'))note('A2 card and end of flight disagree',{act,mode:s.mode,card:s.card});

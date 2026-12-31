@@ -21,6 +21,13 @@ function watch(){
   const wrap=(n,f)=>{const o=P[n];P[n]=function(...a){f(this,a);return o.apply(this,a);};};
   for(const n of ['fillRect','strokeRect','rect','roundRect'])wrap(n,(c,[x,y,w,h])=>add(c,n,[[x,y],[x+w,y],[x,y+h],[x+w,y+h]]));
   for(const n of ['fillText','strokeText'])wrap(n,(c,[t,x,y])=>{const w=c.measureText(t);add(c,n,[[x-w.actualBoundingBoxLeft,y-w.actualBoundingBoxAscent],[x+w.actualBoundingBoxRight,y+w.actualBoundingBoxDescent]],String(t));});
+  // what is stroked on #hud while __path is a list: the aim marks are drawn there.  One entry per stroke, in CSS pixels of the picture.
+  window.__path=null;let cur={pts:[],arc:false};
+  const pt=(c,x,y)=>{const m=c.getTransform(),k=c.canvas.width/(c.canvas.clientWidth||1);return [(m.a*x+m.c*y+m.e)/k,(m.b*x+m.d*y+m.f)/k,(Math.abs(m.a)+Math.abs(m.b))/k];};
+  const rec=(n,f)=>{const o=P[n];P[n]=function(...a){if(window.__path&&this.canvas.id==='hud')f(this,a);return o.apply(this,a);};};
+  rec('beginPath',()=>{cur={pts:[],arc:false};});for(const n of ['moveTo','lineTo'])rec(n,(c,[x,y])=>cur.pts.push(pt(c,x,y)));
+  rec('arc',(c,[x,y,r])=>{const q=pt(c,x,y),R=r*q[2];cur.arc=true;cur.pts.push([q[0]-R,q[1]-R],[q[0]+R,q[1]+R]);});
+  rec('stroke',c=>{const v=cur.pts;if(v.length)__path.push({style:String(c.strokeStyle),arc:cur.arc,l:Math.min(...v.map(a=>a[0])),t:Math.min(...v.map(a=>a[1])),r:Math.max(...v.map(a=>a[0])),b:Math.max(...v.map(a=>a[1]))});});
   window.__readyAt=null;const rd=()=>{if(window.__ready===true)__readyAt=performance.now();else setTimeout(rd,20);};rd();
   window.__ev=[];for(const t of ['pointerdown','pointerup','pointercancel','click','contextmenu','visibilitychange','webglcontextlost','selectstart','dblclick'])addEventListener(t,e=>{const r={t,at:e.timeStamp,id:e.pointerId,on:e.target.id||e.target.nodeName,x:Math.round(e.clientX||0),y:Math.round(e.clientY||0),vis:document.visibilityState,label:document.getElementById('start')?.textContent,e};__ev.push(r);if(__ev.length>400)__ev.shift();},true);
   window.__events=()=>__ev.splice(0).map(({e,...r})=>({...r,prevented:e.defaultPrevented}));
@@ -40,7 +47,21 @@ function helpers(){
   // __fly leaves the game held (paused, no panel): a test that flies on from there must let it go
   window.__go=(t,auto)=>{__fly(t,auto);G.paused=false;};
   // staging for checks about fingers alone: the ship is held over the open ground before the canyon, with no enemies, so nothing but a finger can move it
-  window.__quiet=on=>{cancelAnimationFrame(window.__qr);window.__qat=null;if(!on)return;const at=window.__qat=G.s0+5,hold=()=>{G.scroll=at;G.encI=99;G.fo.length=0;window.__qr=requestAnimationFrame(hold);};hold();};
+  // where: metres into the level (default 5, the open ground), or 'here'
+  window.__quiet=(on,where)=>{cancelAnimationFrame(window.__qr);window.__qat=null;if(!on)return;const at=window.__qat=where==='here'?G.scroll:G.s0+(where===undefined?5:where),hold=()=>{G.scroll=at;G.encI=99;G.fo.length=0;window.__qr=requestAnimationFrame(hold);};hold();};
+  // the two aim marks as drawn in the frame made now: far is the ring (a stroke with an arc, blue, or green when it has locked), near the four corner brackets
+  window.__marks=()=>{window.__path=[];__draw();const v=window.__path;window.__path=null;
+    const rgb=c=>c[0]==='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):(c.match(/[\d.]+/g)||[0,0,0]).map(Number),lit=s=>{const [r,g,b]=rgb(s.style);return g>=170&&g>r;},blue=s=>/rgba\(160, 225, 255/.test(s.style),
+      far=v.find(s=>s.arc&&lit(s)&&s.r-s.l<90),small=far?v.slice(v.indexOf(far)+1).filter(s=>!s.arc&&lit(s)&&s.r-s.l<80&&s.b-s.t<80):[],near=far?small.find(blue)||small[0]:null,c=$('gl').getBoundingClientRect();
+    const box=s=>s&&{l:+(s.l+c.left).toFixed(1),t:+(s.t+c.top).toFixed(1),r:+(s.r+c.left).toFixed(1),b:+(s.b+c.top).toFixed(1)};return {far:box(far),near:box(near),W:innerWidth,H:innerHeight,picture:[c.left,c.top,c.right,c.bottom].map(Math.round)};};
+  // which way the nose points on the screen: degrees from straight up, to the right positive; and the ship's middle
+  window.__screen=()=>{const C=__scene.cam,cv=$('gl'),W=cv.clientWidth,H=cv.clientHeight,f=(H/2)/Math.tan(C.fov*D/2),cp=Math.cos(C.pitch*D),sp=Math.sin(C.pitch*D),cr=Math.cos(C.roll*D),sr=Math.sin(C.roll*D),w=(C.yaw||0)*D;
+    const pr=([,x,y,z])=>{const p=x-(C.x||0),q=y-C.y,a=p*Math.cos(w)-q*Math.sin(w),bb=p*Math.sin(w)+q*Math.cos(w),c=z-C.h,F=bb*cp+c*sp,u=-bb*sp+c*cp;return [W/2+f*(a*cr+u*sr)/F,H/2-f*(u*cr-a*sr)/F];};
+    const v=__ship.points(),b=__shipBox();
+    // the line of the nose carried on to the mark's own depth (the third number __aim.px() returns, taken to be depth along the camera): where the nose points on the screen
+    // nose and tail on the centreline (the points whose distance from it is 0), so a yawed or banked outline is not lopsided
+    const mid=v.filter(a=>a[4]===0),N=mid.reduce((a,b)=>b[2]>a[2]?b:a),T=mid.reduce((a,b)=>b[2]<a[2]?b:a),dep=([,x,y,z])=>{const p=x-(C.x||0),q=y-C.y,bb=p*Math.sin(w)+q*Math.cos(w);return bb*cp+(z-C.h)*sp;},at=k=>[0,N[1]+k*(N[1]-T[1]),N[2]+k*(N[2]-T[2]),N[3]+k*(N[3]-T[3])],m=__aim.px(),k=(m[2]-dep(N))/(dep(at(1))-dep(N)),P=pr(at(k));
+    return {aimX:+P[0].toFixed(1),aimY:+P[1].toFixed(1),nose:+(Math.atan2(pr(N)[0]-pr(T)[0],pr(T)[1]-pr(N)[1])/D).toFixed(1),cx:(b.l+b.r)/2,cy:(b.t+b.b)/2,yaw:+G.hero.yaw.toFixed(1),pitch:+G.hero.pitch.toFixed(1)};};
   // game time without drawing, the camera moved after every step as a drawn frame would
   window.__adv=(sec,fn)=>{const n=Math.round(sec*60);for(let i=0;i<n;i++){if(G.paused||G.mode!=='play')break;__simSkip(1/60-1e-7,1/60);if(window.__qat!==null&&window.__qat!==undefined){G.scroll=window.__qat;G.encI=99;G.fo.length=0;}__aimCam();if(fn&&fn(i)===false)break;}return __S();};
 }
