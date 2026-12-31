@@ -455,3 +455,12 @@ worker owns.
   in again. With all nine in: packed to `out/preview_ten_h` (index.html 265 KB, the pack 9.7 MB), `check_packed` 62 of
   62 in 45 s, and the real viewer: ready, no errors, start card, the close-up opening with a real coat, critters in
   woollies walking out.
+- 13:55, TWO MORE CHECKS STARTED HERE WHILE THE WORKER CHATS RUN (both Sonnet helpers, both change nothing in the game):
+  (1) Step 5w, the Safari-engine pass: every browser test so far ran in Chrome, and James plays on an iPhone. Playwright's
+  WebKit 26.6 (the Linux port of the Safari engine) downloads and starts on this machine; it is now in `toolkit/TOOLS.md`
+  and `setup.sh --webkit`. The helper writes `tests/webkit_pass.py` (the packed page over http with an iPhone profile:
+  every level's own solution, the opening, the end card, real audio after a real touch, frames a second, side-by-side
+  pictures against Chrome). It is not iOS Safari: nothing about memory, the speaker or the silent switch. (2) Step 5s,
+  the sound mix measured: single sounds were measured when the board was made; the mix in play never was, and no chat can
+  listen. The helper renders the first 40 s of Levels 1, 5 and 7 offline through the module's whole chain, measures
+  loudness, peaks, pumping, hiss and clicks, and draws spectrograms for the coordinator to judge by eye.

@@ -942,3 +942,50 @@ REPORT (short): the count; every FAIL with its cause and whether it is the page'
 (say how you know); the frames a second; the list from part C; the differences from part D; what this pass does not
 tell us about the real phone. If a check cannot be made to work in WebKit after two honest tries, leave it out, say so.
 Budget: aim under 200,000 tokens; stop and report where you are at 300,000.
+
+## Step 5s: the sound of a level in play, measured (helper in the lead chat, Sonnet; added 31 Dec, 14:00)
+
+WHY. Nobody has heard the game's sound: no chat can listen. Each single sound was measured when the sound board was made
+(`/home/claude/work/out/sound/measure.md`: peak, loudness, spectrum, through the module's whole master chain). What has
+never been measured is the MIX in play: the tune and the wind with several effects on top, through the compressor and the
+ceiling. Your job is to render what a player hears in a level's first half minute, measure it, and draw it, so that the
+lead can judge it by eye. You change nothing in the game.
+
+WHAT YOU HAVE
+- The game's module: `/home/claude/work/critter/engine/sound.js` (`Sound.unlock(offlineContext)` builds the same graph on
+  an `OfflineAudioContext`; style 3 "Musical", tune 'B' "Kalimba walk" are what the game uses; read how the page calls
+  it in `engine/view.js`: search for `Sound.`, and TAPS.md's lines SN1 to SN7 for the rules: layers `calm`, `busy`,
+  `end`; the thinning of SN3).
+- The board's own tools, to copy from: `/home/claude/work/out/sound/render.mjs` (offline renders in headless Chrome),
+  `report.py`, `analyse.py`.
+- What sounds when: with `?qa=1` the page lists every sound it would make in `G.sounds` (event, id, n, time) and the
+  tune's state in `G.music`. `/home/claude/work/out/p25/f/first30.mjs` shows how to collect them for a level's own
+  solution (`__showMe`, `__qaStep`); its result for Level 1 is `first30.txt` beside it.
+- The pack: `/home/claude/work/out/preview_ten_h/`. Chrome: `/usr/bin/google-chrome` with puppeteer-core through
+  `createRequire('/home/claude/work/x.js')('puppeteer-core')`. ffmpeg 6.1 is installed.
+
+WHAT TO DO, in `/home/claude/work/out/soundmix/` (`PROGRESS.md`, `DONE`, `report.md`)
+1. For three levels' own solutions (Level 1 `dig-down`, Level 5 `level1`, Level 7 `hold-the-line`) collect the first 40 s
+   of sounds and tune layers from the page under `?qa=1`, exactly as the page would play them (after its own thinning).
+2. Render each offline at 44.1 kHz, stereo if the module pans: the wind and the tune started as the page starts them, the
+   layer changes at their times, every effect at its time with its id, n and pan, through the whole master chain at the
+   page's own volume. Use `OfflineAudioContext.suspend(t)` and `resume()` to fire the calls at their times (the module
+   schedules from `ctx.currentTime`), or what `render.mjs` already does. Also render the same 40 s three more ways for
+   Level 1: tune and wind only; effects only; and the whole mix with the game paused from 10 s to 15 s (the tune and wind
+   fade out and back, SN5). Save each as a WAV.
+3. Measure each WAV with ffmpeg and your own code: integrated loudness and loudness range (`loudnorm=print_format=json`
+   or `ebur128`), true peak, the peak of every second, RMS of every second, the count of samples at or over 0.69, DC
+   offset; and from the three stems the level of the tune against the effects (dB apart, second by second).
+4. Find trouble and say where (seconds): any second louder than -10 LUFS short-term or quieter than -40 while the game
+   plays; the compressor pulling the tune down when effects sound (pumping: the tune stem's level in the mix falling by
+   more than 3 dB within 0.3 s); effects that cannot be told from the tune because they sit at the same pitch and the same
+   level at the same time; a high hiss (energy over 4 kHz above 10 % for a second or more); clicks (a jump between two
+   samples over 0.3); silence where the page lists a sound.
+5. Draw it: for each of the three levels one picture, 1600 px wide: the spectrogram (0 to 6 kHz, log or mel), under it
+   the loudness of every 0.4 s, and marks along the top for each effect by name and each layer change. Then one sheet of
+   the three, no wider than 2000 px: `/home/claude/work/out/soundmix/mix_sheet.jpg`.
+
+REPORT (short): a table of the numbers per level; every trouble found, with its second and your reading of the cause in
+the module or in the page's calls (file and line), and a cure in one line (do not make it); what a render like this
+cannot tell (whether it is pleasant; a phone's small speaker cuts everything under about 300 Hz: say how much of the
+tune's and the effects' energy lies under 300 Hz). Budget: aim under 120,000 tokens; stop and report at 200,000.
