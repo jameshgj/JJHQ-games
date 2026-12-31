@@ -202,3 +202,21 @@ write re-encoded COPIES of the five older levels' `start.jpg` (and `levels/level
 crops at full size, old beside new (snow gradient, ice edge, soil detail), so I can decide.
 Give me `sheet.jpg`: the five new pictures side by side at phone size, each with its ground overlaid at half strength
 beside it. Report per level: render time, misalignment, file sizes, anything that does not read right.
+
+## Step 4b (Sonnet, medium; the page builder of step 4, resumed): the nine coats. Folder `/home/claude/work/out/p25/coats/`
+Spec: `TAPS.md` C1 (2.5). The sheets are ready: `/home/claude/work/out/coats/sheets/lem_1_asnow.webp` (the game's present
+`assets/lem.webp`, byte for byte) to `lem_9_brown.webp`, each 2048 by 1280, 8 cells across, 256 by 320 a cell, 31 frames in
+the same cells as the game's sheet (`/home/claude/work/out/coats/FRAMES.md`). A check picture of six poses in each coat:
+`/home/claude/work/out/coats/coats_check.jpg`. You may edit `index.html`, `engine/view.js`, `tools/pack.mjs`, and add files
+under `assets/`. Not the rules, levels or tests.
+Build C1: copy sheets 2 to 9 into `assets/` (sheet 1 stays `assets/lem.webp`); the pack carries them; each lemming's coat
+comes from its id and the level's place in the list by a fixed table (write the table so that in ten lemmings all nine
+coats appear and no two neighbours in the order of coming out wear the same coat); every pose is drawn from that lemming's
+coat; the eight extra sheets load after the first level is playable and a lemming whose sheet has not arrived is drawn in
+coat 1; `G.drawn.coats`. Weight: the eight sheets add about 1.9 MB; try WebP quality 80 and keep it if you cannot see the
+difference at twice phone size (tell me the sizes either way).
+Prove at 390x844 and 360x640 on a pack to `/home/claude/work/out/preview_ten`: all nine coats on screen in each of the ten
+levels; a lemming keeps its coat through walk, guard, dig, fall, glide, build and going home; the same coats on a second
+play and in "Show me"; with the eight sheets blocked the game plays in coat 1 with no blank lemming and no error; time to
+playable with and without the coats (the same within noise). `node tests/check_packed.mjs` still passes. Sheet for me:
+`coats.jpg`, one frame of each of three levels in play at phone size with the band out, plus one zoomed.

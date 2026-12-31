@@ -160,6 +160,19 @@ James, 30 Dec: "I think there's too many tooltips."
 - W2. A level's opening words and its hint are not shown anywhere: not on the start card, not as an idle line during
   play, not on the end card. "Show me" is the way to see how a level is done.
 
+## Coats (2.5)
+
+- C1. James: "we don't create variations of critters. They're all kind of identical. It would be good to create variations for their
+  colorings and fur patterns", and of the nine shown to him: "Can you just include all the variations?" There are nine coats: snow
+  (the first one), small cap, long cape, rusty, golden, pale bib, winter, summer, brown. Each lemming wears one coat for its whole
+  life, in every pose. In each level's band of ten all nine coats appear (one twice), in an order that differs from level to
+  level, and the same lemming wears the same coat every time that level is played, so "Show me" and a second try look the same.
+  A coat is fur colour and pattern only: it changes nothing a lemming does, and the rules know nothing of coats. The job
+  buttons keep the first coat. The first coat's pictures come with the page as before; the other eight load behind the
+  game, and until a coat's pictures have arrived its lemmings are drawn in the first coat, never blank. Time to the first
+  playable level is not made longer by the coats (T7: `G.drawn.coats` lists, for each lemming drawn in the last frame,
+  its id and the coat it was drawn in).
+
 ## The way in, and a dig that stops (2.4)
 
 - B1. James: "the critters are just coming out of midair." Where the lemmings come out there is a burrow hole in the
@@ -200,7 +213,7 @@ James, 30 Dec: "I think there's too many tooltips."
   found digs spent for nothing at the level's edge, over a drop, and where twigs and ice met.)
 
 ## Rules that change with 2.4 (in `engine/rules.js`)
- (2.5) The same holds for Build: a Build that could lay no piece from where the lemming stands (no room under the roof, ground in the way of its first piece, or the side of the level) is refused and not spent: "No room to build here." A Build that walks to its spot first and finds it cannot lay a piece there is given back, with the line the rules already use for a dig that never reached its spot. (Until 2.5 such a Build was taken, spent, and laid nothing: First Snow, x 231 to 236, and beside thin walls.)
+ (2.5) The same holds for Build: a Build that could lay no piece from where the lemming stands (no room under the roof, ground in the way of its first piece, or the side of the level) is refused and not spent: "No room to build here." A Build that walks to its spot first and finds it cannot lay a piece there is given back, with the line the rules already use for a dig that never reached its spot. (Until 2.5 such a Build was taken, spent, and laid nothing: First Snow, x 231 to 236, and beside thin walls.) (2.5, from the levels with bridges) Stair pieces alone are nothing to dig. A Dig, Tunnel or Slant whose first bite holds no ground, only stair pieces and air, is refused and not spent ("There is nothing there to dig."), so a lemming on a stair over water or open air cannot cut the stair from under the band. A dig already under way that comes to a bite with no ground in it ends there, as it does when it breaks into open space, and the stair pieces stay. Where a bite holds ground, the ground is dug and any stair pieces inside the bite go with it, as before.
 - R2. A stair is a floor, never a wall. The pieces a builder lays hold up a lemming that walks or lands on top of them,
   and a walker steps up onto them as onto any small step. They never turn a walker round and never box one in: a walker
   that meets a stair from underneath or from its high end walks on, under and through it, and comes out at the low end.
@@ -268,7 +281,8 @@ James, 30 Dec: "I think there's too many tooltips."
 
 ## Changes
 
-- 2.5 (31 Dec), the small rules pass before levels 6 to 10, from the checker's and testers' notes on the 2.4 build: R1 covers Build ("No room to build here."); R3: a stair across its way does not take a pending job; R5: a lost level's end reason gives the final count. Page: S1 and G4 no longer say the same thing twice when only a guard is left after the pass mark (the stuck card then says G4's words in place of its own and the line is hidden); the top bar wraps a level name that does not fit on to two smaller lines, never cuts it; the guard's badge is sized to its text (G5); W1 lists the "given back" lines.
+- 2.5 also brings the nine coats (C1).
+- 2.5 (31 Dec), the small rules pass before levels 6 to 10, from the checker's and testers' notes on the 2.4 build: R1 covers Build ("No room to build here.") and says that stair pieces alone are nothing to dig, so a bridge cannot be cut from under the band; R3: a stair across its way does not take a pending job; R5: a lost level's end reason gives the final count. Page: S1 and G4 no longer say the same thing twice when only a guard is left after the pass mark (the stuck card then says G4's words in place of its own and the line is hidden); the top bar wraps a level name that does not fit on to two smaller lines, never cuts it; the guard's badge is sized to its text (G5); W1 lists the "given back" lines.
 - 2.4, late on 30 Dec, from the full test of the finished build: G6 added (a Guard cannot be given at the very side of
   the level or to a lemming not yet in the picture); W1 says that a job "Show me" has taken counts as taken in hand; S5
   says when the card comes. Rules: R1's refusals now also cover a Slant along a ramp or at an ice-and-snow seam (kept, not

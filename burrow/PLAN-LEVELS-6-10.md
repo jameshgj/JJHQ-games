@@ -101,3 +101,28 @@ ice; the thump job and Climb; levels 11 to 20.
   the weight budget). Waiting for helper B (Levels 9 and 10). ADDED to the plan, step 4b: the nine coats wired into the
   page once the bake and its sheets are done, so that they go through the same full test (James asked for all nine on
   30 Dec).
+- 05:20, STEP 2, HELPER B REPORTED (Sonnet high, 239,195 tokens; `out/levels6/B/`): Levels 9 and 10 reshaped, both solutions
+  bring ten home (75.9 s and 97.6 s), fuzz clean on seeds 13 and 59. What it mended and I keep: Level 9, a Tunnel past the
+  small pool no longer cuts the step at the far bank (the step is ice now), an ice shelf under the pool's near lip, a wider
+  door room, a burrow; Level 10, ice flush across the far bank and the lower right chamber so a Dig there is refused, the
+  dig floors staggered (snow left then ice left) so two Digs can no longer line up into a deadly double drop, a burrow.
+  WHAT I DO NOT KEEP: on both levels it replaced the deadly shaft with a shallow hollow and an ice ramp back out, because a
+  misplaced Guard sent three to their death. With that the Guard does nothing (the solver wins without it on both) and the
+  level's idea, which James approved from mock-ups that say "deadly drop", is gone. DECIDED by the coordinator:
+  (1) Levels 9 and 10 get their deadly shafts back. A wrong Guard that costs lives is the game James asked for ("difficult
+  like lemmings"); what he called unfair was a job that fails without reason, and that is what the standard should have
+  said. Fair, for a deadly drop, means: the danger is plain in the picture; nobody can die before the player can act;
+  the right move has a wide window (guarding the first, second or third lemming coming back still passes the level, with
+  ten, nine or eight home); a wrong first Guard can be answered with the second. My brief's point (2) was wrong for
+  these two levels and is corrected in the briefs.
+  (2) Level 7 stays as helper A made it (an ice shelf catches whoever falls; a spare Build gets them out): it is the first
+  level of this kind and teaches the idea without costing the level. James is told at delivery and can have it deadly.
+  (3) A NEW RULE, from helper B's note that a Dig, Tunnel or Slant given to a lemming on a bridge cuts it and drowns the
+  band: stair pieces alone are nothing to dig (TAPS R1, 2.5). A mis-tap can no longer destroy a bridge. The rules builder
+  of step 1 was resumed for it at 05:32 (`out/rules7/`), with the sweep rows before and after as its measure.
+- 05:30, STEP 0 DONE: the coat bake finished (248 of 248 frames), `pack.py` made the nine sheets (228 to 253 KB each); I
+  looked at six poses in each coat (`out/coats/coats_check.jpg`): nine clearly different coats, no broken frame.
+  STEP 4b started at 05:40: the page builder of step 4, resumed, wires the coats in (TAPS C1: one coat per lemming for
+  life, all nine in every band, the same on every play; the eight extra sheets load behind the game).
+- NEXT: when the stair rule is in, helper B is resumed to restore the shafts on Levels 9 and 10 and sweep on the final
+  rules; then the pack, the Opus check, the pictures, the tests for C1, the full test.
