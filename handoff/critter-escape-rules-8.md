@@ -7,10 +7,14 @@ Work in hand: started 31 Dec 2026, 10:03 Pacific, by the hourly queue chat (queu
 - Setup `bash toolkit/setup.sh --no-blender --no-assets`: READY in 68 s (rules_fair 480 passed, 0 failed; check_packed
   62 checks, 0 failed).
 - Branch `work/critter-escape-rules-8` made from `studio` at 1080068.
+- Before anything was changed: rules_fair 480 passed; the ten sims all 10 home (78.809, 70.366, 50.292, 58.182, 87.947,
+  34.609, 44.753, 83.909, 79.829, 97.552); First Snow sweep, rows by outcome: refused 109, lost 308, stuck 14, all 12.
+- First build of the three things is in `burrow/game/` on this branch (13:25 Pacific): work in progress, NOT yet checked
+  by the independent helper and the long runs are not done. See "Not done".
 
 ## Not done
-- All three things of the brief (the Tunnel on a stair; fuzz game 5900532; the fuzz check's bookkeeping) and the runs
-  after them.
+- One more rules mend is being built (stair pieces held until the cut takes ground), then: the sweeps after, the fuzz on
+  seeds 23, 67, 311, 733, the independent check, and this note written out in full.
 
 ## Checked (what, how, by whom, the numbers)
 Nothing yet.
