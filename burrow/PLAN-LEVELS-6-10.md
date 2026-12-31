@@ -319,3 +319,10 @@ worker owns.
   check: STEP 6b, round 2 (a fresh Opus, medium; `out/check4/`), started at 10:14 for Levels 7, 8 and 9. Level 10 comes
   from its own chat and gets its check when it is back.
 - The queue's picture rows follow that: LV789 gates the pictures of 7, 8 and 9 (P78, P9), LV10 gates Level 10's (P10).
+- 10:17, James, asked whether the three groups may start together and whether the queue's chats should run on Opus:
+  "Yes, I just want you to get this done and stop asking me questions unless it's absolutely necessary." So: (1) the
+  coats (KA, KB, KC), the pictures (P78 and P9 together; P10 when Level 10 is in) and the full test (FA to FD) each start
+  together, by running the queue task once per job, as soon as their lead row is done; (2) the task "Critter Escape:
+  queue" is switched to Opus for its future runs; (3) no more questions to him unless a thing truly cannot go on without
+  his word (a release to the live site, something only he can see or approve). Choices are made by the lead and reported
+  at delivery.

@@ -236,6 +236,7 @@ How the studio applies it:
 - Several jobs that should start at the same moment (the nine coats in three chats; the full test in four) are planned as a batch and put to James for one approval together; until he has given it, the queue hands out one job an hour.
 - The lead writes CLOSED on the first line when the work is finished, and the task turns itself off. An hour with nothing ready costs a chat's start for nothing, so the queue is kept stocked or closed.
 - A worker never publishes, deletes, spends money or messages anyone; the lead checks everything and still asks James before any of those.
+- James, 31 Dec 10:17, to the Critter Escape chat: "Yes, I just want you to get this done and stop asking me questions unless it's absolutely necessary." For Critter Escape that approved its three batches (coats, pictures, full test) and Opus for its queue task. For every chat it means: decide what can be decided, say what was chosen at delivery, and ask only where the work cannot go on without his word.
 
 ## 10. Changes to this file
 
