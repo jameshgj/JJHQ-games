@@ -33,16 +33,17 @@ What the machine had and what setup fetched:
   none and renders on the processor).
 
 ## Done (so far)
-- Rendered twice (about 17 minutes each on two cores). Picture A is as `tools/render_level.py` renders it. Picture B is the same
-  with one change: inside the cave the sun's own light is kept off the walls and left on the floor. B is what is in the level
-  folder on this branch. Why: in A the low sun lights the lower back wall of the cave and the white patch reads as a bank of
-  snow standing in the cave (ground where there is none). A and B do not differ outside the cave (measured).
-- `start.jpg` 1075 by 2329, progressive, quality 82, 388,447 bytes. `door.webp` 430 by 214, 5,696 bytes. `level.json`: only
+- Rendered three times (15 to 17 minutes each on two cores). Picture A is as `tools/render_level.py` renders it. B adds
+  `--shade 32` (inside the cave the sun's own light falls only on floors). C adds `--lining 2` as well (the back of the gap is
+  snow and the ice is its lining). C is what is in the level folder on this branch. Why: in A the low sun lights the lower
+  back wall of the cave and the white patch reads as a bank of snow standing in the cave; in B the gap read as dark blue
+  water to the helper that checked it. The three do not differ outside the cave (measured).
+- `start.jpg` 1075 by 2329, progressive, quality 82, 388,212 bytes. `door.webp` 430 by 214, 5,738 bytes. `level.json`: only
   `wayIn`, `doorPicture`, `doorway` added.
 - Misalignment 1.80 level units at worst (limit 3). `sim.mjs`: ten home, same line as before. Packed page: 62 checks, 0 failed.
 
 ## Not done
-- The look by a second helper (in hand). The final note.
+- The look by a helper that did not make it, on picture C (it has looked at A and B). The final note.
 
 ## Checked (what, how, by whom, the numbers)
 - So far by the helper that ran the render (Sonnet) and by me; the full list comes with the final note.
