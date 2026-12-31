@@ -54,20 +54,17 @@ An original shooter for James's family games site, on a phone held upright. You 
 
 ## Queue ("James" marks what needs him)
 
-1. Running since 30 Dec, 18:15, on James's yes ("Get this polished"): clear the play area. The mirror a quarter of the width in a top corner; a small number at a kill and chain bonuses beside the score; banners in one band below the top row; rule A5 in `game/TOUCH.md`. A Sonnet builder (branch peregrine-r6, output in the cloud machine's `work/out/r6/`), then an Opus check, the game chat's look at four sizes, the suite on the Mac, the page. Asked of James at 18:15, with an estimate of 500,000 helper tokens and two to three hours: danger and punch next (STATUS, 18:08)?
-2. Small, on his yes with the next job: the tester's F2 and P7 limits looked at by a second pair of eyes; a guard for the old canyon or its removal.
-3. The programme James asked for on 30 Dec, 18:22 ("All please, now general game looks ok we need to make it enjoyable"), stage by stage with who builds and checks: `MODEL-PLAN.md`. A: danger, punch, sound effects. B: lock-on missiles and power-ups, after a mock-up board. C: two more enemy kinds, things to thread, the skull in 3D, after a beat sheet and mock-ups. D: colour, after three looks. Its total (about 4 million helper tokens, two to three days) was put to him at 18:30 for his yes.
-4. Still waiting behind that: the rock's third pass; Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); remove the old raised view; preview 1 (James).
+1. 30 Dec, 19:01: James branched the work. The chase-view game is parked at round 5, to come back to ("too much effort for now"). First comes a more traditional approach: seen from above, no flying up and down, the battles first. He asked for a mock-up of that: in hand (real renders from three steeper cameras; stills of the 28 Dec raised view that still runs behind `#dev`).
+2. Parked with the chase game, each to be picked up on his word: his answers on mock-ups 14 to 17 (missiles and canisters, danger and punch, the level in six beats, colour); the clean-up of the play area (branch peregrine-r6, built by a Sonnet helper, stopped at his change of direction, unchecked); wiring in `game/sfx.js`; the programme table in `MODEL-PLAN.md`.
+3. Older, still waiting: the rock's third pass; Peregrine on `toolkit/post/post.js`; the flight recorder (James: one sign-in); preview 1 (James).
 
-Noted for James, not built: a small picture of the locked scout in the HUD (a target camera), so its rolls are seen close up; a SPEED choice (125 or 145 m/s) if 125 still feels slow.
+Noted for James, not built: a small picture of the locked scout in the HUD (a target camera); a SPEED choice (125 or 145 m/s).
 
 ## Waiting on James
 
-- His yes to the whole programme's budget (about 4 million helper tokens; asked 30 Dec, 18:30). Stage A is under way on his earlier yes.
-- His yes or changes to four mock-ups shown on 30 Dec ("Mock it first"): 14 missiles and canisters, 15 danger and punch, 16 the level beat by beat, 17 colour (A, B or C). Nothing of them is built until he says yes; only the clean-up of the play area is being built.
+- His view of the top-down mock-up (being made, 30 Dec evening): which camera, and whether to build on the 28 Dec raised view.
+- Parked with the chase game: his answers on mock-ups 14 to 17.
 - Optional: one sign-in to Claude in the desktop app's browser on his Mac, so the game chat can fly the real page and switch on the recorder.
-- Wings level into a narrow gate: lose the ship, or only wreck both wings?
 - The name (Peregrine is the working title; Starskull suggested for the game).
 - Which world follows the Moon; a yes on the world names offered on 29 Dec.
-- His pick from the play ideas of 29 Dec, 10:47 (STATUS).
 - Beside the live shooter or in its place; what preview 1 holds.
